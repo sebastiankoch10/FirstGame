@@ -17,7 +17,7 @@ function reset_round()
     instance_activate_object(ObjectMagnetOrb);instance_activate_object(ObjectCoin);
     with(ObjectMagnetOrb)instance_destroy();with(ObjectCoin)instance_destroy();
     global.round_seconds=0;
-    boss_system_reset();
+    boss_system_reset();dwp_reset();
     global.settings_active=false;
     global.combat_effects=[];
     if (!variable_global_exists("master_volume")) global.master_volume=1;

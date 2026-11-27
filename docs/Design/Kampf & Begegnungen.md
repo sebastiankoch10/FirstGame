@@ -266,3 +266,34 @@ Rangfolge, was bei Konflikten sichtbar bleiben muss (1 = höchste):
   - kleiner Rückstoß;
   - Materialklang (Knochen, Rüstung, Fleisch, Stein).
 - **Der Spieler** bekommt beim eigenen Treffer klares rotes Feedback. Ist: Trefferblitz und HUD.
+
+## 10. Weltverlauf eines Levels (Dynamic World Progression, Nutzerauftrag 27.11.2026)
+Ein Level erzählt seinen Verlauf über die Welt: erst frei, dann gelenkt, am Ende der Bosskampf an einem Ort. Prototyp ist Level 1 (Wald); Sumpf und Aschenfrost sind nicht umgestellt.
+
+**DESIGN (Soll, gilt für jedes Level, das den Weltverlauf bekommt)**
+- **Phase A, offene Welt:** freie Bewegung in alle Richtungen, keine vorgegebene Richtung, Gegner erscheinen unabhängig von der Position des Spielers.
+- **Phase B, Übergang** (Wald: ab Minute 25): Die Umgebung verdichtet sich und lenkt zu einem Ziel (Wald: Tempelruine). Der Weg wird relativ zu Position und Laufrichtung des Spielers gelegt, nie zu einer festen Weltkoordinate.
+- **Bossort:** Das Bossereignis wird zu seiner Zeit freigeschaltet (Wald: Minute 30). Der Kampf beginnt erst, wenn der Spieler den Ort betritt; es gibt keinen erzwungenen Sprint auf eine Spielminute. Nach dem Endboss endet das Level.
+- **Fairness** (ergänzt 6):
+  - Sichtbare Bereiche werden nie umgeschrieben: Neue Hindernisse entstehen nur außerhalb des Bildes.
+  - Keine unsichtbaren Schadensquellen, keine Schadenszone ohne Vorwarnung unter dem Spieler, kein Sofort-Tod, kein verschwindender Boden.
+  - Es gibt immer einen erreichbaren sicheren Weg nach vorn; eine Sackgasse ohne Ausweg ist ein Fehler.
+  - Umweltgefahren (Wurzeln, Dornen) folgen 5.0: Die Gefahr kündigt sich mit ihren eigenen Elementen an, Form der Vorzeichen = Trefferfläche.
+- **Bewegungsdruck:** Die Welt treibt vorwärts, sie bestraft nicht. Druck entsteht aus Wegeführung und Umweltgefahren, ergänzend aus Gegnern, nie aus einer einzigen Quelle.
+
+**IMPLEMENTED (Ist seit 27.11., nur Wald, `scripts/world_progression`; Dateien und Funktionen in [[Level & Welten]])**
+- **Zeit statt Strecke:** Der Raum ist in etwa 25 s durchquert. Deshalb schließt sich der Wald wie ein schrumpfendes Tal um den Weg vom Spieler zum Tor (halbe Breite 1.500 → 250 px in 170 s).
+- **Dickicht** blockiert Zellen (128 px) außerhalb des Tals, aber nur solange sie nicht im Bild sind. Das Tal ist nie schmaler als der Abstand des Spielers zum Weg minus 100 px, also überlappt das Bild immer das Tal.
+- **Dornenfront:** kriecht ab 40 s mit 9 px/s den Weg entlang. Hinter ihr und außerhalb des Tals ist der Boden überwuchert (Wurzeln wachsen sichtbar ein). Dort brechen angekündigte Dornen aus: Vorwarnung 1,4 s, 0,45 s aktiv, Radius 62 px, Bodenhöhe, 6 % des maximalen Lebens je Treffer, höchstens 7 gleichzeitig. Die ersten Ausbrüche liegen neben der Figur; nach 2 s auf überwuchertem Boden zielt jeder dritte, nach 8 s jeder zweite auf den Standort (gezählt, nicht zufällig, immer mit voller Vorwarnung). **Neue, ungetestete Designwerte.**
+- **Darstellung der Dornen** (nach der visual-qa-Zweitmeinung vom 27.11.): Ankündigung als aufgewühlte Erde in zwei Tönen (dunkler Rand, heller Kern, damit sie auf dunklem Waldboden und auf hellem Pflaster lesbar ist) mit wachsenden Dornen, nie als „später“ gedämpft; aktiv ein Stachelkranz an der Trefferkante plus Stacheln im Inneren, nach dem Treffer grau. Auf der Figur liegen keine Elemente. Überwucherter Boden trägt Wurzeln und Dornenbüschel, das sichere Tal bleibt frei davon.
+- **Tempelhof:** 1.792 × 1.280 px mit Mauern, Säulen, Bogentor, Feuerschalen und Siegel. Er wird außerhalb des Bildes gebaut, möglichst in Laufrichtung, etwa 1.850 px entfernt. Feuerschalen am Weg und ein Pfeil an der Figur zeigen zum Tor.
+- **Endboss und Ende:** Ab Minute 30 erwacht der Endboss 2,5 s nach dem Betreten des Hofs und bleibt im Hof. 10 s nach seinem Tod folgt der Abschluss-Bildschirm „Wald bezwungen“.
+
+**TESTED (27.11., Suite `world`, 74 Prüfungen PASS; Fälle: offen, vorwärts, zurück, Zickzack, stehen, Seed, Last)**
+- In jedem Bild geprüft: kein Dickicht entsteht im Bild, keine sichtbare Zelle wird blockiert, keine blockierte Randzelle ist ohne Dickicht im Bild, das Tor ist erreichbar (Flutfüllung), jeder Treffer stammt von einem angekündigten Dornenausbruch unter der Figur.
+- Nicht automatisch geprüft: Spielgefühl und Tempo des Übergangs in Echtzeit (Minute 25 bis 30), der Kampf jedes einzelnen Bosses gegen die Hofmauern.
+
+**PLANNED (nicht umgesetzt)**
+- Abschnittsweise Weltgenerierung für eine sehr große oder endlose Welt; der Wald bleibt ein fester Raum von 4.096 px.
+- Eigenständiges Ruinen-Level aus dem Bausatz und Wechsel in einen eigenen Raum.
+- Gegnerdruck als zusätzliche Lenkung; eigene Klänge für Übergang und Dornen (jetzt vorhandene Klänge).

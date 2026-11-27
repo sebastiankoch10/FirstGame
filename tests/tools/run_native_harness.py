@@ -4,6 +4,7 @@ Builds and runs outside the project folder in %LOCALAPPDATA%/FirstGame-Tests/<na
   python tests/tools/run_native_harness.py feature   -> tests/feature_harness.gml  (prefix ft)
   python tests/tools/run_native_harness.py boss      -> tests/boss_harness.gml     (prefix bh)
   python tests/tools/run_native_harness.py visual    -> tests/visual_harness.gml   (prefix vh): layered characters, captures
+  python tests/tools/run_native_harness.py world     -> tests/world_harness.gml    (prefix wp): forest world progression
 
 The harness must define <prefix>_menu_tick, <prefix>_controller_tick, <prefix>_gui_capture_begin/_end, <prefix>_world_capture,
 <prefix>_show_error and print "<TAG>_RESULT {json}" (TAG = FEATURE / BOSSMECH).
@@ -31,12 +32,14 @@ SUITES = {
     'visual': ('tests/visual_harness.gml', 'vh', 'VISUAL', 'FirstGameVisual', 900),
     # load measurement (real frame time; run without parallel load): frame time, fps_real, counters per scenario
     'perf': ('tests/perf_harness.gml', 'pf', 'PERF', 'FirstGamePerf', 900),
+    # forest world progression (scripts/world_progression): open phase, closing forest, thorns, temple court, final boss
+    'world': ('tests/world_harness.gml', 'wp', 'WORLD', 'FirstGameWorld', 900),
 }
 # Extra (regex, replacement) pairs applied to every GML file of the copy; used by record_scene.py for a fixed frame time.
 EXTRA_REPLACEMENTS: list[tuple[str, str]] = []
 # Suites whose checks compare boss and hazard timing with a bot that steps 1/60 s run on a fixed 60 Hz frame time, so
 # frame-rate jitter of the test machine cannot move the results (twins repositioning metric drifted 10/9/8 of 17).
-FIXED_DT_SUITES = {'boss', 'feature'}   # feature since 26.11.: 16 frame-count checks (the classes runner has cd_sim_dt)
+FIXED_DT_SUITES = {'boss', 'feature', 'world'}   # feature since 26.11.: 16 frame-count checks (the classes runner has cd_sim_dt)
 
 
 def write(p, s):

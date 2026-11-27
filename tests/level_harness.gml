@@ -271,18 +271,20 @@ function lv_controller_tick() {
         if(f==36){lv_check(!global.game_paused,"escape resumes the round");global.lv_stage=7;global.lv_frame=0;}
         return;
     }
-    if(global.lv_stage==7) { // minute 5 / 10 / 15 states with real boss spawns and unlocks
-        if(f==0){lv_clear_enemies();global.boss_spawned[0]=true;global.boss_spawned[1]=true;global.round_seconds=300;ObjectSpawner.population_timer=0;}
+    if(global.lv_stage==7) { // the level's first three main boss times with real boss spawns and unlocks (5/10/15; forest since 27.11.: 10/20/30)
+        // The forest's final boss belongs to the world progression (tests/world_harness.gml); here only the timed schedule is checked.
+        if(f==0){lv_clear_enemies();global.dwp_disabled=true;global.boss_spawned[0]=true;global.boss_spawned[1]=true;global.round_seconds=global.boss_spawn_times[2];ObjectSpawner.population_timer=0;
+            lv_check(lv.id=="forest" ? (global.boss_spawn_times[2]==600 && global.boss_spawn_times[3]==1200 && global.boss_spawn_times[4]==1800) : (global.boss_spawn_times[2]==300 && global.boss_spawn_times[3]==600 && global.boss_spawn_times[4]==900),"main boss times of the level ("+string(global.boss_spawn_times[2])+"/"+string(global.boss_spawn_times[3])+"/"+string(global.boss_spawn_times[4])+")");}
         if(f==20) {
-            var b=global.active_boss;lv_check(instance_exists(b) && b.boss_data.main,"minute 5 spawns a main boss ("+(instance_exists(b) ? b.boss_id : "none")+")");
-            if(instance_exists(b)){lv_check(b.v2_unlocked==3,"minute 5 unlocks abilities 1-3");lv_metric("boss5",b.boss_id);}
+            var b=global.active_boss;lv_check(instance_exists(b) && b.boss_data.main,"first main boss spawns at its time ("+(instance_exists(b) ? b.boss_id : "none")+")");
+            if(instance_exists(b)){lv_check(b.v2_unlocked==(global.boss_spawn_times[2]>=600 ? 6 : 3),"first main boss: abilities follow the minute ("+string(b.v2_unlocked)+")");lv_metric("boss5",b.boss_id);}
             lv_capture("boss5-"+lv.id);
         }
         if(f==24 && instance_exists(global.active_boss))global.active_boss.hp=0;
-        if(f==130){lv_check(!instance_exists(global.active_boss),"defeated boss is removed");lv_clear_enemies();with(ObjectSkeletonRemains)instance_destroy();global.boss_spawned[2]=true;global.round_seconds=600;}
-        if(f==150){var b=global.active_boss;lv_check(instance_exists(b) && b.v2_unlocked==6,"minute 10 unlocks abilities 1-6");if(instance_exists(b)){lv_metric("boss10",b.boss_id);b.hp=0;}}
-        if(f==260){lv_clear_enemies();global.boss_spawned[3]=true;global.round_seconds=900;}
-        if(f==280){var b=global.active_boss;lv_check(instance_exists(b) && b.v2_unlocked==9,"minute 15 unlocks abilities 1-9");if(instance_exists(b)){lv_metric("boss15",b.boss_id);}}
+        if(f==130){lv_check(!instance_exists(global.active_boss),"defeated boss is removed");lv_clear_enemies();with(ObjectSkeletonRemains)instance_destroy();global.boss_spawned[2]=true;global.round_seconds=global.boss_spawn_times[3];}
+        if(f==150){var b=global.active_boss;lv_check(instance_exists(b) && b.v2_unlocked==(global.boss_spawn_times[3]>=900 ? 9 : 6),"second main boss: abilities follow the minute");if(instance_exists(b)){lv_metric("boss10",b.boss_id);b.hp=0;}}
+        if(f==260){lv_clear_enemies();global.boss_spawned[3]=true;global.round_seconds=global.boss_spawn_times[4];}
+        if(f==280){var b=global.active_boss;lv_check(instance_exists(b) && b.v2_unlocked==9,"third main boss unlocks abilities 1-9");if(instance_exists(b)){lv_metric("boss15",b.boss_id);}}
         if(f>=280 && f<520)pl.hp=pl.max_hp;
         if(f==300)lv_capture("boss15-"+lv.id);
         if(f==320){if(instance_exists(global.active_boss))global.active_boss.hp=0;}

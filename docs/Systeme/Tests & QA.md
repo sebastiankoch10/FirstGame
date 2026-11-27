@@ -99,6 +99,10 @@ Native GameMaker-Tests in isolierten Kopien unter `%LOCALAPPDATA%\FirstGame-Test
     - kompilierte und aktive Shader sowie die Atmosphäre.
   - `clean_test_artifacts.py` behält `overhaul/` (Vorher-Nachher-Aufnahmen) und `reference/`.
 
+- **Suite `world` (seit 27.11.):** `python tests/tools/run_native_harness.py world`, Harness `tests/world_harness.gml` (Präfix `wp`), feste Bildzeit, 74 Prüfungen in sieben Fällen (offen, vorwärts, zurück, Zickzack, stehen, Seed, Last). Wächter in jedem Bild: nichts entsteht im Bild, keine sichtbare Zelle wird blockiert, keine blockierte Randzelle ohne Dickicht, Tor erreichbar, jeder Treffer aus einem angekündigten Dornenausbruch. Der Übergang läuft im Zeitraffer (`global.dwp_time_scale`), Vorwarnzeiten und Spielertempo bleiben echt.
+  - Aufnahme: `python tests/tools/record_scene.py world --minute 8` (Zeitfaktor; `--ability 1` verweilt, bis das Tal eng ist).
+  - Die Level-Suite prüft den Zeitplan je Level (`boss_spawn_times`; Wald 10/20/30) und schaltet dafür den Weltverlauf ab (`global.dwp_disabled`).
+
 ## Abhängigkeiten
 Alle Systeme, besonders [[Bosse]] · [[Talente]] · [[Ausrüstung]] · [[Level & Welten]] · [[Klassen & Startwaffen]]
 

@@ -122,7 +122,7 @@ Diese Regeln gelten für alle Klassen, Gegner, Bosse und Fähigkeiten, auch kün
 - **Klassen:** **Schwertmeister** (Code `Sword`, Figur `swordsmanv3`), **Arkanistin** (`Mage`, `magev3`), **Waldläufer** (`Ranger`, `rangerv3`).
   - Umbenannt am 25.11. (Nutzerentscheidung).
   - Frühere Namen in älteren Texten: Schwertkämpfer, Zaubermeisterin.
-- **Gegnerränge:** normaler Gegner, Elite (noch nicht im Spiel), Miniboss (Minute 1 und 3), Hauptboss (ab Minute 5, alle 5 Minuten).
+- **Gegnerränge:** normaler Gegner, Elite (noch nicht im Spiel), Miniboss (Minute 1 und 3), Hauptboss (ab Minute 5, alle 5 Minuten; im Wald seit 27.11. nur Minute 10, 20 und 30, siehe [[Boss-Design]] H).
 - **Warnung (Telegraph):** ~~angekündigte Trefferfläche mit Countdown~~ Oberbegriff für alles, was eine Attacke vor dem Treffer ankündigt. Seit 27.11. sind das die **Vorzeichen** der Attacke selbst (G19), keine eigenständigen Marker.
 - **Aktive Phase:** Zeitraum, in dem eine Attacke Schaden verursachen kann.
 - **Trefferhöhe:** `ground`, `high`, `all`.

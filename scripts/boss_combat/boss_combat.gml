@@ -21,6 +21,9 @@ function boss_dev_allowed() {
 }
 function boss_system_reset() {
     global.boss_spawn_times=[60,180,300,600,900,1200,1500,1800];
+    // a level may bring its own schedule (forest since 27.11.: minibosses, main bosses in minute 10 and 20, final boss in minute 30)
+    var lv_times=variable_struct_exists(level_def(),"boss_times") ? level_def().boss_times : undefined;
+    if(is_array(lv_times))for(var i=0;i<8;i++)global.boss_spawn_times[i]=i<array_length(lv_times) ? lv_times[i] : 1000000000;
     global.boss_spawned=array_create(8,false);global.bv2_hazards=[];
     global.boss_rng=irandom(2147483645)+1;
     global.hostile_bullets=[]; global.active_boss=noone;
@@ -40,8 +43,10 @@ function boss_schedule_step() {
     if(global.game_paused || global.game_over || !global.round_active || !instance_exists(ObjectPlayer)) return;
     if(instance_exists(global.active_boss) || instance_exists(ObjectBossMonster)) return;
     if(variable_global_exists("boss_test") && global.boss_test.active)return;
+    if(dwp_schedule_locked())return; // forest transition and temple court: no boss next to the player, the final boss awakens in the court
     for(var i=0;i<8;i++) {
         if(global.boss_spawned[i] || global.round_seconds<global.boss_spawn_times[i]) continue;
+        if(dwp_owns_slot(i))continue; // the final boss of the forest awakens in the temple court (scripts/world_progression)
         var selected=i==0 ? "mini_sentinel" : (i==1 ? "mini_warden" : boss_v2_pick());
         if(selected=="")return;
         var spawned=boss_spawn(selected);
@@ -102,6 +107,7 @@ function boss_cleanup(_owner,_keep_actors=false) {
 function boss_reward_once(_b) {
     if(!instance_exists(_b) || _b.boss_completed) return false;
     _b.boss_completed=true;global.run_boss_kills++;
+    dwp_on_boss_defeated(_b);
     talent_on_boss_defeated(is_struct(_b.boss_data) && _b.boss_data.main);equipment_boss_drop(_b);
     fg_sfx("boss_defeated");
     if(global.round_active && !global.game_over) fg_music_set("level");
@@ -273,6 +279,7 @@ function boss_world_step(_dt) {
     var combat_dt=min(_dt,1/15)*combat_time_scale; // Hitches cannot consume a new telegraph in one frame.
     var b=instance_exists(global.active_boss) ? global.active_boss : noone;
     if(instance_exists(b)) boss_step(b,combat_dt);
+    dwp_step(combat_dt); // world progression of the forest (closing valley, thorns, temple court)
     boss_hazards_step(combat_dt);
     bv2_hazards_step(combat_dt);
     if(instance_exists(ObjectPlayer))bv2_status_step(ObjectPlayer,combat_dt);

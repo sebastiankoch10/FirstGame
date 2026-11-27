@@ -27,6 +27,7 @@ function master_world_ground() {
         var mx=(abs(xx div tile) mod 2)==0 ? 1 : -1,my=(abs(yy div tile) mod 2)==0 ? 1 : -1;
         draw_sprite_ext(spr_master_ground,0,xx+(mx<0 ? tile : 0),yy+(my<0 ? tile : 0),mx,my,0,c_white,1);
     }
+    dwp_ground_draw(); // world progression: temple floor, creeping roots (scripts/world_progression)
     // Soft canopy shadows break up the floor, tied to the actual tree positions.
     for(var i=0;i<array_length(global.master_visible_trees);i++) {
         var tree=global.master_visible_trees[i];
@@ -38,8 +39,11 @@ function master_scenery_draw() {
     var sway=master_prop<8 ? sin(global.weather.clock*1.25+x*.013)*global.weather.wind*.8 : 0;
     var alpha=1;
     if(master_prop<4 && instance_exists(ObjectPlayer) && abs(ObjectPlayer.x-x)<85 && ObjectPlayer.y<y && ObjectPlayer.y>y-180)alpha=.42;
+    if(master_prop>=8 && master_prop<=10 && instance_exists(ObjectPlayer) && abs(ObjectPlayer.x-x)<(master_prop==9 ? 100 : 62)*abs(image_xscale) && ObjectPlayer.y<y-4 && ObjectPlayer.y>y-150*image_yscale)alpha=.5; // the figure is never fully hidden (visual-qa 27.11.)
+    if((master_prop==16 || master_prop==17) && instance_exists(ObjectPlayer) && abs(ObjectPlayer.x-x)<120 && ObjectPlayer.y<y && ObjectPlayer.y>y-170)alpha=.6;
     if(master_prop<4)fx_soft_shadow(x-12,y+4,44*image_xscale,11*image_yscale,.35);
-    else if(master_prop>=8 && master_prop!=14 && master_prop!=15)fx_soft_shadow(x-8,y+3,(master_prop==9 ? 73 : (master_prop==10 ? 65 : 30))*image_xscale,9*image_yscale,.34);
+    else if(master_prop>=16 && master_prop<=18)fx_soft_shadow(x-8,y+3,100*abs(image_xscale),12*image_yscale,.36);
+    else if(master_prop>=8 && master_prop<14)fx_soft_shadow(x-8,y+3,(master_prop==9 ? 73 : (master_prop==10 ? 65 : 30))*image_xscale,9*image_yscale,.34);
     fx_sway_draw(sprite_index,0,x,y,image_xscale,image_yscale,sprite_get_yoffset(sprite_index)*image_yscale*dsin(sway),c_white,alpha); // pixel-grid sway
     if(master_prop==11) {
         draw_set_color(make_color_rgb(255,219,129));draw_set_alpha(.65+.15*sin(current_time/90+x));
@@ -47,6 +51,7 @@ function master_scenery_draw() {
     }
 }
 function master_scenery_lights(_rect) {
+    dwp_lights(_rect);
     for(var i=0;i<array_length(global.master_torches);i++) {
         var prop=global.master_torches[i];
         if(prop.master_prop==11)atmosphere_source(prop.x,prop.y-75*prop.image_yscale,175,make_color_rgb(255,174,75),.85+.07*sin(current_time/120+prop.x),_rect);

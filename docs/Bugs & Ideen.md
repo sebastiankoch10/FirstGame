@@ -36,6 +36,16 @@ Nur Notizen, **nichts davon wurde behoben**. Gefunden beim Lesen von Code und Do
   - Alte Partikelformen ohne Pixelraster (hohle Quadrate, Vektorlinien in `spell_vfx`), sichtbar bei Thunder Seal und Solar Verdict.
   - Partikel der Passiva (Heilfunken, Schutzschimmer, Resonanz, Schwüre, Orbit Shield) sind in keiner Aufnahme geprüft (NOT RUN); der Recorder hat dafür keine Szene.
   → [[Fähigkeiten, VFX & Audio]]
+- **Weltverlauf des Walds, offene Punkte (27.11., nicht ungefragt bearbeiten):**
+  - Fähigkeiten der drei Wald-Bosse folgen der Spielminute (6, 9, 9); Vorschlag 3, 6, 9 nach Begegnung. Entscheidung des Nutzers.
+  - Sumpf und Aschenfrost haben weiter sechs Hauptbosse im Fünf-Minuten-Takt und kein Level-Ende.
+  - Kein Spieltest in Echtzeit (Minute 25 bis 30); Tempo des Tals (170 s), Dornenschaden (6 %) und Frontgeschwindigkeit sind ungetestete Designwerte.
+  - Bosse im Hof: Jeder Boss wurde nur gestartet, nicht gegen die Hofmauern ausgekämpft. Feldweite Muster (kontrahierende Ringe, Windstoß) können den Spieler an den Rand drücken.
+  - Beute in zugewachsenen Zellen ist nicht erreichbar (Magnet-Orb sammelt Münzen weiter ein).
+  - Bot-Simulationen kennen den Übergang nicht; ihre Wald-Läufe enden ohne Endboss.
+  - Eigene Klänge fehlen (Übergang und Dornen nutzen vorhandene Klänge); der Bausatz ist nicht künstlerisch abgenommen.
+  - visual-qa 27.11., nicht umgesetzt: gemischte Maßstäbe im Hof (Bogen 1,9-fach, Säulen 1,6-fach neben 1-fach-Figur; die Wald-Requisiten sind schon vorher skaliert), gerade Zellkanten von Pflaster und Dickicht, Stacheln und Pfeil als Vektorformen statt Pixel-Sprites, gleichförmiges Hofpflaster. Bosserwachen und HUD-Meldungen sind nur per Test, nicht per Aufnahme in Echtzeit geprüft.
+  → [[Kampf & Begegnungen]] 10, [[Level & Welten]]
 - **Gegnerzustand per Existenzprüfung:** `ObjectMonster` unterscheidet Art und Zustand über etwa 12 `variable_instance_exists`-Abfragen je Gegner und Bild (`boss_twin`, `boss_minion`, `lvl_kind`, `hit_stun`, `lvl_hover` …). Das ist fehleranfällig bei neuen Gegnerarten und kostet Zeit. Vorschlag: alle Felder in `ObjectMonster/Create_0` mit Standardwerten anlegen und die Abfragen schrittweise durch Feldvergleiche ersetzen, abgesichert durch Level- und Regression-Suite. → [[Gegner & Spawns]]
 - **Drachenkopf bei steilen Winkeln:** Die Kopfansichten entstehen durch Drehen der Seitenansicht; nach unten gerichtet wirkt der Kopf flach. Besser: eigene Draufsicht-Variante des Kopfes; Anforderungen in [[Assets & Pipeline]] 7.4. → [[Bosse]]
 

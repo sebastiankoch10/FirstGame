@@ -18,6 +18,7 @@ function scenery_grid_build() {
 }
 function scenery_point_blocked(_x,_y,_pad=0) {
     if(room!=Room1)return level_generated() ? level_point_blocked(_x,_y,_pad) : false;
+    if(dwp_point_blocked(_x,_y,_pad))return true; // thickets and court rim of the world progression
     if(!variable_global_exists("master_collision_props"))return false;
     var list=global.master_collision_props;
     // the index is only used while it was built from the current list (a list rebuilt elsewhere falls back to the full scan)

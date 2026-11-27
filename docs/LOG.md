@@ -4,6 +4,12 @@ updated: 2026-11-27
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-11-27 · Claude · Prototyp Dynamic World Progression (Wald → schließender Wald → Tempelhof → Endboss)
+- Neu `scripts/world_progression` (Zellraster, Tal, Dornenfront, Hofbau, Endboss, Level-Ende), Ruinen-Bausatz `tests/tools/levels/forest_ruin.py` mit sechs Sprites (Texturgruppe `Level_Ruin`), Suite `tests/world_harness.gml` (74 Prüfungen), Recorder-Szene `world`.
+- Anschlüsse: `boss_combat` (Zeitplan je Level, Endboss-Slot, Sperre im Übergang), `level_worlds` (Wald: `boss_times`, `progression`), `spell_world_v2` (Kollision), `master_world` und `ObjectMasterScenery` (Requisiten 16–20, Durchscheinen), `hazard_looks` (`env_thorns`), `gameplay` (Abschluss-Bildschirm), `boss_test_mode` (F11/F12), `reset_round`, `Draw_64`, `Draw_73`.
+- Nutzerentscheidung: im Wald drei Hauptbosse (Minute 10, 20, 30), Übergang ab Minute 25, Level-Ende nach dem Endboss. Level-Suite auf Zeiten je Level umgestellt.
+- Doku: Kampf & Begegnungen 10, Boss-Design H, Technische Architektur 4.9, Assets & Pipeline 3b, Roadmap 17, Systemnotizen, DECISIONS, Bugs & Ideen, AGENTS.md. Kein Push (Auftrag).
+
 ### 2026-11-27 · Claude · Punkt 4: Zauber und Passiva auf den Overhaul-Bausteinen (Roadmap 16)
 - Neu `scripts/fx_spells`: Pixelpartikel für Einschläge und Feldtreffer, lebende Zauber und sichtbar wirkende Passiva; Hooks in `spell_v2`, `spell`, `cast_spell`, `apply_passives`, `gameplay`, `reset_round`, Controller-Step.
 - Eigene Lichtblitze und -pulse gedämpft (`light_flash` mit Glanz-Parameter, `gameplay_polish`, `spell_v2`), Arkan-Einschlag schwächer, eigene Druckringe nur ohne Boss.

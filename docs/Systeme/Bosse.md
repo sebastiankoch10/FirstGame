@@ -6,6 +6,7 @@ updated: 2026-11-27
 
 ## Zweck
 Zwei Minibosse in Minute 1 und 3. Ab Minute 5 alle 5 Minuten ein zufälliger Hauptboss: Drache, Zwillingshexen oder Sumpfbehemoth, je 9 Fähigkeiten, freigeschaltet 3/6/9.
+**Wald seit 27.11.:** nur drei Hauptbosse, Minute 10 und 20 nach Zeitplan, der dritte ab Minute 30 im Tempelhof des Weltverlaufs ([[Level & Welten]]). Zeiten je Level stehen als `boss_times` in `level_definitions`; `boss_system_reset` übernimmt sie, `boss_schedule_step` überspringt den Endboss-Slot (`dwp_owns_slot`) und pausiert während des Übergangs (`dwp_schedule_locked`). Die Freischaltung folgt weiter der Spielminute (Wald: 6, 9, 9 Fähigkeiten; offen, siehe [[Boss-Design]] H).
 
 ## Wichtige Dateien
 - `scripts/boss_combat`: Zeitplan, Belohnung (Truhe, Orb, Talentpunkt, Ausrüstung), Minibosse, `boss_world_step`.

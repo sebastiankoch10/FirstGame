@@ -39,7 +39,7 @@ SPRITE_RULES = [
     (r'^spr_bv2_(behemoth|swamp|brood)', 'Sprites/Bosse/Sumpfbehemoth'),
     (r'^spr_fg_boss_', 'Sprites/Bosse/Minibosse'),
     (r'^(spr_class_fx|spr_v2_fx|spr_master_slash|spr_mage_star|spr_fg_firebolt|spr_fg_icebolt)', 'Sprites/Effekte'),
-    (r'^spr_master_', 'Sprites/Welt/Wald'),
+    (r'^(spr_master_|spr_dwp_|spr_ruin_)', 'Sprites/Welt/Wald'),
     (r'^spr_lv_sw_', 'Sprites/Welt/Sumpf'),
     (r'^spr_lv_af_', 'Sprites/Welt/Aschenfrost'),
     (r'^(spr_lv_forest|spr_fg_ground|spr_fg_landscape|spr_fg_environment)', 'Sprites/Welt/Allgemein'),
@@ -59,7 +59,7 @@ SCRIPT_RULES = [
      'Skripte/Zauber'),
     (r'^(boss_|dragon_)', 'Skripte/Bosse'),
     (r'^(master_skeleton|survivor_balance)$', 'Skripte/Gegner'),
-    (r'^(level_|master_world|atmosphere|weather|atmos_fx|fx_particles|fx_world|fx_spells)', 'Skripte/Welt_und_Atmosphaere'),
+    (r'^(level_|master_world|world_progression|atmosphere|weather|atmos_fx|fx_particles|fx_world|fx_spells)', 'Skripte/Welt_und_Atmosphaere'),
     (r'^(talents|equipment|equipment_visual|equipment_visual_data|equipment_ui|equipment_attach_data)$', 'Skripte/Fortschritt_und_Ausruestung'),
     (r'^audio_manager$', 'Skripte/Audio'),
 ]

@@ -124,6 +124,9 @@ function boss_test_tick(_dt) {
     if(keyboard_check_pressed(vk_f8))talent_grant(5,"Bosstest");
     if(keyboard_check_pressed(vk_f9) && instance_exists(ObjectPlayer))equipment_drop(ObjectPlayer.x+50,ObjectPlayer.y+20,equipment_generate(equipment_random_slot(),3,equipment_item_level()+2));
     if(keyboard_check_pressed(vk_f10))state.debug_hitboxes=!state.debug_hitboxes;
+    // F11: the forest starts to close now (minute 25), F12: the temple boss may awaken (minute 30). World progression.
+    if(keyboard_check_pressed(vk_f11))dwp_debug_skip("transition");
+    if(keyboard_check_pressed(vk_f12))dwp_debug_skip("boss");
 }
 function boss_test_draw_gui() {
     if(!variable_global_exists("boss_test") || !is_struct(global.boss_test) || !global.boss_test.active)return;

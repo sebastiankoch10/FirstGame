@@ -1,6 +1,6 @@
 ---
 tags: [system, bosse]
-updated: 2026-11-26
+updated: 2026-11-27
 ---
 # Boss-Testmodus
 
@@ -15,6 +15,7 @@ Entwicklermenü „Testmodus“ im Hauptmenü (bis 25.11. „Boss testen“). Zw
   - F1 Unverwundbarkeit, F2 Heilen, F3 Phase, F4 Boss-HP 25 %, F5 Attacke
   - F6 Attacke wechseln, F7 Aufholattacke, F8 +5 Talentpunkte, F9 Testgegenstand, F10 Körperboxen
   - In der freien Szene gelten F1, F2, F8, F9, F10.
+  - **Weltverlauf des Walds (seit 27.11.):** Freie Szene mit Level Wald und Spielminute 25 startet den Übergang sofort, Spielminute 30 schaltet zusätzlich den Endboss frei. Im laufenden Test: F11 springt auf Minute 25 (Wald schließt sich), F12 auf Minute 30 (Endboss erwacht beim Betreten des Hofs).
 - Schalter: `#macro BOSS_TEST_MENU_ENABLED true`.
 
 - Seit 26.11. nutzt auch das [[Review-Center]] diese Start-Pipeline (`boss_test_pending_start` → `review_after_start`). Test- und Review-Sitzungen lesen und schreiben keine Talente mehr (`dev_session_active`).

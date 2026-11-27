@@ -7,7 +7,9 @@ function level_definitions() {
          tagline:"Ausgewogen",palette:[make_color_rgb(42,70,72),make_color_rgb(110,92,60),make_color_rgb(170,62,48),make_color_rgb(230,160,70)],
          hp_mult:1,damage_mult:1,music:"mus_fg_level",ambient_loop:"",world:"master",layout:"",
          weather:{fog:0.045,rain:1,wind:0.45,ambient:make_color_rgb(187,202,219)},ambient_min:[152,165,183],ambient_max:[210,220,235],
-         leaves:[make_color_rgb(188,128,55),make_color_rgb(172,62,48)],boss_weights:{storm_warden:1,twins:1,behemoth:1}},
+         leaves:[make_color_rgb(188,128,55),make_color_rgb(172,62,48)],boss_weights:{storm_warden:1,twins:1,behemoth:1},
+         // Dynamic World Progression (prototype 27.11.): three main bosses, the last one in the temple court
+         boss_times:[60,180,600,1200,1800],progression:"dwp"},
         {id:"swamp",name:"Verfluchter Sumpf",room_name:"RoomSwamp",fallback_room:"RoomCrypt",preview:"spr_lv_sw_preview",
          desc:"Totbaeume, dunkles Wasser, giftige Tuempel und Nebel. Sumpfkriecher, Sumpfskelette, Pilzkreaturen und versunkene Ritter.",
          tagline:"Gift, Schlamm und dichte Horden",palette:[make_color_rgb(24,46,40),make_color_rgb(60,84,48),make_color_rgb(120,190,70),make_color_rgb(150,120,190)],

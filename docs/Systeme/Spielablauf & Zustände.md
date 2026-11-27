@@ -1,6 +1,6 @@
 ---
 tags: [system, ablauf]
-updated: 2026-11-26
+updated: 2026-11-27
 ---
 # Spielablauf & Zustände
 
@@ -25,6 +25,7 @@ Zentrale Schleife und Spielzustände. Sie legt fest, was in welchem Frame läuft
 - `scripts/reset_round`: setzt alles für einen neuen Run zurück (Klassenwerte, Talente, Ausrüstung, Bosse, Level-Schwierigkeit). Über `talent_reset_run` auch die Waffen-Upgrades.
 - `objects/ObjectRender` (persistent, vom Hauptmenü erzeugt): Raumstart setzt Ansicht und GUI-Größe, Post-Draw gibt die Welt-Surface pixelgenau aus ([[Rendering & Pixelraster]]).
 - Globale Zustände: `global.game_paused`, `normal_pause_active`, `levelup_active`, `chest_collected`, `talent_menu_active`, `game_over`, `round_active`.
+- **Level-Ende (seit 27.11., nur Wald):** `dwp_level_complete` setzt `global.level_complete` und nutzt den Game-Over-Pfad (`round_menu_draw` zeigt „WALD BEZWUNGEN“ mit Zeit, Gegnern und Bossen; Auswahl Neustart oder Hauptmenü). `reset_round` setzt den Weltverlauf zurück (`dwp_reset`).
 
 ## Abhängigkeiten
 [[Spieler & Bewegung]] · [[UI, HUD & Menüs]] · [[Bosse]] · [[Zauber & Passiva]] · [[Talente]] · [[Ausrüstung]] · [[Rendering & Pixelraster]] · [[Boss-Testmodus]]

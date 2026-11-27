@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, assets, pipeline, struktur]
-updated: 2026-11-26
+updated: 2026-11-27
 status: verbindlich (Fachgebiet Asset-Organisation, Namen, Arbeitsablauf)
 ---
 # Assets & Pipeline
@@ -103,6 +103,12 @@ Skripte/
   - `tests/tools/review/` (Registry, Abgleich der Freigaben, End-to-End-Test).
   - `tests/tools/characters/build_attach_points.py`.
 - **IDE-Baum:** neue Skripte über `tests/tools/assets/ide_folders.py --apply` einsortiert. Das ändert nur die virtuelle Ansicht, keine Datei wird verschoben.
+
+## 3b. Ruinen-Bausatz für den Wald (27.11.2026)
+- **Werkzeug:** `python tests/tools/levels/forest_ruin.py` (`--preview` schreibt nur den Kontaktbogen `overhaul/ruin_kit.png`).
+- **Sprites (Texturgruppe `Level_Ruin`, IDE-Ordner Sprites/Welt/Wald):** `spr_dwp_thicket_0/1` (Dornendickicht, blockiert), `spr_dwp_log` (umgestürzter Stamm), `spr_dwp_roots` (Wurzelteppich, Boden), `spr_ruin_floor` (kachelbares Pflaster 512 px), `spr_ruin_seal` (Boss-Siegel, Boden).
+- **Herkunft:** abgeleitet aus dem vorhandenen Wald-Set (`spr_master_*`: Sträucher, Pflastersteine, Palette) plus pixelgezeichnete Ranken, Wurzeln und Stein. Die Quell-Sprites werden nur gelesen. Mauern, Säulen, Bogen und Feuerschalen des Hofs sind die vorhandenen Wald-Requisiten.
+- **Wiederverwendung:** Boden, Siegel, Dickicht und Stamm sind als Bausteine für ein späteres Ruinen-Level gedacht. Status: technisch und zur Laufzeit geprüft, **nicht künstlerisch abgenommen**.
 
 ## 4. Zielstruktur für Quell-Assets und Migrationsplan
 

@@ -177,6 +177,20 @@ Ausbaustufe (Soll):
 ### 4.8 Bossmechanik-Sequenzen
 Vorhanden (`boss_choreo`). Künftig als Folge von Zeitachsen (4.1), damit Körper (4.3), Warnungen (4.5), Effekte (4.4) und Ton (4.7) automatisch synchron sind.
 
+### 4.9 Weltverlauf eines Levels (Dynamic World Progression, Prototyp 27.11.)
+Soll in [[Kampf & Begegnungen]] 10, Ist in [[Level & Welten]].
+- **Entscheidung: derselbe Raum mit dynamischer Schicht**, kein Raumwechsel.
+  - Geprüft: `ObjectController` und `ObjectPlayer` sind nicht persistent; ein Raumwechsel mitten im Run würde Run-Zustand, Zauber, Bosse und HUD verlieren und verlangt einen eigenen Umbau.
+  - Der Tempelhof entsteht deshalb im Waldraum außerhalb des Bildes. Die Ruinen-Grafik liegt in einer eigenen Texturgruppe `Level_Ruin`, die zum Übergang geladen (`texture_prefetch`) und mit dem Run freigegeben wird (`texture_flush`).
+  - Für ein späteres Ruinen-Level ist ein eigener Raum sinnvoll (eigener Renderer und Gegnerpool); dafür braucht es persistente Run-Daten.
+- **Verantwortlichkeiten** (ein Skript `world_progression`, klar getrennte Funktionen statt eigener Systeme):
+  - Generator und Verlauf: Zellraster 32 × 32 (128 px), Regeln ändern sich mit Zeit und Spielerposition; der Run-Seed bleibt.
+  - Umweltgefahren: gemeinsame `bv2`-Gefahren auf der Uhr des Weltobjekts (`ObjectMasterWorld.v2_clock`), Darstellung in `hazard_looks`.
+  - Gegner: `population_step` unverändert (Spawns am Bildrand, blockierte Punkte werden gemieden).
+  - Bossbegegnung: Zeitplan je Level in `level_definitions` (`boss_times`); der Endboss-Slot gehört dem Weltverlauf (`dwp_owns_slot`), der Zeitplan pausiert während des Übergangs (`dwp_schedule_locked`).
+- **Leistung:** Arbeit im 0,1-s-Takt über 72 Zellen, Dickicht nur in einem Ring von fünf Zellen um das Bild, dort lückenlos in jedem Takt (ein Budget ließ im Test eine blockierte Zelle ohne Dickicht ins Bild kommen); Flutfüllung alle 3 s. Gemessen 27.11.: schlimmster Schritt 2,3 ms, die Zahl der Requisiten überstieg den Ausgangsbestand von 1.087 nie.
+- **Grenze des Prototyps:** kein abschnittsweiser Generator. Der Wald bleibt ein fester Raum mit fest platzierten Requisiten; die dynamische Schicht blockiert, bekleidet und baut nur.
+
 ## 5. Rendering-Entscheidungen
 
 ### R1: Verzerrung beheben (Priorität 1)

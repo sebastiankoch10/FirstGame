@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"world_progression",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"world_progression",
+  "parent":{
+    "name":"Welt_und_Atmosphaere",
+    "path":"folders/Skripte/Welt_und_Atmosphaere.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

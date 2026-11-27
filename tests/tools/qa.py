@@ -65,8 +65,11 @@ SUITES = {
     'visual': dict(cmd=['tests/tools/run_native_harness.py', 'visual'], report='tests/reports/visual-harness-result.json',
                    inputs=['tests/tools/run_native_harness.py', 'tests/visual_harness.gml'], minutes=4,
                    covers='Charakter- und Ausruestungs-Layer: Laufzeit-Aufnahmen aller Klassen/Zustaende/Sets'),
+    'world': dict(cmd=['tests/tools/run_native_harness.py', 'world'], report='tests/reports/world-harness-result.json',
+                  inputs=['tests/tools/run_native_harness.py', 'tests/world_harness.gml'], minutes=5,
+                  covers='Wald-Weltverlauf: offene Phase, schliessender Wald, Dornen, Tempelhof, Endboss, Level-Ende'),
 }
-MAINTAINED = ['regression', 'feature', 'boss', 'level', 'classes', 'visual']
+MAINTAINED = ['regression', 'feature', 'boss', 'level', 'classes', 'visual', 'world']
 # Fast static documentation/hygiene checks (seconds, no build, never cached): vault links, frontmatter, registry,
 # IDE folders, art paths, system-note coverage. Runs whenever anything relevant changed, also for docs-only diffs.
 SUITES['docs'] = dict(cmd=['tests/tools/vault_check.py', '--since', 'HEAD'], report=None, inputs=[], minutes=.1, always=True,
@@ -93,7 +96,8 @@ RULES = [
     (r'^scripts/(equipment_visual|player_layers)/|^sprites/spr_(fg_(swordsmanv3|magev3|rangerv3)|eqv_)', 'Charakter & Ausruestungsgrafik', ['visual', 'classes']),
     (r'^scripts/player_artpack/|^objects/ObjectPlayer/Draw', 'Charakter & Ausruestungsgrafik', ['visual', 'classes']),
     (r'^scripts/(boss_|dragon_|attack_telegraph|hazard_looks|hazard_fx)|^objects/ObjectBossMonster/', 'Bosse', ['boss', 'regression', 'classes']),
-    (r'^scripts/(level_|survivor_balance|master_world|master_skeleton|weather)|^rooms/|^objects/(ObjectLevel|ObjectMaster|ObjectSpawner|ObjectEnvironment)', 'Level/Gegner', ['level']),
+    (r'^scripts/world_progression/|^sprites/spr_(dwp|ruin)_', 'Weltverlauf', ['world', 'level', 'boss']),
+    (r'^scripts/(level_|survivor_balance|master_world|master_skeleton|weather)|^rooms/|^objects/(ObjectLevel|ObjectMaster|ObjectSpawner|ObjectEnvironment)', 'Level/Gegner', ['level', 'world']),
     (r'^scripts/(class_weapons|master_combat|attack_timeline)/|^objects/(ObjectSwordHitbox|ObjectLightningball)/', 'Klassen & Startwaffen', ['classes', 'regression']),
     (r'^scripts/(spell|spell_v2|spell_v2_catalog|spell_choices_v2|apply_passives|cast_spell|get_spell_data|run_spell_stats|hotbar_assign|spell_world_v2|spell_ui_v2)/', 'Zauber & Passiva', ['regression', 'feature']),
     (r'^scripts/(gameplay|gameplay_polish|reset_round|progression_audit|hud|combat_feedback|audio_manager|atmosphere|handle_chest_selection)/', 'Kern/UI/Ablauf', ['regression']),
@@ -104,13 +108,13 @@ RULES = [
     (r'^tests/(\w+)_harness\.gml$|^tests/tools/run_', 'Testcode', []),
 ]
 CORE = re.compile(r'^(objects/ObjectController/Step_0|objects/ObjectPlayer/Step_0|scripts/gameplay/|scripts/reset_round/|scripts/apply_passives/|FirstGame\.yyp)')
-HARNESS_SUITE = {'tests/feature_harness.gml': 'feature', 'tests/boss_harness.gml': 'boss', 'tests/level_harness.gml': 'level',
+HARNESS_SUITE = {'tests/feature_harness.gml': 'feature', 'tests/boss_harness.gml': 'boss', 'tests/level_harness.gml': 'level', 'tests/world_harness.gml': 'world',
                  'tests/class_dragon_harness.gml': 'classes', 'tests/visual_harness.gml': 'visual',
                  'QA/tools/qa_regression_harness.gml': 'regression', 'tests/boss_v2_harness.gml': 'regression',
                  'QA/tools/run_qa_regression.py': 'regression', 'tests/tools/run_level_smoke.py': 'level',
                  'tests/tools/run_class_dragon_smoke.py': 'classes', 'tests/tools/run_native_harness.py': 'feature'}
 # Most relevant single suite per system for tier 1
-TIER1_PICK = ['classes', 'visual', 'feature', 'boss', 'level', 'regression']
+TIER1_PICK = ['classes', 'visual', 'feature', 'boss', 'world', 'level', 'regression']
 
 
 def git(*a):

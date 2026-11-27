@@ -36,6 +36,8 @@ SCENES = {
     'spell': dict(start=0, frames=150, every=2, crop='560x315', scale=2.0),
     'boss': dict(start=90, frames=180, every=2, crop='0', scale=1.0),
     'horde': dict(start=60, frames=150, every=2, crop='0', scale=1.0),
+    # forest world progression in fast motion (--minute = time factor): closing forest, thorns, way, temple court, boss
+    'world': dict(start=0, frames=200, every=8, crop='0', scale=1.0),
     # all 18 active spells at --spell-level in one build: 3 frames each (0.25 / 0.75 / 1.25 s after the cast)
     'spellsheet': dict(start=20, frames=54, every=30, crop='560x315', scale=1.0),
 }

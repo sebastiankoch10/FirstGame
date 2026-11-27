@@ -9,6 +9,7 @@
   - Talente (Taste T) und Ausrüstung (jeder Run startet ohne).
   - Level: Wald (`Room1`), Sumpf (`RoomSwamp`), Aschenfrost-Ruinen (`RoomAshfrost`).
   - Bosse: Minibosse in Minute 1 und 3. Ab Minute 5 alle 5 Minuten ein zufälliger Hauptboss (Drache, Zwillingshexen, Sumpfbehemoth) mit 9 Fähigkeiten, freigeschaltet 3/6/9 in Minute 5/10/15.
+    - Wald seit 27.11. (Prototyp „Dynamic World Progression“, `docs/Design/Kampf & Begegnungen.md` Abschnitt 10): nur drei Hauptbosse (Minute 10, 20, Endboss ab Minute 30 im Tempelhof); ab Minute 25 schließt sich der Wald, nach dem Endboss endet das Level.
 - **Tech-Stack:**
   - GameMaker 2024, Runtime 2024.14.4.268, Sprache GML.
   - Projektdatei `FirstGame.yyp`.
@@ -73,6 +74,7 @@ Abgelesen aus den Skripten. Alle Builds sind isolierte Kopien unter `%LOCALAPPDA
   - `python tests/tools/run_native_harness.py feature`: Talente, Ausrüstung und Effekte, 129 Prüfungen
   - `python tests/tools/run_native_harness.py boss`: Bossmuster, Ausweich-Orakel, Kiting und Aufholattacken, 141 Prüfungen
   - `python tests/tools/run_class_dragon_smoke.py`: Startwaffen und Kombos, 150 Prüfungen
+  - `python tests/tools/run_native_harness.py world`: Weltverlauf des Walds (offene Phase, schließender Wald, Dornen, Tempelhof, Endboss, Level-Ende), 74 Prüfungen
   - `python QA/tools/validate_project.py`: statische Ressourcenprüfung, 1–3 min
   - `python QA/tools/audit_visual_preservation.py`: prüft, dass keine PNG gegenüber der QA-Baseline verändert wurde
 - **Simulationen:**
@@ -83,7 +85,7 @@ Abgelesen aus den Skripten. Alle Builds sind isolierte Kopien unter `%LOCALAPPDA
   - Lange Läufe als eigenständigen Prozess starten (PowerShell `Start-Process`).
 - **Archiviert (26.11.):** veraltete Harnesses und Runner liegen in `tests/_legacy/` (Gründe im dortigen README); keine QA-Stufe nutzt sie.
 - **Weitere Werkzeuge:**
-  - Szenen-Aufnahme: `python tests/tools/record_scene.py walk|combat|spell|boss|horde` (feste 60-Hz-Bildzeit, WebP und Übersichtsbild unter `%LOCALAPPDATA%\FirstGame-Tests\scene\`). Für Bewegung, Timing und Effekte statt Einzelbildern.
+  - Szenen-Aufnahme: `python tests/tools/record_scene.py walk|combat|spell|boss|horde|world` (feste 60-Hz-Bildzeit, WebP und Übersichtsbild unter `%LOCALAPPDATA%\FirstGame-Tests\scene\`). Für Bewegung, Timing und Effekte statt Einzelbildern.
   - Produktions-ZIP nur auf ausdrücklichen Wunsch: `python tests/tools/build_production.py`.
   - Grafik- und Weltgenerierung: `tests/tools/levels/`, siehe `LEVEL_EXPANSION_PROGRESS.md`.
   - Pfade zu Quellgrafik unter `FirstGame_ArtPack/` liest jedes Werkzeug nur aus `tests/tools/assets/art_paths.py`. Prüfung: `python tests/tools/assets/art_paths.py --check` (0 Verweise außerhalb der Tabelle).
@@ -189,7 +191,7 @@ Details: `docs/Systeme/Review-Center.md`. Der Nutzer prüft Inhalte im Spiel (Ha
   - 3: Architektur, alle Suiten
   - 4: Simulationen, **nur auf Auftrag**
 - **Cache:** Unveränderte Build-Eingaben nutzen das letzte PASS wieder.
-- **Suiten:** `regression`, `feature`, `boss`, `level`, `classes`, `visual`. Details in `docs/Systeme/Tests & QA.md`.
+- **Suiten:** `regression`, `feature`, `boss`, `level`, `classes`, `visual`, `world`. Details in `docs/Systeme/Tests & QA.md`.
   - `docs` (Sekunden, ohne Build): Vault-Links, Frontmatter, Review-Registry, IDE-Ordner, Kunstpfade, Systemnotiz-Abdeckung. Läuft bei jeder relevanten Änderung automatisch mit, auch bei reinen Doku-Änderungen.
   - `review` (Review-Center Ende-zu-Ende): nur wenn Review-Code oder Review-/Pausenmenü-Zeilen geändert wurden.
   - `perf` (Lastmessung, `run_native_harness.py perf`): nur auf Anlass und ohne parallele Last.

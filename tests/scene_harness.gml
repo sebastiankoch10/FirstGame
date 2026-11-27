@@ -77,6 +77,17 @@ function sc_drive(_t) {
         if(o==5){var target=noone;for(var i=0;i<array_length(global.sc_dummies);i++)if(instance_exists(global.sc_dummies[i])){target=global.sc_dummies[i];break;}
             if(101+k==SPELL.HEAL)pl.hp=pl.max_hp*.5;
             cast_spell({id:101+k,level:SC_SPELL_LEVEL,cooldown:0,cooldown_timer:0},101+k==SPELL.HEAL ? undefined : target);}
+    } else if(SC_SCENE=="world") {
+        // world progression of the forest in fast motion (SC_MINUTE = time factor): wait, walk back into the thorns,
+        // then follow the way into the temple court, where the boss awakens
+        if(_t==0){for(var i=0;i<4;i++)global.boss_spawned[i]=true;global.round_seconds=DWP_T_TRANSITION-1;global.dwp_time_scale=SC_MINUTE;}
+        var s=global.dwp;if(s.phase=="open" || s.phase=="done")return;
+        var to_gate=point_direction(pl.x,pl.y,s.out_x,s.out_y);
+        var wait=SC_ABILITY>0 ? 600 : 240; // --ability 1: linger until the valley is narrow and the thorn front has passed
+        if(_t<wait)global.sc_move=-1;
+        else if(_t<wait+240)global.sc_move=to_gate+180;
+        else if(dwp_in_court(pl.x,pl.y)){global.round_seconds=max(global.round_seconds,DWP_T_BOSS-2);global.sc_move=point_distance(pl.x,pl.y,s.cx,s.cy)>260 ? point_direction(pl.x,pl.y,s.cx,s.cy) : -1;}
+        else global.sc_move=(point_distance(pl.x,pl.y,s.out_x,s.out_y)>70 && dwp_way_progress(pl.x,pl.y)<s.path_len-40) ? to_gate : point_direction(pl.x,pl.y,s.cx,s.cy);
     } else if(SC_SCENE=="boss" || SC_SCENE=="horde") {
         // Circle-strafe: around the boss at ~300 px, in the horde around the start point.
         var cx=global.sc_cx,cy=global.sc_cy,r=SC_SCENE=="boss" ? SC_ORBIT : 160;

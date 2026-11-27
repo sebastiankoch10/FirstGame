@@ -310,7 +310,8 @@ function round_menu_draw() {
     draw_set_alpha(0.88);draw_set_color(make_color_rgb(8,12,21));
     draw_rectangle(0,0,display_get_gui_width(),display_get_gui_height(),false);
     draw_set_alpha(1);draw_set_color(make_color_rgb(239,211,158));draw_set_halign(inventory ? fa_left : fa_center);draw_set_valign(fa_top);
-    draw_text(inventory ? 18 : display_get_gui_width()/2,inventory ? 24 : ui.y-46,global.game_over ? "GAME OVER" : (global.settings_active ? "EINSTELLUNGEN" : "PAUSE"));
+    draw_text(inventory ? 18 : display_get_gui_width()/2,inventory ? 24 : ui.y-46,global.game_over ? (global.level_complete ? dwp_complete_title() : "GAME OVER") : (global.settings_active ? "EINSTELLUNGEN" : "PAUSE"));
+    if(global.game_over && global.level_complete)draw_text(display_get_gui_width()/2,ui.y-24,dwp_complete_summary());
     for(var i=0;i<array_length(labels);i++) {
         var yy=ui.y+i*pitch;
         spell_ui_panel(ui.x,yy,ui.w,ui.h,i==global._pause_index);

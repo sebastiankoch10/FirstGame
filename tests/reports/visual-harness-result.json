@@ -1,10 +1,7 @@
 {
-  "passed": true,
-  "checks": 77.0,
-  "failures": [],
   "metrics": {
-    "rangerv3_diff_weapon_t3": 12806.0,
     "swordsmanv3": {
+      "frames": 384.0,
       "cells": 256.0,
       "filled": {
         "wpn_s": 223.0,
@@ -28,10 +25,10 @@
         "feet1": 256.0,
         "feet2": 256.0,
         "feet3": 256.0
-      },
-      "frames": 384.0
+      }
     },
     "rangerv3": {
+      "frames": 424.0,
       "cells": 256.0,
       "filled": {
         "wpn_s": 230.0,
@@ -55,10 +52,13 @@
         "feet1": 256.0,
         "feet2": 256.0,
         "feet3": 256.0
-      },
-      "frames": 424.0
+      }
     },
+    "swordsmanv3_diff_weapon_t3": 17616.0,
+    "magev3_diff_weapon_t3": 20672.0,
+    "rangerv3_diff_weapon_t3": 12806.0,
     "magev3": {
+      "frames": 432.0,
       "cells": 256.0,
       "filled": {
         "wpn_s": 212.0,
@@ -82,14 +82,14 @@
         "feet1": 241.0,
         "feet2": 241.0,
         "feet3": 241.0
-      },
-      "frames": 432.0
-    },
-    "swordsmanv3_diff_weapon_t3": 17616.0,
-    "magev3_diff_weapon_t3": 20672.0
+      }
+    }
   },
+  "passed": true,
+  "checks": 77.0,
+  "failures": [],
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\visual\\20261127-201129",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\visual\\20261127-234059",
   "exceptions": [],
   "captures": [
     "Mage-base.png",

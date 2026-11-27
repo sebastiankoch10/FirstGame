@@ -12,6 +12,7 @@ function hz_ring_at(_h,_t) {return dragon_ring_geometry(_h.ring_fn,_h.ring_origi
 
 function hz_look_warning(_h,_col) {
     var k=_h.kind,g=_h.g;
+    if(k=="env_thorns"){telegraph_draw(g,_col,5,"thorns");return true;} // environment (world progression): roots creep, thorns sprout
     // dragon (pilot): the attack is the warning - precursors instead of a marker (hz_pre_render)
     if(string_pos("dragon_",k)==1){var look=hz_dragon_look(_h);if(look!=""){
         var w=g;if(variable_struct_exists(_h,"warn_g")){w=_h.warn_g;w.elapsed=_h.age;w.duration=_h.warning;w.height=_h.height;}
@@ -32,6 +33,7 @@ function hz_look_warning(_h,_col) {
 function hz_look_active(_h,_age,_col) {
     var k=_h.kind,g=_h.g;
     if(HZ_PRE_ENABLED && string_pos("dragon_",k)==1 && hz_dragon_active(_h,_age))return true; // the attack itself (hz_act_*)
+    if(k=="env_thorns"){hz_act_thorns(g,_age,_h.active,round(g.x*.37+g.y*.71));return true;}
     switch(k) {
         case "dragon_arc":vfx_fire_cone(g.x,g.y,g.angle,g.span,g.radius,_age,_h.active);return true; // fills exactly the hit sector
         case "dragon_bite":case "dragon_tail":if(_age<.08)telegraph_flash(g,_col);return true;
@@ -65,6 +67,7 @@ function hz_look_activate(_h) {
         return true;
     }
     switch(k) {
+        case "env_thorns":{fg_sfx("swamp_1");repeat(fxp_n(8)){var a=vfx_random(360);fxp_add(g.x+lengthdir_x(vfx_random(g.radius),a),g.y+lengthdir_y(vfx_random(g.radius),a),lengthdir_x(40,a),-vfx_random_range(20,50),vfx_random_range(.4,.7),5,vfx_choose(3,4),FXP_PUFF,FXP_LIT,-6,2,.2,.7);}return true;}
         case "dragon_slam":fg_sfx("dragon_slam");return true;
         case "dragon_vortex":fg_sfx("dragon_vortex");return true;
         case "dragon_arc":case "dragon_bite":case "dragon_tail":case "dragon_beam_line":return true; // the breath/strike light comes from the dragon's state change
@@ -186,6 +189,12 @@ function hz_pre_sprout(_px,_py,_kind,_el,_p,_k,_h,_t,_tall) {
             draw_set_alpha(_k*(.3+.6*_p)*(1-frac(_t*(1+_h)+_h)*.6));draw_set_color(merge_color(make_color_rgb(150,128,98),make_color_rgb(220,200,160),_h));
             draw_rectangle(x0,y0-rise,x0+(_p>.4 ? 1 : 0),y0-rise,false);
         }break;
+        case "thorn":{ // a thorn that pushes out of the ground and grows until the burst
+            var hgt=max(2,round((2+10*_p)*(.5+.5*_h)));
+            draw_set_alpha(_k*(.7+.3*_p));draw_set_color(make_color_rgb(30,20,16));draw_rectangle(x0-2,y0-hgt,x0+1,y0,false);
+            draw_set_color(make_color_rgb(186,160,120));draw_rectangle(x0-1,y0-hgt+1,x0,y0-1,false);
+            draw_set_color(make_color_rgb(236,222,190));draw_point(x0-1,y0-hgt);
+        }break;
         default:{ // ember: a flickering point of the element at body height for "high" attacks
             draw_set_alpha(_k*(.5+.5*_p)*(.65+.35*sin(_t*23+_h*40)));draw_set_color(_h>.5 ? pal[1] : pal[2]);draw_rectangle(x0,y0,x0+1,y0+(_p>.5 ? 1 : 0),false);
         }break;
@@ -277,7 +286,12 @@ function hz_pre_render(_g,_col,_el,_later,_look,_x) {
     var tall=variable_struct_exists(_g,"height") && _g.height=="all",ground=variable_struct_exists(_g,"height") && _g.height=="ground";
     if(_look=="flames" || _look=="magma" || _look=="swirl" || _look=="lane")hz_pre_heat(_g,1,p,k,t,seed);
     if(_look=="dust"){var dp=vfx_palette(5);geo_fill(_g,merge_color(dp[0],dp[1],.5),k*(.12+.12*p));}
+    // environment thorns are independent bursts: never dimmed as "later" (their warning must read from the start)
+    if(_look=="thorns"){k=1;global.hz_pre_later=false;var tp=vfx_palette(5);
+        geo_fill_band(_g,_g.radius*.6,_g.radius,make_color_rgb(26,17,13),.34+.22*p);          // dark broken rim: reads on bright paving
+        geo_fill_band(_g,0,_g.radius*.6,merge_color(tp[0],tp[1],.6),.2+.18*p);}                 // lighter churned core: reads on dark forest floor
     switch(_look) {
+        case "thorns":hz_crack_net(_g,p,k,seed,false,true);hz_pre_field(_g,"thorn",5,p,k,seed,t,false,150,0);break;
         case "flames":hz_pre_field(_g,ground ? "flame" : (tall ? "flame" : "ember"),1,p,k,seed,t,tall);break;
         case "magma":hz_crack_net(_g,p,k,seed,false);hz_pre_field(_g,"bubble",1,p,k,seed,t,false,900,0);if(tall)hz_pre_field(_g,"flame",1,p*.9,k,seed+3,t,true,2400,0);break;
         case "meteor":hz_pre_meteor(_g,p,k,seed,t,_later);break;
@@ -409,7 +423,7 @@ function hz_crack_net(_g,_p,_k,_seed,_hot,_dark=false) {
         if(pt.x<v.left-60 || pt.x>v.right+60 || pt.y<v.top-60 || pt.y>v.bottom+60)continue;
         for(var dir=0;dir<2;dir++){var x0=pt.x,y0=pt.y,a=a1+dir*180;
             for(var s=0;s<steps;s++){a+=vfx_hash(i*17+s+dir*7,_seed+89)*38;var x1=x0+lengthdir_x(seg,a),y1=y0+lengthdir_y(seg,a);if(!telegraph_contains(_g,x1,y1))break;
-                var mx=(x0+x1)*.5,my=(y0+y1)*.5;if(mx>global.hz_prl && mx<global.hz_prr && my>global.hz_prt && my<global.hz_prb){x0=x1;y0=y1;continue;}
+                var mx=(x0+x1)*.5,my=(y0+y1)*.5;if(mx>global.hz_prl-4 && mx<global.hz_prr+4 && my>global.hz_prt && my<global.hz_prb+4){x0=x1;y0=y1;continue;} // never across the figure
                 if(_hot){vfx_pixel_line(x0,y0,x1,y1,3,pal[0],_k*.6);vfx_pixel_line(x0,y0,x1,y1,1,s<steps-1 ? col : pal[1],_k);}
                 else if(_dark)hz_crack_seg(x0,y0,x1,y1,2,make_color_rgb(30,22,17),a0,true,dp);
                 else vfx_pixel_line(x0,y0,x1,y1,1,col,a0);
@@ -509,8 +523,27 @@ function hz_meteor_rock(_g,_p,_t,_seed) {
 /// (the body stands in front of the ground; the fill below stays so the hit area is never hidden).
 function hz_boss_rect() {
     global.hz_brl=0;global.hz_brr=0;global.hz_brt=0;global.hz_brb=0;global.hz_prl=0;global.hz_prr=0;global.hz_prt=0;global.hz_prb=0;
-    if(instance_exists(ObjectPlayer)){var pl=ObjectPlayer;global.hz_prl=pl.x-12;global.hz_prr=pl.x+12;global.hz_prt=pl.y-38;global.hz_prb=pl.y+4;}
+    if(instance_exists(ObjectPlayer)){var pl=ObjectPlayer;global.hz_prl=pl.x-17;global.hz_prr=pl.x+17;global.hz_prt=pl.y-46;global.hz_prb=pl.y+6;} // sprite width of the figure (visual-qa 27.11.)
     if(!variable_global_exists("active_boss") || !instance_exists(global.active_boss))return;
     var b=global.active_boss;if(!b.dragon_enabled || !variable_instance_exists(b,"visual_height"))return;
     var vh=b.visual_height;global.hz_brl=b.x-vh*.42;global.hz_brr=b.x+vh*.42;global.hz_brt=b.y-vh*.85;global.hz_brb=b.y-6;
+}
+
+/// Thorn burst of the environment (world progression): spikes shoot up over the exact hit circle and sink back.
+function hz_act_thorns(_g,_age,_active,_seed) {
+    var k=_age<=_active ? 1 : clamp(1-(_age-_active)/.3,0,1);if(k<=0)return; // full from the first hitting frame
+    var live=_age<=_active,rise=clamp(.45+_age/.05,0,1)*(live ? 1 : k),tp=vfx_palette(5),inner=hz_act_budget(clamp(round(geo_area(_g)/420),8,48)),e=hz_pre_edge_pts(_g,13),n=inner+hz_act_budget(array_length(e));
+    geo_fill_band(_g,_g.radius*.6,_g.radius,make_color_rgb(22,14,11),k*.6);
+    geo_fill_band(_g,0,_g.radius*.6,live ? merge_color(tp[0],tp[1],.5) : make_color_rgb(96,92,88),k*.42);
+    for(var i=0;i<n;i++) {
+        var h=vfx_hash(i,_seed+95)*.5+.5,pt;
+        if(i<inner)pt=geo_sample(_g,vfx_hash(i,_seed+91)*.5+.5,vfx_hash(i,_seed+93)*.5+.5);else pt={x:e[i-inner][0],y:e[i-inner][1]}; // spikes along the rim carry the edge
+        if(pt.x>global.hz_prl-6 && pt.x<global.hz_prr+6 && pt.y>global.hz_prt && pt.y<global.hz_prb+22)continue; // the figure stays visible (rank 1)
+        var x0=round(pt.x),y0=round(pt.y),hh=max(3,round((16+18*h)*rise*(i<inner ? 1 : .7))),lean=round((h-.5)*8);
+        draw_set_alpha(k);draw_set_color(make_color_rgb(26,16,13));draw_triangle(x0-6,y0,x0+6,y0,x0+lean,y0-hh-1,false);
+        draw_set_color(live ? make_color_rgb(170,140,100) : make_color_rgb(128,124,118));draw_triangle(x0-4,y0,x0+3,y0,x0+lean,y0-hh+2,false);
+        draw_set_color(live ? make_color_rgb(104,76,52) : make_color_rgb(84,82,78));draw_triangle(x0,y0,x0+3,y0,x0+lean,y0-hh+2,false);
+        if(live){draw_set_color(make_color_rgb(240,228,198));draw_rectangle(x0+lean-1,y0-hh,x0+lean,y0-hh+2,false);}
+    }
+    draw_set_alpha(1);draw_set_color(c_white);
 }
