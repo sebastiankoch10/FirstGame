@@ -46,14 +46,15 @@ if (menu_mode == "characters") {
         "Sternenstab - maechtige Viererkombo",
         "Waldbogen - schnelle Salven und Pfeilhagel"
     ];
-    var portrait_names = ["spr_fg_swordsmanv3_idle_down", "spr_fg_magev3_idle_down", "spr_fg_rangerv3_idle_down"];
-    var portrait_sprite = asset_get_index(portrait_names[menu_index]);
+    var portrait_classes = ["Sword", "Mage", "Ranger"], portrait_actors = ["swordsmanv3", "magev3", "rangerv3"];
+    var portrait_class = portrait_classes[menu_index];
+    var portrait_sprite = player_model_is_new(portrait_class) ? player_model_preview_asset(portrait_class, "down").sprite : asset_get_index("spr_fg_" + portrait_actors[menu_index] + "_idle_down");
     if (sprite_exists(portrait_sprite)) {
-        var portrait_scale = min(200 / sprite_get_width(portrait_sprite), 240 / sprite_get_height(portrait_sprite));
-        // Base model + start weapon (no equipment in the menu).
-        var portrait_actors = ["swordsmanv3", "magev3", "rangerv3"];
-        player_layers_draw(portrait_actors[menu_index], portrait_sprite, 0, gw * 0.78, gh * 0.55, portrait_scale, portrait_scale, c_white, 1, {});
+        // Whole-number scale, so every figure pixel stays a square. Current model: base + start weapon (no equipment in the menu).
+        player_layers_draw(portrait_actors[menu_index], portrait_sprite, 0, round(gw * 0.78), round(gh * 0.60), 2, 2, c_white, 1, {});
     }
+    menu_model_draw(portrait_class, mx, my);
+    draw_set_halign(fa_center); draw_set_valign(fa_middle);
     draw_set_color(make_color_rgb(210, 218, 210));
     draw_text_ext(menu_x+menu_w*0.5, top + count * (button_h + gap) + 24, descriptions[menu_index], 20, menu_w);
 } else if (menu_mode == "levels") {

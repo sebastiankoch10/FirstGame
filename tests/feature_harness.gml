@@ -109,6 +109,21 @@ function ft_controller_tick() {
             for(var ei=0;ei<ELEMENT_COUNT;ei++){hes.seen[ei]=hes_seen[ei];hes.total[ei]=hes_total[ei];}
             draw_set_font(-1);
             ft_check(hr.x0-34>hl.x1 && 96+string_width("Talentpunkte: 99  [T]")<hl.x0,"life display and talent hint stay clear of the slots");
+            // Character models (order 28.11.): the current model is the default; the preview shows the standing figure of
+            // the new design in eight directions (five drawn sprites, three mirrored) for every action.
+            var pm=player_models(),pm_keep=pm[$ cls],pm_actor=cls=="Mage" ? "magev3" : (cls=="Ranger" ? "rangerv3" : "swordsmanv3"),pm_dirs=["right","up_right","up","up_left","left","down_left","down","down_right"];
+            pm[$ cls]="old";
+            ft_check(!player_model_is_new(cls) && player_visual_asset(pm_actor,"walk","left",1).sprite==asset_get_index("spr_fg_"+pm_actor+"_walk_left") && player_model_label(cls)=="Modell: Alt","the current model resolves its own animations");
+            ft_check(player_model_available(cls),"the preview model of the new design is imported");
+            pm[$ cls]="new";var pm_ok=true,pm_mirror=0,pm_set={};
+            for(var pd=0;pd<8;pd++) {
+                var pa=player_visual_asset(pm_actor,pd mod 2==0 ? "walk" : "attack",pm_dirs[pd],2);
+                if(!sprite_exists(pa.sprite) || string_pos("spr_fg_"+player_model_actor_new(cls)+"_idle_",sprite_get_name(pa.sprite))!=1 || sprite_get_width(pa.sprite)!=160 || sprite_get_height(pa.sprite)!=160 || sprite_get_xoffset(pa.sprite)!=80 || sprite_get_yoffset(pa.sprite)!=145)pm_ok=false;
+                if(pa.mirror<0)pm_mirror++;
+                if(sprite_exists(pa.sprite))pm_set[$ sprite_get_name(pa.sprite)]=1;
+            }
+            ft_check(pm_ok && pm_mirror==3 && array_length(variable_struct_get_names(pm_set))==5 && player_model_is_new(cls),"preview model: eight directions from five drawn sprites, three mirrored ("+string(pm_mirror)+" mirrored, "+string(array_length(variable_struct_get_names(pm_set)))+" sprites)");
+            pm[$ cls]=pm_keep;
             global.ft_stage=3;global.ft_frame=0;break;
         case 3: // equipment
             var armor0=pl.armor_flat;

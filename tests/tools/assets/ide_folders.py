@@ -19,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 
 SPRITE_RULES = [
+    (r'^spr_fg_(swordsmanv4|magev4|rangerv4)_', 'Sprites/Charaktere/Entwurf_2026_11'),   # preview models (import_preview_models.py)
     (r'^spr_fg_swordsmanv3_', 'Sprites/Charaktere/Schwertkaempfer'),
     (r'^spr_fg_magev3_', 'Sprites/Charaktere/Zaubermeisterin'),
     (r'^spr_fg_rangerv3_', 'Sprites/Charaktere/Waldlaeufer'),
