@@ -1,22 +1,22 @@
 {
   "passed": true,
-  "checks": 354.0,
+  "checks": 459.0,
   "failures": [],
   "metrics": {
-    "Sword_particles_peak": 39.0,
-    "Ranger_particles_peak": 40.0,
-    "Mage_particles_peak": 35.0
+    "Ranger_particles_peak": 8.0,
+    "Mage_particles_peak": 0.0,
+    "Sword_particles_peak": 0.0
   },
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\feature\\20261128-104200",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\feature\\20261128-132007",
   "exceptions": [],
   "captures": [
     "character-Mage.png",
     "character-Ranger.png",
     "character-Sword.png",
-    "hud-elements-Mage.png",
-    "hud-elements-Ranger.png",
-    "hud-elements-Sword.png",
+    "hud-abilities-Mage.png",
+    "hud-abilities-Ranger.png",
+    "hud-abilities-Sword.png",
     "inventory-compare-Mage.png",
     "inventory-compare-Ranger.png",
     "inventory-compare-Sword.png",

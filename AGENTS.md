@@ -5,7 +5,7 @@
 ## Projekt
 - **Spiel:** Pixel-Art-Action-RPG im Run-Format: Top-down, Runs von 30 Minuten, Horden, Builds, anspruchsvolle Bosskämpfe. Leitbild und alle Designregeln: `docs/Design/` (siehe „Design-Kanon“).
   - Klassen: Schwertkämpfer `Sword`, Zaubermeisterin `Mage`, Waldläufer `Ranger`, jeweils mit automatischer Startwaffe.
-  - Zauber: 18 aktive und 18 passive, Stufe 1–9, 6+6 Slots (Soll seit 28.11.: drei aktive per Taste und neue Passiva, noch nicht umgesetzt; `docs/Design/Progression & Builds.md`).
+  - Fähigkeiten (seit 28.11.): 6 aktive und 6 passive im Angebot, Stufe 1–9, je 3 Plätze; aktive per Taste (Q / E / F oder 1 / 2 / 3), Passiva sind Heilung, Schilde, Kontrolle und Begleiter. Die früheren 18 + 18 sind abgeschaltet und laufen nur noch im Altmodus der Suiten `regression` und `classes` (`docs/Systeme/Zauber & Passiva.md`).
   - Talente (Taste T) und Ausrüstung (jeder Run startet ohne).
   - Elementarpartikel (seit 28.11., statt Münzen): geben Erfahrung und zählen dauerhaft je Element; sie schalten Elementarversionen großer Talentknoten frei, die den Auto-Hit verändern (`docs/Systeme/Elemente.md`).
   - Level: Wald (`Room1`), Sumpf (`RoomSwamp`), Aschenfrost-Ruinen (`RoomAshfrost`).
@@ -70,11 +70,11 @@ Abgelesen aus den Skripten. Alle Builds sind isolierte Kopien unter `%LOCALAPPDA
 - **Starten (Nutzer):** `FirstGame.yyp` in GameMaker öffnen und F5 drücken. Keine EXE oder ZIP als Lieferung.
 - **Kompilieren:** `python tests/tools/levels/compile_check.py` (Igor, Windows VM). Ein erfolgreicher Build ist kein Gameplay-Nachweis.
 - **Native Tests:** Jede Suite baut eine eigene Kopie mit injiziertem Test-GML. Normalerweise über `tests/tools/qa.py` starten, siehe unten.
-  - `python QA/tools/run_qa_regression.py`: 811 Prüfungen aus der Codex-Zeit
+  - `python QA/tools/run_qa_regression.py`: 817 Prüfungen aus der Codex-Zeit (Altmodus: 18 + 18 Fähigkeiten, sechs automatische Plätze)
   - `python tests/tools/run_level_smoke.py`: 3 Level, 198 Prüfungen
-  - `python tests/tools/run_native_harness.py feature`: Talente, Ausrüstung und Effekte, 354 Prüfungen
+  - `python tests/tools/run_native_harness.py feature`: Talente, Ausrüstung und Effekte, 459 Prüfungen
   - `python tests/tools/run_native_harness.py boss`: Bossmuster, Ausweich-Orakel, Kiting und Aufholattacken, 199 Prüfungen
-  - `python tests/tools/run_class_dragon_smoke.py`: Startwaffen und Kombos, 150 Prüfungen
+  - `python tests/tools/run_class_dragon_smoke.py`: Startwaffen und Kombos, 151 Prüfungen (Altmodus)
   - `python tests/tools/run_native_harness.py world`: Weltverlauf des Walds (offene Phase, schließender Wald, Dornen, Tempelhof, Endboss, Level-Ende), 75 Prüfungen
   - `python QA/tools/validate_project.py`: statische Ressourcenprüfung, 1–3 min
   - `python QA/tools/audit_visual_preservation.py`: prüft, dass keine PNG gegenüber der QA-Baseline verändert wurde

@@ -19,6 +19,8 @@ Erfahrung über Elementarpartikel (bis 27.11. Münzen), Levelaufstieg, Zauberwah
 - Talentpunkte: Nur Punkte von Hauptbossen bleiben dauerhaft, Punkte aus Levelaufstiegen gelten nur im Run (`talent_on_level`, siehe [[Talente]]).
 - `scripts/progression_audit`: speichert Messpunkte des Runs als JSON (siehe [[Speichern & Einstellungen]]).
 
+- **Weniger, größere Level-ups (seit 28.11.):** `progression_cost` kostet je Stufe so viel wie 113/59 alte Stufen zusammen (`progression_stretch`, alte Kurve in `progression_cost_base`); 59 Stufen kosten exakt, was vorher 113 kosteten. Jede Stufe bringt zusätzlich Stufenwachstum ([[Zauber & Passiva]]). Talentpunkte ab Stufe 2 alle 2 Stufen ([[Talente]]).
+
 ## Abhängigkeiten
 [[Zauber & Passiva]] · [[Talente]] · [[Bosse]] (Belohnung) · [[UI, HUD & Menüs]] · [[Klassen & Startwaffen]] (Waffen-Upgrades)
 

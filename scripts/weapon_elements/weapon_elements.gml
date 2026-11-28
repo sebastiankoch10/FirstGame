@@ -47,7 +47,7 @@ function weapon_element_hit(_t,_dmg) {
     global.weapon_elem_proc=true;
     switch(pl.weapon_element) {
         case 0: { // fire
-            _t.burn_time=max(_t.burn_time,d.burn_seconds*room_speed);_t.burn_dps=max(_t.burn_dps,_dmg*d.burn_part);_t.burn_spell_id=0;
+            _t.burn_time=max(_t.burn_time,d.burn_seconds*room_speed);_t.burn_dps=max(_t.burn_dps,_dmg*d.burn_part);_t.burn_spell_id=0;_t.burn_quiet=true; // counted for the weapon, no tick numbers
             pl.elem_hit_count++;
             if(pl.elem_hit_count>=d.blast_every && (!variable_instance_exists(pl,"elem_blast_next") || now>=pl.elem_blast_next || now<pl.elem_blast_next-d.blast_gap)) {
                 pl.elem_hit_count=0;pl.elem_blast_next=now+d.blast_gap;

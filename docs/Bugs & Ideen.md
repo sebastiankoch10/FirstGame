@@ -9,7 +9,11 @@ Nur Notizen, **nichts davon wurde behoben**. Gefunden beim Lesen von Code und Do
 ## Mögliche Bugs und Aufräumpunkte
 - **Minibosse ohne eigene Grafik:** seit 28.11. drei aus dem Golem abgeleitete Modelle (Zwischenlösung); eigene Grafik mit Blickrichtungen: [[Assets & Pipeline]] 7.6. → [[Roadmap & Vertical Slice]] Schritt 9.
 - **Gameplay-Überarbeitung 28.11., offen** ([[Roadmap & Vertical Slice]] 6):
-  - Ü7 nicht begonnen: drei aktive Fähigkeiten per Taste, neue Passiva (Heilung, Schilde, Kontrolle), Begleiter. Braucht Entscheidungen des Nutzers ([[Progression & Builds]] „Offene Fragen“).
+  - Ü7 umgesetzt, aber unbalanciert: Werte der sechs aktiven Fähigkeiten, der sechs Passiva und des Stufenwachstums sind erste Schätzungen aus `QA/V3_SIMULATION_REPORT.md` (alte Bot-Läufe), nicht simuliert und nicht gespielt.
+  - Altmodus `global.spell_legacy_mode`: `regression` und `classes` laufen weiter mit 18 + 18 Fähigkeiten und sechs automatischen Plätzen. Zum Balancing gehört, diese Suiten und die Bots (`QA/tools/native_mc_harness.gml`: wirken automatisch, kennen Pool und Passiva nur über das Angebot) auf das neue System umzustellen und den Altmodus danach zu entfernen.
+  - Review-Szenarien mit einem bestimmten Zauber und die Freie Szene mit „Zauber dazu“ wirken nicht mehr von selbst: Der Zauber liegt auf dem letzten aktiven Platz (Taste F oder 3). Die Szenariotexte der zurückgezogenen Einträge nennen das nicht.
+  - Keine Tastenbelegung im Einstellungsmenü und keine Steuerungsübersicht im Spiel; nur Buchstaben auf den Plätzen und ein Hinweis beim Lernen einer Fähigkeit.
+  - Begleiter: Hirschgeist als prozedurales Sprite, Lichtfee aus Pixeln im Code; weitere Begleiter je Biom fehlen.
   - Ü10 nicht begonnen: Balancing und Bots. Alle Zahlen der Überarbeitung sind ungetestete Designwerte.
   - Simulationswerkzeuge (`QA/tools/boss_mc_harness.gml`, `ability_bench_harness.gml`, `run_boss_mc.py`) wählen die Boss-Stufe noch über die Minute: Minute 5/10/15 ergibt jetzt überall 3 Fähigkeiten. Vor der nächsten Simulation auf `global.boss_test.unlock` bzw. Minute 10/20/30 umstellen. Bots kaufen keine Elementarversionen; `talent_bot_invest` nimmt die zwei neuen Bewegungsknoten mit.
   - Minibosse: Kampfablauf (Sturmlauf, Dornenkäfig, zweite Phase) ist nicht durch einen ausgespielten Test oder das Orakel abgedeckt; sie geben weiter 0 Talentpunkte.

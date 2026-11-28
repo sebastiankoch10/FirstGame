@@ -1,49 +1,14 @@
 {
- "date": "2026-11-28 11:29",
- "commit": "11132e9b",
+ "date": "2026-11-28 13:34",
+ "commit": "e0914134",
  "tier": 3,
  "dirty": true,
  "results": [
   {
-   "suite": "regression",
+   "suite": "docs",
    "status": "PASS",
-   "seconds": 235,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-regression.log",
-   "checks": 811.0
-  },
-  {
-   "suite": "classes",
-   "status": "PASS",
-   "seconds": 294,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-classes.log",
-   "checks": 151.0
-  },
-  {
-   "suite": "level",
-   "status": "PASS",
-   "seconds": 377,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-level.log",
-   "checks": 198.0
-  },
-  {
-   "suite": "world",
-   "status": "PASS",
-   "seconds": 385,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-world.log",
-   "checks": 75.0
-  },
-  {
-   "suite": "boss",
-   "status": "PASS",
-   "seconds": 908,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-boss.log",
-   "checks": 199.0
-  },
-  {
-   "suite": "static",
-   "status": "PASS",
-   "seconds": 185,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-static.log"
+   "seconds": 30,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-docs.log"
   }
  ]
 }

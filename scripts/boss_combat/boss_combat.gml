@@ -226,7 +226,7 @@ function boss_step(_b,_dt) {
     if(global.game_paused || global.game_over || !instance_exists(_b)) return;
     if(variable_instance_exists(_b,"v2_enabled") && _b.v2_enabled)boss_twin_status(_b);
     if(_b.burn_time>0) {var burn_actual=min(max(0,_b.hp),_b.burn_dps*_dt);_b.hp-=burn_actual;
-        if(variable_instance_exists(_b,"burn_spell_id")) {run_stats_damage(_b.burn_spell_id,burn_actual,false);damage_number_add(_b,burn_actual,_b.burn_spell_id,true);run_stats_get(_b.burn_spell_id).dot_damage+=burn_actual;} _b.burn_time=max(0,_b.burn_time-_dt*room_speed);}
+        if(variable_instance_exists(_b,"burn_spell_id")) {run_stats_damage(_b.burn_spell_id,burn_actual,false);if(!(variable_instance_exists(_b,"burn_quiet") && _b.burn_quiet))damage_number_add(_b,burn_actual,_b.burn_spell_id,true);run_stats_get(_b.burn_spell_id).dot_damage+=burn_actual;} _b.burn_time=max(0,_b.burn_time-_dt*room_speed);}
     _b.slow_time=max(0,_b.slow_time-_dt*room_speed); _b.shock_time=max(0,_b.shock_time-_dt*room_speed);
     _b.hurt_flash_timer=max(0,_b.hurt_flash_timer-1); _b.damage_number_timer=max(0,_b.damage_number_timer-1);
     if(_b.dragon_enabled) {dragon_step(_b,_dt);return;}

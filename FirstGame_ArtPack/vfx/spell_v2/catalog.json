@@ -7,18 +7,18 @@
     "implemented": true,
     "mechanic": "projectile",
     "element": 1,
-    "desc": "Explodiert am Projektilkopf und entzuendet Gegner im Radius.",
-    "base_damage": 18,
+    "desc": "Ein Feuerball explodiert am Ziel und entzuendet alle Gegner im Radius.",
+    "base_damage": 42,
     "scaling": {
-      "power": 1.25,
+      "power": 2.9,
       "level": 0.16
     },
-    "cooldown": 105,
+    "cooldown": 180,
     "cooldown_per_level": 0.012,
     "projectile_speed": 11,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 64,
+    "explosion_radius": 72,
     "radius_per_level": 4,
     "target_range": 480,
     "duration": 3,
@@ -38,7 +38,9 @@
     "shield_damage": 2,
     "shield_radius": 50,
     "shield_speed": 4,
-    "shield_hit_interval": 30
+    "shield_hit_interval": 30,
+    "pool": true,
+    "title": "Feuerball"
   },
   {
     "id": 102,
@@ -79,7 +81,9 @@
     "shield_damage": 2,
     "shield_radius": 50,
     "shield_speed": 4,
-    "shield_hit_interval": 30
+    "shield_hit_interval": 30,
+    "pool": false,
+    "title": "Iceball"
   },
   {
     "id": 103,
@@ -89,13 +93,13 @@
     "implemented": true,
     "mechanic": "chain",
     "element": 3,
-    "desc": "Ein Einschlag verzweigt sich durch mehrere verschiedene Gegner.",
-    "base_damage": 18,
+    "desc": "Ein Einschlag springt durch viele verschiedene Gegner und schockt sie.",
+    "base_damage": 60,
     "scaling": {
-      "power": 1,
+      "power": 3.3,
       "level": 0.16
     },
-    "cooldown": 126,
+    "cooldown": 210,
     "cooldown_per_level": 0.012,
     "projectile_speed": 11,
     "projectile_lifetime": 60,
@@ -115,12 +119,14 @@
     "slow_time": 60,
     "slow_per_level": 0,
     "shock_time": 24,
-    "chain_base": 3,
-    "chain_range": 160,
+    "chain_base": 6,
+    "chain_range": 190,
     "shield_damage": 2,
     "shield_radius": 50,
     "shield_speed": 4,
-    "shield_hit_interval": 30
+    "shield_hit_interval": 30,
+    "pool": true,
+    "title": "Kettenblitz"
   },
   {
     "id": 104,
@@ -130,18 +136,18 @@
     "implemented": true,
     "mechanic": "nova",
     "element": 2,
-    "desc": "Ein Frostkreis verletzt und verlangsamt Gegner um den Helden.",
-    "base_damage": 12,
+    "desc": "Ein Frostkreis um den Helden: verletzt, friert normale Gegner kurz ein und verlangsamt sie danach.",
+    "base_damage": 45,
     "scaling": {
-      "power": 0.5,
+      "power": 1.9,
       "level": 0.16
     },
-    "cooldown": 240,
+    "cooldown": 360,
     "cooldown_per_level": 0.012,
     "projectile_speed": 11,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 130,
+    "explosion_radius": 165,
     "radius_per_level": 4,
     "target_range": 480,
     "duration": 3,
@@ -152,8 +158,8 @@
     "ignite_dps": 1,
     "ignite_per_level": 0,
     "ignite_time": 60,
-    "slow_factor": 0.4,
-    "slow_time": 90,
+    "slow_factor": 0.35,
+    "slow_time": 150,
     "slow_per_level": 0,
     "shock_time": 24,
     "chain_base": 3,
@@ -161,7 +167,10 @@
     "shield_damage": 2,
     "shield_radius": 50,
     "shield_speed": 4,
-    "shield_hit_interval": 30
+    "shield_hit_interval": 30,
+    "pool": true,
+    "title": "Frostnova",
+    "freeze_time": 0.8
   },
   {
     "id": 105,
@@ -202,7 +211,9 @@
     "shield_damage": 2,
     "shield_radius": 50,
     "shield_speed": 4,
-    "shield_hit_interval": 30
+    "shield_hit_interval": 30,
+    "pool": false,
+    "title": "Arcane Barrage"
   },
   {
     "id": 106,
@@ -243,7 +254,9 @@
     "shield_damage": 2,
     "shield_radius": 50,
     "shield_speed": 4,
-    "shield_hit_interval": 30
+    "shield_hit_interval": 30,
+    "pool": false,
+    "title": "Healing Pulse"
   },
   {
     "id": 107,
@@ -284,7 +297,9 @@
     "shield_damage": 2,
     "shield_radius": 50,
     "shield_speed": 4,
-    "shield_hit_interval": 30
+    "shield_hit_interval": 30,
+    "pool": false,
+    "title": "Ember Field"
   },
   {
     "id": 108,
@@ -325,7 +340,9 @@
     "shield_damage": 2,
     "shield_radius": 50,
     "shield_speed": 4,
-    "shield_hit_interval": 30
+    "shield_hit_interval": 30,
+    "pool": false,
+    "title": "Piercing Lance"
   },
   {
     "id": 109,
@@ -366,7 +383,9 @@
     "shield_damage": 2,
     "shield_radius": 50,
     "shield_speed": 4,
-    "shield_hit_interval": 30
+    "shield_hit_interval": 30,
+    "pool": false,
+    "title": "Orbit Blades"
   },
   {
     "id": 110,
@@ -407,7 +426,9 @@
     "shield_damage": 2,
     "shield_radius": 50,
     "shield_speed": 4,
-    "shield_hit_interval": 30
+    "shield_hit_interval": 30,
+    "pool": false,
+    "title": "Stone Spikes"
   },
   {
     "id": 111,
@@ -448,7 +469,9 @@
     "shield_damage": 2,
     "shield_radius": 50,
     "shield_speed": 4,
-    "shield_hit_interval": 30
+    "shield_hit_interval": 30,
+    "pool": false,
+    "title": "Wisp Sentinel"
   },
   {
     "id": 112,
@@ -489,7 +512,9 @@
     "shield_damage": 2,
     "shield_radius": 50,
     "shield_speed": 4,
-    "shield_hit_interval": 30
+    "shield_hit_interval": 30,
+    "pool": false,
+    "title": "Thunder Seal"
   },
   {
     "id": 113,
@@ -499,13 +524,13 @@
     "implemented": true,
     "mechanic": "meteor",
     "element": 1,
-    "desc": "Drei zeitversetzte Sternsplitter schlagen auf erfasste Gegnerpositionen ein.",
-    "base_damage": 32,
+    "desc": "Zeitversetzte Sternsplitter schlagen auf erfasste Gegnerpositionen ein.",
+    "base_damage": 61,
     "scaling": {
-      "power": 1,
+      "power": 1.9,
       "level": 0.16
     },
-    "cooldown": 450,
+    "cooldown": 540,
     "cooldown_per_level": 0.012,
     "projectile_speed": 11,
     "projectile_lifetime": 60,
@@ -530,7 +555,9 @@
     "shield_damage": 2,
     "shield_radius": 50,
     "shield_speed": 4,
-    "shield_hit_interval": 30
+    "shield_hit_interval": 30,
+    "pool": true,
+    "title": "Sternenfall"
   },
   {
     "id": 114,
@@ -540,13 +567,13 @@
     "implemented": true,
     "mechanic": "gravity",
     "element": 4,
-    "desc": "Ein Wirbel zieht normale Gegner an und verursacht periodischen Schaden. Bosse widerstehen dem Zug.",
-    "base_damage": 5,
+    "desc": "Ein Wirbel zieht normale Gegner zusammen und schadet ihnen periodisch. Bosse widerstehen dem Zug.",
+    "base_damage": 9,
     "scaling": {
-      "power": 1,
+      "power": 1.8,
       "level": 0.16
     },
-    "cooldown": 420,
+    "cooldown": 600,
     "cooldown_per_level": 0.012,
     "projectile_speed": 11,
     "projectile_lifetime": 60,
@@ -571,7 +598,9 @@
     "shield_damage": 2,
     "shield_radius": 50,
     "shield_speed": 4,
-    "shield_hit_interval": 30
+    "shield_hit_interval": 30,
+    "pool": true,
+    "title": "Gravitationsbrunnen"
   },
   {
     "id": 115,
@@ -612,7 +641,9 @@
     "shield_damage": 2,
     "shield_radius": 50,
     "shield_speed": 4,
-    "shield_hit_interval": 30
+    "shield_hit_interval": 30,
+    "pool": false,
+    "title": "Ice Prison"
   },
   {
     "id": 116,
@@ -653,7 +684,9 @@
     "shield_damage": 2,
     "shield_radius": 50,
     "shield_speed": 4,
-    "shield_hit_interval": 30
+    "shield_hit_interval": 30,
+    "pool": false,
+    "title": "Returning Glaive"
   },
   {
     "id": 117,
@@ -694,7 +727,9 @@
     "shield_damage": 2,
     "shield_radius": 50,
     "shield_speed": 4,
-    "shield_hit_interval": 30
+    "shield_hit_interval": 30,
+    "pool": false,
+    "title": "Prismatic Seed"
   },
   {
     "id": 118,
@@ -705,12 +740,12 @@
     "mechanic": "verdict",
     "element": 7,
     "desc": "Ein langsam aufladender Sonnenstrahl entfesselt eine besonders starke Flaechenexplosion.",
-    "base_damage": 84,
+    "base_damage": 165,
     "scaling": {
-      "power": 1,
+      "power": 2.0,
       "level": 0.16
     },
-    "cooldown": 780,
+    "cooldown": 960,
     "cooldown_per_level": 0.012,
     "projectile_speed": 11,
     "projectile_lifetime": 60,
@@ -735,7 +770,9 @@
     "shield_damage": 2,
     "shield_radius": 50,
     "shield_speed": 4,
-    "shield_hit_interval": 30
+    "shield_hit_interval": 30,
+    "pool": true,
+    "title": "Sonnenurteil"
   },
   {
     "id": 201,
@@ -762,7 +799,9 @@
     "base_radius": 96,
     "status_duration_per_level": 0.04,
     "requirements_any": [],
-    "requirements_all": []
+    "requirements_all": [],
+    "pool": false,
+    "title": "Orbit Shield"
   },
   {
     "id": 202,
@@ -789,7 +828,9 @@
     "base_radius": 96,
     "status_duration_per_level": 0.04,
     "requirements_any": [],
-    "requirements_all": []
+    "requirements_all": [],
+    "pool": false,
+    "title": "Power Up"
   },
   {
     "id": 203,
@@ -816,7 +857,9 @@
     "base_radius": 96,
     "status_duration_per_level": 0.04,
     "requirements_any": [],
-    "requirements_all": []
+    "requirements_all": [],
+    "pool": false,
+    "title": "Fleet Footed"
   },
   {
     "id": 204,
@@ -843,7 +886,9 @@
     "base_radius": 96,
     "status_duration_per_level": 0.04,
     "requirements_any": [],
-    "requirements_all": []
+    "requirements_all": [],
+    "pool": false,
+    "title": "Quick Hands"
   },
   {
     "id": 205,
@@ -870,7 +915,9 @@
     "base_radius": 96,
     "status_duration_per_level": 0.04,
     "requirements_any": [],
-    "requirements_all": []
+    "requirements_all": [],
+    "pool": false,
+    "title": "Vitality"
   },
   {
     "id": 206,
@@ -901,7 +948,9 @@
       102,
       105
     ],
-    "requirements_all": []
+    "requirements_all": [],
+    "pool": false,
+    "title": "Split Runes"
   },
   {
     "id": 207,
@@ -928,7 +977,9 @@
     "base_radius": 96,
     "status_duration_per_level": 0.04,
     "requirements_any": [],
-    "requirements_all": []
+    "requirements_all": [],
+    "pool": false,
+    "title": "Keen Focus"
   },
   {
     "id": 208,
@@ -955,7 +1006,9 @@
     "base_radius": 96,
     "status_duration_per_level": 0.04,
     "requirements_any": [],
-    "requirements_all": []
+    "requirements_all": [],
+    "pool": false,
+    "title": "Swift Sigils"
   },
   {
     "id": 209,
@@ -982,7 +1035,9 @@
     "base_radius": 96,
     "status_duration_per_level": 0.04,
     "requirements_any": [],
-    "requirements_all": []
+    "requirements_all": [],
+    "pool": false,
+    "title": "Wide Glyphs"
   },
   {
     "id": 210,
@@ -1009,7 +1064,9 @@
     "base_radius": 96,
     "status_duration_per_level": 0.04,
     "requirements_any": [],
-    "requirements_all": []
+    "requirements_all": [],
+    "pool": false,
+    "title": "Deep Rhythm"
   },
   {
     "id": 211,
@@ -1040,7 +1097,9 @@
       107,
       113
     ],
-    "requirements_all": []
+    "requirements_all": [],
+    "pool": false,
+    "title": "Ember Oath"
   },
   {
     "id": 212,
@@ -1070,7 +1129,9 @@
       103,
       112
     ],
-    "requirements_all": []
+    "requirements_all": [],
+    "pool": false,
+    "title": "Storm Conductor"
   },
   {
     "id": 213,
@@ -1101,7 +1162,9 @@
       104,
       115
     ],
-    "requirements_all": []
+    "requirements_all": [],
+    "pool": false,
+    "title": "Winter Heart"
   },
   {
     "id": 214,
@@ -1128,7 +1191,9 @@
     "base_radius": 96,
     "status_duration_per_level": 0.04,
     "requirements_any": [],
-    "requirements_all": []
+    "requirements_all": [],
+    "pool": false,
+    "title": "Iron Ward"
   },
   {
     "id": 215,
@@ -1155,7 +1220,9 @@
     "base_radius": 96,
     "status_duration_per_level": 0.04,
     "requirements_any": [],
-    "requirements_all": []
+    "requirements_all": [],
+    "pool": false,
+    "title": "Renewal"
   },
   {
     "id": 216,
@@ -1182,7 +1249,9 @@
     "base_radius": 96,
     "status_duration_per_level": 0.04,
     "requirements_any": [],
-    "requirements_all": []
+    "requirements_all": [],
+    "pool": false,
+    "title": "Scavenger"
   },
   {
     "id": 217,
@@ -1218,7 +1287,9 @@
       113,
       115
     ],
-    "requirements_all": []
+    "requirements_all": [],
+    "pool": false,
+    "title": "Lingering Hex"
   },
   {
     "id": 218,
@@ -1254,6 +1325,182 @@
       113,
       115
     ],
+    "requirements_all": [],
+    "pool": false,
+    "title": "Resonant Core"
+  },
+  {
+    "id": 301,
+    "name": "Erneuerung",
+    "title": "Erneuerung",
+    "type": 2,
+    "max_level": 9,
+    "implemented": true,
+    "pool": true,
+    "bonus_per_level": 1,
+    "desc": "Heilt jede Sekunde. Wer einige Sekunden keinen Schaden nimmt, heilt deutlich schneller.",
+    "mechanic": "regen",
+    "element": 0,
+    "icon_sprite_name": "icon_v2_215",
+    "add_power": 0,
+    "add_move_speed": 0,
+    "shield_radius": 50,
+    "shield_damage": 2,
+    "shield_damage_per_level": 1,
+    "shield_speed": 4,
+    "shield_hit_interval": 30,
+    "max_reduction": 0.6,
+    "projectile_interval": 3,
+    "crit_multiplier": 1.6,
+    "min_cooldown_factor": 0.6,
+    "base_radius": 96,
+    "status_duration_per_level": 0.04,
+    "requirements_any": [],
+    "requirements_all": []
+  },
+  {
+    "id": 302,
+    "name": "Splitterschild",
+    "title": "Splitterschild",
+    "type": 2,
+    "max_level": 9,
+    "implemented": true,
+    "pool": true,
+    "bonus_per_level": 1,
+    "desc": "Ein Schild faengt Schaden ab und laedt sich ohne Treffer wieder auf. Zerbricht er, explodiert er gegen alle Gegner in der Naehe.",
+    "mechanic": "shield_burst",
+    "element": 0,
+    "icon_sprite_name": "icon_v2_201",
+    "add_power": 0,
+    "add_move_speed": 0,
+    "shield_radius": 50,
+    "shield_damage": 2,
+    "shield_damage_per_level": 1,
+    "shield_speed": 4,
+    "shield_hit_interval": 30,
+    "max_reduction": 0.6,
+    "projectile_interval": 3,
+    "crit_multiplier": 1.6,
+    "min_cooldown_factor": 0.6,
+    "base_radius": 96,
+    "status_duration_per_level": 0.04,
+    "requirements_any": [],
+    "requirements_all": []
+  },
+  {
+    "id": 303,
+    "name": "Lebensschild",
+    "title": "Lebensschild",
+    "type": 2,
+    "max_level": 9,
+    "implemented": true,
+    "pool": true,
+    "bonus_per_level": 1,
+    "desc": "Ein zweiter, kleinerer Schild. Zerbricht er, heilt er den Helden.",
+    "mechanic": "shield_heal",
+    "element": 0,
+    "icon_sprite_name": "icon_v2_214",
+    "add_power": 0,
+    "add_move_speed": 0,
+    "shield_radius": 50,
+    "shield_damage": 2,
+    "shield_damage_per_level": 1,
+    "shield_speed": 4,
+    "shield_hit_interval": 30,
+    "max_reduction": 0.6,
+    "projectile_interval": 3,
+    "crit_multiplier": 1.6,
+    "min_cooldown_factor": 0.6,
+    "base_radius": 96,
+    "status_duration_per_level": 0.04,
+    "requirements_any": [],
+    "requirements_all": []
+  },
+  {
+    "id": 304,
+    "name": "Frosthauch",
+    "title": "Frosthauch",
+    "type": 2,
+    "max_level": 9,
+    "implemented": true,
+    "pool": true,
+    "bonus_per_level": 1,
+    "desc": "Gegner in der Naehe werden verlangsamt. In Abstaenden stoesst ein Frostpuls normale Gegner zurueck.",
+    "mechanic": "frost_aura",
+    "element": 0,
+    "icon_sprite_name": "icon_v2_213",
+    "add_power": 0,
+    "add_move_speed": 0,
+    "shield_radius": 50,
+    "shield_damage": 2,
+    "shield_damage_per_level": 1,
+    "shield_speed": 4,
+    "shield_hit_interval": 30,
+    "max_reduction": 0.6,
+    "projectile_interval": 3,
+    "crit_multiplier": 1.6,
+    "min_cooldown_factor": 0.6,
+    "base_radius": 96,
+    "status_duration_per_level": 0.04,
+    "requirements_any": [],
+    "requirements_all": []
+  },
+  {
+    "id": 305,
+    "name": "Hirschgeist",
+    "title": "Hirschgeist",
+    "type": 2,
+    "max_level": 9,
+    "implemented": true,
+    "pool": true,
+    "bonus_per_level": 1,
+    "desc": "Begleiter des Waldes: stuermt in Abstaenden durch die Gegner, verletzt und verlangsamt sie.",
+    "mechanic": "companion_stag",
+    "element": 0,
+    "icon_sprite_name": "icon_v2_111",
+    "add_power": 0,
+    "add_move_speed": 0,
+    "shield_radius": 50,
+    "shield_damage": 2,
+    "shield_damage_per_level": 1,
+    "shield_speed": 4,
+    "shield_hit_interval": 30,
+    "max_reduction": 0.6,
+    "projectile_interval": 3,
+    "crit_multiplier": 1.6,
+    "min_cooldown_factor": 0.6,
+    "base_radius": 96,
+    "status_duration_per_level": 0.04,
+    "requirements_any": [],
+    "requirements_all": []
+  },
+  {
+    "id": 306,
+    "name": "Lichtfee",
+    "title": "Lichtfee",
+    "type": 2,
+    "max_level": 9,
+    "implemented": true,
+    "pool": true,
+    "bonus_per_level": 1,
+    "desc": "Begleiterin: heilt den verletzten Helden in Abstaenden; ist er gesund, schiesst sie auf Gegner.",
+    "mechanic": "companion_fairy",
+    "element": 0,
+    "icon_sprite_name": "icon_v2_106",
+    "add_power": 0,
+    "add_move_speed": 0,
+    "shield_radius": 50,
+    "shield_damage": 2,
+    "shield_damage_per_level": 1,
+    "shield_speed": 4,
+    "shield_hit_interval": 30,
+    "max_reduction": 0.6,
+    "projectile_interval": 3,
+    "crit_multiplier": 1.6,
+    "min_cooldown_factor": 0.6,
+    "base_radius": 96,
+    "status_duration_per_level": 0.04,
+    "requirements_any": [],
     "requirements_all": []
   }
 ]

@@ -13,8 +13,8 @@ function spell_ids(_type) {
     return out;
 }
 function spell_build_complete() {
-    if(array_length(global.active_spells)!=6 || array_length(global.passive_spells)!=6)return false;
-    for(var g=0;g<2;g++){var list=g==0 ? global.active_spells : global.passive_spells;for(var i=0;i<6;i++)if(list[i].level<9)return false;}
+    if(array_length(global.active_spells)<spell_slot_limit(true) || array_length(global.passive_spells)<spell_slot_limit(false))return false;
+    for(var g=0;g<2;g++){var list=g==0 ? global.active_spells : global.passive_spells;for(var i=0;i<array_length(list);i++)if(list[i].level<9)return false;}
     return true;
 }
 function progression_try_level() {
@@ -83,7 +83,7 @@ function spell_v2_hit(_target,_damage,_sid,_level=1) {
     if(d.element==3)_target.shock_time=max(_target.shock_time,round(d.shock_time*status));
     if(d.element==1) {
         var dot=(d.ignite_dps+_level*d.ignite_per_level)*(1+pl.fire_bonus);
-        if(_target.burn_time<=0 || dot>=_target.burn_dps){_target.burn_dps=dot;_target.burn_spell_id=_sid;}
+        if(_target.burn_time<=0 || dot>=_target.burn_dps){_target.burn_dps=dot;_target.burn_spell_id=_sid;_target.burn_quiet=false;}
         _target.burn_time=max(_target.burn_time,round(d.ignite_time*status));
     }
     return true;
@@ -184,6 +184,7 @@ function spell_v2_step(_dt) {
         if(f.age>=f.duration)array_delete(global.spell_fields,i,1);
     }
     spell_passive_step(dt);
+    pv3_step(dt); // passives since 28.11.: regeneration, shields, frost aura, companions
 }
 function spell_v2_draw() {
     for(var i=0;i<array_length(global.spell_links);i++){var link=global.spell_links[i],lk=link.life/.18,lp=vfx_palette(link.element);vfx_glow_line(link.ax,link.ay,link.bx,link.by,6,lp[1],.3*lk);vfx_pixel_line(link.ax,link.ay,link.bx,link.by,2,lp[1],lk);vfx_pixel_line(link.ax,link.ay,link.bx,link.by,1,lp[2],lk);}

@@ -102,8 +102,8 @@ function player_receive_damage(_pl,_amount,_height="ground") {
     run_stats_get(SPELL.ARMOR).blocked+=max(0,min(_pl.hp,original)-min(_pl.hp,_amount));
     if(!variable_instance_exists(_pl,"hud_hp_trail")) _pl.hud_hp_trail=_pl.hp;
     _pl.hud_hp_trail=max(_pl.hud_hp_trail,_pl.hp);
-    var hp_before=_pl.hp;
-    _pl.hp=max(0,_pl.hp-_amount*(1-_pl.damage_reduction));
+    var hp_before=_pl.hp,taken=pv3_absorb(_pl,_amount*(1-_pl.damage_reduction)); // shields (passives 302 / 303) take what armour let through
+    _pl.hp=max(0,_pl.hp-taken);pv3_after_damage(_pl);
     run_stats_get(SPELL.SHIELD).blocked+=max(0,min(hp_before,_amount)-(hp_before-_pl.hp));
     if(_pl.armor_flat>0 || _pl.damage_reduction>0)fx_ward_flash(_pl);
     _pl.last_damage_taken=hp_before-_pl.hp;_pl.health_visible_time=3;

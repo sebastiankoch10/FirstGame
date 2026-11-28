@@ -5,7 +5,7 @@ function cd_clear() {
     with(ObjectLightningball)instance_destroy();with(ObjectFireball)instance_destroy();with(ObjectIceball)instance_destroy();with(ObjectSwordHitbox)instance_destroy();with(ObjectSkeletonRemains)instance_destroy();
 }
 function cd_pos(_x=2048,_y=2048) {var pl=ObjectPlayer;pl.x=_x;pl.y=_y;pl.pickup_prev_x=_x;pl.pickup_prev_y=_y;pl.motion_state=0;pl.dodge_timer=0;pl.jump_height=0;camera_set_view_pos(pl.camera,_x-400,_y-300);}
-function cd_reset(_class="Sword") {cd_clear();global.selected_character=_class;reset_round();cd_pos();ObjectSpawner.population_timer=999;global.cd_dt=1/60;global.class_effects=[];global.hostile_bullets=[];global.boss_zones=[];}
+function cd_reset(_class="Sword") {global.spell_legacy_mode=true;cd_clear();global.selected_character=_class;reset_round();cd_pos();ObjectSpawner.population_timer=999;global.cd_dt=1/60;global.class_effects=[];global.hostile_bullets=[];global.boss_zones=[];}
 function cd_enemy(_x,_y,_hp=100000) {var e=instance_create_layer(_x,_y,"Instances",ObjectMonster);e.hp=_hp;e.max_hp=_hp;e.damage=0;e.base_move_speed=0;return e;}
 function cd_entry(_sid,_level) {var d=GetSpellData(_sid);return {id:_sid,name:d.name,type:d.type==1 ? "active" : "passive",level:_level,cooldown:d.type==1 ? d.cooldown : 0,cooldown_timer:0};}
 function cd_effect_tick(_dt=1/60) {class_effects_step(_dt);spell_v2_step(_dt);var hold=global.cd_hold;global.cd_hold=false;with(ObjectFireball)event_perform(ev_step,0);with(ObjectIceball)event_perform(ev_step,0);with(ObjectLightningball)event_perform(ev_step,0);with(ObjectSwordHitbox)event_perform(ev_step,0);global.cd_hold=hold;}

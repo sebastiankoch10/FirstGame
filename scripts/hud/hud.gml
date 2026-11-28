@@ -44,10 +44,12 @@ function hud_draw() {
     draw_set_color(make_color_rgb(221,233,230));draw_text(12,xp_y-19,"Lv "+string(global.current_level));
     draw_set_halign(fa_center);draw_text(w/2,10,format_round_time(global.round_seconds));draw_set_halign(fa_left);
     var hovered=undefined;
-    for(var group=0;group<2;group++) for(var i=0;i<6;i++) {
+    var slots_a=spell_slot_limit(true),slots_p=spell_slot_limit(false),manual=!spell_autocast();
+    for(var group=0;group<2;group++) for(var i=0;i<(group==0 ? slots_a : slots_p);i++) {
         var list=group==0 ? global.active_spells : global.passive_spells;
         var xx=ui.slots_x+i*(ui.size+ui.gap),yy=group==0 ? ui.active_y : ui.passive_y;
         spell_ui_panel(xx,yy,ui.size,ui.size,false);
+        if(group==0 && manual){draw_set_color(make_color_rgb(244,234,177));draw_set_halign(fa_left);draw_set_valign(fa_top);draw_text_transformed(xx+3,yy+1,spell_key_label(i),.8,.8,0);} // key of the slot
         if(i>=array_length(list)) continue;
         var entry=list[i],sid=name_to_spell_id(entry.name);
         spell_ui_icon(sid,xx+3,yy+3,ui.size-6);
@@ -57,6 +59,8 @@ function hud_draw() {
             if(variable_struct_exists(entry,"ready_flash") && entry.ready_flash>0) {
                 draw_set_color(make_color_rgb(244,234,177)); draw_rectangle(xx-1,yy-1,xx+ui.size+1,yy+ui.size+1,true);
             }
+            if(variable_struct_exists(entry,"deny_flash") && entry.deny_flash>0){draw_set_color(make_color_rgb(222,84,84));draw_rectangle(xx-1,yy-1,xx+ui.size+1,yy+ui.size+1,true);} // no target in range
+            if(manual){draw_set_color(make_color_rgb(244,234,177));draw_text_transformed(xx+3,yy+1,spell_key_label(i),.8,.8,0);}
         }
         draw_set_color(c_white); draw_set_halign(fa_right); draw_set_valign(fa_bottom);
         draw_text(xx+ui.size-3,yy+ui.size-1,string(entry.level));
@@ -64,8 +68,8 @@ function hud_draw() {
         if(point_in_rectangle(device_mouse_x_to_gui(0),device_mouse_y_to_gui(0),xx,yy,xx+ui.size,yy+ui.size)) hovered=entry;
     }
     draw_set_color(make_color_rgb(163,185,195));
-    draw_text(ui.slots_x+6*(ui.size+ui.gap)+4,ui.active_y+8,"AUTO");
-    draw_text(ui.slots_x+6*(ui.size+ui.gap)+4,ui.passive_y+8,"PASSIV");
+    draw_text(ui.slots_x+slots_a*(ui.size+ui.gap)+4,ui.active_y+8,manual ? "AKTIV" : "AUTO");
+    draw_text(ui.slots_x+slots_p*(ui.size+ui.gap)+4,ui.passive_y+8,"PASSIV");
     boss_hud_draw(12,34,w-24);
     talent_hud_draw();element_hud_draw();
     equipment_hud_draw(ui.slots_x,ui.passive_y-28);

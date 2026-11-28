@@ -410,9 +410,114 @@ function ft_controller_tick() {
             // pictures for the visual check: all seven particles (small and large) on the ground and the stock in the HUD
             for(var ei=0;ei<ELEMENT_COUNT;ei++){element_drop(pl.x-150+ei*50,pl.y+150,ei);element_drop(pl.x-150+ei*50,pl.y+190,ei,true,6,0);es.seen[ei]=ei<3;}
             es.total[0]=312;es.total[1]=48;es.total[2]=1250;es.pulse[2]=1;
-            global.ft_shot="hud-elements-"+cls;global.ft_world_shot="world-elements-"+cls;
-            global.ft_stage=13;global.ft_frame=0;break;
+            global.ft_world_shot="world-elements-"+cls;
+            global.ft_stage=10;global.ft_frame=0;break;
         }
+        case 10: { // abilities since 28.11.: six + six pool, three + three slots, casting by key, new passives, level-up curve
+            ft_clear();global.hostile_bullets=[];global.class_effects=[];
+            with(ObjectFireball)instance_destroy();with(ObjectLightningball)instance_destroy();
+            global.active_spells=[];global.passive_spells=[];global.hotbar=array_create(6,undefined);global.spell_fields=[];
+            global.talent_ranks={};talent_rebuild_cache();pl.hp=pl.max_hp;
+            // --- pool and slots
+            ft_check(!spell_legacy() && spell_slot_limit(true)==3 && spell_slot_limit(false)==3,"three active and three passive slots");
+            var pool_a=0,pool_p=0,cat=spell_catalog();for(var i=0;i<array_length(cat);i++)if(spell_in_pool(cat[i])){if(cat[i].type==1)pool_a++;else pool_p++;}
+            ft_check(pool_a==6 && pool_p==6 && array_length(cat)==42,"the pool offers six active and six passive abilities; the other 30 stay in the catalog, switched off");
+            global.choice_rng=4711;var outside=0,seen_ids=[];
+            repeat(60){spell_choices_v2("chest");for(var i=0;i<array_length(global.spell_options);i++){var oid=global.spell_options[i].id;if(oid>0){if(!spell_in_pool(GetSpellData(oid)))outside++;if(!array_contains(seen_ids,oid))array_push(seen_ids,oid);}}}
+            global.game_paused=false;global.chest_collected=false;global.levelup_active=false;global.spell_options=[];
+            ft_check(outside==0 && array_length(seen_ids)==12,"60 offers contain only pool abilities, all twelve appear ("+string(array_length(seen_ids))+")");
+            ft_check(learn_spell(101) && learn_spell(103) && learn_spell(104) && !learn_spell(113) && array_length(global.active_spells)==3,"a fourth active ability is refused");
+            ft_check(spell_title(101)=="Feuerball" && spell_title(118)=="Sonnenurteil" && GetSpellData(305).name=="Hirschgeist","German display names; ids 301-306 resolve");
+            global.choice_rng=99;var fresh_active=0;repeat(30){spell_choices_v2("chest");for(var i=0;i<array_length(global.spell_options);i++){var o=global.spell_options[i];if(o.type=="active" && o.level==0)fresh_active++;}}
+            global.game_paused=false;global.chest_collected=false;global.spell_options=[];
+            ft_check(fresh_active==0,"with three active abilities no further active one is offered");
+            // --- casting by key
+            global.spell_autocast_override=false;global.ft_hold_key=-1;
+            for(var i=0;i<3;i++){global.active_spells[i].cooldown_timer=0;}
+            var da=ft_spawn_dummy(pl.x+200,pl.y+10),db=ft_spawn_dummy(pl.x-60,pl.y),balls0=instance_number(ObjectFireball);
+            auto_spells_step();
+            ft_check(instance_number(ObjectFireball)==balls0 && global.active_spells[0].cooldown_timer==0 && global.active_spells[1].cooldown_timer==0,"no key, no cast: abilities wait for the player");
+            global.ft_hold_key=ord("Q");auto_spells_step();
+            ft_check(instance_number(ObjectFireball)==balls0+1 && global.active_spells[0].cooldown_timer>0 && global.active_spells[1].cooldown_timer==0,"Q casts the first slot only (Feuerball)");
+            var v_l=spell_values(103,1);
+            ft_check(spell_manual_target(103,v_l,pl)==da && combat_nearest(pl,v_l.range)==db,"a cast by key aims at the enemy at the mouse pointer, not at the nearest one");
+            global.ft_hold_key=ord("2");var hp_a=da.hp,hp_b=db.hp;auto_spells_step();
+            ft_check(global.active_spells[1].cooldown_timer>0 && da.hp<hp_a,"2 (or E) casts the second slot at the pointer target (Kettenblitz)");
+            global.ft_hold_key=ord("Q");global.active_spells[0].cooldown_timer=0;with(da)instance_destroy();with(db)instance_destroy();balls0=instance_number(ObjectFireball);auto_spells_step();
+            ft_check(instance_number(ObjectFireball)==balls0 && global.active_spells[0].cooldown_timer==0 && global.active_spells[0].deny_flash>0,"nothing in range: no cast, no cooldown spent, the slot signals it");
+            var dn=ft_spawn_dummy(pl.x+70,pl.y),bn=boss_spawn("mini_sentinel");
+            if(instance_exists(bn)){bn.x=pl.x-90;bn.y=pl.y+20;}
+            global.ft_hold_key=ord("F");dn.hit_stun=0;var bn_stun=instance_exists(bn) && variable_instance_exists(bn,"hit_stun") ? bn.hit_stun : 0;auto_spells_step();
+            ft_check(global.active_spells[2].cooldown_timer>0 && dn.hit_stun>=GetSpellData(104).freeze_time-.01 && dn.slow_time>0,"F casts the third slot: Frostnova freezes and slows ordinary enemies");
+            ft_check(!instance_exists(bn) || !variable_instance_exists(bn,"hit_stun") || bn.hit_stun<=bn_stun,"Frostnova never freezes a boss");
+            if(instance_exists(bn)){with(bn)instance_destroy();boss_cleanup(bn);}
+            with(dn)instance_destroy();global.active_spells[2].cooldown_timer=0;auto_spells_step();
+            ft_check(global.active_spells[2].cooldown_timer>0,"Frostnova may be cast into the open (it surrounds the hero)");
+            global.ft_hold_key=-1;global.spell_autocast_override=true;global.active_spells[0].cooldown_timer=0;var dz=ft_spawn_dummy(pl.x+150,pl.y);balls0=instance_number(ObjectFireball);auto_spells_step();
+            ft_check(instance_number(ObjectFireball)==balls0+1,"the automatic caster of bots and test builds still casts on its own");
+            global.spell_autocast_override=false;with(dz)instance_destroy();with(ObjectFireball)instance_destroy();
+            // --- new passives
+            global.passive_spells=[];
+            ft_check(learn_spell(301) && learn_spell(302) && learn_spell(303) && !learn_spell(304) && array_length(global.passive_spells)==3,"a fourth passive ability is refused");
+            apply_passives(pl);pl.armor_flat=0;pl.damage_reduction=0;
+            var st=pv3_state(pl),v2=pv3_values(302,1),v3=pv3_values(303,1);
+            ft_check(st.burst.max==v2.capacity && st.burst.cur==v2.capacity && st.life.cur==v3.capacity,"shields start full ("+string(st.burst.cur)+" + "+string(st.life.cur)+")");
+            var near=ft_spawn_dummy(pl.x+50,pl.y),hp0=pl.hp;
+            player_receive_damage(pl,v2.capacity-4,"all");
+            ft_check(pl.hp==hp0 && st.burst.cur==4 && near.hp==near.max_hp,"Splitterschild absorbs the hit completely");
+            pl.hp=pl.max_hp-30;hp0=pl.hp;player_receive_damage(pl,4+v3.capacity+5,"all");
+            ft_check(st.burst.cur==0 && near.hp<near.max_hp,"a broken Splitterschild explodes against enemies nearby");
+            ft_check(st.life.cur==0 && abs(pl.hp-(hp0-5+v3.heal))<.01,"Lebensschild takes the rest, breaks and heals ("+string(pl.hp-hp0)+")");
+            repeat(round(v2.recharge*60)-30)pv3_step(1/60);
+            ft_check(st.burst.cur==0,"no refill before the pause without hits is over");
+            repeat(60)pv3_step(1/60);
+            ft_check(st.burst.cur==st.burst.max && st.life.cur==0,"Splitterschild refills after "+string(v2.recharge)+" s without a hit, Lebensschild needs longer");
+            pl.hp=pl.max_hp-40;st.calm=0;st.regen_acc=0;hp0=pl.hp;repeat(180)pv3_step(1/60);var slow_gain=pl.hp-hp0;
+            st.calm=99;st.regen_acc=0;hp0=pl.hp;repeat(180)pv3_step(1/60);var calm_gain=pl.hp-hp0;
+            ft_check(slow_gain>=1 && calm_gain>=slow_gain*2,"Erneuerung heals every second and clearly faster without recent damage ("+string(slow_gain)+" vs "+string(calm_gain)+" in 3 s)");
+            with(near)instance_destroy();
+            global.passive_spells=[];learn_spell(304);learn_spell(305);learn_spell(306);apply_passives(pl);st=pv3_state(pl);
+            var v4=pv3_values(304,1),v5=pv3_values(305,1),v6=pv3_values(306,1);
+            var c1=ft_spawn_dummy(pl.x+50,pl.y),c2=ft_spawn_dummy(pl.x+420,pl.y);c1.slow_time=0;c1.slow_factor=1;c2.slow_time=0;c2.slow_factor=1;
+            st.stag.t=99;st.fairy.t=99;st.aura_tick=0;st.pulse_t=0;pv3_step(1/60);
+            ft_check(c1.slow_time>0 && c1.slow_factor<=v4.slow+.001 && c2.slow_time==0,"Frosthauch slows enemies inside its radius only");
+            c1.knock_vx=0;st.aura_tick=0;st.pulse_t=99;pv3_step(1/60);
+            ft_check(c1.knock_vx>0 && st.pulse_t<1,"the frost pulse pushes ordinary enemies away from the hero");
+            var fb2=boss_spawn("mini_sentinel");
+            if(instance_exists(fb2)){fb2.x=pl.x-60;fb2.y=pl.y;fb2.slow_time=0;fb2.slow_factor=1;st.aura_tick=0;pv3_step(1/60);ft_check(fb2.slow_time>0 && fb2.slow_factor>=v4.boss_slow-.001,"a boss is only slowed slightly by Frosthauch");with(fb2)instance_destroy();boss_cleanup(fb2);}
+            c1.hp=c1.max_hp;c1.slow_time=0;st.stag.t=0;st.fairy.t=99;st.aura_tick=99;pv3_step(1/60);
+            ft_check(st.stag.active && st.stag.state==1,"Hirschgeist starts a charge at an enemy in range");
+            repeat(40)pv3_step(1/60);
+            ft_check(c1.hp<c1.max_hp && c1.slow_time>0 && st.stag.state==0,"the charge hurts and slows what it runs through, then the stag returns");
+            pl.hp=pl.max_hp-30;hp0=pl.hp;st.fairy.t=0;st.stag.t=99;st.calm=0;pv3_step(1/60);
+            ft_check(abs(pl.hp-(hp0+v6.heal))<.01,"Lichtfee heals the hurt hero ("+string(pl.hp-hp0)+")");
+            pl.hp=pl.max_hp;c1.hp=c1.max_hp;st.fairy.t=0;pv3_step(1/60);
+            ft_check(c1.hp<c1.max_hp,"at full life the fairy shoots at an enemy instead");
+            ft_check(string_length(pv3_values_text(302,3))>20 && string_pos("Leben",spell_values_text(301,1))>0,"cards and tooltips show the values of the new passives");
+            with(c1)instance_destroy();with(c2)instance_destroy();
+            // --- fewer, bigger level-ups
+            var sum_new=0,sum_old=0;for(var i=1;i<=59;i++)sum_new+=progression_cost(i);for(var i=1;i<=113;i++)sum_old+=progression_cost_base(i);
+            ft_check(progression_cost(1)==progression_cost_base(1) && sum_new==sum_old,"59 level-ups cost exactly what 113 cost before (first one unchanged): "+string(sum_new));
+            for(var i=0;i<3;i++){global.active_spells[i].level=9;global.passive_spells[i].level=9;}
+            ft_check(spell_build_complete(),"three + three abilities at level 9 complete the build");
+            for(var i=0;i<3;i++){global.active_spells[i].level=1;global.passive_spells[i].level=1;}
+            var tp0=global.talent_points,te0=global.talent_earned;talent_on_level(2);var tp2=global.talent_points;talent_on_level(3);var tp3=global.talent_points;talent_on_level(4);
+            ft_check(tp2==tp0+1 && tp3==tp2 && global.talent_points==tp3+1,"talent points come every second level now");
+            global.talent_points=tp0;global.talent_earned=te0;
+            var lv_keep=global.current_level;global.current_level=1;apply_passives(pl);var pw1=pl.player_power,hpm1=pl.max_hp,hs1=pl.weapon_haste;
+            global.current_level=11;apply_passives(pl);
+            ft_check(abs(pl.player_power-pw1-1.5)<.001 && pl.max_hp==hpm1+12 && abs(pl.weapon_haste-hs1-.03)<.0001,"ten levels add 1.5 power, 12 life and 3% weapon tempo (level growth)");
+            global.current_level=lv_keep;
+            // picture of the HUD: three + three slots with key labels, element stock
+            global.active_spells[0].cooldown_timer=60;global.active_spells[0].cooldown=180;
+            global.ft_shot="hud-abilities-"+cls;
+            global.ft_stage=11;global.ft_frame=0;break;
+        }
+        case 11: // one frame for the HUD picture, then restore a clean state
+            if(global.ft_frame<3)return;
+            global.active_spells=[];global.passive_spells=[];global.spell_fields=[];apply_passives(pl);pl.hp=pl.max_hp;
+            global.spell_autocast_override=false;ft_clear();
+            global.ft_stage=13;global.ft_frame=0;break;
         case 13: // last stand capstone
             if(global.ft_frame==1) {
                 global.talent_ranks[$ "g_last"]=1;talent_rebuild_cache();global.talent_last_stand_used=false;
@@ -439,6 +544,7 @@ function ft_gui_capture_begin() {
 }
 function ft_gui_capture_end() {
     if(!variable_global_exists("ft_shot") || global.ft_shot=="" || !surface_exists(global.ft_surface))return;
+    if(string_pos("hud-",global.ft_shot)==1)hud_draw(); // the HUD belongs to another object: draw it into the picture
     surface_reset_target();surface_save(global.ft_surface,"ftcapture-"+global.ft_shot+".png");
     draw_surface(global.ft_surface,0,0);surface_free(global.ft_surface);global.ft_shot="";
 }

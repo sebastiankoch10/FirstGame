@@ -14,7 +14,7 @@ Rang 2 unter [[Leitbild]]. Technik: [[Talente]], [[Ausrüstung]], [[Zauber & Pas
   - unterschiedliche Spezialisierungen;
   - bedeutsame Entscheidungen statt reiner Zahlenschritte.
   - Kein Talentsystem, das alle Klassen gleich macht (Auftrag 24.11.).
-- **Zauberpool (Ist bis zur Umstellung):** 18 aktive und 18 passive Fähigkeiten, Stufe 1–9, je 6 Slots, aktive Zauber lösen automatisch aus. **Soll seit 28.11.:** drei aktive Fähigkeiten per Taste und neu gefasste Passiva, siehe Abschnitt „Elementarsystem, Talentknoten und Fähigkeiten“. Der Spieler kann einen gewünschten Build gezielt verfolgen, ohne dass jeder Run gleich verläuft (Auftrag 22.11.).
+- **Fähigkeiten (seit 28.11. umgesetzt):** 6 aktive und 6 passive im Angebot, Stufe 1–9, je 3 Plätze; aktive per Taste, siehe Abschnitt „Elementarsystem, Talentknoten und Fähigkeiten“. Die früheren 18 + 18 mit je 6 automatischen Plätzen sind abgeschaltet. Der Spieler kann einen gewünschten Build gezielt verfolgen, ohne dass jeder Run gleich verläuft (Auftrag 22.11.).
   - **Vorgesehen, aber noch nicht umgesetzt:** Rerolls und weitere Auswahlmechaniken.
 - **Level-ups sind Ereignisse:**
   - Der erste kommt schnell.
@@ -76,6 +76,8 @@ Alle Teile hängen zusammen: Gegner zerfallen zu Elementarpartikeln → Partikel
 
   - **Keine redundanten Muster:** nicht überall „mehr Projektile“, keine gleichen Ketten in anderer Farbe, keine bedeutungslosen Multiplikatoren. Keine Kombination darf alle anderen überflüssig machen.
 - **Drei aktive Fähigkeiten, per Taste ausgelöst** (Nutzerentscheidung 28.11.): weniger, dafür bewusst eingesetzt, mit klarem Zweck und spürbarer Wirkung. Feuerball und Kettenblitz bleiben als Grundlage erhalten.
+  - **Pool und Plätze (Nutzerentscheidung 28.11., zweite Runde):** insgesamt 12 Fähigkeiten, **6 aktive und 6 passive**; im Run belegt man **3 aktive und 3 passive Plätze**. Die übrigen Zauber und die alten Werte-Passiva werden abgeschaltet, nicht gelöscht.
+  - **Level-ups: weniger und größer** (Nutzerentscheidung 28.11.): Die XP-Kurve wird gestreckt, sodass der volle Build (3 × 9 + 3 × 9 Stufen plus 5 Waffenkarten = 59 Wahlen statt 113) weiter gegen Minute 30 fertig ist; Talentpunkte kommen dafür in kürzeren Stufenabständen.
   - Die gesamte Kampfkraft eines vergleichbaren Builds bleibt etwa auf dem bisherigen Niveau; nicht pauschal verdoppeln, sondern Abklingzeit, Trefferzahl, Fläche, Einzelziel und Einsatzhäufigkeit berücksichtigen.
 - **Passive Fähigkeiten neu, auf Unterstützung und Überleben ausgerichtet:** Heilung (über Zeit, bedingt, nach Ereignissen), Schilde (absorbieren; zerbrechen mit Explosion oder Heilung), Kontrolle (verlangsamen, zurückstoßen), Begleiter.
   - **Begleiter** haben eine Identität und passen zum Biom (z. B. Hirschgeist im Wald, Fee anderswo); sie verursachen Schaden, verlangsamen, heilen oder schützen.
@@ -91,9 +93,14 @@ Alle Teile hängen zusammen: Gegner zerfallen zu Elementarpartikeln → Partikel
 - Bewegungstalente als kleine Knoten im allgemeinen Baum: „Weiter Sprung“ und „Gewandte Rolle“ (Sprungweite, Erholung, Ausweichdistanz); die Rolle wird nicht zeitlich gestreckt.
 - Elementarkugeln im Charaktermenü: je Element eine große Kugel mit Bestand, Füllstand und dem Zustand der Version des Waffenkerns; der große Knoten leuchtet in der Farbe der aktiven Version, ein Wechsel ist sofort sichtbar.
 
+- **Fähigkeiten (Ü7, Ist in [[Zauber & Passiva]]):** drei aktive Plätze per Taste (Q / E / F oder 1 / 2 / 3), Ziel am Mauszeiger; Pool Feuerball, Kettenblitz, Frostnova, Sternenfall, Gravitationsbrunnen, Sonnenurteil mit längeren Abklingzeiten und mehr Wirkung je Einsatz.
+- **Passiva (Ü7):** Erneuerung (Heilung, bedingt schneller), Splitterschild (Schild, explodiert beim Zerbrechen), Lebensschild (Schild, heilt beim Zerbrechen), Frosthauch (Kontrolle), Hirschgeist und Lichtfee (Begleiter). Grenzen gegen Trivialisierung: kleine Schildmengen mit Aufladepause, Heilung in Abständen, Bosse werden nie eingefroren oder zurückgestoßen und nur schwach verlangsamt.
+- **Level-ups:** 59 statt 113 Wahlen bei gleicher Erfahrung über die Zeit; jede Stufe bringt zusätzlich Stufenwachstum (+0,15 Power, +1,2 Leben, +0,3 % Waffentempo), das den Durchschnitt der alten Werte-Passiva ersetzt; Talentpunkte alle 2 Stufen.
+
 **PLANNED (nicht umgesetzt)**
 - Weitere große Knoten, Versionen für Wind, Erde, Licht und Dunkelheit, klassenspezifische Unterschiede der Kerne.
-- Drei aktive Fähigkeiten per Taste, neue Passiva, Begleiter.
+- Weitere Begleiter je Biom (z. B. Fee oder Geister anderer Gebiete), gezeichnete Begleiter-Grafik, eigene Klänge.
+- Balancing aller neuen Werte mit Simulationen und Spieltests (Ü10).
 - Dash oder Kurzteleport als große Bewegungs-Spezialisierung (optionale Idee, nicht geprüft).
 
 **Vorschläge des Agenten (begründet, bis zur Bestätigung durch den Nutzer nicht „beschlossen“)**
@@ -103,8 +110,6 @@ Alle Teile hängen zusammen: Gegner zerfallen zu Elementarpartikeln → Partikel
 - **Dash oder Kurzteleport statt Rolle** als große Bewegungs-Spezialisierung: optionale Idee des Nutzers, technisch und optisch zu prüfen.
 
 **Offene Fragen**
-- Umfang des Pools aktiver Fähigkeiten (wie viele der 18 bleiben, in welcher Form) und Tastenbelegung.
-- Was mit den 18 heutigen Passiva geschieht, die überwiegend Werte erhöhen (Vorschlag: Werte in kleine Knoten, eigene Mechaniken in die neuen Passiva).
 - Kosten der Elementarversionen und Tempo der dauerhaften Progression (neue Designwerte, ungetestet).
 - Zuordnung der Elemente zu künftigen Akten.
 

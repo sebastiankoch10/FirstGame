@@ -10,11 +10,12 @@ Steuerung, Bewegung, Sprung, Sturz, Slide und Ausweichrolle, Treffer am Spieler,
 ## Wichtige Dateien
 - `objects/ObjectPlayer`:
   - Bewegung mit WASD oder Pfeiltasten, Sprung mit Leertaste, Ausweichrolle mit Strg, Maussteuerung nach Freigabe
+  - Aktive Fähigkeiten seit 28.11. mit Q / E / F oder 1 / 2 / 3 ([[Zauber & Passiva]])
   - Draw: Schatten, Ausrüstungsring, Sprite
 - `scripts/gameplay_polish`: `movement_config` und `movement_step` (Sprung 0,66 s, Sturz im Scheitelfenster, Slide, Ausweichrolle mit 1,5 s Abklingzeit), Lebensleiste über dem Kopf, Minimap.
 - `scripts/gameplay`:
   - `player_combat_init`
-  - `player_receive_damage`: Schutz nach Höhe (Boden, hoch, alle), Rüstung, Schadensreduktion, Überlebenswille
+  - `player_receive_damage`: Schutz nach Höhe (Boden, hoch, alle), Rüstung, Schadensreduktion, seit 28.11. Schilde der Passiva (`pv3_absorb`), Überlebenswille
   - `player_contact`
 - `scripts/player_artpack`: Sprites `swordsmanv3`, `magev3`, `rangerv3` in 8 Richtungen.
 - `scripts/spell_world_v2`: `scenery_resolve` und `scenery_point_blocked` (Kollision mit der Szenerie).

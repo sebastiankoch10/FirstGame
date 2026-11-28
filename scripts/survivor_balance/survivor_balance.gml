@@ -9,7 +9,18 @@ function combat_target_visible(_target) {
     if(_target.object_index==ObjectBossMonster) return _target.bbox_right>=r.left && _target.bbox_left<=r.right && _target.bbox_bottom>=r.top && _target.bbox_top<=r.bottom;
     return point_in_rectangle(_target.x,_target.y-10,r.left,r.top,r.right,r.bottom);
 }
+/// Since 28.11. (user decision "fewer, bigger level-ups"): the full build needs 59 choices instead of 113 (3 + 3 slots).
+/// One level now costs what progression_stretch() old levels cost together, so experience over time is unchanged and the
+/// build still completes near minute 30. Legacy mode keeps the old curve.
+function progression_stretch() {return spell_legacy() ? 1 : 113/59;}
 function progression_cost(_level) {
+    var k=progression_stretch();
+    if(k<=1)return progression_cost_base(_level);
+    var lvn=max(1,floor(_level)),lo=floor((lvn-1)*k+.0001),hi=max(lo+1,floor(lvn*k+.0001)),total=0; // epsilon: 59 * (113/59) must floor to 113
+    for(var o=lo+1;o<=hi;o++)total+=progression_cost_base(o);
+    return total;
+}
+function progression_cost_base(_level) {
     var lv=max(1,floor(_level));
     var cfg=progression_config();
     if(lv<=3)return cfg.first[lv-1];

@@ -2,6 +2,7 @@
 function spell_values_text(_sid,_level) {
     var d=GetSpellData(_sid),v=spell_values(_sid,_level),lv=v.level;
     if(d.type==2) {
+        if(_sid>=301)return pv3_values_text(_sid,lv);
         switch(_sid) {
             case 201:return "Schadensreduktion: "+string(v.damage)+" %\nOrbit-Trefferschaden: "+string(v.orbit_damage);
             case 206:return "Zauber-Zusatzgeschosse: "+string(v.damage)+"\nProjektilschaden: +"+string(v.projectile_bonus);
@@ -55,7 +56,7 @@ function spell_detail_draw(_sid,_level,_x,_y,_width,_bottom,_offer=false) {
     var height=min(_bottom-_y,108+body_height*scale);
     spell_ui_panel(_x,_y,_width,height,false);draw_set_color(color);draw_rectangle(_x,_y,_x+_width,_y+height,true);
     spell_ui_icon(_sid,_x+12,_y+12,36);draw_set_color(color);
-    draw_text_ext_transformed(_x+58,_y+10,d.name,18,(_width-70)/max(.75,scale),max(.75,scale),max(.75,scale),0);
+    draw_text_ext_transformed(_x+58,_y+10,spell_title(_sid),18,(_width-70)/max(.75,scale),max(.75,scale),max(.75,scale),0);
     draw_text_transformed(_x+58,_y+36,(d.type==1 ? "AKTIV" : "PASSIV")+" | Stufe "+string(lv)+" / 9",.82,.82,0);
     draw_upgrade_orbs(_x+18,_y+76,lv,12,color);
     draw_set_color(c_white);draw_text_ext_transformed(_x+14,_y+96,body,18,tw/max(.1,scale),scale,scale,0);
@@ -68,16 +69,16 @@ function spell_pause_draw() {
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(make_color_rgb(205,218,226));
     draw_text(x0,27,"BUILD | Stufe "+string(global.current_level));
     for(var group=0;group<2;group++) {
-        var entries=group==0 ? global.active_spells : global.passive_spells,top=90+group*(6*row+30);
+        var entries=group==0 ? global.active_spells : global.passive_spells,slots=spell_slot_limit(group==0),top=90+group*(slots*row+30);
         var role=group==0 ? make_color_rgb(87,211,242) : make_color_rgb(191,132,242);
         draw_set_color(role);draw_text(x0,top-25,group==0 ? "AKTIVE FAEHIGKEITEN" : "PASSIVE FAEHIGKEITEN");
-        for(var i=0;i<6;i++) {
+        for(var i=0;i<slots;i++) {
             var yy=top+i*row;
             if(i>=array_length(entries)){draw_set_color(make_color_rgb(93,108,123));draw_text(x0+38,yy+5,"- frei -");continue;}
             var e=entries[i],selected=point_in_rectangle(mx,my,x0,yy,x0+list_w,yy+row-1);
             if(selected){draw_set_color(make_color_rgb(37,48,65));draw_rectangle(x0,yy,x0+list_w,yy+row-1,false);hover=e;}
             spell_ui_icon(e.id,x0+2,yy+1,27);draw_set_color(role);
-            draw_text_transformed(x0+36,yy,e.name,.86,.86,0);
+            draw_text_transformed(x0+36,yy,spell_title(e.id),.86,.86,0);
             draw_upgrade_orbs(x0+40,yy+24,e.level,9,role);
         }
     }
@@ -92,6 +93,7 @@ function spell_choices_draw() {
     draw_set_color(make_color_rgb(8,12,21));draw_set_alpha(.95);draw_rectangle(0,0,display_get_gui_width(),display_get_gui_height(),false);draw_set_alpha(1);
     draw_set_color(make_color_rgb(239,211,158));draw_text(16,24,global.levelup_active ? "LEVELAUFSTIEG" : "TRUHENFUND");
     draw_set_color(c_white);draw_text(16,52,"Faehigkeit mit frischem Mausklick auswaehlen");
+    if(global.levelup_active){var lg=level_growth_step();draw_set_color(make_color_rgb(163,185,195));draw_text_transformed(16,76,"Stufe "+string(global.current_level)+": +"+string_format(lg.power,0,2)+" Power, +"+string_format(lg.hp,0,1)+" Leben, +"+string_format(lg.haste*100,0,1)+"% Waffentempo",.85,.85,0);}
     for(var i=0;i<array_length(global.spell_options);i++) {
         var e=global.spell_options[i],yy=ui.y+i*(ui.row+ui.gap),color=spell_type_color(e.id);
         spell_ui_panel(ui.x,yy,ui.w,ui.row,i==global.selected_spell_index);

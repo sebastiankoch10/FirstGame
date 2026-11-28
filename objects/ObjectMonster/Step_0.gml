@@ -13,7 +13,7 @@ enemy_pursue();
 
 if (burn_time > 0) {
     var burn_actual=min(max(0,hp),burn_dps / room_speed);hp-=burn_actual;
-    if(variable_instance_exists(id,"burn_spell_id")) {run_stats_damage(burn_spell_id,burn_actual,false);damage_number_add(id,burn_actual,burn_spell_id,true);run_stats_get(burn_spell_id).dot_damage+=burn_actual;}
+    if(variable_instance_exists(id,"burn_spell_id")) {run_stats_damage(burn_spell_id,burn_actual,false);if(!(variable_instance_exists(id,"burn_quiet") && burn_quiet))damage_number_add(id,burn_actual,burn_spell_id,true);run_stats_get(burn_spell_id).dot_damage+=burn_actual;} // burn_quiet: the weapon core's burn shows no tick numbers (crowds drowned in decimals, recording 28.11.)
     burn_time -= 1;
 }
 if (hurt_flash_timer > 0) hurt_flash_timer -= 1;

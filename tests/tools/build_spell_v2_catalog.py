@@ -54,6 +54,34 @@ PASSIVE_REQUIREMENTS={
  218:dict(any=[101,102,103,104,107,112,113,115],all=[]),
 }
 
+# Pool since 28.11.2026 (user decisions): six active abilities (three slots, cast by key) and six new passive abilities
+# (three slots) are offered. Everything else stays in the catalog with pool=False: switched off, not deleted.
+# Active values: longer cooldowns with more effect per cast (a key press should matter) and roughly the damage of the
+# former six automatic slots carried by three (QA/V3_SIMULATION_REPORT.md as the starting point). New, untested values.
+POOL_ACTIVE={
+ 101:dict(title='Feuerball',base_damage=42,cooldown=180,explosion_radius=72,power=2.9,
+  desc='Ein Feuerball explodiert am Ziel und entzuendet alle Gegner im Radius.'),
+ 103:dict(title='Kettenblitz',base_damage=60,cooldown=210,chain_base=6,chain_range=190,power=3.3,
+  desc='Ein Einschlag springt durch viele verschiedene Gegner und schockt sie.'),
+ 104:dict(title='Frostnova',base_damage=45,cooldown=360,explosion_radius=165,power=1.9,slow_factor=.35,slow_time=150,freeze_time=.8,
+  desc='Ein Frostkreis um den Helden: verletzt, friert normale Gegner kurz ein und verlangsamt sie danach.'),
+ 113:dict(title='Sternenfall',base_damage=61,cooldown=540,power=1.9,
+  desc='Zeitversetzte Sternsplitter schlagen auf erfasste Gegnerpositionen ein.'),
+ 114:dict(title='Gravitationsbrunnen',base_damage=9,cooldown=600,power=1.8,
+  desc='Ein Wirbel zieht normale Gegner zusammen und schadet ihnen periodisch. Bosse widerstehen dem Zug.'),
+ 118:dict(title='Sonnenurteil',base_damage=165,cooldown=960,power=2.0,
+  desc='Ein langsam aufladender Sonnenstrahl entfesselt eine besonders starke Flaechenexplosion.'),
+}
+# New passives (ids 301-306): healing, shields, control, companions. Numbers per level in scripts/passives_v3 (pv3_values).
+PASSIVE_V3=[
+ (301,'Erneuerung','regen','icon_v2_215','Heilt jede Sekunde. Wer einige Sekunden keinen Schaden nimmt, heilt deutlich schneller.'),
+ (302,'Splitterschild','shield_burst','icon_v2_201','Ein Schild faengt Schaden ab und laedt sich ohne Treffer wieder auf. Zerbricht er, explodiert er gegen alle Gegner in der Naehe.'),
+ (303,'Lebensschild','shield_heal','icon_v2_214','Ein zweiter, kleinerer Schild. Zerbricht er, heilt er den Helden.'),
+ (304,'Frosthauch','frost_aura','icon_v2_213','Gegner in der Naehe werden verlangsamt. In Abstaenden stoesst ein Frostpuls normale Gegner zurueck.'),
+ (305,'Hirschgeist','companion_stag','icon_v2_111','Begleiter des Waldes: stuermt in Abstaenden durch die Gegner, verletzt und verlangsamt sie.'),
+ (306,'Lichtfee','companion_fairy','icon_v2_106','Begleiterin: heilt den verletzten Helden in Abstaenden; ist er gesund, schiesst sie auf Gegner.'),
+]
+
 def catalog():
  out=[]
  for sid,name,mechanic,element,damage,cooldown,radius,desc in ACTIVE:
@@ -71,13 +99,23 @@ def catalog():
   if sid==116:d['duration']=1.1
   if sid==102:d.update(projectile_speed=10,projectile_lifetime=65)
   if sid==105:d.update(projectile_speed=13,projectile_lifetime=45)
+  d['pool']=sid in POOL_ACTIVE;d['title']=name
+  if sid in POOL_ACTIVE:
+   o=dict(POOL_ACTIVE[sid]);d['scaling']['power']=o.pop('power')
+   d.update(o)
   out.append(d)
  for sid,name,bonus,desc in PASSIVE:
   out.append(dict(id=sid,name=name,type=2,max_level=9,implemented=True,bonus_per_level=bonus,desc=desc,mechanic='passive',element=0,
     icon_sprite_name=f'icon_v2_{sid}',add_power=bonus if sid==202 else 0,add_move_speed=bonus if sid==203 else 0,
     shield_radius=50,shield_damage=2,shield_damage_per_level=1,shield_speed=4,shield_hit_interval=30,max_reduction=.6,
     projectile_interval=3,crit_multiplier=1.6,min_cooldown_factor=.6,base_radius=96,status_duration_per_level=.04,
-    requirements_any=PASSIVE_REQUIREMENTS.get(sid,{}).get('any',[]),requirements_all=PASSIVE_REQUIREMENTS.get(sid,{}).get('all',[])))
+    requirements_any=PASSIVE_REQUIREMENTS.get(sid,{}).get('any',[]),requirements_all=PASSIVE_REQUIREMENTS.get(sid,{}).get('all',[]),pool=False,title=name))
+ for sid,name,mechanic,icon,desc in PASSIVE_V3:
+  out.append(dict(id=sid,name=name,title=name,type=2,max_level=9,implemented=True,pool=True,bonus_per_level=1,desc=desc,mechanic=mechanic,element=0,
+    icon_sprite_name=icon,add_power=0,add_move_speed=0,
+    shield_radius=50,shield_damage=2,shield_damage_per_level=1,shield_speed=4,shield_hit_interval=30,max_reduction=.6,
+    projectile_interval=3,crit_multiplier=1.6,min_cooldown_factor=.6,base_radius=96,status_duration_per_level=.04,
+    requirements_any=[],requirements_all=[]))
  return out
 
 def main():
@@ -85,6 +123,6 @@ def main():
  (folder/'catalog.json').write_text(json.dumps(data,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
  code='/// Generated from tests/tools/build_spell_v2_catalog.py. Execution and UI share this data.\nfunction spell_catalog() {\n static data='+json.dumps(data,ensure_ascii=False,separators=(',',':'))+';\n return data;\n}\n'
  target=ROOT/'scripts/spell_v2_catalog';target.mkdir(exist_ok=True);(target/'spell_v2_catalog.gml').write_text(code,encoding='utf-8')
- print('Emitted 18 active and 18 passive fully specified definitions')
+ print('Emitted',len(data),'definitions:',sum(1 for d in data if d['pool'] and d['type']==1),'active and',sum(1 for d in data if d['pool'] and d['type']==2),'passive in the pool')
 
 if __name__=='__main__':main()

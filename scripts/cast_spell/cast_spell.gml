@@ -9,7 +9,7 @@ function cast_spell(_spell,_target=undefined) {
     var v=spell_values(sid,_spell.level);
     if(is_undefined(_target)) _target=auto_spell_target(sid,v,pl);
     if(sid==SPELL.HEAL && pl.hp>=pl.max_hp) return false;
-    if(sid!=SPELL.HEAL && !instance_exists(_target)) return false;
+    if(sid!=SPELL.HEAL && sid!=SPELL.FROST_NOVA && !instance_exists(_target)) return false; // the nova surrounds the hero and may be cast into the open
     if(sid>=107)return spell_v2_cast(_spell,_target,v);
     if(sid==SPELL.HEAL) {
         var before_heal=pl.hp;pl.hp=min(pl.max_hp,pl.hp+v.damage);
@@ -22,6 +22,8 @@ function cast_spell(_spell,_target=undefined) {
         combat_area_hit(pl.x,pl.y-10,v.radius,v.damage,pl,0,0,round(d.slow_time*pl.status_factor*spell_cold_duration_factor()),d.slow_factor,sid);
         effect_add(pl.x,pl.y-10,v.radius,make_color_rgb(138,218,255),22,"nova");
         spell_fx_burst(pl.x,pl.y-10,v.radius,2,.4,vfx_spell_band(sid));
+        // since 28.11.: ordinary enemies are frozen for a moment (bosses only slowed): the defensive button of the three slots
+        if(variable_struct_exists(d,"freeze_time") && d.freeze_time>0){var frozen=spell_targets(pl.x,pl.y-10,v.radius);for(var fz=0;fz<array_length(frozen);fz++)if(instance_exists(frozen[fz]) && !boss_is_actor(frozen[fz]))frozen[fz].hit_stun=max(frozen[fz].hit_stun,d.freeze_time);}
     } else {
         var aim=point_direction(pl.x,pl.y-10,_target.x,_target.y-10);
         for(var i=0;i<v.count;i++) {

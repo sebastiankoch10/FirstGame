@@ -1,11 +1,11 @@
 ---
 tags: [system, zauber]
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 # Zauber & Passiva
 
 ## Zweck
-18 aktive und 18 passive Fähigkeiten, Stufe 1–9, je 6 Slots. Aktive Zauber lösen automatisch aus.
+**Seit 28.11.:** 6 aktive und 6 passive Fähigkeiten im Angebot, Stufe 1–9, je 3 Plätze. Aktive Fähigkeiten löst der Spieler per Taste aus (Q / E / F oder 1 / 2 / 3, auch gehalten); die Klassenwaffe greift weiter automatisch an. Die übrigen 12 aktiven Zauber und die 18 alten Werte-Passiva sind abgeschaltet, nicht gelöscht.
 
 ## Wichtige Dateien
 - Daten: `scripts/spell_v2_catalog` (aus `FirstGame_ArtPack/vfx/spell_v2/catalog.json`), `scripts/get_spell_data`.
@@ -39,9 +39,30 @@ updated: 2026-11-27
   - Einschläge über `fxp_impact` in `spell_projectile_hit` bzw. `chain_segment_add`. Im Endgame-Band kommen Farbumschlag (Feuerball) bzw. Farbversatz (Blitz) dazu.
   - Die übrigen 15 Zauber und die Passiva kommen als eigener Auftrag des Nutzers ([[Roadmap & Vertical Slice]] 16, seit 27.11.).
 
+## Pool, Plätze, Tasten und neue Passiva (seit 28.11.)
+- **Pool und Plätze** (`scripts/spell`): `ACTIVE_SLOTS` und `PASSIVE_SLOTS` (je 3), `spell_slot_limit`, `spell_in_pool` (Katalogfeld `pool`), `spell_title` (deutscher Anzeigename, Katalogfeld `title`; `name` bleibt der interne Schlüssel). `spell_choices_v2` bietet nur Pool-Fähigkeiten an.
+  - Aktiv: Feuerball 101, Kettenblitz 103, Frostnova 104 (friert normale Gegner 0,8 s ein), Sternenfall 113, Gravitationsbrunnen 114, Sonnenurteil 118. Längere Abklingzeiten und mehr Wirkung je Einsatz (Werte in `tests/tools/build_spell_v2_catalog.py`, `POOL_ACTIVE`).
+  - Passiv (IDs 301–306, `scripts/passives_v3`): Erneuerung, Splitterschild, Lebensschild, Frosthauch, Hirschgeist, Lichtfee.
+- **Wirken per Taste** (`scripts/hotbar_assign`): `spells_input_step`, `spell_key_down`, `spell_key_label`, `spell_manual_target` (Gegner am Mauszeiger innerhalb der Reichweite, sonst die Wahl der Automatik). Kein Ziel in Reichweite: kein Wirken, keine Abklingzeit, der Platz blinkt rot (`deny_flash`). Frostnova braucht kein Ziel.
+  - `spell_autocast()`: Bots und automatische Suiten wirken weiter selbstständig (umbenannte Testbuilds, Altmodus); `global.spell_autocast_override` erzwingt eine der beiden Arten.
+- **Neue Passiva** (`scripts/passives_v3`): `pv3_values` (Zahlen je Stufe), `pv3_values_text`, Zustand `pl.pv3` (`pv3_state`), `pv3_apply` (aus `apply_passives`), `pv3_step` (aus `spell_v2_step`), `pv3_absorb` und `pv3_after_damage` (aus `player_receive_damage`), `pv3_draw` (Controller `Draw_73`).
+
+  | Passiv | Stufe 1 → 9 |
+  |---|---|
+  | Erneuerung | 0,4 → 2,0 Leben/s; dreifach nach 4 s ohne Schaden |
+  | Splitterschild | fängt 16 → 64 Schaden ab, lädt nach 7 s ohne Treffer wieder auf; zerbricht er, Explosion im Radius 110 |
+  | Lebensschild | fängt 10 → 42 Schaden ab, Aufladung nach 10 s; zerbricht er, Heilung 11 → 35 |
+  | Frosthauch | Radius 92 → 140, verlangsamt um 21 → 45 % (Bosse 9 → 17 %), Frostpuls stößt normale Gegner alle 8,0 → 5,6 s zurück |
+  | Hirschgeist | Begleiter, Sturmlauf alle 7,0 → 4,6 s durch die Gegner (Schaden, 1,5 s Verlangsamung) |
+  | Lichtfee | Begleiterin, heilt alle 9,0 → 5,8 s 6 → 22 Leben; bei vollem Leben schießt sie |
+
+- **Stufenwachstum** (`level_growth` in `scripts/apply_passives`): je Stufe +0,15 Power, +1,2 Leben, +0,3 % Waffentempo; ersetzt den Durchschnitt der alten Werte-Passiva und steht im Level-up-Bildschirm.
+- **Altmodus** (`global.spell_legacy_mode`, `spell_legacy()`): 18 + 18 Fähigkeiten, je 6 automatische Plätze, alte XP-Kurve, kein Stufenwachstum. Nur für die alten Suiten `regression` und `classes` ([[Tests & QA]]).
+
 ## Abhängigkeiten
 [[Progression & Level-up]] · [[Licht, Wetter & Effekte]] (`spell_vfx`) · [[UI, HUD & Menüs]] · [[Bosse]] · [[Klassen & Startwaffen]]
 
 ## Bekannte Probleme
+- **Balance von Ü7 ungetestet:** Werte der sechs aktiven Fähigkeiten, der sechs Passiva und des Stufenwachstums sind erste Designwerte ohne Simulation oder Spieltest ([[Roadmap & Vertical Slice]] Ü10). Regression und Klassen-Suite prüfen weiter das alte System im Altmodus.
 - Große DPS-Spreizung im Run: Lightning, Iceball und Arcane Barrage liegen weit unter Ice Prison, Ember Field und Gravity Well (`QA/V3_SIMULATION_REPORT.md`). Nur Empfehlung, nichts geändert.
 - Die drei Altprojektil-Objekte haben je eine `Collision_ObjectMonster.gml`, die in ihrer `.yy` nicht registriert ist und daher nie läuft ([[Bugs & Ideen]]).

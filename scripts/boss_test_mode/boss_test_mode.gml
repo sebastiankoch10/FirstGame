@@ -9,12 +9,21 @@ function boss_test_settings() {
 function boss_test_preset(_minute) {
     // Calibrated 26.11. to the measured bot cohorts (median level per minute, QA/tools/analyze_levels.py; user approved).
     // decisions = spell steps at that minute. Bots, not humans: re-check with real run samples (progression_audit).
-    if(_minute<=5)return {level:17,decisions:19};
-    if(_minute<=10)return {level:33,decisions:38};
-    if(_minute<=15)return {level:51,decisions:53};
-    if(_minute<=20)return {level:70,decisions:77};
-    if(_minute<=25)return {level:87,decisions:95};
-    return {level:100,decisions:108};
+    // 28.11.: levels and choices rescaled by 59 / 113 (three + three slots, stretched experience curve); legacy keeps the old table.
+    if(spell_legacy()) {
+        if(_minute<=5)return {level:17,decisions:19};
+        if(_minute<=10)return {level:33,decisions:38};
+        if(_minute<=15)return {level:51,decisions:53};
+        if(_minute<=20)return {level:70,decisions:77};
+        if(_minute<=25)return {level:87,decisions:95};
+        return {level:100,decisions:108};
+    }
+    if(_minute<=5)return {level:9,decisions:10};
+    if(_minute<=10)return {level:17,decisions:20};
+    if(_minute<=15)return {level:27,decisions:28};
+    if(_minute<=20)return {level:37,decisions:40};
+    if(_minute<=25)return {level:45,decisions:50};
+    return {level:52,decisions:56};
 }
 function boss_test_bosses() {
     var source=boss_v2_catalog(),out=[];
@@ -57,7 +66,7 @@ function boss_test_add_skill(_sid) {
     var d=GetSpellData(_sid);if(!is_struct(d) || !d.implemented || !spell_passive_eligible(d))return false;
     var list=d.type==1 ? global.active_spells : global.passive_spells;
     for(var i=0;i<array_length(list);i++)if(list[i].id==_sid){if(list[i].level>=9)return false;list[i].level++;return true;}
-    if(array_length(list)>=6)return false;
+    if(array_length(list)>=spell_slot_limit(d.type==1))return false;
     array_push(list,{id:_sid,name:d.name,type:d.type==1 ? "active" : "passive",level:1,cooldown:d.type==1 ? d.cooldown : 0,cooldown_timer:0});
     if(d.type==1){global.active_spells=list;hotbar_assign_for_spell(d.name);}else global.passive_spells=list;
     return true;
@@ -72,7 +81,7 @@ function boss_test_apply_build(_minute,_random_build,_seed) {
             if(!boss_test_add_skill(option.id))break;
         }
     } else {
-        var ids=[101,103,105,106,107,118,202,204,205,207,209,210];
+        var ids=spell_legacy() ? [101,103,105,106,107,118,202,204,205,207,209,210] : [101,103,118,301,302,305]; // balanced default: three active, three passive
         for(var i=0;i<budget;i++)boss_test_add_skill(ids[i mod array_length(ids)]);
     }
     global.current_level=preset.level;global.levelup_active=false;global.chest_collected=false;global.game_paused=false;global.normal_pause_active=false;global.choice_open=false;global.spell_options=[];
@@ -230,7 +239,8 @@ function scene_test_pending_start(_r) {
     if(_r.spell>0) {
         // make room for the chosen spell, then raise it to the chosen level
         var have=false;for(var i=0;i<array_length(global.active_spells);i++)if(global.active_spells[i].id==_r.spell)have=true;
-        if(!have && array_length(global.active_spells)>=6){array_delete(global.active_spells,5,1);global.hotbar=array_create(6,undefined);hotbar_init();for(var i=0;i<array_length(global.active_spells);i++)hotbar_assign_for_spell(global.active_spells[i].name);}
+        var cap=spell_slot_limit(true); // the chosen spell (also one outside the pool) takes the last active slot and is cast with its key
+        if(!have && array_length(global.active_spells)>=cap){array_delete(global.active_spells,cap-1,1);global.hotbar=array_create(6,undefined);hotbar_init();for(var i=0;i<array_length(global.active_spells);i++)hotbar_assign_for_spell(global.active_spells[i].name);}
         for(var i=0;i<9;i++){var lv=0;for(var j=0;j<array_length(global.active_spells);j++)if(global.active_spells[j].id==_r.spell)lv=global.active_spells[j].level;if(lv>=_r.spell_level)break;boss_test_add_skill(_r.spell);}
     }
     if(_r.gear>0){var slots=equipment_slots();for(var i=0;i<array_length(slots);i++)equipment_equip(equipment_generate(slots[i],_r.gear,equipment_item_level()+_r.gear));}

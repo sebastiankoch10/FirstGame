@@ -22,8 +22,21 @@ enum SPELL {
     MOVE_SPEED = 203,
     HASTE=204, VITALITY=205, MULTISHOT=206,
     CRIT=207,PROJECTILE_SPEED=208,AREA=209,COOLDOWN=210,EMBER=211,CONDUCTOR=212,WINTER=213,
-    ARMOR=214,REGEN=215,PICKUP=216,LINGER=217,RESONANCE=218
+    ARMOR=214,REGEN=215,PICKUP=216,LINGER=217,RESONANCE=218,
+
+    // Passive since 28.11. (scripts/passives_v3): healing, shields, control, companions
+    RENEWAL=301,BURST_SHIELD=302,LIFE_SHIELD=303,FROST_AURA=304,STAG=305,FAIRY=306
 }
+#macro ACTIVE_SLOTS 3
+#macro PASSIVE_SLOTS 3
+/// Pool and slots since 28.11.2026 (user decisions): six active abilities (three slots, cast by key) and six passive
+/// abilities (three slots) are offered. The other 12 active and 18 stat passives stay in code and catalog, switched off.
+/// Legacy mode keeps the former 18 + 18 with six slots each alive for the old automated suites and simulations.
+function spell_legacy() {return variable_global_exists("spell_legacy_mode") && global.spell_legacy_mode;}
+function spell_slot_limit(_active) {return spell_legacy() ? 6 : (_active ? ACTIVE_SLOTS : PASSIVE_SLOTS);}
+function spell_in_pool(_d) {return spell_legacy() ? _d.id<300 : (variable_struct_exists(_d,"pool") && _d.pool);}
+/// German display name (the catalog name stays the internal key).
+function spell_title(_sid) {var d=GetSpellData(_sid);return is_struct(d) ? ((!spell_legacy() && variable_struct_exists(d,"title")) ? d.title : d.name) : "";}
 
 /// @func name_to_spell_id(name)
 /// @desc Mappt UI-Namen auf SPELL-ID
@@ -88,11 +101,14 @@ function learn_spell(_sid) {
             return true;
         }
     }
-    if (array_length(entries) >= 6) return false;
+    if (array_length(entries) >= spell_slot_limit(active)) return false;
     array_push(entries, {id:_sid, name:d.name, type:active ? "active" : "passive", level:1,
         cooldown:active ? d.cooldown : 0, cooldown_timer:0});
     fg_sfx("spell_select");
-    if (active) {global.active_spells=entries; hotbar_assign_for_spell(d.name);}
+    if (active) {global.active_spells=entries; hotbar_assign_for_spell(d.name);
+        // cast by key since 28.11.: tell the player once which key the new ability sits on
+        if(!spell_autocast()){var slot=array_length(entries)-1;feedback_toast_add(spell_title(_sid)+": Taste "+spell_key_label(slot)+" oder "+string(slot+1),make_color_rgb(87,211,242));}
+    }
     else global.passive_spells=entries;
     return true;
 }

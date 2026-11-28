@@ -17,20 +17,12 @@
       "dmg": 14.400000000000006,
       "thorns": 27.0
     },
-    "back": {
-      "hits": 3.0,
-      "scenery_max": 1087.0,
-      "arrive": 1659.0,
-      "removed": 393.0,
-      "placed": 319.0,
-      "thorns": 41.0
-    },
     "load": {
-      "enemies": 129.0,
       "live": 182.0,
-      "step_us_max": 2727.0,
+      "step_us_max": 2249.0,
       "scenery_max": 1087.0,
       "removed": 276.0,
+      "enemies": 129.0,
       "placed": 245.0
     },
     "forward": {
@@ -45,10 +37,18 @@
       "scenery": 1087.0,
       "after_begin": 972.0,
       "path": 1041.628173828125
+    },
+    "back": {
+      "hits": 3.0,
+      "scenery_max": 1087.0,
+      "arrive": 1659.0,
+      "removed": 393.0,
+      "placed": 319.0,
+      "thorns": 41.0
     }
   },
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261128-110501",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261128-124524",
   "exceptions": [],
   "captures": [],
   "test_type": "native Windows VM, injected input; not manual play"

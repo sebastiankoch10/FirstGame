@@ -127,8 +127,8 @@ Status: DESIGN (beschlossen) → PLANNED (vorgesehen) → IMPLEMENTED (umgesetzt
 | Ü4 | Elementarpartikel statt Münzen (XP und Element), Zerfall der Gegner, Bossbelohnung | **TESTED 28.11.** ([[Elemente]]; Feature-Suite Stufe 12, Regression) |
 | Ü5 | Dauerhafter Elementarstand, große Talentknoten mit Elementarversionen (Besitz und aktive Version) | **TESTED 28.11.** ([[Talente]]; Kauf, Besitz, Wechsel, Speichern) |
 | Ü6 | Elementare Auto-Hits: Feuer, Eis, Blitz je Klasse | **TESTED 28.11.** ([[Elemente]]): eine gemeinsame Mechanik je Element für alle drei Klassen; Wirkung geprüft, Balance nicht |
-| Ü7 | Drei aktive Fähigkeiten per Taste; Passiva neu (Heilung, Schilde, Kontrolle) | PLANNED |
-| Ü8 | Begleiter, Bewegungstalente | Bewegungstalente **TESTED 28.11.** ([[Talente]]); Begleiter PLANNED (gehören zu den neuen Passiva, Ü7) |
+| Ü7 | Drei aktive Fähigkeiten per Taste; Passiva neu (Heilung, Schilde, Kontrolle) | **TESTED 28.11.** ([[Zauber & Passiva]]; Feature-Suite Stufe 10): Pool 6 + 6, je 3 Plätze, Zielwahl am Mauszeiger, sechs neue Passiva, 59 statt 113 Level-ups. Mechanik geprüft, **Balance nicht** (erste Designwerte). |
+| Ü8 | Begleiter, Bewegungstalente | Bewegungstalente **TESTED 28.11.** ([[Talente]]); Begleiter **TESTED 28.11.** als Passiva Hirschgeist und Lichtfee (prozedurale Grafik als Zwischenlösung) |
 | Ü9 | Charaktermenü mit Elementarkugeln | **IMPLEMENTED 28.11.** ([[Talente]]); nur als Bildschirmfoto gesichtet, Klicks am großen Knoten nicht automatisch geprüft |
 | Ü10 | Balancing und umfassende QA einschließlich Bots | PLANNED |
 

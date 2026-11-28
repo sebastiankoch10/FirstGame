@@ -6,6 +6,7 @@ function bt_clear() {
 }
 function bt_pos(_x=2048,_y=2048) {var pl=ObjectPlayer;pl.x=_x;pl.y=_y;pl.pickup_prev_x=_x;pl.pickup_prev_y=_y;pl.motion_state=player_motion_state.grounded;pl.jump_height=0;pl.dodge_timer=0;pl.boss_root_time=0;pl.boss_poison_time=0;pl.boss_poison_dps=0;camera_set_view_pos(pl.camera,_x-400,_y-300);}
 function bt_reset(_class="Sword") {
+    global.spell_legacy_mode=true; // this suite exercises the former 18 + 18 abilities with six automatic slots (scripts/spell: spell_legacy)
     boss_test_end();bt_clear();global.selected_character=_class;reset_round();bt_pos();global.bt_dt=1/60;global.bt_bench_freeze=false;ObjectSpawner.population_timer=1000000000;
     global.boss_spawned=array_create(8,true);global.bv2_hazards=[];global.hostile_bullets=[];global.boss_zones=[];global.class_effects=[];
 }
@@ -168,6 +169,7 @@ function bt_dps_window(_class,_boss,_minute,_variant=0) {
 }
 function bt_dps_tests() {var out=[],classes=["Sword","Mage","Ranger"],ids=["storm_warden","twins","behemoth"];for(var c=0;c<3;c++)for(var b=0;b<3;b++)for(var m=0;m<3;m++)for(var v=0;v<2;v++){var sample=bt_dps_window(classes[c],ids[b],[5,10,15][m],v);array_push(out,sample);bt_check(sample.actual_damage>0,"Native production DPS "+classes[c]+" vs "+ids[b]+" minute "+string(sample.minute)+" profile "+string(v));}global.bt_metrics.dps=out;}
 function bt_menu_tick() {
+    global.spell_legacy_mode=true;
     if(!variable_global_exists("bt_started")){global.bt_started=true;global.bt_checks=0;global.bt_failures=[];global.bt_metrics={};global.bt_frame=0;global.bt_hold=true;global.bt_dt=1/60;global.bt_bench_freeze=false;global.bt_menu_stage=0;global.bt_stage=0;menu_mode="main";var labels=menu_labels("main");bt_check(array_length(labels)==5 && labels[3]=="Testmodus" && string_pos("Review-Center",labels[4])==1,"Main menu exposes the development entries Testmodus and Review-Center");menu_activate(3);bt_check(menu_mode=="boss_test","Boss testen opens the production development menu");return;}
     if(global.bt_menu_stage==0){global.bt_menu_stage=1;return;}
     menu_mode="main";menu_activate(0);menu_activate(0);menu_activate(0);

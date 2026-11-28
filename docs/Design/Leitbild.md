@@ -34,7 +34,7 @@ Dieses Dokument ist die oberste verbindliche Designquelle für FirstGame. Es gil
 FirstGame ist ein eigenständiges **Pixel-Art-Action-RPG im Run-Format**:
 - Top-down, Runs von 30 Minuten.
 - Wachsende Gegnerhorden bilden die Survivors-Schicht, die Klassenwaffen greifen automatisch an.
-- Bauen eines Builds aus Zaubern, Passiva, Talenten und Ausrüstung.
+- Bauen eines Builds aus drei aktiven Fähigkeiten (per Taste), drei Passiva, Talenten mit elementaren großen Knoten und Ausrüstung (seit 28.11.).
 - Als Höhepunkt jeder Runde: anspruchsvolle, lernbare Bosskämpfe.
 
 Das langfristige Ziel (Auftrag 25.11.):

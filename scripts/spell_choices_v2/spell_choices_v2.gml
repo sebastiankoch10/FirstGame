@@ -31,10 +31,10 @@ function spell_choices_v2(_source) {
     if(_source=="start")return;
     var upgrades=[],fresh=[],catalog=spell_catalog();
     for(var i=0;i<array_length(catalog);i++) {
-        var d=catalog[i];if(!d.implemented || !spell_passive_eligible(d))continue;
+        var d=catalog[i];if(!d.implemented || !spell_in_pool(d) || !spell_passive_eligible(d))continue;
         var lv=spell_level(d.id),list=d.type==SPELL_TYPE.ACTIVE ? global.active_spells : global.passive_spells;
-        if(lv>=9 || (lv==0 && array_length(list)>=6))continue;
-        var option={id:d.id,name:d.name,type:d.type==1 ? "active" : "passive",level:lv};
+        if(lv>=9 || (lv==0 && array_length(list)>=spell_slot_limit(d.type==SPELL_TYPE.ACTIVE)))continue;
+        var option={id:d.id,name:spell_title(d.id),type:d.type==1 ? "active" : "passive",level:lv};
         if(lv>0)array_push(upgrades,option);else array_push(fresh,option);
     }
     // Weapon upgrade card (counts as an upgrade; independent of the spell slots).
@@ -51,7 +51,7 @@ function spell_choices_v2(_source) {
     // An empty active build always has at least one actual attack to choose from.
     if(array_length(global.active_spells)==0 && array_length(options)>0) {
         var has_active=false;for(var i=0;i<array_length(options);i++)if(options[i].type=="active")has_active=true;
-        if(!has_active)for(var i=0;i<array_length(catalog);i++)if(catalog[i].type==1 && catalog[i].implemented){options[array_length(options)-1]={id:catalog[i].id,name:catalog[i].name,type:"active",level:0};break;}
+        if(!has_active)for(var i=0;i<array_length(catalog);i++)if(catalog[i].type==1 && catalog[i].implemented && spell_in_pool(catalog[i])){options[array_length(options)-1]={id:catalog[i].id,name:spell_title(catalog[i].id),type:"active",level:0};break;}
     }
     // Deterministic shuffle prevents a fixed card position for upgrades.
     for(var i=array_length(options)-1;i>0;i--){var j=spell_choice_random(i+1),temp=options[i];options[i]=options[j];options[j]=temp;}

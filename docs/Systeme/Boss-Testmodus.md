@@ -24,6 +24,8 @@ Entwicklermenü „Testmodus“ im Hauptmenü (bis 25.11. „Boss testen“). Zw
 
 - F10 zeigt seit 26.11. zusätzlich den Waffen-Ankerpunkt der Spielfigur (Griff cyan, bei verdeckter Hand orange; Linie zur Spitze), siehe [[Charaktergrafik & Ausrüstungs-Layer]].
 
+- **Seit 28.11.:** Testbuild mit drei aktiven und drei passiven Fähigkeiten (Feuerball, Kettenblitz, Sonnenurteil; Erneuerung, Splitterschild, Hirschgeist) und umgerechneten Stufen (`boss_test_preset`: Level 9/17/27/37/45/52, Wahlen 10/20/28/40/50/56 für Minute 5 bis 30; Faktor 59/113). Im Testmodus wirkt man wie im Spiel per Taste.
+
 ## Abhängigkeiten
 [[Bosse]] · [[Talente]] · [[Ausrüstung]] · [[Zauber & Passiva]] · [[UI, HUD & Menüs]]
 

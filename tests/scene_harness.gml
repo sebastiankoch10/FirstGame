@@ -46,6 +46,8 @@ function sc_dummy(_x,_y,_move,_tough=true) {
 function sc_setup() {
     var pl=ObjectPlayer;global.sc_cx=pl.x;global.sc_cy=pl.y;
     // elemental weapon core for the recording (--element 0 fire, 1 ice, 2 lightning): owned and active, nothing is saved
+    // passives for the recording (--passives N: level of Splitterschild, Hirschgeist and Lichtfee; 0 = none)
+    if(SC_PASSIVES>0){global.passive_spells=[];var pids=[302,305,306];for(var q=0;q<3;q++)repeat(SC_PASSIVES)learn_spell(pids[q]);apply_passives(pl);}
     if(SC_ELEMENT>=0){var core=talent_core_id();if(core!=""){element_state().owned[$ talent_big_key(core,SC_ELEMENT)]=true;talent_big_set_active(core,SC_ELEMENT);apply_passives(pl);}}
     if(SC_SCENE!="boss" && SC_SCENE!="horde")with(ObjectMonster)instance_destroy();
     // combat: six approaching enemies, every third one can die (death and remains on film)

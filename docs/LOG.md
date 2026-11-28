@@ -4,6 +4,12 @@ updated: 2026-11-28
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-11-28 · Claude · Gameplay-Überarbeitung Ü7: drei aktive Fähigkeiten per Taste, neue Passiva, weniger Level-ups
+- Nutzerentscheidungen: 6 aktive und 6 passive Fähigkeiten im Angebot, je 3 Plätze, weniger und größere Level-ups.
+- Neu `scripts/passives_v3` (Erneuerung, Splitterschild, Lebensschild, Frosthauch, Hirschgeist, Lichtfee), `tests/tools/art/build_companions.py` (`spr_comp_stag`); Katalog mit `pool` und `title` (`tests/tools/build_spell_v2_catalog.py`, 42 Einträge).
+- Geändert: `spell` (Plätze, Pool, Altmodus), `hotbar_assign` (Wirken per Taste, Zielwahl), `cast_spell`, `spell_choices_v2`, `spell_v2`, `spell_ui_v2`, `hud`, `apply_passives` (Stufenwachstum), `gameplay` (Schilde), `survivor_balance` (XP-Kurve), `talents` (Punktetakt), `boss_test_mode` (Testbuilds).
+- Tests: `feature_harness` Stufe 10; `boss_v2_harness` und `class_dragon_harness` im Altmodus. Doku: Zauber & Passiva, Progression & Builds, Roadmap 6, DECISIONS, AGENTS.md. Kein Push (Auftrag).
+
 ### 2026-11-28 · Claude · Gameplay-Überarbeitung Ü1–Ü6, Ü8 (Bewegung), Ü9 (Roadmap 6)
 - Ü2 Boss-Zeitplan: `boss_combat` (sechs Slots, `boss_slot_main`, Minibosse `boss_mini_rotation`, Sturmlauf, Dornenfolge, Dornenkäfig), `boss_framework_v2` (3/6/9 nach Begegnung), `world_progression` (`dwp_gate_ready`), `atmosphere` (gebackene Modelle), `tests/tools/bosses/build_minibosses.py`, Sprites `spr_mini_*`.
 - Ü3 Attacken: `boss_hazards_v2` (`bv2_anchor`), `dragon_encounter`, `boss_encounters_v2` und `boss_choreo` (Zeiten), `fx_particles` und `hazard_fx` (Strahlendichte), `boss_test_mode` und `review_center` (`unlock`).

@@ -3,8 +3,8 @@
 /// point sources and persistence are therefore configuration values, not hard-wired rules.
 function talent_config() {
     static cfg={
-        first_point_level:4,   // first talent point at player level 4 ...
-        level_interval:4,      // ... then one point every further 4 levels (8, 12, 16, ...)
+        first_point_level:2,   // first talent point at player level 2 ... (until 27.11.: 4 and every 4; levels are about
+        level_interval:2,      // ... half as many since 28.11., so the pace of talent points per minute stays the same)
         boss_points:1,         // per defeated main boss (minibosses: miniboss_points)
         miniboss_points:0,
         persistent:true,       // true (user decision 25.11.2026): ranks/points persist per class between runs in save_file.
@@ -218,7 +218,8 @@ function talent_grant(_amount,_reason="",_meta=false) {
 }
 function talent_on_level(_level) {
     var cfg=talent_config();
-    if(_level>=cfg.first_point_level && (_level-cfg.first_point_level) mod cfg.level_interval==0)talent_grant(1,"Stufe "+string(_level));
+    var first=spell_legacy() ? 4 : cfg.first_point_level,every=spell_legacy() ? 4 : cfg.level_interval; // legacy suites keep the old pace
+    if(_level>=first && (_level-first) mod every==0)talent_grant(1,"Stufe "+string(_level));
 }
 function talent_on_boss_defeated(_main) {
     var cfg=talent_config();

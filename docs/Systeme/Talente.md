@@ -36,6 +36,8 @@ Datengetriebene Talentbäume: ein allgemeiner Baum mit 11 kleinen Knoten und je 
 - Seit 2026-11-25 gibt es zwei Punkte-Töpfe: Punkte von Hauptbossen sind dauerhaft (`talent_ranks_meta`, je Klasse in `firstgame_talents.ini`, nur im Projekt „FirstGame“), Punkte aus Levelaufstiegen gelten nur im laufenden Run. Minibosse geben derzeit 0 Punkte (`miniboss_points`).
 - `talent_persistent()`, `talent_respec()` per Taste R. Speicherort: [[Speichern & Einstellungen]].
 
+- **Punktetakt seit 28.11.:** `first_point_level` 2, `level_interval` 2 (vorher 4 und 4), weil es etwa halb so viele Stufen gibt; im Altmodus bleibt der alte Takt.
+
 ## Offene Entscheidungen
 - Entschieden am 25.11.: dauerhaft (nur Hauptboss-Punkte) und Respec per Taste R, siehe „Persistenz“ und [[DECISIONS]].
 - Punktetempo

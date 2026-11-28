@@ -17,12 +17,23 @@ function apply_passives(_pl) {
  _pl.pickup_radius=GetSpellData(SPELL.PICKUP).base_radius+spell_bonus(SPELL.PICKUP);
  _pl.status_factor=1+spell_bonus(SPELL.LINGER);
  _pl.resonance=spell_bonus(SPELL.RESONANCE);
- var bonus=spell_bonus(SPELL.VITALITY),previous=_pl.passive_hp_bonus;
+ // Level growth (28.11., "fewer, bigger level-ups"): every level also raises the base values a little.
+ var lg=level_growth();_pl.player_power+=lg.power;_pl.weapon_haste+=lg.haste;
+ var bonus=spell_bonus(SPELL.VITALITY)+lg.hp,previous=_pl.passive_hp_bonus;
  _pl.max_hp=_pl.__base_max_hp+bonus;
  var before=_pl.hp;_pl.hp=min(_pl.max_hp,_pl.hp+max(0,bonus-previous));
  if(_pl.hp>before){run_stats_heal(SPELL.VITALITY,_pl.hp-before);run_stats_cast(SPELL.VITALITY);}
  _pl.passive_hp_bonus=bonus;
+ pv3_apply(_pl); // shield capacities of the passives since 28.11.
  talent_equipment_apply(_pl); // talent trees and equipment add on top of the rebuilt spell values
+}
+/// Level growth: what one level adds (level_growth_step) and the sum for the current level. It stands in for the average
+/// of the former stat passives, so that three + three slots carry about the power of six + six. New, untested values.
+/// Legacy mode (old suites, simulations) has none.
+function level_growth_step() {static g={power:.15,hp:1.2,haste:.003};return g;}
+function level_growth() {
+ var n=spell_legacy() ? 0 : max(0,global.current_level-1),g=level_growth_step();
+ return {power:n*g.power,hp:round(n*g.hp),haste:n*g.haste};
 }
 function spell_passive_step(_dt) {
  var pl=ObjectPlayer;pl.regen_clock+=_dt;
