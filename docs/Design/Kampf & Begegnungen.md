@@ -212,6 +212,8 @@ Diese Einteilung ist eine Richtlinie, keine starre Regel. Entscheidend sind Abwe
 ### Minibosse
 - **Zeitplan (seit 28.11.):** Minute 5, 15 und 25, in allen Leveln ([[Boss-Design]] H).
 - **Rolle:** eigene Identität, eigene Angriffe und eine fordernde Mechanik; kein größerer Elitegegner. Minibosse bereiten auf spätere Bossmechaniken vor und sind nicht automatisch schwächer als Hauptbosse.
+- **IMPLEMENTED (28.11.):** drei Minibosse mit je eigenem Angriffssatz ([[Bosse]]): Waldwächter (Zonen lesen), Runenwächter (Sturmlauf: Bahn verlassen oder überspringen, danach Angriffsfenster), Dornenhüter (Dornenfolge und Dornenkäfig: erst innen, dann raus). Die beiden späteren haben eine zweite Phase.
+- **PLANNED:** eigene Grafik je Miniboss mit Blickrichtungen ([[Assets & Pipeline]] 7.6); heute drei aus dem Golem abgeleitete Modelle. Warnungen sind noch Markerflächen ([[Roadmap & Vertical Slice]] 15).
 - **Größe:** deutlich größer als normale Gegner.
 - **Angriff:** ein eigener automatischer Grundangriff plus Spezialangriffe.
 - **Ist:** Sie nutzen teils noch die Gegnerstreifen aus ArtPack 0.1 (64×64, ohne Blickrichtungen). Das ist ein Stilbruch; siehe [[Roadmap & Vertical Slice]].
@@ -273,7 +275,7 @@ Ein Level erzählt seinen Verlauf über die Welt: erst frei, dann gelenkt, am En
 
 **DESIGN (Soll, gilt für jedes Level, das den Weltverlauf bekommt)**
 - **Phase A, offene Welt:** freie Bewegung in alle Richtungen, keine vorgegebene Richtung, Gegner erscheinen unabhängig von der Position des Spielers.
-- **Phase B, Übergang** (Wald: ab Minute 25): Die Umgebung verdichtet sich und lenkt zu einem Ziel (Wald: Tempelruine). Der Weg wird relativ zu Position und Laufrichtung des Spielers gelegt, nie zu einer festen Weltkoordinate.
+- **Phase B, Übergang** (Wald: ab Minute 25, nach dem Miniboss dieser Minute): Die Umgebung verdichtet sich und lenkt zu einem Ziel (Wald: Tempelruine). Der Weg wird relativ zu Position und Laufrichtung des Spielers gelegt, nie zu einer festen Weltkoordinate.
 - **Bossort:** Das Bossereignis wird zu seiner Zeit freigeschaltet (Wald: Minute 30). Der Kampf beginnt erst, wenn der Spieler den Ort betritt; es gibt keinen erzwungenen Sprint auf eine Spielminute. Nach dem Endboss endet das Level.
 - **Fairness** (ergänzt 6):
   - Sichtbare Bereiche werden nie umgeschrieben: Neue Hindernisse entstehen nur außerhalb des Bildes.
@@ -283,6 +285,7 @@ Ein Level erzählt seinen Verlauf über die Welt: erst frei, dann gelenkt, am En
 - **Bewegungsdruck:** Die Welt treibt vorwärts, sie bestraft nicht. Druck entsteht aus Wegeführung und Umweltgefahren, ergänzend aus Gegnern, nie aus einer einzigen Quelle.
 
 **IMPLEMENTED (Ist seit 27.11., nur Wald, `scripts/world_progression`; Dateien und Funktionen in [[Level & Welten]])**
+- **Beginn (seit 28.11.):** Der Miniboss der Minute 25 (Dornenhüter) erscheint beim Spieler; erst sein Tod lässt den Wald zuwachsen. So überlagern sich Bosskampf und schließender Wald nie, und der Übergang verschluckt keine Begegnung.
 - **Zeit statt Strecke:** Der Raum ist in etwa 25 s durchquert. Deshalb schließt sich der Wald wie ein schrumpfendes Tal um den Weg vom Spieler zum Tor (halbe Breite 1.500 → 250 px in 170 s).
 - **Dickicht** blockiert Zellen (128 px) außerhalb des Tals, aber nur solange sie nicht im Bild sind. Das Tal ist nie schmaler als der Abstand des Spielers zum Weg minus 100 px, also überlappt das Bild immer das Tal.
 - **Dornenfront:** kriecht ab 40 s mit 9 px/s den Weg entlang. Hinter ihr und außerhalb des Tals ist der Boden überwuchert (Wurzeln wachsen sichtbar ein). Dort brechen angekündigte Dornen aus: Vorwarnung 1,4 s, 0,45 s aktiv, Radius 62 px, Bodenhöhe, 6 % des maximalen Lebens je Treffer, höchstens 7 gleichzeitig. Die ersten Ausbrüche liegen neben der Figur; nach 2 s auf überwuchertem Boden zielt jeder dritte, nach 8 s jeder zweite auf den Standort (gezählt, nicht zufällig, immer mit voller Vorwarnung). **Neue, ungetestete Designwerte.**

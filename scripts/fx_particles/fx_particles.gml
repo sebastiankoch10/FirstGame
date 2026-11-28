@@ -201,10 +201,13 @@ function fxp_gather(_x,_y,_r,_el,_k=1) {
 /// spawned inside 80 % of the hit width and travel along the beam, so the decoration never paints danger outside it.
 /// _layer FXP_TOP for enemy beams (over their opaque surface), FXP_EMIT for own effects.
 function fxp_flame_line(_x,_y,_ang,_len,_w,_k=1,_layer=FXP_EMIT) {
-    var ux=lengthdir_x(1,_ang),uy=lengthdir_y(1,_ang),nx=-uy,ny=ux,n=fxp_n(10*_k*clamp(_len/300,.5,2));
+    // Density pass 28.11. (user order: beams read as one dense, coherent body; not bigger): about twice the particles,
+    // gathered towards the centre line (sum of two randoms: dense core, thinner edge), speeds closer together and mostly
+    // streaks, so neighbours overlap along the flow instead of scattering as single sparks.
+    var ux=lengthdir_x(1,_ang),uy=lengthdir_y(1,_ang),nx=-uy,ny=ux,n=fxp_n(22*_k*clamp(_len/300,.5,2));
     for(var i=0;i<n;i++) {
-        var d=vfx_random(_len),o=vfx_random_range(-.4,.4)*_w*(.4+.6*clamp(d/60,0,1)),sp=vfx_random_range(140,320);
+        var d=vfx_random(_len),o=(vfx_random(1)+vfx_random(1)-1)*.46*_w*(.4+.6*clamp(d/60,0,1)),sp=vfx_random_range(180,300);
         // along the beam only (no sideways drift), so a particle never leaves the hit width
-        fxp_add(_x+ux*d+nx*o,_y+uy*d+ny*o,ux*sp,uy*sp,vfx_random_range(.08,.2),1,vfx_choose(1,1,2),vfx_choose(FXP_PIXEL,FXP_EMBER,FXP_STREAK,FXP_STREAK),_layer,0,3,vfx_random_range(0,.35));
+        fxp_add(_x+ux*d+nx*o,_y+uy*d+ny*o,ux*sp,uy*sp,vfx_random_range(.09,.2),1,vfx_choose(1,1,2),vfx_choose(FXP_PIXEL,FXP_EMBER,FXP_STREAK,FXP_STREAK,FXP_STREAK),_layer,0,3,vfx_random_range(0,.35));
     }
 }

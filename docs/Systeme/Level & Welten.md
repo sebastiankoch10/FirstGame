@@ -1,6 +1,6 @@
 ---
 tags: [system, level]
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 # Level & Welten
 
@@ -26,7 +26,8 @@ Drei Welten: Wald (`Room1`, handgebauter Master-Wald), Verfluchter Sumpf, Aschen
   - **Endboss und Ende:** `dwp_spawn_boss` (ab `DWP_T_BOSS` 1800 s im Hof), `dwp_on_boss_defeated` (aus `boss_reward_once`), `dwp_level_complete` (Abschluss über den Game-Over-Pfad mit `global.level_complete`).
   - **Zeichnen:** `dwp_ground_draw` (Hofboden, Wurzeln; aus `master_world_ground`), `dwp_lights`, `dwp_world_hint_draw` (Pfeil zum Tor), `dwp_hud_draw` (Meldungen, Countdown).
   - **Requisiten:** `ObjectMasterScenery` kennt die Arten 16–20 (Dickicht 0/1, Stamm, Wurzeln, Siegel); Säule, Bogen und Mauer (8–10) werden seit 27.11. wie Bäume durchscheinend, wenn die Figur dahinter steht (`master_scenery_draw`); Werkzeug und Sprites in [[Assets & Pipeline]] 3b.
-  - **Schalter:** `progression:"dwp"` und `boss_times` in der Walddefinition (`level_definitions`); aus in Einzelboss-Tests, im Review-Center und mit `global.dwp_disabled`. Zeitraffer für Tests: `global.dwp_time_scale`, fester Seed: `global.dwp_seed_override`.
+  - **Beginn (seit 28.11.):** ab Minute 25, sobald der Miniboss dieser Minute gefallen ist (`dwp_gate_ready`); die Freie Szene des Testmodus wartet nicht.
+  - **Schalter:** `progression:"dwp"` in der Walddefinition (`level_definitions`); der Zeitplan ist seit 28.11. für alle Level gleich ([[Bosse]]); aus in Einzelboss-Tests, im Review-Center und mit `global.dwp_disabled`. Zeitraffer für Tests: `global.dwp_time_scale`, fester Seed: `global.dwp_seed_override`.
 
 ## Abhängigkeiten
 [[Gegner & Spawns]] · [[Licht, Wetter & Effekte]] · [[Audio]] · [[Spieler & Bewegung]] · [[Rendering & Pixelraster]]

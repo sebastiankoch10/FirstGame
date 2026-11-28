@@ -27,6 +27,9 @@ function dev_session_active() {
 }
 function review_minute(_s) {return review_s(_s,"minute",review_s(_s,"type","")=="boss" ? 15 : 0);}
 /// Recommended / actual player level of a scenario: explicit override or the test-mode progression preset (one source).
+/// Unlock stage of a boss scenario. Scenarios written before 28.11. meant "minute 5 / 10 / 15 = 3 / 6 / 9 abilities";
+/// they keep exactly that content (field unlock overrides).
+function review_unlock(_s) {var m=review_minute(_s);return review_s(_s,"unlock",m>=15 ? 9 : (m>=10 ? 6 : 3));}
 function review_level(_e) {var s=_e.scenario;return review_s(s,"level",boss_test_preset(max(5,review_minute(s))).level);}
 function review_class_name(_c) {return _c=="Mage" ? "Arkanistin" : (_c=="Ranger" ? "Waldlaeufer" : "Schwertmeister");}
 
@@ -114,7 +117,7 @@ function review_start(_id) {
     if(review_active()){restore_c=global.review.restore_character;restore_l=global.review.restore_level;}
     var req;
     if(s.type=="boss") {
-        req=boss_test_request(s.boss,review_minute(s),cls,seed,review_s(s,"ability",-1),review_s(s,"build","balanced")=="random",review_s(s,"difficulty",1));
+        req=boss_test_request(s.boss,review_minute(s),cls,seed,review_s(s,"ability",-1),review_s(s,"build","balanced")=="random",review_s(s,"difficulty",1),review_unlock(s));
         if(!is_struct(req))return false;
     } else {
         req={scene:true,level:lvl,minute:review_minute(s),class_name:cls,seed:seed,build:review_s(s,"build","balanced")=="empty" ? 0 : (review_s(s,"build","balanced")=="random" ? 2 : 1),

@@ -2,7 +2,7 @@
 #macro BOSS_TEST_MENU_ENABLED true
 function boss_test_enabled() {return BOSS_TEST_MENU_ENABLED;}
 function boss_test_settings() {
-    if(!variable_global_exists("boss_test_menu_config"))global.boss_test_menu_config={mode:"boss",boss:"storm_warden",minute:15,class_name:"Sword",seed:1337,random_build:false,difficulty_index:1,attack:0,message:"",
+    if(!variable_global_exists("boss_test_menu_config"))global.boss_test_menu_config={mode:"boss",boss:"storm_warden",minute:30,class_name:"Sword",seed:1337,random_build:false,difficulty_index:1,attack:0,message:"",
         level:0,scene_minute:5,build:1,spell:0,spell_level:9,gear:0,enemies:0};
     return global.boss_test_menu_config;
 }
@@ -19,7 +19,7 @@ function boss_test_preset(_minute) {
 function boss_test_bosses() {
     var source=boss_v2_catalog(),out=[];
     for(var i=0;i<array_length(source);i++){var d=variable_clone(source[i]);d.implemented=boss_v2_available(d);array_push(out,d);}
-    var mini=boss_definition("mini_sentinel");if(is_struct(mini))array_push(out,{id:mini.id,name:mini.name,implemented:true,abilities:[],main:false});
+    for(var m=0;m<6;m+=2){var mini=boss_definition(boss_slot_mini_id(m));if(is_struct(mini))array_push(out,{id:mini.id,name:mini.name,implemented:true,abilities:[],main:false});} // minibosses of minute 5 / 15 / 25
     array_push(out,{id:"random",name:"Zufaelliger Hauptboss",implemented:true,abilities:[],main:true});
     return out;
 }
@@ -27,7 +27,9 @@ function boss_test_definition(_id) {
     var list=boss_test_bosses();for(var i=0;i<array_length(list);i++)if(list[i].id==_id)return list[i];return undefined;
 }
 function boss_test_rand(_limit) {global.boss_test_rng=(global.boss_test_rng*16807) mod 2147483647;return floor(global.boss_test_rng/2147483647*max(1,_limit));}
-function boss_test_request(_boss,_minute,_class,_seed,_ability=-1,_random_build=false,_difficulty=1) {
+/// _unlock (3, 6 or 9; 0 = by the schedule): fixes the unlock stage independent of the minute. Since 28.11. the stage
+/// follows the encounter (third main boss = minute 30), so single attacks and review scenarios name it explicitly.
+function boss_test_request(_boss,_minute,_class,_seed,_ability=-1,_random_build=false,_difficulty=1,_unlock=0) {
     var seed=clamp(floor(abs(_seed)),1,2147483646);global.boss_test_rng=seed;
     var chosen=_boss;
     if(chosen=="random") {
@@ -37,13 +39,13 @@ function boss_test_request(_boss,_minute,_class,_seed,_ability=-1,_random_build=
     var definition=boss_test_definition(chosen);if(!is_struct(definition) || !definition.implemented)return undefined;
     var actor=_class;if(actor=="random"){var classes=["Sword","Mage","Ranger"];actor=classes[boss_test_rand(3)];}
     if(!array_contains(["Sword","Mage","Ranger"],actor))actor="Sword";
-    var minute=clamp(floor(_minute),5,30),count=boss_v2_ability_count(minute*60);
+    var minute=clamp(floor(_minute),5,30),count=_unlock>0 ? clamp(_unlock,3,9) : boss_v2_schedule_count(minute*60);
     if(_ability!=-1 && (!is_real(_ability) || _ability<1 || _ability>min(count,array_length(definition.abilities))))return undefined;
-    return {boss:chosen,minute:minute,class_name:actor,seed:seed,ability:_ability,random_build:_random_build,difficulty_multiplier:clamp(_difficulty,.5,2)};
+    return {boss:chosen,minute:minute,class_name:actor,seed:seed,ability:_ability,random_build:_random_build,difficulty_multiplier:clamp(_difficulty,.5,2),unlock:_unlock>0 ? clamp(_unlock,3,9) : 0};
 }
-function boss_test_start(_boss="storm_warden",_minute=15,_class="Sword",_seed=1337,_ability=-1,_random_build=false,_difficulty=1) {
+function boss_test_start(_boss="storm_warden",_minute=30,_class="Sword",_seed=1337,_ability=-1,_random_build=false,_difficulty=1,_unlock=0) {
     if(!boss_test_enabled())return false;
-    var request=boss_test_request(_boss,_minute,_class,_seed,_ability,_random_build,_difficulty);if(!is_struct(request))return false;
+    var request=boss_test_request(_boss,_minute,_class,_seed,_ability,_random_build,_difficulty,_unlock);if(!is_struct(request))return false;
     var existing=variable_global_exists("boss_test") && is_struct(global.boss_test) && global.boss_test.active;
     request.restore_character=existing ? global.boss_test.restore_character : (variable_global_exists("selected_character") ? global.selected_character : "Sword");
     request.restore_level=existing ? global.boss_test.restore_level : (variable_global_exists("selected_level") ? global.selected_level : 0);
@@ -84,6 +86,7 @@ function boss_test_pending_start() {
     with(ObjectBossMonster)instance_destroy();with(ObjectMonster)instance_destroy();with(ObjectChest)instance_destroy();with(ObjectCoin)instance_destroy();with(ObjectMagnetOrb)instance_destroy();
     with(ObjectFireball)instance_destroy();with(ObjectIceball)instance_destroy();with(ObjectLightningball)instance_destroy();with(ObjectSwordHitbox)instance_destroy();
     global.boss_test={active:true,boss:request.boss,minute:request.minute,class_name:request.class_name,seed:request.seed,ability:request.ability,invulnerable:false,difficulty_multiplier:request.difficulty_multiplier,restore_character:request.restore_character,restore_level:request.restore_level,attack_log:[],debug_hitboxes:false};
+    global.boss_test.unlock=variable_struct_exists(request,"unlock") ? request.unlock : 0; // 0 = unlock stage by the schedule
     global.round_seconds=request.minute*60;global.round_active=true;global.game_over=false;global.game_paused=false;
     global.boss_rng=request.seed;global.choice_rng=request.seed;random_set_seed(request.seed);
     global.monster_hp_multiplier=global.base_monster_hp_multiplier*(1+request.minute*.07);
@@ -165,7 +168,7 @@ function boss_test_menu_labels() {
     }
     var d=boss_test_definition(s.boss),name=is_struct(d) ? d.name : s.boss;
     if(is_struct(d) && !d.implemented)name+=" [noch nicht verfuegbar]";
-    var attack="Gesamtkampf",count=boss_v2_ability_count(s.minute*60);
+    var attack="Gesamtkampf",count=boss_v2_schedule_count(s.minute*60);
     if(is_struct(d) && s.attack>0 && s.attack<=min(count,array_length(d.abilities)))attack=d.abilities[s.attack-1].name;
     return ["Modus: Bosskampf","Boss: "+name,"Spielminute: "+string(s.minute)+" / "+string(count)+" Faehigkeiten","Klasse: "+actor,"Build: "+(s.random_build ? "Zufaellig (gueltig)" : "Ausgewogen"),"Schwierigkeit: "+["Leicht","Normal","Hart"][s.difficulty_index],"Angriff: "+attack,"Seed: "+string(s.seed)+" (Ziffern tippen / R neu)","Test starten","Direkt: Drache / Minute 15 / alle neun","Zurueck"];
 }
@@ -199,7 +202,7 @@ function boss_test_menu_change(_row,_delta=1) {
         case 2:var minutes=[5,10,15,20,25,30],index=0;for(var i=0;i<6;i++)if(minutes[i]==s.minute)index=i;s.minute=minutes[(index+6+_delta) mod 6];s.attack=0;break;
         case 4:s.random_build=!s.random_build;break;
         case 5:s.difficulty_index=(s.difficulty_index+3+_delta) mod 3;break;
-        case 6:var d=boss_test_definition(s.boss),count=is_struct(d) ? min(boss_v2_ability_count(s.minute*60),array_length(d.abilities)) : 0;s.attack=(s.attack+count+1+_delta) mod (count+1);break;
+        case 6:var d=boss_test_definition(s.boss),count=is_struct(d) ? min(boss_v2_schedule_count(s.minute*60),array_length(d.abilities)) : 0;s.attack=(s.attack+count+1+_delta) mod (count+1);break;
         case 7:s.seed=clamp(s.seed+_delta,1,999999999);keyboard_string=string(s.seed);break;
         case 8:if(!boss_test_start(s.boss,s.minute,s.class_name,s.seed,s.attack==0 ? -1 : s.attack,s.random_build,[.8,1,1.25][s.difficulty_index]))s.message="Diese Begegnung oder Attacke ist noch nicht verfuegbar.";break;
         case 9:boss_test_start("storm_warden",15,s.class_name,s.seed,-1,s.random_build,[.8,1,1.25][s.difficulty_index]);break;

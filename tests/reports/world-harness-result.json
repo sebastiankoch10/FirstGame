@@ -1,54 +1,54 @@
 {
-  "checks": 74.0,
+  "passed": true,
+  "checks": 75.0,
   "failures": [],
   "metrics": {
+    "open": {
+      "scenery": 1087.0,
+      "after_begin": 972.0,
+      "path": 1041.628173828125,
+      "removed": 213.0,
+      "placed": 98.0
+    },
+    "load": {
+      "live": 182.0,
+      "step_us_max": 2090.0,
+      "scenery_max": 1087.0,
+      "enemies": 129.0,
+      "removed": 276.0,
+      "placed": 245.0
+    },
     "back": {
+      "scenery_max": 1087.0,
       "arrive": 1659.0,
       "hits": 3.0,
       "removed": 393.0,
       "placed": 319.0,
-      "thorns": 41.0,
-      "scenery_max": 1087.0
-    },
-    "load": {
-      "removed": 276.0,
-      "placed": 245.0,
-      "enemies": 129.0,
-      "live": 182.0,
-      "step_us_max": 2044.0,
-      "scenery_max": 1087.0
+      "thorns": 41.0
     },
     "forward": {
+      "scenery_max": 1087.0,
       "arrive": 448.0,
       "removed": 224.0,
-      "placed": 153.0,
-      "scenery_max": 1087.0
+      "placed": 153.0
     },
     "zigzag": {
+      "scenery_max": 1087.0,
       "arrive": 1746.0,
       "hits": 4.0,
       "removed": 416.0,
-      "placed": 353.0,
-      "scenery_max": 1087.0
+      "placed": 353.0
     },
     "still": {
+      "thorns": 27.0,
+      "scenery_max": 1087.0,
       "arrive": 1340.0,
       "hits": 2.0,
-      "dmg": 14.400000000000006,
-      "thorns": 27.0,
-      "scenery_max": 1087.0
-    },
-    "open": {
-      "removed": 213.0,
-      "placed": 98.0,
-      "scenery": 1087.0,
-      "after_begin": 972.0,
-      "path": 1041.628173828125
+      "dmg": 14.400000000000006
     }
   },
-  "passed": true,
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261127-234332",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261128-083710",
   "exceptions": [],
   "captures": [],
   "test_type": "native Windows VM, injected input; not manual play"

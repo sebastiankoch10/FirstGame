@@ -1,4 +1,7 @@
 /// Coordinated encounters. Geometry/clock/hits live in the shared Boss System 2.0 hazard component.
+/// Pacing pass 28.11. (user order: more direct attacks, no blanket speed-up): only wind-ups above 1.5 s were trimmed
+/// (twins flood 1.6 -> 1.45, nova 1.8 -> 1.6; behemoth mushrooms 1.6 -> 1.45, breath 1.5 -> 1.35, bloom 1.9 -> 1.65)
+/// and the pause after an attack (1.25 -> 1.05 s before speed scaling).
 function bv2_attack_profile(_kind,_index) {
     static twins=[
         {id:1,name:"Doppelte Geschosssalve",mechanic:"dual_salvo",warning:.55,active:1.1,damage:14,radius:0,height:"high",formation:"eight",animation:"cast"},
@@ -8,19 +11,19 @@ function bv2_attack_profile(_kind,_index) {
         {id:5,name:"Dualer Spiralwirbel",mechanic:"counter_spirals",warning:1.5,active:2.7,damage:24,radius:155,height:"ground",formation:"circle",animation:"joint"},
         {id:6,name:"Kreuzschlag-Strahlen",mechanic:"cross_beams",warning:1.4,active:2,damage:28,radius:28,height:"high",formation:"cross",animation:"cast"},
         {id:7,name:"Brennender Froststoss",mechanic:"burning_frost",warning:1.5,active:2.5,damage:36,radius:155,height:"all",formation:"dive",animation:"joint"},
-        {id:8,name:"Vereinigte Zonenflut",mechanic:"paired_flood",warning:1.6,active:3,damage:22,radius:95,height:"ground",formation:"split",animation:"joint"},
-        {id:9,name:"Duale Nova",mechanic:"three_stage_nova",warning:1.8,active:3.1,damage:40,radius:310,height:"all",formation:"eight",animation:"joint"}
+        {id:8,name:"Vereinigte Zonenflut",mechanic:"paired_flood",warning:1.45,active:3,damage:22,radius:95,height:"ground",formation:"split",animation:"joint"},
+        {id:9,name:"Duale Nova",mechanic:"three_stage_nova",warning:1.6,active:3.1,damage:40,radius:310,height:"all",formation:"eight",animation:"joint"}
     ];
     static swamp=[
         {id:1,name:"Giftgespucke",mechanic:"poison_spit",warning:.7,active:1,damage:18,radius:55,height:"high",formation:"heavy",animation:"spit"},
         {id:2,name:"Saeurepfuetzen",mechanic:"acid_pools",warning:1.1,active:1.5,damage:8,radius:78,height:"ground",formation:"heavy",animation:"spit"},
         {id:3,name:"Packende Wurzeln",mechanic:"grasping_roots",warning:1.1,active:.55,damage:17,radius:65,height:"ground",formation:"heavy",animation:"roots"},
-        {id:4,name:"Pilzexplosion",mechanic:"growing_mushrooms",warning:1.6,active:3,damage:27,radius:92,height:"all",formation:"heavy",animation:"summon"},
+        {id:4,name:"Pilzexplosion",mechanic:"growing_mushrooms",warning:1.45,active:3,damage:27,radius:92,height:"all",formation:"heavy",animation:"summon"},
         {id:5,name:"Sumpfstampfer",mechanic:"ground_shockwave",warning:1.4,active:1.5,damage:34,radius:350,height:"ground",formation:"heavy",animation:"stomp"},
         {id:6,name:"Sumpfbrut",mechanic:"bounded_brood",warning:1.3,active:1.1,damage:0,radius:0,height:"ground",formation:"heavy",animation:"summon"},
-        {id:7,name:"Giftatem",mechanic:"poison_breath",warning:1.5,active:1.9,damage:18,radius:365,height:"all",formation:"heavy",animation:"breath"},
+        {id:7,name:"Giftatem",mechanic:"poison_breath",warning:1.35,active:1.9,damage:18,radius:365,height:"all",formation:"heavy",animation:"breath"},
         {id:8,name:"Sumpfwelle",mechanic:"travelling_mud_wave",warning:1.3,active:2,damage:28,radius:650,height:"ground",formation:"heavy",animation:"wave"},
-        {id:9,name:"Verfallsbluete",mechanic:"decay_bloom",warning:1.9,active:4.1,damage:30,radius:305,height:"all",formation:"heavy",animation:"bloom"}
+        {id:9,name:"Verfallsbluete",mechanic:"decay_bloom",warning:1.65,active:4.1,damage:30,radius:305,height:"all",formation:"heavy",animation:"bloom"}
     ];
     static metadata_ready=false;
     if(!metadata_ready) {
@@ -238,7 +241,7 @@ function bv2_encounter_attack_begin(_b,_index) {
             case 7:
                 var breath_angle=point_direction(mouth.x,mouth.y,_b.v2_target_x,_b.v2_target_y);
                 h=bv2_sector(_b,"swamp_breath",mouth.x,mouth.y,365,breath_angle,80,warning,1.9,damage,"all");
-                if(is_struct(h)){h.poison=2.4;h.interval=.55;if(phase>=2){var sd=(_b.v2_cycle mod 2==0) ? 1 : -1;bc_sweep_sector(h,breath_angle-sd*32,breath_angle+sd*32);}}break;
+                if(is_struct(h)){h.poison=2.4;h.interval=.55;if(phase>=2){var sd=(_b.v2_cycle mod 2==0) ? 1 : -1;bc_sweep_sector(h,breath_angle-sd*32,breath_angle+sd*32);}bv2_anchor(h,_b);}break; // the breath stays on the mouth
             case 8:
                 // The mud wave now rolls 1500 px: far kiters must jump it or step out of its announced lane.
                 var angle=point_direction(_b.x,_b.y-10,_b.v2_target_x,_b.v2_target_y),wave_len=1500;
@@ -322,7 +325,7 @@ function bv2_encounter_step(_b,_dt) {
         bv2_encounter_state(_b,"active",max(0,_b.v2_profile.active-overflow));
         if(!_b.v2_launched){_b.v2_launched=true;bv2_encounter_release(_b);}
     } else if(_b.boss_timer<=0) {
-        if(_b.boss_state=="active")bv2_encounter_state(_b,"recovery",bc_recovery(_b,max(.65,1.25/max(1,_b.v2_scaling.speed))));
+        if(_b.boss_state=="active")bv2_encounter_state(_b,"recovery",bc_recovery(_b,max(.65,1.05/max(1,_b.v2_scaling.speed))));
         else if(_b.boss_state=="intro" || _b.boss_state=="transition")bv2_encounter_state(_b,"recovery",.65);
         else {
             var phase=bv2_encounter_phase(_b);

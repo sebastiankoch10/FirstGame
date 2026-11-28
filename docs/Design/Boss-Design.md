@@ -252,6 +252,22 @@ Große Bosse haben Körper, deren Teile gezielt für Angriffe und Bewegungen ein
 - **Direktere Attacken:** Vorlauf, Ausführung und Erholung werden je Attacke geprüft; unnötige Pausen entfallen. Keine pauschale Beschleunigung, Lesbarkeit und Fairness bleiben.
 - **Strahlen und geeignete Flächen wirken dicht und zusammenhängend:** Partikeldichte, Verteilung und Zusammenhalt verbessern, nicht den Effekt vergrößern. Die Flammenoptik des Drachen bleibt. Gefahrenzone, Effekt und Treffertest decken sich (G15); die Leistung mit mehreren Effekten wird geprüft.
 
+**IMPLEMENTED (28.11.)**
+- **Anker:** `bv2_anchor(Gefahr, Instanz, Teil)` bindet den Ursprung einer Gefahr an den Körper; `bv2_hazards_step` führt ihn in Vorwarnung und aktiver Phase nach ([[Telegraphs & Gefahrenflächen]]).
+  - **Ursache des Fehlers am Drachen:** Die Trefferlinie des Schwenkstrahls blieb an der Maulposition des Anfangswinkels stehen, während der Kopf mit dem Schwenk weiterdrehte (Maul bis etwa 80 px daneben). Jetzt sitzt der Ursprung in jedem Bild am Feuermaul des aktuellen Winkels (`dragon_parts_fire_mouth`) und folgt dem Körper.
+  - Ebenso gebunden: Giftatem des Behemoth (Maul). Die Strahlen der Hexen folgten ihren Trägerinnen schon (`v2_moving_lines`).
+  - Offen: übrige Attacken, die an einem Körperteil beginnen und während der Vorwarnung stehen bleiben dürfen (Kegel, Wellen); sie entstehen am richtigen Punkt, wandern aber nicht mit.
+- **Tempo** (gezielt, keine pauschale Beschleunigung; neue, ungetestete Designwerte; Orakel der Boss-Suite bestanden):
+
+  | Boss | Vorlauf alt → neu (s) | Pause nach einer Attacke |
+  |---|---|---|
+  | Drache | Meteor 1,8 → 1,5 · Bodeneinschlag 1,5 → 1,3 · Wirbel 1,7 → 1,45 | 1,2 → 1,0 (ab Phase 3 unverändert 0,85) |
+  | Zwillingshexen | Zonenflut 1,6 → 1,45 · Duale Nova 1,8 → 1,6 | 1,25 → 1,05 vor Tempo-Skalierung |
+  | Sumpfbehemoth | Pilzexplosion 1,6 → 1,45 · Giftatem 1,5 → 1,35 · Verfallsblüte 1,9 → 1,65 | wie Hexen |
+
+  - Ruhe nach einer choreografierten Sequenz 2,2 → 1,8 s (`seq_rest`). Vorläufe bis 1,4 s und alle aktiven Zeiten sind unverändert; der Sumpfstampfer bleibt bei 1,4 s (trifft Bots ohnehin oft).
+- **Strahlendichte:** Feuerstrahl mit etwa doppelt so vielen Partikeln, zur Mittellinie hin verdichtet und überwiegend als Streifen entlang des Stroms (`fxp_flame_line`); die Flammenzungen überlappen stärker (äußere Schicht mindestens 86 % der Trefferbreite) und die Glutpunkte liegen alle 6 statt 16 px (`vfx_beam_fire_hd`). Breite, Länge und Treffertest sind unverändert.
+
 ## I – Verbindliche Tests
 
 - **Max-Range-Tests:** Reichen Strahlen? Funktionieren Bodenattacken auf Distanz? Funktioniert das Aufholen? Bleibt Kiting sinnvoll?

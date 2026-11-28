@@ -309,8 +309,9 @@ function vfx_beam_fire_hd(_g,_age,_active,_seed=0) {
         var wl=layers[L][0];draw_set_color(layers[L][1]);draw_set_alpha(layers[L][2]*fade);draw_primitive_begin(pr_trianglestrip);
         for(var i=0;i<=n;i++) {
             var d=min(len,i*seg),grow=clamp(d/36,.35,1);
-            // the outer layer never drops below ~75 % of the hit width, so the whole width stays clearly hot
-            var lo=L==0 ? .78 : .55;
+            // the outer layer never drops below ~86 % of the hit width and the inner ones stay fuller (density pass 28.11.):
+            // the tongues overlap into one body, no dark gaps open between them
+            var lo=L==0 ? .86 : (L==1 ? .7 : .6);
             var w1=lo+(1-lo)*(.5+.5*sin(d*.07-t*17+L*1.9+_seed))*(.6+.4*sin(d*.19-t*29+L*.7));
             var w2=lo+(1-lo)*(.5+.5*sin(d*.07-t*17+L*1.9+_seed+2.1))*(.6+.4*sin(d*.23-t*31+L*1.3));
             var cx=_g.x+ux*d,cy=_g.y+uy*d,wa=hw*wl*grow*min(1,w1+flash*.3),wb=hw*wl*grow*min(1,w2+flash*.3);
@@ -321,12 +322,14 @@ function vfx_beam_fire_hd(_g,_age,_active,_seed=0) {
     // 3) white-hot core: flickering, strongest near the mouth
     var cw=max(1,round(hw*.16*(1+.25*sin(t*41))));
     draw_set_color(ramp[0]);draw_set_alpha(.95*fade);draw_line_width(round(_g.x),round(_g.y),round(_g.x+ux*len*.7),round(_g.y+uy*len*.7),cw);
-    // 4) hot spots racing outward (pixel clusters)
-    var cnt=min(40,round(len/16))*(vfx_quality()==0 ? .5 : 1);
+    // 4) hot spots racing outward: dense and gathered towards the centre line (density pass 28.11.: one every 6 px
+    //    instead of 16, offsets from two hashes so most lie near the core), each drawn as a short streak along the flow
+    var cnt=min(110,round(len/6))*(vfx_quality()==0 ? .4 : (vfx_quality()==1 ? .7 : 1));
     for(var i=0;i<cnt;i++) {
-        var h1=vfx_hash(i,_seed+3)*.5+.5,h2=vfx_hash(i,_seed+9)*.5+.5,d=frac(h1+t*(1.6+h2))*len,o=(h2-.5)*1.2*hw*.8;
-        var px=round(_g.x+ux*d+nx*o),py=round(_g.y+uy*d+ny*o),s=h2>.7 ? 2 : 1;
+        var h1=vfx_hash(i,_seed+3)*.5+.5,h2=vfx_hash(i,_seed+9)*.5+.5,h3=vfx_hash(i,_seed+17)*.5+.5,d=frac(h1+t*(1.6+h2))*len,o=(h2+h3-1)*hw*.82;
+        var px=round(_g.x+ux*d+nx*o),py=round(_g.y+uy*d+ny*o),s=h2>.7 ? 2 : 1,tx=round(px-ux*3),ty=round(py-uy*3);
         draw_set_alpha(fade*(1-d/len*.6));draw_set_color(d<len*.3 ? ramp[0] : ramp[1]);draw_rectangle(px,py,px+s-1,py+s-1,false);
+        draw_set_alpha(fade*(1-d/len*.6)*.6);draw_rectangle(tx,ty,tx+s-1,ty+s-1,false);
     }
     // 5) edges exactly at the hit width: bright inner line, dark outline just outside (contrast on any ground)
     var ec=merge_color(ramp[1],c_white,.35),oc=make_color_rgb(40,10,6);

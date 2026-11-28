@@ -1,13 +1,35 @@
 /// Central encounter schedule and reusable, bounded boss attack components.
 function boss_definitions() {
     static defs=[
-        {id:"mini_sentinel",name:"Waldwaechter",at:60,main:false,tier:0,hp:650,contact:12,bullet:8,strike:42,lob:26,species:"golem",reward:8,individual:true},
-        {id:"mini_warden",name:"Runenwaechter",at:180,main:false,tier:1,hp:1100,contact:14,bullet:10,strike:58,lob:30,species:"boar",reward:12,individual:true},
+        // Minibosses of minute 5 / 15 / 25 (since 28.11.). hp are new, untested design values for these times; the damage
+        // values are unchanged and follow the time scaling like every enemy.
+        {id:"mini_sentinel",name:"Waldwaechter",at:300,main:false,tier:0,hp:4400,contact:12,bullet:8,strike:42,lob:26,species:"golem",reward:8,individual:true},
+        {id:"mini_warden",name:"Runenwaechter",at:900,main:false,tier:1,hp:5800,contact:14,bullet:10,strike:58,lob:30,species:"boar",reward:12,individual:true},
+        {id:"mini_thornkeeper",name:"Dornenhueter",at:1500,main:false,tier:2,hp:8000,contact:14,bullet:10,strike:52,lob:30,species:"plant",reward:16,individual:true},
         {id:"storm_warden",name:"ASCHENFLUEGEL",at:300,main:true,tier:2,hp:9200,contact:16,bullet:12,strike:86,lob:44,species:"dragon",reward:30,individual:true},
         {id:"twins",name:"DIE ZWILLINGSHEXEN",at:300,main:true,tier:2,hp:13000,contact:0,bullet:12,strike:50,lob:35,species:"witches",reward:30,individual:true},
         {id:"behemoth",name:"SUMPFBEHEMOTH",at:300,main:true,tier:2,hp:9200,contact:14,bullet:12,strike:55,lob:32,species:"behemoth",reward:30,individual:true}
     ];
     return defs;
+}
+#macro BOSS_SLOT_FINAL 5
+/// Schedule roles (since 28.11., every level): even slots 0/2/4 are the minibosses of minute 5/15/25, odd slots 1/3/5
+/// the main bosses of minute 10/20/30. Slots 6 and 7 are unused.
+function boss_slot_main(_i) {return _i<6 && (_i mod 2)==1;}
+function boss_slot_mini_id(_i) {static ids=["mini_sentinel","mini_warden","mini_thornkeeper"];return ids[clamp(_i div 2,0,2)];}
+/// Size of a miniboss by tier. The heights must match tests/tools/bosses/build_minibosses.py (models drawn unscaled).
+function boss_mini_config(_d) {
+    static cfg=[{radius:44,height:116},{radius:48,height:130},{radius:54,height:146}];
+    return cfg[clamp(_d.tier,0,2)];
+}
+/// Attack rotation of a miniboss: every one has its own set, the later ones get a second phase below half life.
+function boss_mini_rotation(_b) {
+    switch(_b.boss_id) {
+        case "mini_sentinel":return ["lightning","lob","lightning"];
+        case "mini_warden":return _b.boss_phase==1 ? ["fan","charge","lightning"] : ["charge","fan","ring","lightning"];
+        case "mini_thornkeeper":return _b.boss_phase==1 ? ["thorns","fan","cage"] : ["cage","thorns","fan","thorns"];
+    }
+    return _b.boss_data.main ? (_b.boss_phase==1 ? ["lightning","fan","lob","fan"] : ["lightning","fan","lob","ring","fan"]) : ["fan","lightning","fan"];
 }
 function boss_definition(_id) {
     var defs=boss_definitions();
@@ -20,8 +42,8 @@ function boss_dev_allowed() {
     return false;
 }
 function boss_system_reset() {
-    global.boss_spawn_times=[60,180,300,600,900,1200,1500,1800];
-    // a level may bring its own schedule (forest since 27.11.: minibosses, main bosses in minute 10 and 20, final boss in minute 30)
+    global.boss_spawn_times=[300,600,900,1200,1500,1800,1000000000,1000000000]; // roles: boss_slot_main
+    // a level may bring its own times for these slots (none does since 28.11.)
     var lv_times=variable_struct_exists(level_def(),"boss_times") ? level_def().boss_times : undefined;
     if(is_array(lv_times))for(var i=0;i<8;i++)global.boss_spawn_times[i]=i<array_length(lv_times) ? lv_times[i] : 1000000000;
     global.boss_spawned=array_create(8,false);global.bv2_hazards=[];
@@ -44,10 +66,10 @@ function boss_schedule_step() {
     if(instance_exists(global.active_boss) || instance_exists(ObjectBossMonster)) return;
     if(variable_global_exists("boss_test") && global.boss_test.active)return;
     if(dwp_schedule_locked())return; // forest transition and temple court: no boss next to the player, the final boss awakens in the court
-    for(var i=0;i<8;i++) {
+    for(var i=0;i<6;i++) {
         if(global.boss_spawned[i] || global.round_seconds<global.boss_spawn_times[i]) continue;
         if(dwp_owns_slot(i))continue; // the final boss of the forest awakens in the temple court (scripts/world_progression)
-        var selected=i==0 ? "mini_sentinel" : (i==1 ? "mini_warden" : boss_v2_pick());
+        var selected=boss_slot_main(i) ? boss_v2_pick() : boss_slot_mini_id(i);
         if(selected=="")return;
         var spawned=boss_spawn(selected);
         if(instance_exists(spawned)) {global.boss_spawned[i]=true; global.boss_index=i+1;}
@@ -82,8 +104,11 @@ function boss_configure(_b,_d) {
     _b.boss_cast_angle=0; _b.boss_fan_count=1;
     _b.boss_wave_left=0; _b.boss_wave_timer=0;
     _b.boss_completed=false;_b.v2_clock=0; // one hazard clock per boss (boss_v2_init resets it for main bosses)
-    _b.body_radius=_d.main ? (_d.tier>=5 ? 132 : 88) : 44;
-    _b.visual_height=_d.main ? (_d.tier>=5 ? 310 : 220) : 108;
+    var mini_cfg=boss_mini_config(_d);
+    _b.body_radius=_d.main ? (_d.tier>=5 ? 132 : 88) : mini_cfg.radius;
+    _b.visual_height=_d.main ? (_d.tier>=5 ? 310 : 220) : mini_cfg.height;
+    _b.mini_sprite=_d.main ? -1 : asset_get_index("spr_"+_d.id); // baked model (build_minibosses.py), -1 = old scaled golem
+    _b.mini_seq_left=0;_b.mini_seq_timer=0;_b.mini_charge_len=0;
     if(_d.id=="storm_warden") {_b.body_radius=108;_b.visual_height=300;}
     _b.contact_radius=_b.body_radius;
     _b.offscreen_time=0;_b.teleport_cooldown=0;_b.teleport_warning=0;
@@ -126,10 +151,11 @@ function boss_complete(_b) {
 }
 /// Miniboss zone (lightning, lob). Since 27.11. a shared bv2 hazard on the boss's own clock: the same circle, warning,
 /// 0.12 s hit window, one hit, height (lightning all, lob ground); looks and ignition in scripts/hazard_looks.
-function boss_zone_add(_boss,_kind,_x,_y,_radius,_warning,_damage) {
-    var h=bv2_zone(_boss,"mini_"+_kind,clamp(_x,24,room_width-24),clamp(_y,24,room_height-24),_radius,_warning,.12,_damage,_kind=="lightning" ? "all" : "ground");
+function boss_zone_add(_boss,_kind,_x,_y,_radius,_warning,_damage,_active=.12) {
+    var h=bv2_zone(_boss,"mini_"+_kind,clamp(_x,24,room_width-24),clamp(_y,24,room_height-24),_radius,_warning,_active,_damage,_kind=="lightning" ? "all" : "ground");
     if(!is_struct(h) || h.expired) return false;
-    h.col=make_color_rgb(255,67,104);h.src_x=_boss.x;h.src_y=_boss.y-20;
+    if(_kind!="thorns")h.col=make_color_rgb(255,67,104); // thorns keep the earth look of the environment thorns
+    h.src_x=_boss.x;h.src_y=_boss.y-20;
     return true;
 }
 function boss_fan_pattern(_boss,_angle,_count,_spacing,_speed,_damage) {
@@ -168,6 +194,23 @@ function boss_attack_begin(_b,_pattern) {
         _b.boss_timer=1.4;
         boss_zone_add(_b,"lob",pl.x,pl.y-10,68,1.4,d.lob*global.monster_damage_multiplier);
         if(_b.boss_phase==2) boss_zone_add(_b,"lob",pl.x+lengthdir_x(165,_b.boss_cast_angle+90),pl.y-10+lengthdir_y(165,_b.boss_cast_angle+90),68,1.65,d.lob*global.monster_damage_multiplier);
+    } else if(_pattern=="charge") {
+        // Rune guardian: an announced rush along a lane. The body runs the lane during the hit window (boss_step).
+        var lane=430,warn=_b.boss_phase==1 ? 1.0 : .85;
+        _b.boss_timer=warn;_b.mini_charge_len=lane;
+        var hc=bv2_hazard(_b,"mini_charge",telegraph_make("line",_b.x,_b.y-12,lane,warn,_b.boss_cast_angle,0,84),.3,d.strike*global.monster_damage_multiplier,"ground",true,undefined);
+        if(is_struct(hc))hc.col=make_color_rgb(190,120,255);
+    } else if(_pattern=="thorns") {
+        // Thorn keeper: bursts that follow the player one after another (boss_step places the next ones).
+        _b.boss_timer=1.0;_b.mini_seq_left=_b.boss_phase==1 ? 2 : 3;_b.mini_seq_timer=.34;
+        boss_zone_add(_b,"thorns",pl.x,pl.y-10,58,1.0,d.lob*global.monster_damage_multiplier,.3);
+    } else if(_pattern=="cage") {
+        // Thorn keeper: a ring of bursts around the player with one gap, then the centre. Safe: inside while the ring
+        // bursts and out before the centre does, or out through the gap. Never both at once (G2).
+        var cage_n=8,cage_r=150,cage_gap=_b.boss_rotation mod cage_n,cage_w=_b.boss_phase==1 ? 1.35 : 1.15;
+        _b.boss_timer=cage_w+.8;
+        for(var k=0;k<cage_n;k++)if(k!=cage_gap)boss_zone_add(_b,"thorns",pl.x+lengthdir_x(cage_r,k*45),pl.y-10+lengthdir_y(cage_r,k*45),62,cage_w,d.lob*global.monster_damage_multiplier,.3);
+        boss_zone_add(_b,"thorns",pl.x,pl.y-10,96,cage_w+.8,d.strike*global.monster_damage_multiplier,.3);
     } else {
         _b.boss_timer=_pattern=="ring" ? 1.0 : 0.75;
         _b.boss_fan_uses++;
@@ -189,7 +232,7 @@ function boss_step(_b,_dt) {
     if(_b.v2_enabled) {if(_b.hp<=0){if(!_b.v2_dying)boss_v2_die(_b);return;}bv2_encounter_step(_b,_dt);return;}
     if(_b.hp<=0) {boss_complete(_b); return;}
     _b.v2_clock+=_dt; // drives the miniboss's shared hazards (zones, announcements)
-    if(_b.boss_data.main && _b.boss_phase==1 && _b.hp<_b.max_hp*0.5) {
+    if((_b.boss_data.main || _b.boss_data.tier>=1) && _b.boss_phase==1 && _b.hp<_b.max_hp*0.5) { // minibosses of minute 15 and 25 have a second phase
         boss_cleanup(_b.id); global.active_boss=_b; global.boss_exists=true;
         fg_sfx("boss_phase");
         _b.boss_phase=2; _b.boss_state="transition"; _b.boss_timer=1.4; _b.boss_wave_left=0;
@@ -201,6 +244,15 @@ function boss_step(_b,_dt) {
         if(_b.mini_auto_timer<=0 && instance_exists(ObjectPlayer)){boss_fan_pattern(_b,point_direction(_b.x,_b.y-20,ObjectPlayer.x,ObjectPlayer.y-10),1,0,175,_b.boss_data.bullet*global.monster_damage_multiplier);fg_sfx("magic_projectile");_b.mini_auto_timer=1.6;}
     }
     _b.boss_timer-=_dt;
+    if(_b.mini_seq_left>0 && instance_exists(ObjectPlayer)) { // thorn keeper: the next burst of the running sequence
+        _b.mini_seq_timer-=_dt;
+        if(_b.mini_seq_timer<=0){_b.mini_seq_left--;_b.mini_seq_timer=.34;boss_zone_add(_b,"thorns",ObjectPlayer.x,ObjectPlayer.y-10,58,1.0,_b.boss_data.lob*global.monster_damage_multiplier,.3);}
+    }
+    if(_b.boss_state=="charge") { // rune guardian: the body runs the announced lane during the hit window
+        var rush=_b.mini_charge_len/.3*_dt;
+        _b.x=clamp(_b.x+lengthdir_x(rush,_b.boss_cast_angle),_b.body_radius,room_width-_b.body_radius);
+        _b.y=clamp(_b.y+lengthdir_y(rush,_b.boss_cast_angle),_b.visual_height,room_height-24);
+    }
     if(_b.boss_wave_left>0) {
         _b.boss_wave_timer-=_dt;
         if(_b.boss_wave_timer<=0) {
@@ -215,9 +267,12 @@ function boss_step(_b,_dt) {
                 if(_b.boss_phase==2) {_b.boss_wave_left=1+min(1,max(0,_b.boss_data.tier-3)); _b.boss_wave_timer=0.28;}
             }
             if(_b.boss_cast=="ring") boss_ring_pattern(_b,_b.boss_cast_angle);
-            _b.boss_state="recovery"; _b.boss_timer=_b.boss_phase==1 ? 1.0 : 0.8;
+            if(_b.boss_cast=="charge"){_b.boss_state="charge";_b.boss_timer=.3;}
+            else {_b.boss_state="recovery"; _b.boss_timer=_b.boss_phase==1 ? 1.0 : 0.8;}
+        } else if(_b.boss_state=="charge") {
+            _b.boss_state="recovery";_b.boss_timer=1.25; // winded after the rush: the longest melee window of this fight
         } else {
-            var rotation=_b.boss_id=="mini_sentinel" ? ["lightning","lob","lightning"] : (_b.boss_data.main ? (_b.boss_phase==1 ? ["lightning","fan","lob","fan"] : ["lightning","fan","lob","ring","fan"]) : ["fan","lightning","fan"]);
+            var rotation=boss_mini_rotation(_b);
             var pattern=rotation[_b.boss_rotation mod array_length(rotation)];
             _b.boss_rotation++;
             boss_attack_begin(_b,pattern);

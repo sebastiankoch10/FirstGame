@@ -80,7 +80,7 @@ function sc_drive(_t) {
     } else if(SC_SCENE=="world") {
         // world progression of the forest in fast motion (SC_MINUTE = time factor): wait, walk back into the thorns,
         // then follow the way into the temple court, where the boss awakens
-        if(_t==0){for(var i=0;i<4;i++)global.boss_spawned[i]=true;global.round_seconds=DWP_T_TRANSITION-1;global.dwp_time_scale=SC_MINUTE;}
+        if(_t==0){for(var i=0;i<BOSS_SLOT_FINAL;i++)global.boss_spawned[i]=true;global.round_seconds=DWP_T_TRANSITION-1;global.dwp_time_scale=SC_MINUTE;}
         var s=global.dwp;if(s.phase=="open" || s.phase=="done")return;
         var to_gate=point_direction(pl.x,pl.y,s.out_x,s.out_y);
         var wait=SC_ABILITY>0 ? 600 : 240; // --ability 1: linger until the valley is narrow and the thorn front has passed

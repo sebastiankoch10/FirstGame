@@ -1,6 +1,6 @@
 ---
 tags: [system, telegraph, vfx, bosse]
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 # Telegraphs & Gefahrenflächen
 
@@ -25,6 +25,7 @@ Ein gemeinsamer Renderer für alle gegnerischen Warnungen und Gefahrenflächen (
   - `bv2_hazards_draw` (`scripts/boss_hazards_v2`).
   - `bc_hazard_telegraph` und `bc_hazard_active_draw` (`scripts/boss_choreo`).
   - `dragon_encounter_draw`, Minibosse (`scripts/boss_combat`), Levelgefahren (`scripts/level_world`).
+- **Anker (seit 28.11.):** `bv2_anchor(h, Instanz, Teil)` und `bv2_anchor_update` (`scripts/boss_hazards_v2`). Der Ursprung einer Gefahr folgt dem Körper: `"body"` hält den Versatz zum Besitzer, `"dragon_mouth"` setzt ihn auf das Feuermaul des aktuellen Strahlwinkels. Warnung, Bild und Treffertest lesen dieselbe Geometrie und wandern gemeinsam. Genutzt vom Drachen-Schwenkstrahl und vom Giftatem des Behemoth ([[Boss-Design]] H3).
 - **Spielerseite:** `vfx_player_target_mark` (`scripts/class_weapons`) statt Gegner-Telegraph.
 - **Licht:** `light_flash` (`scripts/atmosphere`) am Schadensereignis, siehe [[Licht, Wetter & Effekte]].
 - **Mechaniken aus Phase 2B** (`scripts/boss_choreo`):

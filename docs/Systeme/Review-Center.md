@@ -1,6 +1,6 @@
 ---
 tags: [system, review, qa, entwicklung]
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 # Review-Center (Development Review Center)
 
@@ -71,6 +71,7 @@ Agenten lesen Urteile und Kommentare beim nächsten Auftrag automatisch ein. Ver
 | `type` | `boss` (Bosskampf), `scene` (freie Szene), `showroom` (Testraum ohne Gegner) |
 | `boss`, `ability` | Boss-ID und erzwungene Fähigkeit. Die Rotation wiederholt sie automatisch; dazu gibt es „Attacke erneut auslösen“. |
 | `minute` | Fortschrittszeitpunkt. Daraus folgen Spielerlevel, Build-Umfang, Gegenstandsstufe und Gegnerstärke. |
+| `unlock` | Stufe der Boss-Fähigkeiten (3, 6, 9). Ohne Angabe gilt für Szenarien die frühere Zuordnung Minute 5 / 10 / ab 15 = 3 / 6 / 9 (`review_unlock`), damit Szenarien von vor dem 28.11. ihren Inhalt behalten. |
 | `class`, `seed`, `build` (`balanced`, `random`, `empty`), `difficulty` | Grundkonfiguration |
 | `level` | Spielerlevel überschreiben, sonst `boss_test_preset(minute)` |
 | `spells` [{id, level}], `spells_replace` | Zauber über `boss_test_add_skill` (echte Zauberliste) |

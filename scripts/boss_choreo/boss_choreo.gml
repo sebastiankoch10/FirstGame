@@ -11,7 +11,7 @@ function bc_config() {
         far_recovery_cut:.45,far_speed_dragon:230,far_speed_behemoth:170,far_follow_twins:1.0, // twins already aim at the player; a faster centre shifted their beam origins away (boss suite 26.11.)
         dive_warning:1.6,dive_radius:170,emerge_warning:1.7,emerge_radius:190,reform_warning:1.1,reform_radius:85,
         cell:118,grid:5,
-        seq_every:2,seq_gap:.5,seq_rest:2.2}; // choreographed sequences: regular attacks between two, fair pause between steps, rest after
+        seq_every:2,seq_gap:.5,seq_rest:1.8}; // choreographed sequences: regular attacks between two, fair pause between steps, rest after
     return cfg;
 }
 /// Complex variants of the early abilities (1-3, unlocked at minute 5) only appear in later encounters

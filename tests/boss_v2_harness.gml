@@ -9,7 +9,7 @@ function bt_reset(_class="Sword") {
     boss_test_end();bt_clear();global.selected_character=_class;reset_round();bt_pos();global.bt_dt=1/60;global.bt_bench_freeze=false;ObjectSpawner.population_timer=1000000000;
     global.boss_spawned=array_create(8,true);global.bv2_hazards=[];global.hostile_bullets=[];global.boss_zones=[];global.class_effects=[];
 }
-function bt_spawn(_id,_minute=15) {
+function bt_spawn(_id,_minute=30) {
     bt_reset();global.round_seconds=_minute*60;global.monster_hp_multiplier=1+_minute*.07;global.monster_damage_multiplier=1+_minute*.06;
     var pl=ObjectPlayer;pl.max_hp=100000;pl.__base_max_hp=100000;pl.hp=100000;var b=boss_spawn(_id);return b;
 }
@@ -39,7 +39,7 @@ function bt_catalog_tests() {
     for(var k=0;k<array_length(catalog);k++) {
         var def=catalog[k];bt_check(array_length(def.abilities)==9 && boss_v2_available(def),def.id+" has nine real available abilities and imported actor art");
         for(var minute_index=0;minute_index<3;minute_index++) {
-            var minute=[5,10,15][minute_index],b=bt_spawn(def.id,minute);bt_check(instance_exists(b),def.id+" spawns at minute "+string(minute));if(!instance_exists(b))continue;
+            var minute=[10,20,30][minute_index],b=bt_spawn(def.id,minute);bt_check(instance_exists(b),def.id+" spawns at minute "+string(minute));if(!instance_exists(b))continue;
             var limit=(minute_index+1)*3,original_scale=json_stringify(b.v2_scaling);bt_check(b.v2_unlocked==limit && b.v2_spawn_seconds==minute*60,def.id+" captures "+string(limit)+" unlocked abilities at spawn");
             global.round_seconds=1800;b.hp=b.max_hp*.05;b.boss_phase=4;b.boss_state="recovery";b.boss_timer=0;boss_step(b,.01);
             bt_check(b.v2_unlocked==limit && json_stringify(b.v2_scaling)==original_scale,def.id+" spawn difficulty stays frozen across time and HP phase");
@@ -139,7 +139,7 @@ function bt_testmode_tests() {
     boss_test_apply_build(15,true,775331);var build=json_stringify({active:global.active_spells,passive:global.passive_spells});bt_reset();boss_test_apply_build(15,true,775331);bt_check(build==json_stringify({active:global.active_spells,passive:global.passive_spells}),"Random development build is valid and reproducible from its seed");
     var valid=true;for(var i=0;i<array_length(global.passive_spells);i++)if(!spell_passive_eligible(GetSpellData(global.passive_spells[i].id)))valid=false;bt_check(valid && array_length(global.active_spells)<=6 && array_length(global.passive_spells)<=6,"Test random build respects passive prerequisites and slot limits");
     bt_check(is_undefined(boss_test_request("storm_warden",5,"Sword",1337,9)),"Test mode rejects a locked minute-five attack");
-    bt_check(boss_test_start("storm_warden",15,"Mage",1337,-1),"Direct Drache / minute15 / all-nine test starts through production API");var b=global.active_boss;bt_check(instance_exists(b) && b.v2_unlocked==9 && global.current_level>1 && array_length(global.active_spells)>1,"Boss test supplies an evolved player and the correct unlocked dragon pool");
+    bt_check(boss_test_start("storm_warden",30,"Mage",1337,-1),"Direct Drache / minute30 / all-nine test starts through production API");var b=global.active_boss;bt_check(instance_exists(b) && b.v2_unlocked==9 && global.current_level>1 && array_length(global.active_spells)>1,"Boss test supplies an evolved player and the correct unlocked dragon pool");
     global.boss_test.invulnerable=true;var hp0=ObjectPlayer.hp;player_receive_damage(ObjectPlayer,20,"all");bt_check(ObjectPlayer.hp==hp0,"Development invulnerability is scoped to the active test");boss_test_end();reset_round();bt_check(!global.boss_test.active && global.current_level==1,"Ending boss test restores normal round progression");
     hp0=ObjectPlayer.hp;player_receive_damage(ObjectPlayer,5,"all");bt_check(ObjectPlayer.hp<hp0,"Test invulnerability cannot leak into a normal round");
     bt_reset();var mini=boss_spawn("mini_sentinel");mini.boss_timer=100;mini.boss_state="recovery";mini.mini_auto_timer=.001;boss_step(mini,.01);bt_check(array_length(global.hostile_bullets)==1 && array_length(global.bv2_hazards)==0,"Waldwaechter uses one ordinary automatic projectile without a floor warning");

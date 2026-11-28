@@ -37,7 +37,7 @@ SPRITE_RULES = [
     (r'^spr_font_', 'Sprites/UI/Schrift'),
     (r'^spr_bv2_(twins|fire|ice)', 'Sprites/Bosse/Zwillingshexen'),
     (r'^spr_bv2_(behemoth|swamp|brood)', 'Sprites/Bosse/Sumpfbehemoth'),
-    (r'^spr_fg_boss_', 'Sprites/Bosse/Minibosse'),
+    (r'^(spr_fg_boss_|spr_mini_)', 'Sprites/Bosse/Minibosse'),
     (r'^(spr_class_fx|spr_v2_fx|spr_master_slash|spr_mage_star|spr_fg_firebolt|spr_fg_icebolt)', 'Sprites/Effekte'),
     (r'^(spr_master_|spr_dwp_|spr_ruin_)', 'Sprites/Welt/Wald'),
     (r'^spr_lv_sw_', 'Sprites/Welt/Sumpf'),

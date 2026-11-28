@@ -1,16 +1,18 @@
 /// Four deterministic HP phases; all warnings and hits share the owner's elapsed time.
+/// Pacing pass 28.11. (user order: more direct attacks, no blanket speed-up): only the slowest wind-ups were trimmed
+/// (meteor 1.8 -> 1.5, slam 1.5 -> 1.3, vortex 1.7 -> 1.45) and the pause after an attack (1.2 -> 1.0 s).
 function dragon_encounter_config(_kind,_phase=1) {
     var fast=_phase>=3 ? .88 : 1;
     switch(_kind) {
         case "beam":return {warning:1.2*fast,active:1,damage:36,height:"high",radius:1200,shape:"line",span:0,width:48};
         case "arc":return {warning:1.0*fast,active:.7,damage:32,height:"ground",radius:360,shape:"sector",span:150,width:48};
         case "sweep":return {warning:1.2*fast,active:1.45,damage:30,height:"high",radius:650,shape:"sector",span:110,width:48};
-        case "meteor":return {warning:1.8,active:1.8,damage:38,height:"all",radius:75,shape:"circle",span:360,width:0};
-        case "slam":return {warning:1.5,active:1.1,damage:42,height:"ground",radius:320,shape:"circle",span:360,width:40};
+        case "meteor":return {warning:1.5,active:1.8,damage:38,height:"all",radius:75,shape:"circle",span:360,width:0};
+        case "slam":return {warning:1.3,active:1.1,damage:42,height:"ground",radius:320,shape:"circle",span:360,width:40};
         case "wind":return {warning:.9,active:1.7,damage:14,height:"high",radius:720,shape:"sector",span:100,width:48};
         case "void":return {warning:.8,active:1.6,damage:24,height:"high",radius:900,shape:"sector",span:60,width:48};
         case "stomp":return {warning:1.05,active:.55,damage:64,height:"all",radius:125+(_phase>=3 ? 10 : 0),shape:"circle",span:360,width:0};
-        case "vortex":return {warning:1.7,active:1.6,damage:32,height:"ground",radius:310,shape:"ring",span:360,width:250};
+        case "vortex":return {warning:1.45,active:1.6,damage:32,height:"ground",radius:310,shape:"ring",span:360,width:250};
         case "volley":return {warning:.65,active:1.7,damage:20,height:"high",radius:900,shape:"sector",span:70,width:48};
     }
     return dragon_encounter_config("beam",_phase);
@@ -63,6 +65,8 @@ function dragon_encounter_begin(_b,_kind) {
             // Very long sweeping fire beam: the swept fan is announced, the hit line turns at a readable speed.
             var span=phase>=2 ? 84 : 64,dir=(_b.dragon_cycle mod 2==0) ? 1 : -1,from=_b.dragon_angle-dir*span*.5,to=_b.dragon_angle+dir*span*.5;
             c.active+=.7;_b.enc_sweep=bc_sweep(_b,"dragon_beam",mouth.x,mouth.y,from,to,48,c.warning,c.active,c.damage,"high");
+            // The beam leaves the mouth, not a world point: the head turns with the sweep, so the origin travels with it.
+            if(DRAGON_PARTS_ENABLED && variable_instance_exists(_b,"dp"))bv2_anchor(_b.enc_sweep,_b,"dragon_mouth");else bv2_anchor(_b.enc_sweep,_b);
             _b.dragon_angle=from; // dragon_beam_length stays the visible length (lights/art); the hitbox is the 2600 px hazard
             if(bc_complex(_b,3))for(var k=0;k<4;k++){var a=k*90+45;bv2_zone(_b,"dragon_meteor",bc_clamp_x(pl.x+lengthdir_x(150,a)),bc_clamp_y(pl.y-10+lengthdir_y(110,a)),75,c.warning+c.active*.6,.35,c.damage,"all");}
         }
@@ -151,7 +155,7 @@ function dragon_encounter_step(_b,_dt) {
             else light_pulse(_b.enc_geometry.x,_b.enc_geometry.y,280,make_color_rgb(255,146,66),1,.3);
         }
     } else if(_b.boss_timer<=0) {
-        if(_b.boss_state=="active") { _b.enc_zones=[];_b.dragon_magma=[];dragon_state(_b,"recovery",bc_seq_recovery(_b,bc_recovery(_b,_b.boss_phase>=3 ? .85 : 1.2))); }
+        if(_b.boss_state=="active") { _b.enc_zones=[];_b.dragon_magma=[];dragon_state(_b,"recovery",bc_seq_recovery(_b,bc_recovery(_b,_b.boss_phase>=3 ? .85 : 1.0))); }
         else if(_b.boss_state=="intro" || _b.boss_state=="transition")dragon_state(_b,"recovery",.8);
         else {
             var phase=dragon_phase_for_hp(_b);

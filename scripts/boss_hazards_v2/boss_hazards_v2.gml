@@ -17,6 +17,19 @@ function bv2_bullet(_b,_kind,_x,_y,_angle,_speed,_damage,_radius=10,_life=5) {
     var b={owner:_b,x:_x,y:_y,vx:lengthdir_x(_speed,_angle),vy:lengthdir_y(_speed,_angle),radius:_radius,age:0,life:_life,damage:_damage,bv2_kind:_kind,poison:0,splash_radius:0,travelled:0,range:point_distance(_x,_y,_b.v2_target_x,_b.v2_target_y)};
     array_push(global.hostile_bullets,b);return b;
 }
+/// Attack anchors (Boss-Design H3, order 28.11.): an attack that leaves a body part keeps its origin on that part while
+/// the body moves, turns or animates. Warning, picture and hit test read the same geometry, so all three follow.
+/// _part "body": fixed offset to the owner as placed. "dragon_mouth": the dragon's fire mouth for the current beam angle
+/// (the head turns with a sweeping beam, the mouth travels on an arc around the neck socket).
+function bv2_anchor(_h,_inst,_part="body") {
+    if(is_struct(_h) && instance_exists(_inst)){_h.anchor_inst=_inst;_h.anchor_part=_part;_h.anchor_dx=_h.g.x-_inst.x;_h.anchor_dy=_h.g.y-_inst.y;bv2_anchor_update(_h);}
+    return _h;
+}
+function bv2_anchor_update(_h) {
+    var o=_h.anchor_inst;if(!instance_exists(o))return;
+    if(_h.anchor_part=="dragon_mouth"){var m=dragon_parts_fire_mouth(o,_h.g.angle);_h.g.x=m.x;_h.g.y=m.y;}
+    else {_h.g.x=o.x+_h.anchor_dx;_h.g.y=o.y+_h.anchor_dy;}
+}
 function bv2_hazard_hit(_h,_pl) {
     // impact core: the first core_t seconds also hit inside core_r around the centre (dragon slam)
     if(variable_struct_exists(_h,"core_r") && _h.age-_h.warning<_h.core_t && point_distance(_h.g.x,_h.g.y,_pl.x,_pl.y-10)<_h.core_r)return true;
@@ -38,12 +51,14 @@ function bv2_hazards_step(_dt) {
     for(var i=array_length(global.bv2_hazards)-1;i>=0;i--) {
         var h=global.bv2_hazards[i];if(!instance_exists(h.owner)){array_delete(global.bv2_hazards,i,1);continue;}
         h.age=max(0,h.owner.v2_clock-h.birth_clock);h.g.elapsed=h.age;
+        if(variable_struct_exists(h,"anchor_inst"))bv2_anchor_update(h); // origin follows the body part (also while announced)
         if(h.gap_width>0){h.g.gap_width=h.gap_width;h.g.gap_angle=h.gap_angle+h.rotate_speed*max(0,h.age-h.warning);}
         if(h.age>=h.warning && h.age<h.warning+h.active) {
             var p=clamp((h.age-h.warning)/max(.001,h.active),0,1);
             if(h.expand_from>=0 && h.expand_to>=0){var width=variable_struct_exists(h,"ring_width") ? h.ring_width : 40,prev=h.g.radius;h.g.radius=lerp(h.expand_from,h.expand_to,p);h.g.inner=max(0,h.g.radius-width);h.sweep_prev=prev;}
             if(variable_struct_exists(h,"ring_fn")){var ring=hz_ring_at(h,h.age-h.warning);h.g.radius=ring.radius;h.g.inner=ring.inner;} // expanding ring with its own formula
             bc_hazard_update(h,p);
+            if(variable_struct_exists(h,"anchor_inst"))bv2_anchor_update(h); // again with this frame's sweep angle
             if(variable_struct_exists(h,"wave_from_x")){var dist=p*h.wave_length;h.g.x=h.wave_from_x+lengthdir_x(dist,h.wave_angle);h.g.y=h.wave_from_y+lengthdir_y(dist,h.wave_angle);h.g.radius=h.wave_thickness;h.g.width=h.wave_width;h.g.angle=h.wave_angle;}
             if(!h.activated){
                 h.activated=true;var el=hz_element_of(h.kind),big=geo_area(h.g)>40000;

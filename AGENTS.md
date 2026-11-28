@@ -8,8 +8,8 @@
   - Zauber: 18 aktive und 18 passive, Stufe 1–9, 6+6 Slots.
   - Talente (Taste T) und Ausrüstung (jeder Run startet ohne).
   - Level: Wald (`Room1`), Sumpf (`RoomSwamp`), Aschenfrost-Ruinen (`RoomAshfrost`).
-  - Bosse: Minibosse in Minute 1 und 3. Ab Minute 5 alle 5 Minuten ein zufälliger Hauptboss (Drache, Zwillingshexen, Sumpfbehemoth) mit 9 Fähigkeiten, freigeschaltet 3/6/9 in Minute 5/10/15.
-    - Wald seit 27.11. (Prototyp „Dynamic World Progression“, `docs/Design/Kampf & Begegnungen.md` Abschnitt 10): nur drei Hauptbosse (Minute 10, 20, Endboss ab Minute 30 im Tempelhof); ab Minute 25 schließt sich der Wald, nach dem Endboss endet das Level.
+  - Bosse (seit 28.11., alle Level): Minibosse in Minute 5, 15, 25 (Waldwächter, Runenwächter, Dornenhüter); Hauptbosse in Minute 10, 20, 30 (zufällig Drache, Zwillingshexen, Sumpfbehemoth) mit 9 Fähigkeiten, freigeschaltet 3/6/9 nach Begegnung.
+    - Wald (Prototyp „Dynamic World Progression“, `docs/Design/Kampf & Begegnungen.md` Abschnitt 10): Nach dem Miniboss der Minute 25 schließt sich der Wald; der dritte Hauptboss erwacht ab Minute 30 im Tempelhof, danach endet das Level.
 - **Tech-Stack:**
   - GameMaker 2024, Runtime 2024.14.4.268, Sprache GML.
   - Projektdatei `FirstGame.yyp`.

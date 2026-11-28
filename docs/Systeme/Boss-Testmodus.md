@@ -1,6 +1,6 @@
 ---
 tags: [system, bosse]
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 # Boss-Testmodus
 
@@ -9,7 +9,9 @@ Entwicklermenü „Testmodus“ im Hauptmenü (bis 25.11. „Boss testen“). Zw
 
 ## Wichtige Dateien
 - `scripts/boss_test_mode`:
-  - **Bosskampf:** Boss oder Zufallsboss, Minute, Klasse, Build, Schwierigkeit, Einzelangriff, Seed; Direktstart „Drache / Minute 15 / alle neun“.
+  - **Bosskampf:** Boss oder Zufallsboss, Minute, Klasse, Build, Schwierigkeit, Einzelangriff, Seed; Direktstart „Drache / Minute 30 / alle neun“ (seit 28.11.: neun Fähigkeiten hat nur der dritte Hauptboss).
+    - Die Spielminute bestimmt wie im Run die Stufe: bis Minute 19 drei, Minute 20–29 sechs, Minute 30 neun Fähigkeiten (`boss_v2_schedule_count`). Auswählbar sind auch alle drei Minibosse.
+    - `boss_test_start(…, _unlock)` und das Szenario-Feld `unlock` (3, 6, 9) legen die Stufe unabhängig von der Minute fest.
   - **Freie Szene** (seit 25.11.): Level, Spielminute (0–30), Klasse, Build (leer, ausgewogen, zufällig), ein zusätzlicher Zauber auf Stufe 1/3/5/7/9, volle Ausrüstung (magisch, selten, episch), Gegner normal oder keine. Ohne geplante Bosse. Funktionen `scene_test_start`, `scene_test_pending_start`, `scene_test_spells`.
 - Tasten im Test:
   - F1 Unverwundbarkeit, F2 Heilen, F3 Phase, F4 Boss-HP 25 %, F5 Attacke

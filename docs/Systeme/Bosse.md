@@ -1,12 +1,22 @@
 ---
 tags: [system, bosse]
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 # Bosse
 
 ## Zweck
-Zwei Minibosse in Minute 1 und 3. Ab Minute 5 alle 5 Minuten ein zufälliger Hauptboss: Drache, Zwillingshexen oder Sumpfbehemoth, je 9 Fähigkeiten, freigeschaltet 3/6/9.
-**Wald seit 27.11.:** nur drei Hauptbosse, Minute 10 und 20 nach Zeitplan, der dritte ab Minute 30 im Tempelhof des Weltverlaufs ([[Level & Welten]]). Zeiten je Level stehen als `boss_times` in `level_definitions`; `boss_system_reset` übernimmt sie, `boss_schedule_step` überspringt den Endboss-Slot (`dwp_owns_slot`) und pausiert während des Übergangs (`dwp_schedule_locked`). Die Freischaltung folgt weiter der Spielminute (Wald: 6, 9, 9 Fähigkeiten; offen, siehe [[Boss-Design]] H).
+**Zeitplan seit 28.11., alle Level:** Minibosse in Minute 5, 15, 25 (Waldwächter, Runenwächter, Dornenhüter); Hauptbosse in Minute 10, 20, 30 (zufällig Drache, Zwillingshexen oder Sumpfbehemoth), je 9 Fähigkeiten, freigeschaltet 3/6/9 nach Begegnung.
+**Wald:** Der dritte Hauptboss erwacht ab Minute 30 im Tempelhof des Weltverlaufs ([[Level & Welten]]): `boss_schedule_step` überspringt seinen Slot (`dwp_owns_slot`) und pausiert während des Übergangs (`dwp_schedule_locked`). Der Wald schließt sich erst, wenn der Miniboss der Minute 25 gefallen ist (`dwp_gate_ready`).
+- **Zeitplan im Code:** `global.boss_spawn_times` hat sechs Slots (300/600/900/1200/1500/1800 s); gerade Slots sind Minibosse, ungerade Hauptbosse (`boss_slot_main`, `boss_slot_mini_id`, `BOSS_SLOT_FINAL`). Ein Level kann eigene Zeiten mitbringen (`boss_times` in `level_definitions`, derzeit keines).
+- **Freischaltung:** `boss_v2_schedule_count(Sekunden)` liest die Zeiten der Hauptboss-Slots: vor dem zweiten Hauptboss 3, vor dem dritten 6, danach 9 Fähigkeiten. `boss_v2_ability_count` nutzt das, außer der Testmodus oder ein Review-Szenario legt die Stufe fest (`global.boss_test.unlock`, [[Boss-Testmodus]]).
+- **Angriffsursprung, Tempo, Strahlendichte (28.11.):** Anker `bv2_anchor` für Drachenstrahl und Giftatem, gekürzte Vorläufe und Pausen, dichterer Feuerstrahl; Werte und Begründung in [[Boss-Design]] H3.
+- **Minibosse** (`scripts/boss_combat`, älterer Zustandsautomat `boss_step`, Gefahren auf `bv2`):
+  - Rotation je Miniboss in `boss_mini_rotation`, Größe je Stufe in `boss_mini_config`. Runenwächter und Dornenhüter wechseln unter 50 % Leben in eine zweite Phase.
+  - Waldwächter (Minute 5): Einzelgeschoss alle 1,6 s, Blitz- und Wurfzonen.
+  - Runenwächter (Minute 15): Fächer, Blitz und **Sturmlauf** (`charge`: angekündigte Bahn `mini_charge`, 430 px; der Körper läuft die Bahn im Trefferfenster ab, danach 1,25 s Erholung); in Phase 2 dazu der Ring mit Sicherheitskeil.
+  - Dornenhüter (Minute 25): **Dornenfolge** (`thorns`: zwei bis drei Ausbrüche, die dem Spieler nacheinander folgen), Fächer und **Dornenkäfig** (`cage`: Ring aus sieben Ausbrüchen mit einer Lücke um den Spieler, 0,8 s später die Mitte; sicher ist innen beim Ring und draußen bei der Mitte). Zonen `mini_thorns` mit der Dornenoptik des Weltverlaufs.
+  - Eigene Modelle `spr_mini_sentinel|warden|thornkeeper` (3 Posen, in Spielgröße gebacken, unskaliert gezeichnet in `boss_large_draw`), abgeleitet aus `spr_fg_boss_golem` mit `tests/tools/bosses/build_minibosses.py` (eigene Palette je Miniboss, Dornen am Dornenhüter). Zwischenlösung bis zu eigener Grafik ([[Roadmap & Vertical Slice]] 9).
+  - Leben (4.400 / 5.800 / 8.000 vor Zeitskalierung) sind neue, ungetestete Designwerte; die Schadenswerte sind unverändert und folgen der Zeitskalierung.
 
 ## Wichtige Dateien
 - `scripts/boss_combat`: Zeitplan, Belohnung (Truhe, Orb, Talentpunkt, Ausrüstung), Minibosse, `boss_world_step`.

@@ -29,7 +29,7 @@ function bh_menu_tick() {
     if(global.bh_stage!=0)return;
     var r=global.bh_runs[global.bh_run];
     global.bh_stage=1;global.bh_frame=0;global.bh_case=0;
-    boss_test_start(r[0],15,r[1],4242+global.bh_run,-1,false,1);
+    boss_test_start(r[0],30,r[1],4242+global.bh_run,-1,false,1); // third main boss of a level (minute 30): the only encounter with all nine abilities since 28.11.
 }
 function bh_boss() {return instance_exists(global.active_boss) ? global.active_boss : noone;}
 function bh_center(_b) {
@@ -123,7 +123,30 @@ function bh_controller_tick() {
     if(global.bh_stage==1) { // wait until the boss of this run exists
         if(!instance_exists(b) || global.bh_frame<20)return;
         bh_check(b.boss_id==run[0],run[0]+" spawned in boss test mode");
-        bh_check(b.v2_unlocked==9,run[0]+" minute 15 unlocks 9 abilities");
+        bh_check(b.v2_unlocked==9,run[0]+" third encounter (minute 30) unlocks 9 abilities");
+        // Attack anchors (Boss-Design H3, 28.11.): an attack leaves a body part and follows it, never a fixed world point.
+        if(run[0]=="storm_warden" && run[2]=="patterns") {
+            boss_v2_force_attack(b,1);
+            var hs=variable_instance_exists(b,"enc_sweep") ? b.enc_sweep : undefined;
+            bh_check(is_struct(hs) && variable_struct_exists(hs,"anchor_inst"),"dragon beam is anchored to the body");
+            if(is_struct(hs)) {
+                var m0=dragon_parts_fire_mouth(b,hs.g.angle);
+                bh_check(point_distance(hs.g.x,hs.g.y,m0.x,m0.y)<=.5,"beam origin sits on the fire mouth when announced");
+                var ox=hs.g.x,oy=hs.g.y;b.x+=37;b.y-=21;bv2_anchor_update(hs);
+                bh_check(abs(hs.g.x-ox-37)<=.5 && abs(hs.g.y-oy+21)<=.5,"beam origin moves with the dragon ("+string(hs.g.x-ox)+","+string(hs.g.y-oy)+")");
+                hs.g.angle+=40;bv2_anchor_update(hs);var m1=dragon_parts_fire_mouth(b,hs.g.angle);
+                bh_check(point_distance(hs.g.x,hs.g.y,m1.x,m1.y)<=.5 && point_distance(hs.g.x,hs.g.y,ox+37,oy-21)>20,"beam origin travels with the turning head");
+                b.x-=37;b.y+=21;
+            }
+            bv2_clear_owner(b);
+        }
+        if(run[0]=="behemoth" && run[2]=="patterns") {
+            boss_v2_force_attack(b,7);var hb=undefined;
+            for(var hi=0;hi<array_length(global.bv2_hazards);hi++)if(global.bv2_hazards[hi].kind=="swamp_breath")hb=global.bv2_hazards[hi];
+            bh_check(is_struct(hb) && variable_struct_exists(hb,"anchor_inst"),"behemoth breath is anchored to the body");
+            if(is_struct(hb)){var bm=bv2_behemoth_mouth(b);bh_check(point_distance(hb.g.x,hb.g.y,bm.x,bm.y)<=.5,"breath origin sits on the mouth");b.x+=30;bv2_anchor_update(hb);bm=bv2_behemoth_mouth(b);bh_check(point_distance(hb.g.x,hb.g.y,bm.x,bm.y)<=.5,"breath origin moves with the behemoth");b.x-=30;}
+            bv2_clear_owner(b);
+        }
         global.bh_stage=run[2]=="patterns" ? 2 : (run[2]=="sequences" ? 6 : 5);global.bh_frame=0;global.bh_case=0;
         global.bh_cases=run[2]=="sequences" ? bh_sequence_cases(b) : bh_case_list(run[0]);
         if(run[2]=="sequences")bh_check(array_length(global.bh_cases)>=10,"dragon has 2-3 sequences per phase ("+string(array_length(global.bh_cases))+" with 9 abilities)");
@@ -149,9 +172,16 @@ function bh_controller_tick() {
     if(global.bh_stage==3) { // oracle dodger: move to the nearest point that stays safe for the next 0.9 s
         var rec=global.bh_rec;global.bh_case_frame++;
         bh_oracle_tick(pl,rec,dt);
+        if(run[0]=="storm_warden" && variable_instance_exists(b,"enc_sweep") && is_struct(b.enc_sweep) && b.enc_sweep.age<b.enc_sweep.warning+b.enc_sweep.active) {
+            // every frame of the sweep: the hit line starts at the mouth of the turning head
+            var sw=b.enc_sweep,mm=dragon_parts_fire_mouth(b,sw.g.angle);
+            if(!variable_struct_exists(rec,"anchor_n")){rec.anchor_n=0;rec.anchor_err=0;rec.anchor_travel=0;rec.anchor_x0=sw.g.x;rec.anchor_y0=sw.g.y;}
+            rec.anchor_n++;rec.anchor_err=max(rec.anchor_err,point_distance(sw.g.x,sw.g.y,mm.x,mm.y));rec.anchor_travel=max(rec.anchor_travel,point_distance(sw.g.x,sw.g.y,rec.anchor_x0,rec.anchor_y0));
+        }
         if(global.bh_case==4 && global.bh_case_frame==70 && run[0]=="storm_warden")global.bh_world_shot="dragon-beam-sweep";
         if(global.bh_case_frame==72){var c=global.bh_cases[global.bh_case];if(c[1]==3 && ((run[0]=="storm_warden" && c[0]==3) || (run[0]=="twins" && (c[0]==3 || c[0]==4 || c[0]==8)) || (run[0]=="behemoth" && (c[0]==2 || c[0]==5 || c[0]==6))))global.bh_world_shot=string_replace_all(rec.label," ","-");}
         if(global.bh_case_frame>=390) {
+            if(variable_struct_exists(rec,"anchor_n"))bh_check(rec.anchor_err<=4 && rec.anchor_travel>20,rec.label+" beam stays on the mouth while the head turns (max "+string(rec.anchor_err)+" px off in "+string(rec.anchor_n)+" frames, origin travelled "+string(round(rec.anchor_travel))+" px)");
             array_push(global.bh_rows,{label:rec.label,hazards:rec.hazards,contacts:rec.contacts,kinds:rec.contact_kinds,unsafe_frames:rec.unsafe_frames,frames:rec.frames,moved:rec.moved,start_unsafe:rec.start_unsafe,max_beam:rec.max_beam,max_line:rec.max_line,bullets:rec.bullets,bullet_frames:rec.bullet_frames});
             global.bh_case++;global.bh_stage=global.bh_case<array_length(global.bh_cases) ? 2 : 4;
         }

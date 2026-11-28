@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, assets, pipeline, struktur]
-updated: 2026-11-27
+updated: 2026-11-28
 status: verbindlich (Fachgebiet Asset-Organisation, Namen, Arbeitsablauf)
 ---
 # Assets & Pipeline
@@ -245,7 +245,8 @@ Nutzerentscheidung: Die heutigen Figuren bleiben, Rüstung ist unsichtbar ([[Vis
 
 ### 7.6 Minibosse (Roadmap 9)
 - **Heute:**
-  - Waldwächter (Art `golem`, Minute 1) und Runenwächter (Art `boar`, Minute 3) nutzen die 0.1-Streifen `spr_fg_<art>_<aktion>`: 64 × 64, 5 Aktionen, ohne Richtungen.
+  - Seit 28.11. drei Minibosse (Waldwächter, Runenwächter, Dornenhüter; Minute 5, 15, 25) mit je eigenem, in Spielgröße gebackenem Modell `spr_mini_<name>` (3 Posen, 116 / 130 / 146 px hoch). Sie sind mit `tests/tools/bosses/build_minibosses.py` aus `spr_fg_boss_golem` abgeleitet (Palette je Miniboss, Dornen); das Original bleibt unverändert.
+  - Die 0.1-Streifen `spr_fg_<art>_<aktion>` (64 × 64) dienen den Minibossen nur noch als Kollisionsbild, nicht mehr als Darstellung.
   - Die Bossbilder `spr_fg_boss_golem` und `spr_fg_boss_dragon` (384 × 384, 3 Posen) stammen aus `bosses/atmosphere_v2`.
 - **Umfang:**
   - je Miniboss 5 Aktionen in 8 Richtungen (oder 5 Richtungen plus Spiegelung);

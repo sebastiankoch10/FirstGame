@@ -50,7 +50,7 @@ function wp_track_reset() {
     global.wp_t={hp_prev:-1,hits:0,big_hits:0,blind_hits:0,first_hit:-1,exposed_at:-1,unreach:0,samples:0,vis_spawn:0,vis_block:0,naked:0,prev:[],scenery_max:0,arrive:-1,step_max:0,dmg:0};
 }
 function wp_begin_transition(_scale,_seed=4242) {
-    for(var i=0;i<4;i++)global.boss_spawned[i]=true; // no overdue timed bosses after the clock jump
+    for(var i=0;i<BOSS_SLOT_FINAL;i++)global.boss_spawned[i]=true; // no overdue timed bosses after the clock jump (the miniboss of minute 25 counts as fallen)
     global.dwp_seed_override=_seed;global.dwp_time_scale=_scale;dwp_debug_skip("transition");
 }
 /// Watches that must hold in every frame of the transition, however the player moves.
@@ -116,9 +116,9 @@ function wp_controller_tick() {
             // 1, 2, 3: the open forest is unchanged, every direction is free, the transition starts on time and only then
             if(f==5){
                 wp_check(s.phase=="open" && s.cols==0,"forest starts in the open phase without a grid");
-                wp_check(global.boss_spawn_times[2]==600 && global.boss_spawn_times[3]==1200 && global.boss_spawn_times[4]==1800 && global.boss_spawn_times[5]>100000,"forest schedule: main bosses in minute 10, 20 and 30");
+                wp_check(global.boss_spawn_times[1]==600 && global.boss_spawn_times[3]==1200 && global.boss_spawn_times[5]==1800 && global.boss_spawn_times[4]==1500,"forest schedule: main bosses in minute 10, 20 and 30, last miniboss in minute 25");
                 wp_check(instance_number(ObjectMasterScenery)==1087,"hand-built forest scenery untouched ("+string(instance_number(ObjectMasterScenery))+")");
-                wp_check(dwp_owns_slot(4) && !dwp_owns_slot(3),"the progression owns only the final boss slot");
+                wp_check(dwp_owns_slot(BOSS_SLOT_FINAL) && !dwp_owns_slot(BOSS_SLOT_FINAL-1) && !dwp_owns_slot(3),"the progression owns only the final boss slot");
                 global.wp_p=[pl.x,pl.y];global.wp_dirs=0;
             }
             if(f>5 && f<=165){var k=(f-6) div 40;global.wp_move=k*90;if((f-6) mod 40==39){var moved=point_distance(global.wp_p[0],global.wp_p[1],pl.x,pl.y);if(moved>60)global.wp_dirs++;global.wp_p=[pl.x,pl.y];}}
@@ -126,8 +126,11 @@ function wp_controller_tick() {
             if(f==260)wp_check(instance_number(ObjectMonster)>0,"enemies spawn in the open phase ("+string(instance_number(ObjectMonster))+")");
             if(f==261){for(var i=0;i<4;i++)global.boss_spawned[i]=true;global.round_seconds=DWP_T_TRANSITION-1.5;global.dwp_seed_override=4242;with(ObjectMonster)instance_destroy();ObjectSpawner.population_timer=999;}
             if(f==300)wp_check(s.phase=="open" && global.round_seconds<DWP_T_TRANSITION,"still open just before minute 25 ("+string(global.round_seconds)+")");
-            if(f==301){global.round_seconds=DWP_T_TRANSITION-.05;global.wp_boss=boss_spawn("mini_sentinel");}
-            if(f==330){wp_check(s.phase=="open" && global.round_seconds>=DWP_T_TRANSITION,"a living boss delays the transition");boss_complete(global.wp_boss);with(ObjectChest)instance_destroy();global.wp_begin_frame=f;}
+            if(f==301)global.round_seconds=DWP_T_TRANSITION-.05; // the schedule itself brings the miniboss of minute 25
+            if(f==330){global.wp_boss=global.active_boss;
+                wp_check(instance_exists(global.wp_boss) && global.wp_boss.boss_id=="mini_thornkeeper","minute 25: the schedule spawns the third miniboss ("+(instance_exists(global.wp_boss) ? global.wp_boss.boss_id : "none")+")");
+                wp_check(s.phase=="open" && global.round_seconds>=DWP_T_TRANSITION,"the forest does not close while the miniboss of minute 25 lives");
+                if(instance_exists(global.wp_boss))boss_complete(global.wp_boss);with(ObjectChest)instance_destroy();global.wp_begin_frame=f;}
             if(f==334){
                 wp_check(s.phase=="closing","transition starts at minute 25 once no boss lives ("+s.phase+")");
                 var v=combat_view_rect();
@@ -158,7 +161,7 @@ function wp_controller_tick() {
                     wp_check(f-w.t>=140 && f-w.t<=200,"boss awakens about 2.5 s after the unlock ("+string(f-w.t)+" frames)");
                     wp_check(instance_exists(b) && variable_instance_exists(b,"dwp_final") && s.phase=="boss","final boss started in the court ("+s.phase+")");
                     wp_check(dwp_in_court(b.x,b.y),"boss stands inside the court");
-                    wp_check(is_struct(b.boss_data) && b.boss_data.main && global.boss_spawned[4],"it is a main boss and the final slot is used");
+                    wp_check(is_struct(b.boss_data) && b.boss_data.main && global.boss_spawned[BOSS_SLOT_FINAL],"it is a main boss and the final slot is used");
                     b.x=s.ax0-300;w.stage=2;w.t=f;
                 }
                 if(w.stage==2 && f==w.t+3) {
@@ -247,7 +250,7 @@ function wp_controller_tick() {
         } break;
         case "load": {
             // 14: full horde of minute 25, the forest closes completely: bounded instances and step cost
-            if(f==5){for(var i=0;i<8;i++)global.boss_spawned[i]=true;global.boss_spawned[4]=false;global.round_seconds=DWP_T_TRANSITION-20;ObjectSpawner.population_timer=0;global.wp_begin_frame=999999;pl.hp=pl.max_hp;}
+            if(f==5){for(var i=0;i<8;i++)global.boss_spawned[i]=true;global.boss_spawned[BOSS_SLOT_FINAL]=false;global.round_seconds=DWP_T_TRANSITION-20;ObjectSpawner.population_timer=0;global.wp_begin_frame=999999;pl.hp=pl.max_hp;}
             pl.hp=pl.max_hp; // the horde is here for load, not for a survival test
             if(f==300){global.wp_enemies=instance_number(ObjectMonster);wp_begin_transition(16);global.wp_begin_frame=f;}
             if(f>320 && f<=1500)global.wp_move=(f<900) ? -1 : ((f<1200) ? point_direction(pl.x,pl.y,s.out_x,s.out_y)+180 : wp_go_gate());

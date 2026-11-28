@@ -12,7 +12,7 @@ function hz_ring_at(_h,_t) {return dragon_ring_geometry(_h.ring_fn,_h.ring_origi
 
 function hz_look_warning(_h,_col) {
     var k=_h.kind,g=_h.g;
-    if(k=="env_thorns"){telegraph_draw(g,_col,5,"thorns");return true;} // environment (world progression): roots creep, thorns sprout
+    if(k=="env_thorns" || k=="mini_thorns"){telegraph_draw(g,_col,5,"thorns");return true;} // environment (world progression) and thorn keeper: roots creep, thorns sprout
     // dragon (pilot): the attack is the warning - precursors instead of a marker (hz_pre_render)
     if(string_pos("dragon_",k)==1){var look=hz_dragon_look(_h);if(look!=""){
         var w=g;if(variable_struct_exists(_h,"warn_g")){w=_h.warn_g;w.elapsed=_h.age;w.duration=_h.warning;w.height=_h.height;}
@@ -33,7 +33,8 @@ function hz_look_warning(_h,_col) {
 function hz_look_active(_h,_age,_col) {
     var k=_h.kind,g=_h.g;
     if(HZ_PRE_ENABLED && string_pos("dragon_",k)==1 && hz_dragon_active(_h,_age))return true; // the attack itself (hz_act_*)
-    if(k=="env_thorns"){hz_act_thorns(g,_age,_h.active,round(g.x*.37+g.y*.71));return true;}
+    if(k=="env_thorns" || k=="mini_thorns"){hz_act_thorns(g,_age,_h.active,round(g.x*.37+g.y*.71));return true;}
+    if(k=="mini_charge"){if(_age<.1)telegraph_flash(g,_col);return true;} // the rushing body is the picture
     switch(k) {
         case "dragon_arc":vfx_fire_cone(g.x,g.y,g.angle,g.span,g.radius,_age,_h.active);return true; // fills exactly the hit sector
         case "dragon_bite":case "dragon_tail":if(_age<.08)telegraph_flash(g,_col);return true;
@@ -67,7 +68,8 @@ function hz_look_activate(_h) {
         return true;
     }
     switch(k) {
-        case "env_thorns":{fg_sfx("swamp_1");repeat(fxp_n(8)){var a=vfx_random(360);fxp_add(g.x+lengthdir_x(vfx_random(g.radius),a),g.y+lengthdir_y(vfx_random(g.radius),a),lengthdir_x(40,a),-vfx_random_range(20,50),vfx_random_range(.4,.7),5,vfx_choose(3,4),FXP_PUFF,FXP_LIT,-6,2,.2,.7);}return true;}
+        case "mini_charge":fg_sfx("dragon_slam");return true;
+        case "mini_thorns":case "env_thorns":{fg_sfx("swamp_1");repeat(fxp_n(8)){var a=vfx_random(360);fxp_add(g.x+lengthdir_x(vfx_random(g.radius),a),g.y+lengthdir_y(vfx_random(g.radius),a),lengthdir_x(40,a),-vfx_random_range(20,50),vfx_random_range(.4,.7),5,vfx_choose(3,4),FXP_PUFF,FXP_LIT,-6,2,.2,.7);}return true;}
         case "dragon_slam":fg_sfx("dragon_slam");return true;
         case "dragon_vortex":fg_sfx("dragon_vortex");return true;
         case "dragon_arc":case "dragon_bite":case "dragon_tail":case "dragon_beam_line":return true; // the breath/strike light comes from the dragon's state change

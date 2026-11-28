@@ -46,12 +46,18 @@ function dwp_level_enabled() {
     if(variable_global_exists("dwp_disabled") && global.dwp_disabled)return false;
     if(review_active())return false;
     if(variable_global_exists("boss_test") && is_struct(global.boss_test) && global.boss_test.active)return variable_struct_exists(global.boss_test,"scene") && global.boss_test.scene;
-    return dwp_state().phase!="open" || !global.boss_spawned[4];
+    return dwp_state().phase!="open" || !global.boss_spawned[BOSS_SLOT_FINAL];
 }
 /// The schedule slot of the final boss belongs to the progression in the forest (boss_schedule_step skips it).
 function dwp_owns_slot(_i) {
-    if(_i!=4 || room!=Room1)return false;
+    if(_i!=BOSS_SLOT_FINAL || room!=Room1)return false;
     var d=level_def(0);return variable_struct_exists(d,"progression") && d.progression=="dwp" && !(variable_global_exists("dwp_disabled") && global.dwp_disabled);
+}
+/// The forest starts to close once the miniboss of minute 25 has fallen (28.11.): no closing forest during that
+/// fight, and the transition never swallows an encounter. Sessions without a timed schedule (test scene) do not wait.
+function dwp_gate_ready() {
+    if(variable_global_exists("boss_test") && is_struct(global.boss_test) && global.boss_test.active)return true;
+    return global.boss_spawned[BOSS_SLOT_FINAL-1];
 }
 /// While the forest closes and in the court the timed schedule pauses.
 function dwp_schedule_locked() {
@@ -305,7 +311,7 @@ function dwp_spawn_boss() {
     b.x=clamp(s.cx+lengthdir_x(260,a),s.ix0+220,s.ix1-220);b.y=clamp(s.cy+lengthdir_y(170,a)+60,s.iy0+300,s.iy1-60);
     b.teleport_x=b.x;b.teleport_y=b.y;
     if(variable_instance_exists(b,"v2_child") && instance_exists(b.v2_child)){b.v2_child.x+=b.x-ox;b.v2_child.y+=b.y-oy;}
-    b.dwp_final=true;s.boss=b;s.phase="boss";global.boss_spawned[4]=true;global.boss_index=5;
+    b.dwp_final=true;s.boss=b;s.phase="boss";global.boss_spawned[BOSS_SLOT_FINAL]=true;global.boss_index=BOSS_SLOT_FINAL+1;
     dwp_message("Der Waechter des Tempels erwacht.",4);
     show_debug_message("DWP_BOSS "+json_stringify({id:pick,t:round(global.round_seconds),x:round(b.x),y:round(b.y)}));
     return true;
@@ -330,7 +336,7 @@ function dwp_step(_dt) {
     if(s.phase=="open") {
         // heading memory: where the player was about three seconds ago
         s.h_timer-=_dt;if(s.h_timer<=0){s.h_timer=3;if(s.hx==0 && s.hy==0){s.hx=pl.x;s.hy=pl.y;}s.hx_prev=s.hx;s.hy_prev=s.hy;s.hx=pl.x;s.hy=pl.y;}
-        if(global.round_seconds>=DWP_T_TRANSITION && !instance_exists(ObjectBossMonster))dwp_begin();
+        if(global.round_seconds>=DWP_T_TRANSITION && !instance_exists(ObjectBossMonster) && dwp_gate_ready())dwp_begin();
         return;
     }
     s.t+=_dt*(variable_global_exists("dwp_time_scale") ? global.dwp_time_scale : 1); // tests and recordings may run the closing in fast motion

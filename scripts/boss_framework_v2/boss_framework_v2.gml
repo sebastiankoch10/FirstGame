@@ -1,5 +1,17 @@
 /// Central immutable-at-spawn encounter definitions, scaling and seeded schedule selection.
-function boss_v2_ability_count(_seconds) {return _seconds>=900 ? 9 : (_seconds>=600 ? 6 : 3);}
+/// Abilities by encounter (user decision 28.11.): the first main boss of a level has abilities 1-3, the second 1-6,
+/// the third 1-9. The encounter follows from the schedule (main bosses of minute 10 / 20 / 30, slots 1 / 3 / 5).
+function boss_v2_ability_count(_seconds) {
+    // Test mode and review scenarios may fix the unlock stage of the encounter (boss_test.unlock: 3, 6 or 9).
+    if(variable_global_exists("boss_test") && is_struct(global.boss_test) && global.boss_test.active && variable_struct_exists(global.boss_test,"unlock") && global.boss_test.unlock>0)return global.boss_test.unlock;
+    return boss_v2_schedule_count(_seconds);
+}
+/// Unlock stage by the schedule alone (what a run gives at that time).
+function boss_v2_schedule_count(_seconds) {
+    var second=1200,third=1800;
+    if(variable_global_exists("boss_spawn_times") && is_array(global.boss_spawn_times) && array_length(global.boss_spawn_times)>=6){second=global.boss_spawn_times[3];third=global.boss_spawn_times[5];}
+    return _seconds>=third ? 9 : (_seconds>=second ? 6 : 3);
+}
 function boss_v2_random(_limit) {
     if(!variable_global_exists("boss_rng"))global.boss_rng=712403;
     global.boss_rng=(global.boss_rng*16807) mod 2147483647;
