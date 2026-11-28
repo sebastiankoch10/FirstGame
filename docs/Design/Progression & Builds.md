@@ -83,6 +83,19 @@ Alle Teile hängen zusammen: Gegner zerfallen zu Elementarpartikeln → Partikel
 - **Sprung und Ausweichen im Talentbaum:** Weite, Kontrolle, Landung, Distanz, Erholung. Eine Rolle wird nicht unnatürlich gestreckt. Bewegungstalente hängen nicht an einem Zeitpunkt im Run.
 - **Charaktermenü mit großen Elementarkugeln:** zeigt entdeckte Elemente, Partikelstand, freigeschaltete, aktive und noch erwerbbare Versionen; große Knoten sind hervorgehoben, der Elementwechsel ist sofort sichtbar. Eigene Gestaltung in der vorhandenen Oberfläche, keine kopierte fremde UI.
 
+**IMPLEMENTED (28.11., Ist in [[Elemente]] und [[Talente]])**
+- Elementarpartikel statt Münzen in allen drei Leveln, mit Erfahrung und dauerhaftem Bestand; Anzeige des Bestands im HUD; Bosse zerfallen in große Partikel.
+- Sieben Elemente mit eigener Grafik; Versionen gibt es für Feuer, Eis und Blitz.
+- Ein großer Knoten je Klasse (Waffenkern) mit erwerbbaren, dauerhaft besessenen und frei wechselbaren Elementarversionen.
+- Drei Auto-Hit-Archetypen für alle Klassen: Glut (langsam, schwer, Entzünden, Explosion), Frost (Unterkühlen, Einfrieren, Zersplittern), Sturm (Überspringen auf zwei weitere Gegner).
+- Bewegungstalente als kleine Knoten im allgemeinen Baum: „Weiter Sprung“ und „Gewandte Rolle“ (Sprungweite, Erholung, Ausweichdistanz); die Rolle wird nicht zeitlich gestreckt.
+- Elementarkugeln im Charaktermenü: je Element eine große Kugel mit Bestand, Füllstand und dem Zustand der Version des Waffenkerns; der große Knoten leuchtet in der Farbe der aktiven Version, ein Wechsel ist sofort sichtbar.
+
+**PLANNED (nicht umgesetzt)**
+- Weitere große Knoten, Versionen für Wind, Erde, Licht und Dunkelheit, klassenspezifische Unterschiede der Kerne.
+- Drei aktive Fähigkeiten per Taste, neue Passiva, Begleiter.
+- Dash oder Kurzteleport als große Bewegungs-Spezialisierung (optionale Idee, nicht geprüft).
+
 **Vorschläge des Agenten (begründet, bis zur Bestätigung durch den Nutzer nicht „beschlossen“)**
 - **Erste Auswahl für den Prototyp:** Feuer, Eis und Blitz mit vollständigen Elementarversionen (das Beispiel des Nutzers für Akt 1; zu allen dreien gibt es schon Mechaniken und Effekte: Brennen, Verlangsamen, Ketten). Wind, Erde, Licht und Dunkelheit sind als Daten mit Farbe und Partikeloptik angelegt, aber ohne Versionen.
 - **Gewichtung je Level:** Wald Feuer und Blitz häufig, Eis selten; Sumpf Blitz und Eis; Aschenfrost Eis und Feuer. Ein Gegner hinterlässt genau einen Partikel in einem Element (ruhiges Bild, keine bunte Streuung).
@@ -176,6 +189,8 @@ Die Wirkung ist pro Rang angegeben.
 | Lebenskraft | 2 | +0,15 Leben/s | Schutzhaut 1 |
 | Glückstreffer | 3 | +2 % Krit-Chance | Konzentration 2 |
 | **Überlebenswille** | 1 | einmal pro Run ein tödlicher Treffer → 1 Leben und 1,5 s unverwundbar | Lebenskraft 1, Zweiter Atem 2 |
+| Weiter Sprung (28.11.) | 3 | +6 % Sprungweite; Erholung nach Landung und Rolle 8 % kürzer | Zweiter Atem 1 |
+| Gewandte Rolle (28.11.) | 3 | +6 % Ausweichdistanz | Zweiter Atem 1 |
 
 #### Schwertkämpfer
 

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"elements",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"elements",
+  "parent":{
+    "name":"Fortschritt_und_Ausruestung",
+    "path":"folders/Skripte/Fortschritt_und_Ausruestung.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

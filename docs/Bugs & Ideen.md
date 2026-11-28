@@ -1,13 +1,22 @@
 ---
 tags: [bugs, ideen, backlog]
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 # Bugs & Ideen
 
 Nur Notizen, **nichts davon wurde behoben**. Gefunden beim Lesen von Code und Doku (Claude, 24.–26.11.2026). Status: offen, wenn nicht anders vermerkt. Größere Arbeiten stehen geordnet in [[Roadmap & Vertical Slice]].
 
 ## Mögliche Bugs und Aufräumpunkte
-- **Minibosse nutzen 0.1-Gegnerstreifen** (Eber, Golem; 64×64, ohne Blickrichtungen), Stilbruch. Anforderungen für neue Grafik: [[Assets & Pipeline]] 7.6. → [[Roadmap & Vertical Slice]] Schritt 9.
+- **Minibosse ohne eigene Grafik:** seit 28.11. drei aus dem Golem abgeleitete Modelle (Zwischenlösung); eigene Grafik mit Blickrichtungen: [[Assets & Pipeline]] 7.6. → [[Roadmap & Vertical Slice]] Schritt 9.
+- **Gameplay-Überarbeitung 28.11., offen** ([[Roadmap & Vertical Slice]] 6):
+  - Ü7 nicht begonnen: drei aktive Fähigkeiten per Taste, neue Passiva (Heilung, Schilde, Kontrolle), Begleiter. Braucht Entscheidungen des Nutzers ([[Progression & Builds]] „Offene Fragen“).
+  - Ü10 nicht begonnen: Balancing und Bots. Alle Zahlen der Überarbeitung sind ungetestete Designwerte.
+  - Simulationswerkzeuge (`QA/tools/boss_mc_harness.gml`, `ability_bench_harness.gml`, `run_boss_mc.py`) wählen die Boss-Stufe noch über die Minute: Minute 5/10/15 ergibt jetzt überall 3 Fähigkeiten. Vor der nächsten Simulation auf `global.boss_test.unlock` bzw. Minute 10/20/30 umstellen. Bots kaufen keine Elementarversionen; `talent_bot_invest` nimmt die zwei neuen Bewegungsknoten mit.
+  - Minibosse: Kampfablauf (Sturmlauf, Dornenkäfig, zweite Phase) ist nicht durch einen ausgespielten Test oder das Orakel abgedeckt; sie geben weiter 0 Talentpunkte.
+  - Anker nur für Drachen-Schwenkstrahl und Giftatem; Kegel, Wellen und Projektile starten am richtigen Punkt, wandern aber nicht mit ([[Boss-Design]] H3).
+  - Elementarkerne wirken in allen drei Klassen gleich; klassenspezifische Unterschiede, weitere große Knoten und Versionen für Wind, Erde, Licht, Dunkelheit fehlen. Kein eigener Klang je Element.
+  - Hexen und Behemoth haben keine choreografierten Sequenzen (nur der Drache, [[Boss-Design]] H2); abschnittsweise Welterweiterung ([[Kampf & Begegnungen]] 10) fehlt.
+  - Technische Namen `ObjectCoin` und `global.coins` blieben (Tests, Telemetrie, Simulationen); Umbenennung wäre ein eigener Aufräumschritt.
 - **MCP-Zeitlimit:** `MCP_TIMEOUT` in `.claude/settings.json` wirkt nicht (25.11. geprüft). Abhilfe per `setx` nur mit Zustimmung des Nutzers. → [[Tests & QA]]
 - **Boss-Testmenü im Release:** `#macro BOSS_TEST_MENU_ENABLED true` in `scripts/boss_test_mode`. Vor einer Veröffentlichung auf `false` setzen. → [[Boss-Testmodus]]
 - **Pausenansicht in Review- und Testszenarien:** Die Zeile „Klasse | Leben“ des Pausen-Inventars (unten, etwa y 673) liegt auf den Statuszeilen von Review- und Boss-Testmodus. Nur Lesbarkeit; im normalen Spiel ohne Statuszeilen tritt es nicht auf. → [[UI, HUD & Menüs]]

@@ -8,6 +8,7 @@ function level_definitions() {
          hp_mult:1,damage_mult:1,music:"mus_fg_level",ambient_loop:"",world:"master",layout:"",
          weather:{fog:0.045,rain:1,wind:0.45,ambient:make_color_rgb(187,202,219)},ambient_min:[152,165,183],ambient_max:[210,220,235],
          leaves:[make_color_rgb(188,128,55),make_color_rgb(172,62,48)],boss_weights:{storm_warden:1,twins:1,behemoth:1},
+         elements:[["fire",45],["lightning",35],["ice",20]], // dominant elements of the particles enemies leave (scripts/elements)
          // Dynamic World Progression (prototype 27.11.): three main bosses, the last one in the temple court
          progression:"dwp"},
         {id:"swamp",name:"Verfluchter Sumpf",room_name:"RoomSwamp",fallback_room:"RoomCrypt",preview:"spr_lv_sw_preview",
@@ -15,13 +16,13 @@ function level_definitions() {
          tagline:"Gift, Schlamm und dichte Horden",palette:[make_color_rgb(24,46,40),make_color_rgb(60,84,48),make_color_rgb(120,190,70),make_color_rgb(150,120,190)],
          hp_mult:0.9,damage_mult:1.1,music:"mus_fg_level_swamp",ambient_loop:"amb_fg_swamp",world:"generated",layout:"level_layout_swamp",
          weather:{fog:0.15,rain:0.55,wind:0.22,ambient:make_color_rgb(128,150,134)},ambient_min:[104,124,110],ambient_max:[150,176,156],
-         leaves:[make_color_rgb(112,104,48),make_color_rgb(84,98,52)],boss_weights:{storm_warden:1,twins:1,behemoth:2}},
+         leaves:[make_color_rgb(112,104,48),make_color_rgb(84,98,52)],boss_weights:{storm_warden:1,twins:1,behemoth:2},elements:[["lightning",50],["ice",30],["fire",20]]},
         {id:"ashfrost",name:"Aschenfrost-Ruinen",room_name:"RoomAshfrost",fallback_room:"RoomRuins",preview:"spr_lv_af_preview",
          desc:"Zerstoerte Magierstadt aus Eis, Asche und Glutadern. Aschenkrieger, verfluchte Ruestungen, Eisgeister und Konstrukte.",
          tagline:"Mehr Elitegegner",palette:[make_color_rgb(36,48,72),make_color_rgb(120,140,170),make_color_rgb(230,110,40),make_color_rgb(110,210,230)],
          hp_mult:1.25,damage_mult:1.15,music:"mus_fg_level_ruins",ambient_loop:"amb_fg_ruins",world:"generated",layout:"level_layout_ashfrost",
          weather:{fog:0.07,rain:0,wind:0.55,ambient:make_color_rgb(132,146,182)},ambient_min:[108,120,152],ambient_max:[160,172,205],
-         leaves:[make_color_rgb(150,150,160),make_color_rgb(110,104,104)],boss_weights:{storm_warden:1,twins:2,behemoth:1}}
+         leaves:[make_color_rgb(150,150,160),make_color_rgb(110,104,104)],boss_weights:{storm_warden:1,twins:2,behemoth:1},elements:[["ice",50],["fire",40],["lightning",10]]}
     ];
     return defs;
 }

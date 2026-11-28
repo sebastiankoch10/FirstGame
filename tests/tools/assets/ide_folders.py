@@ -45,7 +45,7 @@ SPRITE_RULES = [
     (r'^(spr_lv_forest|spr_fg_ground|spr_fg_landscape|spr_fg_environment)', 'Sprites/Welt/Allgemein'),
     (r'^(icon_v2_|icon_fg_)', 'Sprites/UI/Zauber_Icons'),
     (r'^(spr_fg_portrait|spr_fg_class_selection)', 'Sprites/UI/Menue'),
-    (r'^(spr_fg_coin|spr_fg_chest|spr_fg_magnet)', 'Sprites/Beute'),
+    (r'^(spr_fg_coin|spr_fg_chest|spr_fg_magnet|spr_elem_)', 'Sprites/Beute'),
     # ArtPack 0.1 heroes: no code path selects these actors any more (player_artpack uses *v3).
     (r'^spr_fg_(warrior|mage|ranger|knightv2)_', 'Sprites/Legacy/ArtPack_0_1_Helden'),
 ]
@@ -60,7 +60,7 @@ SCRIPT_RULES = [
     (r'^(boss_|dragon_)', 'Skripte/Bosse'),
     (r'^(master_skeleton|survivor_balance)$', 'Skripte/Gegner'),
     (r'^(level_|master_world|world_progression|atmosphere|weather|atmos_fx|fx_particles|fx_world|fx_spells)', 'Skripte/Welt_und_Atmosphaere'),
-    (r'^(talents|equipment|equipment_visual|equipment_visual_data|equipment_ui|equipment_attach_data)$', 'Skripte/Fortschritt_und_Ausruestung'),
+    (r'^(talents|elements|weapon_elements|equipment|equipment_visual|equipment_visual_data|equipment_ui|equipment_attach_data)$', 'Skripte/Fortschritt_und_Ausruestung'),
     (r'^audio_manager$', 'Skripte/Audio'),
 ]
 

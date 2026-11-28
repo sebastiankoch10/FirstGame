@@ -1,8 +1,15 @@
 ---
 tags: [log]
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
+
+### 2026-11-28 · Claude · Gameplay-Überarbeitung Ü1–Ü6, Ü8 (Bewegung), Ü9 (Roadmap 6)
+- Ü2 Boss-Zeitplan: `boss_combat` (sechs Slots, `boss_slot_main`, Minibosse `boss_mini_rotation`, Sturmlauf, Dornenfolge, Dornenkäfig), `boss_framework_v2` (3/6/9 nach Begegnung), `world_progression` (`dwp_gate_ready`), `atmosphere` (gebackene Modelle), `tests/tools/bosses/build_minibosses.py`, Sprites `spr_mini_*`.
+- Ü3 Attacken: `boss_hazards_v2` (`bv2_anchor`), `dragon_encounter`, `boss_encounters_v2` und `boss_choreo` (Zeiten), `fx_particles` und `hazard_fx` (Strahlendichte), `boss_test_mode` und `review_center` (`unlock`).
+- Ü4–Ü6 Elemente: neu `scripts/elements`, `scripts/weapon_elements`, `tests/tools/art/build_elements.py` (14 Sprites `spr_elem_*`); `ObjectCoin`, `ObjectMonster`, `fx_world`, `level_worlds`, `talents` (große Knoten), `spell` (`apply_attack_damage`), `master_combat`, `hud`, `reset_round`.
+- Ü8/Ü9: `talents` (`g_leap`, `g_roll`, `talent_orbs_draw`), `gameplay_polish` (`movement_step`). Tests: `feature_harness` Stufe 12, `boss_harness` (Anker), `level_harness` (Zeitplan), `world_harness`; Recorder mit `--element`.
+- Doku: neue Systemnotiz [[Elemente]], Progression & Builds, Boss-Design H/H3, Kampf & Begegnungen 7/10, Fähigkeiten VFX & Audio 6, Roadmap 6, DECISIONS, AGENTS.md. Kein Push (Auftrag).
 
 ### 2026-11-27 · Claude · Prototyp Dynamic World Progression (Wald → schließender Wald → Tempelhof → Endboss)
 - Neu `scripts/world_progression` (Zellraster, Tal, Dornenfront, Hofbau, Endboss, Level-Ende), Ruinen-Bausatz `tests/tools/levels/forest_ruin.py` mit sechs Sprites (Texturgruppe `Level_Ruin`), Suite `tests/world_harness.gml` (74 Prüfungen), Recorder-Szene `world`.

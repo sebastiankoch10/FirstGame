@@ -243,6 +243,10 @@ Nutzerentscheidung: Die heutigen Figuren bleiben, Rüstung ist unsichtbar ([[Vis
 - **Namen:** GameMaker-Sprites `spr_master_skeleton_<rolle>_<aktion>_<richtung>`. Die Quellen liegen in `FirstGame_ArtPack/enemies/forest_skeletons/`.
 - **Einlesen ohne Umbau:** `master_skeleton_prefix` nutzt diese Sprites automatisch, sobald `spr_master_skeleton_<rolle>_idle_down` existiert, und zeichnet sie unskaliert (`skeleton_baked` → `monster_art_div`). Überreste werden gleich behandelt. Ohne Lieferung bleibt alles wie heute.
 
+### 7.5a Elementarpartikel (seit 28.11.)
+- Sprites `spr_elem_<element>` (16 px) und `spr_elem_<element>_big` (28 px), je 6 Bilder, vollständig prozedural aus `tests/tools/art/build_elements.py` (keine Quellgrafik). Reihenfolge und Namen müssen zu `element_definitions` passen.
+- Die Münzgrafik `spr_fg_coin_idle` bleibt im Projekt, wird aber nicht mehr gezeichnet.
+
 ### 7.6 Minibosse (Roadmap 9)
 - **Heute:**
   - Seit 28.11. drei Minibosse (Waldwächter, Runenwächter, Dornenhüter; Minute 5, 15, 25) mit je eigenem, in Spielgröße gebackenem Modell `spr_mini_<name>` (3 Posen, 116 / 130 / 146 px hoch). Sie sind mit `tests/tools/bosses/build_minibosses.py` aus `spr_fg_boss_golem` abgeleitet (Palette je Miniboss, Dornen); das Original bleibt unverändert.

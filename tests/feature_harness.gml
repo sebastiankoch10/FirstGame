@@ -274,7 +274,145 @@ function ft_controller_tick() {
                 n0=instance_number(ObjectLightningball);class_weapon_release(pl,1);
                 ft_check(instance_number(ObjectLightningball)-n0==1,"single arrow step stays single");
             }
+            global.ft_stage=12;global.ft_frame=0;break;
+        case 12: { // elemental particles, large nodes, elemental weapon cores (order 28.11.)
+            ft_clear();global.hostile_bullets=[];
+            var es=element_state(),lw=element_level_weights(),now=global.round_seconds;
+            // --- particles replace the coins: one per enemy, experience and element
+            var e0=ft_spawn_dummy(pl.x+240,pl.y);e0.hp=0;with(e0)event_perform(ev_step,ev_step_normal);
+            var shard=instance_find(ObjectCoin,0);
+            ft_check(instance_number(ObjectCoin)==1 && instance_exists(shard) && !instance_exists(e0),"a dying enemy leaves exactly one elemental particle");
+            if(instance_exists(shard)) {
+                var in_level=false;for(var i=0;i<array_length(lw);i++)if(element_index(lw[i][0])==shard.element)in_level=true;
+                ft_check(in_level && shard.sprite_index==element_sprite(shard.element,false) && shard.elem_value==1,"the particle has a dominant element of the level and that element's sprite");
+                var xp0=global.coins,sel=shard.element,st0=es.total[sel],run0=es.run[sel];
+                shard.x=pl.x;shard.y=pl.y;with(shard)event_perform(ev_collision,ObjectPlayer);
+                ft_check(global.coins==xp0+1,"picking it up gives run experience exactly like the coin");
+                ft_check(es.total[sel]==st0+1 && es.run[sel]==run0+1 && es.seen[sel],"and counts for its element (stock, run counter, discovered)");
+                ft_check(!instance_exists(shard),"the particle is consumed on pickup");
+            }
+            var rolls=array_create(ELEMENT_COUNT,0);repeat(400)rolls[element_roll()]++;
+            var inside=0;for(var i=0;i<array_length(lw);i++)inside+=rolls[element_index(lw[i][0])];
+            ft_check(inside==400 && rolls[element_index(lw[0][0])]>rolls[element_index(lw[array_length(lw)-1][0])],"drops stay inside the level's elements; the first is the most common ("+string(rolls[0])+"/"+string(rolls[1])+"/"+string(rolls[2])+")");
+            ft_check(sprite_exists(element_sprite(3,false)) && sprite_exists(element_sprite(6,true)),"all seven elements have small and large particle sprites");
+            // --- bosses dissolve into large particles of their element
+            ft_clear();
+            var mb=boss_spawn("mini_warden");
+            if(instance_exists(mb)) {
+                var xp1=global.coins;boss_complete(mb);
+                var big=0,ok_el=true,flying=0,one=noone;with(ObjectCoin){if(elem_big){big++;one=id;if(element!=2 || elem_value!=element_config().boss_value.mini || coin_value!=0)ok_el=false;if(burst_time>0)flying++;}}
+                ft_check(big==element_config().boss_big.mini && ok_el,"a fallen miniboss scatters "+string(big)+" large lightning particles (no extra experience)");
+                ft_check(flying==big,"they fly out in an arc first");
+                if(instance_exists(one)){with(one)event_perform(ev_collision,ObjectPlayer);ft_check(instance_exists(one),"a particle in flight cannot be collected yet");
+                    one.burst_age=one.burst_time;with(one)event_perform(ev_step,ev_step_normal);var st1=es.total[2];one.x=pl.x;one.y=pl.y;with(one)event_perform(ev_collision,ObjectPlayer);
+                    ft_check(es.total[2]==st1+element_config().boss_value.mini,"once landed it is worth "+string(element_config().boss_value.mini)+" of its element");}
+            } else ft_check(false,"miniboss spawns for the burst test");
+            var de=element_boss_elements("storm_warden"),te=element_boss_elements("twins");
+            ft_check(array_length(de)==1 && de[0]==0 && array_length(te)==2,"dragon drops fire, the twins fire and ice");
+            ft_clear();
+            // --- large node: reach, buy with particles of the element, own for ever, switch for free
+            var core=talent_core_id(),bd=talent_big_find(core);
+            ft_check(is_struct(bd) && bd.tree==cls,"the class has a large weapon node ("+core+")");
+            global.talent_ranks={};talent_rebuild_cache();es.owned={};es.active={};
+            for(var i=0;i<ELEMENT_COUNT;i++)es.total[i]=0;
+            ft_check(talent_big_block_reason(core,0)=="Knoten noch nicht erreicht" && !talent_big_buy(core,0),"an unreached large node cannot be bought");
+            for(var i=0;i<array_length(bd.req);i++)global.talent_ranks[$ bd.req[i][0]]=bd.req[i][1];
+            talent_rebuild_cache();
+            ft_check(talent_big_reached(core) && string_pos("Zu wenig",talent_big_block_reason(core,0))==1,"reached, but without particles the fire version stays locked");
+            es.total[1]=bd.cost*3;
+            ft_check(!talent_big_buy(core,0),"ice particles do not pay for the fire version");
+            es.total[0]=bd.cost+40;
+            ft_check(talent_big_buy(core,0) && es.total[0]==40 && talent_big_owned(core,0),"the fire version is bought with fire particles ("+string(bd.cost)+")");
+            ft_check(talent_big_active(core)==0,"the first version is active at once");
+            ft_check(talent_big_buy(core,1) && talent_big_owned(core,1) && talent_big_active(core)==0,"a second version (ice) is owned too; the active one does not change by itself");
+            var ice0=es.total[1];
+            ft_check(talent_big_set_active(core,1) && talent_big_active(core)==1 && es.total[1]==ice0 && talent_big_owned(core,0),"switching to ice is free and keeps the fire version");
+            ft_check(!talent_big_set_active(core,2) && talent_big_active(core)==1,"a version that is not owned cannot be activated");
+            var pts0=global.talent_points;global.talent_points=1;var ice1=es.total[1],small_ok=talent_invest(cls=="Sword" ? "s_edge" : (cls=="Mage" ? "m_power" : "r_tips"));
+            ft_check(small_ok && es.total[1]==ice1,"small nodes cost talent points, never particles");
+            global.talent_points=pts0;
+            talent_respec();
+            ft_check(talent_big_reached(core) && talent_big_active(core)==1,"after a respec the owned versions and the active one remain");
+            ft_check(!talent_big_owned(core,3) && talent_big_block_reason(core,3)=="Dieses Element hat noch keine Version","elements without a version yet cannot be bought");
+            // --- persistence of stock, owned versions and the active one
+            global.talent_persist_override=true;file_delete(element_config().save_file);
+            es.loaded="none";es.total[2]=77;es.seen[2]=true;
+            ft_check(!element_save(),"a state that was not loaded from the save is never written to it (test stock stays out of the real progress)");
+            es.loaded="save";es.dirty=true;element_save();
+            global.elem=undefined;var es2=element_state();element_load();
+            ft_check(es2.total[2]==77 && es2.total[1]==ice1 && talent_big_owned(core,0) && talent_big_owned(core,1) && talent_big_active(core)==1,"stock, owned versions and the active version survive a restart");
+            talent_big_set_active(core,-1);global.elem=undefined;element_state();element_load();
+            ft_check(talent_big_active(core)==-1 && talent_big_owned(core,1),"a switched-off node stays off after a restart");
+            // a development session after the real game: clean state with the test stock, the save is untouched
+            es=element_state();global.boss_test_pending={};
+            global.talent_persist_override=false;element_load();
+            ft_check(element_state().total[0]==element_config().dev_stock && element_state().loaded=="dev","test mode starts from its own stock, not from the save");
+            global.boss_test_pending=undefined;global.talent_persist_override=true;element_load();
+            ft_check(element_state().loaded=="save" && element_state().total[2]==77 && element_state().total[0]!=element_config().dev_stock,"back in the real game the save is read again; no test stock leaks in");
+            file_delete(element_config().save_file);global.talent_persist_override=false;
+            es=element_state();
+            // --- elemental weapon cores change the automatic attack
+            talent_big_set_active(core,-1);apply_passives(pl);
+            var haste0=pl.weapon_haste,mult0=pl.weapon_damage_mult;
+            ft_check(pl.weapon_element==-1,"no active version: plain weapon");
+            var d1=ft_spawn_dummy(pl.x+60,pl.y),d2=ft_spawn_dummy(pl.x+100,pl.y),far=ft_spawn_dummy(pl.x+520,pl.y);
+            apply_attack_damage(d1,10,pl,0);
+            ft_check(d1.burn_time<=0 && d2.hp==d2.max_hp && d1.hit_stun<1,"plain weapon hits have no elemental effect");
+            // fire: slow and heavy, ignites, every fourth hit explodes
+            es.owned[$ talent_big_key(core,0)]=true;talent_big_set_active(core,0);apply_passives(pl);
+            var fd=weapon_element_def(0);
+            ft_check(pl.weapon_element==0 && abs(pl.weapon_haste-(haste0+fd.haste))<.0001 && abs(pl.weapon_damage_mult-mult0*(1+fd.dmg))<.0001,"fire core: slower ("+string(fd.haste)+") and heavier (x"+string(1+fd.dmg)+")");
+            pl.elem_hit_count=0;d2.hp=d2.max_hp;
+            apply_attack_damage(d1,10,pl,0);
+            ft_check(d1.burn_time>0 && d2.hp==d2.max_hp,"fire core: a hit ignites the enemy");
+            repeat(3)apply_attack_damage(d1,10,pl,0);
+            ft_check(d2.hp<d2.max_hp && far.hp==far.max_hp,"fire core: the fourth hit explodes onto neighbours, not across the field");
+            // ice: chill, third hit freezes, a hit on a frozen enemy shatters it; bosses are never frozen
+            talent_big_set_active(core,1);apply_passives(pl);
+            var idf=weapon_element_def(1);d1.slow_time=0;d1.slow_factor=1;d1.hit_stun=0;
+            apply_attack_damage(d1,10,pl,0);
+            ft_check(pl.weapon_element==1 && d1.slow_time>0 && d1.slow_factor<=idf.chill_factor && d1.hit_stun<idf.freeze_seconds,"ice core: a hit chills");
+            apply_attack_damage(d1,10,pl,0);apply_attack_damage(d1,10,pl,0);
+            ft_check(d1.hit_stun>=idf.freeze_seconds-.01 && d1.elem_frozen_until>now,"ice core: the third hit freezes the enemy");
+            var hp_f=d1.hp;apply_attack_damage(d1,10,pl,0);
+            ft_check(hp_f-d1.hp>=18 && d1.elem_frozen_until==0,"ice core: hitting a frozen enemy shatters it for about double damage ("+string(hp_f-d1.hp)+")");
+            repeat(3)apply_attack_damage(d1,10,pl,0);
+            ft_check(d1.elem_frozen_until==0,"ice core: no second freeze right after (lockout)");
+            var fb=boss_spawn("mini_sentinel");
+            if(instance_exists(fb)){fb.hp=fb.max_hp;repeat(4)apply_attack_damage(fb,10,pl,0);ft_check(fb.slow_time>0 && fb.slow_factor>=idf.chill_boss-.001 && !variable_instance_exists(fb,"elem_frozen_until"),"ice core: a boss is only slowed slightly, never frozen");with(fb)instance_destroy();boss_cleanup(fb);}
+            // lightning: every hit arcs on to two more enemies
+            es.owned[$ talent_big_key(core,2)]=true;talent_big_set_active(core,2);apply_passives(pl);
+            d1.hp=d1.max_hp;d2.hp=d2.max_hp;far.hp=far.max_hp;var d3=ft_spawn_dummy(pl.x+140,pl.y+30),d4=ft_spawn_dummy(pl.x+90,pl.y-40);
+            apply_attack_damage(d1,20,pl,0);
+            var arced=(d2.hp<d2.max_hp ? 1 : 0)+(d3.hp<d3.max_hp ? 1 : 0)+(d4.hp<d4.max_hp ? 1 : 0);
+            ft_check(pl.weapon_element==2 && arced==2 && far.hp==far.max_hp,"lightning core: a hit arcs to exactly two nearby enemies ("+string(arced)+")");
+            ft_check(d1.shock_time>0,"lightning core: targets are shocked");
+            talent_big_set_active(core,-1);es.owned={};es.active={};apply_passives(pl);ft_clear();
+            // --- movement talents (order 28.11.): jump distance, landing recovery, dodge distance
+            var mcfg=movement_config(),step_of=function(_pl,_jump) {
+                _pl.motion_state=player_motion_state.grounded;_pl.dodge_timer=0;_pl.mobility_cooldown=0;_pl.dodge_cooldown=0;_pl.jump_time=0;_pl.boss_root_time=0;
+                var sx=_pl.x,sy=_pl.y;
+                movement_step(_pl,1/60,true,0,_pl.moveSpeed,_jump,!_jump); // starts the jump or the roll and moves one frame
+                var moved=point_distance(sx,sy,_pl.x,_pl.y);
+                _pl.x=sx;_pl.y=sy;_pl.motion_state=player_motion_state.grounded;_pl.dodge_timer=0;_pl.jump_time=0;_pl.jump_height=0;_pl.mobility_cooldown=0;_pl.dodge_cooldown=0;
+                return moved;
+            };
+            global.talent_ranks={};talent_rebuild_cache();apply_passives(pl);
+            var jump0=step_of(pl,true),roll0=step_of(pl,false);
+            global.talent_ranks[$ "g_leap"]=3;global.talent_ranks[$ "g_roll"]=3;talent_rebuild_cache();apply_passives(pl);
+            var jump1=step_of(pl,true),roll1=step_of(pl,false);
+            ft_check(jump0>0 && abs(jump1/jump0-1.18)<.01,"Weiter Sprung 3: +18% jump distance per frame ("+string(jump1/max(.001,jump0))+")");
+            ft_check(roll0>0 && abs(roll1/roll0-1.18)<.01,"Gewandte Rolle 3: +18% dodge distance per frame ("+string(roll1/max(.001,roll0))+")");
+            pl.motion_state=player_motion_state.falling;pl.jump_time=mcfg.jump_duration-.001;pl.jump_direction=0;pl.jump_second_used=true;movement_step(pl,1/60,false,0,0,false,false);
+            ft_check(pl.motion_state==player_motion_state.grounded && abs(pl.mobility_cooldown-mcfg.landing_recovery*(1-.24))<.02,"Weiter Sprung 3: landing recovery 24% shorter ("+string(pl.mobility_cooldown)+")");
+            pl.mobility_cooldown=0;global.talent_ranks={};talent_rebuild_cache();apply_passives(pl);
+            ft_check(talent_find("g_leap").tree=="general" && talent_find("g_roll").req[0][0]=="g_breath","movement talents are small nodes of the general tree");
+            // pictures for the visual check: all seven particles (small and large) on the ground and the stock in the HUD
+            for(var ei=0;ei<ELEMENT_COUNT;ei++){element_drop(pl.x-150+ei*50,pl.y+150,ei);element_drop(pl.x-150+ei*50,pl.y+190,ei,true,6,0);es.seen[ei]=ei<3;}
+            es.total[0]=312;es.total[1]=48;es.total[2]=1250;es.pulse[2]=1;
+            global.ft_shot="hud-elements-"+cls;global.ft_world_shot="world-elements-"+cls;
             global.ft_stage=13;global.ft_frame=0;break;
+        }
         case 13: // last stand capstone
             if(global.ft_frame==1) {
                 global.talent_ranks[$ "g_last"]=1;talent_rebuild_cache();global.talent_last_stand_used=false;

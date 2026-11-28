@@ -34,7 +34,7 @@ function sc_menu_tick() {
     if(!variable_global_exists("sc_stage")){global.sc_stage=0;global.sc_frame=0;global.sc_shot=-1;global.sc_move=-1;global.sc_press=-1;global.sc_saved=0;global.sc_dummies=[];}
     if(global.sc_stage!=0)return;
     global.sc_stage=1;menu_mode="main";
-    if(SC_SCENE=="boss"){boss_test_start(SC_BOSS,15,SC_CLASS,1337,SC_ABILITY,false,1);return;}
+    if(SC_SCENE=="boss"){boss_test_start(SC_BOSS,15,SC_CLASS,1337,SC_ABILITY,false,1,9);return;} // unlock stage 9 fixed: every ability can be filmed at the calibrated minute-15 scaling
     menu_activate(0);menu_activate(sc_class_index());menu_activate(SC_LEVEL_INDEX);
 }
 // Enemy from the level's own pool that stays alive and harmless (hit reactions stay visible).
@@ -45,6 +45,8 @@ function sc_dummy(_x,_y,_move,_tough=true) {
 }
 function sc_setup() {
     var pl=ObjectPlayer;global.sc_cx=pl.x;global.sc_cy=pl.y;
+    // elemental weapon core for the recording (--element 0 fire, 1 ice, 2 lightning): owned and active, nothing is saved
+    if(SC_ELEMENT>=0){var core=talent_core_id();if(core!=""){element_state().owned[$ talent_big_key(core,SC_ELEMENT)]=true;talent_big_set_active(core,SC_ELEMENT);apply_passives(pl);}}
     if(SC_SCENE!="boss" && SC_SCENE!="horde")with(ObjectMonster)instance_destroy();
     // combat: six approaching enemies, every third one can die (death and remains on film)
     if(SC_SCENE=="combat")for(var i=0;i<6;i++)sc_dummy(pl.x+lengthdir_x(170+(i mod 2)*60,i*60+15),pl.y+lengthdir_y(150+(i mod 2)*50,i*60+15),true,i mod 3!=0);

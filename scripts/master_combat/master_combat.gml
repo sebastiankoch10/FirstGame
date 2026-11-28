@@ -54,6 +54,7 @@ function master_slash_draw() {
     var progress=clamp(1-lifetime/max(1,total_lifetime),0,1),rim=undefined;
     // An equipped weapon item tints the blade rim in its rarity colour (visual only).
     if(variable_global_exists("equipment") && is_struct(global.equipment[$ "weapon"]))rim=equipment_rarity_color(global.equipment[$ "weapon"].rarity);
+    var wev=weapon_element_vfx();if(wev>=0)rim=vfx_palette(wev)[1]; // elemental blade: the rim burns, freezes or crackles in its colour
     vfx_slash_draw(x,y,direction,hit_half_angle,hit_radius,progress,combo_stage,weapon_visual_tier(),rim);
 }
 /// Sword swing as a pixel crescent (render_pipeline: primitives land on the world grid, no stretched sprite): centred

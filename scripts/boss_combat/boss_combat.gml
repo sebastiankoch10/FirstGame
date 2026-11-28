@@ -134,6 +134,7 @@ function boss_reward_once(_b) {
     _b.boss_completed=true;global.run_boss_kills++;
     dwp_on_boss_defeated(_b);
     talent_on_boss_defeated(is_struct(_b.boss_data) && _b.boss_data.main);equipment_boss_drop(_b);
+    element_boss_burst(_b); // the boss dissolves into large elemental particles (scripts/elements)
     fg_sfx("boss_defeated");
     if(global.round_active && !global.game_over) fg_music_set("level");
     boss_cleanup(_b.id);

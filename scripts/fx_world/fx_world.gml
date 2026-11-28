@@ -44,33 +44,70 @@ function fx_death_element(_e) {
     if(variable_instance_exists(_e,"shock_time") && _e.shock_time>0)return 3;
     return 0;
 }
-function fx_enemy_death(_e) {
+/// Body type for the dissolve (order 28.11.): 0 bones, armour and stone fall apart, 1 soft bodies burst into a cloud,
+/// 2 spirits discharge. Not every enemy dies the same way.
+function fx_death_style(_e) {
+    var sp=variable_instance_exists(_e,"lvl_kind") ? _e.lvl_kind : (variable_instance_exists(_e,"monster_species") ? _e.monster_species : "");
+    if(string_pos("spirit",sp)>0 || sp=="wisp" || sp=="bat" || sp=="imp")return 2;
+    if(string_pos("crawler",sp)>0 || string_pos("mushroom",sp)>0 || sp=="slime" || sp=="blob" || sp=="plant")return 1;
+    return 0;
+}
+/// Death of an ordinary enemy: the body dissolves into the element of the particle it leaves (_shard: element index,
+/// -1 = none). The killing blow (burning, chilled, shocked) only colours the flash and its own extras.
+function fx_enemy_death(_e,_shard=-1) {
     fx_world_init();var f=global.fxw;if(f.deaths>=fxp_n(9*f.crowd))return;f.deaths++;
     var ck=f.crowd,el=fx_death_element(_e),s=variable_instance_exists(_e,"monster_scale") ? _e.monster_scale : 1,fx=_e.x,fy=_e.y,cy=fy-fx_body_mid(_e);
+    var de=_shard>=0 ? element_vfx(_shard) : (el==0 ? 5 : el),style=fx_death_style(_e);
     // dust ring kicked up at the feet (lit, so it takes the colour of the scene light)
     repeat(fxp_n(5*ck)){var a=vfx_random(360),sp=vfx_random_range(25,60)*s;
         fxp_add(fx+lengthdir_x(5*s,a),fy+lengthdir_y(2*s,a),lengthdir_x(sp,a),lengthdir_y(sp*.35,a)-6,vfx_random_range(.45,.75),el==1 ? 8 : 5,round(vfx_random_range(3,5)*s),FXP_PUFF,FXP_LIT,-8,2.2,.2,.75);}
-    // the body breaks into pixels that fly out and fall
-    repeat(fxp_n(9*s*ck)){var a=vfx_random_range(20,160),sp=vfx_random_range(60,170);
-        fxp_add(fx+vfx_random_range(-7,7)*s,cy+vfx_random_range(-8,8)*s,lengthdir_x(sp,a),lengthdir_y(sp,a)-40,vfx_random_range(.3,.55),el==0 ? 5 : el,1,el==2 ? FXP_SHARD : FXP_PIXEL,FXP_EMIT,420,1.2,.15);}
-    // rising motes (the "soul" of the kill, readable even in a crowd because they move against the flow)
-    repeat(fxp_n(3)){fxp_add(fx+vfx_random_range(-6,6)*s,cy+vfx_random_range(-4,4),vfx_random_range(-8,8),-vfx_random_range(30,55),vfx_random_range(.6,1),el==0 ? 7 : el,1,FXP_EMBER,FXP_EMIT,-12,.6,.35,.9);}
+    if(style==0) {
+        // bones, armour, stone: the body breaks into pixels that fly out and fall; half of them already glow in the element
+        repeat(fxp_n(9*s*ck)){var a=vfx_random_range(20,160),sp=vfx_random_range(60,170);
+            fxp_add(fx+vfx_random_range(-7,7)*s,cy+vfx_random_range(-8,8)*s,lengthdir_x(sp,a),lengthdir_y(sp,a)-40,vfx_random_range(.3,.55),vfx_random(1)<.5 ? de : 5,1,de==2 ? FXP_SHARD : FXP_PIXEL,FXP_EMIT,420,1.2,.15);}
+    } else if(style==1) {
+        // soft bodies burst into a drifting cloud and a few drops
+        repeat(fxp_n(5*s*ck)){var a=vfx_random(360),sp=vfx_random_range(14,38);
+            fxp_add(fx+vfx_random_range(-6,6)*s,cy+vfx_random_range(-6,6)*s,lengthdir_x(sp,a),lengthdir_y(sp*.6,a)-10,vfx_random_range(.5,.85),de,round(vfx_random_range(3,6)*s),FXP_PUFF,FXP_EMIT,-14,1.8,.1,.7);}
+        repeat(fxp_n(5*s*ck)){var a=vfx_random_range(30,150),sp=vfx_random_range(50,120);
+            fxp_add(fx+vfx_random_range(-5,5)*s,cy,lengthdir_x(sp,a),lengthdir_y(sp,a)-30,vfx_random_range(.3,.5),de,1,FXP_PIXEL,FXP_EMIT,460,1,.1);}
+    } else {
+        // spirits discharge: streaks shoot out of the core, motes rise, no debris
+        repeat(fxp_n(8*ck)){var a=vfx_random(360);fxp_add(fx,cy,lengthdir_x(190,a),lengthdir_y(190,a),vfx_random_range(.08,.16),de,1,FXP_STREAK,FXP_EMIT,0,5,0);}
+        repeat(fxp_n(4*ck))fxp_add(fx+vfx_random_range(-8,8),cy+vfx_random_range(-8,8),vfx_random_range(-12,12),-vfx_random_range(20,45),vfx_random_range(.5,.9),de,1,FXP_EMBER,FXP_EMIT,-10,.6,.3,.9);
+    }
+    // the essence gathers where the particle lies: motes fall inward onto it
+    repeat(fxp_n(4*ck)){var a=vfx_random(360),r=vfx_random_range(12,22)*s,tl=vfx_random_range(.22,.34);
+        fxp_add(fx+lengthdir_x(r,a),fy-14+lengthdir_y(r*.7,a),-lengthdir_x(r,a)/tl,(10-lengthdir_y(r*.7,a))/tl,tl,de,1,FXP_EMBER,FXP_EMIT,0,0,0,.95);}
     if(el==1){repeat(fxp_n(4))fxp_add(fx+vfx_random_range(-6,6),cy,vfx_random_range(-30,30),-vfx_random_range(40,90),vfx_random_range(.4,.8),1,vfx_choose(1,2),FXP_EMBER,FXP_EMIT,-70,2,0);if(f.deaths<=2)fxp_decal(fx,fy+2,8*s,1,2.5);}
     if(el==3)repeat(fxp_n(4)){var a=vfx_random(360);fxp_add(fx,cy,lengthdir_x(220,a),lengthdir_y(220,a),vfx_random_range(.06,.12),3,1,FXP_STREAK,FXP_EMIT,0,4,0);}
-    fxp_add(fx,cy,0,0,.07,el==0 ? 0 : el,round(5*s),FXP_FLASH,FXP_EMIT);
-    if(f.deaths<=3)light_pulse(fx,cy,70*s,vfx_palette(el==0 ? 7 : el)[1],.55*fx_flash_k(),.18);
+    fxp_add(fx,cy,0,0,.07,el==0 ? de : el,round(5*s),FXP_FLASH,FXP_EMIT);
+    if(f.deaths<=3)light_pulse(fx,cy,70*s,vfx_palette(de)[1],.55*fx_flash_k(),.18);
+}
+/// A boss dissolves into its elements (_els: element indices): a large discharge, fragments flung outward and a rising
+/// column of motes. The large particles themselves are instances (element_boss_burst).
+function fx_boss_dissolve(_b,_els) {
+    var main=is_struct(_b.boss_data) && _b.boss_data.main,cx=_b.x,cy=_b.y-_b.visual_height*.4,n=array_length(_els),k=main ? 1 : .55;
+    for(var i=0;i<fxp_n(70*k);i++){var de=element_vfx(_els[i mod n]),a=vfx_random(360),sp=vfx_random_range(120,340)*(.6+.4*k);
+        fxp_add(cx+vfx_random_range(-20,20)*k,cy+vfx_random_range(-30,30)*k,lengthdir_x(sp,a),lengthdir_y(sp*.7,a)-60,vfx_random_range(.5,1.1),de,vfx_choose(1,1,2),vfx_random(1)<.3 ? FXP_SHARD : FXP_PIXEL,FXP_EMIT,380,1.4,.1);}
+    for(var i=0;i<fxp_n(26*k);i++){var dm=element_vfx(_els[i mod n]);
+        fxp_add(cx+vfx_random_range(-40,40)*k,cy+vfx_random_range(-40,30)*k,vfx_random_range(-14,14),-vfx_random_range(40,110),vfx_random_range(.9,1.7),dm,vfx_choose(1,2),FXP_EMBER,FXP_EMIT,-20,.5,.3,.95);}
+    for(var i=0;i<fxp_n(18*k);i++){var ra=i*20+vfx_random(10);fxp_add(cx,cy,lengthdir_x(420,ra),lengthdir_y(300,ra),vfx_random_range(.12,.2),element_vfx(_els[i mod n]),1,FXP_STREAK,FXP_EMIT,0,4,0);}
+    fxp_add(cx,cy,0,0,.12,element_vfx(_els[0]),main ? 26 : 14,FXP_FLASH,FXP_EMIT);
+    light_flash(cx,cy,main ? 420 : 240,element_color(_els[0],1),main ? 1.3 : .9,.45,.05);
 }
 /// Lying coins glint now and then (called from the coin's step, on screen only).
 function fx_coin_glint(_c) {
     var r=combat_view_rect();if(_c.x<r.left || _c.x>r.right || _c.y<r.top || _c.y>r.bottom)return;
-    fxp_add(_c.x+vfx_random_range(-3,3),_c.y-6+vfx_random_range(-3,2),0,-6,vfx_random_range(.25,.4),7,1,FXP_SHARD,FXP_EMIT,0,0,0);
+    fxp_add(_c.x+vfx_random_range(-3,3),_c.y-6+vfx_random_range(-3,2),0,-6,vfx_random_range(.25,.4),element_vfx(_c.element),1,FXP_SHARD,FXP_EMIT,0,0,0);
 }
 /// Thin gold trail behind a coin the magnet pulls.
-function fx_coin_trail(_c) {if(vfx_random(1)<.35*fxp_rate())fxp_add(_c.x,_c.y-5,vfx_random_range(-10,10),vfx_random_range(-10,10),vfx_random_range(.12,.22),7,1,FXP_PIXEL,FXP_EMIT,0,4,.2);}
-function fx_coin_pickup(_x,_y) {
+function fx_coin_trail(_c) {if(vfx_random(1)<.35*fxp_rate())fxp_add(_c.x,_c.y-5,vfx_random_range(-10,10),vfx_random_range(-10,10),vfx_random_range(.12,.22),element_vfx(_c.element),1,FXP_PIXEL,FXP_EMIT,0,4,.2);}
+function fx_coin_pickup(_x,_y,_el=7) {
     fx_world_init();var f=global.fxw;if(f.coins>=fxp_n(8))return;f.coins++;
-    repeat(fxp_n(4)){var a=vfx_random_range(40,140),sp=vfx_random_range(40,90);fxp_add(_x,_y-8,lengthdir_x(sp,a),lengthdir_y(sp,a),vfx_random_range(.18,.3),7,1,FXP_PIXEL,FXP_EMIT,120,3,0);}
-    fxp_add(_x,_y-8,0,0,.05,7,2,FXP_FLASH,FXP_EMIT);
+    // the particle bursts into sparks of its element that are drawn up into the figure
+    repeat(fxp_n(4)){var a=vfx_random_range(40,140),sp=vfx_random_range(40,90);fxp_add(_x,_y-8,lengthdir_x(sp,a),lengthdir_y(sp,a),vfx_random_range(.18,.3),_el,1,_el==2 ? FXP_SHARD : (_el==3 ? FXP_STREAK : FXP_PIXEL),FXP_EMIT,_el==1 ? -60 : 120,3,0);}
+    fxp_add(_x,_y-8,0,0,.05,_el,2,FXP_FLASH,FXP_EMIT);
 }
 /// Level-up (plays when the choice closes: particles follow the simulation clock, which stands while paused).
 function fx_levelup() {
@@ -134,6 +171,8 @@ function fx_projectile_trail(_p) {
     var sid=_p.spell_id,sp=_p.projectile_speed*60;
     if(sid==SPELL.FIREBALL || sid==SPELL.ICEBALL){fxp_trail(_p.x,_p.y,_p.direction,sid==SPELL.FIREBALL ? 1 : 2,sp,1+.25*vfx_spell_band(sid));return;}
     if(sid<=0) {
+        var wev=weapon_element_vfx();
+        if(wev>=0){fxp_trail(_p.x,_p.y,_p.direction,wev,sp,_p.projectile_kind=="bolt" ? .6 : .9);return;} // elemental weapon: the shot carries its element
         if(_p.projectile_kind=="bolt"){if(vfx_random(1)<.45*fxp_rate())fxp_add(_p.x-lengthdir_x(12,_p.direction),_p.y-lengthdir_y(12,_p.direction),lengthdir_x(sp*.06,_p.direction+180),lengthdir_y(sp*.06,_p.direction+180),.09,0,1,FXP_STREAK,FXP_EMIT,0,4,.35,.55);return;}
         fxp_trail(_p.x,_p.y,_p.direction,4,sp,.7);return;
     }

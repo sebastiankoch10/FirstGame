@@ -67,7 +67,7 @@ function hud_draw() {
     draw_text(ui.slots_x+6*(ui.size+ui.gap)+4,ui.active_y+8,"AUTO");
     draw_text(ui.slots_x+6*(ui.size+ui.gap)+4,ui.passive_y+8,"PASSIV");
     boss_hud_draw(12,34,w-24);
-    talent_hud_draw();
+    talent_hud_draw();element_hud_draw();
     equipment_hud_draw(ui.slots_x,ui.passive_y-28);
     hud_minimap();
     if(is_struct(hovered)) spell_tooltip(name_to_spell_id(hovered.name),hovered.level,12,94,min(420,w-24),ui.passive_y-12,false);

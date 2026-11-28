@@ -1,6 +1,6 @@
 ---
 tags: [system, ui]
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 # UI, HUD & Menüs
 
@@ -13,9 +13,9 @@ Hauptmenü, Charakter- und Levelauswahl, Pause, Level-up-Wahl, HUD, Charakterbil
   - Hauptmenü: `menu_labels`, `menu_activate`
   - Pausenmenü: `round_menu_labels`, `round_menu_activate`, `round_menu_draw`
 - `scripts/gameplay_polish`: `ui_modal_draw`, Pause-Geometrie (`pause_geometry`; `pause_row_pitch` rückt die Zeilen nur zusammen, wenn eine lange Liste sonst die Hilfezeilen unten überdeckt, seit 26.11.), Minimap.
-- `scripts/hud`: Zauberslots mit Abklingzeit, XP-Leiste, Timer, Bossleiste, Talenthinweis, Ausrüstungsleiste.
+- `scripts/hud`: Zauberslots mit Abklingzeit, XP-Leiste, Timer, Bossleiste, Talenthinweis, Ausrüstungsleiste; seit 28.11. unten rechts der Bestand jedes entdeckten Elements (`element_hud_draw`, leuchtet beim Aufsammeln, [[Elemente]]).
 - `scripts/spell_ui_v2`: Level-up-Karten, Tooltips, Pausen-Inventar mit Run-Statistiken.
-- Weitere Bildschirme: der Charakterbildschirm in `scripts/talents` und `scripts/equipment`, die Levelvorschau in `scripts/level_worlds`. Objekte: `ObjectOverlay`, `ObjectSpellHUD`.
+- Weitere Bildschirme: der Charakterbildschirm in `scripts/talents` und `scripts/equipment` (seit 28.11. mit großen Knoten und Elementarkugeln, [[Talente]]), die Levelvorschau in `scripts/level_worlds`. Objekte: `ObjectOverlay`, `ObjectSpellHUD`.
 
 - **Review-Center** (seit 26.11.): Hauptmenüpunkt „Review-Center (N offen)“, Listenbildschirm mit Reitern und Detailfeld; im Szenario erweitert sich das Pausenmenü um Review-Aktionen und die Urteilszeilen „Gut“ (grün) und „Nicht gut“ (rot) mit Kommentardialog. Seit 27.11. zeigt der Reiter „Archiv“ auch zurückgezogene Einträge (Präfix `[-]`, Status „Zurueckgezogen - vom Agenten nach Design-Kanon entschieden“). Siehe [[Review-Center]].
 

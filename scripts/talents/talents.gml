@@ -27,6 +27,9 @@ function talent_definitions() {
         {id:"g_mend",tree:"general",name:"Lebenskraft",icon:"icon_v2_215",col:0,row:2,max:2,req:[["g_hide",1]],fx:{regen:.15},desc:"+{regen} Leben pro Sekunde."},
         {id:"g_luck",tree:"general",name:"Glueckstreffer",icon:"icon_v2_207",col:2,row:2,max:3,req:[["g_focus",2]],fx:{crit:.02},desc:"+{crit}% kritische Trefferchance."},
         {id:"g_last",tree:"general",name:"Ueberlebenswille",icon:"icon_v2_118",col:1,row:3,max:1,req:[["g_mend",1],["g_breath",2]],fx:{last_stand:1},desc:"Einmal pro Run: Ein toedlicher Treffer laesst dich mit 1 Leben zurueck, danach 1,5 s unverwundbar."},
+        // Movement (order 28.11.): jump and dodge improve through talents, not at a point in the run. New, untested values.
+        {id:"g_leap",tree:"general",name:"Weiter Sprung",icon:"icon_v2_203",col:0,row:3,max:3,req:[["g_breath",1]],fx:{jump_pct:.06,land_pct:.08},desc:"+{jump_pct}% Sprungweite. Erholung nach Landung und Rolle {land_pct}% kuerzer."},
+        {id:"g_roll",tree:"general",name:"Gewandte Rolle",icon:"icon_v2_204",col:2,row:3,max:3,req:[["g_breath",1]],fx:{dodge_pct:.06},desc:"+{dodge_pct}% Ausweichdistanz."},
         // ---------- Schwertmeister: Nahkampf, Bewegung, kontrollierte Flaechen ----------
         {id:"s_edge",tree:"Sword",name:"Klingenschaerfe",icon:"icon_v2_116",col:0,row:0,max:3,req:[],fx:{sword_dmg_pct:.06},desc:"Schwertkette +{sword_dmg_pct}% Schaden."},
         {id:"s_reach",tree:"Sword",name:"Weiter Schwung",icon:"icon_v2_209",col:1,row:0,max:3,req:[],fx:{sword_reach_pct:.06},desc:"Schwerthiebe +{sword_reach_pct}% Reichweite."},
@@ -56,6 +59,81 @@ function talent_definitions() {
         {id:"r_quiver",tree:"Ranger",name:"Sturmkoecher",icon:"icon_v2_116",col:1,row:3,max:1,req:[["r_volley",1],["r_rain",1]],fx:{ranger_quiver:1},desc:"Jeder Pfeilhagel feuert zusaetzlich einen Faecher aus sieben Pfeilen."}
     ];
     return defs;
+}
+/// Large nodes (user order 28.11.2026): ONE node that can take any element; there are no separate fire, ice or lightning
+/// nodes. Small nodes (talent_definitions) cost talent points; a version of a large node is bought once with particles of
+/// its element (scripts/elements) and is owned for ever. Exactly one owned version is active, switching is free.
+/// col/row place the node in the class tree. cost is a new, untested design value.
+function talent_big_nodes() {return talent_big_definitions();}
+function talent_big_definitions() {
+    static defs=[
+        {id:"s_core",tree:"Sword",name:"Elementarklinge",icon:"icon_v2_116",col:2,row:3,req:[["s_charge",1]],cost:500,kind:"weapon",
+         desc:"Grosser Knoten. Verleiht der Klinge ein Element und veraendert damit, wie die Schwertkette wirkt."},
+        {id:"m_core",tree:"Mage",name:"Elementarstab",icon:"icon_v2_211",col:2,row:3,req:[["m_frost",1]],cost:500,kind:"weapon",
+         desc:"Grosser Knoten. Verleiht dem Sternenstab ein Element und veraendert damit, wie die Stabkombo wirkt."},
+        {id:"r_core",tree:"Ranger",name:"Elementarsehne",icon:"icon_v2_108",col:2,row:3,req:[["r_hunt",1]],cost:500,kind:"weapon",
+         desc:"Grosser Knoten. Verleiht dem Jagdbogen ein Element und veraendert damit, wie die Pfeile wirken."}
+    ];
+    return defs;
+}
+function talent_big_find(_id) {var d=talent_big_definitions();for(var i=0;i<array_length(d);i++)if(d[i].id==_id)return d[i];return undefined;}
+/// The weapon core of the current class ("" if it has none).
+function talent_core_id() {
+    var cls=talent_class_key(),d=talent_big_definitions();
+    for(var i=0;i<array_length(d);i++)if(d[i].tree==cls && d[i].kind=="weapon")return d[i].id;
+    return "";
+}
+/// Elements that have versions (prototype: fire, ice, lightning).
+function talent_big_elements() {
+    static out=undefined;
+    if(is_undefined(out)){out=[];var e=element_definitions();for(var i=0;i<ELEMENT_COUNT;i++)if(e[i].ready)array_push(out,i);}
+    return out;
+}
+function talent_big_key(_id,_el) {return _id+"."+element_definitions()[clamp(_el,0,ELEMENT_COUNT-1)].id;}
+function talent_big_owned(_id,_el) {return _el>=0 && variable_struct_exists(element_state().owned,talent_big_key(_id,_el));}
+/// Reached: the requirement in the tree is met now, or a version was bought before (a node you own stays yours,
+/// also in a new run and after a respec).
+function talent_big_reached(_id) {
+    var d=talent_big_find(_id);if(!is_struct(d))return false;
+    var els=talent_big_elements();
+    for(var k=0;k<array_length(els);k++)if(talent_big_owned(_id,els[k]))return true;
+    for(var i=0;i<array_length(d.req);i++){var r=d.req[i];if(talent_rank(r[0])<r[1])return false;}
+    return true;
+}
+/// Active version: element index or -1.
+function talent_big_active(_id) {
+    var s=element_state();if(!variable_struct_exists(s.active,_id))return -1;
+    var el=element_index(s.active[$ _id]);
+    return (el>=0 && talent_big_owned(_id,el)) ? el : -1;
+}
+/// "" when the version can be bought now, otherwise a readable German reason.
+function talent_big_block_reason(_id,_el) {
+    var d=talent_big_find(_id);if(!is_struct(d) || _el<0 || _el>=ELEMENT_COUNT)return "Unbekannter Knoten";
+    if(!talent_applies(d))return "Gehoert zu einer anderen Klasse";
+    if(!element_definitions()[_el].ready)return "Dieses Element hat noch keine Version";
+    if(talent_big_owned(_id,_el))return "Bereits erworben";
+    if(!talent_big_reached(_id))return "Knoten noch nicht erreicht";
+    if(element_stock(_el)<d.cost)return "Zu wenig "+element_name(_el)+"-Partikel";
+    return "";
+}
+function talent_big_buy(_id,_el) {
+    if(talent_big_block_reason(_id,_el)!="")return false;
+    var d=talent_big_find(_id),s=element_state();
+    if(!element_spend(_el,d.cost))return false;
+    s.owned[$ talent_big_key(_id,_el)]=true;
+    if(talent_big_active(_id)<0)s.active[$ _id]=element_definitions()[_el].id; // the first version starts working at once
+    element_save();
+    if(instance_exists(ObjectPlayer))apply_passives(ObjectPlayer);
+    return true;
+}
+/// Switch the active version (free, immediate, nothing is lost). _el -1 switches the node off.
+function talent_big_set_active(_id,_el) {
+    var s=element_state();
+    if(_el<0){if(variable_struct_exists(s.active,_id))variable_struct_remove(s.active,_id);}
+    else {if(!talent_big_owned(_id,_el))return false;s.active[$ _id]=element_definitions()[_el].id;}
+    element_save();
+    if(instance_exists(ObjectPlayer))apply_passives(ObjectPlayer);
+    return true;
 }
 function talent_tree_title(_tree) {
     switch(_tree){case "general":return "ALLGEMEIN";case "Sword":return "SCHWERTKAEMPFER";case "Mage":return "ZAUBERMEISTERIN";default:return "WALDLAEUFER";}
@@ -208,6 +286,7 @@ function talent_equipment_apply(_pl) {
     _pl.pickup_radius+=talent_stat("pickup")+E("pickup");
     _pl.weapon_range_mult=1+talent_stat("range_pct");
     _pl.weapon_damage_mult=1+E("weapon_pct");
+    weapon_element_apply(_pl); // active elemental version of the weapon core: tempo, damage, on-hit mechanics
     var extra=round(talent_stat("max_hp")+E("max_hp"));
     var previous=variable_instance_exists(_pl,"extra_hp_bonus") ? _pl.extra_hp_bonus : 0;
     _pl.max_hp+=extra;
@@ -226,7 +305,7 @@ function talent_last_stand(_pl) {
 function talent_menu_open() {
     if(global.talent_menu_active || global.game_over || !global.round_active)return;
     global.talent_menu_active=true;global.game_paused=true;global.talent_mouse_armed=false;global.talent_hover="";equipment_drag_cancel();
-    global.equipment_hover=-1;fg_sfx("ui_click");
+    global.equipment_hover=-1;global.talent_big_hover="";global.talent_big_hover_el=-1;global.talent_orb_hover=-1;fg_sfx("ui_click");
 }
 function talent_menu_close() {
     global.talent_menu_active=false;global.game_paused=false;global.pause_initialized=false;
@@ -252,6 +331,25 @@ function talent_menu_step() {
         var p=talent_node_pos(L,d);
         if(point_distance(mx,my,p.x,p.y)<=L.node*.58)global.talent_hover=d.id;
     }
+    global.talent_orb_hover=-1;
+    for(var oi=0;oi<ELEMENT_COUNT;oi++){var orb=talent_orb_pos(L,oi);if(point_distance(mx,my,orb.x,orb.y)<=orb.r+4){global.talent_orb_hover=oi;global.talent_hover="";}}
+    // large nodes: the node itself (tooltip) and its elemental versions (buy or switch)
+    global.talent_big_hover="";global.talent_big_hover_el=-1;
+    var bigs=talent_big_definitions(),big_els=talent_big_elements(),big_n=array_length(big_els);
+    for(var i=0;i<array_length(bigs);i++) {
+        var bd=bigs[i];if(!talent_applies(bd))continue;
+        var bp=talent_big_pos(L,bd);
+        if(point_distance(mx,my,bp.x,bp.y)<=L.node*.7){global.talent_big_hover=bd.id;global.talent_hover="";}
+        for(var k=0;k<big_n;k++){var op=talent_big_orb_pos(L,bd,k,big_n);if(point_distance(mx,my,op.x,op.y)<=14){global.talent_big_hover=bd.id;global.talent_big_hover_el=big_els[k];global.talent_hover="";}}
+    }
+    if(global.talent_mouse_armed && mouse_check_button_pressed(mb_left) && global.talent_big_hover!="" && global.talent_big_hover_el>=0) {
+        var bid=global.talent_big_hover,bel=global.talent_big_hover_el,done=false;
+        if(talent_big_owned(bid,bel))done=talent_big_set_active(bid,talent_big_active(bid)==bel ? -1 : bel);
+        else done=talent_big_buy(bid,bel);
+        fg_sfx(done ? "spell_upgrade" : "ui_back");
+        if(done && instance_exists(ObjectPlayer))light_pulse(ObjectPlayer.x,ObjectPlayer.y-20,160,element_color(bel,1),.7,.3);
+        global.talent_mouse_armed=false;
+    }
     if(global.talent_mouse_armed && mouse_check_button_pressed(mb_left) && global.talent_hover!="") {
         if(talent_invest(global.talent_hover)){fg_sfx("spell_upgrade");light_pulse(ObjectPlayer.x,ObjectPlayer.y-20,140,talent_tree_color(talent_find(global.talent_hover).tree),.6,.3);}
         else fg_sfx("ui_back");
@@ -275,6 +373,125 @@ function talent_node_pos(_L,_def) {
     var base_x=_def.tree=="general" ? _L.g_x : _L.c_x,base_y=_L.g_y;
     var gap_y=min((_L.tree_h-70)/4.15,_L.node*2.1);
     return {x:base_x+_L.tree_w*(_def.col+.5)/3,y:base_y+50+_L.node*.6+_def.row*gap_y};
+}
+/// Elemental orbs (order 28.11.): large glowing orbs along the bottom of the general tree. Each shows one element: whether
+/// it was discovered, the stock (number and fill level against the price of a version) and, for the large node of the
+/// current class, whether its version is owned (pip) and active (white ring). Own design in the existing screen.
+function talent_orbs_layout(_L) {
+    // inside the general tree panel, below its last row (the class panel keeps its bottom for the large node)
+    var x0=_L.g_x+14,x1=_L.g_x+_L.tree_w-14;
+    return {x0:x0,x1:x1,y:_L.g_y+_L.tree_h-84,r:22,step:(x1-x0)/ELEMENT_COUNT};
+}
+function talent_orb_pos(_L,_i) {var o=talent_orbs_layout(_L);return {x:o.x0+o.step*(_i+.5),y:o.y,r:o.r};}
+function talent_orbs_draw(_L,_t) {
+    var o=talent_orbs_layout(_L),s=element_state(),core=talent_core_id(),act=core=="" ? -1 : talent_big_active(core);
+    var bd=core=="" ? undefined : talent_big_find(core),price=is_struct(bd) ? bd.cost : 500,defs=element_definitions();
+    draw_set_color(make_color_rgb(42,52,66));draw_line(o.x0-8,o.y-o.r-22,o.x1+8,o.y-o.r-22);
+    draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(make_color_rgb(214,190,140));draw_text_transformed(o.x0-8,o.y-o.r-42,"ELEMENTE",.9,.9,0);
+    for(var i=0;i<ELEMENT_COUNT;i++) {
+        var p=talent_orb_pos(_L,i),cx=round(p.x),cy=round(p.y),r=p.r,seen=s.seen[i],own=core!="" && talent_big_owned(core,i),on=act==i;
+        var hover=variable_global_exists("talent_orb_hover") && global.talent_orb_hover==i;
+        var can=core!="" && !own && defs[i].ready && talent_big_block_reason(core,i)=="";
+        if(seen){gpu_set_blendmode(bm_add);draw_set_color(element_color(i,1));draw_set_alpha(.13+.05*sin(_t*2.4+i)+(on ? .1 : 0));draw_circle(cx,cy,r*1.55,false);gpu_set_blendmode(bm_normal);draw_set_alpha(1);}
+        draw_set_color(make_color_rgb(8,11,17));draw_circle(cx,cy,r+5,false);
+        draw_set_color(on ? c_white : (can ? merge_color(make_color_rgb(242,206,120),c_white,.2+.2*sin(_t*5)) : (seen ? merge_color(element_color(i,1),c_black,.3) : make_color_rgb(46,54,66))));draw_circle(cx,cy,r+3,false);
+        draw_set_color(make_color_rgb(12,16,24));draw_circle(cx,cy,r,false);
+        if(seen) {
+            // fill level: the stock against the price of one version, drawn row by row inside the circle
+            var fill=clamp(s.total[i]/max(1,price),0,1),top=cy+r-1-round((2*r-2)*fill);
+            draw_set_color(element_color(i,0));
+            for(var yy=cy+r-1;yy>=top;yy--){var hw=floor(sqrt(max(0,(r-1)*(r-1)-(yy-cy)*(yy-cy))));if(hw>0)draw_line(cx-hw,yy,cx+hw,yy);}
+            if(fill>0 && fill<1){var hw2=floor(sqrt(max(0,(r-1)*(r-1)-(top-cy)*(top-cy))));draw_set_color(element_color(i,1));draw_line(cx-hw2,top,cx+hw2,top);}
+            draw_set_alpha(.6);draw_set_color(element_color(i,2));draw_circle(cx-r*.42,cy-r*.44,max(2,r*.14),false);draw_set_alpha(1); // small glint
+            var spr=element_sprite(i,true);if(spr>=0)draw_sprite_ext(spr,floor(_t*8+i*2) mod 6,cx,cy+2,1,1,0,c_white,1);
+        } else {
+            draw_set_halign(fa_center);draw_set_valign(fa_middle);draw_set_color(make_color_rgb(70,76,88));draw_text(cx,cy,"?");draw_set_valign(fa_top);
+        }
+        if(hover){draw_set_color(c_white);draw_set_alpha(.8);draw_circle(cx,cy,r+7,true);draw_set_alpha(1);}
+        if(own){draw_set_color(make_color_rgb(8,11,17));draw_circle(cx+r*.74,cy-r*.74,6,false);draw_set_color(on ? c_white : element_color(i,1));draw_circle(cx+r*.74,cy-r*.74,4,false);}
+        draw_set_halign(fa_center);draw_set_valign(fa_top);
+        draw_set_color(seen ? make_color_rgb(226,236,232) : make_color_rgb(90,98,110));draw_text_transformed(cx,cy+r+8,seen ? string(s.total[i]) : "-",.95,.95,0);
+        if(seen){draw_set_color(element_color(i,1));draw_text_transformed(cx,cy+r+25,defs[i].name,.64,.64,0);} // undiscovered orbs stay unnamed ("?"), the tooltip explains
+    }
+    draw_set_halign(fa_left);
+}
+function talent_orb_tooltip_draw(_L,_i) {
+    var s=element_state(),p=talent_orb_pos(_L,_i),defs=element_definitions(),core=talent_core_id(),bd=core=="" ? undefined : talent_big_find(core);
+    var title=s.seen[_i] ? defs[_i].name : "Unentdecktes Element",body="";
+    if(!s.seen[_i])body="Noch kein Partikel dieses Elements gefunden.";
+    else {
+        body="Bestand: "+string(s.total[_i])+" Partikel"+(s.run[_i]>0 ? "  (in diesem Run +"+string(s.run[_i])+")" : "")+"\nPartikel geben Erfahrung und zaehlen dauerhaft fuer ihr Element.";
+        if(is_struct(bd)) {
+            body+="\n\n"+bd.name+": ";
+            if(!defs[_i].ready)body+="fuer dieses Element gibt es noch keine Version.";
+            else if(talent_big_owned(core,_i))body+=(talent_big_active(core)==_i ? "Version aktiv." : "Version erworben (am Knoten aktivieren).");
+            else {var reason=talent_big_block_reason(core,_i);body+="Version kostet "+string(bd.cost)+"."+(reason=="" ? " Am Knoten erwerben." : " "+reason+".");}
+        }
+    }
+    var w=min(320,_L.w*.3),tw=w-24,h=44+string_height_ext(body,18,tw),xx=clamp(p.x-w/2,8,_L.w-w-8),yy=clamp(p.y-p.r-h-14,8,_L.h-h-8);
+    spell_ui_panel(xx,yy,w,h,false);draw_set_color(s.seen[_i] ? element_color(_i,1) : make_color_rgb(110,118,130));draw_rectangle(xx,yy,xx+w,yy+h,true);
+    draw_set_halign(fa_left);draw_set_valign(fa_top);draw_text(xx+12,yy+10,title);
+    draw_set_color(c_white);draw_text_ext(xx+12,yy+34,body,18,tw);
+}
+/// Large node: centre a little above its grid cell so the row of elemental versions fits below it.
+function talent_big_pos(_L,_d) {
+    var gap_y=min((_L.tree_h-70)/4.15,_L.node*2.1);
+    return {x:_L.c_x+_L.tree_w*(_d.col+.5)/3,y:_L.g_y+50+_L.node*.6+_d.row*gap_y-_L.node*.2};
+}
+function talent_big_orb_pos(_L,_d,_k,_n) {var p=talent_big_pos(_L,_d);return {x:p.x+(_k-(_n-1)/2)*31,y:p.y+_L.node};}
+/// A large node is round and clearly bigger than the small ones; it glows in the colour of its active element.
+/// Below it: one small orb per elemental version (dark = not owned, coloured = owned, white ring = active).
+function talent_big_draw(_L,_d,_t) {
+    var p=talent_big_pos(_L,_d),r=_L.node*.64,act=talent_big_active(_d.id),reached=talent_big_reached(_d.id),els=talent_big_elements(),n=array_length(els);
+    var col=act>=0 ? element_color(act,1) : (reached ? make_color_rgb(214,190,140) : make_color_rgb(60,68,80));
+    var hover=global.talent_big_hover==_d.id && global.talent_big_hover_el<0;
+    if(act>=0){gpu_set_blendmode(bm_add);draw_set_color(element_color(act,1));draw_set_alpha(.2+.07*sin(_t*3));draw_circle(p.x,p.y,r*1.4,false);draw_set_alpha(.1);draw_circle(p.x,p.y,r*1.8,false);gpu_set_blendmode(bm_normal);draw_set_alpha(1);}
+    draw_set_color(merge_color(col,c_black,.5));draw_circle(p.x,p.y,r+5,false);
+    draw_set_color(col);draw_circle(p.x,p.y,r+3,false);
+    draw_set_color(make_color_rgb(12,16,24));draw_circle(p.x,p.y,r,false);
+    if(act>=0) {
+        // the orb: deep colour, a lighter crescent and the particle of the element turning inside
+        draw_set_color(element_color(act,0));draw_circle(p.x,p.y,r-3,false);
+        draw_set_alpha(.45);draw_set_color(element_color(act,1));draw_circle(p.x-r*.2,p.y-r*.22,r*.52,false);draw_set_alpha(1);
+        var spr=element_sprite(act,true);if(spr>=0)draw_sprite_ext(spr,floor(_t*8) mod 6,round(p.x),round(p.y)+2,2,2,0,c_white,1);
+    } else {
+        var ic=asset_get_index(_d.icon);
+        if(sprite_exists(ic))draw_sprite_stretched_ext(ic,0,p.x-r*.62,p.y-r*.62,r*1.24,r*1.24,reached ? make_color_rgb(196,196,204) : make_color_rgb(70,74,84),reached ? .95 : .8);
+    }
+    if(hover){draw_set_color(c_white);draw_set_alpha(.8);draw_circle(p.x,p.y,r+8,true);draw_set_alpha(1);}
+    for(var k=0;k<n;k++) {
+        var el=els[k],op=talent_big_orb_pos(_L,_d,k,n),own=talent_big_owned(_d.id,el),on=act==el;
+        var oh=global.talent_big_hover==_d.id && global.talent_big_hover_el==el,can=!own && talent_big_block_reason(_d.id,el)=="";
+        draw_set_color(on ? c_white : (own ? element_color(el,1) : (can ? merge_color(make_color_rgb(242,206,120),c_white,.2+.2*sin(_t*5)) : make_color_rgb(54,62,74))));draw_circle(op.x,op.y,12,false);
+        draw_set_color(own ? element_color(el,0) : make_color_rgb(14,18,26));draw_circle(op.x,op.y,10,false);
+        var es=element_sprite(el,false);
+        if(es>=0)draw_sprite_ext(es,own ? (floor(_t*8) mod 6) : 0,round(op.x),round(op.y)+1,1,1,0,own ? c_white : make_color_rgb(104,110,122),own ? 1 : .8);
+        if(oh){draw_set_color(c_white);draw_set_alpha(.85);draw_circle(op.x,op.y,15,true);draw_set_alpha(1);}
+    }
+}
+/// Tooltip of a large node (_el -1) or of one elemental version.
+function talent_big_tooltip_draw(_L,_d,_el) {
+    if(!is_struct(_d))return;
+    var p=talent_big_pos(_L,_d),title=_d.name,sub="Grosser Knoten",body="",col=make_color_rgb(214,190,140);
+    if(_el<0) {
+        var act=talent_big_active(_d.id);
+        body=_d.desc+"\n\n"+(act>=0 ? "Aktiv: "+weapon_element_def(act).title+" ("+element_name(act)+")" : "Keine Version aktiv.");
+        if(!talent_big_reached(_d.id)){body+="\n\nVoraussetzungen:";for(var i=0;i<array_length(_d.req);i++){var r=_d.req[i],src=talent_find(r[0]);body+="\n"+(talent_rank(r[0])>=r[1] ? "[x] " : "[ ] ")+src.name+" Rang "+string(r[1]);}}
+        else body+="\n\nDie Kugeln darunter sind die Elementarversionen: einmal mit Partikeln des Elements erwerben, danach frei wechseln.";
+        if(act>=0)col=element_color(act,1);
+    } else {
+        var wd=weapon_element_def(_el),own=talent_big_owned(_d.id,_el);
+        title=is_struct(wd) ? wd.title : element_name(_el);sub=element_name(_el)+"-Version | "+_d.name;col=element_color(_el,1);
+        body=(is_struct(wd) ? wd.desc : "")+"\n\n";
+        if(own)body+=talent_big_active(_d.id)==_el ? "Aktiv. Linksklick: abschalten." : "Erworben. Linksklick: aktivieren (kostenlos, sofort).";
+        else {var reason=talent_big_block_reason(_d.id,_el);body+="Kosten: "+string(_d.cost)+" "+element_name(_el)+"-Partikel (Bestand: "+string(element_stock(_el))+")\n"+(reason=="" ? "Linksklick: dauerhaft erwerben" : reason);}
+    }
+    var w=min(330,_L.w*.32),tw=w-24,h=62+string_height_ext(body,18,tw);
+    var xx=clamp(p.x-_L.node-w,8,_L.w-w-8),yy=clamp(p.y-h*.6,8,_L.h-h-8);
+    spell_ui_panel(xx,yy,w,h,false);draw_set_color(col);draw_rectangle(xx,yy,xx+w,yy+h,true);
+    draw_text(xx+12,yy+10,title);draw_set_color(make_color_rgb(170,182,196));
+    draw_text_transformed(xx+12,yy+32,sub,.82,.82,0);
+    draw_set_color(c_white);draw_text_ext(xx+12,yy+54,body,18,tw);
 }
 function talent_menu_draw() {
     var L=talent_menu_layout(),t=current_time/1000;
@@ -310,6 +527,18 @@ function talent_menu_draw() {
         }
     }
     for(var i=0;i<array_length(defs);i++){var d=defs[i];if(talent_applies(d))talent_node_draw(L,d,t);}
+    talent_orbs_draw(L,t);
+    // large nodes: connection from the requirement, then the node with its elemental versions
+    var bigs=talent_big_definitions();
+    for(var i=0;i<array_length(bigs);i++) {
+        var bd=bigs[i];if(!talent_applies(bd))continue;var bp=talent_big_pos(L,bd);
+        for(var rq=0;rq<array_length(bd.req);rq++) {
+            var bsrc=talent_find(bd.req[rq][0]);if(!is_struct(bsrc))continue;var ba=talent_node_pos(L,bsrc),bok=talent_rank(bsrc.id)>=bd.req[rq][1] || talent_big_reached(bd.id);
+            draw_set_color(bok ? make_color_rgb(214,190,140) : make_color_rgb(52,60,72));draw_set_alpha(bok ? .9 : .7);
+            draw_line_width(ba.x,ba.y+L.node*.5,bp.x,bp.y-L.node*.66,bok ? 3 : 2);draw_set_alpha(1);
+        }
+        talent_big_draw(L,bd,t);
+    }
     // Close button and footer
     spell_ui_panel(L.close_x,L.close_y,L.close_w,L.close_h,point_in_rectangle(device_mouse_x_to_gui(0),device_mouse_y_to_gui(0),L.close_x,L.close_y,L.close_x+L.close_w,L.close_y+L.close_h));
     draw_set_halign(fa_center);draw_set_valign(fa_middle);draw_set_color(c_white);draw_text(L.close_x+L.close_w/2,L.close_y+L.close_h/2,"Zurueck  [T / Esc]");
@@ -317,7 +546,9 @@ function talent_menu_draw() {
     var cfg=talent_config();
     draw_text_transformed(L.margin,L.close_y+L.close_h/2,"Talentpunkte: ab Stufe "+string(cfg.first_point_level)+" alle "+string(cfg.level_interval)+" Stufen und je Hauptboss. Linksklick investiert."+(talent_persistent() ? " Dauerhaft bleiben nur Talente aus Hauptboss-Punkten. [R] zuruecksetzen." : " [R] zuruecksetzen."),.8,.8,0);
     draw_set_valign(fa_top);
-    if(global.talent_hover!="")talent_tooltip_draw(L,talent_find(global.talent_hover));
+    if(variable_global_exists("talent_big_hover") && global.talent_big_hover!="")talent_big_tooltip_draw(L,talent_big_find(global.talent_big_hover),global.talent_big_hover_el);
+    else if(variable_global_exists("talent_orb_hover") && global.talent_orb_hover>=0)talent_orb_tooltip_draw(L,global.talent_orb_hover);
+    else if(global.talent_hover!="")talent_tooltip_draw(L,talent_find(global.talent_hover));
     else equipment_tooltip_draw(L);
     draw_set_alpha(1);draw_set_color(c_white);draw_set_halign(fa_left);draw_set_valign(fa_top);
 }

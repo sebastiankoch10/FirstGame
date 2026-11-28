@@ -1,62 +1,49 @@
 {
- "date": "2026-11-28 09:14",
- "commit": "81fcabbd",
+ "date": "2026-11-28 11:29",
+ "commit": "11132e9b",
  "tier": 3,
  "dirty": true,
  "results": [
   {
-   "suite": "world",
-   "status": "PASS",
-   "seconds": 326,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-world.log",
-   "checks": 75.0
-  },
-  {
-   "suite": "level",
-   "status": "PASS",
-   "seconds": 347,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-level.log",
-   "checks": 198.0
-  },
-  {
-   "suite": "boss",
-   "status": "PASS",
-   "seconds": 786,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-boss.log",
-   "checks": 190.0
-  },
-  {
    "suite": "regression",
    "status": "PASS",
-   "seconds": 183,
+   "seconds": 235,
    "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-regression.log",
    "checks": 811.0
   },
   {
-   "suite": "feature",
-   "status": "PASS",
-   "seconds": 238,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-feature.log",
-   "checks": 219.0
-  },
-  {
    "suite": "classes",
    "status": "PASS",
-   "seconds": 155,
+   "seconds": 294,
    "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-classes.log",
    "checks": 151.0
   },
   {
-   "suite": "static",
+   "suite": "level",
    "status": "PASS",
-   "seconds": 153,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-static.log"
+   "seconds": 377,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-level.log",
+   "checks": 198.0
   },
   {
-   "suite": "anchors",
+   "suite": "world",
    "status": "PASS",
-   "seconds": 0,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-anchors.log"
+   "seconds": 385,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-world.log",
+   "checks": 75.0
+  },
+  {
+   "suite": "boss",
+   "status": "PASS",
+   "seconds": 908,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-boss.log",
+   "checks": 199.0
+  },
+  {
+   "suite": "static",
+   "status": "PASS",
+   "seconds": 185,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-static.log"
   }
  ]
 }

@@ -1,6 +1,6 @@
 ---
 tags: [system, effekte]
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 # Licht, Wetter & Effekte
 
@@ -37,6 +37,8 @@ Verstärkbares Weltlicht, Wetter, Atmosphäre je Level, Kampf-Feedback, Zauber- 
   - Gegnerwarnungen und Gefahrenflächen zeichnet [[Telegraphs & Gefahrenflächen]] (`scripts/hazard_fx`).
   - `light_flash` (starker kurzer Lichtblitz, Glanz, Anhebung der Umgebung; Einstellung `blitze`; Glanzstärke als optionaler Parameter, eigene Zauber 0,25–0,3) neben `light_pulse`.
   - Aufladelicht am Drachenmaul in `atmosphere_draw`.
+
+- **Elementarpartikel und Zerfall (seit 28.11., `scripts/fx_world`):** `fx_enemy_death(_e, Element)` mit drei Körpertypen (`fx_death_style`) und Glut, die sich am Partikel sammelt; `fx_boss_dissolve` (große Entladung, Fragmente, aufsteigende Glut in den Elementen des Bosses); Glitzern, Magnetspur und Aufsammelfunken in der Farbe des Elements. Budgets wie bisher (`fxp_n`, Obergrenze je Bild). [[Elemente]]
 
 ## Abhängigkeiten
 [[Zauber & Passiva]] · [[Bosse]] · [[Level & Welten]] · [[Klassen & Startwaffen]] · [[Rendering & Pixelraster]] · [[Speichern & Einstellungen]]

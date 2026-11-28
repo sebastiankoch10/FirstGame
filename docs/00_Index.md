@@ -43,6 +43,7 @@ Momentaufnahme des ganzen Kanons als ein Text: [[Designphilosophie_2026-11-25]] 
 - [[Zauber & Passiva]]
 - [[Progression & Level-up]]
 - [[Talente]]
+- [[Elemente]]
 - [[Ausrüstung]]
 - [[Charaktergrafik & Ausrüstungs-Layer]]
 

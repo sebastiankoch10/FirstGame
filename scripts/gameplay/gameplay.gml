@@ -111,7 +111,7 @@ function player_receive_damage(_pl,_amount,_height="ground") {
     _pl.hud_damage_hold=0.25; _pl.hud_hit_flash=0.2;
     // Ordinary hits do not grant global invulnerability; attackers own their cooldown.
     if(_pl.hp<=0 && talent_last_stand(_pl)) return true;
-    if(_pl.hp<=0) {_pl.death_time=current_time;fg_audio_stop_effects(); fg_sfx("game_over"); fg_music_set("none"); global.game_over=true; global.game_paused=true; global._pause_index=0;}
+    if(_pl.hp<=0) {_pl.death_time=current_time;fg_audio_stop_effects(); fg_sfx("game_over"); fg_music_set("none"); element_save(); global.game_over=true; global.game_paused=true; global._pause_index=0;}
     return true;
 }
 function effect_add(_x,_y,_radius,_color,_life,_style="") {
@@ -287,6 +287,7 @@ function round_menu_activate(_choice) {
     else round_end_to_title();
 }
 function round_end_to_title() {
+    element_save(); // elemental stock collected in this run (real game only; test sessions never write)
     boss_test_end();review_end();
     fg_sfx("ui_back");
     instance_activate_all(); reset_round(); global.round_active=false; room_goto(RoomMenu);

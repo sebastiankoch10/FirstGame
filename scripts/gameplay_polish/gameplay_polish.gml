@@ -24,16 +24,19 @@ function movement_step(_pl,_dt,_moving,_direction,_move_amount,_jump_press,_dodg
         }
     }
     if(_pl.dodge_timer>0) {
-        _pl.x+=lengthdir_x(510*dt,_pl.dodge_direction);_pl.y+=lengthdir_y(510*dt,_pl.dodge_direction);
+        // movement talents (28.11.): the roll covers a little more ground in the same time, it is not stretched in time
+        var roll_speed=510*(1+talent_stat("dodge_pct"));
+        _pl.x+=lengthdir_x(roll_speed*dt,_pl.dodge_direction);_pl.y+=lengthdir_y(roll_speed*dt,_pl.dodge_direction);
         _pl.dodge_timer=max(0,_pl.dodge_timer-dt);_pl.dodge_elapsed+=dt;
-        if(_pl.dodge_timer<=0) _pl.mobility_cooldown=max(_pl.mobility_cooldown,cfg.landing_recovery);
+        if(_pl.dodge_timer<=0) _pl.mobility_cooldown=max(_pl.mobility_cooldown,cfg.landing_recovery*(1-talent_stat("land_pct")));
     } else if(_pl.motion_state==player_motion_state.grounded) {
         if(_moving) {_pl.x+=lengthdir_x(_move_amount*60*dt,_direction);_pl.y+=lengthdir_y(_move_amount*60*dt,_direction);}
     } else if(_pl.motion_state==player_motion_state.rising || _pl.motion_state==player_motion_state.falling) {
         var input_time=_pl.jump_time;
         _pl.jump_time+=dt;_pl.jump_elapsed=_pl.jump_time*60;
         if(_moving) _pl.jump_direction=_direction;
-        _pl.x+=lengthdir_x(_pl.moveSpeed*1.25*60*dt,_pl.jump_direction);_pl.y+=lengthdir_y(_pl.moveSpeed*1.25*60*dt,_pl.jump_direction);
+        var leap_speed=_pl.moveSpeed*1.25*(1+talent_stat("jump_pct")); // movement talents: wider jump, same duration and height
+        _pl.x+=lengthdir_x(leap_speed*60*dt,_pl.jump_direction);_pl.y+=lengthdir_y(leap_speed*60*dt,_pl.jump_direction);
         var progress=clamp(_pl.jump_time/cfg.jump_duration,0,1);
         _pl.jump_height=4*cfg.jump_height*progress*(1-progress);
         _pl.motion_state=progress<0.5 ? player_motion_state.rising : player_motion_state.falling;
@@ -46,7 +49,7 @@ function movement_step(_pl,_dt,_moving,_direction,_move_amount,_jump_press,_dodg
         }
         if(progress>=1) {
             _pl.jump_height=0;_pl.jump_time=0;_pl.motion_state=player_motion_state.grounded;
-            _pl.mobility_cooldown=cfg.landing_recovery;
+            _pl.mobility_cooldown=cfg.landing_recovery*(1-talent_stat("land_pct"));
         }
     } else if(_pl.motion_state==player_motion_state.diving) {
         _pl.dive_time+=dt;

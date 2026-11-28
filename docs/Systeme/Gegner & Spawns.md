@@ -1,11 +1,11 @@
 ---
 tags: [system, gegner]
-updated: 2026-11-26
+updated: 2026-11-28
 ---
 # Gegner & Spawns
 
 ## Zweck
-Normale Gegner, Bevölkerungssteuerung und Tod (Münze, Ausrüstungs-Drop).
+Normale Gegner, Bevölkerungssteuerung und Tod (Elementarpartikel, Ausrüstungs-Drop).
 
 ## Wichtige Dateien
 - `objects/ObjectMonster`: Tod, Brennen, Schritt. `Room1` nutzt `master_skeleton`, die anderen Level `lvl_kind`.
@@ -24,6 +24,8 @@ Normale Gegner, Bevölkerungssteuerung und Tod (Münze, Ausrüstungs-Drop).
 - **Bewegungsidentität** (seit 26.11., Schalter `#macro ENEMY_MOTION_ENABLED`): `enemy_motion_profile` und `enemy_motion_offset` (`scripts/level_worlds`), ganzpixelige Versätze je Art mit Ausholen und Vorstoß. Wird in `enemy_draw` und `elite_outline_draw` angewendet (`motion_dx`, `motion_dy`).
 
 - **Wald-Skelette (seit 26.11.):** Bewegungsprofile je Rolle (`forest_warrior` steif-ruckig, `forest_scout` schnell und vorgebeugt, `forest_guard` schwer), Ausholen und Vorstoß im Schlagfenster 0,20–0,36 s, Klappern mit Rückstoß bei Treffern, kurzes Knochenrasseln im Stand. Die Laufanimation läuft je Rolle mit 13, 10 bzw. 7,5 Bildern/s (`master_skeleton_step`). Verhalten und Werte unverändert.
+
+- **Tod seit 28.11.:** Der Gegner hinterlässt einen Elementarpartikel und zerfällt in dessen Element (`fx_enemy_death(id, Element)` in `scripts/fx_world`). Drei Körpertypen (`fx_death_style`): Knochen, Rüstung und Stein zerbrechen in fallende Pixel; weiche Körper (Kriecher, Pilz) platzen zu einer Wolke; Geister entladen sich in Streifen. Details: [[Elemente]].
 
 ## Abhängigkeiten
 [[Level & Welten]] · [[Progression & Level-up]] · [[Ausrüstung]] · [[Bosse]] (Brut, Zwillings-Akteur)

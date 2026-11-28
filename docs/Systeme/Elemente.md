@@ -1,0 +1,42 @@
+---
+tags: [system, elemente, progression]
+updated: 2026-11-28
+---
+# Elemente
+
+## Zweck
+Elementarpartikel ersetzen seit 28.11. die Münzen: Ein Partikel gibt beim Aufsammeln Erfahrung für den Run (wie vorher die Münze) **und** zählt dauerhaft für sein Element. Der Bestand schaltet nur Elementarversionen großer Talentknoten frei ([[Talente]]); die aktive Version verändert den Auto-Hit der Klasse. Soll: [[Progression & Builds]], Abschnitt „Elementarsystem“.
+
+## Wichtige Dateien
+- `scripts/elements/elements.gml`:
+  - Daten: `element_definitions` (Feuer, Eis, Blitz, Wind, Erde, Licht, Dunkelheit; `ready` = hat schon Versionen: die ersten drei), `element_config` (Speicherdatei, Bossmengen, Testbestand).
+  - Zustand `global.elem` (`element_state`): `total` (dauerhafter Bestand), `run` (in diesem Run gesammelt), `seen` (entdeckt), `owned` und `active` (Versionen großer Knoten).
+  - Drops: `element_roll` (Element nach den Gewichten des Levels, eigener Zufallsgenerator), `element_drop`, `element_coin_setup`, `element_boss_elements`, `element_boss_burst`.
+  - Aufsammeln: `element_collect`; Ausgeben: `element_spend` (nur durch `talent_big_buy`).
+  - Speichern: `element_save`, `element_load`, `element_persistent` (Regel wie bei den Talenten); Anzeige: `element_hud_draw`.
+- `objects/ObjectCoin`: bleibt technisch das Pickup (Culling, Magnet, Telemetrie unverändert). `Create_0` macht daraus einen Partikel (`element`, `elem_value`, `elem_big`, Sprite `spr_elem_<id>`); `Step_0` fliegt Boss-Partikel im Bogen aus (`burst_time`); `Collision_ObjectPlayer` bucht Erfahrung (`coin_value`) und Element.
+- `objects/ObjectMonster/Step_0`: Der Partikel entsteht vor dem Todeseffekt, damit der Körper in das Element seines Partikels zerfällt.
+- `scripts/level_worlds`: Feld `elements` je Level (Gewichte der dominanten Elemente). Wald: Feuer 45, Blitz 35, Eis 20; Sumpf: Blitz 50, Eis 30, Feuer 20; Aschenfrost: Eis 50, Feuer 40, Blitz 10.
+- `scripts/weapon_elements/weapon_elements.gml`: Elementarversionen des Waffenkerns (`weapon_element_definitions`, `weapon_element`, `weapon_element_apply`, `weapon_element_hit`, `weapon_element_vfx`).
+  - **Glutkern (Feuer):** +50 % Schaden, −22 % Tempo; Treffer entzünden, jeder vierte Treffer explodiert (Radius 72, 60 %), höchstens alle 0,35 s.
+  - **Frostkern (Eis):** −10 % Schaden; Treffer unterkühlen, der dritte friert 1,2 s ein (danach 3,5 s kein erneutes Einfrieren), ein Treffer auf Gefrorene zersplittert sie mit doppeltem Schaden. Bosse werden nur leicht verlangsamt, nie eingefroren.
+  - **Sturmkern (Blitz):** +8 % Tempo, −20 % Schaden; ein Treffer springt auf bis zu zwei weitere Gegner im Umkreis von 150 px über (55 % und 35 %), höchstens eine Kette alle 0,12 s.
+  - Die Mindestabstände (`blast_gap`, `arc_gap`) gibt es, weil Mehrfachtreffer (Pfeilsalven, Schwerthiebe durch eine Gruppe) sonst bei jedem Einzeltreffer auslösen und das Bild unter Blitzen und Schadenszahlen begraben (Hordenaufnahme 28.11.).
+  - Einhängepunkte: `talent_equipment_apply` (Tempo, Schaden), `apply_attack_damage` für Waffentreffer (Zauber-ID 0), `master_slash_draw` und `fx_projectile_trail` (Farbe der Waffe).
+- Grafik: `tests/tools/art/build_elements.py` erzeugt je Element ein kleines (16 px) und ein großes (28 px) Sprite mit 6 Bildern, jedes mit eigener Silhouette und Bewegung (Flamme, Kristall, Blitz, Sichel, Stein, Stern, Kugel).
+- Effekte in `scripts/fx_world`: `fx_enemy_death` (Zerfall nach Körpertyp, `fx_death_style`), `fx_boss_dissolve`, Glitzern, Magnetspur und Aufsammeln in der Farbe des Elements.
+
+## Regeln
+- **Ein Pickup, zwei Wirkungen:** Erfahrung wie die Münze (XP-Kurve unverändert) plus Elementarbestand. Ein normaler Gegner hinterlässt genau einen Partikel im Wert 1.
+- **Bosse:** Miniboss 10 große Partikel im Wert 6, Hauptboss 24 im Wert 10, ohne zusätzliche Erfahrung (die Bossbelohnung bleibt, wie sie war). Elemente nach Boss: Drache Feuer, Zwillingshexen Feuer und Eis, Runenwächter Blitz, sonst die Elemente des Levels.
+- **Dauerhaft:** Bestand, entdeckte Elemente, erworbene und aktive Versionen stehen in `firstgame_elements.ini` ([[Speichern & Einstellungen]]); gespeichert wird beim Kauf, beim Wechsel, bei Spielende und sonst alle 20 s, solange Partikel hereinkommen.
+- **Testmodus und Review:** lesen und schreiben den echten Stand nie; sie starten mit 5.000 Partikeln je verfügbarem Element, damit sich alle Versionen ausprobieren lassen.
+  - `element_load` kennt drei Sitzungsarten (`loaded`: `save` echtes Spiel, `dev` Testmodus und Review, `none` umbenannte Test- und Simulationsbuilds). Beim Wechsel der Art wird der Zustand neu aufgebaut; `element_save` schreibt nur einen Zustand, der aus der Datei geladen wurde. So gelangt der Testbestand nie in den echten Stand (geprüft in der Feature-Suite).
+
+## Abhängigkeiten
+[[Talente]] (große Knoten) · [[Progression & Level-up]] (Erfahrung, Magnet, Culling) · [[Klassen & Startwaffen]] (Auto-Hit) · [[Gegner & Spawns]] · [[Bosse]] · [[Level & Welten]] · [[Licht, Wetter & Effekte]] · [[UI, HUD & Menüs]]
+
+## Bekannte Probleme
+- Alle Zahlen (Kosten 500 je Version, Bossmengen, Werte der drei Kerne) sind neue, ungetestete Designwerte; die Bot-Simulationen kennen das System noch nicht.
+- Wind, Erde, Licht und Dunkelheit haben Daten und Grafik, aber noch keine Versionen und fallen nirgends.
+- Das Pickup heißt im Code weiter `ObjectCoin` und die Erfahrung `global.coins`; umbenannt wurde nichts, weil Tests, Telemetrie und Simulationen daran hängen.

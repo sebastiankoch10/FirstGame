@@ -1,6 +1,6 @@
 ---
 tags: [system, qa]
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 # Tests & QA
 
@@ -101,7 +101,9 @@ Native GameMaker-Tests in isolierten Kopien unter `%LOCALAPPDATA%\FirstGame-Test
 
 - **Suite `world` (seit 27.11.):** `python tests/tools/run_native_harness.py world`, Harness `tests/world_harness.gml` (Präfix `wp`), feste Bildzeit, 74 Prüfungen in sieben Fällen (offen, vorwärts, zurück, Zickzack, stehen, Seed, Last). Wächter in jedem Bild: nichts entsteht im Bild, keine sichtbare Zelle wird blockiert, keine blockierte Randzelle ohne Dickicht, Tor erreichbar, jeder Treffer aus einem angekündigten Dornenausbruch. Der Übergang läuft im Zeitraffer (`global.dwp_time_scale`), Vorwarnzeiten und Spielertempo bleiben echt.
   - Aufnahme: `python tests/tools/record_scene.py world --minute 8` (Zeitfaktor; `--ability 1` verweilt, bis das Tal eng ist).
-  - Die Level-Suite prüft den Zeitplan je Level (`boss_spawn_times`; Wald 10/20/30) und schaltet dafür den Weltverlauf ab (`global.dwp_disabled`).
+  - Die Level-Suite prüft den Zeitplan je Level (`boss_spawn_times`: Minibosse 5/15/25, Hauptbosse 10/20/30 mit 3/6/9 Fähigkeiten) und schaltet dafür den Weltverlauf ab (`global.dwp_disabled`).
+- **Seit 28.11.:** Feature-Suite Stufe 12 (Elementarpartikel, große Knoten, Speichern, Glut/Frost/Sturm, Bewegungstalente; 354 Prüfungen gesamt); Boss-Suite mit Ankerprüfungen (Strahlursprung = Feuermaul in jedem Bild, folgt Körper und Kopf; 199 Prüfungen) und mit dem dritten Hauptboss (Minute 30) als Standardfall; Recorder-Option `--element 0|1|2` für den elementaren Waffenkern.
+  - `qa.py` mit umgeleiteter Ausgabe: `PYTHONIOENCODING=utf-8` setzen.
 
 ## Abhängigkeiten
 Alle Systeme, besonders [[Bosse]] · [[Talente]] · [[Ausrüstung]] · [[Level & Welten]] · [[Klassen & Startwaffen]]

@@ -230,3 +230,9 @@ Jeder Baustein für sich ist unscheinbar. Erst zusammen und zur selben Zeit wirk
 - **Jedes Element ist auf einen Blick erkennbar:** eigene Farbe, eigene Partikelform und Bewegung, eigene Einsammelanimation. Partikel wirken magisch und wertvoll.
 - **Keine Überladung:** nie alle Elemente gleichzeitig in Mengen; je Gebiet dominieren ein bis drei ([[Progression & Builds]]).
 - **Bosse zerfallen eindrucksvoller:** große Entladung, deutlich mehr und größere Fragmente, die sich am Boden verteilen. Die Belohnung passt zur Identität des Bosses und zeigt sichtbar Fortschritt in der Elementarprogression.
+
+**IMPLEMENTED (28.11.)**
+- Sieben Partikel mit eigener Silhouette und Bewegung: Flamme (züngelt), Kristall (Glanz wandert), Blitz (springt), Sichel (dreht sich), Stein (Funkeln wandert), Stern (pulsiert), Kugel (Kern treibt). Dunkler Rand und heller Kern halten sie auf jedem Boden lesbar.
+- Zerfall nach Körpertyp in der Farbe des Partikels; die Glut sammelt sich sichtbar am Partikel. Der tödliche Treffer (Brand, Kälte, Schock) färbt nur noch den Blitz.
+- Bosse: große Entladung mit Lichtblitz, Fragmente und aufsteigende Glut in ihren Elementen, dazu 10 bzw. 24 große Partikel, die im Bogen herausfliegen.
+- Nicht umgesetzt: eigene Klänge je Element (heute der Münzklang), handgezeichnete Zerfallsanimationen je Gegnerart.

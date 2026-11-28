@@ -325,7 +325,7 @@ function dwp_on_boss_defeated(_b) {
 function dwp_level_complete() {
     var s=global.dwp;s.phase="done";
     global.level_complete=true;fg_audio_stop_effects();fg_sfx("level_up");fg_music_set("none");
-    global.game_over=true;global.game_paused=true;global._pause_index=0;
+    element_save();global.game_over=true;global.game_paused=true;global._pause_index=0;
     show_debug_message("DWP_COMPLETE "+json_stringify({t:round(global.round_seconds),kills:global.run_kills,bosses:global.run_boss_kills}));
 }
 /// Main step (from boss_world_step, so pause, game over and the combat time step are shared).

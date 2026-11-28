@@ -123,13 +123,13 @@ Status: DESIGN (beschlossen) → PLANNED (vorgesehen) → IMPLEMENTED (umgesetzt
 |---|---|---|
 | Ü1 | Bestandsaufnahme, Designentscheidungen, Plan | erledigt 28.11. |
 | Ü2 | Boss-Zeitplan für alle Level (Minibosse 5/15/25, Hauptbosse 10/20/30), Freischaltung 3/6/9 nach Begegnung, dritter Miniboss, Einbindung in den Weltverlauf des Walds | **TESTED 28.11.** (Suiten `level`, `world`, `boss`, `regression`). Drei Minibosse mit eigenem Angriffssatz und abgeleiteten Modellen; ihr Kampfablauf selbst ist nur über Spawn und Zeitplan geprüft, nicht ausgespielt. Offen: eigene Miniboss-Grafik (9), Leben der Minibosse (neue Designwerte), Talentpunkte für Minibosse (heute 0). |
-| Ü3 | Bossattacken: Ursprung am Körper (Anker), Tempo einzelner Attacken, dichtere Strahlen | **IMPLEMENTED 28.11.** ([[Boss-Design]] H3): Anker für Drachenstrahl und Giftatem, gekürzte Vorläufe und Pausen, dichterer Feuerstrahl. |
-| Ü4 | Elementarpartikel statt Münzen (XP und Element), Zerfall der Gegner, Bossbelohnung | PLANNED |
-| Ü5 | Dauerhafter Elementarstand, große Talentknoten mit Elementarversionen (Besitz und aktive Version) | PLANNED |
-| Ü6 | Elementare Auto-Hits: Feuer, Eis, Blitz je Klasse | PLANNED |
+| Ü3 | Bossattacken: Ursprung am Körper (Anker), Tempo einzelner Attacken, dichtere Strahlen | **TESTED 28.11.** ([[Boss-Design]] H3; Boss-Suite 199 mit Orakel und Ankerprüfungen): Anker für Drachenstrahl und Giftatem, gekürzte Vorläufe und Pausen, dichterer Feuerstrahl. Spielgefühl der neuen Zeiten offen. |
+| Ü4 | Elementarpartikel statt Münzen (XP und Element), Zerfall der Gegner, Bossbelohnung | **TESTED 28.11.** ([[Elemente]]; Feature-Suite Stufe 12, Regression) |
+| Ü5 | Dauerhafter Elementarstand, große Talentknoten mit Elementarversionen (Besitz und aktive Version) | **TESTED 28.11.** ([[Talente]]; Kauf, Besitz, Wechsel, Speichern) |
+| Ü6 | Elementare Auto-Hits: Feuer, Eis, Blitz je Klasse | **TESTED 28.11.** ([[Elemente]]): eine gemeinsame Mechanik je Element für alle drei Klassen; Wirkung geprüft, Balance nicht |
 | Ü7 | Drei aktive Fähigkeiten per Taste; Passiva neu (Heilung, Schilde, Kontrolle) | PLANNED |
-| Ü8 | Begleiter, Bewegungstalente | PLANNED |
-| Ü9 | Charaktermenü mit Elementarkugeln | PLANNED |
+| Ü8 | Begleiter, Bewegungstalente | Bewegungstalente **TESTED 28.11.** ([[Talente]]); Begleiter PLANNED (gehören zu den neuen Passiva, Ü7) |
+| Ü9 | Charaktermenü mit Elementarkugeln | **IMPLEMENTED 28.11.** ([[Talente]]); nur als Bildschirmfoto gesichtet, Klicks am großen Knoten nicht automatisch geprüft |
 | Ü10 | Balancing und umfassende QA einschließlich Bots | PLANNED |
 
 ### Offene Fragen

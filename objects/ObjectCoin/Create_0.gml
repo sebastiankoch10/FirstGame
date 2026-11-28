@@ -10,3 +10,8 @@ speed=0;hspeed=0;vspeed=0;depth=-y; // the step only updates the depth while the
 magnetized=false;coin_collected=false;
 
 magnet_generation=0;magnet_velocity=0;
+
+// Elemental particle (order 28.11.): the pickup gives experience (coin_value) and counts for its element.
+// The technical name stays ObjectCoin. Bosses re-run element_coin_setup for large particles of their element.
+burst_time=0;burst_age=0;burst_x0=x;burst_y0=y;burst_x1=x;burst_y1=y;
+element_coin_setup(id,element_roll());

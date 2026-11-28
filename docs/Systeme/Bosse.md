@@ -39,6 +39,8 @@ updated: 2026-11-28
   - Feueratem als Strom mit Aufladung und Ausholbewegung (`dragon_parts_breath_offset`).
   - Details: [[Telegraphs & Gefahrenflächen]], Regeln [[Boss-Design]] A2/A3.
 
+- **Bossbelohnung seit 28.11.:** `boss_reward_once` ruft `element_boss_burst`: Der Boss zerfällt in große Elementarpartikel, die im Bogen herausfliegen und eingesammelt werden ([[Elemente]]). Truhe, Magnetkugel, Talentpunkt und Ausrüstung bleiben.
+
 ## Abhängigkeiten
 [[Boss-Testmodus]] · [[Spieler & Bewegung]] · [[Licht, Wetter & Effekte]] · [[Ausrüstung]] · [[Talente]]
 

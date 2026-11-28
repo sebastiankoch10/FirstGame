@@ -1,4 +1,11 @@
 if(global.game_paused || !instance_exists(ObjectPlayer)) exit;
+if(burst_time>0) { // boss burst: the particle flies out in an arc and settles; it cannot be collected on the way
+    burst_age+=min(0.05,max(0,delta_time/1000000));
+    var bp=clamp(burst_age/burst_time,0,1),be=1-(1-bp)*(1-bp);
+    x=lerp(burst_x0,burst_x1,be);y=lerp(burst_y0,burst_y1,be)-sin(bp*pi)*46;depth=-burst_y1;
+    if(bp>=1){burst_time=0;x=burst_x1;y=burst_y1;depth=-y;}
+    exit;
+}
 // Fast path (perf 27.11.): a coin that is not pulled and lies outside the pickup square cannot move or be collected
 // this frame, exactly as in the full test below (dist > radius >= 16); speed and depth stay as set when it last moved.
 var pr=max(16,ObjectPlayer.pickup_radius);
