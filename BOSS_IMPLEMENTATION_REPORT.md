@@ -1,5 +1,7 @@
 # Automatische Zauber, HUD und Boss-Framework – Abschlussbericht
 
+> **ALTER BERICHT – NICHT AKTUELL.** Letzte Änderung 24.11.2026. Regeln, Zahlen und Abläufe können überholt sein; im Zweifel gilt der Code. Aktueller Stand: [docs/HANDOFF.md](docs/HANDOFF.md). Verbindliches Design: [docs/Design/](docs/Design/Leitbild.md). Systeme: [docs/00_Index.md](docs/00_Index.md). Bosse: [docs/Systeme/Bosskatalog.md](docs/Systeme/Bosskatalog.md).
+
 Aktueller Grafik-, Boss-, Kontakt- und XP-Stand: [ATMOSPHERE_REPORT.md](ATMOSPHERE_REPORT.md). Ältere abweichende Balancewerte unten sind historisch.
 > Audio wurde anschließend ergänzt. Aktueller Audio-Stand, Build und Testgrenzen: [Audio/README.md](Audio/README.md).
 

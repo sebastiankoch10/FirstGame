@@ -110,7 +110,7 @@ Soll und Begründungen stehen in den Fachdokumenten ([[Progression & Builds]], [
 | Gegnertod | Todeseffekte aus `fx_world` (27.11.), für alle Gegner ähnlich | Zerfall je Körperform und Element |
 | Talente | 9 allgemeine und 8 je Klasse im 3×4-Raster; dauerhaft je Klasse (`firstgame_talents.ini`); keine Knotengrößen, keine Elemente | große Knoten und Elementarstand ergänzen |
 | Auto-Hits | Zeitachsen (`attack_timeline`), Werte über `talent_stat` | Elementarversionen hängen sich an diese Hooks |
-| Zauber | 18 aktive (automatisch) und 18 passive, je 6 Plätze; Passiva erhöhen überwiegend Werte | drei per Taste; Passiva neu fassen |
+| Zauber | 18 aktive (automatisch) und 18 passive, je 6 Plätze; Passiva erhöhen überwiegend Werte | drei, automatisch ausgelöst (per Taste am 28.11. umgesetzt und nach dem ersten Spieltest zurückgenommen); Passiva neu fassen |
 | Bewegung | Sprung, Slide, Ausweichrolle; ein Talent („Zweiter Atem“) | weitere Bewegungstalente |
 | Speichern | kein Spielstand; nur Talente je Klasse und Einstellungen | Elementarstand dauerhaft speichern |
 | Tests | Suiten `regression`, `feature`, `boss`, `level`, `classes`, `visual`, `world`, `docs`; Bots und Regression setzen 6+6 automatische Zauber voraus | Suiten und Bots mit jedem Schritt anpassen |
@@ -132,5 +132,27 @@ Status: DESIGN (beschlossen) → PLANNED (vorgesehen) → IMPLEMENTED (umgesetzt
 | Ü9 | Charaktermenü mit Elementarkugeln | **IMPLEMENTED 28.11.** ([[Talente]]); nur als Bildschirmfoto gesichtet, Klicks am großen Knoten nicht automatisch geprüft |
 | Ü10 | Balancing und umfassende QA einschließlich Bots | PLANNED |
 
+### Nach dem ersten Spieltest (Nutzerauftrag 28.11.2026, zweiter Auftrag des Tages)
+| Schritt | Inhalt | Status |
+|---|---|---|
+| S1 | Flüssiges Spiel: messen, Ursache, beheben | **Teilweise.** Gemessen: Die Überarbeitung hat nichts verlangsamt (Horde vorher 17,4 ms je Bild, danach 17,1 ms); die Bildtaktung ist in mittlerer Last in Ordnung (16,67 ms, Streuung 0,5 ms). Über dem Budget liegen Horde (150 Gegner) und Drachenkampf. Umgesetzt: schnellere Szenerie-Kollision der Gegner, günstigere Warnungen. Ziel „stabil 60 Bilder in der Horde“ ist nicht nachgewiesen; die Ursache des Ruckelns am Run-Start ist offen (siehe „Offene Fragen“). |
+| S2 | Aktive Fähigkeiten lösen automatisch aus | **TESTED** (Feature-Suite) |
+| S3 | Pausemenü mit Reitern (Übersicht, Talente als verschiebbare Karte, Ausrüstung); T öffnet den Talent-Reiter | **TESTED** (Feature-Suite, Bildschirmfotos). Titelmenü und Level-up-Auswahl im selben Stil: PLANNED |
+| S4 | Dauerhafte Lebensanzeige unten rechts mit Schilden | **IMPLEMENTED**, per Bildschirmfoto geprüft |
+| S5 | Trefferhöhen entfernt; Geschosse gegen den Körper, Flächen gegen die Füße; Schutz nur Rolle und Slide-Beginn | **TESTED** (Feature-, Boss-, Regressions- und Klassen-Suite) |
+| S6 | Warnung blass, Wirkung kräftig; Spiralpartikel um Strahlen; Feuerbogen mit längerer Warnung | **IMPLEMENTED**, per Aufnahme geprüft ([[Boss-Design]] B3) |
+| S7 | Meteor-Schachbrett des Drachen (Einschlag, dann Brand) | **TESTED** (Boss-Suite, Aufnahme) |
+| S8 | Durchflug der Hexen durch das Brett | **TESTED** (Boss-Suite, Aufnahme) |
+| S9 | Feste Bossreihenfolge im Wald; Drache wie die anderen Bosse geführt | **TESTED** (Level- und Welt-Suite); gemeinsamer [[Bosskatalog]] aus dem Code. Zusammenlegen der Abläufe von `dragon_encounter` und `boss_encounters_v2`: PLANNED |
+| S10 | Testmodus „Run ab Minute X“ mit Regler | **TESTED** (Welt-Suite, Fall `run`) |
+| S11 | Alte Berichte gekennzeichnet, Bossübersicht einheitlich | DONE |
+
 ### Offene Fragen
+
+**Nach dem ersten Spieltest (28.11.), zu entscheiden vom Nutzer:**
+- **Fähigkeiten der Bosse bei fester Reihenfolge:** Im Wald zeigt der Behemoth immer nur die Fähigkeiten 1–3, die Hexen 1–6. Vorschlag: Jeder Boss zieht seine 3 bzw. 6 je Run zufällig aus seinen neun. Nicht beantwortet, daher unverändert.
+- **Berührung normaler Gegner im Sprung:** bleibt vorerst ohne Schaden (Agent). Soll auch sie immer treffen?
+- **Ruckeln am Run-Start:** Messungen zeigen dort keine Last und saubere Bildtaktung. Mögliche Ursachen außerhalb des gemessenen Bereichs: Bildschirme mit 120 und 144 Hz bei 60 Bildern des Spiels, Bildausgabe über einen USB-Adapter (DisplayLink), ruckartige Kamera durch ganze Pixelschritte. Dafür braucht es die Beobachtung des Nutzers (wo, wann, auf welchem Bildschirm).
+- **Titelmenü und Level-up-Auswahl** im Stil des neuen Pausemenüs: später (Lesart der Antwort des Nutzers).
+- **Zusammenlegen von `dragon_encounter` und `boss_encounters_v2`:** Der Drache hat weiter einen eigenen Ablauf (eigene Zustände, Körperteile, Rotation als Namen statt Nummern). Daten und Doku sind angeglichen; ein gemeinsamer Ablauf wäre ein eigener Umbau.
 Siehe „Offene Fragen“ und „Vorschläge des Agenten“ in [[Progression & Builds]]; dazu: Identität und eigene Grafik der Minibosse (Roadmap 9), abschnittsweise Welterweiterung über den festen Raum hinaus ([[Kampf & Begegnungen]] 10, PLANNED).

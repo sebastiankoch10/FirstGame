@@ -61,6 +61,12 @@ Entfernung allein darf keine dauerhaft risikofreie Strategie sein. Kiting, Fernk
   - `all`: nur die Ausweichrolle (Unverwundbarkeit während `dodge_timer`).
   - Darstellung: Gefahren, die nur das Ausweichen löst, haben einen 2-px-Rand, alle anderen 1 px.
 
+### A4 – Bretter, die etwas hinterlassen (Nutzerauftrag 28.11.2026, umgesetzt)
+Gemeinsame Mechanik für alle Bosse (`bc_linger`, Werte in `bc_board_config`, alles ungetestete Designwerte):
+- **Einschlag und Nachbrennen:** Ein Einschlag trifft einmal und voll. Danach bleibt dieselbe Fläche kurz gefährlich und trifft schwächer in Abständen. Die Nachwirkung hat keine eigene Warnung, der Einschlag kündigt sie an.
+- **Drache, Meteor-Schachbrett** (ab Phase 2, ersetzt das Magma-Schachbrett): Auf jedes Feld einer Farbe fällt sichtbar ein Meteor, schräg von oben links oder oben rechts (zeilenweise abwechselnd). Der Einschlag macht den vollen Schaden, danach brennen die Felder 0,8 s (30 % des Einschlags je Treffer, alle 0,4 s). Die zweite Farbe folgt 1,6 s nach dem ersten Einschlag, also 0,55 s nachdem das Feuer aus ist: Es gibt immer ein sicheres Feld.
+- **Zwillingshexen, Durchflug** (ab Phase 2, ersetzt die zwei gefüllten Bretthälften): Die Hexen fliegen sehr schnell (0,14 s) durch Zeilen (Feuerhexe) und Spalten (Eishexe) des Bretts. Ihre Flugbahn bleibt 1,5 s als brennende bzw. gefrorene Bahn liegen (40 % je Treffer). Sechs Durchflüge von außen nach innen: Zeilen zwei Felder unter und über dem Spieler, Spalten zwei Felder links und rechts, dann Zeile und Spalte seines Startfelds. Jede Bahn erscheint 0,75 s vorher, die Hexe steht sichtbar am Bahnanfang. Die vier Felder diagonal zum Startfeld werden nie überflogen.
+
 ## B – Aufholattacken (seit 26.11. häufiger, siehe A2)
 
 Jeder Hauptboss hat eine eigene, sichtbar animierte Aufhol- bzw. Repositionierungsbewegung:
@@ -99,6 +105,14 @@ Regeln:
   - Drachenatem: Kopf, Ansetzen und Flammen sind zu sehen, ausgewichen wird den Flammen.
 - **Fairness:** Form der Vorzeichen = Trefferfläche, genug Vorlaufzeit, sichere Bereiche erkennbar. Ablauf, Timing, Trefferflächen und die Uhr je Boss (`v2_clock`) bleiben unverändert; das Ausweich-Orakel der Boss-Suite gilt weiter.
 - Ersetzt sind die Markerregeln in C, D, F, H und H2 (jeweils durchgestrichen). Die Beschreibung im Umsetzungsstand bleibt Ist bis zur Umsetzung.
+
+## B3 – Warnung blass, Wirkung kräftig (Nutzerauftrag 28.11.2026, präzisiert B2)
+Befund aus dem ersten Spieltest: Warnung und schädliche Phase waren kaum zu unterscheiden, weil die Vorzeichen selbst schon wie die Attacke aussahen (Feuerbogen: braun-orange Fläche mit Flammen vor und nach der Zündung).
+- **B2 bleibt:** Die Attacke kündigt sich mit ihren eigenen Elementen an.
+- **Pflichtkontrast:** Die Warnung ist blass und leicht entsättigt, zeigt Glut, Funken, Risse und eine feine Kontur, aber keine Flammen. Die Phase, die Schaden macht, ist kräftig: gesättigte Fläche, pulsierendes Leuchten, weißglühender Blitz bei der Zündung, heller pulsierender Rand genau auf der Treffergrenze, wirbelnde und pulsierende Elementarpartikel in der Fläche. Auch das Licht der Welt ist während der Wirkung deutlich heller als während der Warnung (vorher umgekehrt).
+- **Gilt für alle Bosse und Minibosse:** `hz_power_under` / `hz_power_over` rahmen jede aktive Fläche, `HZ_WARN_K` und `HZ_PRE_K` dämpfen jede Warnung ([[Telegraphs & Gefahrenflächen]]). Die Trefferfläche bleibt der sichtbare Rand.
+- **Strahlen:** Partikel umkreisen den Strahl als Spirale (die Hälfte läuft hinter dem Strahl, dunkler; die andere davor, heller). Sie reichen absichtlich etwas über die Trefferbreite hinaus und sind Schmuck; die Trefferfläche bleibt der feste Körper zwischen den Randlinien.
+- **Nichts trifft sofort:** Der Feuerbogen des Drachen hat 1,3 s statt 1,0 s Warnung (aus der Mitte des Fächers reichte die alte Zeit nicht zum Verlassen). Kürzeste Warnungen, zur Prüfung beim Balancing gemeldet: Void-Salven 0,65 s, Biss 0,6 s, Giftgespucke 0,7 s, Schweifschlag 0,75 s, Void-Orbs 0,8 s, Geschosssalve der Hexen 0,55 s.
 
 ## C – Extrem weit reichende Strahlen
 
@@ -159,6 +173,8 @@ Alle Muster sind an die offene Top-down-Welt angepasst; es gibt keine geschlosse
 
   Das ergibt eine eigene Choreografie, keine zwei unabhängigen Gegner.
 - **Sumpfbehemoth:** Flächenkontrolle durch nacheinander hervortretende Wurzeln, Giftflächen, die den Raum verkleinern, Säurefelder mit wechselnden Zwischenräumen, Schockwellen mit begrenzten sicheren Bereichen, kurz aufeinanderfolgende Pilzexplosionen und eine große Sumpfwelle. Weit entfernte Spieler erreicht er über gezielte Bodenattacken und eine seltene Aufholbewegung.
+
+**Feste Reihenfolge im Wald (Nutzerentscheidung 28.11.2026):** Minute 10 Sumpfbehemoth, Minute 20 Zwillingshexen, Minute 30 der Drache als Endboss im Tempelhof (`boss_order` in `level_definitions`, `boss_v2_pick`). Sumpf und Aschenfrost-Ruinen bleiben zufällig. Der Drache ist ein Boss wie die anderen: Alle drei stehen im selben Aufbau in [[Bosskatalog]]. Offen: Mit 3 / 6 / 9 Fähigkeiten nach Begegnung zeigt der Behemoth im Wald immer nur seine ersten drei, die Hexen ihre ersten sechs ([[Roadmap & Vertical Slice]] 6, „Offene Fragen“).
 
 ## G2 – Artikulierte Bosskörper (Soll, Auftrag 25.11.2026)
 

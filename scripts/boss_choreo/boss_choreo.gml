@@ -43,6 +43,33 @@ function bc_field_checker(_b,_kind,_cell,_parity,_warning,_active,_damage,_heigh
     if(is_struct(h)){h.warning=max(0,_warning);h.field=true;}
     return h;
 }
+/// Impact with a lingering follow-up (order 28.11., shared by every boss): the impact hazard _h hits once and hard, then
+/// the same surface keeps hurting with weaker ticks for _linger seconds (burning ground, a frozen trail). The follow-up
+/// is quiet: it has no warning of its own, the impact announces it. Returns the follow-up hazard.
+function bc_linger(_b,_h,_kind,_linger,_damage,_interval=.4) {
+    if(!is_struct(_h) || (variable_struct_exists(_h,"expired") && _h.expired))return undefined;
+    var f=bv2_hazard(_b,_kind,variable_clone(_h.g),_linger,_damage,_h.height,false,undefined);
+    if(!is_struct(f) || f.expired)return f;
+    f.warning=_h.warning+_h.active;f.g.duration=max(.001,f.warning);f.quiet=true;f.interval=_interval;f.hit_once=false;f.linger=true;
+    f.next_hit=f.warning+_interval*.5; // the first tick comes half an interval after the impact, never in the same moment
+    if(variable_struct_exists(_h,"cell"))f.cell=true;
+    if(variable_struct_exists(_h,"field"))f.field=true;
+    return f;
+}
+/// Settings of the boards that leave something behind (untested design values of 28.11.):
+/// dragon: meteors strike one colour, the cells burn; the other colour follows once the fire is out.
+/// twins: the witches fly through rows and columns of the board, their path stays as a burning or frozen lane.
+function bc_board_config() {
+    static cfg={impact_active:.25,          // how long an impact itself hits
+        burn_time:.8,burn_share:.3,         // dragon: burning cells, damage of one tick as a share of the impact
+        second_delay:1.6,                   // dragon: second colour this long after the first impact (fire is out .55 s before)
+        strafe_lead:.75,                    // twins: a lane shows this long before the witch flies through it
+        strafe_step:.5,strafe_step_fast:.42,// twins: time between two passes (phase 2 / phase 3 and later)
+        strafe_dash:.14,                    // twins: time a witch needs to cross the lane
+        strafe_linger:1.5,strafe_share:.4,  // twins: the lane stays this long, damage of one tick as a share of the pass
+        strafe_length:1500};                // twins: length of a lane, centred on the player (longer than the screen)
+    return cfg;
+}
 /// Parity of the world cell the player stands on: the first wave uses it, so the board always forces a move
 /// (the grid itself stays anchored in the world; only the dangerous colour is chosen at cast time).
 function bc_field_parity(_cell) {

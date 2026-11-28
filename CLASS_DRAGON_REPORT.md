@@ -1,5 +1,7 @@
 # FirstGame – Klassenkombos und Drachen-Countdown
 
+> **ALTER BERICHT – NICHT AKTUELL.** Letzte Änderung 24.11.2026. Regeln, Zahlen und Abläufe können überholt sein; im Zweifel gilt der Code. Aktueller Stand: [docs/HANDOFF.md](docs/HANDOFF.md). Verbindliches Design: [docs/Design/](docs/Design/Leitbild.md). Systeme: [docs/00_Index.md](docs/00_Index.md). Bosse: [docs/Systeme/Bosskatalog.md](docs/Systeme/Bosskatalog.md).
+
 Neuere Hauptboss-/Freischaltungs-/Testmenü-Änderungen: [BOSS_V2_REPORT.md](BOSS_V2_REPORT.md). Dieser Bericht bewahrt den zuvor geprüften Klassenstand.
 
 ## Referenzen und unveränderte Ressourcen

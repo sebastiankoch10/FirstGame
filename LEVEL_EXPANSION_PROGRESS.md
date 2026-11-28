@@ -1,5 +1,7 @@
 # Level-Erweiterung – Fortschritt und Übergabe
 
+> **ALTER BERICHT – NICHT AKTUELL.** Letzte Änderung 25.11.2026. Regeln, Zahlen und Abläufe können überholt sein; im Zweifel gilt der Code. Aktueller Stand: [docs/HANDOFF.md](docs/HANDOFF.md). Verbindliches Design: [docs/Design/](docs/Design/Leitbild.md). Systeme: [docs/00_Index.md](docs/00_Index.md). Bosse: [docs/Systeme/Bosskatalog.md](docs/Systeme/Bosskatalog.md).
+
 Stand: 24.11.2026. Auftrag: zwei neue spielbare Welten (Verfluchter Sumpf, Aschenfrost-Ruinen). Bossmechaniken bleiben laut Auftrag unverändert; die Bosskampf-Philosophie liegt verbindlich in `docs/Design/Boss-Design.md`.
 
 ## Sicherung

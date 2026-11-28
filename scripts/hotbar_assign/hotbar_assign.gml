@@ -84,51 +84,10 @@ function auto_spell_target(_sid,_values,_pl) {
     }
     return best;
 }
-/// Since 28.11.2026 the three active abilities are cast by key: Q / E / F or 1 / 2 / 3, also while held. Bots and the
-/// automated suites keep the automatic caster (they "press" as soon as an ability is ready): renamed test builds and
-/// legacy mode cast automatically, global.spell_autocast_override forces either way.
-function spell_autocast() {
-    if(variable_global_exists("spell_autocast_override"))return global.spell_autocast_override;
-    return spell_legacy() || game_project_name!="FirstGame";
-}
-function spell_key_label(_slot) {static labels=["Q","E","F"];return labels[clamp(_slot,0,2)];}
-function spell_key_down(_slot) {
-    switch(_slot) {
-        case 0:return keyboard_check(ord("Q")) || keyboard_check(ord("1"));
-        case 1:return keyboard_check(ord("E")) || keyboard_check(ord("2"));
-        case 2:return keyboard_check(ord("F")) || keyboard_check(ord("3"));
-    }
-    return false;
-}
-/// Target of a cast by key: the enemy nearest to the mouse pointer (within 150 px of it) inside the ability's range;
-/// without one, the same choice the automatic caster makes (nearest enemy, fireball: densest group).
-function spell_manual_target(_sid,_values,_pl) {
-    var range_value=(_sid==SPELL.FROST_NOVA || _sid==SPELL.ORBIT_BLADES) ? _values.radius+20 : (_sid==SPELL.WISP ? _values.radius : (_sid==SPELL.STONE_SPIKES ? 265 : _values.range));
-    var best=noone,bd=150,mx=mouse_x,my=mouse_y;
-    with(ObjectMonster)if(hp>0 && point_distance(x,y,_pl.x,_pl.y)<=range_value && combat_target_visible(id)){var dm=point_distance(x,y-10,mx,my);if(dm<bd){bd=dm;best=id;}}
-    with(ObjectBossMonster)if(hp>0 && point_distance(x,y,_pl.x,_pl.y)<=range_value+body_radius && combat_target_visible(id)){var db=max(0,point_distance(x,y-40,mx,my)-body_radius);if(db<bd){bd=db;best=id;}}
-    if(instance_exists(best))return best;
-    return auto_spell_target(_sid,_values,_pl);
-}
-function spells_input_step() {
-    var pl=ObjectPlayer,n=min(spell_slot_limit(true),array_length(global.active_spells));
-    for(var i=0;i<n;i++) {
-        var s=global.active_spells[i];
-        if(!is_struct(s))continue;
-        if(!variable_struct_exists(s,"deny_flash"))s.deny_flash=0;
-        s.deny_flash=max(0,s.deny_flash-1);
-        if(!spell_key_down(i) || s.cooldown_timer>0)continue;
-        var sid=name_to_spell_id(s.name),v=spell_values(sid,s.level);
-        if(!is_struct(v))continue;
-        if(sid==SPELL.FROST_NOVA){cast_spell(s,noone);continue;} // around the hero: needs no target
-        if(sid==SPELL.HEAL){if(pl.hp<pl.max_hp)cast_spell(s,noone);else s.deny_flash=14;continue;}
-        var target=spell_manual_target(sid,v,pl);
-        if(instance_exists(target))cast_spell(s,target);else s.deny_flash=14; // nothing in range: the slot flashes, no cooldown is spent
-    }
-}
+/// The three active abilities cast on their own as soon as they are ready and have a target (user decision 28.11.
+/// after the first play test; casting by key Q / E / F from the same day is withdrawn).
 function auto_spells_step() {
     if(global.game_paused || global.game_over || !global.round_active || !instance_exists(ObjectPlayer)) return;
-    if(!spell_autocast()){spells_input_step();return;}
     var pl=ObjectPlayer;
     for(var i=0;i<array_length(global.active_spells);i++) {
         var s=global.active_spells[i];

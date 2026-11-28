@@ -63,13 +63,13 @@ function spell_detail_draw(_sid,_level,_x,_y,_width,_bottom,_offer=false) {
     draw_set_color(c_white);draw_set_alpha(1);
 }
 function spell_pause_draw() {
-    var ui=pause_geometry(),x0=ui.w+36,w=display_get_gui_width(),h=display_get_gui_height();
-    var list_w=min(240,(w-x0-30)*.43),detail_x=x0+list_w+14,detail_w=w-detail_x-16;
+    var ui=pause_geometry(),x0=ui.x+ui.w+34,w=display_get_gui_width(),h=display_get_gui_height(); // inside the tab area (pause_tabs_layout)
+    var list_w=min(240,(w-x0-30)*.43),detail_x=x0+list_w+14,detail_w=w-detail_x-28;
     var row=min(34,(h-170)/12),hover=undefined,mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0);
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(make_color_rgb(205,218,226));
-    draw_text(x0,27,"BUILD | Stufe "+string(global.current_level));
+    draw_text(x0,66,"BUILD | Stufe "+string(global.current_level));
     for(var group=0;group<2;group++) {
-        var entries=group==0 ? global.active_spells : global.passive_spells,slots=spell_slot_limit(group==0),top=90+group*(slots*row+30);
+        var entries=group==0 ? global.active_spells : global.passive_spells,slots=spell_slot_limit(group==0),top=124+group*(slots*row+30);
         var role=group==0 ? make_color_rgb(87,211,242) : make_color_rgb(191,132,242);
         draw_set_color(role);draw_text(x0,top-25,group==0 ? "AKTIVE FAEHIGKEITEN" : "PASSIVE FAEHIGKEITEN");
         for(var i=0;i<slots;i++) {
@@ -84,8 +84,8 @@ function spell_pause_draw() {
     }
     draw_set_color(make_color_rgb(162,183,198));
     draw_text_ext_transformed(x0,h-56,ObjectPlayer.weapon.name+" | "+string(ceil(ObjectPlayer.hp))+" / "+string(ObjectPlayer.max_hp)+" Leben",18,list_w,.85,.85,0);
-    if(is_struct(hover))spell_detail_draw(hover.id,hover.level,detail_x,72,detail_w,h-20,false);
-    else {draw_set_color(make_color_rgb(152,171,189));draw_text_ext(detail_x,98,"Mit der Maus auf eine Faehigkeit zeigen, um Werte und vollstaendige Run-Statistiken zu sehen.",20,detail_w);}
+    if(is_struct(hover))spell_detail_draw(hover.id,hover.level,detail_x,70,detail_w,h-28,false);
+    else {draw_set_color(make_color_rgb(152,171,189));draw_text_ext(detail_x,100,"Mit der Maus auf eine Faehigkeit zeigen, um Werte und vollstaendige Run-Statistiken zu sehen.",20,detail_w);}
     draw_set_color(c_white);
 }
 function spell_choices_draw() {

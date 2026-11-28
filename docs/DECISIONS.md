@@ -4,6 +4,19 @@ updated: 2026-11-28
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
+## Nach dem ersten Spieltest (Nutzerauftrag 28.11.2026)
+- **2026-11-28 · Alle drei aktiven Fähigkeiten lösen automatisch aus.** Ersetzt „per Taste (Q / E / F)“ vom selben Tag. Grund: Entscheidung des Nutzers nach dem ersten Spieltest („QEF habe ich keinen Bock zu drücken“).
+- **2026-11-28 · Trefferhöhen entfallen (ersetzt Leitbild G4 in der Fassung vom 22.11.).** Jede Attacke trifft. Schutz geben nur die Ausweichrolle und der Beginn eines Slides (0,16 s, ungetesteter Designwert). Grund: Entscheidung des Nutzers; die Höhen machten Treffer unverständlich.
+- **2026-11-28 · Geschosse treffen den sichtbaren Körper, Flächen am Boden die Füße.** Grund: Der Nutzer sah Void-Orbs durch die Figur fliegen, ohne zu treffen (bisher zählte nur ein Punkt an den Füßen); ein sicheres Schachbrettfeld soll aber sicher bleiben, wenn nur der Kopf ins Nachbarfeld ragt. Vom Nutzer bestätigt.
+- **2026-11-28 · Berührung normaler Gegner bleibt wie bisher (Agent, offen).** Eine Figur in der Luft, im Slide oder in der Rolle wird nicht berührt. Grund: Die Entscheidung des Nutzers betraf Attacken; ohne diese Regel hätte der Sprung keinen Zweck mehr. Als offene Frage gemeldet.
+- **2026-11-28 · Warnung blass, Wirkung kräftig (präzisiert „Die Attacke ist die Warnung“, G19 / Boss-Design B2).** Vorzeichen zeigen keine Flammen mehr; die schädliche Phase hat gesättigte Fläche, Blitz, hellen Rand und wirbelnde Partikel. Grund: Nutzerauftrag, Warnung und Attacke waren nicht zu unterscheiden.
+- **2026-11-28 · Feuerbogen des Drachen: 1,3 s Warnung statt 1,0 s (Agent, Designwert).** Grund: Nutzerauftrag „nichts kommt sofort“; aus der Mitte des Fächers reichte die alte Zeit rechnerisch nicht zum Verlassen.
+- **2026-11-28 · Schachbretter hinterlassen etwas.** Drache: Meteore, Einschlag, dann 0,8 s Brand. Hexen: Durchflug, die Flugbahn bleibt 1,5 s liegen. Ersetzt das Magma-Schachbrett und die zwei gefüllten Bretthälften der Hexen. Alle Werte sind ungetestete Designwerte ([[Boss-Design]] A4).
+- **2026-11-28 · Feste Hauptbosse im Wald:** Minute 10 Sumpfbehemoth, 20 Zwillingshexen, 30 Drache als Endboss. Sumpf und Aschenfrost bleiben zufällig. Grund: Entscheidung des Nutzers (nur der Wald).
+- **2026-11-28 · Ein Menü über Escape mit Reitern** (Übersicht, Talente, Ausrüstung); der eigene Bildschirm der Taste T entfällt, T öffnet den Talent-Reiter (Annahme des Agenten, im Auftrag genannt). Titelmenü und Level-up-Auswahl folgen später im selben Stil (Lesart der Antwort des Nutzers).
+- **2026-11-28 · VSync bleibt aus (Agent).** Grund: Messung ohne Unterschied in der Bildtaktung; mit VSync würde ein zu langsames Bild in der Horde auf den nächsten Bildwechsel warten und stärker ruckeln.
+- **2026-11-28 · Alte Berichte im Projektordner bleiben an ihrem Ort und tragen einen Hinweis „ALTER BERICHT – NICHT AKTUELL“.** Grund: Der Nutzer hielt sie für den aktuellen Stand; ein Umzug hätte rund 30 Verweise in Doku und Werkzeugen gebrochen. Der Bosskatalog wird neu aus dem Code erzeugt ([[Bosskatalog]]).
+
 ## Arbeitsweise und Werkzeuge
 - **2026-11-24 · `AGENTS.md` ist die einzige Hauptquelle, `CLAUDE.md` importiert sie.** Grund: Claude und Codex sollen dieselben Regeln lesen, damit nichts auseinanderläuft.
 - **2026-11-24 · `docs/` ist der Obsidian-Vault, nicht das ganze Repo.** Grund: übersichtlich, keine Code- oder Assetflut im Vault. Die älteren Berichte bleiben an ihrem Ort und werden verlinkt.

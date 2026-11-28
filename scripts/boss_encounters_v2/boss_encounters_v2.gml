@@ -91,14 +91,29 @@ function bv2_encounter_twins_positions(_b,_dt) {
             // Centred on the announced player position: the beam keeps sweeping across it.
             var sa=_b.v2_spin_a0+_b.v2_formation_age*_b.v2_spin_speed,scx=_b.v2_target_x,scy=_b.v2_target_y+10;
             fx=scx+lengthdir_x(235,sa);fy=scy+lengthdir_y(160,sa);ix=scx+lengthdir_x(235,sa+180);iy=scy+lengthdir_y(160,sa+180);break;
+        case "strafe":{
+            // each witch waits at the start of her next lane (at the edge of the screen, so the player sees where she will
+            // come from), crosses the screen in strafe_dash seconds exactly when the lane ignites, then hurries on
+            var sp=_b.v2_strafe,sage=_b.v2_attack_age,dash=bc_board_config().strafe_dash;_b.v2_strafe_snap=[false,false];
+            for(var w=0;w<2;w++) {
+                var nxt=undefined;
+                for(var n=0;n<array_length(sp);n++){var q=sp[n];if((q.row ? 0 : 1)!=w)continue;if(sage<q.t+dash){nxt=q;break;}}
+                if(!is_struct(nxt))continue; // her passes are flown: back to the default position
+                var mx=(nxt.x0+nxt.x1)*.5,my=(nxt.y0+nxt.y1)*.5,sux=sign(nxt.x1-nxt.x0),suy=sign(nxt.y1-nxt.y0),reach=nxt.row ? 450 : 255;
+                var sx=mx-sux*reach,sy=my-suy*reach,ex=mx+sux*reach,ey=my+suy*reach,dp=clamp((sage-nxt.t)/dash,0,1);
+                if(sage>=nxt.t)_b.v2_strafe_snap[w]=true;
+                if(w==0){fx=lerp(sx,ex,dp);fy=lerp(sy,ey,dp);}else{ix=lerp(sx,ex,dp);iy=lerp(sy,ey,dp);}
+            }
+        }break;
         case "follow":
             fx=pl.x-180;fy=pl.y-65;ix=_b.v2_chase_x+180;iy=_b.v2_chase_y+65;
             _b.v2_chase_x=lerp(_b.v2_chase_x,pl.x,1-exp(-1.6*_dt));_b.v2_chase_y=lerp(_b.v2_chase_y,pl.y,1-exp(-1.6*_dt));break;
     }
     if(_b.v2_formation!="dive") {_b.v2_hover=60+sin(_b.v2_clock*2.8)*7;_b.v2_other_hover=80+sin(_b.v2_clock*2.8+pi)*7;}
-    var blend=1-exp(-3.2*_dt);
-    _b.x=clamp(lerp(_b.x,fx,blend),80,room_width-80);_b.y=clamp(lerp(_b.y,fy,blend),225,room_height-48);
-    ice.x=clamp(lerp(ice.x,ix,blend),80,room_width-80);ice.y=clamp(lerp(ice.y,iy,blend),225,room_height-48);
+    var blend=1-exp(-3.2*_dt),blend_f=blend,blend_i=blend;
+    if(_b.v2_formation=="strafe"){var hurry=1-exp(-10*_dt);blend_f=_b.v2_strafe_snap[0] ? 1 : hurry;blend_i=_b.v2_strafe_snap[1] ? 1 : hurry;} // the pass itself is exact, the way to the next lane fast
+    _b.x=clamp(lerp(_b.x,fx,blend_f),80,room_width-80);_b.y=clamp(lerp(_b.y,fy,blend_f),225,room_height-48);
+    ice.x=clamp(lerp(ice.x,ix,blend_i),80,room_width-80);ice.y=clamp(lerp(ice.y,iy,blend_i),225,room_height-48);
     var face=pl.x<_b.x ? -1 : 1,other_face=pl.x<ice.x ? -1 : 1;
     if(face!=_b.v2_facing)_b.v2_turn_time=.24;if(other_face!=_b.v2_other_facing)_b.v2_other_turn_time=.24;
     _b.v2_facing=face;_b.v2_other_facing=other_face;_b.depth=-_b.y;ice.depth=-ice.y;
@@ -134,12 +149,25 @@ function bv2_encounter_attack_begin(_b,_index) {
                 break;
             case 3:
                 if(bc_complex(_b,2)) {
-                    // Fire on one colour of the board, then ice on the cells that were safe a moment ago.
-                    var cfgc=bc_config();
-                    // Phase 2B: the board covers the whole arena (one hazard each), so distance never escapes it.
-                    var pp=bc_field_parity(cfgc.cell);
-                    bc_field_checker(_b,"twins_meteor_cell",cfgc.cell,pp,warning+.45,.45,damage,"all");
-                    bc_field_checker(_b,"twins_ice_cell",cfgc.cell,1-pp,warning+1.75,.45,damage,"all");
+                    // Fly-through (order 28.11., replaces the two filled halves of the board): the witches fly through rows
+                    // and columns of the board at very high speed. Where a witch flies, her lane stays: burning for the fire
+                    // witch (rows), frozen for the ice witch (columns). The passes come one after another from the outside to
+                    // the inside: the rows two cells below and above, the columns two cells left and right, then the row
+                    // and the column of the cell the player stood on. The four cells diagonal to that cell are never
+                    // crossed, so a way out always exists; every lane shows strafe_lead seconds before its pass.
+                    var cfgc=bc_config(),bcfg=bc_board_config(),cell=cfgc.cell,ci=floor(pl.x/cell),cj=floor((pl.y-10)/cell);
+                    var step=phase>=3 ? bcfg.strafe_step_fast : bcfg.strafe_step,offs=[2,-2,-2,2,0,0],half=bcfg.strafe_length*.5,first=max(warning,bcfg.strafe_lead),passes=[];
+                    for(var n=0;n<6;n++) {
+                        var row=(n mod 2)==0,fwd=((n div 2) mod 2)==0,t_hit=first+n*step,lx,ly,la;
+                        if(row){ly=(cj+offs[n]+.5)*cell;lx=fwd ? pl.x-half : pl.x+half;la=fwd ? 0 : 180;}
+                        else {lx=(ci+offs[n]+.5)*cell;ly=fwd ? pl.y-10-half : pl.y-10+half;la=fwd ? 270 : 90;}
+                        var lane=bc_rect(_b,row ? "twins_strafe_fire" : "twins_strafe_ice",lx,ly,bcfg.strafe_length,cell,la,t_hit,bcfg.impact_active,damage,"all");
+                        if(is_struct(lane) && !lane.expired){lane.show_lead=bcfg.strafe_lead;bc_linger(_b,lane,row ? "twins_trail_fire" : "twins_trail_ice",bcfg.strafe_linger,damage*bcfg.strafe_share,.45);}
+                        array_push(passes,{row:row,t:t_hit,x0:lx,y0:ly,x1:lx+lengthdir_x(bcfg.strafe_length,la),y1:ly+lengthdir_y(bcfg.strafe_length,la)});
+                    }
+                    _b.v2_strafe=passes;_b.v2_formation="strafe";
+                    // the attack lasts until the last lane has burnt down
+                    _b.v2_profile=variable_clone(p);_b.v2_profile.active=max(p.active,first+5*step+bcfg.strafe_linger-warning);
                     break;
                 }
                 for(var i=0;i<4+(phase>=3 ? 2 : 0);i++) {

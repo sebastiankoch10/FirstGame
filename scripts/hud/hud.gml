@@ -33,6 +33,47 @@ function hud_layout() {
     return {x:12,y:12,hp_w:min(250,w*0.35),hp_h:80,size:size,gap:5,
         slots_x:12,active_y:h-size-38,passive_y:h-size*2-44};
 }
+/// Rectangle of the permanent life display (order 28.11.): bottom right, left of the minimap, above the elemental
+/// counters; without the minimap it moves to the right edge.
+function hud_health_rect() {
+    var w=display_get_gui_width(),h=display_get_gui_height(),bw=200,bh=14;
+    var x1=(variable_global_exists("minimap_visible") && global.minimap_visible) ? w-100-14-12 : w-14;
+    return {x0:x1-bw,y0:h-36-bh,x1:x1,y1:h-36,w:bw,h:bh};
+}
+/// Life points always in view: bar with the damage trail, current / maximum as numbers, and the two shields of the
+/// passives (Splitterschild, Lebensschild) as thin bars above it, each in the colour of its ring around the hero.
+function hud_health_draw() {
+    if(!instance_exists(ObjectPlayer))return;
+    var pl=ObjectPlayer,r=hud_health_rect(),part=clamp(pl.hp/max(1,pl.max_hp),0,1),low=part<=.3;
+    var trail=clamp((variable_instance_exists(pl,"hud_hp_trail") ? pl.hud_hp_trail : pl.hp)/max(1,pl.max_hp),0,1);
+    var flash=variable_instance_exists(pl,"hud_hit_flash") ? clamp(pl.hud_hit_flash/.2,0,1) : 0;
+    draw_set_alpha(.72);draw_set_color(make_color_rgb(12,17,24));draw_rectangle(r.x0-3,r.y0-3,r.x1+3,r.y1+3,false);
+    draw_set_alpha(1);draw_set_color(merge_color(make_color_rgb(219,193,137),make_color_rgb(255,130,112),flash));draw_rectangle(r.x0-3,r.y0-3,r.x1+3,r.y1+3,true);
+    draw_set_color(make_color_rgb(46,22,28));draw_rectangle(r.x0,r.y0,r.x1,r.y1,false);
+    if(trail>part){draw_set_color(make_color_rgb(224,173,73));draw_rectangle(r.x0,r.y0,r.x0+r.w*trail,r.y1,false);}
+    var pulse=low ? .75+.25*sin(current_time/110) : 1;
+    draw_set_color(merge_color(make_color_rgb(120,30,44),make_color_rgb(213,64,82),pulse));
+    if(part>0)draw_rectangle(r.x0,r.y0,r.x0+r.w*part,r.y1,false);
+    draw_set_color(make_color_rgb(255,150,150));draw_set_alpha(.35);if(part>0)draw_rectangle(r.x0,r.y0,r.x0+r.w*part,r.y0+3,false);draw_set_alpha(1);
+    // shields of the passives above the bar
+    if(variable_instance_exists(pl,"pv3") && is_struct(pl.pv3)) {
+        var sh=[[pl.pv3.burst,4],[pl.pv3.life,6]],sy=r.y0-5;
+        for(var i=0;i<2;i++) {
+            var s=sh[i][0];if(s.max<=0)continue;
+            var pal=vfx_palette(sh[i][1]),sp=clamp(s.cur/s.max,0,1),sw=min(r.w,r.w*s.max/max(1,pl.max_hp));
+            draw_set_color(make_color_rgb(12,17,24));draw_rectangle(r.x0-1,sy-4,r.x0+sw+1,sy,false);
+            draw_set_color(pal[0]);draw_rectangle(r.x0,sy-3,r.x0+sw,sy-1,false);
+            if(sp>0){draw_set_color(pal[1]);draw_rectangle(r.x0,sy-3,r.x0+sw*sp,sy-1,false);}
+            sy-=5;
+        }
+    }
+    draw_set_font(-1);draw_set_halign(fa_center);draw_set_valign(fa_middle);
+    var txt=string(ceil(pl.hp))+" / "+string(round(pl.max_hp));
+    draw_set_color(c_black);draw_set_alpha(.7);draw_text(r.x0+r.w*.5+1,r.y0+r.h*.5+2,txt);
+    draw_set_alpha(1);draw_set_color(c_white);draw_text(r.x0+r.w*.5,r.y0+r.h*.5+1,txt);
+    draw_set_halign(fa_right);draw_set_color(make_color_rgb(219,193,137));draw_text(r.x0-8,r.y0+r.h*.5+1,"LP");
+    draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_alpha(1);draw_set_color(c_white);
+}
 function hud_draw() {
     if(global.game_paused || !instance_exists(ObjectPlayer)) return;
     var pl=ObjectPlayer,ui=hud_layout(),w=display_get_gui_width();
@@ -44,12 +85,11 @@ function hud_draw() {
     draw_set_color(make_color_rgb(221,233,230));draw_text(12,xp_y-19,"Lv "+string(global.current_level));
     draw_set_halign(fa_center);draw_text(w/2,10,format_round_time(global.round_seconds));draw_set_halign(fa_left);
     var hovered=undefined;
-    var slots_a=spell_slot_limit(true),slots_p=spell_slot_limit(false),manual=!spell_autocast();
+    var slots_a=spell_slot_limit(true),slots_p=spell_slot_limit(false);
     for(var group=0;group<2;group++) for(var i=0;i<(group==0 ? slots_a : slots_p);i++) {
         var list=group==0 ? global.active_spells : global.passive_spells;
         var xx=ui.slots_x+i*(ui.size+ui.gap),yy=group==0 ? ui.active_y : ui.passive_y;
         spell_ui_panel(xx,yy,ui.size,ui.size,false);
-        if(group==0 && manual){draw_set_color(make_color_rgb(244,234,177));draw_set_halign(fa_left);draw_set_valign(fa_top);draw_text_transformed(xx+3,yy+1,spell_key_label(i),.8,.8,0);} // key of the slot
         if(i>=array_length(list)) continue;
         var entry=list[i],sid=name_to_spell_id(entry.name);
         spell_ui_icon(sid,xx+3,yy+3,ui.size-6);
@@ -59,8 +99,6 @@ function hud_draw() {
             if(variable_struct_exists(entry,"ready_flash") && entry.ready_flash>0) {
                 draw_set_color(make_color_rgb(244,234,177)); draw_rectangle(xx-1,yy-1,xx+ui.size+1,yy+ui.size+1,true);
             }
-            if(variable_struct_exists(entry,"deny_flash") && entry.deny_flash>0){draw_set_color(make_color_rgb(222,84,84));draw_rectangle(xx-1,yy-1,xx+ui.size+1,yy+ui.size+1,true);} // no target in range
-            if(manual){draw_set_color(make_color_rgb(244,234,177));draw_text_transformed(xx+3,yy+1,spell_key_label(i),.8,.8,0);}
         }
         draw_set_color(c_white); draw_set_halign(fa_right); draw_set_valign(fa_bottom);
         draw_text(xx+ui.size-3,yy+ui.size-1,string(entry.level));
@@ -68,10 +106,10 @@ function hud_draw() {
         if(point_in_rectangle(device_mouse_x_to_gui(0),device_mouse_y_to_gui(0),xx,yy,xx+ui.size,yy+ui.size)) hovered=entry;
     }
     draw_set_color(make_color_rgb(163,185,195));
-    draw_text(ui.slots_x+slots_a*(ui.size+ui.gap)+4,ui.active_y+8,manual ? "AKTIV" : "AUTO");
+    draw_text(ui.slots_x+slots_a*(ui.size+ui.gap)+4,ui.active_y+8,"AUTO");
     draw_text(ui.slots_x+slots_p*(ui.size+ui.gap)+4,ui.passive_y+8,"PASSIV");
     boss_hud_draw(12,34,w-24);
-    talent_hud_draw();element_hud_draw();
+    talent_hud_draw();element_hud_draw();hud_health_draw();
     equipment_hud_draw(ui.slots_x,ui.passive_y-28);
     hud_minimap();
     if(is_struct(hovered)) spell_tooltip(name_to_spell_id(hovered.name),hovered.level,12,94,min(420,w-24),ui.passive_y-12,false);

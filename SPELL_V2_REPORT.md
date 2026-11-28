@@ -1,5 +1,7 @@
 # FirstGame – Abschlussbericht Zaubersystem 2.0
 
+> **ALTER BERICHT – NICHT AKTUELL.** Letzte Änderung 24.11.2026. Regeln, Zahlen und Abläufe können überholt sein; im Zweifel gilt der Code. Aktueller Stand: [docs/HANDOFF.md](docs/HANDOFF.md). Verbindliches Design: [docs/Design/](docs/Design/Leitbild.md). Systeme: [docs/00_Index.md](docs/00_Index.md). Bosse: [docs/Systeme/Bosskatalog.md](docs/Systeme/Bosskatalog.md).
+
 Neuere Klassen-, Drachen- und Countdown-Änderungen stehen in [CLASS_DRAGON_REPORT.md](CLASS_DRAGON_REPORT.md). Die folgenden Zahlen und das Paket dokumentieren den vorherigen Zaubersystem-Stand.
 
 Stand: 22.11.2026. **PASS: 36 funktionierende Fähigkeiten, 322 native Prüfungen und normaler Windows-Produktionsbuild.** [Spiel herunterladen](output/production-build/20261122-215808/FirstGame.zip). Das Paket enthält keine Testharness-Injektion. [Vollständiger Zauberkatalog mit allen neun Stufen](SPELL_CATALOG.md).

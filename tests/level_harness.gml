@@ -199,11 +199,13 @@ function lv_controller_tick() {
     if(global.lv_stage==4) { // each authored kind: chase, strike, take damage, die, drop XP, leave remains
         if(!gen){global.lv_stage=6;global.lv_frame=0;return;}
         var kinds=lv_level_kinds();
-        if(f==0){lv_clear_enemies();ObjectSpawner.population_timer=999;lv_place(2112,1952);pl.hp=pl.max_hp;global.lv_hp0=pl.hp;global.lv_kind_i=0;global.lv_kf=0;global.lv_spell_backup=global.active_spells;global.active_spells=[];}
+        if(f==0){lv_clear_enemies();ObjectSpawner.population_timer=999;lv_place(2112,1952);pl.hp=pl.max_hp;global.lv_hp0=pl.hp;global.lv_kind_i=0;global.lv_kf=0;global.lv_spell_backup=global.active_spells;global.active_spells=[];
+            // the passives of 28.11. act on enemies and on hits (shields absorb, Frosthauch slows, the stag knocks back): pause them too
+            global.lv_passive_backup=global.passive_spells;global.passive_spells=[];apply_passives(pl);}
         // Enemy AI is checked in isolation: the player's weapon and spells pause, otherwise stun/knockback hides the AI.
         pl.weapon_cooldown=max(pl.weapon_cooldown,30);pl.class_pending=0;with(ObjectFireball)instance_destroy();with(ObjectIceball)instance_destroy();with(ObjectLightningball)instance_destroy();
         var k=global.lv_kind_i;
-        if(k>=array_length(kinds)){global.active_spells=global.lv_spell_backup;global.lv_stage=5;global.lv_frame=0;return;}
+        if(k>=array_length(kinds)){global.active_spells=global.lv_spell_backup;global.passive_spells=global.lv_passive_backup;apply_passives(pl);global.lv_stage=5;global.lv_frame=0;return;}
         var kf=global.lv_kf;global.lv_kf++;
         if(kf==0){lv_clear_enemies();pl.hp=pl.max_hp;global.lv_e=level_enemy_create(pl.x+150,pl.y+10,kinds[k]);global.lv_e.max_hp=99999;global.lv_e.hp=99999;global.lv_d0=150;global.lv_hp0=pl.hp;global.lv_coins0=0;global.lv_kills0=-1;}
         var e=global.lv_e;
@@ -282,18 +284,19 @@ function lv_controller_tick() {
         if(f==12){lv_check(!instance_exists(ObjectBossMonster),"defeated miniboss is removed");global.round_seconds=global.boss_spawn_times[1];}
         if(f==20) {
             var b=global.active_boss;lv_check(instance_exists(b) && b.boss_data.main,"minute 10: the first main boss spawns ("+(instance_exists(b) ? b.boss_id : "none")+")");
-            if(instance_exists(b)){lv_check(b.v2_unlocked==3,"first main boss: abilities 1-3 ("+string(b.v2_unlocked)+")");lv_metric("boss5",b.boss_id);}
+            if(instance_exists(b)){lv_check(b.v2_unlocked==3,"first main boss: abilities 1-3 ("+string(b.v2_unlocked)+")");lv_metric("boss5",b.boss_id);
+                if(global.lv_level==0)lv_check(b.boss_id=="behemoth","forest, minute 10: fixed main boss Sumpfbehemoth ("+b.boss_id+")");}
             lv_capture("boss5-"+lv.id);
         }
         if(f==24 && instance_exists(global.active_boss))global.active_boss.hp=0;
         if(f==130){lv_check(!instance_exists(global.active_boss),"defeated boss is removed");lv_clear_enemies();with(ObjectSkeletonRemains)instance_destroy();global.round_seconds=global.boss_spawn_times[2];}
         if(f==138){var b=global.active_boss;lv_check(instance_exists(b) && b.boss_id=="mini_warden","minute 15: the second miniboss spawns ("+(instance_exists(b) ? b.boss_id : "none")+")");if(instance_exists(b))b.hp=0;}
         if(f==142)global.round_seconds=global.boss_spawn_times[3];
-        if(f==150){var b=global.active_boss;lv_check(instance_exists(b) && b.boss_data.main && b.v2_unlocked==6,"minute 20: second main boss with abilities 1-6");if(instance_exists(b)){lv_metric("boss10",b.boss_id);b.hp=0;}}
+        if(f==150){var b=global.active_boss;lv_check(instance_exists(b) && b.boss_data.main && b.v2_unlocked==6,"minute 20: second main boss with abilities 1-6");if(instance_exists(b)){lv_metric("boss10",b.boss_id);if(global.lv_level==0)lv_check(b.boss_id=="twins","forest, minute 20: fixed main boss Zwillingshexen ("+b.boss_id+")");b.hp=0;}}
         if(f==260){lv_clear_enemies();global.round_seconds=global.boss_spawn_times[4];}
         if(f==268){var b=global.active_boss;lv_check(instance_exists(b) && b.boss_id=="mini_thornkeeper" && b.boss_data.tier==2,"minute 25: the third miniboss spawns ("+(instance_exists(b) ? b.boss_id : "none")+")");if(instance_exists(b))b.hp=0;}
         if(f==272)global.round_seconds=global.boss_spawn_times[5];
-        if(f==280){var b=global.active_boss;lv_check(instance_exists(b) && b.boss_data.main && b.v2_unlocked==9,"minute 30: third main boss unlocks abilities 1-9");if(instance_exists(b)){lv_metric("boss15",b.boss_id);}}
+        if(f==280){var b=global.active_boss;lv_check(instance_exists(b) && b.boss_data.main && b.v2_unlocked==9,"minute 30: third main boss unlocks abilities 1-9");if(instance_exists(b)){lv_metric("boss15",b.boss_id);if(global.lv_level==0)lv_check(b.boss_id=="storm_warden","forest, minute 30: the dragon is the final boss ("+b.boss_id+")");}}
         if(f>=280 && f<520)pl.hp=pl.max_hp;
         if(f==300)lv_capture("boss15-"+lv.id);
         if(f==320){if(instance_exists(global.active_boss))global.active_boss.hp=0;}

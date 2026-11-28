@@ -40,7 +40,7 @@ function player_combat_init() {
     player_scale=1; // art is drawn 1:1 since the density switch (was 1.65 with 96 px frames)
     mask_index=combat_mask();
     collision_half_width=11; collision_half_height=12;
-    contact_radius=10;
+    contact_radius=10;slide_iframe_time=0;
 }
 function combat_nearest(_pl,_range) {
     var target=noone, best=_range+0.001;
@@ -87,11 +87,26 @@ function player_contact(_pl,_enemy) {
     if(!player_receive_damage(_pl,_enemy.damage)) return false;
     _enemy.contact_next=global.round_seconds+loot_config().contact_interval;return true;
 }
-function player_protected_from(_pl,_height) {
-    if(_pl.dodge_timer>0) return true;
-    if(_height=="all") return false;
-    if(_height=="high") return _pl.motion_state==player_motion_state.sliding;
-    return player_is_protected(_pl);
+/// Protection against attacks (user decision 28.11., replaces the hit heights of Leitbild G4): every attack hits,
+/// whether the figure walks, jumps or slides. Only the few invulnerable frames of the dodge roll (its whole duration)
+/// and of the start of a slide (movement_config().slide_iframes) protect. _height is ignored; hazards keep the value
+/// only as a hint for their look (flat or tall effect).
+function player_protected_from(_pl,_height="") {
+    return _pl.dodge_timer>0 || (variable_instance_exists(_pl,"slide_iframe_time") && _pl.slide_iframe_time>0);
+}
+/// Visible body for flying attacks (orbs, salvos, wind shots): a capsule from the feet on the ground up to the head of
+/// the drawn sprite. A jump lifts the head, the column down to the ground stays part of the body, so jumping never
+/// dodges. Ground areas keep testing the feet (bv2_hazard_hit): a head that reaches into the next field does not count.
+#macro PLAYER_BODY_FOOT 10
+#macro PLAYER_BODY_TOP 58
+#macro PLAYER_BODY_R 10
+function player_body_hit(_pl,_x0,_y0,_x1,_y1,_radius) {
+    var bx=_pl.x,by0=_pl.y-PLAYER_BODY_FOOT,by1=_pl.y-PLAYER_BODY_TOP-(variable_instance_exists(_pl,"jump_height") ? _pl.jump_height : 0),rr=_radius+PLAYER_BODY_R;
+    if(max(_x0,_x1)<bx-rr || min(_x0,_x1)>bx+rr || max(_y0,_y1)<by1-rr || min(_y0,_y1)>by0+rr)return false;
+    // the path crosses the body axis
+    if((_x0-bx)*(_x1-bx)<0){var yy=_y0+(_y1-_y0)*(bx-_x0)/(_x1-_x0);if(yy<=by0 && yy>=by1)return true;}
+    return min(boss_point_segment_distance(bx,by0,_x0,_y0,_x1,_y1),boss_point_segment_distance(bx,by1,_x0,_y0,_x1,_y1),
+        boss_point_segment_distance(_x0,_y0,bx,by0,bx,by1),boss_point_segment_distance(_x1,_y1,bx,by0,bx,by1))<=rr;
 }
 function player_receive_damage(_pl,_amount,_height="ground") {
     if(variable_global_exists("boss_test") && global.boss_test.active && global.boss_test.invulnerable)return false;
@@ -261,7 +276,7 @@ function round_menu_labels() {
     if (global.game_over) return review_active() ? ["Szenario neu starten","Zurueck zum Review-Center"] : ["Neustart","Zurueck zum Hauptmenue"];
     if (review_active() && !global.settings_active) return review_pause_labels();
     if (global.settings_active) return ["Vollbild: Ein/Aus","Gesamtlautstaerke","Musik","Effekte","Ton im Hintergrund abspielen","Effektqualitaet","Lichtblitze","Zurueck zur Runde","Zurueck zum Titelbildschirm"];
-    return ["Weiter","Talente & Ausruestung","Neues Spiel","Einstellungen","Zurueck zum Titelbildschirm","Beenden"];
+    return ["Weiter","Neues Spiel","Einstellungen","Zurueck zum Titelbildschirm","Beenden"]; // talents and equipment are tabs (scripts/pause_tabs)
 }
 function round_menu_activate(_choice) {
     fg_sfx("ui_click");
@@ -281,7 +296,7 @@ function round_menu_activate(_choice) {
         instance_activate_all(); global.game_paused=false; global.normal_pause_active=false; global.pause_initialized=false;
         if (instance_exists(ObjectPlayer)) ObjectPlayer.mouse_move_armed=false; ObjectPlayer.menu_input_guard=1;
     } else if (action=="Einstellungen") {global.settings_active=true; global._pause_index=0;}
-    else if (string_pos("Talente",action)==1) {global.game_paused=false; global.normal_pause_active=false; global.pause_initialized=false; talent_menu_open();}
+    else if (string_pos("Talente",action)==1) pause_tab_set(1); // review list: jump to the talent tab
     else if (action=="Neustart" || action=="Neues Spiel") {fg_sfx("game_start"); instance_activate_all(); reset_round(); room_restart();}
     else if(action=="Beenden") game_end();
     else round_end_to_title();
@@ -302,6 +317,7 @@ function round_menu_step() {
     var hover=-1, mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0);
     for(var i=0;i<count;i++) if(point_in_rectangle(mx,my,ui.x,ui.y+i*pitch,ui.x+ui.w,ui.y+i*pitch+ui.h)) hover=i;
     if (hover>=0) global._pause_index=hover;
+    if (pausing) pause_tabs_step(); // tab bar and the open tab (overview, talents, equipment)
     fg_audio_hover(previous_index,global._pause_index);
     if (keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space) || (mouse_check_button_pressed(mb_left) && hover>=0)) round_menu_activate(global._pause_index);
 }
@@ -328,7 +344,7 @@ function round_menu_draw() {
         } else draw_text(ui.x+ui.w/2,yy+ui.h/2,label);
     }
     draw_set_halign(fa_left);draw_set_valign(fa_top);
-    if(inventory) pause_inventory_draw();
+    if(inventory) pause_tabs_draw(); // tabs: overview (pause_inventory_draw), talents, equipment
     if(inventory) review_pause_extra_draw();
     if(review_feedback_active()) review_feedback_draw();
 }

@@ -7,7 +7,7 @@ function level_definitions() {
          tagline:"Ausgewogen",palette:[make_color_rgb(42,70,72),make_color_rgb(110,92,60),make_color_rgb(170,62,48),make_color_rgb(230,160,70)],
          hp_mult:1,damage_mult:1,music:"mus_fg_level",ambient_loop:"",world:"master",layout:"",
          weather:{fog:0.045,rain:1,wind:0.45,ambient:make_color_rgb(187,202,219)},ambient_min:[152,165,183],ambient_max:[210,220,235],
-         leaves:[make_color_rgb(188,128,55),make_color_rgb(172,62,48)],boss_weights:{storm_warden:1,twins:1,behemoth:1},
+         leaves:[make_color_rgb(188,128,55),make_color_rgb(172,62,48)],boss_weights:{storm_warden:1,twins:1,behemoth:1},boss_order:["behemoth","twins","storm_warden"], // fixed main bosses of minute 10 / 20 / 30 (user decision 28.11., forest only)
          elements:[["fire",45],["lightning",35],["ice",20]], // dominant elements of the particles enemies leave (scripts/elements)
          // Dynamic World Progression (prototype 27.11.): three main bosses, the last one in the temple court
          progression:"dwp"},

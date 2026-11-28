@@ -105,10 +105,7 @@ function learn_spell(_sid) {
     array_push(entries, {id:_sid, name:d.name, type:active ? "active" : "passive", level:1,
         cooldown:active ? d.cooldown : 0, cooldown_timer:0});
     fg_sfx("spell_select");
-    if (active) {global.active_spells=entries; hotbar_assign_for_spell(d.name);
-        // cast by key since 28.11.: tell the player once which key the new ability sits on
-        if(!spell_autocast()){var slot=array_length(entries)-1;feedback_toast_add(spell_title(_sid)+": Taste "+spell_key_label(slot)+" oder "+string(slot+1),make_color_rgb(87,211,242));}
-    }
+    if (active) {global.active_spells=entries; hotbar_assign_for_spell(d.name);}
     else global.passive_spells=entries;
     return true;
 }

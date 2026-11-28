@@ -3,27 +3,18 @@
 function boss_test_enabled() {return BOSS_TEST_MENU_ENABLED;}
 function boss_test_settings() {
     if(!variable_global_exists("boss_test_menu_config"))global.boss_test_menu_config={mode:"boss",boss:"storm_warden",minute:30,class_name:"Sword",seed:1337,random_build:false,difficulty_index:1,attack:0,message:"",
-        level:0,scene_minute:5,build:1,spell:0,spell_level:9,gear:0,enemies:0};
+        level:0,scene_minute:5,build:1,spell:0,spell_level:9,gear:0,enemies:0,run_minute:24,run_talents:0,run_gear:0};
     return global.boss_test_menu_config;
 }
 function boss_test_preset(_minute) {
-    // Calibrated 26.11. to the measured bot cohorts (median level per minute, QA/tools/analyze_levels.py; user approved).
-    // decisions = spell steps at that minute. Bots, not humans: re-check with real run samples (progression_audit).
-    // 28.11.: levels and choices rescaled by 59 / 113 (three + three slots, stretched experience curve); legacy keeps the old table.
-    if(spell_legacy()) {
-        if(_minute<=5)return {level:17,decisions:19};
-        if(_minute<=10)return {level:33,decisions:38};
-        if(_minute<=15)return {level:51,decisions:53};
-        if(_minute<=20)return {level:70,decisions:77};
-        if(_minute<=25)return {level:87,decisions:95};
-        return {level:100,decisions:108};
-    }
-    if(_minute<=5)return {level:9,decisions:10};
-    if(_minute<=10)return {level:17,decisions:20};
-    if(_minute<=15)return {level:27,decisions:28};
-    if(_minute<=20)return {level:37,decisions:40};
-    if(_minute<=25)return {level:45,decisions:50};
-    return {level:52,decisions:56};
+    // Calibrated 26.11. to the measured bot cohorts (median level per minute, QA/tools/analyze_levels.py; user approved),
+    // rescaled 28.11. to the shorter level curve. decisions = spell steps at that minute. Bots, not humans: re-check
+    // with real run samples (progression_audit). Between the anchors the values are interpolated (run from minute X).
+    static legacy=[[0,1,0],[5,17,19],[10,33,38],[15,51,53],[20,70,77],[25,87,95],[30,100,108]];
+    static modern=[[0,1,0],[5,9,10],[10,17,20],[15,27,28],[20,37,40],[25,45,50],[30,52,56]];
+    var a=spell_legacy() ? legacy : modern,m=clamp(_minute,0,30);
+    for(var k=1;k<array_length(a);k++)if(m<=a[k][0]){var f=(m-a[k-1][0])/(a[k][0]-a[k-1][0]);return {level:round(lerp(a[k-1][1],a[k][1],f)),decisions:round(lerp(a[k-1][2],a[k][2],f))};}
+    return {level:a[array_length(a)-1][1],decisions:a[array_length(a)-1][2]};
 }
 function boss_test_bosses() {
     var source=boss_v2_catalog(),out=[];
@@ -175,6 +166,13 @@ function boss_test_menu_labels() {
         return ["Modus: Freie Szene","Level: "+names[s.level],"Spielminute: "+string(s.scene_minute),"Klasse: "+actor,"Build: "+["Leer","Ausgewogen","Zufaellig (gueltig)"][s.build],
             "Zauber dazu: "+spell,"Zauberstufe: "+string(s.spell_level),"Ausruestung: "+["Keine","Magisch","Selten","Episch"][s.gear],"Gegner: "+["Normal","Keine"][s.enemies],"Szene starten","Zurueck"];
     }
+    if(s.mode=="run") {
+        var rn=level_names(),pre=boss_test_preset(s.run_minute),fought=run_test_fought(s.run_minute),nx=run_test_next(s.level,s.run_minute);
+        return ["Modus: Run ab Minute X","Level: "+rn[s.level],"Startminute: "+string(s.run_minute),"Klasse: "+actor,"Build: "+(s.build==2 ? "Zufaellig (gueltig)" : "Ausgewogen"),
+            "Talente: "+["Automatisch verteilt","Selbst verteilen"][s.run_talents],"Ausruestung: "+["Passend zur Minute","Keine","Magisch","Selten","Episch"][s.run_gear],
+            "Stand bei Minute "+string(s.run_minute)+": Stufe "+string(pre.level)+", "+string(pre.decisions)+" Faehigkeitsstufen, "+string(fought.mini)+" Minibosse und "+string(fought.main)+" Hauptbosse besiegt",
+            "Als Naechstes: "+nx,"Run starten","Zurueck"];
+    }
     var d=boss_test_definition(s.boss),name=is_struct(d) ? d.name : s.boss;
     if(is_struct(d) && !d.implemented)name+=" [noch nicht verfuegbar]";
     var attack="Gesamtkampf",count=boss_v2_schedule_count(s.minute*60);
@@ -187,11 +185,23 @@ function scene_test_spells() {
     return out;
 }
 /// Row of the seed field (digits are typed there), -1 in the scene mode.
-function boss_test_seed_row() {return boss_test_settings().mode=="scene" ? -1 : 7;}
+function boss_test_seed_row() {return boss_test_settings().mode=="boss" ? 7 : -1;}
 function boss_test_menu_change(_row,_delta=1) {
     var s=boss_test_settings();s.message="";
-    if(_row==0){s.mode=s.mode=="scene" ? "boss" : "scene";menu_index=0;return;}
+    if(_row==0){var modes=["boss","scene","run"],mi=0;for(var i=0;i<3;i++)if(modes[i]==s.mode)mi=i;s.mode=modes[(mi+3+_delta) mod 3];menu_index=0;return;}
     if(_row==3){var classes=["Sword","Mage","Ranger","random"],index=0;for(var i=0;i<4;i++)if(classes[i]==s.class_name)index=i;s.class_name=classes[(index+4+_delta) mod 4];return;}
+    if(s.mode=="run") {
+        switch(_row) {
+            case 1:s.level=(s.level+level_count()+_delta) mod level_count();break;
+            case 2:s.run_minute=(s.run_minute+30+_delta) mod 30;break; // 0 .. 29; the mouse sets it directly on the slider (boss_test_menu_step)
+            case 4:s.build=s.build==2 ? 1 : 2;break;
+            case 5:s.run_talents=(s.run_talents+2+_delta) mod 2;break;
+            case 6:s.run_gear=(s.run_gear+5+_delta) mod 5;break;
+            case 9:if(!run_test_start(s))s.message="Der Run konnte nicht gestartet werden.";break;
+            case 10:menu_mode="main";menu_index=3;break;
+        }
+        return;
+    }
     if(s.mode=="scene") {
         switch(_row) {
             case 1:s.level=(s.level+level_count()+_delta) mod level_count();break;
@@ -218,6 +228,63 @@ function boss_test_menu_change(_row,_delta=1) {
         case 10:menu_mode="main";menu_index=3;break;
     }
 }
+/// Run from minute X (order 28.11.): a NORMAL run that starts at the chosen minute. The world is as far as it would be
+/// (boss slots before that minute count as won, the schedule and the world progression continue from there, enemies have
+/// the strength of that minute) and the hero is as strong as after that time: level, abilities and passives by the
+/// calibrated presets, talent points for the levels and the bosses, equipment that fits the minute. Elemental particles
+/// are the test stock of a development session; the real save is not touched.
+function boss_test_run() {return variable_global_exists("boss_test") && is_struct(global.boss_test) && global.boss_test.active && variable_struct_exists(global.boss_test,"run") && global.boss_test.run;}
+/// Slots of the default schedule that lie before the start minute.
+function run_test_fought(_minute) {
+    static times=[300,600,900,1200,1500,1800];
+    var out={mini:0,main:0};
+    for(var i=0;i<6;i++)if(times[i]<_minute*60){if(boss_slot_main(i))out.main++;else out.mini++;}
+    return out;
+}
+/// Text of the next scheduled event after the start minute.
+function run_test_next(_level,_minute) {
+    static times=[300,600,900,1200,1500,1800];
+    var d=level_def(_level),fixed=variable_struct_exists(d,"boss_order") ? d.boss_order : undefined;
+    for(var i=0;i<6;i++)if(times[i]>=_minute*60) {
+        var who=boss_slot_main(i) ? (is_array(fixed) ? boss_definition(fixed[i div 2]).name : "Hauptboss (zufaellig)") : boss_definition(boss_slot_mini_id(i)).name;
+        var extra=(i==BOSS_SLOT_FINAL-1 && variable_struct_exists(d,"progression") && d.progression=="dwp") ? ", danach schliesst sich der Wald" : "";
+        return "Minute "+string(times[i] div 60)+" - "+who+extra;
+    }
+    return "kein weiteres Ereignis";
+}
+/// Equipment tier that fits a minute (assumption of 28.11., not measured): none, magic, rare, epic.
+function run_test_gear(_minute) {return _minute<6 ? 0 : (_minute<14 ? 1 : (_minute<22 ? 2 : 3));}
+function run_test_start(_s) {
+    if(!boss_test_enabled())return false;
+    var actor=_s.class_name;if(actor=="random"){var classes=["Sword","Mage","Ranger"];actor=classes[irandom(2)];}
+    var existing=variable_global_exists("boss_test") && is_struct(global.boss_test) && global.boss_test.active;
+    global.boss_test_pending={scene:true,run:true,level:_s.level,minute:clamp(_s.run_minute,0,29),class_name:actor,seed:_s.seed,build:_s.build==2 ? 2 : 1,
+        spell:-1,spell_level:1,gear:_s.run_gear==0 ? run_test_gear(_s.run_minute) : _s.run_gear-1,enemies:0,talents:_s.run_talents,
+        restore_character:existing ? global.boss_test.restore_character : global.selected_character,restore_level:existing ? global.boss_test.restore_level : global.selected_level};
+    global.selected_character=actor;global.selected_level=_s.level;global.menu_transition_lock=true;
+    reset_round();room_goto(level_room(_s.level));return true;
+}
+/// Second half of the set-up (after the build of the scene): schedule, level-ups and talent points of a run.
+function run_test_apply(_r) {
+    global.boss_test.run=true;global.boss_test.unlock=0;
+    var done=0,mains=0,minis=0;
+    for(var i=0;i<6;i++) {
+        if(global.boss_spawn_times[i]<_r.minute*60 && !dwp_owns_slot(i)){global.boss_spawned[i]=true;done=i+1;if(boss_slot_main(i))mains++;else minis++;}
+    }
+    global.boss_index=done;
+    // enemy strength of the start minute right away (the spawner refreshes it with its next population step)
+    global.monster_hp_multiplier=global.base_monster_hp_multiplier*(1+_r.minute*.07);global.monster_damage_multiplier=global.base_monster_damage_multiplier*(1+_r.minute*.06);
+    // level-ups continue normally from here
+    global.coins=0;global.coins_needed=progression_cost(global.current_level);global.next_levelup_time=global.round_seconds;
+    // talent points: one per level step that grants one, plus the bosses that count as won
+    var cfg=talent_config(),pts=0;
+    for(var lv=2;lv<=global.current_level;lv++)if(lv>=cfg.first_point_level && (lv-cfg.first_point_level) mod cfg.level_interval==0)pts++;
+    pts+=mains*cfg.boss_points+minis*cfg.miniboss_points;
+    if(pts>0)talent_grant(pts,"",false);
+    if(_r.talents==0)talent_bot_invest();
+    apply_passives(ObjectPlayer);ObjectPlayer.hp=ObjectPlayer.max_hp;ObjectPlayer.hud_hp_trail=ObjectPlayer.hp;
+    feedback_toast_add("Run ab Minute "+string(_r.minute)+": Stufe "+string(global.current_level)+", "+string(mains+minis)+" Bosse gelten als besiegt",make_color_rgb(238,207,133));
+}
 /// Free scene (development): any level, minute, class, build, one extra spell at a chosen level, a full equipment set.
 function scene_test_start(_s) {
     if(!boss_test_enabled())return false;
@@ -235,7 +302,7 @@ function scene_test_pending_start(_r) {
         restore_character:_r.restore_character,restore_level:_r.restore_level,attack_log:[],debug_hitboxes:false};
     random_set_seed(_r.seed);global.choice_rng=_r.seed;global.round_seconds=_r.minute*60;global.round_active=true;global.game_over=false;global.game_paused=false;
     if(_r.build==0){global.active_spells=[];global.passive_spells=[];global.hotbar=array_create(6,undefined);hotbar_init();}
-    else boss_test_apply_build(max(5,_r.minute),_r.build==2,_r.seed);
+    else boss_test_apply_build((variable_struct_exists(_r,"run") && _r.run) ? _r.minute : max(5,_r.minute),_r.build==2,_r.seed);
     if(_r.spell>0) {
         // make room for the chosen spell, then raise it to the chosen level
         var have=false;for(var i=0;i<array_length(global.active_spells);i++)if(global.active_spells[i].id==_r.spell)have=true;
@@ -246,10 +313,13 @@ function scene_test_pending_start(_r) {
     if(_r.gear>0){var slots=equipment_slots();for(var i=0;i<array_length(slots);i++)equipment_equip(equipment_generate(slots[i],_r.gear,equipment_item_level()+_r.gear));}
     if(_r.enemies==1){with(ObjectMonster)instance_destroy();if(instance_exists(ObjectSpawner))ObjectSpawner.population_timer=1000000000;}
     apply_passives(ObjectPlayer);ObjectPlayer.hp=ObjectPlayer.max_hp;ObjectPlayer.hud_hp_trail=ObjectPlayer.hp;
+    if(variable_struct_exists(_r,"run") && _r.run)run_test_apply(_r);
     show_debug_message("SCENE_TEST_START "+json_stringify({level:_r.level,minute:_r.minute,class_name:_r.class_name,spell:_r.spell,spell_level:_r.spell_level,gear:_r.gear,enemies:_r.enemies}));
     return true;
 }
 function boss_test_menu_geometry() {return {x:24,y:92,w:display_get_gui_width()-48,h:38,gap:6};}
+/// Track of the start-minute slider inside row 2 of the run mode.
+function boss_test_slider_track() {var ui=boss_test_menu_geometry(),yy=ui.y+2*(ui.h+ui.gap);return {x0:ui.x+ui.w*.3,x1:ui.x+ui.w-40,y:yy+ui.h*.5};}
 function boss_test_menu_step() {
     var s=boss_test_settings(),previous=menu_index,ui=boss_test_menu_geometry(),count=11,seed_row=boss_test_seed_row();
     if(keyboard_check_pressed(vk_escape)){fg_sfx("ui_back");menu_mode="main";menu_index=3;return;}
@@ -264,9 +334,12 @@ function boss_test_menu_step() {
         var digits="";for(var i=1;i<=string_length(keyboard_string);i++){var c=string_char_at(keyboard_string,i);if(ord(c)>=48 && ord(c)<=57)digits+=c;}
         digits=string_copy(digits,1,9);if(digits!="")s.seed=max(1,real(digits));keyboard_string=digits;
     }
+    // run mode: the start minute is a slider; the mouse sets it directly (press or drag on its track)
+    var slider=s.mode=="run" && hover==2;
+    if(slider && mouse_check_button(mb_left)){var tr=boss_test_slider_track();s.run_minute=clamp(round((mx-tr.x0)/max(1,tr.x1-tr.x0)*29),0,29);}
     if(keyboard_check_pressed(vk_left))boss_test_menu_change(menu_index,-1);
     if(keyboard_check_pressed(vk_right)){fg_sfx("ui_click");boss_test_menu_change(menu_index,1);}
-    else if(keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space) || (mouse_check_button_pressed(mb_left) && hover>=0)){fg_sfx("ui_click");if(menu_index!=seed_row)boss_test_menu_change(menu_index,1);}
+    else if(keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space) || (mouse_check_button_pressed(mb_left) && hover>=0 && !slider)){fg_sfx("ui_click");if(menu_index!=seed_row)boss_test_menu_change(menu_index,1);}
 }
 function boss_test_menu_draw() {
     var s=boss_test_settings(),ui=boss_test_menu_geometry(),labels=boss_test_menu_labels();
@@ -275,8 +348,18 @@ function boss_test_menu_draw() {
     draw_set_color(make_color_rgb(166,192,205));draw_text_transformed(display_get_gui_width()*.5,62,"Links / Rechts aendert Werte. Enter oder Klick bestaetigt.",.8,.8,0);
     for(var i=0;i<array_length(labels);i++) {
         var yy=ui.y+i*(ui.h+ui.gap);spell_ui_panel(ui.x,yy,ui.w,ui.h,i==menu_index);
-        draw_set_halign(fa_left);var go=s.mode=="scene" ? i==9 : (i==8 || i==9);draw_set_color(go ? make_color_rgb(238,207,133) : (i==0 ? make_color_rgb(167,222,220) : c_white));
+        draw_set_halign(fa_left);var go=s.mode=="boss" ? (i==8 || i==9) : i==9;
+        if(s.mode=="run" && (i==7 || i==8)){draw_set_alpha(.55);draw_set_color(make_color_rgb(10,16,22));draw_rectangle(ui.x+1,yy+1,ui.x+ui.w-1,yy+ui.h-1,false);draw_set_alpha(1);} // information rows
+        if(s.mode=="run" && i==2) {
+            // slider: track with a tick every five minutes, the knob at the chosen minute, the boss times marked
+            var tr=boss_test_slider_track(),kx=lerp(tr.x0,tr.x1,s.run_minute/29);
+            draw_set_color(make_color_rgb(52,62,76));draw_rectangle(tr.x0,tr.y-2,tr.x1,tr.y+2,false);
+            draw_set_color(make_color_rgb(218,186,112));draw_rectangle(tr.x0,tr.y-2,kx,tr.y+2,false);
+            for(var m5=0;m5<=25;m5+=5){var tx=lerp(tr.x0,tr.x1,m5/29),boss_min=m5>0;draw_set_color(boss_min ? make_color_rgb(222,103,72) : make_color_rgb(120,134,150));draw_rectangle(tx,tr.y-7,tx+1,tr.y+7,false);
+                draw_set_halign(fa_center);draw_set_valign(fa_top);draw_set_color(make_color_rgb(120,134,150));draw_text_transformed(tx,tr.y+6,string(m5),.6,.6,0);draw_set_valign(fa_middle);draw_set_halign(fa_left);}
+            draw_set_color(c_white);draw_rectangle(kx-4,tr.y-10,kx+4,tr.y+10,false);draw_set_color(make_color_rgb(218,186,112));draw_rectangle(kx-4,tr.y-10,kx+4,tr.y+10,true);
+        }draw_set_color(go ? make_color_rgb(238,207,133) : (i==0 ? make_color_rgb(167,222,220) : c_white));
         var scale=min(.9,(ui.w-24)/max(1,string_width(labels[i])));draw_text_transformed(ui.x+12,yy+ui.h*.5,labels[i],scale,scale,0);
     }
-    draw_set_color(make_color_rgb(198,155,170));draw_set_halign(fa_left);draw_text_transformed(24,display_get_gui_height()-36,s.message=="" ? (s.mode=="scene" ? "Freie Szene: ohne Bosse; im Spiel F1 Schutz, F2 Heilen, F8 Talente, F9 Gegenstand, F10 Koerperboxen." : "Test-Presets ersetzen nur diese Entwicklungsrunde.")+" Escape: zurueck." : s.message,.75,.75,0);draw_set_color(c_white);
+    draw_set_color(make_color_rgb(198,155,170));draw_set_halign(fa_left);draw_text_transformed(24,display_get_gui_height()-36,s.message=="" ? (s.mode=="scene" ? "Freie Szene: ohne Bosse; im Spiel F1 Schutz, F2 Heilen, F8 Talente, F9 Gegenstand, F10 Koerperboxen." : (s.mode=="run" ? "Run ab Minute X: normaler Run ab dieser Zeit, Figur so stark wie nach X Minuten. Regler: Maus ziehen oder Links / Rechts." : "Test-Presets ersetzen nur diese Entwicklungsrunde."))+" Escape: zurueck." : s.message,.75,.75,0);draw_set_color(c_white);
 }

@@ -35,13 +35,17 @@ function wp_check(_ok,_msg) {
 function wp_init() {
     if(variable_global_exists("wp_ready"))return;
     global.wp_ready=true;global.wp_checks=0;global.wp_failed=false;global.wp_failures=[];global.wp_metrics={};
-    global.wp_names=["open","forward","back","zigzag","still","seed","load"];global.wp_case=0;global.wp_stage=0;global.wp_frame=0;
+    global.wp_names=["open","forward","back","zigzag","still","seed","load","run"];global.wp_case=0;global.wp_stage=0;global.wp_frame=0;
     global.wp_move=-1;global.wp_done=false;global.wp_court=[];
 }
 function wp_menu_tick() {
     wp_init();
     if(global.wp_done){show_debug_message("WORLD_RESULT "+json_stringify({passed:!global.wp_failed,checks:global.wp_checks,failures:global.wp_failures,metrics:global.wp_metrics}));game_end();return;}
     if(global.wp_stage!=0)return;
+    if(global.wp_names[global.wp_case]=="run") { // test mode "Run ab Minute X": a normal forest run that starts at minute 24
+        var started=run_test_start({level:0,run_minute:24,class_name:"Sword",seed:1337,build:1,run_talents:0,run_gear:0});
+        wp_check(started,"the run from minute 24 starts");global.wp_stage=1;global.wp_frame=0;return;
+    }
     menu_mode="main";menu_activate(0);menu_activate(0);
     global.wp_stage=1;global.wp_frame=0;menu_activate(0);
 }
@@ -112,6 +116,35 @@ function wp_controller_tick() {
     if(name!="open" && name!="load" && instance_exists(ObjectSpawner)){ObjectSpawner.population_timer=999;if(f==2)with(ObjectMonster)instance_destroy();}
     if(f>2)wp_track(f);
     switch(name) {
+        case "run": {
+            // Test mode "Run ab Minute X" (order 28.11.): the world and the hero are where a run would be after 24 minutes,
+            // then everything continues normally: miniboss of minute 25, after its death the forest closes.
+            if(f==5) {
+                var pre=boss_test_preset(24),sp=global.boss_spawned;
+                wp_check(boss_test_run() && global.round_seconds>=1440 && global.round_seconds<1446,"the run starts at minute 24 ("+string(global.round_seconds)+" s)");
+                wp_check(sp[0] && sp[1] && sp[2] && sp[3] && !sp[4] && !sp[BOSS_SLOT_FINAL],"the four encounters before minute 24 count as won, the miniboss of minute 25 and the final boss are still to come");
+                wp_check(global.current_level==pre.level && pre.level>37 && pre.level<45,"the hero has the level of minute 24, between the presets of minute 20 and 25 (level "+string(global.current_level)+")");
+                wp_check(array_length(global.active_spells)==3 && array_length(global.passive_spells)==3,"three active and three passive abilities are learnt");
+                wp_check(global.talent_spent>0 && global.talent_points==0,"the talent points of the levels and the four bosses are invested ("+string(global.talent_spent)+")");
+                var worn=0,sl=equipment_slots();for(var i=0;i<array_length(sl);i++)if(is_struct(global.equipment[$ sl[i]]))worn++;
+                wp_check(worn==array_length(sl),"equipment that fits the minute is worn ("+string(worn)+" pieces)");
+                wp_check(s.phase=="open" && dwp_level_enabled() && !dwp_gate_ready(),"the forest is open and waits for the miniboss of minute 25");
+                wp_check(abs(global.monster_hp_multiplier/global.base_monster_hp_multiplier-(1+24*.07))<.02,"enemies have the strength of minute 24 ("+string(global.monster_hp_multiplier/global.base_monster_hp_multiplier)+")");
+                wp_check(!talent_persistent() && element_state().loaded!="save","a test run never touches the real save");
+            }
+            if(f==6)global.round_seconds=1499.6;
+            if(f==40) {
+                var b=global.active_boss;
+                wp_check(instance_exists(b) && b.boss_id=="mini_thornkeeper","at minute 25 the miniboss appears on schedule ("+(instance_exists(b) ? b.boss_id : "none")+")");
+                wp_check(s.phase=="open" && dwp_gate_ready(),"the forest stays open while the miniboss lives");
+                if(instance_exists(b))b.hp=0;
+            }
+            if(f>40 && f<600 && s.phase!="open" && !variable_global_exists("wp_run_closed")){global.wp_run_closed=f;}
+            if(f==600) {
+                wp_check(variable_global_exists("wp_run_closed"),"after the miniboss has fallen the forest starts to close (phase "+s.phase+")");
+                wp_next_case();
+            }
+        }break;
         case "open": {
             // 1, 2, 3: the open forest is unchanged, every direction is free, the transition starts on time and only then
             if(f==5){
@@ -162,6 +195,7 @@ function wp_controller_tick() {
                     wp_check(instance_exists(b) && variable_instance_exists(b,"dwp_final") && s.phase=="boss","final boss started in the court ("+s.phase+")");
                     wp_check(dwp_in_court(b.x,b.y),"boss stands inside the court");
                     wp_check(is_struct(b.boss_data) && b.boss_data.main && global.boss_spawned[BOSS_SLOT_FINAL],"it is a main boss and the final slot is used");
+                    wp_check(b.boss_id=="storm_warden","the final boss in the temple court is the dragon (fixed order of the forest, user decision 28.11.: "+b.boss_id+")");
                     b.x=s.ax0-300;w.stage=2;w.t=f;
                 }
                 if(w.stage==2 && f==w.t+3) {

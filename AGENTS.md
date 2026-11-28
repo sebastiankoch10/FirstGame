@@ -5,11 +5,12 @@
 ## Projekt
 - **Spiel:** Pixel-Art-Action-RPG im Run-Format: Top-down, Runs von 30 Minuten, Horden, Builds, anspruchsvolle Bosskämpfe. Leitbild und alle Designregeln: `docs/Design/` (siehe „Design-Kanon“).
   - Klassen: Schwertkämpfer `Sword`, Zaubermeisterin `Mage`, Waldläufer `Ranger`, jeweils mit automatischer Startwaffe.
-  - Fähigkeiten (seit 28.11.): 6 aktive und 6 passive im Angebot, Stufe 1–9, je 3 Plätze; aktive per Taste (Q / E / F oder 1 / 2 / 3), Passiva sind Heilung, Schilde, Kontrolle und Begleiter. Die früheren 18 + 18 sind abgeschaltet und laufen nur noch im Altmodus der Suiten `regression` und `classes` (`docs/Systeme/Zauber & Passiva.md`).
-  - Talente (Taste T) und Ausrüstung (jeder Run startet ohne).
+  - Fähigkeiten (seit 28.11.): 6 aktive und 6 passive im Angebot, Stufe 1–9, je 3 Plätze; aktive lösen automatisch aus (kein Tastendruck), Passiva sind Heilung, Schilde, Kontrolle und Begleiter. Die früheren 18 + 18 sind abgeschaltet und laufen nur noch im Altmodus der Suiten `regression` und `classes` (`docs/Systeme/Zauber & Passiva.md`).
+  - Talente und Ausrüstung (jeder Run startet ohne): Reiter des Pausemenüs (Escape); Taste T öffnet den Talent-Reiter (`docs/Systeme/UI, HUD & Menüs.md`).
   - Elementarpartikel (seit 28.11., statt Münzen): geben Erfahrung und zählen dauerhaft je Element; sie schalten Elementarversionen großer Talentknoten frei, die den Auto-Hit verändern (`docs/Systeme/Elemente.md`).
   - Level: Wald (`Room1`), Sumpf (`RoomSwamp`), Aschenfrost-Ruinen (`RoomAshfrost`).
-  - Bosse (seit 28.11., alle Level): Minibosse in Minute 5, 15, 25 (Waldwächter, Runenwächter, Dornenhüter); Hauptbosse in Minute 10, 20, 30 (zufällig Drache, Zwillingshexen, Sumpfbehemoth) mit 9 Fähigkeiten, freigeschaltet 3/6/9 nach Begegnung.
+  - Bosse (seit 28.11., alle Level): Minibosse in Minute 5, 15, 25 (Waldwächter, Runenwächter, Dornenhüter); Hauptbosse in Minute 10, 20, 30 mit 9 Fähigkeiten, freigeschaltet 3/6/9 nach Begegnung. Im Wald fest: Sumpfbehemoth, Zwillingshexen, Drache als Endboss; in Sumpf und Aschenfrost zufällig. Übersicht aus dem Code: `docs/Systeme/Bosskatalog.md` (`python tests/tools/write_boss_catalog.py`).
+    - Treffer (seit 28.11.): keine Trefferhöhen. Flächen am Boden prüfen die Füße, fliegende Geschosse den sichtbaren Körper; Schutz geben nur die Ausweichrolle und der Beginn eines Slides.
     - Wald (Prototyp „Dynamic World Progression“, `docs/Design/Kampf & Begegnungen.md` Abschnitt 10): Nach dem Miniboss der Minute 25 schließt sich der Wald; der dritte Hauptboss erwacht ab Minute 30 im Tempelhof, danach endet das Level.
 - **Tech-Stack:**
   - GameMaker 2024, Runtime 2024.14.4.268, Sprache GML.
@@ -34,7 +35,7 @@
 | `output/` | Alte Codex-Builds (ca. 820 MB), gitignored. Keine neuen Builds hier ablegen; kann vom Nutzer gelöscht werden. |
 | `DEVELOPMENT_PROGRESS.md`, `TODO.md`, `QA/CURRENT_STATUS.md` | Ausführlicher Stand bis 2026-11-24. Wird nicht mehr laufend gepflegt; der aktuelle Stand steht in `docs/HANDOFF.md`. |
 | `LEVEL_EXPANSION_PROGRESS.md`, `QA/QA_SUMMARY.md`, `QA/README.md` | Level-Stand, Bot-Simulationen und Regression aus der Codex-Zeit |
-| übrige Root-`*_REPORT.md` | Frühere Stände. Werte können veraltet sein; im Zweifel gilt der Code. |
+| übrige Root-`*_REPORT.md`, `BOSS_CATALOG.md`, `SPELL_CATALOG.md` | Frühere Stände, seit 28.11. oben als „ALTER BERICHT – NICHT AKTUELL“ gekennzeichnet. Werte können veraltet sein; im Zweifel gilt der Code. |
 
 ## Design-Kanon (verbindlich)
 - **Ort:** `docs/Design/`. Einstieg ist `Leitbild.md`: Identität, Säulen, globale Grundsätze G1–G14 und die **Vorrangregeln**.
@@ -70,12 +71,12 @@ Abgelesen aus den Skripten. Alle Builds sind isolierte Kopien unter `%LOCALAPPDA
 - **Starten (Nutzer):** `FirstGame.yyp` in GameMaker öffnen und F5 drücken. Keine EXE oder ZIP als Lieferung.
 - **Kompilieren:** `python tests/tools/levels/compile_check.py` (Igor, Windows VM). Ein erfolgreicher Build ist kein Gameplay-Nachweis.
 - **Native Tests:** Jede Suite baut eine eigene Kopie mit injiziertem Test-GML. Normalerweise über `tests/tools/qa.py` starten, siehe unten.
-  - `python QA/tools/run_qa_regression.py`: 817 Prüfungen aus der Codex-Zeit (Altmodus: 18 + 18 Fähigkeiten, sechs automatische Plätze)
-  - `python tests/tools/run_level_smoke.py`: 3 Level, 198 Prüfungen
-  - `python tests/tools/run_native_harness.py feature`: Talente, Ausrüstung und Effekte, 459 Prüfungen
+  - `python QA/tools/run_qa_regression.py`: 820 Prüfungen aus der Codex-Zeit (Altmodus: 18 + 18 Fähigkeiten, sechs automatische Plätze)
+  - `python tests/tools/run_level_smoke.py`: 3 Level, 201 Prüfungen
+  - `python tests/tools/run_native_harness.py feature`: Talente, Ausrüstung und Effekte, 501 Prüfungen
   - `python tests/tools/run_native_harness.py boss`: Bossmuster, Ausweich-Orakel, Kiting und Aufholattacken, 199 Prüfungen
   - `python tests/tools/run_class_dragon_smoke.py`: Startwaffen und Kombos, 151 Prüfungen (Altmodus)
-  - `python tests/tools/run_native_harness.py world`: Weltverlauf des Walds (offene Phase, schließender Wald, Dornen, Tempelhof, Endboss, Level-Ende), 75 Prüfungen
+  - `python tests/tools/run_native_harness.py world`: Weltverlauf des Walds (offene Phase, schließender Wald, Dornen, Tempelhof, Endboss, Level-Ende), 89 Prüfungen
   - `python QA/tools/validate_project.py`: statische Ressourcenprüfung, 1–3 min
   - `python QA/tools/audit_visual_preservation.py`: prüft, dass keine PNG gegenüber der QA-Baseline verändert wurde
 - **Simulationen:**

@@ -5,7 +5,8 @@ function dragon_encounter_config(_kind,_phase=1) {
     var fast=_phase>=3 ? .88 : 1;
     switch(_kind) {
         case "beam":return {warning:1.2*fast,active:1,damage:36,height:"high",radius:1200,shape:"line",span:0,width:48};
-        case "arc":return {warning:1.0*fast,active:.7,damage:32,height:"ground",radius:360,shape:"sector",span:150,width:48};
+        // arc: 1.0 -> 1.3 s (order 28.11.: nothing hits at once; from the middle of the fan the way out took longer than the old warning)
+        case "arc":return {warning:1.3*fast,active:.7,damage:32,height:"ground",radius:360,shape:"sector",span:150,width:48};
         case "sweep":return {warning:1.2*fast,active:1.45,damage:30,height:"high",radius:650,shape:"sector",span:110,width:48};
         case "meteor":return {warning:1.5,active:1.8,damage:38,height:"all",radius:75,shape:"circle",span:360,width:0};
         case "slam":return {warning:1.3,active:1.1,damage:42,height:"ground",radius:320,shape:"circle",span:360,width:40};
@@ -77,11 +78,15 @@ function dragon_encounter_begin(_b,_kind) {
             for(var k=-1;k<=1;k+=2)bv2_sector(_b,"dragon_cone",mouth.x,mouth.y,900,base+k*35,34,c.warning+1.6,.45,c.damage,"ground"); // ground: also jumpable
         }
         if(_kind=="stomp" && bc_complex(_b,2)) {
-            // Magma checkerboard, then the inverted board: stand on the dark cells, then switch.
+            // Meteor board (order 28.11.): meteors fall diagonally onto one colour of the board, the impact hits hard,
+            // then those cells burn (weaker ticks). The other colour follows when the fire is out, so a safe cell always
+            // exists: first the cells that are not struck, then the ones that have burnt down.
             _b.enc_zones=[];_b.dragon_magma=[];
-            var pp=bc_field_parity(cfgc.cell);
-            bc_field_checker(_b,"dragon_magma_cell",cfgc.cell,pp,c.warning+.6,.5,c.damage,"ground"); // whole arena, jumpable
-            bc_field_checker(_b,"dragon_magma_cell",cfgc.cell,1-pp,c.warning+1.9,.5,c.damage,"ground");
+            var pp=bc_field_parity(cfgc.cell),bcfg=bc_board_config();
+            for(var half=0;half<2;half++) {
+                var hit=bc_field_checker(_b,"dragon_meteor_cell",cfgc.cell,half==0 ? pp : 1-pp,c.warning+.6+half*bcfg.second_delay,bcfg.impact_active,c.damage,"all");
+                bc_linger(_b,hit,"dragon_burn_cell",bcfg.burn_time,c.damage*bcfg.burn_share);
+            }
         }
         if(_kind=="vortex" && bc_complex(_b,2)) {
             // Fire rings contract from outside toward the dragon (they drive kiters inward): walk through the opening,

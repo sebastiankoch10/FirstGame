@@ -36,6 +36,8 @@ Drei Welten: Wald (`Room1`, handgebauter Master-Wald), Verfluchter Sumpf, Aschen
 
 - **Pflanzen wiegen seit 27.11. pixelgenau** (`fx_sway_draw` aus `level_prop_draw`, `master_scenery_draw` und `ObjectEnvironmentDecoration`): waagerechte Streifen um ganze Pixel verschoben, Fuß fest, statt das Sprite zu drehen; Schatten der Requisiten als weiches Sprite (`fx_soft_shadow`).
 
+**Seit 28.11.:** Der Wald hat feste Hauptbosse (`boss_order:["behemoth","twins","storm_warden"]` in `level_definitions`); Sumpf und Aschenfrost ziehen weiter zufällig nach `boss_weights`.
+
 ## Bekannte Probleme
 - **Weltverlauf (Prototyp):** Der Wald ist ein fester Raum von 4.096 px; der Weg zum Tor ist deshalb nur etwa 700–1.200 px lang, die fünf Minuten des Übergangs entstehen über die Zeit. Werte für Tempo und Dornenschaden sind ungetestete Designwerte. Bot-Simulationen (`QA/tools/run_cohort.py`) kennen den Übergang nicht und erreichen den Endboss nicht.
 - Die Layoutdaten sind generiert: Änderungen nur über `build_level.py`, sonst gehen sie beim nächsten Erzeugen verloren.

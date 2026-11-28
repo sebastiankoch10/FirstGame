@@ -198,6 +198,7 @@
     {"id":{"name":"ObjectSpellHUD","path":"objects/ObjectSpellHUD/ObjectSpellHUD.yy",},},
     {"id":{"name":"ObjectSwordHitbox","path":"objects/ObjectSwordHitbox/ObjectSwordHitbox.yy",},},
     {"id":{"name":"passives_v3","path":"scripts/passives_v3/passives_v3.yy",},},
+    {"id":{"name":"pause_tabs","path":"scripts/pause_tabs/pause_tabs.yy",},},
     {"id":{"name":"player_artpack","path":"scripts/player_artpack/player_artpack.yy",},},
     {"id":{"name":"progression_audit","path":"scripts/progression_audit/progression_audit.yy",},},
     {"id":{"name":"render_fx","path":"scripts/render_fx/render_fx.yy",},},

@@ -4,6 +4,12 @@ updated: 2026-11-28
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-11-28 · Claude · Überarbeitung nach dem ersten Spieltest (Roadmap 6, S1–S11)
+- Nutzerentscheidungen: aktive Fähigkeiten automatisch; keine Trefferhöhen (Schutz nur Rolle und Slide-Beginn); Geschosse gegen den Körper, Flächen gegen die Füße; feste Bossreihenfolge nur im Wald; Pausemenü mit Reitern.
+- Neu: `scripts/pause_tabs`, `docs/Systeme/Bosskatalog.md` (erzeugt von `tests/tools/write_boss_catalog.py`).
+- Geändert: `gameplay` (Treffer, Schutz, Pausenliste), `gameplay_polish` (Slide-Frames, Pause-Geometrie), `boss_combat` (Geschosse, Zeitplan), `boss_hazards_v2`, `hazard_fx`, `hazard_looks`, `fx_attacks` (Warnung / Wirkung, Spirale), `boss_choreo` (`bc_linger`), `dragon_encounter` (Meteor-Schachbrett, Feuerbogen), `boss_encounters_v2` (Durchflug), `boss_framework_v2`, `level_worlds`, `world_progression` (Reihenfolge, Run-Modus), `hotbar_assign`, `spell`, `hud` (automatisch, Lebensanzeige), `talents`, `spell_ui_v2` (Reiter), `boss_test_mode` (Run ab Minute X), `spell_world_v2` (Leistung).
+- Tests: `feature_harness`, `world_harness` (Fall `run`), `level_harness`, `class_dragon_harness`, `boss_v2_harness`, `qa_regression_harness`, `perf_harness` (Bildtaktung). Alte Berichte im Projektordner gekennzeichnet. Kein Push.
+
 ### 2026-11-28 · Claude · Absturz im ersten Spieltest: veraltete `ObjectCoin`-Dateien
 - Fehler „ObjectCoin.element not set“ beim ersten getöteten Gegner. Ursache: Die GameMaker-IDE hatte `objects/ObjectCoin/*` um 13:36 im Stand vom 24.11. zurückgeschrieben (bytegleich mit `055cf95c`). Kein Codefehler.
 - Wiederhergestellt mit `git checkout`; Feature-Suite PASS (459, Eingaben identisch mit dem Lauf von 13:23). Hinweis in HANDOFF „Bekannte Bugs / Risiken“.

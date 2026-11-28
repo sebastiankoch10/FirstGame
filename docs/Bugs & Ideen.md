@@ -8,11 +8,18 @@ Nur Notizen, **nichts davon wurde behoben**. Gefunden beim Lesen von Code und Do
 
 ## Mögliche Bugs und Aufräumpunkte
 - **Minibosse ohne eigene Grafik:** seit 28.11. drei aus dem Golem abgeleitete Modelle (Zwischenlösung); eigene Grafik mit Blickrichtungen: [[Assets & Pipeline]] 7.6. → [[Roadmap & Vertical Slice]] Schritt 9.
+- **Nach dem ersten Spieltest 28.11., offen** ([[Roadmap & Vertical Slice]] 6, Tabelle S1–S11 und „Offene Fragen“):
+  - Leistung: Horde mit 150 Gegnern und der Drachenkampf liegen im Mittel über 16,7 ms je Bild. Größte Posten laut `profile_perf.py`: Gegnerlogik (`enemy_pursue` mit Nachbarsuche), Zeichnen der Gegner, im Drachenkampf das Zeichnen der Vorzeichen (`telegraph_flush`). Gegnerbewegung und einige Zähler laufen je Bild statt nach Zeit: Bei weniger als 60 Bildern werden Gegner langsamer als der Spieler.
+  - Ruckeln am Run-Start ist nicht gefunden. Ungeprüfte Kandidaten: 60 Bilder des Spiels auf Bildschirmen mit 120 / 144 Hz, Ausgabe über DisplayLink (USB), Kamera in ganzen Pixelschritten ohne Glättung (`ObjectPlayer/Step_0` setzt die Kamera hart auf die gerundete Position). Idee: Kamera mit Bruchteil-Versatz beim Hochskalieren (weiches Scrollen bei scharfen Pixeln).
+  - Spirale um den Strahl ist dezent (2–3 px große Punkte); ob sie als „Partikel fliegen um den Strahl“ reicht, muss der Nutzer im Spiel sehen. Stellschrauben in `vfx_beam_orbit`.
+  - Eisbahnen der Hexen nutzen die allgemeine Flächendarstellung; die Feuerbahnen haben das Flammenbild des Drachen. Ein eigenes Eisbild fehlt.
+  - Bots weichen Bossflächen nur noch mit der Rolle aus (1,5 s Abklingzeit); vor neuen Simulationen die Ausweichlogik in `QA/tools/native_mc_harness.gml` prüfen.
+  - Die Szenariotexte der zurückgezogenen Review-Einträge nennen weiter „T“ als eigenen Bildschirm und teils das Überspringen von Bodenattacken.
+  - Talentkarte: nur verschieben, kein Zoom; Titelmenü, Level-up-Auswahl und Testmenü haben noch den alten Stil.
+  - `ObjectController/Draw_73` ruft am Ende `ui_modal_draw()` zusätzlich in Weltkoordinaten auf (Altbestand): Das Menü wird dort ein zweites Mal gezeichnet, sichtbar nur nahe der linken oberen Raumecke.
 - **Gameplay-Überarbeitung 28.11., offen** ([[Roadmap & Vertical Slice]] 6):
   - Ü7 umgesetzt, aber unbalanciert: Werte der sechs aktiven Fähigkeiten, der sechs Passiva und des Stufenwachstums sind erste Schätzungen aus `QA/V3_SIMULATION_REPORT.md` (alte Bot-Läufe), nicht simuliert und nicht gespielt.
   - Altmodus `global.spell_legacy_mode`: `regression` und `classes` laufen weiter mit 18 + 18 Fähigkeiten und sechs automatischen Plätzen. Zum Balancing gehört, diese Suiten und die Bots (`QA/tools/native_mc_harness.gml`: wirken automatisch, kennen Pool und Passiva nur über das Angebot) auf das neue System umzustellen und den Altmodus danach zu entfernen.
-  - Review-Szenarien mit einem bestimmten Zauber und die Freie Szene mit „Zauber dazu“ wirken nicht mehr von selbst: Der Zauber liegt auf dem letzten aktiven Platz (Taste F oder 3). Die Szenariotexte der zurückgezogenen Einträge nennen das nicht.
-  - Keine Tastenbelegung im Einstellungsmenü und keine Steuerungsübersicht im Spiel; nur Buchstaben auf den Plätzen und ein Hinweis beim Lernen einer Fähigkeit.
   - Begleiter: Hirschgeist als prozedurales Sprite, Lichtfee aus Pixeln im Code; weitere Begleiter je Biom fehlen.
   - Ü10 nicht begonnen: Balancing und Bots. Alle Zahlen der Überarbeitung sind ungetestete Designwerte.
   - Simulationswerkzeuge (`QA/tools/boss_mc_harness.gml`, `ability_bench_harness.gml`, `run_boss_mc.py`) wählen die Boss-Stufe noch über die Minute: Minute 5/10/15 ergibt jetzt überall 3 Fähigkeiten. Vor der nächsten Simulation auf `global.boss_test.unlock` bzw. Minute 10/20/30 umstellen. Bots kaufen keine Elementarversionen; `talent_bot_invest` nimmt die zwei neuen Bewegungsknoten mit.

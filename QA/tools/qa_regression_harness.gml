@@ -26,9 +26,10 @@ function qr_controls(){
         slide_seen=false;repeat(35){qr_player_tick();if(pl.motion_state==player_motion_state.sliding)slide_seen=true;}
         bt_check(slide_seen && pl.motion_state==player_motion_state.grounded,classes[c]+" dive reaches slide then finite recovery");
         pl.mobility_cooldown=0;pl.dodge_cooldown=0;global.qr_pressed_keys=[vk_control];qr_player_tick();bt_check(pl.dodge_timer>0,classes[c]+" Control starts actual dodge");
-        var hp0=pl.hp;player_receive_damage(pl,9,"all");bt_check(pl.hp==hp0,classes[c]+" dodge protects against all-height damage");
+        var hp0=pl.hp;player_receive_damage(pl,9,"all");bt_check(pl.hp==hp0,classes[c]+" dodge roll is invulnerable");
         repeat(12)qr_player_tick();bt_check(pl.dodge_timer<=0 && pl.dodge_cooldown>0,classes[c]+" dodge ends while cooldown remains");
-        pl.motion_state=player_motion_state.rising;hp0=pl.hp;player_receive_damage(pl,7,"ground");bt_check(pl.hp==hp0,classes[c]+" jump clears ground damage");player_receive_damage(pl,7,"all");bt_check(pl.hp<hp0,classes[c]+" airborne player still takes all-height damage");
+        pl.motion_state=player_motion_state.rising;hp0=pl.hp;player_receive_damage(pl,7,"ground");bt_check(pl.hp<hp0,classes[c]+" jump no longer clears ground damage (hit heights dropped 28.11.)");
+        pl.motion_state=player_motion_state.sliding;pl.slide_iframe_time=.1;hp0=pl.hp;player_receive_damage(pl,7,"all");bt_check(pl.hp==hp0,classes[c]+" start of a slide is invulnerable");pl.slide_iframe_time=0;player_receive_damage(pl,7,"all");bt_check(pl.hp<hp0,classes[c]+" slide past its invulnerable start takes damage");pl.motion_state=player_motion_state.grounded;
     }
 }
 function qr_contacts_loot(){

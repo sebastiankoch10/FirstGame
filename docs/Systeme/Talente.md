@@ -5,7 +5,7 @@ updated: 2026-11-28
 # Talente
 
 ## Zweck
-Datengetriebene Talentbäume: ein allgemeiner Baum mit 11 kleinen Knoten und je 8 pro Klasse, dazu je Klasse ein großer Knoten mit Elementarversionen (seit 28.11.). Charakterbildschirm mit Taste T.
+Datengetriebene Talentbäume: ein allgemeiner Baum mit 11 kleinen Knoten und je 8 pro Klasse, dazu je Klasse ein großer Knoten mit Elementarversionen (seit 28.11.). Seit 28.11. Reiter „Talente“ des Pausemenüs ([[UI, HUD & Menüs]]); Taste T öffnet ihn direkt.
 
 ## Wichtige Dateien
 - `scripts/talents/talents.gml`:
@@ -35,6 +35,7 @@ Datengetriebene Talentbäume: ein allgemeiner Baum mit 11 kleinen Knoten und je 
 ## Persistenz
 - Seit 2026-11-25 gibt es zwei Punkte-Töpfe: Punkte von Hauptbossen sind dauerhaft (`talent_ranks_meta`, je Klasse in `firstgame_talents.ini`, nur im Projekt „FirstGame“), Punkte aus Levelaufstiegen gelten nur im laufenden Run. Minibosse geben derzeit 0 Punkte (`miniboss_points`).
 - `talent_persistent()`, `talent_respec()` per Taste R. Speicherort: [[Speichern & Einstellungen]].
+- **Talentkarte (seit 28.11.):** `talent_menu_layout(_local)` legt beide Bäume, den großen Knoten und die Elementarkugeln auf eine Karte (1220 × 850 px), die größer ist als der Reiter; `talent_map_pan`, `talent_map_step` (ziehen mit der Maus auf freier Fläche oder mit rechter / mittlerer Taste, Mausrad, W A S D), `talent_map_draw` (zeichnet in eine Surface, damit die Karte sauber am Rand endet; Tooltips darüber). `talent_menu_open` öffnet das Pausemenü im Reiter Talente, `talent_menu_step` behandelt nur noch die Taste T und das Ablegen eines gezogenen Gegenstands mit Escape. Keine neuen Talente, keine neuen Werte.
 
 - **Punktetakt seit 28.11.:** `first_point_level` 2, `level_interval` 2 (vorher 4 und 4), weil es etwa halb so viele Stufen gibt; im Altmodus bleibt der alte Takt.
 

@@ -66,7 +66,7 @@ def apply_injections(code, path):
         code = _replace(code, '_b.boss_cast=_pattern; _b.boss_state="windup";', '_b.boss_cast=_pattern; _b.boss_state="windup";qa_boss_note(_b,_pattern);')
         code = _replace(code, 'var burn_actual=min(max(0,_b.hp),_b.burn_dps*_dt);_b.hp-=burn_actual;', 'var burn_before=_b.hp,burn_actual=min(max(0,_b.hp),_b.burn_dps*_dt);_b.hp-=burn_actual;qa_damage_out(_b,_b.burn_dps*_dt,ObjectPlayer,variable_instance_exists(_b,"burn_spell_id") ? _b.burn_spell_id : 0,burn_before,_b.hp,false,true);')
         code = _replace(code, 'var b=global.hostile_bullets[i];\n        if(!instance_exists(b.owner))', 'var b=global.hostile_bullets[i];qa_source_seen(qa_struct_source(b),-1,false,true);\n        if(!instance_exists(b.owner))')
-        code = _replace(code, 'player_receive_damage(pl,b.damage,"high")', 'qa_receive_from(pl,b.damage,"high",qa_struct_source(b))')
+        code = _replace(code, 'player_receive_damage(pl,b.damage)', 'qa_receive_from(pl,b.damage,"all",qa_struct_source(b))')  # no hit heights since 28.11.
         code = _replace(code, 'splash.poison=b.poison;', 'splash.poison=b.poison;splash.qa_source=variable_clone(b.qa_source);')
         # 27.11.: miniboss zones and every dragon hit are bv2 hazards; the boss_hazards_v2 anchors above observe them
         code = _replace(code, 'if(_b.mini_auto_timer<=0 && instance_exists(ObjectPlayer)){boss_fan_pattern', 'if(_b.mini_auto_timer<=0 && instance_exists(ObjectPlayer)){var qa_old_attack=variable_instance_exists(_b,"qa_attack") ? _b.qa_attack : undefined;qa_boss_note(_b,"automatic_projectile",0);boss_fan_pattern')

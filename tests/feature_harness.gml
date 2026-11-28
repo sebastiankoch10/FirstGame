@@ -168,27 +168,47 @@ function ft_controller_tick() {
             }
             if(global.ft_frame<30)return;
             ft_clear();global.ft_stage=6;global.ft_frame=0;break;
-        case 6: // open the character screen with T, buy a node with the mouse, capture it
+        case 6: // T opens the pause menu on the talent tab: buy a node with the mouse, drag the map, switch the tabs, capture them
             talent_grant(2);
             global.ft_press_key=ord("T");
             global.ft_stage=7;global.ft_frame=0;break;
         case 7:
-            if(global.ft_frame==2)ft_check(global.talent_menu_active && global.game_paused,"T opens the character screen and pauses");
+            if(global.ft_frame==2) {
+                ft_check(global.talent_menu_active && global.game_paused && global.normal_pause_active && pause_tab_get()==1,"T opens the pause menu on the talent tab and pauses");
+                var rl=round_menu_labels();ft_check(array_length(rl)==5 && rl[0]=="Weiter" && rl[1]=="Neues Spiel","the action column has no separate entry for talents any more ("+string(array_length(rl))+" entries)");
+                var TL=pause_tabs_layout(),PG=pause_geometry();ft_check(PG.w<=200 && TL.ax>=PG.x+PG.w && TL.aw>=display_get_gui_width()*.75,"narrow action column, the tabs own the rest of the screen (column "+string(PG.w)+" px, area "+string(TL.aw)+" px)");
+            }
             if(global.ft_frame==4) {
                 var L=talent_menu_layout(),node=talent_find("g_scav"),p=talent_node_pos(L,node);
                 global.ft_mx=p.x;global.ft_my=p.y;global.ft_before=talent_rank("g_scav");
             }
             if(global.ft_frame==6)global.ft_mouse_press=mb_left;
             if(global.ft_frame==9)ft_check(talent_rank("g_scav")==global.ft_before+1,"mouse click on a node invests a point");
-            if(global.ft_frame==12){var L=talent_menu_layout(),G=equipment_panel_geometry(L),r=equipment_bag_rect(G,0);global.ft_mx=r.x+5;global.ft_my=r.y+5;}
+            // the talent map is larger than its tab and is dragged with the mouse on free space
+            if(global.ft_frame==10){var TL=pause_tabs_layout(),L=talent_menu_layout(),pn=talent_map_pan();
+                ft_check(L.map_w>TL.aw && L.map_h>TL.ah,"the talent map is larger than its tab ("+string(L.map_w)+"x"+string(L.map_h)+" in "+string(TL.aw)+"x"+string(TL.ah)+")");
+                global.ft_mx=TL.ax-pn.x+L.map_w*.5;global.ft_my=TL.ay+300;global.ft_pan=[pn.x,pn.y];}
+            if(global.ft_frame==11){global.ft_mouse_press=mb_left;global.ft_mouse_hold=mb_left;}
+            if(global.ft_frame==12){global.ft_mouse_hold=mb_left;global.ft_mx-=40;global.ft_my-=80;}
+            if(global.ft_frame==13){global.ft_mouse_hold=-1;var pn=talent_map_pan();
+                ft_check(abs(pn.x-global.ft_pan[0]-40)<1 && abs(pn.y-global.ft_pan[1]-80)<1,"dragging free space moves the map with the mouse (by "+string(pn.x-global.ft_pan[0])+","+string(pn.y-global.ft_pan[1])+")");
+                var L=talent_menu_layout(),np=talent_node_pos(L,talent_find("g_scav"));global.ft_node_y=np.y;}
+            if(global.ft_frame==14){var pn=talent_map_pan();pn.y=99999;var L=talent_menu_layout();ft_check(talent_map_pan().y==L.map_h-L.ah,"the map stops at its border");pn=talent_map_pan();pn.x=-1;pn.y=0;
+                var node=talent_find("g_scav"),p=talent_node_pos(talent_menu_layout(),node);global.ft_mx=p.x;global.ft_my=p.y;}
             if(global.ft_frame==16)global.ft_shot="character-"+cls;
+            if(global.ft_frame==17){pause_tab_set(2);var L=talent_menu_layout(),G=equipment_panel_geometry(L),r=equipment_bag_rect(G,0);global.ft_mx=r.x+5;global.ft_my=r.y+5;
+                ft_check(pause_tab_get()==2 && L.eq_x>0 && L.g_x<-9000,"the equipment tab shows the equipment and no talent nodes");}
+            if(global.ft_frame==19)global.ft_shot="equipment-tab-"+cls;
+            if(global.ft_frame==20){pause_tab_set(0);global.ft_mx=-100;global.ft_my=-100;ft_check(!global.talent_menu_active || pause_tab_get()==0,"the overview tab opens");}
+            if(global.ft_frame==21)global.ft_shot="pause-overview-"+cls;
             if(global.ft_frame==22){global.ft_press_key=vk_escape;}
-            if(global.ft_frame==26){ft_check(!global.talent_menu_active && !global.game_paused,"Escape closes the screen and resumes");global.ft_stage=30;global.ft_frame=0;}
+            if(global.ft_frame==26){ft_check(!global.talent_menu_active && !global.game_paused,"Escape closes the menu and resumes");global.ft_stage=30;global.ft_frame=0;}
             break;
         case 30: // inventory: drag and drop, swap, invalid slot, cancel, right-click unequip, full backpack, Shift comparison
             var L=talent_menu_layout(),G=equipment_panel_geometry(L),f=global.ft_frame;
             var at=function(_r){global.ft_mx=_r.x+_r.w*.5;global.ft_my=_r.y+_r.h*.5;};
             if(f==1)global.ft_press_key=ord("T");
+            if(f==2){pause_tab_set(2);L=talent_menu_layout();G=equipment_panel_geometry(L);} // the inventory lives on the equipment tab
             if(f==3) {
                 equipment_reset_run();
                 global.ft_inv={a:equipment_generate("chest",1,5),b:equipment_generate("chest",3,6),c:equipment_generate("head",2,5),d:equipment_generate("feet",1,5),w:equipment_generate("weapon",1,5)};
@@ -407,6 +427,38 @@ function ft_controller_tick() {
             ft_check(pl.motion_state==player_motion_state.grounded && abs(pl.mobility_cooldown-mcfg.landing_recovery*(1-.24))<.02,"Weiter Sprung 3: landing recovery 24% shorter ("+string(pl.mobility_cooldown)+")");
             pl.mobility_cooldown=0;global.talent_ranks={};talent_rebuild_cache();apply_passives(pl);
             ft_check(talent_find("g_leap").tree=="general" && talent_find("g_roll").req[0][0]=="g_breath","movement talents are small nodes of the general tree");
+            // --- hit rules (order 28.11.): no hit heights; flying attacks against the visible body, ground areas against the feet
+            {
+                pl.x=2000;pl.y=2000;pl.motion_state=player_motion_state.grounded;pl.jump_height=0;pl.dodge_timer=0;pl.slide_iframe_time=0;
+                ft_check(player_body_hit(pl,1900,1960,2100,1960,10),"an orb flying through the upper body hits (was a miss: only the foot point counted)");
+                ft_check(player_body_hit(pl,1900,1992,2100,1992,10) && player_body_hit(pl,1975,1900,1975,1950,10)==false,"an orb at the feet hits, an orb 25 px beside the body misses");
+                ft_check(!player_body_hit(pl,1900,1905,2100,1905,10) && player_body_hit(pl,2012,1940,2012,1941,10),"an orb above the head misses, an orb touching the side of the torso hits");
+                pl.jump_height=60;
+                ft_check(player_body_hit(pl,1900,1985,2100,1985,10) && player_body_hit(pl,1900,1890,2100,1890,10),"jumping dodges nothing: the column from the ground to the lifted head is hit");
+                pl.jump_height=0;
+                // a safe checkerboard field stays safe although the head reaches into the dangerous field above it
+                var cg=telegraph_make("checker",0,0,160,1,0,0,160);cg.parity=0;cg.bounds=[0,0,room_width,room_height];
+                var cc=floor(2000/160),cr=floor(2000/160),safe_par=((cc+cr) mod 2+2) mod 2;cg.parity=1-safe_par; // the cell of the player is safe
+                pl.x=cc*160+80;pl.y=cr*160+16; // feet just below the upper edge: the sprite's body lies in the dangerous cell above
+                var feet_safe=!telegraph_contains(cg,pl.x,pl.y-10),head_in=telegraph_contains(cg,pl.x,pl.y-PLAYER_BODY_TOP);
+                ft_check(feet_safe && head_in,"safe checkerboard field: the feet stand in the safe field, the head overlaps the dangerous one, no hit (feet "+string(feet_safe)+", head in danger "+string(head_in)+")");
+                // protection: only the roll and the start of a slide; the jump protects from nothing
+                var hpz=pl.hp;pl.motion_state=player_motion_state.rising;pl.jump_height=40;player_receive_damage(pl,5,"ground");
+                ft_check(pl.hp<hpz,"a jump no longer protects from a ground attack");
+                hpz=pl.hp;pl.motion_state=player_motion_state.sliding;pl.jump_height=0;pl.slide_iframe_time=0;player_receive_damage(pl,5,"high");
+                ft_check(pl.hp<hpz,"a slide no longer slips under a 'high' attack");
+                hpz=pl.hp;pl.slide_iframe_time=movement_config().slide_iframes;player_receive_damage(pl,5,"all");
+                ft_check(pl.hp==hpz,"the start of a slide is invulnerable");
+                pl.slide_iframe_time=0;pl.motion_state=player_motion_state.grounded;pl.dodge_timer=.1;player_receive_damage(pl,5,"all");
+                ft_check(pl.hp==hpz,"the dodge roll is invulnerable");pl.dodge_timer=0;
+                // the real movement sets the slide frames: jump, second press at the apex, dive, slide
+                pl.hp=pl.max_hp;pl.mobility_cooldown=0;pl.dodge_cooldown=0;pl.jump_time=0;var mc2=movement_config(),sl_start=-1,sl_frames=0;
+                movement_step(pl,1/60,true,0,pl.moveSpeed,true,false);
+                for(var f2=0;f2<90;f2++){var press=abs(pl.jump_time-mc2.jump_duration*.5)<=1/120 && pl.motion_state!=player_motion_state.diving && pl.motion_state!=player_motion_state.sliding;movement_step(pl,1/60,true,0,pl.moveSpeed,press,false);
+                    if(pl.motion_state==player_motion_state.sliding && sl_start<0)sl_start=f2;if(pl.slide_iframe_time>0)sl_frames++;if(sl_start>=0 && pl.motion_state==player_motion_state.grounded)break;}
+                ft_check(sl_start>=0 && sl_frames>=8 && sl_frames<=11,"a real slide gives about "+string(round(mc2.slide_iframes*60))+" invulnerable frames (counted "+string(sl_frames)+")");
+                pl.motion_state=player_motion_state.grounded;pl.jump_height=0;pl.jump_time=0;pl.slide_iframe_time=0;pl.mobility_cooldown=0;pl.hp=pl.max_hp;
+            }
             // pictures for the visual check: all seven particles (small and large) on the ground and the stock in the HUD
             for(var ei=0;ei<ELEMENT_COUNT;ei++){element_drop(pl.x-150+ei*50,pl.y+150,ei);element_drop(pl.x-150+ei*50,pl.y+190,ei,true,6,0);es.seen[ei]=ei<3;}
             es.total[0]=312;es.total[1]=48;es.total[2]=1250;es.pulse[2]=1;
@@ -431,31 +483,24 @@ function ft_controller_tick() {
             global.choice_rng=99;var fresh_active=0;repeat(30){spell_choices_v2("chest");for(var i=0;i<array_length(global.spell_options);i++){var o=global.spell_options[i];if(o.type=="active" && o.level==0)fresh_active++;}}
             global.game_paused=false;global.chest_collected=false;global.spell_options=[];
             ft_check(fresh_active==0,"with three active abilities no further active one is offered");
-            // --- casting by key
-            global.spell_autocast_override=false;global.ft_hold_key=-1;
+            // --- automatic casting (user decision 28.11. after the first play test: no key press, replaces casting by key)
             for(var i=0;i<3;i++){global.active_spells[i].cooldown_timer=0;}
-            var da=ft_spawn_dummy(pl.x+200,pl.y+10),db=ft_spawn_dummy(pl.x-60,pl.y),balls0=instance_number(ObjectFireball);
+            var balls0=instance_number(ObjectFireball);
             auto_spells_step();
-            ft_check(instance_number(ObjectFireball)==balls0 && global.active_spells[0].cooldown_timer==0 && global.active_spells[1].cooldown_timer==0,"no key, no cast: abilities wait for the player");
-            global.ft_hold_key=ord("Q");auto_spells_step();
-            ft_check(instance_number(ObjectFireball)==balls0+1 && global.active_spells[0].cooldown_timer>0 && global.active_spells[1].cooldown_timer==0,"Q casts the first slot only (Feuerball)");
-            var v_l=spell_values(103,1);
-            ft_check(spell_manual_target(103,v_l,pl)==da && combat_nearest(pl,v_l.range)==db,"a cast by key aims at the enemy at the mouse pointer, not at the nearest one");
-            global.ft_hold_key=ord("2");var hp_a=da.hp,hp_b=db.hp;auto_spells_step();
-            ft_check(global.active_spells[1].cooldown_timer>0 && da.hp<hp_a,"2 (or E) casts the second slot at the pointer target (Kettenblitz)");
-            global.ft_hold_key=ord("Q");global.active_spells[0].cooldown_timer=0;with(da)instance_destroy();with(db)instance_destroy();balls0=instance_number(ObjectFireball);auto_spells_step();
-            ft_check(instance_number(ObjectFireball)==balls0 && global.active_spells[0].cooldown_timer==0 && global.active_spells[0].deny_flash>0,"nothing in range: no cast, no cooldown spent, the slot signals it");
+            ft_check(instance_number(ObjectFireball)==balls0 && global.active_spells[0].cooldown_timer==0 && global.active_spells[1].cooldown_timer==0 && global.active_spells[2].cooldown_timer==0,"no enemy in range: nothing is cast and no cooldown is spent");
+            var da=ft_spawn_dummy(pl.x+200,pl.y+10),db=ft_spawn_dummy(pl.x-60,pl.y),hp_b=db.hp;
+            global.ft_hold_key=-1;auto_spells_step();
+            ft_check(instance_number(ObjectFireball)==balls0+1 && global.active_spells[0].cooldown_timer>0,"slot 1 casts on its own, no key held (Feuerball)");
+            ft_check(global.active_spells[1].cooldown_timer>0 && db.hp<hp_b,"slot 2 casts on its own at the nearest enemy (Kettenblitz)");
+            ft_check(global.active_spells[2].cooldown_timer>0,"slot 3 casts on its own (Frostnova, enemy inside its radius)");
+            with(da)instance_destroy();with(db)instance_destroy();
             var dn=ft_spawn_dummy(pl.x+70,pl.y),bn=boss_spawn("mini_sentinel");
             if(instance_exists(bn)){bn.x=pl.x-90;bn.y=pl.y+20;}
-            global.ft_hold_key=ord("F");dn.hit_stun=0;var bn_stun=instance_exists(bn) && variable_instance_exists(bn,"hit_stun") ? bn.hit_stun : 0;auto_spells_step();
-            ft_check(global.active_spells[2].cooldown_timer>0 && dn.hit_stun>=GetSpellData(104).freeze_time-.01 && dn.slow_time>0,"F casts the third slot: Frostnova freezes and slows ordinary enemies");
+            global.active_spells[2].cooldown_timer=0;dn.hit_stun=0;var bn_stun=instance_exists(bn) && variable_instance_exists(bn,"hit_stun") ? bn.hit_stun : 0;auto_spells_step();
+            ft_check(global.active_spells[2].cooldown_timer>0 && dn.hit_stun>=GetSpellData(104).freeze_time-.01 && dn.slow_time>0,"Frostnova freezes and slows ordinary enemies");
             ft_check(!instance_exists(bn) || !variable_instance_exists(bn,"hit_stun") || bn.hit_stun<=bn_stun,"Frostnova never freezes a boss");
             if(instance_exists(bn)){with(bn)instance_destroy();boss_cleanup(bn);}
-            with(dn)instance_destroy();global.active_spells[2].cooldown_timer=0;auto_spells_step();
-            ft_check(global.active_spells[2].cooldown_timer>0,"Frostnova may be cast into the open (it surrounds the hero)");
-            global.ft_hold_key=-1;global.spell_autocast_override=true;global.active_spells[0].cooldown_timer=0;var dz=ft_spawn_dummy(pl.x+150,pl.y);balls0=instance_number(ObjectFireball);auto_spells_step();
-            ft_check(instance_number(ObjectFireball)==balls0+1,"the automatic caster of bots and test builds still casts on its own");
-            global.spell_autocast_override=false;with(dz)instance_destroy();with(ObjectFireball)instance_destroy();
+            with(dn)instance_destroy();with(ObjectFireball)instance_destroy();
             // --- new passives
             global.passive_spells=[];
             ft_check(learn_spell(301) && learn_spell(302) && learn_spell(303) && !learn_spell(304) && array_length(global.passive_spells)==3,"a fourth passive ability is refused");
@@ -516,7 +561,7 @@ function ft_controller_tick() {
         case 11: // one frame for the HUD picture, then restore a clean state
             if(global.ft_frame<3)return;
             global.active_spells=[];global.passive_spells=[];global.spell_fields=[];apply_passives(pl);pl.hp=pl.max_hp;
-            global.spell_autocast_override=false;ft_clear();
+            ft_clear();
             global.ft_stage=13;global.ft_frame=0;break;
         case 13: // last stand capstone
             if(global.ft_frame==1) {

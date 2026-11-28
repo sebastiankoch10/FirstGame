@@ -124,7 +124,7 @@ function bt_swamp_tests() {
     b=bt_spawn("behemoth");pl=ObjectPlayer;boss_v2_force_attack(b,3);h=global.bv2_hazards[1];bt_contact(h);bt_tick(b,h.warning+.001);bt_check(pl.boss_root_time>0,"Root contact creates an actual finite movement constraint");
     pl.x=1200;pl.y=1200;var x0=pl.x;movement_step(pl,1/60,true,0,4,false,false);var rooted=pl.x-x0;pl.x=x0;pl.boss_root_time=0;movement_step(pl,1/60,true,0,4,false,false);bt_check(rooted>0 && rooted<(pl.x-x0)*.4,"Root status reduces actual movement distance without permanent immobilization");
     b=bt_spawn("behemoth");pl=ObjectPlayer;repeat(12)bv2_summon(b,b.x,b.y+60);var count=0;with(ObjectMonster)if(variable_instance_exists(id,"boss_minion") && boss_minion)count++;bt_check(count==6,"Summoning cannot exceed six supporting swamp creatures");boss_cleanup(b.id);count=0;with(ObjectMonster)if(variable_instance_exists(id,"boss_minion") && boss_minion)count++;bt_check(count==0 && array_length(global.bv2_hazards)==0,"Boss cleanup removes minions and persistent hazard ownership");
-    b=bt_spawn("behemoth");pl=ObjectPlayer;boss_v2_force_attack(b,5);h=global.bv2_hazards[0];bt_contact(h);pl.motion_state=player_motion_state.rising;pl.jump_height=45;hp0=pl.hp;bt_tick(b,h.warning+.001);bt_check(pl.hp==hp0,"A correctly timed jump clears the ground shockwave");
+    b=bt_spawn("behemoth");pl=ObjectPlayer;boss_v2_force_attack(b,5);h=global.bv2_hazards[0];bt_contact(h);pl.motion_state=player_motion_state.rising;pl.jump_height=45;hp0=pl.hp;bt_tick(b,h.warning+.001);bt_check(pl.hp<hp0,"A jump no longer clears the ground shockwave (hit heights dropped 28.11.)");
 }
 function bt_passive_tests() {
     bt_reset();var dependent=[206,211,212,213,217,218];

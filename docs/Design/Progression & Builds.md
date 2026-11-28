@@ -14,7 +14,7 @@ Rang 2 unter [[Leitbild]]. Technik: [[Talente]], [[Ausrüstung]], [[Zauber & Pas
   - unterschiedliche Spezialisierungen;
   - bedeutsame Entscheidungen statt reiner Zahlenschritte.
   - Kein Talentsystem, das alle Klassen gleich macht (Auftrag 24.11.).
-- **Fähigkeiten (seit 28.11. umgesetzt):** 6 aktive und 6 passive im Angebot, Stufe 1–9, je 3 Plätze; aktive per Taste, siehe Abschnitt „Elementarsystem, Talentknoten und Fähigkeiten“. Die früheren 18 + 18 mit je 6 automatischen Plätzen sind abgeschaltet. Der Spieler kann einen gewünschten Build gezielt verfolgen, ohne dass jeder Run gleich verläuft (Auftrag 22.11.).
+- **Fähigkeiten (seit 28.11. umgesetzt):** 6 aktive und 6 passive im Angebot, Stufe 1–9, je 3 Plätze; aktive lösen automatisch aus (Nutzerentscheidung 28.11. nach dem ersten Spieltest, „per Taste“ vom selben Tag ist zurückgenommen), siehe Abschnitt „Elementarsystem, Talentknoten und Fähigkeiten“. Die früheren 18 + 18 mit je 6 automatischen Plätzen sind abgeschaltet. Der Spieler kann einen gewünschten Build gezielt verfolgen, ohne dass jeder Run gleich verläuft (Auftrag 22.11.).
   - **Vorgesehen, aber noch nicht umgesetzt:** Rerolls und weitere Auswahlmechaniken.
 - **Level-ups sind Ereignisse:**
   - Der erste kommt schnell.
@@ -75,7 +75,7 @@ Alle Teile hängen zusammen: Gegner zerfallen zu Elementarpartikeln → Partikel
   | Licht | Markierungen und Folgeeffekte |
 
   - **Keine redundanten Muster:** nicht überall „mehr Projektile“, keine gleichen Ketten in anderer Farbe, keine bedeutungslosen Multiplikatoren. Keine Kombination darf alle anderen überflüssig machen.
-- **Drei aktive Fähigkeiten, per Taste ausgelöst** (Nutzerentscheidung 28.11.): weniger, dafür bewusst eingesetzt, mit klarem Zweck und spürbarer Wirkung. Feuerball und Kettenblitz bleiben als Grundlage erhalten.
+- **Drei aktive Fähigkeiten, automatisch ausgelöst** (Nutzerentscheidung 28.11. nach dem ersten Spieltest; „per Taste“ vom selben Tag ist zurückgenommen): weniger, mit klarem Zweck und spürbarer Wirkung. Feuerball und Kettenblitz bleiben als Grundlage erhalten.
   - **Pool und Plätze (Nutzerentscheidung 28.11., zweite Runde):** insgesamt 12 Fähigkeiten, **6 aktive und 6 passive**; im Run belegt man **3 aktive und 3 passive Plätze**. Die übrigen Zauber und die alten Werte-Passiva werden abgeschaltet, nicht gelöscht.
   - **Level-ups: weniger und größer** (Nutzerentscheidung 28.11.): Die XP-Kurve wird gestreckt, sodass der volle Build (3 × 9 + 3 × 9 Stufen plus 5 Waffenkarten = 59 Wahlen statt 113) weiter gegen Minute 30 fertig ist; Talentpunkte kommen dafür in kürzeren Stufenabständen.
   - Die gesamte Kampfkraft eines vergleichbaren Builds bleibt etwa auf dem bisherigen Niveau; nicht pauschal verdoppeln, sondern Abklingzeit, Trefferzahl, Fläche, Einzelziel und Einsatzhäufigkeit berücksichtigen.
@@ -93,7 +93,7 @@ Alle Teile hängen zusammen: Gegner zerfallen zu Elementarpartikeln → Partikel
 - Bewegungstalente als kleine Knoten im allgemeinen Baum: „Weiter Sprung“ und „Gewandte Rolle“ (Sprungweite, Erholung, Ausweichdistanz); die Rolle wird nicht zeitlich gestreckt.
 - Elementarkugeln im Charaktermenü: je Element eine große Kugel mit Bestand, Füllstand und dem Zustand der Version des Waffenkerns; der große Knoten leuchtet in der Farbe der aktiven Version, ein Wechsel ist sofort sichtbar.
 
-- **Fähigkeiten (Ü7, Ist in [[Zauber & Passiva]]):** drei aktive Plätze per Taste (Q / E / F oder 1 / 2 / 3), Ziel am Mauszeiger; Pool Feuerball, Kettenblitz, Frostnova, Sternenfall, Gravitationsbrunnen, Sonnenurteil mit längeren Abklingzeiten und mehr Wirkung je Einsatz.
+- **Fähigkeiten (Ü7, Ist in [[Zauber & Passiva]]):** drei aktive Plätze, automatisch ausgelöst (Ziel: nächster Gegner, Feuerball: dichteste Gruppe); Pool Feuerball, Kettenblitz, Frostnova, Sternenfall, Gravitationsbrunnen, Sonnenurteil mit längeren Abklingzeiten und mehr Wirkung je Einsatz.
 - **Passiva (Ü7):** Erneuerung (Heilung, bedingt schneller), Splitterschild (Schild, explodiert beim Zerbrechen), Lebensschild (Schild, heilt beim Zerbrechen), Frosthauch (Kontrolle), Hirschgeist und Lichtfee (Begleiter). Grenzen gegen Trivialisierung: kleine Schildmengen mit Aufladepause, Heilung in Abständen, Bosse werden nie eingefroren oder zurückgestoßen und nur schwach verlangsamt.
 - **Level-ups:** 59 statt 113 Wahlen bei gleicher Erfahrung über die Zeit; jede Stufe bringt zusätzlich Stufenwachstum (+0,15 Power, +1,2 Leben, +0,3 % Waffentempo), das den Durchschnitt der alten Werte-Passiva ersetzt; Talentpunkte alle 2 Stufen.
 

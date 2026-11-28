@@ -43,15 +43,17 @@ function fx_dragon_charge() {
 /// to the area (at most about 20 px above it). Visual only, bounded per frame.
 function fx_hazard_flames_step(_dt) {
     if(!variable_global_exists("bv2_hazards"))return;
-    var budget=fxp_n(40);
+    var budget=fxp_n(48);
     for(var i=0;i<array_length(global.bv2_hazards) && budget>0;i++) {
         var h=global.bv2_hazards[i];if(h.age<h.warning || h.age>=h.warning+h.active)continue;
         // the slam's dust wave leaves lit dust behind its front (the band itself is drawn by hz_act_shock)
         if(h.kind=="dragon_slam" && variable_struct_exists(h,"ring_fn")){var ring=hz_ring_at(h,h.age-h.warning);repeat(min(budget,fxp_n(5))){var a=vfx_random(360),rr=ring.radius-vfx_random(12);fxp_add(ring.x+lengthdir_x(rr,a),ring.y+lengthdir_y(rr,a),lengthdir_x(50,a),lengthdir_y(30,a)-8,vfx_random_range(.5,.9),5,vfx_choose(4,5,6),FXP_PUFF,FXP_LIT,-6,1.5,.1,.75);budget--;}continue;}
-        var k=h.kind;if(!(k=="dragon_arc" || k=="dragon_cone" || k=="dragon_magma" || k=="dragon_meteor" || k=="dragon_fire_ring" || k=="dragon_magma_cell"))continue;
-        var n=min(budget,max(2,round(geo_area(h.g)/9000)));budget-=n;
+        // every active surface of every boss throws up particles of its element (order 28.11.: the phase that hurts is
+        // alive and bright); beams have their own sparks, plain hazards and the slam's dust wave are skipped
+        var k=h.kind;if(k=="dragon_slam" || k=="dragon_bite" || k=="dragon_tail" || k=="mini_charge" || (geo_is_line(h.g) && h.active>=.35) || (variable_struct_exists(h,"plain") && h.plain))continue;
+        var fel=hz_element_of(k),n=min(budget,max(2,round(geo_area(h.g)/12000)));budget-=n;
         repeat(n){var pt=geo_sample(h.g,vfx_random(1),vfx_random(1));if(!telegraph_contains(h.g,pt.x,pt.y))continue;
-            fxp_add(pt.x,pt.y,vfx_random_range(-8,8),-vfx_random_range(30,60),vfx_random_range(.2,.35),1,vfx_choose(1,2,2),vfx_choose(FXP_EMBER,FXP_PIXEL,FXP_STREAK),FXP_TOP,-30,2,vfx_random_range(0,.3));}
+            fxp_add(pt.x,pt.y,vfx_random_range(-8,8),-vfx_random_range(30,60),vfx_random_range(.2,.35),fel,vfx_choose(1,2,2),vfx_choose(FXP_EMBER,FXP_PIXEL,FXP_STREAK),FXP_TOP,-30,2,vfx_random_range(0,.3));}
     }
 }
 /// Emission (Step, paused with the game): particles for charges and active beams.

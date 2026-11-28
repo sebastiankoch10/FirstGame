@@ -1,5 +1,7 @@
 # Level 1 vollständig auf den Master-Style umgestellt
 
+> **ALTER BERICHT – NICHT AKTUELL.** Letzte Änderung 24.11.2026. Regeln, Zahlen und Abläufe können überholt sein; im Zweifel gilt der Code. Aktueller Stand: [docs/HANDOFF.md](docs/HANDOFF.md). Verbindliches Design: [docs/Design/](docs/Design/Leitbild.md). Systeme: [docs/00_Index.md](docs/00_Index.md). Bosse: [docs/Systeme/Bosskatalog.md](docs/Systeme/Bosskatalog.md).
+
 Stand: 22.11.2026. Dieser Bericht ersetzt die früheren Aussagen zum aktiven ersten Level und zur Schwertkombo. Der Umbau betrifft den vorhandenen Room1; es wurden keine neuen Level oder Klassen angelegt.
 
 ## Entfernte aktive Nutzung

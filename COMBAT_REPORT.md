@@ -1,5 +1,7 @@
 # Kampfgefühl, Pickups, Wetter und Drachenkorrekturen
 
+> **ALTER BERICHT – NICHT AKTUELL.** Letzte Änderung 24.11.2026. Regeln, Zahlen und Abläufe können überholt sein; im Zweifel gilt der Code. Aktueller Stand: [docs/HANDOFF.md](docs/HANDOFF.md). Verbindliches Design: [docs/Design/](docs/Design/Leitbild.md). Systeme: [docs/00_Index.md](docs/00_Index.md). Bosse: [docs/Systeme/Bosskatalog.md](docs/Systeme/Bosskatalog.md).
+
 Stand: 22.11.2026. Dieser Bericht ersetzt abweichende Waffen-, Pickup-, Wetter- und Drachenwerte aus älteren Berichten. Die XP-Kurve wurde bewusst nicht verändert.
 
 ## Magnet-Orb und echte Berührung

@@ -58,6 +58,7 @@ Agenten lesen Urteile und Kommentare beim nächsten Auftrag automatisch ein. Ver
   - Lokale Urteile: `review_local_load`, `review_local_verdict`, `review_local_approved`, `review_local_rejected`, `review_save_verdict`.
   - Szenariostart: `review_start` → `boss_test_pending_start` → `review_after_start` (Overrides).
   - Pausenmenü: `review_pause_labels`, `review_pause_activate`, `review_approve_button_draw` (Haken bzw. Kreuz).
+    - Seit 28.11. hat das Pausemenü Reiter ([[UI, HUD & Menüs]]). In Review-Szenarien bleibt die Aktionsspalte breit (22 % der Breite, `pause_geometry`), damit die langen Einträge und die Urteilsknöpfe passen; „Talente & Ausruestung“ in der Liste springt zum Reiter Talente.
   - Urteilsdialog: `review_feedback_open`, `review_feedback_step` (aufgerufen aus `round_menu_step`), `review_feedback_draw`, `review_ascii`. Esc-Sperre im `ObjectController`-Step.
   - Listenbildschirm: `review_center_step`, `review_center_draw`.
   - Abschalten für öffentliche Builds: `#macro REVIEW_CENTER_ENABLED`.

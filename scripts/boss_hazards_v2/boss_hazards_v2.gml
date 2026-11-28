@@ -1,5 +1,6 @@
 /// Shared bounded hazards. One clock drives telegraph, activation, contact and expiry. Since 27.11. every boss and
 /// miniboss attack runs here (dragon encounter and miniboss zones merged); looks and ignition: scripts/hazard_looks.
+/// _height: since 28.11. only a hint for the look of the effect (flat or tall); it no longer decides who is hit.
 function bv2_hazard(_b,_kind,_g,_active,_damage,_height,_once,_extra) {
     _g.height=_height; // the renderer shows how the hazard is solved (ground: jump or dodge, high: slide or dodge, all: dodge only)
     if(!variable_global_exists("bv2_hazards"))global.bv2_hazards=[];
@@ -132,13 +133,25 @@ function bv2_hazards_draw(_pass=0) {
     for(var i=0;i<array_length(global.bv2_hazards);i++) {
         var h=global.bv2_hazards[i],g=h.g,col=variable_struct_exists(h,"col") ? h.col : bv2_element_color(h.kind);
         var el=hz_element_of(h.kind);
-        if(h.age<h.warning) {if(_pass!=2 && !hz_look_warning(h,col))telegraph_draw(g,col,el);continue;}
+        if(h.age<h.warning) {
+            // quiet: the follow-up of an impact (burning ground, a lingering trail) needs no warning of its own;
+            // show_lead: the warning appears only this long before the hit (passes that build up one after another)
+            if(variable_struct_exists(h,"quiet") && h.quiet)continue;
+            if(variable_struct_exists(h,"show_lead") && h.warning-h.age>h.show_lead)continue;
+            if(_pass!=2 && !hz_look_warning(h,col))telegraph_draw(g,col,el);continue;
+        }
         if(_pass==1)continue;
         var age=h.age-h.warning;if(age>h.active+.3)continue;
         if(h.active<=0)continue; // announcement only (marker)
-        if(hz_look_active(h,age,col)){draw_set_alpha(1);continue;}
+        // strong active phase (order 28.11.): base under and finish over the picture of the attack, on the geometry that
+        // hits right now (expanding rings: hz_ring_at). Beams carry their own strong picture; plain hazards opt out.
+        var beam=g.shape=="line" && h.active>=.35,pw=!beam && !(variable_struct_exists(h,"plain") && h.plain) && h.kind!="mini_charge";
+        var pg=(pw && variable_struct_exists(h,"ring_fn")) ? hz_ring_at(h,min(age,h.active)) : g,psd=i*7+round(g.x*.37+g.y*.71);
+        if(pw)hz_power_under(pg,el,age,h.active,psd);
+        if(hz_look_active(h,age,col)){if(pw)hz_power_over(pg,el,age,h.active,psd);draw_set_alpha(1);continue;}
         // Phase 2A: the whole active area as one coherent element surface over the exact hit geometry (WYSIWYG).
-        if(g.shape=="line" && h.active>=.35)vfx_beam_stream(g,el,age,h.active,i);else hz_area_draw(g,el,col,age,h.active,i);
+        if(beam)vfx_beam_stream(g,el,age,h.active,i);else hz_area_draw(g,el,col,age,h.active,i);
+        if(pw)hz_power_over(pg,el,age,h.active,psd);
         draw_set_alpha(1);continue;
         draw_set_alpha(clamp((h.active+.3-age)*3,0,1));
         if(g.shape=="line" || g.shape=="rectangle") {

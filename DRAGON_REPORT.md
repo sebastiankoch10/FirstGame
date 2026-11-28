@@ -1,5 +1,7 @@
 # Erster Hauptboss: Aschenflügel
 
+> **ALTER BERICHT – NICHT AKTUELL.** Letzte Änderung 24.11.2026. Regeln, Zahlen und Abläufe können überholt sein; im Zweifel gilt der Code. Aktueller Stand: [docs/HANDOFF.md](docs/HANDOFF.md). Verbindliches Design: [docs/Design/](docs/Design/Leitbild.md). Systeme: [docs/00_Index.md](docs/00_Index.md). Bosse: [docs/Systeme/Bosskatalog.md](docs/Systeme/Bosskatalog.md).
+
 Stand: 22.11.2026. Der erste große Hauptboss bleibt im bestehenden Encounter-Zeitplan ab Minute 5 vorgesehen. Noch lebende frühere Begegnungen werden zuerst beendet. Die bestehende interne ID `storm_warden` bleibt kompatibel; angezeigt wird **ASCHENFLUEGEL**. Nur diese Begegnung verwendet den neuen Drachenkampf. Andere Hauptbosse bleiben nachrangige Prototypen.
 
 ## Bossbasis und Präsenz

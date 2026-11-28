@@ -34,7 +34,7 @@ Dieses Dokument ist die oberste verbindliche Designquelle für FirstGame. Es gil
 FirstGame ist ein eigenständiges **Pixel-Art-Action-RPG im Run-Format**:
 - Top-down, Runs von 30 Minuten.
 - Wachsende Gegnerhorden bilden die Survivors-Schicht, die Klassenwaffen greifen automatisch an.
-- Bauen eines Builds aus drei aktiven Fähigkeiten (per Taste), drei Passiva, Talenten mit elementaren großen Knoten und Ausrüstung (seit 28.11.).
+- Bauen eines Builds aus drei aktiven Fähigkeiten (lösen automatisch aus), drei Passiva, Talenten mit elementaren großen Knoten und Ausrüstung (seit 28.11.).
 - Als Höhepunkt jeder Runde: anspruchsvolle, lernbare Bosskämpfe.
 
 Das langfristige Ziel (Auftrag 25.11.):
@@ -48,7 +48,7 @@ Das langfristige Ziel (Auftrag 25.11.):
 - **Entschieden (Nutzer, 25.11.): beides.**
   - Das Run-Format bleibt (30 Minuten, automatische Angriffe).
   - **Dazu kommt Fortschritt zwischen den Runs:** Talente und Talentpunkte bleiben je Klasse erhalten, ein Zurücksetzen ist jederzeit möglich. Details: [[Progression & Builds]].
-  - ~~Manuelles Zielen ist weiterhin nicht vorgesehen.~~ **Ersetzt am 28.11. (Nutzerentscheidung):** Die Klassenwaffe (Auto-Hit) greift weiter automatisch an. Die künftig **drei aktiven Fähigkeiten löst der Spieler per Taste aus**; Ziel ist der Mauszeiger, ohne Maus der nächste Gegner ([[Progression & Builds]], Abschnitt „Elementarsystem“).
+  - ~~Manuelles Zielen ist weiterhin nicht vorgesehen.~~ **Ersetzt am 28.11. (Nutzerentscheidung):** Die Klassenwaffe (Auto-Hit) greift weiter automatisch an. ~~Die drei aktiven Fähigkeiten löst der Spieler per Taste aus~~ **Nach dem ersten Spieltest am selben Tag zurückgenommen (Nutzerentscheidung):** Auch die drei aktiven Fähigkeiten lösen automatisch aus, kein Tastendruck; Ziel ist der nächste Gegner ([[Progression & Builds]], Abschnitt „Elementarsystem“).
 
 ## 3. Die drei Inspirationsquellen und wie sie zusammenwirken
 
@@ -87,7 +87,7 @@ Diese Regeln gelten für alle Klassen, Gegner, Bosse und Fähigkeiten, auch kün
 | G1 | **Ankündigung = Wahrheit.** Animation, ~~Warnfläche~~ Vorzeichen (seit 27.11., G19), Hitbox, Schadenszeitpunkt, Effekt und Ton hängen an derselben Zeitquelle (eine Uhr je Besitzer). Am Ende der Vorlaufzeit (100 %) beginnt sofort die aktive Phase. Pause hält alles gemeinsam an. | [[Kampf & Begegnungen]], [[Technische Architektur]] |
 | G2 | **Kein unvermeidbarer Schaden.** Keine zufälligen Kombinationen, die alle sicheren Positionen schließen. | [[Kampf & Begegnungen]] |
 | G3 | **Kiting bleibt legitim**, aber keine einfache Strategie neutralisiert alle Mechaniken. | [[Boss-Design]] |
-| G4 | **Trefferhöhen statt pauschaler Unverwundbarkeit:** Boden, hoch, alle; Sprung, Slide und Ausweichen wirken gezielt. | [[Kampf & Begegnungen]] |
+| G4 | **Treffer passen zum Bild, ohne Höhen (Nutzerentscheidung 28.11.):** Jede Attacke trifft, egal ob die Figur läuft, springt oder rutscht. Flächen am Boden treffen, wenn die Füße darin stehen; fliegende Geschosse treffen den sichtbaren Körper. Schutz geben nur wenige unverwundbare Frames der Ausweichrolle und zu Beginn eines Slides. | [[Kampf & Begegnungen]] |
 | G5 | **Eigene Effekte verdecken nie überlebenswichtige Informationen.** Es gilt die visuelle Hierarchie. | [[Kampf & Begegnungen]] |
 | G6 | **Visuelle Intensität folgt der tatsächlichen Macht.** Hitbox und sichtbare Schadensfläche stimmen überein. | [[Fähigkeiten, VFX & Audio]] |
 | G7 | **Jede Figur ist in jeder Animation dieselbe Figur:** gleiche Proportionen, Farben und Größe in allen Richtungen. Kleidung, Haare und Umhänge reagieren auf Bewegung. Früher nur für Zaubermeisterin und Waldläufer gefordert, gilt jetzt für alle. | [[Klassen]], [[Visuelles Leitbild & Animation]] |
@@ -110,7 +110,9 @@ Diese Regeln gelten für alle Klassen, Gegner, Bosse und Fähigkeiten, auch kün
 |---|---|---|
 | „Angriffe optisch viel zu klein, mehr visuelle Präsenz“ (Auftrag 22.11.); Zaubermeisterin „größer, eindrucksvoller“ | **Präsenz durch Klarheit, Kontrast, Timing und Ton statt Fläche.** Stufe 1 ist kompakt, aber sofort erkennbar. Die Größe wächst mit der Progression. | Auftrag 25.11. hat Vorrang. Die Erkennbarkeit aus dem 22.11. bleibt Pflicht. |
 | „Zeitweise ein Großteil des Bildschirms von Projektilen bedeckt“ (Auftrag 22.11.) | **Kurze Dichte-Spitzen erlaubt, nie dauerhaft.** Ein erreichbarer Weg bleibt immer sichtbar. | `Boss-Design` F und Auftrag 25.11. (keine Schwierigkeit aus unlesbarem Chaos) |
-| „Während Sprung und Slide unverwundbar“ (Auftrag 22.11., früh) | **Trefferhöhen** (Boden/hoch/alle). Nur die Ausweichrolle hat kurze, getrennt konfigurierbare Unverwundbarkeit. | Auftrag 22.11. (später), so umgesetzt |
+| „Während Sprung und Slide unverwundbar“ (Auftrag 22.11., früh) | ~~Trefferhöhen (Boden/hoch/alle)~~, siehe nächste Zeile | Auftrag 22.11. (später) |
+| Trefferhöhen (Boden/hoch/alle; Sprung überspringt Bodenangriffe, Slide unterläuft hohe) | **Keine Höhen.** Jede Attacke trifft; nur Ausweichrolle und Slide-Beginn haben wenige unverwundbare Frames. Flächen prüfen die Füße, Geschosse den Körper (G4). | Nutzerentscheidung 28.11. nach dem ersten Spieltest |
+| Drei aktive Fähigkeiten per Taste (Entscheidung 28.11. vormittags) | **Alle drei aktiven Fähigkeiten lösen automatisch aus.** | Nutzerentscheidung 28.11. nach dem ersten Spieltest |
 | Warnfläche füllt sich vollständig radial (Auftrag 22.11., `CLASS_DRAGON_REPORT.md`) | ~~**Dezente Warnung:** voller Umriss ab 0 %, Countdown am Rand, kontrollierte Intensivierung, Aufleuchten beim Einschlag.~~ *Ersetzt am 27.11. durch G19 (Die Attacke ist die Warnung).* Normale Projektile bekommen keine Bodenwarnung. | Boss-System-2.0-Auftrag („teilweise zu präsent“), Bossphilosophie 23.11., Auftrag 25.11.; Nutzerentscheidung 27.11. |
 | Drache: „sehr viele Sprites und Animationen sind ausdrücklich gewünscht“ | **Artikulierter Körper statt immer mehr Sprites.** Mehr Frames sind nur dort erwünscht, wo sie Qualität bringen. | Auftrag 25.11. |
 | Anforderungen an Kleidung, Haare und „dieselbe Figur in jeder Animation“ nur für Zaubermeisterin und Waldläufer | **Global** (G7), auch für den Schwertkämpfer und künftige Klassen | Auftrag 25.11. |
@@ -125,7 +127,7 @@ Diese Regeln gelten für alle Klassen, Gegner, Bosse und Fähigkeiten, auch kün
 - **Gegnerränge:** normaler Gegner, Elite (ab Minute 3 jeder 60. Gegner), Miniboss (Minute 5, 15, 25), Hauptboss (Minute 10, 20, 30); Zeitplan seit 28.11. für alle Level, siehe [[Boss-Design]] H. Die Bezeichnung beschreibt die Rolle, nicht die Schwierigkeit.
 - **Warnung (Telegraph):** ~~angekündigte Trefferfläche mit Countdown~~ Oberbegriff für alles, was eine Attacke vor dem Treffer ankündigt. Seit 27.11. sind das die **Vorzeichen** der Attacke selbst (G19), keine eigenständigen Marker.
 - **Aktive Phase:** Zeitraum, in dem eine Attacke Schaden verursachen kann.
-- **Trefferhöhe:** `ground`, `high`, `all`.
+- **Trefferart (seit 28.11., statt Trefferhöhe):** Fläche am Boden (prüft die Füße) oder fliegendes Geschoss (prüft den Körper).
 - **Stufen:** Spielerstufe (XP), Zauberstufe 1–9, Talentrang, Gegenstandsstufe (Item-Level).
 - **Welteinheit:** Koordinateneinheit des Raums.
 - **Artpixel:** ein Pixel der Quellgrafik. Ihr Verhältnis regelt [[Visuelles Leitbild & Animation]].

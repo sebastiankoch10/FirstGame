@@ -5,6 +5,8 @@ updated: 2026-11-28
 # Bosse
 
 ## Zweck
+
+**Seit 28.11. (zweiter Auftrag, nach dem ersten Spieltest):** Übersicht aller Bosse im selben Aufbau: [[Bosskatalog]] (aus dem Code erzeugt). Im Wald feste Hauptbosse (Minute 10 Sumpfbehemoth, 20 Zwillingshexen, 30 Drache; `boss_order` in `level_definitions`, `boss_v2_pick(_slot)`). Keine Trefferhöhen mehr: Flächen prüfen die Füße (`bv2_hazard_hit`), Geschosse den Körper (`player_body_hit` in `boss_hazards_step`). Nachwirkende Flächen: `bc_linger` und `bc_board_config` (`scripts/boss_choreo`); Hazard-Felder `quiet` (keine eigene Warnung) und `show_lead` (Warnung erscheint erst so lange vor dem Treffer). Drache: Meteor-Schachbrett (`dragon_meteor_cell`, `dragon_burn_cell`). Hexen: Durchflug (`twins_strafe_fire/ice`, `twins_trail_fire/ice`, Formation `strafe`, Plan in `v2_strafe`).
 **Zeitplan seit 28.11., alle Level:** Minibosse in Minute 5, 15, 25 (Waldwächter, Runenwächter, Dornenhüter); Hauptbosse in Minute 10, 20, 30 (zufällig Drache, Zwillingshexen oder Sumpfbehemoth), je 9 Fähigkeiten, freigeschaltet 3/6/9 nach Begegnung.
 **Wald:** Der dritte Hauptboss erwacht ab Minute 30 im Tempelhof des Weltverlaufs ([[Level & Welten]]): `boss_schedule_step` überspringt seinen Slot (`dwp_owns_slot`) und pausiert während des Übergangs (`dwp_schedule_locked`). Der Wald schließt sich erst, wenn der Miniboss der Minute 25 gefallen ist (`dwp_gate_ready`).
 - **Zeitplan im Code:** `global.boss_spawn_times` hat sechs Slots (300/600/900/1200/1500/1800 s); gerade Slots sind Minibosse, ungerade Hauptbosse (`boss_slot_main`, `boss_slot_mini_id`, `BOSS_SLOT_FINAL`). Ein Level kann eigene Zeiten mitbringen (`boss_times` in `level_definitions`, derzeit keines).

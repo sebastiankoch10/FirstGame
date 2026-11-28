@@ -1,5 +1,7 @@
 # FirstGame – Boss-System 2.0
 
+> **ALTER BERICHT – NICHT AKTUELL.** Letzte Änderung 24.11.2026. Regeln, Zahlen und Abläufe können überholt sein; im Zweifel gilt der Code. Aktueller Stand: [docs/HANDOFF.md](docs/HANDOFF.md). Verbindliches Design: [docs/Design/](docs/Design/Leitbild.md). Systeme: [docs/00_Index.md](docs/00_Index.md). Bosse: [docs/Systeme/Bosskatalog.md](docs/Systeme/Bosskatalog.md).
+
 Stand: 23.11.2026. Der bestehende Klassen-/Drachenstand wurde übernommen und um zwei Hauptboss-Begegnungen, gemeinsame Skalierung und einen direkten Boss-Testmodus erweitert. Zentrale Fähigkeiten- und Mechanikdokumentation: [BOSS_CATALOG.md](BOSS_CATALOG.md).
 
 ## 1–3. Referenzen, tatsächliche Grafiken und spielbare Bosse

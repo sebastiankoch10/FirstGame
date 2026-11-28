@@ -73,6 +73,8 @@ function hz_look_activate(_h) {
         case "dragon_slam":fg_sfx("dragon_slam");return true;
         case "dragon_vortex":fg_sfx("dragon_vortex");return true;
         case "dragon_arc":case "dragon_bite":case "dragon_tail":case "dragon_beam_line":return true; // the breath/strike light comes from the dragon's state change
+        case "dragon_burn_cell":return true; // the impact before it already flashed
+        case "dragon_meteor_cell":{var vr=combat_view_rect(),vx=(vr.left+vr.right)*.5,vy=(vr.top+vr.bottom)*.5;fg_sfx("dragon_meteor");light_flash(vx,vy,420,make_color_rgb(255,121,44),.7,.3,.02);fx_shock(vx,vy,260,3,.3);return true;}
         case "dragon_cone":case "dragon_fire_ring":case "dragon_meteor_ring":case "dragon_magma_cell":{
             // one soft light per attack frame: three cones igniting together flashed the screen white (visual-qa 27.11.)
             if(!variable_instance_exists(o,"enc_light_at") || o.enc_light_at!=o.v2_clock){o.enc_light_at=o.v2_clock;var cx=g.x,cy=g.y;if(g.shape=="sector"){cx+=lengthdir_x(min(g.radius,500)*.4,g.angle);cy+=lengthdir_y(min(g.radius,500)*.4,g.angle);}light_pulse(cx,cy,320,make_color_rgb(255,130,60),.8,.3);}
@@ -102,7 +104,7 @@ function hz_look_impact_fx(_h) {
             fx_shock(g.x,g.y,60,2,.25);
         }break;
         case "dragon_magma":case "dragon_meteor":fxp_impact(g.x,g.y,1,k=="dragon_meteor" ? .6 : .5);break;
-        case "dragon_magma_cell":{var cells=geo_checker_cells(g),c=g.radius;for(var i=0;i<min(8,array_length(cells));i++){var j=floor(vfx_random(array_length(cells)));fxp_impact(cells[j][0]+c*.5,cells[j][1]+c*.5,1,.3);}}break;
+        case "dragon_magma_cell":case "dragon_meteor_cell":{var cells=geo_checker_cells(g),c=g.radius;for(var i=0;i<min(k=="dragon_meteor_cell" ? 14 : 8,array_length(cells));i++){var j=k=="dragon_meteor_cell" ? i : floor(vfx_random(array_length(cells)));fxp_impact(cells[j][0]+c*.5,cells[j][1]+c*.5,1,k=="dragon_meteor_cell" ? .5 : .3);}}break;
         case "dragon_slam":{
             var o=_h.ring_origin;fx_shock(o.x,o.y,330,3.5,.45);
             repeat(fxp_n(16)){var a=vfx_random(360);fxp_add(o.x+lengthdir_x(40,a),o.y+lengthdir_y(20,a),lengthdir_x(160,a),lengthdir_y(70,a)-10,vfx_random_range(.5,.9),5,vfx_choose(4,5,6),FXP_PUFF,FXP_LIT,-8,1.8,.2,.8);}
@@ -137,6 +139,7 @@ function hz_dragon_look(_h) {
         case "dragon_meteor_ring":return _h.g.shape=="ring" ? "flames" : "meteor";
         case "dragon_beam":case "dragon_beam_line":return "lane";
         case "dragon_magma":case "dragon_magma_cell":return "magma";
+        case "dragon_meteor_cell":return "meteorfield"; // board of meteors (order 28.11.); its burning follow-up dragon_burn_cell is quiet
         case "dragon_meteor":return "meteor";
         case "dragon_slam":return "quake";
         case "dragon_vortex":return "swirl";
@@ -277,14 +280,18 @@ function hz_pre_meteor(_g,_p,_k,_seed,_t,_later) {
 /// too faint to read the safe area at play size.
 function hz_pre_heat(_g,_el,_p,_k,_t,_seed) {
     var pal=vfx_palette(_el),fl=.85+.15*sin(_t*9+_seed);
-    var kk=geo_is_checker(_g) ? max(_k,.8) : _k;
-    geo_fill(_g,merge_color(pal[0],c_black,.25),kk*(.15+.12*_p)*fl); // readable from the start (visual-qa 27.11.)
-    if(_p>.6)geo_fill(_g,pal[1],_k*.08*(_p-.6)/.4*fl);
+    var kk=geo_is_checker(_g) ? max(_k,.55) : _k;
+    // pale and a little desaturated (order 28.11.): a warning must not look like the burning ground of the hit
+    geo_fill(_g,merge_color(merge_color(pal[0],c_black,.25),make_color_rgb(150,138,128),.3),kk*(.2+.12*_p)*fl); // readable from the start (visual-qa 27.11.)
+    if(_p>.6)geo_fill(_g,pal[1],_k*.06*(_p-.6)/.4*fl);
 }
 /// Render one queued precursor (called from telegraph_flush in time-to-impact order).
 function hz_pre_render(_g,_col,_el,_later,_look,_x) {
-    var p=clamp(_g.elapsed/max(.001,_g.duration),0,1),t=current_time/1000,k=_later ? .4 : 1,seed=round(_g.x*.37+_g.y*.71)+round(_g.radius);
+    // order 28.11.: precursors stay pale (HZ_PRE_K) and show no flames before the ignition (embers and glints only);
+    // a faint edge carries the form. The strong picture belongs to the active phase alone.
+    var p=clamp(_g.elapsed/max(.001,_g.duration),0,1),t=current_time/1000,k=(_later ? .4 : 1)*HZ_PRE_K,seed=round(_g.x*.37+_g.y*.71)+round(_g.radius);
     global.hz_pre_later=_later;
+    if(_look=="flames" || _look=="magma" || _look=="swirl" || _look=="lane" || _look=="quake" || _look=="dust" || _look=="meteorfield")geo_edge(_g,merge_color(_col,c_white,.25),k*(.4+.25*p),1);
     var tall=variable_struct_exists(_g,"height") && _g.height=="all",ground=variable_struct_exists(_g,"height") && _g.height=="ground";
     if(_look=="flames" || _look=="magma" || _look=="swirl" || _look=="lane")hz_pre_heat(_g,1,p,k,t,seed);
     if(_look=="dust"){var dp=vfx_palette(5);geo_fill(_g,merge_color(dp[0],dp[1],.5),k*(.12+.12*p));}
@@ -294,8 +301,19 @@ function hz_pre_render(_g,_col,_el,_later,_look,_x) {
         geo_fill_band(_g,0,_g.radius*.6,merge_color(tp[0],tp[1],.6),.2+.18*p);}                 // lighter churned core: reads on dark forest floor
     switch(_look) {
         case "thorns":hz_crack_net(_g,p,k,seed,false,true);hz_pre_field(_g,"thorn",5,p,k,seed,t,false,150,0);break;
-        case "flames":hz_pre_field(_g,ground ? "flame" : (tall ? "flame" : "ember"),1,p,k,seed,t,tall);break;
-        case "magma":hz_crack_net(_g,p,k,seed,false);hz_pre_field(_g,"bubble",1,p,k,seed,t,false,900,0);if(tall)hz_pre_field(_g,"flame",1,p*.9,k,seed+3,t,true,2400,0);break;
+        case "flames":hz_pre_field(_g,"ember",1,p,k,seed,t,false,420,14);break;
+        case "magma":hz_crack_net(_g,p,k,seed,false);hz_pre_field(_g,"bubble",1,p,k,seed,t,false,900,0);break;
+        case "meteorfield":{
+            // a meteor falls diagonally onto every dangerous cell in view: rows alternate between the upper left and the
+            // upper right. Its shadow grows in the cell, the rock arrives exactly when the cell ignites.
+            {var mp=vfx_palette(1);geo_fill(_g,merge_color(mp[1],make_color_rgb(190,170,150),.5),max(k,.55)*(.13+.1*p));} // one pale warm tint: which cells are struck reads before the rocks arrive
+            var cells=geo_checker_cells(_g),cs=_g.radius,fall=clamp((p-.3)/.7,0,1);
+            for(var i=0;i<array_length(cells);i++) {
+                var mx=cells[i][0]+cs*.5,my=cells[i][1]+cs*.5,row=floor((cells[i][1]-_g.y)/cs),side=(((row mod 2)+2) mod 2)==0 ? -1 : 1;
+                draw_set_color(c_black);draw_set_alpha((_later ? .12 : .2)+.3*fall);draw_ellipse(mx-6-cs*.26*fall,my-3-cs*.14*fall,mx+6+cs*.26*fall,my+3+cs*.14*fall,false);
+                if(!_later && fall>0)hz_meteor_rock({x:mx,y:my,radius:cs*.4},fall,t,seed+i*13,side*250,-310,true);
+            }
+        }break;
         case "meteor":hz_pre_meteor(_g,p,k,seed,t,_later);break;
         case "quake":{var dp=vfx_palette(5);geo_fill(_g,merge_color(dp[0],dp[1],.5),k*(.12+.10*p));}hz_crack_net(_g,p,k,seed,false,true);hz_pre_field(_g,"pebble",5,p,k,seed,t,false,700,12);break;
         case "swirl":hz_pre_swirl(_g,p,k,seed,t,1);break;
@@ -317,8 +335,8 @@ function hz_pre_lights(_rect) {
         if(h.age>=h.warning) {
             var aa=h.age-h.warning;if(h.active<=0 || aa>h.active+.3 || look=="lane")continue;
             g=variable_struct_exists(h,"ring_fn") ? hz_ring_at(h,aa) : h.g;
-            s=hz_act_fade(aa,h.active)*(look=="magma" || look=="meteor" ? .42 : .34);
-        } else s=.18+.45*clamp(h.age/max(.001,h.warning),0,1);
+            s=hz_act_fade(aa,h.active)*(look=="magma" || look=="meteor" ? .7 : .62);
+        } else s=.08+.2*clamp(h.age/max(.001,h.warning),0,1); // faint glow of the warning, clearly below the hit (order 28.11.)
         if(geo_is_checker(g))continue; // field-wide boards: the cells' own glow is enough
         if(geo_is_line(g)){for(var k=1;k<=3;k++){var d=min(g.radius,700)*k/3;atmosphere_source(g.x+lengthdir_x(d,g.angle),g.y+lengthdir_y(d,g.angle),120,col,s*.66,_rect);}lit++;continue;}
         var cx=g.x,cy=g.y;if(g.shape=="sector"){cx+=lengthdir_x(min(g.radius,600)*.55,g.angle);cy+=lengthdir_y(min(g.radius,600)*.55,g.angle);}
@@ -411,7 +429,7 @@ function hz_act_fire(_g,_age,_active,_seed,_src) {
         for(var c=1;c<=3;c++){var ox=vfx_hash(i*3+c,_seed+37)*7,oy=vfx_hash(i*3+c,_seed+39)*2+1,sc=ps[i]*(.45+.2*c/3)*(.8+.2*sin(t*13+c+i));if(telegraph_contains(_g,px[i]+ox,py[i]+oy))hz_act_flame(px[i]+ox,py[i]+oy,sc,k,pal,false,t,ph[i]+c*.21);}
         hz_act_flame(px[i],py[i],min(1.15,ps[i]*1.15),k,pal,hot,t,ph[i]);
     }
-    var e=band ? [] : hz_pre_edge_pts(_g,11),m=hz_act_budget(array_length(e));
+    var e=(band || geo_is_checker(_g)) ? [] : hz_pre_edge_pts(_g,11),m=hz_act_budget(array_length(e));
     for(var i=0;i<m;i++){var h=vfx_hash(i,_seed+13)*.5+.5;if(h<.4)continue;var q=frac(t*2.1+h*5);hz_act_flame(e[i][0]+(h-.5)*6,e[i][1]+vfx_hash(i,_seed+17)*3,(.15+.3*h)*(.5+.5*sin(q*pi)),k*.9,pal,false,t,h);}
     draw_set_alpha(1);draw_set_color(c_white);
 }
@@ -496,6 +514,8 @@ function hz_dragon_active(_h,_age) {
         case "dragon_fire_ring":hz_act_fire(g,_age,_h.active,seed,false);return true;
         case "dragon_meteor_ring":if(g.shape=="ring")hz_act_fire(g,_age,_h.active,seed,false);else hz_act_magma(g,_age,_h.active,seed,true);return true;
         case "dragon_magma":case "dragon_magma_cell":hz_act_magma(g,_age,_h.active,seed,false);return true;
+        case "dragon_meteor_cell":hz_act_magma(g,_age,_h.active,seed,true);return true;  // impact crater in every cell
+        case "dragon_burn_cell":hz_act_fire(g,_age,_h.active,seed,false);return true;    // the cells keep burning
         case "dragon_meteor":hz_act_magma(g,_age,_h.active,seed,true);return true;
         case "dragon_slam":case "dragon_vortex":{
             if(_age>_h.active)return true;
@@ -509,12 +529,14 @@ function hz_dragon_active(_h,_age) {
     return false;
 }
 /// The falling meteor: a dark rock with glowing cracks inside a hot glow, a tapered flame trail back along its path.
-function hz_meteor_rock(_g,_p,_t,_seed) {
-    var pal=vfx_palette(1),rx=_g.x-50*(1-_p),ry=_g.y-300*(1-_p),ux=50/304.1,uy=300/304.1,s=round(6+5*_p),len=22+22*_p;
-    gpu_set_blendmode(bm_add);hz_soft_glow(rx,ry,s*3.2,pal[0],.55);hz_soft_glow(rx,ry,s*1.8,pal[1],.35);gpu_set_blendmode(bm_normal);
+function hz_meteor_rock(_g,_p,_t,_seed,_dx=-50,_dy=-300,_lite=false) {
+    // _dx,_dy: where the rock starts relative to its impact point (default: steep from the upper left)
+    var dl=max(1,point_distance(0,0,_dx,_dy)),pal=vfx_palette(1),rx=_g.x+_dx*(1-_p),ry=_g.y+_dy*(1-_p),ux=-_dx/dl,uy=-_dy/dl,s=round(6+5*_p),len=22+22*_p;
+    gpu_set_blendmode(bm_add);hz_soft_glow(rx,ry,s*3.2,pal[0],.55);if(!_lite)hz_soft_glow(rx,ry,s*1.8,pal[1],.35);gpu_set_blendmode(bm_normal);
     var lay=[[s*2.6,pal[0],.8],[s*1.8,pal[1],.9],[max(2,s*.9),pal[2],1]];
-    for(var L=0;L<3;L++)for(var i=0;i<5;i++){var d0=len*i/5,d1=len*(i+1)/5,w=max(1,round(lay[L][0]*(1-i/6)*(.85+.15*sin(_t*30+i+L))));
-        vfx_pixel_line(rx+ux*d0,ry-uy*d0,rx+ux*d1,ry-uy*d1,w,lay[L][1],lay[L][2]*(1-i*.15));}
+    // _lite (boards: a rock per cell): two layers with three segments instead of three with five
+    for(var L=_lite ? 1 : 0;L<3;L++)for(var i=0;i<5;i+=(_lite ? 2 : 1)){var d0=len*i/5,d1=len*min(5,i+(_lite ? 2 : 1))/5,w=max(1,round(lay[L][0]*(1-i/6)*(.85+.15*sin(_t*30+i+L))));
+        vfx_pixel_line(rx-ux*d0,ry-uy*d0,rx-ux*d1,ry-uy*d1,w,lay[L][1],lay[L][2]*(1-i*.15));}
     var x0=round(rx),y0=round(ry);
     draw_set_alpha(1);draw_set_color(make_color_rgb(54,34,28));draw_circle(x0,y0,s,false);draw_circle(x0+1,y0-1,s-1,false);
     draw_set_color(make_color_rgb(96,64,50));draw_circle(x0-round(s*.3),y0-round(s*.3),max(1,round(s*.5)),false);

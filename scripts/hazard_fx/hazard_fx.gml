@@ -119,8 +119,8 @@ function hz_element_of(_kind) {
 /// 1 active (dense element motion), 2 dissipation (rising, fading, desaturated). _k = intensity 0..1.
 function hz_particles(_g,_el,_t,_mode,_k,_seed=0) {
     if(_k<=0)return;
-    var pal=vfx_palette(_el),q=vfx_quality(),dens=_mode==1 ? 1/170 : (_mode==0 ? 1/900 : 1/520);
-    var n=clamp(round(geo_area(_g)*dens*(q==0 ? .45 : (q==1 ? .75 : 1))),3,_mode==1 ? 150 : 48);
+    var pal=vfx_palette(_el),q=vfx_quality(),dens=_mode==1 ? 1/320 : (_mode==0 ? 1/900 : 1/520);
+    var n=clamp(round(geo_area(_g)*dens*(q==0 ? .45 : (q==1 ? .75 : 1))),3,_mode==1 ? 80 : 48);
     if(!variable_global_exists("hz_budget"))global.hz_budget=0;
     n=min(n,max(0,1100-global.hz_budget));global.hz_budget+=n;
     for(var i=0;i<n;i++) {
@@ -180,6 +180,11 @@ function telegraph_flush() {
 }
 /// One warning. Phases on the warning clock p (0..1): gathering (sparse inward particles), formation (fill grows
 /// from the origin/centre), commitment (last 25 %: saturation and edge brighten), impact (handled by the hazard).
+/// Warning and effect must never be confused (user order 28.11. after the first play test): a warning stays pale and
+/// subtle (HZ_WARN_K scales its fills and particles, its edge stays readable), the phase that hurts is strong and crisp
+/// (hz_power_under / hz_power_over frame every active surface). HZ_PRE_K does the same for the precursor looks.
+#macro HZ_WARN_K .8
+#macro HZ_PRE_K .82
 function tg_render(_g,_col,_el,_later) {
     var p=clamp(_g.elapsed/_g.duration,0,1),t=current_time/1000,late=clamp((p-.75)/.25,0,1);
     var pal=vfx_palette(_el),deep=merge_color(_col,pal[0],.35),hot=merge_color(_col,c_white,.25+.35*late);
@@ -188,7 +193,7 @@ function tg_render(_g,_col,_el,_later) {
         geo_edge(_g,_col,.28,1);draw_set_alpha(1);return;
     }
     // big patterns (field-wide boards, wide rings) stay lighter so the screen never floods
-    var k=geo_area(_g)>160000 ? .7 : 1;
+    var k=(geo_area(_g)>160000 ? .7 : 1)*HZ_WARN_K;
     // 1) the whole future danger area, always visible: subtle tint that deepens over time
     geo_fill(_g,deep,k*(.05+.10*power(p,1.4)+.07*late));
     // 2) integrated countdown: the same shape fills from its origin; the front is a soft brighter band
@@ -199,9 +204,9 @@ function tg_render(_g,_col,_el,_later) {
     if(p<.75 && !geo_is_checker(_g)){var fk=1-p/.75,fg=tg_scaled(_g,1+.35*fk);geo_edge(fg,merge_color(_col,c_white,.5),.35*fk*(.6+.4*sin(t*12)),1);}
     // 3) edge: present from the start, brightens and pulses in the commitment phase
     // edge weight tells how the attack is solved: 2 px = only a dodge helps ("all"), 1 px = jumpable/slidable
-    geo_edge(_g,late>0 ? hot : _col,.42+.4*late+.12*late*sin(t*28),hz_edge_width(_g));
+    geo_edge(_g,late>0 ? hot : _col,(.42+.4*late+.12*late*sin(t*28))*.85,hz_edge_width(_g));
     // 4) inner energy: sparse particles drifting inward, denser near the end
-    hz_particles(_g,_el,t,0,.35+.55*p,round(_g.x+_g.y));if(_el==3)hz_crackle(_g,t,.4*late,round(_g.x));
+    hz_particles(_g,_el,t,0,(.35+.55*p)*HZ_WARN_K,round(_g.x+_g.y));if(_el==3)hz_crackle(_g,t,.4*late*HZ_WARN_K,round(_g.x));
     draw_set_alpha(1);
 }
 /// Legacy helpers kept for callers (choreography previews): flat tint + edge in the new style.
@@ -215,7 +220,7 @@ function tg_scaled(_g,_k) {
     if(variable_struct_exists(_g,"gap_width")){c.gap_width=_g.gap_width;c.gap_angle=_g.gap_angle;}
     return c;
 }
-function hz_edge_width(_g) {return (variable_struct_exists(_g,"height") && _g.height=="all") ? 2 : 1;}
+function hz_edge_width(_g) {return 1;} // one weight for every warning since the hit heights were dropped (28.11.)
 // ---------------- Active area and dissipation ----------------
 /// Coherent active danger area: transparent element base over the exact geometry, bright edge, dense bounded
 /// particles; after the active time it dissipates (desaturated, rising) and no longer reads as dangerous.
@@ -241,6 +246,64 @@ function hz_area_draw(_g,_el,_col,_age,_active,_seed=0) {
     draw_set_alpha(1);draw_set_color(c_white);
 }
 
+// ---------------- Strong active phase (order 28.11.) ----------------
+/// Base of an active surface, drawn under the picture of the attack: a saturated element fill over the exact hit
+/// geometry, an additive glow that pulses and a white-hot flash in the first moments. A warning never has any of these.
+function hz_power_under(_g,_el,_age,_active,_seed=0) {
+    if(_age>_active)return;
+    var pal=vfx_palette(_el),t=current_time/1000,flash=clamp(1-_age/.16,0,1),big=geo_area(_g)>160000 ? .7 : 1,pulse=.5+.5*sin(t*13+_seed);
+    geo_fill(_g,pal[1],big*(.24+.06*pulse));
+    gpu_set_blendmode(bm_add);
+    geo_fill(_g,pal[0],big*(.15+.10*pulse));
+    if(flash>0)geo_fill(_g,merge_color(pal[2],c_white,.25),big*.42*flash);
+    gpu_set_blendmode(bm_normal);draw_set_alpha(1);draw_set_color(c_white);
+}
+/// Finish over the picture of the attack: a bright pulsing edge exactly on the hit boundary and motes of the element
+/// that swirl on small circles and pulse inside the surface, never outside of it.
+function hz_power_over(_g,_el,_age,_active,_seed=0) {
+    if(_age>_active)return;
+    var pal=vfx_palette(_el),t=current_time/1000,pulse=.5+.5*sin(t*17+_seed),v=combat_view_rect(),q=vfx_quality();
+    geo_edge(_g,merge_color(pal[2],c_white,.55),.78+.22*pulse,2);
+    var fr=variable_global_exists("hz_frame") ? global.hz_frame : 0;
+    if(!variable_global_exists("hz_power_frame") || global.hz_power_frame!=fr){global.hz_power_frame=fr;global.hz_power_left=(q==0 ? 90 : (q==1 ? 170 : 260));}
+    var checker=geo_is_checker(_g),area=checker ? array_length(geo_checker_cells(_g))*_g.radius*_g.radius : geo_area(_g);
+    var n=min(clamp(round(area/2200),6,80),global.hz_power_left);global.hz_power_left-=n;
+    gpu_set_blendmode(bm_add);
+    for(var i=0;i<n;i++) {
+        var h0=vfx_hash(i,_seed+51)*.5+.5,h1=vfx_hash(i,_seed+53)*.5+.5,h2=vfx_hash(i,_seed+57)*.5+.5,cyc=floor(t*.8+h0*5);
+        var pt=geo_sample(_g,vfx_hash(i*3+cyc,_seed+59)*.5+.5,vfx_hash(i*5+cyc,_seed+61)*.5+.5);
+        if(pt.x<v.left-8 || pt.x>v.right+8 || pt.y<v.top-8 || pt.y>v.bottom+8)continue;
+        var orb=3+7*h1,ang=t*(220+320*h2)*((i mod 2)==0 ? 1 : -1)+h0*360,px=pt.x+lengthdir_x(orb,ang),py=pt.y+lengthdir_y(orb*.6,ang);
+        if(!telegraph_contains(_g,px,py))continue;
+        var beat=.5+.5*sin(t*(8+6*h2)+i*2.3);
+        vfx_px(px,py,beat>.6 ? 2 : 1,(i mod 3)==0 ? c_white : pal[2],.35+.65*beat);
+        if(h1>.7)vfx_px(px-lengthdir_x(2,ang+90),py-lengthdir_y(1.2,ang+90),1,pal[1],.5*beat); // short tail along the swirl
+    }
+    gpu_set_blendmode(bm_normal);draw_set_alpha(1);draw_set_color(c_white);
+}
+/// Particles that circle a beam on all sides (order 28.11.): a helix around the beam axis. _front false draws the half
+/// that passes behind the beam (dimmer, before the body), true the half in front of it (brighter, after the body).
+/// They reach a little beyond the hit width on purpose: small, moving and loose, they read as part of the ability,
+/// while the solid body between the edge lines stays the area that hurts.
+function vfx_beam_orbit(_g,_len,_hw,_el,_fade,_seed,_front) {
+    if(_fade<=0 || _len<60)return;
+    // Strands of particles wind around the beam like a spiral: each strand is a chain of dots whose sideways position
+    // follows a sine along the beam (the circle seen from the side) and whose depth follows the cosine. The dots travel
+    // outward and the spiral turns.
+    var pal=vfx_palette(_el),t=current_time/1000,ux=lengthdir_x(1,_g.angle),uy=lengthdir_y(1,_g.angle),nx=-uy,ny=ux,q=vfx_quality();
+    var strands=q==0 ? 2 : 3,stepd=q==0 ? 10 : 6,rad=_hw+14,flow=frac(t*1.6)*stepd;
+    if(!_front)gpu_set_blendmode(bm_add);
+    for(var s=0;s<strands;s++)for(var d=18+flow;d<_len-10;d+=stepd) {
+        var ph=d*.052-t*7+s*6.2832/strands+_seed,dep=cos(ph);
+        if((dep>=0)!=_front)continue;
+        var near=.5+.5*dep,off=sin(ph)*rad*(1+.12*sin(d*.021+t*3+s)),px=_g.x+ux*d+nx*off,py=_g.y+uy*d+ny*off; // near 1 = closest to the viewer
+        var ends=clamp((d-18)/40,0,1)*clamp((_len-d)/60,0,1);
+        if(_front){var big=near>.7;vfx_px(px-(big ? 1 : 0),py-(big ? 1 : 0),big ? 3 : 2,big ? merge_color(pal[2],c_white,.7) : pal[2],_fade*ends*(.75+.25*near));}
+        else vfx_px(px,py,2,pal[1],_fade*ends*(.3+.35*near));
+    }
+    gpu_set_blendmode(bm_normal);draw_set_alpha(1);draw_set_color(c_white);
+}
+
 // ---------------- Beams and charges ----------------
 /// Coherent beam stream over the exact line geometry g (x,y origin, angle, radius = length, width). Body layers flicker
 /// inside the hit width; a 1-px boundary marks the sides; particles flow from the origin outward. Drawn only up to the
@@ -251,6 +314,7 @@ function vfx_beam_stream(_g,_el,_age,_active,_seed=0) {
     for(var i=0;i<4;i++)vis=max(vis,(corners[i][0]-_g.x)*lengthdir_x(1,_g.angle)+(corners[i][1]-_g.y)*lengthdir_y(1,_g.angle)+40);
     var len=min(_g.radius,vis),fade=_age<=_active ? 1 : clamp(1-(_age-_active)/.25,0,1);if(fade<=0 || len<4)return;
     var hw=_g.width*.5*(.35+.65*fade),ux=lengthdir_x(1,_g.angle),uy=lengthdir_y(1,_g.angle),nx=-uy,ny=ux,seg=4,n=max(2,ceil(len/seg)),flash=clamp(1-_age/.1,0,1);
+    if(_age<=_active)vfx_beam_orbit(_g,len,_g.width*.5,_el,fade,_seed,false); // half of the circling particles pass behind the beam
     var layers=[[1,pal[0],.85,.16],[.74,pal[1],.95,.12],[.4,merge_color(pal[2],pal[1],.3),1,.1],[.15,c_white,.9,.08]];
     for(var L=0;L<4;L++) {
         var wl=layers[L][0],amp=layers[L][3];draw_set_color(layers[L][1]);draw_set_alpha(layers[L][2]*fade);draw_primitive_begin(pr_trianglestrip);
@@ -282,6 +346,7 @@ function vfx_beam_stream(_g,_el,_age,_active,_seed=0) {
     draw_set_alpha(.8*fade);draw_set_color(pal[1]);draw_circle(round(_g.x),round(_g.y),max(3,fl),false);
     draw_set_color(pal[2]);draw_circle(round(_g.x),round(_g.y),max(2,fl*.55),false);
     draw_set_alpha(1);draw_set_color(c_white);
+    if(_age<=_active)vfx_beam_orbit(_g,len,_g.width*.5,_el,fade,_seed,true);
 }
 /// Graphics overhaul (26.11. Ergänzung): danger surfaces may be redesigned in the HD-2D style. Fire beams first (showcase);
 /// false shows the previous stream for an A/B comparison.
@@ -298,6 +363,7 @@ function vfx_beam_fire_hd(_g,_age,_active,_seed=0) {
     // after the active time it dissipates like the previous stream: shrinks to 35 % width, turns grey, loses its edges
     var dis=_age>_active,hw=_g.width*.5*(dis ? .35+.65*fade : 1),ux=lengthdir_x(1,_g.angle),uy=lengthdir_y(1,_g.angle),nx=-uy,ny=ux,seg=4,n=max(2,ceil(len/seg)),flash=dis ? 0 : clamp(1-_age/.1,0,1);
     var ramp=fxp_ramp(1),deep=make_color_rgb(150,36,18);
+    if(!dis)vfx_beam_orbit(_g,len,_g.width*.5,1,fade,_seed,false); // half of the circling particles pass behind the beam
     if(dis){var gr=c_gray;ramp=[merge_color(ramp[0],gr,.6),merge_color(ramp[1],gr,.6),merge_color(ramp[2],gr,.6),merge_color(ramp[3],gr,.6),merge_color(ramp[4],gr,.6)];deep=merge_color(deep,gr,.6);}
     // 1) the whole hit width: warm tint, a little stronger in the first frames
     draw_set_color(deep);draw_set_alpha((.65+.2*flash)*fade);draw_primitive_begin(pr_trianglestrip);
@@ -345,6 +411,7 @@ function vfx_beam_fire_hd(_g,_age,_active,_seed=0) {
     draw_set_color(ramp[0]);draw_circle(round(_g.x),round(_g.y),max(2,round(fl*.55)),false);
     for(var k=0;k<6;k++){var a=k*60+t*140,r0=fl*.9,r1=min(hw*.95,fl*(1.35+.25*sin(t*23+k)));vfx_pixel_line(_g.x+lengthdir_x(r0,a),_g.y+lengthdir_y(r0,a),_g.x+lengthdir_x(r1,a),_g.y+lengthdir_y(r1,a),1,ramp[1],.8*fade);}
     draw_set_alpha(1);draw_set_color(c_white);
+    vfx_beam_orbit(_g,len,_g.width*.5,1,fade,_seed,true);
 }
 /// Energy gathering at an origin (mouth, hand, staff): particles converge, the core grows and brightens with p (0..1).
 /// Reusable for every element (fire embers, ice motes, arcane sparks, lightning crackle).

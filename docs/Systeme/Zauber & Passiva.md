@@ -5,7 +5,7 @@ updated: 2026-11-28
 # Zauber & Passiva
 
 ## Zweck
-**Seit 28.11.:** 6 aktive und 6 passive Fähigkeiten im Angebot, Stufe 1–9, je 3 Plätze. Aktive Fähigkeiten löst der Spieler per Taste aus (Q / E / F oder 1 / 2 / 3, auch gehalten); die Klassenwaffe greift weiter automatisch an. Die übrigen 12 aktiven Zauber und die 18 alten Werte-Passiva sind abgeschaltet, nicht gelöscht.
+**Seit 28.11.:** 6 aktive und 6 passive Fähigkeiten im Angebot, Stufe 1–9, je 3 Plätze. Aktive Fähigkeiten lösen automatisch aus, sobald sie bereit sind und ein Ziel haben (Nutzerentscheidung 28.11. nach dem ersten Spieltest; das Wirken per Taste vom selben Tag ist entfernt); die Klassenwaffe greift ebenfalls automatisch an. Die übrigen 12 aktiven Zauber und die 18 alten Werte-Passiva sind abgeschaltet, nicht gelöscht.
 
 ## Wichtige Dateien
 - Daten: `scripts/spell_v2_catalog` (aus `FirstGame_ArtPack/vfx/spell_v2/catalog.json`), `scripts/get_spell_data`.
@@ -43,7 +43,7 @@ updated: 2026-11-28
 - **Pool und Plätze** (`scripts/spell`): `ACTIVE_SLOTS` und `PASSIVE_SLOTS` (je 3), `spell_slot_limit`, `spell_in_pool` (Katalogfeld `pool`), `spell_title` (deutscher Anzeigename, Katalogfeld `title`; `name` bleibt der interne Schlüssel). `spell_choices_v2` bietet nur Pool-Fähigkeiten an.
   - Aktiv: Feuerball 101, Kettenblitz 103, Frostnova 104 (friert normale Gegner 0,8 s ein), Sternenfall 113, Gravitationsbrunnen 114, Sonnenurteil 118. Längere Abklingzeiten und mehr Wirkung je Einsatz (Werte in `tests/tools/build_spell_v2_catalog.py`, `POOL_ACTIVE`).
   - Passiv (IDs 301–306, `scripts/passives_v3`): Erneuerung, Splitterschild, Lebensschild, Frosthauch, Hirschgeist, Lichtfee.
-- **Wirken per Taste** (`scripts/hotbar_assign`): `spells_input_step`, `spell_key_down`, `spell_key_label`, `spell_manual_target` (Gegner am Mauszeiger innerhalb der Reichweite, sonst die Wahl der Automatik). Kein Ziel in Reichweite: kein Wirken, keine Abklingzeit, der Platz blinkt rot (`deny_flash`). Frostnova braucht kein Ziel.
+- **Automatisches Wirken** (`scripts/hotbar_assign`): `auto_spells_step` wirkt jeden bereiten Platz auf das Ziel von `auto_spell_target` (nächster Gegner, Feuerball: dichteste Gruppe; Frostnova, sobald ein Gegner in ihrem Radius steht). Ohne Ziel wird nichts gewirkt und keine Abklingzeit verbraucht. Tasten, Tastenbuchstaben im HUD und das rote Blinken gibt es nicht mehr.
   - `spell_autocast()`: Bots und automatische Suiten wirken weiter selbstständig (umbenannte Testbuilds, Altmodus); `global.spell_autocast_override` erzwingt eine der beiden Arten.
 - **Neue Passiva** (`scripts/passives_v3`): `pv3_values` (Zahlen je Stufe), `pv3_values_text`, Zustand `pl.pv3` (`pv3_state`), `pv3_apply` (aus `apply_passives`), `pv3_step` (aus `spell_v2_step`), `pv3_absorb` und `pv3_after_damage` (aus `player_receive_damage`), `pv3_draw` (Controller `Draw_73`).
 

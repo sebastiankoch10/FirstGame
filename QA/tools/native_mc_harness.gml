@@ -150,7 +150,7 @@ function qa_bot_step(_policy) {
             // v3: like a player reading "next wave strong, later wave faint", weight hazards by urgency.
             var urgency=clamp(1-(h.warning-h.age-.4)/1.2,.15,1);
             candidate_score-=qa_mark_penalty(g,px,py-10)*_policy.avoid*urgency;
-            if(telegraph_contains(g,pl.x,pl.y-10)){danger_here=max(danger_here,2);if(candidate==0)qa_bot_plan(g,max(0,h.warning-h.age),h.height,_policy);}
+            if(telegraph_contains(g,pl.x,pl.y-10)){danger_here=max(danger_here,2);if(candidate==0)qa_bot_plan(g,max(0,h.warning-h.age),"all",_policy); // boss areas: only the dodge roll protects since 28.11. (no hit heights)}
         }
         // Miniboss zones and every dragon attack are bv2 hazards since 27.11. (boss paths merged): the loop above sees them.
         // Stable per-run tie jitter is bot-owned and never consumes gameplay RNG.

@@ -64,12 +64,12 @@ function boss_system_reset() {
 function boss_schedule_step() {
     if(global.game_paused || global.game_over || !global.round_active || !instance_exists(ObjectPlayer)) return;
     if(instance_exists(global.active_boss) || instance_exists(ObjectBossMonster)) return;
-    if(variable_global_exists("boss_test") && global.boss_test.active)return;
+    if(variable_global_exists("boss_test") && global.boss_test.active && !boss_test_run())return; // a run from minute X keeps the schedule
     if(dwp_schedule_locked())return; // forest transition and temple court: no boss next to the player, the final boss awakens in the court
     for(var i=0;i<6;i++) {
         if(global.boss_spawned[i] || global.round_seconds<global.boss_spawn_times[i]) continue;
         if(dwp_owns_slot(i))continue; // the final boss of the forest awakens in the temple court (scripts/world_progression)
-        var selected=boss_slot_main(i) ? boss_v2_pick() : boss_slot_mini_id(i);
+        var selected=boss_slot_main(i) ? boss_v2_pick(i) : boss_slot_mini_id(i);
         if(selected=="")return;
         var spawned=boss_spawn(selected);
         if(instance_exists(spawned)) {global.boss_spawned[i]=true; global.boss_index=i+1;}
@@ -317,8 +317,9 @@ function boss_hazards_step(_dt) {
         var remove=b.age>=b.life || b.x<0 || b.y<0 || b.x>room_width || b.y>room_height;
         var spit=variable_struct_exists(b,"bv2_kind") && b.bv2_kind=="swamp_spit";
         if(spit){b.travelled+=point_distance(old_x,old_y,b.x,b.y);if(b.travelled>=b.range)remove=true;}
-        if(!remove && instance_exists(pl) && boss_point_segment_distance(pl.x,pl.y-10,old_x,old_y,b.x,b.y)<=b.radius+pl.contact_radius) {
-            var damaged=spit ? false : player_receive_damage(pl,b.damage,"high");
+        // flying attacks hit the visible body (feet to head), not only the foot point (order 28.11.)
+        if(!remove && instance_exists(pl) && player_body_hit(pl,old_x,old_y,b.x,b.y,b.radius)) {
+            var damaged=spit ? false : player_receive_damage(pl,b.damage);
             if(variable_struct_exists(b,"wind") && b.wind && damaged){var px=pl.x,py=pl.y;pl.x=clamp(pl.x+b.vx*.35,16,room_width-16);pl.y=clamp(pl.y+b.vy*.35,16,room_height-16);scenery_resolve(pl,px,py);}
             if(variable_struct_exists(b,"dragon_void")){class_fx_burst(b.x,b.y,48,3);light_pulse(b.x,b.y,160,make_color_rgb(178,105,255),.8,.2);}
             remove=true;

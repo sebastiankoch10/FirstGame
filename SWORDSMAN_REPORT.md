@@ -1,5 +1,7 @@
 # Schwertkämpfer nach der neuen Bildvorlage
 
+> **ALTER BERICHT – NICHT AKTUELL.** Letzte Änderung 24.11.2026. Regeln, Zahlen und Abläufe können überholt sein; im Zweifel gilt der Code. Aktueller Stand: [docs/HANDOFF.md](docs/HANDOFF.md). Verbindliches Design: [docs/Design/](docs/Design/Leitbild.md). Systeme: [docs/00_Index.md](docs/00_Index.md). Bosse: [docs/Systeme/Bosskatalog.md](docs/Systeme/Bosskatalog.md).
+
 Stand: 22.11.2026. Dieser Auftrag folgt auf den abgeschlossenen [Kampf-/Magnet-/Wetterauftrag](COMBAT_REPORT.md). Die übermittelte Bildtafel wurde als Figuren- und Animationsvorlage für die vorhandene Schwertklasse umgesetzt.
 
 ## Grafik und Quellen

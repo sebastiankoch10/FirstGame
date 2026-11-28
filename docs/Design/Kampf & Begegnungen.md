@@ -31,16 +31,18 @@ Der Spieler soll sich regelmäßig fragen:
 | Werkzeug | Ist (25.11.) | Soll |
 |---|---|---|
 | Laufen | Schwertkämpfer ca. 192, Zaubermeisterin 168, Waldläufer 252 px/s; freie Bewegung, Maussteuerung optional | Sichtbare Beschleunigung und Abbremsung **nur in der Darstellung**. Die Steuerung bleibt direkt (kein Rutschen, keine Eingabeverzögerung). |
-| Sprung (Leertaste) | 0,66 s, Höhe nur visuell, überspringt Bodenangriffe | Werkzeug zur Positionierung mit begrenzter Weite, keine Endlosketten. Visuell: Vorbereitung, Flug, Landung (siehe [[Visuelles Leitbild & Animation]]). |
-| Slide | nur durch zweite Eingabe im Zeitfenster, unterläuft hohe Angriffe | unverändert; nie automatisch nach einem Sprung |
-| Ausweichrolle (Strg) | 1,5 s Abklingzeit, kurze, getrennt konfigurierbare Unverwundbarkeit | Bleibt das einzige Werkzeug mit pauschalem Schutz, klar begrenzt. |
+| Sprung (Leertaste) | 0,66 s, Höhe nur visuell; schützt seit 28.11. vor keiner Attacke (überspringt weiter die Berührung normaler Gegner) | Werkzeug zur Positionierung mit begrenzter Weite, keine Endlosketten. Visuell: Vorbereitung, Flug, Landung (siehe [[Visuelles Leitbild & Animation]]). |
+| Slide | nur durch zweite Eingabe im Zeitfenster; seit 28.11. zu Beginn 0,16 s unverwundbar (ungetesteter Designwert), unterläuft nichts mehr | nie automatisch nach einem Sprung |
+| Ausweichrolle (Strg) | 1,5 s Abklingzeit, während der Rolle (0,16 s) unverwundbar | Zusammen mit dem Slide-Beginn der einzige Schutz, klar begrenzt. |
 | Automatische Angriffe | laufen in allen zulässigen Bewegungszuständen | Angriffe sperren die Bewegung nie. |
 
-**Trefferhöhen** (G4): Jeder Gefahrenbereich hat `ground`, `high` oder `all`.
-- **Sprung** schützt vor `ground` (Schockwellen).
-- **Slide** schützt vor `high` (Strahlen über dem Boden).
-- **`all`** trifft immer. Diese Höhe gilt für Magma, Meteore und große Flächen, die man verlassen muss.
-- **Darstellung:** Die Höhe muss sichtbar sein, z. B. durch Bodenschatten, Flughöhe, die Form der Warnung oder einen Hinweis in der Animation.
+**Treffer und Schutz** (G4, Nutzerentscheidung 28.11. nach dem ersten Spieltest; ersetzt die Trefferhöhen `ground` / `high` / `all`):
+- **Keine Höhen.** Jede Attacke trifft, ob die Figur läuft, springt oder rutscht.
+- **Flächen am Boden** (Schachbrett, Zonen, Ringe, Fächer, Strahlen): treffen, wenn die Füße in der Fläche stehen. Ragt nur der Kopf der Figur ins Nachbarfeld, zählt das nicht.
+- **Fliegende Geschosse** (Orbs, Salven, Windgeschosse): treffen, sobald sie den sichtbaren Körper berühren (von den Füßen bis zum Kopf). Im Sprung reicht dieser Körper vom Boden bis zum angehobenen Kopf: Springen weicht nichts aus.
+- **Schutz:** nur die Ausweichrolle (ganze Rolle) und der Beginn eines Slides, jeweils wenige Frames.
+- **Berührung normaler Gegner:** unverändert, eine Figur in der Luft, im Slide oder in der Rolle wird nicht berührt (offene Frage an den Nutzer, [[Roadmap & Vertical Slice]] 6, „Offene Fragen“).
+- Im Code bleibt der Wert `height` an den Gefahren nur als Hinweis für die Darstellung (flacher oder hoher Effekt).
 
 ## 3. Kiting und Distanz
 
@@ -81,7 +83,7 @@ Diese Einteilung ist eine Richtlinie, keine starre Regel. Entscheidend sind Abwe
    - **Weiter gültig:** 1, 2, 3a, das Prinzip von 3b (nächste Mechanik oben, Sicheres sieht sicher aus), 4–6 und die Phasen in 8. **Ersetzt** sind die eigenständigen Markerformen in 3, 3b, 4, 7, 8 und Abschnitt 8 (jeweils durchgestrichen).
    - **Entschieden am 27.11.** (vorher offen, Begründung in [[DECISIONS]]):
      - **Strahlschwenk:** In der Startbahn läuft eine „Zündschnur“ aus Glut, die zum Zünden hin dichter wird und am Ende züngelt. Ab 40 % der Vorlaufzeit treiben Glutfunken über den Fächer, der überstrichen wird, und zwar in Schwenkrichtung. So sind Fläche und Richtung lesbar, ohne Fächer-Marker oder Pfeile.
-     - **Trefferhöhe:** Bodenattacken zeigen flache Vorzeichen (Risse, niedrige Flammen, Staub, Geröll). Attacken, die jede Höhe treffen, steigen über Figurenhöhe (hohe Flammen, fallender Fels). Hohe Attacken zeigen Glut in Körperhöhe. Die alte Regel „Randstärke 1 oder 2 px“ entfällt mit dem Rand.
+     - **Blass, nicht brennend (Nutzerauftrag 28.11.):** Vorzeichen bleiben blass und zeigen vor der Zündung keine Flammen, nur Glut, Funken, Risse und eine feine Kontur. Das kräftige Bild gehört allein der Phase, die Schaden macht ([[Boss-Design]] B3). Trefferhöhen gibt es nicht mehr; ein Meteor fällt weiter sichtbar ein.
      - **Ebene:** Die Vorzeichen liegen scharf auf der unbearbeiteten Lesbarkeitsebene (`telegraph_flush`, Reihenfolge nach Zeit bis zum Einschlag, Späteres gedämpft). Ihr Glühen kommt über das Weltlicht (`hz_pre_lights`), das nachbearbeitet wird.
      - **Lesbarkeit der Fläche:** Elemente füllen die ganze Trefferfläche, der Rand bildet sich aus einem unregelmäßigen Saum von Elementen. Dazu kommt ein flackernder Hitzeschimmer genau über der Fläche (die Hitze der Attacke selbst, ohne Umriss und ohne Countdown). Grund: In der ersten Aufnahme waren Elemente allein bei Spielgröße zu schwach, um die sichere Fläche zu erkennen.
      - **Kein Ring aus gleichmäßigen Elementen:** Ein Saum aus gleich weit stehenden Flammen oder ein glühender Ringriss liest sich wie ein gestrichelter Marker, ein Speichenstern aus Rissen wie eine Zielscheibe (Aufnahmen 27.11.). Risse bilden deshalb ein unregelmäßiges Netz über die Fläche, die Kante entsteht aus Füllung und Elementen. Ringbänder haben keinen Elementsaum; ihre Kante ist die Füllung.

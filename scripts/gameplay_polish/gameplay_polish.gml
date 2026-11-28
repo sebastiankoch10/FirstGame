@@ -2,7 +2,7 @@
 function movement_config() {
     static cfg={jump_duration:0.66,jump_height:68,apex_window:0.080,dive_duration:0.10,
         slide_duration:0.30,slide_distance:135,slide_speed:9,dodge_duration:0.16,dodge_cooldown:1.5,
-        dodge_iframes:0.10,landing_recovery:0.35,slide_recovery:0.65};
+        slide_iframes:0.16,landing_recovery:0.35,slide_recovery:0.65}; // slide_iframes: invulnerable start of a slide (28.11., untested design value; the roll is invulnerable for dodge_duration)
     return cfg;
 }
 function movement_step(_pl,_dt,_moving,_direction,_move_amount,_jump_press,_dodge_press) {
@@ -11,6 +11,8 @@ function movement_step(_pl,_dt,_moving,_direction,_move_amount,_jump_press,_dodg
     if(variable_instance_exists(_pl,"boss_root_time") && _pl.boss_root_time>0)_move_amount*=.25;
     _move_amount*=level_speed_factor_for(_pl); // Mud / magical ice: ground movement only, jumps and dodges unchanged.
     _pl.invulnerable_timer=max(0,_pl.invulnerable_timer-dt*60);
+    if(!variable_instance_exists(_pl,"slide_iframe_time"))_pl.slide_iframe_time=0;
+    _pl.slide_iframe_time=max(0,_pl.slide_iframe_time-dt);
     _pl.mobility_cooldown=max(0,_pl.mobility_cooldown-dt);
     _pl.dodge_cooldown=max(0,_pl.dodge_cooldown-dt);
     if(_pl.motion_state==player_motion_state.grounded && _pl.dodge_timer<=0 && _pl.mobility_cooldown<=0) {
@@ -56,7 +58,7 @@ function movement_step(_pl,_dt,_moving,_direction,_move_amount,_jump_press,_dodg
         _pl.x+=lengthdir_x(_pl.moveSpeed*1.5*60*dt,_pl.dive_direction);_pl.y+=lengthdir_y(_pl.moveSpeed*1.5*60*dt,_pl.dive_direction);
         _pl.jump_height=lerp(_pl.dive_start_height,0,clamp(_pl.dive_time/cfg.dive_duration,0,1));
         if(_pl.dive_time>=cfg.dive_duration) {
-            _pl.jump_height=0;_pl.motion_state=player_motion_state.sliding;_pl.slide_timer=0;
+            _pl.jump_height=0;_pl.motion_state=player_motion_state.sliding;_pl.slide_timer=0;_pl.slide_iframe_time=cfg.slide_iframes;
             _pl.slide_remaining=cfg.slide_distance;_pl.slide_speed=cfg.slide_speed;_pl.slide_direction=_pl.dive_direction;fg_sfx("slide");
         }
     } else if(_pl.motion_state==player_motion_state.sliding) {
@@ -96,7 +98,6 @@ function format_round_time(_seconds) {
 function ui_modal_draw() {
  shader_reset();gpu_set_texfilter(false);gpu_set_blendmode(bm_normal);draw_set_alpha(1);draw_set_font(-1);draw_set_halign(fa_left);draw_set_valign(fa_top);
  if(!global.game_paused){feedback_toast_draw();return;}
- if(variable_global_exists("talent_menu_active") && global.talent_menu_active){talent_menu_draw();return;}
  if(global.game_over || global.normal_pause_active){round_menu_draw();return;}
  if(global.chest_collected || global.levelup_active)spell_choices_draw();
 }
@@ -215,13 +216,15 @@ function draw_upgrade_orbs(_x,_y,_level,_spacing=9,_color=12642292) {
     draw_set_color(c_white);
 }
 function pause_geometry() {
-    var w=display_get_gui_width(),h=display_get_gui_height();
-    return {x:18,y:84,w:w*0.22,h:48,gap:14,character_x:w*0.36,ability_x:w*0.55,
+    // normal pause: a narrow action column, the rest of the screen belongs to the tabs (order 28.11., scripts/pause_tabs);
+    // review scenarios keep the wide column for their long labels and the verdict buttons
+    var w=display_get_gui_width(),h=display_get_gui_height(),wide=review_active();
+    return {x:18,y:84,w:wide ? w*0.22 : 190,h:wide ? 48 : 40,gap:14,character_x:w*0.36,ability_x:w*0.55,
         ability_w:w*0.45-18,ability_y:76,row:min(35,(h-140)/12)};
 }
 /// Row pitch of the pause list: 62 px, compressed only when _count rows would reach the help lines at the bottom
 /// (review scenarios with both verdict rows). The normal pause menu keeps 62.
-function pause_row_pitch(_count) {var ui=pause_geometry(),bottom=display_get_gui_height()-80;return (_count<2 || ui.y+(_count-1)*62+ui.h<=bottom) ? 62 : max(ui.h+4,floor((bottom-ui.h-ui.y)/(_count-1)));}
+function pause_row_pitch(_count) {var ui=pause_geometry(),bottom=display_get_gui_height()-80,base=review_active() ? 62 : 50;return (_count<2 || ui.y+(_count-1)*base+ui.h<=bottom) ? base : max(ui.h+4,floor((bottom-ui.h-ui.y)/(_count-1)));}
 function pause_inventory_draw(){spell_pause_draw();}
 
 function hud_minimap() {

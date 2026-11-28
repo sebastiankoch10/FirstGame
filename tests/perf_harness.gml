@@ -23,6 +23,14 @@ function pf_init() {
     // kills from minute 10 on, bot cohorts: ~900 kills per minute; coins stay until a boss magnet collects them)
     global.pf_scn = [{name: "horde", boss: "", enemies: 150, coins: 0}, {name: "twins_adds", boss: "twins", enemies: 60, coins: 0}, {name: "dragon_adds", boss: "storm_warden", enemies: 60, coins: 0},
         {name: "horde_coins", boss: "", enemies: 150, coins: 2500}];
+    // Frame pacing (order 28.11.): FG_PERF_PACING=1 replaces the load scenarios by a calm scene (minute 1, 12 enemies) measured with
+    // vsync off / on, on the primary monitor and, with FG_PERF_PACING_X set, on the monitor at that desktop x position.
+    // Reported per scenario: display_hz, frame_ms_std and the share of frames more than 2 ms off the 60 Hz frame time.
+    if (environment_get_variable("FG_PERF_PACING") == "1") {
+        global.pf_scn = [{name: "calm_sleep", boss: "", enemies: 12, coins: 0, vsync: false, wx: "", minute: 1}, {name: "calm_vsync", boss: "", enemies: 12, coins: 0, vsync: true, wx: "", minute: 1}];
+        var px2 = environment_get_variable("FG_PERF_PACING_X");
+        if (px2 != "") {array_push(global.pf_scn, {name: "calm_sleep_m2", boss: "", enemies: 12, coins: 0, vsync: false, wx: px2, minute: 1}); array_push(global.pf_scn, {name: "calm_vsync_m2", boss: "", enemies: 12, coins: 0, vsync: true, wx: px2, minute: 1});}
+    }
     global.pf_dt = []; global.pf_fps = []; global.pf_acc = {};
 }
 function pf_menu_tick() {
@@ -45,7 +53,8 @@ function pf_menu_tick() {
     var s = global.pf_scn[global.pf_i]; global.pf_started = true; global.pf_frame = 0; global.pf_dt = []; global.pf_fps = [];
     global.pf_acc = {enemies: 0, bullets: 0, hazards: 0, particles: 0, hz: 0, lights: 0, light_ms: 0, instances: 0, n: 0, spikes: 0, coins: 0};
     texture_debug_messages(true);
-    if (s.boss == "") scene_test_start({level: 0, scene_minute: 15, class_name: "Mage", seed: 1337, build: 1, spell: 0, spell_level: 9, gear: 2, enemies: 0});
+    if (variable_struct_exists(s, "vsync")) {display_reset(0, s.vsync); if (s.wx != "") window_set_position(real(s.wx), 80);}
+    if (s.boss == "") scene_test_start({level: 0, scene_minute: variable_struct_exists(s, "minute") ? s.minute : 15, class_name: "Mage", seed: 1337, build: 1, spell: 0, spell_level: 9, gear: 2, enemies: 0});
     else boss_test_start(s.boss, 20, "Mage", 1337, -1, false, 1);
 }
 function pf_controller_tick() {
@@ -83,11 +92,15 @@ function pf_controller_tick() {
         var acc = global.pf_acc, n = max(1, acc.n), dt = global.pf_dt, fp = global.pf_fps, sum = 0, fsum = 0, fmin = 99999;
         array_sort(dt, true);
         for (var i = 0; i < array_length(dt); i++) sum += dt[i];
+        var pm = sum / max(1, array_length(dt)), pvar = 0, poff = 0;
+        for (var i = 0; i < array_length(dt); i++) {pvar += sqr(dt[i] - pm); if (abs(dt[i] - 1000 / 60) > 2) poff++;}
         for (var i = 0; i < array_length(fp); i++) {fsum += fp[i]; fmin = min(fmin, fp[i]);}
         global.pf_metrics[$ s.name] = {frames: n, frame_ms_mean: sum / n, frame_ms_p95: dt[floor(.95 * (array_length(dt) - 1))], frame_ms_max: dt[array_length(dt) - 1],
             fps_real_mean: fsum / n, fps_real_min: fmin, enemies: acc.enemies / n, hostile_bullets: acc.bullets / n, hazards: acc.hazards / n,
             spell_particles: acc.particles / n, hazard_particles: acc.hz / n, lights: acc.lights / n, light_pass_ms: acc.light_ms / n, instances: acc.instances / n, spikes_over_50ms: acc.spikes, active_coins: acc.coins / n,
             fx_particles: (variable_struct_exists(acc, "fxp") ? acc.fxp : 0) / n, post_ms: (variable_struct_exists(acc, "post_ms") ? acc.post_ms : 0) / n};
+        var pmx = global.pf_metrics[$ s.name]; pmx.frame_ms_std = sqrt(pvar / max(1, array_length(dt))); pmx.frames_off_2ms = poff / max(1, array_length(dt)); pmx.display_hz = display_get_frequency();
+        pmx.frame_ms_p05 = dt[floor(.05 * (array_length(dt) - 1))]; pmx.frame_ms_p50 = dt[floor(.5 * (array_length(dt) - 1))];
         show_debug_message("PERF " + s.name + " " + json_stringify(global.pf_metrics[$ s.name]));
         global.pf_i++; global.pf_started = false; global.pf_frame = 0;
         if (global.pf_i >= array_length(global.pf_scn)) global.pf_done = true;

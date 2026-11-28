@@ -56,7 +56,7 @@ function dwp_owns_slot(_i) {
 /// The forest starts to close once the miniboss of minute 25 has fallen (28.11.): no closing forest during that
 /// fight, and the transition never swallows an encounter. Sessions without a timed schedule (test scene) do not wait.
 function dwp_gate_ready() {
-    if(variable_global_exists("boss_test") && is_struct(global.boss_test) && global.boss_test.active)return true;
+    if(variable_global_exists("boss_test") && is_struct(global.boss_test) && global.boss_test.active && !boss_test_run())return true;
     return global.boss_spawned[BOSS_SLOT_FINAL-1];
 }
 /// While the forest closes and in the court the timed schedule pauses.
@@ -303,7 +303,7 @@ function dwp_dress_near() {
     }
 }
 function dwp_spawn_boss() {
-    var s=global.dwp,pl=ObjectPlayer,pick=boss_v2_pick();
+    var s=global.dwp,pl=ObjectPlayer,pick=boss_v2_pick(BOSS_SLOT_FINAL);
     if(pick=="" || instance_exists(ObjectBossMonster))return false;
     var b=boss_spawn(pick);if(!instance_exists(b))return false;
     // opposite the player across the seal, inside the court

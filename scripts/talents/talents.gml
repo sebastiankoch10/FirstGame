@@ -302,10 +302,13 @@ function talent_last_stand(_pl) {
     fg_sfx("level_up");return true;
 }
 
-// ---------------- Character screen (talents + equipment) ----------------
+// ---------------- Talent and equipment tabs of the pause menu ----------------
+/// Since 28.11.2026 talents and equipment are tabs of the pause menu (scripts/pause_tabs). T is the short way: it opens
+/// that menu on the talent tab. global.talent_menu_active stays as "the talent or the equipment tab is open".
 function talent_menu_open() {
-    if(global.talent_menu_active || global.game_over || !global.round_active)return;
-    global.talent_menu_active=true;global.game_paused=true;global.talent_mouse_armed=false;global.talent_hover="";equipment_drag_cancel();
+    if(global.game_over || !global.round_active)return;
+    if(!global.game_paused){global.game_paused=true;global.normal_pause_active=true;global._pause_index=0;global.pause_initialized=false;}
+    pause_tab_set(1);global.talent_menu_active=true;global.talent_mouse_armed=false;global.talent_hover="";equipment_drag_cancel();
     global.equipment_hover=-1;global.talent_big_hover="";global.talent_big_hover_el=-1;global.talent_orb_hover=-1;fg_sfx("ui_click");
 }
 function talent_menu_close() {
@@ -313,35 +316,75 @@ function talent_menu_close() {
     global.normal_pause_active=false;instance_activate_all();fg_sfx("ui_back");
     if(instance_exists(ObjectPlayer)){ObjectPlayer.mouse_move_armed=false;ObjectPlayer.menu_input_guard=1;apply_passives(ObjectPlayer);}
 }
-/// Controller hook. Returns true while the screen owns the frame (gameplay is paused).
+/// Controller hook (before the Escape handling). Returns true when it used the frame (T pressed, drag cancelled).
 function talent_menu_step() {
     if(!variable_global_exists("talent_menu_active"))talent_reset_run();
     global.talent_flash=max(0,global.talent_flash-max(0,delta_time/1000000));
-    if(!global.talent_menu_active) {
-        if(!global.game_paused && !global.game_over && global.round_active && keyboard_check_pressed(ord("T")))talent_menu_open();
-        return global.talent_menu_active;
+    var menu=global.game_paused && global.normal_pause_active && !global.game_over && !global.settings_active;
+    global.talent_menu_active=menu && pause_tab_get()>0;
+    if(review_feedback_active())return false;
+    if(keyboard_check_pressed(ord("T"))) {
+        if(!global.game_paused && !global.game_over && global.round_active && !global.levelup_active && !global.chest_collected){talent_menu_open();return true;}
+        if(menu){if(pause_tab_get()==1)talent_menu_close();else pause_tab_set(1);return true;}
     }
-    if(keyboard_check_pressed(vk_escape) || keyboard_check_pressed(ord("T"))){talent_menu_close();return true;}
+    // Escape first puts down an item that is being dragged, a second Escape closes the menu
+    if(menu && keyboard_check_pressed(vk_escape) && variable_global_exists("eq_drag") && is_struct(global.eq_drag)){equipment_drag_cancel();fg_sfx("ui_back");return true;}
+    return false;
+}
+/// Position of the talent map inside its tab: offset in map pixels, drag state.
+function talent_map_pan() {
+    if(!variable_global_exists("talent_pan") || !is_struct(global.talent_pan))global.talent_pan={x:-1,y:0,drag:false,mx:0,my:0,moved:0};
+    return global.talent_pan;
+}
+/// Layout of the open tab in GUI coordinates (_local true: relative to the map surface the talent map is drawn into).
+/// The talent map is larger than its tab: general tree on the left, class tree with the large node on the right, the
+/// elemental orbs below the general tree, with room to grow. It is moved with the mouse (talent_map_step).
+function talent_menu_layout(_local=false) {
+    var w=display_get_gui_width(),h=display_get_gui_height(),T=pause_tabs_layout(),tab=pause_tab_get();
+    var node=58,tree_w=480,tree_h=760,gap_x=140,pad=60,map_w=pad*2+tree_w*2+gap_x,map_h=40+tree_h+50,p=talent_map_pan();
+    if(p.x<0)p.x=max(0,(map_w-T.aw)*.5); // first view: both trees in sight
+    p.x=clamp(p.x,0,max(0,map_w-T.aw));p.y=clamp(p.y,0,max(0,map_h-T.ah));
+    var ox=(_local ? 0 : T.ax)-round(p.x),oy=(_local ? 0 : T.ay)-round(p.y);
+    var L={w:w,h:h,top:T.ay,margin:16,node:node,
+        eq_x:T.ax+14,eq_y:T.ay+14,eq_w:clamp(T.aw*.46,300,460),eq_h:T.ah-28,
+        g_x:ox+pad,g_y:oy+40,tree_w:tree_w,tree_h:tree_h,c_x:ox+pad+tree_w+gap_x,c_y:oy+40,
+        map_w:map_w,map_h:map_h,ax:T.ax,ay:T.ay,aw:T.aw,ah:T.ah};
+    if(tab!=1){L.g_x=-99999;L.c_x=-99999;} // the trees exist on the talent tab only
+    if(tab!=2)L.eq_x=-99999;               // the equipment on its tab only
+    return L;
+}
+/// Input of the talent tab: drag the map, hover and click nodes, large nodes and orbs, R resets.
+function talent_map_step(_T,_mx,_my) {
+    var p=talent_map_pan(),inside=point_in_rectangle(_mx,_my,_T.ax,_T.ay,_T.ax+_T.aw,_T.ay+_T.ah);
     if(keyboard_check_pressed(ord("R"))){if(talent_respec()){fg_sfx("spell_upgrade");feedback_toast_add("Talente zurueckgesetzt - Punkte erstattet",make_color_rgb(242,206,120));}else fg_sfx("ui_back");}
-    if(!mouse_check_button(mb_left) && !mouse_check_button(mb_right))global.talent_mouse_armed=true;
-    var L=talent_menu_layout(),mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0);
-    global.talent_hover="";
-    var defs=talent_definitions();
-    for(var i=0;i<array_length(defs);i++) {
-        var d=defs[i];if(!talent_applies(d))continue;
-        var p=talent_node_pos(L,d);
-        if(point_distance(mx,my,p.x,p.y)<=L.node*.58)global.talent_hover=d.id;
+    // move the map: W A S D, the mouse wheel, or drag with the mouse (below)
+    p.x+=((keyboard_check(ord("D")) ? 1 : 0)-(keyboard_check(ord("A")) ? 1 : 0))*10;
+    p.y+=((keyboard_check(ord("S")) ? 1 : 0)-(keyboard_check(ord("W")) ? 1 : 0))*10+(inside ? ((mouse_wheel_down() ? 1 : 0)-(mouse_wheel_up() ? 1 : 0))*70 : 0);
+    var L=talent_menu_layout(),defs=talent_definitions();
+    global.talent_hover="";global.talent_orb_hover=-1;global.talent_big_hover="";global.talent_big_hover_el=-1;
+    if(inside && !(p.drag && p.moved>6)) {
+        for(var i=0;i<array_length(defs);i++) {
+            var d=defs[i];if(!talent_applies(d))continue;
+            var np=talent_node_pos(L,d);
+            if(point_distance(_mx,_my,np.x,np.y)<=L.node*.58)global.talent_hover=d.id;
+        }
+        for(var oi=0;oi<ELEMENT_COUNT;oi++){var orb=talent_orb_pos(L,oi);if(point_distance(_mx,_my,orb.x,orb.y)<=orb.r+4){global.talent_orb_hover=oi;global.talent_hover="";}}
+        // large nodes: the node itself (tooltip) and its elemental versions (buy or switch)
+        var bigs=talent_big_definitions(),big_els=talent_big_elements(),big_n=array_length(big_els);
+        for(var i=0;i<array_length(bigs);i++) {
+            var bd=bigs[i];if(!talent_applies(bd))continue;
+            var bp=talent_big_pos(L,bd);
+            if(point_distance(_mx,_my,bp.x,bp.y)<=L.node*.7){global.talent_big_hover=bd.id;global.talent_hover="";}
+            for(var k=0;k<big_n;k++){var op=talent_big_orb_pos(L,bd,k,big_n);if(point_distance(_mx,_my,op.x,op.y)<=14){global.talent_big_hover=bd.id;global.talent_big_hover_el=big_els[k];global.talent_hover="";}}
+        }
     }
-    global.talent_orb_hover=-1;
-    for(var oi=0;oi<ELEMENT_COUNT;oi++){var orb=talent_orb_pos(L,oi);if(point_distance(mx,my,orb.x,orb.y)<=orb.r+4){global.talent_orb_hover=oi;global.talent_hover="";}}
-    // large nodes: the node itself (tooltip) and its elemental versions (buy or switch)
-    global.talent_big_hover="";global.talent_big_hover_el=-1;
-    var bigs=talent_big_definitions(),big_els=talent_big_elements(),big_n=array_length(big_els);
-    for(var i=0;i<array_length(bigs);i++) {
-        var bd=bigs[i];if(!talent_applies(bd))continue;
-        var bp=talent_big_pos(L,bd);
-        if(point_distance(mx,my,bp.x,bp.y)<=L.node*.7){global.talent_big_hover=bd.id;global.talent_hover="";}
-        for(var k=0;k<big_n;k++){var op=talent_big_orb_pos(L,bd,k,big_n);if(point_distance(mx,my,op.x,op.y)<=14){global.talent_big_hover=bd.id;global.talent_big_hover_el=big_els[k];global.talent_hover="";}}
+    var on_node=global.talent_hover!="" || global.talent_big_hover!="" || global.talent_orb_hover>=0;
+    // drag: the left button on free map space, or the right / middle button anywhere on the map
+    if(inside && !p.drag && ((mouse_check_button_pressed(mb_left) && !on_node) || mouse_check_button_pressed(mb_right) || mouse_check_button_pressed(mb_middle))){p.drag=true;p.mx=_mx;p.my=_my;p.moved=0;}
+    if(p.drag) {
+        if(mouse_check_button(mb_left) || mouse_check_button(mb_right) || mouse_check_button(mb_middle)){p.x-=_mx-p.mx;p.y-=_my-p.my;p.moved+=abs(_mx-p.mx)+abs(_my-p.my);p.mx=_mx;p.my=_my;}
+        else p.drag=false;
+        return;
     }
     if(global.talent_mouse_armed && mouse_check_button_pressed(mb_left) && global.talent_big_hover!="" && global.talent_big_hover_el>=0) {
         var bid=global.talent_big_hover,bel=global.talent_big_hover_el,done=false;
@@ -352,23 +395,10 @@ function talent_menu_step() {
         global.talent_mouse_armed=false;
     }
     if(global.talent_mouse_armed && mouse_check_button_pressed(mb_left) && global.talent_hover!="") {
-        if(talent_invest(global.talent_hover)){fg_sfx("spell_upgrade");light_pulse(ObjectPlayer.x,ObjectPlayer.y-20,140,talent_tree_color(talent_find(global.talent_hover).tree),.6,.3);}
+        if(talent_invest(global.talent_hover)){fg_sfx("spell_upgrade");if(instance_exists(ObjectPlayer))light_pulse(ObjectPlayer.x,ObjectPlayer.y-20,140,talent_tree_color(talent_find(global.talent_hover).tree),.6,.3);}
         else fg_sfx("ui_back");
         global.talent_mouse_armed=false;
     }
-    equipment_menu_step(L,mx,my);
-    if(point_in_rectangle(mx,my,L.close_x,L.close_y,L.close_x+L.close_w,L.close_y+L.close_h) && global.talent_mouse_armed && mouse_check_button_pressed(mb_left))talent_menu_close();
-    return true;
-}
-function talent_menu_layout() {
-    var w=display_get_gui_width(),h=display_get_gui_height(),margin=16,top=64;
-    var eq_w=clamp(w*.27,220,330),tree_w=(w-eq_w-margin*4)/2;
-    var node=clamp(min(tree_w/5.2,(h-top-150)/6.2),34,52);
-    return {w:w,h:h,top:top,margin:margin,node:node,
-        eq_x:margin,eq_y:top,eq_w:eq_w,eq_h:h-top-margin-34,
-        g_x:margin*2+eq_w,g_y:top,tree_w:tree_w,tree_h:h-top-margin-34,
-        c_x:margin*3+eq_w+tree_w,c_y:top,
-        close_w:150,close_h:30,close_x:w-margin-150,close_y:h-margin-30};
 }
 function talent_node_pos(_L,_def) {
     var base_x=_def.tree=="general" ? _L.g_x : _L.c_x,base_y=_L.g_y;
@@ -494,25 +524,36 @@ function talent_big_tooltip_draw(_L,_d,_el) {
     draw_text_transformed(xx+12,yy+32,sub,.82,.82,0);
     draw_set_color(c_white);draw_text_ext(xx+12,yy+54,body,18,tw);
 }
-function talent_menu_draw() {
-    var L=talent_menu_layout(),t=current_time/1000;
-    draw_set_alpha(.93);draw_set_color(make_color_rgb(7,10,17));draw_rectangle(0,0,L.w,L.h,false);draw_set_alpha(1);
-    draw_set_font(-1);draw_set_halign(fa_left);draw_set_valign(fa_top);
-    draw_set_color(make_color_rgb(239,211,158));draw_text_transformed(L.margin,16,"CHARAKTER",1.25,1.25,0);
-    var cls=talent_class_key(),cls_name=cls=="Mage" ? "Arkanistin" : (cls=="Ranger" ? "Waldlaeufer" : "Schwertmeister");
-    draw_set_color(make_color_rgb(170,186,199));draw_text(L.margin+150,22,cls_name+" | Stufe "+string(global.current_level));
-    var pts=global.talent_points;
-    draw_set_halign(fa_right);draw_set_color(pts>0 ? merge_color(make_color_rgb(242,206,120),c_white,.25+.25*sin(t*5)) : make_color_rgb(140,152,166));
-    draw_text_transformed(L.w-L.margin,18,"Talentpunkte: "+string(pts)+(talent_persistent() ? "  (dauerhaft: "+string(global.talent_points_meta)+")" : ""),1.15,1.15,0);draw_set_halign(fa_left);
-    equipment_panel_draw(L);
+/// Talent tab: the map is drawn into a surface of the size of the tab (so it is cut off cleanly at its border), then
+/// the header, the hints and the tooltips on top in GUI coordinates.
+function talent_map_draw(_T) {
+    var sw=max(8,round(_T.aw)),sh=max(8,round(_T.ah));
+    if(!variable_global_exists("talent_map_surf"))global.talent_map_surf=-1;
+    if(!surface_exists(global.talent_map_surf) || surface_get_width(global.talent_map_surf)!=sw || surface_get_height(global.talent_map_surf)!=sh) {
+        if(surface_exists(global.talent_map_surf))surface_free(global.talent_map_surf);
+        global.talent_map_surf=surface_create(sw,sh);
+    }
+    var L=talent_menu_layout(true),t=current_time/1000,p=talent_map_pan(),cls=talent_class_key();
+    surface_set_target(global.talent_map_surf);
+    draw_clear(make_color_rgb(8,11,19));
+    gpu_set_colorwriteenable(true,true,true,false); // keep the surface opaque: translucent drawing must not punch holes into its alpha
+    draw_set_font(-1);draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_alpha(1);
+    // backdrop that moves with the map: a faint dot grid, larger marks every fifth dot, so dragging is felt
+    var step=44,gx0=-(round(p.x) mod step),gy0=-(round(p.y) mod step),ci0=round(p.x) div step,cj0=round(p.y) div step;
+    for(var gi=0;gx0+gi*step<sw;gi++)for(var gj=0;gy0+gj*step<sh;gj++) {
+        var major=((gi+ci0) mod 5)==0 && ((gj+cj0) mod 5)==0;
+        draw_set_alpha(major ? .5 : .22);draw_set_color(major ? make_color_rgb(96,112,140) : make_color_rgb(60,72,94));
+        draw_rectangle(gx0+gi*step,gy0+gj*step,gx0+gi*step+(major ? 1 : 0),gy0+gj*step+(major ? 1 : 0),false);
+    }
+    draw_set_alpha(1);
     var trees=["general",cls];
     for(var tr=0;tr<2;tr++) {
         var tree=trees[tr],x0=tr==0 ? L.g_x : L.c_x,col=talent_tree_color(tree);
         talent_frame_panel(x0,L.g_y,L.tree_w,L.tree_h,col);
-        draw_set_halign(fa_center);draw_set_color(col);draw_text(x0+L.tree_w/2,L.g_y+12,talent_tree_title(tree));
-        var spent=0,defs=talent_definitions();
-        for(var i=0;i<array_length(defs);i++)if(defs[i].tree==tree)spent+=talent_rank(defs[i].id);
-        draw_set_color(make_color_rgb(128,141,155));draw_text_transformed(x0+L.tree_w/2,L.g_y+30,"investiert: "+string(spent),.8,.8,0);draw_set_halign(fa_left);
+        draw_set_halign(fa_center);draw_set_color(col);draw_text_transformed(x0+L.tree_w/2,L.g_y+10,talent_tree_title(tree),1.15,1.15,0);
+        var spent=0,sdefs=talent_definitions();
+        for(var i=0;i<array_length(sdefs);i++)if(sdefs[i].tree==tree)spent+=talent_rank(sdefs[i].id);
+        draw_set_color(make_color_rgb(128,141,155));draw_text_transformed(x0+L.tree_w/2,L.g_y+32,"investiert: "+string(spent),.8,.8,0);draw_set_halign(fa_left);
     }
     var defs=talent_definitions();
     // Connections first, so nodes cover the line ends.
@@ -540,17 +581,32 @@ function talent_menu_draw() {
         }
         talent_big_draw(L,bd,t);
     }
-    // Close button and footer
-    spell_ui_panel(L.close_x,L.close_y,L.close_w,L.close_h,point_in_rectangle(device_mouse_x_to_gui(0),device_mouse_y_to_gui(0),L.close_x,L.close_y,L.close_x+L.close_w,L.close_y+L.close_h));
-    draw_set_halign(fa_center);draw_set_valign(fa_middle);draw_set_color(c_white);draw_text(L.close_x+L.close_w/2,L.close_y+L.close_h/2,"Zurueck  [T / Esc]");
-    draw_set_halign(fa_left);draw_set_valign(fa_middle);draw_set_color(make_color_rgb(128,141,155));
+    draw_set_alpha(1);draw_set_color(c_white);gpu_set_colorwriteenable(true,true,true,true);
+    surface_reset_target();
+    draw_set_alpha(1);draw_set_color(c_white);draw_surface(global.talent_map_surf,_T.ax,_T.ay);
+    // header strip and hints over the map
+    var pts=global.talent_points,cls_name=cls=="Mage" ? "Arkanistin" : (cls=="Ranger" ? "Waldlaeufer" : "Schwertmeister");
+    draw_set_alpha(.82);draw_set_color(make_color_rgb(7,10,17));draw_rectangle(_T.ax+1,_T.ay+1,_T.ax+_T.aw-1,_T.ay+26,false);draw_rectangle(_T.ax+1,_T.ay+_T.ah-24,_T.ax+_T.aw-1,_T.ay+_T.ah-1,false);draw_set_alpha(1);
+    draw_set_font(-1);draw_set_halign(fa_left);draw_set_valign(fa_top);
+    draw_set_color(make_color_rgb(170,186,199));draw_text(_T.ax+12,_T.ay+6,cls_name+" | Stufe "+string(global.current_level));
+    draw_set_halign(fa_right);draw_set_color(pts>0 ? merge_color(make_color_rgb(242,206,120),c_white,.25+.25*sin(t*5)) : make_color_rgb(140,152,166));
+    draw_text(_T.ax+_T.aw-12,_T.ay+6,"Talentpunkte: "+string(pts)+(talent_persistent() ? "  (dauerhaft: "+string(global.talent_points_meta)+")" : ""));
+    draw_set_halign(fa_left);draw_set_color(make_color_rgb(128,141,155));
     var cfg=talent_config();
-    draw_text_transformed(L.margin,L.close_y+L.close_h/2,"Talentpunkte: ab Stufe "+string(cfg.first_point_level)+" alle "+string(cfg.level_interval)+" Stufen und je Hauptboss. Linksklick investiert."+(talent_persistent() ? " Dauerhaft bleiben nur Talente aus Hauptboss-Punkten. [R] zuruecksetzen." : " [R] zuruecksetzen."),.8,.8,0);
-    draw_set_valign(fa_top);
-    if(variable_global_exists("talent_big_hover") && global.talent_big_hover!="")talent_big_tooltip_draw(L,talent_big_find(global.talent_big_hover),global.talent_big_hover_el);
-    else if(variable_global_exists("talent_orb_hover") && global.talent_orb_hover>=0)talent_orb_tooltip_draw(L,global.talent_orb_hover);
-    else if(global.talent_hover!="")talent_tooltip_draw(L,talent_find(global.talent_hover));
-    else equipment_tooltip_draw(L);
+    draw_text_transformed(_T.ax+12,_T.ay+_T.ah-19,"Karte ziehen: Maus, Mausrad, W A S D   |   Linksklick: investieren   |   [R] zuruecksetzen   |   Punkte ab Stufe "+string(cfg.first_point_level)+" alle "+string(cfg.level_interval)+" Stufen und je Hauptboss",.8,.8,0);
+    // small arrows where more of the map lies beyond the border
+    draw_set_color(make_color_rgb(239,211,158));draw_set_alpha(.55+.25*sin(t*4));
+    var mxr=max(0,L.map_w-_T.aw),myr=max(0,L.map_h-_T.ah),ccx=_T.ax+_T.aw/2,ccy=_T.ay+_T.ah/2;
+    if(p.x<mxr-2)draw_triangle(_T.ax+_T.aw-6,ccy,_T.ax+_T.aw-14,ccy-8,_T.ax+_T.aw-14,ccy+8,false);
+    if(p.x>2)draw_triangle(_T.ax+6,ccy,_T.ax+14,ccy-8,_T.ax+14,ccy+8,false);
+    if(p.y<myr-2)draw_triangle(ccx,_T.ay+_T.ah-28,ccx-8,_T.ay+_T.ah-36,ccx+8,_T.ay+_T.ah-36,false);
+    if(p.y>2)draw_triangle(ccx,_T.ay+30,ccx-8,_T.ay+38,ccx+8,_T.ay+38,false);
+    draw_set_alpha(1);
+    // tooltips in GUI coordinates (not cut off by the map)
+    var G=talent_menu_layout();
+    if(variable_global_exists("talent_big_hover") && global.talent_big_hover!="")talent_big_tooltip_draw(G,talent_big_find(global.talent_big_hover),global.talent_big_hover_el);
+    else if(variable_global_exists("talent_orb_hover") && global.talent_orb_hover>=0)talent_orb_tooltip_draw(G,global.talent_orb_hover);
+    else if(variable_global_exists("talent_hover") && global.talent_hover!="")talent_tooltip_draw(G,talent_find(global.talent_hover));
     draw_set_alpha(1);draw_set_color(c_white);draw_set_halign(fa_left);draw_set_valign(fa_top);
 }
 function talent_frame_panel(_x,_y,_w,_h,_accent) {
