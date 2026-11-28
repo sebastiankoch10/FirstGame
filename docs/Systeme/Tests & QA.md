@@ -62,10 +62,7 @@ Native GameMaker-Tests in isolierten Kopien unter `%LOCALAPPDATA%\FirstGame-Test
 - `.claude/settings.json` setzt `MCP_TIMEOUT=60000`. **Geprüft am 25.11.: wirkt nicht**; der Server brach nach dem Neustart wieder nach 30.000 ms ab. Vermutlich wird der Wert gelesen, bevor die Projekteinstellungen greifen. Abhilfe nur mit Zustimmung des Nutzers: Windows-Umgebungsvariable `setx MCP_TIMEOUT 60000`.
 - Die Test-Runner brauchen das MCP nicht, sie rufen Igor direkt auf.
 
-**Legacy** (in keiner Stufe):
-- `run_combat_smoke.py`: Absturz
-- `run_boss_v2_smoke.py`: doppelt zu `regression`
-- `run_player_animation_legacy.py`: vor v3
+**Legacy:** `tests/_legacy/` (archivierte Harnesses und Runner) ist seit 28.11. gelöscht; die Dateien stehen in der Git-Historie.
 
 - **Review-Center End-to-End** (seit 26.11.): `python tests/tools/review/review_e2e.py`. Zwei Builds und drei Starts mit Testurteilen: Dialog per Esc abbrechen, „Gut“ mit Kommentar (Umlaut) und „Nicht gut / komplett weg“ mit Kommentar per Klick und Enter, Persistenz nach Neustart, Sync genau einmal, Revision mit Prüfwunsch erneut offen, seit 27.11. auch Zurückziehen (`withdraw`), `bump` ohne Prüfwunsch (Status `withdrawn`), zurückgezogener Eintrag nur im Archiv und von dort startbar, `check` lehnt neue Einträge ohne `requested` ab; echter Speicherordner und Registry unverändert. Ergebnis in `tests/reports/review-e2e-result.json`, Nachweise unter `%LOCALAPPDATA%\FirstGame-Tests\review-e2e\`. Die Feature-Suite prüft seit 26.11. auch das Inventar (Ziehen, Tausch, ungültige Plätze, Abbruch, Rechtsklick, voller Rucksack, Vergleich).
 
@@ -79,7 +76,7 @@ Native GameMaker-Tests in isolierten Kopien unter `%LOCALAPPDATA%\FirstGame-Test
   - Audit 26.11.:
     - Das Orakel der Boss-Suite sieht auch die geometrischen Altangriffe und die Projektile des Drachen (`legacy` in `bh_relevant`: Geometrie, Ring über `dragon_ring_geometry`, Flugbahn bis zum Horizont). Je Fall stehen `bullets` und `bullet_frames` im Bericht.
     - Die Perf-Suite hat das Szenario `horde_coins` (Horde plus 2.500 liegende Münzen, Kennzahl `active_coins`).
-    - Die Level-Suite prüft das Münz-Culling in allen drei Leveln (`lv_coin_cull_check`).
+    - Die Level-Suite prüft das Schlafenlegen entfernter Elementarpartikel in allen drei Leveln (`lv_coin_cull_check`).
   - `record_scene.py spellsheet --spell-level N`: alle 18 aktiven Zauber in einem Build, je 3 Zeitpunkte, beschriftetes Raster `spellsheet.png`.
   - `tests/tools/characters/check_base_neutral.py`: technische Abnahme von Basisfigur-Atlanten (echte Zellgrenzen und Alpha-Schnitt des Importers, `--dir` für Entwürfe). Seit 26.11. abends ohne Auftrag, weil die Basemodels verworfen sind ([[DECISIONS]]).
 
@@ -102,6 +99,11 @@ Native GameMaker-Tests in isolierten Kopien unter `%LOCALAPPDATA%\FirstGame-Test
 - **Suite `world` (seit 27.11.):** `python tests/tools/run_native_harness.py world`, Harness `tests/world_harness.gml` (Präfix `wp`), feste Bildzeit, 74 Prüfungen in sieben Fällen (offen, vorwärts, zurück, Zickzack, stehen, Seed, Last). Wächter in jedem Bild: nichts entsteht im Bild, keine sichtbare Zelle wird blockiert, keine blockierte Randzelle ohne Dickicht, Tor erreichbar, jeder Treffer aus einem angekündigten Dornenausbruch. Der Übergang läuft im Zeitraffer (`global.dwp_time_scale`), Vorwarnzeiten und Spielertempo bleiben echt.
   - Aufnahme: `python tests/tools/record_scene.py world --minute 8` (Zeitfaktor; `--ability 1` verweilt, bis das Tal eng ist).
   - Die Level-Suite prüft den Zeitplan je Level (`boss_spawn_times`: Minibosse 5/15/25, Hauptbosse 10/20/30 mit 3/6/9 Fähigkeiten) und schaltet dafür den Weltverlauf ab (`global.dwp_disabled`).
+- **Seit 28.11., dritter Auftrag (Spielgefühl, Aufräumen, neue Charaktermodelle):**
+  - Feature-Suite (543 Prüfungen): keine Waffenkarte in 40 Angeboten und ein nie leeres Angebot beim vollständigen Build; Lage der sechs HUD-Plätze und keine Überlappung mit Lebensanzeige, Talenthinweis und sieben Elementzählern; Obergrenze für Berührungsschaden (20 Gegner zugleich, Fenster, nächstes Fenster, Attacken ungedeckelt); Abklingzeit der Rolle, Landepause, Sturz bei 25 / 50 / 80 % des Sprungs und nicht bei 8 / 92 %, zu frühe Eingabe kostet nichts; Nachbilder der Rolle entstehen und verblassen; Charaktermodelle (Standard „Alt“, Vorschau mit fünf Sprites und drei gespiegelten Richtungen).
+  - Level-Suite: Die Gegnermenge bei Minute 10 wird mit einer unverwundbaren Testfigur gemessen. Am 28.11. schlug die Prüfung einmal fehl (24 statt 80 Gegner), weil eine Attacke die stillstehende Figur tötete und das Spiel pausierte; die Bosse in Sumpf und Aschenfrost sind zufällig, der Lauf also nicht jedes Mal gleich.
+  - Szene `walk` der Aufnahme enthält jetzt eine Ausweichrolle; `record_scene.py --model new` nimmt mit der Vorschau der neuen Figur auf.
+  - Ohne Build, für das Aufräumen: `python tests/tools/assets/usage_audit.py` (unbenutzte Ressourcen und Funktionen; Namen, die nur über zusammengesetzte Präfixe erreichbar sind, listet es je Präfix zur Prüfung von Hand) und `python tests/tools/characters/import_preview_models.py --check` (Drehbögen der neuen Figuren gegen die importierten Sprites).
 - **Seit 28.11., zweiter Auftrag (nach dem ersten Spieltest):**
   - Feature-Suite (501 Prüfungen): Trefferregeln (Orb durch den Oberkörper trifft, daneben und über dem Kopf nicht; Springen weicht nichts aus; sicheres Schachbrettfeld bleibt sicher, obwohl der Kopf ins Nachbarfeld ragt; Schutz nur Rolle und Slide-Beginn, auch über die echte Bewegung gezählt), automatisches Wirken aller drei Plätze, Pausemenü mit Reitern (T öffnet den Talent-Reiter, schmale Aktionsspalte, Karte größer als der Reiter, Ziehen mit der Maus, Rand der Karte, Reiterwechsel). Bildschirmfotos `character-*`, `equipment-tab-*`, `pause-overview-*`.
   - Welt-Suite (89 Prüfungen): neuer Fall `run` für den Testmodus „Run ab Minute X“ (Start bei Minute 24, vier Begegnungen gelten als gewonnen, Stufe und Build der Minute, Talente verteilt, Ausrüstung, Gegnerstärke, Miniboss erscheint bei Minute 25, danach schließt sich der Wald, kein Zugriff auf den echten Spielstand); Endboss im Tempelhof ist der Drache.

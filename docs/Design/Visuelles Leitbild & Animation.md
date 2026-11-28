@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, grafik, animation, referenz]
-updated: 2026-11-27
+updated: 2026-11-28
 status: verbindlich (Fachgebiet Art Direction, Darstellung, Animationsqualität)
 ---
 # Visuelles Leitbild & Animation
@@ -265,7 +265,7 @@ Visuell relevante Fähigkeiten haben Phasen; siehe [[Fähigkeiten, VFX & Audio]]
   - Ausrüstung als synchrone Ebenen.
 - **Skelette (Wald):** 8 Richtungen, 5 Aktionen, Frame-Animation.
 - **Sumpf- und Ruinengegner:** 104er-Sprites, 5 Aktionen in 8 Richtungen, generiert.
-- **Minibosse und ein Teil der Fallback-Gegner:** Streifen aus ArtPack 0.1 (64×64, ohne Richtungen), hochskaliert. **Stilbruch.**
+- **Bossarten und Boss-Begleiter:** Streifen aus ArtPack 0.1 (64×64, ohne Richtungen), hochskaliert. **Stilbruch.** Die übrigen elf Gegnerarten dieses Pakets sind seit 28.11. gelöscht.
 - **Drache:**
   - Seit 25.11. **Körper-Rig per 2D-Skinning** (`dragon_rig_*` in `scripts/dragon_boss`): ein Gitter über dem Original-Frame, verformt durch Knochen.
   - In allen Posen: linker Flügel und zweigliedriger Schweif mit Nachlauf.

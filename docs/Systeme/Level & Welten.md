@@ -13,8 +13,8 @@ Drei Welten: Wald (`Room1`, handgebauter Master-Wald), Verfluchter Sumpf, Aschen
   - Gegnerarten tragen `scale` und optional `baked` (in Zielgröße gerenderte Grafik); `monster_art_div()` rechnet beim Zeichnen um, siehe [[Gegner & Spawns]].
 - `scripts/level_world`: Laufzeit (Bodenchunks, Requisiten, Kollisionsraster, Umweltgefahren, Lichter, Minimap).
 - `scripts/level_layout_swamp` und `scripts/level_layout_ashfrost`: generierte Daten, **nicht von Hand ändern**. Erzeugt mit `tests/tools/levels/build_level.py`.
-- `scripts/master_world`: der Wald. Objekte: `ObjectMasterWorld`, `ObjectMasterScenery`, `ObjectEnvironmentDecoration`, `ObjectLevelWorld`, `ObjectLevelProp`.
-- Räume: `Room1`, `RoomSwamp`, `RoomAshfrost`; Fallbacks `RoomCrypt` und `RoomRuins`.
+- `scripts/master_world`: der Wald. Objekte: `ObjectMasterWorld`, `ObjectMasterScenery`, `ObjectLevelWorld`, `ObjectLevelProp`.
+- Räume: `Room1`, `RoomSwamp`, `RoomAshfrost`. Fehlt der Raum eines Levels, führt `level_room` in den Wald.
 - Doku: `LEVEL_EXPANSION_PROGRESS.md`. Test: `tests/level_harness.gml`.
 
 - **Weltverlauf des Walds (Dynamic World Progression, Prototyp seit 27.11.)**, `scripts/world_progression` (Präfix `dwp_`), Soll in [[Kampf & Begegnungen]] 10:
@@ -34,11 +34,11 @@ Drei Welten: Wald (`Room1`, handgebauter Master-Wald), Verfluchter Sumpf, Aschen
 ## Abhängigkeiten
 [[Gegner & Spawns]] · [[Licht, Wetter & Effekte]] · [[Audio]] · [[Spieler & Bewegung]] · [[Rendering & Pixelraster]]
 
-- **Pflanzen wiegen seit 27.11. pixelgenau** (`fx_sway_draw` aus `level_prop_draw`, `master_scenery_draw` und `ObjectEnvironmentDecoration`): waagerechte Streifen um ganze Pixel verschoben, Fuß fest, statt das Sprite zu drehen; Schatten der Requisiten als weiches Sprite (`fx_soft_shadow`).
+- **Pflanzen wiegen seit 27.11. pixelgenau** (`fx_sway_draw` aus `level_prop_draw` und `master_scenery_draw`): waagerechte Streifen um ganze Pixel verschoben, Fuß fest, statt das Sprite zu drehen; Schatten der Requisiten als weiches Sprite (`fx_soft_shadow`).
 
 **Seit 28.11.:** Der Wald hat feste Hauptbosse (`boss_order:["behemoth","twins","storm_warden"]` in `level_definitions`); Sumpf und Aschenfrost ziehen weiter zufällig nach `boss_weights`.
 
 ## Bekannte Probleme
 - **Weltverlauf (Prototyp):** Der Wald ist ein fester Raum von 4.096 px; der Weg zum Tor ist deshalb nur etwa 700–1.200 px lang, die fünf Minuten des Übergangs entstehen über die Zeit. Werte für Tempo und Dornenschaden sind ungetestete Designwerte. Bot-Simulationen (`QA/tools/run_cohort.py`) kennen den Übergang nicht und erreichen den Endboss nicht.
 - Die Layoutdaten sind generiert: Änderungen nur über `build_level.py`, sonst gehen sie beim nächsten Erzeugen verloren.
-- `RoomCrypt` und `RoomRuins` sind Fallbacks aus der Codex-Zeit. Geprüft am 26.11.: Sie werden nur über `fallback_room` in `level_definitions` erreicht, wenn `RoomSwamp` bzw. `RoomAshfrost` fehlen. Beide Räume existieren, im Spiel also nie. Außerdem nutzen nur die Grafikwerkzeuge `finish_art_migration.py` und `normalize_art_resources.py` sie. Entfernen würde nur Projektgröße sparen, daher bleiben sie als Sicherheitsnetz.
+- **Entfernt am 28.11. (Nutzerauftrag Aufräumen):** die Rückfallräume `RoomCrypt` und `RoomRuins`, ihr Objekt `ObjectEnvironmentDecoration`, das Tileset `Grass`, der gemischte Gegnerpool des ersten Prototyps (`population_spawn_enemy_base` erzeugt im Wald nur noch Skelette) und die Werkzeuge der frühen Migration (`finish_art_migration.py`, `normalize_art_resources.py` u. a.). Von den Gegnerstreifen aus ArtPack 0.1 bleiben `slime` (Standardbild der Boss-Begleiter außerhalb des Walds) und die Bossarten `golem`, `boar`, `plant`, `dragon`.

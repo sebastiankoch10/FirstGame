@@ -1,17 +1,12 @@
 {
+  "passed": true,
   "checks": 77.0,
   "failures": [],
   "metrics": {
-    "swordsmanv3_diff_weapon_t3": 17616.0,
-    "magev3_diff_weapon_t3": 20672.0,
     "swordsmanv3": {
       "cells": 256.0,
       "frames": 384.0,
       "filled": {
-        "feet0": 256.0,
-        "feet1": 256.0,
-        "feet2": 256.0,
-        "feet3": 256.0,
         "wpn_s": 223.0,
         "wpn0": 223.0,
         "wpn1": 223.0,
@@ -28,17 +23,17 @@
         "hands0": 219.0,
         "hands1": 219.0,
         "hands2": 219.0,
-        "hands3": 219.0
+        "hands3": 219.0,
+        "feet0": 256.0,
+        "feet1": 256.0,
+        "feet2": 256.0,
+        "feet3": 256.0
       }
     },
     "rangerv3": {
       "cells": 256.0,
       "frames": 424.0,
       "filled": {
-        "feet0": 256.0,
-        "feet1": 256.0,
-        "feet2": 256.0,
-        "feet3": 256.0,
         "wpn_s": 230.0,
         "wpn0": 230.0,
         "wpn1": 230.0,
@@ -55,18 +50,18 @@
         "hands0": 239.0,
         "hands1": 239.0,
         "hands2": 239.0,
-        "hands3": 239.0
+        "hands3": 239.0,
+        "feet0": 256.0,
+        "feet1": 256.0,
+        "feet2": 256.0,
+        "feet3": 256.0
       }
     },
-    "rangerv3_diff_weapon_t3": 12806.0,
+    "swordsmanv3_diff_weapon_t3": 17616.0,
     "magev3": {
       "cells": 256.0,
       "frames": 432.0,
       "filled": {
-        "feet0": 241.0,
-        "feet1": 241.0,
-        "feet2": 241.0,
-        "feet3": 241.0,
         "wpn_s": 212.0,
         "wpn0": 212.0,
         "wpn1": 212.0,
@@ -83,13 +78,18 @@
         "hands0": 242.0,
         "hands1": 242.0,
         "hands2": 242.0,
-        "hands3": 242.0
+        "hands3": 242.0,
+        "feet0": 241.0,
+        "feet1": 241.0,
+        "feet2": 241.0,
+        "feet3": 241.0
       }
-    }
+    },
+    "magev3_diff_weapon_t3": 20672.0,
+    "rangerv3_diff_weapon_t3": 12806.0
   },
-  "passed": true,
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\visual\\20261128-222527",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\visual\\20261128-233408",
   "exceptions": [],
   "captures": [
     "Mage-base.png",

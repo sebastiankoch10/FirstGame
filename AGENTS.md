@@ -4,10 +4,10 @@
 
 ## Projekt
 - **Spiel:** Pixel-Art-Action-RPG im Run-Format: Top-down, Runs von 30 Minuten, Horden, Builds, anspruchsvolle Bosskämpfe. Leitbild und alle Designregeln: `docs/Design/` (siehe „Design-Kanon“).
-  - Klassen: Schwertkämpfer `Sword`, Zaubermeisterin `Mage`, Waldläufer `Ranger`, jeweils mit automatischer Startwaffe.
+  - Klassen: Schwertkämpfer `Sword`, Zaubermeisterin `Mage`, Waldläufer `Ranger`, jeweils mit automatischer Startwaffe. Je Klasse zwei Modelle (seit 28.11.): das heutige („Alt“, vollständig animiert) und eine Vorschau des neuen Entwurfs („Neu“, nur Standbild in acht Richtungen), wählbar in der Charakterauswahl (`docs/Systeme/Spieler & Bewegung.md`).
   - Fähigkeiten (seit 28.11.): 6 aktive und 6 passive im Angebot, Stufe 1–9, je 3 Plätze; aktive lösen automatisch aus (kein Tastendruck), Passiva sind Heilung, Schilde, Kontrolle und Begleiter. Die früheren 18 + 18 sind abgeschaltet und laufen nur noch im Altmodus der Suiten `regression` und `classes` (`docs/Systeme/Zauber & Passiva.md`).
   - Talente und Ausrüstung (jeder Run startet ohne): Reiter des Pausemenüs (Escape); Taste T öffnet den Talent-Reiter (`docs/Systeme/UI, HUD & Menüs.md`).
-  - Elementarpartikel (seit 28.11., statt Münzen): geben Erfahrung und zählen dauerhaft je Element; sie schalten Elementarversionen großer Talentknoten frei, die den Auto-Hit verändern (`docs/Systeme/Elemente.md`).
+  - Elementarpartikel (seit 28.11., statt Münzen; Objekt `ObjectElementParticle`): geben Erfahrung und zählen dauerhaft je Element; sie schalten Elementarversionen großer Talentknoten frei, die den Auto-Hit verändern (`docs/Systeme/Elemente.md`).
   - Level: Wald (`Room1`), Sumpf (`RoomSwamp`), Aschenfrost-Ruinen (`RoomAshfrost`).
   - Bosse (seit 28.11., alle Level): Minibosse in Minute 5, 15, 25 (Waldwächter, Runenwächter, Dornenhüter); Hauptbosse in Minute 10, 20, 30 mit 9 Fähigkeiten, freigeschaltet 3/6/9 nach Begegnung. Im Wald fest: Sumpfbehemoth, Zwillingshexen, Drache als Endboss; in Sumpf und Aschenfrost zufällig. Übersicht aus dem Code: `docs/Systeme/Bosskatalog.md` (`python tests/tools/write_boss_catalog.py`).
     - Treffer (seit 28.11.): keine Trefferhöhen. Flächen am Boden prüfen die Füße, fliegende Geschosse den sichtbaren Körper; Schutz geben nur die Ausweichrolle und der Beginn eines Slides.
@@ -25,7 +25,7 @@
 | `FirstGame.yyp` | Ressourcenliste. Jede neue Ressource muss hier registriert sein. |
 | `scripts/<name>/<name>.gml` | Spiellogik, je Skript eine `.gml` und eine `.yy` |
 | `objects/<Objekt>/` | Events wie `Create_0`, `Step_0`, `Draw_0` (Welt), `Draw_64` (GUI), `Draw_73` (nach dem Licht) |
-| `rooms/` | `RoomMenu` (Start), `Room1`, `RoomSwamp`, `RoomAshfrost`; `RoomCrypt` und `RoomRuins` sind Fallbacks |
+| `rooms/` | `RoomMenu` (Start), `Room1`, `RoomSwamp`, `RoomAshfrost` |
 | `sprites/`, `sounds/`, `tilesets/`, `options/` | GameMaker-Assets. Drachen-PNGs und ArtPack-Originale nicht verändern. IDE-Ordnerbaum nach Kategorien (`tests/tools/assets/ide_folders.py`). |
 | `FirstGame_ArtPack/`, `Audio/`, `Assets/` | Quell-, Referenz- und generierte Grafik bzw. Tonquellen. Einordnung je Unterordner und Zielstruktur: `docs/Design/Assets & Pipeline.md` |
 | `tests/` | Test-Harnesses (`*_harness.gml`), Runner und Werkzeuge (`tests/tools/`, Levelgrafik in `tests/tools/levels/`, Figuren in `tests/tools/characters/`, Asset-Ordnung in `tests/tools/assets/`) |
@@ -73,7 +73,7 @@ Abgelesen aus den Skripten. Alle Builds sind isolierte Kopien unter `%LOCALAPPDA
 - **Native Tests:** Jede Suite baut eine eigene Kopie mit injiziertem Test-GML. Normalerweise über `tests/tools/qa.py` starten, siehe unten.
   - `python QA/tools/run_qa_regression.py`: 820 Prüfungen aus der Codex-Zeit (Altmodus: 18 + 18 Fähigkeiten, sechs automatische Plätze)
   - `python tests/tools/run_level_smoke.py`: 3 Level, 201 Prüfungen
-  - `python tests/tools/run_native_harness.py feature`: Talente, Ausrüstung und Effekte, 534 Prüfungen
+  - `python tests/tools/run_native_harness.py feature`: Talente, Ausrüstung und Effekte, 543 Prüfungen
   - `python tests/tools/run_native_harness.py boss`: Bossmuster, Ausweich-Orakel, Kiting und Aufholattacken, 199 Prüfungen
   - `python tests/tools/run_class_dragon_smoke.py`: Startwaffen und Kombos, 151 Prüfungen (Altmodus)
   - `python tests/tools/run_native_harness.py world`: Weltverlauf des Walds (offene Phase, schließender Wald, Dornen, Tempelhof, Endboss, Level-Ende), 89 Prüfungen
@@ -85,11 +85,12 @@ Abgelesen aus den Skripten. Alle Builds sind isolierte Kopien unter `%LOCALAPPDA
   - Auswertung: `QA/tools/analyze_v3.py`
   - Artefakte liegen unter `%LOCALAPPDATA%\FirstGame-Tests\native-mc-*`.
   - Lange Läufe als eigenständigen Prozess starten (PowerShell `Start-Process`).
-- **Archiviert (26.11.):** veraltete Harnesses und Runner liegen in `tests/_legacy/` (Gründe im dortigen README); keine QA-Stufe nutzt sie.
+- **Aufräumen (seit 28.11.):** `python tests/tools/assets/usage_audit.py` listet Ressourcen und Funktionen, auf die nichts mehr verweist; `python tests/tools/assets/resources.py remove|rename …` entfernt oder benennt Ressourcen samt Projektdatei um (GameMaker dabei geschlossen). Die archivierten Harnesses in `tests/_legacy/` sind seit 28.11. gelöscht (Git-Historie).
 - **Weitere Werkzeuge:**
   - Szenen-Aufnahme: `python tests/tools/record_scene.py walk|combat|spell|boss|horde|world` (feste 60-Hz-Bildzeit, WebP und Übersichtsbild unter `%LOCALAPPDATA%\FirstGame-Tests\scene\`). Für Bewegung, Timing und Effekte statt Einzelbildern.
   - Produktions-ZIP nur auf ausdrücklichen Wunsch: `python tests/tools/build_production.py`.
   - Grafik- und Weltgenerierung: `tests/tools/levels/`, siehe `LEVEL_EXPANSION_PROGRESS.md`.
+  - Neue Charakterentwürfe (Vorschau): `python tests/tools/characters/import_preview_models.py [--check]` importiert den Drehbogen aus `FirstGame_ArtPack/characters/entwuerfe_2026-11/`; Aufnahme mit `record_scene.py … --model new`.
   - Pfade zu Quellgrafik unter `FirstGame_ArtPack/` liest jedes Werkzeug nur aus `tests/tools/assets/art_paths.py`. Prüfung: `python tests/tools/assets/art_paths.py --check` (0 Verweise außerhalb der Tabelle).
 
 ## Regeln

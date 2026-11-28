@@ -51,7 +51,8 @@ Rang 2 unter [[Leitbild]].
 | `level_enemies` | 40 | 0 | `build_enemies.py` | Quelle der Sumpf- und Ruinengegner |
 | `spell_v2` | 102 | 96 | `import_spell_v2.py`, `build_spell_v2_catalog.py` | Quelle Zaubericons und Effekte, Katalog `catalog.json` |
 | `atmosphere_v2` (seit 26.11. unter `bosses/`) | 56 | 52 | `import_atmosphere_art.py`, `prepare_atmosphere_art.ps1` | **Quelle** der Miniboss-Modelle (`spr_fg_boss_golem`, `spr_fg_boss_dragon`), der Magnetkugel und der Münze; die Krieger-v2-Bögen darin sind ungenutzt |
-| `environment` | 21 | 17 | `finish_art_migration.py` | Quelle Umgebung (frühe Migration) |
+| `environment` | 21 | 17 | kein Werkzeug mehr (`finish_art_migration.py` am 28.11. entfernt) | Quelle Umgebung der frühen Migration; die Räume dazu sind gelöscht |
+| `characters/entwuerfe_2026-11` | 96 | 3 | `tests/tools/characters/import_preview_models.py` | Neue Charakterentwürfe von Codex (28.11.). Importiert ist nur der Drehbogen (15 Sprites); die Bewegungsbögen sind nicht verwendbar ([[Klassen]] 2) |
 | `references` | 9 | 0 | — | **Referenz** (Konzepttafeln, u. a. Zaubermeisterin, Waldläufer, Drachenangriffe) |
 | `reference/octopath` (seit 26.11. abends, **nur lokal**, `.gitignore`) | 24 | 0 | — | **Fremdreferenz**: Bildschirmfotos aus Octopath Traveler als Qualitätsmaßstab für Licht und Effekte ([[Visuelles Leitbild & Animation]] 7). Nie committen, nie pushen, nie ins Spiel einbinden. |
 | `heroes` | 120 | 0 | — | **Legacy** (ArtPack 0.1, Helden in 4 Richtungen) |

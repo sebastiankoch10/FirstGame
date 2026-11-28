@@ -156,8 +156,23 @@ Status: DESIGN (beschlossen) → PLANNED (vorgesehen) → IMPLEMENTED (umgesetzt
 | A4 | Obergrenze für Berührungsschaden in der Gruppe | **TESTED** (Feature-Suite); Werte ungetestet im Spiel |
 | A5 | Ausweichrolle: 1,1 s Abklingzeit, Nachbilder und Tempolinien | **TESTED** (Feature-Suite), Bild per Aufnahme gesichtet |
 | A6 | Sprung: 0,2 s Landepause, Sturz zwischen 20 % und 85 % | **TESTED** (Feature-Suite) |
+| B1 | Bestandsaufnahme mit Werkzeug (`tests/tools/assets/usage_audit.py`) | DONE |
+| B2 | Umbenannt: `ObjectCoin` → `ObjectElementParticle`, `global.coins` → `global.xp`, Skript `hotbar_assign` → `spell_autocast` | **TESTED** (alle Suiten) |
+| B3 | Gelöscht: 2 Räume, 2 Objekte, 1 Tileset, 72 Sprites, alter Gegnerpool, Vier-Richtungs-Zweige der Figur, Hotbar-Feld, 15 tote Funktionen, `tests/_legacy/`, 7 Werkzeuge | **TESTED** (alle Suiten); `usage_audit.py` meldet nichts Unbenutztes |
+| B4 | Verbessert: Sequenznamen von 1149 Sprites, doppeltes Menüzeichnen in Weltkoordinaten entfernt, zwei Werkzeuge für künftiges Aufräumen | DONE |
+| B5 | Abgeschaltete 12 + 18 Fähigkeiten samt Altmodus der Suiten `regression` und `classes` | **PLANNED** (Entscheidung des Nutzers, siehe „Offene Fragen“) |
+| C1 | Neue Modelle einbauen | **Teilweise.** Importiert: Stand in acht Richtungen je Klasse (15 Sprites). **Nicht** importiert: alle Animationen (Lieferung nur mit Blick nach unten, andere Proportionen, wechselnder Maßstab) |
+| C2 | „Modell: Neu / Alt“ in der Charakterauswahl | **TESTED** (Feature-Suite), Standard „Alt“ |
+| C3 | Technische Prüfung, Vergleich, Aufnahme | Drehbogen geprüft (`import_preview_models.py --check`: 0 Befunde), Aufnahme im Spiel gesichtet. Vergleich in Bewegung: nicht möglich ohne Animationen |
 
 ### Offene Fragen
+
+**Nach dem Auftrag „Spielgefühl, Aufräumen, neue Charaktermodelle“ (28.11.), zu entscheiden vom Nutzer:**
+- **Neue Figuren:** Codex muss die Animationen neu liefern (Anforderungen in [[Klassen]], „Neue Charaktermodelle“). Bis dahin ist „Neu“ nur ein Standbild. Vier oder acht Richtungen ist nicht entschieden.
+- **Abgeschaltete Fähigkeiten:** 12 aktive Zauber und 18 alte Passiva laufen nur noch im Altmodus der Suiten `regression` und `classes`. Behalten als Vorrat oder löschen? Löschen heißt, beide Suiten auf die 6 + 6 neu aufzubauen (mehrere Stunden).
+- **Alte Berichte im Projektordner** (15 Dateien mit dem Hinweis „ALTER BERICHT“): bleiben nach der Entscheidung vom selben Tag am Ort. Ein Umzug ins Archiv wäre möglich (rund 70 Verweise anzupassen).
+- **Waffenfortschritt:** neu zu entwerfen (Idee: je Endboss ein Fund). Bis dahin folgt das Bild der Geschosse von Arkanistin und Waldläufer weiter der Spielerstufe (`sword_visual_tier`), das der Schwerthiebe steht fest auf Stufe 1.
+- **Vollständiger Build:** Die Karte „Build vollständig“ gibt nichts. Soll sie etwas geben (Heilung, Erfahrung)?
 
 **Nach dem ersten Spieltest (28.11.), zu entscheiden vom Nutzer:**
 - **Fähigkeiten der Bosse bei fester Reihenfolge:** Im Wald zeigt der Behemoth immer nur die Fähigkeiten 1–3, die Hexen 1–6. Vorschlag: Jeder Boss zieht seine 3 bzw. 6 je Run zufällig aus seinen neun. Nicht beantwortet, daher unverändert.

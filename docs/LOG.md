@@ -4,6 +4,12 @@ updated: 2026-11-28
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-11-28 · Claude · Spielgefühl, Aufräumen, neue Charaktermodelle (Roadmap 6, A1–C3)
+- Teil A: `class_weapons` (Zielmarke und Waffenstufen entfernt), `spell_choices_v2`, `spell_ui_v2`, `spell`, `talents`, `hud` (Plätze mittig), `equipment`, `elements`, `gameplay` (`contact_burst_left`), `atmosphere` (`loot_config`), `gameplay_polish` (Rolle, Sprung), `fx_character` (`fx_dash_*`), `ObjectPlayer/Draw_0`.
+- Teil B: `objects/ObjectElementParticle` (umbenannt), `scripts/spell_autocast` (umbenannt), `survivor_balance`, `level_worlds`, `player_artpack`, `ObjectPlayer` und `ObjectController` (Reste entfernt); gelöscht: 2 Räume, 2 Objekte, 1 Tileset, 72 Sprites, `tests/_legacy/`, 7 Werkzeuge. Neu: `tests/tools/assets/usage_audit.py`, `tests/tools/assets/resources.py`.
+- Teil C: 15 Sprites `spr_fg_*v4_idle_*`, `player_artpack` (`player_model*`), `gameplay` (`menu_model_*`), `ObjectMainMenu`, `tests/tools/characters/import_preview_models.py`, `record_scene.py --model`. Quelle: `FirstGame_ArtPack/characters/entwuerfe_2026-11/` (Codex).
+- Tests: `feature_harness` (Waffenkarten, HUD, Obergrenze, Rolle, Sturz, Modelle), `scene_harness` (Rolle in der Szene `walk`). Kein Push.
+
 ### 2026-11-28 · Claude · Überarbeitung nach dem ersten Spieltest (Roadmap 6, S1–S11)
 - Nutzerentscheidungen: aktive Fähigkeiten automatisch; keine Trefferhöhen (Schutz nur Rolle und Slide-Beginn); Geschosse gegen den Körper, Flächen gegen die Füße; feste Bossreihenfolge nur im Wald; Pausemenü mit Reitern.
 - Neu: `scripts/pause_tabs`, `docs/Systeme/Bosskatalog.md` (erzeugt von `tests/tools/write_boss_catalog.py`).
@@ -96,53 +102,3 @@ updated: 2026-11-28
 - Widersprüche bereinigt: `Klassen.md` (Aussehen ohne Umhang, Robe, Köcher als Identität), `DECISIONS.md` („Umhänge bleiben im Basismodell“ ersetzt), `Assets & Pipeline.md` 7.1 und 7.7, `Progression & Builds.md`, Roadmap 11, Systemnotizen Charaktergrafik und Ausrüstung, ArtPack-README, `base_neutral/README.md`.
 - Werkzeuge: `check_base_neutral.py` (Schwellen für Figuren ohne Umhang und Robe), `atlas.py` und `art_paths.py` (Beschreibung). Review: `char.equipment.mage` und `.ranger` ersetzt (34 offen).
 - Nicht erzeugt: die Basemodels selbst (kein Bildwerkzeug in dieser Umgebung). Tests: docs PASS, Registry gültig.
-
-### 2026-11-26 · Claude · Qualitätsaudit: Münz-Culling, Ringgeometrie des Drachen, Orakel für Altangriffe
-- Spiel: `combat_feedback` (`coin_cull_step`) und `ObjectController/Step_0` (Aufruf); `dragon_encounter` (`dragon_ring_geometry` für Treffer und Bild).
-- Tests: `tests/boss_harness.gml` (Orakel sieht geometrische Altangriffe), `tests/perf_harness.gml` (Szenario `horde_coins`), `tests/level_harness.gml` (Münz-Culling in 3 Leveln), `profile_perf.py` (Anker).
-- Doku: Bosse, Progression & Level-up, Tests & QA, Bugs & Ideen (drei Boss-Codepfade, Gegnerzustand, Sequenz-Vielfalt, Waldläufer), DECISIONS.
-- Tests: QA Stufe 2 PASS (Regression 811, Boss 190, Level 174); perf: 2.500 Münzen 56,7 → 66,7 FPS unbegrenzt, übrige Szenarien unverändert.
-
-### 2026-11-26 · Claude · Folgeauftrag: Drachen-Sequenzen, Nutzerentscheidungen, Trefferstopp, Grafik-Anforderungen
-- Spiel:
-  - `boss_choreo` (Sequenzen), `dragon_encounter` (Anbindung), `boss_encounters_v2` (`bv2_motion_offset`), `combat_feedback` und `ObjectMonster/Draw_0` (Trefferstopp).
-  - `render_pipeline`, `ObjectMainMenu/Step_0` und `ObjectController/Create_0` (Texturen im Menü).
-  - `spell_vfx`, `weather`, `level_world` und `master_combat` (`vfx_random`); `boss_test_mode` (Preset, Sequenzanzeige); `master_skeleton` und `player_artpack` (Cache, Rollen-Präfix); `level_worlds` (`monster_art_div`); `review_center` (`sequence`, `magnet_orb`).
-- Tests und Werkzeuge:
-  - `tests/boss_harness.gml` (Lauf `sequences`), `tests/visual_harness.gml` (Trefferstopp), `tests/perf_harness.gml` (Menü-Vorladen), `tests/scene_harness.gml` und `record_scene.py` (`spellsheet`), `run_native_harness.py` (Feature mit fester Bildzeit).
-  - `tests/tools/characters/check_base_neutral.py`, `atlas.base_neutral_path`, `art_paths.CHARACTER_BASE_NEUTRAL`, `profile_perf.py`.
-  - `review/registry.json` (+11), `.gitignore` (Obsidian workspace), `docs/.obsidian/` versioniert.
-- Doku: Boss-Design H2, Assets & Pipeline 7, Kampf & Begegnungen 9, Roadmap 4/9/11/12, DECISIONS, Systemnotizen (Bosse, Boss-Testmodus, Review-Center, Spielablauf, Gegner & Spawns, Licht/Effekte, Zauber & Passiva, Tests & QA), Bugs & Ideen.
-- Tests: QA Stufe 3 PASS (Regression 811, Feature 195, Boss 190, Level 168, Klassen 151, Visual 86, Review 12); perf: Horde 72 FPS unbegrenzt, Hexen 102, Drache 96, keine Ausreißer.
-
-### 2026-11-26 · Claude · Performance bei vielen Gegnern, Textur-Vorladen, ArtPack-Pfade
-- Spiel: `spell_world_v2` (Zellindex `scenery_grid_build` für die Wald-Kollision, Ergebnis identisch), `master_world` und `ObjectMasterWorld` (Index mitbauen und zurücksetzen), `gameplay` (gemeinsame Nachbarliste in `enemy_pursue`), `ObjectController/Create_0` (Texturgruppen vorladen, vorläufig, etwa 5,1 s beim ersten Run).
-- Werkzeuge und Tests: `tests/tools/profile_perf.py` (neu), `tests/perf_harness.gml` (Ausreißer, Texturlog), `tests/level_harness.gml` (Raster gegen Vollsuche), `QA/tools/native_mc_harness.gml`; `art_paths.py --check` prüft `.ps1`-Pfade, 12 PowerShell-Skripte auf die Zielstruktur gezogen; `atmosphere_v2` → `FirstGame_ArtPack/bosses/`.
-- Tests: QA Stufe 3 PASS (docs, anchors, static, Regression 811, Feature 195, Boss 141, Level 168, Klassen 151); perf: Horde 148 Gegner 73–75 FPS unbegrenzt (vorher 64–66), keine Ausreißer über 50 ms.
-
-### 2026-11-26 · Claude · Offene Aufgaben, QA-Optimierung, Dokumentationsregel
-- Messungen: `tests/perf_harness.gml` (Suite `perf`), `QA/tools/analyze_levels.py`, Kohorte `QA/data/level-cohort-2026-11-26/`; Vorschlag für `boss_test_preset` in der Notiz Boss-Testmodus.
-- Spiel: `spell_v2` (`spell_impact_light`, Sammelphase), `level_worlds` und `master_skeleton` (Wald-Skelette, allokationsfreie Bewegung), `equipment_visual` (`eqv_attach_draw`), `boss_test_mode` (F10-Anker), `audio_manager` (Lautstärken speichern), `combat_feedback` und `build_pixel_font.py` (Buchstaben, „MAGNET“).
-- Aufräumen und QA: Kollisions-Events der Altprojektile entfernt, `tests/_legacy/`, ArtPack in Zielstruktur (`art_paths.py`), `qa.py` (Suiten `docs`, `review`), `tests/tools/vault_check.py`, `validate_project.py`, `audit_boss_v2_assets.py`, `export_design.py`, Agenten `qa`/`visual-qa`, `docs/ai-activity.log` nicht mehr versioniert.
-- Tests: QA Stufe 3 PASS (docs, anchors, static, Regression 811, Feature 195, Boss 141, Level 166, Klassen 151, Visual 84); perf: Horde 148 Gegner 64–66 FPS unbegrenzt, Bosse mit 60 Gegnern 79–91.
-
-### 2026-11-26 · Claude · Phase 2A/2B: Telegraphs, Gefahrenflächen, Licht, Bossdruck, Schachbrett, Ringe, Pfeile, Ankerpunkte
-- Neu: `scripts/hazard_fx`, `scripts/equipment_attach_data`, `tests/tools/characters/build_attach_points.py`, Systemnotiz `Telegraphs & Gefahrenflächen`.
-- Geändert: `attack_telegraph`, `boss_hazards_v2`, `boss_choreo`, `boss_encounters_v2`, `dragon_encounter`, `dragon_parts`, `atmosphere`, `class_weapons`, `combat_feedback`, `spell_v2`, `spell_vfx`, `gameplay`, `player_artpack`, `equipment_visual`, `level_worlds` (Gegner-Bewegungsidentität), Tests (Boss-Orakel, Klassen-Flush, Visual-Anker, Level-Suite mit fester Bildzeit), `record_scene.py --boss-hp`, `ide_folders.py`.
-- Doku: Leitbild G15–G18, Kampf & Begegnungen, Boss-Design A2/A3, Fähigkeiten/VFX/Audio, Visuelles Leitbild (Referenz 3a, modulare Figur 5.5a), Roadmap, Assets, DECISIONS. Review-Registry: 25 Szenarien.
-- Tests: QA Stufe 3 PASS (Regression 811, Feature 195, Boss 141, Level 166, Klassen 151, Visual 81); Review-E2E PASS 12/12.
-
-### 2026-11-26 · Claude · Phase 1: Review-Center und Inventar
-- Review-Center (`scripts/review_center`, `review/registry.json`, generiert `scripts/review_registry_data`, Werkzeuge `tests/tools/review/review.py` und `review_e2e.py`, `tests/review_harness.gml`). Hauptmenü, Pausenmenü mit grünem Freigabeknopf, Hook in `.claude/settings.json`.
-- Inventar (`scripts/equipment_ui`): Drag-and-drop, Rechtsklick legt ab, Tooltips, Shift-Vergleich. `equipment_menu_step` und `equipment_tooltip_draw` leiten weiter.
-- Isolation: `dev_session_active` in `talent_persistent` und `progression_audit_step`. `run_native_harness.py` in Bausteine zerlegt.
-- Tests: QA Stufe 3 PASS (Regression 811, Feature 195 mit 33 Inventarprüfungen, Boss 141, Level 166, Klassen 151, Visual 75); Review-E2E PASS 12/12.
-
-### 2026-11-26 · Claude · Vault-Prüfung (nur Doku, Code nur gelesen, nicht committet)
-- 12 Systemnotizen an den Code-Stand angeglichen: Audio, Ausrüstung, Level & Welten, Progression & Level-up, Spielablauf & Zustände, Zauber & Passiva, Talente, Gegner & Spawns, Licht/Wetter/Effekte, Klassen & Startwaffen, Speichern & Einstellungen, Spieler & Bewegung.
-- Frontmatter für `_archive/CLAUDE_2026-11-24.md` und `_export/Designphilosophie_2026-11-25.md`; beide im `00_Index` verlinkt. Nachtrag in `SETUP_REPORT`, zwei Einträge in `Bugs & Ideen`.
-- `AGENTS.md`: Vault-Satz im Abschnitt „Schreiben“, Regel zum Finden betroffener Notizen, `docs/.obsidian/` nicht anfassen.
-
-### 2026-11-25 · Claude · Zwillingshexen gebacken, alle Boss-Effekte als Pixel-Komposite, deterministische Boss-Tests
-- Hexen aus den Quellbögen in Spielgröße (`build_boss_baked.py twins`); `dragon_fx_sprite`, `class_fx_sprite`, `bv2_fx` und Hexen-Projektile als Pixel-Komposite (`dragon_encounter`, `class_weapons`, `boss_hazards_v2`, `boss_combat`).
-- `vfx_pixel_line` als ein Primitiv (`spell_vfx`); Boss-Suite mit fester Bildzeit (`run_native_harness.py` `FIXED_DT_SUITES`), nachdem die Hexen-Kennzahl von der Bildrate abhing (8/17 → 10/17).

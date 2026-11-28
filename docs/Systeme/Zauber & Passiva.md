@@ -15,7 +15,7 @@ updated: 2026-11-28
 - `scripts/apply_passives`: setzt die Spielerwerte jeden Frame neu aus den Passiva und danach aus [[Talente]] und [[Ausrüstung]].
 - `scripts/fx_spells` (seit 27.11.): Pixelpartikel der Zauber und Passiva (`fx_spell_burst` aus `spell_fx_burst`, `fx_spell_link` aus `spell_link`, `fx_spells_step` aus dem Controller-Step, `fx_heal_motes`, `fx_ward_flash` aus `player_receive_damage`, `fx_resonance_spark`); nur Darstellung, Budget je Bild.
 - `scripts/spell_choices_v2`: Angebote und Voraussetzungen, z. B. Split Runes nur mit 101, 102 oder 105.
-- Weitere: `scripts/spell_ui_v2` (Tooltips und Run-Statistiken), `scripts/hotbar_assign`, `scripts/run_spell_stats`.
+- Weitere: `scripts/spell_ui_v2` (Tooltips und Run-Statistiken), `scripts/spell_autocast` (bis 28.11. `hotbar_assign`; die Hotbar mit sechs Plätzen gibt es nicht mehr), `scripts/run_spell_stats`.
 - Darstellung (seit 25.11.): alle 18 aktiven Zauber als zusammengesetzte Pixel-Effekte (`scripts/spell_vfx`, `spell_fx_core_draw` in `spell_v2`). Die Intensität folgt der Zauberstufe in drei Bändern (1–3, 4–6, 7–9; `vfx_band`), wirkt nur auf Deckkraft und Glühen, nie auf Trefferradien. Details: [[Licht, Wetter & Effekte]].
 
 - **Seit 26.11. mehrphasig:** Donnersiegel und Sonnenurteil sammeln Energie am Zielpunkt (`vfx_charge` in `vfx_pillar_draw`) und lösen beim Schadensereignis Licht nach Band aus (`spell_v2_step`, Fall `seal`/`verdict`). Review: `spell.seal.l1|l5|l9`.
@@ -43,7 +43,7 @@ updated: 2026-11-28
 - **Pool und Plätze** (`scripts/spell`): `ACTIVE_SLOTS` und `PASSIVE_SLOTS` (je 3), `spell_slot_limit`, `spell_in_pool` (Katalogfeld `pool`), `spell_title` (deutscher Anzeigename, Katalogfeld `title`; `name` bleibt der interne Schlüssel). `spell_choices_v2` bietet nur Pool-Fähigkeiten an.
   - Aktiv: Feuerball 101, Kettenblitz 103, Frostnova 104 (friert normale Gegner 0,8 s ein), Sternenfall 113, Gravitationsbrunnen 114, Sonnenurteil 118. Längere Abklingzeiten und mehr Wirkung je Einsatz (Werte in `tests/tools/build_spell_v2_catalog.py`, `POOL_ACTIVE`).
   - Passiv (IDs 301–306, `scripts/passives_v3`): Erneuerung, Splitterschild, Lebensschild, Frosthauch, Hirschgeist, Lichtfee.
-- **Automatisches Wirken** (`scripts/hotbar_assign`): `auto_spells_step` wirkt jeden bereiten Platz auf das Ziel von `auto_spell_target` (nächster Gegner, Feuerball: dichteste Gruppe; Frostnova, sobald ein Gegner in ihrem Radius steht). Ohne Ziel wird nichts gewirkt und keine Abklingzeit verbraucht. Tasten, Tastenbuchstaben im HUD und das rote Blinken gibt es nicht mehr.
+- **Automatisches Wirken** (`scripts/spell_autocast`; Abklingzeiten: `spell_cooldowns_step`): `auto_spells_step` wirkt jeden bereiten Platz auf das Ziel von `auto_spell_target` (nächster Gegner, Feuerball: dichteste Gruppe; Frostnova, sobald ein Gegner in ihrem Radius steht). Ohne Ziel wird nichts gewirkt und keine Abklingzeit verbraucht. Tasten, Tastenbuchstaben im HUD und das rote Blinken gibt es nicht mehr.
   - `spell_autocast()`: Bots und automatische Suiten wirken weiter selbstständig (umbenannte Testbuilds, Altmodus); `global.spell_autocast_override` erzwingt eine der beiden Arten.
 - **Neue Passiva** (`scripts/passives_v3`): `pv3_values` (Zahlen je Stufe), `pv3_values_text`, Zustand `pl.pv3` (`pv3_state`), `pv3_apply` (aus `apply_passives`), `pv3_step` (aus `spell_v2_step`), `pv3_absorb` und `pv3_after_damage` (aus `player_receive_damage`), `pv3_draw` (Controller `Draw_73`).
 

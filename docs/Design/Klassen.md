@@ -106,6 +106,16 @@ Abnahme nach [[Qualitätsstandard]]:
   - Die Wucht steckt in Salve und Hagel, nicht im Einzelpfeil.
   - Ton gedrosselt und variiert, damit Dauerfeuer nicht ermüdet.
 
+### Neue Charaktermodelle (Nutzerauftrag 28.11.)
+- **Urteil des Nutzers:** Die drei Figuren sehen schlecht aus und liegen unter dem Niveau der Gegner. Sie werden komplett neu gestaltet; die alten bleiben zum Vergleich wählbar, bis der Nutzer sie löschen lässt.
+- **Stand 28.11.:** Codex hat je Klasse einen Entwurf geliefert (`FirstGame_ArtPack/characters/entwuerfe_2026-11/`). Im Spiel ist er als „Modell: Neu (Vorschau)“ wählbar: Standbild in acht Richtungen, keine Animation ([[Spieler & Bewegung]]).
+- **Anforderungen an die fehlende Lieferung** (aus der Prüfung der ersten):
+  - dieselbe Figur wie im Drehbogen: gleiche Proportionen, gleiche Palette, Standhöhe 80 Pixel in jeder Zelle (die gelieferten Bewegungsbögen zeigen eine Figur mit größerem Kopf in 120–144 Pixeln);
+  - ein Maßstab für alle Bilder einer Klasse, auch innerhalb eines Streifens;
+  - jede Animation in den fünf gezeichneten Richtungen (unten, unten links, links, oben links, oben); die rechten werden gespiegelt;
+  - Umfang je Klasse: Stehen, Gehen 8, Laufen 8, Angriffe (Schwert 2/2/3, Arkanistin 3/3/3/3, Waldläufer 4/4/3), Sprung 3, Fall 2, Landung, Sturz, Slide, Ausweichen, Treffer 3, Tod 5, Drehung.
+- **Vier oder acht Richtungen:** offen. Der Entwurf enthält dazu keinen Vergleich; die Vorschau nutzt acht.
+
 ## 4. Offene Entscheidungen
 1. ~~Klassennamen~~: entschieden am 25.11.: Schwertmeister, Arkanistin, Waldläufer (im Spiel umgesetzt).
 2. **Waffenfortschritt:** Die Karten vom 25.11. sind seit 28.11. entfernt. Offen ist das neue System (Idee des Nutzers: je Endboss ein Fund, der den Auto-Hit erweitert).

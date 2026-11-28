@@ -1,14 +1,14 @@
 {
   "passed": true,
-  "checks": 534.0,
+  "checks": 543.0,
   "failures": [],
   "metrics": {
+    "Ranger_particles_peak": 9.0,
     "Mage_particles_peak": 0.0,
-    "Sword_particles_peak": 0.0,
-    "Ranger_particles_peak": 9.0
+    "Sword_particles_peak": 0.0
   },
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\feature\\20261128-224905",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\feature\\20261128-231126",
   "exceptions": [],
   "captures": [
     "character-Mage.png",
