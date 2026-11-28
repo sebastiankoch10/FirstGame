@@ -76,14 +76,14 @@ function boss_test_apply_build(_minute,_random_build,_seed) {
         for(var i=0;i<budget;i++)boss_test_add_skill(ids[i mod array_length(ids)]);
     }
     global.current_level=preset.level;global.levelup_active=false;global.chest_collected=false;global.game_paused=false;global.normal_pause_active=false;global.choice_open=false;global.spell_options=[];
-    global.coins=0;global.coins_needed=progression_cost(global.current_level);global.next_levelup_time=1000000000;
+    global.xp=0;global.xp_needed=progression_cost(global.current_level);global.next_levelup_time=1000000000;
     apply_passives(ObjectPlayer);ObjectPlayer.hp=ObjectPlayer.max_hp;ObjectPlayer.hud_hp_trail=ObjectPlayer.hp;
 }
 function boss_test_pending_start() {
     if(!variable_global_exists("boss_test_pending") || !is_struct(global.boss_test_pending) || !instance_exists(ObjectPlayer))return false;
     var request=global.boss_test_pending;global.boss_test_pending=undefined;
     if(variable_struct_exists(request,"scene") && request.scene){var scene_ok=scene_test_pending_start(request);review_after_start(scene_ok);return scene_ok;}
-    with(ObjectBossMonster)instance_destroy();with(ObjectMonster)instance_destroy();with(ObjectChest)instance_destroy();with(ObjectCoin)instance_destroy();with(ObjectMagnetOrb)instance_destroy();
+    with(ObjectBossMonster)instance_destroy();with(ObjectMonster)instance_destroy();with(ObjectChest)instance_destroy();with(ObjectElementParticle)instance_destroy();with(ObjectMagnetOrb)instance_destroy();
     with(ObjectFireball)instance_destroy();with(ObjectIceball)instance_destroy();with(ObjectLightningball)instance_destroy();with(ObjectSwordHitbox)instance_destroy();
     global.boss_test={active:true,boss:request.boss,minute:request.minute,class_name:request.class_name,seed:request.seed,ability:request.ability,invulnerable:false,difficulty_multiplier:request.difficulty_multiplier,restore_character:request.restore_character,restore_level:request.restore_level,attack_log:[],debug_hitboxes:false};
     global.boss_test.unlock=variable_struct_exists(request,"unlock") ? request.unlock : 0; // 0 = unlock stage by the schedule
@@ -275,7 +275,7 @@ function run_test_apply(_r) {
     // enemy strength of the start minute right away (the spawner refreshes it with its next population step)
     global.monster_hp_multiplier=global.base_monster_hp_multiplier*(1+_r.minute*.07);global.monster_damage_multiplier=global.base_monster_damage_multiplier*(1+_r.minute*.06);
     // level-ups continue normally from here
-    global.coins=0;global.coins_needed=progression_cost(global.current_level);global.next_levelup_time=global.round_seconds;
+    global.xp=0;global.xp_needed=progression_cost(global.current_level);global.next_levelup_time=global.round_seconds;
     // talent points: one per level step that grants one, plus the bosses that count as won
     var cfg=talent_config(),pts=0;
     for(var lv=2;lv<=global.current_level;lv++)if(lv>=cfg.first_point_level && (lv-cfg.first_point_level) mod cfg.level_interval==0)pts++;

@@ -64,7 +64,7 @@ function pf_controller_tick() {
     global.boss_test.invulnerable = true; pl.hp = pl.max_hp; global.next_levelup_time = 1000000000;
     if (global.pf_frame == 30) {
         if (instance_exists(global.active_boss)) global.active_boss.hp = global.active_boss.max_hp * .45; // phase 3: complex, overlapping patterns
-        for (var k = 0; k < s.coins; k++) {var ca = k * 137.5, cd = 420 + (k mod 40) * 45; instance_create_layer(clamp(pl.x + lengthdir_x(cd, ca), 40, room_width - 40), clamp(pl.y + lengthdir_y(cd, ca), 40, room_height - 40), "Instances", ObjectCoin);}
+        for (var k = 0; k < s.coins; k++) {var ca = k * 137.5, cd = 420 + (k mod 40) * 45; instance_create_layer(clamp(pl.x + lengthdir_x(cd, ca), 40, room_width - 40), clamp(pl.y + lengthdir_y(cd, ca), 40, room_height - 40), "Instances", ObjectElementParticle);}
     }
     // keep the enemy count at the target (kills are replaced), spawned on a ring around the player
     if (global.pf_frame >= 30 && global.pf_frame mod 4 == 0) {
@@ -83,7 +83,7 @@ function pf_controller_tick() {
         acc.hz += variable_global_exists("hz_last") ? global.hz_last : 0;
         acc.lights += variable_global_exists("light_metrics") ? global.light_metrics.sources : 0;
         acc.light_ms += (variable_global_exists("light_metrics") && variable_struct_exists(global.light_metrics, "draw_ms")) ? global.light_metrics.draw_ms : 0;
-        acc.instances += instance_count; acc.coins += instance_number(ObjectCoin); // active coins only
+        acc.instances += instance_count; acc.coins += instance_number(ObjectElementParticle); // active coins only
         // graphics overhaul: pixel particles, post pass CPU time
         acc.fxp = (variable_struct_exists(acc, "fxp") ? acc.fxp : 0) + (variable_global_exists("fxp") ? array_length(global.fxp) : 0);
         acc.post_ms = (variable_struct_exists(acc, "post_ms") ? acc.post_ms : 0) + ((variable_global_exists("fx") && is_struct(global.fx)) ? global.fx.metrics.ms : 0);

@@ -40,7 +40,7 @@
   "resourceVersion":"2.0",
   "sequence":{
     "$GMSequence":"v1",
-    "%Name":"spr_fg_coin_idle",
+    "%Name":"spr_class_fx_7",
     "autoRecord":true,
     "backdropHeight":768,
     "backdropImageOpacity":0.5,

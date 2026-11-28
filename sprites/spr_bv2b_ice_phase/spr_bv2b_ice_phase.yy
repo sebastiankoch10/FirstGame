@@ -34,7 +34,7 @@
   "resourceVersion":"2.0",
   "sequence":{
     "$GMSequence":"v1",
-    "%Name":"spr_fg_coin_idle",
+    "%Name":"spr_bv2b_ice_phase",
     "autoRecord":true,
     "backdropHeight":768,
     "backdropImageOpacity":0.5,

@@ -35,7 +35,7 @@ def write(rel, data):
 class Project:
     def __init__(self):
         self.yyp = read('FirstGame.yyp')
-        self.sprite_template = read('sprites/spr_fg_coin_idle/spr_fg_coin_idle.yy')
+        self.sprite_template = read('sprites/spr_elem_pickup_mask/spr_elem_pickup_mask.yy')
         self.added = []
 
     def _register(self, name, path):
@@ -70,7 +70,7 @@ class Project:
         w = max(i.width for i in imgs); h = max(i.height for i in imgs)
         imgs = [i if i.size == (w, h) else _pad(i, w, h) for i in imgs]
         data = copy.deepcopy(self.sprite_template)
-        data['name'] = data['%Name'] = data['sequence']['name'] = name
+        data['name'] = data['%Name'] = data['sequence']['name'] = data['sequence']['%Name'] = name
         self._file_under(data, 'sprites', name)
         if bbox is None:
             bbox = (0, 0, w - 1, h - 1)

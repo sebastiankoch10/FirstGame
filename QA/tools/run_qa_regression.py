@@ -55,7 +55,7 @@ def main():
     write(p, p.read_text(encoding='utf-8-sig')+'\nqr_capture_draw();')
     p = project/'scripts/hud/hud.gml'
     write(p, inputs(p.read_text(encoding='utf-8-sig')))
-    for obj in ['ObjectPlayer','ObjectSpawner','ObjectMonster','ObjectBossMonster','ObjectFireball','ObjectIceball','ObjectLightningball','ObjectCoin','ObjectChest','ObjectMagnetOrb']:
+    for obj in ['ObjectPlayer','ObjectSpawner','ObjectMonster','ObjectBossMonster','ObjectFireball','ObjectIceball','ObjectLightningball','ObjectElementParticle','ObjectChest','ObjectMagnetOrb']:
         p = project/f'objects/{obj}/Step_0.gml'
         source = p.read_text(encoding='utf-8-sig')
         if obj == 'ObjectPlayer': source = inputs(source)

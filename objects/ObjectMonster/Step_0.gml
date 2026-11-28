@@ -25,7 +25,7 @@ if (damage_number_timer > 0) {
 // Monster stirbt, wenn HP <= 0
 if (hp <= 0) {
     // Explicit self: the bare name resolves to the master_skeleton script asset (always truthy).
-    var shard=instance_create_layer(x, y, "Instances", ObjectCoin); // elemental particle: experience and element
+    var shard=instance_create_layer(x, y, "Instances", ObjectElementParticle); // elemental particle: experience and element
     fx_enemy_death(id,shard.element); // the body dissolves into the element of its particle (visual only)
     if(elite_is(id))elite_on_death(id);
     if(variable_instance_exists(id,"lvl_kind"))level_enemy_death(id);

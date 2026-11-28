@@ -2,7 +2,7 @@
 function combat_config() {
     static cfg={monster_speed:1.08,stun:0.12,stun_lockout:0.42,knockback:145,knockback_decay:13,
         // Faster than Ranger + Fleet Footed's normal/jump pace; pickup range stays independent.
-        sword_range:116,orb_radius:18,normal_coin_speed:420,magnet_start:1000,magnet_max:2400,magnet_acceleration:1800};
+        sword_range:116,orb_radius:18,particle_speed:420,magnet_start:1000,magnet_max:2400,magnet_acceleration:1800};
     return cfg;
 }
 function magnet_pickup_mask() {
@@ -27,28 +27,28 @@ function magnet_collect(_orb,_pl=undefined,_collision_event=false) {
     if(global.game_paused || global.game_over || _orb.collected || _orb.run_token!=global.run_token || !magnet_touching(_orb,_pl))return false;
     _orb.collected=true;global.magnet_sequence++;global.magnet_metrics.activations++;
     if(_collision_event)global.magnet_metrics.collision_activations++;else global.magnet_metrics.swept_activations++;
-    // Include coins on any instance layer, including accidentally deactivated legacy instances.
-    instance_activate_object(ObjectCoin);
-    with(ObjectCoin) if(!coin_collected) {
+    // Include particles on any instance layer, including accidentally deactivated legacy instances.
+    instance_activate_object(ObjectElementParticle);
+    with(ObjectElementParticle) if(!particle_collected) {
         magnetized=true;magnet_generation=global.magnet_sequence;magnet_velocity=combat_config().magnet_start;
         global.magnet_metrics.marked++;
     }
     fg_sfx("spell_upgrade");light_pulse(_orb.x,_orb.y-12,140,make_color_rgb(98,239,231),0.7,0.25);
     with(_orb)instance_destroy();return true;
 }
-/// Coins far outside the view are deactivated (no step, draw, depth sort or collision test) and reactivated when the
-/// view comes near again. Nothing changes for the player: a coin is only collected inside the pickup radius or when a
-/// boss magnet pulls it, and magnet_collect and reset_round activate every coin first. Value, position and number of
-/// coins stay identical. Reason (audit 26.11.): coins never expire and ranged kills leave them behind; 2500 coins on
+/// Particles far outside the view are deactivated (no step, draw, depth sort or collision test) and reactivated when the
+/// view comes near again. Nothing changes for the player: a particle is only collected inside the pickup radius or when a
+/// boss magnet pulls it, and magnet_collect and reset_round activate every particle first. Value, position and number of
+/// particles stay identical. Reason (audit 26.11.): particles never expire and ranged kills leave them behind; 2500 particles on
 /// the ground cost 3.9 ms per frame and pushed the horde below 60 FPS (72.6 -> 56.7 uncapped; perf scenario horde_coins).
-#macro COIN_CULL_MARGIN 260
-function coin_cull_step() {
+#macro PARTICLE_CULL_MARGIN 260
+function particle_cull_step() {
     if(!instance_exists(ObjectPlayer))return;
-    if(!variable_global_exists("coin_cull_tick"))global.coin_cull_tick=0;
-    global.coin_cull_tick++;if(global.coin_cull_tick mod 10!=0)return;
-    var cam=view_camera[0],m=max(COIN_CULL_MARGIN,ObjectPlayer.pickup_radius),l=camera_get_view_x(cam)-m,t=camera_get_view_y(cam)-m,r=l+camera_get_view_width(cam)+2*m,b=t+camera_get_view_height(cam)+2*m;
-    instance_activate_region(l,t,r-l,b-t,true); // only coins are ever deactivated, so only coins come back
-    with(ObjectCoin)if(!magnetized && !coin_collected && (x<l || x>r || y<t || y>b))instance_deactivate_object(id);
+    if(!variable_global_exists("particle_cull_tick"))global.particle_cull_tick=0;
+    global.particle_cull_tick++;if(global.particle_cull_tick mod 10!=0)return;
+    var cam=view_camera[0],m=max(PARTICLE_CULL_MARGIN,ObjectPlayer.pickup_radius),l=camera_get_view_x(cam)-m,t=camera_get_view_y(cam)-m,r=l+camera_get_view_width(cam)+2*m,b=t+camera_get_view_height(cam)+2*m;
+    instance_activate_region(l,t,r-l,b-t,true); // only particles are ever deactivated, so only particles come back
+    with(ObjectElementParticle)if(!magnetized && !particle_collected && (x<l || x>r || y<t || y>b))instance_deactivate_object(id);
 }
 function hit_reaction(_target,_source,_sid) {
     var cfg=combat_config();

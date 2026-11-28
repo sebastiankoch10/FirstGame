@@ -11,10 +11,10 @@ Elementarpartikel ersetzen seit 28.11. die Münzen: Ein Partikel gibt beim Aufsa
 - `scripts/elements/elements.gml`:
   - Daten: `element_definitions` (Feuer, Eis, Blitz, Wind, Erde, Licht, Dunkelheit; `ready` = hat schon Versionen: die ersten drei), `element_config` (Speicherdatei, Bossmengen, Testbestand).
   - Zustand `global.elem` (`element_state`): `total` (dauerhafter Bestand), `run` (in diesem Run gesammelt), `seen` (entdeckt), `owned` und `active` (Versionen großer Knoten).
-  - Drops: `element_roll` (Element nach den Gewichten des Levels, eigener Zufallsgenerator), `element_drop`, `element_coin_setup`, `element_boss_elements`, `element_boss_burst`.
+  - Drops: `element_roll` (Element nach den Gewichten des Levels, eigener Zufallsgenerator), `element_drop`, `element_particle_setup`, `element_boss_elements`, `element_boss_burst`.
   - Aufsammeln: `element_collect`; Ausgeben: `element_spend` (nur durch `talent_big_buy`).
   - Speichern: `element_save`, `element_load`, `element_persistent` (Regel wie bei den Talenten); Anzeige: `element_hud_draw`.
-- `objects/ObjectCoin`: bleibt technisch das Pickup (Culling, Magnet, Telemetrie unverändert). `Create_0` macht daraus einen Partikel (`element`, `elem_value`, `elem_big`, Sprite `spr_elem_<id>`); `Step_0` fliegt Boss-Partikel im Bogen aus (`burst_time`); `Collision_ObjectPlayer` bucht Erfahrung (`coin_value`) und Element.
+- `objects/ObjectElementParticle`: bleibt technisch das Pickup (Culling, Magnet, Telemetrie unverändert). `Create_0` macht daraus einen Partikel (`element`, `elem_value`, `elem_big`, Sprite `spr_elem_<id>`); `Step_0` fliegt Boss-Partikel im Bogen aus (`burst_time`); `Collision_ObjectPlayer` bucht Erfahrung (`xp_value`) und Element.
 - `objects/ObjectMonster/Step_0`: Der Partikel entsteht vor dem Todeseffekt, damit der Körper in das Element seines Partikels zerfällt.
 - `scripts/level_worlds`: Feld `elements` je Level (Gewichte der dominanten Elemente). Wald: Feuer 45, Blitz 35, Eis 20; Sumpf: Blitz 50, Eis 30, Feuer 20; Aschenfrost: Eis 50, Feuer 40, Blitz 10.
 - `scripts/weapon_elements/weapon_elements.gml`: Elementarversionen des Waffenkerns (`weapon_element_definitions`, `weapon_element`, `weapon_element_apply`, `weapon_element_hit`, `weapon_element_vfx`).
@@ -39,4 +39,4 @@ Elementarpartikel ersetzen seit 28.11. die Münzen: Ein Partikel gibt beim Aufsa
 ## Bekannte Probleme
 - Alle Zahlen (Kosten 500 je Version, Bossmengen, Werte der drei Kerne) sind neue, ungetestete Designwerte; die Bot-Simulationen kennen das System noch nicht.
 - Wind, Erde, Licht und Dunkelheit haben Daten und Grafik, aber noch keine Versionen und fallen nirgends.
-- Das Pickup heißt im Code weiter `ObjectCoin` und die Erfahrung `global.coins`; umbenannt wurde nichts, weil Tests, Telemetrie und Simulationen daran hängen.
+- Das Pickup heißt im Code weiter `ObjectElementParticle` und die Erfahrung `global.xp`; umbenannt wurde nichts, weil Tests, Telemetrie und Simulationen daran hängen.

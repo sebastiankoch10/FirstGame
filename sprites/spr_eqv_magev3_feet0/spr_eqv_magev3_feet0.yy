@@ -33,7 +33,7 @@
   "resourceVersion":"2.0",
   "sequence":{
     "$GMSequence":"v1",
-    "%Name":"spr_fg_coin_idle",
+    "%Name":"spr_eqv_magev3_feet0",
     "autoRecord":true,
     "backdropHeight":768,
     "backdropImageOpacity":0.5,

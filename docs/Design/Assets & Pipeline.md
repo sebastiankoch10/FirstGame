@@ -245,7 +245,7 @@ Nutzerentscheidung: Die heutigen Figuren bleiben, Rüstung ist unsichtbar ([[Vis
 
 ### 7.5a Elementarpartikel (seit 28.11.)
 - Sprites `spr_elem_<element>` (16 px) und `spr_elem_<element>_big` (28 px), je 6 Bilder, vollständig prozedural aus `tests/tools/art/build_elements.py` (keine Quellgrafik). Reihenfolge und Namen müssen zu `element_definitions` passen.
-- Die Münzgrafik `spr_fg_coin_idle` bleibt im Projekt, wird aber nicht mehr gezeichnet.
+- Die Münzgrafik `spr_elem_pickup_mask` bleibt im Projekt, wird aber nicht mehr gezeichnet.
 - **Begleiter (seit 28.11.):** `spr_comp_stag` (Hirschgeist, 32 × 30, 4 Bilder) prozedural aus `tests/tools/art/build_companions.py`; die Lichtfee wird im Code aus Pixeln gezeichnet. Beides Zwischenlösungen bis zu gezeichneter Grafik.
 
 ### 7.6 Minibosse (Roadmap 9)

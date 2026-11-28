@@ -85,7 +85,7 @@ function hud_draw() {
     var xp_x=12,xp_y=display_get_gui_height()-12,xp_w=w-24;
     draw_set_color(make_color_rgb(65,87,94));draw_rectangle(xp_x,xp_y,xp_x+xp_w,xp_y+6,true);
     draw_set_alpha(0.45);draw_set_color(make_color_rgb(22,43,46));draw_rectangle(xp_x+1,xp_y+1,xp_x+xp_w-1,xp_y+5,false);draw_set_alpha(1);
-    if(global.coins>0) {draw_set_color(make_color_rgb(105,211,217));draw_rectangle(xp_x+1,xp_y+1,xp_x+(xp_w-2)*clamp(global.coins/max(1,global.coins_needed),0,1),xp_y+5,false);}
+    if(global.xp>0) {draw_set_color(make_color_rgb(105,211,217));draw_rectangle(xp_x+1,xp_y+1,xp_x+(xp_w-2)*clamp(global.xp/max(1,global.xp_needed),0,1),xp_y+5,false);}
     draw_set_color(make_color_rgb(221,233,230));draw_text(12,xp_y-19,"Lv "+string(global.current_level));
     draw_set_halign(fa_center);draw_text(w/2,10,format_round_time(global.round_seconds));draw_set_halign(fa_left);
     var hovered=undefined;

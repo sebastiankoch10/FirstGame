@@ -30,7 +30,7 @@ function ft_menu_tick() {
     menu_mode="main";menu_activate(0);menu_activate(global.ft_class);
     global.ft_stage=1;global.ft_frame=0;menu_activate(0);
 }
-function ft_clear() {with(ObjectMonster)instance_destroy();with(ObjectBossMonster)instance_destroy();with(ObjectCoin)instance_destroy();with(ObjectChest)instance_destroy();with(ObjectMagnetOrb)instance_destroy();global.active_boss=noone;global.boss_exists=false;}
+function ft_clear() {with(ObjectMonster)instance_destroy();with(ObjectBossMonster)instance_destroy();with(ObjectElementParticle)instance_destroy();with(ObjectChest)instance_destroy();with(ObjectMagnetOrb)instance_destroy();global.active_boss=noone;global.boss_exists=false;}
 function ft_spawn_dummy(_x,_y) {var e=instance_create_layer(_x,_y,"Instances",ObjectMonster);e.hp=99999;e.max_hp=99999;e.damage=0;e.base_move_speed=0;return e;}
 function ft_count(_obj) {return instance_number(_obj);}
 function ft_controller_tick() {
@@ -311,14 +311,14 @@ function ft_controller_tick() {
             var es=element_state(),lw=element_level_weights(),now=global.round_seconds;
             // --- particles replace the coins: one per enemy, experience and element
             var e0=ft_spawn_dummy(pl.x+240,pl.y);e0.hp=0;with(e0)event_perform(ev_step,ev_step_normal);
-            var shard=instance_find(ObjectCoin,0);
-            ft_check(instance_number(ObjectCoin)==1 && instance_exists(shard) && !instance_exists(e0),"a dying enemy leaves exactly one elemental particle");
+            var shard=instance_find(ObjectElementParticle,0);
+            ft_check(instance_number(ObjectElementParticle)==1 && instance_exists(shard) && !instance_exists(e0),"a dying enemy leaves exactly one elemental particle");
             if(instance_exists(shard)) {
                 var in_level=false;for(var i=0;i<array_length(lw);i++)if(element_index(lw[i][0])==shard.element)in_level=true;
                 ft_check(in_level && shard.sprite_index==element_sprite(shard.element,false) && shard.elem_value==1,"the particle has a dominant element of the level and that element's sprite");
-                var xp0=global.coins,sel=shard.element,st0=es.total[sel],run0=es.run[sel];
+                var xp0=global.xp,sel=shard.element,st0=es.total[sel],run0=es.run[sel];
                 shard.x=pl.x;shard.y=pl.y;with(shard)event_perform(ev_collision,ObjectPlayer);
-                ft_check(global.coins==xp0+1,"picking it up gives run experience exactly like the coin");
+                ft_check(global.xp==xp0+1,"picking it up gives run experience exactly like the coin");
                 ft_check(es.total[sel]==st0+1 && es.run[sel]==run0+1 && es.seen[sel],"and counts for its element (stock, run counter, discovered)");
                 ft_check(!instance_exists(shard),"the particle is consumed on pickup");
             }
@@ -330,8 +330,8 @@ function ft_controller_tick() {
             ft_clear();
             var mb=boss_spawn("mini_warden");
             if(instance_exists(mb)) {
-                var xp1=global.coins;boss_complete(mb);
-                var big=0,ok_el=true,flying=0,one=noone;with(ObjectCoin){if(elem_big){big++;one=id;if(element!=2 || elem_value!=element_config().boss_value.mini || coin_value!=0)ok_el=false;if(burst_time>0)flying++;}}
+                var xp1=global.xp;boss_complete(mb);
+                var big=0,ok_el=true,flying=0,one=noone;with(ObjectElementParticle){if(elem_big){big++;one=id;if(element!=2 || elem_value!=element_config().boss_value.mini || xp_value!=0)ok_el=false;if(burst_time>0)flying++;}}
                 ft_check(big==element_config().boss_big.mini && ok_el,"a fallen miniboss scatters "+string(big)+" large lightning particles (no extra experience)");
                 ft_check(flying==big,"they fly out in an arc first");
                 if(instance_exists(one)){with(one)event_perform(ev_collision,ObjectPlayer);ft_check(instance_exists(one),"a particle in flight cannot be collected yet");

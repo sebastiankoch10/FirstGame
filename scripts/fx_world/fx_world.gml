@@ -2,14 +2,14 @@
 ///   fx_hit            enemy hit: tiny core flash and sparks sprayed along the hit direction (crit: shock ring, light)
 ///   fx_enemy_death    dust ring at the feet, body pixels, rising motes; burning enemies die in embers, chilled ones
 ///                     shatter, shocked ones crackle
-///   coins             glints on lying coins, a short sparkle on pickup, a thin trail while the magnet pulls them
+///   particles             glints on lying particles, a short sparkle on pickup, a thin trail while the magnet pulls them
 ///   pickups           chest (gold motes and light), magnet orb (cyan motes and light), loot (motes in rarity colour)
 ///   fx_levelup        light ring, rising column, shock ring, short golden scene tint and an afterglow aura
 ///   fx_sway_draw      wind sway of plants on the pixel grid (horizontal strips shifted by whole pixels; base fixed)
 /// Visual only: no gameplay value is read for decisions or changed. Per-frame budgets keep hordes cheap, all particle
 /// counts follow "Effektqualitaet" (fxp_n), flashes and tints follow "Lichtblitze" (fx_flash_k).
-function fx_world_init() {if(!variable_global_exists("fxw") || !is_struct(global.fxw))global.fxw={hits:0,deaths:0,coins:0,levelup:0,crowd:1};}
-function fx_world_reset() {global.fxw={hits:0,deaths:0,coins:0,levelup:0,crowd:1};}
+function fx_world_init() {if(!variable_global_exists("fxw") || !is_struct(global.fxw))global.fxw={hits:0,deaths:0,pickups:0,levelup:0,crowd:1};}
+function fx_world_reset() {global.fxw={hits:0,deaths:0,pickups:0,levelup:0,crowd:1};}
 /// Crowd relief (perf 27.11.): from about 60 enemies on, hits and deaths spawn fewer particles (35 % at 140+).
 function fx_crowd_k() {return clamp(1.45-instance_number(ObjectMonster)/130,.35,1);}
 
@@ -96,15 +96,15 @@ function fx_boss_dissolve(_b,_els) {
     fxp_add(cx,cy,0,0,.12,element_vfx(_els[0]),main ? 26 : 14,FXP_FLASH,FXP_EMIT);
     light_flash(cx,cy,main ? 420 : 240,element_color(_els[0],1),main ? 1.3 : .9,.45,.05);
 }
-/// Lying coins glint now and then (called from the coin's step, on screen only).
-function fx_coin_glint(_c) {
+/// Lying particles glint now and then (called from the particle's step, on screen only).
+function fx_pickup_glint(_c) {
     var r=combat_view_rect();if(_c.x<r.left || _c.x>r.right || _c.y<r.top || _c.y>r.bottom)return;
     fxp_add(_c.x+vfx_random_range(-3,3),_c.y-6+vfx_random_range(-3,2),0,-6,vfx_random_range(.25,.4),element_vfx(_c.element),1,FXP_SHARD,FXP_EMIT,0,0,0);
 }
-/// Thin gold trail behind a coin the magnet pulls.
-function fx_coin_trail(_c) {if(vfx_random(1)<.35*fxp_rate())fxp_add(_c.x,_c.y-5,vfx_random_range(-10,10),vfx_random_range(-10,10),vfx_random_range(.12,.22),element_vfx(_c.element),1,FXP_PIXEL,FXP_EMIT,0,4,.2);}
-function fx_coin_pickup(_x,_y,_el=7) {
-    fx_world_init();var f=global.fxw;if(f.coins>=fxp_n(8))return;f.coins++;
+/// Thin gold trail behind a particle the magnet pulls.
+function fx_pickup_trail(_c) {if(vfx_random(1)<.35*fxp_rate())fxp_add(_c.x,_c.y-5,vfx_random_range(-10,10),vfx_random_range(-10,10),vfx_random_range(.12,.22),element_vfx(_c.element),1,FXP_PIXEL,FXP_EMIT,0,4,.2);}
+function fx_pickup_burst(_x,_y,_el=7) {
+    fx_world_init();var f=global.fxw;if(f.pickups>=fxp_n(8))return;f.pickups++;
     // the particle bursts into sparks of its element that are drawn up into the figure
     repeat(fxp_n(4)){var a=vfx_random_range(40,140),sp=vfx_random_range(40,90);fxp_add(_x,_y-8,lengthdir_x(sp,a),lengthdir_y(sp,a),vfx_random_range(.18,.3),_el,1,_el==2 ? FXP_SHARD : (_el==3 ? FXP_STREAK : FXP_PIXEL),FXP_EMIT,_el==1 ? -60 : 120,3,0);}
     fxp_add(_x,_y-8,0,0,.05,_el,2,FXP_FLASH,FXP_EMIT);
@@ -121,13 +121,13 @@ function fx_levelup() {
 }
 /// Per frame: budgets, level-up afterglow, auras of pickups.
 function fx_world_step(_dt) {
-    fx_world_init();var f=global.fxw;f.hits=0;f.deaths=0;f.coins=0;
+    fx_world_init();var f=global.fxw;f.hits=0;f.deaths=0;f.pickups=0;
     if(_dt<=0)return;
     f.crowd=fx_crowd_k();
     // dragon projectiles leave element trails (void, wind, fire volley)
     if(variable_global_exists("hostile_bullets"))for(var i=0;i<min(48,array_length(global.hostile_bullets));i++){var b=global.hostile_bullets[i];if(variable_struct_exists(b,"dragon_void"))fxp_trail(b.x,b.y,point_direction(0,0,b.vx,b.vy),b.wind ? 2 : (b.volley ? 1 : 4),point_distance(0,0,b.vx,b.vy),(b.wind || b.volley) ? .8 : 1.3);}
-    // coin glints: a few random active coins per frame instead of a call in every coin's step (perf 27.11.)
-    var nc=instance_number(ObjectCoin);if(nc>0)repeat(min(4,floor(nc*.005*fxp_rate()+vfx_random(1)))){var c=instance_find(ObjectCoin,vfx_irandom(nc-1));if(instance_exists(c) && !c.coin_collected && !c.magnetized)fx_coin_glint(c);}
+    // particle glints: a few random active particles per frame instead of a call in every particle's step (perf 27.11.)
+    var nc=instance_number(ObjectElementParticle);if(nc>0)repeat(min(4,floor(nc*.005*fxp_rate()+vfx_random(1)))){var c=instance_find(ObjectElementParticle,vfx_irandom(nc-1));if(instance_exists(c) && !c.particle_collected && !c.magnetized)fx_pickup_glint(c);}
     if(f.levelup>0 && instance_exists(ObjectPlayer)){f.levelup-=_dt;fxp_aura(ObjectPlayer.x,ObjectPlayer.y-4,16,7,clamp(f.levelup,0,1));}
     var r=combat_view_rect();
     with(ObjectChest)if(point_in_rectangle(x,y,r.left,r.top,r.right,r.bottom) && vfx_random(1)<.5){var a=vfx_random(360);

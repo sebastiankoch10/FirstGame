@@ -84,22 +84,22 @@ function lv_scenery_grid_check() {
     lv_metric("scenery_grid_points",n);lv_metric("scenery_grid_blocked",blocked);
     lv_check(bad==0 && blocked>100,"collision cell index matches the full scan ("+string(n)+" points, "+string(blocked)+" blocked, "+string(bad)+" differ)");
 }
-/// Coin culling (combat_feedback coin_cull_step): far coins sleep, near coins stay, activation restores every coin with
+/// Coin culling (combat_feedback particle_cull_step): far coins sleep, near coins stay, activation restores every coin with
 /// its value and position. Deactivation takes effect at the end of an event, so the check spans three frames (42-44).
 function lv_coin_cull_check(_f) {
     var pl=ObjectPlayer;
     if(_f==42) {
-        global.lv_cc_n=instance_number(ObjectCoin);
-        global.lv_cc_far=instance_create_layer(pl.x<room_width*.5 ? pl.x+1600 : pl.x-1600,pl.y,"Instances",ObjectCoin);global.lv_cc_far.coin_value=7;
-        global.lv_cc_near=instance_create_layer(pl.x+150,pl.y,"Instances",ObjectCoin);
-        global.lv_cc_x=global.lv_cc_far.x;global.coin_cull_tick=9; // the controller's own call this frame runs the cull
+        global.lv_cc_n=instance_number(ObjectElementParticle);
+        global.lv_cc_far=instance_create_layer(pl.x<room_width*.5 ? pl.x+1600 : pl.x-1600,pl.y,"Instances",ObjectElementParticle);global.lv_cc_far.xp_value=7;
+        global.lv_cc_near=instance_create_layer(pl.x+150,pl.y,"Instances",ObjectElementParticle);
+        global.lv_cc_x=global.lv_cc_far.x;global.particle_cull_tick=9; // the controller's own call this frame runs the cull
     }
     if(_f==43) {
-        lv_check(instance_number(ObjectCoin)==global.lv_cc_n+1 && instance_exists(global.lv_cc_near) && !instance_exists(global.lv_cc_far),"coin culling: the far coin sleeps, the near coin stays active ("+string(instance_number(ObjectCoin)-global.lv_cc_n)+" of 2 active)");
-        global.coin_cull_tick=0;instance_activate_object(ObjectCoin); // what magnet_collect and reset_round do first
+        lv_check(instance_number(ObjectElementParticle)==global.lv_cc_n+1 && instance_exists(global.lv_cc_near) && !instance_exists(global.lv_cc_far),"coin culling: the far coin sleeps, the near coin stays active ("+string(instance_number(ObjectElementParticle)-global.lv_cc_n)+" of 2 active)");
+        global.particle_cull_tick=0;instance_activate_object(ObjectElementParticle); // what magnet_collect and reset_round do first
     }
     if(_f==44) {
-        var ok=instance_number(ObjectCoin)==global.lv_cc_n+2 && instance_exists(global.lv_cc_far) && global.lv_cc_far.coin_value==7 && global.lv_cc_far.x==global.lv_cc_x;
+        var ok=instance_number(ObjectElementParticle)==global.lv_cc_n+2 && instance_exists(global.lv_cc_far) && global.lv_cc_far.xp_value==7 && global.lv_cc_far.x==global.lv_cc_x;
         lv_check(ok,"coin culling: activation restores every coin with value and position");
         with(global.lv_cc_far)instance_destroy();with(global.lv_cc_near)instance_destroy();
     }
@@ -117,7 +117,7 @@ function lv_place(_x,_y) {
     var pl=ObjectPlayer;pl.x=_x;pl.y=_y;pl.pickup_prev_x=_x;pl.pickup_prev_y=_y;pl.motion_state=player_motion_state.grounded;pl.dodge_timer=0;pl.jump_height=0;
     camera_set_view_pos(pl.camera,clamp(_x-VIEW_W/2,0,room_width-VIEW_W),clamp(_y-VIEW_H/2,0,room_height-VIEW_H));
 }
-function lv_clear_enemies() {with(ObjectMonster)instance_destroy();with(ObjectBossMonster)instance_destroy();with(ObjectCoin)instance_destroy();with(ObjectChest)instance_destroy();with(ObjectMagnetOrb)instance_destroy();global.active_boss=noone;global.boss_exists=false;}
+function lv_clear_enemies() {with(ObjectMonster)instance_destroy();with(ObjectBossMonster)instance_destroy();with(ObjectElementParticle)instance_destroy();with(ObjectChest)instance_destroy();with(ObjectMagnetOrb)instance_destroy();global.active_boss=noone;global.boss_exists=false;}
 function lv_find_hazard(_kind) {
     if(!variable_global_exists("level_hazards"))return undefined;
     for(var i=0;i<array_length(global.level_hazards);i++)if(global.level_hazards[i].kind==_kind)return global.level_hazards[i];
@@ -138,7 +138,7 @@ function lv_controller_tick() {
         if(f==0) {
             lv_check(room==level_room(global.lv_level),"selected level opens its own room ("+room_get_name(room)+")");
             lv_check(instance_exists(pl) && instance_number(ObjectPlayer)==1,"exactly one player");
-            lv_check(global.round_seconds<1 && global.current_level==1 && global.coins==0,"fresh run state (time, level, coins)");
+            lv_check(global.round_seconds<1 && global.current_level==1 && global.xp==0,"fresh run state (time, level, coins)");
             if(global.lv_level>0 && !built){lv_metric("status","NOT RUN: room not built yet");}
             if(global.lv_level>0 && built) {
                 lv_check(gen,"generated world is ready");
@@ -217,13 +217,13 @@ function lv_controller_tick() {
             lv_check(pl.hp<global.lv_hp0,kinds[k]+" lands a telegraphed hit ("+string(global.lv_hp0-pl.hp)+")");
             if(instance_exists(e)) {
                 e.max_hp=e.lvl_cfg.hp;e.hp=e.max_hp;var before=e.hp;apply_attack_damage(e,5,pl,0);lv_check(e.hp<before,kinds[k]+" takes damage");
-                global.lv_coins0=instance_number(ObjectCoin);global.lv_xp0=global.coin_xp_earned;global.lv_lvl0=global.current_level;global.lv_kills0=global.run_kills;e.hp=0;
+                global.lv_coins0=instance_number(ObjectElementParticle);global.lv_xp0=global.xp_earned;global.lv_lvl0=global.current_level;global.lv_kills0=global.run_kills;e.hp=0;
             }
         }
         if(kf==203) {
             lv_check(!instance_exists(e),kinds[k]+" dies");
-            lv_check(global.run_kills==global.lv_kills0+1 && (instance_number(ObjectCoin)>global.lv_coins0 || global.coin_xp_earned>global.lv_xp0 || global.current_level>global.lv_lvl0),kinds[k]+" counts as kill and drops XP");
-            with(ObjectCoin)instance_destroy();
+            lv_check(global.run_kills==global.lv_kills0+1 && (instance_number(ObjectElementParticle)>global.lv_coins0 || global.xp_earned>global.lv_xp0 || global.current_level>global.lv_lvl0),kinds[k]+" counts as kill and drops XP");
+            with(ObjectElementParticle)instance_destroy();
             lv_check(instance_number(ObjectSkeletonRemains)>0,kinds[k]+" plays a death animation");
             if(kinds[k]=="swamp_mushroom")lv_check(array_length(global.level_puffs)>0,"fungus creature releases a visible spore puff");
             if(k==1)lv_capture("enemy-"+kinds[k]);
@@ -264,7 +264,7 @@ function lv_controller_tick() {
         return;
     }
     if(global.lv_stage==6) { // XP, level-up, pause
-        if(f==0){lv_clear_enemies();lv_place(2112,1952);pl.hp=pl.max_hp;global.lv_skills0=lv_skill_points();global.lv_lv0=global.current_level;global.next_levelup_time=0;global.coins=global.coins_needed-1;instance_create_layer(pl.x,pl.y,"Instances",ObjectCoin);global.lv_coins0=global.coins;}
+        if(f==0){lv_clear_enemies();lv_place(2112,1952);pl.hp=pl.max_hp;global.lv_skills0=lv_skill_points();global.lv_lv0=global.current_level;global.next_levelup_time=0;global.xp=global.xp_needed-1;instance_create_layer(pl.x,pl.y,"Instances",ObjectElementParticle);global.lv_coins0=global.xp;}
         if(f==25)lv_check(global.levelup_active && global.current_level>global.lv_lv0,"collected XP opens a level-up choice");
         if(f==26)lv_check(lv_resolve_choice() && lv_skill_points()==global.lv_skills0+1 && !global.game_paused,"level-up choice adds exactly one skill level and resumes");
         if(f==30)global.lv_press_key=vk_escape;
@@ -315,7 +315,7 @@ function lv_controller_tick() {
         if(f==3)lv_check(global.game_over,"lethal damage ends the run");
         if(f==5){global.lv_props=instance_number(ObjectLevelProp);round_menu_activate(0);}
         if(f==8) {
-            lv_check(!global.game_over && global.round_seconds<1 && global.coins==0 && global.current_level==1 && instance_number(ObjectBossMonster)==0 && array_length(global.active_spells)+array_length(global.passive_spells)==0,"restart begins a clean run");
+            lv_check(!global.game_over && global.round_seconds<1 && global.xp==0 && global.current_level==1 && instance_number(ObjectBossMonster)==0 && array_length(global.active_spells)+array_length(global.passive_spells)==0,"restart begins a clean run");
             lv_check(instance_number(ObjectLevelWorld)==(gen ? 1 : 0) && instance_number(ObjectLevelProp)==(gen ? global.lv_props : 0),"restart rebuilds the same world without duplicates");
         }
         if(f==11 && gen)global.lv_amb=ObjectLevelWorld.ambient_handle;

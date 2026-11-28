@@ -7,7 +7,7 @@ function progression_audit_step() {
         for(var i=0;i<array_length(global.active_spells);i++)upgrades+=global.active_spells[i].level;
         for(var i=0;i<array_length(global.passive_spells);i++)upgrades+=global.passive_spells[i].level;
         array_push(global.progression_samples,{seconds:points[global.progression_sample_index],level:global.current_level,
-            earned_coin_xp:global.coin_xp_earned,kills:global.run_kills,boss_kills:global.run_boss_kills,ability_steps:upgrades});
+            earned_coin_xp:global.xp_earned,kills:global.run_kills,boss_kills:global.run_boss_kills,ability_steps:upgrades});
         global.progression_sample_index++;
         var file=file_text_open_write("firstgame_progression_current.json");
         file_text_write_string(file,json_stringify({run:global.run_token,samples:global.progression_samples}));file_text_close(file);

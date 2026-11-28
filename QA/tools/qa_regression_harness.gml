@@ -40,16 +40,16 @@ function qr_contacts_loot(){
     bt_check(player_contact(pl,e2) && pl.hp==hp0-6,"Independent simultaneous attackers retain independent contact cooldowns");
     hp0=pl.hp;e.contact_next=0;e.skeleton_strike=false;bt_check(!player_contact(pl,e) && pl.hp==hp0,"Skeleton outside strike frames has harmless body contact");
     e.skeleton_strike=true;e.hit_stun=.1;bt_check(!player_contact(pl,e),"Stunned skeleton cannot contact-hit");
-    var kills=global.run_kills,coins=instance_number(ObjectCoin);e.hp=0;global.bt_hold=false;with(e)event_perform(ev_step,0);global.bt_hold=true;
-    bt_check(global.run_kills==kills+1 && instance_number(ObjectCoin)==coins+1,"Actual enemy death creates one coin and one kill");
-    with(ObjectMonster)instance_destroy();with(ObjectCoin)instance_destroy();
+    var kills=global.run_kills,coins=instance_number(ObjectElementParticle);e.hp=0;global.bt_hold=false;with(e)event_perform(ev_step,0);global.bt_hold=true;
+    bt_check(global.run_kills==kills+1 && instance_number(ObjectElementParticle)==coins+1,"Actual enemy death creates one coin and one kill");
+    with(ObjectMonster)instance_destroy();with(ObjectElementParticle)instance_destroy();
     var positions=[[pl.x+60,pl.y],[pl.x+700,pl.y],[pl.x-700,pl.y+500]];
-    for(var i=0;i<3;i++)instance_create_layer(positions[i][0],positions[i][1],"Instances",ObjectCoin);
-    var orb=magnet_drop(pl.x,pl.y,true),before=global.coins;
+    for(var i=0;i<3;i++)instance_create_layer(positions[i][0],positions[i][1],"Instances",ObjectElementParticle);
+    var orb=magnet_drop(pl.x,pl.y,true),before=global.xp;
     bt_check(magnet_collect(orb,pl,true) && global.magnet_metrics.marked==3,"Real boss orb marks nearby and distant coins once");
-    var allmarked=true;with(ObjectCoin)if(!magnetized)allmarked=false;bt_check(allmarked,"Every existing coin is magnetized");
-    repeat(180){global.bt_hold=false;with(ObjectCoin)event_perform(ev_step,0);global.bt_hold=true;}
-    bt_check(instance_number(ObjectCoin)==0 && global.coins==before+3 && global.magnet_metrics.collected==3,"Magnetized coins converge and award XP exactly once");
+    var allmarked=true;with(ObjectElementParticle)if(!magnetized)allmarked=false;bt_check(allmarked,"Every existing coin is magnetized");
+    repeat(180){global.bt_hold=false;with(ObjectElementParticle)event_perform(ev_step,0);global.bt_hold=true;}
+    bt_check(instance_number(ObjectElementParticle)==0 && global.xp==before+3 && global.magnet_metrics.collected==3,"Magnetized coins converge and award XP exactly once");
     bt_reset();qr_input();pl=ObjectPlayer;var chest=instance_create_layer(pl.x,pl.y-12,"Instances",ObjectChest);global.bt_hold=false;with(chest)event_perform(ev_step,0);global.bt_hold=true;
     bt_check(global.chest_collected && global.game_paused && array_length(global.spell_options)==3,"Actual chest overlap opens three valid choices and pauses");
 }
@@ -57,7 +57,7 @@ function qr_states_choices(){
     bt_reset();qr_input();var pl=ObjectPlayer;global.qr_pressed_keys=[vk_escape];qr_controller_production();
     bt_check(global.game_paused && global.normal_pause_active,"Production Escape opens normal pause");qr_controller_production();
     bt_check(!global.game_paused && !global.normal_pause_active,"Production Escape resumes simulation");qr_input();
-    global.coins=global.coins_needed;global.next_levelup_time=0;qr_controller_production();
+    global.xp=global.xp_needed;global.next_levelup_time=0;qr_controller_production();
     bt_check(global.current_level==2 && global.levelup_active && global.game_paused,"Actual earned XP triggers level-up and pauses");
     var options=global.spell_options;qr_input();qr_controller_production();var ui=spell_ui_layout();global.qr_gui_x=ui.x+20;global.qr_gui_y=ui.y+20;global.qr_mouse_down=true;global.qr_mouse_clicked=true;qr_controller_production();
     bt_check(!global.game_paused && !global.levelup_active && spell_level(options[0].id)==1,"Actual choice-card click learns only the selected offered skill and resumes");
@@ -118,18 +118,18 @@ function qr_coin_controller_tick(){
     for(var index=0;index<4;index++){
         var klass=["Sword","Mage","Ranger","Ranger"][index];bt_reset(klass);qr_input();bt_pos(640,640);var pl=ObjectPlayer;pl.menu_input_guard=0;
         if(index==3){repeat(9)boss_test_add_skill(203);apply_passives(pl);}
-        var x0=pl.x,xp0=global.coin_xp_earned,pace=pl.moveSpeed,coin=instance_create_layer(pl.x-80,pl.y,"Instances",ObjectCoin),collected_at=-1;
+        var x0=pl.x,xp0=global.xp_earned,pace=pl.moveSpeed,coin=instance_create_layer(pl.x-80,pl.y,"Instances",ObjectElementParticle),collected_at=-1;
         global.qr_keys=[ord("D")];
         for(var frame=0;frame<180;frame++){
-            qr_player_tick();global.bt_hold=false;with(ObjectCoin)event_perform(ev_step,0);global.bt_hold=true;
-            if(global.coin_xp_earned>xp0 && collected_at<0)collected_at=frame+1;
+            qr_player_tick();global.bt_hold=false;with(ObjectElementParticle)event_perform(ev_step,0);global.bt_hold=true;
+            if(global.xp_earned>xp0 && collected_at<0)collected_at=frame+1;
         }
         var moved=pl.x-x0,dist=instance_exists(coin) ? point_distance(pl.x,pl.y,coin.x,coin.y) : 0;
         array_push(results,{class_name:klass,fleet_footed_level:index==3 ? 9 : 0,player_speed_pixels_second:pace*60,
-            coin_speed_pixels_second:combat_config().normal_coin_speed,seconds:3,player_distance:moved,
-            collected:global.coin_xp_earned==xp0+1,collected_at_tick:collected_at,remaining_distance:dist});
+            coin_speed_pixels_second:combat_config().particle_speed,seconds:3,player_distance:moved,
+            collected:global.xp_earned==xp0+1,collected_at_tick:collected_at,remaining_distance:dist});
         bt_check(abs(moved-pace*180)<.02,klass+" moving-coin probe uses an unobstructed actual Player Step path "+string(index));
-        bt_check(global.coin_xp_earned==xp0+1,klass+" ordinary nearby coin catches the moving player "+string(index));
+        bt_check(global.xp_earned==xp0+1,klass+" ordinary nearby coin catches the moving player "+string(index));
     }
     var r={passed:array_length(global.bt_failures)==0,checks:global.bt_checks,failures:global.bt_failures,
         metrics:{moving_coin:results},scope:"Controlled native three-second moving-coin fixture, actual Player and Coin Steps; no complete run."};

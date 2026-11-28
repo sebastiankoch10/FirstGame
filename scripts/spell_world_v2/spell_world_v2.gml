@@ -47,20 +47,20 @@ function scenery_resolve(_actor,_old_x,_old_y) {
         if(scenery_point_blocked(next_x,_actor.y-6,10)){_actor.x=_old_x;_actor.y=_old_y;}
     }
 }
-function coin_hidden_by_scenery(_coin) {
-    if(room!=Room1)return level_generated() ? level_coin_hidden(_coin) : false;
+function particle_hidden_by_scenery(_particle) {
+    if(room!=Room1)return level_generated() ? level_particle_hidden(_particle) : false;
     if(!variable_global_exists("master_occluders"))return false;
     for(var i=0;i<array_length(global.master_occluders);i++) {
         var prop=global.master_occluders[i],half=prop.master_prop<4 ? 88 : (prop.master_prop==9 ? 95 : 40);
         var height=prop.master_prop<4 ? 220 : 175;
-        if(abs(_coin.x-prop.x)<half*prop.image_xscale && _coin.y<prop.y-6 && _coin.y>prop.y-height*prop.image_yscale)return true;
+        if(abs(_particle.x-prop.x)<half*prop.image_xscale && _particle.y<prop.y-6 && _particle.y>prop.y-height*prop.image_yscale)return true;
     }
     return false;
 }
-function coin_occlusion_draw() {
+function particle_occlusion_draw() {
     if(!level_world_room())return;
     var r=combat_view_rect();
-    with(ObjectCoin)if(point_in_rectangle(x,y,r.left,r.top,r.right,r.bottom) && coin_hidden_by_scenery(id)) {
+    with(ObjectElementParticle)if(point_in_rectangle(x,y,r.left,r.top,r.right,r.bottom) && particle_hidden_by_scenery(id)) {
         draw_set_alpha(.55);draw_set_color(make_color_rgb(247,209,117));draw_circle(x,y-5,9,true);
         draw_sprite_ext(sprite_index,image_index,x,y,1,1,0,make_color_rgb(255,224,143),.48);
     }

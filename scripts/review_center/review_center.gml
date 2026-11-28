@@ -136,7 +136,7 @@ function review_start(_id) {
 function review_after_start(_ok) {
     if(!review_active() || !_ok || !instance_exists(ObjectPlayer))return;
     var s=global.review.scenario,pl=ObjectPlayer;
-    if(variable_struct_exists(s,"level")){global.current_level=s.level;global.coins_needed=progression_cost(global.current_level);}
+    if(variable_struct_exists(s,"level")){global.current_level=s.level;global.xp_needed=progression_cost(global.current_level);}
     var sp=review_s(s,"spells",undefined);
     if(is_array(sp)) {
         if(review_s(s,"spells_replace",false)){global.active_spells=[];global.passive_spells=[];global.hotbar=array_create(6,undefined);hotbar_init();}

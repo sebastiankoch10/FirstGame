@@ -5,7 +5,7 @@ function fg_audio_bank() {
         sword_swing:sfx_fg_sword_swing,sword_hit:sfx_fg_sword_hit,crossbow:sfx_fg_crossbow,arrow_hit:sfx_fg_arrow_hit,
         magic_projectile:sfx_fg_magic_projectile,fireball:sfx_fg_fireball,explosion:sfx_fg_explosion,
         lightning:sfx_fg_lightning,ice:sfx_fg_ice,player_hit:sfx_fg_player_hit,enemy_death:sfx_fg_enemy_death,
-        coin:sfx_fg_coin,level_up:sfx_fg_level_up,spell_select:sfx_fg_spell_select,spell_upgrade:sfx_fg_spell_upgrade,
+        pickup:sfx_fg_coin,level_up:sfx_fg_level_up,spell_select:sfx_fg_spell_select,spell_upgrade:sfx_fg_spell_upgrade,
         jump:sfx_fg_jump,dodge:sfx_fg_dodge,slide:sfx_fg_slide,game_over:sfx_fg_game_over,
         boss_spawn:sfx_fg_boss_spawn,boss_phase:sfx_fg_boss_phase,boss_defeated:sfx_fg_boss_defeated};
     static v2_loaded=false;
@@ -54,7 +54,7 @@ function fg_sfx(_event) {
     var interval=70;
     if(_event=="ui_hover") interval=35;
     if(_event=="explosion") interval=140;
-    if(_event=="coin") interval=55;
+    if(_event=="pickup") interval=55;
     var last=variable_struct_exists(a.last_sfx,_event) ? variable_struct_get(a.last_sfx,_event) : -10000;
     if(current_time-last<interval) {a.skipped++;return -1;}
     fg_audio_prune();

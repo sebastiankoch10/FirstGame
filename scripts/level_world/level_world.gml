@@ -271,11 +271,11 @@ function level_prop_draw() {
     // sway on the pixel grid (strips shifted by whole pixels, base fixed) instead of rotating the sprite
     fx_sway_draw(sprite_index,0,x,y,image_xscale,1,sprite_get_yoffset(sprite_index)*dsin(sway),c_white,prop_alpha);
 }
-function level_coin_hidden(_coin) {
+function level_particle_hidden(_particle) {
     if(!variable_global_exists("level_occluders"))return false;
     for(var i=0;i<array_length(global.level_occluders);i++) {
         var p=global.level_occluders[i];if(!instance_exists(p))continue;
-        if(abs(_coin.x-p.x)<p.prop_fade_w && _coin.y<p.y-4 && _coin.y>p.y-p.prop_fade_h)return true;
+        if(abs(_particle.x-p.x)<p.prop_fade_w && _particle.y<p.y-4 && _particle.y>p.y-p.prop_fade_h)return true;
     }
     return false;
 }

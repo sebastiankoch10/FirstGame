@@ -27,7 +27,7 @@ Nur Notizen, **nichts davon wurde behoben**. Gefunden beim Lesen von Code und Do
   - Anker nur für Drachen-Schwenkstrahl und Giftatem; Kegel, Wellen und Projektile starten am richtigen Punkt, wandern aber nicht mit ([[Boss-Design]] H3).
   - Elementarkerne wirken in allen drei Klassen gleich; klassenspezifische Unterschiede, weitere große Knoten und Versionen für Wind, Erde, Licht, Dunkelheit fehlen. Kein eigener Klang je Element.
   - Hexen und Behemoth haben keine choreografierten Sequenzen (nur der Drache, [[Boss-Design]] H2); abschnittsweise Welterweiterung ([[Kampf & Begegnungen]] 10) fehlt.
-  - Technische Namen `ObjectCoin` und `global.coins` blieben (Tests, Telemetrie, Simulationen); Umbenennung wäre ein eigener Aufräumschritt.
+  - Technische Namen `ObjectElementParticle` und `global.xp` blieben (Tests, Telemetrie, Simulationen); Umbenennung wäre ein eigener Aufräumschritt.
 - **MCP-Zeitlimit:** `MCP_TIMEOUT` in `.claude/settings.json` wirkt nicht (25.11. geprüft). Abhilfe per `setx` nur mit Zustimmung des Nutzers. → [[Tests & QA]]
 - **Boss-Testmenü im Release:** `#macro BOSS_TEST_MENU_ENABLED true` in `scripts/boss_test_mode`. Vor einer Veröffentlichung auf `false` setzen. → [[Boss-Testmodus]]
 - **Pausenansicht in Review- und Testszenarien:** Die Zeile „Klasse | Leben“ des Pausen-Inventars (unten, etwa y 673) liegt auf den Statuszeilen von Review- und Boss-Testmodus. Nur Lesbarkeit; im normalen Spiel ohne Statuszeilen tritt es nicht auf. → [[UI, HUD & Menüs]]

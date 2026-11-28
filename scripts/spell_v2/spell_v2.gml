@@ -18,8 +18,8 @@ function spell_build_complete() {
     return true;
 }
 function progression_try_level() {
-    if(global.game_paused || global.game_over || global.round_seconds<global.next_levelup_time || spell_build_complete() || global.coins<global.coins_needed)return false;
-    global.coins-=global.coins_needed;global.current_level++;global.coins_needed=progression_cost(global.current_level);
+    if(global.game_paused || global.game_over || global.round_seconds<global.next_levelup_time || spell_build_complete() || global.xp<global.xp_needed)return false;
+    global.xp-=global.xp_needed;global.current_level++;global.xp_needed=progression_cost(global.current_level);
     talent_on_level(global.current_level);
     fg_sfx("level_up");fx_levelup();handle_chest_selection("levelup");return true;
 }

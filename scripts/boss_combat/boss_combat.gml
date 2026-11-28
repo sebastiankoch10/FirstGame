@@ -139,8 +139,8 @@ function boss_reward_once(_b) {
     if(global.round_active && !global.game_over) fg_music_set("level");
     boss_cleanup(_b.id);
     // Chest and magnet remain valuable; direct XP cannot cross several thresholds on its own.
-    var reward_cap=max(0,floor(global.coins_needed*.12));
-    global.coins+=min(reward_cap,_b.boss_data.main ? 5 : 2);
+    var reward_cap=max(0,floor(global.xp_needed*.12));
+    global.xp+=min(reward_cap,_b.boss_data.main ? 5 : 2);
     _b.reward_chest=instance_create_layer(_b.x,_b.y,"Instances",ObjectChest);
     _b.reward_orb=magnet_drop(clamp(_b.x+42,24,room_width-24),clamp(_b.y,24,room_height-24),true);
     global.boss_victory_name=_b.boss_data.name;global.boss_victory_time=4;

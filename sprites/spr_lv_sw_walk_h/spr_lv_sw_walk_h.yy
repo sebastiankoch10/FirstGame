@@ -33,7 +33,7 @@
   "resourceVersion":"2.0",
   "sequence":{
     "$GMSequence":"v1",
-    "%Name":"spr_fg_coin_idle",
+    "%Name":"spr_lv_sw_walk_h",
     "autoRecord":true,
     "backdropHeight":768,
     "backdropImageOpacity":0.5,

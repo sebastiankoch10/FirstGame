@@ -28,7 +28,7 @@ def ref(kind, name):
     return dict(name=name, path=f'{kind}/{name}/{name}.yy')
 
 project = read('FirstGame.yyp')
-template = read('sprites/spr_fg_coin_idle/spr_fg_coin_idle.yy')
+template = read('sprites/spr_elem_pickup_mask/spr_elem_pickup_mask.yy')
 
 def sprite(name, sources, width=64, height=64, origin=(32, 52)):
     data = copy.deepcopy(template)

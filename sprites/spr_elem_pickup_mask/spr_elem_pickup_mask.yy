@@ -1,6 +1,6 @@
 {
   "$GMSprite": "v2",
-  "%Name": "spr_fg_coin_idle",
+  "%Name": "spr_elem_pickup_mask",
   "bboxMode": 0,
   "bbox_bottom": 31,
   "bbox_left": 0,
@@ -38,7 +38,7 @@
       "visible": true
     }
   ],
-  "name": "spr_fg_coin_idle",
+  "name": "spr_elem_pickup_mask",
   "nineSlice": null,
   "origin": 4,
   "parent": {
@@ -50,7 +50,7 @@
   "resourceVersion": "2.0",
   "sequence": {
     "$GMSequence": "v1",
-    "%Name": "spr_fg_coin_idle",
+    "%Name": "spr_elem_pickup_mask",
     "autoRecord": true,
     "backdropHeight": 768,
     "backdropImageOpacity": 0.5,
@@ -74,7 +74,7 @@
       "resourceType": "KeyframeStore<MomentsEventKeyframe>",
       "resourceVersion": "2.0"
     },
-    "name": "spr_fg_coin_idle",
+    "name": "spr_elem_pickup_mask",
     "playback": 1,
     "playbackSpeed": 6.0,
     "playbackSpeedType": 0,
@@ -103,7 +103,7 @@
                   "$SpriteFrameKeyframe": "",
                   "Id": {
                     "name": "a8c8cdec-4634-47cc-9463-6eb47bfb565e",
-                    "path": "sprites/spr_fg_coin_idle/spr_fg_coin_idle.yy"
+                    "path": "sprites/spr_elem_pickup_mask/spr_elem_pickup_mask.yy"
                   },
                   "resourceType": "SpriteFrameKeyframe",
                   "resourceVersion": "2.0"

@@ -1,7 +1,7 @@
 /// Isolated native VM checks. No test code is installed in the normal game.
 function cd_check(_ok,_label) {global.cd_checks++;if(!_ok){array_push(global.cd_failures,_label);show_debug_message("CD FAIL "+_label);}else show_debug_message("CD PASS "+_label);}
 function cd_clear() {
-    with(ObjectMonster)instance_destroy();with(ObjectBossMonster)instance_destroy();with(ObjectCoin)instance_destroy();with(ObjectChest)instance_destroy();with(ObjectMagnetOrb)instance_destroy();
+    with(ObjectMonster)instance_destroy();with(ObjectBossMonster)instance_destroy();with(ObjectElementParticle)instance_destroy();with(ObjectChest)instance_destroy();with(ObjectMagnetOrb)instance_destroy();
     with(ObjectLightningball)instance_destroy();with(ObjectFireball)instance_destroy();with(ObjectIceball)instance_destroy();with(ObjectSwordHitbox)instance_destroy();with(ObjectSkeletonRemains)instance_destroy();
 }
 function cd_pos(_x=2048,_y=2048) {var pl=ObjectPlayer;pl.x=_x;pl.y=_y;pl.pickup_prev_x=_x;pl.pickup_prev_y=_y;pl.motion_state=0;pl.dodge_timer=0;pl.jump_height=0;camera_set_view_pos(pl.camera,_x-400,_y-300);}

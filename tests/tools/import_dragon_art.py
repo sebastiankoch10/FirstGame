@@ -3,7 +3,7 @@ from pathlib import Path
 import sys,copy,uuid,shutil,json
 sys.path.insert(0,str(Path.home()/'AppData/Local/pipx/pipx/venvs/gms-mcp/Lib/site-packages'))
 from gms_helpers.gm_json import loads,dumps
-R=Path(__file__).resolve().parents[2];project=loads((R/'FirstGame.yyp').read_text(encoding='utf-8'));template=loads((R/'sprites/spr_fg_coin_idle/spr_fg_coin_idle.yy').read_text())
+R=Path(__file__).resolve().parents[2];project=loads((R/'FirstGame.yyp').read_text(encoding='utf-8'));template=loads((R/'sprites/spr_elem_pickup_mask/spr_elem_pickup_mask.yy').read_text())
 import sys as _sys_ap; _sys_ap.path.insert(0, str(R / 'tests' / 'tools' / 'assets')); import art_paths as AP  # noqa: E402
 def sprite(name,paths,width,height,origin):
  d=copy.deepcopy(template);d['name']=d['%Name']=d['sequence']['name']=name

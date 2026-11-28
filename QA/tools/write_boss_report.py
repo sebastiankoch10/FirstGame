@@ -258,7 +258,7 @@ def main():
     add("")
     add("## Änderungen, Vergleich und Reproduzierbarkeit")
     add("")
-    add("Produktionsänderungen dieses Auftrags betreffen die visuelle Hurt-Frame-Begrenzung und `normal_coin_speed` 252 → 420; keine Boss-HP-, Schadens-, Warnzeit-, Flächen- oder Rotationswerte wurden geändert. Diese isolierten Presetkämpfe liefern deshalb **keinen Nachweis einer Bossbalance-Verbesserung**. Der Holdout ist eine neue Seedstichprobe derselben Kampflogik, kein Nachherzustand.")
+    add("Produktionsänderungen dieses Auftrags betreffen die visuelle Hurt-Frame-Begrenzung und `particle_speed` 252 → 420; keine Boss-HP-, Schadens-, Warnzeit-, Flächen- oder Rotationswerte wurden geändert. Diese isolierten Presetkämpfe liefern deshalb **keinen Nachweis einer Bossbalance-Verbesserung**. Der Holdout ist eine neue Seedstichprobe derselben Kampflogik, kein Nachherzustand.")
     add("")
     replay_path = QA / "data" / "boss-after-selected.jsonl"
     if replay_path.exists():

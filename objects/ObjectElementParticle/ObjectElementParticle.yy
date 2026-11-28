@@ -1,13 +1,13 @@
 {
   "$GMObject":"",
-  "%Name":"ObjectCoin",
+  "%Name":"ObjectElementParticle",
   "eventList":[
     {"$GMEvent":"v1","%Name":"","collisionObjectId":null,"eventNum":0,"eventType":3,"isDnD":false,"name":"","resourceType":"GMEvent","resourceVersion":"2.0",},
     {"$GMEvent":"v1","%Name":"","collisionObjectId":{"name":"ObjectPlayer","path":"objects/ObjectPlayer/ObjectPlayer.yy",},"eventNum":0,"eventType":4,"isDnD":false,"name":"","resourceType":"GMEvent","resourceVersion":"2.0",},
     {"$GMEvent":"v1","%Name":"","collisionObjectId":null,"eventNum":0,"eventType":0,"isDnD":false,"name":"","resourceType":"GMEvent","resourceVersion":"2.0",},
   ],
   "managed":true,
-  "name":"ObjectCoin",
+  "name":"ObjectElementParticle",
   "overriddenProperties":[],
   "parent":{
     "name":"Objekte",
@@ -32,12 +32,12 @@
   "resourceVersion":"2.0",
   "solid":false,
   "spriteId":{
-    "name":"spr_fg_coin_idle",
-    "path":"sprites/spr_fg_coin_idle/spr_fg_coin_idle.yy",
+    "name":"spr_elem_pickup_mask",
+    "path":"sprites/spr_elem_pickup_mask/spr_elem_pickup_mask.yy",
   },
   "spriteMaskId":{
-    "name":"spr_fg_coin_idle",
-    "path":"sprites/spr_fg_coin_idle/spr_fg_coin_idle.yy",
+    "name":"spr_elem_pickup_mask",
+    "path":"sprites/spr_elem_pickup_mask/spr_elem_pickup_mask.yy",
   },
   "visible":true,
 }

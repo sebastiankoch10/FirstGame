@@ -11,7 +11,7 @@ def read(path):return loads((ROOT/path).read_text(encoding='utf-8'))
 def write(path,data):(ROOT/path).write_text(dumps(data),encoding='utf-8')
 
 def main():
- project=read('FirstGame.yyp');template=read('sprites/spr_fg_coin_idle/spr_fg_coin_idle.yy');manifest=[]
+ project=read('FirstGame.yyp');template=read('sprites/spr_elem_pickup_mask/spr_elem_pickup_mask.yy');manifest=[]
  def register(name,paths,width,height,origin):
   data=copy.deepcopy(template);data['name']=data['%Name']=data['sequence']['name']=name
   data.update(width=width,height=height,bboxMode=0,bbox_left=0,bbox_top=0,bbox_right=width-1,bbox_bottom=height-1,origin=9)

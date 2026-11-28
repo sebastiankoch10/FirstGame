@@ -8,7 +8,7 @@ import sys as _sys_ap; _sys_ap.path.insert(0, str(ROOT / 'tests' / 'tools' / 'as
 
 def main():
  project=loads((ROOT/'FirstGame.yyp').read_text(encoding='utf-8'))
- template=loads((ROOT/'sprites/spr_fg_coin_idle/spr_fg_coin_idle.yy').read_text(encoding='utf-8'))
+ template=loads((ROOT/'sprites/spr_elem_pickup_mask/spr_elem_pickup_mask.yy').read_text(encoding='utf-8'))
  frames=AP.SWORDSMAN_V3/'frames'
  directions=['right','up_right','up','up_left','left','down_left','down','down_right']
  actions=['idle','turn','walk','run','attack1','attack2','attack3','jump','fall','dive','landing','dodge','slide','hurt','death']

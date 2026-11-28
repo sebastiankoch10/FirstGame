@@ -38,7 +38,7 @@
   "resourceVersion":"2.0",
   "sequence":{
     "$GMSequence":"v1",
-    "%Name":"spr_fg_coin_idle",
+    "%Name":"spr_lv_en_construct_death_down_left",
     "autoRecord":true,
     "backdropHeight":768,
     "backdropImageOpacity":0.5,

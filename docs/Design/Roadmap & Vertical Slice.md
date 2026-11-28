@@ -106,7 +106,7 @@ Soll und Begründungen stehen in den Fachdokumenten ([[Progression & Builds]], [
 | Weltverlauf Wald | Prototyp vom 27.11. umgesetzt und getestet (Suite `world`, 74 Prüfungen) | bleibt; der Miniboss in Minute 25 wird eingebunden |
 | Boss-Zeitplan | je Level in `level_definitions` (`boss_times`); Minibosse in Minute 1 und 3; nur zwei Miniboss-Arten (Waldwächter, Runenwächter) mit einfacher Rotation | Zeitplan neu für alle Level, dritter Miniboss nötig |
 | Bossattacken | alle Gefahren auf `bv2` mit einer Uhr je Boss; Schwenkstrahlen (`bc_sweep`) liegen auf dem Weltpunkt, an dem sie angelegt wurden | Ursprung an den Bosskörper binden |
-| Münzen | sind die XP des Runs (`global.coins`), keine Währung; eine je Gegner; Culling und Magnet vorhanden | Partikel tragen XP und Element |
+| Münzen | sind die XP des Runs (`global.xp`), keine Währung; eine je Gegner; Culling und Magnet vorhanden | Partikel tragen XP und Element |
 | Gegnertod | Todeseffekte aus `fx_world` (27.11.), für alle Gegner ähnlich | Zerfall je Körperform und Element |
 | Talente | 9 allgemeine und 8 je Klasse im 3×4-Raster; dauerhaft je Klasse (`firstgame_talents.ini`); keine Knotengrößen, keine Elemente | große Knoten und Elementarstand ergänzen |
 | Auto-Hits | Zeitachsen (`attack_timeline`), Werte über `talent_stat` | Elementarversionen hängen sich an diese Hooks |

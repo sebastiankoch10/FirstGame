@@ -6,7 +6,7 @@ from gms_helpers.gm_json import loads,dumps
 ROOT=Path(__file__).resolve().parents[2]
 import sys as _sys_ap; _sys_ap.path.insert(0, str(ROOT / 'tests' / 'tools' / 'assets')); import art_paths as AP  # noqa: E402
 def main():
- project=loads((ROOT/'FirstGame.yyp').read_text(encoding='utf-8'));template=loads((ROOT/'sprites/spr_fg_coin_idle/spr_fg_coin_idle.yy').read_text());manifest=[]
+ project=loads((ROOT/'FirstGame.yyp').read_text(encoding='utf-8'));template=loads((ROOT/'sprites/spr_elem_pickup_mask/spr_elem_pickup_mask.yy').read_text());manifest=[]
  for family in ['twins','swamp']:
   for i in range(1,10):assert (ROOT/f'sounds/sfx_fg_{family}_{i}/sfx_fg_{family}_{i}.yy').is_file(),'Run compose_boss_v2.py first'
  folder_path='folders/Sprites/Boss_System_2.yy'

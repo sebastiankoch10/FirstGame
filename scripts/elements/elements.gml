@@ -1,7 +1,7 @@
 /// Elements (user order 28.11.2026): the elemental particles that replaced the coins. One pickup gives run experience
 /// exactly as the coin did AND counts permanently for its element. The counters are no general currency: they only
 /// buy elemental versions of large talent nodes (scripts/talents). Design: docs/Design/Progression & Builds.md,
-/// section "Elementarsystem". The pickup object keeps its technical name ObjectCoin (culling, magnet, telemetry).
+/// section "Elementarsystem". The pickup object keeps its technical name ObjectElementParticle (culling, magnet, telemetry).
 /// Index order = tests/tools/art/build_elements.py (sprites spr_elem_<id>, spr_elem_<id>_big) and the save file keys.
 #macro ELEMENT_COUNT 7
 function element_definitions() {
@@ -124,16 +124,16 @@ function element_boss_elements(_boss_id) {
     return out;
 }
 /// Turn a pickup instance into a particle of an element. _xp is the run experience it gives (the old coin value).
-function element_coin_setup(_c,_el,_big=false,_value=1,_xp=1) {
-    _c.element=clamp(_el,0,ELEMENT_COUNT-1);_c.elem_big=_big;_c.elem_value=_value;_c.coin_value=_xp;
+function element_particle_setup(_c,_el,_big=false,_value=1,_xp=1) {
+    _c.element=clamp(_el,0,ELEMENT_COUNT-1);_c.elem_big=_big;_c.elem_value=_value;_c.xp_value=_xp;
     var spr=element_sprite(_c.element,_big);
     // start frame from a running counter (instance ids are references, no arithmetic on them): neighbours do not pulse in step
     var st=element_state();st.spawn_n=(st.spawn_n+1) mod 6;
     if(spr>=0){_c.sprite_index=spr;_c.image_index=st.spawn_n;_c.image_speed=1.4;}
 }
 function element_drop(_x,_y,_el=-1,_big=false,_value=1,_xp=1) {
-    var c=instance_create_layer(_x,_y,"Instances",ObjectCoin);
-    element_coin_setup(c,_el<0 ? element_roll() : _el,_big,_value,_xp);
+    var c=instance_create_layer(_x,_y,"Instances",ObjectElementParticle);
+    element_particle_setup(c,_el<0 ? element_roll() : _el,_big,_value,_xp);
     return c;
 }
 /// A defeated boss bursts into large particles that fly out and settle around it (collected like every particle).

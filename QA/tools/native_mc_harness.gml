@@ -102,7 +102,7 @@ function qa_bot_step(_policy) {
     }
     var goal_x=pl.x+lengthdir_x(180,global.qa_bot_direction),goal_y=pl.y+lengthdir_y(180,global.qa_bot_direction);
     var coin=noone,coin_best=1000000;
-    for(var i=0;i<instance_number(ObjectCoin);i++){var c=instance_find(ObjectCoin,i);if(!qa_visible_point(c.x,c.y))continue;var d=point_distance(pl.x,pl.y,c.x,c.y);if(d<coin_best){coin=c;coin_best=d;}}
+    for(var i=0;i<instance_number(ObjectElementParticle);i++){var c=instance_find(ObjectElementParticle,i);if(!qa_visible_point(c.x,c.y))continue;var d=point_distance(pl.x,pl.y,c.x,c.y);if(d<coin_best){coin=c;coin_best=d;}}
     if(instance_exists(coin)){goal_x=coin.x;goal_y=coin.y;}
     // Visible rewards are goals just like a human-readable chest/orb marker.
     for(var t=0;t<2;t++){var obj=t==0 ? ObjectMagnetOrb : ObjectChest;for(var i=0;i<instance_number(obj);i++){var item=instance_find(obj,i);if(qa_visible_point(item.x,item.y) && point_distance(pl.x,pl.y,item.x,item.y)<350){goal_x=item.x;goal_y=item.y;}}}
@@ -194,7 +194,7 @@ function qa_world_tick() {
     with(ObjectMonster)event_perform(ev_step,0);
     with(ObjectBossMonster)event_perform(ev_step,0);
     with(ObjectFireball)event_perform(ev_step,0);with(ObjectIceball)event_perform(ev_step,0);with(ObjectLightningball)event_perform(ev_step,0);with(ObjectSwordHitbox)event_perform(ev_step,0);
-    with(ObjectCoin)event_perform(ev_step,0);with(ObjectChest)event_perform(ev_step,0);with(ObjectMagnetOrb)event_perform(ev_step,0);with(ObjectSkeletonRemains)event_perform(ev_step,0);
+    with(ObjectElementParticle)event_perform(ev_step,0);with(ObjectChest)event_perform(ev_step,0);with(ObjectMagnetOrb)event_perform(ev_step,0);with(ObjectSkeletonRemains)event_perform(ev_step,0);
     qa_dispatch_collisions();qa_resolve_choice();global.qa_ticks++;global.qa_min_hp=min(global.qa_min_hp,ObjectPlayer.hp);
     qa_track_boss();qa_metrics_tick(1/60);qa_sample_stage();global.qa_inside_tick=false;
 }
@@ -215,7 +215,7 @@ function qa_dispatch_collisions() {
     // place_meeting/instance_place_list use the exact GameMaker sprite masks.
     // Skeleton's wider43px sword window is already dispatched by its real Step.
     with(ObjectPlayer){var types=[ObjectMonster,ObjectBossMonster];for(var t=0;t<2;t++)for(var i=0;i<instance_number(types[t]);i++){var e=instance_find(types[t],i);if(place_meeting(x,y,e))player_contact(id,e);}}
-    with(ObjectCoin)if(place_meeting(x,y,ObjectPlayer))event_perform(ev_collision,ObjectPlayer);
+    with(ObjectElementParticle)if(place_meeting(x,y,ObjectPlayer))event_perform(ev_collision,ObjectPlayer);
     with(ObjectMagnetOrb)if(place_meeting(x,y,ObjectPlayer))magnet_collect(id,ObjectPlayer,true);
     // Projectile monster Collision files are unregistered legacy orphans. Actual
     // production projectile Steps perform their own swept hit tests above.
@@ -226,20 +226,20 @@ function qa_track_boss() {
     if(array_length(global.qa_bosses)>0){var entry=global.qa_bosses[array_length(global.qa_bosses)-1];if(entry.ended<0){if(instance_exists(global.qa_seen_boss)){entry.hp_remaining=global.qa_seen_boss.hp;if(entry.hp_remaining<=0){entry.ended=global.round_seconds;entry.defeated=true;}}else {entry.ended=global.round_seconds;entry.defeated=true;}}}
 }
 function qa_state_hash() {
-    var pl=ObjectPlayer,s={ticks:global.qa_ticks,x:pl.x,y:pl.y,hp:pl.hp,level:global.current_level,xp:global.coin_xp_earned,coins:global.coins,kills:global.run_kills,bosses:global.run_boss_kills,
+    var pl=ObjectPlayer,s={ticks:global.qa_ticks,x:pl.x,y:pl.y,hp:pl.hp,level:global.current_level,xp:global.xp_earned,coins:global.xp,kills:global.run_kills,bosses:global.run_boss_kills,
         motion:pl.motion_state,jump_time:pl.jump_time,dodge_timer:pl.dodge_timer,dodge_cooldown:pl.dodge_cooldown,mobility_cooldown:pl.mobility_cooldown,
         weapon_cooldown:pl.weapon_cooldown,class_pending:pl.class_pending,class_combo:pl.class_combo_index,sword_clock:pl.sword_combo_clock,bot_rng:global.qa_bot_rng,
         choice_rng:global.choice_rng,boss_rng:global.boss_rng,active:global.active_spells,passive:global.passive_spells,offers:global.qa_choices,
         class_effects:global.class_effects,spell_fields:global.spell_fields,hostile_bullets:global.hostile_bullets,bv2_hazards:global.bv2_hazards,enemies:[],coins_pos:[],shots:[]};
     var types=[ObjectMonster,ObjectBossMonster];for(var t=0;t<2;t++)for(var i=0;i<instance_number(types[t]);i++){var e=instance_find(types[t],i);array_push(s.enemies,{t:t,x:e.x,y:e.y,hp:e.hp,slow:e.slow_time,burn:e.burn_time});}
-    for(var i=0;i<instance_number(ObjectCoin);i++){var c=instance_find(ObjectCoin,i);array_push(s.coins_pos,[c.x,c.y,c.magnetized]);}
+    for(var i=0;i<instance_number(ObjectElementParticle);i++){var c=instance_find(ObjectElementParticle,i);array_push(s.coins_pos,[c.x,c.y,c.magnetized]);}
     var kinds=[ObjectFireball,ObjectIceball,ObjectLightningball];for(var t=0;t<3;t++)for(var i=0;i<instance_number(kinds[t]);i++){var p=instance_find(kinds[t],i);array_push(s.shots,[t,p.x,p.y,p.lifetime]);}
     return md5_string_utf8(json_stringify(s));
 }
 function qa_export(_complete,_reason) {
     var row={run_id:global.qa_phase+"-"+global.qa_class+"-"+string(global.qa_seed)+"-"+global.qa_persona,seed:global.qa_seed,class_name:global.qa_class,persona:global.qa_persona,
         completed:_complete,end_reason:_reason,simulation_version:"native-fixed60-v2",policy_version:global.qa_policy_version,ticks:global.qa_ticks,seconds:global.round_seconds,level:global.current_level,kills:global.run_kills,bosses_defeated:global.run_boss_kills,
-        hp:ObjectPlayer.hp,max_hp:ObjectPlayer.max_hp,min_hp:global.qa_min_hp,xp_earned:global.coin_xp_earned,coins:global.coins,active:global.active_spells,passive:global.passive_spells,
+        hp:ObjectPlayer.hp,max_hp:ObjectPlayer.max_hp,min_hp:global.qa_min_hp,xp_earned:global.xp_earned,coins:global.xp,active:global.active_spells,passive:global.passive_spells,
         offers_choices:global.qa_choices,boss_encounters:global.qa_bosses,run_stats:global.run_spell_stats,progression_samples:global.progression_samples,timecourse:global.qa_timecourse,
         metrics:qa_metrics_export(),state_hash:qa_state_hash(),talent_ranks:variable_global_exists("talent_ranks") ? global.talent_ranks : {},talent_earned:variable_global_exists("talent_earned") ? global.talent_earned : 0,
         equipment_found:variable_global_exists("equipment_found") ? global.equipment_found : 0,equipment_stats:variable_global_exists("equipment_cache") ? global.equipment_cache : {},batch_size:global.qa_batch,logical_hz:60,native_room_speed:room_speed,
@@ -277,8 +277,8 @@ function qa_fixture_step() {
         var boss_dot_loss=10000-status_boss.hp,status_left=status_boss.slow_time+status_boss.shock_time+status_boss.burn_time;with(status_boss)instance_destroy();boss_system_reset();
         var e=population_spawn_enemy(pl.x+27,pl.y);e.hp=10000;e.max_hp=e.hp;e.skeleton_attacking=true;e.skeleton_attack_time=.20;
         var before=pl.hp;with(e)event_perform(ev_step,0);var contact=pl.hp<before;
-        var coin=instance_create_layer(pl.x,pl.y-18,"Instances",ObjectCoin),xp=global.coin_xp_earned;
-        qa_dispatch_collisions();var mask_coin=global.coin_xp_earned==xp+1;
+        var coin=instance_create_layer(pl.x,pl.y-18,"Instances",ObjectElementParticle),xp=global.xp_earned;
+        qa_dispatch_collisions();var mask_coin=global.xp_earned==xp+1;
         var scenery_pass=false;
         if(array_length(global.master_collision_props)>0){var prop=global.master_collision_props[0];scenery_pass=scenery_point_blocked(prop.x+(prop.master_prop==9 ? 70*prop.image_xscale : 0),prop.y-6*prop.image_yscale,0);}
         global.qa_fixture_report={contact_hp_loss:before-pl.hp,contact_pass:contact,coin_mask_pass:mask_coin,player_mask:[pl.bbox_left-pl.x,pl.bbox_top-pl.y,pl.bbox_right-pl.x,pl.bbox_bottom-pl.y],

@@ -8,14 +8,14 @@ function reset_round()
     global.run_token=variable_global_exists("run_token") ? global.run_token+1 : 1;
     global.magnet_sequence=0;global.magnet_metrics={activations:0,collision_activations:0,swept_activations:0,marked:0,collected:0,xp:0};
     global.run_kills=0;global.run_boss_kills=0;global.progression_samples=[];global.progression_sample_index=0;
-    global.coin_xp_earned=0;global.damage_labels=[];global.impact_fx=[];
+    global.xp_earned=0;global.damage_labels=[];global.impact_fx=[];
     global.sword_combo_metrics={chains:0,swings:0,finishers:0};
     spell_v2_init();global.class_effects=[];global.choice_rng=irandom(1000000000)+1;global.next_levelup_time=0;
     talent_reset_run();element_reset_run();equipment_reset_run();spell_vfx_reset();fxp_reset();atmos_reset();fx_world_reset();global.fxs={bursts:0};fx_init();global.fx.shocks=[];global.fx.heats=[];
     with(ObjectSkeletonRemains)instance_destroy();
     global.choice_mouse_armed=false;global.choice_open=false;
-    instance_activate_object(ObjectMagnetOrb);instance_activate_object(ObjectCoin);
-    with(ObjectMagnetOrb)instance_destroy();with(ObjectCoin)instance_destroy();
+    instance_activate_object(ObjectMagnetOrb);instance_activate_object(ObjectElementParticle);
+    with(ObjectMagnetOrb)instance_destroy();with(ObjectElementParticle)instance_destroy();
     global.round_seconds=0;
     boss_system_reset();dwp_reset();
     global.settings_active=false;
@@ -24,8 +24,8 @@ function reset_round()
     global.active_spells = [];
     global.passive_spells = [];
     global.hotbar = array_create(6, undefined);
-    global.coins = 0;
-    global.coins_needed = progression_cost(1);
+    global.xp = 0;
+    global.xp_needed = progression_cost(1);
     global.minimap_visible=true;weather_init();
     global.chain_segments=[];global.light_pulses=[];
     global.population_metrics={alive:0,nearby:0,visible:0,minimum:18,cap:180,refill_ms:0};
@@ -118,7 +118,7 @@ function reset_round()
 
     with (ObjectMonster) instance_destroy();
     with (ObjectBossMonster) instance_destroy();
-    with (ObjectCoin) instance_destroy();
+    with (ObjectElementParticle) instance_destroy();
     with (ObjectFireball) instance_destroy();
     with (ObjectIceball) instance_destroy();
     with (ObjectLightningball) instance_destroy();

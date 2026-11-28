@@ -23,7 +23,7 @@ import run_native_harness as rnh  # noqa: E402
 
 DEFAULT_FUNCS = ['enemy_pursue', 'enemy_draw', 'enemy_reaction_step', 'scenery_resolve', 'enemy_motion_offset', 'level_enemy_step',
                  'master_skeleton_step', 'elite_step', 'elite_outline_draw', 'element_tint', 'master_shadow_draw']
-EVENTS = ('Step_0', 'Draw_0', 'Draw_64', 'Draw_73', 'Draw_77', 'Collision_ObjectMonster', 'Collision_ObjectCoin', 'Collision_ObjectPlayer')
+EVENTS = ('Step_0', 'Draw_0', 'Draw_64', 'Draw_73', 'Draw_77', 'Collision_ObjectMonster', 'Collision_ObjectPlayer')
 
 
 def instrument(project: Path, funcs: list[str]) -> None:
