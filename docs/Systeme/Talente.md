@@ -10,7 +10,7 @@ Datengetriebene Talentbäume: ein allgemeiner Baum mit 11 kleinen Knoten und je 
 ## Wichtige Dateien
 - `scripts/talents/talents.gml`:
   - `talent_config` (Punktequelle, `persistent`), `talent_definitions`
-  - Regeln: `talent_block_reason`, `talent_invest`, `talent_stat` (addiert auch die Waffen-Upgrades über `weapon_upgrade_stat`, siehe [[Klassen & Startwaffen]])
+  - Regeln: `talent_block_reason`, `talent_invest`, `talent_stat`
   - Wirkung: `talent_equipment_apply`, Oberfläche: `talent_menu_*`
   - Bots: `talent_bot_invest`
 - Klassenmechaniken in `scripts/master_combat` und `scripts/class_weapons`.

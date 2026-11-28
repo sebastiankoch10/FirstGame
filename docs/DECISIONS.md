@@ -4,6 +4,13 @@ updated: 2026-11-28
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
+## Spielgefühl, Aufräumen, neue Charaktermodelle (Nutzerauftrag 28.11.2026, dritter Auftrag des Tages)
+- **2026-11-28 · Waffenstufen entfallen vorerst (ersetzt das Waffen-Upgrade-System vom 25.11.).** Keine Karten „<Waffe> verbessern“, die Klassenwaffe bleibt auf dem Grundwert; die sechs Passiva bleiben. Grund: Entscheidung des Nutzers nach dem Spieltest; der Waffenfortschritt wird später neu entworfen (Idee: je Endboss ein Fund). Nicht ausgeglichen.
+- **2026-11-28 · Keine Zielmarken am Boden für eigene Angriffe (ersetzt die Runenmarke vom 26.11.).** Grund: Der Nutzer hielt die Marke des Sternenorbs für eine Gefahrenzone.
+- **2026-11-28 · HUD unten: sechs Plätze in einer Reihe mittig, ohne Beschriftung; keine Ausrüstungsleiste.** Grund: Nutzerauftrag. Die Ausrüstung steht im Reiter des Pausemenüs.
+- **2026-11-28 · Obergrenze für Berührungsschaden normaler Gegner: 35 % des maximalen Lebens je 0,5 s (Agent, ungetestete Designwerte).** Keine Unverwundbarkeit nach Treffern (Wunsch des Nutzers); Bosse und Gefahren der Welt sind ausgenommen. Grund: In einer Gruppe war die Figur in einem Bild tot.
+- **2026-11-28 · Ausweichrolle 1,1 s statt 1,5 s Abklingzeit, Landepause 0,2 s statt 0,35 s, Sturz zwischen 20 % und 85 % des Sprungs statt 0,08 s am Scheitel (Agent, ungetestete Designwerte nach den Vorschlägen im Auftrag).** Weiten und Höhen bleiben. Die Rolle zeigt Nachbilder und Tempolinien statt eines grauen Strichs.
+
 ## Nach dem ersten Spieltest (Nutzerauftrag 28.11.2026)
 - **2026-11-28 · Alle drei aktiven Fähigkeiten lösen automatisch aus.** Ersetzt „per Taste (Q / E / F)“ vom selben Tag. Grund: Entscheidung des Nutzers nach dem ersten Spieltest („QEF habe ich keinen Bock zu drücken“).
 - **2026-11-28 · Trefferhöhen entfallen (ersetzt Leitbild G4 in der Fassung vom 22.11.).** Jede Attacke trifft. Schutz geben nur die Ausweichrolle und der Beginn eines Slides (0,16 s, ungetesteter Designwert). Grund: Entscheidung des Nutzers; die Höhen machten Treffer unverständlich.

@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, klassen]
-updated: 2026-11-25
+updated: 2026-11-28
 status: verbindlich (Fachgebiet Spielerklassen)
 ---
 # Klassen
@@ -52,7 +52,7 @@ Rang 2 unter [[Leitbild]]. Technischer Ist-Stand: [[Klassen & Startwaffen]], [[C
 
 ### Visuelle Waffenentwicklung
 - **Ist:** drei visuelle Stufen ab Spielerstufe 1, 34 und 68, gleich für alle Klassen (`sword_visual_tier`). Sie sind bewusst ohne Schadenswirkung (Auftrag 22.11.).
-- **Seit 25.11. umgesetzt:** Die visuelle Stufe folgt dem tatsächlichen Fortschritt der Waffe, also den Waffen-Upgrades (Stufe 2 und 4, `weapon_visual_tier`). Details: [[Progression & Builds]].
+- **Seit 28.11.:** Die Waffenstufen sind vorerst entfernt (Nutzerentscheidung); die Waffe zeigt immer die erste Optikstufe (`weapon_visual_tier`). Kommt ein neuer Waffenfortschritt, folgt die Optik wieder ihm. Details: [[Progression & Builds]].
   - Die Regeln der visuellen Progression gelten auch für Klassenwaffen.
 
 ### Checkliste für eine neue Klasse
@@ -108,5 +108,5 @@ Abnahme nach [[Qualitätsstandard]]:
 
 ## 4. Offene Entscheidungen
 1. ~~Klassennamen~~: entschieden am 25.11.: Schwertmeister, Arkanistin, Waldläufer (im Spiel umgesetzt).
-2. ~~Waffen-Upgrade-System~~: entschieden und umgesetzt am 25.11. (Karten in der Level-up-Auswahl).
+2. **Waffenfortschritt:** Die Karten vom 25.11. sind seit 28.11. entfernt. Offen ist das neue System (Idee des Nutzers: je Endboss ein Fund, der den Auto-Hit erweitert).
 3. ~~Umhang-Slot / neue Ausrüstungsplätze~~: entfällt am 26.11. abends. Umhänge gehören zur Figur, Rüstung ist unsichtbar ([[Visuelles Leitbild & Animation]] 5.5a).

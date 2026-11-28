@@ -77,7 +77,6 @@ Agenten lesen Urteile und Kommentare beim nächsten Auftrag automatisch ein. Ver
 | `level` | Spielerlevel überschreiben, sonst `boss_test_preset(minute)` |
 | `spells` [{id, level}], `spells_replace` | Zauber über `boss_test_add_skill` (echte Zauberliste) |
 | `talents` [{id, rank}], `talent_points` | Talente über `talent_grant` und `talent_invest` (echte Regeln) |
-| `weapon_upgrades` | Waffen-Upgrades über `weapon_upgrade_take` |
 | `gear` (Seltenheit 0–3), `gear_items`, `backpack` | Ausrüstung über `equipment_generate` und `equipment_equip` |
 | `enemies` (`none`, `normal`), `enemy_pack` {count, radius} | Gegner über `population_spawn_enemy` |
 | `invulnerable`, `hp`, `boss_hp`, `boss_offset`, `arena` | Ausgangslage |

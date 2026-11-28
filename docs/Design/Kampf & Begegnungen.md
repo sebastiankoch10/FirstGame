@@ -31,9 +31,9 @@ Der Spieler soll sich regelmäßig fragen:
 | Werkzeug | Ist (25.11.) | Soll |
 |---|---|---|
 | Laufen | Schwertkämpfer ca. 192, Zaubermeisterin 168, Waldläufer 252 px/s; freie Bewegung, Maussteuerung optional | Sichtbare Beschleunigung und Abbremsung **nur in der Darstellung**. Die Steuerung bleibt direkt (kein Rutschen, keine Eingabeverzögerung). |
-| Sprung (Leertaste) | 0,66 s, Höhe nur visuell; schützt seit 28.11. vor keiner Attacke (überspringt weiter die Berührung normaler Gegner) | Werkzeug zur Positionierung mit begrenzter Weite, keine Endlosketten. Visuell: Vorbereitung, Flug, Landung (siehe [[Visuelles Leitbild & Animation]]). |
-| Slide | nur durch zweite Eingabe im Zeitfenster; seit 28.11. zu Beginn 0,16 s unverwundbar (ungetesteter Designwert), unterläuft nichts mehr | nie automatisch nach einem Sprung |
-| Ausweichrolle (Strg) | 1,5 s Abklingzeit, während der Rolle (0,16 s) unverwundbar | Zusammen mit dem Slide-Beginn der einzige Schutz, klar begrenzt. |
+| Sprung (Leertaste) | 0,66 s, Höhe nur visuell; schützt seit 28.11. vor keiner Attacke (überspringt weiter die Berührung normaler Gegner). Nach der Landung 0,2 s Pause bis zum nächsten Sprung (bis 28.11.: 0,35 s) | Werkzeug zur Positionierung mit begrenzter Weite, keine Endlosketten. Visuell: Vorbereitung, Flug, Landung (siehe [[Visuelles Leitbild & Animation]]). |
+| Slide | nur durch eine zweite Eingabe im Sprung: zwischen 20 % und 85 % der Sprungdauer (bis 28.11.: 0,08 s am Scheitel). Eine Eingabe außerhalb kostet nichts. Zu Beginn 0,16 s unverwundbar (ungetesteter Designwert), unterläuft nichts mehr | nie automatisch nach einem Sprung |
+| Ausweichrolle (Strg) | 1,1 s Abklingzeit (bis 28.11.: 1,5 s), während der Rolle (0,16 s) unverwundbar; Weite unverändert. Bild: Die Figur schnellt nach vorn und hinterlässt Nachbilder, verbunden durch Tempolinien | Zusammen mit dem Slide-Beginn der einzige Schutz, klar begrenzt. |
 | Automatische Angriffe | laufen in allen zulässigen Bewegungszuständen | Angriffe sperren die Bewegung nie. |
 
 **Treffer und Schutz** (G4, Nutzerentscheidung 28.11. nach dem ersten Spieltest; ersetzt die Trefferhöhen `ground` / `high` / `all`):
@@ -42,6 +42,7 @@ Der Spieler soll sich regelmäßig fragen:
 - **Fliegende Geschosse** (Orbs, Salven, Windgeschosse): treffen, sobald sie den sichtbaren Körper berühren (von den Füßen bis zum Kopf). Im Sprung reicht dieser Körper vom Boden bis zum angehobenen Kopf: Springen weicht nichts aus.
 - **Schutz:** nur die Ausweichrolle (ganze Rolle) und der Beginn eines Slides, jeweils wenige Frames.
 - **Berührung normaler Gegner:** unverändert, eine Figur in der Luft, im Slide oder in der Rolle wird nicht berührt (offene Frage an den Nutzer, [[Roadmap & Vertical Slice]] 6, „Offene Fragen“).
+- **Kein Sofort-Tod in der Gruppe (Nutzerauftrag 28.11.):** Die Berührungen normaler Gegner zusammen nehmen je 0,5 s höchstens 35 % des maximalen Lebens (`loot_config().contact_burst_*`, ungetestete Designwerte). Es gibt weiter keine Unverwundbarkeit nach einem Treffer; wer in der Gruppe stehen bleibt, stirbt in gut einer Sekunde. Attacken von Bossen und Gefahren der Welt sind nicht begrenzt.
 - Im Code bleibt der Wert `height` an den Gefahren nur als Hinweis für die Darstellung (flacher oder hoher Effekt).
 
 ## 3. Kiting und Distanz
@@ -145,7 +146,7 @@ Diese Einteilung ist eine Richtlinie, keine starre Regel. Entscheidend sind Abwe
    Später kürzere Warnzeiten sind erlaubt, solange sie lesbar bleiben.
 7. **Gegnerwarnung und Spielereffekt haben verschiedene Formsprachen.**
    - ~~Getönte Fläche mit Füll-Countdown ist ausschließlich Gegnern, Eliten, Minibossen, Bossen und Levelgefahren vorbehalten.~~ Seit 27.11.: Vorzeichen in der Trefferform (0) sind ausschließlich Gegnern, Eliten, Minibossen, Bossen und Levelgefahren vorbehalten.
-   - Eigene Fähigkeiten zeigen nie solche Warnungen (seit 26.11.: Kegelwarnung des Magierbogens entfernt). Zielhilfen sind `vfx_player_target_mark`: dünne, drehende Runenstriche in Spielerfarbe, ohne Füllung und ohne Countdown, etwa für Sternenorb und Pfeilhagel.
+   - Eigene Fähigkeiten zeigen nie solche Warnungen (seit 26.11.: Kegelwarnung des Magierbogens entfernt). Seit 28.11. gibt es auch keine Zielhilfen am Boden mehr (Nutzerauftrag: Die Runenmarke von Sternenorb und Pfeilhagel sah wie eine Gefahrenzone aus); Geschoss, Treffer und Einschlag bleiben.
 8. **Mehrphasige Angriffe** (Phase 2A): Anticipation → Energy Gathering → Shape Formation → Commitment → Execution/Impact → Recovery/Dissipation.
    - **Zuordnung auf der Warnuhr:** Sammeln am Ursprung (`vfx_charge`: Partikel strömen zum Maul bzw. zur Hand, der Kern wächst, das Licht steigt), Formbildung ~~mit Füll-Countdown~~ durch die Vorzeichen selbst (seit 27.11., 0), Commitment in den letzten 25 %, Einschlag bei 100 % mit Lichtimpuls.
    - Nicht jede Fähigkeit braucht alle Phasen. Schnelle physische Angriffe (Biss, Hieb, Schweif) bleiben direkt und werden über den Körper angekündigt.

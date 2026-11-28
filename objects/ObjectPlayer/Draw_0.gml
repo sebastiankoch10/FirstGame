@@ -27,8 +27,9 @@ if (motion_state == player_motion_state.rising) {
     if(!player_authored_actor(visual_actor)) draw_xscale *= 1.18;
     if(!player_authored_actor(visual_actor)) draw_yscale *= 0.65;
     motion_direction = dodge_timer>0 ? dodge_direction : slide_direction;
-    trail_length = 28;
+    trail_length = dodge_timer>0 ? 0 : 28; // the dodge roll has its own dash look (fx_dash_draw)
 }
+fx_dash_draw(id);
 
 if (trail_length > 0) {
     draw_set_alpha(0.45);

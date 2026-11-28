@@ -60,7 +60,7 @@ function qr_states_choices(){
     global.coins=global.coins_needed;global.next_levelup_time=0;qr_controller_production();
     bt_check(global.current_level==2 && global.levelup_active && global.game_paused,"Actual earned XP triggers level-up and pauses");
     var options=global.spell_options;qr_input();qr_controller_production();var ui=spell_ui_layout();global.qr_gui_x=ui.x+20;global.qr_gui_y=ui.y+20;global.qr_mouse_down=true;global.qr_mouse_clicked=true;qr_controller_production();
-    bt_check(!global.game_paused && !global.levelup_active && (options[0].id==-2 ? weapon_upgrade_level()==1 : spell_level(options[0].id)==1),"Actual choice-card click learns only the selected offered skill and resumes");
+    bt_check(!global.game_paused && !global.levelup_active && spell_level(options[0].id)==1,"Actual choice-card click learns only the selected offered skill and resumes");
     bt_check(pl.menu_input_guard==1 && !pl.mouse_move_armed,"Choice confirmation restores movement input guard");
     for(var k=0;k<3;k++){
         global.selected_character=["Sword","Mage","Ranger"][k];reset_round();qr_input();
@@ -91,10 +91,10 @@ function qr_controller_tick(){
         apply_passives(ObjectPlayer);var b=boss_spawn("storm_warden");b.hp=b.max_hp*.7;
         display_set_gui_size(1280,720);
     }
-    if(global.qr_frame==11){var ui=hud_layout();global.qr_gui_x=ui.slots_x+10;global.qr_gui_y=ui.active_y+10;}
+    if(global.qr_frame==11){var ui=hud_layout();global.qr_gui_x=ui.active_x+10;global.qr_gui_y=ui.y+10;}
     if(global.qr_frame==13){spell_choices_v2("levelup");global.selected_spell_index=0;}
     if(global.qr_frame==15)display_set_gui_size(800,600);
-    if(global.qr_frame==17){global.game_paused=false;global.levelup_active=false;var ui=hud_layout();global.qr_gui_x=ui.slots_x+10;global.qr_gui_y=ui.passive_y+10;}
+    if(global.qr_frame==17){global.game_paused=false;global.levelup_active=false;var ui=hud_layout();global.qr_gui_x=ui.passive_x+10;global.qr_gui_y=ui.y+10;}
     if(global.qr_frame==20){display_set_gui_size(1280,720);bt_visual_tick(460);}
     if(global.qr_frame>=21 && global.qr_frame<=101)bt_visual_tick(440+global.qr_frame);
     if(global.qr_frame>=102){var r={passed:array_length(global.bt_failures)==0,checks:global.bt_checks,failures:global.bt_failures,metrics:global.bt_metrics,scope:"Current production functions and input-injected actual Player/Controller Steps in isolated native runner. Targeted regressions and short rendered150-enemy stress fixture; not full runs or human playtests."};show_debug_message("QA_REGRESSION_RESULT "+json_stringify(r));game_end();}

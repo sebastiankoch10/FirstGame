@@ -84,8 +84,21 @@ function player_contact(_pl,_enemy) {
         if(point_distance(_pl.x,_pl.y-10,xx,yy)>_pl.contact_radius) return false;
     } else if (point_distance(_pl.x,_pl.y-10,_enemy.x,_enemy.y-10)>(authored ? _enemy.lvl_cfg.reach : (skeleton ? 43 : _pl.contact_radius+_enemy.contact_radius))) return false;
     if(variable_instance_exists(_enemy,"contact_next") && global.round_seconds<_enemy.contact_next) return false;
-    if(!player_receive_damage(_pl,_enemy.damage)) return false;
+    // Burst cap for ordinary enemies: bosses, their attacks and hazards of the world are never capped.
+    var amount=_enemy.damage,capped=_enemy.object_index!=ObjectBossMonster;
+    if(capped){amount=min(amount,contact_burst_left(_pl));if(amount<=0)return false;}
+    if(!player_receive_damage(_pl,amount)) return false;
+    if(capped)_pl.contact_burst_left-=amount;
     _enemy.contact_next=global.round_seconds+loot_config().contact_interval;return true;
+}
+/// Damage ordinary enemies may still deal by touch in the running window. A window opens with the first touch after
+/// the last one ended and lasts loot_config().contact_burst_window seconds of round time.
+function contact_burst_left(_pl) {
+    var cfg=loot_config();
+    if(!variable_instance_exists(_pl,"contact_burst_until") || global.round_seconds>=_pl.contact_burst_until || global.round_seconds<_pl.contact_burst_until-cfg.contact_burst_window) {
+        _pl.contact_burst_until=global.round_seconds+cfg.contact_burst_window;_pl.contact_burst_left=_pl.max_hp*cfg.contact_burst_share;
+    }
+    return _pl.contact_burst_left;
 }
 /// Protection against attacks (user decision 28.11., replaces the hit heights of Leitbild G4): every attack hits,
 /// whether the figure walks, jumps or slides. Only the few invulnerable frames of the dodge roll (its whole duration)

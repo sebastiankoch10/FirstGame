@@ -90,14 +90,25 @@ function ft_controller_tick() {
             ft_check(talent_respec() && talent_rank(own)==0 && global.talent_spent==0 && global.talent_points_meta==keep_mp+keep_ms,"respec refunds the permanent points");
             talent_reset_run();ft_check(talent_rank(own)==0 && global.talent_points==keep_mp+keep_ms,"respec is saved for the next run");
             file_delete(talent_config().save_file);global.talent_persist_override=false;talent_reset_run();
-            // Weapon upgrades (cards in the level-up offer, decision 25.11.2026): level, damage hook, look tier, offer, cap.
-            weapon_upgrade_reset();var wkey=cls=="Mage" ? "mage_dmg_pct" : (cls=="Ranger" ? "ranger_dmg_pct" : "sword_dmg_pct"),w0=talent_stat(wkey);
-            ft_check(learn_spell(-2) && weapon_upgrade_level()==1 && talent_stat(wkey)>w0,"weapon upgrade card raises weapon level and damage hook");
-            ft_check(weapon_visual_tier()==1,"weapon look tier 1 at upgrade 1");learn_spell(-2);ft_check(weapon_visual_tier()==2,"weapon look tier 2 at upgrade 2");
-            var offered=false;repeat(40){spell_choices_v2("chest");for(var oi=0;oi<array_length(global.spell_options);oi++)if(global.spell_options[oi].id==-2)offered=true;global.game_paused=false;global.chest_collected=false;}
-            ft_check(offered,"weapon upgrade cards appear in the offers");
-            repeat(5)learn_spell(-2);ft_check(weapon_upgrade_level()==weapon_upgrade_max() && !learn_spell(-2),"weapon upgrades stop at level 5");
-            weapon_upgrade_reset();apply_passives(pl);
+            // Weapon levels are gone (order 28.11.): no card in the offers, the weapon look stays on tier 1.
+            var offered=false;repeat(40){spell_choices_v2("chest");for(var oi=0;oi<array_length(global.spell_options);oi++)if(global.spell_options[oi].id==-2 || global.spell_options[oi].type=="weapon")offered=true;global.game_paused=false;global.chest_collected=false;}
+            ft_check(!offered && !learn_spell(-2) && weapon_visual_tier()==1,"no weapon upgrade card in 40 offers; the weapon look stays on tier 1");
+            // A complete build (six slots at level 9) still gets an offer: the information card.
+            var keep_a=global.active_spells,keep_p=global.passive_spells,cat=spell_catalog();global.active_spells=[];global.passive_spells=[];
+            for(var ci=0;ci<array_length(cat);ci++){var cd=cat[ci];if(!cd.implemented || !spell_in_pool(cd))continue;var act=cd.type==SPELL_TYPE.ACTIVE;if(array_length(act ? global.active_spells : global.passive_spells)>=spell_slot_limit(act))continue;repeat(9)learn_spell(cd.id);}
+            spell_choices_v2("levelup");
+            ft_check(array_length(global.active_spells)==3 && array_length(global.passive_spells)==3 && array_length(global.spell_options)==1 && global.spell_options[0].type=="info","a complete build is offered the information card, never an empty choice ("+string(array_length(global.active_spells))+"/"+string(array_length(global.passive_spells))+"/"+string(array_length(global.spell_options))+")");
+            global.game_paused=false;global.levelup_active=false;global.spell_options=[];global.active_spells=keep_a;global.passive_spells=keep_p;apply_passives(pl);
+            // HUD (order 28.11.): six slots in one row in the middle of the bottom edge, nothing overlaps.
+            var hl=hud_layout(),hr=hud_health_rect(),gw=display_get_gui_width(),gh=display_get_gui_height();
+            ft_check(abs((hl.x0+hl.x1)*.5-gw*.5)<=1 && hl.y1<=gh-12-4 && hl.y1>=gh-30,"ability slots are centred just above the experience bar ("+string(hl.x0)+"-"+string(hl.x1)+" of "+string(gw)+", bottom "+string(hl.y1)+" of "+string(gh)+")");
+            ft_check(hl.passive_x-(hl.active_x+spell_slot_limit(true)*(hl.size+hl.gap)-hl.gap)>=10,"the passive group is set apart from the active group");
+            var hes=element_state(),hes_seen=[],hes_total=[];array_copy(hes_seen,0,hes.seen,0,ELEMENT_COUNT);array_copy(hes_total,0,hes.total,0,ELEMENT_COUNT);
+            for(var ei=0;ei<ELEMENT_COUNT;ei++){hes.seen[ei]=true;hes.total[ei]=987654;}
+            ft_check(element_hud_left()>hl.x1+4,"seven element counters with huge stocks stay right of the slots (left edge "+string(element_hud_left())+", slots end "+string(hl.x1)+")");
+            for(var ei=0;ei<ELEMENT_COUNT;ei++){hes.seen[ei]=hes_seen[ei];hes.total[ei]=hes_total[ei];}
+            draw_set_font(-1);
+            ft_check(hr.x0-34>hl.x1 && 96+string_width("Talentpunkte: 99  [T]")<hl.x0,"life display and talent hint stay clear of the slots");
             global.ft_stage=3;global.ft_frame=0;break;
         case 3: // equipment
             var armor0=pl.armor_flat;
@@ -426,6 +437,45 @@ function ft_controller_tick() {
             pl.motion_state=player_motion_state.falling;pl.jump_time=mcfg.jump_duration-.001;pl.jump_direction=0;pl.jump_second_used=true;movement_step(pl,1/60,false,0,0,false,false);
             ft_check(pl.motion_state==player_motion_state.grounded && abs(pl.mobility_cooldown-mcfg.landing_recovery*(1-.24))<.02,"Weiter Sprung 3: landing recovery 24% shorter ("+string(pl.mobility_cooldown)+")");
             pl.mobility_cooldown=0;global.talent_ranks={};talent_rebuild_cache();apply_passives(pl);
+            // --- order 28.11.: shorter roll cooldown and landing pause, wide dive window, afterimages of the dash, burst cap
+            ft_check(abs(mcfg.dodge_cooldown-1.1)<.001 && abs(mcfg.landing_recovery-.2)<.001,"roll cooldown 1.1 s and landing pause 0.2 s");
+            var dive_at=function(_pl,_share,_early) {
+                var c=movement_config(),sx=_pl.x,sy=_pl.y,guard=0;
+                _pl.motion_state=player_motion_state.grounded;_pl.jump_height=0;_pl.jump_time=0;_pl.mobility_cooldown=0;_pl.dodge_timer=0;_pl.boss_root_time=0;
+                movement_step(_pl,1/60,true,0,_pl.moveSpeed,true,false);
+                if(_early)movement_step(_pl,1/60,true,0,_pl.moveSpeed,true,false); // a press right after take-off must not use up the dive
+                while(_pl.jump_time<c.jump_duration*_share && guard<80){movement_step(_pl,1/60,true,0,_pl.moveSpeed,false,false);guard++;}
+                movement_step(_pl,1/60,true,0,_pl.moveSpeed,true,false);
+                var dived=_pl.motion_state==player_motion_state.diving;
+                _pl.x=sx;_pl.y=sy;_pl.motion_state=player_motion_state.grounded;_pl.jump_height=0;_pl.jump_time=0;_pl.dive_time=0;_pl.slide_iframe_time=0;_pl.mobility_cooldown=0;_pl.jump_second_used=false;
+                return dived;
+            };
+            ft_check(dive_at(pl,.25,false) && dive_at(pl,.5,false) && dive_at(pl,.8,false),"the dive starts at 25 %, 50 % and 80 % of the jump");
+            ft_check(!dive_at(pl,.08,false) && !dive_at(pl,.92,false),"no dive right after take-off or right before landing");
+            ft_check(dive_at(pl,.5,true),"a too early press costs nothing: the dive still starts afterwards");
+            if(variable_instance_exists(pl,"fx_draw") && is_struct(pl.fx_draw)) {
+                var gx=pl.x,gy=pl.y;pl.dodge_cooldown=0;pl.mobility_cooldown=0;fx_char_step(1/60);
+                movement_step(pl,1/60,true,0,pl.moveSpeed,false,true);
+                var ghost_max=0;for(var gf=0;gf<9;gf++){fx_char_step(1/60);ghost_max=max(ghost_max,array_length(pl.fx_dash));if(pl.dodge_timer>0)movement_step(pl,1/60,true,0,pl.moveSpeed,false,false);}
+                ft_check(ghost_max>=3 && pl.fx_dash_from.t>0 && point_distance(gx,gy,pl.x,pl.y)>60,"the roll leaves afterimages and speed lines ("+string(ghost_max)+" afterimages, "+string(round(point_distance(gx,gy,pl.x,pl.y)))+" px)");
+                repeat(40)fx_char_step(1/60);
+                ft_check(array_length(pl.fx_dash)==0 && pl.fx_dash_from.t<=0,"afterimages fade completely");
+                pl.x=gx;pl.y=gy;pl.dodge_timer=0;pl.dodge_cooldown=0;pl.mobility_cooldown=0;
+            } else ft_check(false,"the player was drawn before the dash test (fx_draw)");
+            var bc_paused=global.game_paused,bc_cfg=loot_config(),bc_t=global.round_seconds;global.game_paused=false;
+            pl.hp=pl.max_hp;pl.contact_burst_until=-1;pl.motion_state=player_motion_state.grounded;pl.dodge_timer=0;
+            var crowd=[];for(var ce=0;ce<20;ce++){var en=ft_spawn_dummy(pl.x+10,pl.y);en.damage=pl.max_hp*.1;en.skeleton_strike=true;en.hit_stun=0;array_push(crowd,en);}
+            var bc_hits=0;for(var ce=0;ce<20;ce++)if(player_contact(pl,crowd[ce]))bc_hits++;
+            var bc_lost=pl.max_hp-pl.hp;
+            ft_check(bc_hits>=3 && bc_hits<=4 && bc_lost>0 && bc_lost<=pl.max_hp*bc_cfg.contact_burst_share+.01,"a crowd of 20 touching at once takes at most 35 % of the life ("+string(bc_hits)+" hits, "+string(bc_lost)+" of "+string(pl.max_hp)+")");
+            global.round_seconds+=bc_cfg.contact_burst_window*.5;var bc_mid=0;for(var ce=0;ce<20;ce++)if(player_contact(pl,crowd[ce]))bc_mid++;
+            ft_check(bc_mid==0,"no further touch damage inside the window");
+            var bc_hp=pl.hp;player_receive_damage(pl,pl.max_hp*.2,"all");
+            ft_check(pl.hp<bc_hp,"attacks and hazards are not capped");
+            global.round_seconds+=bc_cfg.contact_burst_window*.6;pl.hp=pl.max_hp;var bc_next=0;for(var ce=0;ce<20;ce++)if(player_contact(pl,crowd[ce]))bc_next++;
+            ft_check(bc_next>=3 && pl.max_hp-pl.hp<=pl.max_hp*bc_cfg.contact_burst_share+.01,"the next window lets the crowd hit again ("+string(bc_next)+" hits)");
+            for(var ce=0;ce<20;ce++)instance_destroy(crowd[ce],false);
+            global.round_seconds=bc_t;global.game_paused=bc_paused;pl.hp=pl.max_hp;pl.contact_burst_until=-1;pv3_after_damage(pl);
             ft_check(talent_find("g_leap").tree=="general" && talent_find("g_roll").req[0][0]=="g_breath","movement talents are small nodes of the general tree");
             // --- hit rules (order 28.11.): no hit heights; flying attacks against the visible body, ground areas against the feet
             {

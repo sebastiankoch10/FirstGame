@@ -116,7 +116,7 @@ Diese Regeln gelten für alle Klassen, Gegner, Bosse und Fähigkeiten, auch kün
 | Warnfläche füllt sich vollständig radial (Auftrag 22.11., `CLASS_DRAGON_REPORT.md`) | ~~**Dezente Warnung:** voller Umriss ab 0 %, Countdown am Rand, kontrollierte Intensivierung, Aufleuchten beim Einschlag.~~ *Ersetzt am 27.11. durch G19 (Die Attacke ist die Warnung).* Normale Projektile bekommen keine Bodenwarnung. | Boss-System-2.0-Auftrag („teilweise zu präsent“), Bossphilosophie 23.11., Auftrag 25.11.; Nutzerentscheidung 27.11. |
 | Drache: „sehr viele Sprites und Animationen sind ausdrücklich gewünscht“ | **Artikulierter Körper statt immer mehr Sprites.** Mehr Frames sind nur dort erwünscht, wo sie Qualität bringen. | Auftrag 25.11. |
 | Anforderungen an Kleidung, Haare und „dieselbe Figur in jeder Animation“ nur für Zaubermeisterin und Waldläufer | **Global** (G7), auch für den Schwertkämpfer und künftige Klassen | Auftrag 25.11. |
-| Visuelle Waffenstufen nach Spielerstufe 1/34/68, bewusst getrennt vom Waffenschaden (Auftrag 22.11.) | **Bleibt vorerst.** Soll: an die echte Waffenprogression koppeln, sobald das geplante Waffen-Upgrade-System existiert. | Auftrag 25.11. (Intensität folgt tatsächlichem Fortschritt) |
+| Visuelle Waffenstufen nach Spielerstufe 1/34/68, bewusst getrennt vom Waffenschaden (Auftrag 22.11.) | **Entfällt vorerst.** Die Waffenstufen (Karten vom 25.11.) sind seit 28.11. entfernt; die Waffe zeigt ihre Grundoptik, bis der Waffenfortschritt neu entworfen ist. | Nutzerentscheidung 28.11. |
 | `TALENTS_AND_EQUIPMENT.md`: „Ausrüstung am Charakter nicht sichtbar“; Systemnotiz Spieler | **Veraltet.** Seit 24.11. ist Ausrüstung als Ebenen sichtbar. Korrigiert. | Code-Stand |
 
 ## 7. Glossar

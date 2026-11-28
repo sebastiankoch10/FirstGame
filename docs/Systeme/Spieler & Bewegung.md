@@ -12,7 +12,9 @@ Steuerung, Bewegung, Sprung, Sturz, Slide und Ausweichrolle, Treffer am Spieler,
   - Bewegung mit WASD oder Pfeiltasten, Sprung mit Leertaste, Ausweichrolle mit Strg, Maussteuerung nach Freigabe
   - Aktive Fähigkeiten lösen seit 28.11. automatisch aus, keine Tasten ([[Zauber & Passiva]])
   - Draw: Schatten, Ausrüstungsring, Sprite
-- `scripts/gameplay_polish`: `movement_config` und `movement_step` (Sprung 0,66 s, Sturz im Scheitelfenster, Slide, Ausweichrolle mit 1,5 s Abklingzeit), Lebensleiste über dem Kopf, Minimap.
+- `scripts/gameplay_polish`: `movement_config` und `movement_step` (Sprung 0,66 s, Landepause 0,2 s; Sturz durch zweiten Tastendruck zwischen 20 % und 85 % des Sprungs, `dive_from` / `dive_to`; Slide; Ausweichrolle mit 1,1 s Abklingzeit), Lebensleiste über dem Kopf, Minimap. Werte seit 28.11., ungetestet.
+- `scripts/fx_character`: `fx_dash_step` und `fx_dash_draw` (seit 28.11.): Bild der Ausweichrolle. Während der Rolle entsteht alle 0,03 s ein Nachbild der gezeichneten Figur (kühl getönt, verblasst in 0,26 s), dazu fünf Tempolinien vom Startpunkt zur Figur. Gezeichnet in `ObjectPlayer/Draw_0` vor der Figur.
+- `scripts/gameplay`: `player_contact` mit Obergrenze für Berührungsschaden normaler Gegner (`contact_burst_left`, Werte in `loot_config`, `scripts/atmosphere`): höchstens 35 % des maximalen Lebens je 0,5 s; Bosse und Gefahren sind ausgenommen.
 - `scripts/gameplay`:
   - `player_combat_init`
   - `player_receive_damage`: seit 28.11. ohne Trefferhöhen; `player_protected_from` schützt nur während der Ausweichrolle und der ersten 0,16 s eines Slides (`slide_iframe_time`, `movement_config().slide_iframes`); `player_body_hit` ist der sichtbare Körper für fliegende Geschosse (Kapsel von den Füßen bis zum Kopf, im Sprung bis zum angehobenen Kopf). Danach Rüstung, Schadensreduktion, seit 28.11. Schilde der Passiva (`pv3_absorb`), Überlebenswille

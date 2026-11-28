@@ -295,20 +295,6 @@ function equipment_panel_draw(_L) {
     else for(var k=0;k<array_length(keys) && yy<_L.eq_y+_L.eq_h-18;k++){draw_set_color(make_color_rgb(198,214,226));draw_text_transformed(G.x0,yy,equipment_stat_text(keys[k],global.equipment_cache[$ keys[k]]),.78,.78,0);yy+=17;}
 }
 function equipment_tooltip_draw(_L) {equipment_drag_draw(_L);equipment_tooltips_draw(_L);} // scripts/equipment_ui
-/// Compact HUD strip above the spell slots: equipped items with rarity frames, empty slots dimmed.
-function equipment_hud_draw(_x,_y) {
-    if(!variable_global_exists("equipment"))return;
-    var s=equipment_slots(),cell=22,spr=asset_get_index("spr_eq_icons");
-    for(var i=0;i<6;i++) {
-        var it=global.equipment[$ s[i]],xx=_x+i*(cell+3);
-        draw_set_alpha(.7);draw_set_color(make_color_rgb(12,17,25));draw_rectangle(xx,_y,xx+cell,_y+cell,false);draw_set_alpha(1);
-        draw_set_color(is_struct(it) ? equipment_rarity_color(it.rarity) : make_color_rgb(52,62,76));draw_rectangle(xx,_y,xx+cell,_y+cell,true);
-        if(is_struct(it))equipment_icon_draw(it,xx+1,_y+1,cell-2);
-        else if(sprite_exists(spr))draw_sprite_stretched_ext(spr,equipment_icon_frame(s[i]),xx+3,_y+3,cell-6,cell-6,c_black,.45);
-    }
-    if(array_length(global.equipment_backpack)>0){draw_set_color(make_color_rgb(200,214,226));draw_text_transformed(_x+6*(cell+3)+4,_y+4,"+"+string(array_length(global.equipment_backpack))+" [T]",.75,.75,0);}
-    draw_set_color(c_white);
-}
 /// Ground ring in the colour of the best equipped rarity (thicker with more pieces, short sheen every few seconds),
 /// drawn under the player. The pieces themselves are drawn on the character by scripts/equipment_visual.
 function equipment_player_aura_draw(_pl) {

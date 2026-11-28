@@ -133,7 +133,7 @@ Jeder Baustein für sich ist unscheinbar. Erst zusammen und zur selben Zeit wirk
 
 ### Grundangriffe und Progression (Phase 2B, 26.11.)
 - **Grundangriffe:**
-  - Waldläufer: physischer Pfeil (`vfx_arrow_shot`) mit Holzschaft, kleiner Stahlspitze, Naturfedern und nur einer feinen Bewegungsspur. Waffen-Upgrades fügen eine silberne Spur hinzu, keine Elementfarbe. Einschlag als Splitter und Staub (physische Palette).
+  - Waldläufer: physischer Pfeil (`vfx_arrow_shot`) mit Holzschaft, kleiner Stahlspitze, Naturfedern und nur einer feinen Bewegungsspur. Eine höhere Optikstufe der Waffe (derzeit nicht erreichbar, [[Progression & Builds]]) fügt eine silberne Spur hinzu, keine Elementfarbe. Einschlag als Splitter und Staub (physische Palette).
   - Arkanistin: Ihr Grundangriff ist mechanisch arkan, die arkane Optik ist also richtig.
   - Schwertmeister: physische Hiebe, Seltenheit nur am Rand.
 - **Mehrphasige Spielerfähigkeiten** (G9): Vorführbeispiel sind Donnersiegel und Sonnenurteil, ohne Timing-Änderung.

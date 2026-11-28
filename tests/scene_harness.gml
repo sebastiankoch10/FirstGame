@@ -67,9 +67,10 @@ function sc_cast(_t) {
 function sc_drive(_t) {
     var pl=ObjectPlayer;global.sc_move=-1;
     if(SC_SCENE=="walk") {
-        // right, diagonal, left, stop (settle), jump while walking up, stop
+        // right, diagonal, left with a dodge roll, stop (settle), jump while walking up, stop
         if(_t<60)global.sc_move=0;else if(_t<100)global.sc_move=315;else if(_t<160)global.sc_move=180;
         else if(_t>=190 && _t<240)global.sc_move=90;
+        if(_t==125)global.sc_press=vk_control;
         if(_t==192)global.sc_press=vk_space;
     } else if(SC_SCENE=="spell") {
         pl.weapon_cooldown=99999;pl.class_pending=0;sc_cast(_t);

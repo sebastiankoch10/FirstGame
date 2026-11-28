@@ -17,11 +17,11 @@ Drei Klassen mit eigener automatischer Startwaffe: Schwertmeister (`Sword`), Ark
   - Waldläufer-Kombo: 1,1,3,1,1,1,1,1,5,1,1,Hagel
   - Klasseneffekte (`class_effects_*`), seit 25.11. als Pixel-Komposite: `vfx_arc_sweep` (Bogen), `vfx_magic_circle` (Kreis), `vfx_star_orb` und `vfx_class_burst` (Sternenorb, Detonation), `vfx_arrow_fall`/`vfx_arrow_hit` (Hagel). `class_fx_sprite` wird von den Klassen nicht mehr benutzt.
   - Kombostufe → Zeitachse über `class_weapon_timeline` (Stufe, Körperdauer, Auslösezeitpunkt)
-- **Waffen-Upgrades** (seit 25.11., `weapon_upgrade_*` in `scripts/class_weapons`): 5 Stufen je Klasse (Klinge, Sternenstab, Jagdbogen), angeboten als Karten im Level-up ([[Progression & Level-up]]), unabhängig von den 6 Zauberslots. Jede Stufe addiert Werte auf die bestehenden Waffen-Hooks (Schaden in %, Reichweite, Tempo, Sternenorb, Salve), gelesen über `talent_stat` ([[Talente]]). `weapon_visual_tier` (Stufe 1/2/3 ab Upgrade 0/2/4) bestimmt das Aussehen von Hieben und Geschossen. Zurückgesetzt mit jedem Run. Werte sind neue, ungetestete Designwerte.
+- **Keine Waffenstufen (seit 28.11.):** Die Karten und `weapon_upgrade_*` sind entfernt, die Waffe bleibt auf dem Grundwert ([[Progression & Builds]]). `weapon_visual_tier` (`scripts/class_weapons`) liefert fest 1 und bleibt als Haken für einen neuen Waffenfortschritt; die Stufen 2 und 3 der Hieb- und Geschossbilder sind damit derzeit nicht erreichbar.
 - Projektile laufen über `ObjectLightningball` (Stab und Pfeil).
 
 - **Grundpfeile seit 26.11. neutral** (`vfx_arrow_shot`, `vfx_arrow_fall`, `vfx_arrow_hit`, silberne Stufen-Spur in `projectile_draw`).
-- **Spieler-Zielmarken** `vfx_player_target_mark` statt Gegner-Telegraph (Sternenorb, Hagel); die Kegelwarnung des Magierbogens ist entfernt.
+- **Keine Zielmarken am Boden (seit 28.11.):** Sternenorb und Pfeilhagel zeigen nur noch Geschoss, Treffer und Einschlag; die Kegelwarnung des Magierbogens ist seit 26.11. entfernt.
 - **Grafik-Overhaul (27.11.):** `vfx_star_orb` als durchscheinender Körper mit gegenläufigen Pixelringen, Spiralarmen und Kern (vorher flache Vollscheibe); Partikel aller Klasseneffekte über `fx_class_effect_particles` (Aufruf in `class_effects_step`), Projektilspuren `fx_projectile_trail` (Stab: Arkanfunken, Pfeil: nur ein feiner Luftstrich, G16), Speed-Lines beim Schwerthieb `fx_sword_swing` ([[Licht, Wetter & Effekte]]).
 
 - **Elementarer Waffenkern (seit 28.11.):** Die aktive Elementarversion des großen Knotens der Klasse verändert den Auto-Hit (Glut, Frost, Sturm): Tempo und Schaden über `weapon_element_apply`, Treffereffekte über `weapon_element_hit` in `apply_attack_damage`, Farbe von Hieb und Geschoss über `weapon_element_vfx`. Details: [[Elemente]].

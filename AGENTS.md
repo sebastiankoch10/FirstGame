@@ -73,7 +73,7 @@ Abgelesen aus den Skripten. Alle Builds sind isolierte Kopien unter `%LOCALAPPDA
 - **Native Tests:** Jede Suite baut eine eigene Kopie mit injiziertem Test-GML. Normalerweise über `tests/tools/qa.py` starten, siehe unten.
   - `python QA/tools/run_qa_regression.py`: 820 Prüfungen aus der Codex-Zeit (Altmodus: 18 + 18 Fähigkeiten, sechs automatische Plätze)
   - `python tests/tools/run_level_smoke.py`: 3 Level, 201 Prüfungen
-  - `python tests/tools/run_native_harness.py feature`: Talente, Ausrüstung und Effekte, 501 Prüfungen
+  - `python tests/tools/run_native_harness.py feature`: Talente, Ausrüstung und Effekte, 534 Prüfungen
   - `python tests/tools/run_native_harness.py boss`: Bossmuster, Ausweich-Orakel, Kiting und Aufholattacken, 199 Prüfungen
   - `python tests/tools/run_class_dragon_smoke.py`: Startwaffen und Kombos, 151 Prüfungen (Altmodus)
   - `python tests/tools/run_native_harness.py world`: Weltverlauf des Walds (offene Phase, schließender Wald, Dornen, Tempelhof, Endboss, Level-Ende), 89 Prüfungen

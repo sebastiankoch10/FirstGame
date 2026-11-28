@@ -88,7 +88,6 @@ function apply_attack_damage(_target, _amount, _source, _sid=0) {
 function spell_values(_sid,_level){return spell_v2_values(_sid,_level);}
 
 function learn_spell(_sid) {
-    if (_sid == -2) return weapon_upgrade_take();   // weapon upgrade card
     var d = GetSpellData(_sid);
     if (!is_struct(d)) return false;
     var active = d.type == SPELL_TYPE.ACTIVE;

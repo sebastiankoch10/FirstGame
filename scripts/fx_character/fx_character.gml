@@ -83,6 +83,50 @@ function fx_flash_tick(_pl,_dt) {
     if(hf>_pl.fx_flash_prev+.01 && _pl.fx_flash_cd<=0){_pl.fx_flash_left=.12;_pl.fx_flash_cd=.4;}
     _pl.fx_flash_prev=hf;
 }
+// ---------------- Dash look of the dodge roll (order 28.11.) ----------------
+/// The figure shoots forward and leaves afterimages of itself, tied together by speed lines. The afterimages are
+/// flat, pale blue silhouettes of the drawn frame (equipment layers included); they stay where they were taken and
+/// fade. Flat colour instead of a tint: tinted copies of a colourful figure overlap into a muddy smear.
+#macro FX_DASH_GAP .055
+#macro FX_DASH_LIFE .3
+function fx_dash_step(_pl,_dt,_dodge) {
+    if(!variable_instance_exists(_pl,"fx_dash")){_pl.fx_dash=[];_pl.fx_dash_wait=0;_pl.fx_dash_from={x:_pl.x,y:_pl.y,t:0,dir:0};}
+    var g=_pl.fx_dash;
+    for(var i=array_length(g)-1;i>=0;i--){g[i].life-=_dt;if(g[i].life<=0)array_delete(g,i,1);}
+    _pl.fx_dash_from.t=max(0,_pl.fx_dash_from.t-_dt);
+    if(_dodge<=0){_pl.fx_dash_wait=0;return;}
+    if(!variable_instance_exists(_pl,"fx_draw") || !is_struct(_pl.fx_draw))return;
+    if(_pl.fx_prev.dodge<=0)_pl.fx_dash_from={x:_pl.fx_prev.x,y:_pl.fx_prev.y,t:FX_DASH_LIFE+.16,dir:_pl.dodge_direction}; // where the dash began: the speed lines start here
+    else _pl.fx_dash_from.t=FX_DASH_LIFE+.1;
+    _pl.fx_dash_wait-=_dt;
+    if(_pl.fx_dash_wait<=0 && array_length(g)<8) {
+        _pl.fx_dash_wait=FX_DASH_GAP;var d=_pl.fx_draw;
+        array_push(g,{x:_pl.x,y:_pl.y-_pl.jump_height,actor:d.actor,spr:d.spr,frame:d.frame,xs:d.xs,ys:d.ys,life:FX_DASH_LIFE});
+    }
+}
+/// Drawn in the Draw event of the player, before the figure itself.
+function fx_dash_draw(_pl) {
+    if(!variable_instance_exists(_pl,"fx_dash"))return;
+    var g=_pl.fx_dash,f=_pl.fx_dash_from,tint=make_color_rgb(150,205,255);
+    if(f.t>0) {
+        // speed lines from the start of the dash to the figure: thin, at fixed body heights, each a little shorter
+        var k=clamp(f.t/FX_DASH_LIFE,0,1),hs=[-12,-25,-37,-49,-60],len=point_distance(f.x,f.y,_pl.x,_pl.y);
+        if(len>6)for(var i=0;i<5;i++) {
+            var part=.76+.2*vfx_hash(i,7),sx=lerp(_pl.x,f.x,part),sy=lerp(_pl.y,f.y,part)+hs[i]-_pl.jump_height;
+            var ex=lerp(_pl.x,f.x,.12),ey=lerp(_pl.y,f.y,.12)+hs[i]-_pl.jump_height;
+            vfx_pixel_line(sx,sy,ex,ey,1,i mod 2==0 ? c_white : tint,(i mod 2==0 ? .7 : .55)*k);
+        }
+    }
+    if(array_length(g)>0) {
+        gpu_set_fog(true,tint,0,0); // everything drawn now takes the one flat colour
+        for(var i=0;i<array_length(g);i++) {
+            var a=g[i],k=clamp(a.life/FX_DASH_LIFE,0,1);
+            if(sprite_exists(a.spr))player_layers_draw(a.actor,a.spr,a.frame,a.x,a.y,a.xs,a.ys,c_white,.4*k*k);
+        }
+        gpu_set_fog(false,c_white,0,0);
+    }
+    draw_set_alpha(1);draw_set_color(c_white);
+}
 function fx_char_step(_dt) {
     if(_dt<=0 || !instance_exists(ObjectPlayer))return;
     fx_flash_tick(ObjectPlayer.id,_dt);
@@ -102,6 +146,7 @@ function fx_char_step(_dt) {
         if(dodge>0){var back=(variable_instance_exists(id,"dodge_direction") ? dodge_direction : 0)+180;
             if(vfx_random(1)<.8*fxp_rate())fxp_add(x+lengthdir_x(8,back),y+2,lengthdir_x(30,back)+vfx_random_range(-10,10),-vfx_random_range(4,14),vfx_random_range(.3,.5),el,2,FXP_PUFF,FXP_LIT,0,2,.45,.75);
             if(vfx_random(1)<.35*fxp_rate())fxp_add(x+lengthdir_x(6,back),y+2,lengthdir_x(vfx_random_range(60,140),back+vfx_random_range(-30,30)),-vfx_random_range(20,60),vfx_random_range(.12,.22),0,1,FXP_STREAK,FXP_EMIT,240,1,.1);}
+        fx_dash_step(id,_dt,dodge);
         // aura while a heavy attack charges (Mage step 4, Ranger 3/9/12, sword whirl chain)
         var heavy=false,el2=0;
         if(variable_instance_exists(id,"class_pending") && class_pending>0){heavy=(global.selected_character=="Mage" && class_pending==4) || (global.selected_character=="Ranger" && (class_pending==3 || class_pending==9 || class_pending==12));el2=global.selected_character=="Mage" ? 4 : 6;}

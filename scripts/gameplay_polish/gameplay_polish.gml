@@ -1,8 +1,10 @@
 /// Timing and UI rules added without replacing the existing weapon/spell/audio systems.
 function movement_config() {
-    static cfg={jump_duration:0.66,jump_height:68,apex_window:0.080,dive_duration:0.10,
-        slide_duration:0.30,slide_distance:135,slide_speed:9,dodge_duration:0.16,dodge_cooldown:1.5,
-        slide_iframes:0.16,landing_recovery:0.35,slide_recovery:0.65}; // slide_iframes: invulnerable start of a slide (28.11., untested design value; the roll is invulnerable for dodge_duration)
+    // dive_from / dive_to: share of the jump in which a second press starts the dive (was a window of 0.08 s at the apex).
+    // Order 28.11. (untested design values): dodge_cooldown 1.5 -> 1.1, landing_recovery 0.35 -> 0.2, wide dive window.
+    static cfg={jump_duration:0.66,jump_height:68,dive_from:0.20,dive_to:0.85,dive_duration:0.10,
+        slide_duration:0.30,slide_distance:135,slide_speed:9,dodge_duration:0.16,dodge_cooldown:1.1,
+        slide_iframes:0.16,landing_recovery:0.20,slide_recovery:0.65}; // slide_iframes: invulnerable start of a slide (28.11., untested design value; the roll is invulnerable for dodge_duration)
     return cfg;
 }
 function movement_step(_pl,_dt,_moving,_direction,_move_amount,_jump_press,_dodge_press) {
@@ -42,12 +44,11 @@ function movement_step(_pl,_dt,_moving,_direction,_move_amount,_jump_press,_dodg
         var progress=clamp(_pl.jump_time/cfg.jump_duration,0,1);
         _pl.jump_height=4*cfg.jump_height*progress*(1-progress);
         _pl.motion_state=progress<0.5 ? player_motion_state.rising : player_motion_state.falling;
-        if(!started && _jump_press && !_pl.jump_second_used) {
+        // A press outside the window is ignored and costs nothing; only the dive itself uses up the second press.
+        if(!started && _jump_press && !_pl.jump_second_used && input_time>=cfg.jump_duration*cfg.dive_from-0.000001 && input_time<=cfg.jump_duration*cfg.dive_to+0.000001) {
             _pl.jump_second_used=true;
-            if(abs(input_time-cfg.jump_duration*0.5)<=cfg.apex_window*0.5+0.000001) {
-                _pl.motion_state=player_motion_state.diving;_pl.dive_direction=_pl.jump_direction;
-                _pl.dive_time=0;_pl.dive_start_height=_pl.jump_height;
-            }
+            _pl.motion_state=player_motion_state.diving;_pl.dive_direction=_pl.jump_direction;
+            _pl.dive_time=0;_pl.dive_start_height=_pl.jump_height;
         }
         if(progress>=1) {
             _pl.jump_height=0;_pl.jump_time=0;_pl.motion_state=player_motion_state.grounded;

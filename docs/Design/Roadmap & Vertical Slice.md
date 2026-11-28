@@ -147,6 +147,16 @@ Status: DESIGN (beschlossen) → PLANNED (vorgesehen) → IMPLEMENTED (umgesetzt
 | S10 | Testmodus „Run ab Minute X“ mit Regler | **TESTED** (Welt-Suite, Fall `run`) |
 | S11 | Alte Berichte gekennzeichnet, Bossübersicht einheitlich | DONE |
 
+### Spielgefühl, Aufräumen, neue Charaktermodelle (Nutzerauftrag 28.11.2026, dritter Auftrag des Tages)
+| Schritt | Inhalt | Status |
+|---|---|---|
+| A1 | Zielmarker der Auto-Hits entfernt (alle Klassen) | **IMPLEMENTED** (kompiliert, Suiten grün; im Spiel nicht gesichtet) |
+| A2 | Keine Karten „Klassenwaffe verbessern“, Waffenstufen entfallen | **TESTED** (Feature-Suite: 40 Angebote ohne Waffenkarte, vollständiger Build bekommt die Karte „Build vollständig“) |
+| A3 | HUD: sechs Plätze mittig unten, ohne Beschriftung, keine Ausrüstungsleiste | **TESTED** (Feature-Suite: Lage und Überlappung; Bildschirmfoto) |
+| A4 | Obergrenze für Berührungsschaden in der Gruppe | **TESTED** (Feature-Suite); Werte ungetestet im Spiel |
+| A5 | Ausweichrolle: 1,1 s Abklingzeit, Nachbilder und Tempolinien | **TESTED** (Feature-Suite), Bild per Aufnahme gesichtet |
+| A6 | Sprung: 0,2 s Landepause, Sturz zwischen 20 % und 85 % | **TESTED** (Feature-Suite) |
+
 ### Offene Fragen
 
 **Nach dem ersten Spieltest (28.11.), zu entscheiden vom Nutzer:**

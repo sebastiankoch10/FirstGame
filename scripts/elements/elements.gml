@@ -162,6 +162,14 @@ function element_spend(_i,_amount) {
     var s=element_state();if(_i<0 || _i>=ELEMENT_COUNT || s.total[_i]<_amount)return false;
     s.total[_i]-=_amount;s.dirty=true;return true;
 }
+/// Counter text of the HUD: from 10 000 on in thousands, so that seven counters never reach the ability slots.
+function element_hud_text(_n) {return _n>=10000 ? string(_n div 1000)+"k" : string(_n);}
+/// Left edge of the counter row (for the layout test).
+function element_hud_left() {
+    var s=element_state(),xx=display_get_gui_width()-14;draw_set_font(-1);
+    for(var i=ELEMENT_COUNT-1;i>=0;i--)if(s.seen[i])xx-=string_width(element_hud_text(s.total[i]))+34;
+    return xx+12;
+}
 /// HUD: the stock of every discovered element, bottom right above the experience bar. A counter lights up on pickup.
 function element_hud_draw() {
     if(global.game_paused || !instance_exists(ObjectPlayer))return;
@@ -169,11 +177,11 @@ function element_hud_draw() {
     draw_set_font(-1);draw_set_valign(fa_middle);draw_set_halign(fa_right);
     for(var i=ELEMENT_COUNT-1;i>=0;i--) {
         if(!s.seen[i])continue;
-        var txt=string(s.total[i]),tw=string_width(txt),p=s.pulse[i],spr=element_sprite(i,false);
+        var txt=element_hud_text(s.total[i]),tw=string_width(txt),p=s.pulse[i],spr=element_sprite(i,false);
         draw_set_alpha(.35+.2*p);draw_set_color(c_black);draw_roundrect(xx-tw-26,yy-9,xx+4,yy+9,false);
         draw_set_alpha(1);draw_set_color(merge_color(make_color_rgb(221,233,230),element_color(i,2),p));draw_text(xx,yy,txt);
         if(spr>=0)draw_sprite_ext(spr,(current_time div 140) mod 6,xx-tw-14,yy+1,1+.25*p,1+.25*p,0,c_white,1);
-        xx-=tw+38;
+        xx-=tw+34;
     }
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_alpha(1);draw_set_color(c_white);
 }

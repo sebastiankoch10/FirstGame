@@ -174,7 +174,6 @@ function talent_respec() {
 function talent_reset_run() {
     global.talent_ranks={};global.talent_points=0;global.talent_spent=0;global.talent_earned=0;
     global.talent_ranks_meta={};global.talent_points_meta=0;global.talent_spent_meta=0;
-    weapon_upgrade_reset();
     global.talent_menu_active=false;global.talent_hover="";global.talent_mouse_armed=false;global.talent_flash=0;
     global.talent_last_stand_used=false;global.talent_tab=0;
     if(talent_persistent())talent_load();
@@ -235,10 +234,9 @@ function talent_rebuild_cache() {
     }
     global.talent_cache=cache;
 }
-/// Talents plus weapon upgrades: both feed the same weapon hooks.
 function talent_stat(_key) {
-    if(!variable_global_exists("talent_cache"))return weapon_upgrade_stat(_key);
-    return (variable_struct_exists(global.talent_cache,_key) ? global.talent_cache[$ _key] : 0)+weapon_upgrade_stat(_key);
+    if(!variable_global_exists("talent_cache"))return 0;
+    return variable_struct_exists(global.talent_cache,_key) ? global.talent_cache[$ _key] : 0;
 }
 function talent_save() {
     var cfg=talent_config(),cls=talent_class_key();

@@ -322,7 +322,7 @@
       "id": "player.target_marks",
       "title": "Spieler - Zielmarken statt Gegnerwarnungen (Arkanistin)",
       "category": "Spielerfaehigkeiten",
-      "content": "Eigene Faehigkeiten zeigen keine gegneraehnlichen Warnflaechen mehr; Sternenorb mit duenner Runenmarke, Magierbogen ohne Kegelwarnung",
+      "content": "Eigene Faehigkeiten zeigen keine gegneraehnlichen Warnflaechen und seit 28.11. keine Zielmarken am Boden; Sternenorb und Pfeilhagel nur mit Geschoss und Einschlag, Magierbogen ohne Kegelwarnung",
       "goal": "Sind eigene Zielhilfen klar von gegnerischen Gefahren unterscheidbar? Wirkt nichts wie eine Bedrohung?",
       "task": "Phase 2A",
       "scenario": {
@@ -331,17 +331,24 @@
         "minute": 10,
         "arena": 0,
         "build": "balanced",
-        "weapon_upgrades": 3,
         "invulnerable": true
       },
-      "revision": 1,
+      "revision": 2,
       "status": "withdrawn",
       "created": "2026-11-26",
       "approved_at": null,
+      "revisions": [
+        {
+          "revision": 1,
+          "status": "withdrawn",
+          "until": "2026-11-28T22:37:04",
+          "reason": "Zielmarke am Boden entfernt und Waffenstufen aus dem Szenario genommen (Nutzerauftrag 28.11., Teil A)"
+        }
+      ],
       "withdrawn": {
-        "at": "2026-11-27T06:42:00",
+        "at": "2026-11-28T22:37:04",
         "by": "agent",
-        "reason": "Nutzerauftrag 27.11.: offene Liste geleert; Inhalte beurteilt der Agent nach dem Design-Kanon (technische QA und visual-qa wie bisher)",
+        "reason": "Neue Revision ohne Pruefwunsch des Nutzers: Zielmarke am Boden entfernt und Waffenstufen aus dem Szenario genommen (Nutzerauftrag 28.11., Teil A)",
         "meaning": "zurueckgezogen, vom Agenten nach Design-Kanon entschieden (keine persoenliche Freigabe)"
       }
     },

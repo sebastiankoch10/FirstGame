@@ -145,7 +145,6 @@ function review_after_start(_ok) {
     var tp=review_s(s,"talent_points",0);if(tp>0)talent_grant(tp,"Review");
     var tl=review_s(s,"talents",undefined);
     if(is_array(tl))for(var i=0;i<array_length(tl);i++){talent_grant(review_s(tl[i],"rank",1),"");for(var k=0;k<review_s(tl[i],"rank",1);k++)talent_invest(tl[i].id);}
-    repeat(review_s(s,"weapon_upgrades",0))weapon_upgrade_take();
     var g=review_s(s,"gear",-1);
     if(is_real(g) && g>=0){var slots=equipment_slots();for(var i=0;i<array_length(slots);i++)equipment_equip(equipment_generate(slots[i],g,equipment_item_level()+g));}
     var gi=review_s(s,"gear_items",undefined);

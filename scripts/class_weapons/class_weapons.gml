@@ -154,10 +154,8 @@ function class_effects_draw() {
             var flight=clamp(f.age/.85,0,1),xx=lerp(f.sx,f.x,flight),ground_y=lerp(f.sy,f.y,flight),height=sin(pi*flight)*180;
             // the orb grows out of the staff instead of covering the figure at launch (visual-qa 27.11.)
             if(f.age<1){var shrink=(f.age>.85 ? 1-(f.age-.85)/.15*.7 : 1)*clamp(flight*6,.3,1);vfx_star_orb(xx,ground_y-height,(20+tier*4)*shrink,f.age);var pal=vfx_palette(4);for(var trail=1;trail<=5;trail++){var prev=max(0,flight-trail*.018),tx=lerp(f.sx,f.x,prev),ty=lerp(f.sy,f.y,prev)-sin(pi*prev)*180;vfx_px(tx-1,ty-1,trail<3 ? 3 : 2,trail<3 ? pal[1] : pal[0],1-trail*.15);}}
-            if(f.age<.85)vfx_player_target_mark(f.x,f.y,f.radius,f.age/.85,make_color_rgb(186,150,255));
         }
         if(f.kind=="ranger_rain") {
-            if(f.age<.4)vfx_player_target_mark(f.x,f.y,f.radius,f.age/.4,make_color_rgb(170,236,140));
             if(f.age>=.25)for(var n=0;n<20+tier*4;n++) {
                 var a=n*137.5,r=f.radius*sqrt((n+.5)/(20+tier*4)),xx=f.x+lengthdir_x(r,a),yy=f.y+lengthdir_y(r,a),fall=frac(f.age*3+n*.137);
                 if(f.age>.4 && f.age<1.17)vfx_arrow_fall(xx-40*(1-fall),yy-170*(1-fall),285);
@@ -168,48 +166,11 @@ function class_effects_draw() {
     draw_set_alpha(1);draw_set_color(c_white);
 }
 
-// ---------------- Weapon upgrades (user decision 25.11.2026) ----------------
-/// Cards in the level-up/chest offer, five levels per class weapon, independent of the six spell slots.
-/// Each level adds a bundle on the existing weapon hooks (read through talent_stat). New, untested design values;
-/// see docs/Design/Progression & Builds.md. The weapon look (slash/projectile tiers) follows the upgrade level.
-function weapon_upgrade_levels(_cls) {
-    static data={
-        Sword:[{sword_dmg_pct:.08},{sword_dmg_pct:.08,sword_reach_pct:.05},{sword_dmg_pct:.08,haste:.04},{sword_dmg_pct:.08,sword_reach_pct:.05},{sword_dmg_pct:.08,haste:.04}],
-        Mage:[{mage_dmg_pct:.08},{mage_dmg_pct:.08,mage_star:.08},{mage_dmg_pct:.08,haste:.04},{mage_dmg_pct:.08,mage_star:.08},{mage_dmg_pct:.08,haste:.04}],
-        Ranger:[{ranger_dmg_pct:.07},{ranger_dmg_pct:.07,range_pct:.08},{ranger_dmg_pct:.07,haste:.04},{ranger_dmg_pct:.07,ranger_volley:1},{ranger_dmg_pct:.07,haste:.04}]
-    };
-    return variable_struct_exists(data,_cls) ? data[$ _cls] : data.Sword;
-}
-function weapon_upgrade_max() {return 5;}
-function weapon_upgrade_level() {return variable_global_exists("weapon_upgrade_level") ? global.weapon_upgrade_level : 0;}
-function weapon_upgrade_name() {var c=talent_class_key();return c=="Mage" ? "Sternenstab" : (c=="Ranger" ? "Jagdbogen" : "Klinge");}
-function weapon_upgrade_reset() {global.weapon_upgrade_level=0;global.weapon_upgrade_cache={};}
-function weapon_upgrade_stat(_key) {
-    if(!variable_global_exists("weapon_upgrade_cache"))return 0;
-    return variable_struct_exists(global.weapon_upgrade_cache,_key) ? global.weapon_upgrade_cache[$ _key] : 0;
-}
-function weapon_upgrade_rebuild() {
-    var c={},lv=weapon_upgrade_levels(talent_class_key());
-    for(var i=0;i<min(weapon_upgrade_level(),array_length(lv));i++){var k=variable_struct_get_names(lv[i]);for(var j=0;j<array_length(k);j++)c[$ k[j]]=(variable_struct_exists(c,k[j]) ? c[$ k[j]] : 0)+lv[i][$ k[j]];}
-    global.weapon_upgrade_cache=c;
-}
-function weapon_upgrade_take() {
-    if(weapon_upgrade_level()>=weapon_upgrade_max())return false;
-    global.weapon_upgrade_level=weapon_upgrade_level()+1;weapon_upgrade_rebuild();
-    if(instance_exists(ObjectPlayer))apply_passives(ObjectPlayer);
-    feedback_toast_add(weapon_upgrade_name()+" Stufe "+string(global.weapon_upgrade_level),make_color_rgb(242,206,120));
-    return true;
-}
-/// Visual tier 1-3 of the class weapon: follows the weapon's real progress (was the player level 1/34/68).
-function weapon_visual_tier() {var l=weapon_upgrade_level();return l>=4 ? 3 : (l>=2 ? 2 : 1);}
-/// Readable effect of level _level (1-5) for the card detail.
-function weapon_upgrade_text(_level) {
-    var lv=weapon_upgrade_levels(talent_class_key());if(_level<1 || _level>array_length(lv))return "";
-    var e=lv[_level-1],k=variable_struct_get_names(e),s="";
-    var names={sword_dmg_pct:"Schwertschaden",mage_dmg_pct:"Stabschaden",ranger_dmg_pct:"Pfeilschaden",sword_reach_pct:"Hiebreichweite",haste:"Angriffstempo",mage_star:"Sternenorb Radius und Schaden",range_pct:"Waffenreichweite",ranger_volley:"Pfeile je Salve"};
-    for(var i=0;i<array_length(k);i++){var v=e[$ k[i]];s+=(s=="" ? "" : "\n")+"+"+(k[i]=="ranger_volley" ? string(v) : string(round(v*100))+"%")+" "+(variable_struct_exists(names,k[i]) ? names[$ k[i]] : k[i]);}
-    return s;
-}
+// ---------------- Weapon look tier ----------------
+/// Visual tier 1-3 of the class weapon (slash and projectile looks). The five weapon levels and their cards were
+/// removed on 28.11.2026 (user order: baseline for now, weapon progress gets a new design later); the tier stays as
+/// the one hook that design can use again.
+function weapon_visual_tier() {return 1;}
 // ---------------- Class weapon effects as pixel composites (render_pipeline: everything on the world grid) ----------------
 /// Arkanistin sweep: a violet crescent over the hit sector (same crescent as the sword swing, arcane palette).
 function vfx_arc_sweep(_x,_y,_dir,_half,_r,_p,_element,_tier) {
@@ -282,11 +243,4 @@ function vfx_arrow_hit(_x,_y,_q,_seed) {
     var pal=vfx_palette(0),k=1-_q,s=2+round(_q*3); // physical: splinters and dust
     vfx_pixel_line(_x-s,_y,_x+s,_y,1,pal[2],k);vfx_pixel_line(_x,_y-s,_x,_y+s,1,pal[1],k);
     for(var i=0;i<3;i++){var a=i*120+40*vfx_hash(_seed,i);vfx_px(_x+lengthdir_x(3+_q*8,a),_y+lengthdir_y(2+_q*5,a),1,make_color_rgb(150,128,96),k);}
-}
-/// Player target aid (not an enemy telegraph: no fill, no countdown surface): thin rotating rune dashes and a centre dot
-/// in the player's colour, tightening slightly toward the impact (docs/Design/Kampf & Begegnungen.md, Telegraphs).
-function vfx_player_target_mark(_x,_y,_r,_p,_col) {
-    var t=current_time/1000,r=_r*(1-.12*_p),a0=t*90,x0=round(_x),y0=round(_y),al=.55*(1-.4*_p);
-    for(var k=0;k<8;k++){var a=a0+k*45;vfx_pixel_line(x0+lengthdir_x(r,a),y0+lengthdir_y(r,a),x0+lengthdir_x(r,a+14),y0+lengthdir_y(r,a+14),1,_col,al);}
-    draw_set_alpha(al);draw_set_color(_col);draw_rectangle(x0-1,y0-1,x0+1,y0+1,false);draw_set_alpha(1);draw_set_color(c_white);
 }

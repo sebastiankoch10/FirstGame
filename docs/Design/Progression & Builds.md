@@ -33,14 +33,11 @@ Rang 2 unter [[Leitbild]]. Technik: [[Talente]], [[Ausrüstung]], [[Zauber & Pas
   - **[R]** im Charakterbildschirm setzt alle Talente der Klasse zurück und erstattet die Punkte.
   - Gilt nur im echten Spiel; umbenannte Test- und Simulationsbuilds bleiben pro Run, damit Tests und Bot-Statistiken reproduzierbar sind.
   - **Balancing-Hinweis (Empfehlung, nichts geändert):** Mit den heutigen Punktequellen (ab Stufe 4 alle 4 Stufen plus Hauptbosse) ist der Klassenbaum nach etwa 2–3 erfolgreichen Runs voll. Für eine längere Meta-Progression wären eigene, seltenere Meta-Punkte nötig. Das ist eine Zahlenentscheidung für den Nutzer.
-- **Waffen-Upgrade-System** (Auftrag 22.11., Nutzerentscheidung 25.11.: Karten in der Level-up-Auswahl, umgesetzt):
-  - Goldene „WAFFE“-Karten erscheinen in Level-up- und Truhenauswahl neben den Zaubern. Sie belegen keinen Zauberplatz; es gibt 5 Stufen je Klassenwaffe.
-  - **Je Stufe** (neue, ungetestete Designwerte, `weapon_upgrade_levels` in `scripts/class_weapons`):
-    - Klinge: +8 % Schwertschaden; Stufe 2/4 +5 % Hiebreichweite; Stufe 3/5 +4 % Tempo.
-    - Sternenstab: +8 % Stabschaden; Stufe 2/4 +8 % Sternenorb; Stufe 3/5 +4 % Tempo.
-    - Jagdbogen: +7 % Pfeilschaden; Stufe 2 +8 % Reichweite; Stufe 3/5 +4 % Tempo; Stufe 4 +1 Pfeil je Salve.
-  - Die Upgrades wirken über dieselben Hooks wie die Talente (`talent_stat` addiert beide).
-  - **Waffenoptik** folgt jetzt der Upgradestufe (Stufe 2 und 4) statt der Spielerstufe 34/68.
+- **Waffenstufen: entfallen vorerst (Nutzerentscheidung 28.11.).**
+  - Die Karten „<Waffe> verbessern“ und die fünf Waffenstufen (25.11.) sind entfernt. Die Klassenwaffe bleibt auf ihrem Grundwert; Level-up und Truhe bieten nur noch aktive und passive Fähigkeiten an.
+  - Ist der Build vollständig (sechs Plätze auf Stufe 9), erscheint die Karte „Build vollständig“; das Angebot ist nie leer.
+  - **Geplant, nicht umgesetzt:** Der Waffenfortschritt wird neu gedacht (Idee des Nutzers: je Endboss ein Fund, der den Auto-Hit erweitert). Bis dahin zeigt die Waffe immer ihre erste Optikstufe (`weapon_visual_tier`).
+  - Folge für das Balancing (nicht ausgeglichen): Der Waffe fehlen gegenüber dem 25.11. bis zu +40 % Schaden, +8 % Tempo und die Zusätze der Stufen 2 und 4.
 - **Mechanische und visuelle Progression gehören zusammen:**
   - Jede mechanische Stufe hat eine erkennbare, aber verdiente visuelle Entsprechung.
   - Qualitative Veränderungen (neue Phasen, Projektiltypen, Verkettungen, Elemente, Ton) sind ebenso Progression wie Größe.
@@ -292,7 +289,7 @@ Die 12er-Kombo des Waldläufers bleibt ohne Talente exakt: 1, 1, 3, 1, 1, 1, 1, 
     - **Konsistenz:** Nach jeder Aktion `equipment_rebuild_cache` und `apply_passives`. Werte, Darstellung am Charakter und Tooltips kommen aus demselben Zustand.
 - **Darstellung:**
   - Drops mit Lichtsäule in Rarity-Farbe, eigener Lichtquelle und Punkt auf der Minimap
-  - HUD-Leiste mit den sechs Slots über den Zauberslots
+  - Ausrüstung im Reiter „Ausrüstung“ des Pausemenüs. Die HUD-Leiste mit den sechs Plätzen ist seit 28.11. entfernt (Nutzerauftrag).
 - **Sichtbarkeit am Charakter (seit 24.11.2026):**
   - Seit 26.11. abends (Nutzerentscheidung) ist nur die Waffe als Ebene sichtbar. Kopf, Brust, Hände und Füße wirken über ihre Werte, ändern das Aussehen der Figur aber nicht ([[Visuelles Leitbild & Animation]] 5.5a). Im Inventar bleiben alle Gegenstände mit Icon sichtbar. Das Aussehen hängt an der Stufe aus der Gegenstandsstufe, die Seltenheit färbt die Akzente.
   - Der Talisman ist nicht sichtbar.

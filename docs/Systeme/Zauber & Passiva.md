@@ -10,7 +10,7 @@ updated: 2026-11-28
 ## Wichtige Dateien
 - Daten: `scripts/spell_v2_catalog` (aus `FirstGame_ArtPack/vfx/spell_v2/catalog.json`), `scripts/get_spell_data`.
 - `scripts/spell_v2`: Werte (`spell_v2_values`), Felder und Mechaniken (`spell_v2_step`), Zeichnung, `progression_try_level`.
-- `scripts/spell`: Projektile, `apply_attack_damage`, `learn_spell` (`-2` ist die Waffen-Upgrade-Karte, siehe [[Klassen & Startwaffen]]). Nach den Kollisionsabfragen auf `ObjectBossMonster` prüft `boss_parts_collide` auch Kopf und Hals des Drachen ([[Bosse]]).
+- `scripts/spell`: Projektile, `apply_attack_damage`, `learn_spell`. Nach den Kollisionsabfragen auf `ObjectBossMonster` prüft `boss_parts_collide` auch Kopf und Hals des Drachen ([[Bosse]]).
 - `scripts/cast_spell` ist der ältere Castpfad für 101–106 mit den Objekten `ObjectFireball`, `ObjectIceball` und `ObjectLightningball` (Werte in `projectile_setup`, `scripts/combat_feedback`; Zeichnen über `projectile_draw`).
 - `scripts/apply_passives`: setzt die Spielerwerte jeden Frame neu aus den Passiva und danach aus [[Talente]] und [[Ausrüstung]].
 - `scripts/fx_spells` (seit 27.11.): Pixelpartikel der Zauber und Passiva (`fx_spell_burst` aus `spell_fx_burst`, `fx_spell_link` aus `spell_link`, `fx_spells_step` aus dem Controller-Step, `fx_heal_motes`, `fx_ward_flash` aus `player_receive_damage`, `fx_resonance_spark`); nur Darstellung, Budget je Bild.

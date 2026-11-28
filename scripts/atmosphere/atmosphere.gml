@@ -179,7 +179,9 @@ function boss_direction_update(_pl,_boss,_blend) {
     if(!variable_instance_exists(_pl,"boss_arrow_angle")) _pl.boss_arrow_angle=desired;
     _pl.boss_arrow_angle+=angle_difference(desired,_pl.boss_arrow_angle)*clamp(_blend,0,1);
 }
-function loot_config() {static cfg={magnet_chance:0,magnet_speed:960,contact_interval:0.65};return cfg;}
+/// contact_burst_*: ordinary enemies together take at most this share of the maximum life per window (order 28.11.,
+/// untested design values): no invulnerability after a hit, but a crowd cannot kill in a single frame.
+function loot_config() {static cfg={magnet_chance:0,magnet_speed:960,contact_interval:0.65,contact_burst_share:.35,contact_burst_window:.5};return cfg;}
 function boss_body_mask(_radius,_height) {
     if(!variable_global_exists("boss_masks")) global.boss_masks={};
     var key="r"+string(_radius)+"h"+string(_height);

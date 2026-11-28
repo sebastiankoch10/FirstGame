@@ -27,11 +27,15 @@ function hud_radial(_x,_y,_size,_remaining) {
     }
     draw_set_alpha(1); draw_set_color(c_white);
 }
+/// Ability slots (order 28.11.): one row in the middle of the bottom edge, the active group left, the passive group
+/// right, a small margin above the experience bar. No labels: the gap between the groups and the cooldown wipe of the
+/// active icons tell them apart. In a narrow window the row moves left so that it stays clear of the life display.
 function hud_layout() {
     var w=display_get_gui_width(),h=display_get_gui_height();
-    var size=min(36,floor((w-36)/12));
-    return {x:12,y:12,hp_w:min(250,w*0.35),hp_h:80,size:size,gap:5,
-        slots_x:12,active_y:h-size-38,passive_y:h-size*2-44};
+    var na=spell_slot_limit(true),np=spell_slot_limit(false),gap=5,group_gap=14,size=min(36,floor((w-36)/12));
+    var total=(na+np)*size+max(0,na+np-2)*gap+group_gap;
+    var x0=max(12,min(round((w-total)/2),hud_health_rect().x0-34-total));
+    return {size:size,gap:gap,active_x:x0,passive_x:x0+na*(size+gap)-gap+group_gap,y:h-18-size,x0:x0,x1:x0+total,y1:h-18};
 }
 /// Rectangle of the permanent life display (order 28.11.): bottom right, left of the minimap, above the elemental
 /// counters; without the minimap it moves to the right edge.
@@ -88,7 +92,7 @@ function hud_draw() {
     var slots_a=spell_slot_limit(true),slots_p=spell_slot_limit(false);
     for(var group=0;group<2;group++) for(var i=0;i<(group==0 ? slots_a : slots_p);i++) {
         var list=group==0 ? global.active_spells : global.passive_spells;
-        var xx=ui.slots_x+i*(ui.size+ui.gap),yy=group==0 ? ui.active_y : ui.passive_y;
+        var xx=(group==0 ? ui.active_x : ui.passive_x)+i*(ui.size+ui.gap),yy=ui.y;
         spell_ui_panel(xx,yy,ui.size,ui.size,false);
         if(i>=array_length(list)) continue;
         var entry=list[i],sid=name_to_spell_id(entry.name);
@@ -105,13 +109,9 @@ function hud_draw() {
         draw_set_halign(fa_left); draw_set_valign(fa_top);
         if(point_in_rectangle(device_mouse_x_to_gui(0),device_mouse_y_to_gui(0),xx,yy,xx+ui.size,yy+ui.size)) hovered=entry;
     }
-    draw_set_color(make_color_rgb(163,185,195));
-    draw_text(ui.slots_x+slots_a*(ui.size+ui.gap)+4,ui.active_y+8,"AUTO");
-    draw_text(ui.slots_x+slots_p*(ui.size+ui.gap)+4,ui.passive_y+8,"PASSIV");
     boss_hud_draw(12,34,w-24);
     talent_hud_draw();element_hud_draw();hud_health_draw();
-    equipment_hud_draw(ui.slots_x,ui.passive_y-28);
     hud_minimap();
-    if(is_struct(hovered)) spell_tooltip(name_to_spell_id(hovered.name),hovered.level,12,94,min(420,w-24),ui.passive_y-12,false);
+    if(is_struct(hovered)) spell_tooltip(name_to_spell_id(hovered.name),hovered.level,12,94,min(420,w-24),ui.y-12,false);
     draw_set_alpha(1); draw_set_color(c_white); draw_set_halign(fa_left); draw_set_valign(fa_top);
 }
