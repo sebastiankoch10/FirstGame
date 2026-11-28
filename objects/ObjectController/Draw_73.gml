@@ -20,4 +20,3 @@ if(instance_exists(global.active_boss) && global.active_boss.dragon_enabled) dra
 telegraph_flush(); // enemy warnings sorted by time to impact (scripts/hazard_fx)
 bv2_hazards_draw(2); // attacks that hit now lie above every warning (Kampf & Begegnungen 8, rank 2 over rank 3)
 fxp_draw(FXP_TOP); // sparks and embers inside opaque danger surfaces (beams): over the surface
-ui_modal_draw();

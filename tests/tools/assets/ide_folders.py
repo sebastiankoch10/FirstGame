@@ -28,9 +28,9 @@ SPRITE_RULES = [
     (r'^spr_eqv_rangerv3_', 'Sprites/Ausruestung/Waldlaeufer'),
     (r'^spr_master_skeleton_', 'Sprites/Gegner/Wald_Skelette'),
     (r'^spr_lv_en_', 'Sprites/Gegner/Sumpf_und_Ruinen'),
-    # ArtPack 0.1 monster strips: still used by minibosses (boar, golem) and fallback spawns.
-    (r'^spr_fg_(slime|mushroom|boar|goblin|bat|wisp|lizard|spider|skeleton|plant|beetle|imp|golem|blob|bandit|dragon)_',
-     'Sprites/Gegner/ArtPack_0_1_Streifen'),
+    # ArtPack 0.1 monster strips still in use: boss species (boar, golem, plant, dragon) and the default look of boss
+    # minions outside the forest (slime). The other eleven species went with the fallback rooms on 28.11.2026.
+    (r'^spr_fg_(slime|boar|plant|golem|dragon)_', 'Sprites/Gegner/ArtPack_0_1_Streifen'),
     (r'^(spr_fg_dragonboss|spr_fg_dragonextra|spr_dragon_fx|spr_fg_boss_dragon|spr_drg_)', 'Sprites/Bosse/Drache'),
     (r'^spr_bv2b_(fire|ice)_', 'Sprites/Bosse/Zwillingshexen'),
     (r'^spr_bv2b_behemoth_', 'Sprites/Bosse/Sumpfbehemoth'),
@@ -38,16 +38,13 @@ SPRITE_RULES = [
     (r'^spr_bv2_(twins|fire|ice)', 'Sprites/Bosse/Zwillingshexen'),
     (r'^spr_bv2_(behemoth|swamp|brood)', 'Sprites/Bosse/Sumpfbehemoth'),
     (r'^(spr_fg_boss_|spr_mini_)', 'Sprites/Bosse/Minibosse'),
-    (r'^(spr_class_fx|spr_v2_fx|spr_master_slash|spr_mage_star|spr_fg_firebolt|spr_fg_icebolt|spr_comp_)', 'Sprites/Effekte'),
+    (r'^(spr_class_fx|spr_v2_fx|spr_fg_firebolt|spr_fg_icebolt|spr_comp_)', 'Sprites/Effekte'),
     (r'^(spr_master_|spr_dwp_|spr_ruin_)', 'Sprites/Welt/Wald'),
     (r'^spr_lv_sw_', 'Sprites/Welt/Sumpf'),
     (r'^spr_lv_af_', 'Sprites/Welt/Aschenfrost'),
-    (r'^(spr_lv_forest|spr_fg_ground|spr_fg_landscape|spr_fg_environment)', 'Sprites/Welt/Allgemein'),
+    (r'^(spr_lv_forest|spr_fg_environment)', 'Sprites/Welt/Allgemein'),
     (r'^(icon_v2_|icon_fg_)', 'Sprites/UI/Zauber_Icons'),
-    (r'^(spr_fg_portrait|spr_fg_class_selection)', 'Sprites/UI/Menue'),
-    (r'^(spr_fg_coin|spr_fg_chest|spr_fg_magnet|spr_elem_)', 'Sprites/Beute'),
-    # ArtPack 0.1 heroes: no code path selects these actors any more (player_artpack uses *v3).
-    (r'^spr_fg_(warrior|mage|ranger|knightv2)_', 'Sprites/Legacy/ArtPack_0_1_Helden'),
+    (r'^(spr_fg_chest|spr_fg_magnet|spr_elem_)', 'Sprites/Beute'),
 ]
 
 SCRIPT_RULES = [
@@ -55,7 +52,7 @@ SCRIPT_RULES = [
     (r'^(review_center|review_registry_data)$', 'Skripte/Entwicklung_Review'),
     (r'^(hazard_fx|fx_attacks|hazard_looks)$', 'Skripte/Kampf_und_Klassen'),
     (r'^(master_combat|class_weapons|combat_feedback|attack_telegraph|attack_timeline)$', 'Skripte/Kampf_und_Klassen'),
-    (r'^(spell|spell_v2|spell_v2_catalog|spell_vfx|spell_world_v2|spell_choices_v2|spell_ui_v2|cast_spell|get_spell_data|hotbar_assign|run_spell_stats|handle_chest_selection|passives_v3)$',
+    (r'^(spell|spell_v2|spell_v2_catalog|spell_vfx|spell_world_v2|spell_choices_v2|spell_ui_v2|cast_spell|get_spell_data|spell_autocast|run_spell_stats|handle_chest_selection|passives_v3)$',
      'Skripte/Zauber'),
     (r'^(boss_|dragon_)', 'Skripte/Bosse'),
     (r'^(master_skeleton|survivor_balance)$', 'Skripte/Gegner'),

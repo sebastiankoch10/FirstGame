@@ -35,21 +35,12 @@ function dragon_pattern_label(_pattern) {
     return _pattern;
 }
 function dragon_attack_begin(_b,_pattern) {dragon_encounter_begin(_b,_pattern);}
-function dragon_attack_duration(_b) {return dragon_encounter_config(_b.boss_cast,_b.boss_phase).active;}
 function dragon_attack_geometry(_b) {
     var cfg=dragon_config(),mouth=dragon_mouth(_b,true);
     if(_b.boss_cast=="beam" && variable_instance_exists(_b,"dragon_origin_x"))mouth={x:_b.dragon_origin_x,y:_b.dragon_origin_y};
     var len=_b.boss_cast=="beam" ? (variable_instance_exists(_b,"dragon_beam_length") ? _b.dragon_beam_length : cfg.beam_length) : (_b.boss_cast=="sweep" ? cfg.sweep_length : cfg.arc_length);
     return {x:mouth.x,y:mouth.y,ex:mouth.x+lengthdir_x(len,_b.dragon_angle),ey:mouth.y+lengthdir_y(len,_b.dragon_angle),
         angle:_b.dragon_angle,length:len,width:cfg.beam_width};
-}
-function dragon_player_in_fire(_b,_pl) {
-    var g=dragon_attack_geometry(_b);
-    if(_b.boss_cast=="arc") {
-        var distance=point_distance(g.x,g.y,_pl.x,_pl.y-10),heading=point_direction(g.x,g.y,_pl.x,_pl.y-10);
-        return distance<=g.length+_pl.contact_radius && (distance<18 || abs(angle_difference(heading,g.angle))<=18);
-    }
-    return boss_point_segment_distance(_pl.x,_pl.y-10,g.x,g.y,g.ex,g.ey)<=g.width*0.5+_pl.contact_radius;
 }
 function dragon_step(_b,_dt) {dragon_encounter_step(_b,_dt);dragon_parts_step(_b,_dt);}
 function dragon_die(_b) {
@@ -113,20 +104,6 @@ function dragon_draw(_b) {
     if(DRAGON_RIG_ENABLED && vfx_secondary_motion() && sprite_exists(a.sprite) && string_pos("spr_fg_dragonboss_",sprite_get_name(a.sprite))==1)dragon_rig_draw(_b,a.sprite,a.frame,a.action,_b.x,_b.y-lift,sx*_b.dragon_facing,sy,col,alpha);
     else draw_sprite_ext(a.sprite,a.frame,_b.x,_b.y-lift,sx*_b.dragon_facing,sy,0,col,alpha);
     _b.dragon_anim=a.action;_b.dragon_frame=a.frame;draw_set_color(c_white);draw_set_alpha(1);
-}
-function dragon_sector_outline(_x,_y,_radius,_start,_span) {
-    var px=_x+lengthdir_x(_radius,_start),py=_y+lengthdir_y(_radius,_start);
-    draw_line_width(_x,_y,px,py,2);
-    for(var i=1;i<=24;i++) {var a=_start+_span*i/24,xx=_x+lengthdir_x(_radius,a),yy=_y+lengthdir_y(_radius,a);draw_line_width(px,py,xx,yy,2);px=xx;py=yy;}
-    draw_line_width(_x,_y,px,py,2);
-}
-function dragon_warning_edges(_g) {
-    var nx=lengthdir_x(_g.width*0.5,_g.angle+90),ny=lengthdir_y(_g.width*0.5,_g.angle+90);
-    return {ax:_g.x+nx,ay:_g.y+ny,bx:_g.ex+nx,by:_g.ey+ny,cx:_g.x-nx,cy:_g.y-ny,dx:_g.ex-nx,dy:_g.ey-ny};
-}
-function dragon_fire_sprite(_g,_angle,_length,_width,_frame,_alpha) {
-    // Pixel flame tongue on the world grid (render_pipeline) instead of the stretched painted flame sprite.
-    vfx_fire_tongue(_g.x,_g.y,_angle,_length,_width,current_time/1000,_alpha);
 }
 /// Fire tongue: dark-red edge, orange body, yellow core and a white-hot centre line as flat bands whose width
 /// breathes along the length (rolling flame), edge licks and embers from a deterministic hash, a muzzle burst at the

@@ -104,7 +104,7 @@ function learn_spell(_sid) {
     array_push(entries, {id:_sid, name:d.name, type:active ? "active" : "passive", level:1,
         cooldown:active ? d.cooldown : 0, cooldown_timer:0});
     fg_sfx("spell_select");
-    if (active) {global.active_spells=entries; hotbar_assign_for_spell(d.name);}
+    if (active) {global.active_spells=entries;}
     else global.passive_spells=entries;
     return true;
 }
@@ -181,7 +181,6 @@ function spell_ui_panel(_x,_y,_w,_h,_selected) {
     draw_rectangle(_x+3,_y+3,_x+_w-3,_y+_h-3,true);
     draw_set_color(c_white);
 }
-function spell_stats_text(_sid,_level){return spell_values_text(_sid,_level);}
 function spell_tooltip(_sid,_level,_x,_y,_width,_bottom,_offer){spell_detail_draw(_sid,_level,_x,_y,_width,_bottom,_offer);}
 
 function spell_orbit_step(_pl) {

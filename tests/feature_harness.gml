@@ -518,7 +518,7 @@ function ft_controller_tick() {
         case 10: { // abilities since 28.11.: six + six pool, three + three slots, casting by key, new passives, level-up curve
             ft_clear();global.hostile_bullets=[];global.class_effects=[];
             with(ObjectFireball)instance_destroy();with(ObjectLightningball)instance_destroy();
-            global.active_spells=[];global.passive_spells=[];global.hotbar=array_create(6,undefined);global.spell_fields=[];
+            global.active_spells=[];global.passive_spells=[];global.spell_fields=[];
             global.talent_ranks={};talent_rebuild_cache();pl.hp=pl.max_hp;
             // --- pool and slots
             ft_check(!spell_legacy() && spell_slot_limit(true)==3 && spell_slot_limit(false)==3,"three active and three passive slots");

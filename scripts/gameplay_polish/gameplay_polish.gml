@@ -242,7 +242,6 @@ function hud_minimap() {
     draw_circle(xx+clamp(ObjectPlayer.x/room_width,0,1)*size,yy+clamp(ObjectPlayer.y/room_height,0,1)*size,2.5,false);
     draw_set_color(c_white);
 }
-function spell_upgrade_summary(_sid,_level){return spell_upgrade_v2(_sid,_level);}
 
 function element_tint(_e) {
     var color=c_white;
@@ -250,11 +249,4 @@ function element_tint(_e) {
     if(_e.slow_time>0) color=merge_color(color,make_color_rgb(140,215,255),0.20);
     if(_e.shock_time>0) color=merge_color(color,make_color_rgb(163,202,255),0.16+0.10*((current_time div 90) mod 2));
     return color;
-}
-function element_glow(_e) {
-    if(_e.burn_time<=0 && _e.slow_time<=0 && _e.shock_time<=0) return;
-    var color=_e.burn_time>0 ? make_color_rgb(255,128,44) : make_color_rgb(100,187,255);
-    gpu_set_blendmode(bm_add);draw_set_color(color);
-    for(var radius=24;radius>=12;radius-=6) {draw_set_alpha(0.035);draw_circle(_e.x,_e.y-10,radius,false);}
-    gpu_set_blendmode(bm_normal);draw_set_alpha(1);draw_set_color(c_white);
 }

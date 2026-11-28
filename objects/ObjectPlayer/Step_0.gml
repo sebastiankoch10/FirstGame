@@ -38,11 +38,11 @@ if (motion_state == player_motion_state.rising) {
     visual_action = "dive";
     visual_direction_angle = dive_direction;
 } else if (motion_state == player_motion_state.sliding || dodge_timer>0) {
-    visual_action = dodge_timer>0 && player_authored_actor(visual_actor) ? "dodge" : "slide";
+    visual_action = dodge_timer>0 ? "dodge" : "slide";
     visual_direction_angle = dodge_timer>0 ? dodge_direction : slide_direction;
 } else if (hud_hit_flash>0) {
     visual_action="hurt";
-} else if (player_authored_actor(visual_actor) && visual_land_timer>0) {
+} else if (visual_land_timer>0) {
     visual_action="landing";
 } else if (attack_timer > 0) {
     visual_action = "attack";
@@ -91,11 +91,11 @@ if (sprite_exists(visual_sprite_index)) {
         var attack_progress = 1 - clamp(attack_timer / max(1,attack_duration), 0, 1);
         visual_frame_index = visual_actor=="swordsmanv3" && sword_combo_active ? master_sword_frame(attack_stage,sword_combo_clock-1) : clamp(floor(attack_progress * visual_frame_count), 0, visual_frame_count - 1);
         if(visual_actor=="magev3" || visual_actor=="rangerv3")visual_frame_index=clamp(floor(attack_progress*visual_frame_count*(visual_actor=="magev3" ? 1.7 : 2)),0,visual_frame_count-1);
-    } else if (player_authored_actor(visual_actor) && visual_action=="dodge") {
+    } else if (visual_action=="dodge") {
         visual_frame_index=min(visual_frame_count-1,floor(dodge_elapsed/movement_config().dodge_duration*visual_frame_count));
-    } else if (player_authored_actor(visual_actor) && visual_action=="slide") {
+    } else if (visual_action=="slide") {
         visual_frame_index=min(visual_frame_count-1,floor(slide_timer/movement_config().slide_duration*visual_frame_count));
-    } else if (player_authored_actor(visual_actor) && (visual_action=="jump" || visual_action=="fall")) {
+    } else if (visual_action=="jump" || visual_action=="fall") {
         var jump_progress=jump_time/movement_config().jump_duration;
         var phase_progress=visual_action=="jump" ? jump_progress*2 : (jump_progress-0.5)*2;
         visual_frame_index=clamp(floor(phase_progress*visual_frame_count),0,visual_frame_count-1);

@@ -18,13 +18,9 @@ function player_initialize_artpack() {
     if (global.selected_character == "Mage") visual_actor = "magev3";
     else if (global.selected_character == "Ranger") visual_actor = "rangerv3";
 
-    var _actions = ["idle", "walk", "run", "attack", "jump", "fall", "dive", "slide", "hurt", "death"];
-    var _directions = ["right", "left", "up", "down"];
-    if(player_authored_actor(visual_actor)) {
-        _actions=["idle","turn","walk","run","attack1","attack2","attack3","jump","fall","dive","landing","slide","dodge","hurt","death"];
-        if(visual_actor=="magev3")array_push(_actions,"attack4");
-        _directions=["right","up_right","up","up_left","left","down_left","down","down_right"];
-    }
+    var _actions=["idle","turn","walk","run","attack1","attack2","attack3","jump","fall","dive","landing","slide","dodge","hurt","death"];
+    if(visual_actor=="magev3")array_push(_actions,"attack4");
+    var _directions=["right","up_right","up","up_left","left","down_left","down","down_right"];
     for (var _a = 0; _a < array_length(_actions); _a++) {
         for (var _d = 0; _d < array_length(_directions); _d++) {
             player_artpack_sprite("spr_fg_" + visual_actor + "_" + _actions[_a] + "_" + _directions[_d]);
@@ -48,29 +44,16 @@ function player_initialize_artpack() {
 
 /// Select authored pose sequences; visual scale never changes the physical mask.
 function player_visual_asset(_actor,_action,_direction,_stage=1) {
-    var mirror=1,size=1,resource_direction=_direction;
-    if(player_authored_actor(_actor) && _action=="attack")_action="attack"+string(clamp(_stage,1,_actor=="magev3" ? 4 : 3));
-    if(_actor=="knightv2") {
-        if(_direction=="left") {resource_direction="right"; mirror=-1;}
-        size=1.10;
-    }
-    return {sprite:player_artpack_sprite("spr_fg_"+_actor+"_"+_action+"_"+resource_direction),mirror:mirror,size:size};
+    if(_action=="attack")_action="attack"+string(clamp(_stage,1,_actor=="magev3" ? 4 : 3));
+    return {sprite:player_artpack_sprite("spr_fg_"+_actor+"_"+_action+"_"+_direction),mirror:1,size:1};
 }
 
 /// GameMaker angles increase counter-clockwise; each octant has its own authored view.
 function player_visual_direction(_actor,_angle) {
     var angle=((_angle mod 360)+360) mod 360;
-    if(player_authored_actor(_actor)) {
-        static dirs=["right","up_right","up","up_left","left","down_left","down","down_right"]; // static: no array per call
-        return dirs[floor((angle+22.5)/45) mod 8];
-    }
-    if(angle>=45 && angle<135)return "up";
-    if(angle>=135 && angle<225)return "left";
-    if(angle>=225 && angle<315)return "down";
-    return "right";
+    static dirs=["right","up_right","up","up_left","left","down_left","down","down_right"]; // static: no array per call
+    return dirs[floor((angle+22.5)/45) mod 8];
 }
-
-function player_authored_actor(_actor) {return _actor=="swordsmanv3" || _actor=="magev3" || _actor=="rangerv3";}
 
 /// Procedural life of the player figure (docs/Design/Visuelles Leitbild & Animation.md 5.2): takeoff stretch,
 /// landing squash, a short squash on direction flips and a spring-damped lean into speed and acceleration.

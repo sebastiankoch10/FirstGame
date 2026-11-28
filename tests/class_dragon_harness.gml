@@ -144,8 +144,8 @@ function cd_dps_build(_class,_variant,_kill_target=false) {
     var measure=_kill_target ? 240 : 60,active_frames=0;
     while(active_frames<measure*60 && b.hp>0) {
         var frame=active_frames,attack_window=_variant==0 || (frame mod 600)<420;active_frames++;
-        if(attack_window){with(pl)weapon_auto_step();hotbar_tick_cooldowns();auto_spells_step();spell_orbit_step(pl);}
-        else {if(pl.weapon_cooldown>0)pl.weapon_cooldown--;hotbar_tick_cooldowns();}
+        if(attack_window){with(pl)weapon_auto_step();spell_cooldowns_step();auto_spells_step();spell_orbit_step(pl);}
+        else {if(pl.weapon_cooldown>0)pl.weapon_cooldown--;spell_cooldowns_step();}
         cd_effect_tick();
         // Production DOT/status updates without moving or attacking the stationary damage dummy.
         if(b.burn_time>0){var actual=min(b.hp,b.burn_dps/60);b.hp-=actual;b.burn_time=max(0,b.burn_time-1);}

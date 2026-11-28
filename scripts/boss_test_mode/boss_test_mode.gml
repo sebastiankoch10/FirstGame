@@ -59,11 +59,11 @@ function boss_test_add_skill(_sid) {
     for(var i=0;i<array_length(list);i++)if(list[i].id==_sid){if(list[i].level>=9)return false;list[i].level++;return true;}
     if(array_length(list)>=spell_slot_limit(d.type==1))return false;
     array_push(list,{id:_sid,name:d.name,type:d.type==1 ? "active" : "passive",level:1,cooldown:d.type==1 ? d.cooldown : 0,cooldown_timer:0});
-    if(d.type==1){global.active_spells=list;hotbar_assign_for_spell(d.name);}else global.passive_spells=list;
+    if(d.type==1)global.active_spells=list;else global.passive_spells=list;
     return true;
 }
 function boss_test_apply_build(_minute,_random_build,_seed) {
-    global.active_spells=[];global.passive_spells=[];global.hotbar=array_create(6,undefined);hotbar_init();global.choice_rng=_seed;
+    global.active_spells=[];global.passive_spells=[];global.choice_rng=_seed;
     var preset=boss_test_preset(_minute),budget=preset.decisions;
     if(_random_build) {
         for(var i=0;i<budget;i++) {
@@ -301,13 +301,13 @@ function scene_test_pending_start(_r) {
     global.boss_test={active:true,scene:true,boss:"Szene",minute:_r.minute,class_name:_r.class_name,seed:_r.seed,ability:-1,invulnerable:false,difficulty_multiplier:1,
         restore_character:_r.restore_character,restore_level:_r.restore_level,attack_log:[],debug_hitboxes:false};
     random_set_seed(_r.seed);global.choice_rng=_r.seed;global.round_seconds=_r.minute*60;global.round_active=true;global.game_over=false;global.game_paused=false;
-    if(_r.build==0){global.active_spells=[];global.passive_spells=[];global.hotbar=array_create(6,undefined);hotbar_init();}
+    if(_r.build==0){global.active_spells=[];global.passive_spells=[];}
     else boss_test_apply_build((variable_struct_exists(_r,"run") && _r.run) ? _r.minute : max(5,_r.minute),_r.build==2,_r.seed);
     if(_r.spell>0) {
         // make room for the chosen spell, then raise it to the chosen level
         var have=false;for(var i=0;i<array_length(global.active_spells);i++)if(global.active_spells[i].id==_r.spell)have=true;
         var cap=spell_slot_limit(true); // the chosen spell (also one outside the pool) takes the last active slot and is cast with its key
-        if(!have && array_length(global.active_spells)>=cap){array_delete(global.active_spells,cap-1,1);global.hotbar=array_create(6,undefined);hotbar_init();for(var i=0;i<array_length(global.active_spells);i++)hotbar_assign_for_spell(global.active_spells[i].name);}
+        if(!have && array_length(global.active_spells)>=cap)array_delete(global.active_spells,cap-1,1);
         for(var i=0;i<9;i++){var lv=0;for(var j=0;j<array_length(global.active_spells);j++)if(global.active_spells[j].id==_r.spell)lv=global.active_spells[j].level;if(lv>=_r.spell_level)break;boss_test_add_skill(_r.spell);}
     }
     if(_r.gear>0){var slots=equipment_slots();for(var i=0;i<array_length(slots);i++)equipment_equip(equipment_generate(slots[i],_r.gear,equipment_item_level()+_r.gear));}

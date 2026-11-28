@@ -7,11 +7,6 @@ function spell_level(_sid) {
 }
 function spell_bonus(_sid) {return spell_level(_sid)*GetSpellData(_sid).bonus_per_level;}
 function spell_cold_duration_factor() {return 1+spell_level(SPELL.WINTER)*GetSpellData(SPELL.WINTER).status_duration_per_level;}
-function spell_ids(_type) {
-    var out=[],data=spell_catalog();
-    for(var i=0;i<array_length(data);i++)if(data[i].type==_type && data[i].implemented)array_push(out,data[i].id);
-    return out;
-}
 function spell_build_complete() {
     if(array_length(global.active_spells)<spell_slot_limit(true) || array_length(global.passive_spells)<spell_slot_limit(false))return false;
     for(var g=0;g<2;g++){var list=g==0 ? global.active_spells : global.passive_spells;for(var i=0;i<array_length(list);i++)if(list[i].level<9)return false;}

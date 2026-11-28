@@ -12,20 +12,10 @@ if((visual_actor=="magev3" || visual_actor=="rangerv3") && state==player_state.i
 var motion_direction = 0;
 var trail_length = 0;
 
-if (motion_state == player_motion_state.rising) {
-    if(!player_authored_actor(visual_actor)) draw_xscale *= 0.9;
-    if(!player_authored_actor(visual_actor)) draw_yscale *= 1.15;
-} else if (motion_state == player_motion_state.falling) {
-    if(!player_authored_actor(visual_actor)) draw_xscale *= 1.05;
-    if(!player_authored_actor(visual_actor)) draw_yscale *= 0.9;
-} else if (motion_state == player_motion_state.diving) {
-    if(!player_authored_actor(visual_actor)) draw_xscale *= 1.12;
-    if(!player_authored_actor(visual_actor)) draw_yscale *= 0.72;
+if (motion_state == player_motion_state.diving) {
     motion_direction = dive_direction;
     trail_length = 18;
 } else if (motion_state == player_motion_state.sliding || dodge_timer>0) {
-    if(!player_authored_actor(visual_actor)) draw_xscale *= 1.18;
-    if(!player_authored_actor(visual_actor)) draw_yscale *= 0.65;
     motion_direction = dodge_timer>0 ? dodge_direction : slide_direction;
     trail_length = dodge_timer>0 ? 0 : 28; // the dodge roll has its own dash look (fx_dash_draw)
 }
@@ -52,7 +42,7 @@ if (jump_height > 0 && !level_world_room()) {
 }
 var player_draw_sprite = use_artpack_sprite ? visual_sprite_index : sprite_index;
 var player_draw_frame = use_artpack_sprite ? visual_frame_index : image_index;
-if(hp<=0 && player_authored_actor(visual_actor)) {
+if(hp<=0) {
  var dir=player_visual_direction(visual_actor,facing_direction);
  player_draw_sprite=player_artpack_sprite("spr_fg_"+visual_actor+"_death_"+dir);
  player_draw_frame=min(sprite_get_number(player_draw_sprite)-1,floor((current_time-death_time)/120));

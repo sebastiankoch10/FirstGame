@@ -81,7 +81,6 @@ attack_cooldown = 0;
 
 
 global.active_spells = [];
-global.hotbar = array_create(6, undefined);
 player_combat_init();
 
  // Kamera-Setup

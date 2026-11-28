@@ -180,8 +180,3 @@ function fx_post_world() {
     matrix_set(matrix_world,mw);
     f.metrics.shocks=array_length(f.shocks);f.metrics.ms=(get_timer()-stamp)/1000;f.metrics.active=true;
 }
-function fx_cleanup() {
-    if(!variable_global_exists("fx") || !is_struct(global.fx))return;
-    var names=["world","half","soft","soft2","q1","q2","e1","e2","heat","black","keep"];
-    for(var i=0;i<array_length(names);i++){var s=global.fx[$ names[i]];if(surface_exists(s))surface_free(s);global.fx[$ names[i]]=-1;}
-}

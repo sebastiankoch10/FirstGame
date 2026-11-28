@@ -48,8 +48,8 @@ function fx_death_element(_e) {
 /// 2 spirits discharge. Not every enemy dies the same way.
 function fx_death_style(_e) {
     var sp=variable_instance_exists(_e,"lvl_kind") ? _e.lvl_kind : (variable_instance_exists(_e,"monster_species") ? _e.monster_species : "");
-    if(string_pos("spirit",sp)>0 || sp=="wisp" || sp=="bat" || sp=="imp")return 2;
-    if(string_pos("crawler",sp)>0 || string_pos("mushroom",sp)>0 || sp=="slime" || sp=="blob" || sp=="plant")return 1;
+    if(string_pos("spirit",sp)>0)return 2;
+    if(string_pos("crawler",sp)>0 || string_pos("mushroom",sp)>0 || sp=="slime" || sp=="plant")return 1;
     return 0;
 }
 /// Death of an ordinary enemy: the body dissolves into the element of the particle it leaves (_shard: element index,

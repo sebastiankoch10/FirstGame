@@ -137,7 +137,7 @@ if (instance_exists(pl)) {
 
 atmosphere_step(max(0,delta_time/1000000));
 // Independent automatic spell cooldowns.
-hotbar_tick_cooldowns();
+spell_cooldowns_step();
 
 // === LEVEL-UP CHECK ===
 progression_try_level();

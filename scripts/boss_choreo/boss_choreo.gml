@@ -25,16 +25,6 @@ function bc_rect(_b,_kind,_x,_y,_len,_width,_angle,_warning,_active,_damage,_hei
     if(is_struct(h)){h.warning=max(0,_warning);h.cell=true;}
     return h;
 }
-/// Checkerboard of n x n cells centred on (_cx,_cy). _parity 0/1 selects the colour; run 0 then 1 for the inversion.
-function bc_checker(_b,_kind,_cx,_cy,_cell,_n,_parity,_warning,_active,_damage,_height="ground") {
-    var half=_n*_cell*.5,cx=bc_clamp_x(_cx,half),cy=bc_clamp_y(_cy,half),out=[];
-    for(var i=0;i<_n;i++)for(var j=0;j<_n;j++) {
-        if((i+j) mod 2!=_parity)continue;
-        var h=bc_rect(_b,_kind,cx-half+i*_cell,cy-half+(j+.5)*_cell,_cell,_cell,0,_warning,_active,_damage,_height);
-        if(is_struct(h) && !h.expired)array_push(out,h);
-    }
-    return out;
-}
 /// Field-wide checkerboard (Phase 2B): ONE hazard whose cells are anchored to world coordinates and cover the whole
 /// arena (room), independent of boss distance, player position and camera. _parity 0/1 selects the dangerous colour.
 function bc_field_checker(_b,_kind,_cell,_parity,_warning,_active,_damage,_height="all") {

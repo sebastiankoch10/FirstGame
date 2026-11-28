@@ -55,8 +55,6 @@ function population_spawn_point(_side,_offset) {
     if(xx<18 || yy<18 || xx>room_width-18 || yy>room_height-18) return undefined;
     if(!instance_exists(ObjectPlayer) || point_distance(xx,yy,ObjectPlayer.x,ObjectPlayer.y)<190) return undefined;
     if(scenery_point_blocked(xx,yy-6,12))return undefined;
-    var blocker=instance_position(xx,yy,ObjectEnvironmentDecoration);
-    if(instance_exists(blocker) && blocker.blocks_movement) return undefined;
     return {x:xx,y:yy};
 }
 function population_spawn_enemy(_x,_y) {
@@ -69,28 +67,15 @@ function population_spawn_enemy_base(_x,_y) {
     if(room!=Room1 && level_generated())return level_enemy_spawn(_x,_y);
     var e=instance_create_layer(_x,_y,"Instances",ObjectMonster),elapsed=global.round_seconds;
     var roll=irandom(99),runner=elapsed>=20 && roll<min(30,12+elapsed/15),tank=elapsed>=90 && roll>=88;
-    if(room==Room1) {
-        // The first world's active pool is exclusively the new authored skeleton set.
-        e.monster_species="master_skeleton";e.master_skeleton=true;
-        e.max_hp=(tank ? 165 : (runner ? 50 : 78))*global.monster_hp_multiplier;
-        e.damage=(tank ? 15 : (runner ? 8 : 11))*global.monster_damage_multiplier;
-        e.base_move_speed=tank ? 0.82 : (runner ? 1.55 : 1.12);
-        e.monster_scale=tank ? 1.65 : (runner ? 1.25 : 1.4);
-        e.skeleton_role=tank ? "guard" : (runner ? "scout" : "warrior");
-        e.hp=e.max_hp;return e;
-    }
-    if(tank) {
-        e.max_hp=165*global.monster_hp_multiplier;e.damage=15*global.monster_damage_multiplier;e.base_move_speed=0.82;
-        e.monster_species=choose("boar","golem","blob");e.monster_scale=1.5;
-    } else if(runner) {
-        e.max_hp=50*global.monster_hp_multiplier;e.damage=8*global.monster_damage_multiplier;e.base_move_speed=1.55;
-        e.monster_species=choose("bat","goblin","imp","bandit");e.monster_scale=1.15;
-    } else {
-        e.max_hp=78*global.monster_hp_multiplier;e.damage=11*global.monster_damage_multiplier;e.base_move_speed=1.12;
-        e.monster_species=choose("slime","mushroom","wisp","lizard","spider","skeleton","plant","beetle");
-    }
-    e.hp=e.max_hp;
-    return e;
+    // The forest's pool is the authored skeleton set (guard, scout, warrior). The mixed pool of the first prototype
+    // (slimes, bats, boars ...) went with the fallback rooms on 28.11.2026.
+    e.monster_species="master_skeleton";e.master_skeleton=true;
+    e.max_hp=(tank ? 165 : (runner ? 50 : 78))*global.monster_hp_multiplier;
+    e.damage=(tank ? 15 : (runner ? 8 : 11))*global.monster_damage_multiplier;
+    e.base_move_speed=tank ? 0.82 : (runner ? 1.55 : 1.12);
+    e.monster_scale=tank ? 1.65 : (runner ? 1.25 : 1.4);
+    e.skeleton_role=tank ? "guard" : (runner ? "scout" : "warrior");
+    e.hp=e.max_hp;return e;
 }
 function population_step(_spawner,_dt) {
     if(global.game_paused || global.game_over || !instance_exists(ObjectPlayer)) return;
@@ -136,11 +121,7 @@ function population_step(_spawner,_dt) {
 }
 
 function progression_config() {static cfg={first:[1,16,24],early_end:14,early_base:36,early_step:10,late_base:146,late_step:2.3,late_curve:0.012,min_gap:6};return cfg;}
-function population_spawn_safe(_x,_y) {
- if(scenery_point_blocked(_x,_y-6,12))return false;
- var blocker=instance_position(_x,_y,ObjectEnvironmentDecoration);
- return !instance_exists(blocker) || !blocker.blocks_movement;
-}
+function population_spawn_safe(_x,_y) {return !scenery_point_blocked(_x,_y-6,12);}
 
 // ---------------- Elite enemies (user decision 25.11.2026) ----------------
 /// From minute 3 every 60th spawned enemy becomes an elite (deterministic counter, no RNG: seeded runs stay comparable).

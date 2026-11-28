@@ -69,6 +69,9 @@ def rename(kind: str, old: str, new: str, dry: bool = False) -> list[str]:
         # multi-line form used inside .yy files: "name":"X",\n    "path":"kind/X/X.yy"
         t = re.sub(r'("name":")%s(",\s*"path":"%s/)%s/%s(\.yy")' % (re.escape(old), kind, re.escape(old), re.escape(old)),
                    r'\g<1>%s\g<2>%s/%s\g<3>' % (new, new, new), t)
+        # IDE order file: {"name":"X","order":3,"path":"kind/X/X.yy",}
+        t = re.sub(r'("name":")%s(","order":\d+,"path":"%s/)%s/%s(\.yy")' % (re.escape(old), kind, re.escape(old), re.escape(old)),
+                   r'\g<1>%s\g<2>%s/%s\g<3>' % (new, new, new), t)
         if p.parent == src:
             t = re.sub(r'("%%Name":")%s(")' % re.escape(old), r'\g<1>%s\g<2>' % new, t, count=1)
             t = re.sub(r'(\n  "name":")%s(")' % re.escape(old), r'\g<1>%s\g<2>' % new, t, count=1)

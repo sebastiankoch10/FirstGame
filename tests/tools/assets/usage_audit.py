@@ -101,7 +101,7 @@ def scan(root):
         for name in os.listdir(base):
             p = os.path.join(base, name, name + ".yy")
             if not os.path.isfile(p): continue
-            for m in re.finditer(r'"name":"([A-Za-z_][A-Za-z0-9_]*)","path":"([a-z]+)/', read(p)):
+            for m in re.finditer(r'"name":"([A-Za-z_][A-Za-z0-9_]*)",\s*"path":"([a-z]+)/', read(p)):
                 if m.group(1) != name and m.group(1) in res:
                     yy_refs[m.group(1)].add(kind + "/" + name)
     # options (start room is the first room in the room order; splash etc.)

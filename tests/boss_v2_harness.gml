@@ -162,7 +162,7 @@ function bt_dps_window(_class,_boss,_minute,_variant=0) {
     for(var frame=0;frame<seconds*60;frame++) {
         var attack_window=_variant==0 || (frame mod 600)<420;
         if(!attack_window)pl.weapon_cooldown=max(2,pl.weapon_cooldown);
-        bt_weapon_tick();hotbar_tick_cooldowns();if(attack_window)auto_spells_step();bt_effect_tick();boss_step(b,1/60);
+        bt_weapon_tick();spell_cooldowns_step();if(attack_window)auto_spells_step();bt_effect_tick();boss_step(b,1/60);
     }
     global.bt_bench_freeze=false;var damage=start-b.hp,dps=damage/seconds;
     return {boss:_boss,class_name:_class,minute:_minute,variant:_variant==0 ? "full_uptime" : "70_percent_new_attack_opportunities",measured_seconds:seconds,actual_damage:damage,dps:dps,configured_hp:configured_hp,analytical_ttk_seconds:configured_hp/max(.001,dps),stationary_target:true,hostile_ai_disabled:true,human_playtest:false,preset:boss_test_preset(_minute)};

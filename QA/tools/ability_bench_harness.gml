@@ -33,7 +33,7 @@ function qa_bench_prepare(_sid,_level,_count,_passive=0,_passive_level=0,_class=
 }
 function qa_bench_tick() {
     global.qa_inside_tick=true;qa_metrics_tick(1/60);global.round_seconds+=1/60;
-    hotbar_tick_cooldowns();auto_spells_step();
+    spell_cooldowns_step();auto_spells_step();
     if(global.qa_bench_weapons)with(ObjectPlayer)weapon_auto_step();
     class_effects_step(1/60);spell_v2_step(1/60);spell_orbit_step(ObjectPlayer);spell_passive_step(1/60);
     with(ObjectFireball)event_perform(ev_step,0);with(ObjectIceball)event_perform(ev_step,0);with(ObjectLightningball)event_perform(ev_step,0);with(ObjectSwordHitbox)event_perform(ev_step,0);

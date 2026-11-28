@@ -34,10 +34,9 @@ def main():
  for action in ['idle','walk','attack','hurt','death']:
   for direction in ['right','up_right','up','up_left','left','down_left','down','down_right']:
    register(f'spr_master_skeleton_{action}_{direction}',sorted(frame.glob(f'skeleton-{action}-{direction}-*.png')),96,96,[48,88])
- for stage in range(1,4):register(f'spr_master_slash_{stage}',sorted(frame.glob(f'slash-{stage}-*.png')),256,256,[128,128])
  # New objects are isolated from the older rooms' scenery renderer.
  for name,events in [('ObjectMasterWorld',[(0,0),(8,0)]),('ObjectMasterScenery',[(0,0),(8,0)]),('ObjectSkeletonRemains',[(0,0),(3,0),(8,0)])]:
-  data=read('objects/ObjectEnvironmentDecoration/ObjectEnvironmentDecoration.yy');data['name']=data['%Name']=name;data['spriteId']=None
+  data=read('objects/ObjectMasterWorld/ObjectMasterWorld.yy');data['name']=data['%Name']=name;data['spriteId']=None
   data['eventList']=[{'$GMEvent':'v1','%Name':'','collisionObjectId':None,'eventNum':num,'eventType':kind,'isDnD':False,'name':'','resourceType':'GMEvent','resourceVersion':'2.0'} for kind,num in events]
   (ROOT/'objects'/name).mkdir(exist_ok=True);write(f'objects/{name}/{name}.yy',data)
   if not any(x['id']['name']==name for x in project['resources']):project['resources'].append({'id':{'name':name,'path':f'objects/{name}/{name}.yy'}})

@@ -1,5 +1,4 @@
 reset_round();
-hotbar_init();
 // Shared texture pages are unpacked in the main menu (texture_warmup_step); this completes whatever is still missing,
 // so no page is unpacked mid-fight (up to ~350 ms per frame, perf suite 26.11.).
 texture_warmup_finish();

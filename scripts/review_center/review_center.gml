@@ -106,7 +106,6 @@ function review_save_verdict(_verdict,_decision,_comment) {
     show_debug_message("REVIEW_VERDICT "+json_stringify(rec)+" saved="+string(ok));
     return ok;
 }
-function review_approve_current() {return review_save_verdict("good","keep","");}
 
 // ---------------- Scenario start ----------------
 function review_start(_id) {
@@ -139,7 +138,7 @@ function review_after_start(_ok) {
     if(variable_struct_exists(s,"level")){global.current_level=s.level;global.xp_needed=progression_cost(global.current_level);}
     var sp=review_s(s,"spells",undefined);
     if(is_array(sp)) {
-        if(review_s(s,"spells_replace",false)){global.active_spells=[];global.passive_spells=[];global.hotbar=array_create(6,undefined);hotbar_init();}
+        if(review_s(s,"spells_replace",false)){global.active_spells=[];global.passive_spells=[];}
         for(var i=0;i<array_length(sp);i++)for(var k=0;k<review_s(sp[i],"level",1);k++)boss_test_add_skill(sp[i].id);
     }
     var tp=review_s(s,"talent_points",0);if(tp>0)talent_grant(tp,"Review");

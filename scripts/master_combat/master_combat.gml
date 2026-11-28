@@ -90,18 +90,5 @@ function vfx_crescent(_x,_y,_a0,_a1,_t0,_t1,_ro,_band,_n,_layer,_col,_alpha) {
     }
     draw_primitive_end();
 }
-/// One flat-coloured crescent strip over the arc part [_t0,_t1]; radii go from (_ri0,_ro0) at the tail to (_ri1,_ro1)
-/// at the leading edge.
-function vfx_slash_strip(_x,_y,_a0,_a1,_t0,_t1,_ri0,_ro0,_ri1,_ro1,_n,_col,_alpha) {
-    if(_alpha<=0 || _t1<=_t0)return;
-    draw_set_color(_col);draw_set_alpha(min(1,_alpha));
-    draw_primitive_begin(pr_trianglestrip);
-    for(var i=0;i<=_n;i++) {
-        var u=i/_n,e=power(u,.6),a=lerp(_a0,_a1,lerp(_t0,_t1,u)),ri=lerp(_ri0,_ri1,e),ro=lerp(_ro0,_ro1,e);
-        draw_vertex(round(_x+lengthdir_x(ri,a)),round(_y+lengthdir_y(ri,a)));
-        draw_vertex(round(_x+lengthdir_x(ro,a)),round(_y+lengthdir_y(ro,a)));
-    }
-    draw_primitive_end();
-}
 /// Body contact poses come from the same timeline as the damage events (frame keys of "sword_chain").
 function master_sword_frame(_stage,_clock) {return atl_frame(atl_get("sword_chain"),_stage,_clock);}
