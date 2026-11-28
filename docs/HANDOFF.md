@@ -26,3 +26,4 @@ agent: Claude
 ## Bekannte Bugs / Risiken
 - GML: Instanz-IDs sind Referenzen (`id mod 6` bricht zur Laufzeit ab); `pi` ist eine Konstante, kein Variablenname; ein `//`-Kommentar in einer Einzeilen-Anweisung schluckt den Rest. Nach jeder Änderung `compile_check.py`.
 - `qa.py` mit umgeleiteter Ausgabe braucht `PYTHONIOENCODING=utf-8`. `record_scene` nie parallel starten.
+- **GameMaker schreibt alte Fassungen zurück (zweimal am 28.11.):** Ist ein Objekt in der IDE geöffnet, während Agenten seine Event-Dateien ändern, speichert die IDE beim Schließen oder nach „Speichern“ im Änderungsdialog ihren alten Stand. Betroffen war `objects/ObjectCoin/*` (Stand 24.11., Absturz „ObjectCoin.element not set“). Erkennen: `git status` zeigt Event-Dateien, die bytegleich mit einem alten Commit sind. Beheben: `git checkout -- <Dateien>`, in GameMaker „Neu laden“ wählen.

@@ -4,6 +4,10 @@ updated: 2026-11-28
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-11-28 · Claude · Absturz im ersten Spieltest: veraltete `ObjectCoin`-Dateien
+- Fehler „ObjectCoin.element not set“ beim ersten getöteten Gegner. Ursache: Die GameMaker-IDE hatte `objects/ObjectCoin/*` um 13:36 im Stand vom 24.11. zurückgeschrieben (bytegleich mit `055cf95c`). Kein Codefehler.
+- Wiederhergestellt mit `git checkout`; Feature-Suite PASS (459, Eingaben identisch mit dem Lauf von 13:23). Hinweis in HANDOFF „Bekannte Bugs / Risiken“.
+
 ### 2026-11-28 · Claude · Gameplay-Überarbeitung Ü7: drei aktive Fähigkeiten per Taste, neue Passiva, weniger Level-ups
 - Nutzerentscheidungen: 6 aktive und 6 passive Fähigkeiten im Angebot, je 3 Plätze, weniger und größere Level-ups.
 - Neu `scripts/passives_v3` (Erneuerung, Splitterschild, Lebensschild, Frosthauch, Hirschgeist, Lichtfee), `tests/tools/art/build_companions.py` (`spr_comp_stag`); Katalog mit `pool` und `title` (`tests/tools/build_spell_v2_catalog.py`, 42 Einträge).
