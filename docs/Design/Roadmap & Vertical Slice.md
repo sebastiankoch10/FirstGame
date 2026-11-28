@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, roadmap, vertical-slice]
-updated: 2026-11-27
+updated: 2026-11-28
 status: verbindlich als Reihenfolge; einzelne Schritte brauchen die markierten Nutzerentscheidungen
 ---
 # Roadmap & Vertical Slice
@@ -58,6 +58,7 @@ graph LR
 | 15 | **Gegner-, Miniboss- und Bossangriffe samt Gefahrenflächen** (herausgelöst 27.11., eigener Auftrag des Nutzers): HD-2D-Aufbau nach [[Visuelles Leitbild & Animation]] 7.2 und **„Die Attacke ist die Warnung“** ([[Kampf & Begegnungen]] 5.0, [[Boss-Design]] B2, Leitbild G19). Die Markerwarnungen (Grundfärbung, Füll-Countdown, Fokus-Umriss, Fächer mit Pfeilen) werden durch Vorzeichen der Attacke ersetzt; Ablauf, Timing und Trefferflächen bleiben. Je Gefahr Ausweich-Orakel und visual-qa-Zweitmeinung. Offene Fragen entschieden 27.11. (Kampf & Begegnungen 5.0, [[DECISIONS]]). *Stand 27.11.:* **Drache umgesetzt** (Pilot: Vorzeichen und aktive Darstellung aller 9 Attacken plus Biss und Schweif, `scripts/hazard_looks`; Boss-Suite mit Orakel PASS, zwei visual-qa-Runden). Zwillingshexen, Sumpfbehemoth, Minibosse und Gegner zeigen noch Markerwarnungen; **ihre Umstellung entscheidet der Nutzer.** Drachen-Restpunkte (Maul-Ursprung, Biss-Hals, Abbruch bei Navigation) in [[Bugs & Ideen]]. | XL | Auftrag des Nutzers | **ja:** Auftrag kommt vom Nutzer |
 | 16 | **Zauber und Passiva im HD-2D-Aufbau** (herausgelöst 27.11., eigener Auftrag des Nutzers): die übrigen 15 aktiven Zauber und alle 18 Passiva; Feuerball, Eisball und Kettenblitz sind im Schaustück umgesetzt. *Stand 27.11.:* Pixelpartikel für Einschläge, lebende Zauber und sichtbar wirkende Passiva (`scripts/fx_spells`, [[Fähigkeiten, VFX & Audio]]), eigene Lichtblitze unter Bossgefahren gedämpft. Neue Zaubergrafik (Sprites) ist nicht Teil davon. | L | Auftrag des Nutzers | **ja:** Auftrag kommt vom Nutzer |
 | 17 | **Dynamic World Progression, Prototyp Wald** (Nutzerauftrag 27.11.): offener Wald → ab Minute 25 schließender Wald mit Dornen → Tempelhof → Endboss ab Minute 30 → Level-Ende ([[Kampf & Begegnungen]] 10). *Stand 27.11.:* umgesetzt und mit der Suite `world` geprüft. *Offen:* Fähigkeiten-Staffel der drei Wald-Bosse, Sumpf und Aschenfrost, abschnittsweise Generierung, eigenes Ruinen-Level, Spieltest in Echtzeit, künstlerische Abnahme des Bausatzes. | XL | Auftrag des Nutzers | **ja:** nächste Schritte entscheidet der Nutzer |
+| 18 | **Gameplay-Überarbeitung** (Nutzerauftrag 28.11.): Boss-Zeitplan, Bossattacken, Elementarpartikel, Talentknoten, Auto-Hit-Elemente, drei aktive Fähigkeiten, Passiva, Begleiter, Charaktermenü. Bestandsaufnahme und Plan in Abschnitt 6. | XL | 17 | Entscheidungen 28.11. getroffen, offene Fragen in Abschnitt 6 |
 
 ## 4. Vertical Slice: Spezifikation
 
@@ -93,3 +94,43 @@ graph LR
 | Timeline-Migration bricht Telemetrie-Anker | Anker im selben Auftrag anpassen, Regression mit 811 Prüfungen |
 | Mehr Effekte kosten Leistung | Budgets, Qualitätsstufen, Messung im Slice |
 | KI-generierte Quellen bleiben uneinheitlich | Pixeldichte-Standard, Art-Lint, Nutzerabnahme |
+
+## 6. Gameplay-Überarbeitung (Nutzerauftrag 28.11.2026): Bestandsaufnahme und Umsetzungsplan
+
+Soll und Begründungen stehen in den Fachdokumenten ([[Progression & Builds]], [[Boss-Design]] H und H3, [[Kampf & Begegnungen]] 7 und 10, [[Fähigkeiten, VFX & Audio]] 6). Hier stehen nur Ausgangslage, Reihenfolge und Status.
+
+### Bestandsaufnahme (28.11., vor der Umsetzung)
+
+| Thema | Vorgefunden | Folge |
+|---|---|---|
+| Weltverlauf Wald | Prototyp vom 27.11. umgesetzt und getestet (Suite `world`, 74 Prüfungen) | bleibt; der Miniboss in Minute 25 wird eingebunden |
+| Boss-Zeitplan | je Level in `level_definitions` (`boss_times`); Minibosse in Minute 1 und 3; nur zwei Miniboss-Arten (Waldwächter, Runenwächter) mit einfacher Rotation | Zeitplan neu für alle Level, dritter Miniboss nötig |
+| Bossattacken | alle Gefahren auf `bv2` mit einer Uhr je Boss; Schwenkstrahlen (`bc_sweep`) liegen auf dem Weltpunkt, an dem sie angelegt wurden | Ursprung an den Bosskörper binden |
+| Münzen | sind die XP des Runs (`global.coins`), keine Währung; eine je Gegner; Culling und Magnet vorhanden | Partikel tragen XP und Element |
+| Gegnertod | Todeseffekte aus `fx_world` (27.11.), für alle Gegner ähnlich | Zerfall je Körperform und Element |
+| Talente | 9 allgemeine und 8 je Klasse im 3×4-Raster; dauerhaft je Klasse (`firstgame_talents.ini`); keine Knotengrößen, keine Elemente | große Knoten und Elementarstand ergänzen |
+| Auto-Hits | Zeitachsen (`attack_timeline`), Werte über `talent_stat` | Elementarversionen hängen sich an diese Hooks |
+| Zauber | 18 aktive (automatisch) und 18 passive, je 6 Plätze; Passiva erhöhen überwiegend Werte | drei per Taste; Passiva neu fassen |
+| Bewegung | Sprung, Slide, Ausweichrolle; ein Talent („Zweiter Atem“) | weitere Bewegungstalente |
+| Speichern | kein Spielstand; nur Talente je Klasse und Einstellungen | Elementarstand dauerhaft speichern |
+| Tests | Suiten `regression`, `feature`, `boss`, `level`, `classes`, `visual`, `world`, `docs`; Bots und Regression setzen 6+6 automatische Zauber voraus | Suiten und Bots mit jedem Schritt anpassen |
+
+### Plan und Status
+
+Status: DESIGN (beschlossen) → PLANNED (vorgesehen) → IMPLEMENTED (umgesetzt) → TESTED (automatisch geprüft). Die Reihenfolge folgt den Abhängigkeiten.
+
+| Schritt | Inhalt | Status |
+|---|---|---|
+| Ü1 | Bestandsaufnahme, Designentscheidungen, Plan | erledigt 28.11. |
+| Ü2 | Boss-Zeitplan für alle Level (Minibosse 5/15/25, Hauptbosse 10/20/30), Freischaltung 3/6/9 nach Begegnung, dritter Miniboss, Einbindung in den Weltverlauf des Walds | PLANNED |
+| Ü3 | Bossattacken: Ursprung am Körper (Anker), Tempo einzelner Attacken, dichtere Strahlen | PLANNED |
+| Ü4 | Elementarpartikel statt Münzen (XP und Element), Zerfall der Gegner, Bossbelohnung | PLANNED |
+| Ü5 | Dauerhafter Elementarstand, große Talentknoten mit Elementarversionen (Besitz und aktive Version) | PLANNED |
+| Ü6 | Elementare Auto-Hits: Feuer, Eis, Blitz je Klasse | PLANNED |
+| Ü7 | Drei aktive Fähigkeiten per Taste; Passiva neu (Heilung, Schilde, Kontrolle) | PLANNED |
+| Ü8 | Begleiter, Bewegungstalente | PLANNED |
+| Ü9 | Charaktermenü mit Elementarkugeln | PLANNED |
+| Ü10 | Balancing und umfassende QA einschließlich Bots | PLANNED |
+
+### Offene Fragen
+Siehe „Offene Fragen“ und „Vorschläge des Agenten“ in [[Progression & Builds]]; dazu: Identität und eigene Grafik der Minibosse (Roadmap 9), abschnittsweise Welterweiterung über den festen Raum hinaus ([[Kampf & Begegnungen]] 10, PLANNED).

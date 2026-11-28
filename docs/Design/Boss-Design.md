@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, bosse]
-updated: 2026-11-27
+updated: 2026-11-28
 status: verbindlich (Fachgebiet Hauptbosse); bis 24.11. unter DESIGN/BOSS_DESIGN.md
 ---
 # Boss-Design: Bosskampf-Philosophie und Umsetzungsstand
@@ -216,9 +216,10 @@ Große Bosse haben Körper, deren Teile gezielt für Angriffe und Bewegungen ein
 
 - **Angriffe als geplante, mehrstufige Sequenzen:** positionieren → ~~Zonen ankündigen → Countdown~~ Vorzeichen aufbauen (seit 27.11., B2) → aktivieren → nächste Zonen ankündigen → alte deaktivieren → zweite Aktivierung → Abschluss → Bewegungspause. Zeitlich präzise.
 - **Weiterhin genau neun Fähigkeiten je Hauptboss.** Eine Fähigkeit darf mehrere Schritte haben.
-- **Freischaltung:** Minute 5 → 1–3, Minute 10 → 1–6, ab Minute 15 → 1–9. Früh freigeschaltete Fähigkeiten dürfen später komplexere Varianten bekommen.
-- **Zeitplan je Level (Nutzerentscheidung 27.11.):** Im Wald gibt es nur drei Hauptbosse: Minute 10 und 20 nach Zeitplan neben dem Spieler, der dritte ab Minute 30 im Tempelhof ([[Kampf & Begegnungen]] 10). Die Minibosse in Minute 1 und 3 bleiben. Sumpf und Aschenfrost behalten vorerst den Fünf-Minuten-Takt ab Minute 5.
-  - **Offen (Entscheidung des Nutzers):** Die Freischaltung folgt weiter der Spielminute. Im Wald hat der erste Hauptboss deshalb 6 Fähigkeiten, die beiden weiteren 9; die Stufe mit 3 Fähigkeiten kommt dort nicht mehr vor. Vorschlag: im Wald nach Begegnung staffeln (3, 6, 9).
+- **Freischaltung nach Begegnung (Nutzerentscheidung 28.11., ersetzt die Staffel nach Spielminute):** erster Hauptboss eines Levels 1–3, zweiter 1–6, dritter 1–9. Früh freigeschaltete Fähigkeiten dürfen später komplexere Varianten bekommen.
+- **Zeitplan (Nutzerauftrag und -entscheidung 28.11., alle Level):** Minibosse in Minute 5, 15, 25; Hauptbosse in Minute 10, 20, 30. Die früheren Minibosse in Minute 1 und 3 und der Fünf-Minuten-Takt der Hauptbosse entfallen.
+  - **Rolle, nicht Schwierigkeit:** Ein Miniboss ist nicht automatisch schwächer; der Miniboss in Minute 25 darf fordernder sein als der Hauptboss in Minute 10. Die Schwierigkeit steigt mit dem Fortschritt des Levels, durch Mechanik statt nur durch Lebenspunkte.
+  - **Begegnung statt Koordinate:** Ein Boss wird zu seiner Zeit verfügbar; der Kampf beginnt bei der Begegnung. Niemand muss zu einer festen Position sprinten. Im Wald erscheinen die Bosse bis Minute 25 beim Spieler, der Endboss erwacht im Tempelhof ([[Kampf & Begegnungen]] 10).
 - **~~Warnungen~~ Die Vorzeichen zeigen** (seit 27.11., B2) Fläche, Zeitpunkt, die danach sicheren Flächen und die bereits vorbereitete nächste Gefahr. Sie bleiben dezent, ohne grelle Vollflächen.
 - **Überlappende Phasen** (A aktiv, B angekündigt, A endet, B aktiv) sind ausdrücklich möglich. Es dürfen nie versehentlich alle sicheren Positionen gleichzeitig verschwinden.
 
@@ -243,6 +244,13 @@ Große Bosse haben Körper, deren Teile gezielt für Angriffe und Bewegungen ein
 | 4 | Inferno (Feueratem → Schachbrett → Ringe) · Sturmauge (Wind → Leere → Meteore) · Letzte Glut (Fächer → Feueratem → Stampfen) |
 
 - **Offen:** Sequenzen für Zwillingshexen und Behemoth (gleiche Datenstruktur), nach dem Spieltest des Drachen-Piloten.
+
+## H3 – Angriffsursprung, Tempo und Strahlendichte (Nutzerauftrag 28.11.2026)
+
+- **Jeder Bossangriff entsteht sichtbar an einer logischen Stelle des Körpers** (Feuerstrahl am Maul, Augenstrahl an den Augen, Geschoss an Hand oder Fokus, Hieb an der Waffe, Flügelschlag am Flügel).
+  - Der Ursprung folgt Position, Ausrichtung und laufender Animation des Bosses und wird laufend nachgeführt; er stimmt mit der Schadenszone überein. Ein Strahl aus einem festen Weltpunkt ist ein Fehler (festgestellt am Drachen).
+- **Direktere Attacken:** Vorlauf, Ausführung und Erholung werden je Attacke geprüft; unnötige Pausen entfallen. Keine pauschale Beschleunigung, Lesbarkeit und Fairness bleiben.
+- **Strahlen und geeignete Flächen wirken dicht und zusammenhängend:** Partikeldichte, Verteilung und Zusammenhalt verbessern, nicht den Effekt vergrößern. Die Flammenoptik des Drachen bleibt. Gefahrenzone, Effekt und Treffertest decken sich (G15); die Leistung mit mehreren Effekten wird geprüft.
 
 ## I – Verbindliche Tests
 

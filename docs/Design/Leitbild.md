@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, leitbild]
-updated: 2026-11-27
+updated: 2026-11-28
 status: verbindlich (global, höchster Rang unter den Designdokumenten)
 ---
 # Leitbild: globale Designphilosophie
@@ -48,7 +48,7 @@ Das langfristige Ziel (Auftrag 25.11.):
 - **Entschieden (Nutzer, 25.11.): beides.**
   - Das Run-Format bleibt (30 Minuten, automatische Angriffe).
   - **Dazu kommt Fortschritt zwischen den Runs:** Talente und Talentpunkte bleiben je Klasse erhalten, ein Zurücksetzen ist jederzeit möglich. Details: [[Progression & Builds]].
-  - Manuelles Zielen ist weiterhin nicht vorgesehen.
+  - ~~Manuelles Zielen ist weiterhin nicht vorgesehen.~~ **Ersetzt am 28.11. (Nutzerentscheidung):** Die Klassenwaffe (Auto-Hit) greift weiter automatisch an. Die künftig **drei aktiven Fähigkeiten löst der Spieler per Taste aus**; Ziel ist der Mauszeiger, ohne Maus der nächste Gegner ([[Progression & Builds]], Abschnitt „Elementarsystem“).
 
 ## 3. Die drei Inspirationsquellen und wie sie zusammenwirken
 
@@ -122,7 +122,7 @@ Diese Regeln gelten für alle Klassen, Gegner, Bosse und Fähigkeiten, auch kün
 - **Klassen:** **Schwertmeister** (Code `Sword`, Figur `swordsmanv3`), **Arkanistin** (`Mage`, `magev3`), **Waldläufer** (`Ranger`, `rangerv3`).
   - Umbenannt am 25.11. (Nutzerentscheidung).
   - Frühere Namen in älteren Texten: Schwertkämpfer, Zaubermeisterin.
-- **Gegnerränge:** normaler Gegner, Elite (noch nicht im Spiel), Miniboss (Minute 1 und 3), Hauptboss (ab Minute 5, alle 5 Minuten; im Wald seit 27.11. nur Minute 10, 20 und 30, siehe [[Boss-Design]] H).
+- **Gegnerränge:** normaler Gegner, Elite (ab Minute 3 jeder 60. Gegner), Miniboss (Minute 5, 15, 25), Hauptboss (Minute 10, 20, 30); Zeitplan seit 28.11. für alle Level, siehe [[Boss-Design]] H. Die Bezeichnung beschreibt die Rolle, nicht die Schwierigkeit.
 - **Warnung (Telegraph):** ~~angekündigte Trefferfläche mit Countdown~~ Oberbegriff für alles, was eine Attacke vor dem Treffer ankündigt. Seit 27.11. sind das die **Vorzeichen** der Attacke selbst (G19), keine eigenständigen Marker.
 - **Aktive Phase:** Zeitraum, in dem eine Attacke Schaden verursachen kann.
 - **Trefferhöhe:** `ground`, `high`, `all`.

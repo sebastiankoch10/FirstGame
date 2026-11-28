@@ -1,6 +1,6 @@
 ---
 tags: [decisions, architektur, design]
-updated: 2026-11-27
+updated: 2026-11-28
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
@@ -56,6 +56,8 @@ updated: 2026-11-27
 - **2026-11-27 · Bei Widersprüchen und Strukturproblemen erst fragen** (Nutzerauftrag). Vor großem Aufwand kurz anhalten, wenn Vorgaben unlogisch sind oder sich widersprechen, eine absolute Bedingung das Ziel unnötig bremst oder der Code die Arbeit vervielfacht; Problem, Kosten und Vorschlag mit Empfehlung nennen und auf die Antwort warten. Kleine Unklarheiten entscheidet der Agent weiter selbst. Regel in AGENTS.md „Regeln“.
 
 ## Spieldesign
+- **2026-11-28 · Gameplay-Überarbeitung (Nutzerauftrag), vier Nutzerentscheidungen:** (1) Elementarpartikel ersetzen die Münzen und geben XP **und** zählen dauerhaft für ihr Element; Grund: Die Münze war die XP des Runs, eine reine Elementarressource hätte die Level-ups entfernt. (2) Die drei aktiven Fähigkeiten werden per Taste ausgelöst; ersetzt „Manuelles Zielen ist nicht vorgesehen“ (25.11.) und die 6 automatischen Zauberplätze. (3) Boss-Zeitplan für alle Level: Minibosse 5/15/25, Hauptbosse 10/20/30; ersetzt Minibosse in Minute 1/3 und den Fünf-Minuten-Takt. (4) Hauptbosse haben 3, 6, 9 Fähigkeiten nach Begegnung statt nach Spielminute. Soll in [[Progression & Builds]], [[Boss-Design]] H/H3, Plan in [[Roadmap & Vertical Slice]] 6.
+- **2026-11-28 · Uncommittete Änderungen an `objects/ObjectCoin/*` verworfen (Nutzerentscheidung).** Sie setzten den Stand vom 27.11. zurück (Schnellpfad, Magnetspur, Aufsammelfunken), vermutlich durch ein Speichern der IDE mit älterem Stand.
 - **2026-11-25 · Helm = Kopf und Helm als ein Bild** (Auftrag des Nutzers): Das Kopfteil ersetzt die oberen Zeilen des Basismodells, statt darüber zu liegen. Grund: Haare standen um die Helmkuppel heraus. Haare unterhalb des Helmrands bleiben sichtbar.
 - **2026-11-25 · Gegner-Pixeldichte 1:1 nur, wo echte Details entstehen.** Prozedurale Kreaturen werden in Zielgröße gerendert; gezeichnete Skelett-Gegner werden nicht neu abgetastet (A/B: kein Detailgewinn, eher weicher). Sie bleiben gestreckt, bis neue Grafik kommt.
 - **2026-11-25 (2) · Nutzerentscheidungen:**

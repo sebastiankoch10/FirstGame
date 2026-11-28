@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, progression, talente, ausruestung]
-updated: 2026-11-26
+updated: 2026-11-28
 status: verbindlich (Fachgebiet Progression); Talent- und Ausrüstungsteil bis 24.11. unter DESIGN/TALENTS_AND_EQUIPMENT.md
 ---
 # Progression & Builds
@@ -14,7 +14,7 @@ Rang 2 unter [[Leitbild]]. Technik: [[Talente]], [[Ausrüstung]], [[Zauber & Pas
   - unterschiedliche Spezialisierungen;
   - bedeutsame Entscheidungen statt reiner Zahlenschritte.
   - Kein Talentsystem, das alle Klassen gleich macht (Auftrag 24.11.).
-- **Zauberpool:** 18 aktive und 18 passive Fähigkeiten, Stufe 1–9, je 6 Slots. Der Spieler kann einen gewünschten Build gezielt verfolgen, ohne dass jeder Run gleich verläuft (Auftrag 22.11.).
+- **Zauberpool (Ist bis zur Umstellung):** 18 aktive und 18 passive Fähigkeiten, Stufe 1–9, je 6 Slots, aktive Zauber lösen automatisch aus. **Soll seit 28.11.:** drei aktive Fähigkeiten per Taste und neu gefasste Passiva, siehe Abschnitt „Elementarsystem, Talentknoten und Fähigkeiten“. Der Spieler kann einen gewünschten Build gezielt verfolgen, ohne dass jeder Run gleich verläuft (Auftrag 22.11.).
   - **Vorgesehen, aber noch nicht umgesetzt:** Rerolls und weitere Auswahlmechaniken.
 - **Level-ups sind Ereignisse:**
   - Der erste kommt schnell.
@@ -46,6 +46,54 @@ Rang 2 unter [[Leitbild]]. Technik: [[Talente]], [[Ausrüstung]], [[Zauber & Pas
   - Qualitative Veränderungen (neue Phasen, Projektiltypen, Verkettungen, Elemente, Ton) sind ebenso Progression wie Größe.
   - Regeln und Stufenbänder: [[Fähigkeiten, VFX & Audio]] Abschnitt 4.
 - **Keine Zahlenänderungen ohne Auftrag.** Werte unten sind Designwerte vom 24.11., nicht ausbalanciert. Empfehlungen werden nur dokumentiert.
+
+## Elementarsystem, Talentknoten und Fähigkeiten (Nutzerauftrag 28.11.2026)
+
+Alle Teile hängen zusammen: Gegner zerfallen zu Elementarpartikeln → Partikel schalten Elementarversionen großer Talentknoten frei → große Knoten verändern die Auto-Hits → kleine Knoten stützen den Build → drei aktive Fähigkeiten und unterstützende Passiva ergänzen ihn. Neue Akte bringen neue Elemente, die bestehende Builds erweitern statt sie zu entwerten. Der Status je Punkt steht in [[Roadmap & Vertical Slice]] Abschnitt 6.
+
+**DESIGN (beschlossen)**
+- **Elementarpartikel ersetzen die Münzen vollständig.** Es gibt nur ein Pickup.
+  - Jeder Partikel gibt Erfahrung wie bisher die Münze **und** zählt dauerhaft für sein Element (Nutzerentscheidung 28.11.; Grund: Die Münze war nie eine Währung, sondern die XP des Runs).
+  - Die Elementarzähler sind **keine allgemeine Währung:** Sie schalten ausschließlich Elementarversionen großer Knoten frei, nie kleine Knoten oder gewöhnliche Upgrades.
+  - Zähler und freigeschaltete Versionen bleiben dauerhaft erhalten, auch nach Tod, Neustart und Aktwechsel.
+- **Elemente:** Feuer, Eis, Blitz, Wind, Erde, Licht, Dunkelheit. Jedes hat eigene Farbe, Partikeloptik und Einsammelanimation ([[Fähigkeiten, VFX & Audio]] 6).
+  - Je Akt ein bis drei dominante Elemente, andere selten; besondere Gegner und Bosse liefern gezielte Elemente. Neue Elemente kommen schrittweise, alle bleiben langfristig erreichbar.
+- **Talentbaum mit zwei Knotengrößen** (Vorbild Path of Exile: viele kleine, wenige große; vorerst keine mittleren):
+  - **Kleine Knoten:** normale passive Verbesserungen (Angriff, Leben, Verteidigung, Tempo, Sprung, Ausweichen). Kosten Talentpunkte.
+  - **Große Knoten:** bedeutende Spezialisierungen, vor allem der Auto-Hits. **Ein** großer Knoten kann jede Elementarversion annehmen; es gibt keine getrennten Feuer-, Eis- oder Blitzknoten.
+  - **Besitz und aktive Version sind getrennt:** Jede einmal mit Partikeln erworbene Version bleibt dauerhaft. Aktiv ist je Knoten genau eine; der Wechsel kostet nichts, wirkt sofort und löscht nichts.
+- **Auto-Hits sind das Zentrum des Elementarsystems.** Eine Elementarversion ändert die Mechanik (Rhythmus, Tempo, Trefferverhalten, Reichweite, Ausbreitung, Kontrolle, Animation, Wirkung), nie nur Farbe oder Zahl. Ausgangspunkte (noch nicht endgültig):
+
+  | Element | Archetyp |
+  |---|---|
+  | Feuer | langsam, schwer, hohe Einzeltreffer, Verbrennung, Explosionen |
+  | Wind | schnell, Mehrfachtreffer, zusätzliche Trefferchancen, Durchdringung |
+  | Eis | Kontrolle, Verlangsamung, Einfrieren |
+  | Blitz | Kettenangriffe, Überspringen zwischen Gegnern |
+  | Dunkelheit | Flüche, Lebensentzug, Ausbreitung |
+  | Erde | schwere Einschläge, Taumeln, Flächenschaden |
+  | Licht | Markierungen und Folgeeffekte |
+
+  - **Keine redundanten Muster:** nicht überall „mehr Projektile“, keine gleichen Ketten in anderer Farbe, keine bedeutungslosen Multiplikatoren. Keine Kombination darf alle anderen überflüssig machen.
+- **Drei aktive Fähigkeiten, per Taste ausgelöst** (Nutzerentscheidung 28.11.): weniger, dafür bewusst eingesetzt, mit klarem Zweck und spürbarer Wirkung. Feuerball und Kettenblitz bleiben als Grundlage erhalten.
+  - Die gesamte Kampfkraft eines vergleichbaren Builds bleibt etwa auf dem bisherigen Niveau; nicht pauschal verdoppeln, sondern Abklingzeit, Trefferzahl, Fläche, Einzelziel und Einsatzhäufigkeit berücksichtigen.
+- **Passive Fähigkeiten neu, auf Unterstützung und Überleben ausgerichtet:** Heilung (über Zeit, bedingt, nach Ereignissen), Schilde (absorbieren; zerbrechen mit Explosion oder Heilung), Kontrolle (verlangsamen, zurückstoßen), Begleiter.
+  - **Begleiter** haben eine Identität und passen zum Biom (z. B. Hirschgeist im Wald, Fee anderswo); sie verursachen Schaden, verlangsamen, heilen oder schützen.
+  - **Nichts davon darf das Spiel trivialisieren:** Abklingzeiten, begrenzte Mengen, bedingte Auslöser. Offensive Builds machen mehr Schaden und sind verwundbarer, defensive umgekehrt. Kontrolle und Begleiter umgehen keine Bossmechanik.
+- **Sprung und Ausweichen im Talentbaum:** Weite, Kontrolle, Landung, Distanz, Erholung. Eine Rolle wird nicht unnatürlich gestreckt. Bewegungstalente hängen nicht an einem Zeitpunkt im Run.
+- **Charaktermenü mit großen Elementarkugeln:** zeigt entdeckte Elemente, Partikelstand, freigeschaltete, aktive und noch erwerbbare Versionen; große Knoten sind hervorgehoben, der Elementwechsel ist sofort sichtbar. Eigene Gestaltung in der vorhandenen Oberfläche, keine kopierte fremde UI.
+
+**Vorschläge des Agenten (begründet, bis zur Bestätigung durch den Nutzer nicht „beschlossen“)**
+- **Erste Auswahl für den Prototyp:** Feuer, Eis und Blitz mit vollständigen Elementarversionen (das Beispiel des Nutzers für Akt 1; zu allen dreien gibt es schon Mechaniken und Effekte: Brennen, Verlangsamen, Ketten). Wind, Erde, Licht und Dunkelheit sind als Daten mit Farbe und Partikeloptik angelegt, aber ohne Versionen.
+- **Gewichtung je Level:** Wald Feuer und Blitz häufig, Eis selten; Sumpf Blitz und Eis; Aschenfrost Eis und Feuer. Ein Gegner hinterlässt genau einen Partikel in einem Element (ruhiges Bild, keine bunte Streuung).
+- **Ein großer Knoten je Klasse zuerst** („Elementarkern“ der Startwaffe), erreichbar über den Klassenbaum; die bestehenden Knoten bleiben vorerst als kleine Knoten bzw. Altbestand.
+- **Dash oder Kurzteleport statt Rolle** als große Bewegungs-Spezialisierung: optionale Idee des Nutzers, technisch und optisch zu prüfen.
+
+**Offene Fragen**
+- Umfang des Pools aktiver Fähigkeiten (wie viele der 18 bleiben, in welcher Form) und Tastenbelegung.
+- Was mit den 18 heutigen Passiva geschieht, die überwiegend Werte erhöhen (Vorschlag: Werte in kleine Knoten, eigene Mechaniken in die neuen Passiva).
+- Kosten der Elementarversionen und Tempo der dauerhaften Progression (neue Designwerte, ungetestet).
+- Zuordnung der Elemente zu künftigen Akten.
 
 ## Talentbäume und Ausrüstung (Stand 24.11.2026, Pflege laufend)
 

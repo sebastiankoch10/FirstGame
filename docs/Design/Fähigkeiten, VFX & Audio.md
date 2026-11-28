@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, vfx, audio, faehigkeiten, progression]
-updated: 2026-11-27
+updated: 2026-11-28
 status: verbindlich (Fachgebiet Fähigkeiten-Inszenierung, Effekte, visuelle Progression, Ton)
 ---
 # Fähigkeiten, VFX & Audio
@@ -222,3 +222,11 @@ Jeder Baustein für sich ist unscheinbar. Erst zusammen und zur selben Zeit wirk
    - Gleichzeitige gleiche Ereignisse (z. B. 5 Pfeile, 3 Magmafelder) lösen **einen** Cue aus. Ist: bei Magma schon so.
 6. **Fortschritt hörbar:** Endgame-Varianten bekommen zusätzliche Schichten statt nur mehr Lautstärke.
 7. **Hörabnahme** durch den Nutzer ist Teil der Abnahme ([[Qualitätsstandard]]).
+
+## 6. Elementarpartikel und Zerfall (Nutzerauftrag 28.11.2026)
+
+- **Normale Gegner zerfallen beim Tod sichtbar in magische Partikel:** Fragmente, Energieentladung oder Wolke, passend zu Körperform und Identität des Gegners; nicht jeder Gegner stirbt gleich.
+  - Der Zerfall endet im Elementarpartikel am Boden, der eingesammelt wird. Drops bleiben gut sichtbar; die Effekte verdecken das Kampfgeschehen nicht (G5) und halten das Budget auch in großen Gruppen (G13).
+- **Jedes Element ist auf einen Blick erkennbar:** eigene Farbe, eigene Partikelform und Bewegung, eigene Einsammelanimation. Partikel wirken magisch und wertvoll.
+- **Keine Überladung:** nie alle Elemente gleichzeitig in Mengen; je Gebiet dominieren ein bis drei ([[Progression & Builds]]).
+- **Bosse zerfallen eindrucksvoller:** große Entladung, deutlich mehr und größere Fragmente, die sich am Boden verteilen. Die Belohnung passt zur Identität des Bosses und zeigt sichtbar Fortschritt in der Elementarprogression.

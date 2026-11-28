@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, kampf, gegner, bosse, lesbarkeit]
-updated: 2026-11-27
+updated: 2026-11-28
 status: verbindlich (Fachgebiet Kampf, Begegnungen, Lesbarkeit)
 ---
 # Kampf & Begegnungen
@@ -210,7 +210,8 @@ Diese Einteilung ist eine Richtlinie, keine starre Regel. Entscheidend sind Abwe
 - **Technik:** Beides läuft über das gemeinsame bv2-Gefahrensystem mit denselben Warn-, Treffer- und Pausenregeln wie bei Bossen. Uhrgeber ist der Spawner.
 
 ### Minibosse
-- **Zeitplan:** Minute 1 und 3.
+- **Zeitplan (seit 28.11.):** Minute 5, 15 und 25, in allen Leveln ([[Boss-Design]] H).
+- **Rolle:** eigene Identität, eigene Angriffe und eine fordernde Mechanik; kein größerer Elitegegner. Minibosse bereiten auf spätere Bossmechaniken vor und sind nicht automatisch schwächer als Hauptbosse.
 - **Größe:** deutlich größer als normale Gegner.
 - **Angriff:** ein eigener automatischer Grundangriff plus Spezialangriffe.
 - **Ist:** Sie nutzen teils noch die Gegnerstreifen aus ArtPack 0.1 (64×64, ohne Blickrichtungen). Das ist ein Stilbruch; siehe [[Roadmap & Vertical Slice]].
@@ -218,7 +219,7 @@ Diese Einteilung ist eine Richtlinie, keine starre Regel. Entscheidend sind Abwe
 ### Hauptbosse (Prinzipien; Details in [[Boss-Design]])
 - **Fähigkeiten:**
   - genau neun je Hauptboss;
-  - Freischaltung 3/6/9 in Minute 5/10/15;
+  - Freischaltung 3/6/9 nach Begegnung (erster, zweiter, dritter Hauptboss des Levels; seit 28.11.);
   - früh freigeschaltete Fähigkeiten dürfen später komplexere Varianten bekommen.
 - **Rotationen:** lernbare Abfolgen, keine Zufallsfolgen. Jeder Boss hat eine eigene spielerische Identität.
 - **Körper als Kommunikation (Soll, Auftrag 25.11.):**
