@@ -159,6 +159,8 @@
     {"id":{"name":"menu_v3","path":"scripts/menu_v3/menu_v3.yy",},},
     {"id":{"name":"mus_fg_boss","path":"sounds/mus_fg_boss/mus_fg_boss.yy",},},
     {"id":{"name":"mus_fg_level","path":"sounds/mus_fg_level/mus_fg_level.yy",},},
+    {"id":{"name":"mus_fg_level1_main","path":"sounds/mus_fg_level1_main/mus_fg_level1_main.yy",},},
+    {"id":{"name":"mus_fg_level1_phase25","path":"sounds/mus_fg_level1_phase25/mus_fg_level1_phase25.yy",},},
     {"id":{"name":"mus_fg_menu","path":"sounds/mus_fg_menu/mus_fg_menu.yy",},},
     {"id":{"name":"ObjectBossMonster","path":"objects/ObjectBossMonster/ObjectBossMonster.yy",},},
     {"id":{"name":"ObjectChest","path":"objects/ObjectChest/ObjectChest.yy",},},

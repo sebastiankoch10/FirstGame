@@ -5,7 +5,7 @@ function level_definitions() {
         {id:"forest",name:"Verzauberter Wald",room_name:"Room1",preview:"spr_lv_forest_preview",
          desc:"Daemmriger Waldruinen-Grund mit Feuerschalen, Moos und alten Mauern. Skelettkrieger, -spaeher und -wachen.",
          tagline:"Ausgewogen",palette:[make_color_rgb(42,70,72),make_color_rgb(110,92,60),make_color_rgb(170,62,48),make_color_rgb(230,160,70)],
-         hp_mult:1,damage_mult:1,music:"mus_fg_level",ambient_loop:"",world:"master",layout:"",
+         hp_mult:1,damage_mult:1,music:"mus_fg_level1_main",music_late:"mus_fg_level1_phase25",ambient_loop:"",world:"master",layout:"",
          weather:{fog:0.045,rain:1,wind:0.45,ambient:make_color_rgb(187,202,219)},ambient_min:[152,165,183],ambient_max:[210,220,235],
          leaves:[make_color_rgb(188,128,55),make_color_rgb(172,62,48)],boss_weights:{storm_warden:1,twins:1,behemoth:1},boss_order:["behemoth","twins","storm_warden"], // fixed main bosses of minute 10 / 20 / 30 (user decision 28.11., forest only)
          elements:[["fire",45],["lightning",35],["ice",20]], // dominant elements of the particles enemies leave (scripts/elements)
@@ -29,8 +29,12 @@ function level_room(_index) {
 /// Shared world rules (shadows, scenery collision, occlusion) apply in every authored world room.
 function level_world_room() {return room==Room1 || (instance_exists(ObjectLevelWorld) && ObjectLevelWorld.world_ready);}
 function level_generated() {return instance_exists(ObjectLevelWorld) && ObjectLevelWorld.world_ready;}
+/// Music of the level. Level 1 (prototypes of Codex, 29.11.2026): the main theme, and from minute 25 on (the forest
+/// closes) the variation of the same theme; fg_music_set cross-fades between them.
 function level_music_asset() {
-    var a=asset_get_index(level_def().music);
+    var d=level_def(),name=d.music;
+    if(variable_struct_exists(d,"music_late") && variable_global_exists("dwp") && is_struct(global.dwp) && global.dwp.phase!="open")name=d.music_late;
+    var a=asset_get_index(name);
     return audio_exists(a) ? a : mus_fg_level;
 }
 

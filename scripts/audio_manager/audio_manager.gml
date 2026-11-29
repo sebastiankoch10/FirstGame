@@ -83,7 +83,9 @@ function fg_music_set(_context) {
     if(_context=="menu") asset=mus_fg_menu;
     if(_context=="level") asset=level_music_asset(); // Per-level track when imported, otherwise mus_fg_level.
     if(_context=="boss") asset=mus_fg_boss;
-    if(a.context==_context && (asset==-1 || audio_is_playing(a.current))) return;
+    if(a.context==_context && a.asset==asset && (asset==-1 || audio_is_playing(a.current))) return;
+    // a new track inside the same context (level 1: the variation from minute 25 on) cross-fades slowly, 2.5 s
+    a.fade_time=(a.context==_context && a.asset!=asset && asset!=-1 && a.asset!=-1) ? 2.5 : .65;
     if(a.retiring!=-1) audio_stop_sound(a.retiring);
     a.retiring=a.current;a.retire_level=a.fade;
     a.context=_context;a.asset=asset;a.current=-1;a.fade=0;
@@ -103,7 +105,7 @@ function fg_audio_tick(_dt) {
         else if(instance_exists(global.active_boss)) context="boss";
     }
     fg_music_set(context);
-    a.fade=min(1,a.fade+max(0,_dt)/0.65);
+    a.fade=min(1,a.fade+max(0,_dt)/(variable_struct_exists(a,"fade_time") ? a.fade_time : .65));
     var duck=(room!=RoomMenu && global.game_paused && !global.game_over) ? 0.45 : 1;
     // While a boss hazard is in its warning phase the music dips smoothly to 72 %, so warning cues stand out.
     var danger=false;
