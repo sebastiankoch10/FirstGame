@@ -58,18 +58,24 @@ PASSIVE_REQUIREMENTS={
 # (three slots) are offered. Everything else stays in the catalog with pool=False: switched off, not deleted.
 # Active values: longer cooldowns with more effect per cast (a key press should matter) and roughly the damage of the
 # former six automatic slots carried by three (QA/V3_SIMULATION_REPORT.md as the starting point). New, untested values.
+# `final`: what rank 9 adds on top of the normal growth (user order 29.11.2026: only three active slots, so a fully
+# built spell must clear groups of normal enemies; rank 7 has a third of the step, rank 8 two thirds). area / range /
+# damage are factors, chain and hits are added counts, pierce lets the fireball fly through normal enemies. Bosses take
+# no more damage per cast than without these values (spell_boss_factor). The view is 960 x 540 px: a circle of about
+# 287 px radius covers half of it (frost nova 197 -> 286 px, solar verdict 262 -> 293 px at rank 9).
+FINAL_NONE=dict(area=1,range=1,damage=1,chain=0,hits=0,pierce=0)
 POOL_ACTIVE={
- 101:dict(title='Feuerball',base_damage=42,cooldown=180,explosion_radius=72,power=2.9,
-  desc='Ein Feuerball explodiert am Ziel und entzuendet alle Gegner im Radius.'),
- 103:dict(title='Kettenblitz',base_damage=60,cooldown=210,chain_base=6,chain_range=190,power=3.3,
-  desc='Ein Einschlag springt durch viele verschiedene Gegner und schockt sie.'),
- 104:dict(title='Frostnova',base_damage=45,cooldown=360,explosion_radius=165,power=1.9,slow_factor=.35,slow_time=150,freeze_time=.8,
+ 101:dict(title='Feuerball',base_damage=42,cooldown=180,explosion_radius=72,power=2.9,final=dict(FINAL_NONE,area=1.5,pierce=1),
+  desc='Ein Feuerball explodiert am Ziel und entzuendet alle Gegner im Radius. Ab Rang 7 fliegt er durch normale Gegner hindurch und trifft jeden auf seinem Weg.'),
+ 103:dict(title='Kettenblitz',base_damage=60,cooldown=210,chain_base=6,chain_range=190,power=3.3,final=dict(FINAL_NONE,chain=18,range=1.8,damage=1.5), # damage: measured 29.11.2026, rank 9 at hero level 45-52 must fell a skeleton warrior of minute 25-30 (214-242 hp)
+  desc='Ein Einschlag springt durch viele verschiedene Gegner und schockt sie. Ab Rang 7 springt er viel weiter und oefter.'),
+ 104:dict(title='Frostnova',base_damage=45,cooldown=360,explosion_radius=165,power=1.9,slow_factor=.35,slow_time=150,freeze_time=.8,final=dict(FINAL_NONE,area=1.45),
   desc='Ein Frostkreis um den Helden: verletzt, friert normale Gegner kurz ein und verlangsamt sie danach.'),
- 113:dict(title='Sternenfall',base_damage=61,cooldown=540,power=1.9,
+ 113:dict(title='Sternenfall',base_damage=61,cooldown=540,power=1.9,final=dict(FINAL_NONE,area=1.25,hits=4),
   desc='Zeitversetzte Sternsplitter schlagen auf erfasste Gegnerpositionen ein.'),
- 114:dict(title='Gravitationsbrunnen',base_damage=9,cooldown=600,power=1.8,
+ 114:dict(title='Gravitationsbrunnen',base_damage=9,cooldown=600,power=1.8,final=dict(FINAL_NONE,area=1.4),
   desc='Ein Wirbel zieht normale Gegner zusammen und schadet ihnen periodisch. Bosse widerstehen dem Zug.'),
- 118:dict(title='Sonnenurteil',base_damage=165,cooldown=960,power=2.0,
+ 118:dict(title='Sonnenurteil',base_damage=165,cooldown=960,power=2.0,final=dict(FINAL_NONE,area=1.12),
   desc='Ein langsam aufladender Sonnenstrahl entfesselt eine besonders starke Flaechenexplosion.'),
 }
 # New passives (ids 301-306): healing, shields, control, companions. Numbers per level in scripts/passives_v3 (pv3_values).

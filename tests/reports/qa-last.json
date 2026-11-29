@@ -1,16 +1,15 @@
 {
- "date": "2026-11-29 21:45",
- "commit": "9cb19d79",
+ "date": "2026-11-29 22:03",
+ "commit": "5bf15e27",
  "tier": 2,
  "dirty": true,
  "results": [
   {
-   "suite": "world",
-   "status": "FAIL",
-   "seconds": 264,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-world.log",
-   "checks": 100.0,
-   "detail": "crowd enemies still come, in waves (0 waves, 0 enemies)"
+   "suite": "feature",
+   "status": "PASS",
+   "seconds": 195,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-feature.log",
+   "checks": 861.0
   }
  ]
 }

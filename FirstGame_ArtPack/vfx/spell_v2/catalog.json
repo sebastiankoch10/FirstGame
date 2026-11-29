@@ -7,7 +7,7 @@
     "implemented": true,
     "mechanic": "projectile",
     "element": 1,
-    "desc": "Ein Feuerball explodiert am Ziel und entzuendet alle Gegner im Radius.",
+    "desc": "Ein Feuerball explodiert am Ziel und entzuendet alle Gegner im Radius. Ab Rang 7 fliegt er durch normale Gegner hindurch und trifft jeden auf seinem Weg.",
     "base_damage": 42,
     "scaling": {
       "power": 2.9,
@@ -40,7 +40,15 @@
     "shield_speed": 4,
     "shield_hit_interval": 30,
     "pool": true,
-    "title": "Feuerball"
+    "title": "Feuerball",
+    "final": {
+      "area": 1.5,
+      "range": 1,
+      "damage": 1,
+      "chain": 0,
+      "hits": 0,
+      "pierce": 1
+    }
   },
   {
     "id": 102,
@@ -93,7 +101,7 @@
     "implemented": true,
     "mechanic": "chain",
     "element": 3,
-    "desc": "Ein Einschlag springt durch viele verschiedene Gegner und schockt sie.",
+    "desc": "Ein Einschlag springt durch viele verschiedene Gegner und schockt sie. Ab Rang 7 springt er viel weiter und oefter.",
     "base_damage": 60,
     "scaling": {
       "power": 3.3,
@@ -126,7 +134,15 @@
     "shield_speed": 4,
     "shield_hit_interval": 30,
     "pool": true,
-    "title": "Kettenblitz"
+    "title": "Kettenblitz",
+    "final": {
+      "area": 1,
+      "range": 1.8,
+      "damage": 1.5,
+      "chain": 18,
+      "hits": 0,
+      "pierce": 0
+    }
   },
   {
     "id": 104,
@@ -170,7 +186,15 @@
     "shield_hit_interval": 30,
     "pool": true,
     "title": "Frostnova",
-    "freeze_time": 0.8
+    "freeze_time": 0.8,
+    "final": {
+      "area": 1.45,
+      "range": 1,
+      "damage": 1,
+      "chain": 0,
+      "hits": 0,
+      "pierce": 0
+    }
   },
   {
     "id": 105,
@@ -557,7 +581,15 @@
     "shield_speed": 4,
     "shield_hit_interval": 30,
     "pool": true,
-    "title": "Sternenfall"
+    "title": "Sternenfall",
+    "final": {
+      "area": 1.25,
+      "range": 1,
+      "damage": 1,
+      "chain": 0,
+      "hits": 4,
+      "pierce": 0
+    }
   },
   {
     "id": 114,
@@ -600,7 +632,15 @@
     "shield_speed": 4,
     "shield_hit_interval": 30,
     "pool": true,
-    "title": "Gravitationsbrunnen"
+    "title": "Gravitationsbrunnen",
+    "final": {
+      "area": 1.4,
+      "range": 1,
+      "damage": 1,
+      "chain": 0,
+      "hits": 0,
+      "pierce": 0
+    }
   },
   {
     "id": 115,
@@ -772,7 +812,15 @@
     "shield_speed": 4,
     "shield_hit_interval": 30,
     "pool": true,
-    "title": "Sonnenurteil"
+    "title": "Sonnenurteil",
+    "final": {
+      "area": 1.12,
+      "range": 1,
+      "damage": 1,
+      "chain": 0,
+      "hits": 0,
+      "pierce": 0
+    }
   },
   {
     "id": 201,

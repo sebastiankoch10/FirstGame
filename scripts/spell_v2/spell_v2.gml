@@ -43,11 +43,29 @@ function spell_v2_values(_sid,_level) {
     var damage=round(d.base_damage*(1+(lv-1)*d.scaling.level)+power_value*d.scaling.power);
     if(instance_exists(pl) && variable_instance_exists(pl,"split_bonus") && array_contains([101,102,105],_sid))damage+=pl.split_bonus;
     var conductor=instance_exists(pl) ? spell_level(SPELL.CONDUCTOR) : 0;
-    return {damage:damage,cooldown:max(18,round(d.cooldown*(1-(lv-1)*d.cooldown_per_level)*cdr)),
+    // Final ranks of the pool spells (user order 29.11.2026): ranks 7-9 grow toward the values of `final` in the catalog
+    // (wider area, more hits, longer chains), so a fully built spell clears groups of normal enemies.
+    var hi=spell_final_share(d,lv),fa=1,fr=1,fd=1,fchain=0,fhits=0,pierce=false;
+    if(hi>0){var fin=d.final;fa=1+(fin.area-1)*hi;fr=1+(fin.range-1)*hi;fd=1+(fin.damage-1)*hi;fchain=round(fin.chain*hi);fhits=round(fin.hits*hi);pierce=fin.pierce>0;}
+    return {damage:round(damage*fd),cooldown:max(18,round(d.cooldown*(1-(lv-1)*d.cooldown_per_level)*cdr)),
         duration:d.duration+(lv-1)*.10,range:array_contains([101,102,105],_sid) ? d.projectile_speed*d.projectile_lifetime : d.target_range,
-        radius:(d.explosion_radius+d.radius_per_level*(lv-1))*area,count:count,level:lv,
-        chain_targets:_sid==SPELL.LIGHTNING ? d.chain_base+floor((lv-1)/3)+(conductor>=5 ? 1 : 0)+(conductor>=9 ? 1 : 0) : 0,
-        chain_range:d.chain_range+(lv-1)*4,stages:d.base_count+floor((lv-1)/d.count_every),element:d.element};
+        radius:(d.explosion_radius+d.radius_per_level*(lv-1))*area*fa,count:count,level:lv,pierce:pierce,
+        chain_targets:_sid==SPELL.LIGHTNING ? d.chain_base+floor((lv-1)/3)+(conductor>=5 ? 1 : 0)+(conductor>=9 ? 1 : 0)+fchain : 0,
+        chain_range:(d.chain_range+(lv-1)*4)*fr,stages:d.base_count+floor((lv-1)/d.count_every)+fhits,element:d.element};
+}
+/// Share (0..1) of the final-rank step a pool spell has at level _lv: 0 up to rank 6, 1/3, 2/3 and 1 at ranks 7, 8, 9.
+function spell_final_share(_d,_lv) {
+    return (!spell_legacy() && is_struct(_d) && variable_struct_exists(_d,"final")) ? clamp((_lv-6)/3,0,1) : 0;
+}
+/// Share of a spell's damage that a boss takes (user order 29.11.2026): the growth of the final ranks is meant for groups
+/// of normal enemies and must not turn into boss damage. The damage factor and the extra hits of ranks 7-9 are divided
+/// out again, so one cast harms a boss as much as it did before that growth. A wider area hits a boss once anyway.
+function spell_boss_factor(_sid) {
+    if(_sid<=0)return 1;
+    var d=GetSpellData(_sid);if(!is_struct(d))return 1;
+    var lv=spell_level(_sid),hi=spell_final_share(d,lv);if(hi<=0)return 1;
+    var base_hits=d.base_count+floor((lv-1)/d.count_every);
+    return 1/((1+(d.final.damage-1)*hi)*((base_hits+round(d.final.hits*hi))/base_hits));
 }
 /// _band: visual band 0-2 (vfx_band of the spell level). Radius stays the hit radius; band only sets intensity.
 function spell_fx_burst(_x,_y,_radius,_element,_duration=.4,_band=2) {

@@ -57,6 +57,7 @@ function apply_attack_damage(_target, _amount, _source, _sid=0) {
         if(element==1)factor+=pl.fire_bonus;if(element==2)factor+=pl.cold_bonus;if(element==3)factor+=pl.storm_bonus;
         if(_target.burn_time>0 || _target.slow_time>0 || _target.shock_time>0){factor*=1+pl.resonance;if(pl.resonance>0){run_stats_cast(SPELL.RESONANCE);fx_resonance_spark(_target);}}
         critical=pl.crit_chance>0 && random(1)<pl.crit_chance;if(critical){factor*=pl.crit_damage;run_stats_get(SPELL.CRIT).hits++;run_stats_cast(SPELL.CRIT);}
+        if(_sid>0 && boss_is_actor(_target))factor*=spell_boss_factor(_sid); // final ranks clear groups, bosses take the earlier damage
     }
     var actual_damage = round(max(1, _amount*factor));
     if(dev_cheats().oneshot)actual_damage=max(actual_damage,ceil(_target.hp)); // test helper of the options tab: every hit kills
@@ -122,12 +123,7 @@ function spell_projectile_hit(_projectile,_target) {
     if(kind=="arcane")fxp_impact(impact_x,impact_y,4,.16+.06*vfx_spell_band(sid));
     fg_sfx(kind=="bolt" ? "arrow_hit" : (kind=="fire" ? "explosion" : (kind=="ice" ? "ice_hit" : (kind=="arcane" ? "arcane_hit" : "magic_hit"))));
     if(sid==SPELL.FIREBALL) {
-        var d=GetSpellData(sid);
-        combat_area_hit(impact_x,impact_y,_projectile.explosion_radius,_projectile.damage,_projectile.owner,_projectile.burn_time,_projectile.burn_dps,0,1,sid);
-        effect_add(impact_x,impact_y,_projectile.explosion_radius,make_color_rgb(255,132,45),18,"fire");
-        spell_fx_burst(impact_x,impact_y,_projectile.explosion_radius*1.12,1,.4,vfx_spell_band(sid));
-        // graphics overhaul: white core, radial spark lines, shock ring, smoke, scorch mark; endgame band shifts the scene
-        var band=vfx_spell_band(sid);fxp_impact(impact_x,impact_y,1,.45+.27*band);if(band>=2){fx_scene_tint(make_color_rgb(255,160,80),.1,.25);fx_aberration(1.2,.12);}
+        spell_fireball_explode(_projectile,impact_x,impact_y);
     } else {
         apply_attack_damage(_target,_projectile.damage,_projectile,sid);
         if(sid==SPELL.ICEBALL) {_target.slow_factor=min(_target.slow_time>0 ? _target.slow_factor : 1,_projectile.slow_factor);_target.slow_time=max(_target.slow_time,_projectile.slow_time);}
@@ -136,9 +132,27 @@ function spell_projectile_hit(_projectile,_target) {
     }
     if(!piercing)with(_projectile)instance_destroy();return true;
 }
+/// Explosion of a fireball at _x/_y: area damage, burning, light and particles.
+function spell_fireball_explode(_projectile,_x,_y) {
+    var sid=SPELL.FIREBALL;
+    combat_area_hit(_x,_y,_projectile.explosion_radius,_projectile.damage,_projectile.owner,_projectile.burn_time,_projectile.burn_dps,0,1,sid);
+    effect_add(_x,_y,_projectile.explosion_radius,make_color_rgb(255,132,45),18,"fire");
+    spell_fx_burst(_x,_y,_projectile.explosion_radius*1.12,1,.4,vfx_spell_band(sid));
+    // graphics overhaul: white core, radial spark lines, shock ring, smoke, scorch mark; endgame band shifts the scene
+    var band=vfx_spell_band(sid);fxp_impact(_x,_y,1,.45+.27*band);if(band>=2){fx_scene_tint(make_color_rgb(255,160,80),.1,.25);fx_aberration(1.2,.12);}
+}
+/// A piercing fireball (ranks 7-9, user order 29.11.2026) flies through normal enemies and burns each one it touches
+/// once; it explodes at its end point (the place it was aimed at), at an obstacle or at a boss.
+function spell_fireball_pierce_hit(_projectile,_target,_x,_y) {
+    array_push(_projectile.hit_targets,_target.id);
+    apply_attack_damage(_target,_projectile.damage,_projectile.owner,SPELL.FIREBALL);
+    if(instance_exists(_target) && _projectile.burn_time>0){if(_target.burn_time<=0 || _projectile.burn_dps>=_target.burn_dps){_target.burn_dps=_projectile.burn_dps;_target.burn_spell_id=SPELL.FIREBALL;}_target.burn_time=max(_target.burn_time,_projectile.burn_time);}
+    impact_add(_x,_y,"fire",_projectile.direction);fxp_impact(_x,_y,1,.2);
+}
 function spell_projectile_step() {
     if(global.game_paused)return;
     var steps=max(1,ceil(projectile_speed/2)),piercing=spell_id==0 && projectile_kind=="bolt";
+    var fire_pierce=spell_id==SPELL.FIREBALL && variable_instance_exists(id,"pierce") && pierce;
     var hits=ds_list_create();
     repeat(steps) {
         x+=lengthdir_x(projectile_speed/steps,direction);y+=lengthdir_y(projectile_speed/steps,direction);
@@ -147,12 +161,16 @@ function spell_projectile_step() {
         for(var i=0;i<ds_list_size(hits);i++) {
             var target=hits[| i];
             if(target.hp<=0 || array_contains(hit_targets,target.id))continue;
+            if(fire_pierce && !boss_is_actor(target)){spell_fireball_pierce_hit(id,target,probe_x,probe_y);continue;}
             hit_x=probe_x;hit_y=probe_y;spell_projectile_hit(id,target);
             if(!piercing){ds_list_destroy(hits);return;}
         }
+        if(fire_pierce && scenery_point_blocked(probe_x,probe_y,4)){ds_list_destroy(hits);fg_sfx("explosion");spell_fireball_explode(id,probe_x,probe_y);instance_destroy();return;} // obstacle
         if(x<0 || y<0 || x>room_width || y>room_height){ds_list_destroy(hits);instance_destroy();return;}
     }
-    ds_list_destroy(hits);lifetime--;if(lifetime<=0)instance_destroy();depth=-y;
+    ds_list_destroy(hits);lifetime--;
+    if(lifetime<=0){if(fire_pierce){fg_sfx("explosion");spell_fireball_explode(id,x,y);}instance_destroy();return;} // a piercing fireball bursts where it was aimed
+    depth=-y;
     spell_vfx_trail(x,y,direction,spell_id==SPELL.FIREBALL ? "fire" : (spell_id==SPELL.ICEBALL ? "ice" : (spell_id==0 ? projectile_kind : "arcane")));
     fx_projectile_trail(id); // graphics overhaul: element trail of every projectile (fx_world)
 }

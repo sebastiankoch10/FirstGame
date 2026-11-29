@@ -659,6 +659,49 @@ function ft_controller_tick() {
             ft_check(!instance_exists(bn) || !variable_instance_exists(bn,"hit_stun") || bn.hit_stun<=bn_stun,"Frostnova never freezes a boss");
             if(instance_exists(bn)){with(bn)instance_destroy();boss_cleanup(bn);}
             with(dn)instance_destroy();with(ObjectFireball)instance_destroy();
+            // --- final ranks 7-9 (user order 29.11.2026): long chains, piercing fireball, wide areas, bosses spared
+            {
+                var v6=spell_values(103,6),v9=spell_values(103,9),n6=spell_values(104,6),n9=spell_values(104,9),fb6=spell_values(101,6),fb7=spell_values(101,7),fb9=spell_values(101,9);
+                ft_check(v9.chain_targets>=v6.chain_targets+15 && v9.chain_range>=v6.chain_range*1.6,"Kettenblitz rank 9 jumps much further and more often ("+string(v6.chain_targets)+" -> "+string(v9.chain_targets)+" targets, "+string(round(v6.chain_range))+" -> "+string(round(v9.chain_range))+" px)");
+                ft_check(!fb6.pierce && fb7.pierce && fb9.pierce && fb9.radius>fb6.radius*1.3,"Feuerball pierces from rank 7 on and bursts wider at rank 9 ("+string(round(fb6.radius))+" -> "+string(round(fb9.radius))+" px)");
+                var half=pi*n9.radius*n9.radius/(960*540);
+                ft_check(half>=.42 && half<=.6,"Frostnova rank 9 covers about half the screen ("+string(round(n6.radius))+" -> "+string(round(n9.radius))+" px, "+string(round(half*100))+" % of 960x540)");
+                ft_check(spell_values(113,9).stages>=spell_values(113,6).stages+4 && spell_values(118,9).radius>spell_values(118,6).radius && spell_values(114,9).radius>spell_values(114,6).radius*1.3,"Sternenfall, Sonnenurteil and Gravitationsbrunnen grow at rank 9");
+                // late dense group: 50 skeletons of minute 25 with the real spawn values, hero level of the minute-25 preset
+                var keep_t=global.round_seconds,keep_hp=global.monster_hp_multiplier,keep_lv=global.current_level,keep_crit=pl.crit_chance;
+                global.round_seconds=1500;global.monster_hp_multiplier=global.base_monster_hp_multiplier*(1+25*.07);global.current_level=boss_test_preset(25).level;apply_passives(pl);pl.crit_chance=0;
+                var grp=[],roles={warrior:0,scout:0,guard:0};
+                for(var gi=0;gi<50;gi++){var ga=gi*137.5,gr=18*sqrt(gi),ge=population_spawn_enemy_base(pl.x+230+lengthdir_x(gr,ga),pl.y+lengthdir_y(gr*.8,ga));ge.base_move_speed=0;array_push(grp,ge);roles[$ ge.skeleton_role]++;}
+                var kills=[0,0],ranks=[6,9];
+                for(var rk=0;rk<2;rk++) {
+                    global.active_spells[1].level=ranks[rk];var cv=spell_values(103,ranks[rk]);
+                    cast_chain_lightning(grp[0],cv.damage,cv.chain_targets,cv.chain_range,pl);
+                    for(var gi=0;gi<50;gi++){if(grp[gi].hp<=0)kills[rk]++;grp[gi].hp=grp[gi].max_hp;}
+                }
+                var share=kills[1]/50,dmg9=spell_values(103,9).damage;
+                ft_check(share>=.35 && share<=.7,"one Kettenblitz of rank 9 takes out about half of a late dense group ("+string(kills[1])+" of 50; rank 6: "+string(kills[0])+"; damage "+string(dmg9)+" against "+string(round(78*global.monster_hp_multiplier))+" hp of a warrior; "+string(roles.warrior)+" warriors, "+string(roles.scout)+" scouts, "+string(roles.guard)+" guards)");
+                global.ft_metrics[$ cls+"_chain"]={kills6:kills[0],kills9:kills[1],damage9:dmg9,level:global.current_level,power:pl.player_power};
+                for(var gi=0;gi<50;gi++)with(grp[gi])instance_destroy();
+                // bosses: a cast of rank 9 harms a boss as much as without the final-rank growth
+                var bb=boss_spawn("mini_sentinel");
+                if(instance_exists(bb)) {
+                    bb.x=pl.x+200;bb.y=pl.y;var bh=bb.hp,cv9=spell_values(103,9);
+                    cast_chain_lightning(bb,cv9.damage,cv9.chain_targets,cv9.chain_range,pl);
+                    var took=bh-bb.hp,plain=cv9.damage/GetSpellData(103).final.damage;
+                    ft_check(abs(spell_boss_factor(103)-1/GetSpellData(103).final.damage)<.001 && took>0 && took<=plain*1.05+1,"a boss takes the Kettenblitz without the final-rank bonus ("+string(round(took))+" of "+string(cv9.damage)+", plain "+string(round(plain))+")");
+                    with(bb)instance_destroy();boss_cleanup(bb);
+                }
+                // piercing fireball: four enemies in a row before the target, every one is burnt
+                global.active_spells[0].level=9;global.active_spells[0].cooldown_timer=0;var row=[];for(var ri=0;ri<5;ri++)array_push(row,ft_spawn_dummy(pl.x+80+ri*60,pl.y));
+                cast_spell(global.active_spells[0],row[4]);
+                var ball=instance_exists(ObjectFireball) ? instance_find(ObjectFireball,instance_number(ObjectFireball)-1) : noone,flew=0;
+                repeat(90){if(!instance_exists(ball))break;with(ball)spell_projectile_step();flew++;}
+                var burnt=0;for(var ri=0;ri<5;ri++)if(row[ri].hp<row[ri].max_hp)burnt++;
+                ft_check(burnt==5 && !instance_exists(ball),"a Feuerball of rank 9 flies through four enemies, hits each and bursts at its target ("+string(burnt)+" of 5 hit, "+string(flew)+" steps)");
+                for(var ri=0;ri<5;ri++)with(row[ri])instance_destroy();with(ObjectFireball)instance_destroy();
+                global.active_spells[0].level=1;global.active_spells[1].level=1;global.active_spells[0].cooldown_timer=0;
+                global.round_seconds=keep_t;global.monster_hp_multiplier=keep_hp;global.current_level=keep_lv;pl.crit_chance=keep_crit;apply_passives(pl);
+            }
             // --- new passives
             global.passive_spells=[];
             ft_check(learn_spell(301) && learn_spell(302) && learn_spell(303) && !learn_spell(304) && array_length(global.passive_spells)==3,"a fourth passive ability is refused");
