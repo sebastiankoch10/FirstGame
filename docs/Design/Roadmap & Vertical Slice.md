@@ -190,18 +190,28 @@ Status: DESIGN (beschlossen) → PLANNED (vorgesehen) → IMPLEMENTED (umgesetzt
 | N10 | Musik Level 1 mit Variante ab Minute 25 | **IMPLEMENTED** (kompiliert, Suiten grün); nicht abgehört |
 | N11 | Ruinen der Fundorte aus dem Waldbaukasten | **TESTED** (Feature-Suite); Platzhalter |
 
+### Aufräumen, astrale Hexen, Drachen-Effekte, dunkle Welt (Nutzerauftrag 29.11.2026, fünfter Teil)
+| Schritt | Inhalt | Status |
+|---|---|---|
+| P1 | Laufzeitcode der entfernten Level gelöscht | **TESTED** (Level-Suite 39, alle Suiten) |
+| P2 | Alte Behemoth-Figur gelöscht, Mireheart mit Prankenbogen | **TESTED** (Boss-Suite), Aufnahme gesichtet |
+| P3 | Neue Musik durchgehend, alte Musik entfernt | **IMPLEMENTED** (Suiten grün); nicht abgehört |
+| P4 | Astrale Zwillingshexen | **IMPLEMENTED**, Aufnahme gesichtet; alte Hexen bleiben umschaltbar |
+| P5 | Drachen-Effekte der neun Fähigkeiten ohne Marker | **IMPLEMENTED**, Aufnahmen aller neun gesichtet; Lesbarkeit im Spiel nur vom Nutzer zu beurteilen |
+| P6 | Welt dunkler und kontrastreicher | **IMPLEMENTED**, Aufnahmen gesichtet |
+| P7 | Samurai: Abgleich mit den Bögen | bereits eingebaut, Import stimmt mit den Quellen überein (`import_samurai.py --check`: 0 Befunde) |
+
 ### Offene Fragen
 
-**Nach dem vierten Auftrag vom 29.11., zu entscheiden vom Nutzer:**
-- **Laufzeitcode der entfernten Level** (`level_world`, `ObjectLevelWorld`, `ObjectLevelProp`, Gegnerarten): jetzt aufräumen oder als Gerüst für künftige Level behalten?
-- **Alter Behemoth** (`spr_boss_behemoth_*`, 72 Sprites): nach Abnahme des Mireheart löschen?
+**Nach dem fünften Auftrag vom 29.11., zu entscheiden vom Nutzer:**
+- **Marker bei den übrigen Bossen:** Zwillingshexen, Sumpfbehemoth und Minibosse zeigen weiter gerahmte Flächen. Eigene Effekte wie beim Drachen?
+- **Geschosse aus dem ArtPack** (Eislanze, Feuerprojektil, Sporensamen): als Bild für vorhandene Geschosse der Hexen und des Behemoth einsetzen?
+- **Alte Hexen** (`spr_boss_fire_*`, `spr_boss_ice_*`, 112 Sprites): nach Abnahme der astralen Formen löschen?
+- **Titelmusik:** eigenes Stück oder das Hauptthema behalten?
 - **Mireheart-Größe:** In Spieldichte hält die Lieferung ihn bei 124 px; für 250 px ohne doppelte Pixel braucht es eine größere Lieferung von Codex.
 - **Samurai:** eigene Bilder für Stehen, Treffer, Tod, Slide und Hechtsprung von Codex; eigene Grundwerte?
-- **Hexen:** Starglass, Thorn Crown und die astralen Formen sind noch nicht eingebaut (keine Anweisung dazu).
-- **Musik:** Abhören und Freigabe; Wechsel auf einen Taktpunkt; Menü- und Bossmusik in derselben Richtung.
-- **Talentvorschau:** eigene Animationen je großem Knoten statt der gezeichneten Schleife.
-- **Fundorte:** Zahl und Art je Level, endgültige Grafik.
-- **Schwächerer Start:** vorerst so lassen (Nutzer 29.11.).
+- **Musik:** Abhören und Freigabe; Wechsel auf einen Taktpunkt.
+- **Talentvorschau, Fundorte, schwächerer Start:** wie am Nachmittag (Platzhalter; Start vorerst so lassen).
 
 **Nach dem Auftrag „Spielgefühl, Aufräumen, neue Charaktermodelle“ (28.11.), zu entscheiden vom Nutzer:**
 - ~~**Neue Figuren:** Animationen fehlen~~ erledigt 29.11. (alle Animationen eingebaut, acht Richtungen, alte Figuren entfernt).

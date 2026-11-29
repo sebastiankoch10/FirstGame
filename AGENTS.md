@@ -10,7 +10,7 @@
   - Talente (seit 29.11.): kleine Knoten sind nur Werte; zwei große Knoten je Klasse geben die Auto-Hits (Hit 1 frei, erster Knoten Hit 2–3, zweiter Hit 4–6 mit Schleife 4-5-6; Schaden setzt die Folge auf 1 zurück) und sind die einzigen Knoten mit Element (`docs/Systeme/Talente.md`). Ausrüstung mit sieben Plätzen (Ring). Fundorte und optionale Ziele je Run: `docs/Systeme/Weltkarte & Laufziele.md`.
   - Elementarpartikel (seit 28.11., statt Münzen; Objekt `ObjectElementParticle`): geben Erfahrung und zählen dauerhaft je Element; sie schalten Elementarversionen großer Talentknoten frei, die den Auto-Hit verändern (`docs/Systeme/Elemente.md`).
   - Level: nur der Wald (`Room1`). Sumpf und Aschenfrost-Ruinen sind seit 29.11. aus dem Spiel entfernt (Nutzerauftrag).
-  - Bosse (seit 28.11.): Minibosse in Minute 5, 15, 25 (Waldwächter, Runenwächter, Dornenhüter); Hauptbosse in Minute 10, 20, 30 mit 9 Fähigkeiten, freigeschaltet 3/6/9 nach Begegnung. Feste Reihenfolge im Wald: Sumpfbehemoth, Zwillingshexen, Drache als Endboss. Übersicht aus dem Code: `docs/Systeme/Bosskatalog.md` (`python tests/tools/write_boss_catalog.py`). Figuren: Hexen von Codex in acht Richtungen, Sumpfbehemoth seit 29.11. als krötenartiger Mireheart (Umschalter `BV2_BEHEMOTH_FIGURE`), Drache aus Teilen und grün, Minibosse mit Zwischengrafik (`docs/Systeme/Bosse.md`).
+  - Bosse (seit 28.11.): Minibosse in Minute 5, 15, 25 (Waldwächter, Runenwächter, Dornenhüter); Hauptbosse in Minute 10, 20, 30 mit 9 Fähigkeiten, freigeschaltet 3/6/9 nach Begegnung. Feste Reihenfolge im Wald: Sumpfbehemoth, Zwillingshexen, Drache als Endboss. Übersicht aus dem Code: `docs/Systeme/Bosskatalog.md` (`python tests/tools/write_boss_catalog.py`). Figuren seit 29.11.: Zwillingshexen als astrale Lichtkörper (Umschalter `BV2_WITCH_ASTRAL`), Sumpfbehemoth als krötenartiger Mireheart, Drache aus Teilen und grün (nie ersetzen), Minibosse mit Zwischengrafik (`docs/Systeme/Bosse.md`). Die Attacken des Drachen zeigen ihre Fläche ohne Marker (keine Randlinien, keine flachen Farbflächen).
     - Treffer (seit 28.11.): keine Trefferhöhen. Flächen am Boden prüfen die Füße, fliegende Geschosse den sichtbaren Körper; Schutz geben nur die Ausweichrolle und der Beginn eines Slides.
     - Wald (Prototyp „Dynamic World Progression“, `docs/Design/Kampf & Begegnungen.md` Abschnitt 10): Ab 25:00 schließt sich der Wald sofort wie eine Zone (55 s, Nebel außerhalb des Wegs, keine Dornen); der Miniboss der Minute 25 wartet im Tempelhof, der dritte Hauptboss erwacht dort ab Minute 30, danach endet das Level.
 - **Tech-Stack:**
@@ -73,7 +73,7 @@ Abgelesen aus den Skripten. Alle Builds sind isolierte Kopien unter `%LOCALAPPDA
 - **Kompilieren:** `python tests/tools/levels/compile_check.py` (Igor, Windows VM). Ein erfolgreicher Build ist kein Gameplay-Nachweis.
 - **Native Tests:** Jede Suite baut eine eigene Kopie mit injiziertem Test-GML. Normalerweise über `tests/tools/qa.py` starten, siehe unten.
   - `python QA/tools/run_qa_regression.py`: 820 Prüfungen aus der Codex-Zeit (Altmodus: 18 + 18 Fähigkeiten, sechs automatische Plätze)
-  - `python tests/tools/run_level_smoke.py`: Level Wald, 40 Prüfungen
+  - `python tests/tools/run_level_smoke.py`: Level Wald, 39 Prüfungen
   - `python tests/tools/run_native_harness.py feature`: Talente, Auto-Hits, Ausrüstung, Menü, Weltkarte, Testhilfen und Effekte mit vier Klassen, 833 Prüfungen
   - `python tests/tools/run_native_harness.py boss`: Bossmuster, Ausweich-Orakel, Kiting und Aufholattacken, 199 Prüfungen
   - `python tests/tools/run_class_dragon_smoke.py`: Startwaffen und Kombos, 151 Prüfungen (Altmodus)
@@ -92,8 +92,8 @@ Abgelesen aus den Skripten. Alle Builds sind isolierte Kopien unter `%LOCALAPPDA
   - Produktions-ZIP nur auf ausdrücklichen Wunsch: `python tests/tools/build_production.py`.
   - Grafik- und Weltgenerierung: `tests/tools/levels/`, siehe `LEVEL_EXPANSION_PROGRESS.md`.
   - Spielerfiguren: `python tests/tools/characters/import_character_models.py [--check|--report|--sheet PNG]` importiert die Streifen aus `FirstGame_ArtPack/characters/entwuerfe_2026-11/` und gleicht dabei Maßstab, Farben und Seitenlage aus. Samurai: `python tests/tools/characters/import_samurai.py [--check|--sheet PNG]`.
-  - Boss-Figuren: `python tests/tools/bosses/import_boss_models.py [--check|--report|--only mireheart]` (Hexen, Behemoth, Mireheart); Drache grün: `python tests/tools/bosses/recolor_dragon.py [--check]`.
-  - Musik Level 1: `python Audio/Sources/build_level1_music.py [--check]` (Prototypen von Codex als Schleifen, Ogg).
+  - Boss-Figuren: `python tests/tools/bosses/import_boss_models.py [--check|--report|--only FIGUR]` (Figuren `fire`, `ice`, `astralfire`, `astralice`, `mireheart`); Drache grün: `python tests/tools/bosses/recolor_dragon.py [--check]`.
+  - Musik: `python Audio/Sources/build_level1_music.py [--check]` (Prototypen von Codex als Schleifen, Ogg). Sie ist die einzige Musik im Spiel und läuft im Level durchgehend, auch im Bosskampf.
   - Pfade zu Quellgrafik unter `FirstGame_ArtPack/` liest jedes Werkzeug nur aus `tests/tools/assets/art_paths.py`. Prüfung: `python tests/tools/assets/art_paths.py --check` (0 Verweise außerhalb der Tabelle).
 
 ## Regeln

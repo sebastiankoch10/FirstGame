@@ -4,6 +4,13 @@ updated: 2026-11-29
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-11-29 · Claude · Aufräumen, astrale Zwillingshexen, Drachen-Effekte ohne Marker, dunklere Welt, nur noch die neue Musik
+- Entfernt: Skript `level_world`, Objekte `ObjectLevelWorld` / `ObjectLevelProp`, `level_enemy_*`, 72 Sprites `spr_boss_behemoth_*`, Makro `BV2_BEHEMOTH_FIGURE`, Sounds `mus_fg_level` / `mus_fg_boss` / `mus_fg_menu`.
+- Neu: 112 Sprites `spr_boss_astralice_*` / `spr_boss_astralfire_*` (`import_boss_models.py`, Figuren `astralice` / `astralfire`), Makro `BV2_WITCH_ASTRAL`, `vfx_void_bolt`, Lagen `hz_act_*` / `hz_pre_heat` / `hz_soft_glow` in `hazard_looks`.
+- Geändert: `boss_encounters_v2`, `boss_framework_v2`, `boss_hazards_v2`, `hazard_looks`, `hazard_fx`, `dragon_encounter` (Windklinge, Void-Orb), `render_fx` (Farbkorrektur Wald), `atmosphere` (Spielerlicht), `audio_manager`, `level_worlds`, Aufrufstellen der Level in 14 Skripten, `tests/level_harness.gml`, `ide_folders.py`.
+- Tests: Regression 820, Feature 833, Boss 199, Level 39, Klassen 151, Sichtprüfung 30, Welt 93, Review 23, docs, anchors, static PASS (alle Suiten erzwungen neu gebaut). perf und Simulationen NOT RUN; Musik nicht abgehört.
+- Doku: Boss-Design (Regel „Keine Marker“), Visuelles Leitbild 7, Fähigkeiten/VFX/Audio, sechs Systemnotizen, DECISIONS, Roadmap 6, Bugs & Ideen, AGENTS.md, Integrationsstand in `FirstGame_ArtPack/HANDOFF_TO_CLAUDE_AUDIO_AND_ART.md`. Kein Push.
+
 ### 2026-11-29 · Claude · Große Knoten mit Auto-Hits 1–6, Zone ab Minute 25, Samurai, Mireheart, nur noch Level 1
 - Neu: 75 Sprites `spr_fg_samurai_*` (`tests/tools/characters/import_samurai.py`), 72 Sprites `spr_boss_mireheart_*` (`import_boss_models.py --only mireheart`), Sounds `mus_fg_level1_main` / `mus_fg_level1_phase25` (`Audio/Sources/build_level1_music.py`), Ring-Symbol in `spr_eq_icons`.
 - Geändert: `talents` (große Knoten `*_core` / `*_flow`, `weapon_seq_advance`, `weapon_seq_break`, Baum der Samurai), `class_weapons` (`weapon_moves`, `class_move_*`), `master_combat`, `attack_timeline` (`samurai_chain`), `weapon_elements`, `talent_v3`, `menu_v3` (Zauber ohne Elemente, Testhilfen), `hud`, `spell_ui_v2` (Level-up im Menüstil), `gameplay` (`dev_cheats`, Samurai), `equipment` (Ring, Platz-Symbole), `world_progression` (Zone, Nebel, Miniboss im Hof), `boss_encounters_v2` (`BV2_BEHEMOTH_FIGURE`), `audio_manager`, `level_worlds`, `run_progress` (Ruinen), Test-Harnesses, `art_paths.py`, `ide_folders.py`.

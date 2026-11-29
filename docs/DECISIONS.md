@@ -4,6 +4,15 @@ updated: 2026-11-29
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
+## Aufräumen, astrale Hexen, Drachen-Effekte, dunkle Welt (Nutzerauftrag 29.11.2026, fünfter Teil)
+- **2026-11-29 · Laufzeitcode der entfernten Level gelöscht (Nutzerentscheidung „aufräumen und anpassen“).** `level_world`, `ObjectLevelWorld`, `ObjectLevelProp`, die Gegnerarten und alle Aufrufstellen; die Level-Suite prüft nur noch den Wald.
+- **2026-11-29 · Alte Behemoth-Figur gelöscht (Nutzerentscheidung); der Umschalter entfällt.** Der Mireheart nutzt zusätzlich seinen Prankenbogen für den Stampfer.
+- **2026-11-29 · Im ersten Level läuft immer die neue Musik, auch im Bosskampf; alle alte Musik ist entfernt (Nutzerentscheidung).** Der Titelbildschirm spielt bis zu einem eigenen Stück das Hauptthema (Agent; sonst wäre er stumm).
+- **2026-11-29 · Astrale Zwillingshexen als neue Sprites neben den alten mit Umschalter (Vorgabe von Codex und Nutzer: nichts überschreiben).** Geschosse aus `vfx/` nicht importiert: Sie sind reine Bildquellen, und die Vorgabe verbietet neue Mechanik.
+- **2026-11-29 · Keine Marker mehr beim Drachen (Nutzerauftrag mit den Konzepttafeln; ersetzt für ihn die feine Kontur der Warnung und den hellen Rand der Wirkung vom 28.11.).** Die Fläche liest sich aus Flammensaum, Glutbett und Wärmeschleier. Hexen, Behemoth und Minibosse folgen erst mit eigenen Effekten (Agent: ohne eigenes Bild wäre ihre Fläche sonst nicht mehr lesbar).
+- **2026-11-29 · Die Effekte sind im Spiel gezeichnet, nicht aus den Tafeln geschnitten (Agent).** Grund: Die Tafeln sind Licht- und Formstudien ohne Raster; gezeichnete Lagen passen sich jeder Form und Richtung der Trefferfläche an.
+- **2026-11-29 · Welt dunkler und kontrastreicher über Farbkorrektur und Umgebungslicht des Walds (Nutzerauftrag); das Licht um die Figur wird dafür weiter (Agent, Lesbarkeit).**
+
 ## Große Knoten, Zone, Samurai, Mireheart, ein Level (Nutzerauftrag 29.11.2026, vierter Teil, nach dem Spieltest)
 - **2026-11-29 · Große Knoten geben die Auto-Hits, kleine nur Werte (Nutzerauftrag; ersetzt „Hit 1 frei, 2–4 kaufen“ mit kleinen Knoten vom selben Tag).** Erster großer Knoten 2 Ränge (Hit 2, 3), zweiter Hits 4–6 mit Schleife 4-5-6; Schaden setzt die Folge auf 1 zurück. Elemente nur an großen Knoten, je Knoten eine eigene Version für seine Hits. Mechanik-Knoten (Wellenfinale, Supernova, Sturmköcher, Überlebenswille u. a.) entfernt oder in den Hits 4–6 aufgegangen.
 - **2026-11-29 · Der zweite große Knoten ist ein einzelner Kauf, kein Dreiranger (Agent).** Grund: Mit Teilrängen gäbe es eine Schleife aus einem oder zwei Hits; die Nutzerbeschreibung nennt „4, 5, 6“ als Paket.

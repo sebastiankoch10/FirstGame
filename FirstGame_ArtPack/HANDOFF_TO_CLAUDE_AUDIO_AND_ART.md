@@ -83,3 +83,18 @@ Neue statische Richtungsstudien: `bosses/witch_astral_forms_2026-11/Witch_Ice_As
 ## Vollständige Bossaktionsatlanten · 29.11.2026
 
 Neue Rohatlanten für die aktuellen astralen Hexen und den krötenartigen Mireheart liegen in `bosses/full_action_atlas_drafts_2026-11/`; deren README enthält Richtungsreihenfolge, Aktionsbelegung und Grenzen. Körperframes enthalten ausschließlich Haltungen/Gesten. Angriffsobjekte sind auf drei separate Geschosse beschränkt (Eislanze, Feuerprojektil, Mireheart-Sporensamen); keine Slash-/Flächen-/Bodenstoß-Effekte und keinerlei Hitbox-/Gameplaymechanik. Die mit eingeblendeten Attackeffekten erzeugten Pose-Atlanten sind pro Figur als `pose_atlas_v1_SUPERSEDED_embedded_attack_effects.png` archiviert und nicht zu verwenden. Alles bleibt Roh-ArtPack-Material ohne GameMaker-Import. Samurai-v5 bleibt Größenbaseline; der echte Drachenboss bleibt unverändert.
+
+## Integrationsstand im Spiel · Claude · 29.11.2026
+
+Stand der GameMaker-Integration der hier beschriebenen Quellen. Maßgeblich für Details: `docs/HANDOFF.md`, `docs/Systeme/Bosse.md`, `docs/Systeme/Charaktergrafik.md`, `docs/Systeme/Audio.md`. Alle ArtPack-Dateien sind unverändert; nichts wurde überschrieben oder gelöscht.
+
+| Bereich | Im Spiel | Quelle | Noch offen |
+|---|---|---|---|
+| Samurai | vierte Klasse, 75 Sprites `spr_fg_samurai_*` (`tests/tools/characters/import_samurai.py`, Abgleich mit den Bögen: 0 Befunde) | `characters/samurai_animation_drafts_2026-11/` (sechs Bögen; die graue Fächerfassung ist nicht verwendet) | eigene Bilder für Stehen, Treffer, Tod, Slide, Hechtsprung |
+| Astrale Zwillingshexen | 112 Sprites `spr_boss_astralice_*` / `spr_boss_astralfire_*`, Umschalter `BV2_WITCH_ASTRAL`; die früheren Hexen bleiben | `bosses/full_action_atlas_drafts_2026-11/eishexe|feuerhexe/` (Pose, Flug, Dash, Geste, Treffer/Phase/Niederlage) | Geschosse aus `vfx/` nicht importiert; weicher Lichtsaum nur über eine additive Lage |
+| Mireheart | einzige Figur des Sumpfbehemoth, 72 Sprites `spr_boss_mireheart_*`; die frühere Figur ist auf Nutzerwunsch gelöscht | `.../mireheart/` (Pose, Lauf, Sporen, Pranke); roter Freistellrand wird beim Import entfernt | in Spieldichte 124 px, deshalb ×2 in ganzen Pixeln; Sporensamen aus `vfx/` nicht importiert; `hit_phase_defeat` gleicht dem Pose-Bogen und wird nicht gesondert genutzt |
+| Drache | Modell unverändert (grün). Neun Fähigkeiten mit im Spiel gezeichneten Effektlagen nach den vier Tafeln, ohne Marker | Tafeln im Codex-Bilderordner (nur Stilreferenz, nicht importiert) | Feinschliff; Hexen, Behemoth und Minibosse haben noch gerahmte Flächen |
+| Welt | dunkler, härterer Kontrast, stärkeres Leuchten | – | Abnahme im Spiel |
+| Musik | Hauptthema und Variante als einzige Musik (Ogg, `Audio/Sources/build_level1_music.py`) | `audio/level1_music_concept_2026-11/renders/GameMaker_Import_Review/` | Abhören, Taktpunkt-Wechsel, eigene Titelmusik |
+
+**Varianten und Duplikate (alle erhalten):** je Figur `pose_atlas_v1_SUPERSEDED_embedded_attack_effects.png`, `mireheart/maul_attack_body_v1_SUPERSEDED_wrong_grid.png`, `attack3_fan_8dir_8frames_rejected_gray_background.png`, `mireheart_dragonlike_intermediate_REJECTED.png` (verworfen, nicht verwendet); `bosses/directional_2026-11/` (ältere Hexen- und Behemoth-Bögen: die Hexen daraus sind als umschaltbare frühere Figuren im Projekt, der Behemoth daraus ist aus dem Projekt gelöscht, die Quelle bleibt). Byte-gleiche Dateien gibt es in den geprüften Ordnern nicht (84 Dateien, 162 MB).

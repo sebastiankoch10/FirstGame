@@ -48,10 +48,17 @@ updated: 2026-11-29
 
 - **Bossbelohnung seit 28.11.:** `boss_reward_once` ruft `element_boss_burst`: Der Boss zerfällt in große Elementarpartikel, die im Bogen herausfliegen und eingesammelt werden ([[Elemente]]). Truhe, Magnetkugel, Talentpunkt und Ausrüstung bleiben.
 
-- **Mireheart als Sumpfbehemoth (seit 29.11., Nutzerentscheidung):** Der Behemoth zeigt die krötenartige Figur von Codex. Umschalter `BV2_BEHEMOTH_FIGURE` (`"mireheart"` oder `"behemoth"`) am Anfang von `scripts/boss_encounters_v2`; 72 Sprites `spr_boss_mireheart_<aktion>_<richtung>` liegen neben den alten `spr_boss_behemoth_*`, die im Projekt bleiben.
-  - Import: `python tests/tools/bosses/import_boss_models.py --only mireheart` aus `FirstGame_ArtPack/bosses/full_action_atlas_drafts_2026-11/mireheart/` (Pose-, Lauf- und Sporenbogen). Das Werkzeug entfernt den roten Rand der Freistellung und verdoppelt in ganzen Pixeln auf etwa 250 px Höhe (rund dreifache Höhe der Samurai, wie im Entwurf).
-  - Posen: Ruhe, Lauf (4 Bilder), Sporen laden / speien, Tatze heben / aufsetzen, Zucken (Treffer), Brüllen (Phase), Hocke und Flachliegen (Tod). Der Bogen „maul_attack“ wird noch nicht genutzt.
+- **Mireheart ist der Sumpfbehemoth (seit 29.11., Nutzerentscheidung):** 72 Sprites `spr_boss_mireheart_<aktion>_<richtung>`; die frühere Figur `spr_boss_behemoth_*` ist gelöscht (Quellen bleiben im ArtPack).
+  - Import: `python tests/tools/bosses/import_boss_models.py --only mireheart` aus `FirstGame_ArtPack/bosses/full_action_atlas_drafts_2026-11/mireheart/` (Pose-, Lauf-, Sporen- und Prankenbogen). Das Werkzeug entfernt den roten Rand der Freistellung und verdoppelt in ganzen Pixeln auf etwa 250 px Höhe (rund dreifache Höhe der Samurai, wie im Entwurf).
+  - Posen: Ruhe, Lauf (4 Bilder), Sporen laden / speien, Pranke heben / schlagen (aus dem Prankenbogen), Zucken (Treffer), Brüllen (Phase), Hocke und Flachliegen (Tod).
   - Körper- und Berührungsradius folgen der kleineren Figur (96 / 74 statt 130 / 100, Sichthöhe 250 statt 340; neue, ungetestete Werte).
+- **Astrale Zwillingshexen (seit 29.11.):** 112 Sprites `spr_boss_astralice_*` / `spr_boss_astralfire_*` (Flug, Dash, Laden, Wirken, Treffer, Phase, Auflösung; acht Richtungen) aus `full_action_atlas_drafts_2026-11/eishexe|feuerhexe/`. Umschalter `BV2_WITCH_ASTRAL` am Anfang von `scripts/boss_encounters_v2` (false = die früheren Hexen `spr_boss_ice_*` / `spr_boss_fire_*`, die im Projekt bleiben). Die Lichtkörper leuchten über eine zweite, additive Zeichenlage. Die drei Geschoss-Bögen (`vfx/`: Eislanze, Feuerprojektil, Sporensamen) sind nicht importiert.
+- **Drachen-Effekte ohne Marker (seit 29.11., Konzepttafeln von Codex):** Für `dragon_*`-Gefahren entfallen der kräftige Unterbau und der helle Rand (`hz_power_under` / `hz_power_over` in `bv2_hazards_draw`) und die Randlinie der Warnung (`hz_pre_render`). Das Bild trägt die Fläche selbst (`scripts/hazard_looks`):
+  - Feuer (Bogen, Ringe, Wirbel, brennende Felder): `hz_act_fire` mit verkohltem Boden, Glutbett (`hz_act_embers`), größeren Flammen in Stufen (`hz_act_flame`), Flammensaum an jeder Grenze, Strahlen aus dem Maul (`hz_act_streaks`); der Wirbel zusätzlich mit vier Flammenarmen (`hz_act_spiral`).
+  - Magmaeruption und Meteor: `hz_act_magma` mit Eruption bei der Zündung (`hz_act_eruption`: weißglühender Kern, Flammenkrone, geschleuderte Brocken). Bodeneinschlag: Staubwelle mit glühenden Rissen und Flammen (`hz_act_shock_fire`).
+  - Feuerstrahl: stärker wabernde Innenlagen, unregelmäßige Flammenzungen an den Kanten, vier Spiralstränge (`vfx_beam_fire_hd`, `vfx_beam_orbit` in `scripts/hazard_fx`).
+  - Geschosse (`scripts/dragon_encounter`): Windklinge mit Strömungslinien und Laub (`vfx_wind_blade`), Void-Orb mit Spiralarmen und pulsierendem Kern (`vfx_void_orb`), Void-Salve als violette Lanze (`vfx_void_bolt`, vorher ein Feuerbolzen).
+  - Warnung: dünner Wärmeschleier mit wandernden Glutflecken (`hz_pre_heat`) statt einer gleichmäßig getönten Form.
 - **Miniboss der Minute 25 im Wald:** erscheint seit 29.11. im Tempelhof, nicht mehr im Wald ([[Level & Welten]]).
 
 ## Abhängigkeiten

@@ -1,6 +1,6 @@
 ---
 tags: [system, telegraph, vfx, bosse]
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 # Telegraphs & Gefahrenflächen
 
@@ -34,6 +34,8 @@ Ein gemeinsamer Renderer für alle gegnerischen Warnungen und Gefahrenflächen (
   - `bc_closing_waves`: kontrahierende Ringe.
   - `bc_pressure`, `bc_recovery`, `bc_dragon_far_pick`: Druck nach Entfernung.
   - Treffertest bewegter Ringe mit überstrichenem Band (`sweep_prev` in `bv2_hazard_hit`).
+
+- **Drache ohne Marker (seit 29.11.):** `bv2_hazards_draw` rahmt `dragon_*`-Gefahren nicht mehr (`hz_power_under` / `hz_power_over` entfallen für sie), `hz_pre_render` zeichnet keine Randlinie der Warnung mehr. Die Fläche liest sich aus dem Bild der Attacke (Flammensaum, Glutbett, Wärmeschleier), Details in [[Bosse]]. Für Hexen, Behemoth und Minibosse gilt weiter die Darstellung vom 28.11.
 
 ## Abhängigkeiten
 [[Bosse]] · [[Licht, Wetter & Effekte]] · [[Klassen & Startwaffen]] · [[Level & Welten]] · [[Review-Center]] (Szenarien `tg.*`, `boss.*`) · [[Tests & QA]]

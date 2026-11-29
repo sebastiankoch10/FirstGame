@@ -4,31 +4,31 @@
   "failures": [],
   "phases": {
     "a": {
+      "metrics": {},
+      "phase": "a",
       "passed": true,
       "checks": 82.0,
-      "failures": [],
-      "metrics": {},
-      "phase": "a"
+      "failures": []
     },
     "b": {
+      "metrics": {},
+      "phase": "b",
       "passed": true,
       "checks": 7.0,
-      "failures": [],
-      "metrics": {},
-      "phase": "b"
+      "failures": []
     },
     "c": {
+      "metrics": {
+        "attack_after_frames": 2.0,
+        "archived_start": true
+      },
+      "phase": "c",
       "passed": true,
       "checks": 9.0,
-      "failures": [],
-      "metrics": {
-        "archived_start": true,
-        "attack_after_frames": 2.0
-      },
-      "phase": "c"
+      "failures": []
     }
   },
-  "evidence": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\review-e2e\\20261129-172037",
+  "evidence": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\review-e2e\\20261129-200020",
   "captures": [
     "a0-main-menu.png",
     "a1-review-center.png",

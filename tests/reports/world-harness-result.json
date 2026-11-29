@@ -1,54 +1,54 @@
 {
+  "passed": true,
+  "checks": 93.0,
   "failures": [],
   "metrics": {
+    "zigzag": {
+      "hits": 46.0,
+      "removed": 370.0,
+      "placed": 291.0,
+      "scenery_max": 1087.0,
+      "arrive": 1740.0
+    },
+    "still": {
+      "hits": 33.0,
+      "scenery_max": 1087.0,
+      "arrive": 1340.0,
+      "mist": 33.0,
+      "dmg": 118.79999999999984
+    },
+    "forward": {
+      "removed": 213.0,
+      "placed": 98.0,
+      "scenery_max": 1087.0,
+      "arrive": 448.0
+    },
+    "load": {
+      "enemies": 129.0,
+      "scenery_max": 1087.0,
+      "live": 164.0,
+      "step_us_max": 2707.0,
+      "removed": 284.0,
+      "placed": 235.0
+    },
     "back": {
+      "hits": 42.0,
+      "scenery_max": 1087.0,
       "arrive": 1607.0,
       "removed": 361.0,
       "placed": 285.0,
-      "hits": 42.0,
-      "mist": 42.0,
-      "scenery_max": 1087.0
-    },
-    "forward": {
-      "arrive": 448.0,
-      "removed": 213.0,
-      "placed": 98.0,
-      "scenery_max": 1087.0
-    },
-    "load": {
-      "live": 164.0,
-      "step_us_max": 2642.0,
-      "removed": 284.0,
-      "placed": 235.0,
-      "enemies": 129.0,
-      "scenery_max": 1087.0
-    },
-    "zigzag": {
-      "arrive": 1740.0,
-      "removed": 370.0,
-      "placed": 291.0,
-      "hits": 46.0,
-      "scenery_max": 1087.0
-    },
-    "still": {
-      "arrive": 1340.0,
-      "mist": 33.0,
-      "dmg": 118.79999999999984,
-      "hits": 33.0,
-      "scenery_max": 1087.0
+      "mist": 42.0
     },
     "open": {
-      "path": 1041.628173828125,
       "removed": 213.0,
       "placed": 98.0,
       "scenery": 1087.0,
-      "after_begin": 972.0
+      "after_begin": 972.0,
+      "path": 1041.628173828125
     }
   },
-  "passed": true,
-  "checks": 93.0,
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261129-171652",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261129-195624",
   "exceptions": [],
   "captures": [],
   "test_type": "native Windows VM, injected input; not manual play"

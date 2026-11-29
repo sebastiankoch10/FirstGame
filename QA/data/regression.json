@@ -1,6 +1,41 @@
 {
+  "passed": true,
+  "checks": 820.0,
   "failures": [],
   "metrics": {
+    "formations": [
+      {
+        "combined_distance": 757.7808609008789,
+        "formation": "eight"
+      },
+      {
+        "combined_distance": 176.68341445922852,
+        "formation": "circle"
+      },
+      {
+        "combined_distance": 239.20619201660156,
+        "formation": "cross"
+      },
+      {
+        "combined_distance": 635.6473693847656,
+        "formation": "dive"
+      },
+      {
+        "combined_distance": 183.1438217163086,
+        "formation": "split"
+      },
+      {
+        "combined_distance": 187.37813568115234,
+        "formation": "follow"
+      }
+    ],
+    "performance": {
+      "enemies": 150.0,
+      "frames": 60.0,
+      "mean_frame_ms": 16.666066666666666,
+      "max_frame_ms": 17.58,
+      "measurement": "Native get_timer frames with150 AI enemies, heavy rain and boss acid. Short sample; PNG export outside measurement."
+    },
     "random_selection": [
       "twins",
       "storm_warden",
@@ -96,27 +131,25 @@
     ],
     "countdown_fps": [
       {
+        "first_hit": 1.3000000000000007,
         "warning": 1.3,
-        "hz": 30.0,
-        "first_hit": 1.3000000000000007
+        "hz": 30.0
       },
       {
+        "first_hit": 1.3000000000000003,
         "warning": 1.3,
-        "hz": 60.0,
-        "first_hit": 1.3000000000000003
+        "hz": 60.0
       },
       {
+        "first_hit": 1.305555555555552,
         "warning": 1.3,
-        "hz": 144.0,
-        "first_hit": 1.305555555555552
+        "hz": 144.0
       }
     ],
     "snapshots": [
       {
-        "hp": 17480.0,
-        "minute": 10.0,
         "unlocked": 3.0,
-        "boss": "storm_warden",
+        "hp": 17480.0,
         "scaling": {
           "hp": 1.9,
           "projectiles": 0.0,
@@ -125,13 +158,13 @@
           "tier": 1.0,
           "damage": 1.6,
           "projectile_speed": 1.08
-        }
+        },
+        "minute": 10.0,
+        "boss": "storm_warden"
       },
       {
-        "hp": 31280.0,
-        "minute": 20.0,
         "unlocked": 6.0,
-        "boss": "storm_warden",
+        "hp": 31280.0,
         "scaling": {
           "hp": 3.4,
           "projectiles": 1.0,
@@ -140,13 +173,13 @@
           "tier": 3.0,
           "damage": 2.2,
           "projectile_speed": 1.24
-        }
+        },
+        "minute": 20.0,
+        "boss": "storm_warden"
       },
       {
-        "hp": 53360.0,
-        "minute": 30.0,
         "unlocked": 9.0,
-        "boss": "storm_warden",
+        "hp": 53360.0,
         "scaling": {
           "hp": 5.8,
           "projectiles": 2.0,
@@ -155,13 +188,13 @@
           "tier": 5.0,
           "damage": 2.8,
           "projectile_speed": 1.4
-        }
+        },
+        "minute": 30.0,
+        "boss": "storm_warden"
       },
       {
+        "unlocked": 3.0,
         "hp": 24700.0,
-        "minute": 10.0,
-        "unlocked": 3.0,
-        "boss": "twins",
         "scaling": {
           "hp": 1.9,
           "projectiles": 0.0,
@@ -170,13 +203,13 @@
           "tier": 1.0,
           "damage": 1.6,
           "projectile_speed": 1.08
-        }
+        },
+        "minute": 10.0,
+        "boss": "twins"
       },
       {
+        "unlocked": 6.0,
         "hp": 44200.0,
-        "minute": 20.0,
-        "unlocked": 6.0,
-        "boss": "twins",
         "scaling": {
           "hp": 3.4,
           "projectiles": 1.0,
@@ -185,13 +218,13 @@
           "tier": 3.0,
           "damage": 2.2,
           "projectile_speed": 1.24
-        }
+        },
+        "minute": 20.0,
+        "boss": "twins"
       },
       {
-        "hp": 75400.0,
-        "minute": 30.0,
         "unlocked": 9.0,
-        "boss": "twins",
+        "hp": 75400.0,
         "scaling": {
           "hp": 5.8,
           "projectiles": 2.0,
@@ -200,13 +233,13 @@
           "tier": 5.0,
           "damage": 2.8,
           "projectile_speed": 1.4
-        }
+        },
+        "minute": 30.0,
+        "boss": "twins"
       },
       {
-        "hp": 17480.0,
-        "minute": 10.0,
         "unlocked": 3.0,
-        "boss": "behemoth",
+        "hp": 17480.0,
         "scaling": {
           "hp": 1.9,
           "projectiles": 0.0,
@@ -215,13 +248,13 @@
           "tier": 1.0,
           "damage": 1.6,
           "projectile_speed": 1.08
-        }
+        },
+        "minute": 10.0,
+        "boss": "behemoth"
       },
       {
-        "hp": 31280.0,
-        "minute": 20.0,
         "unlocked": 6.0,
-        "boss": "behemoth",
+        "hp": 31280.0,
         "scaling": {
           "hp": 3.4,
           "projectiles": 1.0,
@@ -230,13 +263,13 @@
           "tier": 3.0,
           "damage": 2.2,
           "projectile_speed": 1.24
-        }
+        },
+        "minute": 20.0,
+        "boss": "behemoth"
       },
       {
-        "hp": 53360.0,
-        "minute": 30.0,
         "unlocked": 9.0,
-        "boss": "behemoth",
+        "hp": 53360.0,
         "scaling": {
           "hp": 5.8,
           "projectiles": 2.0,
@@ -245,42 +278,11 @@
           "tier": 5.0,
           "damage": 2.8,
           "projectile_speed": 1.4
-        }
+        },
+        "minute": 30.0,
+        "boss": "behemoth"
       }
     ],
-    "formations": [
-      {
-        "combined_distance": 757.7808609008789,
-        "formation": "eight"
-      },
-      {
-        "combined_distance": 176.68341445922852,
-        "formation": "circle"
-      },
-      {
-        "combined_distance": 239.20619201660156,
-        "formation": "cross"
-      },
-      {
-        "combined_distance": 635.6473693847656,
-        "formation": "dive"
-      },
-      {
-        "combined_distance": 183.1438217163086,
-        "formation": "split"
-      },
-      {
-        "combined_distance": 187.37813568115234,
-        "formation": "follow"
-      }
-    ],
-    "performance": {
-      "enemies": 150.0,
-      "max_frame_ms": 18.361,
-      "measurement": "Native get_timer frames with150 AI enemies, heavy rain and boss acid. Short sample; PNG export outside measurement.",
-      "frames": 60.0,
-      "mean_frame_ms": 16.650099999999995
-    },
     "twins_abilities": [
       {
         "ability": 1.0,
@@ -359,10 +361,8 @@
     ]
   },
   "scope": "Current production functions and input-injected actual Player/Controller Steps in isolated native runner. Targeted regressions and short rendered150-enemy stress fixture; not full runs or human playtests.",
-  "passed": true,
-  "checks": 820.0,
   "exit_code": 0,
-  "logs": "QA\\logs\\regression-20261129-181512",
+  "logs": "QA\\logs\\regression-20261129-193344",
   "screenshots": [
     "qacapture-crowd150-heavy-rain.png",
     "qacapture-hud-full-build-1280.png",

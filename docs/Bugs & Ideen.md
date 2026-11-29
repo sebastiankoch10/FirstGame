@@ -25,13 +25,14 @@ Nur Notizen, **nichts davon wurde behoben**. Gefunden beim Lesen von Code und Do
   - Die Szenariotexte der zurückgezogenen Review-Einträge nennen weiter „T“ als eigenen Bildschirm und teils das Überspringen von Bodenattacken.
   - Titelmenü, Level-up-Auswahl und Testmenü haben noch den alten Stil (das Pausemenü seit 29.11. den Stil von Codex).
 - **Vierter Auftrag 29.11., offen** ([[Roadmap & Vertical Slice]] 6):
-  - Laufzeitcode der entfernten Level ist unerreichbar und noch im Projekt: Skript `level_world`, `ObjectLevelWorld`, `ObjectLevelProp`, `level_enemy_*` und rund 30 Aufrufstellen; dazu die Werkzeuge in `tests/tools/levels/`, die Sumpf und Aschenfrost erzeugen.
-  - Platzhalter-Grafik: Samurai ohne eigene Bilder für Stehen, Treffer, Tod, Slide, Hechtsprung; Mireheart in doppelten Pixeln, Bogen „maul_attack“ ungenutzt; Ruinen aus Waldteilen; Nebel der Zone und Talentvorschau gezeichnet; Ring-Symbol aus dem Icon-Werkzeug.
+  - Die Werkzeuge in `tests/tools/levels/`, die Sumpf und Aschenfrost erzeugen, sind noch da (der Laufzeitcode der beiden Level ist seit 29.11. gelöscht).
+  - Platzhalter-Grafik: Samurai ohne eigene Bilder für Stehen, Treffer, Tod, Slide, Hechtsprung; Mireheart in doppelten Pixeln; astrale Hexen mit hartem Rand (das weiche Leuchten der Quelle entsteht nur über die additive Lage), ihre Auflösung als blasse Fläche; Ruinen aus Waldteilen; Nebel der Zone und Talentvorschau gezeichnet; Ring-Symbol aus dem Icon-Werkzeug.
+  - Drachen-Effekte (29.11.): im Spiel gezeichnete Lagen nach den Konzepttafeln, kein Feinschliff. Flammen sind Stufenformen, keine gemalten Flammenmassen; der Flügelsturm zeigt am Maul weiter eine große Windklinge. Hexen, Behemoth und Minibosse haben noch die gerahmten Flächen.
+  - Die drei Geschoss-Bögen des ArtPacks (Eislanze, Feuerprojektil, Sporensamen) sind nicht importiert.
   - Ungetestet im Spiel: alle Werte der Hits 4–6, der Schleife 4-5-6, des Nebels, der Samurai, des Rings und die kleineren Radien des Mireheart. Der Waldläufer feuert öfter Salven als früher; die Bots kennen die neuen Hits noch nicht.
-  - Der Wechsel der Level-Musik bei Minute 25 ist eine Überblendung von 2,5 s, kein Taktpunkt; die Prototypen sind nicht abgehört.
+  - Der Wechsel der Level-Musik bei Minute 25 ist eine Überblendung von 2,5 s, kein Taktpunkt; die Prototypen sind nicht abgehört. Der Titelbildschirm spielt mangels eigenem Stück das Hauptthema.
   - Klick-Test über alle Reiter gibt es nur als Zusatz-Harness im Arbeitsordner der Sitzung, nicht als feste Suite.
   - Talentfeld wird automatisch gelegt; Talent-Icons sind weiter Zauber-Icons. Titelmenü und Testmenü haben noch den alten Stil (Hauptmenü macht der Nutzer getrennt).
-  - Level-Suite 29.11.: Im ersten Lauf des Vormittags stand das Konstrukt in Aschenfrost still; mit dem Entfernen des Levels gegenstandslos.
 - **Gameplay-Überarbeitung 28.11., offen** ([[Roadmap & Vertical Slice]] 6):
   - Ü7 umgesetzt, aber unbalanciert: Werte der sechs aktiven Fähigkeiten, der sechs Passiva und des Stufenwachstums sind erste Schätzungen aus `QA/V3_SIMULATION_REPORT.md` (alte Bot-Läufe), nicht simuliert und nicht gespielt.
   - Altmodus `global.spell_legacy_mode`: `regression` und `classes` laufen weiter mit 18 + 18 Fähigkeiten und sechs automatischen Plätzen. Zum Balancing gehört, diese Suiten und die Bots (`QA/tools/native_mc_harness.gml`: wirken automatisch, kennen Pool und Passiva nur über das Angebot) auf das neue System umzustellen und den Altmodus danach zu entfernen.

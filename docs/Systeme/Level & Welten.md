@@ -40,7 +40,7 @@ Eine Welt seit 29.11.: der Wald (`Room1`, handgebauter Master-Wald). Sumpf und A
 
 **Seit 28.11.:** Der Wald hat feste Hauptbosse (`boss_order:["behemoth","twins","storm_warden"]` in `level_definitions`); Sumpf und Aschenfrost ziehen weiter zufällig nach `boss_weights`.
 
-**Seit 29.11.:** Laufzeitcode der entfernten Level ist noch im Projekt und nicht mehr erreichbar: Skript `level_world`, Objekte `ObjectLevelWorld` und `ObjectLevelProp`, die Gegnerarten in `scripts/level_worlds` (`level_enemy_*`) und rund 30 Aufrufstellen (`level_generated()` usw.). Aufräumen ist offen ([[Bugs & Ideen]]).
+**Seit 29.11.:** Auch der Laufzeitcode der entfernten Level ist gelöscht: Skript `level_world`, Objekte `ObjectLevelWorld` und `ObjectLevelProp`, die Gegnerarten (`level_enemy_*`, `lvl_*`-Variablen) und alle Aufrufstellen; `level_world_room()` ist `room==Room1`. Gegner des Walds sind die Skelette (`master_skeleton`); `enemy_motion_profile` kennt nur noch ihre drei Rollen.
 
 ## Bekannte Probleme
 - **Weltverlauf (Prototyp):** Der Wald ist ein fester Raum von 4.096 px; der Weg zum Tor ist deshalb nur etwa 700–1.200 px lang, die fünf Minuten des Übergangs entstehen über die Zeit. Werte für Tempo und Dornenschaden sind ungetestete Designwerte. Bot-Simulationen (`QA/tools/run_cohort.py`) kennen den Übergang nicht und erreichen den Endboss nicht.

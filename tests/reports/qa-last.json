@@ -1,49 +1,14 @@
 {
- "date": "2026-11-29 18:32",
- "commit": "e08296ff",
- "tier": 3,
+ "date": "2026-11-29 20:03",
+ "commit": "24630fef",
+ "tier": 1,
  "dirty": true,
  "results": [
   {
-   "suite": "static",
+   "suite": "docs",
    "status": "PASS",
-   "seconds": 74,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-static.log"
-  },
-  {
-   "suite": "anchors",
-   "status": "PASS",
-   "seconds": 0,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-anchors.log"
-  },
-  {
-   "suite": "regression",
-   "status": "PASS",
-   "seconds": 75,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-regression.log",
-   "checks": 820.0
-  },
-  {
-   "suite": "boss",
-   "status": "PASS",
-   "seconds": 733,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-boss.log",
-   "checks": 199.0
-  },
-  {
-   "suite": "feature",
-   "status": "FAIL",
-   "seconds": 132,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-feature.log",
-   "checks": 833.0,
-   "detail": "Mage the places follow the seed of the run"
-  },
-  {
-   "suite": "classes",
-   "status": "PASS",
-   "seconds": 106,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-classes.log",
-   "checks": 151.0
+   "seconds": 9,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-docs.log"
   }
  ]
 }

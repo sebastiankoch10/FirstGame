@@ -207,6 +207,7 @@ Jeder Baustein für sich ist unscheinbar. Erst zusammen und zur selben Zeit wirk
 - Musik für Menü, Level und Boss.
 - **Musikrichtung (Nutzervorgabe 29.11., über die Übergabe von Codex):** Musik ist ein wichtiger Teil des Spiels; eigenständige, voll arrangierte JRPG-Stücke statt einfacher 8-Bit-Schleifen. Level 1: abenteuerlich, melodisch, leicht melancholisch, warme Blechbläser-Leads mit Streichern und Holz, zurückhaltende Percussion, höchstens ein dezenter elektronischer Puls; auch nach 30 Minuten angenehm. Ab etwa Minute 25 entwickelt sich derselbe Gedanke weiter (kein fremder Track). Keine fremden Soundtracks, Remixe oder erkennbar übernommenen Passagen.
   - **IMPLEMENTED 29.11. (Prototyp):** Hauptthema als Schleife, ab Minute 25 die Variante mit 2,5 s Überblendung ([[Audio]]). Nicht final arrangiert, gemischt oder vom Nutzer abgehört; der Wechsel fällt noch nicht auf einen Taktpunkt.
+  - **Im ersten Level läuft immer diese Musik, auch im Bosskampf; die frühere Menü-, Level- und Bossmusik ist entfernt (Nutzerentscheidung 29.11.).** Der Titelbildschirm spielt bis zu einem eigenen Stück das Hauptthema (Agent).
 
 **Soll:**
 1. **Gemeinsam entworfen:** Ton und Bild einer Fähigkeit werden zusammen spezifiziert (Phasentabelle oben) und aus derselben Zeitachse ausgelöst.
