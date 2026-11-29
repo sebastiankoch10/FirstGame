@@ -226,14 +226,22 @@ function pause_geometry() {
 /// (review scenarios with both verdict rows). The normal pause menu keeps 62.
 function pause_row_pitch(_count) {var ui=pause_geometry(),bottom=display_get_gui_height()-80,base=review_active() ? 62 : 50;return (_count<2 || ui.y+(_count-1)*base+ui.h<=bottom) ? base : max(ui.h+4,floor((bottom-ui.h-ui.y)/(_count-1)));}
 
+/// Minimap (draft G, 29.11.2026): square in the very corner, a dark veil, thin brackets at its corners; the temple
+/// court is marked as soon as it stands (minute 5).
 function hud_minimap() {
     if(!global.minimap_visible || !instance_exists(ObjectPlayer)) return;
-    var size=100,xx=display_get_gui_width()-size-14,yy=display_get_gui_height()-size-36;
-    draw_set_alpha(0.26);draw_set_color(make_color_rgb(18,30,33));draw_rectangle(xx,yy,xx+size,yy+size,false);
+    var c=hud_corner(),size=c.size,xx=c.mx,yy=c.my,line=make_color_rgb(164,200,190),k=10;
+    draw_set_alpha(0.34);draw_set_color(make_color_rgb(10,18,22));draw_rectangle(xx,yy,xx+size,yy+size,false);
     equipment_minimap_draw(xx,yy,size);
-    draw_set_alpha(0.65);draw_set_color(make_color_rgb(164,183,171));draw_rectangle(xx,yy,xx+size,yy+size,true);
+    if(variable_global_exists("dwp") && is_struct(global.dwp) && variable_struct_exists(global.dwp,"built") && global.dwp.built) {
+        var tx=xx+global.dwp.cx/room_width*size,ty=yy+global.dwp.cy/room_height*size;
+        draw_set_alpha(.9);draw_set_color(make_color_rgb(236,204,128));draw_rectangle(tx-3,ty-2,tx+3,ty+2,true);draw_rectangle(tx-1,ty-4,tx+1,ty-3,false);
+    }
+    draw_set_alpha(0.9);draw_set_color(line);
+    draw_line(xx,yy,xx+k,yy);draw_line(xx,yy,xx,yy+k);draw_line(xx+size-k,yy,xx+size,yy);draw_line(xx+size,yy,xx+size,yy+k);
+    draw_line(xx,yy+size-k,xx,yy+size);draw_line(xx,yy+size,xx+k,yy+size);draw_line(xx+size-k,yy+size,xx+size,yy+size);draw_line(xx+size,yy+size-k,xx+size,yy+size);
     var r=combat_view_rect();
-    draw_set_alpha(0.45);draw_set_color(make_color_rgb(179,200,194));
+    draw_set_alpha(0.4);draw_set_color(make_color_rgb(179,200,194));
     draw_rectangle(xx+r.left/room_width*size,yy+r.top/room_height*size,xx+r.right/room_width*size,yy+r.bottom/room_height*size,true);
     draw_set_alpha(1);draw_set_color(make_color_rgb(128,240,243));
     draw_circle(xx+clamp(ObjectPlayer.x/room_width,0,1)*size,yy+clamp(ObjectPlayer.y/room_height,0,1)*size,2.5,false);

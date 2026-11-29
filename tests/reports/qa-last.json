@@ -1,15 +1,15 @@
 {
- "date": "2026-11-29 22:03",
- "commit": "5bf15e27",
- "tier": 2,
+ "date": "2026-11-29 22:14",
+ "commit": "ff6bda49",
+ "tier": 3,
  "dirty": true,
  "results": [
   {
-   "suite": "feature",
+   "suite": "regression",
    "status": "PASS",
-   "seconds": 195,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-feature.log",
-   "checks": 861.0
+   "seconds": 120,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-regression.log",
+   "checks": 820.0
   }
  ]
 }

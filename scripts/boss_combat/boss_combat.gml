@@ -367,16 +367,23 @@ function boss_hud_draw(_x,_y,_width) {
         }
         return;
     }
-    var b=global.active_boss;
-    draw_set_color(make_color_rgb(235,210,165));
-    draw_text(_x,_y,b.boss_data.name+"  / "+string(b.boss_phase));
-    var ratio=clamp(b.hp/b.max_hp,0,1),by=_y+21;
-    draw_set_color(make_color_rgb(92,61,76));draw_rectangle(_x,by,_x+_width,by+6,true);
-    draw_set_alpha(0.4);draw_set_color(make_color_rgb(42,19,30));draw_rectangle(_x+1,by+1,_x+_width-1,by+5,false);draw_set_alpha(1);
-    if(ratio>0) {draw_set_color(make_color_rgb(209,78,112));draw_rectangle(_x+1,by+1,_x+(_width-2)*ratio,by+5,false);}
+    // draft G of Codex (29.11.2026): a thin life line held by two brackets, a diamond in its middle; the name stands
+    // left above it, the running attack right above it
+    var b=global.active_boss,pale=make_color_rgb(226,236,232),x1=_x+_width,ratio=clamp(b.hp/b.max_hp,0,1),by=_y+22,mid=_x+_width*.5;
+    draw_set_color(c_black);draw_set_alpha(.7);draw_text(_x+13,_y+1,b.boss_data.name+"  / "+string(b.boss_phase));
+    draw_set_alpha(1);draw_set_color(pale);draw_text(_x+12,_y,b.boss_data.name+"  / "+string(b.boss_phase));
+    draw_set_alpha(.55);draw_set_color(make_color_rgb(8,14,18));draw_rectangle(_x+10,by-1,x1-10,by+4,false);
+    draw_set_alpha(.8);draw_set_color(make_color_rgb(70,44,56));draw_rectangle(_x+12,by+3,x1-12,by+3,false);draw_set_alpha(1);
+    if(ratio>0){draw_set_color(make_color_rgb(236,72,104));draw_rectangle(_x+12,by,_x+12+(_width-24)*ratio,by+3,false);}
+    draw_set_color(pale);
+    draw_line(_x,by-8,_x,by+11);draw_line(_x,by-8,_x+7,by-8);draw_line(_x,by+11,_x+7,by+11);
+    draw_line(x1,by-8,x1,by+11);draw_line(x1-7,by-8,x1,by-8);draw_line(x1-7,by+11,x1,by+11);
+    draw_set_color(make_color_rgb(8,14,18));draw_triangle(mid-7,by+1,mid,by-6,mid+7,by+1,false);draw_triangle(mid-7,by+1,mid,by+8,mid+7,by+1,false);
+    draw_set_color(make_color_rgb(120,224,232));draw_line(mid-6,by+1,mid,by-5);draw_line(mid,by-5,mid+6,by+1);draw_line(mid+6,by+1,mid,by+7);draw_line(mid,by+7,mid-6,by+1);
     var label=b.boss_state=="transition" ? "PHASENWECHSEL" : (b.boss_state=="windup" ? b.boss_cast : "");
     if(b.dragon_enabled && b.boss_state=="windup")label=dragon_pattern_label(b.boss_cast);
-    draw_set_halign(fa_right);draw_set_color(make_color_rgb(234,180,198));draw_text(_x+_width,_y,label);draw_set_halign(fa_left);draw_set_color(c_white);
+    draw_set_halign(fa_right);draw_set_color(c_black);draw_set_alpha(.7);draw_text(x1-11,_y+1,label);
+    draw_set_alpha(1);draw_set_color(make_color_rgb(120,224,232));draw_text(x1-12,_y,label);draw_set_halign(fa_left);draw_set_color(c_white);
 }
 /// Development APIs are inert in normal builds without --boss-dev or the debugger.
 function boss_dev_start(_id="storm_warden",_phase=1,_hp_fraction=1,_speed=1) {
