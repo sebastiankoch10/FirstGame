@@ -74,7 +74,10 @@ function population_spawn_enemy_base(_x,_y) {
     e.base_move_speed=tank ? 0.82 : (runner ? 1.55 : 1.12);
     e.monster_scale=tank ? 1.65 : (runner ? 1.25 : 1.4);
     e.skeleton_role=tank ? "guard" : (runner ? "scout" : "warrior");
-    e.hp=e.max_hp;return e;
+    e.hp=e.max_hp;
+    // fairy, snake and wisp (scripts/forest_enemies, 29.11.2026): rare, from minute 2.5 / 4 / 5.5 on; not in the legacy suites
+    if(!spell_legacy() && room==Room1){var fr=forest_enemy_roll(elapsed);if(fr!="")forest_enemy_setup(e,fr);}
+    return e;
 }
 function population_step(_spawner,_dt) {
     if(global.game_paused || global.game_over || !instance_exists(ObjectPlayer)) return;

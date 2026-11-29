@@ -25,7 +25,8 @@ SPRITE_RULES = [
     (r'^spr_fg_ranger_', 'Sprites/Charaktere/Waldlaeufer'),
     (r'^(spr_item_icons_|spr_eq_icons)', 'Sprites/Ausruestung/Icons'),
     (r'^spr_master_skeleton_', 'Sprites/Gegner/Wald_Skelette'),
-    (r'^spr_lv_en_', 'Sprites/Gegner/Sumpf_und_Ruinen'),
+    (r'^spr_en_', 'Sprites/Gegner/Wald'),                               # fairy, snake, wisp: tests/tools/enemies/import_forest_enemies.py (29.11.2026)
+    (r'^spr_fx_en_', 'Sprites/Effekte/Gegner'),
     # ArtPack 0.1 monster strips still in use: boss species (boar, golem, plant, dragon) and the default look of boss
     # minions outside the forest (slime). The other eleven species went with the fallback rooms on 28.11.2026.
     (r'^spr_fg_(slime|boar|plant|golem|dragon)_', 'Sprites/Gegner/ArtPack_0_1_Streifen'),
@@ -53,7 +54,7 @@ SCRIPT_RULES = [
     (r'^(spell|spell_v2|spell_v2_catalog|spell_vfx|spell_world_v2|spell_choices_v2|spell_ui_v2|cast_spell|get_spell_data|spell_autocast|run_spell_stats|handle_chest_selection|passives_v3)$',
      'Skripte/Zauber'),
     (r'^(boss_|dragon_)', 'Skripte/Bosse'),
-    (r'^(master_skeleton|survivor_balance)$', 'Skripte/Gegner'),
+    (r'^(master_skeleton|survivor_balance|forest_enemies)$', 'Skripte/Gegner'),
     (r'^(level_|master_world|world_progression|atmosphere|weather|atmos_fx|fx_particles|fx_world|fx_spells)', 'Skripte/Welt_und_Atmosphaere'),
     (r'^(talents|elements|weapon_elements|equipment|equipment_ui|talent_v3|spell_spec)$', 'Skripte/Fortschritt_und_Ausruestung'),
     (r'^audio_manager$', 'Skripte/Audio'),

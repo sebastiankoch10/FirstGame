@@ -8,18 +8,29 @@ function master_skeleton_init() {
 }
 function master_skeleton_step(_dt) {
     var dist=instance_exists(ObjectPlayer) ? point_distance(x,y,ObjectPlayer.x,ObjectPlayer.y) : 99999;
-    if(!skeleton_attacking && dist<48 && hit_stun<=0) {skeleton_attacking=true;skeleton_attack_time=0;}
+    // forest fairy, snake and wisp (scripts/forest_enemies): only the snake also bites like a skeleton
+    var special=forest_enemy_is(id),melee=!special || forest_role=="snake";
+    if(melee && !skeleton_attacking && dist<48 && hit_stun<=0 && !(special && forest_cast>=0)) {skeleton_attacking=true;skeleton_attack_time=0;}
     skeleton_strike=false;
     var action=dist>55 ? "walk" : "idle";
     if(skeleton_attacking) {
+        var struck_before=skeleton_attack_time>=.20;
         skeleton_attack_time+=_dt;skeleton_strike=skeleton_attack_time>=.20 && skeleton_attack_time<.36;
         action="attack";
+        // the stroke as its own picture (effect board of Codex): slash, dart or ground quake in front of the figure
+        if(skeleton_strike && !struck_before && !special && instance_exists(ObjectPlayer)) {
+            var sa=point_direction(x,y,ObjectPlayer.x,ObjectPlayer.y);
+            if(skeleton_role=="guard")forest_fx_add("quake",x+lengthdir_x(30,sa),y+lengthdir_y(22,sa)-4,.34);
+            else forest_fx_add(skeleton_role=="scout" ? "dart" : "slash",x+lengthdir_x(26,sa),y-20+lengthdir_y(20,sa),.24,sa);
+        }
         if(skeleton_attack_time>=.72){skeleton_attacking=false;skeleton_strike=false;}
     }
     if(monster_hurt_timer>0 || hit_stun>0) {
         monster_hurt_timer=max(0,monster_hurt_timer-1);action="hurt";skeleton_strike=false;
     }
     if(skeleton_strike && dist<=43)player_contact(ObjectPlayer,id);
+    var forest_action=special ? forest_enemy_step(id,_dt,dist) : "";
+    if(forest_action!="" && action!="hurt"){action=forest_action;skeleton_attacking=false;}
     var angle=instance_exists(ObjectPlayer) ? point_direction(x,y,ObjectPlayer.x,ObjectPlayer.y) : 270;
     // Lock the facing once the telegraphed sword strike begins.
     if(!skeleton_attacking || skeleton_attack_time<.12)skeleton_direction=player_visual_direction(angle);
@@ -30,13 +41,15 @@ function master_skeleton_step(_dt) {
         skeleton_sprite_key_a=action;skeleton_sprite_key_d=skeleton_direction;skeleton_sprite_cached=player_artpack_sprite(master_skeleton_prefix(id)+action+"_"+skeleton_direction);
     }
     sprite_index=skeleton_sprite_cached;
+    if(special && forest_role=="wisp_elite"){var es=asset_get_index("spr_en_wispelite");if(sprite_exists(es))sprite_index=es;} // one pose
     var count=sprite_get_number(sprite_index);
     image_xscale=1;image_yscale=1;image_speed=0;
-    if(action=="attack")image_index=skeleton_attack_time<.20 ? 0 : 1;
+    if(action=="attack")image_index=min(count-1,(special && forest_pose>=0) ? forest_pose : (skeleton_attack_time<.20 ? 0 : 1));
     else if(action=="hurt")image_index=min(count-1,floor(skeleton_clock*20));
     else {
         // walk cycle speed follows the role (visual only): the scout's legs move faster, the guard's slower
         var walk_rate=skeleton_role=="scout" ? 13 : (skeleton_role=="guard" ? 7.5 : 10);
+        if(count<=2)walk_rate*=.45; // the new figures have two walk poses: a slower beat reads as steps, not as flicker
         image_index=floor(skeleton_clock*(action=="walk" ? walk_rate : 3)) mod count;
     }
 }
@@ -45,7 +58,7 @@ function master_skeleton_step(_dt) {
 /// on-screen size), it is used and drawn unscaled (skeleton_baked -> monster_art_div). Without it nothing changes.
 function master_skeleton_prefix(_e) {
     if(!variable_instance_exists(_e,"skeleton_prefix")) {
-        var role_prefix="spr_master_skeleton_"+_e.skeleton_role+"_";
+        var role_prefix=forest_enemy_is(_e) ? "spr_en_"+(_e.forest_role=="wisp_elite" ? "wisp" : _e.forest_role)+"_" : "spr_master_skeleton_"+_e.skeleton_role+"_";
         _e.skeleton_baked=sprite_exists(asset_get_index(role_prefix+"idle_down"));
         _e.skeleton_prefix=_e.skeleton_baked ? role_prefix : "spr_master_skeleton_";
     }

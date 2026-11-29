@@ -14,7 +14,7 @@ What the tool does:
 
 States the delivery does not contain are built from what is there and are placeholders until Codex draws them:
   idle / turn / hurt = ready stance (first slash pose), walk = run, fall and landing = parts of the jump,
-  dive and slide = parts of the roll, death = the deep crouch of the jump, attack4 is not used.
+  dodge = the low lean and recover poses of the roll atlas without the tumble (a quick phase step), dive and slide = parts of the roll, death = the deep crouch of the jump, attack4 is not used.
 
   python tests/tools/characters/import_samurai.py            import (GameMaker closed)
   python tests/tools/characters/import_samurai.py --sheet P  contact sheet of the result as PNG, nothing is imported
@@ -46,7 +46,7 @@ STATES = (("idle", "attack1", (0,)), ("turn", "attack1", (0,)), ("hurt", "attack
           ("walk", "run", tuple(range(8))), ("run", "run", tuple(range(8))),
           ("attack1", "attack1", tuple(range(8))), ("attack2", "attack2", tuple(range(8))), ("attack3", "attack3", tuple(range(8))),
           ("jump", "jump", (1, 2, 3, 4)), ("fall", "jump", (4, 5)), ("landing", "jump", (6, 7)),
-          ("dodge", "roll", tuple(range(8))), ("dive", "roll", (1, 2, 3, 4)), ("slide", "roll", (3, 4)),
+          ("dodge", "roll", (1, 2, 2, 5, 6)), ("dive", "roll", (1, 2, 3, 4)), ("slide", "roll", (3, 4)),  # dodge: a low dash without the tumbling poses 3-4 (user order 29.11.2026: a quick phase step, no roll)
           ("death", "jump", (0, 0)))
 PALETTE_COLOURS = 40
 

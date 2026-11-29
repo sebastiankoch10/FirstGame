@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"forest_enemies",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"forest_enemies",
+  "parent":{
+    "name":"Gegner",
+    "path":"folders/Skripte/Gegner.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

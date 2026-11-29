@@ -324,7 +324,9 @@ function boss_hazards_step(_dt) {
             if(variable_struct_exists(b,"dragon_void")){class_fx_burst(b.x,b.y,48,3);light_pulse(b.x,b.y,160,make_color_rgb(178,105,255),.8,.2);}
             remove=true;
         }
-        if(remove){if(spit){var splash=bv2_zone(b.owner,"swamp_spit",b.x,b.y,max(35,b.splash_radius),0,.18,b.damage,"all");splash.poison=b.poison;}array_delete(global.hostile_bullets,i,1);}
+        if(remove){if(spit){var splash=bv2_zone(b.owner,"swamp_spit",b.x,b.y,max(35,b.splash_radius),0,.18,b.damage,"all");splash.poison=b.poison;}
+            if(variable_struct_exists(b,"forest"))forest_fx_add("spit",b.x,b.y,.3,0,1,2,2); // the snake's spit bursts
+            array_delete(global.hostile_bullets,i,1);}
     }
 }
 function boss_world_step(_dt) {
@@ -344,6 +346,7 @@ function boss_world_step(_dt) {
 }
 /// Shared hostile projectiles of every boss (zones and announcements are bv2 hazards since 27.11.).
 function boss_hazards_draw() {
+    forest_fx_draw(); // attack pictures of the forest enemies
     if(!variable_global_exists("hostile_bullets")) return;
     draw_set_alpha(1);
     for(var i=0;i<array_length(global.hostile_bullets);i++) {
@@ -355,6 +358,7 @@ function boss_hazards_draw() {
             continue;
         }
         if(variable_struct_exists(b,"dragon_void")){dragon_fx_sprite(b.wind ? 3 : (b.volley ? 7 : 4),.125+frac(b.age)*.25,b.x,b.y,b.wind ? 42 : 24,point_direction(0,0,b.vx,b.vy));continue;}
+        if(variable_struct_exists(b,"forest")){forest_bullet_draw(b);continue;} // spit of the forest snake
         draw_set_color(make_color_rgb(255,81,136)); draw_circle(b.x,b.y,b.radius+2,false);
         draw_set_color(make_color_rgb(255,234,243)); draw_circle(b.x,b.y,b.radius-1,false);
     }

@@ -56,7 +56,9 @@ if (!sprite_exists(player_draw_sprite)) {
 var life = player_motion_life();
 // Graphics overhaul: rim light in the colour of the strongest light and a white hit flash (fx_character)
 var fx_char_on = fx_char_begin(id, player_draw_sprite, draw_xscale);
-draw_sprite_ext(player_draw_sprite, player_draw_frame, x, y - jump_height, draw_xscale * life.sx, draw_yscale * life.sy, life.rot, hud_hit_flash>0 ? make_color_rgb(255,85,82) : c_white, 1);
+// the Samurai phases through her dodge: the figure turns pale while the afterimages trail her (user order 29.11.2026: a quick phase step instead of a roll)
+var phase_alpha = (visual_actor=="samurai" && dodge_timer>0 && hp>0) ? .68 : 1;
+draw_sprite_ext(player_draw_sprite, player_draw_frame, x, y - jump_height, draw_xscale * life.sx, draw_yscale * life.sy, life.rot, hud_hit_flash>0 ? make_color_rgb(255,85,82) : c_white, phase_alpha);
 fx_char_end(fx_char_on);
 fx_draw = {spr: player_draw_sprite, frame: player_draw_frame, x: x, y: y - jump_height, xs: draw_xscale * life.sx, ys: draw_yscale * life.sy}; // afterimages of the dodge roll (fx_dash_step)
 

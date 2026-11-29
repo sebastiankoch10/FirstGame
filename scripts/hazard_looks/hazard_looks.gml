@@ -13,6 +13,7 @@ function hz_ring_at(_h,_t) {return dragon_ring_geometry(_h.ring_fn,_h.ring_origi
 function hz_look_warning(_h,_col) {
     var k=_h.kind,g=_h.g;
     if(k=="env_thorns" || k=="mini_thorns"){telegraph_draw(g,_col,5,"thorns");return true;} // environment (world progression) and thorn keeper: roots creep, thorns sprout
+    if(k=="forest_fairy" || k=="forest_wisp"){forest_warning_draw(_h);return true;} // forest enemies: a thin ring with a countdown
     // dragon (pilot): the attack is the warning - precursors instead of a marker (hz_pre_render)
     if(string_pos("dragon_",k)==1){var look=hz_dragon_look(_h);if(look!=""){
         var w=g;if(variable_struct_exists(_h,"warn_g")){w=_h.warn_g;w.elapsed=_h.age;w.duration=_h.warning;w.height=_h.height;}
@@ -34,6 +35,7 @@ function hz_look_active(_h,_age,_col) {
     var k=_h.kind,g=_h.g;
     if(HZ_PRE_ENABLED && string_pos("dragon_",k)==1 && hz_dragon_active(_h,_age))return true; // the attack itself (hz_act_*)
     if(k=="env_thorns" || k=="mini_thorns"){hz_act_thorns(g,_age,_h.active,round(g.x*.37+g.y*.71));return true;}
+    if(k=="forest_fairy" || k=="forest_wisp")return true; // the burst is the effect picture of the enemy (forest_fx_add)
     if(k=="mini_charge"){if(_age<.1)telegraph_flash(g,_col);return true;} // the rushing body is the picture
     switch(k) {
         case "dragon_arc":vfx_fire_cone(g.x,g.y,g.angle,g.span,g.radius,_age,_h.active);return true; // fills exactly the hit sector
