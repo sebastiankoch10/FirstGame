@@ -262,7 +262,15 @@ function equipment_item_tier(_item) {
 }
 /// Item picture: the slot icon in spr_eq_icons. (The per-class pictures cut from the old figures' gear are gone,
 /// user order 29.11.2026; the rarity shows in the frame colour.)
-function equipment_item_icon(_item) {return {spr:asset_get_index("spr_eq_icons"),frame:equipment_icon_frame(_item.slot)};}
+/// Since 29.11.2026 (icon sheets of Codex): a picture of the piece itself, spr_eqi_<kind> with one frame per item tier;
+/// the weapon follows the class. The slot symbols of spr_eq_icons stay as the fallback and for empty slots.
+function equipment_item_icon(_item) {
+    var kind=_item.slot;
+    if(kind=="weapon"){var cls=variable_global_exists("selected_character") ? global.selected_character : "Sword";kind="weapon_"+(cls=="Mage" ? "mage" : (cls=="Ranger" ? "ranger" : (cls=="Samurai" ? "samurai" : "sword")));}
+    var piece=asset_get_index("spr_eqi_"+kind);
+    if(sprite_exists(piece))return {spr:piece,frame:clamp(equipment_item_tier(_item),0,sprite_get_number(piece)-1)};
+    return {spr:asset_get_index("spr_eq_icons"),frame:equipment_icon_frame(_item.slot)};
+}
 function equipment_icon_draw(_item,_x,_y,_size,_alpha=1) {
     var ic=equipment_item_icon(_item),spr=ic.spr;
     if(sprite_exists(spr))draw_sprite_stretched_ext(spr,ic.frame,_x,_y,_size,_size,c_white,_alpha);

@@ -23,7 +23,7 @@ SPRITE_RULES = [
     (r'^spr_fg_samurai_', 'Sprites/Charaktere/Samurai'),               # tests/tools/characters/import_samurai.py (29.11.2026)
     (r'^spr_fg_mage_', 'Sprites/Charaktere/Arkanistin'),
     (r'^spr_fg_ranger_', 'Sprites/Charaktere/Waldlaeufer'),
-    (r'^(spr_item_icons_|spr_eq_icons)', 'Sprites/Ausruestung/Icons'),
+    (r'^(spr_item_icons_|spr_eq_icons|spr_eqi_)', 'Sprites/Ausruestung/Icons'),
     (r'^spr_master_skeleton_', 'Sprites/Gegner/Wald_Skelette'),
     (r'^spr_en_', 'Sprites/Gegner/Wald'),                               # fairy, snake, wisp: tests/tools/enemies/import_forest_enemies.py (29.11.2026)
     (r'^spr_fx_en_', 'Sprites/Effekte/Gegner'),
@@ -42,7 +42,8 @@ SPRITE_RULES = [
     (r'^spr_lv_sw_', 'Sprites/Welt/Sumpf'),
     (r'^spr_lv_af_', 'Sprites/Welt/Aschenfrost'),
     (r'^(spr_lv_forest|spr_fg_environment)', 'Sprites/Welt/Allgemein'),
-    (r'^(icon_v2_|icon_fg_)', 'Sprites/UI/Zauber_Icons'),
+    (r'^(icon_v2_|icon_fg_|icon_ab_)', 'Sprites/UI/Zauber_Icons'),
+    (r'^icon_tal_', 'Sprites/UI/Talent_Icons'),                       # tests/tools/ui/import_icons.py (29.11.2026)
     (r'^(spr_fg_chest|spr_fg_magnet|spr_elem_)', 'Sprites/Beute'),
 ]
 

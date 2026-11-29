@@ -187,6 +187,9 @@ function spell_ui_icon(_sid,_x,_y,_size) {
     if(_sid==-2){var c=talent_class_key(),spr=c=="Mage" ? icon_fg_magic_arcane : (c=="Ranger" ? icon_fg_nature : icon_fg_sword);draw_sprite_stretched(spr,0,_x,_y,_size,_size);return;}
     var d=GetSpellData(_sid);
     if (!is_struct(d)) return;
+    // icon sheets of Codex (29.11.2026): one icon per ability with three looks, one per band of its level (1-3, 4-6, 7-9)
+    var ab=asset_get_index("icon_ab_"+string(_sid));
+    if(sprite_exists(ab)){draw_sprite_stretched(ab,clamp((max(1,spell_level(_sid))-1) div 3,0,sprite_get_number(ab)-1),_x,_y,_size,_size);return;}
     var spr=asset_get_index(d.icon_sprite_name);
     if (sprite_exists(spr)) draw_sprite_stretched(spr,0,_x,_y,_size,_size);
 }

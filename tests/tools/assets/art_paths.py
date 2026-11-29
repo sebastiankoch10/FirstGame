@@ -37,6 +37,8 @@ BOSS_ATLAS_DRAFTS_2026_11 = ART / 'bosses' / 'full_action_atlas_drafts_2026-11' 
 # live source of the miniboss models (golem, dragon), magnet orb and coin; the knight v2 sheets inside are unused.
 # Kept whole (import_atmosphere_art.py reads it as one); the dragon_boss sources reference ../atmosphere_v2/frames.
 ATMOSPHERE_V2 = ART / 'bosses' / 'atmosphere_v2'
+# user interface
+UI_ICONS_2026_11 = ART / 'ui' / 'icons_2026-11'   # icon sheets for abilities, talents and equipment (Codex, 29.11.2026); ui/import_icons.py
 # audio
 LEVEL1_MUSIC_2026_11 = ART / 'audio' / 'level1_music_concept_2026-11'   # level 1 music prototypes (Codex, 29.11.2026); Audio/Sources/build_level1_music.py
 # effects and environment

@@ -57,7 +57,9 @@ function tv3_node_state(_n) {
     if(rk>0)return 2;
     return talent_requirements_met(_n.id) ? 1 : 0;
 }
-function tv3_icon(_d) {return asset_get_index(_d.icon);}
+/// Icon of a node: the sheet of Codex (icon_tal_<id>, three looks = ranks) or the older single icon.
+function tv3_icon(_d) {var t=asset_get_index("icon_tal_"+_d.id);return sprite_exists(t) ? t : asset_get_index(_d.icon);}
+function tv3_icon_frame(_d) {return clamp(talent_rank(_d.id),1,3)-1;}
 function tv3_radial_pos(_n,_k,_count) {var a=90+_k*360/_count;return {x:_n.x+lengthdir_x(46,a),y:_n.y+lengthdir_y(46,a)};}
 /// Elements of the ring: the ones with a version, then one grey "?" for the rest.
 function tv3_radial_elements() {var e=talent_big_elements(),out=[];for(var i=0;i<array_length(e);i++)array_push(out,e[i]);array_push(out,-1);return out;}
@@ -126,7 +128,7 @@ function talent_map_draw(_T) {
     for(var i=0;i<array_length(nodes);i++) {
         var n=nodes[i],st=tv3_node_state(n),focus=S.focus==n.id || S.sel==n.id,col=n.big && talent_big_active(n.id)>=0 ? element_color(talent_big_active(n.id),1) : c_white;
         if(n.big){draw_set_color(st>=1 ? mv3_col("gold") : make_color_rgb(70,72,84));draw_circle(n.x,n.y,n.r+5,true);draw_circle(n.x,n.y,n.r+4,true);}
-        mv3_orb(n.x,n.y,n.r,st,col,n.big ? tv3_icon(n.d) : -1,focus);
+        mv3_orb(n.x,n.y,n.r,st,col,n.big ? tv3_icon(n.d) : -1,focus,tv3_icon_frame(n.d));
         var rk=talent_rank(n.id),py=n.y+n.r+(n.big ? 11 : 6);
         if(n.d.max>1)for(var p=0;p<n.d.max;p++){draw_set_color(p<rk ? mv3_col("gold_light") : make_color_rgb(70,72,84));draw_circle(n.x-(n.d.max-1)*4+p*8,py,n.big ? 3 : 2,false);}
         if(n.big)mv3_text(n.x,py+(n.d.max>1 ? 6 : -4),"Hit "+string(n.d.hits[0])+"-"+string(n.d.hits[array_length(n.d.hits)-1]),st>=1 ? mv3_col("gold_light") : make_color_rgb(120,122,134),.7,fa_center);
@@ -135,7 +137,7 @@ function talent_map_draw(_T) {
         var n=tv3_find(L,S.radial);
         if(is_struct(n)) {
             draw_set_alpha(.62);draw_set_color(make_color_rgb(8,12,26));draw_rectangle(L.fx+4,L.fy+4,L.fx+L.fw-4,L.fy+L.fh-4,false);draw_set_alpha(1);
-            mv3_orb(n.x,n.y,n.r+3,tv3_node_state(n),talent_big_active(n.id)>=0 ? element_color(talent_big_active(n.id),1) : c_white,tv3_icon(n.d),true);
+            mv3_orb(n.x,n.y,n.r+3,tv3_node_state(n),talent_big_active(n.id)>=0 ? element_color(talent_big_active(n.id),1) : c_white,tv3_icon(n.d),true,tv3_icon_frame(n.d));
             var els=tv3_radial_elements();
             for(var k=0;k<array_length(els);k++) {
                 var p=tv3_radial_pos(n,k,array_length(els)),el=els[k],seen=el>=0 && element_state().seen[el];
@@ -191,7 +193,7 @@ function tv3_chip_draw(_L) {
     var rank_txt=d.max>1 ? "Rang "+string(rk)+" / "+string(d.max) : (rk>0 ? "Erlernt" : "");
     var note=S.note_time>0 && S.sel==n.id ? S.note : "",sc=.82,wmax=300;
     draw_set_font(-1);
-    var bw=max(190,min(wmax,string_width(title)+string_width(rank_txt)*sc+44)),tw=bw-20,hh=30;
+    var bw=max(214,min(wmax,string_width(title)+string_width(rank_txt)*sc+76)),tw=bw-20,hh=30;
     for(var i=0;i<array_length(lines);i++)hh+=string_height_ext(lines[i],16,tw/sc)*sc+2;
     if(cost!="")hh+=20;if(note!="")hh+=18;hh+=6;
     // outer side of the node: above it in the upper half, below it in the lower half; kept inside the field
@@ -200,7 +202,9 @@ function tv3_chip_draw(_L) {
     mv3_rect(bx+2,by+3,bw,hh,make_color_rgb(6,10,24),.5);
     mv3_rect(bx,by,bw,hh,make_color_rgb(246,240,224));mv3_line_rect(bx,by,bw,hh,mv3_col("gold"));
     mv3_rect(bx+1,by+1,bw-2,24,mv3_col("navy"));
-    mv3_text(bx+10,by+6,title,mv3_col("ivory"),.95);
+    var chip_icon=tv3_icon(d);
+    if(sprite_exists(chip_icon))draw_sprite_stretched(chip_icon,clamp((ring && el>=0) ? tv3_icon_frame(d) : (rk<d.max ? rk : rk-1),0,sprite_get_number(chip_icon)-1),bx+3,by+2,22,22); // the look of the rank this click would give
+    mv3_text(bx+(sprite_exists(chip_icon) ? 30 : 10),by+6,title,mv3_col("ivory"),.95);
     if(rank_txt!="")mv3_text(bx+bw-10,by+7,rank_txt,mv3_col("gold_light"),sc,fa_right);
     var yy=by+30;
     for(var i=0;i<array_length(lines);i++){draw_set_color(mv3_col("ink"));draw_set_halign(fa_left);draw_set_valign(fa_top);draw_text_ext_transformed(bx+10,yy,lines[i],16,tw/sc,sc,sc,0);yy+=string_height_ext(lines[i],16,tw/sc)*sc+2;}

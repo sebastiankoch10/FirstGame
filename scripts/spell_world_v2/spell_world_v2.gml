@@ -61,8 +61,7 @@ function particle_occlusion_draw() {
     if(!level_world_room())return;
     var r=combat_view_rect();
     with(ObjectElementParticle)if(point_in_rectangle(x,y,r.left,r.top,r.right,r.bottom) && particle_hidden_by_scenery(id)) {
-        draw_set_alpha(.55);draw_set_color(make_color_rgb(247,209,117));draw_circle(x,y-5,9,true);
-        draw_sprite_ext(sprite_index,image_index,x,y,1,1,0,make_color_rgb(255,224,143),.48);
+        draw_set_alpha(.55);draw_set_color(make_color_rgb(247,209,117));draw_circle(x,y-5,9,true); // the cloud itself glows over the scenery (element_clouds_draw)
     }
     draw_set_alpha(1);draw_set_color(c_white);
 }

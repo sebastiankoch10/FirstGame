@@ -129,7 +129,63 @@ function element_particle_setup(_c,_el,_big=false,_value=1,_xp=1) {
     var spr=element_sprite(_c.element,_big);
     // start frame from a running counter (instance ids are references, no arithmetic on them): neighbours do not pulse in step
     var st=element_state();st.spawn_n=(st.spawn_n+1) mod 6;
-    if(spr>=0){_c.sprite_index=spr;_c.image_index=st.spawn_n;_c.image_speed=1.4;}
+    if(spr>=0){_c.sprite_index=spr;_c.image_index=st.spawn_n;_c.image_speed=0;}
+    // Since 29.11.2026 a particle is a small cloud of glowing points, not a symbol (user order): the instance itself
+    // is not drawn, element_clouds_draw shows all clouds in one batch. cloud_n: points, cloud_r: radius.
+    _c.visible=false;_c.cloud_n=_big ? 14 : 5;_c.cloud_r=4+sqrt(_c.cloud_n)*2.2;_c.cloud_seed=st.spawn_n*1.37+random(3);_c.cloud_pulse=0;
+    _c.cloud_c1=element_color(_c.element,1);_c.cloud_c2=merge_color(element_color(_c.element,2),c_white,.5);
+}
+/// Clouds of the same element that lie close together become one larger cloud (user order 29.11.2026: "with many
+/// defeated enemies they gather into larger clouds"). Called once per particle on its first step; experience and
+/// element count add up, nothing is lost. Boss particles, flying and pulled particles keep to themselves; the legacy
+/// suites keep one particle per kill.
+function element_cloud_merge(_c) {
+    if(spell_legacy() || _c.elem_big || _c.burst_time>0 || _c.magnetized)return false;
+    var host=noone,best=30,el=_c.element,cx=_c.x,cy=_c.y,me=_c.id;
+    with(ObjectElementParticle) {
+        if(id==me || element!=el || elem_big || magnetized || particle_collected || burst_time>0 || cloud_n>=36)continue;
+        var dd=point_distance(x,y,cx,cy);if(dd<best){best=dd;host=id;}
+    }
+    if(!instance_exists(host))return false;
+    host.xp_value+=_c.xp_value;host.elem_value+=_c.elem_value;host.cloud_n=min(40,host.cloud_n+_c.cloud_n);host.cloud_r=4+sqrt(host.cloud_n)*2.2;host.cloud_pulse=1;
+    with(_c)instance_destroy();
+    return true;
+}
+/// All elemental clouds in view (ObjectController Draw_73, with the self-luminous effects): every cloud is a handful of
+/// glowing points that turn in slow, opposite circles. A cloud inside the pickup radius streams to the player: first
+/// single points run ahead, the nearer it comes the more of them follow, close by all of them rush in.
+function element_clouds_draw() {
+    if(!instance_exists(ObjectElementParticle))return;
+    var r=combat_view_rect(-40),t=current_time/1000,px=0,py=0,pr=16,have=instance_exists(ObjectPlayer),budget=3000;
+    if(have){px=ObjectPlayer.x;py=ObjectPlayer.y-14;pr=max(16,ObjectPlayer.pickup_radius);}
+    gpu_set_blendmode(bm_add);
+    // soft halo of the larger clouds
+    with(ObjectElementParticle)if(cloud_n>=10 && x>r.left && x<r.right && y>r.top && y<r.bottom)hz_soft_glow(x,y-6,cloud_r*2.2,cloud_c1,.16+.2*cloud_pulse);
+    draw_primitive_begin(pr_trianglelist);
+    with(ObjectElementParticle) {
+        if(x<r.left || x>r.right || y<r.top || y>r.bottom)continue;
+        cloud_pulse=max(0,cloud_pulse-.04);
+        var n=cloud_n,pull=0;
+        if(have){var dist=point_distance(x,y,px,py);pull=magnetized ? 1 : (dist<=pr ? clamp(1-(dist-16)/max(1,pr-16),.08,1) : 0);}
+        for(var k=0;k<n;k++) {
+            var h1=cloud_seed+k*.618,turn=((k mod 2)*2-1)*(24+26*frac(h1*7.3)),rr=cloud_r*(.2+.8*frac(h1*3.7))*(1+.12*sin(t*2.1+k)+.5*cloud_pulse);
+            var qx=x+lengthdir_x(rr,h1*360+t*turn),qy=y-6+lengthdir_y(rr*.7,h1*360+t*turn);
+            if(pull>0){var lead=clamp(pull*1.7-k/n,0,1);lead=lead*lead*.9;qx=lerp(qx,px,lead);qy=lerp(qy,py,lead);}
+            var sz=(k mod 3==0) ? 2 : 1,col=(k mod 4==0) ? cloud_c2 : cloud_c1;
+            qx=round(qx);qy=round(qy);
+            draw_vertex_colour(qx,qy,col,1);draw_vertex_colour(qx+sz,qy,col,1);draw_vertex_colour(qx,qy+sz,col,1);
+            draw_vertex_colour(qx+sz,qy,col,1);draw_vertex_colour(qx+sz,qy+sz,col,1);draw_vertex_colour(qx,qy+sz,col,1);
+        }
+        budget-=n;if(budget<=0)break;
+    }
+    draw_primitive_end();
+    gpu_set_blendmode(bm_normal);draw_set_alpha(1);draw_set_color(c_white);
+}
+/// Small cloud as the sign of an element in the HUD (five points in its colours, no symbol).
+function element_cloud_icon(_x,_y,_el,_scale=1) {
+    var c1=element_color(_el,1),c2=merge_color(element_color(_el,2),c_white,.5),t=current_time/1000;
+    for(var k=0;k<6;k++){var a=k*60+t*30*((k mod 2)*2-1),rr=(2+2.4*frac(k*.618+.3))*_scale;draw_set_color(k mod 3==0 ? c2 : c1);draw_rectangle(round(_x+lengthdir_x(rr,a)),round(_y+lengthdir_y(rr,a)),round(_x+lengthdir_x(rr,a))+1,round(_y+lengthdir_y(rr,a))+1,false);}
+    draw_set_color(c_white);
 }
 function element_drop(_x,_y,_el=-1,_big=false,_value=1,_xp=1) {
     var c=instance_create_layer(_x,_y,"Instances",ObjectElementParticle);
@@ -181,7 +237,7 @@ function element_hud_draw() {
         if(p>0){draw_set_alpha(.25*p);draw_set_color(element_color(i,2));draw_rectangle(xx-tw-20,yy-9,xx+2,yy+9,false);}
         draw_set_alpha(.7);draw_set_color(c_black);draw_text(xx+1,yy+1,txt);
         draw_set_alpha(1);draw_set_color(merge_color(make_color_rgb(221,233,230),element_color(i,2),p));draw_text(xx,yy,txt);
-        if(spr>=0)draw_sprite_ext(spr,(current_time div 140) mod 6,xx-tw-10,yy+1,.8+.25*p,.8+.25*p,0,c_white,1);
+        element_cloud_icon(xx-tw-10,yy,i,1+.4*p); // a small cloud in the element's colours, no symbol (29.11.2026)
         xx-=tw+26;
     }
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_alpha(1);draw_set_color(c_white);

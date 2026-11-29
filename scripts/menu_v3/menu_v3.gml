@@ -74,7 +74,7 @@ function mv3_number(_v) {
     return string_format(n/1000000,0,2)+" Mio.";
 }
 /// Talent / element orb: _state 0 locked, 1 open (pearl), 2 owned (sapphire), 3 element (_col). Icon only on focus.
-function mv3_orb(_x,_y,_r,_state,_col,_icon=-1,_focus=false) {
+function mv3_orb(_x,_y,_r,_state,_col,_icon=-1,_focus=false,_frame=0) {
     var rim=_state==0 ? make_color_rgb(110,106,96) : mv3_col("gold");
     if(_focus){draw_set_alpha(.35+.15*sin(current_time/180));draw_set_color(mv3_col("gold_light"));draw_circle(_x,_y,_r+6,false);draw_set_alpha(1);}
     draw_set_color(make_color_rgb(10,14,30));draw_circle(_x+1,_y+2,_r+2,false);
@@ -90,7 +90,7 @@ function mv3_orb(_x,_y,_r,_state,_col,_icon=-1,_focus=false) {
     draw_set_color(merge_color(base,light,.55));draw_circle(_x-_r*.18,_y-_r*.18,_r*.72,false);
     draw_set_color(light);draw_circle(_x-_r*.38,_y-_r*.38,max(2,_r*.26),false);
     if(_icon>=0 && sprite_exists(_icon) && (_focus || _state>=2)) {
-        var sz=round(_r*1.3);draw_sprite_stretched_ext(_icon,0,round(_x-sz/2),round(_y-sz/2),sz,sz,c_white,_state==0 ? .5 : 1);
+        var sz=round(_r*1.3);draw_sprite_stretched_ext(_icon,clamp(_frame,0,sprite_get_number(_icon)-1),round(_x-sz/2),round(_y-sz/2),sz,sz,c_white,_state==0 ? .5 : 1);
     }
 }
 
