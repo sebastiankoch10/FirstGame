@@ -46,12 +46,11 @@ function weather_step(_dt) {
 function weather_ambient() {
     var w=global.weather,p=weather_profile(global.selected_level),gain=0.94+0.15*w.sun-0.07*w.rain;
     var master=room==Room1,d=level_def();
-    if(!master && level_generated())return make_color_rgb(clamp(color_get_red(p.ambient)*gain,d.ambient_min[0],d.ambient_max[0]),clamp(color_get_green(p.ambient)*gain,d.ambient_min[1],d.ambient_max[1]),clamp(color_get_blue(p.ambient)*gain,d.ambient_min[2],d.ambient_max[2]));
     return make_color_rgb(clamp(color_get_red(p.ambient)*gain,master ? 152 : 112,master ? 210 : 175),clamp(color_get_green(p.ambient)*gain,master ? 165 : 125,master ? 220 : 180),clamp(color_get_blue(p.ambient)*gain,master ? 183 : 140,master ? 235 : 190));
 }
 function weather_draw() {
     var w=global.weather,r=combat_view_rect(),ww=r.right-r.left,hh=r.bottom-r.top;
-    var fog_col=level_generated() ? (level_def().id=="swamp" ? make_color_rgb(150,190,165) : make_color_rgb(175,195,225)) : make_color_rgb(181,201,210);
+    var fog_col=make_color_rgb(181,201,210);
     for(var i=0;i<6;i++) {
         var xx=r.left+((i*193+w.clock*(4+w.wind*12)) mod (ww+400))-200,yy=r.top+((i*127+w.clock*2) mod (hh+120))-60;
         draw_primitive_begin(pr_trianglefan);draw_vertex_colour(xx,yy,fog_col,w.fog*0.35);
@@ -67,7 +66,7 @@ function weather_draw() {
     for(var i=0;i<array_length(w.leaves);i++) {
         var p=w.leaves[i],xx=r.left+p.x/1000*ww,yy=r.top+p.y/800*hh;
         var leaf_cols=level_def().leaves;
-        draw_set_color(room==Room1 || level_generated() ? leaf_cols[i mod 2] : (i mod 2 ? make_color_rgb(173,146,65) : make_color_rgb(109,167,90)));
+        draw_set_color(room==Room1 ? leaf_cols[i mod 2] : (i mod 2 ? make_color_rgb(173,146,65) : make_color_rgb(109,167,90)));
         draw_triangle(xx+lengthdir_x(5,p.spin),yy+lengthdir_y(5,p.spin),xx+lengthdir_x(3,p.spin+120),yy+lengthdir_y(3,p.spin+120),xx+lengthdir_x(3,p.spin-120),yy+lengthdir_y(3,p.spin-120),false);
     }
     draw_set_color(c_white);draw_set_alpha(1);

@@ -38,9 +38,7 @@ function world_map_surface(_L) {
     c.surf=surface_create(w,h);c.room=room;c.w=w;c.h=h;
     var k=_L.k;
     surface_set_target(c.surf);draw_clear(make_color_rgb(116,150,84));
-    if(level_generated() && sprite_exists(ObjectLevelWorld.minimap_sprite)) {
-        draw_sprite_ext(ObjectLevelWorld.minimap_sprite,0,0,0,w/sprite_get_width(ObjectLevelWorld.minimap_sprite),h/sprite_get_height(ObjectLevelWorld.minimap_sprite),0,c_white,1);
-    } else if(room==Room1) {
+    if(room==Room1) {
         // forest: soft clearings, then the trees as dark crowns and the stones as grey blocks
         for(var i=0;i<40;i++){var px=((i*7919) mod 997)/997*w,py=((i*104729) mod 991)/991*h;draw_set_alpha(.25);draw_set_color(make_color_rgb(150,176,100));draw_circle(px,py,10+((i*31) mod 24),false);}
         draw_set_alpha(1);

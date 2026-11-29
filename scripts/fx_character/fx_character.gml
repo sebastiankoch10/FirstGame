@@ -71,8 +71,7 @@ function fx_char_shadow(_x,_y,_w,_h,_strength) {
 
 // ---------------- motion dust, roll sparks, aura (Step, paused with the game) ----------------
 function fx_char_dust_el() {
-    if(room==Room1 || !variable_global_exists("selected_level"))return 5;
-    var id_=level_def().id;return id_=="swamp" ? 6 : (id_=="ashfrost" ? 8 : 5);
+    return 5; // forest dust (the only level since 29.11.2026)
 }
 /// One short white flash per hit burst on the game clock: a new hit (the HUD timer jumps up) starts 0.12 s, at most every
 /// 0.4 s. With a crowd hitting continuously the old HUD timer kept the figure nearly white (recording 27.11.).

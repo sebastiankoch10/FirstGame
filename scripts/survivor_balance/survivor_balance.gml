@@ -64,7 +64,6 @@ function population_spawn_enemy(_x,_y) {
 }
 function population_spawn_enemy_base(_x,_y) {
     // Generated worlds use their own authored enemy pools on the unchanged population curve.
-    if(room!=Room1 && level_generated())return level_enemy_spawn(_x,_y);
     var e=instance_create_layer(_x,_y,"Instances",ObjectMonster),elapsed=global.round_seconds;
     var roll=irandom(99),runner=elapsed>=20 && roll<min(30,12+elapsed/15),tank=elapsed>=90 && roll>=88;
     // The forest's pool is the authored skeleton set (guard, scout, warrior). The mixed pool of the first prototype
@@ -189,7 +188,7 @@ function elite_on_death(_e) {
 function elite_outline_draw(_e,_scale) {
     if(!elite_is(_e))return;
     var a=.55+.25*sin(current_time/180),col=make_color_rgb(255,206,96),sp=_e.sprite_index,fr=_e.image_index;
-    var hover=variable_instance_exists(_e,"lvl_hover") ? _e.lvl_hover*(1+sin(current_time/260+_e.lvl_weave_phase)*.25) : 0;   // same as enemy_draw
+    var hover=0;
     gpu_set_fog(true,col,0,1);
     var mdx=variable_instance_exists(_e,"motion_dx") ? _e.motion_dx : 0,mdy=variable_instance_exists(_e,"motion_dy") ? _e.motion_dy : 0;
     for(var i=0;i<4;i++)draw_sprite_ext(sp,fr,_e.x+mdx+lengthdir_x(2,i*90),_e.y-hover+mdy+lengthdir_y(2,i*90),_scale/monster_art_div(_e)*_e.image_xscale,_scale/monster_art_div(_e)*_e.image_yscale,0,c_white,a);

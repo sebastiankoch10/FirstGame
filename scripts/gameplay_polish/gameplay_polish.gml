@@ -11,7 +11,6 @@ function movement_step(_pl,_dt,_moving,_direction,_move_amount,_jump_press,_dodg
     var cfg=movement_config(),dt=min(max(0,_dt),0.05),started=false;
     var start_x=_pl.x,start_y=_pl.y;
     if(variable_instance_exists(_pl,"boss_root_time") && _pl.boss_root_time>0)_move_amount*=.25;
-    _move_amount*=level_speed_factor_for(_pl); // Mud / magical ice: ground movement only, jumps and dodges unchanged.
     _pl.invulnerable_timer=max(0,_pl.invulnerable_timer-dt*60);
     if(!variable_instance_exists(_pl,"slide_iframe_time"))_pl.slide_iframe_time=0;
     _pl.slide_iframe_time=max(0,_pl.slide_iframe_time-dt);
@@ -231,7 +230,6 @@ function hud_minimap() {
     if(!global.minimap_visible || !instance_exists(ObjectPlayer)) return;
     var size=100,xx=display_get_gui_width()-size-14,yy=display_get_gui_height()-size-36;
     draw_set_alpha(0.26);draw_set_color(make_color_rgb(18,30,33));draw_rectangle(xx,yy,xx+size,yy+size,false);
-    if(level_generated())level_minimap_draw(xx,yy,size);
     equipment_minimap_draw(xx,yy,size);
     draw_set_alpha(0.65);draw_set_color(make_color_rgb(164,183,171));draw_rectangle(xx,yy,xx+size,yy+size,true);
     var r=combat_view_rect();

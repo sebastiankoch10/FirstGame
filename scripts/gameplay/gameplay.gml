@@ -78,13 +78,12 @@ function player_contact(_pl,_enemy) {
     if (global.game_paused || !instance_exists(_enemy) || _enemy.hp<=0) return false;
     if (player_is_protected(_pl)) return false;
     if(variable_instance_exists(_enemy,"hit_stun") && _enemy.hit_stun>0)return false;
-    var authored=variable_instance_exists(_enemy,"lvl_kind");
-    var skeleton=(variable_instance_exists(_enemy,"master_skeleton") && _enemy.master_skeleton) || authored;
+    var skeleton=variable_instance_exists(_enemy,"master_skeleton") && _enemy.master_skeleton;
     if(skeleton && !_enemy.skeleton_strike)return false;
     if(_enemy.object_index==ObjectBossMonster) {
         var xx=clamp(_pl.x,_enemy.bbox_left,_enemy.bbox_right),yy=clamp(_pl.y-10,_enemy.bbox_top,_enemy.bbox_bottom);
         if(point_distance(_pl.x,_pl.y-10,xx,yy)>_pl.contact_radius) return false;
-    } else if (point_distance(_pl.x,_pl.y-10,_enemy.x,_enemy.y-10)>(authored ? _enemy.lvl_cfg.reach : (skeleton ? 43 : _pl.contact_radius+_enemy.contact_radius))) return false;
+    } else if (point_distance(_pl.x,_pl.y-10,_enemy.x,_enemy.y-10)>(skeleton ? 43 : _pl.contact_radius+_enemy.contact_radius)) return false;
     if(variable_instance_exists(_enemy,"contact_next") && global.round_seconds<_enemy.contact_next) return false;
     // Burst cap for ordinary enemies: bosses, their attacks and hazards of the world are never capped.
     var amount=_enemy.damage,capped=_enemy.object_index!=ObjectBossMonster;
@@ -173,11 +172,8 @@ function enemy_pursue() {
     if(object_index==ObjectMonster)scenery_resolve(id,start_x,start_y);
     start_x=x;start_y=y;
     if(hit_stun>0) {chase_vx=0;chase_vy=0;if(slow_time>0)slow_time--;if(shock_time>0)shock_time--;return;}
-    var authored=variable_instance_exists(id,"lvl_kind");
-    if(((variable_instance_exists(id,"master_skeleton") && self.master_skeleton) || authored) && skeleton_attacking){chase_vx=0;chase_vy=0;return;}
+    if(variable_instance_exists(id,"master_skeleton") && self.master_skeleton && skeleton_attacking){chase_vx=0;chase_vy=0;return;}
     var pace=base_move_speed*combat_config().monster_speed*(slow_time>0 ? slow_factor : 1)*(shock_time>0 ? 0.8 : 1);
-    // Authored level enemies: crawlers zig-zag, spirits weave in wide arcs instead of a straight chase.
-    if(authored && lvl_cfg.weave>0) dir+=sin(current_time/1000*(lvl_cfg.hover>0 ? 1.6 : 4.2)+lvl_weave_phase)*(lvl_cfg.hover>0 ? 38 : 24)*lvl_cfg.weave;
     var dx=lengthdir_x(pace,dir), dy=lengthdir_y(pace,dir);
     if (object_index==ObjectMonster) {
         // One shared list, cleared per query (same contents and order as a fresh list, no allocation per enemy and frame).
@@ -199,18 +195,17 @@ function enemy_pursue() {
     // Low-pass the pursuit vector to avoid abrupt reversal/separation jitter.
     chase_vx=lerp(chase_vx,dx,0.22); chase_vy=lerp(chase_vy,dy,0.22);
     x=clamp(x+chase_vx,12,room_width-12); y=clamp(y+chase_vy,12,room_height-12);
-    // Floating spirits pass over scenery; every grounded enemy respects the same footprints as the player.
-    if(object_index==ObjectMonster && !(authored && lvl_cfg.hover>0))scenery_resolve(id,start_x,start_y);
+    // every enemy respects the same footprints as the player
+    if(object_index==ObjectMonster)scenery_resolve(id,start_x,start_y);
     if (slow_time>0) slow_time--;
     if (shock_time>0) shock_time--;
 }
 function enemy_draw(_scale,_boss) {
     // Status illumination is batched by atmosphere_draw, without per-enemy blend passes.
     draw_set_alpha(1);
-    var hover=variable_instance_exists(id,"lvl_hover") ? lvl_hover*(1+sin(current_time/260+lvl_weave_phase)*.25) : 0;
-    if(level_world_room())fx_soft_shadow(x-3,y+2,(hover>0 ? 10 : 14)*_scale,(hover>0 ? 3.5 : 5)*_scale,hover>0 ? .22 : .36); // graphics overhaul: one soft sprite
+    if(level_world_room())fx_soft_shadow(x-3,y+2,14*_scale,5*_scale,.36); // graphics overhaul: one soft sprite
     if(ENEMY_MOTION_ENABLED)enemy_motion_offset();else{motion_dx=0;motion_dy=0;} // species movement identity (level_worlds), allocation-free
-    var art=monster_art_div(id);draw_sprite_ext(sprite_index,image_index,x+motion_dx,y-hover+motion_dy,_scale/art*image_xscale,_scale/art*image_yscale,0,hurt_flash_timer>0 ? make_color_rgb(255,200,170) : element_tint(id),1);
+    var art=monster_art_div(id);draw_sprite_ext(sprite_index,image_index,x+motion_dx,y+motion_dy,_scale/art*image_xscale,_scale/art*image_yscale,0,hurt_flash_timer>0 ? make_color_rgb(255,200,170) : element_tint(id),1);
     var w=_boss ? 76 : 38, h=_boss ? 8 : 5;
     var yy=y-40*_scale;
     if(!_boss && hp<max_hp && (hurt_flash_timer>0 || damage_number_timer>0)) {

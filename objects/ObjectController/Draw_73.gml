@@ -3,7 +3,7 @@
 fxp_draw(FXP_LIT);atmos_draw(FXP_LIT);
 atmosphere_draw();
 atmos_haze_draw();atmos_draw(FXP_EMIT);
-weather_draw();level_world_overlay();
+weather_draw();
 spell_v2_draw();pv3_draw();equipment_world_draw();particle_occlusion_draw();
 class_effects_draw();chain_visual_draw();
 fx_attacks_draw();fxp_decals_glow();fxp_draw(FXP_EMIT);

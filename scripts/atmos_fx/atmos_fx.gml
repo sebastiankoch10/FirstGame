@@ -1,5 +1,5 @@
 /// Level atmosphere (Grafik-Overhaul 26.11., docs/Design/Visuelles Leitbild & Animation.md 7.3):
-/// - motes that drift through the air (forest dust and pollen, swamp spores, ashfrost ash and snow). They are drawn
+/// - motes that drift through the air (forest dust and pollen). They are drawn
 ///   before the world light, so they stay faint in the dark and light up where a lamp, a spell or a light shaft falls;
 /// - self-luminous motes (fireflies, embers) with a tiny light each;
 /// - light shafts from the upper left (the art direction's light direction): a light pool on the ground (light map)
@@ -8,13 +8,7 @@
 function atmos_profile() {
     static forest={motes:[{kind:"dust",n:60,el:0,size:1,vx:6,vy:5,sway:10,alpha:.9},{kind:"pollen",n:30,el:7,size:1,vx:4,vy:-3,sway:14,alpha:.95},{kind:"firefly",n:12,el:6,size:2,vx:0,vy:0,sway:26,alpha:1}],
         shafts:{n:3,col:make_color_rgb(255,222,160),pool:.6,haze:.15,spacing:430,angle:298,len:520,width:92}};
-    static swamp={motes:[{kind:"spore",n:52,el:6,size:1,vx:3,vy:-7,sway:12,alpha:.9},{kind:"firefly",n:18,el:6,size:2,vx:0,vy:0,sway:30,alpha:1}],
-        shafts:{n:2,col:make_color_rgb(200,236,200),pool:.4,haze:.1,spacing:560,angle:296,len:480,width:96}};
-    static ashfrost={motes:[{kind:"ash",n:48,el:8,size:1,vx:14,vy:20,sway:12,alpha:.9},{kind:"snow",n:44,el:2,size:1,vx:10,vy:26,sway:16,alpha:.95},{kind:"ember",n:14,el:1,size:1,vx:6,vy:-26,sway:10,alpha:1}],
-        shafts:{n:2,col:make_color_rgb(206,224,255),pool:.45,haze:.12,spacing:520,angle:300,len:500,width:84}};
-    if(room==Room1)return forest;
-    if(!variable_global_exists("selected_level"))return forest;
-    var id_=level_def().id;return id_=="swamp" ? swamp : (id_=="ashfrost" ? ashfrost : forest);
+    return forest; // the forest is the only level since 29.11.2026
 }
 function atmos_reset() {global.atmos={motes:[],room:-1,level:-1,clock:0};}
 function atmos_init() {if(!variable_global_exists("atmos"))atmos_reset();}

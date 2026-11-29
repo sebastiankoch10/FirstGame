@@ -49,7 +49,7 @@ function run_progress_spot_free(_x,_y) {
         with(ObjectMasterScenery)if(ok && (master_prop<4 || (master_prop>=8 && master_prop<=10)) && point_distance(x,y,_x,_y)<(master_prop<4 ? 70 : 120))ok=false;
         return ok;
     }
-    return !(level_generated() && level_point_blocked(_x,_y,40));
+    return true;
 }
 /// A ruin from the scenery kit of the level (user order 29.11.2026: own graphics, usable in every level). The level
 /// definition names the pieces in poi_kit {floor, pillar, wall, light} as frames of its scenery object; a level without

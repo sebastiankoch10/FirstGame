@@ -36,8 +36,7 @@ function lv_menu_tick() {
     }
     if(global.lv_stage==99) {
         // Returned to title: nothing from the previous world may survive the room change.
-        lv_check(instance_number(ObjectLevelProp)==0 && instance_number(ObjectLevelWorld)==0 && instance_number(ObjectMonster)==0,"title screen holds no world props, world objects or enemies");
-        if(variable_global_exists("lv_amb") && global.lv_amb!=-1){lv_check(!audio_is_playing(global.lv_amb),"ambient loop stops when leaving the world");global.lv_amb=-1;}
+        lv_check(instance_number(ObjectMonster)==0 && instance_number(ObjectMasterScenery)==0,"title screen holds no scenery or enemies");
         global.lv_level++;global.lv_stage=0;
         if(global.lv_level>=level_count()){global.lv_done=true;return;}
     }
@@ -118,38 +117,20 @@ function lv_place(_x,_y) {
     camera_set_view_pos(pl.camera,clamp(_x-VIEW_W/2,0,room_width-VIEW_W),clamp(_y-VIEW_H/2,0,room_height-VIEW_H));
 }
 function lv_clear_enemies() {with(ObjectMonster)instance_destroy();with(ObjectBossMonster)instance_destroy();with(ObjectElementParticle)instance_destroy();with(ObjectChest)instance_destroy();with(ObjectMagnetOrb)instance_destroy();global.active_boss=noone;global.boss_exists=false;}
-function lv_find_hazard(_kind) {
-    if(!variable_global_exists("level_hazards"))return undefined;
-    for(var i=0;i<array_length(global.level_hazards);i++)if(global.level_hazards[i].kind==_kind)return global.level_hazards[i];
-    return undefined;
-}
-function lv_level_kinds() {return level_def().id=="swamp" ? ["swamp_crawler","swamp_skeleton","swamp_mushroom","swamp_knight"] : ["ash_warrior","cursed_armor","ice_spirit","construct"];}
 /// Controller tick: a frame-driven script per level. Real Step/Draw code runs after this prefix every frame.
 function lv_controller_tick() {
     lv_init();
     global.lv_press_key=-1;global.lv_hold_key=-1;
     if(global.lv_stage==0 || global.lv_stage==99)return;
     var f=global.lv_frame;global.lv_frame++;
-    var pl=instance_exists(ObjectPlayer) ? ObjectPlayer : noone,gen=level_generated(),lv=level_def();
+    var pl=instance_exists(ObjectPlayer) ? ObjectPlayer : noone,lv=level_def();
     var dt=max(0,delta_time/1000000);
     if(global.lv_stage!=6 && (global.levelup_active || global.chest_collected))lv_resolve_choice();
-    var built=level_def().world!="generated" || room_exists(asset_get_index(level_def().room_name));
     if(global.lv_stage==1) {
         if(f==0) {
             lv_check(room==level_room(global.lv_level),"selected level opens its own room ("+room_get_name(room)+")");
             lv_check(instance_exists(pl) && instance_number(ObjectPlayer)==1,"exactly one player");
             lv_check(global.round_seconds<1 && global.current_level==1 && global.xp==0,"fresh run state (time, level, coins)");
-            if(global.lv_level>0 && !built){lv_metric("status","NOT RUN: room not built yet");}
-            if(global.lv_level>0 && built) {
-                lv_check(gen,"generated world is ready");
-                lv_check(instance_number(ObjectLevelWorld)==1,"exactly one world object");
-                lv_check(instance_number(ObjectLevelProp)>600,"world props created ("+string(instance_number(ObjectLevelProp))+")");
-                lv_check(array_length(global.level_hazards)>=20,"environment hazards present");
-                lv_check(gen && sprite_exists(ObjectLevelWorld.ground_sprite) && sprite_get_number(ObjectLevelWorld.ground_sprite)==64,"64 ground chunks");
-                lv_check(!scenery_point_blocked(pl.x,pl.y-6,10),"player start is free");
-                lv_metric("props",instance_number(ObjectLevelProp));
-                lv_check(ObjectLevelWorld.ambient_handle!=-1 && audio_is_playing(ObjectLevelWorld.ambient_handle),"ambient loop plays (own synthesized prototype)");
-            }
             lv_check(audio_exists(level_music_asset()),"level music resolves");
             ObjectSpawner.population_timer=999;
         }
@@ -157,11 +138,6 @@ function lv_controller_tick() {
         if(f==41 && room==Room1)lv_scenery_grid_check();
         lv_coin_cull_check(f);
         if(f==45)lv_check(surface_exists(application_surface) && surface_get_width(application_surface)==VIEW_W && surface_get_height(application_surface)==VIEW_H,"world drawn on the "+string(VIEW_W)+"x"+string(VIEW_H)+" grid (application surface "+string(surface_get_width(application_surface))+"x"+string(surface_get_height(application_surface))+")");
-        if(f==44 && gen && array_length(ObjectLevelWorld.data.sites)>0) {
-            // Scenic preview at the first landmark: the level-select image is a real native frame.
-            var site=ObjectLevelWorld.data.sites[0];lv_place(site.x,site.y+190);
-        }
-        if(f==70 && gen)lv_capture("preview-"+lv.id);
         if(f==74) {lv_place(2112,1952);global.lv_stage=2;global.lv_frame=0;}
         return;
     }
@@ -169,19 +145,6 @@ function lv_controller_tick() {
         if(f==0){global.lv_x0=pl.x;}
         if(f<30)global.lv_hold_key=ord("D");
         if(f==31)lv_check(pl.x>global.lv_x0+40 || scenery_point_blocked(pl.x+14,pl.y-6,10),"WASD moves the player ("+string(pl.x-global.lv_x0)+" px)");
-        if(f==32 && gen) {
-            // Walk into a blocking prop: the player must stop outside its footprint.
-            var target=noone;
-            with(ObjectLevelProp)if(prop_block==1 && prop_ba>=14 && target==noone)target=id;
-            lv_check(instance_exists(target),"blocking prop exists");
-            if(instance_exists(target)){lv_place(target.x-90,target.y);global.lv_target=target;}
-        }
-        if(f>32 && f<80 && gen)global.lv_hold_key=ord("D");
-        if(f==80 && gen && instance_exists(global.lv_target)) {
-            var t=global.lv_target,inside=((pl.x-t.x)*(pl.x-t.x))/(t.prop_ba*t.prop_ba)+((pl.y-6-t.y)*(pl.y-6-t.y))/(t.prop_ba*0.64*t.prop_ba*0.64)<0.7;
-            lv_check(!inside,"player does not walk through a blocking prop");
-            lv_check(pl.x<t.x+t.prop_ba+20,"blocking prop stops or deflects the player");
-        }
         if(f==82){global.lv_stage=3;global.lv_frame=0;lv_place(2112,1952);}
         return;
     }
@@ -189,76 +152,9 @@ function lv_controller_tick() {
         if(f==0){lv_clear_enemies();ObjectSpawner.population_timer=0;}
         if(f==120) {
             var n=instance_number(ObjectMonster);lv_check(n>=8,"population spawns enemies ("+string(n)+")");
-            var ok=true,kinds=lv_level_kinds();
-            with(ObjectMonster){if(gen){if(!variable_instance_exists(id,"lvl_kind") || !array_contains(kinds,lvl_kind))ok=false;}else if(!master_skeleton)ok=false;}
+            var ok=true;
+            with(ObjectMonster)if(!master_skeleton)ok=false;
             lv_check(ok,"every spawned enemy belongs to this level's pool");
-            global.lv_stage=4;global.lv_frame=0;
-        }
-        return;
-    }
-    if(global.lv_stage==4) { // each authored kind: chase, strike, take damage, die, drop XP, leave remains
-        if(!gen){global.lv_stage=6;global.lv_frame=0;return;}
-        var kinds=lv_level_kinds();
-        if(f==0){lv_clear_enemies();ObjectSpawner.population_timer=999;lv_place(2112,1952);pl.hp=pl.max_hp;global.lv_hp0=pl.hp;global.lv_kind_i=0;global.lv_kf=0;global.lv_spell_backup=global.active_spells;global.active_spells=[];
-            // the passives of 28.11. act on enemies and on hits (shields absorb, Frosthauch slows, the stag knocks back): pause them too
-            global.lv_passive_backup=global.passive_spells;global.passive_spells=[];apply_passives(pl);}
-        // Enemy AI is checked in isolation: the player's weapon and spells pause, otherwise stun/knockback hides the AI.
-        pl.weapon_cooldown=max(pl.weapon_cooldown,30);pl.class_pending=0;with(ObjectFireball)instance_destroy();with(ObjectIceball)instance_destroy();with(ObjectLightningball)instance_destroy();
-        var k=global.lv_kind_i;
-        if(k>=array_length(kinds)){global.active_spells=global.lv_spell_backup;global.passive_spells=global.lv_passive_backup;apply_passives(pl);global.lv_stage=5;global.lv_frame=0;return;}
-        var kf=global.lv_kf;global.lv_kf++;
-        if(kf==0){lv_clear_enemies();pl.hp=pl.max_hp;global.lv_e=level_enemy_create(pl.x+150,pl.y+10,kinds[k]);global.lv_e.max_hp=99999;global.lv_e.hp=99999;global.lv_d0=150;global.lv_hp0=pl.hp;global.lv_coins0=0;global.lv_kills0=-1;}
-        var e=global.lv_e;
-        if(kf==90 && instance_exists(e)) {
-            lv_check(point_distance(e.x,e.y,pl.x,pl.y)<global.lv_d0-20,kinds[k]+" chases the player ("+string(point_distance(e.x,e.y,pl.x,pl.y))+")");
-            lv_check(sprite_exists(e.sprite_index) && string_pos(e.lvl_cfg.prefix,sprite_get_name(e.sprite_index))==1,kinds[k]+" uses its own sprite set ("+sprite_get_name(e.sprite_index)+")");
-        }
-        if(kf==200) {
-            lv_check(pl.hp<global.lv_hp0,kinds[k]+" lands a telegraphed hit ("+string(global.lv_hp0-pl.hp)+")");
-            if(instance_exists(e)) {
-                e.max_hp=e.lvl_cfg.hp;e.hp=e.max_hp;var before=e.hp;apply_attack_damage(e,5,pl,0);lv_check(e.hp<before,kinds[k]+" takes damage");
-                global.lv_coins0=instance_number(ObjectElementParticle);global.lv_xp0=global.xp_earned;global.lv_lvl0=global.current_level;global.lv_kills0=global.run_kills;e.hp=0;
-            }
-        }
-        if(kf==203) {
-            lv_check(!instance_exists(e),kinds[k]+" dies");
-            lv_check(global.run_kills==global.lv_kills0+1 && (instance_number(ObjectElementParticle)>global.lv_coins0 || global.xp_earned>global.lv_xp0 || global.current_level>global.lv_lvl0),kinds[k]+" counts as kill and drops XP");
-            with(ObjectElementParticle)instance_destroy();
-            lv_check(instance_number(ObjectSkeletonRemains)>0,kinds[k]+" plays a death animation");
-            if(kinds[k]=="swamp_mushroom")lv_check(array_length(global.level_puffs)>0,"fungus creature releases a visible spore puff");
-            if(k==1)lv_capture("enemy-"+kinds[k]);
-            global.lv_kind_i++;global.lv_kf=0;
-        }
-        if(kf>30 && kf<200)pl.hp=max(pl.hp,1);
-        return;
-    }
-    if(global.lv_stage==5) { // environment hazards
-        if(f==0){lv_clear_enemies();pl.hp=pl.max_hp;var h=lv_find_hazard(lv.id=="swamp" ? "toxic" : "ember");global.lv_h=h;if(is_struct(h))lv_place(h.x,h.y+6);global.lv_hp0=pl.hp;}
-        if(f==20)lv_capture("hazard-"+lv.id);
-        if(lv.id=="swamp" && f==90)lv_check(pl.hp<global.lv_hp0 && global.level_player_hazard=="toxic","toxic pool damages a standing player");
-        if(lv.id!="swamp" && f==420)lv_check(pl.hp<global.lv_hp0,"ember vent erupts after its warning");
-        if(f==(lv.id=="swamp" ? 100 : 430)) {
-            var slow=lv_find_hazard(lv.id=="swamp" ? "mud" : "ice");
-            lv_check(is_struct(slow),"slowing ground exists");
-            if(is_struct(slow)){lv_place(slow.x,slow.y+6);}
-        }
-        if(f==(lv.id=="swamp" ? 104 : 434)) {global.lv_x0=pl.x;lv_check(global.level_speed_factor<1,"slowing ground reduces ground speed ("+string(global.level_speed_factor)+")");}
-        if(f>(lv.id=="swamp" ? 104 : 434) && f<(lv.id=="swamp" ? 124 : 454))global.lv_hold_key=ord("D");
-        if(f==(lv.id=="swamp" ? 125 : 455)) {
-            lv_metric("slow_move_px",pl.x-global.lv_x0);
-            var cyc=lv_find_hazard(lv.id=="swamp" ? "spores" : "fissure");lv_check(is_struct(cyc),"cyclic hazard exists");
-            global.lv_cyc=cyc;global.lv_seen_warn=false;global.lv_seen_active=false;pl.hp=pl.max_hp;
-            if(is_struct(cyc))lv_place(cyc.line ? (cyc.x+cyc.x2)/2 : cyc.x,(cyc.line ? (cyc.y+cyc.y2)/2 : cyc.y)+6);
-            global.lv_hp0=pl.hp;
-        }
-        if(f>(lv.id=="swamp" ? 125 : 455) && is_struct(global.lv_cyc)) {
-            if(global.lv_cyc.state=="warn" && !global.lv_seen_active)global.lv_seen_warn=true;
-            if(global.lv_cyc.state=="active" && global.lv_seen_warn)global.lv_seen_active=true;
-            if(global.lv_cyc.state=="warn" && global.lv_seen_warn && !global.lv_seen_active && global.lv_capture_name=="" && random(1)<.05)lv_capture("telegraph-"+lv.id);
-        }
-        if(f==(lv.id=="swamp" ? 560 : 890)) {
-            lv_check(global.lv_seen_warn && global.lv_seen_active,"cyclic hazard shows a warning before it becomes active");
-            lv_check(pl.hp<global.lv_hp0,"cyclic hazard damages inside its announced shape");
             global.lv_stage=6;global.lv_frame=0;
         }
         return;
@@ -316,12 +212,10 @@ function lv_controller_tick() {
     if(global.lv_stage==8) { // death -> restart -> clean state
         if(f==0){player_receive_damage(pl,99999,"all");}
         if(f==3)lv_check(global.game_over,"lethal damage ends the run");
-        if(f==5){global.lv_props=instance_number(ObjectLevelProp);round_menu_activate(0);}
+        if(f==5)round_menu_activate(0);
         if(f==8) {
             lv_check(!global.game_over && global.round_seconds<1 && global.xp==0 && global.current_level==1 && instance_number(ObjectBossMonster)==0 && array_length(global.active_spells)+array_length(global.passive_spells)==0,"restart begins a clean run");
-            lv_check(instance_number(ObjectLevelWorld)==(gen ? 1 : 0) && instance_number(ObjectLevelProp)==(gen ? global.lv_props : 0),"restart rebuilds the same world without duplicates");
         }
-        if(f==11 && gen)global.lv_amb=ObjectLevelWorld.ambient_handle;
         if(f==12){global.lv_stage=99;round_end_to_title();}
         return;
     }

@@ -28,7 +28,6 @@ if (hp <= 0) {
     var shard=instance_create_layer(x, y, "Instances", ObjectElementParticle); // elemental particle: experience and element
     fx_enemy_death(id,shard.element); // the body dissolves into the element of its particle (visual only)
     if(elite_is(id))elite_on_death(id);
-    if(variable_instance_exists(id,"lvl_kind"))level_enemy_death(id);
     else if(self.master_skeleton)master_skeleton_remains(id);
     global.run_kills++;
     fg_sfx("enemy_death");
@@ -39,7 +38,6 @@ if (hp <= 0) {
 }
 
 if(elite_is(id) && !global.game_paused && elite_step(id,min(.05,max(0,delta_time/1000000))))exit;
-if(variable_instance_exists(id,"lvl_kind")){level_enemy_step(min(.05,max(0,delta_time/1000000)));exit;}
 if(self.master_skeleton){master_skeleton_step(min(.05,max(0,delta_time/1000000)));exit;}
 
 var monster_action = "idle";

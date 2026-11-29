@@ -1,14 +1,21 @@
 {
- "date": "2026-11-29 17:30",
- "commit": "3c54fdf2",
- "tier": 2,
+ "date": "2026-11-29 18:10",
+ "commit": "1c0e5f28",
+ "tier": 3,
  "dirty": true,
  "results": [
   {
-   "suite": "docs",
+   "suite": "anchors",
    "status": "PASS",
-   "seconds": 8,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-docs.log"
+   "seconds": 0,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-anchors.log"
+  },
+  {
+   "suite": "level",
+   "status": "PASS",
+   "seconds": 191,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-level.log",
+   "checks": 39.0
   }
  ]
 }

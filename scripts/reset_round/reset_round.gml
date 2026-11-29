@@ -56,7 +56,6 @@ function reset_round()
     var level_cfg=level_def(global.selected_level);
     global.monster_hp_multiplier = level_cfg.hp_mult;
     global.monster_damage_multiplier = level_cfg.damage_mult;
-    global.level_puffs=[];global.level_speed_factor=1;global.level_player_hazard="";
 
     global.base_monster_hp_multiplier=global.monster_hp_multiplier;
     global.base_monster_damage_multiplier=global.monster_damage_multiplier;
