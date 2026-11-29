@@ -51,7 +51,7 @@ Alle Teile hängen zusammen: Gegner zerfallen zu Elementarpartikeln → Partikel
 **DESIGN (beschlossen)**
 - **Elementarpartikel ersetzen die Münzen vollständig.** Es gibt nur ein Pickup.
   - Jeder Partikel gibt Erfahrung wie bisher die Münze **und** zählt dauerhaft für sein Element (Nutzerentscheidung 28.11.; Grund: Die Münze war nie eine Währung, sondern die XP des Runs).
-  - Die Elementarzähler sind **keine allgemeine Währung:** Sie schalten ausschließlich Elementarversionen großer Knoten und (seit 29.11.) Element-Spezialisierungen gelernter Zauber frei, nie kleine Knoten oder gewöhnliche Upgrades.
+  - Die Elementarzähler sind **keine allgemeine Währung:** Sie schalten ausschließlich Elementarversionen großer Knoten frei, nie kleine Knoten, Zauber oder gewöhnliche Upgrades.
   - Zähler und freigeschaltete Versionen bleiben dauerhaft erhalten, auch nach Tod, Neustart und Aktwechsel.
 - **Elemente:** Feuer, Eis, Blitz, Wind, Erde, Licht, Dunkelheit. Jedes hat eigene Farbe, Partikeloptik und Einsammelanimation ([[Fähigkeiten, VFX & Audio]] 6).
   - Je Akt ein bis drei dominante Elemente, andere selten; besondere Gegner und Bosse liefern gezielte Elemente. Neue Elemente kommen schrittweise, alle bleiben langfristig erreichbar.
@@ -110,34 +110,49 @@ Alle Teile hängen zusammen: Gegner zerfallen zu Elementarpartikeln → Partikel
 - Kosten der Elementarversionen und Tempo der dauerhaften Progression (neue Designwerte, ungetestet).
 - Zuordnung der Elemente zu künftigen Akten.
 
-## Auto-Hit-Pfad, Zauber-Spezialisierung, Fundorte und Ziele (Nutzerauftrag 29.11.2026)
+## Große Knoten, Auto-Hits 1–6, Fundorte und Ziele (Nutzeraufträge 29.11.2026)
 
-Auftrag: das Menü von Codex umsetzen (`FirstGame_ArtPack/ui/menu_style_tests_2026-11/KONZEPT.md`; die Bilder sind nur Beispiele). „Arkanes Wissen“ aus den Entwürfen ist ein Relikt der alten Passiva und entfällt; an seine Stelle tritt ein Talentpfad, der die Auto-Hits freischaltet. Umfang „alles jetzt, mit Platzhaltern“ (Nutzerentscheidung).
+Zwei Aufträge am selben Tag. Der erste setzte das Menü von Codex um (`FirstGame_ArtPack/ui/menu_style_tests_2026-11/KONZEPT.md`; die Bilder sind nur Beispiele). Der zweite, nach dem Spieltest des Nutzers, ersetzt Teile davon; ersetzt sind der Talentpfad „Hit 1 frei, 2–4 kaufen“ mit kleinen Knoten und die Zauber-Spezialisierung ([[DECISIONS]]).
 
 **DESIGN (beschlossen)**
-- **Auto-Hit-Pfad (Nutzerentscheidung „Hit 1 frei, 2–4 kaufen“):** Jede Klasse beginnt mit dem ersten Glied ihrer Angriffskette. Glied 2, 3 und 4 sind drei kleine Knoten mit je 1 Talentpunkt, nacheinander. Erst mit Glied 4 öffnet sich der große Elementarknoten der Klasse; die Elementarversion verändert dann die ganze Kette.
-  - Namen: Schwert „Zweiter Hieb“, „Dritter Hieb“, „Rundumhieb“; Magierin „Sternensichel“, „Glyphenkreis“, „Sternenorb“; Waldläufer „Dreierschuss“, „Fuenferfaecher“, „Pfeilhagel“. Große Knoten: Elementarklinge, Elementarstab, Elementarsehne.
-  - Kleine Knoten, die ein Glied verstärken, setzen dieses Glied voraus (z. B. „Wellenfinale“ setzt „Dritter Hieb“ voraus).
-- **Zauber-Spezialisierung:** Nur ein gelernter Zauber (in einem der sechs Plätze) kann ein Element annehmen. Ablauf: Zauber wählen, über einen Elementkristall fahren (Vorschau, Kosten, vorhandene Partikel), dann ausdrücklich bestätigen; Überfahren kauft nichts. Die Version wird einmal mit Partikeln ihres Elements gekauft, bleibt dauerhaft, je Zauber ist eine aktiv, der Wechsel ist kostenlos. Nicht gefundene Elemente bleiben farblose Kristalle mit Fragezeichen.
-  - Damit schalten Elementarpartikel **große Knoten und Zauber-Spezialisierungen** frei, weiterhin nie kleine Knoten oder gewöhnliche Upgrades (ergänzt die Regel oben).
-- **Fundorte und optionale Ziele je Run:** Bei jedem Run werden aus einem Startwert Fundorte gesetzt (Truhen, Ruinen, Elitewächter), die erst beim Näherkommen auf der Karte erscheinen. Der Nebel der Karte lichtet sich, wo der Spieler war. Zwei optionale Ziele je Run (aus Wächter, Truhe, Ruine, Gegnerzahl, Partikelzahl) geben bei Erfüllung einen Talentpunkt.
-- **Weltkarte statt Reiter:** Tab öffnet und schließt die Karte (pausiert); Esc schließt sie auch. Sie zeigt Gelände, Nebel, gefundene Orte, das nächste Ziel des Weltverlaufs und die Laufstatistik.
-- **Pausenmenü (Codex-Stil „helle Elfenbeinkarten im dunkelblauen Rahmen“):** Reiter Status, Ausrüstung, Zauber, Talente, Optionen in dieser Reihenfolge; die Aktionsknöpfe liegen in einer Leiste am unteren Rand. Status zeigt die Laufübersicht (Gesamtschaden mit Zauber- und Autoschaden, Monster, Zauberauslösungen, Auto-Hits, Heilung, Ziele) und keine Zauberlisten.
-- **Talentfeld:** leere Orbs in vier Bereichen um den Helden (Kampf, Magie, Bewegung, Überleben); das Symbol erscheint erst bei Auswahl. Die Detailkarte zeigt Wirkung, Rang, fehlende Voraussetzungen und eine dauerhaft laufende Vorschau; darunter „Talentpunkte“ und „Kosten“. Ein großer Knoten öffnet einen Ring mit den gefundenen Elementen; der Kauf zeigt Partikel und Kosten des gewählten Elements.
+- **Zwei Knotengrößen mit getrennten Aufgaben:**
+  - **Kleine Knoten** sind nur Werte: Leben, Rüstung, Regeneration, Tempo, Sammelradius, Abklingzeit, Krit, Sprung, Rolle, Waffenschaden, Reichweite, Angriffstempo. Keine Mechanik, keine Vorschau.
+  - **Große Knoten** verändern den Auto-Hit und sind die einzigen Knoten, die ein Element annehmen. Nur sie haben eine laufende Vorschau. Sie kosten Talentpunkte wie jeder Knoten.
+- **Auto-Hits 1 bis 6:** Jede Klasse beginnt mit einem Hit.
+  - **Erster großer Knoten** (2 Ränge, je 1 Punkt, etwa mit dem dritten Talentpunkt erreichbar): jeder Rang gibt einen weiteren Hit (2, dann 3).
+  - **Zweiter großer Knoten** (1 Punkt, etwa mit dem achten Talentpunkt erreichbar): Hits 4, 5 und 6. Die Folge läuft einmal 1–6 und wiederholt dann 4-5-6, solange man keinen Schaden nimmt. **Schaden unterbricht:** Die Folge beginnt wieder bei 1.
+  - Ohne den zweiten Knoten setzt Schaden die Folge nicht zurück.
+- **Elemente nur an großen Knoten:** Jeder große Knoten trägt seine eigene Elementarversion; sie wirkt auf die Hits dieses Knotens (erster Knoten 1–3, zweiter 4–6). Kauf mit Partikeln, Besitz dauerhaft, eine aktiv, Wechsel kostenlos (wie am 28.11.). Ein Knoten ohne Rang wirkt nicht, auch wenn seine Version schon gekauft ist.
+- **Zauber tragen keine Elemente** (Nutzerentscheidung nach dem Spieltest). Die Zauber-Spezialisierung vom Vormittag ist entfernt.
+- **Fundorte und optionale Ziele je Run, Weltkarte auf Tab, Pausenmenü mit fünf Reitern:** wie am Vormittag umgesetzt ([[Weltkarte & Laufziele]], [[UI, HUD & Menüs]]). Ruinen stehen als Kulisse aus dem Baukasten des Levels (`poi_kit`), damit jedes Level sie mit eigenen Teilen bekommt.
+- **Ring** als siebter Ausrüstungsplatz.
+- **Testhilfen im Reiter Optionen:** unverwundbar, jeder Treffer tötet, Talentpunkte geben (+10, +100) und wieder zurücknehmen. Nur für die laufende Sitzung, nie gespeichert; im HUD steht ein Hinweis, solange eine an ist.
+
+**Die sechs Hits je Klasse (Namen im Spiel)**
+
+| Klasse | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Schwertmeister | Hieb | Rückhieb | Schwerer Hieb | Rundumhieb | Wellenhieb | Sturmfinale |
+| Arkanistin | Sternenbolzen | Sternensichel | Glyphenkreis | Sternenorb | Sternenfächer | Supernova |
+| Waldläufer | Pfeil | Dreierschuss | Fünferfächer | Pfeilhagel | Siebenerfächer | Sturmhagel |
+| Samurai | Schnitt | Stich | Fächer | Doppelschnitt | Durchstoß | Fächersturm |
+
+Große Knoten: Klingenfolge / Klingensturm, Sternenfolge / Sternensturm, Pfeilfolge / Pfeilsturm, Schwertfolge / Klingentanz. Voraussetzungen: erster Knoten 2 Ränge des Schadensknotens der Klasse; zweiter Knoten der erste Knoten voll und 3 Ränge des Tempo- bzw. Flächenknotens.
 
 **Platzhalterwerte (neu, ungetestet, kein Balancing)**
-- Zauber-Spezialisierung 300 Partikel des Elements; Wirkung: Feuer Brennen 3 s mit 15 %, Eis Verlangsamen 2 s auf 60 % (Bosse 85 %), Blitz Überspringen 140 px mit 40 % und Schock 1,2 s.
-- Fundorte: 2 Truhen, 1 Ruine (Erkunden 1,5 s im Radius 95, 8 Partikel), 1 Elitewächter (5-fache Lebenspunkte, 3 Begleiter); Abstand zum Start 700 px, untereinander 600 px; sichtbar ab 380 px, Nebel lichtet sich im Radius 520 px.
-- Ziele: 2 je Run, je 1 Talentpunkt; Gegnerziel 400, Partikelziel 300.
-- Der Start mit nur einem Glied der Kette ist schwächer als bisher; die drei Punkte bis Glied 4 fehlen anderen Knoten.
+- Hits 4–6: Schwert Rundumhieb ×1,5, Wellenhieb ×1,3 mit Welle 60 %, Sturmfinale ×1,4 mit Welle 80 %; Arkanistin Fächer 3 × 90 %, Supernova Radius 190; Waldläufer Pfeile im Dreier 75 %, sonst 65 % je Pfeil, Sturmhagel 7 Wellen; Samurai Doppelschnitt ×1,5, Durchstoß ×1,5 mit 1,5-facher Länge, Fächersturm ×1,4 mit Welle 70 %.
+- Der Waldläufer feuert in der neuen Folge öfter Salven als in der alten Zwölferfolge; die Schleife 4-5-6 ist bei allen Klassen deutlich stärker als die Folge 1–3.
+- Samurai: Grundwerte der Schwertklasse, Reichweite 136 statt 116, Kette Schnitt 0,5 / Stich 0,7 / Fächer 0,8.
+- Ring: Wertepool Krit, Angriffstempo, Abklingzeit, Elementarbonus, Power, Bewegungstempo.
+- Fundorte und Ziele: Werte vom Vormittag (2 Truhen, 1 Ruine, 1 Elitewächter, 2 Ziele mit je 1 Talentpunkt).
 
-**IMPLEMENTED (29.11., Ist in [[Talente]], [[Zauber & Passiva]], [[Weltkarte & Laufziele]], [[UI, HUD & Menüs]])**
-- Alles oben Genannte mit den Platzhalterwerten. Die Vorschau der Detailkarte ist im Spiel gezeichnet (kein Video). Fundorte und Ziele laufen in normalen Runs und im Testmodus „Run ab Minute X“, nicht in Review-Szenarien, isolierten Bosstests und Testkopien.
+**IMPLEMENTED (29.11., Ist in [[Talente]], [[Klassen & Startwaffen]], [[Ausrüstung]], [[Weltkarte & Laufziele]], [[UI, HUD & Menüs]])**
+- Alles oben Genannte. Die Vorschau großer Knoten ist im Spiel gezeichnet (kein Video). Fundorte und Ziele laufen in normalen Runs und im Testmodus „Run ab Minute X“, nicht in Review-Szenarien, isolierten Bosstests und Testkopien.
 
 **Offene Fragen**
-- Trägt ein Zauber nur eine Spezialisierung gleichzeitig (so umgesetzt) oder sammelt er mehrere wirksame Varianten?
-- Eigene Vorschau-Animationen oder Videos je Talent; Ringplatz in der Ausrüstung (in den Entwürfen, im Spiel nicht vorhanden).
-- Zahlen aller Platzhalter, Zahl und Art der Fundorte je Level, Belohnungen der Ruinen.
+- Zahlen aller Platzhalter; Ausgleich für den schwächeren Start mit einem Hit (Nutzer 29.11.: vorerst so lassen).
+- Dritte Art großer Knoten (z. B. Überlebenswille, bis 29.11. ein kleiner Knoten mit eigener Mechanik) und weitere große Knoten je Klasse.
+- Eigene Vorschau-Animationen je großem Knoten.
 
 ## Talentbäume und Ausrüstung (Stand 24.11.2026, Pflege laufend)
 
@@ -184,79 +199,25 @@ Alle Zahlenwerte sind **neue, bewusst moderate Designwerte**. Sie sind nicht dur
 
 ### Oberfläche
 
-**Seit 29.11. (Menü von Codex):** Escape öffnet das Pausenmenü mit den Reitern Status, Ausrüstung, Zauber, Talente, Optionen; Taste **T** öffnet es direkt im Reiter Talente, Tab die Weltkarte. Das Spiel pausiert. Ablauf und Gestaltung: Abschnitt „Auto-Hit-Pfad, Zauber-Spezialisierung, Fundorte und Ziele“ oben und [[UI, HUD & Menüs]].
-- **Knotenzustände:** gesperrt (dunkler Orb), verfügbar (Goldrand), investiert (Klassenfarbe), große Knoten größer und in der Farbe der aktiven Version.
+**Seit 29.11. (Menü von Codex):** Escape öffnet das Pausenmenü mit den Reitern Status, Ausrüstung, Zauber, Talente, Optionen; Taste **T** öffnet es direkt im Reiter Talente, Tab die Weltkarte. Das Spiel pausiert. Ablauf und Gestaltung: Abschnitt „Große Knoten, Auto-Hits 1–6, Fundorte und Ziele“ oben und [[UI, HUD & Menüs]].
+- **Knotenzustände:** gesperrt (dunkler Orb), verfügbar (Goldrand), investiert (Klassenfarbe). Große Knoten sind doppelt so groß, tragen einen zweiten Ring, ihre Ränge und die Aufschrift „Hit 2-3“ bzw. „Hit 4-6“ und leuchten in der Farbe der aktiven Version.
 - **Verbindungen** nur innerhalb eines Bereichs; Voraussetzungen aus anderen Bereichen nennt die Detailkarte („Braucht: …“).
-- **Detailkarte:** Name, Wirkung, Rang x/max, fehlende Voraussetzungen, laufende Vorschau, Talentpunkte und Kosten; der Knopf nennt den Grund, wenn nicht gekauft werden kann.
+- **Detailkarte:** Name, Wirkung jetzt und im nächsten Rang, fehlende Voraussetzungen, Talentpunkte und Kosten; der Knopf nennt den Grund, wenn nicht gekauft werden kann. Große Knoten zeigen dazu ihre Hits und eine laufende Vorschau; im Ring der Elemente Partikel und Preis der gewählten Version.
 - **HUD:**
   - „Talentpunkte: N [T]“ neben der Stufe
   - Einblendung „+1 Talentpunkt (Stufe 8) – [T]“
 
 ### Talentdefinitionen
 
-Die Wirkung ist pro Rang angegeben.
+Maßgeblich ist `talent_definitions()` in `scripts/talents/talents.gml` (Stand 29.11.): 10 allgemeine kleine Knoten, je Klasse 4–5 kleine Knoten und 2 große. Die Tabellen der 33 Talente vom 24.11. sind damit überholt; ihre Mechanik-Knoten (Wellenfinale, Sturmangriff, Blutrausch, Sternenkunde, Bannkreis, Supernova, Breite Salve, Dichter Hagel, Sturmköcher, Überlebenswille, Klingensturm) sind entfernt oder in den Hits 4–6 aufgegangen (Abschnitt „Große Knoten, Auto-Hits 1–6“).
 
-#### Allgemein (alle Klassen)
-
-| Talent | Rang | Wirkung | Voraussetzung |
-|---|---|---|---|
-| Zähigkeit | 3 | +6 max. Leben | – |
-| Leichtfüßig | 3 | +3 % Bewegung | – |
-| Sammlerblick | 2 | +12 px Sammelradius | – |
-| Schutzhaut | 3 | +0,4 flache Rüstung | Zähigkeit 2 |
-| Zweiter Atem | 3 | Ausweichrolle 0,1 s schneller bereit; Untergrenze 0,6 s | Leichtfüßig 2 |
-| Konzentration | 3 | −2 % Zauber-Abklingzeit | Sammlerblick 1 |
-| Lebenskraft | 2 | +0,15 Leben/s | Schutzhaut 1 |
-| Glückstreffer | 3 | +2 % Krit-Chance | Konzentration 2 |
-| **Überlebenswille** | 1 | einmal pro Run ein tödlicher Treffer → 1 Leben und 1,5 s unverwundbar | Lebenskraft 1, Zweiter Atem 2 |
-| Weiter Sprung (28.11.) | 3 | +6 % Sprungweite; Erholung nach Landung und Rolle 8 % kürzer | Zweiter Atem 1 |
-| Gewandte Rolle (28.11.) | 3 | +6 % Ausweichdistanz | Zweiter Atem 1 |
-
-#### Schwertkämpfer
-
-| Talent | Rang | Wirkung | Voraussetzung |
-|---|---|---|---|
-| Klingenschärfe | 3 | +6 % Schwertschaden | – |
-| Weiter Schwung | 3 | +6 % Hiebreichweite | – |
-| Kampfrhythmus | 3 | +4 % Angriffstempo | – |
-| Wellenfinale | 2 | der 3. Hieb löst eine Druckwelle aus (Radius 95, 35 % Schaden) | Klingenschärfe 2 |
-| Eiserne Haltung | 2 | +0,5 Rüstung | Weiter Schwung 1 |
-| Sturmangriff | 2 | +20 % auf die nächste Kette innerhalb 1,5 s nach einer Ausweichrolle | Kampfrhythmus 2 |
-| Blutrausch | 2 | ein Finale, das trifft, heilt 2 Leben | Wellenfinale 1 |
-| **Klingensturm** | 1 | jede 4. Kette endet mit einem 360°-Rundumhieb | Wellenfinale 2, Sturmangriff 1 |
-
-#### Zaubermeisterin
-
-| Talent | Rang | Wirkung | Voraussetzung |
-|---|---|---|---|
-| Arkane Macht | 3 | +1 Power | – |
-| Weite Glyphen | 3 | +5 % Wirkfläche | – |
-| Arkaner Schild | 2 | −4 % erlittener Schaden (Gesamtgrenze 60 %) | – |
-| Sternenkunde | 2 | Sternenorb (Kombo 4): +12 % Radius und Schaden | Arkane Macht 2 |
-| Zauberfluss | 3 | −3 % Zauber-Abklingzeit | Weite Glyphen 1 |
-| Bannkreis | 2 | Magiekreis (Kombo 3) verlangsamt 1,2 s um 30 % | Weite Glyphen 2 |
-| Elementarfokus | 3 | +5 % Feuer-, Kälte- und Blitzbonus | Zauberfluss 2 |
-| **Supernova** | 1 | Implosion zieht normale Gegner an, zweite Explosion mit 50 % Schaden | Sternenkunde 2, Elementarfokus 1 |
-
-#### Waldläufer
-
-| Talent | Rang | Wirkung | Voraussetzung |
-|---|---|---|---|
-| Scharfe Spitzen | 3 | +8 % Pfeilschaden | – |
-| Schnelle Sehne | 3 | +4 % Angriffstempo | – |
-| Falkenauge | 2 | +10 % Waffenreichweite | – |
-| Breite Salve | 2 | 3er- und 5er-Salven: +1 Pfeil | Schnelle Sehne 2 |
-| Jägerinstinkt | 3 | +3 % Bewegung | Falkenauge 1 |
-| Dichter Hagel | 2 | Pfeilhagel: +1 Einschlagwelle | Scharfe Spitzen 2 |
-| Präzision | 3 | +3 % Krit-Chance | Jägerinstinkt 1 |
-| **Sturmköcher** | 1 | jeder Pfeilhagel feuert zusätzlich einen Fächer aus 7 Pfeilen | Breite Salve 1, Dichter Hagel 1 |
-
-**Klassenidentität:**
-- Schwert: Nahkampf, Bewegung (Sturmangriff) und kontrollierte Fläche (Druckwelle, Rundumhieb).
-- Zaubermeisterin: langsame, wuchtige Kombos und große Effekte.
-- Waldläufer: Tempo, Salven und Pfeilhagel.
-
-Die 12er-Kombo des Waldläufers bleibt ohne Talente exakt: 1, 1, 3, 1, 1, 1, 1, 1, 5, 1, 1, Hagel.
+| Baum | Kleine Knoten (Wert je Rang) |
+|---|---|
+| Allgemein | Zähigkeit (+6 Leben), Leichtfüßig (+3 % Tempo), Sammlerblick (+12 px), Schutzhaut (+0,4 Rüstung), Zweiter Atem (Rolle 0,1 s früher), Konzentration (−2 % Abklingzeit), Lebenskraft (+0,15 Leben/s), Glückstreffer (+2 % Krit), Weiter Sprung, Gewandte Rolle |
+| Schwertmeister | Klingenschärfe (+6 % Schaden), Weiter Schwung (+6 % Reichweite), Kampfrhythmus (+4 % Tempo), Eiserne Haltung (+0,5 Rüstung) |
+| Arkanistin | Arkane Macht (+1 Power), Weite Glyphen (+5 % Fläche), Arkaner Schild (4 % weniger Schaden), Zauberfluss (−3 % Abklingzeit), Elementarfokus (+5 % Elementarbonus) |
+| Waldläufer | Scharfe Spitzen (+8 % Schaden), Schnelle Sehne (+4 % Tempo), Falkenauge (+10 % Reichweite), Jägerinstinkt (+3 % Tempo), Präzision (+3 % Krit) |
+| Samurai | Geschliffene Klinge (+6 % Schaden), Langer Arm (+6 % Reichweite), Fließender Schritt (+4 % Tempo), Ruhige Mitte (+0,5 Rüstung) |
 
 ### Ausrüstung (`scripts/equipment/equipment.gml`)
 

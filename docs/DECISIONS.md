@@ -4,6 +4,19 @@ updated: 2026-11-29
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
+## Große Knoten, Zone, Samurai, Mireheart, ein Level (Nutzerauftrag 29.11.2026, vierter Teil, nach dem Spieltest)
+- **2026-11-29 · Große Knoten geben die Auto-Hits, kleine nur Werte (Nutzerauftrag; ersetzt „Hit 1 frei, 2–4 kaufen“ mit kleinen Knoten vom selben Tag).** Erster großer Knoten 2 Ränge (Hit 2, 3), zweiter Hits 4–6 mit Schleife 4-5-6; Schaden setzt die Folge auf 1 zurück. Elemente nur an großen Knoten, je Knoten eine eigene Version für seine Hits. Mechanik-Knoten (Wellenfinale, Supernova, Sturmköcher, Überlebenswille u. a.) entfernt oder in den Hits 4–6 aufgegangen.
+- **2026-11-29 · Der zweite große Knoten ist ein einzelner Kauf, kein Dreiranger (Agent).** Grund: Mit Teilrängen gäbe es eine Schleife aus einem oder zwei Hits; die Nutzerbeschreibung nennt „4, 5, 6“ als Paket.
+- **2026-11-29 · Zauber tragen keine Elemente (Nutzerentscheidung; die Zauber-Spezialisierung vom Vormittag ist entfernt).** Partikel kaufen wieder nur Versionen großer Knoten.
+- **2026-11-29 · Der Wald schließt sich als Zone: ab 25:00 sofort, in 55 s, Nebel statt Dornenausbrüchen (Nutzerauftrag; ersetzt „erst nach dem Tod des Minibosses“ vom 28.11. und die Dornenfront vom 27.11.).** Der Miniboss der Minute 25 wartet im Tempelhof (Nutzerentscheidung). Die Werte des Nebels sind neu und ungetestet.
+- **2026-11-29 · Sumpf und Aschenfrost-Ruinen sind aus dem Spiel (Nutzerauftrag); ausgearbeitet wird nur Level 1.** Räume, Layouts und 391 Sprites gelöscht (Git-Historie). Der unerreichbare Laufzeitcode der erzeugten Level bleibt bis zu einem eigenen Aufräumschritt (Agent; Grund: rund 30 Aufrufstellen in der Gegnerlogik des Walds, eigenes Risiko).
+- **2026-11-29 · Samurai als vierte Klasse neben den drei bisherigen (Nutzerentscheidung).** Sie ist der Größenmaßstab für künftige Figuren und Bosse. Grundwerte der Schwertklasse statt neuer Balance-Zahlen (Agent); nur Reichweite und Kette sind eigen.
+- **2026-11-29 · Mireheart ist die Figur des Sumpfbehemoth; die drachenähnliche Zwischenfassung ist verworfen (Nutzerentscheidung).** Neue Sprites neben den alten, Umschalter `BV2_BEHEMOTH_FIGURE` (Vorgabe der Übergabe von Codex: nichts überschreiben). In ganzen Pixeln verdoppelt (Agent): Die Lieferung hält ihn bei 124 px in Spieldichte; die Größe des Entwurfs (2,7-fache Samurai) geht nur so ohne Unschärfe.
+- **2026-11-29 · Level-1-Musik aus den Prototypen von Codex eingebaut (Nutzerentscheidung), Wechsel zur Variante mit dem Schließen des Walds (Agent).** Ogg statt WAV (6 MB statt 78 MB im Repository).
+- **2026-11-29 · Grafik dieses Auftrags ist Prototyp aus vorhandenen Teilen (Nutzervorgabe während der Arbeit).** Ruinen aus dem Waldbaukasten, Ring-Symbol aus dem Icon-Werkzeug, Nebel und Talentvorschau gezeichnet; die endgültige Grafik entsteht mit Codex.
+- **2026-11-29 · Ring als siebter Ausrüstungsplatz; Gegenstandsbilder sind die Platz-Symbole (Nutzerauftrag: alte Ausrüstungsgrafik weg).**
+- **2026-11-29 · Testhilfen im Reiter Optionen, nur für die Sitzung (Nutzerwunsch).** Nie gespeichert; ein Hinweis im HUD zeigt, was an ist.
+
 ## Menü von Codex, Auto-Hit-Pfad, Fundorte (Nutzerauftrag 29.11.2026, dritter Teil)
 - **2026-11-29 · Menü im Stil von Codex, im Spiel gezeichnet (Nutzerauftrag; ersetzt die Aktionsspalte und die verschiebbare Talentkarte vom 28.11.).** Reiter Status, Ausrüstung, Zauber, Talente, Optionen, Knopfleiste unten; Weltkarte auf Tab statt als Reiter. Die Entwurfsbilder sind Beispiele: Werte und Texte der Bilder sind nicht übernommen.
 - **2026-11-29 · „Arkanes Wissen“ entfällt; Auto-Hit-Pfad „Hit 1 frei, 2–4 kaufen“ (Nutzerentscheidung).** Je ein Talentpunkt, nacheinander; Glied 4 öffnet den Elementarknoten (vorher hingen die Kerne an beliebigen Klassenknoten). „Klingensturm“ ist durch Glied 4 des Schwerts ersetzt.

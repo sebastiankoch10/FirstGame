@@ -28,8 +28,8 @@
   "nineSlice":null,
   "origin":9,
   "parent":{
-    "name":"Beute",
-    "path":"folders/Sprites/Beute.yy",
+    "name":"Mireheart",
+    "path":"folders/Sprites/Bosse/Sumpfbehemoth/Mireheart.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",

@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, vfx, audio, faehigkeiten, progression]
-updated: 2026-11-28
+updated: 2026-11-29
 status: verbindlich (Fachgebiet Fähigkeiten-Inszenierung, Effekte, visuelle Progression, Ton)
 ---
 # Fähigkeiten, VFX & Audio
@@ -204,7 +204,9 @@ Jeder Baustein für sich ist unscheinbar. Erst zusammen und zur selben Zeit wirk
   - Seit 25.11. senkt sich die Musik weich auf 72 %, solange eine Bossgefahr in ihrer Warnphase ist (`fg_audio_tick`).
   - Damit sind Drosselung, Priorität, Variation und Musikabsenkung vorhanden. Es fehlen noch Band-Varianten der Klänge und eine Hörabnahme.
 - Alle Klänge sind programmatisch synthetisierte Prototypen, eine Hörabnahme gab es nicht.
-- Musik für Menü, Level und Boss, Ambience für Sumpf und Ruinen.
+- Musik für Menü, Level und Boss.
+- **Musikrichtung (Nutzervorgabe 29.11., über die Übergabe von Codex):** Musik ist ein wichtiger Teil des Spiels; eigenständige, voll arrangierte JRPG-Stücke statt einfacher 8-Bit-Schleifen. Level 1: abenteuerlich, melodisch, leicht melancholisch, warme Blechbläser-Leads mit Streichern und Holz, zurückhaltende Percussion, höchstens ein dezenter elektronischer Puls; auch nach 30 Minuten angenehm. Ab etwa Minute 25 entwickelt sich derselbe Gedanke weiter (kein fremder Track). Keine fremden Soundtracks, Remixe oder erkennbar übernommenen Passagen.
+  - **IMPLEMENTED 29.11. (Prototyp):** Hauptthema als Schleife, ab Minute 25 die Variante mit 2,5 s Überblendung ([[Audio]]). Nicht final arrangiert, gemischt oder vom Nutzer abgehört; der Wechsel fällt noch nicht auf einen Taktpunkt.
 
 **Soll:**
 1. **Gemeinsam entworfen:** Ton und Bild einer Fähigkeit werden zusammen spezifiziert (Phasentabelle oben) und aus derselben Zeitachse ausgelöst.

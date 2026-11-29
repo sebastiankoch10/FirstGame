@@ -204,6 +204,11 @@ Große Bosse haben Körper, deren Teile gezielt für Angriffe und Bewegungen ein
 - Es gibt eine Atembewegung per Skalierung.
 - Annotierte Maul-Anker existieren (`dragon_art_anchor`).
 - Hexen und Behemoth sind ebenfalls Einzelsprites. *Seit 29.11.:* neue Figuren von Codex in acht gezeichneten Richtungen, dem Spieler zugewandt ([[Bosse]]); der Drache ist seit 25.11. aus Teilen gebaut und seit 29.11. grün.
+- **Richtung der Boss-Figuren (Nutzerentscheidungen 29.11., Übergabe `FirstGame_ArtPack/HANDOFF_TO_CLAUDE_AUDIO_AND_ART.md`):**
+  - **Sumpfbehemoth = Mireheart:** die breite, krötenartige Figur. Die drachenähnliche Zwischenfassung ist verworfen und wird nie eingebaut. Im Spiel seit 29.11. als Prototyp aus den Aktions-Bögen ([[Bosse]]).
+  - **Größe an der Samurai messen:** Mireheart etwa 2,7-fache Höhe der Samurai.
+  - **Der Drache bleibt unverändert** (vom Nutzer akzeptierte Figur); er dient nur als Qualitätsvergleich.
+  - **Hexen:** „Starglass“, „Thorn Crown“ und die astralen Eis- und Feuerformen sind Designstudien für Pixeldichte, Material und Licht, noch nicht im Spiel.
 
 **Nahangriffe (Nutzerentscheidung 25.11., umgesetzt):**
 - Stehst du länger als 0,6 s näher als 230 px am Drachen, greift er statt der nächsten Rotationsfähigkeit im Nahkampf an (Abklingzeit 8 s).

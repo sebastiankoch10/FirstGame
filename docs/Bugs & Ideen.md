@@ -24,13 +24,14 @@ Nur Notizen, **nichts davon wurde behoben**. Gefunden beim Lesen von Code und Do
   - Bots weichen Bossflächen nur noch mit der Rolle aus (1,5 s Abklingzeit); vor neuen Simulationen die Ausweichlogik in `QA/tools/native_mc_harness.gml` prüfen.
   - Die Szenariotexte der zurückgezogenen Review-Einträge nennen weiter „T“ als eigenen Bildschirm und teils das Überspringen von Bodenattacken.
   - Titelmenü, Level-up-Auswahl und Testmenü haben noch den alten Stil (das Pausemenü seit 29.11. den Stil von Codex).
-- **Menü von Codex 29.11., offen** ([[Roadmap & Vertical Slice]] 6):
-  - Talentfeld wird automatisch gelegt; bei vielen neuen Knoten in einem Bereich werden die Abstände eng (Reihenhöhe höchstens 56 px, Spaltenbreite höchstens 74 px).
-  - Talentvorschau ist eine gezeichnete Schleife je Knotenart, keine eigene Animation je Talent; Talent-Icons sind weiter Zauber-Icons.
-  - Fundorte und Ziele sind in allen Leveln gleich aufgebaut; Ruinen nur als gezeichnete Bodenmarke; Entdecken und Zielbelohnung sind nicht automatisch getestet.
-  - Ein Run startet mit nur einem Glied der Angriffskette und ist dadurch anfangs schwächer; ungetestet im Spiel (Balancing nur auf Auftrag).
-  - Die Bots (`talent_bot_invest`) kaufen zuerst den Auto-Hit-Pfad; Simulationen kennen Spezialisierung, Fundorte und Ziele noch nicht.
-  - Level-Suite 29.11.: Im ersten Lauf stand das Konstrukt in Aschenfrost 90 Bilder fast still („chases the player (149.67)“, „lands a telegraphed hit (0)“); die Wiederholung bestand 201/201. Vermutlich Kulisse (`scenery_resolve`) am Startpunkt `pl.x+150`; nicht weiter untersucht.
+- **Vierter Auftrag 29.11., offen** ([[Roadmap & Vertical Slice]] 6):
+  - Laufzeitcode der entfernten Level ist unerreichbar und noch im Projekt: Skript `level_world`, `ObjectLevelWorld`, `ObjectLevelProp`, `level_enemy_*` und rund 30 Aufrufstellen; dazu die Werkzeuge in `tests/tools/levels/`, die Sumpf und Aschenfrost erzeugen.
+  - Platzhalter-Grafik: Samurai ohne eigene Bilder für Stehen, Treffer, Tod, Slide, Hechtsprung; Mireheart in doppelten Pixeln, Bogen „maul_attack“ ungenutzt; Ruinen aus Waldteilen; Nebel der Zone und Talentvorschau gezeichnet; Ring-Symbol aus dem Icon-Werkzeug.
+  - Ungetestet im Spiel: alle Werte der Hits 4–6, der Schleife 4-5-6, des Nebels, der Samurai, des Rings und die kleineren Radien des Mireheart. Der Waldläufer feuert öfter Salven als früher; die Bots kennen die neuen Hits noch nicht.
+  - Der Wechsel der Level-Musik bei Minute 25 ist eine Überblendung von 2,5 s, kein Taktpunkt; die Prototypen sind nicht abgehört.
+  - Klick-Test über alle Reiter gibt es nur als Zusatz-Harness im Arbeitsordner der Sitzung, nicht als feste Suite.
+  - Talentfeld wird automatisch gelegt; Talent-Icons sind weiter Zauber-Icons. Titelmenü und Testmenü haben noch den alten Stil (Hauptmenü macht der Nutzer getrennt).
+  - Level-Suite 29.11.: Im ersten Lauf des Vormittags stand das Konstrukt in Aschenfrost still; mit dem Entfernen des Levels gegenstandslos.
 - **Gameplay-Überarbeitung 28.11., offen** ([[Roadmap & Vertical Slice]] 6):
   - Ü7 umgesetzt, aber unbalanciert: Werte der sechs aktiven Fähigkeiten, der sechs Passiva und des Stufenwachstums sind erste Schätzungen aus `QA/V3_SIMULATION_REPORT.md` (alte Bot-Läufe), nicht simuliert und nicht gespielt.
   - Altmodus `global.spell_legacy_mode`: `regression` und `classes` laufen weiter mit 18 + 18 Fähigkeiten und sechs automatischen Plätzen. Zum Balancing gehört, diese Suiten und die Bots (`QA/tools/native_mc_harness.gml`: wirken automatisch, kennen Pool und Passiva nur über das Angebot) auf das neue System umzustellen und den Altmodus danach zu entfernen.

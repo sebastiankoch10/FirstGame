@@ -17,7 +17,11 @@ Drei Klassen mit eigener automatischer Startwaffe: Schwertmeister (`Sword`), Ark
   - Waldläufer-Kombo: 1,1,3,1,1,1,1,1,5,1,1,Hagel
   - Klasseneffekte (`class_effects_*`), seit 25.11. als Pixel-Komposite: `vfx_arc_sweep` (Bogen), `vfx_magic_circle` (Kreis), `vfx_star_orb` und `vfx_class_burst` (Sternenorb, Detonation), `vfx_arrow_fall`/`vfx_arrow_hit` (Hagel). `class_fx_sprite` wird von den Klassen nicht mehr benutzt.
   - Kombostufe → Zeitachse über `class_weapon_timeline` (Stufe, Körperdauer, Auslösezeitpunkt)
-- **Auto-Hit-Pfad (seit 29.11.):** Jede Klasse startet mit einem Glied; Glied 2–4 kommen aus Talentknoten ([[Talente]], `weapon_hits_unlocked`). Schwert: die Kette endet nach dem letzten freien Hieb, Glied 4 macht den dritten Hieb zum Rundumhieb (vorher Talent „Klingensturm“). Magierin: die Kombo durchläuft nur die freien Stufen (1 Projektil, 2 Bogen, 3 Kreis, 4 Sternenorb). Waldläufer: gesperrte Salve (Pfeil 3), Fächer (Pfeil 9) und Hagel (Pfeil 12) schießen einen einfachen Pfeil (`class_weapon_step`). Im Altmodus sind alle vier frei.
+- **Auto-Hits 1–6 (seit 29.11., zweite Fassung):** Jede Klasse startet mit Hit 1; die großen Talentknoten geben Hit 2–3 und 4–6 ([[Talente]]). Namen und Kurztexte: `weapon_moves(Klasse)`.
+  - Schwertmeister und Samurai: eine Kette spielt die freien Hits 1–3 (`sword_chain_limit`); mit dem zweiten Knoten spielen die folgenden Ketten 4–6 (`sword_chain_base` 3), bis Schaden sie zurücksetzt (`weapon_seq_abort` beendet die laufende Kette nach dem aktuellen Hieb). Zeitachsen `sword_chain` bzw. `samurai_chain` (`master_chain_name`).
+  - Arkanistin und Waldläufer: je Angriff ein Hit der Folge (`class_move_timeline`, `class_move_release`); im Altmodus weiter die alten Folgen aus 4 bzw. 12 Schritten (`class_weapon_release`).
+  - Anzeige der Folge über den Plätzen im HUD (`hud_combo_draw`).
+- **Samurai (seit 29.11.):** vierte Klasse, Nodachi (`weapon_definition`), Grundwerte der Schwertklasse. Ihre Bilder tragen die Hiebe schon; das Spiel zeichnet nur die breiten Hiebe zusätzlich (`hit.baked`).
 - **Keine Waffenstufen (seit 28.11.):** Die Karten und `weapon_upgrade_*` sind entfernt, die Waffe bleibt auf dem Grundwert ([[Progression & Builds]]). `weapon_visual_tier` (`scripts/class_weapons`) liefert fest 1 und bleibt als Haken für einen neuen Waffenfortschritt; die Stufen 2 und 3 der Hieb- und Geschossbilder sind damit derzeit nicht erreichbar.
 - Projektile laufen über `ObjectLightningball` (Stab und Pfeil).
 
@@ -25,7 +29,7 @@ Drei Klassen mit eigener automatischer Startwaffe: Schwertmeister (`Sword`), Ark
 - **Keine Zielmarken am Boden (seit 28.11.):** Sternenorb und Pfeilhagel zeigen nur noch Geschoss, Treffer und Einschlag; die Kegelwarnung des Magierbogens ist seit 26.11. entfernt.
 - **Grafik-Overhaul (27.11.):** `vfx_star_orb` als durchscheinender Körper mit gegenläufigen Pixelringen, Spiralarmen und Kern (vorher flache Vollscheibe); Partikel aller Klasseneffekte über `fx_class_effect_particles` (Aufruf in `class_effects_step`), Projektilspuren `fx_projectile_trail` (Stab: Arkanfunken, Pfeil: nur ein feiner Luftstrich, G16), Speed-Lines beim Schwerthieb `fx_sword_swing` ([[Licht, Wetter & Effekte]]).
 
-- **Elementarer Waffenkern (seit 28.11.):** Die aktive Elementarversion des großen Knotens der Klasse verändert den Auto-Hit (Glut, Frost, Sturm): Tempo und Schaden über `weapon_element_apply`, Treffereffekte über `weapon_element_hit` in `apply_attack_damage`, Farbe von Hieb und Geschoss über `weapon_element_vfx`. Details: [[Elemente]].
+- **Element der großen Knoten (seit 28.11., je Knoten seit 29.11.):** Die aktive Elementarversion des Knotens, dem der gerade gespielte Hit gehört, verändert ihn (Glut, Frost, Sturm): Tempo und Schaden über `weapon_element_apply`, Treffereffekte über `weapon_element_hit` in `apply_attack_damage` ([[Elemente]]). Geschosse nehmen das Element des Hits, der beim Einschlag läuft.
 
 ## Abhängigkeiten
 [[Spieler & Bewegung]] · [[Talente]] (Klassenbäume) · [[Ausrüstung]] (Waffenschaden %) · [[Licht, Wetter & Effekte]] · [[Progression & Level-up]] (Waffenkarten)

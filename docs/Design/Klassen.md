@@ -106,6 +106,11 @@ Abnahme nach [[Qualitätsstandard]]:
   - Die Wucht steckt in Salve und Hagel, nicht im Einzelpfeil.
   - Ton gedrosselt und variiert, damit Dauerfeuer nicht ermüdet.
 
+### Samurai (`Samurai`, Figur `samurai`; vierte Klasse seit 29.11.2026, Nutzerentscheidung)
+- **Figur:** erwachsene Schwertkämpferin mit dunkelgrünem Zopf, rotem Umhang, schlichter dunkler Kleidung und genau einem Nodachi (bestätigte Vorlage: `FirstGame_ArtPack/characters/fourth_samurai_comparison_2026-11/Samurai_B_InGame_Mockup_v5_RedCape_SingleNodachi.png`). Sie ist der **Größenmaßstab** für künftige Figuren und Bosse; der blonde Schwertmeister ist es nicht mehr.
+- **Spiel:** Nahkampf mit weiter Reichweite: langer Schnitt, schmaler weiter Stich, breiter Fächer; Hits 4–6 Doppelschnitt, Durchstoß, Fächersturm ([[Progression & Builds]]). Grundwerte der Schwertklasse (neue Zahlen nur für Reichweite und Kette, ungetestet).
+- **Platzhalter:** Stehen, Drehen und Treffer sind die Bereitschaftspose; Gehen ist das Laufen; Fallen und Landen sind Teile des Sprungs; Hechtsprung und Slide Teile der Rolle; Tod ist die Hocke des Sprungs. Standhöhe 82–84 px. Künstlerische Abnahme durch den Nutzer; die endgültige Grafik entsteht mit Codex.
+
 ### Neue Charaktermodelle (Nutzeraufträge 28. und 29.11.)
 - **Urteil des Nutzers (28.11.):** Die alten Figuren sahen schlecht aus und lagen unter dem Niveau der Gegner; sie werden komplett neu gestaltet.
 - **Stand 29.11. (Nutzerauftrag):** Die Lieferung von Codex (`FirstGame_ArtPack/characters/entwuerfe_2026-11/`, alle Zustände in acht Richtungen) ist eingebaut, die alten Figuren und die Standbild-Vorschau vom 28.11. sind entfernt ([[Charaktergrafik]]).

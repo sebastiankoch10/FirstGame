@@ -26,8 +26,8 @@
   "nineSlice":null,
   "origin":9,
   "parent":{
-    "name":"Beute",
-    "path":"folders/Sprites/Beute.yy",
+    "name":"Samurai",
+    "path":"folders/Sprites/Charaktere/Samurai.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",

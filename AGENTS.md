@@ -4,14 +4,15 @@
 
 ## Projekt
 - **Spiel:** Pixel-Art-Action-RPG im Run-Format: Top-down, Runs von 30 Minuten, Horden, Builds, anspruchsvolle Bosskämpfe. Leitbild und alle Designregeln: `docs/Design/` (siehe „Design-Kanon“).
-  - Klassen: Schwertkämpfer `Sword`, Zaubermeisterin `Mage`, Waldläufer `Ranger`, jeweils mit automatischer Startwaffe. Figuren (seit 29.11.): die Entwürfe von Codex mit allen Animationen in acht Richtungen; die alten Figuren und die Ausrüstungsebenen sind entfernt (`docs/Systeme/Charaktergrafik.md`).
+  - Klassen: Schwertmeister `Sword`, Arkanistin `Mage`, Waldläufer `Ranger`, seit 29.11. Samurai `Samurai` (Größenmaßstab für künftige Figuren), jeweils mit automatischer Startwaffe. Figuren von Codex in acht Richtungen (`docs/Systeme/Charaktergrafik.md`); bei der Samurai sind Stehen, Treffer und Tod Platzhalter.
   - Fähigkeiten (seit 28.11.): 6 aktive und 6 passive im Angebot, Stufe 1–9, je 3 Plätze; aktive lösen automatisch aus (kein Tastendruck), Passiva sind Heilung, Schilde, Kontrolle und Begleiter. Die früheren 18 + 18 sind abgeschaltet und laufen nur noch im Altmodus der Suiten `regression` und `classes` (`docs/Systeme/Zauber & Passiva.md`).
-  - Pausemenü (Escape, seit 29.11. im Stil von Codex): Reiter Status, Ausrüstung, Zauber, Talente, Optionen; Taste T öffnet den Talent-Reiter, Tab die Weltkarte (`docs/Systeme/UI, HUD & Menüs.md`). Jeder Run startet ohne Talente und Ausrüstung; Auto-Hit 1 ist frei, 2–4 kosten je einen Talentpunkt und öffnen den Elementarknoten (`docs/Systeme/Talente.md`). Fundorte und optionale Ziele je Run: `docs/Systeme/Weltkarte & Laufziele.md`.
+  - Pausemenü (Escape, seit 29.11. im Stil von Codex): Reiter Status, Ausrüstung, Zauber, Talente, Optionen (mit Testhilfen: unverwundbar, jeder Treffer tötet, Talentpunkte); Taste T öffnet den Talent-Reiter, Tab die Weltkarte (`docs/Systeme/UI, HUD & Menüs.md`).
+  - Talente (seit 29.11.): kleine Knoten sind nur Werte; zwei große Knoten je Klasse geben die Auto-Hits (Hit 1 frei, erster Knoten Hit 2–3, zweiter Hit 4–6 mit Schleife 4-5-6; Schaden setzt die Folge auf 1 zurück) und sind die einzigen Knoten mit Element (`docs/Systeme/Talente.md`). Ausrüstung mit sieben Plätzen (Ring). Fundorte und optionale Ziele je Run: `docs/Systeme/Weltkarte & Laufziele.md`.
   - Elementarpartikel (seit 28.11., statt Münzen; Objekt `ObjectElementParticle`): geben Erfahrung und zählen dauerhaft je Element; sie schalten Elementarversionen großer Talentknoten frei, die den Auto-Hit verändern (`docs/Systeme/Elemente.md`).
-  - Level: Wald (`Room1`), Sumpf (`RoomSwamp`), Aschenfrost-Ruinen (`RoomAshfrost`).
-  - Bosse (seit 28.11., alle Level): Minibosse in Minute 5, 15, 25 (Waldwächter, Runenwächter, Dornenhüter); Hauptbosse in Minute 10, 20, 30 mit 9 Fähigkeiten, freigeschaltet 3/6/9 nach Begegnung. Im Wald fest: Sumpfbehemoth, Zwillingshexen, Drache als Endboss; in Sumpf und Aschenfrost zufällig. Übersicht aus dem Code: `docs/Systeme/Bosskatalog.md` (`python tests/tools/write_boss_catalog.py`). Figuren seit 29.11.: Hexen und Behemoth von Codex in acht Richtungen, Drache aus Teilen und grün, Minibosse mit Zwischengrafik (`docs/Systeme/Bosse.md`).
+  - Level: nur der Wald (`Room1`). Sumpf und Aschenfrost-Ruinen sind seit 29.11. aus dem Spiel entfernt (Nutzerauftrag).
+  - Bosse (seit 28.11.): Minibosse in Minute 5, 15, 25 (Waldwächter, Runenwächter, Dornenhüter); Hauptbosse in Minute 10, 20, 30 mit 9 Fähigkeiten, freigeschaltet 3/6/9 nach Begegnung. Feste Reihenfolge im Wald: Sumpfbehemoth, Zwillingshexen, Drache als Endboss. Übersicht aus dem Code: `docs/Systeme/Bosskatalog.md` (`python tests/tools/write_boss_catalog.py`). Figuren: Hexen von Codex in acht Richtungen, Sumpfbehemoth seit 29.11. als krötenartiger Mireheart (Umschalter `BV2_BEHEMOTH_FIGURE`), Drache aus Teilen und grün, Minibosse mit Zwischengrafik (`docs/Systeme/Bosse.md`).
     - Treffer (seit 28.11.): keine Trefferhöhen. Flächen am Boden prüfen die Füße, fliegende Geschosse den sichtbaren Körper; Schutz geben nur die Ausweichrolle und der Beginn eines Slides.
-    - Wald (Prototyp „Dynamic World Progression“, `docs/Design/Kampf & Begegnungen.md` Abschnitt 10): Nach dem Miniboss der Minute 25 schließt sich der Wald; der dritte Hauptboss erwacht ab Minute 30 im Tempelhof, danach endet das Level.
+    - Wald (Prototyp „Dynamic World Progression“, `docs/Design/Kampf & Begegnungen.md` Abschnitt 10): Ab 25:00 schließt sich der Wald sofort wie eine Zone (55 s, Nebel außerhalb des Wegs, keine Dornen); der Miniboss der Minute 25 wartet im Tempelhof, der dritte Hauptboss erwacht dort ab Minute 30, danach endet das Level.
 - **Tech-Stack:**
   - GameMaker 2024, Runtime 2024.14.4.268, Sprache GML.
   - Projektdatei `FirstGame.yyp`.
@@ -25,7 +26,7 @@
 | `FirstGame.yyp` | Ressourcenliste. Jede neue Ressource muss hier registriert sein. |
 | `scripts/<name>/<name>.gml` | Spiellogik, je Skript eine `.gml` und eine `.yy` |
 | `objects/<Objekt>/` | Events wie `Create_0`, `Step_0`, `Draw_0` (Welt), `Draw_64` (GUI), `Draw_73` (nach dem Licht) |
-| `rooms/` | `RoomMenu` (Start), `Room1`, `RoomSwamp`, `RoomAshfrost` |
+| `rooms/` | `RoomMenu` (Start), `Room1` |
 | `sprites/`, `sounds/`, `tilesets/`, `options/` | GameMaker-Assets. Drachen-PNGs und ArtPack-Originale nicht verändern. IDE-Ordnerbaum nach Kategorien (`tests/tools/assets/ide_folders.py`). |
 | `FirstGame_ArtPack/`, `Audio/`, `Assets/` | Quell-, Referenz- und generierte Grafik bzw. Tonquellen. Einordnung je Unterordner und Zielstruktur: `docs/Design/Assets & Pipeline.md` |
 | `tests/` | Test-Harnesses (`*_harness.gml`), Runner und Werkzeuge (`tests/tools/`, Levelgrafik in `tests/tools/levels/`, Figuren in `tests/tools/characters/`, Asset-Ordnung in `tests/tools/assets/`) |
@@ -72,11 +73,11 @@ Abgelesen aus den Skripten. Alle Builds sind isolierte Kopien unter `%LOCALAPPDA
 - **Kompilieren:** `python tests/tools/levels/compile_check.py` (Igor, Windows VM). Ein erfolgreicher Build ist kein Gameplay-Nachweis.
 - **Native Tests:** Jede Suite baut eine eigene Kopie mit injiziertem Test-GML. Normalerweise über `tests/tools/qa.py` starten, siehe unten.
   - `python QA/tools/run_qa_regression.py`: 820 Prüfungen aus der Codex-Zeit (Altmodus: 18 + 18 Fähigkeiten, sechs automatische Plätze)
-  - `python tests/tools/run_level_smoke.py`: 3 Level, 201 Prüfungen
-  - `python tests/tools/run_native_harness.py feature`: Talente, Ausrüstung, Menü, Weltkarte und Effekte, 600 Prüfungen
+  - `python tests/tools/run_level_smoke.py`: Level Wald, 40 Prüfungen
+  - `python tests/tools/run_native_harness.py feature`: Talente, Auto-Hits, Ausrüstung, Menü, Weltkarte, Testhilfen und Effekte mit vier Klassen, 833 Prüfungen
   - `python tests/tools/run_native_harness.py boss`: Bossmuster, Ausweich-Orakel, Kiting und Aufholattacken, 199 Prüfungen
   - `python tests/tools/run_class_dragon_smoke.py`: Startwaffen und Kombos, 151 Prüfungen (Altmodus)
-  - `python tests/tools/run_native_harness.py world`: Weltverlauf des Walds (offene Phase, schließender Wald, Dornen, Tempelhof, Endboss, Level-Ende), 89 Prüfungen
+  - `python tests/tools/run_native_harness.py world`: Weltverlauf des Walds (offene Phase, Zone ab Minute 25, Nebel, Tempelhof mit Miniboss, Endboss, Level-Ende), 93 Prüfungen
   - `python QA/tools/validate_project.py`: statische Ressourcenprüfung, 1–3 min
   - `python QA/tools/audit_visual_preservation.py`: prüft, dass keine PNG gegenüber der QA-Baseline verändert wurde
 - **Simulationen:**
@@ -90,8 +91,9 @@ Abgelesen aus den Skripten. Alle Builds sind isolierte Kopien unter `%LOCALAPPDA
   - Szenen-Aufnahme: `python tests/tools/record_scene.py walk|combat|spell|boss|horde|world` (feste 60-Hz-Bildzeit, WebP und Übersichtsbild unter `%LOCALAPPDATA%\FirstGame-Tests\scene\`). Für Bewegung, Timing und Effekte statt Einzelbildern.
   - Produktions-ZIP nur auf ausdrücklichen Wunsch: `python tests/tools/build_production.py`.
   - Grafik- und Weltgenerierung: `tests/tools/levels/`, siehe `LEVEL_EXPANSION_PROGRESS.md`.
-  - Spielerfiguren: `python tests/tools/characters/import_character_models.py [--check|--report|--sheet PNG]` importiert die Streifen aus `FirstGame_ArtPack/characters/entwuerfe_2026-11/` und gleicht dabei Maßstab, Farben und Seitenlage aus.
-  - Boss-Figuren: `python tests/tools/bosses/import_boss_models.py [--check|--report]` (Hexen, Behemoth); Drache grün: `python tests/tools/bosses/recolor_dragon.py [--check]`.
+  - Spielerfiguren: `python tests/tools/characters/import_character_models.py [--check|--report|--sheet PNG]` importiert die Streifen aus `FirstGame_ArtPack/characters/entwuerfe_2026-11/` und gleicht dabei Maßstab, Farben und Seitenlage aus. Samurai: `python tests/tools/characters/import_samurai.py [--check|--sheet PNG]`.
+  - Boss-Figuren: `python tests/tools/bosses/import_boss_models.py [--check|--report|--only mireheart]` (Hexen, Behemoth, Mireheart); Drache grün: `python tests/tools/bosses/recolor_dragon.py [--check]`.
+  - Musik Level 1: `python Audio/Sources/build_level1_music.py [--check]` (Prototypen von Codex als Schleifen, Ogg).
   - Pfade zu Quellgrafik unter `FirstGame_ArtPack/` liest jedes Werkzeug nur aus `tests/tools/assets/art_paths.py`. Prüfung: `python tests/tools/assets/art_paths.py --check` (0 Verweise außerhalb der Tabelle).
 
 ## Regeln

@@ -5,7 +5,7 @@ updated: 2026-11-29
 # Charaktergrafik
 
 ## Zweck
-Die drei Spielfiguren (Schwertmeister, Arkanistin, Waldläufer) als animierte Sprites in acht Blickrichtungen.
+Die vier Spielfiguren (Schwertmeister, Arkanistin, Waldläufer, seit 29.11. Samurai) als animierte Sprites in acht Blickrichtungen.
 
 - **Seit 29.11. (Nutzerauftrag):** Die Figuren sind die Entwürfe von Codex (`FirstGame_ArtPack/characters/entwuerfe_2026-11/`). Die alten Figuren (`swordsmanv3`, `magev3`, `rangerv3`), die Vorschau vom 28.11. (`*v4`, Standbild) und das Ausrüstungs-Ebenensystem sind aus dem Projekt entfernt; die Quellgrafik bleibt im ArtPack, der Code in der Git-Historie.
 - **Waffe:** Teil der Zeichnung. Ausrüstung ist an der Figur nicht zu sehen und wirkt nur über Werte ([[Visuelles Leitbild & Animation]] 5.5a).
@@ -23,6 +23,10 @@ Die drei Spielfiguren (Schwertmeister, Arkanistin, Waldläufer) als animierte Sp
 - **Item-Icons:** `spr_item_icons_<actor>` (20 Bilder, Bild = Slot·4 + Stufe; 2026-11 aus den Ausrüstungsteilen der alten Figuren gerendert), `equipment_item_icon` und `equipment_item_tier` in `scripts/equipment`.
 - **Import:** `python tests/tools/characters/import_character_models.py [--check] [--report] [--sheet PNG]`.
 - **Tests:** Suite `visual` (`tests/visual_harness.gml`: alle Zustände in acht Richtungen, Standhöhe im Spiel gemessen, Kontaktbogen), Suite `feature` (Sprites, Spiegelung, Angriffsstufen), Suite `classes` (Ursprünge).
+
+- **Samurai (seit 29.11., vierte Klasse):** 75 Sprites `spr_fg_samurai_<zustand>_<richtung>` aus sechs Bögen von Codex (`FirstGame_ArtPack/characters/samurai_animation_drafts_2026-11/`: Laufen, Springen, Rolle, Schnitt, Stich, Fächer; 8 Richtungen × 8 Posen).
+  - Import: `python tests/tools/characters/import_samurai.py [--sheet PNG|--check]`. Es schneidet jede Pose mit allem, was am Körper hängt, aus ihrer Zelle, skaliert alle mit einem Faktor (Standhöhe 82–84 px), stellt die Füße auf die Fußlinie (die Klingenspitze darf darunter reichen) und den Körper auf die Zellmitte, 40 Farben.
+  - Platzhalter aus Vorhandenem: Stehen, Drehen, Treffer = Bereitschaftspose; Gehen = Laufen; Fallen, Landen = Teile des Sprungs; Hechtsprung, Slide = Teile der Rolle; Tod = Hocke des Sprungs.
 
 ## Wie der Import arbeitet
 Codex lieferte je Klasse, Richtung und Zustand einen Streifen aus 160er-Zellen. Der Import korrigiert drei Mängel der Lieferung:

@@ -11,7 +11,9 @@ Start ohne Ausrüstung. Gegenstände fallen, werden durch Darüberlaufen aufgeno
 - `scripts/equipment/equipment.gml`:
   - Werte: `equipment_config`, Seltenheiten, Wertepools je Slot, `equipment_generate` (eigener RNG)
   - Drops: `equipment_boss_drop`, `equipment_enemy_drop`, `equipment_step`
-  - Darstellung (seit 29.11. Stil von Codex): Plätze und Rucksack mit 18 Plätzen (vorher 12) im Reiter „Ausrüstung“ (`equipment_panel_geometry`, `equipment_slot_rect`, `equipment_bag_rect`; gezeichnet in `mv3_equipment_draw`, [[UI, HUD & Menüs]]), Tooltip mit Vergleich am Mauszeiger (`scripts/equipment_ui`), Bodenring, Einblendungen (`feedback_toast_*`). Den Ringplatz aus den Entwürfen gibt es nicht.
+  - Darstellung (seit 29.11. Stil von Codex): **sieben Plätze** (Waffe, Kopf, Brust, Hände, Füße, Talisman, Ring; der Ring mittig in der dritten Reihe) und Rucksack mit 18 Plätzen im Reiter „Ausrüstung“ (`equipment_panel_geometry`, `equipment_slot_rect`, `equipment_bag_rect`; gezeichnet in `mv3_equipment_draw`, [[UI, HUD & Menüs]]), Tooltip mit Vergleich am Mauszeiger (`scripts/equipment_ui`), Bodenring, Einblendungen (`feedback_toast_*`).
+  - **Gegenstandsbilder** sind die Platz-Symbole `spr_eq_icons` (9 Bilder, Ring neu; `tests/tools/levels/equip_icons.py`); die aus den alten Figuren geschnittenen `spr_item_icons_*` sind am 29.11. entfernt, die Seltenheit zeigt die Rahmenfarbe.
+  - **Ring:** Wertepool Krit, Angriffstempo, Abklingzeit, Elementarbonus, Power, Bewegungstempo (`equipment_slot_pool`; neue, ungetestete Werte).
 - Icons: `sprites/spr_eq_icons`, erzeugt mit `tests/tools/levels/equip_icons.py`.
 
 - Item-Icons je Klasse: `spr_item_icons_<swordsman|mage|ranger>` über `equipment_item_icon` und `equipment_item_tier` (Stufe 0–3 aus der Gegenstandsstufe). Am Charakter ist Ausrüstung seit 29.11. nicht zu sehen, auch die Waffe nicht ([[Charaktergrafik]]).

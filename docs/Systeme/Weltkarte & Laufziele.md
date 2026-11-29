@@ -5,7 +5,7 @@ updated: 2026-11-29
 # Weltkarte & Laufziele
 
 ## Zweck
-Fundorte je Run (Truhen, Ruinen, Elitewächter), Nebel der Karte, optionale Ziele mit Talentpunkt als Belohnung, Laufstatistik und die Weltkarte auf Tab (seit 29.11., Menü von Codex). Soll und Platzhalterwerte: [[Progression & Builds]], Abschnitt „Auto-Hit-Pfad, Zauber-Spezialisierung, Fundorte und Ziele“.
+Fundorte je Run (Truhen, Ruinen, Elitewächter), Nebel der Karte, optionale Ziele mit Talentpunkt als Belohnung, Laufstatistik und die Weltkarte auf Tab (seit 29.11., Menü von Codex). Soll und Platzhalterwerte: [[Progression & Builds]], Abschnitt „Große Knoten, Auto-Hits 1–6, Fundorte und Ziele“.
 
 ## Wichtige Dateien
 - `scripts/run_progress/run_progress.gml`:
@@ -13,6 +13,7 @@ Fundorte je Run (Truhen, Ruinen, Elitewächter), Nebel der Karte, optionale Ziel
   - Zustand je Run: `run_progress_reset` (aus `reset_round`), `run_progress`, `run_totals` (Zauber- und Autoschaden, Auto-Hits, Auslösungen, Heilung, erlittene Treffer, Partikel)
   - Zähler: `run_progress_damage` (aus `run_stats_damage`), Heilung und Auslösungen aus `scripts/run_spell_stats`, Partikel aus `element_collect`, Treffer aus `gameplay`
   - Platzierung aus einem eigenen Startwert, ohne den globalen Zufall zu berühren (`run_progress_rand`, `run_progress_place`, `run_progress_spot_free`; Raster `RP_CELL` 160 px)
+  - Ruinen (seit 29.11.): `run_progress_build_ruin` stellt beim Platzieren Kulisse aus dem Baukasten des Levels auf (`poi_kit` in `level_definitions`: Bodenplatten, zwei Säulen, Mauerstück, Feuerschale als `ObjectMasterScenery`); Teile, die in anderer Kulisse stünden, entfallen, die Mitte bleibt frei. Ohne Baukasten bleibt die gezeichnete Bodenmarke.
   - Ziele: `run_progress_pick_goals`, `run_progress_goal_value`
   - Ablauf: `run_progress_step` (aus `ObjectController` Step): Nebel lichten, Orte entdecken (Truhe legt `ObjectChest`, Wächter `run_progress_spawn_guard` über `elite_force` in `survivor_balance`, Ruine erkunden, `run_progress_ruin_reward`), Ziele prüfen und mit `talent_grant` belohnen
   - Welt: `run_progress_world_draw` (Ruine am Boden, aus `ObjectController` Draw)
@@ -23,5 +24,5 @@ Fundorte je Run (Truhen, Ruinen, Elitewächter), Nebel der Karte, optionale Ziel
 [[Level & Welten]] (Weltverlauf des Walds) · [[Gegner & Spawns]] (Elitegruppen) · [[Ausrüstung]] (Truhen) · [[Talente]] (Punkte) · [[Elemente]] · [[UI, HUD & Menüs]] · [[Spielablauf & Zustände]]
 
 ## Bekannte Probleme
-- Alle Zahlen sind Platzhalter (29.11.); Fundorte sind in allen drei Leveln gleich aufgebaut, Ruinen haben noch keine eigene Grafik außer der gezeichneten Bodenmarke.
+- Alle Zahlen sind Platzhalter (29.11.). Die Ruinen sind Platzhalter aus vorhandenen Waldteilen (Nutzer 29.11.: Grafik nur als Prototyp, die endgültige entsteht mit Codex); Truhen nutzen die vorhandene Truhe, Wächter normale Elitegegner.
 - Fundorte und Ziele laufen nicht in Testkopien; die Suite `feature` schaltet sie für ihre Prüfungen gezielt ein.

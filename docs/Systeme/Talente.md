@@ -5,15 +5,17 @@ updated: 2026-11-29
 # Talente
 
 ## Zweck
-Datengetriebene Talentbäume: ein allgemeiner Baum mit 11 kleinen Knoten, je Klasse 10–11 kleine Knoten (davon drei für den Auto-Hit-Pfad, seit 29.11.), dazu je Klasse ein großer Knoten mit Elementarversionen (seit 28.11.). Reiter „Talente“ des Pausemenüs ([[UI, HUD & Menüs]]); Taste T öffnet ihn direkt.
+Datengetriebene Talentbäume mit zwei Knotengrößen (seit 29.11., zweite Fassung): 10 allgemeine kleine Knoten, je Klasse 4–5 kleine Knoten (nur Werte) und 2 große Knoten, die die Auto-Hits geben und ein Element annehmen. Vier Klassen (Sword, Mage, Ranger, Samurai). Reiter „Talente“ des Pausemenüs ([[UI, HUD & Menüs]]); Taste T öffnet ihn direkt.
 
 ## Wichtige Dateien
 - `scripts/talents/talents.gml`:
   - `talent_config` (Punktequelle, `persistent`), `talent_definitions`
   - Regeln: `talent_block_reason`, `talent_invest`, `talent_stat`
   - Wirkung: `talent_equipment_apply`; Bereich eines Knotens auf dem Feld: `talent_area` (Kampf, Magie, Bewegung, Überleben)
-  - Auto-Hit-Pfad (seit 29.11.): Knoten `*_hit2|3|4` mit `hit:` und `fx:{weapon_hit:1}`; `weapon_hits_unlocked()` liefert 1–4 (Altmodus immer 4), gelesen in `class_weapon_step` und `master_combat`
+  - Große Knoten (`big:true`, `hits:[…]`, `cost`): `*_core` (2 Ränge, `fx:{weapon_hit:1}`, Hits 2–3) und `*_flow` (1 Rang, `fx:{weapon_flow:1}`, Hits 4–6). `weapon_hits_unlocked()` liefert 1–3 bzw. 6 (Altmodus immer 4); `weapon_seq_advance` (nächster Hit; mit `*_flow` einmal 1–6, dann Schleife 4-5-6), `weapon_seq_break` (Schaden setzt auf 1 zurück, Aufruf in `player_receive_damage`). Gelesen in `class_weapon_auto_step` und `master_combat`.
+  - `talent_big_definitions` (aus den Definitionen abgeleitet), `talent_is_big`, `talent_big_for_hit(k)` (Knoten, dem Hit k gehört), `talent_core_id` (erster großer Knoten)
   - Bots: `talent_bot_invest`
+  - Testhilfe: `dev_cheat_points` in `scripts/gameplay` gibt Punkte für die laufende Sitzung und nimmt sie mit einem Respec wieder zurück (nie gespeichert).
 - `scripts/talent_v3/talent_v3.gml` (seit 29.11., Oberfläche): `talent_menu_layout`, `tv3_nodes` (legt die Orbs je Bereich in ein Raster: Tiefe nach außen, Pfade in Reihen), `tv3_node_state`, `talent_map_step`, `tv3_action`, `talent_map_draw`, `tv3_card_draw` (Detailkarte, „Braucht: …“), `tv3_preview_draw` (gezeichnete Vorschau, Schleife 2,4 s), Ring der Elemente am großen Knoten (`tv3_radial_*`). `talent_menu_step` in `talents.gml` schließt den Ring mit Esc.
 - Klassenmechaniken in `scripts/master_combat` und `scripts/class_weapons`.
 - Design und vollständige Doku: [[Progression & Builds]]. Test: `tests/feature_harness.gml`.
@@ -28,8 +30,8 @@ Datengetriebene Talentbäume: ein allgemeiner Baum mit 11 kleinen Knoten, je Kla
   - aktiv ist genau eine (`talent_big_active`); der Wechsel ist kostenlos und wirkt sofort (`talent_big_set_active`, −1 schaltet den Knoten ab).
 - **Wirkung:** `talent_equipment_apply` ruft `weapon_element_apply`; die Mechanik steht in [[Elemente]].
 - **Bewegungstalente (seit 28.11.):** `g_leap` „Weiter Sprung“ (+6 % Sprungweite, Erholung nach Landung und Rolle 8 % kürzer, je Rang) und `g_roll` „Gewandte Rolle“ (+6 % Ausweichdistanz je Rang), beide 3 Ränge, Voraussetzung „Zweiter Atem“ 1. Gelesen in `movement_step` ([[Spieler & Bewegung]]).
-- **Elementwahl (seit 29.11.):** Klick auf den großen Knoten öffnet einen Ring mit den gefundenen Elementen und „aus“; die Detailkarte zeigt Partikel und Kosten des gewählten Elements, der Knopf kauft oder wechselt. Die früheren Elementarkugeln (`talent_orbs_draw`) sind entfernt.
-- **Oberfläche:** größerer Orb im Bereich Kampf am Ende des Auto-Hit-Pfads, in der Farbe der aktiven Version.
+- **Elementwahl (seit 29.11.):** Ein großer Knoten mit mindestens einem Rang öffnet per Klick einen Ring mit den gefundenen Elementen; die Detailkarte zeigt Partikel und Kosten des gewählten Elements, der Knopf kauft oder wechselt. Ein Klick auf den Knoten in der Ringmitte führt zurück zu seinen Rängen. `talent_big_reached` = Rang > 0; ohne Rang wirkt eine gekaufte Version nicht (`weapon_element`).
+- **Oberfläche:** Orb mit Radius 20 statt 9, zweiter Ring, Rangpunkte und Aufschrift „Hit 2-3“ bzw. „Hit 4-6“, in der Farbe der aktiven Version. Kleine Knoten zeigen kein Symbol und keine Vorschau; ihre Karte nennt den Wert jetzt und im nächsten Rang.
 
 ## Abhängigkeiten
 [[Elemente]] · [[Zauber & Passiva]] (`apply_passives`) · [[Klassen & Startwaffen]] · [[Ausrüstung]] (gemeinsamer Bildschirm) · [[UI, HUD & Menüs]] · [[Progression & Level-up]]
@@ -37,7 +39,7 @@ Datengetriebene Talentbäume: ein allgemeiner Baum mit 11 kleinen Knoten, je Kla
 ## Persistenz
 - Seit 2026-11-25 gibt es zwei Punkte-Töpfe: Punkte von Hauptbossen sind dauerhaft (`talent_ranks_meta`, je Klasse in `firstgame_talents.ini`, nur im Projekt „FirstGame“), Punkte aus Levelaufstiegen gelten nur im laufenden Run. Minibosse geben derzeit 0 Punkte (`miniboss_points`).
 - `talent_persistent()`, `talent_respec()` per Taste R. Speicherort: [[Speichern & Einstellungen]].
-- **Talentfeld (seit 29.11., ersetzt die verschiebbare Karte vom 28.11.):** passt ohne Verschieben in den Reiter; Verbindungen nur innerhalb eines Bereichs. `s_whirl` „Klingensturm“ entfällt (der Rundumhieb ist jetzt Auto-Hit 4 des Schwerts).
+- **Talentfeld (seit 29.11., ersetzt die verschiebbare Karte vom 28.11.):** passt ohne Verschieben in den Reiter; Verbindungen nur innerhalb eines Bereichs. Entfernt am 29.11.: die kleinen Mechanik-Knoten (`s_wave`, `s_charge`, `s_blood`, `s_whirl`, `m_star`, `m_frost`, `m_nova`, `r_volley`, `r_rain`, `r_quiver`, `g_last`) und der Pfad `*_hit2-4` vom Vormittag; `m_flow` (Zauberfluss) heißt jetzt `m_flow_cd`.
 
 - **Punktetakt seit 28.11.:** `first_point_level` 2, `level_interval` 2 (vorher 4 und 4), weil es etwa halb so viele Stufen gibt; im Altmodus bleibt der alte Takt.
 

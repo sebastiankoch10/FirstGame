@@ -48,6 +48,12 @@ updated: 2026-11-29
 
 - **Bossbelohnung seit 28.11.:** `boss_reward_once` ruft `element_boss_burst`: Der Boss zerfällt in große Elementarpartikel, die im Bogen herausfliegen und eingesammelt werden ([[Elemente]]). Truhe, Magnetkugel, Talentpunkt und Ausrüstung bleiben.
 
+- **Mireheart als Sumpfbehemoth (seit 29.11., Nutzerentscheidung):** Der Behemoth zeigt die krötenartige Figur von Codex. Umschalter `BV2_BEHEMOTH_FIGURE` (`"mireheart"` oder `"behemoth"`) am Anfang von `scripts/boss_encounters_v2`; 72 Sprites `spr_boss_mireheart_<aktion>_<richtung>` liegen neben den alten `spr_boss_behemoth_*`, die im Projekt bleiben.
+  - Import: `python tests/tools/bosses/import_boss_models.py --only mireheart` aus `FirstGame_ArtPack/bosses/full_action_atlas_drafts_2026-11/mireheart/` (Pose-, Lauf- und Sporenbogen). Das Werkzeug entfernt den roten Rand der Freistellung und verdoppelt in ganzen Pixeln auf etwa 250 px Höhe (rund dreifache Höhe der Samurai, wie im Entwurf).
+  - Posen: Ruhe, Lauf (4 Bilder), Sporen laden / speien, Tatze heben / aufsetzen, Zucken (Treffer), Brüllen (Phase), Hocke und Flachliegen (Tod). Der Bogen „maul_attack“ wird noch nicht genutzt.
+  - Körper- und Berührungsradius folgen der kleineren Figur (96 / 74 statt 130 / 100, Sichthöhe 250 statt 340; neue, ungetestete Werte).
+- **Miniboss der Minute 25 im Wald:** erscheint seit 29.11. im Tempelhof, nicht mehr im Wald ([[Level & Welten]]).
+
 ## Abhängigkeiten
 [[Boss-Testmodus]] · [[Spieler & Bewegung]] · [[Licht, Wetter & Effekte]] · [[Ausrüstung]] · [[Talente]]
 

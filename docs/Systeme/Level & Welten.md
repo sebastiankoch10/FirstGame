@@ -1,27 +1,29 @@
 ---
 tags: [system, level]
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 # Level & Welten
 
 ## Zweck
-Drei Welten: Wald (`Room1`, handgebauter Master-Wald), Verfluchter Sumpf, Aschenfrost-Ruinen (je 4096², prozedural vorberechnet).
+Eine Welt seit 29.11.: der Wald (`Room1`, handgebauter Master-Wald). Sumpf und Aschenfrost-Ruinen sind auf Nutzerauftrag aus dem Spiel entfernt (Räume, Layouts und 391 Sprites gelöscht; Git-Historie).
 
 ## Wichtige Dateien
 - `scripts/level_worlds`: Leveldefinitionen (Schwierigkeit, Wetter, Musik, Boss-Gewichte), Gegnerpools, Levelauswahl mit Vorschau.
-  - Levelindex: 0 = Wald (`Room1`, eigener Renderer `master_world`), 1 = `RoomSwamp`, 2 = `RoomAshfrost`.
+  - Levelindex: 0 = Wald (`Room1`, eigener Renderer `master_world`); weitere Level gibt es nicht. `poi_kit` nennt die Kulissenteile für Ruinen der Fundorte, `music` / `music_late` die Musik ([[Audio]]).
   - Gegnerarten tragen `scale` und optional `baked` (in Zielgröße gerenderte Grafik); `monster_art_div()` rechnet beim Zeichnen um, siehe [[Gegner & Spawns]].
 - `scripts/level_world`: Laufzeit (Bodenchunks, Requisiten, Kollisionsraster, Umweltgefahren, Lichter, Minimap).
 - `scripts/level_layout_swamp` und `scripts/level_layout_ashfrost`: generierte Daten, **nicht von Hand ändern**. Erzeugt mit `tests/tools/levels/build_level.py`.
 - `scripts/master_world`: der Wald. Objekte: `ObjectMasterWorld`, `ObjectMasterScenery`, `ObjectLevelWorld`, `ObjectLevelProp`.
-- Räume: `Room1`, `RoomSwamp`, `RoomAshfrost`. Fehlt der Raum eines Levels, führt `level_room` in den Wald.
+- Räume: `RoomMenu`, `Room1`. Fehlt der Raum eines Levels, führt `level_room` in den Wald.
 - Doku: `LEVEL_EXPANSION_PROGRESS.md`. Test: `tests/level_harness.gml`.
 
 - **Weltverlauf des Walds (Dynamic World Progression, Prototyp seit 27.11.)**, `scripts/world_progression` (Präfix `dwp_`), Soll in [[Kampf & Begegnungen]] 10:
   - **Zustand:** `global.dwp` (Phase `open` → `closing` → `arena` → `boss` → `cleared` → `done`), Zellraster 32 × 32 zu 128 px (0 frei, 1 Dickicht, 2 Hofboden, 3 Hofrand).
   - **Ablauf:** `dwp_step` (aus `boss_world_step`) startet ab `DWP_T_TRANSITION` (1500 s), sobald kein Boss lebt, mit `dwp_begin`: Seed, Raster, Platzwahl `dwp_pick_site`, Hofbau `dwp_build_court`, Wegschmuck `dwp_dress_way`.
   - **Schließender Wald:** `dwp_cells_step` (72 Zellen je 0,1 s) blockiert Zellen außerhalb des Tals, nur wenn sie nicht im Bild sind (`dwp_cell_visible`); `dwp_dress_near` stellt Dickicht nur in einem Ring von fünf Zellen um das Bild auf.
-  - **Dornen:** `dwp_thorns_step` und `dwp_thorn_at` legen `bv2`-Gefahren der Art `env_thorns` an (Besitzer `ObjectMasterWorld`, eigene Uhr `v2_clock`); `dwp_overgrown` sagt, wo der Boden überwuchert ist.
+  - **Zone seit 29.11.:** Beginn bei 25:00 sofort (`dwp_step`), Tal schließt in 55 s (`DWP_CLOSE_SECONDS`), Front nach 4 s Vorlauf; außerhalb zehrt der Nebel (`dwp_mist_step`: Schonfrist 1,2 s, alle 0,5 s 3 % des maximalen Lebens; `dwp_mist_draw` aus `ObjectController` Draw_73). Die Dornenausbrüche (`dwp_thorns_step`, `dwp_thorn_at`) sind entfernt.
+  - **Miniboss im Hof:** `dwp_owns_slot` gilt für die Plätze 4 und 5; `dwp_spawn_mini` setzt den Miniboss der Minute 25 in den Tempelhof, 2,5 s nachdem der Spieler ihn betreten hat; der Endboss wartet, bis er besiegt ist.
+  - **Hinweise:** `dwp_hud_draw` (Restzeit, Entfernung zum Tempel, Warnung im Nebel), `dwp_world_hint_draw` (Pfeil an der Figur).
   - **Kollision:** `dwp_point_blocked`, aufgerufen aus `scenery_point_blocked`. **Erreichbarkeit:** `dwp_reachable` (Flutfüllung, alle 3 s; Notöffnung `DWP_CARVE`, in den Tests nie ausgelöst).
   - **Endboss und Ende:** `dwp_spawn_boss` (ab `DWP_T_BOSS` 1800 s im Hof), `dwp_on_boss_defeated` (aus `boss_reward_once`), `dwp_level_complete` (Abschluss über den Game-Over-Pfad mit `global.level_complete`).
   - **Zeichnen:** `dwp_ground_draw` (Hofboden, Wurzeln; aus `master_world_ground`), `dwp_lights`, `dwp_world_hint_draw` (Pfeil zum Tor), `dwp_hud_draw` (Meldungen, Countdown).
@@ -37,6 +39,8 @@ Drei Welten: Wald (`Room1`, handgebauter Master-Wald), Verfluchter Sumpf, Aschen
 - **Pflanzen wiegen seit 27.11. pixelgenau** (`fx_sway_draw` aus `level_prop_draw` und `master_scenery_draw`): waagerechte Streifen um ganze Pixel verschoben, Fuß fest, statt das Sprite zu drehen; Schatten der Requisiten als weiches Sprite (`fx_soft_shadow`).
 
 **Seit 28.11.:** Der Wald hat feste Hauptbosse (`boss_order:["behemoth","twins","storm_warden"]` in `level_definitions`); Sumpf und Aschenfrost ziehen weiter zufällig nach `boss_weights`.
+
+**Seit 29.11.:** Laufzeitcode der entfernten Level ist noch im Projekt und nicht mehr erreichbar: Skript `level_world`, Objekte `ObjectLevelWorld` und `ObjectLevelProp`, die Gegnerarten in `scripts/level_worlds` (`level_enemy_*`) und rund 30 Aufrufstellen (`level_generated()` usw.). Aufräumen ist offen ([[Bugs & Ideen]]).
 
 ## Bekannte Probleme
 - **Weltverlauf (Prototyp):** Der Wald ist ein fester Raum von 4.096 px; der Weg zum Tor ist deshalb nur etwa 700–1.200 px lang, die fünf Minuten des Übergangs entstehen über die Zeit. Werte für Tempo und Dornenschaden sind ungetestete Designwerte. Bot-Simulationen (`QA/tools/run_cohort.py`) kennen den Übergang nicht und erreichen den Endboss nicht.

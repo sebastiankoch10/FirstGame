@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 SPRITE_RULES = [
     (r'^spr_fg_swordsman_', 'Sprites/Charaktere/Schwertmeister'),   # tests/tools/characters/import_character_models.py
+    (r'^spr_fg_samurai_', 'Sprites/Charaktere/Samurai'),               # tests/tools/characters/import_samurai.py (29.11.2026)
     (r'^spr_fg_mage_', 'Sprites/Charaktere/Arkanistin'),
     (r'^spr_fg_ranger_', 'Sprites/Charaktere/Waldlaeufer'),
     (r'^(spr_item_icons_|spr_eq_icons)', 'Sprites/Ausruestung/Icons'),
@@ -31,6 +32,7 @@ SPRITE_RULES = [
     (r'^(spr_fg_dragonboss|spr_fg_dragonextra|spr_dragon_fx|spr_fg_boss_dragon|spr_drg_)', 'Sprites/Bosse/Drache'),
     (r'^spr_boss_(fire|ice)_', 'Sprites/Bosse/Zwillingshexen'),        # bosses/import_boss_models.py (29.11.2026)
     (r'^spr_boss_behemoth_', 'Sprites/Bosse/Sumpfbehemoth'),
+    (r'^spr_boss_mireheart_', 'Sprites/Bosse/Sumpfbehemoth/Mireheart'),   # the toad-like figure in the game since 29.11.2026
     (r'^spr_font_', 'Sprites/UI/Schrift'),
     (r'^spr_bv2_(twins|fire|ice)', 'Sprites/Bosse/Zwillingshexen'),
     (r'^spr_bv2_(behemoth|swamp|brood)', 'Sprites/Bosse/Sumpfbehemoth'),

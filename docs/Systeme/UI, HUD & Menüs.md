@@ -21,8 +21,8 @@ Hauptmenü, Charakter- und Levelauswahl, Pause, Level-up-Wahl, HUD, Charakterbil
 - `scripts/menu_v3` (seit 29.11.): Zeichenbausteine im Stil von Codex (`mv3_col`, `mv3_frame`, `mv3_card`, `mv3_ribbon`, `mv3_button`, `mv3_orb`, `mv3_crystal`), Rahmen und Reiterfläche (`mv3_layout`) und die Reiter:
   - Status: Heldenkarte, Laufübersicht aus `run_totals` (Gesamt-, Zauber- und Autoschaden, Monster, Auslösungen, Auto-Hits, Heilung) und die optionalen Ziele (`mv3_status_draw`).
   - Ausrüstung: kleines Porträt, darunter die Charakterwerte (`mv3_player_stats`), in der Mitte die Plätze, rechts der Rucksack (18 Plätze); Tooltip mit Vergleich am Mauszeiger (`mv3_equipment_draw`, `scripts/equipment_ui`).
-  - Zauber: drei aktive und drei passive Plätze, Detailfeld und Elementkristalle für die Spezialisierung (`mv3_spells_step`, `mv3_spells_draw`, [[Zauber & Passiva]]).
-  - Optionen: die Einstellungen als Zeilen mit Wert (`mv3_options_step`, `mv3_options_draw`).
+  - Zauber: drei aktive und drei passive Plätze, Beschreibung, Werte, nächste Stufe und die Zahlen des Laufs (`mv3_spells_step`, `mv3_spells_draw`; ohne Elemente, [[Zauber & Passiva]]).
+  - Optionen: links die Einstellungen (`mv3_options_step`, `mv3_options_draw`), rechts die **Testhilfen** (`mv3_cheat_rows`, `mv3_cheat_rect`): unverwundbar, jeder Treffer tötet, Talentpunkte +10 / +100, Testpunkte zurücknehmen. Zustand in `dev_cheats()` (`scripts/gameplay`), nur für die Sitzung; `hud_cheat_draw` zeigt oben links, was an ist.
 - `scripts/talent_v3` (seit 29.11.): Reiter Talente, ein Feld aus Orbs in vier Bereichen um den Helden, Detailkarte mit Vorschau, Ring der Elemente am großen Knoten ([[Talente]]).
 - `scripts/spell_ui_v2`: Level-up-Karten und Tooltips (das Pausen-Inventar ist seit 29.11. durch den Reiter Status ersetzt).
 - Weitere Bildschirme: die Levelvorschau in `scripts/level_worlds`, die Weltkarte in `scripts/world_map`. Objekt: `ObjectOverlay`.
@@ -31,6 +31,11 @@ Hauptmenü, Charakter- und Levelauswahl, Pause, Level-up-Wahl, HUD, Charakterbil
 - **Review-Center** (seit 26.11.): Hauptmenüpunkt „Review-Center (N offen)“, Listenbildschirm mit Reitern und Detailfeld; im Szenario erweitert sich das Pausenmenü um Review-Aktionen und die Urteilszeilen „Gut“ (grün) und „Nicht gut“ (rot) mit Kommentardialog. Seit 27.11. zeigt der Reiter „Archiv“ auch zurückgezogene Einträge (Präfix `[-]`, Status „Zurueckgezogen - vom Agenten nach Design-Kanon entschieden“). Siehe [[Review-Center]].
 
 - Einstellungen seit 26.11. mit „Lichtblitze“ (Index 6). „Zurueck“ liegt jetzt auf 7, im Pausenmenü auf 7 bzw. 8.
+
+- **HUD seit 29.11.:** die drei passiven Plätze in einer Reihe über den drei aktiven, 44 px, mittig über der Erfahrungsleiste (`hud_layout`: `passive_y`, `y0`); darüber die Anzeige der Auto-Hit-Folge (`hud_combo_draw`: ein Punkt je freiem Hit, Gold in der Schleife 4-5-6, rotes Blinken nach einem Abbruch).
+- **Level-up- und Truhenwahl seit 29.11. im Menüstil** (`spell_choices_draw`, `spell_choice_detail_draw` in `scripts/spell_ui_v2`): Karten in Elfenbein im dunkelblauen Rahmen, gewählte Karte blau mit Goldrand, rechts die Details der gewählten Fähigkeit. Geometrie unverändert (`spell_ui_layout`).
+- **Charakterauswahl:** vier Klassen (Samurai seit 29.11.); die Levelauswahl zeigt nur noch den Wald.
+- **Behoben 29.11.:** Ein Klick auf den Reiter „Zauber“ ließ das Spiel abstürzen (eine Variable wurde gezeichnet, bevor der erste Schritt des Reiters sie setzte; der Wechsel per Klick übersprang diesen Schritt). Der Reiter legt seinen Zustand jetzt beim Zeichnen selbst an.
 
 ## Abhängigkeiten
 [[Spielablauf & Zustände]] · [[Talente]] · [[Ausrüstung]] · [[Zauber & Passiva]] · [[Weltkarte & Laufziele]] · [[Boss-Testmodus]]

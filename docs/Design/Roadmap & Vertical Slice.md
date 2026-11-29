@@ -170,19 +170,38 @@ Status: DESIGN (beschlossen) → PLANNED (vorgesehen) → IMPLEMENTED (umgesetzt
 |---|---|---|
 | M1 | Pausemenü im Stil von Codex: Reiter Status, Ausrüstung, Zauber, Talente, Optionen, Knopfleiste unten | **TESTED** (Feature-Suite, Bildschirmfotos aller Reiter) |
 | M2 | Talentfeld mit Orbs in vier Bereichen, Detailkarte mit gezeichneter Vorschau, Ring der Elemente | **TESTED** (Feature-Suite: Orbs im Feld, Ring öffnet und schließt) |
-| M3 | Auto-Hit-Pfad: Hit 1 frei, 2–4 je 1 Punkt, danach der Elementarknoten | **TESTED** (Feature-Suite: Freischaltung, Reihenfolge, Altmodus); Kette mit weniger Gliedern im Spiel nicht gesichtet |
-| M4 | Zauber-Spezialisierung mit Partikeln (Feuer, Eis, Blitz) | **TESTED** (Feature-Suite: Regeln, Kosten, Brennen); Werte Platzhalter |
+| M3 | Auto-Hit-Pfad: Hit 1 frei, 2–4 je 1 Punkt, danach der Elementarknoten | **Ersetzt** am selben Tag durch N2 |
+| M4 | Zauber-Spezialisierung mit Partikeln (Feuer, Eis, Blitz) | **Entfernt** am selben Tag (Nutzerentscheidung, N2) |
 | M5 | Fundorte, Nebel, zwei optionale Ziele je Run; Weltkarte auf Tab; Laufstatistik | **TESTED** teilweise (Platzierung, Startwert, Karte, Statistik); Entdecken und Zielbelohnung nicht automatisch geprüft |
 | M6 | Testmodus „Run ab Minute 24“ | bestand schon (Testmodus, Modus „Run ab Minute X“, Startminute 24 voreingestellt); Fundorte und Ziele laufen dort mit |
 
+### Große Knoten, Zone, Samurai, Mireheart, ein Level (Nutzerauftrag 29.11.2026, vierter Teil)
+| Schritt | Inhalt | Status |
+|---|---|---|
+| N1 | Absturz beim Klick auf den Reiter Zauber | **FIXED**, Klick-Test über alle Reiter (35.598 Klicks) ohne Fehler |
+| N2 | Große Knoten = Auto-Hits 1–6 mit Schleife und Abbruch bei Schaden; kleine Knoten nur Werte; Element je großem Knoten; Zauber ohne Elemente | **TESTED** (Feature-Suite); im Spiel nicht gesichtet, Werte Platzhalter |
+| N3 | Zone ab Minute 25: sofort, 55 s, Nebel statt Dornen, Hinweise, Miniboss im Tempelhof | **TESTED** (Welt-Suite 93); Spielgefühl in Echtzeit nur vom Nutzer |
+| N4 | HUD: Passive über Aktiven, größer; Level-up-Wahl im Menüstil | **TESTED** (Feature-Suite: Lage); Level-up-Bild nicht gesichtet |
+| N5 | Testhilfen im Reiter Optionen | **TESTED** (Feature-Suite) |
+| N6 | Ring als siebter Platz; alte Gegenstandsbilder entfernt | **IMPLEMENTED** (Suiten grün; Ring im Spiel nicht gesichtet) |
+| N7 | Level 2 und 3 entfernt | **TESTED** (Level-Suite 40); Laufzeitcode der erzeugten Level noch im Projekt |
+| N8 | Samurai als vierte Klasse | **TESTED** (Feature 833, Sichtprüfung 30), Aufnahme im Wald gesichtet; fehlende Animationen sind Platzhalter |
+| N9 | Mireheart als Sumpfbehemoth | **IMPLEMENTED**, Aufnahme des Kampfs gesichtet; Radien ungetestet |
+| N10 | Musik Level 1 mit Variante ab Minute 25 | **IMPLEMENTED** (kompiliert, Suiten grün); nicht abgehört |
+| N11 | Ruinen der Fundorte aus dem Waldbaukasten | **TESTED** (Feature-Suite); Platzhalter |
+
 ### Offene Fragen
 
-**Nach dem Auftrag „Menü von Codex“ (29.11.), zu entscheiden vom Nutzer:**
-- **Zauber-Spezialisierung:** eine aktive je Zauber (so umgesetzt) oder mehrere wirksame Varianten?
-- **Talentvorschau:** eigene Animationen oder Aufnahmen je Talent statt der gezeichneten Schleife?
-- **Ringplatz** aus den Entwürfen: als siebten Ausrüstungsplatz einführen?
-- **Fundorte:** Zahl und Art je Level, eigene Grafik für Ruinen und Wächter, Belohnungen; alle Zahlen sind Platzhalter.
-- **Schwächerer Start:** Mit nur einem Glied der Kette beginnt jede Klasse schwächer als bisher. Ausgleichen (z. B. erster Talentpunkt früher) oder so lassen?
+**Nach dem vierten Auftrag vom 29.11., zu entscheiden vom Nutzer:**
+- **Laufzeitcode der entfernten Level** (`level_world`, `ObjectLevelWorld`, `ObjectLevelProp`, Gegnerarten): jetzt aufräumen oder als Gerüst für künftige Level behalten?
+- **Alter Behemoth** (`spr_boss_behemoth_*`, 72 Sprites): nach Abnahme des Mireheart löschen?
+- **Mireheart-Größe:** In Spieldichte hält die Lieferung ihn bei 124 px; für 250 px ohne doppelte Pixel braucht es eine größere Lieferung von Codex.
+- **Samurai:** eigene Bilder für Stehen, Treffer, Tod, Slide und Hechtsprung von Codex; eigene Grundwerte?
+- **Hexen:** Starglass, Thorn Crown und die astralen Formen sind noch nicht eingebaut (keine Anweisung dazu).
+- **Musik:** Abhören und Freigabe; Wechsel auf einen Taktpunkt; Menü- und Bossmusik in derselben Richtung.
+- **Talentvorschau:** eigene Animationen je großem Knoten statt der gezeichneten Schleife.
+- **Fundorte:** Zahl und Art je Level, endgültige Grafik.
+- **Schwächerer Start:** vorerst so lassen (Nutzer 29.11.).
 
 **Nach dem Auftrag „Spielgefühl, Aufräumen, neue Charaktermodelle“ (28.11.), zu entscheiden vom Nutzer:**
 - ~~**Neue Figuren:** Animationen fehlen~~ erledigt 29.11. (alle Animationen eingebaut, acht Richtungen, alte Figuren entfernt).
