@@ -28,18 +28,15 @@ function fx_flash_k() {return light_flash_reduced() ? .35 : 1;}
 /// Colour grading and lens per level. lift/gain are colour tints of shadows and highlights; ambient_k scales the
 /// ambient light (the overbright light model needs a darker base so light sources can stand out).
 function fx_level_profile() {
-    static forest={lift:[.008,.014,.026],gamma:[1,1,1],gain:[1.06,1.01,.90],sat:1.12,contrast:1.06,vig:.26,vig_r:.55,
-        bloom:{thr:.7,knee:.2,gain:1.1,near:.85,wide:.35},dof:{band:.33,ramp:.14,k:.55},ambient_k:.94,tint_shadow:make_color_rgb(40,62,84)};
-    static swamp={lift:[.008,.022,.018],gamma:[1,1.02,1],gain:[.96,1.04,.95],sat:.98,contrast:1.06,vig:.28,vig_r:.55,
-        bloom:{thr:.68,knee:.2,gain:1.1,near:.85,wide:.4},dof:{band:.33,ramp:.14,k:.55},ambient_k:.92,tint_shadow:make_color_rgb(30,70,60)};
-    static ashfrost={lift:[.012,.018,.032],gamma:[1,1,1.02],gain:[1.03,1.0,1.04],sat:.92,contrast:1.06,vig:.27,vig_r:.55,
-        bloom:{thr:.7,knee:.2,gain:1.1,near:.85,wide:.4},dof:{band:.33,ramp:.14,k:.55},ambient_k:.92,tint_shadow:make_color_rgb(50,60,90)};
+    // Forest (the only level). Darker and harder since 29.11.2026 (user order with the concept boards of Codex): deeper
+    // blacks, more contrast, less ambient light, a stronger glow, so boss and ability effects outshine the world. The
+    // light around the player (atmosphere_draw) keeps figures, paths and room to dodge readable. Before: lift
+    // .008/.014/.026, contrast 1.06, vig .26, bloom thr .7 gain 1.1, ambient_k .94.
+    static forest={lift:[.003,.006,.013],gamma:[1,1,1],gain:[1.06,1.01,.90],sat:1.14,contrast:1.2,vig:.31,vig_r:.55,
+        bloom:{thr:.64,knee:.2,gain:1.36,near:.9,wide:.42},dof:{band:.33,ramp:.14,k:.55},ambient_k:.8,tint_shadow:make_color_rgb(34,54,78)};
     static neutral={lift:[0,0,0],gamma:[1,1,1],gain:[1,1,1],sat:1,contrast:1,vig:.3,vig_r:.5,
         bloom:{thr:.7,knee:.2,gain:1,near:.8,wide:.4},dof:{band:.3,ramp:.2,k:0},ambient_k:1,tint_shadow:c_black};
-    if(room==Room1)return forest;
-    if(!variable_global_exists("selected_level"))return neutral;
-    var id_=level_def().id;
-    return id_=="swamp" ? swamp : (id_=="ashfrost" ? ashfrost : forest);
+    return room==Room1 ? forest : neutral;
 }
 /// Soft round sprite (radial gradient) for heat masks and haze; created once.
 function fx_soft_sprite() {

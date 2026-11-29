@@ -72,7 +72,7 @@ function atmosphere_draw() {
     var lift=light_flash_lift(),amb=merge_color(weather_ambient(),lift.col,clamp(lift.k,0,.85)),ak=LIGHT_SCALE*(lift.k>0 ? lerp(fx_level_profile().ambient_k,1,clamp(lift.k,0,1)) : fx_level_profile().ambient_k);
     draw_clear(make_color_rgb(color_get_red(amb)*ak,color_get_green(amb)*ak,color_get_blue(amb)*ak));
     global.light_metrics.sources=0;gpu_set_blendmode(bm_add);
-    atmosphere_source(ObjectPlayer.x,ObjectPlayer.y-18,180,make_color_rgb(167,181,183),0.60,r);
+    atmosphere_source(ObjectPlayer.x,ObjectPlayer.y-18,210,make_color_rgb(172,186,188),0.72,r); // a little wider and brighter since the world is darker (29.11.2026): the figure and the ground around it stay readable
     if(room==Room1)master_scenery_lights(r);
     equipment_lights(r);spell_vfx_lights(r);fx_attacks_lights(r);fx_world_lights(r);hz_pre_lights(r);atmos_lights(r);
     for(var i=0;i<array_length(global.light_pulses);i++) {
