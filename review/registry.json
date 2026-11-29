@@ -831,14 +831,22 @@
         ],
         "invulnerable": true
       },
-      "revision": 1,
+      "revision": 2,
       "status": "withdrawn",
       "created": "2026-11-26",
       "approved_at": null,
+      "revisions": [
+        {
+          "revision": 1,
+          "status": "withdrawn",
+          "until": "2026-11-29T13:36:56",
+          "reason": "29.11.: Reiter Ausruestung im Stil von Codex neu gezeichnet (Plaetze in der Mitte, Rucksack 18 Plaetze rechts, Werte unter dem Portraet, Tooltip am Mauszeiger); Bedienung unveraendert"
+        }
+      ],
       "withdrawn": {
-        "at": "2026-11-27T06:42:00",
+        "at": "2026-11-29T13:36:56",
         "by": "agent",
-        "reason": "Nutzerauftrag 27.11.: offene Liste geleert; Inhalte beurteilt der Agent nach dem Design-Kanon (technische QA und visual-qa wie bisher)",
+        "reason": "Neue Revision ohne Pruefwunsch des Nutzers: 29.11.: Reiter Ausruestung im Stil von Codex neu gezeichnet (Plaetze in der Mitte, Rucksack 18 Plaetze rechts, Werte unter dem Portraet, Tooltip am Mauszeiger); Bedienung unveraendert",
         "meaning": "zurueckgezogen, vom Agenten nach Design-Kanon entschieden (keine persoenliche Freigabe)"
       }
     },

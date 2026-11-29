@@ -2,6 +2,7 @@ fg_audio_tick(max(0,delta_time/1000000));
 boss_test_pending_start();
 boss_test_tick(max(0,delta_time/1000000));review_tick(max(0,delta_time/1000000));
 particle_cull_step(); // particles far outside the view sleep until the view comes near (combat_feedback)
+if(world_map_step()) return; // Tab: world map, pauses the run (scripts/world_map)
 if(talent_menu_step()) return; // character screen (talents + equipment) owns the frame while open
 /// Step Event for ObjectController
 
@@ -25,7 +26,7 @@ if (!global.levelup_active && !global.chest_collected) {
 }
 
 // Keep player/camera/GUI instances alive. Simulation is guarded, not deactivated.
-if(global.game_paused && !global.game_over && !global.normal_pause_active && !global.levelup_active && !global.chest_collected) global.normal_pause_active=true;
+if(global.game_paused && !global.game_over && !global.normal_pause_active && !global.levelup_active && !global.chest_collected && !world_map_active()) global.normal_pause_active=true;
 // === PAUSE & ZAUBERAUSWAHL ===
 if (global.game_paused) {
     if (variable_global_exists("game_over") && global.game_over) {
@@ -122,7 +123,7 @@ if(global.game_paused || global.game_over) return;
 hud_step(simulation_dt);element_step(simulation_dt);
 effects_step();
 feedback_step(simulation_dt);weather_step(simulation_dt);
-spell_v2_step(simulation_dt);equipment_step(simulation_dt);spell_vfx_step(simulation_dt);
+spell_v2_step(simulation_dt);equipment_step(simulation_dt);run_progress_step(simulation_dt);spell_vfx_step(simulation_dt);
 fxp_step(simulation_dt);atmos_step(simulation_dt);fx_step(simulation_dt);fx_attacks_step(simulation_dt);fx_char_step(simulation_dt);fx_world_step(simulation_dt);fx_spells_step(simulation_dt); // graphics overhaul: particles, atmosphere, post events (visual only)
 class_effects_step(simulation_dt);
 chain_visual_step(simulation_dt);

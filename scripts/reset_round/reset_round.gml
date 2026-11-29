@@ -4,7 +4,8 @@ function reset_round()
     if (!variable_global_exists("selected_character")) global.selected_character = "Sword";
     if (!variable_global_exists("selected_level")) global.selected_level = 0;
     global.start_choice_pending=false;
-    run_stats_reset();
+    run_stats_reset();run_progress_reset(); // run totals, places and goals of the run
+    global.world_map_open=false;
     global.run_token=variable_global_exists("run_token") ? global.run_token+1 : 1;
     global.magnet_sequence=0;global.magnet_metrics={activations:0,collision_activations:0,swept_activations:0,marked:0,collected:0,xp:0};
     global.run_kills=0;global.run_boss_kills=0;global.progression_samples=[];global.progression_sample_index=0;

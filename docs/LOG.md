@@ -4,6 +4,12 @@ updated: 2026-11-29
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-11-29 · Claude · Menü von Codex, Auto-Hit-Pfad, Zauber-Spezialisierung, Fundorte und Weltkarte
+- Neu: Skripte `menu_v3` (Stil, Reiter Status, Ausrüstung, Zauber, Optionen), `talent_v3` (Talentfeld, Detailkarte, Ring), `spell_spec` (Element-Spezialisierung), `run_progress` (Laufstatistik, Fundorte, Nebel, Ziele), `world_map` (Tab); Notiz [[Weltkarte & Laufziele]]; Entwürfe `FirstGame_ArtPack/ui/menu_style_tests_2026-11/`.
+- Geändert: `talents` (Auto-Hit-Knoten `*_hit2-4`, `weapon_hits_unlocked`, `talent_area`, Kerne hängen an Glied 4, `s_whirl` und alte Karten-UI entfernt), `class_weapons`, `master_combat`, `pause_tabs`, `gameplay`, `gameplay_polish`, `equipment` (Rucksack 18), `equipment_ui`, `spell`, `elements`, `run_spell_stats`, `survivor_balance` (`elite_force`), `reset_round`, `spell_ui_v2`, `ObjectController` Step/Draw; Tests `feature_harness`, `review_harness`; `telemetry_injections.py` (Anker), `ide_folders.py`.
+- Tests: Feature 600, Regression 820, Boss 199, Klassen 151, Sichtprüfung 23, Welt 89, Review 23, docs, anchors, static PASS; Level im ersten Lauf 199/201 (Konstrukt Aschenfrost), Wiederholung 201 PASS. perf und Simulationen NOT RUN.
+- Doku: Progression & Builds (neuer Abschnitt, Oberfläche), Visuelles Leitbild 2, UI, Talente, Zauber & Passiva, Klassen & Startwaffen, Ausrüstung, Elemente, Tests & QA, Index, DECISIONS, Roadmap 6, Bugs & Ideen, AGENTS.md. Review: `ui.inventory` per `bump` (zurückgezogen). Kein Push.
+
 ### 2026-11-29 · Claude · Boss-Figuren von Codex, Drache grün
 - Neu: 184 Sprites `spr_boss_<fire|ice|behemoth>_<aktion>_<richtung>` über `tests/tools/bosses/import_boss_models.py`; `tests/tools/bosses/recolor_dragon.py` (in `build_dragon_parts.py` eingehängt), 159 Bilder `spr_drg_*` grün.
 - Geändert: `boss_encounters_v2` (`bv2_actor_animation`, `bv2_actor_draw`, `bv2_facing_angle`, `bv2_spore_animation`, Hand und Maul richtungsabhängig; Rig entfernt), `boss_framework_v2` (Verfügbarkeit), `build_minibosses.py` (eigenes `load`), `import_boss_v2_art.py` (nur noch Effekte), `art_paths.py`, `ide_folders.py`.

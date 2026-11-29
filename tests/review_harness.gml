@@ -43,7 +43,7 @@ function rv_result() {
 function rv_row_of(_id) {var r = review_center_rows(); for (var i = 0; i < array_length(r); i++) if (!r[i].header && r[i].entry.id == _id) return i; return -1;}
 function rv_label_index(_pred) {var l = round_menu_labels(); for (var i = 0; i < array_length(l); i++) if (_pred(l[i])) return i; return -1;}
 /// Click the centre of pause-list row _i (same geometry as round_menu_step).
-function rv_click_pause_row(_i) {var ui = pause_geometry(); global.rv_gx = ui.x + ui.w * .5; global.rv_gy = ui.y + _i * pause_row_pitch(array_length(round_menu_labels())) + ui.h * .5; global.rv_click = true;}
+function rv_click_pause_row(_i) {var r = pause_button_rect(_i, array_length(round_menu_labels())); global.rv_gx = r.x + r.w * .5; global.rv_gy = r.y + r.h * .5; global.rv_click = true;}
 function rv_approvals_in_file() {var t = review_read_text(REVIEW_APPROVAL_FILE); if (t == "") return []; try {return json_parse(t).approvals;} catch (_e) {return [];}}
 
 function rv_menu_tick() {

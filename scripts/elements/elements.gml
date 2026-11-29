@@ -153,7 +153,7 @@ function element_boss_burst(_b) {
 /// Pickup: permanent stock, run counter, first discovery.
 function element_collect(_c) {
     var s=element_state(),i=clamp(_c.element,0,ELEMENT_COUNT-1),v=max(0,_c.elem_value);
-    s.total[i]+=v;s.run[i]+=v;s.pulse[i]=1;s.dirty=true;
+    s.total[i]+=v;s.run[i]+=v;s.pulse[i]=1;s.dirty=true;run_totals().particles+=v;
     if(!s.seen[i]){s.seen[i]=true;feedback_toast_add("Neues Element entdeckt: "+element_name(i),element_color(i,1));}
 }
 function element_stock(_i) {return element_state().total[clamp(_i,0,ELEMENT_COUNT-1)];}

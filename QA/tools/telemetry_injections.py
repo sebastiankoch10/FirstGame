@@ -27,8 +27,8 @@ def apply_injections(code, path):
     elif p.endswith("scripts/cast_spell/cast_spell.gml"):
         code = _replace(code, 'p.slow_time=round(d.slow_time*pl.status_factor*spell_cold_duration_factor());}', 'p.slow_time=round(d.slow_time*pl.status_factor*spell_cold_duration_factor());}\n            qa_projectile_spawn(p,sid);')
     elif p.endswith("scripts/run_spell_stats/run_spell_stats.gml"):
-        code = _replace(code, 'function run_stats_cast(_sid) {run_stats_get(_sid).casts++;}', 'function run_stats_cast(_sid) {run_stats_get(_sid).casts++;qa_cast(_sid);}')
-        code = _replace(code, 'function run_stats_heal(_sid,_amount) {if(_amount>0)run_stats_get(_sid).healing+=_amount;}', 'function run_stats_heal(_sid,_amount) {if(_amount>0){run_stats_get(_sid).healing+=_amount;qa_heal(_sid,_amount);}}')
+        code = _replace(code, 'function run_stats_cast(_sid) {run_stats_get(_sid).casts++;run_totals().casts++;}', 'function run_stats_cast(_sid) {run_stats_get(_sid).casts++;run_totals().casts++;qa_cast(_sid);}')
+        code = _replace(code, 'function run_stats_heal(_sid,_amount) {if(_amount>0){run_stats_get(_sid).healing+=_amount;run_totals().healing+=_amount;}}', 'function run_stats_heal(_sid,_amount) {if(_amount>0){run_stats_get(_sid).healing+=_amount;run_totals().healing+=_amount;qa_heal(_sid,_amount);}}')
     elif p.endswith("scripts/class_weapons/class_weapons.gml"):
         code = _replace(code, 'kind:_kind,x:_x,y:_y,sx:_sx', 'kind:_kind,qa_weapon_stage:ObjectPlayer.class_combo_index,x:_x,y:_y,sx:_sx')
         code = _replace(code, 'function class_weapon_area(_x,_y,_radius,_damage)', 'function class_weapon_area(_x,_y,_radius,_damage,_stage=0)')

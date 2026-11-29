@@ -65,7 +65,8 @@ function ft_controller_tick() {
             ft_check(!talent_invest(gated) && talent_rank(gated)==0,"locked talent "+gated+" cannot be bought early");
             ft_check(talent_invest(own) && talent_rank(own)==1 && global.talent_points==2,"invest "+own+" rank 1");
             ft_check(talent_invest(own) && talent_rank(own)==2,"invest "+own+" rank 2");
-            ft_check(talent_requirements_met(gated),"requirement of "+gated+" fulfilled after 2 ranks");
+            var hp_pre=cls=="Mage" ? "m" : (cls=="Ranger" ? "r" : "s");for(var hk=2;hk<=4;hk++)global.talent_ranks[$ hp_pre+"_hit"+string(hk)]=1;talent_rebuild_cache(); // the finisher talents need the auto-hit path (29.11.)
+            ft_check(talent_requirements_met(gated),"requirement of "+gated+" fulfilled after 2 ranks and the auto-hit path");
             ft_check(talent_invest(gated) && talent_rank(gated)==1 && global.talent_points==0,"invest gated talent "+gated);
             ft_check(!talent_invest("g_vigor"),"no investment without points");
             talent_grant(3);
@@ -206,41 +207,56 @@ function ft_controller_tick() {
             global.ft_stage=7;global.ft_frame=0;break;
         case 7:
             if(global.ft_frame==2) {
-                ft_check(global.talent_menu_active && global.game_paused && global.normal_pause_active && pause_tab_get()==1,"T opens the pause menu on the talent tab and pauses");
-                var rl=round_menu_labels();ft_check(array_length(rl)==5 && rl[0]=="Weiter" && rl[1]=="Neues Spiel","the action column has no separate entry for talents any more ("+string(array_length(rl))+" entries)");
-                var TL=pause_tabs_layout(),PG=pause_geometry();ft_check(PG.w<=200 && TL.ax>=PG.x+PG.w && TL.aw>=display_get_gui_width()*.75,"narrow action column, the tabs own the rest of the screen (column "+string(PG.w)+" px, area "+string(TL.aw)+" px)");
+                ft_check(global.talent_menu_active && global.game_paused && global.normal_pause_active && pause_tab_get()==PAUSE_TAB_TALENTS,"T opens the pause menu on the talent tab and pauses");
+                var rl=round_menu_labels();ft_check(array_length(rl)==5 && rl[0]=="Weiter" && rl[1]=="Neues Spiel","five actions, no separate entry for talents ("+string(array_length(rl))+" entries)");
+                var TL=pause_tabs_layout(),b0=pause_button_rect(0,5),b4=pause_button_rect(4,5);
+                ft_check(array_length(pause_tab_names())==5 && pause_tab_names()[0]=="Status" && pause_tab_names()[3]=="Talente" && b0.y>TL.ay+TL.ah && b4.x>b0.x && TL.aw>=display_get_gui_width()*.85,"five tabs over the full width, the actions in a bar below the content");
             }
             if(global.ft_frame==4) {
                 var L=talent_menu_layout(),node=talent_find("g_scav"),p=talent_node_pos(L,node);
                 global.ft_mx=p.x;global.ft_my=p.y;global.ft_before=talent_rank("g_scav");
+                // every node of the class lies inside the field (no dragging any more)
+                var nodes=tv3_nodes(L),inside=true;for(var k=0;k<array_length(nodes);k++)if(nodes[k].x<L.fx+8 || nodes[k].x>L.fx+L.fw-8 || nodes[k].y<L.fy+8 || nodes[k].y>L.fy+L.fh-8)inside=false;
+                ft_check(inside && array_length(nodes)>=20,"all "+string(array_length(nodes))+" talent orbs lie inside the field");
             }
             if(global.ft_frame==6)global.ft_mouse_press=mb_left;
-            if(global.ft_frame==9)ft_check(talent_rank("g_scav")==global.ft_before+1,"mouse click on a node invests a point");
-            // the talent map is larger than its tab and is dragged with the mouse on free space
-            if(global.ft_frame==10){var TL=pause_tabs_layout(),L=talent_menu_layout(),pn=talent_map_pan();
-                ft_check(L.map_w>TL.aw && L.map_h>TL.ah,"the talent map is larger than its tab ("+string(L.map_w)+"x"+string(L.map_h)+" in "+string(TL.aw)+"x"+string(TL.ah)+")");
-                global.ft_mx=TL.ax-pn.x+L.map_w*.5;global.ft_my=TL.ay+300;global.ft_pan=[pn.x,pn.y];}
-            if(global.ft_frame==11){global.ft_mouse_press=mb_left;global.ft_mouse_hold=mb_left;}
-            if(global.ft_frame==12){global.ft_mouse_hold=mb_left;global.ft_mx-=40;global.ft_my-=80;}
-            if(global.ft_frame==13){global.ft_mouse_hold=-1;var pn=talent_map_pan();
-                ft_check(abs(pn.x-global.ft_pan[0]-40)<1 && abs(pn.y-global.ft_pan[1]-80)<1,"dragging free space moves the map with the mouse (by "+string(pn.x-global.ft_pan[0])+","+string(pn.y-global.ft_pan[1])+")");
-                var L=talent_menu_layout(),np=talent_node_pos(L,talent_find("g_scav"));global.ft_node_y=np.y;}
-            if(global.ft_frame==14){var pn=talent_map_pan();pn.y=99999;var L=talent_menu_layout();ft_check(talent_map_pan().y==L.map_h-L.ah,"the map stops at its border");pn=talent_map_pan();pn.x=-1;pn.y=0;
-                var node=talent_find("g_scav"),p=talent_node_pos(talent_menu_layout(),node);global.ft_mx=p.x;global.ft_my=p.y;}
-            if(global.ft_frame==16)global.ft_shot="character-"+cls;
-            if(global.ft_frame==17){pause_tab_set(2);var L=talent_menu_layout(),G=equipment_panel_geometry(L),r=equipment_bag_rect(G,0);global.ft_mx=r.x+5;global.ft_my=r.y+5;
-                ft_check(pause_tab_get()==2 && L.eq_x>0 && L.g_x<-9000,"the equipment tab shows the equipment and no talent nodes");}
-            if(global.ft_frame==19)global.ft_shot="equipment-tab-"+cls;
-            if(global.ft_frame==20){pause_tab_set(0);global.ft_mx=-100;global.ft_my=-100;ft_check(!global.talent_menu_active || pause_tab_get()==0,"the overview tab opens");}
-            if(global.ft_frame==21)global.ft_shot="pause-overview-"+cls;
-            if(global.ft_frame==22){global.ft_press_key=vk_escape;}
-            if(global.ft_frame==26){ft_check(!global.talent_menu_active && !global.game_paused,"Escape closes the menu and resumes");global.ft_stage=30;global.ft_frame=0;}
+            if(global.ft_frame==8){ft_check(tv3_state().sel=="g_scav" && talent_rank("g_scav")==global.ft_before,"a click on an orb selects it and buys nothing");var b=tv3_button_rect(talent_menu_layout());global.ft_mx=b.x+b.w/2;global.ft_my=b.y+b.h/2;}
+            if(global.ft_frame==10)global.ft_mouse_press=mb_left;
+            if(global.ft_frame==12)ft_check(talent_rank("g_scav")==global.ft_before+1,"the button of the detail card invests a point");
+            // the element ring of the weapon core: reached after the auto-hit path, opened with a click, closed with Escape
+            if(global.ft_frame==13){var pre=talent_class_key()=="Mage" ? "m" : (talent_class_key()=="Ranger" ? "r" : "s");global.ft_saved_ranks=json_stringify(global.talent_ranks);
+                for(var k=2;k<=4;k++)global.talent_ranks[$ pre+"_hit"+string(k)]=1;talent_rebuild_cache();
+                var core=talent_core_id(),p=talent_node_pos(talent_menu_layout(),{id:core});global.ft_mx=p.x;global.ft_my=p.y;}
+            if(global.ft_frame==15)global.ft_mouse_press=mb_left;
+            if(global.ft_frame==17){ft_check(tv3_state().radial==talent_core_id(),"a click on the reached element node opens the element ring");global.ft_shot="talents-ring-"+cls;}
+            if(global.ft_frame==19)global.ft_press_key=vk_escape;
+            if(global.ft_frame==21){ft_check(tv3_state().radial=="" && global.game_paused,"Escape closes the element ring first, the menu stays open");
+                global.talent_ranks=json_parse(global.ft_saved_ranks);talent_rebuild_cache();var p=talent_node_pos(talent_menu_layout(),talent_find("g_scav"));global.ft_mx=p.x;global.ft_my=p.y;}
+            if(global.ft_frame==23)global.ft_shot="talents-"+cls;
+            if(global.ft_frame==25){pause_tab_set(PAUSE_TAB_EQUIPMENT);var L=talent_menu_layout(),G=equipment_panel_geometry(L),r=equipment_bag_rect(G,0);global.ft_mx=r.x+5;global.ft_my=r.y+5;
+                var r5=equipment_slot_rect(G,5),rb=equipment_bag_rect(G,equipment_config().backpack_size-1);
+                ft_check(pause_tab_get()==PAUSE_TAB_EQUIPMENT && r5.x+r5.w<L.bag_x && rb.x+rb.w<=L.bag_x+L.bag_w && rb.y+rb.h<=L.ay+L.ah,"equipment tab: slots in the middle, the inventory grid fits its card");}
+            if(global.ft_frame==27)global.ft_shot="equipment-tab-"+cls;
+            if(global.ft_frame==29){global.run_progress_force=true;run_progress_reset();run_progress_place();var rp=run_progress();for(var k=0;k<array_length(rp.explored) div 3;k++)rp.explored[k]=true;
+                run_totals().spell_damage=1234;run_totals().auto_damage=5678;pause_tab_set(PAUSE_TAB_STATUS);global.ft_mx=-100;global.ft_my=-100;
+                ft_check(pause_tab_get()==PAUSE_TAB_STATUS && run_progress_total_damage()==6912 && array_length(rp.goals)==2,"status tab: run totals and two optional goals");}
+            if(global.ft_frame==31)global.ft_shot="pause-status-"+cls;
+            if(global.ft_frame==33){pause_tab_set(PAUSE_TAB_SPELLS);global.mv3_spell_sel=0;}
+            if(global.ft_frame==35)global.ft_shot="pause-spells-"+cls;
+            if(global.ft_frame==37)pause_tab_set(PAUSE_TAB_OPTIONS);
+            if(global.ft_frame==39){global.ft_shot="pause-options-"+cls;ft_check(array_length(mv3_option_rows())==7,"options tab lists the seven settings");}
+            if(global.ft_frame==41){global.ft_press_key=vk_escape;}
+            if(global.ft_frame==45){ft_check(!global.talent_menu_active && !global.game_paused,"Escape closes the menu and resumes");global.ft_press_key=vk_tab;}
+            if(global.ft_frame==47)ft_check(world_map_active() && global.game_paused && !global.normal_pause_active,"Tab opens the world map and pauses the run (no pause menu)");
+            if(global.ft_frame==49)global.ft_shot="world-map-"+cls;
+            if(global.ft_frame==51)global.ft_press_key=vk_tab;
+            if(global.ft_frame==53){ft_check(!world_map_active() && !global.game_paused,"Tab closes the world map and resumes");global.run_progress_force=false;run_progress_reset();global.ft_stage=30;global.ft_frame=0;}
             break;
         case 30: // inventory: drag and drop, swap, invalid slot, cancel, right-click unequip, full backpack, Shift comparison
             var L=talent_menu_layout(),G=equipment_panel_geometry(L),f=global.ft_frame;
             var at=function(_r){global.ft_mx=_r.x+_r.w*.5;global.ft_my=_r.y+_r.h*.5;};
             if(f==1)global.ft_press_key=ord("T");
-            if(f==2){pause_tab_set(2);L=talent_menu_layout();G=equipment_panel_geometry(L);} // the inventory lives on the equipment tab
+            if(f==2){pause_tab_set(PAUSE_TAB_EQUIPMENT);L=talent_menu_layout();G=equipment_panel_geometry(L);} // the inventory lives on the equipment tab
             if(f==3) {
                 equipment_reset_run();
                 global.ft_inv={a:equipment_generate("chest",1,5),b:equipment_generate("chest",3,6),c:equipment_generate("head",2,5),d:equipment_generate("feet",1,5),w:equipment_generate("weapon",1,5)};
@@ -305,6 +321,7 @@ function ft_controller_tick() {
             break;
         case 8: // class mechanics with talents
             ft_clear();
+            {var hp_pre=cls=="Mage" ? "m" : (cls=="Ranger" ? "r" : "s");for(var hk=2;hk<=4;hk++)global.talent_ranks[$ hp_pre+"_hit"+string(hk)]=1;talent_rebuild_cache();} // full auto-hit sequence for the mechanics below
             if(cls=="Sword") {
                 var d=ft_spawn_dummy(pl.x+60,pl.y);
                 global.talent_ranks[$ "s_wave"]=2;talent_rebuild_cache();
@@ -440,6 +457,41 @@ function ft_controller_tick() {
             ft_check(pl.weapon_element==2 && arced==2 && far.hp==far.max_hp,"lightning core: a hit arcs to exactly two nearby enemies ("+string(arced)+")");
             ft_check(d1.shock_time>0,"lightning core: targets are shocked");
             talent_big_set_active(core,-1);es.owned={};es.active={};apply_passives(pl);ft_clear();
+            // --- auto-hit path (order 29.11.): hit 1 free, hits 2-4 bought, then the element node
+            var pre=cls=="Mage" ? "m" : (cls=="Ranger" ? "r" : "s"),keep_ranks=json_stringify(global.talent_ranks);
+            global.talent_ranks={};talent_rebuild_cache();
+            ft_check(weapon_hits_unlocked()==1 && !talent_big_reached(core),"a new run plays auto-hit 1 only, the element node is closed");
+            ft_check(talent_block_reason(pre+"_hit3")!="" && talent_requirements_met(pre+"_hit2"),"the hits are bought in order (hit 3 needs hit 2)");
+            global.talent_ranks[$ pre+"_hit2"]=1;talent_rebuild_cache();ft_check(weapon_hits_unlocked()==2,"hit 2 bought: two auto hits");
+            global.talent_ranks[$ pre+"_hit3"]=1;global.talent_ranks[$ pre+"_hit4"]=1;talent_rebuild_cache();
+            ft_check(weapon_hits_unlocked()==4 && talent_big_reached(core),"all four hits: the element node opens");
+            global.spell_legacy_mode=true;global.talent_ranks={};talent_rebuild_cache();ft_check(weapon_hits_unlocked()==4,"legacy mode of the old suites keeps the full sequence");global.spell_legacy_mode=false;
+            ft_check(class_weapon_step(3,1)==1 && class_weapon_step(3,2)==3 && class_weapon_step(9,2)==1 && class_weapon_step(12,3)==1 && class_weapon_step(12,4)==12 || cls=="Mage","ranger: locked volley, fan and hail steps shoot a single arrow");
+            global.talent_ranks=json_parse(keep_ranks);talent_rebuild_cache();apply_passives(pl);
+            // --- spell specialisation (order 29.11.): learned spell, found element, particles; burns on hit
+            var keep_active=global.active_spells;global.active_spells=[{id:SPELL.FIREBALL,level:3}];
+            es.seen[0]=false;es.total[0]=SPELL_SPEC_COST*2;
+            ft_check(spell_spec_block_reason(SPELL.FIREBALL,0)=="Element noch nicht gefunden","an unfound element cannot be chosen");
+            es.seen[0]=true;
+            ft_check(spell_spec_block_reason(SPELL.ICEBALL,0)!="","only learned spells can be specialised");
+            ft_check(spell_spec_buy(SPELL.FIREBALL,0) && es.total[0]==SPELL_SPEC_COST && spell_spec_active(SPELL.FIREBALL)==0,"specialising costs "+string(SPELL_SPEC_COST)+" particles and is active at once");
+            var sm=instance_create_layer(pl.x+400,pl.y,"Instances",ObjectMonster);sm.hp=5000;sm.max_hp=5000;sm.burn_time=0;
+            apply_attack_damage(sm,100,pl,SPELL.FIREBALL);
+            ft_check(sm.burn_time>0 && sm.burn_spell_id==SPELL.FIREBALL,"a hit of the fire-specialised spell ignites the target");
+            spell_spec_set_active(SPELL.FIREBALL,-1);sm.burn_time=0;apply_attack_damage(sm,100,pl,SPELL.FIREBALL);
+            ft_check(sm.burn_time==0,"switched off: the spell hits without its element");
+            with(sm)instance_destroy();es.owned={};es.active={};global.active_spells=keep_active;
+            // --- run totals (status page, world map)
+            run_progress_reset();var tt=run_totals();
+            run_stats_damage(0,40);run_stats_damage(SPELL.FIREBALL,25);run_stats_damage(0,5,false);run_stats_heal(SPELL.FIREBALL,7);run_stats_cast(SPELL.FIREBALL);
+            ft_check(tt.auto_damage==45 && tt.auto_hits==1 && tt.spell_damage==25 && tt.healing==7 && tt.casts==1,"run totals split auto and spell damage, count hits, heals and triggers");
+            ft_check(!run_progress_enabled(),"places and goals stay off in test builds unless a test switches them on");
+            global.run_progress_force=true;run_progress_reset();run_progress_place();var rp=run_progress(),ok=array_length(rp.pois)==4,far=true;
+            for(var k=0;k<array_length(rp.pois);k++){if(point_distance(rp.pois[k].x,rp.pois[k].y,pl.x,pl.y)<run_progress_config().start_gap)far=false;for(var q=k+1;q<array_length(rp.pois);q++)if(point_distance(rp.pois[k].x,rp.pois[k].y,rp.pois[q].x,rp.pois[q].y)<run_progress_config().gap)far=false;}
+            ft_check(ok && far && array_length(rp.goals)==2,"two chests, a ruin and an elite guard lie away from the start and from each other; two goals");
+            var first=json_stringify(rp.pois),seed=rp.seed;run_progress_reset();global.run_progress.seed=seed;global.run_progress.rng=seed;run_progress_place();
+            ft_check(json_stringify(run_progress().pois)==first,"the places follow the seed of the run");
+            global.run_progress_force=false;run_progress_reset();ft_clear();
             // --- movement talents (order 28.11.): jump distance, landing recovery, dodge distance
             var mcfg=movement_config(),step_of=function(_pl,_jump) {
                 _pl.motion_state=player_motion_state.grounded;_pl.dodge_timer=0;_pl.mobility_cooldown=0;_pl.dodge_cooldown=0;_pl.jump_time=0;_pl.boss_root_time=0;

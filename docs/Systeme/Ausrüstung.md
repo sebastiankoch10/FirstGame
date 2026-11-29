@@ -11,7 +11,7 @@ Start ohne Ausrüstung. Gegenstände fallen, werden durch Darüberlaufen aufgeno
 - `scripts/equipment/equipment.gml`:
   - Werte: `equipment_config`, Seltenheiten, Wertepools je Slot, `equipment_generate` (eigener RNG)
   - Drops: `equipment_boss_drop`, `equipment_enemy_drop`, `equipment_step`
-  - Darstellung: Rucksack-Panel und Tooltip im Reiter „Ausrüstung“, Bodenring, Einblendungen (`feedback_toast_*`)
+  - Darstellung (seit 29.11. Stil von Codex): Plätze und Rucksack mit 18 Plätzen (vorher 12) im Reiter „Ausrüstung“ (`equipment_panel_geometry`, `equipment_slot_rect`, `equipment_bag_rect`; gezeichnet in `mv3_equipment_draw`, [[UI, HUD & Menüs]]), Tooltip mit Vergleich am Mauszeiger (`scripts/equipment_ui`), Bodenring, Einblendungen (`feedback_toast_*`). Den Ringplatz aus den Entwürfen gibt es nicht.
 - Icons: `sprites/spr_eq_icons`, erzeugt mit `tests/tools/levels/equip_icons.py`.
 
 - Item-Icons je Klasse: `spr_item_icons_<swordsman|mage|ranger>` über `equipment_item_icon` und `equipment_item_tier` (Stufe 0–3 aus der Gegenstandsstufe). Am Charakter ist Ausrüstung seit 29.11. nicht zu sehen, auch die Waffe nicht ([[Charaktergrafik]]).

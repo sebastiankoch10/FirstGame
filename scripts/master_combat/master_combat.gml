@@ -7,7 +7,7 @@ function master_sword_start(_target) {
     // Talent "Sturmangriff": a chain started shortly after a dodge roll is empowered once.
     sword_charge_mult=1;
     if(variable_instance_exists(id,"sword_charge_until") && global.round_seconds<=sword_charge_until && talent_stat("sword_charge")>0){sword_charge_mult=1+talent_stat("sword_charge");sword_charge_until=-1;}
-    sword_whirl_chain=talent_stat("sword_whirl")>0 && global.sword_combo_metrics.chains mod 4==0;
+    sword_whirl_chain=weapon_hits_unlocked()>=4 && !(variable_global_exists("spell_legacy_mode") && global.spell_legacy_mode); // hit 4: the third hit turns into the whirl
     master_sword_step();
 }
 /// The chain is the attack timeline "sword_chain" on the owner's clock sword_combo_clock (cursor sword_combo_event).
@@ -18,6 +18,8 @@ function master_sword_step() {
         if(ev.ev=="end") {sword_combo_active=false;attack_timer=0;return;}
         if(ev.ev=="pose")continue;
         var stage=ev.stage;
+        // auto-hit path: the chain stops after the last unlocked hit (hit 4 is the whirl of the third)
+        if(stage>weapon_hits_unlocked()){sword_combo_active=false;attack_timer=0;return;}
         if(ev.ev=="windup") {
             var target=combat_nearest(id,150);
             if(instance_exists(target))sword_combo_direction=point_direction(x,y,target.x,target.y);

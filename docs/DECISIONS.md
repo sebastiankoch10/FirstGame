@@ -4,6 +4,15 @@ updated: 2026-11-29
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
+## Menü von Codex, Auto-Hit-Pfad, Fundorte (Nutzerauftrag 29.11.2026, dritter Teil)
+- **2026-11-29 · Menü im Stil von Codex, im Spiel gezeichnet (Nutzerauftrag; ersetzt die Aktionsspalte und die verschiebbare Talentkarte vom 28.11.).** Reiter Status, Ausrüstung, Zauber, Talente, Optionen, Knopfleiste unten; Weltkarte auf Tab statt als Reiter. Die Entwurfsbilder sind Beispiele: Werte und Texte der Bilder sind nicht übernommen.
+- **2026-11-29 · „Arkanes Wissen“ entfällt; Auto-Hit-Pfad „Hit 1 frei, 2–4 kaufen“ (Nutzerentscheidung).** Je ein Talentpunkt, nacheinander; Glied 4 öffnet den Elementarknoten (vorher hingen die Kerne an beliebigen Klassenknoten). „Klingensturm“ ist durch Glied 4 des Schwerts ersetzt.
+- **2026-11-29 · Partikel kaufen auch Zauber-Spezialisierungen (Nutzerauftrag über das Konzept von Codex; ergänzt die Regel „nur große Knoten“ vom 28.11.).** Wie bei den Kernen: einmal kaufen, dauerhaft besitzen, eine aktiv, Wechsel kostenlos. Je Zauber nur eine aktive Spezialisierung (Agent, bis der Nutzer entscheidet; im Konzept offen).
+- **2026-11-29 · Umfang „alles jetzt, mit Platzhaltern“ (Nutzerentscheidung):** Fundorte, Nebel und optionale Ziele je Run mit eigenem Startwert, ohne den globalen Zufall zu verändern (Agent; Grund: Bot-Simulationen und Tests bleiben vergleichbar). In Testkopien, Review-Szenarien und isolierten Bosstests aus.
+- **2026-11-29 · Talentfeld ohne Verschieben, Orbs automatisch im Raster je Bereich (Agent).** Grund: Die verschiebbare Karte versteckte Knoten; ein von Hand gesetztes Feld müsste bei jedem neuen Talent neu gelegt werden. Verbindungen nur innerhalb eines Bereichs, Voraussetzungen aus anderen Bereichen nennt die Karte.
+- **2026-11-29 · Talentvorschau im Spiel gezeichnet statt Video (Agent).** Grund: GameMaker spielt Videos nur bildschirmfüllend bzw. über eine eigene Schnittstelle; es gibt noch keine Aufnahmen je Talent. Eigene Animationen sind offen (Roadmap 6).
+- **2026-11-29 · Rucksack 18 statt 12 Plätze (Agent, Folge des neuen Layouts).** Das Inventar nutzt den frei gewordenen Platz wie im Entwurf; kein Kampfwert.
+
 ## Boss-Figuren von Codex (Nutzerauftrag 29.11.2026, zweiter Teil)
 - **2026-11-29 · Hexen und Behemoth: neue Figuren von Codex in acht Richtungen, alte Körper entfernt (Nutzerauftrag).** Minibosse behalten ihre Zwischengrafik (Nutzerentscheidung, keine Lieferung). Effekt-Sprites der Angriffe bleiben.
 - **2026-11-29 · Drache bleibt aus Teilen gebaut und wird grün (Nutzerentscheidung „Nur grün einfärben“).** Farbregel in `recolor_dragon.py`, angewendet beim Bau der Teile; Kopfdrehung und Maul-Anker bleiben.

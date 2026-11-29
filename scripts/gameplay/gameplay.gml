@@ -131,7 +131,7 @@ function player_receive_damage(_pl,_amount,_height="ground") {
     if(!variable_instance_exists(_pl,"hud_hp_trail")) _pl.hud_hp_trail=_pl.hp;
     _pl.hud_hp_trail=max(_pl.hud_hp_trail,_pl.hp);
     var hp_before=_pl.hp,taken=pv3_absorb(_pl,_amount*(1-_pl.damage_reduction)); // shields (passives 302 / 303) take what armour let through
-    _pl.hp=max(0,_pl.hp-taken);pv3_after_damage(_pl);
+    _pl.hp=max(0,_pl.hp-taken);pv3_after_damage(_pl);if(taken>0)run_totals().hits_taken++;
     run_stats_get(SPELL.SHIELD).blocked+=max(0,min(hp_before,_amount)-(hp_before-_pl.hp));
     if(_pl.armor_flat>0 || _pl.damage_reduction>0)fx_ward_flash(_pl);
     _pl.last_damage_taken=hp_before-_pl.hp;_pl.health_visible_time=3;
@@ -308,8 +308,8 @@ function round_menu_activate(_choice) {
     if (action=="Weiter") {
         instance_activate_all(); global.game_paused=false; global.normal_pause_active=false; global.pause_initialized=false;
         if (instance_exists(ObjectPlayer)) ObjectPlayer.mouse_move_armed=false; ObjectPlayer.menu_input_guard=1;
-    } else if (action=="Einstellungen") {global.settings_active=true; global._pause_index=0;}
-    else if (string_pos("Talente",action)==1) pause_tab_set(1); // review list: jump to the talent tab
+    } else if (action=="Einstellungen") pause_tab_set(PAUSE_TAB_OPTIONS); // settings are the options tab since 29.11.
+    else if (string_pos("Talente",action)==1) pause_tab_set(PAUSE_TAB_TALENTS); // review list: jump to the talent tab
     else if (action=="Neustart" || action=="Neues Spiel") {fg_sfx("game_start"); instance_activate_all(); reset_round(); room_restart();}
     else if(action=="Beenden") game_end();
     else round_end_to_title();
@@ -324,41 +324,42 @@ function round_menu_step() {
     review_pause_tick();
     if(review_feedback_active()){review_feedback_step();return;} // verdict dialog owns keyboard and mouse while open
     var previous_index=global._pause_index;
-    var labels=round_menu_labels(), count=array_length(labels), pausing=!global.game_over && !global.settings_active, ui=pausing ? pause_geometry() : menu_geometry(count), pitch=pausing ? pause_row_pitch(count) : 62;
+    var labels=round_menu_labels(), count=array_length(labels), pausing=!global.game_over && !global.settings_active;
     if (keyboard_check_pressed(vk_up)) global._pause_index=(global._pause_index+count-1) mod count;
     if (keyboard_check_pressed(vk_down)) global._pause_index=(global._pause_index+1) mod count;
     var hover=-1, mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0);
-    for(var i=0;i<count;i++) if(point_in_rectangle(mx,my,ui.x,ui.y+i*pitch,ui.x+ui.w,ui.y+i*pitch+ui.h)) hover=i;
+    for(var i=0;i<count;i++){var r=pause_button_rect(i,count);if(point_in_rectangle(mx,my,r.x,r.y,r.x+r.w,r.y+r.h)) hover=i;}
     if (hover>=0) global._pause_index=hover;
-    if (pausing) pause_tabs_step(); // tab bar and the open tab (overview, talents, equipment)
+    if (pausing) pause_tabs_step(); // tab bar and the open tab
     fg_audio_hover(previous_index,global._pause_index);
-    if (keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space) || (mouse_check_button_pressed(mb_left) && hover>=0)) round_menu_activate(global._pause_index);
+    var keys=keyboard_check_pressed(vk_enter) || (keyboard_check_pressed(vk_space) && !(pausing && pause_tab_get()==PAUSE_TAB_TALENTS));
+    if (keys || (mouse_check_button_pressed(mb_left) && hover>=0)) round_menu_activate(global._pause_index);
 }
 function round_menu_draw() {
-    var inventory=!global.game_over && !global.settings_active;
-    var labels=round_menu_labels(),ui=inventory ? pause_geometry() : menu_geometry(array_length(labels)),pitch=inventory ? pause_row_pitch(array_length(labels)) : 62;
-    draw_set_alpha(0.88);draw_set_color(make_color_rgb(8,12,21));
-    draw_rectangle(0,0,display_get_gui_width(),display_get_gui_height(),false);
-    draw_set_alpha(1);draw_set_color(make_color_rgb(239,211,158));draw_set_halign(inventory ? fa_left : fa_center);draw_set_valign(fa_top);
-    draw_text(inventory ? 18 : display_get_gui_width()/2,inventory ? 24 : ui.y-46,global.game_over ? (global.level_complete ? dwp_complete_title() : "GAME OVER") : (global.settings_active ? "EINSTELLUNGEN" : "PAUSE"));
-    if(global.game_over && global.level_complete)draw_text(display_get_gui_width()/2,ui.y-24,dwp_complete_summary());
-    for(var i=0;i<array_length(labels);i++) {
-        var yy=ui.y+i*pitch;
-        spell_ui_panel(ui.x,yy,ui.w,ui.h,i==global._pause_index);
-        draw_set_halign(fa_center);draw_set_valign(fa_middle);
-        var label=labels[i];
-        if(review_active() && review_is_approve_label(label)) {review_approve_button_draw(ui.x,yy,ui.w,ui.h,label,i==global._pause_index);continue;}
+    var pausing=!global.game_over && !global.settings_active,labels=round_menu_labels(),count=array_length(labels);
+    draw_set_alpha(0.82);draw_set_color(make_color_rgb(8,12,21));
+    draw_rectangle(0,0,display_get_gui_width(),display_get_gui_height(),false);draw_set_alpha(1);
+    if(pausing) pause_tabs_draw(); // frame, title, tabs and the open tab (scripts/pause_tabs, scripts/menu_v3)
+    else {
+        var ui=menu_geometry(count);draw_set_color(make_color_rgb(239,211,158));draw_set_halign(fa_center);draw_set_valign(fa_top);
+        draw_text(display_get_gui_width()/2,ui.y-46,global.game_over ? (global.level_complete ? dwp_complete_title() : "GAME OVER") : "EINSTELLUNGEN");
+        if(global.game_over && global.level_complete)draw_text(display_get_gui_width()/2,ui.y-24,dwp_complete_summary());
+    }
+    for(var i=0;i<count;i++) {
+        var r=pause_button_rect(i,count),label=labels[i],sel=i==global._pause_index;
+        if(review_active() && review_is_approve_label(label) && pausing) {review_approve_button_draw(r.x,r.y,r.w,r.h,label,sel);continue;}
         if(global.settings_active && i>=1 && i<=3) label+=fg_audio_volume_label(i);
         if(global.settings_active && i==4) label+=global.audio_background ? ": Ein" : ": Aus";
         if(global.settings_active && i==5) label+=vfx_quality_label();
         if(global.settings_active && i==6) label+=light_flash_label();
-        if(string_width(label)>ui.w-18) {
-            draw_set_valign(fa_top);draw_text_ext(ui.x+ui.w/2,yy+6,label,18,ui.w-18);
-        } else draw_text(ui.x+ui.w/2,yy+ui.h/2,label);
+        if(pausing && !review_active()) {mv3_button(r.x,r.y,r.w,r.h,pause_button_label(label),i==0 ? 2 : (sel ? 1 : 0),.95);continue;}
+        spell_ui_panel(r.x,r.y,r.w,r.h,sel);
+        draw_set_halign(fa_center);draw_set_valign(fa_middle);draw_set_color(c_white);
+        if(string_width(label)>r.w-18) {draw_set_valign(fa_top);draw_text_ext(r.x+r.w/2,r.y+6,label,18,r.w-18);}
+        else draw_text(r.x+r.w/2,r.y+r.h/2,label);
     }
     draw_set_halign(fa_left);draw_set_valign(fa_top);
-    if(inventory) pause_tabs_draw(); // tabs: overview (pause_inventory_draw), talents, equipment
-    if(inventory) review_pause_extra_draw();
+    if(pausing) review_pause_extra_draw();
     if(review_feedback_active()) review_feedback_draw();
 }
 

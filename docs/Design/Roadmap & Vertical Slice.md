@@ -137,7 +137,7 @@ Status: DESIGN (beschlossen) → PLANNED (vorgesehen) → IMPLEMENTED (umgesetzt
 |---|---|---|
 | S1 | Flüssiges Spiel: messen, Ursache, beheben | **Teilweise.** Gemessen: Die Überarbeitung hat nichts verlangsamt (Horde vorher 17,4 ms je Bild, danach 17,1 ms); die Bildtaktung ist in mittlerer Last in Ordnung (16,67 ms, Streuung 0,5 ms). Über dem Budget liegen Horde (150 Gegner) und Drachenkampf. Umgesetzt: schnellere Szenerie-Kollision der Gegner, günstigere Warnungen. Ziel „stabil 60 Bilder in der Horde“ ist nicht nachgewiesen; die Ursache des Ruckelns am Run-Start ist offen (siehe „Offene Fragen“). |
 | S2 | Aktive Fähigkeiten lösen automatisch aus | **TESTED** (Feature-Suite) |
-| S3 | Pausemenü mit Reitern (Übersicht, Talente als verschiebbare Karte, Ausrüstung); T öffnet den Talent-Reiter | **TESTED** (Feature-Suite, Bildschirmfotos). Titelmenü und Level-up-Auswahl im selben Stil: PLANNED |
+| S3 | Pausemenü mit Reitern (Übersicht, Talente als verschiebbare Karte, Ausrüstung); T öffnet den Talent-Reiter | **Ersetzt 29.11.** durch das Menü von Codex (siehe unten) |
 | S4 | Dauerhafte Lebensanzeige unten rechts mit Schilden | **IMPLEMENTED**, per Bildschirmfoto geprüft |
 | S5 | Trefferhöhen entfernt; Geschosse gegen den Körper, Flächen gegen die Füße; Schutz nur Rolle und Slide-Beginn | **TESTED** (Feature-, Boss-, Regressions- und Klassen-Suite) |
 | S6 | Warnung blass, Wirkung kräftig; Spiralpartikel um Strahlen; Feuerbogen mit längerer Warnung | **IMPLEMENTED**, per Aufnahme geprüft ([[Boss-Design]] B3) |
@@ -165,7 +165,24 @@ Status: DESIGN (beschlossen) → PLANNED (vorgesehen) → IMPLEMENTED (umgesetzt
 | C2 | „Modell: Neu / Alt“ in der Charakterauswahl | **Entfallen 29.11.** (Nutzerauftrag: alte Figuren entfernt; die Wahl ist mit ihnen weg) |
 | C3 | Technische Prüfung, Vergleich, Aufnahme | `import_character_models.py --check`: 0 Befunde; Kopfbreite aller Bilder im Median 1,00 des Standbilds; Suiten siehe [[LOG]] 29.11.; Aufnahme im Spiel gesichtet |
 
+### Menü von Codex, Auto-Hit-Pfad, Fundorte (Nutzerauftrag 29.11.2026, dritter Teil)
+| Schritt | Inhalt | Status |
+|---|---|---|
+| M1 | Pausemenü im Stil von Codex: Reiter Status, Ausrüstung, Zauber, Talente, Optionen, Knopfleiste unten | **TESTED** (Feature-Suite, Bildschirmfotos aller Reiter) |
+| M2 | Talentfeld mit Orbs in vier Bereichen, Detailkarte mit gezeichneter Vorschau, Ring der Elemente | **TESTED** (Feature-Suite: Orbs im Feld, Ring öffnet und schließt) |
+| M3 | Auto-Hit-Pfad: Hit 1 frei, 2–4 je 1 Punkt, danach der Elementarknoten | **TESTED** (Feature-Suite: Freischaltung, Reihenfolge, Altmodus); Kette mit weniger Gliedern im Spiel nicht gesichtet |
+| M4 | Zauber-Spezialisierung mit Partikeln (Feuer, Eis, Blitz) | **TESTED** (Feature-Suite: Regeln, Kosten, Brennen); Werte Platzhalter |
+| M5 | Fundorte, Nebel, zwei optionale Ziele je Run; Weltkarte auf Tab; Laufstatistik | **TESTED** teilweise (Platzierung, Startwert, Karte, Statistik); Entdecken und Zielbelohnung nicht automatisch geprüft |
+| M6 | Testmodus „Run ab Minute 24“ | bestand schon (Testmodus, Modus „Run ab Minute X“, Startminute 24 voreingestellt); Fundorte und Ziele laufen dort mit |
+
 ### Offene Fragen
+
+**Nach dem Auftrag „Menü von Codex“ (29.11.), zu entscheiden vom Nutzer:**
+- **Zauber-Spezialisierung:** eine aktive je Zauber (so umgesetzt) oder mehrere wirksame Varianten?
+- **Talentvorschau:** eigene Animationen oder Aufnahmen je Talent statt der gezeichneten Schleife?
+- **Ringplatz** aus den Entwürfen: als siebten Ausrüstungsplatz einführen?
+- **Fundorte:** Zahl und Art je Level, eigene Grafik für Ruinen und Wächter, Belohnungen; alle Zahlen sind Platzhalter.
+- **Schwächerer Start:** Mit nur einem Glied der Kette beginnt jede Klasse schwächer als bisher. Ausgleichen (z. B. erster Talentpunkt früher) oder so lassen?
 
 **Nach dem Auftrag „Spielgefühl, Aufräumen, neue Charaktermodelle“ (28.11.), zu entscheiden vom Nutzer:**
 - ~~**Neue Figuren:** Animationen fehlen~~ erledigt 29.11. (alle Animationen eingebaut, acht Richtungen, alte Figuren entfernt).
@@ -181,6 +198,6 @@ Status: DESIGN (beschlossen) → PLANNED (vorgesehen) → IMPLEMENTED (umgesetzt
 - **Fähigkeiten der Bosse bei fester Reihenfolge:** Im Wald zeigt der Behemoth immer nur die Fähigkeiten 1–3, die Hexen 1–6. Vorschlag: Jeder Boss zieht seine 3 bzw. 6 je Run zufällig aus seinen neun. Nicht beantwortet, daher unverändert.
 - **Berührung normaler Gegner im Sprung:** bleibt vorerst ohne Schaden (Agent). Soll auch sie immer treffen?
 - **Ruckeln am Run-Start:** Messungen zeigen dort keine Last und saubere Bildtaktung. Mögliche Ursachen außerhalb des gemessenen Bereichs: Bildschirme mit 120 und 144 Hz bei 60 Bildern des Spiels, Bildausgabe über einen USB-Adapter (DisplayLink), ruckartige Kamera durch ganze Pixelschritte. Dafür braucht es die Beobachtung des Nutzers (wo, wann, auf welchem Bildschirm).
-- **Titelmenü und Level-up-Auswahl** im Stil des neuen Pausemenüs: später (Lesart der Antwort des Nutzers).
+- **Titelmenü und Level-up-Auswahl** im Stil des neuen Pausemenüs (seit 29.11. Stil von Codex): später (Lesart der Antwort des Nutzers).
 - **Zusammenlegen von `dragon_encounter` und `boss_encounters_v2`:** Der Drache hat weiter einen eigenen Ablauf (eigene Zustände, Körperteile, Rotation als Namen statt Nummern). Daten und Doku sind angeglichen; ein gemeinsamer Ablauf wäre ein eigener Umbau.
 Siehe „Offene Fragen“ und „Vorschläge des Agenten“ in [[Progression & Builds]]; dazu: Identität und eigene Grafik der Minibosse (Roadmap 9), abschnittsweise Welterweiterung über den festen Raum hinaus ([[Kampf & Begegnungen]] 10, PLANNED).

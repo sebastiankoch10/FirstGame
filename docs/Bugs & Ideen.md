@@ -23,8 +23,14 @@ Nur Notizen, **nichts davon wurde behoben**. Gefunden beim Lesen von Code und Do
   - Eisbahnen der Hexen nutzen die allgemeine Flächendarstellung; die Feuerbahnen haben das Flammenbild des Drachen. Ein eigenes Eisbild fehlt.
   - Bots weichen Bossflächen nur noch mit der Rolle aus (1,5 s Abklingzeit); vor neuen Simulationen die Ausweichlogik in `QA/tools/native_mc_harness.gml` prüfen.
   - Die Szenariotexte der zurückgezogenen Review-Einträge nennen weiter „T“ als eigenen Bildschirm und teils das Überspringen von Bodenattacken.
-  - Talentkarte: nur verschieben, kein Zoom; Titelmenü, Level-up-Auswahl und Testmenü haben noch den alten Stil.
-  - `ObjectController/Draw_73` ruft am Ende `ui_modal_draw()` zusätzlich in Weltkoordinaten auf (Altbestand): Das Menü wird dort ein zweites Mal gezeichnet, sichtbar nur nahe der linken oberen Raumecke.
+  - Titelmenü, Level-up-Auswahl und Testmenü haben noch den alten Stil (das Pausemenü seit 29.11. den Stil von Codex).
+- **Menü von Codex 29.11., offen** ([[Roadmap & Vertical Slice]] 6):
+  - Talentfeld wird automatisch gelegt; bei vielen neuen Knoten in einem Bereich werden die Abstände eng (Reihenhöhe höchstens 56 px, Spaltenbreite höchstens 74 px).
+  - Talentvorschau ist eine gezeichnete Schleife je Knotenart, keine eigene Animation je Talent; Talent-Icons sind weiter Zauber-Icons.
+  - Fundorte und Ziele sind in allen Leveln gleich aufgebaut; Ruinen nur als gezeichnete Bodenmarke; Entdecken und Zielbelohnung sind nicht automatisch getestet.
+  - Ein Run startet mit nur einem Glied der Angriffskette und ist dadurch anfangs schwächer; ungetestet im Spiel (Balancing nur auf Auftrag).
+  - Die Bots (`talent_bot_invest`) kaufen zuerst den Auto-Hit-Pfad; Simulationen kennen Spezialisierung, Fundorte und Ziele noch nicht.
+  - Level-Suite 29.11.: Im ersten Lauf stand das Konstrukt in Aschenfrost 90 Bilder fast still („chases the player (149.67)“, „lands a telegraphed hit (0)“); die Wiederholung bestand 201/201. Vermutlich Kulisse (`scenery_resolve`) am Startpunkt `pl.x+150`; nicht weiter untersucht.
 - **Gameplay-Überarbeitung 28.11., offen** ([[Roadmap & Vertical Slice]] 6):
   - Ü7 umgesetzt, aber unbalanciert: Werte der sechs aktiven Fähigkeiten, der sechs Passiva und des Stufenwachstums sind erste Schätzungen aus `QA/V3_SIMULATION_REPORT.md` (alte Bot-Läufe), nicht simuliert und nicht gespielt.
   - Altmodus `global.spell_legacy_mode`: `regression` und `classes` laufen weiter mit 18 + 18 Fähigkeiten und sechs automatischen Plätzen. Zum Balancing gehört, diese Suiten und die Bots (`QA/tools/native_mc_harness.gml`: wirken automatisch, kennen Pool und Passiva nur über das Angebot) auf das neue System umzustellen und den Altmodus danach zu entfernen.

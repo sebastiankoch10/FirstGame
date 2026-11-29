@@ -7,8 +7,10 @@ function run_stats_get(_sid) {
     return variable_struct_get(global.run_spell_stats,key);
 }
 function run_stats_damage(_sid,_amount,_hit=true) {
-    if(_sid<=0 || _amount<=0) return;
+    if(_amount<=0) return;
+    run_progress_damage(_sid,_amount,_hit); // run totals (status page, world map): spell or auto damage
+    if(_sid<=0) return;
     var s=run_stats_get(_sid);s.damage+=_amount;if(_hit)s.hits++;
 }
-function run_stats_heal(_sid,_amount) {if(_amount>0)run_stats_get(_sid).healing+=_amount;}
-function run_stats_cast(_sid) {run_stats_get(_sid).casts++;}
+function run_stats_heal(_sid,_amount) {if(_amount>0){run_stats_get(_sid).healing+=_amount;run_totals().healing+=_amount;}}
+function run_stats_cast(_sid) {run_stats_get(_sid).casts++;run_totals().casts++;}

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"run_progress",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"run_progress",
+  "parent":{
+    "name":"Kern_und_Spieler",
+    "path":"folders/Skripte/Kern_und_Spieler.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

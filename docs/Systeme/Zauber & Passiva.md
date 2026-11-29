@@ -1,6 +1,6 @@
 ---
 tags: [system, zauber]
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 # Zauber & Passiva
 
@@ -56,6 +56,7 @@ updated: 2026-11-28
   | Hirschgeist | Begleiter, Sturmlauf alle 7,0 → 4,6 s durch die Gegner (Schaden, 1,5 s Verlangsamung) |
   | Lichtfee | Begleiterin, heilt alle 9,0 → 5,8 s 6 → 22 Leben; bei vollem Leben schießt sie |
 
+- **Element-Spezialisierung (seit 29.11.,** `scripts/spell_spec`**):** ein gelernter Zauber (`spell_learned`: in einem der sechs Plätze) nimmt ein gefundenes Element an. Kauf einmalig mit 300 Partikeln des Elements (`SPELL_SPEC_COST`, `spell_spec_buy`, `spell_spec_block_reason`), Besitz dauerhaft im Elementzustand (`spell.<id>.<element>`, [[Elemente]]), je Zauber eine aktive Version, Wechsel kostenlos (`spell_spec_set_active`, −1 = aus). Wirkung bei jedem Treffer des Zaubers (`spell_spec_hit` aus `apply_attack_damage`): Feuer Brennen, Eis Verlangsamen, Blitz Überspringen mit Schock (`spell_spec_effects`, Platzhalterwerte). Oberfläche: Reiter Zauber ([[UI, HUD & Menüs]]).
 - **Stufenwachstum** (`level_growth` in `scripts/apply_passives`): je Stufe +0,15 Power, +1,2 Leben, +0,3 % Waffentempo; ersetzt den Durchschnitt der alten Werte-Passiva und steht im Level-up-Bildschirm.
 - **Altmodus** (`global.spell_legacy_mode`, `spell_legacy()`): 18 + 18 Fähigkeiten, je 6 automatische Plätze, alte XP-Kurve, kein Stufenwachstum. Nur für die alten Suiten `regression` und `classes` ([[Tests & QA]]).
 

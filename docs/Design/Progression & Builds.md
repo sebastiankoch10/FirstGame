@@ -51,7 +51,7 @@ Alle Teile hängen zusammen: Gegner zerfallen zu Elementarpartikeln → Partikel
 **DESIGN (beschlossen)**
 - **Elementarpartikel ersetzen die Münzen vollständig.** Es gibt nur ein Pickup.
   - Jeder Partikel gibt Erfahrung wie bisher die Münze **und** zählt dauerhaft für sein Element (Nutzerentscheidung 28.11.; Grund: Die Münze war nie eine Währung, sondern die XP des Runs).
-  - Die Elementarzähler sind **keine allgemeine Währung:** Sie schalten ausschließlich Elementarversionen großer Knoten frei, nie kleine Knoten oder gewöhnliche Upgrades.
+  - Die Elementarzähler sind **keine allgemeine Währung:** Sie schalten ausschließlich Elementarversionen großer Knoten und (seit 29.11.) Element-Spezialisierungen gelernter Zauber frei, nie kleine Knoten oder gewöhnliche Upgrades.
   - Zähler und freigeschaltete Versionen bleiben dauerhaft erhalten, auch nach Tod, Neustart und Aktwechsel.
 - **Elemente:** Feuer, Eis, Blitz, Wind, Erde, Licht, Dunkelheit. Jedes hat eigene Farbe, Partikeloptik und Einsammelanimation ([[Fähigkeiten, VFX & Audio]] 6).
   - Je Akt ein bis drei dominante Elemente, andere selten; besondere Gegner und Bosse liefern gezielte Elemente. Neue Elemente kommen schrittweise, alle bleiben langfristig erreichbar.
@@ -110,6 +110,35 @@ Alle Teile hängen zusammen: Gegner zerfallen zu Elementarpartikeln → Partikel
 - Kosten der Elementarversionen und Tempo der dauerhaften Progression (neue Designwerte, ungetestet).
 - Zuordnung der Elemente zu künftigen Akten.
 
+## Auto-Hit-Pfad, Zauber-Spezialisierung, Fundorte und Ziele (Nutzerauftrag 29.11.2026)
+
+Auftrag: das Menü von Codex umsetzen (`FirstGame_ArtPack/ui/menu_style_tests_2026-11/KONZEPT.md`; die Bilder sind nur Beispiele). „Arkanes Wissen“ aus den Entwürfen ist ein Relikt der alten Passiva und entfällt; an seine Stelle tritt ein Talentpfad, der die Auto-Hits freischaltet. Umfang „alles jetzt, mit Platzhaltern“ (Nutzerentscheidung).
+
+**DESIGN (beschlossen)**
+- **Auto-Hit-Pfad (Nutzerentscheidung „Hit 1 frei, 2–4 kaufen“):** Jede Klasse beginnt mit dem ersten Glied ihrer Angriffskette. Glied 2, 3 und 4 sind drei kleine Knoten mit je 1 Talentpunkt, nacheinander. Erst mit Glied 4 öffnet sich der große Elementarknoten der Klasse; die Elementarversion verändert dann die ganze Kette.
+  - Namen: Schwert „Zweiter Hieb“, „Dritter Hieb“, „Rundumhieb“; Magierin „Sternensichel“, „Glyphenkreis“, „Sternenorb“; Waldläufer „Dreierschuss“, „Fuenferfaecher“, „Pfeilhagel“. Große Knoten: Elementarklinge, Elementarstab, Elementarsehne.
+  - Kleine Knoten, die ein Glied verstärken, setzen dieses Glied voraus (z. B. „Wellenfinale“ setzt „Dritter Hieb“ voraus).
+- **Zauber-Spezialisierung:** Nur ein gelernter Zauber (in einem der sechs Plätze) kann ein Element annehmen. Ablauf: Zauber wählen, über einen Elementkristall fahren (Vorschau, Kosten, vorhandene Partikel), dann ausdrücklich bestätigen; Überfahren kauft nichts. Die Version wird einmal mit Partikeln ihres Elements gekauft, bleibt dauerhaft, je Zauber ist eine aktiv, der Wechsel ist kostenlos. Nicht gefundene Elemente bleiben farblose Kristalle mit Fragezeichen.
+  - Damit schalten Elementarpartikel **große Knoten und Zauber-Spezialisierungen** frei, weiterhin nie kleine Knoten oder gewöhnliche Upgrades (ergänzt die Regel oben).
+- **Fundorte und optionale Ziele je Run:** Bei jedem Run werden aus einem Startwert Fundorte gesetzt (Truhen, Ruinen, Elitewächter), die erst beim Näherkommen auf der Karte erscheinen. Der Nebel der Karte lichtet sich, wo der Spieler war. Zwei optionale Ziele je Run (aus Wächter, Truhe, Ruine, Gegnerzahl, Partikelzahl) geben bei Erfüllung einen Talentpunkt.
+- **Weltkarte statt Reiter:** Tab öffnet und schließt die Karte (pausiert); Esc schließt sie auch. Sie zeigt Gelände, Nebel, gefundene Orte, das nächste Ziel des Weltverlaufs und die Laufstatistik.
+- **Pausenmenü (Codex-Stil „helle Elfenbeinkarten im dunkelblauen Rahmen“):** Reiter Status, Ausrüstung, Zauber, Talente, Optionen in dieser Reihenfolge; die Aktionsknöpfe liegen in einer Leiste am unteren Rand. Status zeigt die Laufübersicht (Gesamtschaden mit Zauber- und Autoschaden, Monster, Zauberauslösungen, Auto-Hits, Heilung, Ziele) und keine Zauberlisten.
+- **Talentfeld:** leere Orbs in vier Bereichen um den Helden (Kampf, Magie, Bewegung, Überleben); das Symbol erscheint erst bei Auswahl. Die Detailkarte zeigt Wirkung, Rang, fehlende Voraussetzungen und eine dauerhaft laufende Vorschau; darunter „Talentpunkte“ und „Kosten“. Ein großer Knoten öffnet einen Ring mit den gefundenen Elementen; der Kauf zeigt Partikel und Kosten des gewählten Elements.
+
+**Platzhalterwerte (neu, ungetestet, kein Balancing)**
+- Zauber-Spezialisierung 300 Partikel des Elements; Wirkung: Feuer Brennen 3 s mit 15 %, Eis Verlangsamen 2 s auf 60 % (Bosse 85 %), Blitz Überspringen 140 px mit 40 % und Schock 1,2 s.
+- Fundorte: 2 Truhen, 1 Ruine (Erkunden 1,5 s im Radius 95, 8 Partikel), 1 Elitewächter (5-fache Lebenspunkte, 3 Begleiter); Abstand zum Start 700 px, untereinander 600 px; sichtbar ab 380 px, Nebel lichtet sich im Radius 520 px.
+- Ziele: 2 je Run, je 1 Talentpunkt; Gegnerziel 400, Partikelziel 300.
+- Der Start mit nur einem Glied der Kette ist schwächer als bisher; die drei Punkte bis Glied 4 fehlen anderen Knoten.
+
+**IMPLEMENTED (29.11., Ist in [[Talente]], [[Zauber & Passiva]], [[Weltkarte & Laufziele]], [[UI, HUD & Menüs]])**
+- Alles oben Genannte mit den Platzhalterwerten. Die Vorschau der Detailkarte ist im Spiel gezeichnet (kein Video). Fundorte und Ziele laufen in normalen Runs und im Testmodus „Run ab Minute X“, nicht in Review-Szenarien, isolierten Bosstests und Testkopien.
+
+**Offene Fragen**
+- Trägt ein Zauber nur eine Spezialisierung gleichzeitig (so umgesetzt) oder sammelt er mehrere wirksame Varianten?
+- Eigene Vorschau-Animationen oder Videos je Talent; Ringplatz in der Ausrüstung (in den Entwürfen, im Spiel nicht vorhanden).
+- Zahlen aller Platzhalter, Zahl und Art der Fundorte je Level, Belohnungen der Ruinen.
+
 ## Talentbäume und Ausrüstung (Stand 24.11.2026, Pflege laufend)
 
 ### Herkunft der Regeln (wichtig)
@@ -155,21 +184,10 @@ Alle Zahlenwerte sind **neue, bewusst moderate Designwerte**. Sie sind nicht dur
 
 ### Oberfläche
 
-**Charakterbildschirm:** Taste **T** während des Spiels oder im Pausenmenü „Talente & Ausrüstung“. Das Spiel pausiert. Schließen mit T, Esc oder dem Knopf.
-- **Links Ausrüstung**, Mitte der Allgemein-Baum, rechts der Baum der eigenen Klasse. Fremde Klassenbäume werden nicht angezeigt.
-- **Knotenzustände:**
-  - gesperrt: dunkel, mit Schloss
-  - verfügbar: goldener pulsierender Rahmen
-  - investiert: Rahmen in Klassenfarbe
-  - maximal: hell, mit Schein
-- **Darstellung:**
-  - Meistertalente (zwei Voraussetzungen) sind Rauten.
-  - Rangpunkte stehen unter dem Knoten.
-  - Verbindungslinien leuchten, sobald die Voraussetzung erfüllt ist.
-- **Tooltip:**
-  - Name, Rang x/max, aktuelle und nächste Wirkung
-  - Voraussetzungen mit [x]/[ ]
-  - der Grund, warum nicht investiert werden kann
+**Seit 29.11. (Menü von Codex):** Escape öffnet das Pausenmenü mit den Reitern Status, Ausrüstung, Zauber, Talente, Optionen; Taste **T** öffnet es direkt im Reiter Talente, Tab die Weltkarte. Das Spiel pausiert. Ablauf und Gestaltung: Abschnitt „Auto-Hit-Pfad, Zauber-Spezialisierung, Fundorte und Ziele“ oben und [[UI, HUD & Menüs]].
+- **Knotenzustände:** gesperrt (dunkler Orb), verfügbar (Goldrand), investiert (Klassenfarbe), große Knoten größer und in der Farbe der aktiven Version.
+- **Verbindungen** nur innerhalb eines Bereichs; Voraussetzungen aus anderen Bereichen nennt die Detailkarte („Braucht: …“).
+- **Detailkarte:** Name, Wirkung, Rang x/max, fehlende Voraussetzungen, laufende Vorschau, Talentpunkte und Kosten; der Knopf nennt den Grund, wenn nicht gekauft werden kann.
 - **HUD:**
   - „Talentpunkte: N [T]“ neben der Stufe
   - Einblendung „+1 Talentpunkt (Stufe 8) – [T]“

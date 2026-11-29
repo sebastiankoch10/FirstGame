@@ -23,13 +23,22 @@ function class_weapon_auto_step() {
     }
     if(weapon_cooldown>0)return;
     var target=combat_nearest(id,weapon.range*(variable_instance_exists(id,"weapon_range_mult") ? weapon_range_mult : 1));if(!instance_exists(target))return;
-    class_combo_index=(class_combo_index mod (global.selected_character=="Mage" ? 4 : 12))+1;
+    // Mage: the sequence runs through the unlocked hits only; Ranger: locked volley / hail steps shoot one arrow.
+    var hits=weapon_hits_unlocked();
+    class_combo_index=(class_combo_index mod (global.selected_character=="Mage" ? hits : 12))+1;
+    var step=class_weapon_step(class_combo_index,hits);
     class_target=target;class_target_x=target.x;class_target_y=target.y-10;
     attack_direction=point_direction(x,y-10,class_target_x,class_target_y);
-    var tl=class_weapon_timeline(class_combo_index),wind=tl.events[0];
+    var tl=class_weapon_timeline(step),wind=tl.events[0];
     attack_stage=wind.stage;attack_duration=wind.dur;
-    attack_timer=attack_duration;class_pending=class_combo_index;class_release=atl_time(tl,"release");
+    attack_timer=attack_duration;class_pending=step;class_release=atl_time(tl,"release");
     weapon_cooldown=max(12,ceil(weapon.cooldown/(1+weapon_haste)));
+}
+/// Step that plays for a position in the sequence: the Ranger's volley (3), fan (9) and hail (12) need hits 2, 3, 4.
+function class_weapon_step(_index,_hits) {
+    if(global.selected_character=="Mage")return _index;
+    if((_index==3 && _hits<2) || (_index==9 && _hits<3) || (_index==12 && _hits<4))return 1;
+    return _index;
 }
 /// Attack timeline of a combo step (attack_timeline.gml): Mage 1-4; Ranger 12 = finisher, 3 and 9 = heavy, else light.
 function class_weapon_timeline(_step) {

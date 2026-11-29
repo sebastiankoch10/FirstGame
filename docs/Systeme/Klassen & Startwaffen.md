@@ -1,6 +1,6 @@
 ---
 tags: [system, klassen]
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 # Klassen & Startwaffen
 
@@ -17,6 +17,7 @@ Drei Klassen mit eigener automatischer Startwaffe: Schwertmeister (`Sword`), Ark
   - Waldläufer-Kombo: 1,1,3,1,1,1,1,1,5,1,1,Hagel
   - Klasseneffekte (`class_effects_*`), seit 25.11. als Pixel-Komposite: `vfx_arc_sweep` (Bogen), `vfx_magic_circle` (Kreis), `vfx_star_orb` und `vfx_class_burst` (Sternenorb, Detonation), `vfx_arrow_fall`/`vfx_arrow_hit` (Hagel). `class_fx_sprite` wird von den Klassen nicht mehr benutzt.
   - Kombostufe → Zeitachse über `class_weapon_timeline` (Stufe, Körperdauer, Auslösezeitpunkt)
+- **Auto-Hit-Pfad (seit 29.11.):** Jede Klasse startet mit einem Glied; Glied 2–4 kommen aus Talentknoten ([[Talente]], `weapon_hits_unlocked`). Schwert: die Kette endet nach dem letzten freien Hieb, Glied 4 macht den dritten Hieb zum Rundumhieb (vorher Talent „Klingensturm“). Magierin: die Kombo durchläuft nur die freien Stufen (1 Projektil, 2 Bogen, 3 Kreis, 4 Sternenorb). Waldläufer: gesperrte Salve (Pfeil 3), Fächer (Pfeil 9) und Hagel (Pfeil 12) schießen einen einfachen Pfeil (`class_weapon_step`). Im Altmodus sind alle vier frei.
 - **Keine Waffenstufen (seit 28.11.):** Die Karten und `weapon_upgrade_*` sind entfernt, die Waffe bleibt auf dem Grundwert ([[Progression & Builds]]). `weapon_visual_tier` (`scripts/class_weapons`) liefert fest 1 und bleibt als Haken für einen neuen Waffenfortschritt; die Stufen 2 und 3 der Hieb- und Geschossbilder sind damit derzeit nicht erreichbar.
 - Projektile laufen über `ObjectLightningball` (Stab und Pfeil).
 

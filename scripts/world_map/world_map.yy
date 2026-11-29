@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"world_map",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"world_map",
+  "parent":{
+    "name":"Kern_und_Spieler",
+    "path":"folders/Skripte/Kern_und_Spieler.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

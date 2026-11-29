@@ -99,6 +99,7 @@ function format_round_time(_seconds) {
 function ui_modal_draw() {
  shader_reset();gpu_set_texfilter(false);gpu_set_blendmode(bm_normal);draw_set_alpha(1);draw_set_font(-1);draw_set_halign(fa_left);draw_set_valign(fa_top);
  if(!global.game_paused){feedback_toast_draw();return;}
+ if(world_map_active()){world_map_draw();return;} // Tab: world map (scripts/world_map)
  if(global.game_over || global.normal_pause_active){round_menu_draw();return;}
  if(global.chest_collected || global.levelup_active)spell_choices_draw();
 }
@@ -226,7 +227,6 @@ function pause_geometry() {
 /// Row pitch of the pause list: 62 px, compressed only when _count rows would reach the help lines at the bottom
 /// (review scenarios with both verdict rows). The normal pause menu keeps 62.
 function pause_row_pitch(_count) {var ui=pause_geometry(),bottom=display_get_gui_height()-80,base=review_active() ? 62 : 50;return (_count<2 || ui.y+(_count-1)*base+ui.h<=bottom) ? base : max(ui.h+4,floor((bottom-ui.h-ui.y)/(_count-1)));}
-function pause_inventory_draw(){spell_pause_draw();}
 
 function hud_minimap() {
     if(!global.minimap_visible || !instance_exists(ObjectPlayer)) return;

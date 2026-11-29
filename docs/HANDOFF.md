@@ -5,24 +5,26 @@ agent: Claude
 ---
 # Übergabe (wird nach jeder Aufgabe überschrieben, max. ~40 Zeilen)
 
-**Zuletzt dran:** Claude, 2026-11-29. Zwei Aufträge des Tages: (1) Spielerfiguren von Codex eingebaut, alte entfernt; (2) Boss-Figuren von Codex eingebaut, alte entfernt, Drache grün. Davor am 28.11. Ü1–Ü9, S1–S11, A1–C3. **Alles lokal committet, nichts gepusht** (Vorgabe des Nutzers vom 28.11.).
+**Zuletzt dran:** Claude, 2026-11-29. Drei Aufträge des Tages: (1) Spielerfiguren von Codex, (2) Boss-Figuren von Codex, Drache grün, (3) Menü von Codex mit Auto-Hit-Pfad, Zauber-Spezialisierung, Fundorten, Zielen und Weltkarte. **Alles lokal committet, nichts gepusht** (Vorgabe des Nutzers vom 28.11.).
 
 ## Stand
-- **Spielfiguren:** Entwürfe von Codex, alle Zustände in acht Richtungen (fünf gezeichnet, drei gespiegelt), Standhöhe 80 px ([[Charaktergrafik]]). Alte Figuren, Vorschau und Ausrüstungsebenen entfernt.
-- **Bosse ([[Bosse]]):**
-  - Feuerhexe, Eishexe, Sumpfbehemoth: Figuren von Codex in acht gezeichneten Richtungen, dem Spieler zugewandt; 184 Sprites `spr_boss_*`, Import `tests/tools/bosses/import_boss_models.py` (gleicht den Maßstab der Rohatlanten an). Alte Körper `spr_bv2_*`/`spr_bv2b_*` und ihr Rig entfernt; Angriffseffekte bleiben.
-  - Behemoth in ganzen Pixeln verdoppelt (Lieferung etwa 170 px, Spielgröße 340 px, Trefferflächen unverändert).
-  - Drache: Modell aus Teilen unverändert, grün nach Codex' Variante (`recolor_dragon.py`, im Teile-Bau eingehängt).
-  - Minibosse: weiter Golem-Zwischengrafik (Nutzerentscheidung).
-- **Tests 29.11. (nach dem Boss-Umbau):** Regression 820, Klassen 151 (beide Altmodus), Feature 543, Boss 199, Level 201, Welt 89, Review 23, Sichtprüfung 23, docs, anchors, static PASS. Boss-Aufnahmen (Hexen, Behemoth) gesichtet. Kein Spieltest in Echtzeit durch den Agenten; `perf` und Simulationen NOT RUN.
+- **Menü (Stil von Codex, `FirstGame_ArtPack/ui/menu_style_tests_2026-11/`):** Escape öffnet die Reiter Status, Ausrüstung, Zauber, Talente, Optionen mit Knopfleiste unten; T öffnet den Reiter Talente, Tab die Weltkarte ([[UI, HUD & Menüs]], [[Weltkarte & Laufziele]]).
+- **Auto-Hit-Pfad (Nutzerentscheidung „Hit 1 frei, 2–4 kaufen“):** je 1 Talentpunkt, nacheinander; Glied 4 öffnet den Elementarknoten. „Arkanes Wissen“ aus den Entwürfen gibt es nicht ([[Talente]], [[Klassen & Startwaffen]]).
+- **Zauber-Spezialisierung:** gelernte Zauber nehmen ein gefundenes Element an (300 Partikel, Platzhalter) ([[Zauber & Passiva]]).
+- **Fundorte und Ziele je Run:** 2 Truhen, 1 Ruine, 1 Elitewächter, Nebel, 2 optionale Ziele mit Talentpunkt; nicht in Review, Bosstest und Testkopien.
+- **Testmodus „Run ab Minute X“** gab es schon (Startminute 24 voreingestellt); Fundorte und Ziele laufen dort mit.
+- **Tests 29.11. (nach dem Menü-Umbau):** Feature 600, Regression 820, Boss 199, Klassen 151, Sichtprüfung 23, Welt 89, Review 23, docs, anchors, static PASS; Level 201 PASS in der Wiederholung (erster Lauf 2 FAIL am Konstrukt, [[Bugs & Ideen]]). Kein Spieltest in Echtzeit durch den Agenten; `perf` und Simulationen NOT RUN.
 
 ## Offen (nur zur Information, nicht ungefragt abarbeiten)
-- **Boss-Figuren:** Behemoth gröber als die Welt (2 × 2 Pixel); einzelne Richtungen weichen bis etwa 8 % in der Größe ab; Effekte teils in die Körper gemalt; Minibosse ohne eigene Figur ([[Roadmap & Vertical Slice]] 6, [[Bugs & Ideen]]).
-- **Spielfiguren:** Ausweichstufen nur im ArtPack (Mechanik offen); kein Waffenleuchten bis zu Griffpunkten für die neuen Figuren; Seitenlage von Ausweichen, Hechtsprung, Slide, Tod von Codex. Künstlerische Abnahme durch den Nutzer.
-- **Entscheidungen des Nutzers** (Roadmap 6): abgeschaltete 12 + 18 Fähigkeiten; alte Berichte; Waffenfortschritt; Karte „Build vollständig“; Fähigkeiten der Bosse bei fester Reihenfolge, Berührung im Sprung, Ruckeln am Run-Start, Titelmenü und Level-up-Auswahl im neuen Stil.
-- **Balancing (Ü10):** alle Zahlen der Aufträge vom 28.11. sind ungetestete Designwerte.
+- **Menü:** Fragen in [[Roadmap & Vertical Slice]] 6 (eine oder mehrere Spezialisierungen je Zauber, eigene Talentvorschau, Ringplatz, Fundorte je Level, schwächerer Start mit einem Glied). Titelmenü und Level-up-Auswahl im alten Stil. Entdecken der Orte und Zielbelohnung nicht automatisch getestet; Kette mit weniger Gliedern im Spiel nicht gesichtet.
+- **Boss-Figuren:** Behemoth gröber als die Welt (2 × 2 Pixel); Minibosse ohne eigene Figur ([[Bugs & Ideen]]).
+- **Spielfiguren:** Ausweichstufen nur im ArtPack; kein Waffenleuchten für die neuen Figuren. Künstlerische Abnahme durch den Nutzer.
+- **Entscheidungen des Nutzers** (Roadmap 6): abgeschaltete 12 + 18 Fähigkeiten; alte Berichte; Waffenfortschritt; Karte „Build vollständig“; Fähigkeiten der Bosse bei fester Reihenfolge, Berührung im Sprung, Ruckeln am Run-Start.
+- **Balancing (Ü10):** alle Zahlen der Aufträge vom 28. und 29.11. sind ungetestete Design- bzw. Platzhalterwerte.
+- Nicht von Claude: `FirstGame_ArtPack/audio/` (Musikentwurf, 289 MB) und `.cache/` liegen unversioniert im Projekt.
 
 ## Bekannte Bugs / Risiken
-- **GameMaker schreibt alte Fassungen zurück:** Ressourcen nur bei geschlossener IDE entfernen oder umbenennen (`resources.py`). Nach diesen Aufträgen beim Öffnen „Neu laden“ wählen, nicht speichern. Zeigt `git status` alte `spr_bv2b_*`-, `*v3`- oder `spr_eqv_*`-Ordner, mit `git checkout -- .` und `git clean -fd sprites objects` zurücksetzen.
-- GML: Instanz-IDs sind Referenzen; `pi`, `depth`, `x`, `y` sind vergeben (auch nicht als `var` in Testcode); ein `//` in einer Einzeilen-Anweisung schluckt den Rest. Nach jeder Änderung `compile_check.py`.
-- Python in Heredocs: `\1` in normalen Zeichenketten wird zum Steuerzeichen; solche Skripte als Datei schreiben. `qa.py` mit umgeleiteter Ausgabe braucht `PYTHONIOENCODING=utf-8`. `record_scene` nie parallel starten.
+- **GameMaker schreibt alte Fassungen zurück:** Ressourcen nur bei geschlossener IDE ändern. Nach diesem Auftrag beim Öffnen „Neu laden“ wählen, nicht speichern. Zeigt `git status` alte Ordner oder Skripte (`spell_pause_draw`, `talent_map_pan`), mit `git checkout -- .` zurücksetzen.
+- GML: `pi`, `depth`, `x`, `y`, `id` sind vergeben (auch nicht als `var`); ein `//` in einer Einzeilen-Anweisung schluckt den Rest. Nach jeder Änderung `compile_check.py`.
+- Telemetrie-Anker (`QA/tools/telemetry_injections.py`) nach Änderungen an `run_spell_stats` prüfen (Suite `anchors`).
+- Python in Heredocs: `\1` wird zum Steuerzeichen; Skripte als Datei schreiben. `qa.py` mit umgeleiteter Ausgabe braucht `PYTHONIOENCODING=utf-8`.

@@ -142,6 +142,12 @@ function elite_try_make(_e) {
     _e.elite_ability=(global.elite_counter div c.every) mod 2==0 ? "leap" : "toxic";
     _e.elite_timer=c.leap_cooldown*.5;_e.elite_leap=undefined;
 }
+/// Make _e an elite whatever the counter says (elite guard of the run, scripts/run_progress).
+function elite_force(_e) {
+    if(!instance_exists(_e))return;
+    var c=elite_config();_e.elite=true;_e.max_hp*=c.hp_mult;_e.hp=_e.max_hp;_e.damage*=c.damage_mult;_e.monster_scale*=c.scale_mult;
+    _e.elite_ability="leap";_e.elite_timer=c.leap_cooldown*.5;_e.elite_leap=undefined;
+}
 function elite_is(_e) {return variable_instance_exists(_e,"elite") && _e.elite;}
 function elite_owner() {return instance_exists(ObjectSpawner) ? instance_find(ObjectSpawner,0) : noone;}
 /// Returns true while the elite performs its leap (normal movement is suspended).

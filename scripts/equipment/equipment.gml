@@ -2,7 +2,7 @@
 /// are picked up by walking over them, auto-equip into empty slots, otherwise go to the backpack.
 /// Values are new design values (no earlier specification existed); see DEVELOPMENT_PROGRESS.md.
 function equipment_config() {
-    static cfg={enemy_drop_chance:.003,backpack_size:8,pickup_radius:34,max_world_drops:24,
+    static cfg={enemy_drop_chance:.003,backpack_size:18,pickup_radius:34,max_world_drops:24,
         ilvl_minutes:2.5,rarity_mult:[1,1.1,1.22,1.38],rarity_stats:[1,2,3,4]};
     return cfg;
 }
@@ -236,13 +236,15 @@ function feedback_toast_draw() {
 }
 
 // ---------------- Character screen panel ----------------
+/// Equipment tab (scripts/menu_v3): the six slot icons in two rows of three in the middle card, the backpack as a grid
+/// of six columns in the right card. Drag and drop and clicks use these rectangles (scripts/equipment_ui).
 function equipment_panel_geometry(_L) {
-    var cell=min(58,(_L.eq_w-36)/2*.42),x0=_L.eq_x+14,y0=_L.eq_y+44;
-    var slot_w=(_L.eq_w-40)/2,bag_cell=min(46,(_L.eq_w-28-3*6)/4),bag_y=y0+3*(cell+12)+30;
-    return {cell:cell,x0:x0,y0:y0,slot_w:slot_w,bag_cell:bag_cell,bag_y:bag_y,sum_y:bag_y+2*(bag_cell+6)+26};
+    var cell=min(72,(_L.eq_w-36-2*16)/3),x0=_L.eq_x+(_L.eq_w-(3*cell+2*16))/2,y0=_L.ay+104;
+    var bag_cell=min(64,(_L.bag_w-36-5*8)/6),bx0=_L.bag_x+18;
+    return {cell:cell,x0:x0,y0:y0,bag_cell:bag_cell,bx0:bx0,bag_y:_L.ay+56};
 }
-function equipment_slot_rect(_G,_i) {var col=_i mod 2,row=_i div 2;return {x:_G.x0+col*(_G.slot_w+12),y:_G.y0+row*(_G.cell+12),w:_G.slot_w,h:_G.cell};}
-function equipment_bag_rect(_G,_i) {var col=_i mod 4,row=_i div 4;return {x:_G.x0+col*(_G.bag_cell+6),y:_G.bag_y+row*(_G.bag_cell+6),w:_G.bag_cell,h:_G.bag_cell};}
+function equipment_slot_rect(_G,_i) {var col=_i mod 3,row=_i div 3;return {x:_G.x0+col*(_G.cell+16),y:_G.y0+row*(_G.cell+30),w:_G.cell,h:_G.cell};}
+function equipment_bag_rect(_G,_i) {var col=_i mod 6,row=_i div 6;return {x:_G.bx0+col*(_G.bag_cell+8),y:_G.bag_y+row*(_G.bag_cell+8),w:_G.bag_cell,h:_G.bag_cell};}
 function equipment_menu_step(_L,_mx,_my) {
     var G=equipment_panel_geometry(_L);global.equipment_hover=-1;
     for(var i=0;i<6;i++){var r=equipment_slot_rect(G,i);if(point_in_rectangle(_mx,_my,r.x,r.y,r.x+r.w,r.y+r.h))global.equipment_hover=i;}
@@ -271,34 +273,6 @@ function equipment_icon_draw(_item,_x,_y,_size,_alpha=1) {
     var ic=equipment_item_icon(_item),spr=ic.spr;
     if(sprite_exists(spr))draw_sprite_stretched_ext(spr,ic.frame,_x,_y,_size,_size,c_white,_alpha);
     else{draw_set_color(equipment_rarity_color(_item.rarity));draw_circle(_x+_size/2,_y+_size/2,_size*.3,false);}
-}
-function equipment_cell_draw(_r,_item,_hover,_empty_label) {
-    var col=is_struct(_item) ? equipment_rarity_color(_item.rarity) : make_color_rgb(58,68,82);
-    draw_set_color(make_color_rgb(14,19,28));draw_rectangle(_r.x,_r.y,_r.x+_r.w,_r.y+_r.h,false);
-    if(is_struct(_item)){gpu_set_blendmode(bm_add);draw_set_alpha(.10+(_item.rarity*.03));draw_set_color(col);draw_rectangle(_r.x+2,_r.y+2,_r.x+_r.w-2,_r.y+_r.h-2,false);gpu_set_blendmode(bm_normal);draw_set_alpha(1);}
-    draw_set_color(_hover ? c_white : col);draw_rectangle(_r.x,_r.y,_r.x+_r.w,_r.y+_r.h,true);
-    draw_set_color(make_color_rgb(36,44,56));draw_rectangle(_r.x+2,_r.y+2,_r.x+_r.w-2,_r.y+_r.h-2,true);
-    var isz=min(_r.h-8,40);
-    if(is_struct(_item))equipment_icon_draw(_item,_r.x+4,_r.y+(_r.h-isz)/2,isz);
-    if(_empty_label!="") {
-        draw_set_valign(fa_middle);
-        if(is_struct(_item)){draw_set_color(col);draw_text_ext_transformed(_r.x+isz+10,_r.y+_r.h/2,_item.name,16,(_r.w-isz-14)/.72,.72,.72,0);}
-        else{draw_set_color(make_color_rgb(96,108,122));draw_text_transformed(_r.x+10,_r.y+_r.h/2,_empty_label+": leer",.78,.78,0);}
-        draw_set_valign(fa_top);
-    }
-}
-function equipment_panel_draw(_L) {
-    var G=equipment_panel_geometry(_L),s=equipment_slots();
-    talent_frame_panel(_L.eq_x,_L.eq_y,_L.eq_w,_L.eq_h,make_color_rgb(150,176,198));
-    draw_set_halign(fa_center);draw_set_color(make_color_rgb(190,210,226));draw_text(_L.eq_x+_L.eq_w/2,_L.eq_y+12,"AUSRUESTUNG");draw_set_halign(fa_left);
-    for(var i=0;i<6;i++)equipment_cell_draw(equipment_slot_rect(G,i),global.equipment[$ s[i]],global.equipment_hover==i,equipment_slot_label(s[i]));
-    draw_set_color(make_color_rgb(150,166,182));draw_text(G.x0,G.bag_y-22,"RUCKSACK  "+string(array_length(global.equipment_backpack))+" / "+string(equipment_config().backpack_size));
-    for(var i=0;i<equipment_config().backpack_size;i++)equipment_cell_draw(equipment_bag_rect(G,i),i<array_length(global.equipment_backpack) ? global.equipment_backpack[i] : undefined,global.equipment_hover==100+i,"");
-    // totals
-    var keys=variable_struct_get_names(global.equipment_cache),yy=G.sum_y;
-    draw_set_color(make_color_rgb(150,166,182));draw_text(G.x0,yy,"BONI DER AUSRUESTUNG");yy+=22;
-    if(array_length(keys)==0){draw_set_color(make_color_rgb(96,108,122));draw_text_ext_transformed(G.x0,yy,"Keine Ausruestung angelegt. Bosse lassen garantiert Gegenstaende fallen, normale Gegner selten.",17,(_L.eq_w-30)/.78,.78,.78,0);}
-    else for(var k=0;k<array_length(keys) && yy<_L.eq_y+_L.eq_h-18;k++){draw_set_color(make_color_rgb(198,214,226));draw_text_transformed(G.x0,yy,equipment_stat_text(keys[k],global.equipment_cache[$ keys[k]]),.78,.78,0);yy+=17;}
 }
 function equipment_tooltip_draw(_L) {equipment_drag_draw(_L);equipment_tooltips_draw(_L);} // scripts/equipment_ui
 /// Ground ring in the colour of the best equipped rarity (thicker with more pieces, short sheen every few seconds),
