@@ -123,8 +123,14 @@ function bv2_encounter_add_line(_b,_kind,_x,_y,_ex,_ey,_width,_warning,_active,_
     if(is_struct(h))array_push(_b.v2_moving_lines,{hazard:h,mode:_mode});return h;
 }
 function bv2_twins_origin(_b,_ice=false) {
-    var actor=_ice && instance_exists(_b.v2_child) ? _b.v2_child : _b,hover=_ice ? _b.v2_other_hover : _b.v2_hover,face=_ice ? _b.v2_other_facing : _b.v2_facing;
-    return {x:actor.x+face*22,y:actor.y-hover-65};
+    var actor=_ice && instance_exists(_b.v2_child) ? _b.v2_child : _b,hover=_ice ? _b.v2_other_hover : _b.v2_hover,a=bv2_facing_angle(_b,_ice);
+    return {x:actor.x+lengthdir_x(22,a),y:actor.y-hover-60+lengthdir_y(8,a)}; // the hand with torch or staff
+}
+/// Angle the body faces (towards the player, snapped to the eight drawn directions); kept while the boss dies.
+function bv2_facing_angle(_b,_ice=false) {
+    var actor=_ice && instance_exists(_b.v2_child) ? _b.v2_child : _b,key=_ice ? "v2_other_dir" : "v2_dir";
+    if(_b.hp>0 && instance_exists(ObjectPlayer))variable_instance_set(_b,key,round(point_direction(actor.x,actor.y,ObjectPlayer.x,ObjectPlayer.y)/45)*45);
+    return variable_instance_exists(_b,key) ? variable_instance_get(_b,key) : (_b.v2_facing<0 ? 180 : 0);
 }
 function bv2_encounter_attack_begin(_b,_index) {
     if(!instance_exists(ObjectPlayer) || _b.hp<=0 || _index<1 || _index>_b.v2_unlocked || _index>9)return false;
@@ -290,7 +296,7 @@ function bv2_encounter_attack_begin(_b,_index) {
     }
     return true;
 }
-function bv2_behemoth_mouth(_b) {return {x:_b.x+_b.v2_facing*55,y:_b.y-180};}
+function bv2_behemoth_mouth(_b) {var a=bv2_facing_angle(_b);return {x:_b.x+lengthdir_x(70,a),y:_b.y-140+lengthdir_y(30,a)};} // mouth of the eight-direction body
 function bv2_encounter_release(_b) {
     var p=_b.v2_profile,damage=p.damage*_b.v2_scaling.damage,extra=max(0,floor(_b.v2_scaling.projectiles)),pl=ObjectPlayer;
     if(_b.v2_kind=="twins") {
@@ -378,18 +384,21 @@ function bv2_encounter_step(_b,_dt) {
     }
     _b.v2_move_speed=point_distance(_b.x,_b.y,_b.v2_last_x,_b.v2_last_y)/max(.001,_dt);_b.depth=-_b.y;_b.v2_last_x=_b.x;_b.v2_last_y=_b.y;
 }
+/// Action of the body and its progress: frame 0..3 (a one-shot spreads it over the frames of the action, a loop
+/// counts on). Sprites spr_boss_<fire|ice|behemoth>_<action>_<direction> (tests/tools/bosses/import_boss_models.py).
 function bv2_actor_animation(_b,_ice=false) {
-    var action=_b.v2_kind=="twins" ? "idle" : "idle",frame=floor(_b.v2_clock*5) mod 4;
-    if(_b.hp<=0){action="death";frame=min(3,floor(_b.v2_state_age*4));}
-    else if(_b.boss_state=="transition"){action="phase";frame=floor(_b.v2_state_age*7) mod 4;}
-    else if(_b.boss_state=="windup"){action=_b.v2_kind=="twins" ? "charge" : _b.v2_profile.animation;frame=clamp(floor(_b.v2_attack_age/max(.1,_b.v2_warning)*4),0,3);}
-    else if(_b.boss_state=="active"){action=_b.v2_profile.animation;frame=floor(_b.v2_state_age*9) mod 4;}
-    else if(_b.hurt_flash_timer>0){action="hurt";frame=min(3,floor((6-_b.hurt_flash_timer)*.5));}
-    else if((_ice ? _b.v2_other_turn_time : _b.v2_turn_time)>0){action="turn";frame=clamp(floor((1-(_ice ? _b.v2_other_turn_time : _b.v2_turn_time)/.24)*4),0,3);}
-    else if(_b.v2_kind=="twins"){action=_b.v2_formation=="cross" || _b.v2_formation=="dive" ? "fast" : "fly";frame=floor(_b.v2_clock*7) mod 4;}
-    else if(_b.v2_move_speed>1){action="walk";frame=floor(_b.v2_clock*5) mod 4;}
-    return {action:action,frame:frame};
+    var twin=_b.v2_kind=="twins",action=twin ? "fly" : "idle",frame=floor(_b.v2_clock*5),loop=true;
+    if(_b.hp<=0){action="death";frame=min(3,floor(_b.v2_state_age*4));loop=false;}
+    else if(_b.boss_state=="transition"){action="phase";frame=0;loop=false;}
+    else if(_b.boss_state=="windup"){action=twin ? "charge" : (bv2_spore_animation(_b.v2_profile.animation) ? "spore_charge" : "slam_charge");frame=clamp(floor(_b.v2_attack_age/max(.1,_b.v2_warning)*4),0,3);loop=false;}
+    else if(_b.boss_state=="active"){action=twin ? "cast" : (bv2_spore_animation(_b.v2_profile.animation) ? "spore" : "slam");frame=clamp(floor(_b.v2_state_age*6),0,3);loop=false;}
+    else if(_b.hurt_flash_timer>0){action="hurt";frame=min(3,floor((6-_b.hurt_flash_timer)*.5));loop=false;}
+    else if(twin){action=_b.v2_formation=="cross" || _b.v2_formation=="dive" ? "fast" : "fly";frame=floor(_b.v2_clock*7);}
+    else if(_b.v2_move_speed>1 || _b.v2_turn_time>0){action="walk";frame=floor(_b.v2_clock*5);}
+    return {action:action,frame:frame,loop:loop};
 }
+/// Behemoth attacks that breathe or spit spores; the others (stomp, roots, wave) are a swipe of the front legs.
+function bv2_spore_animation(_name) {return _name=="spit" || _name=="breath" || _name=="bloom" || _name=="summon";}
 /// Motion identity on charge and impact (analog to the dragon's wind-up, Visuelles Leitbild 5.1): whole-pixel offset
 /// [dx,dy]. Charging pulls the body back from the player (witches rise, the behemoth crouches); the first 0.15 s of the
 /// activation lunge forward. Drawing only: hitboxes, timing and the boss position are unchanged.
@@ -408,24 +417,19 @@ function bv2_motion_offset(_b,_face,_twin) {
 function bv2_actor_draw(_b,_ice=false) {
     if(!instance_exists(_b))return;
     var twin=_b.v2_kind=="twins",actor=_ice && instance_exists(_b.v2_child) ? _b.v2_child : _b,a=bv2_actor_animation(_b,_ice);
-    var prefix=twin ? (_ice ? "spr_bv2_ice_" : "spr_bv2_fire_") : "spr_bv2_behemoth_",spr=asset_get_index(prefix+a.action);
+    var angle=bv2_facing_angle(_b,_ice),who=twin ? (_ice ? "ice" : "fire") : "behemoth";
+    var spr=asset_get_index("spr_boss_"+who+"_"+a.action+"_"+player_visual_direction(angle));
     if(!sprite_exists(spr))return;
-    // Hurt/death are one-shot reactions: short resources must hold their final pose.
-    // draw_sprite_ext wraps excess indices, which replayed hurt frame 0 at the end.
-    var draw_frame=(a.action=="hurt" || a.action=="death") ? clamp(a.frame,0,sprite_get_number(spr)-1) : a.frame;
-    var hover=twin ? (_ice ? _b.v2_other_hover : _b.v2_hover) : 0,scale=twin ? 135/90 : 340/430;
-    // Behemoth and witch frames baked at in-game size (tests/tools/bosses/build_boss_baked.py): drawn 1:1, rig bones scaled.
-    var baked=asset_get_index(twin ? (_ice ? "spr_bv2b_ice_" : "spr_bv2b_fire_")+a.action : "spr_bv2b_behemoth_"+a.action),bk=1;
-    if(sprite_exists(baked)){bk=scale;spr=baked;scale=1;draw_frame=min(draw_frame,sprite_get_number(spr)-1);}
-    var face=_ice ? _b.v2_other_facing : _b.v2_facing,alpha=_b.hp<=0 ? clamp(1-_b.v2_state_age/1.5,0,1) : 1;
+    var n=sprite_get_number(spr),draw_frame=a.loop ? a.frame mod n : min(n-1,floor(a.frame*n/4));
+    var hover=twin ? (_ice ? _b.v2_other_hover : _b.v2_hover) : 0,face=lengthdir_x(1,angle)<-.1 ? -1 : (lengthdir_x(1,angle)>.1 ? 1 : (_ice ? _b.v2_other_facing : _b.v2_facing));
+    var alpha=_b.hp<=0 ? clamp(1-_b.v2_state_age/1.5,0,1) : 1;
     if(variable_instance_exists(_b,"bc_alpha"))alpha*=_b.bc_alpha;
     if(alpha<=.01)return;
     var mo=bv2_motion_offset(_b,face,twin),mx=round(actor.x)+mo[0],my=round(actor.y-hover)+mo[1]; // charge / impact motion
     if(level_world_room())master_shadow_draw(actor.x+mo[0],actor.y,twin ? 30 : 120,twin ? 9 : 28,twin ? .22 : .38);
-    var col=_b.hurt_flash_timer>0 ? make_color_rgb(255,205,196) : c_white,sy=bk!=1 ? 1 : scale*(1+sin(_b.v2_clock*2.1)*.006);
-    // Body rig (docs/Design/Boss-Design.md G2): flapping hat and cloak for the witches, heavy wobble for the behemoth.
-    if(BV2_RIG_ENABLED && vfx_secondary_motion() && a.action!="death")rig_draw_frame(spr,draw_frame,bk!=1 ? rig_bones_scaled(bv2_rig_bones(twin),bk,twin ? "witch_b" : "behemoth_b") : bv2_rig_bones(twin),bv2_rig_pose(_b,_ice,twin),(twin ? "witch" : "behemoth")+(bk!=1 ? "_b" : ""),twin ? -1 : 455*bk,mx,my,scale*face,sy,col,alpha,round((twin ? 8 : 24)*bk));
-    else draw_sprite_ext(spr,draw_frame,mx,my,scale*face,sy,0,col,alpha);
+    var col=_b.hurt_flash_timer>0 ? make_color_rgb(255,205,196) : c_white;
+    // Drawn 1:1 in whole pixels; every direction is its own drawing (no mirroring, no rig deformation).
+    draw_sprite_ext(spr,draw_frame,mx,my,1,1,0,col,alpha);
     if(twin && _b.hp>0){var col=_ice ? make_color_rgb(118,210,255) : make_color_rgb(255,134,70);draw_set_color(col);draw_set_alpha(.55);for(var i=0;i<3;i++){var phase=frac(_b.v2_clock*.6+i*.33);draw_circle(actor.x+sin(_b.v2_clock*2+i)*15,actor.y-hover+10+phase*28,2*(1-phase),false);}}
     draw_set_alpha(1);draw_set_color(c_white);
 }
@@ -438,36 +442,3 @@ function bv2_encounter_draw(_b) {
     draw_set_alpha(1);draw_set_color(c_white);
 }
 
-#macro BV2_RIG_ENABLED true
-/// Bones in sprite pixels: witches (128 px frames, origin 64,116), behemoth (512 px, origin 256,480), measured on idle.
-function bv2_rig_bones(_twin) {
-    static witch=[
-        {id:"hat",x:66,y:46,ex:72,ey:24,r:22,parent:-1},
-        {id:"cloakL",x:54,y:70,ex:34,ey:96,r:26,parent:-1},
-        {id:"cloakR",x:78,y:70,ex:96,ey:92,r:26,parent:-1},
-        {id:"hem",x:66,y:82,ex:68,ey:104,r:24,parent:-1}
-    ];
-    static behemoth=[
-        {id:"back",x:256,y:230,ex:300,ey:100,r:140,parent:-1},
-        {id:"head",x:230,y:300,ex:222,ey:200,r:70,parent:-1},
-        {id:"armL",x:170,y:280,ex:100,ey:420,r:80,parent:-1},
-        {id:"armR",x:340,y:280,ex:395,ey:420,r:80,parent:-1}
-    ];
-    return _twin ? witch : behemoth;
-}
-/// Angles in degrees: witches flutter fast with lag between hat, cloak and hem; the behemoth sways slowly and heavily.
-function bv2_rig_pose(_b,_ice,_twin) {
-    var t=_b.v2_clock+(_ice ? 1.3 : 0),p={};
-    if(_twin){p.hat=7*sin(t*2.3-.6);p.cloakL=6*sin(t*2.9);p.cloakR=-6*sin(t*2.9+.8);p.hem=4*sin(t*2.1-.4);}
-    else {p.back=2.5*sin(t*.9-.7);p.head=2*sin(t*.9);p.armL=1.5*sin(t*.9+.4);p.armR=-1.5*sin(t*.9+.4);}
-    if(_b.hurt_flash_timer>0){var j=_b.hurt_flash_timer/6;if(_twin){p.hat-=8*j;p.hem+=5*j;}else{p.back-=4*j;p.head-=4*j;}}
-    return p;
-}
-/// Rig bones measured on the source frames, scaled for sprites baked at a different size (cached per key).
-function rig_bones_scaled(_bones,_k,_key) {
-    if(!variable_global_exists("rig_bones_scaled_cache"))global.rig_bones_scaled_cache={};
-    if(variable_struct_exists(global.rig_bones_scaled_cache,_key))return global.rig_bones_scaled_cache[$ _key];
-    var out=[];
-    for(var i=0;i<array_length(_bones);i++){var b=_bones[i];array_push(out,{id:b.id,x:b.x*_k,y:b.y*_k,ex:b.ex*_k,ey:b.ey*_k,r:b.r*_k,parent:b.parent});}
-    global.rig_bones_scaled_cache[$ _key]=out;return out;
-}

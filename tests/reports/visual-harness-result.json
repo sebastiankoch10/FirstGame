@@ -1,14 +1,14 @@
 {
+  "passed": true,
+  "checks": 23.0,
   "failures": [],
   "metrics": {
     "swordsman_cells": 88.0,
     "mage_cells": 88.0,
     "ranger_cells": 88.0
   },
-  "passed": true,
-  "checks": 23.0,
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\visual\\20261129-100733",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\visual\\20261129-114023",
   "exceptions": [],
   "captures": [
     "Mage-figure.png",

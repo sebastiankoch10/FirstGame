@@ -4,6 +4,11 @@ updated: 2026-11-29
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-11-29 · Claude · Boss-Figuren von Codex, Drache grün
+- Neu: 184 Sprites `spr_boss_<fire|ice|behemoth>_<aktion>_<richtung>` über `tests/tools/bosses/import_boss_models.py`; `tests/tools/bosses/recolor_dragon.py` (in `build_dragon_parts.py` eingehängt), 159 Bilder `spr_drg_*` grün.
+- Geändert: `boss_encounters_v2` (`bv2_actor_animation`, `bv2_actor_draw`, `bv2_facing_angle`, `bv2_spore_animation`, Hand und Maul richtungsabhängig; Rig entfernt), `boss_framework_v2` (Verfügbarkeit), `build_minibosses.py` (eigenes `load`), `import_boss_v2_art.py` (nur noch Effekte), `art_paths.py`, `ide_folders.py`.
+- Entfernt: 66 Sprites `spr_bv2_<fire|ice|behemoth>_*` und `spr_bv2b_*`, `build_boss_baked.py`. Review: 18 Boss-Einträge per `bump` (zurückgezogen). Doku: [[Bosse]], Boss-Design, Visuelles Leitbild, Assets & Pipeline, Roadmap 6, DECISIONS. Kein Push.
+
 ### 2026-11-29 · Claude · Figuren von Codex eingebaut, alte Figuren entfernt
 - Neu: 230 Sprites `spr_fg_<swordsman|mage|ranger>_*` über `tests/tools/characters/import_character_models.py` (ersetzt `import_preview_models.py`; Maßstab, Palette, Kopf-Ausrichtung). Geändert: `player_artpack` (`player_actor`, `player_actions`, `player_drawn_direction`), `ObjectPlayer` Step/Draw, `ObjectMainMenu`, `gameplay` (Körpermaske, Modellwahl entfernt), `fx_character` (Nachbilder, kein Waffenleuchten), `equipment` (`equipment_item_tier`, Icons), `boss_test_mode`, `level_worlds`, `master_skeleton`.
 - Entfernt: 383 Figuren-Sprites (`*v3`, `*v4`), 114 `spr_eqv_*`, Skripte `equipment_visual`, `equipment_visual_data`, `equipment_attach_data`, 14 Werkzeuge der alten Figurenpipeline; umbenannt `spr_eqv_icons_*` → `spr_item_icons_*`. `resources.py rename` schreibt jetzt alle Selbstverweise einer Ressource um.

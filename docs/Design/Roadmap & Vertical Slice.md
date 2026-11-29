@@ -170,6 +170,7 @@ Status: DESIGN (beschlossen) → PLANNED (vorgesehen) → IMPLEMENTED (umgesetzt
 **Nach dem Auftrag „Spielgefühl, Aufräumen, neue Charaktermodelle“ (28.11.), zu entscheiden vom Nutzer:**
 - ~~**Neue Figuren:** Animationen fehlen~~ erledigt 29.11. (alle Animationen eingebaut, acht Richtungen, alte Figuren entfernt).
 - **Ausweichstufen** (Codex, Bildentwürfe: Rückschritt mit Abwehr, Phasendash, Phasenlauf): Wie werden sie freigeschaltet, wie weit tragen sie, was bewirkt die Abwehr? Bis dahin nur im ArtPack (Nutzerentscheidung 29.11.).
+- **Boss-Figuren (29.11.):** Behemoth größer nachliefern lassen (etwa 330 px statt 170 px), damit er die Pixeldichte der Welt hat? Eigene Figuren für die drei Minibosse? Grünen Drachen später als eigene Acht-Richtungs-Figur statt Umfärbung?
 - **Waffenleuchten und sichtbare Waffengegenstände:** mit den alten Figuren entfallen. Zurückholen braucht Griffpunkte je Bild (Roadmap 13) bzw. eigene Waffengrafik je Figur.
 - **Abgeschaltete Fähigkeiten:** 12 aktive Zauber und 18 alte Passiva laufen nur noch im Altmodus der Suiten `regression` und `classes`. Behalten als Vorrat oder löschen? Löschen heißt, beide Suiten auf die 6 + 6 neu aufzubauen (mehrere Stunden).
 - **Alte Berichte im Projektordner** (15 Dateien mit dem Hinweis „ALTER BERICHT“): bleiben nach der Entscheidung vom selben Tag am Ort. Ein Umzug ins Archiv wäre möglich (rund 70 Verweise anzupassen).

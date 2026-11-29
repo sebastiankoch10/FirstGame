@@ -45,7 +45,9 @@ Rang 2 unter [[Leitbild]].
 | `class_overhaul` | 1.021 | 152 | `atlas.py`, `import_class_*`, `prepare_class_*` | **Quelle** Zaubermeisterin, Waldläufer, Klasseneffekte |
 | `character_layers` | 3 | 0 | – | **Generiert** (Vorschauen der alten Ausrüstungsebenen, seit 29.11. ohne Werkzeug) |
 | `dragon_boss` | 35 | 32 | `import_dragon_art.py`, `prepare_dragon_art.ps1` | **Quelle**, Drache, **nicht verändern** |
-| `boss_v2` | 204 | 196 | `import_boss_v2_art.py`, Audits | Quelle Hexen und Behemoth |
+| `boss_v2` | 204 | 196 | `import_boss_v2_art.py`, Audits | Quelle der Boss-Effekte (Angriffe, Brut, Geschosse); die Körper der alten Hexen und des alten Behemoth sind seit 29.11. nicht mehr im Spiel |
+| `bosses/directional_2026-11` | 16 | 1 | `tests/tools/bosses/import_boss_models.py` | **Quelle** der Boss-Figuren (Codex, 29.11.): Feuerhexe, Eishexe, Sumpfbehemoth in acht Richtungen (184 Sprites); grüner Drache als Farbvorlage (`recolor_dragon.py`) |
+| `bosses/review_concepts_2026-11` | 6 | 0 | – | Entwurfsbögen von Codex zur Auswahl (Referenz, nicht im Spiel) |
 | `master_world` | 162 | 157 | `rebuild_master_world.py` u. a. | Quelle Wald und Skelette |
 | `level_swamp`, `level_ashfrost`, `level_forest` | 105 / 96 / 2 | 101 / 92 / 0 | `build_level.py`, `update_previews.py` | Quelle bzw. generiert (Level) |
 | `level_enemies` | 40 | 0 | `build_enemies.py` | Quelle der Sumpf- und Ruinengegner |

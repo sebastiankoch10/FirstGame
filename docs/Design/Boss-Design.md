@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, bosse]
-updated: 2026-11-28
+updated: 2026-11-29
 status: verbindlich (Fachgebiet Hauptbosse); bis 24.11. unter DESIGN/BOSS_DESIGN.md
 ---
 # Boss-Design: Bosskampf-Philosophie und Umsetzungsstand
@@ -203,7 +203,7 @@ Große Bosse haben Körper, deren Teile gezielt für Angriffe und Bewegungen ein
 - Die Richtung entsteht nur durch Spiegeln.
 - Es gibt eine Atembewegung per Skalierung.
 - Annotierte Maul-Anker existieren (`dragon_art_anchor`).
-- Hexen und Behemoth sind ebenfalls Einzelsprites.
+- Hexen und Behemoth sind ebenfalls Einzelsprites. *Seit 29.11.:* neue Figuren von Codex in acht gezeichneten Richtungen, dem Spieler zugewandt ([[Bosse]]); der Drache ist seit 25.11. aus Teilen gebaut und seit 29.11. grün.
 
 **Nahangriffe (Nutzerentscheidung 25.11., umgesetzt):**
 - Stehst du länger als 0,6 s näher als 230 px am Drachen, greift er statt der nächsten Rotationsfähigkeit im Nahkampf an (Abklingzeit 8 s).

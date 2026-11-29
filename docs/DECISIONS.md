@@ -4,6 +4,12 @@ updated: 2026-11-29
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
+## Boss-Figuren von Codex (Nutzerauftrag 29.11.2026, zweiter Teil)
+- **2026-11-29 · Hexen und Behemoth: neue Figuren von Codex in acht Richtungen, alte Körper entfernt (Nutzerauftrag).** Minibosse behalten ihre Zwischengrafik (Nutzerentscheidung, keine Lieferung). Effekt-Sprites der Angriffe bleiben.
+- **2026-11-29 · Drache bleibt aus Teilen gebaut und wird grün (Nutzerentscheidung „Nur grün einfärben“).** Farbregel in `recolor_dragon.py`, angewendet beim Bau der Teile; Kopfdrehung und Maul-Anker bleiben.
+- **2026-11-29 · Behemoth in ganzen Pixeln verdoppelt statt kleiner gezeichnet (Agent).** Grund: Die Lieferung zeigt ihn etwa 170 px groß; kleiner gezeichnet passte er nicht mehr zu seinen Trefferflächen (Körper 130 px Radius), krumm skaliert würde er unscharf. Folge: gröbere Pixel als die übrigen Figuren (offen, Roadmap 6).
+- **2026-11-29 · Alle Atlanten einer Boss-Figur auf einen Maßstab (Agent).** Jede Rohquelle ist in eigenem Maßstab gemalt; das Werkzeug vergleicht die Körperhöhe (größtes zusammenhängendes Stück) mit der Ruhepose. Die Feuerhexe zaubert mit Posen aus dem Haupt-Atlas, weil ihr Zauber-Atlas eine Laterne statt der Fackel zeigt.
+
 ## Figuren von Codex eingebaut, alte entfernt (Nutzerauftrag 29.11.2026)
 - **2026-11-29 · Die Figuren von Codex ersetzen die alten (Nutzerauftrag; ersetzt „Neue Charaktermodelle nur als Vorschau“ vom 28.11.).** Alle Zustände in acht Richtungen (fünf gezeichnet, drei gespiegelt). Entfernt: `swordsmanv3`, `magev3`, `rangerv3` (368 Sprites), die Vorschau `*v4` (15), die Ausrüstungsebenen `spr_eqv_*` (114), die Skripte `equipment_visual`, `equipment_visual_data`, `equipment_attach_data`, die Modellwahl „Alt / Neu“ und die Werkzeuge der alten Figurenpipeline. Quellgrafik bleibt im ArtPack.
 - **2026-11-29 · Die Figur der Bewegungsbögen ist die Spielfigur, nicht der schlankere Drehbogen (Agent).** Grund: Nur zu ihr gibt es Animationen; zwei Figuren in einem Modell wären zwei Gestalten.

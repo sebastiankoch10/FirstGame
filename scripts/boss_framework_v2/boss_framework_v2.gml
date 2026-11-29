@@ -28,20 +28,20 @@ function boss_v2_catalog() {
     for(var i=0;i<9;i++){var c=dragon_encounter_config(dragon_keys[i]);array_push(dragon,{id:i+1,key:dragon_keys[i],name:dragon_pattern_label(dragon_keys[i]),mechanic:dragon_keys[i],warning:c.warning,active:c.active,damage:c.damage,radius:c.radius,implemented:true});}
     var witches=[],swamp=[];for(var i=1;i<=9;i++){array_push(witches,bv2_attack_profile("twins",i));array_push(swamp,bv2_attack_profile("behemoth",i));}
     return [{id:"storm_warden",name:"Aschenfluegel",kind:"dragon",base_hp:9200,implemented:true,abilities:dragon,required_sprite:"spr_fg_dragonboss_idle"},
-        {id:"twins",name:"Die Zwillingshexen",kind:"twins",base_hp:13000,implemented:true,abilities:witches,required_sprite:"spr_bv2_fire_idle"},
-        {id:"behemoth",name:"Sumpfbehemoth",kind:"behemoth",base_hp:9200,implemented:true,abilities:swamp,required_sprite:"spr_bv2_behemoth_idle"}];
+        {id:"twins",name:"Die Zwillingshexen",kind:"twins",base_hp:13000,implemented:true,abilities:witches,required_sprite:"spr_boss_fire_fly_down"},
+        {id:"behemoth",name:"Sumpfbehemoth",kind:"behemoth",base_hp:9200,implemented:true,abilities:swamp,required_sprite:"spr_boss_behemoth_idle_down"}];
 }
 function boss_v2_definition(_id) {var defs=boss_v2_catalog();for(var i=0;i<array_length(defs);i++)if(defs[i].id==_id)return defs[i];return undefined;}
 function boss_v2_available(_d) {
     if(!is_struct(_d) || !_d.implemented || array_length(_d.abilities)!=9 || !sprite_exists(asset_get_index(_d.required_sprite)))return false;
     for(var i=0;i<9;i++)if(!_d.abilities[i].implemented)return false;
-    if(_d.kind=="twins" && !sprite_exists(asset_get_index("spr_bv2_ice_idle")))return false;
+    if(_d.kind=="twins" && !sprite_exists(asset_get_index("spr_boss_ice_fly_down")))return false;
     if(_d.kind!="dragon"){
         var family=_d.kind=="twins" ? "twins" : "swamp";
         for(var i=0;i<9;i++)if(!sprite_exists(asset_get_index("spr_bv2_"+family+"_fx_"+string(i))) || !audio_exists(asset_get_index("sfx_fg_"+family+"_"+string(i+1))))return false;
-        var actions=_d.kind=="twins" ? ["idle","fly","fast","turn","charge","cast","joint","hurt","phase","death"] : ["idle","walk","turn","roots","spit","stomp","summon","breath","wave","bloom","hurt","phase","death"];
-        var families=_d.kind=="twins" ? ["fire","ice"] : ["behemoth"];
-        for(var j=0;j<array_length(families);j++)for(var k=0;k<array_length(actions);k++)if(!sprite_exists(asset_get_index("spr_bv2_"+families[j]+"_"+actions[k])))return false;
+        var actions=_d.kind=="twins" ? ["fly","fast","charge","cast","hurt","phase","death"] : ["idle","walk","spore_charge","spore","slam_charge","slam","hurt","phase","death"];
+        var families=_d.kind=="twins" ? ["fire","ice"] : ["behemoth"],dirs=["down","down_left","left","up_left","up","up_right","right","down_right"];
+        for(var j=0;j<array_length(families);j++)for(var k=0;k<array_length(actions);k++)for(var d=0;d<8;d++)if(!sprite_exists(asset_get_index("spr_boss_"+families[j]+"_"+actions[k]+"_"+dirs[d])))return false;
     }
     return true;
 }

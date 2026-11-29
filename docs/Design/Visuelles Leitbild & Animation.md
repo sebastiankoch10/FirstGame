@@ -259,7 +259,7 @@ Visuell relevante Fähigkeiten haben Phasen; siehe [[Fähigkeiten, VFX & Audio]]
   - Bei Angriffen: Flügelschlag beim Flügelsturm, Aufrichten in der Vorbereitung, Rückstoß bei Treffern.
   - Keine Nähte, Original-PNGs unverändert.
   - In Feuerposen bleiben Kopf und Hals unbewegt, damit Maul-Anker und Strahl übereinstimmen.
-- **Hexen, Behemoth:** Einzelsprites je Aktion (2–4 Frames), Richtung durch Spiegeln. Seit 25.11. ebenfalls über den gemeinsamen Rig (`rig_draw_frame`, `bv2_rig_*`): Hexen mit flatterndem Hut, Umhangzipfeln und Saum, Behemoth mit schwer wackelndem Pilzrücken und Kopf, Arme leicht, Klauen am Boden.
+- **Hexen, Behemoth (seit 29.11.):** Figuren von Codex in acht gezeichneten Richtungen, 1–4 Bilder je Aktion, dem Spieler zugewandt, ohne Spiegeln und ohne Rig ([[Bosse]]). Der Behemoth ist in ganzen Pixeln verdoppelt (Artpixel 2 × 2 Weltpixel), weil die Lieferung ihn kleiner zeigt als seine Spielgröße. *Bis 28.11.:* Einzelsprites mit Spiegeln und gemeinsamem Rig.
 - **Zaubereffekte:** 4-Frame-Sprite auf Wirkradius gestreckt, dazu Vektorlinien und -kreise; Partikel als Vektorformen.
 
 ## 7. Licht, Atmosphäre und Effekte: Maßstab HD-2D (Grafik-Overhaul, Auftrag 26.11.)

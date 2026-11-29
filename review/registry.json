@@ -9,7 +9,7 @@
       "content": "Glut stroemt zum Maul, Maul und Licht werden heller; zusammenhaengender Feuerstrom ueber die ganze Trefferlinie, Schwenk mit angekuendigtem Faecher, Lichtblitz beim Zuenden",
       "goal": "Ausholbewegung: Kopf und Hals ziehen sich beim Aufladen zurueck und stossen vor dem Zuenden vor. Glut stroemt zum Maul, lebendiger Feuerstrom ohne Spritewiederholung, klar erkennbare Seitengrenzen, Strom und Treffer schwenken gemeinsam, Reichweite ueber den Bildrand. Die Attacke wiederholt sich; Esc -> Attacke erneut ausloesen.",
       "task": "Phase 2A",
-      "revision": 3,
+      "revision": 4,
       "status": "withdrawn",
       "created": "2026-11-26",
       "approved_at": null,
@@ -42,6 +42,12 @@
             "revision": 2,
             "at": "2026-11-26T17:11:09"
           }
+        },
+        {
+          "revision": 3,
+          "status": "withdrawn",
+          "until": "2026-11-29T11:10:18",
+          "reason": "29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt"
         }
       ],
       "approvals": [
@@ -60,9 +66,9 @@
         }
       ],
       "withdrawn": {
-        "at": "2026-11-27T06:42:00",
+        "at": "2026-11-29T11:10:18",
         "by": "agent",
-        "reason": "Nutzerauftrag 27.11.: offene Liste geleert; Inhalte beurteilt der Agent nach dem Design-Kanon (technische QA und visual-qa wie bisher)",
+        "reason": "Neue Revision ohne Pruefwunsch des Nutzers: 29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt",
         "meaning": "zurueckgezogen, vom Agenten nach Design-Kanon entschieden (keine persoenliche Freigabe)"
       }
     },
@@ -73,7 +79,7 @@
       "content": "Zwillingshexen, Faehigkeit 2: rotierender Ring aus Feuer- und Eiszonen",
       "goal": "Lesbarkeit der Ringzonen, sichere Luecken, Countdown, Treffer. Die Attacke wiederholt sich automatisch.",
       "task": "Phase 1 Review-Center (Systemvalidierung)",
-      "revision": 2,
+      "revision": 3,
       "status": "withdrawn",
       "created": "2026-11-26",
       "approved_at": null,
@@ -93,12 +99,18 @@
           "status": "pending",
           "until": "2026-11-26T07:37:49",
           "reason": "Phase 2A: neue Warnsprache und zusammenhaengende Ringflaeche"
+        },
+        {
+          "revision": 2,
+          "status": "withdrawn",
+          "until": "2026-11-29T11:10:18",
+          "reason": "29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt"
         }
       ],
       "withdrawn": {
-        "at": "2026-11-27T06:42:00",
+        "at": "2026-11-29T11:10:18",
         "by": "agent",
-        "reason": "Nutzerauftrag 27.11.: offene Liste geleert; Inhalte beurteilt der Agent nach dem Design-Kanon (technische QA und visual-qa wie bisher)",
+        "reason": "Neue Revision ohne Pruefwunsch des Nutzers: 29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt",
         "meaning": "zurueckgezogen, vom Agenten nach Design-Kanon entschieden (keine persoenliche Freigabe)"
       }
     },
@@ -167,14 +179,22 @@
         "build": "balanced",
         "gear": 2
       },
-      "revision": 1,
+      "revision": 2,
       "status": "withdrawn",
       "created": "2026-11-26",
       "approved_at": null,
+      "revisions": [
+        {
+          "revision": 1,
+          "status": "withdrawn",
+          "until": "2026-11-29T11:10:18",
+          "reason": "29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt"
+        }
+      ],
       "withdrawn": {
-        "at": "2026-11-27T06:42:00",
+        "at": "2026-11-29T11:10:18",
         "by": "agent",
-        "reason": "Nutzerauftrag 27.11.: offene Liste geleert; Inhalte beurteilt der Agent nach dem Design-Kanon (technische QA und visual-qa wie bisher)",
+        "reason": "Neue Revision ohne Pruefwunsch des Nutzers: 29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt",
         "meaning": "zurueckgezogen, vom Agenten nach Design-Kanon entschieden (keine persoenliche Freigabe)"
       }
     },
@@ -195,14 +215,22 @@
         "build": "balanced",
         "gear": 2
       },
-      "revision": 1,
+      "revision": 2,
       "status": "withdrawn",
       "created": "2026-11-26",
       "approved_at": null,
+      "revisions": [
+        {
+          "revision": 1,
+          "status": "withdrawn",
+          "until": "2026-11-29T11:10:19",
+          "reason": "29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt"
+        }
+      ],
       "withdrawn": {
-        "at": "2026-11-27T06:42:00",
+        "at": "2026-11-29T11:10:19",
         "by": "agent",
-        "reason": "Nutzerauftrag 27.11.: offene Liste geleert; Inhalte beurteilt der Agent nach dem Design-Kanon (technische QA und visual-qa wie bisher)",
+        "reason": "Neue Revision ohne Pruefwunsch des Nutzers: 29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt",
         "meaning": "zurueckgezogen, vom Agenten nach Design-Kanon entschieden (keine persoenliche Freigabe)"
       }
     },
@@ -227,14 +255,22 @@
           "radius": 260
         }
       },
-      "revision": 1,
+      "revision": 2,
       "status": "withdrawn",
       "created": "2026-11-26",
       "approved_at": null,
+      "revisions": [
+        {
+          "revision": 1,
+          "status": "withdrawn",
+          "until": "2026-11-29T11:10:19",
+          "reason": "29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt"
+        }
+      ],
       "withdrawn": {
-        "at": "2026-11-27T06:42:00",
+        "at": "2026-11-29T11:10:19",
         "by": "agent",
-        "reason": "Nutzerauftrag 27.11.: offene Liste geleert; Inhalte beurteilt der Agent nach dem Design-Kanon (technische QA und visual-qa wie bisher)",
+        "reason": "Neue Revision ohne Pruefwunsch des Nutzers: 29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt",
         "meaning": "zurueckgezogen, vom Agenten nach Design-Kanon entschieden (keine persoenliche Freigabe)"
       }
     },
@@ -255,14 +291,22 @@
         "build": "balanced",
         "gear": 2
       },
-      "revision": 1,
+      "revision": 2,
       "status": "withdrawn",
       "created": "2026-11-26",
       "approved_at": null,
+      "revisions": [
+        {
+          "revision": 1,
+          "status": "withdrawn",
+          "until": "2026-11-29T11:10:19",
+          "reason": "29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt"
+        }
+      ],
       "withdrawn": {
-        "at": "2026-11-27T06:42:00",
+        "at": "2026-11-29T11:10:19",
         "by": "agent",
-        "reason": "Nutzerauftrag 27.11.: offene Liste geleert; Inhalte beurteilt der Agent nach dem Design-Kanon (technische QA und visual-qa wie bisher)",
+        "reason": "Neue Revision ohne Pruefwunsch des Nutzers: 29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt",
         "meaning": "zurueckgezogen, vom Agenten nach Design-Kanon entschieden (keine persoenliche Freigabe)"
       }
     },
@@ -283,14 +327,22 @@
         "build": "balanced",
         "gear": 2
       },
-      "revision": 1,
+      "revision": 2,
       "status": "withdrawn",
       "created": "2026-11-26",
       "approved_at": null,
+      "revisions": [
+        {
+          "revision": 1,
+          "status": "withdrawn",
+          "until": "2026-11-29T11:10:19",
+          "reason": "29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt"
+        }
+      ],
       "withdrawn": {
-        "at": "2026-11-27T06:42:00",
+        "at": "2026-11-29T11:10:19",
         "by": "agent",
-        "reason": "Nutzerauftrag 27.11.: offene Liste geleert; Inhalte beurteilt der Agent nach dem Design-Kanon (technische QA und visual-qa wie bisher)",
+        "reason": "Neue Revision ohne Pruefwunsch des Nutzers: 29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt",
         "meaning": "zurueckgezogen, vom Agenten nach Design-Kanon entschieden (keine persoenliche Freigabe)"
       }
     },
@@ -378,7 +430,7 @@
         "gear": 2,
         "boss_hp": 0.7
       },
-      "revision": 2,
+      "revision": 3,
       "status": "withdrawn",
       "created": "2026-11-26",
       "approved_at": null,
@@ -410,12 +462,18 @@
             "revision": 1,
             "at": "2026-11-26T17:12:59"
           }
+        },
+        {
+          "revision": 2,
+          "status": "withdrawn",
+          "until": "2026-11-29T11:10:19",
+          "reason": "29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt"
         }
       ],
       "withdrawn": {
-        "at": "2026-11-27T06:42:00",
+        "at": "2026-11-29T11:10:19",
         "by": "agent",
-        "reason": "Nutzerauftrag 27.11.: offene Liste geleert; Inhalte beurteilt der Agent nach dem Design-Kanon (technische QA und visual-qa wie bisher)",
+        "reason": "Neue Revision ohne Pruefwunsch des Nutzers: 29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt",
         "meaning": "zurueckgezogen, vom Agenten nach Design-Kanon entschieden (keine persoenliche Freigabe)"
       }
     },
@@ -437,14 +495,22 @@
         "gear": 2,
         "boss_hp": 0.7
       },
-      "revision": 1,
+      "revision": 2,
       "status": "withdrawn",
       "created": "2026-11-26",
       "approved_at": null,
+      "revisions": [
+        {
+          "revision": 1,
+          "status": "withdrawn",
+          "until": "2026-11-29T11:10:20",
+          "reason": "29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt"
+        }
+      ],
       "withdrawn": {
-        "at": "2026-11-27T06:42:00",
+        "at": "2026-11-29T11:10:20",
         "by": "agent",
-        "reason": "Nutzerauftrag 27.11.: offene Liste geleert; Inhalte beurteilt der Agent nach dem Design-Kanon (technische QA und visual-qa wie bisher)",
+        "reason": "Neue Revision ohne Pruefwunsch des Nutzers: 29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt",
         "meaning": "zurueckgezogen, vom Agenten nach Design-Kanon entschieden (keine persoenliche Freigabe)"
       }
     },
@@ -466,14 +532,22 @@
         "gear": 2,
         "boss_hp": 0.7
       },
-      "revision": 1,
+      "revision": 2,
       "status": "withdrawn",
       "created": "2026-11-26",
       "approved_at": null,
+      "revisions": [
+        {
+          "revision": 1,
+          "status": "withdrawn",
+          "until": "2026-11-29T11:10:20",
+          "reason": "29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt"
+        }
+      ],
       "withdrawn": {
-        "at": "2026-11-27T06:42:00",
+        "at": "2026-11-29T11:10:20",
         "by": "agent",
-        "reason": "Nutzerauftrag 27.11.: offene Liste geleert; Inhalte beurteilt der Agent nach dem Design-Kanon (technische QA und visual-qa wie bisher)",
+        "reason": "Neue Revision ohne Pruefwunsch des Nutzers: 29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt",
         "meaning": "zurueckgezogen, vom Agenten nach Design-Kanon entschieden (keine persoenliche Freigabe)"
       }
     },
@@ -494,14 +568,22 @@
         "build": "balanced",
         "gear": 2
       },
-      "revision": 1,
+      "revision": 2,
       "status": "withdrawn",
       "created": "2026-11-26",
       "approved_at": null,
+      "revisions": [
+        {
+          "revision": 1,
+          "status": "withdrawn",
+          "until": "2026-11-29T11:10:20",
+          "reason": "29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt"
+        }
+      ],
       "withdrawn": {
-        "at": "2026-11-27T06:42:00",
+        "at": "2026-11-29T11:10:20",
         "by": "agent",
-        "reason": "Nutzerauftrag 27.11.: offene Liste geleert; Inhalte beurteilt der Agent nach dem Design-Kanon (technische QA und visual-qa wie bisher)",
+        "reason": "Neue Revision ohne Pruefwunsch des Nutzers: 29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt",
         "meaning": "zurueckgezogen, vom Agenten nach Design-Kanon entschieden (keine persoenliche Freigabe)"
       }
     },
@@ -522,14 +604,22 @@
         "build": "balanced",
         "gear": 2
       },
-      "revision": 1,
+      "revision": 2,
       "status": "withdrawn",
       "created": "2026-11-26",
       "approved_at": null,
+      "revisions": [
+        {
+          "revision": 1,
+          "status": "withdrawn",
+          "until": "2026-11-29T11:10:20",
+          "reason": "29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt"
+        }
+      ],
       "withdrawn": {
-        "at": "2026-11-27T06:42:00",
+        "at": "2026-11-29T11:10:20",
         "by": "agent",
-        "reason": "Nutzerauftrag 27.11.: offene Liste geleert; Inhalte beurteilt der Agent nach dem Design-Kanon (technische QA und visual-qa wie bisher)",
+        "reason": "Neue Revision ohne Pruefwunsch des Nutzers: 29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt",
         "meaning": "zurueckgezogen, vom Agenten nach Design-Kanon entschieden (keine persoenliche Freigabe)"
       }
     },
@@ -555,14 +645,22 @@
           "radius": 280
         }
       },
-      "revision": 1,
+      "revision": 2,
       "status": "withdrawn",
       "created": "2026-11-26",
       "approved_at": null,
+      "revisions": [
+        {
+          "revision": 1,
+          "status": "withdrawn",
+          "until": "2026-11-29T11:10:20",
+          "reason": "29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt"
+        }
+      ],
       "withdrawn": {
-        "at": "2026-11-27T06:42:00",
+        "at": "2026-11-29T11:10:20",
         "by": "agent",
-        "reason": "Nutzerauftrag 27.11.: offene Liste geleert; Inhalte beurteilt der Agent nach dem Design-Kanon (technische QA und visual-qa wie bisher)",
+        "reason": "Neue Revision ohne Pruefwunsch des Nutzers: 29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt",
         "meaning": "zurueckgezogen, vom Agenten nach Design-Kanon entschieden (keine persoenliche Freigabe)"
       }
     },
@@ -1213,14 +1311,22 @@
         "boss_hp": 0.95,
         "sequence": 0
       },
-      "revision": 1,
+      "revision": 2,
       "status": "withdrawn",
       "created": "2026-11-26",
       "approved_at": null,
+      "revisions": [
+        {
+          "revision": 1,
+          "status": "withdrawn",
+          "until": "2026-11-29T11:10:20",
+          "reason": "29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt"
+        }
+      ],
       "withdrawn": {
-        "at": "2026-11-27T06:42:00",
+        "at": "2026-11-29T11:10:20",
         "by": "agent",
-        "reason": "Nutzerauftrag 27.11.: offene Liste geleert; Inhalte beurteilt der Agent nach dem Design-Kanon (technische QA und visual-qa wie bisher)",
+        "reason": "Neue Revision ohne Pruefwunsch des Nutzers: 29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt",
         "meaning": "zurueckgezogen, vom Agenten nach Design-Kanon entschieden (keine persoenliche Freigabe)"
       }
     },
@@ -1243,14 +1349,22 @@
         "boss_hp": 0.45,
         "sequence": 0
       },
-      "revision": 1,
+      "revision": 2,
       "status": "withdrawn",
       "created": "2026-11-26",
       "approved_at": null,
+      "revisions": [
+        {
+          "revision": 1,
+          "status": "withdrawn",
+          "until": "2026-11-29T11:10:21",
+          "reason": "29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt"
+        }
+      ],
       "withdrawn": {
-        "at": "2026-11-27T06:42:00",
+        "at": "2026-11-29T11:10:21",
         "by": "agent",
-        "reason": "Nutzerauftrag 27.11.: offene Liste geleert; Inhalte beurteilt der Agent nach dem Design-Kanon (technische QA und visual-qa wie bisher)",
+        "reason": "Neue Revision ohne Pruefwunsch des Nutzers: 29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt",
         "meaning": "zurueckgezogen, vom Agenten nach Design-Kanon entschieden (keine persoenliche Freigabe)"
       }
     },
@@ -1271,14 +1385,22 @@
         "build": "balanced",
         "gear": 2
       },
-      "revision": 1,
+      "revision": 2,
       "status": "withdrawn",
       "created": "2026-11-26",
       "approved_at": null,
+      "revisions": [
+        {
+          "revision": 1,
+          "status": "withdrawn",
+          "until": "2026-11-29T11:10:21",
+          "reason": "29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt"
+        }
+      ],
       "withdrawn": {
-        "at": "2026-11-27T06:42:00",
+        "at": "2026-11-29T11:10:21",
         "by": "agent",
-        "reason": "Nutzerauftrag 27.11.: offene Liste geleert; Inhalte beurteilt der Agent nach dem Design-Kanon (technische QA und visual-qa wie bisher)",
+        "reason": "Neue Revision ohne Pruefwunsch des Nutzers: 29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt",
         "meaning": "zurueckgezogen, vom Agenten nach Design-Kanon entschieden (keine persoenliche Freigabe)"
       }
     },
@@ -1299,14 +1421,22 @@
         "build": "balanced",
         "gear": 2
       },
-      "revision": 1,
+      "revision": 2,
       "status": "withdrawn",
       "created": "2026-11-26",
       "approved_at": null,
+      "revisions": [
+        {
+          "revision": 1,
+          "status": "withdrawn",
+          "until": "2026-11-29T11:10:21",
+          "reason": "29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt"
+        }
+      ],
       "withdrawn": {
-        "at": "2026-11-27T06:42:00",
+        "at": "2026-11-29T11:10:21",
         "by": "agent",
-        "reason": "Nutzerauftrag 27.11.: offene Liste geleert; Inhalte beurteilt der Agent nach dem Design-Kanon (technische QA und visual-qa wie bisher)",
+        "reason": "Neue Revision ohne Pruefwunsch des Nutzers: 29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt",
         "meaning": "zurueckgezogen, vom Agenten nach Design-Kanon entschieden (keine persoenliche Freigabe)"
       }
     },
@@ -1317,7 +1447,7 @@
       "content": "Schaustueck mit neu gestalteter Gefahrenflaeche: Aufladen mit einstroemender Glut und Aura, Zuendung mit Druckwelle und warmem Farbumschlag; Strahl mit zuengelnden Flammen, weissgluehendem Kern, hellem Innenrand und dunkler Kontur genau an der Trefferbreite, Funken im Strahl, Hitzeflimmern, Lichtbahn auf dem Boden, Rauch und Brandspuren",
       "goal": "Massstab Octopath Traveler: Wirkt der Feueratem wie echtes Feuer im Raum? Leuchten Boden, Baeume und Figur im Feuerlicht? Ist die Trefferbreite (Rand) mindestens so klar wie vorher?",
       "task": "Grafik-Overhaul 26.11. (Schaustueck)",
-      "revision": 1,
+      "revision": 2,
       "status": "withdrawn",
       "created": "2026-11-26",
       "approved_at": null,
@@ -1332,10 +1462,18 @@
         "gear": 2,
         "arena": 0
       },
+      "revisions": [
+        {
+          "revision": 1,
+          "status": "withdrawn",
+          "until": "2026-11-29T11:10:21",
+          "reason": "29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt"
+        }
+      ],
       "withdrawn": {
-        "at": "2026-11-27T06:42:00",
+        "at": "2026-11-29T11:10:21",
         "by": "agent",
-        "reason": "Nutzerauftrag 27.11.: offene Liste geleert; Inhalte beurteilt der Agent nach dem Design-Kanon (technische QA und visual-qa wie bisher)",
+        "reason": "Neue Revision ohne Pruefwunsch des Nutzers: 29.11.: neue Boss-Figuren von Codex (Hexen und Behemoth in acht Richtungen), Drache gruen eingefaerbt",
         "meaning": "zurueckgezogen, vom Agenten nach Design-Kanon entschieden (keine persoenliche Freigabe)"
       }
     },

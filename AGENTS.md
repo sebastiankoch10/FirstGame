@@ -9,7 +9,7 @@
   - Talente und Ausrüstung (jeder Run startet ohne): Reiter des Pausemenüs (Escape); Taste T öffnet den Talent-Reiter (`docs/Systeme/UI, HUD & Menüs.md`).
   - Elementarpartikel (seit 28.11., statt Münzen; Objekt `ObjectElementParticle`): geben Erfahrung und zählen dauerhaft je Element; sie schalten Elementarversionen großer Talentknoten frei, die den Auto-Hit verändern (`docs/Systeme/Elemente.md`).
   - Level: Wald (`Room1`), Sumpf (`RoomSwamp`), Aschenfrost-Ruinen (`RoomAshfrost`).
-  - Bosse (seit 28.11., alle Level): Minibosse in Minute 5, 15, 25 (Waldwächter, Runenwächter, Dornenhüter); Hauptbosse in Minute 10, 20, 30 mit 9 Fähigkeiten, freigeschaltet 3/6/9 nach Begegnung. Im Wald fest: Sumpfbehemoth, Zwillingshexen, Drache als Endboss; in Sumpf und Aschenfrost zufällig. Übersicht aus dem Code: `docs/Systeme/Bosskatalog.md` (`python tests/tools/write_boss_catalog.py`).
+  - Bosse (seit 28.11., alle Level): Minibosse in Minute 5, 15, 25 (Waldwächter, Runenwächter, Dornenhüter); Hauptbosse in Minute 10, 20, 30 mit 9 Fähigkeiten, freigeschaltet 3/6/9 nach Begegnung. Im Wald fest: Sumpfbehemoth, Zwillingshexen, Drache als Endboss; in Sumpf und Aschenfrost zufällig. Übersicht aus dem Code: `docs/Systeme/Bosskatalog.md` (`python tests/tools/write_boss_catalog.py`). Figuren seit 29.11.: Hexen und Behemoth von Codex in acht Richtungen, Drache aus Teilen und grün, Minibosse mit Zwischengrafik (`docs/Systeme/Bosse.md`).
     - Treffer (seit 28.11.): keine Trefferhöhen. Flächen am Boden prüfen die Füße, fliegende Geschosse den sichtbaren Körper; Schutz geben nur die Ausweichrolle und der Beginn eines Slides.
     - Wald (Prototyp „Dynamic World Progression“, `docs/Design/Kampf & Begegnungen.md` Abschnitt 10): Nach dem Miniboss der Minute 25 schließt sich der Wald; der dritte Hauptboss erwacht ab Minute 30 im Tempelhof, danach endet das Level.
 - **Tech-Stack:**
@@ -91,6 +91,7 @@ Abgelesen aus den Skripten. Alle Builds sind isolierte Kopien unter `%LOCALAPPDA
   - Produktions-ZIP nur auf ausdrücklichen Wunsch: `python tests/tools/build_production.py`.
   - Grafik- und Weltgenerierung: `tests/tools/levels/`, siehe `LEVEL_EXPANSION_PROGRESS.md`.
   - Spielerfiguren: `python tests/tools/characters/import_character_models.py [--check|--report|--sheet PNG]` importiert die Streifen aus `FirstGame_ArtPack/characters/entwuerfe_2026-11/` und gleicht dabei Maßstab, Farben und Seitenlage aus.
+  - Boss-Figuren: `python tests/tools/bosses/import_boss_models.py [--check|--report]` (Hexen, Behemoth); Drache grün: `python tests/tools/bosses/recolor_dragon.py [--check]`.
   - Pfade zu Quellgrafik unter `FirstGame_ArtPack/` liest jedes Werkzeug nur aus `tests/tools/assets/art_paths.py`. Prüfung: `python tests/tools/assets/art_paths.py --check` (0 Verweise außerhalb der Tabelle).
 
 ## Regeln

@@ -1,6 +1,6 @@
 ---
 tags: [system, bosse]
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 # Bosse
 
@@ -27,7 +27,12 @@ updated: 2026-11-28
 - `scripts/dragon_parts` (seit 25.11.): Drache als Verbund aus Teilen. Körper ohne Kopf, Halsglieder mit Rückenstacheln entlang einer Kurve, Kopf geschlossen oder offen mit 32 vorberechneten Drehstufen. Der Kopf zielt auf den Spieler, beim Feueratem sitzt das Maul exakt auf dem Ursprung des Strahls, beim Biss stößt der Kopf in den angekündigten Sektor. Kopf und Hals sind Trefferformen derselben Einheit (`dragon_parts_distance` in `combat_body_distance`, `boss_parts_collide` für Projektile): eine Lebensleiste, ein Flächentreffer zählt einmal.
   - Teile werden mit `tests/tools/bosses/build_dragon_parts.py` in Spielgröße gebacken (Sprites `spr_drg_*`, Daten `scripts/dragon_parts_data`). Ganze Posen (Stampfen, Sprung, Tod usw.) sind ebenfalls in Spielgröße gebacken (`spr_drg_full_*`).
   - Das frühere Skinning-Rig (`dragon_rig_*`) zeichnet den Drachen nicht mehr; `rig_draw_frame` nutzen weiter Hexen, Behemoth und die Spielfigur.
-- Behemoth und Zwillingshexen werden seit 25.11. aus in Spielgröße gebackenen Frames gezeichnet (`spr_bv2b_*`, `tests/tools/bosses/build_boss_baked.py behemoth|twins`); die Rig-Knochen werden mit dem Backfaktor skaliert (`rig_bones_scaled`). Die Hexen kommen dabei aus den Quellbögen (Faktor ≈0,69 statt 0,46 × 1,5) und sind an den alten Frames ausgerichtet.
+- **Figuren seit 29.11. (Nutzerauftrag):** Feuerhexe, Eishexe und Sumpfbehemoth sind die Entwürfe von Codex (`FirstGame_ArtPack/bosses/directional_2026-11/`), in acht gezeichneten Richtungen: Sprites `spr_boss_<fire|ice|behemoth>_<aktion>_<richtung>`, Import `tests/tools/bosses/import_boss_models.py`.
+  - Aktionen: Hexen `fly`, `fast`, `charge`, `cast`, `hurt`, `phase`, `death`; Behemoth `idle`, `walk`, `spore_charge`, `spore`, `slam_charge`, `slam`, `hurt`, `phase`, `death` (Sporenangriffe für spit, breath, bloom, summon; Prankenhieb für stomp, roots, wave: `bv2_spore_animation`).
+  - `bv2_actor_animation` wählt Aktion und Fortschritt, `bv2_actor_draw` die Richtung zum Spieler (`bv2_facing_angle`, auf 45° gerastet, beim Sterben eingefroren) und zeichnet 1:1 ohne Spiegeln und ohne Rig. Hand der Hexen (`bv2_twins_origin`) und Maul des Behemoth (`bv2_behemoth_mouth`) folgen der Richtung.
+  - Größe: Hexen etwa 128 px (1:1), Behemoth etwa 330 px, in ganzen Pixeln verdoppelt (die Lieferung zeigt ihn nur etwa 170 px groß); Trefferflächen unverändert.
+  - Entfernt: alte Körper `spr_bv2_<fire|ice|behemoth>_*`, gebackene `spr_bv2b_*`, Rig der Hexen und des Behemoth (`bv2_rig_*`, `rig_bones_scaled`), `build_boss_baked.py`. Effekte `spr_bv2_<twins|swamp>_fx_*`, Brut und Geschosse bleiben (`import_boss_v2_art.py` legt nur noch sie an).
+- **Drache seit 29.11. grün** (Nutzerentscheidung): Modell aus Teilen unverändert, Farben nach Codex' grüner Variante (`tests/tools/bosses/recolor_dragon.py`; `build_dragon_parts.py` färbt beim Schreiben um, die Originale bleiben).
 - `scripts/boss_hazards_v2` und `scripts/attack_telegraph`: gemeinsame Gefahren aller Bosse und Minibosse, eine Uhr `v2_clock` je Boss; `scripts/hazard_looks` (seit 27.11.): Ankündigung, aktive Darstellung und Zündung je Gefahrenart.
 - `scripts/boss_choreo`: Muster, Schwenkstrahlen mit 2.600 px, Aufholattacken und die Eskalationsregel `bc_complex`.
   - Seit 26.11. choreografierte Sequenzen ([[Boss-Design]] H2): Daten in `bc_sequences`, Entscheidung über `bc_seq_decide`. Der Boss spielt nach je 2 regulären Angriffen eine Sequenz, als faire Pause dient `bc_owner_busy` plus `seq_gap`, nach der Sequenz ruht er `seq_rest` (`bc_seq_recovery`). Pilot ist der Drache, angebunden in `dragon_encounter_step`. Die Testanzeige zeigt „Sequenz Name n/m“, das Review-Szenario-Feld `sequence` erzwingt eine Sequenz.

@@ -224,9 +224,11 @@ def main():
     if a.preview:
         return
     from gm_project import Project
+    from recolor_dragon import recolor_rgba
     pj = Project()
     for name, (frames, origin) in sprites.items():
-        pj.sprite(name, [np.asarray(f) for f in frames], origin, texgroup='Default')
+        # green dragon (user decision 29.11.2026): recolour on the way out, the originals stay untouched
+        pj.sprite(name, [recolor_rgba(np.asarray(f)) for f in frames], origin, texgroup='Default')
     data = 'dragon_parts_data'
     pj.script(data, gml(spec))
     pj.save()

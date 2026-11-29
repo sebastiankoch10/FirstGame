@@ -22,7 +22,17 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'tests' / 'tools' / 'art'))
 sys.path.insert(0, str(ROOT / 'tests' / 'tools' / 'levels'))
 import pixelize as P  # noqa: E402
-from build_boss_baked import load  # noqa: E402
+import json, re  # noqa: E402
+
+
+def load(sprite: str):
+    """Frames and origin of a project sprite (was in build_boss_baked.py, removed 29.11.2026)."""
+    d = ROOT / 'sprites' / sprite
+    yy = json.loads(re.sub(r',(\s*[}\]])', r'\1', (d / f'{sprite}.yy').read_text(encoding='utf-8')))
+    frames = [Image.open(d / f"{f['name']}.png").convert('RGBA') for f in yy['frames']]
+    return frames, (yy['sequence']['xorigin'], yy['sequence']['yorigin'])
+
+
 
 SOURCE = 'spr_fg_boss_golem'
 SRC_HEIGHT = 330          # the figure spans about 330 px of the 384 px frame

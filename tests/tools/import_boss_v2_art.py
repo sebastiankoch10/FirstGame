@@ -1,4 +1,5 @@
-"""Sequential native asset importer. Run only after generation/preparation/composition are complete."""
+"""Sequential native asset importer of the boss v2 effects (attack effects, brood, projectiles) and sounds.
+The witch and behemoth bodies it once made are replaced since 29.11.2026 by tests/tools/bosses/import_boss_models.py."""
 from pathlib import Path
 import copy,json,shutil,sys,uuid
 sys.path.insert(0,str(Path.home()/'AppData/Local/pipx/pipx/venvs/gms-mcp/Lib/site-packages'))
@@ -25,9 +26,6 @@ def main():
   if not any(r['id']['name']==name for r in project['resources']):project['resources'].append({'id':{'name':name,'path':f'sprites/{name}/{name}.yy'}})
   manifest.append(dict(name=name,frames=len(paths),canvas=size,origin=origin))
  def row(source,index,columns=range(4)):return [frames/source/f'{index}-{i}.png' for i in columns]
- for family in ['fire','ice']:
-  for action,index,cols in [('idle',0,range(4)),('fly',1,range(4)),('fast',2,range(4)),('turn',1,range(4)),('charge',3,range(4)),('cast',4,range(4)),('joint',5,range(4)),('hurt',6,[0,1]),('phase',6,[2,3]),('death',7,range(4))]:sprite(f'spr_bv2_{family}_{action}',row(family,index,cols),128,[64,116])
- for action,source,index,cols in [('idle','behemoth_life',0,range(4)),('walk','behemoth_life',1,range(4)),('turn','behemoth_life',2,range(4)),('death','behemoth_life',3,range(4)),('roots','behemoth_attacks',0,range(4)),('spit','behemoth_attacks',1,range(4)),('stomp','behemoth_attacks',2,range(4)),('summon','behemoth_attacks',3,range(4)),('breath','behemoth_attacks',4,range(4)),('wave','behemoth_attacks',5,range(4)),('bloom','behemoth_attacks',6,range(4)),('hurt','behemoth_attacks',7,[0,1]),('phase','behemoth_attacks',7,[2,3])]:sprite('spr_bv2_behemoth_'+action,row(source,index,cols),512,[256,480])
  for family in ['twins','swamp']:
   for index in range(9):sprite(f'spr_bv2_{family}_fx_{index}',row(family+'_fx',index),256,[128,128])
  sprite('spr_bv2_brood',row('brood',0),96,[48,88])
