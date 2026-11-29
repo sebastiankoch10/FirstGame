@@ -226,16 +226,22 @@ function ft_controller_tick() {
                 ft_check(bigs==2 && sizes_ok,"two large nodes (auto hits), every other node is a small value node");
                 ft_check(inside && array_length(nodes)>=14,"all "+string(array_length(nodes))+" talent orbs lie inside the field");
             }
+            // order 29.11.2026 (review picture 1): a left click learns at once, a right click takes the rank back, no button
             if(global.ft_frame==6)global.ft_mouse_press=mb_left;
-            if(global.ft_frame==8){ft_check(tv3_state().sel=="g_scav" && talent_rank("g_scav")==global.ft_before,"a click on an orb selects it and buys nothing");var b=tv3_button_rect(talent_menu_layout());global.ft_mx=b.x+b.w/2;global.ft_my=b.y+b.h/2;}
-            if(global.ft_frame==10)global.ft_mouse_press=mb_left;
-            if(global.ft_frame==12)ft_check(talent_rank("g_scav")==global.ft_before+1,"the button of the detail card invests a point");
+            if(global.ft_frame==8)ft_check(talent_rank("g_scav")==global.ft_before+1,"a left click on an orb learns the talent at once ("+string(global.ft_before)+" -> "+string(talent_rank("g_scav"))+")");
+            if(global.ft_frame==10)global.ft_mouse_press=mb_right;
+            if(global.ft_frame==12) {
+                ft_check(talent_rank("g_scav")==global.ft_before,"a right click on a learned orb takes the rank back and returns the point");
+                var L2=talent_menu_layout();ft_check(L2.fw>=L2.aw-1 && !variable_global_exists("ft_never"),"the talent field uses the whole content width ("+string(L2.fw)+" of "+string(L2.aw)+")");
+            }
             // the element ring of the weapon core: reached after the auto-hit path, opened with a click, closed with Escape
             if(global.ft_frame==13){var pre=talent_class_key()=="Mage" ? "m" : (talent_class_key()=="Ranger" ? "r" : (talent_class_key()=="Samurai" ? "k" : "s"));global.ft_saved_ranks=json_stringify(global.talent_ranks);
-                global.talent_ranks[$ pre+"_core"]=1;talent_rebuild_cache(); // a bought large node opens its element ring
+                var cdef=talent_find(pre+"_core");for(var rq=0;rq<array_length(cdef.req);rq++)global.talent_ranks[$ cdef.req[rq][0]]=cdef.req[rq][1];
+                global.talent_ranks[$ pre+"_core"]=cdef.max-1;talent_rebuild_cache();global.talent_points=max(global.talent_points,2); // one rank is missing: the click must learn it, not open the ring
                 var core=talent_core_id(),p=talent_node_pos(talent_menu_layout(),{id:core});global.ft_mx=p.x;global.ft_my=p.y;}
-            if(global.ft_frame==15)global.ft_mouse_press=mb_left;
-            if(global.ft_frame==17){ft_check(tv3_state().radial==talent_core_id(),"a click on a bought large node opens the element ring");global.ft_shot="talents-ring-"+cls;}
+            if(global.ft_frame==14)global.ft_mouse_press=mb_left;
+            if(global.ft_frame==16){ft_check(talent_rank(talent_core_id())==talent_find(talent_core_id()).max && tv3_state().radial=="","a click on a large node with a rank missing learns that rank, no element ring opens");global.ft_mouse_press=mb_left;}
+            if(global.ft_frame==18){ft_check(tv3_state().radial==talent_core_id(),"one more click on the complete large node opens the element ring");global.ft_shot="talents-ring-"+cls;}
             if(global.ft_frame==19)global.ft_press_key=vk_escape;
             if(global.ft_frame==21){ft_check(tv3_state().radial=="" && global.game_paused,"Escape closes the element ring first, the menu stays open");
                 global.talent_ranks=json_parse(global.ft_saved_ranks);talent_rebuild_cache();var p=talent_node_pos(talent_menu_layout(),talent_find("g_scav"));global.ft_mx=p.x;global.ft_my=p.y;}
@@ -423,7 +429,8 @@ function ft_controller_tick() {
             ft_check(is_struct(bd) && bd.tree==cls,"the class has a large weapon node ("+core+")");
             global.talent_ranks={};talent_rebuild_cache();es.owned={};es.active={};
             for(var i=0;i<ELEMENT_COUNT;i++)es.total[i]=0;
-            ft_check(talent_big_block_reason(core,0)=="Erst den Knoten mit einem Talentpunkt freischalten" && !talent_big_buy(core,0),"a large node without a rank takes no element");
+            ft_check(talent_big_block_reason(core,0)=="Erst alle Raenge des Knotens erlernen" && !talent_big_buy(core,0),"a large node without its ranks takes no element");
+            if(bd.max>1){global.talent_ranks[$ core]=bd.max-1;talent_rebuild_cache();ft_check(!talent_big_reached(core) && !talent_big_buy(core,0),"one rank short the node still takes no element (the ranks come first)");global.talent_ranks={};talent_rebuild_cache();}
             for(var i=0;i<array_length(bd.req);i++)global.talent_ranks[$ bd.req[i][0]]=bd.req[i][1];
             global.talent_ranks[$ core]=bd.max;talent_rebuild_cache();
             ft_check(talent_big_reached(core) && string_pos("Zu wenig",talent_big_block_reason(core,0))==1,"reached, but without particles the fire version stays locked");

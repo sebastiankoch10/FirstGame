@@ -122,8 +122,10 @@ function talent_big_elements() {
 }
 function talent_big_key(_id,_el) {return _id+"."+element_definitions()[clamp(_el,0,ELEMENT_COUNT-1)].id;}
 function talent_big_owned(_id,_el) {return _el>=0 && variable_struct_exists(element_state().owned,talent_big_key(_id,_el));}
-/// Reached: at least one rank is bought in this run. Only then the node takes an element (owned versions stay owned).
-function talent_big_reached(_id) {return talent_is_big(_id) && talent_rank(_id)>0;}
+/// Reached: every rank of the node is bought in this run (user order 29.11.2026: the element choice opens only when
+/// the normal ranks are complete; before, one rank was enough). Only then the node takes an element; owned versions
+/// stay owned.
+function talent_big_reached(_id) {var d=talent_find(_id);return is_struct(d) && variable_struct_exists(d,"big") && talent_rank(_id)>=d.max;}
 /// Active version: element index or -1.
 function talent_big_active(_id) {
     var s=element_state();if(!variable_struct_exists(s.active,_id))return -1;
@@ -136,7 +138,7 @@ function talent_big_block_reason(_id,_el) {
     if(!talent_applies(d))return "Gehoert zu einer anderen Klasse";
     if(!element_definitions()[_el].ready)return "Dieses Element hat noch keine Version";
     if(talent_big_owned(_id,_el))return "Bereits erworben";
-    if(!talent_big_reached(_id))return "Erst den Knoten mit einem Talentpunkt freischalten";
+    if(!talent_big_reached(_id))return "Erst alle Raenge des Knotens erlernen";
     if(element_stock(_el)<d.cost)return "Zu wenig "+element_name(_el)+"-Partikel";
     return "";
 }
@@ -221,6 +223,30 @@ function talent_invest(_id) {
     if(talent_block_reason(_id)!="")return false;
     global.talent_ranks[$ _id]=talent_rank(_id)+1;global.talent_points--;global.talent_spent++;
     if(global.talent_points_meta>0){global.talent_points_meta--;global.talent_spent_meta++;global.talent_ranks_meta[$ _id]=talent_rank_meta(_id)+1;}
+    talent_rebuild_cache();
+    if(talent_persistent())talent_save();
+    if(instance_exists(ObjectPlayer))apply_passives(ObjectPlayer);
+    return true;
+}
+/// "" when one rank of the node can be taken back, otherwise a readable German reason (user order 29.11.2026: a right
+/// click unlearns). A rank only goes when no learned node still needs it, so the tree never holds a node without its
+/// requirement.
+function talent_refund_block_reason(_id) {
+    var d=talent_find(_id);if(!is_struct(d))return "Unbekanntes Talent";
+    var rk=talent_rank(_id);if(rk<=0)return "Nicht erlernt";
+    var defs=talent_definitions();
+    for(var i=0;i<array_length(defs);i++) {
+        var o=defs[i];if(!talent_applies(o) || talent_rank(o.id)<=0)continue;
+        for(var q=0;q<array_length(o.req);q++)if(o.req[q][0]==_id && rk-1<o.req[q][1])return "Erst "+o.name+" verlernen";
+    }
+    return "";
+}
+/// Take one rank back: the talent point returns to the pool it came from (permanent points first in, last out).
+function talent_refund(_id) {
+    if(talent_refund_block_reason(_id)!="")return false;
+    var rk=talent_rank(_id);
+    global.talent_ranks[$ _id]=rk-1;global.talent_points++;global.talent_spent=max(0,global.talent_spent-1);
+    if(talent_rank_meta(_id)>=rk){global.talent_ranks_meta[$ _id]=rk-1;global.talent_points_meta++;global.talent_spent_meta=max(0,global.talent_spent_meta-1);}
     talent_rebuild_cache();
     if(talent_persistent())talent_save();
     if(instance_exists(ObjectPlayer))apply_passives(ObjectPlayer);

@@ -42,17 +42,11 @@ function master_sword_step() {
             var gear=variable_instance_exists(id,"weapon_damage_mult") ? weapon_damage_mult : 1;
             hit.damage=max(1,round(hit.damage*gear*(1+talent_stat("sword_dmg_pct"))));
             hit.hit_radius*=1+talent_stat("sword_reach_pct");
-            // hits 4-6 (second large node). New, untested values.
-            if(samurai) { // double slash (wide), piercing thrust (very long), fan storm (nearly all around, with a wave)
-                if(k==4){hit.hit_half_angle=78;hit.hit_radius*=1.1;hit.damage=round(hit.damage*1.5);}
-                if(k==5){hit.hit_radius*=1.5;hit.hit_half_angle=13;hit.damage=round(hit.damage*1.5);}
-                if(k==6){hit.hit_half_angle=150;hit.hit_radius*=1.2;hit.damage=round(hit.damage*1.4);class_fx_add("sword_wave",x,y-10,hit.damage*.7,120*spell_area,.42);light_pulse(x,y-12,250,make_color_rgb(255,214,140),.9,.3);}
-                hit.baked=hit.hit_half_angle<100; // her frames carry the stroke; the engine draws only the wide ones
-            } else { // sword: whirl, wave, storm finale
-                if(k==4){hit.hit_half_angle=180;hit.hit_radius*=1.08;hit.damage=round(hit.damage*1.5);light_pulse(x,y-12,220,make_color_rgb(255,214,140),.8,.25);}
-                if(k==5){hit.damage=round(hit.damage*1.3);class_fx_add("sword_wave",x,y-10,hit.damage*.6,95*spell_area,.42);}
-                if(k==6){hit.hit_half_angle=180;hit.hit_radius*=1.25;hit.damage=round(hit.damage*1.4);class_fx_add("sword_wave",x,y-10,hit.damage*.8,135*spell_area,.42);light_pulse(x,y-12,260,make_color_rgb(255,214,140),.9,.3);}
-            }
+            // hits 4-6 (second large node). New, untested values; one table for the game and the talent preview.
+            var sh=master_hit_shape(k,samurai,hit.hit_radius,hit.hit_half_angle);
+            hit.hit_radius=sh.radius;hit.hit_half_angle=sh.span;hit.damage=round(hit.damage*sh.mult);hit.baked=sh.baked;
+            if(sh.wave>0)class_fx_add("sword_wave",x,y-10,hit.damage*sh.wave_mult,sh.wave*spell_area,.42);
+            if(sh.light>0)light_pulse(x,y-12,sh.light,make_color_rgb(255,214,140),sh.light>=250 ? .9 : .8,sh.light>=250 ? .3 : .25);
             hit.lifetime=ev.life;hit.total_lifetime=ev.life;
             global.sword_combo_metrics.swings++;if(ev.finisher)global.sword_combo_metrics.finishers++;
             fg_sfx("sword_swing");with(hit)event_perform(ev_step,0);
@@ -63,6 +57,23 @@ function master_sword_step() {
         }
     }
     sword_combo_clock+=1+weapon_haste;
+}
+/// Shape of auto hit _k (1-6) of the melee classes from the timeline values of its stage: reach, half angle, damage
+/// factor, pressure wave (radius, share of the hit damage), light and whether the figure's own frames carry the stroke
+/// (then the engine draws no slash). Read by master_sword_step and by the live preview of the talent screen.
+function master_hit_shape(_k,_samurai,_radius,_span) {
+    var s={radius:_radius,span:_span,mult:1,wave:0,wave_mult:0,light:0,baked:false};
+    if(_samurai) { // double slash (wide), piercing thrust (very long), fan storm (nearly all around, with a wave)
+        if(_k==4){s.span=78;s.radius*=1.1;s.mult=1.5;}
+        if(_k==5){s.radius*=1.5;s.span=13;s.mult=1.5;}
+        if(_k==6){s.span=150;s.radius*=1.2;s.mult=1.4;s.wave=120;s.wave_mult=.7;s.light=250;}
+        s.baked=s.span<100; // her frames carry the stroke; the engine draws only the wide ones
+    } else { // sword: whirl, wave, storm finale
+        if(_k==4){s.span=180;s.radius*=1.08;s.mult=1.5;s.light=220;}
+        if(_k==5){s.mult=1.3;s.wave=95;s.wave_mult=.6;}
+        if(_k==6){s.span=180;s.radius*=1.25;s.mult=1.4;s.wave=135;s.wave_mult=.8;s.light=260;}
+    }
+    return s;
 }
 function master_slash_draw() {
     if(!instance_exists(owner) || (variable_instance_exists(id,"baked") && baked))return;
