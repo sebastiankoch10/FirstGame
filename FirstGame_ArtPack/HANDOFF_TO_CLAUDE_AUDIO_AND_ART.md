@@ -79,3 +79,7 @@ Die vom Nutzer bereitgestellten Bilder liegen unter `C:/Users/sebas/OneDrive/Des
 ## Aktualisierung: astrale Hexenformen · 29.11.2026
 
 Neue statische Richtungsstudien: `bosses/witch_astral_forms_2026-11/Witch_Ice_Astral_Form.png` und `Witch_Fire_Astral_Form.png`. Sie übertragen die zuvor bevorzugten schmalen/breiten Hexensilhouetten in gesichtslose Eis- bzw. Feuer-Lichtkörper ohne Kleidung oder feste Details. Die Bewegungsbögen sind noch nicht erstellt. Bei einer späteren Freigabe dieselben bisherigen Bewegungsabläufe und Silhouetten in der neuen Lichtform erhalten. Details in `bosses/witch_astral_forms_2026-11/README.md`.
+
+## Vollständige Bossaktionsatlanten · 29.11.2026
+
+Neue Rohatlanten für die aktuellen astralen Hexen und den krötenartigen Mireheart liegen in `bosses/full_action_atlas_drafts_2026-11/`; deren README enthält Richtungsreihenfolge, Aktionsbelegung und Grenzen. Körperframes enthalten ausschließlich Haltungen/Gesten. Angriffsobjekte sind auf drei separate Geschosse beschränkt (Eislanze, Feuerprojektil, Mireheart-Sporensamen); keine Slash-/Flächen-/Bodenstoß-Effekte und keinerlei Hitbox-/Gameplaymechanik. Die mit eingeblendeten Attackeffekten erzeugten Pose-Atlanten sind pro Figur als `pose_atlas_v1_SUPERSEDED_embedded_attack_effects.png` archiviert und nicht zu verwenden. Alles bleibt Roh-ArtPack-Material ohne GameMaker-Import. Samurai-v5 bleibt Größenbaseline; der echte Drachenboss bleibt unverändert.

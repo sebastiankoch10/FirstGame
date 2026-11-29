@@ -58,7 +58,7 @@ SUITES = {
                  covers='Bossmuster, Ausweich-Orakel, Kiting, Aufholattacken'),
     'level': dict(cmd=['tests/tools/run_level_smoke.py'], report='tests/reports/level-smoke-result.json',
                   inputs=['tests/tools/run_level_smoke.py', 'tests/level_harness.gml'], minutes=6,
-                  covers='3 Level: Menue->Welt->Gegner->Gefahren->Bosse->Neustart'),
+                  covers='Level Wald: Menue->Welt->Gegner->Bosse->Neustart'),
     'classes': dict(cmd=['tests/tools/run_class_dragon_smoke.py'], report='tests/reports/class-dragon-native.json',
                     inputs=['tests/tools/run_class_dragon_smoke.py', 'tests/class_dragon_harness.gml'], minutes=3,
                     covers='Startwaffen/Kombos aller Klassen (Schwert 3, Magierin 4, Waldlaeufer 12), Warnflaechen-Rendering, Klassen-DPS'),

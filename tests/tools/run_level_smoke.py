@@ -1,4 +1,4 @@
-"""Isolated native Windows checks for the three playable levels (forest, swamp, ash-frost ruins).
+"""Isolated native Windows checks for the playable levels (since 29.11.2026 the forest only).
 Run: python tests/tools/run_level_smoke.py
 Hooks (menu driver, input fixtures, captures) exist only in the copied test project under
 %LOCALAPPDATA%/FirstGame-Tests/level-smoke/<stamp>. Nothing is built inside the project folder; the copied

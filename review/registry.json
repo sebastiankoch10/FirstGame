@@ -701,7 +701,7 @@
         "type": "scene",
         "class": "Mage",
         "minute": 10,
-        "arena": 1,
+        "arena": 0,
         "build": "empty",
         "spells": [
           {
@@ -977,12 +977,12 @@
         "type": "scene",
         "class": "Sword",
         "minute": 10,
-        "arena": 1,
+        "arena": 0,
         "build": "balanced",
         "invulnerable": true
       },
       "revision": 1,
-      "status": "withdrawn",
+      "status": "superseded",
       "created": "2026-11-26",
       "approved_at": null,
       "withdrawn": {
@@ -990,6 +990,11 @@
         "by": "agent",
         "reason": "Nutzerauftrag 27.11.: offene Liste geleert; Inhalte beurteilt der Agent nach dem Design-Kanon (technische QA und visual-qa wie bisher)",
         "meaning": "zurueckgezogen, vom Agenten nach Design-Kanon entschieden (keine persoenliche Freigabe)"
+      },
+      "retired": {
+        "at": "2026-11-29",
+        "by": "agent",
+        "reason": "Nutzerauftrag 29.11.: Sumpf und Aschenfrost-Ruinen sind aus dem Spiel entfernt; das Szenario gibt es nicht mehr"
       }
     },
     {
@@ -1003,12 +1008,12 @@
         "type": "scene",
         "class": "Mage",
         "minute": 10,
-        "arena": 2,
+        "arena": 0,
         "build": "balanced",
         "invulnerable": true
       },
       "revision": 1,
-      "status": "withdrawn",
+      "status": "superseded",
       "created": "2026-11-26",
       "approved_at": null,
       "withdrawn": {
@@ -1016,6 +1021,11 @@
         "by": "agent",
         "reason": "Nutzerauftrag 27.11.: offene Liste geleert; Inhalte beurteilt der Agent nach dem Design-Kanon (technische QA und visual-qa wie bisher)",
         "meaning": "zurueckgezogen, vom Agenten nach Design-Kanon entschieden (keine persoenliche Freigabe)"
+      },
+      "retired": {
+        "at": "2026-11-29",
+        "by": "agent",
+        "reason": "Nutzerauftrag 29.11.: Sumpf und Aschenfrost-Ruinen sind aus dem Spiel entfernt; das Szenario gibt es nicht mehr"
       }
     },
     {
@@ -1675,14 +1685,14 @@
       "goal": "Laufe herum: Passt die Stimmung zum Sumpf? Ist nichts zu dunkel?",
       "task": "Grafik-Overhaul 26.11. (Schaustueck)",
       "revision": 1,
-      "status": "withdrawn",
+      "status": "superseded",
       "created": "2026-11-26",
       "approved_at": null,
       "scenario": {
         "type": "showroom",
         "class": "Mage",
         "minute": 5,
-        "arena": 1,
+        "arena": 0,
         "gear": 1,
         "invulnerable": true
       },
@@ -1691,6 +1701,11 @@
         "by": "agent",
         "reason": "Nutzerauftrag 27.11.: offene Liste geleert; Inhalte beurteilt der Agent nach dem Design-Kanon (technische QA und visual-qa wie bisher)",
         "meaning": "zurueckgezogen, vom Agenten nach Design-Kanon entschieden (keine persoenliche Freigabe)"
+      },
+      "retired": {
+        "at": "2026-11-29",
+        "by": "agent",
+        "reason": "Nutzerauftrag 29.11.: Sumpf und Aschenfrost-Ruinen sind aus dem Spiel entfernt; das Szenario gibt es nicht mehr"
       }
     },
     {
@@ -1701,14 +1716,14 @@
       "goal": "Laufe herum: Wirken die Ruinen kalt und verbrannt zugleich? Ist nichts zu dunkel?",
       "task": "Grafik-Overhaul 26.11. (Schaustueck)",
       "revision": 1,
-      "status": "withdrawn",
+      "status": "superseded",
       "created": "2026-11-26",
       "approved_at": null,
       "scenario": {
         "type": "showroom",
         "class": "Ranger",
         "minute": 5,
-        "arena": 2,
+        "arena": 0,
         "gear": 1,
         "invulnerable": true
       },
@@ -1717,6 +1732,11 @@
         "by": "agent",
         "reason": "Nutzerauftrag 27.11.: offene Liste geleert; Inhalte beurteilt der Agent nach dem Design-Kanon (technische QA und visual-qa wie bisher)",
         "meaning": "zurueckgezogen, vom Agenten nach Design-Kanon entschieden (keine persoenliche Freigabe)"
+      },
+      "retired": {
+        "at": "2026-11-29",
+        "by": "agent",
+        "reason": "Nutzerauftrag 29.11.: Sumpf und Aschenfrost-Ruinen sind aus dem Spiel entfernt; das Szenario gibt es nicht mehr"
       }
     }
   ]

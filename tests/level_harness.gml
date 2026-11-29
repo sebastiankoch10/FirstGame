@@ -48,7 +48,7 @@ function lv_menu_tick() {
         menu_mode="levels";menu_index=global.lv_level;global.lv_menu_shot="menu-levels-"+string(global.lv_level);global.lv_menu_wait=4;global.lv_stage=10;return;
     }
     global.lv_menu_done=false;
-    lv_check(array_length(menu_labels("levels"))==3,"level select lists three levels");
+    lv_check(array_length(menu_labels("levels"))==1 && level_count()==1,"level select lists the forest only (swamp and ash-frost ruins are out of the game since 29.11.)");
     menu_mode="main";menu_activate(0);
     lv_check(menu_mode=="characters","new game opens character select");
     menu_activate(global.lv_level mod 3);
