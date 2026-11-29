@@ -35,7 +35,7 @@ function wp_check(_ok,_msg) {
 function wp_init() {
     if(variable_global_exists("wp_ready"))return;
     global.wp_ready=true;global.wp_checks=0;global.wp_failed=false;global.wp_failures=[];global.wp_metrics={};
-    global.wp_names=["open","forward","back","zigzag","still","seed","load","run"];global.wp_case=0;global.wp_stage=0;global.wp_frame=0;
+    global.wp_names=["open","forward","back","zigzag","still","seed","load","crowd","run"];global.wp_case=0;global.wp_stage=0;global.wp_frame=0;
     global.wp_move=-1;global.wp_done=false;global.wp_court=[];
 }
 function wp_menu_tick() {
@@ -100,7 +100,7 @@ function wp_common_checks(_arrive_limit) {
     if(_arrive_limit>0)wp_check(t.arrive>0 && t.arrive<=_arrive_limit,"player reaches the temple court (frame "+string(t.arrive)+")");
 }
 function wp_next_case() {
-    global.wp_stage=0;global.wp_case++;global.wp_move=-1;
+    global.wp_stage=0;global.wp_case++;global.wp_move=-1;global.population_encounter_off=false;dev_cheats().god=false;
     if(global.wp_case>=array_length(global.wp_names))global.wp_done=true;
     global.dwp_time_scale=1;
     round_end_to_title();
@@ -112,7 +112,7 @@ function wp_controller_tick() {
     global.wp_frame++;var f=global.wp_frame;
     global.next_levelup_time=999999;
     if(f==1){wp_track_reset();global.wp_begin_frame=999999;global.wp_base_scenery=instance_number(ObjectMasterScenery);global.wp_move=-1;}
-    if(name!="open" && name!="load" && instance_exists(ObjectSpawner)){ObjectSpawner.population_timer=999;if(f==2)with(ObjectMonster)instance_destroy();}
+    if(name!="open" && name!="load" && name!="crowd" && instance_exists(ObjectSpawner)){ObjectSpawner.population_timer=999;if(f==2)with(ObjectMonster)instance_destroy();}
     if(f>2)wp_track(f);
     switch(name) {
         case "run": {
@@ -289,6 +289,44 @@ function wp_controller_tick() {
                 wp_check(array_length(c)==5 && c[0]==s.ax0 && c[1]==s.ay0 && c[2]==s.ax1 && c[3]==s.ay1 && c[4]==s.gate_side,"same seed and start give the same court and gate");
                 wp_check(s.seed==4242,"the run seed is kept, only the rules change");
                 wp_next_case();
+            }
+        } break;
+        case "crowd": {
+            // Temple court at minute 25 with the guardian (user order 29.11.2026: the horde grew without end and blocked the
+            // way). Measured twice in the same court: 15 s with the old steady refill, then 20 s with the encounter rule.
+            pl.hp=pl.max_hp;dev_cheats().god=true; // a level-1 hero dies to one hit of the guardian of minute 25: this case measures the horde, not survival
+            if(f==5){for(var i=0;i<8;i++)global.boss_spawned[i]=true;global.boss_spawned[BOSS_SLOT_FINAL-1]=false;global.boss_spawned[BOSS_SLOT_FINAL]=false;global.round_seconds=DWP_T_TRANSITION-20;ObjectSpawner.population_timer=0;global.wp_begin_frame=999999;
+                global.population_encounter_off=true;global.wp_crowd={old_alive:0,old_line:0,old_n:0,new_alive:0,new_line:0,new_n:0,new_max:0,near:1000000,last_id:0,spawned:0};}
+            if(f==300){wp_begin_transition(16);global.boss_spawned[BOSS_SLOT_FINAL-1]=false;global.wp_begin_frame=f;} // the guardian is still to come
+            if(f==330){pl.x=s.cx-200;pl.y=s.cy+120;}
+            if(f>330 && variable_global_exists("wp_crowd")) {
+                var cw=global.wp_crowd,gb=instance_exists(ObjectBossMonster) ? instance_find(ObjectBossMonster,0) : noone,alive=0,line=0,top=cw.last_id,fresh=f>1230;
+                with(ObjectMonster) {
+                    if(hp<=0)continue;
+                    alive++;
+                    var dl=instance_exists(gb) ? boss_point_segment_distance(x,y,pl.x,pl.y,gb.x,gb.y) : 1000000;
+                    if(dl<110)line++;
+                    if(id>cw.last_id){top=max(top,id);if(fresh && instance_exists(gb)){cw.spawned++;cw.near=min(cw.near,dl);}}
+                }
+                cw.last_id=top;
+                if(f>=700 && f<1230 && (f mod 10)==0){cw.old_alive+=alive;cw.old_line+=line;cw.old_n++;}
+                if(f==1230) {
+                    wp_check(instance_exists(gb),"the guardian stands in the court");
+                    global.population_encounter_off=false;with(ObjectMonster)instance_destroy(); // same court, now with the rule
+                    ObjectSpawner.population_timer=0;
+                }
+                if(f>=1250){cw.new_max=max(cw.new_max,alive);if((f mod 10)==0){cw.new_alive+=alive;cw.new_line+=line;cw.new_n++;}}
+                if(f==2450) {
+                    var oa=cw.old_alive/max(1,cw.old_n),ol=cw.old_line/max(1,cw.old_n),na=cw.new_alive/max(1,cw.new_n),nline=cw.new_line/max(1,cw.new_n),pw=variable_global_exists("population_wave") ? global.population_wave : {cap:-1,waves:0};
+                    wp_check(oa>=60,"old refill: the court fills up ("+string(round(oa))+" enemies alive on average, "+string_format(ol,1,1)+" on the line to the guardian)");
+                    wp_check(pw.cap>0 && cw.new_max<=pw.cap,"with the rule never more enemies than the cap ("+string(cw.new_max)+" of "+string(pw.cap)+")");
+                    wp_check(na<oa*.5,"with the rule less than half of the old horde ("+string(round(na))+" against "+string(round(oa))+")");
+                    wp_check(pw.waves>=1 && cw.spawned>0,"enemies still come, in waves ("+string(pw.waves)+" waves, "+string(cw.spawned)+" enemies)");
+                    wp_check(cw.near>=DWP_WAVE_CLEAR-10,"no enemy appears on the line between the player and the guardian (nearest "+string(round(cw.near))+" px)");
+                    wp_check(nline<=max(1,ol*.5),"the way to the guardian is clearer than before ("+string_format(nline,1,1)+" against "+string_format(ol,1,1)+" enemies on the line)");
+                    global.wp_metrics.crowd={old_alive:oa,old_line:ol,new_alive:na,new_line:nline,new_max:cw.new_max,cap:pw.cap,waves:pw.waves,nearest_spawn:cw.near};
+                    wp_next_case();
+                }
             }
         } break;
         case "load": {

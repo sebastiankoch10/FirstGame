@@ -101,6 +101,9 @@ function population_step(_spawner,_dt) {
     var wanted=min(_spawner.runtime_cap,profile.minimum+extra);
     var budget=min(6,max(0,wanted-c.nearby),max(0,_spawner.runtime_cap-c.alive));
     var side=irandom(3),anchor=random_range(0.12,0.88);
+    // An encounter of the level (temple court of the forest) replaces the steady refill by capped waves.
+    var enc=population_encounter();
+    if(is_struct(enc)){budget=0;population_wave_step(_spawner,profile,enc);}
     repeat(budget) {
         var point=undefined;
         repeat(12) {
@@ -120,6 +123,48 @@ function population_step(_spawner,_dt) {
 }
 
 function progression_config() {static cfg={first:[1,16,24],early_end:14,early_base:36,early_step:10,late_base:146,late_step:2.3,late_curve:0.012,min_gap:6};return cfg;}
+/// Rule of a level encounter for the horde, or undefined for the normal population. Every level progression answers
+/// here (the forest: dwp_population); further levels and acts add their own rule in the same form:
+/// {share of the normal population that may live at once, guard: boss whose approach stays free, court: only inside
+/// the arena, pause between waves in seconds, clear: free distance around the line player-boss}.
+function population_encounter() {
+    if(variable_global_exists("population_encounter_off") && global.population_encounter_off)return undefined; // tests compare with the old refill
+    return dwp_population();
+}
+/// Encounter mode (user order 29.11.2026): no steady refill. At most `cap` enemies live; a new wave only comes when the
+/// field has thinned out to a third of the cap and the pause since the last wave is over. Enemies that wait outside
+/// the view while the field is over the cap are removed without drops, so the horde of the open forest does not pile up
+/// in the court. Spawn points keep away from the line between the player and the boss: the way to it stays open.
+function population_wave_step(_spawner,_profile,_enc) {
+    if(!variable_instance_exists(_spawner,"wave_pause")){_spawner.wave_pause=0;_spawner.wave_count=0;}
+    _spawner.wave_pause=max(0,_spawner.wave_pause-.2);
+    var cap=min(_spawner.runtime_cap,round(_profile.minimum*_enc.share)),pl=ObjectPlayer,v=combat_view_rect(-90),alive=0,gone=0;
+    for(var i=instance_number(ObjectMonster)-1;i>=0;i--) {
+        var e=instance_find(ObjectMonster,i);if(e.hp<=0)continue;
+        alive++;
+    }
+    for(var i=instance_number(ObjectMonster)-1;i>=0 && alive-gone>cap && gone<10;i--) {
+        var e=instance_find(ObjectMonster,i);
+        if(e.hp>0 && !elite_is(e) && !point_in_rectangle(e.x,e.y,v.left,v.top,v.right,v.bottom)){with(e)instance_destroy();gone++;}
+    }
+    alive-=gone;
+    global.population_wave={cap:cap,alive:alive,waves:_spawner.wave_count,share:_enc.share};
+    if(cap<=0 || _spawner.wave_pause>0 || alive>cap*.34)return;
+    var side=irandom(3),anchor=random_range(.12,.88),made=0;
+    repeat(cap-alive) {
+        var point=undefined;
+        repeat(16) {
+            point=population_spawn_point(side,clamp(anchor+random_range(-.12,.12),.03,.97));
+            if(is_struct(point) && _enc.court && !dwp_in_court(point.x,point.y))point=undefined;
+            if(is_struct(point) && instance_exists(_enc.guard) && boss_point_segment_distance(point.x,point.y,pl.x,pl.y,_enc.guard.x,_enc.guard.y)<_enc.clear)point=undefined;
+            if(is_struct(point))break;
+            side=(side+1) mod 4;anchor=random_range(.1,.9);
+        }
+        if(is_struct(point)){population_spawn_enemy(point.x,point.y);made++;}
+        if(irandom(3)==0){side=(side+1+irandom(1)) mod 4;anchor=random_range(.1,.9);}
+    }
+    if(made>0){_spawner.wave_pause=_enc.pause;_spawner.wave_count++;}
+}
 function population_spawn_safe(_x,_y) {return !scenery_point_blocked(_x,_y-6,12);}
 
 // ---------------- Elite enemies (user decision 25.11.2026) ----------------

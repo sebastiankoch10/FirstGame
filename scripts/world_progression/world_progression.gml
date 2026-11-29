@@ -14,6 +14,14 @@
 
 #macro DWP_CELL 128
 #macro DWP_T_TRANSITION 1500
+#macro DWP_T_TEMPLE 300       // minute 5: the temple court is built and can be found and explored (user order 29.11.2026)
+// Enemy pressure near the temple as shares of the level's normal population (population_profile). New values of
+// 29.11.2026, checked by the world suite (the court never fills up, the way to the guardian stays open), not balanced.
+#macro DWP_POP_CLOSING .5     // while the forest closes
+#macro DWP_POP_COURT .4       // in the court without a boss
+#macro DWP_POP_FIGHT .25      // in the court while the guardian or the final boss lives
+#macro DWP_WAVE_PAUSE 6       // seconds between two waves at least
+#macro DWP_WAVE_CLEAR 220     // no enemy appears this close to the line between the player and the boss
 #macro DWP_T_BOSS 1800
 #macro DWP_ARENA_CW 14
 #macro DWP_ARENA_CH 10
@@ -36,7 +44,7 @@ function dwp_reset() {
         p0x:0,p0y:0,path_len:1,front:0,w:DWP_W_START,w_sched:DWP_W_START,progress:0,
         hx:0,hy:0,hx_prev:0,hy_prev:0,h_timer:0,exposure:0,mist_timer:0,mist_hits:0,
         boss:noone,boss_timer:-1,mini:noone,mini_timer:-1,clear_timer:-1,msg:"",msg_time:0,textures:false,
-        placed:0,removed:0,violations:0,carved:0,step_us:0};
+        placed:0,removed:0,violations:0,carved:0,step_us:0,built:false,gates:[]};
 }
 function dwp_state() {if(!variable_global_exists("dwp") || !is_struct(global.dwp))dwp_reset();return global.dwp;}
 /// The forest of a normal run and the free test scene use the progression; isolated boss fights, reviews and test
@@ -149,6 +157,9 @@ function dwp_pick_site(_px,_py,_heading) {
         if(!(x1<v.left-m || x0>v.right+m || y1<v.top-m || y0>v.bottom+m))continue;
         var mx=(x0+x1)*.5,my=(y0+y1)*.5,dist=point_distance(_px,_py,mx,my);
         var sc=dcos(angle_difference(point_direction(_px,_py,mx,my),_heading))*620-abs(dist-1850)*.7+vfx_hash(c*31+r,s.seed mod 991)*40;
+        // the court must not swallow a place of the run (chest, ruin, guard): it exists from minute 5 on
+        if(variable_global_exists("run_progress") && is_struct(global.run_progress) && variable_struct_exists(global.run_progress,"pois"))
+            for(var q=0;q<array_length(global.run_progress.pois);q++){var po=global.run_progress.pois[q];if(po.x>x0-260 && po.x<x1+260 && po.y>y0-260 && po.y<y1+260)sc-=3000;}
         if(sc>best_score){best_score=sc;best={c:c,r:r};}
     }
     return best;
@@ -157,49 +168,58 @@ function dwp_scenery_add(_x,_y,_prop,_scale,_mirror=false) {
     var e=instance_create_layer(_x,_y,"MasterScenery",ObjectMasterScenery,{image_index:_prop,image_xscale:_mirror ? -_scale : _scale,image_yscale:_scale});
     e.dwp_owned=true;global.dwp.placed++;return e;
 }
-/// Build the temple court off screen: rim cells blocked (walls, pillars, thickets), a gate of three cells toward the
-/// player, floor cells reserved, braziers around the seal. Old scenery inside is removed (it was never in view).
+/// Build the temple court off screen: rim cells blocked (walls, pillars, thickets), a gate of three cells in the
+/// middle of each of its four sides (since 29.11.2026: the court stands from minute 5 on and the player may come from
+/// anywhere), floor cells reserved, braziers around the seal. Old scenery inside is removed (it was never in view).
 function dwp_build_court(_site,_px,_py) {
     var s=global.dwp,C=DWP_CELL;
     s.ax0=_site.c*C;s.ay0=_site.r*C;s.ax1=s.ax0+DWP_ARENA_CW*C;s.ay1=s.ay0+DWP_ARENA_CH*C;
     s.ix0=s.ax0+C;s.iy0=s.ay0+C;s.ix1=s.ax1-C;s.iy1=s.ay1-C;s.cx=(s.ax0+s.ax1)*.5;s.cy=(s.ay0+s.ay1)*.5;
-    // gate on the side that faces the player (0 west, 1 east, 2 north, 3 south)
-    var dx=_px-s.cx,dy=_py-s.cy;
-    s.gate_side=abs(dx)*(DWP_ARENA_CH/DWP_ARENA_CW)>abs(dy) ? (dx<0 ? 0 : 1) : (dy<0 ? 2 : 3);
-    var gc=_site.c+DWP_ARENA_CW div 2,gr=_site.r+DWP_ARENA_CH div 2;
-    switch(s.gate_side) {
-        case 0:s.gate_x=s.ax0+C*.5;s.gate_y=gr*C+C*.5;s.out_x=s.ax0-C*1.6;s.out_y=s.gate_y;break;
-        case 1:s.gate_x=s.ax1-C*.5;s.gate_y=gr*C+C*.5;s.out_x=s.ax1+C*1.6;s.out_y=s.gate_y;break;
-        case 2:s.gate_x=gc*C+C*.5;s.gate_y=s.ay0+C*.5;s.out_x=s.gate_x;s.out_y=s.ay0-C*1.6;break;
-        default:s.gate_x=gc*C+C*.5;s.gate_y=s.ay1-C*.5;s.out_x=s.gate_x;s.out_y=s.ay1+C*1.6;break;
+    var gc=_site.c+DWP_ARENA_CW div 2,gr=_site.r+DWP_ARENA_CH div 2,gxc=gc*C+C*.5,gyc=gr*C+C*.5,c0=_site.c,c1=_site.c+DWP_ARENA_CW-1,r0=_site.r,r1=_site.r+DWP_ARENA_CH-1;
+    // gates: 0 west, 1 east, 2 north, 3 south; x/y the gate cell, ox/oy the point outside where the way arrives
+    s.gates=[{side:0,x:s.ax0+C*.5,y:gyc,ox:s.ax0-C*1.6,oy:gyc},{side:1,x:s.ax1-C*.5,y:gyc,ox:s.ax1+C*1.6,oy:gyc},
+        {side:2,x:gxc,y:s.ay0+C*.5,ox:gxc,oy:s.ay0-C*1.6},{side:3,x:gxc,y:s.ay1-C*.5,ox:gxc,oy:s.ay1+C*1.6}];
+    dwp_gate_use(_px,_py);
+    var old=[],G=s.gates;
+    with(ObjectMasterScenery) {
+        var hit=x>global.dwp.ax0-40 && x<global.dwp.ax1+40 && y>global.dwp.ay0-20 && y<global.dwp.ay1+60;
+        // gate approaches: old trees would hide the gates
+        if(!hit && master_prop<4)for(var q=0;q<4;q++){var gq=G[q];if(x>min(gq.x,gq.ox)-430 && x<max(gq.x,gq.ox)+430 && y>min(gq.y,gq.oy)-300 && y<max(gq.y,gq.oy)+420){hit=true;break;}}
+        if(hit)array_push(old,id);
     }
-    var old=[],fx0=min(s.gate_x,s.out_x)-430,fx1=max(s.gate_x,s.out_x)+430,fy0=min(s.gate_y,s.out_y)-300,fy1=max(s.gate_y,s.out_y)+420; // gate approach: old trees would hide the gate
-    with(ObjectMasterScenery)if((x>global.dwp.ax0-40 && x<global.dwp.ax1+40 && y>global.dwp.ay0-20 && y<global.dwp.ay1+60) || (master_prop<4 && x>fx0 && x<fx1 && y>fy0 && y<fy1))array_push(old,id);
     for(var i=0;i<array_length(old);i++){instance_destroy(old[i]);s.removed++;}
-    for(var r=_site.r;r<_site.r+DWP_ARENA_CH;r++)for(var c=_site.c;c<_site.c+DWP_ARENA_CW;c++) {
-        var rim=(c==_site.c || r==_site.r || c==_site.c+DWP_ARENA_CW-1 || r==_site.r+DWP_ARENA_CH-1),k=r*s.cols+c;
-        var gate=rim && (s.gate_side<2 ? (abs(r-gr)<=1 && c==(s.gate_side==0 ? _site.c : _site.c+DWP_ARENA_CW-1)) : (abs(c-gc)<=1 && r==(s.gate_side==2 ? _site.r : _site.r+DWP_ARENA_CH-1)));
+    for(var r=r0;r<=r1;r++)for(var c=c0;c<=c1;c++) {
+        var rim=(c==c0 || r==r0 || c==c1 || r==r1),k=r*s.cols+c;
+        var gate=rim && ((abs(r-gr)<=1 && (c==c0 || c==c1)) || (abs(c-gc)<=1 && (r==r0 || r==r1)));
         s.cell[k]=(rim && !gate) ? 3 : 2;
         if(rim && !gate)dwp_cell_dress(c,r);
     }
-    // architecture on the rim: walls along the far and near side, pillars along the flanks, an arch or pillars at the gate
+    // architecture on the rim: walls along the far and near side, pillars along the flanks, an arch or pillars at the gates
     for(var xx=s.ax0+C*.75;xx<s.ax1-C*.5;xx+=C*1.25) {
-        if(!(s.gate_side==2 && abs(xx-s.gate_x)<C*1.9))dwp_scenery_add(xx,s.iy0-10,10,1.2,dwp_rand(2)==0);
-        if(!(s.gate_side==3 && abs(xx-s.gate_x)<C*1.9))dwp_scenery_add(xx,s.ay1-18,10,1.2,dwp_rand(2)==0);
+        if(abs(xx-gxc)<C*1.9)continue;
+        dwp_scenery_add(xx,s.iy0-10,10,1.2,dwp_rand(2)==0);dwp_scenery_add(xx,s.ay1-18,10,1.2,dwp_rand(2)==0);
     }
     for(var yy=s.iy0+C*.9;yy<s.iy1;yy+=C*1.45) {
-        if(!(s.gate_side==0 && abs(yy-s.gate_y)<C*1.9))dwp_scenery_add(s.ix0-30,yy,8,1.6);
-        if(!(s.gate_side==1 && abs(yy-s.gate_y)<C*1.9))dwp_scenery_add(s.ix1+30,yy,8,1.6);
+        if(abs(yy-gyc)<C*1.9)continue;
+        dwp_scenery_add(s.ix0-30,yy,8,1.6);dwp_scenery_add(s.ix1+30,yy,8,1.6);
     }
-    if(s.gate_side>=2){dwp_scenery_add(s.gate_x,s.gate_side==2 ? s.iy0-6 : s.ay1-14,9,1.9);}
-    else {dwp_scenery_add(s.gate_x,s.gate_y-C*1.55,8,1.6);dwp_scenery_add(s.gate_x,s.gate_y+C*1.75,8,1.6);}
-    var gx=s.gate_side==0 ? 1 : (s.gate_side==1 ? -1 : 0),gy=s.gate_side==2 ? 1 : (s.gate_side==3 ? -1 : 0); // gate -> court
-    dwp_scenery_add(s.gate_x+gx*150-gy*150,s.gate_y+gy*150+gx*150+20,11,.95);dwp_scenery_add(s.gate_x+gx*150+gy*150,s.gate_y+gy*150-gx*150+20,11,.95);
-    for(var i=0;i<7;i++){var hx=s.gate_x+(s.gate_side>=2 ? (i-3)*58+dwp_rand(24)-12 : (s.gate_side==0 ? -1 : 1)*(40+dwp_rand(70))),hy=s.gate_y+(s.gate_side>=2 ? (s.gate_side==2 ? -1 : 1)*(40+dwp_rand(70)) : (i-3)*58+dwp_rand(24)-12);
-        dwp_scenery_add(hx,hy+24,14,1.05+dwp_randf()*.25,dwp_rand(2)==0);} // broken flagstones spill out of the gate (no ruler-straight floor edge)
+    for(var q=0;q<4;q++) {
+        var g=G[q],gx=g.side==0 ? 1 : (g.side==1 ? -1 : 0),gy=g.side==2 ? 1 : (g.side==3 ? -1 : 0); // gate -> court
+        if(g.side>=2)dwp_scenery_add(g.x,g.side==2 ? s.iy0-6 : s.ay1-14,9,1.9);
+        else {dwp_scenery_add(g.x,g.y-C*1.55,8,1.6);dwp_scenery_add(g.x,g.y+C*1.75,8,1.6);}
+        dwp_scenery_add(g.x+gx*150-gy*150,g.y+gy*150+gx*150+20,11,.95);dwp_scenery_add(g.x+gx*150+gy*150,g.y+gy*150-gx*150+20,11,.95);
+        for(var i=0;i<5;i++){var hx=g.x+(g.side>=2 ? (i-2)*62+dwp_rand(24)-12 : (g.side==0 ? -1 : 1)*(40+dwp_rand(70))),hy=g.y+(g.side>=2 ? (g.side==2 ? -1 : 1)*(40+dwp_rand(70)) : (i-2)*62+dwp_rand(24)-12);
+            dwp_scenery_add(hx,hy+24,14,1.05+dwp_randf()*.25,dwp_rand(2)==0);} // broken flagstones spill out of the gate (no ruler-straight floor edge)
+    }
     dwp_scenery_add(s.cx,s.cy+6,20,1.1);                                  // boss seal in the floor
     for(var i=0;i<4;i++)dwp_scenery_add(s.cx+(i mod 2==0 ? -1 : 1)*330,s.cy+(i<2 ? -1 : 1)*200+30,11,.95);
     for(var i=0;i<10;i++)dwp_scenery_add(s.ix0+60+dwp_rand(round(s.ix1-s.ix0-120)),s.iy0+70+dwp_rand(round(s.iy1-s.iy0-110)),i<4 ? 12 : 15,.8+dwp_randf()*.3,dwp_rand(2)==0);
+}
+/// The gate the way leads to: the one whose outside point is nearest to _px/_py.
+function dwp_gate_use(_px,_py) {
+    var s=global.dwp,best=0,bd=1000000000;
+    for(var q=0;q<array_length(s.gates);q++){var d=point_distance(_px,_py,s.gates[q].ox,s.gates[q].oy);if(d<bd){bd=d;best=q;}}
+    var g=s.gates[best];s.gate_side=g.side;s.gate_x=g.x;s.gate_y=g.y;s.out_x=g.ox;s.out_y=g.oy;
 }
 /// Signs of the ruin along the way (off-screen spots only): braziers as lights to follow, fallen pillars and paving
 /// toward the gate.
@@ -219,25 +239,50 @@ function dwp_dress_way() {
 
 // ---------------- Phases ----------------
 /// Start of the transition: seed, grid, court, way. Rules of the generator change from here on; the seed stays.
-function dwp_begin() {
+/// Minute 5 (user order 29.11.2026): the temple court is built off screen and stays in the forest for the rest of the
+/// run. It can be found and explored long before the forest closes; the world map marks it. Seed, grid and court come
+/// from here, dwp_begin only starts the closing toward it.
+function dwp_prepare() {
     var s=dwp_state(),pl=ObjectPlayer;
+    if(s.built)return true;
     s.seed=variable_global_exists("dwp_seed_override") ? global.dwp_seed_override : ((variable_global_exists("boss_test") && is_struct(global.boss_test) && global.boss_test.active) ? global.boss_test.seed : global.boss_rng);
     s.rng=max(1,s.seed mod 2147483646);
     s.cols=ceil(room_width/DWP_CELL);s.rows=ceil(room_height/DWP_CELL);
     s.cell=array_create(s.cols*s.rows,0);s.inst=array_create(s.cols*s.rows,noone);s.grow=array_create(s.cols*s.rows,-1);
     var moved=point_distance(s.hx_prev,s.hy_prev,pl.x,pl.y),heading=moved>60 ? point_direction(s.hx_prev,s.hy_prev,pl.x,pl.y) : point_direction(pl.x,pl.y,room_width*.5,room_height*.5);
     var site=dwp_pick_site(pl.x,pl.y,heading);
-    if(!is_struct(site)){show_debug_message("DWP_BLOCKED no court site");s.phase="done";return false;}
-    texture_prefetch("Level_Ruin");s.textures=true; // ruin kit is loaded for the transition and released with the run
-    s.p0x=pl.x;s.p0y=pl.y;
+    if(!is_struct(site)){show_debug_message("DWP_BLOCKED no court site");return false;}
+    texture_prefetch("Level_Ruin");s.textures=true; // ruin kit stays loaded from here and is released with the run
     dwp_build_court(site,pl.x,pl.y);
+    if(instance_exists(ObjectMasterWorld))ObjectMasterWorld.master_cull_x=-100000; // scenery changed: the ground list is rebuilt
+    s.built=true;
+    if(global.round_seconds<DWP_T_TRANSITION-10)dwp_message("Ein alter Tempel liegt im Wald. Die Karte (Tab) zeigt ihn.",7);
+    show_debug_message("DWP_TEMPLE "+json_stringify({seed:s.seed,t:round(global.round_seconds),court:[s.ax0,s.ay0,s.ax1,s.ay1]}));
+    return true;
+}
+function dwp_begin() {
+    var s=dwp_state(),pl=ObjectPlayer;
+    if(!s.built && !dwp_prepare()){s.phase="done";return false;}
+    dwp_gate_use(pl.x,pl.y); // the way leads to the gate that is nearest now
+    s.p0x=pl.x;s.p0y=pl.y;
     s.path_len=max(1,point_distance(s.p0x,s.p0y,s.out_x,s.out_y));
     dwp_dress_way();
     s.phase="closing";s.t=0;s.front=0;s.w=DWP_W_START;s.w_sched=DWP_W_START;s.progress=0;s.scan=0;
     if(instance_exists(ObjectMasterWorld))ObjectMasterWorld.master_cull_x=-100000;
     fg_sfx("boss_phase");dwp_message("Der Wald schliesst sich! Lauf zum Tempel.",6);
-    show_debug_message("DWP_BEGIN "+json_stringify({seed:s.seed,px:round(pl.x),py:round(pl.y),heading:round(heading),court:[s.ax0,s.ay0,s.ax1,s.ay1],gate_side:s.gate_side,path:round(s.path_len),t:round(global.round_seconds)}));
+    show_debug_message("DWP_BEGIN "+json_stringify({seed:s.seed,px:round(pl.x),py:round(pl.y),court:[s.ax0,s.ay0,s.ax1,s.ay1],gate_side:s.gate_side,path:round(s.path_len),t:round(global.round_seconds)}));
     return true;
+}
+/// Enemy pressure near the temple (user order 29.11.2026; before, the horde refilled to its full size inside the closed
+/// court and blocked the way to the guardian). Read by population_step: no steady refill any more, capped waves, and
+/// while a boss lives no enemy appears on the line between it and the player. undefined = normal population.
+function dwp_population() {
+    if(!variable_global_exists("dwp") || !is_struct(global.dwp) || room!=Room1)return undefined;
+    var s=global.dwp;
+    if(s.phase=="open" || s.phase=="done")return undefined;
+    var boss=instance_exists(ObjectBossMonster) ? instance_find(ObjectBossMonster,0) : noone;
+    var share=s.phase=="cleared" ? 0 : (s.phase=="closing" ? DWP_POP_CLOSING : (instance_exists(boss) ? DWP_POP_FIGHT : DWP_POP_COURT));
+    return {share:share,guard:boss,court:s.phase!="closing",pause:DWP_WAVE_PAUSE,clear:DWP_WAVE_CLEAR};
 }
 /// The mist outside the safe valley (replaces the thorn bursts of the prototype): after a short grace it drains health
 /// in steady small ticks for as long as the player stays in it. Nothing to dodge and nothing to read: just move on.
@@ -325,6 +370,9 @@ function dwp_step(_dt) {
     if(s.phase=="open") {
         // heading memory: where the player was about three seconds ago
         s.h_timer-=_dt;if(s.h_timer<=0){s.h_timer=3;if(s.hx==0 && s.hy==0){s.hx=pl.x;s.hy=pl.y;}s.hx_prev=s.hx;s.hy_prev=s.hy;s.hx=pl.x;s.hy=pl.y;}
+        s.msg_time=max(0,s.msg_time-_dt);
+        // minute 5: the temple court is built (a boss fight that is running is finished first: it clears scenery)
+        if(!s.built && global.round_seconds>=DWP_T_TEMPLE && !instance_exists(ObjectBossMonster))dwp_prepare();
         // minute 25: the forest closes at once (a boss fight that is still running is finished first)
         if(global.round_seconds>=DWP_T_TRANSITION && !instance_exists(ObjectBossMonster))dwp_begin();
         return;
@@ -446,7 +494,7 @@ function dwp_mist_draw() {
 /// GUI: where to go and how long it stays open; a warning while the mist drains the player; the temple's countdown.
 function dwp_hud_draw() {
     if(!variable_global_exists("dwp") || !is_struct(global.dwp) || global.game_over)return;
-    var s=global.dwp;if(s.phase=="open" || s.phase=="done")return;
+    var s=global.dwp;if(s.phase=="done" || (s.phase=="open" && s.msg_time<=0))return;
     var gw=display_get_gui_width(),gh=display_get_gui_height(),text=s.msg_time>0 ? s.msg : "",col=make_color_rgb(214,236,190),pl=instance_exists(ObjectPlayer) ? ObjectPlayer : noone;
     var outside=instance_exists(pl) && (s.phase=="closing" || s.phase=="arena") && !dwp_in_court(pl.x,pl.y);
     if(outside && s.exposure>.2) {
