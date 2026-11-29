@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, roadmap, vertical-slice]
-updated: 2026-11-28
+updated: 2026-11-29
 status: verbindlich als Reihenfolge; einzelne Schritte brauchen die markierten Nutzerentscheidungen
 ---
 # Roadmap & Vertical Slice
@@ -53,7 +53,7 @@ graph LR
 | 10 | ~~L1 Asset-Migration~~ **erledigt 26.11.:** Pfadtabelle, Probelauf, Verschieben in die Zielstruktur ([[Assets & Pipeline]] Abschnitt 4). `atmosphere_v2/` ist eine aktive Quelle und liegt jetzt unter `bosses/`. | M | — | nein |
 | 11 | ~~Basemodel ohne Ausrüstung~~ **verworfen 26.11. abends (Nutzer):** Die heutigen Figuren bleiben, Rüstung ist unsichtbar, Waffen bleiben sichtbar ([[Visuelles Leitbild & Animation]] 5.5a). | – | – | entschieden |
 | 12 | **Drache Stufe 2:** Schweif als Gliederkette mit Trefferfläche an der Spitze und Flügel als eigene Teile. Braucht eigene Quellsegmente; der Schweif liegt in der Dreiviertelansicht eingerollt zwischen den Beinen (Phase 2B, 4). Anforderungen für Schweif, Flügel und Kopf-Draufsicht: [[Assets & Pipeline]] 7.2–7.4. | L | neue Quellsegmente | offen |
-| 13 | **Ankerpunkte nutzen:** weitere Waffentypen, Nebenhand und Schilde über `eqv_attach` (Daten seit 26.11. vorbereitet). | M | 11 | vorbereitet |
+| 13 | **Ankerpunkte nutzen:** Griffpunkte je Animationsbild für die neuen Figuren (die alten Daten `equipment_attach_data` sind mit den alten Figuren am 29.11. entfernt), dann Waffenleuchten, weitere Waffentypen, Nebenhand und Schilde. | M | 11 | offen |
 | 14 | **Grafik-Overhaul HD-2D (Auftrag 26.11. abends):** Maßstab Octopath Traveler für Licht, Atmosphäre und Angriffseffekte ([[Visuelles Leitbild & Animation]] 7). *Umgesetzt 26.11.:* Grundlage (Nachbearbeitung, verstärkbares Licht, Pixelpartikel, Atmosphäre je Level, Figuren-Effekte) und Schaustück (Drachen-Feueratem, Feuerball, Kettenblitz, Eisball, Licht der drei Level). *27.11. (Nutzer):* Richtung bestätigt, Ausrollen beendet. Zauber/Passiva und alle Gegnerangriffe sind herausgelöst (Zeilen 15 und 16). *Umgesetzt 27.11.:* Startwaffen, Gegnertreffer und -tode, Münzen, Pickups, Level-up, pixelgenau wiegende Pflanzen, Figuren-Effekte von Arkanistin und Waldläufer geprüft (Trefferaufblitzen verkürzt). *Offen:* neue Figurengrafik nach [[Assets & Pipeline]] 7.8 (BLOCKED: Quelle entscheidet der Nutzer, hier kein Bildwerkzeug); Leistung im Münz-Belastungstest ([[Bugs & Ideen]]). | L | — | **ja:** der Nutzer entscheidet, was als Nächstes kommt |
 | 15 | **Gegner-, Miniboss- und Bossangriffe samt Gefahrenflächen** (herausgelöst 27.11., eigener Auftrag des Nutzers): HD-2D-Aufbau nach [[Visuelles Leitbild & Animation]] 7.2 und **„Die Attacke ist die Warnung“** ([[Kampf & Begegnungen]] 5.0, [[Boss-Design]] B2, Leitbild G19). Die Markerwarnungen (Grundfärbung, Füll-Countdown, Fokus-Umriss, Fächer mit Pfeilen) werden durch Vorzeichen der Attacke ersetzt; Ablauf, Timing und Trefferflächen bleiben. Je Gefahr Ausweich-Orakel und visual-qa-Zweitmeinung. Offene Fragen entschieden 27.11. (Kampf & Begegnungen 5.0, [[DECISIONS]]). *Stand 27.11.:* **Drache umgesetzt** (Pilot: Vorzeichen und aktive Darstellung aller 9 Attacken plus Biss und Schweif, `scripts/hazard_looks`; Boss-Suite mit Orakel PASS, zwei visual-qa-Runden). Zwillingshexen, Sumpfbehemoth, Minibosse und Gegner zeigen noch Markerwarnungen; **ihre Umstellung entscheidet der Nutzer.** Drachen-Restpunkte (Maul-Ursprung, Biss-Hals, Abbruch bei Navigation) in [[Bugs & Ideen]]. | XL | Auftrag des Nutzers | **ja:** Auftrag kommt vom Nutzer |
 | 16 | **Zauber und Passiva im HD-2D-Aufbau** (herausgelöst 27.11., eigener Auftrag des Nutzers): die übrigen 15 aktiven Zauber und alle 18 Passiva; Feuerball, Eisball und Kettenblitz sind im Schaustück umgesetzt. *Stand 27.11.:* Pixelpartikel für Einschläge, lebende Zauber und sichtbar wirkende Passiva (`scripts/fx_spells`, [[Fähigkeiten, VFX & Audio]]), eigene Lichtblitze unter Bossgefahren gedämpft. Neue Zaubergrafik (Sprites) ist nicht Teil davon. | L | Auftrag des Nutzers | **ja:** Auftrag kommt vom Nutzer |
@@ -161,14 +161,16 @@ Status: DESIGN (beschlossen) → PLANNED (vorgesehen) → IMPLEMENTED (umgesetzt
 | B3 | Gelöscht: 2 Räume, 2 Objekte, 1 Tileset, 72 Sprites, alter Gegnerpool, Vier-Richtungs-Zweige der Figur, Hotbar-Feld, 15 tote Funktionen, `tests/_legacy/`, 7 Werkzeuge | **TESTED** (alle Suiten); `usage_audit.py` meldet nichts Unbenutztes |
 | B4 | Verbessert: Sequenznamen von 1149 Sprites, doppeltes Menüzeichnen in Weltkoordinaten entfernt, zwei Werkzeuge für künftiges Aufräumen | DONE |
 | B5 | Abgeschaltete 12 + 18 Fähigkeiten samt Altmodus der Suiten `regression` und `classes` | **PLANNED** (Entscheidung des Nutzers, siehe „Offene Fragen“) |
-| C1 | Neue Modelle einbauen | **Teilweise.** Importiert: Stand in acht Richtungen je Klasse (15 Sprites). **Nicht** importiert: alle Animationen (Lieferung nur mit Blick nach unten, andere Proportionen, wechselnder Maßstab) |
-| C2 | „Modell: Neu / Alt“ in der Charakterauswahl | **TESTED** (Feature-Suite), Standard „Alt“ |
-| C3 | Technische Prüfung, Vergleich, Aufnahme | Drehbogen geprüft (`import_preview_models.py --check`: 0 Befunde), Aufnahme im Spiel gesichtet. Vergleich in Bewegung: nicht möglich ohne Animationen |
+| C1 | Neue Modelle einbauen | **TESTED 29.11.** Alle Zustände in acht Richtungen (230 Sprites, fünf gezeichnet, drei gespiegelt), Maßstab, Farben und Seitenlage beim Import korrigiert ([[Charaktergrafik]]). Künstlerisch nicht abgenommen |
+| C2 | „Modell: Neu / Alt“ in der Charakterauswahl | **Entfallen 29.11.** (Nutzerauftrag: alte Figuren entfernt; die Wahl ist mit ihnen weg) |
+| C3 | Technische Prüfung, Vergleich, Aufnahme | `import_character_models.py --check`: 0 Befunde; Kopfbreite aller Bilder im Median 1,00 des Standbilds; Suiten siehe [[LOG]] 29.11.; Aufnahme im Spiel gesichtet |
 
 ### Offene Fragen
 
 **Nach dem Auftrag „Spielgefühl, Aufräumen, neue Charaktermodelle“ (28.11.), zu entscheiden vom Nutzer:**
-- **Neue Figuren:** Codex muss die Animationen neu liefern (Anforderungen in [[Klassen]], „Neue Charaktermodelle“). Bis dahin ist „Neu“ nur ein Standbild. Vier oder acht Richtungen ist nicht entschieden.
+- ~~**Neue Figuren:** Animationen fehlen~~ erledigt 29.11. (alle Animationen eingebaut, acht Richtungen, alte Figuren entfernt).
+- **Ausweichstufen** (Codex, Bildentwürfe: Rückschritt mit Abwehr, Phasendash, Phasenlauf): Wie werden sie freigeschaltet, wie weit tragen sie, was bewirkt die Abwehr? Bis dahin nur im ArtPack (Nutzerentscheidung 29.11.).
+- **Waffenleuchten und sichtbare Waffengegenstände:** mit den alten Figuren entfallen. Zurückholen braucht Griffpunkte je Bild (Roadmap 13) bzw. eigene Waffengrafik je Figur.
 - **Abgeschaltete Fähigkeiten:** 12 aktive Zauber und 18 alte Passiva laufen nur noch im Altmodus der Suiten `regression` und `classes`. Behalten als Vorrat oder löschen? Löschen heißt, beide Suiten auf die 6 + 6 neu aufzubauen (mehrere Stunden).
 - **Alte Berichte im Projektordner** (15 Dateien mit dem Hinweis „ALTER BERICHT“): bleiben nach der Entscheidung vom selben Tag am Ort. Ein Umzug ins Archiv wäre möglich (rund 70 Verweise anzupassen).
 - **Waffenfortschritt:** neu zu entwerfen (Idee: je Endboss ein Fund). Bis dahin folgt das Bild der Geschosse von Arkanistin und Waldläufer weiter der Spielerstufe (`sword_visual_tier`), das der Schwerthiebe steht fest auf Stufe 1.

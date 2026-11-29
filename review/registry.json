@@ -107,9 +107,9 @@
       "title": "Charakter - Laufen, Sprung, Ausweichrolle (Schwertmeister)",
       "category": "Charakter",
       "content": "Schwertmeister im Testraum ohne Gegner: Bewegung in 8 Richtungen, Sprung (Leertaste), Ausweichrolle (Strg), Schwertkette",
-      "goal": "Bewegungsgefuehl, Richtungswechsel, Sprung: Haare und Umhang schwingen beim Absprung zurueck, haengen beim Steigen nach, heben sich beim Fallen, Landung mit Stauchung. Ausweichrolle (Strg), Schwertkette. Ausruestung angelegt (Ruestung ist unsichtbar, nur die Waffe ist zu sehen), Alternativen im Rucksack ([T]).",
+      "goal": "Bewegungsgefuehl, Richtungswechsel, Sprung mit gezeichneter Sprung-, Fall- und Landeanimation der neuen Figur, Landung mit Stauchung. Ausweichrolle (Strg), Schwertkette. Ausruestung angelegt (an der Figur unsichtbar, die Waffe ist Teil der Zeichnung), Alternativen im Rucksack ([T]).",
       "task": "Phase 1 Review-Center",
-      "revision": 1,
+      "revision": 2,
       "status": "withdrawn",
       "created": "2026-11-26",
       "approved_at": null,
@@ -135,10 +135,18 @@
         ],
         "invulnerable": true
       },
+      "revisions": [
+        {
+          "revision": 1,
+          "status": "withdrawn",
+          "until": "2026-11-29T09:29:48",
+          "reason": "29.11.: alte Figuren entfernt, neue Figuren von Codex mit allen Animationen; Ausruestungsebenen, Waffenanker und Klingenleuchten entfallen"
+        }
+      ],
       "withdrawn": {
-        "at": "2026-11-27T06:42:00",
+        "at": "2026-11-29T09:29:48",
         "by": "agent",
-        "reason": "Nutzerauftrag 27.11.: offene Liste geleert; Inhalte beurteilt der Agent nach dem Design-Kanon (technische QA und visual-qa wie bisher)",
+        "reason": "Neue Revision ohne Pruefwunsch des Nutzers: 29.11.: alte Figuren entfernt, neue Figuren von Codex mit allen Animationen; Ausruestungsebenen, Waffenanker und Klingenleuchten entfallen",
         "meaning": "zurueckgezogen, vom Agenten nach Design-Kanon entschieden (keine persoenliche Freigabe)"
       }
     },
@@ -1067,12 +1075,12 @@
     },
     {
       "id": "char.armor.hidden",
-      "title": "Charakter - Ruestung unsichtbar, nur die Waffe sichtbar (Schwertmeister)",
+      "title": "Charakter - Ausruestung an der Figur unsichtbar (Schwertmeister)",
       "category": "Charakter",
-      "content": "Schwertmeister mit voller Ausruestung der Stufe 3 (Helm, Brust, Haende, Fuesse, Waffe) und Alternativen im Rucksack. Ruestung wirkt nur ueber Werte, an der Figur ist nur die Waffe zu sehen. Gilt fuer alle Klassen.",
-      "goal": "Druecke T und wechsle Helm, Brust, Haende und Fuesse: die Figur bleibt gleich, kein Helm, keine Reste. Wechsle die Waffe: sie aendert sich sofort an der Figur. Laufe in alle Richtungen, springe und greife an.",
+      "content": "Schwertmeister mit voller Ausruestung der Stufe 3 (Helm, Brust, Haende, Fuesse, Waffe) und Alternativen im Rucksack. Ausruestung wirkt nur ueber Werte; die Waffe gehoert seit 29.11. zur Zeichnung der Figur. Gilt fuer alle Klassen.",
+      "goal": "Druecke T und wechsle Helm, Brust, Haende und Fuesse: die Figur bleibt gleich, kein Helm, keine Reste. Wechsle die Waffe: die Figur bleibt gleich, die Werte aendern sich. Laufe in alle Richtungen, springe und greife an.",
       "task": "Nutzerentscheidung 26.11. abends",
-      "revision": 1,
+      "revision": 2,
       "status": "withdrawn",
       "created": "2026-11-26",
       "approved_at": null,
@@ -1106,10 +1114,18 @@
         ],
         "invulnerable": true
       },
+      "revisions": [
+        {
+          "revision": 1,
+          "status": "withdrawn",
+          "until": "2026-11-29T09:29:48",
+          "reason": "29.11.: alte Figuren entfernt, neue Figuren von Codex mit allen Animationen; Ausruestungsebenen, Waffenanker und Klingenleuchten entfallen"
+        }
+      ],
       "withdrawn": {
-        "at": "2026-11-27T06:42:00",
+        "at": "2026-11-29T09:29:48",
         "by": "agent",
-        "reason": "Nutzerauftrag 27.11.: offene Liste geleert; Inhalte beurteilt der Agent nach dem Design-Kanon (technische QA und visual-qa wie bisher)",
+        "reason": "Neue Revision ohne Pruefwunsch des Nutzers: 29.11.: alte Figuren entfernt, neue Figuren von Codex mit allen Animationen; Ausruestungsebenen, Waffenanker und Klingenleuchten entfallen",
         "meaning": "zurueckgezogen, vom Agenten nach Design-Kanon entschieden (keine persoenliche Freigabe)"
       }
     },
@@ -1117,7 +1133,7 @@
       "id": "char.attach.anchors",
       "title": "Charakter - Waffen-Ankerpunkte (F10-Anzeige)",
       "category": "Charakter",
-      "content": "Griffpunkt und Waffenrichtung je Animationsbild (eqv_attach); F10 zeigt Griff (tuerkis, orange bei verdeckter Hand) und Richtung",
+      "content": "Seit 29.11. entfernt: die Ankerpunkte gehoerten zu den alten Figuren. F10 zeigt nur noch die Trefferflaechen.",
       "goal": "Mit F10 bewegen und angreifen: der Griff sitzt in der Hand, die Richtung folgt der Waffe.",
       "task": "Folgeauftrag 26.11.",
       "scenario": {
@@ -1129,14 +1145,22 @@
         "gear": 2,
         "invulnerable": true
       },
-      "revision": 1,
+      "revision": 2,
       "status": "withdrawn",
       "created": "2026-11-26",
       "approved_at": null,
+      "revisions": [
+        {
+          "revision": 1,
+          "status": "withdrawn",
+          "until": "2026-11-29T09:29:48",
+          "reason": "29.11.: alte Figuren entfernt, neue Figuren von Codex mit allen Animationen; Ausruestungsebenen, Waffenanker und Klingenleuchten entfallen"
+        }
+      ],
       "withdrawn": {
-        "at": "2026-11-27T06:42:00",
+        "at": "2026-11-29T09:29:48",
         "by": "agent",
-        "reason": "Nutzerauftrag 27.11.: offene Liste geleert; Inhalte beurteilt der Agent nach dem Design-Kanon (technische QA und visual-qa wie bisher)",
+        "reason": "Neue Revision ohne Pruefwunsch des Nutzers: 29.11.: alte Figuren entfernt, neue Figuren von Codex mit allen Animationen; Ausruestungsebenen, Waffenanker und Klingenleuchten entfallen",
         "meaning": "zurueckgezogen, vom Agenten nach Design-Kanon entschieden (keine persoenliche Freigabe)"
       }
     },
@@ -1436,10 +1460,10 @@
       "id": "char.overhaul.sword",
       "title": "Grafik-Overhaul - Figur im Licht: Schwertmeister im Wald",
       "category": "Charakter",
-      "content": "Randlicht in der Farbe der staerksten Lichtquelle, weicher Bodenschatten, der vom Feuer weg faellt, Staub beim Laufen, Springen, Landen und bei der Ausweichrolle, Funken bei der Rolle, Gluehen und Lichtfunkeln an der Klinge, weisses Trefferaufblitzen, Aura beim Wirbelangriff",
+      "content": "Randlicht in der Farbe der staerksten Lichtquelle, weicher Bodenschatten, der vom Feuer weg faellt, Staub beim Laufen, Springen, Landen und bei der Ausweichrolle, Funken bei der Rolle, weisses Trefferaufblitzen, Aura beim Wirbelangriff",
       "goal": "Laufe zu Fackeln und Gegnern, springe (Leertaste) und rolle (Strg): Wirkt die Figur wie im Licht stehend (Massstab Octopath)? Bleibt sie gut lesbar?",
       "task": "Grafik-Overhaul 26.11. (Schaustueck)",
-      "revision": 1,
+      "revision": 2,
       "status": "withdrawn",
       "created": "2026-11-26",
       "approved_at": null,
@@ -1456,10 +1480,18 @@
           "radius": 260
         }
       },
+      "revisions": [
+        {
+          "revision": 1,
+          "status": "withdrawn",
+          "until": "2026-11-29T09:29:48",
+          "reason": "29.11.: alte Figuren entfernt, neue Figuren von Codex mit allen Animationen; Ausruestungsebenen, Waffenanker und Klingenleuchten entfallen"
+        }
+      ],
       "withdrawn": {
-        "at": "2026-11-27T06:42:00",
+        "at": "2026-11-29T09:29:48",
         "by": "agent",
-        "reason": "Nutzerauftrag 27.11.: offene Liste geleert; Inhalte beurteilt der Agent nach dem Design-Kanon (technische QA und visual-qa wie bisher)",
+        "reason": "Neue Revision ohne Pruefwunsch des Nutzers: 29.11.: alte Figuren entfernt, neue Figuren von Codex mit allen Animationen; Ausruestungsebenen, Waffenanker und Klingenleuchten entfallen",
         "meaning": "zurueckgezogen, vom Agenten nach Design-Kanon entschieden (keine persoenliche Freigabe)"
       }
     },

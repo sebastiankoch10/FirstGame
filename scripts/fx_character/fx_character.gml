@@ -101,7 +101,7 @@ function fx_dash_step(_pl,_dt,_dodge) {
     _pl.fx_dash_wait-=_dt;
     if(_pl.fx_dash_wait<=0 && array_length(g)<8) {
         _pl.fx_dash_wait=FX_DASH_GAP;var d=_pl.fx_draw;
-        array_push(g,{x:_pl.x,y:_pl.y-_pl.jump_height,actor:d.actor,spr:d.spr,frame:d.frame,xs:d.xs,ys:d.ys,life:FX_DASH_LIFE});
+        array_push(g,{x:_pl.x,y:_pl.y-_pl.jump_height,spr:d.spr,frame:d.frame,xs:d.xs,ys:d.ys,life:FX_DASH_LIFE});
     }
 }
 /// Drawn in the Draw event of the player, before the figure itself.
@@ -121,7 +121,7 @@ function fx_dash_draw(_pl) {
         gpu_set_fog(true,tint,0,0); // everything drawn now takes the one flat colour
         for(var i=0;i<array_length(g);i++) {
             var a=g[i],k=clamp(a.life/FX_DASH_LIFE,0,1);
-            if(sprite_exists(a.spr))player_layers_draw(a.actor,a.spr,a.frame,a.x,a.y,a.xs,a.ys,c_white,.4*k*k);
+            if(sprite_exists(a.spr))draw_sprite_ext(a.spr,a.frame,a.x,a.y,a.xs,a.ys,0,c_white,.4*k*k);
         }
         gpu_set_fog(false,c_white,0,0);
     }
@@ -156,28 +156,3 @@ function fx_char_step(_dt) {
     }
 }
 
-// ---------------- weapon glow (emissive, world layer after the light) ----------------
-/// Glow on the weapon: a glint that runs along the blade (sword), a pulsing orb (staff) or tip lights (bow); brighter
-/// while attacking. Uses the hand anchor of the current frame (eqv_attach); nothing is drawn when the hand is hidden.
-function fx_char_glow_draw() {
-    if(vfx_quality()==0 || !instance_exists(ObjectPlayer))return;
-    with(ObjectPlayer) {
-        if(!variable_instance_exists(id,"fx_draw") || hp<=0)return;
-        var d=fx_draw,at=eqv_attach(d.actor,d.spr,d.frame,d.x,d.y,d.xs,d.ys);if(!at.ok || at.conf<1)return;
-        var t=current_time/1000,atk=attack_timer>0 || (variable_instance_exists(id,"sword_combo_active") && sword_combo_active),k=atk ? 1 : .45;
-        var cls=global.selected_character,col=cls=="Mage" ? make_color_rgb(206,150,255) : (cls=="Ranger" ? make_color_rgb(190,244,160) : make_color_rgb(226,238,255));
-        var ux=lengthdir_x(1,at.angle),uy=lengthdir_y(1,at.angle),len=max(6,at.length),tx=at.x+ux*len,ty=at.y+uy*len;
-        if(cls=="Mage") {
-            var r=1+k+.6*sin(t*7);draw_set_alpha(.5*k);draw_set_color(col);draw_circle(round(tx),round(ty),round(r+1),false);
-            draw_set_alpha(.9*k);draw_set_color(c_white);draw_point(round(tx),round(ty));
-            if(vfx_random(1)<.25*k*fxp_rate())fxp_add(tx,ty,vfx_random_range(-10,10),-vfx_random_range(10,30),.4,4,1,FXP_PIXEL,FXP_EMIT,-10,1,.2);
-        } else {
-            // a glint travels from the grip to the tip once per second (faster while attacking)
-            var g=frac(t*(atk ? 2.4 : .8)),gx=lerp(at.x+ux*len*.3,tx,g),gy=lerp(at.y+uy*len*.3,ty,g);
-            draw_set_alpha(.75*k);draw_set_color(col);draw_point(round(gx),round(gy));draw_point(round(gx-ux),round(gy-uy));
-            draw_set_alpha(.6*k);draw_set_color(c_white);draw_point(round(tx),round(ty));
-            if(atk && cls=="Sword" && vfx_random(1)<.3*fxp_rate())fxp_add(tx,ty,vfx_random_range(-40,40),vfx_random_range(-50,10),.18,0,1,FXP_STREAK,FXP_EMIT,120,2,.1);
-        }
-    }
-    draw_set_alpha(1);draw_set_color(c_white);
-}

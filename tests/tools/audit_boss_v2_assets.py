@@ -19,7 +19,7 @@ def main():
  # by QA/tools/audit_visual_preservation.py against QA/baseline. The loop only runs if someone restores the snapshot.
  preserved=0;mismatches=[];prior=ROOT/'output/class-dragon-smoke/20261122-224716/project/sprites'
  for folder in (prior.iterdir() if prior.is_dir() else []):
-  if not folder.name.startswith(('spr_fg_swordsmanv3_','spr_fg_magev3_','spr_fg_rangerv3_','spr_fg_dragonboss_','spr_fg_dragonextra_')):continue
+  if not folder.name.startswith(('spr_fg_swordsman_','spr_fg_mage_','spr_fg_ranger_','spr_fg_dragonboss_','spr_fg_dragonextra_')):continue
   for path in folder.rglob('*'):
    if path.is_file():
     target=ROOT/'sprites'/path.relative_to(prior);preserved+=1

@@ -1,11 +1,11 @@
 ---
 tags: [design, verbindlich, klassen]
-updated: 2026-11-28
+updated: 2026-11-29
 status: verbindlich (Fachgebiet Spielerklassen)
 ---
 # Klassen
 
-Rang 2 unter [[Leitbild]]. Technischer Ist-Stand: [[Klassen & Startwaffen]], [[Charaktergrafik & Ausrüstungs-Layer]].
+Rang 2 unter [[Leitbild]]. Technischer Ist-Stand: [[Klassen & Startwaffen]], [[Charaktergrafik]].
 
 ## 1. Warum die Anforderungen bisher getrennt waren
 
@@ -31,7 +31,7 @@ Rang 2 unter [[Leitbild]]. Technischer Ist-Stand: [[Klassen & Startwaffen]], [[C
   - Schaden nur bei echtem Treffer.
 - **Weitere Fortschrittsquellen:**
   - ein eigener Talentbaum, der die Identität vertieft statt die Klassen anzugleichen;
-  - sichtbare Waffe als eigene Ebene; Rüstung wirkt nur über Werte und ändert das Aussehen nicht (seit 26.11., [[Visuelles Leitbild & Animation]] 5.5a).
+  - Ausrüstung wirkt nur über Werte und ändert das Aussehen nicht; seit 29.11. gehört auch die Waffe zur Zeichnung der Figur ([[Visuelles Leitbild & Animation]] 5.5a).
 - **Angriffe sperren nie die Bewegung.** Automatische Angriffe laufen beim Laufen, Springen und Sliden weiter.
 
 ### Darstellung (G7, G8)
@@ -42,7 +42,7 @@ Rang 2 unter [[Leitbild]]. Technischer Ist-Stand: [[Klassen & Startwaffen]], [[C
   - Ausweichen, Slide, Treffer, Tod;
   - jede Kombostufe mit Vorbereitung, Treffer und Nachschwung.
 - **Sekundärbewegung:** Haare, Kleidung, Umhang und angelegte Ausrüstung reagieren zeitversetzt auf Bewegung, Richtungswechsel, Sprung und Landung.
-- **Ebenen:** die Figur als Grundbild, Startwaffe und Waffengegenstände als eigene, synchrone Ebene. Die Reihenfolge ist in allen Richtungen korrekt.
+- **Waffe:** Teil der Zeichnung der Figur (seit 29.11.; vorher eigene Ebene). Ein Waffengegenstand ändert das Aussehen nicht.
 - **Schatten:** ein passender Bodenschatten, der sich bei Sprunghöhe anpasst.
 - **Klassenfarbe:** eine eigene Licht- und Effektfarbe als Akzent (siehe Profile).
 
@@ -58,13 +58,13 @@ Rang 2 unter [[Leitbild]]. Technischer Ist-Stand: [[Klassen & Startwaffen]], [[C
 ### Checkliste für eine neue Klasse
 Abnahme nach [[Qualitätsstandard]]:
 - Rolle, Kombofolge, Finisher, Klassenfarbe und Talentbaum-Richtung sind schriftlich in diesem Dokument festgelegt.
-- Figur in acht Richtungen, alle Zustände, Sekundärbewegung und Waffen-Ebene sind vorhanden.
+- Figur in acht Richtungen (fünf gezeichnet, drei gespiegelt) mit allen Zuständen, Standhöhe 80 px, ein Maßstab für alle Bilder; Import mit `import_character_models.py --check` ohne Befund.
 - Für jede Kombostufe ist die Zeitachse (Attack Timeline) mit Gameplay-, Effekt- und Ton-Ereignissen definiert.
 - Die Suiten `classes` und `visual` sind um die neue Klasse erweitert.
 
 ## 3. Klassenprofile (nur Besonderheiten)
 
-### Schwertmeister (`Sword`, `swordsmanv3`; früher „Schwertkämpfer“)
+### Schwertmeister (`Sword`, Figur `swordsman`; früher „Schwertkämpfer“)
 - **Rolle:** Nahkampf, Bewegung, kontrollierte Fläche. Robust (Ist: 120 HP, Tempo 3,2, Power 2).
 - **Startwaffe:** Kette aus drei Hieben mit festem Ablauf (`master_combat`, `ObjectSwordHitbox`). Slash-Effekte mit drei visuellen Stufen.
 - **Talentrichtung:** Druckwelle am Finale, Rundumhieb, Sturmangriff nach Ausweichrolle, Heilung beim Finale.
@@ -75,7 +75,7 @@ Abnahme nach [[Qualitätsstandard]]:
   - Trefferstopp bei Gegnern.
   - Erste Klasse des Vertical Slice.
 
-### Arkanistin (`Mage`, `magev3`; früher „Zaubermeisterin“)
+### Arkanistin (`Mage`, Figur `mage`; früher „Zaubermeisterin“)
 - **Rolle:** langsame, wuchtige Kombos. Zerbrechlich (Ist: 70 HP, Tempo 2,8, Power 4).
 - **Startwaffe:** Vierer-Kombo, danach wieder von vorn:
   1. Kristallprojektil
@@ -83,13 +83,13 @@ Abnahme nach [[Qualitätsstandard]]:
   3. Runenkreis
   4. ballistischer Sternenorb mit Implosion
 - **Talentrichtung:** Fläche (Weite Glyphen), Sternenorb, Bannkreis, Elementarfokus, Supernova.
-- **Aussehen** (die heutige Figur): silber-lavendelfarbenes Haar, violett-blaue Robe, Sternenstab als Waffen-Ebene. Klassenfarbe violett-blau.
+- **Aussehen** (Figur von Codex, seit 29.11.): lavendelfarbenes Haar mit langen Zöpfen und Mondspange, dunkle Robe mit hellem Rock, Sternenstab. Klassenfarbe violett-blau.
 - **Soll (Auftrag 25.11.):**
   - „Wuchtig“ heißt **Macht durch Phasen und Klarheit**: Aufladen, Entladung, Implosion. Bildschirmfläche ist kein Maßstab.
   - Auf niedriger Stufe sind die Effekte kompakt, der Sternenorb wird mit der Entwicklung sichtbar größer.
   - Robe und Haare schwingen spürbar nach (lange Stoffflächen sind ihr Hauptmerkmal für Sekundärbewegung).
 
-### Waldläufer (`Ranger`, `rangerv3`)
+### Waldläufer (`Ranger`, Figur `ranger`)
 - **Rolle:** schneller Fernkampf, viele kleine Treffer, Gruppenkontrolle. Beweglich (Ist: 82 HP, Tempo 4,2, Power 1).
 - **Startwaffe:** fester Zwölf-Schuss-Zyklus:
 
@@ -100,21 +100,20 @@ Abnahme nach [[Qualitätsstandard]]:
   - Eine Salve zählt als ein Schritt.
   - Ein Pfeil trifft dasselbe Ziel nur einmal.
 - **Talentrichtung:** Tempo, Salvenbreite, Pfeilhagel, Sturmköcher.
-- **Aussehen** (die heutige Figur): helles Haar, grüner Kapuzenmantel, Lederkleidung, Köcher; Bogen als Waffen-Ebene. Klassenfarbe grün mit Naturakzenten.
+- **Aussehen** (Figur von Codex, seit 29.11.): helles Haar, olivgrüner Kapuzenmantel, Lederkleidung, Köcher, Bogen. Klassenfarbe grün mit Naturakzenten.
 - **Soll (Auftrag 25.11.):**
   - Hohe Frequenz verlangt **kleine, präzise Projektile** mit feiner Spur.
   - Die Wucht steckt in Salve und Hagel, nicht im Einzelpfeil.
   - Ton gedrosselt und variiert, damit Dauerfeuer nicht ermüdet.
 
-### Neue Charaktermodelle (Nutzerauftrag 28.11.)
-- **Urteil des Nutzers:** Die drei Figuren sehen schlecht aus und liegen unter dem Niveau der Gegner. Sie werden komplett neu gestaltet; die alten bleiben zum Vergleich wählbar, bis der Nutzer sie löschen lässt.
-- **Stand 28.11.:** Codex hat je Klasse einen Entwurf geliefert (`FirstGame_ArtPack/characters/entwuerfe_2026-11/`). Im Spiel ist er als „Modell: Neu (Vorschau)“ wählbar: Standbild in acht Richtungen, keine Animation ([[Spieler & Bewegung]]).
-- **Anforderungen an die fehlende Lieferung** (aus der Prüfung der ersten):
-  - dieselbe Figur wie im Drehbogen: gleiche Proportionen, gleiche Palette, Standhöhe 80 Pixel in jeder Zelle (die gelieferten Bewegungsbögen zeigen eine Figur mit größerem Kopf in 120–144 Pixeln);
-  - ein Maßstab für alle Bilder einer Klasse, auch innerhalb eines Streifens;
-  - jede Animation in den fünf gezeichneten Richtungen (unten, unten links, links, oben links, oben); die rechten werden gespiegelt;
-  - Umfang je Klasse: Stehen, Gehen 8, Laufen 8, Angriffe (Schwert 2/2/3, Arkanistin 3/3/3/3, Waldläufer 4/4/3), Sprung 3, Fall 2, Landung, Sturz, Slide, Ausweichen, Treffer 3, Tod 5, Drehung.
-- **Vier oder acht Richtungen:** offen. Der Entwurf enthält dazu keinen Vergleich; die Vorschau nutzt acht.
+### Neue Charaktermodelle (Nutzeraufträge 28. und 29.11.)
+- **Urteil des Nutzers (28.11.):** Die alten Figuren sahen schlecht aus und lagen unter dem Niveau der Gegner; sie werden komplett neu gestaltet.
+- **Stand 29.11. (Nutzerauftrag):** Die Lieferung von Codex (`FirstGame_ArtPack/characters/entwuerfe_2026-11/`, alle Zustände in acht Richtungen) ist eingebaut, die alten Figuren und die Standbild-Vorschau vom 28.11. sind entfernt ([[Charaktergrafik]]).
+  - **Acht Richtungen**, davon fünf gezeichnet (unten, unten links, links, oben links, oben), die rechten gespiegelt. Damit ist die Frage „vier oder acht“ entschieden.
+  - **Die Figur der Bewegungsbögen** (größerer Kopf, Chibi-Proportion) ist die Spielfigur; der schlankere Drehbogen vom 28.11. ist nicht mehr im Spiel, weil es zu ihm keine Animationen gibt.
+  - **Standhöhe 80 px**, ein Maßstab für alle Bilder einer Klasse; der Import gleicht den von Bild zu Bild wechselnden Maßstab der Lieferung aus.
+- **Für künftige Lieferungen** (aus der Prüfung vom 29.11.): jedes Bild im selben Maßstab wie das Standbild abgeben (nicht einzeln auf die Zelle vergrößern), eine Palette für alle Richtungen, Figur am Körper ausrichten (nicht an der Umrissmitte).
+- **Ausweichstufen** (Rückschritt, Phasendash, Phasenlauf; `bewegungsstufen/`): nur Bildentwürfe im ArtPack, nicht im Spiel. Mechanik offen (Nutzerentscheidung 29.11.).
 
 ## 4. Offene Entscheidungen
 1. ~~Klassennamen~~: entschieden am 25.11.: Schwertmeister, Arkanistin, Waldläufer (im Spiel umgesetzt).

@@ -14,7 +14,7 @@ from gms_helpers.gm_json import loads
 DATA=ROOT/'QA/data';SHOTS=ROOT/'QA/screenshots'
 
 def family(name):
-    for prefix,label in [('spr_fg_swordsmanv3_','swordsman'),('spr_fg_magev3_','mage'),('spr_fg_rangerv3_','ranger'),('spr_master_skeleton_','skeleton'),('spr_fg_dragonboss_','dragon'),('spr_fg_dragonextra_','dragon'),('spr_bv2_behemoth_','behemoth'),('spr_bv2_fire_','twins'),('spr_bv2_ice_','twins'),('spr_master_','world'),('icon_','icons'),('spr_v2_fx_','spell_fx'),('spr_class_fx_','class_fx'),('spr_dragon_fx_','dragon_fx'),('spr_bv2_','boss_fx')]:
+    for prefix,label in [('spr_fg_swordsman_','swordsman'),('spr_fg_mage_','mage'),('spr_fg_ranger_','ranger'),('spr_master_skeleton_','skeleton'),('spr_fg_dragonboss_','dragon'),('spr_fg_dragonextra_','dragon'),('spr_bv2_behemoth_','behemoth'),('spr_bv2_fire_','twins'),('spr_bv2_ice_','twins'),('spr_master_','world'),('icon_','icons'),('spr_v2_fx_','spell_fx'),('spr_class_fx_','class_fx'),('spr_dragon_fx_','dragon_fx'),('spr_bv2_','boss_fx')]:
         if name.startswith(prefix):return label
     if name.startswith('spr_mage_star_'):return 'class_fx'
     if any(x in name for x in ['coin','chest','magnet','firebolt','icebolt']):return 'items_projectiles'

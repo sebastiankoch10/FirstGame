@@ -1,6 +1,6 @@
 ---
 tags: [system, qa]
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 # Tests & QA
 
@@ -33,7 +33,7 @@ Native GameMaker-Tests in isolierten Kopien unter `%LOCALAPPDATA%\FirstGame-Test
 | `boss` | `run_native_harness.py boss` | Muster, Orakel, Kiting, Aufholattacken |
 | `level` | `tests/tools/run_level_smoke.py` | 3 Level inklusive Neustart |
 | `classes` | `tests/tools/run_class_dragon_smoke.py` | Startwaffen und Kombos, Warnflächen-Rendering, Klassen-DPS (150) |
-| `visual` | `run_native_harness.py visual` | Charakter- und Ausrüstungs-Layer: Datenintegrität, Anlegen/Ablegen/Wechsel, Pixelvergleich (seit 26.11. abends: volle Rüstung ohne Waffe ist pixelgleich zur Figur ohne Ausrüstung, die Waffe bleibt sichtbar), Kontaktbögen 8 Richtungen × 11 Zustände × 5 Sets, Weltbild |
+| `visual` | `run_native_harness.py visual` | Spielerfiguren (seit 29.11.): alle Zustände in acht Richtungen mit Ursprung 80/145, Standhöhe im Spiel gemessen (80 px, Füße auf der Linie), alle 88 Zellen des Kontaktbogens gefüllt, deterministisches Zeichnen, Trefferstopp; Kontaktbogen und Weltaufnahme je Klasse |
 
 - **QA-Prüfer** (nur lesend, gleicher Inhalt): `.codex/agents/qa.toml` und `.claude/agents/qa.md`. `.github/agents/qa.agent.md` ist Legacy (Copilot).
 - **Abnahme von Inhalten:** Statusskala und Kriterien Q1–Q11 in [[Qualitätsstandard]].
@@ -102,7 +102,7 @@ Native GameMaker-Tests in isolierten Kopien unter `%LOCALAPPDATA%\FirstGame-Test
 - **Seit 28.11., dritter Auftrag (Spielgefühl, Aufräumen, neue Charaktermodelle):**
   - Feature-Suite (543 Prüfungen): keine Waffenkarte in 40 Angeboten und ein nie leeres Angebot beim vollständigen Build; Lage der sechs HUD-Plätze und keine Überlappung mit Lebensanzeige, Talenthinweis und sieben Elementzählern; Obergrenze für Berührungsschaden (20 Gegner zugleich, Fenster, nächstes Fenster, Attacken ungedeckelt); Abklingzeit der Rolle, Landepause, Sturz bei 25 / 50 / 80 % des Sprungs und nicht bei 8 / 92 %, zu frühe Eingabe kostet nichts; Nachbilder der Rolle entstehen und verblassen; Charaktermodelle (Standard „Alt“, Vorschau mit fünf Sprites und drei gespiegelten Richtungen).
   - Level-Suite: Die Gegnermenge bei Minute 10 wird mit einer unverwundbaren Testfigur gemessen. Am 28.11. schlug die Prüfung einmal fehl (24 statt 80 Gegner), weil eine Attacke die stillstehende Figur tötete und das Spiel pausierte; die Bosse in Sumpf und Aschenfrost sind zufällig, der Lauf also nicht jedes Mal gleich.
-  - Szene `walk` der Aufnahme enthält jetzt eine Ausweichrolle; `record_scene.py --model new` nimmt mit der Vorschau der neuen Figur auf.
+  - Szene `walk` der Aufnahme enthält jetzt eine Ausweichrolle. (Die Option `--model` ist am 29.11. mit den alten Figuren entfallen.)
   - Ohne Build, für das Aufräumen: `python tests/tools/assets/usage_audit.py` (unbenutzte Ressourcen und Funktionen; Namen, die nur über zusammengesetzte Präfixe erreichbar sind, listet es je Präfix zur Prüfung von Hand) und `python tests/tools/characters/import_preview_models.py --check` (Drehbögen der neuen Figuren gegen die importierten Sprites).
 - **Seit 28.11., zweiter Auftrag (nach dem ersten Spieltest):**
   - Feature-Suite (501 Prüfungen): Trefferregeln (Orb durch den Oberkörper trifft, daneben und über dem Kopf nicht; Springen weicht nichts aus; sicheres Schachbrettfeld bleibt sicher, obwohl der Kopf ins Nachbarfeld ragt; Schutz nur Rolle und Slide-Beginn, auch über die echte Bewegung gezählt), automatisches Wirken aller drei Plätze, Pausemenü mit Reitern (T öffnet den Talent-Reiter, schmale Aktionsspalte, Karte größer als der Reiter, Ziehen mit der Maus, Rand der Karte, Reiterwechsel). Bildschirmfotos `character-*`, `equipment-tab-*`, `pause-overview-*`.

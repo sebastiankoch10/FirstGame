@@ -16,7 +16,7 @@ def main():
  count=0
  for folder in sorted((ROOT/'sprites').glob('*')):
   name=folder.name
-  if not (name.startswith(('spr_fg_magev3_','spr_fg_rangerv3_','spr_class_fx_','spr_dragon_fx_','spr_fg_dragonextra_','spr_mage_star_'))):continue
+  if not (name.startswith(('spr_fg_mage_','spr_fg_ranger_','spr_class_fx_','spr_dragon_fx_','spr_fg_dragonextra_','spr_mage_star_'))):continue
   d=loads((folder/(name+'.yy')).read_text());check('Registered nonempty sprite '+name,name in registered and len(d['frames'])>0)
   for frame in d['frames']:
    raw=(folder/(frame['name']+'.png')).read_bytes();check('Valid PNG dimensions '+name+'/'+frame['name'],raw[:8]==b'\x89PNG\r\n\x1a\n' and struct.unpack('>II',raw[16:24])==(d['width'],d['height']));count+=1

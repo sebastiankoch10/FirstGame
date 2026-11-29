@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, leitbild]
-updated: 2026-11-28
+updated: 2026-11-29
 status: verbindlich (global, höchster Rang unter den Designdokumenten)
 ---
 # Leitbild: globale Designphilosophie
@@ -121,7 +121,7 @@ Diese Regeln gelten für alle Klassen, Gegner, Bosse und Fähigkeiten, auch kün
 
 ## 7. Glossar
 
-- **Klassen:** **Schwertmeister** (Code `Sword`, Figur `swordsmanv3`), **Arkanistin** (`Mage`, `magev3`), **Waldläufer** (`Ranger`, `rangerv3`).
+- **Klassen:** **Schwertmeister** (Code `Sword`, Figur `swordsman`), **Arkanistin** (`Mage`, `mage`), **Waldläufer** (`Ranger`, `ranger`); Figuren von Codex seit 29.11.
   - Umbenannt am 25.11. (Nutzerentscheidung).
   - Frühere Namen in älteren Texten: Schwertkämpfer, Zaubermeisterin.
 - **Gegnerränge:** normaler Gegner, Elite (ab Minute 3 jeder 60. Gegner), Miniboss (Minute 5, 15, 25), Hauptboss (Minute 10, 20, 30); Zeitplan seit 28.11. für alle Level, siehe [[Boss-Design]] H. Die Bezeichnung beschreibt die Rolle, nicht die Schwierigkeit.

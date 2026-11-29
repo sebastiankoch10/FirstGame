@@ -8,7 +8,7 @@ var use_artpack_sprite = sprite_exists(visual_sprite_index);
 var draw_xscale = player_scale * visual_mirror * visual_size;
 var draw_yscale = player_scale * visual_size;
 // Idle breath is a small render transform, not additional authored sprite frames.
-if((visual_actor=="magev3" || visual_actor=="rangerv3") && state==player_state.idle && attack_timer<=0 && motion_state==player_motion_state.grounded && hp>0)draw_yscale*=1+sin(current_time/420)*.008;
+if((visual_actor=="mage" || visual_actor=="ranger") && state==player_state.idle && attack_timer<=0 && motion_state==player_motion_state.grounded && hp>0)draw_yscale*=1+sin(current_time/420)*.008;
 var motion_direction = 0;
 var trail_length = 0;
 
@@ -42,31 +42,23 @@ if (jump_height > 0 && !level_world_room()) {
 }
 var player_draw_sprite = use_artpack_sprite ? visual_sprite_index : sprite_index;
 var player_draw_frame = use_artpack_sprite ? visual_frame_index : image_index;
-var preview_rot=0;
 if(hp<=0) {
- var dir=player_visual_direction(visual_actor,facing_direction);
- if(player_model_is_new(talent_class_key())) {
-  // preview model: no death animation yet, the standing figure tips over
-  var pv=player_model_preview_asset(talent_class_key(),dir);
-  player_draw_sprite=pv.sprite;player_draw_frame=0;draw_xscale=player_scale*pv.mirror;draw_yscale=player_scale;
-  preview_rot=90*clamp((current_time-death_time)/260,0,1)*pv.mirror;
- } else {
-  player_draw_sprite=player_artpack_sprite("spr_fg_"+visual_actor+"_death_"+dir);
-  player_draw_frame=min(sprite_get_number(player_draw_sprite)-1,floor((current_time-death_time)/120));
-  draw_xscale=player_scale;draw_yscale=player_scale;
- }
+ var death=player_visual_asset(visual_actor,"death",player_visual_direction(facing_direction));
+ player_draw_sprite=death.sprite;
+ player_draw_frame=min(sprite_get_number(player_draw_sprite)-1,floor((current_time-death_time)/120));
+ draw_xscale=player_scale*death.mirror;draw_yscale=player_scale;
 }
 if (!sprite_exists(player_draw_sprite)) {
     show_error("ObjectPlayer has no valid ArtPack draw sprite", true);
     exit;
 }
-// Base model + visible equipment layers, all on the same frame (scripts/equipment_visual).
+// The figure carries its weapon in the drawing; equipment is not drawn on it (Visuelles Leitbild 5.5a).
 var life = player_motion_life();
 // Graphics overhaul: rim light in the colour of the strongest light and a white hit flash (fx_character)
 var fx_char_on = fx_char_begin(id, player_draw_sprite, draw_xscale);
-player_layers_draw(visual_actor, player_draw_sprite, player_draw_frame, x, y - jump_height, draw_xscale * life.sx, draw_yscale * life.sy, hud_hit_flash>0 ? make_color_rgb(255,85,82) : c_white, 1, undefined, life.rot + preview_rot, {hair: life.hair, cape: life.cape});
+draw_sprite_ext(player_draw_sprite, player_draw_frame, x, y - jump_height, draw_xscale * life.sx, draw_yscale * life.sy, life.rot, hud_hit_flash>0 ? make_color_rgb(255,85,82) : c_white, 1);
 fx_char_end(fx_char_on);
-fx_draw = {actor: visual_actor, spr: player_draw_sprite, frame: player_draw_frame, x: x, y: y - jump_height, xs: draw_xscale * life.sx, ys: draw_yscale * life.sy}; // weapon glow (fx_char_glow_draw)
+fx_draw = {spr: player_draw_sprite, frame: player_draw_frame, x: x, y: y - jump_height, xs: draw_xscale * life.sx, ys: draw_yscale * life.sy}; // afterimages of the dodge roll (fx_dash_step)
 
 if (damage_reduction>0 && variable_instance_exists(id,"orbit_angle")) {
     var d=GetSpellData(SPELL.SHIELD);

@@ -1,6 +1,6 @@
 ---
 tags: [system, ausruestung]
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 # Ausrüstung
 
@@ -14,13 +14,13 @@ Start ohne Ausrüstung. Gegenstände fallen, werden durch Darüberlaufen aufgeno
   - Darstellung: Rucksack-Panel und Tooltip im Reiter „Ausrüstung“, Bodenring, Einblendungen (`feedback_toast_*`)
 - Icons: `sprites/spr_eq_icons`, erzeugt mit `tests/tools/levels/equip_icons.py`.
 
-- Sichtbarkeit am Charakter und Item-Icons: [[Charaktergrafik & Ausrüstungs-Layer]] (`scripts/equipment_visual`, `equipment_item_icon`).
+- Item-Icons je Klasse: `spr_item_icons_<swordsman|mage|ranger>` über `equipment_item_icon` und `equipment_item_tier` (Stufe 0–3 aus der Gegenstandsstufe). Am Charakter ist Ausrüstung seit 29.11. nicht zu sehen, auch die Waffe nicht ([[Charaktergrafik]]).
 
 - **Bedienung seit 26.11.** (`scripts/equipment_ui`): Transaktionen `equipment_tx_*`, Ziehen und Ablegen (`equipment_input`, `equipment_drag_draw`), Rechtsklick legt ab, Tooltips aus echten Daten mit Shift-Vergleich (`equipment_tooltip_lines`, `equipment_tooltips_draw`). `equipment_menu_step` und `equipment_tooltip_draw` leiten dorthin weiter. Regeln: [[Progression & Builds]].
 
 ## Abhängigkeiten
-[[Talente]] (gemeinsamer Bildschirm, `talent_equipment_apply`) · [[Bosse]] (garantierte Drops) · [[Gegner & Spawns]] (0,3 %) · [[Licht, Wetter & Effekte]] · [[Charaktergrafik & Ausrüstungs-Layer]]
+[[Talente]] (gemeinsamer Bildschirm, `talent_equipment_apply`) · [[Bosse]] (garantierte Drops) · [[Gegner & Spawns]] (0,3 %) · [[Licht, Wetter & Effekte]] · [[Charaktergrafik]]
 
 ## Bekannte Probleme
-- Seit 26.11. abends ist nur die Waffe an der Figur sichtbar; Rüstung wirkt nur über Werte (`EQUIPMENT_ARMOR_VISIBLE` false, [[Charaktergrafik & Ausrüstungs-Layer]]). Vorher war Ausrüstung sichtbar (Figur + Layer; seit 25.11. Pixeldichte 1:1 und Helme als Kopf-Komposit). Grenzen siehe [[Charaktergrafik & Ausrüstungs-Layer]].
+- Seit 26.11. abends ist nur die Waffe an der Figur sichtbar; Rüstung wirkt nur über Werte (`EQUIPMENT_ARMOR_VISIBLE` false, [[Charaktergrafik]]). Vorher war Ausrüstung sichtbar (Figur + Layer; seit 25.11. Pixeldichte 1:1 und Helme als Kopf-Komposit). Grenzen siehe [[Charaktergrafik]].
 - Drop-Raten und Werte sind neue, ungetestete Designwerte.

@@ -73,8 +73,10 @@ def rename(kind: str, old: str, new: str, dry: bool = False) -> list[str]:
         t = re.sub(r'("name":")%s(","order":\d+,"path":"%s/)%s/%s(\.yy")' % (re.escape(old), kind, re.escape(old), re.escape(old)),
                    r'\g<1>%s\g<2>%s/%s\g<3>' % (new, new, new), t)
         if p.parent == src:
-            t = re.sub(r'("%%Name":")%s(")' % re.escape(old), r'\g<1>%s\g<2>' % new, t, count=1)
-            t = re.sub(r'(\n  "name":")%s(")' % re.escape(old), r'\g<1>%s\g<2>' % new, t, count=1)
+            # the resource's own file names itself several times: resource and sequence (%Name and name) and, in a
+            # sprite, the path of every frame keyframe
+            t = re.sub(r'("(?:%%Name|name)":")%s(")' % re.escape(old), r'\g<1>%s\g<2>' % new, t)
+            t = t.replace('"%s/%s/%s.yy"' % (kind, old, old), '"%s/%s/%s.yy"' % (kind, new, new))
         if t != s:
             done.append(str(p.relative_to(ROOT)).replace('\\', '/'))
             if not dry:

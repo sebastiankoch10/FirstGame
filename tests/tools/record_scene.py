@@ -2,7 +2,7 @@
 contact sheet to %LOCALAPPDATA%/FirstGame-Tests/scene/<stamp>/. delta_time is fixed at 60 Hz in the copy, so every
 saved frame is exactly one game frame (saving PNGs slows the game, the film does not).
 
-  python tests/tools/record_scene.py walk   [--class Sword|Mage|Ranger] [--level 0|1|2] [--model old|new]
+  python tests/tools/record_scene.py walk   [--class Sword|Mage|Ranger] [--level 0|1|2]
   python tests/tools/record_scene.py combat [--class ...] [--level ...]
   python tests/tools/record_scene.py spell  --spell LIGHTNING [--spell-level 1..9]
   python tests/tools/record_scene.py boss   [--boss storm_warden|twins|behemoth] [--ability N]
@@ -125,7 +125,6 @@ def main():
     ap.add_argument('--boss-hp', type=float, default=1.0, help='boss: start HP fraction (phase 2 below .75, phase 3 below .5)')
     ap.add_argument('--element', type=int, default=-1, help='elemental weapon core of the class: 0 fire, 1 ice, 2 lightning (-1 plain weapon)')
     ap.add_argument('--passives', type=int, default=0, help='level 1-9 of the passives Splitterschild, Hirschgeist and Lichtfee (0 = none)')
-    ap.add_argument('--model', default='old', choices=('old', 'new'), help='character model: old (current) or new (preview of the 2026-11 design)')
     for k in ('start', 'frames', 'every'):
         ap.add_argument('--' + k, type=int)
     ap.add_argument('--crop')
@@ -137,7 +136,7 @@ def main():
         if getattr(a, k) is not None:
             cfg[k] = getattr(a, k)
     cls = CLASSES.get(a.cls.lower(), a.cls)
-    macros = {'SC_SCENE': f'"{a.scene}"', 'SC_CLASS': f'"{cls}"', 'SC_MODEL': f'"{a.model}"', 'SC_LEVEL_INDEX': a.level, 'SC_SPELL': spell_id(a.spell),
+    macros = {'SC_SCENE': f'"{a.scene}"', 'SC_CLASS': f'"{cls}"', 'SC_LEVEL_INDEX': a.level, 'SC_SPELL': spell_id(a.spell),
               'SC_SPELL_LEVEL': max(1, min(9, a.spell_level)), 'SC_BOSS': f'"{a.boss}"', 'SC_MINUTE': a.minute, 'SC_ABILITY': a.ability, 'SC_BOSS_HP': a.boss_hp, 'SC_ORBIT': a.orbit, 'SC_ELEMENT': a.element, 'SC_PASSIVES': max(0, min(9, a.passives)),
               'SC_START': cfg['start'], 'SC_FRAMES': cfg['frames'], 'SC_EVERY': max(1, cfg['every'])}
     base = Path(os.environ['LOCALAPPDATA']) / 'FirstGame-Tests' / 'scene'

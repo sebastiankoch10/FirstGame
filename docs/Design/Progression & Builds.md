@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, progression, talente, ausruestung]
-updated: 2026-11-28
+updated: 2026-11-29
 status: verbindlich (Fachgebiet Progression); Talent- und Ausrüstungsteil bis 24.11. unter DESIGN/TALENTS_AND_EQUIPMENT.md
 ---
 # Progression & Builds
@@ -291,9 +291,9 @@ Die 12er-Kombo des Waldläufers bleibt ohne Talente exakt: 1, 1, 3, 1, 1, 1, 1, 
   - Drops mit Lichtsäule in Rarity-Farbe, eigener Lichtquelle und Punkt auf der Minimap
   - Ausrüstung im Reiter „Ausrüstung“ des Pausemenüs. Die HUD-Leiste mit den sechs Plätzen ist seit 28.11. entfernt (Nutzerauftrag).
 - **Sichtbarkeit am Charakter (seit 24.11.2026):**
-  - Seit 26.11. abends (Nutzerentscheidung) ist nur die Waffe als Ebene sichtbar. Kopf, Brust, Hände und Füße wirken über ihre Werte, ändern das Aussehen der Figur aber nicht ([[Visuelles Leitbild & Animation]] 5.5a). Im Inventar bleiben alle Gegenstände mit Icon sichtbar. Das Aussehen hängt an der Stufe aus der Gegenstandsstufe, die Seltenheit färbt die Akzente.
+  - Ausrüstung ändert das Aussehen der Figur nicht, seit 29.11. auch die Waffe nicht (sie gehört zur Zeichnung der neuen Figuren); alle Teile wirken über ihre Werte ([[Visuelles Leitbild & Animation]] 5.5a).
   - Der Talisman ist nicht sichtbar.
-  - Details und Grenzen: [[Charaktergrafik & Ausrüstungs-Layer]].
+  - Details und Grenzen: [[Charaktergrafik]].
 
 ### Tests
 

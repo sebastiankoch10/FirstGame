@@ -19,14 +19,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 
 SPRITE_RULES = [
-    (r'^spr_fg_(swordsmanv4|magev4|rangerv4)_', 'Sprites/Charaktere/Entwurf_2026_11'),   # preview models (import_preview_models.py)
-    (r'^spr_fg_swordsmanv3_', 'Sprites/Charaktere/Schwertkaempfer'),
-    (r'^spr_fg_magev3_', 'Sprites/Charaktere/Zaubermeisterin'),
-    (r'^spr_fg_rangerv3_', 'Sprites/Charaktere/Waldlaeufer'),
-    (r'^(spr_eqv_icons_|spr_eq_icons)', 'Sprites/Ausruestung/Icons'),
-    (r'^spr_eqv_swordsmanv3_', 'Sprites/Ausruestung/Schwertkaempfer'),
-    (r'^spr_eqv_magev3_', 'Sprites/Ausruestung/Zaubermeisterin'),
-    (r'^spr_eqv_rangerv3_', 'Sprites/Ausruestung/Waldlaeufer'),
+    (r'^spr_fg_swordsman_', 'Sprites/Charaktere/Schwertmeister'),   # tests/tools/characters/import_character_models.py
+    (r'^spr_fg_mage_', 'Sprites/Charaktere/Arkanistin'),
+    (r'^spr_fg_ranger_', 'Sprites/Charaktere/Waldlaeufer'),
+    (r'^(spr_item_icons_|spr_eq_icons)', 'Sprites/Ausruestung/Icons'),
     (r'^spr_master_skeleton_', 'Sprites/Gegner/Wald_Skelette'),
     (r'^spr_lv_en_', 'Sprites/Gegner/Sumpf_und_Ruinen'),
     # ArtPack 0.1 monster strips still in use: boss species (boar, golem, plant, dragon) and the default look of boss
@@ -58,7 +54,7 @@ SCRIPT_RULES = [
     (r'^(boss_|dragon_)', 'Skripte/Bosse'),
     (r'^(master_skeleton|survivor_balance)$', 'Skripte/Gegner'),
     (r'^(level_|master_world|world_progression|atmosphere|weather|atmos_fx|fx_particles|fx_world|fx_spells)', 'Skripte/Welt_und_Atmosphaere'),
-    (r'^(talents|elements|weapon_elements|equipment|equipment_visual|equipment_visual_data|equipment_ui|equipment_attach_data)$', 'Skripte/Fortschritt_und_Ausruestung'),
+    (r'^(talents|elements|weapon_elements|equipment|equipment_ui)$', 'Skripte/Fortschritt_und_Ausruestung'),
     (r'^audio_manager$', 'Skripte/Audio'),
 ]
 

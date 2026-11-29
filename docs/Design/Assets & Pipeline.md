@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, assets, pipeline, struktur]
-updated: 2026-11-28
+updated: 2026-11-29
 status: verbindlich (Fachgebiet Asset-Organisation, Namen, Arbeitsablauf)
 ---
 # Assets & Pipeline
@@ -14,7 +14,7 @@ Rang 2 unter [[Leitbild]].
 | **Quelle** | Original, aus dem etwas erzeugt wird. Wird nie verändert. | `FirstGame_ArtPack/characters/class_overhaul/sources/*.png`, Drachen-PNGs |
 | **Referenz** | Vorbild oder Konzepttafel, wird nicht ins Spiel importiert | `FirstGame_ArtPack/references/*` |
 | **Generiert** | Von einem Werkzeug erzeugtes Zwischen- oder Endprodukt, jederzeit neu erzeugbar | `FirstGame_ArtPack/characters/character_layers/preview_*.png`, `scripts/equipment_visual_data` |
-| **GameMaker-Ressource** | registriert in `FirstGame.yyp`, liegt in `sprites/`, `sounds/`, `scripts/` usw. | `sprites/spr_fg_magev3_walk_down/` |
+| **GameMaker-Ressource** | registriert in `FirstGame.yyp`, liegt in `sprites/`, `sounds/`, `scripts/` usw. | `sprites/spr_fg_mage_walk_down/` |
 | **Legacy** | Früherer Stand, im Spiel nicht mehr erreichbar, als Nachweis aufbewahrt | ArtPack-0.1-Helden |
 | **Temporär** | Testkopien, Builds, Logs. Gehört nicht ins Repo. | `%LOCALAPPDATA%\FirstGame-Tests\`, `output/` |
 
@@ -41,9 +41,9 @@ Rang 2 unter [[Leitbild]].
 
 | Unterordner | PNGs | im Projekt | Werkzeuge | Einordnung |
 |---|---|---|---|---|
-| `swordsman_v3` | 388 | 0 | `atlas.py`, `import_swordsman_art.py`, `prepare_swordsman_art.ps1` | **Quelle** des Schwertkämpfers (Originalframes). Die Spielframes daraus sind die Spielfigur ([[Visuelles Leitbild & Animation]] 5.5a) |
+| `swordsman_v3` | 388 | 0 | – | **Quelle** des alten Schwertkämpfers (Originalframes). Seit 29.11. nicht mehr im Spiel; bleibt als Original. |
 | `class_overhaul` | 1.021 | 152 | `atlas.py`, `import_class_*`, `prepare_class_*` | **Quelle** Zaubermeisterin, Waldläufer, Klasseneffekte |
-| `character_layers` | 3 | 0 | `build_characters.py` | **Generiert** (Vorschauen) |
+| `character_layers` | 3 | 0 | – | **Generiert** (Vorschauen der alten Ausrüstungsebenen, seit 29.11. ohne Werkzeug) |
 | `dragon_boss` | 35 | 32 | `import_dragon_art.py`, `prepare_dragon_art.ps1` | **Quelle**, Drache, **nicht verändern** |
 | `boss_v2` | 204 | 196 | `import_boss_v2_art.py`, Audits | Quelle Hexen und Behemoth |
 | `master_world` | 162 | 157 | `rebuild_master_world.py` u. a. | Quelle Wald und Skelette |
@@ -52,7 +52,7 @@ Rang 2 unter [[Leitbild]].
 | `spell_v2` | 102 | 96 | `import_spell_v2.py`, `build_spell_v2_catalog.py` | Quelle Zaubericons und Effekte, Katalog `catalog.json` |
 | `atmosphere_v2` (seit 26.11. unter `bosses/`) | 56 | 52 | `import_atmosphere_art.py`, `prepare_atmosphere_art.ps1` | **Quelle** der Miniboss-Modelle (`spr_fg_boss_golem`, `spr_fg_boss_dragon`), der Magnetkugel und der Münze; die Krieger-v2-Bögen darin sind ungenutzt |
 | `environment` | 21 | 17 | kein Werkzeug mehr (`finish_art_migration.py` am 28.11. entfernt) | Quelle Umgebung der frühen Migration; die Räume dazu sind gelöscht |
-| `characters/entwuerfe_2026-11` | 96 | 3 | `tests/tools/characters/import_preview_models.py` | Neue Charakterentwürfe von Codex (28.11.). Importiert ist nur der Drehbogen (15 Sprites); die Bewegungsbögen sind nicht verwendbar ([[Klassen]] 2) |
+| `characters/entwuerfe_2026-11` | 565 | 3 | `tests/tools/characters/import_character_models.py` | **Quelle der Spielfiguren** (Codex, 28.11.): Streifen je Klasse, Richtung und Zustand, Rohquellen in `quellen/`. Importiert seit 29.11.: 230 Sprites (fünf gezeichnete Richtungen). Nicht importiert: Ausweichstufen (`bewegungsstufen/`), Drehbogen und Einzeltafeln |
 | `references` | 9 | 0 | — | **Referenz** (Konzepttafeln, u. a. Zaubermeisterin, Waldläufer, Drachenangriffe) |
 | `reference/octopath` (seit 26.11. abends, **nur lokal**, `.gitignore`) | 24 | 0 | — | **Fremdreferenz**: Bildschirmfotos aus Octopath Traveler als Qualitätsmaßstab für Licht und Effekte ([[Visuelles Leitbild & Animation]] 7). Nie committen, nie pushen, nie ins Spiel einbinden. |
 | `heroes` | 120 | 0 | — | **Legacy** (ArtPack 0.1, Helden in 4 Richtungen) |
@@ -167,8 +167,8 @@ FirstGame_ArtPack/                 Name bleibt (bekannt bei Nutzer und Agenten)
 
 | Art | Muster | Beispiel |
 |---|---|---|
-| Spielerfigur | `spr_fg_<figur>_<aktion>_<richtung>` | `spr_fg_rangerv3_walk_up_left` |
-| Ausrüstungsebene | `spr_eqv_<figur>_<teil>[_acc]` | `spr_eqv_magev3_head2_acc` |
+| Spielerfigur | `spr_fg_<figur>_<aktion>_<richtung>` (fünf gezeichnete Richtungen) | `spr_fg_ranger_walk_up_left` |
+| Item-Icons je Klasse | `spr_item_icons_<figur>` | `spr_item_icons_mage` |
 | Gegner | `spr_master_skeleton_*` (Wald), `spr_lv_en_<art>_<aktion>_<richtung>` | `spr_lv_en_crawler_walk_down` |
 | Bossteile (neu, Rig) | `spr_rig_<boss>_<teil>` | `spr_rig_dragon_tail3` |
 | Bosseffekte | `spr_<boss>_fx_<n>` bzw. `spr_bv2_<familie>_fx_<n>` | `spr_bv2_fire_fx_2` |
@@ -207,7 +207,7 @@ Die Quelle (KI-Atlanten oder Pixel-Artist) entscheidet der Nutzer (Roadmap Zeile
 Nichts wird prozedural zurechtgeschnitten, wenn das die Qualität senkt. Fehlt eine Quelle, bleibt der heutige Stand.
 
 ### 7.1 ~~Basemodel ohne Ausrüstung~~ (verworfen 26.11. abends)
-Nutzerentscheidung: Die heutigen Figuren bleiben, Rüstung ist unsichtbar ([[Visuelles Leitbild & Animation]] 5.5a, [[DECISIONS]]). Anforderungen, Ablageordner `characters/base_neutral/` und `check_base_neutral.py` sind ohne Auftrag; Verlauf in Git.
+Nutzerentscheidung: Die heutigen Figuren bleiben, Rüstung ist unsichtbar ([[Visuelles Leitbild & Animation]] 5.5a, [[DECISIONS]]). Anforderungen und Ablageordner `characters/base_neutral/` sind ohne Auftrag; `check_base_neutral.py` ist am 29.11. mit den alten Figuren entfernt (Verlauf in Git).
 
 ### 7.2 Drachenschweif als Gliederkette (Roadmap 12)
 - **Umfang:**

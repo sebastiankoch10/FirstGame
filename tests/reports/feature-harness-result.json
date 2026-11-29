@@ -3,12 +3,12 @@
   "checks": 543.0,
   "failures": [],
   "metrics": {
-    "Ranger_particles_peak": 9.0,
+    "Ranger_particles_peak": 7.0,
     "Mage_particles_peak": 0.0,
     "Sword_particles_peak": 0.0
   },
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\feature\\20261128-231126",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\feature\\20261129-100922",
   "exceptions": [],
   "captures": [
     "character-Mage.png",

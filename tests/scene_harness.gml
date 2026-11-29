@@ -34,7 +34,6 @@ function sc_menu_tick() {
     if(!variable_global_exists("sc_stage")){global.sc_stage=0;global.sc_frame=0;global.sc_shot=-1;global.sc_move=-1;global.sc_press=-1;global.sc_saved=0;global.sc_dummies=[];}
     if(global.sc_stage!=0)return;
     global.sc_stage=1;menu_mode="main";
-    if(SC_MODEL=="new")player_models()[$ SC_CLASS]="new"; // preview model for this recording only, nothing is saved
     if(SC_SCENE=="boss"){boss_test_start(SC_BOSS,15,SC_CLASS,1337,SC_ABILITY,false,1,9);return;} // unlock stage 9 fixed: every ability can be filmed at the calibrated minute-15 scaling
     menu_activate(0);menu_activate(sc_class_index());menu_activate(SC_LEVEL_INDEX);
 }

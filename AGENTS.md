@@ -4,7 +4,7 @@
 
 ## Projekt
 - **Spiel:** Pixel-Art-Action-RPG im Run-Format: Top-down, Runs von 30 Minuten, Horden, Builds, anspruchsvolle Bosskämpfe. Leitbild und alle Designregeln: `docs/Design/` (siehe „Design-Kanon“).
-  - Klassen: Schwertkämpfer `Sword`, Zaubermeisterin `Mage`, Waldläufer `Ranger`, jeweils mit automatischer Startwaffe. Je Klasse zwei Modelle (seit 28.11.): das heutige („Alt“, vollständig animiert) und eine Vorschau des neuen Entwurfs („Neu“, nur Standbild in acht Richtungen), wählbar in der Charakterauswahl (`docs/Systeme/Spieler & Bewegung.md`).
+  - Klassen: Schwertkämpfer `Sword`, Zaubermeisterin `Mage`, Waldläufer `Ranger`, jeweils mit automatischer Startwaffe. Figuren (seit 29.11.): die Entwürfe von Codex mit allen Animationen in acht Richtungen; die alten Figuren und die Ausrüstungsebenen sind entfernt (`docs/Systeme/Charaktergrafik.md`).
   - Fähigkeiten (seit 28.11.): 6 aktive und 6 passive im Angebot, Stufe 1–9, je 3 Plätze; aktive lösen automatisch aus (kein Tastendruck), Passiva sind Heilung, Schilde, Kontrolle und Begleiter. Die früheren 18 + 18 sind abgeschaltet und laufen nur noch im Altmodus der Suiten `regression` und `classes` (`docs/Systeme/Zauber & Passiva.md`).
   - Talente und Ausrüstung (jeder Run startet ohne): Reiter des Pausemenüs (Escape); Taste T öffnet den Talent-Reiter (`docs/Systeme/UI, HUD & Menüs.md`).
   - Elementarpartikel (seit 28.11., statt Münzen; Objekt `ObjectElementParticle`): geben Erfahrung und zählen dauerhaft je Element; sie schalten Elementarversionen großer Talentknoten frei, die den Auto-Hit verändern (`docs/Systeme/Elemente.md`).
@@ -90,7 +90,7 @@ Abgelesen aus den Skripten. Alle Builds sind isolierte Kopien unter `%LOCALAPPDA
   - Szenen-Aufnahme: `python tests/tools/record_scene.py walk|combat|spell|boss|horde|world` (feste 60-Hz-Bildzeit, WebP und Übersichtsbild unter `%LOCALAPPDATA%\FirstGame-Tests\scene\`). Für Bewegung, Timing und Effekte statt Einzelbildern.
   - Produktions-ZIP nur auf ausdrücklichen Wunsch: `python tests/tools/build_production.py`.
   - Grafik- und Weltgenerierung: `tests/tools/levels/`, siehe `LEVEL_EXPANSION_PROGRESS.md`.
-  - Neue Charakterentwürfe (Vorschau): `python tests/tools/characters/import_preview_models.py [--check]` importiert den Drehbogen aus `FirstGame_ArtPack/characters/entwuerfe_2026-11/`; Aufnahme mit `record_scene.py … --model new`.
+  - Spielerfiguren: `python tests/tools/characters/import_character_models.py [--check|--report|--sheet PNG]` importiert die Streifen aus `FirstGame_ArtPack/characters/entwuerfe_2026-11/` und gleicht dabei Maßstab, Farben und Seitenlage aus.
   - Pfade zu Quellgrafik unter `FirstGame_ArtPack/` liest jedes Werkzeug nur aus `tests/tools/assets/art_paths.py`. Prüfung: `python tests/tools/assets/art_paths.py --check` (0 Verweise außerhalb der Tabelle).
 
 ## Regeln

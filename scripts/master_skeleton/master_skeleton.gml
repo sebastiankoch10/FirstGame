@@ -22,7 +22,7 @@ function master_skeleton_step(_dt) {
     if(skeleton_strike && dist<=43)player_contact(ObjectPlayer,id);
     var angle=instance_exists(ObjectPlayer) ? point_direction(x,y,ObjectPlayer.x,ObjectPlayer.y) : 270;
     // Lock the facing once the telegraphed sword strike begins.
-    if(!skeleton_attacking || skeleton_attack_time<.12)skeleton_direction=player_visual_direction("swordsmanv3",angle);
+    if(!skeleton_attacking || skeleton_attack_time<.12)skeleton_direction=player_visual_direction(angle);
     if(action!=skeleton_action){skeleton_clock=0;skeleton_action=action;}
     skeleton_clock+=_dt;
     // Same sprite as before; looked up by name only when action or facing changes (was a string lookup per frame).

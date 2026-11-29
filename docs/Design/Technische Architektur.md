@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, architektur, rendering, animation, performance]
-updated: 2026-11-28
+updated: 2026-11-29
 status: verbindlich als Zielarchitektur; Entscheidungen mit „Offen“ brauchen die Zustimmung des Nutzers
 ---
 # Technische Architektur
@@ -18,7 +18,7 @@ Rang 2 unter [[Leitbild]]. Beschreibt, **wie** die Anforderungen aus [[Visuelles
 | Partikel | `spell_vfx`: eigener Struct-Pool (Grenze 420), Sichtfeld-Culling, additive Vektorformen | Pool und Culling gut; Darstellung nicht auf dem Pixelraster |
 | Licht | `atmosphere`: multiplikative Lichtfläche in halber Auflösung, Budget 72 Quellen | gut |
 | Spieleranimation | Zustand → Sprite `spr_fg_<figur>_<aktion>_<richtung>`; Sprung, Fall, Slide und Ausweichen wählen Posen nach Fortschritt | einfach; keine Ereignisse, keine Übergänge, keine Sekundärbewegung |
-| Ausrüstung | `equipment_visual`: Ebenen aus gepackten Atlanten, Rechtecktabelle je Zelle, ein Frame-Takt | Vorlage für weitere Ebenen (Haar, Umhang) |
+| Ausrüstung | an der Figur unsichtbar (seit 29.11. auch die Waffe; `equipment_visual` und die Ebenen-Atlanten entfernt) | sichtbare Ausrüstung nur mit neuer Entscheidung und eigener Grafik je Figur |
 | Gegneranimation | Sprite je Aktion und Richtung, Frame-Index nach Zeit | einfach |
 | Bossanimation | Drache: Aktion → Sprite (2–4 Frames), Spiegeln, Atmen per Skalierung, Flug per Höhenversatz, **Maul-Anker** (`dragon_art_anchor`) | kein artikulierter Körper; Anker sind ein erster Ansatzpunkt |
 | Audio | `audio_manager`/`fg_sfx`: 16 Stimmen, 2 je Cue, Musik-Überblendung | Grundlage für eine Ereignisschicht |

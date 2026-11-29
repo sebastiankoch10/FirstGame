@@ -1,6 +1,6 @@
 ---
 tags: [bugs, ideen, backlog]
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 # Bugs & Ideen
 
@@ -9,9 +9,9 @@ Nur Notizen, **nichts davon wurde behoben**. Gefunden beim Lesen von Code und Do
 ## Mögliche Bugs und Aufräumpunkte
 - **Minibosse ohne eigene Grafik:** seit 28.11. drei aus dem Golem abgeleitete Modelle (Zwischenlösung); eigene Grafik mit Blickrichtungen: [[Assets & Pipeline]] 7.6. → [[Roadmap & Vertical Slice]] Schritt 9.
 - **Spielgefühl, Aufräumen, neue Charaktermodelle 28.11., offen** ([[Roadmap & Vertical Slice]] 6):
-  - Neue Figuren: nur Standbild-Vorschau; Animationen fehlen ([[Klassen]], „Neue Charaktermodelle“). Die Waffenebenen und Rüstungsebenen (`spr_eqv_*`, 114 Sprites) gehören zu den alten Figuren und fallen mit ihnen weg.
+  - Neue Figuren (seit 29.11. im Spiel): Ausweichen, Hechtsprung, Slide und Tod behalten die Seitenlage von Codex (Umrissmitte) und können zwischen Bildern leicht seitlich springen; Waffenleuchten fehlt bis zu Griffpunkten für die neuen Figuren ([[Charaktergrafik]]).
   - Aufräumen, bewusst nicht angefasst: Bosscode (drei Codepfade, toter Zweig `spr_fg_<species>_<action>` in `boss_combat`, zwei Grafikgenerationen `spr_bv2_*` / `spr_bv2b_*`) gehört zum Boss-Auftrag; der Parameter `_height` der Schadensfunktionen bleibt als Hinweis für das Aussehen und für die Telemetrie; unbenutzte Klänge bleiben (Nutzerentscheidung).
-  - Werkzeuge ohne Verweis in Doku oder anderen Werkzeugen, nicht gelöscht (prüfen): `QA/tools/audit_visuals.py`, `finalize_qa.py`, `save_baseline.py`, `update_progress.py`, `validate_bench_data.py`, `write_ability_report.py`, `write_boss_report.py`, `write_completion_report.py`, `write_simulation_reports.py`; `tests/tools/analyze_combat_progression.py`, `analyze_spell_v2_progression.py`, `simulate_atmosphere_progression.py`, `validate_audio.py`, `write_spell_v2_catalog.py`, `check_boss_v2_project.py`, `register_boss_v2_runtime.py`, `finalize_*_report*.py`, `import_class_characters.py`, `import_class_effects.py`, `extract_combat_images.py`, `list_active_character_frames.py`, `levels/ambience.py`, `characters/debug_seg.py`, `verify_port.py`, `weapon_sheet.py`.
+  - Werkzeuge ohne Verweis in Doku oder anderen Werkzeugen, nicht gelöscht (prüfen): `QA/tools/audit_visuals.py`, `finalize_qa.py`, `save_baseline.py`, `update_progress.py`, `validate_bench_data.py`, `write_ability_report.py`, `write_boss_report.py`, `write_completion_report.py`, `write_simulation_reports.py`; `tests/tools/analyze_combat_progression.py`, `analyze_spell_v2_progression.py`, `simulate_atmosphere_progression.py`, `validate_audio.py`, `write_spell_v2_catalog.py`, `check_boss_v2_project.py`, `register_boss_v2_runtime.py`, `finalize_*_report*.py`, `import_class_effects.py`, `extract_combat_images.py`, `levels/ambience.py`, `characters/debug_seg.py`, `weapon_sheet.py`.
   - Balancing (nicht ausgeglichen): Ohne Waffenstufen ist die Klassenwaffe schwächer; Obergrenze für Berührungsschaden, Rolle 1,1 s, Landepause 0,2 s und das weite Sturzfenster sind ungetestete Designwerte.
   - Bild der Ausweichrolle: Nachbilder als hellblaue Silhouetten; Farbe je Klasse oder Element wäre möglich.
   - Leistung nach diesem Auftrag nicht neu gemessen (`perf` NOT RUN).

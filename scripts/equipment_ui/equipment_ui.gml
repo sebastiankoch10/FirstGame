@@ -133,7 +133,7 @@ function equipment_tooltip_lines(_item,_cmp=undefined,_title="") {
     if(_title!="")array_push(L,{t:_title,c:make_color_rgb(238,207,133),s:.72});
     array_push(L,{t:_item.name,c:equipment_rarity_color(_item.rarity),s:1});
     array_push(L,{t:equipment_rarity_name(_item.rarity)+"  |  "+equipment_slot_label(_item.slot)+"  |  Stufe "+string(_item.ilvl),c:grey,s:.78});
-    var vis=eqv_item_tier(_item),tiers=["Grundausfuehrung","Verbessert","Meisterwerk","Legendaer"];
+    var vis=equipment_item_tier(_item),tiers=["Grundausfuehrung","Verbessert","Meisterwerk","Legendaer"];
     array_push(L,{t:"Aussehen: "+tiers[clamp(vis,0,3)]+(_item.slot=="trinket" ? " (am Koerper nicht sichtbar)" : ""),c:grey,s:.72});
     var req=equipment_requirements(_item),rt="Anforderungen: keine";
     if(array_length(req)>0){rt="Anforderungen: ";for(var i=0;i<array_length(req);i++)rt+=(i>0 ? ", " : "")+req[i].text+(req[i].ok ? "" : " (nicht erfuellt)");}

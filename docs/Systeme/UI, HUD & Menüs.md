@@ -1,6 +1,6 @@
 ---
 tags: [system, ui]
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 # UI, HUD & Menüs
 
@@ -22,7 +22,7 @@ Hauptmenü, Charakter- und Levelauswahl, Pause, Level-up-Wahl, HUD, Charakterbil
   - Taste T öffnet dasselbe Menü direkt im Reiter Talente; der frühere bildschirmfüllende Charakterbildschirm ist entfernt.
 - `scripts/spell_ui_v2`: Level-up-Karten, Tooltips, Pausen-Inventar mit Run-Statistiken.
 - Weitere Bildschirme: der Charakterbildschirm in `scripts/talents` und `scripts/equipment` (seit 28.11. mit großen Knoten und Elementarkugeln, [[Talente]]), die Levelvorschau in `scripts/level_worlds`. Objekt: `ObjectOverlay` (`ObjectSpellHUD` war leer und ist seit 28.11. gelöscht).
-- **Charakterauswahl (seit 28.11.):** rechts die Figur in doppelter Größe (ganzzahlig, damit jeder Figurenpixel quadratisch bleibt), darunter der Knopf „Modell: Alt / Neu (Vorschau)“ (`menu_model_rect`, `menu_model_draw`, `menu_model_step` in `scripts/gameplay`; Klick oder Links / Rechts). Die Wahl gilt je Klasse und steht in `firstgame_settings.ini`, Abschnitt `Figuren` ([[Spieler & Bewegung]]).
+- **Charakterauswahl:** rechts die Figur der Klasse in doppelter Größe (ganzzahlig, damit jeder Figurenpixel quadratisch bleibt). Der Knopf „Modell: Alt / Neu“ ist am 29.11. mit den alten Figuren entfallen.
 
 - **Review-Center** (seit 26.11.): Hauptmenüpunkt „Review-Center (N offen)“, Listenbildschirm mit Reitern und Detailfeld; im Szenario erweitert sich das Pausenmenü um Review-Aktionen und die Urteilszeilen „Gut“ (grün) und „Nicht gut“ (rot) mit Kommentardialog. Seit 27.11. zeigt der Reiter „Archiv“ auch zurückgezogene Einträge (Präfix `[-]`, Status „Zurueckgezogen - vom Agenten nach Design-Kanon entschieden“). Siehe [[Review-Center]].
 

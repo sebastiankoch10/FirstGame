@@ -4,22 +4,22 @@
   "failures": [],
   "phases": {
     "a": {
-      "passed": true,
       "phase": "a",
+      "passed": true,
       "checks": 82.0,
       "failures": [],
       "metrics": {}
     },
     "b": {
-      "passed": true,
       "phase": "b",
+      "passed": true,
       "checks": 7.0,
       "failures": [],
       "metrics": {}
     },
     "c": {
-      "passed": true,
       "phase": "c",
+      "passed": true,
       "checks": 9.0,
       "failures": [],
       "metrics": {
@@ -28,7 +28,7 @@
       }
     }
   },
-  "evidence": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\review-e2e\\20261128-233947",
+  "evidence": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\review-e2e\\20261129-100036",
   "captures": [
     "a0-main-menu.png",
     "a1-review-center.png",

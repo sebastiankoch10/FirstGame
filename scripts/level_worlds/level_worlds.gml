@@ -174,7 +174,7 @@ function level_enemy_step(_dt) {
         } else if(dist<=cfg.reach) player_contact(pl,id);
     }
     var angle=instance_exists(pl) ? point_direction(x,y,pl.x,pl.y) : 270;
-    if(!skeleton_attacking || skeleton_attack_time<.12)skeleton_direction=player_visual_direction("swordsmanv3",angle);
+    if(!skeleton_attacking || skeleton_attack_time<.12)skeleton_direction=player_visual_direction(angle);
     if(action!=skeleton_action){skeleton_clock=0;skeleton_action=action;}
     skeleton_clock+=_dt;
     sprite_index=player_artpack_sprite(cfg.prefix+action+"_"+skeleton_direction);

@@ -45,7 +45,7 @@ Momentaufnahme des ganzen Kanons als ein Text: [[Designphilosophie_2026-11-25]] 
 - [[Talente]]
 - [[Elemente]]
 - [[Ausrüstung]]
-- [[Charaktergrafik & Ausrüstungs-Layer]]
+- [[Charaktergrafik]]
 
 **Welt und Gegner**
 - [[Level & Welten]]

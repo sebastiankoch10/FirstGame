@@ -1,54 +1,54 @@
 {
+  "passed": true,
+  "checks": 89.0,
   "failures": [],
   "metrics": {
+    "zigzag": {
+      "removed": 416.0,
+      "scenery_max": 1087.0,
+      "hits": 4.0,
+      "placed": 353.0,
+      "arrive": 1746.0
+    },
     "still": {
+      "scenery_max": 1087.0,
       "arrive": 1340.0,
       "hits": 2.0,
       "dmg": 14.400000000000006,
-      "thorns": 27.0,
-      "scenery_max": 1087.0
-    },
-    "load": {
-      "live": 178.0,
-      "step_us_max": 2611.0,
-      "removed": 309.0,
-      "placed": 274.0,
-      "enemies": 129.0,
-      "scenery_max": 1087.0
-    },
-    "forward": {
-      "scenery_max": 1087.0,
-      "placed": 153.0,
-      "arrive": 448.0,
-      "removed": 224.0
-    },
-    "back": {
-      "arrive": 1659.0,
-      "removed": 393.0,
-      "placed": 319.0,
-      "hits": 3.0,
-      "thorns": 41.0,
-      "scenery_max": 1087.0
+      "thorns": 27.0
     },
     "open": {
+      "removed": 213.0,
       "placed": 98.0,
       "scenery": 1087.0,
       "after_begin": 972.0,
-      "path": 1041.628173828125,
-      "removed": 213.0
+      "path": 1041.628173828125
     },
-    "zigzag": {
+    "back": {
       "scenery_max": 1087.0,
-      "placed": 353.0,
-      "arrive": 1746.0,
-      "hits": 4.0,
-      "removed": 416.0
+      "arrive": 1659.0,
+      "hits": 3.0,
+      "removed": 393.0,
+      "placed": 319.0,
+      "thorns": 41.0
+    },
+    "load": {
+      "scenery_max": 1087.0,
+      "live": 178.0,
+      "step_us_max": 2342.0,
+      "removed": 309.0,
+      "placed": 274.0,
+      "enemies": 129.0
+    },
+    "forward": {
+      "removed": 224.0,
+      "scenery_max": 1087.0,
+      "placed": 153.0,
+      "arrive": 448.0
     }
   },
-  "passed": true,
-  "checks": 89.0,
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261128-233533",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261129-095624",
   "exceptions": [],
   "captures": [],
   "test_type": "native Windows VM, injected input; not manual play"

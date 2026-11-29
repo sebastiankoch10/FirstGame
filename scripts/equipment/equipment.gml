@@ -249,15 +249,21 @@ function equipment_menu_step(_L,_mx,_my) {
     for(var i=0;i<equipment_config().backpack_size;i++){var r=equipment_bag_rect(G,i);if(point_in_rectangle(_mx,_my,r.x,r.y,r.x+r.w,r.y+r.h))global.equipment_hover=100+i;}
     equipment_input(_mx,_my); // drag and drop, click, right click (scripts/equipment_ui)
 }
-/// Item icon: per-class, per-tier icon rendered from the visible piece (spr_eqv_icons_<actor>, frame slot*4+tier);
+/// Tier of an item's look and icon: 0..3 from the item level (same rule as equipment_base_name).
+function equipment_item_tier(_item) {
+    if (variable_struct_exists(_item, "tier")) return clamp(_item.tier, 0, 3);
+    return clamp(floor((_item.ilvl - 1) / 4), 0, 3);
+}
+/// Item icon: per-class, per-tier icon (spr_item_icons_<actor>, frame slot*4+tier; rendered in 2026-11 from the
+/// equipment pieces of the earlier figures);
 /// talismans and missing art fall back to the slot icons in spr_eq_icons.
 function equipment_item_icon(_item) {
     var order=["weapon","head","chest","hands","feet"],si=-1;
     for(var i=0;i<5;i++)if(order[i]==_item.slot)si=i;
     if(si>=0) {
         var cls=variable_global_exists("selected_character") ? global.selected_character : "Sword";
-        var spr=asset_get_index("spr_eqv_icons_"+(cls=="Mage" ? "magev3" : (cls=="Ranger" ? "rangerv3" : "swordsmanv3")));
-        if(sprite_exists(spr))return {spr:spr,frame:si*4+eqv_item_tier(_item)};
+        var spr=asset_get_index("spr_item_icons_"+player_actor(cls));
+        if(sprite_exists(spr))return {spr:spr,frame:si*4+equipment_item_tier(_item)};
     }
     return {spr:asset_get_index("spr_eq_icons"),frame:equipment_icon_frame(_item.slot)};
 }
@@ -296,7 +302,7 @@ function equipment_panel_draw(_L) {
 }
 function equipment_tooltip_draw(_L) {equipment_drag_draw(_L);equipment_tooltips_draw(_L);} // scripts/equipment_ui
 /// Ground ring in the colour of the best equipped rarity (thicker with more pieces, short sheen every few seconds),
-/// drawn under the player. The pieces themselves are drawn on the character by scripts/equipment_visual.
+/// drawn under the player. The pieces themselves are not drawn on the figure (Visuelles Leitbild 5.5a).
 function equipment_player_aura_draw(_pl) {
     if(!variable_global_exists("equipment"))return;
     var s=equipment_slots(),best=-1,pieces=0;

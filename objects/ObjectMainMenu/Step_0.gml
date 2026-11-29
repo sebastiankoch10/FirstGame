@@ -17,5 +17,4 @@ if (menu_mode!="main" && keyboard_check_pressed(vk_escape)) {
     menu_index=0;
     exit;
 }
-if (menu_mode=="characters") {var model_classes=["Sword","Mage","Ranger"];menu_model_step(model_classes[clamp(menu_index,0,2)],mx,my);}
 if (keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space) || (mouse_check_button_pressed(mb_left) && hover>=0)) menu_activate(menu_index);

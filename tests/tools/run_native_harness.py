@@ -3,7 +3,7 @@ Builds and runs outside the project folder in %LOCALAPPDATA%/FirstGame-Tests/<na
 
   python tests/tools/run_native_harness.py feature   -> tests/feature_harness.gml  (prefix ft)
   python tests/tools/run_native_harness.py boss      -> tests/boss_harness.gml     (prefix bh)
-  python tests/tools/run_native_harness.py visual    -> tests/visual_harness.gml   (prefix vh): layered characters, captures
+  python tests/tools/run_native_harness.py visual    -> tests/visual_harness.gml   (prefix vh): player figures, captures
   python tests/tools/run_native_harness.py world     -> tests/world_harness.gml    (prefix wp): forest world progression
 
 The harness must define <prefix>_menu_tick, <prefix>_controller_tick, <prefix>_gui_capture_begin/_end, <prefix>_world_capture,

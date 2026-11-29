@@ -109,21 +109,27 @@ function ft_controller_tick() {
             for(var ei=0;ei<ELEMENT_COUNT;ei++){hes.seen[ei]=hes_seen[ei];hes.total[ei]=hes_total[ei];}
             draw_set_font(-1);
             ft_check(hr.x0-34>hl.x1 && 96+string_width("Talentpunkte: 99  [T]")<hl.x0,"life display and talent hint stay clear of the slots");
-            // Character models (order 28.11.): the current model is the default; the preview shows the standing figure of
-            // the new design in eight directions (five drawn sprites, three mirrored) for every action.
-            var pm=player_models(),pm_keep=pm[$ cls],pm_actor=cls=="Mage" ? "magev3" : (cls=="Ranger" ? "rangerv3" : "swordsmanv3"),pm_dirs=["right","up_right","up","up_left","left","down_left","down","down_right"];
-            pm[$ cls]="old";
-            ft_check(!player_model_is_new(cls) && player_visual_asset(pm_actor,"walk","left",1).sprite==asset_get_index("spr_fg_"+pm_actor+"_walk_left") && player_model_label(cls)=="Modell: Alt","the current model resolves its own animations");
-            ft_check(player_model_available(cls),"the preview model of the new design is imported");
-            pm[$ cls]="new";var pm_ok=true,pm_mirror=0,pm_set={};
+            // Player figures (order 29.11.): the delivered designs are the only models. Every state exists in the five drawn
+            // directions with one frame count per state; the three right-hand directions are mirrors.
+            var pm_actor=player_actor(cls),pm_acts=player_actions(pm_actor),pm_drawn=["down","down_left","left","up_left","up"],pm_ok=true,pm_bad="";
+            for(var pa_i=0;pa_i<array_length(pm_acts);pa_i++) {
+                var pm_n=-1;
+                for(var pd=0;pd<5;pd++) {
+                    var pm_s=asset_get_index("spr_fg_"+pm_actor+"_"+pm_acts[pa_i]+"_"+pm_drawn[pd]);
+                    if(!sprite_exists(pm_s) || sprite_get_width(pm_s)!=160 || sprite_get_height(pm_s)!=160 || sprite_get_xoffset(pm_s)!=80 || sprite_get_yoffset(pm_s)!=145 || (pm_n>=0 && sprite_get_number(pm_s)!=pm_n)){pm_ok=false;pm_bad=pm_acts[pa_i]+"_"+pm_drawn[pd];}
+                    else pm_n=sprite_get_number(pm_s);
+                }
+            }
+            ft_check(pm_ok && array_length(pm_acts)==(cls=="Mage" ? 16 : 15),"figure "+pm_actor+": every state in the five drawn directions, 160 px cells, feet at 80/145, one frame count per state"+(pm_bad!="" ? " (first fault "+pm_bad+")" : ""));
+            var pm_dirs=["right","up_right","up","up_left","left","down_left","down","down_right"],pm_mirror=0,pm_set={},pm_pairs=true;
             for(var pd=0;pd<8;pd++) {
-                var pa=player_visual_asset(pm_actor,pd mod 2==0 ? "walk" : "attack",pm_dirs[pd],2);
-                if(!sprite_exists(pa.sprite) || string_pos("spr_fg_"+player_model_actor_new(cls)+"_idle_",sprite_get_name(pa.sprite))!=1 || sprite_get_width(pa.sprite)!=160 || sprite_get_height(pa.sprite)!=160 || sprite_get_xoffset(pa.sprite)!=80 || sprite_get_yoffset(pa.sprite)!=145)pm_ok=false;
+                var pa=player_visual_asset(pm_actor,"walk",pm_dirs[pd],1);
                 if(pa.mirror<0)pm_mirror++;
                 if(sprite_exists(pa.sprite))pm_set[$ sprite_get_name(pa.sprite)]=1;
             }
-            ft_check(pm_ok && pm_mirror==3 && array_length(variable_struct_get_names(pm_set))==5 && player_model_is_new(cls),"preview model: eight directions from five drawn sprites, three mirrored ("+string(pm_mirror)+" mirrored, "+string(array_length(variable_struct_get_names(pm_set)))+" sprites)");
-            pm[$ cls]=pm_keep;
+            pm_pairs=player_visual_asset(pm_actor,"walk","right",1).sprite==player_visual_asset(pm_actor,"walk","left",1).sprite && player_visual_asset(pm_actor,"hurt","up_right",1).sprite==player_visual_asset(pm_actor,"hurt","up_left",1).sprite && player_visual_asset(pm_actor,"death","down_right",1).sprite==player_visual_asset(pm_actor,"death","down_left",1).sprite;
+            ft_check(pm_mirror==3 && array_length(variable_struct_get_names(pm_set))==5 && pm_pairs,"eight directions from five drawn sprites, the right-hand three mirrored ("+string(pm_mirror)+" mirrored, "+string(array_length(variable_struct_get_names(pm_set)))+" sprites)");
+            ft_check(sprite_get_name(player_visual_asset(pm_actor,"attack","down",9).sprite)=="spr_fg_"+pm_actor+"_attack"+(cls=="Mage" ? "4" : "3")+"_down" && sprite_get_name(player_visual_asset(pm_actor,"attack","down",1).sprite)=="spr_fg_"+pm_actor+"_attack1_down","attack stages pick the class's own attack strips (last stage "+(cls=="Mage" ? "4" : "3")+")");
             global.ft_stage=3;global.ft_frame=0;break;
         case 3: // equipment
             var armor0=pl.armor_flat;

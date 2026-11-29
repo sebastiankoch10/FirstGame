@@ -64,7 +64,7 @@ SUITES = {
                     covers='Startwaffen/Kombos aller Klassen (Schwert 3, Magierin 4, Waldlaeufer 12), Warnflaechen-Rendering, Klassen-DPS'),
     'visual': dict(cmd=['tests/tools/run_native_harness.py', 'visual'], report='tests/reports/visual-harness-result.json',
                    inputs=['tests/tools/run_native_harness.py', 'tests/visual_harness.gml'], minutes=4,
-                   covers='Charakter- und Ausruestungs-Layer: Laufzeit-Aufnahmen aller Klassen/Zustaende/Sets'),
+                   covers='Spielerfiguren: alle Zustaende in acht Richtungen, Standhoehe im Spiel, Aufnahmen aller Klassen'),
     'world': dict(cmd=['tests/tools/run_native_harness.py', 'world'], report='tests/reports/world-harness-result.json',
                   inputs=['tests/tools/run_native_harness.py', 'tests/world_harness.gml'], minutes=5,
                   covers='Wald-Weltverlauf: offene Phase, schliessender Wald, Dornen, Tempelhof, Endboss, Level-Ende'),
@@ -93,8 +93,8 @@ LEGACY = {
 RULES = [
     (r'^scripts/(talents|equipment|spell_vfx)/', 'Talente/Ausruestung/Effekte', ['feature']),
     (r'^scripts/(render_fx|fx_particles|atmos_fx|fx_attacks|fx_character|fx_world|fx_spells|render_pipeline)/|^shaders/', 'Licht, Effekte & Rendering', ['feature', 'visual', 'regression']),
-    (r'^scripts/(equipment_visual|player_layers)/|^sprites/spr_(fg_(swordsmanv3|magev3|rangerv3)|eqv_)', 'Charakter & Ausruestungsgrafik', ['visual', 'classes']),
-    (r'^scripts/player_artpack/|^objects/ObjectPlayer/Draw', 'Charakter & Ausruestungsgrafik', ['visual', 'classes']),
+    (r'^sprites/spr_(fg_(swordsman|mage|ranger)_|item_icons_)', 'Charaktergrafik', ['visual', 'classes', 'feature']),
+    (r'^scripts/player_artpack/|^objects/ObjectPlayer/Draw', 'Charaktergrafik', ['visual', 'classes', 'feature']),
     (r'^scripts/(boss_|dragon_|attack_telegraph|hazard_looks|hazard_fx)|^objects/ObjectBossMonster/', 'Bosse', ['boss', 'regression', 'classes']),
     (r'^scripts/world_progression/|^sprites/spr_(dwp|ruin)_', 'Weltverlauf', ['world', 'level', 'boss']),
     (r'^scripts/(level_|survivor_balance|master_world|master_skeleton|weather)|^rooms/|^objects/(ObjectLevel|ObjectMaster|ObjectSpawner|ObjectEnvironment)', 'Level/Gegner', ['level', 'world']),
@@ -145,7 +145,7 @@ def classify(files):
             gml_lines += n
         if p in HARNESS_SUITE:
             suites.add(HARNESS_SUITE[p]); systems.add('Testcode'); continue
-        if p.startswith('sprites/spr_fg_') or p.startswith('sprites/spr_eqv_') or 'Draw' in p or 'player_layers' in p or 'equipment_visual' in p:
+        if p.startswith('sprites/spr_fg_') or p.startswith('sprites/spr_item_icons_') or 'Draw' in p:
             art = True
         if CORE.match(p) and n > 40:
             core = True

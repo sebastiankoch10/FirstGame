@@ -5,7 +5,7 @@
 #macro VIEW_H 540
 function combat_mask() {
     if (!variable_global_exists("body_mask") || !sprite_exists(global.body_mask)) {
-        global.body_mask=sprite_duplicate(spr_fg_swordsmanv3_idle_right);
+        global.body_mask=sprite_duplicate(spr_fg_swordsman_idle_down);
         // Same physical offsets (-10,-29)..(10,-7) around the foot origin, whatever the art canvas is
         // (was hard-coded 38,59..58,81 for the 96 px frame; the density switch moved the origin to 80,145).
         var ox=sprite_get_xoffset(global.body_mask),oy=sprite_get_yoffset(global.body_mask);
@@ -256,27 +256,6 @@ function menu_geometry(_count,_characters=false) {
     var w=display_get_gui_width(),h=display_get_gui_height();
     var bw=min(420,w*(_characters ? 0.50 : 0.75));
     return {x:_characters ? w*0.08 : (w-bw)/2,y:h*0.5-_count*62/2+20,w:bw,h:52,gap:10};
-}
-/// Model choice in the character selection (order 28.11.): a button below the figure, also Left / Right.
-function menu_model_rect() {var w=display_get_gui_width(),h=display_get_gui_height();return {x0:round(w*.78)-150,y0:round(h*.66),x1:round(w*.78)+150,y1:round(h*.66)+40};}
-function menu_model_draw(_class,_mx,_my) {
-    if(!player_model_available(_class))return;
-    var r=menu_model_rect(),hot=point_in_rectangle(_mx,_my,r.x0,r.y0,r.x1,r.y1),is_new=player_model_is_new(_class);
-    draw_set_color(hot ? make_color_rgb(174,132,62) : make_color_rgb(38,48,58));draw_rectangle(r.x0,r.y0,r.x1,r.y1,false);
-    draw_set_color(hot ? make_color_rgb(245,220,150) : make_color_rgb(116,132,130));draw_rectangle(r.x0,r.y0,r.x1,r.y1,true);
-    draw_set_halign(fa_center);draw_set_valign(fa_middle);draw_set_color(c_white);
-    draw_text((r.x0+r.x1)*.5,(r.y0+r.y1)*.5,"<  "+player_model_label(_class)+"  >");
-    draw_set_color(make_color_rgb(150,164,160));
-    draw_text_ext((r.x0+r.x1)*.5,r.y1+34,is_new ? "Vorschau des neuen Entwurfs: Standbild in acht Richtungen. Die Animationen fehlen noch." : "Links / Rechts oder Klick: neuen Entwurf ansehen.",18,330);
-    draw_set_color(c_white);
-}
-function menu_model_step(_class,_mx,_my) {
-    if(!player_model_available(_class))return false;
-    var r=menu_model_rect();
-    var press=keyboard_check_pressed(vk_left) || keyboard_check_pressed(vk_right) || keyboard_check_pressed(ord("A")) || keyboard_check_pressed(ord("D"))
-        || (mouse_check_button_pressed(mb_left) && point_in_rectangle(_mx,_my,r.x0,r.y0,r.x1,r.y1));
-    if(!press)return false;
-    player_model_set(_class,!player_model_is_new(_class));fg_sfx("ui_click");return true;
 }
 function menu_activate(_choice) {
     if(menu_mode=="boss_test"){boss_test_menu_change(_choice,1);return;}

@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, grafik, animation, referenz]
-updated: 2026-11-28
+updated: 2026-11-29
 status: verbindlich (Fachgebiet Art Direction, Darstellung, Animationsqualität)
 ---
 # Visuelles Leitbild & Animation
@@ -222,30 +222,15 @@ Rang 2 unter [[Leitbild]]. Die Technik (wie es gebaut wird) steht in [[Technisch
 - **Ausrüstung** ist synchron zum Körper (Ist) und bekommt dieselbe Sekundärbewegung wie Kleidung (Soll, z. B. Schulterstücke, Umhangsaum).
 - **Beschworene Kreaturen** folgen denselben Gegnerregeln. Ihr Erscheinen und Verschwinden ist inszeniert.
 
-### 5.5a Charakterdarstellung und Ausrüstung (Nutzerentscheidung 26.11. abends; gilt für alle Klassen)
-- **Die heutigen Figuren sind die Figuren.**
-  - Schwertkämpfer, Arkanistin und Waldläufer behalten ihr Aussehen (`spr_fg_<klasse>v3_*`).
-  - Umhang, Schal, Robe, Mantel und Köcher gehören zur Figur.
-  - Basemodels ohne Ausrüstung gibt es nicht. Der Plan vom selben Tag ist verworfen ([[DECISIONS]]).
-- **Rüstung ist unsichtbar:**
-  - Kopf, Brust, Hände und Füße verändern das Aussehen nicht. Grund: Aufgesetzte Rüstungsebenen wirken auf der Pixel-Grafik nicht gut.
-  - Umgesetzt über den Schalter `EQUIPMENT_ARMOR_VISIBLE` (false) in `scripts/equipment_visual`.
-  - Gegenstände, Werte, Inventar, Icons und die Ebenen-Grafik bleiben erhalten. Es ist nichts gelöscht, der Schalter holt die Ebenen zurück.
-  - Rüstung wieder sichtbar zu machen braucht eine neue Entscheidung des Nutzers.
-- **Waffen bleiben sichtbar:**
-  - Startwaffe und Waffengegenstände, als Waffen-Ebene je Stufe.
-  - Die Grundstufe ist hochwertig, aber zurückhaltend; höhere Stufen sind komplexer. Seltenheit färbt nur Akzente, keine abweichenden Pixelgrößen.
-- **Ankerpunkte:**
-  - Waffen und künftige Nebenhand-Gegenstände hängen an Griffpunkten je Animationsbild: `eqv_attach`, Daten aus `tests/tools/characters/build_attach_points.py`.
-  - Der Griff ist die Projektion der Hand auf die Waffenachse (Schwertheft, Stab- und Bogenmitte).
-  - Bei verdeckter Hand (Konfidenz 0) bleibt ein angehängter Gegenstand verborgen.
-  - Nie frei schwebend.
-- **Bewegung:**
-  - Haare, Umhang, Körper und Waffe reagieren gemeinsam: Neigung, Absprung, Steigen, Fallen, Landung, Wende (`player_motion_life`).
-  - Ohne Eingabeverzögerung (nur Darstellung).
-- **Ist-Stand 26.11.:**
-  - Die Ebenen-Architektur (Zellen, Rüstungsebenen, Helm-Kopfschnitt `eqv_hcut`) bleibt im Code. Rüstungsebenen werden nur nicht gezeichnet, also auch kein Helm-Kopfschnitt.
-  - Ankerpunkte für 222/212/230 von 256 Zellen (Schwert, Stab, Bogen) sind vorbereitet, aber noch an keine Zeichenstelle angeschlossen.
+### 5.5a Charakterdarstellung und Ausrüstung (Nutzerentscheidung 26.11. abends, Figuren seit 29.11.; gilt für alle Klassen)
+- **Die Figuren von Codex sind die Figuren** (Nutzerauftrag 29.11.; [[Klassen]], „Neue Charaktermodelle“, Technik: [[Charaktergrafik]]).
+  - Umhang, Schal, Robe, Mantel, Köcher und die Waffe gehören zur Zeichnung.
+  - Die alten Figuren (`*v3`) und ihre Ausrüstungsebenen sind entfernt; Quellgrafik bleibt im ArtPack.
+- **Ausrüstung ist an der Figur unsichtbar:** Kopf, Brust, Hände, Füße und Waffe wirken nur über Werte. Grund für die Rüstung (26.11.): aufgesetzte Ebenen wirkten auf der Pixel-Grafik nicht gut. Grund für die Waffe (29.11.): Die neuen Figuren tragen ihre Waffe in der Zeichnung; Waffenebenen gab es nur für die alten Figuren.
+  - Gegenstände, Werte, Inventar und Icons bleiben.
+  - Sichtbare Ausrüstung braucht eine neue Entscheidung des Nutzers und neue Grafik je Figur.
+- **Ankerpunkte:** Waffen und künftige Nebenhand-Gegenstände hängen an Griffpunkten je Animationsbild, nie frei schwebend. *Ist 29.11.:* Für die neuen Figuren gibt es noch keine Griffpunkte; deshalb ist das Waffenleuchten aus.
+- **Bewegung:** Körper, Haar, Umhang und Waffe reagieren gemeinsam: gezeichnet in den Animationen, dazu prozedural Neigung, Absprung und Landung (`player_motion_life`). Ohne Eingabeverzögerung (nur Darstellung).
 
 ### 5.6 Fähigkeiten
 Visuell relevante Fähigkeiten haben Phasen; siehe [[Fähigkeiten, VFX & Audio]].
@@ -253,7 +238,8 @@ Visuell relevante Fähigkeiten haben Phasen; siehe [[Fähigkeiten, VFX & Audio]]
 ## 6. Ist-Stand der Animation (Audit 25.11.)
 
 - **Spielerfiguren:**
-  - **Seit 25.11. prozedurale Lebendigkeit** (`player_motion_life` in `scripts/player_artpack`): Streckung beim Absprung, Abfedern bei der Landung, kurzes Stauchen beim Richtungswechsel, gefedertes Lehnen in Tempo und Beschleunigung (höchstens 2,8°). Die Ausrüstungsebenen drehen exakt mit. Rein visuell, keine Eingabeverzögerung.
+  - **Seit 29.11. die Figuren von Codex** ([[Charaktergrafik]]): 15 Zustände (Arkanistin 16) in acht Richtungen, gezeichnete Lauf-, Sprung-, Fall-, Lande-, Ausweich-, Slide-, Treffer- und Todesanimationen. Die Angaben unten zu 8 Ausgangsposen, Rig-Knochen und Ausrüstungsebenen betreffen die alten Figuren (bis 28.11.).
+  - **Seit 25.11. prozedurale Lebendigkeit** (`player_motion_life` in `scripts/player_artpack`): Streckung beim Absprung, Abfedern bei der Landung, kurzes Stauchen beim Richtungswechsel, gefedertes Lehnen in Tempo und Beschleunigung (höchstens 2,8°). Rein visuell, keine Eingabeverzögerung.
   - 8 Richtungen × 8 Ausgangsposen je Klasse;
   - Laufen mit 8 Frames, Rennen als schneller abgespielter Lauf;
   - Sprung und Fall wählen Posen nach Fortschritt; Idle ist ein Frame mit Atembewegung;

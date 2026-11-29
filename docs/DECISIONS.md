@@ -1,8 +1,16 @@
 ---
 tags: [decisions, architektur, design]
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
+
+## Figuren von Codex eingebaut, alte entfernt (Nutzerauftrag 29.11.2026)
+- **2026-11-29 · Die Figuren von Codex ersetzen die alten (Nutzerauftrag; ersetzt „Neue Charaktermodelle nur als Vorschau“ vom 28.11.).** Alle Zustände in acht Richtungen (fünf gezeichnet, drei gespiegelt). Entfernt: `swordsmanv3`, `magev3`, `rangerv3` (368 Sprites), die Vorschau `*v4` (15), die Ausrüstungsebenen `spr_eqv_*` (114), die Skripte `equipment_visual`, `equipment_visual_data`, `equipment_attach_data`, die Modellwahl „Alt / Neu“ und die Werkzeuge der alten Figurenpipeline. Quellgrafik bleibt im ArtPack.
+- **2026-11-29 · Die Figur der Bewegungsbögen ist die Spielfigur, nicht der schlankere Drehbogen (Agent).** Grund: Nur zu ihr gibt es Animationen; zwei Figuren in einem Modell wären zwei Gestalten.
+- **2026-11-29 · Der Import gleicht Maßstab, Farben und Seitenlage der Lieferung aus (Agent).** Standhöhe 80 px wie die alten Figuren; Maßstab je Bild aus den Rohquellen, bei abweichender Pose aus der Pixeldichte; 24 Farben der Seitenansichten für alle Richtungen; aufrechte Zustände am Kopf ausgerichtet. Grund: Codex hat jedes Bild einzeln auf die Zelle vergrößert und nach der Umrissmitte zentriert; ungeändert wäre die Figur bei Angriff und Sprung bis doppelt so groß gewesen und beim Übergang Gehen → Laufen um 10 px gesprungen.
+- **2026-11-29 · Die Waffe gehört zur Zeichnung; Waffengegenstände, Waffenleuchten und Haar-/Umhangfedern entfallen (Agent, Folge des Auftrags).** Grund: Ebenen, Griffpunkte und Rig-Knochen gab es nur für die alten Figuren. Zurückholen braucht Griffpunkte je Bild (Roadmap 13) bzw. eigene Grafik.
+- **2026-11-29 · Alle drei Klassen nutzen denselben Animationsablauf (Agent).** Auch der Schwertmeister wechselt nach 0,45 s Bewegung ins Laufen und dreht weich durch die Richtungen; vorher nur Arkanistin und Waldläufer. Grund: Die neue Figur hat eine eigene Laufanimation.
+- **2026-11-29 · Ausweichstufen nur im ArtPack (Nutzerentscheidung).** Rückschritt, Phasendash und Phasenlauf kommen mit einem eigenen Auftrag ins Spiel, sobald die Mechanik entschieden ist.
 
 ## Spielgefühl, Aufräumen, neue Charaktermodelle (Nutzerauftrag 28.11.2026, dritter Auftrag des Tages)
 - **2026-11-28 · Waffenstufen entfallen vorerst (ersetzt das Waffen-Upgrade-System vom 25.11.).** Keine Karten „<Waffe> verbessern“, die Klassenwaffe bleibt auf dem Grundwert; die sechs Passiva bleiben. Grund: Entscheidung des Nutzers nach dem Spieltest; der Waffenfortschritt wird später neu entworfen (Idee: je Endboss ein Fund). Nicht ausgeglichen.
@@ -115,7 +123,7 @@ updated: 2026-11-28
 - **2026-11-24 · Schwenkstrahlen treffen pro Überstreichen nur einmal.** Grund: Die Simulationen zeigten Mehrfachtreffer.
 - **2026-11-24 · Komplexe Varianten der Fähigkeiten 1–3 erst bei Bossen ab Minute 10.** Grund: Der erste Boss in Minute 5 soll zugänglich bleiben (laut `docs/Design/Boss-Design.md` Abschnitt H: „später komplexere Varianten“).
 - **2026-11-24 · Aufholattacken ersetzen den Teleport.** Der Teleport bleibt nur als Notfall (über 850 px außerhalb des Bildes, nach 6 s).
-- **2026-11-24 · Charaktere aus Basismodell plus sichtbaren Ausrüstungsebenen.** Basis = Grundkleidung ohne Waffe. Die Startwaffe ist eine eigene Ebene, solange keine Waffe angelegt ist. Siehe [[Charaktergrafik & Ausrüstungs-Layer]].
+- **2026-11-24 · Charaktere aus Basismodell plus sichtbaren Ausrüstungsebenen.** Basis = Grundkleidung ohne Waffe. Die Startwaffe ist eine eigene Ebene, solange keine Waffe angelegt ist. Siehe [[Charaktergrafik]].
 - **2026-11-24 · Umhänge bleiben Teil der Figur.** Am 26.11. kurz durch „Basemodel ohne Ausrüstung“ ersetzt, am selben Abend durch die Nutzerentscheidung „Basemodels verworfen“ wieder gültig.
 - **2026-11-26 abends · Basemodels verworfen, Rüstung unsichtbar** (Nutzerentscheidung nach eigenem Test: „macht keinen Sinn mit der Ausrüstung … geht mit der Pixel-Grafik nicht so gut“).
   - Die heutigen Figuren bleiben die Figuren.

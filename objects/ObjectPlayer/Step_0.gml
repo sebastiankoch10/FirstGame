@@ -22,9 +22,7 @@ state=has_input ? player_state.running : player_state.idle;
 weapon_auto_step();
 if(attack_timer>0) facing_direction=attack_direction;
 motion_protected=player_is_protected(id);
-var visual_actor = "swordsmanv3";
-if (global.selected_character == "Mage") visual_actor = "magev3";
-else if (global.selected_character == "Ranger") visual_actor = "rangerv3";
+var visual_actor = player_actor(global.selected_character);
 
 var visual_action = "idle";
 var visual_direction_angle = facing_direction;
@@ -52,18 +50,16 @@ if (motion_state == player_motion_state.rising) {
     visual_action = "walk";
 }
 
-if(visual_actor!="swordsmanv3") {
-    visual_move_time=has_input ? visual_move_time+max(0,delta_time/1000000) : 0;
-    if(visual_action=="walk" && visual_move_time>.45)visual_action="run";
-    // Follow the shortest turn through authored octants; hair and cloth retain their preceding pose briefly.
-    if(visual_action=="idle" || visual_action=="walk" || visual_action=="run") {
-        var turn_blend=1-exp(-18*max(0,delta_time/1000000));
-        visual_facing_angle-=angle_difference(visual_facing_angle,visual_direction_angle)*turn_blend;
-        visual_direction_angle=visual_facing_angle;
-    } else visual_facing_angle=visual_direction_angle;
-}
+visual_move_time=has_input ? visual_move_time+max(0,delta_time/1000000) : 0;
+if(visual_action=="walk" && visual_move_time>.45)visual_action="run";
+// Follow the shortest turn through authored octants; hair and cloth retain their preceding pose briefly.
+if(visual_action=="idle" || visual_action=="walk" || visual_action=="run") {
+    var turn_blend=1-exp(-18*max(0,delta_time/1000000));
+    visual_facing_angle-=angle_difference(visual_facing_angle,visual_direction_angle)*turn_blend;
+    visual_direction_angle=visual_facing_angle;
+} else visual_facing_angle=visual_direction_angle;
 
-var visual_direction = player_visual_direction(visual_actor,visual_direction_angle);
+var visual_direction = player_visual_direction(visual_direction_angle);
 
 var visual_name = "spr_fg_" + visual_actor + "_" + visual_action + "_" + visual_direction;
 var visual_key = visual_name;
@@ -85,12 +81,12 @@ if (sprite_exists(visual_sprite_index)) {
     else if(visual_action=="run")visual_fps=11;
     else if (visual_action == "attack" || visual_action == "jump" || visual_action == "fall" || visual_action == "hurt") visual_fps = 10;
     else if (visual_action == "dive" || visual_action == "slide") visual_fps = 12;
-    if(visual_actor=="swordsmanv3" && visual_action=="hurt")visual_fps=18;
+    if(visual_actor=="swordsman" && visual_action=="hurt")visual_fps=18;
 
     if (visual_action == "attack") {
         var attack_progress = 1 - clamp(attack_timer / max(1,attack_duration), 0, 1);
-        visual_frame_index = visual_actor=="swordsmanv3" && sword_combo_active ? master_sword_frame(attack_stage,sword_combo_clock-1) : clamp(floor(attack_progress * visual_frame_count), 0, visual_frame_count - 1);
-        if(visual_actor=="magev3" || visual_actor=="rangerv3")visual_frame_index=clamp(floor(attack_progress*visual_frame_count*(visual_actor=="magev3" ? 1.7 : 2)),0,visual_frame_count-1);
+        visual_frame_index = visual_actor=="swordsman" && sword_combo_active ? master_sword_frame(attack_stage,sword_combo_clock-1) : clamp(floor(attack_progress * visual_frame_count), 0, visual_frame_count - 1);
+        if(visual_actor=="mage" || visual_actor=="ranger")visual_frame_index=clamp(floor(attack_progress*visual_frame_count*(visual_actor=="mage" ? 1.7 : 2)),0,visual_frame_count-1);
     } else if (visual_action=="dodge") {
         visual_frame_index=min(visual_frame_count-1,floor(dodge_elapsed/movement_config().dodge_duration*visual_frame_count));
     } else if (visual_action=="slide") {

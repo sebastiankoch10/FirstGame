@@ -6,7 +6,7 @@ atmos_haze_draw();atmos_draw(FXP_EMIT);
 weather_draw();level_world_overlay();
 spell_v2_draw();pv3_draw();equipment_world_draw();particle_occlusion_draw();
 class_effects_draw();chain_visual_draw();
-fx_attacks_draw();fx_char_glow_draw();fxp_decals_glow();fxp_draw(FXP_EMIT);
+fx_attacks_draw();fxp_decals_glow();fxp_draw(FXP_EMIT);
 fx_post_world();
 
 // Readability layer: never blurred, tinted or distorted (Leitbild G5, G15). Damage numbers, hints and markers, then
