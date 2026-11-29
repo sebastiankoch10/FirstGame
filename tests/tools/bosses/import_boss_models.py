@@ -15,7 +15,8 @@ What the tool does per figure:
   - enlarges the behemoth by 2 (whole art pixels): the delivery holds it at about 170 px, the game needs it at its
     old size (visual height 340, body radius 130) and a non-integer scale would blur the pixels.
 
-Result: spr_boss_<figure>_<action>_<direction> for figure fire, ice (twin witches) and behemoth, eight directions.
+Result: spr_boss_<figure>_<action>_<direction> for figure fire, ice (twin witches), behemoth and mireheart (the toad-like
+figure that replaces the behemoth in the game since 29.11.2026; the old behemoth sprites stay next to it), eight directions.
 The dragon is not imported here (user decision 29.11.: it keeps its part-based model and is only recoloured green,
 tests/tools/bosses/recolor_dragon.py).
 
@@ -38,6 +39,10 @@ FIGURES = {
     "fire": dict(folder="zwillingshexen/feuerhexe", ref=128, up=1, colors=64, cell=224, spell="feuerzauber_8x4"),
     "ice": dict(folder="zwillingshexen/eishexe", ref=128, up=1, colors=64, cell=224, spell="frostzauber_8x4"),
     "behemoth": dict(folder="sumpfbehemoth", ref=166, up=2, colors=64, cell=512, spell="sporenangriff_8x4"),
+    # Mireheart (Codex, 29.11.2026, user decision: the toad-like figure is the behemoth): drafts folder, red fringe of
+    # the cut-out removed. The pose atlas holds it at 124 px, which is the pixel density of the game; the size of the
+    # mock-up (about 2.7 times the Samurai) needs the integer enlargement by 2, as for the old behemoth.
+    "mireheart": dict(base="drafts", folder="mireheart", ref=0, up=2, colors=64, cell=384, spell="spore_attack_body_8dir_4frames", clean="red"),
 }
 # atlas -> (file, columns, (pose column, own columns) that show the figure at rest (the pose atlas's column 0 is the
 # resting figure; the delivery draws its other columns at varying sizes, so every atlas is compared with column 0): the scale of an atlas is the pose
@@ -47,6 +52,8 @@ WITCH_ATLASES = {"pose": ("pose_atlas_8x8", 8, (0, (0,))), "cycle": ("flugzyklus
                  "spell": (None, 4, (0, (0, 3))), "hit": ("treffer_niederlage_8x8", 8, (0, (0, 1, 2, 3)))}
 BEHEMOTH_ATLASES = {"pose": ("pose_atlas_8x8", 8, (0, (0,))), "cycle": ("laufzyklus_8x4", 4, (0, (0, 1, 2, 3))),
                     "spell": (None, 4, (0, (0, 3))), "hit": ("treffer_niederlage_8x8", 8, (0, (0, 1, 2, 3)))}
+MIREHEART_ATLASES = {"pose": ("pose_atlas_8x8", 8, (0, (0,))), "cycle": ("walk_cycle_8dir_4frames", 4, (0, (0, 1, 2, 3))),
+                     "spell": (None, 4, (0, (0, 3)))}
 # game action -> list of (atlas, column)
 WITCH_ACTIONS = {
     "fly": [("cycle", c) for c in range(4)],
@@ -68,14 +75,26 @@ BEHEMOTH_ACTIONS = {
     "phase": [("pose", 6)],
     "death": [("hit", c) for c in range(4, 8)],
 }
+# Mireheart pose columns (by eye, 29.11.2026): 0 rest, 2 flinch, 3 roar, 4 paw raised, 5 crouch, 6 paw and roar, 7 flat
+MIREHEART_ACTIONS = {
+    "idle": [("pose", 0)],
+    "walk": [("cycle", c) for c in range(4)],
+    "spore_charge": [("spell", 0), ("spell", 1)],
+    "spore": [("spell", 2), ("spell", 3)],
+    "slam_charge": [("pose", 4)],
+    "slam": [("pose", 5)],
+    "hurt": [("pose", 2)],
+    "phase": [("pose", 3)],
+    "death": [("pose", 5), ("pose", 7)],
+}
 # Found by eye (29.11.2026): the fire witch's spell atlas holds a lamp instead of her torch and shows her face in the
 # "up" row, so her charge and cast come from the pose atlas (charge column 3, release column 4).
 ACTION_FIX = {"fire": {"charge": [("pose", 3)], "cast": [("pose", 4)]}}
 
 
-def source_dir():
+def source_dir(base=None):
     import art_paths
-    return art_paths.BOSS_DESIGNS_2026_11
+    return art_paths.BOSS_ATLAS_DRAFTS_2026_11 if base == "drafts" else art_paths.BOSS_DESIGNS_2026_11
 
 
 # ---------------------------------------------------------------- cutting
@@ -101,10 +120,24 @@ def _split(profile, span, parts):
     return spans
 
 
-def cut_atlas(path, cols):
+def strip_red(im):
+    """Remove the red fringe a cut-out left around the figures: clear every pure red pixel, then peel reddish pixels
+    off the outline (three passes). The figures themselves hold pinks and browns, never pure red."""
+    r, g, b = im[..., 0].astype(int), im[..., 1].astype(int), im[..., 2].astype(int)
+    im[(r > 110) & (g < 70) & (b < 70) & (r - np.maximum(g, b) > 70)] = 0
+    for _ in range(3):
+        a = im[..., 3] >= ALPHA
+        edge = a & ~(np.roll(a, 1, 0) & np.roll(a, -1, 0) & np.roll(a, 1, 1) & np.roll(a, -1, 1))
+        r, g, b = im[..., 0].astype(int), im[..., 1].astype(int), im[..., 2].astype(int)
+        im[edge & (r > 90) & (r > 1.7 * g) & (r > 1.7 * b)] = 0
+    return im
+
+
+def cut_atlas(path, cols, clean=None):
     """8 rows x cols frames as RGBA crops (hard alpha). Rows and frames are found from the empty lines between them;
     figures that touch are split at the emptiest line, small detached pieces join the nearest frame."""
     im = np.array(Image.open(path).convert("RGBA"))
+    if clean == "red": im = strip_red(im)
     a = im[..., 3] >= ALPHA
     im[~a] = 0; im[a, 3] = 255
     prof = a.sum(axis=1)
@@ -196,15 +229,17 @@ def place(frame, cell, up):
 
 
 def plan_figure(src, name, report, findings):
-    cfg = FIGURES[name]; base = src / cfg["folder"]
-    atlases = dict(WITCH_ATLASES if name != "behemoth" else BEHEMOTH_ATLASES)
-    actions = dict(WITCH_ACTIONS if name != "behemoth" else BEHEMOTH_ACTIONS); actions.update(ACTION_FIX.get(name, {}))
+    cfg = FIGURES[name]; base = source_dir(cfg.get("base")) / cfg["folder"]
+    atlases = dict(MIREHEART_ATLASES if name == "mireheart" else (BEHEMOTH_ATLASES if name == "behemoth" else WITCH_ATLASES))
+    actions = dict(MIREHEART_ACTIONS if name == "mireheart" else (BEHEMOTH_ACTIONS if name == "behemoth" else WITCH_ACTIONS)); actions.update(ACTION_FIX.get(name, {}))
     cut, scale = {}, {}
     for key, (stem, cols, match) in atlases.items():
         stem = stem or cfg["spell"]
-        try: cut[key] = cut_atlas(base / (stem + ".png"), cols)
+        try: cut[key] = cut_atlas(base / (stem + ".png"), cols, cfg.get("clean"))
         except ValueError as e: findings.append("%s %s: %s" % (name, stem, e)); return []
-    scale["pose"] = cfg["ref"] / float(np.median([cut["pose"][r][0].shape[0] for r in range(8)]))
+    painted = float(np.median([cut["pose"][r][0].shape[0] for r in range(8)]))
+    scale["pose"] = (cfg["ref"] or painted) / painted                 # ref 0: the painted size is the game size
+    if report: print("%-9s painted height %.0f px" % (name, painted))
     for key, (stem, cols, (pcol, own)) in atlases.items():
         if key == "pose": continue
         ratio = np.median([body_height(cut["pose"][r][pcol]) / np.median([body_height(cut[key][r][c]) for c in own]) for r in range(8)])
@@ -270,7 +305,7 @@ def main():
     import gm_project
     proj = gm_project.Project()
     for name, frames in plan:
-        c = frames[0].shape[0]; up = 2 if "_behemoth_" in name else 1
+        c = frames[0].shape[0]; up = FIGURES[name.split("_")[2]]["up"]
         proj.sprite(name, frames, (c // 2, c - 8 * up), texgroup="Default")
     proj.save()
     print("imported %d sprites (%d new in the project file)" % (len(plan), len(proj.added)))

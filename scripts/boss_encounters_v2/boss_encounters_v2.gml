@@ -1,3 +1,6 @@
+/// Figure of the Sumpfbehemoth: "mireheart" (toad-like figure of Codex, user decision 29.11.2026) or "behemoth" (the
+/// earlier figure; its sprites stay in the project next to the new ones).
+#macro BV2_BEHEMOTH_FIGURE "mireheart"
 /// Coordinated encounters. Geometry/clock/hits live in the shared Boss System 2.0 hazard component.
 /// Pacing pass 28.11. (user order: more direct attacks, no blanket speed-up): only wind-ups above 1.5 s were trimmed
 /// (twins flood 1.6 -> 1.45, nova 1.8 -> 1.6; behemoth mushrooms 1.6 -> 1.45, breath 1.5 -> 1.35, bloom 1.9 -> 1.65)
@@ -60,8 +63,11 @@ function bv2_encounter_rotation(_b) {
 }
 function bv2_encounter_init(_b) {
     var pl=ObjectPlayer;
-    _b.visual_height=_b.v2_kind=="twins" ? 135 : 340;
-    _b.body_radius=_b.v2_kind=="twins" ? 35 : 130;_b.contact_radius=_b.v2_kind=="twins" ? 25 : 100;
+    // Behemoth figure (BV2_BEHEMOTH_FIGURE): the Mireheart stands about 250 px tall, the earlier figure 340 px; body and
+    // contact radius follow the figure (new, untested values for the Mireheart).
+    var mire=BV2_BEHEMOTH_FIGURE=="mireheart";
+    _b.visual_height=_b.v2_kind=="twins" ? 135 : (mire ? 250 : 340);
+    _b.body_radius=_b.v2_kind=="twins" ? 35 : (mire ? 96 : 130);_b.contact_radius=_b.v2_kind=="twins" ? 25 : (mire ? 74 : 100);
     _b.mask_index=boss_body_mask(_b.body_radius,_b.visual_height);
     if(_b.v2_kind=="twins" && !instance_exists(_b.v2_child))boss_twin_create(_b);
     _b.v2_clock=0;_b.v2_attack_age=0;_b.v2_cycle=0;_b.v2_attack=0;_b.v2_launched=false;
@@ -385,7 +391,7 @@ function bv2_encounter_step(_b,_dt) {
     _b.v2_move_speed=point_distance(_b.x,_b.y,_b.v2_last_x,_b.v2_last_y)/max(.001,_dt);_b.depth=-_b.y;_b.v2_last_x=_b.x;_b.v2_last_y=_b.y;
 }
 /// Action of the body and its progress: frame 0..3 (a one-shot spreads it over the frames of the action, a loop
-/// counts on). Sprites spr_boss_<fire|ice|behemoth>_<action>_<direction> (tests/tools/bosses/import_boss_models.py).
+/// counts on). Sprites spr_boss_<fire|ice|behemoth|mireheart>_<action>_<direction> (tests/tools/bosses/import_boss_models.py).
 function bv2_actor_animation(_b,_ice=false) {
     var twin=_b.v2_kind=="twins",action=twin ? "fly" : "idle",frame=floor(_b.v2_clock*5),loop=true;
     if(_b.hp<=0){action="death";frame=min(3,floor(_b.v2_state_age*4));loop=false;}
@@ -417,7 +423,7 @@ function bv2_motion_offset(_b,_face,_twin) {
 function bv2_actor_draw(_b,_ice=false) {
     if(!instance_exists(_b))return;
     var twin=_b.v2_kind=="twins",actor=_ice && instance_exists(_b.v2_child) ? _b.v2_child : _b,a=bv2_actor_animation(_b,_ice);
-    var angle=bv2_facing_angle(_b,_ice),who=twin ? (_ice ? "ice" : "fire") : "behemoth";
+    var angle=bv2_facing_angle(_b,_ice),who=twin ? (_ice ? "ice" : "fire") : BV2_BEHEMOTH_FIGURE;
     var spr=asset_get_index("spr_boss_"+who+"_"+a.action+"_"+player_visual_direction(angle));
     if(!sprite_exists(spr))return;
     var n=sprite_get_number(spr),draw_frame=a.loop ? a.frame mod n : min(n-1,floor(a.frame*n/4));
@@ -426,7 +432,7 @@ function bv2_actor_draw(_b,_ice=false) {
     if(variable_instance_exists(_b,"bc_alpha"))alpha*=_b.bc_alpha;
     if(alpha<=.01)return;
     var mo=bv2_motion_offset(_b,face,twin),mx=round(actor.x)+mo[0],my=round(actor.y-hover)+mo[1]; // charge / impact motion
-    if(level_world_room())master_shadow_draw(actor.x+mo[0],actor.y,twin ? 30 : 120,twin ? 9 : 28,twin ? .22 : .38);
+    if(level_world_room())master_shadow_draw(actor.x+mo[0],actor.y,twin ? 30 : (BV2_BEHEMOTH_FIGURE=="mireheart" ? 92 : 120),twin ? 9 : (BV2_BEHEMOTH_FIGURE=="mireheart" ? 22 : 28),twin ? .22 : .38);
     var col=_b.hurt_flash_timer>0 ? make_color_rgb(255,205,196) : c_white;
     // Drawn 1:1 in whole pixels; every direction is its own drawing (no mirroring, no rig deformation).
     draw_sprite_ext(spr,draw_frame,mx,my,1,1,0,col,alpha);
