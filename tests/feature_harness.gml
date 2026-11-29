@@ -511,8 +511,14 @@ function ft_controller_tick() {
             global.run_progress_force=true;run_progress_reset();run_progress_place();var rp=run_progress(),ok=array_length(rp.pois)==4,far=true;
             for(var k=0;k<array_length(rp.pois);k++){if(point_distance(rp.pois[k].x,rp.pois[k].y,pl.x,pl.y)<run_progress_config().start_gap)far=false;for(var q=k+1;q<array_length(rp.pois);q++)if(point_distance(rp.pois[k].x,rp.pois[k].y,rp.pois[q].x,rp.pois[q].y)<run_progress_config().gap)far=false;}
             ft_check(ok && far && array_length(rp.goals)==2,"two chests, a ruin and an elite guard lie away from the start and from each other; two goals");
-            var first=json_stringify(rp.pois),seed=rp.seed;run_progress_reset();global.run_progress.seed=seed;global.run_progress.rng=seed;run_progress_place();
+            var first=json_stringify(rp.pois),seed=rp.seed;
+            with(ObjectMasterScenery)if(variable_instance_exists(id,"rp_owned"))instance_destroy(); // the ruin of the first placement must not block the second one
+            run_progress_reset();global.run_progress.seed=seed;global.run_progress.rng=seed;run_progress_place();
             ft_check(json_stringify(run_progress().pois)==first,"the places follow the seed of the run");
+            var ruin=undefined,rpieces=0;for(var k=0;k<array_length(run_progress().pois);k++)if(run_progress().pois[k].kind=="ruin")ruin=run_progress().pois[k];
+            if(is_struct(ruin))with(ObjectMasterScenery)if(variable_instance_exists(id,"rp_owned") && point_distance(x,y,ruin.x,ruin.y)<120)rpieces++;
+            ft_check(is_struct(ruin) && ruin.built && rpieces>=4 && !scenery_point_blocked(ruin.x,ruin.y-6,10),"the ruin is built from the scenery kit of the level and its middle stays free ("+string(rpieces)+" pieces)");
+            with(ObjectMasterScenery)if(variable_instance_exists(id,"rp_owned"))instance_destroy();
             global.run_progress_force=false;run_progress_reset();ft_clear();
             // --- movement talents (order 28.11.): jump distance, landing recovery, dodge distance
             var mcfg=movement_config(),step_of=function(_pl,_jump) {

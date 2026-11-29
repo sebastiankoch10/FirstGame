@@ -11,7 +11,9 @@ function level_definitions() {
          elements:[["fire",45],["lightning",35],["ice",20]], // dominant elements of the particles enemies leave (scripts/elements)
          // Dynamic World Progression (prototype 27.11.): three main bosses, the last one in the temple court.
          // The forest is the only level since 29.11.2026 (user order: swamp and ash-frost ruins are out of the game).
-         progression:"dwp"}
+         progression:"dwp",
+         // pieces of a ruin of the run (scripts/run_progress): frames of ObjectMasterScenery
+         poi_kit:{floor:14,pillar:8,wall:10,light:11}}
     ];
     return defs;
 }

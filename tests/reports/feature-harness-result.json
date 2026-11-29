@@ -1,5 +1,6 @@
 {
-  "checks": 829.0,
+  "passed": true,
+  "checks": 833.0,
   "failures": [],
   "metrics": {
     "Mage_particles_peak": 0.0,
@@ -7,9 +8,8 @@
     "Sword_particles_peak": 0.0,
     "Ranger_particles_peak": 6.0
   },
-  "passed": true,
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\feature\\20261129-163211",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\feature\\20261129-165205",
   "exceptions": [],
   "captures": [
     "equipment-tab-Mage.png",

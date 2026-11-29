@@ -1,15 +1,15 @@
 {
- "date": "2026-11-29 16:38",
- "commit": "0eea4ae6",
- "tier": 3,
+ "date": "2026-11-29 16:54",
+ "commit": "7e311516",
+ "tier": 2,
  "dirty": true,
  "results": [
   {
-   "suite": "visual",
+   "suite": "feature",
    "status": "PASS",
-   "seconds": 84,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-visual.log",
-   "checks": 30.0
+   "seconds": 116,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-feature.log",
+   "checks": 833.0
   }
  ]
 }

@@ -51,6 +51,22 @@ function run_progress_spot_free(_x,_y) {
     }
     return !(level_generated() && level_point_blocked(_x,_y,40));
 }
+/// A ruin from the scenery kit of the level (user order 29.11.2026: own graphics, usable in every level). The level
+/// definition names the pieces in poi_kit {floor, pillar, wall, light} as frames of its scenery object; a level without
+/// a kit keeps the drawn mark of run_progress_world_draw. Built once at placement, far from the player; a piece that
+/// would stand inside other scenery is left out. The middle stays free to walk in.
+function run_progress_build_ruin(_o) {
+    var d=level_def();if(!variable_struct_exists(d,"poi_kit") || !layer_exists("MasterScenery"))return false;
+    var kit=d.poi_kit,pieces=[[kit.floor,0,8,1.1,false],[kit.floor,-58,30,.9,true],[kit.floor,52,-22,.95,false],
+        [kit.pillar,-78,-6,1.15,false],[kit.pillar,82,2,1.0,true],[kit.wall,4,-64,1.0,run_progress_rand()<.5],[kit.light,-34,-40,.9,false]];
+    for(var i=0;i<array_length(pieces);i++) {
+        var q=pieces[i],px=_o.x+q[1],py=_o.y+q[2];
+        if(q[0]!=kit.floor && scenery_point_blocked(px,py-6,18))continue;
+        var e=instance_create_layer(px,py,"MasterScenery",ObjectMasterScenery,{image_index:q[0],image_xscale:q[4] ? -q[3] : q[3],image_yscale:q[3]});
+        e.rp_owned=true;
+    }
+    _o.built=true;return true;
+}
 function run_progress_place() {
     var p=run_progress(),c=run_progress_config(),pl=ObjectPlayer,kinds=[];
     p.placed=true;p.room=room;p.pois=[];
@@ -62,7 +78,8 @@ function run_progress_place() {
             if(point_distance(xx,yy,pl.x,pl.y)<c.start_gap)continue;
             var near=false;for(var j=0;j<array_length(p.pois);j++)if(point_distance(xx,yy,p.pois[j].x,p.pois[j].y)<c.gap)near=true;
             if(near || !run_progress_spot_free(xx,yy))continue;
-            array_push(p.pois,{kind:kinds[k],x:round(xx),y:round(yy),found:false,done:false,t:0,inst:noone});
+            array_push(p.pois,{kind:kinds[k],x:round(xx),y:round(yy),found:false,done:false,t:0,inst:noone,built:false});
+            if(kinds[k]=="ruin")run_progress_build_ruin(p.pois[array_length(p.pois)-1]);
             break;
         }
     }
@@ -144,9 +161,10 @@ function run_progress_world_draw() {
     for(var i=0;i<array_length(p.pois);i++) {
         var o=p.pois[i];if(o.kind!="ruin" || !o.found)continue;
         var a=o.done ? .55 : 1;
-        draw_set_alpha(.35*a);draw_set_color(make_color_rgb(20,24,30));draw_ellipse(o.x-74,o.y-26,o.x+74,o.y+26,false);
+        if(!o.built)draw_set_alpha(.35*a);else draw_set_alpha(0);
+        draw_set_color(make_color_rgb(20,24,30));draw_ellipse(o.x-74,o.y-26,o.x+74,o.y+26,false);
         draw_set_alpha(a);
-        for(var k=0;k<7;k++) {
+        for(var k=0;k<(o.built ? 0 : 7);k++) { // drawn stones only where the level has no ruin kit
             var ang=k*360/7+20,px=round(o.x+lengthdir_x(62,ang)),py=round(o.y+lengthdir_y(22,ang)),h=k mod 3==0 ? 34 : (k mod 3==1 ? 22 : 14);
             draw_set_color(make_color_rgb(92,98,104));draw_rectangle(px-6,py-h,px+6,py,false);
             draw_set_color(make_color_rgb(132,140,146));draw_rectangle(px-6,py-h,px-3,py,false);
