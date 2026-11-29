@@ -18,6 +18,18 @@ function atl_definitions() {
             {t: 50, ev: "pose", stage: 3, frame: 2},
             {t: 56, ev: "end"}
         ]},
+        // Samurai (29.11.2026): the same rhythm as the sword chain, her strokes: a long slash, a narrow far thrust, a wide
+        // fan. New, untested values (sum of the multipliers as for the sword).
+        samurai_chain: {length: 56, events: [
+            {t: 0,  ev: "windup", stage: 1, frame: 0, dur: 16},
+            {t: 4,  ev: "hitbox_on", stage: 1, frame: 1, mult: .5, radius: 136, span: 46, life: 10, sparks: 6, sweep: 1, light_r: 105, light_a: .25, finisher: false},
+            {t: 16, ev: "windup", stage: 2, frame: 0, dur: 18},
+            {t: 22, ev: "hitbox_on", stage: 2, frame: 1, mult: .7, radius: 172, span: 15, life: 10, sparks: 5, sweep: 1, light_r: 105, light_a: .25, finisher: false},
+            {t: 34, ev: "windup", stage: 3, frame: 0, dur: 22},
+            {t: 42, ev: "hitbox_on", stage: 3, frame: 1, mult: .8, radius: 142, span: 84, life: 10, sparks: 10, sweep: 1, light_r: 160, light_a: .55, finisher: true},
+            {t: 50, ev: "pose", stage: 3, frame: 2},
+            {t: 56, ev: "end"}
+        ]},
         // Class weapons (Arkanistin, Waldlaeufer): one timeline per combo step. "windup" sets stage and body
         // duration, "release" fires the shot; the countdown class_release runs to the release time.
         mage_1: atl_step(1, 30, 12), mage_2: atl_step(2, 30, 12), mage_3: atl_step(3, 30, 12), mage_4: atl_step(4, 44, 22),

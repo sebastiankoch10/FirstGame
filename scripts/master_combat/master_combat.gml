@@ -14,8 +14,10 @@ function master_sword_start(_target) {
     master_sword_step();
 }
 /// The chain is the attack timeline "sword_chain" on the owner's clock sword_combo_clock (cursor sword_combo_event).
+/// Timeline of the melee chain of the current class.
+function master_chain_name() {return talent_class_key()=="Samurai" ? "samurai_chain" : "sword_chain";}
 function master_sword_step() {
-    var tl=atl_get("sword_chain");
+    var tl=atl_get(master_chain_name()),samurai=talent_class_key()=="Samurai";
     while(atl_due(tl,sword_combo_event,sword_combo_clock)) {
         var ev=tl.events[sword_combo_event];sword_combo_event++;
         if(ev.ev=="end") {sword_combo_active=false;attack_timer=0;return;}
@@ -40,10 +42,17 @@ function master_sword_step() {
             var gear=variable_instance_exists(id,"weapon_damage_mult") ? weapon_damage_mult : 1;
             hit.damage=max(1,round(hit.damage*gear*(1+talent_stat("sword_dmg_pct"))));
             hit.hit_radius*=1+talent_stat("sword_reach_pct");
-            // hits 4-6 (second large node): whirl, wave, storm finale. New, untested values.
-            if(k==4){hit.hit_half_angle=180;hit.hit_radius*=1.08;hit.damage=round(hit.damage*1.5);light_pulse(x,y-12,220,make_color_rgb(255,214,140),.8,.25);}
-            if(k==5){hit.damage=round(hit.damage*1.3);class_fx_add("sword_wave",x,y-10,hit.damage*.6,95*spell_area,.42);}
-            if(k==6){hit.hit_half_angle=180;hit.hit_radius*=1.25;hit.damage=round(hit.damage*1.4);class_fx_add("sword_wave",x,y-10,hit.damage*.8,135*spell_area,.42);light_pulse(x,y-12,260,make_color_rgb(255,214,140),.9,.3);}
+            // hits 4-6 (second large node). New, untested values.
+            if(samurai) { // double slash (wide), piercing thrust (very long), fan storm (nearly all around, with a wave)
+                if(k==4){hit.hit_half_angle=78;hit.hit_radius*=1.1;hit.damage=round(hit.damage*1.5);}
+                if(k==5){hit.hit_radius*=1.5;hit.hit_half_angle=13;hit.damage=round(hit.damage*1.5);}
+                if(k==6){hit.hit_half_angle=150;hit.hit_radius*=1.2;hit.damage=round(hit.damage*1.4);class_fx_add("sword_wave",x,y-10,hit.damage*.7,120*spell_area,.42);light_pulse(x,y-12,250,make_color_rgb(255,214,140),.9,.3);}
+                hit.baked=hit.hit_half_angle<100; // her frames carry the stroke; the engine draws only the wide ones
+            } else { // sword: whirl, wave, storm finale
+                if(k==4){hit.hit_half_angle=180;hit.hit_radius*=1.08;hit.damage=round(hit.damage*1.5);light_pulse(x,y-12,220,make_color_rgb(255,214,140),.8,.25);}
+                if(k==5){hit.damage=round(hit.damage*1.3);class_fx_add("sword_wave",x,y-10,hit.damage*.6,95*spell_area,.42);}
+                if(k==6){hit.hit_half_angle=180;hit.hit_radius*=1.25;hit.damage=round(hit.damage*1.4);class_fx_add("sword_wave",x,y-10,hit.damage*.8,135*spell_area,.42);light_pulse(x,y-12,260,make_color_rgb(255,214,140),.9,.3);}
+            }
             hit.lifetime=ev.life;hit.total_lifetime=ev.life;
             global.sword_combo_metrics.swings++;if(ev.finisher)global.sword_combo_metrics.finishers++;
             fg_sfx("sword_swing");with(hit)event_perform(ev_step,0);
@@ -56,7 +65,7 @@ function master_sword_step() {
     sword_combo_clock+=1+weapon_haste;
 }
 function master_slash_draw() {
-    if(!instance_exists(owner))return;
+    if(!instance_exists(owner) || (variable_instance_exists(id,"baked") && baked))return;
     var progress=clamp(1-lifetime/max(1,total_lifetime),0,1),rim=undefined;
     // An equipped weapon item tints the blade rim in its rarity colour (visual only).
     if(variable_global_exists("equipment") && is_struct(global.equipment[$ "weapon"]))rim=equipment_rarity_color(global.equipment[$ "weapon"].rarity);
@@ -97,4 +106,4 @@ function vfx_crescent(_x,_y,_a0,_a1,_t0,_t1,_ro,_band,_n,_layer,_col,_alpha) {
     draw_primitive_end();
 }
 /// Body contact poses come from the same timeline as the damage events (frame keys of "sword_chain").
-function master_sword_frame(_stage,_clock) {return atl_frame(atl_get("sword_chain"),_stage,_clock);}
+function master_sword_frame(_stage,_clock) {return atl_frame(atl_get(master_chain_name()),_stage,_clock);}

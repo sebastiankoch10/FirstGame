@@ -17,6 +17,8 @@ function weapon_definition(_class) {
     switch(_class) {
         case "Mage": return {name:"Sternenstab",damage:25,power_scale:1,cooldown:96,range:480,kind:"wand",speed:10};
         case "Ranger": return {name:"Waldbogen",damage:6,power_scale:0.5,cooldown:18,range:580,kind:"bolt",speed:16};
+        // Samurai (fourth class, 29.11.2026): the sword's values with the longer reach of the nodachi. New, untested.
+        case "Samurai": return {name:"Nodachi",damage:18,power_scale:1.5,cooldown:44,range:136,kind:"sword",speed:0};
         default: return {name:"Schwert",damage:18,power_scale:1.5,cooldown:44,range:116,kind:"sword",speed:0};
     }
 }
@@ -240,7 +242,7 @@ function enemy_draw(_scale,_boss) {
 }
 function menu_labels(_mode) {
     switch(_mode) {
-        case "characters": return ["Schwertmeister","Arkanistin","Waldlaeufer"];
+        case "characters": return ["Schwertmeister","Arkanistin","Waldlaeufer","Samurai"];
         case "levels": return level_names();
         case "settings": return ["Vollbild: Ein/Aus","Gesamtlautstaerke","Musik","Effekte","Ton im Hintergrund abspielen","Effektqualitaet","Lichtblitze","Zurueck zum Titelbildschirm"];
         case "boss_test":return boss_test_menu_labels();
@@ -260,8 +262,8 @@ function menu_activate(_choice) {
     if(menu_mode=="boss_test"){boss_test_menu_change(_choice,1);return;}
     fg_sfx(menu_mode=="characters" ? "character_select" : (menu_mode=="levels" ? "game_start" : (menu_mode=="settings" && _choice==7 ? "ui_back" : "ui_click")));
     if (menu_mode=="characters") {
-        var names=["Sword","Mage","Ranger"];
-        global.selected_character=names[clamp(_choice,0,2)];
+        var names=["Sword","Mage","Ranger","Samurai"];
+        global.selected_character=names[clamp(_choice,0,3)];
         menu_mode="levels"; menu_index=global.selected_level;
     } else if (menu_mode=="levels") {
         global.selected_level=clamp(_choice,0,level_count()-1);

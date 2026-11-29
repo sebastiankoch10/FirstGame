@@ -53,7 +53,14 @@ function talent_definitions() {
         {id:"r_flow",tree:"Ranger",big:true,name:"Pfeilsturm",icon:"icon_v2_113",col:2,row:0,max:1,req:[["r_core",2],["r_string",3]],fx:{weapon_flow:1},cost:500,hits:[4,5,6],desc:"Grosser Knoten. Auto-Hits 4 bis 6: Pfeilhagel, Siebenerfaecher, Sturmhagel. Ohne Schaden wiederholen sich 4-5-6. Nimmst du Schaden, beginnt die Folge wieder bei 1."},
         {id:"r_eye",tree:"Ranger",name:"Falkenauge",icon:"icon_v2_208",col:2,row:0,max:2,req:[],fx:{range_pct:.1},desc:"+{range_pct}% Reichweite der Startwaffe."},
         {id:"r_hunt",tree:"Ranger",name:"Jaegerinstinkt",icon:"icon_v2_203",col:2,row:1,max:3,req:[["r_eye",1]],fx:{move_pct:.03},desc:"+{move_pct}% Bewegungstempo."},
-        {id:"r_crit",tree:"Ranger",name:"Praezision",icon:"icon_v2_207",col:2,row:2,max:3,req:[["r_hunt",1]],fx:{crit:.03},desc:"+{crit}% kritische Trefferchance."}
+        {id:"r_crit",tree:"Ranger",name:"Praezision",icon:"icon_v2_207",col:2,row:2,max:3,req:[["r_hunt",1]],fx:{crit:.03},desc:"+{crit}% kritische Trefferchance."},
+        // ---------- Samurai (fourth class, 29.11.2026): nodachi, long reach, three clean strokes ----------
+        {id:"k_edge",tree:"Samurai",name:"Geschliffene Klinge",icon:"icon_v2_116",col:0,row:0,max:3,req:[],fx:{sword_dmg_pct:.06},desc:"Nodachi +{sword_dmg_pct}% Schaden."},
+        {id:"k_core",tree:"Samurai",big:true,name:"Schwertfolge",icon:"icon_v2_116",col:1,row:0,max:2,req:[["k_edge",2]],fx:{weapon_hit:1},cost:500,hits:[2,3],desc:"Grosser Knoten. Jeder Rang gibt einen weiteren Auto-Hit: erst den Stich, dann den Faecher."},
+        {id:"k_reach",tree:"Samurai",name:"Langer Arm",icon:"icon_v2_209",col:1,row:0,max:3,req:[],fx:{sword_reach_pct:.06},desc:"Nodachi +{sword_reach_pct}% Reichweite."},
+        {id:"k_rhythm",tree:"Samurai",name:"Fliessender Schritt",icon:"icon_v2_204",col:2,row:0,max:3,req:[],fx:{haste:.04},desc:"+{haste}% Angriffstempo der Startwaffe."},
+        {id:"k_flow",tree:"Samurai",big:true,name:"Klingentanz",icon:"icon_v2_109",col:2,row:0,max:1,req:[["k_core",2],["k_rhythm",3]],fx:{weapon_flow:1},cost:500,hits:[4,5,6],desc:"Grosser Knoten. Auto-Hits 4 bis 6: Doppelschnitt, Durchstoss, Faechersturm. Ohne Schaden wiederholen sich 4-5-6. Nimmst du Schaden, beginnt die Folge wieder bei 1."},
+        {id:"k_stance",tree:"Samurai",name:"Ruhige Mitte",icon:"icon_v2_201",col:1,row:1,max:2,req:[["k_reach",1]],fx:{armor:.5},desc:"+{armor} flache Ruestung."}
     ];
     return defs;
 }
@@ -83,7 +90,7 @@ function talent_area(_id) {
         g_vigor:"survive",g_hide:"survive",g_mend:"survive",
         g_stride:"move",g_breath:"move",g_leap:"move",g_roll:"move",g_scav:"move",
         g_focus:"magic",g_luck:"magic",
-        s_stance:"survive",
+        s_stance:"survive",k_stance:"survive",
         m_power:"fight",m_glyph:"fight",m_ward:"survive",m_flow_cd:"magic",m_elem:"magic",
         r_hunt:"move",r_crit:"magic"};
     if(variable_struct_exists(map,_id))return map[$ _id];

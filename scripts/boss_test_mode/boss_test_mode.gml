@@ -37,8 +37,8 @@ function boss_test_request(_boss,_minute,_class,_seed,_ability=-1,_random_build=
         if(array_length(options)==0)return undefined;chosen=options[boss_test_rand(array_length(options))];
     }
     var definition=boss_test_definition(chosen);if(!is_struct(definition) || !definition.implemented)return undefined;
-    var actor=_class;if(actor=="random"){var classes=["Sword","Mage","Ranger"];actor=classes[boss_test_rand(3)];}
-    if(!array_contains(["Sword","Mage","Ranger"],actor))actor="Sword";
+    var actor=_class;if(actor=="random"){var classes=["Sword","Mage","Ranger"];actor=classes[boss_test_rand(3)];} // random stays within the three first classes: seeded boss tests keep their draws
+    if(!array_contains(["Sword","Mage","Ranger","Samurai"],actor))actor="Sword";
     var minute=clamp(floor(_minute),5,30),count=_unlock>0 ? clamp(_unlock,3,9) : boss_v2_schedule_count(minute*60);
     if(_ability!=-1 && (!is_real(_ability) || _ability<1 || _ability>min(count,array_length(definition.abilities))))return undefined;
     return {boss:chosen,minute:minute,class_name:actor,seed:seed,ability:_ability,random_build:_random_build,difficulty_multiplier:clamp(_difficulty,.5,2),unlock:_unlock>0 ? clamp(_unlock,3,9) : 0};
@@ -152,7 +152,7 @@ function boss_test_draw_gui() {
     draw_set_color(c_white);
 }
 function boss_test_menu_labels() {
-    var s=boss_test_settings(),actor=s.class_name=="Mage" ? "Arkanistin" : (s.class_name=="Ranger" ? "Waldlaeufer" : (s.class_name=="random" ? "Zufaellig" : "Schwertmeister"));
+    var s=boss_test_settings(),actor=s.class_name=="random" ? "Zufaellig" : review_class_name(s.class_name);
     if(s.mode=="scene") {
         var spells=scene_test_spells(),names=level_names(),spell="Keiner";
         if(s.spell>0){var sd=GetSpellData(spells[s.spell-1]);spell=sd.name;}
@@ -182,7 +182,7 @@ function boss_test_seed_row() {return boss_test_settings().mode=="boss" ? 7 : -1
 function boss_test_menu_change(_row,_delta=1) {
     var s=boss_test_settings();s.message="";
     if(_row==0){var modes=["boss","scene","run"],mi=0;for(var i=0;i<3;i++)if(modes[i]==s.mode)mi=i;s.mode=modes[(mi+3+_delta) mod 3];menu_index=0;return;}
-    if(_row==3){var classes=["Sword","Mage","Ranger","random"],index=0;for(var i=0;i<4;i++)if(classes[i]==s.class_name)index=i;s.class_name=classes[(index+4+_delta) mod 4];return;}
+    if(_row==3){var classes=["Sword","Mage","Ranger","Samurai","random"],index=0;for(var i=0;i<5;i++)if(classes[i]==s.class_name)index=i;s.class_name=classes[(index+5+_delta) mod 5];return;}
     if(s.mode=="run") {
         switch(_row) {
             case 1:s.level=(s.level+level_count()+_delta) mod level_count();break;

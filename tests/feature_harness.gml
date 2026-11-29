@@ -17,7 +17,7 @@ function ft_check(_ok,_msg) {
 function ft_init() {
     if(variable_global_exists("ft_ready"))return;
     global.ft_ready=true;global.ft_checks=0;global.ft_failed=false;global.ft_failures=[];global.ft_metrics={};
-    global.ft_classes=["Sword","Mage","Ranger"];global.ft_class=0;global.ft_stage=0;global.ft_frame=0;
+    global.ft_classes=["Sword","Mage","Ranger","Samurai"];global.ft_class=0;global.ft_stage=0;global.ft_frame=0;
     global.ft_hold_key=-1;global.ft_press_key=-1;global.ft_mouse_press=-1;global.ft_mouse_hold=-1;global.ft_mx=-100;global.ft_my=-100;
     global.ft_shot="";global.ft_world_shot="";global.ft_done=false;
 }
@@ -59,7 +59,7 @@ function ft_controller_tick() {
             talent_on_level(8);ft_check(global.talent_points==2,"point at level 8");
             talent_on_boss_defeated(true);ft_check(global.talent_points==3,"point for a main boss");
             talent_on_boss_defeated(false);ft_check(global.talent_points==3,"no point for a miniboss (config 0)");
-            var own=cls=="Sword" ? "s_edge" : (cls=="Mage" ? "m_power" : "r_tips"),foreign=cls=="Sword" ? "m_power" : "s_edge";
+            var own=cls=="Sword" ? "s_edge" : (cls=="Mage" ? "m_power" : (cls=="Samurai" ? "k_edge" : "r_tips")),foreign=cls=="Sword" ? "m_power" : "s_edge";
             var gated=talent_core_id(); // the first large node: needs two ranks of the class value before it
             ft_check(talent_block_reason(foreign)!="" && !talent_invest(foreign),"other class talent "+foreign+" is rejected");
             ft_check(!talent_invest(gated) && talent_rank(gated)==0,"locked talent "+gated+" cannot be bought early");
@@ -225,7 +225,7 @@ function ft_controller_tick() {
             if(global.ft_frame==10)global.ft_mouse_press=mb_left;
             if(global.ft_frame==12)ft_check(talent_rank("g_scav")==global.ft_before+1,"the button of the detail card invests a point");
             // the element ring of the weapon core: reached after the auto-hit path, opened with a click, closed with Escape
-            if(global.ft_frame==13){var pre=talent_class_key()=="Mage" ? "m" : (talent_class_key()=="Ranger" ? "r" : "s");global.ft_saved_ranks=json_stringify(global.talent_ranks);
+            if(global.ft_frame==13){var pre=talent_class_key()=="Mage" ? "m" : (talent_class_key()=="Ranger" ? "r" : (talent_class_key()=="Samurai" ? "k" : "s"));global.ft_saved_ranks=json_stringify(global.talent_ranks);
                 global.talent_ranks[$ pre+"_core"]=1;talent_rebuild_cache(); // a bought large node opens its element ring
                 var core=talent_core_id(),p=talent_node_pos(talent_menu_layout(),{id:core});global.ft_mx=p.x;global.ft_my=p.y;}
             if(global.ft_frame==15)global.ft_mouse_press=mb_left;
@@ -323,7 +323,7 @@ function ft_controller_tick() {
         case 8: // class mechanics with talents
             ft_clear();
             { // auto-hit sequence of the large nodes (order 29.11.2026, second version)
-                var pre=cls=="Mage" ? "m" : (cls=="Ranger" ? "r" : "s"),core=pre+"_core",flow=pre+"_flow",keep8=json_stringify(global.talent_ranks),seq="";
+                var pre=cls=="Mage" ? "m" : (cls=="Ranger" ? "r" : (cls=="Samurai" ? "k" : "s")),core=pre+"_core",flow=pre+"_flow",keep8=json_stringify(global.talent_ranks),seq="";
                 global.talent_ranks={};talent_rebuild_cache();pl.weapon_seq=0;
                 ft_check(weapon_hits_unlocked()==1 && weapon_seq_advance(pl)==1 && weapon_seq_advance(pl)==1,"without a large node the sequence is hit 1 only");
                 ft_check(talent_block_reason(flow)!="" && !talent_big_reached(core),"the second large node is locked, the first takes no element before it is bought");
@@ -344,14 +344,14 @@ function ft_controller_tick() {
                 pl.hp=pl.max_hp;
                 global.spell_legacy_mode=true;ft_check(weapon_hits_unlocked()==4,"legacy mode of the old suites keeps its sequences");global.spell_legacy_mode=false;
                 var mvs=weapon_moves(cls);ft_check(array_length(mvs)==6 && mvs[5].name!="","the class has six named auto hits");
-                if(cls=="Sword") {
+                if(cls=="Sword" || cls=="Samurai") {
                     var d=ft_spawn_dummy(pl.x+60,pl.y);pl.weapon_seq=0;
                     with(pl){sword_combo_active=false;weapon_cooldown=0;master_sword_start(d);repeat(80){sword_combo_clock+=1;if(sword_combo_active)master_sword_step();}}
                     ft_check(pl.weapon_seq==3 && pl.sword_chain_base==0,"the first chain plays hits 1-3 ("+string(pl.weapon_seq)+")");
                     global.class_effects=[];
                     with(pl){sword_combo_active=false;weapon_cooldown=0;master_sword_start(d);repeat(80){sword_combo_clock+=1;if(sword_combo_active)master_sword_step();}}
                     var waves=0;for(var i=0;i<array_length(global.class_effects);i++)if(global.class_effects[i].kind=="sword_wave")waves++;
-                    ft_check(pl.weapon_seq==6 && pl.sword_chain_base==3 && waves==2,"the next chain plays hits 4-6: whirl, wave, storm finale ("+string(waves)+" waves)");
+                    ft_check(pl.weapon_seq==6 && pl.sword_chain_base==3 && waves==(cls=="Samurai" ? 1 : 2),"the next chain plays hits 4-6 with the pressure waves of the class ("+string(waves)+" waves)");
                     weapon_seq_break(pl);
                     with(pl){sword_combo_active=false;weapon_cooldown=0;master_sword_start(d);repeat(80){sword_combo_clock+=1;if(sword_combo_active)master_sword_step();}}
                     ft_check(pl.sword_chain_base==0 && pl.weapon_seq==3,"after damage the chain starts at hit 1 again");
@@ -430,7 +430,7 @@ function ft_controller_tick() {
             var ice0=es.total[1];
             ft_check(talent_big_set_active(core,1) && talent_big_active(core)==1 && es.total[1]==ice0 && talent_big_owned(core,0),"switching to ice is free and keeps the fire version");
             ft_check(!talent_big_set_active(core,2) && talent_big_active(core)==1,"a version that is not owned cannot be activated");
-            var pts0=global.talent_points;global.talent_points=1;var ice1=es.total[1],small_ok=talent_invest(cls=="Sword" ? "s_edge" : (cls=="Mage" ? "m_power" : "r_tips"));
+            var pts0=global.talent_points;global.talent_points=1;var ice1=es.total[1],small_ok=talent_invest(cls=="Sword" ? "s_edge" : (cls=="Mage" ? "m_power" : (cls=="Samurai" ? "k_edge" : "r_tips")));
             ft_check(small_ok && es.total[1]==ice1,"small nodes cost talent points, never particles");
             global.talent_points=pts0;
             talent_respec();
@@ -494,7 +494,7 @@ function ft_controller_tick() {
             talent_big_set_active(core,-1);es.owned={};es.active={};apply_passives(pl);ft_clear();
             // --- the element belongs to the node that owns the hit: hits 1-3 the first large node, 4-6 the second
             {
-                var pre2=cls=="Mage" ? "m" : (cls=="Ranger" ? "r" : "s"),keep_ranks=json_stringify(global.talent_ranks);
+                var pre2=cls=="Mage" ? "m" : (cls=="Ranger" ? "r" : (cls=="Samurai" ? "k" : "s")),keep_ranks=json_stringify(global.talent_ranks);
                 global.talent_ranks[$ pre2+"_core"]=2;global.talent_ranks[$ pre2+"_flow"]=1;talent_rebuild_cache();
                 es.owned[$ talent_big_key(pre2+"_core",0)]=true;es.active[$ pre2+"_core"]="fire";es.owned[$ talent_big_key(pre2+"_flow",1)]=true;es.active[$ pre2+"_flow"]="ice";
                 pl.weapon_seq=2;var e_low=weapon_element();pl.weapon_seq=5;var e_high=weapon_element();
@@ -732,7 +732,7 @@ function ft_controller_tick() {
             }
             if(global.ft_frame<130)return;
             global.ft_stage=0;global.ft_class++;
-            if(global.ft_class>=3)global.ft_done=true;
+            if(global.ft_class>=array_length(global.ft_classes))global.ft_done=true;
             round_end_to_title();break;
     }
 }

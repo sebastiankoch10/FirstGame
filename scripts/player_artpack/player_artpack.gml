@@ -15,7 +15,7 @@ function player_artpack_sprite(_name) {
 /// Player figures (designs of Codex, 2026-11; import: tests/tools/characters/import_character_models.py).
 /// Sprites spr_fg_<actor>_<state>_<direction> exist for the five drawn directions down, down_left, left, up_left and
 /// up; right, down_right and up_right are the left-hand views mirrored at draw time. The weapon is part of the drawing.
-function player_actor(_class) {return _class=="Mage" ? "mage" : (_class=="Ranger" ? "ranger" : "swordsman");}
+function player_actor(_class) {return _class=="Mage" ? "mage" : (_class=="Ranger" ? "ranger" : (_class=="Samurai" ? "samurai" : "swordsman"));}
 function player_actions(_actor) {
     var a=["idle","turn","walk","run","attack1","attack2","attack3","jump","fall","dive","landing","slide","dodge","hurt","death"];
     if(_actor=="mage")array_push(a,"attack4");

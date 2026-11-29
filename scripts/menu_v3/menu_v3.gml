@@ -124,7 +124,7 @@ function mv3_portrait(_cx,_feet,_scale) {
     var spr=asset_get_index("spr_fg_"+player_actor(talent_class_key())+"_idle_down");
     if(sprite_exists(spr))draw_sprite_ext(spr,0,round(_cx),round(_feet),_scale,_scale,0,c_white,1);
 }
-function mv3_class_name() {var c=talent_class_key();return c=="Mage" ? "Arkanistin" : (c=="Ranger" ? "Waldlaeufer" : "Schwertmeister");}
+function mv3_class_name() {return review_class_name(talent_class_key());}
 function mv3_hero_card(_x,_y,_w,_h) {
     mv3_card(_x,_y,_w,_h);
     var cx=_x+_w/2,pl=instance_exists(ObjectPlayer) ? ObjectPlayer : noone;

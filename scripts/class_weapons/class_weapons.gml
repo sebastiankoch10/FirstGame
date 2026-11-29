@@ -48,6 +48,8 @@ function weapon_moves(_class) {
                {name:"Rundumhieb",text:"360 Grad um dich herum."},{name:"Wellenhieb",text:"Der Hieb loest eine Druckwelle aus."},{name:"Sturmfinale",text:"Grosser Rundumhieb mit weiter Druckwelle."}],
         Mage:[{name:"Sternenbolzen",text:"Ein Geschoss auf das naechste Ziel."},{name:"Sternensichel",text:"Eine Sichel schneidet durch alle Gegner vor dir."},{name:"Glyphenkreis",text:"Ein Kreis entlaedt sich unter dem Ziel."},
               {name:"Sternenorb",text:"Ein Stern stuerzt auf das Ziel."},{name:"Sternenfaecher",text:"Drei Bolzen im Faecher."},{name:"Supernova",text:"Der Stern zieht Gegner an und explodiert zweimal."}],
+        Samurai:[{name:"Schnitt",text:"Ein langer Schnitt mit dem Nodachi."},{name:"Stich",text:"Ein gerader, weiter Stich nach vorn."},{name:"Faecher",text:"Ein breiter Faecher aus Schnitten."},
+                 {name:"Doppelschnitt",text:"Ein weiter, schwerer Schnitt."},{name:"Durchstoss",text:"Ein sehr langer Stich durch die Reihe."},{name:"Faechersturm",text:"Fast rundum, mit Druckwelle."}],
         Ranger:[{name:"Pfeil",text:"Ein schneller Pfeil."},{name:"Dreierschuss",text:"Drei Pfeile im engen Faecher."},{name:"Fuenferfaecher",text:"Fuenf Pfeile im Faecher."},
                 {name:"Pfeilhagel",text:"Pfeile regnen auf das Ziel."},{name:"Siebenerfaecher",text:"Sieben Pfeile im weiten Faecher."},{name:"Sturmhagel",text:"Ein grosser Hagel mit mehr Wellen."}]
     };

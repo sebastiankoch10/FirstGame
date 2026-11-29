@@ -44,9 +44,10 @@ if (menu_mode == "characters") {
     var descriptions = [
         "Ausgeglichen - hohes Leben - Schwert",
         "Sternenstab - maechtige Viererkombo",
-        "Waldbogen - schnelle Salven und Pfeilhagel"
+        "Waldbogen - schnelle Salven und Pfeilhagel",
+        "Nodachi - Schnitt, Stich und Faecher mit weiter Reichweite"
     ];
-    var portrait_classes = ["Sword", "Mage", "Ranger"];
+    var portrait_classes = ["Sword", "Mage", "Ranger", "Samurai"];
     var portrait_sprite = asset_get_index("spr_fg_" + player_actor(portrait_classes[menu_index]) + "_idle_down");
     // Whole-number scale, so every figure pixel stays a square.
     if (sprite_exists(portrait_sprite)) draw_sprite_ext(portrait_sprite, 0, round(gw * 0.78), round(gh * 0.60), 2, 2, 0, c_white, 1);

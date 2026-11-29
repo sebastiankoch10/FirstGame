@@ -18,7 +18,7 @@ function vh_check(_ok, _msg) {
 function vh_init() {
     if (variable_global_exists("vh_ready")) return;
     global.vh_ready = true; global.vh_checks = 0; global.vh_failed = false; global.vh_failures = []; global.vh_metrics = {};
-    global.vh_classes = ["Sword", "Mage", "Ranger"]; global.vh_actors = ["swordsman", "mage", "ranger"];
+    global.vh_classes = ["Sword", "Mage", "Ranger", "Samurai"]; global.vh_actors = ["swordsman", "mage", "ranger", "samurai"];
     global.vh_class = 0; global.vh_stage = 0; global.vh_frame = 0; global.vh_render = false; global.vh_world_shot = ""; global.vh_done = false;
 }
 function vh_show_error(_msg, _abort = false) {show_debug_message("VISUAL_EXCEPTION show_error " + string(_msg)); throw string(_msg);}
@@ -91,9 +91,9 @@ function vh_render_checks(_actor, _cls) {
     for (var r = 0; r < 8; r++) {
         var rows = vh_cell_rows(sheet, W, 0, r), h = rows[1] - rows[0] + 1;
         heights += string(h) + " ";
-        if (rows[0] < 0 || rows[1] != VH_FEET - 1 || h != 80) ok = false;
+        if (rows[0] < 0 || rows[1] != VH_FEET - 1 || (_actor == "samurai" ? (h < 81 || h > 86) : h != 80)) ok = false; // the adult Samurai stands 82-84 px (import_samurai.py)
     }
-    vh_check(ok, "standing figure 80 px high with the feet on the foot line in every direction (" + heights + ")");
+    vh_check(ok, "standing figure " + (_actor == "samurai" ? "82-84" : "80") + " px high with the feet on the foot line in every direction (" + heights + ")");
     for (var r = 0; r < 8; r++) for (var c = 0; c < 11; c++) if (vh_cell_rows(sheet, W, c, r)[0] >= 0) filled++;
     vh_check(filled == 88, "every state of the sheet shows the figure in every direction (" + string(filled) + " of 88 cells)");
     global.vh_metrics[$ _actor + "_cells"] = filled;
@@ -123,7 +123,7 @@ function vh_controller_tick() {
             if (global.vh_frame == 30) global.vh_world_shot = cls + "-world";
             if (global.vh_frame < 40) return;
             global.vh_stage = 0; global.vh_class++;
-            if (global.vh_class >= 3) global.vh_done = true;
+            if (global.vh_class >= array_length(global.vh_classes)) global.vh_done = true;
             round_end_to_title(); break;
     }
 }

@@ -52,6 +52,7 @@ function equipment_base_name(_slot,_tier) {
         case "weapon":
             if(cls=="Mage"){var n1=["Eichenstab","Kristallstab","Sternenzepter","Leerenfokus"];return n1[t];}
             if(cls=="Ranger"){var n2=["Jagdbogen","Kompositbogen","Mondbogen","Sturmbogen"];return n2[t];}
+            if(cls=="Samurai"){var n0=["Wanderklinge","Nodachi","Mondklinge","Drachenklinge"];return n0[t];}
             var n3=["Kurzschwert","Langschwert","Runenklinge","Drachenzahn"];return n3[t];
         case "head":var n4=["Lederkappe","Eisenhelm","Runenhelm","Schuppenhelm"];return n4[t];
         case "chest":var n5=["Lederwams","Kettenhemd","Plattenpanzer","Schuppenpanzer"];return n5[t];

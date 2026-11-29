@@ -235,7 +235,7 @@ function tv3_preview_draw(_x,_y,_w,_h,_n,_el) {
     if(sprite_exists(a.sprite))draw_sprite_ext(a.sprite,min(sprite_get_number(a.sprite)-1,floor(p*sprite_get_number(a.sprite))),round(hx),feet,a.mirror,1,0,c_white,1);
     var q=clamp((p-.3)/.5,0,1),fade=1-q;
     if(p>.3) {
-        if(cls=="Sword") {
+        if(cls=="Sword" || cls=="Samurai") {
             // crescent in front (1-3, 5), full ring around the hero (4, 6), pressure wave (5, 6)
             var rr=(k==3 ? 40 : (k==6 ? 52 : 32))+q*6;
             draw_set_alpha(fade);draw_set_color(col);
