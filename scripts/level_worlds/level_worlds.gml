@@ -36,7 +36,7 @@ function level_music_asset() {
     var d=level_def(),name=d.music;
     if(variable_struct_exists(d,"music_late") && variable_global_exists("dwp") && is_struct(global.dwp) && global.dwp.phase!="open")name=d.music_late;
     var a=asset_get_index(name);
-    return audio_exists(a) ? a : mus_fg_level;
+    return audio_exists(a) ? a : mus_fg_level1_main;
 }
 
 /// Sprite scale divisor: creatures marked baked are rendered at their cfg.scale (pixel density 1:1, see

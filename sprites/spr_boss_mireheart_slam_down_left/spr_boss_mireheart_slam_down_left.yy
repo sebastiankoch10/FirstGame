@@ -13,6 +13,7 @@
   "For3D":false,
   "frames":[
     {"$GMSpriteFrame":"v1","%Name":"037a743b-22d3-577c-93b4-a606b110a5a2","name":"037a743b-22d3-577c-93b4-a606b110a5a2","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"9f5a50d7-477c-55cc-b575-82c6c81ca763","name":"9f5a50d7-477c-55cc-b575-82c6c81ca763","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
   ],
   "gridX":0,
   "gridY":0,
@@ -25,8 +26,8 @@
   "nineSlice":null,
   "origin":9,
   "parent":{
-    "name":"Mireheart",
-    "path":"folders/Sprites/Bosse/Sumpfbehemoth/Mireheart.yy",
+    "name":"Sumpfbehemoth",
+    "path":"folders/Sprites/Bosse/Sumpfbehemoth.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",
@@ -49,7 +50,7 @@
     },
     "eventStubScript":null,
     "eventToFunction":{},
-    "length":1.0,
+    "length":2.0,
     "lockOrigin":false,
     "moments":{
       "$KeyframeStore<MomentsEventKeyframe>":"",
@@ -73,6 +74,9 @@
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
                 "0":{"$SpriteFrameKeyframe":"","Id":{"name":"037a743b-22d3-577c-93b4-a606b110a5a2","path":"sprites/spr_boss_mireheart_slam_down_left/spr_boss_mireheart_slam_down_left.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
               },"Disabled":false,"id":"c007c3df-37f0-51b0-8d7b-d1393ec85025","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"9f5a50d7-477c-55cc-b575-82c6c81ca763","path":"sprites/spr_boss_mireheart_slam_down_left/spr_boss_mireheart_slam_down_left.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"cb82aa72-97b7-5435-8de0-106f9a8bfa0c","IsCreationKey":false,"Key":1.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
           ],"resourceType":"KeyframeStore<SpriteFrameKeyframe>","resourceVersion":"2.0",},"modifiers":[],"name":"frames","resourceType":"GMSpriteFramesTrack","resourceVersion":"2.0","spriteId":null,"trackColour":0,"tracks":[],"traits":0,},
     ],
     "visibleRange":null,

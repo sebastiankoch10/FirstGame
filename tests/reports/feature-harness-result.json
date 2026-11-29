@@ -1,7 +1,9 @@
 {
-  "passed": true,
+  "passed": false,
   "checks": 833.0,
-  "failures": [],
+  "failures": [
+    "Mage the places follow the seed of the run"
+  ],
   "metrics": {
     "Mage_particles_peak": 0.0,
     "Samurai_particles_peak": 0.0,
@@ -9,7 +11,7 @@
     "Ranger_particles_peak": 6.0
   },
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\feature\\20261129-165205",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\feature\\20261129-182843",
   "exceptions": [],
   "captures": [
     "equipment-tab-Mage.png",

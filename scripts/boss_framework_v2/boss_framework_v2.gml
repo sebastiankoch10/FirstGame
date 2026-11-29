@@ -29,7 +29,7 @@ function boss_v2_catalog() {
     var witches=[],swamp=[];for(var i=1;i<=9;i++){array_push(witches,bv2_attack_profile("twins",i));array_push(swamp,bv2_attack_profile("behemoth",i));}
     return [{id:"storm_warden",name:"Aschenfluegel",kind:"dragon",base_hp:9200,implemented:true,abilities:dragon,required_sprite:"spr_fg_dragonboss_idle"},
         {id:"twins",name:"Die Zwillingshexen",kind:"twins",base_hp:13000,implemented:true,abilities:witches,required_sprite:"spr_boss_fire_fly_down"},
-        {id:"behemoth",name:"Sumpfbehemoth",kind:"behemoth",base_hp:9200,implemented:true,abilities:swamp,required_sprite:"spr_boss_"+BV2_BEHEMOTH_FIGURE+"_idle_down"}];
+        {id:"behemoth",name:"Sumpfbehemoth",kind:"behemoth",base_hp:9200,implemented:true,abilities:swamp,required_sprite:"spr_boss_mireheart_idle_down"}];
 }
 function boss_v2_definition(_id) {var defs=boss_v2_catalog();for(var i=0;i<array_length(defs);i++)if(defs[i].id==_id)return defs[i];return undefined;}
 function boss_v2_available(_d) {
@@ -40,7 +40,7 @@ function boss_v2_available(_d) {
         var family=_d.kind=="twins" ? "twins" : "swamp";
         for(var i=0;i<9;i++)if(!sprite_exists(asset_get_index("spr_bv2_"+family+"_fx_"+string(i))) || !audio_exists(asset_get_index("sfx_fg_"+family+"_"+string(i+1))))return false;
         var actions=_d.kind=="twins" ? ["fly","fast","charge","cast","hurt","phase","death"] : ["idle","walk","spore_charge","spore","slam_charge","slam","hurt","phase","death"];
-        var families=_d.kind=="twins" ? ["fire","ice"] : [BV2_BEHEMOTH_FIGURE],dirs=["down","down_left","left","up_left","up","up_right","right","down_right"];
+        var families=_d.kind=="twins" ? (BV2_WITCH_ASTRAL ? ["astralfire","astralice"] : ["fire","ice"]) : ["mireheart"],dirs=["down","down_left","left","up_left","up","up_right","right","down_right"];
         for(var j=0;j<array_length(families);j++)for(var k=0;k<array_length(actions);k++)for(var d=0;d<8;d++)if(!sprite_exists(asset_get_index("spr_boss_"+families[j]+"_"+actions[k]+"_"+dirs[d])))return false;
     }
     return true;

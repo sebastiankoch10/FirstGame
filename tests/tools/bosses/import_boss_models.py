@@ -15,7 +15,8 @@ What the tool does per figure:
   - enlarges the behemoth by 2 (whole art pixels): the delivery holds it at about 170 px, the game needs it at its
     old size (visual height 340, body radius 130) and a non-integer scale would blur the pixels.
 
-Result: spr_boss_<figure>_<action>_<direction> for figure fire, ice (twin witches), behemoth and mireheart (the toad-like
+Result: spr_boss_<figure>_<action>_<direction> for figure fire, ice (twin witches), astralice, astralfire (their light
+bodies) and mireheart (the toad-like
 figure that replaces the behemoth in the game since 29.11.2026; the old behemoth sprites stay next to it), eight directions.
 The dragon is not imported here (user decision 29.11.: it keeps its part-based model and is only recoloured green,
 tests/tools/bosses/recolor_dragon.py).
@@ -38,7 +39,10 @@ ALPHA = 128
 FIGURES = {
     "fire": dict(folder="zwillingshexen/feuerhexe", ref=128, up=1, colors=64, cell=224, spell="feuerzauber_8x4"),
     "ice": dict(folder="zwillingshexen/eishexe", ref=128, up=1, colors=64, cell=224, spell="frostzauber_8x4"),
-    "behemoth": dict(folder="sumpfbehemoth", ref=166, up=2, colors=64, cell=512, spell="sporenangriff_8x4"),
+    # Astral twin witches (Codex, 29.11.2026): faceless light bodies, narrow ice and broad fire silhouette. Body atlases
+    # only (postures and gestures); the projectiles in vfx/ are separate picture sources and are not imported here.
+    "astralice": dict(base="drafts", folder="eishexe", ref=132, up=1, colors=48, cell=224, spell="cast_gesture_body_8dir_4frames"),
+    "astralfire": dict(base="drafts", folder="feuerhexe", ref=132, up=1, colors=48, cell=224, spell="cast_gesture_body_8dir_4frames"),
     # Mireheart (Codex, 29.11.2026, user decision: the toad-like figure is the behemoth): drafts folder, red fringe of
     # the cut-out removed. The pose atlas holds it at 124 px, which is the pixel density of the game; the size of the
     # mock-up (about 2.7 times the Samurai) needs the integer enlargement by 2, as for the old behemoth.
@@ -50,10 +54,21 @@ FIGURES = {
 # so that its column 0 has the reference height)
 WITCH_ATLASES = {"pose": ("pose_atlas_8x8", 8, (0, (0,))), "cycle": ("flugzyklus_8x4", 4, (0, (0, 1, 2, 3))),
                  "spell": (None, 4, (0, (0, 3))), "hit": ("treffer_niederlage_8x8", 8, (0, (0, 1, 2, 3)))}
-BEHEMOTH_ATLASES = {"pose": ("pose_atlas_8x8", 8, (0, (0,))), "cycle": ("laufzyklus_8x4", 4, (0, (0, 1, 2, 3))),
-                    "spell": (None, 4, (0, (0, 3))), "hit": ("treffer_niederlage_8x8", 8, (0, (0, 1, 2, 3)))}
+# hit atlas of the drafts: columns 1-2 hit, 3-5 phase change, 6-8 defeat (README of the drafts folder)
+ASTRAL_ATLASES = {"pose": ("pose_atlas_8x8", 8, (0, (0,))), "cycle": ("flight_cycle_8dir_4frames", 4, (0, (0, 1, 2, 3))),
+                  "dash": ("dash_cycle_8dir_4frames", 4, (2, (0, 1, 2, 3))), "spell": (None, 4, (0, (0, 3))),
+                  "hit": ("hit_phase_defeat_body_8x8", 8, (0, (0, 1)))}
+ASTRAL_ACTIONS = {
+    "fly": [("cycle", c) for c in range(4)],
+    "fast": [("dash", c) for c in range(4)],
+    "charge": [("spell", 0), ("spell", 1)],
+    "cast": [("spell", 2), ("spell", 3)],
+    "hurt": [("hit", 0), ("hit", 1)],
+    "phase": [("hit", 2), ("hit", 3), ("hit", 4)],
+    "death": [("hit", 5), ("hit", 6), ("hit", 7)],
+}
 MIREHEART_ATLASES = {"pose": ("pose_atlas_8x8", 8, (0, (0,))), "cycle": ("walk_cycle_8dir_4frames", 4, (0, (0, 1, 2, 3))),
-                     "spell": (None, 4, (0, (0, 3)))}
+                     "spell": (None, 4, (0, (0, 3))), "maul": ("maul_attack_body_8dir_4frames", 4, (0, (0, 3)))}
 # game action -> list of (atlas, column)
 WITCH_ACTIONS = {
     "fly": [("cycle", c) for c in range(4)],
@@ -64,25 +79,14 @@ WITCH_ACTIONS = {
     "phase": [("pose", 6)],
     "death": [("hit", c) for c in range(4, 8)],
 }
-BEHEMOTH_ACTIONS = {
-    "idle": [("pose", 0)],
-    "walk": [("cycle", c) for c in range(4)],
-    "spore_charge": [("spell", 0), ("spell", 1)],
-    "spore": [("spell", 2), ("spell", 3)],
-    "slam_charge": [("pose", 4)],
-    "slam": [("pose", 5)],
-    "hurt": [("hit", c) for c in range(4)],
-    "phase": [("pose", 6)],
-    "death": [("hit", c) for c in range(4, 8)],
-}
 # Mireheart pose columns (by eye, 29.11.2026): 0 rest, 2 flinch, 3 roar, 4 paw raised, 5 crouch, 6 paw and roar, 7 flat
 MIREHEART_ACTIONS = {
     "idle": [("pose", 0)],
     "walk": [("cycle", c) for c in range(4)],
     "spore_charge": [("spell", 0), ("spell", 1)],
     "spore": [("spell", 2), ("spell", 3)],
-    "slam_charge": [("pose", 4)],
-    "slam": [("pose", 5)],
+    "slam_charge": [("maul", 0), ("maul", 1)],   # paw atlas: rest, paw raised, strike, recover
+    "slam": [("maul", 2), ("maul", 3)],
     "hurt": [("pose", 2)],
     "phase": [("pose", 3)],
     "death": [("pose", 5), ("pose", 7)],
@@ -230,8 +234,9 @@ def place(frame, cell, up):
 
 def plan_figure(src, name, report, findings):
     cfg = FIGURES[name]; base = source_dir(cfg.get("base")) / cfg["folder"]
-    atlases = dict(MIREHEART_ATLASES if name == "mireheart" else (BEHEMOTH_ATLASES if name == "behemoth" else WITCH_ATLASES))
-    actions = dict(MIREHEART_ACTIONS if name == "mireheart" else (BEHEMOTH_ACTIONS if name == "behemoth" else WITCH_ACTIONS)); actions.update(ACTION_FIX.get(name, {}))
+    astral = name.startswith("astral")
+    atlases = dict(MIREHEART_ATLASES if name == "mireheart" else (ASTRAL_ATLASES if astral else WITCH_ATLASES))
+    actions = dict(MIREHEART_ACTIONS if name == "mireheart" else (ASTRAL_ACTIONS if astral else WITCH_ACTIONS)); actions.update(ACTION_FIX.get(name, {}))
     cut, scale = {}, {}
     for key, (stem, cols, match) in atlases.items():
         stem = stem or cfg["spell"]

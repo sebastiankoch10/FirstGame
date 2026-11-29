@@ -80,10 +80,13 @@ function fg_sfx(_event) {
 function fg_music_set(_context) {
     fg_audio_init();
     var a=global.fg_audio,asset=-1;
-    if(_context=="menu") asset=mus_fg_menu;
-    if(_context=="level") asset=level_music_asset(); // Per-level track when imported, otherwise mus_fg_level.
-    if(_context=="boss") asset=mus_fg_boss;
-    if(a.context==_context && a.asset==asset && (asset==-1 || audio_is_playing(a.current))) return;
+    // User decision 29.11.2026: the music of level 1 plays all the time, also through boss fights; the earlier menu,
+    // level and boss tracks are gone. The title screen plays the main theme too until it gets a track of its own.
+    if(_context=="boss") _context="level";
+    if(_context=="menu") asset=mus_fg_level1_main;
+    if(_context=="level") asset=level_music_asset();
+    // the same track keeps playing across contexts (title -> run) without a restart
+    if(a.asset==asset && (asset==-1 || audio_is_playing(a.current))) {a.context=_context;return;}
     // a new track inside the same context (level 1: the variation from minute 25 on) cross-fades slowly, 2.5 s
     a.fade_time=(a.context==_context && a.asset!=asset && asset!=-1 && a.asset!=-1) ? 2.5 : .65;
     if(a.retiring!=-1) audio_stop_sound(a.retiring);

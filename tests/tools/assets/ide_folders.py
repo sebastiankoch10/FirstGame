@@ -30,9 +30,8 @@ SPRITE_RULES = [
     # minions outside the forest (slime). The other eleven species went with the fallback rooms on 28.11.2026.
     (r'^spr_fg_(slime|boar|plant|golem|dragon)_', 'Sprites/Gegner/ArtPack_0_1_Streifen'),
     (r'^(spr_fg_dragonboss|spr_fg_dragonextra|spr_dragon_fx|spr_fg_boss_dragon|spr_drg_)', 'Sprites/Bosse/Drache'),
-    (r'^spr_boss_(fire|ice)_', 'Sprites/Bosse/Zwillingshexen'),        # bosses/import_boss_models.py (29.11.2026)
-    (r'^spr_boss_behemoth_', 'Sprites/Bosse/Sumpfbehemoth'),
-    (r'^spr_boss_mireheart_', 'Sprites/Bosse/Sumpfbehemoth/Mireheart'),   # the toad-like figure in the game since 29.11.2026
+    (r'^spr_boss_(fire|ice|astralfire|astralice)_', 'Sprites/Bosse/Zwillingshexen'),        # bosses/import_boss_models.py (29.11.2026)
+    (r'^spr_boss_mireheart_', 'Sprites/Bosse/Sumpfbehemoth'),            # the toad-like Mireheart, the behemoth's figure since 29.11.2026
     (r'^spr_font_', 'Sprites/UI/Schrift'),
     (r'^spr_bv2_(twins|fire|ice)', 'Sprites/Bosse/Zwillingshexen'),
     (r'^spr_bv2_(behemoth|swamp|brood)', 'Sprites/Bosse/Sumpfbehemoth'),

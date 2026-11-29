@@ -30,6 +30,12 @@ function ft_menu_tick() {
     menu_mode="main";menu_activate(0);menu_activate(global.ft_class);
     global.ft_stage=1;global.ft_frame=0;menu_activate(0);
 }
+/// Remove the ruins a place test built (scenery of scripts/run_progress) and drop them from the collision list, so the
+/// next placement starts from the plain forest.
+function ft_clear_ruins() {
+    with(ObjectMasterScenery)if(variable_instance_exists(id,"rp_owned"))instance_destroy();
+    if(variable_global_exists("master_collision_props")){var keep=[];for(var i=0;i<array_length(global.master_collision_props);i++)if(instance_exists(global.master_collision_props[i]))array_push(keep,global.master_collision_props[i]);global.master_collision_props=keep;scenery_grid_build();}
+}
 function ft_clear() {with(ObjectMonster)instance_destroy();with(ObjectBossMonster)instance_destroy();with(ObjectElementParticle)instance_destroy();with(ObjectChest)instance_destroy();with(ObjectMagnetOrb)instance_destroy();global.active_boss=noone;global.boss_exists=false;}
 function ft_spawn_dummy(_x,_y) {var e=instance_create_layer(_x,_y,"Instances",ObjectMonster);e.hp=99999;e.max_hp=99999;e.damage=0;e.base_move_speed=0;return e;}
 function ft_count(_obj) {return instance_number(_obj);}
@@ -251,7 +257,7 @@ function ft_controller_tick() {
             if(global.ft_frame==47)ft_check(world_map_active() && global.game_paused && !global.normal_pause_active,"Tab opens the world map and pauses the run (no pause menu)");
             if(global.ft_frame==49)global.ft_shot="world-map-"+cls;
             if(global.ft_frame==51)global.ft_press_key=vk_tab;
-            if(global.ft_frame==53){ft_check(!world_map_active() && !global.game_paused,"Tab closes the world map and resumes");global.run_progress_force=false;run_progress_reset();global.ft_stage=30;global.ft_frame=0;}
+            if(global.ft_frame==53){ft_check(!world_map_active() && !global.game_paused,"Tab closes the world map and resumes");global.run_progress_force=false;run_progress_reset();ft_clear_ruins();global.ft_stage=30;global.ft_frame=0;}
             break;
         case 30: // inventory: drag and drop, swap, invalid slot, cancel, right-click unequip, full backpack, Shift comparison
             var L=talent_menu_layout(),G=equipment_panel_geometry(L),f=global.ft_frame;
@@ -508,17 +514,18 @@ function ft_controller_tick() {
             run_stats_damage(0,40);run_stats_damage(SPELL.FIREBALL,25);run_stats_damage(0,5,false);run_stats_heal(SPELL.FIREBALL,7);run_stats_cast(SPELL.FIREBALL);
             ft_check(tt.auto_damage==45 && tt.auto_hits==1 && tt.spell_damage==25 && tt.healing==7 && tt.casts==1,"run totals split auto and spell damage, count hits, heals and triggers");
             ft_check(!run_progress_enabled(),"places and goals stay off in test builds unless a test switches them on");
+            ft_clear_ruins(); // leftovers of the world map test would shift this placement
             global.run_progress_force=true;run_progress_reset();run_progress_place();var rp=run_progress(),ok=array_length(rp.pois)==4,far=true;
             for(var k=0;k<array_length(rp.pois);k++){if(point_distance(rp.pois[k].x,rp.pois[k].y,pl.x,pl.y)<run_progress_config().start_gap)far=false;for(var q=k+1;q<array_length(rp.pois);q++)if(point_distance(rp.pois[k].x,rp.pois[k].y,rp.pois[q].x,rp.pois[q].y)<run_progress_config().gap)far=false;}
             ft_check(ok && far && array_length(rp.goals)==2,"two chests, a ruin and an elite guard lie away from the start and from each other; two goals");
             var first=json_stringify(rp.pois),seed=rp.seed;
-            with(ObjectMasterScenery)if(variable_instance_exists(id,"rp_owned"))instance_destroy(); // the ruin of the first placement must not block the second one
+            ft_clear_ruins(); // the ruin of the first placement must not block the second one
             run_progress_reset();global.run_progress.seed=seed;global.run_progress.rng=seed;run_progress_place();
             ft_check(json_stringify(run_progress().pois)==first,"the places follow the seed of the run");
             var ruin=undefined,rpieces=0;for(var k=0;k<array_length(run_progress().pois);k++)if(run_progress().pois[k].kind=="ruin")ruin=run_progress().pois[k];
             if(is_struct(ruin))with(ObjectMasterScenery)if(variable_instance_exists(id,"rp_owned") && point_distance(x,y,ruin.x,ruin.y)<120)rpieces++;
             ft_check(is_struct(ruin) && ruin.built && rpieces>=4 && !scenery_point_blocked(ruin.x,ruin.y-6,10),"the ruin is built from the scenery kit of the level and its middle stays free ("+string(rpieces)+" pieces)");
-            with(ObjectMasterScenery)if(variable_instance_exists(id,"rp_owned"))instance_destroy();
+            ft_clear_ruins();
             global.run_progress_force=false;run_progress_reset();ft_clear();
             // --- movement talents (order 28.11.): jump distance, landing recovery, dodge distance
             var mcfg=movement_config(),step_of=function(_pl,_jump) {
