@@ -291,15 +291,15 @@ function vfx_beam_orbit(_g,_len,_hw,_el,_fade,_seed,_front) {
     // follows a sine along the beam (the circle seen from the side) and whose depth follows the cosine. The dots travel
     // outward and the spiral turns.
     var pal=vfx_palette(_el),t=current_time/1000,ux=lengthdir_x(1,_g.angle),uy=lengthdir_y(1,_g.angle),nx=-uy,ny=ux,q=vfx_quality();
-    var strands=q==0 ? 2 : 3,stepd=q==0 ? 10 : 6,rad=_hw+14,flow=frac(t*1.6)*stepd;
+    var strands=q==0 ? 2 : 4,stepd=q==0 ? 10 : 6,rad=_hw+16,flow=frac(t*1.6)*stepd;
     if(!_front)gpu_set_blendmode(bm_add);
     for(var s=0;s<strands;s++)for(var d=18+flow;d<_len-10;d+=stepd) {
         var ph=d*.052-t*7+s*6.2832/strands+_seed,dep=cos(ph);
         if((dep>=0)!=_front)continue;
         var near=.5+.5*dep,off=sin(ph)*rad*(1+.12*sin(d*.021+t*3+s)),px=_g.x+ux*d+nx*off,py=_g.y+uy*d+ny*off; // near 1 = closest to the viewer
         var ends=clamp((d-18)/40,0,1)*clamp((_len-d)/60,0,1);
-        if(_front){var big=near>.7;vfx_px(px-(big ? 1 : 0),py-(big ? 1 : 0),big ? 3 : 2,big ? merge_color(pal[2],c_white,.7) : pal[2],_fade*ends*(.75+.25*near));}
-        else vfx_px(px,py,2,pal[1],_fade*ends*(.3+.35*near));
+        if(_front){var big=near>.6;vfx_px(px-(big ? 1 : 0),py-(big ? 1 : 0),big ? 4 : 2,big ? merge_color(pal[2],c_white,.7) : pal[2],_fade*ends*(.8+.2*near));}
+        else vfx_px(px,py,3,pal[1],_fade*ends*(.4+.4*near));
     }
     gpu_set_blendmode(bm_normal);draw_set_alpha(1);draw_set_color(c_white);
 }
@@ -366,7 +366,7 @@ function vfx_beam_fire_hd(_g,_age,_active,_seed=0) {
     if(!dis)vfx_beam_orbit(_g,len,_g.width*.5,1,fade,_seed,false); // half of the circling particles pass behind the beam
     if(dis){var gr=c_gray;ramp=[merge_color(ramp[0],gr,.6),merge_color(ramp[1],gr,.6),merge_color(ramp[2],gr,.6),merge_color(ramp[3],gr,.6),merge_color(ramp[4],gr,.6)];deep=merge_color(deep,gr,.6);}
     // 1) the whole hit width: warm tint, a little stronger in the first frames
-    draw_set_color(deep);draw_set_alpha((.65+.2*flash)*fade);draw_primitive_begin(pr_trianglestrip);
+    draw_set_color(deep);draw_set_alpha((.5+.25*flash)*fade);draw_primitive_begin(pr_trianglestrip);
     draw_vertex(_g.x+nx*hw,_g.y+ny*hw);draw_vertex(_g.x-nx*hw,_g.y-ny*hw);draw_vertex(_g.x+ux*len+nx*hw,_g.y+uy*len+ny*hw);draw_vertex(_g.x+ux*len-nx*hw,_g.y+uy*len-ny*hw);
     draw_primitive_end();
     // 2) flame tongues: three layers whose width wavers with travelling noise, always inside the hit width
@@ -377,13 +377,22 @@ function vfx_beam_fire_hd(_g,_age,_active,_seed=0) {
             var d=min(len,i*seg),grow=clamp(d/36,.35,1);
             // the outer layer never drops below ~86 % of the hit width and the inner ones stay fuller (density pass 28.11.):
             // the tongues overlap into one body, no dark gaps open between them
-            var lo=L==0 ? .86 : (L==1 ? .7 : .6);
+            var lo=L==0 ? .86 : (L==1 ? .52 : .34); // inner layers waver far more (29.11.2026): licking tongues instead of straight bands
             var w1=lo+(1-lo)*(.5+.5*sin(d*.07-t*17+L*1.9+_seed))*(.6+.4*sin(d*.19-t*29+L*.7));
             var w2=lo+(1-lo)*(.5+.5*sin(d*.07-t*17+L*1.9+_seed+2.1))*(.6+.4*sin(d*.23-t*31+L*1.3));
             var cx=_g.x+ux*d,cy=_g.y+uy*d,wa=hw*wl*grow*min(1,w1+flash*.3),wb=hw*wl*grow*min(1,w2+flash*.3);
             draw_vertex(cx+nx*wa,cy+ny*wa);draw_vertex(cx-nx*wb,cy-ny*wb);
         }
         draw_primitive_end();
+    }
+    // 2b) flame licks along both edges, inside the hit width, leaning back against the flow
+    if(!dis)for(var d=10+frac(t*3)*14;d<len-8;d+=14) {
+        for(var sd=-1;sd<=1;sd+=2) {
+            var hsh=vfx_hash(floor(d/14)+sd*7,_seed+floor(t*9))*.5+.5;if(hsh<.6)continue; // irregular: no regular pattern along the beam
+            var ex=_g.x+ux*(d+hsh*9)+nx*hw*sd*.98,ey=_g.y+uy*(d+hsh*9)+ny*hw*sd*.98,tip=hw*(.18+.2*hsh);
+            draw_set_color(ramp[2]);draw_set_alpha(.7*fade);
+            draw_triangle(ex,ey,ex+ux*6,ey+uy*6,ex-ux*(4+6*hsh)-nx*tip*sd,ey-uy*(4+6*hsh)-ny*tip*sd,false);
+        }
     }
     // 3) white-hot core: flickering, strongest near the mouth
     var cw=max(1,round(hw*.16*(1+.25*sin(t*41))));

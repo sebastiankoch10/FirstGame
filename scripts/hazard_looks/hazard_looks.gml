@@ -282,16 +282,26 @@ function hz_pre_heat(_g,_el,_p,_k,_t,_seed) {
     var pal=vfx_palette(_el),fl=.85+.15*sin(_t*9+_seed);
     var kk=geo_is_checker(_g) ? max(_k,.55) : _k;
     // pale and a little desaturated (order 28.11.): a warning must not look like the burning ground of the hit
-    geo_fill(_g,merge_color(merge_color(pal[0],c_black,.25),make_color_rgb(150,138,128),.3),kk*(.2+.12*_p)*fl); // readable from the start (visual-qa 27.11.)
+    // the exact shape carries a thin veil of heat (readable from the start, visual-qa 27.11.); glowing patches that
+    // wander inside it make the ground smoulder unevenly instead of showing one flat tinted shape (29.11.2026)
+    var hc=merge_color(merge_color(pal[0],c_black,.25),make_color_rgb(150,138,128),.3);
+    geo_fill(_g,hc,kk*(.13+.08*_p)*fl);
+    if(!geo_is_checker(_g) && !geo_is_line(_g)) {
+        var vg=hz_vis_g(_g),n=hz_act_budget(clamp(round(geo_area(vg)/9000),3,12)),rr=clamp(_g.radius*.16,14,46);
+        for(var i=0;i<n;i++) {
+            var pt=geo_sample(vg,.1+.8*(vfx_hash(i,_seed+101)*.5+.5),.1+.8*(vfx_hash(i,_seed+103)*.5+.5));
+            if(!telegraph_contains(_g,pt.x,pt.y))continue;
+            hz_soft_glow(pt.x,pt.y,rr*(.8+.4*sin(_t*2.3+i)),merge_color(pal[0],pal[1],.35+.3*_p),kk*(.16+.2*_p)*(.7+.3*sin(_t*5+i*1.9)));
+        }
+    }
     if(_p>.6)geo_fill(_g,pal[1],_k*.06*(_p-.6)/.4*fl);
 }
 /// Render one queued precursor (called from telegraph_flush in time-to-impact order).
 function hz_pre_render(_g,_col,_el,_later,_look,_x) {
-    // order 28.11.: precursors stay pale (HZ_PRE_K) and show no flames before the ignition (embers and glints only);
-    // a faint edge carries the form. The strong picture belongs to the active phase alone.
+    // order 28.11.: precursors stay pale (HZ_PRE_K) and show no flames before the ignition (embers and glints only).
+    // Since 29.11.2026 no edge line: the heat on the ground and the elements lined along the boundary carry the form.
     var p=clamp(_g.elapsed/max(.001,_g.duration),0,1),t=current_time/1000,k=(_later ? .4 : 1)*HZ_PRE_K,seed=round(_g.x*.37+_g.y*.71)+round(_g.radius);
     global.hz_pre_later=_later;
-    if(_look=="flames" || _look=="magma" || _look=="swirl" || _look=="lane" || _look=="quake" || _look=="dust" || _look=="meteorfield")geo_edge(_g,merge_color(_col,c_white,.25),k*(.4+.25*p),1);
     var tall=variable_struct_exists(_g,"height") && _g.height=="all",ground=variable_struct_exists(_g,"height") && _g.height=="ground";
     if(_look=="flames" || _look=="magma" || _look=="swirl" || _look=="lane")hz_pre_heat(_g,1,p,k,t,seed);
     if(_look=="dust"){var dp=vfx_palette(5);geo_fill(_g,merge_color(dp[0],dp[1],.5),k*(.12+.12*p));}
@@ -381,14 +391,18 @@ function hz_vis_g(_g) {
     else {c.shape="sector";c.angle=arc[0]+lo+sp*.5;c.span=sp;}
     return c;
 }
-/// One pixel flame: wide dark-red base, orange body, a swaying upper tongue, a yellow core. _s 0..1 size.
+/// One pixel flame, built in steps that taper upward: a wide dark-red foot, an orange body, two side tongues, a swaying
+/// tip and a yellow heart (white while _hot). _s is its size: up to 1 a small flame, up to about 2 a tall tongue.
 function hz_act_flame(_px,_py,_s,_k,_pal,_hot,_t,_h) {
     if(_s<=.05 || (_px>global.hz_brl && _px<global.hz_brr && _py>global.hz_brt && _py<global.hz_brb) || (_px>global.hz_prl && _px<global.hz_prr && _py>global.hz_prt+14 && _py<global.hz_prb+14))return;
-    var x0=round(_px),y0=round(_py),hh=max(3,round(4+15*_s)),w=max(1,round(1+3.5*_s)),sw=round(sin(_t*9+_h*20)*(.5+1.5*_s)),w7=max(1,round(w*.7)),w3=max(1,round(w*.4));
-    draw_set_alpha(_k*.92);draw_set_color(_pal[0]);draw_rectangle(x0-w,y0-round(hh*.3),x0+w-1,y0,false);
-    draw_set_color(_pal[1]);draw_rectangle(x0-w7,y0-round(hh*.68),x0+w7-1,y0-1,false);
-    draw_rectangle(x0-w3+sw,y0-hh+1,x0+w3-1+sw,y0-round(hh*.6),false);
-    if(_s>.45 || _hot){draw_set_color(_hot ? c_white : _pal[2]);draw_rectangle(x0-w3,y0-round(hh*.42),x0+w3-1,y0-1,false);}
+    var x0=round(_px),y0=round(_py),hh=max(3,round(4+13*_s)),w=max(1,round(1.5+4.6*_s)),sw=round(sin(_t*9+_h*20)*(.5+1.6*_s)),w7=max(1,round(w*.72)),w4=max(1,round(w*.44)),w2=max(1,round(w*.22));
+    draw_set_alpha(_k*.92);draw_set_color(_pal[0]);
+    draw_rectangle(x0-w,y0-round(hh*.22),x0+w-1,y0,false);draw_rectangle(x0-w7,y0-round(hh*.45),x0+w7-1,y0-round(hh*.22),false);
+    if(_s>.5){var sl=round(sin(_t*7+_h*31)*2);draw_rectangle(x0-w-1,y0-round(hh*.5)+sl,x0-w7,y0-round(hh*.18),false);draw_rectangle(x0+w7,y0-round(hh*.42)-sl,x0+w,y0-round(hh*.15),false);} // side tongues
+    draw_set_color(_pal[1]);
+    draw_rectangle(x0-w7,y0-round(hh*.4),x0+w7-1,y0-1,false);draw_rectangle(x0-w4+round(sw*.5),y0-round(hh*.72),x0+w4-1+round(sw*.5),y0-round(hh*.4),false);
+    draw_rectangle(x0-w2+sw,y0-hh+1,x0+w2-1+sw,y0-round(hh*.72),false);
+    if(_s>.4 || _hot){draw_set_color(_hot ? c_white : _pal[2]);draw_rectangle(x0-w4,y0-round(hh*.34),x0+w4-1,y0-1,false);draw_rectangle(x0-w2,y0-round(hh*.55),x0+w2-1,y0-round(hh*.34),false);}
     if(_s>.6){draw_set_color(_pal[2]);draw_point(x0+sw,y0-hh);}
 }
 /// Soft round glow (vertex alpha fan, centre _a, rim 0): light without a hard edge.
@@ -406,13 +420,83 @@ function hz_glow_radial(_g,_col,_a_in,_a_out,_r) {
         draw_vertex_colour(_g.x,_g.y,_col,_a_in);draw_vertex_colour(_g.x+lengthdir_x(r,a),_g.y+lengthdir_y(r,a),_col,_a_out);draw_vertex_colour(_g.x+lengthdir_x(r,b),_g.y+lengthdir_y(r,b),_col,_a_out);}
     draw_primitive_end();
 }
+/// Ember bed of a burning area: glowing pixels scattered evenly over exactly the hit shape, each flickering on its own.
+/// It gives the area its texture between the flames (no flat colour sheet).
+function hz_act_embers(_g,_vg,_area,_k,_t,_seed,_pal,_v) {
+    var n=hz_act_budget(clamp(round(_area/300),16,260));
+    for(var i=0;i<n;i++) {
+        var pt=geo_sample(_vg,vfx_hash(i,_seed+61)*.5+.5,vfx_hash(i,_seed+63)*.5+.5);
+        if(pt.x<_v.left || pt.x>_v.right || pt.y<_v.top || pt.y>_v.bottom || !telegraph_contains(_g,pt.x,pt.y))continue;
+        var h=vfx_hash(i,_seed+67)*.5+.5,f=.5+.5*sin(_t*(6+9*h)+h*40),x0=round(pt.x),y0=round(pt.y-(h>.7 ? frac(_t*.8+h)*10 : 0));
+        draw_set_alpha(_k*(.35+.65*f));draw_set_color(h>.8 ? _pal[2] : (h>.35 ? _pal[1] : _pal[0]));
+        draw_rectangle(x0,y0,x0+(h>.6 ? 1 : 0),y0+(h>.6 ? 1 : 0),false);
+    }
+}
+/// Breath of fire: bright streaks race outward along rays from the mouth, inside the hit sector.
+function hz_act_streaks(_g,_vg,_k,_t,_seed,_pal) {
+    var arc=geo_arc(_g),n=hz_act_budget(clamp(round(arc[1]/5),6,24)),r0=geo_inner(_g),r1=min(_vg.radius,_g.radius);
+    for(var i=0;i<n;i++) {
+        var h=vfx_hash(i,_seed+71)*.5+.5,a=arc[0]+arc[1]*(.04+.92*(i+h)/n),q=frac(_t*(1.5+h)+h*3),d0=lerp(r0+10,r1-26,q),len=18+26*h;
+        var ax=_g.x+lengthdir_x(d0,a),ay=_g.y+lengthdir_y(d0,a),bx=_g.x+lengthdir_x(min(r1-4,d0+len),a),by=_g.y+lengthdir_y(min(r1-4,d0+len),a);
+        vfx_pixel_line(ax,ay,bx,by,2,_pal[1],_k*.55*sin(q*pi));
+        vfx_pixel_line(lerp(ax,bx,.4),lerp(ay,by,.4),bx,by,1,_pal[2],_k*.9*sin(q*pi));
+    }
+}
+/// Fire vortex: four arms of flame wind through the ring band and turn with the fire; embers are drawn inwards.
+function hz_act_spiral(_ring,_age,_active,_seed) {
+    var k=hz_act_fade(_age,_active);if(k<=0)return;
+    var pal=vfx_palette(1),t=current_time/1000,r0=geo_inner(_ring)+6,r1=_ring.radius-6,v=combat_view_rect();if(r1<=r0)return;
+    var arms=4,steps=hz_act_budget(11),rot=t*150+_seed;
+    for(var arm=0;arm<arms;arm++)for(var q=0;q<steps;q++) {
+        var u=q/max(1,steps-1),rr=lerp(r1,r0,u),aa=rot+arm*360/arms+u*110,px=_ring.x+lengthdir_x(rr,aa),py=_ring.y+lengthdir_y(rr,aa);
+        if(px<v.left-12 || px>v.right+12 || py<v.top-12 || py>v.bottom+24)continue;
+        hz_act_flame(px,py,(.75+.75*sin(u*pi))*(.85+.15*sin(t*17+q)),k,pal,u>.35 && u<.65,t,u+arm*.3);
+    }
+    for(var i=0;i<hz_act_budget(26);i++) {
+        var h=vfx_hash(i,_seed+81)*.5+.5,u=frac(t*(.7+.6*h)+h),rr=lerp(r1,r0,u),aa=rot*1.3+h*360+u*200;
+        vfx_px(_ring.x+lengthdir_x(rr,aa),_ring.y+lengthdir_y(rr,aa),h>.6 ? 2 : 1,h>.5 ? pal[2] : pal[1],k*sin(u*pi));
+    }
+    draw_set_alpha(1);draw_set_color(c_white);
+}
+/// Eruption at the ignition of molten ground (magma eruption, meteor impact): a white-hot heart, a crown of tall flames
+/// in the middle of the area and glowing rocks thrown out in arcs; over after about half a second.
+function hz_act_eruption(_g,_age,_k,_t,_seed,_pal,_meteor) {
+    var dur=_meteor ? .5 : .6;if(_age>=dur)return;
+    var q=_age/dur,r=_g.radius,cx=_g.x,cy=_g.y;
+    if(_g.shape=="sector"){var arc=geo_arc(_g);cx=_g.x+lengthdir_x(r*.55,arc[0]+arc[1]*.5);cy=_g.y+lengthdir_y(r*.55,arc[0]+arc[1]*.5);r*=.5;}
+    gpu_set_blendmode(bm_add);hz_soft_glow(cx,cy-6,r*(.5+.5*q),_pal[1],_k*.5*(1-q));hz_soft_glow(cx,cy-6,r*.3,c_white,_k*.55*(1-q)*(1-q));gpu_set_blendmode(bm_normal);
+    var n=hz_act_budget(_meteor ? 7 : 11);
+    for(var i=0;i<n;i++) {
+        var h=vfx_hash(i,_seed+91)*.5+.5,a=i*360/n+h*30,d=r*(.08+.3*h)*(.4+.6*q);
+        hz_act_flame(cx+lengthdir_x(d,a),cy+lengthdir_y(d*.6,a),(1-q)*(1.1+1.3*h),_k,_pal,q<.3,_t,h);
+    }
+    var m=hz_act_budget(_meteor ? 8 : 12);
+    for(var i=0;i<m;i++) {
+        var h=vfx_hash(i,_seed+95)*.5+.5,a=i*360/m+h*40,d=r*(.15+.75*q)*(.6+.4*h),lift=sin(pi*q)*r*(.35+.4*h),x0=round(cx+lengthdir_x(d,a)),y0=round(cy+lengthdir_y(d*.6,a)-lift);
+        draw_set_alpha(_k*(1-q*.6));draw_set_color(make_color_rgb(54,32,26));draw_rectangle(x0-1,y0-1,x0+2,y0+2,false);
+        draw_set_color(h>.5 ? _pal[2] : _pal[1]);draw_rectangle(x0,y0,x0+1,y0+1,false);
+    }
+    draw_set_alpha(1);draw_set_color(c_white);
+}
+/// Fire in the dust wave of the slam: molten cracks open across the band and flames lick along its front.
+function hz_act_shock_fire(_ring,_r0,_r1,_k,_t,_seed,_v) {
+    var pal=vfx_palette(1),n=hz_act_budget(max(10,round(_r1*2*pi/26)));
+    for(var i=0;i<n;i++) {
+        var h=vfx_hash(i,_seed+57)*.5+.5,a=(i+h*.8)*360/n,ra=lerp(_r0+3,_r1-8,.15+.3*h),rb=min(_r1-3,ra+10+16*h);
+        var ax=_ring.x+lengthdir_x(ra,a),ay=_ring.y+lengthdir_y(ra,a),bx=_ring.x+lengthdir_x(rb,a+h*6-3),by=_ring.y+lengthdir_y(rb,a+h*6-3);
+        if(bx<_v.left-14 || bx>_v.right+14 || by<_v.top-14 || by>_v.bottom+20)continue;
+        vfx_pixel_line(ax,ay,bx,by,2,pal[0],_k*.8);vfx_pixel_line(ax,ay,bx,by,1,h>.5 ? pal[2] : pal[1],_k*(.6+.4*sin(_t*9+i)));
+        if(h>.3)hz_act_flame(bx,by,.35+.5*h,_k,pal,false,_t,h);
+    }
+}
+
 /// Burning ground over the exact hit shape: scorched red ground, uneven glow, a living carpet of flames that sprout,
 /// peak and die, a smaller flame fringe at the edge; breath fans glow brighter toward the mouth.
 function hz_act_fire(_g,_age,_active,_seed,_src) {
     var k=hz_act_fade(_age,_active);if(k<=0)return;
     var pal=vfx_palette(1),t=current_time/1000,v=combat_view_rect(),vg=hz_vis_g(_g),area=geo_area(vg),ign=clamp(1-_age/.12,0,1);
-    geo_fill(_g,merge_color(pal[0],c_black,.4),k*.30);
-    var band=_g.shape=="ring",n=hz_act_budget(clamp(round(area/(band ? 900 : 2000)),6,70)),hot=_age<.15,px=array_create(n,-99999),py=array_create(n,0),ps=array_create(n,0),ph=array_create(n,0);
+    geo_fill(_g,make_color_rgb(22,8,6),k*.34); // charred ground under the fire (dark, never an orange sheet)
+    var band=_g.shape=="ring",n=hz_act_budget(clamp(round(area/(band ? 620 : 1300)),8,110)),hot=_age<.15,px=array_create(n,-99999),py=array_create(n,0),ps=array_create(n,0),ph=array_create(n,0);
     for(var i=0;i<n;i++) {
         var h0=vfx_hash(i,_seed+31)*.5+.5,life=t*2.4+h0*3,cyc=floor(life),q=life-cyc;
         var pt=geo_sample(vg,vfx_hash(i*7+cyc,_seed+33)*.5+.5,vfx_hash(i*5+cyc,_seed+35)*.5+.5);
@@ -420,17 +504,21 @@ function hz_act_fire(_g,_age,_active,_seed,_src) {
         px[i]=pt.x;py[i]=pt.y;ps[i]=sin(q*pi)*(.4+.6*h0);ph[i]=h0;
     }
     gpu_set_blendmode(bm_add);
-    geo_fill(_g,pal[0],k*(.09+.03*sin(t*11+_seed)));
-    if(_src && !geo_is_checker(_g))hz_glow_radial(_g,pal[1],k*.16,0,min(vg.radius,_g.radius*.6));
+    geo_fill(_g,pal[0],k*(.05+.02*sin(t*11+_seed)));
+    if(_src && !geo_is_checker(_g))hz_glow_radial(_g,pal[1],k*.26,0,min(vg.radius,_g.radius*.7));
     if(ign>0 && area<160000)geo_fill(_g,pal[2],ign*.18);
-    for(var i=0;i<n;i++)if(px[i]>-99999)hz_soft_glow(px[i],py[i]-3,10+14*ps[i],pal[0],k*.22*ps[i]);
+    for(var i=0;i<n;i++)if(px[i]>-99999)hz_soft_glow(px[i],py[i]-4,14+22*ps[i],pal[0],k*.3*ps[i]);
     gpu_set_blendmode(bm_normal);
+    hz_act_embers(_g,vg,area,k,t,_seed,pal,v);
+    if(_src && !geo_is_checker(_g) && !band)hz_act_streaks(_g,vg,k,t,_seed,pal);
     for(var i=0;i<n;i++)if(px[i]>-99999){
         for(var c=1;c<=3;c++){var ox=vfx_hash(i*3+c,_seed+37)*7,oy=vfx_hash(i*3+c,_seed+39)*2+1,sc=ps[i]*(.45+.2*c/3)*(.8+.2*sin(t*13+c+i));if(telegraph_contains(_g,px[i]+ox,py[i]+oy))hz_act_flame(px[i]+ox,py[i]+oy,sc,k,pal,false,t,ph[i]+c*.21);}
-        hz_act_flame(px[i],py[i],min(1.15,ps[i]*1.15),k,pal,hot,t,ph[i]);
+        hz_act_flame(px[i],py[i],min(1.9,ps[i]*1.9),k,pal,hot,t,ph[i]);
     }
-    var e=(band || geo_is_checker(_g)) ? [] : hz_pre_edge_pts(_g,11),m=hz_act_budget(array_length(e));
-    for(var i=0;i<m;i++){var h=vfx_hash(i,_seed+13)*.5+.5;if(h<.4)continue;var q=frac(t*2.1+h*5);hz_act_flame(e[i][0]+(h-.5)*6,e[i][1]+vfx_hash(i,_seed+17)*3,(.15+.3*h)*(.5+.5*sin(q*pi)),k*.9,pal,false,t,h);}
+    // flame fringe along every boundary of the shape (outer and inner rim of a ring too): the edge of the danger is a
+    // wall of small flames, not a line
+    var e=geo_is_checker(_g) ? [] : hz_pre_edge_pts(_g,9),m=hz_act_budget(array_length(e));
+    for(var i=0;i<m;i++){var h=vfx_hash(i,_seed+13)*.5+.5;if(h<.22)continue;var q=frac(t*2.1+h*5);hz_act_flame(e[i][0]+(h-.5)*5,e[i][1]+vfx_hash(i,_seed+17)*2,(.3+.4*h)*(.55+.45*sin(q*pi)),k*.95,pal,false,t,h);}
     draw_set_alpha(1);draw_set_color(c_white);
 }
 /// Network of jagged cracks scattered over the area (each runs both ways from a stable start and stops at the edge);
@@ -456,9 +544,9 @@ function hz_act_magma(_g,_age,_active,_seed,_meteor) {
     var k=hz_act_fade(_age,_active);if(k<=0)return;
     var pal=vfx_palette(1),t=current_time/1000,v=combat_view_rect(),vg=hz_vis_g(_g),area=geo_area(vg),heat=clamp(1-_age/(_active+.3),0,1),ign=clamp(1-_age/(_meteor ? .16 : .12),0,1);
     if(_age>_active){geo_fill(_g,make_color_rgb(52,48,46),k*.5);return;} // cooled: grey, no glow (3a: what is safe looks safe)
-    geo_fill(_g,make_color_rgb(30,12,9),k*.62);
+    geo_fill(_g,make_color_rgb(24,10,8),k*.58);
     gpu_set_blendmode(bm_add);
-    geo_fill(_g,pal[0],k*(.10+.14*heat)*(.9+.1*sin(t*8+_seed)));
+    geo_fill(_g,pal[0],k*(.06+.10*heat)*(.9+.1*sin(t*8+_seed)));
     if(ign>0){geo_fill(_g,pal[1],ign*.12);if(!geo_is_checker(_g))hz_glow_radial(_g,pal[2],ign*.3,ign*.03,_g.radius);}
     gpu_set_blendmode(bm_normal);
     hz_crack_net(_g,1,k*(.55+.45*heat),_seed,true);
@@ -470,6 +558,7 @@ function hz_act_magma(_g,_age,_active,_seed,_meteor) {
         if(_age<.4 && h>.4){hz_act_flame(pt.x,pt.y,(1-_age/.4)*(.55+.45*h),k,pal,_age<.1,t,h);continue;}
         var s=q<.6 ? 2 : 3;draw_set_alpha(k*(.45+.55*heat)*(q<.85 ? 1 : (1-q)/.15));draw_set_color(pal[0]);draw_rectangle(x0-1,y0-1,x0+s-1,y0+s-1,false);draw_set_color(q<.4 ? pal[2] : pal[1]);draw_rectangle(x0,y0,x0+s-2,y0+s-2,false);
     }
+    if(!geo_is_checker(_g))hz_act_eruption(_g,_age,k,t,_seed,pal,_meteor);
     draw_set_alpha(1);draw_set_color(c_white);
 }
 /// Dust wave of the slam over the exact expanding ring band: a billowing wall of dust, thicker at the front, grit thrown
@@ -477,7 +566,7 @@ function hz_act_magma(_g,_age,_active,_seed,_meteor) {
 function hz_act_shock(_ring,_age,_active,_seed) {
     var k=hz_act_fade(_age,_active);if(k<=0)return;
     var r0=geo_inner(_ring),r1=_ring.radius,t=current_time/1000,v=combat_view_rect(),c0=make_color_rgb(70,56,42),c1=make_color_rgb(128,106,80),c2=make_color_rgb(172,148,112);
-    geo_fill(_ring,c0,k*.4);geo_fill(_ring,c1,k*.22);
+    geo_fill(_ring,c0,k*.3);geo_fill(_ring,c1,k*.14);hz_act_shock_fire(_ring,r0,r1,k,t,_seed,v);
     var m=hz_act_budget(max(16,round(r1*2*pi/4)));
     for(var i=0;i<m;i++) {
         var h=vfx_hash(i,_seed+51)*.5+.5,h2=vfx_hash(i,_seed+53)*.5+.5,a=(i+h*.9)*360/m,rr=lerp(r0+4,r1-3,sqrt(h2)),px=round(_ring.x+lengthdir_x(rr,a)),py=round(_ring.y+lengthdir_y(rr,a));
@@ -521,7 +610,7 @@ function hz_dragon_active(_h,_age) {
             if(_age>_h.active)return true;
             var o=_h.ring_origin,ring=hz_ring_at(_h,_age),sd=round(o.x*.37+o.y*.71); // the hit test reads the same ring
             if(k=="dragon_slam"){if(variable_struct_exists(_h,"warn_g")){var dp=vfx_palette(5);geo_fill(_h.warn_g,merge_color(dp[0],dp[1],.5),.14);}hz_act_shock(ring,_age,_h.active,sd);}
-            else hz_act_fire(ring,_age,_h.active,sd,false);
+            else {hz_act_fire(ring,_age,_h.active,sd,false);hz_act_spiral(ring,_age,_h.active,sd);}
             return true;
         }
         case "dragon_bite":case "dragon_tail":hz_act_swipe(g,_age,k=="dragon_tail",seed);return true;

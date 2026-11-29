@@ -220,7 +220,7 @@ function dragon_fx_sprite(_row,_progress,_x,_y,_radius,_angle=0,_alpha=1) {
         case 5:vfx_eruption(_x,_y,_radius,clamp((_progress-.375)/.625,0,1),true,_alpha);break;
         case 3:vfx_wind_blade(_x,_y,_radius,_angle,_alpha);break;
         case 4:vfx_void_orb(_x,_y,_radius,_alpha);break;
-        case 7:vfx_fire_bolt(_x,_y,_radius,_angle,_alpha);break;
+        case 7:vfx_void_bolt(_x,_y,_radius,_angle,_alpha);break; // void volley (the concept shows violet lances, 29.11.2026)
         case 6:vfx_vortex(_x,_y,_radius,_angle,_alpha);break;
         default:var spr=asset_get_index("spr_dragon_fx_"+string(_row));if(sprite_exists(spr))draw_sprite_ext(spr,min(7,floor(clamp(_progress,0,.999)*8)),_x,_y,_radius*2/256,_radius*2/256,_angle,c_white,_alpha);
     }
@@ -249,20 +249,66 @@ function vfx_eruption(_x,_y,_r,_q,_magma,_alpha) {
     }
     if(_magma)for(var b=0;b<6;b++){var a=b*60+15,d=_r*(.35+.25*abs(vfx_hash(b,11)));draw_set_alpha(min(1,(1.3-_q))*_alpha);draw_set_color(b mod 2 ? pal[1] : pal[0]);draw_circle(round(x0+lengthdir_x(d,a)),round(y0+lengthdir_y(d*.6,a)),2+(b mod 3),false);}
 }
-/// Wind blade bullet: a cyan crescent facing its flight with two streak lines behind it.
+/// Wind blade of the wing storm: a green crescent facing its flight, a bright leading edge, flowing stream lines that
+/// sway behind it and a few autumn leaves torn along (layers: dark body, mid stream, light core, particles).
 function vfx_wind_blade(_x,_y,_r,_dir,_alpha) {
-    var dark=make_color_rgb(52,132,124),mid=make_color_rgb(130,225,211),light=make_color_rgb(232,255,250),ro=_r*.55,n=12;
-    vfx_crescent(_x,_y,_dir-70,_dir+70,0,1,ro,ro*.45,n,0,dark,.9*_alpha);
-    vfx_crescent(_x,_y,_dir-70,_dir+70,0,1,ro,ro*.45,n,1,mid,_alpha);
-    vfx_crescent(_x,_y,_dir-70,_dir+70,0,1,ro,ro*.45,n,2,light,_alpha);
-    for(var s=-1;s<=1;s+=2){var ox=lengthdir_x(ro*.4*s,_dir+90),oy=lengthdir_y(ro*.4*s,_dir+90);vfx_pixel_line(_x+ox,_y+oy,_x+ox-lengthdir_x(_r*.9,_dir),_y+oy-lengthdir_y(_r*.9,_dir),1,mid,.6*_alpha);}
+    var dark=make_color_rgb(26,104,82),mid=make_color_rgb(92,214,158),light=make_color_rgb(226,255,236),ro=_r*.55,n=12,t=current_time/1000,ph=_x*.013+_y*.017;
+    if(vfx_quality()>0 && _r<=60)hz_soft_glow(round(_x),round(_y),ro*2.2,mid,.3*_alpha); // soft light, never a flat disc
+    vfx_crescent(_x,_y,_dir-78,_dir+78,0,1,ro,ro*.5,n,0,dark,.9*_alpha);
+    vfx_crescent(_x,_y,_dir-70,_dir+70,0,1,ro,ro*.42,n,1,mid,_alpha);
+    vfx_crescent(_x,_y,_dir-52,_dir+52,0,1,ro,ro*.2,n,2,light,_alpha);
+    // stream lines: five tapered tails that sway, the middle ones longest
+    for(var s=-2;s<=2;s++) {
+        var off=ro*.34*s,len=_r*(1.9-abs(s)*.42),px=_x+lengthdir_x(off,_dir+90),py=_y+lengthdir_y(off,_dir+90),seg=5;
+        for(var q=0;q<seg;q++) {
+            var u0=q/seg,u1=(q+1)/seg,w0=sin(t*9+ph+s*1.7+u0*5)*ro*.16*u0,w1=sin(t*9+ph+s*1.7+u1*5)*ro*.16*u1;
+            vfx_pixel_line(px-lengthdir_x(len*u0,_dir)+lengthdir_x(w0,_dir+90),py-lengthdir_y(len*u0,_dir)+lengthdir_y(w0,_dir+90),
+                px-lengthdir_x(len*u1,_dir)+lengthdir_x(w1,_dir+90),py-lengthdir_y(len*u1,_dir)+lengthdir_y(w1,_dir+90),abs(s)==2 ? 1 : 2,q<2 ? light : (q<4 ? mid : dark),(1-u0)*(abs(s)==2 ? .55 : .85)*_alpha);
+        }
+    }
+    // leaves and glints carried in the stream
+    for(var i=0;i<4;i++) {
+        var u=frac(t*1.6+i*.27+ph),d=_r*(.4+1.5*u),side=sin(t*7+i*2.1+ph)*ro*.5;
+        vfx_px(_x-lengthdir_x(d,_dir)+lengthdir_x(side,_dir+90),_y-lengthdir_y(d,_dir)+lengthdir_y(side,_dir+90),2,i mod 2 ? make_color_rgb(236,158,62) : make_color_rgb(255,238,160),(1-u)*_alpha);
+    }
 }
-/// Void bullet: a dark violet pixel orb with a bright rim and two pixels circling it.
+/// Void orb: a dark halo, three spiral arms of violet light turning into a black heart, a magenta core that pulses to
+/// white and sparks circling it (layers: halo, arms, body, core, particles).
 function vfx_void_orb(_x,_y,_r,_alpha) {
-    var pal=vfx_palette(4),x0=round(_x),y0=round(_y),r=max(3,round(_r*.55)),a=current_time*.4;
-    if(vfx_quality()>0)vfx_glow_disc(x0,y0,r*1.7,pal[1],.2*_alpha);
-    draw_set_alpha(_alpha);draw_set_color(pal[1]);draw_circle(x0,y0,r,false);draw_set_color(make_color_rgb(28,10,46));draw_circle(x0,y0,max(1,r-2),false);
-    for(var i=0;i<2;i++)vfx_px(x0+lengthdir_x(r+3,a+i*180)-1,y0+lengthdir_y(r+3,a+i*180)-1,2,pal[2],_alpha);
+    var pal=vfx_palette(4),x0=round(_x),y0=round(_y),r=max(3,round(_r*.55)),t=current_time/1000,ph=_x*.011+_y*.019,rot=t*260+ph*40;
+    hz_soft_glow(x0,y0,r*2.4,make_color_rgb(14,4,26),.6*_alpha);
+    if(vfx_quality()>0)hz_soft_glow(x0,y0,r*3,pal[1],.34*_alpha);
+    // spiral arms: pixels on three arms that wind inwards, brighter toward the heart
+    for(var arm=0;arm<3;arm++)for(var q=0;q<7;q++) {
+        var u=q/6,rr=r*(1.75-1.15*u),aa=rot+arm*120+u*150;
+        vfx_px(x0+lengthdir_x(rr,aa)-1,y0+lengthdir_y(rr,aa)-1,u>.5 ? 3 : 2,u>.7 ? pal[2] : pal[1],(.55+.45*u)*_alpha);
+    }
+    draw_set_alpha(_alpha);draw_set_color(pal[1]);draw_circle(x0,y0,r,false);
+    draw_set_color(make_color_rgb(20,6,36));draw_circle(x0,y0,max(1,r-2),false);
+    var pulse=.5+.5*sin(t*11+ph);
+    draw_set_color(make_color_rgb(255,96,236));draw_circle(x0,y0,max(1,r*(.42+.12*pulse)),false);
+    draw_set_color(c_white);draw_circle(x0,y0,max(1,r*(.16+.1*pulse)),false);
+    for(var i=0;i<3;i++)vfx_px(x0+lengthdir_x(r+4,-rot*1.4+i*120)-1,y0+lengthdir_y(r+4,-rot*1.4+i*120)-1,2,pal[2],_alpha);
+    draw_set_alpha(1);draw_set_color(c_white);
+}
+/// Bolt of the void volley: a long violet lance along its flight with a dark sheath, a magenta core line, a white tip
+/// and torn wisps trailing off it (layers: sheath, body, core, particles).
+function vfx_void_bolt(_x,_y,_r,_dir,_alpha) {
+    var pal=vfx_palette(4),t=current_time/1000,ph=_x*.015+_y*.012,len=_r*3.4,w=max(3,_r*.5);
+    var hx=_x+lengthdir_x(_r*.7,_dir),hy=_y+lengthdir_y(_r*.7,_dir),tx=_x-lengthdir_x(len,_dir),ty=_y-lengthdir_y(len,_dir);
+    var nx=lengthdir_x(1,_dir+90),ny=lengthdir_y(1,_dir+90);
+    if(vfx_quality()>0)hz_soft_glow(round(_x),round(_y),_r*2.2,pal[1],.3*_alpha);
+    draw_set_alpha(.5*_alpha);draw_set_color(make_color_rgb(18,6,34));draw_triangle(hx,hy,_x+nx*w*1.5,_y+ny*w*1.5,tx,ty,false);draw_triangle(hx,hy,_x-nx*w*1.5,_y-ny*w*1.5,tx,ty,false);
+    draw_set_alpha(.95*_alpha);draw_set_color(pal[0]);draw_triangle(hx,hy,_x+nx*w,_y+ny*w,tx,ty,false);draw_triangle(hx,hy,_x-nx*w,_y-ny*w,tx,ty,false);
+    draw_set_color(pal[1]);draw_triangle(hx,hy,_x+nx*w*.55,_y+ny*w*.55,lerp(_x,tx,.7),lerp(_y,ty,.7),false);draw_triangle(hx,hy,_x-nx*w*.55,_y-ny*w*.55,lerp(_x,tx,.7),lerp(_y,ty,.7),false);
+    vfx_pixel_line(hx,hy,lerp(_x,tx,.45),lerp(_y,ty,.45),2,make_color_rgb(255,120,240),_alpha);
+    vfx_px(hx-1,hy-1,3,c_white,_alpha);
+    // wisps tearing off the tail
+    for(var i=0;i<5;i++) {
+        var u=frac(t*2.2+i*.21+ph),d=len*(.25+.75*u),side=sin(t*10+i*2.4+ph)*w*(.6+1.4*u);
+        vfx_px(_x-lengthdir_x(d,_dir)+nx*side,_y-lengthdir_y(d,_dir)+ny*side,2,i mod 2 ? pal[1] : pal[2],(1-u)*.9*_alpha);
+    }
+    draw_set_alpha(1);draw_set_color(c_white);
 }
 /// Fire volley bullet: a bright head with a short flame trail.
 function vfx_fire_bolt(_x,_y,_r,_dir,_alpha) {

@@ -145,7 +145,7 @@ function bv2_hazards_draw(_pass=0) {
         if(h.active<=0)continue; // announcement only (marker)
         // strong active phase (order 28.11.): base under and finish over the picture of the attack, on the geometry that
         // hits right now (expanding rings: hz_ring_at). Beams carry their own strong picture; plain hazards opt out.
-        var beam=g.shape=="line" && h.active>=.35,pw=!beam && !(variable_struct_exists(h,"plain") && h.plain) && h.kind!="mini_charge";
+        var beam=g.shape=="line" && h.active>=.35,pw=!beam && !(variable_struct_exists(h,"plain") && h.plain) && h.kind!="mini_charge" && string_pos("dragon_",h.kind)!=1; // the dragon's attacks carry their own picture: no flat base, no outline (29.11.2026)
         var pg=(pw && variable_struct_exists(h,"ring_fn")) ? hz_ring_at(h,min(age,h.active)) : g,psd=i*7+round(g.x*.37+g.y*.71);
         if(pw)hz_power_under(pg,el,age,h.active,psd);
         if(hz_look_active(h,age,col)){if(pw)hz_power_over(pg,el,age,h.active,psd);draw_set_alpha(1);continue;}
