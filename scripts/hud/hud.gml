@@ -27,15 +27,37 @@ function hud_radial(_x,_y,_size,_remaining) {
     }
     draw_set_alpha(1); draw_set_color(c_white);
 }
-/// Ability slots (order 28.11.): one row in the middle of the bottom edge, the active group left, the passive group
-/// right, a small margin above the experience bar. No labels: the gap between the groups and the cooldown wipe of the
-/// active icons tell them apart. In a narrow window the row moves left so that it stays clear of the life display.
+/// Ability slots (user order 29.11.2026): the three passives in a row above the three actives, a little larger,
+/// centred above the experience bar. x0..x1 / y0..y1 is the whole block.
 function hud_layout() {
     var w=display_get_gui_width(),h=display_get_gui_height();
-    var na=spell_slot_limit(true),np=spell_slot_limit(false),gap=5,group_gap=14,size=min(36,floor((w-36)/12));
-    var total=(na+np)*size+max(0,na+np-2)*gap+group_gap;
-    var x0=max(12,min(round((w-total)/2),hud_health_rect().x0-34-total));
-    return {size:size,gap:gap,active_x:x0,passive_x:x0+na*(size+gap)-gap+group_gap,y:h-18-size,x0:x0,x1:x0+total,y1:h-18};
+    var na=spell_slot_limit(true),np=spell_slot_limit(false),cols=max(na,np),gap=6,row_gap=6,size=min(44,floor((w-36)/max(8,cols*1.4)));
+    var total=cols*size+(cols-1)*gap,x0=round((w-total)/2),yy=h-18-size;
+    return {size:size,gap:gap,active_x:x0+round((cols-na)*(size+gap)/2),passive_x:x0+round((cols-np)*(size+gap)/2),y:yy,passive_y:yy-row_gap-size,
+        x0:x0,x1:x0+total,y0:yy-row_gap-size,y1:h-18};
+}
+/// Auto-hit sequence above the slots: one pip per unlocked hit, the current one bright; gold while 4-5-6 repeat, a red
+/// blink when damage has just broken the flow (large talent nodes, talents.gml).
+function hud_combo_draw(_ui) {
+    if(spell_legacy() || !instance_exists(ObjectPlayer))return;
+    var pl=ObjectPlayer,n=weapon_hits_unlocked();if(n<=1)return;
+    var k=variable_instance_exists(pl,"weapon_seq") ? pl.weapon_seq : 0,cx=(_ui.x0+_ui.x1)/2,yy=_ui.y0-9,flow=n>=6 && k>=4;
+    var broken=variable_instance_exists(pl,"weapon_seq_broken") && global.round_seconds-pl.weapon_seq_broken<.8;
+    for(var i=1;i<=n;i++) {
+        var xx=round(cx+(i-(n+1)/2)*12),col=i==k ? (flow ? make_color_rgb(255,214,120) : c_white) : (i<k ? make_color_rgb(150,160,170) : make_color_rgb(60,66,76));
+        if(broken)col=merge_color(col,make_color_rgb(230,70,70),.7);
+        draw_set_color(make_color_rgb(10,14,22));draw_rectangle(xx-5,yy-3,xx+4,yy+3,false);
+        draw_set_color(col);draw_rectangle(xx-4,yy-2,xx+3,yy+2,false);
+    }
+    draw_set_color(c_white);
+}
+/// Small badge while a test helper of the options tab is on (never part of a normal run).
+function hud_cheat_draw() {
+    var c=dev_cheats();if(!c.god && !c.oneshot && c.points<=0)return;
+    var text="TEST:"+(c.god ? " unverwundbar" : "")+(c.oneshot ? " ein-Treffer" : "")+(c.points>0 ? " +"+string(c.points)+" Punkte" : "");
+    draw_set_halign(fa_left);draw_set_valign(fa_top);
+    draw_set_alpha(.7);draw_set_color(c_black);draw_rectangle(10,56,18+string_width(text)*.8,74,false);
+    draw_set_alpha(1);draw_set_color(make_color_rgb(255,170,120));draw_text_transformed(14,58,text,.8,.8,0);draw_set_color(c_white);
 }
 /// Rectangle of the permanent life display (order 28.11.): bottom right, left of the minimap, above the elemental
 /// counters; without the minimap it moves to the right edge.
@@ -92,7 +114,7 @@ function hud_draw() {
     var slots_a=spell_slot_limit(true),slots_p=spell_slot_limit(false);
     for(var group=0;group<2;group++) for(var i=0;i<(group==0 ? slots_a : slots_p);i++) {
         var list=group==0 ? global.active_spells : global.passive_spells;
-        var xx=(group==0 ? ui.active_x : ui.passive_x)+i*(ui.size+ui.gap),yy=ui.y;
+        var xx=(group==0 ? ui.active_x : ui.passive_x)+i*(ui.size+ui.gap),yy=group==0 ? ui.y : ui.passive_y;
         spell_ui_panel(xx,yy,ui.size,ui.size,false);
         if(i>=array_length(list)) continue;
         var entry=list[i],sid=name_to_spell_id(entry.name);
@@ -110,8 +132,9 @@ function hud_draw() {
         if(point_in_rectangle(device_mouse_x_to_gui(0),device_mouse_y_to_gui(0),xx,yy,xx+ui.size,yy+ui.size)) hovered=entry;
     }
     boss_hud_draw(12,34,w-24);
+    hud_combo_draw(ui);hud_cheat_draw();
     talent_hud_draw();element_hud_draw();hud_health_draw();
     hud_minimap();
-    if(is_struct(hovered)) spell_tooltip(name_to_spell_id(hovered.name),hovered.level,12,94,min(420,w-24),ui.y-12,false);
+    if(is_struct(hovered)) spell_tooltip(name_to_spell_id(hovered.name),hovered.level,12,94,min(420,w-24),ui.y0-12,false);
     draw_set_alpha(1); draw_set_color(c_white); draw_set_halign(fa_left); draw_set_valign(fa_top);
 }

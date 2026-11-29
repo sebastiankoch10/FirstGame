@@ -6,9 +6,10 @@ function equipment_config() {
         ilvl_minutes:2.5,rarity_mult:[1,1.1,1.22,1.38],rarity_stats:[1,2,3,4]};
     return cfg;
 }
-function equipment_slots() {static s=["weapon","head","chest","hands","feet","trinket"];return s;}
+/// Seven slots since 29.11.2026 (user decision: the ring of the menu drafts). New, untested values for the ring.
+function equipment_slots() {static s=["weapon","head","chest","hands","feet","trinket","ring"];return s;}
 function equipment_slot_label(_slot) {
-    switch(_slot){case "weapon":return "Waffe";case "head":return "Kopf";case "chest":return "Brust";case "hands":return "Haende";case "feet":return "Fuesse";default:return "Talisman";}
+    switch(_slot){case "weapon":return "Waffe";case "head":return "Kopf";case "chest":return "Brust";case "hands":return "Haende";case "feet":return "Fuesse";case "ring":return "Ring";default:return "Talisman";}
 }
 function equipment_rarity_name(_r) {static n=["Gewoehnlich","Magisch","Selten","Episch"];return n[clamp(_r,0,3)];}
 function equipment_rarity_color(_r) {
@@ -41,6 +42,7 @@ function equipment_slot_pool(_slot) {
         case "chest":return ["armor","max_hp","dr","regen"];
         case "hands":return ["armor","haste","crit","power"];
         case "feet":return ["armor","move_pct","dodge_cd","pickup"];
+        case "ring":return ["crit","haste","cdr_pct","elem_pct","power","move_pct"];
         default:return ["regen","power","area_pct","elem_pct","pickup","max_hp"];
     }
 }
@@ -55,7 +57,8 @@ function equipment_base_name(_slot,_tier) {
         case "chest":var n5=["Lederwams","Kettenhemd","Plattenpanzer","Schuppenpanzer"];return n5[t];
         case "hands":var n6=["Lederhandschuhe","Eisenhandschuhe","Runenhandschuhe","Klauenhandschuhe"];return n6[t];
         case "feet":var n7=["Lederstiefel","Wanderstiefel","Runenstiefel","Schattentreter"];return n7[t];
-        default:var n8=["Knochenamulett","Silberring","Mondtalisman","Phoenixamulett"];return n8[t];
+        case "ring":var n9=["Kupferring","Silberring","Mondring","Drachenring"];return n9[t];
+        default:var n8=["Knochenamulett","Silberamulett","Mondtalisman","Phoenixamulett"];return n8[t];
     }
 }
 function equipment_suffix(_stat) {
@@ -64,11 +67,11 @@ function equipment_suffix(_stat) {
         case "dr":return " des Bollwerks";case "area_pct":return " der Weite";case "elem_pct":return " der Elemente";case "pickup":return " des Sammlers";
         case "dodge_cd":return " der Gewandtheit";default:return " der Klinge";}
 }
-/// Icon frame in spr_eq_icons: 0 sword, 1 staff, 2 bow, 3 head, 4 chest, 5 hands, 6 feet, 7 trinket.
+/// Icon frame in spr_eq_icons: 0 sword, 1 staff, 2 bow, 3 head, 4 chest, 5 hands, 6 feet, 7 trinket, 8 ring.
 function equipment_icon_frame(_slot) {
     if(_slot=="weapon"){var cls=variable_global_exists("selected_character") ? global.selected_character : "Sword";return cls=="Mage" ? 1 : (cls=="Ranger" ? 2 : 0);}
-    var order=["head","chest","hands","feet","trinket"];
-    for(var i=0;i<5;i++)if(order[i]==_slot)return 3+i;
+    var order=["head","chest","hands","feet","trinket","ring"];
+    for(var i=0;i<6;i++)if(order[i]==_slot)return 3+i;
     return 7;
 }
 /// Deterministic item generation from the run's own RNG stream (independent of particles/boss choice).
@@ -243,32 +246,22 @@ function equipment_panel_geometry(_L) {
     var bag_cell=min(64,(_L.bag_w-36-5*8)/6),bx0=_L.bag_x+18;
     return {cell:cell,x0:x0,y0:y0,bag_cell:bag_cell,bx0:bx0,bag_y:_L.ay+56};
 }
-function equipment_slot_rect(_G,_i) {var col=_i mod 3,row=_i div 3;return {x:_G.x0+col*(_G.cell+16),y:_G.y0+row*(_G.cell+30),w:_G.cell,h:_G.cell};}
+function equipment_slot_rect(_G,_i) {var col=_i==6 ? 1 : _i mod 3,row=_i div 3;return {x:_G.x0+col*(_G.cell+16),y:_G.y0+row*(_G.cell+30),w:_G.cell,h:_G.cell};} // the ring sits alone in the middle of the third row
 function equipment_bag_rect(_G,_i) {var col=_i mod 6,row=_i div 6;return {x:_G.bx0+col*(_G.bag_cell+8),y:_G.bag_y+row*(_G.bag_cell+8),w:_G.bag_cell,h:_G.bag_cell};}
 function equipment_menu_step(_L,_mx,_my) {
     var G=equipment_panel_geometry(_L);global.equipment_hover=-1;
-    for(var i=0;i<6;i++){var r=equipment_slot_rect(G,i);if(point_in_rectangle(_mx,_my,r.x,r.y,r.x+r.w,r.y+r.h))global.equipment_hover=i;}
+    for(var i=0;i<array_length(equipment_slots());i++){var r=equipment_slot_rect(G,i);if(point_in_rectangle(_mx,_my,r.x,r.y,r.x+r.w,r.y+r.h))global.equipment_hover=i;}
     for(var i=0;i<equipment_config().backpack_size;i++){var r=equipment_bag_rect(G,i);if(point_in_rectangle(_mx,_my,r.x,r.y,r.x+r.w,r.y+r.h))global.equipment_hover=100+i;}
     equipment_input(_mx,_my); // drag and drop, click, right click (scripts/equipment_ui)
 }
-/// Tier of an item's look and icon: 0..3 from the item level (same rule as equipment_base_name).
+/// Tier of an item (0..3 from the item level, same rule as equipment_base_name).
 function equipment_item_tier(_item) {
     if (variable_struct_exists(_item, "tier")) return clamp(_item.tier, 0, 3);
     return clamp(floor((_item.ilvl - 1) / 4), 0, 3);
 }
-/// Item icon: per-class, per-tier icon (spr_item_icons_<actor>, frame slot*4+tier; rendered in 2026-11 from the
-/// equipment pieces of the earlier figures);
-/// talismans and missing art fall back to the slot icons in spr_eq_icons.
-function equipment_item_icon(_item) {
-    var order=["weapon","head","chest","hands","feet"],si=-1;
-    for(var i=0;i<5;i++)if(order[i]==_item.slot)si=i;
-    if(si>=0) {
-        var cls=variable_global_exists("selected_character") ? global.selected_character : "Sword";
-        var spr=asset_get_index("spr_item_icons_"+player_actor(cls));
-        if(sprite_exists(spr))return {spr:spr,frame:si*4+equipment_item_tier(_item)};
-    }
-    return {spr:asset_get_index("spr_eq_icons"),frame:equipment_icon_frame(_item.slot)};
-}
+/// Item picture: the slot icon in spr_eq_icons. (The per-class pictures cut from the old figures' gear are gone,
+/// user order 29.11.2026; the rarity shows in the frame colour.)
+function equipment_item_icon(_item) {return {spr:asset_get_index("spr_eq_icons"),frame:equipment_icon_frame(_item.slot)};}
 function equipment_icon_draw(_item,_x,_y,_size,_alpha=1) {
     var ic=equipment_item_icon(_item),spr=ic.spr;
     if(sprite_exists(spr))draw_sprite_stretched_ext(spr,ic.frame,_x,_y,_size,_size,c_white,_alpha);
@@ -280,7 +273,7 @@ function equipment_tooltip_draw(_L) {equipment_drag_draw(_L);equipment_tooltips_
 function equipment_player_aura_draw(_pl) {
     if(!variable_global_exists("equipment"))return;
     var s=equipment_slots(),best=-1,pieces=0;
-    for(var i=0;i<6;i++){var it=global.equipment[$ s[i]];if(is_struct(it)){pieces++;best=max(best,it.rarity);}}
+    for(var i=0;i<array_length(s);i++){var it=global.equipment[$ s[i]];if(is_struct(it)){pieces++;best=max(best,it.rarity);}}
     if(pieces==0)return;
     var col=equipment_rarity_color(best),t=current_time/1000,pulse=.5+.5*sin(t*2.2),lift=_pl.jump_height;
     gpu_set_blendmode(bm_add);draw_set_color(col);

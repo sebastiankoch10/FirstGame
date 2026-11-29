@@ -217,7 +217,7 @@ function mv3_equipment_draw(_L) {
         var keys=variable_struct_get_names(item.stats);
         if(array_length(keys)>0)mv3_text(bx+60,E.ay+44,equipment_stat_text(keys[0],item.stats[$ keys[0]]),mv3_col("ivory"),.82);
     } else mv3_text(bx+12,E.ay+38,"Kein Gegenstand gewaehlt",mv3_col("ivory_dark"),.85);
-    for(var i=0;i<6;i++) {
+    for(var i=0;i<array_length(s);i++) {
         var r=equipment_slot_rect(G,i),it=global.equipment[$ s[i]];
         mv3_slot_cell(r,it,global.equipment_hover==i);
         mv3_text(r.x+r.w/2,r.y+r.h+3,equipment_slot_label(s[i]),mv3_col("ink"),.82,fa_center);
@@ -255,29 +255,15 @@ function mv3_spell_geometry(_L) {
     return {hw:hw,lx:lx,lw:lw,dx:dx,dw:_L.ax+_L.aw-dx,row:34,cry:_L.ay+136,crw:0};
 }
 function mv3_spell_row_rect(_S,_L,_k) {var g=_k>=spell_slot_limit(true) ? 1 : 0,i=g==1 ? _k-spell_slot_limit(true) : _k;return {x:_S.lx+14,y:_L.ay+48+g*(spell_slot_limit(true)*_S.row+52)+i*_S.row,w:_S.lw-28,h:_S.row-4};}
-/// Element crystals of the specialisation: the elements with an effect, then one grey crystal for the rest.
-function mv3_spell_crystals() {return [0,1,2,-1];}
-function mv3_crystal_rect(_S,_L,_i) {var n=array_length(mv3_spell_crystals()),cw=min(110,(_S.dw-40-(n-1)*10)/n);return {x:_S.dx+20+_i*(cw+10),y:_L.ay+136,w:cw,h:96};}
 function mv3_spells_step(_L,_mx,_my) {
-    var S=mv3_spell_geometry(_L),rows=mv3_spell_rows(),click=mouse_check_button_pressed(mb_left);
-    if(!variable_global_exists("mv3_spell_el"))global.mv3_spell_el=0;
-    if(!variable_global_exists("mv3_spell_hover_el"))global.mv3_spell_hover_el=-2;
-    global.mv3_spell_hover_el=-2;
-    for(var k=0;k<array_length(rows);k++){var r=mv3_spell_row_rect(S,_L,k);if(click && point_in_rectangle(_mx,_my,r.x,r.y,r.x+r.w,r.y+r.h)){global.mv3_spell_sel=k;fg_sfx("ui_click");}}
-    var cr=mv3_spell_crystals();
-    for(var i=0;i<array_length(cr);i++){var r=mv3_crystal_rect(S,_L,i);if(point_in_rectangle(_mx,_my,r.x,r.y,r.x+r.w,r.y+r.h)){global.mv3_spell_hover_el=cr[i];if(click && cr[i]>=0){global.mv3_spell_el=cr[i];fg_sfx("ui_click");}}}
-    var b=mv3_spell_button_rect(S,_L),sel=mv3_spell_selected();
-    if(click && is_struct(sel.entry) && point_in_rectangle(_mx,_my,b.x,b.y,b.x+b.w,b.y+b.h)) {
-        var sid=sel.entry.id,el=global.mv3_spell_el;
-        if(spell_spec_active(sid)==el)spell_spec_set_active(sid,-1);
-        else if(spell_spec_owned(sid,el))spell_spec_set_active(sid,el);
-        else if(!spell_spec_buy(sid,el))fg_sfx("ui_back");
-    }
+    var S=mv3_spell_geometry(_L),rows=mv3_spell_rows();mv3_spell_selected();
+    if(!mouse_check_button_pressed(mb_left))return;
+    for(var k=0;k<array_length(rows);k++){var r=mv3_spell_row_rect(S,_L,k);if(point_in_rectangle(_mx,_my,r.x,r.y,r.x+r.w,r.y+r.h) && global.mv3_spell_sel!=k){global.mv3_spell_sel=k;fg_sfx("ui_click");}}
 }
-function mv3_spell_button_rect(_S,_L) {return {x:_S.dx+_S.dw-230,y:_L.ay+_L.ah-56,w:210,h:38};}
+/// Spells tab: the three active and three passive slots and the details of the chosen one. Spells take no element
+/// (user decision 29.11.2026: element versions belong to the auto hits of the large talent nodes only).
 function mv3_spells_draw(_L) {
     var S=mv3_spell_geometry(_L),rows=mv3_spell_rows(),sel=mv3_spell_selected();
-    if(!variable_global_exists("mv3_spell_el"))global.mv3_spell_el=0;
     mv3_hero_card(_L.ax,_L.ay,S.hw,_L.ah);
     mv3_card(S.lx,_L.ay,S.lw,_L.ah);
     for(var g=0;g<2;g++)mv3_ribbon(S.lx+12,_L.ay+14+g*(spell_slot_limit(true)*S.row+52),S.lw-24,g==0 ? "Aktive Zauber" : "Passive Zauber",24);
@@ -287,64 +273,31 @@ function mv3_spells_draw(_L) {
         else if(mv3_hover(r.x,r.y,r.w,r.h))mv3_rect(r.x,r.y,r.w,r.h,make_color_rgb(226,214,184));
         if(!is_struct(e)){mv3_text(r.x+40,r.y+8,"- frei -",on ? mv3_col("ivory") : mv3_col("ink_soft"),.9);continue;}
         spell_ui_icon(e.id,r.x+4,r.y+2,26);
-        var el=spell_spec_active(e.id);if(el>=0){draw_set_color(element_color(el,1));draw_circle(r.x+27,r.y+24,4,false);}
         mv3_text(r.x+38,r.y+3,spell_title(e.id),on ? c_white : mv3_col("ink"),.88);
         for(var p=0;p<9;p++){draw_set_color(p<e.level ? (on ? mv3_col("gold_light") : mv3_col("blue")) : make_color_rgb(190,182,160));draw_circle(r.x+42+p*9,r.y+23,2.5,false);}
     }
     // detail
     mv3_card(S.dx,_L.ay,S.dw,_L.ah);
     var e=sel.entry;
-    if(!is_struct(e)){draw_set_color(mv3_col("ink_soft"));draw_text_ext(S.dx+24,_L.ay+40,"Dieser Platz ist noch frei. Zauber kommen ueber Stufenaufstiege und Truhen.",20,S.dw-48);return;}
-    var sid=e.id;
+    if(!is_struct(e)){draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink_soft"));draw_text_ext(S.dx+24,_L.ay+40,"Dieser Platz ist noch frei. Zauber kommen ueber Stufenaufstiege und Truhen.",20,S.dw-48);return;}
+    var sid=e.id,d=GetSpellData(sid),lv=clamp(e.level,1,9);
     mv3_rect(S.dx+20,_L.ay+18,58,58,make_color_rgb(250,244,228));mv3_line_rect(S.dx+20,_L.ay+18,58,58,mv3_col("gold"));spell_ui_icon(sid,S.dx+25,_L.ay+23,48);
     mv3_text(S.dx+92,_L.ay+20,spell_title(sid),mv3_col("ink"),1.35);
-    mv3_text(S.dx+92,_L.ay+52,"Stufe "+string(e.level),mv3_col("ink"),1);
-    for(var p=0;p<9;p++){draw_set_color(p<e.level ? mv3_col("blue") : make_color_rgb(190,182,160));draw_circle(S.dx+170+p*16,_L.ay+60,5,false);}
+    mv3_text(S.dx+92,_L.ay+52,(sel.group==0 ? "Aktiv" : "Passiv")+"  |  Stufe "+string(lv)+" / 9",mv3_col("ink"),.95);
+    for(var p=0;p<9;p++){draw_set_color(p<lv ? mv3_col("blue") : make_color_rgb(190,182,160));draw_circle(S.dx+S.dw-170+p*16,_L.ay+60,5,false);}
     draw_set_color(mv3_col("ink_soft"));draw_line(S.dx+20,_L.ay+88,S.dx+S.dw-20,_L.ay+88);
-    mv3_ribbon(S.dx+20,_L.ay+98,min(320,S.dw-40),"Elementare Spezialisierung",26);
-    var cr=mv3_spell_crystals();
-    for(var i=0;i<array_length(cr);i++) {
-        var r=mv3_crystal_rect(S,_L,i),el=cr[i],seen=el>=0 && element_state().seen[el],chosen=el>=0 && el==global.mv3_spell_el;
-        var owned=el>=0 && spell_spec_owned(sid,el),active=el>=0 && spell_spec_active(sid)==el;
-        mv3_rect(r.x,r.y,r.w,r.h,chosen ? make_color_rgb(252,236,180) : make_color_rgb(246,240,224));
-        mv3_line_rect(r.x,r.y,r.w,r.h,chosen ? mv3_col("gold") : mv3_col("ivory_dark"));if(chosen)mv3_line_rect(r.x+1,r.y+1,r.w-2,r.h-2,mv3_col("gold_light"));
-        var cx=r.x+r.w/2,cy=r.y+34,col=seen ? element_color(el,1) : make_color_rgb(150,150,156);
-        if(active){draw_set_alpha(.4+.2*sin(current_time/160));draw_set_color(col);draw_circle(cx,cy,26,false);draw_set_alpha(1);}
-        mv3_crystal(cx,cy,18,col);
-        mv3_text(cx,r.y+r.h-26,seen ? string_upper(element_name(el)) : "?",mv3_col("ink"),1,fa_center);
-        if(owned){draw_set_color(mv3_col("green"));draw_circle(r.x+r.w-12,r.y+12,6,false);draw_set_color(c_white);draw_line_width(r.x+r.w-15,r.y+12,r.x+r.w-12,r.y+15,2);draw_line_width(r.x+r.w-12,r.y+15,r.x+r.w-8,r.y+8,2);}
-    }
-    // spell values of the run
-    var stt=run_stats_get(sid),vx=S.dx+S.dw-170,vy=_L.ay+250;
+    var tw=S.dw-260,yy=_L.ay+100;
+    draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink"));
+    if(is_struct(d)){draw_text_ext_transformed(S.dx+20,yy,d.desc,18,tw/.95,.95,.95,0);yy+=string_height_ext(d.desc,18,tw/.95)*.95+14;}
+    mv3_ribbon(S.dx+20,yy,min(220,tw),"Werte",22);yy+=30;
+    var vt=spell_values_text(sid,lv);draw_set_color(mv3_col("ink"));draw_text_ext_transformed(S.dx+20,yy,vt,19,tw/.92,.92,.92,0);yy+=string_height_ext(vt,19,tw/.92)*.92+14;
+    if(lv<9 && yy<_L.ay+_L.ah-70){mv3_ribbon(S.dx+20,yy,min(220,tw),"Naechste Stufe",22);yy+=30;draw_set_color(mv3_col("ink"));draw_text_ext_transformed(S.dx+20,yy,spell_upgrade_v2(sid,lv),19,tw/.92,.92,.92,0);}
+    // this run
+    var stt=run_stats_get(sid),vx=S.dx+S.dw-220,vy=_L.ay+100;
+    mv3_rect(vx,vy,200,138,make_color_rgb(246,240,224));mv3_line_rect(vx,vy,200,138,mv3_col("gold"));
+    mv3_ribbon(vx+6,vy-10,188,"In diesem Lauf",20);
     var vals=[["Schaden",stt.damage],["Heilung",stt.healing],["Ausloesungen",stt.casts],["Treffer",stt.hits]];
-    for(var i=0;i<4;i++){mv3_text(vx,vy+i*24,vals[i][0],mv3_col("ink_soft"),.88);mv3_text(vx+150,vy+i*24,mv3_number(vals[i][1]),mv3_col("ink"),.88,fa_right);}
-    // preview of the chosen element
-    var el=global.mv3_spell_el,hov=global.mv3_spell_hover_el;if(hov>=-1)el=hov;
-    var bx=S.dx+20,by=_L.ay+250,bw=S.dw-220;
-    mv3_rect(bx,by,bw,118,mv3_col("navy_dark"));mv3_line_rect(bx,by,bw,118,mv3_col("gold"));
-    if(el<0 || !element_state().seen[el]) {
-        mv3_text(bx+14,by+12,"Unbekanntes Element",mv3_col("gold_light"),1);
-        mv3_text(bx+14,by+40,"Ein noch nicht gefundenes Element bleibt verborgen.",mv3_col("ivory"),.85);
-    } else {
-        var eff=spell_spec_effect(el),stock=element_stock(el);
-        mv3_text(bx+14,by+10,"Wirkungsvorschau: "+element_name(el),mv3_col("gold_light"),1);
-        draw_set_color(mv3_col("ivory"));draw_text_ext_transformed(bx+14,by+36,is_struct(eff) ? eff.desc : "Fuer dieses Element gibt es noch keine Wirkung.",18,(bw-28)/.85,.85,.85,0);
-        if(!spell_spec_owned(sid,el)) {
-            mv3_text(bx+14,by+80,"Kosten: "+string(SPELL_SPEC_COST)+"   Verfuegbar: "+string(floor(stock)),mv3_col("ivory"),.85);
-            if(stock<SPELL_SPEC_COST)mv3_text(bx+14,by+98,"Fehlend: "+string(ceil(SPELL_SPEC_COST-stock))+" "+element_name(el)+"-Partikel",make_color_rgb(255,120,110),.85);
-        } else mv3_text(bx+14,by+84,spell_spec_active(sid)==el ? "Aktiv" : "Erlernt, nicht aktiv",make_color_rgb(150,226,150),.9);
-    }
-    // particles and the action
-    var pel=max(0,global.mv3_spell_el),pb={x:S.dx+20,y:_L.ay+_L.ah-56,w:S.dw-270,h:38};
-    mv3_rect(pb.x,pb.y,pb.w,pb.h,make_color_rgb(246,240,224));mv3_line_rect(pb.x,pb.y,pb.w,pb.h,mv3_col("ivory_dark"));
-    mv3_crystal(pb.x+20,pb.y+19,9,element_state().seen[pel] ? element_color(pel,1) : make_color_rgb(150,150,156));
-    mv3_text(pb.x+38,pb.y+11,(element_state().seen[pel] ? element_name(pel) : "?")+"-Partikel:  "+string(floor(element_stock(pel)))+" / "+string(SPELL_SPEC_COST),mv3_col("ink"),.9);
-    var b=mv3_spell_button_rect(S,_L),label="Spezialisieren",state=0,reason=spell_spec_block_reason(sid,global.mv3_spell_el);
-    if(spell_spec_active(sid)==global.mv3_spell_el){label="Aktiv";state=2;}
-    else if(spell_spec_owned(sid,global.mv3_spell_el)){label="Aktivieren";state=mv3_hover(b.x,b.y,b.w,b.h) ? 1 : 0;}
-    else state=reason=="" ? 2 : 3;
-    mv3_button(b.x,b.y,b.w,b.h,label,state);
-    if(reason!="" && state==3)mv3_text(b.x+b.w,b.y-20,reason,mv3_col("red"),.75,fa_right);
+    for(var i=0;i<4;i++){mv3_text(vx+14,vy+26+i*26,vals[i][0],mv3_col("ink_soft"),.88);mv3_text(vx+186,vy+26+i*26,mv3_number(vals[i][1]),mv3_col("ink"),.88,fa_right);}
 }
 function mv3_crystal(_x,_y,_r,_col) {
     var d=merge_color(_col,c_black,.35),l=merge_color(_col,c_white,.5);
@@ -359,7 +312,13 @@ function mv3_option_rows() {
     return [["Vollbild",window_get_fullscreen() ? "Ein" : "Aus"],["Gesamtlautstaerke",fg_audio_volume_label(1)],["Musik",fg_audio_volume_label(2)],
         ["Effekte",fg_audio_volume_label(3)],["Ton im Hintergrund",global.audio_background ? "Ein" : "Aus"],["Effektqualitaet",vfx_quality_label()],["Lichtblitze",light_flash_label()]];
 }
-function mv3_option_rect(_L,_i) {var w=min(620,_L.aw-80);return {x:_L.ax+(_L.aw-w)/2,y:_L.ay+64+_i*50,w:w,h:40};}
+function mv3_option_rect(_L,_i) {var w=min(560,_L.aw/2-48);return {x:_L.ax+24,y:_L.ay+64+_i*50,w:w,h:40};}
+/// Test helpers (user order 29.11.2026): small switches for trying things out. Session only, never saved (gameplay.gml).
+function mv3_cheat_rows() {
+    var c=dev_cheats();
+    return [["Unverwundbar",c.god ? "Ein" : "Aus"],["Jeder Treffer toetet",c.oneshot ? "Ein" : "Aus"],["Talentpunkte geben","+10"],["Talentpunkte geben","+100"],["Testpunkte zuruecknehmen",c.points>0 ? string(c.points)+" weg" : "-"]];
+}
+function mv3_cheat_rect(_L,_i) {var w=min(560,_L.aw/2-48);return {x:_L.ax+_L.aw/2+24,y:_L.ay+64+_i*50,w:w,h:40};}
 function mv3_options_step(_L,_mx,_my) {
     if(!mouse_check_button_pressed(mb_left))return;
     var rows=mv3_option_rows();
@@ -376,17 +335,36 @@ function mv3_options_step(_L,_mx,_my) {
             case 6:light_flash_toggle();break;
         }
     }
+    var cr=mv3_cheat_rows(),c=dev_cheats();
+    for(var i=0;i<array_length(cr);i++) {
+        var r=mv3_cheat_rect(_L,i);if(!point_in_rectangle(_mx,_my,r.x,r.y,r.x+r.w,r.y+r.h))continue;
+        fg_sfx("ui_click");
+        switch(i) {
+            case 0:c.god=!c.god;break;
+            case 1:c.oneshot=!c.oneshot;break;
+            case 2:dev_cheat_points(10);break;
+            case 3:dev_cheat_points(100);break;
+            case 4:if(c.points>0)dev_cheat_points(-1);break;
+        }
+    }
 }
 function mv3_options_draw(_L) {
     mv3_card(_L.ax,_L.ay,_L.aw,_L.ah);
-    mv3_ribbon(_L.ax+(_L.aw-360)/2,_L.ay+18,360,"Einstellungen",26);
-    var rows=mv3_option_rows();
-    for(var i=0;i<array_length(rows);i++) {
-        var r=mv3_option_rect(_L,i),hov=mv3_hover(r.x,r.y,r.w,r.h);
-        mv3_rect(r.x,r.y,r.w,r.h,hov ? make_color_rgb(250,243,224) : make_color_rgb(244,236,214));mv3_line_rect(r.x,r.y,r.w,r.h,hov ? mv3_col("blue") : mv3_col("ivory_dark"));
-        mv3_text(r.x+18,r.y+11,rows[i][0],mv3_col("ink"),1);
-        var v=string_replace(string_replace(rows[i][1],": ",""),":","");
-        mv3_button(r.x+r.w-170,r.y+5,156,30,v,hov ? 2 : 0,.9);
+    var rows=mv3_option_rows(),cr=mv3_cheat_rows(),r0=mv3_option_rect(_L,0),c0=mv3_cheat_rect(_L,0);
+    mv3_ribbon(r0.x,_L.ay+18,min(360,r0.w),"Einstellungen",26);
+    mv3_ribbon(c0.x,_L.ay+18,min(360,c0.w),"Testhilfen",26);
+    for(var g=0;g<2;g++) {
+        var list=g==0 ? rows : cr;
+        for(var i=0;i<array_length(list);i++) {
+            var r=g==0 ? mv3_option_rect(_L,i) : mv3_cheat_rect(_L,i),hov=mv3_hover(r.x,r.y,r.w,r.h);
+            mv3_rect(r.x,r.y,r.w,r.h,hov ? make_color_rgb(250,243,224) : make_color_rgb(244,236,214));mv3_line_rect(r.x,r.y,r.w,r.h,hov ? mv3_col("blue") : mv3_col("ivory_dark"));
+            mv3_text(r.x+18,r.y+11,list[i][0],mv3_col("ink"),1);
+            var v=string_replace(string_replace(list[i][1],": ",""),":",""),lit=g==1 && i<2 && list[i][1]=="Ein";
+            mv3_button(r.x+r.w-150,r.y+5,136,30,v,(hov || lit) ? 2 : 0,.9);
+        }
     }
-    mv3_text(_L.ax+_L.aw/2,_L.ay+_L.ah-34,"Klick auf eine Zeile schaltet weiter.",mv3_col("ink_soft"),.85,fa_center);
+    var ty=mv3_cheat_rect(_L,array_length(cr)).y+6;
+    draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink_soft"));
+    draw_text_ext_transformed(c0.x+4,ty,"Nur zum Ausprobieren: gilt bis zum Beenden des Spiels und wird nie gespeichert. Im Spiel zeigt oben links ein Hinweis, was eingeschaltet ist.",18,c0.w/.85,.85,.85,0);
+    mv3_text(r0.x+4,_L.ay+_L.ah-34,"Klick auf eine Zeile schaltet weiter.",mv3_col("ink_soft"),.85);
 }

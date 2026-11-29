@@ -59,6 +59,7 @@ function apply_attack_damage(_target, _amount, _source, _sid=0) {
         critical=pl.crit_chance>0 && random(1)<pl.crit_chance;if(critical){factor*=pl.crit_damage;run_stats_get(SPELL.CRIT).hits++;run_stats_cast(SPELL.CRIT);}
     }
     var actual_damage = round(max(1, _amount*factor));
+    if(dev_cheats().oneshot)actual_damage=max(actual_damage,ceil(_target.hp)); // test helper of the options tab: every hit kills
     var shared=boss_shared_target(_target),hp_before=shared.hp;
     shared.hp=max(0,shared.hp-actual_damage);_target.hp=shared.hp;
     run_stats_damage(_sid,hp_before-_target.hp);
@@ -77,8 +78,7 @@ function apply_attack_damage(_target, _amount, _source, _sid=0) {
     _target.damage_number_timer = 30;
     _target.damage_number_y = -20;
 
-    if(_sid==0)weapon_element_hit(_target,actual_damage); // elemental weapon core (scripts/weapon_elements): ignite, freeze, arc
-    else spell_spec_hit(_target,actual_damage,_sid); // elemental specialisation of the spell (scripts/spell_spec)
+    if(_sid==0)weapon_element_hit(_target,actual_damage); // element of the large talent node (scripts/weapon_elements): ignite, freeze, arc
     hit_reaction(_target,_source,_sid);
     fx_hit(_target,_source,_sid,critical); // overhaul hit sparks (visual only)
     damage_number_add(_target,hp_before-_target.hp,_sid);

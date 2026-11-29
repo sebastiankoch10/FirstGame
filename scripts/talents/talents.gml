@@ -26,90 +26,87 @@ function talent_definitions() {
         {id:"g_focus",tree:"general",name:"Konzentration",icon:"icon_v2_210",col:2,row:1,max:3,req:[["g_scav",1]],fx:{cdr_pct:.02},desc:"Zauber-Abklingzeiten -{cdr_pct}%."},
         {id:"g_mend",tree:"general",name:"Lebenskraft",icon:"icon_v2_215",col:0,row:2,max:2,req:[["g_hide",1]],fx:{regen:.15},desc:"+{regen} Leben pro Sekunde."},
         {id:"g_luck",tree:"general",name:"Glueckstreffer",icon:"icon_v2_207",col:2,row:2,max:3,req:[["g_focus",2]],fx:{crit:.02},desc:"+{crit}% kritische Trefferchance."},
-        {id:"g_last",tree:"general",name:"Ueberlebenswille",icon:"icon_v2_118",col:1,row:3,max:1,req:[["g_mend",1],["g_breath",2]],fx:{last_stand:1},desc:"Einmal pro Run: Ein toedlicher Treffer laesst dich mit 1 Leben zurueck, danach 1,5 s unverwundbar."},
         // Movement (order 28.11.): jump and dodge improve through talents, not at a point in the run. New, untested values.
         {id:"g_leap",tree:"general",name:"Weiter Sprung",icon:"icon_v2_203",col:0,row:3,max:3,req:[["g_breath",1]],fx:{jump_pct:.06,land_pct:.08},desc:"+{jump_pct}% Sprungweite. Erholung nach Landung und Rolle {land_pct}% kuerzer."},
         {id:"g_roll",tree:"general",name:"Gewandte Rolle",icon:"icon_v2_204",col:2,row:3,max:3,req:[["g_breath",1]],fx:{dodge_pct:.06},desc:"+{dodge_pct}% Ausweichdistanz."},
         // ---------- Schwertmeister: Nahkampf, Bewegung, kontrollierte Flaechen ----------
-        // Auto-hit path (order 29.11.): hit 1 is free, hits 2-4 cost one point each; afterwards the element node opens.
-        {id:"s_hit2",tree:"Sword",name:"Zweiter Hieb",icon:"icon_v2_116",col:0,row:0,max:1,req:[],fx:{weapon_hit:1},hit:2,desc:"Auto-Hit 2: Die Schwertkette schlaegt ein zweites Mal zu."},
-        {id:"s_hit3",tree:"Sword",name:"Dritter Hieb",icon:"icon_v2_104",col:0,row:0,max:1,req:[["s_hit2",1]],fx:{weapon_hit:1},hit:3,desc:"Auto-Hit 3: Die Kette endet in einem schweren dritten Hieb."},
-        {id:"s_hit4",tree:"Sword",name:"Rundumhieb",icon:"icon_v2_109",col:0,row:0,max:1,req:[["s_hit3",1]],fx:{weapon_hit:1},hit:4,desc:"Auto-Hit 4: Der dritte Hieb wird zum Rundumhieb (360 Grad). Danach oeffnet sich die Elementarklinge."},
         {id:"s_edge",tree:"Sword",name:"Klingenschaerfe",icon:"icon_v2_116",col:0,row:0,max:3,req:[],fx:{sword_dmg_pct:.06},desc:"Schwertkette +{sword_dmg_pct}% Schaden."},
+        // Large nodes (order 29.11.2026, second version): the only nodes that change the auto hit and the only ones that take
+        // an element (bought with particles, scripts/elements). They cost talent points like every node.
+        {id:"s_core",tree:"Sword",big:true,name:"Klingenfolge",icon:"icon_v2_116",col:1,row:0,max:2,req:[["s_edge",2]],fx:{weapon_hit:1},cost:500,hits:[2,3],desc:"Grosser Knoten. Jeder Rang gibt einen weiteren Auto-Hit: erst den Rueckhieb, dann den schweren dritten Hieb."},
         {id:"s_reach",tree:"Sword",name:"Weiter Schwung",icon:"icon_v2_209",col:1,row:0,max:3,req:[],fx:{sword_reach_pct:.06},desc:"Schwerthiebe +{sword_reach_pct}% Reichweite."},
         {id:"s_rhythm",tree:"Sword",name:"Kampfrhythmus",icon:"icon_v2_204",col:2,row:0,max:3,req:[],fx:{haste:.04},desc:"+{haste}% Angriffstempo der Startwaffe."},
-        {id:"s_wave",tree:"Sword",name:"Wellenfinale",icon:"icon_v2_104",col:0,row:1,max:2,req:[["s_edge",2],["s_hit3",1]],fx:{sword_wave:.35},desc:"Der dritte Hieb loest eine Druckwelle (Radius 95) mit {sword_wave}% Schaden aus."},
-        {id:"s_charge",tree:"Sword",name:"Sturmangriff",icon:"icon_v2_203",col:2,row:1,max:2,req:[["s_rhythm",2]],fx:{sword_charge:.2},desc:"Nach einer Ausweichrolle: naechste Schwertkette innerhalb 1,5 s +{sword_charge}% Schaden."},
+        {id:"s_flow",tree:"Sword",big:true,name:"Klingensturm",icon:"icon_v2_109",col:2,row:0,max:1,req:[["s_core",2],["s_rhythm",3]],fx:{weapon_flow:1},cost:500,hits:[4,5,6],desc:"Grosser Knoten. Auto-Hits 4 bis 6: Rundumhieb, Wellenhieb, Sturmfinale. Ohne Schaden wiederholen sich 4-5-6. Nimmst du Schaden, beginnt die Folge wieder bei 1."},
         {id:"s_stance",tree:"Sword",name:"Eiserne Haltung",icon:"icon_v2_201",col:1,row:1,max:2,req:[["s_reach",1]],fx:{armor:.5},desc:"+{armor} flache Ruestung."},
-        {id:"s_blood",tree:"Sword",name:"Blutrausch",icon:"icon_v2_106",col:0,row:2,max:2,req:[["s_wave",1]],fx:{sword_leech:2},desc:"Ein Finale, das mindestens einen Gegner erreicht, heilt {sword_leech} Leben."},
         // ---------- Arkanistin: langsame, starke Kombos, grosse Effekte ----------
-        {id:"m_hit2",tree:"Mage",name:"Sternensichel",icon:"icon_v2_209",col:0,row:0,max:1,req:[],fx:{weapon_hit:1},hit:2,desc:"Auto-Hit 2: Eine Sichel schneidet durch alle Gegner vor dir."},
-        {id:"m_hit3",tree:"Mage",name:"Glyphenkreis",icon:"icon_v2_115",col:0,row:0,max:1,req:[["m_hit2",1]],fx:{weapon_hit:1},hit:3,desc:"Auto-Hit 3: Ein Glyphenkreis entlaedt sich unter dem Ziel."},
-        {id:"m_hit4",tree:"Mage",name:"Sternenorb",icon:"icon_v2_113",col:0,row:0,max:1,req:[["m_hit3",1]],fx:{weapon_hit:1},hit:4,desc:"Auto-Hit 4: Jeder vierte Angriff entfesselt den Sternenorb. Danach oeffnet sich der Elementarstab."},
         {id:"m_power",tree:"Mage",name:"Arkane Macht",icon:"icon_v2_202",col:0,row:0,max:3,req:[],fx:{power:1},desc:"+{power} Power (Startwaffe und Zauber)."},
+        {id:"m_core",tree:"Mage",big:true,name:"Sternenfolge",icon:"icon_v2_211",col:1,row:0,max:2,req:[["m_power",2]],fx:{weapon_hit:1},cost:500,hits:[2,3],desc:"Grosser Knoten. Jeder Rang gibt einen weiteren Auto-Hit: erst die Sternensichel, dann den Glyphenkreis."},
         {id:"m_glyph",tree:"Mage",name:"Weite Glyphen",icon:"icon_v2_209",col:1,row:0,max:3,req:[],fx:{area_pct:.05},desc:"+{area_pct}% Wirkflaeche."},
+        {id:"m_flow",tree:"Mage",big:true,name:"Sternensturm",icon:"icon_v2_113",col:2,row:0,max:1,req:[["m_core",2],["m_glyph",3]],fx:{weapon_flow:1},cost:500,hits:[4,5,6],desc:"Grosser Knoten. Auto-Hits 4 bis 6: Sternenorb, Sternenfaecher, Supernova. Ohne Schaden wiederholen sich 4-5-6. Nimmst du Schaden, beginnt die Folge wieder bei 1."},
         {id:"m_ward",tree:"Mage",name:"Arkaner Schild",icon:"icon_v2_201",col:2,row:0,max:2,req:[],fx:{dr:.04},desc:"{dr}% weniger Schaden (Gesamtgrenze 60%)."},
-        {id:"m_star",tree:"Mage",name:"Sternenkunde",icon:"icon_v2_113",col:0,row:1,max:2,req:[["m_power",2],["m_hit4",1]],fx:{mage_star:.12},desc:"Sternenorb (Kombo 4): +{mage_star}% Radius und Schaden."},
-        {id:"m_flow",tree:"Mage",name:"Zauberfluss",icon:"icon_v2_210",col:1,row:1,max:3,req:[["m_glyph",1]],fx:{cdr_pct:.03},desc:"Zauber-Abklingzeiten -{cdr_pct}%."},
-        {id:"m_frost",tree:"Mage",name:"Bannkreis",icon:"icon_v2_115",col:2,row:1,max:2,req:[["m_glyph",2],["m_hit3",1]],fx:{mage_slow:1.2},desc:"Der Magiekreis (Kombo 3) verlangsamt Gegner {mage_slow} s um 30%."},
-        {id:"m_elem",tree:"Mage",name:"Elementarfokus",icon:"icon_v2_211",col:1,row:2,max:3,req:[["m_flow",2]],fx:{elem_pct:.05},desc:"+{elem_pct}% Feuer-, Kaelte- und Blitzbonus."},
-        {id:"m_nova",tree:"Mage",name:"Supernova",icon:"icon_v2_118",col:1,row:3,max:1,req:[["m_star",2],["m_elem",1]],fx:{mage_nova:1},desc:"Die Sternen-Implosion zieht normale Gegner an und explodiert ein zweites Mal (50% Schaden)."},
+        {id:"m_flow_cd",tree:"Mage",name:"Zauberfluss",icon:"icon_v2_210",col:1,row:1,max:3,req:[["m_glyph",1]],fx:{cdr_pct:.03},desc:"Zauber-Abklingzeiten -{cdr_pct}%."},
+        {id:"m_elem",tree:"Mage",name:"Elementarfokus",icon:"icon_v2_211",col:1,row:2,max:3,req:[["m_flow_cd",2]],fx:{elem_pct:.05},desc:"+{elem_pct}% Feuer-, Kaelte- und Blitzbonus."},
         // ---------- Waldlaeufer: schnelle Schuesse, Salven, Pfeilhagel ----------
-        {id:"r_hit2",tree:"Ranger",name:"Dreierschuss",icon:"icon_v2_105",col:0,row:0,max:1,req:[],fx:{weapon_hit:1},hit:2,desc:"Auto-Hit 2: Der dritte Pfeil der Folge wird zur Dreiersalve."},
-        {id:"r_hit3",tree:"Ranger",name:"Fuenferfaecher",icon:"icon_v2_108",col:0,row:0,max:1,req:[["r_hit2",1]],fx:{weapon_hit:1},hit:3,desc:"Auto-Hit 3: Der neunte Pfeil wird zum Faecher aus fuenf Pfeilen."},
-        {id:"r_hit4",tree:"Ranger",name:"Pfeilhagel",icon:"icon_v2_113",col:0,row:0,max:1,req:[["r_hit3",1]],fx:{weapon_hit:1},hit:4,desc:"Auto-Hit 4: Die Folge endet im Pfeilhagel. Danach oeffnet sich die Elementarsehne."},
         {id:"r_tips",tree:"Ranger",name:"Scharfe Spitzen",icon:"icon_v2_108",col:0,row:0,max:3,req:[],fx:{ranger_dmg_pct:.08},desc:"Pfeile +{ranger_dmg_pct}% Schaden."},
+        {id:"r_core",tree:"Ranger",big:true,name:"Pfeilfolge",icon:"icon_v2_108",col:1,row:0,max:2,req:[["r_tips",2]],fx:{weapon_hit:1},cost:500,hits:[2,3],desc:"Grosser Knoten. Jeder Rang gibt einen weiteren Auto-Hit: erst den Dreierschuss, dann den Fuenferfaecher."},
         {id:"r_string",tree:"Ranger",name:"Schnelle Sehne",icon:"icon_v2_204",col:1,row:0,max:3,req:[],fx:{haste:.04},desc:"+{haste}% Angriffstempo der Startwaffe."},
+        {id:"r_flow",tree:"Ranger",big:true,name:"Pfeilsturm",icon:"icon_v2_113",col:2,row:0,max:1,req:[["r_core",2],["r_string",3]],fx:{weapon_flow:1},cost:500,hits:[4,5,6],desc:"Grosser Knoten. Auto-Hits 4 bis 6: Pfeilhagel, Siebenerfaecher, Sturmhagel. Ohne Schaden wiederholen sich 4-5-6. Nimmst du Schaden, beginnt die Folge wieder bei 1."},
         {id:"r_eye",tree:"Ranger",name:"Falkenauge",icon:"icon_v2_208",col:2,row:0,max:2,req:[],fx:{range_pct:.1},desc:"+{range_pct}% Reichweite der Startwaffe."},
-        {id:"r_volley",tree:"Ranger",name:"Breite Salve",icon:"icon_v2_105",col:1,row:1,max:2,req:[["r_string",2],["r_hit2",1]],fx:{ranger_volley:1},desc:"Drei- und Fuenf-Pfeil-Salven: +{ranger_volley} Pfeil."},
-        {id:"r_rain",tree:"Ranger",name:"Dichter Hagel",icon:"icon_v2_113",col:0,row:1,max:2,req:[["r_tips",2],["r_hit4",1]],fx:{ranger_rain:1},desc:"Pfeilhagel: +{ranger_rain} Einschlagwelle."},
         {id:"r_hunt",tree:"Ranger",name:"Jaegerinstinkt",icon:"icon_v2_203",col:2,row:1,max:3,req:[["r_eye",1]],fx:{move_pct:.03},desc:"+{move_pct}% Bewegungstempo."},
-        {id:"r_crit",tree:"Ranger",name:"Praezision",icon:"icon_v2_207",col:2,row:2,max:3,req:[["r_hunt",1]],fx:{crit:.03},desc:"+{crit}% kritische Trefferchance."},
-        {id:"r_quiver",tree:"Ranger",name:"Sturmkoecher",icon:"icon_v2_116",col:1,row:3,max:1,req:[["r_volley",1],["r_rain",1]],fx:{ranger_quiver:1},desc:"Jeder Pfeilhagel feuert zusaetzlich einen Faecher aus sieben Pfeilen."}
+        {id:"r_crit",tree:"Ranger",name:"Praezision",icon:"icon_v2_207",col:2,row:2,max:3,req:[["r_hunt",1]],fx:{crit:.03},desc:"+{crit}% kritische Trefferchance."}
     ];
     return defs;
 }
-/// Auto hits the class weapon plays (order 29.11.2026): 1 + the bought hits of the auto-hit path, up to 4. The legacy
-/// mode of the suites "regression" and "classes" keeps the full sequence of before.
+/// Auto hits of the class weapon (order 29.11.2026, second version): hit 1 is free, the first large node adds hits 2
+/// and 3 (one per rank), the second one hits 4 to 6. The legacy mode of the old suites keeps the old sequences.
 function weapon_hits_unlocked() {
-    if(variable_global_exists("spell_legacy_mode") && global.spell_legacy_mode)return 4;
-    return clamp(1+round(talent_stat("weapon_hit")),1,4);
+    if(spell_legacy())return 4;
+    if(talent_stat("weapon_flow")>0)return 6;
+    return clamp(1+round(talent_stat("weapon_hit")),1,3);
 }
-/// Area of a node on the talent field (order 29.11.2026, layout of Codex): Kampf, Magie, Bewegung, Ueberleben.
+/// Next position of the auto-hit sequence (1-6). Without the second large node the unlocked hits repeat. With it the
+/// sequence runs 1-6 once and then repeats 4-5-6 for as long as the player takes no damage (weapon_seq_break).
+function weapon_seq_advance(_pl) {
+    var n=weapon_hits_unlocked(),p=variable_instance_exists(_pl,"weapon_seq") ? _pl.weapon_seq : 0;
+    p++;if(p>n)p=n>=6 ? 4 : 1;
+    _pl.weapon_seq=p;return p;
+}
+/// Damage breaks the flow: with the second large node the sequence starts again at hit 1.
+function weapon_seq_break(_pl) {
+    if(spell_legacy() || talent_stat("weapon_flow")<=0 || !variable_instance_exists(_pl,"weapon_seq") || _pl.weapon_seq<=0)return;
+    if(_pl.weapon_seq>3)_pl.weapon_seq_broken=global.round_seconds;
+    _pl.weapon_seq=0;_pl.weapon_seq_abort=true;
+}
+/// Area of a node on the talent field (layout of Codex): Kampf, Magie, Bewegung, Ueberleben.
 function talent_area(_id) {
     static map={
-        g_vigor:"survive",g_hide:"survive",g_mend:"survive",g_last:"survive",
+        g_vigor:"survive",g_hide:"survive",g_mend:"survive",
         g_stride:"move",g_breath:"move",g_leap:"move",g_roll:"move",g_scav:"move",
         g_focus:"magic",g_luck:"magic",
-        s_edge:"fight",s_reach:"fight",s_rhythm:"fight",s_wave:"fight",s_blood:"survive",s_charge:"move",s_stance:"survive",
-        m_power:"magic",m_glyph:"magic",m_ward:"survive",m_star:"fight",m_flow:"magic",m_frost:"fight",m_elem:"magic",m_nova:"fight",
-        r_tips:"fight",r_string:"fight",r_eye:"fight",r_volley:"fight",r_rain:"fight",r_hunt:"move",r_crit:"magic",r_quiver:"fight"};
+        s_stance:"survive",
+        m_power:"fight",m_glyph:"fight",m_ward:"survive",m_flow_cd:"magic",m_elem:"magic",
+        r_hunt:"move",r_crit:"magic"};
     if(variable_struct_exists(map,_id))return map[$ _id];
-    return "fight"; // the auto-hit path and the element nodes
+    return "fight"; // the large nodes and the weapon values that lead to them
 }
-/// Large nodes (user order 28.11.2026): ONE node that can take any element; there are no separate fire, ice or lightning
-/// nodes. Small nodes (talent_definitions) cost talent points; a version of a large node is bought once with particles of
-/// its element (scripts/elements) and is owned for ever. Exactly one owned version is active, switching is free.
-/// col/row place the node in the class tree. cost is a new, untested design value.
-function talent_big_nodes() {return talent_big_definitions();}
+/// Large nodes (user orders 28. and 29.11.2026): entries of talent_definitions with big:true. Ranks cost talent points
+/// and give the auto hits; an element version is bought once with particles of its element (scripts/elements), is owned
+/// for ever and changes the hits of this node. One owned version is active, switching is free.
 function talent_big_definitions() {
-    static defs=[
-        {id:"s_core",tree:"Sword",name:"Elementarklinge",icon:"icon_v2_116",col:2,row:3,req:[["s_hit4",1]],cost:500,kind:"weapon",
-         desc:"Grosser Knoten. Verleiht der Klinge ein Element und veraendert damit, wie die Schwertkette wirkt."},
-        {id:"m_core",tree:"Mage",name:"Elementarstab",icon:"icon_v2_211",col:2,row:3,req:[["m_hit4",1]],cost:500,kind:"weapon",
-         desc:"Grosser Knoten. Verleiht dem Sternenstab ein Element und veraendert damit, wie die Stabkombo wirkt."},
-        {id:"r_core",tree:"Ranger",name:"Elementarsehne",icon:"icon_v2_108",col:2,row:3,req:[["r_hit4",1]],cost:500,kind:"weapon",
-         desc:"Grosser Knoten. Verleiht dem Jagdbogen ein Element und veraendert damit, wie die Pfeile wirken."}
-    ];
-    return defs;
+    static out=undefined;
+    if(is_undefined(out)){out=[];var d=talent_definitions();for(var i=0;i<array_length(d);i++)if(variable_struct_exists(d[i],"big"))array_push(out,d[i]);}
+    return out;
 }
+function talent_is_big(_id) {var d=talent_find(_id);return is_struct(d) && variable_struct_exists(d,"big");}
 function talent_big_find(_id) {var d=talent_big_definitions();for(var i=0;i<array_length(d);i++)if(d[i].id==_id)return d[i];return undefined;}
-/// The weapon core of the current class ("" if it has none).
-function talent_core_id() {
+/// Large node of the current class that owns auto hit _k ("" if none): hits 1-3 the first node, 4-6 the second.
+function talent_big_for_hit(_k) {
     var cls=talent_class_key(),d=talent_big_definitions();
-    for(var i=0;i<array_length(d);i++)if(d[i].tree==cls && d[i].kind=="weapon")return d[i].id;
+    for(var i=0;i<array_length(d);i++)if(d[i].tree==cls && ((_k>=4)==(d[i].hits[0]>=4)))return d[i].id;
     return "";
 }
+/// The first large node of the current class ("" if it has none).
+function talent_core_id() {return talent_big_for_hit(1);}
 /// Elements that have versions (prototype: fire, ice, lightning).
 function talent_big_elements() {
     static out=undefined;
@@ -118,15 +115,8 @@ function talent_big_elements() {
 }
 function talent_big_key(_id,_el) {return _id+"."+element_definitions()[clamp(_el,0,ELEMENT_COUNT-1)].id;}
 function talent_big_owned(_id,_el) {return _el>=0 && variable_struct_exists(element_state().owned,talent_big_key(_id,_el));}
-/// Reached: the requirement in the tree is met now, or a version was bought before (a node you own stays yours,
-/// also in a new run and after a respec).
-function talent_big_reached(_id) {
-    var d=talent_big_find(_id);if(!is_struct(d))return false;
-    var els=talent_big_elements();
-    for(var k=0;k<array_length(els);k++)if(talent_big_owned(_id,els[k]))return true;
-    for(var i=0;i<array_length(d.req);i++){var r=d.req[i];if(talent_rank(r[0])<r[1])return false;}
-    return true;
-}
+/// Reached: at least one rank is bought in this run. Only then the node takes an element (owned versions stay owned).
+function talent_big_reached(_id) {return talent_is_big(_id) && talent_rank(_id)>0;}
 /// Active version: element index or -1.
 function talent_big_active(_id) {
     var s=element_state();if(!variable_struct_exists(s.active,_id))return -1;
@@ -139,7 +129,7 @@ function talent_big_block_reason(_id,_el) {
     if(!talent_applies(d))return "Gehoert zu einer anderen Klasse";
     if(!element_definitions()[_el].ready)return "Dieses Element hat noch keine Version";
     if(talent_big_owned(_id,_el))return "Bereits erworben";
-    if(!talent_big_reached(_id))return "Knoten noch nicht erreicht";
+    if(!talent_big_reached(_id))return "Erst den Knoten mit einem Talentpunkt freischalten";
     if(element_stock(_el)<d.cost)return "Zu wenig "+element_name(_el)+"-Partikel";
     return "";
 }
@@ -196,7 +186,7 @@ function talent_reset_run() {
     global.talent_ranks={};global.talent_points=0;global.talent_spent=0;global.talent_earned=0;
     global.talent_ranks_meta={};global.talent_points_meta=0;global.talent_spent_meta=0;
     global.talent_menu_active=false;global.talent_hover="";global.talent_mouse_armed=false;global.talent_flash=0;
-    global.talent_last_stand_used=false;global.talent_tab=0;
+    global.talent_tab=0;
     if(talent_persistent())talent_load();
     talent_rebuild_cache();
     // One hint per session so the new character screen is discoverable.
@@ -282,7 +272,7 @@ function talent_effect_text(_def,_rank) {
     var text=_def.desc,keys=variable_struct_get_names(_def.fx),r=max(1,_rank);
     for(var k=0;k<array_length(keys);k++) {
         var key=keys[k],v=_def.fx[$ key]*r,shown;
-        if(string_pos("pct",key)>0 || key=="crit" || key=="dr" || key=="haste" || key=="sword_wave" || key=="sword_charge" || key=="mage_star")shown=string_format(v*100,0,v*100==floor(v*100) ? 0 : 1);
+        if(string_pos("pct",key)>0 || key=="crit" || key=="dr" || key=="haste")shown=string_format(v*100,0,v*100==floor(v*100) ? 0 : 1);
         else shown=string_format(v,0,v==floor(v) ? 0 : (abs(v*10-round(v*10))<0.001 ? 1 : 2));
         text=string_replace_all(text,"{"+key+"}",string_replace(shown," ",""));
     }
@@ -312,13 +302,6 @@ function talent_equipment_apply(_pl) {
     _pl.max_hp+=extra;
     if(extra>previous)_pl.hp=min(_pl.max_hp,_pl.hp+extra-previous);
     _pl.hp=min(_pl.hp,_pl.max_hp);_pl.extra_hp_bonus=extra;
-}
-/// Lethal-hit guard of the "Ueberlebenswille" capstone. Returns true when the hit was converted.
-function talent_last_stand(_pl) {
-    if(talent_stat("last_stand")<=0 || global.talent_last_stand_used)return false;
-    global.talent_last_stand_used=true;_pl.hp=1;_pl.last_stand_until=global.round_seconds+1.5;
-    feedback_toast_add("Ueberlebenswille!",make_color_rgb(255,214,120));light_pulse(_pl.x,_pl.y-20,220,make_color_rgb(255,226,150),1.2,.6);
-    fg_sfx("level_up");return true;
 }
 
 // ---------------- Talent and equipment tabs of the pause menu ----------------
@@ -360,16 +343,21 @@ function talent_frame_panel(_x,_y,_w,_h,_accent) {
     var c=[[_x,_y,1,1],[_x+_w,_y,-1,1],[_x,_y+_h,1,-1],[_x+_w,_y+_h,-1,-1]];
     for(var i=0;i<4;i++){var q=c[i];draw_rectangle(q[0],q[1],q[0]+q[2]*9,q[1]+q[3]*2,false);draw_rectangle(q[0],q[1],q[0]+q[2]*2,q[1]+q[3]*9,false);}
 }
-/// Deterministic point spending for automated bots (QA simulations): class tree first, then the general tree,
-/// always the first affordable node in definition order. Players use the character screen instead.
+/// Bots (QA simulations): first the large nodes and what they require, then the class values, then the general ones.
 function talent_bot_invest() {
     var defs=talent_definitions(),guard=0;
-    while(global.talent_points>0 && guard<64) {
+    while(global.talent_points>0 && guard<96) {
         guard++;var done=false;
-        for(var pass=0;pass<3 && !done;pass++)for(var i=0;i<array_length(defs) && !done;i++) {
-            var d=defs[i],hit=variable_struct_exists(d,"hit");
-            if(pass==0 && !hit)continue;                       // auto-hit path first
-            if(pass>0 && (pass==1)==(d.tree=="general"))continue;
+        // pass 0: a large node that can be bought, or the next rank of one of its requirements
+        for(var i=0;i<array_length(defs) && !done;i++) {
+            var d=defs[i];if(!variable_struct_exists(d,"big") || !talent_applies(d) || talent_rank(d.id)>=d.max)continue;
+            if(talent_block_reason(d.id)==""){done=talent_invest(d.id);break;}
+            for(var k=0;k<array_length(d.req) && !done;k++)if(talent_rank(d.req[k][0])<d.req[k][1] && talent_block_reason(d.req[k][0])=="")done=talent_invest(d.req[k][0]);
+            if(done)break;
+        }
+        for(var pass=1;pass<3 && !done;pass++)for(var i=0;i<array_length(defs) && !done;i++) {
+            var d=defs[i];
+            if((pass==1)==(d.tree=="general"))continue;
             if(talent_block_reason(d.id)=="")done=talent_invest(d.id);
         }
         if(!done)break;

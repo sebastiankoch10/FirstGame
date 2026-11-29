@@ -1,15 +1,15 @@
 {
- "date": "2026-11-29 14:36",
- "commit": "4e185675",
+ "date": "2026-11-29 16:15",
+ "commit": "23ec7487",
  "tier": 3,
  "dirty": true,
  "results": [
   {
-   "suite": "boss",
+   "suite": "world",
    "status": "PASS",
-   "seconds": 795,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-boss.log",
-   "checks": 199.0
+   "seconds": 362,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-world.log",
+   "checks": 93.0
   }
  ]
 }

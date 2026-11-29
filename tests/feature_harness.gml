@@ -60,13 +60,12 @@ function ft_controller_tick() {
             talent_on_boss_defeated(true);ft_check(global.talent_points==3,"point for a main boss");
             talent_on_boss_defeated(false);ft_check(global.talent_points==3,"no point for a miniboss (config 0)");
             var own=cls=="Sword" ? "s_edge" : (cls=="Mage" ? "m_power" : "r_tips"),foreign=cls=="Sword" ? "m_power" : "s_edge";
-            var gated=cls=="Sword" ? "s_wave" : (cls=="Mage" ? "m_star" : "r_rain");
+            var gated=talent_core_id(); // the first large node: needs two ranks of the class value before it
             ft_check(talent_block_reason(foreign)!="" && !talent_invest(foreign),"other class talent "+foreign+" is rejected");
             ft_check(!talent_invest(gated) && talent_rank(gated)==0,"locked talent "+gated+" cannot be bought early");
             ft_check(talent_invest(own) && talent_rank(own)==1 && global.talent_points==2,"invest "+own+" rank 1");
             ft_check(talent_invest(own) && talent_rank(own)==2,"invest "+own+" rank 2");
-            var hp_pre=cls=="Mage" ? "m" : (cls=="Ranger" ? "r" : "s");for(var hk=2;hk<=4;hk++)global.talent_ranks[$ hp_pre+"_hit"+string(hk)]=1;talent_rebuild_cache(); // the finisher talents need the auto-hit path (29.11.)
-            ft_check(talent_requirements_met(gated),"requirement of "+gated+" fulfilled after 2 ranks and the auto-hit path");
+            ft_check(talent_requirements_met(gated),"requirement of "+gated+" fulfilled after 2 ranks");
             ft_check(talent_invest(gated) && talent_rank(gated)==1 && global.talent_points==0,"invest gated talent "+gated);
             ft_check(!talent_invest("g_vigor"),"no investment without points");
             talent_grant(3);
@@ -100,10 +99,10 @@ function ft_controller_tick() {
             spell_choices_v2("levelup");
             ft_check(array_length(global.active_spells)==3 && array_length(global.passive_spells)==3 && array_length(global.spell_options)==1 && global.spell_options[0].type=="info","a complete build is offered the information card, never an empty choice ("+string(array_length(global.active_spells))+"/"+string(array_length(global.passive_spells))+"/"+string(array_length(global.spell_options))+")");
             global.game_paused=false;global.levelup_active=false;global.spell_options=[];global.active_spells=keep_a;global.passive_spells=keep_p;apply_passives(pl);
-            // HUD (order 28.11.): six slots in one row in the middle of the bottom edge, nothing overlaps.
+            // HUD (orders 28. and 29.11.): the three passives in a row above the three actives, centred at the bottom, nothing overlaps.
             var hl=hud_layout(),hr=hud_health_rect(),gw=display_get_gui_width(),gh=display_get_gui_height();
             ft_check(abs((hl.x0+hl.x1)*.5-gw*.5)<=1 && hl.y1<=gh-12-4 && hl.y1>=gh-30,"ability slots are centred just above the experience bar ("+string(hl.x0)+"-"+string(hl.x1)+" of "+string(gw)+", bottom "+string(hl.y1)+" of "+string(gh)+")");
-            ft_check(hl.passive_x-(hl.active_x+spell_slot_limit(true)*(hl.size+hl.gap)-hl.gap)>=10,"the passive group is set apart from the active group");
+            ft_check(hl.passive_y+hl.size<hl.y && hl.passive_x==hl.active_x && hl.y0==hl.passive_y && hl.size>=40,"the passive row lies above the active row, slots are larger ("+string(hl.size)+" px)");
             var hes=element_state(),hes_seen=[],hes_total=[];array_copy(hes_seen,0,hes.seen,0,ELEMENT_COUNT);array_copy(hes_total,0,hes.total,0,ELEMENT_COUNT);
             for(var ei=0;ei<ELEMENT_COUNT;ei++){hes.seen[ei]=true;hes.total[ei]=987654;}
             ft_check(element_hud_left()>hl.x1+4,"seven element counters with huge stocks stay right of the slots (left edge "+string(element_hud_left())+", slots end "+string(hl.x1)+")");
@@ -217,7 +216,9 @@ function ft_controller_tick() {
                 global.ft_mx=p.x;global.ft_my=p.y;global.ft_before=talent_rank("g_scav");
                 // every node of the class lies inside the field (no dragging any more)
                 var nodes=tv3_nodes(L),inside=true;for(var k=0;k<array_length(nodes);k++)if(nodes[k].x<L.fx+8 || nodes[k].x>L.fx+L.fw-8 || nodes[k].y<L.fy+8 || nodes[k].y>L.fy+L.fh-8)inside=false;
-                ft_check(inside && array_length(nodes)>=20,"all "+string(array_length(nodes))+" talent orbs lie inside the field");
+                var bigs=0,sizes_ok=true;for(var k=0;k<array_length(nodes);k++){if(nodes[k].big){bigs++;if(nodes[k].r<18)sizes_ok=false;}else if(nodes[k].r>10 || variable_struct_exists(nodes[k].d.fx,"weapon_hit"))sizes_ok=false;}
+                ft_check(bigs==2 && sizes_ok,"two large nodes (auto hits), every other node is a small value node");
+                ft_check(inside && array_length(nodes)>=14,"all "+string(array_length(nodes))+" talent orbs lie inside the field");
             }
             if(global.ft_frame==6)global.ft_mouse_press=mb_left;
             if(global.ft_frame==8){ft_check(tv3_state().sel=="g_scav" && talent_rank("g_scav")==global.ft_before,"a click on an orb selects it and buys nothing");var b=tv3_button_rect(talent_menu_layout());global.ft_mx=b.x+b.w/2;global.ft_my=b.y+b.h/2;}
@@ -225,10 +226,10 @@ function ft_controller_tick() {
             if(global.ft_frame==12)ft_check(talent_rank("g_scav")==global.ft_before+1,"the button of the detail card invests a point");
             // the element ring of the weapon core: reached after the auto-hit path, opened with a click, closed with Escape
             if(global.ft_frame==13){var pre=talent_class_key()=="Mage" ? "m" : (talent_class_key()=="Ranger" ? "r" : "s");global.ft_saved_ranks=json_stringify(global.talent_ranks);
-                for(var k=2;k<=4;k++)global.talent_ranks[$ pre+"_hit"+string(k)]=1;talent_rebuild_cache();
+                global.talent_ranks[$ pre+"_core"]=1;talent_rebuild_cache(); // a bought large node opens its element ring
                 var core=talent_core_id(),p=talent_node_pos(talent_menu_layout(),{id:core});global.ft_mx=p.x;global.ft_my=p.y;}
             if(global.ft_frame==15)global.ft_mouse_press=mb_left;
-            if(global.ft_frame==17){ft_check(tv3_state().radial==talent_core_id(),"a click on the reached element node opens the element ring");global.ft_shot="talents-ring-"+cls;}
+            if(global.ft_frame==17){ft_check(tv3_state().radial==talent_core_id(),"a click on a bought large node opens the element ring");global.ft_shot="talents-ring-"+cls;}
             if(global.ft_frame==19)global.ft_press_key=vk_escape;
             if(global.ft_frame==21){ft_check(tv3_state().radial=="" && global.game_paused,"Escape closes the element ring first, the menu stays open");
                 global.talent_ranks=json_parse(global.ft_saved_ranks);talent_rebuild_cache();var p=talent_node_pos(talent_menu_layout(),talent_find("g_scav"));global.ft_mx=p.x;global.ft_my=p.y;}
@@ -321,27 +322,59 @@ function ft_controller_tick() {
             break;
         case 8: // class mechanics with talents
             ft_clear();
-            {var hp_pre=cls=="Mage" ? "m" : (cls=="Ranger" ? "r" : "s");for(var hk=2;hk<=4;hk++)global.talent_ranks[$ hp_pre+"_hit"+string(hk)]=1;talent_rebuild_cache();} // full auto-hit sequence for the mechanics below
-            if(cls=="Sword") {
-                var d=ft_spawn_dummy(pl.x+60,pl.y);
-                global.talent_ranks[$ "s_wave"]=2;talent_rebuild_cache();
-                var fx0=array_length(global.class_effects);
-                with(pl){sword_combo_active=false;weapon_cooldown=0;master_sword_start(d);repeat(80){sword_combo_clock+=1;if(sword_combo_active)master_sword_step();}}
-                var found=false;for(var i=0;i<array_length(global.class_effects);i++)if(global.class_effects[i].kind=="sword_wave")found=true;
-                ft_check(found,"Wellenfinale adds a shockwave after the third hit");
-            } else if(cls=="Mage") {
-                global.talent_ranks[$ "m_star"]=2;talent_rebuild_cache();
-                pl.class_target_x=pl.x+200;pl.class_target_y=pl.y;
-                class_weapon_release(pl,4);var f=global.class_effects[array_length(global.class_effects)-1];
-                ft_check(abs(f.radius-170*pl.spell_area*1.24)<.5,"Sternenkunde raises the star radius ("+string(f.radius)+")");
-            } else {
-                global.talent_ranks[$ "r_volley"]=2;talent_rebuild_cache();
-                var n0=instance_number(ObjectLightningball);pl.attack_direction=0;class_weapon_release(pl,3);
-                ft_check(instance_number(ObjectLightningball)-n0==5,"Breite Salve 2: three-arrow step fires 5 arrows ("+string(instance_number(ObjectLightningball)-n0)+")");
-                n0=instance_number(ObjectLightningball);class_weapon_release(pl,9);
-                ft_check(instance_number(ObjectLightningball)-n0==7,"Breite Salve 2: five-arrow step fires 7 arrows");
-                n0=instance_number(ObjectLightningball);class_weapon_release(pl,1);
-                ft_check(instance_number(ObjectLightningball)-n0==1,"single arrow step stays single");
+            { // auto-hit sequence of the large nodes (order 29.11.2026, second version)
+                var pre=cls=="Mage" ? "m" : (cls=="Ranger" ? "r" : "s"),core=pre+"_core",flow=pre+"_flow",keep8=json_stringify(global.talent_ranks),seq="";
+                global.talent_ranks={};talent_rebuild_cache();pl.weapon_seq=0;
+                ft_check(weapon_hits_unlocked()==1 && weapon_seq_advance(pl)==1 && weapon_seq_advance(pl)==1,"without a large node the sequence is hit 1 only");
+                ft_check(talent_block_reason(flow)!="" && !talent_big_reached(core),"the second large node is locked, the first takes no element before it is bought");
+                global.talent_ranks[$ core]=1;talent_rebuild_cache();pl.weapon_seq=0;
+                seq="";repeat(4)seq+=string(weapon_seq_advance(pl));
+                ft_check(weapon_hits_unlocked()==2 && seq=="1212","first large node rank 1: hits 1-2 repeat ("+seq+")");
+                global.talent_ranks[$ core]=2;talent_rebuild_cache();pl.weapon_seq=0;
+                seq="";repeat(4)seq+=string(weapon_seq_advance(pl));
+                ft_check(weapon_hits_unlocked()==3 && seq=="1231","first large node rank 2: hits 1-2-3 repeat ("+seq+")");
+                weapon_seq_break(pl);ft_check(pl.weapon_seq==1,"without the second large node damage does not reset the sequence");
+                global.talent_ranks[$ flow]=1;talent_rebuild_cache();pl.weapon_seq=0;
+                seq="";repeat(10)seq+=string(weapon_seq_advance(pl));
+                ft_check(weapon_hits_unlocked()==6 && seq=="1234564564","second large node: 1-6, then 4-5-6 repeat ("+seq+")");
+                weapon_seq_break(pl);seq="";repeat(4)seq+=string(weapon_seq_advance(pl));
+                ft_check(seq=="1234","damage breaks the flow: the sequence starts again at hit 1 ("+seq+")");
+                pl.weapon_seq=5;pl.dodge_timer=0;var hp8=pl.hp;player_receive_damage(pl,3,"all");
+                ft_check(pl.hp<hp8 && pl.weapon_seq==0,"a real hit on the player resets the sequence ("+string(hp8-pl.hp)+")");
+                pl.hp=pl.max_hp;
+                global.spell_legacy_mode=true;ft_check(weapon_hits_unlocked()==4,"legacy mode of the old suites keeps its sequences");global.spell_legacy_mode=false;
+                var mvs=weapon_moves(cls);ft_check(array_length(mvs)==6 && mvs[5].name!="","the class has six named auto hits");
+                if(cls=="Sword") {
+                    var d=ft_spawn_dummy(pl.x+60,pl.y);pl.weapon_seq=0;
+                    with(pl){sword_combo_active=false;weapon_cooldown=0;master_sword_start(d);repeat(80){sword_combo_clock+=1;if(sword_combo_active)master_sword_step();}}
+                    ft_check(pl.weapon_seq==3 && pl.sword_chain_base==0,"the first chain plays hits 1-3 ("+string(pl.weapon_seq)+")");
+                    global.class_effects=[];
+                    with(pl){sword_combo_active=false;weapon_cooldown=0;master_sword_start(d);repeat(80){sword_combo_clock+=1;if(sword_combo_active)master_sword_step();}}
+                    var waves=0;for(var i=0;i<array_length(global.class_effects);i++)if(global.class_effects[i].kind=="sword_wave")waves++;
+                    ft_check(pl.weapon_seq==6 && pl.sword_chain_base==3 && waves==2,"the next chain plays hits 4-6: whirl, wave, storm finale ("+string(waves)+" waves)");
+                    weapon_seq_break(pl);
+                    with(pl){sword_combo_active=false;weapon_cooldown=0;master_sword_start(d);repeat(80){sword_combo_clock+=1;if(sword_combo_active)master_sword_step();}}
+                    ft_check(pl.sword_chain_base==0 && pl.weapon_seq==3,"after damage the chain starts at hit 1 again");
+                    global.talent_ranks={};talent_rebuild_cache();pl.weapon_seq=0;var sw0=global.sword_combo_metrics.swings;
+                    with(pl){sword_combo_active=false;weapon_cooldown=0;master_sword_start(d);repeat(80){sword_combo_clock+=1;if(sword_combo_active)master_sword_step();}}
+                    ft_check(global.sword_combo_metrics.swings-sw0==1 && !pl.sword_combo_active,"without a large node a chain is one single hit");
+                } else if(cls=="Mage") {
+                    pl.class_target_x=pl.x+200;pl.class_target_y=pl.y;pl.attack_direction=0;
+                    var n0=instance_number(ObjectLightningball);class_move_release(pl,5);
+                    ft_check(instance_number(ObjectLightningball)-n0==3,"hit 5 (Sternenfaecher) fires three bolts");
+                    class_move_release(pl,6);var f6=global.class_effects[array_length(global.class_effects)-1];
+                    ft_check(f6.kind=="mage_star_nova","hit 6 is the supernova");
+                    class_move_release(pl,4);f6=global.class_effects[array_length(global.class_effects)-1];
+                    ft_check(f6.kind=="mage_star" && abs(f6.radius-170*pl.spell_area)<.5,"hit 4 is the star orb ("+string(f6.radius)+")");
+                } else {
+                    var counts=[1,3,5,0,7,0],okc=true;pl.attack_direction=0;pl.class_target_x=pl.x+200;pl.class_target_y=pl.y;global.class_effects=[];
+                    for(var k=1;k<=6;k++){var n0=instance_number(ObjectLightningball);class_move_release(pl,k);if(instance_number(ObjectLightningball)-n0!=counts[k-1])okc=false;}
+                    ft_check(okc,"arrows per hit: 1, 3, 5, hail, 7, hail");
+                    var rf=global.class_effects[array_length(global.class_effects)-1];
+                    ft_check(rf.kind=="ranger_rain" && rf.waves==7,"hit 6 is the big hail with seven waves");
+                }
+                with(ObjectLightningball)instance_destroy();global.class_effects=[];
+                global.talent_ranks=json_parse(keep8);talent_rebuild_cache();apply_passives(pl);pl.weapon_seq=0;
             }
             global.ft_stage=12;global.ft_frame=0;break;
         case 12: { // elemental particles, large nodes, elemental weapon cores (order 28.11.)
@@ -384,9 +417,9 @@ function ft_controller_tick() {
             ft_check(is_struct(bd) && bd.tree==cls,"the class has a large weapon node ("+core+")");
             global.talent_ranks={};talent_rebuild_cache();es.owned={};es.active={};
             for(var i=0;i<ELEMENT_COUNT;i++)es.total[i]=0;
-            ft_check(talent_big_block_reason(core,0)=="Knoten noch nicht erreicht" && !talent_big_buy(core,0),"an unreached large node cannot be bought");
+            ft_check(talent_big_block_reason(core,0)=="Erst den Knoten mit einem Talentpunkt freischalten" && !talent_big_buy(core,0),"a large node without a rank takes no element");
             for(var i=0;i<array_length(bd.req);i++)global.talent_ranks[$ bd.req[i][0]]=bd.req[i][1];
-            talent_rebuild_cache();
+            global.talent_ranks[$ core]=bd.max;talent_rebuild_cache();
             ft_check(talent_big_reached(core) && string_pos("Zu wenig",talent_big_block_reason(core,0))==1,"reached, but without particles the fire version stays locked");
             es.total[1]=bd.cost*3;
             ft_check(!talent_big_buy(core,0),"ice particles do not pay for the fire version");
@@ -401,7 +434,9 @@ function ft_controller_tick() {
             ft_check(small_ok && es.total[1]==ice1,"small nodes cost talent points, never particles");
             global.talent_points=pts0;
             talent_respec();
-            ft_check(talent_big_reached(core) && talent_big_active(core)==1,"after a respec the owned versions and the active one remain");
+            ft_check(!talent_big_reached(core) && talent_big_owned(core,0) && talent_big_owned(core,1) && talent_big_active(core)==1,"after a respec the owned versions and the active one remain; the node itself needs its rank again");
+            pl.weapon_seq=1;ft_check(weapon_element()==-1,"without a rank the owned element does nothing");
+            global.talent_ranks[$ core]=bd.max;talent_rebuild_cache(); // the element mechanics below need the node
             ft_check(!talent_big_owned(core,3) && talent_big_block_reason(core,3)=="Dieses Element hat noch keine Version","elements without a version yet cannot be bought");
             // --- persistence of stock, owned versions and the active one
             global.talent_persist_override=true;file_delete(element_config().save_file);
@@ -457,30 +492,17 @@ function ft_controller_tick() {
             ft_check(pl.weapon_element==2 && arced==2 && far.hp==far.max_hp,"lightning core: a hit arcs to exactly two nearby enemies ("+string(arced)+")");
             ft_check(d1.shock_time>0,"lightning core: targets are shocked");
             talent_big_set_active(core,-1);es.owned={};es.active={};apply_passives(pl);ft_clear();
-            // --- auto-hit path (order 29.11.): hit 1 free, hits 2-4 bought, then the element node
-            var pre=cls=="Mage" ? "m" : (cls=="Ranger" ? "r" : "s"),keep_ranks=json_stringify(global.talent_ranks);
-            global.talent_ranks={};talent_rebuild_cache();
-            ft_check(weapon_hits_unlocked()==1 && !talent_big_reached(core),"a new run plays auto-hit 1 only, the element node is closed");
-            ft_check(talent_block_reason(pre+"_hit3")!="" && talent_requirements_met(pre+"_hit2"),"the hits are bought in order (hit 3 needs hit 2)");
-            global.talent_ranks[$ pre+"_hit2"]=1;talent_rebuild_cache();ft_check(weapon_hits_unlocked()==2,"hit 2 bought: two auto hits");
-            global.talent_ranks[$ pre+"_hit3"]=1;global.talent_ranks[$ pre+"_hit4"]=1;talent_rebuild_cache();
-            ft_check(weapon_hits_unlocked()==4 && talent_big_reached(core),"all four hits: the element node opens");
-            global.spell_legacy_mode=true;global.talent_ranks={};talent_rebuild_cache();ft_check(weapon_hits_unlocked()==4,"legacy mode of the old suites keeps the full sequence");global.spell_legacy_mode=false;
-            ft_check(class_weapon_step(3,1)==1 && class_weapon_step(3,2)==3 && class_weapon_step(9,2)==1 && class_weapon_step(12,3)==1 && class_weapon_step(12,4)==12 || cls=="Mage","ranger: locked volley, fan and hail steps shoot a single arrow");
-            global.talent_ranks=json_parse(keep_ranks);talent_rebuild_cache();apply_passives(pl);
-            // --- spell specialisation (order 29.11.): learned spell, found element, particles; burns on hit
-            var keep_active=global.active_spells;global.active_spells=[{id:SPELL.FIREBALL,level:3}];
-            es.seen[0]=false;es.total[0]=SPELL_SPEC_COST*2;
-            ft_check(spell_spec_block_reason(SPELL.FIREBALL,0)=="Element noch nicht gefunden","an unfound element cannot be chosen");
-            es.seen[0]=true;
-            ft_check(spell_spec_block_reason(SPELL.ICEBALL,0)!="","only learned spells can be specialised");
-            ft_check(spell_spec_buy(SPELL.FIREBALL,0) && es.total[0]==SPELL_SPEC_COST && spell_spec_active(SPELL.FIREBALL)==0,"specialising costs "+string(SPELL_SPEC_COST)+" particles and is active at once");
-            var sm=instance_create_layer(pl.x+400,pl.y,"Instances",ObjectMonster);sm.hp=5000;sm.max_hp=5000;sm.burn_time=0;
-            apply_attack_damage(sm,100,pl,SPELL.FIREBALL);
-            ft_check(sm.burn_time>0 && sm.burn_spell_id==SPELL.FIREBALL,"a hit of the fire-specialised spell ignites the target");
-            spell_spec_set_active(SPELL.FIREBALL,-1);sm.burn_time=0;apply_attack_damage(sm,100,pl,SPELL.FIREBALL);
-            ft_check(sm.burn_time==0,"switched off: the spell hits without its element");
-            with(sm)instance_destroy();es.owned={};es.active={};global.active_spells=keep_active;
+            // --- the element belongs to the node that owns the hit: hits 1-3 the first large node, 4-6 the second
+            {
+                var pre2=cls=="Mage" ? "m" : (cls=="Ranger" ? "r" : "s"),keep_ranks=json_stringify(global.talent_ranks);
+                global.talent_ranks[$ pre2+"_core"]=2;global.talent_ranks[$ pre2+"_flow"]=1;talent_rebuild_cache();
+                es.owned[$ talent_big_key(pre2+"_core",0)]=true;es.active[$ pre2+"_core"]="fire";es.owned[$ talent_big_key(pre2+"_flow",1)]=true;es.active[$ pre2+"_flow"]="ice";
+                pl.weapon_seq=2;var e_low=weapon_element();pl.weapon_seq=5;var e_high=weapon_element();
+                ft_check(e_low==0 && e_high==1,"fire on hits 1-3 and ice on hits 4-6 at the same time ("+string(e_low)+", "+string(e_high)+")");
+                global.talent_ranks[$ pre2+"_core"]=0;global.talent_ranks[$ pre2+"_flow"]=0;talent_rebuild_cache();pl.weapon_seq=1;
+                ft_check(weapon_element()==-1,"an element of a node without a rank does nothing");
+                es.owned={};es.active={};pl.weapon_seq=0;global.talent_ranks=json_parse(keep_ranks);talent_rebuild_cache();apply_passives(pl);
+            }
             // --- run totals (status page, world map)
             run_progress_reset();var tt=run_totals();
             run_stats_damage(0,40);run_stats_damage(SPELL.FIREBALL,25);run_stats_damage(0,5,false);run_stats_heal(SPELL.FIREBALL,7);run_stats_cast(SPELL.FIREBALL);
@@ -686,13 +708,22 @@ function ft_controller_tick() {
             global.active_spells=[];global.passive_spells=[];global.spell_fields=[];apply_passives(pl);pl.hp=pl.max_hp;
             ft_clear();
             global.ft_stage=13;global.ft_frame=0;break;
-        case 13: // last stand capstone
+        case 13: // test helpers of the options tab, then the end of the run
             if(global.ft_frame==1) {
-                global.talent_ranks[$ "g_last"]=1;talent_rebuild_cache();global.talent_last_stand_used=false;
-                pl.hp=5;player_receive_damage(pl,500,"all");
-                ft_check(pl.hp==1 && !global.game_over,"Ueberlebenswille converts a lethal hit into 1 HP");
-                player_receive_damage(pl,500,"all");
-                ft_check(pl.hp==1 && !global.game_over,"short invulnerability after Ueberlebenswille");
+                var ch=dev_cheats();
+                ch.god=true;pl.hp=5;pl.dodge_timer=0;
+                ft_check(!player_receive_damage(pl,500,"all") && pl.hp==5 && !global.game_over,"test helper: invulnerable blocks a lethal hit");
+                ch.god=false;ch.oneshot=true;
+                var cd=ft_spawn_dummy(pl.x+300,pl.y);apply_attack_damage(cd,1,pl,0);
+                ft_check(!instance_exists(cd) || cd.hp<=0,"test helper: every hit kills");
+                ch.oneshot=false;
+                var cd2=ft_spawn_dummy(pl.x+300,pl.y);apply_attack_damage(cd2,1,pl,0);
+                ft_check(instance_exists(cd2) && cd2.hp>0,"test helper off: a weak hit does not kill");
+                ft_clear();
+                var tp0=global.talent_points,spent0=global.talent_spent;dev_cheat_points(100);
+                ft_check(global.talent_points==tp0+100,"test helper: +100 talent points");
+                talent_invest("g_stride");dev_cheat_points(-1);
+                ft_check(global.talent_points==tp0+spent0 && dev_cheats().points==0 && global.talent_spent==0,"test helper: taking the points back refunds everything and removes the test points ("+string(global.talent_points)+")");
             }
             if(global.ft_frame==120) {
                 player_receive_damage(pl,500,"all");

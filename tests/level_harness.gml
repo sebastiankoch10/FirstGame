@@ -302,9 +302,9 @@ function lv_controller_tick() {
         if(f==320){if(instance_exists(global.active_boss))global.active_boss.hp=0;}
         // The crowd is measured with a figure that cannot be hit: an elite or a lingering boss area that kills the idle
         // test figure ends the run, the game pauses and the population stops growing (seen once on 28.11.: 24 instead of 80).
-        if(f==430){lv_clear_enemies();global.round_seconds=600;ObjectSpawner.population_timer=0;global.lv_dt_sum=0;global.lv_dt_n=0;global.lv_dt_max=0;for(var i=0;i<8;i++)global.boss_spawned[i]=true;pl.last_stand_until=global.round_seconds+30;}
+        if(f==430){lv_clear_enemies();global.round_seconds=600;ObjectSpawner.population_timer=0;global.lv_dt_sum=0;global.lv_dt_n=0;global.lv_dt_max=0;for(var i=0;i<8;i++)global.boss_spawned[i]=true;dev_cheats().god=true;}
         if(f>430 && f<760){global.lv_dt_sum+=dt;global.lv_dt_n++;global.lv_dt_max=max(global.lv_dt_max,dt);pl.hp=pl.max_hp;}
-        if(f==760)pl.last_stand_until=-1;
+        if(f==760)dev_cheats().god=false;
         if(f==700)lv_capture("crowd10-"+lv.id);
         if(f==760) {
             var n=instance_number(ObjectMonster);lv_metric("crowd_minute10",n);lv_metric("frame_ms_avg",global.lv_dt_sum/max(1,global.lv_dt_n)*1000);lv_metric("frame_ms_max",global.lv_dt_max*1000);

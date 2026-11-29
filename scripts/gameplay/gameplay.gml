@@ -32,7 +32,7 @@ function player_combat_init() {
     mobility_cooldown=0; motion_protected=false;
     mouse_move_armed=false; menu_input_guard=1;
     weapon_haste=0; extra_projectiles=0; passive_hp_bonus=0;
-    weapon_damage_mult=1;weapon_range_mult=1;extra_hp_bonus=0;sword_charge_until=-1;sword_charge_mult=1;sword_whirl_chain=false;last_stand_until=-1;
+    weapon_damage_mult=1;weapon_range_mult=1;extra_hp_bonus=0;weapon_seq=0;weapon_seq_abort=false;weapon_seq_broken=-10;sword_chain_base=0;sword_chain_limit=3;
     __base_max_hp=max_hp;
     health_visible_time=0;last_damage_taken=0;
     jump_time=0;jump_second_used=false;dive_time=0;dive_start_height=0;dodge_elapsed=0;
@@ -123,22 +123,21 @@ function player_body_hit(_pl,_x0,_y0,_x1,_y1,_radius) {
 }
 function player_receive_damage(_pl,_amount,_height="ground") {
     if(variable_global_exists("boss_test") && global.boss_test.active && global.boss_test.invulnerable)return false;
+    if(dev_cheats().god)return false; // test helper of the options tab
     if(global.game_paused || global.game_over || !instance_exists(_pl) || _pl.hp<=0 || _amount<=0) return false;
     if(player_protected_from(_pl,_height)) return false;
-    if(variable_instance_exists(_pl,"last_stand_until") && global.round_seconds<_pl.last_stand_until) return false;
     var original=_amount;_amount=max(1,_amount-_pl.armor_flat);
     run_stats_get(SPELL.ARMOR).blocked+=max(0,min(_pl.hp,original)-min(_pl.hp,_amount));
     if(!variable_instance_exists(_pl,"hud_hp_trail")) _pl.hud_hp_trail=_pl.hp;
     _pl.hud_hp_trail=max(_pl.hud_hp_trail,_pl.hp);
     var hp_before=_pl.hp,taken=pv3_absorb(_pl,_amount*(1-_pl.damage_reduction)); // shields (passives 302 / 303) take what armour let through
-    _pl.hp=max(0,_pl.hp-taken);pv3_after_damage(_pl);if(taken>0)run_totals().hits_taken++;
+    _pl.hp=max(0,_pl.hp-taken);pv3_after_damage(_pl);if(taken>0){run_totals().hits_taken++;weapon_seq_break(_pl);} // damage ends the auto-hit flow (talents.gml)
     run_stats_get(SPELL.SHIELD).blocked+=max(0,min(hp_before,_amount)-(hp_before-_pl.hp));
     if(_pl.armor_flat>0 || _pl.damage_reduction>0)fx_ward_flash(_pl);
     _pl.last_damage_taken=hp_before-_pl.hp;_pl.health_visible_time=3;
     fg_sfx("player_hit");
     _pl.hud_damage_hold=0.25; _pl.hud_hit_flash=0.2;
     // Ordinary hits do not grant global invulnerability; attackers own their cooldown.
-    if(_pl.hp<=0 && talent_last_stand(_pl)) return true;
     if(_pl.hp<=0) {_pl.death_time=current_time;fg_audio_stop_effects(); fg_sfx("game_over"); fg_music_set("none"); element_save(); global.game_over=true; global.game_paused=true; global._pause_index=0;}
     return true;
 }
@@ -373,4 +372,19 @@ function combat_area_hit(_x,_y,_radius,_damage,_owner,_burn_time,_burn_dps,_slow
         if(_slow_time>0) {e.slow_factor=min(e.slow_time>0 ? e.slow_factor : 1,_slow_factor);e.slow_time=max(e.slow_time,_slow_time);}
     }
     return count;
+}
+/// Test helpers of the pause menu (options tab, user order 29.11.2026): invulnerable, every hit kills, extra talent
+/// points. Session only: never saved, off after a restart of the game; the HUD shows a badge while one is on.
+function dev_cheats() {
+    if(!variable_global_exists("dev_cheat") || !is_struct(global.dev_cheat))global.dev_cheat={god:false,oneshot:false,points:0};
+    return global.dev_cheat;
+}
+/// Give (or take back) test talent points. They live in the run only and never reach the saved talent ranks.
+function dev_cheat_points(_amount) {
+    var c=dev_cheats();
+    if(_amount>0){c.points+=_amount;global.talent_points+=_amount;return;}
+    // take back: refund everything, then remove all test points again
+    talent_respec();
+    global.talent_points=max(0,global.talent_points-c.points);c.points=0;
+    global.talent_points_meta=min(global.talent_points_meta,global.talent_points);
 }

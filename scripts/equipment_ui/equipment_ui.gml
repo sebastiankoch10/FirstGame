@@ -69,7 +69,7 @@ function equipment_hover_item(_h) {
     if(_h>=100)return _h-100<array_length(global.equipment_backpack) ? global.equipment_backpack[_h-100] : undefined;
     return global.equipment[$ equipment_slots()[_h]];
 }
-/// Drop target validity for highlighting: slot index (0-5) or backpack cell (100+).
+/// Drop target validity for highlighting: slot index (0-6) or backpack cell (100+).
 function equipment_drop_valid(_d,_h) {
     if(_h<0)return false;
     if(_h<100)return array_contains(equipment_compatible_slots(_d.item),equipment_slots()[_h]) && equipment_requirements_met(_d.item);
@@ -107,7 +107,7 @@ function equipment_input(_mx,_my) {
     if(!global.talent_mouse_armed || h<0)return;
     if(mouse_check_button_pressed(mb_right)) {
         global.talent_mouse_armed=false;
-        if(h<6)equipment_tx_unequip(s[h]);                    // right click on an equipped item: unequip into a free backpack cell
+        if(h<100)equipment_tx_unequip(s[h]);                  // right click on an equipped item: unequip into a free backpack cell
         else if(h-100<array_length(global.equipment_backpack)){array_delete(global.equipment_backpack,h-100,1);fg_sfx("ui_back");} // existing: discard from the backpack
     }
 }
@@ -117,7 +117,7 @@ function equipment_drag_draw(_L) {
     if(!variable_global_exists("eq_drag") || !is_struct(global.eq_drag) || !global.eq_drag.moved)return;
     var d=global.eq_drag,G=equipment_panel_geometry(_L),mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0),s=equipment_slots(),t=current_time/1000;
     // subtle highlight of valid targets
-    for(var i=0;i<6;i++)if(equipment_drop_valid(d,i)){var r=equipment_slot_rect(G,i);draw_set_alpha(.22+.08*sin(t*6));draw_set_color(make_color_rgb(126,224,170));draw_rectangle(r.x+1,r.y+1,r.x+r.w-1,r.y+r.h-1,false);draw_set_alpha(.8);draw_rectangle(r.x,r.y,r.x+r.w,r.y+r.h,true);}
+    for(var i=0;i<array_length(s);i++)if(equipment_drop_valid(d,i)){var r=equipment_slot_rect(G,i);draw_set_alpha(.22+.08*sin(t*6));draw_set_color(make_color_rgb(126,224,170));draw_rectangle(r.x+1,r.y+1,r.x+r.w-1,r.y+r.h-1,false);draw_set_alpha(.8);draw_rectangle(r.x,r.y,r.x+r.w,r.y+r.h,true);}
     if(d.src=="slot" && !equipment_bag_full()){var c=equipment_bag_rect(G,array_length(global.equipment_backpack));draw_set_alpha(.25);draw_set_color(make_color_rgb(126,224,170));draw_rectangle(c.x,c.y,c.x+c.w,c.y+c.h,true);}
     // source cell dimmed, item follows the mouse
     var src=d.src=="bag" ? equipment_bag_rect(G,d.index) : equipment_slot_rect(G,d.index);
@@ -133,8 +133,6 @@ function equipment_tooltip_lines(_item,_cmp=undefined,_title="") {
     if(_title!="")array_push(L,{t:_title,c:make_color_rgb(238,207,133),s:.72});
     array_push(L,{t:_item.name,c:equipment_rarity_color(_item.rarity),s:1});
     array_push(L,{t:equipment_rarity_name(_item.rarity)+"  |  "+equipment_slot_label(_item.slot)+"  |  Stufe "+string(_item.ilvl),c:grey,s:.78});
-    var vis=equipment_item_tier(_item),tiers=["Grundausfuehrung","Verbessert","Meisterwerk","Legendaer"];
-    array_push(L,{t:"Aussehen: "+tiers[clamp(vis,0,3)]+(_item.slot=="trinket" ? " (am Koerper nicht sichtbar)" : ""),c:grey,s:.72});
     var req=equipment_requirements(_item),rt="Anforderungen: keine";
     if(array_length(req)>0){rt="Anforderungen: ";for(var i=0;i<array_length(req);i++)rt+=(i>0 ? ", " : "")+req[i].text+(req[i].ok ? "" : " (nicht erfuellt)");}
     array_push(L,{t:rt,c:equipment_requirements_met(_item) ? grey : bad,s:.72});

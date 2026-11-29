@@ -1,4 +1,4 @@
-"""Procedural pixel-art equipment icons (sword, staff, bow, helmet, chest, gloves, boots, amulet) -> spr_eq_icons.
+"""Procedural pixel-art equipment icons (sword, staff, bow, helmet, chest, gloves, boots, amulet, ring) -> spr_eq_icons.
 Run: python tests/tools/levels/equip_icons.py   (registers the sprite in FirstGame.yyp)
 """
 from __future__ import annotations
@@ -134,6 +134,14 @@ def amulet():
     return p
 
 
+def ring():
+    # finger ring seen at an angle: gold band, a clear gem in a small steel setting on top
+    p = [torus((0, 0, 1), 6.6, 1.9, 'gold', rotm=rot(roll=90)),
+         cylinder((0, -1.0, 8.6), 3.0, 1.4, 'steel'),
+         sphere((0, -1.6, 10.6), 3.4, 'gem_c')]
+    return tilt(p, 14)
+
+
 def render_icon(prims, size=48):
     m = mats()
     img = render(prims, m, 96, 96, (48, 56), scale=1.0, dither=0.25, ambient=0.3)
@@ -147,7 +155,7 @@ def render_icon(prims, size=48):
 
 
 def main():
-    frames = [render_icon(f()) for f in (sword, staff, bow, helmet, chest, gloves, boots, amulet)]
+    frames = [render_icon(f()) for f in (sword, staff, bow, helmet, chest, gloves, boots, amulet, ring)]
     for i, f in enumerate(frames):
         a = f[..., 3] > 0
         ys, xs = np.nonzero(a)

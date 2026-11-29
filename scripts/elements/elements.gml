@@ -54,7 +54,7 @@ function element_write(_s) {
     for(var i=0;i<ELEMENT_COUNT;i++){ini_write_real("stock",d[i].id,_s.total[i]);ini_write_real("seen",d[i].id,_s.seen[i] ? 1 : 0);}
     var keys=variable_struct_get_names(_s.owned);
     for(var k=0;k<array_length(keys);k++)ini_write_real("owned",keys[k],1);
-    var nodes=talent_big_nodes();
+    var nodes=talent_big_definitions();
     for(var k=0;k<array_length(nodes);k++)ini_write_string("active",nodes[k].id,variable_struct_exists(_s.active,nodes[k].id) ? _s.active[$ nodes[k].id] : "");
     ini_close();
 }
@@ -78,7 +78,7 @@ function element_load() {
     if(mode=="none")return false;
     ini_open(element_config().save_file);
     for(var i=0;i<ELEMENT_COUNT;i++){s.total[i]=max(0,ini_read_real("stock",d[i].id,0));s.seen[i]=ini_read_real("seen",d[i].id,0)>0 || s.total[i]>0;}
-    var nodes=talent_big_nodes();
+    var nodes=talent_big_definitions();
     for(var n=0;n<array_length(nodes);n++) {
         for(var i=0;i<ELEMENT_COUNT;i++){var key=nodes[n].id+"."+d[i].id;if(ini_read_real("owned",key,0)>0)s.owned[$ key]=true;}
         var act=ini_read_string("active",nodes[n].id,"");if(act!="" && variable_struct_exists(s.owned,nodes[n].id+"."+act))s.active[$ nodes[n].id]=act;

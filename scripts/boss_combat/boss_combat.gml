@@ -68,7 +68,7 @@ function boss_schedule_step() {
     if(dwp_schedule_locked())return; // forest transition and temple court: no boss next to the player, the final boss awakens in the court
     for(var i=0;i<6;i++) {
         if(global.boss_spawned[i] || global.round_seconds<global.boss_spawn_times[i]) continue;
-        if(dwp_owns_slot(i))continue; // the final boss of the forest awakens in the temple court (scripts/world_progression)
+        if(dwp_owns_slot(i))continue; // forest: the miniboss of minute 25 and the final boss appear in the temple court (scripts/world_progression)
         var selected=boss_slot_main(i) ? boss_v2_pick(i) : boss_slot_mini_id(i);
         if(selected=="")return;
         var spawned=boss_spawn(selected);
@@ -336,7 +336,7 @@ function boss_world_step(_dt) {
     var combat_dt=min(_dt,1/15)*combat_time_scale; // Hitches cannot consume a new telegraph in one frame.
     var b=instance_exists(global.active_boss) ? global.active_boss : noone;
     if(instance_exists(b)) boss_step(b,combat_dt);
-    dwp_step(combat_dt); // world progression of the forest (closing valley, thorns, temple court)
+    dwp_step(combat_dt); // world progression of the forest (closing valley, mist, temple court)
     boss_hazards_step(combat_dt);
     bv2_hazards_step(combat_dt);
     if(instance_exists(ObjectPlayer))bv2_status_step(ObjectPlayer,combat_dt);

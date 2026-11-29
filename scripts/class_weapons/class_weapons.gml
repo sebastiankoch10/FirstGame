@@ -18,27 +18,72 @@ function class_weapon_auto_step() {
     if(global.game_paused || hp<=0)return;
     if(class_pending>0) {
         class_release--;
-        if(class_release<=0) {class_weapon_release(id,class_pending);class_pending=0;}
+        if(class_release<=0) {if(class_pending>100)class_move_release(id,class_pending-100);else class_weapon_release(id,class_pending);class_pending=0;}
         return;
     }
     if(weapon_cooldown>0)return;
     var target=combat_nearest(id,weapon.range*(variable_instance_exists(id,"weapon_range_mult") ? weapon_range_mult : 1));if(!instance_exists(target))return;
-    // Mage: the sequence runs through the unlocked hits only; Ranger: locked volley / hail steps shoot one arrow.
-    var hits=weapon_hits_unlocked();
-    class_combo_index=(class_combo_index mod (global.selected_character=="Mage" ? hits : 12))+1;
-    var step=class_weapon_step(class_combo_index,hits);
     class_target=target;class_target_x=target.x;class_target_y=target.y-10;
     attack_direction=point_direction(x,y-10,class_target_x,class_target_y);
-    var tl=class_weapon_timeline(step),wind=tl.events[0];
+    var tl,pending;
+    if(spell_legacy()) {
+        // legacy mode of the old suites: the fixed sequences of four (Mage) and twelve (Ranger) steps
+        class_combo_index=(class_combo_index mod (global.selected_character=="Mage" ? 4 : 12))+1;
+        tl=class_weapon_timeline(class_combo_index);pending=class_combo_index;
+    } else {
+        // auto-hit sequence 1-6 (large talent nodes; talents.gml weapon_seq_advance)
+        var k=weapon_seq_advance(id);
+        tl=class_move_timeline(k);pending=100+k;class_combo_index=k;
+    }
+    var wind=tl.events[0];
     attack_stage=wind.stage;attack_duration=wind.dur;
-    attack_timer=attack_duration;class_pending=step;class_release=atl_time(tl,"release");
+    attack_timer=attack_duration;class_pending=pending;class_release=atl_time(tl,"release");
     weapon_cooldown=max(12,ceil(weapon.cooldown/(1+weapon_haste)));
 }
-/// Step that plays for a position in the sequence: the Ranger's volley (3), fan (9) and hail (12) need hits 2, 3, 4.
-function class_weapon_step(_index,_hits) {
-    if(global.selected_character=="Mage")return _index;
-    if((_index==3 && _hits<2) || (_index==9 && _hits<3) || (_index==12 && _hits<4))return 1;
-    return _index;
+/// The six auto hits of every class (order 29.11.2026, second version): name and a short text for the talent card.
+/// Hit 1 is free, 2-3 come from the first large node, 4-6 from the second. All multipliers below are new, untested values.
+function weapon_moves(_class) {
+    static moves={
+        Sword:[{name:"Hieb",text:"Ein schneller Schwerthieb."},{name:"Rueckhieb",text:"Die Klinge kommt zurueck."},{name:"Schwerer Hieb",text:"Ein breiter, schwerer Hieb beendet die Folge."},
+               {name:"Rundumhieb",text:"360 Grad um dich herum."},{name:"Wellenhieb",text:"Der Hieb loest eine Druckwelle aus."},{name:"Sturmfinale",text:"Grosser Rundumhieb mit weiter Druckwelle."}],
+        Mage:[{name:"Sternenbolzen",text:"Ein Geschoss auf das naechste Ziel."},{name:"Sternensichel",text:"Eine Sichel schneidet durch alle Gegner vor dir."},{name:"Glyphenkreis",text:"Ein Kreis entlaedt sich unter dem Ziel."},
+              {name:"Sternenorb",text:"Ein Stern stuerzt auf das Ziel."},{name:"Sternenfaecher",text:"Drei Bolzen im Faecher."},{name:"Supernova",text:"Der Stern zieht Gegner an und explodiert zweimal."}],
+        Ranger:[{name:"Pfeil",text:"Ein schneller Pfeil."},{name:"Dreierschuss",text:"Drei Pfeile im engen Faecher."},{name:"Fuenferfaecher",text:"Fuenf Pfeile im Faecher."},
+                {name:"Pfeilhagel",text:"Pfeile regnen auf das Ziel."},{name:"Siebenerfaecher",text:"Sieben Pfeile im weiten Faecher."},{name:"Sturmhagel",text:"Ein grosser Hagel mit mehr Wellen."}]
+    };
+    return variable_struct_exists(moves,_class) ? moves[$ _class] : moves.Sword;
+}
+/// Attack timeline of auto hit _k (attack_timeline.gml).
+function class_move_timeline(_k) {
+    if(global.selected_character=="Mage")return atl_get(_k==5 ? "mage_1" : (_k==6 ? "mage_4" : "mage_"+string(_k)));
+    return atl_get(_k==1 ? "ranger_light" : ((_k==4 || _k==6) ? "ranger_finisher" : "ranger_heavy"));
+}
+/// Release of auto hit _k (1-6) of the Arkanistin and the Waldlaeufer.
+function class_move_release(_pl,_k) {
+    var mage=global.selected_character=="Mage",amount=round(_pl.weapon.damage+_pl.player_power*_pl.weapon.power_scale),tier=sword_visual_tier(global.current_level);
+    amount=round(amount*(variable_instance_exists(_pl,"weapon_damage_mult") ? _pl.weapon_damage_mult : 1)*(mage ? 1+talent_stat("mage_dmg_pct") : 1+talent_stat("ranger_dmg_pct")));
+    if(mage) {
+        switch(_k) {
+            case 1:class_weapon_projectile(_pl,_pl.attack_direction,amount,false);fg_sfx("mage_bolt");break;
+            case 2:class_fx_add("mage_arc",_pl.x,_pl.y-10,amount*1.4,155*_pl.spell_area,.42,0,0,_pl.attack_direction);fg_sfx("mage_arc");break;
+            case 3:class_fx_add("mage_circle",_pl.class_target_x,_pl.class_target_y,amount*1.8,130*_pl.spell_area,.65);fg_sfx("mage_circle");break;
+            case 4:class_fx_add("mage_star",_pl.class_target_x,_pl.class_target_y,amount*3.5,170*_pl.spell_area,1.25,_pl.x,_pl.y-28);fg_sfx("mage_star");break;
+            case 5:for(var i=-1;i<=1;i++)class_weapon_projectile(_pl,_pl.attack_direction+i*14,round(amount*.9),false);fg_sfx("mage_bolt");break;
+            case 6:class_fx_add("mage_star_nova",_pl.class_target_x,_pl.class_target_y,amount*3.5,190*_pl.spell_area,1.55,_pl.x,_pl.y-28);fg_sfx("mage_star");break;
+        }
+    } else {
+        if(_k==4 || _k==6) {
+            class_fx_add("ranger_rain",_pl.class_target_x,_pl.class_target_y,amount,(_k==6 ? 150 : 125)*_pl.spell_area,_k==6 ? 1.57 : 1.25);
+            var rain=array_length(global.class_effects)>0 ? global.class_effects[array_length(global.class_effects)-1] : undefined;
+            if(is_struct(rain) && rain.kind=="ranger_rain" && rain.age==0)rain.waves=_k==6 ? 7 : 5;
+            fg_sfx("ranger_rain");
+        } else {
+            var count=_k==2 ? 3 : (_k==3 ? 5 : (_k==5 ? 7 : 1)),part=_k==1 ? 1 : (_k==2 ? .75 : .65),spread=_k==5 ? 9 : 8;
+            for(var i=0;i<count;i++)class_weapon_projectile(_pl,_pl.attack_direction+(i-(count-1)*.5)*spread,round(amount*part),true);
+            fg_sfx(count>1 ? "ranger_volley" : "ranger_arrow");
+        }
+    }
+    light_pulse(_pl.x,_pl.y-25,100+tier*20,mage ? make_color_rgb(155,115,255) : make_color_rgb(145,240,112),.5,.12);
 }
 /// Attack timeline of a combo step (attack_timeline.gml): Mage 1-4; Ranger 12 = finisher, 3 and 9 = heavy, else light.
 function class_weapon_timeline(_step) {
@@ -58,18 +103,14 @@ function class_weapon_release(_pl,_step) {
             case 3:
                 class_fx_add("mage_circle",_pl.class_target_x,_pl.class_target_y,amount*1.8,130*_pl.spell_area,.65);fg_sfx("mage_circle");break;
             case 4:
-                var star=1+talent_stat("mage_star");
-                class_fx_add(talent_stat("mage_nova")>0 ? "mage_star_nova" : "mage_star",_pl.class_target_x,_pl.class_target_y,amount*3.5*star,170*_pl.spell_area*star,talent_stat("mage_nova")>0 ? 1.55 : 1.25,_pl.x,_pl.y-28);fg_sfx("mage_star");break;
+                class_fx_add("mage_star",_pl.class_target_x,_pl.class_target_y,amount*3.5,170*_pl.spell_area,1.25,_pl.x,_pl.y-28);fg_sfx("mage_star");break;
         }
     } else {
         if(_step==12) {
-            var waves=talent_stat("ranger_rain");
-            class_fx_add("ranger_rain",_pl.class_target_x,_pl.class_target_y,amount,125*_pl.spell_area,1.25+waves*.16);var rain=array_length(global.class_effects)>0 ? global.class_effects[array_length(global.class_effects)-1] : undefined;if(is_struct(rain) && rain.kind=="ranger_rain" && rain.age==0)rain.waves=5+waves;fg_sfx("ranger_rain");
-            if(talent_stat("ranger_quiver")>0)for(var q=0;q<7;q++)class_weapon_projectile(_pl,_pl.attack_direction+(q-3)*9,amount,true);
+            class_fx_add("ranger_rain",_pl.class_target_x,_pl.class_target_y,amount,125*_pl.spell_area,1.25);fg_sfx("ranger_rain");
         }
         else {
             var count=_step==3 ? 3 : (_step==9 ? 5 : 1);
-            if(count>1)count+=talent_stat("ranger_volley");
             // The authored 3/5 shot steps stay exact; Split Runes adds damage here, never changes the cycle.
             for(var i=0;i<count;i++)class_weapon_projectile(_pl,_pl.attack_direction+(i-(count-1)*.5)*8,amount,true);
             fg_sfx(count>1 ? "ranger_volley" : "ranger_arrow");
@@ -89,7 +130,6 @@ function class_effects_step(_dt) {
         }
         if(f.kind=="mage_circle" && f.age>=.3 && f.ticks==0) {
             class_weapon_area(f.x,f.y,f.radius,f.damage);f.ticks++;class_fx_burst(f.x,f.y,f.radius,2);
-            if(talent_stat("mage_slow")>0){var slowed=spell_targets(f.x,f.y,f.radius);for(var j=0;j<array_length(slowed);j++){var e=slowed[j];e.slow_factor=min(e.slow_time>0 ? e.slow_factor : 1,.7);e.slow_time=max(e.slow_time,round(60*talent_stat("mage_slow")));}}
         }
         if(f.kind=="sword_wave" && f.age>=.06 && f.ticks==0) {class_weapon_area(f.x,f.y,f.radius,f.damage+0);f.ticks++;light_pulse(f.x,f.y,f.radius*2,make_color_rgb(255,196,120),.7,.25);}
         if(f.kind=="mage_star_nova") {

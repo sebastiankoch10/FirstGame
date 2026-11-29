@@ -150,7 +150,7 @@ function fx_char_step(_dt) {
         // aura while a heavy attack charges (Mage step 4, Ranger 3/9/12, sword whirl chain)
         var heavy=false,el2=0;
         if(variable_instance_exists(id,"class_pending") && class_pending>0){heavy=(global.selected_character=="Mage" && class_pending==4) || (global.selected_character=="Ranger" && (class_pending==3 || class_pending==9 || class_pending==12));el2=global.selected_character=="Mage" ? 4 : 6;}
-        if(variable_instance_exists(id,"sword_combo_active") && sword_combo_active && variable_instance_exists(id,"sword_whirl_chain") && sword_whirl_chain){heavy=true;el2=0;}
+        if(variable_instance_exists(id,"sword_combo_active") && sword_combo_active && variable_instance_exists(id,"sword_chain_base") && sword_chain_base==3){heavy=true;el2=0;}
         if(heavy)fxp_aura(x,y-6,16,el2,.9);
         fx_prev.x=x;fx_prev.y=y;fx_prev.ms=motion_state;fx_prev.dodge=dodge;
     }

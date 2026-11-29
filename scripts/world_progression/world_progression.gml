@@ -2,9 +2,11 @@
 /// The open forest stays as it is until minute 25. Then the forest closes like a shrinking valley around the way from the
 /// player to a temple court that is placed relative to the player's position and heading:
 ///   - thickets block cells outside the valley, but only cells that are off screen (nothing visible is ever rewritten);
-///   - a thorn front creeps along the way; outside the safe valley announced thorn bursts hurt (shared bv2 hazards);
-///   - the court (ruin kit, texture group Level_Ruin) is built off screen; the final boss awakens from minute 30 on as
-///     soon as the player stands in the court; after it the level ends.
+///   - the forest closes like a zone (user order 29.11.2026): it starts at minute 25 at once and is shut after about a
+///     minute; outside the safe valley a mist drains health in steady ticks (no bursts to dodge), so the player is
+///     driven to the temple without having to read anything;
+///   - the court (ruin kit, texture group Level_Ruin) is built off screen; the third miniboss waits there and appears
+///     when the player enters; the final boss awakens from minute 30 on; after it the level ends.
 /// Fairness by construction: blocked cells are never visible when they change, the valley is never narrower than the
 /// player's distance to the way minus 100 px (so the view always overlaps it), and a flood fill watches reachability.
 /// One struct global.dwp; work happens in a 0.1 s tick over a slice of the 32x32 cell grid (no per-frame world scans).
@@ -17,14 +19,13 @@
 #macro DWP_ARENA_CH 10
 #macro DWP_W_START 1500
 #macro DWP_W_END 250
-#macro DWP_CLOSE_SECONDS 170
-#macro DWP_FRONT_DELAY 40
-#macro DWP_FRONT_SPEED 9
+#macro DWP_CLOSE_SECONDS 55
+#macro DWP_FRONT_DELAY 4
 #macro DWP_VIEW_MARGIN 128
-#macro DWP_THORN_WARNING 1.4
-#macro DWP_THORN_ACTIVE 0.45
-#macro DWP_THORN_RADIUS 62
-#macro DWP_THORN_DAMAGE_PCT 0.06
+// Mist outside the safe valley: grace before it hurts, tick length, share of the maximum health per tick (new, untested)
+#macro DWP_MIST_GRACE 1.2
+#macro DWP_MIST_TICK 0.5
+#macro DWP_MIST_DAMAGE_PCT 0.03
 
 /// Fresh state (reset_round). Ruin textures of a previous run are released here.
 function dwp_reset() {
@@ -33,9 +34,9 @@ function dwp_reset() {
     global.dwp={phase:"open",t:0,seed:0,rng:1,cols:0,rows:0,cell:[],inst:[],grow:[],scan:0,tick:0,slow:0,
         ax0:0,ay0:0,ax1:0,ay1:0,ix0:0,iy0:0,ix1:0,iy1:0,cx:0,cy:0,gate_x:0,gate_y:0,out_x:0,out_y:0,gate_side:0,
         p0x:0,p0y:0,path_len:1,front:0,w:DWP_W_START,w_sched:DWP_W_START,progress:0,
-        hx:0,hy:0,hx_prev:0,hy_prev:0,h_timer:0,exposure:0,thorn_timer:0,ambient_timer:2,
-        boss:noone,boss_timer:-1,clear_timer:-1,msg:"",msg_time:0,textures:false,
-        placed:0,removed:0,violations:0,carved:0,thorns:0,thorn_n:0,step_us:0};
+        hx:0,hy:0,hx_prev:0,hy_prev:0,h_timer:0,exposure:0,mist_timer:0,mist_hits:0,
+        boss:noone,boss_timer:-1,mini:noone,mini_timer:-1,clear_timer:-1,msg:"",msg_time:0,textures:false,
+        placed:0,removed:0,violations:0,carved:0,step_us:0};
 }
 function dwp_state() {if(!variable_global_exists("dwp") || !is_struct(global.dwp))dwp_reset();return global.dwp;}
 /// The forest of a normal run and the free test scene use the progression; isolated boss fights, reviews and test
@@ -48,16 +49,11 @@ function dwp_level_enabled() {
     if(variable_global_exists("boss_test") && is_struct(global.boss_test) && global.boss_test.active)return variable_struct_exists(global.boss_test,"scene") && global.boss_test.scene;
     return dwp_state().phase!="open" || !global.boss_spawned[BOSS_SLOT_FINAL];
 }
-/// The schedule slot of the final boss belongs to the progression in the forest (boss_schedule_step skips it).
+/// The last two schedule slots belong to the progression in the forest (boss_schedule_step skips them): the miniboss of
+/// minute 25 waits in the temple court (user decision 29.11.), the final boss awakens there from minute 30 on.
 function dwp_owns_slot(_i) {
-    if(_i!=BOSS_SLOT_FINAL || room!=Room1)return false;
+    if(_i<BOSS_SLOT_FINAL-1 || _i>BOSS_SLOT_FINAL || room!=Room1)return false;
     var d=level_def(0);return variable_struct_exists(d,"progression") && d.progression=="dwp" && !(variable_global_exists("dwp_disabled") && global.dwp_disabled);
-}
-/// The forest starts to close once the miniboss of minute 25 has fallen (28.11.): no closing forest during that
-/// fight, and the transition never swallows an encounter. Sessions without a timed schedule (test scene) do not wait.
-function dwp_gate_ready() {
-    if(variable_global_exists("boss_test") && is_struct(global.boss_test) && global.boss_test.active && !boss_test_run())return true;
-    return global.boss_spawned[BOSS_SLOT_FINAL-1];
 }
 /// While the forest closes and in the court the timed schedule pauses.
 function dwp_schedule_locked() {
@@ -137,7 +133,7 @@ function dwp_way_progress(_x,_y) {
     return clamp(((_x-s.p0x)*dx+(_y-s.p0y)*dy)/l2,0,1)*s.path_len;
 }
 function dwp_in_court(_x,_y) {var s=global.dwp;return _x>s.ix0 && _x<s.ix1 && _y>s.iy0 && _y<s.iy1;}
-/// Overgrown = outside the scheduled safe valley ahead of the thorn front (never inside the court).
+/// Overgrown = outside the scheduled safe valley behind the closing front (never inside the court).
 function dwp_overgrown(_x,_y) {
     var s=global.dwp;if(s.phase=="open" || s.phase=="done")return false;
     if(_x>s.ax0 && _x<s.ax1 && _y>s.ay0 && _y<s.ay1)return false;
@@ -238,43 +234,22 @@ function dwp_begin() {
     s.path_len=max(1,point_distance(s.p0x,s.p0y,s.out_x,s.out_y));
     dwp_dress_way();
     s.phase="closing";s.t=0;s.front=0;s.w=DWP_W_START;s.w_sched=DWP_W_START;s.progress=0;s.scan=0;
-    if(instance_exists(ObjectMasterWorld)){ObjectMasterWorld.master_cull_x=-100000;if(!variable_instance_exists(ObjectMasterWorld,"v2_clock"))ObjectMasterWorld.v2_clock=0;}
-    fg_sfx("boss_phase");dwp_message("Der Wald schliesst sich. Folge den Feuerschalen zum Tempel.",7);
+    if(instance_exists(ObjectMasterWorld))ObjectMasterWorld.master_cull_x=-100000;
+    fg_sfx("boss_phase");dwp_message("Der Wald schliesst sich! Lauf zum Tempel.",6);
     show_debug_message("DWP_BEGIN "+json_stringify({seed:s.seed,px:round(pl.x),py:round(pl.y),heading:round(heading),court:[s.ax0,s.ay0,s.ax1,s.ay1],gate_side:s.gate_side,path:round(s.path_len),t:round(global.round_seconds)}));
     return true;
 }
-/// One announced thorn burst (shared boss hazard on the world's own clock: same warning, hit test and heights).
-function dwp_thorn_at(_x,_y) {
-    var s=global.dwp,own=instance_exists(ObjectMasterWorld) ? ObjectMasterWorld.id : noone;if(!instance_exists(own))return undefined;
-    var n=0;for(var i=0;i<array_length(global.bv2_hazards);i++)if(global.bv2_hazards[i].owner==own)n++;
-    if(n>=7)return undefined;
-    var dmg=instance_exists(ObjectPlayer) ? max(1,ObjectPlayer.max_hp*DWP_THORN_DAMAGE_PCT) : 5;
-    var h=bv2_zone(own,"env_thorns",_x,_y,DWP_THORN_RADIUS,DWP_THORN_WARNING,DWP_THORN_ACTIVE,dmg,"ground");
-    h.col=make_color_rgb(150,110,70);s.thorns++;return h;
-}
-function dwp_thorns_step(_dt) {
-    var s=global.dwp,pl=ObjectPlayer,v=combat_view_rect(20);
-    var exposed=dwp_overgrown(pl.x,pl.y-6);
-    s.exposure=exposed ? s.exposure+_dt : max(0,s.exposure-_dt*2);
-    if(exposed) {
-        s.thorn_timer-=_dt;
-        if(s.thorn_timer<=0) {
-            s.thorn_timer=lerp(1.0,.5,clamp(s.exposure/12,0,1));
-            // first bursts beside the player (a readable warning); after two seconds on overgrown ground every third
-            // burst, after eight seconds every second one, aims at the spot where the player stands (full warning).
-            // Counted, not random: standing still gets dangerous reliably (world suite 27.11.: chance left a player unharmed).
-            s.thorn_n++;
-            if(s.exposure>2 && s.thorn_n mod (s.exposure>8 ? 2 : 3)==0)dwp_thorn_at(pl.x,pl.y-6);
-            else for(var i=0;i<6;i++){var a=dwp_randf()*360,d=90+dwp_randf()*130,tx=pl.x+lengthdir_x(d,a),ty=pl.y-6+lengthdir_y(d,a);if(dwp_overgrown(tx,ty) && !dwp_point_blocked(tx,ty)){dwp_thorn_at(tx,ty);break;}}
-            if(s.exposure<.2)dwp_message("Dornen! Bleib auf dem Weg nach vorn.",3);
-        }
-    }
-    // the overgrown ground in view stays alive, so the danger behind is visible before one walks into it
-    s.ambient_timer-=_dt;
-    if(s.ambient_timer<=0) {
-        s.ambient_timer=1.5;
-        for(var i=0;i<5;i++){var tx=lerp(v.left,v.right,dwp_randf()),ty=lerp(v.top,v.bottom,dwp_randf());if(point_distance(tx,ty,pl.x,pl.y)>150 && dwp_overgrown(tx,ty) && !dwp_point_blocked(tx,ty)){dwp_thorn_at(tx,ty);break;}}
-    }
+/// The mist outside the safe valley (replaces the thorn bursts of the prototype): after a short grace it drains health
+/// in steady small ticks for as long as the player stays in it. Nothing to dodge and nothing to read: just move on.
+function dwp_mist_step(_dt) {
+    var s=global.dwp,pl=ObjectPlayer,exposed=dwp_overgrown(pl.x,pl.y-6);
+    s.exposure=exposed ? s.exposure+_dt : max(0,s.exposure-_dt*3);
+    if(!exposed){s.mist_timer=0;return;}
+    if(s.exposure<DWP_MIST_GRACE)return;
+    s.mist_timer-=_dt;
+    if(s.mist_timer>0)return;
+    s.mist_timer=DWP_MIST_TICK;
+    if(player_receive_damage(pl,max(1,pl.max_hp*DWP_MIST_DAMAGE_PCT),"all")){s.mist_hits++;pl.health_visible_time=3;}
 }
 /// Slice of the grid: block cells outside the valley (off screen only), mark overgrown ground, retire hidden thickets.
 function dwp_cells_step(_count) {
@@ -301,6 +276,20 @@ function dwp_dress_near() {
         var k=r*s.cols+c;if(s.cell[k]!=1 || instance_exists(s.inst[k]) || dwp_cell_visible(c,r))continue;
         if(dwp_cell_near_free(c,r,1))dwp_cell_dress(c,r);
     }
+}
+/// The miniboss of the schedule slot before the final one, placed across the seal from the player.
+function dwp_spawn_mini() {
+    var s=global.dwp,pl=ObjectPlayer,slot=BOSS_SLOT_FINAL-1;
+    if(instance_exists(ObjectBossMonster))return false;
+    var b=boss_spawn(boss_slot_mini_id(slot));
+    global.boss_spawned[slot]=true;global.boss_index=max(global.boss_index,slot+1); // also when the spawn fails: the final boss must not wait for ever
+    if(!instance_exists(b))return false;
+    var a=point_direction(pl.x,pl.y,s.cx,s.cy);
+    b.x=clamp(s.cx+lengthdir_x(220,a),s.ix0+160,s.ix1-160);b.y=clamp(s.cy+lengthdir_y(150,a)+40,s.iy0+200,s.iy1-60);
+    b.teleport_x=b.x;b.teleport_y=b.y;s.mini=b;
+    dwp_message("Ein Waechter stellt sich dir in den Weg.",4);
+    show_debug_message("DWP_MINI "+json_stringify({id:b.boss_id,t:round(global.round_seconds),x:round(b.x),y:round(b.y)}));
+    return true;
 }
 function dwp_spawn_boss() {
     var s=global.dwp,pl=ObjectPlayer,pick=boss_v2_pick(BOSS_SLOT_FINAL);
@@ -336,16 +325,16 @@ function dwp_step(_dt) {
     if(s.phase=="open") {
         // heading memory: where the player was about three seconds ago
         s.h_timer-=_dt;if(s.h_timer<=0){s.h_timer=3;if(s.hx==0 && s.hy==0){s.hx=pl.x;s.hy=pl.y;}s.hx_prev=s.hx;s.hy_prev=s.hy;s.hx=pl.x;s.hy=pl.y;}
-        if(global.round_seconds>=DWP_T_TRANSITION && !instance_exists(ObjectBossMonster) && dwp_gate_ready())dwp_begin();
+        // minute 25: the forest closes at once (a boss fight that is still running is finished first)
+        if(global.round_seconds>=DWP_T_TRANSITION && !instance_exists(ObjectBossMonster))dwp_begin();
         return;
     }
     s.t+=_dt*(variable_global_exists("dwp_time_scale") ? global.dwp_time_scale : 1); // tests and recordings may run the closing in fast motion
     s.msg_time=max(0,s.msg_time-_dt);
-    if(instance_exists(ObjectMasterWorld))ObjectMasterWorld.v2_clock+=_dt;
     if(s.phase=="closing" || s.phase=="arena") {
         var k=clamp(s.t/DWP_CLOSE_SECONDS,0,1);k=k*k*(3-2*k);
         s.w_sched=lerp(DWP_W_START,DWP_W_END,k);
-        s.front=clamp((s.t-DWP_FRONT_DELAY)*DWP_FRONT_SPEED,0,s.path_len);
+        s.front=s.path_len*clamp((s.t-DWP_FRONT_DELAY)/(DWP_CLOSE_SECONDS-DWP_FRONT_DELAY),0,1); // the front reaches the gate when the valley is shut
         s.progress=max(s.progress,dwp_way_progress(pl.x,pl.y));
         // the valley is never narrower than the player's distance to the way minus 100 px: the view always overlaps it
         s.w=max(s.w_sched,dwp_way_distance(pl.x,pl.y,min(s.front,s.progress+150))-100);
@@ -355,7 +344,7 @@ function dwp_step(_dt) {
         s.tick=.1;
         if(s.phase=="closing" || s.phase=="arena") {
             dwp_cells_step(72);dwp_dress_near();
-            if(!dwp_in_court(pl.x,pl.y))dwp_thorns_step(.1);
+            if(!dwp_in_court(pl.x,pl.y))dwp_mist_step(.1);else{s.exposure=0;s.mist_timer=0;}
         }
         s.slow+=.1;
         if(s.slow>=3) {
@@ -370,7 +359,14 @@ function dwp_step(_dt) {
     }
     if(s.phase=="closing" && dwp_in_court(pl.x,pl.y)){s.phase="arena";show_debug_message("DWP_ARENA "+string(round(global.round_seconds)));}
     if(s.phase=="arena") {
-        if(global.round_seconds>=DWP_T_BOSS && !instance_exists(ObjectBossMonster) && dwp_in_court(pl.x,pl.y)) {
+        // the third miniboss waits in the court: it appears shortly after the player has entered
+        if(!global.boss_spawned[BOSS_SLOT_FINAL-1] && !instance_exists(ObjectBossMonster) && dwp_in_court(pl.x,pl.y)) {
+            if(s.mini_timer<0){s.mini_timer=2.5;dwp_message("Etwas regt sich im Tempelhof ...",3);}
+            s.mini_timer-=_dt;
+            if(s.mini_timer<=0){s.mini_timer=-1;dwp_spawn_mini();}
+        }
+        if(instance_exists(s.mini)){var mb=s.mini;mb.x=clamp(mb.x,s.ix0+50,s.ix1-50);mb.y=clamp(mb.y,s.iy0+60,s.iy1-10);}
+        if(global.round_seconds>=DWP_T_BOSS && global.boss_spawned[BOSS_SLOT_FINAL-1] && !instance_exists(ObjectBossMonster) && dwp_in_court(pl.x,pl.y)) {
             if(s.boss_timer<0){s.boss_timer=2.5;fg_sfx("boss_phase");dwp_message("Das Siegel bricht ...",3);}
             s.boss_timer-=_dt;
             if(s.boss_timer<=0){s.boss_timer=-1;dwp_spawn_boss();}
@@ -399,14 +395,12 @@ function dwp_ground_draw() {
         var k=r*s.cols+c,st=s.cell[k];
         if(st==2 || st==3)draw_sprite_part(spr_ruin_floor,0,(c mod 4)*DWP_CELL,(r mod 4)*DWP_CELL,DWP_CELL,DWP_CELL,c*DWP_CELL,r*DWP_CELL);
         else if(st==0 && s.grow[k]>=0) {
-            // roots creep in over about three seconds: the ground itself warns before thorns can burst here
+            // roots creep in over about a second: the ground shows where the mist already is
             // a quiet ground texture (dark, thin, not in every cell): warnings and figures must stay on top of it
-            var g=clamp((s.t-s.grow[k])/3,0,1),h=vfx_hash(c*5+r*11,3)*.5+.5,sc=(.4+.4*g)*(.85+.3*h);
+            var g=clamp((s.t-s.grow[k])/1.2,0,1),h=vfx_hash(c*5+r*11,3)*.5+.5,sc=(.4+.4*g)*(.85+.3*h);
             if(vfx_hash(c*9+r*7,5)>-.45)draw_sprite_ext(spr_dwp_roots,0,c*DWP_CELL+64+round((h-.5)*44),r*DWP_CELL+64+round(vfx_hash(c,r)*22),(h>.5 ? sc : -sc),sc,0,make_color_rgb(150,136,126),.25+.4*g);
-            // thorn tufts mark the overgrown ground against the clean safe valley (three per cell, growing with the roots)
-            for(var q=0;q<3;q++){var tx=c*DWP_CELL+round((vfx_hash(k*3+q,7)*.5+.5)*DWP_CELL),ty=r*DWP_CELL+round((vfx_hash(k*3+q,11)*.5+.5)*DWP_CELL),th=round((3+5*(vfx_hash(k*3+q,13)*.5+.5))*g);if(th<2)continue;
-                draw_set_alpha(.85);draw_set_color(make_color_rgb(24,15,12));draw_rectangle(tx-3,ty-th,tx-2,ty,false);draw_rectangle(tx,ty-th-2,tx+1,ty,false);draw_rectangle(tx+3,ty-th+1,tx+4,ty,false);
-                draw_set_color(make_color_rgb(196,176,142));draw_point(tx-3,ty-th);draw_point(tx,ty-th-2);draw_point(tx+3,ty-th+1);}
+            // the ground under the mist darkens: the zone is readable at a glance against the clean safe valley
+            draw_set_alpha(.3*g);draw_set_color(make_color_rgb(34,22,52));draw_rectangle(c*DWP_CELL,r*DWP_CELL,c*DWP_CELL+DWP_CELL-1,r*DWP_CELL+DWP_CELL-1,false);
             draw_set_alpha(1);draw_set_color(c_white);
         }
     }
@@ -421,8 +415,8 @@ function dwp_lights(_rect) {
 /// World-space hint at the player: an arrow toward the gate while it is not in view (readability layer).
 function dwp_world_hint_draw() {
     if(!variable_global_exists("dwp") || !is_struct(global.dwp) || !instance_exists(ObjectPlayer))return;
-    var s=global.dwp;if(s.phase!="closing")return;
-    var p=ObjectPlayer,v=combat_view_rect(30);if(point_in_rectangle(s.gate_x,s.gate_y,v.left,v.top,v.right,v.bottom))return;
+    var s=global.dwp,p=ObjectPlayer;if(s.phase!="closing" && !(s.phase=="arena" && !dwp_in_court(p.x,p.y)))return;
+    var v=combat_view_rect(30);if(point_in_rectangle(s.gate_x,s.gate_y,v.left,v.top,v.right,v.bottom))return;
     var a=point_direction(p.x,p.y,s.gate_x,s.gate_y),xx=round(p.x+lengthdir_x(86,a)),yy=round(p.y-12+lengthdir_y(86,a)),bx=round(xx-lengthdir_x(22,a)),by=round(yy-lengthdir_y(22,a));
     for(var o=0;o<2;o++) { // dark outline first, then the light arrow: readable on moss, paving and red leaves
         draw_set_alpha(o==0 ? .9 : .8+.2*sin(current_time/220));draw_set_color(o==0 ? make_color_rgb(14,26,18) : make_color_rgb(176,240,186));
@@ -432,16 +426,44 @@ function dwp_world_hint_draw() {
     }
     draw_set_alpha(1);draw_set_color(c_white);
 }
-/// GUI: phase messages and the countdown of the sleeping temple.
+/// Mist over the overgrown ground (after the figures, before the light): drifting dark veils, denser the longer a
+/// cell has been taken. Figures stay readable through it; the clean valley has none.
+function dwp_mist_draw() {
+    if(!variable_global_exists("dwp") || !is_struct(global.dwp))return;
+    var s=global.dwp;if(s.cols==0 || (s.phase!="closing" && s.phase!="arena"))return;
+    var v=combat_view_rect(-140),c0=max(0,floor(v.left/DWP_CELL)),c1=min(s.cols-1,floor(v.right/DWP_CELL)),r0=max(0,floor(v.top/DWP_CELL)),r1=min(s.rows-1,floor(v.bottom/DWP_CELL)),t=current_time/1000;
+    for(var r=r0;r<=r1;r++)for(var c=c0;c<=c1;c++) {
+        var k=r*s.cols+c;if(s.cell[k]!=0 || s.grow[k]<0)continue;
+        var g=clamp((s.t-s.grow[k])/1.2,0,1),h=vfx_hash(c*7+r*13,17)*.5+.5;
+        for(var q=0;q<2;q++) {
+            var px=c*DWP_CELL+64+round(sin(t*(.25+.1*q)+h*6+q*2.1)*38),py=r*DWP_CELL+58+round(cos(t*(.2+.08*q)+h*4+q)*20)-q*14,rw=74+q*18,rh=30+q*8;
+            draw_set_alpha(g*(.2-.05*q));draw_set_color(q==0 ? make_color_rgb(58,40,84) : make_color_rgb(104,86,128));
+            draw_ellipse(px-rw,py-rh,px+rw,py+rh,false);
+        }
+    }
+    draw_set_alpha(1);draw_set_color(c_white);
+}
+/// GUI: where to go and how long it stays open; a warning while the mist drains the player; the temple's countdown.
 function dwp_hud_draw() {
     if(!variable_global_exists("dwp") || !is_struct(global.dwp) || global.game_over)return;
     var s=global.dwp;if(s.phase=="open" || s.phase=="done")return;
-    var gw=display_get_gui_width(),text=s.msg_time>0 ? s.msg : "";
-    if(text=="" && s.phase=="arena" && global.round_seconds<DWP_T_BOSS){var left=ceil(DWP_T_BOSS-global.round_seconds);text="Der Tempel erwacht in "+string(left div 60)+":"+(left mod 60<10 ? "0" : "")+string(left mod 60);}
+    var gw=display_get_gui_width(),gh=display_get_gui_height(),text=s.msg_time>0 ? s.msg : "",col=make_color_rgb(214,236,190),pl=instance_exists(ObjectPlayer) ? ObjectPlayer : noone;
+    var outside=instance_exists(pl) && (s.phase=="closing" || s.phase=="arena") && !dwp_in_court(pl.x,pl.y);
+    if(outside && s.exposure>.2) {
+        // in the mist: red veil at the screen edge and a plain order
+        var k=.25+.15*sin(current_time/140);
+        draw_set_color(make_color_rgb(150,40,90));
+        for(var e=0;e<4;e++){draw_set_alpha(k*(1-e/4));draw_rectangle(e*10,e*10,gw-e*10,e*10+9,false);draw_rectangle(e*10,gh-e*10-10,gw-e*10,gh-e*10-1,false);draw_rectangle(e*10,e*10,e*10+9,gh-e*10,false);draw_rectangle(gw-e*10-10,e*10,gw-e*10-1,gh-e*10,false);}
+        draw_set_alpha(1);text="Im Nebel! Zurueck auf den Weg zum Tempel.";col=make_color_rgb(255,150,170);
+    } else if(text=="" && outside) {
+        var left=max(0,ceil(DWP_CLOSE_SECONDS-s.t)),dist=round(point_distance(pl.x,pl.y,s.gate_x,s.gate_y)/32);
+        text=left>0 ? "Der Wald schliesst sich in 0:"+(left<10 ? "0" : "")+string(left)+"  -  zum Tempel ("+string(dist)+" m)" : "Der Wald ist verschlossen  -  in den Tempel ("+string(dist)+" m)";
+    }
+    if(text=="" && s.phase=="arena" && global.round_seconds<DWP_T_BOSS){var left2=ceil(DWP_T_BOSS-global.round_seconds);text="Der Tempel erwacht in "+string(left2 div 60)+":"+(left2 mod 60<10 ? "0" : "")+string(left2 mod 60);}
     if(text=="")return;
     draw_set_halign(fa_center);draw_set_valign(fa_top);
-    draw_set_alpha(.55);draw_set_color(c_black);draw_rectangle(gw*.5-string_width(text)*.5-12,84,gw*.5+string_width(text)*.5+12,112,false);
-    draw_set_alpha(1);draw_set_color(make_color_rgb(214,236,190));draw_text(gw*.5,89,text);
+    draw_set_alpha(.6);draw_set_color(c_black);draw_rectangle(gw*.5-string_width(text)*.5-14,82,gw*.5+string_width(text)*.5+14,114,false);
+    draw_set_alpha(1);draw_set_color(col);draw_text(gw*.5,89,text);
     draw_set_halign(fa_left);draw_set_color(c_white);
 }
 /// Title and summary of the end screen (round_menu_draw).

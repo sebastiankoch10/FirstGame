@@ -5,9 +5,12 @@ function master_sword_start(_target) {
     weapon_cooldown=max(24,ceil(68/(1+weapon_haste)));
     global.sword_combo_metrics.chains++;
     // Talent "Sturmangriff": a chain started shortly after a dodge roll is empowered once.
-    sword_charge_mult=1;
-    if(variable_instance_exists(id,"sword_charge_until") && global.round_seconds<=sword_charge_until && talent_stat("sword_charge")>0){sword_charge_mult=1+talent_stat("sword_charge");sword_charge_until=-1;}
-    sword_whirl_chain=weapon_hits_unlocked()>=4 && !(variable_global_exists("spell_legacy_mode") && global.spell_legacy_mode); // hit 4: the third hit turns into the whirl
+    // Auto-hit sequence (large talent nodes): a chain plays hits 1-3, with the second large node the next chains play
+    // 4-6 for as long as the player takes no damage (weapon_seq_break). Legacy mode: always the three old hits.
+    var hits=weapon_hits_unlocked();
+    sword_chain_base=(!spell_legacy() && hits>=6 && variable_instance_exists(id,"weapon_seq") && weapon_seq>=3) ? 3 : 0;
+    sword_chain_limit=spell_legacy() ? 3 : (sword_chain_base==3 ? 3 : min(3,hits));
+    weapon_seq_abort=false;
     master_sword_step();
 }
 /// The chain is the attack timeline "sword_chain" on the owner's clock sword_combo_clock (cursor sword_combo_event).
@@ -18,8 +21,8 @@ function master_sword_step() {
         if(ev.ev=="end") {sword_combo_active=false;attack_timer=0;return;}
         if(ev.ev=="pose")continue;
         var stage=ev.stage;
-        // auto-hit path: the chain stops after the last unlocked hit (hit 4 is the whirl of the third)
-        if(stage>weapon_hits_unlocked()){sword_combo_active=false;attack_timer=0;return;}
+        // the chain stops after the last unlocked hit, and at once when damage broke the flow
+        if(stage>sword_chain_limit || (ev.ev=="windup" && stage>1 && weapon_seq_abort)){sword_combo_active=false;attack_timer=0;return;}
         if(ev.ev=="windup") {
             var target=combat_nearest(id,150);
             if(instance_exists(target))sword_combo_direction=point_direction(x,y,target.x,target.y);
@@ -28,18 +31,19 @@ function master_sword_step() {
             attack_timer=attack_duration;
         } else {
             var hit=instance_create_layer(x,y,"Instances",ObjectSwordHitbox);
+            var k=sword_chain_base+stage; // auto hit 1-6
+            if(!spell_legacy() && !weapon_seq_abort)weapon_seq=k;
             hit.owner=id;hit.direction=sword_combo_direction;hit.combo_stage=stage;
             hit.damage=max(1,floor(round(weapon.damage+player_power*weapon.power_scale)*ev.mult+.5));
             hit.hit_radius=ev.radius*spell_area;hit.hit_half_angle=ev.span;
             // Talents and equipment (all neutral at rank 0 / without gear).
-            var gear=variable_instance_exists(id,"weapon_damage_mult") ? weapon_damage_mult : 1,charge=variable_instance_exists(id,"sword_charge_mult") ? sword_charge_mult : 1;
-            hit.damage=max(1,round(hit.damage*gear*(1+talent_stat("sword_dmg_pct"))*charge));
+            var gear=variable_instance_exists(id,"weapon_damage_mult") ? weapon_damage_mult : 1;
+            hit.damage=max(1,round(hit.damage*gear*(1+talent_stat("sword_dmg_pct"))));
             hit.hit_radius*=1+talent_stat("sword_reach_pct");
-            if(ev.finisher) {
-                if(variable_instance_exists(id,"sword_whirl_chain") && sword_whirl_chain){hit.hit_half_angle=180;hit.hit_radius*=1.08;light_pulse(x,y-12,220,make_color_rgb(255,214,140),.8,.25);}
-                if(talent_stat("sword_wave")>0)class_fx_add("sword_wave",x,y-10,hit.damage*talent_stat("sword_wave"),95*spell_area,.42);
-                if(talent_stat("sword_leech")>0 && array_length(spell_targets(x,y-10,hit.hit_radius))>0 && hp>0){var before=hp;hp=min(max_hp,hp+talent_stat("sword_leech"));if(hp>before)light_pulse(x,y-20,90,make_color_rgb(120,255,150),.5,.2);}
-            }
+            // hits 4-6 (second large node): whirl, wave, storm finale. New, untested values.
+            if(k==4){hit.hit_half_angle=180;hit.hit_radius*=1.08;hit.damage=round(hit.damage*1.5);light_pulse(x,y-12,220,make_color_rgb(255,214,140),.8,.25);}
+            if(k==5){hit.damage=round(hit.damage*1.3);class_fx_add("sword_wave",x,y-10,hit.damage*.6,95*spell_area,.42);}
+            if(k==6){hit.hit_half_angle=180;hit.hit_radius*=1.25;hit.damage=round(hit.damage*1.4);class_fx_add("sword_wave",x,y-10,hit.damage*.8,135*spell_area,.42);light_pulse(x,y-12,260,make_color_rgb(255,214,140),.9,.3);}
             hit.lifetime=ev.life;hit.total_lifetime=ev.life;
             global.sword_combo_metrics.swings++;if(ev.finisher)global.sword_combo_metrics.finishers++;
             fg_sfx("sword_swing");with(hit)event_perform(ev_step,0);

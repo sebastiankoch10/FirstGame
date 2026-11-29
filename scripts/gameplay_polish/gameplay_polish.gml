@@ -21,7 +21,6 @@ function movement_step(_pl,_dt,_moving,_direction,_move_amount,_jump_press,_dodg
         if(_dodge_press && _pl.dodge_cooldown<=0) {
             _pl.dodge_direction=_moving ? _direction : _pl.facing_direction;
             _pl.dodge_timer=cfg.dodge_duration;_pl.dodge_elapsed=0;_pl.dodge_cooldown=max(.6,cfg.dodge_cooldown-talent_stat("dodge_cd")-equipment_stat("dodge_cd"));fg_sfx("dodge");
-            _pl.sword_charge_until=global.round_seconds+1.5+cfg.dodge_duration;
         } else if(_jump_press) {
             _pl.jump_direction=_moving ? _direction : _pl.facing_direction;
             _pl.motion_state=player_motion_state.rising;_pl.jump_time=0;_pl.jump_second_used=false;started=true;fg_sfx("jump");

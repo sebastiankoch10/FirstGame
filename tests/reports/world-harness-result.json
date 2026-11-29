@@ -1,54 +1,54 @@
 {
   "passed": true,
-  "checks": 89.0,
+  "checks": 93.0,
   "failures": [],
   "metrics": {
+    "zigzag": {
+      "placed": 291.0,
+      "hits": 46.0,
+      "scenery_max": 1087.0,
+      "arrive": 1740.0,
+      "removed": 370.0
+    },
+    "still": {
+      "hits": 33.0,
+      "scenery_max": 1087.0,
+      "mist": 33.0,
+      "arrive": 1340.0,
+      "dmg": 118.79999999999984
+    },
+    "back": {
+      "placed": 285.0,
+      "hits": 42.0,
+      "mist": 42.0,
+      "scenery_max": 1087.0,
+      "arrive": 1607.0,
+      "removed": 361.0
+    },
     "open": {
-      "removed": 213.0,
       "placed": 98.0,
       "scenery": 1087.0,
       "after_begin": 972.0,
-      "path": 1041.628173828125
-    },
-    "load": {
-      "removed": 309.0,
-      "placed": 274.0,
-      "scenery_max": 1087.0,
-      "enemies": 129.0,
-      "live": 178.0,
-      "step_us_max": 2667.0
+      "path": 1041.628173828125,
+      "removed": 213.0
     },
     "forward": {
-      "removed": 224.0,
+      "placed": 98.0,
       "scenery_max": 1087.0,
-      "placed": 153.0,
-      "arrive": 448.0
+      "arrive": 448.0,
+      "removed": 213.0
     },
-    "back": {
-      "removed": 393.0,
-      "placed": 319.0,
-      "thorns": 41.0,
+    "load": {
+      "placed": 235.0,
       "scenery_max": 1087.0,
-      "arrive": 1659.0,
-      "hits": 3.0
-    },
-    "zigzag": {
-      "removed": 416.0,
-      "scenery_max": 1087.0,
-      "placed": 353.0,
-      "arrive": 1746.0,
-      "hits": 4.0
-    },
-    "still": {
-      "hits": 2.0,
-      "scenery_max": 1087.0,
-      "arrive": 1340.0,
-      "dmg": 14.400000000000006,
-      "thorns": 27.0
+      "live": 164.0,
+      "enemies": 129.0,
+      "step_us_max": 2345.0,
+      "removed": 284.0
     }
   },
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261129-135334",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261129-160906",
   "exceptions": [],
   "captures": [],
   "test_type": "native Windows VM, injected input; not manual play"

@@ -1,8 +1,8 @@
 /// Native checks of the forest world progression (scripts/world_progression): open phase, start of the transition,
-/// closing forest with every way of moving (forward, back, zigzag, standing still), announced thorn damage, way into the
+/// closing forest with every way of moving (forward, back, zigzag, standing still), the mist outside the valley, way into the
 /// temple court, start of the final boss, end of the level, reproducibility and bounded cost.
 /// Injected only into the isolated copy built by tests/tools/run_native_harness.py world (prefix wp, tag WORLD).
-/// The closing runs in fast motion (global.dwp_time_scale); thorn warnings and the player's speed stay real.
+/// The closing runs in fast motion in most cases (global.dwp_time_scale); the mist ticks and the player's speed stay real.
 
 // Scripted input: global.wp_move is a screen direction in degrees (-1 = stand).
 function gp_key_down(_key) {
@@ -72,13 +72,12 @@ function wp_track(_f) {
     t.prev=[];array_copy(t.prev,0,s.cell,0,array_length(s.cell));
     // 2) the gate stays reachable
     if(_f mod 20==0){t.samples++;if(!dwp_reachable())t.unreach++;}
-    // 3) damage comes only from an announced, active thorn burst under the player (there are no enemies in these cases)
+    // 3) damage comes only from the mist, after its grace, in small ticks (there are no enemies in these cases)
     if(t.exposed_at<0 && dwp_overgrown(pl.x,pl.y-6))t.exposed_at=_f;
     if(t.hp_prev>=0 && pl.hp<t.hp_prev-.01 && !instance_exists(ObjectBossMonster) && (s.phase=="closing" || s.phase=="arena")) {
-        var amount=t.hp_prev-pl.hp,own=ObjectMasterWorld.id,found=false;
-        for(var i=0;i<array_length(global.bv2_hazards);i++){var h=global.bv2_hazards[i];if(h.owner==own && h.age>=h.warning-.02 && h.age<=h.warning+h.active+.1 && point_distance(h.g.x,h.g.y,pl.x,pl.y-10)<=h.g.radius+14)found=true;}
+        var amount=t.hp_prev-pl.hp,found=s.exposure>=DWP_MIST_GRACE-.11;
         t.hits++;t.dmg+=amount;if(!found)t.blind_hits++;
-        if(amount>pl.max_hp*DWP_THORN_DAMAGE_PCT+.5)t.big_hits++;
+        if(amount>pl.max_hp*DWP_MIST_DAMAGE_PCT+.5)t.big_hits++;
         if(t.first_hit<0)t.first_hit=_f;
     }
     if(pl.hp<pl.max_hp*.45)pl.hp=pl.max_hp; // the bot must survive to finish the case; damage is still counted
@@ -96,8 +95,8 @@ function wp_common_checks(_arrive_limit) {
     wp_check(t.vis_block==0,"no visible cell becomes blocked ("+string(t.vis_block)+")");
     wp_check(t.naked==0,"no blocked cell next to free ground is in view without its thicket ("+string(t.naked)+")");
     wp_check(t.unreach==0 && s.carved==0,"gate reachable in "+string(t.samples)+" samples, safety net unused ("+string(t.unreach)+"/"+string(s.carved)+")");
-    wp_check(t.blind_hits==0,"every hit came from an announced thorn burst under the player ("+string(t.hits)+" hits, "+string(t.blind_hits)+" unexplained)");
-    wp_check(t.big_hits==0,"no hit above the thorn damage ("+string(t.big_hits)+")");
+    wp_check(t.blind_hits==0,"every hit came from the mist after its grace ("+string(t.hits)+" hits, "+string(t.blind_hits)+" unexplained)");
+    wp_check(t.big_hits==0,"no hit above one mist tick ("+string(t.big_hits)+")");
     if(_arrive_limit>0)wp_check(t.arrive>0 && t.arrive<=_arrive_limit,"player reaches the temple court (frame "+string(t.arrive)+")");
 }
 function wp_next_case() {
@@ -118,7 +117,7 @@ function wp_controller_tick() {
     switch(name) {
         case "run": {
             // Test mode "Run ab Minute X" (order 28.11.): the world and the hero are where a run would be after 24 minutes,
-            // then everything continues normally: miniboss of minute 25, after its death the forest closes.
+            // then everything continues normally: at minute 25 the forest closes at once, the miniboss waits in the court.
             if(f==5) {
                 var pre=boss_test_preset(24),sp=global.boss_spawned;
                 wp_check(boss_test_run() && global.round_seconds>=1440 && global.round_seconds<1446,"the run starts at minute 24 ("+string(global.round_seconds)+" s)");
@@ -128,20 +127,33 @@ function wp_controller_tick() {
                 wp_check(global.talent_spent>0 && global.talent_points==0,"the talent points of the levels and the four bosses are invested ("+string(global.talent_spent)+")");
                 var worn=0,sl=equipment_slots();for(var i=0;i<array_length(sl);i++)if(is_struct(global.equipment[$ sl[i]]))worn++;
                 wp_check(worn==array_length(sl),"equipment that fits the minute is worn ("+string(worn)+" pieces)");
-                wp_check(s.phase=="open" && dwp_level_enabled() && !dwp_gate_ready(),"the forest is open and waits for the miniboss of minute 25");
+                wp_check(s.phase=="open" && dwp_level_enabled(),"the forest is open before minute 25");
                 wp_check(abs(global.monster_hp_multiplier/global.base_monster_hp_multiplier-(1+24*.07))<.02,"enemies have the strength of minute 24 ("+string(global.monster_hp_multiplier/global.base_monster_hp_multiplier)+")");
                 wp_check(!talent_persistent() && element_state().loaded!="save","a test run never touches the real save");
             }
             if(f==6)global.round_seconds=1499.6;
-            if(f==40) {
-                var b=global.active_boss;
-                wp_check(instance_exists(b) && b.boss_id=="mini_thornkeeper","at minute 25 the miniboss appears on schedule ("+(instance_exists(b) ? b.boss_id : "none")+")");
-                wp_check(s.phase=="open" && dwp_gate_ready(),"the forest stays open while the miniboss lives");
-                if(instance_exists(b))b.hp=0;
+            if(f==60) {
+                wp_check(s.phase=="closing" && s.t<2,"at minute 25 the forest starts to close at once (phase "+s.phase+")");
+                wp_check(!instance_exists(ObjectBossMonster) && !global.boss_spawned[BOSS_SLOT_FINAL-1],"no miniboss in the closing forest: it waits in the temple court");
+                with(ObjectMonster)instance_destroy();ObjectSpawner.population_timer=999;
+                pl.x=s.cx;pl.y=s.cy+120; // the walk itself is covered by the cases below
             }
-            if(f>40 && f<600 && s.phase!="open" && !variable_global_exists("wp_run_closed")){global.wp_run_closed=f;}
-            if(f==600) {
-                wp_check(variable_global_exists("wp_run_closed"),"after the miniboss has fallen the forest starts to close (phase "+s.phase+")");
+            if(f==64)wp_check(s.phase=="arena","entering the court starts the arena phase ("+s.phase+")");
+            if(f==300) {
+                var b=global.active_boss;
+                wp_check(instance_exists(b) && b.boss_id=="mini_thornkeeper" && global.boss_spawned[BOSS_SLOT_FINAL-1],"the miniboss of minute 25 appears in the court after the player has entered ("+(instance_exists(b) ? b.boss_id : "none")+")");
+                wp_check(instance_exists(b) && dwp_in_court(b.x,b.y),"the miniboss stands inside the court");
+                dwp_debug_skip("boss");
+            }
+            if(f==520) {
+                var b=global.active_boss;
+                wp_check(instance_exists(b) && b.boss_id=="mini_thornkeeper" && s.phase=="arena","the final boss waits while the miniboss lives");
+                if(instance_exists(b))boss_complete(b);with(ObjectChest)instance_destroy();
+            }
+            if(f==760) {
+                var b=global.active_boss;
+                wp_check(instance_exists(b) && variable_instance_exists(b,"dwp_final"),"after the miniboss the final boss awakens from minute 30 on (phase "+s.phase+")");
+                with(ObjectBossMonster)instance_destroy();global.active_boss=noone;global.boss_exists=false;
                 wp_next_case();
             }
         }break;
@@ -151,7 +163,7 @@ function wp_controller_tick() {
                 wp_check(s.phase=="open" && s.cols==0,"forest starts in the open phase without a grid");
                 wp_check(global.boss_spawn_times[1]==600 && global.boss_spawn_times[3]==1200 && global.boss_spawn_times[5]==1800 && global.boss_spawn_times[4]==1500,"forest schedule: main bosses in minute 10, 20 and 30, last miniboss in minute 25");
                 wp_check(instance_number(ObjectMasterScenery)==1087,"hand-built forest scenery untouched ("+string(instance_number(ObjectMasterScenery))+")");
-                wp_check(dwp_owns_slot(BOSS_SLOT_FINAL) && !dwp_owns_slot(BOSS_SLOT_FINAL-1) && !dwp_owns_slot(3),"the progression owns only the final boss slot");
+                wp_check(dwp_owns_slot(BOSS_SLOT_FINAL) && dwp_owns_slot(BOSS_SLOT_FINAL-1) && !dwp_owns_slot(3),"the progression owns the last two slots: the miniboss of minute 25 and the final boss");
                 global.wp_p=[pl.x,pl.y];global.wp_dirs=0;
             }
             if(f>5 && f<=165){var k=(f-6) div 40;global.wp_move=k*90;if((f-6) mod 40==39){var moved=point_distance(global.wp_p[0],global.wp_p[1],pl.x,pl.y);if(moved>60)global.wp_dirs++;global.wp_p=[pl.x,pl.y];}}
@@ -159,13 +171,10 @@ function wp_controller_tick() {
             if(f==260)wp_check(instance_number(ObjectMonster)>0,"enemies spawn in the open phase ("+string(instance_number(ObjectMonster))+")");
             if(f==261){for(var i=0;i<4;i++)global.boss_spawned[i]=true;global.round_seconds=DWP_T_TRANSITION-1.5;global.dwp_seed_override=4242;with(ObjectMonster)instance_destroy();ObjectSpawner.population_timer=999;}
             if(f==300)wp_check(s.phase=="open" && global.round_seconds<DWP_T_TRANSITION,"still open just before minute 25 ("+string(global.round_seconds)+")");
-            if(f==301)global.round_seconds=DWP_T_TRANSITION-.05; // the schedule itself brings the miniboss of minute 25
-            if(f==330){global.wp_boss=global.active_boss;
-                wp_check(instance_exists(global.wp_boss) && global.wp_boss.boss_id=="mini_thornkeeper","minute 25: the schedule spawns the third miniboss ("+(instance_exists(global.wp_boss) ? global.wp_boss.boss_id : "none")+")");
-                wp_check(s.phase=="open" && global.round_seconds>=DWP_T_TRANSITION,"the forest does not close while the miniboss of minute 25 lives");
-                if(instance_exists(global.wp_boss))boss_complete(global.wp_boss);with(ObjectChest)instance_destroy();global.wp_begin_frame=f;}
+            if(f==301){global.round_seconds=DWP_T_TRANSITION-.05;global.wp_begin_frame=f;}
             if(f==334){
-                wp_check(s.phase=="closing","transition starts at minute 25 once no boss lives ("+s.phase+")");
+                wp_check(s.phase=="closing" && global.round_seconds>=DWP_T_TRANSITION,"transition starts at minute 25 at once ("+s.phase+")");
+                wp_check(!instance_exists(ObjectBossMonster),"minute 25: no miniboss in the open forest, it waits in the temple court");
                 var v=combat_view_rect();
                 wp_check(s.ax1<v.left || s.ax0>v.right || s.ay1<v.top || s.ay0>v.bottom,"temple court is built outside the view");
                 wp_check(s.ax0>=DWP_CELL && s.ay0>=DWP_CELL && s.ax1<=room_width-DWP_CELL && s.ay1<=room_height-DWP_CELL,"temple court lies inside the room");
@@ -177,8 +186,9 @@ function wp_controller_tick() {
         } break;
         case "forward": {
             // 8, 9, 10, 11 and the end of the level: follow the way without delay
-            if(f==5){wp_begin_transition(8);global.wp_begin_frame=f;}
-            if(f==8){wp_check(s.phase=="closing","transition started");global.wp_court=[s.ax0,s.ay0,s.ax1,s.ay1,s.gate_side];}
+            if(f==5){wp_begin_transition(1);global.wp_begin_frame=f;} // real time: the minute must be enough to walk there unharmed
+            if(f==8){wp_check(s.phase=="closing","transition started");global.wp_court=[s.ax0,s.ay0,s.ax1,s.ay1,s.gate_side];
+                wp_check(s.path_len/(3*60)<DWP_CLOSE_SECONDS*.5,"the walk to the gate takes less than half of the closing time even at a slow pace ("+string(round(s.path_len))+" px)");}
             if(f>8 && s.phase=="closing")global.wp_move=wp_go_gate();
             if(s.phase=="arena" && !variable_global_exists("wp_fw")){global.wp_fw={arena_at:f,stage:0};wp_go_gate();}
             if(variable_global_exists("wp_fw")) {
@@ -228,13 +238,13 @@ function wp_controller_tick() {
             }
             if(f==900){
                 wp_check(global.wp_stuck>=3,"the way back ends at thickets ("+string(global.wp_stuck)+" stalled samples)");
-                wp_check(s.thorns>0 && global.wp_t.hits>0,"thorns burst and hurt on the way back ("+string(s.thorns)+" bursts, "+string(global.wp_t.hits)+" hits)");
-                wp_check(global.wp_t.first_hit-global.wp_t.exposed_at>=DWP_THORN_WARNING*60-2,"first hit comes after the full warning ("+string(global.wp_t.first_hit-global.wp_t.exposed_at)+" frames after entering the overgrown ground)");
+                wp_check(s.mist_hits>0 && global.wp_t.hits>0,"the mist hurts on the way back ("+string(s.mist_hits)+" ticks, "+string(global.wp_t.hits)+" hits)");
+                wp_check(global.wp_t.first_hit-global.wp_t.exposed_at>=DWP_MIST_GRACE*60-8,"first hit comes after the grace ("+string(global.wp_t.first_hit-global.wp_t.exposed_at)+" frames after entering the mist)");
             }
             if(f>900)global.wp_move=wp_go_gate();
             if(f>900 && (global.wp_t.arrive>0 && f>global.wp_t.arrive+30 || f>2700)) {
                 wp_common_checks(2700);
-                global.wp_metrics.back={arrive:global.wp_t.arrive,hits:global.wp_t.hits,thorns:s.thorns,placed:s.placed,removed:s.removed,scenery_max:global.wp_t.scenery_max};
+                global.wp_metrics.back={arrive:global.wp_t.arrive,hits:global.wp_t.hits,mist:s.mist_hits,placed:s.placed,removed:s.removed,scenery_max:global.wp_t.scenery_max};
                 wp_next_case();
             }
         } break;
@@ -258,17 +268,16 @@ function wp_controller_tick() {
             if(f>8 && f<=900)global.wp_move=-1;
             if(f==900) {
                 var t=global.wp_t;
-                wp_check(t.exposed_at>0,"the thorn front reaches a player who stands still (frame "+string(t.exposed_at)+")");
+                wp_check(t.exposed_at>0,"the mist reaches a player who stands still (frame "+string(t.exposed_at)+")");
                 wp_check(t.hits>0,"standing still costs health ("+string(t.hits)+" hits, "+string(round(t.dmg))+" damage)");
-                wp_check(t.first_hit-t.exposed_at>=DWP_THORN_WARNING*60-2,"first hit comes after the full warning ("+string(t.first_hit-t.exposed_at)+" frames)");
+                wp_check(t.first_hit-t.exposed_at>=DWP_MIST_GRACE*60-8,"first hit comes after the grace ("+string(t.first_hit-t.exposed_at)+" frames)");
                 wp_check(t.dmg<pl.max_hp*.9*max(1,(900-t.exposed_at)/600),"no burst of damage: below 90 % of the health per 10 s exposed ("+string(round(t.dmg))+" of "+string(pl.max_hp)+")");
-                var n=0,ok=true;for(var i=0;i<array_length(global.bv2_hazards);i++){var h=global.bv2_hazards[i];if(h.owner==ObjectMasterWorld.id){n++;if(h.warning<DWP_THORN_WARNING-.001 || h.height!="ground")ok=false;}}
-                wp_check(ok && n<=7,"thorn bursts keep their warning time, are ground hazards and stay bounded ("+string(n)+" at once)");
+                wp_check(array_length(global.bv2_hazards)==0,"the zone has no hazards to dodge: no thorn bursts, only the mist ("+string(array_length(global.bv2_hazards))+")");
             }
             if(f>900)global.wp_move=wp_go_gate();
             if(f>900 && (global.wp_t.arrive>0 && f>global.wp_t.arrive+30 || f>2700)) {
                 wp_common_checks(2700);
-                global.wp_metrics.still={arrive:global.wp_t.arrive,hits:global.wp_t.hits,dmg:global.wp_t.dmg,thorns:s.thorns,scenery_max:global.wp_t.scenery_max};
+                global.wp_metrics.still={arrive:global.wp_t.arrive,hits:global.wp_t.hits,dmg:global.wp_t.dmg,mist:s.mist_hits,scenery_max:global.wp_t.scenery_max};
                 wp_next_case();
             }
         } break;
