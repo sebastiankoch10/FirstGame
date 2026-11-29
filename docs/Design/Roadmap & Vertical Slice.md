@@ -201,6 +201,30 @@ Status: DESIGN (beschlossen) → PLANNED (vorgesehen) → IMPLEMENTED (umgesetzt
 | P6 | Welt dunkler und kontrastreicher | **IMPLEMENTED**, Aufnahmen gesichtet |
 | P7 | Samurai: Abgleich mit den Bögen | bereits eingebaut, Import stimmt mit den Quellen überein (`import_samurai.py --check`: 0 Befunde) |
 
+### Gesamtauftrag Run-Balancing, Talente, Bosse, Wald, HUD, Effekte (Nutzerauftrag 29.11.2026, sechster Teil)
+Referenzen: sieben Review-Bilder des Nutzers (`FirstGame_ArtPack/reference/review_2026-11-29/bild_1…7.png`), Bildtafeln von Codex (Gegner, Icons, HUD-Entwurf G „schlicht, Karte im Eck“, Partikel). Status wird je Schritt nachgetragen.
+
+| Schritt | Inhalt | Status |
+|---|---|---|
+| G1 | Welt etwas heller (Bild 3) | offen |
+| G2 | Feuerstrahl ohne Außenlinien, Beginn an der Flamme, kein Ring am Maul (Bild 3) | offen |
+| G3 | Keine Warnflächen für eigene Auto-Hits (Bild 4) | offen |
+| G4 | Spieler-Trefferfläche als dünne Linie statt lila Punkten (Bild 5) | offen |
+| G5 | Drache: Lücken, Hals nur im Angriff, Kopf folgt dem Spieler, Sperre nur während der Attacke (Bild 5, 6) | offen |
+| G6 | Windstöße als Wirbel statt Balken (Bild 7) | offen |
+| G7 | Tempel: Horde begrenzt, Wellen, Weg zum Wächter frei; Tempel ab Minute 5 sichtbar | offen |
+| G8 | Zauber: Kettenblitz, Feuerball durchdringend, Rang 9 Fläche, Bossschaden begrenzt | offen |
+| G9 | Testhilfen als Knopf an der Minimap | offen |
+| G10 | Talente: Linksklick lernt, Rechtsklick verlernt, Baum über die ganze Fläche, echte Vorschau (Bild 1, 2) | offen |
+| G11 | Samurai: Ausweichen als Phasenstoß statt Rolle | offen |
+| G12 | Sechs Waldgegner aus den Tafeln (Skelettkrieger, -späher, -wache, Waldfee, Waldschlange, Irrwisch mit Eliteform) | offen |
+| G13 | Icons aus den Tafeln (Zauber, Passive, Talente, Ausrüstung) | offen |
+| G14 | HUD nach Entwurf G; Status mit Laufstatistik; Ausrüstung mit einer Figur | offen |
+| G15 | Elementarpartikel als Punktwolken | offen |
+| G16 | Wald: leuchtende Blüten, Lichttropfen, Wetterzustände | offen |
+| G17 | Kampagnenziel (drei Akte je drei Level), Laufkurve: Doku | offen |
+| G18 | Musik: Bestand prüfen, nur Fehlendes ergänzen | offen |
+
 ### Offene Fragen
 
 **Nach dem fünften Auftrag vom 29.11., zu entscheiden vom Nutzer:**

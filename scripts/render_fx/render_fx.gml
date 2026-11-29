@@ -32,8 +32,10 @@ function fx_level_profile() {
     // blacks, more contrast, less ambient light, a stronger glow, so boss and ability effects outshine the world. The
     // light around the player (atmosphere_draw) keeps figures, paths and room to dodge readable. Before: lift
     // .008/.014/.026, contrast 1.06, vig .26, bloom thr .7 gain 1.1, ambient_k .94.
-    static forest={lift:[.003,.006,.013],gamma:[1,1,1],gain:[1.06,1.01,.90],sat:1.14,contrast:1.2,vig:.31,vig_r:.55,
-        bloom:{thr:.64,knee:.2,gain:1.36,near:.9,wide:.42},dof:{band:.33,ramp:.14,k:.55},ambient_k:.8,tint_shadow:make_color_rgb(34,54,78)};
+    // Brightened again the same evening (review picture 3: the world was too dark): the brightness of before with a
+    // little more contrast and the stronger glow. Darkest state: lift .003/.006/.013, contrast 1.2, vig .31, bloom thr .64 gain 1.36, ambient_k .8.
+    static forest={lift:[.008,.014,.026],gamma:[1,1,1],gain:[1.06,1.01,.90],sat:1.13,contrast:1.1,vig:.25,vig_r:.55,
+        bloom:{thr:.67,knee:.2,gain:1.24,near:.88,wide:.4},dof:{band:.33,ramp:.14,k:.55},ambient_k:.94,tint_shadow:make_color_rgb(40,62,84)};
     static neutral={lift:[0,0,0],gamma:[1,1,1],gain:[1,1,1],sat:1,contrast:1,vig:.3,vig_r:.5,
         bloom:{thr:.7,knee:.2,gain:1,near:.8,wide:.4},dof:{band:.3,ramp:.2,k:0},ambient_k:1,tint_shadow:c_black};
     return room==Room1 ? forest : neutral;

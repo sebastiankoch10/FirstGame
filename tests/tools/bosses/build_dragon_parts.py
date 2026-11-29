@@ -38,6 +38,9 @@ HEAD_IDLE = [(236, 54), (364, 54), (386, 122), (402, 188), (392, 208), (362, 218
 NECK_UPPER = [(232, 96), (300, 90), (382, 138), (378, 222), (226, 222), (226, 150)]          # moves with the head
 NECK_LOWER = [(226, 200), (378, 200), (376, 236), (352, 247), (300, 250), (256, 246), (226, 214)]  # moves with the chest
 SOCKET_IDLE = (306, 236)          # where the neck leaves the chest
+# The body keeps the base of the neck as a rounded mound (ellipse: centre, radii) instead of a flat cut across the
+# chest: when the neck leaves the socket upwards or backwards, no straight edge and no hole shows (review 29.11.2026).
+NECK_BASE = ((306, 243), (57, 31))
 HEAD_REST = (314, 207)            # where the original head sits on the neck (idle frame 0)
 TRACK_BOX = (255, 95, 400, 215)   # head area used to follow the head through other body frames
 CHEST_BOX = (268, 244, 352, 300)  # chest plates: the neck socket follows the chest, not the head
@@ -109,6 +112,15 @@ def strip_islands(a: np.ndarray) -> np.ndarray:
     return a
 
 
+def drop_specks(img: Image.Image, keep=40) -> Image.Image:
+    """Finished sprite without stray pixels: every piece smaller than `keep` px that is not the main body goes."""
+    a = np.asarray(img.convert('RGBA')).copy()
+    for ys, xs in components(a[..., 3] > 0)[1:]:
+        if len(ys) < keep:
+            a[ys, xs] = 0
+    return Image.fromarray(a, 'RGBA')
+
+
 def build(preview: bool):
     idle = load(BODY_POSES['idle'])
     ref = idle[0]
@@ -121,7 +133,10 @@ def build(preview: bool):
         for fr in load(spr):
             off, chest = track(ref, fr), track(ref, fr, CHEST_BOX, 20)
             alive = fr[..., 3] > 0
-            cut = (poly(HEAD_IDLE, off) | poly(NECK_UPPER, off) | poly(NECK_LOWER, chest)) & alive
+            (bcx, bcy), (brx, bry) = NECK_BASE
+            gy, gx = np.mgrid[0:512, 0:512]
+            base = ((gx - bcx - chest[0]) / brx) ** 2 + ((gy - bcy - chest[1]) / bry) ** 2 <= 1
+            cut = (poly(HEAD_IDLE, off) | poly(NECK_UPPER, off) | poly(NECK_LOWER, chest)) & alive & ~base
             body = fr.copy()
             body[cut] = 0
             body = strip_islands(body)
@@ -155,7 +170,7 @@ def build(preview: bool):
                         raw['full_stomp'][0][0]], COLORS)
 
     def finish(img, orig):
-        return P.outline(P.quantize(img, pal), orig)
+        return drop_specks(P.outline(P.quantize(img, pal), orig))
     sprites = {}
     origin = (round(SRC_ORIGIN[0] * S), round(SRC_ORIGIN[1] * S))
     for name, frames in raw.items():

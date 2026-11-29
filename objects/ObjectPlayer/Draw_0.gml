@@ -1,6 +1,6 @@
 effects_draw();
 if(level_world_room())fx_char_shadow(x-4,y+3,17-jump_height*.12,6-jump_height*.04,jump_height>0 ? .2 : .4); // soft, leans away from strong light
-equipment_player_aura_draw(id);
+player_hit_outline_draw(id);
 // Draw-Event von ObjectPlayer oder ObjectMonster
 
 if (!variable_instance_exists(id, "jump_height")) jump_height = 0;

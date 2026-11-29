@@ -147,7 +147,9 @@ function dragon_encounter_step(_b,_dt) {
     _b.dragon_melee_cd=max(0,_b.dragon_melee_cd-_dt);
     _b.dragon_close_t=(instance_exists(ObjectPlayer) && point_distance(_b.x,_b.y,ObjectPlayer.x,ObjectPlayer.y)<dragon_melee_config().range) ? _b.dragon_close_t+_dt : 0;
     if(_b.hp<_b.dragon_last_hp)_b.dragon_hit_age=0;_b.dragon_last_hp=_b.hp;
-    if(boss_navigation_step(_b,_dt)){_b.enc_zones=[];_b.dragon_magma=[];bv2_clear_enc(_b);return;}
+    // a move of the boss breaks the running attack off: its state must end with its hazards, otherwise the head stays
+    // locked on the old aim with a stretched neck (29.11.2026)
+    if(boss_navigation_step(_b,_dt)){_b.enc_zones=[];_b.dragon_magma=[];bv2_clear_enc(_b);if(_b.boss_state=="windup" || _b.boss_state=="active")dragon_state(_b,"recovery",.4);return;}
     if(_b.v2_enabled && bc_catchup_step(_b,"dragon",_dt))return; // rare announced dive towards a far-away player
     _b.boss_timer=max(0,_b.boss_timer-_dt);
     if(_b.boss_state=="windup") {
@@ -208,8 +210,8 @@ function dragon_encounter_draw(_b) {
     // Warning and active surfaces of every dragon attack are drawn by bv2_hazards_draw (scripts/hazard_looks) since the
     // merge of 27.11.; here only what belongs to the dragon's body: energy gathering at the mouth and the wind gust.
     var kind=_b.boss_cast,g=_b.enc_geometry,c=_b.enc_cfg,age=_b.dragon_state_age;
-    if(_b.boss_state=="windup" && (kind=="beam" || kind=="arc" || kind=="sweep")){var m=dragon_mouth(_b,false);vfx_charge(m.x,m.y,clamp(age/max(.1,c.warning),0,1),1,70,11);}
-    if(_b.boss_state=="active" && kind=="wind")dragon_fx_sprite(3,.25+frac(age)*.4,g.x+lengthdir_x(160,g.angle),g.y+lengthdir_y(160,g.angle),150,g.angle);
+    if(_b.boss_state=="windup" && (kind=="beam" || kind=="arc" || kind=="sweep")){var m=dragon_mouth(_b,false);dragon_mouth_gather(m.x,m.y,clamp(age/max(.1,c.warning),0,1),g.angle,11);}
+    if(_b.boss_state=="active" && kind=="wind")dragon_wind_gust_draw(g,age);
     draw_set_alpha(1);draw_set_color(c_white);
 }
 /// Dragon effects as pixel composites on the world grid (render_pipeline) instead of the scaled painted sheet.
@@ -218,7 +220,7 @@ function dragon_fx_sprite(_row,_progress,_x,_y,_radius,_angle=0,_alpha=1) {
     switch(_row) {
         case 2:if(_progress<.35)vfx_meteor(_x,_y,_radius,_angle,_alpha);else vfx_eruption(_x,_y,_radius,clamp((_progress-.375)/.625,0,1),false,_alpha);break;
         case 5:vfx_eruption(_x,_y,_radius,clamp((_progress-.375)/.625,0,1),true,_alpha);break;
-        case 3:vfx_wind_blade(_x,_y,_radius,_angle,_alpha);break;
+        case 3:vfx_wind_spiral(_x,_y,_radius,_angle,_alpha);break;
         case 4:vfx_void_orb(_x,_y,_radius,_alpha);break;
         case 7:vfx_void_bolt(_x,_y,_radius,_angle,_alpha);break; // void volley (the concept shows violet lances, 29.11.2026)
         case 6:vfx_vortex(_x,_y,_radius,_angle,_alpha);break;
@@ -249,28 +251,59 @@ function vfx_eruption(_x,_y,_r,_q,_magma,_alpha) {
     }
     if(_magma)for(var b=0;b<6;b++){var a=b*60+15,d=_r*(.35+.25*abs(vfx_hash(b,11)));draw_set_alpha(min(1,(1.3-_q))*_alpha);draw_set_color(b mod 2 ? pal[1] : pal[0]);draw_circle(round(x0+lengthdir_x(d,a)),round(y0+lengthdir_y(d*.6,a)),2+(b mod 3),false);}
 }
-/// Wind blade of the wing storm: a green crescent facing its flight, a bright leading edge, flowing stream lines that
-/// sway behind it and a few autumn leaves torn along (layers: dark body, mid stream, light core, particles).
-function vfx_wind_blade(_x,_y,_r,_dir,_alpha) {
-    var dark=make_color_rgb(26,104,82),mid=make_color_rgb(92,214,158),light=make_color_rgb(226,255,236),ro=_r*.55,n=12,t=current_time/1000,ph=_x*.013+_y*.017;
-    if(vfx_quality()>0 && _r<=60)hz_soft_glow(round(_x),round(_y),ro*2.2,mid,.3*_alpha); // soft light, never a flat disc
-    vfx_crescent(_x,_y,_dir-78,_dir+78,0,1,ro,ro*.5,n,0,dark,.9*_alpha);
-    vfx_crescent(_x,_y,_dir-70,_dir+70,0,1,ro,ro*.42,n,1,mid,_alpha);
-    vfx_crescent(_x,_y,_dir-52,_dir+52,0,1,ro,ro*.2,n,2,light,_alpha);
-    // stream lines: five tapered tails that sway, the middle ones longest
-    for(var s=-2;s<=2;s++) {
-        var off=ro*.34*s,len=_r*(1.9-abs(s)*.42),px=_x+lengthdir_x(off,_dir+90),py=_y+lengthdir_y(off,_dir+90),seg=5;
-        for(var q=0;q<seg;q++) {
-            var u0=q/seg,u1=(q+1)/seg,w0=sin(t*9+ph+s*1.7+u0*5)*ro*.16*u0,w1=sin(t*9+ph+s*1.7+u1*5)*ro*.16*u1;
-            vfx_pixel_line(px-lengthdir_x(len*u0,_dir)+lengthdir_x(w0,_dir+90),py-lengthdir_y(len*u0,_dir)+lengthdir_y(w0,_dir+90),
-                px-lengthdir_x(len*u1,_dir)+lengthdir_x(w1,_dir+90),py-lengthdir_y(len*u1,_dir)+lengthdir_y(w1,_dir+90),abs(s)==2 ? 1 : 2,q<2 ? light : (q<4 ? mid : dark),(1-u0)*(abs(s)==2 ? .55 : .85)*_alpha);
+/// Wind shot of the wing storm (user order 29.11.2026, review picture 7: no crescent, no bar): a corkscrew of wind that
+/// drills along its flight. Two strands wind around the axis; the half that passes in front is bright and thick, the
+/// half behind thin and dark, so the spiral reads as a turning body. Layers: soft light, strands, core streak, funnel
+/// ticks, torn leaves. Picture only: the bullet, its radius and its speed are unchanged.
+function vfx_wind_spiral(_x,_y,_r,_dir,_alpha) {
+    var dark=make_color_rgb(30,112,92),mid=make_color_rgb(104,222,170),light=make_color_rgb(232,255,240),t=current_time/1000,ph=_x*.013+_y*.017;
+    var amp=clamp(_r*.38,6,18),len=_r*2.6,ux=lengthdir_x(1,_dir),uy=lengthdir_y(1,_dir),nx=-uy,ny=ux,seg=14,spin=t*26+ph;
+    if(vfx_quality()>0){gpu_set_blendmode(bm_add);hz_soft_glow(round(_x),round(_y),amp*2.6,mid,.3*_alpha);gpu_set_blendmode(bm_normal);}
+    for(var s=0;s<2;s++) {
+        var px=0,py=0,have=false;
+        for(var q=0;q<=seg;q++) {
+            var u=q/seg,a=spin-u*9+s*pi,w=amp*(1-u*.55)*sin(a),front=cos(a)>0,d=len*u,qx=_x-ux*d+nx*w,qy=_y-uy*d+ny*w;
+            if(have)vfx_pixel_line(px,py,qx,qy,front ? (u<.3 ? 3 : 2) : 1,front ? (u<.35 ? light : mid) : dark,(1-u)*(front ? 1 : .6)*_alpha);
+            px=qx;py=qy;have=true;
         }
     }
-    // leaves and glints carried in the stream
-    for(var i=0;i<4;i++) {
-        var u=frac(t*1.6+i*.27+ph),d=_r*(.4+1.5*u),side=sin(t*7+i*2.1+ph)*ro*.5;
-        vfx_px(_x-lengthdir_x(d,_dir)+lengthdir_x(side,_dir+90),_y-lengthdir_y(d,_dir)+lengthdir_y(side,_dir+90),2,i mod 2 ? make_color_rgb(236,158,62) : make_color_rgb(255,238,160),(1-u)*_alpha);
+    vfx_pixel_line(_x+ux*amp*.7,_y+uy*amp*.7,_x-ux*len*.3,_y-uy*len*.3,1,light,.9*_alpha);
+    vfx_px(_x+ux*amp*.7-1,_y+uy*amp*.7-1,3,c_white,_alpha);
+    for(var i=0;i<3;i++) {
+        var u=frac(t*2.4+i/3+ph),d=len*u*.8,w=amp*(1-u*.5);
+        vfx_pixel_line(_x-ux*d+nx*w,_y-uy*d+ny*w,_x-ux*(d+4)+nx*w*.35,_y-uy*(d+4)+ny*w*.35,1,mid,(1-u)*.7*_alpha);
+        vfx_pixel_line(_x-ux*d-nx*w,_y-uy*d-ny*w,_x-ux*(d+4)-nx*w*.35,_y-uy*(d+4)-ny*w*.35,1,mid,(1-u)*.7*_alpha);
     }
+    for(var i=0;i<4;i++) {
+        var u=frac(t*1.6+i*.27+ph),d=_r*(.4+1.7*u),side=sin(t*11+i*2.1+ph)*amp*(1.1-u*.5);
+        vfx_px(_x-ux*d+nx*side,_y-uy*d+ny*side,2,i mod 2 ? make_color_rgb(236,158,62) : make_color_rgb(255,238,160),(1-u)*_alpha);
+    }
+    draw_set_alpha(1);draw_set_color(c_white);
+}
+/// Gust that leaves the wings while the wing storm runs: thin streaks that race outward through the fan and sway like
+/// a turning stream. It replaces the large crescent that stood before the mouth (review picture 7).
+function dragon_wind_gust_draw(_g,_age) {
+    var mid=make_color_rgb(104,222,170),light=make_color_rgb(232,255,240),t=current_time/1000,n=vfx_quality()==0 ? 8 : 18,span=max(40,_g.span);
+    for(var i=0;i<n;i++) {
+        var h1=vfx_hash(i,71)*.5+.5,h2=vfx_hash(i,73)*.5+.5,u=frac(t*(1.1+h2*.8)+h1),a=_g.angle+(h1-.5)*span*.9,amp=5+9*h2;
+        var d0=36+u*300,d1=d0+16+14*h2,w0=sin(u*15+i*2.1)*amp,w1=sin((u+.05)*15+i*2.1)*amp;
+        vfx_pixel_line(_g.x+lengthdir_x(d0,a)+lengthdir_x(w0,a+90),_g.y+lengthdir_y(d0,a)+lengthdir_y(w0,a+90),_g.x+lengthdir_x(d1,a)+lengthdir_x(w1,a+90),_g.y+lengthdir_y(d1,a)+lengthdir_y(w1,a+90),h2>.65 ? 2 : 1,u<.3 ? light : mid,(1-u)*.75*clamp(_age/.15,0,1));
+    }
+    draw_set_alpha(1);draw_set_color(c_white);
+}
+/// Fire gathering at the mouth during the wind-up of beam, arc and sweep: embers are drawn in, a soft light grows and
+/// short tongues lick out along the aim. No disc and no ring (review pictures 3 and 5, 29.11.2026).
+function dragon_mouth_gather(_x,_y,_p,_dir,_seed) {
+    if(_p<=0)return;
+    var pal=vfx_palette(1),t=current_time/1000,n=vfx_quality()==0 ? 10 : 22,x0=round(_x),y0=round(_y);
+    for(var i=0;i<n;i++) {
+        var h1=vfx_hash(i,_seed+2)*.5+.5,h2=vfx_hash(i,_seed+5)*.5+.5,life=frac(t*(1.4+h2)+h1),a=_dir+(h1-.5)*220,d=70*(1-life)*(.5+.5*h2);
+        var px=x0+lengthdir_x(d,a),py=y0+lengthdir_y(d,a);
+        vfx_pixel_line(px,py,px+lengthdir_x(2+3*life,a),py+lengthdir_y(2+3*life,a),1,life>.7 ? pal[2] : pal[1],_p*(.3+.7*life));
+    }
+    gpu_set_blendmode(bm_add);hz_soft_glow(x0,y0,10+30*_p,pal[1],.5*_p);hz_soft_glow(x0,y0,4+11*_p,pal[2],.75*_p);gpu_set_blendmode(bm_normal);
+    for(var k=0;k<3;k++){var a=_dir+(k-1)*22+sin(t*17+k*2.1)*8,r1=(6+16*_p)*(.75+.25*sin(t*29+k*1.7));vfx_pixel_line(x0,y0,x0+lengthdir_x(r1,a),y0+lengthdir_y(r1,a),k==1 ? 2 : 1,k==1 ? pal[2] : pal[1],_p);}
+    draw_set_alpha(1);draw_set_color(c_white);
 }
 /// Void orb: a dark halo, three spiral arms of violet light turning into a black heart, a magenta core that pulses to
 /// white and sparks circling it (layers: halo, arms, body, core, particles).

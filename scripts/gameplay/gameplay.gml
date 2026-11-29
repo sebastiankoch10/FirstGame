@@ -122,6 +122,27 @@ function player_body_hit(_pl,_x0,_y0,_x1,_y1,_radius) {
     return min(boss_point_segment_distance(bx,by0,_x0,_y0,_x1,_y1),boss_point_segment_distance(bx,by1,_x0,_y0,_x1,_y1),
         boss_point_segment_distance(_x0,_y0,bx,by0,bx,by1),boss_point_segment_distance(_x1,_y1,bx,by0,bx,by1))<=rr;
 }
+/// Orientation line of the player's hit area on the ground (user order 29.11.2026, review picture 5): one thin continuous
+/// ellipse around the feet, where ground areas test the figure (bv2_hazard_hit reads x, y-10). No dots, no glow, no
+/// particles. The share of the line that a shield passive still covers is drawn in the pale colour of that shield
+/// (burst shield from the top clockwise, life shield counter-clockwise); it replaces the dotted shield rings and the
+/// equipment aura, which read like markers.
+function player_hit_outline_draw(_pl) {
+    if(_pl.hp<=0)return;
+    var cx=round(_pl.x)+.5,cy=round(_pl.y)-7.5,rx=PLAYER_BODY_R+3,ry=6,n=36,base=make_color_rgb(236,228,204),k1=0,k2=0,c1=base,c2=base;
+    if(variable_instance_exists(_pl,"pv3") && is_struct(_pl.pv3)) {
+        var st=_pl.pv3;
+        if(st.burst.max>0){k1=round(clamp(st.burst.cur/st.burst.max,0,1)*n);c1=merge_color(vfx_palette(4)[1],c_white,.45);}
+        if(st.life.max>0){k2=round(clamp(st.life.cur/st.life.max,0,1)*n);c2=merge_color(vfx_palette(6)[1],c_white,.45);}
+    }
+    var al=_pl.jump_height>0 ? .3 : .55;
+    draw_primitive_begin(pr_linestrip);
+    for(var i=0;i<=n;i++) {
+        var col=i<k1 ? c1 : (i>=n-k2 ? c2 : base),ang=90-i*360/n;
+        draw_vertex_colour(cx+lengthdir_x(rx,ang),cy+lengthdir_y(ry,ang),col,(col==base ? al : min(1,al+.3)));
+    }
+    draw_primitive_end();draw_set_alpha(1);draw_set_color(c_white);
+}
 function player_receive_damage(_pl,_amount,_height="ground") {
     if(variable_global_exists("boss_test") && global.boss_test.active && global.boss_test.invulnerable)return false;
     if(dev_cheats().god)return false; // test helper of the options tab

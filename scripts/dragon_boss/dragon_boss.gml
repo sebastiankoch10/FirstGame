@@ -42,7 +42,22 @@ function dragon_attack_geometry(_b) {
     return {x:mouth.x,y:mouth.y,ex:mouth.x+lengthdir_x(len,_b.dragon_angle),ey:mouth.y+lengthdir_y(len,_b.dragon_angle),
         angle:_b.dragon_angle,length:len,width:cfg.beam_width};
 }
-function dragon_step(_b,_dt) {dragon_encounter_step(_b,_dt);dragon_parts_step(_b,_dt);}
+function dragon_step(_b,_dt) {dragon_encounter_step(_b,_dt);dragon_face_step(_b);dragon_parts_step(_b,_dt);}
+/// Side the dragon faces (user order 29.11.2026, review pictures 5 and 6): it turns to the player in every state that
+/// no attack holds. An attack fixes the side and its aim only from its wind-up to the end of its active time; a phase
+/// change and a dive keep theirs as well. Before, the side was only corrected while the dragon walked (recovery), so
+/// after a move of the boss or a broken-off attack the head kept looking the old way.
+function dragon_face_step(_b) {
+    if(_b.dragon_dying || global.game_paused || !instance_exists(ObjectPlayer))return;
+    var st=_b.boss_state;
+    if(st=="windup" || st=="active" || st=="transition")return;
+    if(variable_instance_exists(_b,"bc_catch") && is_struct(_b.bc_catch))return;
+    var want=ObjectPlayer.x<_b.x ? -1 : 1;
+    if(want==_b.dragon_facing || abs(ObjectPlayer.x-_b.x)<=40)return;
+    _b.dragon_facing=want;_b.image_xscale=want;
+    // the head starts from its resting place on the new side instead of swinging through the body with a long neck
+    if(DRAGON_PARTS_ENABLED && variable_instance_exists(_b,"dp")){var s=dragon_parts_spec(),dp=_b.dp;dp.hx=dp.sx+s.rest[0];dp.hy=dp.sy+s.rest[1];dp.ha=10;dp.hvx=0;dp.hvy=0;dp.hva=0;}
+}
 function dragon_die(_b) {
     if(_b.dragon_dying) return;
     _b.dragon_dying=true;_b.dragon_magma=[];_b.damage=0;

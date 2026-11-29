@@ -71,10 +71,10 @@ function dragon_parts_step(_b,_dt) {
     } else {
         // look at the player with a slow breathing reach
         var wx=_b.x+f*dp.sx,wy=_b.y+dp.sy;
-        if(instance_exists(pl))ta=clamp(dragon_parts_local(_b,point_direction(wx,wy-20,pl.x,pl.y-30)),-50,60);
+        if(instance_exists(pl))ta=clamp(dragon_parts_local(_b,point_direction(wx,wy-20,pl.x,pl.y-30)),-72,78); // follows the player further up and down (29.11.2026)
         var reach=8+5*sin(_b.dragon_clock*1.7);
         tx=dp.sx+s.rest[0]+lengthdir_x(reach,ta);ty=dp.sy+s.rest[1]+lengthdir_y(reach,ta)-3*cos(_b.dragon_clock*1.7);
-        open=_b.dragon_hit_age<.15;
+        open=_b.dragon_hit_age<.15;stiff=10; // back from an attack reach to the resting neck in about a third of a second
     }
     if(exact) {dp.hx=tx;dp.hy=ty;dp.ha=ta;dp.hvx=0;dp.hvy=0;dp.hva=0;}
     else {

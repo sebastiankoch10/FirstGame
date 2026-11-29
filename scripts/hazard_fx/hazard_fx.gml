@@ -353,7 +353,7 @@ function vfx_beam_stream(_g,_el,_age,_active,_seed=0) {
 #macro FX_HD_HAZARDS true
 /// Fire beam in the HD-2D style over the exact line geometry (WYSIWYG, G15):
 /// - the full hit width carries a clear warm tint (semi-transparent, the fire light on the ground shows through);
-/// - both sides have a 1-px bright inner edge plus a 1-px dark outline just outside, readable on dark and on lit ground;
+/// - no edge lines and no disc at the mouth since 29.11.2026 (review picture 3): the flames carry the form;
 /// - inside: licking flame tongues (noise along the beam, never wider than the hit width), a white-hot flickering core,
 ///   hot spots that race outward; at the mouth a flare with short pixel rays.
 /// Glow, heat shimmer, ground light and sparks come from fx_attacks (world layer and FXP_TOP).
@@ -366,8 +366,10 @@ function vfx_beam_fire_hd(_g,_age,_active,_seed=0) {
     if(!dis)vfx_beam_orbit(_g,len,_g.width*.5,1,fade,_seed,false); // half of the circling particles pass behind the beam
     if(dis){var gr=c_gray;ramp=[merge_color(ramp[0],gr,.6),merge_color(ramp[1],gr,.6),merge_color(ramp[2],gr,.6),merge_color(ramp[3],gr,.6),merge_color(ramp[4],gr,.6)];deep=merge_color(deep,gr,.6);}
     // 1) the whole hit width: warm tint, a little stronger in the first frames
+    //    it opens from the mouth like the flames (35 % of the width at the origin, full after 36 px): no box starts
+    //    beside the head before the fire begins (review picture 3, 29.11.2026)
     draw_set_color(deep);draw_set_alpha((.5+.25*flash)*fade);draw_primitive_begin(pr_trianglestrip);
-    draw_vertex(_g.x+nx*hw,_g.y+ny*hw);draw_vertex(_g.x-nx*hw,_g.y-ny*hw);draw_vertex(_g.x+ux*len+nx*hw,_g.y+uy*len+ny*hw);draw_vertex(_g.x+ux*len-nx*hw,_g.y+uy*len-ny*hw);
+    for(var tq=0;tq<=4;tq++){var td=tq<4 ? min(len,tq*12) : len,tw=hw*clamp(td/36,.35,1);draw_vertex(_g.x+ux*td+nx*tw,_g.y+uy*td+ny*tw);draw_vertex(_g.x+ux*td-nx*tw,_g.y+uy*td-ny*tw);}
     draw_primitive_end();
     // 2) flame tongues: three layers whose width wavers with travelling noise, always inside the hit width
     var layers=[[.95,ramp[3],.8],[.66,ramp[2],.9],[.38,ramp[1],.95]];
@@ -406,19 +408,12 @@ function vfx_beam_fire_hd(_g,_age,_active,_seed=0) {
         draw_set_alpha(fade*(1-d/len*.6));draw_set_color(d<len*.3 ? ramp[0] : ramp[1]);draw_rectangle(px,py,px+s-1,py+s-1,false);
         draw_set_alpha(fade*(1-d/len*.6)*.6);draw_rectangle(tx,ty,tx+s-1,ty+s-1,false);
     }
-    // 5) edges exactly at the hit width: bright inner line, dark outline just outside (contrast on any ground)
-    var ec=merge_color(ramp[1],c_white,.35),oc=make_color_rgb(40,10,6);
-    if(dis){draw_set_alpha(1);draw_set_color(c_white);return;} // no edges, no flare once it no longer hurts
-    vfx_pixel_line(_g.x+nx*(hw+1),_g.y+ny*(hw+1),_g.x+ux*len+nx*(hw+1),_g.y+uy*len+ny*(hw+1),1,oc,.75*fade);
-    vfx_pixel_line(_g.x-nx*(hw+1),_g.y-ny*(hw+1),_g.x+ux*len-nx*(hw+1),_g.y+uy*len-ny*(hw+1),1,oc,.75*fade);
-    vfx_pixel_line(_g.x+nx*hw,_g.y+ny*hw,_g.x+ux*len+nx*hw,_g.y+uy*len+ny*hw,1,ec,.95*fade);
-    vfx_pixel_line(_g.x-nx*hw,_g.y-ny*hw,_g.x+ux*len-nx*hw,_g.y+uy*len-ny*hw,1,ec,.95*fade);
-    // 6) mouth flare with short pixel rays
-    // flare rays stay inside the hit width (r1 <= 95 % of the half width)
-    var fl=hw*(.6+.1*sin(t*33));
-    draw_set_alpha(.85*fade);draw_set_color(ramp[2]);draw_circle(round(_g.x),round(_g.y),max(3,round(fl)),false);
-    draw_set_color(ramp[0]);draw_circle(round(_g.x),round(_g.y),max(2,round(fl*.55)),false);
-    for(var k=0;k<6;k++){var a=k*60+t*140,r0=fl*.9,r1=min(hw*.95,fl*(1.35+.25*sin(t*23+k)));vfx_pixel_line(_g.x+lengthdir_x(r0,a),_g.y+lengthdir_y(r0,a),_g.x+lengthdir_x(r1,a),_g.y+lengthdir_y(r1,a),1,ramp[1],.8*fade);}
+    // 5) no edge lines (user order 29.11.2026, review picture 3): the fire itself shows its reach
+    if(dis){draw_set_alpha(1);draw_set_color(c_white);return;} // no flare once it no longer hurts
+    // 6) mouth flare: soft light without a disc and short rays that only point along the fire
+    var fl=hw*(.6+.1*sin(t*33)),fx0=_g.x+ux*hw*.5,fy0=_g.y+uy*hw*.5;
+    gpu_set_blendmode(bm_add);hz_soft_glow(fx0,fy0,fl*2.6,ramp[2],.5*fade);hz_soft_glow(fx0,fy0,fl*1.3,ramp[0],.6*fade);gpu_set_blendmode(bm_normal);
+    for(var k=0;k<5;k++){var a=_g.angle+(k-2)*24+sin(t*19+k*2.3)*7,r0=fl*.5,r1=fl*(1.5+.35*sin(t*23+k));vfx_pixel_line(_g.x+lengthdir_x(r0,a),_g.y+lengthdir_y(r0,a),_g.x+lengthdir_x(r1,a),_g.y+lengthdir_y(r1,a),1,ramp[1],.8*fade);}
     draw_set_alpha(1);draw_set_color(c_white);
     vfx_beam_orbit(_g,len,_g.width*.5,1,fade,_seed,true);
 }

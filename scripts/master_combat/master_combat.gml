@@ -80,13 +80,13 @@ function vfx_slash_draw(_x,_y,_dir,_span,_radius,_progress,_stage,_tier,_rim=und
     var fin=_stage>=3,sweep=(_stage mod 2==1) ? 1 : -1,a0=_dir-_span*sweep,a1=_dir+_span*sweep;
     var head=clamp(_progress*1.6,0,1),tail=clamp(_progress*1.6-.9,0,1),fade=_progress<.6 ? 1 : (_progress<.8 ? .7 : .4);
     if(head-tail<.02)return;
-    var cy=_y-16,ro=_radius*(fin ? .56 : .5),band=ro*(fin ? .36 : .28),n=max(10,ceil(abs(a1-a0)*(head-tail)*ro/120)),pal=vfx_palette(0);
+    // a thin trail of the blade since 29.11.2026 (review picture 4): the wide filled crescent read like a warning area
+    var cy=_y-16,ro=_radius*(fin ? .56 : .5),band=ro*(fin ? .13 : .1),n=max(10,ceil(abs(a1-a0)*(head-tail)*ro/120)),pal=vfx_palette(0);
     var body=fin ? make_color_rgb(255,206,118) : pal[1],dark=fin ? make_color_rgb(150,84,38) : pal[0],light=pal[2];
     if(!is_undefined(_rim))light=merge_color(light,_rim,.45);
     var k=_tier<=1 ? .6 : (_tier==2 ? .82 : 1); // tier scales glow and after-images; the blade itself is always solid
     if(vfx_quality()>0){gpu_set_blendmode(bm_add);vfx_crescent(_x,cy,a0,a1,tail,head,ro,band,n,3,body,.25*k*fade);gpu_set_blendmode(bm_normal);}
-    vfx_crescent(_x,cy,a0,a1,tail,head,ro,band,n,0,dark,.9*fade);
-    vfx_crescent(_x,cy,a0,a1,tail,head,ro,band,n,1,body,fade);
+    vfx_crescent(_x,cy,a0,a1,tail,head,ro,band,n,1,body,.8*fade);
     vfx_crescent(_x,cy,a0,a1,tail,head,ro,band,n,2,light,fade);
     if(fin && _tier>=2)for(var g=1;g<=2;g++)vfx_crescent(_x,cy,a0,a1,max(0,tail-.15*g),max(0,head-.15*g),ro+3*g,2,n,2,light,.45*k*fade/g);
     draw_set_alpha(1);draw_set_color(c_white);

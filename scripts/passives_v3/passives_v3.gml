@@ -174,14 +174,8 @@ function pv3_draw() {
     if(l4>0){var v4=pv3_values(304,l4),pa=vfx_palette(2);
         for(var a=0;a<360;a+=12){var on=((a div 12)+floor(t*3)) mod 3!=0;if(on)vfx_px(cx+lengthdir_x(v4.radius,a),cy+10+lengthdir_y(v4.radius*.7,a),1,pa[1],.35+st.pulse_fx*1.5);}
     }
-    // shields: one arc ring each, as long as the shield is full; the part that is used up goes dark
-    var rings=[[st.burst,20,4],[st.life,15,6]];
-    for(var i=0;i<2;i++) {
-        var s=rings[i][0];if(s.max<=0)continue;
-        var r=rings[i][1],pal=vfx_palette(rings[i][2]),part=clamp(s.cur/s.max,0,1),segs=24;
-        for(var k=0;k<segs;k++){var ang=90+k*360/segs,lit=k<round(part*segs);
-            vfx_px(cx+lengthdir_x(r,ang),cy+lengthdir_y(r*.8,ang),lit ? 2 : 1,lit ? merge_color(pal[1],c_white,st.flash*2) : pal[0],lit ? .9 : .35);}
-    }
+    // shields: no dotted rings since 29.11.2026 (review picture 5); the thin hit outline of the player shows what is left
+    // of them (player_hit_outline_draw)
     // Hirschgeist
     var sg=st.stag;
     if(sg.active) {

@@ -269,18 +269,3 @@ function equipment_icon_draw(_item,_x,_y,_size,_alpha=1) {
     else{draw_set_color(equipment_rarity_color(_item.rarity));draw_circle(_x+_size/2,_y+_size/2,_size*.3,false);}
 }
 function equipment_tooltip_draw(_L) {equipment_drag_draw(_L);equipment_tooltips_draw(_L);} // scripts/equipment_ui
-/// Ground ring in the colour of the best equipped rarity (thicker with more pieces, short sheen every few seconds),
-/// drawn under the player. The pieces themselves are not drawn on the figure (Visuelles Leitbild 5.5a).
-function equipment_player_aura_draw(_pl) {
-    if(!variable_global_exists("equipment"))return;
-    var s=equipment_slots(),best=-1,pieces=0;
-    for(var i=0;i<array_length(s);i++){var it=global.equipment[$ s[i]];if(is_struct(it)){pieces++;best=max(best,it.rarity);}}
-    if(pieces==0)return;
-    var col=equipment_rarity_color(best),t=current_time/1000,pulse=.5+.5*sin(t*2.2),lift=_pl.jump_height;
-    gpu_set_blendmode(bm_add);draw_set_color(col);
-    draw_set_alpha((.07+.04*pulse)*(lift>0 ? .5 : 1));draw_ellipse(_pl.x-24,_pl.y-5,_pl.x+24,_pl.y+9,false);
-    for(var k=0;k<min(3,1+pieces div 2);k++){draw_set_alpha((.30+.12*pulse)*(1-k*.25)*(lift>0 ? .5 : 1));draw_ellipse(_pl.x-22-k*3,_pl.y-4-k,_pl.x+22+k*3,_pl.y+8+k,true);}
-    var sheen=frac(t/3.2);
-    if(sheen<.18){var a=sheen/.18*360;draw_set_alpha(.35*(1-sheen/.18));draw_circle(_pl.x+lengthdir_x(22,a),_pl.y+2+lengthdir_y(6,a),2,false);}
-    gpu_set_blendmode(bm_normal);draw_set_alpha(1);draw_set_color(c_white);
-}

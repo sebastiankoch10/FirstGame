@@ -198,8 +198,10 @@ function class_effects_draw() {
         }
         if(f.kind=="sword_wave") {
             var p2=clamp(f.age/f.duration,0,1);gpu_set_blendmode(bm_add);
-            draw_set_color(make_color_rgb(255,190,110));draw_set_alpha(.55*(1-p2));draw_circle(f.x,f.y,f.radius*(.25+.75*p2),true);
-            draw_set_alpha(.25*(1-p2));draw_circle(f.x,f.y,f.radius*(.2+.8*p2)-3,true);gpu_set_blendmode(bm_normal);draw_set_alpha(1);
+            // loose strokes of the pressure wave instead of closed rings (29.11.2026: no shape that reads like a marker)
+            var wr_=f.radius*(.25+.75*p2);
+            for(var ws=0;ws<9;ws++){var wa=ws*40+vfx_hash(ws,round(f.x))*14+p2*30,wl=10+8*(vfx_hash(ws,7)*.5+.5);vfx_pixel_line(f.x+lengthdir_x(wr_,wa),f.y+lengthdir_y(wr_*.8,wa),f.x+lengthdir_x(wr_,wa+wl),f.y+lengthdir_y(wr_*.8,wa+wl),1,make_color_rgb(255,190,110),.6*(1-p2));}
+            gpu_set_blendmode(bm_normal);draw_set_alpha(1);draw_set_color(c_white);
         }
         if(f.kind=="mage_star" || f.kind=="mage_star_nova") {
             var flight=clamp(f.age/.85,0,1),xx=lerp(f.sx,f.x,flight),ground_y=lerp(f.sy,f.y,flight),height=sin(pi*flight)*180;
