@@ -1,6 +1,7 @@
 ---
 tags: [bugs, ideen, backlog]
 updated: 2026-11-30
+---
 # Bugs & Ideen
 
 Nur Notizen, **nichts davon wurde behoben**. Gefunden beim Lesen von Code und Doku (Claude, 24.–26.11.2026). Status: offen, wenn nicht anders vermerkt. Größere Arbeiten stehen geordnet in [[Roadmap & Vertical Slice]].
@@ -20,7 +21,6 @@ Nur Notizen, **nichts davon wurde behoben**. Gefunden beim Lesen von Code und Do
   - Ruckeln am Run-Start ist nicht gefunden. Ungeprüfte Kandidaten: 60 Bilder des Spiels auf Bildschirmen mit 120 / 144 Hz, Ausgabe über DisplayLink (USB), Kamera in ganzen Pixelschritten ohne Glättung (`ObjectPlayer/Step_0` setzt die Kamera hart auf die gerundete Position). Idee: Kamera mit Bruchteil-Versatz beim Hochskalieren (weiches Scrollen bei scharfen Pixeln).
   - Spirale um den Strahl ist dezent (2–3 px große Punkte); ob sie als „Partikel fliegen um den Strahl“ reicht, muss der Nutzer im Spiel sehen. Stellschrauben in `vfx_beam_orbit`.
   - Eisbahnen der Hexen nutzen die allgemeine Flächendarstellung; die Feuerbahnen haben das Flammenbild des Drachen. Ein eigenes Eisbild fehlt.
-  - Bots weichen Bossflächen nur noch mit der Rolle aus (1,5 s Abklingzeit); vor neuen Simulationen die Ausweichlogik in `QA/tools/native_mc_harness.gml` prüfen.
   - Die Szenariotexte der zurückgezogenen Review-Einträge nennen weiter „T“ als eigenen Bildschirm und teils das Überspringen von Bodenattacken.
   - Titelmenü, Level-up-Auswahl und Testmenü haben noch den alten Stil (das Pausemenü seit 29.11. den Stil von Codex).
 - **Vierter Auftrag 29.11., offen** ([[Roadmap & Vertical Slice]] 6):
@@ -36,21 +36,22 @@ Nur Notizen, **nichts davon wurde behoben**. Gefunden beim Lesen von Code und Do
   - Kampagne: nur Doku und die Hooks `level_definitions` / `population_encounter`; Level 2 und 3 sowie Akte gibt es nicht.
   - Drachen-Effekte (29.11.): im Spiel gezeichnete Lagen nach den Konzepttafeln, kein Feinschliff. Flammen sind Stufenformen, keine gemalten Flammenmassen; der Flügelsturm zeigt am Maul weiter eine große Windklinge. Hexen, Behemoth und Minibosse haben noch die gerahmten Flächen.
   - Die drei Geschoss-Bögen des ArtPacks (Eislanze, Feuerprojektil, Sporensamen) sind nicht importiert.
-  - Ungetestet im Spiel: alle Werte der Hits 4–6, der Schleife 4-5-6, des Nebels, der Samurai, des Rings und die kleineren Radien des Mireheart. Der Waldläufer feuert öfter Salven als früher; die Bots kennen die neuen Hits noch nicht.
+  - Ungetestet im Spiel: alle Werte der Hits 4–6, der Schleife 4-5-6, des Nebels, der Samurai, des Rings und die kleineren Radien des Mireheart. Der Waldläufer feuert öfter Salven als früher.
   - Der Wechsel der Level-Musik bei Minute 25 ist eine Überblendung von 2,5 s, kein Taktpunkt; die Prototypen sind nicht abgehört. Der Titelbildschirm spielt mangels eigenem Stück das Hauptthema.
   - Klick-Test über alle Reiter gibt es nur als Zusatz-Harness im Arbeitsordner der Sitzung, nicht als feste Suite.
   - Talentfeld wird automatisch gelegt; Talent-Icons sind weiter Zauber-Icons. Titelmenü und Testmenü haben noch den alten Stil (Hauptmenü macht der Nutzer getrennt).
 - **Gameplay-Überarbeitung 28.11., offen** ([[Roadmap & Vertical Slice]] 6):
   - Ü7 umgesetzt, aber unbalanciert: Werte der sechs aktiven Fähigkeiten, der sechs Passiva und des Stufenwachstums sind erste Schätzungen aus `QA/V3_SIMULATION_REPORT.md` (alte Bot-Läufe), nicht simuliert und nicht gespielt.
-  - Altmodus `global.spell_legacy_mode`: `regression` und `classes` laufen weiter mit 18 + 18 Fähigkeiten und sechs automatischen Plätzen. Zum Balancing gehört, diese Suiten und die Bots (`QA/tools/native_mc_harness.gml`: wirken automatisch, kennen Pool und Passiva nur über das Angebot) auf das neue System umzustellen und den Altmodus danach zu entfernen.
+  - Altmodus `global.spell_legacy_mode`: `regression` und `classes` laufen weiter mit 18 + 18 Fähigkeiten und sechs automatischen Plätzen. Zum Balancing gehört, diese Suiten auf das neue System umzustellen und den Altmodus danach zu entfernen (die Bots spielen seit 30.11. das neue System, [[Tests & QA]]).
   - Begleiter: Hirschgeist als prozedurales Sprite, Lichtfee aus Pixeln im Code; weitere Begleiter je Biom fehlen.
-  - Ü10 nicht begonnen: Balancing und Bots. Alle Zahlen der Überarbeitung sind ungetestete Designwerte.
+  - Ü10: Bots und Spielstand-Simulation seit 30.11. auf dem heutigen Stand, Level 1 vermessen; das Balancing selbst ist nicht begonnen ([[Roadmap & Vertical Slice]], Schritte K1–K6). Alle Zahlen der Überarbeitung sind ungetestete Designwerte.
   - Simulationswerkzeuge (`QA/tools/boss_mc_harness.gml`, `ability_bench_harness.gml`, `run_boss_mc.py`) wählen die Boss-Stufe noch über die Minute: Minute 5/10/15 ergibt jetzt überall 3 Fähigkeiten. Vor der nächsten Simulation auf `global.boss_test.unlock` bzw. Minute 10/20/30 umstellen. Bots kaufen keine Elementarversionen; `talent_bot_invest` nimmt die zwei neuen Bewegungsknoten mit.
   - Minibosse: Kampfablauf (Sturmlauf, Dornenkäfig, zweite Phase) ist nicht durch einen ausgespielten Test oder das Orakel abgedeckt; sie geben weiter 0 Talentpunkte.
   - Anker nur für Drachen-Schwenkstrahl und Giftatem; Kegel, Wellen und Projektile starten am richtigen Punkt, wandern aber nicht mit ([[Boss-Design]] H3).
   - Elementarkerne wirken in allen drei Klassen gleich; klassenspezifische Unterschiede, weitere große Knoten und Versionen für Wind, Erde, Licht, Dunkelheit fehlen. Kein eigener Klang je Element.
   - Hexen und Behemoth haben keine choreografierten Sequenzen (nur der Drache, [[Boss-Design]] H2); abschnittsweise Welterweiterung ([[Kampf & Begegnungen]] 10) fehlt.
   - Technische Namen `ObjectElementParticle` und `global.xp` blieben (Tests, Telemetrie, Simulationen); Umbenennung wäre ein eigener Aufräumschritt.
+- **Telemetrie der Simulation:** Die Spucke der Waldschlange trägt keine Quelle (zählt als „ohne Quelle“), die Flächen von Fee und Irrwisch zählen als `ObjectSpawner`. `analyze_career.py` ordnet sie per Namen zu; sauber wäre eine eigene Quelle je Gegnerart in `forest_enemies`. Bots bleiben selten an einer Stelle hängen („festgefahren“, 3 von 114 Läufen). → [[Tests & QA]]
 - **MCP-Zeitlimit:** `MCP_TIMEOUT` in `.claude/settings.json` wirkt nicht (25.11. geprüft). Abhilfe per `setx` nur mit Zustimmung des Nutzers. → [[Tests & QA]]
 - **Boss-Testmenü im Release:** `#macro BOSS_TEST_MENU_ENABLED true` in `scripts/boss_test_mode`. Vor einer Veröffentlichung auf `false` setzen. → [[Boss-Testmodus]]
 - **Pausenansicht in Review- und Testszenarien:** Die Zeile „Klasse | Leben“ des Pausen-Inventars (unten, etwa y 673) liegt auf den Statuszeilen von Review- und Boss-Testmodus. Nur Lesbarkeit; im normalen Spiel ohne Statuszeilen tritt es nicht auf. → [[UI, HUD & Menüs]]
@@ -85,7 +86,6 @@ Nur Notizen, **nichts davon wurde behoben**. Gefunden beim Lesen von Code und Do
   - Kein Spieltest in Echtzeit (Minute 25 bis 30); Tempo des Tals (170 s), Dornenschaden (6 %) und Frontgeschwindigkeit sind ungetestete Designwerte.
   - Bosse im Hof: Jeder Boss wurde nur gestartet, nicht gegen die Hofmauern ausgekämpft. Feldweite Muster (kontrahierende Ringe, Windstoß) können den Spieler an den Rand drücken.
   - Beute in zugewachsenen Zellen ist nicht erreichbar (Magnet-Orb sammelt Münzen weiter ein).
-  - Bot-Simulationen kennen den Übergang nicht; ihre Wald-Läufe enden ohne Endboss.
   - Eigene Klänge fehlen (Übergang und Dornen nutzen vorhandene Klänge); der Bausatz ist nicht künstlerisch abgenommen.
   - visual-qa 27.11., nicht umgesetzt: gemischte Maßstäbe im Hof (Bogen 1,9-fach, Säulen 1,6-fach neben 1-fach-Figur; die Wald-Requisiten sind schon vorher skaliert), gerade Zellkanten von Pflaster und Dickicht, Stacheln und Pfeil als Vektorformen statt Pixel-Sprites, gleichförmiges Hofpflaster. Bosserwachen und HUD-Meldungen sind nur per Test, nicht per Aufnahme in Echtzeit geprüft.
   → [[Kampf & Begegnungen]] 10, [[Level & Welten]]
@@ -97,7 +97,8 @@ Nur Notizen, **nichts davon wurde behoben**. Gefunden beim Lesen von Code und Do
 - **Boss-Kennzahl „Muster erzwingen Bewegung“** ist ein Schwellenwert-Test (Hälfte der Fälle über 20 px). Nach dem Bossdruck lag die Hexen-Kennzahl kurz bei 8 von 17; behoben durch die Eisflut-Regel (Spielerbahn zuerst). Bei künftigen Taktänderungen im Blick behalten. → [[Tests & QA]]
 
 ## Balancing-Beobachtungen (nur Empfehlungen, keine Zahlen geändert)
-- **Drache ab Minute 10** für Bots sehr schwer: 17 % bzw. 8 % Siege. → [[Bosse]]
+- **Spielstand-Simulation Level 1 (30.11., Bots):** Zwillingshexen und Drache sind die Wände der Nahkampfbots (Hexen 24 von 79 Kämpfen, Drache 0 von 20, auch mit vollem Baum und voller Ausrüstung); Fernkampfbots scheitern meist am Miniboss der Minute 5 und an den Flächen von Fee und Irrwisch. Ob das am Bot oder am Spiel liegt, ist offen; vor Zahlenänderungen mit eigenen Läufen gegenprüfen. Einzelheiten: [[Tests & QA]]. → [[Bosse]], [[Gegner & Spawns]]
+- **Hirschgeist** macht in den Bot-Läufen etwa 1 % des Schadens, Vitality heilt etwa 2 Leben je Minute (30.11.). → [[Zauber & Passiva]]
 - **Waldläufer räumt in Bot-Händen deutlich langsamer** (Audit 26.11., 1.188 Bot-Läufe): Kills bis Minute 10 im Median 2.954 gegenüber 4.596 (Schwertkämpfer) und 5.160 (Arkanistin); Level in Minute 5 bei 12–14 statt 17–18. Der Boss-Schaden der drei Klassen liegt dagegen nah beieinander (97,5 bis 109,2 pro Sekunde, stehendes Ziel, Klassen-Suite). Der Rückstand entsteht also bei den Horden, nicht am Einzelziel. Bots sind keine Menschen; vor einer Zahlenänderung mit echten Läufen gegenprüfen. → [[Klassen & Startwaffen]]
 - **Behemoth-Doppelstampfer:** trifft bedrohte Bots zu 79 %. Mehr Reaktionszeit oder deutlichere Warnung prüfen. → [[Bosse]]
 - **Zauber-DPS-Spreizung:** Lightning, Iceball, Arcane Barrage und Wisp liegen weit hinter Ice Prison, Ember Field und Gravity Well (`QA/V3_SIMULATION_REPORT.md`). → [[Zauber & Passiva]]

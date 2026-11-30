@@ -1,8 +1,14 @@
 ---
 tags: [log]
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
+
+### 2026-11-30 · Claude · Spielstand-Simulation (K1), Level 1 vermessen, pausiert bis zum Gesamtplan
+- Neu: `QA/tools/run_career.py`, `QA/tools/analyze_career.py`, Berichte mit Befehlen und Seeds in `QA/data/career-2026-11-30/`. Geändert: `QA/tools/native_mc_harness.gml` (Bot auf dem heutigen Stand), `tests/tools/clean_test_artifacts.py` (schont laufende Simulationen), `tests/tools/vault_check.py` (Kopfdaten müssen geschlossen sein).
+- Rückmeldung des Nutzers: Entwurf zuerst mit Codex, keine Lichtreaktion, Musik zuletzt, Lichttropfen entfallen (noch offen, GameMaker war geöffnet). Kampagne als Spielstand und Gamepad als Soll.
+- Messung: 234 Läufe aus 20 Spielständen; kein Bot schafft Level 1. Danach K1 pausiert, K2–K6 warten auf den Gesamtplan (Nutzer).
+- Tests: docs, anchors, compile PASS; Spielcode nicht geändert. Doku: Leitbild, Progression & Builds, Roadmap (K1–K6, Fragen zum Gesamtplan), Tests & QA, DECISIONS, Bugs & Ideen. Kein Push.
 
 ### 2026-11-29 · Claude · Gesamtauftrag: Tempel-Wellen, Endstufen der Zauber, Talentbedienung, HUD G, sechs Waldgegner, Icons, Partikelwolken
 - Neu: Skript `forest_enemies`; 247 Sprites `spr_master_skeleton_<rolle>_*`, `spr_en_*`, `spr_fx_en_*` (`tests/tools/enemies/import_forest_enemies.py`); 58 Icon-Sprites `icon_ab_*`, `icon_tal_*`, `spr_eqi_*` (`tests/tools/ui/import_icons.py`); Quellen `FirstGame_ArtPack/enemies/forest_enemies_2026-11`, `ui/icons_2026-11`, `reference/review_2026-11-29`.

@@ -38,7 +38,8 @@ def main() -> int:
     ns = notes(); text = {k: p.read_text(encoding='utf-8-sig') for k, p in ns.items()}
     index_links: set[str] = set()
     for name, t in text.items():
-        fm = t.split('---', 2)[1] if t.startswith('---') else ''
+        m = re.match(r'---\r?\n(.*?)\r?\n---\r?\n', t, re.S)  # a closing line is required (an open block swallows the note)
+        fm = m.group(1) if m and not re.search(r'^#', m.group(1), re.M) else ''
         if 'tags:' not in fm or not re.search(r'updated:\s*\S+', fm):
             fails.append(f'Frontmatter (tags, updated) fehlt: {ns[name].relative_to(ROOT)}')
         links = {l.strip() for l in LINK.findall(t)}

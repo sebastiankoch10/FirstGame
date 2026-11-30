@@ -147,30 +147,47 @@ def main():
 
     # 4. bosses
     out += ['## 4. Bosskaempfe', '']
-    fights = defaultdict(lambda: [0, 0, []])
+    fights = defaultdict(lambda: [0, 0, [], [], [], []])
+    killer = defaultdict(lambda: defaultdict(int))
     for r in rows:
         for b in r.get('boss_encounters', []):
             f = fights[(int(r['career']['level']) + 1, b['boss'], r['class_name'])]
-            f[0] += 1; f[1] += bool(b.get('defeated'))
+            f[0] += 1; f[1] += bool(b.get('defeated')); f[5].append(b.get('hp_start', 0))
             if b.get('defeated') and b.get('ended', -1) >= 0: f[2].append(b['ended'] - b['started'])
-    out += table(['Level', 'Boss', 'Klasse', 'Kaempfe', 'Siege', 'Dauer Sieg (s)'], [[k[0], k[1], k[2], v[0], v[1], med(v[2], 0)] for k, v in sorted(fights.items())]) + ['']
+            if not b.get('defeated'):
+                f[3].append((b['ended'] if b.get('ended', -1) >= 0 else r['seconds']) - b['started'])
+                f[4].append(100 * b.get('hp_remaining', 0) / max(1, b.get('hp_start', 1)))
+        src = ((r.get('metrics') or {}).get('last_fatal') or {}).get('source') or {}
+        if r['end_reason'] == 'death' and src.get('kind') == 'boss_attack':
+            killer[(int(r['career']['level']) + 1, src.get('boss', '?'))]['%s/%s' % (src.get('ability', '?'), src.get('delivery', '?'))] += 1
+    out += ['Verloren = der Lauf endete im Kampf (Tod, Stillstand oder Zeitgrenze). Bossleben am Start enthaelt die Skalierung mit der Spielzeit.', '']
+    out += table(['Level', 'Boss', 'Klasse', 'Kaempfe', 'Siege', 'Dauer Sieg (s)', 'Dauer verloren (s)', 'Bossleben uebrig %', 'Bossleben Start'],
+                 [[k[0], k[1], k[2], v[0], v[1], med(v[2], 0), med(v[3], 0), med(v[4], 0), med(v[5], 0)] for k, v in sorted(fights.items())]) + ['']
+    out += ['Toedliche Bossfaehigkeiten (Nummer oder Name / Art des Treffers):', '']
+    for k in sorted(killer):
+        out.append('- Level %d, %s: ' % k + ', '.join('%s %d' % (a, n) for a, n in sorted(killer[k].items(), key=lambda x: -x[1])[:6]))
+    out.append('')
 
     # 5. abilities
     out += ['## 5. Faehigkeiten', '', 'Nur Laeufe, in denen die Quelle Schaden gemacht hat. Anteil = Anteil am gesamten Schaden des Laufs; "Boss" = Anteil ihres Schadens, der auf Bosse ging.', '']
-    src = defaultdict(lambda: {'runs': 0, 'share': [], 'dpm': [], 'boss': [], 'kills': []})
+    src = defaultdict(lambda: {'runs': 0, 'share': [], 'dpm': [], 'boss': [], 'kills': [], 'heal': []})
     for r in rows:
         m = r.get('metrics') or {}; total = max(1, m.get('damage_out', 0)); minutes = max(.5, r['seconds'] / 60)
-        weapon = 0
+        weapon = {'damage': 0, 'boss_damage': 0, 'kills': 0}
         for key, s in (m.get('sources') or {}).items():
-            if s.get('sid', 0) == 0: weapon += s.get('damage', 0); continue
-            if s.get('damage', 0) <= 0: continue
+            if s.get('sid', 0) == 0:
+                for f in weapon: weapon[f] += s.get(f, 0)
+                continue
+            if s.get('damage', 0) <= 0 and s.get('healing', 0) <= 0: continue
             a = src[(int(r['career']['level']) + 1, title.get(s['sid'], str(s['sid'])))]
-            a['runs'] += 1; a['share'].append(100 * s['damage'] / total); a['dpm'].append(s['damage'] / minutes)
-            a['boss'].append(100 * s.get('boss_damage', 0) / max(1, s['damage'])); a['kills'].append(s.get('kills', 0) / minutes)
+            a['runs'] += 1; a['share'].append(100 * s.get('damage', 0) / total); a['dpm'].append(s.get('damage', 0) / minutes)
+            a['boss'].append(100 * s.get('boss_damage', 0) / max(1, s.get('damage', 0))); a['kills'].append(s.get('kills', 0) / minutes); a['heal'].append(s.get('healing', 0) / minutes)
         a = src[(int(r['career']['level']) + 1, 'Auto-Hits (' + r['class_name'] + ')')]
-        a['runs'] += 1; a['share'].append(100 * weapon / total); a['dpm'].append(weapon / minutes); a['boss'].append(0); a['kills'].append(0)
-    out += table(['Level', 'Quelle', 'Laeufe', 'Anteil %', 'Schaden/min', 'Kills/min', 'Boss %'],
-                 [[k[0], k[1], v['runs'], med(v['share']), med(v['dpm'], 0), med(v['kills']), med(v['boss'])] for k, v in sorted(src.items(), key=lambda x: (x[0][0], -median(x[1]['share'])))]) + ['']
+        a['runs'] += 1; a['share'].append(100 * weapon['damage'] / total); a['dpm'].append(weapon['damage'] / minutes)
+        a['boss'].append(100 * weapon['boss_damage'] / max(1, weapon['damage'])); a['kills'].append(weapon['kills'] / minutes); a['heal'].append(0)
+    out += table(['Level', 'Quelle', 'Laeufe', 'Anteil %', 'Schaden/min', 'Kills/min', 'Boss %', 'Heilung/min'],
+                 [[k[0], k[1], v['runs'], med(v['share']), med(v['dpm'], 0), med(v['kills']), med(v['boss']), med(v['heal'])] for k, v in sorted(src.items(), key=lambda x: (x[0][0], -median(x[1]['share'])))]) + ['']
+    out += ['Lesart: Die Werte haengen am Bot. Er waehlt je Lauf zufaellig drei aktive und drei passive Faehigkeiten und bevorzugt sie; Schutzwirkung (Schilde, Frost) misst die Tabelle nicht, nur Schaden und Heilung.', '']
     out += ['Paare aktiver Faehigkeiten (beide im Build am Ende des Laufs), nur Paare mit mindestens 4 Laeufen:', '']
     pairs = defaultdict(lambda: {'min': [], 'kpm': [], 'won': 0})
     for r in rows:

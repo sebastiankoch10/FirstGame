@@ -228,16 +228,28 @@ Referenzen: sieben Review-Bilder des Nutzers (`FirstGame_ArtPack/reference/revie
 ### Kampagne, Spielstand-Balancing, Gamepad (Nutzerauftrag 30.11.2026)
 Vorgaben in [[Leitbild]] („Kampagne als Spielstand“, „Eingabegeräte“) und [[Progression & Builds]]. Geschätzt fünf bis sechs Arbeitsblöcke von der Größe eines Gesamtauftrags; die Reihenfolge ist eine Empfehlung des Agenten.
 
+**Seit 30.11. pausiert (Nutzer):** Bot-Balancing ergibt erst Sinn, wenn die Struktur des Spiels steht. Der Nutzer erarbeitet zuerst den Gesamtplan; die Fragen, die er beantworten muss, stehen unter „Offene Fragen“.
+
 | Schritt | Inhalt | Status |
 |---|---|---|
-| K1 | Bots auf den heutigen Stand, Spielstand-Simulation, Level 1 als Maßstab vermessen | **IN ARBEIT** 30.11. (Werkzeuge fertig, Messung läuft; [[Tests & QA]]) |
-| K2 | Kampagnen-Gerüst: neun Level als Daten (vorerst skalierte Kopien des Walds), Freischaltung durch den Endboss, dauerhafte Ausrüstung, Gegenstandsstufe je Level | PLANNED |
-| K3 | Talentbaum für drei Akte: kleine Knoten weitergeführt, allgemeine Platzhalter für große Knoten (endgültige entwirft der Nutzer) | PLANNED |
-| K4 | Skalierung je Level einstellen: Spielstände über alle neun Level simulieren, nachstellen, wiederholen; Regel gegen Wegtanken bei Bossen | PLANNED, braucht K2 und K3 |
-| K5 | Auswertung je Level: Schaden je Fähigkeit, starke und schwache, Kombinationen | PLANNED, fällt aus K4 ab |
-| K6 | Gamepad: automatisch erkannt, gleichzeitig mit Maus und Tastatur, Spiel und Menüs | PLANNED |
+| K1 | Bots auf den heutigen Stand, Spielstand-Simulation, Level 1 als Maßstab vermessen | **PAUSIERT** 30.11.: Werkzeuge fertig, Level 1 vermessen (Berichte und Befehle in `QA/data/career-2026-11-30/`, Befunde in [[Tests & QA]]) |
+| K2 | Kampagnen-Gerüst: neun Level als Daten (vorerst skalierte Kopien des Walds), Freischaltung durch den Endboss, dauerhafte Ausrüstung, Gegenstandsstufe je Level | WARTET auf den Gesamtplan des Spiels |
+| K3 | Talentbaum für drei Akte: kleine Knoten weitergeführt, allgemeine Platzhalter für große Knoten (endgültige entwirft der Nutzer) | WARTET auf den Gesamtplan des Spiels |
+| K4 | Skalierung je Level einstellen: Spielstände über alle neun Level simulieren, nachstellen, wiederholen; Regel gegen Wegtanken bei Bossen | WARTET auf den Gesamtplan des Spiels (braucht K2 und K3) |
+| K5 | Auswertung je Level: Schaden je Fähigkeit, starke und schwache, Kombinationen | WARTET auf den Gesamtplan des Spiels (fällt aus K4 ab) |
+| K6 | Gamepad: automatisch erkannt, gleichzeitig mit Maus und Tastatur, Spiel und Menüs | WARTET auf den Gesamtplan des Spiels |
 
 ### Offene Fragen
+
+**Gesamtplan des Spiels (30.11., vor K2–K6; erarbeitet der Nutzer, ein Vorschlag des Agenten nur auf Wunsch):**
+- **Spiellänge:** Wie viele Stunden bis zum Ende der Kampagne, und wie viele Versuche je Level sind gewollt (beim ersten Durchgang und beim Wiederholen)?
+- **Akte und Level:** Bleibt es bei drei Akten mit je drei Leveln und 30 Minuten je Level? Gibt es Wiederspielwert nach dem Abschluss (Endlos, höhere Schwierigkeit, Bestzeiten)?
+- **Talentpunkte:** Wofür gibt es Punkte (Stufe im Lauf, Bosse, erstes Mal, Level-Abschluss), wie viele je Level, und sinkt der Ertrag beim Wiederholen eines leichteren Levels? Heute bringt ein Lauf etwa einen Punkt je zwei Stufen, ein langer Lauf durch Level 1 also 20–27.
+- **Größe des Baums:** Wie viele Punkte soll der volle Baum am Ende von Akt 3 kosten, und wie viele davon sind große Knoten (Auto-Hit-Stufen) je Akt? Heute ist er mit 42–45 Punkten nach drei Versuchen voll.
+- **Ausrüstung:** Wie viele Teile und welche Seltenheit je Level, ab wann ist ein Platz voll, und ersetzt besseres Gear älteres (Gegenstandsstufe je Level)? Heute sind die sieben Plätze nach drei Versuchen belegt.
+- **Regel beim Tod:** Was bleibt nach einem gescheiterten Lauf (alle Punkte, ein Teil, nur Bosse, Ausrüstung ja oder nein)? Die Regel im Spiel heute (nur Punkte von Hauptbossen) bringt einen Spielstand nicht voran (Messung 30.11.).
+- **Schwierigkeit je Level:** Wie viel schwerer ist Level n + 1, und wie viel leichter soll ein früheres Level mit späterer Stärke sein (Leitbild: spürbar leichter, Bossen muss man trotzdem ausweichen)?
+- **Klassen:** Sollen alle vier Klassen gleich schnell durchkommen? Die Bots kommen mit Arkanistin und Waldläufer kaum über Minute 5–7 (Befund Bot oder Spiel offen).
 
 **Nach dem sechsten Auftrag vom 29.11., zu entscheiden vom Nutzer:**
 - **Icon-Varianten:** Die drei Bilder je Fähigkeit und Talent dienen als Stufen. Richtig so, oder ist je eine Variante die gewählte?
