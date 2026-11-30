@@ -1,7 +1,6 @@
 ---
 tags: [bugs, ideen, backlog]
-updated: 2026-11-29
----
+updated: 2026-11-30
 # Bugs & Ideen
 
 Nur Notizen, **nichts davon wurde behoben**. Gefunden beim Lesen von Code und Doku (Claude, 24.–26.11.2026). Status: offen, wenn nicht anders vermerkt. Größere Arbeiten stehen geordnet in [[Roadmap & Vertical Slice]].
@@ -33,6 +32,7 @@ Nur Notizen, **nichts davon wurde behoben**. Gefunden beim Lesen von Code und Do
   - Talentvorschau: Boden und Skelett als Bild, kein Licht und keine Partikel der Welt; Elementversion zeigt nur den farbigen Klingenrand.
   - Icons: Ausrüstungsstücke aus den Tafeln freigestellt (Kanten), Bodenbilder der Beute nicht genutzt; die drei Varianten je Fähigkeit und Talent dienen als Stufen (Zuordnung vom Agenten).
   - Leuchtende Flora: gezeichnete Pixelblüten, keine Grafik von Codex. Hexen, Behemoth, Minibosse und Elitegegner zeigen weiter gerahmte Warnflächen.
+  - **Lichttropfen der Lichtungen entfernen (Nutzer 30.11.: „neuer Regen“ zu detailliert, Striche sind besser):** fallende Tropfen mit Ring in `atmos_flora_draw` abschalten, Blüten bleiben. Noch nicht erledigt, weil GameMaker dafür geschlossen sein muss; falls ein anderer Regen gemeint war, klärt das der Nutzer.
   - Kampagne: nur Doku und die Hooks `level_definitions` / `population_encounter`; Level 2 und 3 sowie Akte gibt es nicht.
   - Drachen-Effekte (29.11.): im Spiel gezeichnete Lagen nach den Konzepttafeln, kein Feinschliff. Flammen sind Stufenformen, keine gemalten Flammenmassen; der Flügelsturm zeigt am Maul weiter eine große Windklinge. Hexen, Behemoth und Minibosse haben noch die gerahmten Flächen.
   - Die drei Geschoss-Bögen des ArtPacks (Eislanze, Feuerprojektil, Sporensamen) sind nicht importiert.
