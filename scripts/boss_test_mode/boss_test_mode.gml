@@ -157,12 +157,12 @@ function boss_test_menu_labels() {
         var spells=scene_test_spells(),names=level_names(),spell="Keiner";
         if(s.spell>0){var sd=GetSpellData(spells[s.spell-1]);spell=sd.name;}
         return ["Modus: Freie Szene","Level: "+names[s.level],"Spielminute: "+string(s.scene_minute),"Klasse: "+actor,"Build: "+["Leer","Ausgewogen","Zufaellig (gueltig)"][s.build],
-            "Zauber dazu: "+spell,"Zauberstufe: "+string(s.spell_level),"Ausruestung: "+["Keine","Magisch","Selten","Episch"][s.gear],"Gegner: "+["Normal","Keine"][s.enemies],"Szene starten","Zurueck"];
+            "Zauber dazu: "+spell,"Zauberstufe: "+string(s.spell_level),"Ausruestung: "+["Keine","Magisch","Selten","Legendaer"][s.gear],"Gegner: "+["Normal","Keine"][s.enemies],"Szene starten","Zurueck"];
     }
     if(s.mode=="run") {
         var rn=level_names(),pre=boss_test_preset(s.run_minute),fought=run_test_fought(s.run_minute),nx=run_test_next(s.level,s.run_minute);
         return ["Modus: Run ab Minute X","Level: "+rn[s.level],"Startminute: "+string(s.run_minute),"Klasse: "+actor,"Build: "+(s.build==2 ? "Zufaellig (gueltig)" : "Ausgewogen"),
-            "Talente: "+["Automatisch verteilt","Selbst verteilen"][s.run_talents],"Ausruestung: "+["Passend zur Minute","Keine","Magisch","Selten","Episch"][s.run_gear],
+            "Talente: "+["Automatisch verteilt","Selbst verteilen"][s.run_talents],"Ausruestung: "+["Passend zur Minute","Keine","Magisch","Selten","Legendaer"][s.run_gear],
             "Stand bei Minute "+string(s.run_minute)+": Stufe "+string(pre.level)+", "+string(pre.decisions)+" Faehigkeitsstufen, "+string(fought.mini)+" Minibosse und "+string(fought.main)+" Hauptbosse besiegt",
             "Als Naechstes: "+nx,"Run starten","Zurueck"];
     }

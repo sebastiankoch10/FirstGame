@@ -58,6 +58,9 @@ function apply_attack_damage(_target, _amount, _source, _sid=0) {
         if(_target.burn_time>0 || _target.slow_time>0 || _target.shock_time>0){factor*=1+pl.resonance;if(pl.resonance>0){run_stats_cast(SPELL.RESONANCE);fx_resonance_spark(_target);}}
         critical=pl.crit_chance>0 && random(1)<pl.crit_chance;if(critical){factor*=pl.crit_damage;run_stats_get(SPELL.CRIT).hits++;run_stats_cast(SPELL.CRIT);}
         if(_sid>0 && boss_is_actor(_target))factor*=spell_boss_factor(_sid); // final ranks clear groups, bosses take the earlier damage
+        // talents of acts 2 and 3: spell damage, Machtfluss (spells while life is high), Hinrichtung (normal enemies at low life)
+        if(_sid>0){factor+=talent_stat("spell_pct");if(talent_stat("flow_pct")>0 && pl.hp>=pl.max_hp*.8)factor+=talent_stat("flow_pct");}
+        if(talent_stat("execute_pct")>0 && !boss_is_actor(_target) && _target.hp<_target.max_hp*.3)factor*=1+talent_stat("execute_pct");
         if(_sid>0 && spell_awake(_sid)){if(is_struct(d) && d.type==SPELL_TYPE.ACTIVE)factor*=SPELL_AWAKE_DAMAGE;spell_awake_fx(_target.x,_target.y-12);} // power stage (passives: scripts/passives_v3)
     }
     var actual_damage = round(max(1, _amount*factor));

@@ -83,7 +83,8 @@ Regeln:
 - Die Boss-Richtungsanzeige funktioniert weiter.
 
 ## B2 – Die Attacke ist die Warnung (Designentscheidung des Nutzers, 27.11.2026)
-**Ist seit 27.11. für den Drachen umgesetzt** (Pilot; die übrigen Bosse folgen nach Entscheidung des Nutzers). Die globale Regel steht in [[Kampf & Begegnungen]] 5.0 und Leitbild G19, hier nur die Bossbesonderheiten.
+**Entscheidung des Nutzers vom 30.11.2026: gilt für alle.** Alle Gefahrenmarkierungen entfallen bei jedem Boss, Miniboss, Elitegegner und Gegner. Die Marker dürfen als unsichtbare Vorlage bleiben (Geometrie, Zeit, Treffertest), zu sehen ist nur die Attacke: Sie zeigt sich vorher in klein und wird dann ausgeführt. Vorbild ist der Dornenkäfig des Dornenhüters (kleine Dornen kommen hoch, kurz darauf schießen die großen Dornen hoch und machen Schaden). Wo eine Attacke sich von selbst aufbaut (Flammenatem, Meteore), braucht sie kein eigenes Vorzeichen. Nichts darf ohne Vorzeichen plötzlich auftauchen. Umsetzung: Roadmap K12.
+**Ist seit 27.11. für den Drachen umgesetzt** (Pilot). Die globale Regel steht in [[Kampf & Begegnungen]] 5.0 und Leitbild G19, hier nur die Bossbesonderheiten.
 - **Drache, je Attacke** (`hz_dragon_look` in `scripts/hazard_looks`):
   - Feueratem: Glut-„Zündschnur“ in der Startbahn, Glutfunken treiben in Schwenkrichtung über den Fächer.
   - Feuerfächer und lange Kegel: Flammen keimen in der ganzen Fläche, werden höher und zittern vor dem Auslösen.

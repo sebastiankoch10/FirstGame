@@ -11,7 +11,7 @@ Drei Spielstände mit automatischem Speichern, die Erfahrung des Spielstands (Ko
 - `scripts/savegame/savegame.gml`:
   - Regeln: `savegame_config` (Erfahrung je Kontostufe: 1500 + 400 je weitere Stufe, Speichertakt 20 s; erste Werte), `SAVE_SLOTS` 3.
   - Zustand `global.save` (`savegame_state`): Platz, Erfahrung, Läufe, Spielzeit, Testpunkte (`bonus`), übernommene Altpunkte (`legacy`), offener Lauf.
-  - Dateien je Platz im Speicherordner des Spiels: `firstgame_slot<N>.ini` (Konto), `firstgame_slot<N>_talents.ini`, `firstgame_slot<N>_elements.ini` (`savegame_file`, `savegame_talent_file`, `savegame_element_file`).
+  - Dateien je Platz im Speicherordner des Spiels: `firstgame_slot<N>.ini` (Konto), `firstgame_slot<N>_talents.ini`, `firstgame_slot<N>_elements.ini`, `firstgame_slot<N>_gear_<klasse>.json` (Ausrüstung je Klasse, [[Ausrüstung]]) (`savegame_file`, `savegame_talent_file`, `savegame_element_file`, `savegame_gear_file`).
   - Stufe und Punkte: `savegame_level_total`, `savegame_level_of`, `savegame_progress`, `savegame_points_total`.
   - Laden und Wechseln: `savegame_select` (leerer Platz = neues Spiel), `savegame_peek` (Anzeige im Titel), `savegame_delete` (nur aus dem Titel nach Bestätigung), `savegame_adopt_old` (die Stände von vor den Plätzen werden einmalig Platz 1; die Originaldateien bleiben liegen).
   - Im Lauf: `savegame_xp_add` (aus `ObjectElementParticle` beim Aufsammeln), `savegame_step` (schreibt alle 20 s, wenn sich etwas geändert hat; aus `ObjectController` Step).
@@ -36,5 +36,5 @@ Drei Spielstände mit automatischem Speichern, die Erfahrung des Spielstands (Ko
 ## Bekannte Probleme
 - Alle Zahlen sind erste, ungetestete Werte; das Tempo der Kontostufen gehört zum Balancing (K4).
 - Abschlussbild und Titelmenü sind aus den Menübausteinen gezeichnet, ohne eigene Grafik; der Ladebildschirm zeigt nur den Namen.
-- Ausrüstung liegt noch nicht im Spielstand (K9). Die Kampagne steht seit 30.11. als Gerüst: Feld `cleared` im Konto, neun Level als skalierte Kopien des Walds ([[Level & Welten]]).
+- Ausrüstung liegt seit 30.11. je Klasse im Spielstand ([[Ausrüstung]]). Die Kampagne steht seit 30.11. als Gerüst: Feld `cleared` im Konto, neun Level als skalierte Kopien des Walds ([[Level & Welten]]).
 - Im echten Spiel nicht gesichtet: geprüft über die Suiten `feature` und `level` (Bildschirmfotos der Titelbildschirme) in Testkopien. Die Suite `level` schreibt, lädt und löscht dabei einen Spielstand samt Talentdatei im Speicherordner der Testkopie; die Übernahme der alten Stände nach Platz 1 (`savegame_adopt_old`) ist nicht ausgeführt worden.

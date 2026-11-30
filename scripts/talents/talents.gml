@@ -15,7 +15,9 @@ function talent_config() {
 /// tree: "general" for every class, otherwise the class key. col/row place the node in a 3 x 4 grid.
 /// fx: per-rank values read through talent_stat(key). req: [[talent_id, minimum_rank], ...].
 function talent_definitions() {
-    static defs=[
+    static defs=undefined;
+    if(!is_undefined(defs))return defs;
+    defs=[
         // ---------- Allgemein ----------
         {id:"g_vigor",tree:"general",name:"Zaehigkeit",icon:"icon_v2_205",col:0,row:0,max:3,req:[],fx:{max_hp:6},desc:"+{max_hp} maximales Leben."},
         {id:"g_stride",tree:"general",name:"Leichtfuessig",icon:"icon_v2_203",col:1,row:0,max:3,req:[],fx:{move_pct:.03},desc:"+{move_pct}% Bewegungstempo."},
@@ -61,7 +63,73 @@ function talent_definitions() {
         {id:"k_flow",tree:"Samurai",big:true,name:"Klingentanz",icon:"icon_v2_109",col:2,row:0,max:1,req:[["k_core",2],["k_rhythm",3]],fx:{weapon_flow:1},cost:500,hits:[4,5,6],desc:"Grosser Knoten. Auto-Hits 4 bis 6: Doppelschnitt, Durchstoss, Faechersturm. Ohne Schaden wiederholen sich 4-5-6. Nimmst du Schaden, beginnt die Folge wieder bei 1."},
         {id:"k_stance",tree:"Samurai",name:"Ruhige Mitte",icon:"icon_v2_201",col:1,row:1,max:2,req:[["k_reach",1]],fx:{armor:.5},desc:"+{armor} flache Ruestung."}
     ];
+    var more=talent_definitions_more();
+    for(var i=0;i<array_length(more);i++)array_push(defs,more[i]);
     return defs;
+}
+/// Nodes for acts 2 and 3 (user decisions 30.11.2026, model Path of Exile 2). The tree offers clearly more than a save
+/// game can buy: about 75 talent points are expected by the end of act 3 (nine levels, about four attempts each, the
+/// experience factors of campaign_config), the tree of a class holds about 135, so a build is a choice.
+///   small nodes : plain values; paths fork (e.g. attack speed or damage) and the points do not reach for both
+///   medium nodes: one rank, a mechanic of their own (mid:true)
+///   large nodes : always auto-hit stages. The two further ones per class are generic placeholders until the user has
+///                 designed the stages of acts 2 and 3 (no_element: they take no elemental version yet)
+/// All values are first, untested design values.
+function talent_definitions_more() {
+    var out=[
+        // ---------- Allgemein: Ueberleben ----------
+        {id:"g_wall",tree:"general",area:"survive",name:"Bollwerk",icon:"icon_v2_214",max:3,req:[["g_hide",2]],fx:{armor:.5},desc:"+{armor} flache Ruestung."},
+        {id:"g_guard",tree:"general",area:"survive",name:"Standhaft",icon:"icon_v2_201",max:3,req:[["g_wall",2]],fx:{dr:.015},desc:"{dr}% weniger Schaden."},
+        {id:"g_last",tree:"general",area:"survive",mid:true,name:"Ueberlebenswille",icon:"icon_v2_215",max:1,req:[["g_guard",2]],fx:{last_stand:1},desc:"Mittlerer Knoten. Einmal je Lauf: Ein toedlicher Treffer laesst dich mit 1 Leben zurueck, danach 1,5 s unverwundbar."},
+        {id:"g_heart",tree:"general",area:"survive",name:"Grosses Herz",icon:"icon_v2_205",max:3,req:[["g_mend",1]],fx:{max_hp:8},desc:"+{max_hp} maximales Leben."},
+        {id:"g_blood",tree:"general",area:"survive",name:"Heilendes Blut",icon:"icon_v2_215",max:3,req:[["g_heart",2]],fx:{regen:.15},desc:"+{regen} Leben pro Sekunde."},
+        {id:"g_titan",tree:"general",area:"survive",name:"Titanenkraft",icon:"icon_v2_205",max:3,req:[["g_blood",2]],fx:{max_hp:12},desc:"+{max_hp} maximales Leben."},
+        // ---------- Allgemein: Bewegung ----------
+        {id:"g_swift",tree:"general",area:"move",name:"Schnelle Beine",icon:"icon_v2_203",max:3,req:[["g_stride",3]],fx:{move_pct:.02},desc:"+{move_pct}% Bewegungstempo."},
+        {id:"g_wind",tree:"general",area:"move",name:"Rueckenwind",icon:"icon_v2_204",max:3,req:[["g_swift",2]],fx:{dodge_cd:.08},desc:"Ausweichrolle {dodge_cd} s schneller wieder bereit."},
+        {id:"g_rush",tree:"general",area:"move",mid:true,name:"Windschritt",icon:"icon_v2_203",max:1,req:[["g_wind",2]],fx:{rush_pct:.25},desc:"Mittlerer Knoten. Nach einer Ausweichrolle 2 s lang +{rush_pct}% Bewegungstempo."},
+        {id:"g_magnet",tree:"general",area:"move",name:"Sog",icon:"icon_v2_216",max:3,req:[["g_scav",2]],fx:{pickup:14},desc:"+{pickup} Pixel Sammelradius."},
+        {id:"g_land",tree:"general",area:"move",name:"Sichere Landung",icon:"icon_v2_203",max:2,req:[["g_magnet",1]],fx:{land_pct:.08,jump_pct:.04},desc:"Erholung nach Landung und Rolle {land_pct}% kuerzer, +{jump_pct}% Sprungweite."},
+        {id:"g_glide",tree:"general",area:"move",name:"Weite Rolle",icon:"icon_v2_204",max:3,req:[["g_land",1]],fx:{dodge_pct:.05},desc:"+{dodge_pct}% Ausweichdistanz."},
+        // ---------- Allgemein: Magie ----------
+        {id:"g_spell",tree:"general",area:"magic",name:"Zauberkraft",icon:"icon_v2_202",max:3,req:[["g_focus",2]],fx:{spell_pct:.04},desc:"Zauber +{spell_pct}% Schaden."},
+        {id:"g_spell2",tree:"general",area:"magic",name:"Entfesselte Magie",icon:"icon_v2_211",max:3,req:[["g_spell",2]],fx:{spell_pct:.05},desc:"Zauber +{spell_pct}% Schaden."},
+        {id:"g_surge",tree:"general",area:"magic",mid:true,name:"Machtfluss",icon:"icon_v2_211",max:1,req:[["g_spell2",2]],fx:{flow_pct:.2},desc:"Mittlerer Knoten. Solange du mindestens 80 % Leben hast: Zauber +{flow_pct}% Schaden."},
+        {id:"g_wide",tree:"general",area:"magic",name:"Weite Wirkung",icon:"icon_v2_209",max:3,req:[["g_focus",1]],fx:{area_pct:.04},desc:"+{area_pct}% Wirkflaeche."},
+        {id:"g_haste",tree:"general",area:"magic",name:"Schnelle Formeln",icon:"icon_v2_210",max:3,req:[["g_wide",2]],fx:{cdr_pct:.02},desc:"Zauber-Abklingzeiten -{cdr_pct}%."},
+        {id:"g_elem",tree:"general",area:"magic",name:"Elementarkunde",icon:"icon_v2_211",max:3,req:[["g_haste",2]],fx:{elem_pct:.04},desc:"+{elem_pct}% Feuer-, Kaelte- und Blitzbonus."},
+        {id:"g_critd",tree:"general",area:"magic",name:"Toedliche Praezision",icon:"icon_v2_207",max:3,req:[["g_luck",2]],fx:{critdmg_pct:.08},desc:"Kritische Treffer +{critdmg_pct}% Schaden."},
+        // ---------- Allgemein: Kampf (Gabelung: Tempo oder Schaden) ----------
+        {id:"g_arms",tree:"general",area:"fight",name:"Waffenkunde",icon:"icon_v2_116",max:3,req:[],fx:{hit_pct:.04},desc:"Auto-Hits +{hit_pct}% Schaden."},
+        {id:"g_arms2",tree:"general",area:"fight",name:"Wuchtige Hiebe",icon:"icon_v2_116",max:3,req:[["g_arms",2]],fx:{hit_pct:.05},desc:"Auto-Hits +{hit_pct}% Schaden."},
+        {id:"g_exec",tree:"general",area:"fight",mid:true,name:"Hinrichtung",icon:"icon_v2_207",max:1,req:[["g_arms2",2]],fx:{execute_pct:.25},desc:"Mittlerer Knoten. +{execute_pct}% Schaden gegen normale Gegner unter 30 % Leben."},
+        {id:"g_tempo",tree:"general",area:"fight",name:"Schnelle Hand",icon:"icon_v2_204",max:3,req:[["g_arms",2]],fx:{haste:.03},desc:"+{haste}% Angriffstempo der Startwaffe."},
+        {id:"g_tempo2",tree:"general",area:"fight",name:"Wirbelnde Hand",icon:"icon_v2_204",max:3,req:[["g_tempo",2]],fx:{haste:.03},desc:"+{haste}% Angriffstempo der Startwaffe."}
+    ];
+    // ---------- per class: values after the first large nodes, two placeholder stages, one node each for life and pace ----------
+    var classes=[
+        {pre:"s",tree:"Sword",dmg:"sword_dmg_pct",far:"sword_reach_pct",far_v:.05,far_name:"Lange Klinge",far_text:"Schwerthiebe +{sword_reach_pct}% Reichweite.",edge:"Meisterklinge"},
+        {pre:"m",tree:"Mage",dmg:"mage_dmg_pct",far:"area_pct",far_v:.04,far_name:"Sternenweite",far_text:"+{area_pct}% Wirkflaeche.",edge:"Sternenmacht"},
+        {pre:"r",tree:"Ranger",dmg:"ranger_dmg_pct",far:"range_pct",far_v:.06,far_name:"Weitschuss",far_text:"+{range_pct}% Reichweite der Startwaffe.",edge:"Jagdspitzen"},
+        {pre:"k",tree:"Samurai",dmg:"sword_dmg_pct",far:"sword_reach_pct",far_v:.05,far_name:"Mondbogen",far_text:"Nodachi +{sword_reach_pct}% Reichweite.",edge:"Meisterschliff"}];
+    for(var c=0;c<array_length(classes);c++) {
+        var k=classes[c],p=k.pre,dmg1={},dmg2={},far={};
+        dmg1[$ k.dmg]=.05;dmg2[$ k.dmg]=.06;far[$ k.far]=k.far_v;
+        array_push(out,
+            {id:p+"_edge2",tree:k.tree,area:"fight",name:k.edge,icon:"icon_v2_116",max:3,req:[[p+"_core",1]],fx:dmg1,desc:"Auto-Hits der Klasse +{"+k.dmg+"}% Schaden."},
+            {id:p+"_crit",tree:k.tree,area:"fight",name:"Schwachstelle",icon:"icon_v2_207",max:3,req:[[p+"_edge2",1]],fx:{crit:.02},desc:"+{crit}% kritische Trefferchance."},
+            {id:p+"_form2",tree:k.tree,area:"fight",big:true,no_element:true,name:"Auto-Hit-Stufe III",label:"Stufe III",icon:"icon_v2_109",max:2,req:[[p+"_flow",1],[p+"_edge2",2]],fx:{hit_pct:.10},cost:0,hits:[1,2,3],
+                desc:"Grosser Knoten, Platzhalter fuer Akt 2: alle Auto-Hits +{hit_pct}% Schaden. Die endgueltige Stufe mit neuen Hieben folgt."},
+            {id:p+"_far",tree:k.tree,area:"fight",name:k.far_name,icon:"icon_v2_209",max:3,req:[[p+"_form2",1]],fx:far,desc:k.far_text},
+            {id:p+"_fast",tree:k.tree,area:"fight",name:"Schlagfolge",icon:"icon_v2_204",max:3,req:[[p+"_form2",1]],fx:{haste:.03},desc:"+{haste}% Angriffstempo der Startwaffe."},
+            {id:p+"_form3",tree:k.tree,area:"fight",big:true,no_element:true,name:"Auto-Hit-Stufe IV",label:"Stufe IV",icon:"icon_v2_113",max:2,req:[[p+"_form2",2],[p+"_fast",2]],fx:{hit_pct:.12},cost:0,hits:[4,5,6],
+                desc:"Grosser Knoten, Platzhalter fuer Akt 3: alle Auto-Hits +{hit_pct}% Schaden. Die endgueltige Stufe mit neuen Hieben folgt."},
+            {id:p+"_master",tree:k.tree,area:"fight",name:"Meisterschaft",icon:"icon_v2_116",max:3,req:[[p+"_form3",1]],fx:dmg2,desc:"Auto-Hits der Klasse +{"+k.dmg+"}% Schaden."},
+            {id:p+"_guard",tree:k.tree,area:"survive",name:"Kampfhaerte",icon:"icon_v2_205",max:3,req:[],fx:{max_hp:8},desc:"+{max_hp} maximales Leben."},
+            {id:p+"_step",tree:k.tree,area:"move",name:"Kampfschritt",icon:"icon_v2_203",max:3,req:[],fx:{move_pct:.02},desc:"+{move_pct}% Bewegungstempo."});
+    }
+    for(var i=0;i<array_length(out);i++){out[i].col=0;out[i].row=0;}
+    return out;
 }
 /// Auto hits of the class weapon (order 29.11.2026, second version): hit 1 is free, the first large node adds hits 2
 /// and 3 (one per rank), the second one hits 4 to 6. The legacy mode of the old suites keeps the old sequences.
@@ -93,6 +161,7 @@ function talent_area(_id) {
         m_power:"fight",m_glyph:"fight",m_ward:"survive",m_flow_cd:"magic",m_elem:"magic",
         r_hunt:"move",r_crit:"magic"};
     if(variable_struct_exists(map,_id))return map[$ _id];
+    var d=talent_find(_id);if(is_struct(d) && variable_struct_exists(d,"area"))return d.area; // nodes of acts 2 and 3 name their area
     return "fight"; // the large nodes and the weapon values that lead to them
 }
 /// Large nodes (user orders 28. and 29.11.2026): entries of talent_definitions with big:true. Ranks cost talent points
@@ -135,6 +204,7 @@ function talent_big_active(_id) {
 function talent_big_block_reason(_id,_el) {
     var d=talent_big_find(_id);if(!is_struct(d) || _el<0 || _el>=ELEMENT_COUNT)return "Unbekannter Knoten";
     if(!talent_applies(d))return "Gehoert zu einer anderen Klasse";
+    if(variable_struct_exists(d,"no_element"))return "Platzhalter: noch keine Elementarversion";
     if(!element_definitions()[_el].ready)return "Dieses Element hat noch keine Version";
     if(talent_big_owned(_id,_el))return "Bereits erworben";
     if(!talent_big_reached(_id))return "Erst alle Raenge des Knotens erlernen";
@@ -349,7 +419,9 @@ function talent_equipment_apply(_pl) {
     _pl.regen_rate+=talent_stat("regen")+E("regen");
     _pl.pickup_radius+=talent_stat("pickup")+E("pickup");
     _pl.weapon_range_mult=1+talent_stat("range_pct");
-    _pl.weapon_damage_mult=1+E("weapon_pct");
+    _pl.weapon_damage_mult=1+E("weapon_pct")+talent_stat("hit_pct"); // auto hits of every class (nodes of acts 2 and 3)
+    _pl.crit_damage+=talent_stat("critdmg_pct");
+    if(talent_stat("rush_pct")>0 && variable_instance_exists(_pl,"rush_time") && _pl.rush_time>0)_pl.moveSpeed*=1+talent_stat("rush_pct"); // Windschritt: pace after a dodge roll
     weapon_element_apply(_pl); // active elemental version of the weapon core: tempo, damage, on-hit mechanics
     var extra=round(talent_stat("max_hp")+E("max_hp"));
     var previous=variable_instance_exists(_pl,"extra_hp_bonus") ? _pl.extra_hp_bonus : 0;

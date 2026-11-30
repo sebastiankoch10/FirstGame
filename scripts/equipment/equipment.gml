@@ -1,19 +1,33 @@
-/// Equipment: every run starts without gear. Items drop from bosses (guaranteed) and rarely from normal enemies,
-/// are picked up by walking over them, auto-equip into empty slots, otherwise go to the backpack.
-/// Values are new design values (no earlier specification existed); see docs/_archive/berichte/DEVELOPMENT_PROGRESS.md.
+/// Equipment (reworked 30.11.2026, user decisions): finds are rare and strong, the immediate reward inside a run (talents
+/// are spent between runs). Rarities as in Path of Exile: white, blue, yellow, legendary; early levels give white only,
+/// higher rarities come with the later levels of the campaign. Gear stays in the save game, per class
+/// (scripts/savegame). Items drop from bosses and very rarely from normal enemies, are picked up by walking over them,
+/// auto-equip into empty slots, otherwise go to the backpack. All numbers are first, untested values.
 function equipment_config() {
-    static cfg={enemy_drop_chance:.003,backpack_size:18,pickup_radius:34,max_world_drops:24,
-        ilvl_minutes:2.5,rarity_mult:[1,1.1,1.22,1.38],rarity_stats:[1,2,3,4]};
+    static cfg={enemy_drop_chance:.0006,backpack_size:18,pickup_radius:34,max_world_drops:24,
+        ilvl_per_level:4,ilvl_minutes:7.5,   // item level: 1, plus 4 per campaign level, plus 1 every 7.5 minutes of the run
+        power:2.2,                            // factor on every value of an item (fewer finds, more impact)
+        rarity_mult:[1,1.25,1.6,2.1],rarity_stats:[1,2,3,4],
+        // chances of white / blue / yellow / legendary per campaign level; bosses roll some levels higher (luck)
+        rarity_weights:[[100,0,0,0],[86,14,0,0],[72,26,2,0],[58,36,6,0],[46,42,11,1],[36,46,16,2],[28,46,22,4],[22,44,28,6],[16,42,34,8]]};
     return cfg;
+}
+/// Rarity of a find in the current campaign level; _luck rolls as if the level were that much higher.
+function equipment_roll_rarity(_luck=0) {
+    var w=equipment_config().rarity_weights,lv=variable_global_exists("selected_level") ? global.selected_level : 0;
+    var row=w[clamp(lv+_luck,0,array_length(w)-1)],roll=equipment_rng()*100,acc=0;
+    for(var r=0;r<4;r++){acc+=row[r];if(roll<acc)return r;}
+    return 0;
 }
 /// Seven slots since 29.11.2026 (user decision: the ring of the menu drafts). New, untested values for the ring.
 function equipment_slots() {static s=["weapon","head","chest","hands","feet","trinket","ring"];return s;}
 function equipment_slot_label(_slot) {
     switch(_slot){case "weapon":return "Waffe";case "head":return "Kopf";case "chest":return "Brust";case "hands":return "Haende";case "feet":return "Fuesse";case "ring":return "Ring";default:return "Talisman";}
 }
-function equipment_rarity_name(_r) {static n=["Gewoehnlich","Magisch","Selten","Episch"];return n[clamp(_r,0,3)];}
+function equipment_rarity_name(_r) {static n=["Gewoehnlich","Magisch","Selten","Legendaer"];return n[clamp(_r,0,3)];}
+/// White, blue, yellow, legendary orange.
 function equipment_rarity_color(_r) {
-    switch(clamp(_r,0,3)){case 0:return make_color_rgb(205,210,214);case 1:return make_color_rgb(112,170,255);case 2:return make_color_rgb(242,200,92);default:return make_color_rgb(196,124,255);}
+    switch(clamp(_r,0,3)){case 0:return make_color_rgb(232,236,240);case 1:return make_color_rgb(104,162,255);case 2:return make_color_rgb(246,208,84);default:return make_color_rgb(255,140,46);}
 }
 function equipment_stat_info() {
     static info={
@@ -87,16 +101,19 @@ function equipment_generate(_slot,_rarity,_ilvl) {
     while(array_length(chosen)<count && array_length(rest)>0){var k=floor(equipment_rng()*array_length(rest));array_push(chosen,rest[k]);array_delete(rest,k,1);}
     var stats={};
     for(var i=0;i<array_length(chosen);i++) {
-        var key=chosen[i],s=info[$ key],v=(s.base+s.per*_ilvl)*cfg.rarity_mult[r]*(.88+equipment_rng()*.24);
+        var key=chosen[i],s=info[$ key],v=(s.base+s.per*_ilvl)*cfg.power*cfg.rarity_mult[r]*(.88+equipment_rng()*.24);
         if(s.dec==0)v=max(1,round(v));
         stats[$ key]=v;
     }
-    var name=equipment_base_name(_slot,floor((_ilvl-1)/4));
+    var name=equipment_base_name(_slot,floor((_ilvl-1)/12)); // the base name follows the act (twelve item levels each)
     if(r>=1 && count>=2)name+=equipment_suffix(chosen[1]);
     return {slot:_slot,rarity:r,ilvl:_ilvl,stats:stats,name:name,order:chosen};
 }
 function equipment_random_slot() {var s=equipment_slots();return s[floor(equipment_rng()*array_length(s))];}
-function equipment_item_level() {return 1+floor((variable_global_exists("round_seconds") ? global.round_seconds : 0)/60/equipment_config().ilvl_minutes);}
+function equipment_item_level() {
+    var cfg=equipment_config(),lv=variable_global_exists("selected_level") ? global.selected_level : 0;
+    return 1+lv*cfg.ilvl_per_level+floor((variable_global_exists("round_seconds") ? global.round_seconds : 0)/60/cfg.ilvl_minutes);
+}
 
 // ---------------- State ----------------
 function equipment_reset_run() {
@@ -104,7 +121,37 @@ function equipment_reset_run() {
     global.equipment_backpack=[];global.equipment_drops=[];global.equipment_hover=-1;global.equipment_found=0;
     global.equipment_seed=max(1,(variable_global_exists("choice_rng") ? global.choice_rng : 12345) mod 2147483646);
     if(!variable_global_exists("toasts"))global.toasts=[];
+    if(equipment_persistent())equipment_load(); // the gear of the class from the save game
     equipment_rebuild_cache();
+}
+/// Gear stays in the save game per class (user 30.11.2026). Same rule as talents: only the real game reads and writes;
+/// test mode, review scenarios and renamed test builds start every run without gear.
+function equipment_persistent() {return talent_persistent();}
+function equipment_snapshot() {return json_stringify({equipment:global.equipment,backpack:global.equipment_backpack});}
+function equipment_save() {
+    if(!equipment_persistent() || !variable_global_exists("equipment") || !is_struct(global.equipment))return false;
+    var now=equipment_snapshot();
+    if(variable_global_exists("equipment_saved") && global.equipment_saved==now)return false;
+    // one JSON text file per save game and class (an ini value cannot hold the quotes and the length of the JSON)
+    var f=file_text_open_write(savegame_gear_file());if(f<0)return false;
+    file_text_write_string(f,now);file_text_close(f);
+    global.equipment_saved=now;
+    return true;
+}
+function equipment_load() {
+    var name=savegame_gear_file(),text="";global.equipment_saved="";
+    if(!file_exists(name))return false;
+    var f=file_text_open_read(name);if(f<0)return false;
+    while(!file_text_eof(f)){text+=file_text_read_string(f);file_text_readln(f);}
+    file_text_close(f);
+    if(text=="")return false;
+    try {
+        global.equipment_saved=text;
+        var data=json_parse(text),s=equipment_slots();
+        for(var i=0;i<array_length(s);i++)if(variable_struct_exists(data.equipment,s[i]) && is_struct(data.equipment[$ s[i]]))global.equipment[$ s[i]]=data.equipment[$ s[i]];
+        if(is_array(data.backpack))for(var i=0;i<min(array_length(data.backpack),equipment_config().backpack_size);i++)if(is_struct(data.backpack[i]))array_push(global.equipment_backpack,data.backpack[i]);
+    } catch(_e) {show_debug_message("EQUIPMENT_LOAD_FAILED "+string(_e));return false;}
+    return true;
 }
 function equipment_rebuild_cache() {
     var cache={},s=equipment_slots();
@@ -159,16 +206,16 @@ function equipment_drop(_x,_y,_item) {
 function equipment_enemy_drop(_x,_y) {
     if(!variable_global_exists("equipment_drops") || global.game_over)return;
     if(random(1)>=equipment_config().enemy_drop_chance)return;
-    var roll=equipment_rng(),rarity=roll<.75 ? 0 : (roll<.95 ? 1 : 2);
-    equipment_drop(_x,_y,equipment_generate(equipment_random_slot(),rarity,equipment_item_level()));
+    equipment_drop(_x,_y,equipment_generate(equipment_random_slot(),equipment_roll_rarity(0),equipment_item_level()));
 }
 function equipment_boss_drop(_b) {
     if(!variable_global_exists("equipment_drops"))return;
     var main=is_struct(_b.boss_data) && _b.boss_data.main,ilvl=equipment_item_level();
-    if(main) {
-        equipment_drop(_b.x-36,_b.y+18,equipment_generate(equipment_random_slot(),equipment_rng()<.3 ? 3 : 2,ilvl+1));
-        equipment_drop(_b.x+6,_b.y+40,equipment_generate(equipment_random_slot(),1,ilvl));
-    } else equipment_drop(_b.x-30,_b.y+20,equipment_generate(equipment_random_slot(),equipment_rng()<.3 ? 2 : 1,ilvl));
+    // one find per boss; bosses roll the rarity as if the level were higher (miniboss 1, main boss 2)
+    if(main)equipment_drop(_b.x-36,_b.y+18,equipment_generate(equipment_random_slot(),equipment_roll_rarity(2),ilvl+1));
+    else equipment_drop(_b.x-30,_b.y+20,equipment_generate(equipment_random_slot(),equipment_roll_rarity(1),ilvl));
+    // weapon progress (user 30.11.2026): the end boss of a level always leaves a weapon of the class, at least blue
+    if((is_struct(_b) ? variable_struct_exists(_b,"dwp_final") : variable_instance_exists(_b,"dwp_final")) && _b.dwp_final)equipment_drop(_b.x+6,_b.y+40,equipment_generate("weapon",max(1,equipment_roll_rarity(3)),ilvl+2));
 }
 function equipment_step(_dt) {
     if(!variable_global_exists("equipment_drops") || !instance_exists(ObjectPlayer))return;

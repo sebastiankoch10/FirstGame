@@ -22,6 +22,7 @@ function savegame_persistent() {
 function savegame_file(_slot) {return "firstgame_slot"+string(_slot)+".ini";}
 function savegame_talent_file() {return "firstgame_slot"+string(savegame_state().slot)+"_talents.ini";}
 function savegame_element_file() {return "firstgame_slot"+string(savegame_state().slot)+"_elements.ini";}
+function savegame_gear_file() {return "firstgame_slot"+string(savegame_state().slot)+"_gear_"+string_lower(talent_class_key())+".json";} // one file per class
 function savegame_blank(_slot) {
     return {slot:_slot,xp:0,runs:0,seconds:0,bonus:0,legacy:0,cleared:0,created:"",last:"",dirty:false,timer:0,
         run_open:false,run_xp:0,run_level:0,run_counts:false};
@@ -55,6 +56,7 @@ function savegame_peek(_slot) {
 }
 function savegame_write() {
     var s=savegame_state();s.dirty=false;s.timer=0;
+    equipment_save(); // the gear of the class in play (only when it changed, scripts/equipment)
     if(!savegame_persistent())return false;
     s.last=savegame_stamp();if(s.created=="")s.created=s.last;
     ini_open(savegame_file(s.slot));
@@ -100,6 +102,7 @@ function savegame_adopt_old(_s) {
 function savegame_delete(_slot) {
     if(!savegame_persistent())return false;
     var files=[savegame_file(_slot),"firstgame_slot"+string(_slot)+"_talents.ini","firstgame_slot"+string(_slot)+"_elements.ini"];
+    var gear_classes=["sword","mage","ranger","samurai"];for(var i=0;i<array_length(gear_classes);i++)array_push(files,"firstgame_slot"+string(_slot)+"_gear_"+gear_classes[i]+".json");
     for(var i=0;i<array_length(files);i++)if(file_exists(files[i]))file_delete(files[i]);
     if(savegame_state().slot==_slot){global.save=savegame_blank(_slot);element_state().loaded="";}
     return true;
@@ -147,7 +150,7 @@ function savegame_run_end(_reason) {
 /// Closing the window or Alt+F4 (Game End event): the running run counts like a death, everything is written.
 function savegame_flush() {
     if(savegame_state().run_open)savegame_run_end("quit");
-    else {element_save();if(savegame_state().dirty)savegame_write();}
+    else {element_save();equipment_save();if(savegame_state().dirty)savegame_write();}
 }
 /// Test helper (title talent screen): extra talent points for trying builds; -1 takes all of them back again.
 function savegame_bonus(_amount) {

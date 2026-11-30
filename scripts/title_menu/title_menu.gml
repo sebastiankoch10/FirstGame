@@ -289,7 +289,7 @@ function title_talents_draw() {
     }
     talent_map_draw(pause_tabs_layout());
     var hp=title_talent_helpers();
-    mv3_text(L.fx+26,L.bar_y+9,"Talente verteilst du hier zwischen den Laeufen. Jede Kontostufe gibt einen Punkt.",mv3_col("ivory"),.85);
+    mv3_text(L.fx+26,L.bar_y+9,"Talente verteilst du hier, zwischen den Laeufen.",mv3_col("ivory"),.85);
     for(var i=0;i<array_length(hp);i++){var r=title_talent_helper_rect(i);mv3_button(r.x,r.y,r.w,r.h,hp[i][0],mv3_hover(r.x,r.y,r.w,r.h) ? 1 : 0,.9);}
     draw_set_alpha(1);draw_set_color(c_white);draw_set_halign(fa_left);draw_set_valign(fa_top);
 }

@@ -16,10 +16,12 @@ function movement_step(_pl,_dt,_moving,_direction,_move_amount,_jump_press,_dodg
     _pl.slide_iframe_time=max(0,_pl.slide_iframe_time-dt);
     _pl.mobility_cooldown=max(0,_pl.mobility_cooldown-dt);
     _pl.dodge_cooldown=max(0,_pl.dodge_cooldown-dt);
+    if(variable_instance_exists(_pl,"guard_time"))_pl.guard_time=max(0,_pl.guard_time-dt); // talents: Ueberlebenswille
+    if(variable_instance_exists(_pl,"rush_time"))_pl.rush_time=max(0,_pl.rush_time-dt);    // talents: Windschritt
     if(_pl.motion_state==player_motion_state.grounded && _pl.dodge_timer<=0 && _pl.mobility_cooldown<=0) {
         if(_dodge_press && _pl.dodge_cooldown<=0) {
             _pl.dodge_direction=_moving ? _direction : _pl.facing_direction;
-            _pl.dodge_timer=cfg.dodge_duration;_pl.dodge_elapsed=0;_pl.dodge_cooldown=max(.6,cfg.dodge_cooldown-talent_stat("dodge_cd")-equipment_stat("dodge_cd"));fg_sfx("dodge");
+            _pl.rush_time=2;_pl.dodge_timer=cfg.dodge_duration;_pl.dodge_elapsed=0;_pl.dodge_cooldown=max(.6,cfg.dodge_cooldown-talent_stat("dodge_cd")-equipment_stat("dodge_cd"));fg_sfx("dodge");
         } else if(_jump_press) {
             _pl.jump_direction=_moving ? _direction : _pl.facing_direction;
             _pl.motion_state=player_motion_state.rising;_pl.jump_time=0;_pl.jump_second_used=false;started=true;fg_sfx("jump");

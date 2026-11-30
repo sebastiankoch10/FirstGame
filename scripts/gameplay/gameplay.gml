@@ -152,6 +152,7 @@ function player_receive_damage(_pl,_amount,_height="ground") {
     if(dev_cheats().god)return false; // test helper of the options tab
     if(global.game_paused || global.game_over || !instance_exists(_pl) || _pl.hp<=0 || _amount<=0) return false;
     if(player_protected_from(_pl,_height)) return false;
+    if(variable_instance_exists(_pl,"guard_time") && _pl.guard_time>0) return false; // Ueberlebenswille: short invulnerability after the saved hit
     var original=_amount;_amount=max(1,_amount-_pl.armor_flat);
     run_stats_get(SPELL.ARMOR).blocked+=max(0,min(_pl.hp,original)-min(_pl.hp,_amount));
     if(!variable_instance_exists(_pl,"hud_hp_trail")) _pl.hud_hp_trail=_pl.hp;
@@ -164,6 +165,11 @@ function player_receive_damage(_pl,_amount,_height="ground") {
     fg_sfx("player_hit");
     _pl.hud_damage_hold=0.25; _pl.hud_hit_flash=0.2;
     // Ordinary hits do not grant global invulnerability; attackers own their cooldown.
+    // medium talent node Ueberlebenswille: once per run a lethal hit leaves 1 life and 1.5 s without damage
+    if(_pl.hp<=0 && talent_stat("last_stand")>0 && !(variable_instance_exists(_pl,"last_stand_used") && _pl.last_stand_used)) {
+        _pl.last_stand_used=true;_pl.hp=1;_pl.guard_time=1.5;
+        feedback_toast_add("Ueberlebenswille!",make_color_rgb(242,206,120));fg_sfx("spell_upgrade");
+    }
     if(_pl.hp<=0) {_pl.death_time=current_time;fg_audio_stop_effects(); fg_sfx("game_over"); fg_music_set("none"); element_save(); savegame_run_end("death"); global.game_over=true; global.game_paused=true; global._pause_index=0;}
     return true;
 }

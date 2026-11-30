@@ -50,6 +50,15 @@ Einzelheiten und gemeldete Kollisionen: [[Progression & Builds]] „Gesamtplan�
 - **2026-11-30 · Elemente je Akt:** Akt 1 Feuer, Blitz, Eis; Akt 2 Wind, Erde, Feuer; Akt 3 Licht, Dunkelheit, Eis; je Level zwei davon. Erste Fassung; die Zuordnung zur Geschichte trifft der Nutzer.
 - **2026-11-30 · Testkopien, Testmodus und Review dürfen jedes Level betreten;** die Sperre gilt nur im echten Spielstand.
 
+## Umsetzung Ausrüstung und Talentbaum (Agent, 30.11.2026)
+- **2026-11-30 · Größe des Talentbaums abgeleitet:** etwa vier Versuche je Level, Erfahrungsfaktoren der neun Level zusammen 23,3, das ergibt rund 1,23 Mio. Kontoerfahrung und etwa 75 Kontostufen (= Talentpunkte) bis zum Ende von Akt 3. Der Baum einer Klasse hält 130–133 Punkte, also gut die Hälfte ist erreichbar. Annahmen (Versuche je Level, Erfahrung je Lauf) sind ungemessen; Kalibrierung mit den Bots (K4).
+- **2026-11-30 · Mittlere Knoten als eigene Größe:** vier Mechaniken (Überlebenswille, Windschritt, Kraftfluss, Hinrichtung), je ein Rang. Große Knoten bleiben Auto-Hit-Stufen; „Stufe III“ und „Stufe IV“ sind Platzhalter mit +10 % und +12 % Auto-Hit-Schaden, bis der Nutzer die Stufen entwirft. Erste Werte.
+- **2026-11-30 · Ausrüstung, erste Werte:** Gegnerfunde 0,06 % statt 0,3 %, Wertfaktor 2,2, Seltenheit ×1 / 1,25 / 1,6 / 2,1 mit 1–4 Werten, Gewichte je Level (Level 1 nur weiß, Legendär ab Level 5), Gegenstandsstufe 1 + 4 je Level + 1 je 7,5 Minuten. Grund: wenige Funde, die man spürt; die Seltenheit zeigt, wie weit die Kampagne ist.
+- **2026-11-30 · Ausrüstung als JSON-Datei je Spielstand und Klasse** statt in der INI des Spielstands: Eine INI fasst weder die Anführungszeichen noch die Länge der Daten.
+
+## Gefahrenmarkierungen (Nutzer, 30.11.2026 spät)
+- **2026-11-30 · Alle Gefahrenmarkierungen weg, bei allen Gegnern und Bossen.** Sichtbar ist nur die Attacke, die sich vorher in klein zeigt (Vorbild Dornenkäfig des Dornenhüters); Attacken, die sich von selbst aufbauen (Flammenatem, Meteore), brauchen kein eigenes Vorzeichen. Die Marker bleiben als unsichtbare Vorlage für Geometrie und Treffer. Entscheidet die bisher offene Frage „Marker bei Hexen, Behemoth, Minibossen, Elite“ ([[Boss-Design]] B2, Roadmap K12).
+
 ## Testwerkzeuge (Nutzer, 30.11.2026)
 - **2026-11-30 · Absturzcode 0xC0000005 beim Beenden gilt als PASS mit Hinweis,** wenn das Ergebnis vollständig ist und keine Prüfung fehlschlägt (Nutzer; ersetzt „Suite wiederholen“). Jeder andere Ausgangscode bleibt FAIL. Umsetzung: `exit_verdict` in `tests/tools/test_copy.py`.
 - **2026-11-30 · Eine Liste je Sache (Nutzer: nicht doppelt pflegen).** Testordner und Aufbewahrung stehen nur in `tests/tools/qa.py`, Eingabe-Ersetzung und Vorspann der Testkopien nur in `tests/tools/test_copy.py` (Agent: Ort und Aufteilung).

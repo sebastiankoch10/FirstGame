@@ -5,7 +5,7 @@ updated: 2026-11-30
 # Talente
 
 ## Zweck
-Datengetriebene Talentbäume mit zwei Knotengrößen (seit 29.11., zweite Fassung): 10 allgemeine kleine Knoten, je Klasse 4–5 kleine Knoten (nur Werte) und 2 große Knoten, die die Auto-Hits geben und ein Element annehmen. Vier Klassen (Sword, Mage, Ranger, Samurai). Reiter „Talente“ des Pausemenüs ([[UI, HUD & Menüs]]); Taste T öffnet ihn direkt.
+Datengetriebene Talentbäume mit drei Knotengrößen (seit 30.11., Baum für drei Akte): je Klasse 49–50 Knoten mit 130–133 Punkten; kleine Knoten geben Werte, vier mittlere eine besondere Mechanik, vier große eine Auto-Hit-Stufe (die ersten zwei nehmen ein Element an, die zwei weiteren sind Platzhalter). Vier Klassen (Sword, Mage, Ranger, Samurai). Reiter „Talente“ des Pausemenüs ([[UI, HUD & Menüs]]); Taste T öffnet ihn direkt.
 
 ## Wichtige Dateien
 - `scripts/talents/talents.gml`:
@@ -33,6 +33,14 @@ Datengetriebene Talentbäume mit zwei Knotengrößen (seit 29.11., zweite Fassun
 - **Elementwahl (seit 29.11.):** Ein großer Knoten mit mindestens einem Rang öffnet per Klick einen Ring mit den gefundenen Elementen; die Detailkarte zeigt Partikel und Kosten des gewählten Elements, der Knopf kauft oder wechselt. Ein Klick auf den Knoten in der Ringmitte führt zurück zu seinen Rängen. `talent_big_reached` = Rang > 0; ohne Rang wirkt eine gekaufte Version nicht (`weapon_element`).
 - **Oberfläche:** Orb mit Radius 20 statt 9, zweiter Ring, Rangpunkte und Aufschrift „Hit 2-3“ bzw. „Hit 4-6“, in der Farbe der aktiven Version. Kleine Knoten zeigen kein Symbol und keine Vorschau; ihre Karte nennt den Wert jetzt und im nächsten Rang.
 
+## Baum für drei Akte (seit 30.11., K3)
+- **Größe abgeleitet, nicht „zehnmal“:** Ein Spielstand verdient über neun Level etwa 75 Talentpunkte (Rechnung in [[DECISIONS]]); der Baum einer Klasse hält 130–133, also nie alles (Vorbild Path of Exile 2, [[Progression & Builds]]).
+- **Daten:** `talent_definitions` baut die Liste einmal (`static`) aus den bisherigen Knoten und `talent_definitions_more`. Felder: `mid:true` (mittlerer Knoten, ein Rang), `area` (Bereich auf dem Feld, sonst aus den Werten: `talent_area`), `no_element:true` und `label` (Platzhalter-Stufe ohne Elementring).
+- **Kleine Knoten (nur Werte, mit Abzweigungen):** allgemein `g_wall`, `g_guard`, `g_heart`, `g_blood`, `g_titan` (Überleben), `g_swift`, `g_wind`, `g_magnet`, `g_land`, `g_glide` (Bewegung), `g_spell`, `g_spell2`, `g_wide`, `g_haste`, `g_elem` (Magie), `g_critd`, `g_arms`, `g_arms2`, `g_tempo`, `g_tempo2` (Kampf); je Klasse `<s|m|r|k>_edge2`, `_crit`, `_far`, `_fast`, `_master`, `_guard`, `_step`.
+- **Mittlere Knoten (eine Mechanik):** `g_last` Überlebenswille (ein tödlicher Treffer je Lauf lässt 1 Leben, danach kurz kein Schaden; `last_stand`, `guard_time` in `player_receive_damage`), `g_rush` Windschritt (+25 % Tempo für 2 s nach einer Rolle; `rush_time` in `scripts/gameplay_polish`), `g_surge` Kraftfluss (+20 % Zauberschaden ab 80 % Leben; `flow_pct`), `g_exec` Hinrichtung (+25 % Schaden gegen normale Gegner unter 30 % Leben; `execute_pct`). Die Schadenshaken stehen in `apply_attack_damage` (`scripts/spell`), dort auch `spell_pct` (Zauberschaden der kleinen Knoten).
+- **Große Knoten:** `*_core` und `*_flow` wie bisher; neu `*_form2` „Stufe III“ (+10 % Auto-Hit-Schaden, Hits 1–3) und `*_form3` „Stufe IV“ (+12 %, Hits 4–6) als allgemeine Platzhalter, bis der Nutzer die endgültigen Stufen entwirft. Ihr Wert `hit_pct` geht in `weapon_damage_mult`; ein Element nehmen sie nicht an (`talent_big_block_reason`).
+- **Oberfläche (`scripts/talent_v3`):** Radien 18 / 12 / 8 (groß, mittel, klein), mittlere Knoten mit eigenem Ring; das Raster wird je Klasse einmal berechnet (`global.tv3_layout`).
+
 ## Bedienung und Vorschau (seit 29.11., sechster Auftrag)
 - `talent_refund_block_reason`, `talent_refund` (`scripts/talents`): ein Rang zurück, Punkt erstattet; verweigert, solange ein erlernter Knoten ihn braucht.
 - `talent_big_reached` gilt erst bei vollen Rängen; `weapon_element()` liest dieselbe Regel.
@@ -55,3 +63,4 @@ Datengetriebene Talentbäume mit zwei Knotengrößen (seit 29.11., zweite Fassun
 - Entschieden am 25.11.: dauerhaft und Respec per Taste R; seit 30.11. Punkte aus der Kontostufe statt von Hauptbossen ([[DECISIONS]]).
 - Punktetempo
 - Zahlenwerte (neue Designwerte, nicht ausbalanciert); der Start mit einem Glied der Kette ist schwächer als vorher (29.11.)
+- Die großen Knoten „Stufe III“ und „Stufe IV“ sind Platzhalter mit einem reinen Schadenswert; die endgültigen Auto-Hit-Stufen je Akt entwirft der Nutzer. Namen, Werte und Lage aller neuen Knoten sind eine erste Fassung des Agenten.

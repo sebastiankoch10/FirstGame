@@ -1,6 +1,6 @@
 ---
 tags: [system, ausruestung]
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 # Ausrüstung
 
@@ -24,9 +24,18 @@ Start ohne Ausrüstung. Gegenstände fallen, werden durch Darüberlaufen aufgeno
 - `equipment_item_icon`: Bild des Stücks `spr_eqi_<Art>`, Waffe je Klasse; die Bilder der Tafel sind Entwürfe zur Auswahl, gezeigt wird bis zur Wahl der erste (`icon_variant` in `scripts/spell`, seit 30.11.); `spr_eq_icons` bleibt für leere Plätze.
 - `equipment_player_aura_draw` ist entfernt (ersetzt durch die Trefferlinie).
 
+## Seit 30.11. (K9: seltener, stärker, dauerhaft)
+- **Seltenheiten:** Gewöhnlich (weiß), Magisch (blau), Selten (gelb), Legendär (orange) mit 1 bis 4 Werten und Wertfaktor ×1 / 1,25 / 1,6 / 2,1; dazu Faktor 2,2 auf jeden Wert (`equipment_config`: `rarity_stats`, `rarity_mult`, `power`).
+- **Seltenheit nach Level:** `equipment_roll_rarity(luck)` liest die Gewichte des Kampagnen-Levels (`rarity_weights`: Level 1 nur weiß, Gelb ab Level 3, Legendär ab Level 5). Minibosse würfeln, als wäre das Level eins höher, Hauptbosse zwei, die Waffe des Endbosses drei.
+- **Funde:** Gegner 0,06 % (`enemy_drop_chance`, vorher 0,3 %); genau ein Fund je Boss (`equipment_boss_drop`); der Endboss eines Levels lässt zusätzlich eine Waffe der Klasse fallen, mindestens blau.
+- **Gegenstandsstufe:** `equipment_item_level` = 1 + 4 je Kampagnen-Level + 1 je 7,5 Minuten des Laufs.
+- **Waffe im Auto-Hit:** Der Waffenwert `weapon_pct` geht in `weapon_damage_mult` (`talent_equipment_apply`) und damit in den Schaden jedes Auto-Hits.
+- **Dauerhaft:** Angelegtes und Rucksack liegen je Spielstand und Klasse in `firstgame_slot<N>_gear_<klasse>.json` (`equipment_save`, `equipment_load`, `equipment_snapshot`; Datei `savegame_gear_file`, als JSON-Text, weil eine INI die Daten nicht fasst). Geschrieben mit dem Spielstand (`savegame_write`, `savegame_flush`), geladen in `equipment_reset_run`; `savegame_delete` löscht die Dateien mit. Testkopien, Testmodus und Review speichern nichts (`equipment_persistent`).
+
 ## Abhängigkeiten
-[[Talente]] (gemeinsamer Bildschirm, `talent_equipment_apply`) · [[Bosse]] (garantierte Drops) · [[Gegner & Spawns]] (0,3 %) · [[Licht, Wetter & Effekte]] · [[Charaktergrafik]]
+[[Talente]] (gemeinsamer Bildschirm, `talent_equipment_apply`) · [[Bosse]] (ein Fund je Boss) · [[Gegner & Spawns]] (0,06 %) · [[Spielstände & Titelmenü]] (Speicherort) · [[Level & Welten]] (Kampagnen-Level) · [[Licht, Wetter & Effekte]] · [[Charaktergrafik]]
 
 ## Bekannte Probleme
 - Seit 26.11. abends ist nur die Waffe an der Figur sichtbar; Rüstung wirkt nur über Werte (`EQUIPMENT_ARMOR_VISIBLE` false, [[Charaktergrafik]]). Vorher war Ausrüstung sichtbar (Figur + Layer; seit 25.11. Pixeldichte 1:1 und Helme als Kopf-Komposit). Grenzen siehe [[Charaktergrafik]].
-- Drop-Raten und Werte sind neue, ungetestete Designwerte.
+- Drop-Raten, Seltenheitsgewichte und Wertfaktoren sind erste, ungetestete Werte (Balancing K4).
+- Im echten Spiel nicht gesichtet: Speichern und Laden der Ausrüstung ist über die Suite `feature` in einer Testkopie geprüft (Hin- und Rückweg), nicht mit einem echten Spielstand.

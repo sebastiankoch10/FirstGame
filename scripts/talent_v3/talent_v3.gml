@@ -25,10 +25,13 @@ function tv3_state() {
 /// the field as a small grid that starts at the hero: a path (requirements inside the area) runs outwards in one row,
 /// parallel paths take the next rows; spacing shrinks with the number of nodes, so every orb stays inside the field.
 function tv3_nodes(_L) {
+    // the layout of a class is fixed for a field size: built once and kept (the field asks for it many times per frame)
+    var ckey=talent_class_key()+":"+string(_L.fx)+":"+string(_L.fy)+":"+string(_L.fw)+":"+string(_L.fh);
+    if(variable_global_exists("tv3_layout") && global.tv3_layout.key==ckey)return global.tv3_layout.list;
     var defs=talent_definitions(),list=[];
-    for(var i=0;i<array_length(defs);i++)if(talent_applies(defs[i]))array_push(list,{id:defs[i].id,d:defs[i],big:variable_struct_exists(defs[i],"big")});
+    for(var i=0;i<array_length(defs);i++)if(talent_applies(defs[i]))array_push(list,{id:defs[i].id,d:defs[i],big:variable_struct_exists(defs[i],"big"),mid:variable_struct_exists(defs[i],"mid")});
     var cx=_L.fx+_L.fw/2,cy=_L.fy+_L.fh/2,areas=["fight","magic","move","survive"],dirs=[[-1,-1],[1,-1],[-1,1],[1,1]];
-    var qw=_L.fw/2-70,qh=_L.fh/2-58;
+    var qw=_L.fw/2-70,qh=_L.fh/2-76; // the corners keep room for the area labels
     for(var a=0;a<4;a++) {
         var nodes=[];for(var i=0;i<array_length(list);i++)if(talent_area(list[i].id)==areas[a])array_push(nodes,list[i]);
         var lanes=0,maxdep=0,taken=[];
@@ -39,7 +42,7 @@ function tv3_nodes(_L) {
             lanes=max(lanes,lane+1);maxdep=max(maxdep,dep);
             array_push(taken,string(lane)+":"+string(dep));
             n.depth=dep;n.lane=lane;n.area=areas[a];
-            n.r=n.big ? 20 : 9; // two sizes only: large nodes change the auto hit, small ones are plain values
+            n.r=n.big ? 18 : (n.mid ? 12 : 8); // large: auto-hit stages; medium: a mechanic of its own; small: plain values
         }
         var colw=min(132,qw/(maxdep+1)),rowh=min(84,qh/max(1,lanes)); // wider since the field spans the whole area
         for(var i=0;i<array_length(nodes);i++) {
@@ -48,6 +51,7 @@ function tv3_nodes(_L) {
             n.y=round(cy+dirs[a][1]*(26+(n.lane+.5)*rowh));
         }
     }
+    global.tv3_layout={key:ckey,list:list};
     return list;
 }
 function talent_node_pos(_L,_d) {var n=tv3_nodes(_L);for(var i=0;i<array_length(n);i++)if(n[i].id==_d.id)return {x:n[i].x,y:n[i].y};return {x:-9999,y:-9999};}
@@ -108,7 +112,7 @@ function talent_map_step(_T,_mx,_my) {
         return;
     }
     // a large node with all its ranks opens the element ring with this further click
-    if(n.big && talent_big_reached(n.id)){S.radial=n.id;S.el=-1;S.confirm=-1;fg_sfx("ui_click");return;}
+    if(n.big && talent_big_reached(n.id) && !variable_struct_exists(n.d,"no_element")){S.radial=n.id;S.el=-1;S.confirm=-1;fg_sfx("ui_click");return;}
     var block=talent_block_reason(n.id);
     if(block=="" && talent_invest(n.id))fg_sfx("spell_upgrade");else {tv3_note(block);fg_sfx("ui_back");}
 }
@@ -135,10 +139,11 @@ function talent_map_draw(_T) {
     for(var i=0;i<array_length(nodes);i++) {
         var n=nodes[i],st=tv3_node_state(n),focus=S.focus==n.id || S.sel==n.id,col=n.big && talent_big_active(n.id)>=0 ? element_color(talent_big_active(n.id),1) : c_white;
         if(n.big){draw_set_color(st>=1 ? mv3_col("gold") : make_color_rgb(70,72,84));draw_circle(n.x,n.y,n.r+5,true);draw_circle(n.x,n.y,n.r+4,true);}
+        else if(n.mid){draw_set_color(st>=1 ? mv3_col("gold_light") : make_color_rgb(96,98,112));draw_circle(n.x,n.y,n.r+3,true);} // medium node: one thin ring
         mv3_orb(n.x,n.y,n.r,st,col,n.big ? tv3_icon(n.d) : -1,focus,tv3_icon_frame(n.d));
         var rk=talent_rank(n.id),py=n.y+n.r+(n.big ? 11 : 6);
         if(n.d.max>1)for(var p=0;p<n.d.max;p++){draw_set_color(p<rk ? mv3_col("gold_light") : make_color_rgb(70,72,84));draw_circle(n.x-(n.d.max-1)*4+p*8,py,n.big ? 3 : 2,false);}
-        if(n.big)mv3_text(n.x,py+(n.d.max>1 ? 6 : -4),"Hit "+string(n.d.hits[0])+"-"+string(n.d.hits[array_length(n.d.hits)-1]),st>=1 ? mv3_col("gold_light") : make_color_rgb(120,122,134),.7,fa_center);
+        if(n.big)mv3_text(n.x,py+(n.d.max>1 ? 6 : -4),(variable_struct_exists(n.d,"label") ? n.d.label : "Hit "+string(n.d.hits[0])+"-"+string(n.d.hits[array_length(n.d.hits)-1])),st>=1 ? mv3_col("gold_light") : make_color_rgb(120,122,134),.7,fa_center);
     }
     if(S.radial!="") {
         var n=tv3_find(L,S.radial);

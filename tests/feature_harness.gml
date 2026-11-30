@@ -166,12 +166,29 @@ function ft_controller_tick() {
             var weapon=equipment_generate("weapon",1,3);equipment_receive(weapon);apply_passives(pl);
             ft_check(abs(pl.weapon_damage_mult-(1+weapon.stats.weapon_pct))<.0001,"weapon item raises the class weapon multiplier");
             var drops0=array_length(global.equipment_drops);
+            // finds are rare and strong since 30.11.2026: one item per boss, rarity by campaign level
             equipment_boss_drop({x:pl.x+400,y:pl.y,boss_data:{main:true}});
-            ft_check(array_length(global.equipment_drops)==drops0+2,"main boss drops two items");
-            var best=0;for(var i=drops0;i<array_length(global.equipment_drops);i++)best=max(best,global.equipment_drops[i].item.rarity);
-            ft_check(best>=2,"main boss drop contains at least a rare item");
+            ft_check(array_length(global.equipment_drops)==drops0+1,"main boss drops one item");
             equipment_boss_drop({x:pl.x+400,y:pl.y,boss_data:{main:false}});
-            ft_check(array_length(global.equipment_drops)==drops0+3,"miniboss drops one item");
+            ft_check(array_length(global.equipment_drops)==drops0+2,"miniboss drops one item");
+            equipment_boss_drop({x:pl.x+400,y:pl.y,boss_data:{main:true},dwp_final:true});
+            var endw=global.equipment_drops[array_length(global.equipment_drops)-1].item;
+            ft_check(array_length(global.equipment_drops)==drops0+4 && endw.slot=="weapon" && endw.rarity>=1,"the end boss of a level leaves an extra weapon, at least blue");
+            array_resize(global.equipment_drops,drops0+2);
+            var lvl_keep=global.selected_level,white=true,high=0,il0=0,il8=0;
+            global.selected_level=0;repeat(60)if(equipment_roll_rarity(0)!=0)white=false;il0=equipment_item_level();
+            global.selected_level=8;repeat(200)high=max(high,equipment_roll_rarity(0));il8=equipment_item_level();
+            global.selected_level=lvl_keep;
+            ft_check(white && high>=2 && il8==il0+8*equipment_config().ilvl_per_level,"the first level gives white finds only, late levels yellow and legendary ones; the item level rises with the level");
+            var weak=equipment_generate("weapon",0,1),strong=equipment_generate("weapon",3,33);
+            ft_check(strong.stats.weapon_pct>weak.stats.weapon_pct*3 && equipment_rarity_name(3)=="Legendaer" && equipment_config().enemy_drop_chance<.001,"a late legendary weapon is several times as strong as an early white one; normal enemies drop very rarely");
+            // gear stays in the save game per class (file of the test copy)
+            global.talent_persist_override=true;file_delete(savegame_gear_file());global.equipment_saved="";
+            var bag_n=array_length(global.equipment_backpack),chest_name=global.equipment.chest.name,weapon_val=global.equipment.weapon.stats.weapon_pct;
+            ft_check(equipment_save() && !equipment_save(),"gear is written when it changed, not again when it did not");
+            equipment_reset_run();
+            ft_check(is_struct(global.equipment.chest) && global.equipment.chest.name==chest_name && is_struct(global.equipment.weapon) && abs(global.equipment.weapon.stats.weapon_pct-weapon_val)<.0001 && array_length(global.equipment_backpack)==bag_n && bag_n>=1,"gear and backpack come back from the save game at the start of a run (chest "+string(is_struct(global.equipment.chest) ? global.equipment.chest.name : "-")+" / "+chest_name+", weapon "+string_format(is_struct(global.equipment.weapon) ? global.equipment.weapon.stats.weapon_pct : -1,0,9)+" / "+string_format(weapon_val,0,9)+", bag "+string(array_length(global.equipment_backpack))+" / "+string(bag_n)+")");
+            file_delete(savegame_gear_file());global.talent_persist_override=false;global.equipment_saved="";
             var feet=equipment_generate("feet",1,2);equipment_drop(pl.x+10,pl.y,feet);
             global.ft_drop_count=array_length(global.equipment_drops);
             global.ft_stage=4;global.ft_frame=0;break;
@@ -242,9 +259,18 @@ function ft_controller_tick() {
                 global.ft_mx=p.x;global.ft_my=p.y;global.ft_before=talent_rank("g_scav");
                 // every node of the class lies inside the field (no dragging any more)
                 var nodes=tv3_nodes(L),inside=true;for(var k=0;k<array_length(nodes);k++)if(nodes[k].x<L.fx+8 || nodes[k].x>L.fx+L.fw-8 || nodes[k].y<L.fy+8 || nodes[k].y>L.fy+L.fh-8)inside=false;
-                var bigs=0,sizes_ok=true;for(var k=0;k<array_length(nodes);k++){if(nodes[k].big){bigs++;if(nodes[k].r<18)sizes_ok=false;}else if(nodes[k].r>10 || variable_struct_exists(nodes[k].d.fx,"weapon_hit"))sizes_ok=false;}
-                ft_check(bigs==2 && sizes_ok,"two large nodes (auto hits), every other node is a small value node");
-                ft_check(inside && array_length(nodes)>=14,"all "+string(array_length(nodes))+" talent orbs lie inside the field");
+                // tree for three acts (30.11.2026): large nodes are auto-hit stages, medium nodes a mechanic, small ones values
+                var bigs=0,mids=0,points=0,sizes_ok=true,apart=true;
+                for(var k=0;k<array_length(nodes);k++) {
+                    var nk=nodes[k];points+=nk.d.max;
+                    if(nk.big){bigs++;if(nk.r<16 || !(variable_struct_exists(nk.d.fx,"weapon_hit") || variable_struct_exists(nk.d.fx,"weapon_flow") || variable_struct_exists(nk.d.fx,"hit_pct")))sizes_ok=false;}
+                    else if(nk.mid){mids++;if(nk.r<=9 || nk.r>=16 || nk.d.max!=1)sizes_ok=false;}
+                    else if(nk.r>10 || variable_struct_exists(nk.d.fx,"weapon_hit"))sizes_ok=false;
+                    for(var j=0;j<k;j++)if(point_distance(nk.x,nk.y,nodes[j].x,nodes[j].y)<nk.r+nodes[j].r+2)apart=false;
+                }
+                ft_check(bigs==4 && mids==4 && sizes_ok,"four large nodes (auto-hit stages), four medium nodes (one rank, a mechanic), the rest small value nodes");
+                ft_check(points>=120 && points<=170,"the tree of a class holds clearly more than a save game earns ("+string(points)+" points for about 75)");
+                ft_check(inside && apart && array_length(nodes)>=45,"all "+string(array_length(nodes))+" talent orbs lie inside the field and do not overlap");
             }
             // order 29.11.2026 (review picture 1): a left click learns at once, a right click takes the rank back, no button
             if(global.ft_frame==6)global.ft_mouse_press=mb_left;
@@ -353,6 +379,33 @@ function ft_controller_tick() {
             if(f==63){ft_check(!global.talent_menu_active,"screen closed after the inventory checks");global.ft_stage=8;global.ft_frame=0;}
             break;
         case 8: // class mechanics with talents
+            if(global.ft_frame==1) {
+                // values and mechanics of the nodes of acts 2 and 3
+                var kr=json_stringify(global.talent_ranks),kc=pl.crit_chance,sp=global.active_spells;global.active_spells=[];
+                apply_passives(pl);var wm0=pl.weapon_damage_mult,cd0=pl.crit_damage;pl.crit_chance=0;
+                var d8=ft_spawn_dummy(pl.x+300,pl.y),h8=d8.hp;
+                apply_attack_damage(d8,100,pl,101);var plain_spell=h8-d8.hp;h8=d8.hp;
+                global.talent_ranks[$ "g_spell"]=3;global.talent_ranks[$ "g_arms"]=3;global.talent_ranks[$ "g_exec"]=1;global.talent_ranks[$ "g_critd"]=2;talent_rebuild_cache();apply_passives(pl);pl.crit_chance=0;
+                apply_attack_damage(d8,100,pl,101);var with_spell=h8-d8.hp;h8=d8.hp;
+                ft_check(abs(with_spell-plain_spell-12)<=1,"Zauberkraft rank 3: spells deal 12 % more damage ("+string(plain_spell)+" -> "+string(with_spell)+")");
+                apply_attack_damage(d8,100,pl,0);ft_check(h8-d8.hp==100,"a weapon hit takes no spell bonus");
+                d8.hp=d8.max_hp*.2;h8=d8.hp;apply_attack_damage(d8,100,pl,0);
+                ft_check(h8-d8.hp==125,"Hinrichtung: +25 % against a normal enemy below 30 % life ("+string(h8-d8.hp)+")");
+                ft_check(abs(pl.weapon_damage_mult-wm0-.12)<.0001 && abs(pl.crit_damage-cd0-.16)<.0001,"Waffenkunde raises every auto hit, Toedliche Praezision the critical damage");
+                instance_destroy(d8);global.active_spells=sp;
+                // Windschritt: pace after a dodge roll
+                global.talent_ranks[$ "g_rush"]=1;talent_rebuild_cache();pl.rush_time=0;apply_passives(pl);var ms0=pl.moveSpeed;
+                pl.rush_time=2;apply_passives(pl);
+                ft_check(abs(pl.moveSpeed-ms0*1.25)<.0001,"Windschritt: +25 % pace while the two seconds after a roll run");
+                pl.rush_time=0;
+                // Ueberlebenswille: one lethal hit per run leaves 1 life, then a short time without damage
+                global.talent_ranks[$ "g_last"]=1;talent_rebuild_cache();pl.last_stand_used=false;pl.guard_time=0;pl.dodge_timer=0;
+                var took=player_receive_damage(pl,99999,"all");
+                ft_check(took && pl.hp==1 && !global.game_over && pl.guard_time>0 && !player_receive_damage(pl,99999,"all"),"Ueberlebenswille: a lethal hit leaves 1 life and a moment without damage");
+                ft_check(pl.last_stand_used && talent_big_block_reason(talent_class_key()=="Mage" ? "m_form2" : (talent_class_key()=="Ranger" ? "r_form2" : (talent_class_key()=="Samurai" ? "k_form2" : "s_form2")),0)!="","the save works once per run; a placeholder stage takes no elemental version");
+                pl.guard_time=0;pl.last_stand_used=false;pl.hp=pl.max_hp;pl.crit_chance=kc;
+                global.talent_ranks=json_parse(kr);talent_rebuild_cache();apply_passives(pl);
+            }
             ft_clear();
             { // auto-hit sequence of the large nodes (order 29.11.2026, second version)
                 var pre=cls=="Mage" ? "m" : (cls=="Ranger" ? "r" : (cls=="Samurai" ? "k" : "s")),core=pre+"_core",flow=pre+"_flow",keep8=json_stringify(global.talent_ranks),seq="";

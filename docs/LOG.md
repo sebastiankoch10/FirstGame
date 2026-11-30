@@ -4,6 +4,11 @@ updated: 2026-11-30
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-11-30 · Claude · Ausrüstung neu und dauerhaft (K9), Talentbaum für drei Akte (K3)
+- Geändert: `equipment` (vier Seltenheiten nach Level, ein Fund je Boss, Waffe vom Endboss, Speichern je Spielstand und Klasse), `savegame` (Ausrüstungsdatei), `talents` (`talent_definitions_more`: 49–50 Knoten je Klasse, mittlere Knoten, Platzhalter-Stufen), `talent_v3` (drei Größen, Raster zwischengespeichert), `spell`, `gameplay`, `gameplay_polish` (Haken der neuen Werte und Mechaniken), `title_menu`, `boss_test_mode`, `tests/feature_harness.gml`.
+- Tests: docs, anchors, static PASS; Feature 980, Level 48, Regression 820 (Absturzcode beim Beenden nach vollständigem Ergebnis, als PASS gewertet), Klassen 151, Boss 199, Review 23, Visual 30 PASS; Welt 100 PASS in der Wiederholung (erster Lauf FAIL an der Zeitmessung des Weltverlaufs, 4,4 ms statt unter 4 ms, kurz vor einem Bluescreen des Rechners).
+- Doku: Ausrüstung, Talente, Spielstände & Titelmenü, Progression & Builds, Leitbild, Roadmap (K3, K9, K12), Boss-Design B2, DECISIONS. Kein Push.
+
 ### 2026-11-30 · Claude · Kampagnen-Gerüst: neun Level in drei Akten (K2)
 - Geändert: `level_worlds` (`campaign_config`, `level_forest_base`, `level_definitions` baut neun Level, `campaign_unlocked` / `campaign_level_cleared` / `campaign_next_available`; `level_select_preview_draw` entfernt), `savegame` (Feld `cleared`, Erfahrungsfaktor je Level, engeres Abschlussbild), `title_menu` (Levelwahl als drei Akte), `gameplay` („Naechstes Level“ am Endbildschirm, gesperrte Level), Harnesses `level`, `world`, `native_mc`.
 - Tests: Level 48, Welt 100 PASS (Welt im ersten Lauf FAIL: Zeitmessung 4,3 ms statt unter 4 ms, in der Wiederholung PASS). Übrige Suiten für diesen Schritt NOT RUN, laufen mit dem nächsten Schritt.

@@ -20,15 +20,15 @@
     "c": {
       "failures": [],
       "metrics": {
-        "attack_after_frames": 2.0,
-        "archived_start": true
+        "archived_start": true,
+        "attack_after_frames": 2.0
       },
       "phase": "c",
       "passed": true,
       "checks": 9.0
     }
   },
-  "evidence": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\review-e2e\\20261130-204407",
+  "evidence": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\review-e2e\\20261130-223019",
   "captures": [
     "a0-main-menu.png",
     "a1-review-center.png",
