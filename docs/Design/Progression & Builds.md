@@ -55,16 +55,25 @@ Antworten auf die Fragen zum Gesamtplan ([[Roadmap & Vertical Slice]], „Offene
 - Einige Versuche je Level sind gewollt, langweilig darf es nicht werden. Spieldauer und Versuchszahl genau: offen. Beobachtung des Nutzers: Der Weg bis zu den Bossen wirkt eventuell etwas lang.
 - Jeder Lauf soll sich wie ein Roguelike neu anfühlen (zufällige Angebote, neues Spielgefühl). Heute prägen die Angebote einen Lauf noch zu wenig, und drei Plätze geben wenig Abwechslung (Lesart des Agenten); das gehört zur Überarbeitung der Fähigkeiten durch den Nutzer.
 - **Stufe im Lauf:** In Akt 1, Level 1 erreicht ein Lauf bis Minute 30 etwa Stufe 60–90 (heute rund 50). Einzelne Läufe dürfen durch Glück, gute Wahl oder starke Ausrüstung deutlich höher skalieren. Präzisiert „Level-ups weniger und größer“ vom 28.11.
-- **Schadensanteil:** Auto-Hits bleiben interessant, machen aber nur etwa 30–40 % des Schadens; den Großteil machen die Zauber (Messung 30.11.: 57–81 % Auto-Hits, `QA/data/career-2026-11-30/`).
+- **Schadensanteil:** Auto-Hits bleiben interessant, machen aber nur etwa 30–40 % des Schadens; den Großteil machen die Zauber (Messung 30.11.: 57–81 % Auto-Hits, `QA/data/career-2026-11-30/`). Die Zauber sind das Besondere jedes Laufs (Roguelike). Auto-Hits werden über große Knoten und Ausrüstung trotzdem stärker; weil die Gegner späterer Level mehr Leben haben, bleibt ihr Anteil dabei bei 30–40 %.
+- **Schwierigkeit je Level:** spürbar schwerer; Talente und Ausrüstung aus den Läufen davor gleichen das großteils aus. Über alle Level entsteht eine Kurve, in der man stetig stärker wird, ohne am Anfang übermächtig zu sein.
+- **Mehr Plätze oder mehr Auswahl** gegen zu wenig Abwechslung: vielleicht später, nicht jetzt.
+- **Vollständiger Build, „Haki“-Stufe (Nutzer 30.11., erster Versuch):** Sind alle sechs Fähigkeiten auf Stufe 9, erscheint weiter die Karte „Build vollständig“; sie baut eine Fähigkeit zur Machtstufe aus. Jede Fähigkeit, gleich welche und welches Element, bekommt dann dasselbe sichtbare Zeichen (wie eine Aura), damit man auf einen Blick erkennt: voll ausgebaut und deutlich stärker. Werte und Bild: erste Designwerte des Agenten.
 
 **Fortschritt zwischen den Läufen**
 - Elementarpartikel sind Erfahrung im Lauf und zugleich die Währung des Spielstands. Gutgeschrieben wird erst am Ende des Laufs. Sieg, Tod und Abbruch (Menü oder Alt+F4, etwa in Minute 15) zählen gleich: Alles Gesammelte kommt an, nichts ist umsonst.
 - **Abschlussszene** (Vorbild Vampire Survivors): Die gesammelten Partikel fliegen sichtbar in die Kristalle der Elemente, die sich füllen. Daraus wird Erfahrung des Spielstands; je Stufe des Spielstands gibt es einen Talentpunkt.
 - Akt 1, Level 1 bringt nur wenige Talentpunkte.
-- Talente verteilt man zwischen den Läufen im Hauptmenü (Kollision 1 unten).
+- Talente verteilt man nur zwischen den Läufen im Titelmenü. Im Lauf zeigt der Reiter Talente den Baum nur als Übersicht; sichtbar ist, dass man dort nicht skillen kann.
+- Abbruch (Alt+F4 oder zurück ins Titelmenü) zählt wie ein Tod: Alles Gesammelte wird mitgenommen.
 
 **Talentbaum**
 - Etwa zehnmal so groß wie heute, in der Komplexität wie Path of Exile 2: Man skillt nie den ganzen Baum. Zuerst für drei Akte, erweiterbar für Akt 4 und 5. Grundlage für den Zuschnitt sind die Bot-Messungen (Punkte je Lauf, Kaufreihenfolge).
+- **Aufbau (Nutzer 30.11., stark nach Path of Exile 2):**
+  - **Kleine Knoten** geben nur Werte (mehr Leben, mehr Angriffskraft …). Wege verzweigen sich und zwingen zur Wahl, z. B. links Angriffstempo, rechts Schaden.
+  - **Mittlere Knoten** bringen besondere Fähigkeiten (eigene Mechanik, etwa einmal je Lauf einen tödlichen Treffer überleben).
+  - **Große Knoten** sind immer Auto-Hit-basiert: neue Hit-Stufen und -Formen. Es gibt keine dritte Art großer Knoten. Je Akt kommen weitere große Knoten dazu (Zahl offen, Maßstab Path of Exile und die Skalierung über alle Level).
+  - **Elemente** verstärken alles: Mit genug Elementarpartikeln skillt man z. B. die Feuerversion einer Attacke, die sie weiter stärkt.
 
 **Ausrüstung**
 - Seltenheiten wie in Path of Exile: Weiß (gewöhnlich), Blau, Gelb, Legendär (ersetzt Gewöhnlich, Magisch, Selten, Episch). Am Anfang fast nur Weiß, höhere Seltenheit erst in späteren Leveln.
@@ -79,8 +88,8 @@ Antworten auf die Fragen zum Gesamtplan ([[Roadmap & Vertical Slice]], „Offene
 **Spielstände:** automatisches Speichern wie in modernen Spielen, ohne Speichern-Knopf; auch Alt+F4 verliert nichts. Mehrere Spielstände (1, 2, 3), damit der Nutzer selbst testen kann.
 
 **Kollisionen mit älteren Festlegungen (vom Agenten gemeldet)**
-1. **Offen:** Talentpunkte kamen bisher im Lauf aus Stufen (ab Stufe 4 alle 4 Stufen) und von Hauptbossen und werden im Pausenmenü verteilt (Reiter Talente, Taste T, „Talentpunkte zum Testen“ im Reiter Optionen). Neu entstehen sie am Lauf-Ende und werden im Hauptmenü verteilt. Vorschlag des Agenten: Der Reiter Talente zeigt im Lauf den Baum nur an.
-2. **Offen:** „Große Stärkesprünge sind die Auto-Hit-Stufen der großen Knoten“ (30.11. morgens) gegen „Auto-Hits nur 30–40 % des Schadens“ (abends). Vorschlag: Große Knoten bleiben die qualitativen Sprünge (neue Hit-Formen, Elemente); den Schadensanteil tragen die Zauber.
+1. **Entschieden (Nutzer 30.11.):** Talente nur im Titelmenü; der Reiter Talente im Lauf ist eine Übersicht ohne Skillen.
+2. **Entschieden (Nutzer 30.11.):** Kein Widerspruch: Große Knoten bringen weiter neue Auto-Hit-Stufen; die Auto-Hits machen trotzdem nur 30–40 % des Schadens.
 3. Entschieden: Auto-Hits laufen im Sprung nicht mehr weiter ([[Kampf & Begegnungen]] 2, [[Klassen]] 2).
 4. Entschieden: Die Seltenheiten heißen wie oben; heute fallen Gegenstände ab Minute 0 häufig (normale Gegner 0,3 %), das wird seltener.
 

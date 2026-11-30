@@ -29,6 +29,15 @@ Einzelheiten und gemeldete Kollisionen: [[Progression & Builds]] „Gesamtplan�
 - **2026-11-30 · Aufräumen:** alte Hexen-Sprites löschen; alte Berichte durchgehen und aufräumen; abgeschaltete Fähigkeiten bleiben abgeschaltet; ArtPack-Geschosse höchstens Platzhalter. Hauptmenü darf im Stil des Spiels neu werden.
 - **2026-11-30 · Arbeitsweise:** Kollidiert eine Vorgabe mit älterem Design, meldet der Agent das und lässt den Nutzer entscheiden; danach wird aufgeräumt. Das Projekt soll immer aufgeräumt bleiben (AGENTS.md). Lieferungen von Codex organisiert der Nutzer, der Agent fragt nicht danach.
 
+## Antworten auf die Kollisionen und Restfragen (Nutzer, 30.11.2026 spät)
+- **2026-11-30 · Talente nur im Titelmenü;** der Reiter Talente im Lauf ist eine Übersicht ohne Skillen.
+- **2026-11-30 · Große Knoten bringen weiter neue Auto-Hit-Stufen;** Auto-Hits machen trotzdem nur 30–40 % des Schadens, Zauber sind das Besondere des Laufs. Keine dritte Art großer Knoten; besondere Mechaniken sind mittlere Knoten; kleine Knoten nur Werte, Wege mit Wahl wie in Path of Exile 2; Elemente verstärken alles.
+- **2026-11-30 · Abbruch (Alt+F4, Titelmenü) zählt wie Tod;** alles Gesammelte wird mitgenommen.
+- **2026-11-30 · Schwierigkeit je Level spürbar,** durch Wachstum großteils ausgeglichen; stetige Kurve, nicht früh übermächtig.
+- **2026-11-30 · Haki-Stufe:** Die Karte „Build vollständig“ baut eine Fähigkeit zur Machtstufe aus, mit einem gemeinsamen sichtbaren Zeichen für alle Fähigkeiten (erster Versuch; Werte und Bild: Agent).
+- **2026-11-30 · Vorspann bzw. Ladebildschirm beim Spielstart** gegen langsamen Start und Ruckeln beim ersten Lauf.
+- **2026-11-30 · Auftrag:** alles Anstehende umsetzen (Roadmap K7–K11, dazu Haki und Vorspann), Balancing danach.
+
 ## Testwerkzeuge (Nutzer, 30.11.2026)
 - **2026-11-30 · Absturzcode 0xC0000005 beim Beenden gilt als PASS mit Hinweis,** wenn das Ergebnis vollständig ist und keine Prüfung fehlschlägt (Nutzer; ersetzt „Suite wiederholen“). Jeder andere Ausgangscode bleibt FAIL. Umsetzung: `exit_verdict` in `tests/tools/test_copy.py`.
 - **2026-11-30 · Eine Liste je Sache (Nutzer: nicht doppelt pflegen).** Testordner und Aufbewahrung stehen nur in `tests/tools/qa.py`, Eingabe-Ersetzung und Vorspann der Testkopien nur in `tests/tools/test_copy.py` (Agent: Ort und Aufteilung).

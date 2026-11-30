@@ -241,9 +241,9 @@ Vorgaben in [[Leitbild]] („Kampagne als Spielstand“, „Eingabegeräte“) u
 | K5 | Auswertung je Level: Schaden je Fähigkeit, starke und schwache, Kombinationen | **PAUSIERT** 30.11. (Bot-Balancing, fällt aus K4 ab) |
 | K6 | Gamepad: automatisch erkannt, gleichzeitig mit Maus und Tastatur, Spiel und Menüs | **TESTED** 30.11. mit einem simulierten Pad (Feature-Suite); mit einem echten Pad nicht geprüft. Belegung in [[UI, HUD & Menüs]] |
 | K7 | Aufräumen: alte Berichte im Projektordner ins Archiv (Verweise anpassen), Designkanon auf Widersprüche durchgehen, alte Hexen-Sprites löschen, Icons immer Variante 1 | PLANNED (Nutzer 30.11.) |
-| K8 | Spielstände und Lauf-Ende: Speicherplätze 1–3 mit automatischem Speichern; Abschlussszene (Partikel fliegen in die Kristalle), Erfahrung des Spielstands, Talentpunkte daraus; Abbruch wie Tod; Talente im Hauptmenü; Hauptmenü im Stil des Spiels | PLANNED (Nutzer 30.11.) |
+| K8 | Spielstände und Lauf-Ende: Speicherplätze 1–3 mit automatischem Speichern; Abschlussszene (Partikel fliegen in die Kristalle), Erfahrung des Spielstands, Talentpunkte daraus; Abbruch wie Tod; Talente im Titelmenü, im Lauf nur Übersicht; Hauptmenü im Stil des Spiels; Vorspann bzw. Ladebildschirm beim Start | PLANNED (Nutzer 30.11.) |
 | K9 | Ausrüstung neu: Weiß, Blau, Gelb, Legendär; viel seltener und stärker, Seltenheit nach Level; Waffe sichtbar im Auto-Hit-Schaden; ein Waffenfund je Endboss | PLANNED (Nutzer 30.11.) |
-| K10 | Kampfregeln: kein Auto-Hit im Sprung; gegnerische Geschosse deutlich sichtbarer; Slash-Sprite für eigene Angriffe (Platzhalter bis zur Grafik von Codex); eigene Grundwerte je Klasse (Zahlen schlägt der Agent vor, der Nutzer bestätigt) | PLANNED (Nutzer 30.11.) |
+| K10 | Kampfregeln: kein Auto-Hit im Sprung; gegnerische Geschosse deutlich sichtbarer; Slash-Sprite für eigene Angriffe (Platzhalter bis zur Grafik von Codex); eigene Grundwerte je Klasse (erste Werte des Agenten); Haki-Stufe für den vollständigen Build | PLANNED (Nutzer 30.11.) |
 | K11 | Bosse: a) Übergang: jeder Hauptboss zieht je Lauf zufällig 3/6/9 seiner neun Fähigkeiten; b) Drachen-Ablauf mit `boss_encounters_v2` zusammenlegen | PLANNED (Nutzer 30.11.) |
 
 ### Offene Fragen
@@ -253,18 +253,15 @@ Vorgaben in [[Leitbild]] („Kampagne als Spielstand“, „Eingabegeräte“) u
 **Zum Gesamtplan**
 - **Spieldauer und Versuche je Level:** Richtung steht („einige Versuche, nicht langweilig“), Zahlen offen.
 - **Schwierigkeit je Level:** Wie viel schwerer ist jedes nächste Level, wie viel leichter ein früheres mit späterer Stärke? (Qualitativ im Leitbild, Zahlen offen.)
-- **Kollision 1:** Talente nur im Hauptmenü verteilen: Soll der Reiter Talente im Lauf den Baum nur anzeigen (Vorschlag)?
-- **Kollision 2:** Große Knoten als große Stärkesprünge gegen Auto-Hits nur 30–40 % des Schadens: Bleiben die großen Knoten die qualitativen Sprünge und tragen die Zauber den Schaden (Vorschlag)?
-- **„Mit drei zu wenig“:** Lesart des Agenten: drei aktive und drei passive Plätze geben zu wenig Abwechslung je Lauf. Mehr Plätze, mehr Auswahl im Angebot oder stärkere einzelne Angebote?
-- **Lauf nach Alt+F4:** Lesart: Der Lauf gilt als beendet (wie Tod), der Spielstand ist gespeichert. Oder soll man den Lauf fortsetzen können?
-- **Dritte Art großer Knoten:** Gemeint war ein großer Knoten, der weder Auto-Hit noch Element ist, sondern eine eigene Mechanik bringt (Beispiel bis 29.11.: „Überlebenswille“, einmal je Lauf tödlichen Schaden überleben). Soll es solche Knoten geben?
-- **Weitere große Knoten je Klasse:** Gemeint war nicht die Zahl der Klassen, sondern wie viele große Knoten jede Klasse über die drei Akte bekommt (heute zwei).
+- **Mehr Plätze oder mehr Auswahl** gegen zu wenig Abwechslung: vielleicht später (Nutzer 30.11.).
+- **Zahl der großen Knoten je Klasse:** „mehr“, Maßstab Path of Exile und die Skalierung über alle Level; genaue Zahl offen.
+
+(Am 30.11. spät beantwortet: Talente nur im Titelmenü, im Lauf nur Übersicht; große Knoten bringen weiter Auto-Hit-Stufen bei 30–40 % Schadensanteil; Abbruch wie Tod; Schwierigkeit spürbar, durch Wachstum ausgeglichen; keine dritte Art großer Knoten, besondere Mechaniken sind mittlere Knoten; Karte „Build vollständig“ wird die Haki-Stufe; Vorspann beim Spielstart. Einzelheiten: [[Progression & Builds]] „Gesamtplan“.)
 
 **Weitere**
-- **Karte „Build vollständig“:** Gemeint ist die Level-up-Karte, die erscheint, wenn alle sechs Fähigkeiten auf Stufe 9 sind (nicht die Weltkarte). Sie gibt heute nichts; soll sie etwas geben, etwa Heilung oder Erfahrung?
 - **Ausweichstufen** (Rückschritt mit Abwehr, Phasendash, Phasenlauf): Freischaltung, Reichweite, Wirkung der Abwehr. Bis dahin nur im ArtPack.
 - **Sichtbare Waffen und Waffenleuchten:** mit den alten Figuren entfallen; zurückholen braucht Griffpunkte je Bild bzw. eigene Waffengrafik.
-- **Beobachtungen im Spiel:** Gamepad mit echtem Pad; Wellen am Tempel; Ruckeln am Run-Start (wo, wann, welcher Bildschirm); wie weit der Nutzer selbst mit einem neuen Spielstand kommt (sinnvoll, sobald K8 Spielstände bringt).
+- **Beobachtungen im Spiel (testet der Nutzer später):** Gamepad mit echtem Pad; Wellen am Tempel; wie weit der Nutzer selbst mit einem neuen Spielstand kommt (sinnvoll, sobald K8 Spielstände bringt). Langsamer Start und Ruckeln beim Run-Start: Antwort ist der Vorspann bzw. Ladebildschirm (K8).
 - **Ruht bis später (Nutzer):** Musik (Bossmusik, Titelmusik, Abhören, Taktpunkt), Titelmenü und Level-up-Auswahl im neuen Stil.
 
 **Geklärt am 30.11. abends (Kurzfassung):** Icons: drei Entwürfe zur Wahl, bis dahin Variante 1. Alte Hexen-Sprites löschen. Abgeschaltete Fähigkeiten bleiben abgeschaltet. Alte Berichte aufräumen. Bossfähigkeiten je Lauf zufällig (Übergang). Sprung: Berührung weiter ohne Schaden, aber kein Auto-Hit im Sprung. ArtPack-Geschosse höchstens Platzhalter. Drachen-Ablauf zusammenlegen. Alle Bosse eigene Effekte wie der Drache, nach der Überarbeitung durch den Nutzer; Gegner, Bossattacken und Effekte entwirft der Nutzer. Bossfiguren größer, eigene Minibossfiguren, Drache bleibt umgefärbt. Samurai eigene Grundwerte und Bilder. Waffenfortschritt: ein Fund je Endboss. Hauptmenü darf im Stil des Spiels neu werden. Lieferungen von Codex organisiert der Nutzer selbst; dazu fragt der Agent nicht nach.
