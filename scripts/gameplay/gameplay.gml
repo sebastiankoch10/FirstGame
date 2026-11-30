@@ -288,6 +288,7 @@ function menu_activate(_choice) {
         global.selected_character=names[clamp(_choice,0,3)];
         menu_mode="levels"; menu_index=global.selected_level;
     } else if (menu_mode=="levels") {
+        if(!campaign_unlocked(clamp(_choice,0,level_count()-1))){fg_sfx("ui_back");title_note("Erst den Endboss von "+level_def(clamp(_choice,0,level_count()-1)-1).label+" besiegen");return;}
         global.selected_level=clamp(_choice,0,level_count()-1);
         pending_new_game=false;
         reset_round();
@@ -311,7 +312,7 @@ function menu_activate(_choice) {
     }
 }
 function round_menu_labels() {
-    if (global.game_over) return review_active() ? ["Szenario neu starten","Zurueck zum Review-Center"] : ["Neustart","Zurueck zum Hauptmenue"];
+    if (global.game_over) return review_active() ? ["Szenario neu starten","Zurueck zum Review-Center"] : (campaign_next_available() ? ["Naechstes Level","Neustart","Zurueck zum Hauptmenue"] : ["Neustart","Zurueck zum Hauptmenue"]);
     if (review_active() && !global.settings_active) return review_pause_labels();
     if (global.settings_active) return ["Vollbild: Ein/Aus","Gesamtlautstaerke","Musik","Effekte","Ton im Hintergrund abspielen","Effektqualitaet","Lichtblitze","Zurueck zur Runde","Zurueck zum Titelbildschirm"];
     return ["Weiter","Neues Spiel","Einstellungen","Zurueck zum Titelbildschirm","Beenden"]; // talents and equipment are tabs (scripts/pause_tabs)
@@ -336,6 +337,7 @@ function round_menu_activate(_choice) {
     } else if (action=="Einstellungen") pause_tab_set(PAUSE_TAB_OPTIONS); // settings are the options tab since 29.11.
     else if (string_pos("Talente",action)==1) pause_tab_set(PAUSE_TAB_TALENTS); // review list: jump to the talent tab
     else if (action=="Neustart" || action=="Neues Spiel") {fg_sfx("game_start"); instance_activate_all(); savegame_run_end("abort"); reset_round(); room_restart();}
+    else if (action=="Naechstes Level") {fg_sfx("game_start"); instance_activate_all(); global.selected_level=min(global.selected_level+1,level_count()-1); reset_round(); room_goto(level_room(global.selected_level));}
     else if(action=="Beenden") game_end();
     else round_end_to_title();
 }

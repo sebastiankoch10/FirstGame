@@ -235,7 +235,7 @@ Vorgaben in [[Leitbild]] („Kampagne als Spielstand“, „Eingabegeräte“) u
 | Schritt | Inhalt | Status |
 |---|---|---|
 | K1 | Bots auf den heutigen Stand, Spielstand-Simulation, Level 1 als Maßstab vermessen | **PAUSIERT** 30.11.: Werkzeuge fertig, Level 1 vermessen (Berichte und Befehle in `QA/data/career-2026-11-30/`, Befunde in [[Tests & QA]]) |
-| K2 | Kampagnen-Gerüst: neun Level als Daten (vorerst skalierte Kopien des Walds), Freischaltung durch den Endboss, dauerhafte Ausrüstung, Gegenstandsstufe je Level; je Akt drei Elemente, je Level höchstens zwei | PLANNED (Vorgaben 30.11. abends) |
+| K2 | Kampagnen-Gerüst: neun Level als Daten (vorerst skalierte Kopien des Walds), Freischaltung durch den Endboss, dauerhafte Ausrüstung, Gegenstandsstufe je Level; je Akt drei Elemente, je Level höchstens zwei | **TESTED** 30.11. (Suiten `level`, `world`); Faktoren sind erste Werte fürs Balancing. Ausrüstung im Spielstand und Gegenstandsstufe: K9 |
 | K3 | Talentbaum für drei Akte, deutlich größer und nie ganz skillbar (Path of Exile 2); Größe abgeleitet aus den Talentpunkten, die ein Spielstand über neun Level verdient: kleine Knoten weitergeführt, allgemeine Platzhalter für große Knoten (endgültige entwirft der Nutzer) | PLANNED (Vorgaben 30.11. abends; Kollisionen 1 und 2 vorher klären) |
 | K4 | Skalierung je Level einstellen: Spielstände über alle neun Level simulieren, nachstellen, wiederholen; Regel gegen Wegtanken bei Bossen. Ziele 30.11.: Auto-Hits 30–40 % des Schadens, Akt 1 Level 1 bis Minute 30 Stufe 60–90, alle Klassen etwa gleich schnell | **PAUSIERT** 30.11. (braucht K2, K3, K8, K9) |
 | K5 | Auswertung je Level: Schaden je Fähigkeit, starke und schwache, Kombinationen | **PAUSIERT** 30.11. (Bot-Balancing, fällt aus K4 ab) |

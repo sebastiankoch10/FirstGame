@@ -23,7 +23,7 @@ function savegame_file(_slot) {return "firstgame_slot"+string(_slot)+".ini";}
 function savegame_talent_file() {return "firstgame_slot"+string(savegame_state().slot)+"_talents.ini";}
 function savegame_element_file() {return "firstgame_slot"+string(savegame_state().slot)+"_elements.ini";}
 function savegame_blank(_slot) {
-    return {slot:_slot,xp:0,runs:0,seconds:0,bonus:0,legacy:0,created:"",last:"",dirty:false,timer:0,
+    return {slot:_slot,xp:0,runs:0,seconds:0,bonus:0,legacy:0,cleared:0,created:"",last:"",dirty:false,timer:0,
         run_open:false,run_xp:0,run_level:0,run_counts:false};
 }
 function savegame_state() {
@@ -44,12 +44,12 @@ function savegame_points_total() {var s=savegame_state();return savegame_level_o
 function savegame_stamp() {return date_datetime_string(date_current_datetime());}
 /// What the title shows for a slot without loading it: {exists, level, runs, seconds, last}.
 function savegame_peek(_slot) {
-    var out={exists:false,level:0,runs:0,seconds:0,last:""};
-    if(!savegame_persistent()){var s=savegame_state();if(s.slot==_slot && s.created!=""){out.exists=true;out.level=savegame_level_of(s.xp);out.runs=s.runs;out.seconds=s.seconds;out.last=s.last;}return out;}
+    var out={exists:false,level:0,runs:0,seconds:0,last:"",cleared:0};
+    if(!savegame_persistent()){var s=savegame_state();if(s.slot==_slot && s.created!=""){out.exists=true;out.level=savegame_level_of(s.xp);out.runs=s.runs;out.seconds=s.seconds;out.last=s.last;out.cleared=s.cleared;}return out;}
     if(!file_exists(savegame_file(_slot)))return out;
     ini_open(savegame_file(_slot));
     out.exists=true;out.level=savegame_level_of(ini_read_real("account","xp",0));out.runs=ini_read_real("account","runs",0);
-    out.seconds=ini_read_real("account","seconds",0);out.last=ini_read_string("account","last","");
+    out.seconds=ini_read_real("account","seconds",0);out.last=ini_read_string("account","last","");out.cleared=ini_read_real("account","cleared",0);
     ini_close();
     return out;
 }
@@ -59,7 +59,7 @@ function savegame_write() {
     s.last=savegame_stamp();if(s.created=="")s.created=s.last;
     ini_open(savegame_file(s.slot));
     ini_write_real("account","xp",s.xp);ini_write_real("account","runs",s.runs);ini_write_real("account","seconds",s.seconds);
-    ini_write_real("account","bonus",s.bonus);ini_write_real("account","legacy",s.legacy);ini_write_string("account","created",s.created);ini_write_string("account","last",s.last);
+    ini_write_real("account","bonus",s.bonus);ini_write_real("account","legacy",s.legacy);ini_write_real("account","cleared",s.cleared);ini_write_string("account","created",s.created);ini_write_string("account","last",s.last);
     ini_close();
     return true;
 }
@@ -78,7 +78,7 @@ function savegame_select(_slot) {
         } else {
             ini_open(savegame_file(s.slot));
             s.xp=ini_read_real("account","xp",0);s.runs=ini_read_real("account","runs",0);s.seconds=ini_read_real("account","seconds",0);
-            s.bonus=ini_read_real("account","bonus",0);s.legacy=ini_read_real("account","legacy",0);s.created=ini_read_string("account","created","");s.last=ini_read_string("account","last","");
+            s.bonus=ini_read_real("account","bonus",0);s.legacy=ini_read_real("account","legacy",0);s.cleared=ini_read_real("account","cleared",0);s.created=ini_read_string("account","created","");s.last=ini_read_string("account","last","");
             ini_close();
         }
     } else s.created=savegame_stamp();
@@ -109,7 +109,8 @@ function savegame_delete(_slot) {
 function savegame_xp_add(_xp) {
     if(_xp<=0 || spell_legacy() || dev_session_active())return;
     var s=savegame_state();if(!s.run_open)return;
-    s.xp+=_xp;s.run_xp+=_xp;s.dirty=true;
+    var gain=_xp*level_def().xp_mult; // later levels of the campaign give more experience (campaign_config)
+    s.xp+=gain;s.run_xp+=gain;s.dirty=true;
 }
 function savegame_step(_dt) {
     var s=savegame_state();if(!s.dirty)return;
@@ -119,7 +120,7 @@ function savegame_run_begin() {
     var s=savegame_state();
     // renamed test and simulation builds: every run starts from an empty account in memory, so runs stay reproducible
     // (a harness that plays a whole save game sets global.save_keep and carries the account itself)
-    if(game_project_name!="FirstGame" && !(variable_global_exists("save_keep") && global.save_keep)){s.xp=0;s.bonus=0;s.legacy=0;s.runs=0;s.seconds=0;}
+    if(game_project_name!="FirstGame" && !(variable_global_exists("save_keep") && global.save_keep)){s.xp=0;s.bonus=0;s.legacy=0;s.runs=0;s.seconds=0;s.cleared=0;}
     s.run_open=true;s.run_xp=0;s.run_level=savegame_level_of(s.xp);s.run_counts=!spell_legacy() && !dev_session_active();
     global.run_summary=undefined;
 }
@@ -132,7 +133,8 @@ function savegame_run_end(_reason) {
     // a round reset that never became a run (double reset at room start, reset on the way to the title) is no run
     if((variable_global_exists("round_seconds") ? global.round_seconds : 0)<1 && s.run_xp<=0)return undefined;
     var e=element_state(),gains=array_create(ELEMENT_COUNT,0);for(var i=0;i<ELEMENT_COUNT;i++)gains[i]=e.run[i];
-    var sum={reason:_reason,xp:s.run_xp,level0:s.run_level,level1:savegame_level_of(s.xp),points:0,elements:gains,
+    var opened=_reason=="victory" && campaign_level_cleared();
+    var sum={reason:_reason,opened:opened,xp:s.run_xp,level0:s.run_level,level1:savegame_level_of(s.xp),points:0,elements:gains,
         seconds:variable_global_exists("round_seconds") ? global.round_seconds : 0,kills:variable_global_exists("run_kills") ? global.run_kills : 0,
         run_level:variable_global_exists("current_level") ? global.current_level : 1,xp0:s.xp-s.run_xp,xp1:s.xp,t:0,counts:s.run_counts};
     sum.points=sum.level1-sum.level0;
@@ -168,7 +170,7 @@ function run_end_step() {
 function run_end_draw() {
     var sum=variable_global_exists("run_summary") ? global.run_summary : undefined;
     if(!is_struct(sum) || !sum.counts)return;
-    var gw=display_get_gui_width(),gh=display_get_gui_height(),w=min(780,gw-80),x0=(gw-w)/2,y0=20,h=236,t=sum.t;
+    var gw=display_get_gui_width(),gh=display_get_gui_height(),w=min(780,gw-80),x0=(gw-w)/2,y0=16,h=208,t=sum.t;
     draw_set_font(-1);draw_set_alpha(clamp(t/.35,0,1));
     mv3_card(x0,y0,w,h);
     mv3_ribbon(x0+14,y0+12,250,"Lauf beendet",26);
@@ -179,7 +181,7 @@ function run_end_draw() {
     for(var i=0;i<ELEMENT_COUNT;i++)if(sum.elements[i]>0)array_push(shown,i);
     var n=array_length(shown),cell=min(150,(w-60)/max(1,n));
     for(var j=0;j<n;j++) {
-        var el=shown[j],cx=x0+30+j*cell+cell/2,cy=y0+84,col=element_color(el,1);
+        var el=shown[j],cx=x0+30+j*cell+cell/2,cy=y0+74,col=element_color(el,1);
         mv3_crystal(cx,cy,20,merge_color(col,c_black,.6));
         if(ke>0)mv3_crystal(cx,cy,20*(.3+.7*ke),col);
         if(k>0 && k<1)for(var p=0;p<7;p++) {
@@ -187,12 +189,12 @@ function run_end_draw() {
             draw_set_alpha(.35+.65*u);draw_set_color(merge_color(col,c_white,.3));draw_rectangle(round(px)-1,round(py)-1,round(px)+1,round(py)+1,false);
         }
         draw_set_alpha(clamp(t/.35,0,1));
-        mv3_text(cx,cy+26,"+"+mv3_number(round(sum.elements[el]*ke)),mv3_col("ink"),1,fa_center);
-        mv3_text(cx,cy+46,element_name(el),mv3_col("ink_soft"),.75,fa_center);
+        mv3_text(cx,cy+23,"+"+mv3_number(round(sum.elements[el]*ke)),mv3_col("ink"),1,fa_center);
+        mv3_text(cx,cy+41,element_name(el),mv3_col("ink_soft"),.75,fa_center);
     }
-    if(n==0)mv3_text(x0+w/2,y0+78,"Keine Elementarpartikel gesammelt",mv3_col("ink_soft"),1,fa_center);
+    if(n==0)mv3_text(x0+w/2,y0+70,"Keine Elementarpartikel gesammelt",mv3_col("ink_soft"),1,fa_center);
     // experience of the account
-    var kx=clamp((t-2.1)/1.3,0,1),kxe=1-power(1-kx,3),pr=savegame_progress(lerp(sum.xp0,sum.xp1,kxe)),bx=x0+30,bw=w-60,by=y0+168;
+    var kx=clamp((t-2.1)/1.3,0,1),kxe=1-power(1-kx,3),pr=savegame_progress(lerp(sum.xp0,sum.xp1,kxe)),bx=x0+30,bw=w-60,by=y0+158;
     mv3_text(bx,by-22,"Kontostufe "+string(pr.level),mv3_col("ink"),1.1);
     mv3_text(bx+bw,by-20,"+"+mv3_number(round(sum.xp*kxe))+" Erfahrung",mv3_col("ink_soft"),.9,fa_right);
     mv3_rect(bx,by,bw,12,make_color_rgb(200,192,170));mv3_rect(bx,by,bw*clamp(pr.into/max(1,pr.need),0,1),12,mv3_col("blue"));mv3_line_rect(bx,by,bw,12,mv3_col("gold"));
@@ -200,5 +202,6 @@ function run_end_draw() {
         if(sum.points>0){draw_set_alpha(.7+.3*sin(current_time/140));mv3_text(x0+w/2,by+22,"+"+string(sum.points)+" Talentpunkt"+(sum.points>1 ? "e" : "")+"  -  im Titelmenue unter Talente verteilen",mv3_col("blue"),1.05,fa_center);}
         else mv3_text(x0+w/2,by+22,"Naechste Kontostufe in "+mv3_number(pr.need-pr.into)+" Erfahrung",mv3_col("ink_soft"),.95,fa_center);
     }
+    if(sum.opened && t>.6)mv3_text(x0+w-22,y0+38,"Neu frei: "+level_def(global.selected_level+1).label,mv3_col("green"),.95,fa_right);
     draw_set_alpha(1);draw_set_color(c_white);draw_set_halign(fa_left);draw_set_valign(fa_top);
 }

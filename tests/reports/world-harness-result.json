@@ -12,20 +12,20 @@
     "load": {
       "removed": 289.0,
       "placed": 243.0,
-      "live": 172.0,
       "enemies": 129.0,
-      "step_us_max": 2595.0,
+      "live": 172.0,
+      "step_us_max": 3567.0,
       "scenery_max": 1087.0
     },
     "crowd": {
-      "cap": 33.0,
+      "new_alive": 33.0,
       "new_line": 25.454545454545453,
       "nearest_spawn": 301.3842468261719,
       "new_max": 33.0,
       "waves": 1.0,
       "old_alive": 130.9056603773585,
       "old_line": 109.9245283018868,
-      "new_alive": 33.0
+      "cap": 33.0
     },
     "zigzag": {
       "removed": 374.0,
@@ -45,8 +45,8 @@
       "dmg": 118.79999999999984,
       "hits": 33.0,
       "scenery_max": 1087.0,
-      "mist": 33.0,
-      "arrive": 1340.0
+      "arrive": 1340.0,
+      "mist": 33.0
     },
     "back": {
       "removed": 366.0,
@@ -58,7 +58,7 @@
     }
   },
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261130-202323",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261130-210953",
   "exceptions": [],
   "captures": [],
   "test_type": "native Windows VM, injected input; not manual play"

@@ -38,6 +38,9 @@ Elementarpartikel ersetzen seit 28.11. die Münzen: Ein Partikel gibt beim Aufsa
 - `element_particle_setup` setzt `cloud_n`, `cloud_r`, Farben und blendet das Symbol aus; `element_clouds_draw` (aus `ObjectController` `Draw_73`) zeichnet alle Wolken in einem Durchgang.
 - `element_cloud_merge` (erster Schritt eines Partikels): schließt sich einer Wolke desselben Elements im Umkreis von 30 px an (höchstens 40 Punkte); nicht für Bosspartikel, fliegende oder angezogene Partikel, nicht im Altmodus.
 
+## Seit 30.11.
+- Je Level höchstens zwei Elemente, je Akt drei (`campaign_config` in `scripts/level_worlds`): Akt 1 Feuer, Blitz, Eis; Akt 2 Wind, Erde, Feuer; Akt 3 Licht, Dunkelheit, Eis (Zuordnung des Agenten, erste Fassung). Im ersten Level fallen damit nur noch Feuer und Blitz; Eis kommt ab Level 2.
+
 ## Abhängigkeiten
 [[Talente]] (große Knoten) · [[Progression & Level-up]] (Erfahrung, Magnet, Culling) · [[Klassen & Startwaffen]] (Auto-Hit) · [[Gegner & Spawns]] · [[Bosse]] · [[Level & Welten]] · [[Licht, Wetter & Effekte]] · [[UI, HUD & Menüs]]
 

@@ -219,7 +219,7 @@ function wp_controller_tick() {
                 }
                 if(w.stage==3 && f==w.t+40) {
                     wp_check(global.level_complete && global.game_over && s.phase=="done","level end screen is up");
-                    var labels=round_menu_labels();wp_check(labels[0]=="Neustart","end screen offers restart and menu");
+                    var labels=round_menu_labels();wp_check(labels[0]=="Naechstes Level" && labels[1]=="Neustart" && savegame_state().cleared>=1,"end screen offers the next level, restart and menu; the level counts as cleared");
                     wp_common_checks(900);
                     global.wp_metrics.forward={arrive:global.wp_t.arrive,placed:s.placed,removed:s.removed,scenery_max:global.wp_t.scenery_max};
                     global.game_over=false;global.game_paused=false;global.level_complete=false;

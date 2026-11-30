@@ -85,7 +85,7 @@ function qa_bot_apply_plan() {
 function qa_reset(_class,_seed,_persona) {
     global.qa_inside_tick=true;
     with(ObjectChest)instance_destroy();with(ObjectMagnetOrb)instance_destroy();with(ObjectSkeletonRemains)instance_destroy();
-    random_set_seed(_seed);global.selected_character=_class;global.selected_level=0;reset_round();
+    random_set_seed(_seed);global.selected_character=_class;global.selected_level=is_struct(global.qa_career) ? min(global.qa_career.level,level_count()-1) : 0;reset_round(); // a career plays the campaign levels
     var pl=ObjectPlayer;pl.x=2112;pl.y=1952;pl.pickup_prev_x=pl.x;pl.pickup_prev_y=pl.y;pl.menu_input_guard=0;pl.facing_direction=0;pl.visual_facing_angle=0;
     pl.speed=0;pl.hspeed=0;pl.vspeed=0;camera_set_view_pos(pl.camera,pl.x-VIEW_W*.5,pl.y-VIEW_H*.5);qa_world_collision_cache();
     with(ObjectSpawner){population_timer=0;runtime_cap=180;frame_ms=16.7;slow_seconds=0;recover_seconds=0;}

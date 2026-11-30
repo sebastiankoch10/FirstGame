@@ -38,7 +38,7 @@ function lv_menu_tick() {
         // Returned to title: nothing from the previous world may survive the room change.
         lv_check(instance_number(ObjectMonster)==0 && instance_number(ObjectMasterScenery)==0,"title screen holds no scenery or enemies");
         global.lv_level++;global.lv_stage=0;
-        if(global.lv_level>=level_count()){global.lv_done=true;return;}
+        if(global.lv_level>=1){global.lv_done=true;return;} // the suite plays the forest once; the further campaign levels are the same world with factors
     }
     // Title screens (30.11.2026): each one is shown for a few frames and captured; the talent screen also takes a click.
     var screens=["splash","slots","main","characters","talents","levels"];
@@ -60,11 +60,30 @@ function lv_menu_tick() {
         if(scr=="talents"){global.selected_character="Sword";title_talents_open();lv_check(menu_mode=="talents","the title opens the talent screen");}
         else {menu_mode=scr;menu_index=scr=="levels" ? global.lv_level : 0;if(scr=="splash")title_state().splash=.9;} // the splash fades in: capture it fully shown
         if(scr=="main")lv_check(menu_labels("main")[0]=="Spielen" && title_main_index("Talente")==1 && title_main_index("Beenden")>title_main_index("Spielstand wechseln"),"main list: play, talents, settings, save games, quit");
-        if(scr=="slots")lv_check(SAVE_SLOTS==3 && !savegame_peek(2).exists,"three save games, an unused one is empty");
+        if(scr=="slots") {
+            lv_check(SAVE_SLOTS==3 && !savegame_peek(2).exists,"three save games, an unused one is empty");
+            // the files of a save game: written, read back, deleted (in the save folder of this test copy)
+            global.save_persist_override=true;global.talent_persist_override=true;
+            savegame_delete(2);var s2=savegame_select(2);s2.xp=4321;s2.runs=3;s2.cleared=2;s2.dirty=true;savegame_write();
+            global.save=undefined;var s3=savegame_select(2),pk=savegame_peek(2);
+            lv_check(s3.slot==2 && s3.xp==4321 && s3.runs==3 && s3.cleared==2 && pk.exists && pk.level==savegame_level_of(4321) && pk.cleared==2 && !savegame_peek(3).exists,"a save game is written and read back from its file; another slot stays empty");
+            global.selected_character="Sword";talent_reset_run();talent_grant(1,"",true);var inv=talent_invest("g_scav");
+            talent_reset_run();
+            lv_check(inv && talent_rank("g_scav")==1 && global.talent_points==savegame_points_total()-1,"talents of the save game are saved at once and loaded again; points follow the account level");
+            talent_respec();savegame_delete(2);
+            lv_check(!savegame_peek(2).exists && !file_exists(savegame_talent_file()),"deleting a save game removes its files");
+            global.save_persist_override=false;global.talent_persist_override=false;global.save=undefined;element_state().loaded="";element_load();talent_reset_run();
+        }
         global.lv_menu_shot=scr=="levels" ? "menu-levels-"+string(global.lv_level) : "menu-"+scr;global.lv_menu_wait=scr=="talents" ? 7 : (scr=="splash" ? 40 : 4);global.lv_stage=10;return;
     }
     global.lv_menu_done=false;
-    lv_check(array_length(menu_labels("levels"))==1 && level_count()==1,"level select lists the forest only (swamp and ash-frost ruins are out of the game since 29.11.)");
+    // campaign (30.11.2026): nine levels in three acts, for now the forest with rising factors and two elements each
+    var lv4=level_def(4),lv0=level_def(0),two=true;for(var ci=0;ci<level_count();ci++)if(array_length(level_def(ci).elements)>2)two=false;
+    lv_check(level_count()==9 && array_length(menu_labels("levels"))==9 && lv4.act==2 && lv4.stage==2 && lv4.hp_mult>lv0.hp_mult && lv4.damage_mult>lv0.damage_mult && lv4.xp_mult>lv0.xp_mult && lv0.hp_mult==1 && two,"nine campaign levels in three acts with rising factors and at most two elements each");
+    lv_check(campaign_unlocked(0) && campaign_unlocked(8),"test copies may enter every level");
+    var sc=savegame_state(),keep_c=sc.cleared;sc.cleared=0;global.selected_level=0;
+    lv_check(campaign_level_cleared() && sc.cleared==1 && !campaign_level_cleared(),"the end boss of a level opens the next one, once");
+    sc.cleared=keep_c;
     menu_mode="main";menu_activate(0);
     lv_check(menu_mode=="characters","new game opens character select");
     menu_activate(global.lv_level mod 3);

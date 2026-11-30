@@ -36,5 +36,5 @@ Drei Spielstände mit automatischem Speichern, die Erfahrung des Spielstands (Ko
 ## Bekannte Probleme
 - Alle Zahlen sind erste, ungetestete Werte; das Tempo der Kontostufen gehört zum Balancing (K4).
 - Abschlussbild und Titelmenü sind aus den Menübausteinen gezeichnet, ohne eigene Grafik; der Ladebildschirm zeigt nur den Namen.
-- Ausrüstung liegt noch nicht im Spielstand (K9); die Kampagne (Freischaltung der Level) folgt mit K2.
-- Im echten Spiel nicht gesichtet: geprüft über die Suiten `feature` und `level` (Bildschirmfotos der Titelbildschirme) in Testkopien, die keine Dateien schreiben. Das Schreiben und Laden der Dateien des echten Spiels ist damit nicht ausgeführt worden.
+- Ausrüstung liegt noch nicht im Spielstand (K9). Die Kampagne steht seit 30.11. als Gerüst: Feld `cleared` im Konto, neun Level als skalierte Kopien des Walds ([[Level & Welten]]).
+- Im echten Spiel nicht gesichtet: geprüft über die Suiten `feature` und `level` (Bildschirmfotos der Titelbildschirme) in Testkopien. Die Suite `level` schreibt, lädt und löscht dabei einen Spielstand samt Talentdatei im Speicherordner der Testkopie; die Übernahme der alten Stände nach Platz 1 (`savegame_adopt_old`) ist nicht ausgeführt worden.

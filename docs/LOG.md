@@ -4,6 +4,11 @@ updated: 2026-11-30
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-11-30 · Claude · Kampagnen-Gerüst: neun Level in drei Akten (K2)
+- Geändert: `level_worlds` (`campaign_config`, `level_forest_base`, `level_definitions` baut neun Level, `campaign_unlocked` / `campaign_level_cleared` / `campaign_next_available`; `level_select_preview_draw` entfernt), `savegame` (Feld `cleared`, Erfahrungsfaktor je Level, engeres Abschlussbild), `title_menu` (Levelwahl als drei Akte), `gameplay` („Naechstes Level“ am Endbildschirm, gesperrte Level), Harnesses `level`, `world`, `native_mc`.
+- Tests: Level 48, Welt 100 PASS (Welt im ersten Lauf FAIL: Zeitmessung 4,3 ms statt unter 4 ms, in der Wiederholung PASS). Übrige Suiten für diesen Schritt NOT RUN, laufen mit dem nächsten Schritt.
+- Doku: Level & Welten, Elemente, Spielstände & Titelmenü, Leitbild, Roadmap, DECISIONS, AGENTS.md. Kein Push.
+
 ### 2026-11-30 · Claude · Spielstände, Kontostufe, Lauf-Ende, Titelmenü mit Ladebildschirm (K8)
 - Neu: Skripte `savegame` (drei Plätze, automatisches Speichern, Kontostufe, Abschlussbild) und `title_menu` (Splash, Spielstände, Hauptliste, Talente); `ObjectController/Other_3` (Game End); Notiz [[Spielstände & Titelmenü]].
 - Geändert: `ObjectMainMenu` (ruft nur noch `title_step` / `title_draw`), `gameplay` (Hauptliste über Beschriftung, Lauf-Ende), `talents` (`talent_account_sync`, `talent_edit_allowed`, keine Punkte im Lauf), `talent_v3`, `pause_tabs`, `menu_v3`, `elements`, `reset_round`, `world_progression`, `run_progress` (Ziele geben Erfahrung), `boss_test_mode`, `review_center`, `ObjectElementParticle`, Harnesses `feature`, `level`, `boss_v2`, `native_mc`.

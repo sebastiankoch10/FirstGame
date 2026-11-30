@@ -1,6 +1,6 @@
 ---
 tags: [system, level]
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 # Level & Welten
 
@@ -8,7 +8,10 @@ updated: 2026-11-29
 Eine Welt seit 29.11.: der Wald (`Room1`, handgebauter Master-Wald). Sumpf und Aschenfrost-Ruinen sind auf Nutzerauftrag aus dem Spiel entfernt (Räume, Layouts und 391 Sprites gelöscht; Git-Historie).
 
 ## Wichtige Dateien
-- `scripts/level_worlds`: Leveldefinitionen (Schwierigkeit, Wetter, Musik, Boss-Gewichte), Gegnerpools, Levelauswahl mit Vorschau.
+- `scripts/level_worlds`: Leveldefinitionen (Schwierigkeit, Wetter, Musik, Boss-Gewichte), Gegnerpools.
+- **Kampagne (seit 30.11.):** `campaign_config` hält je Level Lebens- und Schadensfaktor der Gegner und Bosse, den Faktor der Kontoerfahrung und höchstens zwei Elemente (je Akt drei). `level_definitions` baut daraus neun Level in drei Akten; bis die Level der Geschichte entstehen, sind alle der Wald (`level_forest_base`, `Room1`) mit eigenen Faktoren (erste Werte: Leben ×1 bis ×9,5, Schaden ×1 bis ×2,85, Erfahrung ×1 bis ×4,7).
+  - Freischaltung: `campaign_unlocked` (Level n+1 nach dem Endboss von Level n, Stand im Spielstand `cleared`; Testkopien, Testmodus und Review dürfen überall hinein), `campaign_level_cleared` (aus `savegame_run_end("victory")`), `campaign_next_available` (der Endbildschirm bietet „Naechstes Level“).
+  - Levelwahl im Titel: `title_levels_step` / `title_levels_draw` in `scripts/title_menu` (drei Akte nebeneinander, Zustand Frei / Geschafft / Gesperrt, Faktoren und Elemente je Level) ([[Spielstände & Titelmenü]]).
   - Levelindex: 0 = Wald (`Room1`, eigener Renderer `master_world`); weitere Level gibt es nicht. `poi_kit` nennt die Kulissenteile für Ruinen der Fundorte, `music` / `music_late` die Musik ([[Audio]]).
   - Gegnerarten tragen `scale` und optional `baked` (in Zielgröße gerenderte Grafik); `monster_art_div()` rechnet beim Zeichnen um, siehe [[Gegner & Spawns]].
 - `scripts/level_world`: Laufzeit (Bodenchunks, Requisiten, Kollisionsraster, Umweltgefahren, Lichter, Minimap).

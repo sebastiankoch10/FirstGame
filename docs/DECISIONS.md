@@ -45,6 +45,11 @@ Einzelheiten und gemeldete Kollisionen: [[Progression & Builds]] „Gesamtplan�
 - **2026-11-30 · Optionale Laufziele geben Erfahrung statt eines Talentpunkts** (600, erster Wert). Grund: Ein Lauf gibt keine Punkte mehr; ein Punkt im Lauf wäre nicht ausgebbar und ginge verloren.
 - **2026-11-30 · Testpunkte im Titel-Talentbildschirm** statt im Reiter Optionen des Laufs (dort nur noch im Testmodus), weil Talente im Lauf nicht mehr verteilt werden.
 
+## Umsetzung Kampagne (Agent, 30.11.2026)
+- **2026-11-30 · Faktoren der neun Level (erste Werte):** Gegnerleben ×1,00 / 1,35 / 1,80 / 2,40 / 3,20 / 4,20 / 5,50 / 7,20 / 9,50, Schaden ×1,00 bis ×2,85, Kontoerfahrung ×1,0 bis ×4,7. Grund: etwa ein Drittel mehr Leben je Level bei langsamer wachsendem Schaden; die Erfahrung wächst mit, damit die Punkte je Lauf trotz teurerer Kontostufen etwa gleich bleiben. Kalibrierung mit den Bots (K4).
+- **2026-11-30 · Elemente je Akt:** Akt 1 Feuer, Blitz, Eis; Akt 2 Wind, Erde, Feuer; Akt 3 Licht, Dunkelheit, Eis; je Level zwei davon. Erste Fassung; die Zuordnung zur Geschichte trifft der Nutzer.
+- **2026-11-30 · Testkopien, Testmodus und Review dürfen jedes Level betreten;** die Sperre gilt nur im echten Spielstand.
+
 ## Testwerkzeuge (Nutzer, 30.11.2026)
 - **2026-11-30 · Absturzcode 0xC0000005 beim Beenden gilt als PASS mit Hinweis,** wenn das Ergebnis vollständig ist und keine Prüfung fehlschlägt (Nutzer; ersetzt „Suite wiederholen“). Jeder andere Ausgangscode bleibt FAIL. Umsetzung: `exit_verdict` in `tests/tools/test_copy.py`.
 - **2026-11-30 · Eine Liste je Sache (Nutzer: nicht doppelt pflegen).** Testordner und Aufbewahrung stehen nur in `tests/tools/qa.py`, Eingabe-Ersetzung und Vorspann der Testkopien nur in `tests/tools/test_copy.py` (Agent: Ort und Aufteilung).

@@ -53,7 +53,7 @@ Das langfristige Ziel (Auftrag 25.11.):
 ### Kampagne und Laufkurve (Nutzerauftrag 29.11.2026)
 - **Kampagnenziel:** drei Akte mit je drei Leveln zu 30 Minuten (bestätigt 30.11.). Passt die Kurve, können später Akt 4 und 5 folgen. Der Wald ist der Testfall; Systeme (Leveldefinition, Weltverlauf, Gegnerdruck je Begegnung) nehmen weitere Level und Akte als Daten auf.
 - **Laufkurve:** Ein Run beginnt kontrolliert und spielbar. Gegnerdruck, Fähigkeiten und Effektumfang wachsen stetig und gehen gegen Ende deutlich ins Extreme. Die ersten Minuten sind nicht überladen.
-- **Kampagne als Spielstand (Nutzerentscheidung 30.11.2026; Spielstände, Lauf-Ende und Titelmenü umgesetzt, Kampagne und Ausrüstung geplant):**
+- **Kampagne als Spielstand (Nutzerentscheidung 30.11.2026; Spielstände, Lauf-Ende, Titelmenü und das Kampagnen-Gerüst aus neun skalierten Wald-Leveln umgesetzt):**
   - Jedes der neun Level ist ein eigener Lauf von 30 Minuten. Das nächste Level wird frei, wenn der Endboss des Levels besiegt ist.
   - Die Schwierigkeit wächst je Level. Talente und Ausrüstung bleiben dauerhaft und wachsen über die drei Akte mit.
   - **Rückkehr in ein früheres Level:** Mit der Stärke von etwa Level 3 sind die Gegner von Level 1 spürbar leichter, aber nicht geschenkt. Bossattacken muss man weiter ausweichen; Wegtanken geht nicht. In die andere Richtung gilt dasselbe: Ein zu frühes Level ist spürbar zu schwer.

@@ -1,7 +1,9 @@
 /// Data-driven level definitions shared by menu, world generation, spawning, lighting, weather, audio and bosses.
 /// Index order equals global.selected_level. The forest keeps its previous room, values and spawn rules unchanged.
-function level_definitions() {
-    static defs=[
+/// The world every campaign level is built from for now (user 30.11.2026: until the levels of the story exist, levels
+/// 2-9 are copies of the forest with their own scaling; later only enemies, bosses and scenery change).
+function level_forest_base() {
+    static base=
         {id:"forest",name:"Verzauberter Wald",room_name:"Room1",preview:"spr_lv_forest_preview",
          desc:"Daemmriger Waldruinen-Grund mit Feuerschalen, Moos und alten Mauern. Skelettkrieger, -spaeher und -wachen.",
          tagline:"Ausgewogen",palette:[make_color_rgb(42,70,72),make_color_rgb(110,92,60),make_color_rgb(170,62,48),make_color_rgb(230,160,70)],
@@ -13,9 +15,56 @@ function level_definitions() {
          // The forest is the only level since 29.11.2026 (user order: swamp and ash-frost ruins are out of the game).
          progression:"dwp",
          // pieces of a ruin of the run (scripts/run_progress): frames of ObjectMasterScenery
-         poi_kit:{floor:14,pillar:8,wall:10,light:11}}
-    ];
+         poi_kit:{floor:14,pillar:8,wall:10,light:11}};
+    return base;
+}
+/// Campaign (user decisions 30.11.2026): three acts with three levels each, 30 minutes per level. A level is unlocked by
+/// the end boss of the level before. Per level: life and damage factor of enemies and bosses, factor of the account
+/// experience, and at most two elements (three per act). All numbers are first values for the balancing (K4).
+function campaign_config() {
+    static cfg={levels:[
+        {hp:1.00,dmg:1.00,xp:1.0,elements:[["fire",60],["lightning",40]]},
+        {hp:1.35,dmg:1.15,xp:1.3,elements:[["lightning",55],["ice",45]]},
+        {hp:1.80,dmg:1.30,xp:1.6,elements:[["ice",55],["fire",45]]},
+        {hp:2.40,dmg:1.50,xp:2.0,elements:[["wind",60],["earth",40]]},
+        {hp:3.20,dmg:1.70,xp:2.4,elements:[["earth",55],["fire",45]]},
+        {hp:4.20,dmg:1.95,xp:2.9,elements:[["fire",50],["wind",50]]},
+        {hp:5.50,dmg:2.20,xp:3.4,elements:[["light",60],["dark",40]]},
+        {hp:7.20,dmg:2.50,xp:4.0,elements:[["dark",55],["ice",45]]},
+        {hp:9.50,dmg:2.85,xp:4.7,elements:[["ice",50],["light",50]]}]};
+    return cfg;
+}
+function level_definitions() {
+    static defs=undefined;
+    if(is_undefined(defs)) {
+        var c=campaign_config().levels,base=level_forest_base();defs=[];
+        for(var i=0;i<array_length(c);i++) {
+            var d=variable_clone(base),act=i div 3+1,stage=i mod 3+1;
+            d.index=i;d.act=act;d.stage=stage;d.hp_mult=c[i].hp;d.damage_mult=c[i].dmg;d.xp_mult=c[i].xp;d.elements=c[i].elements;
+            d.label="Akt "+string(act)+" - Level "+string(stage);
+            if(i>0){d.id="forest_"+string(i+1);d.name=d.label+": "+base.name;d.tagline="Gegner x"+string_format(c[i].hp,0,2)+" Leben, x"+string_format(c[i].dmg,0,2)+" Schaden";}
+            array_push(defs,d);
+        }
+    }
     return defs;
+}
+/// A level can be chosen when the end boss of the level before has fallen in this save game. Test builds, test mode
+/// and review scenarios may enter every level.
+function campaign_unlocked(_index) {
+    if(_index<=0 || game_project_name!="FirstGame" || dev_session_active())return true;
+    return _index<=savegame_state().cleared;
+}
+/// The end boss of the current level fell: the next level opens (called once from the level's end).
+function campaign_level_cleared() {
+    if(dev_session_active() || spell_legacy())return false;
+    var s=savegame_state(),lv=variable_global_exists("selected_level") ? global.selected_level : 0;
+    if(lv+1<=s.cleared)return false;
+    s.cleared=lv+1;s.dirty=true;
+    return lv+1<level_count();
+}
+/// After a won level the end screen offers the next one.
+function campaign_next_available() {
+    return variable_global_exists("level_complete") && global.level_complete && !review_active() && global.selected_level+1<level_count() && campaign_unlocked(global.selected_level+1);
 }
 function level_count() {return array_length(level_definitions());}
 function level_names() {var names=[];for(var i=0;i<level_count();i++)array_push(names,level_def(i).name);return names;}
@@ -88,20 +137,3 @@ function monster_art_div(_e) {
     return 1;
 }
 
-/// Level select panel: real world preview, name, short description and the level's palette.
-function level_select_preview_draw(_index,_gw,_gh) {
-    var d=level_def(_index),spr=asset_get_index(d.preview);
-    var pw=min(_gw*0.44,560),ph=pw*9/16,px=_gw*0.52,py=_gh*0.26;
-    draw_set_alpha(1);draw_set_color(make_color_rgb(8,12,16));draw_rectangle(px-6,py-6,px+pw+6,py+ph+6,false);
-    draw_set_color(d.palette[3]);draw_rectangle(px-6,py-6,px+pw+6,py+ph+6,true);
-    if(sprite_exists(spr)) {
-        var sc=min(pw/sprite_get_width(spr),ph/sprite_get_height(spr));
-        draw_sprite_ext(spr,0,px+pw/2-sprite_get_width(spr)*sc/2+sprite_get_xoffset(spr)*sc,py+ph/2-sprite_get_height(spr)*sc/2+sprite_get_yoffset(spr)*sc,sc,sc,0,c_white,1);
-    } else {draw_set_color(d.palette[0]);draw_rectangle(px,py,px+pw,py+ph,false);}
-    draw_set_halign(fa_left);draw_set_valign(fa_top);
-    draw_set_color(make_color_rgb(236,210,150));draw_text(px,py+ph+16,d.name);
-    draw_set_color(make_color_rgb(150,170,170));draw_text(px,py+ph+40,d.tagline);
-    draw_set_color(make_color_rgb(210,218,210));draw_text_ext(px,py+ph+66,d.desc,20,pw);
-    for(var i=0;i<array_length(d.palette);i++){var sx=px+pw-4-(array_length(d.palette)-i)*26;draw_set_color(d.palette[i]);draw_rectangle(sx,py+ph+18,sx+20,py+ph+34,false);draw_set_color(make_color_rgb(20,24,28));draw_rectangle(sx,py+ph+18,sx+20,py+ph+34,true);}
-    draw_set_halign(fa_center);draw_set_valign(fa_middle);draw_set_color(c_white);
-}
