@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, progression, talente, ausruestung]
-updated: 2026-11-29
+updated: 2026-11-30
 status: verbindlich (Fachgebiet Progression); Talent- und Ausrüstungsteil bis 24.11. unter DESIGN/TALENTS_AND_EQUIPMENT.md
 ---
 # Progression & Builds
@@ -32,6 +32,9 @@ Rang 2 unter [[Leitbild]]. Technik: [[Talente]], [[Ausrüstung]], [[Zauber & Pas
   - Talentränge und Talentpunkte bleiben **je Klasse** zwischen den Runs erhalten.
   - **[R]** im Charakterbildschirm setzt alle Talente der Klasse zurück und erstattet die Punkte.
   - Gilt nur im echten Spiel; umbenannte Test- und Simulationsbuilds bleiben pro Run, damit Tests und Bot-Statistiken reproduzierbar sind.
+  - **Kampagne (Nutzerentscheidung 30.11.2026, geplant, nicht umgesetzt):** Auch die Ausrüstung bleibt dauerhaft (bis dahin beginnt jeder Lauf ohne). Fähigkeiten werden weiter in jedem Lauf neu gewählt (Lesart des Agenten: Der Nutzer nennt als Mitgenommenes nur Talentpunkte und Ausrüstung).
+  - **Talentbaum für drei Akte (30.11., geplant):** Der Baum wächst mit den Akten. Kleine Knoten werden wie gewohnt weitergeführt; die großen Knoten mit den Auto-Hit-Stufen sind die großen Stärkesprünge. Der Agent legt dafür zunächst allgemeine Platzhalter-Knoten an, die endgültigen entwirft der Nutzer.
+  - **Offen (30.11.):** Der Nutzer beschreibt einen Spielstand, in dem schon ein Tod in Minute 10 „ein paar Talentpunkte“ bringt. Heute bleiben nur die Punkte der Hauptbosse. Sollen auch die Punkte aus Levelaufstiegen bleiben? Die Simulation rechnet beide Regeln ([[Tests & QA]]).
   - **Balancing-Hinweis (Empfehlung, nichts geändert):** Mit den heutigen Punktequellen (ab Stufe 4 alle 4 Stufen plus Hauptbosse) ist der Klassenbaum nach etwa 2–3 erfolgreichen Runs voll. Für eine längere Meta-Progression wären eigene, seltenere Meta-Punkte nötig. Das ist eine Zahlenentscheidung für den Nutzer.
 - **Waffenstufen: entfallen vorerst (Nutzerentscheidung 28.11.).**
   - Die Karten „<Waffe> verbessern“ und die fünf Waffenstufen (25.11.) sind entfernt. Die Klassenwaffe bleibt auf ihrem Grundwert; Level-up und Truhe bieten nur noch aktive und passive Fähigkeiten an.

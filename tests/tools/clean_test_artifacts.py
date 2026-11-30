@@ -24,11 +24,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 LOCAL = Path(os.environ.get('LOCALAPPDATA', str(Path.home())))
 TESTS = LOCAL / 'FirstGame-Tests'
-SUITE_DIRS = {'feature', 'boss', 'visual', 'level-smoke', 'classes', 'scene', 'compile', 'regression', 'anchors', 'static'}
+SUITE_DIRS = {'feature', 'boss', 'visual', 'level-smoke', 'classes', 'scene', 'compile', 'regression', 'anchors', 'static', 'career'}
 KEEP_DIRS = {'charcache', 'overhaul', 'reference'}  # overhaul: before/after comparison of the graphics overhaul; reference: local style references
-STAMP = re.compile(r'^\d{8}-\d{6}$')
+STAMP = re.compile(r'^(?:[A-Za-z0-9_.-]+-)?\d{8}-\d{6}$')  # career runs are named <label>-<stamp>
+BUSY_HOURS = 3  # a run with a file written this recently may still be running: never touch it
 KEEP_RUNS, KEEP_MC, KEEP_LOGS, PROBE_DAYS = 2, 1, 3, 3
-KEEP_SPECIAL = {'scene': 6}  # recordings come in series; keep the newest six
+KEEP_SPECIAL = {'scene': 6, 'career': 6}  # recordings come in series; career: simulations of save games (QA/tools/run_career.py)
 
 
 def size(p: Path) -> int:
@@ -43,19 +44,29 @@ def remove(p: Path, dry: bool, out: list):
         shutil.rmtree(p, ignore_errors=True) if p.is_dir() else p.unlink(missing_ok=True)
 
 
+def busy(run: Path) -> bool:
+    """True when a file in the run was written in the last BUSY_HOURS (a simulation may still be running)."""
+    limit = time.time() - BUSY_HOURS * 3600
+    try:
+        return any(f.stat().st_mtime > limit for f in run.rglob('*') if f.is_file())
+    except OSError:
+        return True
+
+
 def clean(dry: bool = False, probes: bool = False, quiet: bool = False) -> int:
     gone: list = []
     if TESTS.is_dir():
         for d in TESTS.iterdir():
             if not d.is_dir() or d.name in KEEP_DIRS:
                 continue
-            runs = sorted((r for r in d.iterdir() if r.is_dir() and STAMP.match(r.name)), key=lambda r: r.name, reverse=True)
+            runs = sorted((r for r in d.iterdir() if r.is_dir() and STAMP.match(r.name)), key=lambda r: r.name[-15:], reverse=True)
             probe = d.name not in SUITE_DIRS and not d.name.startswith('native-mc')
             newest_age = (time.time() - runs[0].stat().st_mtime) / 86400 if runs else 999
             if probe and (probes or newest_age > PROBE_DAYS):
                 remove(d, dry, gone); continue
             keep = KEEP_MC if d.name.startswith('native-mc') else KEEP_SPECIAL.get(d.name, KEEP_RUNS)
             for r in runs[keep:]:
+                if busy(r): continue
                 remove(r, dry, gone)
             if not dry and not any(d.iterdir()):
                 d.rmdir()

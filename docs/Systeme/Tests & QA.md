@@ -37,7 +37,7 @@ Native GameMaker-Tests in isolierten Kopien unter `%LOCALAPPDATA%\FirstGame-Test
 
 - **QA-Prüfer** (nur lesend, gleicher Inhalt): `.codex/agents/qa.toml` und `.claude/agents/qa.md`. `.github/agents/qa.agent.md` ist Legacy (Copilot).
 - **Abnahme von Inhalten:** Statusskala und Kriterien Q1–Q11 in [[Qualitätsstandard]].
-- **Simulationen** (Stufe 4): `QA/tools/run_cohort.py`, `run_boss_mc.py`, `analyze_v3.py`.
+- **Simulationen** (Stufe 4): Spielstände mit `QA/tools/run_career.py` und `analyze_career.py` (seit 30.11., Abschnitt „Spielstand-Simulation“); ältere Werkzeuge `run_cohort.py`, `run_boss_mc.py`, `analyze_v3.py` (Codex-Zeit, kennen den heutigen Stand nicht).
 - **Szenen-Aufnahme** (kein Test): `python tests/tools/record_scene.py walk|combat|spell|boss|horde` mit `--class`, `--level`, `--spell NAME --spell-level N`, `--boss`, `--minute`. Harness `tests/scene_harness.gml` (Präfix `sc`), `delta_time` fest auf 60 Hz, Ergebnis WebP plus Übersichtsbild unter `%LOCALAPPDATA%\FirstGame-Tests\scene\<Zeit>\`. Seit 25.11.
 - **Aufräumen:** `tests/tools/clean_test_artifacts.py` (läuft nach `qa.py` und `record_scene.py`): je Ordner die 2 neuesten Läufe, Probe-Ordner nach 3 Tagen, Capture-PNGs in den Build-Speicherordnern, ungetrackte `QA/logs/regression-*` bis auf 3. `qa-cache.json` und `charcache` bleiben.
 - `run_native_harness.py`: `EXTRA_REPLACEMENTS` für zusätzliche Code-Ersetzungen in der Testkopie; Captures werden verschoben statt kopiert.
@@ -133,6 +133,17 @@ Native GameMaker-Tests in isolierten Kopien unter `%LOCALAPPDATA%\FirstGame-Test
 - Feature-Suite: Endstufen der Zauber (Werte, späte Gruppe mit 50 Skeletten, Bossfaktor, durchdringender Feuerball), Talentklicks (links lernt, rechts verlernt, Ring erst bei vollen Rängen), Feld über die ganze Breite.
 - Welt-Suite: Fall `crowd` misst im selben Hof erst den alten Nachschub, dann die Wellenregel (Obergrenze, Abstand zur Linie zum Wächter).
 - Prüfwerkzeuge: `import_forest_enemies.py --check`, `import_icons.py --check`.
+
+## Spielstand-Simulation (seit 30.11.)
+Zweck: Balancing über ganze Spielstände statt einzelne Runden (Vorgabe des Nutzers 30.11., [[Leitbild]] „Kampagne als Spielstand“).
+- **Ablauf:** Ein Bot beginnt ein neues Spiel, spielt Level 1 bis zum Tod oder bis der Endboss fällt, behält Talente und Ausrüstung nach der gewählten Regel und versucht es erneut. Nach dem Endboss geht es ins nächste Level. Level 2 und höher sind bis zur Kampagne der Wald mit eigenen Faktoren für Leben und Schaden der Gegner und Bosse.
+- **Werkzeuge:**
+  - `python QA/tools/run_career.py --label NAME [--classes ...] [--personas average,experienced] [--keep all,meta,none] [--gear 1,0] [--careers N] [--levels N] [--hpmult 1,1.6,...] [--dmgmult 1,1.3,...] [--attempts N] [--workers N] [--reuse ARTEFAKT]` baut eine Testkopie (wie `run_native_mc.py`) und startet die Spielstände parallel. Ergebnis je Lauf eine Zeile in `%LOCALAPPDATA%\FirstGame-Tests\career\<label>-<zeit>\rows.jsonl`.
+  - `python QA/tools/analyze_career.py rows.jsonl [...] [--md bericht.md]`: Versuche je Level, Verlauf der Versuche, Todeszeitpunkt und -ursache, erlittener Schaden nach Quelle, Bosskämpfe, Fähigkeiten (Anteil, Schaden und Kills je Minute, Bossanteil, Paare), Tempo.
+  - Regeln: `keep=all` (alle verdienten Talentpunkte bleiben, Vorstellung des Nutzers), `meta` (nur Hauptboss-Punkte, Regel im Spiel heute), `none`; `gear=1` Ausrüstung bleibt.
+- **Bot (`QA/tools/native_mc_harness.gml`, Stand 30.11.):** vier Klassen; Zielbuild aus drei aktiven und drei passiven Fähigkeiten des Pools je Lauf (aus dem Zufall des Bots, damit Kombinationen gleichmäßig vorkommen); folgt ab Minute 25 dem Weg durch die Zone zum Tempeltor und bleibt im Hof; holt sichtbare Ausrüstung; springt über Schläge, die wirklich kommen (Berührung verfehlt eine Figur in der Luft), rollt gegen Geschosse und Bossflächen; prüft Geschosse gegen den Körper von den Füßen bis zum Kopf wie `player_body_hit`; sieht den Spuckangriff der Schlange am Aufbäumen. Läufe enden bei Tod, Level-Ende, 45 Minuten oder als „festgefahren“ (sieben Minuten Bosskampf oder vier Minuten ohne Kill).
+- **Behoben am 30.11.:** Der Harness ließ sich seit 28.11. nicht übersetzen (schließende Klammer in einem Kommentar); die Szenerieliste wurde nach dem Bau des Tempelhofs nicht neu aufgebaut (Absturz „Unable to find instance“ in `scenery_point_blocked`, im Spiel baut sie `master_world_ground` im Zeichnen neu).
+- **Tempo:** etwa 3,5- bis 4-fache Echtzeit je Prozess, 16 Prozesse parallel auf diesem Rechner.
 
 ## Abhängigkeiten
 Alle Systeme, besonders [[Bosse]] · [[Talente]] · [[Ausrüstung]] · [[Level & Welten]] · [[Klassen & Startwaffen]]

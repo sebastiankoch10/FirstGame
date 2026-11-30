@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, roadmap, vertical-slice]
-updated: 2026-11-29
+updated: 2026-11-30
 status: verbindlich als Reihenfolge; einzelne Schritte brauchen die markierten Nutzerentscheidungen
 ---
 # Roadmap & Vertical Slice
@@ -224,6 +224,18 @@ Referenzen: sieben Review-Bilder des Nutzers (`FirstGame_ArtPack/reference/revie
 | G16 | Wald: leuchtende Blüten, Lichttropfen | **IMPLEMENTED**; im Bild nicht gezielt gesichtet |
 | G17 | Kampagnenziel, Laufkurve | Doku (Leitbild) |
 | G18 | Musik: Bestand geprüft | nichts zu ergänzen (`build_level1_music.py --check` ohne Befund) |
+
+### Kampagne, Spielstand-Balancing, Gamepad (Nutzerauftrag 30.11.2026)
+Vorgaben in [[Leitbild]] („Kampagne als Spielstand“, „Eingabegeräte“) und [[Progression & Builds]]. Geschätzt fünf bis sechs Arbeitsblöcke von der Größe eines Gesamtauftrags; die Reihenfolge ist eine Empfehlung des Agenten.
+
+| Schritt | Inhalt | Status |
+|---|---|---|
+| K1 | Bots auf den heutigen Stand, Spielstand-Simulation, Level 1 als Maßstab vermessen | **IN ARBEIT** 30.11. (Werkzeuge fertig, Messung läuft; [[Tests & QA]]) |
+| K2 | Kampagnen-Gerüst: neun Level als Daten (vorerst skalierte Kopien des Walds), Freischaltung durch den Endboss, dauerhafte Ausrüstung, Gegenstandsstufe je Level | PLANNED |
+| K3 | Talentbaum für drei Akte: kleine Knoten weitergeführt, allgemeine Platzhalter für große Knoten (endgültige entwirft der Nutzer) | PLANNED |
+| K4 | Skalierung je Level einstellen: Spielstände über alle neun Level simulieren, nachstellen, wiederholen; Regel gegen Wegtanken bei Bossen | PLANNED, braucht K2 und K3 |
+| K5 | Auswertung je Level: Schaden je Fähigkeit, starke und schwache, Kombinationen | PLANNED, fällt aus K4 ab |
+| K6 | Gamepad: automatisch erkannt, gleichzeitig mit Maus und Tastatur, Spiel und Menüs | PLANNED |
 
 ### Offene Fragen
 

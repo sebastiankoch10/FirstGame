@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, leitbild]
-updated: 2026-11-29
+updated: 2026-11-30
 status: verbindlich (global, höchster Rang unter den Designdokumenten)
 ---
 # Leitbild: globale Designphilosophie
@@ -53,6 +53,12 @@ Das langfristige Ziel (Auftrag 25.11.):
 ### Kampagne und Laufkurve (Nutzerauftrag 29.11.2026)
 - **Kampagnenziel:** drei Akte mit je drei Leveln. Der Wald ist der Testfall; Systeme (Leveldefinition, Weltverlauf, Gegnerdruck je Begegnung) nehmen weitere Level und Akte als Daten auf.
 - **Laufkurve:** Ein Run beginnt kontrolliert und spielbar. Gegnerdruck, Fähigkeiten und Effektumfang wachsen stetig und gehen gegen Ende deutlich ins Extreme. Die ersten Minuten sind nicht überladen.
+- **Kampagne als Spielstand (Nutzerentscheidung 30.11.2026, geplant, nicht umgesetzt):**
+  - Jedes der neun Level ist ein eigener Lauf von 30 Minuten. Das nächste Level wird frei, wenn der Endboss des Levels besiegt ist.
+  - Die Schwierigkeit wächst je Level. Talente und Ausrüstung bleiben dauerhaft und wachsen über die drei Akte mit.
+  - **Rückkehr in ein früheres Level:** Mit der Stärke von etwa Level 3 sind die Gegner von Level 1 spürbar leichter, aber nicht geschenkt. Bossattacken muss man weiter ausweichen; Wegtanken geht nicht. In die andere Richtung gilt dasselbe: Ein zu frühes Level ist spürbar zu schwer.
+  - **Große Stärkesprünge** kommen aus den Auto-Hit-Stufen der großen Talentknoten, nicht aus kleinen Werten. Dafür kommen je Akt weitere große Knoten dazu ([[Progression & Builds]]).
+  - Maßstab ist das Spielgefühl des Walds vom 30.11. (Nutzer: „fühlt sich gut an“). Es wird auf die übrigen Level übertragen; die Zahlen dafür entstehen aus Simulationen ganzer Spielstände, nicht aus Schätzungen ([[Tests & QA]]).
 - **Drei aktive Zauberplätze:** Jeder aktive Zauber ist auf hohen Stufen mächtig. Der Schwerpunkt der höchsten Stufen ist Flächenabdeckung gegen viele schwache Gegner, nicht Bossschaden ([[Progression & Builds]]).
 
 ## 3. Die drei Inspirationsquellen und wie sie zusammenwirken
@@ -81,6 +87,7 @@ Kein Teil steht für sich; Details in [[Kampf & Begegnungen]].
 5. **Verdiente Eskalation:** Visuelle und akustische Wucht spiegelt die tatsächliche Macht wider. Stufe 1 ist kompakt, das Endgame beeindruckend.
 6. **Aus einem Guss:** Alle Assets wirken wie Teile desselben Spiels (Pixelraster, Licht, Palette, Animationsqualität).
 7. **Steuerung zuerst:** Keine Animation verzögert die Eingabe oder sperrt die Bewegung unnötig.
+   - **Eingabegeräte (Nutzerentscheidung 30.11.2026, geplant, nicht umgesetzt):** Ein Gamepad wird automatisch erkannt und gilt gleichzeitig mit Maus und Tastatur. Es gibt keine Umschaltung in den Einstellungen.
 8. **Systeme statt Einzelanfertigungen:** Höhere Qualität entsteht über wiederverwendbare Bausteine, nicht über Sonderlösungen je Fähigkeit oder Gegner.
 
 ## 5. Globale Grundsätze

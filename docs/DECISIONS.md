@@ -4,6 +4,12 @@ updated: 2026-11-29
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
+## Kampagne, Spielstand-Simulation, Gamepad (Nutzer, 30.11.2026)
+- **2026-11-30 · Kampagne als Spielstand.** Neun Level (drei Akte) von je 30 Minuten, freigeschaltet durch den Endboss des vorigen; Schwierigkeit wächst je Level; Talente und Ausrüstung bleiben dauerhaft. Ein früheres Level ist mit späterer Stärke spürbar leichter, Bossen muss man trotzdem ausweichen. Große Stärkesprünge sind die Auto-Hit-Stufen der großen Talentknoten. Soll in [[Leitbild]] und [[Progression & Builds]]; nichts davon ist gebaut.
+- **2026-11-30 · Balancing über simulierte Spielstände** (Vorgabe des Nutzers): Bots spielen einen Spielstand Lauf für Lauf mit dem, was die früheren Läufe hinterlassen haben, Level für Level. Level 2 und höher sind dafür der Wald mit anderen Gegnerfaktoren. Maßstab ist das heutige Level 1. Werkzeuge `QA/tools/run_career.py` und `analyze_career.py` ([[Tests & QA]]).
+- **2026-11-30 · Gamepad:** automatisch erkannt, gleichzeitig mit Maus und Tastatur, keine Umschaltung in den Einstellungen. Geplant.
+- **2026-11-30 · Agent: Bots gegen normale Gegner springen, gegen Bossflächen rollen.** Grund: Berührung normaler Gegner verfehlt eine Figur in der Luft (`player_is_protected`), Bossflächen kennen seit 28.11. keine Trefferhöhe.
+
 ## Rückmeldung nach dem Gesamtauftrag (Nutzer, 30.11.2026)
 - **2026-11-30 · Entwurf zuerst mit Codex.** Effekte der Fähigkeiten, neue Gegner, neue Klassen, neue Bosse samt Mechaniken und Level-Design arbeitet der Nutzer vorab mit Codex aus; die meisten Fähigkeiten will er selbst überarbeiten. Der Agent baut dort nichts Eigenes vor, sondern setzt die Entwürfe um. Arbeit ohne Entwurf ist Technik: Tests, Bots, Leistung, Gerüste, Werkzeuge.
 - **2026-11-30 · Keine eigene Lichtreaktion der neuen Effekte** auf Boden und Figuren. Grund: Die Effekte der Fähigkeiten werden ohnehin neu gemacht. Der Punkt ist aus der offenen Liste gestrichen.
