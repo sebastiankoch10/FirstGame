@@ -11,7 +11,7 @@ agent: Claude
 - **Spiel:** unverändert seit dem Gesamtauftrag vom 29.11. (Tempel-Wellen, Endstufen der Zauber, Talentbedienung, HUD G, sechs Waldgegner, Icons, Partikelwolken). Einzelheiten: [[LOG]], [[Roadmap & Vertical Slice]] 6.
 - **Bots und Simulation (30.11.):** `QA/tools/native_mc_harness.gml` spielt den heutigen Stand (vier Klassen, Zone ab Minute 25, Tempel, Endboss, Level-Ende, Körpertreffer, Bossfokus, Zielbuild aus dem Pool). `QA/tools/run_career.py` spielt ganze Spielstände Lauf für Lauf, `analyze_career.py` wertet aus ([[Tests & QA]], Abschnitt „Spielstand-Simulation“).
 - **Messung Level 1:** Berichte, Befehle und Seeds in `QA/data/career-2026-11-30/`. Kurz: Kein Bot schafft Level 1. Nahkampf scheitert an Zwillingshexen und Drache, Fernkampf am Miniboss der Minute 5 und an Fee/Irrwisch. Baum und Ausrüstung sind nach drei Versuchen voll, die heutige Talentregel bringt keinen Fortschritt. Unter Volllast nur 1,2-fache Echtzeit.
-- **Kampagne, Gamepad:** nur als Soll in [[Leitbild]] und [[Progression & Builds]]; K2–K6 warten auf den Gesamtplan.
+- **Kampagne, Gamepad:** nur als Soll in [[Leitbild]] und [[Progression & Builds]]. Pausiert ist das Bot-Balancing (K1, K4, K5); K2 und K3 warten auf den Gesamtplan; das Gamepad (K6) ist unabhängig davon, Beginn entscheidet der Nutzer.
 - **Tests 30.11.:** docs, anchors, compile PASS. Spielcode nicht geändert; übrige Suiten NOT RUN (Endstand 29.11.: alle PASS, siehe [[LOG]]).
 
 ## Offen (nur zur Information, nicht ungefragt abarbeiten)

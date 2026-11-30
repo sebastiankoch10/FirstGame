@@ -228,20 +228,20 @@ Referenzen: sieben Review-Bilder des Nutzers (`FirstGame_ArtPack/reference/revie
 ### Kampagne, Spielstand-Balancing, Gamepad (Nutzerauftrag 30.11.2026)
 Vorgaben in [[Leitbild]] („Kampagne als Spielstand“, „Eingabegeräte“) und [[Progression & Builds]]. Geschätzt fünf bis sechs Arbeitsblöcke von der Größe eines Gesamtauftrags; die Reihenfolge ist eine Empfehlung des Agenten.
 
-**Seit 30.11. pausiert (Nutzer):** Bot-Balancing ergibt erst Sinn, wenn die Struktur des Spiels steht. Der Nutzer erarbeitet zuerst den Gesamtplan; die Fragen, die er beantworten muss, stehen unter „Offene Fragen“.
+**Seit 30.11. ist das Bot-Balancing pausiert (K1, K4, K5; Nutzer):** Es ergibt erst Sinn, wenn die Struktur des Spiels steht. Der Nutzer erarbeitet zuerst den Gesamtplan; die Fragen dazu stehen unter „Offene Fragen“. K2 und K3 setzen diesen Plan um und warten deshalb auf ihn. Das Gamepad (K6) hängt nicht daran.
 
 | Schritt | Inhalt | Status |
 |---|---|---|
 | K1 | Bots auf den heutigen Stand, Spielstand-Simulation, Level 1 als Maßstab vermessen | **PAUSIERT** 30.11.: Werkzeuge fertig, Level 1 vermessen (Berichte und Befehle in `QA/data/career-2026-11-30/`, Befunde in [[Tests & QA]]) |
 | K2 | Kampagnen-Gerüst: neun Level als Daten (vorerst skalierte Kopien des Walds), Freischaltung durch den Endboss, dauerhafte Ausrüstung, Gegenstandsstufe je Level | WARTET auf den Gesamtplan des Spiels |
 | K3 | Talentbaum für drei Akte: kleine Knoten weitergeführt, allgemeine Platzhalter für große Knoten (endgültige entwirft der Nutzer) | WARTET auf den Gesamtplan des Spiels |
-| K4 | Skalierung je Level einstellen: Spielstände über alle neun Level simulieren, nachstellen, wiederholen; Regel gegen Wegtanken bei Bossen | WARTET auf den Gesamtplan des Spiels (braucht K2 und K3) |
-| K5 | Auswertung je Level: Schaden je Fähigkeit, starke und schwache, Kombinationen | WARTET auf den Gesamtplan des Spiels (fällt aus K4 ab) |
-| K6 | Gamepad: automatisch erkannt, gleichzeitig mit Maus und Tastatur, Spiel und Menüs | WARTET auf den Gesamtplan des Spiels |
+| K4 | Skalierung je Level einstellen: Spielstände über alle neun Level simulieren, nachstellen, wiederholen; Regel gegen Wegtanken bei Bossen | **PAUSIERT** 30.11. (Bot-Balancing erst nach dem Gesamtplan; braucht K2 und K3) |
+| K5 | Auswertung je Level: Schaden je Fähigkeit, starke und schwache, Kombinationen | **PAUSIERT** 30.11. (Bot-Balancing, fällt aus K4 ab) |
+| K6 | Gamepad: automatisch erkannt, gleichzeitig mit Maus und Tastatur, Spiel und Menüs | PLANNED, unabhängig vom Gesamtplan; Beginn entscheidet der Nutzer |
 
 ### Offene Fragen
 
-**Gesamtplan des Spiels (30.11., vor K2–K6; erarbeitet der Nutzer, ein Vorschlag des Agenten nur auf Wunsch):**
+**Gesamtplan des Spiels (30.11., vor K2–K5; erarbeitet der Nutzer, ein Vorschlag des Agenten nur auf Wunsch):**
 - **Spiellänge:** Wie viele Stunden bis zum Ende der Kampagne, und wie viele Versuche je Level sind gewollt (beim ersten Durchgang und beim Wiederholen)?
 - **Akte und Level:** Bleibt es bei drei Akten mit je drei Leveln und 30 Minuten je Level? Gibt es Wiederspielwert nach dem Abschluss (Endlos, höhere Schwierigkeit, Bestzeiten)?
 - **Talentpunkte:** Wofür gibt es Punkte (Stufe im Lauf, Bosse, erstes Mal, Level-Abschluss), wie viele je Level, und sinkt der Ertrag beim Wiederholen eines leichteren Levels? Heute bringt ein Lauf etwa einen Punkt je zwei Stufen, ein langer Lauf durch Level 1 also 20–27.

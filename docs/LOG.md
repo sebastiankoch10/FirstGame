@@ -7,7 +7,7 @@ updated: 2026-11-30
 ### 2026-11-30 · Claude · Spielstand-Simulation (K1), Level 1 vermessen, pausiert bis zum Gesamtplan
 - Neu: `QA/tools/run_career.py`, `QA/tools/analyze_career.py`, Berichte mit Befehlen und Seeds in `QA/data/career-2026-11-30/`. Geändert: `QA/tools/native_mc_harness.gml` (Bot auf dem heutigen Stand), `tests/tools/clean_test_artifacts.py` (schont laufende Simulationen), `tests/tools/vault_check.py` (Kopfdaten müssen geschlossen sein).
 - Rückmeldung des Nutzers: Entwurf zuerst mit Codex, keine Lichtreaktion, Musik zuletzt, Lichttropfen entfallen (noch offen, GameMaker war geöffnet). Kampagne als Spielstand und Gamepad als Soll.
-- Messung: 234 Läufe aus 20 Spielständen; kein Bot schafft Level 1. Danach K1 pausiert, K2–K6 warten auf den Gesamtplan (Nutzer).
+- Messung: 234 Läufe aus 20 Spielständen; kein Bot schafft Level 1. Danach das Bot-Balancing pausiert (K1, K4, K5); K2 und K3 warten auf den Gesamtplan, das Gamepad (K6) ist unabhängig (Nutzer).
 - Tests: docs, anchors, compile PASS; Spielcode nicht geändert. Doku: Leitbild, Progression & Builds, Roadmap (K1–K6, Fragen zum Gesamtplan), Tests & QA, DECISIONS, Bugs & Ideen. Kein Push.
 
 ### 2026-11-29 · Claude · Gesamtauftrag: Tempel-Wellen, Endstufen der Zauber, Talentbedienung, HUD G, sechs Waldgegner, Icons, Partikelwolken
