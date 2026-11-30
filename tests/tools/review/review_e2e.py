@@ -21,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'tests' / 'tools'))
 import run_native_harness as rn  # noqa: E402
+from test_copy import exit_verdict  # noqa: E402
 
 NAME, PX, TAG = 'FirstGameReviewE2E', 'rv', 'REVIEW'
 LOCAL = Path(os.environ['LOCALAPPDATA'])
@@ -89,7 +90,7 @@ def main() -> None:
             res, exc, fails = rn.parse_result(texts, TAG)
             rn.collect_captures(work, PX, started)
             results[phase] = res or {'passed': False, 'failures': fails, 'error': 'no result'}
-            check(bool(res) and res.get('passed') and code == 0 and not exc, f'phase {phase}: {res and res.get("failures")} exc={exc[:2]} exit={code}')
+            check(exit_verdict(code, bool(res) and bool(res.get('passed')), exc)[0], f'phase {phase}: {res and res.get("failures")} exc={exc[:2]} exit={code}')
             if phase == 'a':
                 recs = json.loads((TEST_SAVE / 'review_approvals.json').read_text(encoding='utf-8'))['approvals'] if (TEST_SAVE / 'review_approvals.json').exists() else []
                 check(len(recs) == 2 and all(r.get('test') is True for r in recs), f'two technical test verdicts stored ({len(recs)})')
@@ -137,7 +138,7 @@ def main() -> None:
         res, exc, fails = rn.parse_result(texts, TAG)
         rn.collect_captures(work, PX, started)
         results['c'] = res or {'passed': False, 'failures': fails, 'error': 'no result'}
-        check(bool(res) and res.get('passed') and code == 0 and not exc, f'phase c: {res and res.get("failures")} exc={exc[:2]} exit={code}')
+        check(exit_verdict(code, bool(res) and bool(res.get('passed')), exc)[0], f'phase c: {res and res.get("failures")} exc={exc[:2]} exit={code}')
     finally:
         rn.cleanup(work)
     check(tree_hash(REAL_SAVE) == real_before, 'real save folder %LOCALAPPDATA%\\FirstGame unchanged')

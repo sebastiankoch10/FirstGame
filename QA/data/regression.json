@@ -165,11 +165,11 @@
       }
     ],
     "performance": {
-      "max_frame_ms": 25.413,
+      "max_frame_ms": 17.059,
       "measurement": "Native get_timer frames with150 AI enemies, heavy rain and boss acid. Short sample; PNG export outside measurement.",
       "enemies": 150.0,
       "frames": 60.0,
-      "mean_frame_ms": 17.36705
+      "mean_frame_ms": 16.667449999999995
     },
     "twins_abilities": [
       {
@@ -362,7 +362,7 @@
   "passed": true,
   "checks": 820.0,
   "exit_code": 0,
-  "logs": "QA\\logs\\regression-20261130-164044",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\regression\\20261130-170925",
   "screenshots": [
     "qacapture-crowd150-heavy-rain.png",
     "qacapture-hud-full-build-1280.png",

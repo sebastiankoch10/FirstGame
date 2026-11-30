@@ -38,35 +38,36 @@ INDEX = LOCAL / 'qa-hash-index.json'
 PY = sys.executable
 BUILD_DIRS = ('objects', 'scripts', 'rooms', 'sprites', 'sounds', 'tilesets', 'options', 'shaders')
 
-# name: command, report json (relative to ROOT), extra input files, typical minutes, what it covers
+# name: command, report json (relative to ROOT), extra input files, typical minutes, what it covers, and dir: the folder
+# under %LOCALAPPDATA%/FirstGame-Tests the suite builds in (None: no build). tests/tools/clean_test_artifacts.py reads it.
 SUITES = {
     'static': dict(cmd=['QA/tools/validate_project.py'], report=None, inputs=[], minutes=.1,
                    covers='Ressourcen/yyp-Konsistenz (ohne Build)'),
     'anchors': dict(cmd=['QA/tools/check_telemetry_anchors.py'], report=None,
                     inputs=['QA/tools/check_telemetry_anchors.py', 'QA/tools/telemetry_injections.py'], minutes=.02,
                     covers='Telemetrie-Anker der Simulationen passen zum Code (ohne Build, Sekunden)'),
-    'compile': dict(cmd=['tests/tools/levels/compile_check.py'], report=None, inputs=[], minutes=2,
+    'compile': dict(cmd=['tests/tools/levels/compile_check.py'], report=None, inputs=[], minutes=2, dir='compile',
                     covers='Igor-Build des echten Projekts (nur wenn keine Suite laeuft)'),
     'regression': dict(cmd=['QA/tools/run_qa_regression.py'], report='QA/data/regression.json',
                        inputs=['QA/tools/run_qa_regression.py', 'QA/tools/qa_regression_harness.gml', 'tests/boss_v2_harness.gml'],
-                       minutes=4, covers='811 Kernpruefungen: Bewegung, Kampf, Zauber, Muenzen, Pause, Game Over, Bosse v2'),
+                       minutes=4, dir='regression', covers='811 Kernpruefungen: Bewegung, Kampf, Zauber, Muenzen, Pause, Game Over, Bosse v2'),
     'feature': dict(cmd=['tests/tools/run_native_harness.py', 'feature'], report='tests/reports/feature-harness-result.json',
-                    inputs=['tests/tools/run_native_harness.py', 'tests/feature_harness.gml'], minutes=3,
-                    covers='Talente, Ausruestung, Zauber-VFX'),
+                    inputs=['tests/tools/run_native_harness.py', 'tests/feature_harness.gml'], minutes=3, dir='feature',
+                    covers='Talente, Ausruestung, Zauber-VFX, Gamepad'),
     'boss': dict(cmd=['tests/tools/run_native_harness.py', 'boss'], report='tests/reports/boss-harness-result.json',
-                 inputs=['tests/tools/run_native_harness.py', 'tests/boss_harness.gml'], minutes=6,
+                 inputs=['tests/tools/run_native_harness.py', 'tests/boss_harness.gml'], minutes=6, dir='boss',
                  covers='Bossmuster, Ausweich-Orakel, Kiting, Aufholattacken'),
     'level': dict(cmd=['tests/tools/run_level_smoke.py'], report='tests/reports/level-smoke-result.json',
-                  inputs=['tests/tools/run_level_smoke.py', 'tests/level_harness.gml'], minutes=6,
+                  inputs=['tests/tools/run_level_smoke.py', 'tests/level_harness.gml'], minutes=6, dir='level-smoke',
                   covers='Level Wald: Menue->Welt->Gegner->Bosse->Neustart'),
     'classes': dict(cmd=['tests/tools/run_class_dragon_smoke.py'], report='tests/reports/class-dragon-native.json',
-                    inputs=['tests/tools/run_class_dragon_smoke.py', 'tests/class_dragon_harness.gml'], minutes=3,
+                    inputs=['tests/tools/run_class_dragon_smoke.py', 'tests/class_dragon_harness.gml'], minutes=3, dir='classes',
                     covers='Startwaffen/Kombos aller Klassen (Schwert 3, Magierin 4, Waldlaeufer 12), Warnflaechen-Rendering, Klassen-DPS'),
     'visual': dict(cmd=['tests/tools/run_native_harness.py', 'visual'], report='tests/reports/visual-harness-result.json',
-                   inputs=['tests/tools/run_native_harness.py', 'tests/visual_harness.gml'], minutes=4,
+                   inputs=['tests/tools/run_native_harness.py', 'tests/visual_harness.gml'], minutes=4, dir='visual',
                    covers='Spielerfiguren: alle Zustaende in acht Richtungen, Standhoehe im Spiel, Aufnahmen aller Klassen'),
     'world': dict(cmd=['tests/tools/run_native_harness.py', 'world'], report='tests/reports/world-harness-result.json',
-                  inputs=['tests/tools/run_native_harness.py', 'tests/world_harness.gml'], minutes=5,
+                  inputs=['tests/tools/run_native_harness.py', 'tests/world_harness.gml'], minutes=5, dir='world',
                   covers='Wald-Weltverlauf: offene Phase, schliessender Wald, Dornen, Tempelhof, Endboss, Level-Ende'),
 }
 MAINTAINED = ['regression', 'feature', 'boss', 'level', 'classes', 'visual', 'world']
@@ -78,17 +79,18 @@ SUITES['docs'] = dict(cmd=['tests/tools/vault_check.py', '--since', 'HEAD'], rep
 # on paths, REVIEW_TOUCH on changed lines of the shared menu files). Never part of the default tier-3 list.
 SUITES['review'] = dict(cmd=['tests/tools/review/review_e2e.py'], report='tests/reports/review-e2e-result.json',
                         inputs=['tests/tools/review/review_e2e.py', 'tests/tools/review/review.py', 'tests/review_harness.gml', 'review/registry.json'],
-                        minutes=7, covers='Review-Center Ende-zu-Ende: Liste, Szenariostart, Freigabeknopf, Persistenz, Sync, Revision')
+                        minutes=7, dir='review-e2e', covers='Review-Center Ende-zu-Ende: Liste, Szenariostart, Freigabeknopf, Persistenz, Sync, Revision')
+# Load measurement (real frame time, run without parallel load): only on request, never part of a tier.
+SUITES['perf'] = dict(cmd=['tests/tools/run_native_harness.py', 'perf'], report='tests/reports/perf-harness-result.json',
+                      inputs=['tests/tools/run_native_harness.py', 'tests/perf_harness.gml'], minutes=6, dir='perf',
+                      covers='Lastmessung: Bildzeit, fps_real, Zaehler je Szenario (nur auf Anlass, ohne parallele Last)')
+# Test folders of tools outside the tiers, with the number of runs the cleaner keeps (native-mc-<phase>: run_native_mc.py).
+TOOL_DIRS = {'scene': 6, 'career': 6, 'perf-profile': 2, 'native-mc-*': 1}
+# Folders the cleaner never touches: character segmentation cache, previews of the art tools, local style references.
+KEEP_DIRS = {'charcache', 'overhaul', 'dragon-parts', 'reference'}
 REVIEW_RX = re.compile(r'^(scripts/review_center/|scripts/review_registry_data/|tests/tools/review/|tests/review_harness\.gml$)')
 REVIEW_SHARED = ['scripts/gameplay/gameplay.gml', 'scripts/boss_test_mode/boss_test_mode.gml', 'objects/ObjectMainMenu', 'objects/ObjectController/Draw_64.gml']
 REVIEW_TOUCH = re.compile(r'review_|round_menu_|menu_mode\s*==\s*"review"|pause_geometry|boss_test_pending_start')
-# Not part of any tier (kept for history): reason
-LEGACY = {
-    'tests/_legacy/run_combat_smoke.py': 'veraltet, Absturz 0xC0000005 seit 2026-11-24, baut in output/',
-    'tests/_legacy/run_boss_v2_smoke.py': 'doppelt: boss_v2_harness laeuft in regression mit',
-    'tests/_legacy/run_player_animation_legacy.py': 'alte Figurenanimation vor v3',
-}
-
 # (path regex, system note in docs/Systeme, suites)
 RULES = [
     (r'^scripts/(talents|equipment|spell_vfx)/', 'Talente/Ausruestung/Effekte', ['feature']),
@@ -108,11 +110,11 @@ RULES = [
     (r'^tests/(\w+)_harness\.gml$|^tests/tools/run_', 'Testcode', []),
 ]
 CORE = re.compile(r'^(objects/ObjectController/Step_0|objects/ObjectPlayer/Step_0|scripts/gameplay/|scripts/reset_round/|scripts/apply_passives/|FirstGame\.yyp)')
-HARNESS_SUITE = {'tests/feature_harness.gml': 'feature', 'tests/boss_harness.gml': 'boss', 'tests/level_harness.gml': 'level', 'tests/world_harness.gml': 'world',
-                 'tests/class_dragon_harness.gml': 'classes', 'tests/visual_harness.gml': 'visual',
-                 'QA/tools/qa_regression_harness.gml': 'regression', 'tests/boss_v2_harness.gml': 'regression',
-                 'QA/tools/run_qa_regression.py': 'regression', 'tests/tools/run_level_smoke.py': 'level',
-                 'tests/tools/run_class_dragon_smoke.py': 'classes', 'tests/tools/run_native_harness.py': 'feature'}
+# Harness and runner files of the maintained suites -> the suite they belong to (first suite wins for a shared runner).
+HARNESS_SUITE = {}
+for _name in MAINTAINED:
+    for _path in SUITES[_name]['inputs']:
+        HARNESS_SUITE.setdefault(_path, _name)
 # Most relevant single suite per system for tier 1
 TIER1_PICK = ['classes', 'visual', 'feature', 'boss', 'world', 'level', 'regression']
 
@@ -257,6 +259,10 @@ def run_suite(name, force, cache):
     elif code:
         tail = log.read_text(encoding='utf-8', errors='replace').strip().splitlines()[-4:]
         res['detail'] = ' | '.join(l[:160] for l in tail)
+    if res['status'] == 'PASS' and s['report'] and (ROOT / s['report']).is_file() and (ROOT / s['report']).stat().st_mtime >= t - 1:
+        note = json.loads((ROOT / s['report']).read_text(encoding='utf-8')).get('exit_note')
+        if note:
+            res['detail'] = (res.get('detail', '') + ' ' + note).strip()  # tests/tools/test_copy.py exit_verdict
     if key:
         cache[name] = dict(hash=key, status=res['status'], checks=res.get('checks'), date=time.strftime('%Y-%m-%d %H:%M'))
         CACHE.write_text(json.dumps(cache, indent=1), encoding='utf-8')

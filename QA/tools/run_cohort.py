@@ -18,7 +18,7 @@ def _rel(p):
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('--reuse',type=Path,required=True)
-    ap.add_argument('--phase',choices=['baseline','after','holdout'],default='baseline')
+    ap.add_argument('--phase',choices=['after','holdout'],default='after')
     ap.add_argument('--workers',type=int,default=4)
     ap.add_argument('--runs-per-class-per-worker',type=int,default=3)
     ap.add_argument('--seedstart',type=int,required=True)

@@ -4,6 +4,12 @@ updated: 2026-11-30
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-11-30 · Claude · Testwerkzeuge aufgeräumt
+- Neu: `tests/tools/test_copy.py` (Eingabe-Ersetzung, Vorspann, `exit_verdict`: 0xC0000005 nach vollständigem Ergebnis = PASS mit Hinweis). Geändert: `qa.py` (Testordner je Suite, `perf`, `TOOL_DIRS`, `KEEP_DIRS`, `HARNESS_SUITE` abgeleitet, `LEGACY` entfernt), `clean_test_artifacts.py` (Regeln aus `qa.py`), alle Runner und `review_e2e.py`, `run_qa_regression.py` (baut außerhalb des Projekts, Bilder beim Lauf statt in `QA/screenshots`), `boss_mc_harness.gml` / `run_boss_mc.py` (Minute 10/20/30, sechs Bosse, vier Klassen), `run_native_mc.py` / `run_boss_mc.py` / `run_cohort.py` ohne die tote Phase `baseline` (Stand 24.11.), `telemetry_injections.py` (Quellen der Waldgegner), `analyze_career.py`.
+- Entfernt: 21 Werkzeuge der alten Codex-Berichte (`QA/tools/finalize_qa.py`, `write_*_report.py`, `audit_visuals.py` …, `tests/tools/finalize_*`, `levels/ambience.py` …; Liste im Commit).
+- Tests: Regression 820, Feature 912, Level 39, Klassen 151, Review 23, docs, anchors, static PASS; Ersetzung der Eingaben für alle 130 GML-Dateien gleich wie vorher; Bosssimulation 4 Fälle gelaufen.
+- Doku: Tests & QA, Bugs & Ideen, DECISIONS, HANDOFF. Kein Push.
+
 ### 2026-11-30 · Claude · Gamepad (K6)
 - Neu: Skript `pad_input` (Pad automatisch erkannt, gleichzeitig mit Maus und Tastatur; Stick bewegt in Menüs den Mauszeiger), Begin Step in `ObjectController` und `ObjectMainMenu` (`pad_step`).
 - Geändert: `ObjectPlayer`, `ObjectController`, `ObjectMainMenu` (Step), `gameplay`, `pause_tabs`, `menu_v3`, `talent_v3`, `talents`, `equipment_ui`, `world_map`, `spell_ui_v2`, `boss_test_mode`; Runner setzen `global.pad_off`; Feature-Harness Stufe 14 (simuliertes Pad); `ide_folders.py`.
@@ -120,38 +126,3 @@ updated: 2026-11-30
 - Regeln: AGENTS.md (Review-Workflow neu gefasst, „Offenes melden statt abarbeiten“), CLAUDE.md, `.claude/agents/*`, `.codex/agents/*`, Systemnotizen Review-Center, Tests & QA, UI, Zauber & Passiva.
 - Overhaul: Richtung bestätigt, Ausrollen beendet; Zauber/Passiva und Gegnerangriffe herausgelöst (Roadmap 14–16, Visuelles Leitbild 7.4).
 - Design (nur festgehalten): Leitbild G19, Kampf & Begegnungen 5.0, Boss-Design B2; ersetzte Marker-Regeln durchgestrichen (auch Visuelles Leitbild 3a, Technische Architektur 4.5, Qualitätsstandard Status „nach Kanon entschieden“); DECISIONS, Bugs & Ideen.
-
-### 2026-11-26 nachts · Claude · Grafik-Overhaul HD-2D, Schritte 0–3 (Grundlage und Schaustück) plus Ergänzung Figuren und Gefahrenflächen
-- Neu:
-  - `scripts/render_fx` mit den Shadern `sh_fx_bright`, `sh_fx_blur`, `sh_fx_composite`: Nachbearbeitung nur der Weltebene, die Lesbarkeitsebene bleibt unverändert;
-  - `scripts/fx_particles` (Pixelpartikel), `scripts/atmos_fx` (Atmosphäre je Level), `scripts/fx_attacks` (Feueratem-Dekor);
-  - `scripts/fx_character` mit `sh_fx_char` (Randlicht, Trefferaufblitzen, Schatten, Staub, Aura, Waffenglühen);
-  - `vfx_beam_fire_hd` (neue Gefahrenfläche des Feuerstrahls).
-- Geändert:
-  - `atmosphere` (verstärkbares Licht, Lichtmessung für die Figur);
-  - `ObjectController` Step und Draw End (Weltebene, Nachbearbeitung, Lesbarkeitsebene, `FXP_TOP`);
-  - `ObjectPlayer/Draw_0`;
-  - `spell`, `gameplay_polish` (Feuerball, Eisball, Kettenblitz);
-  - `reset_round`.
-- Werkzeuge: `shaders/` in allen Testkopien und den `qa.py`-Eingaben, `gm_project.shader`, IDE-Ordnerregeln, Aufräumer behält `overhaul/` und `reference/`. Referenzbilder lokal unter `FirstGame_ArtPack/reference/octopath/` (gitignored).
-- Doku: Leitbild G10, Visuelles Leitbild 7, Fähigkeiten/VFX, Technische Architektur, Assets & Pipeline (Referenzordner, 7.8), Roadmap 14, DECISIONS, Systemnotizen. Review: 8 neue Einträge, `boss.dragon.beam` Rev. 3 und `boss.twins.checker` Rev. 2 per bump.
-- Tests: QA Stufe 3 PASS (docs, anchors, static, Regression 811, Feature 219, Boss 190, Level 174, Klassen 151, Visual 77, Review 18); perf PASS laut Suite; Bosskämpfe und Horde wie vorher (16,7–17,3 ms), Münz-Belastungstest 17,2–17,5 → 18,4–18,6 ms (FAIL gegen 60 FPS, war schon vorher knapp darunter); visual-qa: Strahlrand PASS (klarer als vorher); Gegner am Rand nach Korrektur der Schutzmaske wieder scharf (±9 % Helligkeit). Messung der Gegner am Rand nach visual-qa-Hinweis korrigiert (Schutzmaske als feste Körperform). Spar-Maßnahmen: ein Weichzeichner-Durchgang je Kette, Schwebeteilchen gruppenweise und bei Horden ausgedünnt, Gegnerschatten als ein Sprite, Feuerstrahl gröber segmentiert.
-
-### 2026-11-26 abends · Claude · Basemodels verworfen, Rüstung unsichtbar, Review-Urteil mit Kommentar
-- Spiel: `equipment_visual` (`EQUIPMENT_ARMOR_VISIBLE false`, nur Waffe gezeichnet), `review_center` (Urteilsdialog „Gut“ / „Nicht gut“ mit Kommentar, „komplett weg“ / „anders“, Reiter „Nicht gut“), `gameplay` und `ObjectController/Step_0` (Dialog besitzt Eingabe, Esc schließt nur ihn).
-- Werkzeuge und Tests: `review.py` (Status `rejected`, `feedback`, Kommentare in `status`), `review_e2e.py` und `review_harness.gml` (Dialog, Kommentar, Abbruch), `visual_harness.gml` (Rüstung pixelgleich unsichtbar, Waffe sichtbar). Review: `char.armor.hidden` neu; die ersten beiden Nutzerfreigaben sind verarbeitet.
-- Doku: Visuelles Leitbild 5.5a, Klassen, Assets & Pipeline 7.1/7.7, Roadmap 11, Progression & Builds, DECISIONS, AGENTS „Review-Workflow“, Systemnotizen (Charaktergrafik, Ausrüstung, Review-Center, Tests & QA), ArtPack-READMEs, HANDOFF; LOG bis 24.11. nach `_archive/LOG_2026.md`.
-- Nachgebessert: Pausenliste mit beiden Urteilszeilen rückt zusammen (`pause_row_pitch` in `gameplay_polish`, normales Pausenmenü unverändert), weil „Einstellungen“ sonst unter den Hilfezeilen lag. Testcode `review_harness` (Bildtakt, kein Funktionsname `real`).
-- Tests: QA Stufe 3 PASS (docs, anchors, static, Regression 811, Feature 195, Boss 190, Level 174, Klassen 151, Visual 77, Review 18).
-
-### 2026-11-26 · Claude · Orakel für Drachen-Projektile, Codex-Übergabe geprüft
-- `tests/boss_harness.gml`: Das Orakel sieht die Projektile des Drachen (gleiche Trefferregel wie `boss_hazards_step`), Zählung `bullets` und `bullet_frames` je Fall. Spielcode unverändert.
-- Übergabe: Pfade existieren. Korrigiert sind die Atlasgrößen (5 von 12 abweichend, Waldläufer combat 9 Reihen) und der Alpha-Schnitt 128/180 in `Assets & Pipeline.md` 7.1 und `base_neutral/README.md`. `check_base_neutral.py` nutzt jetzt die Zellgrenzen des Importers und hat die Option `--dir`.
-- Doku: Bosse (Tabelle Projektile), Bugs & Ideen (Prüffrage Leere/Wind), Tests & QA, HANDOFF.
-- Tests: QA PASS (docs, anchors, Boss 190); 0 unsichere Bilder in allen Drachenfällen. Probe `check_base_neutral` PASS bzw. FAIL wie erwartet.
-
-### 2026-11-26 · Claude · Kurskorrektur: Basemodel ohne Ausrüstung (Priorität 1), Erzeugung blockiert
-- Regel zentral verankert: `Visuelles Leitbild & Animation.md` 5.5a (Verbots- und Erlaubnisliste, Ebenen-Stapel mit 10 Ebenen). Die heutigen Figuren sind als ausgerüstete Startfiguren eingestuft.
-- Widersprüche bereinigt: `Klassen.md` (Aussehen ohne Umhang, Robe, Köcher als Identität), `DECISIONS.md` („Umhänge bleiben im Basismodell“ ersetzt), `Assets & Pipeline.md` 7.1 und 7.7, `Progression & Builds.md`, Roadmap 11, Systemnotizen Charaktergrafik und Ausrüstung, ArtPack-README, `base_neutral/README.md`.
-- Werkzeuge: `check_base_neutral.py` (Schwellen für Figuren ohne Umhang und Robe), `atlas.py` und `art_paths.py` (Beschreibung). Review: `char.equipment.mage` und `.ranger` ersetzt (34 offen).
-- Nicht erzeugt: die Basemodels selbst (kein Bildwerkzeug in dieser Umgebung). Tests: docs PASS, Registry gültig.

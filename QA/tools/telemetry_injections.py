@@ -61,6 +61,11 @@ def apply_injections(code, path):
         # Dragon melee (bite / tail sweep) announces its sector the same way.
         code = _replace(code, '_b.dragon_pose_locked=false;_b.enc_cfg=c;_b.enc_hits=0;', '_b.dragon_pose_locked=false;qa_source_seen(qa_source_snapshot(_b,kind),c.warning);_b.enc_cfg=c;_b.enc_hits=0;')
         code = _replace(code, '_b.enc_geometry.elapsed=_b.dragon_state_age;', '_b.enc_geometry.elapsed=_b.dragon_state_age;qa_source_seen(qa_source_snapshot(_b,_b.boss_cast),_b.enc_cfg.warning,!array_contains(["meteor","stomp","void","volley","wind"],_b.boss_cast) && telegraph_contains(_b.enc_geometry,ObjectPlayer.x,ObjectPlayer.y-10),false);')
+    elif p.endswith("scripts/forest_enemies/forest_enemies.gml"):
+        # Forest enemies (29.11.): the snake's spit and the leaf / wisp bursts carry their enemy as source. Before, the spit
+        # counted as "unattributed" and the bursts as contact of their owner (the spawner).
+        code = _replace(code, 'damage:_e.damage*d.hit,forest:"spit"});', 'damage:_e.damage*d.hit,forest:"spit",qa_source:{boss:"",ability:"forest_snake",uid:0,kind:"enemy_attack",delivery:"spit"}});')
+        code = _replace(code, '    if(is_struct(zone))zone.plain=true;', '    if(is_struct(zone)){zone.plain=true;zone.qa_source={boss:"",ability:"forest_"+role,uid:0,kind:"enemy_attack",delivery:zone.kind};}')
     elif p.endswith("scripts/boss_combat/boss_combat.gml"):
         code = _replace(code, 'owner:_boss,x:_boss.x,y:_boss.y-20,', 'owner:_boss,qa_source:qa_source_snapshot(_boss,"projectile"),x:_boss.x,y:_boss.y-20,')
         code = _replace(code, '_b.boss_cast=_pattern; _b.boss_state="windup";', '_b.boss_cast=_pattern; _b.boss_state="windup";qa_boss_note(_b,_pattern);')

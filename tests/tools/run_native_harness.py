@@ -25,6 +25,8 @@ sys.path.insert(0, str(Path.home() / 'AppData/Local/pipx/pipx/venvs/gms-mcp/Lib/
 from gms_helpers.gamemaker_machine_lock import gamemaker_machine_operation  # noqa: E402
 from gms_helpers.gm_json import dumps, loads  # noqa: E402
 from gms_helpers.runner import GameMakerRunner  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from test_copy import CREATE_PREFIX, exception_handler, exit_verdict, rewrite_inputs  # noqa: E402
 
 SUITES = {
     'feature': ('tests/feature_harness.gml', 'ft', 'FEATURE', 'FirstGameFeatureSmoke', 900),
@@ -61,8 +63,7 @@ def prepare_copy(suite, harness, px, tag, name, extra, work=None, menu_draw_suff
     helper = project / 'scripts/gameplay/gameplay.gml'
     write(helper, helper.read_text(encoding='utf-8-sig') + '\n' + (ROOT / harness).read_text(encoding='utf-8-sig'))
     p = project / 'objects/ObjectMainMenu/Create_0.gml'
-    write(p, 'global.pad_off=true;global.master_volume=0;global.music_volume=0;global.effects_volume=0;\n' + p.read_text(encoding='utf-8-sig') +
-          f'\nexception_unhandled_handler(function(ex){{show_debug_message("{tag}_EXCEPTION "+json_stringify(ex));game_end();return true;}});\n')
+    write(p, CREATE_PREFIX + '\n' + p.read_text(encoding='utf-8-sig') + exception_handler(tag))
     for rel, prefix in (('objects/ObjectMainMenu/Step_0.gml', f'{px}_menu_tick();\n'), ('objects/ObjectController/Step_0.gml', f'{px}_controller_tick();\n')):
         p = project / rel; write(p, prefix + p.read_text(encoding='utf-8-sig'))
     p = project / 'objects/ObjectController/Draw_64.gml'
@@ -73,11 +74,7 @@ def prepare_copy(suite, harness, px, tag, name, extra, work=None, menu_draw_suff
         write(p, p.read_text(encoding='utf-8-sig').replace('var gw = display_get_gui_width();', 'var gw = display_get_gui_width();' + menu_draw_suffix, 1))
     for path in project.rglob('*.gml'):
         code = path.read_text(encoding='utf-8-sig')
-        for src, dst in (('keyboard_check_pressed', 'gp_key_pressed'), ('keyboard_check', 'gp_key_down'), ('mouse_check_button_pressed', 'gp_mouse_pressed'),
-                         ('mouse_check_button', 'gp_mouse_down'), ('device_mouse_x_to_gui', 'gp_gui_x'), ('device_mouse_y_to_gui', 'gp_gui_y')):
-            code = code.replace(src + '(', dst + '(')
-        code = re.sub(r'\bmouse_x\b', 'gp_mouse_x()', code)
-        code = re.sub(r'\bmouse_y\b', 'gp_mouse_y()', code)
+        code = rewrite_inputs(code, 'gp')
         code = code.replace('show_error(', f'{px}_show_error(')
         for pattern, repl in extra:
             code = re.sub(pattern, repl, code)
@@ -160,7 +157,9 @@ def main():
         result = {'passed': False, 'checks': 0, 'failures': fails, 'error': f'no {tag}_RESULT'}
     result.update(exit_code=code, logs=str(work), exceptions=exc[:5], captures=sorted(p.name for p in work.glob('*.png')),
                   test_type='native Windows VM, injected input; not manual play')
-    result['passed'] = bool(result.get('passed')) and code == 0 and not exc
+    result['passed'], note = exit_verdict(code, bool(result.get('passed')), exc)
+    if note:
+        result['exit_note'] = note
     write(ROOT / f'tests/reports/{suite}-harness-result.json', json.dumps(result, indent=2) + '\n')
     cleanup(work)
     print(json.dumps({k: result.get(k) for k in ('passed', 'checks', 'failures', 'exceptions', 'metrics', 'captures', 'logs')}, indent=2), flush=True)

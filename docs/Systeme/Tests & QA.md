@@ -37,9 +37,11 @@ Native GameMaker-Tests in isolierten Kopien unter `%LOCALAPPDATA%\FirstGame-Test
 
 - **QA-Prüfer** (nur lesend, gleicher Inhalt): `.codex/agents/qa.toml` und `.claude/agents/qa.md`. `.github/agents/qa.agent.md` ist Legacy (Copilot).
 - **Abnahme von Inhalten:** Statusskala und Kriterien Q1–Q11 in [[Qualitätsstandard]].
-- **Simulationen** (Stufe 4): Spielstände mit `QA/tools/run_career.py` und `analyze_career.py` (seit 30.11., Abschnitt „Spielstand-Simulation“); ältere Werkzeuge `run_cohort.py`, `run_boss_mc.py`, `analyze_v3.py` (Codex-Zeit, kennen den heutigen Stand nicht).
+- **Simulationen** (Stufe 4): Spielstände mit `QA/tools/run_career.py` und `analyze_career.py` (seit 30.11., Abschnitt „Spielstand-Simulation“); isolierte Bosskämpfe mit `run_boss_mc.py` (seit 30.11. vier Klassen, alle sechs Bosse, Hauptbosse in Minute 10 / 20 / 30 mit Fähigkeiten 1–3 / 1–6 / 1–9, Minibosse in ihrer Minute; die Phase `baseline`, die den eingefrorenen Stand vom 24.11. aus `QA/baseline/project` baute, gibt es seit 30.11. nicht mehr, Standard ist `after` = aktueller Stand); ältere Werkzeuge `run_cohort.py`, `analyze_v3.py` (Codex-Zeit, kennen den heutigen Stand nicht).
 - **Szenen-Aufnahme** (kein Test): `python tests/tools/record_scene.py walk|combat|spell|boss|horde` mit `--class`, `--level`, `--spell NAME --spell-level N`, `--boss`, `--minute`. Harness `tests/scene_harness.gml` (Präfix `sc`), `delta_time` fest auf 60 Hz, Ergebnis WebP plus Übersichtsbild unter `%LOCALAPPDATA%\FirstGame-Tests\scene\<Zeit>\`. Seit 25.11.
-- **Aufräumen:** `tests/tools/clean_test_artifacts.py` (läuft nach `qa.py` und `record_scene.py`): je Ordner die 2 neuesten Läufe, Probe-Ordner nach 3 Tagen, Capture-PNGs in den Build-Speicherordnern, ungetrackte `QA/logs/regression-*` bis auf 3. `qa-cache.json` und `charcache` bleiben.
+- **Aufräumen:** `tests/tools/clean_test_artifacts.py` (läuft nach `qa.py` und `record_scene.py`). Welche Testordner es gibt, steht seit 30.11. nur in `qa.py`: `SUITES[..]['dir']` (je Suite die 2 neuesten Läufe), `TOOL_DIRS` (Aufnahmen, Spielstand-Simulationen, Profiler, `native-mc-*` mit eigener Zahl) und `KEEP_DIRS` (nie angefasst: `charcache`, `overhaul`, `dragon-parts`, `reference`). Andere Ordner sind Probeordner und gehen nach 3 Tagen oder mit `--probes`; nichts, in das in den letzten 3 Stunden geschrieben wurde. Dazu Capture-PNGs in den Build-Speicherordnern. `qa-cache.json` bleibt.
+- **Gemeinsame Teile der Runner (seit 30.11.):** `tests/tools/test_copy.py` – `CREATE_PREFIX` (Ton aus, echte Pads aus), `rewrite_inputs` (Tastatur und Maus der Testkopie durch die Eingabe des Harness ersetzen; Familien `gp`, `qr`, `qa`), `exception_handler`, `exit_verdict`. Alle Runner (`run_native_harness.py` und was darauf aufbaut, `run_level_smoke.py`, `run_class_dragon_smoke.py`, `QA/tools/run_qa_regression.py`, `QA/tools/run_native_mc.py`, `review_e2e.py`) nutzen es; eine neue Eingabefunktion oder Regel wird nur dort ergänzt.
+- **Regression** baut seit 30.11. in `%LOCALAPPDATA%\FirstGame-Tests\regression\<Zeit>\` wie alle anderen Suiten, nicht mehr in `QA/logs/` im Projekt.
 - `run_native_harness.py`: `EXTRA_REPLACEMENTS` für zusätzliche Code-Ersetzungen in der Testkopie; Captures werden verschoben statt kopiert.
 - **Feste Bildzeit für `boss`** (`FIXED_DT_SUITES`, seit 25.11.): `delta_time` ist in der Testkopie 16667 µs. Grund: Der Orakel-Bot rechnet mit 1/60 s, die Bosse mit der echten Bildzeit; Bildraten-Schwankungen verschoben die Kennzahl „Muster erzwingen Umpositionierung“ (10/9/8 von 17).
 
@@ -94,7 +96,7 @@ Native GameMaker-Tests in isolierten Kopien unter `%LOCALAPPDATA%\FirstGame-Test
     - dass die neuen Effekte den Spiel-Zufallsgenerator nicht berühren;
     - die Bausteine eines Einschlags;
     - kompilierte und aktive Shader sowie die Atmosphäre.
-  - `clean_test_artifacts.py` behält `overhaul/` (Vorher-Nachher-Aufnahmen) und `reference/`.
+  - `clean_test_artifacts.py` behält die Ordner aus `KEEP_DIRS` in `qa.py`.
 
 - **Suite `world` (seit 27.11.):** `python tests/tools/run_native_harness.py world`, Harness `tests/world_harness.gml` (Präfix `wp`), feste Bildzeit, 74 Prüfungen in sieben Fällen (offen, vorwärts, zurück, Zickzack, stehen, Seed, Last). Wächter in jedem Bild: nichts entsteht im Bild, keine sichtbare Zelle wird blockiert, keine blockierte Randzelle ohne Dickicht, Tor erreichbar, jeder Treffer aus einem angekündigten Dornenausbruch. Der Übergang läuft im Zeitraffer (`global.dwp_time_scale`), Vorwarnzeiten und Spielertempo bleiben echt.
   - Aufnahme: `python tests/tools/record_scene.py world --minute 8` (Zeitfaktor; `--ability 1` verweilt, bis das Tal eng ist).
@@ -159,7 +161,8 @@ Zweck: Balancing über ganze Spielstände statt einzelne Runden (Vorgabe des Nut
 Alle Systeme, besonders [[Bosse]] · [[Talente]] · [[Ausrüstung]] · [[Level & Welten]] · [[Klassen & Startwaffen]]
 
 ## Bekannte Probleme
-- **Absturzcode beim Beenden (seit 30.11. bekannt, älter):** Ein Testprogramm endet sporadisch mit 0xC0000005, nachdem alle Prüfungen bestanden sind (`exit_code` im Bericht, `failures` leer). Dann die Suite wiederholen. Messung und Stand: [[Bugs & Ideen]].
+- **Absturzcode beim Beenden (seit 30.11. bekannt, älter):** Ein Testprogramm endet sporadisch mit 0xC0000005, nachdem alle Prüfungen bestanden sind. Seit 30.11. (Nutzer) werten die Runner das als PASS mit Hinweis, wenn das Ergebnis vollständig ist und keine Prüfung fehlschlägt (`exit_verdict` in `test_copy.py`, Feld `exit_note` im Bericht, `qa.py` zeigt den Hinweis in der Ergebniszeile). Jeder andere Ausgangscode, eine fehlende Ergebniszeile oder eine Ausnahme bleiben FAIL. Ursache weiter offen: [[Bugs & Ideen]].
+- **Telemetrie der Waldgegner (seit 30.11.):** `QA/tools/telemetry_injections.py` gibt Spucke, Blätter- und Irrwischfläche in der Testkopie eine eigene Quelle (`kind:"enemy_attack"`, `ability` `forest_snake` / `forest_fairy` / `forest_wisp`); vorher zählten sie als „ohne Quelle“ bzw. als Berührung des Spawners.
 - Echtzeit-Harnesses nicht parallel unter Last laufen lassen (Level-Smoke 165/166 als Timing-Ausreißer).
 - Die Telemetrie-Anker in `QA/tools/telemetry_injections.py` sind empfindlich. Die Suite `anchors` meldet Brüche jetzt sofort; am 25.11. waren zwei kaputt (Klassenprojektil nach den Waffen-Upgrades, Drachen-Nahangriff doppelter Anker) und sind repariert.
 - `audit_visual_preservation.py` vergleicht mit der alten QA-Baseline. Absichtlich neu erzeugte Figuren-PNGs melden dort Abweichungen.

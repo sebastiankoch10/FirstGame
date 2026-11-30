@@ -7,24 +7,21 @@ sys.path.insert(0, str(Path.home() / 'AppData/Local/pipx/pipx/venvs/gms-mcp/Lib/
 from gms_helpers.gm_json import loads, dumps
 from gms_helpers.runner import GameMakerRunner
 from gms_helpers.gamemaker_machine_lock import gamemaker_machine_operation
+sys.path.insert(0, str(ROOT / 'tests' / 'tools'))
+from test_copy import CREATE_PREFIX, exception_handler, exit_verdict, rewrite_inputs
 
 def write(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding='utf-8')
 
 def inputs(source):
-    for old, new in [('keyboard_check_pressed','qr_key_pressed'),('keyboard_check','qr_key'),
-                     ('mouse_check_button_pressed','qr_mouse_pressed'),('mouse_check_button','qr_mouse'),
-                     ('device_mouse_x_to_gui','qr_gui_x'),('device_mouse_y_to_gui','qr_gui_y')]:
-        source = re.sub(r'\b' + old + r'\b', new, source)
-    source = re.sub(r'\bmouse_x\b', 'global.qr_mouse_x', source)
-    return re.sub(r'\bmouse_y\b', 'global.qr_mouse_y', source)
+    return rewrite_inputs(source, 'qr')
 
 def main():
     coin_fixture = next((x.split('=',1)[1] for x in sys.argv if x.startswith('--coin-fixture=')), None)
     if coin_fixture not in (None,'baseline','after'): raise ValueError('Use --coin-fixture=baseline or after')
     stress_only = '--stress-only' in sys.argv
-    work = ROOT/'QA/logs'/('regression-'+time.strftime('%Y%m%d-%H%M%S'))
+    work = Path(os.environ['LOCALAPPDATA'])/'FirstGame-Tests'/'regression'/time.strftime('%Y%m%d-%H%M%S')  # never inside the project folder
     project = work/'project'
     project.mkdir(parents=True)
     for name in ('objects','scripts','sprites','sounds','tilesets','rooms','options','shaders'):
@@ -47,7 +44,7 @@ def main():
     harness += '\nfunction qr_controller_production(){\n' + inputs(controller) + '\n}\n'
     write(p, p.read_text(encoding='utf-8-sig')+'\n'+harness)
     p = project/'objects/ObjectMainMenu/Create_0.gml'
-    write(p, 'global.bt_capture_only=false;global.pad_off=true;global.master_volume=0;global.music_volume=0;global.effects_volume=0;\n'+p.read_text(encoding='utf-8-sig')+'\nexception_unhandled_handler(function(ex){show_debug_message("QA_REGRESSION_EXCEPTION "+json_stringify(ex));game_end();return true;});\n')
+    write(p, 'global.bt_capture_only=false;'+CREATE_PREFIX+'\n'+p.read_text(encoding='utf-8-sig')+exception_handler('QA_REGRESSION'))
     write(project/'objects/ObjectMainMenu/Step_0.gml', 'bt_menu_tick();')
     entry = 'qr_coin_controller_tick();' if coin_fixture else ('qr_stress_controller_tick();' if stress_only else 'qr_controller_tick();')
     write(project/'objects/ObjectController/Step_0.gml', entry)
@@ -97,20 +94,21 @@ def main():
             match = re.search(r'QA_REGRESSION_RESULT (\{[^\r\n]+\})', p.read_text(encoding='utf-8', errors='replace'))
             if match: result = json.loads(match.group(1)); break
     if result is None: raise RuntimeError(f'No result: {work}/runtime.log')
-    images = ROOT/'QA/screenshots'
+    images = work  # captures stay with the logs; QA/screenshots keeps the committed evidence of 24.-25.11.
     images.mkdir(exist_ok=True)
     captures=[]
     for save in Path(os.environ['LOCALAPPDATA']).glob('FirstGame*'):
-        if save.is_dir():
+        if save.is_dir() and save.name != 'FirstGame-Tests':  # the build save folder, not the test folders (work lives there)
             for p in save.rglob('qacapture-*.png'):
                 if p.stat().st_mtime >= started:
                     shutil.copyfile(p, images/p.name)
                     captures.append(p.name)
-    result.update(exit_code=code, logs=str(work.relative_to(ROOT)), screenshots=captures)
-    result['passed'] = result['passed'] and code == 0
+    result.update(exit_code=code, logs=str(work), screenshots=captures)
+    result['passed'], note = exit_verdict(code, bool(result['passed']))
+    if note: result['exit_note'] = note
     report = 'moving-coin-'+coin_fixture+'.json' if coin_fixture else ('performance.json' if stress_only else 'regression.json')
     write(ROOT/'QA/data'/report, json.dumps(result, indent=2)+'\n')
-    # Keep logs, drop the re-creatable project copy and test executable (no EXEs inside the project folder).
+    # Keep logs, drop the re-creatable project copy and the test executable.
     for n in ('project','build','cache','temp'):
         shutil.rmtree(work/n, ignore_errors=True)
     print(json.dumps({k:result[k] for k in ['passed','checks','failures','logs','screenshots']}, indent=2), flush=True)

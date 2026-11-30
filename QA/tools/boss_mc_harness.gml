@@ -1,11 +1,14 @@
 /// Whole isolated boss encounters. Real production damage, HP, collisions and legal inputs.
 /// These development presets are controlled encounter states, not measured full-run builds.
+/// Since 30.11.: main bosses fight at minute 10, 20 or 30 (abilities 1-3, 1-6, 1-9 by the schedule, boss_v2_schedule_count);
+/// minibosses at their own minute 5, 15 or 25. Before, minute 5/10/15 gave every main boss only abilities 1-3.
 function qa_boss_case_at(_index) {
-    var bosses=["storm_warden","twins","behemoth","mini_sentinel","mini_warden"];
-    var classes=["Sword","Mage","Ranger"],policies=["average","experienced","no_response","technical_greedy"];
-    return {boss:bosses[(_index div 3) mod 5],class_name:classes[_index mod 3],
-        persona:policies[(_index div 15) mod 4],minute:[15,5,10][(_index div 60) mod 3],
-        replicate:_index div 180,seed:global.qa_seedstart+(_index div 3),random_build:(_index div 180) mod 2==1};
+    var bosses=["storm_warden","twins","behemoth","mini_sentinel","mini_warden","mini_thornkeeper"],nb=array_length(bosses);
+    var classes=["Sword","Mage","Ranger","Samurai"],policies=["average","experienced","no_response","technical_greedy"];
+    var boss=bosses[(_index div 4) mod nb],stage=(_index div (4*nb*4)) mod 3;
+    var mini=string_copy(boss,1,5)=="mini_",minute=mini ? (boss=="mini_sentinel" ? 5 : (boss=="mini_warden" ? 15 : 25)) : [10,20,30][stage];
+    return {boss:boss,class_name:classes[_index mod 4],persona:policies[(_index div (4*nb)) mod 4],minute:minute,
+        replicate:_index div (4*nb*4*3),seed:global.qa_seedstart+(_index div 4),random_build:(_index div (4*nb*4*3)) mod 2==1};
 }
 function qa_boss_prepare(_case) {
     qa_reset(_case.class_name,_case.seed,_case.persona);global.qa_inside_tick=true;
@@ -43,7 +46,7 @@ function qa_boss_suite_step() {
     if(!variable_global_exists("qa_boss_index")){
         global.qa_boss_index=0;global.qa_boss_ready=false;
         // The wrapper forwards --cases through the existing probe argument.
-        global.qa_boss_limit=min(global.qa_runs*180,max(1,global.qa_probe));
+        global.qa_boss_limit=min(global.qa_runs*288,max(1,global.qa_probe)); // 4 classes x 6 bosses x 4 bots x 3 stages
     }
     if(!global.qa_boss_ready){qa_boss_prepare(qa_boss_case_at(global.qa_boss_index));global.qa_boss_ready=true;}
     repeat(global.qa_batch){

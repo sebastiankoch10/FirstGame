@@ -10,7 +10,7 @@ import run_native_mc
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('--cases',type=int,default=15)
-    ap.add_argument('--phase',choices=['baseline','after','holdout'],default='baseline')
+    ap.add_argument('--phase',choices=['after','holdout'],default='after')
     ap.add_argument('--seedstart',type=int,default=810101)
     ap.add_argument('--batchsize',type=int,default=60)
     ap.add_argument('--reuse',type=Path)
@@ -20,7 +20,7 @@ def main():
     if args.cases<1:ap.error('--cases must be positive')
     if args.out is None:args.out=run_native_mc.ROOT/f'QA/data/boss-{args.phase}.jsonl'
     sys.argv=[str(Path(run_native_mc.__file__)), '--mode','boss','--phase',args.phase,
-        '--runs-per-class',str((args.cases+179)//180),'--probe-ticks',str(args.cases),
+        '--runs-per-class',str((args.cases+287)//288),'--probe-ticks',str(args.cases),
         '--seedstart',str(args.seedstart),'--batchsize',str(args.batchsize),'--out',str(args.out),
         '--timeout',str(args.timeout)]
     if args.reuse:sys.argv.extend(['--reuse',str(args.reuse)])

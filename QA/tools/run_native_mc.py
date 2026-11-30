@@ -11,6 +11,8 @@ sys.path.insert(0, str(Path.home() / 'AppData/Local/pipx/pipx/venvs/gms-mcp/Lib/
 from gms_helpers.gm_json import loads, dumps
 from gms_helpers.runner import GameMakerRunner
 from gms_helpers.gamemaker_machine_lock import gamemaker_machine_operation
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tests' / 'tools'))
+from test_copy import CREATE_PREFIX, exception_handler, rewrite_inputs
 
 
 def _rel(p):
@@ -41,14 +43,11 @@ def replace_function(source, name, body):
 def build(work, phase):
     project = work / 'project'
     project.mkdir(parents=True)
-    snapshot = ROOT / 'QA/baseline/project' if phase == 'baseline' else ROOT
-    # The baseline checkpoint owns gameplay and room data; unchanged bitmap/audio
-    # resources come from the original workspace and are copied, never modified.
+    # Always the current project. The phase "baseline" (the Codex snapshot of 24.11. in QA/baseline/project) was removed
+    # on 30.11.: today's bot and telemetry anchors no longer fit that code, so its builds failed.
     for name in ('objects', 'scripts', 'sprites', 'sounds', 'tilesets', 'rooms', 'options', 'shaders'):
-        src = snapshot / name
-        if not src.exists(): src = ROOT / name
-        shutil.copytree(src, project / name)
-    yyp = loads((snapshot / 'FirstGame.yyp').read_text(encoding='utf-8-sig'))
+        shutil.copytree(ROOT / name, project / name)
+    yyp = loads((ROOT / 'FirstGame.yyp').read_text(encoding='utf-8-sig'))
     yyp['name'] = yyp['%Name'] = 'FirstGameNativeMC'
     write(project / 'FirstGameNativeMC.yyp', dumps(yyp))
     p = project / 'options/main/options_main.yy'
@@ -60,9 +59,7 @@ def build(work, phase):
     d['option_windows_display_name'] = 'FirstGame Native Monte Carlo'
     write(p, dumps(d))
     controller = (project / 'objects/ObjectController/Step_0.gml').read_text(encoding='utf-8-sig')
-    for old, new in [('keyboard_check_pressed', 'qa_key_pressed'), ('keyboard_check', 'qa_key'),
-                     ('mouse_check_button_pressed', 'qa_mouse_pressed'), ('mouse_check_button', 'qa_mouse')]:
-        controller = re.sub(r'\b' + old + r'\b', new, controller)
+    controller = rewrite_inputs(controller, 'qa')
     # All simulation events run only inside qa_world_tick. Engine dispatch after
     # the accelerated batch cannot add contacts, projectile hits or extra Steps.
     for p in (project / 'objects').rglob('*.gml'):
@@ -70,11 +67,7 @@ def build(work, phase):
             write(p, 'if(!variable_global_exists("qa_inside_tick") || !global.qa_inside_tick)exit;\n' + p.read_text(encoding='utf-8-sig'))
     p = project / 'objects/ObjectPlayer/Step_0.gml'
     s = p.read_text(encoding='utf-8-sig')
-    for old, new in [('keyboard_check_pressed', 'qa_key_pressed'), ('keyboard_check', 'qa_key'),
-                     ('mouse_check_button_pressed', 'qa_mouse_pressed'), ('mouse_check_button', 'qa_mouse')]:
-        s = re.sub(r'\b' + old + r'\b', new, s)
-    s = re.sub(r'\bmouse_x\b', 'global.qa_mouse_x', s)
-    s = re.sub(r'\bmouse_y\b', 'global.qa_mouse_y', s)
+    s = rewrite_inputs(s, 'qa')
     write(p, s)
     # Audio has no RNG or gameplay side effects. Keep all weather/cosmetic Step
     # code because it consumes production RNG; Draw events are disabled in MC.
@@ -86,9 +79,7 @@ def build(work, phase):
     write(project / 'objects/ObjectMainMenu/Step_0.gml', 'qa_menu_tick();')
     write(project / 'objects/ObjectController/Step_0.gml', 'qa_controller_tick();')
     p = project / 'objects/ObjectMainMenu/Create_0.gml'
-    write(p, 'global.qa_inside_tick=false;global.pad_off=true;global.master_volume=0;global.music_volume=0;global.effects_volume=0;\n'
-          + p.read_text(encoding='utf-8-sig')
-          + '\nexception_unhandled_handler(function(ex){show_debug_message("QA_MC_EXCEPTION "+json_stringify(ex));game_end();return true;});\n')
+    write(p, 'global.qa_inside_tick=false;' + CREATE_PREFIX + '\n' + p.read_text(encoding='utf-8-sig') + exception_handler('QA_MC'))
     p = project / 'objects/ObjectController/Draw_64.gml'
     write(p, p.read_text(encoding='utf-8-sig') + '\nqa_capture_draw();\n')
     p = project / 'scripts/gameplay/gameplay.gml'
@@ -127,7 +118,7 @@ def build(work, phase):
     exe = work / 'build/FirstGameNativeMC.exe'
     if result.returncode or not exe.exists() or 'Final Compile finished.' not in (work / 'build.log').read_text(encoding='utf-8', errors='replace'):
         raise RuntimeError('Native build failed: ' + str(work / 'build.log'))
-    manifest = {'phase': phase, 'runtime': '2024.14.4.268', 'source': str(snapshot), 'telemetry': bool(injector),
+    manifest = {'phase': phase, 'runtime': '2024.14.4.268', 'source': str(ROOT), 'telemetry': bool(injector),
                 'harness_sha256': hashlib.sha256((ROOT / 'QA/tools/native_mc_harness.gml').read_bytes()).hexdigest(),
                 'cosmetics': 'Audio no-op and drawing off. Weather, feedback, animation and their RNG consumption retained.',
                 'physics': 'Actual production Steps at1/60; copied engine Step/collision events gated outside qa_inside_tick.'}
@@ -137,7 +128,7 @@ def build(work, phase):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--phase', choices=['baseline', 'after', 'holdout'], default='baseline')
+    ap.add_argument('--phase', choices=['after', 'holdout'], default='after')
     ap.add_argument('--runs-per-class', type=int, default=1)
     ap.add_argument('--seedstart', type=int, default=710101)
     ap.add_argument('--batchsize', type=int, default=60)
@@ -146,12 +137,12 @@ def main():
     ap.add_argument('--mode', choices=['runs', 'validation', 'fixture', 'boss', 'bench'], default='runs')
     ap.add_argument('--probe-ticks', type=int, default=600)
     ap.add_argument('--persona', choices=['cycle','beginner','average','experienced'], default='cycle')
-    ap.add_argument('--class-name', choices=['Sword','Mage','Ranger'], default='Sword', help='Class used for parity validation probes only')
+    ap.add_argument('--class-name', choices=['Sword','Mage','Ranger','Samurai'], default='Sword', help='Class used for parity validation probes only')
     ap.add_argument('--timeout', type=int, default=900)
     args = ap.parse_args()
     if min(args.runs_per_class, args.batchsize, args.probe_ticks) < 1: ap.error('Counts must be positive')
     if args.phase == 'holdout' and not args.reuse:
-        ap.error('Holdout requires --reuse of an already reviewed baseline/after artifact')
+        ap.error('Holdout requires --reuse of an already reviewed after artifact')
     # Native artefacts live outside the project folder (the owner tests the real project with F5 in the IDE).
     work = args.reuse.resolve() if args.reuse else Path(os.environ['LOCALAPPDATA']) / 'FirstGame-Tests' / ('native-mc-' + args.phase) / time.strftime('%Y%m%d-%H%M%S')
     exe = work / 'build/FirstGameNativeMC.exe' if args.reuse else build(work, args.phase)

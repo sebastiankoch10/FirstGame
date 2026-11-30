@@ -20,6 +20,8 @@ sys.path.insert(0, str(Path.home() / 'AppData/Local/pipx/pipx/venvs/gms-mcp/Lib/
 from gms_helpers.gamemaker_machine_lock import gamemaker_machine_operation  # noqa: E402
 from gms_helpers.gm_json import dumps, loads  # noqa: E402
 from gms_helpers.runner import GameMakerRunner  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from test_copy import CREATE_PREFIX, exception_handler, exit_verdict, rewrite_inputs  # noqa: E402
 
 NAME = 'FirstGameLevelSmoke'
 
@@ -43,8 +45,7 @@ def main():
     helper = project / 'scripts/gameplay/gameplay.gml'
     write(helper, helper.read_text(encoding='utf-8-sig') + '\n' + (ROOT / 'tests/level_harness.gml').read_text(encoding='utf-8-sig'))
     p = project / 'objects/ObjectMainMenu/Create_0.gml'
-    write(p, 'global.pad_off=true;global.master_volume=0;global.music_volume=0;global.effects_volume=0;\n' + p.read_text(encoding='utf-8-sig') +
-          '\nexception_unhandled_handler(function(ex){show_debug_message("LEVEL_EXCEPTION "+json_stringify(ex));game_end();return true;});\n')
+    write(p, CREATE_PREFIX + '\n' + p.read_text(encoding='utf-8-sig') + exception_handler('LEVEL'))
     for rel, prefix in (('objects/ObjectMainMenu/Step_0.gml', 'lv_menu_tick();\n'), ('objects/ObjectController/Step_0.gml', 'lv_controller_tick();\n')):
         p = project / rel; write(p, prefix + p.read_text(encoding='utf-8-sig'))
     p = project / 'objects/ObjectController/Draw_64.gml'; write(p, p.read_text(encoding='utf-8-sig') + '\nlv_render_capture();\n')
@@ -52,11 +53,7 @@ def main():
     # show_error would block on a dialog: route it into the exception handler path instead.
     for path in project.rglob('*.gml'):
         code = path.read_text(encoding='utf-8-sig')
-        for src, dst in (('keyboard_check_pressed', 'gp_key_pressed'), ('keyboard_check', 'gp_key_down'), ('mouse_check_button_pressed', 'gp_mouse_pressed'),
-                         ('mouse_check_button', 'gp_mouse_down'), ('device_mouse_x_to_gui', 'gp_gui_x'), ('device_mouse_y_to_gui', 'gp_gui_y')):
-            code = code.replace(src + '(', dst + '(')
-        code = re.sub(r'\bmouse_x\b', 'gp_mouse_x()', code)
-        code = re.sub(r'\bmouse_y\b', 'gp_mouse_y()', code)
+        code = rewrite_inputs(code, 'gp')
         code = code.replace('show_error(', 'lv_show_error(')
         # Fixed 60 Hz frame time (like the boss suite): the enemy chase/strike checks count frames, so real frame-time
         # jitter of the test machine made them flaky (26.11.: construct/skeleton/knight failing in turn, 1 of 2 runs).
@@ -106,7 +103,9 @@ def main():
         result = {'passed': False, 'checks': 0, 'failures': fails, 'error': 'no LEVEL_RESULT', 'exceptions': exc[:5]}
     result.update(exit_code=code, logs=str(work), exceptions=exc[:5], captures=sorted(p.name for p in work.glob('*.png')),
                   test_type='native Windows VM, injected input and menu driver; not manual play')
-    result['passed'] = bool(result.get('passed')) and code == 0 and not exc
+    result['passed'], note = exit_verdict(code, bool(result.get('passed')), exc)
+    if note:
+        result['exit_note'] = note
     write(ROOT / 'tests/reports/level-smoke-result.json', json.dumps(result, indent=2) + '\n')
     for n in ('project', 'build', 'cache', 'temp'):
         shutil.rmtree(work / n, ignore_errors=True)

@@ -12,6 +12,10 @@ updated: 2026-11-30
 - **2026-11-30 · Bot-Balancing erst nach dem Gesamtplan des Spiels (Nutzer).** Spiellänge, Akte und Level, Tempo von Talentpunkten und Ausrüstung und die Regel beim Tod stehen noch nicht fest; ohne sie misst die Simulation an einem Ziel, das sich ändert. Pausiert ist nur das Bot-Balancing: K1 (Werkzeuge fertig, Level 1 vermessen), K4 und K5. K2 und K3 setzen den Plan um und warten auf ihn; das Gamepad (K6) hängt nicht daran (Korrektur des Nutzers am selben Tag, [[Roadmap & Vertical Slice]]).
 - **2026-11-30 · Agent: Bots gegen normale Gegner springen, gegen Bossflächen rollen.** Grund: Berührung normaler Gegner verfehlt eine Figur in der Luft (`player_is_protected`), Bossflächen kennen seit 28.11. keine Trefferhöhe.
 
+## Testwerkzeuge (Nutzer, 30.11.2026)
+- **2026-11-30 · Absturzcode 0xC0000005 beim Beenden gilt als PASS mit Hinweis,** wenn das Ergebnis vollständig ist und keine Prüfung fehlschlägt (Nutzer; ersetzt „Suite wiederholen“). Jeder andere Ausgangscode bleibt FAIL. Umsetzung: `exit_verdict` in `tests/tools/test_copy.py`.
+- **2026-11-30 · Eine Liste je Sache (Nutzer: nicht doppelt pflegen).** Testordner und Aufbewahrung stehen nur in `tests/tools/qa.py`, Eingabe-Ersetzung und Vorspann der Testkopien nur in `tests/tools/test_copy.py` (Agent: Ort und Aufteilung).
+
 ## Rückmeldung nach dem Gesamtauftrag (Nutzer, 30.11.2026)
 - **2026-11-30 · Entwurf zuerst mit Codex.** Effekte der Fähigkeiten, neue Gegner, neue Klassen, neue Bosse samt Mechaniken und Level-Design arbeitet der Nutzer vorab mit Codex aus; die meisten Fähigkeiten will er selbst überarbeiten. Der Agent baut dort nichts Eigenes vor, sondern setzt die Entwürfe um. Arbeit ohne Entwurf ist Technik: Tests, Bots, Leistung, Gerüste, Werkzeuge.
 - **2026-11-30 · Keine eigene Lichtreaktion der neuen Effekte** auf Boden und Figuren. Grund: Die Effekte der Fähigkeiten werden ohnehin neu gemacht. Der Punkt ist aus der offenen Liste gestrichen.
