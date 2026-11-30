@@ -29,14 +29,14 @@ function pause_tab_rect(_i) {var T=pause_tabs_layout();return {x:T.x+_i*(T.tab_w
 function pause_tabs_step() {
     var T=pause_tabs_layout(),mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0),n=array_length(pause_tab_names()),tab=pause_tab_get();
     if(!variable_global_exists("talent_mouse_armed"))global.talent_mouse_armed=false;
-    if(!mouse_check_button(mb_left) && !mouse_check_button(mb_right))global.talent_mouse_armed=true;
+    if(!mouse_check_button(mb_left) && !mouse_check_button(mb_right) && !pad_held("click") && !pad_held("rclick"))global.talent_mouse_armed=true;
     if(tv3_state().radial=="") {
-        if(keyboard_check_pressed(vk_right))pause_tab_set((tab+1) mod n);
-        if(keyboard_check_pressed(vk_left))pause_tab_set((tab+n-1) mod n);
+        if(keyboard_check_pressed(vk_right) || pad_pressed("right") || pad_pressed("tab_next"))pause_tab_set((tab+1) mod n);
+        if(keyboard_check_pressed(vk_left) || pad_pressed("left") || pad_pressed("tab_prev"))pause_tab_set((tab+n-1) mod n);
     }
     for(var i=0;i<n;i++) {
         var r=pause_tab_rect(i);
-        if(mouse_check_button_pressed(mb_left) && point_in_rectangle(mx,my,r.x,r.y,r.x+r.w,r.y+r.h)){pause_tab_set(i);global.talent_mouse_armed=false;return;}
+        if((mouse_check_button_pressed(mb_left) || pad_pressed("click")) && point_in_rectangle(mx,my,r.x,r.y,r.x+r.w,r.y+r.h)){pause_tab_set(i);global.talent_mouse_armed=false;return;}
     }
     var L=mv3_layout();
     switch(pause_tab_get()) {

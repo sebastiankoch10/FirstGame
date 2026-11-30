@@ -43,7 +43,7 @@ def main():
     helper = project / 'scripts/gameplay/gameplay.gml'
     write(helper, helper.read_text(encoding='utf-8-sig') + '\n' + (ROOT / 'tests/level_harness.gml').read_text(encoding='utf-8-sig'))
     p = project / 'objects/ObjectMainMenu/Create_0.gml'
-    write(p, 'global.master_volume=0;global.music_volume=0;global.effects_volume=0;\n' + p.read_text(encoding='utf-8-sig') +
+    write(p, 'global.pad_off=true;global.master_volume=0;global.music_volume=0;global.effects_volume=0;\n' + p.read_text(encoding='utf-8-sig') +
           '\nexception_unhandled_handler(function(ex){show_debug_message("LEVEL_EXCEPTION "+json_stringify(ex));game_end();return true;});\n')
     for rel, prefix in (('objects/ObjectMainMenu/Step_0.gml', 'lv_menu_tick();\n'), ('objects/ObjectController/Step_0.gml', 'lv_controller_tick();\n')):
         p = project / rel; write(p, prefix + p.read_text(encoding='utf-8-sig'))

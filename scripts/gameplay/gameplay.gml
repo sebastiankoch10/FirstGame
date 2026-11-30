@@ -342,15 +342,17 @@ function round_menu_step() {
     if(review_feedback_active()){review_feedback_step();return;} // verdict dialog owns keyboard and mouse while open
     var previous_index=global._pause_index;
     var labels=round_menu_labels(), count=array_length(labels), pausing=!global.game_over && !global.settings_active;
-    if (keyboard_check_pressed(vk_up)) global._pause_index=(global._pause_index+count-1) mod count;
-    if (keyboard_check_pressed(vk_down)) global._pause_index=(global._pause_index+1) mod count;
+    if (keyboard_check_pressed(vk_up) || pad_pressed("up")) global._pause_index=(global._pause_index+count-1) mod count;
+    if (keyboard_check_pressed(vk_down) || pad_pressed("down")) global._pause_index=(global._pause_index+1) mod count;
     var hover=-1, mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0);
     for(var i=0;i<count;i++){var r=pause_button_rect(i,count);if(point_in_rectangle(mx,my,r.x,r.y,r.x+r.w,r.y+r.h)) hover=i;}
-    if (hover>=0) global._pause_index=hover;
+    // In the tab menu the pad's A is a click (orbs, items, buttons); in the plain lists (game over, settings) it confirms.
+    var click=(mouse_check_button_pressed(mb_left) || (pausing && pad_pressed("click"))) && hover>=0;
+    if (hover>=0 && (ui_pointer_moved() || click)) global._pause_index=hover; // a resting pointer does not undo the arrow keys / d-pad
     if (pausing) pause_tabs_step(); // tab bar and the open tab
     fg_audio_hover(previous_index,global._pause_index);
-    var keys=keyboard_check_pressed(vk_enter) || (keyboard_check_pressed(vk_space) && !(pausing && pause_tab_get()==PAUSE_TAB_TALENTS));
-    if (keys || (mouse_check_button_pressed(mb_left) && hover>=0)) round_menu_activate(global._pause_index);
+    var keys=keyboard_check_pressed(vk_enter) || (keyboard_check_pressed(vk_space) && !(pausing && pause_tab_get()==PAUSE_TAB_TALENTS)) || (!pausing && pad_pressed("confirm"));
+    if (keys || click) round_menu_activate(global._pause_index);
 }
 function round_menu_draw() {
     var pausing=!global.game_over && !global.settings_active,labels=round_menu_labels(),count=array_length(labels);

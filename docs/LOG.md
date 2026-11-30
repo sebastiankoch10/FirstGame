@@ -4,6 +4,12 @@ updated: 2026-11-30
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-11-30 · Claude · Gamepad (K6)
+- Neu: Skript `pad_input` (Pad automatisch erkannt, gleichzeitig mit Maus und Tastatur; Stick bewegt in Menüs den Mauszeiger), Begin Step in `ObjectController` und `ObjectMainMenu` (`pad_step`).
+- Geändert: `ObjectPlayer`, `ObjectController`, `ObjectMainMenu` (Step), `gameplay`, `pause_tabs`, `menu_v3`, `talent_v3`, `talents`, `equipment_ui`, `world_map`, `spell_ui_v2`, `boss_test_mode`; Runner setzen `global.pad_off`; Feature-Harness Stufe 14 (simuliertes Pad); `ide_folders.py`.
+- Tests: Regression 820, Feature 912, Boss 199, Level 39, Klassen 151, Welt 100, Review 23, docs, anchors, static PASS. Mit einem echten Pad nicht geprüft.
+- Doku: Leitbild G7, UI, HUD & Menüs, Roadmap K6, DECISIONS, Tests & QA. Kein Push.
+
 ### 2026-11-30 · Claude · Lichttropfen der Lichtungen entfernt
 - Geändert: `scripts/atmos_fx` (`atmos_flora_draw` ohne fallende Tropfen und Ring, Profil `flora` ohne `drop_time` / `drop_height`); die Blüten bleiben (Nutzer: „neuer Regen“ zu detailliert, Regenstriche bleiben).
 - Doku: Licht, Wetter & Effekte, Visuelles Leitbild, Roadmap G16, DECISIONS, Bugs & Ideen, HANDOFF. Kein Push.

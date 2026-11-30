@@ -47,7 +47,7 @@ def main():
     harness += '\nfunction qr_controller_production(){\n' + inputs(controller) + '\n}\n'
     write(p, p.read_text(encoding='utf-8-sig')+'\n'+harness)
     p = project/'objects/ObjectMainMenu/Create_0.gml'
-    write(p, 'global.bt_capture_only=false;global.master_volume=0;global.music_volume=0;global.effects_volume=0;\n'+p.read_text(encoding='utf-8-sig')+'\nexception_unhandled_handler(function(ex){show_debug_message("QA_REGRESSION_EXCEPTION "+json_stringify(ex));game_end();return true;});\n')
+    write(p, 'global.bt_capture_only=false;global.pad_off=true;global.master_volume=0;global.music_volume=0;global.effects_volume=0;\n'+p.read_text(encoding='utf-8-sig')+'\nexception_unhandled_handler(function(ex){show_debug_message("QA_REGRESSION_EXCEPTION "+json_stringify(ex));game_end();return true;});\n')
     write(project/'objects/ObjectMainMenu/Step_0.gml', 'bt_menu_tick();')
     entry = 'qr_coin_controller_tick();' if coin_fixture else ('qr_stress_controller_tick();' if stress_only else 'qr_controller_tick();')
     write(project/'objects/ObjectController/Step_0.gml', entry)

@@ -86,7 +86,7 @@ def build(work, phase):
     write(project / 'objects/ObjectMainMenu/Step_0.gml', 'qa_menu_tick();')
     write(project / 'objects/ObjectController/Step_0.gml', 'qa_controller_tick();')
     p = project / 'objects/ObjectMainMenu/Create_0.gml'
-    write(p, 'global.qa_inside_tick=false;global.master_volume=0;global.music_volume=0;global.effects_volume=0;\n'
+    write(p, 'global.qa_inside_tick=false;global.pad_off=true;global.master_volume=0;global.music_volume=0;global.effects_volume=0;\n'
           + p.read_text(encoding='utf-8-sig')
           + '\nexception_unhandled_handler(function(ex){show_debug_message("QA_MC_EXCEPTION "+json_stringify(ex));game_end();return true;});\n')
     p = project / 'objects/ObjectController/Draw_64.gml'

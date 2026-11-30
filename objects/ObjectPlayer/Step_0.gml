@@ -4,19 +4,21 @@ pickup_prev_x=x;pickup_prev_y=y;
 if(menu_input_guard>0) {menu_input_guard--; exit;}
 var input_x=(keyboard_check(vk_right)||keyboard_check(ord("D")) ? 1 : 0)-(keyboard_check(vk_left)||keyboard_check(ord("A")) ? 1 : 0);
 var input_y=(keyboard_check(vk_down)||keyboard_check(ord("S")) ? 1 : 0)-(keyboard_check(vk_up)||keyboard_check(ord("W")) ? 1 : 0);
+var stick=pad_move(); // gamepad: left stick or d-pad, analog (scripts/pad_input)
 var mouse_distance=point_distance(x,y,mouse_x,mouse_y);
 if(!mouse_check_button(mb_left)) mouse_move_armed=true;
 var keyboard_input=input_x!=0 || input_y!=0;
-var mouse_input=!keyboard_input && mouse_move_armed && mouse_check_button(mb_left) && mouse_distance>12;
-var has_input=keyboard_input || mouse_input;
-var input_direction=keyboard_input ? point_direction(0,0,input_x,input_y) : point_direction(x,y,mouse_x,mouse_y);
-var move_amount=mouse_input ? min(moveSpeed,max(0,mouse_distance-12)) : moveSpeed;
+var stick_input=!keyboard_input && stick.amount>0;
+var mouse_input=!keyboard_input && !stick_input && mouse_move_armed && mouse_check_button(mb_left) && mouse_distance>12;
+var has_input=keyboard_input || stick_input || mouse_input;
+var input_direction=keyboard_input ? point_direction(0,0,input_x,input_y) : (stick_input ? point_direction(0,0,stick.x,stick.y) : point_direction(x,y,mouse_x,mouse_y));
+var move_amount=mouse_input ? min(moveSpeed,max(0,mouse_distance-12)) : (stick_input ? moveSpeed*stick.amount : moveSpeed);
 aim_angle=point_direction(x,y,mouse_x,mouse_y);
 if(has_input) facing_direction=input_direction;
 image_angle=0; image_xscale=1;
 var previous_motion=motion_state;
 visual_land_timer=max(0,visual_land_timer-1);
-movement_step(id,max(0,delta_time/1000000),has_input,input_direction,move_amount,keyboard_check_pressed(vk_space),keyboard_check_pressed(vk_control));
+movement_step(id,max(0,delta_time/1000000),has_input,input_direction,move_amount,keyboard_check_pressed(vk_space) || pad_pressed("jump"),keyboard_check_pressed(vk_control) || pad_pressed("dodge"));
 if(previous_motion!=player_motion_state.grounded && previous_motion!=player_motion_state.sliding && motion_state==player_motion_state.grounded)visual_land_timer=6;
 state=has_input ? player_state.running : player_state.idle;
 weapon_auto_step();

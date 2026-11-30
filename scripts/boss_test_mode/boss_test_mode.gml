@@ -315,12 +315,12 @@ function boss_test_menu_geometry() {return {x:24,y:92,w:display_get_gui_width()-
 function boss_test_slider_track() {var ui=boss_test_menu_geometry(),yy=ui.y+2*(ui.h+ui.gap);return {x0:ui.x+ui.w*.3,x1:ui.x+ui.w-40,y:yy+ui.h*.5};}
 function boss_test_menu_step() {
     var s=boss_test_settings(),previous=menu_index,ui=boss_test_menu_geometry(),count=11,seed_row=boss_test_seed_row();
-    if(keyboard_check_pressed(vk_escape)){fg_sfx("ui_back");menu_mode="main";menu_index=3;return;}
-    if(keyboard_check_pressed(vk_up) || keyboard_check_pressed(ord("W")))menu_index=(menu_index+count-1) mod count;
-    if(keyboard_check_pressed(vk_down) || keyboard_check_pressed(ord("S")))menu_index=(menu_index+1) mod count;
+    if(keyboard_check_pressed(vk_escape) || pad_pressed("back")){fg_sfx("ui_back");menu_mode="main";menu_index=3;return;}
+    if(keyboard_check_pressed(vk_up) || keyboard_check_pressed(ord("W")) || pad_pressed("up"))menu_index=(menu_index+count-1) mod count;
+    if(keyboard_check_pressed(vk_down) || keyboard_check_pressed(ord("S")) || pad_pressed("down"))menu_index=(menu_index+1) mod count;
     var mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0),hover=-1;
     for(var i=0;i<count;i++)if(point_in_rectangle(mx,my,ui.x,ui.y+i*(ui.h+ui.gap),ui.x+ui.w,ui.y+i*(ui.h+ui.gap)+ui.h))hover=i;
-    if(hover>=0)menu_index=hover;fg_audio_hover(previous,menu_index);
+    if(hover>=0 && (ui_pointer_moved() || mouse_check_button_pressed(mb_left)))menu_index=hover;fg_audio_hover(previous,menu_index); // a resting pointer does not undo the arrow keys / d-pad
     if(menu_index==seed_row) {
         if(previous!=seed_row)keyboard_string=string(s.seed);
         if(keyboard_check_pressed(ord("R"))){s.seed=irandom_range(1,999999999);keyboard_string=string(s.seed);}
@@ -330,9 +330,9 @@ function boss_test_menu_step() {
     // run mode: the start minute is a slider; the mouse sets it directly (press or drag on its track)
     var slider=s.mode=="run" && hover==2;
     if(slider && mouse_check_button(mb_left)){var tr=boss_test_slider_track();s.run_minute=clamp(round((mx-tr.x0)/max(1,tr.x1-tr.x0)*29),0,29);}
-    if(keyboard_check_pressed(vk_left))boss_test_menu_change(menu_index,-1);
-    if(keyboard_check_pressed(vk_right)){fg_sfx("ui_click");boss_test_menu_change(menu_index,1);}
-    else if(keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space) || (mouse_check_button_pressed(mb_left) && hover>=0 && !slider)){fg_sfx("ui_click");if(menu_index!=seed_row)boss_test_menu_change(menu_index,1);}
+    if(keyboard_check_pressed(vk_left) || pad_pressed("left"))boss_test_menu_change(menu_index,-1);
+    if(keyboard_check_pressed(vk_right) || pad_pressed("right")){fg_sfx("ui_click");boss_test_menu_change(menu_index,1);}
+    else if(keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space) || pad_pressed("confirm") || (mouse_check_button_pressed(mb_left) && hover>=0 && !slider)){fg_sfx("ui_click");if(menu_index!=seed_row)boss_test_menu_change(menu_index,1);}
 }
 function boss_test_menu_draw() {
     var s=boss_test_settings(),ui=boss_test_menu_geometry(),labels=boss_test_menu_labels();

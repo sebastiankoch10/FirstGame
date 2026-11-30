@@ -226,6 +226,7 @@
     {"id":{"name":"ObjectSkeletonRemains","path":"objects/ObjectSkeletonRemains/ObjectSkeletonRemains.yy",},},
     {"id":{"name":"ObjectSpawner","path":"objects/ObjectSpawner/ObjectSpawner.yy",},},
     {"id":{"name":"ObjectSwordHitbox","path":"objects/ObjectSwordHitbox/ObjectSwordHitbox.yy",},},
+    {"id":{"name":"pad_input","path":"scripts/pad_input/pad_input.yy",},},
     {"id":{"name":"passives_v3","path":"scripts/passives_v3/passives_v3.yy",},},
     {"id":{"name":"pause_tabs","path":"scripts/pause_tabs/pause_tabs.yy",},},
     {"id":{"name":"player_artpack","path":"scripts/player_artpack/player_artpack.yy",},},

@@ -72,7 +72,7 @@ function spell_choices_draw() {
     mv3_frame(6,6,gw-12,gh-12);
     var rw=min(300,ui.w);
     mv3_ribbon(ui.x+2,24,rw,global.levelup_active ? "Stufenaufstieg" : "Truhenfund",30);
-    mv3_text(ui.x+rw+20,30,"Waehle eine Faehigkeit mit einem frischen Mausklick.",mv3_col("ivory"),.9);
+    mv3_text(ui.x+rw+20,30,pad_hint("Waehle eine Faehigkeit mit einem frischen Mausklick.","Waehle mit dem Steuerkreuz, bestaetige mit A."),mv3_col("ivory"),.9);
     if(global.levelup_active){var lg=level_growth_step();mv3_text(ui.x+6,66,"Stufe "+string(global.current_level)+":  +"+string_format(lg.power,0,2)+" Power,  +"+string_format(lg.hp,0,1)+" Leben,  +"+string_format(lg.haste*100,0,1)+"% Waffentempo",mv3_col("gold_light"),.85);}
     for(var i=0;i<array_length(global.spell_options);i++) {
         var e=global.spell_options[i],yy=ui.y+i*(ui.row+ui.gap),on=i==global.selected_spell_index;

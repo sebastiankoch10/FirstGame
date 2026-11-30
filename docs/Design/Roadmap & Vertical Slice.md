@@ -237,7 +237,7 @@ Vorgaben in [[Leitbild]] („Kampagne als Spielstand“, „Eingabegeräte“) u
 | K3 | Talentbaum für drei Akte: kleine Knoten weitergeführt, allgemeine Platzhalter für große Knoten (endgültige entwirft der Nutzer) | WARTET auf den Gesamtplan des Spiels |
 | K4 | Skalierung je Level einstellen: Spielstände über alle neun Level simulieren, nachstellen, wiederholen; Regel gegen Wegtanken bei Bossen | **PAUSIERT** 30.11. (Bot-Balancing erst nach dem Gesamtplan; braucht K2 und K3) |
 | K5 | Auswertung je Level: Schaden je Fähigkeit, starke und schwache, Kombinationen | **PAUSIERT** 30.11. (Bot-Balancing, fällt aus K4 ab) |
-| K6 | Gamepad: automatisch erkannt, gleichzeitig mit Maus und Tastatur, Spiel und Menüs | PLANNED, unabhängig vom Gesamtplan; Beginn entscheidet der Nutzer |
+| K6 | Gamepad: automatisch erkannt, gleichzeitig mit Maus und Tastatur, Spiel und Menüs | **TESTED** 30.11. mit einem simulierten Pad (Feature-Suite); mit einem echten Pad nicht geprüft. Belegung in [[UI, HUD & Menüs]] |
 
 ### Offene Fragen
 

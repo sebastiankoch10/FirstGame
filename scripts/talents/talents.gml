@@ -358,13 +358,13 @@ function talent_menu_step() {
     var menu=global.game_paused && global.normal_pause_active && !global.game_over && !global.settings_active;
     global.talent_menu_active=menu && pause_tab_get()>0;
     if(review_feedback_active())return false;
-    if(keyboard_check_pressed(ord("T"))) {
+    if(keyboard_check_pressed(ord("T")) || pad_pressed("talents")) {
         if(!global.game_paused && !global.game_over && global.round_active && !global.levelup_active && !global.chest_collected){talent_menu_open();return true;}
         if(menu){if(pause_tab_get()==PAUSE_TAB_TALENTS)talent_menu_close();else pause_tab_set(PAUSE_TAB_TALENTS);return true;}
     }
     // Escape first puts down an item that is being dragged, a second Escape closes the menu
-    if(menu && keyboard_check_pressed(vk_escape) && variable_global_exists("eq_drag") && is_struct(global.eq_drag)){equipment_drag_cancel();fg_sfx("ui_back");return true;}
-    if(menu && keyboard_check_pressed(vk_escape) && pause_tab_get()==PAUSE_TAB_TALENTS && tv3_state().radial!=""){tv3_state().radial="";fg_sfx("ui_back");return true;} // Escape closes the element ring first
+    if(menu && (keyboard_check_pressed(vk_escape) || pad_pressed("back")) && variable_global_exists("eq_drag") && is_struct(global.eq_drag)){equipment_drag_cancel();fg_sfx("ui_back");return true;}
+    if(menu && (keyboard_check_pressed(vk_escape) || pad_pressed("back")) && pause_tab_get()==PAUSE_TAB_TALENTS && tv3_state().radial!=""){tv3_state().radial="";fg_sfx("ui_back");return true;} // Escape closes the element ring first
     return false;
 }
 function talent_frame_panel(_x,_y,_w,_h,_accent) {

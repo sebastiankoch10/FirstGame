@@ -17,10 +17,10 @@ function world_map_close() {
 function world_map_step() {
     if(world_map_active()) {
         var L=world_map_layout(),b=L.close,mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0);
-        if(keyboard_check_pressed(vk_tab) || keyboard_check_pressed(vk_escape) || (mouse_check_button_pressed(mb_left) && point_in_rectangle(mx,my,b.x,b.y,b.x+b.w,b.y+b.h)))world_map_close();
+        if(keyboard_check_pressed(vk_tab) || keyboard_check_pressed(vk_escape) || pad_pressed("map") || pad_pressed("back") || ((mouse_check_button_pressed(mb_left) || pad_pressed("click")) && point_in_rectangle(mx,my,b.x,b.y,b.x+b.w,b.y+b.h)))world_map_close();
         return true;
     }
-    if(keyboard_check_pressed(vk_tab) && !global.levelup_active && !global.chest_collected)return world_map_open();
+    if((keyboard_check_pressed(vk_tab) || pad_pressed("map")) && !global.levelup_active && !global.chest_collected)return world_map_open();
     return false;
 }
 function world_map_layout() {
@@ -77,7 +77,7 @@ function world_map_draw() {
     mv3_frame(L.fx,L.fy,L.fw,L.fh);
     mv3_text(L.fx+L.fw/2,L.fy+16,"WELTKARTE",mv3_col("ivory"),1.5,fa_center);
     mv3_diamond(L.fx+L.fw/2-110,L.fy+28,5,mv3_col("gold"));mv3_diamond(L.fx+L.fw/2+110,L.fy+28,5,mv3_col("gold"));
-    mv3_button(L.close.x,L.close.y,L.close.w,L.close.h,"Tab / Zurueck",mv3_hover(L.close.x,L.close.y,L.close.w,L.close.h) ? 1 : 0,.9);
+    mv3_button(L.close.x,L.close.y,L.close.w,L.close.h,pad_hint("Tab / Zurueck","B / View: Zurueck"),mv3_hover(L.close.x,L.close.y,L.close.w,L.close.h) ? 1 : 0,.9);
     // parchment and the land
     mv3_rect(L.mx,L.my,L.mw,L.mh,make_color_rgb(232,222,196));mv3_line_rect(L.mx,L.my,L.mw,L.mh,mv3_col("gold"));
     var s=world_map_surface(L);if(surface_exists(s))draw_surface(s,L.ox,L.oy);

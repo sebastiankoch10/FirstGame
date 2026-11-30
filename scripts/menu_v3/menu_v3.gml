@@ -226,7 +226,7 @@ function mv3_equipment_draw(_L) {
     mv3_card(E.bag_x,E.ay,E.bag_w,E.ah);
     mv3_ribbon(E.bag_x+14,E.ay+14,E.bag_w-28,"Inventar  "+string(array_length(global.equipment_backpack))+" / "+string(equipment_config().backpack_size),26);
     for(var i=0;i<equipment_config().backpack_size;i++)mv3_slot_cell(equipment_bag_rect(G,i),i<array_length(global.equipment_backpack) ? global.equipment_backpack[i] : undefined,global.equipment_hover==100+i);
-    mv3_text(E.bag_x+18,E.ay+E.ah-30,"Ziehen oder Klick: anlegen / ablegen   Rechtsklick: ablegen / wegwerfen",mv3_col("ink_soft"),.72);
+    mv3_text(E.bag_x+18,E.ay+E.ah-30,pad_hint("Ziehen oder Klick: anlegen / ablegen   Rechtsklick: ablegen / wegwerfen","A: anlegen / ablegen   A halten: ziehen   X: ablegen / wegwerfen"),mv3_col("ink_soft"),.72);
     equipment_tooltip_draw(E);
 }
 function mv3_slot_cell(_r,_item,_hover) {
@@ -257,7 +257,7 @@ function mv3_spell_geometry(_L) {
 function mv3_spell_row_rect(_S,_L,_k) {var g=_k>=spell_slot_limit(true) ? 1 : 0,i=g==1 ? _k-spell_slot_limit(true) : _k;return {x:_S.lx+14,y:_L.ay+48+g*(spell_slot_limit(true)*_S.row+52)+i*_S.row,w:_S.lw-28,h:_S.row-4};}
 function mv3_spells_step(_L,_mx,_my) {
     var S=mv3_spell_geometry(_L),rows=mv3_spell_rows();mv3_spell_selected();
-    if(!mouse_check_button_pressed(mb_left))return;
+    if(!mouse_check_button_pressed(mb_left) && !pad_pressed("click"))return;
     for(var k=0;k<array_length(rows);k++){var r=mv3_spell_row_rect(S,_L,k);if(point_in_rectangle(_mx,_my,r.x,r.y,r.x+r.w,r.y+r.h) && global.mv3_spell_sel!=k){global.mv3_spell_sel=k;fg_sfx("ui_click");}}
 }
 /// Spells tab: the three active and three passive slots and the details of the chosen one. Spells take no element
@@ -320,7 +320,7 @@ function mv3_cheat_rows() {
 }
 function mv3_cheat_rect(_L,_i) {var w=min(560,_L.aw/2-48);return {x:_L.ax+_L.aw/2+24,y:_L.ay+64+_i*50,w:w,h:40};}
 function mv3_options_step(_L,_mx,_my) {
-    if(!mouse_check_button_pressed(mb_left))return;
+    if(!mouse_check_button_pressed(mb_left) && !pad_pressed("click"))return;
     var rows=mv3_option_rows();
     for(var i=0;i<array_length(rows);i++) {
         var r=mv3_option_rect(_L,i);if(!point_in_rectangle(_mx,_my,r.x,r.y,r.x+r.w,r.y+r.h))continue;

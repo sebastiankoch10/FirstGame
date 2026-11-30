@@ -8,7 +8,8 @@ if(talent_menu_step()) return; // character screen (talents + equipment) owns th
 
 // Escape oeffnet/verlaesst die normale Pause; Auswahl-Menues haben Vorrang.
 if (!global.levelup_active && !global.chest_collected) {
-    if (keyboard_check_pressed(vk_escape) && !global.game_over && !review_feedback_active()) { // Esc in the verdict dialog only closes the dialog
+    // Gamepad: Start opens and closes the pause, B only closes it (in a running round B is the dodge).
+    if ((keyboard_check_pressed(vk_escape) || pad_pressed("pause") || (global.game_paused && pad_pressed("back"))) && !global.game_over && !review_feedback_active()) { // Esc in the verdict dialog only closes the dialog
         if (global.settings_active) {global.settings_active=false; global._pause_index=0; return;}
         if (global.game_paused && global.normal_pause_active) {
             global.game_paused = false;
@@ -43,8 +44,11 @@ if (global.game_paused) {
     }
 
     if (global.chest_collected || global.levelup_active) {
-        if(!global.choice_open) {global.choice_open=true;global.choice_mouse_armed=false;}
+        if(!global.choice_open) {global.choice_open=true;global.choice_mouse_armed=false;global.choice_pad_armed=false;global.choice_open_ms=current_time;}
         if(!mouse_check_button(mb_left))global.choice_mouse_armed=true;
+        // A is also the jump: a pad confirms only with a fresh press, not earlier than 0.35 s after the choice opened
+        if(!variable_global_exists("choice_pad_armed")){global.choice_pad_armed=false;global.choice_open_ms=current_time;}
+        if(!pad_held("confirm") && current_time-global.choice_open_ms>=350)global.choice_pad_armed=true;
         var option_count = array_length(global.spell_options);
         if (option_count == 0) {
             show_debug_message("WARNUNG: Keine Spell-Optionen vorhanden!");
@@ -53,11 +57,11 @@ if (global.game_paused) {
         var previous_spell_index=global.selected_spell_index;
         // ---- Navigation per Pfeiltasten ----
         if (option_count > 0) {
-            if (keyboard_check_pressed(vk_up)) {
+            if (keyboard_check_pressed(vk_up) || pad_pressed("up")) {
                 global.selected_spell_index =
                     (global.selected_spell_index - 1 + option_count) % option_count;
             }
-            if (keyboard_check_pressed(vk_down)) {
+            if (keyboard_check_pressed(vk_down) || pad_pressed("down")) {
                 global.selected_spell_index =
                     (global.selected_spell_index + 1) % option_count;
             }
@@ -80,13 +84,14 @@ if (global.game_paused) {
             }
         }
         global._ui_hover_index = hover;
-        if (hover >= 0) global.selected_spell_index = hover;
+        if (hover >= 0 && (ui_pointer_moved() || mouse_check_button_pressed(mb_left))) global.selected_spell_index = hover; // a resting pointer does not undo the arrow keys / d-pad
         fg_audio_hover(previous_spell_index,global.selected_spell_index);
 
         // ---- Auswahl bestätigen: Space ODER Linksklick auf Karte ----
         var confirm = false;
         // Gameplay keys never confirm a skill choice.
         if (global.choice_mouse_armed && mouse_check_button_pressed(mb_left) && hover >= 0) confirm = true;
+        if (global.choice_pad_armed && pad_pressed("confirm")) confirm = true; // gamepad: A on the selected card
 
         if (confirm) {
             if (array_length(global.spell_options) > 0) {
@@ -98,7 +103,7 @@ if (global.game_paused) {
                 }
 
                 // Zustand zurücksetzen
-                global.choice_open=false;global.choice_mouse_armed=false;
+                global.choice_open=false;global.choice_mouse_armed=false;global.choice_pad_armed=false;
                 global.chest_collected = false;
                 global.levelup_active  = false;
                 global.game_paused     = false;

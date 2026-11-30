@@ -77,17 +77,17 @@ function equipment_drop_valid(_d,_h) {
 }
 function equipment_input(_mx,_my) {
     if(!variable_global_exists("eq_drag"))equipment_drag_cancel();
-    var h=global.equipment_hover,s=equipment_slots(),down=mouse_check_button(mb_left),released=global.eq_left_prev && !down;global.eq_left_prev=down;
+    var h=global.equipment_hover,s=equipment_slots(),down=mouse_check_button(mb_left) || pad_held("click"),released=global.eq_left_prev && !down;global.eq_left_prev=down;
     var d=global.eq_drag;
     // press on an item: remember a pending drag (nothing changes yet)
-    if(!is_struct(d) && global.talent_mouse_armed && mouse_check_button_pressed(mb_left) && is_struct(equipment_hover_item(h))) {
+    if(!is_struct(d) && global.talent_mouse_armed && (mouse_check_button_pressed(mb_left) || pad_pressed("click")) && is_struct(equipment_hover_item(h))) {
         global.talent_mouse_armed=false;
         global.eq_drag={src:h>=100 ? "bag" : "slot",index:h>=100 ? h-100 : h,slot:h>=100 ? "" : s[h],item:equipment_hover_item(h),x0:_mx,y0:_my,moved:false};
         if(h<100)global.eq_drag.slot=s[h];
         return;
     }
     if(is_struct(d)) {
-        if(mouse_check_button_pressed(mb_right) || keyboard_check_pressed(vk_escape)){equipment_drag_cancel();fg_sfx("ui_back");return;}
+        if(mouse_check_button_pressed(mb_right) || pad_pressed("rclick") || keyboard_check_pressed(vk_escape) || pad_pressed("back")){equipment_drag_cancel();fg_sfx("ui_back");return;}
         if(point_distance(_mx,_my,d.x0,d.y0)>5)d.moved=true;
         if(!released && down)return;
         var before=equipment_item_count();
@@ -105,7 +105,7 @@ function equipment_input(_mx,_my) {
         return;
     }
     if(!global.talent_mouse_armed || h<0)return;
-    if(mouse_check_button_pressed(mb_right)) {
+    if(mouse_check_button_pressed(mb_right) || pad_pressed("rclick")) {
         global.talent_mouse_armed=false;
         if(h<100)equipment_tx_unequip(s[h]);                  // right click on an equipped item: unequip into a free backpack cell
         else if(h-100<array_length(global.equipment_backpack)){array_delete(global.equipment_backpack,h-100,1);fg_sfx("ui_back");} // existing: discard from the backpack
@@ -170,11 +170,11 @@ function equipment_tooltip_box(_lines,_x,_y,_w,_h,_col) {
 function equipment_tooltips_draw(_L) {
     if(variable_global_exists("eq_drag") && is_struct(global.eq_drag) && global.eq_drag.moved)return;
     var h=variable_global_exists("equipment_hover") ? global.equipment_hover : -1,item=equipment_hover_item(h);if(!is_struct(item))return;
-    var shift=keyboard_check(vk_shift),cur=undefined;
+    var shift=keyboard_check(vk_shift) || pad_held("compare"),cur=undefined;
     if(h>=100 && shift){var cs=equipment_compatible_slots(item);for(var i=0;i<array_length(cs) && !is_struct(cur);i++)cur=global.equipment[$ cs[i]];}
     var w=min(300,_L.w*.24),main_lines=equipment_tooltip_lines(item,cur,h>=100 ? "IM RUCKSACK" : "ANGELEGT");
     if(h>=100)array_push(main_lines,{t:shift ? "" : "Shift: mit angelegtem Gegenstand vergleichen",c:make_color_rgb(140,156,170),s:.7});
-    array_push(main_lines,{t:h>=100 ? "Ziehen oder Klick: anlegen  |  Rechtsklick: wegwerfen" : "Ziehen oder Klick: in den Rucksack  |  Rechtsklick: ablegen",c:make_color_rgb(140,156,170),s:.7});
+    array_push(main_lines,{t:h>=100 ? pad_hint("Ziehen oder Klick: anlegen  |  Rechtsklick: wegwerfen","A: anlegen  |  X: wegwerfen  |  LT: vergleichen") : pad_hint("Ziehen oder Klick: in den Rucksack  |  Rechtsklick: ablegen","A: in den Rucksack  |  X: ablegen"),c:make_color_rgb(140,156,170),s:.7});
     var hm=equipment_tooltip_size(main_lines,w),xx=clamp(device_mouse_x_to_gui(0)+18,8,_L.w-w-8),yy=clamp(device_mouse_y_to_gui(0)-20,8,_L.h-hm-8);
     if(is_struct(cur)) {
         var cl=equipment_tooltip_lines(cur,undefined,"AUSGERUESTET (zum Vergleich)"),hc=equipment_tooltip_size(cl,w);

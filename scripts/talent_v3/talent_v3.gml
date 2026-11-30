@@ -71,7 +71,7 @@ function tv3_preview_rect(_L,_n) {
 }
 function tv3_note(_text) {var S=tv3_state();S.note=_text;S.note_time=2.2;}
 function talent_map_step(_T,_mx,_my) {
-    var L=talent_menu_layout(),S=tv3_state(),nodes=tv3_nodes(L),armed=global.talent_mouse_armed,click=mouse_check_button_pressed(mb_left) && armed,rclick=mouse_check_button_pressed(mb_right) && armed;
+    var L=talent_menu_layout(),S=tv3_state(),nodes=tv3_nodes(L),armed=global.talent_mouse_armed,click=(mouse_check_button_pressed(mb_left) || pad_pressed("click")) && armed,rclick=(mouse_check_button_pressed(mb_right) || pad_pressed("rclick")) && armed;
     S.note_time=max(0,S.note_time-delta_time/1000000);
     if(keyboard_check_pressed(ord("R"))){if(talent_respec()){fg_sfx("spell_upgrade");feedback_toast_add("Talente zurueckgesetzt - Punkte erstattet",make_color_rgb(242,206,120));}}
     S.focus="";S.hover_el=-2;
@@ -89,7 +89,7 @@ function talent_map_step(_T,_mx,_my) {
             else {S.confirm=el;fg_sfx("ui_click");} // first click shows the price, the second one pays it
             global.talent_mouse_armed=false;
         }
-        if(keyboard_check_pressed(vk_escape) || rclick || (click && !hit)){S.radial="";S.confirm=-1;fg_sfx("ui_back");global.talent_mouse_armed=false;}
+        if(keyboard_check_pressed(vk_escape) || pad_pressed("back") || rclick || (click && !hit)){S.radial="";S.confirm=-1;fg_sfx("ui_back");global.talent_mouse_armed=false;}
         return;
     }
     for(var i=0;i<array_length(nodes);i++)if(point_distance(_mx,_my,nodes[i].x,nodes[i].y)<=nodes[i].r+5)S.focus=nodes[i].id;
@@ -147,7 +147,7 @@ function talent_map_draw(_T) {
                 else{mv3_crystal(p.x,p.y,8,merge_color(element_color(el,1),c_white,.4));if(talent_big_owned(n.id,el)){draw_set_color(mv3_col("gold_light"));draw_circle(p.x,p.y,18,true);}}
             }
             mv3_rect(L.fx+L.fw/2-320,L.fy+L.fh-40,640,28,mv3_col("navy_dark"));mv3_line_rect(L.fx+L.fw/2-320,L.fy+L.fh-40,640,28,mv3_col("gold"));
-            mv3_text(L.fx+L.fw/2,L.fy+L.fh-34,"Klick: Element waehlen   Esc, Rechtsklick oder daneben klicken: schliessen",mv3_col("ivory"),.85,fa_center);
+            mv3_text(L.fx+L.fw/2,L.fy+L.fh-34,pad_hint("Klick: Element waehlen   Esc, Rechtsklick oder daneben klicken: schliessen","A: Element waehlen   B, X oder A daneben: schliessen"),mv3_col("ivory"),.85,fa_center);
         }
     }
     tv3_chip_draw(L);
@@ -156,7 +156,7 @@ function talent_map_draw(_T) {
     mv3_text(L.px+18,L.py+10,"Talentpunkte",mv3_col("ink"),1);
     var pts=global.talent_points;for(var p=0;p<min(10,max(7,pts));p++){draw_set_color(p<pts ? mv3_col("blue") : make_color_rgb(200,192,170));draw_circle(L.px+150+p*18,L.py+19,6,false);draw_set_color(mv3_col("gold"));draw_circle(L.px+150+p*18,L.py+19,6,true);}
     if(pts>10)mv3_text(L.px+340,L.py+10,"+"+string(pts-10),mv3_col("ink"),1);
-    mv3_text(L.px+L.pw-18,L.py+11,"Linksklick: erlernen   Rechtsklick: verlernen   [R] alles zuruecksetzen",mv3_col("ink_soft"),.8,fa_right);
+    mv3_text(L.px+L.pw-18,L.py+11,pad_hint("Linksklick: erlernen   Rechtsklick: verlernen   [R] alles zuruecksetzen","A: erlernen   X: verlernen   LB / RB: Reiter"),mv3_col("ink_soft"),.8,fa_right);
 }
 /// Compact information at the node under the mouse (or in the open ring): name, effect, rank, cost and, when
 /// something is refused, the reason. It stands on the outer side of the node, so the paths toward the hero stay free.

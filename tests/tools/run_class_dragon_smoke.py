@@ -20,7 +20,7 @@ def run(work):
  p=project/'options/main/options_main.yy';d=loads(p.read_text(encoding='utf-8'));d['option_gameguid']='8dab69de-9a58-4144-a259-78948fb4caf6';write(p,dumps(d))
  p=project/'options/windows/options_windows.yy';d=loads(p.read_text(encoding='utf-8'));d['option_windows_display_name']='FirstGame Class Dragon Native Check';write(p,dumps(d))
  p=project/'scripts/gameplay/gameplay.gml';write(p,p.read_text(encoding='utf-8-sig')+'\n'+(ROOT/'tests/class_dragon_harness.gml').read_text(encoding='utf-8-sig'))
- p=project/'objects/ObjectMainMenu/Create_0.gml';write(p,'global.master_volume=0;global.music_volume=0;global.effects_volume=0;\n'+p.read_text(encoding='utf-8-sig')+'\nexception_unhandled_handler(function(ex){show_debug_message("CLASS_DRAGON_EXCEPTION "+json_stringify(ex));game_end();return true;});\n')
+ p=project/'objects/ObjectMainMenu/Create_0.gml';write(p,'global.pad_off=true;global.master_volume=0;global.music_volume=0;global.effects_volume=0;\n'+p.read_text(encoding='utf-8-sig')+'\nexception_unhandled_handler(function(ex){show_debug_message("CLASS_DRAGON_EXCEPTION "+json_stringify(ex));game_end();return true;});\n')
  write(project/'objects/ObjectMainMenu/Step_0.gml','cd_menu_tick();')
  write(project/'objects/ObjectController/Step_0.gml','cd_controller_tick();')
  p=project/'objects/ObjectController/Draw_64.gml';write(p,p.read_text(encoding='utf-8-sig')+'\ncd_capture_draw();\n')

@@ -1,6 +1,6 @@
 ---
 tags: [system, ui]
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 # UI, HUD & Menüs
 
@@ -42,6 +42,19 @@ Hauptmenü, Charakter- und Levelauswahl, Pause, Level-up-Wahl, HUD, Charakterbil
 - Der Erfahrungsbalken über die ganze Breite ist entfernt; Stufe und Erfahrung stehen an der Lebensleiste.
 - Bossleiste: dünne Linie zwischen zwei Klammern mit Raute, Name links, laufende Attacke rechts (`boss_hud_draw`).
 - Testhilfen: Knopf über der Minimap (`hud_cheat_menu`, `hud_cheat_step`, `hud_cheat_draw`) öffnet ein kleines Menü mit „Kein Schaden“ und „Ein-Treffer-Kill“; in jedem Spielmodus, während des Laufs umschaltbar. Dieselben Schalter stehen im Reiter Optionen (`dev_cheats`).
+
+## Eingabe und Gamepad (seit 30.11.)
+- `scripts/pad_input`: Jedes angeschlossene Pad wird automatisch gelesen und gilt gleichzeitig mit Maus und Tastatur, ohne Umschaltung ([[Leitbild]] G7). `pad_step` läuft einmal je Bild im Begin Step von `ObjectController` und `ObjectMainMenu`; abgefragt wird über `pad_pressed`, `pad_held`, `pad_move`, `ui_pointer_moved`, `pad_in_use` und `pad_hint`.
+- Die Tastatur- und Mausabfragen stehen weiter an ihrer Stelle, jede Stelle fragt zusätzlich die passende Pad-Aktion ab. So bleiben die Testkopien gültig, die Tastatur und Maus ersetzen.
+- **Belegung (Xbox-Bezeichnung):**
+  - Im Lauf: linker Stick oder Steuerkreuz bewegen (analog, volle Geschwindigkeit ab etwa 70 % Ausschlag), A Sprung, B oder RB Ausweichrolle, Start Pause, View Weltkarte, Y Talente.
+  - In Menüs: beide Sticks bewegen den echten Mauszeiger (`window_mouse_set`), A klickt bzw. bestätigt, X ist der Rechtsklick, B zurück (schließt Pause, Weltkarte, Elementring, bricht Ziehen ab), Steuerkreuz wie die Pfeiltasten, LB/RB wechseln die Reiter, LT gehalten vergleicht Ausrüstung.
+  - Start öffnet und schließt die Pause; B schließt sie nur, weil B im Lauf die Rolle ist.
+- **Level-up- und Truhenwahl:** A wählt erst mit einem neuen Druck und frühestens 0,35 s nach dem Öffnen (A ist auch der Sprung); Steuerkreuz wählt die Karte.
+- **Zeigerwahl:** Ein ruhender Zeiger übernimmt eine Listenauswahl nicht mehr. Erst wenn er sich bewegt oder klickt, gilt die Karte bzw. Zeile unter ihm; so funktionieren Pfeiltasten und Steuerkreuz, auch wenn der Zeiger auf einem Eintrag steht (Hauptmenü, Pause, Level-up, Testmodus).
+- Hinweise in Weltkarte, Level-up, Talent- und Ausrüstungsreiter zeigen Pad-Tasten, wenn zuletzt das Pad benutzt wurde.
+- Ohne Pad-Bedienung: Review-Center, Testhilfen-Knopf über der Minimap (dieselben Schalter im Reiter Optionen), Talente zurücksetzen (Taste R).
+- Testkopien setzen `global.pad_off=true`, damit ein echtes Pad am Testrechner keinen Test steuert; die Feature-Suite prüft das Pad über `global.pad_fake` ([[Tests & QA]]).
 
 ## Abhängigkeiten
 [[Spielablauf & Zustände]] · [[Talente]] · [[Ausrüstung]] · [[Zauber & Passiva]] · [[Weltkarte & Laufziele]] · [[Boss-Testmodus]]

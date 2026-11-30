@@ -129,6 +129,10 @@ Native GameMaker-Tests in isolierten Kopien unter `%LOCALAPPDATA%\FirstGame-Test
 
 - **Altmodus der alten Suiten (seit 28.11.):** `regression` (`tests/boss_v2_harness.gml`, `bt_reset`) und `classes` (`tests/class_dragon_harness.gml`, `cd_reset`) setzen `global.spell_legacy_mode`. Sie prüfen weiter die 18 + 18 Fähigkeiten mit sechs automatischen Plätzen, alter XP-Kurve und ohne Stufenwachstum. Das neue System prüft die Feature-Suite (Stufe 10: Pool, Plätze, Wirken per Taste, Zielwahl am Mauszeiger, alle sechs Passiva, Level-up-Kurve) sowie Level-, Welt- und Boss-Suite im neuen Modus.
 
+## Gamepad (seit 30.11.)
+- Alle Runner setzen in der Testkopie `global.pad_off=true` (`run_native_harness.py`, `run_level_smoke.py`, `run_class_dragon_smoke.py`, `QA/tools/run_qa_regression.py`, `QA/tools/run_native_mc.py`): Ein echtes Pad am Testrechner steuert keinen Test.
+- Feature-Suite, Stufe 14 (nur die erste Klasse, die Eingabe ist für alle gleich): ein simuliertes Pad über `global.pad_fake` bewegt die Figur, springt, rollt, lernt und verlernt ein Talent, bewegt den Menüzeiger, wechselt Reiter, öffnet und schließt Pause und Weltkarte und wählt in der Level-up-Wahl erst nach der Sperre.
+
 ## Seit 29.11. (sechster Auftrag)
 - Feature-Suite: Endstufen der Zauber (Werte, späte Gruppe mit 50 Skeletten, Bossfaktor, durchdringender Feuerball), Talentklicks (links lernt, rechts verlernt, Ring erst bei vollen Rängen), Feld über die ganze Breite.
 - Welt-Suite: Fall `crowd` misst im selben Hof erst den alten Nachschub, dann die Wellenregel (Obergrenze, Abstand zur Linie zum Wächter).
