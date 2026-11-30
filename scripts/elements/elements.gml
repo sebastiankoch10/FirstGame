@@ -156,7 +156,7 @@ function element_cloud_merge(_c) {
 /// single points run ahead, the nearer it comes the more of them follow, close by all of them rush in.
 function element_clouds_draw() {
     if(!instance_exists(ObjectElementParticle))return;
-    var r=combat_view_rect(-40),t=current_time/1000,px=0,py=0,pr=16,have=instance_exists(ObjectPlayer),budget=3000;
+    var r=combat_view_rect(-40),t=current_time/1000,px=0,py=0,pr=16,have=instance_exists(ObjectPlayer),budget=1500,batch=0;
     if(have){px=ObjectPlayer.x;py=ObjectPlayer.y-14;pr=max(16,ObjectPlayer.pickup_radius);}
     gpu_set_blendmode(bm_add);
     // soft halo of the larger clouds
@@ -176,6 +176,9 @@ function element_clouds_draw() {
             draw_vertex_colour(qx,qy,col,1);draw_vertex_colour(qx+sz,qy,col,1);draw_vertex_colour(qx,qy+sz,col,1);
             draw_vertex_colour(qx+sz,qy,col,1);draw_vertex_colour(qx+sz,qy+sz,col,1);draw_vertex_colour(qx,qy+sz,col,1);
         }
+        // small batches: one primitive with many thousand vertices made the runner crash on exit (regression and world
+        // suites, 29.11.2026: all checks passed, then an access violation while the process shut down)
+        batch+=n*6;if(batch>=480){draw_primitive_end();draw_primitive_begin(pr_trianglelist);batch=0;}
         budget-=n;if(budget<=0)break;
     }
     draw_primitive_end();

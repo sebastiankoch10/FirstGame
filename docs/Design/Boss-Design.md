@@ -116,6 +116,13 @@ Befund aus dem ersten Spieltest: Warnung und schädliche Phase waren kaum zu unt
 - **Strahlen:** Partikel umkreisen den Strahl als Spirale (die Hälfte läuft hinter dem Strahl, dunkler; die andere davor, heller). Sie reichen absichtlich etwas über die Trefferbreite hinaus und sind Schmuck; die Trefferfläche bleibt der feste Körper zwischen den Randlinien.
 - **Nichts trifft sofort:** Der Feuerbogen des Drachen hat 1,3 s statt 1,0 s Warnung (aus der Mitte des Fächers reichte die alte Zeit nicht zum Verlassen). Kürzeste Warnungen, zur Prüfung beim Balancing gemeldet: Void-Salven 0,65 s, Biss 0,6 s, Giftgespucke 0,7 s, Schweifschlag 0,75 s, Void-Orbs 0,8 s, Geschosssalve der Hexen 0,55 s.
 
+### B3a – Drache: Korrekturen aus dem Spieltest (Nutzerauftrag 29.11.2026)
+- **Feuerstrahl:** keine Randlinien, keine Scheibe und kein Ring am Maul. Die Fläche öffnet sich wie die Flammen vom Maul aus; gerichtetes Licht und kurze Zungen ersetzen die Scheibe. Trefferfläche unverändert.
+- **Windstöße:** Korkenzieher-Wirbel aus getrennten Lagen statt Sicheln; die große Sichel vor dem Maul ist durch dünne Strömungsstriche ersetzt.
+- **Blick:** Der Drache dreht sich in jedem Zustand zum Spieler, den keine Attacke festhält. Eine Attacke sperrt Seite und Ziel nur von ihrem Ausholen bis zum Ende ihrer Wirkzeit; bricht ein Platzwechsel sie ab, endet ihr Zustand mit ihren Gefahren.
+- **Hals:** ausgefahren nur bei Strahl, Schwenk, Bogen und Biss. Im Stand, in Bewegung und beim Drehen bleibt er in der Ruhepose.
+- **Lücken:** Der Körper behält den Halsansatz als runden Hügel statt einer geraden Schnittkante; verstreute Einzelpixel sind entfernt. Das Modell selbst ist unverändert.
+
 ## C – Extrem weit reichende Strahlen
 
 - Feuer-, Eis- und Energiestrahlen haben konzeptionell unbegrenzte Reichweite. Sie reichen mindestens über den gesamten relevanten Spielbereich, auch außerhalb der Kamera.

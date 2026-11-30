@@ -42,6 +42,10 @@ Codex lieferte je Klasse, Richtung und Zustand einen Streifen aus 160er-Zellen. 
 
 Kontrolle: `--report` zeigt die Zielhöhe jedes Bildes und markiert Dichte-Fälle (`d`) und Handfälle (`s`). Die Kopfbreite aller Bilder liegt im Median bei 1,00 der Kopfbreite des Standbilds.
 
+## Seit 29.11. (sechster Auftrag)
+- Samurai: Ausweichen ohne die Purzelposen (Rollen-Bogen Posen 1, 2, 2, 5, 6) und blasse Figur während des Stoßes (`ObjectPlayer` `Draw_0`); Nachbilder wie bei allen Klassen.
+- `player_hit_outline_draw` (`scripts/gameplay`): dünne Trefferlinie um die Füße, trägt den Schildanteil.
+
 ## Abhängigkeiten
 [[Spieler & Bewegung]] (Animationszustände, Bildtakt) · [[Klassen & Startwaffen]] (Angriffsbilder je Kombostufe) · [[Ausrüstung]] (Icons, Stufe) · [[UI, HUD & Menüs]] (Charakterauswahl) · [[Licht, Wetter & Effekte]] (Randlicht, Nachbilder der Rolle) · [[Tests & QA]] (Suiten `visual`, `feature`, `classes`)
 

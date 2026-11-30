@@ -34,6 +34,10 @@ Elementarpartikel ersetzen seit 28.11. die Münzen: Ein Partikel gibt beim Aufsa
 - **Testmodus und Review:** lesen und schreiben den echten Stand nie; sie starten mit 5.000 Partikeln je verfügbarem Element, damit sich alle Versionen ausprobieren lassen.
   - `element_load` kennt drei Sitzungsarten (`loaded`: `save` echtes Spiel, `dev` Testmodus und Review, `none` umbenannte Test- und Simulationsbuilds). Beim Wechsel der Art wird der Zustand neu aufgebaut; `element_save` schreibt nur einen Zustand, der aus der Datei geladen wurde. So gelangt der Testbestand nie in den echten Stand (geprüft in der Feature-Suite).
 
+## Punktwolken (seit 29.11., sechster Auftrag)
+- `element_particle_setup` setzt `cloud_n`, `cloud_r`, Farben und blendet das Symbol aus; `element_clouds_draw` (aus `ObjectController` `Draw_73`) zeichnet alle Wolken in einem Durchgang.
+- `element_cloud_merge` (erster Schritt eines Partikels): schließt sich einer Wolke desselben Elements im Umkreis von 30 px an (höchstens 40 Punkte); nicht für Bosspartikel, fliegende oder angezogene Partikel, nicht im Altmodus.
+
 ## Abhängigkeiten
 [[Talente]] (große Knoten) · [[Progression & Level-up]] (Erfahrung, Magnet, Culling) · [[Klassen & Startwaffen]] (Auto-Hit) · [[Gegner & Spawns]] · [[Bosse]] · [[Level & Welten]] · [[Licht, Wetter & Effekte]] · [[UI, HUD & Menüs]]
 

@@ -33,6 +33,13 @@ Datengetriebene Talentbäume mit zwei Knotengrößen (seit 29.11., zweite Fassun
 - **Elementwahl (seit 29.11.):** Ein großer Knoten mit mindestens einem Rang öffnet per Klick einen Ring mit den gefundenen Elementen; die Detailkarte zeigt Partikel und Kosten des gewählten Elements, der Knopf kauft oder wechselt. Ein Klick auf den Knoten in der Ringmitte führt zurück zu seinen Rängen. `talent_big_reached` = Rang > 0; ohne Rang wirkt eine gekaufte Version nicht (`weapon_element`).
 - **Oberfläche:** Orb mit Radius 20 statt 9, zweiter Ring, Rangpunkte und Aufschrift „Hit 2-3“ bzw. „Hit 4-6“, in der Farbe der aktiven Version. Kleine Knoten zeigen kein Symbol und keine Vorschau; ihre Karte nennt den Wert jetzt und im nächsten Rang.
 
+## Bedienung und Vorschau (seit 29.11., sechster Auftrag)
+- `talent_refund_block_reason`, `talent_refund` (`scripts/talents`): ein Rang zurück, Punkt erstattet; verweigert, solange ein erlernter Knoten ihn braucht.
+- `talent_big_reached` gilt erst bei vollen Rängen; `weapon_element()` liest dieselbe Regel.
+- `scripts/talent_v3`: `talent_map_step` (Linksklick lernt, Rechtsklick verlernt, voller großer Knoten öffnet den Ring, neues Element braucht zwei Klicks), `tv3_chip_draw` (Infofeld am Knoten), `tv3_preview_rect`, `tv3_preview_step`, `tv3_preview_draw` (Live-Vorschau in eigener Surface 480 × 270). Detailkarte und Schaltfläche sind entfernt; das Feld nutzt die ganze Breite.
+- `master_hit_shape` (`scripts/master_combat`): eine Tabelle für Reichweite, Winkel, Schaden und Welle der Auto-Hits 4–6, gelesen von Spiel und Vorschau.
+- Icons: `icon_tal_<Knoten>` mit drei Bildern (Ränge), `tv3_icon`, `tv3_icon_frame`.
+
 ## Abhängigkeiten
 [[Elemente]] · [[Zauber & Passiva]] (`apply_passives`) · [[Klassen & Startwaffen]] · [[Ausrüstung]] (gemeinsamer Bildschirm) · [[UI, HUD & Menüs]] · [[Progression & Level-up]]
 

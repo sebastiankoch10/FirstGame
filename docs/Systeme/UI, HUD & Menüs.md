@@ -37,6 +37,12 @@ Hauptmenü, Charakter- und Levelauswahl, Pause, Level-up-Wahl, HUD, Charakterbil
 - **Charakterauswahl:** vier Klassen (Samurai seit 29.11.); die Levelauswahl zeigt nur noch den Wald.
 - **Behoben 29.11.:** Ein Klick auf den Reiter „Zauber“ ließ das Spiel abstürzen (eine Variable wurde gezeichnet, bevor der erste Schritt des Reiters sie setzte; der Wechsel per Klick übersprang diesen Schritt). Der Reiter legt seinen Zustand jetzt beim Zeichnen selbst an.
 
+## HUD nach Entwurf G und Testhilfen-Knopf (seit 29.11., sechster Auftrag)
+- `hud_corner()` (`scripts/hud`): eine Geometrie für die Ecke unten rechts. Minimap 112 px quadratisch im Eck (`hud_minimap`, Eckklammern, Tempelmarke), links daneben Erfahrung und Leben als dünne Leisten (`hud_line`, `hud_health_draw`), darunter die Elementzähler als kleine Wolken (`element_hud_draw`, `element_cloud_icon`).
+- Der Erfahrungsbalken über die ganze Breite ist entfernt; Stufe und Erfahrung stehen an der Lebensleiste.
+- Bossleiste: dünne Linie zwischen zwei Klammern mit Raute, Name links, laufende Attacke rechts (`boss_hud_draw`).
+- Testhilfen: Knopf über der Minimap (`hud_cheat_menu`, `hud_cheat_step`, `hud_cheat_draw`) öffnet ein kleines Menü mit „Kein Schaden“ und „Ein-Treffer-Kill“; in jedem Spielmodus, während des Laufs umschaltbar. Dieselben Schalter stehen im Reiter Optionen (`dev_cheats`).
+
 ## Abhängigkeiten
 [[Spielablauf & Zustände]] · [[Talente]] · [[Ausrüstung]] · [[Zauber & Passiva]] · [[Weltkarte & Laufziele]] · [[Boss-Testmodus]]
 

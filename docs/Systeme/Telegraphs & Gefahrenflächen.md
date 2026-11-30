@@ -37,6 +37,10 @@ Ein gemeinsamer Renderer für alle gegnerischen Warnungen und Gefahrenflächen (
 
 - **Drache ohne Marker (seit 29.11.):** `bv2_hazards_draw` rahmt `dragon_*`-Gefahren nicht mehr (`hz_power_under` / `hz_power_over` entfallen für sie), `hz_pre_render` zeichnet keine Randlinie der Warnung mehr. Die Fläche liest sich aus dem Bild der Attacke (Flammensaum, Glutbett, Wärmeschleier), Details in [[Bosse]]. Für Hexen, Behemoth und Minibosse gilt weiter die Darstellung vom 28.11.
 
+## Seit 29.11. (sechster Auftrag)
+- Feuerstrahl (`vfx_beam_fire_hd`, `scripts/hazard_fx`): keine Randlinien, Grundfläche öffnet sich vom Maul, gerichtetes Licht statt Scheibe.
+- Warnungen der Waldgegner: `forest_warning_draw` über `hz_look_warning`; die Wirkung ist ihr Effektbild, die Fläche ist `plain` (kein Sockel, kein Rand).
+
 ## Abhängigkeiten
 [[Bosse]] · [[Licht, Wetter & Effekte]] · [[Klassen & Startwaffen]] · [[Level & Welten]] · [[Review-Center]] (Szenarien `tg.*`, `boss.*`) · [[Tests & QA]]
 

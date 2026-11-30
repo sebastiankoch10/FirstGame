@@ -33,6 +33,11 @@ Eine Welt seit 29.11.: der Wald (`Room1`, handgebauter Master-Wald). Sumpf und A
 
 - **Elemente je Level (seit 28.11.):** Feld `elements` in `level_definitions` gewichtet, welche Elementarpartikel Gegner hinterlassen ([[Elemente]]).
 
+## Tempel ab Minute 5 (seit 29.11., sechster Auftrag)
+- `dwp_prepare()` baut den Hof bei `DWP_T_TEMPLE` (300 s) außerhalb der Sicht: Saat, Raster, Standort (meidet die Fundorte des Laufs), vier Tore (`s.gates`), `s.built`. `dwp_begin()` startet ab 25:00 nur noch das Schließen und wählt mit `dwp_gate_use` das nächste Tor.
+- `dwp_population()` liefert die Gegnerregel (`DWP_POP_CLOSING` 0,5, `DWP_POP_COURT` 0,4, `DWP_POP_FIGHT` 0,25, `DWP_WAVE_PAUSE` 6 s, `DWP_WAVE_CLEAR` 220 px); Ausführung in [[Gegner & Spawns]].
+- Die Minimap markiert den Tempel, sobald er steht; die Weltkarte zeigt ihn wie bisher über `world_map_goal`.
+
 ## Abhängigkeiten
 [[Gegner & Spawns]] · [[Licht, Wetter & Effekte]] · [[Audio]] · [[Spieler & Bewegung]] · [[Rendering & Pixelraster]]
 

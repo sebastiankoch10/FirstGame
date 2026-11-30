@@ -60,6 +60,13 @@ updated: 2026-11-29
 - **Stufenwachstum** (`level_growth` in `scripts/apply_passives`): je Stufe +0,15 Power, +1,2 Leben, +0,3 % Waffentempo; ersetzt den Durchschnitt der alten Werte-Passiva und steht im Level-up-Bildschirm.
 - **Altmodus** (`global.spell_legacy_mode`, `spell_legacy()`): 18 + 18 Fähigkeiten, je 6 automatische Plätze, alte XP-Kurve, kein Stufenwachstum. Nur für die alten Suiten `regression` und `classes` ([[Tests & QA]]).
 
+## Endstufen (seit 29.11., sechster Auftrag)
+- Katalogfeld `final` je Pool-Zauber (`tests/tools/build_spell_v2_catalog.py`, `POOL_ACTIVE`): `area`, `range`, `damage` als Faktoren, `chain` und `hits` als Zusatz, `pierce`.
+- `spell_final_share(d, Stufe)` (0 bis Rang 6, dann 1/3, 2/3, 1), ausgewertet in `spell_v2_values` (Radius, Kettenziele, Sprungweite, Splitter, `pierce`).
+- `spell_boss_factor(sid)` in `apply_attack_damage`: Bosse nehmen je Wirken den Schaden ohne Endstufen-Wachstum.
+- Feuerball durchdringend: `spell_fireball_pierce_hit`, `spell_fireball_explode` (`scripts/spell`); Endpunkt ist das Ziel beim Wirken (`cast_spell`).
+- Icons: `icon_ab_<id>` mit drei Bildern je Stufenband (`spell_ui_icon`).
+
 ## Abhängigkeiten
 [[Progression & Level-up]] · [[Licht, Wetter & Effekte]] (`spell_vfx`) · [[UI, HUD & Menüs]] · [[Bosse]] · [[Klassen & Startwaffen]]
 

@@ -1,6 +1,6 @@
 ---
 tags: [system, qa]
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 # Tests & QA
 
@@ -129,10 +129,16 @@ Native GameMaker-Tests in isolierten Kopien unter `%LOCALAPPDATA%\FirstGame-Test
 
 - **Altmodus der alten Suiten (seit 28.11.):** `regression` (`tests/boss_v2_harness.gml`, `bt_reset`) und `classes` (`tests/class_dragon_harness.gml`, `cd_reset`) setzen `global.spell_legacy_mode`. Sie prüfen weiter die 18 + 18 Fähigkeiten mit sechs automatischen Plätzen, alter XP-Kurve und ohne Stufenwachstum. Das neue System prüft die Feature-Suite (Stufe 10: Pool, Plätze, Wirken per Taste, Zielwahl am Mauszeiger, alle sechs Passiva, Level-up-Kurve) sowie Level-, Welt- und Boss-Suite im neuen Modus.
 
+## Seit 29.11. (sechster Auftrag)
+- Feature-Suite: Endstufen der Zauber (Werte, späte Gruppe mit 50 Skeletten, Bossfaktor, durchdringender Feuerball), Talentklicks (links lernt, rechts verlernt, Ring erst bei vollen Rängen), Feld über die ganze Breite.
+- Welt-Suite: Fall `crowd` misst im selben Hof erst den alten Nachschub, dann die Wellenregel (Obergrenze, Abstand zur Linie zum Wächter).
+- Prüfwerkzeuge: `import_forest_enemies.py --check`, `import_icons.py --check`.
+
 ## Abhängigkeiten
 Alle Systeme, besonders [[Bosse]] · [[Talente]] · [[Ausrüstung]] · [[Level & Welten]] · [[Klassen & Startwaffen]]
 
 ## Bekannte Probleme
+- **Absturzcode beim Beenden (seit 30.11. bekannt, älter):** Ein Testprogramm endet sporadisch mit 0xC0000005, nachdem alle Prüfungen bestanden sind (`exit_code` im Bericht, `failures` leer). Dann die Suite wiederholen. Messung und Stand: [[Bugs & Ideen]].
 - Echtzeit-Harnesses nicht parallel unter Last laufen lassen (Level-Smoke 165/166 als Timing-Ausreißer).
 - Die Telemetrie-Anker in `QA/tools/telemetry_injections.py` sind empfindlich. Die Suite `anchors` meldet Brüche jetzt sofort; am 25.11. waren zwei kaputt (Klassenprojektil nach den Waffen-Upgrades, Drachen-Nahangriff doppelter Anker) und sind repariert.
 - `audit_visual_preservation.py` vergleicht mit der alten QA-Baseline. Absichtlich neu erzeugte Figuren-PNGs melden dort Abweichungen.

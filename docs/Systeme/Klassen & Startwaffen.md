@@ -31,6 +31,9 @@ Drei Klassen mit eigener automatischer Startwaffe: Schwertmeister (`Sword`), Ark
 
 - **Element der großen Knoten (seit 28.11., je Knoten seit 29.11.):** Die aktive Elementarversion des Knotens, dem der gerade gespielte Hit gehört, verändert ihn (Glut, Frost, Sturm): Tempo und Schaden über `weapon_element_apply`, Treffereffekte über `weapon_element_hit` in `apply_attack_damage` ([[Elemente]]). Geschosse nehmen das Element des Hits, der beim Einschlag läuft.
 
+## Seit 29.11. (sechster Auftrag)
+- `vfx_slash_draw`: dünne Klingenspur statt gefüllter Sichel; Druckwelle `sword_wave` als lose Striche.
+
 ## Abhängigkeiten
 [[Spieler & Bewegung]] · [[Talente]] (Klassenbäume) · [[Ausrüstung]] (Waffenschaden %) · [[Licht, Wetter & Effekte]] · [[Progression & Level-up]] (Waffenkarten)
 

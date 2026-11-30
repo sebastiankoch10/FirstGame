@@ -50,6 +50,11 @@ Das langfristige Ziel (Auftrag 25.11.):
   - **Dazu kommt Fortschritt zwischen den Runs:** Talente und Talentpunkte bleiben je Klasse erhalten, ein Zurücksetzen ist jederzeit möglich. Details: [[Progression & Builds]].
   - ~~Manuelles Zielen ist weiterhin nicht vorgesehen.~~ **Ersetzt am 28.11. (Nutzerentscheidung):** Die Klassenwaffe (Auto-Hit) greift weiter automatisch an. ~~Die drei aktiven Fähigkeiten löst der Spieler per Taste aus~~ **Nach dem ersten Spieltest am selben Tag zurückgenommen (Nutzerentscheidung):** Auch die drei aktiven Fähigkeiten lösen automatisch aus, kein Tastendruck; Ziel ist der nächste Gegner ([[Progression & Builds]], Abschnitt „Elementarsystem“).
 
+### Kampagne und Laufkurve (Nutzerauftrag 29.11.2026)
+- **Kampagnenziel:** drei Akte mit je drei Leveln. Der Wald ist der Testfall; Systeme (Leveldefinition, Weltverlauf, Gegnerdruck je Begegnung) nehmen weitere Level und Akte als Daten auf.
+- **Laufkurve:** Ein Run beginnt kontrolliert und spielbar. Gegnerdruck, Fähigkeiten und Effektumfang wachsen stetig und gehen gegen Ende deutlich ins Extreme. Die ersten Minuten sind nicht überladen.
+- **Drei aktive Zauberplätze:** Jeder aktive Zauber ist auf hohen Stufen mächtig. Der Schwerpunkt der höchsten Stufen ist Flächenabdeckung gegen viele schwache Gegner, nicht Bossschaden ([[Progression & Builds]]).
+
 ## 3. Die drei Inspirationsquellen und wie sie zusammenwirken
 
 | Quelle | Das übernehmen wir | Das übernehmen wir nicht |

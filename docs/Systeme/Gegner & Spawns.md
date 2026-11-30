@@ -1,6 +1,6 @@
 ---
 tags: [system, gegner]
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 # Gegner & Spawns
 
@@ -26,6 +26,15 @@ Normale Gegner, Bevölkerungssteuerung und Tod (Elementarpartikel, Ausrüstungs-
 - **Wald-Skelette (seit 26.11.):** Bewegungsprofile je Rolle (`forest_warrior` steif-ruckig, `forest_scout` schnell und vorgebeugt, `forest_guard` schwer), Ausholen und Vorstoß im Schlagfenster 0,20–0,36 s, Klappern mit Rückstoß bei Treffern, kurzes Knochenrasseln im Stand. Die Laufanimation läuft je Rolle mit 13, 10 bzw. 7,5 Bildern/s (`master_skeleton_step`). Verhalten und Werte unverändert.
 
 - **Tod seit 28.11.:** Der Gegner hinterlässt einen Elementarpartikel und zerfällt in dessen Element (`fx_enemy_death(id, Element)` in `scripts/fx_world`). Drei Körpertypen (`fx_death_style`): Knochen, Rüstung und Stein zerbrechen in fallende Pixel; weiche Körper (Kriecher, Pilz) platzen zu einer Wolke; Geister entladen sich in Streifen. Details: [[Elemente]].
+
+## Sechs Waldgegner und Wellen am Tempel (seit 29.11., sechster Auftrag)
+- **Neue Figuren der Skelette:** Rollen-Sets `spr_master_skeleton_<warrior|scout|guard>_<idle|walk|attack|hurt|death>_<Richtung>` in Pixeldichte 1:1 (Krieger 92 px, Späher 76 px, Wache 110 px); `master_skeleton_prefix` nimmt sie automatisch. Zwei Laufposen, deshalb langsamerer Lauftakt.
+- **`scripts/forest_enemies`:** Waldfee, Waldschlange, Wald-Irrwisch und Elite-Irrwisch als weitere Rollen derselben Pipeline (`forest_role`). `forest_enemy_config` (Anteil, Startsekunde, Werte), `forest_enemy_roll`, `forest_enemy_setup`, `forest_enemy_step` (Angriff mit Ausholpose), `forest_warning_draw` (dünner Ring mit Countdown), `forest_fx_add` / `forest_fx_draw` (Angriffsbilder `spr_fx_en_*`), `forest_bullet_draw` (Giftspucke).
+  - Fee: bleibt ab 215 px stehen, Blätterwirbel (Radius 50, Warnung 0,95 s) unter dem Spieler. Schlange: beißt wie ein Skelett, spuckt aus 120–280 px. Irrwisch: Entladung um sich (Radius 66), Elite Radius 116.
+  - Anteile an neuen Gegnern: Schlange 7 % ab 2:30, Fee 5 % ab 4:00, Irrwisch 5 % ab 5:30, Elite-Irrwisch 0,6 % ab 10:00. Nicht im Altmodus.
+- **Angriffsbilder der Skelette:** Hieb, Stich und Bodenstoß erscheinen beim Schlag als eigenes Bild (`master_skeleton_step`).
+- **Wellen statt Nachschub** (`scripts/survivor_balance`): `population_encounter()` (Regel eines Levels, im Wald `dwp_population`) und `population_wave_step` (Obergrenze, Welle erst bei einem Drittel, Pause, Abstand zur Linie Spieler–Boss). Schalter für Tests: `global.population_encounter_off`.
+- **Import:** `python tests/tools/enemies/import_forest_enemies.py [--check|--report|--sheet PNG]`, Quelle `FirstGame_ArtPack/enemies/forest_enemies_2026-11/`.
 
 ## Abhängigkeiten
 [[Level & Welten]] · [[Progression & Level-up]] · [[Ausrüstung]] · [[Bosse]] (Brut, Zwillings-Akteur)

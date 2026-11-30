@@ -4,6 +4,21 @@ updated: 2026-11-29
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
+## Gesamtauftrag Run-Balancing, Talente, Bosse, Wald, HUD (Nutzerauftrag 29.11.2026, sechster Teil)
+- **2026-11-29 · Kampagnenziel drei Akte je drei Level; Laufkurve von kontrolliert zu extrem (Nutzer).** Im Leitbild.
+- **2026-11-29 · Tempel: Wellen statt Dauernachschub, Weg zum Boss frei, Hof ab Minute 5 mit vier Toren (Nutzer; Zahlen und vier Tore: Agent).** Vier Tore, weil der Hof nun 20 Minuten vor dem Schließen steht und der Spieler von überall kommen kann. Anteile 50/40/25 % sind erste Werte, an der Messung 131 → 33 geprüft.
+- **2026-11-29 · Endstufen der Zauber auf den Rängen 7–9; Bosse nehmen je Wirken den früheren Schaden (Nutzer; Aufteilung in Drittel und die Faktoren: Agent).** Kettenblitz-Schaden ×1,5, weil Rang 9 einen Skelettkrieger der Minuten 25–30 (214–242 Leben) fällen muss.
+- **2026-11-29 · Elementwahl erst bei vollen Rängen des großen Knotens (Nutzer; ersetzt „ab dem ersten Rang“ vom selben Tag).** Ein neues Element braucht einen zweiten Klick (Agent: der Kauf ist dauerhaft, Talentpunkte dagegen lassen sich zurückholen).
+- **2026-11-29 · Linksklick lernt, Rechtsklick verlernt; keine Schaltfläche, Infofeld am Knoten (Nutzer).**
+- **2026-11-29 · Vorschau nur mit echten Figuren, Zeitleisten und Effekten (Nutzer).** Umgesetzt als eigene kleine Szene in einer Surface (Agent), weil das Spiel im Menü steht.
+- **2026-11-29 · HUD nach Entwurf G von Codex (Nutzer, Auswahl per Rückfrage).** Der Erfahrungsbalken über die ganze Breite entfällt.
+- **2026-11-29 · Testhilfen als Knopf an der Minimap in jedem Modus (Nutzer).**
+- **2026-11-29 · Sechs Waldgegner; Fee, Schlange und Irrwisch mit eigenem Angriff (Nutzer; Verhalten und Werte: Agent, ungetestet).** Sie laufen als weitere Rollen der Skelett-Pipeline, damit Trefferstopp, Tod und Zeichnung nicht doppelt gebaut werden.
+- **2026-11-29 · Die drei Bildvarianten je Fähigkeit und Talentknoten sind Stufen (Agent).** Die Tafeln nennen keine Auswahl; als Stufen (Band 1–3, 4–6, 7–9 bzw. Rang 1–3) werden alle genutzt, ohne zwischen Varianten zu raten.
+- **2026-11-29 · Welt wieder heller (Nutzer; ersetzt die Abdunklung vom selben Tag).**
+- **2026-11-29 · Lila Punkte um die Figur waren die Schildanzeige, nicht die Ausrüstung (Befund).** Schildanteil liegt jetzt auf der dünnen Trefferlinie; die Ausrüstungs-Aura ist entfernt.
+- **2026-11-29 · Musik bleibt, wie sie ist (Nutzer: nur Fehlendes ergänzen).** „Menü-, Level- und Boss-Musikwechsel erhalten“ aus dem Auftrag widerspricht der Entscheidung vom selben Tag (keine Bossmusik); die jüngere ausdrückliche Entscheidung gilt, als offene Frage vermerkt.
+
 ## Aufräumen, astrale Hexen, Drachen-Effekte, dunkle Welt (Nutzerauftrag 29.11.2026, fünfter Teil)
 - **2026-11-29 · Laufzeitcode der entfernten Level gelöscht (Nutzerentscheidung „aufräumen und anpassen“).** `level_world`, `ObjectLevelWorld`, `ObjectLevelProp`, die Gegnerarten und alle Aufrufstellen; die Level-Suite prüft nur noch den Wald.
 - **2026-11-29 · Alte Behemoth-Figur gelöscht (Nutzerentscheidung); der Umschalter entfällt.** Der Mireheart nutzt zusätzlich seinen Prankenbogen für den Stampfer.

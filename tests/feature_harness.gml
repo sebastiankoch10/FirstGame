@@ -678,7 +678,9 @@ function ft_controller_tick() {
                 var keep_t=global.round_seconds,keep_hp=global.monster_hp_multiplier,keep_lv=global.current_level,keep_crit=pl.crit_chance;
                 global.round_seconds=1500;global.monster_hp_multiplier=global.base_monster_hp_multiplier*(1+25*.07);global.current_level=boss_test_preset(25).level;apply_passives(pl);pl.crit_chance=0;
                 var grp=[],roles={warrior:0,scout:0,guard:0};
-                for(var gi=0;gi<50;gi++){var ga=gi*137.5,gr=18*sqrt(gi),ge=population_spawn_enemy_base(pl.x+230+lengthdir_x(gr,ga),pl.y+lengthdir_y(gr*.8,ga));ge.base_move_speed=0;array_push(grp,ge);roles[$ ge.skeleton_role]++;}
+                for(var gi=0;gi<50;gi++){var ga=gi*137.5,gr=18*sqrt(gi),ge=noone;
+                    repeat(30){ge=population_spawn_enemy_base(pl.x+230+lengthdir_x(gr,ga),pl.y+lengthdir_y(gr*.8,ga));if(!forest_enemy_is(ge))break;with(ge)instance_destroy();} // a group of skeletons: fairy, snake and wisp are drawn again
+                    ge.base_move_speed=0;array_push(grp,ge);roles[$ ge.skeleton_role]++;}
                 var kills=[0,0],ranks=[6,9];
                 for(var rk=0;rk<2;rk++) {
                     global.active_spells[1].level=ranks[rk];var cv=spell_values(103,ranks[rk]);
@@ -783,6 +785,19 @@ function ft_controller_tick() {
                 var cd2=ft_spawn_dummy(pl.x+300,pl.y);apply_attack_damage(cd2,1,pl,0);
                 ft_check(instance_exists(cd2) && cd2.hp>0,"test helper off: a weak hit does not kill");
                 ft_clear();
+                // HUD button of the test helpers (order 29.11.2026): a click opens the small menu, both switches work on their own
+                var cm=hud_cheat_menu(),cmap=hud_corner();
+                global.hud_cheat_open=false;global.ft_mx=cm.btn.x+cm.btn.w/2;global.ft_my=cm.btn.y+cm.btn.h/2;global.ft_mouse_press=mb_left;hud_cheat_step();
+                ft_check(global.hud_cheat_open && cm.btn.x+cm.btn.w<=display_get_gui_width() && (!cmap.map || (cm.btn.y+cm.btn.h<=cmap.my+4 && cm.btn.x>=cmap.mx)),"test helpers: the HUD button sits above the minimap and opens its menu");
+                cm=hud_cheat_menu();global.ft_mx=cm.px+20;global.ft_my=cm.rows[0].y+10;hud_cheat_step();
+                ft_check(dev_cheats().god && !dev_cheats().oneshot,"test helpers: Kein Schaden switches on by itself");
+                global.ft_my=cm.rows[1].y+10;hud_cheat_step();
+                ft_check(dev_cheats().god && dev_cheats().oneshot,"test helpers: Ein-Treffer-Kill switches on independently");
+                global.ft_my=cm.rows[0].y+10;hud_cheat_step();global.ft_my=cm.rows[1].y+10;hud_cheat_step();
+                ft_check(!dev_cheats().god && !dev_cheats().oneshot,"test helpers: both switch off again during the run");
+                global.ft_mx=40;global.ft_my=40;hud_cheat_step();
+                ft_check(!global.hud_cheat_open,"test helpers: a click elsewhere closes the menu");
+                global.ft_mouse_press=-1;global.ft_mx=-100;global.ft_my=-100;
                 var tp0=global.talent_points,spent0=global.talent_spent;dev_cheat_points(100);
                 ft_check(global.talent_points==tp0+100,"test helper: +100 talent points");
                 talent_invest("g_stride");dev_cheat_points(-1);

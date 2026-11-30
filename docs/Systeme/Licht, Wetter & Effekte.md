@@ -42,6 +42,10 @@ Verstärkbares Weltlicht, Wetter, Atmosphäre je Level, Kampf-Feedback, Zauber- 
 
 - **Dunkler und kontrastreicher (seit 29.11., Nutzerauftrag):** `fx_level_profile` (`scripts/render_fx`, nur noch Wald und neutral): Schwarzwert `lift` .003/.006/.013 (vorher .008/.014/.026), `contrast` 1,2 (1,06), `sat` 1,14, Vignette .31 (.26), Leuchten `bloom` ab .64 mit Stärke 1,36 (ab .7 mit 1,1), Umgebungslicht `ambient_k` .8 (.94). Das Licht um die Spielfigur ist weiter und heller (Radius 210, Stärke .72 statt 180 / .60, `atmosphere_draw`). Wetter- und Stimmungsprofile von Sumpf und Aschenfrost sind entfernt (`weather`, `atmos_fx`, `fx_character`).
 
+## Seit 29.11. (sechster Auftrag)
+- Farbkorrektur Wald (`fx_level_profile`, `scripts/render_fx`): Helligkeit wie vor der Abdunklung (Schatten .008/.014/.026, Umgebungslicht .94), Kontrast 1,10, Leuchten 1,24.
+- Leuchtende Flora (`scripts/atmos_fx`): `atmos_profile().flora`, `atmos_flora_glow` (Vegetationszustand aus dem Wetter), `atmos_flora_draw` (Blüten und Lichttropfen aus dem Raster-Hash, ohne gespeicherten Zustand).
+
 ## Abhängigkeiten
 [[Zauber & Passiva]] · [[Bosse]] · [[Level & Welten]] · [[Klassen & Startwaffen]] · [[Rendering & Pixelraster]] · [[Speichern & Einstellungen]]
 

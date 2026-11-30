@@ -202,30 +202,38 @@ Status: DESIGN (beschlossen) → PLANNED (vorgesehen) → IMPLEMENTED (umgesetzt
 | P7 | Samurai: Abgleich mit den Bögen | bereits eingebaut, Import stimmt mit den Quellen überein (`import_samurai.py --check`: 0 Befunde) |
 
 ### Gesamtauftrag Run-Balancing, Talente, Bosse, Wald, HUD, Effekte (Nutzerauftrag 29.11.2026, sechster Teil)
-Referenzen: sieben Review-Bilder des Nutzers (`FirstGame_ArtPack/reference/review_2026-11-29/bild_1…7.png`), Bildtafeln von Codex (Gegner, Icons, HUD-Entwurf G „schlicht, Karte im Eck“, Partikel). Status wird je Schritt nachgetragen.
+Referenzen: sieben Review-Bilder des Nutzers (`FirstGame_ArtPack/reference/review_2026-11-29/bild_1…7.png`), Bildtafeln von Codex (Gegner, Icons, HUD-Entwurf G „schlicht, Karte im Eck“, Partikel).
 
 | Schritt | Inhalt | Status |
 |---|---|---|
-| G1 | Welt etwas heller (Bild 3) | offen |
-| G2 | Feuerstrahl ohne Außenlinien, Beginn an der Flamme, kein Ring am Maul (Bild 3) | offen |
-| G3 | Keine Warnflächen für eigene Auto-Hits (Bild 4) | offen |
-| G4 | Spieler-Trefferfläche als dünne Linie statt lila Punkten (Bild 5) | offen |
-| G5 | Drache: Lücken, Hals nur im Angriff, Kopf folgt dem Spieler, Sperre nur während der Attacke (Bild 5, 6) | offen |
-| G6 | Windstöße als Wirbel statt Balken (Bild 7) | offen |
-| G7 | Tempel: Horde begrenzt, Wellen, Weg zum Wächter frei; Tempel ab Minute 5 sichtbar | offen |
-| G8 | Zauber: Kettenblitz, Feuerball durchdringend, Rang 9 Fläche, Bossschaden begrenzt | offen |
-| G9 | Testhilfen als Knopf an der Minimap | offen |
-| G10 | Talente: Linksklick lernt, Rechtsklick verlernt, Baum über die ganze Fläche, echte Vorschau (Bild 1, 2) | offen |
-| G11 | Samurai: Ausweichen als Phasenstoß statt Rolle | offen |
-| G12 | Sechs Waldgegner aus den Tafeln (Skelettkrieger, -späher, -wache, Waldfee, Waldschlange, Irrwisch mit Eliteform) | offen |
-| G13 | Icons aus den Tafeln (Zauber, Passive, Talente, Ausrüstung) | offen |
-| G14 | HUD nach Entwurf G; Status mit Laufstatistik; Ausrüstung mit einer Figur | offen |
-| G15 | Elementarpartikel als Punktwolken | offen |
-| G16 | Wald: leuchtende Blüten, Lichttropfen, Wetterzustände | offen |
-| G17 | Kampagnenziel (drei Akte je drei Level), Laufkurve: Doku | offen |
-| G18 | Musik: Bestand prüfen, nur Fehlendes ergänzen | offen |
+| G1 | Welt wieder heller (Bild 3) | **IMPLEMENTED**, Aufnahmen gesichtet |
+| G2 | Feuerstrahl ohne Außenlinien, Beginn an der Flamme, kein Ring am Maul (Bild 3) | **IMPLEMENTED**, Aufnahme gesichtet |
+| G3 | Keine Flächen für eigene Auto-Hits (Bild 4) | **IMPLEMENTED**, Aufnahme gesichtet |
+| G4 | Trefferlinie statt lila Punkten (Bild 5) | **IMPLEMENTED**, Aufnahme gesichtet |
+| G5 | Drache: runder Halsansatz, Kopf folgt dem Spieler, abgebrochene Attacke gibt frei (Bild 5, 6) | **IMPLEMENTED**; Boss-Suite, kein eigener Test für das Nachführen |
+| G6 | Windstöße als Wirbel (Bild 7) | **IMPLEMENTED**, Aufnahme gesichtet |
+| G7 | Tempel: Wellen, Obergrenze, Weg frei; Hof ab Minute 5 | **TESTED** (Welt-Suite, Messung 131 → 33) |
+| G8 | Zauber-Endstufen, Bossschaden begrenzt | **TESTED** (Feature-Suite, Messung 21–25 von 50) |
+| G9 | Testhilfen-Knopf an der Minimap | **IMPLEMENTED**; Schalter in der Feature-Suite geprüft, der Knopf selbst nur auf dem Bildschirmfoto |
+| G10 | Talente: Klicks, Feld, Infofeld, Live-Vorschau (Bild 1, 2) | **TESTED** (Feature-Suite), Vorschau auf Bildschirmfoto gesichtet |
+| G11 | Samurai: Ausweichen als Phasenstoß | **IMPLEMENTED** (Sichtprüfung der Figuren), Platzhalter |
+| G12 | Sechs Waldgegner | **IMPLEMENTED**, Aufnahme gesichtet; Verhalten ohne eigene Prüfung |
+| G13 | Icons für Zauber, Passive, Talente, Ausrüstung | **IMPLEMENTED** (`import_icons.py --check`) |
+| G14 | HUD nach Entwurf G | **IMPLEMENTED**, Bildschirmfoto gesichtet; Status- und Ausrüstungsreiter erfüllten den Auftrag schon |
+| G15 | Elementarpartikel als Punktwolken | **IMPLEMENTED**; Suiten grün, im Bild nicht gezielt gesichtet |
+| G16 | Wald: leuchtende Blüten, Lichttropfen | **IMPLEMENTED**; im Bild nicht gezielt gesichtet |
+| G17 | Kampagnenziel, Laufkurve | Doku (Leitbild) |
+| G18 | Musik: Bestand geprüft | nichts zu ergänzen (`build_level1_music.py --check` ohne Befund) |
 
 ### Offene Fragen
+
+**Nach dem sechsten Auftrag vom 29.11., zu entscheiden vom Nutzer:**
+- **Icon-Varianten:** Die drei Bilder je Fähigkeit und Talent dienen als Stufen. Richtig so, oder ist je eine Variante die gewählte?
+- **Neue Gegner:** Verhalten und Werte von Fee, Schlange und Irrwisch sind Vorschläge des Agenten. Abnahme im Spiel.
+- **Bossmusik:** Der Auftrag nennt Menü-, Level- und Boss-Musikwechsel, die Entscheidung vom selben Tag war „keine Bossmusik“. Welche gilt?
+- **Wellen am Tempel:** Anteile 50 / 40 / 25 % sind erste Werte; spielt sich der Abschnitt jetzt richtig?
+- **Marker:** Hexen, Behemoth, Minibosse und Elitegegner zeigen weiter gerahmte Warnflächen.
+- **Kampagne:** Level 2 und 3 des ersten Akts: wann und mit welchen Themen?
 
 **Nach dem fünften Auftrag vom 29.11., zu entscheiden vom Nutzer:**
 - **Marker bei den übrigen Bossen:** Zwillingshexen, Sumpfbehemoth und Minibosse zeigen weiter gerahmte Flächen. Eigene Effekte wie beim Drachen?

@@ -4,6 +4,13 @@ updated: 2026-11-29
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-11-29 · Claude · Gesamtauftrag: Tempel-Wellen, Endstufen der Zauber, Talentbedienung, HUD G, sechs Waldgegner, Icons, Partikelwolken
+- Neu: Skript `forest_enemies`; 247 Sprites `spr_master_skeleton_<rolle>_*`, `spr_en_*`, `spr_fx_en_*` (`tests/tools/enemies/import_forest_enemies.py`); 58 Icon-Sprites `icon_ab_*`, `icon_tal_*`, `spr_eqi_*` (`tests/tools/ui/import_icons.py`); Quellen `FirstGame_ArtPack/enemies/forest_enemies_2026-11`, `ui/icons_2026-11`, `reference/review_2026-11-29`.
+- Geändert: `world_progression` (`dwp_prepare`, vier Tore, `dwp_population`), `survivor_balance` (`population_encounter`, `population_wave_step`), `spell_v2` / `spell` / `cast_spell` (Endstufen, `spell_boss_factor`, durchdringender Feuerball), `talents` (`talent_refund`), `talent_v3` (Klicks, Infofeld, Live-Vorschau), `master_combat` (`master_hit_shape`, Klingenspur), `hud`, `boss_combat` (Bossleiste), `elements` (Wolken), `atmos_fx` (Flora), `render_fx`, `hazard_fx`, `dragon_encounter`, `dragon_boss`, `dragon_parts`, `master_skeleton`, `equipment`, `gameplay` (`player_hit_outline_draw`), `build_dragon_parts.py`, `import_samurai.py`, Harnesses `feature` und `world`.
+- Entfernt: `equipment_player_aura_draw`, `vfx_wind_blade`, Detailkarte und Schaltfläche des Talentbaums, Erfahrungsbalken über die ganze Breite.
+- Tests: Regression 820, Feature 893, Boss 199, Level 39, Klassen 151, Sichtprüfung 30, Welt 100, Review 23, docs, anchors, static PASS (Gesamtlauf auf dem Endstand, 30.11.). Davor waren anchors und feature einmal rot (eigene Fehler, behoben); Regression und Welt endeten mehrfach trotz bestandener Prüfungen mit einem Absturzcode beim Beenden, ein älterer sporadischer Fehler ([[Bugs & Ideen]]). perf und Simulationen NOT RUN.
+- Doku: Leitbild (Kampagne, Laufkurve), Progression & Builds, Kampf & Begegnungen, Boss-Design, Fähigkeiten/VFX/Audio, Visuelles Leitbild, Assets & Pipeline, 13 Systemnotizen, DECISIONS, Roadmap 6, Bugs & Ideen, AGENTS.md, Übergabe von Codex. Kein Push.
+
 ### 2026-11-29 · Claude · Aufräumen, astrale Zwillingshexen, Drachen-Effekte ohne Marker, dunklere Welt, nur noch die neue Musik
 - Entfernt: Skript `level_world`, Objekte `ObjectLevelWorld` / `ObjectLevelProp`, `level_enemy_*`, 72 Sprites `spr_boss_behemoth_*`, Makro `BV2_BEHEMOTH_FIGURE`, Sounds `mus_fg_level` / `mus_fg_boss` / `mus_fg_menu`.
 - Neu: 112 Sprites `spr_boss_astralice_*` / `spr_boss_astralfire_*` (`import_boss_models.py`, Figuren `astralice` / `astralfire`), Makro `BV2_WITCH_ASTRAL`, `vfx_void_bolt`, Lagen `hz_act_*` / `hz_pre_heat` / `hz_soft_glow` in `hazard_looks`.

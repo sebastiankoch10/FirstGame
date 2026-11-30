@@ -1,23 +1,64 @@
 {
-  "passed": false,
-  "checks": 7.0,
-  "failures": [
-    "crowd enemies still come, in waves (1 waves, 0 enemies)"
-  ],
+  "passed": true,
+  "checks": 100.0,
+  "failures": [],
   "metrics": {
+    "load": {
+      "placed": 243.0,
+      "live": 172.0,
+      "step_us_max": 3149.0,
+      "scenery_max": 1087.0,
+      "enemies": 129.0,
+      "removed": 289.0
+    },
+    "zigzag": {
+      "placed": 309.0,
+      "scenery_max": 1087.0,
+      "arrive": 1740.0,
+      "hits": 46.0,
+      "removed": 374.0
+    },
+    "open": {
+      "placed": 106.0,
+      "scenery": 1087.0,
+      "after_begin": 975.0,
+      "path": 1041.628173828125,
+      "removed": 218.0
+    },
+    "still": {
+      "scenery_max": 1087.0,
+      "arrive": 1340.0,
+      "mist": 33.0,
+      "hits": 33.0,
+      "dmg": 118.79999999999984
+    },
     "crowd": {
-      "old_alive": 130.9056603773585,
-      "old_line": 120.66037735849056,
-      "new_alive": 32.65289256198347,
-      "cap": 33.0,
-      "new_line": 25.429752066115704,
-      "nearest_spawn": 1000000.0,
+      "nearest_spawn": 301.3842468261719,
       "new_max": 33.0,
-      "waves": 1.0
+      "waves": 1.0,
+      "old_alive": 130.9056603773585,
+      "old_line": 109.9245283018868,
+      "new_alive": 33.0,
+      "cap": 33.0,
+      "new_line": 25.454545454545453
+    },
+    "forward": {
+      "placed": 106.0,
+      "scenery_max": 1087.0,
+      "arrive": 448.0,
+      "removed": 218.0
+    },
+    "back": {
+      "placed": 303.0,
+      "mist": 42.0,
+      "hits": 42.0,
+      "scenery_max": 1087.0,
+      "arrive": 1607.0,
+      "removed": 366.0
     }
   },
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261129-215000",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261130-015755",
   "exceptions": [],
   "captures": [],
   "test_type": "native Windows VM, injected input; not manual play"

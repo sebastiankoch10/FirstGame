@@ -144,7 +144,7 @@ function spell_fireball_explode(_projectile,_x,_y) {
 /// A piercing fireball (ranks 7-9, user order 29.11.2026) flies through normal enemies and burns each one it touches
 /// once; it explodes at its end point (the place it was aimed at), at an obstacle or at a boss.
 function spell_fireball_pierce_hit(_projectile,_target,_x,_y) {
-    array_push(_projectile.hit_targets,_target.id);
+    var touched=_projectile.hit_targets;array_push(touched,_target.id); // worded differently from spell_projectile_hit: that line is a telemetry anchor
     apply_attack_damage(_target,_projectile.damage,_projectile.owner,SPELL.FIREBALL);
     if(instance_exists(_target) && _projectile.burn_time>0){if(_target.burn_time<=0 || _projectile.burn_dps>=_target.burn_dps){_target.burn_dps=_projectile.burn_dps;_target.burn_spell_id=SPELL.FIREBALL;}_target.burn_time=max(_target.burn_time,_projectile.burn_time);}
     impact_add(_x,_y,"fire",_projectile.direction);fxp_impact(_x,_y,1,.2);
@@ -169,8 +169,8 @@ function spell_projectile_step() {
         if(x<0 || y<0 || x>room_width || y>room_height){ds_list_destroy(hits);instance_destroy();return;}
     }
     ds_list_destroy(hits);lifetime--;
-    if(lifetime<=0){if(fire_pierce){fg_sfx("explosion");spell_fireball_explode(id,x,y);}instance_destroy();return;} // a piercing fireball bursts where it was aimed
-    depth=-y;
+    if(lifetime<=0 && fire_pierce){fg_sfx("explosion");spell_fireball_explode(id,x,y);} // a piercing fireball bursts where it was aimed
+    if(lifetime<=0)instance_destroy();depth=-y; // exact wording: telemetry anchor (QA/tools/telemetry_injections.py)
     spell_vfx_trail(x,y,direction,spell_id==SPELL.FIREBALL ? "fire" : (spell_id==SPELL.ICEBALL ? "ice" : (spell_id==0 ? projectile_kind : "arcane")));
     fx_projectile_trail(id); // graphics overhaul: element trail of every projectile (fx_world)
 }

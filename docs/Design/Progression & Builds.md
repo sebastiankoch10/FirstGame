@@ -154,6 +154,17 @@ Große Knoten: Klingenfolge / Klingensturm, Sternenfolge / Sternensturm, Pfeilfo
 - Dritte Art großer Knoten (z. B. Überlebenswille, bis 29.11. ein kleiner Knoten mit eigener Mechanik) und weitere große Knoten je Klasse.
 - Eigene Vorschau-Animationen je großem Knoten.
 
+## Endstufen der Zauber, Talentbedienung, Partikelwolken (Nutzerauftrag 29.11.2026, sechster Teil)
+- **Ränge 7–9 wachsen zur Endstufe** (Katalogfeld `final`, Rang 7 ein Drittel, Rang 8 zwei Drittel, Rang 9 voll):
+  - Kettenblitz: 26 statt 8 Ziele, Sprungweite 400 statt 222 px, Schaden ×1,5. Ziel des Nutzers: Ein Blitz schaltet in einer späten, dichten Skelettgruppe etwa die Hälfte aus. Gemessen (Feature-Suite, 50 Skelette der Minute 25, Held Stufe 45): 21–25 von 50, Rang 6: 0–2.
+  - Feuerball: fliegt ab Rang 7 durch normale Gegner, trifft jeden einmal und explodiert am anvisierten Punkt, an einem Hindernis oder an einem Boss; Explosionsradius 156 statt 104 px.
+  - Frostnova 286 px und Sonnenurteil 293 px decken auf Rang 9 etwa den halben Bildschirm (960 × 540). Sternenfall 9 statt 5 Splitter, Gravitationsbrunnen 248 px.
+- **Bosse:** Ein Wirken schadet einem Boss so viel wie ohne dieses Wachstum (`spell_boss_factor` teilt Schadensfaktor und Zusatztreffer wieder heraus). Die Endstufen räumen Gruppen, sie verkürzen keine Bosskämpfe.
+- **Talentbedienung:** Linksklick auf einen erlernbaren Knoten lernt sofort, Rechtsklick auf einen erlernten nimmt einen Rang zurück und erstattet den Punkt. Ein Rang geht nur, wenn kein erlernter Knoten ihn braucht. Keine Schaltfläche.
+- **Elementwahl:** nur an den großen Knoten und erst, wenn alle ihre Ränge erlernt sind (ersetzt „ab dem ersten Rang“ vom 29.11. vormittags). Ein weiterer Klick öffnet den Ring; unbekannte Elemente sind ein neutraler Fragezeichen-Kristall; der Preis nennt die Partikelart; ein neues Element braucht einen zweiten Klick zur Bestätigung.
+- **Vorschau:** zeigt die echte Fähigkeit mit Figur, Zeitleiste und Effektfunktionen des Spiels, nie Ersatzgrafik.
+- **Elementarpartikel:** kleine Wolken aus Leuchtpunkten, keine Symbole. Wolken desselben Elements, die dicht beieinander liegen, verschmelzen (Erfahrung und Zählung addieren sich). Im Sammelradius strömen erst einzelne Punkte, dann alle zum Spieler.
+
 ## Talentbäume und Ausrüstung (Stand 24.11.2026, Pflege laufend)
 
 ### Herkunft der Regeln (wichtig)

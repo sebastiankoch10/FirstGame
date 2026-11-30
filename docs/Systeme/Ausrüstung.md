@@ -20,6 +20,10 @@ Start ohne Ausrüstung. Gegenstände fallen, werden durch Darüberlaufen aufgeno
 
 - **Bedienung seit 26.11.** (`scripts/equipment_ui`): Transaktionen `equipment_tx_*`, Ziehen und Ablegen (`equipment_input`, `equipment_drag_draw`), Rechtsklick legt ab, Tooltips aus echten Daten mit Shift-Vergleich (`equipment_tooltip_lines`, `equipment_tooltips_draw`). `equipment_menu_step` und `equipment_tooltip_draw` leiten dorthin weiter. Regeln: [[Progression & Builds]].
 
+## Seit 29.11. (sechster Auftrag)
+- `equipment_item_icon`: Bild des Stücks `spr_eqi_<Art>` mit vier Bildern (Stufe aus `equipment_item_tier`), Waffe je Klasse; `spr_eq_icons` bleibt für leere Plätze.
+- `equipment_player_aura_draw` ist entfernt (ersetzt durch die Trefferlinie).
+
 ## Abhängigkeiten
 [[Talente]] (gemeinsamer Bildschirm, `talent_equipment_apply`) · [[Bosse]] (garantierte Drops) · [[Gegner & Spawns]] (0,3 %) · [[Licht, Wetter & Effekte]] · [[Charaktergrafik]]
 

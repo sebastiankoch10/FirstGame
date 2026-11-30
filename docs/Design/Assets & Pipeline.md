@@ -69,6 +69,15 @@ Rang 2 unter [[Leitbild]].
 - **Bestand danach:** 1.173 Sprites.
 - **Stilbruch im Spiel:** 80 Sprites der 0.1-Gegnerstreifen (`spr_fg_<art>_*`, 64×64, ohne Blickrichtungen) werden von den Minibossen (Eber, Golem) und von Ersatz-Spawns genutzt.
 
+### 2.4 Neue Quellen vom 29.11.2026 (sechster Auftrag)
+| Ordner | Inhalt | Werkzeug |
+|---|---|---|
+| `enemies/forest_enemies_2026-11/` | Tafeln der sechs Waldgegner und ihrer Angriffseffekte (Kopien aus dem Codex-Bilderordner) | `tests/tools/enemies/import_forest_enemies.py` |
+| `ui/icons_2026-11/` | Icon-Tafeln für Fähigkeiten, Talente und Ausrüstung | `tests/tools/ui/import_icons.py` |
+| `reference/review_2026-11-29/` | sieben Bildschirmfotos des Nutzers aus dem Spieltest (nur Referenz) | – |
+
+Die Tafeln sind Entwürfe; der Import ist ein Prototyp (eine Pose je Aktion und Richtung, dunkle Hintergründe herausgerechnet).
+
 ## 3. Umgesetzt am 25.11.2026: IDE-Ressourcenbaum nach Kategorien
 
 **Vorher:** 1.108 Sprites lagen flach im IDE-Ordner „FirstGame_ArtPack“, 54 in „Boss_System_2“, dazu leere Altordner (Adventurer, Monster, Coin …). Alle 44 Skripte lagen flach in „Skripte“.

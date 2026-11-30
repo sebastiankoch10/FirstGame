@@ -98,3 +98,22 @@ Stand der GameMaker-Integration der hier beschriebenen Quellen. Maßgeblich für
 | Musik | Hauptthema und Variante als einzige Musik (Ogg, `Audio/Sources/build_level1_music.py`) | `audio/level1_music_concept_2026-11/renders/GameMaker_Import_Review/` | Abhören, Taktpunkt-Wechsel, eigene Titelmusik |
 
 **Varianten und Duplikate (alle erhalten):** je Figur `pose_atlas_v1_SUPERSEDED_embedded_attack_effects.png`, `mireheart/maul_attack_body_v1_SUPERSEDED_wrong_grid.png`, `attack3_fan_8dir_8frames_rejected_gray_background.png`, `mireheart_dragonlike_intermediate_REJECTED.png` (verworfen, nicht verwendet); `bosses/directional_2026-11/` (ältere Hexen- und Behemoth-Bögen: die Hexen daraus sind als umschaltbare frühere Figuren im Projekt, der Behemoth daraus ist aus dem Projekt gelöscht, die Quelle bleibt). Byte-gleiche Dateien gibt es in den geprüften Ordnern nicht (84 Dateien, 162 MB).
+
+## Integrationsstand im Spiel · Claude · 29.11.2026, abends (Gesamtauftrag)
+
+Ergänzt den Abschnitt darüber. Quellen sind Kopien der Tafeln aus dem Codex-Bilderordner; die Originale dort und alle ArtPack-Dateien sind unverändert.
+
+| Bereich | Im Spiel | Quelle | Noch offen |
+|---|---|---|---|
+| Skelettkrieger, -späher, -wache | neue Figuren in acht Richtungen, je fünf Aktionen (`spr_master_skeleton_<rolle>_*`), 92 / 76 / 110 px | `enemies/forest_enemies_2026-11/skeleton_*` | nur eine Pose je Aktion und Richtung, Laufen aus zwei Posen; die Trefferzeile der Wache kommt aus `skeleton_guard_hit_8dir.png` |
+| Waldfee, Waldschlange, Wald-Irrwisch | neue Gegner mit eigenem Angriff (`spr_en_fairy_*`, `spr_en_snake_*`, `spr_en_wisp_*`), Elite-Irrwisch `spr_en_wispelite` | `enemies/forest_enemies_2026-11/forest_*` | dunkler Hintergrund herausgerechnet, Kanten unsauber: transparente Fassungen wären besser; Elite nur eine Pose |
+| Angriffseffekte der Gegner | sechs Effekte mit je drei Phasen (`spr_fx_en_*`): Hieb, Stich, Bodenstoß, Blätterwirbel, Giftspucke, Entladung | `enemies/forest_enemies_2026-11/attack_effects_reference.png` | Helligkeit dient als Deckkraft; echte Transparenz und mehr Phasen wären besser |
+| Icons Fähigkeiten | 12 Fähigkeiten × 3 Bilder (`icon_ab_<id>`), die drei Varianten je Zeile als Stufenbänder 1–3 / 4–6 / 7–9 | `ui/icons_2026-11/abilities_*` | Zuordnung der Varianten zu Stufen ist eine Annahme |
+| Icons Talente | 36 Knoten × 3 Bilder (`icon_tal_<knoten>`), Varianten als Ränge | `ui/icons_2026-11/talents_*` | wie oben |
+| Icons Ausrüstung | 10 Arten × 4 Stufen, freigestellt (`spr_eqi_<art>`) | `ui/icons_2026-11/equip_*` | Bodenbilder der Beute nicht genutzt; die Tafel mit drei Katanas ist durch die mit vier ersetzt |
+| HUD | Entwurf G (schlicht, Karte im Eck) im Spiel gezeichnet | Bild nur als Vorlage | – |
+| Elementarpartikel | Wolken aus Leuchtpunkten, im Spiel gezeichnet | Konzeptbilder nur als Vorlage | – |
+| Drache | Modell unverändert; Halsansatz am Körper gerundet (Werkzeug), Strahl ohne Linien, Windwirbel | – | Feinschliff der Effekte |
+| Samurai | Ausweichen ohne Purzelposen aus dem vorhandenen Rollen-Bogen | `characters/samurai_animation_drafts_2026-11/roll_8dir_8frames.png` | eigener Bogen für den Phasenstoß, eigene Standpose |
+
+Nicht verwendet, weil keine eindeutige Auswahl erkennbar war oder kein Bedarf bestand: die sechs übrigen HUD-Entwürfe, die frühere Fee-Fassung mit Transparenz, die Größentafeln der Gegner (nur als Maßstab gelesen).

@@ -141,6 +141,12 @@ Jeder Baustein für sich ist unscheinbar. Erst zusammen und zur selben Zeit wirk
   - Schnelle automatische Angriffe bekommen keine künstliche Aufladung.
 - **Review:** Stufe 1, 5 und 9 sind als eigene Szenarien registriert (`spell.seal.l1|l5|l9`).
 
+### Effekte aus getrennten Lagen (Nutzerauftrag 29.11.2026)
+- Ein Effekt entsteht nicht durch Umfärben eines Bildes, sondern aus eigenen Lagen: Kern, Zwischenlicht, Volumen, Schatten, Partikel.
+- Deutlicher Leuchtkern, passende Farben, kontrollierte Pixelspiralen und -ströme; Licht auf Boden und nahen Figuren.
+- Partikelsysteme sind ein Baustein, kein Ersatz für Effektlagen. Gefahrenflächen bekommen keine dauerhaften Randboxen.
+- Trefferflächen bleiben von der Effektgrafik unabhängig.
+
 ## 3. Größendisziplin
 
 - **Sichtbare Schadensfläche = Hitbox (G6).** Hartes, deckendes Dekor (Partikel, Formen, Funken) bleibt innerhalb der Schadensfläche; Partikel eines Strahls starten innerhalb von 80 % seiner Breite. Weiches Licht (Bodenlicht, Glühen, Dunst) darf über den Rand reichen, muss aber deutlich weicher und schwächer sein als der Gefahrenrand und darf nie wie Schaden aussehen. *Seit 26.11. abends; vorher galt für jedes Glühen ein Richtwert von 10 % über den Rand.*
@@ -226,6 +232,10 @@ Jeder Baustein für sich ist unscheinbar. Erst zusammen und zur selben Zeit wirk
 6. **Fortschritt hörbar:** Endgame-Varianten bekommen zusätzliche Schichten statt nur mehr Lautstärke.
 7. **Hörabnahme** durch den Nutzer ist Teil der Abnahme ([[Qualitätsstandard]]).
 
+### Musik: Bestand geprüft (29.11.2026)
+- Vorhanden und unverändert: Hauptthema und Variante ab Minute 25 als Schleifen (Prototypen von Codex), Überblendung, getrennte Lautstärken, Schutz vor doppelter Musik, Hover-Ton nur bei Auswahlwechsel.
+- Nichts ergänzt: Für Menü- und Bossstücke gibt es keine Quelle; laut Nutzerentscheidung vom selben Tag läuft im Wald durchgehend die Levelmusik.
+
 ## 6. Elementarpartikel und Zerfall (Nutzerauftrag 28.11.2026)
 
 - **Normale Gegner zerfallen beim Tod sichtbar in magische Partikel:** Fragmente, Energieentladung oder Wolke, passend zu Körperform und Identität des Gegners; nicht jeder Gegner stirbt gleich.
@@ -239,3 +249,6 @@ Jeder Baustein für sich ist unscheinbar. Erst zusammen und zur selben Zeit wirk
 - Zerfall nach Körpertyp in der Farbe des Partikels; die Glut sammelt sich sichtbar am Partikel. Der tödliche Treffer (Brand, Kälte, Schock) färbt nur noch den Blitz.
 - Bosse: große Entladung mit Lichtblitz, Fragmente und aufsteigende Glut in ihren Elementen, dazu 10 bzw. 24 große Partikel, die im Bogen herausfliegen.
 - Nicht umgesetzt: eigene Klänge je Element (heute der Münzklang), handgezeichnete Zerfallsanimationen je Gegnerart.
+
+### Partikel als Punktwolken (Nutzerauftrag 29.11.2026)
+Ersetzt die Elementarsymbole: Ein Partikel ist eine kleine Wolke aus Leuchtpunkten in den Farben seines Elements, die sich in gegenläufigen Kreisen dreht. Regeln in [[Progression & Builds]].

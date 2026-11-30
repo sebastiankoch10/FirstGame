@@ -43,7 +43,8 @@ ACTIONS = {"idle": ["stand"], "walk": ["move", "stand"], "attack": ["windup", "s
 BOARDS = {
     "warrior": dict(file="skeleton_warrior_8dir_6actions.png", order=ORDER_UP, dark=False, height=92, prefix="spr_master_skeleton_warrior_", colors=32, lift=0),
     "scout": dict(file="skeleton_scout_8dir_6actions.png", order=ORDER_DOWN, dark=False, height=76, prefix="spr_master_skeleton_scout_", colors=32, lift=0),
-    "guard": dict(file="skeleton_guard_8dir_6actions.png", order=ORDER_DOWN, dark=False, height=110, prefix="spr_master_skeleton_guard_", colors=40, lift=0),
+    "guard": dict(file="skeleton_guard_8dir_6actions.png", order=ORDER_DOWN, dark=False, height=110, prefix="spr_master_skeleton_guard_", colors=40, lift=0,
+                  hit_file="skeleton_guard_hit_8dir.png"),   # supplementary board: a real recoil pose for the hit row
     "fairy": dict(file="forest_fairy_8dir_6actions.png", order=ORDER_DOWN, dark=True, height=86, prefix="spr_en_fairy_", colors=32, lift=14),
     "snake": dict(file="forest_snake_8dir_6actions.png", order=ORDER_DOWN, dark=True, height=62, prefix="spr_en_snake_", colors=32, lift=0),
     "wisp": dict(file="forest_wisp_8dir_6actions_and_elite.png", order=ORDER_DOWN, dark=True, height=74, prefix="spr_en_wisp_", colors=32, lift=12, grid_w=1287),
@@ -113,6 +114,19 @@ def cut_board(name: str) -> list[list[np.ndarray]]:
     return cells
 
 
+def cut_row(file: str) -> list[np.ndarray]:
+    """Eight poses of a board with one row (transparent ground), left to right."""
+    im = np.asarray(Image.open(source_dir() / file).convert("RGBA")).copy()
+    H, W = im.shape[:2]; cw = W / 8; masks = [np.zeros((H, W), bool) for _ in range(8)]
+    for ys, xs in components(im[..., 3] > 40):
+        if len(ys) >= 10:
+            masks[min(7, int(xs.mean() // cw))][ys, xs] = True
+    out = []
+    for c in range(8):
+        part = im.copy(); part[~masks[c], 3] = 0; out.append(tight(part))
+    return out
+
+
 def tight(a: np.ndarray) -> np.ndarray:
     ys, xs = np.nonzero(a[..., 3] > 0)
     if len(ys) == 0:
@@ -145,6 +159,11 @@ def plan_enemy(name: str, report: bool):
     if report:
         print("%-8s standing pose %.0f px in the board, factor %.3f" % (name, stand, factor))
     small = [[shrink(cells[r][c], factor) for c in range(8)] for r in range(6)]
+    if cfg.get("hit_file"):                                          # the recoil poses are as tall as the standing figure
+        hits = cut_row(cfg["hit_file"]); hf = cfg["height"] / float(np.median([h.shape[0] for h in hits]))
+        small[ROWS.index("hit")] = [shrink(h, hf) for h in hits]
+        if report:
+            print("%-8s hit row from %s, factor %.3f" % (name, cfg["hit_file"], hf))
     pal = P.palette_of([im for row in small for im in row], cfg["colors"])
     canvas = int(np.ceil(max(max(im.size) for row in small for im in row) / 8) * 8 + 16 + 2 * cfg["lift"])
     out = []

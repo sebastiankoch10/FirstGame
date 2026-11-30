@@ -199,6 +199,11 @@ Diese Einteilung ist eine Richtlinie, keine starre Regel. Entscheidend sind Abwe
   - Gegner mit eigenem Angriff kündigen ihn über den Körper an (kurzes Ausholen).
 - **Lesbarkeit:** Statuseffekte bleiben in der Silhouette des Monsters. Die Grundfarbe bleibt erkennbar (Auftrag 22.11.).
 
+### Die sechs Waldgegner (Nutzerauftrag 29.11.2026)
+- **Horde:** Skelettkrieger, Skelettspäher, Skelettwache. Sie bleiben die häufigen Gegner.
+- **Ergänzungen, selten und andersartig:** Waldfee (hält Abstand, Blätterwirbel unter dem Spieler), Waldschlange (schnell, Biss und Giftspucke aus mittlerer Entfernung), Wald-Irrwisch (schwebt heran, entlädt sich um sich selbst; selten eine große Eliteform).
+- **Regeln:** Jeder Angriff ist angekündigt, durch die Ausholpose und bei Flächen durch einen dünnen Ring mit Countdown. Körperbilder enthalten keine Attackeneffekte; die Effekte sind eigene Bilder.
+
 ### Elitegegner (Nutzerentscheidung 25.11., umgesetzt)
 - **Auftreten:** Ab Minute 3 wird **jeder 60. neue Gegner** zur Elite (fester Zähler statt Zufall, Simulationen bleiben vergleichbar). Das gilt für alle Level.
 - **Werte (neue, ungetestete Designwerte, `elite_config` in `scripts/survivor_balance`):**
@@ -264,6 +269,11 @@ Rangfolge, was bei Konflikten sichtbar bleiben muss (1 = höchste):
   - Das verfälscht die Einschätzung von Abständen und sicheren Flächen.
   - Behebung: R1 in [[Technische Architektur]].
 
+### Eigene Angriffe und Trefferfläche des Spielers (Nutzerauftrag 29.11.2026)
+- Eigene Auto-Hits zeigen ihre Animation und ihren Effekt, aber keine Warnsektoren und keine gefüllten Flächen. Der Schwung ist eine dünne Klingenspur, die Druckwelle lose Striche.
+- Die Trefferfläche des Spielers am Boden ist eine dünne, durchgehende Linie um die Füße, ohne Punkte, Leuchten oder Partikel. Der Anteil, den ein Schild noch deckt, liegt als Farbe auf derselben Linie.
+- Gegnerische Warnungen bleiben, klar und sparsam.
+
 ## 9. Trefferrückmeldung
 
 - **Treffer sind spürbar:** Trefferreaktion des Gegners, Einschlagseffekt, Ton, Schadenszahlen.
@@ -307,3 +317,11 @@ Ein Level erzählt seinen Verlauf über die Welt: erst frei, dann gelenkt, am En
 - Abschnittsweise Weltgenerierung für eine sehr große oder endlose Welt; der Wald bleibt ein fester Raum von 4.096 px.
 - Eigenständiges Ruinen-Level aus dem Bausatz und Wechsel in einen eigenen Raum.
 - Gegnerdruck als zusätzliche Lenkung; eigene Klänge und eigene Grafik für Übergang und Nebel (jetzt vorhandene Klänge, gezeichnete Schleier).
+
+### Tempel ab Minute 5 und Gegnerdruck am Tempel (Nutzerauftrag 29.11.2026)
+- **Tempel früh:** Der Hof wird in Minute 5 außerhalb der Sicht gebaut, hat Tore auf allen vier Seiten, steht auf Karte und Minimap und kann erkundet werden. Ab 25:00 führt der Weg zum nächstgelegenen Tor.
+- **Kein Dauernachschub am Tempel:** Während der Wald sich schließt und im Hof kommen Gegner in begrenzten Wellen. Eine Welle folgt erst, wenn das Feld auf ein Drittel der Obergrenze ausgedünnt ist und mindestens 6 s vergangen sind. Gegner außerhalb der Sicht über der Obergrenze verschwinden ohne Beute.
+- **Obergrenzen** als Anteil der normalen Gegnerzahl: 50 % im schließenden Wald, 40 % im Hof, 25 %, solange Wächter oder Endboss leben.
+- **Weg zum Boss frei:** Solange ein Boss lebt, erscheint kein Gegner näher als 220 px an der Linie zwischen Spieler und Boss.
+- **Gemessen (Welt-Suite):** alter Nachschub 131 Gegner im Hof, mit der Regel höchstens 33.
+- **Erweiterbar:** `population_encounter()` ist die eine Stelle, an der ein Level oder Akt seine Regel liefert.

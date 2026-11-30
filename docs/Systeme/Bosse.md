@@ -61,6 +61,13 @@ updated: 2026-11-29
   - Warnung: dünner Wärmeschleier mit wandernden Glutflecken (`hz_pre_heat`) statt einer gleichmäßig getönten Form.
 - **Miniboss der Minute 25 im Wald:** erscheint seit 29.11. im Tempelhof, nicht mehr im Wald ([[Level & Welten]]).
 
+## Drache: Korrekturen vom 29.11. (sechster Auftrag)
+- `dragon_face_step` (`scripts/dragon_boss`): Seite folgt dem Spieler in jedem Zustand außer Ausholen, Wirkzeit, Phasenwechsel und Sturzflug; beim Wechsel beginnt der Kopf in der Ruhelage.
+- `dragon_encounter_step`: Ein Platzwechsel beendet den Zustand der abgebrochenen Attacke.
+- `dragon_parts_step`: Blick −72° bis 78° statt −50° bis 60°, schnellere Rückkehr in die Ruhelage.
+- `tests/tools/bosses/build_dragon_parts.py`: `NECK_BASE` (runder Halsansatz am Körper), `drop_specks` (keine Einzelpixel).
+- Bilder: `dragon_mouth_gather` (Sammeln am Maul ohne Scheibe), `vfx_wind_spiral`, `dragon_wind_gust_draw` (`scripts/dragon_encounter`); `vfx_wind_blade` gibt es nicht mehr.
+
 ## Abhängigkeiten
 [[Boss-Testmodus]] · [[Spieler & Bewegung]] · [[Licht, Wetter & Effekte]] · [[Ausrüstung]] · [[Talente]]
 

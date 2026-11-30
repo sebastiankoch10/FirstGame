@@ -291,6 +291,10 @@ Visuell relevante Fähigkeiten haben Phasen; siehe [[Fähigkeiten, VFX & Audio]]
 - **Einstellungen:** „Effektqualität“ skaliert alles Neue (Niedrig: nur Farbgebung und Vignette, 30 % Partikel; Mittel: plus Glühen und Hitzeflimmern, 60 %; Hoch: alles). „Lichtblitze: Reduziert“ senkt Farbumschlag, Farbversatz und Blitze auf 35 %.
 - **Leistung:** 60 FPS bei voller Horde und im Bosskampf (perf-Suite) bleiben Pflicht. Entlastung bei großen Horden (über 110 Gegner): Tiefenunschärfe und weites Glühen pausieren, Schwebeteilchen dünnen aus; Gegnerschatten sind ein einziges weiches Sprite statt vier Ellipsen.
 
+### 7.3a Helligkeit des Walds und leuchtende Flora (Nutzerauftrag 29.11.2026)
+- Der Wald war nach der Abdunklung vom selben Tag zu dunkel. Jetzt: Helligkeit wie davor, etwas mehr Kontrast, das stärkere Leuchten bleibt. Der Drache muss sich vom Hintergrund abheben.
+- Leuchtende Blüten stehen in Lichtungen, dort fallen Lichttropfen. Ihr Leuchten folgt dem Wetter: bei Wolken, Nebel und Regen offen und hell, in der Sonne fast geschlossen.
+
 ### 7.5 Figuren (Ergänzung 26.11. abends)
 Ziel: dasselbe HD-2D-Niveau wie Licht und Effekte. Die vorhandenen Sprites bleiben die Grundlage, die Rüstung bleibt unsichtbar. Verbessert wird über Shader, Licht und Effekte:
 - **Randlicht** (1 px, auf ganzen Pixeln) auf der Seite zur stärksten Lichtquelle in deren Farbe; ohne nahe Quelle ein schwaches Himmelslicht von oben links;
