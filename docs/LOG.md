@@ -4,6 +4,10 @@ updated: 2026-11-30
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-11-30 · Claude · Lichttropfen der Lichtungen entfernt
+- Geändert: `scripts/atmos_fx` (`atmos_flora_draw` ohne fallende Tropfen und Ring, Profil `flora` ohne `drop_time` / `drop_height`); die Blüten bleiben (Nutzer: „neuer Regen“ zu detailliert, Regenstriche bleiben).
+- Doku: Licht, Wetter & Effekte, Visuelles Leitbild, Roadmap G16, DECISIONS, Bugs & Ideen, HANDOFF. Kein Push.
+
 ### 2026-11-30 · Claude · Spielstand-Simulation (K1), Level 1 vermessen, pausiert bis zum Gesamtplan
 - Neu: `QA/tools/run_career.py`, `QA/tools/analyze_career.py`, Berichte mit Befehlen und Seeds in `QA/data/career-2026-11-30/`. Geändert: `QA/tools/native_mc_harness.gml` (Bot auf dem heutigen Stand), `tests/tools/clean_test_artifacts.py` (schont laufende Simulationen), `tests/tools/vault_check.py` (Kopfdaten müssen geschlossen sein).
 - Rückmeldung des Nutzers: Entwurf zuerst mit Codex, keine Lichtreaktion, Musik zuletzt, Lichttropfen entfallen (noch offen, GameMaker war geöffnet). Kampagne als Spielstand und Gamepad als Soll.

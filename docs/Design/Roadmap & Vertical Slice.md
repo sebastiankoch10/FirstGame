@@ -221,7 +221,7 @@ Referenzen: sieben Review-Bilder des Nutzers (`FirstGame_ArtPack/reference/revie
 | G13 | Icons für Zauber, Passive, Talente, Ausrüstung | **IMPLEMENTED** (`import_icons.py --check`) |
 | G14 | HUD nach Entwurf G | **IMPLEMENTED**, Bildschirmfoto gesichtet; Status- und Ausrüstungsreiter erfüllten den Auftrag schon |
 | G15 | Elementarpartikel als Punktwolken | **IMPLEMENTED**; Suiten grün, im Bild nicht gezielt gesichtet |
-| G16 | Wald: leuchtende Blüten, Lichttropfen | **IMPLEMENTED**; im Bild nicht gezielt gesichtet |
+| G16 | Wald: leuchtende Blüten, Lichttropfen | **IMPLEMENTED**; im Bild nicht gezielt gesichtet. Lichttropfen am 30.11. entfernt (Nutzer), die Blüten bleiben |
 | G17 | Kampagnenziel, Laufkurve | Doku (Leitbild) |
 | G18 | Musik: Bestand geprüft | nichts zu ergänzen (`build_level1_music.py --check` ohne Befund) |
 

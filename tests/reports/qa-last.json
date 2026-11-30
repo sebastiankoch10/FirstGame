@@ -1,6 +1,6 @@
 {
- "date": "2026-11-30 16:17",
- "commit": "be97a05a",
+ "date": "2026-11-30 16:25",
+ "commit": "fef3625f",
  "tier": 1,
  "dirty": true,
  "results": [
@@ -13,15 +13,15 @@
   {
    "suite": "anchors",
    "status": "PASS",
-   "cached": true,
-   "checks": null,
-   "detail": "wiederverwendet vom 2026-11-30 14:08 (Eingaben unveraendert)"
+   "seconds": 0,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-anchors.log"
   },
   {
-   "suite": "compile",
+   "suite": "visual",
    "status": "PASS",
-   "seconds": 39,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-compile.log"
+   "seconds": 94,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-visual.log",
+   "checks": 30.0
   }
  ]
 }

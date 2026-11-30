@@ -1,4 +1,5 @@
 {
+  "passed": true,
   "checks": 30.0,
   "failures": [],
   "metrics": {
@@ -7,9 +8,8 @@
     "ranger_cells": 88.0,
     "samurai_cells": 88.0
   },
-  "passed": true,
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\visual\\20261130-015416",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\visual\\20261130-162327",
   "exceptions": [],
   "captures": [
     "Mage-figure.png",

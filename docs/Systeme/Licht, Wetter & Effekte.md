@@ -1,6 +1,6 @@
 ---
 tags: [system, effekte]
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 # Licht, Wetter & Effekte
 
@@ -44,7 +44,7 @@ Verstärkbares Weltlicht, Wetter, Atmosphäre je Level, Kampf-Feedback, Zauber- 
 
 ## Seit 29.11. (sechster Auftrag)
 - Farbkorrektur Wald (`fx_level_profile`, `scripts/render_fx`): Helligkeit wie vor der Abdunklung (Schatten .008/.014/.026, Umgebungslicht .94), Kontrast 1,10, Leuchten 1,24.
-- Leuchtende Flora (`scripts/atmos_fx`): `atmos_profile().flora`, `atmos_flora_glow` (Vegetationszustand aus dem Wetter), `atmos_flora_draw` (Blüten und Lichttropfen aus dem Raster-Hash, ohne gespeicherten Zustand).
+- Leuchtende Flora (`scripts/atmos_fx`): `atmos_profile().flora`, `atmos_flora_glow` (Vegetationszustand aus dem Wetter), `atmos_flora_draw` (Blüten aus dem Raster-Hash, ohne gespeicherten Zustand; die fallenden Lichttropfen sind seit 30.11. entfernt, Nutzer).
 
 ## Abhängigkeiten
 [[Zauber & Passiva]] · [[Bosse]] · [[Level & Welten]] · [[Klassen & Startwaffen]] · [[Rendering & Pixelraster]] · [[Speichern & Einstellungen]]

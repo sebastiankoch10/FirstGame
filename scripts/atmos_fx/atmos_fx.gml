@@ -9,8 +9,8 @@ function atmos_profile() {
     static forest={motes:[{kind:"dust",n:60,el:0,size:1,vx:6,vy:5,sway:10,alpha:.9},{kind:"pollen",n:30,el:7,size:1,vx:4,vy:-3,sway:14,alpha:.95},{kind:"firefly",n:12,el:6,size:2,vx:0,vy:0,sway:26,alpha:1}],
         shafts:{n:3,col:make_color_rgb(255,222,160),pool:.6,haze:.15,spacing:430,angle:298,len:520,width:92},
         // glowing flora (29.11.2026): cell size of the placement grid, share of the regions that are glades, blossoms
-        // per cell, colours, light drops (seconds per fall, height)
-        flora:{cell:88,region:5,glade:.56,count:2.4,colors:[make_color_rgb(96,236,214),make_color_rgb(190,130,255),make_color_rgb(255,206,110),make_color_rgb(120,220,255)],drop_time:3.6,drop_height:74}};
+        // per cell, colours
+        flora:{cell:88,region:5,glade:.56,count:2.4,colors:[make_color_rgb(96,236,214),make_color_rgb(190,130,255),make_color_rgb(255,206,110),make_color_rgb(120,220,255)]}};
     return forest; // the forest is the only level since 29.11.2026
 }
 function atmos_reset() {global.atmos={motes:[],room:-1,level:-1,clock:0};}
@@ -45,7 +45,7 @@ function atmos_step(_dt) {
 /// _layer FXP_LIT: dust, pollen, spores, ash, snow (lit by the world light). FXP_EMIT: fireflies, embers.
 /// Colours and kinds are looked up once per group (perf: up to ~150 motes per frame).
 function atmos_draw(_layer) {
-    if(_layer==FXP_EMIT)atmos_flora_draw(); // glowing blossoms and light drops of the glades
+    if(_layer==FXP_EMIT)atmos_flora_draw(); // glowing blossoms of the glades
     atmos_init();var a=global.atmos,prof=atmos_profile(),gs=prof.motes,ng=array_length(gs),ms=a.motes,n=ceil(array_length(ms)*(variable_struct_exists(a,"share") ? a.share : 1));if(n==0)return;
     var info=array_create(ng);
     for(var g=0;g<ng;g++){var p=gs[g],emit=(p.kind=="firefly" || p.kind=="ember"),ramp=fxp_ramp(p.el);
@@ -123,9 +123,9 @@ function atmos_flora_glow() {
     if(!variable_global_exists("weather") || !is_struct(global.weather))return .7;
     return clamp(1.15-global.weather.sun+.35*global.weather.rain,.3,1);
 }
-/// Glowing flora of the forest (user order 29.11.2026): small light blossoms on the ground, gathered in glades, and
-/// light drops that fall there and leave a short ring. Everything is anchored in the world and comes from a hash of
-/// its grid cell: nothing is stored, spawned or simulated, the same glade is in the same place for the whole run.
+/// Glowing flora of the forest (user order 29.11.2026): small light blossoms on the ground, gathered in glades (the
+/// falling light drops were removed on 30.11.2026 at the user's request). Everything is anchored in the world and comes
+/// from a hash of its grid cell: nothing is stored, spawned or simulated, the same glade is in the same place all run.
 /// Visual only; off at the lowest effect quality.
 function atmos_flora_draw() {
     var prof=atmos_profile();if(!variable_struct_exists(prof,"flora") || vfx_quality()==0 || room!=Room1)return;
@@ -143,16 +143,6 @@ function atmos_flora_draw() {
             draw_set_color(col);draw_set_alpha(al*.5);draw_rectangle(bx-2,by-1,bx+2,by-1,false);draw_rectangle(bx,by-3,bx,by+1,false); // petals
             draw_set_alpha(al);draw_rectangle(bx-1,by-2,bx+1,by,false);
             draw_set_color(merge_color(col,c_white,.7));draw_rectangle(bx,by-1,bx,by-1,false); // heart
-        }
-        // one light drop per glade cell: it falls, then a short ring on the ground
-        var hd=vfx_hash(cx*11+2,cy*7+9)*.5+.5,ph=frac(t/f.drop_time+hd),dx=round((cx+frac(hd*7.3))*f.cell),dy=round((cy+frac(hd*3.1))*f.cell),dcol=f.colors[(cx+cy) mod nc];
-        if(ph<.86) {
-            var q=ph/.86,yy=dy-f.drop_height*(1-q*q);
-            draw_set_color(dcol);draw_set_alpha(glow*.35);draw_rectangle(dx,yy-5,dx,yy-2,false);
-            draw_set_alpha(glow*.9);draw_set_color(merge_color(dcol,c_white,.6));draw_rectangle(dx,yy-1,dx,yy,false);
-        } else {
-            var q2=(ph-.86)/.14,rr=2+5*q2;
-            draw_set_color(dcol);draw_set_alpha(glow*(1-q2)*.7);draw_ellipse(dx-rr,dy-rr*.5,dx+rr,dy+rr*.5,true);
         }
     }
     gpu_set_blendmode(bm_normal);draw_set_alpha(1);draw_set_color(c_white);

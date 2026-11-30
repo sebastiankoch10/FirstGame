@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, grafik, animation, referenz]
-updated: 2026-11-29
+updated: 2026-11-30
 status: verbindlich (Fachgebiet Art Direction, Darstellung, Animationsqualität)
 ---
 # Visuelles Leitbild & Animation
@@ -293,7 +293,7 @@ Visuell relevante Fähigkeiten haben Phasen; siehe [[Fähigkeiten, VFX & Audio]]
 
 ### 7.3a Helligkeit des Walds und leuchtende Flora (Nutzerauftrag 29.11.2026)
 - Der Wald war nach der Abdunklung vom selben Tag zu dunkel. Jetzt: Helligkeit wie davor, etwas mehr Kontrast, das stärkere Leuchten bleibt. Der Drache muss sich vom Hintergrund abheben.
-- Leuchtende Blüten stehen in Lichtungen, dort fallen Lichttropfen. Ihr Leuchten folgt dem Wetter: bei Wolken, Nebel und Regen offen und hell, in der Sonne fast geschlossen.
+- Leuchtende Blüten stehen in Lichtungen (fallende Lichttropfen entfallen seit 30.11.2026, dem Nutzer zu detailliert). Ihr Leuchten folgt dem Wetter: bei Wolken, Nebel und Regen offen und hell, in der Sonne fast geschlossen.
 
 ### 7.5 Figuren (Ergänzung 26.11. abends)
 Ziel: dasselbe HD-2D-Niveau wie Licht und Effekte. Die vorhandenen Sprites bleiben die Grundlage, die Rüstung bleibt unsichtbar. Verbessert wird über Shader, Licht und Effekte:

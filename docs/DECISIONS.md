@@ -15,7 +15,7 @@ updated: 2026-11-30
 - **2026-11-30 · Entwurf zuerst mit Codex.** Effekte der Fähigkeiten, neue Gegner, neue Klassen, neue Bosse samt Mechaniken und Level-Design arbeitet der Nutzer vorab mit Codex aus; die meisten Fähigkeiten will er selbst überarbeiten. Der Agent baut dort nichts Eigenes vor, sondern setzt die Entwürfe um. Arbeit ohne Entwurf ist Technik: Tests, Bots, Leistung, Gerüste, Werkzeuge.
 - **2026-11-30 · Keine eigene Lichtreaktion der neuen Effekte** auf Boden und Figuren. Grund: Die Effekte der Fähigkeiten werden ohnehin neu gemacht. Der Punkt ist aus der offenen Liste gestrichen.
 - **2026-11-30 · Musik kommt ganz am Schluss.** Bis dahin bleibt der Bestand, die Fragen zu Bossmusik und Titelmusik ruhen.
-- **2026-11-30 · Regen bleibt als Striche.** Der „neue Regen“ ist dem Nutzer zu detailliert. Gemeint sind nach Lage des Codes die fallenden Lichttropfen der Lichtungen vom 29.11. (`atmos_flora_draw`); die Regenstriche des Wetters (`scripts/weather`) sind unverändert. Die Lichttropfen entfallen mit dem nächsten Auftrag (GameMaker muss dafür geschlossen sein).
+- **2026-11-30 · Regen bleibt als Striche.** Der „neue Regen“ ist dem Nutzer zu detailliert. Gemeint sind nach Lage des Codes die fallenden Lichttropfen der Lichtungen vom 29.11. (`atmos_flora_draw`); die Regenstriche des Wetters (`scripts/weather`) sind unverändert. Die Lichttropfen sind seit dem Abend des 30.11. entfernt, die Blüten bleiben.
 
 ## Gesamtauftrag Run-Balancing, Talente, Bosse, Wald, HUD (Nutzerauftrag 29.11.2026, sechster Teil)
 - **2026-11-29 · Kampagnenziel drei Akte je drei Level; Laufkurve von kontrolliert zu extrem (Nutzer).** Im Leitbild.
