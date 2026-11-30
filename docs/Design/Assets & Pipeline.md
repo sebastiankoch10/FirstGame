@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, assets, pipeline, struktur]
-updated: 2026-11-29
+updated: 2026-11-30
 status: verbindlich (Fachgebiet Asset-Organisation, Namen, Arbeitsablauf)
 ---
 # Assets & Pipeline
@@ -73,7 +73,7 @@ Rang 2 unter [[Leitbild]].
 | Ordner | Inhalt | Werkzeug |
 |---|---|---|
 | `enemies/forest_enemies_2026-11/` | Tafeln der sechs Waldgegner und ihrer Angriffseffekte (Kopien aus dem Codex-Bilderordner) | `tests/tools/enemies/import_forest_enemies.py` |
-| `ui/icons_2026-11/` | Icon-Tafeln für Fähigkeiten, Talente und Ausrüstung | `tests/tools/ui/import_icons.py` |
+| `ui/icons_2026-11/` | Icon-Tafeln für Fähigkeiten, Talente und Ausrüstung; je Eintrag drei Entwürfe zur Auswahl (Nutzer 30.11.), bis zur Wahl gilt Variante 1 | `tests/tools/ui/import_icons.py` |
 | `reference/review_2026-11-29/` | sieben Bildschirmfotos des Nutzers aus dem Spieltest (nur Referenz) | – |
 
 Die Tafeln sind Entwürfe; der Import ist ein Prototyp (eine Pose je Aktion und Richtung, dunkle Hintergründe herausgerechnet).

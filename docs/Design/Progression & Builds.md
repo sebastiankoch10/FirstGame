@@ -33,19 +33,56 @@ Rang 2 unter [[Leitbild]]. Technik: [[Talente]], [[Ausrüstung]], [[Zauber & Pas
   - **[R]** im Charakterbildschirm setzt alle Talente der Klasse zurück und erstattet die Punkte.
   - Gilt nur im echten Spiel; umbenannte Test- und Simulationsbuilds bleiben pro Run, damit Tests und Bot-Statistiken reproduzierbar sind.
   - **Kampagne (Nutzerentscheidung 30.11.2026, geplant, nicht umgesetzt):** Auch die Ausrüstung bleibt dauerhaft (bis dahin beginnt jeder Lauf ohne). Fähigkeiten werden weiter in jedem Lauf neu gewählt (Lesart des Agenten: Der Nutzer nennt als Mitgenommenes nur Talentpunkte und Ausrüstung).
-  - **Talentbaum für drei Akte (30.11., geplant):** Der Baum wächst mit den Akten. Kleine Knoten werden wie gewohnt weitergeführt; die großen Knoten mit den Auto-Hit-Stufen sind die großen Stärkesprünge. Der Agent legt dafür zunächst allgemeine Platzhalter-Knoten an, die endgültigen entwirft der Nutzer.
-  - **Offen (30.11.):** Der Nutzer beschreibt einen Spielstand, in dem schon ein Tod in Minute 10 „ein paar Talentpunkte“ bringt. Heute bleiben nur die Punkte der Hauptbosse. Sollen auch die Punkte aus Levelaufstiegen bleiben? Die Simulation rechnet beide Regeln ([[Tests & QA]]).
-  - **Balancing-Hinweis (Empfehlung, nichts geändert):** Mit den heutigen Punktequellen (ab Stufe 4 alle 4 Stufen plus Hauptbosse) ist der Klassenbaum nach etwa 2–3 erfolgreichen Runs voll. Für eine längere Meta-Progression wären eigene, seltenere Meta-Punkte nötig. Das ist eine Zahlenentscheidung für den Nutzer.
+  - **Talentbaum für drei Akte (30.11., geplant):** Der Baum wächst mit den Akten. Kleine Knoten werden wie gewohnt weitergeführt; die großen Knoten mit den Auto-Hit-Stufen sind die großen Stärkesprünge. Der Agent legt dafür zunächst allgemeine Platzhalter-Knoten an, die endgültigen entwirft der Nutzer. Präzisiert am Abend: etwa zehnmal so groß, nie ganz skillbar (Abschnitt „Gesamtplan“).
+  - ~~**Offen (30.11.):** Sollen auch die Punkte aus Levelaufstiegen bleiben?~~ **Beantwortet am Abend:** Alle gesammelten Elementarpartikel werden am Lauf-Ende gutgeschrieben, auch bei Tod oder Abbruch; die Talentpunkte entstehen aus dieser Erfahrung (Abschnitt „Gesamtplan“).
+  - ~~**Balancing-Hinweis:** Klassenbaum nach 2–3 Runs voll, eigene Meta-Punkte nötig.~~ Erledigt durch den Gesamtplan vom 30.11.: Baum etwa zehnmal so groß, Punkte aus der Erfahrung des Spielstands, in Akt 1 Level 1 nur wenige.
 - **Waffenstufen: entfallen vorerst (Nutzerentscheidung 28.11.).**
   - Die Karten „<Waffe> verbessern“ und die fünf Waffenstufen (25.11.) sind entfernt. Die Klassenwaffe bleibt auf ihrem Grundwert; Level-up und Truhe bieten nur noch aktive und passive Fähigkeiten an.
   - Ist der Build vollständig (sechs Plätze auf Stufe 9), erscheint die Karte „Build vollständig“; das Angebot ist nie leer.
-  - **Geplant, nicht umgesetzt:** Der Waffenfortschritt wird neu gedacht (Idee des Nutzers: je Endboss ein Fund, der den Auto-Hit erweitert). Bis dahin zeigt die Waffe immer ihre erste Optikstufe (`weapon_visual_tier`).
+  - **Geplant, nicht umgesetzt:** Der Waffenfortschritt wird neu gedacht: je Endboss ein Fund, der den Auto-Hit erweitert (Idee des Nutzers, bestätigt 30.11.). Bis dahin zeigt die Waffe immer ihre erste Optikstufe (`weapon_visual_tier`).
   - Folge für das Balancing (nicht ausgeglichen): Der Waffe fehlen gegenüber dem 25.11. bis zu +40 % Schaden, +8 % Tempo und die Zusätze der Stufen 2 und 4.
 - **Mechanische und visuelle Progression gehören zusammen:**
   - Jede mechanische Stufe hat eine erkennbare, aber verdiente visuelle Entsprechung.
   - Qualitative Veränderungen (neue Phasen, Projektiltypen, Verkettungen, Elemente, Ton) sind ebenso Progression wie Größe.
   - Regeln und Stufenbänder: [[Fähigkeiten, VFX & Audio]] Abschnitt 4.
 - **Keine Zahlenänderungen ohne Auftrag.** Werte unten sind Designwerte vom 24.11., nicht ausbalanciert. Empfehlungen werden nur dokumentiert.
+
+## Gesamtplan des Nutzers (30.11.2026 abends, Soll, nichts davon umgesetzt)
+Antworten auf die Fragen zum Gesamtplan ([[Roadmap & Vertical Slice]], „Offene Fragen“). Zahlen sind Zielwerte für das Balancing, keine Designwerte im Code. Umsetzung und Reihenfolge: Roadmap, Schritte K2–K12.
+
+**Lauf und Kampagne**
+- Drei Akte mit je drei Leveln zu 30 Minuten; passt die Kurve, können später Akt 4 und 5 folgen. Die Themen von Level 2 und 3 entstehen mit der Geschichte; zum Testen sind sie Kopien des Walds mit eigener Skalierung.
+- Einige Versuche je Level sind gewollt, langweilig darf es nicht werden. Spieldauer und Versuchszahl genau: offen. Beobachtung des Nutzers: Der Weg bis zu den Bossen wirkt eventuell etwas lang.
+- Jeder Lauf soll sich wie ein Roguelike neu anfühlen (zufällige Angebote, neues Spielgefühl). Heute prägen die Angebote einen Lauf noch zu wenig, und drei Plätze geben wenig Abwechslung (Lesart des Agenten); das gehört zur Überarbeitung der Fähigkeiten durch den Nutzer.
+- **Stufe im Lauf:** In Akt 1, Level 1 erreicht ein Lauf bis Minute 30 etwa Stufe 60–90 (heute rund 50). Einzelne Läufe dürfen durch Glück, gute Wahl oder starke Ausrüstung deutlich höher skalieren. Präzisiert „Level-ups weniger und größer“ vom 28.11.
+- **Schadensanteil:** Auto-Hits bleiben interessant, machen aber nur etwa 30–40 % des Schadens; den Großteil machen die Zauber (Messung 30.11.: 57–81 % Auto-Hits, `QA/data/career-2026-11-30/`).
+
+**Fortschritt zwischen den Läufen**
+- Elementarpartikel sind Erfahrung im Lauf und zugleich die Währung des Spielstands. Gutgeschrieben wird erst am Ende des Laufs. Sieg, Tod und Abbruch (Menü oder Alt+F4, etwa in Minute 15) zählen gleich: Alles Gesammelte kommt an, nichts ist umsonst.
+- **Abschlussszene** (Vorbild Vampire Survivors): Die gesammelten Partikel fliegen sichtbar in die Kristalle der Elemente, die sich füllen. Daraus wird Erfahrung des Spielstands; je Stufe des Spielstands gibt es einen Talentpunkt.
+- Akt 1, Level 1 bringt nur wenige Talentpunkte.
+- Talente verteilt man zwischen den Läufen im Hauptmenü (Kollision 1 unten).
+
+**Talentbaum**
+- Etwa zehnmal so groß wie heute, in der Komplexität wie Path of Exile 2: Man skillt nie den ganzen Baum. Zuerst für drei Akte, erweiterbar für Akt 4 und 5. Grundlage für den Zuschnitt sind die Bot-Messungen (Punkte je Lauf, Kaufreihenfolge).
+
+**Ausrüstung**
+- Seltenheiten wie in Path of Exile: Weiß (gewöhnlich), Blau, Gelb, Legendär (ersetzt Gewöhnlich, Magisch, Selten, Episch). Am Anfang fast nur Weiß, höhere Seltenheit erst in späteren Leveln.
+- Gegenstände werden viel seltener, dafür stärker und spürbar. Ein guter Fund ist die sofortige Belohnung im Lauf (Talente kommen erst am Ende): Eine bessere Waffe zeigt sich sofort am Auto-Hit (z. B. 16 statt 10 Schaden).
+- Ausrüstung bleibt im Spielstand (30.11. morgens). Waffenfortschritt: ein Fund je Endboss.
+- Eine vollständig erkundete Karte gibt nichts.
+
+**Elemente:** je Akt drei Elemente, je Level höchstens zwei. Kosten der Elementarversionen entstehen aus dem Balancing.
+
+**Klassen:** Alle kommen etwa gleich schnell durch; einzelne Level oder Bosse dürfen eine Klasse bevorzugen (z. B. schwerer für Nahkampf). Jede Klasse hat eigene Grundwerte ([[Klassen]]).
+
+**Spielstände:** automatisches Speichern wie in modernen Spielen, ohne Speichern-Knopf; auch Alt+F4 verliert nichts. Mehrere Spielstände (1, 2, 3), damit der Nutzer selbst testen kann.
+
+**Kollisionen mit älteren Festlegungen (vom Agenten gemeldet)**
+1. **Offen:** Talentpunkte kamen bisher im Lauf aus Stufen (ab Stufe 4 alle 4 Stufen) und von Hauptbossen und werden im Pausenmenü verteilt (Reiter Talente, Taste T, „Talentpunkte zum Testen“ im Reiter Optionen). Neu entstehen sie am Lauf-Ende und werden im Hauptmenü verteilt. Vorschlag des Agenten: Der Reiter Talente zeigt im Lauf den Baum nur an.
+2. **Offen:** „Große Stärkesprünge sind die Auto-Hit-Stufen der großen Knoten“ (30.11. morgens) gegen „Auto-Hits nur 30–40 % des Schadens“ (abends). Vorschlag: Große Knoten bleiben die qualitativen Sprünge (neue Hit-Formen, Elemente); den Schadensanteil tragen die Zauber.
+3. Entschieden: Auto-Hits laufen im Sprung nicht mehr weiter ([[Kampf & Begegnungen]] 2, [[Klassen]] 2).
+4. Entschieden: Die Seltenheiten heißen wie oben; heute fallen Gegenstände ab Minute 0 häufig (normale Gegner 0,3 %), das wird seltener.
 
 ## Elementarsystem, Talentknoten und Fähigkeiten (Nutzerauftrag 28.11.2026)
 
@@ -235,7 +272,7 @@ Maßgeblich ist `talent_definitions()` in `scripts/talents/talents.gml` (Stand 2
 
 ### Ausrüstung (`scripts/equipment/equipment.gml`)
 
-- **Start:** Jeder Run beginnt ohne Ausrüstung.
+- **Start:** Jeder Run beginnt ohne Ausrüstung (Ist; Soll seit 30.11.: Ausrüstung bleibt im Spielstand, Abschnitt „Gesamtplan“).
 - **Slots:** Waffe, Kopf, Brust, Hände, Füße, Talisman.
 - **Seltenheit:**
 
@@ -245,6 +282,8 @@ Maßgeblich ist `talent_definitions()` in `scripts/talents/talents.gml` (Stand 2
   | Magisch | 2 | ×1,10 |
   | Selten | 3 | ×1,22 |
   | Episch | 4 | ×1,38 |
+
+  Soll seit 30.11.: Weiß, Blau, Gelb, Legendär wie in Path of Exile, viel seltener und stärker, höhere Seltenheit erst in späteren Leveln (Abschnitt „Gesamtplan“).
 
 - **Werte je Slot:** Der erste ist fest.
   - Waffe: Waffenschaden %, Krit, Tempo, Power
@@ -303,7 +342,7 @@ Maßgeblich ist `talent_definitions()` in `scripts/talents/talents.gml` (Stand 2
 - Partikel
 
 ### Offene Entscheidungen
-1. **Punktevergabe:** dauerhafte Talente entschieden (25.11.). Offen ist nur das Tempo der Meta-Progression (siehe Balancing-Hinweis oben).
+1. **Punktevergabe:** dauerhafte Talente entschieden (25.11.); seit 30.11.: Punkte aus der Erfahrung des Spielstands am Lauf-Ende, wenige in Akt 1 Level 1, Baum etwa zehnmal so groß (Abschnitt „Gesamtplan“). Offen sind die genauen Zahlen.
 2. **Respec:** umgesetzt (Taste R, volle Erstattung).
 3. **Zahlenwerte von Talenten und Gegenständen:** Sie brauchen menschliche Spieltests und gezielte Simulationen.
 4. **Ausrüstungsoptik am Charakter:** seit 24.11. umgesetzt (prozedural abgeleitet). Offen sind die künstlerische Feinabnahme und handgezeichnete Varianten.

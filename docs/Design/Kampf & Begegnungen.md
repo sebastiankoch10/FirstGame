@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, kampf, gegner, bosse, lesbarkeit]
-updated: 2026-11-29
+updated: 2026-11-30
 status: verbindlich (Fachgebiet Kampf, Begegnungen, Lesbarkeit)
 ---
 # Kampf & Begegnungen
@@ -31,7 +31,7 @@ Der Spieler soll sich regelmäßig fragen:
 | Werkzeug | Ist (25.11.) | Soll |
 |---|---|---|
 | Laufen | Schwertkämpfer ca. 192, Zaubermeisterin 168, Waldläufer 252 px/s; freie Bewegung, Maussteuerung optional | Sichtbare Beschleunigung und Abbremsung **nur in der Darstellung**. Die Steuerung bleibt direkt (kein Rutschen, keine Eingabeverzögerung). |
-| Sprung (Leertaste) | 0,66 s, Höhe nur visuell; schützt seit 28.11. vor keiner Attacke (überspringt weiter die Berührung normaler Gegner). Nach der Landung 0,2 s Pause bis zum nächsten Sprung (bis 28.11.: 0,35 s) | Werkzeug zur Positionierung mit begrenzter Weite, keine Endlosketten. Visuell: Vorbereitung, Flug, Landung (siehe [[Visuelles Leitbild & Animation]]). |
+| Sprung (Leertaste) | 0,66 s, Höhe nur visuell; schützt seit 28.11. vor keiner Attacke (überspringt weiter die Berührung normaler Gegner). Seit 30.11. (Nutzer, geplant): Im Sprung greift die Klassenwaffe nicht an, sonst wäre Dauerspringen ohne Nachteil und stärker als Ausweichen. Nach der Landung 0,2 s Pause bis zum nächsten Sprung (bis 28.11.: 0,35 s) | Werkzeug zur Positionierung mit begrenzter Weite, keine Endlosketten. Visuell: Vorbereitung, Flug, Landung (siehe [[Visuelles Leitbild & Animation]]). |
 | Slide | nur durch eine zweite Eingabe im Sprung: zwischen 20 % und 85 % der Sprungdauer (bis 28.11.: 0,08 s am Scheitel). Eine Eingabe außerhalb kostet nichts. Zu Beginn 0,16 s unverwundbar (ungetesteter Designwert), unterläuft nichts mehr | nie automatisch nach einem Sprung |
 | Ausweichrolle (Strg) | 1,1 s Abklingzeit (bis 28.11.: 1,5 s), während der Rolle (0,16 s) unverwundbar; Weite unverändert. Bild: Die Figur schnellt nach vorn und hinterlässt Nachbilder, verbunden durch Tempolinien | Zusammen mit dem Slide-Beginn der einzige Schutz, klar begrenzt. |
 | Automatische Angriffe | laufen in allen zulässigen Bewegungszuständen | Angriffe sperren die Bewegung nie. |
@@ -40,6 +40,7 @@ Der Spieler soll sich regelmäßig fragen:
 - **Keine Höhen.** Jede Attacke trifft, ob die Figur läuft, springt oder rutscht.
 - **Flächen am Boden** (Schachbrett, Zonen, Ringe, Fächer, Strahlen): treffen, wenn die Füße in der Fläche stehen. Ragt nur der Kopf der Figur ins Nachbarfeld, zählt das nicht.
 - **Fliegende Geschosse** (Orbs, Salven, Windgeschosse): treffen, sobald sie den sichtbaren Körper berühren (von den Füßen bis zum Kopf). Im Sprung reicht dieser Körper vom Boden bis zum angehobenen Kopf: Springen weicht nichts aus.
+- **Geschosse müssen auffallen (Nutzer 30.11.):** In späten Minuten wird man heute getroffen, ohne zu sehen, woher das Geschoss kam. Gegnerische Geschosse brauchen deutlich mehr Sichtbarkeit (z. B. starkes Leuchten, klare Silhouette, Kontrast zu Boden und Horde), auch in dichten Horden.
 - **Schutz:** nur die Ausweichrolle (ganze Rolle) und der Beginn eines Slides, jeweils wenige Frames.
 - **Berührung normaler Gegner:** unverändert, eine Figur in der Luft, im Slide oder in der Rolle wird nicht berührt (offene Frage an den Nutzer, [[Roadmap & Vertical Slice]] 6, „Offene Fragen“).
 - **Kein Sofort-Tod in der Gruppe (Nutzerauftrag 28.11.):** Die Berührungen normaler Gegner zusammen nehmen je 0,5 s höchstens 35 % des maximalen Lebens (`loot_config().contact_burst_*`, ungetestete Designwerte). Es gibt weiter keine Unverwundbarkeit nach einem Treffer; wer in der Gruppe stehen bleibt, stirbt in gut einer Sekunde. Attacken von Bossen und Gefahren der Welt sind nicht begrenzt.
@@ -270,7 +271,7 @@ Rangfolge, was bei Konflikten sichtbar bleiben muss (1 = höchste):
   - Behebung: R1 in [[Technische Architektur]].
 
 ### Eigene Angriffe und Trefferfläche des Spielers (Nutzerauftrag 29.11.2026)
-- Eigene Auto-Hits zeigen ihre Animation und ihren Effekt, aber keine Warnsektoren und keine gefüllten Flächen. Der Schwung ist eine dünne Klingenspur, die Druckwelle lose Striche.
+- Eigene Auto-Hits zeigen ihre Animation und ihren Effekt, aber keine Warnsektoren und keine gefüllten Flächen. ~~Der Schwung ist eine dünne Klingenspur, die Druckwelle lose Striche.~~ **Seit 30.11. (Nutzer):** Jeder Angriff bekommt ein aufgesetztes Schlag-Sprite (Slash) an der Stelle, die er trifft, sodass man sieht, wo er hingeht, ohne Gefahrenmarkierung. Die Grafik liefert der Nutzer mit Codex; bis dahin bleibt die Klingenspur.
 - Die Trefferfläche des Spielers am Boden ist eine dünne, durchgehende Linie um die Füße, ohne Punkte, Leuchten oder Partikel. Der Anteil, den ein Schild noch deckt, liegt als Farbe auf derselben Linie.
 - Gegnerische Warnungen bleiben, klar und sparsam.
 

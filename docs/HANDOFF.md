@@ -5,7 +5,7 @@ agent: Claude
 ---
 # Übergabe (wird nach jeder Aufgabe überschrieben, max. ~40 Zeilen)
 
-**Zuletzt dran:** Claude, 2026-11-30, drei Aufträge: Spielstand-Simulation (K1, danach pausiert), **Gamepad (K6)**, **Aufräumen der Testwerkzeuge**. **Alles lokal committet, nichts gepusht.**
+**Zuletzt dran:** Claude, 2026-11-30, vier Aufträge: Spielstand-Simulation (K1, danach pausiert), **Gamepad (K6)**, **Aufräumen der Testwerkzeuge**, **Antworten des Nutzers zum Gesamtplan eingearbeitet** (nur Doku). **Alles lokal committet, nichts gepusht.**
 
 ## Stand
 - **Spiel:** Stand des Gesamtauftrags vom 29.11.; am 30.11. die Lichttropfen der Lichtungen entfernt (Blüten bleiben) und das Gamepad eingebaut.
@@ -15,7 +15,7 @@ agent: Claude
 - **Tests 30.11.:** Gamepad: Regression 820, Feature 912, Boss 199, Level 39, Klassen 151, Welt 100, Review 23, docs, anchors, static PASS. Werkzeuge: Regression 820, Feature 912, Level 39, Klassen 151, Review 23, docs, anchors, static PASS; Bosssimulation 4 Fälle (Drache, Minute 10, vier Klassen, Fähigkeiten 1–3) gelaufen, Minute 20/30 NOT RUN; `perf`, `boss`, `world`, `visual` nach dem Werkzeugumbau NOT RUN (Runner-Kern mit Feature und Review geprüft).
 
 ## Offen (nur zur Information, nicht ungefragt abarbeiten)
-- **Gesamtplan des Spiels** erarbeitet der Nutzer (Vorschlag des Agenten nur auf Wunsch). Fragen dazu: [[Roadmap & Vertical Slice]], „Offene Fragen“.
+- **Gesamtplan:** Antworten vom 30.11. abends stehen in [[Progression & Builds]] „Gesamtplan“ (mit gemeldeten Kollisionen) und [[DECISIONS]]. Umsetzung als Schritte K7–K11 mit empfohlener Reihenfolge in [[Roadmap & Vertical Slice]]; Beginn entscheidet der Nutzer. Restfragen dort unter „Offene Fragen“.
 - Gamepad mit echtem Gerät ausprobieren (F5, Pad einstecken). Ohne Pad bedienbar bleiben Review-Center, Testhilfen-Knopf an der Minimap, Talente zurücksetzen (R).
 - Fragen aus dem Auftrag vom 29.11. (Icon-Varianten, neue Gegner, Bossmusik, Marker): [[Roadmap & Vertical Slice]] 6.
 - `QA/tools/ability_bench_harness.gml` misst noch Fähigkeiten des Altmodus ([[Bugs & Ideen]]).

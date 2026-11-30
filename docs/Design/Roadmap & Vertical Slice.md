@@ -228,61 +228,45 @@ Referenzen: sieben Review-Bilder des Nutzers (`FirstGame_ArtPack/reference/revie
 ### Kampagne, Spielstand-Balancing, Gamepad (Nutzerauftrag 30.11.2026)
 Vorgaben in [[Leitbild]] („Kampagne als Spielstand“, „Eingabegeräte“) und [[Progression & Builds]]. Geschätzt fünf bis sechs Arbeitsblöcke von der Größe eines Gesamtauftrags; die Reihenfolge ist eine Empfehlung des Agenten.
 
-**Seit 30.11. ist das Bot-Balancing pausiert (K1, K4, K5; Nutzer):** Es ergibt erst Sinn, wenn die Struktur des Spiels steht. Der Nutzer erarbeitet zuerst den Gesamtplan; die Fragen dazu stehen unter „Offene Fragen“. K2 und K3 setzen diesen Plan um und warten deshalb auf ihn. Das Gamepad (K6) hängt nicht daran.
+**Seit 30.11. ist das Bot-Balancing pausiert (K1, K4, K5; Nutzer):** Es ergibt erst Sinn, wenn die Struktur des Spiels steht. **Am Abend des 30.11. hat der Nutzer die Fragen zum Gesamtplan beantwortet** ([[Progression & Builds]], „Gesamtplan“); die Schritte K7–K11 setzen ihn um. Das Balancing (K4, K5) folgt, wenn Spielstand, Ausrüstung und Talentbaum stehen.
+
+**Empfohlene Reihenfolge (Agent):** K7 → K10 → K11a → K8 → K2 → K9 → K3 → K11b → K4/K5. Erst aufräumen und die kleinen Kampfregeln, dann der Spielstand (alles Weitere baut auf ihm auf), dann Kampagne, Ausrüstung und Baum, zuletzt der große Boss-Umbau und das Balancing. Grobe Größe: K7, K10, K11a je einige Stunden; K8, K3, K11b je etwa ein Arbeitstag; K2 und K9 je ein halber bis ganzer; K4 Läufe über Nacht.
 
 | Schritt | Inhalt | Status |
 |---|---|---|
 | K1 | Bots auf den heutigen Stand, Spielstand-Simulation, Level 1 als Maßstab vermessen | **PAUSIERT** 30.11.: Werkzeuge fertig, Level 1 vermessen (Berichte und Befehle in `QA/data/career-2026-11-30/`, Befunde in [[Tests & QA]]) |
-| K2 | Kampagnen-Gerüst: neun Level als Daten (vorerst skalierte Kopien des Walds), Freischaltung durch den Endboss, dauerhafte Ausrüstung, Gegenstandsstufe je Level | WARTET auf den Gesamtplan des Spiels |
-| K3 | Talentbaum für drei Akte: kleine Knoten weitergeführt, allgemeine Platzhalter für große Knoten (endgültige entwirft der Nutzer) | WARTET auf den Gesamtplan des Spiels |
-| K4 | Skalierung je Level einstellen: Spielstände über alle neun Level simulieren, nachstellen, wiederholen; Regel gegen Wegtanken bei Bossen | **PAUSIERT** 30.11. (Bot-Balancing erst nach dem Gesamtplan; braucht K2 und K3) |
+| K2 | Kampagnen-Gerüst: neun Level als Daten (vorerst skalierte Kopien des Walds), Freischaltung durch den Endboss, dauerhafte Ausrüstung, Gegenstandsstufe je Level; je Akt drei Elemente, je Level höchstens zwei | PLANNED (Vorgaben 30.11. abends) |
+| K3 | Talentbaum für drei Akte, etwa zehnmal so groß, nie ganz skillbar (Path of Exile 2): kleine Knoten weitergeführt, allgemeine Platzhalter für große Knoten (endgültige entwirft der Nutzer) | PLANNED (Vorgaben 30.11. abends; Kollisionen 1 und 2 vorher klären) |
+| K4 | Skalierung je Level einstellen: Spielstände über alle neun Level simulieren, nachstellen, wiederholen; Regel gegen Wegtanken bei Bossen. Ziele 30.11.: Auto-Hits 30–40 % des Schadens, Akt 1 Level 1 bis Minute 30 Stufe 60–90, alle Klassen etwa gleich schnell | **PAUSIERT** 30.11. (braucht K2, K3, K8, K9) |
 | K5 | Auswertung je Level: Schaden je Fähigkeit, starke und schwache, Kombinationen | **PAUSIERT** 30.11. (Bot-Balancing, fällt aus K4 ab) |
 | K6 | Gamepad: automatisch erkannt, gleichzeitig mit Maus und Tastatur, Spiel und Menüs | **TESTED** 30.11. mit einem simulierten Pad (Feature-Suite); mit einem echten Pad nicht geprüft. Belegung in [[UI, HUD & Menüs]] |
+| K7 | Aufräumen: alte Berichte im Projektordner ins Archiv (Verweise anpassen), Designkanon auf Widersprüche durchgehen, alte Hexen-Sprites löschen, Icons immer Variante 1 | PLANNED (Nutzer 30.11.) |
+| K8 | Spielstände und Lauf-Ende: Speicherplätze 1–3 mit automatischem Speichern; Abschlussszene (Partikel fliegen in die Kristalle), Erfahrung des Spielstands, Talentpunkte daraus; Abbruch wie Tod; Talente im Hauptmenü; Hauptmenü im Stil des Spiels | PLANNED (Nutzer 30.11.) |
+| K9 | Ausrüstung neu: Weiß, Blau, Gelb, Legendär; viel seltener und stärker, Seltenheit nach Level; Waffe sichtbar im Auto-Hit-Schaden; ein Waffenfund je Endboss | PLANNED (Nutzer 30.11.) |
+| K10 | Kampfregeln: kein Auto-Hit im Sprung; gegnerische Geschosse deutlich sichtbarer; Slash-Sprite für eigene Angriffe (Platzhalter bis zur Grafik von Codex); eigene Grundwerte je Klasse (Zahlen schlägt der Agent vor, der Nutzer bestätigt) | PLANNED (Nutzer 30.11.) |
+| K11 | Bosse: a) Übergang: jeder Hauptboss zieht je Lauf zufällig 3/6/9 seiner neun Fähigkeiten; b) Drachen-Ablauf mit `boss_encounters_v2` zusammenlegen | PLANNED (Nutzer 30.11.) |
 
 ### Offene Fragen
 
-**Gesamtplan des Spiels (30.11., vor K2–K5; erarbeitet der Nutzer, ein Vorschlag des Agenten nur auf Wunsch):**
-- **Spiellänge:** Wie viele Stunden bis zum Ende der Kampagne, und wie viele Versuche je Level sind gewollt (beim ersten Durchgang und beim Wiederholen)?
-- **Akte und Level:** Bleibt es bei drei Akten mit je drei Leveln und 30 Minuten je Level? Gibt es Wiederspielwert nach dem Abschluss (Endlos, höhere Schwierigkeit, Bestzeiten)?
-- **Talentpunkte:** Wofür gibt es Punkte (Stufe im Lauf, Bosse, erstes Mal, Level-Abschluss), wie viele je Level, und sinkt der Ertrag beim Wiederholen eines leichteren Levels? Heute bringt ein Lauf etwa einen Punkt je zwei Stufen, ein langer Lauf durch Level 1 also 20–27.
-- **Größe des Baums:** Wie viele Punkte soll der volle Baum am Ende von Akt 3 kosten, und wie viele davon sind große Knoten (Auto-Hit-Stufen) je Akt? Heute ist er mit 42–45 Punkten nach drei Versuchen voll.
-- **Ausrüstung:** Wie viele Teile und welche Seltenheit je Level, ab wann ist ein Platz voll, und ersetzt besseres Gear älteres (Gegenstandsstufe je Level)? Heute sind die sieben Plätze nach drei Versuchen belegt.
-- **Regel beim Tod:** Was bleibt nach einem gescheiterten Lauf (alle Punkte, ein Teil, nur Bosse, Ausrüstung ja oder nein)? Die Regel im Spiel heute (nur Punkte von Hauptbossen) bringt einen Spielstand nicht voran (Messung 30.11.).
-- **Schwierigkeit je Level:** Wie viel schwerer ist Level n + 1, und wie viel leichter soll ein früheres Level mit späterer Stärke sein (Leitbild: spürbar leichter, Bossen muss man trotzdem ausweichen)?
-- **Klassen:** Sollen alle vier Klassen gleich schnell durchkommen? Die Bots kommen mit Arkanistin und Waldläufer kaum über Minute 5–7 (Befund Bot oder Spiel offen).
+**Stand 30.11. abends.** Der Nutzer hat die Fragenliste beantwortet; die Antworten stehen im Kanon ([[Progression & Builds]] „Gesamtplan“, [[Leitbild]], [[Kampf & Begegnungen]], [[Klassen]], [[Boss-Design]]) und in [[DECISIONS]]. Offen bleibt:
 
-**Nach dem sechsten Auftrag vom 29.11., zu entscheiden vom Nutzer:**
-- **Icon-Varianten:** Die drei Bilder je Fähigkeit und Talent dienen als Stufen. Richtig so, oder ist je eine Variante die gewählte?
-- **Neue Gegner:** Verhalten und Werte von Fee, Schlange und Irrwisch sind Vorschläge des Agenten. Abnahme im Spiel.
-- **Bossmusik:** Der Auftrag nennt Menü-, Level- und Boss-Musikwechsel, die Entscheidung vom selben Tag war „keine Bossmusik“. Welche gilt?
-- **Wellen am Tempel:** Anteile 50 / 40 / 25 % sind erste Werte; spielt sich der Abschnitt jetzt richtig?
-- **Marker:** Hexen, Behemoth, Minibosse und Elitegegner zeigen weiter gerahmte Warnflächen.
-- **Kampagne:** Level 2 und 3 des ersten Akts: wann und mit welchen Themen?
+**Zum Gesamtplan**
+- **Spieldauer und Versuche je Level:** Richtung steht („einige Versuche, nicht langweilig“), Zahlen offen.
+- **Schwierigkeit je Level:** Wie viel schwerer ist jedes nächste Level, wie viel leichter ein früheres mit späterer Stärke? (Qualitativ im Leitbild, Zahlen offen.)
+- **Kollision 1:** Talente nur im Hauptmenü verteilen: Soll der Reiter Talente im Lauf den Baum nur anzeigen (Vorschlag)?
+- **Kollision 2:** Große Knoten als große Stärkesprünge gegen Auto-Hits nur 30–40 % des Schadens: Bleiben die großen Knoten die qualitativen Sprünge und tragen die Zauber den Schaden (Vorschlag)?
+- **„Mit drei zu wenig“:** Lesart des Agenten: drei aktive und drei passive Plätze geben zu wenig Abwechslung je Lauf. Mehr Plätze, mehr Auswahl im Angebot oder stärkere einzelne Angebote?
+- **Lauf nach Alt+F4:** Lesart: Der Lauf gilt als beendet (wie Tod), der Spielstand ist gespeichert. Oder soll man den Lauf fortsetzen können?
+- **Dritte Art großer Knoten:** Gemeint war ein großer Knoten, der weder Auto-Hit noch Element ist, sondern eine eigene Mechanik bringt (Beispiel bis 29.11.: „Überlebenswille“, einmal je Lauf tödlichen Schaden überleben). Soll es solche Knoten geben?
+- **Weitere große Knoten je Klasse:** Gemeint war nicht die Zahl der Klassen, sondern wie viele große Knoten jede Klasse über die drei Akte bekommt (heute zwei).
 
-**Nach dem fünften Auftrag vom 29.11., zu entscheiden vom Nutzer:**
-- **Marker bei den übrigen Bossen:** Zwillingshexen, Sumpfbehemoth und Minibosse zeigen weiter gerahmte Flächen. Eigene Effekte wie beim Drachen?
-- **Geschosse aus dem ArtPack** (Eislanze, Feuerprojektil, Sporensamen): als Bild für vorhandene Geschosse der Hexen und des Behemoth einsetzen?
-- **Alte Hexen** (`spr_boss_fire_*`, `spr_boss_ice_*`, 112 Sprites): nach Abnahme der astralen Formen löschen?
-- **Titelmusik:** eigenes Stück oder das Hauptthema behalten?
-- **Mireheart-Größe:** In Spieldichte hält die Lieferung ihn bei 124 px; für 250 px ohne doppelte Pixel braucht es eine größere Lieferung von Codex.
-- **Samurai:** eigene Bilder für Stehen, Treffer, Tod, Slide und Hechtsprung von Codex; eigene Grundwerte?
-- **Musik:** Abhören und Freigabe; Wechsel auf einen Taktpunkt.
-- **Talentvorschau, Fundorte, schwächerer Start:** wie am Nachmittag (Platzhalter; Start vorerst so lassen).
+**Weitere**
+- **Karte „Build vollständig“:** Gemeint ist die Level-up-Karte, die erscheint, wenn alle sechs Fähigkeiten auf Stufe 9 sind (nicht die Weltkarte). Sie gibt heute nichts; soll sie etwas geben, etwa Heilung oder Erfahrung?
+- **Ausweichstufen** (Rückschritt mit Abwehr, Phasendash, Phasenlauf): Freischaltung, Reichweite, Wirkung der Abwehr. Bis dahin nur im ArtPack.
+- **Sichtbare Waffen und Waffenleuchten:** mit den alten Figuren entfallen; zurückholen braucht Griffpunkte je Bild bzw. eigene Waffengrafik.
+- **Beobachtungen im Spiel:** Gamepad mit echtem Pad; Wellen am Tempel; Ruckeln am Run-Start (wo, wann, welcher Bildschirm); wie weit der Nutzer selbst mit einem neuen Spielstand kommt (sinnvoll, sobald K8 Spielstände bringt).
+- **Ruht bis später (Nutzer):** Musik (Bossmusik, Titelmusik, Abhören, Taktpunkt), Titelmenü und Level-up-Auswahl im neuen Stil.
 
-**Nach dem Auftrag „Spielgefühl, Aufräumen, neue Charaktermodelle“ (28.11.), zu entscheiden vom Nutzer:**
-- ~~**Neue Figuren:** Animationen fehlen~~ erledigt 29.11. (alle Animationen eingebaut, acht Richtungen, alte Figuren entfernt).
-- **Ausweichstufen** (Codex, Bildentwürfe: Rückschritt mit Abwehr, Phasendash, Phasenlauf): Wie werden sie freigeschaltet, wie weit tragen sie, was bewirkt die Abwehr? Bis dahin nur im ArtPack (Nutzerentscheidung 29.11.).
-- **Boss-Figuren (29.11.):** Behemoth größer nachliefern lassen (etwa 330 px statt 170 px), damit er die Pixeldichte der Welt hat? Eigene Figuren für die drei Minibosse? Grünen Drachen später als eigene Acht-Richtungs-Figur statt Umfärbung?
-- **Waffenleuchten und sichtbare Waffengegenstände:** mit den alten Figuren entfallen. Zurückholen braucht Griffpunkte je Bild (Roadmap 13) bzw. eigene Waffengrafik je Figur.
-- **Abgeschaltete Fähigkeiten:** 12 aktive Zauber und 18 alte Passiva laufen nur noch im Altmodus der Suiten `regression` und `classes`. Behalten als Vorrat oder löschen? Löschen heißt, beide Suiten auf die 6 + 6 neu aufzubauen (mehrere Stunden).
-- **Alte Berichte im Projektordner** (15 Dateien mit dem Hinweis „ALTER BERICHT“): bleiben nach der Entscheidung vom selben Tag am Ort. Ein Umzug ins Archiv wäre möglich (rund 70 Verweise anzupassen).
-- **Waffenfortschritt:** neu zu entwerfen (Idee: je Endboss ein Fund). Bis dahin folgt das Bild der Geschosse von Arkanistin und Waldläufer weiter der Spielerstufe (`sword_visual_tier`), das der Schwerthiebe steht fest auf Stufe 1.
-- **Vollständiger Build:** Die Karte „Build vollständig“ gibt nichts. Soll sie etwas geben (Heilung, Erfahrung)?
+**Geklärt am 30.11. abends (Kurzfassung):** Icons: drei Entwürfe zur Wahl, bis dahin Variante 1. Alte Hexen-Sprites löschen. Abgeschaltete Fähigkeiten bleiben abgeschaltet. Alte Berichte aufräumen. Bossfähigkeiten je Lauf zufällig (Übergang). Sprung: Berührung weiter ohne Schaden, aber kein Auto-Hit im Sprung. ArtPack-Geschosse höchstens Platzhalter. Drachen-Ablauf zusammenlegen. Alle Bosse eigene Effekte wie der Drache, nach der Überarbeitung durch den Nutzer; Gegner, Bossattacken und Effekte entwirft der Nutzer. Bossfiguren größer, eigene Minibossfiguren, Drache bleibt umgefärbt. Samurai eigene Grundwerte und Bilder. Waffenfortschritt: ein Fund je Endboss. Hauptmenü darf im Stil des Spiels neu werden. Lieferungen von Codex organisiert der Nutzer selbst; dazu fragt der Agent nicht nach.
 
-**Nach dem ersten Spieltest (28.11.), zu entscheiden vom Nutzer:**
-- **Fähigkeiten der Bosse bei fester Reihenfolge:** Im Wald zeigt der Behemoth immer nur die Fähigkeiten 1–3, die Hexen 1–6. Vorschlag: Jeder Boss zieht seine 3 bzw. 6 je Run zufällig aus seinen neun. Nicht beantwortet, daher unverändert.
-- **Berührung normaler Gegner im Sprung:** bleibt vorerst ohne Schaden (Agent). Soll auch sie immer treffen?
-- **Ruckeln am Run-Start:** Messungen zeigen dort keine Last und saubere Bildtaktung. Mögliche Ursachen außerhalb des gemessenen Bereichs: Bildschirme mit 120 und 144 Hz bei 60 Bildern des Spiels, Bildausgabe über einen USB-Adapter (DisplayLink), ruckartige Kamera durch ganze Pixelschritte. Dafür braucht es die Beobachtung des Nutzers (wo, wann, auf welchem Bildschirm).
-- **Titelmenü und Level-up-Auswahl** im Stil des neuen Pausemenüs (seit 29.11. Stil von Codex): später (Lesart der Antwort des Nutzers).
-- **Zusammenlegen von `dragon_encounter` und `boss_encounters_v2`:** Der Drache hat weiter einen eigenen Ablauf (eigene Zustände, Körperteile, Rotation als Namen statt Nummern). Daten und Doku sind angeglichen; ein gemeinsamer Ablauf wäre ein eigener Umbau.
-Siehe „Offene Fragen“ und „Vorschläge des Agenten“ in [[Progression & Builds]]; dazu: Identität und eigene Grafik der Minibosse (Roadmap 9), abschnittsweise Welterweiterung über den festen Raum hinaus ([[Kampf & Begegnungen]] 10, PLANNED).
+Siehe auch „Vorschläge des Agenten“ in [[Progression & Builds]], abschnittsweise Welterweiterung ([[Kampf & Begegnungen]] 10, PLANNED).

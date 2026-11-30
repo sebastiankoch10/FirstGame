@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, bosse]
-updated: 2026-11-29
+updated: 2026-11-30
 status: verbindlich (Fachgebiet Hauptbosse); bis 24.11. unter DESIGN/BOSS_DESIGN.md
 ---
 # Boss-Design: Bosskampf-Philosophie und Umsetzungsstand
@@ -183,6 +183,8 @@ Alle Muster sind an die offene Top-down-Welt angepasst; es gibt keine geschlosse
   Das ergibt eine eigene Choreografie, keine zwei unabhängigen Gegner.
 - **Sumpfbehemoth:** Flächenkontrolle durch nacheinander hervortretende Wurzeln, Giftflächen, die den Raum verkleinern, Säurefelder mit wechselnden Zwischenräumen, Schockwellen mit begrenzten sicheren Bereichen, kurz aufeinanderfolgende Pilzexplosionen und eine große Sumpfwelle. Weit entfernte Spieler erreicht er über gezielte Bodenattacken und eine seltene Aufholbewegung.
 
+**Übergang bis zur Überarbeitung der Bosse (Nutzer 30.11.2026):** Jeder Hauptboss zieht je Lauf zufällig 3, 6 bzw. 9 seiner neun Fähigkeiten (Stufe nach Begegnung), statt immer 1–3 bzw. 1–6. Hintergrund der Staffel 3/6/9: Ursprünglich sollte jeder der drei Bosse zu jedem Zeitpunkt kommen können. Der Drache wird zuerst ausgearbeitet und setzt den Qualitätsmaßstab für die übrigen; danach bekommen alle Bosse eigene Effekte wie der Drache (B2). Fähigkeiten, Attacken und Gegner entwirft der Nutzer einzeln neu. Die Geschoss-Bögen des ArtPacks (Eislanze, Feuerprojektil, Sporensamen) sind dafür nicht vorgesehen, höchstens Platzhalter, wo eine Fähigkeit sonst nichts hat.
+**Ein Boss-Ablauf (Nutzer 30.11.2026):** Der Drache ist ein Boss wie die anderen; sein eigener Ablauf (`dragon_encounter`) wird mit `boss_encounters_v2` zusammengelegt. Das Modell aus Teilen und die grüne Umfärbung bleiben.
 **Feste Reihenfolge im Wald (Nutzerentscheidung 28.11.2026):** Minute 10 Sumpfbehemoth, Minute 20 Zwillingshexen, Minute 30 der Drache als Endboss im Tempelhof (`boss_order` in `level_definitions`, `boss_v2_pick`). Sumpf und Aschenfrost-Ruinen bleiben zufällig. Der Drache ist ein Boss wie die anderen: Alle drei stehen im selben Aufbau in [[Bosskatalog]]. Offen: Mit 3 / 6 / 9 Fähigkeiten nach Begegnung zeigt der Behemoth im Wald immer nur seine ersten drei, die Hexen ihre ersten sechs ([[Roadmap & Vertical Slice]] 6, „Offene Fragen“).
 
 ## G2 – Artikulierte Bosskörper (Soll, Auftrag 25.11.2026)

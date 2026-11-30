@@ -12,6 +12,23 @@ updated: 2026-11-30
 - **2026-11-30 · Bot-Balancing erst nach dem Gesamtplan des Spiels (Nutzer).** Spiellänge, Akte und Level, Tempo von Talentpunkten und Ausrüstung und die Regel beim Tod stehen noch nicht fest; ohne sie misst die Simulation an einem Ziel, das sich ändert. Pausiert ist nur das Bot-Balancing: K1 (Werkzeuge fertig, Level 1 vermessen), K4 und K5. K2 und K3 setzen den Plan um und warten auf ihn; das Gamepad (K6) hängt nicht daran (Korrektur des Nutzers am selben Tag, [[Roadmap & Vertical Slice]]).
 - **2026-11-30 · Agent: Bots gegen normale Gegner springen, gegen Bossflächen rollen.** Grund: Berührung normaler Gegner verfehlt eine Figur in der Luft (`player_is_protected`), Bossflächen kennen seit 28.11. keine Trefferhöhe.
 
+## Antworten zum Gesamtplan und zur Fragenliste (Nutzer, 30.11.2026 abends)
+Einzelheiten und gemeldete Kollisionen: [[Progression & Builds]] „Gesamtplan“; offene Reste: [[Roadmap & Vertical Slice]] „Offene Fragen“.
+- **2026-11-30 · Kampagne:** drei Akte, je drei Level, 30 Minuten; später Akt 4 und 5 möglich. Einige Versuche je Level, nicht langweilig; jeder Lauf soll sich roguelike neu anfühlen.
+- **2026-11-30 · Elementarpartikel am Lauf-Ende gutgeschrieben** (Sieg, Tod und Abbruch gleich), mit Abschlussszene; daraus Erfahrung des Spielstands und Talentpunkte; Talente zwischen den Läufen im Hauptmenü. Ersetzt die Talentpunkte aus Stufen im Lauf und die Regel „nur Hauptboss-Punkte bleiben“.
+- **2026-11-30 · Talentbaum etwa zehnmal so groß,** nie ganz skillbar (Path of Exile 2); Akt 1 Level 1 gibt nur wenige Punkte.
+- **2026-11-30 · Zielwerte fürs Balancing:** Auto-Hits 30–40 % des Schadens, Zauber den Großteil; Akt 1 Level 1 bis Minute 30 Stufe 60–90; Klassen etwa gleich schnell. Kollision mit „große Stärkesprünge = Auto-Hit-Stufen“ gemeldet, offen.
+- **2026-11-30 · Ausrüstung:** Weiß, Blau, Gelb, Legendär (ersetzt Gewöhnlich, Magisch, Selten, Episch), viel seltener und stärker, Seltenheit nach Level, Waffe sichtbar im Auto-Hit-Schaden; Waffenfortschritt ein Fund je Endboss.
+- **2026-11-30 · Elemente:** je Akt drei, je Level höchstens zwei.
+- **2026-11-30 · Spielstände:** automatisches Speichern ohne Knopf, mehrere Plätze (1, 2, 3).
+- **2026-11-30 · Kein Auto-Hit im Sprung** (ersetzt „Angriffe laufen beim Springen weiter“, [[Klassen]] 2); Berührung normaler Gegner verfehlt eine Figur in der Luft weiter.
+- **2026-11-30 · Geschosse deutlich sichtbarer;** eigene Angriffe mit aufgesetztem Slash-Sprite (ersetzt „dünne Klingenspur“).
+- **2026-11-30 · Bosse:** Übergang mit zufälligen 3/6/9 Fähigkeiten je Lauf; Drachen-Ablauf mit `boss_encounters_v2` zusammenlegen; alle Bosse bekommen eigene Effekte wie der Drache nach der Überarbeitung durch den Nutzer; Drache zuerst als Maßstab; Drache bleibt umgefärbt; Bossfiguren größer, eigene Minibossfiguren.
+- **2026-11-30 · Jede Klasse eigene Grundwerte** (Samurai bisher die der Schwertklasse).
+- **2026-11-30 · Icons:** drei Entwürfe je Eintrag sind eine Auswahl, keine Stufen; bis zur Wahl gilt Variante 1 (ersetzt die Lesart des Agenten vom 29.11.).
+- **2026-11-30 · Aufräumen:** alte Hexen-Sprites löschen; alte Berichte durchgehen und aufräumen; abgeschaltete Fähigkeiten bleiben abgeschaltet; ArtPack-Geschosse höchstens Platzhalter. Hauptmenü darf im Stil des Spiels neu werden.
+- **2026-11-30 · Arbeitsweise:** Kollidiert eine Vorgabe mit älterem Design, meldet der Agent das und lässt den Nutzer entscheiden; danach wird aufgeräumt. Das Projekt soll immer aufgeräumt bleiben (AGENTS.md). Lieferungen von Codex organisiert der Nutzer, der Agent fragt nicht danach.
+
 ## Testwerkzeuge (Nutzer, 30.11.2026)
 - **2026-11-30 · Absturzcode 0xC0000005 beim Beenden gilt als PASS mit Hinweis,** wenn das Ergebnis vollständig ist und keine Prüfung fehlschlägt (Nutzer; ersetzt „Suite wiederholen“). Jeder andere Ausgangscode bleibt FAIL. Umsetzung: `exit_verdict` in `tests/tools/test_copy.py`.
 - **2026-11-30 · Eine Liste je Sache (Nutzer: nicht doppelt pflegen).** Testordner und Aufbewahrung stehen nur in `tests/tools/qa.py`, Eingabe-Ersetzung und Vorspann der Testkopien nur in `tests/tools/test_copy.py` (Agent: Ort und Aufteilung).
@@ -32,7 +49,7 @@ updated: 2026-11-30
 - **2026-11-29 · HUD nach Entwurf G von Codex (Nutzer, Auswahl per Rückfrage).** Der Erfahrungsbalken über die ganze Breite entfällt.
 - **2026-11-29 · Testhilfen als Knopf an der Minimap in jedem Modus (Nutzer).**
 - **2026-11-29 · Sechs Waldgegner; Fee, Schlange und Irrwisch mit eigenem Angriff (Nutzer; Verhalten und Werte: Agent, ungetestet).** Sie laufen als weitere Rollen der Skelett-Pipeline, damit Trefferstopp, Tod und Zeichnung nicht doppelt gebaut werden.
-- **2026-11-29 · Die drei Bildvarianten je Fähigkeit und Talentknoten sind Stufen (Agent).** Die Tafeln nennen keine Auswahl; als Stufen (Band 1–3, 4–6, 7–9 bzw. Rang 1–3) werden alle genutzt, ohne zwischen Varianten zu raten.
+- ~~**2026-11-29 · Die drei Bildvarianten je Fähigkeit und Talentknoten sind Stufen (Agent).**~~ Ersetzt 30.11.: Auswahl des Nutzers, bis dahin Variante 1. Die Tafeln nennen keine Auswahl; als Stufen (Band 1–3, 4–6, 7–9 bzw. Rang 1–3) werden alle genutzt, ohne zwischen Varianten zu raten.
 - **2026-11-29 · Welt wieder heller (Nutzer; ersetzt die Abdunklung vom selben Tag).**
 - **2026-11-29 · Lila Punkte um die Figur waren die Schildanzeige, nicht die Ausrüstung (Befund).** Schildanteil liegt jetzt auf der dünnen Trefferlinie; die Ausrüstungs-Aura ist entfernt.
 - **2026-11-29 · Musik bleibt, wie sie ist (Nutzer: nur Fehlendes ergänzen).** „Menü-, Level- und Boss-Musikwechsel erhalten“ aus dem Auftrag widerspricht der Entscheidung vom selben Tag (keine Bossmusik); die jüngere ausdrückliche Entscheidung gilt, als offene Frage vermerkt.

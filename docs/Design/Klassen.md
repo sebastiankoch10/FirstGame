@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, klassen]
-updated: 2026-11-29
+updated: 2026-11-30
 status: verbindlich (Fachgebiet Spielerklassen)
 ---
 # Klassen
@@ -23,7 +23,7 @@ Rang 2 unter [[Leitbild]]. Technischer Ist-Stand: [[Klassen & Startwaffen]], [[C
 ## 2. Anforderungen an jede Klasse (auch künftige)
 
 ### Identität und Spiel
-- **Rolle:** eine klare Kampfrolle, z. B. Nahkampf/Bewegung, langsame Wucht oder schnelle Salven. Klassen spielen sich verschieden, sind aber über viele Runs ähnlich konkurrenzfähig (Auftrag 22.11.).
+- **Rolle:** eine klare Kampfrolle, z. B. Nahkampf/Bewegung, langsame Wucht oder schnelle Salven. Klassen spielen sich verschieden, sind aber über viele Runs ähnlich konkurrenzfähig (Auftrag 22.11.). Seit 30.11.: Alle kommen in der Kampagne etwa gleich schnell durch; einzelne Level oder Bosse dürfen eine Klasse bevorzugen. **Jede Klasse hat eigene Grundwerte.**
 - **Startwaffe:**
   - eine eigene automatische Startwaffe, die keinen der sechs aktiven Zauberslots belegt;
   - eine feste, wiedererkennbare Kombofolge mit Finisher;
@@ -32,7 +32,7 @@ Rang 2 unter [[Leitbild]]. Technischer Ist-Stand: [[Klassen & Startwaffen]], [[C
 - **Weitere Fortschrittsquellen:**
   - ein eigener Talentbaum, der die Identität vertieft statt die Klassen anzugleichen;
   - Ausrüstung wirkt nur über Werte und ändert das Aussehen nicht; seit 29.11. gehört auch die Waffe zur Zeichnung der Figur ([[Visuelles Leitbild & Animation]] 5.5a).
-- **Angriffe sperren nie die Bewegung.** Automatische Angriffe laufen beim Laufen, Springen und Sliden weiter.
+- **Angriffe sperren nie die Bewegung.** Automatische Angriffe laufen beim Laufen und Sliden weiter; ~~beim Springen~~ seit 30.11. (Nutzer, geplant) nicht mehr im Sprung ([[Kampf & Begegnungen]] 2).
 
 ### Darstellung (G7, G8)
 - **Richtungen:** acht Blickrichtungen. Die Figur ist in jeder Richtung und jedem Zustand **dieselbe Figur**: gleiche Proportionen, Größe, Farben und Details. Abweichungen höchstens 1 Artpixel bei Kopf- und Fußhöhe, siehe [[Qualitätsstandard]].
@@ -108,7 +108,7 @@ Abnahme nach [[Qualitätsstandard]]:
 
 ### Samurai (`Samurai`, Figur `samurai`; vierte Klasse seit 29.11.2026, Nutzerentscheidung)
 - **Figur:** erwachsene Schwertkämpferin mit dunkelgrünem Zopf, rotem Umhang, schlichter dunkler Kleidung und genau einem Nodachi (bestätigte Vorlage: `FirstGame_ArtPack/characters/fourth_samurai_comparison_2026-11/Samurai_B_InGame_Mockup_v5_RedCape_SingleNodachi.png`). Sie ist der **Größenmaßstab** für künftige Figuren und Bosse; der blonde Schwertmeister ist es nicht mehr.
-- **Spiel:** Nahkampf mit weiter Reichweite: langer Schnitt, schmaler weiter Stich, breiter Fächer; Hits 4–6 Doppelschnitt, Durchstoß, Fächersturm ([[Progression & Builds]]). Grundwerte der Schwertklasse (neue Zahlen nur für Reichweite und Kette, ungetestet).
+- **Spiel:** Nahkampf mit weiter Reichweite: langer Schnitt, schmaler weiter Stich, breiter Fächer; Hits 4–6 Doppelschnitt, Durchstoß, Fächersturm ([[Progression & Builds]]). Grundwerte der Schwertklasse (neue Zahlen nur für Reichweite und Kette, ungetestet); **Soll seit 30.11.: eigene Grundwerte** wie jede Klasse. Fehlende Bilder (Stehen, Treffer, Tod, Slide, Hechtsprung) liefert der Nutzer mit Codex.
 - **Platzhalter:** Stehen, Drehen und Treffer sind die Bereitschaftspose; Gehen ist das Laufen; Fallen und Landen sind Teile des Sprungs; Hechtsprung und Slide Teile der Rolle; Tod ist die Hocke des Sprungs. Standhöhe 82–84 px. Künstlerische Abnahme durch den Nutzer; die endgültige Grafik entsteht mit Codex.
 
 ### Neue Charaktermodelle (Nutzeraufträge 28. und 29.11.)
@@ -122,5 +122,5 @@ Abnahme nach [[Qualitätsstandard]]:
 
 ## 4. Offene Entscheidungen
 1. ~~Klassennamen~~: entschieden am 25.11.: Schwertmeister, Arkanistin, Waldläufer (im Spiel umgesetzt).
-2. **Waffenfortschritt:** Die Karten vom 25.11. sind seit 28.11. entfernt. Offen ist das neue System (Idee des Nutzers: je Endboss ein Fund, der den Auto-Hit erweitert).
+2. **Waffenfortschritt:** Die Karten vom 25.11. sind seit 28.11. entfernt. Neues System bestätigt 30.11.: je Endboss ein Fund, der den Auto-Hit erweitert; Einzelheiten offen.
 3. ~~Umhang-Slot / neue Ausrüstungsplätze~~: entfällt am 26.11. abends. Umhänge gehören zur Figur, Rüstung ist unsichtbar ([[Visuelles Leitbild & Animation]] 5.5a).

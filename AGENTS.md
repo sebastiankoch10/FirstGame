@@ -223,6 +223,8 @@ Details: `docs/Systeme/Review-Center.md`. Der Nutzer prüft Inhalte im Spiel (Ha
 ### Grundsätze
 - **Neue Anforderungen in das Bestehende einarbeiten (verbindlich seit 26.11.):**
   - Neue bestätigte Anforderungen gehören in das jeweils maßgebliche vorhandene Dokument (Boss → `Boss-Design.md`, Talente und Ausrüstung → `Progression & Builds.md`, Klassen → `Klassen.md` usw.), nicht in neue Dateien oder zusätzliche Erinnerungen.
+  - **Kollisionen melden (verbindlich seit 30.11.):** Widerspricht eine neue Vorgabe einer älteren Designfestlegung, Philosophie oder Fähigkeit, nennt der Agent die Kollision und lässt den Nutzer entscheiden; danach wird das Ersetzte entfernt bzw. als ersetzt markiert. Nie still nach der alten oder der neuen Fassung arbeiten.
+  - **Projekt aufgeräumt halten (wichtig, Nutzer 30.11.):** Veraltete Berichte, Werkzeuge, Ressourcen und Regeln nicht stehen lassen; was ein Auftrag überholt, im selben Auftrag aufräumen oder als offen melden.
   - Vorher prüfen, ob sie bestehende Regeln **ergänzen, präzisieren oder ersetzen**. Widersprüchliche aktive Vorgaben entfernen; Ersetztes kurz in `DECISIONS.md` vermerken (Historie bleibt nachvollziehbar, wirkt aber nicht mehr als Anweisung). Nicht eindeutig Entschiedenes als „offen“ führen.
   - Keine Prioritätsinflation: Designphilosophie, konkrete Anforderung, technische Entscheidung, aktiver Auftrag, künftige Idee und offene Entscheidung unterscheiden. Die Roadmap ändert sich nur bei einer echten neuen Priorität.
   - Design (Soll), geplant, implementiert und getestet klar trennen; nichts Geplantes als fertig und keinen nicht gelaufenen Test als bestanden ausgeben.

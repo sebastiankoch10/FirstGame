@@ -4,6 +4,10 @@ updated: 2026-11-30
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-11-30 · Claude · Antworten des Nutzers zum Gesamtplan eingearbeitet (nur Doku)
+- Geändert: Leitbild (Kampagne, Spielstände, Lauf-Ende, Klassen), Progression & Builds (Abschnitt „Gesamtplan“ mit vier gemeldeten Kollisionen), Kampf & Begegnungen (kein Auto-Hit im Sprung, Geschosse sichtbarer, Slash-Sprite), Klassen (eigene Grundwerte), Boss-Design (zufällige 3/6/9, ein Boss-Ablauf), Assets & Pipeline (Icons), Roadmap (K7–K11, Reihenfolge, Restfragen), DECISIONS, AGENTS.md (Kollisionen melden, Projekt aufgeräumt halten), Bugs & Ideen.
+- Kein Code geändert; Tests: docs PASS. Kein Push.
+
 ### 2026-11-30 · Claude · Testwerkzeuge aufgeräumt
 - Neu: `tests/tools/test_copy.py` (Eingabe-Ersetzung, Vorspann, `exit_verdict`: 0xC0000005 nach vollständigem Ergebnis = PASS mit Hinweis). Geändert: `qa.py` (Testordner je Suite, `perf`, `TOOL_DIRS`, `KEEP_DIRS`, `HARNESS_SUITE` abgeleitet, `LEGACY` entfernt), `clean_test_artifacts.py` (Regeln aus `qa.py`), alle Runner und `review_e2e.py`, `run_qa_regression.py` (baut außerhalb des Projekts, Bilder beim Lauf statt in `QA/screenshots`), `boss_mc_harness.gml` / `run_boss_mc.py` (Minute 10/20/30, sechs Bosse, vier Klassen), `run_native_mc.py` / `run_boss_mc.py` / `run_cohort.py` ohne die tote Phase `baseline` (Stand 24.11.), `telemetry_injections.py` (Quellen der Waldgegner), `analyze_career.py`.
 - Entfernt: 21 Werkzeuge der alten Codex-Berichte (`QA/tools/finalize_qa.py`, `write_*_report.py`, `audit_visuals.py` …, `tests/tools/finalize_*`, `levels/ambience.py` …; Liste im Commit).

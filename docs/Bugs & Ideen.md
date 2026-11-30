@@ -79,7 +79,6 @@ Nur Notizen, **nichts davon wurde behoben**. Gefunden beim Lesen von Code und Do
   - Partikel der Passiva (Heilfunken, Schutzschimmer, Resonanz, Schwüre, Orbit Shield) sind in keiner Aufnahme geprüft (NOT RUN); der Recorder hat dafür keine Szene.
   → [[Fähigkeiten, VFX & Audio]]
 - **Weltverlauf des Walds, offene Punkte (27.11., nicht ungefragt bearbeiten):**
-  - Fähigkeiten der drei Wald-Bosse folgen der Spielminute (6, 9, 9); Vorschlag 3, 6, 9 nach Begegnung. Entscheidung des Nutzers.
   - Sumpf und Aschenfrost haben weiter sechs Hauptbosse im Fünf-Minuten-Takt und kein Level-Ende.
   - Kein Spieltest in Echtzeit (Minute 25 bis 30); Tempo des Tals (170 s), Dornenschaden (6 %) und Frontgeschwindigkeit sind ungetestete Designwerte.
   - Bosse im Hof: Jeder Boss wurde nur gestartet, nicht gegen die Hofmauern ausgekämpft. Feldweite Muster (kontrahierende Ringe, Windstoß) können den Spieler an den Rand drücken.

@@ -51,13 +51,17 @@ Das langfristige Ziel (Auftrag 25.11.):
   - ~~Manuelles Zielen ist weiterhin nicht vorgesehen.~~ **Ersetzt am 28.11. (Nutzerentscheidung):** Die Klassenwaffe (Auto-Hit) greift weiter automatisch an. ~~Die drei aktiven Fähigkeiten löst der Spieler per Taste aus~~ **Nach dem ersten Spieltest am selben Tag zurückgenommen (Nutzerentscheidung):** Auch die drei aktiven Fähigkeiten lösen automatisch aus, kein Tastendruck; Ziel ist der nächste Gegner ([[Progression & Builds]], Abschnitt „Elementarsystem“).
 
 ### Kampagne und Laufkurve (Nutzerauftrag 29.11.2026)
-- **Kampagnenziel:** drei Akte mit je drei Leveln. Der Wald ist der Testfall; Systeme (Leveldefinition, Weltverlauf, Gegnerdruck je Begegnung) nehmen weitere Level und Akte als Daten auf.
+- **Kampagnenziel:** drei Akte mit je drei Leveln zu 30 Minuten (bestätigt 30.11.). Passt die Kurve, können später Akt 4 und 5 folgen. Der Wald ist der Testfall; Systeme (Leveldefinition, Weltverlauf, Gegnerdruck je Begegnung) nehmen weitere Level und Akte als Daten auf.
 - **Laufkurve:** Ein Run beginnt kontrolliert und spielbar. Gegnerdruck, Fähigkeiten und Effektumfang wachsen stetig und gehen gegen Ende deutlich ins Extreme. Die ersten Minuten sind nicht überladen.
 - **Kampagne als Spielstand (Nutzerentscheidung 30.11.2026, geplant, nicht umgesetzt):**
   - Jedes der neun Level ist ein eigener Lauf von 30 Minuten. Das nächste Level wird frei, wenn der Endboss des Levels besiegt ist.
   - Die Schwierigkeit wächst je Level. Talente und Ausrüstung bleiben dauerhaft und wachsen über die drei Akte mit.
   - **Rückkehr in ein früheres Level:** Mit der Stärke von etwa Level 3 sind die Gegner von Level 1 spürbar leichter, aber nicht geschenkt. Bossattacken muss man weiter ausweichen; Wegtanken geht nicht. In die andere Richtung gilt dasselbe: Ein zu frühes Level ist spürbar zu schwer.
-  - **Große Stärkesprünge** kommen aus den Auto-Hit-Stufen der großen Talentknoten, nicht aus kleinen Werten. Dafür kommen je Akt weitere große Knoten dazu ([[Progression & Builds]]).
+  - **Große Stärkesprünge** kommen aus den Auto-Hit-Stufen der großen Talentknoten, nicht aus kleinen Werten. Dafür kommen je Akt weitere große Knoten dazu ([[Progression & Builds]]). **Kollision (30.11. abends, Entscheidung offen):** Auto-Hits sollen nur noch 30–40 % des Schadens machen, den Großteil die Zauber ([[Progression & Builds]], „Gesamtplan“).
+  - **Roguelike-Gefühl (30.11. abends):** Jeder Lauf soll sich durch zufällige Angebote neu anfühlen. Einige Versuche je Level sind gewollt, langweilig darf es nicht werden.
+  - **Spielstände (30.11. abends):** automatisches Speichern ohne Speichern-Knopf, auch Alt+F4 verliert nichts; mehrere Spielstände (1, 2, 3).
+  - **Lauf-Ende:** Sieg, Tod und Abbruch zählen gleich: Alle gesammelten Elementarpartikel werden am Ende gutgeschrieben, nichts ist umsonst. Talente verteilt man zwischen den Läufen ([[Progression & Builds]]).
+  - **Klassen:** Alle Klassen kommen etwa gleich schnell durch; einzelne Level oder Bosse dürfen eine Klasse bevorzugen.
   - Maßstab ist das Spielgefühl des Walds vom 30.11. (Nutzer: „fühlt sich gut an“). Es wird auf die übrigen Level übertragen; die Zahlen dafür entstehen aus Simulationen ganzer Spielstände, nicht aus Schätzungen ([[Tests & QA]]).
 - **Drei aktive Zauberplätze:** Jeder aktive Zauber ist auf hohen Stufen mächtig. Der Schwerpunkt der höchsten Stufen ist Flächenabdeckung gegen viele schwache Gegner, nicht Bossschaden ([[Progression & Builds]]).
 
