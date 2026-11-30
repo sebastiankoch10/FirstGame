@@ -1,0 +1,40 @@
+---
+tags: [system, ui, progression, speichern]
+updated: 2026-11-30
+---
+# Spielstände & Titelmenü
+
+## Zweck
+Drei Spielstände mit automatischem Speichern, die Erfahrung des Spielstands (Kontostufe, ein Talentpunkt je Stufe), der Abschluss eines Laufs mit Gutschrift und das Titelmenü im Stil der Spielmenüs samt Ladebildschirm. Seit 30.11. (Nutzerentscheidungen, Soll in [[Progression & Builds]] „Gesamtplan“ und [[Leitbild]] „Kampagne als Spielstand“).
+
+## Wichtige Dateien
+- `scripts/savegame/savegame.gml`:
+  - Regeln: `savegame_config` (Erfahrung je Kontostufe: 1500 + 400 je weitere Stufe, Speichertakt 20 s; erste Werte), `SAVE_SLOTS` 3.
+  - Zustand `global.save` (`savegame_state`): Platz, Erfahrung, Läufe, Spielzeit, Testpunkte (`bonus`), übernommene Altpunkte (`legacy`), offener Lauf.
+  - Dateien je Platz im Speicherordner des Spiels: `firstgame_slot<N>.ini` (Konto), `firstgame_slot<N>_talents.ini`, `firstgame_slot<N>_elements.ini` (`savegame_file`, `savegame_talent_file`, `savegame_element_file`).
+  - Stufe und Punkte: `savegame_level_total`, `savegame_level_of`, `savegame_progress`, `savegame_points_total`.
+  - Laden und Wechseln: `savegame_select` (leerer Platz = neues Spiel), `savegame_peek` (Anzeige im Titel), `savegame_delete` (nur aus dem Titel nach Bestätigung), `savegame_adopt_old` (die Stände von vor den Plätzen werden einmalig Platz 1; die Originaldateien bleiben liegen).
+  - Im Lauf: `savegame_xp_add` (aus `ObjectElementParticle` beim Aufsammeln), `savegame_step` (schreibt alle 20 s, wenn sich etwas geändert hat; aus `ObjectController` Step).
+  - Lauf-Ende: `savegame_run_begin` (aus `reset_round`), `savegame_run_end(reason)` (Tod, Sieg, Abbruch ins Titelmenü, Neustart, Fenster zu), `savegame_flush` (Game-End-Ereignis `ObjectController/Other_3`). Ein Reset ohne Spielzeit und ohne Erfahrung zählt nicht als Lauf.
+  - Abschlussbild: `run_end_step`, `run_end_draw` (Karte über dem Game-Over-Menü: Partikel fliegen in die Kristalle, Erfahrungsleiste, gewonnene Talentpunkte; Klick überspringt). Platzhalter-Optik.
+  - Testhilfe: `savegame_bonus` (Testpunkte geben oder zurücknehmen, Titel-Talentbildschirm).
+- `scripts/title_menu/title_menu.gml` (läuft in `ObjectMainMenu`, Step und Draw rufen nur `title_step` / `title_draw`):
+  - Modi über `menu_mode`: `splash` (Ladebildschirm, entpackt die Texturseiten zügig, mindestens 1,2 s), `slots`, `main`, `characters`, `levels`, `talents`, `settings`; Testmodus und Review-Center behalten ihre Bildschirme.
+  - `title_start_mode` (Splash einmal je Programmstart im echten Spiel), `title_main_index` (Eintrag über den Anfang seiner Beschriftung finden), `title_note` (kurze Meldung, z. B. „Lauf gutgeschrieben“).
+  - Talente im Titel: `title_talents_open/class/close/step/draw` nutzen `talent_map_step` / `talent_map_draw` aus `scripts/talent_v3`; Reiter je Klasse, Testpunkte-Knöpfe nur in Entwicklungs-Builds.
+- Talente ([[Talente]]): `talent_account_sync` (freie Punkte = Punkte des Kontos − Ausgegebenes der Klasse), `talent_edit_allowed` (im Lauf nur Übersicht; Testmodus, Review und `global.talent_edit_override` dürfen), `talent_on_level` / `talent_on_boss_defeated` geben nur noch im Altmodus Punkte.
+- Hauptliste: `menu_labels("main")` und `menu_activate` in `scripts/gameplay` (Eintrag 0 „Spielen“, die übrigen über die Beschriftung).
+
+## Verhalten
+- **Automatisch gespeichert** wird bei jeder Talentänderung, alle 20 s im Lauf und am Ende jedes Laufs. Alt+F4 oder Fenster zu: Der laufende Lauf zählt wie ein Tod, verloren gehen höchstens die letzten Sekunden bei einem Absturz.
+- **Konto:** Die Erfahrung gilt für alle Klassen; jede Klasse gibt die Punkte in ihrem eigenen Baum aus.
+- **Testkopien, Testmodus, Review:** kein Lesen oder Schreiben von Dateien. Umbenannte Testkopien beginnen jeden Lauf mit leerem Konto im Speicher (reproduzierbar); Testmodus und Review lassen das Konto unberührt.
+
+## Abhängigkeiten
+[[Talente]] · [[Elemente]] · [[UI, HUD & Menüs]] · [[Spielablauf & Zustände]] · [[Tests & QA]]
+
+## Bekannte Probleme
+- Alle Zahlen sind erste, ungetestete Werte; das Tempo der Kontostufen gehört zum Balancing (K4).
+- Abschlussbild und Titelmenü sind aus den Menübausteinen gezeichnet, ohne eigene Grafik; der Ladebildschirm zeigt nur den Namen.
+- Ausrüstung liegt noch nicht im Spielstand (K9); die Kampagne (Freischaltung der Level) folgt mit K2.
+- Im echten Spiel nicht gesichtet: geprüft über die Suiten `feature` und `level` (Bildschirmfotos der Titelbildschirme) in Testkopien, die keine Dateien schreiben. Das Schreiben und Laden der Dateien des echten Spiels ist damit nicht ausgeführt worden.

@@ -7,9 +7,8 @@ function talent_config() {
         level_interval:2,      // ... half as many since 28.11., so the pace of talent points per minute stays the same)
         boss_points:1,         // per defeated main boss (minibosses: miniboss_points)
         miniboss_points:0,
-        persistent:true,       // true (user decision 25.11.2026): ranks/points persist per class between runs in save_file.
-                               // Only in the real game (project "FirstGame"); renamed test/simulation builds stay per run.
-        save_file:"firstgame_talents.ini"
+        persistent:true        // true (user decision 25.11.2026): ranks persist per class between runs, in the file of the
+                               // save game (scripts/savegame). Only in the real game; renamed test/simulation builds stay per run.
     };
     return cfg;
 }
@@ -182,6 +181,22 @@ function talent_persistent() {
 /// talent_ranks = effective ranks (meta + run); talent_ranks_meta = the permanent part that is saved.
 function talent_rank_meta(_id) {return variable_global_exists("talent_ranks_meta") && variable_struct_exists(global.talent_ranks_meta,_id) ? global.talent_ranks_meta[$ _id] : 0;}
 /// Respec: all spent points of the current class (general + class tree) come back, ranks reset.
+/// Talents are spent between runs in the title menu (user 30.11.2026); in a run the talent tab is an overview. Test
+/// mode and review scenarios set their builds up inside the run, the legacy suites know no title; tests that drive the
+/// tab in a run set global.talent_edit_override.
+function talent_edit_allowed() {
+    if(variable_global_exists("talent_edit_override") && global.talent_edit_override)return true;
+    if(dev_session_active() || spell_legacy())return true;
+    return !(variable_global_exists("round_active") && global.round_active);
+}
+/// Points of the account for the class in play (since 30.11.2026): one per account level (scripts/savegame) minus what
+/// this class has spent. Points granted inside a session (tests, test helpers) stay on top.
+function talent_account_sync() {
+    if(spell_legacy() || dev_session_active() || !variable_global_exists("talent_points"))return;
+    var extra=max(0,global.talent_points-global.talent_points_meta);
+    global.talent_points_meta=max(0,savegame_points_total()-global.talent_spent_meta);
+    global.talent_points=global.talent_points_meta+extra;
+}
 function talent_respec() {
     if(global.talent_spent<=0)return false;
     global.talent_points+=global.talent_spent;global.talent_points_meta+=global.talent_spent_meta;
@@ -197,6 +212,7 @@ function talent_reset_run() {
     global.talent_menu_active=false;global.talent_hover="";global.talent_mouse_armed=false;global.talent_flash=0;
     global.talent_tab=0;
     if(talent_persistent())talent_load();
+    talent_account_sync();
     talent_rebuild_cache();
     // One hint per session so the new character screen is discoverable.
     if(!variable_global_exists("talent_hint_shown")){global.talent_hint_shown=true;global.toasts=[];feedback_toast_add("Neu: Talente und Ausruestung - Taste [T] oeffnet den Charakter",make_color_rgb(242,206,120));}
@@ -259,12 +275,16 @@ function talent_grant(_amount,_reason="",_meta=false) {
     if(_reason!="")feedback_toast_add("+"+string(_amount)+" Talentpunkt"+(_amount>1 ? "e" : "")+(_meta && talent_persistent() ? " dauerhaft" : "")+" ("+_reason+") - [T]",make_color_rgb(242,206,120));
     if(talent_persistent())talent_save();
 }
+/// Since 30.11.2026 a run gives no talent points: they come from the account level (scripts/savegame). Only the legacy
+/// suites keep the points of run levels and main bosses.
 function talent_on_level(_level) {
+    if(!spell_legacy())return;
     var cfg=talent_config();
     var first=spell_legacy() ? 4 : cfg.first_point_level,every=spell_legacy() ? 4 : cfg.level_interval; // legacy suites keep the old pace
     if(_level>=first && (_level-first) mod every==0)talent_grant(1,"Stufe "+string(_level));
 }
 function talent_on_boss_defeated(_main) {
+    if(!spell_legacy())return;
     var cfg=talent_config();
     talent_grant(_main ? cfg.boss_points : cfg.miniboss_points,_main ? "Hauptboss" : "Miniboss",_main);
 }
@@ -284,7 +304,7 @@ function talent_stat(_key) {
 }
 function talent_save() {
     var cfg=talent_config(),cls=talent_class_key();
-    ini_open(cfg.save_file);
+    ini_open(savegame_talent_file());
     // Only the permanent (main boss) pool is saved; keys are prefixed so older files are not misread.
     ini_write_real(cls,"meta_points",global.talent_points_meta);ini_write_real(cls,"meta_spent",global.talent_spent_meta);
     var defs=talent_definitions();
@@ -293,9 +313,10 @@ function talent_save() {
 }
 function talent_load() {
     var cfg=talent_config(),cls=talent_class_key();
-    ini_open(cfg.save_file);
-    global.talent_points_meta=ini_read_real(cls,"meta_points",0);global.talent_spent_meta=ini_read_real(cls,"meta_spent",0);
-    global.talent_points=global.talent_points_meta;global.talent_spent=global.talent_spent_meta;
+    ini_open(savegame_talent_file());
+    // the free points follow from the account level (talent_account_sync); the file holds what the class has spent
+    global.talent_spent_meta=ini_read_real(cls,"meta_spent",0);global.talent_points_meta=0;
+    global.talent_points=0;global.talent_spent=global.talent_spent_meta;
     var defs=talent_definitions();
     for(var i=0;i<array_length(defs);i++)if(talent_applies(defs[i])){var r=clamp(ini_read_real(cls,"m_"+defs[i].id,0),0,defs[i].max);if(r>0){global.talent_ranks[$ defs[i].id]=r;global.talent_ranks_meta[$ defs[i].id]=r;}}
     ini_close();
@@ -398,7 +419,7 @@ function talent_bot_invest() {
 }
 /// HUD hint while talent points are unspent.
 function talent_hud_draw() {
-    if(!variable_global_exists("talent_points") || global.talent_points<=0)return;
+    if(!variable_global_exists("talent_points") || global.talent_points<=0 || !talent_edit_allowed())return; // in a run talents cannot be spent
     var gh=display_get_gui_height(),pulse=.55+.45*sin(current_time/180);
     draw_set_halign(fa_left);draw_set_valign(fa_top);
     draw_set_color(merge_color(make_color_rgb(242,206,120),c_white,pulse*.3+(global.talent_flash>0 ? .3 : 0)));

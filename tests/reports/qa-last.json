@@ -1,15 +1,35 @@
 {
- "date": "2026-11-30 19:56",
- "commit": "d9e9d4f7",
+ "date": "2026-11-30 20:59",
+ "commit": "6265b543",
  "tier": 3,
  "dirty": true,
  "results": [
   {
+   "suite": "docs",
+   "status": "PASS",
+   "seconds": 24,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-docs.log"
+  },
+  {
    "suite": "regression",
    "status": "PASS",
-   "seconds": 134,
+   "seconds": 181,
    "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-regression.log",
    "checks": 820.0
+  },
+  {
+   "suite": "feature",
+   "status": "PASS",
+   "seconds": 152,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-feature.log",
+   "checks": 932.0
+  },
+  {
+   "suite": "level",
+   "status": "PASS",
+   "seconds": 170,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-level.log",
+   "checks": 43.0
   }
  ]
 }

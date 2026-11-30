@@ -1,9 +1,44 @@
 {
-  "scope": "Current production functions and input-injected actual Player/Controller Steps in isolated native runner. Targeted regressions and short rendered150-enemy stress fixture; not full runs or human playtests.",
-  "passed": true,
-  "checks": 820.0,
   "failures": [],
   "metrics": {
+    "behemoth_abilities": [
+      {
+        "damage": 50.39999999999418,
+        "ability": 1.0
+      },
+      {
+        "damage": 22.39999999999418,
+        "ability": 2.0
+      },
+      {
+        "damage": 47.60000000000582,
+        "ability": 3.0
+      },
+      {
+        "damage": 75.60000000000582,
+        "ability": 4.0
+      },
+      {
+        "damage": 95.19999999999709,
+        "ability": 5.0
+      },
+      {
+        "damage": 19.60000000000582,
+        "ability": 6.0
+      },
+      {
+        "damage": 50.39999999999418,
+        "ability": 7.0
+      },
+      {
+        "damage": 78.39999999999418,
+        "ability": 8.0
+      },
+      {
+        "damage": 84.0,
+        "ability": 9.0
+      }
+    ],
     "sword_combo": [
       11.0,
       13.0,
@@ -219,6 +254,71 @@
         }
       }
     ],
+    "formations": [
+      {
+        "formation": "eight",
+        "combined_distance": 757.7808609008789
+      },
+      {
+        "formation": "circle",
+        "combined_distance": 176.68341445922852
+      },
+      {
+        "formation": "cross",
+        "combined_distance": 239.20619201660156
+      },
+      {
+        "formation": "dive",
+        "combined_distance": 635.6473693847656
+      },
+      {
+        "formation": "split",
+        "combined_distance": 183.1438217163086
+      },
+      {
+        "formation": "follow",
+        "combined_distance": 187.37813568115234
+      }
+    ],
+    "performance": {
+      "max_frame_ms": 21.56,
+      "measurement": "Native get_timer frames with150 AI enemies, heavy rain and boss acid. Short sample; PNG export outside measurement.",
+      "enemies": 150.0,
+      "frames": 60.0,
+      "mean_frame_ms": 16.66401666666667
+    },
+    "random_selection": [
+      "twins",
+      "storm_warden",
+      "storm_warden",
+      "storm_warden",
+      "behemoth",
+      "storm_warden",
+      "twins",
+      "behemoth",
+      "storm_warden",
+      "storm_warden",
+      "twins",
+      "behemoth",
+      "twins",
+      "storm_warden",
+      "storm_warden",
+      "behemoth",
+      "behemoth",
+      "twins",
+      "storm_warden",
+      "behemoth",
+      "twins",
+      "storm_warden",
+      "storm_warden",
+      "storm_warden",
+      "twins",
+      "behemoth",
+      "storm_warden",
+      "storm_warden",
+      "storm_warden",
+      "behemoth"
+    ],
     "twins_abilities": [
       {
         "damage": 39.19999999999709,
@@ -256,113 +356,13 @@
         "damage": 112.0,
         "ability": 9.0
       }
-    ],
-    "behemoth_abilities": [
-      {
-        "damage": 50.39999999999418,
-        "ability": 1.0
-      },
-      {
-        "damage": 22.39999999999418,
-        "ability": 2.0
-      },
-      {
-        "damage": 47.60000000000582,
-        "ability": 3.0
-      },
-      {
-        "damage": 75.60000000000582,
-        "ability": 4.0
-      },
-      {
-        "damage": 95.19999999999709,
-        "ability": 5.0
-      },
-      {
-        "damage": 19.60000000000582,
-        "ability": 6.0
-      },
-      {
-        "damage": 50.39999999999418,
-        "ability": 7.0
-      },
-      {
-        "damage": 78.39999999999418,
-        "ability": 8.0
-      },
-      {
-        "damage": 84.0,
-        "ability": 9.0
-      }
-    ],
-    "formations": [
-      {
-        "formation": "eight",
-        "combined_distance": 757.7808609008789
-      },
-      {
-        "formation": "circle",
-        "combined_distance": 176.68341445922852
-      },
-      {
-        "formation": "cross",
-        "combined_distance": 239.20619201660156
-      },
-      {
-        "formation": "dive",
-        "combined_distance": 635.6473693847656
-      },
-      {
-        "formation": "split",
-        "combined_distance": 183.1438217163086
-      },
-      {
-        "formation": "follow",
-        "combined_distance": 187.37813568115234
-      }
-    ],
-    "performance": {
-      "measurement": "Native get_timer frames with150 AI enemies, heavy rain and boss acid. Short sample; PNG export outside measurement.",
-      "frames": 60.0,
-      "enemies": 150.0,
-      "mean_frame_ms": 17.35276666666667,
-      "max_frame_ms": 48.924
-    },
-    "random_selection": [
-      "twins",
-      "storm_warden",
-      "storm_warden",
-      "storm_warden",
-      "behemoth",
-      "storm_warden",
-      "twins",
-      "behemoth",
-      "storm_warden",
-      "storm_warden",
-      "twins",
-      "behemoth",
-      "twins",
-      "storm_warden",
-      "storm_warden",
-      "behemoth",
-      "behemoth",
-      "twins",
-      "storm_warden",
-      "behemoth",
-      "twins",
-      "storm_warden",
-      "storm_warden",
-      "storm_warden",
-      "twins",
-      "behemoth",
-      "storm_warden",
-      "storm_warden",
-      "storm_warden",
-      "behemoth"
     ]
   },
+  "scope": "Current production functions and input-injected actual Player/Controller Steps in isolated native runner. Targeted regressions and short rendered150-enemy stress fixture; not full runs or human playtests.",
+  "passed": true,
+  "checks": 820.0,
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\regression\\20261130-195443",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\regression\\20261130-205121",
   "screenshots": [
     "qacapture-crowd150-heavy-rain.png",
     "qacapture-hud-full-build-1280.png",

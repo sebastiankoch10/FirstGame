@@ -57,7 +57,7 @@ function pause_tabs_draw() {
         var r=pause_tab_rect(i);
         mv3_button(r.x,r.y,r.w,r.h,names[i],i==tab ? 2 : (mv3_hover(r.x,r.y,r.w,r.h) ? 1 : 0),1);
         // unspent talent points: a small pulsing mark on the talent tab
-        if(i==PAUSE_TAB_TALENTS && variable_global_exists("talent_points") && global.talent_points>0){draw_set_color(merge_color(mv3_col("gold_light"),c_white,.3+.3*sin(current_time/160)));draw_circle(r.x+r.w-12,r.y+9,4,false);}
+        if(i==PAUSE_TAB_TALENTS && variable_global_exists("talent_points") && global.talent_points>0 && talent_edit_allowed()){draw_set_color(merge_color(mv3_col("gold_light"),c_white,.3+.3*sin(current_time/160)));draw_circle(r.x+r.w-12,r.y+9,4,false);}
     }
     switch(tab) {
         case PAUSE_TAB_STATUS:mv3_status_draw(L);break;

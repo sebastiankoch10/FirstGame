@@ -5,7 +5,7 @@ updated: 2026-11-29
 # Weltkarte & Laufziele
 
 ## Zweck
-Fundorte je Run (Truhen, Ruinen, Elitewächter), Nebel der Karte, optionale Ziele mit Talentpunkt als Belohnung, Laufstatistik und die Weltkarte auf Tab (seit 29.11., Menü von Codex). Soll und Platzhalterwerte: [[Progression & Builds]], Abschnitt „Große Knoten, Auto-Hits 1–6, Fundorte und Ziele“.
+Fundorte je Run (Truhen, Ruinen, Elitewächter), Nebel der Karte, optionale Ziele mit Erfahrung des Spielstands als Belohnung (seit 30.11., vorher ein Talentpunkt), Laufstatistik und die Weltkarte auf Tab (seit 29.11., Menü von Codex). Soll und Platzhalterwerte: [[Progression & Builds]], Abschnitt „Große Knoten, Auto-Hits 1–6, Fundorte und Ziele“.
 
 ## Wichtige Dateien
 - `scripts/run_progress/run_progress.gml`:

@@ -19,7 +19,6 @@ function element_definitions() {
 }
 function element_config() {
     static cfg={
-        save_file:"firstgame_elements.ini",
         save_interval:20,        // seconds between two saves while particles keep coming in
         dev_stock:5000,          // test mode and review scenarios start with this much of every ready element (never saved)
         boss_big:{mini:10,main:24},   // large particles a defeated boss scatters
@@ -50,7 +49,7 @@ function element_state() {
 function element_persistent() {return talent_persistent();}
 function element_write(_s) {
     var d=element_definitions();
-    ini_open(element_config().save_file);
+    ini_open(savegame_element_file());
     for(var i=0;i<ELEMENT_COUNT;i++){ini_write_real("stock",d[i].id,_s.total[i]);ini_write_real("seen",d[i].id,_s.seen[i] ? 1 : 0);}
     var keys=variable_struct_get_names(_s.owned);
     for(var k=0;k<array_length(keys);k++)ini_write_real("owned",keys[k],1);
@@ -76,7 +75,7 @@ function element_load() {
     s.owned={};s.active={};s.dirty=false;s.loaded=mode;
     if(mode=="dev"){for(var i=0;i<ELEMENT_COUNT;i++)if(d[i].ready){s.total[i]=element_config().dev_stock;s.seen[i]=true;}return false;}
     if(mode=="none")return false;
-    ini_open(element_config().save_file);
+    ini_open(savegame_element_file());
     for(var i=0;i<ELEMENT_COUNT;i++){s.total[i]=max(0,ini_read_real("stock",d[i].id,0));s.seen[i]=ini_read_real("seen",d[i].id,0)>0 || s.total[i]>0;}
     var nodes=talent_big_definitions();
     for(var n=0;n<array_length(nodes);n++) {

@@ -2,11 +2,11 @@
 function gp_key_down(_key) {return global.lv_hold_key==_key;}
 function gp_key_pressed(_key) {return global.lv_press_key==_key;}
 function gp_mouse_down(_button) {return false;}
-function gp_mouse_pressed(_button) {return false;}
+function gp_mouse_pressed(_button) {return variable_global_exists("lv_mouse_press") && global.lv_mouse_press==_button;}
 function gp_mouse_x() {return instance_exists(ObjectPlayer) ? ObjectPlayer.x+200 : 0;}
 function gp_mouse_y() {return instance_exists(ObjectPlayer) ? ObjectPlayer.y : 0;}
-function gp_gui_x(_device) {return -100;}
-function gp_gui_y(_device) {return -100;}
+function gp_gui_x(_device) {return variable_global_exists("lv_gx") ? global.lv_gx : -100;}
+function gp_gui_y(_device) {return variable_global_exists("lv_gy") ? global.lv_gy : -100;}
 function lv_check(_ok,_msg) {
     global.lv_checks++;
     if(!_ok){global.lv_failed=true;array_push(global.lv_failures,"L"+string(global.lv_level)+" "+_msg);show_debug_message("LEVEL FAIL L"+string(global.lv_level)+" "+_msg);}
@@ -29,7 +29,7 @@ function lv_init() {
 /// Main menu: drive the real menu functions (Neues Spiel -> Klasse -> Level).
 function lv_menu_tick() {
     lv_init();
-    global.lv_press_key=-1;global.lv_hold_key=-1;
+    global.lv_press_key=-1;global.lv_hold_key=-1;global.lv_mouse_press=-1;
     if(global.lv_done) {
         show_debug_message("LEVEL_RESULT "+json_stringify({passed:!global.lv_failed,checks:global.lv_checks,failures:global.lv_failures,metrics:global.lv_metrics}));
         game_end();return;
@@ -40,11 +40,28 @@ function lv_menu_tick() {
         global.lv_level++;global.lv_stage=0;
         if(global.lv_level>=level_count()){global.lv_done=true;return;}
     }
-    if(global.lv_stage==10) {global.lv_menu_wait--;if(global.lv_menu_wait>0)return;global.lv_stage=0;global.lv_menu_done=true;}
+    // Title screens (30.11.2026): each one is shown for a few frames and captured; the talent screen also takes a click.
+    var screens=["splash","slots","main","characters","talents","levels"];
+    if(!variable_global_exists("lv_menu_k"))global.lv_menu_k=0;
+    if(global.lv_stage==10) {
+        global.lv_menu_wait--;
+        if(screens[global.lv_menu_k]=="talents") {
+            if(global.lv_menu_wait==5){var tp=talent_node_pos(talent_menu_layout(),talent_find("g_scav"));global.lv_gx=tp.x;global.lv_gy=tp.y;global.lv_talent_rank=talent_rank("g_scav");talent_grant(1);}
+            if(global.lv_menu_wait==4)global.lv_mouse_press=mb_left;
+            if(global.lv_menu_wait==2){lv_check(talent_edit_allowed() && talent_rank("g_scav")==global.lv_talent_rank+1,"title talent screen: a click on an orb learns the talent");global.lv_gx=-100;global.lv_gy=-100;}
+        }
+        if(global.lv_menu_wait>0)return;
+        global.lv_stage=0;
+        if(global.lv_menu_k<array_length(screens)-1){global.lv_menu_k++;}else {global.lv_menu_k=0;global.lv_menu_done=true;}
+    }
     if(global.lv_stage!=0)return;
     if(!variable_global_exists("lv_menu_done") || !global.lv_menu_done) {
-        // Show the real level select for this entry for a few frames and capture the GUI.
-        menu_mode="levels";menu_index=global.lv_level;global.lv_menu_shot="menu-levels-"+string(global.lv_level);global.lv_menu_wait=4;global.lv_stage=10;return;
+        var scr=screens[global.lv_menu_k];
+        if(scr=="talents"){global.selected_character="Sword";title_talents_open();lv_check(menu_mode=="talents","the title opens the talent screen");}
+        else {menu_mode=scr;menu_index=scr=="levels" ? global.lv_level : 0;if(scr=="splash")title_state().splash=.9;} // the splash fades in: capture it fully shown
+        if(scr=="main")lv_check(menu_labels("main")[0]=="Spielen" && title_main_index("Talente")==1 && title_main_index("Beenden")>title_main_index("Spielstand wechseln"),"main list: play, talents, settings, save games, quit");
+        if(scr=="slots")lv_check(SAVE_SLOTS==3 && !savegame_peek(2).exists,"three save games, an unused one is empty");
+        global.lv_menu_shot=scr=="levels" ? "menu-levels-"+string(global.lv_level) : "menu-"+scr;global.lv_menu_wait=scr=="talents" ? 7 : (scr=="splash" ? 40 : 4);global.lv_stage=10;return;
     }
     global.lv_menu_done=false;
     lv_check(array_length(menu_labels("levels"))==1 && level_count()==1,"level select lists the forest only (swamp and ash-frost ruins are out of the game since 29.11.)");

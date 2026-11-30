@@ -346,7 +346,7 @@ function review_center_rows() {
 function review_center_geometry() {var gw=display_get_gui_width(),gh=display_get_gui_height();return {lx:24,ly:118,lw:gw*.52,lh:gh-118-54,row:34,dx:gw*.52+40,dy:118,dw:gw-(gw*.52+40)-24,dh:gh-118-54};}
 function review_center_step() {
     var ui=global.review_ui,G=review_center_geometry(),rows=review_center_rows(),n=array_length(rows),vis=floor(G.lh/G.row);
-    if(keyboard_check_pressed(vk_escape)){fg_sfx("ui_back");menu_mode="main";menu_index=4;return;}
+    if(keyboard_check_pressed(vk_escape)){fg_sfx("ui_back");menu_mode="main";menu_index=title_main_index("Review-Center");return;}
     if(keyboard_check_pressed(vk_tab)){ui.filter=(ui.filter+1) mod 4;ui.sel=0;ui.scroll=0;fg_sfx("ui_click");rows=review_center_rows();n=array_length(rows);}
     var mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0);
     for(var t=0;t<4;t++)if(mouse_check_button_pressed(mb_left) && point_in_rectangle(mx,my,G.lx+t*150,G.ly-38,G.lx+t*150+140,G.ly-8)){ui.filter=t;ui.sel=0;ui.scroll=0;fg_sfx("ui_click");return;}

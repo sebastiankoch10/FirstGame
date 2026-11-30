@@ -9,7 +9,7 @@
 function run_progress_config() {
     static c={reveal:520,discover:380,margin:320,start_gap:700,gap:600,chests:2,ruins:1,guards:1,
         ruin_radius:95,ruin_seconds:1.5,ruin_particles:8,guard_escorts:3,guard_hp_mult:5,
-        goals:2,goal_points:1,kill_goal:400,particle_goal:300};
+        goals:2,goal_xp:600,kill_goal:400,particle_goal:300}; // goal_xp: experience of the account for a goal (a run gives no talent points since 30.11.2026)
     return c;
 }
 /// Off in test builds (the suites keep their fixed worlds), in boss tests, free scenes and review scenarios;
@@ -139,7 +139,7 @@ function run_progress_step(_dt) {
     for(var g=0;g<array_length(p.goals);g++) {
         var goal=p.goals[g];if(goal.done)continue;
         goal.progress=min(goal.target,run_progress_goal_value(goal.id));
-        if(goal.progress>=goal.target){goal.done=true;talent_grant(c.goal_points,"",false);feedback_toast_add("Ziel erfuellt: "+goal.text+" (+"+string(c.goal_points)+" Talentpunkt)",make_color_rgb(150,226,150));fg_sfx("level_up");}
+        if(goal.progress>=goal.target){goal.done=true;savegame_xp_add(c.goal_xp);feedback_toast_add("Ziel erfuellt: "+goal.text+" (+"+string(c.goal_xp)+" Erfahrung)",make_color_rgb(150,226,150));fg_sfx("level_up");}
     }
 }
 /// Elite guard: a strong elite with escorts from the level's own enemy pool.

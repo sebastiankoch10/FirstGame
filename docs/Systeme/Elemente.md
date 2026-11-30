@@ -1,6 +1,6 @@
 ---
 tags: [system, elemente, progression]
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 # Elemente
 
@@ -29,7 +29,7 @@ Elementarpartikel ersetzen seit 28.11. die Münzen: Ein Partikel gibt beim Aufsa
 ## Regeln
 - **Ein Pickup, zwei Wirkungen:** Erfahrung wie die Münze (XP-Kurve unverändert) plus Elementarbestand. Ein normaler Gegner hinterlässt genau einen Partikel im Wert 1.
 - **Bosse:** Miniboss 10 große Partikel im Wert 6, Hauptboss 24 im Wert 10, ohne zusätzliche Erfahrung (die Bossbelohnung bleibt, wie sie war). Elemente nach Boss: Drache Feuer, Zwillingshexen Feuer und Eis, Runenwächter Blitz, sonst die Elemente des Levels.
-- **Dauerhaft:** Bestand, entdeckte Elemente, erworbene und aktive Versionen stehen in `firstgame_elements.ini` ([[Speichern & Einstellungen]]); gespeichert wird beim Kauf, beim Wechsel, bei Spielende und sonst alle 20 s, solange Partikel hereinkommen.
+- **Dauerhaft:** Bestand, entdeckte Elemente, erworbene und aktive Versionen stehen in der Elementdatei des Spielstands, `firstgame_slot<N>_elements.ini` ([[Spielstände & Titelmenü]]); gespeichert wird beim Kauf, beim Wechsel, bei Spielende und sonst alle 20 s, solange Partikel hereinkommen.
 - **Einziger Verwendungszweck des Bestands** sind die Versionen der großen Talentknoten (je Klasse zwei, [[Talente]]); Zauber nehmen keine Elemente an (Nutzerentscheidung 29.11.). Jeder eingesammelte Partikel zählt außerdem für die Laufstatistik (`run_totals().particles`, [[Weltkarte & Laufziele]]).
 - **Testmodus und Review:** lesen und schreiben den echten Stand nie; sie starten mit 5.000 Partikeln je verfügbarem Element, damit sich alle Versionen ausprobieren lassen.
   - `element_load` kennt drei Sitzungsarten (`loaded`: `save` echtes Spiel, `dev` Testmodus und Review, `none` umbenannte Test- und Simulationsbuilds). Beim Wechsel der Art wird der Zustand neu aufgebaut; `element_save` schreibt nur einen Zustand, der aus der Datei geladen wurde. So gelangt der Testbestand nie in den echten Stand (geprüft in der Feature-Suite).

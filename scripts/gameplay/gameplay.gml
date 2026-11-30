@@ -164,7 +164,7 @@ function player_receive_damage(_pl,_amount,_height="ground") {
     fg_sfx("player_hit");
     _pl.hud_damage_hold=0.25; _pl.hud_hit_flash=0.2;
     // Ordinary hits do not grant global invulnerability; attackers own their cooldown.
-    if(_pl.hp<=0) {_pl.death_time=current_time;fg_audio_stop_effects(); fg_sfx("game_over"); fg_music_set("none"); element_save(); global.game_over=true; global.game_paused=true; global._pause_index=0;}
+    if(_pl.hp<=0) {_pl.death_time=current_time;fg_audio_stop_effects(); fg_sfx("game_over"); fg_music_set("none"); element_save(); savegame_run_end("death"); global.game_over=true; global.game_paused=true; global._pause_index=0;}
     return true;
 }
 function effect_add(_x,_y,_radius,_color,_life,_style="") {
@@ -267,7 +267,9 @@ function menu_labels(_mode) {
         case "settings": return ["Vollbild: Ein/Aus","Gesamtlautstaerke","Musik","Effekte","Ton im Hintergrund abspielen","Effektqualitaet","Lichtblitze","Zurueck zum Titelbildschirm"];
         case "boss_test":return boss_test_menu_labels();
         default: {
-            var l=boss_test_enabled() ? ["Neues Spiel","Einstellungen","Beenden","Testmodus"] : ["Neues Spiel","Einstellungen","Beenden"];
+            // entry 0 always starts the way into a run (class, level); the others are found by their label
+            var l=["Spielen","Talente","Einstellungen","Spielstand wechseln","Beenden"];
+            if(boss_test_enabled())array_push(l,"Testmodus");
             if(review_enabled())array_push(l,"Review-Center ("+string(review_open_count())+" offen)"); // dynamic to-do list (review_center)
             return l;
         }
@@ -296,12 +298,14 @@ function menu_activate(_choice) {
         if (_choice==4) fg_audio_toggle_background();
         if (_choice==5) vfx_quality_cycle();
         if (_choice==6) light_flash_toggle();
-        if (_choice==7) {menu_mode="main"; menu_index=0;}
+        if (_choice==7) {menu_mode="main"; menu_index=title_main_index("Einstellungen");}
     } else {
-        if (_choice==0) {menu_mode="characters"; menu_index=0; pending_new_game=true;}
-        if (_choice==1) {menu_mode="settings"; menu_index=0;}
-        if (_choice==2) game_end();
         var main_label=menu_labels("main")[_choice];
+        if (_choice==0) {menu_mode="characters"; menu_index=title_class_index(); pending_new_game=true;}
+        else if (main_label=="Talente") title_talents_open();
+        else if (main_label=="Einstellungen") {menu_mode="settings"; menu_index=0;}
+        else if (main_label=="Spielstand wechseln") {menu_mode="slots"; menu_index=savegame_state().slot-1;}
+        else if (main_label=="Beenden") game_end();
         if (main_label=="Testmodus" && boss_test_enabled()) {menu_mode="boss_test";menu_index=0;boss_test_settings();}
         if (string_pos("Review-Center",main_label)==1 && review_enabled()) {menu_mode="review";review_center_open();}
     }
@@ -331,11 +335,14 @@ function round_menu_activate(_choice) {
         if (instance_exists(ObjectPlayer)) ObjectPlayer.mouse_move_armed=false; ObjectPlayer.menu_input_guard=1;
     } else if (action=="Einstellungen") pause_tab_set(PAUSE_TAB_OPTIONS); // settings are the options tab since 29.11.
     else if (string_pos("Talente",action)==1) pause_tab_set(PAUSE_TAB_TALENTS); // review list: jump to the talent tab
-    else if (action=="Neustart" || action=="Neues Spiel") {fg_sfx("game_start"); instance_activate_all(); reset_round(); room_restart();}
+    else if (action=="Neustart" || action=="Neues Spiel") {fg_sfx("game_start"); instance_activate_all(); savegame_run_end("abort"); reset_round(); room_restart();}
     else if(action=="Beenden") game_end();
     else round_end_to_title();
 }
 function round_end_to_title() {
+    // leaving a run counts like a death: everything collected goes to the account (user 30.11.2026, scripts/savegame)
+    var left=savegame_run_end("abort");
+    if(is_struct(left) && left.counts && left.xp>0)title_note("Lauf gutgeschrieben: +"+mv3_number(left.xp)+" Erfahrung"+(left.points>0 ? ", +"+string(left.points)+" Talentpunkt"+(left.points>1 ? "e" : "") : ""));
     element_save(); // elemental stock collected in this run (real game only; test sessions never write)
     boss_test_end();review_end();
     fg_sfx("ui_back");
@@ -343,6 +350,7 @@ function round_end_to_title() {
 }
 function round_menu_step() {
     review_pause_tick();
+    if(global.game_over)run_end_step(); // animation of the end screen (scripts/savegame)
     if(review_feedback_active()){review_feedback_step();return;} // verdict dialog owns keyboard and mouse while open
     var previous_index=global._pause_index;
     var labels=round_menu_labels(), count=array_length(labels), pausing=!global.game_over && !global.settings_active;
@@ -367,6 +375,7 @@ function round_menu_draw() {
         var ui=menu_geometry(count);draw_set_color(make_color_rgb(239,211,158));draw_set_halign(fa_center);draw_set_valign(fa_top);
         draw_text(display_get_gui_width()/2,ui.y-46,global.game_over ? (global.level_complete ? dwp_complete_title() : "GAME OVER") : "EINSTELLUNGEN");
         if(global.game_over && global.level_complete)draw_text(display_get_gui_width()/2,ui.y-24,dwp_complete_summary());
+        if(global.game_over)run_end_draw(); // what the run brought in: particles into the crystals, experience, talent points
     }
     for(var i=0;i<count;i++) {
         var r=pause_button_rect(i,count),label=labels[i],sel=i==global._pause_index;

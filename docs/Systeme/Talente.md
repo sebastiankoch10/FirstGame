@@ -1,6 +1,6 @@
 ---
 tags: [system, talente]
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 # Talente
 
@@ -20,7 +20,7 @@ Datengetriebene Talentbäume mit zwei Knotengrößen (seit 29.11., zweite Fassun
 - Klassenmechaniken in `scripts/master_combat` und `scripts/class_weapons`.
 - Design und vollständige Doku: [[Progression & Builds]]. Test: `tests/feature_harness.gml`.
 
-- Seit 26.11. liefert `talent_persistent()` in Test- und Review-Sitzungen false (`dev_session_active`), damit dort nichts in `firstgame_talents.ini` landet.
+- Seit 26.11. liefert `talent_persistent()` in Test- und Review-Sitzungen false (`dev_session_active`), damit dort nichts in der Talentdatei des Spielstands landet.
 
 ## Große Knoten (seit 28.11.)
 - **Zwei Knotengrößen:** kleine Knoten (`talent_definitions`, kosten Talentpunkte) und große Knoten (`talent_big_definitions`). Ein großer Knoten kann jedes Element annehmen; je Klasse gibt es zuerst einen, den Waffenkern (`s_core` Elementarklinge, `m_core` Elementarstab, `r_core` Elementarsehne; `talent_core_id`).
@@ -44,13 +44,14 @@ Datengetriebene Talentbäume mit zwei Knotengrößen (seit 29.11., zweite Fassun
 [[Elemente]] · [[Zauber & Passiva]] (`apply_passives`) · [[Klassen & Startwaffen]] · [[Ausrüstung]] (gemeinsamer Bildschirm) · [[UI, HUD & Menüs]] · [[Progression & Level-up]]
 
 ## Persistenz
-- Seit 2026-11-25 gibt es zwei Punkte-Töpfe: Punkte von Hauptbossen sind dauerhaft (`talent_ranks_meta`, je Klasse in `firstgame_talents.ini`, nur im Projekt „FirstGame“), Punkte aus Levelaufstiegen gelten nur im laufenden Run. Minibosse geben derzeit 0 Punkte (`miniboss_points`).
+- **Seit 30.11. kommen Talentpunkte aus der Kontostufe des Spielstands** ([[Spielstände & Titelmenü]]): ein Punkt je Stufe, für alle Klassen; jede Klasse gibt sie im eigenen Baum aus (`talent_account_sync`). Ein Lauf gibt keine Punkte mehr (Stufen, Hauptbosse). Verteilt wird nur im Titelmenü; im Lauf ist der Reiter eine Übersicht (`talent_edit_allowed`).
+- Die zwei Töpfe vom 25.11. bestehen technisch weiter: dauerhafte Punkte (`talent_ranks_meta`, je Klasse in `firstgame_slot<N>_talents.ini`) und Punkte nur für die Sitzung (`talent_grant`: Tests, Testmodus, Review, Altmodus-Suiten). Nur im Altmodus geben Stufen und Hauptbosse noch Punkte.
 - `talent_persistent()`, `talent_respec()` per Taste R. Speicherort: [[Speichern & Einstellungen]].
 - **Talentfeld (seit 29.11., ersetzt die verschiebbare Karte vom 28.11.):** passt ohne Verschieben in den Reiter; Verbindungen nur innerhalb eines Bereichs. Entfernt am 29.11.: die kleinen Mechanik-Knoten (`s_wave`, `s_charge`, `s_blood`, `s_whirl`, `m_star`, `m_frost`, `m_nova`, `r_volley`, `r_rain`, `r_quiver`, `g_last`) und der Pfad `*_hit2-4` vom Vormittag; `m_flow` (Zauberfluss) heißt jetzt `m_flow_cd`.
 
 - **Punktetakt seit 28.11.:** `first_point_level` 2, `level_interval` 2 (vorher 4 und 4), weil es etwa halb so viele Stufen gibt; im Altmodus bleibt der alte Takt.
 
 ## Offene Entscheidungen
-- Entschieden am 25.11.: dauerhaft (nur Hauptboss-Punkte) und Respec per Taste R, siehe „Persistenz“ und [[DECISIONS]].
+- Entschieden am 25.11.: dauerhaft und Respec per Taste R; seit 30.11. Punkte aus der Kontostufe statt von Hauptbossen ([[DECISIONS]]).
 - Punktetempo
 - Zahlenwerte (neue Designwerte, nicht ausbalanciert); der Start mit einem Glied der Kette ist schwächer als vorher (29.11.)

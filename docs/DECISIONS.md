@@ -38,6 +38,13 @@ Einzelheiten und gemeldete Kollisionen: [[Progression & Builds]] „Gesamtplan�
 - **2026-11-30 · Vorspann bzw. Ladebildschirm beim Spielstart** gegen langsamen Start und Ruckeln beim ersten Lauf.
 - **2026-11-30 · Auftrag:** alles Anstehende umsetzen (Roadmap K7–K11, dazu Haki und Vorspann), Balancing danach.
 
+## Umsetzung Spielstände (Agent, 30.11.2026)
+- **2026-11-30 · Das Konto wird im Lauf fortgeschrieben, das Lauf-Ende zeigt es nur.** Erfahrung und Elemente landen sofort im Spielstand und werden alle 20 s geschrieben; die Abschlussszene spielt die Gutschrift ab. Grund: So verliert auch Alt+F4 oder ein Absturz höchstens Sekunden, ohne Sonderweg für offene Läufe; für den Spieler ist es dasselbe wie „am Ende gutgeschrieben“.
+- **2026-11-30 · Die Erfahrung gilt für das ganze Konto, die Punkte gibt jede Klasse selbst aus.** Grund: Der Nutzer will, dass alle Klassen etwa gleich schnell durchkommen; ein Klassenwechsel soll keinen Neuanfang bedeuten.
+- **2026-11-30 · Kontostufe: 1500 Erfahrung, je Stufe 400 mehr (erste Werte).** Maß: ein Tod um Minute 10 des ersten Levels bringt etwa einen Punkt, ein Lauf bis Minute 23 etwa sechs (Beispiel des Nutzers), ein voller Lauf etwa acht. Balancing folgt mit K4.
+- **2026-11-30 · Optionale Laufziele geben Erfahrung statt eines Talentpunkts** (600, erster Wert). Grund: Ein Lauf gibt keine Punkte mehr; ein Punkt im Lauf wäre nicht ausgebbar und ginge verloren.
+- **2026-11-30 · Testpunkte im Titel-Talentbildschirm** statt im Reiter Optionen des Laufs (dort nur noch im Testmodus), weil Talente im Lauf nicht mehr verteilt werden.
+
 ## Testwerkzeuge (Nutzer, 30.11.2026)
 - **2026-11-30 · Absturzcode 0xC0000005 beim Beenden gilt als PASS mit Hinweis,** wenn das Ergebnis vollständig ist und keine Prüfung fehlschlägt (Nutzer; ersetzt „Suite wiederholen“). Jeder andere Ausgangscode bleibt FAIL. Umsetzung: `exit_verdict` in `tests/tools/test_copy.py`.
 - **2026-11-30 · Eine Liste je Sache (Nutzer: nicht doppelt pflegen).** Testordner und Aufbewahrung stehen nur in `tests/tools/qa.py`, Eingabe-Ersetzung und Vorspann der Testkopien nur in `tests/tools/test_copy.py` (Agent: Ort und Aufteilung).

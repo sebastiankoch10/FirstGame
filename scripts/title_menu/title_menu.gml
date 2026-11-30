@@ -1,0 +1,257 @@
+/// Title menu in the style of the game menus (user 30.11.2026; building blocks of scripts/menu_v3):
+///   splash  : "FirstGame" with a loading bar while the texture pages are unpacked, so the first run does not stutter
+///   slots   : three save games, saved automatically (scripts/savegame); an empty slot starts a new game
+///   main    : Spielen, Talente, Einstellungen, Spielstand wechseln, Beenden (and the development entries)
+///   characters / levels : choice of class and level, then the run starts
+///   talents : the talent tree of a class; talents are only spent here, between runs (in a run the tab is an overview)
+///   settings: the list of settings
+/// Runs inside ObjectMainMenu (menu_mode, menu_index). Test mode and Review Center keep their own screens.
+#macro TITLE_SPLASH_MIN 1.2
+function title_state() {
+    if(!variable_global_exists("title") || !is_struct(global.title))global.title={t:0,splash:0,confirm:-1,note:"",note_time:0,booted:false};
+    return global.title;
+}
+/// Mode the title opens with: the splash once per start of the real game, afterwards the main list.
+function title_start_mode() {
+    var T=title_state();
+    if(T.booted || !savegame_persistent())return "main";
+    return "splash";
+}
+function title_classes() {static c=["Sword","Mage","Ranger","Samurai"];return c;}
+function title_class_index() {var c=title_classes();for(var i=0;i<array_length(c);i++)if(c[i]==global.selected_character)return i;return 0;}
+/// Index of a main entry by the start of its label (the list changes with the development entries).
+function title_main_index(_label) {var l=menu_labels("main");for(var i=0;i<array_length(l);i++)if(string_pos(_label,l[i])==1)return i;return 0;}
+function title_note(_text) {var T=title_state();T.note=_text;T.note_time=4;}
+
+// ---------------------------------------------------------------- step
+function title_step() {
+    var T=title_state(),dt=clamp(delta_time/1000000,0,.1);T.t+=dt;T.note_time=max(0,T.note_time-dt);
+    switch(menu_mode) {
+        case "boss_test":texture_warmup_step();boss_test_menu_step();return;
+        case "review":texture_warmup_step();review_center_step();return;
+        case "splash":title_splash_step(dt);return;
+        case "slots":texture_warmup_step();title_slots_step();return;
+        case "talents":title_talents_step();return;
+    }
+    texture_warmup_step();
+    var previous_menu_index=menu_index,labels=menu_labels(menu_mode),count=array_length(labels);
+    if(keyboard_check_pressed(vk_up) || keyboard_check_pressed(ord("W")) || pad_pressed("up"))menu_index=(menu_index+count-1) mod count;
+    if(keyboard_check_pressed(vk_down) || keyboard_check_pressed(ord("S")) || pad_pressed("down"))menu_index=(menu_index+1) mod count;
+    var ui=menu_geometry(count,menu_mode=="characters" || menu_mode=="levels"),mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0),hover=-1;
+    for(var i=0;i<count;i++)if(point_in_rectangle(mx,my,ui.x,ui.y+i*62,ui.x+ui.w,ui.y+i*62+ui.h))hover=i;
+    if(hover>=0 && (ui_pointer_moved() || mouse_check_button_pressed(mb_left)))menu_index=hover; // a resting pointer does not undo the arrow keys / d-pad
+    fg_audio_hover(previous_menu_index,menu_index);
+    if(menu_mode!="main" && (keyboard_check_pressed(vk_escape) || pad_pressed("back"))) {
+        fg_sfx("ui_back");
+        menu_mode=menu_mode=="levels" ? "characters" : "main";
+        menu_index=menu_mode=="characters" ? title_class_index() : 0;
+        return;
+    }
+    if(keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space) || pad_pressed("confirm") || (mouse_check_button_pressed(mb_left) && hover>=0))menu_activate(menu_index);
+}
+/// Unpack the texture pages quickly while the name of the game stands; any key or click goes on once all is loaded.
+function title_splash_step(_dt) {
+    var T=title_state(),pages=texture_warmup_pages();T.splash+=_dt;
+    repeat(3)if(global.texture_warmup_index<array_length(pages)){var tex=pages[global.texture_warmup_index];global.texture_warmup_index++;if(!texture_is_ready(tex))texture_prefetch(tex);}
+    var ready=texture_warmup_done() && T.splash>=TITLE_SPLASH_MIN;
+    if(ready && (T.splash>=TITLE_SPLASH_MIN+1.4 || keyboard_check_pressed(vk_anykey) || mouse_check_button_pressed(mb_left) || pad_pressed("confirm") || pad_pressed("pause"))) {
+        T.booted=true;menu_mode="slots";menu_index=0;
+        for(var i=1;i<=SAVE_SLOTS;i++)if(savegame_peek(i).exists){menu_index=i-1;break;} // start on the first used slot
+    }
+}
+function title_slot_rect(_i) {
+    var w=display_get_gui_width(),h=display_get_gui_height(),cw=min(340,(w-140)/3),gap=24,x0=(w-(cw*3+gap*2))/2;
+    return {x:x0+_i*(cw+gap),y:h*.30,w:cw,h:300};
+}
+function title_slot_delete_rect(_i) {var r=title_slot_rect(_i);return {x:r.x+r.w-132,y:r.y+r.h-44,w:116,h:28};}
+function title_slots_step() {
+    var T=title_state(),mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0),click=mouse_check_button_pressed(mb_left) || pad_pressed("click"),hover=-1,previous=menu_index;
+    if(keyboard_check_pressed(vk_left) || keyboard_check_pressed(ord("A")) || pad_pressed("left")){menu_index=(menu_index+SAVE_SLOTS-1) mod SAVE_SLOTS;T.confirm=-1;}
+    if(keyboard_check_pressed(vk_right) || keyboard_check_pressed(ord("D")) || pad_pressed("right")){menu_index=(menu_index+1) mod SAVE_SLOTS;T.confirm=-1;}
+    for(var i=0;i<SAVE_SLOTS;i++){var r=title_slot_rect(i);if(point_in_rectangle(mx,my,r.x,r.y,r.x+r.w,r.y+r.h))hover=i;}
+    if(hover>=0 && (ui_pointer_moved() || click))menu_index=hover;
+    fg_audio_hover(previous,menu_index);
+    // delete: first press asks, the second one on the same slot deletes
+    var del=keyboard_check_pressed(vk_delete) || pad_pressed("rclick");
+    if(click && hover>=0){var d=title_slot_delete_rect(hover);if(point_in_rectangle(mx,my,d.x,d.y,d.x+d.w,d.y+d.h)){del=true;click=false;}}
+    if(del && savegame_peek(menu_index+1).exists) {
+        if(T.confirm==menu_index){savegame_delete(menu_index+1);T.confirm=-1;fg_sfx("ui_back");title_note("Spielstand "+string(menu_index+1)+" geloescht");}
+        else {T.confirm=menu_index;fg_sfx("ui_click");}
+        return;
+    }
+    if(keyboard_check_pressed(vk_escape) || pad_pressed("back")){if(T.confirm>=0){T.confirm=-1;fg_sfx("ui_back");}return;}
+    if(keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space) || pad_pressed("confirm") || (click && hover>=0)) {
+        T.confirm=-1;fg_sfx("ui_click");
+        savegame_select(menu_index+1);
+        menu_mode="main";menu_index=0;
+    }
+}
+function title_talents_open() {
+    menu_mode="talents";global.talent_mouse_armed=false;
+    var S=tv3_state();S.radial="";S.focus="";S.sel="";
+    talent_reset_run(); // loads the talents of the chosen class from the save game
+}
+function title_talents_class(_class) {
+    if(global.selected_character==_class)return;
+    global.selected_character=_class;fg_sfx("ui_click");title_talents_open();
+}
+function title_talents_close() {fg_sfx("ui_back");menu_mode="main";menu_index=title_main_index("Talente");}
+/// Buttons for test points in the title talent screen (development builds only): [label, amount].
+function title_talent_helpers() {return boss_test_enabled() ? [["+10 Testpunkte",10],["+100 Testpunkte",100],["Testpunkte weg",-1]] : [];}
+function title_talent_helper_rect(_i) {var L=mv3_layout();return {x:L.fx+L.fw-24-(3-_i)*184,y:L.bar_y+2,w:174,h:30};}
+function title_talents_step() {
+    var T=pause_tabs_layout(),mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0),classes=title_classes(),nc=array_length(classes);
+    if(!variable_global_exists("talent_mouse_armed"))global.talent_mouse_armed=false;
+    if(!mouse_check_button(mb_left) && !mouse_check_button(mb_right) && !pad_held("click") && !pad_held("rclick"))global.talent_mouse_armed=true;
+    var click=mouse_check_button_pressed(mb_left) || pad_pressed("click"),ring=tv3_state().radial!="";
+    if(!ring) {
+        if(keyboard_check_pressed(vk_escape) || pad_pressed("back")){title_talents_close();return;}
+        var ci=title_class_index();
+        if(pad_pressed("tab_next")){title_talents_class(classes[(ci+1) mod nc]);return;}
+        if(pad_pressed("tab_prev")){title_talents_class(classes[(ci+nc-1) mod nc]);return;}
+        for(var i=0;i<=nc;i++) {
+            var r=pause_tab_rect(i);if(!click || !point_in_rectangle(mx,my,r.x,r.y,r.x+r.w,r.y+r.h))continue;
+            global.talent_mouse_armed=false;
+            if(i==nc)title_talents_close();else title_talents_class(classes[i]);
+            return;
+        }
+        var hp=title_talent_helpers();
+        for(var i=0;i<array_length(hp);i++) {
+            var r=title_talent_helper_rect(i);if(!click || !point_in_rectangle(mx,my,r.x,r.y,r.x+r.w,r.y+r.h))continue;
+            global.talent_mouse_armed=false;fg_sfx("ui_click");savegame_bonus(hp[i][1]);return;
+        }
+    }
+    talent_map_step(T,mx,my);
+}
+
+// ---------------------------------------------------------------- draw
+function title_backdrop() {
+    var gw=display_get_gui_width(),gh=display_get_gui_height();
+    draw_set_font(-1);draw_set_alpha(1);
+    mv3_rect(0,0,gw,gh,make_color_rgb(8,12,26));
+    mv3_frame(6,6,gw-12,gh-12);
+}
+function title_heading(_text,_y) {
+    var gw=display_get_gui_width();
+    mv3_text(gw/2+2,_y+2,_text,make_color_rgb(8,12,26),2.6,fa_center);
+    mv3_text(gw/2,_y,_text,mv3_col("gold_light"),2.6,fa_center);
+    mv3_diamond(gw/2-string_width(_text)*1.3-26,_y+22,6,mv3_col("gold"));mv3_diamond(gw/2+string_width(_text)*1.3+26,_y+22,6,mv3_col("gold"));
+}
+function title_draw() {
+    if(menu_mode=="boss_test"){boss_test_menu_draw();return;}
+    if(menu_mode=="review"){review_center_draw();return;}
+    var gw=display_get_gui_width(),gh=display_get_gui_height(),T=title_state();
+    if(menu_mode=="splash"){title_splash_draw();return;}
+    if(menu_mode=="talents"){title_talents_draw();title_note_draw();return;}
+    title_backdrop();
+    if(menu_mode=="slots"){title_slots_draw();title_note_draw();return;}
+    var labels=menu_labels(menu_mode),count=array_length(labels),wide=menu_mode=="characters" || menu_mode=="levels";
+    title_heading(menu_mode=="characters" ? "CHARAKTER" : (menu_mode=="levels" ? "LEVEL" : (menu_mode=="settings" ? "EINSTELLUNGEN" : "FIRSTGAME")),gh*.11);
+    var ui=menu_geometry(count,wide),mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0);
+    for(var i=0;i<count;i++) {
+        var by=ui.y+i*62,hovered=point_in_rectangle(mx,my,ui.x,by,ui.x+ui.w,by+ui.h),text_label=labels[i];
+        if(menu_mode=="settings" && i>=1 && i<=3)text_label+=fg_audio_volume_label(i);
+        if(menu_mode=="settings" && i==4)text_label+=global.audio_background ? ": Ein" : ": Aus";
+        if(menu_mode=="settings" && i==5)text_label+=vfx_quality_label();
+        if(menu_mode=="settings" && i==6)text_label+=light_flash_label();
+        mv3_button(ui.x,by,ui.w,ui.h,text_label,i==menu_index ? 2 : (hovered ? 1 : 0),1);
+    }
+    if(menu_mode=="main")title_account_draw(ui);
+    else if(menu_mode=="characters") {
+        var descriptions=["Ausgeglichen - hohes Leben - Schwert","Sternenstab - maechtige Viererkombo","Waldbogen - schnelle Salven und Pfeilhagel","Nodachi - Schnitt, Stich und Faecher mit weiter Reichweite"];
+        var cx=round(gw*.74),cw=min(360,gw*.36),cy=ui.y;
+        mv3_card(cx-cw/2,cy,cw,300);
+        var portrait_sprite=asset_get_index("spr_fg_"+player_actor(title_classes()[clamp(menu_index,0,3)])+"_idle_down");
+        if(sprite_exists(portrait_sprite))draw_sprite_ext(portrait_sprite,0,cx,cy+200,2,2,0,c_white,1); // whole-number scale, every figure pixel stays a square
+        mv3_ribbon(cx-cw/2+16,cy+14,cw-32,labels[clamp(menu_index,0,count-1)],26);
+        draw_set_halign(fa_center);draw_set_valign(fa_top);draw_set_color(mv3_col("ink"));
+        draw_text_ext_transformed(cx,cy+226,descriptions[clamp(menu_index,0,3)],20,(cw-40)/.95,.95,.95,0);
+        draw_set_halign(fa_left);
+    } else if(menu_mode=="levels")level_select_preview_draw(menu_index,gw,gh);
+    title_note_draw();
+    draw_set_alpha(1);draw_set_color(c_white);draw_set_halign(fa_left);draw_set_valign(fa_top);
+}
+/// The account next to the main list: save game, level, experience bar, free talent points, elemental stock.
+function title_account_draw(_ui) {
+    var gw=display_get_gui_width(),s=savegame_state(),p=savegame_progress(s.xp),x0=_ui.x+_ui.w+36,w=min(330,gw-x0-40);
+    if(w<220)return;
+    var y0=_ui.y;
+    mv3_card(x0,y0,w,236);
+    mv3_ribbon(x0+14,y0+14,w-28,"Spielstand "+string(s.slot),26);
+    mv3_text(x0+22,y0+52,"Kontostufe "+string(p.level),mv3_col("ink"),1.25);
+    mv3_rect(x0+22,y0+84,w-44,10,make_color_rgb(200,192,170));mv3_rect(x0+22,y0+84,(w-44)*clamp(p.into/max(1,p.need),0,1),10,mv3_col("blue"));mv3_line_rect(x0+22,y0+84,w-44,10,mv3_col("gold"));
+    mv3_text(x0+22,y0+100,mv3_number(p.into)+" / "+mv3_number(p.need)+" Erfahrung",mv3_col("ink_soft"),.85);
+    mv3_text(x0+22,y0+126,"Talentpunkte gesamt: "+string(savegame_points_total()),mv3_col("ink"),1);
+    mv3_text(x0+22,y0+150,"Laeufe: "+string(s.runs)+"   Spielzeit: "+savegame_time_text(s.seconds),mv3_col("ink_soft"),.9);
+    var e=element_state(),d=element_definitions(),ex=x0+30,n=0;
+    for(var i=0;i<ELEMENT_COUNT;i++) {
+        if(!e.seen[i])continue;
+        mv3_crystal(ex,y0+196,9,element_color(i,1));mv3_text(ex+13,y0+189,mv3_number(e.total[i]),mv3_col("ink"),.85);
+        ex+=24+string_width(mv3_number(e.total[i]))*.85+14;n++;if(ex>x0+w-60)break;
+    }
+    if(n==0)mv3_text(x0+22,y0+189,"Noch keine Elemente gesammelt",mv3_col("ink_soft"),.85);
+}
+function title_splash_draw() {
+    var gw=display_get_gui_width(),gh=display_get_gui_height(),T=title_state(),pages=texture_warmup_pages(),n=max(1,array_length(pages));
+    var k=clamp(global.texture_warmup_index/n,0,1),a=clamp(T.splash/.5,0,1);
+    draw_set_font(-1);mv3_rect(0,0,gw,gh,make_color_rgb(6,9,20));
+    draw_set_alpha(a);
+    mv3_text(gw/2+3,gh*.36+3,"FIRSTGAME",make_color_rgb(18,26,58),4.2,fa_center);
+    mv3_text(gw/2,gh*.36,"FIRSTGAME",mv3_col("gold_light"),4.2,fa_center);
+    mv3_diamond(gw/2,gh*.36+78,6,mv3_col("gold"));draw_set_color(mv3_col("gold"));draw_line(gw/2-150,gh*.36+78,gw/2-16,gh*.36+78);draw_line(gw/2+16,gh*.36+78,gw/2+150,gh*.36+78);
+    var bw=320,bx=gw/2-bw/2,by=gh*.62;
+    mv3_rect(bx,by,bw,8,make_color_rgb(22,36,82));mv3_rect(bx,by,bw*k,8,mv3_col("gold"));mv3_line_rect(bx,by,bw,8,mv3_col("gold_light"));
+    mv3_text(gw/2,by+18,k<1 ? "Lade ..." : pad_hint("Weiter mit einer Taste","Weiter mit A"),mv3_col("ivory"),.9,fa_center);
+    draw_set_alpha(1);draw_set_color(c_white);draw_set_halign(fa_left);draw_set_valign(fa_top);
+}
+function title_slots_draw() {
+    var gw=display_get_gui_width(),gh=display_get_gui_height(),T=title_state();
+    title_heading("FIRSTGAME",gh*.11);
+    mv3_text(gw/2,gh*.11+62,"Spielstand waehlen - gespeichert wird automatisch",mv3_col("ivory"),1,fa_center);
+    for(var i=0;i<SAVE_SLOTS;i++) {
+        var r=title_slot_rect(i),info=savegame_peek(i+1),on=i==menu_index;
+        mv3_card(r.x,r.y,r.w,r.h);
+        if(on){mv3_line_rect(r.x-3,r.y-3,r.w+6,r.h+6,mv3_col("gold_light"));mv3_line_rect(r.x-4,r.y-4,r.w+8,r.h+8,mv3_col("gold"));}
+        mv3_ribbon(r.x+14,r.y+14,r.w-28,"Spielstand "+string(i+1),26);
+        if(info.exists) {
+            mv3_text(r.x+24,r.y+62,"Kontostufe "+string(info.level),mv3_col("ink"),1.3);
+            mv3_text(r.x+24,r.y+100,"Laeufe: "+string(info.runs),mv3_col("ink"),1);
+            mv3_text(r.x+24,r.y+126,"Spielzeit: "+savegame_time_text(info.seconds),mv3_col("ink"),1);
+            if(info.last!="")mv3_text(r.x+24,r.y+156,"Zuletzt: "+info.last,mv3_col("ink_soft"),.8);
+            var d=title_slot_delete_rect(i),ask=T.confirm==i;
+            mv3_button(d.x,d.y,d.w,d.h,ask ? "Wirklich?" : "Loeschen",ask ? 2 : (mv3_hover(d.x,d.y,d.w,d.h) ? 1 : 0),.8);
+            if(ask)mv3_text(r.x+24,r.y+r.h-76,"Nochmal druecken loescht den Spielstand.",mv3_col("red"),.8);
+        } else {
+            mv3_text(r.x+r.w/2,r.y+110,"Leer",mv3_col("ink_soft"),1.4,fa_center);
+            mv3_text(r.x+r.w/2,r.y+150,"Neues Spiel beginnen",mv3_col("ink"),1,fa_center);
+        }
+        mv3_button(r.x+16,r.y+r.h-44,r.w-164,28,info.exists ? "Laden" : "Neu",on ? 2 : 0,.85);
+    }
+    mv3_text(gw/2,gh*.30+326,pad_hint("Links / Rechts waehlt, Enter oder Klick startet, Entf loescht","Steuerkreuz waehlt, A startet, X loescht"),mv3_col("ivory"),.85,fa_center);
+}
+function title_talents_draw() {
+    var L=mv3_layout(),classes=title_classes(),nc=array_length(classes),names=menu_labels("characters"),ci=title_class_index(),s=savegame_state();
+    draw_set_font(-1);draw_set_alpha(1);
+    mv3_rect(0,0,L.w,L.h,make_color_rgb(8,12,26));
+    mv3_frame(L.fx,L.fy,L.fw,L.fh);
+    mv3_text(L.fx+L.fw/2,L.fy+12,"TALENTE",mv3_col("ivory"),1.45,fa_center);
+    mv3_diamond(L.fx+L.fw/2-76,L.fy+24,5,mv3_col("gold"));mv3_diamond(L.fx+L.fw/2+76,L.fy+24,5,mv3_col("gold"));
+    mv3_text(L.fx+26,L.fy+16,"Spielstand "+string(s.slot)+"  |  Kontostufe "+string(savegame_level()),mv3_col("gold_light"),.9);
+    for(var i=0;i<=nc;i++) {
+        var r=pause_tab_rect(i);
+        mv3_button(r.x,r.y,r.w,r.h,i==nc ? "Zurueck" : names[i],i==ci ? 2 : (mv3_hover(r.x,r.y,r.w,r.h) ? 1 : 0),1);
+    }
+    talent_map_draw(pause_tabs_layout());
+    var hp=title_talent_helpers();
+    mv3_text(L.fx+26,L.bar_y+9,"Talente verteilst du hier zwischen den Laeufen. Jede Kontostufe gibt einen Punkt.",mv3_col("ivory"),.85);
+    for(var i=0;i<array_length(hp);i++){var r=title_talent_helper_rect(i);mv3_button(r.x,r.y,r.w,r.h,hp[i][0],mv3_hover(r.x,r.y,r.w,r.h) ? 1 : 0,.9);}
+    draw_set_alpha(1);draw_set_color(c_white);draw_set_halign(fa_left);draw_set_valign(fa_top);
+}
+function title_note_draw() {
+    var T=title_state();if(T.note_time<=0 || T.note=="")return;
+    var gw=display_get_gui_width(),gh=display_get_gui_height(),w=string_width(T.note)+48;
+    draw_set_alpha(min(1,T.note_time));
+    mv3_rect(gw/2-w/2,gh-64,w,30,mv3_col("navy_dark"));mv3_line_rect(gw/2-w/2,gh-64,w,30,mv3_col("gold"));
+    mv3_text(gw/2,gh-57,T.note,mv3_col("ivory"),1,fa_center);
+    draw_set_alpha(1);
+}

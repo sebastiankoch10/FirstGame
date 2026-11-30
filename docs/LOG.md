@@ -4,6 +4,12 @@ updated: 2026-11-30
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-11-30 · Claude · Spielstände, Kontostufe, Lauf-Ende, Titelmenü mit Ladebildschirm (K8)
+- Neu: Skripte `savegame` (drei Plätze, automatisches Speichern, Kontostufe, Abschlussbild) und `title_menu` (Splash, Spielstände, Hauptliste, Talente); `ObjectController/Other_3` (Game End); Notiz [[Spielstände & Titelmenü]].
+- Geändert: `ObjectMainMenu` (ruft nur noch `title_step` / `title_draw`), `gameplay` (Hauptliste über Beschriftung, Lauf-Ende), `talents` (`talent_account_sync`, `talent_edit_allowed`, keine Punkte im Lauf), `talent_v3`, `pause_tabs`, `menu_v3`, `elements`, `reset_round`, `world_progression`, `run_progress` (Ziele geben Erfahrung), `boss_test_mode`, `review_center`, `ObjectElementParticle`, Harnesses `feature`, `level`, `boss_v2`, `native_mc`.
+- Tests: Regression 820, Feature 932, Boss 199, Level 43, Klassen 151, Welt 100, Review 23, Sichtprüfung 30, docs, anchors, static PASS (Regression zuerst FAIL: zwei Menüprüfungen mit festen Positionen, angepasst). Im echten Spiel nicht gesichtet.
+- Doku: Leitbild, Progression & Builds, Roadmap, DECISIONS, Talente, Elemente, Speichern & Einstellungen, UI, Weltkarte & Laufziele, Index. Kein Push.
+
 ### 2026-11-30 · Claude · Aufräumen, Kampfregeln, Machtstufe, zufällige Bossfähigkeiten (K7, K10, K11a)
 - Entfernt: 112 Sprites `spr_boss_fire_*` / `spr_boss_ice_*`, Makro `BV2_WITCH_ASTRAL`, `equipment_item_tier`; 31 alte Berichte aus Projektordner und `QA/` nach `docs/_archive/berichte/` verschoben (Verweise angepasst).
 - Geändert: `gameplay` (kein Auto-Hit im Sprung, Samurai-Waffe), `ObjectPlayer/Create_0` (Samurai-Werte), `master_combat` (`vfx_slash_reach`), `boss_combat` (`hostile_bullet_glow`), `boss_framework_v2` / `boss_encounters_v2` (`v2_order`, `boss_v2_has`), `spell`, `spell_v2`, `spell_choices_v2`, `spell_ui_v2`, `passives_v3`, `fx_particles` (Machtstufe), `talent_v3`, `equipment` (`icon_variant`), `import_boss_models.py`, `write_boss_catalog.py`, Feature-Harness.

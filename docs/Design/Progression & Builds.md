@@ -47,7 +47,7 @@ Rang 2 unter [[Leitbild]]. Technik: [[Talente]], [[Ausrüstung]], [[Zauber & Pas
   - Regeln und Stufenbänder: [[Fähigkeiten, VFX & Audio]] Abschnitt 4.
 - **Keine Zahlenänderungen ohne Auftrag.** Werte unten sind Designwerte vom 24.11., nicht ausbalanciert. Empfehlungen werden nur dokumentiert.
 
-## Gesamtplan des Nutzers (30.11.2026 abends, Soll, nichts davon umgesetzt)
+## Gesamtplan des Nutzers (30.11.2026 abends, Soll; Stand der Umsetzung: Roadmap K2–K11)
 Antworten auf die Fragen zum Gesamtplan ([[Roadmap & Vertical Slice]], „Offene Fragen“). Zahlen sind Zielwerte für das Balancing, keine Designwerte im Code. Umsetzung und Reihenfolge: Roadmap, Schritte K2–K12.
 
 **Lauf und Kampagne**

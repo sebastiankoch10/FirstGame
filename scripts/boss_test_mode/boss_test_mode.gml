@@ -191,7 +191,7 @@ function boss_test_menu_change(_row,_delta=1) {
             case 5:s.run_talents=(s.run_talents+2+_delta) mod 2;break;
             case 6:s.run_gear=(s.run_gear+5+_delta) mod 5;break;
             case 9:if(!run_test_start(s))s.message="Der Run konnte nicht gestartet werden.";break;
-            case 10:menu_mode="main";menu_index=3;break;
+            case 10:menu_mode="main";menu_index=title_main_index("Testmodus");break;
         }
         return;
     }
@@ -205,7 +205,7 @@ function boss_test_menu_change(_row,_delta=1) {
             case 7:s.gear=(s.gear+4+_delta) mod 4;break;
             case 8:s.enemies=(s.enemies+2+_delta) mod 2;break;
             case 9:if(!scene_test_start(s))s.message="Die Szene konnte nicht gestartet werden.";break;
-            case 10:menu_mode="main";menu_index=3;break;
+            case 10:menu_mode="main";menu_index=title_main_index("Testmodus");break;
         }
         return;
     }
@@ -218,7 +218,7 @@ function boss_test_menu_change(_row,_delta=1) {
         case 7:s.seed=clamp(s.seed+_delta,1,999999999);keyboard_string=string(s.seed);break;
         case 8:if(!boss_test_start(s.boss,s.minute,s.class_name,s.seed,s.attack==0 ? -1 : s.attack,s.random_build,[.8,1,1.25][s.difficulty_index]))s.message="Diese Begegnung oder Attacke ist noch nicht verfuegbar.";break;
         case 9:boss_test_start("storm_warden",15,s.class_name,s.seed,-1,s.random_build,[.8,1,1.25][s.difficulty_index]);break;
-        case 10:menu_mode="main";menu_index=3;break;
+        case 10:menu_mode="main";menu_index=title_main_index("Testmodus");break;
     }
 }
 /// Run from minute X (order 28.11.): a NORMAL run that starts at the chosen minute. The world is as far as it would be
@@ -315,7 +315,7 @@ function boss_test_menu_geometry() {return {x:24,y:92,w:display_get_gui_width()-
 function boss_test_slider_track() {var ui=boss_test_menu_geometry(),yy=ui.y+2*(ui.h+ui.gap);return {x0:ui.x+ui.w*.3,x1:ui.x+ui.w-40,y:yy+ui.h*.5};}
 function boss_test_menu_step() {
     var s=boss_test_settings(),previous=menu_index,ui=boss_test_menu_geometry(),count=11,seed_row=boss_test_seed_row();
-    if(keyboard_check_pressed(vk_escape) || pad_pressed("back")){fg_sfx("ui_back");menu_mode="main";menu_index=3;return;}
+    if(keyboard_check_pressed(vk_escape) || pad_pressed("back")){fg_sfx("ui_back");menu_mode="main";menu_index=title_main_index("Testmodus");return;}
     if(keyboard_check_pressed(vk_up) || keyboard_check_pressed(ord("W")) || pad_pressed("up"))menu_index=(menu_index+count-1) mod count;
     if(keyboard_check_pressed(vk_down) || keyboard_check_pressed(ord("S")) || pad_pressed("down"))menu_index=(menu_index+1) mod count;
     var mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0),hover=-1;

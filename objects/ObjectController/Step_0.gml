@@ -125,7 +125,7 @@ if (global.game_paused) {
 var simulation_dt=max(0,delta_time/1000000);
 boss_world_step(simulation_dt);
 if(global.game_paused || global.game_over) return;
-hud_step(simulation_dt);element_step(simulation_dt);
+hud_step(simulation_dt);element_step(simulation_dt);savegame_step(simulation_dt);
 effects_step();
 feedback_step(simulation_dt);weather_step(simulation_dt);
 spell_v2_step(simulation_dt);equipment_step(simulation_dt);run_progress_step(simulation_dt);spell_vfx_step(simulation_dt);

@@ -60,6 +60,7 @@ Momentaufnahme des ganzen Kanons als ein Text: [[Designphilosophie_2026-11-25]] 
 - [[Licht, Wetter & Effekte]]
 - [[Telegraphs & Gefahrenflächen]]
 - [[UI, HUD & Menüs]]
+- [[Spielstände & Titelmenü]] (drei Spielstände, Kontostufe, Lauf-Ende, Titelmenü mit Ladebildschirm)
 - [[Audio]]
 - [[Speichern & Einstellungen]]
 

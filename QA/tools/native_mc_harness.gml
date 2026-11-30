@@ -134,9 +134,11 @@ function qa_career_apply() {
     global.base_monster_damage_multiplier*=c.dmg_mult[k2];global.monster_damage_multiplier=global.base_monster_damage_multiplier;
     var sv=c.saved,pl=ObjectPlayer;
     if(is_struct(sv)) {
+        // the account of the save game (30.11.2026): experience carries over, the points follow from the account level
+        var acc=savegame_state();acc.xp=sv.xp;acc.run_level=savegame_level_of(acc.xp);
         global.talent_ranks=variable_clone(sv.ranks);global.talent_ranks_meta=variable_clone(sv.ranks);
-        global.talent_points=sv.points;global.talent_points_meta=sv.points;global.talent_spent=sv.spent;global.talent_spent_meta=sv.spent;
-        talent_rebuild_cache();
+        global.talent_points=0;global.talent_points_meta=0;global.talent_spent=sv.spent;global.talent_spent_meta=sv.spent;
+        talent_account_sync();talent_rebuild_cache(); // the bot spends the free points at the start of the run (talent_bot_invest), standing for the title menu
         if(c.gear){global.equipment=variable_clone(sv.equipment);global.equipment_backpack=variable_clone(sv.backpack);equipment_rebuild_cache();}
     }
     apply_passives(pl);pl.hp=pl.max_hp;
@@ -147,9 +149,10 @@ function qa_career_apply() {
 /// End of a run inside a career: keep what the rule keeps, then next attempt, next level or the end of the career.
 function qa_career_after_run(_reason) {
     var c=global.qa_career,keep_all=c.keep=="all";
-    if(c.keep=="none")c.saved={ranks:{},points:0,spent:0,equipment:variable_clone(global.equipment),backpack:variable_clone(global.equipment_backpack)};
-    else c.saved={ranks:variable_clone(keep_all ? global.talent_ranks : global.talent_ranks_meta),points:keep_all ? global.talent_points : global.talent_points_meta,
-        spent:keep_all ? global.talent_spent : global.talent_spent_meta,equipment:variable_clone(global.equipment),backpack:variable_clone(global.equipment_backpack)};
+    // keep "none": nothing of the account carries over; every other value: the rule of the game (account experience)
+    if(c.keep=="none")c.saved={xp:0,ranks:{},points:0,spent:0,equipment:variable_clone(global.equipment),backpack:variable_clone(global.equipment_backpack)};
+    else c.saved={xp:savegame_state().xp,ranks:variable_clone(global.talent_ranks),points:global.talent_points,
+        spent:global.talent_spent,equipment:variable_clone(global.equipment),backpack:variable_clone(global.equipment_backpack)};
     c.run++;
     if(_reason=="level_complete"){c.level++;c.attempt=0;if(c.level>=c.levels){c.finished=true;c.outcome="campaign_complete";}}
     else {c.attempt++;if(c.attempt>=c.max_attempts){c.finished=true;c.outcome="stuck_at_level_"+string(c.level+1);}}

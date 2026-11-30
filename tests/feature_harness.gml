@@ -59,12 +59,15 @@ function ft_controller_tick() {
             global.ft_base_hp=pl.max_hp;global.ft_base_speed=pl.moveSpeed;global.ft_base_power=pl.player_power;
             global.ft_stage=2;global.ft_frame=0;break;
         case 2: // talent points and rules
-            talent_on_level(3);ft_check(global.talent_points==0,"no point at level 3");
-            talent_on_level(4);ft_check(global.talent_points==1,"point at level 4");
-            talent_on_level(5);ft_check(global.talent_points==1,"no point at level 5");
-            talent_on_level(8);ft_check(global.talent_points==2,"point at level 8");
-            talent_on_boss_defeated(true);ft_check(global.talent_points==3,"point for a main boss");
-            talent_on_boss_defeated(false);ft_check(global.talent_points==3,"no point for a miniboss (config 0)");
+            // since 30.11.2026 a run gives no talent points; they come from the account level (scripts/savegame)
+            talent_on_level(4);talent_on_level(8);talent_on_boss_defeated(true);
+            ft_check(global.talent_points==0,"a run gives no talent points for levels or bosses");
+            var sv=savegame_state();
+            ft_check(sv.run_open && sv.xp==0 && savegame_points_total()==0,"a test run starts with an empty account in memory");
+            ft_check(savegame_level_of(savegame_level_total(1)-1)==0 && savegame_level_of(savegame_level_total(1))==1 && savegame_level_of(savegame_level_total(3))==3 && savegame_level_total(2)>2*savegame_level_total(1),"account levels follow the experience curve and cost more each time");
+            savegame_xp_add(savegame_level_total(3));talent_account_sync();
+            ft_check(savegame_level()==3 && global.talent_points==3 && global.talent_points_meta==3,"experience raises the account: three levels give three talent points");
+            ft_check(!talent_edit_allowed(),"in a run talents cannot be spent (the tab is an overview)");
             var own=cls=="Sword" ? "s_edge" : (cls=="Mage" ? "m_power" : (cls=="Samurai" ? "k_edge" : "r_tips")),foreign=cls=="Sword" ? "m_power" : "s_edge";
             var gated=talent_core_id(); // the first large node: needs two ranks of the class value before it
             ft_check(talent_block_reason(foreign)!="" && !talent_invest(foreign),"other class talent "+foreign+" is rejected");
@@ -87,15 +90,15 @@ function ft_controller_tick() {
             talent_grant(1);ft_check(!talent_invest(own) && talent_block_reason(own)=="Maximaler Rang erreicht","max rank enforced");
             // Talents persist between runs in the real game only (decision 25.11.2026); renamed test builds stay per run.
             ft_check(!talent_persistent(),"test build keeps talents per run (no ini side effects)");
-            // Slower meta progression: only main-boss points (and the ranks bought with them) survive a run.
-            ft_check(global.talent_spent_meta==1 && talent_rank_meta(own)==1,"the main-boss point was spent first and is permanent");
-            global.talent_persist_override=true;file_delete(talent_config().save_file);
+            // Points of the account are spent first and are permanent; points granted inside a session are not.
+            ft_check(global.talent_spent_meta==3 && talent_rank_meta(own)==2 && talent_rank_meta(gated)==1,"the account points were spent first and are permanent");
+            global.talent_persist_override=true;file_delete(savegame_talent_file());
             var keep_meta=talent_rank_meta(own),keep_mp=global.talent_points_meta,keep_ms=global.talent_spent_meta;
             talent_save();talent_reset_run();
-            ft_check(talent_rank(own)==keep_meta && talent_rank(gated)==talent_rank_meta(gated) && global.talent_points==keep_mp && global.talent_spent==keep_ms,"only boss-point talents survive a new run");
+            ft_check(talent_rank(own)==keep_meta && talent_rank(gated)==talent_rank_meta(gated) && global.talent_points==keep_mp && global.talent_spent==keep_ms,"only talents bought with account points survive a new run");
             ft_check(talent_respec() && talent_rank(own)==0 && global.talent_spent==0 && global.talent_points_meta==keep_mp+keep_ms,"respec refunds the permanent points");
             talent_reset_run();ft_check(talent_rank(own)==0 && global.talent_points==keep_mp+keep_ms,"respec is saved for the next run");
-            file_delete(talent_config().save_file);global.talent_persist_override=false;talent_reset_run();
+            file_delete(savegame_talent_file());global.talent_persist_override=false;savegame_state().xp=0;talent_reset_run(); // the further stages start without account points
             // Weapon levels are gone (order 28.11.): no card in the offers, the weapon look stays on tier 1.
             var offered=false;repeat(40){spell_choices_v2("chest");for(var oi=0;oi<array_length(global.spell_options);oi++)if(global.spell_options[oi].id==-2 || global.spell_options[oi].type=="weapon")offered=true;global.game_paused=false;global.chest_collected=false;}
             ft_check(!offered && !learn_spell(-2) && weapon_visual_tier()==1,"no weapon upgrade card in 40 offers; the weapon look stays on tier 1");
@@ -219,7 +222,7 @@ function ft_controller_tick() {
             if(global.ft_frame<30)return;
             ft_clear();global.ft_stage=6;global.ft_frame=0;break;
         case 6: // T opens the pause menu on the talent tab: buy a node with the mouse, drag the map, switch the tabs, capture them
-            talent_grant(2);
+            talent_grant(2);global.talent_edit_override=false;
             global.ft_press_key=ord("T");
             global.ft_stage=7;global.ft_frame=0;break;
         case 7:
@@ -229,7 +232,12 @@ function ft_controller_tick() {
                 var TL=pause_tabs_layout(),b0=pause_button_rect(0,5),b4=pause_button_rect(4,5);
                 ft_check(array_length(pause_tab_names())==5 && pause_tab_names()[0]=="Status" && pause_tab_names()[3]=="Talente" && b0.y>TL.ay+TL.ah && b4.x>b0.x && TL.aw>=display_get_gui_width()*.85,"five tabs over the full width, the actions in a bar below the content");
             }
+            if(global.ft_frame==3){var L0=talent_menu_layout(),p0=talent_node_pos(L0,talent_find("g_scav"));global.ft_mx=p0.x;global.ft_my=p0.y;global.ft_before=talent_rank("g_scav");global.ft_mouse_press=mb_left;}
             if(global.ft_frame==4) {
+                // overview in a run: the click learns nothing and says where talents are spent; the further checks of the
+                // tab itself (the same code runs in the title menu) use the test switch
+                ft_check(talent_rank("g_scav")==global.ft_before && tv3_state().note!="","a click in the talent tab of a run learns nothing and names the title menu");
+                global.talent_edit_override=true;
                 var L=talent_menu_layout(),node=talent_find("g_scav"),p=talent_node_pos(L,node);
                 global.ft_mx=p.x;global.ft_my=p.y;global.ft_before=talent_rank("g_scav");
                 // every node of the class lies inside the field (no dragging any more)
@@ -270,7 +278,7 @@ function ft_controller_tick() {
             if(global.ft_frame==35)global.ft_shot="pause-spells-"+cls;
             if(global.ft_frame==37)pause_tab_set(PAUSE_TAB_OPTIONS);
             if(global.ft_frame==39){global.ft_shot="pause-options-"+cls;ft_check(array_length(mv3_option_rows())==7,"options tab lists the seven settings");}
-            if(global.ft_frame==41){global.ft_press_key=vk_escape;}
+            if(global.ft_frame==41){global.ft_press_key=vk_escape;global.talent_edit_override=false;}
             if(global.ft_frame==45){ft_check(!global.talent_menu_active && !global.game_paused,"Escape closes the menu and resumes");global.ft_press_key=vk_tab;}
             if(global.ft_frame==47)ft_check(world_map_active() && global.game_paused && !global.normal_pause_active,"Tab opens the world map and pauses the run (no pause menu)");
             if(global.ft_frame==49)global.ft_shot="world-map-"+cls;
@@ -464,7 +472,7 @@ function ft_controller_tick() {
             global.talent_ranks[$ core]=bd.max;talent_rebuild_cache(); // the element mechanics below need the node
             ft_check(!talent_big_owned(core,3) && talent_big_block_reason(core,3)=="Dieses Element hat noch keine Version","elements without a version yet cannot be bought");
             // --- persistence of stock, owned versions and the active one
-            global.talent_persist_override=true;file_delete(element_config().save_file);
+            global.talent_persist_override=true;file_delete(savegame_element_file());
             es.loaded="none";es.total[2]=77;es.seen[2]=true;
             ft_check(!element_save(),"a state that was not loaded from the save is never written to it (test stock stays out of the real progress)");
             es.loaded="save";es.dirty=true;element_save();
@@ -478,7 +486,7 @@ function ft_controller_tick() {
             ft_check(element_state().total[0]==element_config().dev_stock && element_state().loaded=="dev","test mode starts from its own stock, not from the save");
             global.boss_test_pending=undefined;global.talent_persist_override=true;element_load();
             ft_check(element_state().loaded=="save" && element_state().total[2]==77 && element_state().total[0]!=element_config().dev_stock,"back in the real game the save is read again; no test stock leaks in");
-            file_delete(element_config().save_file);global.talent_persist_override=false;
+            file_delete(savegame_element_file());global.talent_persist_override=false;
             es=element_state();
             // --- elemental weapon cores change the automatic attack
             talent_big_set_active(core,-1);apply_passives(pl);
@@ -768,9 +776,8 @@ function ft_controller_tick() {
             for(var i=0;i<3;i++){global.active_spells[i].level=9;global.passive_spells[i].level=9;}
             ft_check(spell_build_complete(),"three + three abilities at level 9 complete the build");
             for(var i=0;i<3;i++){global.active_spells[i].level=1;global.passive_spells[i].level=1;}
-            var tp0=global.talent_points,te0=global.talent_earned;talent_on_level(2);var tp2=global.talent_points;talent_on_level(3);var tp3=global.talent_points;talent_on_level(4);
-            ft_check(tp2==tp0+1 && tp3==tp2 && global.talent_points==tp3+1,"talent points come every second level now");
-            global.talent_points=tp0;global.talent_earned=te0;
+            var tp0=global.talent_points;talent_on_level(2);talent_on_level(3);talent_on_level(4);
+            ft_check(global.talent_points==tp0,"run levels give no talent points (account level instead)");
             var lv_keep=global.current_level;global.current_level=1;apply_passives(pl);var pw1=pl.player_power,hpm1=pl.max_hp,hs1=pl.weapon_haste;
             global.current_level=11;apply_passives(pl);
             ft_check(abs(pl.player_power-pw1-1.5)<.001 && pl.max_hp==hpm1+12 && abs(pl.weapon_haste-hs1-.03)<.0001,"ten levels add 1.5 power, 12 life and 3% weapon tempo (level growth)");
@@ -795,13 +802,13 @@ function ft_controller_tick() {
             if(f==21){ft_check(pl.motion_state!=player_motion_state.grounded,"pad: A jumps");global.pad_fake.held=[];}
             if(f==110)global.pad_fake.held=["b"];
             if(f==112){ft_check(pl.dodge_timer>0,"pad: B dodges");global.pad_fake.held=[];}
-            if(f==130){talent_grant(1);global.pad_fake.held=["y"];}
+            if(f==130){talent_grant(1);global.pad_fake.held=["y"];global.talent_edit_override=true;} // the tab of a run is an overview; the click path itself is the same as in the title menu
             if(f==132){ft_check(global.game_paused && pause_tab_get()==PAUSE_TAB_TALENTS,"pad: Y opens the talent tab");global.pad_fake.held=[];
                 var tp=talent_node_pos(talent_menu_layout(),talent_find("g_scav"));global.ft_mx=tp.x;global.ft_my=tp.y;global.ft_pad_rank=talent_rank("g_scav");}
             if(f==134)global.pad_fake.held=["a"];
             if(f==136){ft_check(talent_rank("g_scav")==global.ft_pad_rank+1,"pad: A clicks the orb under the pointer");global.pad_fake.held=[];}
             if(f==138)global.pad_fake.held=["x"];
-            if(f==140){ft_check(talent_rank("g_scav")==global.ft_pad_rank,"pad: X takes the rank back (right click)");global.pad_fake.held=[];
+            if(f==140){ft_check(talent_rank("g_scav")==global.ft_pad_rank,"pad: X takes the rank back (right click)");global.pad_fake.held=[];global.talent_edit_override=false;
                 global.ft_pad_cx=P.cursor_x;global.ft_pad_px=pl.x;global.pad_fake.lx=P.cursor_x<display_get_gui_width()/2 ? 1 : -1;}
             if(f==150){ft_check(abs(P.cursor_x-global.ft_pad_cx)>40 && pl.x==global.ft_pad_px,"pad: the stick moves the menu pointer, not the figure ("+string(P.cursor_x-global.ft_pad_cx)+" px)");
                 global.pad_fake.lx=0;global.ft_pad_tab=pause_tab_get();global.pad_fake.held=["rb"];}
@@ -858,8 +865,11 @@ function ft_controller_tick() {
                 ft_check(global.talent_points==tp0+spent0 && dev_cheats().points==0 && global.talent_spent==0,"test helper: taking the points back refunds everything and removes the test points ("+string(global.talent_points)+")");
             }
             if(global.ft_frame==120) {
+                var acc0=savegame_state().xp;savegame_xp_add(500);
                 player_receive_damage(pl,500,"all");
                 ft_check(global.game_over,"second lethal hit later ends the run");
+                var rs=global.run_summary;
+                ft_check(is_struct(rs) && rs.reason=="death" && rs.counts && rs.xp1==acc0+500 && rs.xp>=500 && !savegame_state().run_open && savegame_state().runs==1,"the end of the run closes it in the save game and reports what it brought in");
                 global.ft_metrics[$ cls+"_particles_peak"]=array_length(global.spell_particles);
             }
             if(global.ft_frame<130)return;
