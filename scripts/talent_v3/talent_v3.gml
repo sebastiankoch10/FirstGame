@@ -57,9 +57,9 @@ function tv3_node_state(_n) {
     if(rk>0)return 2;
     return talent_requirements_met(_n.id) ? 1 : 0;
 }
-/// Icon of a node: the sheet of Codex (icon_tal_<id>, three looks = ranks) or the older single icon.
+/// Icon of a node: the sheet of Codex (icon_tal_<id>, three drafts to choose from, scripts/spell icon_variant) or the older single icon.
 function tv3_icon(_d) {var t=asset_get_index("icon_tal_"+_d.id);return sprite_exists(t) ? t : asset_get_index(_d.icon);}
-function tv3_icon_frame(_d) {return clamp(talent_rank(_d.id),1,3)-1;}
+function tv3_icon_frame(_d) {return icon_variant(tv3_icon(_d));}
 function tv3_radial_pos(_n,_k,_count) {var a=90+_k*360/_count;return {x:_n.x+lengthdir_x(46,a),y:_n.y+lengthdir_y(46,a)};}
 /// Elements of the ring: the ones with a version, then one grey "?" for the rest.
 function tv3_radial_elements() {var e=talent_big_elements(),out=[];for(var i=0;i<array_length(e);i++)array_push(out,e[i]);array_push(out,-1);return out;}

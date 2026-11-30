@@ -57,7 +57,7 @@ PASSIVE_REQUIREMENTS={
 # Pool since 28.11.2026 (user decisions): six active abilities (three slots, cast by key) and six new passive abilities
 # (three slots) are offered. Everything else stays in the catalog with pool=False: switched off, not deleted.
 # Active values: longer cooldowns with more effect per cast (a key press should matter) and roughly the damage of the
-# former six automatic slots carried by three (QA/V3_SIMULATION_REPORT.md as the starting point). New, untested values.
+# former six automatic slots carried by three (docs/_archive/berichte/QA_V3_SIMULATION_REPORT.md as the starting point). New, untested values.
 # `final`: what rank 9 adds on top of the normal growth (user order 29.11.2026: only three active slots, so a fully
 # built spell must clear groups of normal enemies; rank 7 has a third of the step, rank 8 two thirds). area / range /
 # damage are factors, chain and hits are added counts, pierce lets the fireball fly through normal enemies. Bosses take

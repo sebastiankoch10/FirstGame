@@ -11,7 +11,7 @@
   - Elementarpartikel (seit 28.11., statt Münzen; Objekt `ObjectElementParticle`): geben Erfahrung und zählen dauerhaft je Element; sie schalten Elementarversionen großer Talentknoten frei, die den Auto-Hit verändern. Seit 29.11. kleine Wolken aus Leuchtpunkten, die verschmelzen (`docs/Systeme/Elemente.md`).
   - Level: nur der Wald (`Room1`); Kampagnenziel sind drei Akte mit je drei Leveln (Leitbild). Sumpf und Aschenfrost-Ruinen sind seit 29.11. aus dem Spiel entfernt (Nutzerauftrag).
   - Gegner im Wald (seit 29.11.): Skelettkrieger, -späher und -wache als Horde, selten Waldfee, Waldschlange und Wald-Irrwisch mit Eliteform (`docs/Systeme/Gegner & Spawns.md`).
-  - Bosse (seit 28.11.): Minibosse in Minute 5, 15, 25 (Waldwächter, Runenwächter, Dornenhüter); Hauptbosse in Minute 10, 20, 30 mit 9 Fähigkeiten, freigeschaltet 3/6/9 nach Begegnung. Feste Reihenfolge im Wald: Sumpfbehemoth, Zwillingshexen, Drache als Endboss. Übersicht aus dem Code: `docs/Systeme/Bosskatalog.md` (`python tests/tools/write_boss_catalog.py`). Figuren seit 29.11.: Zwillingshexen als astrale Lichtkörper (Umschalter `BV2_WITCH_ASTRAL`), Sumpfbehemoth als krötenartiger Mireheart, Drache aus Teilen und grün (nie ersetzen), Minibosse mit Zwischengrafik (`docs/Systeme/Bosse.md`). Die Attacken des Drachen zeigen ihre Fläche ohne Marker (keine Randlinien, keine flachen Farbflächen).
+  - Bosse (seit 28.11.): Minibosse in Minute 5, 15, 25 (Waldwächter, Runenwächter, Dornenhüter); Hauptbosse in Minute 10, 20, 30 mit 9 Fähigkeiten, freigeschaltet 3/6/9 nach Begegnung. Feste Reihenfolge im Wald: Sumpfbehemoth, Zwillingshexen, Drache als Endboss. Übersicht aus dem Code: `docs/Systeme/Bosskatalog.md` (`python tests/tools/write_boss_catalog.py`). Figuren seit 29.11.: Zwillingshexen als astrale Lichtkörper (die früheren Hexen sind seit 30.11. gelöscht), Sumpfbehemoth als krötenartiger Mireheart, Drache aus Teilen und grün (nie ersetzen), Minibosse mit Zwischengrafik (`docs/Systeme/Bosse.md`). Die Attacken des Drachen zeigen ihre Fläche ohne Marker (keine Randlinien, keine flachen Farbflächen).
     - Treffer (seit 28.11.): keine Trefferhöhen. Flächen am Boden prüfen die Füße, fliegende Geschosse den sichtbaren Körper; Schutz geben nur die Ausweichrolle und der Beginn eines Slides.
     - Wald (Prototyp „Dynamic World Progression“, `docs/Design/Kampf & Begegnungen.md` Abschnitt 10): Der Tempelhof steht ab Minute 5 (vier Tore, auf der Karte). Ab 25:00 schließt sich der Wald sofort wie eine Zone (55 s, Nebel außerhalb des Wegs, keine Dornen); der Miniboss der Minute 25 wartet im Tempelhof, der dritte Hauptboss erwacht dort ab Minute 30, danach endet das Level. Am Tempel kommen Gegner in begrenzten Wellen, der Weg zum Boss bleibt frei.
 - **Tech-Stack:**
@@ -35,9 +35,7 @@
 | `docs/Design/` | **Design-Kanon (verbindlich):** Leitbild, Kampf, Boss-Design, Klassen, Progression, Visuelles Leitbild, Fähigkeiten/VFX/Audio, Technische Architektur, Assets, Qualitätsstandard, Roadmap |
 | `docs/` | Obsidian-Vault mit Übergabe (`HANDOFF.md`, `LOG.md`, `DECISIONS.md`), Systemnotizen (`docs/Systeme/`), Archiv, Export (`docs/_export/`, nur Momentaufnahme) |
 | `output/` | Alte Codex-Builds (ca. 820 MB), gitignored. Keine neuen Builds hier ablegen; kann vom Nutzer gelöscht werden. |
-| `DEVELOPMENT_PROGRESS.md`, `TODO.md`, `QA/CURRENT_STATUS.md` | Ausführlicher Stand bis 2026-11-24. Wird nicht mehr laufend gepflegt; der aktuelle Stand steht in `docs/HANDOFF.md`. |
-| `LEVEL_EXPANSION_PROGRESS.md`, `QA/QA_SUMMARY.md`, `QA/README.md` | Level-Stand, Bot-Simulationen und Regression aus der Codex-Zeit |
-| übrige Root-`*_REPORT.md`, `BOSS_CATALOG.md`, `SPELL_CATALOG.md` | Frühere Stände, seit 28.11. oben als „ALTER BERICHT – NICHT AKTUELL“ gekennzeichnet. Werte können veraltet sein; im Zweifel gilt der Code. |
+| `docs/_archive/berichte/` | Alle Berichte aus der Codex-Zeit (bis 30.11. im Projektordner und in `QA/`: `*_REPORT.md`, `DEVELOPMENT_PROGRESS.md`, `TODO.md`, `BOSS_CATALOG.md`, `SPELL_CATALOG.md`, `QA_*.md`). Alter Stand, nicht maßgeblich; Werte können veraltet sein, im Zweifel gilt der Code. Aktueller Stand: `docs/HANDOFF.md`. |
 
 ## Design-Kanon (verbindlich)
 - **Ort:** `docs/Design/`. Einstieg ist `Leitbild.md`: Identität, Säulen, globale Grundsätze G1–G14 und die **Vorrangregeln**.
@@ -48,7 +46,7 @@
   4. `docs/Systeme/*` (nur Ist-Beschreibung)
   5. HANDOFF und LOG (Stand)
   6. `Bugs & Ideen` (unverbindlich)
-  7. Root-`*_REPORT.md`, `DEVELOPMENT_PROGRESS.md`, `TODO.md`, `QA/*.md`, `FirstGame_ArtPack/**/*.md`, `docs/_archive/`, `docs/_export/` (historisch, Momentaufnahme)
+  7. `docs/_archive/` (darin seit 30.11. alle alten Berichte: `berichte/`), `FirstGame_ArtPack/**/*.md`, `docs/_export/` (historisch, Momentaufnahme)
 - **Geltungsbereich:**
   - **Global** gilt, was im Leitbild steht.
   - **Systemspezifisch** gelten Kampf, Boss-Design, Progression, Fähigkeiten/VFX/Audio, Technische Architektur und Assets.
@@ -91,9 +89,9 @@ Abgelesen aus den Skripten. Alle Builds sind isolierte Kopien unter `%LOCALAPPDA
 - **Weitere Werkzeuge:**
   - Szenen-Aufnahme: `python tests/tools/record_scene.py walk|combat|spell|boss|horde|world` (feste 60-Hz-Bildzeit, WebP und Übersichtsbild unter `%LOCALAPPDATA%\FirstGame-Tests\scene\`). Für Bewegung, Timing und Effekte statt Einzelbildern.
   - Produktions-ZIP nur auf ausdrücklichen Wunsch: `python tests/tools/build_production.py`.
-  - Grafik- und Weltgenerierung: `tests/tools/levels/`, siehe `LEVEL_EXPANSION_PROGRESS.md`.
+  - Grafik- und Weltgenerierung: `tests/tools/levels/`, siehe `docs/_archive/berichte/LEVEL_EXPANSION_PROGRESS.md`.
   - Spielerfiguren: `python tests/tools/characters/import_character_models.py [--check|--report|--sheet PNG]` importiert die Streifen aus `FirstGame_ArtPack/characters/entwuerfe_2026-11/` und gleicht dabei Maßstab, Farben und Seitenlage aus. Samurai: `python tests/tools/characters/import_samurai.py [--check|--sheet PNG]`.
-  - Boss-Figuren: `python tests/tools/bosses/import_boss_models.py [--check|--report|--only FIGUR]` (Figuren `fire`, `ice`, `astralfire`, `astralice`, `mireheart`); Drache grün: `python tests/tools/bosses/recolor_dragon.py [--check]`; Drachenteile: `python tests/tools/bosses/build_dragon_parts.py [--preview]`.
+  - Boss-Figuren: `python tests/tools/bosses/import_boss_models.py [--check|--report|--only FIGUR]` (Figuren `astralfire`, `astralice`, `mireheart`); Drache grün: `python tests/tools/bosses/recolor_dragon.py [--check]`; Drachenteile: `python tests/tools/bosses/build_dragon_parts.py [--preview]`.
   - Waldgegner: `python tests/tools/enemies/import_forest_enemies.py [--check|--report|--sheet PNG]`. Icons für Fähigkeiten, Talente und Ausrüstung: `python tests/tools/ui/import_icons.py [--check|--sheet PNG]`.
   - Musik: `python Audio/Sources/build_level1_music.py [--check]` (Prototypen von Codex als Schleifen, Ogg). Sie ist die einzige Musik im Spiel und läuft im Level durchgehend, auch im Bosskampf.
   - Pfade zu Quellgrafik unter `FirstGame_ArtPack/` liest jedes Werkzeug nur aus `tests/tools/assets/art_paths.py`. Prüfung: `python tests/tools/assets/art_paths.py --check` (0 Verweise außerhalb der Tabelle).
@@ -185,7 +183,6 @@ Details: `docs/Systeme/Review-Center.md`. Der Nutzer prüft Inhalte im Spiel (Ha
   - `docs/DECISIONS.md`: nur gezielt per Suche
   - `docs/ai-activity.log` (lokal, seit 26.11. nicht mehr versioniert), `docs/_archive/`, `docs/_export/`, `QA/data/`, `QA/logs/`
   - generierte Dateien (`level_layout_*`, `spell_v2_catalog`)
-  - Root-`*_REPORT.md`, `DEVELOPMENT_PROGRESS.md`, `TODO.md`, `QA/CURRENT_STATUS.md`
 - **Ausgaben klein halten:**
   - Lange Ausgaben kürzen (`| tail -30`, `| head`).
   - Testläufe nur über die PASS/FAIL-Zahlen auswerten.

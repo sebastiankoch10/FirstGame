@@ -34,16 +34,17 @@ function fxp_ramp(_el) {
         [make_color_rgb(250,232,190),make_color_rgb(213,174,101),make_color_rgb(140,104,62),make_color_rgb(80,60,40)],                                  // earth
         [make_color_rgb(236,255,200),make_color_rgb(150,236,110),make_color_rgb(70,168,72),make_color_rgb(34,92,44)],                                   // nature / poison
         [make_color_rgb(255,255,236),make_color_rgb(255,236,150),make_color_rgb(255,196,80),make_color_rgb(190,120,30)],                                // holy
-        [make_color_rgb(96,88,82),make_color_rgb(78,72,70),make_color_rgb(60,58,60),make_color_rgb(44,44,48)]                                           // 8 smoke (lit)
+        [make_color_rgb(96,88,82),make_color_rgb(78,72,70),make_color_rgb(60,58,60),make_color_rgb(44,44,48)],                                          // 8 smoke (lit)
+        [make_color_rgb(255,214,224),make_color_rgb(255,64,96),make_color_rgb(170,16,44),make_color_rgb(60,6,20)]                                       // 9 power stage of awakened abilities
     ];
-    return ramps[clamp(_el,0,8)];
+    return ramps[clamp(_el,0,9)];
 }
 /// Colour lookup table of a ramp (32 steps, built once per element): drawing reads lut[t*31] instead of mixing two
 /// colours per particle and frame (profile 27.11.: fxp_draw 1.3-1.8 ms in the horde).
 function fxp_lut(_el) {
     static luts=undefined;
-    if(is_undefined(luts)){luts=array_create(9);for(var e=0;e<9;e++){var r=fxp_ramp(e),l=array_create(32);for(var i=0;i<32;i++)l[i]=fxp_ramp_color(r,i/31);luts[e]=l;}}
-    return luts[clamp(_el,0,8)];
+    if(is_undefined(luts)){luts=array_create(10);for(var e=0;e<10;e++){var r=fxp_ramp(e),l=array_create(32);for(var i=0;i<32;i++)l[i]=fxp_ramp_color(r,i/31);luts[e]=l;}}
+    return luts[clamp(_el,0,9)];
 }
 function fxp_ramp_color(_ramp,_t) {
     var n=array_length(_ramp)-1,f=clamp(_t,0,.9999)*n,i=floor(f);

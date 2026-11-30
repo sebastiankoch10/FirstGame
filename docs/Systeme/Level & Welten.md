@@ -15,7 +15,7 @@ Eine Welt seit 29.11.: der Wald (`Room1`, handgebauter Master-Wald). Sumpf und A
 - `scripts/level_layout_swamp` und `scripts/level_layout_ashfrost`: generierte Daten, **nicht von Hand ändern**. Erzeugt mit `tests/tools/levels/build_level.py`.
 - `scripts/master_world`: der Wald. Objekte: `ObjectMasterWorld`, `ObjectMasterScenery`, `ObjectLevelWorld`, `ObjectLevelProp`.
 - Räume: `RoomMenu`, `Room1`. Fehlt der Raum eines Levels, führt `level_room` in den Wald.
-- Doku: `LEVEL_EXPANSION_PROGRESS.md`. Test: `tests/level_harness.gml`.
+- Doku: `docs/_archive/berichte/LEVEL_EXPANSION_PROGRESS.md`. Test: `tests/level_harness.gml`.
 
 - **Weltverlauf des Walds (Dynamic World Progression, Prototyp seit 27.11.)**, `scripts/world_progression` (Präfix `dwp_`), Soll in [[Kampf & Begegnungen]] 10:
   - **Zustand:** `global.dwp` (Phase `open` → `closing` → `arena` → `boss` → `cleared` → `done`), Zellraster 32 × 32 zu 128 px (0 frei, 1 Dickicht, 2 Hofboden, 3 Hofrand).

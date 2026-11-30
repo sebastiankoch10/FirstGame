@@ -1,6 +1,6 @@
 /// Equipment: every run starts without gear. Items drop from bosses (guaranteed) and rarely from normal enemies,
 /// are picked up by walking over them, auto-equip into empty slots, otherwise go to the backpack.
-/// Values are new design values (no earlier specification existed); see DEVELOPMENT_PROGRESS.md.
+/// Values are new design values (no earlier specification existed); see docs/_archive/berichte/DEVELOPMENT_PROGRESS.md.
 function equipment_config() {
     static cfg={enemy_drop_chance:.003,backpack_size:18,pickup_radius:34,max_world_drops:24,
         ilvl_minutes:2.5,rarity_mult:[1,1.1,1.22,1.38],rarity_stats:[1,2,3,4]};
@@ -255,20 +255,16 @@ function equipment_menu_step(_L,_mx,_my) {
     for(var i=0;i<equipment_config().backpack_size;i++){var r=equipment_bag_rect(G,i);if(point_in_rectangle(_mx,_my,r.x,r.y,r.x+r.w,r.y+r.h))global.equipment_hover=100+i;}
     equipment_input(_mx,_my); // drag and drop, click, right click (scripts/equipment_ui)
 }
-/// Tier of an item (0..3 from the item level, same rule as equipment_base_name).
-function equipment_item_tier(_item) {
-    if (variable_struct_exists(_item, "tier")) return clamp(_item.tier, 0, 3);
-    return clamp(floor((_item.ilvl - 1) / 4), 0, 3);
-}
 /// Item picture: the slot icon in spr_eq_icons. (The per-class pictures cut from the old figures' gear are gone,
 /// user order 29.11.2026; the rarity shows in the frame colour.)
-/// Since 29.11.2026 (icon sheets of Codex): a picture of the piece itself, spr_eqi_<kind> with one frame per item tier;
+/// Since 29.11.2026 (icon sheets of Codex): a picture of the piece itself, spr_eqi_<kind> with three drafts to choose from
+/// (user 30.11.2026; until chosen, draft 1, scripts/spell icon_variant);
 /// the weapon follows the class. The slot symbols of spr_eq_icons stay as the fallback and for empty slots.
 function equipment_item_icon(_item) {
     var kind=_item.slot;
     if(kind=="weapon"){var cls=variable_global_exists("selected_character") ? global.selected_character : "Sword";kind="weapon_"+(cls=="Mage" ? "mage" : (cls=="Ranger" ? "ranger" : (cls=="Samurai" ? "samurai" : "sword")));}
     var piece=asset_get_index("spr_eqi_"+kind);
-    if(sprite_exists(piece))return {spr:piece,frame:clamp(equipment_item_tier(_item),0,sprite_get_number(piece)-1)};
+    if(sprite_exists(piece))return {spr:piece,frame:icon_variant(piece)};
     return {spr:asset_get_index("spr_eq_icons"),frame:equipment_icon_frame(_item.slot)};
 }
 function equipment_icon_draw(_item,_x,_y,_size,_alpha=1) {

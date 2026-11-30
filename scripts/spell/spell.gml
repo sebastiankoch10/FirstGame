@@ -58,6 +58,7 @@ function apply_attack_damage(_target, _amount, _source, _sid=0) {
         if(_target.burn_time>0 || _target.slow_time>0 || _target.shock_time>0){factor*=1+pl.resonance;if(pl.resonance>0){run_stats_cast(SPELL.RESONANCE);fx_resonance_spark(_target);}}
         critical=pl.crit_chance>0 && random(1)<pl.crit_chance;if(critical){factor*=pl.crit_damage;run_stats_get(SPELL.CRIT).hits++;run_stats_cast(SPELL.CRIT);}
         if(_sid>0 && boss_is_actor(_target))factor*=spell_boss_factor(_sid); // final ranks clear groups, bosses take the earlier damage
+        if(_sid>0 && spell_awake(_sid)){if(is_struct(d) && d.type==SPELL_TYPE.ACTIVE)factor*=SPELL_AWAKE_DAMAGE;spell_awake_fx(_target.x,_target.y-12);} // power stage (passives: scripts/passives_v3)
     }
     var actual_damage = round(max(1, _amount*factor));
     if(dev_cheats().oneshot)actual_damage=max(actual_damage,ceil(_target.hp)); // test helper of the options tab: every hit kills
@@ -96,7 +97,12 @@ function learn_spell(_sid) {
     var entries = active ? global.active_spells : global.passive_spells;
     for (var i=0; i<array_length(entries); i++) {
         if (name_to_spell_id(entries[i].name) == _sid) {
-            if (entries[i].level >= d.max_level) return false;
+            if (entries[i].level >= d.max_level) { // complete build: the choice awakens the ability (power stage)
+                if (spell_legacy() || spell_awake(_sid) || !spell_build_complete()) return false;
+                entries[i].awake = true;
+                fg_sfx("spell_upgrade");
+                return true;
+            }
             entries[i].level += 1;
             fg_sfx("spell_upgrade");
             return true;
@@ -183,15 +189,55 @@ function spell_ui_layout() {
         tx:compact ? 16 : cw+32, ty:compact ? 360 : 96,
         tw:compact ? w-32 : w-cw-48, bottom:h-24};
 }
+/// Power stage of a complete build (idea of the user 30.11.2026, "Haki"): once all six abilities are at level 9 the
+/// offer awakens one ability per choice. An awakened active ability deals SPELL_AWAKE_DAMAGE times its damage, an
+/// awakened passive works like SPELL_AWAKE_LEVELS further levels (scripts/passives_v3). Every awakened ability, whatever
+/// its element, carries the same mark: the crimson crown on its icon and crimson sparks on its hits. First values.
+#macro SPELL_AWAKE_DAMAGE 1.5
+#macro SPELL_AWAKE_LEVELS 3
+function spell_entry(_sid) {
+    for(var g=0;g<2;g++){var list=g==0 ? global.active_spells : global.passive_spells;for(var i=0;i<array_length(list);i++)if(list[i].id==_sid)return list[i];}
+    return undefined;
+}
+function spell_awake(_sid) {var e=spell_entry(_sid);return is_struct(e) && variable_struct_exists(e,"awake") && e.awake;}
+/// Abilities of a complete build that are not awakened yet (empty while the build is incomplete).
+function spell_awake_candidates() {
+    var out=[];if(spell_legacy() || !spell_build_complete())return out;
+    for(var g=0;g<2;g++){var list=g==0 ? global.active_spells : global.passive_spells;for(var i=0;i<array_length(list);i++)if(!spell_awake(list[i].id))array_push(out,list[i].id);}
+    return out;
+}
+/// The shared mark on an icon: a dark crimson frame with small flames on its upper edge.
+function spell_awake_mark(_x,_y,_size) {
+    var t=current_time/1000,p=.6+.4*sin(t*5),dark=make_color_rgb(70,6,22),hot=make_color_rgb(255,64,96);
+    draw_set_alpha(1);draw_set_color(dark);draw_rectangle(_x-1,_y-1,_x+_size,_y+_size,true);
+    draw_set_color(merge_color(dark,hot,p));draw_rectangle(_x,_y,_x+_size-1,_y+_size-1,true);
+    for(var k=0;k<4;k++){
+        var fx=round(_x+_size*(.12+.25*k)),h=3+round(3*(.5+.5*sin(t*7+k*1.9)));
+        draw_set_color(dark);draw_rectangle(fx-1,_y-h-1,fx+2,_y-1,false);draw_set_color(hot);draw_rectangle(fx,_y-h,fx+1,_y-1,false);
+    }
+    draw_set_color(c_white);
+}
+/// The shared mark in the world: a few crimson sparks rising from a hit of an awakened ability (visual only, limited
+/// to a handful per frame so wide areas do not flood the particle pool).
+function spell_awake_fx(_x,_y) {
+    if(!variable_global_exists("spell_awake_fx_frame") || global.spell_awake_fx_frame!=current_time){global.spell_awake_fx_frame=current_time;global.spell_awake_fx_count=0;}
+    if(global.spell_awake_fx_count>=5 || vfx_quality()==0)return;
+    global.spell_awake_fx_count++;
+    repeat(fxp_n(3))fxp_add(_x+vfx_random_range(-8,8),_y-6+vfx_random_range(-8,4),vfx_random_range(-26,26),-70-vfx_random(70),.28+vfx_random(.2),9,vfx_random(1)<.4 ? 2 : 1,FXP_STREAK);
+}
+/// Frame of an icon sheet of Codex: each sheet holds three drafts the user chooses from (user 30.11.2026, they are no
+/// stages). Until a choice is recorded here, draft 1 is shown everywhere.
+function icon_variant(_spr) {return 0;}
 function spell_ui_icon(_sid,_x,_y,_size) {
     if(_sid==-2){var c=talent_class_key(),spr=c=="Mage" ? icon_fg_magic_arcane : (c=="Ranger" ? icon_fg_nature : icon_fg_sword);draw_sprite_stretched(spr,0,_x,_y,_size,_size);return;}
     var d=GetSpellData(_sid);
     if (!is_struct(d)) return;
-    // icon sheets of Codex (29.11.2026): one icon per ability with three looks, one per band of its level (1-3, 4-6, 7-9)
+    // icon sheets of Codex (29.11.2026): three drafts per ability for the user to choose from (30.11.2026); until he has
+    // chosen, the first draft is the icon at every level (icon_variant)
     var ab=asset_get_index("icon_ab_"+string(_sid));
-    if(sprite_exists(ab)){draw_sprite_stretched(ab,clamp((max(1,spell_level(_sid))-1) div 3,0,sprite_get_number(ab)-1),_x,_y,_size,_size);return;}
-    var spr=asset_get_index(d.icon_sprite_name);
-    if (sprite_exists(spr)) draw_sprite_stretched(spr,0,_x,_y,_size,_size);
+    if(sprite_exists(ab))draw_sprite_stretched(ab,icon_variant(ab),_x,_y,_size,_size);
+    else {var spr=asset_get_index(d.icon_sprite_name);if (sprite_exists(spr)) draw_sprite_stretched(spr,0,_x,_y,_size,_size);}
+    if(spell_awake(_sid))spell_awake_mark(_x,_y,_size);
 }
 function spell_ui_panel(_x,_y,_w,_h,_selected) {
     draw_set_alpha(1);

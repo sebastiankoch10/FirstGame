@@ -1,6 +1,6 @@
 """Evaluate the v3 cohort (talents + equipment + boss choreography) without touching the Codex-era analysis files.
 
-  python QA/tools/analyze_v3.py --runs QA/data/v3-*/worker-*.jsonl --out QA/data/v3-analysis.json --report QA/V3_SIMULATION_REPORT.md
+  python QA/tools/analyze_v3.py --runs QA/data/v3-*/worker-*.jsonl --out QA/data/v3-analysis.json --report QA/data/v3-simulation-report.md
 
 Only completed full runs (death or 1800 s) are counted. Unfinished worker rows are ignored and reported as such.
 Statistics reuse the helpers of analyze_qa.py (Wilson intervals, seeded bootstrap of observed values).
@@ -66,7 +66,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--runs', nargs='+', required=True)
     ap.add_argument('--out', type=Path, default=ROOT / 'QA/data/v3-analysis.json')
-    ap.add_argument('--report', type=Path, default=ROOT / 'QA/V3_SIMULATION_REPORT.md')
+    ap.add_argument('--report', type=Path, default=ROOT / 'QA/data/v3-simulation-report.md')
     ap.add_argument('--compare', nargs='*', default=[], help='Codex-era cohort files for a baseline comparison of survival times')
     ap.add_argument('--boss', nargs='*', default=[], help='isolated boss encounter JSONL (run_boss_mc.py)')
     args = ap.parse_args()

@@ -15,8 +15,8 @@ What the tool does per figure:
   - enlarges the behemoth by 2 (whole art pixels): the delivery holds it at about 170 px, the game needs it at its
     old size (visual height 340, body radius 130) and a non-integer scale would blur the pixels.
 
-Result: spr_boss_<figure>_<action>_<direction> for figure fire, ice (twin witches), astralice, astralfire (their light
-bodies) and mireheart (the toad-like
+Result: spr_boss_<figure>_<action>_<direction> for figure astralice, astralfire (the twin witches as light bodies; the
+earlier witch figures fire / ice were deleted on 30.11.2026) and mireheart (the toad-like
 figure that replaces the behemoth in the game since 29.11.2026; the old behemoth sprites stay next to it), eight directions.
 The dragon is not imported here (user decision 29.11.: it keeps its part-based model and is only recoloured green,
 tests/tools/bosses/recolor_dragon.py).
@@ -37,8 +37,6 @@ ALPHA = 128
 
 # figure -> source folder, reference height (px, before the integer enlargement), enlargement, colours, cell
 FIGURES = {
-    "fire": dict(folder="zwillingshexen/feuerhexe", ref=128, up=1, colors=64, cell=224, spell="feuerzauber_8x4"),
-    "ice": dict(folder="zwillingshexen/eishexe", ref=128, up=1, colors=64, cell=224, spell="frostzauber_8x4"),
     # Astral twin witches (Codex, 29.11.2026): faceless light bodies, narrow ice and broad fire silhouette. Body atlases
     # only (postures and gestures); the projectiles in vfx/ are separate picture sources and are not imported here.
     "astralice": dict(base="drafts", folder="eishexe", ref=132, up=1, colors=48, cell=224, spell="cast_gesture_body_8dir_4frames"),
@@ -69,16 +67,6 @@ ASTRAL_ACTIONS = {
 }
 MIREHEART_ATLASES = {"pose": ("pose_atlas_8x8", 8, (0, (0,))), "cycle": ("walk_cycle_8dir_4frames", 4, (0, (0, 1, 2, 3))),
                      "spell": (None, 4, (0, (0, 3))), "maul": ("maul_attack_body_8dir_4frames", 4, (0, (0, 3)))}
-# game action -> list of (atlas, column)
-WITCH_ACTIONS = {
-    "fly": [("cycle", c) for c in range(4)],
-    "fast": [("pose", 2)],
-    "charge": [("spell", 0), ("spell", 1)],
-    "cast": [("spell", 2), ("spell", 3)],
-    "hurt": [("hit", c) for c in range(4)],
-    "phase": [("pose", 6)],
-    "death": [("hit", c) for c in range(4, 8)],
-}
 # Mireheart pose columns (by eye, 29.11.2026): 0 rest, 2 flinch, 3 roar, 4 paw raised, 5 crouch, 6 paw and roar, 7 flat
 MIREHEART_ACTIONS = {
     "idle": [("pose", 0)],
@@ -91,9 +79,8 @@ MIREHEART_ACTIONS = {
     "phase": [("pose", 3)],
     "death": [("pose", 5), ("pose", 7)],
 }
-# Found by eye (29.11.2026): the fire witch's spell atlas holds a lamp instead of her torch and shows her face in the
-# "up" row, so her charge and cast come from the pose atlas (charge column 3, release column 4).
-ACTION_FIX = {"fire": {"charge": [("pose", 3)], "cast": [("pose", 4)]}}
+# Per-figure corrections of the action table (none since the earlier witches were deleted on 30.11.2026).
+ACTION_FIX = {}
 
 
 def source_dir(base=None):
@@ -236,7 +223,7 @@ def plan_figure(src, name, report, findings):
     cfg = FIGURES[name]; base = source_dir(cfg.get("base")) / cfg["folder"]
     astral = name.startswith("astral")
     atlases = dict(MIREHEART_ATLASES if name == "mireheart" else (ASTRAL_ATLASES if astral else WITCH_ATLASES))
-    actions = dict(MIREHEART_ACTIONS if name == "mireheart" else (ASTRAL_ACTIONS if astral else WITCH_ACTIONS)); actions.update(ACTION_FIX.get(name, {}))
+    actions = dict(MIREHEART_ACTIONS if name == "mireheart" else ASTRAL_ACTIONS); actions.update(ACTION_FIX.get(name, {}))
     cut, scale = {}, {}
     for key, (stem, cols, match) in atlases.items():
         stem = stem or cfg["spell"]

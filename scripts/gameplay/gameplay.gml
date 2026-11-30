@@ -17,8 +17,9 @@ function weapon_definition(_class) {
     switch(_class) {
         case "Mage": return {name:"Sternenstab",damage:25,power_scale:1,cooldown:96,range:480,kind:"wand",speed:10};
         case "Ranger": return {name:"Waldbogen",damage:6,power_scale:0.5,cooldown:18,range:580,kind:"bolt",speed:16};
-        // Samurai (fourth class, 29.11.2026): the sword's values with the longer reach of the nodachi. New, untested.
-        case "Samurai": return {name:"Nodachi",damage:18,power_scale:1.5,cooldown:44,range:136,kind:"sword",speed:0};
+        // Samurai (fourth class, 29.11.2026): own base values since 30.11.2026 (user: every class has its own). The long
+        // nodachi hits harder and slower with more reach; the figure is lighter and faster (ObjectPlayer Create). Untested.
+        case "Samurai": return {name:"Nodachi",damage:20,power_scale:1.5,cooldown:48,range:136,kind:"sword",speed:0};
         default: return {name:"Schwert",damage:18,power_scale:1.5,cooldown:44,range:116,kind:"sword",speed:0};
     }
 }
@@ -61,10 +62,13 @@ function weapon_auto_step() {
     if(global.game_paused || global.game_over || hp<=0)return;
     if (weapon_cooldown>0) weapon_cooldown--;
     if (attack_timer>0) attack_timer--;
-    if(weapon.kind!="sword") {class_weapon_auto_step();return;}
+    // No auto hit starts in a jump (user 30.11.2026): contact of normal enemies misses a figure in the air, so endless
+    // jumping would beat dodging. A swing or shot already under way finishes; the next one starts after landing.
+    var airborne=motion_state==player_motion_state.rising || motion_state==player_motion_state.falling;
+    if(weapon.kind!="sword") {if(airborne && class_pending<=0)return;class_weapon_auto_step();return;}
     if(weapon.kind=="sword") {
         if(sword_combo_active){master_sword_step();return;}
-        if(weapon_cooldown>0)return;
+        if(weapon_cooldown>0 || airborne)return;
         var sword_target=combat_nearest(id,weapon.range);
         if(instance_exists(sword_target))master_sword_start(sword_target);
         return;

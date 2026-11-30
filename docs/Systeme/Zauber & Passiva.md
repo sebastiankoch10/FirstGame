@@ -1,6 +1,6 @@
 ---
 tags: [system, zauber]
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 # Zauber & Passiva
 
@@ -67,10 +67,17 @@ updated: 2026-11-29
 - Feuerball durchdringend: `spell_fireball_pierce_hit`, `spell_fireball_explode` (`scripts/spell`); Endpunkt ist das Ziel beim Wirken (`cast_spell`).
 - Icons: `icon_ab_<id>` mit drei Bildern je Stufenband (`spell_ui_icon`).
 
+## Machtstufe des vollständigen Builds (seit 30.11., Idee des Nutzers „Haki“)
+- Sind alle sechs Fähigkeiten auf Stufe 9, bietet die Wahl bis zu drei Karten „Erwachen: <Fähigkeit>“ an (`spell_awake_candidates`, `spell_choices_v2`); Stufenaufstiege gehen dafür weiter, bis alle sechs erwacht sind, dann kommt die Karte „Build vollständig“.
+- Wirkung (erste Werte): erwachte aktive Fähigkeit ×1,5 Schaden (`SPELL_AWAKE_DAMAGE`, in `apply_attack_damage`), erwachte Passive wie drei weitere Stufen (`SPELL_AWAKE_LEVELS`, in `pv3_values`).
+- Gemeinsames Zeichen: karmesinroter Rahmen mit kleinen Flammen auf dem Symbol (`spell_awake_mark` in `spell_ui_icon`, also in HUD, Karten und Menü) und karmesinrote Funken auf jedem Treffer (`spell_awake_fx`, Partikelrampe 9). Platzhalter-Optik.
+- Zustand: Feld `awake` am Eintrag in `global.active_spells` / `passive_spells`; `learn_spell` erweckt eine Fähigkeit auf Maximalstufe, wenn der Build vollständig ist.
+- Icons: Die Tafeln von Codex enthalten je drei Entwürfe zur Auswahl; bis zur Wahl des Nutzers zeigt `icon_variant` überall den ersten.
+
 ## Abhängigkeiten
 [[Progression & Level-up]] · [[Licht, Wetter & Effekte]] (`spell_vfx`) · [[UI, HUD & Menüs]] · [[Bosse]] · [[Klassen & Startwaffen]]
 
 ## Bekannte Probleme
 - **Balance von Ü7 ungetestet:** Werte der sechs aktiven Fähigkeiten, der sechs Passiva und des Stufenwachstums sind erste Designwerte ohne Simulation oder Spieltest ([[Roadmap & Vertical Slice]] Ü10). Regression und Klassen-Suite prüfen weiter das alte System im Altmodus.
-- Große DPS-Spreizung im Run: Lightning, Iceball und Arcane Barrage liegen weit unter Ice Prison, Ember Field und Gravity Well (`QA/V3_SIMULATION_REPORT.md`). Nur Empfehlung, nichts geändert.
+- Große DPS-Spreizung im Run: Lightning, Iceball und Arcane Barrage liegen weit unter Ice Prison, Ember Field und Gravity Well (`docs/_archive/berichte/QA_V3_SIMULATION_REPORT.md`). Nur Empfehlung, nichts geändert.
 - Die drei Altprojektil-Objekte haben je eine `Collision_ObjectMonster.gml`, die in ihrer `.yy` nicht registriert ist und daher nie läuft ([[Bugs & Ideen]]).

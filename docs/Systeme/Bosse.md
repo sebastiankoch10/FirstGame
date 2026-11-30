@@ -1,6 +1,6 @@
 ---
 tags: [system, bosse]
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 # Bosse
 
@@ -52,7 +52,7 @@ updated: 2026-11-29
   - Import: `python tests/tools/bosses/import_boss_models.py --only mireheart` aus `FirstGame_ArtPack/bosses/full_action_atlas_drafts_2026-11/mireheart/` (Pose-, Lauf-, Sporen- und Prankenbogen). Das Werkzeug entfernt den roten Rand der Freistellung und verdoppelt in ganzen Pixeln auf etwa 250 px Höhe (rund dreifache Höhe der Samurai, wie im Entwurf).
   - Posen: Ruhe, Lauf (4 Bilder), Sporen laden / speien, Pranke heben / schlagen (aus dem Prankenbogen), Zucken (Treffer), Brüllen (Phase), Hocke und Flachliegen (Tod).
   - Körper- und Berührungsradius folgen der kleineren Figur (96 / 74 statt 130 / 100, Sichthöhe 250 statt 340; neue, ungetestete Werte).
-- **Astrale Zwillingshexen (seit 29.11.):** 112 Sprites `spr_boss_astralice_*` / `spr_boss_astralfire_*` (Flug, Dash, Laden, Wirken, Treffer, Phase, Auflösung; acht Richtungen) aus `full_action_atlas_drafts_2026-11/eishexe|feuerhexe/`. Umschalter `BV2_WITCH_ASTRAL` am Anfang von `scripts/boss_encounters_v2` (false = die früheren Hexen `spr_boss_ice_*` / `spr_boss_fire_*`, die im Projekt bleiben). Die Lichtkörper leuchten über eine zweite, additive Zeichenlage. Die drei Geschoss-Bögen (`vfx/`: Eislanze, Feuerprojektil, Sporensamen) sind nicht importiert.
+- **Astrale Zwillingshexen (seit 29.11.):** 112 Sprites `spr_boss_astralice_*` / `spr_boss_astralfire_*` (Flug, Dash, Laden, Wirken, Treffer, Phase, Auflösung; acht Richtungen) aus `full_action_atlas_drafts_2026-11/eishexe|feuerhexe/`. Seit 30.11. die einzigen Hexenfiguren: die früheren Hexen `spr_boss_ice_*` / `spr_boss_fire_*` und der Umschalter `BV2_WITCH_ASTRAL` sind gelöscht (Nutzer). Die Lichtkörper leuchten über eine zweite, additive Zeichenlage. Die drei Geschoss-Bögen (`vfx/`: Eislanze, Feuerprojektil, Sporensamen) sind nicht importiert.
 - **Drachen-Effekte ohne Marker (seit 29.11., Konzepttafeln von Codex):** Für `dragon_*`-Gefahren entfallen der kräftige Unterbau und der helle Rand (`hz_power_under` / `hz_power_over` in `bv2_hazards_draw`) und die Randlinie der Warnung (`hz_pre_render`). Das Bild trägt die Fläche selbst (`scripts/hazard_looks`):
   - Feuer (Bogen, Ringe, Wirbel, brennende Felder): `hz_act_fire` mit verkohltem Boden, Glutbett (`hz_act_embers`), größeren Flammen in Stufen (`hz_act_flame`), Flammensaum an jeder Grenze, Strahlen aus dem Maul (`hz_act_streaks`); der Wirbel zusätzlich mit vier Flammenarmen (`hz_act_spiral`).
   - Magmaeruption und Meteor: `hz_act_magma` mit Eruption bei der Zündung (`hz_act_eruption`: weißglühender Kern, Flammenkrone, geschleuderte Brocken). Bodeneinschlag: Staubwelle mit glühenden Rissen und Flammen (`hz_act_shock_fire`).
@@ -67,6 +67,11 @@ updated: 2026-11-29
 - `dragon_parts_step`: Blick −72° bis 78° statt −50° bis 60°, schnellere Rückkehr in die Ruhelage.
 - `tests/tools/bosses/build_dragon_parts.py`: `NECK_BASE` (runder Halsansatz am Körper), `drop_specks` (keine Einzelpixel).
 - Bilder: `dragon_mouth_gather` (Sammeln am Maul ohne Scheibe), `vfx_wind_spiral`, `dragon_wind_gust_draw` (`scripts/dragon_encounter`); `vfx_wind_blade` gibt es nicht mehr.
+
+## Seit 30.11.
+- **Zufällige Fähigkeiten je Lauf (Übergang):** `boss_v2_init` mischt `v2_order`; freigeschaltet sind die ersten `v2_unlocked` Einträge (`boss_v2_has`). Testmodus, Review-Szenarien und die Altmodus-Suiten behalten 1..9.
+- **Geschosse:** Jedes Geschoss in `global.hostile_bullets` bekommt unter seinem Bild einen leuchtenden Hof mit Schweif und darüber einen hellen Rand (`hostile_bullet_glow`, `hostile_bullet_rim` in `scripts/boss_combat`), in der Lesbarkeitsebene.
+- **Alte Hexen gelöscht:** 112 Sprites `spr_boss_fire_*` / `spr_boss_ice_*` und der Umschalter `BV2_WITCH_ASTRAL`.
 
 ## Abhängigkeiten
 [[Boss-Testmodus]] · [[Spieler & Bewegung]] · [[Licht, Wetter & Effekte]] · [[Ausrüstung]] · [[Talente]]

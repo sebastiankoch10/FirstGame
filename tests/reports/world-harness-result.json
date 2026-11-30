@@ -1,19 +1,38 @@
 {
+  "passed": true,
+  "checks": 100.0,
+  "failures": [],
   "metrics": {
-    "load": {
-      "enemies": 129.0,
+    "forward": {
+      "removed": 218.0,
+      "placed": 106.0,
       "scenery_max": 1087.0,
+      "arrive": 448.0
+    },
+    "load": {
       "removed": 289.0,
       "placed": 243.0,
       "live": 172.0,
-      "step_us_max": 3415.0
+      "enemies": 129.0,
+      "step_us_max": 3276.0,
+      "scenery_max": 1087.0
     },
     "zigzag": {
-      "hits": 46.0,
       "removed": 374.0,
       "placed": 309.0,
       "scenery_max": 1087.0,
-      "arrive": 1740.0
+      "arrive": 1740.0,
+      "hits": 46.0
+    },
+    "crowd": {
+      "cap": 33.0,
+      "new_line": 25.454545454545453,
+      "nearest_spawn": 301.3842468261719,
+      "new_max": 33.0,
+      "waves": 1.0,
+      "old_alive": 130.9056603773585,
+      "old_line": 109.9245283018868,
+      "new_alive": 33.0
     },
     "open": {
       "removed": 218.0,
@@ -22,43 +41,24 @@
       "after_begin": 975.0,
       "path": 1041.628173828125
     },
-    "crowd": {
-      "waves": 1.0,
-      "old_alive": 130.9056603773585,
-      "old_line": 109.9245283018868,
-      "cap": 33.0,
-      "new_alive": 33.0,
-      "new_line": 25.454545454545453,
-      "nearest_spawn": 301.3842468261719,
-      "new_max": 33.0
-    },
     "still": {
-      "mist": 33.0,
-      "hits": 33.0,
       "dmg": 118.79999999999984,
       "scenery_max": 1087.0,
-      "arrive": 1340.0
+      "arrive": 1340.0,
+      "hits": 33.0,
+      "mist": 33.0
     },
     "back": {
-      "hits": 42.0,
-      "scenery_max": 1087.0,
-      "arrive": 1607.0,
       "removed": 366.0,
       "placed": 303.0,
-      "mist": 42.0
-    },
-    "forward": {
-      "removed": 218.0,
-      "placed": 106.0,
+      "hits": 42.0,
+      "mist": 42.0,
       "scenery_max": 1087.0,
-      "arrive": 448.0
+      "arrive": 1607.0
     }
   },
-  "passed": true,
-  "checks": 100.0,
-  "failures": [],
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261130-170112",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261130-194454",
   "exceptions": [],
   "captures": [],
   "test_type": "native Windows VM, injected input; not manual play"

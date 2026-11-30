@@ -76,12 +76,26 @@ function master_hit_shape(_k,_samurai,_radius,_span) {
     return s;
 }
 function master_slash_draw() {
-    if(!instance_exists(owner) || (variable_instance_exists(id,"baked") && baked))return;
+    if(!instance_exists(owner))return;
     var progress=clamp(1-lifetime/max(1,total_lifetime),0,1),rim=undefined;
+    vfx_slash_reach(x,y,direction,hit_half_angle,hit_radius,progress,combo_stage);
+    if(variable_instance_exists(id,"baked") && baked)return; // the figure's own frames carry the stroke
     // An equipped weapon item tints the blade rim in its rarity colour (visual only).
     if(variable_global_exists("equipment") && is_struct(global.equipment[$ "weapon"]))rim=equipment_rarity_color(global.equipment[$ "weapon"].rarity);
     var wev=weapon_element_vfx();if(wev>=0)rim=vfx_palette(wev)[1]; // elemental blade: the rim burns, freezes or crackles in its colour
     vfx_slash_draw(x,y,direction,hit_half_angle,hit_radius,progress,combo_stage,weapon_visual_tier(),rim);
+}
+/// Where the hit lands (user 30.11.2026: every attack gets a slash set on top that shows where it goes in, without a
+/// danger marking). Placeholder until the user's slash graphics: a thin bright crescent on the real reach of the hit
+/// over its whole angle, flashing as the blow lands and gone at once. No filled area.
+function vfx_slash_reach(_x,_y,_dir,_span,_radius,_progress,_stage) {
+    if(_progress<.18 || _progress>.72)return;
+    var u=(_progress-.18)/.54,fade=u<.25 ? u/.25 : 1-(u-.25)/.75,sweep=(_stage mod 2==1) ? 1 : -1,span=min(_span,179);
+    var a0=_dir-span*sweep,a1=_dir+span*sweep,band=clamp(_radius*.07,3,9),n=max(8,ceil(span*_radius/260)),pal=vfx_palette(0);
+    if(vfx_quality()>0){gpu_set_blendmode(bm_add);vfx_crescent(_x,_y-16,a0,a1,0,1,_radius,band,n,3,pal[1],.3*fade);gpu_set_blendmode(bm_normal);}
+    vfx_crescent(_x,_y-16,a0,a1,0,1,_radius,band,n,1,pal[1],.75*fade);
+    vfx_crescent(_x,_y-16,a0,a1,0,1,_radius,band,n,2,pal[2],fade);
+    draw_set_alpha(1);draw_set_color(c_white);
 }
 /// Sword swing as a pixel crescent (render_pipeline: primitives land on the world grid, no stretched sprite): centred
 /// on the chest, radius about the blade length, thickest in the middle and pointed at both ends: a light rim on the

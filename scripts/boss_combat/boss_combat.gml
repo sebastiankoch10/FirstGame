@@ -344,23 +344,41 @@ function boss_world_step(_dt) {
     if(instance_exists(ObjectPlayer))bv2_status_step(ObjectPlayer,combat_dt);
     if(global.boss_dev_enabled) boss_dev_controls();
 }
+/// Shared mark of every hostile shot (user 30.11.2026: in late minutes one is hit without seeing where the shot came
+/// from). Under the picture of the shot: a glowing halo and a fading tail in one hostile colour; on top: a white-hot rim.
+/// Drawn in the readability layer, so light, weather and post effects never dim it.
+function hostile_bullet_glow(_b) {
+    var r=max(6,_b.radius),dir=point_direction(0,0,_b.vx,_b.vy),pulse=.82+.18*sin(_b.age*18);
+    gpu_set_blendmode(bm_add);draw_set_color(make_color_rgb(255,70,120));
+    if(abs(_b.vx)+abs(_b.vy)>1)for(var k=1;k<=3;k++){draw_set_alpha(.36-.09*k);draw_circle(round(_b.x-lengthdir_x(r*1.15*k,dir)),round(_b.y-lengthdir_y(r*1.15*k,dir)),r*(1.25-.2*k),false);}
+    draw_set_alpha(.26*pulse);draw_circle(round(_b.x),round(_b.y),r*2.3,false);
+    draw_set_alpha(.42*pulse);draw_circle(round(_b.x),round(_b.y),r*1.5,false);
+    gpu_set_blendmode(bm_normal);draw_set_alpha(1);draw_set_color(c_white);
+}
+function hostile_bullet_rim(_b) {
+    draw_set_alpha(.9);draw_set_color(make_color_rgb(255,240,246));draw_circle(round(_b.x),round(_b.y),max(6,_b.radius)+1,true);
+    draw_set_alpha(1);draw_set_color(c_white);
+}
 /// Shared hostile projectiles of every boss (zones and announcements are bv2 hazards since 27.11.).
 function boss_hazards_draw() {
     forest_fx_draw(); // attack pictures of the forest enemies
     if(!variable_global_exists("hostile_bullets")) return;
     draw_set_alpha(1);
+    for(var i=0;i<array_length(global.hostile_bullets);i++)hostile_bullet_glow(global.hostile_bullets[i]);
     for(var i=0;i<array_length(global.hostile_bullets);i++) {
         var b=global.hostile_bullets[i];
         if(variable_struct_exists(b,"bv2_kind")){
             var angle=point_direction(0,0,b.vx,b.vy);
             if(b.bv2_kind=="twins_fire" || b.bv2_kind=="twins_ice")vfx_element_orb(b.x,b.y,30,angle,b.bv2_kind=="twins_ice" ? 2 : 1); // pixel orb instead of the scaled painted sprite
             else bv2_fx(b.bv2_kind,.2+frac(b.age)*.25,b.x,b.y,30,angle);
-            continue;
         }
-        if(variable_struct_exists(b,"dragon_void")){dragon_fx_sprite(b.wind ? 3 : (b.volley ? 7 : 4),.125+frac(b.age)*.25,b.x,b.y,b.wind ? 42 : 24,point_direction(0,0,b.vx,b.vy));continue;}
-        if(variable_struct_exists(b,"forest")){forest_bullet_draw(b);continue;} // spit of the forest snake
-        draw_set_color(make_color_rgb(255,81,136)); draw_circle(b.x,b.y,b.radius+2,false);
-        draw_set_color(make_color_rgb(255,234,243)); draw_circle(b.x,b.y,b.radius-1,false);
+        else if(variable_struct_exists(b,"dragon_void"))dragon_fx_sprite(b.wind ? 3 : (b.volley ? 7 : 4),.125+frac(b.age)*.25,b.x,b.y,b.wind ? 42 : 24,point_direction(0,0,b.vx,b.vy));
+        else if(variable_struct_exists(b,"forest"))forest_bullet_draw(b); // spit of the forest snake
+        else {
+            draw_set_color(make_color_rgb(255,81,136)); draw_circle(b.x,b.y,b.radius+2,false);
+            draw_set_color(make_color_rgb(255,234,243)); draw_circle(b.x,b.y,b.radius-1,false);
+        }
+        hostile_bullet_rim(b);
     }
     draw_set_alpha(1); draw_set_color(c_white);
 }

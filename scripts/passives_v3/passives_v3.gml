@@ -4,6 +4,7 @@
 /// All numbers are new, untested design values.
 function pv3_values(_sid,_lv) {
     var lv=clamp(_lv,1,9),pw=instance_exists(ObjectPlayer) ? ObjectPlayer.player_power : 0;
+    if(lv>=9 && spell_awake(_sid))lv=9+SPELL_AWAKE_LEVELS; // power stage of a complete build (scripts/spell): the formulas run on
     switch(_sid) {
         case 301:return {regen:.2+.2*lv,calm_seconds:4,calm_factor:3};                               // life per second; x3 after 4 s without damage
         case 302:return {capacity:10+6*lv,recharge:7,radius:110,damage:round(18+10*lv+pw*1.5)};      // absorb, seconds without a hit until it refills, burst on break

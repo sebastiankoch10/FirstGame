@@ -1,6 +1,6 @@
 ---
 tags: [index, start]
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 # FirstGame – Startseite
 
@@ -67,11 +67,10 @@ Momentaufnahme des ganzen Kanons als ein Text: [[Designphilosophie_2026-11-25]] 
 - [[Tests & QA]]
 - [[Review-Center]] (To-do-Liste im Hauptmenü, persönliche Freigaben)
 
-## Historische Dokumente außerhalb des Vaults (nicht verbindlich)
-- `DEVELOPMENT_PROGRESS.md`, `TODO.md`, `QA/CURRENT_STATUS.md`, `QA/V3_SIMULATION_REPORT.md`
-- `LEVEL_EXPANSION_PROGRESS.md`, `QA/QA_SUMMARY.md`, ältere Root-`*_REPORT.md`
-
 ## Archiv und Export im Vault (nicht verbindlich)
+- **Alte Berichte aus der Codex-Zeit** (bis 30.11. im Projektordner und in `QA/`, seitdem in `_archive/berichte/`; Werte und Regeln können überholt sein, es gelten `docs/Design/` und der Code):
+  - aus dem Projektordner: [[ATMOSPHERE_REPORT]], [[BOSS_CATALOG]], [[BOSS_IMPLEMENTATION_REPORT]], [[BOSS_V2_REPORT]], [[CLASS_DRAGON_REPORT]], [[COMBAT_REPORT]], [[DEVELOPMENT_PROGRESS]], [[DRAGON_REPORT]], [[GAMEPLAY_REPORT]], [[LEVEL_EXPANSION_PROGRESS]], [[MASTER_WORLD_REPORT]], [[SPELL_CATALOG]], [[SPELL_V2_REPORT]], [[SURVIVOR_REPORT]], [[SWORDSMAN_REPORT]], [[TODO]]
+  - aus `QA/`: [[QA_ABILITY_BALANCE]], [[QA_BALANCE_CHANGES]], [[QA_BEFORE_AFTER]], [[QA_BOSS_BALANCE]], [[QA_BUG_REPORT]], [[QA_CLASS_BALANCE]], [[QA_CURRENT_STATUS]], [[QA_PROJECT_INVENTORY]], [[QA_QA_SUMMARY]], [[QA_README]], [[QA_SIMULATION_REPORT]], [[QA_SIMULATOR_FIDELITY]], [[QA_TEST_PROGRESS]], [[QA_V3_SIMULATION_REPORT]], [[QA_VISUAL_AUDIT]]
 - [[CLAUDE_2026-11-24]]: frühere `CLAUDE.md` (Ordner `_archive/`)
 - [[LOG_2026]]: ältere Einträge des Änderungslogs bis 24.11. (Ordner `_archive/`)
 - [[Designphilosophie_2026-11-25]]: Export des Design-Kanons (Ordner `_export/`)

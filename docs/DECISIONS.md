@@ -16,7 +16,7 @@ updated: 2026-11-30
 Einzelheiten und gemeldete Kollisionen: [[Progression & Builds]] „Gesamtplan“; offene Reste: [[Roadmap & Vertical Slice]] „Offene Fragen“.
 - **2026-11-30 · Kampagne:** drei Akte, je drei Level, 30 Minuten; später Akt 4 und 5 möglich. Einige Versuche je Level, nicht langweilig; jeder Lauf soll sich roguelike neu anfühlen.
 - **2026-11-30 · Elementarpartikel am Lauf-Ende gutgeschrieben** (Sieg, Tod und Abbruch gleich), mit Abschlussszene; daraus Erfahrung des Spielstands und Talentpunkte; Talente zwischen den Läufen im Hauptmenü. Ersetzt die Talentpunkte aus Stufen im Lauf und die Regel „nur Hauptboss-Punkte bleiben“.
-- **2026-11-30 · Talentbaum etwa zehnmal so groß,** nie ganz skillbar (Path of Exile 2); Akt 1 Level 1 gibt nur wenige Punkte.
+- **2026-11-30 · Talentbaum deutlich größer,** nie ganz skillbar (Path of Exile 2); Akt 1 Level 1 gibt nur wenige Punkte. Die Größe wird aus den Punkten abgeleitet, die ein Spielstand über drei Akte und neun Level verdient („zehnmal“ vom selben Abend war nur ein Bild, Korrektur des Nutzers).
 - **2026-11-30 · Zielwerte fürs Balancing:** Auto-Hits 30–40 % des Schadens, Zauber den Großteil; Akt 1 Level 1 bis Minute 30 Stufe 60–90; Klassen etwa gleich schnell. Kollision mit „große Stärkesprünge = Auto-Hit-Stufen“ gemeldet, offen.
 - **2026-11-30 · Ausrüstung:** Weiß, Blau, Gelb, Legendär (ersetzt Gewöhnlich, Magisch, Selten, Episch), viel seltener und stärker, Seltenheit nach Level, Waffe sichtbar im Auto-Hit-Schaden; Waffenfortschritt ein Fund je Endboss.
 - **2026-11-30 · Elemente:** je Akt drei, je Level höchstens zwei.
@@ -139,7 +139,7 @@ Einzelheiten und gemeldete Kollisionen: [[Progression & Builds]] „Gesamtplan�
 - **2026-11-24 · Hooks kosten keine Tokens.** SessionStart zeigt nur HANDOFF an, Stop schreibt nur eine Logzeile (kein KI-Aufruf).
 - ~~**2026-11-24 · Git nur lokal (`entwicklung`), nie pushen.**~~ Ersetzt am 25.11.: Pushen von `entwicklung` nach `origin` ist erlaubt (Nutzer: Die Regel stammte nur aus der Sorge um Tokens). Kein Force-Push, `main` unverändert.
 - **2026-11-24 · Token-Regeln:** Lesereihenfolge HANDOFF → eine Systemnotiz → gezielter Code. Jede Info an genau einer Stelle. Am Aufgabenende ein Commit mit `[Claude]` oder `[Codex]`. Grund: Beide Agenten bleiben synchron, ohne jedes Mal Doku oder Code komplett zu lesen. `git log` ist die billigste Synchronquelle.
-- **2026-11-24 · `DEVELOPMENT_PROGRESS.md`, `TODO.md` und `QA/CURRENT_STATUS.md` werden nicht mehr laufend gepflegt.** Grund: Sie würden HANDOFF und Bugs & Ideen doppeln.
+- **2026-11-24 · `docs/_archive/berichte/DEVELOPMENT_PROGRESS.md`, `docs/_archive/berichte/TODO.md` und `docs/_archive/berichte/QA_CURRENT_STATUS.md` werden nicht mehr laufend gepflegt.** Grund: Sie würden HANDOFF und Bugs & Ideen doppeln.
 - **2026-11-24 · Test-Builds unter `%LOCALAPPDATA%\FirstGame-Tests\`, nie im Projektordner.** Grund: Der Nutzer will keine EXE oder ZIP im Projekt; er testet mit F5.
 
 - **2026-11-25 · Design-Kanon in `docs/Design/` mit Vorrangregeln** (Leitbild > Fachdokumente > DECISIONS > Systemnotizen > Stand > Ideen > historisch). Grund: eine eindeutige Quelle für das Soll, im Obsidian-Vault sichtbar. Globale Regeln stehen im Leitbild, Klassendokumente enthalten nur Besonderheiten.

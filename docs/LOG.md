@@ -4,6 +4,12 @@ updated: 2026-11-30
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-11-30 · Claude · Aufräumen, Kampfregeln, Machtstufe, zufällige Bossfähigkeiten (K7, K10, K11a)
+- Entfernt: 112 Sprites `spr_boss_fire_*` / `spr_boss_ice_*`, Makro `BV2_WITCH_ASTRAL`, `equipment_item_tier`; 31 alte Berichte aus Projektordner und `QA/` nach `docs/_archive/berichte/` verschoben (Verweise angepasst).
+- Geändert: `gameplay` (kein Auto-Hit im Sprung, Samurai-Waffe), `ObjectPlayer/Create_0` (Samurai-Werte), `master_combat` (`vfx_slash_reach`), `boss_combat` (`hostile_bullet_glow`), `boss_framework_v2` / `boss_encounters_v2` (`v2_order`, `boss_v2_has`), `spell`, `spell_v2`, `spell_choices_v2`, `spell_ui_v2`, `passives_v3`, `fx_particles` (Machtstufe), `talent_v3`, `equipment` (`icon_variant`), `import_boss_models.py`, `write_boss_catalog.py`, Feature-Harness.
+- Tests: Regression 820, Feature 928, Boss 199, Level 39, Klassen 151, Welt 100, Sichtprüfung 30, docs, anchors, static PASS (Regression im ersten Lauf FAIL wegen der zufälligen Bossfähigkeiten im Altmodus, behoben).
+- Doku: Zauber & Passiva, Klassen & Startwaffen, Bosse, Ausrüstung, Bosskatalog, Roadmap, Index, AGENTS.md, Bugs & Ideen. Kein Push.
+
 ### 2026-11-30 · Claude · Antworten des Nutzers zum Gesamtplan eingearbeitet (nur Doku)
 - Geändert: Leitbild (Kampagne, Spielstände, Lauf-Ende, Klassen), Progression & Builds (Abschnitt „Gesamtplan“ mit vier gemeldeten Kollisionen), Kampf & Begegnungen (kein Auto-Hit im Sprung, Geschosse sichtbarer, Slash-Sprite), Klassen (eigene Grundwerte), Boss-Design (zufällige 3/6/9, ein Boss-Ablauf), Assets & Pipeline (Icons), Roadmap (K7–K11, Reihenfolge, Restfragen), DECISIONS, AGENTS.md (Kollisionen melden, Projekt aufgeräumt halten), Bugs & Ideen.
 - Kein Code geändert; Tests: docs PASS. Kein Push.

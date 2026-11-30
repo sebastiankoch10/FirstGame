@@ -1,6 +1,6 @@
 ---
 tags: [system, klassen]
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 # Klassen & Startwaffen
 
@@ -21,7 +21,7 @@ Drei Klassen mit eigener automatischer Startwaffe: Schwertmeister (`Sword`), Ark
   - Schwertmeister und Samurai: eine Kette spielt die freien Hits 1–3 (`sword_chain_limit`); mit dem zweiten Knoten spielen die folgenden Ketten 4–6 (`sword_chain_base` 3), bis Schaden sie zurücksetzt (`weapon_seq_abort` beendet die laufende Kette nach dem aktuellen Hieb). Zeitachsen `sword_chain` bzw. `samurai_chain` (`master_chain_name`).
   - Arkanistin und Waldläufer: je Angriff ein Hit der Folge (`class_move_timeline`, `class_move_release`); im Altmodus weiter die alten Folgen aus 4 bzw. 12 Schritten (`class_weapon_release`).
   - Anzeige der Folge über den Plätzen im HUD (`hud_combo_draw`).
-- **Samurai (seit 29.11.):** vierte Klasse, Nodachi (`weapon_definition`), Grundwerte der Schwertklasse. Ihre Bilder tragen die Hiebe schon; das Spiel zeichnet nur die breiten Hiebe zusätzlich (`hit.baked`).
+- **Samurai (seit 29.11.):** vierte Klasse, Nodachi (`weapon_definition`); seit 30.11. eigene Grundwerte (erste Werte, ungetestet): Schaden 20, Abklingzeit 48, Reichweite 136, Leben 104, Tempo 3,4 (Schwertmeister: 18 / 44 / 116 / 120 / 3,2). Ihre Bilder tragen die Hiebe schon; das Spiel zeichnet nur die breiten Hiebe zusätzlich (`hit.baked`).
 - **Keine Waffenstufen (seit 28.11.):** Die Karten und `weapon_upgrade_*` sind entfernt, die Waffe bleibt auf dem Grundwert ([[Progression & Builds]]). `weapon_visual_tier` (`scripts/class_weapons`) liefert fest 1 und bleibt als Haken für einen neuen Waffenfortschritt; die Stufen 2 und 3 der Hieb- und Geschossbilder sind damit derzeit nicht erreichbar.
 - Projektile laufen über `ObjectLightningball` (Stab und Pfeil).
 
@@ -33,6 +33,10 @@ Drei Klassen mit eigener automatischer Startwaffe: Schwertmeister (`Sword`), Ark
 
 ## Seit 29.11. (sechster Auftrag)
 - `vfx_slash_draw`: dünne Klingenspur statt gefüllter Sichel; Druckwelle `sword_wave` als lose Striche.
+
+## Seit 30.11.
+- **Kein Auto-Hit im Sprung** (`weapon_auto_step`): Im Steigen und Fallen beginnt kein neuer Hit; ein laufender Hieb oder Schuss läuft zu Ende, die Abklingzeit läuft weiter. Slide greift weiter an.
+- **Schlagspur an der Reichweite** (`vfx_slash_reach` in `scripts/master_combat`): dünne helle Sichel auf dem echten Radius und Winkel des Treffers, auch bei Hieben, die die Figur selbst zeigt. Platzhalter bis zur Slash-Grafik des Nutzers.
 
 ## Abhängigkeiten
 [[Spieler & Bewegung]] · [[Talente]] (Klassenbäume) · [[Ausrüstung]] (Waffenschaden %) · [[Licht, Wetter & Effekte]] · [[Progression & Level-up]] (Waffenkarten)

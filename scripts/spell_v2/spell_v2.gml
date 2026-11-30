@@ -13,7 +13,8 @@ function spell_build_complete() {
     return true;
 }
 function progression_try_level() {
-    if(global.game_paused || global.game_over || global.round_seconds<global.next_levelup_time || spell_build_complete() || global.xp<global.xp_needed)return false;
+    // a complete build keeps levelling while an ability is left to awaken (power stage, scripts/spell)
+    if(global.game_paused || global.game_over || global.round_seconds<global.next_levelup_time || (spell_build_complete() && array_length(spell_awake_candidates())==0) || global.xp<global.xp_needed)return false;
     global.xp-=global.xp_needed;global.current_level++;global.xp_needed=progression_cost(global.current_level);
     talent_on_level(global.current_level);
     fg_sfx("level_up");fx_levelup();handle_chest_selection("levelup");return true;

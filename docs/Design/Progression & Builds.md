@@ -33,9 +33,9 @@ Rang 2 unter [[Leitbild]]. Technik: [[Talente]], [[Ausrüstung]], [[Zauber & Pas
   - **[R]** im Charakterbildschirm setzt alle Talente der Klasse zurück und erstattet die Punkte.
   - Gilt nur im echten Spiel; umbenannte Test- und Simulationsbuilds bleiben pro Run, damit Tests und Bot-Statistiken reproduzierbar sind.
   - **Kampagne (Nutzerentscheidung 30.11.2026, geplant, nicht umgesetzt):** Auch die Ausrüstung bleibt dauerhaft (bis dahin beginnt jeder Lauf ohne). Fähigkeiten werden weiter in jedem Lauf neu gewählt (Lesart des Agenten: Der Nutzer nennt als Mitgenommenes nur Talentpunkte und Ausrüstung).
-  - **Talentbaum für drei Akte (30.11., geplant):** Der Baum wächst mit den Akten. Kleine Knoten werden wie gewohnt weitergeführt; die großen Knoten mit den Auto-Hit-Stufen sind die großen Stärkesprünge. Der Agent legt dafür zunächst allgemeine Platzhalter-Knoten an, die endgültigen entwirft der Nutzer. Präzisiert am Abend: etwa zehnmal so groß, nie ganz skillbar (Abschnitt „Gesamtplan“).
+  - **Talentbaum für drei Akte (30.11., geplant):** Der Baum wächst mit den Akten. Kleine Knoten werden wie gewohnt weitergeführt; die großen Knoten mit den Auto-Hit-Stufen sind die großen Stärkesprünge. Der Agent legt dafür zunächst allgemeine Platzhalter-Knoten an, die endgültigen entwirft der Nutzer. Präzisiert am Abend: deutlich größer, nie ganz skillbar; die Größe folgt aus den Punkten über neun Level (Abschnitt „Gesamtplan“).
   - ~~**Offen (30.11.):** Sollen auch die Punkte aus Levelaufstiegen bleiben?~~ **Beantwortet am Abend:** Alle gesammelten Elementarpartikel werden am Lauf-Ende gutgeschrieben, auch bei Tod oder Abbruch; die Talentpunkte entstehen aus dieser Erfahrung (Abschnitt „Gesamtplan“).
-  - ~~**Balancing-Hinweis:** Klassenbaum nach 2–3 Runs voll, eigene Meta-Punkte nötig.~~ Erledigt durch den Gesamtplan vom 30.11.: Baum etwa zehnmal so groß, Punkte aus der Erfahrung des Spielstands, in Akt 1 Level 1 nur wenige.
+  - ~~**Balancing-Hinweis:** Klassenbaum nach 2–3 Runs voll, eigene Meta-Punkte nötig.~~ Erledigt durch den Gesamtplan vom 30.11.: Baum deutlich größer, Punkte aus der Erfahrung des Spielstands, in Akt 1 Level 1 nur wenige.
 - **Waffenstufen: entfallen vorerst (Nutzerentscheidung 28.11.).**
   - Die Karten „<Waffe> verbessern“ und die fünf Waffenstufen (25.11.) sind entfernt. Die Klassenwaffe bleibt auf ihrem Grundwert; Level-up und Truhe bieten nur noch aktive und passive Fähigkeiten an.
   - Ist der Build vollständig (sechs Plätze auf Stufe 9), erscheint die Karte „Build vollständig“; das Angebot ist nie leer.
@@ -68,7 +68,7 @@ Antworten auf die Fragen zum Gesamtplan ([[Roadmap & Vertical Slice]], „Offene
 - Abbruch (Alt+F4 oder zurück ins Titelmenü) zählt wie ein Tod: Alles Gesammelte wird mitgenommen.
 
 **Talentbaum**
-- Etwa zehnmal so groß wie heute, in der Komplexität wie Path of Exile 2: Man skillt nie den ganzen Baum. Zuerst für drei Akte, erweiterbar für Akt 4 und 5. Grundlage für den Zuschnitt sind die Bot-Messungen (Punkte je Lauf, Kaufreihenfolge).
+- Deutlich größer als heute, in der Komplexität wie Path of Exile 2: Man skillt nie den ganzen Baum. **Die Größe wird abgeleitet, nicht gesetzt** (Nutzer 30.11.: „zehnmal“ war nur ein Bild für „größer“): Maß ist, wie viele Talentpunkte ein Spielstand über drei Akte und neun Level bei der gewollten Spieldauer und Versuchszahl etwa verdient; der Baum bietet spürbar mehr Knoten, als diese Punkte kaufen. Zuerst für drei Akte, erweiterbar für Akt 4 und 5. Grundlage für den Zuschnitt sind die Bot-Messungen (Punkte je Lauf, Kaufreihenfolge).
 - **Aufbau (Nutzer 30.11., stark nach Path of Exile 2):**
   - **Kleine Knoten** geben nur Werte (mehr Leben, mehr Angriffskraft …). Wege verzweigen sich und zwingen zur Wahl, z. B. links Angriffstempo, rechts Schaden.
   - **Mittlere Knoten** bringen besondere Fähigkeiten (eigene Mechanik, etwa einmal je Lauf einen tödlichen Treffer überleben).
@@ -351,7 +351,7 @@ Maßgeblich ist `talent_definitions()` in `scripts/talents/talents.gml` (Stand 2
 - Partikel
 
 ### Offene Entscheidungen
-1. **Punktevergabe:** dauerhafte Talente entschieden (25.11.); seit 30.11.: Punkte aus der Erfahrung des Spielstands am Lauf-Ende, wenige in Akt 1 Level 1, Baum etwa zehnmal so groß (Abschnitt „Gesamtplan“). Offen sind die genauen Zahlen.
+1. **Punktevergabe:** dauerhafte Talente entschieden (25.11.); seit 30.11.: Punkte aus der Erfahrung des Spielstands am Lauf-Ende, wenige in Akt 1 Level 1, Baum deutlich größer, Größe aus den Punkten über neun Level abgeleitet (Abschnitt „Gesamtplan“). Offen sind die genauen Zahlen.
 2. **Respec:** umgesetzt (Taste R, volle Erstattung).
 3. **Zahlenwerte von Talenten und Gegenständen:** Sie brauchen menschliche Spieltests und gezielte Simulationen.
 4. **Ausrüstungsoptik am Charakter:** seit 24.11. umgesetzt (prozedural abgeleitet). Offen sind die künstlerische Feinabnahme und handgezeichnete Varianten.

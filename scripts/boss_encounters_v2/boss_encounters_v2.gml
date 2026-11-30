@@ -1,7 +1,5 @@
-/// Figures of the twin witches: true = the astral light bodies of Codex (29.11.2026: faceless ice and fire forms,
-/// sprites spr_boss_astralice_* / spr_boss_astralfire_*), false = the earlier witches (spr_boss_ice_* / spr_boss_fire_*,
-/// kept in the project).
-#macro BV2_WITCH_ASTRAL true
+/// Figures of the twin witches: the astral light bodies of Codex (29.11.2026: faceless ice and fire forms, sprites
+/// spr_boss_astralice_* / spr_boss_astralfire_*). The earlier witches were deleted on 30.11.2026 (user decision).
 /// Coordinated encounters. Geometry/clock/hits live in the shared Boss System 2.0 hazard component.
 /// Pacing pass 28.11. (user order: more direct attacks, no blanket speed-up): only wind-ups above 1.5 s were trimmed
 /// (twins flood 1.6 -> 1.45, nova 1.8 -> 1.6; behemoth mushrooms 1.6 -> 1.45, breath 1.5 -> 1.35, bloom 1.9 -> 1.65)
@@ -59,7 +57,7 @@ function bv2_encounter_rotation(_b) {
             default:sequence=[2,3,6,4,7,8,9,5,1];break;
         }
     }
-    var out=[];for(var i=0;i<array_length(sequence);i++)if(sequence[i]<=_b.v2_unlocked)array_push(out,sequence[i]);
+    var out=[];for(var i=0;i<array_length(sequence);i++)if(boss_v2_has(_b,sequence[i]))array_push(out,sequence[i]);
     return out;
 }
 function bv2_encounter_init(_b) {
@@ -139,7 +137,7 @@ function bv2_facing_angle(_b,_ice=false) {
     return variable_instance_exists(_b,key) ? variable_instance_get(_b,key) : (_b.v2_facing<0 ? 180 : 0);
 }
 function bv2_encounter_attack_begin(_b,_index) {
-    if(!instance_exists(ObjectPlayer) || _b.hp<=0 || _index<1 || _index>_b.v2_unlocked || _index>9)return false;
+    if(!instance_exists(ObjectPlayer) || _b.hp<=0 || !boss_v2_has(_b,_index))return false;
     var pl=ObjectPlayer,p=bv2_attack_profile(_b.v2_kind,_index),speed_factor=max(1,_b.v2_scaling.speed),warning=max(.5,p.warning/speed_factor);
     _b.v2_attack=_index;_b.v2_profile=p;_b.v2_warning=warning;_b.v2_attack_age=0;_b.v2_launched=false;_b.v2_moving_lines=[];_b.v2_spiral_fields=[];_b.v2_formation_age=0;
     _b.v2_target_x=pl.x;_b.v2_target_y=pl.y-10;_b.v2_angle=point_direction(_b.x,_b.y-120,pl.x,pl.y-10);_b.v2_formation=p.formation;
@@ -423,7 +421,7 @@ function bv2_motion_offset(_b,_face,_twin) {
 function bv2_actor_draw(_b,_ice=false) {
     if(!instance_exists(_b))return;
     var twin=_b.v2_kind=="twins",actor=_ice && instance_exists(_b.v2_child) ? _b.v2_child : _b,a=bv2_actor_animation(_b,_ice);
-    var angle=bv2_facing_angle(_b,_ice),who=twin ? ((BV2_WITCH_ASTRAL ? "astral" : "")+(_ice ? "ice" : "fire")) : "mireheart";
+    var angle=bv2_facing_angle(_b,_ice),who=twin ? (_ice ? "astralice" : "astralfire") : "mireheart";
     var spr=asset_get_index("spr_boss_"+who+"_"+a.action+"_"+player_visual_direction(angle));
     if(!sprite_exists(spr))return;
     var n=sprite_get_number(spr),draw_frame=a.loop ? a.frame mod n : min(n-1,floor(a.frame*n/4));
@@ -437,7 +435,7 @@ function bv2_actor_draw(_b,_ice=false) {
     // Drawn 1:1 in whole pixels; every direction is its own drawing (no mirroring, no rig deformation).
     draw_sprite_ext(spr,draw_frame,mx,my,1,1,0,col,alpha);
     // light bodies shine: a soft additive pass that breathes (visual only)
-    if(twin && BV2_WITCH_ASTRAL){gpu_set_blendmode(bm_add);draw_sprite_ext(spr,draw_frame,mx,my,1,1,0,c_white,alpha*(.3+.1*sin(_b.v2_clock*4+(_ice ? 1.6 : 0))));gpu_set_blendmode(bm_normal);}
+    if(twin){gpu_set_blendmode(bm_add);draw_sprite_ext(spr,draw_frame,mx,my,1,1,0,c_white,alpha*(.3+.1*sin(_b.v2_clock*4+(_ice ? 1.6 : 0))));gpu_set_blendmode(bm_normal);}
     if(twin && _b.hp>0){var col=_ice ? make_color_rgb(118,210,255) : make_color_rgb(255,134,70);draw_set_color(col);draw_set_alpha(.55);for(var i=0;i<3;i++){var phase=frac(_b.v2_clock*.6+i*.33);draw_circle(actor.x+sin(_b.v2_clock*2+i)*15,actor.y-hover+10+phase*28,2*(1-phase),false);}}
     draw_set_alpha(1);draw_set_color(c_white);
 }

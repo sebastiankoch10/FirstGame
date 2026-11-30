@@ -39,7 +39,7 @@ Nur Notizen, **nichts davon wurde behoben**. Gefunden beim Lesen von Code und Do
   - Klick-Test über alle Reiter gibt es nur als Zusatz-Harness im Arbeitsordner der Sitzung, nicht als feste Suite.
   - Talentfeld wird automatisch gelegt; Talent-Icons sind weiter Zauber-Icons. Titelmenü und Testmenü haben noch den alten Stil (Hauptmenü macht der Nutzer getrennt).
 - **Gameplay-Überarbeitung 28.11., offen** ([[Roadmap & Vertical Slice]] 6):
-  - Ü7 umgesetzt, aber unbalanciert: Werte der sechs aktiven Fähigkeiten, der sechs Passiva und des Stufenwachstums sind erste Schätzungen aus `QA/V3_SIMULATION_REPORT.md` (alte Bot-Läufe), nicht simuliert und nicht gespielt.
+  - Ü7 umgesetzt, aber unbalanciert: Werte der sechs aktiven Fähigkeiten, der sechs Passiva und des Stufenwachstums sind erste Schätzungen aus `docs/_archive/berichte/QA_V3_SIMULATION_REPORT.md` (alte Bot-Läufe), nicht simuliert und nicht gespielt.
   - Altmodus `global.spell_legacy_mode`: `regression` und `classes` laufen weiter mit 18 + 18 Fähigkeiten und sechs automatischen Plätzen. Zum Balancing gehört, diese Suiten auf das neue System umzustellen und den Altmodus danach zu entfernen (die Bots spielen seit 30.11. das neue System, [[Tests & QA]]).
   - Begleiter: Hirschgeist als prozedurales Sprite, Lichtfee aus Pixeln im Code; weitere Begleiter je Biom fehlen.
   - Ü10: Bots und Spielstand-Simulation seit 30.11. auf dem heutigen Stand, Level 1 vermessen; das Balancing selbst ist nicht begonnen ([[Roadmap & Vertical Slice]], Schritte K1–K6). Alle Zahlen der Überarbeitung sind ungetestete Designwerte.
@@ -50,6 +50,7 @@ Nur Notizen, **nichts davon wurde behoben**. Gefunden beim Lesen von Code und Do
   - Hexen und Behemoth haben keine choreografierten Sequenzen (nur der Drache, [[Boss-Design]] H2); abschnittsweise Welterweiterung ([[Kampf & Begegnungen]] 10) fehlt.
   - Technische Namen `ObjectElementParticle` und `global.xp` blieben (Tests, Telemetrie, Simulationen); Umbenennung wäre ein eigener Aufräumschritt.
 - **Bots bleiben selten an einer Stelle hängen** („festgefahren“, 3 von 114 Läufen der Messung vom 30.11.). → [[Tests & QA]]
+- **Testmodus „Run ab Minute X“** rechnet die Talentpunkte der Figur noch nach dem alten Takt (je zwei Stufen und je Hauptboss), obwohl ein Lauf seit 30.11. keine Punkte mehr gibt. Als Stärkeschätzung weiter brauchbar. → [[Boss-Testmodus]]
 - **MCP-Zeitlimit:** `MCP_TIMEOUT` in `.claude/settings.json` wirkt nicht (25.11. geprüft). Abhilfe per `setx` nur mit Zustimmung des Nutzers. → [[Tests & QA]]
 - **Boss-Testmenü im Release:** `#macro BOSS_TEST_MENU_ENABLED true` in `scripts/boss_test_mode`. Vor einer Veröffentlichung auf `false` setzen. → [[Boss-Testmodus]]
 - **Pausenansicht in Review- und Testszenarien:** Die Zeile „Klasse | Leben“ des Pausen-Inventars (unten, etwa y 673) liegt auf den Statuszeilen von Review- und Boss-Testmodus. Nur Lesbarkeit; im normalen Spiel ohne Statuszeilen tritt es nicht auf. → [[UI, HUD & Menüs]]
@@ -98,7 +99,7 @@ Nur Notizen, **nichts davon wurde behoben**. Gefunden beim Lesen von Code und Do
 - **Hirschgeist** macht in den Bot-Läufen etwa 1 % des Schadens, Vitality heilt etwa 2 Leben je Minute (30.11.). → [[Zauber & Passiva]]
 - **Waldläufer räumt in Bot-Händen deutlich langsamer** (Audit 26.11., 1.188 Bot-Läufe): Kills bis Minute 10 im Median 2.954 gegenüber 4.596 (Schwertkämpfer) und 5.160 (Arkanistin); Level in Minute 5 bei 12–14 statt 17–18. Der Boss-Schaden der drei Klassen liegt dagegen nah beieinander (97,5 bis 109,2 pro Sekunde, stehendes Ziel, Klassen-Suite). Der Rückstand entsteht also bei den Horden, nicht am Einzelziel. Bots sind keine Menschen; vor einer Zahlenänderung mit echten Läufen gegenprüfen. → [[Klassen & Startwaffen]]
 - **Behemoth-Doppelstampfer:** trifft bedrohte Bots zu 79 %. Mehr Reaktionszeit oder deutlichere Warnung prüfen. → [[Bosse]]
-- **Zauber-DPS-Spreizung:** Lightning, Iceball, Arcane Barrage und Wisp liegen weit hinter Ice Prison, Ember Field und Gravity Well (`QA/V3_SIMULATION_REPORT.md`). → [[Zauber & Passiva]]
+- **Zauber-DPS-Spreizung:** Lightning, Iceball, Arcane Barrage und Wisp liegen weit hinter Ice Prison, Ember Field und Gravity Well (`docs/_archive/berichte/QA_V3_SIMULATION_REPORT.md`). → [[Zauber & Passiva]]
 - **Talent- und Ausrüstungswerte** sind neue Designwerte, nicht ausbalanciert. → [[Talente]] · [[Ausrüstung]]
 
 ## Ideen

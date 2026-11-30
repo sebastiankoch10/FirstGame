@@ -99,11 +99,23 @@ function ft_controller_tick() {
             // Weapon levels are gone (order 28.11.): no card in the offers, the weapon look stays on tier 1.
             var offered=false;repeat(40){spell_choices_v2("chest");for(var oi=0;oi<array_length(global.spell_options);oi++)if(global.spell_options[oi].id==-2 || global.spell_options[oi].type=="weapon")offered=true;global.game_paused=false;global.chest_collected=false;}
             ft_check(!offered && !learn_spell(-2) && weapon_visual_tier()==1,"no weapon upgrade card in 40 offers; the weapon look stays on tier 1");
-            // A complete build (six slots at level 9) still gets an offer: the information card.
+            // A complete build (six slots at level 9) is offered the power stage (30.11.2026): each choice awakens one
+            // ability; the information card comes when all six are awakened.
             var keep_a=global.active_spells,keep_p=global.passive_spells,cat=spell_catalog();global.active_spells=[];global.passive_spells=[];
             for(var ci=0;ci<array_length(cat);ci++){var cd=cat[ci];if(!cd.implemented || !spell_in_pool(cd))continue;var act=cd.type==SPELL_TYPE.ACTIVE;if(array_length(act ? global.active_spells : global.passive_spells)>=spell_slot_limit(act))continue;repeat(9)learn_spell(cd.id);}
             spell_choices_v2("levelup");
-            ft_check(array_length(global.active_spells)==3 && array_length(global.passive_spells)==3 && array_length(global.spell_options)==1 && global.spell_options[0].type=="info","a complete build is offered the information card, never an empty choice ("+string(array_length(global.active_spells))+"/"+string(array_length(global.passive_spells))+"/"+string(array_length(global.spell_options))+")");
+            ft_check(array_length(global.active_spells)==3 && array_length(global.passive_spells)==3 && array_length(global.spell_options)==3 && global.spell_options[0].type=="awaken" && array_length(spell_awake_candidates())==6,"a complete build is offered three abilities to awaken ("+string(array_length(global.active_spells))+"/"+string(array_length(global.passive_spells))+"/"+string(array_length(global.spell_options))+")");
+            var aw_id=global.active_spells[0].id,aw_dummy=ft_spawn_dummy(pl.x+300,pl.y),aw_hp=aw_dummy.hp,aw_keep=pl.crit_chance;pl.crit_chance=0;
+            apply_attack_damage(aw_dummy,100,pl,aw_id);var aw_plain=aw_hp-aw_dummy.hp;aw_hp=aw_dummy.hp;
+            ft_check(learn_spell(aw_id) && spell_awake(aw_id) && spell_level(aw_id)==9 && !learn_spell(aw_id),"choosing a maxed ability of a complete build awakens it once");
+            apply_attack_damage(aw_dummy,100,pl,aw_id);
+            ft_check(abs((aw_hp-aw_dummy.hp)-aw_plain*SPELL_AWAKE_DAMAGE)<=1,"an awakened active ability deals "+string(SPELL_AWAKE_DAMAGE)+" times its damage ("+string(aw_plain)+" -> "+string(aw_hp-aw_dummy.hp)+")");
+            var aw_p=global.passive_spells[0].id,aw_before=json_stringify(pv3_values(aw_p,9));learn_spell(aw_p);
+            ft_check(spell_awake(aw_p) && json_stringify(pv3_values(aw_p,9))!=aw_before,"an awakened passive works like further levels");
+            for(var g=0;g<2;g++){var gl=g==0 ? global.active_spells : global.passive_spells;for(var ai=0;ai<array_length(gl);ai++)learn_spell(gl[ai].id);}
+            spell_choices_v2("levelup");
+            ft_check(array_length(spell_awake_candidates())==0 && array_length(global.spell_options)==1 && global.spell_options[0].type=="info","with all six awakened the information card comes, never an empty choice");
+            pl.crit_chance=aw_keep;instance_destroy(aw_dummy);
             global.game_paused=false;global.levelup_active=false;global.spell_options=[];global.active_spells=keep_a;global.passive_spells=keep_p;apply_passives(pl);
             // HUD (orders 28. and 29.11.): the three passives in a row above the three actives, centred at the bottom, nothing overlaps.
             var hl=hud_layout(),hr=hud_health_rect(),gw=display_get_gui_width(),gh=display_get_gui_height();

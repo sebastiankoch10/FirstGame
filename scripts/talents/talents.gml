@@ -1,5 +1,5 @@
 /// Talent trees: a data-driven system separate from the six active / six passive spell slots.
-/// No earlier talent specification existed in the project or the Codex prompts (see DEVELOPMENT_PROGRESS.md);
+/// No earlier talent specification existed in the project or the Codex prompts (see docs/_archive/berichte/DEVELOPMENT_PROGRESS.md);
 /// point sources and persistence are therefore configuration values, not hard-wired rules.
 function talent_config() {
     static cfg={
