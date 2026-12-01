@@ -80,17 +80,17 @@ function spell_choices_draw() {
         if(on){mv3_rect(ui.x+4,yy+4,ui.w-8,ui.row-8,mv3_col("blue"));mv3_line_rect(ui.x+4,yy+4,ui.w-8,ui.row-8,mv3_col("gold_light"));}
         mv3_rect(ui.x+12,yy+12,48,48,make_color_rgb(250,244,228));mv3_line_rect(ui.x+12,yy+12,48,48,mv3_col("gold"));spell_ui_icon(e.id,ui.x+16,yy+16,40);
         draw_set_color(on ? c_white : mv3_col("ink"));draw_text_ext_transformed(ui.x+70,yy+9,e.name,18,(ui.w-84)/.95,.95,.95,0);
-        var kind=e.type=="active" ? "Aktiv" : (e.type=="passive" ? "Passiv" : (e.type=="awaken" ? "Machtstufe" : "Vollstaendig")),badge=spell_choice_badge(e),bw=string_width(badge)*.75+14;
+        var kind=e.type=="active" ? "Aktiv" : (e.type=="passive" ? "Passiv" : "Vollstaendig"),badge=spell_choice_badge(e),bw=string_width(badge)*.75+14;
         mv3_text(ui.x+70,yy+33,kind,on ? mv3_col("gold_light") : mv3_col("ink_soft"),.8);
-        if(e.id>0)mv3_text(ui.x+70,yy+50,e.type=="awaken" ? "Stufe 9 -> erwacht" : "Stufe "+string(e.level)+" -> "+string(e.level+1),on ? mv3_col("ivory") : mv3_col("ink"),.8);
+        if(e.id>0)mv3_text(ui.x+70,yy+50,"Stufe "+string(e.level)+" -> "+string(e.level+1)+(e.level+1==6 ? "  Grosser Sprung" : (e.level+1==9 ? "  Haki" : "")),on ? mv3_col("ivory") : mv3_col("ink"),.8);
         mv3_rect(ui.x+ui.w-bw-12,yy+ui.row-28,bw,18,e.level>0 ? mv3_col("gold") : mv3_col("green"));mv3_text(ui.x+ui.w-bw/2-12,yy+ui.row-26,badge,e.level>0 ? mv3_col("ink") : c_white,.75,fa_center);
     }
     mv3_card(ui.tx,ui.ty,ui.tw,ui.bottom-ui.ty);
-    if(array_length(global.spell_options)>0){var e=global.spell_options[global.selected_spell_index];if(e.id>0)spell_choice_detail_draw(e.id,e.level+1,ui.tx,ui.ty,ui.tw,ui.bottom-ui.ty,e.type=="awaken");else mv3_text(ui.tx+24,ui.ty+28,e.name,mv3_col("ink"),1.2);}
+    if(array_length(global.spell_options)>0){var e=global.spell_options[global.selected_spell_index];if(e.id>0)spell_choice_detail_draw(e.id,e.level+1,ui.tx,ui.ty,ui.tw,ui.bottom-ui.ty);else mv3_text(ui.tx+24,ui.ty+28,e.name,mv3_col("ink"),1.2);}
     draw_set_color(c_white);draw_set_alpha(1);draw_set_halign(fa_left);draw_set_valign(fa_top);
 }
 /// Details of one offered ability on the ivory card: what it does, its values at the offered level, what the step adds.
-function spell_choice_detail_draw(_sid,_level,_x,_y,_w,_h,_awaken=false) {
+function spell_choice_detail_draw(_sid,_level,_x,_y,_w,_h) {
     var d=GetSpellData(_sid);if(!is_struct(d))return;
     var lv=clamp(_level,1,9),tw=_w-48,yy=_y+20;
     mv3_rect(_x+20,yy,58,58,make_color_rgb(250,244,228));mv3_line_rect(_x+20,yy,58,58,mv3_col("gold"));spell_ui_icon(_sid,_x+25,yy+5,48);
@@ -100,8 +100,10 @@ function spell_choice_detail_draw(_sid,_level,_x,_y,_w,_h,_awaken=false) {
     yy+=70;draw_set_color(mv3_col("ink_soft"));draw_line(_x+20,yy,_x+_w-20,yy);yy+=12;
     draw_set_halign(fa_left);draw_set_valign(fa_top);
     var blocks=[["",d.desc],["Werte auf Stufe "+string(lv),spell_values_text(_sid,lv)]];
-    if(_awaken)array_push(blocks,["Erwachen",d.type==1 ? "Machtstufe: +"+string(round((SPELL_AWAKE_DAMAGE-1)*100))+" % Schaden. Das rote Zeichen liegt auf dem Symbol und auf jedem Treffer." : "Machtstufe: wirkt wie "+string(SPELL_AWAKE_LEVELS)+" weitere Stufen. Das rote Zeichen liegt auf dem Symbol."]);
-    else if(lv>1)array_push(blocks,["Dieser Schritt",spell_upgrade_v2(_sid,lv-1)]);
+    // rank 6 is the big step, rank 9 the Haki stage (user order 01.12.2026)
+    if(lv==6 && d.type==1)array_push(blocks,["Grosser Sprung (Rang 6)","Ab jetzt wirkt die Faehigkeit viel staerker auf Gruppen: siehe Beschreibung. Bosse nehmen je Wirken den gewohnten Schaden."]);
+    if(lv==9)array_push(blocks,["Haki-Stufe (Rang 9)",d.type==1 ? "+"+string(round((SPELL_AWAKE_DAMAGE-1)*100))+" % Schaden. Das rote Zeichen liegt auf dem Symbol und auf jedem Treffer." : "Wirkt wie "+string(SPELL_AWAKE_LEVELS)+" weitere Stufen. Das rote Zeichen liegt auf dem Symbol."]);
+    if(lv>1)array_push(blocks,["Dieser Schritt",spell_upgrade_v2(_sid,lv-1)]);
     var req=spell_requirement_text(d);if(req!="")array_push(blocks,["Voraussetzung",req]);
     for(var i=0;i<array_length(blocks);i++) {
         if(yy>_y+_h-60)break;

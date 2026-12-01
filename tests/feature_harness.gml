@@ -102,22 +102,18 @@ function ft_controller_tick() {
             // Weapon levels are gone (order 28.11.): no card in the offers, the weapon look stays on tier 1.
             var offered=false;repeat(40){spell_choices_v2("chest");for(var oi=0;oi<array_length(global.spell_options);oi++)if(global.spell_options[oi].id==-2 || global.spell_options[oi].type=="weapon")offered=true;global.game_paused=false;global.chest_collected=false;}
             ft_check(!offered && !learn_spell(-2) && weapon_visual_tier()==1,"no weapon upgrade card in 40 offers; the weapon look stays on tier 1");
-            // A complete build (six slots at level 9) is offered the power stage (30.11.2026): each choice awakens one
-            // ability; the information card comes when all six are awakened.
+            // Haki on rank 9 (user order 01.12.2026, replaces the cards "Erwachen" of 30.11.): every ability on rank 9 is in its
+            // Haki stage by itself; a complete build gets the information card, never an empty choice
             var keep_a=global.active_spells,keep_p=global.passive_spells,cat=spell_catalog();global.active_spells=[];global.passive_spells=[];
             for(var ci=0;ci<array_length(cat);ci++){var cd=cat[ci];if(!cd.implemented || !spell_in_pool(cd))continue;var act=cd.type==SPELL_TYPE.ACTIVE;if(array_length(act ? global.active_spells : global.passive_spells)>=spell_slot_limit(act))continue;repeat(9)learn_spell(cd.id);}
             spell_choices_v2("levelup");
-            ft_check(array_length(global.active_spells)==3 && array_length(global.passive_spells)==3 && array_length(global.spell_options)==3 && global.spell_options[0].type=="awaken" && array_length(spell_awake_candidates())==6,"a complete build is offered three abilities to awaken ("+string(array_length(global.active_spells))+"/"+string(array_length(global.passive_spells))+"/"+string(array_length(global.spell_options))+")");
-            var aw_id=global.active_spells[0].id,aw_dummy=ft_spawn_dummy(pl.x+300,pl.y),aw_hp=aw_dummy.hp,aw_keep=pl.crit_chance;pl.crit_chance=0;
-            apply_attack_damage(aw_dummy,100,pl,aw_id);var aw_plain=aw_hp-aw_dummy.hp;aw_hp=aw_dummy.hp;
-            ft_check(learn_spell(aw_id) && spell_awake(aw_id) && spell_level(aw_id)==9 && !learn_spell(aw_id),"choosing a maxed ability of a complete build awakens it once");
+            ft_check(array_length(global.active_spells)==3 && array_length(global.passive_spells)==3 && array_length(global.spell_options)==1 && global.spell_options[0].type=="info","a complete build gets the information card, no awakening cards ("+string(array_length(global.active_spells))+"/"+string(array_length(global.passive_spells))+"/"+string(array_length(global.spell_options))+")");
+            var aw_id=global.active_spells[0].id,aw_e=spell_entry(aw_id),aw_dummy=ft_spawn_dummy(pl.x+300,pl.y),aw_hp=aw_dummy.hp,aw_keep=pl.crit_chance;pl.crit_chance=0;
+            aw_e.level=8;var aw_8=spell_awake(aw_id);apply_attack_damage(aw_dummy,100,pl,aw_id);var aw_plain=aw_hp-aw_dummy.hp;aw_hp=aw_dummy.hp;aw_e.level=9;
             apply_attack_damage(aw_dummy,100,pl,aw_id);
-            ft_check(abs((aw_hp-aw_dummy.hp)-aw_plain*SPELL_AWAKE_DAMAGE)<=1,"an awakened active ability deals "+string(SPELL_AWAKE_DAMAGE)+" times its damage ("+string(aw_plain)+" -> "+string(aw_hp-aw_dummy.hp)+")");
-            var aw_p=global.passive_spells[0].id,aw_before=json_stringify(pv3_values(aw_p,9));learn_spell(aw_p);
-            ft_check(spell_awake(aw_p) && json_stringify(pv3_values(aw_p,9))!=aw_before,"an awakened passive works like further levels");
-            for(var g=0;g<2;g++){var gl=g==0 ? global.active_spells : global.passive_spells;for(var ai=0;ai<array_length(gl);ai++)learn_spell(gl[ai].id);}
-            spell_choices_v2("levelup");
-            ft_check(array_length(spell_awake_candidates())==0 && array_length(global.spell_options)==1 && global.spell_options[0].type=="info","with all six awakened the information card comes, never an empty choice");
+            ft_check(!aw_8 && spell_awake(aw_id) && !learn_spell(aw_id) && abs((aw_hp-aw_dummy.hp)-aw_plain*SPELL_AWAKE_DAMAGE)<=1,"an active ability is in its Haki stage on rank 9 by itself and deals "+string(SPELL_AWAKE_DAMAGE)+" times its damage ("+string(aw_plain)+" -> "+string(aw_hp-aw_dummy.hp)+")");
+            var aw_p=global.passive_spells[0].id,aw_pe=spell_entry(aw_p);aw_pe.level=8;var aw_v8=json_stringify(pv3_values(aw_p,9));aw_pe.level=9;
+            ft_check(spell_awake(aw_p) && json_stringify(pv3_values(aw_p,9))!=aw_v8,"a passive on rank 9 works like further levels (Haki stage)");
             // K4 (1.12.2026): with everything awakened the levels go on, without a choice
             global.game_paused=false;global.levelup_active=false;global.spell_options=[];
             var lv_a=global.current_level,nx_a=global.next_levelup_time;global.next_levelup_time=0;global.xp=global.xp_needed;
@@ -127,7 +123,8 @@ function ft_controller_tick() {
             global.game_paused=false;global.levelup_active=false;global.spell_options=[];global.active_spells=keep_a;global.passive_spells=keep_p;apply_passives(pl);
             // HUD (orders 28. and 29.11.): the three passives in a row above the three actives, centred at the bottom, nothing overlaps.
             var hl=hud_layout(),hr=hud_health_rect(),gw=display_get_gui_width(),gh=display_get_gui_height();
-            ft_check(abs((hl.x0+hl.x1)*.5-gw*.5)<=1 && hl.y1<=gh-12-4 && hl.y1>=gh-30,"ability slots are centred just above the experience bar ("+string(hl.x0)+"-"+string(hl.x1)+" of "+string(gw)+", bottom "+string(hl.y1)+" of "+string(gh)+")");
+            ft_check(abs((hl.x0+hl.x1)*.5-gw*.5)<=1 && hl.y1<hl.timer_y-8 && hl.timer_y>=gh-24 && hl.y1>=gh-48,"ability slots are centred at the bottom with the round time below them ("+string(hl.x0)+"-"+string(hl.x1)+" of "+string(gw)+", bottom "+string(hl.y1)+", time at "+string(hl.timer_y)+" of "+string(gh)+")");
+            ft_check(abs((hl.combo_x1-hl.combo_x0)-2*(3*hl.size+2*hl.gap))<=2 && hl.combo_y+hl.combo_h<hl.y0,"the auto-hit bar is about twice as wide as three slots and lies above them ("+string(hl.combo_x1-hl.combo_x0)+" px)");
             ft_check(hl.passive_y+hl.size<hl.y && hl.passive_x==hl.active_x && hl.y0==hl.passive_y && hl.size>=40,"the passive row lies above the active row, slots are larger ("+string(hl.size)+" px)");
             var hes=element_state(),hes_seen=[],hes_total=[];array_copy(hes_seen,0,hes.seen,0,ELEMENT_COUNT);array_copy(hes_total,0,hes.total,0,ELEMENT_COUNT);
             for(var ei=0;ei<ELEMENT_COUNT;ei++){hes.seen[ei]=true;hes.total[ei]=987654;}
@@ -283,7 +280,7 @@ function ft_controller_tick() {
             if(global.ft_frame==10)global.ft_mouse_press=mb_right;
             if(global.ft_frame==12) {
                 ft_check(talent_rank("g_scav")==global.ft_before,"a right click on a learned orb takes the rank back and returns the point");
-                var L2=talent_menu_layout();ft_check(L2.fw>=L2.aw-1 && !variable_global_exists("ft_never"),"the talent field uses the whole content width ("+string(L2.fw)+" of "+string(L2.aw)+")");
+                var L2=talent_menu_layout();ft_check(L2.sw>=150 && L2.sw+12+L2.fw>=L2.aw-1 && !variable_global_exists("ft_never"),"the value column and the talent field share the whole content width ("+string(L2.sw)+" + "+string(L2.fw)+" of "+string(L2.aw)+")");
             }
             // the element ring of the weapon core: reached after the auto-hit path, opened with a click, closed with Escape
             if(global.ft_frame==13){var pre=talent_class_key()=="Mage" ? "m" : (talent_class_key()=="Ranger" ? "r" : (talent_class_key()=="Samurai" ? "k" : "s"));global.ft_saved_ranks=json_stringify(global.talent_ranks);
@@ -460,8 +457,8 @@ function ft_controller_tick() {
                     var counts=[1,3,5,0,7,0],okc=true;pl.attack_direction=0;pl.class_target_x=pl.x+200;pl.class_target_y=pl.y;global.class_effects=[];
                     for(var k=1;k<=6;k++){var n0=instance_number(ObjectLightningball);class_move_release(pl,k);if(instance_number(ObjectLightningball)-n0!=counts[k-1])okc=false;}
                     ft_check(okc,"arrows per hit: 1, 3, 5, hail, 7, hail");
-                    var rf=global.class_effects[array_length(global.class_effects)-1];
-                    ft_check(rf.kind=="ranger_rain" && rf.waves==7,"hit 6 is the big hail with seven waves");
+                    var rf=undefined;for(var ri=0;ri<array_length(global.class_effects);ri++)if(global.class_effects[ri].kind=="ranger_rain")rf=global.class_effects[ri]; // the last hail (an own look of the hit follows it, 01.12.2026)
+                    ft_check(is_struct(rf) && rf.waves==7,"hit 6 is the big hail with seven waves");
                 }
                 with(ObjectLightningball)instance_destroy();global.class_effects=[];
                 global.talent_ranks=json_parse(keep8);talent_rebuild_cache();apply_passives(pl);pl.weapon_seq=0;
@@ -744,14 +741,15 @@ function ft_controller_tick() {
             ft_check(!instance_exists(bn) || !variable_instance_exists(bn,"hit_stun") || bn.hit_stun<=bn_stun,"Frostnova never freezes a boss");
             if(instance_exists(bn)){with(bn)instance_destroy();boss_cleanup(bn);}
             with(dn)instance_destroy();with(ObjectFireball)instance_destroy();
-            // --- final ranks 7-9 (user order 29.11.2026): long chains, piercing fireball, wide areas, bosses spared
+            // --- big step at rank 6 (user order 01.12.2026, before ranks 7-9): long chains with splash, piercing fireball,
+            // half the screen, stars all over the screen, bosses spared
             {
-                var v6=spell_values(103,6),v9=spell_values(103,9),n6=spell_values(104,6),n9=spell_values(104,9),fb6=spell_values(101,6),fb7=spell_values(101,7),fb9=spell_values(101,9);
-                ft_check(v9.chain_targets>=v6.chain_targets+15 && v9.chain_range>=v6.chain_range*1.6,"Kettenblitz rank 9 jumps much further and more often ("+string(v6.chain_targets)+" -> "+string(v9.chain_targets)+" targets, "+string(round(v6.chain_range))+" -> "+string(round(v9.chain_range))+" px)");
-                ft_check(!fb6.pierce && fb7.pierce && fb9.pierce && fb9.radius>fb6.radius*1.3,"Feuerball pierces from rank 7 on and bursts wider at rank 9 ("+string(round(fb6.radius))+" -> "+string(round(fb9.radius))+" px)");
+                var v6=spell_values(103,5),v9=spell_values(103,6),n6=spell_values(104,5),n9=spell_values(104,6),fb6=spell_values(101,5),fb7=spell_values(101,6),fb9=spell_values(101,9);
+                ft_check(v9.chain_targets>=v6.chain_targets+20 && v9.chain_range>=v6.chain_range*1.8 && v9.splash>0 && v6.splash==0,"Kettenblitz rank 6 jumps much further and more often and strikes the area at every target ("+string(v6.chain_targets)+" -> "+string(v9.chain_targets)+" targets, "+string(round(v6.chain_range))+" -> "+string(round(v9.chain_range))+" px, splash "+string(v9.splash)+")");
+                ft_check(!fb6.pierce && fb7.pierce && fb9.pierce && fb7.radius>fb6.radius*2,"Feuerball pierces from rank 6 on and bursts much wider ("+string(round(fb6.radius))+" -> "+string(round(fb7.radius))+" px)");
                 var half=pi*n9.radius*n9.radius/(960*540);
-                ft_check(half>=.42 && half<=.6,"Frostnova rank 9 covers about half the screen ("+string(round(n6.radius))+" -> "+string(round(n9.radius))+" px, "+string(round(half*100))+" % of 960x540)");
-                ft_check(spell_values(113,9).stages>=spell_values(113,6).stages+4 && spell_values(118,9).radius>spell_values(118,6).radius && spell_values(114,9).radius>spell_values(114,6).radius*1.3,"Sternenfall, Sonnenurteil and Gravitationsbrunnen grow at rank 9");
+                ft_check(half>=.45 && half<=.7,"Frostnova rank 6 covers about half the screen ("+string(round(n6.radius))+" -> "+string(round(n9.radius))+" px, "+string(round(half*100))+" % of 960x540)");
+                ft_check(spell_values(113,6).stages>=spell_values(113,5).stages+10 && spell_values(113,6).spread && !spell_values(113,5).spread && spell_values(118,6).radius>spell_values(118,5).radius*1.6 && spell_values(114,6).radius>spell_values(114,5).radius*1.8,"Sternenfall (whole screen), Sonnenurteil and Gravitationsbrunnen take their big step at rank 6");
                 // late dense group: 50 skeletons of minute 25 with the real spawn values, hero level of the minute-25 preset
                 var keep_t=global.round_seconds,keep_hp=global.monster_hp_multiplier,keep_lv=global.current_level,keep_crit=pl.crit_chance;
                 global.round_seconds=1500;global.monster_hp_multiplier=global.base_monster_hp_multiplier*(1+25*.07);global.current_level=boss_test_preset(25).level;apply_passives(pl);pl.crit_chance=0;
@@ -759,14 +757,14 @@ function ft_controller_tick() {
                 for(var gi=0;gi<50;gi++){var ga=gi*137.5,gr=18*sqrt(gi),ge=noone;
                     repeat(30){ge=population_spawn_enemy_base(pl.x+230+lengthdir_x(gr,ga),pl.y+lengthdir_y(gr*.8,ga));if(!forest_enemy_is(ge))break;with(ge)instance_destroy();} // a group of skeletons: fairy, snake and wisp are drawn again
                     ge.base_move_speed=0;array_push(grp,ge);roles[$ ge.skeleton_role]++;}
-                var kills=[0,0],ranks=[6,9];
+                var kills=[0,0],ranks=[5,9];
                 for(var rk=0;rk<2;rk++) {
                     global.active_spells[1].level=ranks[rk];var cv=spell_values(103,ranks[rk]);
-                    cast_chain_lightning(grp[0],cv.damage,cv.chain_targets,cv.chain_range,pl);
+                    cast_chain_lightning(grp[0],cv.damage,cv.chain_targets,cv.chain_range,pl,cv.splash);
                     for(var gi=0;gi<50;gi++){if(grp[gi].hp<=0)kills[rk]++;grp[gi].hp=grp[gi].max_hp;}
                 }
                 var share=kills[1]/50,dmg9=spell_values(103,9).damage;
-                ft_check(share>=.35 && share<=.7,"one Kettenblitz of rank 9 takes out about half of a late dense group ("+string(kills[1])+" of 50; rank 6: "+string(kills[0])+"; damage "+string(dmg9)+" against "+string(round(78*global.monster_hp_multiplier))+" hp of a warrior; "+string(roles.warrior)+" warriors, "+string(roles.scout)+" scouts, "+string(roles.guard)+" guards)");
+                ft_check(share>=.5 && kills[1]>kills[0],"one Kettenblitz of rank 9 takes out at least half of a late dense group ("+string(kills[1])+" of 50; rank 5: "+string(kills[0])+"; damage "+string(dmg9)+" against "+string(round(78*global.monster_hp_multiplier))+" hp of a warrior; "+string(roles.warrior)+" warriors, "+string(roles.scout)+" scouts, "+string(roles.guard)+" guards)");
                 global.ft_metrics[$ cls+"_chain"]={kills6:kills[0],kills9:kills[1],damage9:dmg9,level:global.current_level,power:pl.player_power};
                 for(var gi=0;gi<50;gi++)with(grp[gi])instance_destroy();
                 // bosses: a cast of rank 9 harms a boss as much as without the final-rank growth
@@ -774,8 +772,8 @@ function ft_controller_tick() {
                 if(instance_exists(bb)) {
                     bb.x=pl.x+200;bb.y=pl.y;var bh=bb.hp,cv9=spell_values(103,9);
                     cast_chain_lightning(bb,cv9.damage,cv9.chain_targets,cv9.chain_range,pl);
-                    var took=bh-bb.hp,plain=cv9.damage/GetSpellData(103).final.damage;
-                    ft_check(abs(spell_boss_factor(103)-1/GetSpellData(103).final.damage)<.001 && took>0 && took<=plain*1.05+1,"a boss takes the Kettenblitz without the final-rank bonus ("+string(round(took))+" of "+string(cv9.damage)+", plain "+string(round(plain))+")");
+                    var took=bh-bb.hp,plain=cv9.damage/GetSpellData(103).final.damage*SPELL_AWAKE_DAMAGE; // rank 9 is the Haki stage (01.12.2026), which counts against bosses too
+                    ft_check(abs(spell_boss_factor(103)-1/GetSpellData(103).final.damage)<.001 && took>0 && took<=plain*1.05+1,"a boss takes the Kettenblitz without the big step of rank 6, only with the Haki stage ("+string(round(took))+" of "+string(cv9.damage)+", expected "+string(round(plain))+")");
                     with(bb)instance_destroy();boss_cleanup(bb);
                 }
                 // piercing fireball: four enemies in a row before the target, every one is burnt
@@ -829,8 +827,78 @@ function ft_controller_tick() {
             ft_check(string_length(pv3_values_text(302,3))>20 && string_pos("Leben",spell_values_text(301,1))>0,"cards and tooltips show the values of the new passives");
             with(c1)instance_destroy();with(c2)instance_destroy();
             // --- fewer, bigger level-ups
-            var sum_new=0,sum_old=0;for(var i=1;i<=59;i++)sum_new+=progression_cost(i);for(var i=1;i<=113;i++)sum_old+=progression_cost_base(i);
+            var sum_new=0,sum_old=0;for(var i=1;i<=59;i++)sum_new+=progression_cost_normal(i);for(var i=1;i<=113;i++)sum_old+=progression_cost_base(i);
             ft_check(progression_cost(1)==progression_cost_base(1) && abs(sum_new-sum_old*progression_config().scale)<=30,"59 level-ups cost what 113 cost before, times the scale of the curve (first one unchanged): "+string(sum_new));
+            // quick first levels (user order 01.12.2026)
+            var first6=0,same_late=true;for(var i=1;i<=6;i++)first6+=progression_cost(i);
+            for(var i=13;i<=59;i++)if(progression_cost(i)!=progression_cost_normal(i))same_late=false;
+            // the usual curve itself is not monotone (it groups one or two old levels alternately, level 12 costs 73), so
+            // the rise is checked up to level 11; level 12 already costs what the usual curve costs
+            var ease=progression_cost(12)==progression_cost_normal(12);for(var i=1;i<=12;i++)if(progression_cost(i)>progression_cost_normal(i) || (i>1 && i<=11 && progression_cost(i)<progression_cost(i-1)))ease=false;
+            ft_check(first6<=120 && same_late && ease,"the first six level-ups cost "+string(first6)+" particles, levels 7-12 ease into the usual curve, from 13 on it is unchanged");
+            var keep_as=global.active_spells,keep_ps=global.passive_spells,keep_lv=global.current_level;
+            global.active_spells=[];global.passive_spells=[];global.current_level=2;var fresh2=0;
+            repeat(20){spell_choices_v2("levelup");for(var oi=0;oi<array_length(global.spell_options);oi++)if(global.spell_options[oi].level==0)fresh2++;global.game_paused=false;global.levelup_active=false;}
+            global.active_spells=[{id:101,level:1,cooldown_timer:0,cooldown:60}];global.current_level=2;var mix_ok=true;
+            repeat(20){spell_choices_v2("levelup");var nf=0,nu=0;for(var oi=0;oi<array_length(global.spell_options);oi++){if(global.spell_options[oi].level==0)nf++;else nu++;}if(nf<2 || nu<1)mix_ok=false;global.game_paused=false;global.levelup_active=false;}
+            global.active_spells=keep_as;global.passive_spells=keep_ps;global.current_level=keep_lv;global.spell_options=[];
+            ft_check(fresh2==60 && mix_ok,"in the first six level-ups two of three cards are new abilities, the third an upgrade when one exists ("+string(fresh2)+"/60)");
+            // horde of the open phase and pickups of the run (user order 01.12.2026)
+            var keep_rs=global.round_seconds,keep_ec=variable_global_exists("elite_counter") ? global.elite_counter : 0;
+            global.elite_counter=1;global.round_seconds=0;var hz0=population_spawn_enemy(pl.x+900,pl.y,"scout");
+            global.elite_counter=1;global.round_seconds=400;var hz1=population_spawn_enemy(pl.x+900,pl.y,"scout");
+            ft_check(hz0.skeleton_role=="scout" && abs(hz0.max_hp/hz1.max_hp-horde_config().early_hp)<.01,"skeletons start at 30 % of their life and are full from minute 5 ("+string(round(hz0.max_hp))+" / "+string(round(hz1.max_hp))+")");
+            with(hz0)instance_destroy();with(hz1)instance_destroy();
+            with(ObjectMonster)ft_old=true;
+            var hz_made=horde_event_spawn("ring",16),hz_vr=combat_view_rect(),hz_in=0,hz_a=[];
+            with(ObjectMonster)if(!variable_instance_exists(id,"ft_old")){if(point_in_rectangle(x,y,hz_vr.left,hz_vr.top,hz_vr.right,hz_vr.bottom))hz_in++;array_push(hz_a,point_direction(pl.x,pl.y,x,y));}
+            array_sort(hz_a,true);var hz_gap=0;for(var i=0;i<array_length(hz_a);i++)hz_gap=max(hz_gap,(i+1<array_length(hz_a) ? hz_a[i+1] : hz_a[0]+360)-hz_a[i]);
+            ft_check(hz_made>=4 && hz_made==array_length(hz_a) && hz_in==0 && hz_gap>=horde_config().ring_gap-1,"a ring of the horde comes from outside the view and keeps its gap ("+string(hz_made)+" enemies, gap "+string(round(hz_gap))+" degrees)");
+            with(ObjectMonster)if(!variable_instance_exists(id,"ft_old"))instance_destroy();
+            var hz_sp=instance_find(ObjectSpawner,0),hz_flow=-1;
+            if(instance_exists(hz_sp)){hz_flow=0;repeat(25)hz_flow+=horde_inflow(hz_sp,{minimum:60},{alive:0},0);}
+            ft_check(hz_flow>=0 && (instance_exists(ObjectBossMonster) ? hz_flow==0 : abs(hz_flow-25)<=1),"new enemies keep coming: 5 s at a stock of 60 bring "+string(hz_flow)+" (a boss fight keeps the refill only)");
+            run_pickup_reset();pl.hp=pl.max_hp*.5;var hz_hp=pl.hp;run_pickup_take("heal",pl);
+            ft_check(abs(pl.hp-hz_hp-pl.max_hp*run_pickup_config().heal_share)<.01,"the potion heals a quarter of the life");
+            pl.hp=pl.max_hp;
+            var hz_en=population_spawn_enemy(pl.x+60,pl.y,"scout"),hz_el=population_spawn_enemy_base(pl.x-60,pl.y);elite_force(hz_el);var hz_elhp=hz_el.hp;
+            run_pickup_take("bomb",pl);
+            ft_check(hz_en.hp<=0 && hz_el.hp>0 && hz_el.hp<hz_elhp,"the bomb fells ordinary enemies in view and wounds elites");
+            with(hz_en)instance_destroy();with(ObjectChest)ft_old=true;with(ObjectMagnetOrb)ft_old=true;
+            var hz_c0=instance_number(ObjectChest),hz_p0=instance_number(ObjectRunPickup)+instance_number(ObjectMagnetOrb);
+            run_pickup_drop(hz_el);var hz_c1=instance_number(ObjectChest);run_pickup_drop(hz_el);
+            ft_check(hz_c1==hz_c0+1 && instance_number(ObjectChest)==hz_c1 && instance_number(ObjectRunPickup)+instance_number(ObjectMagnetOrb)==hz_p0+1,"an elite leaves a chest, at most one a minute, otherwise a potion, bomb or magnet");
+            with(hz_el)instance_destroy();with(ObjectChest)if(!variable_instance_exists(id,"ft_old"))instance_destroy();with(ObjectMagnetOrb)if(!variable_instance_exists(id,"ft_old"))instance_destroy();
+            with(ObjectRunPickup)instance_destroy();with(ObjectMonster)if(hp<=0)instance_destroy();
+            global.round_seconds=keep_rs;global.elite_counter=keep_ec;
+            // three lives (user order 01.12.2026): a lethal hit with a life left pauses on the talent tab, the figure
+            // stands up again on the spot with full life, close enemies are gone; with one life left a death ends the run
+            var lv_ls=variable_instance_exists(pl,"last_stand_used") ? pl.last_stand_used : false;pl.last_stand_used=true;pl.guard_time=0;
+            run_lives_reset();var lv_en=population_spawn_enemy(pl.x+80,pl.y,"scout");pl.hp=5;player_receive_damage(pl,pl.max_hp*3);
+            var lv_paused=global.game_paused && !global.game_over && run_lives_left()==2 && run_life_pending() && talent_edit_allowed() && pause_tab_get()==PAUSE_TAB_TALENTS;
+            global.game_paused=false;global.normal_pause_active=false;run_life_resume_step();
+            ft_check(lv_paused && pl.hp==pl.max_hp && pl.guard_time>0 && !instance_exists(lv_en) && !run_life_pending(),"a death with a life left pauses on the talent tab, then the figure stands up on the spot with full life and close enemies are gone");
+            global.run_lives=1;ft_check(!run_life_lost(pl) && run_lives_left()==1,"with the last life a death ends the run");
+            run_lives_reset();pl.guard_time=0;pl.last_stand_used=lv_ls;pl.hp=pl.max_hp;pause_tab_set(0);
+            // talent window and test presets (user order 01.12.2026)
+            var tk_r=json_stringify(global.talent_ranks),tk_rm=json_stringify(global.talent_ranks_meta),tk_p=global.talent_points,tk_pm=global.talent_points_meta,tk_s=global.talent_spent,tk_sm=global.talent_spent_meta;
+            talent_test_preset(1);var tk_a1=global.talent_spent,tk_core=talent_rank(talent_core_id())>=talent_find(talent_core_id()).max;
+            talent_test_preset(4);var tk_sp4=global.talent_spent,tk_all=global.talent_spent==talent_tree_total() && weapon_hits_unlocked()==6;
+            var tk_tot=talent_stat_totals(),tk_hd=talent_hit_detail(5);
+            ft_check(tk_a1==talent_act_points()[0] && tk_core && tk_all && array_length(tk_tot)>=5 && array_length(tk_hd.lines)>=3,"talent presets spend the points of act 1 ("+string(tk_a1)+", first large node complete "+string(tk_core)+") or every node ("+string(tk_sp4)+" of "+string(talent_tree_total())+", hits "+string(weapon_hits_unlocked())+", left "+string(global.talent_points)+"); the value column lists "+string(array_length(tk_tot))+" values; the details of auto hit 5 name damage and conditions");
+            // talent tree editor (Codex handover 01.12.2026): layout only, the live tree and the talents stay as they are
+            var ed_defs=json_stringify(talent_definitions()),ed_ranks=json_stringify(global.talent_ranks),ed_dr=tte_template("Samurai"),ed_ids=variable_struct_get_names(ed_dr.nodes),ed_small=true;
+            for(var i=0;i<array_length(ed_ids);i++)if(ed_dr.nodes[$ ed_ids[i]].s!=TT4_SMALL)ed_small=false;
+            var ed_on=tte_link_toggle(ed_dr,"k_edge","k_core"),ed_off=tte_link_toggle(ed_dr,"k_core","k_edge");tte_link_toggle(ed_dr,"k_edge","k_core");ed_dr.nodes[$ "k_core"].s=TT4_BIG;ed_dr.nodes[$ "k_core"].x=.25;
+            global.tte=undefined;var ed_s=tte_state();ed_s.drafts[$ "Samurai"]=ed_dr;var ed_saved=tte_save("ft_talent_layout.json");
+            global.tte=undefined;var ed_loaded=tte_load("ft_talent_layout.json"),ed_s2=tte_state(),ed_back=variable_struct_exists(ed_s2.drafts,"Samurai") && ed_s2.drafts[$ "Samurai"].nodes[$ "k_core"].s==TT4_BIG && array_length(ed_s2.drafts[$ "Samurai"].links)==1;
+            var ed_h=json_parse(json_stringify(tte_handover_data())),ed_t=array_length(ed_h.trees)>0 ? ed_h.trees[0] : {};
+            var ed_ok=is_struct(ed_t) && variable_struct_exists(ed_t,"nodes") && ed_t[$ "class"]=="Samurai" && array_length(ed_t.nodes)==array_length(ed_ids) && array_length(ed_t.connections)==1 && ed_h.version==1;
+            ft_check(array_length(ed_ids)==array_length(tt4_class_defs("Samurai")) && ed_small && ed_on && !ed_off && ed_saved && ed_loaded && ed_back && ed_ok && string_pos("\"class\"",tte_handover_text())>0 && json_stringify(talent_definitions())==ed_defs && json_stringify(global.talent_ranks)==ed_ranks,"talent editor: a template with every node once and small, links only on request, a draft saved and loaded apart from the live tree, a handover with version, class, nodes and links; the talents stay untouched");
+            file_delete("ft_talent_layout.json");global.tte=undefined;
+            var ed_L=talent_menu_layout(),ed_nodes=tv3_nodes(ed_L),ed_in=true,ed_sizes=[0,0,0];for(var i=0;i<array_length(ed_nodes);i++){var en=ed_nodes[i];ed_sizes[en.size]++;if(en.x-en.r<ed_L.fx || en.x+en.r>ed_L.fx+ed_L.fw || en.y-en.r<ed_L.fy || en.y+en.r>ed_L.fy+ed_L.fh)ed_in=false;}
+            ft_check(ed_in && ed_sizes[2]>=2 && ed_sizes[0]>ed_sizes[2],"the star-map tree keeps every node inside its field, large nodes drawn large ("+string(ed_sizes[0])+" small, "+string(ed_sizes[1])+" medium, "+string(ed_sizes[2])+" large)");
+            global.talent_ranks=json_parse(tk_r);global.talent_ranks_meta=json_parse(tk_rm);global.talent_points=tk_p;global.talent_points_meta=tk_pm;global.talent_spent=tk_s;global.talent_spent_meta=tk_sm;talent_rebuild_cache();apply_passives(pl);
             for(var i=0;i<3;i++){global.active_spells[i].level=9;global.passive_spells[i].level=9;}
             ft_check(spell_build_complete(),"three + three abilities at level 9 complete the build");
             for(var i=0;i<3;i++){global.active_spells[i].level=1;global.passive_spells[i].level=1;}
@@ -842,12 +910,14 @@ function ft_controller_tick() {
             global.current_level=lv_keep;
             // picture of the HUD: three + three slots with key labels, element stock
             global.active_spells[0].cooldown_timer=60;global.active_spells[0].cooldown=180;
+            if(global.ft_class==0){run_pickup_spawn("heal",pl.x-48,pl.y+4,true);run_pickup_spawn("bomb",pl.x+48,pl.y+4,true);} // placeholder pickups in the picture
             global.ft_shot="hud-abilities-"+cls;
             global.ft_stage=11;global.ft_frame=0;break;
         }
         case 11: // one frame for the HUD picture, then restore a clean state
             if(global.ft_frame<3)return;
             global.active_spells=[];global.passive_spells=[];global.spell_fields=[];apply_passives(pl);pl.hp=pl.max_hp;
+            with(ObjectRunPickup)instance_destroy();
             ft_clear();
             global.ft_stage=14;global.ft_frame=0;break;
         case 14: { // gamepad (order 30.11.2026): a fake pad through global.pad_fake, read by pad_step in the Begin Step
@@ -924,6 +994,7 @@ function ft_controller_tick() {
             }
             if(global.ft_frame==120) {
                 var acc0=savegame_state().xp;savegame_xp_add(500);
+                global.run_lives=1; // three lives since 01.12.2026: the run ends with the death of the last life
                 player_receive_damage(pl,500,"all");
                 ft_check(global.game_over,"second lethal hit later ends the run");
                 var rs=global.run_summary;

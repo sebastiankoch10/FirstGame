@@ -246,7 +246,7 @@ function lv_controller_tick() {
         return;
     }
     if(global.lv_stage==8) { // death -> restart -> clean state
-        if(f==0){player_receive_damage(pl,99999,"all");}
+        if(f==0){global.run_lives=1;player_receive_damage(pl,99999,"all");} // three lives since 01.12.2026: the death of the last one ends the run
         if(f==3)lv_check(global.game_over,"lethal damage ends the run");
         if(f==5)round_menu_activate(0);
         if(f==8) {

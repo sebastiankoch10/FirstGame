@@ -1,6 +1,6 @@
 ---
 tags: [system, talente]
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 # Talente
 
@@ -47,6 +47,15 @@ Datengetriebene Talentbäume mit drei Knotengrößen (seit 30.11., Baum für dre
 - `scripts/talent_v3`: `talent_map_step` (Linksklick lernt, Rechtsklick verlernt, voller großer Knoten öffnet den Ring, neues Element braucht zwei Klicks), `tv3_chip_draw` (Infofeld am Knoten), `tv3_preview_rect`, `tv3_preview_step`, `tv3_preview_draw` (Live-Vorschau in eigener Surface 480 × 270). Detailkarte und Schaltfläche sind entfernt; das Feld nutzt die ganze Breite.
 - `master_hit_shape` (`scripts/master_combat`): eine Tabelle für Reichweite, Winkel, Schaden und Welle der Auto-Hits 4–6, gelesen von Spiel und Vorschau.
 - Icons: `icon_tal_<Knoten>` mit drei Bildern (Ränge), `tv3_icon`, `tv3_icon_frame`.
+
+
+## Seit 01.12.2026: Talentfenster, Sternenkarte, Editor, Testhilfen
+- **Werte-Spalte** links (`talent_stats_draw`, einklappbar über `talent_stats_toggle_rect`, Zustand `global.talent_stats_open`): im Lauf `mv3_player_stats`, darunter `talent_stat_totals` (Bezeichnungen in `talent_stat_labels`).
+- **Shift hält das Fenster** eines Knotens (`S.pin` in `talent_map_step`); Zeilen tragen Schlüssel (`hit:k`, `fx:<Wert>`) und öffnen `tv3_panel_draw` mit `talent_attr_detail` / `talent_hit_detail`.
+- **Sternenkarte** (`scripts/talent_tree_v4`): `tt4_layout` (strahlenförmig, Nachbarn werden auseinandergeschoben, übernommene Editor-Layouts aus `talent_layout_live`), `tt4_field_draw`, `tt4_hub_draw`, `tt4_link_draw`, `tt4_node_draw`; `tv3_nodes` nutzt `tt4_layout`. Visuelle Größe `size` (klein, mittel, groß) getrennt von der Bedeutung `big` / `mid`.
+- **Talentbaum-Editor** (`tte_*` in `scripts/talent_tree_v4`, Titelmenü „Talentbaum-Entwurf“): `tte_template` (alle Knoten klein an der Stelle der Vorlage), `tte_guides` (Hilfslinien aus den Voraussetzungen), `tte_link_toggle`, `tte_set_size`, `tte_panel_items` (Klassen, drei Leisten, Suche, Filter `tte_filters`), `tte_save` / `tte_load` (`talent_layout_drafts.json` im Speicherordner, getrennt vom Spiel), `tte_handover_data` / `tte_handover_text` (Zwischenablage und `talent_layout_handover.txt`). Klickton `ui_place`.
+- **Testhilfen:** `talent_test_preset` (Punkte von Akt 1–3 aus `talent_act_points` oder alle, `talent_tree_total`), `talent_test_points` (Testpunkte im Lauf über `dev_cheat_points`, im Titel über `savegame_bonus`); `talent_bot_invest` erlaubt bis zu 400 Schritte.
+- **ID-Korrektur:** Der zweite Knoten „Schwachstelle“ des Waldläufers heißt `r_weak` (vorher doppelt `r_crit`, nie lernbar).
 
 ## Abhängigkeiten
 [[Elemente]] · [[Zauber & Passiva]] (`apply_passives`) · [[Klassen & Startwaffen]] · [[Ausrüstung]] (gemeinsamer Bildschirm) · [[UI, HUD & Menüs]] · [[Progression & Level-up]]

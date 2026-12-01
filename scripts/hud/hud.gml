@@ -29,26 +29,33 @@ function hud_radial(_x,_y,_size,_remaining) {
     draw_set_alpha(1); draw_set_color(c_white);
 }
 /// Ability slots (user order 29.11.2026): the three passives in a row above the three actives, a little larger,
-/// centred above the experience bar. x0..x1 / y0..y1 is the whole block.
+/// centred at the bottom. x0..x1 / y0..y1 is the whole block. Since 01.12.2026 (user) the round time stands below the
+/// slots at the very bottom (timer_y) and the auto-hit bar above them is about twice as wide as three slots (combo_*).
 function hud_layout() {
     var w=display_get_gui_width(),h=display_get_gui_height();
     var na=spell_slot_limit(true),np=spell_slot_limit(false),cols=max(na,np),gap=6,row_gap=6,size=min(44,floor((w-36)/max(8,cols*1.4)));
-    var total=cols*size+(cols-1)*gap,x0=round((w-total)/2),yy=h-18-size;
-    return {size:size,gap:gap,active_x:x0+round((cols-na)*(size+gap)/2),passive_x:x0+round((cols-np)*(size+gap)/2),y:yy,passive_y:yy-row_gap-size,
-        x0:x0,x1:x0+total,y0:yy-row_gap-size,y1:h-18};
+    var total=cols*size+(cols-1)*gap,x0=round((w-total)/2),bottom=h-34,yy=bottom-size;
+    var three=3*size+2*gap,cw=min(w-40,2*three),py=yy-row_gap-size;
+    return {size:size,gap:gap,active_x:x0+round((cols-na)*(size+gap)/2),passive_x:x0+round((cols-np)*(size+gap)/2),y:yy,passive_y:py,
+        x0:x0,x1:x0+total,y0:py,y1:bottom,timer_y:h-17,combo_x0:round(w/2-cw/2),combo_x1:round(w/2+cw/2),combo_y:py-20,combo_h:10};
 }
-/// Auto-hit sequence above the slots: one pip per unlocked hit, the current one bright; gold while 4-5-6 repeat, a red
-/// blink when damage has just broken the flow (large talent nodes, talents.gml).
+/// Auto-hit sequence above the slots (user 01.12.2026: "mega cool", about twice as wide as three slots): six segments,
+/// the unlocked ones lit, the current one bright and raised; gold while 4-5-6 repeat, a red blink when damage has just
+/// broken the flow (large talent nodes, talents.gml). Locked hits stay dark outlines.
 function hud_combo_draw(_ui) {
     if(spell_legacy() || !instance_exists(ObjectPlayer))return;
     var pl=ObjectPlayer,n=weapon_hits_unlocked();if(n<=1)return;
-    var k=variable_instance_exists(pl,"weapon_seq") ? pl.weapon_seq : 0,cx=(_ui.x0+_ui.x1)/2,yy=_ui.y0-9,flow=n>=6 && k>=4;
+    var k=variable_instance_exists(pl,"weapon_seq") ? pl.weapon_seq : 0,flow=n>=6 && k>=4,gap=4,sw=(_ui.combo_x1-_ui.combo_x0-5*gap)/6,yy=_ui.combo_y,hh=_ui.combo_h;
     var broken=variable_instance_exists(pl,"weapon_seq_broken") && global.round_seconds-pl.weapon_seq_broken<.8;
-    for(var i=1;i<=n;i++) {
-        var xx=round(cx+(i-(n+1)/2)*12),col=i==k ? (flow ? make_color_rgb(255,214,120) : c_white) : (i<k ? make_color_rgb(150,160,170) : make_color_rgb(60,66,76));
+    for(var i=1;i<=6;i++) {
+        var x0=round(_ui.combo_x0+(i-1)*(sw+gap)),x1=round(x0+sw),cur=i==k,lift=cur ? 2 : 0;
+        draw_set_alpha(.7);draw_set_color(make_color_rgb(8,12,20));draw_rectangle(x0-1,yy-1-lift,x1+1,yy+hh+1,false);draw_set_alpha(1);
+        if(i>n){draw_set_color(make_color_rgb(54,60,72));draw_rectangle(x0,yy,x1,yy+hh,true);continue;}
+        var col=cur ? (flow ? make_color_rgb(255,214,120) : c_white) : (i<k ? make_color_rgb(150,160,176) : make_color_rgb(70,80,98));
+        if(i>=4 && !cur)col=merge_color(col,make_color_rgb(190,150,80),.35); // 4-6: the second large node
         if(broken)col=merge_color(col,make_color_rgb(230,70,70),.7);
-        draw_set_color(make_color_rgb(10,14,22));draw_rectangle(xx-5,yy-3,xx+4,yy+3,false);
-        draw_set_color(col);draw_rectangle(xx-4,yy-2,xx+3,yy+2,false);
+        draw_set_color(col);draw_rectangle(x0,yy-lift,x1,yy+hh,false);
+        if(cur){draw_set_color(merge_color(col,c_white,.6));draw_rectangle(x0,yy-lift,x1,yy-lift,false);}
     }
     draw_set_color(c_white);
 }
@@ -131,6 +138,7 @@ function hud_health_draw() {
     draw_set_color(make_color_rgb(120,224,232));draw_line(dx-5,dy,dx,dy-5);draw_line(dx,dy-5,dx+5,dy);draw_line(dx+5,dy,dx,dy+5);draw_line(dx,dy+5,dx-5,dy);
     hud_line(r.x0,xy,r.x1,3,clamp(global.xp/max(1,global.xp_needed),0,1),make_color_rgb(206,120,244));
     draw_set_font(-1);draw_set_halign(fa_left);draw_set_valign(fa_middle);draw_set_color(pale);draw_text(r.x1+10,xy+1,"Lv "+string(global.current_level));
+    run_lives_hud(r.x1+14,xy-16); // three lives (scripts/run_lives)
     // life: heart, line, numbers
     var hx=r.x0-14,hy=r.y0+3,hc=merge_color(pale,make_color_rgb(255,130,112),max(flash,low ? .5+.5*sin(current_time/110) : 0));
     draw_set_color(hc);draw_line(hx-5,hy-2,hx-3,hy-4);draw_line(hx-3,hy-4,hx,hy-2);draw_line(hx,hy-2,hx+3,hy-4);draw_line(hx+3,hy-4,hx+5,hy-2);draw_line(hx+5,hy-2,hx,hy+4);draw_line(hx,hy+4,hx-5,hy-2);
@@ -157,7 +165,9 @@ function hud_draw() {
     draw_set_font(-1); draw_set_halign(fa_left); draw_set_valign(fa_top); draw_set_alpha(1);
     // experience and level stand beside the minimap since 29.11.2026 (hud_health_draw); the bar across the screen is gone
     draw_set_color(make_color_rgb(221,233,230));
-    draw_set_halign(fa_center);draw_text(w/2,10,format_round_time(global.round_seconds));draw_set_halign(fa_left);
+    // round time at the very bottom below the slots (user 01.12.2026); the boss bar takes its place at the top
+    draw_set_halign(fa_center);draw_set_valign(fa_middle);draw_set_color(c_black);draw_set_alpha(.7);draw_text(w/2+1,ui.timer_y+1,format_round_time(global.round_seconds));
+    draw_set_alpha(1);draw_set_color(make_color_rgb(221,233,230));draw_text(w/2,ui.timer_y,format_round_time(global.round_seconds));draw_set_halign(fa_left);draw_set_valign(fa_top);
     var hovered=undefined;
     var slots_a=spell_slot_limit(true),slots_p=spell_slot_limit(false);
     for(var group=0;group<2;group++) for(var i=0;i<(group==0 ? slots_a : slots_p);i++) {
@@ -179,7 +189,7 @@ function hud_draw() {
         draw_set_halign(fa_left); draw_set_valign(fa_top);
         if(point_in_rectangle(device_mouse_x_to_gui(0),device_mouse_y_to_gui(0),xx,yy,xx+ui.size,yy+ui.size)) hovered=entry;
     }
-    boss_hud_draw(round(w*.5-min(320,w*.36)),34,round(min(640,w*.72)));
+    boss_hud_draw(round(w*.5-min(320,w*.36)),8,round(min(640,w*.72)));
     hud_combo_draw(ui);hud_cheat_draw();
     talent_hud_draw();element_hud_draw();hud_health_draw();
     hud_minimap();

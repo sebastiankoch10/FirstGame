@@ -1243,6 +1243,20 @@
       "sha256": "ed7306d6a09d78e3f4e5158db24a0151377be2dd2d43008d0fe8fc835d5787e2",
       "resource": "sfx_fg_swamp_9",
       "quality": "original layered procedural boss cue prototype; subjective hearing review pending"
+    },
+    {
+      "file": "Audio/UI/ui_place.wav",
+      "category": "UI",
+      "rate": 32000,
+      "channels": 1,
+      "frames": 2240,
+      "seconds": 0.07,
+      "peak": 0.29998779296875,
+      "rms": 0.06802569034441508,
+      "sha256": "857d2776d92b4a3d7324f910bbffd4afdc240bae7fc7cda6a60206298eb4537c",
+      "loop": false,
+      "status": "original procedural SFX (compose_cues_2026_12.py)",
+      "resource": "sfx_fg_ui_place"
     }
   ]
 }

@@ -176,7 +176,27 @@ function pv3_draw() {
         for(var a=0;a<360;a+=12){var on=((a div 12)+floor(t*3)) mod 3!=0;if(on)vfx_px(cx+lengthdir_x(v4.radius,a),cy+10+lengthdir_y(v4.radius*.7,a),1,pa[1],.35+st.pulse_fx*1.5);}
     }
     // shields: no dotted rings since 29.11.2026 (review picture 5); the thin hit outline of the player shows what is left
-    // of them (player_hit_outline_draw)
+    // of them (player_hit_outline_draw). Splitterschild since 01.12.2026 (user: "wie so eine Barriere um sich, wie die
+    // Frostruestung"): a clear crystal shell around the figure while it holds, plates of crystal turning on its rim,
+    // glints running over it and shards circling at the feet; it fades with the charge that is left.
+    var sb=st.burst;
+    if(sb.max>0 && sb.cur>0) {
+        var fill=clamp(sb.cur/sb.max,0,1),pz=vfx_palette(2),fade=.4+.6*fill,bx=cx,by=round(pl.y-26),rx=19,ry=30;
+        draw_set_alpha(.09*fade);draw_set_color(pz[1]);draw_ellipse(bx-rx,by-ry,bx+rx,by+ry,false);
+        draw_set_alpha(.22*fade);draw_set_color(pz[2]);draw_ellipse(bx-rx,by-ry,bx+rx,by+ry,true);
+        for(var i=0;i<12;i++) {
+            var a=i*30+t*26,ex=bx+lengthdir_x(rx,a),ey=by+lengthdir_y(ry,a),front=lengthdir_y(1,a)>0,al=(front ? .55 : .22)*fade;
+            draw_set_alpha(al);draw_set_color(front ? pz[2] : pz[1]);
+            draw_triangle(ex,ey-4,ex-2,ey,ex+2,ey,false);draw_triangle(ex-2,ey,ex+2,ey,ex,ey+3,false);
+        }
+        var gl=frac(t*.7);vfx_px(round(bx-rx*.55+gl*rx*1.1),round(by-ry*.6+gl*ry*.4),1,c_white,.8*fade*sin(gl*pi)); // a glint runs across the shell
+        for(var i=0;i<4;i++) {
+            var a=i*90+t*70,sx=bx+lengthdir_x(rx+5,a),sy=round(pl.y-3+lengthdir_y(7,a)),front=lengthdir_y(1,a)>0;
+            draw_set_alpha((front ? .9 : .45)*fade);draw_set_color(front ? c_white : pz[2]);
+            draw_triangle(sx,sy-7,sx-2,sy-2,sx+2,sy-2,false);draw_triangle(sx-2,sy-2,sx+2,sy-2,sx,sy+1,false);
+        }
+        draw_set_alpha(1);
+    }
     // Hirschgeist
     var sg=st.stag;
     if(sg.active) {

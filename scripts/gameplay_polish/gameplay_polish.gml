@@ -105,13 +105,19 @@ function ui_modal_draw() {
 }
 
 /// Explicit electrical chain: no projectile multiplier and no repeated target per cast.
-function cast_chain_lightning(_first,_damage,_targets,_hop_range,_owner) {
+/// _splash (rank 6 on, user order 01.12.2026): every target also strikes the normal enemies around it (60 % damage).
+function cast_chain_lightning(_first,_damage,_targets,_hop_range,_owner,_splash=0) {
     var visited=[],target=_first,ax=_owner.x,ay=_owner.y-12;
     repeat(_targets) {
         if(!instance_exists(target) || target.hp<=0 || !combat_target_visible(target)) break;
         var bx=target.x,by=target.y-12;
         array_push(visited,target.id);
         apply_attack_damage(target,_damage,_owner,SPELL.LIGHTNING);target.shock_time=max(target.shock_time,round(GetSpellData(SPELL.LIGHTNING).shock_time*_owner.status_factor));impact_add(target.x,target.y-12,"arcane");
+        if(_splash>0) {
+            var around=spell_targets(bx,by,_splash);
+            for(var sp=0;sp<array_length(around);sp++){var s=around[sp];if(s==target || boss_is_actor(s) || (variable_instance_exists(s,"boss_minion") && s.boss_minion))continue;apply_attack_damage(s,_damage*.6,_owner,SPELL.LIGHTNING);}
+            spell_fx_burst(bx,by,_splash,3,.26,2);
+        }
         // Visual band from the spell level (docs/Design/Fähigkeiten, VFX & Audio.md 4): compact at 1-3, full at 7-9.
         var band=vfx_spell_band(SPELL.LIGHTNING);
         if(band==2)spell_fx_burst(bx,by,56,3,.3,2); else if(band==1)spell_fx_burst(bx,by,34,3,.24,1);
@@ -139,7 +145,7 @@ function chain_visual_step(_dt) {
 /// Lightning (spell 103) as a composite pixel effect in three visual bands (docs/Design/Fähigkeiten, VFX & Audio.md 2/4).
 /// Purely visual: damage, targets, hop range and timing are unchanged.
 /// Band from the spell level: 1-3 basis, 4-6 middle, 7-9 endgame.
-function vfx_band(_level) {return _level>=7 ? 2 : (_level>=4 ? 1 : 0);}
+function vfx_band(_level) {return _level>=6 ? 2 : (_level>=4 ? 1 : 0);} // the big step of rank 6 is also the visible one (01.12.2026)
 /// Intensity of a band: basis .55, middle .8, endgame 1 (alpha/glow multiplier, never the hit radius).
 function vfx_band_alpha(_band) {return _band<=0 ? .55 : (_band==1 ? .8 : 1);}
 /// Band of a learned spell; global.vfx_band_override (0-2) forces a band for previews and capture tests.

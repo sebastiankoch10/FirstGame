@@ -12,6 +12,8 @@ function fg_audio_bank() {
     if(!v2_loaded){for(var sid=101;sid<=118;sid++)variable_struct_set(bank,"skill_"+string(sid),asset_get_index("sfx_fg_skill_"+string(sid)));v2_loaded=true;}
     static classes_loaded=false;
     static bosses_loaded=false;
+    static cues_loaded=false; // cues of 01.12.2026 (Audio/Sources/compose_cues_2026_12.py)
+    if(!cues_loaded){var cn=["ui_place"];for(var i=0;i<array_length(cn);i++){var snd=asset_get_index("sfx_fg_"+cn[i]);if(snd>=0)variable_struct_set(bank,cn[i],snd);}cues_loaded=true;}
     if(!bosses_loaded){for(var family=0;family<2;family++)for(var i=1;i<=9;i++){var cue=(family==0 ? "twins_" : "swamp_")+string(i);variable_struct_set(bank,cue,asset_get_index("sfx_fg_"+cue));}bosses_loaded=true;}
     if(!classes_loaded){var names=["mage_bolt","mage_arc","mage_circle","mage_star","mage_implosion","ranger_arrow","ranger_volley","ranger_rain","dragon_fire","dragon_charge","dragon_meteor","dragon_slam","dragon_wind","dragon_void","dragon_magma","dragon_vortex"];for(var i=0;i<array_length(names);i++)variable_struct_set(bank,names[i],asset_get_index("sfx_fg_"+names[i]));classes_loaded=true;}
     return bank;

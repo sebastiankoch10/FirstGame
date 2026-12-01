@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, roadmap, vertical-slice]
-updated: 2026-11-30
+updated: 2026-12-01
 status: verbindlich als Reihenfolge; einzelne Schritte brauchen die markierten Nutzerentscheidungen
 ---
 # Roadmap & Vertical Slice
@@ -247,13 +247,30 @@ Vorgaben in [[Leitbild]] („Kampagne als Spielstand“, „Eingabegeräte“) u
 | K12 | Keine Gefahrenmarkierungen mehr (Nutzer 30.11.): bei Zwillingshexen, Sumpfbehemoth, Minibossen, Elite- und Waldgegnern zeigt nur noch die Attacke selbst ihre Fläche, vorher in klein (Vorbild Dornenkäfig); die Marker bleiben als unsichtbare Geometrie | **TESTED** 30.11. (Suiten `boss` mit Ausweich-Orakel, `classes`, `regression`, `world`; Aufnahmen gesichtet). Erste Fassung: Vorzeichen und aktive Bilder nach Element und Form aus den Bausteinen des Drachen; eigene Effekte je Boss entwirft der Nutzer. Lesbarkeit im Spiel beurteilt der Nutzer |
 | K11 | Bosse: a) Übergang: jeder Hauptboss zieht je Lauf zufällig 3/6/9 seiner neun Fähigkeiten; b) Drachen-Ablauf mit `boss_encounters_v2` zusammenlegen | a) **TESTED** 30.11.; b) **TESTED** 01.12.: ein Ablauf `boss_encounter_step` für alle Hauptbosse, Werte unverändert ([[Bosse]]) |
 
+### Zweites Spielen des Nutzers (Nutzeraufträge 01.12.2026 abends)
+Vorgaben in [[Kampf & Begegnungen]] (Horde, Zielwahl, Nebel), [[Progression & Builds]] (Anfang, Fundstücke, drei Leben, Rang 6 / 9, Talentfenster, Editor), [[DECISIONS]]. Der Talentbaum im Stil des Konzepts und der Editor kamen als Übergabe von Codex dazu.
+
+| Schritt | Inhalt | Status |
+|---|---|---|
+| K13 | Spielgefühl des Anfangs: Zustrom und Ereignisse der Horde, schwächeres Fußvolk bis Minute 5, schnelle erste sechs Stufen, Fundstücke | **TESTED** 01.12. (Suiten, Bot-Messung `QA/data/balance-2026-12-01/h1r0-start.md`: Stufe 74–84 bei Minute 30, 9–12 bei Minute 2); Grafik von Trank und Bombe ist Platzhalter |
+| K14 | Drei Leben, Talente nach dem Tod, Boss beginnt neu | **TESTED** 01.12. (Feature-Suite); nicht selbst gespielt |
+| K15 | Kampfregeln: Angriffe in der Rolle, Boss zuerst als Ziel, Neustart wiederholt den Test | **TESTED** 01.12. (Suiten `feature`, `boss`) |
+| K16 | Testhilfen: Talent-Voreinstellungen, Testpunkte im Talentfenster, unbegrenzte Elemente im Testmodus, Direktstart Waldwandel | **TESTED** 01.12. (Feature-Suite) |
+| K17 | Talentfenster: Werte-Spalte, Shift-Fenster mit Details je Zeile; Sternenkarten-Baum nach dem Konzept von Codex; Talentbaum-Editor | **TESTED** 01.12. (Feature-Suite: Vorlage, Verbindungen, Speichern, Übergabe, Baum im Feld); Optik erste Fassung, nicht abgenommen |
+| K18 | HUD: Zeit unten, Bossleiste oben, Auto-Hit-Leiste doppelt so breit | **TESTED** 01.12. (Feature-Suite, Geometrie) |
+| K19 | Fähigkeiten: großer Sprung auf Rang 6, Haki auf Rang 9; Sonnenurteil als Wirbel, Splitterschild als Barriere; eigener Effekt je Auto-Hit | **TESTED** 01.12. (Suiten); Optik und Werte erste Fassung des Agenten |
+| K20 | Waldwandel: Nebel von außen Schicht für Schicht, Bäume schneller | **TESTED** 01.12. (Suite `world`); Spielgefühl nicht gesichtet |
+| K21 | Karte erkunden (Orte mit Belohnung, Vegetation), Drache nach den fünf Bildern, 8-Bit-Klänge für Drache und Spielerangriffe | **OFFEN** (folgt im selben Auftrag) |
+
 ### Offene Fragen
 
 **Stand 30.11. abends.** Der Nutzer hat die Fragenliste beantwortet; die Antworten stehen im Kanon ([[Progression & Builds]] „Gesamtplan“, [[Leitbild]], [[Kampf & Begegnungen]], [[Klassen]], [[Boss-Design]]) und in [[DECISIONS]]. Offen bleibt:
 
 **Zum Gesamtplan**
 - **Kollision (Agent, 01.12., Balancing K4): Auto-Hits 30–40 % gegen große Stärkesprünge aus den Auto-Hit-Stufen.** Gemessen wachsen die Auto-Hits mit dem Spielstand etwa um das 20-Fache (Kontostufe 0 → 25), vor allem durch die Auto-Hits 4–6 der großen Knoten, die ganze Gruppen treffen; die Zauber wachsen nur im Lauf. Darum liegt der Anteil bei neuem Konto bei 4–12 %, bei Kontostufe 7 bei 16–24 % und bei 25 schon bei 44–56 %, später noch höher. Beides zugleich geht nur, wenn auch die Zauber mit dem Spielstand wachsen. Vorschlag des Agenten: (a) starke Zauber-Knoten im allgemeinen Baum, je Bereich ein mittlerer Knoten für Zauber, und (b) die Flächentreffer der Auto-Hits 4–6 etwas kleiner; Alternative: ein fester Zauberbonus je Kontostufe. Entscheidung des Nutzers.
-- **Spieldauer und Versuche je Level:** Richtung steht („einige Versuche, nicht langweilig“), Zahlen offen.
+- **Spieldauer und Versuche je Level:** Richtung steht („einige Versuche, nicht langweilig“); die Laufdauer bleibt 30 Minuten (Nutzer 01.12.), seit 01.12. mit drei Leben je Lauf.
+- **Auto-Hit-Frage (01.12. erneut erklärt, Antwort offen):** a) fester Anteil von etwa einem Drittel, dann brauchen die Fähigkeiten eigene Talentknoten, die mit dem Spielstand wachsen; b) früh tragen die Fähigkeiten, später die Auto-Hits, dann fällt das Ziel 30–40 % weg.
+- **Controller im Talentbaum (01.12.):** Wo genau klappt es nicht (Titelmenü oder im Lauf; bewegt sich der Zeiger nicht, oder setzt A keinen Punkt)? Im simulierten Test funktioniert er.
 - **Schwierigkeit je Level:** Wie viel schwerer ist jedes nächste Level, wie viel leichter ein früheres mit späterer Stärke? (Qualitativ im Leitbild, Zahlen offen.)
 - **Mehr Plätze oder mehr Auswahl** gegen zu wenig Abwechslung: vielleicht später (Nutzer 30.11.).
 - **Zahl der großen Knoten je Klasse:** „mehr“, Maßstab Path of Exile und die Skalierung über alle Level; genaue Zahl offen.

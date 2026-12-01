@@ -13,10 +13,10 @@ function spell_build_complete() {
     return true;
 }
 function progression_try_level() {
-    // A complete build is offered the power stage while an ability is left to awaken (scripts/spell). Once everything is
-    // awakened the levels go on without a choice and bring their growth (level_growth; K4 1.12.2026: level 60-90 by
-    // minute 30 in act 1 level 1). The legacy suites keep the old stop.
-    var nothing=spell_build_complete() && array_length(spell_awake_candidates())==0;
+    // A complete build (every ability on rank 9, in its Haki stage) levels on without a choice and brings the growth
+    // of the levels (level_growth; K4 1.12.2026: level 60-90 by minute 30 in act 1 level 1). The legacy suites keep the
+    // old stop.
+    var nothing=spell_build_complete();
     if(global.game_paused || global.game_over || global.round_seconds<global.next_levelup_time || (nothing && spell_legacy()) || global.xp<global.xp_needed)return false;
     global.xp-=global.xp_needed;global.current_level++;global.xp_needed=progression_cost(global.current_level);
     talent_on_level(global.current_level);
@@ -50,22 +50,24 @@ function spell_v2_values(_sid,_level) {
     var damage=round(d.base_damage*(1+(lv-1)*d.scaling.level)+power_value*d.scaling.power);
     if(instance_exists(pl) && variable_instance_exists(pl,"split_bonus") && array_contains([101,102,105],_sid))damage+=pl.split_bonus;
     var conductor=instance_exists(pl) ? spell_level(SPELL.CONDUCTOR) : 0;
-    // Final ranks of the pool spells (user order 29.11.2026): ranks 7-9 grow toward the values of `final` in the catalog
-    // (wider area, more hits, longer chains), so a fully built spell clears groups of normal enemies.
-    var hi=spell_final_share(d,lv),fa=1,fr=1,fd=1,fchain=0,fhits=0,pierce=false;
-    if(hi>0){var fin=d.final;fa=1+(fin.area-1)*hi;fr=1+(fin.range-1)*hi;fd=1+(fin.damage-1)*hi;fchain=round(fin.chain*hi);fhits=round(fin.hits*hi);pierce=fin.pierce>0;}
+    // Big step of the pool spells at rank 6 (user order 01.12.2026, before 29.11.: ranks 7-9): the values of `final` in
+    // the catalog (wider area, more hits, longer chains, splash, the whole screen), so a spell clears groups of enemies.
+    var hi=spell_final_share(d,lv),fa=1,fr=1,fd=1,fchain=0,fhits=0,pierce=false,splash=0,spread=false;
+    if(hi>0){var fin=d.final;fa=1+(fin.area-1)*hi;fr=1+(fin.range-1)*hi;fd=1+(fin.damage-1)*hi;fchain=round(fin.chain*hi);fhits=round(fin.hits*hi);pierce=fin.pierce>0;
+        if(variable_struct_exists(fin,"splash"))splash=fin.splash*hi;if(variable_struct_exists(fin,"spread"))spread=fin.spread>0;}
     return {damage:round(damage*fd),cooldown:max(18,round(d.cooldown*(1-(lv-1)*d.cooldown_per_level)*cdr)),
         duration:d.duration+(lv-1)*.10,range:array_contains([101,102,105],_sid) ? d.projectile_speed*d.projectile_lifetime : d.target_range,
-        radius:(d.explosion_radius+d.radius_per_level*(lv-1))*area*fa,count:count,level:lv,pierce:pierce,
+        radius:(d.explosion_radius+d.radius_per_level*(lv-1))*area*fa,count:count,level:lv,pierce:pierce,splash:splash,spread:spread,
         chain_targets:_sid==SPELL.LIGHTNING ? d.chain_base+floor((lv-1)/3)+(conductor>=5 ? 1 : 0)+(conductor>=9 ? 1 : 0)+fchain : 0,
         chain_range:(d.chain_range+(lv-1)*4)*fr,stages:d.base_count+floor((lv-1)/d.count_every)+fhits,element:d.element};
 }
-/// Share (0..1) of the final-rank step a pool spell has at level _lv: 0 up to rank 6, 1/3, 2/3 and 1 at ranks 7, 8, 9.
+/// Share (0 or 1) of the big step a pool spell has at level _lv: none up to rank 5, all of it from rank 6 on (user order
+/// 01.12.2026; before: a third each at ranks 7, 8, 9).
 function spell_final_share(_d,_lv) {
-    return (!spell_legacy() && is_struct(_d) && variable_struct_exists(_d,"final")) ? clamp((_lv-6)/3,0,1) : 0;
+    return (!spell_legacy() && is_struct(_d) && variable_struct_exists(_d,"final")) ? clamp(_lv-5,0,1) : 0;
 }
-/// Share of a spell's damage that a boss takes (user order 29.11.2026): the growth of the final ranks is meant for groups
-/// of normal enemies and must not turn into boss damage. The damage factor and the extra hits of ranks 7-9 are divided
+/// Share of a spell's damage that a boss takes (user order 29.11.2026, confirmed 01.12.): the big step is meant for groups
+/// of normal enemies and must not turn into boss damage. The damage factor and the extra hits of the big step are divided
 /// out again, so one cast harms a boss as much as it did before that growth. A wider area hits a boss once anyway.
 function spell_boss_factor(_sid) {
     if(_sid<=0)return 1;
@@ -133,9 +135,19 @@ function spell_v2_cast(_spell,_target,_v) {
         spell_fx_burst(tx,ty,64,4,.4,vfx_band(f.level));f.duration=.28;
     }
     if(sid==SPELL.ORBIT_BLADES || sid==SPELL.WISP){f.x=pl.x;f.y=pl.y-10;}
+    f.gap=.35;
     if(sid==SPELL.STONE_SPIKES || sid==SPELL.STARFALL)f.duration=.4+f.count*.35;
+    // Sternenfall from rank 6 (user order 01.12.2026, "kann die ganze Map treffen"): the stars strike the enemies seen all
+    // over the screen at the moment of the cast, quicker one after the other
+    if(sid==SPELL.STARFALL && _v.spread) {
+        var pts=[],vr=combat_view_rect(24);
+        with(ObjectMonster)if(hp>0 && point_in_rectangle(x,y-10,vr.left,vr.top,vr.right,vr.bottom))array_push(pts,{x:x,y:y-10});
+        var n=array_length(pts);f.points=[];
+        for(var k=0;k<min(n,f.count);k++)array_push(f.points,pts[floor(frac(k*.6180339887)*n)]); // spread over the list, deterministic
+        f.gap=.16;f.duration=.4+f.count*f.gap;
+    }
     if(sid==SPELL.THUNDER_SEAL)f.duration=1.35;
-    if(sid==SPELL.VERDICT)f.duration=1.2;
+    if(sid==SPELL.VERDICT)f.duration=1.5; // the vortex column stays visible 0.75 s after the damage (01.12.2026)
     if(sid==SPELL.PRISM){f.x=pl.x;f.y=pl.y-10;f.ex=tx;f.ey=ty;f.duration=2.5;}
     if(sid==SPELL.GLAIVE){f.x=pl.x;f.y=pl.y-10;f.ex=pl.x+lengthdir_x(min(380,point_distance(pl.x,pl.y,tx,ty)+80),aim);f.ey=pl.y-10+lengthdir_y(min(380,point_distance(pl.x,pl.y,tx,ty)+80),aim);}
     array_push(global.spell_fields,f);
@@ -171,9 +183,10 @@ function spell_v2_step(_dt) {
                 if(f.age>=f.next){var target=combat_nearest(pl,f.radius);if(instance_exists(target)){spell_v2_hit(target,f.damage,f.sid,f.level);spell_link(f.x,f.y,target.x,target.y-12,6);spell_fx_burst(target.x,target.y-12,42,6,.4,vfx_band(f.level));f.angle=point_direction(f.x,f.y,target.x,target.y);f.ticks++;}f.next=f.age+max(.25,.65-f.level*.025);}
                 break;
             case "spikes":case "meteor":
-                if(f.ticks<f.count && f.age>=.28+f.ticks*.35){
+                if(f.ticks<f.count && f.age>=.28+f.ticks*(variable_struct_exists(f,"gap") ? f.gap : .35)){
                     var xx=f.kind=="spikes" ? f.sx+lengthdir_x(65+f.ticks*70,f.angle) : f.x+lengthdir_x(f.ticks*32,f.angle+f.ticks*137);
                     var yy=f.kind=="spikes" ? f.sy+lengthdir_y(65+f.ticks*70,f.angle) : f.y+lengthdir_y(f.ticks*32,f.angle+f.ticks*137);
+                    if(variable_struct_exists(f,"points") && array_length(f.points)>0){var pt=f.points[f.ticks mod array_length(f.points)];xx=pt.x;yy=pt.y;}
                     spell_v2_area(xx,yy,f.radius,f.damage,f.sid,f.level);spell_fx_burst(xx,yy,f.radius,f.element,.45,vfx_band(f.level));f.ticks++;
                     spell_impact_light(xx,yy,f.radius,f.element,vfx_band(f.level)); // release phase: light on the damage event
                 }break;
@@ -183,6 +196,8 @@ function spell_v2_step(_dt) {
                     // release phase: light on the damage event, growing with the band (basis: a pulse, endgame: a real flash)
                     spell_impact_light(f.x,f.y,f.radius,f.element,vfx_band(f.level),f.kind=="seal");
                 }
+                // Sonnenurteil: light streams down the vortex column like the fire of the dragon's beam (visual only)
+                if(f.kind=="verdict" && f.ticks>0 && f.age<.72+.75)fxp_flame_line(f.x,f.y-280,270,280,10+f.radius*.03,.8*clamp(1-(f.age-.72)/.75,0,1),FXP_EMIT,f.element);
                 break;
             case "glaive":
                 var ox=f.x,oy=f.y,p=clamp(f.age/.55,0,1);

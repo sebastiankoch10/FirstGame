@@ -38,9 +38,13 @@ function spell_choices_v2(_source) {
         if(lv>0)array_push(upgrades,option);else array_push(fresh,option);
     }
     var options=[];
+    // First level-ups (user order 01.12.2026): two of the three cards are new abilities while places are free, so the
+    // six places fill within about two minutes; the third card stays an upgrade when one exists.
+    if(!spell_legacy() && _source=="levelup" && global.current_level<=progression_config().early_offers+1)
+        repeat(2)if(array_length(fresh)>0){var n=spell_choice_random(array_length(fresh));array_push(options,fresh[n]);array_delete(fresh,n,1);}
     // One owned upgrade and one new option when both exist; the third favours investment 65/35.
     if(array_length(upgrades)>0){var n=spell_choice_random(array_length(upgrades));array_push(options,upgrades[n]);array_delete(upgrades,n,1);}
-    if(array_length(fresh)>0){var n=spell_choice_random(array_length(fresh));array_push(options,fresh[n]);array_delete(fresh,n,1);}
+    if(array_length(fresh)>0 && array_length(options)<3){var n=spell_choice_random(array_length(fresh));array_push(options,fresh[n]);array_delete(fresh,n,1);}
     while(array_length(options)<3 && array_length(upgrades)+array_length(fresh)>0) {
         var use_upgrade=array_length(upgrades)>0 && (array_length(fresh)==0 || spell_choice_random(100)<65);
         var pool=use_upgrade ? upgrades : fresh,n=spell_choice_random(array_length(pool));array_push(options,pool[n]);
@@ -53,14 +57,10 @@ function spell_choices_v2(_source) {
     }
     // Deterministic shuffle prevents a fixed card position for upgrades.
     for(var i=array_length(options)-1;i>0;i--){var j=spell_choice_random(i+1),temp=options[i];options[i]=options[j];options[j]=temp;}
-    // Complete build: the offer awakens one ability (power stage); the information card comes when all are awakened.
-    if(array_length(options)==0) {
-        var cand=spell_awake_candidates();
-        while(array_length(options)<3 && array_length(cand)>0){var n=spell_choice_random(array_length(cand));array_push(options,{id:cand[n],name:"Erwachen: "+spell_title(cand[n]),type:"awaken",level:9});array_delete(cand,n,1);}
-    }
+    // complete build (every ability on rank 9 is in its Haki stage by itself since 01.12.2026): the information card
     if(array_length(options)==0)options=[{id:-1,name:"Build vollstaendig",type:"info",level:9}];
     global.spell_options=options;global.selected_spell_index=0;global.choice_open=false;global.choice_mouse_armed=false;
     global.levelup_active=_source=="levelup";global.chest_collected=_source=="chest";global.game_paused=true;
 }
 function spell_type_color(_sid) {var d=GetSpellData(_sid);return is_struct(d) && d.type==2 ? make_color_rgb(191,132,242) : make_color_rgb(87,211,242);}
-function spell_choice_badge(_option) {return _option.type=="info" ? "MAXIMUM" : (_option.type=="awaken" ? "ERWACHEN" : (_option.level>0 ? "UPGRADE" : "NEU"));}
+function spell_choice_badge(_option) {return _option.type=="info" ? "MAXIMUM" : (_option.level>0 ? "UPGRADE" : "NEU");}

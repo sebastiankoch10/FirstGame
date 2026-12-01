@@ -11,6 +11,7 @@ def main():
  catalog=json.loads((AP.SPELL_CATALOG).read_text(encoding='utf-8'))
  project=loads((ROOT/'FirstGame.yyp').read_text(encoding='utf-8'));manifest=json.loads((ROOT/'Audio/manifest.json').read_text(encoding='utf-8'));rate=32000
  for d in catalog[:18]:
+  if d['id'] in (101,103,104,113,114,118):continue  # the pool spells: 8-bit versions since 01.12.2026 (compose_cues_2026_12.py)
   sid=d['id'];element=d['element'];rng=random.Random(sid*173);duration=.29+(sid%5)*.055+(.18 if sid in [103,118] else 0);phase=0;values=[]
   base=[340,150,900,1800,590,110,660,220][element]
   for n in range(int(rate*duration)):

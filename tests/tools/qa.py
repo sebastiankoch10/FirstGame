@@ -100,6 +100,7 @@ RULES = [
     (r'^scripts/(boss_|dragon_|attack_telegraph|hazard_looks|hazard_fx)|^objects/ObjectBossMonster/', 'Bosse', ['boss', 'regression', 'classes']),
     (r'^scripts/world_progression/|^sprites/spr_(dwp|ruin)_', 'Weltverlauf', ['world', 'level', 'boss']),
     (r'^scripts/(level_|survivor_balance|master_world|master_skeleton|weather)|^rooms/|^objects/(ObjectLevel|ObjectMaster|ObjectSpawner|ObjectEnvironment)', 'Level/Gegner', ['level', 'world']),
+    (r'^scripts/run_pickups/|^objects/ObjectRunPickup/', 'Gegner & Spawns (Fundstuecke)', ['feature', 'level']),
     (r'^scripts/(class_weapons|master_combat|attack_timeline)/|^objects/(ObjectSwordHitbox|ObjectLightningball)/', 'Klassen & Startwaffen', ['classes', 'regression']),
     (r'^scripts/(spell|spell_v2|spell_v2_catalog|spell_choices_v2|apply_passives|cast_spell|get_spell_data|run_spell_stats|spell_autocast|spell_world_v2|spell_ui_v2)/', 'Zauber & Passiva', ['regression', 'feature']),
     (r'^scripts/(gameplay|gameplay_polish|reset_round|progression_audit|hud|combat_feedback|audio_manager|atmosphere|handle_chest_selection)/', 'Kern/UI/Ablauf', ['regression']),

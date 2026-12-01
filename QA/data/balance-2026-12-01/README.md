@@ -61,3 +61,11 @@ Seeds wie oben mit `seedstart` 960000 und Bot `average` +10000, `experienced` +2
 - **Auto-Hits 30–40 %: nicht erreicht, und mit den heutigen Regeln nicht über die ganze Kampagne erreichbar.** Auto-Hits wachsen mit dem Spielstand etwa um das 20-Fache (Kontostufe 0 → 25), vor allem durch die Auto-Hits 4–6 der großen Knoten, die ganze Gruppen treffen; die Fähigkeiten wachsen nur im Lauf. Kollision zweier Vorgaben (große Stärkesprünge aus den Auto-Hit-Stufen gegen einen festen Anteil von 30–40 %), dem Nutzer gemeldet (Roadmap, „Offene Fragen“).
 - **Schwierigkeit von Level 1 (aus der Simulation Akt 1):** für Bots deutlich zu schwer, für Fernkampf ohne Fortschritt. Ob das am Bot oder am Spiel liegt, ist offen (die Bots weichen schlechter aus als Menschen). Kandidaten: Flächen der Waldfee ab Minute 4 gegen Klassen mit 70–82 Leben, der Drache als Endboss schon in Level 1, kaum Kontoerfahrung bei frühem Tod (Spiralen ohne Fortschritt). Nicht an Zahlen gedreht; Einschätzung des Nutzers aus eigenem Spiel nötig.
 - **Klassen:** frisch ist die Arkanistin am langsamsten, ab Kontostufe 7 (mit 56er Stab) am schnellsten; der Waldläufer ist ab Kontostufe 7 am langsamsten. Wegen n = 2 und zufälliger Fähigkeiten nur eine Richtung.
+
+## Runde H1: neuer Anfang und Horde (01.12.2026 abends, Nutzerauftrag Punkte 1 und 2)
+Zustrom neuer Gegner und Ereignisse der Horde, schwächeres Fußvolk bis Minute 5, schnelle erste sechs Stufen, Fundstücke. Gleiche Messart wie K4 (unverwundbar, Level 1, Kontostand neu / 7 / 25, je Klasse zwei Läufe; `k4_measure.ps1` mit Runde `h1r0`, `seedstart` 51000, Kontostand 7 und 25 mit +1000 und +2000). Bericht: `h1r0-start.md`.
+
+- **Stufe bei Minute 30:** 74–84 (Ziel 60–90; vorher 63–72 bei Kontostufe 7). Der Zustrom bringt mehr Partikel.
+- **Anfang:** Stufe 9–12 bei Minute 2, belegte Plätze 4–6 von 6 bei Minute 2, Stufe 17–20 bei Minute 5. Vorher kam die sechste Stufe erst um Minute 4–5.
+- **Horde:** 74–86 lebende Gegner bei Minute 5 (vorher fester Bestand von 60).
+- Die Bots nehmen in den ersten Angeboten nicht immer die neue Fähigkeit; ein Mensch füllt die sechs Plätze schneller.

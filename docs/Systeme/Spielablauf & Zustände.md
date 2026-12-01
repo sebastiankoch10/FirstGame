@@ -1,6 +1,6 @@
 ---
 tags: [system, ablauf]
-updated: 2026-11-28
+updated: 2026-12-01
 ---
 # Spielablauf & Zustände
 
@@ -26,6 +26,12 @@ Zentrale Schleife und Spielzustände. Sie legt fest, was in welchem Frame läuft
 - `objects/ObjectRender` (persistent, vom Hauptmenü erzeugt): Raumstart setzt Ansicht und GUI-Größe, Post-Draw gibt die Welt-Surface pixelgenau aus ([[Rendering & Pixelraster]]).
 - Globale Zustände: `global.game_paused`, `normal_pause_active`, `levelup_active`, `chest_collected`, `talent_menu_active`, `game_over`, `round_active`.
 - **Level-Ende (seit 27.11., nur Wald):** `dwp_level_complete` setzt `global.level_complete` und nutzt den Game-Over-Pfad (`round_menu_draw` zeigt „WALD BEZWUNGEN“ mit Zeit, Gegnern und Bossen; Auswahl Neustart oder Hauptmenü). `reset_round` setzt den Weltverlauf zurück (`dwp_reset`).
+
+
+## Drei Leben (seit 01.12.2026, `scripts/run_lives`)
+- `run_life_lost` (aus `player_receive_damage` beim tödlichen Treffer): Mit einem Leben übrig endet der Lauf nicht; Spielstand, Partikel und Talentpunkte werden geschrieben, die Pause öffnet sich auf dem Reiter Talente (`run_life_banner` im Kopf der Pause), `talent_edit_allowed` erlaubt das Verteilen.
+- `run_life_resume_step` (aus dem `ObjectController` Step, erster Schritt nach der Pause): volles Leben, 3 s Schutz (`guard_time`), normale Gegner im Umkreis von 300 px verschwinden ohne Beute, Geschosse und Bossgefahren enden, jeder Boss hat wieder volles Leben und beginnt in Phase 1.
+- Zustand `global.run_lives`, `global.life_pending`, `global.run_deaths`; zurückgesetzt in `reset_round` (`run_lives_reset`). Nicht im Altmodus und nicht in Review-Szenarien. Anzeige: `run_lives_hud`.
 
 ## Abhängigkeiten
 [[Spieler & Bewegung]] · [[UI, HUD & Menüs]] · [[Bosse]] · [[Zauber & Passiva]] · [[Talente]] · [[Ausrüstung]] · [[Rendering & Pixelraster]] · [[Boss-Testmodus]]

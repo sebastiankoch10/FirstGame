@@ -1,6 +1,6 @@
 ---
 tags: [system, gegner]
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 # Gegner & Spawns
 
@@ -35,6 +35,13 @@ Normale Gegner, Bevölkerungssteuerung und Tod (Elementarpartikel, Ausrüstungs-
 - **Angriffsbilder der Skelette:** Hieb, Stich und Bodenstoß erscheinen beim Schlag als eigenes Bild (`master_skeleton_step`).
 - **Wellen statt Nachschub** (`scripts/survivor_balance`): `population_encounter()` (Regel eines Levels, im Wald `dwp_population`) und `population_wave_step` (Obergrenze, Welle erst bei einem Drittel, Pause, Abstand zur Linie Spieler–Boss). Schalter für Tests: `global.population_encounter_off`.
 - **Import:** `python tests/tools/enemies/import_forest_enemies.py [--check|--report|--sheet PNG]`, Quelle `FirstGame_ArtPack/enemies/forest_enemies_2026-11/`.
+
+
+## Horde und Fundstücke (seit 01.12.2026, Nutzerauftrag nach dem ersten eigenen Spielen)
+- **Zustrom:** `horde_inflow` (`scripts/survivor_balance`, aus `population_step`) bringt zusätzlich zum Mindestbestand ständig neue Gegner (Mindestbestand ÷ 12 je Sekunde, höchstens 8 je Schritt, Obergrenze 180); nicht im Bosskampf und nicht in der Begegnung am Tempel (`population_encounter`). Schalter `global.horde_inflow_off` für Tests.
+- **Ereignisse:** `horde_event_step` / `horde_event_spawn` etwa alle 90 s (erstes bei 75 s): Ring mit Lücke außerhalb des Bilds, Wand von einer Seite, Pulk Späher; Größe wächst bis Minute 25. Werte in `horde_config`, Messwerte in `global.horde_metrics`.
+- **Fußvolk zu Beginn:** `horde_early_apply` setzt Skelette bis Minute 5 auf 30 → 100 % Leben (quadratisch); Eliten und Waldfee, Schlange, Irrwisch bleiben unverändert. `population_spawn_enemy(x, y, role)` kann eine Rolle erzwingen (Späher der Ereignisse).
+- **Fundstücke:** `scripts/run_pickups` (`run_pickup_drop` aus dem Tod in `ObjectMonster` Step, `run_pickup_spawn`, `run_pickup_take`, eigener Zufall je Lauf) und das Objekt `ObjectRunPickup` (Trank und Bombe mit Platzhalter-Grafik `run_pickup_draw`). Magnet ist `ObjectMagnetOrb`, Truhe `ObjectChest`. Werte in `run_pickup_config`.
 
 ## Abhängigkeiten
 [[Level & Welten]] · [[Progression & Level-up]] · [[Ausrüstung]] · [[Bosse]] (Brut, Zwillings-Akteur)

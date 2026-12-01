@@ -219,6 +219,7 @@ function boss_large_draw() {
     }
     draw_set_color(c_white);
 }
+/// Boss reward and, since 01.12.2026, a rare pickup of the run (run_pickup_spawn).
 function magnet_drop(_x,_y,_guaranteed=false) {
     if(_guaranteed) return instance_create_layer(_x,_y,"Instances",ObjectMagnetOrb);
     return noone;

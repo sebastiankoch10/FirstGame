@@ -18,6 +18,8 @@ function reset_round()
     global.choice_mouse_armed=false;global.choice_open=false;
     instance_activate_object(ObjectMagnetOrb);instance_activate_object(ObjectElementParticle);
     with(ObjectMagnetOrb)instance_destroy();with(ObjectElementParticle)instance_destroy();
+    instance_activate_object(ObjectRunPickup);with(ObjectRunPickup)instance_destroy();run_pickup_reset(); // pickups of the run (scripts/run_pickups)
+    run_lives_reset(); // three lives per run (scripts/run_lives)
     global.round_seconds=0;
     boss_system_reset();dwp_reset();
     global.settings_active=false;

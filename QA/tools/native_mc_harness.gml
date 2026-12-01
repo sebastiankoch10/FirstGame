@@ -321,7 +321,7 @@ function qa_stalled() {
     return !global.qa_god && n>0 && global.qa_bosses[n-1].ended<0 && global.round_seconds-global.qa_bosses[n-1].started>420;
 }
 function qa_sample_stage() {
-    var points=[60,180,300,600,900,1200,1500,1800,2100,2400];
+    var points=[60,120,180,300,600,900,1200,1500,1800,2100,2400]; // 120: pace of the quick first levels (01.12.2026)
     if(global.qa_isolated_boss || global.qa_sample_index>=array_length(points) || global.round_seconds+.00001<points[global.qa_sample_index])return;
     var count=0,hp_sum=0,attack_sum=0;
     with(ObjectMonster)if(hp>0 && !boss_is_actor(id)){count++;hp_sum+=hp;attack_sum+=damage;}

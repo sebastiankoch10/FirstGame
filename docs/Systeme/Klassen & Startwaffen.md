@@ -1,6 +1,6 @@
 ---
 tags: [system, klassen]
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 # Klassen & Startwaffen
 
@@ -40,6 +40,13 @@ Drei Klassen mit eigener automatischer Startwaffe: Schwertmeister (`Sword`), Ark
 
 ## Seit 01.12. (K4, erste Werte)
 - `weapon_definition` (`scripts/gameplay`) = Grundwerte aus `weapon_definition_base` plus Schaden und Abklingzeit aus `weapon_balance`: Schwert 25 / 44, Samurai 28 / 48, Waldläufer 8 / 18, Arkanistin 46 / 72 (vorher 18, 20, 6 und 25 / 96). Der Altmodus der Suiten behält die alten Werte. Grund und Messung: [[DECISIONS]], `QA/data/balance-2026-12-01/`.
+
+
+## Seit 01.12.2026 (Nutzerauftrag)
+- **Zielwahl:** `combat_nearest` (`scripts/gameplay`) nimmt einen Boss in Reichweite vor jedem näheren normalen Gegner (`boss_is_actor`; nicht im Altmodus). Gilt für Auto-Hits, automatische Fähigkeiten und Begleiter.
+- **Angriffe in Rolle und Slide:** Die Kette läuft weiter; ist die Figur in Rolle, Slide oder Luft, zeichnet die Engine den Hieb selbst (`hit.baked` in `master_sword_step`).
+- **Eigene Optik je Auto-Hit:** `auto_hit_flourish` / `auto_hit_flourish_fx` / `vfx_auto_hit_draw` (`scripts/master_combat`; Arten `hit_*` in `global.class_effects`, gezeichnet in `class_effects_draw`, auch in der Vorschau des Talentfensters). Samurai 2–6, Schwertmeister 4–6, Arkanistin 5, Waldläufer 2, 3, 5, 6.
+- **Zahlen der Fernkampf-Hits** stehen in `weapon_move_numbers` (`scripts/class_weapons`); `class_move_release` feuert mit ihnen, das Talentfenster zeigt sie (`talent_hit_detail`).
 
 ## Abhängigkeiten
 [[Spieler & Bewegung]] · [[Talente]] (Klassenbäume) · [[Ausrüstung]] (Waffenschaden %) · [[Licht, Wetter & Effekte]] · [[Progression & Level-up]] (Waffenkarten)

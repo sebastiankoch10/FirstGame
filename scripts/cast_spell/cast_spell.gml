@@ -17,7 +17,7 @@ function cast_spell(_spell,_target=undefined) {
         effect_add(pl.x,pl.y-10,62,make_color_rgb(111,239,151),24,"heal");
         spell_fx_burst(pl.x,pl.y-10,76,6,.4,vfx_spell_band(sid));
     } else if(sid==SPELL.LIGHTNING) {
-        cast_chain_lightning(_target,v.damage,v.chain_targets,v.chain_range,pl);
+        cast_chain_lightning(_target,v.damage,v.chain_targets,v.chain_range,pl,v.splash);
     } else if(sid==SPELL.FROST_NOVA) {
         combat_area_hit(pl.x,pl.y-10,v.radius,v.damage,pl,0,0,round(d.slow_time*pl.status_factor*spell_cold_duration_factor()),d.slow_factor,sid);
         effect_add(pl.x,pl.y-10,v.radius,make_color_rgb(138,218,255),22,"nova");
@@ -35,7 +35,7 @@ function cast_spell(_spell,_target=undefined) {
             p.explosion_radius=v.radius;
             p.projectile_kind=sid==SPELL.ARC_BARRAGE ? "arcane" : "lightning";
             if(sid==SPELL.FIREBALL) {p.burn_time=round(d.ignite_time*pl.status_factor); p.burn_dps=d.ignite_dps*(1+pl.fire_bonus);
-                // ranks 7-9: flies through normal enemies to the place it was aimed at and bursts there
+                // from rank 6: flies through normal enemies to the place it was aimed at and bursts there
                 if(v.pierce){p.pierce=true;p.lifetime=max(4,ceil(point_distance(p.x,p.y,_target.x,_target.y-10)/p.projectile_speed));}}
             if(sid==SPELL.ICEBALL) {p.slow_on_hit=true; p.slow_factor=d.slow_factor; p.slow_time=round(d.slow_time*pl.status_factor*spell_cold_duration_factor());}
         }

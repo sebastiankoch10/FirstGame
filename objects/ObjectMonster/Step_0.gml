@@ -32,7 +32,7 @@ if (hp <= 0) {
     global.run_kills++;
     fg_sfx("enemy_death");
     equipment_enemy_drop(x,y);
-    // Magnet orbs are exclusively boss rewards.
+    run_pickup_drop(id); // potion, bomb, magnet; an elite always leaves something (scripts/run_pickups)
     instance_destroy();
     exit;
 }

@@ -139,9 +139,15 @@ function bt_testmode_tests() {
     var valid=true;for(var i=0;i<array_length(global.passive_spells);i++)if(!spell_passive_eligible(GetSpellData(global.passive_spells[i].id)))valid=false;bt_check(valid && array_length(global.active_spells)<=6 && array_length(global.passive_spells)<=6,"Test random build respects passive prerequisites and slot limits");
     bt_check(is_undefined(boss_test_request("storm_warden",5,"Sword",1337,9)),"Test mode rejects a locked minute-five attack");
     bt_check(boss_test_start("storm_warden",30,"Mage",1337,-1),"Direct Drache / minute30 / all-nine test starts through production API");var b=global.active_boss;bt_check(instance_exists(b) && b.v2_unlocked==9 && global.current_level>1 && array_length(global.active_spells)>1,"Boss test supplies an evolved player and the correct unlocked dragon pool");
+    bt_check(test_restart() && global.boss_test.active && global.selected_character=="Mage" && instance_exists(global.active_boss) && global.active_boss!=b,"Restart inside a test starts the same test again without a new selection");
     global.boss_test.invulnerable=true;var hp0=ObjectPlayer.hp;player_receive_damage(ObjectPlayer,20,"all");bt_check(ObjectPlayer.hp==hp0,"Development invulnerability is scoped to the active test");boss_test_end();reset_round();bt_check(!global.boss_test.active && global.current_level==1,"Ending boss test restores normal round progression");
     hp0=ObjectPlayer.hp;player_receive_damage(ObjectPlayer,5,"all");bt_check(ObjectPlayer.hp<hp0,"Test invulnerability cannot leak into a normal round");
     bt_reset();var mini=boss_spawn("mini_sentinel");mini.boss_timer=100;mini.boss_state="recovery";mini.mini_auto_timer=.001;boss_step(mini,.01);bt_check(array_length(global.hostile_bullets)==1 && array_length(global.bv2_hazards)==0,"Waldwaechter uses one ordinary automatic projectile without a floor warning");
+    // boss focus (user 01.12.2026): a boss in range comes before a nearer ordinary enemy
+    var fpl=ObjectPlayer;camera_set_view_pos(view_camera[0],fpl.x-VIEW_W/2,fpl.y-VIEW_H/2);mini.x=fpl.x+120;mini.y=fpl.y;
+    var near=instance_create_layer(fpl.x+40,fpl.y,"Instances",ObjectMonster);near.hp=50;
+    bt_check(spell_legacy() ? combat_nearest(fpl,260)==near : (combat_nearest(fpl,260)==mini && combat_nearest(fpl,60)==near),"Auto attacks target a boss in range before a nearer ordinary enemy, otherwise the nearest enemy (legacy suites: always the nearest)");
+    with(near)instance_destroy();
 }
 function bt_warning_fps_tests() {
     var samples=[];

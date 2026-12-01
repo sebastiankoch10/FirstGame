@@ -299,6 +299,13 @@ function vfx_pillar_draw(_f,_b,_fa) {
         var top=_f.y-230*(1-p),drops=_b+2;
         vfx_pixel_line(_f.x,top,_f.x,_f.y,1,pal[1],.7*_fa);vfx_glow_line(_f.x,top,_f.x,_f.y,6,pal[1],.12+.05*_b);
         for(var d=0;d<drops;d++){var dy=lerp(_f.y-230,_f.y,frac(_f.age*2.4+d/drops));vfx_px(_f.x-1,dy,2,pal[2],_fa);}
+        if(_f.kind=="verdict")vfx_verdict_column(_f,_b,_fa*.4,p*.5); // the vortex begins to turn while the light gathers
+        return;
+    }
+    if(_f.kind=="verdict") {
+        var kv=clamp(1-(_f.age-th)/.75,0,1);if(kv<=0)return;
+        vfx_verdict_column(_f,_b,_fa,kv);
+        if(_b>=1)for(var r=0;r<(_b==2 ? 8 : 4);r++){var a=r*360/(_b==2 ? 8 : 4)+22.5,l=_f.radius*(.5+.5*(1-kv));vfx_pixel_streak(_f.x,_f.y,_f.x+lengthdir_x(l,a),_f.y+lengthdir_y(l,a)*.6,pal[1],.8*kv);}
         return;
     }
     var k=clamp(1-(_f.age-th)/.3,0,1);if(k<=0)return;
@@ -311,6 +318,26 @@ function vfx_pillar_draw(_f,_b,_fa) {
     }
     if(_f.kind=="verdict" && _b>=1)for(var r=0;r<(_b==2 ? 8 : 4);r++){var a=r*360/(_b==2 ? 8 : 4)+22.5,l=_f.radius*(.5+.5*(1-k));vfx_pixel_streak(_f.x,_f.y,_f.x+lengthdir_x(l,a),_f.y+lengthdir_y(l,a)*.6,pal[1],.8*k);}
     if(_f.kind=="seal" && _b>=1)for(var r=0;r<_b*2;r++){var a=vfx_hash(r,tick)*180+180,l=_f.radius*.7;var mx=_f.x+lengthdir_x(l*.5,a)+vfx_hash(r+7,tick)*8,my=_f.y+lengthdir_y(l*.5,a)*.6;vfx_px(mx,my,1,pal[2],k);vfx_pixel_streak(_f.x,_f.y-4,mx,my,pal[1],.7*k);}
+}
+/// Sonnenurteil since 01.12.2026 (user: "wie ein Wirbel, ungefaehr so wie der Feuerstrahl vom Drachen animiert ist"): a
+/// column of sunlight from above with a wide pale body, a bright core and a white heart like the dragon's beam, three
+/// strands of light winding down around it (front half bright, back half dim) and a ring of sparks turning where it
+/// meets the ground. The stream inside is particles flowing down (fxp_flame_line from spell_v2_step). _k fades it out.
+function vfx_verdict_column(_f,_b,_fa,_k) {
+    if(_k<=0 || _fa<=0)return;
+    var pal=vfx_palette(_f.element),top=round(_f.y-280),t=_f.age,w=(9+_b*3+_f.radius*.03)*(.55+.45*_k),fl=.85+.15*sin(t*31),a0=_k*_fa;
+    draw_set_alpha(.3*a0);draw_set_color(pal[0]);draw_rectangle(round(_f.x-w*1.5),top,round(_f.x+w*1.5),_f.y,false);
+    draw_set_alpha(.75*a0);draw_set_color(pal[1]);draw_rectangle(round(_f.x-w*.6*fl),top,round(_f.x+w*.6*fl),_f.y,false);
+    draw_set_alpha(a0);draw_set_color(pal[2]);draw_rectangle(round(_f.x-max(1,w*.25)),top,round(_f.x+max(1,w*.25)),_f.y,false);
+    draw_set_color(c_white);draw_rectangle(round(_f.x-1),top,round(_f.x),_f.y,false);
+    var strands=_b>=2 ? 3 : 2;
+    for(var s=0;s<strands;s++)for(var yy=top;yy<_f.y;yy+=3) {
+        var a=(yy-top)*4.4-t*760+s*360/strands,ox=lengthdir_x(w*1.3,a),front=lengthdir_y(1,a)<0;
+        vfx_px(round(_f.x+ox),yy,front ? 2 : 1,front ? pal[2] : pal[0],(front ? .95 : .4)*a0);
+    }
+    var sparks=10+_b*4,rr=w*2.2+_f.radius*.12*(1-_k);
+    for(var m=0;m<sparks;m++){var a=m*360/sparks+t*420;vfx_px(round(_f.x+lengthdir_x(rr,a)),round(_f.y+lengthdir_y(rr*.45,a)),2,pal[1+(m mod 2)],.9*a0);}
+    draw_set_alpha(1);draw_set_color(c_white);
 }
 /// Ember Field: faint ground glow inside the hitbox, flickering rim, embers rising from hashed spots.
 function vfx_ember_field_draw(_f,_b,_fa) {

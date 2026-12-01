@@ -1,6 +1,6 @@
 ---
 tags: [system, level]
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 # Level & Welten
 
@@ -24,7 +24,7 @@ Eine Welt seit 29.11.: der Wald (`Room1`, handgebauter Master-Wald). Sumpf und A
   - **Zustand:** `global.dwp` (Phase `open` → `closing` → `arena` → `boss` → `cleared` → `done`), Zellraster 32 × 32 zu 128 px (0 frei, 1 Dickicht, 2 Hofboden, 3 Hofrand).
   - **Ablauf:** `dwp_step` (aus `boss_world_step`) startet ab `DWP_T_TRANSITION` (1500 s), sobald kein Boss lebt, mit `dwp_begin`: Seed, Raster, Platzwahl `dwp_pick_site`, Hofbau `dwp_build_court`, Wegschmuck `dwp_dress_way`.
   - **Schließender Wald:** `dwp_cells_step` (72 Zellen je 0,1 s) blockiert Zellen außerhalb des Tals, nur wenn sie nicht im Bild sind (`dwp_cell_visible`); `dwp_dress_near` stellt Dickicht nur in einem Ring von fünf Zellen um das Bild auf.
-  - **Zone seit 29.11.:** Beginn bei 25:00 sofort (`dwp_step`), Tal schließt in 55 s (`DWP_CLOSE_SECONDS`), Front nach 4 s Vorlauf; außerhalb zehrt der Nebel (`dwp_mist_step`: Schonfrist 1,2 s, alle 0,5 s 3 % des maximalen Lebens; `dwp_mist_draw` aus `ObjectController` Draw_73). Die Dornenausbrüche (`dwp_thorns_step`, `dwp_thorn_at`) sind entfernt.
+  - **Zone seit 29.11., Nebel seit 01.12. von außen:** Beginn bei 25:00 sofort (`dwp_step`). Das Tal des Dickichts schließt in 20 s (`DWP_THICKET_SECONDS`), die Front erreicht nach 4 s Vorlauf in 55 s das Tor (`DWP_CLOSE_SECONDS`). Der Nebel ist ein Kreis um den Hof (`zone_r`, `zone_max`, `zone_min`, `zone_layers` in `dwp_begin`), der je Schritt um eine Zelle schrumpft und nach 55 s eine Zelle vor dem Hof steht (`dwp_overgrown`); darin zehrt der Nebel (`dwp_mist_step`: Schonfrist 1,2 s, alle 0,5 s 3 % des maximalen Lebens; `dwp_mist_draw` aus `ObjectController` Draw_73). Die Dornenausbrüche (`dwp_thorns_step`, `dwp_thorn_at`) sind entfernt.
   - **Miniboss im Hof:** `dwp_owns_slot` gilt für die Plätze 4 und 5; `dwp_spawn_mini` setzt den Miniboss der Minute 25 in den Tempelhof, 2,5 s nachdem der Spieler ihn betreten hat; der Endboss wartet, bis er besiegt ist.
   - **Hinweise:** `dwp_hud_draw` (Restzeit, Entfernung zum Tempel, Warnung im Nebel), `dwp_world_hint_draw` (Pfeil an der Figur).
   - **Kollision:** `dwp_point_blocked`, aufgerufen aus `scenery_point_blocked`. **Erreichbarkeit:** `dwp_reachable` (Flutfüllung, alle 3 s; Notöffnung `DWP_CARVE`, in den Tests nie ausgelöst).

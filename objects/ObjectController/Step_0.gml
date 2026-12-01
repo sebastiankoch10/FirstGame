@@ -123,6 +123,7 @@ if (global.game_paused) {
 }
 
 var simulation_dt=max(0,delta_time/1000000);
+run_life_resume_step(); // the figure stands up again after a lost life (scripts/run_lives)
 boss_world_step(simulation_dt);
 if(global.game_paused || global.game_over) return;
 hud_step(simulation_dt);element_step(simulation_dt);savegame_step(simulation_dt);

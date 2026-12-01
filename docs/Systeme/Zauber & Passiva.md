@@ -1,6 +1,6 @@
 ---
 tags: [system, zauber]
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 # Zauber & Passiva
 
@@ -60,19 +60,24 @@ updated: 2026-11-30
 - **Stufenwachstum** (`level_growth` in `scripts/apply_passives`): je Stufe +0,15 Power, +1,2 Leben, +0,3 % Waffentempo; ersetzt den Durchschnitt der alten Werte-Passiva und steht im Level-up-Bildschirm.
 - **Altmodus** (`global.spell_legacy_mode`, `spell_legacy()`): 18 + 18 Fähigkeiten, je 6 automatische Plätze, alte XP-Kurve, kein Stufenwachstum. Nur für die alten Suiten `regression` und `classes` ([[Tests & QA]]).
 
-## Endstufen (seit 29.11., sechster Auftrag)
-- Katalogfeld `final` je Pool-Zauber (`tests/tools/build_spell_v2_catalog.py`, `POOL_ACTIVE`): `area`, `range`, `damage` als Faktoren, `chain` und `hits` als Zusatz, `pierce`.
-- `spell_final_share(d, Stufe)` (0 bis Rang 6, dann 1/3, 2/3, 1), ausgewertet in `spell_v2_values` (Radius, Kettenziele, Sprungweite, Splitter, `pierce`).
-- `spell_boss_factor(sid)` in `apply_attack_damage`: Bosse nehmen je Wirken den Schaden ohne Endstufen-Wachstum.
+## Großer Sprung auf Rang 6 (seit 01.12., vorher Endstufen der Ränge 7–9 vom 29.11.)
+- Katalogfeld `final` je Pool-Zauber (`tests/tools/build_spell_v2_catalog.py`, `POOL_ACTIVE`): `area`, `range`, `damage` als Faktoren, `chain` und `hits` als Zusatz, `pierce`, seit 01.12. `splash` (Flächentreffer des Kettenblitzes an jedem Ziel, 60 %, nur normale Gegner, `cast_chain_lightning(…, _splash)` in `scripts/gameplay_polish`) und `spread` (Sternenfall auf die Gegner im ganzen Bild: `f.points`, `f.gap` in `spell_v2_cast` / `spell_v2_step`).
+- `spell_final_share(d, Stufe)` (0 bis Rang 5, ab Rang 6 ganz), ausgewertet in `spell_v2_values` (Radius, Kettenziele, Sprungweite, Splitter, `pierce`, `splash`, `spread`). `vfx_band` gibt ab Rang 6 die stärkste Stufe.
+- `spell_boss_factor(sid)` in `apply_attack_damage`: Bosse nehmen je Wirken den Schaden ohne den großen Sprung.
 - Feuerball durchdringend: `spell_fireball_pierce_hit`, `spell_fireball_explode` (`scripts/spell`); Endpunkt ist das Ziel beim Wirken (`cast_spell`).
 - Icons: `icon_ab_<id>` mit drei Bildern je Stufenband (`spell_ui_icon`).
 
-## Machtstufe des vollständigen Builds (seit 30.11., Idee des Nutzers „Haki“)
-- Sind alle sechs Fähigkeiten auf Stufe 9, bietet die Wahl bis zu drei Karten „Erwachen: <Fähigkeit>“ an (`spell_awake_candidates`, `spell_choices_v2`); Stufenaufstiege gehen dafür weiter, bis alle sechs erwacht sind, dann kommt die Karte „Build vollständig“.
-- Wirkung (erste Werte): erwachte aktive Fähigkeit ×1,5 Schaden (`SPELL_AWAKE_DAMAGE`, in `apply_attack_damage`), erwachte Passive wie drei weitere Stufen (`SPELL_AWAKE_LEVELS`, in `pv3_values`).
+## Haki-Stufe auf Rang 9 (seit 01.12.; vorher Karte „Erwachen“ des vollständigen Builds vom 30.11.)
+- `spell_awake(sid)` ist wahr, sobald eine Fähigkeit Rang 9 hat (nie im Altmodus). Die Karten „Erwachen“ und `spell_awake_candidates` sind entfernt; ein vollständiger Build levelt ohne Wahl weiter (`progression_try_level`).
+- Wirkung (erste Werte): aktive Fähigkeit ×1,5 Schaden (`SPELL_AWAKE_DAMAGE`, in `apply_attack_damage`, auch gegen Bosse), Passive wie drei weitere Stufen (`SPELL_AWAKE_LEVELS`, in `pv3_values`).
 - Gemeinsames Zeichen: karmesinroter Rahmen mit kleinen Flammen auf dem Symbol (`spell_awake_mark` in `spell_ui_icon`, also in HUD, Karten und Menü) und karmesinrote Funken auf jedem Treffer (`spell_awake_fx`, Partikelrampe 9). Platzhalter-Optik.
-- Zustand: Feld `awake` am Eintrag in `global.active_spells` / `passive_spells`; `learn_spell` erweckt eine Fähigkeit auf Maximalstufe, wenn der Build vollständig ist.
+- Die Wahlkarte nennt die Schritte „Großer Sprung“ (Rang 6) und „Haki“ (Rang 9) (`spell_ui_v2`).
 - Icons: Die Tafeln von Codex enthalten je drei Entwürfe zur Auswahl; bis zur Wahl des Nutzers zeigt `icon_variant` überall den ersten.
+
+
+## Optik seit 01.12.2026 (Nutzerauftrag, erste Fassung des Agenten)
+- **Sonnenurteil als Wirbel:** `vfx_verdict_column` (`scripts/spell_vfx`): Lichtsäule mit Kern wie der Feuerstrahl des Drachen, drei sich windende Stränge, Funkenring am Boden; Teilchenstrom über `fxp_flame_line(…, _el)` aus `spell_v2_step`. Sichtbar 0,75 s nach dem Treffer (Feld 1,5 s).
+- **Splitterschild als Barriere:** durchscheinende Kristallhülle um die Figur mit Kristallplatten, Glanzlicht und kreisenden Splittern, solange der Schild Ladung hat (`pv3_draw`, `scripts/passives_v3`).
 
 ## Abhängigkeiten
 [[Progression & Level-up]] · [[Licht, Wetter & Effekte]] (`spell_vfx`) · [[UI, HUD & Menüs]] · [[Bosse]] · [[Klassen & Startwaffen]]

@@ -7,7 +7,7 @@
     "implemented": true,
     "mechanic": "projectile",
     "element": 1,
-    "desc": "Ein Feuerball explodiert am Ziel und entzuendet alle Gegner im Radius. Ab Rang 7 fliegt er durch normale Gegner hindurch und trifft jeden auf seinem Weg.",
+    "desc": "Ein Feuerball explodiert am Ziel und entzuendet alle Gegner im Radius. Ab Rang 6 fliegt er durch normale Gegner hindurch, trifft jeden auf seinem Weg und explodiert viel groesser.",
     "base_damage": 42,
     "scaling": {
       "power": 2.9,
@@ -42,12 +42,14 @@
     "pool": true,
     "title": "Feuerball",
     "final": {
-      "area": 1.5,
+      "area": 2.6,
       "range": 1,
       "damage": 1,
       "chain": 0,
       "hits": 0,
-      "pierce": 1
+      "pierce": 1,
+      "splash": 0,
+      "spread": 0
     }
   },
   {
@@ -101,7 +103,7 @@
     "implemented": true,
     "mechanic": "chain",
     "element": 3,
-    "desc": "Ein Einschlag springt durch viele verschiedene Gegner und schockt sie. Ab Rang 7 springt er viel weiter und oefter.",
+    "desc": "Ein Einschlag springt durch viele verschiedene Gegner und schockt sie. Ab Rang 6 springt er viel weiter durch rund dreissig Gegner und schlaegt an jedem in die Flaeche.",
     "base_damage": 60,
     "scaling": {
       "power": 3.3,
@@ -137,11 +139,13 @@
     "title": "Kettenblitz",
     "final": {
       "area": 1,
-      "range": 1.8,
+      "range": 2.0,
       "damage": 1.5,
-      "chain": 18,
+      "chain": 24,
       "hits": 0,
-      "pierce": 0
+      "pierce": 0,
+      "splash": 70,
+      "spread": 0
     }
   },
   {
@@ -152,7 +156,7 @@
     "implemented": true,
     "mechanic": "nova",
     "element": 2,
-    "desc": "Ein Frostkreis um den Helden: verletzt, friert normale Gegner kurz ein und verlangsamt sie danach.",
+    "desc": "Ein Frostkreis um den Helden: verletzt, friert normale Gegner kurz ein und verlangsamt sie danach. Ab Rang 6 erfasst er etwa das halbe Bild.",
     "base_damage": 45,
     "scaling": {
       "power": 1.9,
@@ -188,12 +192,14 @@
     "title": "Frostnova",
     "freeze_time": 0.8,
     "final": {
-      "area": 1.45,
+      "area": 1.6,
       "range": 1,
       "damage": 1,
       "chain": 0,
       "hits": 0,
-      "pierce": 0
+      "pierce": 0,
+      "splash": 0,
+      "spread": 0
     }
   },
   {
@@ -548,7 +554,7 @@
     "implemented": true,
     "mechanic": "meteor",
     "element": 1,
-    "desc": "Zeitversetzte Sternsplitter schlagen auf erfasste Gegnerpositionen ein.",
+    "desc": "Zeitversetzte Sternsplitter schlagen auf erfasste Gegnerpositionen ein. Ab Rang 6 regnen sie auf die Gegner im ganzen Bild.",
     "base_damage": 61,
     "scaling": {
       "power": 1.9,
@@ -583,12 +589,14 @@
     "pool": true,
     "title": "Sternenfall",
     "final": {
-      "area": 1.25,
+      "area": 1.4,
       "range": 1,
       "damage": 1,
       "chain": 0,
-      "hits": 4,
-      "pierce": 0
+      "hits": 10,
+      "pierce": 0,
+      "splash": 0,
+      "spread": 1
     }
   },
   {
@@ -599,7 +607,7 @@
     "implemented": true,
     "mechanic": "gravity",
     "element": 4,
-    "desc": "Ein Wirbel zieht normale Gegner zusammen und schadet ihnen periodisch. Bosse widerstehen dem Zug.",
+    "desc": "Ein Wirbel zieht normale Gegner zusammen und schadet ihnen periodisch. Bosse widerstehen dem Zug. Ab Rang 6 doppelt so gross.",
     "base_damage": 9,
     "scaling": {
       "power": 1.8,
@@ -634,12 +642,14 @@
     "pool": true,
     "title": "Gravitationsbrunnen",
     "final": {
-      "area": 1.4,
+      "area": 2.0,
       "range": 1,
       "damage": 1,
       "chain": 0,
       "hits": 0,
-      "pierce": 0
+      "pierce": 0,
+      "splash": 0,
+      "spread": 0
     }
   },
   {
@@ -779,7 +789,7 @@
     "implemented": true,
     "mechanic": "verdict",
     "element": 7,
-    "desc": "Ein langsam aufladender Sonnenstrahl entfesselt eine besonders starke Flaechenexplosion.",
+    "desc": "Ein langsam aufladender, wirbelnder Sonnenstrahl entfesselt eine besonders starke Flaechenexplosion. Ab Rang 6 fast doppelt so gross.",
     "base_damage": 165,
     "scaling": {
       "power": 2.0,
@@ -814,12 +824,14 @@
     "pool": true,
     "title": "Sonnenurteil",
     "final": {
-      "area": 1.12,
+      "area": 1.8,
       "range": 1,
       "damage": 1,
       "chain": 0,
       "hits": 0,
-      "pierce": 0
+      "pierce": 0,
+      "splash": 0,
+      "spread": 0
     }
   },
   {

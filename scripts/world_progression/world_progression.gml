@@ -2,9 +2,11 @@
 /// The open forest stays as it is until minute 25. Then the forest closes like a shrinking valley around the way from the
 /// player to a temple court that is placed relative to the player's position and heading:
 ///   - thickets block cells outside the valley, but only cells that are off screen (nothing visible is ever rewritten);
-///   - the forest closes like a zone (user order 29.11.2026): it starts at minute 25 at once and is shut after about a
-///     minute; outside the safe valley a mist drains health in steady ticks (no bursts to dodge), so the player is
-///     driven to the temple without having to read anything;
+///   - the forest closes like a zone (user order 29.11.2026, reworked 01.12.2026 after the user's playtest: "von aussen
+///     pro Tick eine Schicht Nebel ... von aussen nach innen"): from minute 25 a mist comes from the edge of the forest
+///     toward the temple, one layer of cells (128 px) at a time, and reaches the court after DWP_CLOSE_SECONDS; inside it
+///     health drains in steady ticks (no bursts to dodge). The thickets close the valley around the way much faster
+///     (DWP_THICKET_SECONDS, "viel aggressiver die Baeume"), always off screen;
 ///   - the court (ruin kit, texture group Level_Ruin) is built off screen; the third miniboss waits there and appears
 ///     when the player enters; the final boss awakens from minute 30 on; after it the level ends.
 /// Fairness by construction: blocked cells are never visible when they change, the valley is never narrower than the
@@ -27,7 +29,8 @@
 #macro DWP_ARENA_CH 10
 #macro DWP_W_START 1500
 #macro DWP_W_END 250
-#macro DWP_CLOSE_SECONDS 55
+#macro DWP_CLOSE_SECONDS 55      // the mist reaches the temple court after this time (one layer of cells per step)
+#macro DWP_THICKET_SECONDS 20    // the thickets close the valley around the way in this time (user 01.12.2026: much faster)
 #macro DWP_FRONT_DELAY 4
 #macro DWP_VIEW_MARGIN 128
 // Mist outside the safe valley: grace before it hurts, tick length, share of the maximum health per tick (new, untested)
@@ -44,7 +47,7 @@ function dwp_reset() {
         p0x:0,p0y:0,path_len:1,front:0,w:DWP_W_START,w_sched:DWP_W_START,progress:0,
         hx:0,hy:0,hx_prev:0,hy_prev:0,h_timer:0,exposure:0,mist_timer:0,mist_hits:0,
         boss:noone,boss_timer:-1,mini:noone,mini_timer:-1,clear_timer:-1,msg:"",msg_time:0,textures:false,
-        placed:0,removed:0,violations:0,carved:0,step_us:0,built:false,gates:[]};
+        placed:0,removed:0,violations:0,carved:0,step_us:0,built:false,gates:[],zone_r:100000,zone_max:100000,zone_min:0,zone_layers:1};
 }
 function dwp_state() {if(!variable_global_exists("dwp") || !is_struct(global.dwp))dwp_reset();return global.dwp;}
 /// The forest of a normal run and the free test scene use the progression; isolated boss fights, reviews and test
@@ -141,11 +144,13 @@ function dwp_way_progress(_x,_y) {
     return clamp(((_x-s.p0x)*dx+(_y-s.p0y)*dy)/l2,0,1)*s.path_len;
 }
 function dwp_in_court(_x,_y) {var s=global.dwp;return _x>s.ix0 && _x<s.ix1 && _y>s.iy0 && _y<s.iy1;}
-/// Overgrown = outside the scheduled safe valley behind the closing front (never inside the court).
+/// Overgrown = taken by the mist: further from the temple court than the edge of the zone (never inside the court).
+/// Since 01.12.2026 the zone is a circle around the court that shrinks from the far edge of the forest one layer at a
+/// time (dwp_step); before, the mist covered everything outside a valley along the way at once.
 function dwp_overgrown(_x,_y) {
     var s=global.dwp;if(s.phase=="open" || s.phase=="done")return false;
     if(_x>s.ax0 && _x<s.ax1 && _y>s.ay0 && _y<s.ay1)return false;
-    return dwp_way_distance(_x,_y,s.front)>s.w_sched-30;
+    return point_distance(_x,_y,s.cx,s.cy)>s.zone_r;
 }
 
 // ---------------- Site and court ----------------
@@ -266,6 +271,10 @@ function dwp_begin() {
     dwp_gate_use(pl.x,pl.y); // the way leads to the gate that is nearest now
     s.p0x=pl.x;s.p0y=pl.y;
     s.path_len=max(1,point_distance(s.p0x,s.p0y,s.out_x,s.out_y));
+    // the zone of the mist: from beyond the farthest corner of the forest down to the court with a margin of one cell
+    s.zone_min=point_distance(s.ix0,s.iy0,s.ix1,s.iy1)*.5+DWP_CELL;
+    s.zone_max=max(s.zone_min+DWP_CELL,max(point_distance(s.cx,s.cy,0,0),point_distance(s.cx,s.cy,room_width,0),point_distance(s.cx,s.cy,0,room_height),point_distance(s.cx,s.cy,room_width,room_height))+DWP_CELL);
+    s.zone_r=s.zone_max;s.zone_layers=max(1,ceil((s.zone_max-s.zone_min)/DWP_CELL));
     dwp_dress_way();
     s.phase="closing";s.t=0;s.front=0;s.w=DWP_W_START;s.w_sched=DWP_W_START;s.progress=0;s.scan=0;
     if(instance_exists(ObjectMasterWorld))ObjectMasterWorld.master_cull_x=-100000;
@@ -380,8 +389,10 @@ function dwp_step(_dt) {
     s.t+=_dt*(variable_global_exists("dwp_time_scale") ? global.dwp_time_scale : 1); // tests and recordings may run the closing in fast motion
     s.msg_time=max(0,s.msg_time-_dt);
     if(s.phase=="closing" || s.phase=="arena") {
-        var k=clamp(s.t/DWP_CLOSE_SECONDS,0,1);k=k*k*(3-2*k);
+        var k=clamp(s.t/DWP_THICKET_SECONDS,0,1);k=k*k*(3-2*k);
         s.w_sched=lerp(DWP_W_START,DWP_W_END,k);
+        // one layer of mist per step, from the edge toward the temple, the last one at DWP_CLOSE_SECONDS
+        s.zone_r=max(s.zone_min,s.zone_max-min(s.zone_layers,floor(s.t/(DWP_CLOSE_SECONDS/s.zone_layers)))*DWP_CELL);
         s.front=s.path_len*clamp((s.t-DWP_FRONT_DELAY)/(DWP_CLOSE_SECONDS-DWP_FRONT_DELAY),0,1); // the front reaches the gate when the valley is shut
         s.progress=max(s.progress,dwp_way_progress(pl.x,pl.y));
         // the valley is never narrower than the player's distance to the way minus 100 px: the view always overlaps it

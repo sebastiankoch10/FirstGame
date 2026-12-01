@@ -4,6 +4,21 @@ updated: 2026-12-01
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
+## Zweites Spielen des Nutzers (Nutzeraufträge 01.12.2026 abends)
+- **2026-12-01 · Horde mit Zustrom und Ereignissen (Nutzer).** Neue Gegner kommen ständig nach, nicht nur bis zu einem Bestand; Ereignisse Ring, Wand, Pulk etwa alle 1,5 min. Agent: kein Zustrom im Bosskampf und am Tempel (dort gelten die abgestimmten Wellen), Werte in `horde_config`.
+- **2026-12-01 · Schneller Anfang (Nutzer, Werte Agent).** Erste sechs Stufen 111 statt 275 Partikel, je zwei neue Fähigkeiten und ein Upgrade im Angebot; Fußvolk mit 30 % Leben bis Minute 5 (quadratisch auf 100 %); Fundstücke Trank, Bombe, Magnet, Elite immer mit Fund, Truhe höchstens einmal je Minute. Laufdauer bleibt 30 Minuten (Nutzer).
+- **2026-12-01 · Drei Leben (Nutzer).** Auf der Stelle weiter, Partikel bei jedem Tod gutgeschrieben, Talente nach dem Tod im Pausemenü; der Boss beginnt seinen Kampf neu (Nutzer: „behält sein Leben nicht“). Agent: 3 s Schutz, nahe Gegner verschwinden ohne Beute.
+- **2026-12-01 · Großer Sprung auf Rang 6, Haki auf Rang 9 (Nutzer).** Ersetzt die Endstufen der Ränge 7–9 (29.11.) und die Karte „Erwachen“ (30.11.). Bosse nehmen je Wirken weiter den Schaden ohne den Sprung (Nutzer: „Bosse normal“); die Haki-Stufe gilt wie bisher auch gegen Bosse (Agent). Werte des Sprungs: Agent.
+- **2026-12-01 · Zielwahl: Boss zuerst (Nutzer).** Ein Boss in Reichweite geht jedem näheren normalen Gegner vor, für Auto-Hits, Fähigkeiten und Begleiter.
+- **2026-12-01 · Angriffe in Rolle und Slide (Nutzer).** Nur der Sprung stoppt Auto-Hits; der Hieb der Samurai wird in der Rolle als Effekt gezeichnet.
+- **2026-12-01 · Nebel von außen (Nutzer).** Der Nebel rückt Schicht für Schicht vom Rand zum Tempel vor (55 s); die Bäume schließen in 20 s (Agent: Zeit). Vorher lag der Nebel sofort überall außerhalb des Tals am Weg.
+- **2026-12-01 · HUD (Nutzer).** Zeit ganz unten, Bossleiste oben an ihrer Stelle, Fähigkeiten höher, Auto-Hit-Leiste doppelt so breit wie drei Fähigkeiten.
+- **2026-12-01 · Effekte und Klänge macht der Agent als erste Fassung (Nutzerantwort).** Eigene Effekte je Auto-Hit, Sonnenurteil als Wirbel, Splitterschild als Barriere, 8-Bit-Klänge; Codex kann einzelne Teile später ersetzen.
+- **2026-12-01 · Nur der Drache wird umgebaut (Nutzer).** Meer aus Flammen ist das Design der Attacke, nicht ihre Ankündigung; angekündigt wird durch die heutigen Animationen. Die anderen Bosse bleiben unverändert.
+- **2026-12-01 · Agent: Werte-Spalte im Talentfenster einklappbar.** Der Nutzer will die Werte wie bei der Ausrüstung sehen, das Konzept von Codex lässt den Baum die ganze Fläche füllen; die Spalte steht im äußeren Menüstil und lässt sich einklappen (offen als Standard).
+- **2026-12-01 · Agent: Talent-Voreinstellungen 25/50/75 Punkte** als grobe Schätzung der Punkte am Ende von Akt 1–3 (Talentpunkte = Kontostufe; `QA/data/balance-2026-12-01/`), dazu „Alle Talente“; Standard in Boss- und Szenentest „Alle Talente“.
+- **2026-12-01 · Agent: zweiter Knoten `r_crit` des Waldläufers heißt `r_weak`.** Zwei Knoten trugen dieselbe ID; „Schwachstelle“ war nie lernbar (drei Punkte blieben übrig).
+
 ## Talentbaum-Oberfläche und Editor (Nutzerwahl 01.12.2026)
 - **2026-12-01 · Talentbaum-Konzeptmix 1+3.** Der Baum füllt seine Fläche; dunkel-sternenkartenartiger Hintergrund und feine Verbindungen, kleine Orbs mit kurzem Hover-Tooltip, nur mittlere und große Knoten ausgearbeitet; Stil der großen Orbs aus Entwurf 1. Ein separater Editor darf nur Layout und Knotengröße bearbeiten und exportiert einen kopierbaren Übergabestand für Claude Code. Siehe [[Progression & Builds]] „Oberfläche“.
 

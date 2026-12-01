@@ -100,12 +100,7 @@ function learn_spell(_sid) {
     var entries = active ? global.active_spells : global.passive_spells;
     for (var i=0; i<array_length(entries); i++) {
         if (name_to_spell_id(entries[i].name) == _sid) {
-            if (entries[i].level >= d.max_level) { // complete build: the choice awakens the ability (power stage)
-                if (spell_legacy() || spell_awake(_sid) || !spell_build_complete()) return false;
-                entries[i].awake = true;
-                fg_sfx("spell_upgrade");
-                return true;
-            }
+            if (entries[i].level >= d.max_level) return false; // rank 9 is the Haki stage by itself (spell_awake)
             entries[i].level += 1;
             fg_sfx("spell_upgrade");
             return true;
@@ -192,23 +187,17 @@ function spell_ui_layout() {
         tx:compact ? 16 : cw+32, ty:compact ? 360 : 96,
         tw:compact ? w-32 : w-cw-48, bottom:h-24};
 }
-/// Power stage of a complete build (idea of the user 30.11.2026, "Haki"): once all six abilities are at level 9 the
-/// offer awakens one ability per choice. An awakened active ability deals SPELL_AWAKE_DAMAGE times its damage, an
-/// awakened passive works like SPELL_AWAKE_LEVELS further levels (scripts/passives_v3). Every awakened ability, whatever
-/// its element, carries the same mark: the crimson crown on its icon and crimson sparks on its hits. First values.
+/// Haki stage (idea of the user 30.11.2026; since 01.12.2026 every ability reaches it by itself on rank 9, the cards
+/// "Erwachen" of a complete build are gone). An active ability in its Haki stage deals SPELL_AWAKE_DAMAGE times its
+/// damage, a passive works like SPELL_AWAKE_LEVELS further levels (scripts/passives_v3). Every ability in this stage,
+/// whatever its element, carries the same mark: the crimson crown on its icon and crimson sparks on its hits. First values.
 #macro SPELL_AWAKE_DAMAGE 1.5
 #macro SPELL_AWAKE_LEVELS 3
 function spell_entry(_sid) {
     for(var g=0;g<2;g++){var list=g==0 ? global.active_spells : global.passive_spells;for(var i=0;i<array_length(list);i++)if(list[i].id==_sid)return list[i];}
     return undefined;
 }
-function spell_awake(_sid) {var e=spell_entry(_sid);return is_struct(e) && variable_struct_exists(e,"awake") && e.awake;}
-/// Abilities of a complete build that are not awakened yet (empty while the build is incomplete).
-function spell_awake_candidates() {
-    var out=[];if(spell_legacy() || !spell_build_complete())return out;
-    for(var g=0;g<2;g++){var list=g==0 ? global.active_spells : global.passive_spells;for(var i=0;i<array_length(list);i++)if(!spell_awake(list[i].id))array_push(out,list[i].id);}
-    return out;
-}
+function spell_awake(_sid) {var e=spell_entry(_sid);return is_struct(e) && !spell_legacy() && e.level>=9;}
 /// The shared mark on an icon: a dark crimson frame with small flames on its upper edge.
 function spell_awake_mark(_x,_y,_size) {
     var t=current_time/1000,p=.6+.4*sin(t*5),dark=make_color_rgb(70,6,22),hot=make_color_rgb(255,64,96);

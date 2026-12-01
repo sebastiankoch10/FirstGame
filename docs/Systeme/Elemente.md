@@ -1,6 +1,6 @@
 ---
 tags: [system, elemente, progression]
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 # Elemente
 
@@ -40,6 +40,10 @@ Elementarpartikel ersetzen seit 28.11. die Münzen: Ein Partikel gibt beim Aufsa
 
 ## Seit 30.11.
 - Je Level höchstens zwei Elemente, je Akt drei (`campaign_config` in `scripts/level_worlds`): Akt 1 Feuer, Blitz, Eis; Akt 2 Wind, Erde, Feuer; Akt 3 Licht, Dunkelheit, Eis (Zuordnung des Agenten, erste Fassung). Im ersten Level fallen damit nur noch Feuer und Blitz; Eis kommt ab Level 2.
+
+
+## Testmodus (seit 01.12.2026)
+- `element_unlimited` (gleich `dev_session_active`): `element_stock` liefert 999 999, `element_spend` gelingt ohne Abzug, `element_seen` zeigt jedes Element als gefunden. Der Bestand einer Testsitzung wird nie gespeichert.
 
 ## Abhängigkeiten
 [[Talente]] (große Knoten) · [[Progression & Level-up]] (Erfahrung, Magnet, Culling) · [[Klassen & Startwaffen]] (Auto-Hit) · [[Gegner & Spawns]] · [[Bosse]] · [[Level & Welten]] · [[Licht, Wetter & Effekte]] · [[UI, HUD & Menüs]]

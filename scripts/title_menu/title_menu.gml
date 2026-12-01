@@ -32,6 +32,7 @@ function title_step() {
         case "splash":title_splash_step(dt);return;
         case "slots":texture_warmup_step();title_slots_step();return;
         case "talents":title_talents_step();return;
+        case "talent_editor":tte_step();return;
         case "levels":texture_warmup_step();title_levels_step();return;
     }
     texture_warmup_step();
@@ -141,9 +142,6 @@ function title_talents_class(_class) {
     global.selected_character=_class;fg_sfx("ui_click");title_talents_open();
 }
 function title_talents_close() {fg_sfx("ui_back");menu_mode="main";menu_index=title_main_index("Talente");}
-/// Buttons for test points in the title talent screen (development builds only): [label, amount].
-function title_talent_helpers() {return boss_test_enabled() ? [["+10 Testpunkte",10],["+100 Testpunkte",100],["Testpunkte weg",-1]] : [];}
-function title_talent_helper_rect(_i) {var L=mv3_layout();return {x:L.fx+L.fw-24-(3-_i)*184,y:L.bar_y+2,w:174,h:30};}
 function title_talents_step() {
     var T=pause_tabs_layout(),mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0),classes=title_classes(),nc=array_length(classes);
     if(!variable_global_exists("talent_mouse_armed"))global.talent_mouse_armed=false;
@@ -159,11 +157,6 @@ function title_talents_step() {
             global.talent_mouse_armed=false;
             if(i==nc)title_talents_close();else title_talents_class(classes[i]);
             return;
-        }
-        var hp=title_talent_helpers();
-        for(var i=0;i<array_length(hp);i++) {
-            var r=title_talent_helper_rect(i);if(!click || !point_in_rectangle(mx,my,r.x,r.y,r.x+r.w,r.y+r.h))continue;
-            global.talent_mouse_armed=false;fg_sfx("ui_click");savegame_bonus(hp[i][1]);return;
         }
     }
     talent_map_step(T,mx,my);
@@ -188,6 +181,7 @@ function title_draw() {
     var gw=display_get_gui_width(),gh=display_get_gui_height(),T=title_state();
     if(menu_mode=="splash"){title_splash_draw();return;}
     if(menu_mode=="talents"){title_talents_draw();title_note_draw();return;}
+    if(menu_mode=="talent_editor"){tte_draw();return;}
     title_backdrop();
     if(menu_mode=="slots"){title_slots_draw();title_note_draw();return;}
     if(menu_mode=="levels"){title_levels_draw();title_note_draw();return;}
@@ -288,9 +282,7 @@ function title_talents_draw() {
         mv3_button(r.x,r.y,r.w,r.h,i==nc ? "Zurueck" : names[i],i==ci ? 2 : (mv3_hover(r.x,r.y,r.w,r.h) ? 1 : 0),1);
     }
     talent_map_draw(pause_tabs_layout());
-    var hp=title_talent_helpers();
-    mv3_text(L.fx+26,L.bar_y+9,"Talente verteilst du hier, zwischen den Laeufen.",mv3_col("ivory"),.85);
-    for(var i=0;i<array_length(hp);i++){var r=title_talent_helper_rect(i);mv3_button(r.x,r.y,r.w,r.h,hp[i][0],mv3_hover(r.x,r.y,r.w,r.h) ? 1 : 0,.9);}
+    mv3_text(L.fx+26,L.bar_y+9,"Talente verteilst du hier, zwischen den Laeufen. Shift haelt das Fenster eines Knotens fest.",mv3_col("ivory"),.85);
     draw_set_alpha(1);draw_set_color(c_white);draw_set_halign(fa_left);draw_set_valign(fa_top);
 }
 function title_note_draw() {

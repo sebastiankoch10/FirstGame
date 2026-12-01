@@ -117,7 +117,7 @@ function talent_definitions_more() {
         dmg1[$ k.dmg]=.05;dmg2[$ k.dmg]=.06;far[$ k.far]=k.far_v;
         array_push(out,
             {id:p+"_edge2",tree:k.tree,area:"fight",name:k.edge,icon:"icon_v2_116",max:3,req:[[p+"_core",1]],fx:dmg1,desc:"Auto-Hits der Klasse +{"+k.dmg+"}% Schaden."},
-            {id:p+"_crit",tree:k.tree,area:"fight",name:"Schwachstelle",icon:"icon_v2_207",max:3,req:[[p+"_edge2",1]],fx:{crit:.02},desc:"+{crit}% kritische Trefferchance."},
+            {id:p=="r" ? "r_weak" : p+"_crit",tree:k.tree,area:"fight",name:"Schwachstelle",icon:"icon_v2_207",max:3,req:[[p+"_edge2",1]],fx:{crit:.02},desc:"+{crit}% kritische Trefferchance."}, // Waldlaeufer: r_crit is his "Praezision", so an own id (01.12.2026; before, this node could never be learned)
             {id:p+"_form2",tree:k.tree,area:"fight",big:true,no_element:true,name:"Auto-Hit-Stufe III",label:"Stufe III",icon:"icon_v2_109",max:2,req:[[p+"_flow",1],[p+"_edge2",2]],fx:{hit_pct:.10},cost:0,hits:[1,2,3],
                 desc:"Grosser Knoten, Platzhalter fuer Akt 2: alle Auto-Hits +{hit_pct}% Schaden. Die endgueltige Stufe mit neuen Hieben folgt."},
             {id:p+"_far",tree:k.tree,area:"fight",name:k.far_name,icon:"icon_v2_209",max:3,req:[[p+"_form2",1]],fx:far,desc:k.far_text},
@@ -257,6 +257,7 @@ function talent_rank_meta(_id) {return variable_global_exists("talent_ranks_meta
 function talent_edit_allowed() {
     if(variable_global_exists("talent_edit_override") && global.talent_edit_override)return true;
     if(dev_session_active() || spell_legacy())return true;
+    if(run_life_pending())return true; // after a lost life talents are spent in the pause (scripts/run_lives)
     return !(variable_global_exists("round_active") && global.round_active);
 }
 /// Points of the account for the class in play (since 30.11.2026): one per account level (scripts/savegame) minus what
@@ -474,7 +475,7 @@ function talent_frame_panel(_x,_y,_w,_h,_accent) {
 /// otherwise the class tree first (test mode and review keep their builds).
 function talent_bot_invest(_mixed=false) {
     var defs=talent_definitions(),guard=0;
-    while(global.talent_points>0 && guard<96) {
+    while(global.talent_points>0 && guard<400) { // 400: the preset "every node" spends about 135 points
         guard++;var done=false;
         // pass 0: a large node that can be bought, or the next rank of one of its requirements
         for(var i=0;i<array_length(defs) && !done;i++) {
@@ -491,6 +492,96 @@ function talent_bot_invest(_mixed=false) {
         }
         if(!done)break;
     }
+}
+/// Talent presets of the test modes (user order 01.12.2026: different power levels at a click, every large auto-hit
+/// node included). _stage 1-3: the talent points a save game has at the end of act 1, 2 and 3 (estimate of 01.12.2026,
+/// talent_act_points); 4: every node of the class. The large nodes come first (talent_bot_invest). Ranks and points
+/// are those of a test session; the save is never touched there (talent_persistent).
+function talent_act_points() {static p=[25,50,75];return p;}
+function talent_tree_total() {var defs=talent_definitions(),n=0;for(var i=0;i<array_length(defs);i++)if(talent_applies(defs[i]))n+=defs[i].max;return n;}
+function talent_test_preset(_stage) {
+    talent_respec();
+    global.talent_points=_stage>=4 ? talent_tree_total() : talent_act_points()[clamp(_stage,1,3)-1];global.talent_points_meta=0;
+    talent_bot_invest();
+    if(instance_exists(ObjectPlayer)){apply_passives(ObjectPlayer);ObjectPlayer.hp=ObjectPlayer.max_hp;ObjectPlayer.hud_hp_trail=ObjectPlayer.hp;}
+}
+/// Test points of the talent window (development builds): in a run they are session points (dev_cheat_points), in the
+/// title they are the bonus points of the save game (savegame_bonus). _amount -1 takes them all back.
+function talent_test_points(_amount) {
+    if(variable_global_exists("round_active") && global.round_active)dev_cheat_points(_amount);else savegame_bonus(_amount);
+    if(instance_exists(ObjectPlayer))apply_passives(ObjectPlayer);
+}
+/// Values of the talents for the column beside the talent field: [key, label, kind, short explanation]. kind 0 plain
+/// number, 1 percent, 2 seconds earlier, 3 yes, 4 auto hits unlocked.
+function talent_stat_labels() {
+    static L=[["power","Power",0,"Mehr Schaden der Startwaffe und der Zauber."],["max_hp","Leben",0,"Mehr maximales Leben."],
+        ["regen","Leben pro Sekunde",0,"Heilt dich jede Sekunde ein wenig."],["armor","Ruestung",0,"Zieht von jedem Treffer einen festen Betrag ab."],
+        ["dr","Schadensreduktion",1,"Weniger Schaden von jedem Treffer (Grenze 60 %)."],["haste","Angriffstempo",1,"Die Auto-Hits kommen schneller."],
+        ["crit","Kritische Chance",1,"Chance, dass ein Treffer kritisch trifft."],["critdmg_pct","Kritischer Schaden",1,"Kritische Treffer schaden mehr."],
+        ["hit_pct","Auto-Hit-Schaden",1,"Mehr Schaden aller Auto-Hits."],["sword_dmg_pct","Klingenschaden",1,"Mehr Schaden der Hiebe."],
+        ["mage_dmg_pct","Stabschaden",1,"Mehr Schaden der Auto-Hits der Arkanistin."],["ranger_dmg_pct","Pfeilschaden",1,"Mehr Schaden der Pfeile."],
+        ["sword_reach_pct","Klingenreichweite",1,"Die Hiebe reichen weiter."],["range_pct","Reichweite",1,"Die Startwaffe trifft weiter entfernte Ziele."],
+        ["spell_pct","Zauberschaden",1,"Mehr Schaden der Faehigkeiten."],["area_pct","Wirkflaeche",1,"Groessere Flaechen von Auto-Hits und Faehigkeiten."],
+        ["cdr_pct","Kuerzere Abklingzeit",1,"Faehigkeiten sind frueher wieder bereit."],["elem_pct","Elementbonus",1,"Mehr Feuer-, Kaelte- und Blitzschaden."],
+        ["flow_pct","Machtfluss",1,"Mehr Zauberschaden, solange du mindestens 80 % Leben hast."],["execute_pct","Hinrichtung",1,"Mehr Schaden gegen normale Gegner unter 30 % Leben."],
+        ["move_pct","Bewegungstempo",1,"Du laeufst schneller."],["rush_pct","Tempo nach der Rolle",1,"Nach einer Ausweichrolle 2 s schneller."],
+        ["dodge_cd","Rolle frueher bereit",2,"Die Ausweichrolle ist frueher wieder bereit."],["dodge_pct","Ausweichdistanz",1,"Die Rolle traegt dich weiter."],
+        ["jump_pct","Sprungweite",1,"Weitere Spruenge bei gleicher Dauer."],["land_pct","Kuerzere Erholung",1,"Kuerzere Pause nach Landung und Rolle."],
+        ["pickup","Sammelradius (px)",0,"Partikel und Fundstuecke kommen aus groesserer Entfernung."],["last_stand","Ueberlebenswille",3,"Einmal je Lauf rettet dich ein toedlicher Treffer mit 1 Leben."],
+        ["weapon_hit","Auto-Hits",4,"Freigeschaltete Auto-Hits der Startwaffe."]];
+    return L;
+}
+function talent_stat_value_text(_kind,_v) {
+    switch(_kind) {
+        case 1:return "+"+string(round(_v*100))+"%";
+        case 2:return "-"+string_format(_v,0,2)+" s";
+        case 3:return "Ja";
+        case 4:return string(weapon_hits_unlocked())+" / 6";
+    }
+    return "+"+(_v==round(_v) ? string(_v) : string_format(_v,0,1));
+}
+/// [[label, value text]] of every value the learned talents of this class give together.
+function talent_stat_totals() {
+    var L=talent_stat_labels(),out=[];
+    for(var i=0;i<array_length(L);i++){var v=talent_stat(L[i][0]);if(v!=0)array_push(out,[L[i][1],talent_stat_value_text(L[i][2],v),L[i][0]]);}
+    return out;
+}
+/// Details of a row of the talent window (user order 01.12.2026): "hit:<k>" an auto hit, "fx:<key>" a value.
+function talent_attr_detail(_key,_d) {
+    if(string_pos("hit:",_key)==1)return talent_hit_detail(real(string_delete(_key,1,4)));
+    var k=string_delete(_key,1,3),L=talent_stat_labels(),out={title:k,lines:[]};
+    for(var i=0;i<array_length(L);i++)if(L[i][0]==k) {
+        out.title=L[i][1];array_push(out.lines,L[i][3]);
+        var rk=talent_rank(_d.id);array_push(out.lines,"Dieser Knoten: "+talent_effect_text(_d,max(1,rk))+(rk<_d.max ? " (Rang "+string(max(1,rk))+")" : ""));
+        array_push(out.lines,"Alle Talente zusammen: "+talent_stat_value_text(L[i][2],talent_stat(k)));
+    }
+    return out;
+}
+/// Details of auto hit _k: what it does, its damage, its shape and the conditions of the sequence. Melee numbers come
+/// from the chain timeline and master_hit_shape, ranged ones from weapon_move_numbers: the tables the attacks use.
+function talent_hit_detail(_k) {
+    var cls=talent_class_key(),k=clamp(_k,1,6),mv=weapon_moves(cls)[k-1],out={title:"Auto-Hit "+string(k)+": "+mv.name,lines:[mv.text]};
+    var pl=instance_exists(ObjectPlayer) ? ObjectPlayer : noone,base=-1;
+    if(instance_exists(pl))base=(pl.weapon.damage+pl.player_power*pl.weapon.power_scale)*(variable_instance_exists(pl,"weapon_damage_mult") ? pl.weapon_damage_mult : 1);
+    if(cls=="Mage" || cls=="Ranger") {
+        var m=weapon_move_numbers(cls)[k-1],each=m.mult*(1+talent_stat(cls=="Mage" ? "mage_dmg_pct" : "ranger_dmg_pct"));
+        array_push(out.lines,"Schaden: "+string_format(each,0,2)+" x Grundschaden"+(m.count>1 ? " je Geschoss, "+string(m.count)+" Geschosse" : "")+(m.waves>0 ? " je Welle, "+string(m.waves)+" Wellen" : "")+(base>0 ? " (= "+string(round(base*each))+")" : ""));
+        if(m.radius>0)array_push(out.lines,"Flaeche: "+string(m.radius)+" px Radius");
+    } else {
+        var samurai=cls=="Samurai",tl=atl_get(samurai ? "samurai_chain" : "sword_chain"),stage=k<=3 ? k : k-3,ev=undefined;
+        for(var i=0;i<array_length(tl.events);i++)if(tl.events[i].ev=="hitbox_on" && tl.events[i].stage==stage)ev=tl.events[i];
+        if(is_struct(ev)) {
+            var r=ev.radius*(instance_exists(pl) ? pl.spell_area : 1)*(1+talent_stat("sword_reach_pct")),sh=master_hit_shape(k,samurai,r,ev.span),mult=ev.mult*sh.mult*(1+talent_stat("sword_dmg_pct"));
+            array_push(out.lines,"Schaden: "+string_format(mult,0,2)+" x Grundschaden"+(base>0 ? " (= "+string(round(base*mult))+")" : ""));
+            array_push(out.lines,"Reichweite "+string(round(sh.radius))+" px, Bogen "+string(round(sh.span*2))+" Grad");
+            if(sh.wave>0)array_push(out.lines,"Druckwelle "+string(sh.wave)+" px mit "+string(round(sh.wave_mult*100))+"% des Hiebs");
+        }
+        array_push(out.lines,"Eine Kette spielt drei Hiebe hintereinander.");
+    }
+    array_push(out.lines,k<=3 ? "Folge 1-2-3; ohne den zweiten grossen Knoten wiederholt sie sich." : "Nach 1-2-3 folgen 4-5-6 und wiederholen sich, solange du keinen Schaden nimmst. Ein Treffer setzt die Folge auf Hit 1 zurueck.");
+    var node=talent_big_for_hit(k),el=node!="" ? talent_big_active(node) : -1;
+    if(el>=0)array_push(out.lines,element_name(el)+": "+weapon_element_def(el).desc);
+    return out;
 }
 /// HUD hint while talent points are unspent.
 function talent_hud_draw() {

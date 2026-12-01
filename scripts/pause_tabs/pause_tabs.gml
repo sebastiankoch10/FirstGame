@@ -51,7 +51,7 @@ function pause_tabs_draw() {
     var L=mv3_layout(),names=pause_tab_names(),tab=pause_tab_get();
     draw_set_font(-1);
     mv3_frame(L.fx,L.fy,L.fw,L.fh);
-    mv3_text(L.fx+L.fw/2,L.fy+12,"PAUSE",mv3_col("ivory"),1.45,fa_center);
+    if(!run_life_banner(L))mv3_text(L.fx+L.fw/2,L.fy+12,"PAUSE",mv3_col("ivory"),1.45,fa_center);
     mv3_diamond(L.fx+L.fw/2-62,L.fy+24,5,mv3_col("gold"));mv3_diamond(L.fx+L.fw/2+62,L.fy+24,5,mv3_col("gold"));
     for(var i=0;i<array_length(names);i++) {
         var r=pause_tab_rect(i);

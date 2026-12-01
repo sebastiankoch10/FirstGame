@@ -1,6 +1,6 @@
 ---
 tags: [system, qa]
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 # Tests & QA
 
@@ -136,7 +136,8 @@ Native GameMaker-Tests in isolierten Kopien unter `%LOCALAPPDATA%\FirstGame-Test
 - Feature-Suite, Stufe 14 (nur die erste Klasse, die Eingabe ist für alle gleich): ein simuliertes Pad über `global.pad_fake` bewegt die Figur, springt, rollt, lernt und verlernt ein Talent, bewegt den Menüzeiger, wechselt Reiter, öffnet und schließt Pause und Weltkarte und wählt in der Level-up-Wahl erst nach der Sperre.
 
 ## Seit 29.11. (sechster Auftrag)
-- Feature-Suite: Endstufen der Zauber (Werte, späte Gruppe mit 50 Skeletten, Bossfaktor, durchdringender Feuerball), Talentklicks (links lernt, rechts verlernt, Ring erst bei vollen Rängen), Feld über die ganze Breite.
+- Feature-Suite: großer Sprung der Zauber auf Rang 6 (seit 01.12.; Werte, späte Gruppe mit 50 Skeletten, Bossfaktor mit Haki, durchdringender Feuerball), Talentklicks (links lernt, rechts verlernt, Ring erst bei vollen Rängen), Werte-Spalte und Baum teilen sich die Breite.
+- Feature-Suite seit 01.12.: schneller Anfang (Kosten, Angebote), Horde (Fußvolk, Ring, Zustrom), Fundstücke, drei Leben, Talent-Voreinstellungen, Details, Haki auf Rang 9, HUD-Geometrie, Talentbaum-Editor (Vorlage, Verbindungen, Speichern, Übergabe, Talente unberührt) und Sternenkarte im Feld; Boss-Suite: Boss zuerst als Ziel, Neustart im Test.
 - Welt-Suite: Fall `crowd` misst im selben Hof erst den alten Nachschub, dann die Wellenregel (Obergrenze, Abstand zur Linie zum Wächter).
 - Prüfwerkzeuge: `import_forest_enemies.py --check`, `import_icons.py --check`.
 

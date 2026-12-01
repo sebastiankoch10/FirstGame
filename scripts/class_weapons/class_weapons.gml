@@ -55,6 +55,16 @@ function weapon_moves(_class) {
     };
     return variable_struct_exists(moves,_class) ? moves[$ _class] : moves.Sword;
 }
+/// Numbers of the six auto hits of the ranged classes: damage factor (per projectile or wave), projectiles, radius,
+/// waves. class_move_release fires with them and the talent window shows them (talent_hit_detail).
+function weapon_move_numbers(_class) {
+    static t={
+        Mage:[{mult:1,count:1,radius:0,waves:0},{mult:1.4,count:1,radius:155,waves:0},{mult:1.8,count:1,radius:130,waves:0},
+              {mult:3.5,count:1,radius:170,waves:0},{mult:.9,count:3,radius:0,waves:0},{mult:3.5,count:1,radius:190,waves:0}],
+        Ranger:[{mult:1,count:1,radius:0,waves:0},{mult:.75,count:3,radius:0,waves:0},{mult:.65,count:5,radius:0,waves:0},
+                {mult:1,count:1,radius:125,waves:5},{mult:.65,count:7,radius:0,waves:0},{mult:1,count:1,radius:150,waves:7}]};
+    return _class=="Mage" ? t.Mage : t.Ranger;
+}
 /// Attack timeline of auto hit _k (attack_timeline.gml).
 function class_move_timeline(_k) {
     if(global.selected_character=="Mage")return atl_get(_k==5 ? "mage_1" : (_k==6 ? "mage_4" : "mage_"+string(_k)));
@@ -64,28 +74,30 @@ function class_move_timeline(_k) {
 function class_move_release(_pl,_k) {
     var mage=global.selected_character=="Mage",amount=round(_pl.weapon.damage+_pl.player_power*_pl.weapon.power_scale),tier=sword_visual_tier(global.current_level);
     amount=round(amount*(variable_instance_exists(_pl,"weapon_damage_mult") ? _pl.weapon_damage_mult : 1)*(mage ? 1+talent_stat("mage_dmg_pct") : 1+talent_stat("ranger_dmg_pct")));
+    var nm=weapon_move_numbers(mage ? "Mage" : "Ranger")[clamp(_k,1,6)-1];
     if(mage) {
         switch(_k) {
             case 1:class_weapon_projectile(_pl,_pl.attack_direction,amount,false);fg_sfx("mage_bolt");break;
-            case 2:class_fx_add("mage_arc",_pl.x,_pl.y-10,amount*1.4,155*_pl.spell_area,.42,0,0,_pl.attack_direction);fg_sfx("mage_arc");break;
-            case 3:class_fx_add("mage_circle",_pl.class_target_x,_pl.class_target_y,amount*1.8,130*_pl.spell_area,.65);fg_sfx("mage_circle");break;
-            case 4:class_fx_add("mage_star",_pl.class_target_x,_pl.class_target_y,amount*3.5,170*_pl.spell_area,1.25,_pl.x,_pl.y-28);fg_sfx("mage_star");break;
-            case 5:for(var i=-1;i<=1;i++)class_weapon_projectile(_pl,_pl.attack_direction+i*14,round(amount*.9),false);fg_sfx("mage_bolt");break;
-            case 6:class_fx_add("mage_star_nova",_pl.class_target_x,_pl.class_target_y,amount*3.5,190*_pl.spell_area,1.55,_pl.x,_pl.y-28);fg_sfx("mage_star");break;
+            case 2:class_fx_add("mage_arc",_pl.x,_pl.y-10,amount*nm.mult,nm.radius*_pl.spell_area,.42,0,0,_pl.attack_direction);fg_sfx("mage_arc");break;
+            case 3:class_fx_add("mage_circle",_pl.class_target_x,_pl.class_target_y,amount*nm.mult,nm.radius*_pl.spell_area,.65);fg_sfx("mage_circle");break;
+            case 4:class_fx_add("mage_star",_pl.class_target_x,_pl.class_target_y,amount*nm.mult,nm.radius*_pl.spell_area,1.25,_pl.x,_pl.y-28);fg_sfx("mage_star");break;
+            case 5:for(var i=-1;i<=1;i++)class_weapon_projectile(_pl,_pl.attack_direction+i*14,round(amount*nm.mult),false);fg_sfx("mage_bolt");break;
+            case 6:class_fx_add("mage_star_nova",_pl.class_target_x,_pl.class_target_y,amount*nm.mult,nm.radius*_pl.spell_area,1.55,_pl.x,_pl.y-28);fg_sfx("mage_star");break;
         }
     } else {
         if(_k==4 || _k==6) {
-            class_fx_add("ranger_rain",_pl.class_target_x,_pl.class_target_y,amount,(_k==6 ? 150 : 125)*_pl.spell_area,_k==6 ? 1.57 : 1.25);
+            class_fx_add("ranger_rain",_pl.class_target_x,_pl.class_target_y,amount*nm.mult,nm.radius*_pl.spell_area,_k==6 ? 1.57 : 1.25);
             var rain=array_length(global.class_effects)>0 ? global.class_effects[array_length(global.class_effects)-1] : undefined;
-            if(is_struct(rain) && rain.kind=="ranger_rain" && rain.age==0)rain.waves=_k==6 ? 7 : 5;
+            if(is_struct(rain) && rain.kind=="ranger_rain" && rain.age==0)rain.waves=nm.waves;
             fg_sfx("ranger_rain");
         } else {
-            var count=_k==2 ? 3 : (_k==3 ? 5 : (_k==5 ? 7 : 1)),part=_k==1 ? 1 : (_k==2 ? .75 : .65),spread=_k==5 ? 9 : 8;
+            var count=nm.count,part=nm.mult,spread=_k==5 ? 9 : 8;
             for(var i=0;i<count;i++)class_weapon_projectile(_pl,_pl.attack_direction+(i-(count-1)*.5)*spread,round(amount*part),true);
             fg_sfx(count>1 ? "ranger_volley" : "ranger_arrow");
         }
     }
     light_pulse(_pl.x,_pl.y-25,100+tier*20,mage ? make_color_rgb(155,115,255) : make_color_rgb(145,240,112),.5,.12);
+    auto_hit_flourish(_pl,_k,_pl.attack_direction,60,30); // own look of every auto hit (01.12.2026)
 }
 /// Attack timeline of a combo step (attack_timeline.gml): Mage 1-4; Ranger 12 = finisher, 3 and 9 = heavy, else light.
 function class_weapon_timeline(_step) {
@@ -190,6 +202,7 @@ function class_effects_draw() {
     for(var i=0;i<array_length(global.class_effects);i++) {
         var f=global.class_effects[i],p=f.age/f.duration;
         if(string_pos("burst",f.kind)==1){vfx_class_burst(f.x,f.y,f.radius,p,real(string_delete(f.kind,1,5)),tier);continue;}
+        if(string_pos("hit_",f.kind)==1){vfx_auto_hit_draw(f,p);continue;} // own look of every auto hit (master_combat)
         if(f.kind=="mage_arc") {
             vfx_arc_sweep(f.x,f.y,f.angle,60,f.radius,p,4,tier);
         }

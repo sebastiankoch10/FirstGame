@@ -316,10 +316,8 @@ function mv3_option_rect(_L,_i) {var w=min(560,_L.aw/2-48);return {x:_L.ax+24,y:
 /// Test helpers (user order 29.11.2026): small switches for trying things out. Session only, never saved (gameplay.gml).
 function mv3_cheat_rows() {
     var c=dev_cheats();
-    var rows=[["Unverwundbar",c.god ? "Ein" : "Aus"],["Jeder Treffer toetet",c.oneshot ? "Ein" : "Aus"]];
-    // test points only where talents can be spent in the run (test mode); in the game they are in the title talent screen
-    if(talent_edit_allowed())array_push(rows,["Talentpunkte geben","+10"],["Talentpunkte geben","+100"],["Testpunkte zuruecknehmen",c.points>0 ? string(c.points)+" weg" : "-"]);
-    return rows;
+    // test points stand in the talent window since 01.12.2026 (talent_stats_draw, development builds)
+    return [["Unverwundbar",c.god ? "Ein" : "Aus"],["Jeder Treffer toetet",c.oneshot ? "Ein" : "Aus"]];
 }
 function mv3_cheat_rect(_L,_i) {var w=min(560,_L.aw/2-48);return {x:_L.ax+_L.aw/2+24,y:_L.ay+64+_i*50,w:w,h:40};}
 function mv3_options_step(_L,_mx,_my) {
@@ -345,9 +343,6 @@ function mv3_options_step(_L,_mx,_my) {
         switch(i) {
             case 0:c.god=!c.god;break;
             case 1:c.oneshot=!c.oneshot;break;
-            case 2:dev_cheat_points(10);break;
-            case 3:dev_cheat_points(100);break;
-            case 4:if(c.points>0)dev_cheat_points(-1);break;
         }
     }
 }

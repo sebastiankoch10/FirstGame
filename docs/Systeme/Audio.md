@@ -1,6 +1,6 @@
 ---
 tags: [system, audio]
-updated: 2026-11-29
+updated: 2026-12-01
 ---
 # Audio
 
@@ -16,6 +16,10 @@ Musik (ein Thema mit Variante, seit 29.11.) und Soundeffekte mit zentralem Mixer
 
 - **Musik (seit 29.11., Prototypen von Codex):** `mus_fg_level1_main` (Hauptthema, Schleife 177 s) und `mus_fg_level1_phase25` (Variante, 87 s) als Ogg sind die einzige Musik; `mus_fg_menu`, `mus_fg_level` und `mus_fg_boss` sind entfernt (Nutzerentscheidung). `fg_music_set` spielt das Hauptthema im Titel und im Level und wechselt im Bosskampf nicht mehr; derselbe Titel läuft über den Wechsel Titel → Run ohne Neustart weiter. `level_music_asset` (`scripts/level_worlds`) wählt die Variante, sobald der Wald sich schließt (Minute 25), mit 2,5 s Überblendung (`fade_time`).
   - Bau: `python Audio/Sources/build_level1_music.py [--check]` aus `FirstGame_ArtPack/audio/level1_music_concept_2026-11/renders/GameMaker_Import_Review/`: Kreuzblende von 3 s zwischen Ende und Anfang für die Schleife, Pegel wie die übrige Musik, Ogg über das ffmpeg der GameMaker-Runtime.
+
+
+## Klänge vom 01.12.2026
+- `Audio/Sources/compose_cues_2026_12.py` erzeugt deterministisch neue Klänge (WAV, Sound-Ressource, Eintrag in `Audio/manifest.json`); geladen in `fg_audio_bank` (Liste „cues of 01.12.2026“). Bisher: `ui_place` (Editor des Talentbaums, kurz, dumpf, leise).
 
 ## Abhängigkeiten
 [[Level & Welten]] (Musik und Ambience je Level) · [[Speichern & Einstellungen]] · [[UI, HUD & Menüs]]

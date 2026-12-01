@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, kampf, gegner, bosse, lesbarkeit]
-updated: 2026-11-30
+updated: 2026-12-01
 status: verbindlich (Fachgebiet Kampf, Begegnungen, Lesbarkeit)
 ---
 # Kampf & Begegnungen
@@ -34,7 +34,7 @@ Der Spieler soll sich regelmäßig fragen:
 | Sprung (Leertaste) | 0,66 s, Höhe nur visuell; schützt seit 28.11. vor keiner Attacke (überspringt weiter die Berührung normaler Gegner). Seit 30.11. (Nutzer, geplant): Im Sprung greift die Klassenwaffe nicht an, sonst wäre Dauerspringen ohne Nachteil und stärker als Ausweichen. Nach der Landung 0,2 s Pause bis zum nächsten Sprung (bis 28.11.: 0,35 s) | Werkzeug zur Positionierung mit begrenzter Weite, keine Endlosketten. Visuell: Vorbereitung, Flug, Landung (siehe [[Visuelles Leitbild & Animation]]). |
 | Slide | nur durch eine zweite Eingabe im Sprung: zwischen 20 % und 85 % der Sprungdauer (bis 28.11.: 0,08 s am Scheitel). Eine Eingabe außerhalb kostet nichts. Zu Beginn 0,16 s unverwundbar (ungetesteter Designwert), unterläuft nichts mehr | nie automatisch nach einem Sprung |
 | Ausweichrolle (Strg) | 1,1 s Abklingzeit (bis 28.11.: 1,5 s), während der Rolle (0,16 s) unverwundbar; Weite unverändert. Bild: Die Figur schnellt nach vorn und hinterlässt Nachbilder, verbunden durch Tempolinien | Zusammen mit dem Slide-Beginn der einzige Schutz, klar begrenzt. |
-| Automatische Angriffe | laufen in allen zulässigen Bewegungszuständen | Angriffe sperren die Bewegung nie. |
+| Automatische Angriffe | laufen in allen zulässigen Bewegungszuständen, auch in Rolle und Slide (Nutzer 01.12.: „beim Ausweichen weiter angreifen“; der Hieb ist dann als Effekt sichtbar); nur im Sprung beginnt kein neuer Hit | Angriffe sperren die Bewegung nie. |
 
 **Treffer und Schutz** (G4, Nutzerentscheidung 28.11. nach dem ersten Spieltest; ersetzt die Trefferhöhen `ground` / `high` / `all`):
 - **Keine Höhen.** Jede Attacke trifft, ob die Figur läuft, springt oder rutscht.
@@ -199,6 +199,7 @@ Diese Einteilung ist eine Richtlinie, keine starre Regel. Entscheidend sind Abwe
   - Kontaktschaden ist die Grundlage.
   - Gegner mit eigenem Angriff kündigen ihn über den Körper an (kurzes Ausholen).
 - **Lesbarkeit:** Statuseffekte bleiben in der Silhouette des Monsters. Die Grundfarbe bleibt erkennbar (Auftrag 22.11.).
+- **Druck der Horde (Nutzerauftrag 01.12.2026 nach dem ersten eigenen Spielen):** Es kommen ständig neue Gegner nach, unabhängig davon, wie viele leben (vorher wurde nur ein fester Bestand aufgefüllt). Etwa alle anderthalb Minuten ein Ereignis: Ring mit einer Lücke, Wand von einer Seite oder ein Pulk Späher. Viele Gegner, wenig Schaden je Gegner; das Fußvolk startet mit 30 % Leben und ist bei Minute 5 voll (Schaden unverändert). Im Bosskampf und am Tempel kein Zustrom, diese Kämpfe bleiben wie abgestimmt. Obergrenze 180. Erste Werte (`horde_config`); Bots haben bei Minute 5 74–86 lebende Gegner (vorher 60).
 
 ### Die sechs Waldgegner (Nutzerauftrag 29.11.2026)
 - **Horde:** Skelettkrieger, Skelettspäher, Skelettwache. Sie bleiben die häufigen Gegner.
@@ -226,6 +227,9 @@ Diese Einteilung ist eine Richtlinie, keine starre Regel. Entscheidend sind Abwe
 - **Größe:** deutlich größer als normale Gegner.
 - **Angriff:** ein eigener automatischer Grundangriff plus Spezialangriffe.
 - **Ist:** Sie nutzen teils noch die Gegnerstreifen aus ArtPack 0.1 (64×64, ohne Blickrichtungen). Das ist ein Stilbruch; siehe [[Roadmap & Vertical Slice]].
+
+### Zielwahl (Nutzerauftrag 01.12.2026)
+- Auto-Hits, automatische Fähigkeiten und Begleiter wählen einen Boss in ihrer Reichweite vor jedem näheren normalen Gegner (Hauptbosse, Minibosse, beide Zwillingshexen, nicht ihre Diener). Vorher kam man in voller Horde nicht an den Boss heran, Fernkämpfer schossen in die Horde.
 
 ### Hauptbosse (Prinzipien; Details in [[Boss-Design]])
 - **Fähigkeiten:**
@@ -295,15 +299,17 @@ Ein Level erzählt seinen Verlauf über die Welt: erst frei, dann gelenkt, am En
   - Sichtbare Bereiche werden nie umgeschrieben: Neue Hindernisse entstehen nur außerhalb des Bildes.
   - Keine unsichtbaren Schadensquellen, keine Schadenszone ohne Vorwarnung unter dem Spieler, kein Sofort-Tod, kein verschwindender Boden.
   - Es gibt immer einen erreichbaren sicheren Weg nach vorn; eine Sackgasse ohne Ausweg ist ein Fehler.
-  - **Die Zone selbst ist nichts zum Ausweichen** (Nutzerauftrag 29.11., ersetzt die Dornenausbrüche): außerhalb des sicheren Tals zehrt ein Nebel nach kurzer Schonfrist gleichmäßig am Leben. Keine Einzelangriffe, nichts zu lesen; wer auf dem Weg bleibt, nimmt keinen Schaden.
+  - **Die Zone selbst ist nichts zum Ausweichen** (Nutzerauftrag 29.11., ersetzt die Dornenausbrüche): Im Nebel zehrt nach kurzer Schonfrist ein gleichmäßiger Verlust am Leben. Keine Einzelangriffe, nichts zu lesen.
+  - **Der Nebel kommt von außen (Nutzerauftrag 01.12.2026 nach dem eigenen Spielen; vorher lag er sofort überall außerhalb eines Tals am Weg):** Er rückt Schicht für Schicht vom Rand des Walds zum Tempel vor und erreicht den Hof in etwa einer Minute; wer zum Tempel läuft, bleibt vor ihm. Die Bäume schließen dagegen viel schneller (etwa 20 s), immer außerhalb des Bildes.
 - **Bewegungsdruck:** Die Welt treibt vorwärts und nervt nicht. Druck entsteht aus Wegeführung und Zone, ergänzend aus Gegnern.
 - **Aufbau zum Endboss:** Der Miniboss vor dem Endboss wartet am Bossort und erscheint, wenn der Spieler ankommt; danach hält die Horde den Hof bis zum Endboss (Nutzerentscheidung 29.11.).
 
 **IMPLEMENTED (Ist seit 27.11., nur Wald, `scripts/world_progression`; Dateien und Funktionen in [[Level & Welten]])**
 - **Beginn (seit 29.11.):** Bei 25:00 schließt sich der Wald sofort. Läuft dann noch ein Bosskampf, wird er zuerst beendet. Der Miniboss der Minute 25 erscheint nicht mehr im Wald (ersetzt die Regel vom 28.11.).
-- **Zeit:** Das Tal um den Weg vom Spieler zum Tor schrumpft in 55 s von 1.500 auf 250 px halbe Breite; die Front erreicht nach 4 s Vorlauf in derselben Zeit das Tor. Der Weg ist etwa 1.850 px lang, also in gut 10 s zu laufen.
+- **Zeit (seit 01.12.):** Das Tal um den Weg vom Spieler zum Tor schrumpft in 20 s (vorher 55 s) von 1.500 auf 250 px halbe Breite; die Front erreicht nach 4 s Vorlauf in 55 s das Tor. Der Weg ist etwa 1.850 px lang, also in gut 10 s zu laufen.
 - **Dickicht** blockiert Zellen (128 px) außerhalb des Tals, aber nur solange sie nicht im Bild sind. Das Tal ist nie schmaler als der Abstand des Spielers zum Weg minus 100 px.
-- **Nebel:** Hinter der Front und außerhalb des Tals liegt Nebel (dunkler Boden, treibende Schleier). Nach 1,2 s darin kostet er alle 0,5 s 3 % des maximalen Lebens (neue, ungetestete Werte). Im Tempelhof nie.
+- **Nebel (seit 01.12.):** ein Kreis um den Tempelhof, der vom fernsten Rand des Walds Zelle für Zelle (128 px je Schritt) bis eine Zelle vor die Hofmauern schrumpft; der letzte Schritt fällt auf 55 s. Außerhalb liegt Nebel (dunkler Boden, treibende Schleier). Nach 1,2 s darin kostet er alle 0,5 s 3 % des maximalen Lebens (ungetestete Werte). Im Tempelhof nie.
+- **Testmodus:** „Run ab Minute X“ hat einen Direktstart „Waldwandel“ (Start 24:50).
 - **Hinweise:** oben „Der Wald schliesst sich in 0:47 - zum Tempel (58 m)“, im Nebel ein roter Bildrand mit „Im Nebel! Zurueck auf den Weg zum Tempel.“, dazu der Pfeil an der Figur.
 - **Miniboss im Hof:** 2,5 s nach dem Betreten des Hofs erscheint der Dornenhüter gegenüber dem Siegel und bleibt im Hof.
 - **Tempelhof:** 1.792 × 1.280 px mit Mauern, Säulen, Bogentor, Feuerschalen und Siegel. Er wird außerhalb des Bildes gebaut, möglichst in Laufrichtung, etwa 1.850 px entfernt. Feuerschalen am Weg und ein Pfeil an der Figur zeigen zum Tor.

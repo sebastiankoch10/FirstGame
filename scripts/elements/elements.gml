@@ -214,10 +214,16 @@ function element_collect(_c) {
     s.total[i]+=v;s.run[i]+=v;s.pulse[i]=1;s.dirty=true;run_totals().particles+=v;
     if(!s.seen[i]){s.seen[i]=true;feedback_toast_add("Neues Element entdeckt: "+element_name(i),element_color(i,1));}
 }
-function element_stock(_i) {return element_state().total[clamp(_i,0,ELEMENT_COUNT-1)];}
+/// Test modes (user order 01.12.2026): every element without limit and as found, so every elemental version can be
+/// bought. The stock of a test session is never saved (element_persistent).
+function element_unlimited() {return dev_session_active();}
+function element_seen(_i) {return element_unlimited() || element_state().seen[clamp(_i,0,ELEMENT_COUNT-1)];}
+function element_stock(_i) {if(element_unlimited())return 999999;return element_state().total[clamp(_i,0,ELEMENT_COUNT-1)];}
 /// Spend from the permanent stock (only elemental versions of large nodes call this).
 function element_spend(_i,_amount) {
-    var s=element_state();if(_i<0 || _i>=ELEMENT_COUNT || s.total[_i]<_amount)return false;
+    var s=element_state();if(_i<0 || _i>=ELEMENT_COUNT)return false;
+    if(element_unlimited())return true;
+    if(s.total[_i]<_amount)return false;
     s.total[_i]-=_amount;s.dirty=true;return true;
 }
 /// Counter text of the HUD: from 10 000 on in thousands, so that seven counters never reach the ability slots.

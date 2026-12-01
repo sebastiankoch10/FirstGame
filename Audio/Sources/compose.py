@@ -180,7 +180,9 @@ def main():
       ('dodge','Weapons','noise',.16,[1500,300]),('slide','Weapons','noise',.26,[550,130]),
       ('game_over','UI','tone',1.12,[64,60,55,48]),('boss_spawn','Bosses','tone',.95,[40,47,46,52]),
       ('boss_phase','Bosses','tone',.72,[52,55,59,64,65]),('boss_defeated','Bosses','chime',1.20,[60,67,72,76,79,84])]
-    for spec in specs:effect(*spec)
+    for spec in specs:
+        if spec[0] in ('sword_swing','sword_hit'):continue  # 8-bit versions since 01.12.2026: compose_cues_2026_12.py
+        effect(*spec)
     (ROOT/'Audio/manifest.json').write_text(json.dumps(dict(version=1,sample_rate=RATE,seed=221126,
         provenance='Original authored motifs and procedural instruments; no downloads, samples, remixes or external music inputs.',
         files=MANIFEST),indent=2)+'\n',encoding='utf-8')

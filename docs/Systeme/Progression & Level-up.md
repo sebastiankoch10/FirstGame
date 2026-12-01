@@ -1,6 +1,6 @@
 ---
 tags: [system, progression]
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 # Progression & Level-up
 
@@ -21,6 +21,12 @@ Erfahrung über Elementarpartikel (bis 27.11. Münzen), Levelaufstieg, Zauberwah
 
 - **Tempo seit 01.12. (K4, erste Werte):** `progression_config().scale` = 0,45 multipliziert jede Stufe (außer im Altmodus); damit erreichen Bots in Akt 1 Level 1 bei Minute 30 Stufe 63–72 (Kontostufe 7) bzw. 48–62 (neues Konto), Ziel des Nutzers 60–90. Messung: `QA/data/balance-2026-12-01/`.
 - **Weniger, größere Level-ups (seit 28.11.):** `progression_cost` kostet je Stufe so viel wie 113/59 alte Stufen zusammen (`progression_stretch`, alte Kurve in `progression_cost_base`); 59 Stufen kosten exakt, was vorher 113 kosteten. Jede Stufe bringt zusätzlich Stufenwachstum ([[Zauber & Passiva]]). Talentpunkte ab Stufe 2 alle 2 Stufen ([[Talente]]).
+
+
+## Schneller Anfang (seit 01.12.2026)
+- `progression_cost` nimmt für die Stufen 1–6 `progression_config().early_costs` (3, 10, 16, 22, 28, 34 Partikel) und lässt die Stufen 7–12 in die gewohnte Kurve übergehen (`progression_early_cost`, `bridge`, `bridge_step`); `progression_cost_normal` ist die Kurve ohne diesen Anfang.
+- `spell_choices_v2`: In den ersten sechs Level-ups (`early_offers`) zeigt das Angebot zwei neue Fähigkeiten und ein Upgrade.
+- Drei Leben je Lauf: [[Spielablauf & Zustände]].
 
 ## Abhängigkeiten
 [[Zauber & Passiva]] · [[Talente]] · [[Bosse]] (Belohnung) · [[UI, HUD & Menüs]] · [[Klassen & Startwaffen]]

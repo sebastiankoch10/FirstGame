@@ -12,45 +12,24 @@
 
 /// Shared layout of the talent and the equipment tab.
 function talent_menu_layout(_local=false) {
-    var L=mv3_layout(),hero_w=min(250,L.aw*.21),eq_w=min(320,L.aw*.29),fw=floor(L.aw*.56);
+    var L=mv3_layout(),hero_w=min(250,L.aw*.21),eq_w=min(320,L.aw*.29),fw=floor(L.aw*.56),open=!variable_global_exists("talent_stats_open") || global.talent_stats_open,sw=open ? min(236,floor(L.aw*.2)) : 22;
+    // the talent field leaves a column for the values on the left (user order 01.12.2026, like the equipment tab); folded
+    // in, it is a narrow tab and the tree fills the whole area (concept of the star-map tree, 01.12.2026)
     return {w:L.w,h:L.h,ax:L.ax,ay:L.ay,aw:L.aw,ah:L.ah,
         hero_x:L.ax,hero_w:hero_w,eq_x:L.ax+hero_w+12,eq_y:L.ay,eq_w:eq_w,eq_h:L.ah,bag_x:L.ax+hero_w+eq_w+24,bag_w:L.aw-hero_w-eq_w-24,
-        fx:L.ax,fy:L.ay,fw:L.aw,fh:L.ah-46,cx:L.ax+fw+12,cw:L.aw-fw-12,px:L.ax,py:L.ay+L.ah-38,pw:L.aw,ph:38}; // the talent field spans the whole width since 29.11.2026
+        sx:L.ax,sw:sw,fx:L.ax+sw+12,fy:L.ay,fw:L.aw-sw-12,fh:L.ah-46,cx:L.ax+fw+12,cw:L.aw-fw-12,px:L.ax+sw+12,py:L.ay+L.ah-38,pw:L.aw-sw-12,ph:38};
 }
 function tv3_state() {
-    if(!variable_global_exists("tv3"))global.tv3={focus:"",sel:"",radial:"",el:-1,hover_el:-2,confirm:-1,note:"",note_time:0,pv:undefined,surf:-1};
+    if(!variable_global_exists("tv3"))global.tv3={focus:"",sel:"",radial:"",el:-1,hover_el:-2,confirm:-1,note:"",note_time:0,pv:undefined,surf:-1,pin:"",rows:[],box:undefined};
     return global.tv3;
 }
-/// Nodes of the current class with positions: [{id, d, big, area, depth, lane, x, y, r}]. Every area fills its quarter of
-/// the field as a small grid that starts at the hero: a path (requirements inside the area) runs outwards in one row,
-/// parallel paths take the next rows; spacing shrinks with the number of nodes, so every orb stays inside the field.
+/// Nodes of the current class with positions: [{id, d, size, big, mid, area, depth, lane, x, y, r}] (tt4_layout).
 function tv3_nodes(_L) {
     // the layout of a class is fixed for a field size: built once and kept (the field asks for it many times per frame)
     var ckey=talent_class_key()+":"+string(_L.fx)+":"+string(_L.fy)+":"+string(_L.fw)+":"+string(_L.fh);
     if(variable_global_exists("tv3_layout") && global.tv3_layout.key==ckey)return global.tv3_layout.list;
-    var defs=talent_definitions(),list=[];
-    for(var i=0;i<array_length(defs);i++)if(talent_applies(defs[i]))array_push(list,{id:defs[i].id,d:defs[i],big:variable_struct_exists(defs[i],"big"),mid:variable_struct_exists(defs[i],"mid")});
-    var cx=_L.fx+_L.fw/2,cy=_L.fy+_L.fh/2,areas=["fight","magic","move","survive"],dirs=[[-1,-1],[1,-1],[-1,1],[1,1]];
-    var qw=_L.fw/2-70,qh=_L.fh/2-76; // the corners keep room for the area labels
-    for(var a=0;a<4;a++) {
-        var nodes=[];for(var i=0;i<array_length(list);i++)if(talent_area(list[i].id)==areas[a])array_push(nodes,list[i]);
-        var lanes=0,maxdep=0,taken=[];
-        for(var i=0;i<array_length(nodes);i++) {
-            var n=nodes[i],dep=0,lane=-1;
-            for(var k=0;k<array_length(n.d.req);k++)for(var j=0;j<i;j++)if(nodes[j].id==n.d.req[k][0] && nodes[j].depth+1>dep){dep=nodes[j].depth+1;lane=nodes[j].lane;}
-            if(lane<0 || array_contains(taken,string(lane)+":"+string(dep))){lane=0;while(array_contains(taken,string(lane)+":"+string(dep)))lane++;}
-            lanes=max(lanes,lane+1);maxdep=max(maxdep,dep);
-            array_push(taken,string(lane)+":"+string(dep));
-            n.depth=dep;n.lane=lane;n.area=areas[a];
-            n.r=n.big ? 18 : (n.mid ? 12 : 8); // large: auto-hit stages; medium: a mechanic of its own; small: plain values
-        }
-        var colw=min(132,qw/(maxdep+1)),rowh=min(84,qh/max(1,lanes)); // wider since the field spans the whole area
-        for(var i=0;i<array_length(nodes);i++) {
-            var n=nodes[i];
-            n.x=round(cx+dirs[a][0]*(46+(n.depth+.5)*colw));
-            n.y=round(cy+dirs[a][1]*(26+(n.lane+.5)*rowh));
-        }
-    }
+    // radial star-map layout since 01.12.2026 (scripts/talent_tree_v4); an editor layout taken into the game wins
+    var list=tt4_layout(talent_class_key(),_L.fx,_L.fy,_L.fw,_L.fh);
     global.tv3_layout={key:ckey,list:list};
     return list;
 }
@@ -74,9 +53,49 @@ function tv3_preview_rect(_L,_n) {
     return {x:left ? _L.fx+16 : _L.fx+_L.fw-w-16,y:top ? _L.fy+52 : _L.fy+_L.fh-h-52,w:w,h:h};
 }
 function tv3_note(_text) {var S=tv3_state();S.note=_text;S.note_time=2.2;}
+/// Values beside the talent field (user order 01.12.2026, like the equipment tab): in a run the live values of the
+/// figure, below them what the learned talents add together. Development builds: the test-point buttons at the bottom.
+function talent_dev_buttons() {return boss_test_enabled() && talent_edit_allowed();}
+function talent_dev_rect(_L,_i) {return {x:_L.sx+12,y:_L.ay+_L.ah-104+_i*32,w:_L.sw-24,h:26};}
+function talent_stats_open() {return !variable_global_exists("talent_stats_open") || global.talent_stats_open;}
+function talent_stats_toggle_rect(_L) {return talent_stats_open() ? {x:_L.sx+_L.sw-24,y:_L.ay+12,w:18,h:24} : {x:_L.sx+2,y:_L.ay+12,w:18,h:24};}
+function talent_stats_draw(_L) {
+    mv3_card(_L.sx,_L.ay,_L.sw,_L.ah);
+    var tg=talent_stats_toggle_rect(_L);mv3_button(tg.x,tg.y,tg.w,tg.h,talent_stats_open() ? "<" : ">",mv3_hover(tg.x,tg.y,tg.w,tg.h) ? 1 : 0,.8);
+    if(!talent_stats_open()){for(var c=0;c<5;c++)mv3_text(_L.sx+11,_L.ay+56+c*16,string_char_at("Werte",c+1),mv3_col("ink"),.8,fa_center);return;}
+    var x0=_L.sx+14,x1=_L.sx+_L.sw-30,yy=_L.ay+12;
+    if(instance_exists(ObjectPlayer) && variable_global_exists("round_active") && global.round_active) {
+        mv3_ribbon(x0,yy,x1-x0,"Werte",24);yy+=34;x1=_L.sx+_L.sw-14;
+        var st=mv3_player_stats();
+        for(var i=0;i<array_length(st);i++){draw_set_color(st[i][2]);draw_circle(x0+5,yy+7,4,false);mv3_text(x0+14,yy,st[i][0],mv3_col("ink"),.78);mv3_text(x1,yy,st[i][1],mv3_col("ink"),.78,fa_right);yy+=21;}
+        yy+=8;
+    }
+    mv3_ribbon(x0,yy,_L.sx+_L.sw-30-x0,"Aus Talenten",24);yy+=34;x1=_L.sx+_L.sw-14;
+    var tt=talent_stat_totals(),bottom=_L.ay+_L.ah-(talent_dev_buttons() ? 112 : 12);
+    if(array_length(tt)==0)mv3_text(x0,yy,"Noch keine Talente erlernt",mv3_col("ink_soft"),.76);
+    for(var i=0;i<array_length(tt) && yy<bottom-18;i++){mv3_text(x0,yy,tt[i][0],mv3_col("ink"),.74);mv3_text(x1,yy,tt[i][1],mv3_col("blue"),.74,fa_right);yy+=19;}
+    if(talent_dev_buttons())for(var i=0;i<3;i++){var r=talent_dev_rect(_L,i);mv3_button(r.x,r.y,r.w,r.h,["+10 Testpunkte","+100 Testpunkte","Testpunkte weg"][i],mv3_hover(r.x,r.y,r.w,r.h) ? 1 : 0,.8);}
+}
+/// A small window of text (title, lines) at _x,_y: the details of a row of the talent window. Kept inside the screen.
+function tv3_panel_draw(_x,_y,_title,_lines,_left=false) {
+    var sc=.8,w=300,tw=w-20,h=30;draw_set_font(-1);
+    for(var i=0;i<array_length(_lines);i++)h+=string_height_ext(_lines[i],16,tw/sc)*sc+3;h+=6;
+    var gw=display_get_gui_width(),gh=display_get_gui_height(),bx=_left ? _x-w : _x;bx=clamp(bx,6,gw-w-6);var by=clamp(_y,6,gh-h-6);
+    mv3_rect(bx+2,by+3,w,h,make_color_rgb(2,4,12),.5);mv3_rect(bx,by,w,h,make_color_rgb(14,20,46),.97);mv3_line_rect(bx,by,w,h,mv3_col("gold"));
+    mv3_rect(bx+1,by+1,w-2,24,make_color_rgb(8,12,30));mv3_text(bx+10,by+6,_title,mv3_col("gold_light"),.9);
+    var yy=by+30;
+    for(var i=0;i<array_length(_lines);i++){draw_set_color(make_color_rgb(226,232,246));draw_set_halign(fa_left);draw_set_valign(fa_top);draw_text_ext_transformed(bx+10,yy,_lines[i],16,tw/sc,sc,sc,0);yy+=string_height_ext(_lines[i],16,tw/sc)*sc+3;}
+}
 function talent_map_step(_T,_mx,_my) {
     var L=talent_menu_layout(),S=tv3_state(),nodes=tv3_nodes(L),armed=global.talent_mouse_armed,click=(mouse_check_button_pressed(mb_left) || pad_pressed("click")) && armed,rclick=(mouse_check_button_pressed(mb_right) || pad_pressed("rclick")) && armed;
     S.note_time=max(0,S.note_time-delta_time/1000000);
+    var tg=talent_stats_toggle_rect(L);
+    if(click && point_in_rectangle(_mx,_my,tg.x,tg.y,tg.x+tg.w,tg.y+tg.h)){global.talent_stats_open=!talent_stats_open();global.talent_mouse_armed=false;fg_sfx("ui_click");return;}
+    // Shift holds the window of a node (user order 01.12.2026): it stays when the mouse leaves the node, the mouse can
+    // enter it and its rows open their details; nothing is learned meanwhile
+    if(!keyboard_check(vk_shift) || S.radial!="")S.pin="";
+    else if(S.pin=="" && S.focus!="")S.pin=S.focus;
+    if(S.pin!=""){S.focus=S.pin;return;}
     // in a run the tab is an overview (user 30.11.2026): talents are spent in the title menu between runs
     if(!talent_edit_allowed()) {
         S.focus="";S.hover_el=-2;S.radial="";
@@ -84,6 +103,7 @@ function talent_map_step(_T,_mx,_my) {
         if(click || rclick || keyboard_check_pressed(ord("R"))){global.talent_mouse_armed=false;tv3_note("Talente verteilst du im Titelmenue zwischen den Laeufen");fg_sfx("ui_back");}
         return;
     }
+    if(talent_dev_buttons() && click)for(var i=0;i<3;i++){var dr=talent_dev_rect(L,i);if(point_in_rectangle(_mx,_my,dr.x,dr.y,dr.x+dr.w,dr.y+dr.h)){global.talent_mouse_armed=false;fg_sfx("ui_click");talent_test_points([10,100,-1][i]);return;}}
     if(keyboard_check_pressed(ord("R"))){if(talent_respec()){fg_sfx("spell_upgrade");feedback_toast_add("Talente zurueckgesetzt - Punkte erstattet",make_color_rgb(242,206,120));}}
     S.focus="";S.hover_el=-2;
     if(S.radial!="") {
@@ -92,7 +112,7 @@ function talent_map_step(_T,_mx,_my) {
         for(var k=0;k<array_length(els);k++) {
             var p=tv3_radial_pos(n,k,array_length(els));if(point_distance(_mx,_my,p.x,p.y)>17)continue;
             var el=els[k];S.hover_el=el;hit=true;
-            if(!click || el<0 || !element_state().seen[el])continue;
+            if(!click || el<0 || !element_seen(el))continue;
             S.el=el;
             if(talent_big_owned(n.id,el)){talent_big_set_active(n.id,talent_big_active(n.id)==el ? -1 : el);S.confirm=-1;fg_sfx("ui_click");}
             else if(talent_big_block_reason(n.id,el)!=""){tv3_note(talent_big_block_reason(n.id,el));S.confirm=-1;fg_sfx("ui_back");}
@@ -120,39 +140,33 @@ function talent_map_step(_T,_mx,_my) {
 function talent_map_draw(_T) {
     var L=talent_menu_layout(),S=tv3_state(),nodes=tv3_nodes(L),t=current_time/1000;
     var cx=L.fx+L.fw/2,cy=L.fy+L.fh/2;
-    mv3_card(L.fx,L.fy,L.fw,L.fh,true);
-    // area labels in the corners
-    var labels=[["Kampf",L.fx+18,L.fy+16],["Magie",L.fx+L.fw-150,L.fy+16],["Bewegung",L.fx+18,L.fy+L.fh-44],["Ueberleben",L.fx+L.fw-150,L.fy+L.fh-44]];
-    for(var i=0;i<4;i++)mv3_button(labels[i][1],labels[i][2],132,26,labels[i][0],0,.85);
-    // paths
+    talent_stats_draw(L);
+    // the tree as a star map (scripts/talent_tree_v4, user choice 01.12.2026): dark field, fine curved lines, compass
+    tt4_field_draw(L.fx,L.fy,L.fw,L.fh);
+    var labels=[["Kampf",L.fx+14,L.fy+10,fa_left],["Magie",L.fx+L.fw-14,L.fy+10,fa_right],["Bewegung",L.fx+14,L.fy+L.fh-24,fa_left],["Ueberleben",L.fx+L.fw-14,L.fy+L.fh-24,fa_right]];
+    for(var i=0;i<4;i++)mv3_text(labels[i][1],labels[i][2],labels[i][0],make_color_rgb(150,165,210),.8,labels[i][3]);
     for(var i=0;i<array_length(nodes);i++) {
         var n=nodes[i],st=tv3_node_state(n),from=[];
         for(var k=0;k<array_length(n.d.req);k++){var q=tv3_find(L,n.d.req[k][0]);if(is_struct(q) && q.area==n.area)array_push(from,q);} // across areas the card names the requirement
         if(array_length(from)==0 && n.depth==0)array_push(from,{x:cx,y:cy});
-        for(var k=0;k<array_length(from);k++){draw_set_color(st>=2 ? mv3_col("gold_light") : (st==1 ? mv3_col("gold") : make_color_rgb(70,72,84)));draw_line_width(from[k].x,from[k].y,n.x,n.y,st>=1 ? 3 : 2);}
+        for(var k=0;k<array_length(from);k++)tt4_link_draw(from[k].x,from[k].y,n.x,n.y,st>=2 ? 2 : (st==1 ? 1 : 0),cx,cy);
     }
-    // hero in the middle
-    draw_set_color(mv3_col("gold"));draw_circle(cx,cy,30,false);draw_set_color(mv3_col("navy"));draw_circle(cx,cy,27,false);
-    var spr=asset_get_index("spr_fg_"+player_actor(talent_class_key())+"_idle_down");
-    if(sprite_exists(spr))draw_sprite_ext(spr,0,cx,cy+21,.5,.5,0,c_white,1); // 40 px figure inside the 27 px ring
-    // orbs
+    tt4_hub_draw(cx,cy);
     for(var i=0;i<array_length(nodes);i++) {
         var n=nodes[i],st=tv3_node_state(n),focus=S.focus==n.id || S.sel==n.id,col=n.big && talent_big_active(n.id)>=0 ? element_color(talent_big_active(n.id),1) : c_white;
-        if(n.big){draw_set_color(st>=1 ? mv3_col("gold") : make_color_rgb(70,72,84));draw_circle(n.x,n.y,n.r+5,true);draw_circle(n.x,n.y,n.r+4,true);}
-        else if(n.mid){draw_set_color(st>=1 ? mv3_col("gold_light") : make_color_rgb(96,98,112));draw_circle(n.x,n.y,n.r+3,true);} // medium node: one thin ring
-        mv3_orb(n.x,n.y,n.r,st,col,n.big ? tv3_icon(n.d) : -1,focus,tv3_icon_frame(n.d));
-        var rk=talent_rank(n.id),py=n.y+n.r+(n.big ? 11 : 6);
-        if(n.d.max>1)for(var p=0;p<n.d.max;p++){draw_set_color(p<rk ? mv3_col("gold_light") : make_color_rgb(70,72,84));draw_circle(n.x-(n.d.max-1)*4+p*8,py,n.big ? 3 : 2,false);}
-        if(n.big)mv3_text(n.x,py+(n.d.max>1 ? 6 : -4),(variable_struct_exists(n.d,"label") ? n.d.label : "Hit "+string(n.d.hits[0])+"-"+string(n.d.hits[array_length(n.d.hits)-1])),st>=1 ? mv3_col("gold_light") : make_color_rgb(120,122,134),.7,fa_center);
+        tt4_node_draw(n.x,n.y,n.size,st,col,n.size>TT4_SMALL ? tv3_icon(n.d) : -1,focus,tv3_icon_frame(n.d));
+        var rk=talent_rank(n.id),py=n.y+n.r+(n.size==TT4_BIG ? 12 : 6);
+        if(n.size>TT4_SMALL && n.d.max>1)for(var p=0;p<n.d.max;p++)mv3_diamond(n.x-(n.d.max-1)*4+p*8,py,2,p<rk ? mv3_col("gold_light") : make_color_rgb(70,76,104));
+        if(n.big)mv3_text(n.x,py+(n.d.max>1 ? 5 : -4),(variable_struct_exists(n.d,"label") ? n.d.label : "Hit "+string(n.d.hits[0])+"-"+string(n.d.hits[array_length(n.d.hits)-1])),st>=1 ? mv3_col("gold_light") : make_color_rgb(120,126,150),.7,fa_center);
     }
     if(S.radial!="") {
         var n=tv3_find(L,S.radial);
         if(is_struct(n)) {
             draw_set_alpha(.62);draw_set_color(make_color_rgb(8,12,26));draw_rectangle(L.fx+4,L.fy+4,L.fx+L.fw-4,L.fy+L.fh-4,false);draw_set_alpha(1);
-            mv3_orb(n.x,n.y,n.r+3,tv3_node_state(n),talent_big_active(n.id)>=0 ? element_color(talent_big_active(n.id),1) : c_white,tv3_icon(n.d),true,tv3_icon_frame(n.d));
+            tt4_node_draw(n.x,n.y,TT4_BIG,tv3_node_state(n),talent_big_active(n.id)>=0 ? element_color(talent_big_active(n.id),1) : c_white,tv3_icon(n.d),true,tv3_icon_frame(n.d));
             var els=tv3_radial_elements();
             for(var k=0;k<array_length(els);k++) {
-                var p=tv3_radial_pos(n,k,array_length(els)),el=els[k],seen=el>=0 && element_state().seen[el];
+                var p=tv3_radial_pos(n,k,array_length(els)),el=els[k],seen=el>=0 && element_seen(el);
                 draw_set_color(mv3_col("gold"));draw_line_width(n.x,n.y,p.x,p.y,2);
                 mv3_orb(p.x,p.y,15,seen ? 3 : 0,seen ? element_color(el,1) : c_white,-1,S.el==el || S.hover_el==el);
                 if(!seen){mv3_crystal(p.x,p.y,8,make_color_rgb(150,150,158));mv3_text(p.x,p.y-8,"?",c_white,1.1,fa_center);} // unknown: a neutral crystal, no colour
@@ -177,8 +191,8 @@ function tv3_chip_draw(_L) {
     var S=tv3_state(),nid=S.radial!="" ? S.radial : S.focus;
     if(nid==""){if(is_struct(S.pv))S.pv=undefined;return;}
     var n=tv3_find(_L,nid);if(!is_struct(n))return;
-    var d=n.d,rk=talent_rank(n.id),ring=n.big && S.radial==n.id,el=ring ? (S.hover_el>=0 ? S.hover_el : S.el) : -1,el_seen=el>=0 && element_state().seen[el];
-    var title=d.name,lines=[],cost="",cost_col=mv3_col("ink"),cost_el=-1;
+    var d=n.d,rk=talent_rank(n.id),ring=n.big && S.radial==n.id,el=ring ? (S.hover_el>=0 ? S.hover_el : S.el) : -1,el_seen=el>=0 && element_seen(el);
+    var title=d.name,lines=[],keys=[],cost="",cost_col=make_color_rgb(226,232,246),cost_el=-1;
     if(ring && el>=0) {
         title=el_seen ? d.name+": "+element_name(el) : "Unbekanntes Element";
         if(!el_seen)array_push(lines,"Dieses Element ist noch nicht gefunden.");
@@ -186,47 +200,59 @@ function tv3_chip_draw(_L) {
             array_push(lines,weapon_element_def(el).desc);
             array_push(lines,"Wirkt auf die Auto-Hits "+string(d.hits[0])+" bis "+string(d.hits[array_length(d.hits)-1])+".");
             if(talent_big_owned(n.id,el)){cost=talent_big_active(n.id)==el ? "Aktiv - Klick schaltet aus" : "Erlernt - Klick aktiviert";cost_col=mv3_col("green");}
-            else {var have=floor(element_stock(el));cost=string(d.cost)+" "+element_name(el)+"-Partikel  (du hast "+string(have)+")"+(S.confirm==el ? "  -  nochmal klicken" : "");cost_col=have>=d.cost ? mv3_col("ink") : mv3_col("red");cost_el=el;}
+            else {var have=floor(element_stock(el));cost=string(d.cost)+" "+element_name(el)+"-Partikel  (du hast "+string(have)+")"+(S.confirm==el ? "  -  nochmal klicken" : "");cost_col=have>=d.cost ? make_color_rgb(226,232,246) : make_color_rgb(255,120,110);cost_el=el;}
         }
     } else if(n.big) {
         var mv=weapon_moves(talent_class_key());
-        for(var k=0;k<array_length(d.hits);k++){var hk=d.hits[k],have=d.max>1 ? rk>k : rk>0;array_push(lines,(have ? "[x] " : "[ ] ")+"Auto-Hit "+string(hk)+": "+mv[hk-1].name);}
+        for(var k=0;k<array_length(d.hits);k++){var hk=d.hits[k],have=d.max>1 ? rk>k : rk>0;array_push(lines,(have ? "[x] " : "[ ] ")+"Auto-Hit "+string(hk)+": "+mv[hk-1].name);keys[array_length(lines)-1]="hit:"+string(hk);}
         if(rk>=d.max){cost=ring ? "Element im Ring waehlen" : "Klick: Element waehlen";cost_col=mv3_col("green");}
     } else {
-        if(rk>0)array_push(lines,"Jetzt: "+talent_effect_text(d,rk));
-        if(rk<d.max)array_push(lines,(rk>0 ? "Naechster Rang: " : "")+talent_effect_text(d,rk+1));
+        var fk=variable_struct_get_names(d.fx),fkey=array_length(fk)>0 ? "fx:"+fk[0] : "";
+        if(rk>0){array_push(lines,"Jetzt: "+talent_effect_text(d,rk));keys[array_length(lines)-1]=fkey;}
+        if(rk<d.max){array_push(lines,(rk>0 ? "Naechster Rang: " : "")+talent_effect_text(d,rk+1));keys[array_length(lines)-1]=fkey;}
     }
     if(!(ring && el>=0)) {
         var need="";for(var k=0;k<array_length(d.req);k++){var rq=talent_find(d.req[k][0]);if(is_struct(rq) && talent_rank(rq.id)<d.req[k][1])need+=(need=="" ? "" : ", ")+rq.name+(d.req[k][1]>1 ? " (Rang "+string(d.req[k][1])+")" : "");}
         if(need!="")array_push(lines,"Braucht: "+need);
-        if(cost=="" && rk<d.max){cost="Kosten: 1 Talentpunkt";cost_col=(global.talent_points>0 && need=="") ? mv3_col("ink") : mv3_col("red");}
+        if(cost=="" && rk<d.max){cost="Kosten: 1 Talentpunkt";cost_col=(global.talent_points>0 && need=="") ? make_color_rgb(226,232,246) : make_color_rgb(255,120,110);}
         else if(cost=="" && !n.big){cost="Voll ausgebaut";cost_col=mv3_col("green");}
     }
     var rank_txt=d.max>1 ? "Rang "+string(rk)+" / "+string(d.max) : (rk>0 ? "Erlernt" : "");
-    var note=S.note_time>0 && S.sel==n.id ? S.note : "",sc=.82,wmax=300;
+    var note=S.note_time>0 && S.sel==n.id ? S.note : "",sc=.82,wmax=300,any_key=false;
+    for(var i=0;i<array_length(keys);i++)if(is_string(keys[i]) && keys[i]!="")any_key=true;
+    var pin_hint=any_key ? (S.pin!="" ? "Zeile mit der Maus: Details" : "Shift halten: Fenster festhalten") : "";
     draw_set_font(-1);
     var bw=max(214,min(wmax,string_width(title)+string_width(rank_txt)*sc+76)),tw=bw-20,hh=30;
     for(var i=0;i<array_length(lines);i++)hh+=string_height_ext(lines[i],16,tw/sc)*sc+2;
-    if(cost!="")hh+=20;if(note!="")hh+=18;hh+=6;
+    if(cost!="")hh+=20;if(note!="")hh+=18;if(pin_hint!="")hh+=18;hh+=6;
     // outer side of the node: above it in the upper half, below it in the lower half; kept inside the field
     var upper=n.y<_L.fy+_L.fh/2,off=n.r+(ring ? 74 : (n.big ? 30 : 14)),bx=clamp(round(n.x-bw/2),_L.fx+8,_L.fx+_L.fw-bw-8),by=upper ? n.y-off-hh : n.y+off;
     if(by<_L.fy+8)by=n.y+off;if(by+hh>_L.fy+_L.fh-8)by=n.y-off-hh;
-    mv3_rect(bx+2,by+3,bw,hh,make_color_rgb(6,10,24),.5);
-    mv3_rect(bx,by,bw,hh,make_color_rgb(246,240,224));mv3_line_rect(bx,by,bw,hh,mv3_col("gold"));
-    mv3_rect(bx+1,by+1,bw-2,24,mv3_col("navy"));
+    // dark card inside the star map (concept 01.12.2026)
+    mv3_rect(bx+2,by+3,bw,hh,make_color_rgb(2,4,12),.5);
+    mv3_rect(bx,by,bw,hh,make_color_rgb(14,20,46),.97);mv3_line_rect(bx,by,bw,hh,mv3_col("gold"));
+    mv3_rect(bx+1,by+1,bw-2,24,make_color_rgb(8,12,30));
     var chip_icon=tv3_icon(d);
     if(sprite_exists(chip_icon))draw_sprite_stretched(chip_icon,clamp((ring && el>=0) ? tv3_icon_frame(d) : (rk<d.max ? rk : rk-1),0,sprite_get_number(chip_icon)-1),bx+3,by+2,22,22); // the look of the rank this click would give
     mv3_text(bx+(sprite_exists(chip_icon) ? 30 : 10),by+6,title,mv3_col("ivory"),.95);
     if(rank_txt!="")mv3_text(bx+bw-10,by+7,rank_txt,mv3_col("gold_light"),sc,fa_right);
-    var yy=by+30;
-    for(var i=0;i<array_length(lines);i++){draw_set_color(mv3_col("ink"));draw_set_halign(fa_left);draw_set_valign(fa_top);draw_text_ext_transformed(bx+10,yy,lines[i],16,tw/sc,sc,sc,0);yy+=string_height_ext(lines[i],16,tw/sc)*sc+2;}
+    var yy=by+30,mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0),detail="",detail_y=0;
+    for(var i=0;i<array_length(lines);i++) {
+        var lh=string_height_ext(lines[i],16,tw/sc)*sc+2,key=i<array_length(keys) && is_string(keys[i]) ? keys[i] : "";
+        if(S.pin!="" && key!="" && point_in_rectangle(mx,my,bx,yy-1,bx+bw,yy+lh)){mv3_rect(bx+3,yy-1,bw-6,lh,mv3_col("gold_light"),.45);detail=key;detail_y=yy-1;}
+        draw_set_color(make_color_rgb(226,232,246));draw_set_halign(fa_left);draw_set_valign(fa_top);draw_text_ext_transformed(bx+10,yy,lines[i],16,tw/sc,sc,sc,0);yy+=lh;
+    }
     if(cost!="") {
         draw_set_color(mv3_col("gold"));draw_line(bx+8,yy+2,bx+bw-8,yy+2);
         if(cost_el>=0){mv3_crystal(bx+16,yy+12,6,element_color(cost_el,1));mv3_text(bx+28,yy+5,cost,cost_col,sc);} // the price shows the kind of particle
         else mv3_text(bx+10,yy+5,cost,cost_col,sc);
         yy+=20;
     }
-    if(note!="")mv3_text(bx+10,yy+1,note,mv3_col("red"),sc);
+    if(note!=""){mv3_text(bx+10,yy+1,note,mv3_col("red"),sc);yy+=18;}
+    if(pin_hint!="")mv3_text(bx+10,yy+1,pin_hint,make_color_rgb(150,162,196),.74);
+    S.box={x:bx,y:by,w:bw,h:hh};
+    // details of the row under the mouse while the window is held (Doppelschnitt, Durchstoss, values ...)
+    if(detail!=""){var dt=talent_attr_detail(detail,d),right=bx+bw+8+300<display_get_gui_width();tv3_panel_draw(right ? bx+bw+8 : bx-8,detail_y,dt.title,dt.lines,!right);}
     // live preview of the auto hits of a large node
     if(n.big){var pr=tv3_preview_rect(_L,n);tv3_preview_draw(pr.x,pr.y,pr.w,pr.h,n,(ring && el>=0 && el_seen) ? el : talent_big_active(n.id));}
     else if(is_struct(S.pv))S.pv=undefined;
@@ -260,6 +286,7 @@ function tv3_preview_step(_pv,_n,_dt,_hx,_fy,_tx) {
             var sh=master_hit_shape(k,samurai,ev.radius,ev.span);
             _pv.slash={stage:stage,span:sh.span,radius:sh.radius,life:ev.life,age:0,baked:sh.baked};
             if(sh.wave>0)array_push(_pv.fx,{kind:"sword_wave",x:_hx,y:_fy-10,sx:0,sy:0,damage:0,radius:sh.wave,duration:.42,age:0,ticks:0,angle:0});
+            var hf=auto_hit_flourish_fx(cls,k,_hx,_fy-16,0,sh.radius,sh.span);if(is_struct(hf))array_push(_pv.fx,hf); // own look of the hit
             if(_tx-_hx<=sh.radius+12)_pv.struck=.18;
         }
     } else {
@@ -276,6 +303,7 @@ function tv3_preview_step(_pv,_n,_dt,_hx,_fy,_tx) {
                 if(k==4 || k==6)array_push(_pv.fx,{kind:"ranger_rain",x:_tx,y:_fy-8,sx:0,sy:0,damage:0,radius:k==6 ? 150 : 125,duration:k==6 ? 1.57 : 1.25,age:0,ticks:0,angle:0,waves:k==6 ? 7 : 5});
                 else {var count=k==2 ? 3 : (k==3 ? 5 : (k==5 ? 7 : 1)),spread=k==5 ? 9 : 8;for(var i=0;i<count;i++)array_push(_pv.shots,{x:_hx+23,y:_fy-20,dir:(i-(count-1)*.5)*spread,v:16,row:4,r:5,life:30});}
             }
+            var hf=auto_hit_flourish_fx(cls,k,_hx,_fy-16,0,60,30);if(is_struct(hf))array_push(_pv.fx,hf); // own look of the hit
         }
     }
     if(variable_struct_exists(_pv,"slash") && is_struct(_pv.slash)){_pv.slash.age+=_dt*60;if(_pv.slash.age>_pv.slash.life)_pv.slash=undefined;}

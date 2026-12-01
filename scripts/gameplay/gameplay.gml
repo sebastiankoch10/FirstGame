@@ -62,18 +62,22 @@ function player_combat_init() {
     collision_half_width=11; collision_half_height=12;
     contact_radius=10;slide_iframe_time=0;
 }
+/// Nearest visible target within _range. A boss within the same range always comes first (user 01.12.2026: in a full
+/// horde the automatic attacks of melee and ranged classes never reached the boss): main bosses, minibosses and both
+/// twin witches, not their adds. Auto hits, autocast spells and companions all ask here. Legacy suites: nearest only.
 function combat_nearest(_pl,_range) {
-    var target=noone, best=_range+0.001;
+    var target=noone,best=_range+0.001,boss=noone,boss_best=_range+0.001,focus=!spell_legacy();
     var types=[ObjectMonster,ObjectBossMonster];
     for(var t=0;t<2;t++) {
         for(var i=0;i<instance_number(types[t]);i++) {
             var e=instance_find(types[t],i);
             if (e.hp<=0 || !combat_target_visible(e)) continue;
             var dist=combat_body_distance(e,_pl.x,_pl.y);
+            if(focus && dist<boss_best && (t==1 || boss_is_actor(e))){boss_best=dist;boss=e;}
             if (dist<best) {best=dist; target=e;}
         }
     }
-    return target;
+    return instance_exists(boss) ? boss : target;
 }
 function weapon_auto_step() {
     if(global.game_paused || global.game_over || hp<=0)return;
@@ -187,6 +191,7 @@ function player_receive_damage(_pl,_amount,_height="ground") {
         _pl.last_stand_used=true;_pl.hp=1;_pl.guard_time=1.5;
         feedback_toast_add("Ueberlebenswille!",make_color_rgb(242,206,120));fg_sfx("spell_upgrade");
     }
+    if(_pl.hp<=0 && run_life_lost(_pl))return true; // three lives (scripts/run_lives): a life left, the run goes on
     if(_pl.hp<=0) {_pl.death_time=current_time;fg_audio_stop_effects(); fg_sfx("game_over"); fg_music_set("none"); element_save(); savegame_run_end("death"); global.game_over=true; global.game_paused=true; global._pause_index=0;}
     return true;
 }
@@ -292,7 +297,7 @@ function menu_labels(_mode) {
         default: {
             // entry 0 always starts the way into a run (class, level); the others are found by their label
             var l=["Spielen","Talente","Einstellungen","Spielstand wechseln","Beenden"];
-            if(boss_test_enabled())array_push(l,"Testmodus");
+            if(boss_test_enabled())array_push(l,"Testmodus","Talentbaum-Entwurf"); // the editor of the tree layout (scripts/talent_tree_v4)
             if(review_enabled())array_push(l,"Review-Center ("+string(review_open_count())+" offen)"); // dynamic to-do list (review_center)
             return l;
         }
@@ -331,6 +336,7 @@ function menu_activate(_choice) {
         else if (main_label=="Spielstand wechseln") {menu_mode="slots"; menu_index=savegame_state().slot-1;}
         else if (main_label=="Beenden") game_end();
         if (main_label=="Testmodus" && boss_test_enabled()) {menu_mode="boss_test";menu_index=0;boss_test_settings();}
+        if (main_label=="Talentbaum-Entwurf" && boss_test_enabled()) {menu_mode="talent_editor";tte_open();}
         if (string_pos("Review-Center",main_label)==1 && review_enabled()) {menu_mode="review";review_center_open();}
     }
 }
@@ -359,7 +365,7 @@ function round_menu_activate(_choice) {
         if (instance_exists(ObjectPlayer)) ObjectPlayer.mouse_move_armed=false; ObjectPlayer.menu_input_guard=1;
     } else if (action=="Einstellungen") pause_tab_set(PAUSE_TAB_OPTIONS); // settings are the options tab since 29.11.
     else if (string_pos("Talente",action)==1) pause_tab_set(PAUSE_TAB_TALENTS); // review list: jump to the talent tab
-    else if (action=="Neustart" || action=="Neues Spiel") {fg_sfx("game_start"); instance_activate_all(); savegame_run_end("abort"); reset_round(); room_restart();}
+    else if (action=="Neustart" || action=="Neues Spiel") {fg_sfx("game_start"); instance_activate_all(); savegame_run_end("abort"); if(test_restart())return; reset_round(); room_restart();}
     else if (action=="Naechstes Level") {fg_sfx("game_start"); instance_activate_all(); global.selected_level=min(global.selected_level+1,level_count()-1); reset_round(); room_goto(level_room(global.selected_level));}
     else if(action=="Beenden") game_end();
     else round_end_to_title();
