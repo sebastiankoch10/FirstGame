@@ -1,28 +1,28 @@
 ---
 tags: [handoff, status]
-updated: 2026-11-30
+updated: 2026-12-01
 agent: Claude
 ---
 # Übergabe (wird nach jeder Aufgabe überschrieben, max. ~40 Zeilen)
 
-**Zuletzt dran:** Claude, 2026-11-30, vier Aufträge: Spielstand-Simulation (K1, danach pausiert), **Gamepad (K6)**, **Aufräumen der Testwerkzeuge**, **Antworten des Nutzers zum Gesamtplan eingearbeitet** (nur Doku). **Alles lokal committet, nichts gepusht.**
+**Zuletzt dran:** Claude, 30.11.–01.12.2026, Gesamtauftrag „alles abarbeiten, was ansteht“ (Gesamtplan des Nutzers). **Alles lokal committet, nichts gepusht.**
 
 ## Stand
-- **Spiel:** Stand des Gesamtauftrags vom 29.11.; am 30.11. die Lichttropfen der Lichtungen entfernt (Blüten bleiben) und das Gamepad eingebaut.
-- **Gamepad:** automatisch erkannt, gleichzeitig mit Maus und Tastatur (`scripts/pad_input`). Im Lauf Stick/Steuerkreuz, A Sprung, B/RB Rolle, Start Pause, View Karte, Y Talente; in Menüs bewegt der Stick den Mauszeiger, A klickt, X Rechtsklick, B zurück, LB/RB Reiter. Belegung und Regeln: [[UI, HUD & Menüs]]. Geprüft mit einem simulierten Pad (Feature-Suite), **nicht mit einem echten Pad**.
-- **Testwerkzeuge:** gemeinsame Runner-Teile in `tests/tools/test_copy.py` (Eingabe-Ersetzung, Vorspann, Ausgangscode-Regel: 0xC0000005 nach vollständigem Ergebnis = PASS mit Hinweis); Testordner nur noch in `qa.py` (`dir`, `TOOL_DIRS`, `KEEP_DIRS`), das Aufräumwerkzeug leitet sich davon ab; Regression baut außerhalb des Projekts und schreibt keine versionierten Bilder mehr; Bosssimulation mit Hauptbossen in Minute 10/20/30 und allen sechs Bossen; eigene Telemetrie-Quelle für Spucke, Fee und Irrwisch; 21 tote Werkzeuge entfernt ([[Tests & QA]]).
-- **Bot-Balancing pausiert** (K1, K4, K5) bis zum Gesamtplan des Nutzers; Messung Level 1 in `QA/data/career-2026-11-30/`. K2 und K3 warten auf den Gesamtplan.
-- **Tests 30.11.:** Gamepad: Regression 820, Feature 912, Boss 199, Level 39, Klassen 151, Welt 100, Review 23, docs, anchors, static PASS. Werkzeuge: Regression 820, Feature 912, Level 39, Klassen 151, Review 23, docs, anchors, static PASS; Bosssimulation 4 Fälle (Drache, Minute 10, vier Klassen, Fähigkeiten 1–3) gelaufen, Minute 20/30 NOT RUN; `perf`, `boss`, `world`, `visual` nach dem Werkzeugumbau NOT RUN (Runner-Kern mit Feature und Review geprüft).
+- **Umgesetzt und getestet (Suiten PASS):** K7 Aufräumen samt Durchsicht des Kanons · K10 Kampfregeln, Haki-Stufe · K11a zufällige Bossfähigkeiten · K8 drei Spielstände, Kontostufe, Lauf-Ende, Titelmenü mit Ladebildschirm · K2 Kampagne (neun Level, drei Akte) · K9 Ausrüstung (vier Seltenheiten nach Level, dauerhaft) · K3 Talentbaum für drei Akte (49–50 Knoten, 130–133 Punkte je Klasse) · **K12 keine Gefahrenmarkierungen** (alle Attacken kündigen sich durch sich selbst an) · **K11b ein Boss-Ablauf** für alle Hauptbosse · **K4 Runden 0–2** (Level 1).
+- **K4 Balancing:** Stufen kosten 45 %, nach vollem Build gehen Stufen ohne Wahl weiter (Bots: Stufe 63–72 bei Minute 30 mit Kontostufe 7, Ziel 60–90); Startwaffen +40 %, Arkanistin 46 / 72. Daten, Befehle, Seeds: `QA/data/balance-2026-12-01/`.
+- **Läuft noch (eigenständiger Prozess, gestartet 01.12. 09:18):** Spielstand-Simulation Akt 1, Level 1–3, je Klasse zwei Bots, bis 6 Versuche je Level. Ergebnis: `%LOCALAPPDATA%\FirstGame-Tests\career\k4-act1-<zeit>\`, auswerten mit `python QA/tools/analyze_career.py <ordner> --md QA/data/balance-2026-12-01/k4-act1.md`.
+- **Tests zuletzt (01.12.):** docs, anchors, static, Regression 820, Feature 984, Boss 199, Level 48, Klassen 151, Welt 100 PASS; Review 23 und Visual 30 PASS mit K11b. Perf NOT RUN.
 
-## Offen (nur zur Information, nicht ungefragt abarbeiten)
-- **Gesamtplan:** Antworten vom 30.11. abends stehen in [[Progression & Builds]] „Gesamtplan“ (mit gemeldeten Kollisionen) und [[DECISIONS]]. Umsetzung als Schritte K7–K11 mit empfohlener Reihenfolge in [[Roadmap & Vertical Slice]]; Beginn entscheidet der Nutzer. Restfragen dort unter „Offene Fragen“.
-- Gamepad mit echtem Gerät ausprobieren (F5, Pad einstecken). Ohne Pad bedienbar bleiben Review-Center, Testhilfen-Knopf an der Minimap, Talente zurücksetzen (R).
-- Fragen aus dem Auftrag vom 29.11. (Icon-Varianten, neue Gegner, Bossmusik, Marker): [[Roadmap & Vertical Slice]] 6.
-- `QA/tools/ability_bench_harness.gml` misst noch Fähigkeiten des Altmodus ([[Bugs & Ideen]]).
-- Nicht von Claude: `.cache/` und die Ordner von Codex im ArtPack (`audio/`, `bosses/*_2026-11`, `preview-tools/`) liegen unversioniert im Projekt; dort nichts überschreiben oder löschen.
+## Offen (nur zur Information; was als Nächstes kommt, entscheidet der Nutzer)
+- **Entscheidung nötig:** Auto-Hits 30–40 % gegen große Sprünge aus den Auto-Hit-Stufen ([[Roadmap & Vertical Slice]] „Offene Fragen“, Vorschlag dort). Heute 16–24 % bei Kontostufe 7, 44–56 % bei 25.
+- K4 weiter: Schwierigkeit je Level über alle neun Level, Regel gegen Wegtanken, Waldläufer ab Kontostufe 7 am langsamsten; frisches Konto: Bosse der offenen Waldphase stehen in der vollen Horde.
+- Neue Optik ohne Marker (Vorzeichen, Bilder der Hexen, des Behemoth, der Minibosse und Gegner) ist eine erste Fassung des Agenten; eigene Effekte je Boss entwirft der Nutzer. Lesbarkeit im Spiel nicht vom Nutzer gesehen.
+- Nur in Testkopien geprüft: Spielstände, Ausrüstung im Spielstand, Gamepad (simuliert), Übernahme alter Stände (`savegame_adopt_old` nie ausgeführt).
+- Erste, ungetestete Werte: Kampagnenfaktoren, Ausrüstung, neue Talentknoten, Kontostufen, Startwaffen.
+- Slash-Grafik, Icons (Variante 1 bis zur Wahl), Musik und Titelstil kommen vom Nutzer.
 
 ## Bekannte Bugs / Risiken
-- **GameMaker schreibt alte Fassungen zurück:** Ressourcen nur bei geschlossener IDE ändern; beim Öffnen „Neu laden“ wählen. Am 30.11. wurde die IDE mit Zustimmung des Nutzers ohne Speichern beendet; nach diesem Auftrag sind Skripte, zwei Objekte (neuer Begin Step) und `FirstGame.yyp` geändert.
-- Sporadischer Absturzcode 0xC0000005 beim Beenden der Testprogramme: Ursache offen, wird nach vollständigem Ergebnis als PASS mit Hinweis gewertet ([[Bugs & Ideen]]).
-- Am 30.11. beim Aufräumen den geschützten Ordner `FirstGame-Tests\overhaul` gelöscht (Vorher-Nachher-Aufnahmen vom 27./28.11., Vorschaubilder der Kunstwerkzeuge); Vorschauen entstehen auf Abruf neu.
-- GML: `pi`, `depth`, `x`, `y`, `id`, `all` sind vergeben; Skriptnamen nicht als lokale Variablen nutzen (z. B. `pad_input`). Python mit vielen Anführungszeichen als Datei schreiben, nicht als Heredoc.
+- **GameMaker schreibt alte Fassungen zurück:** Beim Öffnen „Neu laden“ wählen; geändert sind viele Skripte, `ObjectBossMonster/Step_0`, `ObjectController/Draw_73`.
+- Sporadischer Absturzcode 0xC0000005 beim Beenden der Testprogramme, nach vollständigem Ergebnis als PASS gewertet.
+- Die IDE meldet in `scripts/gameplay` einen Parse-Fehler bei `default: { … }` (Fehlalarm, kompiliert).
+- Nicht von Claude: `.cache/` und Codex-Ordner im ArtPack liegen unversioniert; dort nichts überschreiben oder löschen.
