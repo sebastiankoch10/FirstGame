@@ -143,7 +143,7 @@ Status: DESIGN (beschlossen) → PLANNED (vorgesehen) → IMPLEMENTED (umgesetzt
 | S6 | Warnung blass, Wirkung kräftig; Spiralpartikel um Strahlen; Feuerbogen mit längerer Warnung | **IMPLEMENTED**, per Aufnahme geprüft ([[Boss-Design]] B3) |
 | S7 | Meteor-Schachbrett des Drachen (Einschlag, dann Brand) | **TESTED** (Boss-Suite, Aufnahme) |
 | S8 | Durchflug der Hexen durch das Brett | **TESTED** (Boss-Suite, Aufnahme) |
-| S9 | Feste Bossreihenfolge im Wald; Drache wie die anderen Bosse geführt | **TESTED** (Level- und Welt-Suite); gemeinsamer [[Bosskatalog]] aus dem Code. Zusammenlegen der Abläufe von `dragon_encounter` und `boss_encounters_v2`: PLANNED |
+| S9 | Feste Bossreihenfolge im Wald; Drache wie die anderen Bosse geführt | **TESTED** (Level- und Welt-Suite); gemeinsamer [[Bosskatalog]] aus dem Code. Zusammenlegen der Abläufe von `dragon_encounter` und `boss_encounters_v2`: **TESTED** 01.12. (K11b) |
 | S10 | Testmodus „Run ab Minute X“ mit Regler | **TESTED** (Welt-Suite, Fall `run`) |
 | S11 | Alte Berichte gekennzeichnet, Bossübersicht einheitlich | DONE |
 
@@ -245,7 +245,7 @@ Vorgaben in [[Leitbild]] („Kampagne als Spielstand“, „Eingabegeräte“) u
 | K9 | Ausrüstung neu: Weiß, Blau, Gelb, Legendär; viel seltener und stärker, Seltenheit nach Level; Waffe sichtbar im Auto-Hit-Schaden; ein Waffenfund je Endboss | **TESTED** 30.11. (Suite `feature`), dazu dauerhaft je Spielstand und Klasse; Raten und Faktoren sind erste Werte, Balancing K4 |
 | K10 | Kampfregeln: kein Auto-Hit im Sprung; gegnerische Geschosse deutlich sichtbarer; Slash-Sprite für eigene Angriffe (Platzhalter bis zur Grafik von Codex); eigene Grundwerte je Klasse (erste Werte des Agenten); Haki-Stufe für den vollständigen Build | **TESTED** 30.11. (Suiten), nicht im Spiel gesichtet; Werte und Optik sind erste Fassungen |
 | K12 | Keine Gefahrenmarkierungen mehr (Nutzer 30.11.): bei Zwillingshexen, Sumpfbehemoth, Minibossen, Elite- und Waldgegnern zeigt nur noch die Attacke selbst ihre Fläche, vorher in klein (Vorbild Dornenkäfig); die Marker bleiben als unsichtbare Geometrie | **TESTED** 30.11. (Suiten `boss` mit Ausweich-Orakel, `classes`, `regression`, `world`; Aufnahmen gesichtet). Erste Fassung: Vorzeichen und aktive Bilder nach Element und Form aus den Bausteinen des Drachen; eigene Effekte je Boss entwirft der Nutzer. Lesbarkeit im Spiel beurteilt der Nutzer |
-| K11 | Bosse: a) Übergang: jeder Hauptboss zieht je Lauf zufällig 3/6/9 seiner neun Fähigkeiten; b) Drachen-Ablauf mit `boss_encounters_v2` zusammenlegen | a) **TESTED** 30.11.; b) PLANNED |
+| K11 | Bosse: a) Übergang: jeder Hauptboss zieht je Lauf zufällig 3/6/9 seiner neun Fähigkeiten; b) Drachen-Ablauf mit `boss_encounters_v2` zusammenlegen | a) **TESTED** 30.11.; b) **TESTED** 01.12.: ein Ablauf `boss_encounter_step` für alle Hauptbosse, Werte unverändert ([[Bosse]]) |
 
 ### Offene Fragen
 

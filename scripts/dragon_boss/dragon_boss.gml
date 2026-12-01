@@ -9,7 +9,7 @@ function dragon_config() {
 function dragon_init(_b) {
     _b.dragon_enabled=_b.boss_id=="storm_warden";
     if(!_b.dragon_enabled) return;
-    _b.dragon_clock=0;_b.dragon_state_age=0;_b.dragon_cycle=0;
+    _b.dragon_clock=0;
     _b.dragon_facing=-1;_b.dragon_angle=180;_b.dragon_base_angle=180;
     _b.dragon_next_hit=0;_b.dragon_magma=[];_b.dragon_dying=false;_b.dragon_hit_age=99;
     _b.dragon_last_hp=_b.hp;_b.dragon_anim="idle";_b.dragon_frame=0;
@@ -17,7 +17,6 @@ function dragon_init(_b) {
     _b.boss_timer=2;_b.boss_state="intro";
     dragon_parts_init(_b);
 }
-function dragon_state(_b,_state,_duration) {_b.boss_state=_state;_b.boss_timer=_duration;_b.dragon_state_age=0;}
 function dragon_fire_pose(_b) {
     if(variable_instance_exists(_b,"dragon_pose_locked") && _b.dragon_pose_locked && _b.boss_cast=="beam")return _b.dragon_locked_pose;
     var vertical=sin(degtorad(_b.dragon_angle));
@@ -34,7 +33,6 @@ function dragon_pattern_label(_pattern) {
     switch(_pattern) {case "beam":return "FEUERSTRAHL";case "sweep":return "FEUERSCHWENK";case "arc":return "FEUERBOGEN";case "stomp":return "MAGMAERUPTION";case "meteor":return "METEORITENREGEN";case "slam":return "BODENEINSCHLAG";case "wind":return "FLUEGELSTURM";case "void":return "VOID-ORBS";case "vortex":return "FEUERWIRBEL";case "volley":return "VOID-SALVEN";}
     return _pattern;
 }
-function dragon_attack_begin(_b,_pattern) {dragon_encounter_begin(_b,_pattern);}
 function dragon_attack_geometry(_b) {
     var cfg=dragon_config(),mouth=dragon_mouth(_b,true);
     if(_b.boss_cast=="beam" && variable_instance_exists(_b,"dragon_origin_x"))mouth={x:_b.dragon_origin_x,y:_b.dragon_origin_y};
@@ -42,7 +40,6 @@ function dragon_attack_geometry(_b) {
     return {x:mouth.x,y:mouth.y,ex:mouth.x+lengthdir_x(len,_b.dragon_angle),ey:mouth.y+lengthdir_y(len,_b.dragon_angle),
         angle:_b.dragon_angle,length:len,width:cfg.beam_width};
 }
-function dragon_step(_b,_dt) {dragon_encounter_step(_b,_dt);dragon_face_step(_b);dragon_parts_step(_b,_dt);}
 /// Side the dragon faces (user order 29.11.2026, review pictures 5 and 6): it turns to the player in every state that
 /// no attack holds. An attack fixes the side and its aim only from its wind-up to the end of its active time; a phase
 /// change and a dive keep theirs as well. Before, the side was only corrected while the dragon walked (recovery), so
@@ -58,19 +55,8 @@ function dragon_face_step(_b) {
     // the head starts from its resting place on the new side instead of swinging through the body with a long neck
     if(DRAGON_PARTS_ENABLED && variable_instance_exists(_b,"dp")){var s=dragon_parts_spec(),dp=_b.dp;dp.hx=dp.sx+s.rest[0];dp.hy=dp.sy+s.rest[1];dp.ha=10;dp.hvx=0;dp.hvy=0;dp.hva=0;}
 }
-function dragon_die(_b) {
-    if(_b.dragon_dying) return;
-    _b.dragon_dying=true;_b.dragon_magma=[];_b.damage=0;
-    dragon_state(_b,"dying",dragon_config().death_time);
-    boss_reward_once(_b); // Chest and exactly one orb at actual HP death, not animation completion.
-}
-function dragon_death_step(_b,_dt) {
-    if(global.game_paused) return;
-    _b.dragon_state_age+=_dt;_b.dragon_clock+=_dt;
-    if(_b.dragon_state_age>=dragon_config().death_time) with(_b) instance_destroy();
-}
 function dragon_animation(_b) {
-    var action="idle",frame=0,age=_b.dragon_state_age;
+    var action="idle",frame=0,age=_b.v2_state_age;
     if(variable_instance_exists(_b,"bc_catch") && is_struct(_b.bc_catch) && !_b.dragon_dying)return {action:"leap",frame:clamp(floor(_b.bc_catch.age/max(.01,_b.bc_catch.warning)*4),0,3),sprite:asset_get_index("spr_fg_dragonextra_leap")};
     // Close-range attacks use the idle frame family: there the rig has tail, neck and head bones.
     if(!_b.dragon_dying && (_b.boss_cast=="tail" || _b.boss_cast=="bite") && (_b.boss_state=="windup" || _b.boss_state=="active"))return {action:"idle",frame:floor(_b.dragon_clock*4) mod 4,sprite:spr_fg_dragonboss_idle};
@@ -99,8 +85,8 @@ function dragon_animation(_b) {
 }
 function dragon_draw(_b) {
     var a=dragon_animation(_b),breath=sin(_b.dragon_clock*3.4),size=_b.visual_height/430;
-    var sx=size*(1+breath*0.008),sy=size*(1+breath*0.012),alpha=_b.dragon_dying ? clamp((1.4-_b.dragon_state_age)*2,0,1) : 1;
-    var lift=0;if(_b.boss_cast=="slam" && _b.boss_state=="windup")lift=sin(pi*clamp(_b.dragon_state_age/_b.enc_cfg.warning,0,1))*140;
+    var sx=size*(1+breath*0.008),sy=size*(1+breath*0.012),alpha=_b.dragon_dying ? clamp((1.4-_b.v2_state_age)*2,0,1) : 1;
+    var lift=0;if(_b.boss_cast=="slam" && _b.boss_state=="windup")lift=sin(pi*clamp(_b.v2_state_age/_b.enc_cfg.warning,0,1))*140;
     if(variable_instance_exists(_b,"bc_lift"))lift=max(lift,_b.bc_lift);
     if(level_world_room())master_shadow_draw(_b.x,_b.y,100-lift*.25,25-lift*.08,.3);
     var col=_b.hurt_flash_timer>0 ? make_color_rgb(255,208,180) : element_tint(_b);
@@ -176,7 +162,6 @@ function vfx_fire_strip(_x,_y,_ang,_len,_w,_n,_t,_tick,_col,_alpha,_layer) {
     }
     draw_primitive_end();
 }
-function dragon_vfx_draw(_b) {dragon_encounter_draw(_b);}
 /// Editable mouth anchors from source pose annotations and import transform.
 function dragon_art_anchor(_action,_frame) {
  static data={charge:[[160, -342.18], [170, -312.18]],breath_up:[[190, -362.18]],breath:[[200, -292.18], [225, -252.18]],breath_down:[[210, -230.8]]};
@@ -211,7 +196,7 @@ function dragon_rig_bones(_action) {
 /// Bone angles in degrees (positive = clockwise on screen with y down) from the boss state. Secondary motion:
 /// tail2 and head lag behind tail1 and neck, wings counter-swing.
 function dragon_rig_pose(_b,_action) {
-    var t=_b.dragon_clock,age=_b.dragon_state_age,p={wingL:-3*sin(t*1.25),wingR:3*sin(t*1.25),tail1:2.5*sin(t*1.4),neck:2*sin(t*1.1)};
+    var t=_b.dragon_clock,age=_b.v2_state_age,p={wingL:-3*sin(t*1.25),wingR:3*sin(t*1.25),tail1:2.5*sin(t*1.4),neck:2*sin(t*1.1)};
     p.tail2=p.tail1+6*sin(t*1.4-.9);
     var look=0;
     if(instance_exists(ObjectPlayer)) {

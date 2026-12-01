@@ -86,7 +86,7 @@ function cd_geometry_tests() {
     cd_check(telegraph_contains(sector,50,0) && !telegraph_contains(sector,-50,0),"Sector actual angle matches drawing");
 }
 function cd_boss_fixture(_kind,_phase=1) {
-    cd_reset();var pl=ObjectPlayer,b=boss_spawn("storm_warden");b.x=pl.x+245;b.y=pl.y+200;b.boss_phase=_phase;pl.max_hp=10000;pl.__base_max_hp=10000;pl.hp=10000;global.monster_damage_multiplier=1;dragon_attack_begin(b,_kind);return b;
+    cd_reset();var pl=ObjectPlayer,b=boss_spawn("storm_warden");b.x=pl.x+245;b.y=pl.y+200;b.boss_phase=_phase;pl.max_hp=10000;pl.__base_max_hp=10000;pl.hp=10000;global.monster_damage_multiplier=1;dragon_encounter_begin(b,_kind);return b;
 }
 function cd_beam_timing() {
     var hz_values=[30,60,144],samples=[];
@@ -94,15 +94,15 @@ function cd_beam_timing() {
         var hz=hz_values[h],dt=1/hz,b=cd_boss_fixture("beam"),pl=ObjectPlayer,g=b.enc_geometry;pl.x=g.x+lengthdir_x(120,g.angle);pl.y=g.y+lengthdir_y(120,g.angle)+10;
         var before=pl.hp,t=0,first_damage=-1,guard=0;
         while(t<b.enc_cfg.warning+dt*2 && guard++<400) {
-            var age=b.dragon_state_age;boss_step(b,dt);t+=dt;
+            var age=b.v2_state_age;boss_step(b,dt);t+=dt;
             if(b.boss_state=="windup")cd_check(pl.hp==before,"Beam harmless before countdown complete at "+string(hz)+" Hz frame "+string(guard));
             if(pl.hp<before){first_damage=t;break;}
         }
         cd_check(first_damage>=b.enc_cfg.warning-.000001 && first_damage<=b.enc_cfg.warning+dt+.000001 && b.boss_state=="active","Beam fill reaches one and deals contact damage in the same update at "+string(hz)+"Hz");
         array_push(samples,{hz:hz,warning:b.enc_cfg.warning,first_contact_damage_time:first_damage,dt:dt});
     }
-    var b=cd_boss_fixture("beam"),pl=ObjectPlayer;boss_step(b,.3);var age=b.dragon_state_age,timer=b.boss_timer,hp0=pl.hp,p=telegraph_progress(b.enc_geometry);global.game_paused=true;repeat(90)boss_step(b,1/60);
-    cd_check(b.dragon_state_age==age && b.boss_timer==timer && pl.hp==hp0 && telegraph_progress(b.enc_geometry)==p,"Pause freezes warning geometry, attack timer and damage together");global.game_paused=false;
+    var b=cd_boss_fixture("beam"),pl=ObjectPlayer;boss_step(b,.3);var age=b.v2_state_age,timer=b.boss_timer,hp0=pl.hp,p=telegraph_progress(b.enc_geometry);global.game_paused=true;repeat(90)boss_step(b,1/60);
+    cd_check(b.v2_state_age==age && b.boss_timer==timer && pl.hp==hp0 && telegraph_progress(b.enc_geometry)==p,"Pause freezes warning geometry, attack timer and damage together");global.game_paused=false;
     global.cd_metrics.countdown_timing=samples;
 }
 // Legacy dragon fixtures (pre boss-v2 sweep beams); off by default, dragon coverage lives in boss/regression suites.
@@ -127,8 +127,8 @@ function cd_dragon_tests() {
     b=cd_boss_fixture("beam");pl=ObjectPlayer;g=b.enc_geometry;pl.x=g.x+lengthdir_x(100,g.angle);pl.y=g.y+lengthdir_y(100,g.angle)+10;pl.motion_state=player_motion_state.sliding;pl.slide_iframe_time=0;hp0=pl.hp;boss_step(b,b.enc_cfg.warning+.0001);cd_check(pl.hp<hp0,"A slide past its invulnerable start is hit by the firebeam");
     b=cd_boss_fixture("beam");pl=ObjectPlayer;g=b.enc_geometry;pl.x=g.x+lengthdir_x(100,g.angle);pl.y=g.y+lengthdir_y(100,g.angle)+10;pl.motion_state=player_motion_state.sliding;pl.slide_iframe_time=.1;hp0=pl.hp;boss_step(b,b.enc_cfg.warning+.0001);cd_check(pl.hp==hp0,"The invulnerable start of a slide passes the firebeam");pl.slide_iframe_time=0;
     b=cd_boss_fixture("stomp");pl=ObjectPlayer;pl.x=b.enc_zones[0].x;pl.y=b.enc_zones[0].y+10;pl.motion_state=player_motion_state.rising;pl.jump_height=40;hp0=pl.hp;boss_step(b,b.enc_cfg.warning+.0001);cd_check(pl.hp<hp0,"A jump does not protect against magma");
-    var fractions=[1,.75,.5,.25,.10],phases=[1,2,3,4,4];for(var i=0;i<5;i++){b.hp=b.max_hp*fractions[i];cd_check(dragon_phase_for_hp(b)==phases[i],"Dragon HP threshold "+string(fractions[i])+" selects phase "+string(phases[i]));}
-    var rotations=[];for(var phase=1;phase<=4;phase++){var r=dragon_rotation(phase);array_push(rotations,r);cd_check(json_stringify(r)==json_stringify(dragon_rotation(phase)) && array_length(r)>=4,"Dragon phase "+string(phase)+" uses a stable authored rotation");}
+    var fractions=[1,.75,.5,.25,.10],phases=[1,2,3,4,4];for(var i=0;i<5;i++){b.hp=b.max_hp*fractions[i];cd_check(boss_encounter_phase(b)==phases[i],"Dragon HP threshold "+string(fractions[i])+" selects phase "+string(phases[i]));}
+    var rotations=[],keep_unlocked=b.v2_unlocked;b.v2_unlocked=9;for(var phase=1;phase<=4;phase++){b.boss_phase=phase;var r=boss_encounter_rotation(b);array_push(rotations,r);cd_check(json_stringify(r)==json_stringify(boss_encounter_rotation(b)) && array_length(r)>=4,"Dragon phase "+string(phase)+" uses a stable authored rotation");}b.v2_unlocked=keep_unlocked;
     b.hp=b.max_hp*.74;b.boss_phase=1;b.boss_state="recovery";b.boss_timer=0;boss_step(b,.001);cd_check(b.boss_phase==2 && b.boss_state=="transition","Dragon actually enters phase two at a safe recovery boundary");
     b.hp=b.max_hp*.49;b.boss_state="recovery";b.boss_timer=0;boss_step(b,.001);cd_check(b.boss_phase==3 && b.boss_state=="transition","Dragon actually enters phase three at a safe recovery boundary");
     b.hp=b.max_hp*.24;b.boss_state="recovery";b.boss_timer=0;boss_step(b,.001);cd_check(b.boss_phase==4 && b.boss_state=="transition","Dragon actually enters phase four at a safe recovery boundary");

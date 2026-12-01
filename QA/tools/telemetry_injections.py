@@ -60,7 +60,7 @@ def apply_injections(code, path):
         code = _replace(code, '\n    _b.enc_cfg=c;_b.enc_hits=0;', '\n    qa_source_seen(qa_source_snapshot(_b,_kind),c.warning);_b.enc_cfg=c;_b.enc_hits=0;')
         # Dragon melee (bite / tail sweep) announces its sector the same way.
         code = _replace(code, '_b.dragon_pose_locked=false;_b.enc_cfg=c;_b.enc_hits=0;', '_b.dragon_pose_locked=false;qa_source_seen(qa_source_snapshot(_b,kind),c.warning);_b.enc_cfg=c;_b.enc_hits=0;')
-        code = _replace(code, '_b.enc_geometry.elapsed=_b.dragon_state_age;', '_b.enc_geometry.elapsed=_b.dragon_state_age;qa_source_seen(qa_source_snapshot(_b,_b.boss_cast),_b.enc_cfg.warning,!array_contains(["meteor","stomp","void","volley","wind"],_b.boss_cast) && telegraph_contains(_b.enc_geometry,ObjectPlayer.x,ObjectPlayer.y-10),false);')
+        code = _replace(code, '_b.enc_geometry.elapsed=_b.v2_state_age;', '_b.enc_geometry.elapsed=_b.v2_state_age;qa_source_seen(qa_source_snapshot(_b,_b.boss_cast),_b.enc_cfg.warning,!array_contains(["meteor","stomp","void","volley","wind"],_b.boss_cast) && telegraph_contains(_b.enc_geometry,ObjectPlayer.x,ObjectPlayer.y-10),false);')
     elif p.endswith("scripts/forest_enemies/forest_enemies.gml"):
         # Forest enemies (29.11.): the snake's spit and the leaf / wisp bursts carry their enemy as source. Before, the spit
         # counted as "unattributed" and the bursts as contact of their owner (the spawner).
@@ -76,5 +76,5 @@ def apply_injections(code, path):
         # 27.11.: miniboss zones and every dragon hit are bv2 hazards; the boss_hazards_v2 anchors above observe them
         code = _replace(code, 'if(_b.mini_auto_timer<=0 && instance_exists(ObjectPlayer)){boss_fan_pattern', 'if(_b.mini_auto_timer<=0 && instance_exists(ObjectPlayer)){var qa_old_attack=variable_instance_exists(_b,"qa_attack") ? _b.qa_attack : undefined;qa_boss_note(_b,"automatic_projectile",0);boss_fan_pattern')
         code = _replace(code, 'fg_sfx("magic_projectile");_b.mini_auto_timer=1.6;', 'fg_sfx("magic_projectile");if(!is_undefined(qa_old_attack))_b.qa_attack=qa_old_attack;_b.mini_auto_timer=1.6;')
-        code = _replace(code, '    if(_b.dragon_enabled) {dragon_step(_b,_dt);return;}', '    if(variable_global_exists("qa_bench_freeze") && global.qa_bench_freeze)return;\n    if(_b.dragon_enabled) {dragon_step(_b,_dt);return;}')
+        code = _replace(code, '    if(_b.v2_enabled) {boss_encounter_step(_b,_dt);return;}', '    if(variable_global_exists("qa_bench_freeze") && global.qa_bench_freeze)return;\n    if(_b.v2_enabled) {boss_encounter_step(_b,_dt);return;}')
     return code

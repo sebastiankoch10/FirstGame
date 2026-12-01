@@ -84,7 +84,7 @@ function atmosphere_draw() {
     }
     // Charge light: the dragon's mouth brightens while fire gathers (synchronised with vfx_charge).
     if(instance_exists(global.active_boss) && global.active_boss.dragon_enabled && global.active_boss.boss_state=="windup" && (global.active_boss.boss_cast=="beam" || global.active_boss.boss_cast=="arc" || global.active_boss.boss_cast=="sweep")) {
-        var bb=global.active_boss,m=dragon_mouth(bb,false),cp=clamp(bb.dragon_state_age/max(.1,bb.enc_cfg.warning),0,1);
+        var bb=global.active_boss,m=dragon_mouth(bb,false),cp=clamp(bb.v2_state_age/max(.1,bb.enc_cfg.warning),0,1);
         atmosphere_source(m.x,m.y,80+170*cp,make_color_rgb(255,150,60),.25+.95*cp,r);
     }
     if(instance_exists(global.active_boss) && global.active_boss.dragon_enabled && global.active_boss.boss_state=="active") {

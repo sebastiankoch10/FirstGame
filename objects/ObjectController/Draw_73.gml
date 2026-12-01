@@ -13,10 +13,9 @@ fx_post_world();
 // every enemy warning and danger, the next impact on top.
 feedback_draw();pickup_hint_draw();miniboss_marker_draw();
 bv2_hazards_draw(1); // boss warnings (queued)
-if(instance_exists(global.active_boss) && global.active_boss.v2_enabled && !global.active_boss.dragon_enabled)bv2_encounter_draw(global.active_boss);
 dwp_mist_draw();boss_hazards_draw();boss_direction_draw();dwp_world_hint_draw();
 
-if(instance_exists(global.active_boss) && global.active_boss.dragon_enabled) dragon_vfx_draw(global.active_boss);
+if(instance_exists(global.active_boss) && global.active_boss.v2_enabled)boss_encounter_draw(global.active_boss); // the body's own effects (mouth, gust, pact)
 telegraph_flush(); // enemy warnings sorted by time to impact (scripts/hazard_fx)
 bv2_hazards_draw(2); // attacks that hit now lie above every warning (Kampf & Begegnungen 8, rank 2 over rank 3)
 fxp_draw(FXP_TOP); // sparks and embers inside opaque danger surfaces (beams): over the surface

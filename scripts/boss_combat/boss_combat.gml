@@ -178,7 +178,6 @@ function boss_ring_pattern(_boss,_safe_angle) {
 }
 function boss_attack_begin(_b,_pattern) {
     if(!instance_exists(_b) || !instance_exists(ObjectPlayer)) return;
-    if(_b.dragon_enabled) {dragon_attack_begin(_b,_pattern);return;}
     var d=_b.boss_data,pl=ObjectPlayer;
     _b.boss_cast=_pattern; _b.boss_state="windup";
     _b.boss_cast_angle=point_direction(_b.x,_b.y-20,pl.x,pl.y-10);
@@ -229,8 +228,7 @@ function boss_step(_b,_dt) {
         if(variable_instance_exists(_b,"burn_spell_id")) {run_stats_damage(_b.burn_spell_id,burn_actual,false);if(!(variable_instance_exists(_b,"burn_quiet") && _b.burn_quiet))damage_number_add(_b,burn_actual,_b.burn_spell_id,true);run_stats_get(_b.burn_spell_id).dot_damage+=burn_actual;} _b.burn_time=max(0,_b.burn_time-_dt*room_speed);}
     _b.slow_time=max(0,_b.slow_time-_dt*room_speed); _b.shock_time=max(0,_b.shock_time-_dt*room_speed);
     _b.hurt_flash_timer=max(0,_b.hurt_flash_timer-1); _b.damage_number_timer=max(0,_b.damage_number_timer-1);
-    if(_b.dragon_enabled) {dragon_step(_b,_dt);return;}
-    if(_b.v2_enabled) {if(_b.hp<=0){if(!_b.v2_dying)boss_v2_die(_b);return;}bv2_encounter_step(_b,_dt);return;}
+    if(_b.v2_enabled) {boss_encounter_step(_b,_dt);return;} // every main boss, the dragon too (one flow since 30.11.2026)
     if(_b.hp<=0) {boss_complete(_b); return;}
     _b.v2_clock+=_dt; // drives the miniboss's shared hazards (zones, announcements)
     if((_b.boss_data.main || _b.boss_data.tier>=1) && _b.boss_phase==1 && _b.hp<_b.max_hp*0.5) { // minibosses of minute 15 and 25 have a second phase
@@ -413,7 +411,7 @@ function boss_dev_start(_id="storm_warden",_phase=1,_hp_fraction=1,_speed=1) {
     if(instance_exists(global.active_boss)) {var old=global.active_boss; boss_cleanup(old); with(old) instance_destroy();}
     var b=boss_spawn(_id);
     if(instance_exists(b)) {
-        b.boss_phase=clamp(_phase,1,b.dragon_enabled ? 4 : 2); b.hp=max(1,b.max_hp*clamp(_hp_fraction,0.01,1));
+        b.boss_phase=clamp(_phase,1,b.v2_enabled ? 4 : 2); b.hp=max(1,b.max_hp*clamp(_hp_fraction,0.01,1));
         global.boss_dev_speed=clamp(_speed,0.1,1);
     }
     return b;
@@ -426,9 +424,9 @@ function boss_dev_controls() {
     }
     if(keyboard_check_pressed(vk_f7) && instance_exists(global.active_boss)) global.active_boss.hp=global.active_boss.max_hp*0.49;
     if(keyboard_check_pressed(vk_f8) && instance_exists(global.active_boss)) {
-        var patterns=global.active_boss.dragon_enabled ? ["beam","arc","meteor","slam","wind","void","stomp","vortex","volley"] : ["lightning","fan","lob","ring"];
-        boss_attack_begin(global.active_boss,patterns[global.boss_dev_pattern]);
-        global.boss_dev_pattern=(global.boss_dev_pattern+1) mod array_length(patterns);
+        var b=global.active_boss,count=b.v2_enabled ? 9 : 4,patterns=["lightning","fan","lob","ring"];
+        if(b.v2_enabled)boss_encounter_begin(b,global.boss_dev_pattern mod 9+1);else boss_attack_begin(b,patterns[global.boss_dev_pattern mod 4]);
+        global.boss_dev_pattern=(global.boss_dev_pattern+1) mod count;
     }
     if(keyboard_check_pressed(vk_f9)) global.boss_dev_speed=global.boss_dev_speed==1 ? 0.35 : 1;
 }

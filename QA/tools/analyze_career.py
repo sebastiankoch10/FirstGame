@@ -202,9 +202,32 @@ def main():
     out += table(['Level', 'Paar', 'Laeufe', 'Minuten', 'Kills/min', 'geschafft'],
                  [[k[0], k[1], len(v['min']), med(v['min']), med(v['kpm'], 0), v['won']] for k, v in sorted(pairs.items(), key=lambda x: (x[0][0], -median(x[1]['kpm']))) if len(v['min']) >= 4]) + ['']
 
-    # 6. speed
+    # 6. pace of a run against the targets of the user (30.11.2026): level 60-90 by minute 30 in act 1 level 1,
+    # auto hits 30-40 % of the damage, all classes about equally fast. Read from the time samples of the run, so a
+    # run counts for a minute only if it lived that long.
+    out += ['## 6. Tempo eines Laufs je Klasse', '',
+            'Ziele des Nutzers (30.11.): in Akt 1 Level 1 bis Minute 30 Stufe 60-90; Auto-Hits 30-40 % des Schadens; alle Klassen etwa gleich schnell. '
+            'Stufe und Anteil aus den Zeitproben des Laufs; ein Lauf zaehlt fuer eine Minute nur, wenn er sie erlebt hat (n in Klammern).', '']
+    pace = defaultdict(lambda: {'lv': defaultdict(list), 'auto': [], 'kpm': [], 'min': [], 'bosses': []})
+    for r in rows:
+        p = pace[(int(r['career']['level']) + 1, r['class_name'], r['persona'])]
+        p['min'].append(r['seconds'] / 60); p['bosses'].append(r.get('bosses_defeated', 0))
+        samples = {int(s['seconds']): s for s in (r.get('timecourse') or [])}
+        for minute in (10, 20, 30):
+            if minute * 60 in samples: p['lv'][minute].append(samples[minute * 60]['level'])
+        last = samples.get(1800) or (r.get('timecourse') or [None])[-1]
+        if last and last.get('damage_out', 0) > 0:
+            weapon = sum(s.get('damage', 0) for s in (last.get('sources') or {}).values() if s.get('sid', 0) == 0)
+            p['auto'].append(100 * weapon / last['damage_out'])
+            p['kpm'].append(last.get('kills', 0) / max(.5, last['seconds'] / 60))
+    cell = lambda v: '%s (%d)' % (med(v, 0), len(v)) if v else '-'
+    out += table(['Level', 'Klasse', 'Bot', 'Laeufe', 'Stufe Min 10', 'Stufe Min 20', 'Stufe Min 30', 'Auto-Hits %', 'Kills/min', 'Minuten', 'Bosse'],
+                 [[k[0], k[1], k[2], len(v['min']), cell(v['lv'][10]), cell(v['lv'][20]), cell(v['lv'][30]), med(v['auto']), med(v['kpm'], 0), med(v['min']), med(v['bosses'], 0)]
+                  for k, v in sorted(pace.items())]) + ['']
+
+    # 7. speed
     sim = sum(r['seconds'] for r in rows); wall = sum(r.get('wall_seconds', 0) for r in rows)
-    out += ['## 6. Tempo der Simulation', '', '%.0f simulierte Minuten in %.0f Rechenminuten je Prozess: %.1f-fache Echtzeit.' % (sim / 60, wall / 60, sim / max(1, wall)), '']
+    out += ['## 7. Tempo der Simulation', '', '%.0f simulierte Minuten in %.0f Rechenminuten je Prozess: %.1f-fache Echtzeit.' % (sim / 60, wall / 60, sim / max(1, wall)), '']
     text = '\n'.join(out)
     if args.md: args.md.write_text(text, encoding='utf-8')
     sys.stdout.reconfigure(encoding='utf-8')

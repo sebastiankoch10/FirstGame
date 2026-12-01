@@ -18,15 +18,6 @@ function dragon_encounter_config(_kind,_phase=1) {
     }
     return dragon_encounter_config("beam",_phase);
 }
-function dragon_phase_for_hp(_b) {return _b.hp<=_b.max_hp*.25 ? 4 : (_b.hp<=_b.max_hp*.5 ? 3 : (_b.hp<=_b.max_hp*.75 ? 2 : 1));}
-function dragon_rotation(_phase) {
-    switch(_phase) {
-        case 1:return ["beam","arc","stomp","beam"];
-        case 2:return ["meteor","void","slam","wind","arc"];
-        case 3:return ["vortex","volley","meteor","stomp","beam"];
-        default:return ["void","beam","meteor","slam","stomp","volley","vortex","wind"];
-    }
-}
 function dragon_encounter_begin(_b,_kind) {
     if(!instance_exists(ObjectPlayer) || _b.dragon_dying)return;
     if(!boss_v2_attack_allowed(_b,_kind))return;
@@ -64,7 +55,7 @@ function dragon_encounter_begin(_b,_kind) {
         var phase=_b.boss_phase,cfgc=bc_config();
         if(_kind=="beam") {
             // Very long sweeping fire beam: the swept fan is announced, the hit line turns at a readable speed.
-            var span=phase>=2 ? 84 : 64,dir=(_b.dragon_cycle mod 2==0) ? 1 : -1,from=_b.dragon_angle-dir*span*.5,to=_b.dragon_angle+dir*span*.5;
+            var span=phase>=2 ? 84 : 64,dir=(_b.v2_cycle mod 2==0) ? 1 : -1,from=_b.dragon_angle-dir*span*.5,to=_b.dragon_angle+dir*span*.5;
             c.active+=.7;_b.enc_sweep=bc_sweep(_b,"dragon_beam",mouth.x,mouth.y,from,to,48,c.warning,c.active,c.damage,"high");
             // The beam leaves the mouth, not a world point: the head turns with the sweep, so the origin travels with it.
             if(DRAGON_PARTS_ENABLED && variable_instance_exists(_b,"dp"))bv2_anchor(_b.enc_sweep,_b,"dragon_mouth");else bv2_anchor(_b.enc_sweep,_b);
@@ -102,10 +93,10 @@ function dragon_encounter_begin(_b,_kind) {
         }
     }
     dragon_enc_hazards(_b,_kind,c); // the hit geometry runs as shared bv2 hazards (merged 27.11.)
-    dragon_state(_b,"windup",c.warning);
+    boss_encounter_state(_b,"windup",c.warning);_b.v2_warning=c.warning;_b.v2_active=c.active;_b.v2_attack_age=0;
 }
 /// Hit geometry of the running attack as shared bv2 hazards (boss paths merged 27.11.): the same shape, warning, active
-/// time, height, damage and hit cadence (.35 s) as the former own hit test in dragon_encounter_step. Tagged enc, so a
+/// time, height, damage and hit cadence (.35 s) as the dragon's former own hit test. Tagged enc, so a
 /// repositioning clears only them. Looks and ignition: scripts/hazard_looks. Projectiles stay in hostile_bullets.
 function dragon_enc_hazards(_b,_kind,_c) {
     var g=_b.enc_geometry,col=dragon_hazard_color(_kind),h=undefined;
@@ -137,50 +128,38 @@ function dragon_encounter_bullets(_b,_count,_spacing,_speed,_damage,_parallel=fa
     }
     fg_sfx(_b.boss_cast=="wind" ? "dragon_wind" : "dragon_void");
 }
-function dragon_encounter_step(_b,_dt) {
-    if(global.game_paused || global.game_over || _b.dragon_dying)return;
-    if(_b.hp<=0){dragon_die(_b);return;}
-    if(!variable_instance_exists(_b,"v2_clock"))_b.v2_clock=0;
-    _b.v2_clock+=_dt; // the one clock of this boss: drives every bv2 hazard of the encounter (warning, hit, expiry)
-    _b.dragon_clock+=_dt;_b.dragon_state_age+=_dt;_b.dragon_hit_age+=_dt;
+/// Own clocks of the dragon: animation, hurt reaction, the timers of bite and tail sweep. The flow itself is the one of
+/// every main boss (boss_encounter_flow in scripts/boss_framework_v2, merged 30.11.2026).
+function dragon_encounter_tick(_b,_dt) {
+    _b.dragon_clock+=_dt;_b.dragon_hit_age+=_dt;
     if(!variable_instance_exists(_b,"dragon_melee_cd")){_b.dragon_melee_cd=0;_b.dragon_close_t=0;}
     _b.dragon_melee_cd=max(0,_b.dragon_melee_cd-_dt);
     _b.dragon_close_t=(instance_exists(ObjectPlayer) && point_distance(_b.x,_b.y,ObjectPlayer.x,ObjectPlayer.y)<dragon_melee_config().range) ? _b.dragon_close_t+_dt : 0;
     if(_b.hp<_b.dragon_last_hp)_b.dragon_hit_age=0;_b.dragon_last_hp=_b.hp;
-    // a move of the boss breaks the running attack off: its state must end with its hazards, otherwise the head stays
-    // locked on the old aim with a stretched neck (29.11.2026)
-    if(boss_navigation_step(_b,_dt)){_b.enc_zones=[];_b.dragon_magma=[];bv2_clear_enc(_b);if(_b.boss_state=="windup" || _b.boss_state=="active")dragon_state(_b,"recovery",.4);return;}
-    if(_b.v2_enabled && bc_catchup_step(_b,"dragon",_dt))return; // rare announced dive towards a far-away player
-    _b.boss_timer=max(0,_b.boss_timer-_dt);
-    if(_b.boss_state=="windup") {
-        _b.enc_geometry.elapsed=_b.dragon_state_age;
-        if(telegraph_ready(_b.enc_geometry)) {
-            var overflow=max(0,_b.dragon_state_age-_b.enc_cfg.warning);
-            dragon_state(_b,"active",max(0,_b.enc_cfg.active-overflow));_b.dragon_state_age=overflow;
-            fg_sfx(_b.boss_cast=="beam" || _b.boss_cast=="arc" ? "dragon_fire" : "dragon_charge");
-            if(_b.boss_cast=="beam" || _b.boss_cast=="arc"){var fm=dragon_mouth(_b,true);light_flash(fm.x,fm.y,240,make_color_rgb(255,146,66),.7,.3,.03);} // breath ignites (softer since 27.11.: it washed out the screen)
-            else light_pulse(_b.enc_geometry.x,_b.enc_geometry.y,280,make_color_rgb(255,146,66),1,.3);
-        }
-    } else if(_b.boss_timer<=0) {
-        if(_b.boss_state=="active") { _b.enc_zones=[];_b.dragon_magma=[];dragon_state(_b,"recovery",bc_seq_recovery(_b,bc_recovery(_b,_b.boss_phase>=3 ? .85 : 1.0))); }
-        else if(_b.boss_state=="intro" || _b.boss_state=="transition")dragon_state(_b,"recovery",.8);
-        else {
-            var phase=dragon_phase_for_hp(_b);
-            if(phase!=_b.boss_phase){_b.boss_phase=phase;_b.dragon_cycle=0;dragon_state(_b,"transition",1.2);fg_sfx("boss_phase");}
-            else {
-                if(variable_global_exists("boss_test") && global.boss_test.active && global.boss_test.ability!=-1)boss_v2_force_attack(_b,global.boss_test.ability);
-                else if(!bc_seq_decide(_b,"dragon",dragon_encounter_begin,_dt)) { // learnable sequences (boss_choreo) between regular attacks
-                    if(!dragon_melee_try(_b)){var rotation=boss_v2_dragon_rotation(_b);dragon_encounter_begin(_b,bc_dragon_far_pick(_b,rotation[_b.dragon_cycle mod array_length(rotation)]));_b.dragon_cycle++;}
-                    bc_seq_regular(_b);
-                }
-            }
-        }
-    }
+}
+/// A move of the boss breaks the running attack off: its state must end with its hazards, otherwise the head stays
+/// locked on the old aim with a stretched neck (29.11.2026).
+function dragon_encounter_break(_b) {
+    _b.enc_zones=[];_b.dragon_magma=[];bv2_clear_enc(_b);
+    if(_b.boss_state=="windup" || _b.boss_state=="active")boss_encounter_state(_b,"recovery",.4);
+}
+/// The warning geometry of the running attack runs on the state clock.
+function dragon_encounter_windup(_b) {_b.enc_geometry.elapsed=_b.v2_state_age;}
+/// Ignition of an attack: sound and light.
+function dragon_encounter_release(_b) {
+    fg_sfx(_b.boss_cast=="beam" || _b.boss_cast=="arc" ? "dragon_fire" : "dragon_charge");
+    if(_b.boss_cast=="beam" || _b.boss_cast=="arc"){var fm=dragon_mouth(_b,true);light_flash(fm.x,fm.y,240,make_color_rgb(255,146,66),.7,.3,.03);} // breath ignites (softer since 27.11.: it washed out the screen)
+    else light_pulse(_b.enc_geometry.x,_b.enc_geometry.y,280,make_color_rgb(255,146,66),1,.3);
+}
+/// End of the active time: the attack's own zones go.
+function dragon_encounter_finish(_b) {_b.enc_zones=[];_b.dragon_magma=[];}
+/// Per frame: the logic of the running attack (combo, sweep aim, bullet waves) and the walk between the attacks.
+function dragon_encounter_move(_b,_dt) {
     if(_b.boss_state=="windup" || _b.boss_state=="active") {
         // Hit tests run in bv2_hazards_step (shared hazards from dragon_enc_hazards); here only the attack's own logic.
         var kind=_b.boss_cast,c=_b.enc_cfg,g=_b.enc_geometry;
         if(_b.boss_state=="active") {
-            var age=_b.dragon_state_age;
+            var age=_b.v2_state_age;
             if(is_struct(_b.enc_combo) && !_b.enc_combo_fired) {
                 var original=_b.enc_geometry;_b.enc_geometry=_b.enc_combo;dragon_encounter_bullets(_b,3,24,190,18*_b.v2_scaling.damage);_b.enc_geometry=original;_b.enc_combo_fired=true;
             }
@@ -197,7 +176,6 @@ function dragon_encounter_step(_b,_dt) {
         _b.chase_vx=lengthdir_x(v,dir);_b.chase_vy=lengthdir_y(v,dir);_b.x=clamp(_b.x+_b.chase_vx*_dt,140,room_width-140);_b.y=clamp(_b.y+_b.chase_vy*_dt,310,room_height-24);
         if(abs(pl.x-_b.x)>40)_b.dragon_facing=pl.x<_b.x ? -1 : 1;
     }
-    _b.depth=-_b.y;
 }
 /// Expanding ring of the slam and the vortex at state age _age: the ONE geometry for the hit test (step), the picture
 /// (draw) and the boss suite's oracle. Before the audit of 26.11. the formula existed twice, linked only by a comment.
@@ -209,7 +187,7 @@ function dragon_encounter_draw(_b) {
     if(_b.dragon_dying || !variable_instance_exists(_b,"enc_geometry"))return;
     // Warning and active surfaces of every dragon attack are drawn by bv2_hazards_draw (scripts/hazard_looks) since the
     // merge of 27.11.; here only what belongs to the dragon's body: energy gathering at the mouth and the wind gust.
-    var kind=_b.boss_cast,g=_b.enc_geometry,c=_b.enc_cfg,age=_b.dragon_state_age;
+    var kind=_b.boss_cast,g=_b.enc_geometry,c=_b.enc_cfg,age=_b.v2_state_age;
     if(_b.boss_state=="windup" && (kind=="beam" || kind=="arc" || kind=="sweep")){var m=dragon_mouth(_b,false);dragon_mouth_gather(m.x,m.y,clamp(age/max(.1,c.warning),0,1),g.angle,11);}
     if(_b.boss_state=="active" && kind=="wind")dragon_wind_gust_draw(g,age);
     draw_set_alpha(1);draw_set_color(c_white);
@@ -384,6 +362,6 @@ function dragon_melee_try(_b) {
     if(is_struct(mh)){bv2_cadence(mh,.35,false);mh.enc=true;mh.col=dragon_hazard_color(kind);}
     _b.dragon_melee_cd=m.cooldown;_b.dragon_close_t=0;
     fg_sfx("dragon_charge");
-    dragon_state(_b,"windup",k.warning);
+    boss_encounter_state(_b,"windup",k.warning);_b.v2_warning=k.warning;_b.v2_active=k.active;_b.v2_attack_age=0;
     return true;
 }

@@ -34,7 +34,7 @@ function dragon_parts_pivot_for(_b,_wx,_wy,_local_angle,_open) {
 /// Breath wind-up in local space: the head draws back along the neck (up to 12 px, slightly raised) while fire gathers,
 /// then thrusts forward in the last 18 % of the warning; at release the head locks exactly on the attack origin.
 function dragon_parts_breath_offset(_b,_ta) {
-    var q=clamp(_b.dragon_state_age/max(.1,_b.enc_cfg.warning),0,1),e=min(1,q/.82),pull=q<.82 ? 12*e*e*(3-2*e) : 12*(1-(q-.82)/.18);
+    var q=clamp(_b.v2_state_age/max(.1,_b.enc_cfg.warning),0,1),e=min(1,q/.82),pull=q<.82 ? 12*e*e*(3-2*e) : 12*(1-(q-.82)/.18);
     return [-lengthdir_x(pull,_ta),-lengthdir_y(pull,_ta)-pull*.35];
 }
 function dragon_parts_step(_b,_dt) {
@@ -50,22 +50,22 @@ function dragon_parts_step(_b,_dt) {
     if(attack && (cast=="beam" || cast=="sweep")) {
         // fire breath: the mouth sits on the attack origin, the head points along the (sweeping) beam
         var m=dragon_mouth(_b,true);ta=dragon_parts_local(_b,_b.dragon_angle);
-        open=st=="active" || _b.dragon_state_age>_b.enc_cfg.warning*.45;
+        open=st=="active" || _b.v2_state_age>_b.enc_cfg.warning*.45;
         p=dragon_parts_pivot_for(_b,m.x,m.y,ta,open);tx=p[0];ty=p[1];stiff=14;exact=st=="active";
         if(st=="windup"){var pb=dragon_parts_breath_offset(_b,ta);tx+=pb[0];ty+=pb[1];}
     } else if(attack && cast=="bite" && is_struct(_b.enc_geometry)) {
         var g=_b.enc_geometry;ta=dragon_parts_local(_b,g.angle);
         if(st=="windup") {
             // coil: the head pulls back and down, the jaws open late in the warning
-            tx=dp.sx+s.rest[0]-lengthdir_x(16,ta);ty=dp.sy+s.rest[1]+8;open=_b.dragon_state_age>_b.enc_cfg.warning*.5;stiff=9;
+            tx=dp.sx+s.rest[0]-lengthdir_x(16,ta);ty=dp.sy+s.rest[1]+8;open=_b.v2_state_age>_b.enc_cfg.warning*.5;stiff=9;
         } else {
             // lunge along the telegraphed sector, the jaws close on the spot the player stood on
             var reach=g.radius*.8;if(instance_exists(pl))reach=min(reach,point_distance(g.x,g.y,pl.x,pl.y-10));
-            open=_b.dragon_state_age<_b.enc_cfg.active*.6;
+            open=_b.v2_state_age<_b.enc_cfg.active*.6;
             p=dragon_parts_pivot_for(_b,g.x+lengthdir_x(reach,g.angle),g.y+lengthdir_y(reach,g.angle),ta,open);tx=p[0];ty=p[1];stiff=32;
         }
     } else if(attack && is_struct(_b.enc_geometry) && array_contains(["arc","volley","void"],cast)) {
-        var g=_b.enc_geometry;ta=dragon_parts_local(_b,g.angle);open=st=="active" || _b.dragon_state_age>_b.enc_cfg.warning*.5;
+        var g=_b.enc_geometry;ta=dragon_parts_local(_b,g.angle);open=st=="active" || _b.v2_state_age>_b.enc_cfg.warning*.5;
         p=dragon_parts_pivot_for(_b,g.x,g.y,ta,open);tx=p[0];ty=p[1];stiff=12;
         if(st=="windup" && cast=="arc"){var pb=dragon_parts_breath_offset(_b,ta);tx+=pb[0];ty+=pb[1];}
     } else {

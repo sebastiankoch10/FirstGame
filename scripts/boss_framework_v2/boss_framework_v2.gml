@@ -68,6 +68,8 @@ function boss_v2_init(_b) {
     if(!spell_legacy() && !(variable_global_exists("boss_test") && is_struct(global.boss_test) && global.boss_test.active))
         for(var oi=8;oi>0;oi--){var oj=boss_v2_random(oi+1),ot=_b.v2_order[oi];_b.v2_order[oi]=_b.v2_order[oj];_b.v2_order[oj]=ot;}
     _b.max_hp=d.base_hp*_b.v2_scaling.hp;_b.hp=_b.max_hp;_b.damage=0;_b.v2_clock=0;_b.v2_origin_x=_b.x;_b.v2_origin_y=_b.y;_b.v2_attack_log=[];
+    // state of the one encounter flow (boss_encounter_flow), the same for every kind
+    _b.v2_state_age=0;_b.v2_attack_age=0;_b.v2_cycle=0;_b.v2_warning=1;_b.v2_active=0;_b.v2_move_speed=0;_b.v2_last_x=_b.x;_b.v2_last_y=_b.y;
     if(d.kind!="dragon")bv2_encounter_init(_b);
 }
 function boss_v2_force_attack(_b,_ability) {
@@ -76,7 +78,7 @@ function boss_v2_force_attack(_b,_ability) {
     for(var i=0;i<9;i++)if(defs.abilities[i].id==_ability || defs.abilities[i].key==_ability)idx=i+1;
     if(!boss_v2_has(_b,idx))return false;
     bv2_clear_owner(_b);_b.enc_zones=[];_b.dragon_magma=[];
-    if(_b.dragon_enabled)dragon_attack_begin(_b,defs.abilities[idx-1].key);else bv2_encounter_attack_begin(_b,idx);
+    boss_encounter_begin(_b,idx);
     return true;
 }
 function boss_v2_attack_allowed(_b,_key) {
@@ -89,11 +91,6 @@ function boss_v2_has(_b,_index) {
     if(!variable_instance_exists(_b,"v2_order"))return _index<=_b.v2_unlocked;
     for(var i=0;i<min(9,_b.v2_unlocked);i++)if(_b.v2_order[i]==_index)return true;
     return false;
-}
-function boss_v2_dragon_rotation(_b) {
-    var old=dragon_rotation(_b.boss_phase),out=[];for(var i=0;i<array_length(old);i++)if(boss_v2_attack_allowed(_b,old[i]))array_push(out,old[i]);
-    var def=boss_v2_definition(_b.boss_id);for(var i=0;i<9;i++)if(boss_v2_has(_b,i+1) && !array_contains(out,def.abilities[i].key))array_push(out,def.abilities[i].key);
-    return out;
 }
 function boss_v2_note(_b,_index) {
     if(array_length(_b.v2_attack_log)>=64)array_delete(_b.v2_attack_log,0,1);
@@ -125,8 +122,118 @@ function boss_v2_cleanup(_b) {
     var keep_twin=instance_exists(_b) && variable_instance_exists(_b,"v2_dying") && _b.v2_dying;
     with(ObjectMonster)if((variable_instance_exists(id,"boss_twin") && boss_twin && boss_owner==_b && !keep_twin) || (variable_instance_exists(id,"boss_minion") && boss_minion && boss_owner==_b))instance_destroy();
 }
-function boss_v2_die(_b) {_b.v2_dying=true;_b.v2_state_age=0;_b.boss_state="dying";_b.damage=0;boss_reward_once(_b);}
+/// Death of a main boss (the dragon's since 30.11.2026 too): chest and exactly one orb at the actual death, not when
+/// the animation ends; the body plays its death, then goes.
+function boss_v2_die(_b) {
+    if(_b.v2_dying)return;
+    _b.v2_dying=true;_b.v2_state_age=0;_b.boss_state="dying";_b.damage=0;
+    if(_b.dragon_enabled){_b.dragon_dying=true;_b.dragon_magma=[];} // the model of parts plays its death
+    boss_reward_once(_b);
+}
 function boss_v2_death_step(_b,_dt) {
     if(global.game_paused)return;_b.v2_state_age+=_dt;_b.v2_clock+=_dt;
-    if(_b.v2_state_age>=1.5){if(instance_exists(_b.v2_child))with(_b.v2_child)instance_destroy();with(_b)instance_destroy();}
+    if(_b.dragon_enabled)_b.dragon_clock+=_dt;
+    if(_b.v2_state_age>=(_b.dragon_enabled ? dragon_config().death_time : 1.5)){if(instance_exists(_b.v2_child))with(_b.v2_child)instance_destroy();with(_b)instance_destroy();}
 }
+
+// ---------------- One encounter flow for every main boss (user 30.11.2026) ----------------
+/// The dragon is a boss like the others: one flow runs intro, windup, active, recovery and phase change, navigation,
+/// catch-up, the choice of the next attack and the death of every main boss. The kind adds only its own parts: the
+/// dragon (scripts/dragon_encounter: aim, bite and tail sweep, sequences, waves; scripts/dragon_boss: model of parts),
+/// twins and behemoth (scripts/boss_encounters_v2: formations, links, movement). Until 30.11. the dragon had a flow
+/// of its own (dragon_encounter_step).
+function boss_encounter_step(_b,_dt) {
+    if(_b.hp<=0)boss_v2_die(_b);
+    else if(instance_exists(ObjectPlayer))boss_encounter_flow(_b,_dt);
+    if(_b.dragon_enabled){dragon_face_step(_b);dragon_parts_step(_b,_dt);} // the model of parts follows every state
+}
+function boss_encounter_state(_b,_state,_time) {_b.boss_state=_state;_b.boss_timer=_time;_b.v2_state_age=0;}
+/// Pauses of the flow per kind (the values of the two former flows): settle after the intro or a phase change, length
+/// of the phase change, rest after an attack (before the pressure and sequence rules).
+function boss_encounter_timing(_b) {
+    if(_b.v2_kind=="dragon")return {settle:.8,transition:1.2,rest:_b.boss_phase>=3 ? .85 : 1.0};
+    return {settle:.65,transition:1.1,rest:max(.65,1.05/max(1,_b.v2_scaling.speed))};
+}
+function boss_encounter_flow(_b,_dt) {
+    var dragon=_b.v2_kind=="dragon",was_teleport=_b.teleport_warning>0;
+    _b.v2_clock+=_dt; // the one clock of this boss: drives every bv2 hazard of the encounter (warning, hit, expiry)
+    _b.v2_state_age+=_dt;
+    if(dragon)dragon_encounter_tick(_b,_dt);else bv2_encounter_tick(_b,_dt);
+    if(boss_navigation_step(_b,_dt)){if(dragon)dragon_encounter_break(_b);else bv2_encounter_break(_b,was_teleport);return;}
+    if(bc_catchup_step(_b,_b.v2_kind,_dt)){_b.v2_move_speed=0;return;} // rare announced move towards a far-away player
+    _b.boss_timer=max(0,_b.boss_timer-_dt);
+    if(_b.boss_state=="windup" || _b.boss_state=="active")_b.v2_attack_age+=_dt;
+    if(_b.boss_state=="windup") {
+        if(dragon)dragon_encounter_windup(_b);
+        if(_b.v2_attack_age>=_b.v2_warning) {
+            var overflow=max(0,_b.v2_attack_age-_b.v2_warning);
+            boss_encounter_state(_b,"active",max(0,_b.v2_active-overflow));_b.v2_state_age=overflow;
+            if(dragon)dragon_encounter_release(_b);else bv2_encounter_release(_b);
+        }
+    } else if(_b.boss_timer<=0) {
+        var tm=boss_encounter_timing(_b);
+        if(_b.boss_state=="active"){if(dragon)dragon_encounter_finish(_b);boss_encounter_state(_b,"recovery",bc_seq_recovery(_b,bc_recovery(_b,tm.rest)));}
+        else if(_b.boss_state=="intro" || _b.boss_state=="transition")boss_encounter_state(_b,"recovery",tm.settle);
+        else {
+            var phase=boss_encounter_phase(_b);
+            // a new phase starts its order from the beginning (every kind since 30.11.2026; before only the dragon)
+            if(phase!=_b.boss_phase){_b.boss_phase=phase;_b.v2_cycle=0;boss_encounter_state(_b,"transition",tm.transition);fg_sfx("boss_phase");}
+            else boss_encounter_next(_b,_dt);
+        }
+    }
+    if(dragon)dragon_encounter_move(_b,_dt);else bv2_encounter_move(_b,_dt);
+    _b.v2_move_speed=point_distance(_b.x,_b.y,_b.v2_last_x,_b.v2_last_y)/max(.001,_dt);_b.depth=-_b.y;_b.v2_last_x=_b.x;_b.v2_last_y=_b.y;
+}
+/// Phase by remaining life: the behemoth turns at 70 / 40 / 10 %, the others at 75 / 50 / 25 %.
+function boss_encounter_phase(_b) {
+    var f=_b.hp/max(1,_b.max_hp);
+    if(_b.v2_kind=="behemoth")return f<=.10 ? 4 : (f<=.40 ? 3 : (f<=.70 ? 2 : 1));
+    return f<=.25 ? 4 : (f<=.50 ? 3 : (f<=.75 ? 2 : 1));
+}
+/// Order of the main attacks in the current phase (abilities 1-9, authored per kind and phase), reduced to the unlocked
+/// ones; unlocked abilities the order does not name are appended (the dragon's lists name only a few of them).
+function boss_encounter_rotation(_b) {
+    var seq;
+    switch(_b.v2_kind) {
+        case "dragon": // beam 1, arc 2, stomp 3, meteor 4, slam 5, wind 6, void 7, vortex 8, volley 9
+            switch(_b.boss_phase){case 1:seq=[1,2,3,1];break;case 2:seq=[4,7,5,6,2];break;case 3:seq=[8,9,4,3,1];break;default:seq=[7,1,4,5,3,9,8,6];break;}
+            break;
+        case "twins":
+            switch(_b.boss_phase){case 1:seq=[1,2,3,4,1,5,6,7,8,9];break;case 2:seq=[3,1,4,2,6,5,7,8,9];break;case 3:seq=[4,3,5,6,2,8,7,9,1];break;default:seq=[1,4,3,6,8,5,7,9,2];break;}
+            break;
+        default:
+            switch(_b.boss_phase){case 1:seq=[1,2,3,1,4,5,6,7,8,9];break;case 2:seq=[2,3,1,6,4,5,7,8,9];break;case 3:seq=[3,2,5,4,6,7,8,9,1];break;default:seq=[2,3,6,4,7,8,9,5,1];break;}
+            break;
+    }
+    var out=[];for(var i=0;i<array_length(seq);i++)if(boss_v2_has(_b,seq[i]))array_push(out,seq[i]);
+    for(var i=1;i<=9;i++)if(boss_v2_has(_b,i) && !array_contains(out,i))array_push(out,i);
+    return out;
+}
+/// Index (1-9) of the ability with this key, -1 when the boss has none.
+function boss_v2_key_index(_b,_key) {var d=boss_v2_definition(_b.boss_id);for(var i=0;i<9;i++)if(d.abilities[i].key==_key)return i+1;return -1;}
+/// Start main attack _index (1-9).
+function boss_encounter_begin(_b,_index) {
+    if(_index<1 || _index>9)return;
+    if(_b.v2_kind=="dragon")dragon_encounter_begin(_b,boss_v2_definition(_b.boss_id).abilities[_index-1].key);else bv2_encounter_attack_begin(_b,_index);
+}
+function boss_encounter_begin_key(_b,_key) {boss_encounter_begin(_b,boss_v2_key_index(_b,_key));}
+/// The next attack: a forced one (test mode, review), a learnable sequence (boss_choreo; so far only the dragon has
+/// sequences), the dragon's bite or tail sweep while the player stays close, otherwise the next one of the phase order.
+function boss_encounter_next(_b,_dt) {
+    if(variable_global_exists("boss_test") && is_struct(global.boss_test) && global.boss_test.active && global.boss_test.ability!=-1 && boss_v2_force_attack(_b,global.boss_test.ability))return;
+    var dragon=_b.v2_kind=="dragon";
+    if(bc_seq_decide(_b,_b.v2_kind,boss_encounter_begin_key,_dt))return;
+    if(!(dragon && dragon_melee_try(_b))) {
+        var rotation=boss_encounter_rotation(_b);
+        if(array_length(rotation)>0) {
+            var idx=rotation[_b.v2_cycle mod array_length(rotation)];
+            if(dragon)idx=boss_v2_key_index(_b,bc_dragon_far_pick(_b,boss_v2_definition(_b.boss_id).abilities[idx-1].key)); // reaching attacks while the player keeps away
+            boss_encounter_begin(_b,idx);
+        }
+        _b.v2_cycle++;
+    }
+    bc_seq_regular(_b);
+}
+/// What belongs to the body of the running encounter and is no hazard (bv2_hazards_draw draws every hazard): energy at
+/// the dragon's mouth and its wind gust, the pact line of the twins.
+function boss_encounter_draw(_b) {if(_b.v2_kind=="dragon")dragon_encounter_draw(_b);else bv2_encounter_draw(_b);}

@@ -44,10 +44,8 @@ function bt_catalog_tests() {
             var limit=(minute_index+1)*3,original_scale=json_stringify(b.v2_scaling);bt_check(b.v2_unlocked==limit && b.v2_spawn_seconds==minute*60,def.id+" captures "+string(limit)+" unlocked abilities at spawn");
             global.round_seconds=1800;b.hp=b.max_hp*.05;b.boss_phase=4;b.boss_state="recovery";b.boss_timer=0;boss_step(b,.01);
             bt_check(b.v2_unlocked==limit && json_stringify(b.v2_scaling)==original_scale,def.id+" spawn difficulty stays frozen across time and HP phase");
-            var rotation=b.dragon_enabled ? boss_v2_dragon_rotation(b) : bv2_encounter_rotation(b),valid=true;
-            for(var i=0;i<array_length(rotation);i++) {
-                if(b.dragon_enabled){if(!boss_v2_attack_allowed(b,rotation[i]))valid=false;}else if(rotation[i]>limit)valid=false;
-            }
+            var rotation=boss_encounter_rotation(b),valid=true;
+            for(var i=0;i<array_length(rotation);i++)if(!boss_v2_has(b,rotation[i]))valid=false;
             bt_check(valid && array_length(rotation)>0,def.id+" phase four cannot bypass minute "+string(minute)+" unlocks");
             if(limit<9)bt_check(!boss_v2_force_attack(b,limit+1),def.id+" refuses a locked forced ability");
             array_push(snapshots,{boss:def.id,minute:minute,unlocked:limit,hp:b.max_hp,scaling:b.v2_scaling});
@@ -106,7 +104,7 @@ function bt_twins_tests() {
     var formations=["eight","circle","cross","dive","split","follow"],samples=[];
     for(var i=0;i<6;i++) {
         b.v2_formation=formations[i];b.boss_state="windup";b.boss_timer=100;b.v2_warning=100;b.v2_attack_age=0;b.v2_clock=0;b.v2_formation_age=0;
-        var oldx=b.x,oldy=b.y,ix=child.x,iy=child.y;repeat(60)bv2_encounter_step(b,1/60);
+        var oldx=b.x,oldy=b.y,ix=child.x,iy=child.y;repeat(60)boss_encounter_step(b,1/60);
         var distance=point_distance(oldx,oldy,b.x,b.y)+point_distance(ix,iy,child.x,child.y);bt_check(distance>1 && b.v2_hover>0 && b.v2_other_hover>0,"Coordinated airborne formation "+formations[i]+" actually moves both actors");array_push(samples,{formation:formations[i],combined_distance:distance});
     }
     boss_v2_force_attack(b,4);bt_tick(b,.2);var h=b.v2_moving_lines[0].hazard,fire=bv2_twins_origin(b,false),ice=bv2_twins_origin(b,true);
@@ -188,7 +186,7 @@ function bt_visual_tick(_f) {
     var scenes=[{at:10,id:"twins",ability:1},{at:70,id:"twins",ability:4},{at:130,id:"twins",ability:9},{at:190,id:"behemoth",ability:3},{at:250,id:"behemoth",ability:6},{at:310,id:"behemoth",ability:9},{at:370,id:"storm_warden",ability:1}];
     for(var i=0;i<array_length(scenes);i++)if(_f==scenes[i].at){var scene=scenes[i];global.bt_scene_boss=bt_spawn(scene.id);boss_v2_force_attack(global.bt_scene_boss,scene.ability);}
     if(_f>=10 && _f<430 && instance_exists(global.bt_scene_boss)) {
-        var b=global.bt_scene_boss,warning=b.dragon_enabled ? b.enc_cfg.warning : b.v2_warning;bt_tick(b,warning/30);
+        var b=global.bt_scene_boss,warning=b.v2_warning;bt_tick(b,warning/30);
     }
     if(_f==460){var b=bt_spawn("behemoth");boss_v2_force_attack(b,2);global.bt_perf_boss=b;for(var i=0;i<150;i++){var e=instance_create_layer(ObjectPlayer.x-330+(i mod 15)*46,ObjectPlayer.y-220+(i div 15)*44,"Instances",ObjectMonster);e.hp=100000;e.max_hp=e.hp;e.damage=0;e.base_move_speed=.8;}weather_set("heavy_rain",999);global.bt_perf=[];global.bt_perf_last=get_timer();}
     if(_f>=461 && _f<=541) {

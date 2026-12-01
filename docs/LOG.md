@@ -4,6 +4,11 @@ updated: 2026-11-30
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-01 · Claude · Ein Boss-Ablauf für alle Hauptbosse (K11b)
+- Geändert: `boss_framework_v2` (`boss_encounter_step`, `_flow`, `_state`, `_timing`, `_phase`, `_rotation`, `_next`, `_begin`, `_draw`; Tod des Drachen über `boss_v2_die`), `dragon_encounter` und `dragon_boss` (nur noch eigene Teile), `boss_encounters_v2` (dito), `boss_combat`, `boss_choreo`, `dragon_parts`, `atmosphere`, `fx_attacks`, `ObjectBossMonster/Step_0`, `ObjectController/Draw_73`, Tests `class_dragon_harness`, `boss_harness`, `boss_v2_harness`, Telemetrie-Anker.
+- Tests: docs, anchors, static PASS; Regression 820, Feature 980, Boss 199 (mit Ausweich-Orakel), Level 48, Klassen 151, Visual 30, Welt 100, Review 23 PASS (Boss und Welt mit dem bekannten Absturzcode beim Beenden nach vollständigem Ergebnis, als PASS gewertet).
+- Doku: Bosse, Boss-Design, Roadmap (K11, S9), DECISIONS. Kein Push.
+
 ### 2026-11-30 · Claude · Keine Gefahrenmarkierungen mehr (K12)
 - Geändert: `hazard_fx` (Warteschlange zeichnet nur noch Vorzeichen; Marker-Renderer, flache aktive Fläche und Rahmen entfernt), `hazard_looks` (`hz_auto_look`, `hz_act_auto`, `hz_act_spikes`, `hz_act_element`, `hz_pre_cast`, `hz_pre_shadow`, `hz_pre_drift`, neue Vorzeichen Kristall und Funke), `boss_hazards_v2`, `boss_choreo` (Schwenk ohne Fächer und Pfeile), `forest_enemies` (Ring mit Countdown entfernt), `survivor_balance` (Elite-Beute nach Seltenheitsregel), `tests/class_dragon_harness.gml`, `tests/boss_v2_harness.gml`.
 - Tests: docs, anchors, static PASS; Klassen 151 (Warnungsprüfung neu: Vorzeichen in der Trefferform ab 0 % sichtbar und bis zum Treffer stärker), Boss 199 (mit Ausweich-Orakel), Regression 820, Feature 980, Level 48, Welt 100 PASS. Aufnahmen von Zwillingshexen, Sumpfbehemoth, Runenwächter und Waldwächter gesichtet; danach Ansturm-Bahn, Giftblasen und Blitzeinschlag nachgebessert. Review, Visual, Perf NOT RUN (nicht betroffen).

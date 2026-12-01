@@ -13,7 +13,7 @@ function fx_fire_beams() {
     var b=variable_global_exists("active_boss") ? global.active_boss : noone;
     if(instance_exists(b) && b.dragon_enabled && !b.dragon_dying && b.boss_state=="active" && variable_instance_exists(b,"enc_sweep")) {
         var swept=is_struct(b.enc_sweep);
-        if((b.boss_cast=="beam" && !swept) || b.boss_cast=="sweep"){var g=dragon_attack_geometry(b);array_push(out,{x:g.x,y:g.y,angle:b.dragon_angle,len:g.length,width:g.width,age:b.dragon_state_age,active:b.enc_cfg.active,swept:false});}
+        if((b.boss_cast=="beam" && !swept) || b.boss_cast=="sweep"){var g=dragon_attack_geometry(b);array_push(out,{x:g.x,y:g.y,angle:b.dragon_angle,len:g.length,width:g.width,age:b.v2_state_age,active:b.enc_cfg.active,swept:false});}
     }
     if(variable_global_exists("bv2_hazards"))for(var i=0;i<array_length(global.bv2_hazards);i++) {
         var h=global.bv2_hazards[i],g=h.g;
@@ -36,7 +36,7 @@ function fx_dragon_charge() {
     if(!array_contains(["beam","arc","sweep","void","wind","volley"],b.boss_cast))return undefined;
     // projectile attacks announce themselves the same way (Die Attacke ist die Warnung): energy of their element gathers
     var el=b.boss_cast=="void" ? 4 : (b.boss_cast=="wind" ? 2 : 1);
-    var m=dragon_mouth(b,false);return {x:m.x,y:m.y,p:clamp(b.dragon_state_age/max(.1,b.enc_cfg.warning),0,1),bx:b.x,by:b.y,size:b.visual_height,el:el};
+    var m=dragon_mouth(b,false);return {x:m.x,y:m.y,p:clamp(b.v2_state_age/max(.1,b.enc_cfg.warning),0,1),bx:b.x,by:b.y,size:b.visual_height,el:el};
 }
 /// Active fire surfaces of the dragon (fan, long cones, magma, meteors, fire rings): flames lick up all over the hit
 /// area while it burns (FXP_TOP: over the opaque surface, under every warning). Slow and short-lived, so they stay close

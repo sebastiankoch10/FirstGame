@@ -254,7 +254,7 @@ function bh_sequence_tick(_pl,_b,_dt) {
         var hp_start=[0,.95,.7,.45,.2];_b.hp=_b.max_hp*hp_start[ph];_b.boss_phase=ph;
         if(variable_instance_exists(_b,"bc_catch")){_b.bc_catch=undefined;_b.bc_far_time=0;_b.bc_catch_cd=999;_b.bc_alpha=1;_b.bc_lift=0;}
         bc_seq_init(_b);_b.bc_seq=undefined;_b.bc_seq_done=undefined;_b.bc_seq_log=[];_b.bc_seq_force=c[1];
-        global.boss_test.ability=-1;dragon_state(_b,"recovery",0);
+        global.boss_test.ability=-1;boss_encounter_state(_b,"recovery",0);
         var cen=bh_center(_b);_pl.x=clamp(cen.x+(cen.x>room_width/2 ? -330 : 330),200,room_width-200);_pl.y=clamp(cen.y+60,250,room_height-200);
         var def=bc_seq_available(_b,"dragon",ph)[c[1]];
         global.bh_rec=bh_new_rec("sequence","dragon sequence P"+string(ph)+" "+def.name);global.bh_rec.expect=def.steps;global.bh_rec.activations=0;global.bh_rec.phase=ph;global.bh_rec.log0=array_length(_b.v2_attack_log);
@@ -285,7 +285,7 @@ function bh_sequence_tick(_pl,_b,_dt) {
         return;
     }
     if(global.bh_stage==8) { // natural run: sequences complement the dynamic selection instead of replacing it
-        if(global.bh_frame==1){bv2_clear_owner(_b);_b.hp=_b.max_hp*.45;_b.boss_phase=3;bc_seq_init(_b);_b.bc_seq_force=-1;_b.bc_seq=undefined;_b.bc_seq_log=[];_b.bc_seq_count=0;global.bh_rec=bh_new_rec("natural","dragon natural P3");global.bh_rec.log0=array_length(_b.v2_attack_log);dragon_state(_b,"recovery",0);}
+        if(global.bh_frame==1){bv2_clear_owner(_b);_b.hp=_b.max_hp*.45;_b.boss_phase=3;bc_seq_init(_b);_b.bc_seq_force=-1;_b.bc_seq=undefined;_b.bc_seq_log=[];_b.bc_seq_count=0;global.bh_rec=bh_new_rec("natural","dragon natural P3");global.bh_rec.log0=array_length(_b.v2_attack_log);boss_encounter_state(_b,"recovery",0);}
         _b.hp=max(_b.hp,_b.max_hp*.3);
         global.bh_case_frame=global.bh_frame;bh_oracle_tick(_pl,global.bh_rec,_dt);
         if(global.bh_frame>=60*40) {

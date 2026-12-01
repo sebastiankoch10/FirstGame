@@ -223,7 +223,7 @@ function bc_catchup_run(_b,_kind,_dt) {
         _b.x=lerp(c.x0,c.tx,e);_b.y=lerp(c.y0,c.ty,e);_b.bc_lift=sin(pi*p)*230;
         _b.dragon_facing=c.tx<c.x0 ? -1 : 1;
         if(p>=1 && c.stage==0){c.stage=1;_b.bc_lift=0;light_pulse(c.tx,c.ty,360,make_color_rgb(255,150,70),1.1,.4);spell_vfx_burst(c.tx,c.ty-10,160,5);spell_vfx_burst(c.tx,c.ty-10,120,1);fg_sfx("dragon_slam");}
-        if(c.age>=c.warning+.45){_b.bc_catch=undefined;_b.bc_lift=0;dragon_state(_b,"recovery",.9);}
+        if(c.age>=c.warning+.45){_b.bc_catch=undefined;_b.bc_lift=0;boss_encounter_state(_b,"recovery",.9);}
         return true;
     }
     if(_kind=="behemoth") {
@@ -231,7 +231,7 @@ function bc_catchup_run(_b,_kind,_dt) {
         if(c.age<.8)_b.bc_alpha=1-c.age/.8;
         else if(c.stage==0){c.stage=1;_b.x=c.tx;_b.y=c.ty;_b.bc_alpha=0;}
         if(p>=1){if(c.stage<2){c.stage=2;light_pulse(c.tx,c.ty-40,380,make_color_rgb(150,230,70),1,.4);spell_vfx_burst(c.tx,c.ty-10,170,6);spell_vfx_burst(c.tx,c.ty-10,140,5);fg_sfx("swamp_8");}_b.bc_alpha=clamp((c.age-c.warning)/.5,0,1);}
-        if(c.age>=c.warning+.55){_b.bc_catch=undefined;_b.bc_alpha=1;bv2_encounter_state(_b,"recovery",.8);}
+        if(c.age>=c.warning+.55){_b.bc_catch=undefined;_b.bc_alpha=1;boss_encounter_state(_b,"recovery",.8);}
         return true;
     }
     // twins: dissolve into fire/ice vortices, re-form at the announced flank points (never on the player)
@@ -241,7 +241,7 @@ function bc_catchup_run(_b,_kind,_dt) {
         _b.v2_center_x=c.tx;_b.v2_center_y=c.ty-10;_b.v2_formation="split";_b.v2_formation_age=0;_b.bc_alpha=0;
     }
     if(p>=1){if(c.stage<2){c.stage=2;spell_vfx_burst(c.fx,c.fy-60,90,1);spell_vfx_burst(c.ix,c.iy-60,90,2);}_b.bc_alpha=clamp((c.age-c.warning)/.35,0,1);}
-    if(c.age>=c.warning+.4){_b.bc_catch=undefined;_b.bc_alpha=1;bv2_encounter_state(_b,"recovery",.7);}
+    if(c.age>=c.warning+.4){_b.bc_catch=undefined;_b.bc_alpha=1;boss_encounter_state(_b,"recovery",.7);}
     return true;
 }
 

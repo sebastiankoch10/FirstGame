@@ -35,31 +35,6 @@ function bv2_attack_profile(_kind,_index) {
     var data=_kind=="twins" ? twins : swamp;
     return data[clamp(floor(_index),1,9)-1];
 }
-function bv2_encounter_phase(_b) {
-    var fraction=_b.hp/max(1,_b.max_hp);
-    if(_b.v2_kind=="behemoth")return fraction<=.10 ? 4 : (fraction<=.40 ? 3 : (fraction<=.70 ? 2 : 1));
-    return fraction<=.25 ? 4 : (fraction<=.50 ? 3 : (fraction<=.75 ? 2 : 1));
-}
-function bv2_encounter_rotation(_b) {
-    var sequence;
-    if(_b.v2_kind=="twins") {
-        switch(_b.boss_phase) {
-            case 1:sequence=[1,2,3,4,1,5,6,7,8,9];break;
-            case 2:sequence=[3,1,4,2,6,5,7,8,9];break;
-            case 3:sequence=[4,3,5,6,2,8,7,9,1];break;
-            default:sequence=[1,4,3,6,8,5,7,9,2];break;
-        }
-    } else {
-        switch(_b.boss_phase) {
-            case 1:sequence=[1,2,3,1,4,5,6,7,8,9];break;
-            case 2:sequence=[2,3,1,6,4,5,7,8,9];break;
-            case 3:sequence=[3,2,5,4,6,7,8,9,1];break;
-            default:sequence=[2,3,6,4,7,8,9,5,1];break;
-        }
-    }
-    var out=[];for(var i=0;i<array_length(sequence);i++)if(boss_v2_has(_b,sequence[i]))array_push(out,sequence[i]);
-    return out;
-}
 function bv2_encounter_init(_b) {
     var pl=ObjectPlayer;
     // The Sumpfbehemoth is the Mireheart (toad-like figure of Codex, 29.11.2026), about 250 px tall; body and contact
@@ -68,14 +43,13 @@ function bv2_encounter_init(_b) {
     _b.body_radius=_b.v2_kind=="twins" ? 35 : 96;_b.contact_radius=_b.v2_kind=="twins" ? 25 : 74;
     _b.mask_index=boss_body_mask(_b.body_radius,_b.visual_height);
     if(_b.v2_kind=="twins" && !instance_exists(_b.v2_child))boss_twin_create(_b);
-    _b.v2_clock=0;_b.v2_attack_age=0;_b.v2_cycle=0;_b.v2_attack=0;_b.v2_launched=false;
+    _b.v2_clock=0;_b.v2_attack_age=0;_b.v2_cycle=0;_b.v2_attack=0;
     _b.v2_center_x=pl.x;_b.v2_center_y=pl.y-10;_b.v2_origin_x=_b.x;_b.v2_origin_y=_b.y;
     _b.v2_formation="eight";_b.v2_formation_age=0;_b.v2_hover=60;_b.v2_other_hover=80;_b.v2_spin_a0=0;_b.v2_spin_speed=40;bc_catchup_init(_b);
     _b.v2_facing=pl.x<_b.x ? -1 : 1;_b.v2_other_facing=1;_b.v2_turn_time=0;_b.v2_other_turn_time=0;_b.v2_moving_lines=[];_b.v2_spiral_fields=[];
     _b.v2_chase_x=pl.x;_b.v2_chase_y=pl.y;_b.v2_last_x=_b.x;_b.v2_last_y=_b.y;_b.v2_move_speed=0;
     _b.boss_state="intro";_b.boss_timer=1.7;_b.v2_state_age=0;_b.v2_profile=bv2_attack_profile(_b.v2_kind,1);
 }
-function bv2_encounter_state(_b,_state,_time) {_b.boss_state=_state;_b.boss_timer=_time;_b.v2_state_age=0;}
 function bv2_encounter_twins_positions(_b,_dt) {
     if(!instance_exists(_b.v2_child))return;
     var pl=ObjectPlayer,ice=_b.v2_child,cx=_b.v2_center_x,cy=_b.v2_center_y,t=_b.v2_clock*.65,fx=cx-200,fy=cy,ix=cx+200,iy=cy;
@@ -139,9 +113,9 @@ function bv2_facing_angle(_b,_ice=false) {
 function bv2_encounter_attack_begin(_b,_index) {
     if(!instance_exists(ObjectPlayer) || _b.hp<=0 || !boss_v2_has(_b,_index))return false;
     var pl=ObjectPlayer,p=bv2_attack_profile(_b.v2_kind,_index),speed_factor=max(1,_b.v2_scaling.speed),warning=max(.5,p.warning/speed_factor);
-    _b.v2_attack=_index;_b.v2_profile=p;_b.v2_warning=warning;_b.v2_attack_age=0;_b.v2_launched=false;_b.v2_moving_lines=[];_b.v2_spiral_fields=[];_b.v2_formation_age=0;
+    _b.v2_attack=_index;_b.v2_profile=p;_b.v2_warning=warning;_b.v2_active=p.active;_b.v2_attack_age=0;_b.v2_moving_lines=[];_b.v2_spiral_fields=[];_b.v2_formation_age=0;
     _b.v2_target_x=pl.x;_b.v2_target_y=pl.y-10;_b.v2_angle=point_direction(_b.x,_b.y-120,pl.x,pl.y-10);_b.v2_formation=p.formation;
-    bv2_encounter_state(_b,"windup",warning);
+    boss_encounter_state(_b,"windup",warning);
     boss_v2_note(_b,_index);
     var damage=p.damage*_b.v2_scaling.damage,phase=_b.boss_phase,cx=_b.v2_center_x,cy=_b.v2_center_y,h;
     if(_b.v2_kind=="twins") {
@@ -346,35 +320,16 @@ function bv2_encounter_update_links(_b) {
         rec.hazard.g.x=_b.v2_center_x+lengthdir_x(135,a);rec.hazard.g.y=_b.v2_center_y+lengthdir_y(65,a);
     }
 }
-function bv2_encounter_step(_b,_dt) {
-    if(global.game_paused || global.game_over || !instance_exists(ObjectPlayer) || _b.hp<=0)return;
-    _b.v2_clock+=_dt;_b.v2_state_age+=_dt;_b.v2_formation_age+=_dt;_b.v2_turn_time=max(0,_b.v2_turn_time-_dt);_b.v2_other_turn_time=max(0,_b.v2_other_turn_time-_dt);
-    var was_teleport=_b.teleport_warning>0;
-    if(boss_navigation_step(_b,_dt)) {
-        bv2_clear_owner(_b);_b.v2_moving_lines=[];_b.v2_spiral_fields=[];
-        if(was_teleport && _b.teleport_warning<=0){_b.v2_center_x=ObjectPlayer.x;_b.v2_center_y=ObjectPlayer.y-10;_b.v2_origin_x=_b.x;_b.v2_origin_y=_b.y;_b.v2_formation="split";if(instance_exists(_b.v2_child)){_b.v2_child.x=clamp(_b.x+180,90,room_width-90);_b.v2_child.y=_b.y;}}
-        return;
-    }
-    if(bc_catchup_step(_b,_b.v2_kind=="twins" ? "twins" : "behemoth",_dt)){_b.v2_move_speed=0;return;} // rare announced repositioning
-    _b.boss_timer=max(0,_b.boss_timer-_dt);
-    if(_b.boss_state=="windup" || _b.boss_state=="active")_b.v2_attack_age+=_dt;
-    if(_b.boss_state=="windup" && _b.v2_attack_age>=_b.v2_warning) {
-        var overflow=max(0,_b.v2_attack_age-_b.v2_warning);
-        bv2_encounter_state(_b,"active",max(0,_b.v2_profile.active-overflow));
-        if(!_b.v2_launched){_b.v2_launched=true;bv2_encounter_release(_b);}
-    } else if(_b.boss_timer<=0) {
-        if(_b.boss_state=="active")bv2_encounter_state(_b,"recovery",bc_recovery(_b,max(.65,1.05/max(1,_b.v2_scaling.speed))));
-        else if(_b.boss_state=="intro" || _b.boss_state=="transition")bv2_encounter_state(_b,"recovery",.65);
-        else {
-            var phase=bv2_encounter_phase(_b);
-            if(phase!=_b.boss_phase){_b.boss_phase=phase;bv2_encounter_state(_b,"transition",1.1);fg_sfx("boss_phase");}
-            else {
-                var forced=false;
-                if(variable_global_exists("boss_test") && is_struct(global.boss_test) && global.boss_test.active && global.boss_test.ability!=-1)forced=boss_v2_force_attack(_b,global.boss_test.ability);
-                if(!forced){var rotation=bv2_encounter_rotation(_b);bv2_encounter_attack_begin(_b,rotation[_b.v2_cycle mod array_length(rotation)]);_b.v2_cycle++;}
-            }
-        }
-    }
+/// Own clocks of twins and behemoth (formation, turning). The flow is the one of every main boss (boss_encounter_flow
+/// in scripts/boss_framework_v2, merged with the dragon's 30.11.2026).
+function bv2_encounter_tick(_b,_dt) {_b.v2_formation_age+=_dt;_b.v2_turn_time=max(0,_b.v2_turn_time-_dt);_b.v2_other_turn_time=max(0,_b.v2_other_turn_time-_dt);}
+/// A move of the boss (navigation) breaks the attack off: its hazards go; after a teleport the twins regroup at the player.
+function bv2_encounter_break(_b,_was_teleport) {
+    bv2_clear_owner(_b);_b.v2_moving_lines=[];_b.v2_spiral_fields=[];
+    if(_was_teleport && _b.teleport_warning<=0){_b.v2_center_x=ObjectPlayer.x;_b.v2_center_y=ObjectPlayer.y-10;_b.v2_origin_x=_b.x;_b.v2_origin_y=_b.y;_b.v2_formation="split";if(instance_exists(_b.v2_child)){_b.v2_child.x=clamp(_b.x+180,90,room_width-90);_b.v2_child.y=_b.y;}}
+}
+/// Movement between and during the attacks: the twins' formation around the player, the behemoth's slow approach.
+function bv2_encounter_move(_b,_dt) {
     if(_b.v2_kind=="twins") {
         if(_b.boss_state=="recovery" || _b.boss_state=="intro") {
             var blend=1-exp(-(.7+bc_config().far_follow_twins*bc_pressure(_b))*_dt);_b.v2_center_x=lerp(_b.v2_center_x,ObjectPlayer.x,blend);_b.v2_center_y=lerp(_b.v2_center_y,ObjectPlayer.y-10,blend);
@@ -386,7 +341,6 @@ function bv2_encounter_step(_b,_dt) {
         _b.x=clamp(_b.x+lengthdir_x(move_amount,dir),150,room_width-150);_b.y=clamp(_b.y+lengthdir_y(move_amount,dir),350,room_height-30);
         var face=pl.x<_b.x ? -1 : 1;if(face!=_b.v2_facing)_b.v2_turn_time=.24;_b.v2_facing=face;
     }
-    _b.v2_move_speed=point_distance(_b.x,_b.y,_b.v2_last_x,_b.v2_last_y)/max(.001,_dt);_b.depth=-_b.y;_b.v2_last_x=_b.x;_b.v2_last_y=_b.y;
 }
 /// Action of the body and its progress: frame 0..3 (a one-shot spreads it over the frames of the action, a loop
 /// counts on). Sprites spr_boss_<fire|ice|mireheart>_<action>_<direction> (tests/tools/bosses/import_boss_models.py).
