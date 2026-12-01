@@ -29,8 +29,8 @@ Rang 2 unter [[Leitbild]]. Technik: [[Talente]], [[Ausrüstung]], [[Zauber & Pas
   - Bosse unabhängig vom Build in Sekunden sterben (Auftrag 23.11.).
 - **Fortschritt zwischen Runs (Nutzerentscheidung 25.11.: „beides“):**
   - Runs bleiben 30 Minuten.
-  - Talentränge und Talentpunkte bleiben **je Klasse** zwischen den Runs erhalten.
-  - **[R]** im Charakterbildschirm setzt alle Talente der Klasse zurück und erstattet die Punkte.
+  - Talentränge bleiben **je Klasse** zwischen den Runs erhalten. Die Talentpunkte kommen seit 30.11. aus der Erfahrung des Spielstands und gelten für alle Klassen (Abschnitt „Gesamtplan“; vorher Punkte je Klasse aus den Läufen).
+  - **[R]** im Talentbildschirm des Titelmenüs setzt alle Talente der Klasse zurück und erstattet die Punkte (vorher im Charakterbildschirm des Laufs; dort ist der Baum seit 30.11. nur eine Übersicht).
   - Gilt nur im echten Spiel; umbenannte Test- und Simulationsbuilds bleiben pro Run, damit Tests und Bot-Statistiken reproduzierbar sind.
   - **Kampagne (Nutzerentscheidung 30.11.2026, umgesetzt am selben Tag):** Auch die Ausrüstung bleibt dauerhaft, je Spielstand und Klasse ([[Ausrüstung]]). Fähigkeiten werden weiter in jedem Lauf neu gewählt (Lesart des Agenten: Der Nutzer nennt als Mitgenommenes nur Talentpunkte und Ausrüstung).
   - **Talentbaum für drei Akte (30.11., erste Fassung umgesetzt, [[Talente]]):** Der Baum wächst mit den Akten. Kleine Knoten werden wie gewohnt weitergeführt; die großen Knoten mit den Auto-Hit-Stufen sind die großen Stärkesprünge. Der Agent legt dafür zunächst allgemeine Platzhalter-Knoten an, die endgültigen entwirft der Nutzer. Präzisiert am Abend: deutlich größer, nie ganz skillbar; die Größe folgt aus den Punkten über neun Level (Abschnitt „Gesamtplan“).
@@ -91,7 +91,7 @@ Antworten auf die Fragen zum Gesamtplan ([[Roadmap & Vertical Slice]], „Offene
 1. **Entschieden (Nutzer 30.11.):** Talente nur im Titelmenü; der Reiter Talente im Lauf ist eine Übersicht ohne Skillen.
 2. **Entschieden (Nutzer 30.11.):** Kein Widerspruch: Große Knoten bringen weiter neue Auto-Hit-Stufen; die Auto-Hits machen trotzdem nur 30–40 % des Schadens.
 3. Entschieden: Auto-Hits laufen im Sprung nicht mehr weiter ([[Kampf & Begegnungen]] 2, [[Klassen]] 2).
-4. Entschieden: Die Seltenheiten heißen wie oben; heute fallen Gegenstände ab Minute 0 häufig (normale Gegner 0,3 %), das wird seltener.
+4. Entschieden: Die Seltenheiten heißen wie oben; ~~heute fallen Gegenstände ab Minute 0 häufig (normale Gegner 0,3 %), das wird seltener.~~ Umgesetzt 30.11.: normale Gegner 0,06 %, Seltenheit nach Level (Abschnitt „Ausrüstung“).
 
 ## Elementarsystem, Talentknoten und Fähigkeiten (Nutzerauftrag 28.11.2026)
 
@@ -151,7 +151,7 @@ Alle Teile hängen zusammen: Gegner zerfallen zu Elementarpartikeln → Partikel
 
 **Vorschläge des Agenten (begründet, bis zur Bestätigung durch den Nutzer nicht „beschlossen“)**
 - **Erste Auswahl für den Prototyp:** Feuer, Eis und Blitz mit vollständigen Elementarversionen (das Beispiel des Nutzers für Akt 1; zu allen dreien gibt es schon Mechaniken und Effekte: Brennen, Verlangsamen, Ketten). Wind, Erde, Licht und Dunkelheit sind als Daten mit Farbe und Partikeloptik angelegt, aber ohne Versionen.
-- **Gewichtung je Level:** Wald Feuer und Blitz häufig, Eis selten; Sumpf Blitz und Eis; Aschenfrost Eis und Feuer. Ein Gegner hinterlässt genau einen Partikel in einem Element (ruhiges Bild, keine bunte Streuung).
+- ~~**Gewichtung je Level:** Wald Feuer und Blitz häufig, Eis selten; Sumpf Blitz und Eis; Aschenfrost Eis und Feuer.~~ Ersetzt am 30.11. durch die Elemente der Kampagne (je Akt drei, je Level höchstens zwei; [[Elemente]]). Ein Gegner hinterlässt genau einen Partikel in einem Element (ruhiges Bild, keine bunte Streuung).
 - **Ein großer Knoten je Klasse zuerst** („Elementarkern“ der Startwaffe), erreichbar über den Klassenbaum; die bestehenden Knoten bleiben vorerst als kleine Knoten bzw. Altbestand.
 - **Dash oder Kurzteleport statt Rolle** als große Bewegungs-Spezialisierung: optionale Idee des Nutzers, technisch und optisch zu prüfen.
 
@@ -193,7 +193,7 @@ Große Knoten: Klingenfolge / Klingensturm, Sternenfolge / Sternensturm, Pfeilfo
 - Der Waldläufer feuert in der neuen Folge öfter Salven als in der alten Zwölferfolge; die Schleife 4-5-6 ist bei allen Klassen deutlich stärker als die Folge 1–3.
 - Samurai: Grundwerte der Schwertklasse, Reichweite 136 statt 116, Kette Schnitt 0,5 / Stich 0,7 / Fächer 0,8.
 - Ring: Wertepool Krit, Angriffstempo, Abklingzeit, Elementarbonus, Power, Bewegungstempo.
-- Fundorte und Ziele: Werte vom Vormittag (2 Truhen, 1 Ruine, 1 Elitewächter, 2 Ziele mit je 1 Talentpunkt).
+- Fundorte und Ziele: Werte vom Vormittag (2 Truhen, 1 Ruine, 1 Elitewächter, 2 Ziele mit je ~~1 Talentpunkt~~ 600 Erfahrung des Spielstands; geändert am 30.11., weil Talente nur noch im Titelmenü verteilt werden).
 
 **IMPLEMENTED (29.11., Ist in [[Talente]], [[Klassen & Startwaffen]], [[Ausrüstung]], [[Weltkarte & Laufziele]], [[UI, HUD & Menüs]])**
 - Alles oben Genannte. Die Vorschau großer Knoten ist im Spiel gezeichnet (kein Video). Fundorte und Ziele laufen in normalen Runs und im Testmodus „Run ab Minute X“, nicht in Review-Szenarien, isolierten Bosstests und Testkopien.
@@ -281,18 +281,18 @@ Maßgeblich ist `talent_definitions()` in `scripts/talents/talents.gml` (Stand 2
 
 ### Ausrüstung (`scripts/equipment/equipment.gml`)
 
-- **Start:** Jeder Run beginnt ohne Ausrüstung (Ist; Soll seit 30.11.: Ausrüstung bleibt im Spielstand, Abschnitt „Gesamtplan“).
-- **Slots:** Waffe, Kopf, Brust, Hände, Füße, Talisman.
-- **Seltenheit:**
+- **Start:** Die Ausrüstung bleibt seit 30.11. je Spielstand und Klasse (vorher begann jeder Run ohne).
+- **Slots (seit 29.11. sieben):** Waffe, Kopf, Brust, Hände, Füße, Talisman, Ring.
+- **Seltenheit (seit 30.11., erste ungetestete Werte):**
 
-  | Seltenheit | Werte | Faktor |
-  |---|---|---|
-  | Gewöhnlich | 1 | ×1,00 |
-  | Magisch | 2 | ×1,10 |
-  | Selten | 3 | ×1,22 |
-  | Episch | 4 | ×1,38 |
+  | Seltenheit | Farbe | Werte | Faktor |
+  |---|---|---|---|
+  | Gewöhnlich | weiß | 1 | ×1,00 |
+  | Magisch | blau | 2 | ×1,25 |
+  | Selten | gelb | 3 | ×1,6 |
+  | Legendär | orange | 4 | ×2,1 |
 
-  Soll seit 30.11.: Weiß, Blau, Gelb, Legendär wie in Path of Exile, viel seltener und stärker, höhere Seltenheit erst in späteren Leveln (Abschnitt „Gesamtplan“).
+  Dazu ein Faktor 2,2 auf jeden Wert (weniger Funde, die man spürt). ~~Gewöhnlich, Magisch, Selten, Episch mit ×1,00 / 1,10 / 1,22 / 1,38~~ (bis 30.11.).
 
 - **Werte je Slot:** Der erste ist fest.
   - Waffe: Waffenschaden %, Krit, Tempo, Power
@@ -301,11 +301,12 @@ Maßgeblich ist `talent_definitions()` in `scripts/talents/talents.gml` (Stand 2
   - Hände: Rüstung, Tempo, Krit, Power
   - Füße: Rüstung, Bewegung, Ausweich-Abklingzeit, Sammelradius
   - Talisman: Regeneration, Power, Fläche, Elementarbonus, Sammelradius, Leben
-- **Gegenstandsstufe:** 1 + Spielminute / 2,5. Wert = (Basis + Stufe × Zuwachs) × Seltenheit × Zufall (0,88–1,12) aus einem eigenen deterministischen RNG.
+- **Gegenstandsstufe:** 1 + 4 je Kampagnen-Level + 1 je 7,5 Spielminuten (seit 30.11.; vorher 1 + Spielminute / 2,5). Wert = (Basis + Stufe × Zuwachs) × Seltenheit × Zufall (0,88–1,12) aus einem eigenen deterministischen RNG.
 - **Quellen:**
-  - Hauptboss: 2 Gegenstände, einer mindestens selten (30 % episch)
-  - Miniboss: 1 Gegenstand, mindestens magisch
-  - normale Gegner: 0,3 % (75 % gewöhnlich, 20 % magisch, 5 % selten)
+  - Seit 30.11.: jeder Boss genau ein Gegenstand; Minibosse würfeln die Seltenheit, als wäre das Level eins höher, Hauptbosse zwei. Der Endboss eines Levels lässt zusätzlich eine Waffe der Klasse fallen, mindestens blau.
+  - Elitegegner 10 % mit einem Level Glück, normale Gegner 0,06 %.
+  - Die Seltenheit folgt den Gewichten des Levels: Level 1 nur weiß, Gelb ab Level 3, Legendär ab Level 5 (`equipment_config`, [[Ausrüstung]]).
+  - ~~Hauptboss 2 Gegenstände, einer mindestens selten; Miniboss 1, mindestens magisch; normale Gegner 0,3 %~~ (bis 30.11.).
 - **Aufnahme:**
   - Man läuft darüber (34 px). Ein leerer Slot wird angelegt. Ist der Fund **klar besser** als das Angelegte (höhere Seltenheit oder mindestens 20 % höhere Wertsumme), wird er direkt angelegt und das alte Teil kommt in den Rucksack. Ein gewöhnliches altes Teil wird bei vollem Rucksack verworfen. Alles andere geht in den Rucksack (8 Plätze). Ist der voll, bleibt der Gegenstand liegen und es erscheint ein Hinweis.
   - **Inventarbedienung (Soll, Auftrag 26.11., umgesetzt in `scripts/equipment_ui`):**
@@ -355,4 +356,4 @@ Maßgeblich ist `talent_definitions()` in `scripts/talents/talents.gml` (Stand 2
 2. **Respec:** umgesetzt (Taste R, volle Erstattung).
 3. **Zahlenwerte von Talenten und Gegenständen:** Sie brauchen menschliche Spieltests und gezielte Simulationen.
 4. **Ausrüstungsoptik am Charakter:** seit 24.11. umgesetzt (prozedural abgeleitet). Offen sind die künstlerische Feinabnahme und handgezeichnete Varianten.
-5. **Weitere Talentquellen:** Ob es zusätzliche Quellen geben soll, etwa Truhen, ist offen.
+5. **Weitere Talentquellen:** Stand 30.11.: Die einzige Quelle ist die Erfahrung des Spielstands; Laufziele geben Erfahrung statt Punkten. Ob weitere Quellen kommen (etwa Truhen), ist offen.

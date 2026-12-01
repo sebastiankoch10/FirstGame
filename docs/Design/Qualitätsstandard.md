@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, qualitaet, abnahme, qa]
-updated: 2026-11-27
+updated: 2026-11-30
 status: verbindlich (Abnahme aller neuen und überarbeiteten Inhalte)
 ---
 # Qualitätsstandard und Abnahme
@@ -103,7 +103,7 @@ Rang 2 unter [[Leitbild]]. Gilt für Entwickler-Agenten (Claude, Codex) und die 
 | Werkzeug | Stand |
 |---|---|
 | Kontaktbögen der Figuren (8 Richtungen × 11 Zustände × 5 Sets) und Weltaufnahme | Ist: Suite `visual` |
-| Warnflächen-Rendering bei 0/25/50/75/100 %, Synchronität bei 30/60/144 Hz | Ist: Suiten `classes`, `boss` |
+| Vorzeichen-Rendering bei 0/25/50/75/100 % (seit 30.11. statt Warnflächen), Synchronität bei 30/60/144 Hz | Ist: Suiten `classes`, `boss` |
 | Max-Range-, Kiting- und Erreichbarkeits-Orakel | Ist: Suite `boss` |
 | **Vorschlag (Roadmap):** `tests/tools/assets/art_lint.py` | prüft Pixeldichte, Kantenalpha, Ursprungsstabilität und Proportionen je Richtung direkt an den Sprite-Ressourcen |
 | **Vorschlag:** Aufnahme der App-Surface im Harness | Pixellauf-Analyse Q1 (Verfahren vom 25.11., siehe [[Visuelles Leitbild & Animation]] 4.1) |

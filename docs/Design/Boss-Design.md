@@ -337,7 +337,7 @@ Bossidentitäten respektieren:
 
 ## Umsetzungsstand (24.11.2026)
 
-**Technik:** `scripts/boss_choreo/boss_choreo.gml`. Alle Musterteile sind normale Gefahren aus Boss System 2.0. Warnung, Countdown-Zeiger, Aufleuchten und Treffer laufen über dieselbe Uhr des Besitzers (`v2_clock`), sodass Anzeige und Hitbox nicht auseinanderlaufen können. Der Drache treibt jetzt ebenfalls eine `v2_clock`. Der Schaden der Muster ist immer der bestehende Schaden der jeweiligen Fähigkeit. Es gibt keine neuen HP- oder Schadenswerte.
+**Technik:** `scripts/boss_choreo/boss_choreo.gml`. Alle Musterteile sind normale Gefahren aus Boss System 2.0. Vorzeichen (bis 30.11.: Warnung mit Countdown-Zeiger), Aufleuchten und Treffer laufen über dieselbe Uhr des Besitzers (`v2_clock`), sodass Anzeige und Hitbox nicht auseinanderlaufen können. Der Drache treibt jetzt ebenfalls eine `v2_clock`. Der Schaden der Muster ist immer der bestehende Schaden der jeweiligen Fähigkeit. Es gibt keine neuen HP- oder Schadenswerte.
 
 **Musterbibliothek:**
 - Schachbrett und invertiertes Schachbrett (5×5 Felder à 118 px)
@@ -346,7 +346,7 @@ Bossidentitäten respektieren:
 - Innen/außen
 - Explosionskette
 - sich schließender Giftring
-- Schwenkstrahl mit 2.600 px Länge: Der ganze Fächer wird angekündigt, mit Startkante, Richtungspfeilen und Countdown-Zeiger.
+- Schwenkstrahl mit 2.600 px Länge: ~~Der ganze Fächer wird angekündigt, mit Startkante, Richtungspfeilen und Countdown-Zeiger.~~ Seit 30.11. ohne Marker: Die Startbahn füllt sich mit dem Element der Attacke, Glut treibt in Schwenkrichtung über den Fächer (B2).
 
 **Eskalation über die Spielzeit:** Die komplexen Varianten der früh freigeschalteten Fähigkeiten 1–3 erscheinen erst bei Bossen ab Minute 10, also ab 6 Fähigkeiten. Das betrifft Drachen-Schachbrett, -Kegel und Strahl plus Meteore, die Hexen-Acht mit Strahl und das Hexen-Schachbrett sowie Säurestreifen und Wurzellinie des Behemoth. Der erste Hauptboss in Minute 5 zeigt nur den Schwenkstrahl und die ursprünglichen Fähigkeiten. So steht es in Abschnitt H: „Früh freigeschaltete Fähigkeiten dürfen später komplexere Varianten bekommen.“ Anlass war die Boss-Simulation vom 24.11.: Gegen den Drachen in Minute 5 gewannen die Bots 0 von 12 Kämpfen, bei Codex waren es 12 von 24. Ursache war vor allem das Schachbrett.
 

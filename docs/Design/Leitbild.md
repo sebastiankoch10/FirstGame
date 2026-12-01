@@ -47,7 +47,7 @@ Das langfristige Ziel (Auftrag 25.11.):
 
 - **Entschieden (Nutzer, 25.11.): beides.**
   - Das Run-Format bleibt (30 Minuten, automatische Angriffe).
-  - **Dazu kommt Fortschritt zwischen den Runs:** Talente und Talentpunkte bleiben je Klasse erhalten, ein Zurücksetzen ist jederzeit möglich. Details: [[Progression & Builds]].
+  - **Dazu kommt Fortschritt zwischen den Runs:** Talentpunkte kommen aus der Erfahrung des Spielstands und gelten für alle Klassen; jede Klasse verteilt sie in ihrem eigenen Baum, nur im Titelmenü, und kann ihn dort jederzeit zurücksetzen (seit 30.11.; vorher Punkte je Klasse aus den Läufen). Ausrüstung bleibt je Spielstand und Klasse. Details: [[Progression & Builds]].
   - ~~Manuelles Zielen ist weiterhin nicht vorgesehen.~~ **Ersetzt am 28.11. (Nutzerentscheidung):** Die Klassenwaffe (Auto-Hit) greift weiter automatisch an. ~~Die drei aktiven Fähigkeiten löst der Spieler per Taste aus~~ **Nach dem ersten Spieltest am selben Tag zurückgenommen (Nutzerentscheidung):** Auch die drei aktiven Fähigkeiten lösen automatisch aus, kein Tastendruck; Ziel ist der nächste Gegner ([[Progression & Builds]], Abschnitt „Elementarsystem“).
 
 ### Kampagne und Laufkurve (Nutzerauftrag 29.11.2026)

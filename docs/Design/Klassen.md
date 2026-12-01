@@ -25,7 +25,7 @@ Rang 2 unter [[Leitbild]]. Technischer Ist-Stand: [[Klassen & Startwaffen]], [[C
 ### Identität und Spiel
 - **Rolle:** eine klare Kampfrolle, z. B. Nahkampf/Bewegung, langsame Wucht oder schnelle Salven. Klassen spielen sich verschieden, sind aber über viele Runs ähnlich konkurrenzfähig (Auftrag 22.11.). Seit 30.11.: Alle kommen in der Kampagne etwa gleich schnell durch; einzelne Level oder Bosse dürfen eine Klasse bevorzugen. **Jede Klasse hat eigene Grundwerte.**
 - **Startwaffe:**
-  - eine eigene automatische Startwaffe, die keinen der sechs aktiven Zauberslots belegt;
+  - eine eigene automatische Startwaffe, die keinen der drei Plätze für aktive Fähigkeiten belegt (seit 28.11. drei statt sechs);
   - eine feste, wiedererkennbare Kombofolge mit Finisher;
   - keine übersprungenen Schritte, keine Rücksetzung bei Richtungswechsel;
   - Schaden nur bei echtem Treffer.

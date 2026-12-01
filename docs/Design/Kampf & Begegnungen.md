@@ -124,7 +124,7 @@ Diese Einteilung ist eine Richtlinie, keine starre Regel. Entscheidend sind Abwe
    - Alle Gegnerwarnungen eines Bildes werden gesammelt und nach verbleibender Zeit bis zum Einschlag sortiert gezeichnet (`telegraph_flush`). Die nächste Mechanik liegt immer oben.
    - Warnungen, die mehr als 0,45 s nach der nächsten einschlagen, erscheinen ~~nur als dünner Umriss: keine Füllung, kein Countdown, keine Partikel~~ gedämpft (seit 27.11.: ihre Vorzeichen bauen sich erst leise auf, Details im Umsetzungsauftrag zu 0). Was gerade sicher ist, sieht sicher aus. Sobald eine Mechanik an der Reihe ist, bekommt sie ihre volle Darstellung. So bleibt erkennbar, was zuerst und was danach kommt (Aufnahme 26.11.: Eine gefüllte Vorschau der zweiten Schachbrettwelle ließ die sicheren Felder der ersten unsicher wirken).
    - Große Muster (spielfeldweite Bretter, breite Ringe ab 160.000 px²) werden um 25–30 % schwächer gefüllt, damit der Bildschirm nicht überflutet.
-   - Countdown und Intensität laufen pro Mechanik unabhängig.
+   - Aufbau der Vorzeichen und Intensität laufen pro Mechanik unabhängig (seit 30.11. gibt es keinen Countdown mehr, 0).
    - Keine additive Mischung von Warnflächen.
    - Warnungen werden nach allen Spieler- und Welteffekten gezeichnet; eigene Effekte verdecken sie nicht.
 4. **Strahlen:**
