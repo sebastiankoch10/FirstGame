@@ -160,6 +160,7 @@ Zweck: Balancing über ganze Spielstände statt einzelne Runden (Vorgabe des Nut
 
 ## Balancing K4 (seit 01.12.)
 - Runden 0–2 mit unverwundbaren Bots in Level 1, drei Kontostände: `QA/data/balance-2026-12-01/` (Befehle, Seeds, Ergebnisse, Lesart). Stufenziel erreicht, Auto-Hit-Anteil nicht (Kollision gemeldet), Klassen nur in der Richtung angeglichen.
+- Spielstand-Simulation Akt 1 ohne Unverwundbarkeit (48 Läufe): kein Bot schafft Level 1 in 6 Versuchen; Nahkampf scheitert am Drachen, Fernkampf stirbt in Minute 3–6 an Waldfee-Flächen und Spucke und kommt nicht voran (Bericht `k4-act1.md` im selben Ordner).
 
 ## Abhängigkeiten
 Alle Systeme, besonders [[Bosse]] · [[Talente]] · [[Ausrüstung]] · [[Level & Welten]] · [[Klassen & Startwaffen]]

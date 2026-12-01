@@ -42,7 +42,22 @@ Einzelberichte: `k4r<runde>-a<konto>.md` in diesem Ordner.
 - **Runde 2:** Stufen gehen nach vollem, erwachtem Build ohne Wahl weiter (nur Stufenwachstum); Stufenkosten ×0,45; alle Startwaffen +40 % (Arkanistin 56 / 72). Ergebnis: Stufenziel erreicht; Auto-Hit-Anteil kaum verändert; Arkanistin ab Kontostufe 7 die schnellste Klasse.
 - **Danach (ohne eigene Messung):** Stab der Arkanistin 46 / 72.
 
+## Spielstand-Simulation Akt 1 (ohne Unverwundbarkeit), 01.12.
+Stand nach Runde 2 und Stab 46 (`c55897b8`). Alle Klassen, Bots `average` und `experienced`, je ein Spielstand, alle Punkte und die Ausrüstung bleiben, bis 6 Versuche je Level, Level 1–3:
+
+```
+python QA/tools/run_career.py --label k4-act1 --classes Sword,Mage,Ranger,Samurai --personas average,experienced --keep all --gear 1 --careers 1 --levels 3 --attempts 6 --seedstart 960000 --workers 8 --timeout 28800
+```
+
+Seeds wie oben mit `seedstart` 960000 und Bot `average` +10000, `experienced` +20000. Bericht: `k4-act1.md`.
+
+- **Kein Spielstand schafft Level 1 in 6 Versuchen** (48 Läufe); Level 2 und 3 wurden darum nicht erreicht.
+- **Nahkampf** (Schwert, Samurai) wird mit jedem Versuch besser: ab Versuch 4–6 bis Minute 31 auf Stufe 76–91, fünf Bosse besiegt, dann Tod am **Drachen** (0 von 7 Kämpfen, er behält 54–62 % seiner 53.360 Leben; tödlich vor allem Leere-Kugeln und Meteorfelder).
+- **Fernkampf** (Arkanistin, Waldläufer) stirbt in 18 von 24 Läufen in Minute 3–6 auf Stufe 5–9 und verdient dadurch kaum Kontoerfahrung (0–2 Talentpunkte nach 6 Versuchen): kein Fortschritt.
+- **Häufigste Todesursache:** Flächen der Waldfee (18 von 46 Toden, 20 % des erlittenen Schadens), dann Spucke der Waldschlange (12 %), Nahkampf der Horde und der Drache.
+
 ## Lesart und offene Punkte
 - **Stufe 60–90:** erreicht für Kontostufe 7 (63–72) und 25 (80–92); ein ganz neues Konto liegt bei 48–62.
 - **Auto-Hits 30–40 %: nicht erreicht, und mit den heutigen Regeln nicht über die ganze Kampagne erreichbar.** Auto-Hits wachsen mit dem Spielstand etwa um das 20-Fache (Kontostufe 0 → 25), vor allem durch die Auto-Hits 4–6 der großen Knoten, die ganze Gruppen treffen; die Fähigkeiten wachsen nur im Lauf. Kollision zweier Vorgaben (große Stärkesprünge aus den Auto-Hit-Stufen gegen einen festen Anteil von 30–40 %), dem Nutzer gemeldet (Roadmap, „Offene Fragen“).
+- **Schwierigkeit von Level 1 (aus der Simulation Akt 1):** für Bots deutlich zu schwer, für Fernkampf ohne Fortschritt. Ob das am Bot oder am Spiel liegt, ist offen (die Bots weichen schlechter aus als Menschen). Kandidaten: Flächen der Waldfee ab Minute 4 gegen Klassen mit 70–82 Leben, der Drache als Endboss schon in Level 1, kaum Kontoerfahrung bei frühem Tod (Spiralen ohne Fortschritt). Nicht an Zahlen gedreht; Einschätzung des Nutzers aus eigenem Spiel nötig.
 - **Klassen:** frisch ist die Arkanistin am langsamsten, ab Kontostufe 7 (mit 56er Stab) am schnellsten; der Waldläufer ist ab Kontostufe 7 am langsamsten. Wegen n = 2 und zufälliger Fähigkeiten nur eine Richtung.
