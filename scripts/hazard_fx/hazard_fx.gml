@@ -82,30 +82,14 @@ function geo_fill_band(_g,_r0,_r1,_col,_alpha) {
 /// Range of the shape along its fill axis: radius band for round shapes, length for lines.
 function geo_extent(_g) {if(geo_is_checker(_g))return [0,1];return geo_is_line(_g) ? [0,_g.radius] : [geo_inner(_g),_g.radius];}
 function geo_fill(_g,_col,_alpha) {var e=geo_extent(_g);geo_fill_band(_g,e[0],e[1],_col,_alpha);}
-/// One-pixel outline of the full shape.
-function geo_edge(_g,_col,_alpha,_w=1) {
-    draw_set_color(_col);draw_set_alpha(_alpha);
-    if(geo_is_checker(_g)){var cells=geo_checker_cells(_g),c=_g.radius;for(var i=0;i<array_length(cells);i++)for(var k=0;k<_w;k++)draw_rectangle(cells[i][0]+k,cells[i][1]+k,cells[i][0]+c-1-k,cells[i][1]+c-1-k,true);return;}
-    if(geo_is_line(_g)) {
-        var nx=lengthdir_x(_g.width*.5,_g.angle+90),ny=lengthdir_y(_g.width*.5,_g.angle+90),ex=_g.x+lengthdir_x(_g.radius,_g.angle),ey=_g.y+lengthdir_y(_g.radius,_g.angle);
-        vfx_pixel_line(_g.x+nx,_g.y+ny,ex+nx,ey+ny,_w,_col,_alpha);vfx_pixel_line(_g.x-nx,_g.y-ny,ex-nx,ey-ny,_w,_col,_alpha);
-        vfx_pixel_line(ex+nx,ey+ny,ex-nx,ey-ny,_w,_col,_alpha);vfx_pixel_line(_g.x+nx,_g.y+ny,_g.x-nx,_g.y-ny,_w,_col,_alpha);return;
-    }
-    var arc=geo_arc(_g),r0=geo_inner(_g),steps=max(8,ceil(arc[1]/(_g.radius>200 ? 2.5 : 5)));
-    for(var i=0;i<steps;i++) {
-        var a=arc[0]+arc[1]*i/steps,b=arc[0]+arc[1]*(i+1)/steps;
-        vfx_pixel_line(_g.x+lengthdir_x(_g.radius,a),_g.y+lengthdir_y(_g.radius,a),_g.x+lengthdir_x(_g.radius,b),_g.y+lengthdir_y(_g.radius,b),_w,_col,_alpha);
-        if(r0>1)vfx_pixel_line(_g.x+lengthdir_x(r0,a),_g.y+lengthdir_y(r0,a),_g.x+lengthdir_x(r0,b),_g.y+lengthdir_y(r0,b),_w,_col,_alpha);
-    }
-    if(arc[1]<360)for(var s=0;s<2;s++){var a=arc[0]+arc[1]*s;vfx_pixel_line(_g.x+lengthdir_x(r0,a),_g.y+lengthdir_y(r0,a),_g.x+lengthdir_x(_g.radius,a),_g.y+lengthdir_y(_g.radius,a),_w,_col,_alpha);}
-}
 /// Element from a hazard kind or a colour (fallback for callers that only pass a colour).
 function hz_element_of(_kind) {
     if(is_string(_kind)) {
         if(string_pos("ice",_kind)>0 || string_pos("frost",_kind)>0)return 2;
-        if(string_pos("void",_kind)>0 || string_pos("arcane",_kind)>0)return 4;
+        if(string_pos("void",_kind)>0 || string_pos("arcane",_kind)>0 || string_pos("dual",_kind)>0)return 4;
         if(string_pos("lightning",_kind)>0 || string_pos("storm",_kind)>0)return 3;
-        if(string_pos("swamp",_kind)>0 || string_pos("acid",_kind)>0 || string_pos("poison",_kind)>0)return (string_pos("roots",_kind)>0 || string_pos("stomp",_kind)>0 || string_pos("wave",_kind)>0) ? 5 : 6;
+        if(string_pos("swamp",_kind)>0 || string_pos("acid",_kind)>0 || string_pos("poison",_kind)>0)return (string_pos("roots",_kind)>0 || string_pos("stomp",_kind)>0 || string_pos("wave",_kind)>0 || string_pos("emerge",_kind)>0) ? 5 : 6;
+        if(string_pos("slam",_kind)>0 || string_pos("charge",_kind)>0)return 5; // a body that lands or rushes: earth and dust
         return 1;
     }
     var r=colour_get_red(_kind),g=colour_get_green(_kind),b=colour_get_blue(_kind);
@@ -114,35 +98,6 @@ function hz_element_of(_kind) {
     return 1;
 }
 
-// ---------------- Bounded element particles ----------------
-/// Deterministic particles strictly inside g. _mode: 0 warning (sparse, drifting to the centre/origin),
-/// 1 active (dense element motion), 2 dissipation (rising, fading, desaturated). _k = intensity 0..1.
-function hz_particles(_g,_el,_t,_mode,_k,_seed=0) {
-    if(_k<=0)return;
-    var pal=vfx_palette(_el),q=vfx_quality(),dens=_mode==1 ? 1/320 : (_mode==0 ? 1/900 : 1/520);
-    var n=clamp(round(geo_area(_g)*dens*(q==0 ? .45 : (q==1 ? .75 : 1))),3,_mode==1 ? 80 : 48);
-    if(!variable_global_exists("hz_budget"))global.hz_budget=0;
-    n=min(n,max(0,1100-global.hz_budget));global.hz_budget+=n;
-    for(var i=0;i<n;i++) {
-        var h1=vfx_hash(i,_seed+1)*.5+.5,h2=vfx_hash(i,_seed+7)*.5+.5,h3=vfx_hash(i,_seed+13)*.5+.5;
-        var life=frac(_t*(.7+h3*.9)+h1),u=h1,v=h2,size=1+(h3>.72 ? 1 : 0);
-        if(_mode==0){u=frac(h1*(1-life*.6));}                 // drift inward (warning: energy gathers toward the centre)
-        if(_mode==1 && _el==1)v=frac(v+_t*.03*(h3-.5));        // fire licks sideways a little
-        if(_mode==1 && (_el==4 || _el==2))v=frac(v+_t*.05*(h3>.5 ? 1 : -1)); // arcane/ice swirl
-        var p=geo_sample(_g,u,v),px=p.x,py=p.y;
-        if(_mode==1 && (_el==1 || _el==6))py-=life*(_el==1 ? 7 : 4);      // embers / bubbles rise
-        if(_mode==2)py-=life*10;
-        if(!telegraph_contains(_g,px,py+(_mode==2 ? life*10 : 0)))continue; // stays inside the danger area
-        var a=_k*(_mode==2 ? (1-life) : sin(pi*life));if(a<.04)continue;
-        // active particles stay bright against their own element base (pale core colour, a few in the body colour)
-        var col=_mode==2 ? merge_color(pal[1],c_gray,.6) : (_mode==1 ? (h3>.35 ? pal[2] : merge_color(pal[1],c_white,.3)) : (life<.35 ? pal[2] : (life<.75 ? pal[1] : pal[0])));
-        draw_set_alpha(a);draw_set_color(col);
-        if(_el==3 && _mode==1 && h3>.8){var len=3+h2*4,ang=h1*360;vfx_pixel_line(px,py,px+lengthdir_x(len,ang),py+lengthdir_y(len,ang),1,pal[2],a);continue;}
-        if(_el==2 && h3>.7){draw_rectangle(round(px),round(py)-1,round(px),round(py)+1,false);draw_rectangle(round(px)-1,round(py),round(px)+1,round(py),false);continue;}
-        if(_el==6 && h3>.6 && _mode==1){draw_circle(round(px),round(py),1+size,true);continue;}
-        draw_rectangle(round(px),round(py),round(px)+size-1,round(py)+size-1,false);
-    }
-}
 /// Short crackling arcs inside the area (lightning), regenerated every 50 ms.
 function hz_crackle(_g,_t,_k,_seed=0) {
     if(_k<=0 || vfx_quality()==0)return;
@@ -156,131 +111,37 @@ function hz_crackle(_g,_t,_k,_seed=0) {
 
 // ---------------- Telegraph (warning) ----------------
 /// Queue an enemy warning; drawn by telegraph_flush() sorted by time to impact. _el: element (-1 = from colour).
+/// Since 30.11.2026 there is no marker any more (user decision: all danger markings go): a warning without a look of
+/// its own gets the precursor of its element and shape (hz_auto_look, scripts/hazard_looks).
 function telegraph_draw(_g,_color,_el=-1,_look="",_extra=undefined) {
     if(!variable_global_exists("tg_queue"))global.tg_queue=[];
+    if(_el==-1)_el=hz_element_of(_color);
+    if(_look=="")_look=hz_auto_look(_g,_el);
     var c={shape:_g.shape,x:_g.x,y:_g.y,radius:_g.radius,angle:_g.angle,span:_g.span,width:_g.width,inner:_g.inner,elapsed:_g.elapsed,duration:_g.duration};
     if(variable_struct_exists(_g,"parity")){c.parity=_g.parity;c.bounds=_g.bounds;}
     if(variable_struct_exists(_g,"height"))c.height=_g.height;
     if(variable_struct_exists(_g,"gap_width")){c.gap_width=_g.gap_width;c.gap_angle=_g.gap_angle;}
-    array_push(global.tg_queue,{g:c,col:_color,el:_el==-1 ? hz_element_of(_color) : _el,remain:max(0,_g.duration-_g.elapsed),look:_look,extra:_extra});
+    array_push(global.tg_queue,{g:c,col:_color,el:_el,remain:max(0,_g.duration-_g.elapsed),look:_look,extra:_extra});
 }
 /// Draw all queued warnings: later impacts first and faint, the next impact last and fully readable (FFXIV-like
-/// priority). Every warning: full-area tint + integrated filling countdown + edge; no clock hand.
+/// priority). Every warning is the precursor of its attack (hz_pre_render): no tint with a countdown, no outline.
 function telegraph_flush() {
-    global.hz_last=variable_global_exists("hz_budget") ? global.hz_budget : 0; // hazard-fx particles drawn this frame (perf metric)
-    global.hz_budget=0;global.hz_frame=(variable_global_exists("hz_frame") ? global.hz_frame : 0)+1;
-    global.hz_pre_left=(vfx_quality()==0 ? 500 : (vfx_quality()==1 ? 900 : 1400));global.hz_pre_left_late=round(global.hz_pre_left*.3);global.hz_pre_later=false;hz_boss_rect(); // precursor elements per frame
+    // hazard elements drawn in the frame that just ended (perf metric): precursors plus active pictures
+    var cap=hz_pre_cap(),frame=variable_global_exists("hz_frame") ? global.hz_frame : 0;
+    global.hz_last=(variable_global_exists("hz_pre_left") ? cap-global.hz_pre_left+round(cap*.3)-global.hz_pre_left_late : 0)
+        +((variable_global_exists("hz_act_frame") && global.hz_act_frame==frame) ? hz_act_cap()-global.hz_act_left : 0);
+    global.hz_frame=frame+1;
+    global.hz_pre_left=cap;global.hz_pre_left_late=round(cap*.3);global.hz_pre_later=false;hz_boss_rect(); // precursor elements per frame
     if(!variable_global_exists("tg_queue") || array_length(global.tg_queue)==0)return;
     var q=global.tg_queue,soon=999;
     for(var i=0;i<array_length(q);i++)soon=min(soon,q[i].remain);
     array_sort(q,function(_a,_b){return _b.remain-_a.remain;});
     // precursor looks ("Die Attacke ist die Warnung", scripts/hazard_looks) share the order: soonest on top, later dimmed
-    for(var i=0;i<array_length(q);i++){if(q[i].look!="")hz_pre_render(q[i].g,q[i].col,q[i].el,q[i].remain>soon+.45,q[i].look,q[i].extra);else tg_render(q[i].g,q[i].col,q[i].el,q[i].remain>soon+.45);}
+    for(var i=0;i<array_length(q);i++)hz_pre_render(q[i].g,q[i].col,q[i].el,q[i].remain>soon+.45,q[i].look,q[i].extra);
     global.tg_queue=[];draw_set_alpha(1);draw_set_color(c_white);
 }
-/// One warning. Phases on the warning clock p (0..1): gathering (sparse inward particles), formation (fill grows
-/// from the origin/centre), commitment (last 25 %: saturation and edge brighten), impact (handled by the hazard).
-/// Warning and effect must never be confused (user order 28.11. after the first play test): a warning stays pale and
-/// subtle (HZ_WARN_K scales its fills and particles, its edge stays readable), the phase that hurts is strong and crisp
-/// (hz_power_under / hz_power_over frame every active surface). HZ_PRE_K does the same for the precursor looks.
-#macro HZ_WARN_K .8
+/// Precursors stay pale against the phase that hurts (user order 28.11.): HZ_PRE_K scales them (scripts/hazard_looks).
 #macro HZ_PRE_K .82
-function tg_render(_g,_col,_el,_later) {
-    var p=clamp(_g.elapsed/_g.duration,0,1),t=current_time/1000,late=clamp((p-.75)/.25,0,1);
-    var pal=vfx_palette(_el),deep=merge_color(_col,pal[0],.35),hot=merge_color(_col,c_white,.25+.35*late);
-    if(_later) {
-        // A later mechanic is only an outline until it is next: the area that is safe right now must look safe.
-        geo_edge(_g,_col,.28,1);draw_set_alpha(1);return;
-    }
-    // big patterns (field-wide boards, wide rings) stay lighter so the screen never floods
-    var k=(geo_area(_g)>160000 ? .7 : 1)*HZ_WARN_K;
-    // 1) the whole future danger area, always visible: subtle tint that deepens over time
-    geo_fill(_g,deep,k*(.05+.10*power(p,1.4)+.07*late));
-    // 2) integrated countdown: the same shape fills from its origin; the front is a soft brighter band
-    var e=geo_extent(_g),front=lerp(e[0],e[1],p),bw=max(2,(e[1]-e[0])*.06);
-    geo_fill_band(_g,e[0],front,_col,k*(.07+.10*p+.08*late));
-    if(p<1)geo_fill_band(_g,max(e[0],front-bw),front,hot,k*(.14+.16*p));
-    // 2b) focus: a light outline converges from outside onto the real edge (reference: shapes that focus before impact)
-    if(p<.75 && !geo_is_checker(_g)){var fk=1-p/.75,fg=tg_scaled(_g,1+.35*fk);geo_edge(fg,merge_color(_col,c_white,.5),.35*fk*(.6+.4*sin(t*12)),1);}
-    // 3) edge: present from the start, brightens and pulses in the commitment phase
-    // edge weight tells how the attack is solved: 2 px = only a dodge helps ("all"), 1 px = jumpable/slidable
-    geo_edge(_g,late>0 ? hot : _col,(.42+.4*late+.12*late*sin(t*28))*.85,hz_edge_width(_g));
-    // 4) inner energy: sparse particles drifting inward, denser near the end
-    hz_particles(_g,_el,t,0,(.35+.55*p)*HZ_WARN_K,round(_g.x+_g.y));if(_el==3)hz_crackle(_g,t,.4*late*HZ_WARN_K,round(_g.x));
-    draw_set_alpha(1);
-}
-/// Legacy helpers kept for callers (choreography previews): flat tint + edge in the new style.
-function telegraph_paint(_g,_color,_fill_alpha,_edge_alpha) {geo_fill(_g,_color,_fill_alpha);if(_edge_alpha>0)geo_edge(_g,_color,_edge_alpha);draw_set_alpha(1);draw_set_color(c_white);}
-function telegraph_flash(_g,_color) {geo_fill(_g,merge_color(_color,c_white,.5),.35);geo_edge(_g,c_white,.6);draw_set_alpha(1);}
-
-/// Copy of a shape scaled around its own definition: radius/length, ring band, sector span and beam width grow by _k.
-function tg_scaled(_g,_k) {
-    var c={shape:_g.shape,x:_g.x,y:_g.y,radius:_g.radius*_k,angle:_g.angle,span:min(359,_g.span*_k),width:_g.width*_k,inner:_g.inner/_k};
-    if(geo_is_line(_g)){c.radius=_g.radius;}            // beams focus in width, not in length
-    if(variable_struct_exists(_g,"gap_width")){c.gap_width=_g.gap_width;c.gap_angle=_g.gap_angle;}
-    return c;
-}
-function hz_edge_width(_g) {return 1;} // one weight for every warning since the hit heights were dropped (28.11.)
-// ---------------- Active area and dissipation ----------------
-/// Coherent active danger area: transparent element base over the exact geometry, bright edge, dense bounded
-/// particles; after the active time it dissipates (desaturated, rising) and no longer reads as dangerous.
-function hz_area_draw(_g,_el,_col,_age,_active,_seed=0) {
-    var t=current_time/1000,pal=vfx_palette(_el);
-    if(_age<=_active) {
-        var flash=clamp(1-_age/.12,0,1),pulse=.035*sin(t*9+_seed);
-        var big=geo_area(_g)>160000 ? .75 : 1;
-        geo_fill(_g,merge_color(pal[0],_col,.5),big*(.22+pulse+.25*flash));
-        // a brighter rim band inside the edge: the boundary belongs to the surface, the centre stays see-through
-        var e=geo_extent(_g);
-        if(!geo_is_line(_g) && !geo_is_checker(_g))geo_fill_band(_g,max(e[0],e[1]-5),e[1],pal[1],.30);
-        if(geo_is_checker(_g))geo_fill_band(_g,.88,1,pal[1],.28);
-        geo_fill(_g,pal[2],.10*flash);
-        geo_edge(_g,merge_color(pal[1],c_white,.35),.85,hz_edge_width(_g));
-        hz_particles(_g,_el,t,1,1,_seed);
-        if(_el==3)hz_crackle(_g,t,1,_seed);
-    } else {
-        var f=clamp(1-(_age-_active)/.3,0,1);if(f<=0)return;
-        geo_fill(_g,merge_color(pal[0],c_gray,.6),.12*f);
-        hz_particles(_g,_el,t,2,f*.8,_seed);
-    }
-    draw_set_alpha(1);draw_set_color(c_white);
-}
-
-// ---------------- Strong active phase (order 28.11.) ----------------
-/// Base of an active surface, drawn under the picture of the attack: a saturated element fill over the exact hit
-/// geometry, an additive glow that pulses and a white-hot flash in the first moments. A warning never has any of these.
-function hz_power_under(_g,_el,_age,_active,_seed=0) {
-    if(_age>_active)return;
-    var pal=vfx_palette(_el),t=current_time/1000,flash=clamp(1-_age/.16,0,1),big=geo_area(_g)>160000 ? .7 : 1,pulse=.5+.5*sin(t*13+_seed);
-    geo_fill(_g,pal[1],big*(.24+.06*pulse));
-    gpu_set_blendmode(bm_add);
-    geo_fill(_g,pal[0],big*(.15+.10*pulse));
-    if(flash>0)geo_fill(_g,merge_color(pal[2],c_white,.25),big*.42*flash);
-    gpu_set_blendmode(bm_normal);draw_set_alpha(1);draw_set_color(c_white);
-}
-/// Finish over the picture of the attack: a bright pulsing edge exactly on the hit boundary and motes of the element
-/// that swirl on small circles and pulse inside the surface, never outside of it.
-function hz_power_over(_g,_el,_age,_active,_seed=0) {
-    if(_age>_active)return;
-    var pal=vfx_palette(_el),t=current_time/1000,pulse=.5+.5*sin(t*17+_seed),v=combat_view_rect(),q=vfx_quality();
-    geo_edge(_g,merge_color(pal[2],c_white,.55),.78+.22*pulse,2);
-    var fr=variable_global_exists("hz_frame") ? global.hz_frame : 0;
-    if(!variable_global_exists("hz_power_frame") || global.hz_power_frame!=fr){global.hz_power_frame=fr;global.hz_power_left=(q==0 ? 90 : (q==1 ? 170 : 260));}
-    var checker=geo_is_checker(_g),area=checker ? array_length(geo_checker_cells(_g))*_g.radius*_g.radius : geo_area(_g);
-    var n=min(clamp(round(area/2200),6,80),global.hz_power_left);global.hz_power_left-=n;
-    gpu_set_blendmode(bm_add);
-    for(var i=0;i<n;i++) {
-        var h0=vfx_hash(i,_seed+51)*.5+.5,h1=vfx_hash(i,_seed+53)*.5+.5,h2=vfx_hash(i,_seed+57)*.5+.5,cyc=floor(t*.8+h0*5);
-        var pt=geo_sample(_g,vfx_hash(i*3+cyc,_seed+59)*.5+.5,vfx_hash(i*5+cyc,_seed+61)*.5+.5);
-        if(pt.x<v.left-8 || pt.x>v.right+8 || pt.y<v.top-8 || pt.y>v.bottom+8)continue;
-        var orb=3+7*h1,ang=t*(220+320*h2)*((i mod 2)==0 ? 1 : -1)+h0*360,px=pt.x+lengthdir_x(orb,ang),py=pt.y+lengthdir_y(orb*.6,ang);
-        if(!telegraph_contains(_g,px,py))continue;
-        var beat=.5+.5*sin(t*(8+6*h2)+i*2.3);
-        vfx_px(px,py,beat>.6 ? 2 : 1,(i mod 3)==0 ? c_white : pal[2],.35+.65*beat);
-        if(h1>.7)vfx_px(px-lengthdir_x(2,ang+90),py-lengthdir_y(1.2,ang+90),1,pal[1],.5*beat); // short tail along the swirl
-    }
-    gpu_set_blendmode(bm_normal);draw_set_alpha(1);draw_set_color(c_white);
-}
 /// Particles that circle a beam on all sides (order 28.11.): a helix around the beam axis. _front false draws the half
 /// that passes behind the beam (dimmer, before the body), true the half in front of it (brighter, after the body).
 /// They reach a little beyond the hit width on purpose: small, moving and loose, they read as part of the ability,

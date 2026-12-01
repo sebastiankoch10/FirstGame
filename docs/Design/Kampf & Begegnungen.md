@@ -71,7 +71,7 @@ Diese Einteilung ist eine Richtlinie, keine starre Regel. Entscheidend sind Abwe
 
 ## 5. Warnungen (Telegraphs): globale Regeln
 
-0. **Die Attacke ist die Warnung** (Designentscheidung des Nutzers, 27.11.2026). Ist seit 27.11.: umgesetzt für alle Drachenattacken (Pilot, `scripts/hazard_looks`); Zwillingshexen, Behemoth, Minibosse und Gegner zeigen noch Markerwarnungen nach 3, bis der Nutzer über ihre Umstellung entscheidet.
+0. **Die Attacke ist die Warnung** (Designentscheidung des Nutzers, 27.11.2026). Ist seit 27.11.: umgesetzt für alle Drachenattacken (Pilot, `scripts/hazard_looks`). **Seit 30.11.2026 für alle Gegner (Nutzerentscheidung: alle Gefahrenmarkierungen weg):** Zwillingshexen, Behemoth, Minibosse, Elite- und Waldgegner zeigen ihre Attacken vorher in klein, den Marker-Renderer gibt es nicht mehr ([[Telegraphs & Gefahrenflächen]]).
    - **Vorbild:** das Flair der Boss-, Dungeon- und Raidkämpfe aus Final Fantasy XIV, besonders der Ultimate-Kämpfe. Gemeint sind Prinzip und Gefühl, keine Kopie konkreter Kämpfe oder Assets.
    - **Die Attacke kündigt sich selbst an:** Körper (Kopf, Ausholen, Ansetzen) und Elemente, die sich in der späteren Trefferform aufbauen, steigern (vibrieren, verdichten, aufleuchten) und dann auslösen.
    - **Keine Marker, die genauso viel zeigen wie die Attacke selbst**, z. B. Kegel plus wanderndes Rechteck beim Drachenatem oder sich füllende Schachbrettfelder.
@@ -203,7 +203,7 @@ Diese Einteilung ist eine Richtlinie, keine starre Regel. Entscheidend sind Abwe
 ### Die sechs Waldgegner (Nutzerauftrag 29.11.2026)
 - **Horde:** Skelettkrieger, Skelettspäher, Skelettwache. Sie bleiben die häufigen Gegner.
 - **Ergänzungen, selten und andersartig:** Waldfee (hält Abstand, Blätterwirbel unter dem Spieler), Waldschlange (schnell, Biss und Giftspucke aus mittlerer Entfernung), Wald-Irrwisch (schwebt heran, entlädt sich um sich selbst; selten eine große Eliteform).
-- **Regeln:** Jeder Angriff ist angekündigt, durch die Ausholpose und bei Flächen durch einen dünnen Ring mit Countdown. Körperbilder enthalten keine Attackeneffekte; die Effekte sind eigene Bilder.
+- **Regeln:** Jeder Angriff ist angekündigt, durch die Ausholpose und bei Flächen durch Lichtpunkte in der Farbe des Gegners, die sich im Trefferkreis sammeln (seit 30.11.; vorher ein dünner Ring mit Countdown). Körperbilder enthalten keine Attackeneffekte; die Effekte sind eigene Bilder.
 
 ### Elitegegner (Nutzerentscheidung 25.11., umgesetzt)
 - **Auftreten:** Ab Minute 3 wird **jeder 60. neue Gegner** zur Elite (fester Zähler statt Zufall, Simulationen bleiben vergleichbar). Das gilt für alle Level.
@@ -222,7 +222,7 @@ Diese Einteilung ist eine Richtlinie, keine starre Regel. Entscheidend sind Abwe
 - **Zeitplan (seit 28.11.):** Minute 5, 15 und 25, in allen Leveln ([[Boss-Design]] H).
 - **Rolle:** eigene Identität, eigene Angriffe und eine fordernde Mechanik; kein größerer Elitegegner. Minibosse bereiten auf spätere Bossmechaniken vor und sind nicht automatisch schwächer als Hauptbosse.
 - **IMPLEMENTED (28.11.):** drei Minibosse mit je eigenem Angriffssatz ([[Bosse]]): Waldwächter (Zonen lesen), Runenwächter (Sturmlauf: Bahn verlassen oder überspringen, danach Angriffsfenster), Dornenhüter (Dornenfolge und Dornenkäfig: erst innen, dann raus). Die beiden späteren haben eine zweite Phase.
-- **PLANNED:** eigene Grafik je Miniboss mit Blickrichtungen ([[Assets & Pipeline]] 7.6); heute drei aus dem Golem abgeleitete Modelle. Warnungen sind noch Markerflächen ([[Roadmap & Vertical Slice]] 15).
+- **PLANNED:** eigene Grafik je Miniboss mit Blickrichtungen ([[Assets & Pipeline]] 7.6); heute drei aus dem Golem abgeleitete Modelle. Warnungen sind seit 30.11. Vorzeichen der Attacke (Funken, Schatten, Risse, Sammeln am Boss), keine Markerflächen mehr.
 - **Größe:** deutlich größer als normale Gegner.
 - **Angriff:** ein eigener automatischer Grundangriff plus Spezialangriffe.
 - **Ist:** Sie nutzen teils noch die Gegnerstreifen aus ArtPack 0.1 (64×64, ohne Blickrichtungen). Das ist ein Stilbruch; siehe [[Roadmap & Vertical Slice]].

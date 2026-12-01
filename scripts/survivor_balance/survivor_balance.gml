@@ -230,7 +230,7 @@ function elite_on_death(_e) {
     }
     // Better loot than a normal enemy: 10 % chance on gear, at least magic rarity.
     if(variable_global_exists("equipment_drops") && !global.game_over && equipment_rng()<c.drop_chance)
-        equipment_drop(_e.x,_e.y,equipment_generate(equipment_random_slot(),equipment_rng()<.75 ? 1 : 2,equipment_item_level()));
+        equipment_drop(_e.x,_e.y,equipment_generate(equipment_random_slot(),equipment_roll_rarity(1),equipment_item_level()));
 }
 /// Gold outline (flat-colour silhouette via fog) drawn under an elite, pulsing slightly.
 function elite_outline_draw(_e,_scale) {

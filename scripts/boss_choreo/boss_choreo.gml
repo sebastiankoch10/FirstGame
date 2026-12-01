@@ -119,35 +119,24 @@ function bc_closing_ring(_b,_kind,_cx,_cy,_from,_to,_band,_warning,_active,_dama
 function bc_hazard_update(_h,_p) {
     if(variable_struct_exists(_h,"sweep_from"))_h.g.angle=lerp(_h.sweep_from,_h.sweep_to,_p);
 }
-/// Telegraph for sweeps: the full fan that will be swept, the start edge and the sweep direction. Returns true if drawn.
+/// Announcement of a sweep (30.11.2026: no fan paint, no arrows): the start lane or start sector fills with the element
+/// of the attack, embers drift across the fan in the sweep direction (hz_pre_drift). Returns true if queued.
 function bc_hazard_telegraph(_h,_col) {
-    if(variable_struct_exists(_h,"cell")){telegraph_draw(_h.g,_col,hz_element_of(_h.kind));return true;} // queued: priority by time to impact
     if(!variable_struct_exists(_h,"sweep_from"))return false;
-    var g=_h.g,p=telegraph_progress(g),len=min(g.radius,1150),span=_h.sweep_to-_h.sweep_from;
-    var fan=telegraph_make("sector",g.x,g.y,len,1,(_h.sweep_from+_h.sweep_to)*.5,abs(span));
-    if(g.shape=="sector")fan.span=abs(span)+g.span;
-    telegraph_paint(fan,_col,.07,.32); // whole swept fan: visible but calm, the start lane carries the countdown
-    if(g.shape=="line"){var lane=telegraph_make("line",g.x,g.y,len,g.duration,_h.sweep_from,0,g.width);lane.elapsed=g.elapsed;telegraph_draw(lane,_col,hz_element_of(_h.kind));}
-    else {var start=telegraph_make("sector",g.x,g.y,len,g.duration,_h.sweep_from,g.span);start.elapsed=g.elapsed;telegraph_draw(start,_col,hz_element_of(_h.kind));}
-    // direction arrows along the arc
-    draw_set_color(merge_color(_col,c_white,.4));draw_set_alpha(.75);
-    for(var k=1;k<=3;k++) {
-        var a=_h.sweep_from+span*(k/4),r=len*(.35+.18*k),ax=g.x+lengthdir_x(r,a),ay=g.y+lengthdir_y(r,a),dir=a+(span>0 ? 90 : -90);
-        draw_triangle(ax+lengthdir_x(9,dir),ay+lengthdir_y(9,dir),ax+lengthdir_x(6,dir+140),ay+lengthdir_y(6,dir+140),ax+lengthdir_x(6,dir-140),ay+lengthdir_y(6,dir-140),false);
-    }
-    draw_set_alpha(1);draw_set_color(c_white);
+    var g=_h.g,len=min(g.radius,1150),start=g.shape=="line" ? telegraph_make("line",g.x,g.y,len,g.duration,_h.sweep_from,0,g.width) : telegraph_make("sector",g.x,g.y,len,g.duration,_h.sweep_from,g.span);
+    start.elapsed=g.elapsed;telegraph_draw(start,_col,hz_element_of(_h.kind),"",{from:_h.sweep_from,to:_h.sweep_to});
     return true;
 }
 /// Active look for pattern cells and long beams. Returns true if drawn.
 function bc_hazard_active_draw(_h,_age,_col) {
     var g=_h.g,k=clamp((_h.active+.25-_age)*3,0,1);
-    if(string_pos("dragon_",_h.kind)==1 && g.shape=="circle"){hz_area_draw(g,string_pos("void",_h.kind)>0 ? 4 : 1,_col,_age,_h.active,round(g.x));dragon_fx_sprite(string_pos("meteor",_h.kind)>0 ? 2 : 5,.375+clamp(_age/.65,0,.624),g.x,g.y,g.radius);draw_set_alpha(1);return true;}
-    if(variable_struct_exists(_h,"cell")){hz_area_draw(g,hz_element_of(_h.kind),_col,_age,_h.active,round(g.x+g.y));return true;}
+    if(string_pos("dragon_",_h.kind)==1 && g.shape=="circle"){hz_act_auto(g,string_pos("void",_h.kind)>0 ? 4 : 1,_age,_h.active,round(g.x));dragon_fx_sprite(string_pos("meteor",_h.kind)>0 ? 2 : 5,.375+clamp(_age/.65,0,.624),g.x,g.y,g.radius);draw_set_alpha(1);return true;}
+    if(variable_struct_exists(_h,"cell")){hz_act_auto(g,hz_element_of(_h.kind),_age,_h.active,round(g.x+g.y));return true;}
     if(g.shape=="line" && string_pos("dragon_beam",_h.kind)==1) {
         // The hitbox stays 2600 px; the flame art is only stretched up to the visible screen edge (same look as the original beam).
         vfx_beam_stream(g,1,_age,_h.active,7);return true; // coherent fire stream over the 2600 px hit line (drawn to the view edge)
     }
-    if(variable_struct_exists(_h,"closing")){hz_area_draw(g,hz_element_of(_h.kind),_col,_age,_h.active,3);return true;}
+    if(variable_struct_exists(_h,"closing")){hz_act_auto(g,hz_element_of(_h.kind),_age,_h.active,3);return true;}
     return false;
 }
 /// Activation sparks for cells (purely visual).

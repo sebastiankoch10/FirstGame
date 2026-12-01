@@ -228,25 +228,30 @@ function cd_capture_draw() {
     if(!variable_global_exists("cd_frame"))return;
     var f=global.cd_frame;
     if(f>=2 && f<=6) {
-        var p=(f-2)*.25,s=surface_create(800,600);surface_set_target(s);draw_clear(make_color_rgb(12,18,26));
+        // Warnings since 30.11.2026 (no danger markings): the precursor of the attack stands inside its hit shape. The
+        // shapes lie in the camera view (precursors are culled outside it); the surface shows the view 1:1.
+        var p=(f-2)*.25,s=surface_create(960,540),v=combat_view_rect();surface_set_target(s);draw_clear(make_color_rgb(12,18,26));
         var shapes=["circle","sector","line","rectangle","ring"];
-        for(var i=0;i<5;i++){var marker_x=140+(i mod 3)*255,marker_y=160+(i div 3)*280,g=telegraph_make(shapes[i],marker_x,marker_y,95,1,20,110,34);g.elapsed=p;telegraph_draw(g,make_color_rgb(255,126,63));telegraph_flush();draw_set_color(c_white);draw_text(marker_x-65,marker_y+115,shapes[i]+" "+string(p*100)+"%");}
+        matrix_set(matrix_world,matrix_build(-v.left,-v.top,0,0,0,0,1,1,1));
+        for(var i=0;i<5;i++){var marker_x=v.left+140+(i mod 3)*255,marker_y=v.top+150+(i div 3)*250,g=telegraph_make(shapes[i],marker_x,marker_y,95,1,20,110,34);g.elapsed=p;telegraph_draw(g,make_color_rgb(255,126,63));telegraph_flush();draw_set_color(c_white);draw_text(marker_x-65,marker_y+105,shapes[i]+" "+string(p*100)+"%");}
+        matrix_set(matrix_world,matrix_build_identity());
         surface_reset_target();surface_save(s,"cdcapture-warning-"+string((f-2)*25)+".png");
         // Read actual native rendered pixels, not just the progress scalar.
         if(f==2)global.cd_fill_counts=[[],[],[],[],[]];
-        var pixels=buffer_create(800*600*4,buffer_fixed,1);buffer_get_surface(pixels,s,0);
+        var pixels=buffer_create(960*540*4,buffer_fixed,1);buffer_get_surface(pixels,s,0);
         for(var i=0;i<5;i++) {
-            var cx=140+(i mod 3)*255,cy=160+(i div 3)*280,g=telegraph_make(shapes[i],cx,cy,95,1,20,110,34),filled=0;
+            var cx=140+(i mod 3)*255,cy=150+(i div 3)*250,g=telegraph_make(shapes[i],cx,cy,95,1,20,110,34),filled=0;
             for(var yy=cy-100;yy<cy+100;yy+=2)for(var xx=cx-100;xx<cx+100;xx+=2)if(telegraph_contains(g,xx,yy)) {
-                var offset=(yy*800+xx)*4,r=buffer_peek(pixels,offset,buffer_u8),gr=buffer_peek(pixels,offset+1,buffer_u8),b=buffer_peek(pixels,offset+2,buffer_u8),bright=max(r,gr,b);
+                var offset=(yy*960+xx)*4,r=buffer_peek(pixels,offset,buffer_u8),gr=buffer_peek(pixels,offset+1,buffer_u8),b=buffer_peek(pixels,offset+2,buffer_u8),bright=max(r,gr,b);
                 if(bright>40)filled++;
             }
             array_push(global.cd_fill_counts[i],filled);
             if(f==6) {
-                // Current warning design (docs/Design/Kampf & Begegnungen.md 5.3): whole area tinted from 0 %, the same shape fills from its origin as countdown.
-                var counts=global.cd_fill_counts[i],ratios=[],mono=true;for(var j=0;j<5;j++){array_push(ratios,counts[j]/max(1,counts[4]));if(j>0 && counts[j]<counts[j-1]-2)mono=false;}
-                cd_check(counts[0]>0,"Native rendered "+shapes[i]+" warning zone is visible from 0% countdown");
-                cd_check(mono && counts[4]>counts[0],"Native rendered "+shapes[i]+" countdown fill grows monotonically to activation");
+                // Warning design (docs/Design/Kampf & Begegnungen.md 5.3): the attack shows itself in small inside its
+                // hit shape from the start and builds up toward the hit; no tinted area with a countdown.
+                var counts=global.cd_fill_counts[i],ratios=[];for(var j=0;j<5;j++)array_push(ratios,counts[j]/max(1,counts[4]));
+                cd_check(counts[0]>0,"Native rendered "+shapes[i]+" precursor is visible inside the hit shape from 0% of the warning");
+                cd_check(counts[4]>counts[0],"Native rendered "+shapes[i]+" precursor builds up toward the hit ("+string(counts[0])+" -> "+string(counts[4])+")");
                 if(!variable_struct_exists(global.cd_metrics,"rendered_fill"))global.cd_metrics.rendered_fill=[];
                 array_push(global.cd_metrics.rendered_fill,{shape:shapes[i],filled_pixel_samples:counts,ratios:ratios});
             }

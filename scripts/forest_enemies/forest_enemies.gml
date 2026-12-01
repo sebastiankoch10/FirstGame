@@ -91,13 +91,3 @@ function forest_bullet_draw(_b) {
     if(sprite_exists(spr))draw_sprite_ext(spr,floor(_b.age*10) mod 2,round(_b.x),round(_b.y),1,1,point_direction(0,0,_b.vx,_b.vy),c_white,1);
     else {draw_set_color(make_color_rgb(170,220,60));draw_circle(_b.x,_b.y,_b.radius,false);draw_set_color(c_white);}
 }
-/// Warning of a fairy's or a wisp's burst, clear and sparse (user order 29.11.2026): a thin ring on the exact hit
-/// circle, a second ring that grows out to it as the countdown and a faint veil. No flat bright disc; the burst itself
-/// is the effect picture (forest_fx_add).
-function forest_warning_draw(_h) {
-    var g=_h.g,p=clamp(_h.age/max(.05,_h.warning),0,1),col=_h.kind=="forest_fairy" ? make_color_rgb(196,224,96) : make_color_rgb(96,232,204);
-    draw_set_color(col);draw_set_alpha(.07+.1*p);draw_circle(g.x,g.y,g.radius,false);
-    draw_set_alpha(.5+.45*p);draw_circle(g.x,g.y,g.radius,true);
-    draw_set_alpha(.55);draw_circle(g.x,g.y,max(2,g.radius*p),true);
-    draw_set_alpha(1);draw_set_color(c_white);
-}

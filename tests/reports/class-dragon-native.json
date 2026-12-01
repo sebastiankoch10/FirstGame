@@ -1,106 +1,74 @@
 {
+  "status": "PASS",
+  "passed": true,
+  "checks": 151.0,
+  "failures": [],
   "metrics": {
-    "sword_combo": [
-      11.0,
-      13.0,
-      19.0
-    ],
-    "mage": {
-      "stages": [
-        1.0,
-        2.0,
-        3.0,
-        4.0,
-        1.0
-      ],
-      "outcomes": [
-        {
-          "damage": 29.0,
-          "step": 1.0
-        },
-        {
-          "damage": 41.0,
-          "step": 2.0
-        },
-        {
-          "damage": 52.0,
-          "step": 3.0
-        },
-        {
-          "damage": 102.0,
-          "step": 4.0
-        },
-        {
-          "damage": 29.0,
-          "step": 1.0
-        }
-      ]
-    },
     "ranger": {
       "outcomes": [
         {
-          "damage": 6.0,
           "step": 1.0,
-          "projectiles": 1.0
-        },
-        {
           "damage": 6.0,
-          "step": 2.0,
           "projectiles": 1.0
         },
         {
-          "damage": 12.0,
+          "step": 2.0,
+          "damage": 6.0,
+          "projectiles": 1.0
+        },
+        {
           "step": 3.0,
+          "damage": 12.0,
           "projectiles": 3.0
         },
         {
-          "damage": 6.0,
           "step": 4.0,
+          "damage": 6.0,
           "projectiles": 1.0
         },
         {
-          "damage": 6.0,
           "step": 5.0,
+          "damage": 6.0,
           "projectiles": 1.0
         },
         {
-          "damage": 6.0,
           "step": 6.0,
+          "damage": 6.0,
           "projectiles": 1.0
         },
         {
-          "damage": 6.0,
           "step": 7.0,
-          "projectiles": 1.0
-        },
-        {
           "damage": 6.0,
-          "step": 8.0,
           "projectiles": 1.0
         },
         {
-          "damage": 12.0,
+          "step": 8.0,
+          "damage": 6.0,
+          "projectiles": 1.0
+        },
+        {
           "step": 9.0,
+          "damage": 12.0,
           "projectiles": 5.0
         },
         {
-          "damage": 6.0,
           "step": 10.0,
-          "projectiles": 1.0
-        },
-        {
           "damage": 6.0,
-          "step": 11.0,
           "projectiles": 1.0
         },
         {
-          "damage": 15.0,
+          "step": 11.0,
+          "damage": 6.0,
+          "projectiles": 1.0
+        },
+        {
           "step": 12.0,
+          "damage": 15.0,
           "projectiles": 0.0
         },
         {
-          "damage": 6.0,
           "step": 1.0,
+          "damage": 6.0,
           "projectiles": 1.0
         }
       ],
@@ -202,89 +170,120 @@
         "cue": "dragon_vortex"
       }
     ],
+    "mage": {
+      "stages": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        1.0
+      ],
+      "outcomes": [
+        {
+          "step": 1.0,
+          "damage": 29.0
+        },
+        {
+          "step": 2.0,
+          "damage": 41.0
+        },
+        {
+          "step": 3.0,
+          "damage": 52.0
+        },
+        {
+          "step": 4.0,
+          "damage": 102.0
+        },
+        {
+          "step": 1.0,
+          "damage": 29.0
+        }
+      ]
+    },
     "rendered_fill": [
       {
-        "filled_pixel_samples": [
-          81.0,
-          274.0,
-          1845.0,
-          4052.0,
-          7062.0
-        ],
         "ratios": [
-          0.011469838572642312,
-          0.03879920702350609,
-          0.26125743415463043,
-          0.573775134522798,
+          0.08411214953271028,
+          0.17990654205607476,
+          0.308411214953271,
+          0.6425233644859814,
           1.0
+        ],
+        "filled_pixel_samples": [
+          36.0,
+          77.0,
+          132.0,
+          275.0,
+          428.0
         ],
         "shape": "circle"
       },
       {
-        "filled_pixel_samples": [
-          57.0,
-          115.0,
-          574.0,
-          1237.0,
-          2157.0
-        ],
         "ratios": [
-          0.02642559109874826,
-          0.05331478905887807,
-          0.2661103384330088,
-          0.5734816875289754,
+          0.061224489795918366,
+          0.2687074829931973,
+          0.42517006802721086,
+          0.7210884353741497,
           1.0
+        ],
+        "filled_pixel_samples": [
+          18.0,
+          79.0,
+          125.0,
+          212.0,
+          294.0
         ],
         "shape": "sector"
       },
       {
-        "filled_pixel_samples": [
-          36.0,
-          85.0,
-          410.0,
-          602.0,
-          793.0
-        ],
         "ratios": [
-          0.04539722572509458,
-          0.10718789407313997,
-          0.5170239596469105,
-          0.7591424968474149,
+          0.06790123456790123,
+          0.12345679012345678,
+          0.25925925925925924,
+          0.5802469135802469,
           1.0
+        ],
+        "filled_pixel_samples": [
+          11.0,
+          20.0,
+          42.0,
+          94.0,
+          162.0
         ],
         "shape": "line"
       },
       {
-        "filled_pixel_samples": [
-          37.0,
-          83.0,
-          411.0,
-          602.0,
-          793.0
-        ],
         "ratios": [
-          0.04665825977301387,
-          0.10466582597730138,
-          0.5182849936948297,
-          0.7591424968474149,
+          0.015151515151515152,
+          0.03787878787878788,
+          0.06565656565656566,
+          0.13383838383838384,
           1.0
+        ],
+        "filled_pixel_samples": [
+          12.0,
+          30.0,
+          52.0,
+          106.0,
+          792.0
         ],
         "shape": "rectangle"
       },
       {
-        "filled_pixel_samples": [
-          104.0,
-          316.0,
-          1903.0,
-          2986.0,
-          4117.0
-        ],
         "ratios": [
-          0.025261112460529513,
-          0.07675491863007045,
-          0.46222977896526596,
-          0.7252854019917415,
+          0.08117443868739206,
+          0.18307426597582038,
+          0.35233160621761656,
+          0.5751295336787565,
           1.0
+        ],
+        "filled_pixel_samples": [
+          47.0,
+          106.0,
+          204.0,
+          333.0,
+          579.0
         ],
         "shape": "ring"
       }
@@ -430,22 +429,23 @@
     ],
     "performance": {
       "frames": 60.0,
-      "enemies": 150.0,
-      "mean_frame_ms": 16.88461666666667,
-      "max_frame_ms": 42.745,
+      "mean_frame_ms": 16.66538333333333,
+      "max_frame_ms": 16.847,
       "class_weapon_effects": true,
+      "enemies": 150.0,
       "enemy_ai_stepped": true,
-      "weather": "heavy_rain",
-      "measurement": "real get_timer intervals between native frames; short sample, not a long-term benchmark"
-    }
+      "measurement": "real get_timer intervals between native frames; short sample, not a long-term benchmark",
+      "weather": "heavy_rain"
+    },
+    "sword_combo": [
+      11.0,
+      13.0,
+      19.0
+    ]
   },
-  "status": "PASS",
   "scope": "Native production functions; deterministic fixtures and short scripted damage windows. Not human gameplay E2E.",
-  "passed": true,
-  "checks": 151.0,
-  "failures": [],
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\classes\\20261130-215345",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\classes\\20261130-232250",
   "rendered": [
     "crowd-class-rain.png",
     "mage-arc.png",

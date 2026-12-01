@@ -4,6 +4,11 @@ updated: 2026-11-30
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-11-30 · Claude · Keine Gefahrenmarkierungen mehr (K12)
+- Geändert: `hazard_fx` (Warteschlange zeichnet nur noch Vorzeichen; Marker-Renderer, flache aktive Fläche und Rahmen entfernt), `hazard_looks` (`hz_auto_look`, `hz_act_auto`, `hz_act_spikes`, `hz_act_element`, `hz_pre_cast`, `hz_pre_shadow`, `hz_pre_drift`, neue Vorzeichen Kristall und Funke), `boss_hazards_v2`, `boss_choreo` (Schwenk ohne Fächer und Pfeile), `forest_enemies` (Ring mit Countdown entfernt), `survivor_balance` (Elite-Beute nach Seltenheitsregel), `tests/class_dragon_harness.gml`, `tests/boss_v2_harness.gml`.
+- Tests: docs, anchors, static PASS; Klassen 151 (Warnungsprüfung neu: Vorzeichen in der Trefferform ab 0 % sichtbar und bis zum Treffer stärker), Boss 199 (mit Ausweich-Orakel), Regression 820, Feature 980, Level 48, Welt 100 PASS. Aufnahmen von Zwillingshexen, Sumpfbehemoth, Runenwächter und Waldwächter gesichtet; danach Ansturm-Bahn, Giftblasen und Blitzeinschlag nachgebessert. Review, Visual, Perf NOT RUN (nicht betroffen).
+- Doku: Telegraphs & Gefahrenflächen, Bosse, Gegner & Spawns, Ausrüstung, Boss-Design, Kampf & Begegnungen, Leitbild G19, Visuelles Leitbild, Technische Architektur, Roadmap, DECISIONS. Kein Push.
+
 ### 2026-11-30 · Claude · Ausrüstung neu und dauerhaft (K9), Talentbaum für drei Akte (K3)
 - Geändert: `equipment` (vier Seltenheiten nach Level, ein Fund je Boss, Waffe vom Endboss, Speichern je Spielstand und Klasse), `savegame` (Ausrüstungsdatei), `talents` (`talent_definitions_more`: 49–50 Knoten je Klasse, mittlere Knoten, Platzhalter-Stufen), `talent_v3` (drei Größen, Raster zwischengespeichert), `spell`, `gameplay`, `gameplay_polish` (Haken der neuen Werte und Mechaniken), `title_menu`, `boss_test_mode`, `tests/feature_harness.gml`.
 - Tests: docs, anchors, static PASS; Feature 980, Level 48, Regression 820 (Absturzcode beim Beenden nach vollständigem Ergebnis, als PASS gewertet), Klassen 151, Boss 199, Review 23, Visual 30 PASS; Welt 100 PASS in der Wiederholung (erster Lauf FAIL an der Zeitmessung des Weltverlaufs, 4,4 ms statt unter 4 ms, kurz vor einem Bluescreen des Rechners).

@@ -143,26 +143,11 @@ function bv2_hazards_draw(_pass=0) {
         if(_pass==1)continue;
         var age=h.age-h.warning;if(age>h.active+.3)continue;
         if(h.active<=0)continue; // announcement only (marker)
-        // strong active phase (order 28.11.): base under and finish over the picture of the attack, on the geometry that
-        // hits right now (expanding rings: hz_ring_at). Beams carry their own strong picture; plain hazards opt out.
-        var beam=g.shape=="line" && h.active>=.35,pw=!beam && !(variable_struct_exists(h,"plain") && h.plain) && h.kind!="mini_charge" && string_pos("dragon_",h.kind)!=1; // the dragon's attacks carry their own picture: no flat base, no outline (29.11.2026)
-        var pg=(pw && variable_struct_exists(h,"ring_fn")) ? hz_ring_at(h,min(age,h.active)) : g,psd=i*7+round(g.x*.37+g.y*.71);
-        if(pw)hz_power_under(pg,el,age,h.active,psd);
-        if(hz_look_active(h,age,col)){if(pw)hz_power_over(pg,el,age,h.active,psd);draw_set_alpha(1);continue;}
-        // Phase 2A: the whole active area as one coherent element surface over the exact hit geometry (WYSIWYG).
-        if(beam)vfx_beam_stream(g,el,age,h.active,i);else hz_area_draw(g,el,col,age,h.active,i);
-        if(pw)hz_power_over(pg,el,age,h.active,psd);
-        draw_set_alpha(1);continue;
-        draw_set_alpha(clamp((h.active+.3-age)*3,0,1));
-        if(g.shape=="line" || g.shape=="rectangle") {
-            var xx=g.x+lengthdir_x(g.radius*.5,g.angle),yy=g.y+lengthdir_y(g.radius*.5,g.angle);
-            draw_set_color(col);draw_line_width(g.x,g.y,g.x+lengthdir_x(g.radius,g.angle),g.y+lengthdir_y(g.radius,g.angle),g.width);draw_set_color(c_white);draw_line_width(g.x,g.y,g.x+lengthdir_x(g.radius,g.angle),g.y+lengthdir_y(g.radius,g.angle),max(1,g.width*.15));
-            bv2_fx(h.kind,frac(age*2),xx,yy,min(75,g.radius*.25),g.angle);
-        } else if(g.shape=="ring") {
-            for(var n=0;n<36;n++){var a=n*10+h.rotate_speed*age;if(h.gap_width>0 && abs(angle_difference(a,h.gap_angle+h.rotate_speed*age))<h.gap_width*.5)continue;bv2_fx(h.kind,.25+frac(age)*.4,g.x+lengthdir_x((g.radius+g.inner)*.5,a),g.y+lengthdir_y((g.radius+g.inner)*.5,a),max(16,(g.radius-g.inner)*.7),a);}
-        } else if(g.shape=="sector") {
-            for(var n=0;n<7;n++){var a=g.angle-g.span*.5+g.span*n/6;bv2_fx(h.kind,.2+frac(age)*.4,g.x+lengthdir_x(g.radius*.55,a),g.y+lengthdir_y(g.radius*.55,a),g.radius*.45,a);}
-        } else bv2_fx(h.kind,clamp(age/max(.35,h.active),0,1),g.x,g.y,g.radius);
+        // The attack itself shows where it hurts (user 30.11.2026: no danger markings): its own look, a beam, or the
+        // picture of its element over the geometry that hits right now (expanding rings: hz_ring_at).
+        if(hz_look_active(h,age,col)){draw_set_alpha(1);continue;}
+        var ag=variable_struct_exists(h,"ring_fn") ? hz_ring_at(h,min(age,h.active)) : g,psd=i*7+round(g.x*.37+g.y*.71);
+        if(g.shape=="line" && h.active>=.35)vfx_beam_stream(g,el,age,h.active,i);else hz_act_auto(ag,el,age,h.active,psd);
         draw_set_alpha(1);
     }
     draw_set_alpha(1);draw_set_color(c_white);

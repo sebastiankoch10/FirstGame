@@ -59,9 +59,9 @@ Rang 2 unter [[Leitbild]]. Die Technik (wie es gebaut wird) steht in [[Technisch
 - **Die Beobachtungen des Nutzers** (Energie sammelt sich, Funken strömen zum Ursprung, Form füllt und verdichtet sich, innere Bewegung, Fokussierung, eindeutige sichere Bereiche, clean) sind die verbindliche Grundlage.
 - **Umsetzung:**
   - `vfx_charge` (Sammeln am Ursprung).
-  - ~~Füll-Countdown~~ und Verdichtung (`tg_render`).
+  - ~~Füll-Countdown und Verdichtung (`tg_render`).~~ Seit 30.11. entfernt; die Verdichtung leisten die Vorzeichen (`hz_pre_render`).
   - ~~Fokus-Umriss: Ein heller, ungefüllter Umriss läuft von außen auf die echte Kante zusammen (`tg_scaled`).~~ Die getönte Fläche bleibt exakt die Schadensfläche.
-  - *Seit 27.11. gilt [[Kampf & Begegnungen]] 5.0 (Die Attacke ist die Warnung):* Füll-Countdown und Fokus-Umriss sind als eigenständige Marker ersetzt; Sammeln, Verdichtung und Elementpartikel bleiben als Vorzeichen der Attacke selbst. Ist bis zur Umsetzung unverändert.
+  - *Seit 27.11. gilt [[Kampf & Begegnungen]] 5.0 (Die Attacke ist die Warnung):* Füll-Countdown und Fokus-Umriss sind als eigenständige Marker ersetzt; Sammeln, Verdichtung und Elementpartikel bleiben als Vorzeichen der Attacke selbst. Seit 30.11. für alle Gegner umgesetzt.
   - Elementpartikel innerhalb der Form.
 
 ## 3. Verbindliche Bewegungsreferenz: Terranigma

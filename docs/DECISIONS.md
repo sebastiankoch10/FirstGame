@@ -59,6 +59,12 @@ Einzelheiten und gemeldete Kollisionen: [[Progression & Builds]] „Gesamtplan�
 ## Gefahrenmarkierungen (Nutzer, 30.11.2026 spät)
 - **2026-11-30 · Alle Gefahrenmarkierungen weg, bei allen Gegnern und Bossen.** Sichtbar ist nur die Attacke, die sich vorher in klein zeigt (Vorbild Dornenkäfig des Dornenhüters); Attacken, die sich von selbst aufbauen (Flammenatem, Meteore), brauchen kein eigenes Vorzeichen. Die Marker bleiben als unsichtbare Vorlage für Geometrie und Treffer. Entscheidet die bisher offene Frage „Marker bei Hexen, Behemoth, Minibossen, Elite“ ([[Boss-Design]] B2, Roadmap K12).
 
+## Umsetzung „keine Gefahrenmarkierungen“ (Agent, 30.11.2026)
+- **2026-11-30 · Vorzeichen nach Element und Form statt je Attacke von Hand:** Wo eine Gefahr keinen eigenen Look hat, wählt `hz_auto_look` (Erde Risse, physisch Staub, Linie Glutbahn, Ring kreisendes Element, sonst Glut, Eiskristalle, Funken oder Giftblasen) und `hz_act_auto` das aktive Bild. Grund: Alle Attacken aller Gegner sind damit sofort ohne Marker, mit einem Baukasten statt drei Dutzend Einzelbildern; eigene Effekte je Boss kommen vom Nutzer (Entwurf in Codex) und ersetzen die allgemeinen dann je Gefahrenart.
+- **2026-11-30 · Geschossfächer der Minibosse:** statt eines Sektors am Boden sammelt sich die Energie am Boss, kurze Strahlen zeigen die Schussrichtungen. Grund: Der Sektor zeigte keine Trefferfläche, sondern nur die Richtung; das leistet die Attacke am Körper.
+- **2026-11-30 · Marker-Renderer gelöscht, nicht abgeschaltet:** Die „unsichtbare Vorlage“ des Nutzers ist die Geometrie mit Uhr und Treffertest (`telegraph_make`, `bv2_*`), die unverändert bleibt. Der Zeichencode der Marker wäre toter Code (Regel „Projekt aufgeräumt halten“); er steht in der Git-Historie.
+- **2026-11-30 · Elite-Beute nach der Seltenheitsregel:** Elitegegner würfelten fest Blau oder Gelb; das widersprach „erstes Level nur weiß“. Jetzt `equipment_roll_rarity(1)`.
+
 ## Testwerkzeuge (Nutzer, 30.11.2026)
 - **2026-11-30 · Absturzcode 0xC0000005 beim Beenden gilt als PASS mit Hinweis,** wenn das Ergebnis vollständig ist und keine Prüfung fehlschlägt (Nutzer; ersetzt „Suite wiederholen“). Jeder andere Ausgangscode bleibt FAIL. Umsetzung: `exit_verdict` in `tests/tools/test_copy.py`.
 - **2026-11-30 · Eine Liste je Sache (Nutzer: nicht doppelt pflegen).** Testordner und Aufbewahrung stehen nur in `tests/tools/qa.py`, Eingabe-Ersetzung und Vorspann der Testkopien nur in `tests/tools/test_copy.py` (Agent: Ort und Aufteilung).
