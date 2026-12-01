@@ -4,6 +4,10 @@ updated: 2026-12-01
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-01 · Codex · Talentbaum-Entwurf und Editorübergabe
+- Entwurf: `FirstGame_ArtPack/ui/menu_style_tests_2026-11/talent_tree_mix_1_3_2026-12-01.png`; Anordnung 1, Gestaltungselemente 3, ausgearbeitete große Orbs 1.
+- Editoranforderung und Exportverhalten in Progression & Builds dokumentiert; nur Konzept, keine Spielcodeänderung und keine Tests.
+
 ### 2026-12-01 · Claude · Balancing K4, Runden 0–2 (Level 1)
 - Geändert: `survivor_balance` (Stufenkosten ×0,45), `spell_v2` (Stufen nach vollem Build ohne Wahl), `gameplay` (`weapon_balance`, `weapon_definition_base`), `talents` (`talent_bot_invest(_mixed)`), Werkzeuge `native_mc_harness.gml`, `run_career.py` (`--xp`, kein Bossabbruch mit `--god`), `analyze_career.py` (Abschnitt Tempo je Klasse), Test `feature_harness`; Messdaten `QA/data/balance-2026-12-01/`.
 - Tests: docs, anchors, static PASS; Regression 820, Feature 984 (neu: Stufen nach vollem Build ohne Wahl), Boss 199, Level 48, Klassen 151, Welt 100 PASS (Welt mit dem bekannten Absturzcode nach vollständigem Ergebnis). Messläufe Runde 0–2: je 24 Spielstände mit unverwundbaren Bots (gelaufen, Ergebnisse im Datenordner); Stab der Arkanistin 46 danach ohne eigene Messung.

@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, progression, talente, ausruestung]
-updated: 2026-11-30
+updated: 2026-12-01
 status: verbindlich (Fachgebiet Progression); Talent- und Ausrüstungsteil bis 24.11. unter DESIGN/TALENTS_AND_EQUIPMENT.md
 ---
 # Progression & Builds
@@ -267,6 +267,10 @@ Alle Zahlenwerte sind **neue, bewusst moderate Designwerte**. Sie sind nicht dur
 - **HUD:**
   - „Talentpunkte: N [T]“ neben der Stufe
   - Einblendung „+1 Talentpunkt (Stufe 8) – [T]“
+
+**Entwurfsrichtung für den Talentbaum (Nutzerwahl 01.12.2026; noch nicht umgesetzt oder persönlich abgenommen):** Der Baum füllt die gesamte Talentfläche; Detailinfos erscheinen als kompakte Karte direkt im Baumfeld statt in einer festen Seitenhälfte. Die Anordnung folgt Entwurf 1, Hintergrund und feine, verzweigte Verbindungslinien Entwurf 3. Kleine Knoten bleiben schlichte Orbs und zeigen beim Hover einen knappen Tooltip. Nur mittlere und große Knoten sind grafisch ausgearbeitet; die großen Orbs orientieren sich an Entwurf 1. Das Konzeptbild ist eine Stil- und Layoutreferenz, keine Vorlage für Text, Knotenbestand oder pixelgenaue Übernahme: [Talentbaum-Mix 1+3](../../FirstGame_ArtPack/ui/menu_style_tests_2026-11/talent_tree_mix_1_3_2026-12-01.png).
+
+**Talentbaum-Editor (Nutzeranforderung 01.12.2026; Umsetzung offen):** Als separater Entwurfsmodus im Spiel soll er alle Klassenbäume bearbeiten können, ohne Talentwirkungen, Kosten oder den aktiven Spielbaum zu verändern. Jede Klasse ist aufklappbar. Eine Vorlage setzt alle vorhandenen Knoten zunächst auf „klein“; der Nutzer kann Knoten auf der Fläche frei verschieben und ihre Darstellungsgröße in klein, mittel oder groß ändern. Drei ein- und ausklappbare Leisten enthalten die vorhandenen Knoten nach Größe; beim Öffnen einer Leiste erscheinen Suchfeld und Filter nach Werten/Attributen. Die Fläche zeigt feine, zurückhaltende Hilfslinien des Vorlagenlayouts; als echte Verbindungen gelten nur die vom Nutzer ausgewählten Knotenpaare. Ein Übergabe-Button erzeugt eine lesbare, kopierbare Layoutbeschreibung samt strukturierten Daten (Klasse, Knoten-ID, Größe, Position, Verbindungen), die in den nächsten Claude-Code-Prompt übernommen werden kann. Er löst keinen externen Prompt selbst aus. Platzieren und Auswählen erhalten einen kurzen, dumpfen, leisen Klickton unter Beachtung der Effektlautstärke.
 
 ### Talentdefinitionen
 

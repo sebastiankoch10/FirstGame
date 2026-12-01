@@ -1,8 +1,11 @@
 ---
 tags: [decisions, architektur, design]
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
+
+## Talentbaum-Oberfläche und Editor (Nutzerwahl 01.12.2026)
+- **2026-12-01 · Talentbaum-Konzeptmix 1+3.** Der Baum füllt seine Fläche; dunkel-sternenkartenartiger Hintergrund und feine Verbindungen, kleine Orbs mit kurzem Hover-Tooltip, nur mittlere und große Knoten ausgearbeitet; Stil der großen Orbs aus Entwurf 1. Ein separater Editor darf nur Layout und Knotengröße bearbeiten und exportiert einen kopierbaren Übergabestand für Claude Code. Siehe [[Progression & Builds]] „Oberfläche“.
 
 ## Kampagne, Spielstand-Simulation, Gamepad (Nutzer, 30.11.2026)
 - **2026-11-30 · Kampagne als Spielstand.** Neun Level (drei Akte) von je 30 Minuten, freigeschaltet durch den Endboss des vorigen; Schwierigkeit wächst je Level; Talente und Ausrüstung bleiben dauerhaft. Ein früheres Level ist mit späterer Stärke spürbar leichter, Bossen muss man trotzdem ausweichen. Große Stärkesprünge sind die Auto-Hit-Stufen der großen Talentknoten. Soll in [[Leitbild]] und [[Progression & Builds]]; nichts davon ist gebaut.

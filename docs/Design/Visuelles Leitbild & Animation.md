@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, grafik, animation, referenz]
-updated: 2026-11-30
+updated: 2026-12-01
 status: verbindlich (Fachgebiet Art Direction, Darstellung, Animationsqualität)
 ---
 # Visuelles Leitbild & Animation
@@ -45,6 +45,7 @@ Rang 2 unter [[Leitbild]]. Die Technik (wie es gebaut wird) steht in [[Technisch
   - Kleine Sprites werden **nicht** einfach hochskaliert (Auftrag 22.11.).
 - **Bestehendes bewahren:** Das Drachenmodell und die ArtPack-Originale werden nicht verändert. Erweitert wird nur.
 - **Menüs (seit 29.11., Stil von Codex, `FirstGame_ArtPack/ui/menu_style_tests_2026-11/`):** helle Elfenbeinkarten im dunkelblauen Rahmen, blaue Auswahlflächen, zurückhaltende Goldkanten; Talentknoten als leere Orbs, Symbole erst bei Auswahl; unentdeckte Elemente farblos mit Fragezeichen. Gezeichnet im Spiel (`scripts/menu_v3`), die Bilder sind Beispiele, keine Vorlagen zum Einkleben. Hauptmenü und Level-up-Auswahl sind noch im alten Stil.
+- **Talentbaum-Ausnahme (Nutzerwahl 01.12.2026):** Für die Baumfläche gilt die dunkle, sternkartenartige Gestaltung mit feinen Verbindungen aus dem gewählten Konzept; der äußere Menürahmen bleibt im bestehenden Menüstil. Details und Editor-Anforderungen: [[Progression & Builds#Oberfläche]].
 
 ## 3a. Referenz Angriffsaufbau und Telegraphing (Auftrag 26.11., Phase 2A)
 - **Quelle:** <https://www.youtube.com/watch?v=AbYWv1KrQwg>, Sequenz 03:43–03:58, besonders 03:56 (<https://www.youtube.com/watch?v=AbYWv1KrQwg&t=223s>). Es ist der Endkampf gegen Dark Gaia in Terranigma.
