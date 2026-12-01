@@ -112,7 +112,8 @@ function qa_build_plan() {
 /// Career = one save game: run after run with what the earlier runs left (talents, equipment), level after level.
 /// Arguments: -qa_class, -qa_persona, -qa_keep=all|meta|none (talent points that survive a run: all earned ones,
 /// only those of main bosses as in the game today, none), -qa_gear=1|0 (equipment survives), -qa_levels=N,
-/// -qa_attempts=N (cap per level), -qa_hpmult / -qa_dmgmult = comma lists per level (enemy and boss factors).
+/// -qa_attempts=N (cap per level), -qa_hpmult / -qa_dmgmult = comma lists per level (enemy and boss factors),
+/// -qa_xp=N (account experience at the start of the career, 1.12.2026: measures an advanced save game).
 function qa_number_list(_text) {
     var parts=string_split(_text,","),out=[];for(var i=0;i<array_length(parts);i++)if(parts[i]!="")array_push(out,real(parts[i]));
     if(array_length(out)==0)array_push(out,1);return out;
@@ -120,7 +121,7 @@ function qa_number_list(_text) {
 function qa_career_init() {
     global.qa_career={class_name:qa_arg("class","Sword"),persona:qa_arg("persona","average"),keep:qa_arg("keep","all"),gear:qa_arg("gear","1")=="1",
         levels:real(qa_arg("levels","1")),max_attempts:real(qa_arg("attempts","12")),hp_mult:qa_number_list(qa_arg("hpmult","1")),dmg_mult:qa_number_list(qa_arg("dmgmult","1")),
-        label:qa_arg("label",""),level:0,attempt:0,run:0,saved:undefined,start:undefined,finished:false,outcome:""};
+        label:qa_arg("label",""),level:0,attempt:0,run:0,saved:undefined,start:undefined,finished:false,outcome:"",start_xp:real(qa_arg("xp","0"))};
 }
 function qa_gear_score() {
     var total=0,count=0,slots=equipment_slots();
@@ -140,6 +141,10 @@ function qa_career_apply() {
         global.talent_points=0;global.talent_points_meta=0;global.talent_spent=sv.spent;global.talent_spent_meta=sv.spent;
         talent_account_sync();talent_rebuild_cache(); // the bot spends the free points at the start of the run (talent_bot_invest), standing for the title menu
         if(c.gear){global.equipment=variable_clone(sv.equipment);global.equipment_backpack=variable_clone(sv.backpack);equipment_rebuild_cache();}
+    } else if(c.start_xp>0) { // first run of a career that starts with an advanced account
+        var acc=savegame_state();acc.xp=c.start_xp;acc.run_level=savegame_level_of(acc.xp);
+        global.talent_ranks={};global.talent_ranks_meta={};global.talent_points=0;global.talent_points_meta=0;global.talent_spent=0;global.talent_spent_meta=0;
+        talent_account_sync();talent_rebuild_cache();
     }
     apply_passives(pl);pl.hp=pl.max_hp;
     var g=qa_gear_score();
@@ -274,7 +279,7 @@ function qa_bot_step(_policy) {
     qa_bot_apply_plan();
 }
 function qa_resolve_choice() {
-    if(variable_global_exists("talent_points") && global.talent_points>0 && !global.game_over)talent_bot_invest(); // bots spend talent points deterministically
+    if(variable_global_exists("talent_points") && global.talent_points>0 && !global.game_over)talent_bot_invest(true); // bots spend talent points deterministically, class and general tree in turn
     if(global.game_over || (!global.levelup_active && !global.chest_collected))return;
     var opts=global.spell_options,index=0,best=-1000000;
     for(var i=0;i<array_length(opts);i++) {
@@ -311,8 +316,9 @@ function qa_world_tick() {
 function qa_stalled() {
     if(global.qa_mode!="career" && global.qa_mode!="runs")return false;
     if(global.qa_ticks-global.qa_kill_tick>240*60)return true;
+    // an invulnerable bot (pace measurements) keeps going through a long boss fight; only a run without kills stalls
     var n=array_length(global.qa_bosses);
-    return n>0 && global.qa_bosses[n-1].ended<0 && global.round_seconds-global.qa_bosses[n-1].started>420;
+    return !global.qa_god && n>0 && global.qa_bosses[n-1].ended<0 && global.round_seconds-global.qa_bosses[n-1].started>420;
 }
 function qa_sample_stage() {
     var points=[60,180,300,600,900,1200,1500,1800,2100,2400];

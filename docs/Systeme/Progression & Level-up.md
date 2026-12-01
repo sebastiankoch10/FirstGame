@@ -1,6 +1,6 @@
 ---
 tags: [system, progression]
-updated: 2026-11-28
+updated: 2026-11-30
 ---
 # Progression & Level-up
 
@@ -8,7 +8,7 @@ updated: 2026-11-28
 Erfahrung über Elementarpartikel (bis 27.11. Münzen), Levelaufstieg, Zauberwahl, Truhen, Magnet-Orb.
 
 ## Wichtige Dateien
-- `scripts/spell_v2`: `progression_try_level` (zwischen zwei Wahlen mindestens 6 s). Vergibt über `talent_on_level` auch Talentpunkte.
+- `scripts/spell_v2`: `progression_try_level` (zwischen zwei Stufen mindestens 6 s). Seit 01.12. (K4) gehen die Stufen nach vollem, erwachtem Build weiter, dann ohne Wahl und nur mit dem Stufenwachstum (`level_growth`); der Altmodus der Suiten hält die alte Grenze. `talent_on_level` gibt nur noch im Altmodus Talentpunkte.
 - XP-Kurve über `progression_cost`. Details in `docs/_archive/berichte/QA_PROJECT_INVENTORY.md`.
 - **Seit 28.11. ist die Münze ein Elementarpartikel** ([[Elemente]]): gleiche Erfahrung, dazu ein dauerhafter Elementarbestand. Objekt, Culling und Magnet sind unverändert.
 - Objekte: `objects/ObjectElementParticle` (Elementarpartikel, technischer Name unverändert), `ObjectMagnetOrb` (nur von Bossen), `ObjectChest` (Bossbelohnung, löst eine Zauberwahl aus).
@@ -16,9 +16,10 @@ Erfahrung über Elementarpartikel (bis 27.11. Münzen), Levelaufstieg, Zauberwah
 - `scripts/handle_chest_selection` leitet an `spell_choices_v2` weiter.
 - **Seit 27.11.:** Münzen außerhalb des Aufsammelquadrats verlassen ihren Step sofort (gleiches Verhalten, weniger Rechenzeit); Glitzern, Magnetspur, Aufsammelfunken und der Level-up-Effekt kommen aus `scripts/fx_world` ([[Licht, Wetter & Effekte]]).
 - **Angebot:** `spell_choices_v2` bietet nur aktive und passive Fähigkeiten an (die Waffenkarte `id -2` ist seit 28.11. entfernt). Ist nichts mehr wählbar, erscheint die Karte „Build vollstaendig“ (`id -1`).
-- Talentpunkte: Nur Punkte von Hauptbossen bleiben dauerhaft, Punkte aus Levelaufstiegen gelten nur im Run (`talent_on_level`, siehe [[Talente]]).
+- Talentpunkte kommen seit 30.11. aus der Kontostufe des Spielstands, nicht aus dem Lauf ([[Spielstände & Titelmenü]], [[Talente]]).
 - `scripts/progression_audit`: speichert Messpunkte des Runs als JSON (siehe [[Speichern & Einstellungen]]).
 
+- **Tempo seit 01.12. (K4, erste Werte):** `progression_config().scale` = 0,45 multipliziert jede Stufe (außer im Altmodus); damit erreichen Bots in Akt 1 Level 1 bei Minute 30 Stufe 63–72 (Kontostufe 7) bzw. 48–62 (neues Konto), Ziel des Nutzers 60–90. Messung: `QA/data/balance-2026-12-01/`.
 - **Weniger, größere Level-ups (seit 28.11.):** `progression_cost` kostet je Stufe so viel wie 113/59 alte Stufen zusammen (`progression_stretch`, alte Kurve in `progression_cost_base`); 59 Stufen kosten exakt, was vorher 113 kosteten. Jede Stufe bringt zusätzlich Stufenwachstum ([[Zauber & Passiva]]). Talentpunkte ab Stufe 2 alle 2 Stufen ([[Talente]]).
 
 ## Abhängigkeiten

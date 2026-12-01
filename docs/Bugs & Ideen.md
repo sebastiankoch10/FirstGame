@@ -30,8 +30,7 @@ Nur Notizen, **nichts davon wurde behoben**. Gefunden beim Lesen von Code und Do
   - Samurai-Ausweichen: Posen aus dem Rollen-Bogen ohne die Purzelbilder, kein eigener Phasen-Bogen. Eigene Standpose fehlt weiter.
   - Talentvorschau: Boden und Skelett als Bild, kein Licht und keine Partikel der Welt; Elementversion zeigt nur den farbigen Klingenrand.
   - Icons: Ausrüstungsstücke aus den Tafeln freigestellt (Kanten), Bodenbilder der Beute nicht genutzt; die drei Varianten je Fähigkeit und Talent dienen als Stufen (Zuordnung vom Agenten).
-  - Leuchtende Flora: gezeichnete Pixelblüten, keine Grafik von Codex. Hexen, Behemoth, Minibosse und Elitegegner zeigen weiter gerahmte Warnflächen.
-  - Kampagne: nur Doku und die Hooks `level_definitions` / `population_encounter`; Level 2 und 3 sowie Akte gibt es nicht.
+  - Leuchtende Flora: gezeichnete Pixelblüten, keine Grafik von Codex.
   - Drachen-Effekte (29.11.): im Spiel gezeichnete Lagen nach den Konzepttafeln, kein Feinschliff. Flammen sind Stufenformen, keine gemalten Flammenmassen; der Flügelsturm zeigt am Maul weiter eine große Windklinge. Hexen, Behemoth und Minibosse haben noch die gerahmten Flächen.
   - Die drei Geschoss-Bögen des ArtPacks (Eislanze, Feuerprojektil, Sporensamen) sind nicht importiert.
   - Ungetestet im Spiel: alle Werte der Hits 4–6, der Schleife 4-5-6, des Nebels, der Samurai, des Rings und die kleineren Radien des Mireheart. Der Waldläufer feuert öfter Salven als früher.
@@ -65,7 +64,6 @@ Nur Notizen, **nichts davon wurde behoben**. Gefunden beim Lesen von Code und Do
 - **Diktieren im Urteilsdialog ungetestet** (seit 26.11. abends): Die Windows-Spracheingabe (Win+H) sollte direkt ins Kommentarfeld schreiben (`keyboard_string`); automatisch nicht prüfbar, bisher nicht ausprobiert. → [[Review-Center]]
 - **Grafik-Overhaul, Restpunkte der visual-qa-Zweitmeinung (26.11.):**
   - Rauch über einem waagerechten Feuerstrahl könnte die Fläche nach oben verlassen; nicht geprüft, weil die Aufnahme nur senkrechte und schräge Strahlen zeigt.
-  - Die 1-px-Ränder der Gefahrenflächen sind feiner als die Weltgrafik; das war schon vorher so.
   - Der getönte Strahlbereich ist auf hell beleuchtetem Boden nur über Farbton und Rand vom Boden abgesetzt (Tönung inzwischen 0,65).
   → [[Visuelles Leitbild & Animation]] 7
 - **Drache, Befunde der visual-qa vom 27.11. außerhalb der Gefahrenflächen (offen, nicht ungefragt bearbeiten):**

@@ -38,6 +38,9 @@ Drei Klassen mit eigener automatischer Startwaffe: Schwertmeister (`Sword`), Ark
 - **Kein Auto-Hit im Sprung** (`weapon_auto_step`): Im Steigen und Fallen beginnt kein neuer Hit; ein laufender Hieb oder Schuss läuft zu Ende, die Abklingzeit läuft weiter. Slide greift weiter an.
 - **Schlagspur an der Reichweite** (`vfx_slash_reach` in `scripts/master_combat`): dünne helle Sichel auf dem echten Radius und Winkel des Treffers, auch bei Hieben, die die Figur selbst zeigt. Platzhalter bis zur Slash-Grafik des Nutzers.
 
+## Seit 01.12. (K4, erste Werte)
+- `weapon_definition` (`scripts/gameplay`) = Grundwerte aus `weapon_definition_base` plus Schaden und Abklingzeit aus `weapon_balance`: Schwert 25 / 44, Samurai 28 / 48, Waldläufer 8 / 18, Arkanistin 46 / 72 (vorher 18, 20, 6 und 25 / 96). Der Altmodus der Suiten behält die alten Werte. Grund und Messung: [[DECISIONS]], `QA/data/balance-2026-12-01/`.
+
 ## Abhängigkeiten
 [[Spieler & Bewegung]] · [[Talente]] (Klassenbäume) · [[Ausrüstung]] (Waffenschaden %) · [[Licht, Wetter & Effekte]] · [[Progression & Level-up]] (Waffenkarten)
 

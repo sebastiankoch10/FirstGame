@@ -34,7 +34,7 @@ def run_one(exe, out_dir, rows_path, job, args):
                '-qa_class=' + job['class_name'], '-qa_persona=' + job['persona'], '-qa_keep=' + job['keep'],
                '-qa_gear=' + str(job['gear']), '-qa_levels=' + str(args.levels), '-qa_attempts=' + str(args.attempts),
                '-qa_hpmult=' + args.hpmult, '-qa_dmgmult=' + args.dmgmult, '-qa_seed=' + str(job['seed']),
-               '-qa_batch=' + str(args.batch), '-qa_label=' + args.label, '-qa_god=' + ('1' if args.god else '0'),
+               '-qa_batch=' + str(args.batch), '-qa_label=' + args.label, '-qa_god=' + ('1' if args.god else '0'), '-qa_xp=' + str(args.xp),
                '-qa_checkpoint=qa-career-' + tag + '-' + str(os.getpid()) + '.jsonl']
     startup = subprocess.STARTUPINFO()
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
@@ -99,7 +99,8 @@ def main():
     ap.add_argument('--workers', type=int, default=8)
     ap.add_argument('--batch', type=int, default=600, help='game ticks per drawn frame (speed only)')
     ap.add_argument('--timeout', type=int, default=6 * 3600, help='seconds per career')
-    ap.add_argument('--god', action='store_true', help='bot takes no damage (only to check that it finds the way)')
+    ap.add_argument('--god', action='store_true', help='bot takes no damage (pace measurements; a long boss fight does not stall it)')
+    ap.add_argument('--xp', type=int, default=0, help='account experience at the start of every career (advanced save game; 0 = new)')
     args = ap.parse_args()
     for name, allowed in (('classes', CLASSES), ('personas', PERSONAS), ('keep', ['all', 'meta', 'none']), ('gear', ['0', '1'])):
         for v in getattr(args, name).split(','):

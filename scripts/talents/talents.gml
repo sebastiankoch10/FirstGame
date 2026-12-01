@@ -470,7 +470,9 @@ function talent_frame_panel(_x,_y,_w,_h,_accent) {
     for(var i=0;i<4;i++){var q=c[i];draw_rectangle(q[0],q[1],q[0]+q[2]*9,q[1]+q[3]*2,false);draw_rectangle(q[0],q[1],q[0]+q[2]*2,q[1]+q[3]*9,false);}
 }
 /// Bots (QA simulations): first the large nodes and what they require, then the class values, then the general ones.
-function talent_bot_invest() {
+/// _mixed: after the large nodes, alternate between the class tree and the general tree (career bots, K4 1.12.2026);
+/// otherwise the class tree first (test mode and review keep their builds).
+function talent_bot_invest(_mixed=false) {
     var defs=talent_definitions(),guard=0;
     while(global.talent_points>0 && guard<96) {
         guard++;var done=false;
@@ -481,9 +483,10 @@ function talent_bot_invest() {
             for(var k=0;k<array_length(d.req) && !done;k++)if(talent_rank(d.req[k][0])<d.req[k][1] && talent_block_reason(d.req[k][0])=="")done=talent_invest(d.req[k][0]);
             if(done)break;
         }
+        var general_first=_mixed && (global.talent_spent mod 2)==1;
         for(var pass=1;pass<3 && !done;pass++)for(var i=0;i<array_length(defs) && !done;i++) {
             var d=defs[i];
-            if((pass==1)==(d.tree=="general"))continue;
+            if(((pass==1)!=general_first)==(d.tree=="general"))continue;
             if(talent_block_reason(d.id)=="")done=talent_invest(d.id);
         }
         if(!done)break;

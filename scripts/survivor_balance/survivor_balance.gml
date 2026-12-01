@@ -18,7 +18,7 @@ function progression_cost(_level) {
     if(k<=1)return progression_cost_base(_level);
     var lvn=max(1,floor(_level)),lo=floor((lvn-1)*k+.0001),hi=max(lo+1,floor(lvn*k+.0001)),total=0; // epsilon: 59 * (113/59) must floor to 113
     for(var o=lo+1;o<=hi;o++)total+=progression_cost_base(o);
-    return total;
+    return max(1,round(total*progression_config().scale)); // K4 (1.12.2026): levels about twice as fast, target level 60-90 by minute 30 in act 1 level 1
 }
 function progression_cost_base(_level) {
     var lv=max(1,floor(_level));
@@ -125,7 +125,7 @@ function population_step(_spawner,_dt) {
     global.population_metrics.refill_ms=(get_timer()-started)/1000;
 }
 
-function progression_config() {static cfg={first:[1,16,24],early_end:14,early_base:36,early_step:10,late_base:146,late_step:2.3,late_curve:0.012,min_gap:6};return cfg;}
+function progression_config() {static cfg={first:[1,16,24],early_end:14,early_base:36,early_step:10,late_base:146,late_step:2.3,late_curve:0.012,min_gap:6,scale:.45};return cfg;}
 /// Rule of a level encounter for the horde, or undefined for the normal population. Every level progression answers
 /// here (the forest: dwp_population); further levels and acts add their own rule in the same form:
 /// {share of the normal population that may live at once, guard: boss whose approach stays free, court: only inside

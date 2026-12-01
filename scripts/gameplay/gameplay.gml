@@ -14,6 +14,23 @@ function combat_mask() {
     return global.body_mask;
 }
 function weapon_definition(_class) {
+    var w=weapon_definition_base(_class);
+    if(!spell_legacy()){var k=weapon_balance(_class);w.damage=k.damage;w.cooldown=k.cooldown;} // the legacy suites keep the values below
+    return w;
+}
+/// Start weapons of the current game (K4 1.12.2026, user targets of 30.11.: auto hits 30-40 % of the damage, all classes
+/// about equally fast; bot measurements in QA/data/balance-2026-12-01). +40 % damage for every class; the mage +84 % and a third
+/// faster (a new mage dealt a quarter of the sword's auto-hit damage; 56 made her the fastest class from account level
+/// 7 on). First values, not played by a person.
+function weapon_balance(_class) {
+    switch(_class) {
+        case "Mage":return {damage:46,cooldown:72}; // 56 made her the fastest class from account level 7 on (round 2)
+        case "Ranger":return {damage:8,cooldown:18};
+        case "Samurai":return {damage:28,cooldown:48};
+    }
+    return {damage:25,cooldown:44};
+}
+function weapon_definition_base(_class) {
     switch(_class) {
         case "Mage": return {name:"Sternenstab",damage:25,power_scale:1,cooldown:96,range:480,kind:"wand",speed:10};
         case "Ranger": return {name:"Waldbogen",damage:6,power_scale:0.5,cooldown:18,range:580,kind:"bolt",speed:16};

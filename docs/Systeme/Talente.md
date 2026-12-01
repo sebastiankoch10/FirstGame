@@ -14,7 +14,7 @@ Datengetriebene Talentbäume mit drei Knotengrößen (seit 30.11., Baum für dre
   - Wirkung: `talent_equipment_apply`; Bereich eines Knotens auf dem Feld: `talent_area` (Kampf, Magie, Bewegung, Überleben)
   - Große Knoten (`big:true`, `hits:[…]`, `cost`): `*_core` (2 Ränge, `fx:{weapon_hit:1}`, Hits 2–3) und `*_flow` (1 Rang, `fx:{weapon_flow:1}`, Hits 4–6). `weapon_hits_unlocked()` liefert 1–3 bzw. 6 (Altmodus immer 4); `weapon_seq_advance` (nächster Hit; mit `*_flow` einmal 1–6, dann Schleife 4-5-6), `weapon_seq_break` (Schaden setzt auf 1 zurück, Aufruf in `player_receive_damage`). Gelesen in `class_weapon_auto_step` und `master_combat`.
   - `talent_big_definitions` (aus den Definitionen abgeleitet), `talent_is_big`, `talent_big_for_hit(k)` (Knoten, dem Hit k gehört), `talent_core_id` (erster großer Knoten)
-  - Bots: `talent_bot_invest`
+  - Bots: `talent_bot_invest(_mixed)` (große Knoten zuerst, dann Klassenbaum; mit `_mixed` seit 01.12. abwechselnd Klassen- und allgemeiner Baum, so die Spielstand-Simulation)
   - Testhilfe: `dev_cheat_points` in `scripts/gameplay` gibt Punkte für die laufende Sitzung und nimmt sie mit einem Respec wieder zurück (nie gespeichert).
 - `scripts/talent_v3/talent_v3.gml` (seit 29.11., Oberfläche): `talent_menu_layout`, `tv3_nodes` (legt die Orbs je Bereich in ein Raster: Tiefe nach außen, Pfade in Reihen), `tv3_node_state`, `talent_map_step`, `tv3_action`, `talent_map_draw`, `tv3_card_draw` (Detailkarte, „Braucht: …“), `tv3_preview_draw` (gezeichnete Vorschau, Schleife 2,4 s), Ring der Elemente am großen Knoten (`tv3_radial_*`). `talent_menu_step` in `talents.gml` schließt den Ring mit Esc.
 - Klassenmechaniken in `scripts/master_combat` und `scripts/class_weapons`.

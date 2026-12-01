@@ -59,6 +59,13 @@ Einzelheiten und gemeldete Kollisionen: [[Progression & Builds]] „Gesamtplan�
 ## Gefahrenmarkierungen (Nutzer, 30.11.2026 spät)
 - **2026-11-30 · Alle Gefahrenmarkierungen weg, bei allen Gegnern und Bossen.** Sichtbar ist nur die Attacke, die sich vorher in klein zeigt (Vorbild Dornenkäfig des Dornenhüters); Attacken, die sich von selbst aufbauen (Flammenatem, Meteore), brauchen kein eigenes Vorzeichen. Die Marker bleiben als unsichtbare Vorlage für Geometrie und Treffer. Entscheidet die bisher offene Frage „Marker bei Hexen, Behemoth, Minibossen, Elite“ ([[Boss-Design]] B2, Roadmap K12).
 
+## Balancing K4, Runden 0–2 (Agent, 01.12.2026)
+- **2026-12-01 · Messen mit unverwundbaren Bots und drei Kontoständen** (neu, Kontostufe 7, 25) statt sofort mit ganzen Spielständen: Tempo und Schadensanteile sind so über volle 30 Minuten messbar, unabhängig davon, wie gut der Bot ausweicht. Ergebnisse und Befehle: `QA/data/balance-2026-12-01/`.
+- **2026-12-01 · Stufen kosten 45 %** (`progression_config().scale`). Grund: Ziel des Nutzers Stufe 60–90 bis Minute 30 in Akt 1 Level 1; vorher erreichten Bots 19–36. Erste Werte.
+- **2026-12-01 · Stufen gehen nach vollem, erwachtem Build ohne Wahl weiter** (nur Stufenwachstum). Grund: Bei 58 war Schluss, das Ziel reicht bis 90; die 59 Wahlen vom 28.11. bleiben unverändert. Umsetzungsentscheidung des Agenten.
+- **2026-12-01 · Startwaffen +40 %, Arkanistin 46 / 72 statt 25 / 96** (`weapon_balance`; der Altmodus der Suiten behält die alten Werte). Grund: Auto-Hits waren im typischen Zustand von Akt 1 zu schwach, eine neue Arkanistin machte ein Viertel des Auto-Hit-Schadens des Schwerts. Erste Werte.
+- **2026-12-01 · Auto-Hit-Anteil nicht weiter an Zahlen gedreht**, sondern als Kollision gemeldet (Roadmap „Offene Fragen“): Der Anteil hängt am Spielstand, ein fester Wert über die Kampagne braucht eine Designentscheidung.
+
 ## Durchsicht des Kanons (Agent, 01.12.2026, K7)
 - **2026-12-01 · Kanon an die Entscheidungen vom 28.–30.11. angeglichen** (gezielte Suche nach veralteten Aussagen, kein vollständiges Neulesen): Leitbild (Fortschritt zwischen den Läufen), Progression & Builds (Talentpunkte aus dem Spielstand, Respec im Titelmenü, Ausrüstung mit Seltenheiten, Stufe und Quellen vom 30.11., Elemente der Kampagne statt Gewichtung je Biom, Laufziele geben Erfahrung, weitere Talentquellen), Klassen (drei Plätze statt sechs), Boss-Design (Schwenk ohne Pfeile und Countdown), Kampf & Begegnungen (kein Countdown), Qualitätsstandard (Vorzeichen-Rendering), Visuelles Leitbild (Sumpf und Aschenfrost nicht im Spiel), Roadmap B5 (abgeschaltete Fähigkeiten bleiben abgeschaltet). Ersetztes ist durchgestrichen oder als „bis 30.11.“ vermerkt.
 

@@ -118,6 +118,11 @@ function ft_controller_tick() {
             for(var g=0;g<2;g++){var gl=g==0 ? global.active_spells : global.passive_spells;for(var ai=0;ai<array_length(gl);ai++)learn_spell(gl[ai].id);}
             spell_choices_v2("levelup");
             ft_check(array_length(spell_awake_candidates())==0 && array_length(global.spell_options)==1 && global.spell_options[0].type=="info","with all six awakened the information card comes, never an empty choice");
+            // K4 (1.12.2026): with everything awakened the levels go on, without a choice
+            global.game_paused=false;global.levelup_active=false;global.spell_options=[];
+            var lv_a=global.current_level,nx_a=global.next_levelup_time;global.next_levelup_time=0;global.xp=global.xp_needed;
+            ft_check(progression_try_level() && global.current_level==lv_a+1 && !global.levelup_active && !global.game_paused,"a complete, awakened build keeps levelling without a choice (level growth only)");
+            global.current_level=lv_a;global.xp=0;global.xp_needed=progression_cost(lv_a);global.next_levelup_time=nx_a;apply_passives(pl);
             pl.crit_chance=aw_keep;instance_destroy(aw_dummy);
             global.game_paused=false;global.levelup_active=false;global.spell_options=[];global.active_spells=keep_a;global.passive_spells=keep_p;apply_passives(pl);
             // HUD (orders 28. and 29.11.): the three passives in a row above the three actives, centred at the bottom, nothing overlaps.
@@ -825,7 +830,7 @@ function ft_controller_tick() {
             with(c1)instance_destroy();with(c2)instance_destroy();
             // --- fewer, bigger level-ups
             var sum_new=0,sum_old=0;for(var i=1;i<=59;i++)sum_new+=progression_cost(i);for(var i=1;i<=113;i++)sum_old+=progression_cost_base(i);
-            ft_check(progression_cost(1)==progression_cost_base(1) && sum_new==sum_old,"59 level-ups cost exactly what 113 cost before (first one unchanged): "+string(sum_new));
+            ft_check(progression_cost(1)==progression_cost_base(1) && abs(sum_new-sum_old*progression_config().scale)<=30,"59 level-ups cost what 113 cost before, times the scale of the curve (first one unchanged): "+string(sum_new));
             for(var i=0;i<3;i++){global.active_spells[i].level=9;global.passive_spells[i].level=9;}
             ft_check(spell_build_complete(),"three + three abilities at level 9 complete the build");
             for(var i=0;i<3;i++){global.active_spells[i].level=1;global.passive_spells[i].level=1;}

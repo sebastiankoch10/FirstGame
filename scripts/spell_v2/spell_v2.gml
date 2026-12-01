@@ -13,11 +13,17 @@ function spell_build_complete() {
     return true;
 }
 function progression_try_level() {
-    // a complete build keeps levelling while an ability is left to awaken (power stage, scripts/spell)
-    if(global.game_paused || global.game_over || global.round_seconds<global.next_levelup_time || (spell_build_complete() && array_length(spell_awake_candidates())==0) || global.xp<global.xp_needed)return false;
+    // A complete build is offered the power stage while an ability is left to awaken (scripts/spell). Once everything is
+    // awakened the levels go on without a choice and bring their growth (level_growth; K4 1.12.2026: level 60-90 by
+    // minute 30 in act 1 level 1). The legacy suites keep the old stop.
+    var nothing=spell_build_complete() && array_length(spell_awake_candidates())==0;
+    if(global.game_paused || global.game_over || global.round_seconds<global.next_levelup_time || (nothing && spell_legacy()) || global.xp<global.xp_needed)return false;
     global.xp-=global.xp_needed;global.current_level++;global.xp_needed=progression_cost(global.current_level);
     talent_on_level(global.current_level);
-    fg_sfx("level_up");fx_levelup();handle_chest_selection("levelup");return true;
+    fg_sfx("level_up");fx_levelup();
+    if(nothing){global.next_levelup_time=global.round_seconds+progression_config().min_gap;if(instance_exists(ObjectPlayer))apply_passives(ObjectPlayer);}
+    else handle_chest_selection("levelup");
+    return true;
 }
 function spell_v2_init() {global.spell_fields=[];global.spell_bursts=[];global.spell_links=[];global.spell_trace_id=0;}
 function spell_link(_ax,_ay,_bx,_by,_element) {

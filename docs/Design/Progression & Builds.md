@@ -141,7 +141,8 @@ Alle Teile hängen zusammen: Gegner zerfallen zu Elementarpartikeln → Partikel
 
 - **Fähigkeiten (Ü7, Ist in [[Zauber & Passiva]]):** drei aktive Plätze, automatisch ausgelöst (Ziel: nächster Gegner, Feuerball: dichteste Gruppe); Pool Feuerball, Kettenblitz, Frostnova, Sternenfall, Gravitationsbrunnen, Sonnenurteil mit längeren Abklingzeiten und mehr Wirkung je Einsatz.
 - **Passiva (Ü7):** Erneuerung (Heilung, bedingt schneller), Splitterschild (Schild, explodiert beim Zerbrechen), Lebensschild (Schild, heilt beim Zerbrechen), Frosthauch (Kontrolle), Hirschgeist und Lichtfee (Begleiter). Grenzen gegen Trivialisierung: kleine Schildmengen mit Aufladepause, Heilung in Abständen, Bosse werden nie eingefroren oder zurückgestoßen und nur schwach verlangsamt.
-- **Level-ups:** 59 statt 113 Wahlen bei gleicher Erfahrung über die Zeit; jede Stufe bringt zusätzlich Stufenwachstum (+0,15 Power, +1,2 Leben, +0,3 % Waffentempo), das den Durchschnitt der alten Werte-Passiva ersetzt; Talentpunkte alle 2 Stufen.
+- **Level-ups:** 59 statt 113 Wahlen bei gleicher Erfahrung über die Zeit; jede Stufe bringt zusätzlich Stufenwachstum (+0,15 Power, +1,2 Leben, +0,3 % Waffentempo), das den Durchschnitt der alten Werte-Passiva ersetzt; ~~Talentpunkte alle 2 Stufen~~ (seit 30.11. aus dem Spielstand).
+- **Seit 01.12. (K4, Ziel des Nutzers Stufe 60–90 bis Minute 30 in Akt 1 Level 1):** Die Stufen kosten 45 % (erste Werte, Bot-Messung `QA/data/balance-2026-12-01/`). Ist der Build voll und alles erwacht (etwa ab Minute 25 bei Kontostufe 7), gehen die Stufen ohne Wahl weiter und bringen nur das Stufenwachstum.
 
 **PLANNED (nicht umgesetzt)**
 - Weitere große Knoten, Versionen für Wind, Erde, Licht und Dunkelheit, klassenspezifische Unterschiede der Kerne.

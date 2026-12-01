@@ -4,6 +4,11 @@ updated: 2026-11-30
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-01 · Claude · Balancing K4, Runden 0–2 (Level 1)
+- Geändert: `survivor_balance` (Stufenkosten ×0,45), `spell_v2` (Stufen nach vollem Build ohne Wahl), `gameplay` (`weapon_balance`, `weapon_definition_base`), `talents` (`talent_bot_invest(_mixed)`), Werkzeuge `native_mc_harness.gml`, `run_career.py` (`--xp`, kein Bossabbruch mit `--god`), `analyze_career.py` (Abschnitt Tempo je Klasse), Test `feature_harness`; Messdaten `QA/data/balance-2026-12-01/`.
+- Tests: docs, anchors, static PASS; Regression 820, Feature 984 (neu: Stufen nach vollem Build ohne Wahl), Boss 199, Level 48, Klassen 151, Welt 100 PASS (Welt mit dem bekannten Absturzcode nach vollständigem Ergebnis). Messläufe Runde 0–2: je 24 Spielstände mit unverwundbaren Bots (gelaufen, Ergebnisse im Datenordner); Stab der Arkanistin 46 danach ohne eigene Messung.
+- Doku: Progression & Level-up, Klassen & Startwaffen, Tests & QA, Talente, Progression & Builds, Roadmap (K4, K5, Kollision), DECISIONS. Kein Push.
+
 ### 2026-12-01 · Claude · Ein Boss-Ablauf für alle Hauptbosse (K11b)
 - Geändert: `boss_framework_v2` (`boss_encounter_step`, `_flow`, `_state`, `_timing`, `_phase`, `_rotation`, `_next`, `_begin`, `_draw`; Tod des Drachen über `boss_v2_die`), `dragon_encounter` und `dragon_boss` (nur noch eigene Teile), `boss_encounters_v2` (dito), `boss_combat`, `boss_choreo`, `dragon_parts`, `atmosphere`, `fx_attacks`, `ObjectBossMonster/Step_0`, `ObjectController/Draw_73`, Tests `class_dragon_harness`, `boss_harness`, `boss_v2_harness`, Telemetrie-Anker.
 - Tests: docs, anchors, static PASS; Regression 820, Feature 980, Boss 199 (mit Ausweich-Orakel), Level 48, Klassen 151, Visual 30, Welt 100, Review 23 PASS (Boss und Welt mit dem bekannten Absturzcode beim Beenden nach vollständigem Ergebnis, als PASS gewertet).
