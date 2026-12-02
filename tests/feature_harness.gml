@@ -862,6 +862,7 @@ function ft_controller_tick() {
             ft_check(fresh2==60 && mix_ok,"in the first six level-ups two of three cards are new abilities, the third an upgrade when one exists ("+string(fresh2)+"/60)");
             // horde of the open phase and pickups of the run (user order 01.12.2026)
             var keep_rs=global.round_seconds,keep_ec=variable_global_exists("elite_counter") ? global.elite_counter : 0;
+            var keep_en=variable_global_exists("elite_next") ? global.elite_next : 0;global.elite_run=global.run_token;global.elite_next=1000000000; // no elite in between
             global.elite_counter=1;global.round_seconds=0;var hz0=population_spawn_enemy(pl.x+900,pl.y,"scout");
             global.elite_counter=1;global.round_seconds=400;var hz1=population_spawn_enemy(pl.x+900,pl.y,"scout");
             ft_check(hz0.skeleton_role=="scout" && abs(hz0.max_hp/hz1.max_hp-horde_config().early_hp)<.01,"skeletons start at 30 % of their life and are full from minute 5 ("+string(round(hz0.max_hp))+" / "+string(round(hz1.max_hp))+")");
@@ -872,13 +873,20 @@ function ft_controller_tick() {
             array_sort(hz_a,true);var hz_gap=0;for(var i=0;i<array_length(hz_a);i++)hz_gap=max(hz_gap,(i+1<array_length(hz_a) ? hz_a[i+1] : hz_a[0]+360)-hz_a[i]);
             ft_check(hz_made>=4 && hz_made==array_length(hz_a) && hz_in==0 && hz_gap>=horde_config().ring_gap-1,"a ring of the horde comes from outside the view and keeps its gap ("+string(hz_made)+" enemies, gap "+string(round(hz_gap))+" degrees)");
             with(ObjectMonster)if(!variable_instance_exists(id,"ft_old"))instance_destroy();
+            // more enemies (user order 02.12.2026): denser stock, swarm waves as a double ring
+            var sw_made=horde_event_spawn("swarm",20),sw_r=[];
+            with(ObjectMonster)if(!variable_instance_exists(id,"ft_old"))array_push(sw_r,point_distance(pl.x,pl.y,x,y));
+            array_sort(sw_r,true);
+            ft_check(sw_made>=8 && array_length(sw_r)==sw_made && sw_r[sw_made-1]-sw_r[0]>=horde_config().swarm_depth*.8,"a swarm wave comes as a double ring outside the view ("+string(sw_made)+" enemies)");
+            with(ObjectMonster)if(!variable_instance_exists(id,"ft_old"))instance_destroy();
+            ft_check(population_profile(1800).minimum==260 && population_profile(300).minimum==100 && population_profile_tuned(1800).minimum==150,"the open forest holds 100 enemies at minute 5 and 260 at minute 30, the temple waves keep 150");
             var hz_sp=instance_find(ObjectSpawner,0),hz_flow=-1;
             if(instance_exists(hz_sp)){hz_flow=0;repeat(25)hz_flow+=horde_inflow(hz_sp,{minimum:60},{alive:0},0);}
             ft_check(hz_flow>=0 && (instance_exists(ObjectBossMonster) ? hz_flow==0 : abs(hz_flow-25)<=1),"new enemies keep coming: 5 s at a stock of 60 bring "+string(hz_flow)+" (a boss fight keeps the refill only)");
             run_pickup_reset();pl.hp=pl.max_hp*.5;var hz_hp=pl.hp;run_pickup_take("heal",pl);
             ft_check(abs(pl.hp-hz_hp-pl.max_hp*run_pickup_config().heal_share)<.01,"the potion heals a quarter of the life");
             pl.hp=pl.max_hp;
-            var hz_en=population_spawn_enemy(pl.x+60,pl.y,"scout"),hz_el=population_spawn_enemy_base(pl.x-60,pl.y);elite_force(hz_el);var hz_elhp=hz_el.hp;
+            var hz_en=population_spawn_enemy(pl.x+60,pl.y,"scout"),hz_el=population_spawn_enemy_base(pl.x-60,pl.y);elite_force(hz_el,[]);var hz_elhp=hz_el.hp;
             run_pickup_take("bomb",pl);
             ft_check(hz_en.hp<=0 && hz_el.hp>0 && hz_el.hp<hz_elhp,"the bomb fells ordinary enemies in view and wounds elites");
             with(hz_en)instance_destroy();with(ObjectChest)ft_old=true;with(ObjectMagnetOrb)ft_old=true;
@@ -887,6 +895,32 @@ function ft_controller_tick() {
             ft_check(hz_c1==hz_c0+1 && instance_number(ObjectChest)==hz_c1 && instance_number(ObjectRunPickup)+instance_number(ObjectMagnetOrb)==hz_p0+1,"an elite leaves a chest, at most one a minute, otherwise a potion, bomb or magnet");
             with(hz_el)instance_destroy();with(ObjectChest)if(!variable_instance_exists(id,"ft_old"))instance_destroy();with(ObjectMagnetOrb)if(!variable_instance_exists(id,"ft_old"))instance_destroy();
             with(ObjectRunPickup)instance_destroy();with(ObjectMonster)if(hp<=0)instance_destroy();
+            // elites in a rhythm with traits (user order 02.12.2026)
+            var ec=elite_config();
+            ft_check(abs(elite_gap(0)-ec.gap_start)<.01 && abs(elite_gap(1800)-ec.gap_end)<.01,"an elite comes every 55 s at the start of the run and every 40 s at minute 30");
+            global.round_seconds=130;global.elite_next=125;
+            var el_a=population_spawn_enemy(pl.x+700,pl.y,"scout"),el_b=population_spawn_enemy(pl.x+720,pl.y,"scout");
+            ft_check(elite_is(el_a) && !elite_is(el_b) && array_length(el_a.elite_traits)==1 && global.elite_next>170,"the clock makes the next enemy an elite with one trait, the one after it stays normal");
+            with(el_a)instance_destroy();with(el_b)instance_destroy();
+            global.round_seconds=1000;global.elite_next=900;var el_c=population_spawn_enemy(pl.x+700,pl.y,"scout");
+            ft_check(elite_is(el_c) && array_length(el_c.elite_traits)==2 && el_c.elite_traits[0]!=el_c.elite_traits[1],"from minute 15 an elite carries two different traits ("+string(el_c.elite_traits)+")");
+            with(el_c)instance_destroy();global.elite_next=1000000000;
+            var el_s=population_spawn_enemy_base(pl.x+700,pl.y);elite_force(el_s,["shield"]);var s_hp=el_s.hp,s_sh=el_s.elite_shield;
+            apply_attack_damage(el_s,s_sh*.2,pl,0);var s_ok1=el_s.hp==s_hp && el_s.elite_shield<s_sh;
+            apply_attack_damage(el_s,s_sh*1.2,pl,0);
+            ft_check(s_sh>0 && s_ok1 && el_s.elite_shield<=0 && el_s.hp<s_hp,"the shield trait takes the first third of the life, then the life suffers");
+            var el_g=population_spawn_enemy_base(pl.x+700,pl.y+300);elite_force(el_g,["guard"]);
+            var g_n=population_spawn_enemy_base(pl.x+760,pl.y+300),g_far=population_spawn_enemy_base(pl.x+700,pl.y+700);elite_guards_refresh();
+            ft_check(elite_guard_factor(g_n)==ec.guard_factor && elite_guard_factor(g_far)==1 && elite_guard_factor(el_g)==1,"a guarding elite halves the damage of its neighbours, not of far enemies or itself");
+            var el_f=population_spawn_enemy_base(pl.x+700,pl.y-300),f_base=el_f.base_move_speed;elite_force(el_f,["fast"]);
+            ft_check(abs(el_f.base_move_speed/f_base-ec.fast_mult)<.01,"the fast trait runs 60 % faster");
+            var el_k=population_spawn_enemy_base(pl.x+220,pl.y+120);elite_force(el_k,["caller","frost"]);el_k.elite_call_t=0;el_k.elite_frost_t=0;
+            var k_n0=instance_number(ObjectMonster),k_fr=0;elite_traits_step(el_k,.016,elite_owner());
+            for(var i=0;i<array_length(global.bv2_hazards);i++)if(global.bv2_hazards[i].kind=="elite_frost")k_fr++;
+            ft_check(instance_exists(elite_owner()) && instance_number(ObjectMonster)>k_n0 && k_fr>=1,"the caller calls skeletons and the frost trail leaves an announced ice patch ("+string(instance_number(ObjectMonster)-k_n0)+" called)");
+            with(ObjectMonster)if(!variable_instance_exists(id,"ft_old"))instance_destroy();elite_guards_refresh();
+            for(var i=array_length(global.bv2_hazards)-1;i>=0;i--)if(global.bv2_hazards[i].kind=="elite_frost")array_delete(global.bv2_hazards,i,1);
+            global.elite_next=keep_en;
             global.round_seconds=keep_rs;global.elite_counter=keep_ec;
             // three lives (user order 01.12.2026): a lethal hit with a life left pauses on the talent tab, the figure
             // stands up again on the spot with full life, close enemies are gone; with one life left a death ends the run

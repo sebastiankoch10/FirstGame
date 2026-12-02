@@ -29,7 +29,7 @@ if (hp <= 0) {
     // Explicit self: the bare name resolves to the master_skeleton script asset (always truthy).
     var shard=instance_create_layer(x, y, "Instances", ObjectElementParticle); // elemental particle: experience and element
     fx_enemy_death(id,shard.element); // the body dissolves into the element of its particle (visual only)
-    if(elite_is(id))elite_on_death(id);
+    if(self.elite)elite_on_death(id);
     else if(self.master_skeleton)master_skeleton_remains(id);
     global.run_kills++;
     fg_sfx("enemy_death");
@@ -39,7 +39,7 @@ if (hp <= 0) {
     exit;
 }
 
-if(elite_is(id) && !global.game_paused && elite_step(id,min(.05,max(0,delta_time/1000000))))exit;
+if(self.elite && elite_step(id,min(.05,max(0,delta_time/1000000))))exit; // paused frames left above
 if(self.master_skeleton){master_skeleton_step(min(.05,max(0,delta_time/1000000)));exit;}
 
 var monster_action = "idle";

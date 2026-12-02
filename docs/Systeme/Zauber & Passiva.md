@@ -56,7 +56,7 @@ updated: 2026-12-01
   | Hirschgeist | Begleiter, Sturmlauf alle 7,0 → 4,6 s durch die Gegner (Schaden, 1,5 s Verlangsamung) |
   | Lichtfee | Begleiterin, heilt alle 9,0 → 5,8 s 6 → 22 Leben; bei vollem Leben schießt sie |
 
-- **Keine Elemente an Zaubern (Nutzerentscheidung 29.11.):** Die am Vormittag gebaute Spezialisierung (`scripts/spell_spec`) ist am selben Tag wieder entfernt; Elemente gehören nur zu den großen Talentknoten ([[Talente]]).
+- ~~**Keine Elemente an Zaubern (Nutzerentscheidung 29.11.):**~~ **Ersetzt am 02.12. abends:** jeder Zauber hat ein festes Element nach seinem Thema (für Reaktionen und Fusion, [[Progression & Builds]]); ein Wahlsystem gibt es weiter nicht. Frühere Fassung: Die am Vormittag gebaute Spezialisierung (`scripts/spell_spec`) ist am selben Tag wieder entfernt; Elemente gehören nur zu den großen Talentknoten ([[Talente]]).
 - **Stufenwachstum** (`level_growth` in `scripts/apply_passives`): je Stufe +0,15 Power, +1,2 Leben, +0,3 % Waffentempo; ersetzt den Durchschnitt der alten Werte-Passiva und steht im Level-up-Bildschirm.
 - **Altmodus** (`global.spell_legacy_mode`, `spell_legacy()`): 18 + 18 Fähigkeiten, je 6 automatische Plätze, alte XP-Kurve, kein Stufenwachstum. Nur für die alten Suiten `regression` und `classes` ([[Tests & QA]]).
 

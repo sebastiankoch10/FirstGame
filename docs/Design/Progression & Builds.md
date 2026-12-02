@@ -312,11 +312,35 @@ Schreibweise: Rang 3, 6 und 9 jeweils A oder B. „Normale Gegner“ heißt ohne
 
 Wind, Erde, Licht und Dunkelheit folgen, sobald diese Elemente Versionen bekommen.
 
-**OFFEN (Frage an den Nutzer vom 02.12.): Fähigkeiten verschmelzen**
-- Wunsch des Nutzers: wie HoloCure („zwei volle Waffen verschmelzen, dabei wird ein Platz frei“), dazu Hades (Duo-Segen) und „wenn man Feuer und Blitz hat, bekommt man etwas anderes … für alles eine Kombination“.
-- **Kollision:** Zauber tragen seit 29.11. kein Element. Eine Fusion nach Elementpaar braucht ein Element je Fähigkeit (das Thema oben).
-- **Modelle:** Reaktion (Vorbild Genshin Impact, Divinity 2: Element A am Gegner, Element B trifft, Reaktion; immer an, kein Platz), Duo-Karte (Hades: mit Zaubern zweier Elemente erscheint eine Karte, die beide verbindet), Fusion (HoloCure: zwei Fähigkeiten auf Rang 9 verschmelzen zu einer neuen, ein Platz wird frei). Empfehlung des Agenten: Reaktion als Grundlage, Fusion als großer Moment auf Rang 9.
-- **Ideen je Paar:** Feuer + Blitz Überladung (Brennende explodieren beim Blitztreffer); Feuer + Eis Dampf (Wolke bremst und schadet); Eis + Blitz Splitter (Gefrorene zerspringen); Feuer + Wind Feuersturm (Tornado wie beim Drachen); Eis + Wind Blizzard (wandernder Schneesturm); Blitz + Wind Gewitterwolke (folgt dir); Feuer + Erde Magma (Boden bleibt Lava); Eis + Erde Gletscher (Eiswand); Licht + Feuer Sonnenfeuer (Brand heilt dich); Licht + Dunkelheit Finsternis (Gegner geschwächt, du geschützt); Dunkelheit + Blitz Leerenblitz (Blitze ziehen zusammen); Dunkelheit + Eis Seelenfrost (Gefrorene kämpfen nach dem Tod kurz für dich).
+**DESIGN (beschlossen, Nutzer 02.12.2026 abends): Elemente der Zauber, Reaktionen, Fusion, Duo-Karten**
+- Anlass: Nutzer: „Model Reaktion finde ich gut, will ich haben. Und Fusion mag ich eigentlich auch … die Ideen mit den Paaren quasi keine neuen Zauber, sondern Kombinationen, wenn der Schaden aufeinander trifft … wenn die Gegner eingefroren, geschockt oder verbrannt sind, dann die Affinität von der Waffe draufkommt, soll es immer den Effekt von einem Paar haben.“ Antworten auf die Rückfragen am selben Abend: jeweils die Empfehlung des Agenten.
+- **Festes Element je Zauber** (ersetzt „Zauber tragen keine Elemente“ vom 29.11.; ein Wahlsystem an Zaubern gibt es weiter nicht): das Thema ist das Element. Feuer: Feuerball, Glutspur. Eis: Frostnova, Frostlanze. Blitz: Kettenblitz, Sturmtotem. Licht: Sternenfall, Sonnenurteil. Dunkelheit: Gravitationsbrunnen, Seelenernte. Erde: Bebenschritt. Wind: Klingenwirbel.
+- **Zustände:** Ein Zaubertreffer hinterlässt den Zustand seines Elements: Brand (Feuer), Frost (verlangsamt oder eingefroren, Eis), Schock (Blitz), Markierung (Licht), Fluch (Dunkelheit), Erschütterung (Erde), Aufwind (Wind). Sie stehen sichtbar an der Silhouette (Leitbild G5, Kampf & Begegnungen 7).
+- **Reaktion nur durch die Waffe:** Trifft ein Auto-Hit mit der Element-Affinität seines großen Knotens einen Gegner mit dem Zustand eines anderen Elements, löst er die Reaktion des Paars aus und verbraucht den Zustand. Zauber zünden sich nicht gegenseitig. So werden die Talente (Element der großen Knoten) für die Zauber wichtig. Der Name der Reaktion steht kurz über dem Gegner; eine Übersicht aller Paare steht im Pausemenü.
+- **Reaktionen (Paare ungeordnet; Waffen-Elemente heute Feuer, Eis, Blitz):**
+
+  | Paar | Reaktion | Wirkung |
+  |---|---|---|
+  | Feuer + Eis | Dampf | Eine Wolke bremst und schadet über einige Sekunden |
+  | Feuer + Blitz | Überladung | Der Gegner explodiert und trifft seine Nachbarn |
+  | Eis + Blitz | Splitter | Der Gegner zerspringt, Splitter fliegen weiter |
+  | Feuer + Wind | Feuersturm | Ein Feuertornado (3D wie beim Drachen) zieht durch die Gegner |
+  | Eis + Wind | Blizzard | Ein wandernder Schneesturm verlangsamt alles darin |
+  | Blitz + Wind | Gewitterwolke | Eine Wolke folgt dir einige Sekunden und wirft Blitze |
+  | Feuer + Erde | Magma | Der Boden wird für einige Sekunden zu Lava |
+  | Eis + Erde | Gletscher | Eisstacheln brechen im Kreis aus dem Boden und halten fest |
+  | Blitz + Erde | Erdung | Ein Entladungsring betäubt alle normalen Gegner in der Nähe kurz |
+  | Feuer + Licht | Sonnenfeuer | Der Brand heilt dich, solange er brennt |
+  | Eis + Licht | Prisma | Lichtstrahlen brechen sich am Gegner zu drei weiteren |
+  | Blitz + Licht | Richtspruch | Ein Blitz springt auf jeden markierten Gegner im Bild |
+  | Feuer + Dunkelheit | Seelenbrand | Schwarze Flammen; stirbt der Gegner, springen sie auf Nachbarn |
+  | Eis + Dunkelheit | Seelenfrost | Gefrorene kämpfen nach dem Tod einige Sekunden für dich |
+  | Blitz + Dunkelheit | Leerenblitz | Der Blitz zieht die Gegner um das Ziel zusammen |
+
+  Licht + Dunkelheit (Finsternis: Kreis, in dem Gegner geschwächt und du geschützt bist) und die übrigen Paare ohne Feuer, Eis oder Blitz folgen, wenn die großen Knoten weitere Elemente bekommen. Bosse: Reaktionen schaden ihnen, Kontrolle (Betäuben, Zusammenziehen, Festhalten) wirkt auf sie nicht.
+- **Fusion auf Rang 9 (Vorbild HoloCure):** Stehen zwei Zauber verschiedener Elemente auf Rang 9, kann im Level-up eine Fusionskarte kommen. Die Fusion vereint beide in einem Platz (der zweite wird frei), wirkt wie beide zusammen und löst ihre Paar-Reaktion selbst aus, ohne Waffe. Gilt für aktive Zauber.
+- **Duo-Karten (Vorbild Hades):** Hast du einen Zauber mit Element A und eine Waffen-Affinität B, kann im Level-up eine Duo-Karte zu dieser Reaktion kommen. Sie verstärkt genau diese Reaktion (größer, stärker, eine Zusatzwirkung) und belegt keinen Platz.
+- **Lesbarkeit (Nutzer: „ob es irgendwann zu viel wird“):** Plätze bleiben 4 + 4; Zustände an der Silhouette, Reaktionsname über dem Gegner, Übersicht im Pausemenü. Danach gründlicher Durchgang über die ganze Oberfläche (Nutzer: „die ganze UI mit allen Sachen nochmal anpassen … auf hohem Niveau“), sobald alle neuen Systeme stehen.
 
 **PLANNED:** Umsetzung in Roadmap K30 und K31.
 

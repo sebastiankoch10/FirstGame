@@ -13,7 +13,9 @@ monster_hurt_timer = 0;
 monster_visual_key = "";
 monster_visual_sprite = player_artpack_sprite(self.master_skeleton ? "spr_master_skeleton_idle_down" : "spr_fg_slime_idle");
 sprite_index = monster_visual_sprite;
-separation_phase = irandom(3);
+separation_phase = irandom(3);sep_x=0;sep_y=0; // staggered separation (enemy_pursue)
+elite=false; // elite_make sets it (scripts/survivor_balance)
+skeleton_baked=false;forest_role=""; // set later by master_skeleton_prefix and the forest roles; read every frame
 hurt_flash_timer = 0;
 damage_number = 0;
 damage_number_timer = 0;

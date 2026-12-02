@@ -38,7 +38,7 @@ function scenery_point_blocked(_x,_y,_pad=0) {
 function scenery_resolve(_actor,_old_x,_old_y) {
     // Perf 28.11.: an actor that did not move, or whose new position is free, needs no further test (the common case:
     // one point test instead of two, none at all without movement). Same result as testing the old position first.
-    if((_actor.x==_old_x && _actor.y==_old_y) || !level_world_room())return;
+    if((_actor.x==_old_x && _actor.y==_old_y) || room!=Room1)return; // level_world_room inline (perf 02.12.2026)
     if(!scenery_point_blocked(_actor.x,_actor.y-6,10))return;
     if(scenery_point_blocked(_old_x,_old_y-6,10))return;
     var next_x=_actor.x,next_y=_actor.y;_actor.x=_old_x;

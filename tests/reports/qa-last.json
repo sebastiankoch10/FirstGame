@@ -1,14 +1,78 @@
 {
- "date": "2026-12-02 16:45",
- "commit": "ab6c9f6b",
- "tier": 1,
+ "date": "2026-12-02 20:19",
+ "commit": "1d1388d9",
+ "tier": 3,
  "dirty": true,
  "results": [
   {
    "suite": "docs",
    "status": "PASS",
-   "seconds": 1,
+   "seconds": 6,
    "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-docs.log"
+  },
+  {
+   "suite": "anchors",
+   "status": "PASS",
+   "seconds": 0,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-anchors.log"
+  },
+  {
+   "suite": "static",
+   "status": "PASS",
+   "seconds": 112,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-static.log"
+  },
+  {
+   "suite": "regression",
+   "status": "PASS",
+   "seconds": 108,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-regression.log",
+   "checks": 829.0,
+   "detail": "Absturzcode 0xC0000005 beim Beenden nach vollstaendigem Ergebnis ohne Fehlschlag (bekannter sporadischer Fehler, als PASS gewertet)"
+  },
+  {
+   "suite": "feature",
+   "status": "PASS",
+   "seconds": 156,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-feature.log",
+   "checks": 1104.0
+  },
+  {
+   "suite": "boss",
+   "status": "PASS",
+   "seconds": 1115,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-boss.log",
+   "checks": 199.0,
+   "detail": "Absturzcode 0xC0000005 beim Beenden nach vollstaendigem Ergebnis ohne Fehlschlag (bekannter sporadischer Fehler, als PASS gewertet)"
+  },
+  {
+   "suite": "level",
+   "status": "PASS",
+   "seconds": 217,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-level.log",
+   "checks": 48.0
+  },
+  {
+   "suite": "classes",
+   "status": "PASS",
+   "seconds": 137,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-classes.log",
+   "checks": 151.0
+  },
+  {
+   "suite": "visual",
+   "status": "PASS",
+   "seconds": 136,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-visual.log",
+   "checks": 30.0
+  },
+  {
+   "suite": "world",
+   "status": "PASS",
+   "seconds": 308,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-world.log",
+   "checks": 100.0,
+   "detail": "Absturzcode 0xC0000005 beim Beenden nach vollstaendigem Ergebnis ohne Fehlschlag (bekannter sporadischer Fehler, als PASS gewertet)"
   }
  ]
 }

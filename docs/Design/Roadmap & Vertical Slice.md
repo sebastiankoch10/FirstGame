@@ -278,6 +278,8 @@ Vorgaben in [[Kampf & Begegnungen]] (Horde, Zielwahl, Nebel), [[Progression & Bu
 | K33 | Stärke nach Bot-Messung einstellen (Gegnerseite frei, Nutzer 02.12.; Werte der neuen Fähigkeiten erste Werte) | **PLANNED** |
 | K34 | Alle Bosse als Ultimate-Kampf in 3D: Sumpfbehemoth, Zwillingshexen, drei Minibosse; Länge der Drachenattacken ([[Boss-Design]] E3) | **PLANNED** |
 | K35 | 3D für die übrigen Attacken: vorhandene Zauber, Gegnerangriffe ([[Fähigkeiten, VFX & Audio]] „Alle Attacken in Tiefe“) | **PLANNED** |
+| K36 | Elemente der Zauber, 15 Reaktionen (die Waffe zündet), Fusion auf Rang 9, Duo-Karten, Übersicht der Paare im Pausemenü ([[Progression & Builds]]) | **PLANNED** (beschlossen 02.12. abends) |
+| K37 | Gründlicher Durchgang über die ganze Oberfläche (Level-up, Pausemenü, HUD, Testraum, Talentbaum) nach den neuen Systemen (Nutzer 02.12.) | **PLANNED** |
 | K26 | 3D-Effekte nach dem Feuertornado: Bodeneinschlag als Erdwelle, fliegender Flammenatem, Feuerwirbel Phase 1 als wandernde Tornados (`scripts/hazard_depth`) | **TESTED** 02.12. (Suiten), Filme beim Nutzer; erste Fassung, nicht abgenommen |
 
 ### Offene Fragen
@@ -289,7 +291,7 @@ Vorgaben in [[Kampf & Begegnungen]] (Horde, Zielwahl, Nebel), [[Progression & Bu
 - **Spieldauer und Versuche je Level:** Richtung steht („einige Versuche, nicht langweilig“); die Laufdauer bleibt 30 Minuten (Nutzer 01.12.), seit 01.12. mit drei Leben je Lauf.
 - **Auto-Hit-Frage: beantwortet am 02.12.** (kein fester Anteil; Auto-Hits sind das Können, Zauber der Build, [[Progression & Builds]] „Fähigkeiten, Wahlränge und Kombo-Ladungen“). Frühere Fassung: Am Drachen (Minute 30, Fähigkeiten Rang 9) machen die Auto-Hits ohne Talente 6–8 % des Schadens, mit 25 Talentpunkten 62 %, mit allen 61 %; Talente stärken fast nur die Auto-Hits. a) fester Anteil von etwa einem Drittel, dann brauchen die Fähigkeiten eigene Talentknoten, die mit dem Spielstand wachsen; b) früh tragen die Fähigkeiten, später die Auto-Hits, dann fällt das Ziel 30–40 % weg.
 - ~~**Drachenattacken auf 10–20 s (02.12.):** Mehrere Attacken sind kürzer ([[Bugs & Ideen]]); verlängern oder so lassen?~~ Nutzer 02.12.: Der Agent entscheidet (K34).
-- **Fähigkeiten verschmelzen (02.12., Frage an den Nutzer):** Reaktion, Duo-Karte oder Fusion; Kollision mit „Zauber ohne Element“ (29.11.). [[Progression & Builds]] „Fähigkeiten, Wahlränge und Kombo-Ladungen“, Abschnitt OFFEN.
+- ~~**Fähigkeiten verschmelzen (02.12., Frage an den Nutzer)**~~ Beantwortet am Abend: Reaktionen (die Waffe zündet), Fusion auf Rang 9, Duo-Karten, festes Element je Zauber (K36).
 - **Schwierigkeit je Level:** Wie viel schwerer ist jedes nächste Level, wie viel leichter ein früheres mit späterer Stärke? (Qualitativ im Leitbild, Zahlen offen.)
 - **Mehr Plätze oder mehr Auswahl** gegen zu wenig Abwechslung: vielleicht später (Nutzer 30.11.).
 - **Zahl der großen Knoten je Klasse:** „mehr“, Maßstab Path of Exile und die Skalierung über alle Level; genaue Zahl offen.

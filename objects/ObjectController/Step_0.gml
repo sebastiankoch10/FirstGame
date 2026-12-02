@@ -1,4 +1,5 @@
 fg_audio_tick(max(0,delta_time/1000000));
+enemy_cull_step(); // view rectangle of the enemy draw and separation (scripts/gameplay)
 boss_test_pending_start();
 boss_test_tick(max(0,delta_time/1000000));review_tick(max(0,delta_time/1000000));
 if(troom_step()) return; // test room: frozen world, training dummy, its menu (scripts/test_room)

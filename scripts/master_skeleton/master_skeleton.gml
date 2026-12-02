@@ -2,14 +2,14 @@
 function master_skeleton_init() {
     master_skeleton=true;monster_species="master_skeleton";skeleton_role="warrior";
     skeleton_clock=0;skeleton_action="idle";skeleton_direction="down";
-    skeleton_attacking=false;skeleton_attack_time=0;skeleton_strike=false;
+    skeleton_attacking=false;skeleton_attack_time=0;skeleton_strike=false;skeleton_sprite_key_a="";skeleton_sprite_key_d="";
     monster_visual_sprite=player_artpack_sprite("spr_master_skeleton_idle_down");
     sprite_index=monster_visual_sprite;image_index=0;image_speed=0;image_xscale=1;
 }
 function master_skeleton_step(_dt) {
     var dist=instance_exists(ObjectPlayer) ? point_distance(x,y,ObjectPlayer.x,ObjectPlayer.y) : 99999;
     // forest fairy, snake and wisp (scripts/forest_enemies): only the snake also bites like a skeleton
-    var special=forest_enemy_is(id),melee=!special || forest_role=="snake";
+    var special=forest_role!="",melee=!special || forest_role=="snake"; // forest_enemy_is inline (forest_role starts empty, Create)
     if(melee && !skeleton_attacking && dist<48 && hit_stun<=0 && !(special && forest_cast>=0)) {skeleton_attacking=true;skeleton_attack_time=0;}
     skeleton_strike=false;
     var action=dist>55 ? "walk" : "idle";
@@ -37,7 +37,7 @@ function master_skeleton_step(_dt) {
     if(action!=skeleton_action){skeleton_clock=0;skeleton_action=action;}
     skeleton_clock+=_dt;
     // Same sprite as before; looked up by name only when action or facing changes (was a string lookup per frame).
-    if(!variable_instance_exists(id,"skeleton_sprite_key_a") || skeleton_sprite_key_a!=action || skeleton_sprite_key_d!=skeleton_direction) {
+    if(skeleton_sprite_key_a!=action || skeleton_sprite_key_d!=skeleton_direction) { // keys start empty (master_skeleton_init)
         skeleton_sprite_key_a=action;skeleton_sprite_key_d=skeleton_direction;skeleton_sprite_cached=player_artpack_sprite(master_skeleton_prefix(id)+action+"_"+skeleton_direction);
     }
     sprite_index=skeleton_sprite_cached;

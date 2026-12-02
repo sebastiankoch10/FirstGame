@@ -41,13 +41,25 @@ function progression_cost_base(_level) {
     if(lv<=cfg.early_end)return ceil(cfg.early_base+cfg.early_step*(lv-4));
     var n=lv-cfg.early_end-1;return ceil(cfg.late_base+cfg.late_step*n+cfg.late_curve*n*n);
 }
+/// Stock of the open phase. Order 02.12.2026 ("man braucht viel mehr Monster"): 260 instead of 150 at minute 30, 100
+/// instead of 60 at minute 5. The measured limit after the horde work of the same day is about 250 enemies at 60 frames
+/// (perf suite, FG_PERF_HORDE); runtime_cap (at most 300) still lowers the stock on slow machines. First values.
 function population_profile(_seconds) {
-    var times=[0,60,180,300,600,1200,1800],counts=[18,24,40,60,80,110,150];
-    var wanted=150;
-    for(var i=0;i<6;i++) if(_seconds<times[i+1]) {
-        wanted=lerp(counts[i],counts[i+1],clamp((_seconds-times[i])/(times[i+1]-times[i]),0,1));break;
+    static times=[0,60,180,300,600,1200,1800],counts=[24,36,70,100,140,200,260];
+    if(spell_legacy())return population_profile_tuned(_seconds); // the legacy suites keep the stock of 01.12.2026
+    return population_profile_from(_seconds,times,counts,300);
+}
+/// The stock of 01.12.2026 for the level encounters (temple waves): those fights keep the numbers they were tuned with.
+function population_profile_tuned(_seconds) {
+    static times=[0,60,180,300,600,1200,1800],counts=[18,24,40,60,80,110,150];
+    return population_profile_from(_seconds,times,counts,180);
+}
+function population_profile_from(_seconds,_times,_counts,_max) {
+    var wanted=_counts[6];
+    for(var i=0;i<6;i++) if(_seconds<_times[i+1]) {
+        wanted=lerp(_counts[i],_counts[i+1],clamp((_seconds-_times[i])/(_times[i+1]-_times[i]),0,1));break;
     }
-    return {minimum:round(wanted),visible_floor:floor(wanted*0.6),technical_max:180};
+    return {minimum:round(wanted),visible_floor:floor(wanted*0.6),technical_max:_max};
 }
 function population_counts() {
     var near_rect=combat_view_rect(-150),visible_rect=combat_view_rect(0),nearby=0,visible_count=0,alive=0;
@@ -106,7 +118,9 @@ function population_step(_spawner,_dt) {
     if(_spawner.frame_ms>25) _spawner.slow_seconds+=_dt;else _spawner.slow_seconds=max(0,_spawner.slow_seconds-_dt);
     if(_spawner.slow_seconds>2) {_spawner.runtime_cap=max(80,_spawner.runtime_cap-10);_spawner.slow_seconds=0;}
     if(_spawner.frame_ms<19) _spawner.recover_seconds+=_dt;else _spawner.recover_seconds=0;
-    if(_spawner.recover_seconds>8) {_spawner.runtime_cap=min(180,_spawner.runtime_cap+10);_spawner.recover_seconds=0;}
+    var cap_max=spell_legacy() ? 180 : 300; // 180 until 02.12.2026, still in the legacy suites
+    if(_spawner.recover_seconds>8) {_spawner.runtime_cap=min(cap_max,_spawner.runtime_cap+10);_spawner.recover_seconds=0;}
+    _spawner.runtime_cap=min(_spawner.runtime_cap,cap_max);
     if(_spawner.population_timer>0) return;
     _spawner.population_timer=0.20;
     var started=get_timer(),profile=population_profile(global.round_seconds),r=combat_view_rect(-650);
@@ -122,7 +136,7 @@ function population_step(_spawner,_dt) {
     var side=irandom(3),anchor=random_range(0.12,0.88);
     // An encounter of the level (temple court of the forest) replaces the steady refill by capped waves.
     var enc=population_encounter();
-    if(is_struct(enc)){budget=0;population_wave_step(_spawner,profile,enc);}
+    if(is_struct(enc)){budget=0;population_wave_step(_spawner,population_profile_tuned(global.round_seconds),enc);}
     else budget=horde_inflow(_spawner,profile,c,budget); // steady inflow on top of the refill (user order 01.12.2026)
     repeat(budget) {
         var point=undefined;
@@ -138,6 +152,7 @@ function population_step(_spawner,_dt) {
     var minute=global.round_seconds/60;
     global.monster_hp_multiplier=global.base_monster_hp_multiplier*(1+minute*0.07);
     global.monster_damage_multiplier=global.base_monster_damage_multiplier*(1+minute*0.06);
+    elite_guards_refresh(); // guarding elites protect their neighbours (scripts/survivor_balance, elite_guard_factor)
     global.population_metrics=population_counts();
     global.population_metrics.minimum=profile.minimum;global.population_metrics.cap=_spawner.runtime_cap;
     global.population_metrics.refill_ms=(get_timer()-started)/1000;
@@ -203,8 +218,9 @@ function population_spawn_safe(_x,_y) {return !scenery_point_blocked(_x,_y-6,12)
 /// - events every event_every +- event_jitter seconds from event_first on, outside boss fights: a ring with a gap of
 ///   ring_gap degrees, a wall from one side in two rows, a pack of scouts; sizes [start, grow_until] in enemies.
 function horde_config() {
-    static c={inflow_life:12,tick_max:8,early_hp:.3,early_until:300,event_first:75,event_every:90,event_jitter:20,
-        ring_gap:60,ring:[12,36],wall:[10,30],pack:[8,20],grow_until:1500};
+    // 02.12.2026: events about 1.7 times as big, tick_max 12, swarm waves (a double ring) every 150 s
+    static c={inflow_life:12,tick_max:12,early_hp:.3,early_until:300,event_first:75,event_every:90,event_jitter:20,
+        ring_gap:60,ring:[20,60],wall:[16,48],pack:[12,30],grow_until:1500,swarm_first:150,swarm_every:150,swarm:[40,110],swarm_depth:70};
     return c;
 }
 /// Not in the legacy suites; global.horde_inflow_off switches inflow, events and the weaker start off (tests).
@@ -218,7 +234,8 @@ function horde_early_apply(_e) {
 function horde_reset(_spawner) {
     var c=horde_config();
     _spawner.horde_token=global.run_token;_spawner.inflow_acc=0;_spawner.event_timer=c.event_first;_spawner.event_count=0;_spawner.event_kind=global.run_token mod 3;
-    global.horde_metrics={inflow:0,events:0,last:"",last_n:0,ring:0,wall:0,pack:0};
+    _spawner.swarm_timer=c.swarm_first;
+    global.horde_metrics={inflow:0,events:0,last:"",last_n:0,ring:0,wall:0,pack:0,swarm:0};
 }
 /// Refill budget of one tick (0.2 s) plus the steady inflow; never above tick_max or the cap.
 function horde_inflow(_spawner,_profile,_counts,_budget) {
@@ -236,6 +253,14 @@ function horde_inflow(_spawner,_profile,_counts,_budget) {
 function horde_event_step(_spawner) {
     if(!horde_active() || !variable_instance_exists(_spawner,"horde_token") || _spawner.horde_token!=global.run_token)return;
     if(instance_exists(ObjectBossMonster) || !instance_exists(ObjectPlayer))return;
+    // swarm wave (order 02.12.2026): a double ring with a gap every swarm_every seconds, on top of the events
+    if(!variable_instance_exists(_spawner,"swarm_timer"))_spawner.swarm_timer=horde_config().swarm_first;
+    _spawner.swarm_timer-=.2;
+    if(_spawner.swarm_timer<=0) {
+        var sc=horde_config();_spawner.swarm_timer=sc.swarm_every;
+        var sn=min(round(lerp(sc.swarm[0],sc.swarm[1],clamp(global.round_seconds/sc.grow_until,0,1))),max(0,_spawner.runtime_cap-population_counts().alive));
+        if(sn>0){var sm=horde_event_spawn("swarm",sn),hm=global.horde_metrics;hm.swarm++;hm.events++;hm.last="swarm";hm.last_n=sm;}
+    }
     _spawner.event_timer-=.2;
     if(_spawner.event_timer>0)return;
     var c=horde_config(),kinds=["ring","wall","pack"],kind=kinds[(_spawner.event_kind+_spawner.event_count) mod 3];
@@ -250,11 +275,12 @@ function horde_event_step(_spawner) {
 /// room are skipped. The ring always keeps its gap (Kampf & Begegnungen 6: a way out stays open).
 function horde_event_spawn(_kind,_n) {
     var pl=ObjectPlayer,r=combat_view_rect(),c=horde_config(),made=0,side=irandom(3),xx=0,yy=0;
-    if(_kind=="ring") {
+    if(_kind=="ring" || _kind=="swarm") {
+        // the swarm is a double ring: every other enemy one row further out, same gap
         var rad=36+max(point_distance(pl.x,pl.y,r.left,r.top),point_distance(pl.x,pl.y,r.right,r.top),point_distance(pl.x,pl.y,r.left,r.bottom),point_distance(pl.x,pl.y,r.right,r.bottom));
         var start=random(360);
         for(var i=0;i<_n;i++) {
-            var a=start+c.ring_gap+(360-c.ring_gap)*(i+.5)/_n;xx=pl.x+lengthdir_x(rad,a);yy=pl.y+lengthdir_y(rad,a);
+            var a=start+c.ring_gap+(360-c.ring_gap)*(i+.5)/_n,rr=rad+(_kind=="swarm" && i mod 2==1 ? c.swarm_depth : 0);xx=pl.x+lengthdir_x(rr,a);yy=pl.y+lengthdir_y(rr,a);
             if(horde_point_ok(xx,yy)){population_spawn_enemy(xx,yy);made++;}
         }
         return made;
@@ -283,36 +309,129 @@ function horde_event_spawn(_kind,_n) {
 }
 function horde_point_ok(_x,_y) {return _x>24 && _y>24 && _x<room_width-24 && _y<room_height-24 && population_spawn_safe(_x,_y);}
 
-// ---------------- Elite enemies (user decision 25.11.2026) ----------------
-/// From minute 3 every 60th spawned enemy becomes an elite (deterministic counter, no RNG: seeded runs stay comparable).
-/// All numbers are new, untested design values (docs/Design/Kampf & Begegnungen.md 7). Abilities use the shared
+// ---------------- Elite enemies (user decision 25.11.2026, rhythm and traits 02.12.2026) ----------------
+/// Since 02.12.2026 (user: "more elite enemies that are more interesting"): an elite comes in a rhythm, every 55 s at
+/// the start of the run down to 40 s at minute 30 (a clock, no RNG: seeded runs stay comparable), from minute 2, and
+/// carries one trait, two from minute 15. The legacy suites keep every 60th enemy from minute 3 without traits.
+/// All numbers are first values (docs/Design/Kampf & Begegnungen.md 7). Abilities and the frost trail use the shared
 /// bv2 hazards, so warning, countdown, hit and pause follow the same rules as boss attacks (G1).
 function elite_config() {
-    static c={from_seconds:180,every:60,hp_mult:3,damage_mult:1.25,scale_mult:1.2,drop_chance:.1,
+    static c={from_seconds:120,legacy_from:180,every:60,gap_start:55,gap_end:40,two_from:900,hp_mult:3,damage_mult:1.25,scale_mult:1.2,drop_chance:.1,
         leap_cooldown:5,leap_min:120,leap_max:360,leap_radius:70,leap_warning:.9,leap_damage_mult:1.6,
-        toxic_radius:85,toxic_warning:.6,toxic_active:3,toxic_damage_mult:.35};
+        toxic_radius:85,toxic_warning:.6,toxic_active:3,toxic_damage_mult:.35,
+        traits:["fast","shield","caller","frost","guard"],fast_mult:1.6,shield_share:.34,call_every:6,call_n:3,call_max:12,call_range:620,
+        frost_every:.55,frost_radius:30,frost_warning:.45,frost_active:2.4,frost_damage_mult:.2,guard_radius:170,guard_factor:.5};
     return c;
 }
+/// Seconds until the next elite at second _s of the run.
+function elite_gap(_s) {var c=elite_config();return lerp(c.gap_start,c.gap_end,clamp(_s/1800,0,1));}
 function elite_try_make(_e) {
-    if(!instance_exists(_e) || !variable_global_exists("round_seconds") || global.round_seconds<elite_config().from_seconds)return;
-    if(!variable_global_exists("elite_counter"))global.elite_counter=0;
-    global.elite_counter++;
-    var c=elite_config();if(global.elite_counter mod c.every!=0)return;
-    _e.elite=true;_e.max_hp*=c.hp_mult;_e.hp=_e.max_hp;_e.damage*=c.damage_mult;_e.monster_scale*=c.scale_mult;
-    _e.elite_ability=(global.elite_counter div c.every) mod 2==0 ? "leap" : "toxic";
-    _e.elite_timer=c.leap_cooldown*.5;_e.elite_leap=undefined;
+    if(!instance_exists(_e) || !variable_global_exists("round_seconds"))return;
+    var c=elite_config();
+    if(spell_legacy()) {
+        if(global.round_seconds<c.legacy_from)return;
+        if(!variable_global_exists("elite_counter"))global.elite_counter=0;
+        global.elite_counter++;if(global.elite_counter mod c.every!=0)return;
+        elite_make(_e,global.elite_counter div c.every,[]);
+        return;
+    }
+    if(!variable_global_exists("elite_run") || global.elite_run!=global.run_token){global.elite_run=global.run_token;global.elite_next=c.from_seconds;global.elite_index=0;}
+    if(global.round_seconds<global.elite_next)return;
+    global.elite_next=global.round_seconds+elite_gap(global.round_seconds);global.elite_index++;
+    elite_make(_e,global.elite_index,undefined);
 }
-/// Make _e an elite whatever the counter says (elite guard of the run, scripts/run_progress).
-function elite_force(_e) {
-    if(!instance_exists(_e))return;
+/// Traits of the _n-th elite of a run: one, a second from minute 15 (fixed order, every trait comes in turn).
+function elite_traits_for(_n) {
+    var c=elite_config(),T=c.traits,k=array_length(T),out=[T[_n mod k]];
+    if(variable_global_exists("round_seconds") && global.round_seconds>=c.two_from)array_push(out,T[(_n+2) mod k]);
+    return out;
+}
+/// Turns _e into an elite; _traits undefined picks them by the elite number _n, [] gives none.
+function elite_make(_e,_n,_traits) {
     var c=elite_config();_e.elite=true;_e.max_hp*=c.hp_mult;_e.hp=_e.max_hp;_e.damage*=c.damage_mult;_e.monster_scale*=c.scale_mult;
-    _e.elite_ability="leap";_e.elite_timer=c.leap_cooldown*.5;_e.elite_leap=undefined;
+    _e.elite_ability=_n mod 2==0 ? "leap" : "toxic";
+    _e.elite_timer=c.leap_cooldown*.5;_e.elite_leap=undefined;
+    _e.elite_traits=is_array(_traits) ? _traits : elite_traits_for(_n);
+    _e.elite_shield=0;_e.elite_shield_max=0;_e.elite_call_t=c.call_every*.5;_e.elite_called=0;_e.elite_frost_t=c.frost_every;
+    if(elite_has(_e,"fast"))_e.base_move_speed*=c.fast_mult;
+    if(elite_has(_e,"shield")){_e.elite_shield_max=_e.max_hp*c.shield_share;_e.elite_shield=_e.elite_shield_max;}
+}
+/// Make _e an elite whatever the clock says (elite guard of the run, scripts/run_progress); _traits as in elite_make.
+function elite_force(_e,_traits=undefined) {
+    if(!instance_exists(_e))return;
+    if(!variable_global_exists("elite_index"))global.elite_index=0;
+    global.elite_index++;elite_make(_e,global.elite_index,spell_legacy() ? [] : _traits);_e.elite_ability="leap";
 }
 function elite_is(_e) {return variable_instance_exists(_e,"elite") && _e.elite;}
+function elite_has(_e,_trait) {return elite_is(_e) && variable_instance_exists(_e,"elite_traits") && array_contains(_e.elite_traits,_trait);}
 function elite_owner() {return instance_exists(ObjectSpawner) ? instance_find(ObjectSpawner,0) : noone;}
+/// German names of the traits (UI without umlauts).
+function elite_trait_title(_t) {
+    static N={fast:"Schnell",shield:"Schild",caller:"Rufer",frost:"Frostspur",guard:"Waechter"};
+    return variable_struct_exists(N,_t) ? N[$ _t] : _t;
+}
+/// Traits that act on their own: the caller calls skeletons, the frost trail leaves announced ice patches.
+function elite_traits_step(_e,_dt,_own) {
+    var c=elite_config(),pl=ObjectPlayer;
+    if(elite_has(_e,"caller") && _e.elite_called<c.call_max) {
+        _e.elite_call_t-=_dt;
+        if(_e.elite_call_t<=0 && point_distance(_e.x,_e.y,pl.x,pl.y)<c.call_range) {
+            _e.elite_call_t=c.call_every;
+            for(var i=0;i<c.call_n;i++) {
+                var a=i*360/c.call_n+_e.elite_called*29,xx=_e.x+lengthdir_x(34,a),yy=_e.y+lengthdir_y(34,a);
+                if(horde_point_ok(xx,yy)){population_spawn_enemy_base(xx,yy,"");_e.elite_called++;}
+            }
+            spell_vfx_burst(_e.x,_e.y,46,4,1);fg_sfx("dodge");
+        }
+    }
+    if(elite_has(_e,"frost")) {
+        _e.elite_frost_t-=_dt;
+        if(_e.elite_frost_t<=0) {
+            _e.elite_frost_t=c.frost_every;
+            var h=bv2_zone(_own,"elite_frost",_e.x,_e.y,c.frost_radius,c.frost_warning,c.frost_active,_e.damage*c.frost_damage_mult,"ground");
+            if(is_struct(h) && !h.expired){h.hit_once=false;h.interval=.5;}
+        }
+    }
+}
+/// Damage factor of a normal enemy near a guarding elite (list rebuilt every population tick).
+function elite_guard_factor(_t) {
+    if(!variable_global_exists("elite_guards") || array_length(global.elite_guards)==0 || elite_is(_t) || boss_is_actor(_t))return 1;
+    var c=elite_config();
+    for(var i=0;i<array_length(global.elite_guards);i++){var g=global.elite_guards[i];if(instance_exists(g) && g.hp>0 && point_distance(g.x,g.y,_t.x,_t.y)<c.guard_radius)return c.guard_factor;}
+    return 1;
+}
+function elite_guards_refresh() {global.elite_guards=[];with(ObjectMonster)if(elite_has(id,"guard"))array_push(global.elite_guards,id);}
+/// The shield trait takes damage first; returns what reaches the life.
+function elite_shield_take(_t,_amount) {
+    if(!variable_instance_exists(_t,"elite_shield") || _t.elite_shield<=0)return _amount;
+    var take=min(_t.elite_shield,_amount);_t.elite_shield-=take;
+    if(_t.elite_shield<=0)spell_vfx_burst(_t.x,_t.y-14,30,2,1); // the hull breaks
+    return _amount-take;
+}
+/// Trait picture over an elite: shield hull, the guard's circle and bonds, names above the head.
+function elite_traits_draw(_e) {
+    if(!elite_is(_e) || !variable_instance_exists(_e,"elite_traits") || array_length(_e.elite_traits)==0)return;
+    var c=elite_config(),top=_e.y-sprite_get_height(_e.sprite_index)*_e.monster_scale/monster_art_div(_e)*.9-elite_lift(_e);
+    if(_e.elite_shield>0) {
+        var s=_e.elite_shield/max(1,_e.elite_shield_max),r=14+10*_e.monster_scale;
+        draw_set_alpha(.18+.22*s);draw_set_color(make_color_rgb(150,210,255));draw_ellipse(_e.x-r,_e.y-r*1.5,_e.x+r,_e.y+r*.35,false);
+        draw_set_alpha(.55*s+.2);draw_set_color(make_color_rgb(220,240,255));draw_ellipse(_e.x-r,_e.y-r*1.5,_e.x+r,_e.y+r*.35,true);
+    }
+    if(elite_has(_e,"guard")) {
+        draw_set_alpha(.22+.08*sin(current_time/220));draw_set_color(make_color_rgb(255,206,96));draw_circle(_e.x,_e.y,c.guard_radius,true);
+        var n=0;draw_set_alpha(.35);
+        with(ObjectMonster)if(n<10 && id!=_e.id && !elite_is(id) && point_distance(x,y,_e.x,_e.y)<c.guard_radius){draw_line(_e.x,_e.y-10,x,y-10);n++;}
+    }
+    var label="";for(var i=0;i<array_length(_e.elite_traits);i++)label+=(i>0 ? " - " : "")+elite_trait_title(_e.elite_traits[i]);
+    draw_set_alpha(1);draw_set_font(world_font());draw_set_halign(fa_center);draw_set_valign(fa_bottom);
+    draw_set_color(c_black);draw_text(round(_e.x)+1,round(top)+1,label);
+    draw_set_color(make_color_rgb(255,214,120));draw_text(round(_e.x),round(top),label);
+    draw_set_font(-1);draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(c_white);draw_set_alpha(1);
+}
 /// Returns true while the elite performs its leap (normal movement is suspended).
 function elite_step(_e,_dt) {
     var c=elite_config(),own=elite_owner();if(!instance_exists(own) || !instance_exists(ObjectPlayer))return false;
+    if(!spell_legacy() && variable_instance_exists(_e,"elite_traits"))elite_traits_step(_e,_dt,own);
     if(is_struct(_e.elite_leap)) {
         var L=_e.elite_leap;L.t+=_dt;var p=clamp(L.t/c.leap_warning,0,1);
         _e.x=lerp(L.sx,L.tx,p);_e.y=lerp(L.sy,L.ty,p);

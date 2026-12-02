@@ -78,8 +78,11 @@ function enemy_reaction_step(_dt) {
     if(!variable_instance_exists(id,"hit_stun")) {hit_stun=0;stun_lockout=0;knock_vx=0;knock_vy=0;}
     hit_stun=max(0,hit_stun-_dt);stun_lockout=max(0,stun_lockout-_dt);
     if(variable_instance_exists(id,"hitstop_t"))hitstop_t-=_dt; // visual hitstop timer (runs to -0.1: short lockout)
+    // Perf 02.12.2026 (twice the horde): no knockback, nothing to move; a push under 0.5 px/s ends (invisible).
+    if(knock_vx==0 && knock_vy==0)return;
     x=clamp(x+knock_vx*_dt,12,room_width-12);y=clamp(y+knock_vy*_dt,12,room_height-12);
     var decay=exp(-combat_config().knockback_decay*_dt);knock_vx*=decay;knock_vy*=decay;
+    if(abs(knock_vx)<.5 && abs(knock_vy)<.5){knock_vx=0;knock_vy=0;}
 }
 function damage_source_kind(_sid,_status=false) {
     if(_status)return "Status Damage";if(_sid<=0)return "Base Weapon";

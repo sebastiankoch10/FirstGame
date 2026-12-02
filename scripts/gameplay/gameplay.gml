@@ -215,6 +215,12 @@ function effects_draw() {
     }
     draw_set_alpha(1); draw_set_color(c_white);
 }
+/// View rectangle of the enemy draw and separation, computed once per frame by the controller (order 02.12.2026:
+/// twice the horde; the profile showed every enemy drawn and separated each frame, also far outside the view).
+global.enemy_cull={left:-1000000000,top:-1000000000,right:1000000000,bottom:1000000000};
+global.enemy_shadow_spr=-2;global.enemy_shadow_col=make_color_rgb(5,10,20);
+function enemy_cull_step() {global.enemy_cull=combat_view_rect(-96);global.enemy_shadow_spr=-2;} // shadow sprite: looked up by the first enemy drawn
+function enemy_on_screen(_x,_y) {var r=global.enemy_cull;return _x>r.left && _x<r.right && _y>r.top && _y<r.bottom;}
 function enemy_pursue() {
     if (!instance_exists(ObjectPlayer)) {speed=0; return;}
     // Explicit movement avoids GameMaker integrating speed a second time.
@@ -222,26 +228,34 @@ function enemy_pursue() {
     var dir=point_direction(x,y,ObjectPlayer.x,ObjectPlayer.y);
     var start_x=x,start_y=y;
     enemy_reaction_step(min(0.05,max(0,delta_time/1000000)));
-    if(object_index==ObjectMonster)scenery_resolve(id,start_x,start_y);
+    if(object_index==ObjectMonster && (x!=start_x || y!=start_y))scenery_resolve(id,start_x,start_y); // only a push of the reaction needs it
     start_x=x;start_y=y;
     if(hit_stun>0) {chase_vx=0;chase_vy=0;if(slow_time>0)slow_time--;if(shock_time>0)shock_time--;return;}
     if(variable_instance_exists(id,"master_skeleton") && self.master_skeleton && skeleton_attacking){chase_vx=0;chase_vy=0;return;}
     var pace=base_move_speed*combat_config().monster_speed*(slow_time>0 ? slow_factor : 1)*(shock_time>0 ? 0.8 : 1);
     var dx=lengthdir_x(pace,dir), dy=lengthdir_y(pace,dir);
     if (object_index==ObjectMonster) {
-        // One shared list, cleared per query (same contents and order as a fresh list, no allocation per enemy and frame).
-        if(!variable_global_exists("enemy_neighbors") || !ds_exists(global.enemy_neighbors,ds_type_list))global.enemy_neighbors=ds_list_create();
-        var neighbors=global.enemy_neighbors;ds_list_clear(neighbors);
-        collision_circle_list(x,y,30,ObjectMonster,false,true,neighbors,false);
-        var sx=0,sy=0;
-        for(var i=0;i<ds_list_size(neighbors);i++) {
-            var e=neighbors[| i];
-            var dist=point_distance(x,y,e.x,e.y);
-            if (e.id!=id && dist<24) {
-                var away=dist>0.01 ? point_direction(e.x,e.y,x,y) : separation_angle;
-                sx+=lengthdir_x((24-dist)/24,away); sy+=lengthdir_y((24-dist)/24,away);
+        // Separation every second frame in view and every fourth outside it (order 02.12.2026, twice the horde);
+        // the stored push acts every frame and the low-pass below hides the step. separation_phase spreads the work.
+        separation_phase++;
+        var cr=global.enemy_cull;
+        if(separation_phase mod ((x>cr.left && x<cr.right && y>cr.top && y<cr.bottom) ? 2 : 4)==0) {
+            // One shared list, cleared per query (same contents and order as a fresh list, no allocation per enemy and frame).
+            if(!variable_global_exists("enemy_neighbors") || !ds_exists(global.enemy_neighbors,ds_type_list))global.enemy_neighbors=ds_list_create();
+            var neighbors=global.enemy_neighbors;ds_list_clear(neighbors);
+            collision_circle_list(x,y,30,ObjectMonster,false,true,neighbors,false);
+            var nx=0,ny=0;
+            for(var i=0;i<ds_list_size(neighbors);i++) {
+                var e=neighbors[| i];
+                var dist=point_distance(x,y,e.x,e.y);
+                if (e.id!=id && dist<24) {
+                    var away=dist>0.01 ? point_direction(e.x,e.y,x,y) : separation_angle;
+                    nx+=lengthdir_x((24-dist)/24,away); ny+=lengthdir_y((24-dist)/24,away);
+                }
             }
+            sep_x=nx;sep_y=ny;
         }
+        var sx=sep_x,sy=sep_y;
         var push=point_distance(0,0,sx,sy);
         if (push>0) {dx+=sx/push*min(push*0.12,pace*0.3); dy+=sy/push*min(push*0.12,pace*0.3);}
     }
@@ -256,9 +270,14 @@ function enemy_pursue() {
 function enemy_draw(_scale,_boss) {
     // Status illumination is batched by atmosphere_draw, without per-enemy blend passes.
     draw_set_alpha(1);
-    if(level_world_room())fx_soft_shadow(x-3,y+2,14*_scale,5*_scale,.36); // graphics overhaul: one soft sprite
+    // graphics overhaul: one soft sprite. fx_soft_shadow inline (perf 02.12.2026): same sprite, size, colour and strength.
+    if(room==Room1) {
+        var ss=global.enemy_shadow_spr;if(ss==-2){var sp=fx_soft_sprite();ss=(vfx_quality()==0 || !sprite_exists(sp)) ? -1 : sp;global.enemy_shadow_spr=ss;}
+        if(ss>=0)draw_sprite_ext(ss,0,round(x-3),round(y+2),.525*_scale,.1875*_scale,0,global.enemy_shadow_col,.468);else fx_soft_shadow(x-3,y+2,14*_scale,5*_scale,.36);
+    }
     if(ENEMY_MOTION_ENABLED)enemy_motion_offset();else{motion_dx=0;motion_dy=0;} // species movement identity (level_worlds), allocation-free
-    var art=monster_art_div(id);draw_sprite_ext(sprite_index,image_index,x+motion_dx,y+motion_dy,_scale/art*image_xscale,_scale/art*image_yscale,0,hurt_flash_timer>0 ? make_color_rgb(255,200,170) : element_tint(id),1);
+    var art=skeleton_baked ? monster_scale : 1,st=burn_time>0 || slow_time>0 || shock_time>0; // monster_art_div inline; tint only with a status
+    draw_sprite_ext(sprite_index,image_index,x+motion_dx,y+motion_dy,_scale/art*image_xscale,_scale/art*image_yscale,0,hurt_flash_timer>0 ? make_color_rgb(255,200,170) : (st ? element_tint(id) : c_white),1);
     var w=_boss ? 76 : 38, h=_boss ? 8 : 5;
     var yy=y-40*_scale;
     if(!_boss && hp<max_hp && (hurt_flash_timer>0 || damage_number_timer>0)) {
@@ -268,7 +287,8 @@ function enemy_draw(_scale,_boss) {
     draw_set_color(_boss ? make_color_rgb(222,103,72) : make_color_rgb(107,196,115));
     if (hp>0) draw_rectangle(x-w/2,yy,x-w/2+w*clamp(hp/max_hp,0,1),yy+h,false);
     }
-    // Bounded, deterministic pixel particles: no per-enemy particle system allocations.
+    // Bounded, deterministic pixel particles: no per-enemy particle system allocations (none without a status).
+    if(!st){draw_set_color(c_white);return;}
     var phase=(current_time div 90 + particle_phase) mod 8;
     for(var i=0;i<3;i++) {
         var px=x+lengthdir_x(11,phase*45+i*120), py=y-12-i*5;

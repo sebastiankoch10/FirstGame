@@ -31,6 +31,9 @@ function pf_init() {
         var px2 = environment_get_variable("FG_PERF_PACING_X");
         if (px2 != "") {array_push(global.pf_scn, {name: "calm_sleep_m2", boss: "", enemies: 12, coins: 0, vsync: false, wx: px2, minute: 1}); array_push(global.pf_scn, {name: "calm_vsync_m2", boss: "", enemies: 12, coins: 0, vsync: true, wx: px2, minute: 1});}
     }
+    // Horde sizes (order 02.12.2026, about 300 enemies): FG_PERF_HORDE="150,300,450" measures only the horde scenario at these counts.
+    var hs = environment_get_variable("FG_PERF_HORDE");
+    if (hs != "") {global.pf_scn = []; var parts = string_split(hs, ","); for (var i = 0; i < array_length(parts); i++) array_push(global.pf_scn, {name: "horde_" + parts[i], boss: "", enemies: real(parts[i]), coins: 0});}
     global.pf_dt = []; global.pf_fps = []; global.pf_acc = {};
 }
 function pf_menu_tick() {
