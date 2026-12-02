@@ -4,6 +4,10 @@ updated: 2026-12-02
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-03 · Codex · Held/Fuchs und Klassen-Attacken als Grafikentwürfe
+- 32 Figurenbögen, 30 Auto-Hit-/Sonderposen und 44 3D-Effektkonzepttafeln in `FirstGame_ArtPack/characters/held_fuchs_2026-12/`, `characters/hits_2026-12/`, `vfx/attacken_2026-12/`; READMEs führen Rasterlücken und nicht vorhandene Freigaben auf.
+- Auswahl in `docs/Design/Klassen.md` und `docs/DECISIONS.md` festgehalten; keine Spielressourcen, kein Import, kein Push.
+
 ### 2026-12-02 · Claude · Reaktionen, Fusion, Duo-Karten (K36); Abläufe von Behemoth und Zwillingen (K34, Teil 1)
 - Neu `scripts/reactions`: festes Element je Fähigkeit, 15 Reaktionen (die Waffe zündet), Fusion auf Rang 9 mit freiem Platz, Duo-Karten; Haken in `spell`, `spell_choices_v2`, `spell_ui_v2`, `ObjectController` Step, `spell_autocast`, `spell_v2` (`spell_level`), `abilities_v3`, `combo_charges`, `reset_round`.
 - `dragon_ultimate`, `boss_framework_v2`: geschriebene Kämpfe für Sumpfbehemoth und Zwillingshexen, Kessel in ihren Farben. Feature 1126, Regression 841.

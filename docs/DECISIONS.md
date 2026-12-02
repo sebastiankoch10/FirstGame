@@ -4,6 +4,9 @@ updated: 2026-12-02
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
+## Antworten des Nutzers (03.12.2026)
+- **2026-12-03 · Visuelle Figurenentwürfe gewählt (Nutzer):** Held Entwurf 1 mit Morgenstern; Arkanistin/Fuchs Entwurf 3. Diese Bilder sind visuelle Grundlage für die folgenden Bögen, keine Freigabe der nicht einzeln geprüften PNGs. Ablage und technische Lücken: `FirstGame_ArtPack/characters/held_fuchs_2026-12/README.md`.
+
 ## Antworten des Nutzers (02.12.2026)
 - **2026-12-02 · Eigene 3D-Animationen für alle Auto-Hits und Entladungen aller Klassen (Nutzer):** Der Agent arbeitet die Attacken aus (Katalog in [[Klassen]] 3), Codex zeichnet Posen und Effekte (`FirstGame_ArtPack/vfx/AUFTRAG_CODEX_ATTACKEN_2026-12.md`); der Agent baut Mechanik, Trefferzeit und Ton ein. Bis dahin gelten die vorhandenen Bilder.
 - **2026-12-02 · Held mit Morgenstern statt Schwertmeister, Arkanistin mit Fuchs; Codex zeichnet (Nutzer):** Der Agent riet dazu, weil seine programmgezeichneten Figuren sichtbar schlechter wären; er baut danach ein (Maßstab, Raster, Richtungen, Trefferbilder, Auto-Hits mit Effekten). Auftrag an Codex: `FirstGame_ArtPack/characters/AUFTRAG_CODEX_HELD_UND_FUCHS_2026-12.md` (8 Richtungen, Bewegung, Fuchs als eigene Figur, Auto-Hits 1–9, Effektbögen).

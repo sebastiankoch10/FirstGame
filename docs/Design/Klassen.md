@@ -65,7 +65,7 @@ Abnahme nach [[Qualitätsstandard]]:
 ## 3. Klassenprofile (nur Besonderheiten)
 
 ### Schwertmeister (`Sword`, Figur `swordsman`; früher „Schwertkämpfer“)
-- **Wird ersetzt (Nutzer 02.12.2026):** durch einen Helden mit Morgenstern (Kugel mit Stacheln an einer Kette), neue Figur und neue Auto-Hits 1–9 („da möchte ich coole“). Der Klassenschlüssel `Sword` bleibt. Codex entwirft und zeichnet (Antwort des Nutzers auf die Rückfrage: Codex-Bilder sind besser als vom Agenten gezeichnete), Auftrag: `FirstGame_ArtPack/characters/AUFTRAG_CODEX_HELD_UND_FUCHS_2026-12.md`. Bis dahin gilt die Figur unten.
+- **Wird ersetzt (Nutzer 02.12.2026):** durch einen Helden mit Morgenstern (Kugel mit Stacheln an einer Kette), neue Figur und neue Auto-Hits 1–9 („da möchte ich coole“). Der Klassenschlüssel `Sword` bleibt. Codex entwirft und zeichnet (Antwort des Nutzers auf die Rückfrage: Codex-Bilder sind besser als vom Agenten gezeichnete), Auftrag: `FirstGame_ArtPack/characters/AUFTRAG_CODEX_HELD_UND_FUCHS_2026-12.md`. Am 03.12. wählte der Nutzer Entwurf 1; Konzept- und Aktionsbögen liegen in `FirstGame_ArtPack/characters/held_fuchs_2026-12/`. Die bisherige Figur gilt im Spiel bis zur Integration.
 - **Rolle:** Nahkampf, Bewegung, kontrollierte Fläche. Robust (Ist: 120 HP, Tempo 3,2, Power 2).
 - **Startwaffe:** Kette aus drei Hieben mit festem Ablauf (`master_combat`, `ObjectSwordHitbox`). Slash-Effekte mit drei visuellen Stufen.
 - **Talentrichtung:** Druckwelle am Finale, Rundumhieb, Sturmangriff nach Ausweichrolle, Heilung beim Finale.
@@ -77,7 +77,7 @@ Abnahme nach [[Qualitätsstandard]]:
   - Erste Klasse des Vertical Slice.
 
 ### Arkanistin (`Mage`, Figur `mage`; früher „Zaubermeisterin“)
-- **Neu mit Fuchs (Nutzer 02.12.2026):** eine neue Figur der Arkanistin mit einem Fuchs als ständigem Begleiter, der Teil ihrer Auto-Hits ist (eigene Bögen). Gleicher Auftrag an Codex wie beim Helden.
+- **Neu mit Fuchs (Nutzer 02.12.2026):** eine neue Figur der Arkanistin mit einem Fuchs als ständigem Begleiter, der Teil ihrer Auto-Hits ist (eigene Bögen). Gleicher Auftrag an Codex wie beim Helden. Am 03.12. wählte der Nutzer Entwurf 3; Konzept- und Aktionsbögen liegen in `FirstGame_ArtPack/characters/held_fuchs_2026-12/`. Die bisherige Figur gilt im Spiel bis zur Integration.
 - **Rolle:** langsame, wuchtige Kombos. Zerbrechlich (Ist: 70 HP, Tempo 2,8, Power 4).
 - **Startwaffe:** Vierer-Kombo, danach wieder von vorn:
   1. Kristallprojektil
