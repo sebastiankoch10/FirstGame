@@ -1,8 +1,15 @@
 ---
 tags: [log]
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
+
+### 2026-12-02 · Claude · Antworten des Nutzers: Zoom, Controller, Drachen-Testlauf, Feuerwirbel (K22–K25)
+- Zoom im Talentfenster (Mausrad, RT / LT, Ziehen; Feld in eigener Surface) und Controller mit eigenem Zeiger, Sprung von Talent zu Talent (`talent_v3`, `pad_input`, `ui_mx` / `ui_my` in allen Menüs, `pad_cursor_draw` in `ObjectController` und `ObjectMainMenu`). Bodeneinschlag des Drachen ohne flache Scheibe: die Vorwarnung der drei Einschläge trug die Drachen-Kennung nicht (`dragon_encounter`), dazu eine Fläche in der Wirkung (`hazard_looks`); betrifft auch die Ankündigung des Feuerwirbels in Phase 1.
+- Drachen-Testlauf `record_scene.py dragonsheet` (`tests/scene_harness.gml`): 14 Attackenformen in je vier Momenten; Kampfdauer bei 60 s Messung: Minute 15 ohne Talente ~250 s, Minute 30 ohne Talente ~230 s, 25 Punkte ~90 s, alle Talente ~53 s; Auto-Hit-Anteil 6–8 % ohne, 61–62 % mit Talenten.
+- Tests (Stufe 3, Endstand): docs, anchors, static, Regression 822, Feature 1043, Boss 199, Level 48, Klassen 151, Visual 30, Welt 100, Review 23 PASS. Regressions-Runner ersetzt die Maus jetzt auch in `pad_input` (`QA/tools/run_qa_regression.py`); IDE-Ordner für `hazard_vortex`.
+- Magmaeruption mit Feuerwirbel in drei Versionen zur Wahl (neu `scripts/hazard_vortex`, Aufnahme `record_scene.py magmasheet`; K25). Behoben: Talentfeld beim offenen Elementring auf ein Viertel verkleinert (Schleifenvariable `k` überschrieb den Maßstab). Behoben: Die Ankündigungen des Drachen zeigten trotz der Regel vom 01.12. Tönung und Rissnetz, weil `telegraph_draw` (`hazard_fx`) die Drachen-Kennung beim Kopieren der Geometrie verlor.
+- Doku: Leitbild G7, Progression & Builds, Boss-Design B3b, DECISIONS, Roadmap K22–K25, Bugs & Ideen, Systemnotizen UI, Talente, Telegraphs, Tests & QA; AGENTS.md. Kein Push.
 
 ### 2026-12-02 · Claude · Zweites Spielen des Nutzers, Teil 2 (K21)
 - Zwölf Orte in sieben Arten, über die Karte verteilt, Lichtungen, Segen des Altars (`run_progress`, `world_map`, `talents`); dünnerer Wald (`forest_thin` in `world_progression`); Zeichnen gegen entfernte Bäume abgesichert (`master_world`, `spell_world_v2`).

@@ -1,6 +1,6 @@
 ---
 tags: [system, qa]
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 # Tests & QA
 
@@ -80,6 +80,7 @@ Native GameMaker-Tests in isolierten Kopien unter `%LOCALAPPDATA%\FirstGame-Test
     - Die Perf-Suite hat das Szenario `horde_coins` (Horde plus 2.500 liegende Münzen, Kennzahl `active_coins`).
     - Die Level-Suite prüft das Schlafenlegen entfernter Elementarpartikel in allen drei Leveln (`lv_coin_cull_check`).
   - `record_scene.py spellsheet --spell-level N`: alle 18 aktiven Zauber in einem Build, je 3 Zeitpunkte, beschriftetes Raster `spellsheet.png`.
+  - `record_scene.py dragonsheet` (seit 02.12.): alle Attacken des Drachen samt späterer Phasenformen (14), je Ankündigung, Beginn, Mitte und spät, als beschriftete Bilder in `<Lauf>/dragon` und Übersichten `dragon_sheet_*.png`; danach vier Kämpfe von 60 s (Aufnahme-Szene Minute 15, Minute 30 ohne Talente, mit 25 Talentpunkten, mit allen) mit Schaden je Sekunde, Anteil Auto-Hits / Zauber und daraus der Kampfdauer. Der Drache behält dabei sein Leben (hundertfach), die Figur ist unverwundbar.
   - `tests/tools/characters/check_base_neutral.py`: technische Abnahme von Basisfigur-Atlanten (echte Zellgrenzen und Alpha-Schnitt des Importers, `--dir` für Entwürfe). Seit 26.11. abends ohne Auftrag, weil die Basemodels verworfen sind ([[DECISIONS]]).
 
 - **QA-Runner seit 26.11.:** Suiten `docs` (immer, Sekunden, `tests/tools/vault_check.py`), `review` (nur bei Review-Änderungen, Regeln `REVIEW_RX`/`REVIEW_TOUCH` in `qa.py`) und `perf` (`run_native_harness.py perf`, Lastmessung ohne parallele Last; GameMaker liefert weder Draw Calls noch Prozessspeicher an GML, Ersatz: `fps_real`, Lichtpass-Zeit, Instanzzahl). Level-Auswertung der Bots: `QA/tools/analyze_levels.py`.

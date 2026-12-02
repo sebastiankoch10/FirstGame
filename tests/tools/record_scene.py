@@ -7,6 +7,8 @@ saved frame is exactly one game frame (saving PNGs slows the game, the film does
   python tests/tools/record_scene.py spell  --spell LIGHTNING [--spell-level 1..9]
   python tests/tools/record_scene.py boss   [--boss storm_warden|twins|behemoth] [--ability N]
   python tests/tools/record_scene.py horde  [--minute 10]
+  python tests/tools/record_scene.py dragonsheet [--class ...]   every dragon attack in four moments (pictures in
+         <work>/dragon, overview dragon_sheet_*.png) and four timed 60 s fights (damage per second, time to kill)
   Options: --start N (game frames after setup), --frames N, --every N (2 = 30 fps), --crop WxH (centred, 0 = full),
            --scale F (nearest)
 
@@ -40,7 +42,69 @@ SCENES = {
     'world': dict(start=0, frames=200, every=8, crop='0', scale=1.0),
     # all 18 active spells at --spell-level in one build: 3 frames each (0.25 / 0.75 / 1.25 s after the cast)
     'spellsheet': dict(start=20, frames=54, every=30, crop='560x315', scale=1.0),
+    # every attack of the dragon, four moments each, then four timed fights (user 02.12.2026); the scene ends itself
+    'dragonsheet': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=1500),
+    # the magma eruption once per version of its fire vortex (styles 1-3), 3.3 s each (user 02.12.2026)
+    'magmasheet': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=900),
 }
+
+
+def dragon_sheet(frames: list[Path], out: Path, shots: list[dict]) -> dict:
+    """Labelled pictures of the dragonsheet scene: one file per shot in out/dragon and overview sheets, one row per attack."""
+    from PIL import ImageDraw
+    pics = out / 'dragon'
+    pics.mkdir(exist_ok=True)
+    rows: dict[str, list[tuple[dict, Image.Image]]] = {}
+    for shot, p in zip(shots, frames):
+        im = Image.open(p).convert('RGB')
+        name = f"{int(shot['i']):02d} {shot['label']} - {shot['moment']}.png"  # GML numbers arrive as floats
+        im.save(pics / name)
+        rows.setdefault(shot['label'], []).append((shot, im))
+    tw, th, head = 320, 180, 16
+    labels, sheets = list(rows), []
+    for part in range(0, len(labels), 7):
+        chunk = labels[part:part + 7]
+        sheet = Image.new('RGB', (tw * 4, (th + head) * len(chunk)), (20, 20, 20))
+        d = ImageDraw.Draw(sheet)
+        for r, label in enumerate(chunk):
+            y = r * (th + head)
+            for c, (shot, im) in enumerate(rows[label][:4]):
+                sheet.paste(im.resize((tw, th), Image.LANCZOS), (c * tw, y + head))
+                d.text((c * tw + 4, y + 2), f"{label} - {shot['moment']} ({shot['t']} s)", fill=(240, 220, 150))
+        p = out / f'dragon_sheet_{part // 7 + 1}.png'
+        sheet.save(p)
+        sheets.append(str(p))
+    return {'pictures': str(pics), 'sheets': sheets}
+
+
+def magma_sheet(frames: list[Path], out: Path, shots: list[dict]) -> dict:
+    """Per vortex style an animated WebP (cut around the figure, 2x) and one sheet: a row per style, five moments."""
+    from PIL import ImageDraw
+    box = (220, 30, 740, 340)  # 520 x 310 of the 960 x 540 world picture, the field at the figure and the column above it
+    by_style: dict[int, list[tuple[dict, Path]]] = {}
+    for shot, p in zip(shots, frames):
+        by_style.setdefault(int(shot['style']), []).append((shot, p))
+    names = {1: 'Version 1 - Feuertornado', 2: 'Version 2 - Flammenspiralen', 3: 'Version 3 - Strudel'}
+    webps, rows = {}, []
+    for st, items in sorted(by_style.items()):
+        imgs = [Image.open(p).convert('RGB').crop(box) for _, p in items]
+        big = [im.resize((im.width * 2, im.height * 2), Image.NEAREST) for im in imgs]
+        w = out / f'magma_version_{st}.webp'
+        big[0].save(w, save_all=True, append_images=big[1:], duration=33, loop=0, quality=82, method=4)
+        webps[st] = str(w)
+        picks = [min(items, key=lambda it: abs(float(it[0]['t']) - m)) for m in (0.1, 0.3, 0.6, 1.0, 1.6)]
+        rows.append((st, [(sh, Image.open(p).convert('RGB').crop(box)) for sh, p in picks]))
+    tw, th, head = box[2] - box[0], box[3] - box[1], 18
+    sheet = Image.new('RGB', (tw * 5, (th + head) * len(rows)), (20, 20, 20))
+    d = ImageDraw.Draw(sheet)
+    for r, (st, picks) in enumerate(rows):
+        y = r * (th + head)
+        for c, (sh, im) in enumerate(picks):
+            sheet.paste(im, (c * tw, y + head))
+            d.text((c * tw + 4, y + 3), f"{names.get(st, st)} - {sh['t']} s nach der Zuendung", fill=(240, 220, 150))
+    sp = out / 'magma_versions.png'
+    sheet.save(sp)
+    return {'webps': webps, 'sheet': str(sp)}
 SPELL_NAMES = ['Fireball', 'Iceball', 'Lightning', 'Frost Nova', 'Arcane Barrage', 'Healing Pulse', 'Ember Field', 'Piercing Lance', 'Orbit Blades',
                'Stone Spikes', 'Wisp Sentinel', 'Thunder Seal', 'Starfall', 'Gravity Well', 'Ice Prison', 'Returning Glaive', 'Prismatic Seed', 'Solar Verdict']
 
@@ -145,7 +209,7 @@ def main():
     harness.write_text(''.join(f'#macro {k} {v}\n' for k, v in macros.items()) +
                        (ROOT / 'tests/scene_harness.gml').read_text(encoding='utf-8-sig'), encoding='utf-8')
     total = 21 + cfg['start'] + cfg['frames'] * max(1, cfg['every'])
-    runner.SUITES['scene'] = (str(harness), 'sc', 'SCENE', 'FirstGameScene', 240 + total // 2)
+    runner.SUITES['scene'] = (str(harness), 'sc', 'SCENE', 'FirstGameScene', cfg.get('timeout', 240 + total // 2))
     runner.EXTRA_REPLACEMENTS = [(r'\bdelta_time\b', '16667')]
     sys.argv = ['run_native_harness.py', 'scene']
     started = time.time()
@@ -162,6 +226,23 @@ def main():
     if not frames:
         print(json.dumps({'scene': a.scene, 'status': 'FAIL', 'reason': 'no frames', 'result': result}, indent=2))
         raise SystemExit(1)
+    if a.scene == 'magmasheet':
+        metrics = result.get('metrics') or {}
+        info = magma_sheet(frames, work, metrics.get('shots', []))
+        for p in frames:
+            p.unlink()
+        info.update(scene=a.scene, seconds=round(time.time() - started), status='PASS', exceptions=result.get('exceptions'))
+        print(json.dumps(info, indent=2, ensure_ascii=False))
+        return
+    if a.scene == 'dragonsheet':
+        metrics = result.get('metrics') or {}
+        info = dragon_sheet(frames, work, metrics.get('shots', []))
+        info['fights'] = metrics.get('fights', [])
+        for p in frames:
+            p.unlink()
+        info.update(scene=a.scene, seconds=round(time.time() - started), status='PASS', exceptions=result.get('exceptions'))
+        print(json.dumps(info, indent=2, ensure_ascii=False))
+        return
     info = assemble(frames, work, cfg['crop'], cfg['scale'], max(1, cfg['every']), a.gif)
     if a.scene == 'spellsheet':
         info['spellsheet'] = spell_grid(frames, work, cfg['crop'], max(1, min(9, a.spell_level)))

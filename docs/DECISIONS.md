@@ -1,8 +1,13 @@
 ---
 tags: [decisions, architektur, design]
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
+
+## Antworten des Nutzers (02.12.2026)
+- **2026-12-02 · Pad mit eigenem Zeiger (Nutzer, präzisiert die Entscheidung vom 30.11.).** „Gleichzeitig“ hieß: Maus und Controller funktionieren beide, nicht: beide bewegen die Maus. Das Pad bewegt den Mauszeiger nicht mehr (`window_mouse_set` entfernt), Menüs lesen den Zeiger des zuletzt benutzten Geräts (`ui_mx` / `ui_my`). Im Talentbaum springt das Pad von Talent zu Talent (Agent: kleine Orbs lassen sich mit einem frei fahrenden Zeiger schlecht treffen; Richtungssprung wie in Konsolen-Talentbäumen).
+- **2026-12-02 · Zoom im Talentfenster (Nutzer).** Mausrad bzw. RT / LT um den Zeiger, 1- bis 3-fach, Ziehen verschiebt (Agent: Grenzen und Bedienung). Die Werte-Spalte bleibt einklappbar und standardmäßig offen (Nutzer: „passt“).
+- **2026-12-02 · Flammen des Drachen mit Tiefe und Wirbel (Nutzer), Vorgehen über drei Versionen zur Wahl (Nutzer).** Der Wirbel der Magmaeruption ist ein Bild, das die Trefferfläche überdauert: Er steht während der Wirkung (0,55 s, Kreis unverändert) und löst sich danach sichtbar nach oben ab (Agent: so bleibt die Regel „was sicher ist, sieht sicher aus“ und die Treffer bleiben gleich).
 
 ## Zweites Spielen des Nutzers (Nutzeraufträge 01.12.2026 abends)
 - **2026-12-01 · Horde mit Zustrom und Ereignissen (Nutzer).** Neue Gegner kommen ständig nach, nicht nur bis zu einem Bestand; Ereignisse Ring, Wand, Pulk etwa alle 1,5 min. Agent: kein Zustrom im Bosskampf und am Tempel (dort gelten die abgestimmten Wellen), Werte in `horde_config`.

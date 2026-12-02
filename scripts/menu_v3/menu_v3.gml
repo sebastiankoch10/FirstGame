@@ -67,7 +67,7 @@ function mv3_button(_x,_y,_w,_h,_text,_state,_scale=1) {
     draw_set_halign(fa_left);draw_set_valign(fa_top);
 }
 function mv3_text(_x,_y,_text,_col,_scale=1,_halign=fa_left) {draw_set_halign(_halign);draw_set_valign(fa_top);draw_set_color(_col);draw_text_transformed(_x,_y,_text,_scale,_scale,0);draw_set_halign(fa_left);}
-function mv3_hover(_x,_y,_w,_h) {return point_in_rectangle(device_mouse_x_to_gui(0),device_mouse_y_to_gui(0),_x,_y,_x+_w,_y+_h);}
+function mv3_hover(_x,_y,_w,_h) {return point_in_rectangle(ui_mx(),ui_my(),_x,_y,_x+_w,_y+_h);}
 function mv3_number(_v) {
     var n=round(_v);if(n<10000)return string(n);
     if(n<1000000)return string_format(n/1000,0,1)+" Tsd.";

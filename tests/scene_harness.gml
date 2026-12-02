@@ -35,6 +35,7 @@ function sc_menu_tick() {
     if(global.sc_stage!=0)return;
     global.sc_stage=1;menu_mode="main";
     if(SC_SCENE=="boss"){boss_test_start(SC_BOSS,15,SC_CLASS,1337,SC_ABILITY,false,1,9);return;} // unlock stage 9 fixed: every ability can be filmed at the calibrated minute-15 scaling
+    if(SC_SCENE=="dragonsheet" || SC_SCENE=="magmasheet"){boss_test_start("storm_warden",30,SC_CLASS,1337,-1,false,1,9);return;} // the dragon at its own minute (end boss, minute 30)
     menu_activate(0);menu_activate(sc_class_index());menu_activate(SC_LEVEL_INDEX);
 }
 // Enemy from the level's own pool that stays alive and harmless (hit reactions stay visible).
@@ -105,6 +106,7 @@ function sc_controller_tick() {
     if(!variable_global_exists("sc_stage") || !instance_exists(ObjectPlayer))return;
     global.sc_frame++;var f=global.sc_frame,pl=ObjectPlayer;global.sc_press=-1;
     pl.hp=max(pl.hp,pl.max_hp*.9);
+    if(SC_SCENE=="dragonsheet" || SC_SCENE=="magmasheet"){if(variable_global_exists("boss_test") && is_struct(global.boss_test))global.boss_test.invulnerable=true;if(SC_SCENE=="magmasheet")sc_magma_tick(f);else sc_dragon_tick(f);return;}
     // --boss-hp: start the boss in a later phase (phase follows HP), once
     if(SC_BOSS_HP<1 && instance_exists(global.active_boss) && !variable_global_exists("sc_hp_set")){global.sc_hp_set=true;global.active_boss.hp=global.active_boss.max_hp*SC_BOSS_HP;}
     if(SC_SCENE=="boss"){if(variable_global_exists("boss_test") && is_struct(global.boss_test))global.boss_test.invulnerable=true;}
@@ -120,4 +122,101 @@ function sc_controller_tick() {
         show_debug_message("SCENE_RESULT "+json_stringify({passed:global.sc_saved>0,checks:1,failures:[],metrics:{frames:global.sc_saved,scene:SC_SCENE}}));
         game_end();
     }
+}
+
+// ---------------------------------------------------------------- dragonsheet (user 02.12.2026)
+// "ein screenshot von jeder Attacke des drachen": every attack of the dragon (and the later-phase forms that look
+// different) is forced one after the other and pictured four times: announcement, start, middle and late part of its
+// effect. The dragon keeps the life of that phase, the player stands still beside it, unhurt and without own attacks
+// (they would cover the dragon's effects). Then four timed fights of 60 s against the dragon (sc_dragon_fights): its
+// life is raised a hundredfold for the window, so it never dies and stays in phase 1; the damage dealt gives the damage
+// per second and the time the real dragon would last.
+function sc_dragon_plan() {
+    // [label, ability 1-9, phase]
+    static p=[["1 Feuerstrahl",1,1],["1 Feuerstrahl ab Phase 3",1,3],["2 Feuerbogen",2,1],["2 Geteilter Atem ab Phase 3",2,3],
+        ["3 Magmaeruption",3,1],["3 Flammenlabyrinth ab Phase 2",3,2],["4 Meteoritenregen",4,1],["4 Meteoritenregen ab Phase 3",4,3],
+        ["5 Bodeneinschlag",5,1],["6 Fluegelsturm",6,1],["7 Void-Kugeln",7,1],["8 Feuerwirbel",8,1],["8 Feuerringe ab Phase 2",8,2],["9 Void-Salven",9,1]];
+    return p;
+}
+function sc_dragon_fights() {
+    // [label, minute, talent preset of the test menu (0 none, 1 end of act 1, 4 all), orbit radius of the player]
+    static p=[["Aufnahme-Szene (Minute 15, keine Talente, Abstand 300)",15,0,300],["Minute 30, keine Talente",30,0,130],
+        ["Minute 30, Talente Ende Akt 1",30,1,130],["Minute 30, alle Talente (Standard im Testmenue)",30,4,130]];
+    return p;
+}
+function sc_talent_spent() {var s=0;if(!variable_global_exists("talent_ranks") || !is_struct(global.talent_ranks))return 0;var n=variable_struct_get_names(global.talent_ranks);for(var i=0;i<array_length(n);i++)s+=global.talent_ranks[$ n[i]];return s;}
+function sc_items() {var k=0;if(!variable_global_exists("equipment") || !is_struct(global.equipment))return 0;var s=equipment_slots();for(var i=0;i<array_length(s);i++)if(is_struct(global.equipment[$ s[i]]))k++;return k;}
+function sc_skills() {
+    var out="",lists=[global.active_spells,global.passive_spells];
+    for(var l=0;l<2;l++)for(var i=0;i<array_length(lists[l]);i++){var d=GetSpellData(lists[l][i].id);out+=(out=="" ? "" : ", ")+(is_struct(d) ? d.name : string(lists[l][i].id))+" "+string(lists[l][i].level);}
+    return out;
+}
+function sc_dragon_tick(_f) {
+    var pl=ObjectPlayer,b=global.active_boss;
+    if(!variable_global_exists("sc_ds"))global.sc_ds={stage:0,v:0,t0:150,fa:-1,w:0,a:0,shots:[],fights:[],fi:0,real:1,hp0:0,sd0:0,ad0:0};
+    var D=global.sc_ds;global.sc_shot=-1;global.sc_move=-1;
+    if(_f==20){game_set_speed(240,gamespeed_fps);global.next_levelup_time=1000000000;} // the frame time is fixed: faster only saves waiting
+    if(D.stage==2 || _f<150)return; // the dragon's intro
+    if(D.stage==0) {
+        if(!instance_exists(b))return;
+        pl.weapon_cooldown=99999;pl.class_pending=0;global.active_spells=[];global.spell_fields=[];global.spell_bursts=[];global.next_levelup_time=1000000000;
+        var P=sc_dragon_plan();
+        if(D.v>=array_length(P)){bv2_clear_owner(b);global.hostile_bullets=[];D.stage=1;D.fi=0;D.t0=_f;return;}
+        var v=P[D.v],ph=v[2];b.boss_phase=ph;b.hp=b.max_hp*[1,.7,.45,.2][ph-1];
+        if(D.fa<0) {
+            if(_f-D.t0==1){bv2_clear_owner(b);global.hostile_bullets=[];pl.x=clamp(b.x+300,64,room_width-64);pl.y=clamp(b.y+30,64,room_height-64);}
+            if(_f-D.t0>=60){global.boss_test.ability=-1;if(boss_v2_force_attack(b,v[1])){D.fa=_f;D.w=b.v2_warning;D.a=b.v2_active;}else{show_debug_message("SCENE dragon ability "+string(v[1])+" refused");D.v++;D.t0=_f;}}
+            return;
+        }
+        var t=(_f-D.fa)/60,moments=[D.w*.75,D.w+max(.35,D.a*.12),D.w+D.a*.4,D.w+D.a*.72],names=["Ankuendigung","Beginn","Mitte","spaet"];
+        for(var k=0;k<4;k++)if(_f-D.fa==round(moments[k]*60) && global.sc_shot<0){global.sc_shot=array_length(D.shots);array_push(D.shots,{i:global.sc_shot,label:v[0],moment:names[k],t:round(moments[k]*10)/10,phase:ph,state:b.boss_state});}
+        if(t>=D.w+D.a+.4){D.v++;D.t0=_f;D.fa=-1;}
+        return;
+    }
+    var F=sc_dragon_fights();
+    if(D.fi>=array_length(F)) {
+        D.stage=2;
+        show_debug_message("SCENE_RESULT "+json_stringify({passed:array_length(D.shots)>0,checks:1,failures:[],metrics:{frames:array_length(D.shots),scene:SC_SCENE,shots:D.shots,fights:D.fights}}));
+        game_end();return;
+    }
+    var c=F[D.fi],ft=_f-D.t0;
+    if(ft==1) {
+        var rq=boss_test_request("storm_warden",c[1],SC_CLASS,1337,-1,false,1,9);
+        rq.talents=c[2];rq.restore_character=global.boss_test.restore_character;rq.restore_level=global.boss_test.restore_level;
+        global.boss_test_pending=rq;boss_test_pending_start();pl.weapon_cooldown=0;global.next_levelup_time=1000000000;
+        if(instance_exists(global.active_boss)){pl.x=clamp(global.active_boss.x+c[3],64,room_width-64);pl.y=clamp(global.active_boss.y,64,room_height-64);}
+        return;
+    }
+    if(!instance_exists(b))return;
+    var a=point_direction(b.x,b.y,pl.x,pl.y),dist=point_distance(b.x,b.y,pl.x,pl.y);global.sc_move=a+90+60*clamp((dist-c[3])/80,-1,1);
+    global.next_levelup_time=1000000000;
+    if(ft==150){D.real=b.max_hp;b.max_hp*=100;b.hp=b.max_hp;D.hp0=b.hp;var T=run_totals();D.sd0=T.spell_damage;D.ad0=T.auto_damage;}
+    if(ft==150+3600) {
+        var T=run_totals(),dmg=D.hp0-b.hp,dps=dmg/60,sd=T.spell_damage-D.sd0,ad=T.auto_damage-D.ad0;
+        array_push(D.fights,{label:c[0],minute:c[1],talent_points:sc_talent_spent(),items:sc_items(),level:global.current_level,skills:sc_skills(),
+            dragon_hp:round(D.real),dps:round(dps),seconds:dps>0 ? round(D.real/dps*10)/10 : -1,spell_damage:round(sd),auto_damage:round(ad),max_hp_player:round(pl.max_hp)});
+        b.max_hp=D.real;b.hp=D.real;D.fi++;D.t0=_f;
+    }
+}
+
+// ---------------------------------------------------------------- magmasheet (user 02.12.2026)
+// The magma eruption once per version of its fire vortex (global.magma_vortex_style 1-3), filmed every second frame
+// from just before the first ignition for 3.3 s (all three rounds of fields begin in that time).
+function sc_magma_tick(_f) {
+    var pl=ObjectPlayer,b=global.active_boss;
+    if(!variable_global_exists("sc_ms"))global.sc_ms={v:0,t0:150,fa:-1,w:0,shots:[]};
+    var D=global.sc_ms;global.sc_shot=-1;global.sc_move=-1;
+    if(_f==20)global.next_levelup_time=1000000000;
+    if(D.v>=99 || _f<150 || !instance_exists(b))return;
+    pl.weapon_cooldown=99999;pl.class_pending=0;global.active_spells=[];global.spell_fields=[];global.spell_bursts=[];global.next_levelup_time=1000000000;
+    b.boss_phase=1;b.hp=b.max_hp;
+    if(D.v>=3){D.v=99;show_debug_message("SCENE_RESULT "+json_stringify({passed:array_length(D.shots)>0,checks:1,failures:[],metrics:{frames:array_length(D.shots),scene:SC_SCENE,shots:D.shots}}));game_end();return;}
+    if(D.fa<0) {
+        if(_f-D.t0==1){bv2_clear_owner(b);global.hostile_bullets=[];global.hz_vortices=[];global.magma_vortex_style=D.v+1;pl.x=clamp(b.x+300,64,room_width-64);pl.y=clamp(b.y+30,64,room_height-64);}
+        if(_f-D.t0>=60){global.boss_test.ability=-1;if(boss_v2_force_attack(b,3)){D.fa=_f;D.w=b.v2_warning;}else{show_debug_message("SCENE magma refused");D.v++;D.t0=_f;}}
+        return;
+    }
+    var fr=_f-D.fa-round(D.w*60)+6;
+    if(fr>=0 && fr<200 && (fr mod 2)==0){global.sc_shot=array_length(D.shots);array_push(D.shots,{i:global.sc_shot,style:D.v+1,t:round((fr-6)/60*100)/100});}
+    if(fr>=200){D.v++;D.t0=_f;D.fa=-1;}
 }

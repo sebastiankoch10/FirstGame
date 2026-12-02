@@ -3,12 +3,6 @@
   "checks": 100.0,
   "failures": [],
   "metrics": {
-    "forward": {
-      "removed": 213.0,
-      "placed": 166.0,
-      "scenery_max": 1043.0,
-      "arrive": 448.0
-    },
     "back": {
       "removed": 352.0,
       "placed": 302.0,
@@ -16,6 +10,12 @@
       "hits": 39.0,
       "scenery_max": 1046.0,
       "arrive": 1607.0
+    },
+    "forward": {
+      "removed": 213.0,
+      "placed": 166.0,
+      "scenery_max": 1043.0,
+      "arrive": 448.0
     },
     "open": {
       "removed": 206.0,
@@ -29,7 +29,7 @@
       "placed": 242.0,
       "enemies": 149.0,
       "live": 184.0,
-      "step_us_max": 2755.0,
+      "step_us_max": 2257.0,
       "scenery_max": 1046.0
     },
     "zigzag": {
@@ -40,11 +40,11 @@
       "arrive": 1740.0
     },
     "still": {
+      "mist": 30.0,
       "hits": 30.0,
       "scenery_max": 1046.0,
       "arrive": 1340.0,
-      "dmg": 107.99999999999986,
-      "mist": 30.0
+      "dmg": 107.99999999999986
     },
     "crowd": {
       "new_alive": 32.93388429752066,
@@ -52,13 +52,13 @@
       "new_max": 33.0,
       "nearest_spawn": 285.7363586425781,
       "cap": 33.0,
-      "old_alive": 130.9056603773585,
       "waves": 1.0,
+      "old_alive": 130.9056603773585,
       "old_line": 118.69811320754717
     }
   },
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261202-012053",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261202-095213",
   "exceptions": [],
   "captures": [],
   "test_type": "native Windows VM, injected input; not manual play"

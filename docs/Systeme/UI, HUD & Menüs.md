@@ -1,6 +1,6 @@
 ---
 tags: [system, ui]
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 # UI, HUD & Menüs
 
@@ -23,7 +23,7 @@ Hauptmenü, Charakter- und Levelauswahl, Pause, Level-up-Wahl, HUD, Charakterbil
   - Ausrüstung: kleines Porträt, darunter die Charakterwerte (`mv3_player_stats`), in der Mitte die Plätze, rechts der Rucksack (18 Plätze); Tooltip mit Vergleich am Mauszeiger (`mv3_equipment_draw`, `scripts/equipment_ui`).
   - Zauber: drei aktive und drei passive Plätze, Beschreibung, Werte, nächste Stufe und die Zahlen des Laufs (`mv3_spells_step`, `mv3_spells_draw`; ohne Elemente, [[Zauber & Passiva]]).
   - Optionen: links die Einstellungen (`mv3_options_step`, `mv3_options_draw`), rechts die **Testhilfen** (`mv3_cheat_rows`, `mv3_cheat_rect`): unverwundbar, jeder Treffer tötet. Testpunkte stehen seit 01.12. in der Werte-Spalte des Talentfensters ([[Talente]]). Zustand in `dev_cheats()` (`scripts/gameplay`), nur für die Sitzung; `hud_cheat_draw` zeigt oben links, was an ist.
-- `scripts/talent_v3` (seit 29.11.): Reiter Talente, ein Feld aus Orbs in vier Bereichen um den Helden, Detailkarte mit Vorschau, Ring der Elemente am großen Knoten ([[Talente]]).
+- `scripts/talent_v3` (seit 29.11.): Reiter Talente, ein Feld aus Orbs in vier Bereichen um den Helden, Detailkarte mit Vorschau, Ring der Elemente am großen Knoten ([[Talente]]). Seit 02.12. zoombar (Mausrad oder RT / LT um den Zeiger, bis dreifach; gezoomt verschiebt Ziehen auf einer freien Stelle die Karte).
 - `scripts/spell_ui_v2`: Level-up-Karten und Tooltips (das Pausen-Inventar ist seit 29.11. durch den Reiter Status ersetzt).
 - Weitere Bildschirme: die Levelvorschau in `scripts/level_worlds`, die Weltkarte in `scripts/world_map`. Objekt: `ObjectOverlay`.
 - **Charakterauswahl:** rechts die Figur der Klasse in doppelter Größe (ganzzahlig, damit jeder Figurenpixel quadratisch bleibt). Der Knopf „Modell: Alt / Neu“ ist am 29.11. mit den alten Figuren entfallen.
@@ -43,12 +43,14 @@ Hauptmenü, Charakter- und Levelauswahl, Pause, Level-up-Wahl, HUD, Charakterbil
 - Bossleiste: dünne Linie zwischen zwei Klammern mit Raute, Name links, laufende Attacke rechts (`boss_hud_draw`).
 - Testhilfen: Knopf über der Minimap (`hud_cheat_menu`, `hud_cheat_step`, `hud_cheat_draw`) öffnet ein kleines Menü mit „Kein Schaden“ und „Ein-Treffer-Kill“; in jedem Spielmodus, während des Laufs umschaltbar. Dieselben Schalter stehen im Reiter Optionen (`dev_cheats`).
 
-## Eingabe und Gamepad (seit 30.11.)
+## Eingabe und Gamepad (seit 30.11., eigener Zeiger seit 02.12.)
 - `scripts/pad_input`: Jedes angeschlossene Pad wird automatisch gelesen und gilt gleichzeitig mit Maus und Tastatur, ohne Umschaltung ([[Leitbild]] G7). `pad_step` läuft einmal je Bild im Begin Step von `ObjectController` und `ObjectMainMenu`; abgefragt wird über `pad_pressed`, `pad_held`, `pad_move`, `ui_pointer_moved`, `pad_in_use` und `pad_hint`.
+- **Zwei Zeiger (Nutzer 02.12.):** Das Pad hat in Menüs einen eigenen Zeiger (`pad_cursor_draw`, gezeichnet zuletzt in `ObjectController` und `ObjectMainMenu`, Draw GUI) und bewegt den Mauszeiger nicht mehr (bis 02.12. per `window_mouse_set`). Alle Menüs lesen den Zeiger über `ui_mx` / `ui_my`: den des Pads, solange zuletzt das Pad benutzt wurde, sonst die Maus. Der Systemzeiger verschwindet, solange der Pad-Zeiger gilt, und kommt mit der ersten Mausbewegung zurück. `pad_pointer_set` setzt den Pad-Zeiger, `pad_snap_claim` überlässt Stick und Steuerkreuz dem Talentbaum.
 - Die Tastatur- und Mausabfragen stehen weiter an ihrer Stelle, jede Stelle fragt zusätzlich die passende Pad-Aktion ab. So bleiben die Testkopien gültig, die Tastatur und Maus ersetzen.
 - **Belegung (Xbox-Bezeichnung):**
   - Im Lauf: linker Stick oder Steuerkreuz bewegen (analog, volle Geschwindigkeit ab etwa 70 % Ausschlag), A Sprung, B oder RB Ausweichrolle, Start Pause, View Weltkarte, Y Talente.
-  - In Menüs: beide Sticks bewegen den echten Mauszeiger (`window_mouse_set`), A klickt bzw. bestätigt, X ist der Rechtsklick, B zurück (schließt Pause, Weltkarte, Elementring, bricht Ziehen ab), Steuerkreuz wie die Pfeiltasten, LB/RB wechseln die Reiter, LT gehalten vergleicht Ausrüstung.
+  - In Menüs: beide Sticks bewegen den Pad-Zeiger, A klickt bzw. bestätigt, X ist der Rechtsklick, B zurück (schließt Pause, Weltkarte, Elementring, bricht Ziehen ab), Steuerkreuz wie die Pfeiltasten, LB/RB wechseln die Reiter, LT gehalten vergleicht Ausrüstung.
+  - Im Talentbaum (Titelmenü und Lauf): linker Stick oder Steuerkreuz springen von Talent zu Talent (zum nächsten in der gedrückten Richtung, `tv3_pad_nav`), das gewählte Talent leuchtet, A erlernt, X verlernt; der rechte Stick bewegt den Zeiger frei (Knöpfe der Werte-Spalte), RT / LT zoomen.
   - Start öffnet und schließt die Pause; B schließt sie nur, weil B im Lauf die Rolle ist.
 - **Level-up- und Truhenwahl:** A wählt erst mit einem neuen Druck und frühestens 0,35 s nach dem Öffnen (A ist auch der Sprung); Steuerkreuz wählt die Karte.
 - **Zeigerwahl:** Ein ruhender Zeiger übernimmt eine Listenauswahl nicht mehr. Erst wenn er sich bewegt oder klickt, gilt die Karte bzw. Zeile unter ihm; so funktionieren Pfeiltasten und Steuerkreuz, auch wenn der Zeiger auf einem Eintrag steht (Hauptmenü, Pause, Level-up, Testmodus).

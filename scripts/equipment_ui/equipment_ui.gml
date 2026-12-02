@@ -115,7 +115,7 @@ function equipment_input(_mx,_my) {
 // ---------------- Drawing ----------------
 function equipment_drag_draw(_L) {
     if(!variable_global_exists("eq_drag") || !is_struct(global.eq_drag) || !global.eq_drag.moved)return;
-    var d=global.eq_drag,G=equipment_panel_geometry(_L),mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0),s=equipment_slots(),t=current_time/1000;
+    var d=global.eq_drag,G=equipment_panel_geometry(_L),mx=ui_mx(),my=ui_my(),s=equipment_slots(),t=current_time/1000;
     // subtle highlight of valid targets
     for(var i=0;i<array_length(s);i++)if(equipment_drop_valid(d,i)){var r=equipment_slot_rect(G,i);draw_set_alpha(.22+.08*sin(t*6));draw_set_color(make_color_rgb(126,224,170));draw_rectangle(r.x+1,r.y+1,r.x+r.w-1,r.y+r.h-1,false);draw_set_alpha(.8);draw_rectangle(r.x,r.y,r.x+r.w,r.y+r.h,true);}
     if(d.src=="slot" && !equipment_bag_full()){var c=equipment_bag_rect(G,array_length(global.equipment_backpack));draw_set_alpha(.25);draw_set_color(make_color_rgb(126,224,170));draw_rectangle(c.x,c.y,c.x+c.w,c.y+c.h,true);}
@@ -175,7 +175,7 @@ function equipment_tooltips_draw(_L) {
     var w=min(300,_L.w*.24),main_lines=equipment_tooltip_lines(item,cur,h>=100 ? "IM RUCKSACK" : "ANGELEGT");
     if(h>=100)array_push(main_lines,{t:shift ? "" : "Shift: mit angelegtem Gegenstand vergleichen",c:make_color_rgb(140,156,170),s:.7});
     array_push(main_lines,{t:h>=100 ? pad_hint("Ziehen oder Klick: anlegen  |  Rechtsklick: wegwerfen","A: anlegen  |  X: wegwerfen  |  LT: vergleichen") : pad_hint("Ziehen oder Klick: in den Rucksack  |  Rechtsklick: ablegen","A: in den Rucksack  |  X: ablegen"),c:make_color_rgb(140,156,170),s:.7});
-    var hm=equipment_tooltip_size(main_lines,w),xx=clamp(device_mouse_x_to_gui(0)+18,8,_L.w-w-8),yy=clamp(device_mouse_y_to_gui(0)-20,8,_L.h-hm-8);
+    var hm=equipment_tooltip_size(main_lines,w),xx=clamp(ui_mx()+18,8,_L.w-w-8),yy=clamp(ui_my()-20,8,_L.h-hm-8);
     if(is_struct(cur)) {
         var cl=equipment_tooltip_lines(cur,undefined,"AUSGERUESTET (zum Vergleich)"),hc=equipment_tooltip_size(cl,w);
         // side by side, never overlapping and always on screen

@@ -20,8 +20,59 @@ function talent_menu_layout(_local=false) {
         sx:L.ax,sw:sw,fx:L.ax+sw+12,fy:L.ay,fw:L.aw-sw-12,fh:L.ah-46,cx:L.ax+fw+12,cw:L.aw-fw-12,px:L.ax+sw+12,py:L.ay+L.ah-38,pw:L.aw-sw-12,ph:38};
 }
 function tv3_state() {
-    if(!variable_global_exists("tv3"))global.tv3={focus:"",sel:"",radial:"",el:-1,hover_el:-2,confirm:-1,note:"",note_time:0,pv:undefined,surf:-1,pin:"",rows:[],box:undefined};
+    if(!variable_global_exists("tv3"))global.tv3={focus:"",sel:"",radial:"",el:-1,hover_el:-2,confirm:-1,note:"",note_time:0,pv:undefined,surf:-1,pin:"",rows:[],box:undefined,
+        z:1,px:0,py:0,drag:false,dragged:false,drag_x:0,drag_y:0,drag_px:0,drag_py:0,pad_node:"",pad_t:0,pad_hold:false};
     return global.tv3;
+}
+// ---------------------------------------------------------------- zoom of the talent field
+/// Zoom (user 02.12.2026: "in dem Talentefenster rein und raus scrollen ... fuer einen besseren Ueberblick"): mouse
+/// wheel or RT / LT around the pointer, from the whole tree (1) to three-fold; dragging an empty spot with the left or
+/// middle button moves the zoomed map. The node positions stay in map space (tv3_nodes); only drawing and the pointer
+/// are transformed: screen = centre + (map - centre) * z + pan. The pan is held so the map always covers the field.
+#macro TV3_ZOOM_MAX 3
+function tv3_to_screen(_L,_x,_y) {var S=tv3_state(),cx=_L.fx+_L.fw/2,cy=_L.fy+_L.fh/2;return {x:cx+(_x-cx)*S.z+S.px,y:cy+(_y-cy)*S.z+S.py};}
+function tv3_to_map(_L,_x,_y) {var S=tv3_state(),cx=_L.fx+_L.fw/2,cy=_L.fy+_L.fh/2;return {x:cx+(_x-cx-S.px)/S.z,y:cy+(_y-cy-S.py)/S.z};}
+function tv3_zoom_clamp(_L) {var S=tv3_state();S.z=clamp(S.z,1,TV3_ZOOM_MAX);var ax=(S.z-1)*_L.fw/2,ay=(S.z-1)*_L.fh/2;S.px=clamp(S.px,-ax,ax);S.py=clamp(S.py,-ay,ay);}
+/// Zoom to _z keeping the map point under the screen point (_sx, _sy) where it is.
+function tv3_zoom_at(_L,_sx,_sy,_z) {
+    var S=tv3_state(),m=tv3_to_map(_L,_sx,_sy),cx=_L.fx+_L.fw/2,cy=_L.fy+_L.fh/2;
+    S.z=clamp(_z,1,TV3_ZOOM_MAX);S.px=_sx-cx-(m.x-cx)*S.z;S.py=_sy-cy-(m.y-cy)*S.z;tv3_zoom_clamp(_L);
+}
+function tv3_zoom_reset() {var S=tv3_state();S.z=1;S.px=0;S.py=0;S.drag=false;}
+/// A node as it stands on the screen (zoomed position and radius), for the card and the preview beside it.
+function tv3_screen_node(_L,_n) {
+    var o={},k=variable_struct_get_names(_n);for(var i=0;i<array_length(k);i++)o[$ k[i]]=_n[$ k[i]];
+    var p=tv3_to_screen(_L,_n.x,_n.y);o.x=p.x;o.y=p.y;o.r=_n.r*tv3_state().z;return o;
+}
+/// Pad on the talent tree (user 02.12.2026: "man kann mit dem nicht die einzelnen Talente anklicken"): the left stick
+/// and the d-pad jump from the selected orb to the nearest orb in that direction; the pad's pointer sits on it, so A
+/// learns and X takes back exactly like a click. A zoomed map follows the selection.
+function tv3_pad_nav(_L,_nodes) {
+    var P=pad_state(),S=tv3_state(),dt=clamp(delta_time/1000000,0,.1),dir=-1;
+    if(pad_pressed("right"))dir=0;else if(pad_pressed("up"))dir=90;else if(pad_pressed("left"))dir=180;else if(pad_pressed("down"))dir=270;
+    if(point_distance(0,0,P.lx,P.ly)>.55) {
+        // a flick jumps once, holding repeats after a short wait
+        S.pad_t-=dt;if(!S.pad_hold || S.pad_t<=0){dir=point_direction(0,0,P.lx,P.ly);S.pad_t=S.pad_hold ? .16 : .32;}S.pad_hold=true;
+    } else {S.pad_hold=false;S.pad_t=0;}
+    if(P.free)S.pad_node=""; // the right stick moved the pointer: the next jump starts from there
+    var cur=S.pad_node!="" ? tv3_find(_L,S.pad_node) : undefined;
+    if(dir<0) {
+        if(is_struct(cur)){var p=tv3_to_screen(_L,cur.x,cur.y);if(!P.free && (abs(p.x-P.cursor_x)>.5 || abs(p.y-P.cursor_y)>.5))pad_pointer_set(p.x,p.y);} // stays on its orb while zooming
+        return;
+    }
+    var from=is_struct(cur) ? {x:cur.x,y:cur.y} : tv3_to_map(_L,P.cursor_x,P.cursor_y),best=undefined,bs=1000000;
+    for(var i=0;i<array_length(_nodes);i++) {
+        var n=_nodes[i];if(n.id==S.pad_node)continue;
+        var d=point_distance(from.x,from.y,n.x,n.y);if(d<1)continue;
+        var off=abs(angle_difference(point_direction(from.x,from.y,n.x,n.y),dir));if(off>60)continue;
+        var sc=d*(1+off/30);if(sc<bs){bs=sc;best=n;}
+    }
+    if(!is_struct(best))return;
+    S.pad_node=best.id;
+    var p=tv3_to_screen(_L,best.x,best.y),mg=48;
+    if(p.x<_L.fx+mg)S.px+=_L.fx+mg-p.x;if(p.x>_L.fx+_L.fw-mg)S.px-=p.x-(_L.fx+_L.fw-mg);
+    if(p.y<_L.fy+mg)S.py+=_L.fy+mg-p.y;if(p.y>_L.fy+_L.fh-mg)S.py-=p.y-(_L.fy+_L.fh-mg);
+    tv3_zoom_clamp(_L);p=tv3_to_screen(_L,best.x,best.y);pad_pointer_set(p.x,p.y);
 }
 /// Nodes of the current class with positions: [{id, d, size, big, mid, area, depth, lane, x, y, r}] (tt4_layout).
 function tv3_nodes(_L) {
@@ -89,6 +140,29 @@ function tv3_panel_draw(_x,_y,_title,_lines,_left=false) {
 function talent_map_step(_T,_mx,_my) {
     var L=talent_menu_layout(),S=tv3_state(),nodes=tv3_nodes(L),armed=global.talent_mouse_armed,click=(mouse_check_button_pressed(mb_left) || pad_pressed("click")) && armed,rclick=(mouse_check_button_pressed(mb_right) || pad_pressed("rclick")) && armed;
     S.note_time=max(0,S.note_time-delta_time/1000000);
+    var dt=clamp(delta_time/1000000,0,.1);
+    // pad: jump from orb to orb with the left stick or the d-pad; the pad's pointer then rests on the orb
+    if(pad_in_use()){pad_snap_claim();if(S.radial=="")tv3_pad_nav(L,nodes);_mx=ui_mx();_my=ui_my();}
+    // zoom around the pointer (mouse wheel, RT / LT) and moving the zoomed map by dragging an empty spot
+    tv3_zoom_clamp(L);
+    var inside=point_in_rectangle(_mx,_my,L.fx,L.fy,L.fx+L.fw,L.fy+L.fh);
+    if(S.radial=="") {
+        if(inside && mouse_wheel_up())tv3_zoom_at(L,_mx,_my,S.z*1.25);
+        if(inside && mouse_wheel_down())tv3_zoom_at(L,_mx,_my,S.z/1.25);
+        var zin=pad_held("zoom_in"),zout=pad_held("zoom_out");
+        if(zin!=zout)tv3_zoom_at(L,inside ? _mx : L.fx+L.fw/2,inside ? _my : L.fy+L.fh/2,S.z*power(2.4,(zin ? 1 : -1)*dt));
+    }
+    if(S.drag) {
+        if(!mouse_check_button(mb_left) && !mouse_check_button(mb_middle))S.drag=false;
+        else {var ddx=_mx-S.drag_x,ddy=_my-S.drag_y;if(!S.dragged && point_distance(0,0,ddx,ddy)>4)S.dragged=true;if(S.dragged){S.px=S.drag_px+ddx;S.py=S.drag_py+ddy;tv3_zoom_clamp(L);}}
+    }
+    // hit tests of orbs and the element ring run in map space
+    var mp=inside ? tv3_to_map(L,_mx,_my) : {x:-100000,y:-100000},fmx=mp.x,fmy=mp.y;
+    if(!S.drag && S.z>1.001 && inside && S.radial=="" && (mouse_check_button_pressed(mb_left) || mouse_check_button_pressed(mb_middle))) {
+        var on=false;for(var i=0;i<array_length(nodes);i++)if(point_distance(fmx,fmy,nodes[i].x,nodes[i].y)<=nodes[i].r+5)on=true;
+        if(!on){S.drag=true;S.dragged=false;S.drag_x=_mx;S.drag_y=_my;S.drag_px=S.px;S.drag_py=S.py;}
+    }
+    if(S.drag && S.dragged){S.focus="";global.talent_mouse_armed=false;return;} // while the map moves nothing is hovered or clicked
     var tg=talent_stats_toggle_rect(L);
     if(click && point_in_rectangle(_mx,_my,tg.x,tg.y,tg.x+tg.w,tg.y+tg.h)){global.talent_stats_open=!talent_stats_open();global.talent_mouse_armed=false;fg_sfx("ui_click");return;}
     // Shift holds the window of a node (user order 01.12.2026): it stays when the mouse leaves the node, the mouse can
@@ -99,7 +173,7 @@ function talent_map_step(_T,_mx,_my) {
     // in a run the tab is an overview (user 30.11.2026): talents are spent in the title menu between runs
     if(!talent_edit_allowed()) {
         S.focus="";S.hover_el=-2;S.radial="";
-        for(var i=0;i<array_length(nodes);i++)if(point_distance(_mx,_my,nodes[i].x,nodes[i].y)<=nodes[i].r+5)S.focus=nodes[i].id;
+        for(var i=0;i<array_length(nodes);i++)if(point_distance(fmx,fmy,nodes[i].x,nodes[i].y)<=nodes[i].r+5)S.focus=nodes[i].id;
         if(click || rclick || keyboard_check_pressed(ord("R"))){global.talent_mouse_armed=false;tv3_note("Talente verteilst du im Titelmenue zwischen den Laeufen");fg_sfx("ui_back");}
         return;
     }
@@ -110,7 +184,7 @@ function talent_map_step(_T,_mx,_my) {
         var n=tv3_find(L,S.radial);if(!is_struct(n) || !talent_big_reached(n.id)){S.radial="";S.confirm=-1;return;}
         var els=tv3_radial_elements(),hit=false;S.focus=S.radial;
         for(var k=0;k<array_length(els);k++) {
-            var p=tv3_radial_pos(n,k,array_length(els));if(point_distance(_mx,_my,p.x,p.y)>17)continue;
+            var p=tv3_radial_pos(n,k,array_length(els));if(point_distance(fmx,fmy,p.x,p.y)>17)continue;
             var el=els[k];S.hover_el=el;hit=true;
             if(!click || el<0 || !element_seen(el))continue;
             S.el=el;
@@ -123,7 +197,7 @@ function talent_map_step(_T,_mx,_my) {
         if(keyboard_check_pressed(vk_escape) || pad_pressed("back") || rclick || (click && !hit)){S.radial="";S.confirm=-1;fg_sfx("ui_back");global.talent_mouse_armed=false;}
         return;
     }
-    for(var i=0;i<array_length(nodes);i++)if(point_distance(_mx,_my,nodes[i].x,nodes[i].y)<=nodes[i].r+5)S.focus=nodes[i].id;
+    for(var i=0;i<array_length(nodes);i++)if(point_distance(fmx,fmy,nodes[i].x,nodes[i].y)<=nodes[i].r+5)S.focus=nodes[i].id;
     if(S.focus=="" || (!click && !rclick))return;
     var n=tv3_find(L,S.focus);S.sel=S.focus;global.talent_mouse_armed=false;
     if(rclick) {
@@ -140,11 +214,20 @@ function talent_map_step(_T,_mx,_my) {
 function talent_map_draw(_T) {
     var L=talent_menu_layout(),S=tv3_state(),nodes=tv3_nodes(L),t=current_time/1000;
     var cx=L.fx+L.fw/2,cy=L.fy+L.fh/2;
-    talent_stats_draw(L);
+    talent_stats_draw(L);tv3_zoom_clamp(L);
+    // The field is drawn into its own surface at the window's resolution, so a zoomed map is cut at the field's edge.
+    // Two transforms: field space (background, labels, overlays) and map space (orbs and lines, zoomed and moved).
+    var rs=max(1,window_get_width()/max(1,display_get_gui_width())),sw=max(1,ceil(L.fw*rs)),sh=max(1,ceil(L.fh*rs)); // rs: not k, the loops below count with k
+    // created and freed within this draw (a surface number kept across frames can pass to another system after a loss)
+    var surf=surface_create(sw,sh);if(!surface_exists(surf))return;
+    var old_world=matrix_get(matrix_world),m_field=matrix_build(-L.fx*rs,-L.fy*rs,0,0,0,0,rs,rs,1);
+    var m_map=matrix_build((cx*(1-S.z)+S.px-L.fx)*rs,(cy*(1-S.z)+S.py-L.fy)*rs,0,0,0,0,S.z*rs,S.z*rs,1);
+    surface_set_target(surf);draw_clear_alpha(c_black,1);gpu_set_colorwriteenable(true,true,true,false);matrix_set(matrix_world,m_field); // alpha stays 1: an opaque card
     // the tree as a star map (scripts/talent_tree_v4, user choice 01.12.2026): dark field, fine curved lines, compass
     tt4_field_draw(L.fx,L.fy,L.fw,L.fh);
     var labels=[["Kampf",L.fx+14,L.fy+10,fa_left],["Magie",L.fx+L.fw-14,L.fy+10,fa_right],["Bewegung",L.fx+14,L.fy+L.fh-24,fa_left],["Ueberleben",L.fx+L.fw-14,L.fy+L.fh-24,fa_right]];
     for(var i=0;i<4;i++)mv3_text(labels[i][1],labels[i][2],labels[i][0],make_color_rgb(150,165,210),.8,labels[i][3]);
+    matrix_set(matrix_world,m_map);draw_set_circle_precision(S.z*rs>1.6 ? 48 : 24);
     for(var i=0;i<array_length(nodes);i++) {
         var n=nodes[i],st=tv3_node_state(n),from=[];
         for(var k=0;k<array_length(n.d.req);k++){var q=tv3_find(L,n.d.req[k][0]);if(is_struct(q) && q.area==n.area)array_push(from,q);} // across areas the card names the requirement
@@ -162,7 +245,9 @@ function talent_map_draw(_T) {
     if(S.radial!="") {
         var n=tv3_find(L,S.radial);
         if(is_struct(n)) {
+            matrix_set(matrix_world,m_field);
             draw_set_alpha(.62);draw_set_color(make_color_rgb(8,12,26));draw_rectangle(L.fx+4,L.fy+4,L.fx+L.fw-4,L.fy+L.fh-4,false);draw_set_alpha(1);
+            matrix_set(matrix_world,m_map);
             tt4_node_draw(n.x,n.y,TT4_BIG,tv3_node_state(n),talent_big_active(n.id)>=0 ? element_color(talent_big_active(n.id),1) : c_white,tv3_icon(n.d),true,tv3_icon_frame(n.d));
             var els=tv3_radial_elements();
             for(var k=0;k<array_length(els);k++) {
@@ -172,17 +257,23 @@ function talent_map_draw(_T) {
                 if(!seen){mv3_crystal(p.x,p.y,8,make_color_rgb(150,150,158));mv3_text(p.x,p.y-8,"?",c_white,1.1,fa_center);} // unknown: a neutral crystal, no colour
                 else{mv3_crystal(p.x,p.y,8,merge_color(element_color(el,1),c_white,.4));if(talent_big_owned(n.id,el)){draw_set_color(mv3_col("gold_light"));draw_circle(p.x,p.y,18,true);}}
             }
+            matrix_set(matrix_world,m_field);
             mv3_rect(L.fx+L.fw/2-320,L.fy+L.fh-40,640,28,mv3_col("navy_dark"));mv3_line_rect(L.fx+L.fw/2-320,L.fy+L.fh-40,640,28,mv3_col("gold"));
             mv3_text(L.fx+L.fw/2,L.fy+L.fh-34,pad_hint("Klick: Element waehlen   Esc, Rechtsklick oder daneben klicken: schliessen","A: Element waehlen   B, X oder A daneben: schliessen"),mv3_col("ivory"),.85,fa_center);
         }
     }
+    matrix_set(matrix_world,m_field);
+    if(S.z>1.01){var zt="Zoom "+string(round(S.z*100))+" %   "+pad_hint("Mausrad: zoomen   Ziehen: verschieben","RT / LT: zoomen"),zw=string_width(zt)*.75+20;
+        mv3_rect(cx-zw/2,L.fy+5,zw,19,make_color_rgb(8,12,30),.9);mv3_text(cx,L.fy+8,zt,make_color_rgb(170,184,226),.75,fa_center);} // readable over the orbs
+    draw_set_circle_precision(24);matrix_set(matrix_world,old_world);gpu_set_colorwriteenable(true,true,true,true);surface_reset_target();
+    gpu_set_texfilter(rs>1.001);draw_surface_ext(surf,L.fx,L.fy,1/rs,1/rs,0,c_white,1);gpu_set_texfilter(false);surface_free(surf);
     tv3_chip_draw(L);
     // talent points along the bottom
     mv3_rect(L.px,L.py,L.pw,L.ph,mv3_col("ivory"));mv3_line_rect(L.px,L.py,L.pw,L.ph,mv3_col("gold"));
     mv3_text(L.px+18,L.py+10,"Talentpunkte",mv3_col("ink"),1);
     var pts=global.talent_points;for(var p=0;p<min(10,max(7,pts));p++){draw_set_color(p<pts ? mv3_col("blue") : make_color_rgb(200,192,170));draw_circle(L.px+150+p*18,L.py+19,6,false);draw_set_color(mv3_col("gold"));draw_circle(L.px+150+p*18,L.py+19,6,true);}
     if(pts>10)mv3_text(L.px+340,L.py+10,"+"+string(pts-10),mv3_col("ink"),1);
-    mv3_text(L.px+L.pw-18,L.py+11,talent_edit_allowed() ? pad_hint("Linksklick: erlernen   Rechtsklick: verlernen   [R] alles zuruecksetzen","A: erlernen   X: verlernen   LB / RB: Reiter") : "Uebersicht - Talente verteilst du im Titelmenue zwischen den Laeufen",mv3_col("ink_soft"),.8,fa_right);
+    mv3_text(L.px+L.pw-18,L.py+11,talent_edit_allowed() ? pad_hint("Linksklick: erlernen   Rechtsklick: verlernen   Mausrad: zoomen   [R] alles zuruecksetzen","Stick: Talent waehlen   A: erlernen   X: verlernen   RT / LT: zoomen") : pad_hint("Uebersicht - Talente verteilst du im Titelmenue zwischen den Laeufen   Mausrad: zoomen","Uebersicht - Talente im Titelmenue   Stick: waehlen   RT / LT: zoomen"),mv3_col("ink_soft"),.8,fa_right);
 }
 /// Compact information at the node under the mouse (or in the open ring): name, effect, rank, cost and, when
 /// something is refused, the reason. It stands on the outer side of the node, so the paths toward the hero stay free.
@@ -191,6 +282,7 @@ function tv3_chip_draw(_L) {
     var S=tv3_state(),nid=S.radial!="" ? S.radial : S.focus;
     if(nid==""){if(is_struct(S.pv))S.pv=undefined;return;}
     var n=tv3_find(_L,nid);if(!is_struct(n))return;
+    n=tv3_screen_node(_L,n); // the card stands at the orb as it is shown (zoomed and moved)
     var d=n.d,rk=talent_rank(n.id),ring=n.big && S.radial==n.id,el=ring ? (S.hover_el>=0 ? S.hover_el : S.el) : -1,el_seen=el>=0 && element_seen(el);
     var title=d.name,lines=[],keys=[],cost="",cost_col=make_color_rgb(226,232,246),cost_el=-1;
     if(ring && el>=0) {
@@ -236,7 +328,7 @@ function tv3_chip_draw(_L) {
     if(sprite_exists(chip_icon))draw_sprite_stretched(chip_icon,clamp((ring && el>=0) ? tv3_icon_frame(d) : (rk<d.max ? rk : rk-1),0,sprite_get_number(chip_icon)-1),bx+3,by+2,22,22); // the look of the rank this click would give
     mv3_text(bx+(sprite_exists(chip_icon) ? 30 : 10),by+6,title,mv3_col("ivory"),.95);
     if(rank_txt!="")mv3_text(bx+bw-10,by+7,rank_txt,mv3_col("gold_light"),sc,fa_right);
-    var yy=by+30,mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0),detail="",detail_y=0;
+    var yy=by+30,mx=ui_mx(),my=ui_my(),detail="",detail_y=0;
     for(var i=0;i<array_length(lines);i++) {
         var lh=string_height_ext(lines[i],16,tw/sc)*sc+2,key=i<array_length(keys) && is_string(keys[i]) ? keys[i] : "";
         if(S.pin!="" && key!="" && point_in_rectangle(mx,my,bx,yy-1,bx+bw,yy+lh)){mv3_rect(bx+3,yy-1,bw-6,lh,mv3_col("gold_light"),.45);detail=key;detail_y=yy-1;}

@@ -244,7 +244,7 @@ function review_feedback_step() {
     keyboard_string=string_replace_all(string_replace_all(keyboard_string,"\n"," "),"\r","");
     if(string_length(keyboard_string)>REVIEW_COMMENT_MAX)keyboard_string=string_copy(keyboard_string,1,REVIEW_COMMENT_MAX);
     fb.text=keyboard_string;
-    var g=review_feedback_geometry(),mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0),click=mouse_check_button_pressed(mb_left);
+    var g=review_feedback_geometry(),mx=ui_mx(),my=ui_my(),click=mouse_check_button_pressed(mb_left);
     if(fb.verdict=="bad") {
         if(keyboard_check_pressed(vk_left) || keyboard_check_pressed(vk_right) || keyboard_check_pressed(vk_tab))fb.decision=fb.decision=="remove" ? "change" : "remove";
         if(click && point_in_rectangle(mx,my,g.ox,g.oy,g.ox+g.ow,g.oy+g.oh))fb.decision="remove";
@@ -267,7 +267,7 @@ function review_ascii(_t) {
     return _t;
 }
 function review_feedback_draw() {
-    var fb=global.review.fb,g=review_feedback_geometry(),good=fb.verdict=="good",mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0);
+    var fb=global.review.fb,g=review_feedback_geometry(),good=fb.verdict=="good",mx=ui_mx(),my=ui_my();
     draw_set_alpha(.6);draw_set_color(c_black);draw_rectangle(0,0,display_get_gui_width(),display_get_gui_height(),false);draw_set_alpha(1);
     talent_frame_panel(g.x,g.y,g.w,g.h,good ? make_color_rgb(126,224,140) : make_color_rgb(236,120,104));
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(good ? make_color_rgb(126,224,140) : make_color_rgb(236,120,104));
@@ -348,7 +348,7 @@ function review_center_step() {
     var ui=global.review_ui,G=review_center_geometry(),rows=review_center_rows(),n=array_length(rows),vis=floor(G.lh/G.row);
     if(keyboard_check_pressed(vk_escape)){fg_sfx("ui_back");menu_mode="main";menu_index=title_main_index("Review-Center");return;}
     if(keyboard_check_pressed(vk_tab)){ui.filter=(ui.filter+1) mod 4;ui.sel=0;ui.scroll=0;fg_sfx("ui_click");rows=review_center_rows();n=array_length(rows);}
-    var mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0);
+    var mx=ui_mx(),my=ui_my();
     for(var t=0;t<4;t++)if(mouse_check_button_pressed(mb_left) && point_in_rectangle(mx,my,G.lx+t*150,G.ly-38,G.lx+t*150+140,G.ly-8)){ui.filter=t;ui.sel=0;ui.scroll=0;fg_sfx("ui_click");return;}
     if(n==0)return;
     var step=function(_rows,_i,_d){var k=_i;repeat(array_length(_rows)){k=clamp(k+_d,0,array_length(_rows)-1);if(!_rows[k].header)return k;if(k==0 || k==array_length(_rows)-1)break;}return _i;};
@@ -415,7 +415,7 @@ function review_center_draw() {
         for(var i=0;i<array_length(lines);i++){draw_set_color(make_color_rgb(150,168,182));draw_text_transformed(G.dx+16,yy,lines[i][0],.72,.72,0);draw_set_color(c_white);draw_text_ext_transformed(G.dx+110,yy,lines[i][1],17,(tw-94)/.75,.75,.75,0);yy+=max(20,string_height_ext(lines[i][1],17,(tw-94)/.75)*.75+6);}
         yy+=8;draw_set_color(make_color_rgb(150,168,182));draw_text_transformed(G.dx+16,yy,"WORAUF ACHTEN",.72,.72,0);yy+=20;
         draw_set_color(make_color_rgb(214,226,234));draw_text_ext_transformed(G.dx+16,yy,e.goal,18,tw/.78,.78,.78,0);
-        var b={x:G.dx+16,y:G.dy+G.dh-58,w:G.dw-32,h:42},mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0);
+        var b={x:G.dx+16,y:G.dy+G.dh-58,w:G.dw-32,h:42},mx=ui_mx(),my=ui_my();
         spell_ui_panel(b.x,b.y,b.w,b.h,point_in_rectangle(mx,my,b.x,b.y,b.x+b.w,b.y+b.h));draw_set_halign(fa_center);draw_set_valign(fa_middle);draw_set_color(make_color_rgb(238,207,133));
         draw_text(b.x+b.w*.5,b.y+b.h*.5,"Szenario starten  (Enter / Doppelklick)");
     }

@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, roadmap, vertical-slice]
-updated: 2026-12-01
+updated: 2026-12-02
 status: verbindlich als Reihenfolge; einzelne Schritte brauchen die markierten Nutzerentscheidungen
 ---
 # Roadmap & Vertical Slice
@@ -260,7 +260,15 @@ Vorgaben in [[Kampf & Begegnungen]] (Horde, Zielwahl, Nebel), [[Progression & Bu
 | K18 | HUD: Zeit unten, Bossleiste oben, Auto-Hit-Leiste doppelt so breit | **TESTED** 01.12. (Feature-Suite, Geometrie) |
 | K19 | Fähigkeiten: großer Sprung auf Rang 6, Haki auf Rang 9; Sonnenurteil als Wirbel, Splitterschild als Barriere; eigener Effekt je Auto-Hit | **TESTED** 01.12. (Suiten); Optik und Werte erste Fassung des Agenten |
 | K20 | Waldwandel: Nebel von außen Schicht für Schicht, Bäume schneller | **TESTED** 01.12. (Suite `world`); Spielgefühl nicht gesichtet |
-| K21 | Karte erkunden (Orte mit Belohnung, Vegetation), Drache nach den fünf Bildern, 8-Bit-Klänge für Drache und Spielerangriffe | **TESTED** 02.12. (Suiten `feature`, `boss`, `world`; Aufnahmen von Labyrinth und Void-Mustern gesichtet). Erste Fassung des Agenten: Bilder der Orte, Werte des Drachen und Klänge nicht abgenommen |
+| K21 | Karte erkunden (Orte mit Belohnung, Vegetation), Drache nach den fünf Bildern, 8-Bit-Klänge für Drache und Spielerangriffe | **TESTED** 02.12. (Suiten `feature`, `boss`, `world`; Aufnahmen von Labyrinth und Void-Mustern gesichtet). Erste Fassung des Agenten: Bilder der Orte, Werte des Drachen und Klänge nicht abgenommen. Nachtrag 02.12.: Der Bodeneinschlag zeigte noch eine flache Scheibe über seiner Reichweite; entfernt. Mehrere Attacken bleiben unter den gewünschten 10 s ([[Bugs & Ideen]]) |
+
+### Antworten des Nutzers (02.12.2026)
+| Schritt | Inhalt | Status |
+|---|---|---|
+| K22 | Zoom im Talentfenster (Mausrad, RT / LT, Ziehen) | **TESTED** 02.12. (Feature-Suite: Zoom um den Zeiger, Grenzen, Lernen auf der gezoomten Karte; Probebilder gesichtet) |
+| K23 | Controller: eigener Zeiger statt Mausbewegung; im Talentbaum Sprung von Talent zu Talent | **TESTED** 02.12. (Feature-Suite mit simuliertem Pad); mit einem echten Pad nicht geprüft |
+| K24 | Drachen-Testlauf: ein Bild je Attacke (14 Formen, je vier Momente) und Kampfdauer mit vier Aufbauten (`record_scene.py dragonsheet`) | **DONE** 02.12., Ergebnisse im LOG |
+| K25 | Magmaeruption mit Feuerwirbel (Nutzer: „Wirbel, mehr Effekte und Pixel auf verschiedenen Ebenen“, Skizze); drei Versionen zur Wahl (Feuertornado, Flammenspiralen, Strudel) | **IN ARBEIT** 02.12.: drei Versionen im Spiel (Standard: 1), Aufnahmen beim Nutzer; Wahl offen. Danach diese Bauweise auf die übrigen Flammenmeere des Drachen übertragen, wenn gewünscht |
 
 ### Offene Fragen
 
@@ -269,8 +277,8 @@ Vorgaben in [[Kampf & Begegnungen]] (Horde, Zielwahl, Nebel), [[Progression & Bu
 **Zum Gesamtplan**
 - **Kollision (Agent, 01.12., Balancing K4): Auto-Hits 30–40 % gegen große Stärkesprünge aus den Auto-Hit-Stufen.** Gemessen wachsen die Auto-Hits mit dem Spielstand etwa um das 20-Fache (Kontostufe 0 → 25), vor allem durch die Auto-Hits 4–6 der großen Knoten, die ganze Gruppen treffen; die Zauber wachsen nur im Lauf. Darum liegt der Anteil bei neuem Konto bei 4–12 %, bei Kontostufe 7 bei 16–24 % und bei 25 schon bei 44–56 %, später noch höher. Beides zugleich geht nur, wenn auch die Zauber mit dem Spielstand wachsen. Vorschlag des Agenten: (a) starke Zauber-Knoten im allgemeinen Baum, je Bereich ein mittlerer Knoten für Zauber, und (b) die Flächentreffer der Auto-Hits 4–6 etwas kleiner; Alternative: ein fester Zauberbonus je Kontostufe. Entscheidung des Nutzers.
 - **Spieldauer und Versuche je Level:** Richtung steht („einige Versuche, nicht langweilig“); die Laufdauer bleibt 30 Minuten (Nutzer 01.12.), seit 01.12. mit drei Leben je Lauf.
-- **Auto-Hit-Frage (01.12. erneut erklärt, Antwort offen):** a) fester Anteil von etwa einem Drittel, dann brauchen die Fähigkeiten eigene Talentknoten, die mit dem Spielstand wachsen; b) früh tragen die Fähigkeiten, später die Auto-Hits, dann fällt das Ziel 30–40 % weg.
-- **Controller im Talentbaum (01.12.):** Wo genau klappt es nicht (Titelmenü oder im Lauf; bewegt sich der Zeiger nicht, oder setzt A keinen Punkt)? Im simulierten Test funktioniert er.
+- **Auto-Hit-Frage (01.12. erneut erklärt, 02.12. mit der Drachenmessung, Antwort offen):** Am Drachen (Minute 30, Fähigkeiten Rang 9) machen die Auto-Hits ohne Talente 6–8 % des Schadens, mit 25 Talentpunkten 62 %, mit allen 61 %; Talente stärken fast nur die Auto-Hits. a) fester Anteil von etwa einem Drittel, dann brauchen die Fähigkeiten eigene Talentknoten, die mit dem Spielstand wachsen; b) früh tragen die Fähigkeiten, später die Auto-Hits, dann fällt das Ziel 30–40 % weg.
+- **Drachenattacken auf 10–20 s (02.12.):** Mehrere Attacken sind kürzer ([[Bugs & Ideen]]); verlängern oder so lassen?
 - **Schwierigkeit je Level:** Wie viel schwerer ist jedes nächste Level, wie viel leichter ein früheres mit späterer Stärke? (Qualitativ im Leitbild, Zahlen offen.)
 - **Mehr Plätze oder mehr Auswahl** gegen zu wenig Abwechslung: vielleicht später (Nutzer 30.11.).
 - **Zahl der großen Knoten je Klasse:** „mehr“, Maßstab Path of Exile und die Skalierung über alle Level; genaue Zahl offen.

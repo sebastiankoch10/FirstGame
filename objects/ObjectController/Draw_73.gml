@@ -18,4 +18,5 @@ dwp_mist_draw();boss_hazards_draw();boss_direction_draw();dwp_world_hint_draw();
 if(instance_exists(global.active_boss) && global.active_boss.v2_enabled)boss_encounter_draw(global.active_boss); // the body's own effects (mouth, gust, pact)
 telegraph_flush(); // enemy warnings sorted by time to impact (scripts/hazard_fx)
 bv2_hazards_draw(2); // attacks that hit now lie above every warning (Kampf & Begegnungen 8, rank 2 over rank 3)
+hzv_draw(); // the dragon's fire vortices rise above their burning fields (scripts/hazard_vortex)
 fxp_draw(FXP_TOP); // sparks and embers inside opaque danger surfaces (beams): over the surface

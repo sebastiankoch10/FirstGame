@@ -1,6 +1,6 @@
 ---
 tags: [system, talente]
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 # Talente
 
@@ -56,6 +56,10 @@ Datengetriebene Talentbäume mit drei Knotengrößen (seit 30.11., Baum für dre
 - **Talentbaum-Editor** (`tte_*` in `scripts/talent_tree_v4`, Titelmenü „Talentbaum-Entwurf“): `tte_template` (alle Knoten klein an der Stelle der Vorlage), `tte_guides` (Hilfslinien aus den Voraussetzungen), `tte_link_toggle`, `tte_set_size`, `tte_panel_items` (Klassen, drei Leisten, Suche, Filter `tte_filters`), `tte_save` / `tte_load` (`talent_layout_drafts.json` im Speicherordner, getrennt vom Spiel), `tte_handover_data` / `tte_handover_text` (Zwischenablage und `talent_layout_handover.txt`). Klickton `ui_place`.
 - **Testhilfen:** `talent_test_preset` (Punkte von Akt 1–3 aus `talent_act_points` oder alle, `talent_tree_total`), `talent_test_points` (Testpunkte im Lauf über `dev_cheat_points`, im Titel über `savegame_bonus`); `talent_bot_invest` erlaubt bis zu 400 Schritte.
 - **ID-Korrektur:** Der zweite Knoten „Schwachstelle“ des Waldläufers heißt `r_weak` (vorher doppelt `r_crit`, nie lernbar).
+
+## Seit 02.12.2026: Zoom und Controller im Talentbaum
+- **Zoom** (Nutzer: „rein und raus scrollen für einen besseren Überblick“): Mausrad oder RT / LT um den Zeiger, vom ganzen Baum (1) bis dreifach (`TV3_ZOOM_MAX`); gezoomt verschiebt Ziehen auf einer freien Stelle (linke oder mittlere Taste) die Karte. Die Knoten bleiben in Kartenkoordinaten (`tv3_nodes`); `tv3_to_screen` / `tv3_to_map`, `tv3_zoom_at`, `tv3_zoom_clamp` (die Karte deckt das Feld immer), `tv3_zoom_reset`, `tv3_screen_node` (Infofeld und Vorschau am gezoomten Knoten). `talent_map_draw` zeichnet das Feld in eine eigene Surface in Fensterauflösung (je Bild angelegt und wieder freigegeben, Maßstab `rs`; Alphakanal bleibt deckend), damit die gezoomte Karte am Feldrand endet.
+- **Controller** (Nutzer: Talente ließen sich nicht anwählen, und der Stick bewegte die Maus): `tv3_pad_nav` springt mit linkem Stick oder Steuerkreuz zum nächsten Talent in der Richtung und setzt den Pad-Zeiger darauf; eine gezoomte Karte folgt. Der Pad-Zeiger ist vom Mauszeiger getrennt ([[UI, HUD & Menüs]], „Eingabe und Gamepad“).
 
 ## Abhängigkeiten
 [[Elemente]] · [[Zauber & Passiva]] (`apply_passives`) · [[Klassen & Startwaffen]] · [[Ausrüstung]] (gemeinsamer Bildschirm) · [[UI, HUD & Menüs]] · [[Progression & Level-up]]

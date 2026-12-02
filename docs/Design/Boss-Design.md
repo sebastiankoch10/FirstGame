@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, bosse]
-updated: 2026-12-01
+updated: 2026-12-02
 status: verbindlich (Fachgebiet Hauptbosse); bis 24.11. unter DESIGN/BOSS_DESIGN.md
 ---
 # Boss-Design: Bosskampf-Philosophie und Umsetzungsstand
@@ -134,6 +134,7 @@ Die anderen Bosse bleiben ausdrücklich unverändert (Nutzer). Für den Drachen 
 - **Geteilter Atem (Bild 5):** Nach dem Fächer bleibt der Drache stehen, Glut sammelt sich in den kommenden Kegeln (Ankündigung), dann strömen drei riesige Kegel 2 s lang aus dem Maul (Pixel sprudeln mit), nach einer zweiten Ankündigung die zwei Kegel dazwischen. Vorher teilte er sich nach 0,5 und 1,6 s ohne erkennbare Ankündigung.
 - **Klänge:** jede Attacke ein eigener 8-Bit-Klang, zu Beginn jeder Attacke ein Schrei (Stimmung Ridley, Metroids aus Super Metroid; nichts übernommen) – [[Fähigkeiten, VFX & Audio]].
 - Werte und Bilder sind erste Fassungen des Agenten; Schaden je Treffer unverändert, neu ist nur die Zahl der Treffer über die längeren Attacken.
+- **Mehr Ebenen, Wirbel (Nutzer 02.12.2026, Skizze auf der Magmaeruption):** Ein Flammenmeer aus einer einzigen flachen Lage gleicher Flämmchen genügt nicht. Ein Flammeneffekt des Drachen braucht Tiefe: eine ferne Lage (klein, dunkel, langsam), einen Glutkern und eine nahe Lage (groß, hell, schnell, mit Nachzieh-Spuren), dazu Pixel verschiedener Größe, die aufsteigen und sich drehen. Wo ein Wirbel steht, tritt der Flammenteppich zurück (dunkle, glühende Kruste), damit der Wirbel Kontrast hat. Erste Anwendung: Magmaeruption mit Feuerwirbel, drei Versionen zur Wahl (Roadmap K25); die gewählte Bauweise gilt danach als Vorlage für die übrigen Flammenflächen des Drachen.
 
 ## C – Extrem weit reichende Strahlen
 

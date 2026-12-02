@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, leitbild]
-updated: 2026-11-30
+updated: 2026-12-02
 status: verbindlich (global, höchster Rang unter den Designdokumenten)
 ---
 # Leitbild: globale Designphilosophie
@@ -92,7 +92,7 @@ Kein Teil steht für sich; Details in [[Kampf & Begegnungen]].
 5. **Verdiente Eskalation:** Visuelle und akustische Wucht spiegelt die tatsächliche Macht wider. Stufe 1 ist kompakt, das Endgame beeindruckend.
 6. **Aus einem Guss:** Alle Assets wirken wie Teile desselben Spiels (Pixelraster, Licht, Palette, Animationsqualität).
 7. **Steuerung zuerst:** Keine Animation verzögert die Eingabe oder sperrt die Bewegung unnötig.
-   - **Eingabegeräte (Nutzerentscheidung 30.11.2026, umgesetzt am selben Tag):** Ein Gamepad wird automatisch erkannt und gilt gleichzeitig mit Maus und Tastatur. Es gibt keine Umschaltung in den Einstellungen. Belegung: [[UI, HUD & Menüs]], „Eingabe und Gamepad“.
+   - **Eingabegeräte (Nutzerentscheidung 30.11.2026, umgesetzt am selben Tag; präzisiert 02.12.):** Ein Gamepad wird automatisch erkannt und gilt gleichzeitig mit Maus und Tastatur. Es gibt keine Umschaltung in den Einstellungen. „Gleichzeitig“ heißt: beide funktionieren, jedes mit eigenem Zeiger; das Pad bewegt nie den Mauszeiger, und in Menüs mit vielen kleinen Zielen (Talentbaum) springt es von Ziel zu Ziel. Belegung: [[UI, HUD & Menüs]], „Eingabe und Gamepad“.
 8. **Systeme statt Einzelanfertigungen:** Höhere Qualität entsteht über wiederverwendbare Bausteine, nicht über Sonderlösungen je Fähigkeit oder Gegner.
 
 ## 5. Globale Grundsätze

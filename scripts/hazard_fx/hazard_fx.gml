@@ -121,6 +121,7 @@ function telegraph_draw(_g,_color,_el=-1,_look="",_extra=undefined) {
     if(variable_struct_exists(_g,"parity")){c.parity=_g.parity;c.bounds=_g.bounds;}
     if(variable_struct_exists(_g,"height"))c.height=_g.height;
     if(variable_struct_exists(_g,"gap_width")){c.gap_width=_g.gap_width;c.gap_angle=_g.gap_angle;}
+    if(variable_struct_exists(_g,"dragon"))c.dragon=true; // the dragon's precursors carry no tint and no cracks (hz_pre_render; lost in this copy until 02.12.2026)
     array_push(global.tg_queue,{g:c,col:_color,el:_el,remain:max(0,_g.duration-_g.elapsed),look:_look,extra:_extra});
 }
 /// Draw all queued warnings: later impacts first and faint, the next impact last and fully readable (FFXIV-like

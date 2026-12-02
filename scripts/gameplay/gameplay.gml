@@ -385,9 +385,9 @@ function round_menu_step() {
     if(review_feedback_active()){review_feedback_step();return;} // verdict dialog owns keyboard and mouse while open
     var previous_index=global._pause_index;
     var labels=round_menu_labels(), count=array_length(labels), pausing=!global.game_over && !global.settings_active;
-    if (keyboard_check_pressed(vk_up) || pad_pressed("up")) global._pause_index=(global._pause_index+count-1) mod count;
-    if (keyboard_check_pressed(vk_down) || pad_pressed("down")) global._pause_index=(global._pause_index+1) mod count;
-    var hover=-1, mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0);
+    if (keyboard_check_pressed(vk_up) || (pad_pressed("up") && pad_state().snap==0)) global._pause_index=(global._pause_index+count-1) mod count;
+    if (keyboard_check_pressed(vk_down) || (pad_pressed("down") && pad_state().snap==0)) global._pause_index=(global._pause_index+1) mod count; // on the talent tree the d-pad jumps between orbs
+    var hover=-1, mx=ui_mx(),my=ui_my();
     for(var i=0;i<count;i++){var r=pause_button_rect(i,count);if(point_in_rectangle(mx,my,r.x,r.y,r.x+r.w,r.y+r.h)) hover=i;}
     // In the tab menu the pad's A is a click (orbs, items, buttons); in the plain lists (game over, settings) it confirms.
     var click=(mouse_check_button_pressed(mb_left) || (pausing && pad_pressed("click"))) && hover>=0;

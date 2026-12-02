@@ -71,8 +71,8 @@ if (global.game_paused) {
         var ui=spell_ui_layout();
         var ui_dx=ui.x, ui_dy=ui.y, card_w=ui.w, card_h=ui.row, card_gap=ui.gap;
 
-        var mx = device_mouse_x_to_gui(0);
-        var my = device_mouse_y_to_gui(0);
+        var mx = ui_mx();
+        var my = ui_my();
 
         var hover = -1;
         for (var i_h = 0; i_h < array_length(global.spell_options); i_h++) {

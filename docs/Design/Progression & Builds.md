@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, progression, talente, ausruestung]
-updated: 2026-12-01
+updated: 2026-12-02
 status: verbindlich (Fachgebiet Progression); Talent- und Ausrüstungsteil bis 24.11. unter DESIGN/TALENTS_AND_EQUIPMENT.md
 ---
 # Progression & Builds
@@ -274,7 +274,9 @@ Alle Zahlenwerte sind **neue, bewusst moderate Designwerte**. Sie sind nicht dur
   - Einblendung „+1 Talentpunkt (Stufe 8) – [T]“
 
 **Werte, Details, Testhilfen (Nutzerauftrag 01.12.2026, umgesetzt am selben Abend):**
-- Links neben dem Baum stehen die Werte wie im Reiter Ausrüstung (im Lauf die Figur, darunter alles, was die Talente zusammen geben). Die Spalte lässt sich einklappen; dann füllt der Baum die ganze Fläche (Abgleich mit dem Konzept unten).
+- Links neben dem Baum stehen die Werte wie im Reiter Ausrüstung (im Lauf die Figur, darunter alles, was die Talente zusammen geben). Die Spalte lässt sich einklappen; dann füllt der Baum die ganze Fläche (Abgleich mit dem Konzept unten; vom Nutzer am 02.12. bestätigt, Standard offen).
+- **Zoom (Nutzer 02.12.2026):** Man kann im Talentfenster hinein- und herauszoomen, für einen besseren Überblick: Mausrad bzw. RT / LT um den Zeiger, vom ganzen Baum bis dreifach; gezoomt verschiebt Ziehen auf einer freien Stelle die Karte.
+- **Controller (Nutzer 02.12.2026):** Mit dem Controller lässt sich jedes Talent einzeln anwählen (Stick oder Steuerkreuz springen von Talent zu Talent, A erlernt, X verlernt). Controller und Maus funktionieren beide, jeder mit eigenem Zeiger; der Stick bewegt nie den Mauszeiger ([[Leitbild]] G7).
 - **Shift hält das Fenster eines Knotens fest.** Die Maus kann hineinfahren; jede Zeile (Auto-Hits wie Doppelschnitt, Durchstoß, Fächersturm und jeder Wert) öffnet ein eigenes Fenster mit Beschreibung, Schaden und Bedingungen (etwa „ein Treffer setzt die Folge auf Hit 1 zurück“).
 - **Testhilfen (nur in Entwicklungsbuilds):** Testpunkte geben und zurücknehmen stehen in der Werte-Spalte (nicht mehr im Reiter Optionen). Im Testmodus sind alle Elemente unbegrenzt und bekannt, und jeder Testmodus hat Talent-Voreinstellungen: Punkte am Ende von Akt 1, 2, 3 (25, 50, 75; Schätzung) oder alle Talente. Die großen Knoten kommen dabei immer zuerst.
 

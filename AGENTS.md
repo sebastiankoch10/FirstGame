@@ -73,7 +73,7 @@ Abgelesen aus den Skripten. Alle Builds sind isolierte Kopien unter `%LOCALAPPDA
 - **Native Tests:** Jede Suite baut eine eigene Kopie mit injiziertem Test-GML. Normalerweise über `tests/tools/qa.py` starten, siehe unten.
   - `python QA/tools/run_qa_regression.py`: 822 Prüfungen aus der Codex-Zeit (Altmodus: 18 + 18 Fähigkeiten, sechs automatische Plätze)
   - `python tests/tools/run_level_smoke.py`: Level Wald, 48 Prüfungen
-  - `python tests/tools/run_native_harness.py feature`: Talente, Auto-Hits, Ausrüstung, Menü, Weltkarte, Testhilfen, Effekte, drei Leben, Horde, Fundstücke und Talentbaum-Editor mit vier Klassen, 1036 Prüfungen
+  - `python tests/tools/run_native_harness.py feature`: Talente, Auto-Hits, Ausrüstung, Menü, Weltkarte, Testhilfen, Effekte, drei Leben, Horde, Fundstücke, Talentbaum-Editor, Zoom und Controller im Talentbaum mit vier Klassen, 1043 Prüfungen
   - `python tests/tools/run_native_harness.py boss`: Bossmuster, Ausweich-Orakel, Kiting und Aufholattacken, 199 Prüfungen
   - `python tests/tools/run_class_dragon_smoke.py`: Startwaffen und Kombos, 151 Prüfungen (Altmodus)
   - `python tests/tools/run_native_harness.py world`: Weltverlauf des Walds (offene Phase, Zone ab Minute 25, Nebel, Tempelhof mit Miniboss, Endboss, Level-Ende), 100 Prüfungen
@@ -87,7 +87,7 @@ Abgelesen aus den Skripten. Alle Builds sind isolierte Kopien unter `%LOCALAPPDA
   - Lange Läufe als eigenständigen Prozess starten (PowerShell `Start-Process`).
 - **Aufräumen (seit 28.11.):** `python tests/tools/assets/usage_audit.py` listet Ressourcen und Funktionen, auf die nichts mehr verweist; `python tests/tools/assets/resources.py remove|rename …` entfernt oder benennt Ressourcen samt Projektdatei um (GameMaker dabei geschlossen). Die archivierten Harnesses in `tests/_legacy/` sind seit 28.11. gelöscht (Git-Historie).
 - **Weitere Werkzeuge:**
-  - Szenen-Aufnahme: `python tests/tools/record_scene.py walk|combat|spell|boss|horde|world` (feste 60-Hz-Bildzeit, WebP und Übersichtsbild unter `%LOCALAPPDATA%\FirstGame-Tests\scene\`). Für Bewegung, Timing und Effekte statt Einzelbildern.
+  - Szenen-Aufnahme: `python tests/tools/record_scene.py walk|combat|spell|boss|horde|world` (feste 60-Hz-Bildzeit, WebP und Übersichtsbild unter `%LOCALAPPDATA%\FirstGame-Tests\scene\`). Für Bewegung, Timing und Effekte statt Einzelbildern. `record_scene.py dragonsheet`: jede Drachenattacke in vier Momenten (beschriftete Bilder) und vier Kampfmessungen von 60 s (Schaden je Sekunde, Kampfdauer).
   - Produktions-ZIP nur auf ausdrücklichen Wunsch: `python tests/tools/build_production.py`.
   - Grafik- und Weltgenerierung: `tests/tools/levels/`, siehe `docs/_archive/berichte/LEVEL_EXPANSION_PROGRESS.md`.
   - Spielerfiguren: `python tests/tools/characters/import_character_models.py [--check|--report|--sheet PNG]` importiert die Streifen aus `FirstGame_ArtPack/characters/entwuerfe_2026-11/` und gleicht dabei Maßstab, Farben und Seitenlage aus. Samurai: `python tests/tools/characters/import_samurai.py [--check|--sheet PNG]`.

@@ -27,7 +27,7 @@ function pause_tabs_layout() {
 function pause_tab_rect(_i) {var T=pause_tabs_layout();return {x:T.x+_i*(T.tab_w+T.gap),y:T.y,w:T.tab_w,h:T.tab_h};}
 /// Input of the tab bar and of the open tab (called from round_menu_step).
 function pause_tabs_step() {
-    var T=pause_tabs_layout(),mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0),n=array_length(pause_tab_names()),tab=pause_tab_get();
+    var T=pause_tabs_layout(),mx=ui_mx(),my=ui_my(),n=array_length(pause_tab_names()),tab=pause_tab_get();
     if(!variable_global_exists("talent_mouse_armed"))global.talent_mouse_armed=false;
     if(!mouse_check_button(mb_left) && !mouse_check_button(mb_right) && !pad_held("click") && !pad_held("rclick"))global.talent_mouse_armed=true;
     if(tv3_state().radial=="") {

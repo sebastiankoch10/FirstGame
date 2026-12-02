@@ -136,7 +136,7 @@ function dragon_enc_hazards(_b,_kind,_c) {
             for(var rep=0;rep<(_kind=="slam" ? 3 : 1);rep++) {
                 var o={x:g.x,y:g.y},r0=dragon_ring_geometry(_kind,o,0,_c.active);r0.duration=_c.warning+rep*1.5;r0.elapsed=0;
                 var hr=bv2_hazard(_b,"dragon_"+_kind,r0,_c.active,_c.damage,_c.height,false,undefined);
-                if(is_struct(hr) && !hr.expired){hr.ring_fn=_kind;hr.ring_origin=o;hr.ring_max=_kind=="slam" ? 320 : 310;hr.warn_g=telegraph_make(g.shape,g.x,g.y,g.radius,_c.warning+rep*1.5,g.angle,g.span,g.width);if(_kind=="slam"){hr.core_r=80;hr.core_t=.12;}bv2_cadence(hr,.35,false);hr.enc=true;hr.col=col;}
+                if(is_struct(hr) && !hr.expired){hr.ring_fn=_kind;hr.ring_origin=o;hr.ring_max=_kind=="slam" ? 320 : 310;hr.warn_g=telegraph_make(g.shape,g.x,g.y,g.radius,_c.warning+rep*1.5,g.angle,g.span,g.width);hr.warn_g.dragon=true; /* the dragon's looks: no flat ground tint in the warning (02.12.2026) */if(_kind=="slam"){hr.core_r=80;hr.core_t=.12;}bv2_cadence(hr,.35,false);hr.enc=true;hr.col=col;}
             }
         }break;
         case "meteor":case "stomp":

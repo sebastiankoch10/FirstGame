@@ -8,7 +8,9 @@ Nur Notizen, **nichts davon wurde behoben**. Gefunden beim Lesen von Code und Do
 
 ## Mögliche Bugs und Aufräumpunkte
 - **Aufräumen (01.12.):** `scripts/level_layout_swamp` und `scripts/level_layout_ashfrost` gehören zu den am 29.11. entfernten Levels; prüfen, ob noch etwas sie braucht, dann entfernen.
-- **Controller im Talentbaum (Nutzer 01.12.):** klappt laut Nutzer nicht; im simulierten Test schon. Rückfrage offen (Titelmenü oder Lauf; Zeiger oder A).
+- **Drachenattacken kürzer als gewünscht (Drachen-Testlauf 02.12.):** Der Nutzer wollte am 01.12. alle Attacken länger, etwa 10–20 s. Gemessen dauern Ankündigung und Wirkung zusammen: Feuerbogen in Phase 1 etwa 1,7 s, Feuerwirbel in Phase 1 etwa 2,6 s, Magmaeruption 4,3 s, Bodeneinschlag 5 s, Flügelsturm 6,5 s, Void-Salven 7 s, Feuerstrahl 7 s, geteilter Atem 8 s, Feuerringe 8,6 s, Void-Kugeln 9 s, Meteoritenregen 9–10 s, Labyrinth 10 s. Nicht verlängert, Entscheidung des Nutzers.
+- **Talentvorschau verdeckt die Karte (02.12., Probebild):** Bei offenem Elementring liegt die Live-Vorschau über dem Infofeld des Knotens (Titel teils verdeckt); Lage `tv3_preview_rect`.
+- **Testmodus „Bosskampf“ nutzt die alte Stufenkurve (02.12.):** `boss_test_preset` setzt bei Minute 30 Stufe 52 und 56 Fähigkeitsstufen; die Bots erreichen seit dem schnellen Anfang Stufe 74–84. Bei Minute 30 sind die sechs Fähigkeiten ohnehin alle auf Rang 9; bei früheren Minuten liegt der Testaufbau unter dem echten Lauf.
 - **Platzhalter (01.12.):** Grafik von Heiltrank und Bombe (`run_pickup_draw`) und der neuen Orte (Altar, Quelle, Schrein, Lager) bis zum Entwurf des Nutzers.
 - **Minibosse ohne eigene Grafik:** seit 28.11. drei aus dem Golem abgeleitete Modelle (Zwischenlösung); eigene Grafik mit Blickrichtungen: [[Assets & Pipeline]] 7.6. → [[Roadmap & Vertical Slice]] Schritt 9.
 - **Spielgefühl, Aufräumen, neue Charaktermodelle 28.11., offen** ([[Roadmap & Vertical Slice]] 6):

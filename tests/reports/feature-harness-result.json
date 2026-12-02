@@ -1,4 +1,5 @@
 {
+  "failures": [],
   "metrics": {
     "Ranger_chain": {
       "kills6": 0.0,
@@ -30,14 +31,13 @@
       "damage9": 248.0,
       "power": 8.6
     },
-    "Ranger_particles_peak": 5.0,
+    "Ranger_particles_peak": 10.0,
     "Sword_particles_peak": 9.0
   },
   "passed": true,
-  "checks": 1036.0,
-  "failures": [],
+  "checks": 1043.0,
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\feature\\20261202-005249",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\feature\\20261202-093108",
   "exceptions": [],
   "captures": [
     "equipment-tab-Mage.png",

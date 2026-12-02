@@ -345,7 +345,7 @@ function boss_test_menu_step() {
     if(keyboard_check_pressed(vk_escape) || pad_pressed("back")){fg_sfx("ui_back");menu_mode="main";menu_index=title_main_index("Testmodus");return;}
     if(keyboard_check_pressed(vk_up) || keyboard_check_pressed(ord("W")) || pad_pressed("up"))menu_index=(menu_index+count-1) mod count;
     if(keyboard_check_pressed(vk_down) || keyboard_check_pressed(ord("S")) || pad_pressed("down"))menu_index=(menu_index+1) mod count;
-    var mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0),hover=-1;
+    var mx=ui_mx(),my=ui_my(),hover=-1;
     for(var i=0;i<count;i++)if(point_in_rectangle(mx,my,ui.x,ui.y+i*(ui.h+ui.gap),ui.x+ui.w,ui.y+i*(ui.h+ui.gap)+ui.h))hover=i;
     if(hover>=0 && (ui_pointer_moved() || mouse_check_button_pressed(mb_left)))menu_index=hover;fg_audio_hover(previous,menu_index); // a resting pointer does not undo the arrow keys / d-pad
     if(menu_index==seed_row) {

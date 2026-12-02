@@ -52,6 +52,9 @@ def main():
     write(p, p.read_text(encoding='utf-8-sig')+'\nqr_capture_draw();')
     p = project/'scripts/hud/hud.gml'
     write(p, inputs(p.read_text(encoding='utf-8-sig')))
+    # the menus read their pointer through ui_mx / ui_my in pad_input since 02.12.2026 (own pointer of the pad)
+    p = project/'scripts/pad_input/pad_input.gml'
+    write(p, inputs(p.read_text(encoding='utf-8-sig')))
     for obj in ['ObjectPlayer','ObjectSpawner','ObjectMonster','ObjectBossMonster','ObjectFireball','ObjectIceball','ObjectLightningball','ObjectElementParticle','ObjectChest','ObjectMagnetOrb']:
         p = project/f'objects/{obj}/Step_0.gml'
         source = p.read_text(encoding='utf-8-sig')

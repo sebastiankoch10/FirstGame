@@ -3,8 +3,11 @@
 /// where they are, each place adds the matching pad action (pad_pressed / pad_held), so test copies that replace the
 /// keyboard and mouse functions keep working.
 ///   Run:   left stick / d-pad move, A jump, B or RB dodge, Start pause, View map, Y talents.
-///   Menus: either stick moves the real mouse pointer (hover and clicks work everywhere), A click / confirm,
-///          X right click, B back, d-pad like the arrow keys, LB / RB switch tabs, LT held compares equipment.
+///   Menus: the sticks move the pad's own pointer (drawn by pad_cursor_draw), never the mouse pointer: mouse and pad
+///          both work, each with its own pointer (user 02.12.2026; until then the sticks moved the real mouse). The
+///          menus read the pointer of the device used last through ui_mx / ui_my. A click / confirm, X right click,
+///          B back, d-pad like the arrow keys, LB / RB switch tabs, LT held compares equipment.
+///   Talent tree: left stick / d-pad jump from orb to orb, the right stick moves the pointer freely, RT / LT zoom.
 /// pad_step() runs once per frame in the Begin Step of ObjectController and ObjectMainMenu.
 /// Test copies set global.pad_off=true (a real pad on the test machine must not steer a test); a test can feed a fake
 /// pad through global.pad_fake = {held:["a",...], lx, ly, rx, ry}.
@@ -15,7 +18,7 @@
 function pad_state() {
     if(!variable_global_exists("pad") || !is_struct(global.pad))
         global.pad={held:{},prev:{},lx:0,ly:0,rx:0,ry:0,nav_dir:-1,nav_time:0,nav_fire:-1,
-            cursor_x:-1,cursor_y:-1,mouse_x0:-1,mouse_y0:-1,moved:false,last_pad:false,connected:0};
+            cursor_x:-1,cursor_y:-1,mouse_x0:-1,mouse_y0:-1,moved:false,last_pad:false,connected:0,snap:0,free:false,hidden:false};
     return global.pad;
 }
 function pad_fake_active() {return variable_global_exists("pad_fake") && is_struct(global.pad_fake);}
@@ -40,6 +43,8 @@ function pad_action_buttons(_action) {
         case "tab_next":return ["rb"];
         case "tab_prev":return ["lb"];
         case "compare":return ["lt"];
+        case "zoom_in":return ["rt"];
+        case "zoom_out":return ["lt"];
     }
     return [];
 }
@@ -55,8 +60,8 @@ function pad_cursor_mode() {
 }
 function pad_step() {
     var P=pad_state(),dt=clamp(delta_time/1000000,0,.1);
-    P.prev=P.held;P.nav_fire=-1;P.moved=false;
-    if(!pad_enabled()){P.held={};P.lx=0;P.ly=0;P.rx=0;P.ry=0;P.nav_dir=-1;return;}
+    P.prev=P.held;P.nav_fire=-1;P.moved=false;P.snap=max(0,P.snap-1);
+    if(!pad_enabled()){P.held={};P.lx=0;P.ly=0;P.rx=0;P.ry=0;P.nav_dir=-1;P.last_pad=false;return;} // a switched-off pad never owns the pointer
     var held={},lx=0,ly=0,rx=0,ry=0,B=pad_buttons(),nb=array_length(B),fake=pad_fake_active(),count=0;
     if(fake) {
         var F=global.pad_fake;
@@ -83,21 +88,42 @@ function pad_step() {
         var before=P.nav_time;P.nav_time+=dt;
         if(P.nav_time>=PAD_REPEAT_DELAY && floor((P.nav_time-PAD_REPEAT_DELAY)/PAD_REPEAT_RATE)!=floor((before-PAD_REPEAT_DELAY)/PAD_REPEAT_RATE))P.nav_fire=dir;
     }
-    // pointer: the real mouse wins when it moved; the sticks move the same pointer in menus
+    // two pointers: the mouse keeps its own, the pad moves its own (pad_cursor_draw); the pad's starts where the mouse
+    // was last, so switching devices does not jump
     var gw=display_get_gui_width(),gh=display_get_gui_height(),mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0);
-    P.moved=P.mouse_x0>=0 && (abs(mx-P.mouse_x0)>.5 || abs(my-P.mouse_y0)>.5);
-    var user_mouse=P.cursor_x<0 || abs(mx-P.cursor_x)>2 || abs(my-P.cursor_y)>2;
-    if(P.cursor_x<0 || (user_mouse && !fake)){P.cursor_x=mx;P.cursor_y=my;}
-    P.mouse_x0=mx;P.mouse_y0=my;
+    var mouse_moved=P.mouse_x0>=0 && (abs(mx-P.mouse_x0)>.5 || abs(my-P.mouse_y0)>.5);
+    if(P.cursor_x<0 || (mouse_moved && !fake)){P.cursor_x=mx;P.cursor_y=my;}
+    P.mouse_x0=mx;P.mouse_y0=my;P.moved=mouse_moved;
     var any=count>0 && (variable_struct_names_count(held)>0 || lx!=0 || ly!=0 || rx!=0 || ry!=0);
     if(any)P.last_pad=true;
-    else if((user_mouse && P.moved) || keyboard_check(vk_anykey) || mouse_check_button(mb_any))P.last_pad=false;
-    var sx=lx+rx,sy=ly+ry,mm=point_distance(0,0,sx,sy),m=min(1,mm);
+    else if(mouse_moved || keyboard_check(vk_anykey) || mouse_check_button(mb_any))P.last_pad=false;
+    // in the talent tree the left stick and the d-pad jump from orb to orb (pad_snap_claim), the right stick stays free
+    var sx=P.snap>0 ? rx : lx+rx,sy=P.snap>0 ? ry : ly+ry,mm=point_distance(0,0,sx,sy),m=min(1,mm);
     if(m>0 && pad_cursor_mode()) {
         var spd=PAD_CURSOR_SPEED*(.25+.75*m*m)*dt; // slow near the dead zone for aiming at small orbs, fast at full tilt
-        P.cursor_x=clamp(P.cursor_x+sx/mm*spd,0,gw-1);P.cursor_y=clamp(P.cursor_y+sy/mm*spd,0,gh-1);
-        if(!fake && window_has_focus() && gw>0 && gh>0)window_mouse_set(round(P.cursor_x*window_get_width()/gw),round(P.cursor_y*window_get_height()/gh));
+        P.cursor_x=clamp(P.cursor_x+sx/mm*spd,0,gw-1);P.cursor_y=clamp(P.cursor_y+sy/mm*spd,0,gh-1);P.moved=true;P.free=true;
     }
+    // the system pointer hides while the pad's pointer is the one in use, and comes back with the first mouse move
+    var hide=!fake && ui_pad_pointer();
+    if(hide!=P.hidden){P.hidden=hide;window_set_cursor(hide ? cr_none : cr_default);}
+}
+/// The menus' pointer (GUI space): the pad's own pointer while the pad was used last in a menu, otherwise the mouse.
+function ui_pad_pointer() {var P=pad_state();return P.last_pad && P.cursor_x>=0 && pad_cursor_mode();}
+function ui_mx() {return ui_pad_pointer() ? pad_state().cursor_x : device_mouse_x_to_gui(0);}
+function ui_my() {return ui_pad_pointer() ? pad_state().cursor_y : device_mouse_y_to_gui(0);}
+/// Puts the pad's pointer on a point (the orb it jumped to); the mouse pointer stays where it is.
+function pad_pointer_set(_x,_y) {var P=pad_state();P.cursor_x=_x;P.cursor_y=_y;P.free=false;P.moved=true;}
+/// The talent tree takes the left stick and the d-pad for the jump from orb to orb in this frame and the next.
+function pad_snap_claim() {pad_state().snap=2;}
+/// The pad's pointer, drawn last in the GUI (ObjectController and ObjectMainMenu, Draw GUI). On the talent tree the lit
+/// orb shows the selection; the arrow appears there only after the right stick moved it freely.
+function pad_cursor_draw() {
+    if(!ui_pad_pointer())return;
+    var P=pad_state();if(P.snap>0 && !P.free)return;
+    var x0=round(P.cursor_x),y0=round(P.cursor_y);
+    draw_set_alpha(1);draw_set_color(make_color_rgb(10,12,26));draw_triangle(x0-1,y0-3,x0-1,y0+19,x0+15,y0+14,false);
+    draw_set_color(make_color_rgb(250,236,190));draw_triangle(x0+1,y0+1,x0+1,y0+14,x0+11,y0+11,false);
+    draw_set_color(make_color_rgb(214,170,92));draw_line(x0+1,y0+1,x0+11,y0+11);draw_set_color(c_white);
 }
 /// True in the frame an action's button went down (d-pad directions: also on repeat).
 function pad_pressed(_action) {

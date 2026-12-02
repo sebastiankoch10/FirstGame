@@ -16,7 +16,7 @@ function world_map_close() {
 /// Controller hook before the pause handling; true while the map owns the frame.
 function world_map_step() {
     if(world_map_active()) {
-        var L=world_map_layout(),b=L.close,mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0);
+        var L=world_map_layout(),b=L.close,mx=ui_mx(),my=ui_my();
         if(keyboard_check_pressed(vk_tab) || keyboard_check_pressed(vk_escape) || pad_pressed("map") || pad_pressed("back") || ((mouse_check_button_pressed(mb_left) || pad_pressed("click")) && point_in_rectangle(mx,my,b.x,b.y,b.x+b.w,b.y+b.h)))world_map_close();
         return true;
     }

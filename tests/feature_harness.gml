@@ -282,6 +282,15 @@ function ft_controller_tick() {
             if(global.ft_frame==12) {
                 ft_check(talent_rank("g_scav")==global.ft_before,"a right click on a learned orb takes the rank back and returns the point");
                 var L2=talent_menu_layout();ft_check(L2.sw>=150 && L2.sw+12+L2.fw>=L2.aw-1 && !variable_global_exists("ft_never"),"the value column and the talent field share the whole content width ("+string(L2.sw)+" + "+string(L2.fw)+" of "+string(L2.aw)+")");
+                // zoom (user 02.12.2026): around the pointer, the map point under it stays; the map always covers the field
+                var Lz=talent_menu_layout(),pz=talent_node_pos(Lz,talent_find("g_scav")),ax=pz.x+20,ay=pz.y-10;
+                tv3_zoom_at(Lz,ax,ay,2);var Sz=tv3_state(),mz=tv3_to_map(Lz,ax,ay),sz=tv3_to_screen(Lz,pz.x,pz.y);
+                var zok=abs(Sz.z-2)<.001 && abs(mz.x-ax)<.01 && abs(mz.y-ay)<.01 && abs(point_distance(sz.x,sz.y,ax,ay)-2*point_distance(pz.x,pz.y,ax,ay))<.5;
+                Sz.px=99999;Sz.py=-99999;tv3_zoom_clamp(Lz);var c0=tv3_to_map(Lz,Lz.fx,Lz.fy),c1=tv3_to_map(Lz,Lz.fx+Lz.fw,Lz.fy+Lz.fh);
+                var cover=c0.x>=Lz.fx-.01 && c0.y>=Lz.fy-.01 && c1.x<=Lz.fx+Lz.fw+.01 && c1.y<=Lz.fy+Lz.fh+.01;
+                tv3_zoom_at(Lz,ax,ay,9);var zmax=Sz.z;tv3_zoom_at(Lz,ax,ay,.2);
+                ft_check(zok && cover && abs(zmax-TV3_ZOOM_MAX)<.001 && Sz.z==1 && Sz.px==0 && Sz.py==0,"talent map zoom: around the pointer, held inside the field, from the whole tree to "+string(TV3_ZOOM_MAX)+"-fold");
+                tv3_zoom_reset();
             }
             // the element ring of the weapon core: reached after the auto-hit path, opened with a click, closed with Escape
             if(global.ft_frame==13){var pre=talent_class_key()=="Mage" ? "m" : (talent_class_key()=="Ranger" ? "r" : (talent_class_key()=="Samurai" ? "k" : "s"));global.ft_saved_ranks=json_stringify(global.talent_ranks);
@@ -939,34 +948,45 @@ function ft_controller_tick() {
             if(f==112){ft_check(pl.dodge_timer>0,"pad: B dodges");global.pad_fake.held=[];}
             if(f==130){talent_grant(1);global.pad_fake.held=["y"];global.talent_edit_override=true;} // the tab of a run is an overview; the click path itself is the same as in the title menu
             if(f==132){ft_check(global.game_paused && pause_tab_get()==PAUSE_TAB_TALENTS,"pad: Y opens the talent tab");global.pad_fake.held=[];
-                var tp=talent_node_pos(talent_menu_layout(),talent_find("g_scav"));global.ft_mx=tp.x;global.ft_my=tp.y;global.ft_pad_rank=talent_rank("g_scav");}
+                // the pad has its own pointer (user 02.12.2026): it rests on an orb while the mouse pointer is far away
+                var tp=talent_node_pos(talent_menu_layout(),talent_find("g_scav"));pad_pointer_set(tp.x,tp.y);tv3_state().pad_node="g_scav";global.ft_mx=-100;global.ft_my=-100;global.ft_pad_rank=talent_rank("g_scav");}
             if(f==134)global.pad_fake.held=["a"];
-            if(f==136){ft_check(talent_rank("g_scav")==global.ft_pad_rank+1,"pad: A clicks the orb under the pointer");global.pad_fake.held=[];}
+            if(f==136){ft_check(talent_rank("g_scav")==global.ft_pad_rank+1 && ui_mx()==P.cursor_x,"pad: A learns the orb under the pad's own pointer, the mouse pointer stays elsewhere");global.pad_fake.held=[];}
             if(f==138)global.pad_fake.held=["x"];
-            if(f==140){ft_check(talent_rank("g_scav")==global.ft_pad_rank,"pad: X takes the rank back (right click)");global.pad_fake.held=[];global.talent_edit_override=false;
-                global.ft_pad_cx=P.cursor_x;global.ft_pad_px=pl.x;global.pad_fake.lx=P.cursor_x<display_get_gui_width()/2 ? 1 : -1;}
-            if(f==150){ft_check(abs(P.cursor_x-global.ft_pad_cx)>40 && pl.x==global.ft_pad_px,"pad: the stick moves the menu pointer, not the figure ("+string(P.cursor_x-global.ft_pad_cx)+" px)");
-                global.pad_fake.lx=0;global.ft_pad_tab=pause_tab_get();global.pad_fake.held=["rb"];}
-            if(f==152){ft_check(pause_tab_get()==(global.ft_pad_tab+1) mod array_length(pause_tab_names()),"pad: RB switches to the next tab");global.pad_fake.held=[];}
-            if(f==154)global.pad_fake.held=["b"];
-            if(f==156){ft_check(!global.game_paused,"pad: B closes the pause");global.pad_fake.held=[];}
-            if(f==160){ft_check(pl.dodge_timer<=0,"pad: closing the pause with B does not dodge");global.pad_fake.held=["start"];}
-            if(f==162){ft_check(global.game_paused && global.normal_pause_active,"pad: Start opens the pause");global.pad_fake.held=[];}
-            if(f==164)global.pad_fake.held=["start"];
-            if(f==166){ft_check(!global.game_paused,"pad: Start closes the pause");global.pad_fake.held=["view"];}
-            if(f==168){ft_check(world_map_active(),"pad: View opens the world map");global.pad_fake.held=[];}
-            if(f==170)global.pad_fake.held=["b"];
-            if(f==172){ft_check(!world_map_active() && !global.game_paused,"pad: B closes the world map");global.pad_fake.held=["a"];spell_choices_v2("chest");}
-            // the choice opens while A is held (the player jumps): nothing is picked until a fresh press after 0.35 s
-            if(f==176)global.pad_fake.held=[];
+            if(f==140){ft_check(talent_rank("g_scav")==global.ft_pad_rank,"pad: X takes the rank back (right click)");global.pad_fake.held=[];
+                var n0=tv3_find(talent_menu_layout(),"g_scav");global.ft_pad_nx=n0.x;global.pad_fake.lx=n0.x<display_get_gui_width()*.6 ? 1 : -1;global.ft_pad_dir=global.pad_fake.lx;}
+            if(f==142){var S=tv3_state(),n1=tv3_find(talent_menu_layout(),S.pad_node);
+                ft_check(is_struct(n1) && S.pad_node!="g_scav" && sign(n1.x-global.ft_pad_nx)==global.ft_pad_dir && abs(P.cursor_x-n1.x)<1 && abs(P.cursor_y-n1.y)<1,"pad: a flick of the left stick jumps to the next orb in that direction and the pointer rests on it ("+S.pad_node+")");
+                global.pad_fake.lx=0;global.ft_pad_node=S.pad_node;global.pad_fake.held=["rt"];}
+            if(f==176){var S=tv3_state(),Lp=talent_menu_layout(),n2=tv3_find(Lp,S.pad_node),p2=tv3_to_screen(Lp,n2.x,n2.y);
+                ft_check(S.z>1.3 && S.pad_node==global.ft_pad_node && abs(P.cursor_x-p2.x)<1.5 && abs(P.cursor_y-p2.y)<1.5,"pad: RT zooms the talent map in and the selected orb stays under the pointer (zoom "+string(S.z)+")");
+                global.pad_fake.held=[];global.ft_pad_rank=talent_rank(S.pad_node);global.ft_pad_block=talent_block_reason(S.pad_node);}
             if(f==178)global.pad_fake.held=["a"];
-            if(f==180){ft_check(global.chest_collected && global.game_paused,"pad: A right after the choice opened picks nothing");global.pad_fake.held=[];}
-            if(f==210){global.ft_pad_sel=global.selected_spell_index;global.pad_fake.held=["down"];}
-            if(f==212){ft_check(array_length(global.spell_options)<2 || global.selected_spell_index!=global.ft_pad_sel,"pad: the d-pad moves the selection ("+string(array_length(global.spell_options))+" cards)");global.pad_fake.held=[];}
-            if(f==214)global.pad_fake.held=["a"];
-            if(f==216){ft_check(!global.chest_collected && !global.game_paused,"pad: A confirms the choice after the lock");global.pad_fake.held=[];}
-            if(f==218){global.pad_fake=undefined;global.ft_mx=-100;global.ft_my=-100;}
-            if(f==220){ft_check(!pad_enabled() && !pad_held("confirm"),"pad: test copies switch real pads off (global.pad_off)");ft_clear();global.ft_stage=13;global.ft_frame=0;}
+            if(f==180){var S=tv3_state();ft_check(global.ft_pad_block!="" || talent_rank(S.pad_node)==global.ft_pad_rank+1,"pad: A learns the selected orb on the zoomed map ("+(global.ft_pad_block!="" ? "blocked: "+global.ft_pad_block : "learned")+")");global.pad_fake.held=[];
+                if(talent_rank(S.pad_node)>global.ft_pad_rank)talent_refund(S.pad_node);tv3_zoom_reset();global.talent_edit_override=false;
+                global.ft_pad_cx=P.cursor_x;global.ft_pad_px=pl.x;global.pad_fake.rx=P.cursor_x<display_get_gui_width()/2 ? 1 : -1;}
+            if(f==190){ft_check(abs(P.cursor_x-global.ft_pad_cx)>40 && pl.x==global.ft_pad_px,"pad: the right stick moves the pad's pointer freely, not the figure ("+string(P.cursor_x-global.ft_pad_cx)+" px)");
+                global.pad_fake.rx=0;global.ft_pad_tab=pause_tab_get();global.pad_fake.held=["rb"];}
+            if(f==192){ft_check(pause_tab_get()==(global.ft_pad_tab+1) mod array_length(pause_tab_names()),"pad: RB switches to the next tab");global.pad_fake.held=[];}
+            if(f==194)global.pad_fake.held=["b"];
+            if(f==196){ft_check(!global.game_paused,"pad: B closes the pause");global.pad_fake.held=[];}
+            if(f==200){ft_check(pl.dodge_timer<=0,"pad: closing the pause with B does not dodge");global.pad_fake.held=["start"];}
+            if(f==202){ft_check(global.game_paused && global.normal_pause_active,"pad: Start opens the pause");global.pad_fake.held=[];}
+            if(f==204)global.pad_fake.held=["start"];
+            if(f==206){ft_check(!global.game_paused,"pad: Start closes the pause");global.pad_fake.held=["view"];}
+            if(f==208){ft_check(world_map_active(),"pad: View opens the world map");global.pad_fake.held=[];}
+            if(f==210)global.pad_fake.held=["b"];
+            if(f==212){ft_check(!world_map_active() && !global.game_paused,"pad: B closes the world map");global.pad_fake.held=["a"];spell_choices_v2("chest");}
+            // the choice opens while A is held (the player jumps): nothing is picked until a fresh press after 0.35 s
+            if(f==216)global.pad_fake.held=[];
+            if(f==218)global.pad_fake.held=["a"];
+            if(f==220){ft_check(global.chest_collected && global.game_paused,"pad: A right after the choice opened picks nothing");global.pad_fake.held=[];}
+            if(f==250){global.ft_pad_sel=global.selected_spell_index;global.pad_fake.held=["down"];}
+            if(f==252){ft_check(array_length(global.spell_options)<2 || global.selected_spell_index!=global.ft_pad_sel,"pad: the d-pad moves the selection ("+string(array_length(global.spell_options))+" cards)");global.pad_fake.held=[];}
+            if(f==254)global.pad_fake.held=["a"];
+            if(f==256){ft_check(!global.chest_collected && !global.game_paused,"pad: A confirms the choice after the lock");global.pad_fake.held=[];}
+            if(f==258){global.pad_fake=undefined;global.ft_mx=-100;global.ft_my=-100;}
+            if(f==260){ft_check(!pad_enabled() && !pad_held("confirm"),"pad: test copies switch real pads off (global.pad_off)");ft_clear();global.ft_stage=13;global.ft_frame=0;}
             break;
         }
         case 13: // test helpers of the options tab, then the end of the run

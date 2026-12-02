@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"hazard_vortex",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"hazard_vortex",
+  "parent":{
+    "name":"Kampf_und_Klassen",
+    "path":"folders/Skripte/Kampf_und_Klassen.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

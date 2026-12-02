@@ -1,14 +1,82 @@
 {
- "date": "2026-12-02 01:26",
- "commit": "96d6a34a",
+ "date": "2026-12-02 09:57",
+ "commit": "047cf327",
  "tier": 3,
  "dirty": true,
  "results": [
   {
    "suite": "docs",
    "status": "PASS",
-   "seconds": 4,
+   "seconds": 1,
    "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-docs.log"
+  },
+  {
+   "suite": "anchors",
+   "status": "PASS",
+   "seconds": 0,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-anchors.log"
+  },
+  {
+   "suite": "static",
+   "status": "PASS",
+   "seconds": 57,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-static.log"
+  },
+  {
+   "suite": "regression",
+   "status": "PASS",
+   "seconds": 66,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-regression.log",
+   "checks": 822.0
+  },
+  {
+   "suite": "feature",
+   "status": "PASS",
+   "seconds": 98,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-feature.log",
+   "checks": 1043.0
+  },
+  {
+   "suite": "boss",
+   "status": "PASS",
+   "seconds": 933,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-boss.log",
+   "checks": 199.0
+  },
+  {
+   "suite": "level",
+   "status": "PASS",
+   "seconds": 80,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-level.log",
+   "checks": 48.0
+  },
+  {
+   "suite": "classes",
+   "status": "PASS",
+   "seconds": 82,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-classes.log",
+   "checks": 151.0
+  },
+  {
+   "suite": "visual",
+   "status": "PASS",
+   "seconds": 66,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-visual.log",
+   "checks": 30.0
+  },
+  {
+   "suite": "world",
+   "status": "PASS",
+   "seconds": 235,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-world.log",
+   "checks": 100.0
+  },
+  {
+   "suite": "review",
+   "status": "PASS",
+   "seconds": 107,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-review.log",
+   "checks": 23
   }
  ]
 }

@@ -304,7 +304,7 @@ function tte_handover_text() {
 
 // ---------------------------------------------------------------- editor: step
 function tte_step() {
-    var S=tte_state(),mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0),C=tte_canvas(),dr=tte_draft(S.cls);
+    var S=tte_state(),mx=ui_mx(),my=ui_my(),C=tte_canvas(),dr=tte_draft(S.cls);
     var click=mouse_check_button_pressed(mb_left),held=mouse_check_button(mb_left),rel=mouse_check_button_released(mb_left);
     S.note_time=max(0,S.note_time-delta_time/1000000);S.reset_armed=max(0,S.reset_armed-delta_time/1000000);
     // handover window
@@ -389,7 +389,7 @@ function tte_step() {
 
 // ---------------------------------------------------------------- editor: draw
 function tte_draw() {
-    var S=tte_state(),C=tte_canvas(),P=tte_panel(),dr=tte_draft(S.cls),gw=display_get_gui_width(),gh=display_get_gui_height(),mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0);
+    var S=tte_state(),C=tte_canvas(),P=tte_panel(),dr=tte_draft(S.cls),gw=display_get_gui_width(),gh=display_get_gui_height(),mx=ui_mx(),my=ui_my();
     title_backdrop();draw_set_font(-1);
     mv3_text(gw/2,14,"TALENTBAUM-ENTWURF - "+review_class_name(S.cls)+(S.dirty ? "  (nicht gespeichert)" : ""),mv3_col("gold_light"),1.15,fa_center);
     mv3_text(gw/2,34,"Nur Layout: Position, Groesse, Verbindungen. Talente, Kosten und der Baum im Spiel bleiben unveraendert.",mv3_col("ivory"),.72,fa_center);

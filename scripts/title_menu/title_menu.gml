@@ -39,7 +39,7 @@ function title_step() {
     var previous_menu_index=menu_index,labels=menu_labels(menu_mode),count=array_length(labels);
     if(keyboard_check_pressed(vk_up) || keyboard_check_pressed(ord("W")) || pad_pressed("up"))menu_index=(menu_index+count-1) mod count;
     if(keyboard_check_pressed(vk_down) || keyboard_check_pressed(ord("S")) || pad_pressed("down"))menu_index=(menu_index+1) mod count;
-    var ui=menu_geometry(count,menu_mode=="characters" || menu_mode=="levels"),mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0),hover=-1;
+    var ui=menu_geometry(count,menu_mode=="characters" || menu_mode=="levels"),mx=ui_mx(),my=ui_my(),hover=-1;
     for(var i=0;i<count;i++)if(point_in_rectangle(mx,my,ui.x,ui.y+i*62,ui.x+ui.w,ui.y+i*62+ui.h))hover=i;
     if(hover>=0 && (ui_pointer_moved() || mouse_check_button_pressed(mb_left)))menu_index=hover; // a resting pointer does not undo the arrow keys / d-pad
     fg_audio_hover(previous_menu_index,menu_index);
@@ -67,7 +67,7 @@ function title_slot_rect(_i) {
 }
 function title_slot_delete_rect(_i) {var r=title_slot_rect(_i);return {x:r.x+r.w-132,y:r.y+r.h-44,w:116,h:28};}
 function title_slots_step() {
-    var T=title_state(),mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0),click=mouse_check_button_pressed(mb_left) || pad_pressed("click"),hover=-1,previous=menu_index;
+    var T=title_state(),mx=ui_mx(),my=ui_my(),click=mouse_check_button_pressed(mb_left) || pad_pressed("click"),hover=-1,previous=menu_index;
     if(keyboard_check_pressed(vk_left) || keyboard_check_pressed(ord("A")) || pad_pressed("left")){menu_index=(menu_index+SAVE_SLOTS-1) mod SAVE_SLOTS;T.confirm=-1;}
     if(keyboard_check_pressed(vk_right) || keyboard_check_pressed(ord("D")) || pad_pressed("right")){menu_index=(menu_index+1) mod SAVE_SLOTS;T.confirm=-1;}
     for(var i=0;i<SAVE_SLOTS;i++){var r=title_slot_rect(i);if(point_in_rectangle(mx,my,r.x,r.y,r.x+r.w,r.y+r.h))hover=i;}
@@ -94,7 +94,7 @@ function title_level_rect(_i) {
     return {x:x0+(_i div 3)*(cw+gap),y:214+(_i mod 3)*96,w:cw,h:82};
 }
 function title_levels_step() {
-    var n=level_count(),mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0),click=mouse_check_button_pressed(mb_left) || pad_pressed("click"),hover=-1,previous=menu_index;
+    var n=level_count(),mx=ui_mx(),my=ui_my(),click=mouse_check_button_pressed(mb_left) || pad_pressed("click"),hover=-1,previous=menu_index;
     menu_index=clamp(menu_index,0,n-1);
     var act=menu_index div 3,st=menu_index mod 3;
     if(keyboard_check_pressed(vk_up) || keyboard_check_pressed(ord("W")) || pad_pressed("up"))st=(st+2) mod 3;
@@ -143,7 +143,7 @@ function title_talents_class(_class) {
 }
 function title_talents_close() {fg_sfx("ui_back");menu_mode="main";menu_index=title_main_index("Talente");}
 function title_talents_step() {
-    var T=pause_tabs_layout(),mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0),classes=title_classes(),nc=array_length(classes);
+    var T=pause_tabs_layout(),mx=ui_mx(),my=ui_my(),classes=title_classes(),nc=array_length(classes);
     if(!variable_global_exists("talent_mouse_armed"))global.talent_mouse_armed=false;
     if(!mouse_check_button(mb_left) && !mouse_check_button(mb_right) && !pad_held("click") && !pad_held("rclick"))global.talent_mouse_armed=true;
     var click=mouse_check_button_pressed(mb_left) || pad_pressed("click"),ring=tv3_state().radial!="";
@@ -187,7 +187,7 @@ function title_draw() {
     if(menu_mode=="levels"){title_levels_draw();title_note_draw();return;}
     var labels=menu_labels(menu_mode),count=array_length(labels),wide=menu_mode=="characters" || menu_mode=="levels";
     title_heading(menu_mode=="characters" ? "CHARAKTER" : (menu_mode=="levels" ? "LEVEL" : (menu_mode=="settings" ? "EINSTELLUNGEN" : "FIRSTGAME")),gh*.11);
-    var ui=menu_geometry(count,wide),mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0);
+    var ui=menu_geometry(count,wide),mx=ui_mx(),my=ui_my();
     for(var i=0;i<count;i++) {
         var by=ui.y+i*62,hovered=point_in_rectangle(mx,my,ui.x,by,ui.x+ui.w,by+ui.h),text_label=labels[i];
         if(menu_mode=="settings" && i>=1 && i<=3)text_label+=fg_audio_volume_label(i);

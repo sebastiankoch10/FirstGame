@@ -80,7 +80,7 @@ function hud_cheat_step() {
     if(global.game_paused || !instance_exists(ObjectPlayer))return;
     if(!variable_global_exists("hud_cheat_open"))global.hud_cheat_open=false;
     if(!mouse_check_button_pressed(mb_left))return;
-    var m=hud_cheat_menu(),mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0);
+    var m=hud_cheat_menu(),mx=ui_mx(),my=ui_my();
     if(point_in_rectangle(mx,my,m.btn.x,m.btn.y,m.btn.x+m.btn.w,m.btn.y+m.btn.h)){global.hud_cheat_open=!global.hud_cheat_open;fg_sfx("ui_click");return;}
     if(!m.open)return;
     for(var i=0;i<array_length(m.rows);i++)if(point_in_rectangle(mx,my,m.px,m.rows[i].y,m.px+m.pw,m.rows[i].y+22)){var c=dev_cheats();c[$ m.rows[i].key]=!c[$ m.rows[i].key];fg_sfx("ui_click");return;}
@@ -88,7 +88,7 @@ function hud_cheat_step() {
 }
 function hud_cheat_draw() {
     var m=hud_cheat_menu(),c=dev_cheats(),b=m.btn,on=c.god || c.oneshot,line=make_color_rgb(164,200,190),warm=make_color_rgb(255,170,120);
-    var mx=device_mouse_x_to_gui(0),my=device_mouse_y_to_gui(0),hot=point_in_rectangle(mx,my,b.x,b.y,b.x+b.w,b.y+b.h);
+    var mx=ui_mx(),my=ui_my(),hot=point_in_rectangle(mx,my,b.x,b.y,b.x+b.w,b.y+b.h);
     draw_set_alpha(on ? .75 : .45);draw_set_color(make_color_rgb(10,16,20));draw_rectangle(b.x,b.y,b.x+b.w,b.y+b.h,false);
     draw_set_alpha(1);draw_set_color(on ? warm : (hot ? c_white : line));draw_rectangle(b.x,b.y,b.x+b.w,b.y+b.h,true);
     // sign: a small shield
@@ -187,7 +187,7 @@ function hud_draw() {
         draw_set_color(c_white); draw_set_halign(fa_right); draw_set_valign(fa_bottom);
         draw_text(xx+ui.size-3,yy+ui.size-1,string(entry.level));
         draw_set_halign(fa_left); draw_set_valign(fa_top);
-        if(point_in_rectangle(device_mouse_x_to_gui(0),device_mouse_y_to_gui(0),xx,yy,xx+ui.size,yy+ui.size)) hovered=entry;
+        if(point_in_rectangle(ui_mx(),ui_my(),xx,yy,xx+ui.size,yy+ui.size)) hovered=entry;
     }
     boss_hud_draw(round(w*.5-min(320,w*.36)),8,round(min(640,w*.72)));
     hud_combo_draw(ui);hud_cheat_draw();
