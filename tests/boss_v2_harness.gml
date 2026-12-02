@@ -101,6 +101,17 @@ function bt_dragon_ultimate() {
     U.air=false;bv2_clear_owner(b);global.dult_cage=undefined;b.hp=b.max_hp*.2;b.boss_phase=4;U.phase=4;U.p4_t=DULT_ENRAGE-.01;U.enraged=false;boss_step(b,1/30);
     bt_check(U.enraged && is_struct(global.dult_cage) && global.dult_cage.lethal && global.dult_cage.r1==0,"Dragon ultimate: when the clock of the last phase runs out, the cauldron closes completely");
     global.dult_cage=undefined;bv2_clear_owner(b);global.hostile_bullets=[];with(b)instance_destroy();
+    // the other main bosses play written fights too (Boss-Design E3, 02.12.2026)
+    var kinds=[["behemoth","Phase 1 - Brodelnder Sumpf"],["twins","Phase 1 - Zwei Flammen"]];
+    for(var q=0;q<2;q++) {
+        var bb=bt_spawn(kinds[q][0]);pl=ObjectPlayer;pl.x=bb.x+320;pl.y=bb.y+40;
+        bt_check(dult_enabled(bb),kinds[q][0]+" ultimate: the main boss plays a written fight");
+        global.dult_phase_banner=undefined;boss_encounter_state(bb,"recovery",0);boss_encounter_next(bb,0);
+        bt_check(is_struct(global.dult_phase_banner) && global.dult_phase_banner.text==kinds[q][1] && bb.boss_state=="windup",kinds[q][0]+" ultimate: phase 1 opens with its title and an attack ("+string(bb.boss_cast)+")");
+        global.dult_cage=undefined;bv2_clear_owner(bb);dult_arena_start(bb,{r:300,dur:12});
+        bt_check(is_struct(global.dult_cage) && global.dult_cage.kind==kinds[q][0],kinds[q][0]+" ultimate: a cauldron in its own colours");
+        global.dult_cage=undefined;bv2_clear_owner(bb);global.hostile_bullets=[];with(bb)instance_destroy();
+    }
 }
 function bt_encounter_abilities(_id) {
     var outcomes=[];

@@ -4,6 +4,10 @@ updated: 2026-12-02
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-02 · Claude · Reaktionen, Fusion, Duo-Karten (K36); Abläufe von Behemoth und Zwillingen (K34, Teil 1)
+- Neu `scripts/reactions`: festes Element je Fähigkeit, 15 Reaktionen (die Waffe zündet), Fusion auf Rang 9 mit freiem Platz, Duo-Karten; Haken in `spell`, `spell_choices_v2`, `spell_ui_v2`, `ObjectController` Step, `spell_autocast`, `spell_v2` (`spell_level`), `abilities_v3`, `combo_charges`, `reset_round`.
+- `dragon_ultimate`, `boss_framework_v2`: geschriebene Kämpfe für Sumpfbehemoth und Zwillingshexen, Kessel in ihren Farben. Feature 1126, Regression 841.
+
 ### 2026-12-02 · Claude · Kombo-Ladungen, Makellos und Hits 7–9 (K31)
 - Neu `scripts/combo_charges`: Ladung (drei Kombo-Abschlüsse entladen sich), Makellos (drei Hits 9 ohne Treffer), 32 Entladungen (vier Klassen, ohne Element, Feuer, Eis, Blitz), Anzeige an der Auto-Hit-Leiste, Leuchten der Figur.
 - Geändert: `talents` (Knoten Ladung und Kombo 7–9 statt Stufe III/IV, Hits bis 9), `master_combat` (Hits 7–9, Kombo-Abschluss auch im Nahkampf), `class_weapons` (Hits 7–9 der Fernkampfklassen), `hud`, `gameplay`, `spell`, `spell_variants`, `abilities_v3`, `spell_v2`.

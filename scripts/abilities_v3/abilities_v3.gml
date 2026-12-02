@@ -53,7 +53,7 @@ function ab3_cast(_spell,_target,_v) {
 }
 /// Every simulation step (from spell_v2_step).
 function ab3_step(_dt) {
-    var pl=ObjectPlayer,A=global.ab3;A.tick++;combo_step(_dt);
+    var pl=ObjectPlayer,A=global.ab3;A.tick++;combo_step(_dt);rx_step(_dt);
     ab3_whirl_step(pl,A,_dt);ab3_trail_step(pl,A,_dt);ab3_totem_step(pl,A,_dt);ab3_roll_end(pl,A);
     for(var i=array_length(A.motes)-1;i>=0;i--){var m=A.motes[i];m.t+=_dt*2.2;if(m.t>=1)array_delete(A.motes,i,1);}
 }
@@ -133,6 +133,7 @@ function ab3_roll_end(_pl,_A) {
 /// A normal enemy or an elite died (ObjectMonster Step): souls, poison that jumps on, the risen elite.
 function spell_event_kill(_e) {
     if(spell_legacy())return;
+    rx_on_death(_e); // soul burn, soul frost (scripts/reactions)
     var A=global.ab3;
     if(spell_level(AB3_SOULS)>0) {
         A.souls++;array_push(A.motes,{x:_e.x,y:_e.y-12,t:0});if(array_length(A.motes)>24)array_delete(A.motes,0,1);
@@ -328,7 +329,7 @@ function ab3_ice_wall(_x,_y,_a) {for(var i=0;i<4;i++){var o=(i-1.5)*26;array_pus
 function ab3_draw() {
     if(!instance_exists(ObjectPlayer))return;
     var A=global.ab3,pl=ObjectPlayer;
-    ab3_trail_draw(A);ab3_totem_draw(A);ab3_whirl_draw(pl,A);combo_glow_draw();
+    ab3_trail_draw(A);ab3_totem_draw(A);ab3_whirl_draw(pl,A);combo_glow_draw();rx_draw();
     for(var i=0;i<array_length(A.motes);i++){var m=A.motes[i],mx=lerp(m.x,pl.x,m.t),my=lerp(m.y,pl.y-20,m.t)-sin(m.t*pi)*30;draw_set_alpha(.8);draw_set_color(make_color_rgb(170,110,240));draw_circle(mx,my,2,false);}
     draw_set_alpha(1);draw_set_color(c_white);
 }

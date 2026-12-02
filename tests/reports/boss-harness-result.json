@@ -1,7 +1,6 @@
 {
   "rows": [
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": true,
@@ -12,10 +11,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "storm_warden A1 P1",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": true,
@@ -26,10 +25,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "storm_warden A1 P3",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": true,
@@ -40,10 +39,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "storm_warden A2 P1",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": true,
@@ -54,10 +53,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "storm_warden A2 P3",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": true,
@@ -68,10 +67,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "storm_warden A3 P1",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -82,10 +81,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "storm_warden A3 P3",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": true,
@@ -96,10 +95,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "storm_warden A4 P1",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": true,
@@ -112,10 +111,10 @@
       ],
       "contacts": 1.0,
       "label": "storm_warden A4 P3",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -126,10 +125,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "storm_warden A5 P1",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -140,10 +139,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "storm_warden A5 P3",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 351.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -154,10 +153,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "storm_warden A6 P1",
-      "bullets": 22.0
+      "bullets": 22.0,
+      "bullet_frames": 351.0
     },
     {
-      "bullet_frames": 351.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -168,10 +167,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "storm_warden A6 P3",
-      "bullets": 22.0
+      "bullets": 22.0,
+      "bullet_frames": 351.0
     },
     {
-      "bullet_frames": 355.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -182,10 +181,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "storm_warden A7 P1",
-      "bullets": 56.0
+      "bullets": 56.0,
+      "bullet_frames": 355.0
     },
     {
-      "bullet_frames": 355.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -196,10 +195,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "storm_warden A7 P3",
-      "bullets": 56.0
+      "bullets": 56.0,
+      "bullet_frames": 355.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -210,10 +209,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "storm_warden A8 P1",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -226,10 +225,10 @@
       ],
       "contacts": 1.0,
       "label": "storm_warden A8 P3",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 358.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -240,10 +239,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "storm_warden A9 P1",
-      "bullets": 39.0
+      "bullets": 39.0,
+      "bullet_frames": 358.0
     },
     {
-      "bullet_frames": 358.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -254,10 +253,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "storm_warden A9 P3",
-      "bullets": 39.0
+      "bullets": 39.0,
+      "bullet_frames": 358.0
     },
     {
-      "bullet_frames": 361.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -268,10 +267,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "twins A1 P1",
-      "bullets": 18.0
+      "bullets": 18.0,
+      "bullet_frames": 361.0
     },
     {
-      "bullet_frames": 361.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -282,10 +281,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "twins A1 P3",
-      "bullets": 19.0
+      "bullets": 19.0,
+      "bullet_frames": 361.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -296,10 +295,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "twins A2 P1",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -310,10 +309,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "twins A2 P3",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": true,
@@ -324,10 +323,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "twins A3 P1",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -338,10 +337,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "twins A3 P3",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -354,10 +353,10 @@
       ],
       "contacts": 1.0,
       "label": "twins A4 P1",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -370,10 +369,10 @@
       ],
       "contacts": 1.0,
       "label": "twins A4 P3",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -384,10 +383,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "twins A5 P1",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -398,10 +397,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "twins A5 P3",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -412,10 +411,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "twins A6 P1",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": true,
@@ -428,10 +427,10 @@
       ],
       "contacts": 1.0,
       "label": "twins A6 P3",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": true,
@@ -442,10 +441,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "twins A7 P1",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": true,
@@ -456,10 +455,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "twins A7 P3",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -470,10 +469,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "twins A8 P1",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": true,
@@ -486,10 +485,10 @@
       ],
       "contacts": 2.0,
       "label": "twins A8 P3",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -502,10 +501,10 @@
       ],
       "contacts": 1.0,
       "label": "twins A9 P1",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -518,10 +517,10 @@
       ],
       "contacts": 1.0,
       "label": "twins A9 P3",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 180.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -534,10 +533,10 @@
       ],
       "contacts": 3.0,
       "label": "behemoth A1 P1",
-      "bullets": 3.0
+      "bullets": 3.0,
+      "bullet_frames": 180.0
     },
     {
-      "bullet_frames": 180.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -550,10 +549,10 @@
       ],
       "contacts": 3.0,
       "label": "behemoth A1 P3",
-      "bullets": 3.0
+      "bullets": 3.0,
+      "bullet_frames": 180.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": true,
@@ -564,10 +563,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "behemoth A2 P1",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -580,10 +579,10 @@
       ],
       "contacts": 2.0,
       "label": "behemoth A2 P3",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": true,
@@ -594,10 +593,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "behemoth A3 P1",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -608,10 +607,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "behemoth A3 P3",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -622,10 +621,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "behemoth A4 P1",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -636,10 +635,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "behemoth A4 P3",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": true,
@@ -650,10 +649,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "behemoth A5 P1",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -664,10 +663,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "behemoth A5 P3",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -678,10 +677,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "behemoth A6 P1",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -692,10 +691,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "behemoth A6 P3",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": true,
@@ -706,10 +705,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "behemoth A7 P1",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": true,
@@ -720,10 +719,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "behemoth A7 P3",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": true,
@@ -734,10 +733,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "behemoth A8 P1",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": true,
@@ -748,10 +747,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "behemoth A8 P3",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -762,10 +761,10 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "behemoth A9 P1",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
-      "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
       "frames": 390.0,
       "start_unsafe": false,
@@ -776,7 +775,8 @@
       "kinds": [],
       "contacts": 0.0,
       "label": "behemoth A9 P3",
-      "bullets": 0.0
+      "bullets": 0.0,
+      "bullet_frames": 0.0
     },
     {
       "forced_catchup": true,
@@ -800,47 +800,47 @@
     },
     {
       "forced_catchup": false,
-      "hazards": 39.0,
-      "reach": 26.0,
+      "hazards": 51.0,
+      "reach": 31.0,
       "frames": 2700.0,
       "catchups": 4.0,
       "kinds": [
-        "twins_strafe_fire",
         "twins_trail_fire",
         "twins_ice_flood",
+        "twins_ice_vortex",
         "twins_fire_flood"
       ],
       "reach_abilities": [
-        "4",
+        "7",
         "3",
-        "5",
         "6",
-        "2",
-        "8",
-        "7"
+        "9",
+        "2"
       ],
       "contacts": 4.0,
       "label": "twins kite 560px"
     },
     {
       "forced_catchup": false,
-      "hazards": 49.0,
-      "reach": 15.0,
+      "hazards": 60.0,
+      "reach": 23.0,
       "frames": 2700.0,
       "catchups": 4.0,
       "kinds": [
+        "swamp_bloom",
         "swamp_acid",
-        "swamp_closing"
+        "swamp_emerge",
+        "swamp_closing",
+        "swamp_spores"
       ],
       "reach_abilities": [
+        "9",
         "3",
         "2",
-        "4",
-        "7",
         "8",
-        "9"
+        "4"
       ],
-      "contacts": 3.0,
+      "contacts": 9.0,
       "label": "behemoth kite 560px"
     },
     {
@@ -1008,10 +1008,7 @@
       "moved": 323.0
     }
   ],
-  "failures": [],
   "metrics": {
-    "seq_natural_sequences": 1.0,
-    "seq_natural_regular": 1.0,
     "storm_warden_oracle_contacts": 2.0,
     "storm_warden_cases": 18.0,
     "storm_warden_cases_with_movement": 17.0,
@@ -1029,15 +1026,15 @@
     "storm_warden_kite_contacts": 9.0,
     "storm_warden_kite_reach": 30.0,
     "storm_warden_catchups": 1.0,
-    "twins_kite_mean_distance": 440.6693245442708,
+    "twins_kite_mean_distance": 356.30782278131556,
     "twins_natural_catchups": 4.0,
     "twins_kite_contacts": 4.0,
-    "twins_kite_reach": 26.0,
+    "twins_kite_reach": 31.0,
     "twins_catchups": 4.0,
-    "behemoth_kite_mean_distance": 509.4205544422291,
+    "behemoth_kite_mean_distance": 444.12827263726126,
     "behemoth_natural_catchups": 4.0,
-    "behemoth_kite_contacts": 3.0,
-    "behemoth_kite_reach": 15.0,
+    "behemoth_kite_contacts": 9.0,
+    "behemoth_kite_reach": 23.0,
     "behemoth_catchups": 4.0,
     "seq_P1_0_seconds": 9.266666666666667,
     "seq_P1_1_seconds": 11.8,
@@ -1049,12 +1046,15 @@
     "seq_P3_7_seconds": 23.0,
     "seq_P4_8_seconds": 31.716666666666665,
     "seq_P4_9_seconds": 28.916666666666668,
-    "seq_P4_10_seconds": 28.95
+    "seq_P4_10_seconds": 28.95,
+    "seq_natural_sequences": 1.0,
+    "seq_natural_regular": 1.0
   },
   "passed": true,
   "checks": 199.0,
-  "exit_code": 3221225477,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\boss\\20261202-215853",
+  "failures": [],
+  "exit_code": 0,
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\boss\\20261202-224714",
   "exceptions": [],
   "captures": [
     "behemoth-A2-P3.png",
@@ -1069,6 +1069,5 @@
     "twins-A8-P3.png",
     "twins-catchup.png"
   ],
-  "test_type": "native Windows VM, injected input; not manual play",
-  "exit_note": "Absturzcode 0xC0000005 beim Beenden nach vollstaendigem Ergebnis ohne Fehlschlag (bekannter sporadischer Fehler, als PASS gewertet)"
+  "test_type": "native Windows VM, injected input; not manual play"
 }

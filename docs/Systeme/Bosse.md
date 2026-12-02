@@ -86,6 +86,13 @@ updated: 2026-12-02
 - Bilder: `hz_act_fire_sea` und `hz_fire_pillar` (`scripts/hazard_looks`) auf jeder brennenden Fläche des Drachen; Ankündigung ohne Wärmeschleier, Rissnetz und Tönung (`_g.dragon` aus `bv2_hazard`, `hz_pre_core_flames` für Magma).
 - Klänge: `dragon_roar` zu Beginn jeder Attacke, je Attacke ein eigener (`dragon_encounter_release`, `hz_look_activate` für die Wände).
 
+## Geschriebene Kämpfe für Sumpfbehemoth und Zwillingshexen (seit 02.12.2026, [[Boss-Design]] E3)
+- `scripts/dragon_ultimate`: `dult_enabled` gilt jetzt auch für `behemoth` und `twins` (der Drache weiter nur mit allen neun Fähigkeiten); `dult_timeline_for` wählt `dult_timeline` (Drache) oder `dult_timeline_kind` (Behemoth: Brodelnder Sumpf, Verfaulter Grund, Verfallsblüte, Moorgrab; Zwillinge: Zwei Flammen, Kreuzfeuer, Vereinigung, Ewige Zwillinge). Nicht freigeschaltete Attacken werden übersprungen; Kessel erst ab sechs Fähigkeiten, die Enrage nur mit allen neun.
+- Kessel in den Farben des Bosses (`dult_arena_draw`, Feld `kind`): Moorgift beim Behemoth, eine Hälfte Feuer und eine Hälfte Eis bei den Zwillingen; Enrage „Moorgrab“ bzw. „Ewige Sonnenwende“.
+- Haken: `boss_encounter_flow` ruft `dult_step` und `boss_encounter_next` `dult_next` für alle Bosse; das Abschneiden kombinierter Attacken (`cut`) leert nur beim Drachen die Bühne.
+- Tests: Regression (Ablauf, Phasentitel, Kessel je Boss). Die Boss-Suite prüft die Grundabläufe weiter mit `dult_off` dort, wo sie Sequenzen misst.
+- Offen (K34): 3D-Optik und Glutwind für ihre Attacken (Schachbrett der Hexen „komplett voll“), Minibosse, Länge der Drachenattacken.
+
 ## Abhängigkeiten
 [[Boss-Testmodus]] · [[Spieler & Bewegung]] · [[Licht, Wetter & Effekte]] · [[Ausrüstung]] · [[Talente]]
 

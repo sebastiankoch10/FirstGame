@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"reactions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"reactions",
+  "parent":{
+    "name":"Zauber",
+    "path":"folders/Skripte/Zauber.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

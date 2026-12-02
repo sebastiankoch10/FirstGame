@@ -182,6 +182,7 @@ function combo_field_step(_f,_dt) {
                 if(instance_exists(t)){var ox=pl.x,oy=pl.y;chain_segment_add(pl.x,pl.y-14,t.x,t.y-14,2);pl.x=t.x+lengthdir_x(16,point_direction(ox,oy,t.x,t.y));pl.y=t.y+lengthdir_y(16,point_direction(ox,oy,t.x,t.y));scenery_resolve(pl,ox,oy);apply_attack_damage(t,_f.damage,pl,-3);}
                 _f.left--;}
             break;
+        default:rx_field_step(_f,_dt); // fields of the reactions (scripts/reactions)
     }
 }
 function combo_field_draw(_f,_k) {
@@ -218,7 +219,7 @@ function combo_field_draw(_f,_k) {
             draw_set_alpha(.35*_k);draw_set_color(c_black);draw_ellipse(_f.x-10,_f.y+up-2,_f.x+10,_f.y+up+3,false);draw_set_alpha(_k);
             switch(_f.style) {
                 case "clone":draw_sprite_ext(pl.sprite_index,pl.image_index,_f.x,_f.y,pl.image_xscale*fc,pl.image_yscale,0,_f.el==0 ? make_color_rgb(255,150,80) : make_color_rgb(110,90,160),.75*_k);break;
-                case "golem":draw_set_color(make_color_rgb(120,190,230));draw_rectangle(_f.x-12,_f.y-30+bob,_f.x+12,_f.y,false);draw_set_color(make_color_rgb(220,245,255));draw_rectangle(_f.x-12,_f.y-30+bob,_f.x-4,_f.y-6,false);draw_set_color(make_color_rgb(90,90,100));draw_circle(_f.x+16*fc,_f.y-18+bob,7,false);break;
+                case "golem":case "knight":draw_set_color(make_color_rgb(120,190,230));draw_rectangle(_f.x-12,_f.y-30+bob,_f.x+12,_f.y,false);draw_set_color(make_color_rgb(220,245,255));draw_rectangle(_f.x-12,_f.y-30+bob,_f.x-4,_f.y-6,false);draw_set_color(make_color_rgb(90,90,100));draw_circle(_f.x+16*fc,_f.y-18+bob,7,false);break;
                 case "wolf":draw_set_color(make_color_rgb(170,215,240));draw_ellipse(_f.x-14,_f.y-14+bob,_f.x+14,_f.y-2+bob,false);draw_circle(_f.x+13*fc,_f.y-14+bob,6,false);draw_set_color(c_white);draw_triangle(_f.x+11*fc,_f.y-20+bob,_f.x+15*fc,_f.y-20+bob,_f.x+13*fc,_f.y-26+bob,false);break;
                 default: { // falcon, eagle, phoenix: wings beating above the shadow
                     var wc=_f.style=="phoenix" ? make_color_rgb(255,140,40) : (_f.style=="eagle" ? make_color_rgb(150,200,255) : make_color_rgb(200,170,120)),wb=sin(_f.age*18)*8;
@@ -231,7 +232,7 @@ function combo_field_draw(_f,_k) {
         case "cx_stop":if(_f.ticks==0){draw_set_alpha(.14*_k);draw_set_color(make_color_rgb(180,220,255));var r=combat_view_rect(0);draw_rectangle(r.left,r.top,r.right,r.bottom,false);}return true;
         case "cx_dash":return true;
     }
-    return false;
+    return rx_field_draw(_f,_k); // fields of the reactions (scripts/reactions)
 }
 /// The charges beside the auto-hit bar and the glow of the hero before a discharge.
 function combo_hud_draw(_ui) {

@@ -71,6 +71,13 @@ updated: 2026-12-02
 - **Testraum:** Knopf mit drei Buchstaben je Fähigkeit (z. B. „ABA“) schaltet die acht Kombinationen durch (`troom_variant_cycle`).
 - **Tests:** Feature-Suite, Stufe 16: Wahlfenster mit Mausklick, vier Plätze, alle 36 Veränderungen der aktiven mit Wurf, Treffer und eigener Spur.
 
+## Reaktionen, Fusion, Duo-Karten (seit 02.12.2026 abends, K36)
+- **`scripts/reactions` (Präfix `rx_`):** `rx_spell_element` (festes Element je Fähigkeit), `rx_mark` (ein Zaubertreffer hinterlässt `rx_el` und `rx_until` am Gegner, aus `apply_attack_damage`), `rx_weapon_hit` (ein Auto-Hit mit Element `weapon_element` auf einen Zustand eines anderen Elements: `rx_fire`), `rx_pair` (15 Paare mit Namen und Text), Felder „cx_steam“, „cx_shard“, „cx_twist“, „cx_cloud“ (`rx_field_step` / `rx_field_draw`), Namen über dem Gegner (`rx_label`, `rx_draw`), `rx_on_death` (Seelenbrand, Seelenfrost).
+- **Fusion:** `rx_offers` bietet sie, sobald zwei aktive verschiedener Elemente auf Rang 9 stehen (immer die letzte Karte); `rx_take` gibt den Platz des zweiten frei, der als Partner in `global.rx.fused` weiter wirkt (`rx_fused_step` aus `auto_spells_step`, `spell_level` kennt ihn); Treffer der Fusion zünden ihre Reaktion selbst (`rx_fused_hit`, je Gegner höchstens alle 1,5 s).
+- **Duo-Karten:** eine von drei Stufen bietet, wenn möglich, eine Duo-Karte zu einer Reaktion aus Zauberelement und Waffenelement; sie macht die Reaktion 1,5-mal so groß und stark (`global.rx.duo`).
+- **Tests:** Feature-Suite Stufe 19 (Zustand und Zündung, keine Zündung zwischen Zaubern, alle 15 Paare, Fusion mit freiem Platz und eigenem Takt, keine zweite Fusion desselben Paars, Duo stärker).
+- **Offen:** Übersicht aller Paare im Pausemenü (K37); Bilder der Reaktionen sind erste Fassungen.
+
 ## Zwölf neue Fähigkeiten (seit 02.12.2026, Nutzerauftrag „simpel, aber viel Kontext“)
 - **Angebot:** 12 aktive und 12 passive (`tests/tools/build_spell_v2_catalog.py`, `POOL_ACTIVE`, `PASSIVE_V3`; Katalog 54 Einträge). `GetSpellData` sucht seit 02.12. über eine Tabelle von ID zu Position (vorher feste Abstände).
 - **`scripts/abilities_v3` (Präfix `ab3_`):** aktiv Klingenwirbel 119 (kreisende Klingen, Kombo-Abschluss schleudert sie), Bebenschritt 120 (Rolle bricht den Boden auf), Seelenernte 121 (Tötungen geben Seelen, Schwarm auf das stärkste Ziel), Glutspur 122 (brennende Spur beim Laufen), Frostlanze 123 (Lanze zum stärksten Gegner, doppelt gegen Verlangsamte und Gefrorene), Sturmtotem 124 (Donnerpfahl); passiv Geisterschritt 307 (perfektes Ausweichen), Dornenwall 308, Kriegeratem 309, Bollwerk 310, Moosgolem 311 (Begleiter mit Leben, zieht Gegner auf sich), Notwehr 312. Je drei Wahlränge mit zwei Veränderungen (`spell_variant_defs`).

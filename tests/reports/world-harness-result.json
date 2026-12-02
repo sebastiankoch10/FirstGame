@@ -1,14 +1,13 @@
 {
-  "passed": true,
   "checks": 100.0,
   "failures": [],
   "metrics": {
     "open": {
-      "placed": 106.0,
       "scenery": 1087.0,
       "after_begin": 943.0,
       "path": 1041.628173828125,
-      "removed": 206.0
+      "removed": 206.0,
+      "placed": 106.0
     },
     "back": {
       "scenery_max": 1046.0,
@@ -18,18 +17,18 @@
       "placed": 302.0,
       "mist": 39.0
     },
+    "forward": {
+      "scenery_max": 1043.0,
+      "arrive": 448.0,
+      "removed": 213.0,
+      "placed": 166.0
+    },
     "still": {
       "scenery_max": 1046.0,
       "arrive": 1340.0,
       "hits": 30.0,
-      "dmg": 107.99999999999986,
-      "mist": 30.0
-    },
-    "forward": {
-      "placed": 166.0,
-      "scenery_max": 1043.0,
-      "arrive": 448.0,
-      "removed": 213.0
+      "mist": 30.0,
+      "dmg": 107.99999999999986
     },
     "crowd": {
       "old_alive": 231.0754716981132,
@@ -47,20 +46,20 @@
       "removed": 264.0,
       "placed": 242.0,
       "live": 184.0,
-      "step_us_max": 3971.0
+      "step_us_max": 3571.0
     },
     "zigzag": {
-      "placed": 285.0,
       "scenery_max": 1043.0,
       "arrive": 1740.0,
       "hits": 42.0,
-      "removed": 339.0
+      "removed": 339.0,
+      "placed": 285.0
     }
   },
-  "exit_code": 3221225477,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261202-222303",
+  "passed": true,
+  "exit_code": 0,
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261202-231624",
   "exceptions": [],
   "captures": [],
-  "test_type": "native Windows VM, injected input; not manual play",
-  "exit_note": "Absturzcode 0xC0000005 beim Beenden nach vollstaendigem Ergebnis ohne Fehlschlag (bekannter sporadischer Fehler, als PASS gewertet)"
+  "test_type": "native Windows VM, injected input; not manual play"
 }

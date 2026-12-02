@@ -234,6 +234,7 @@
     {"id":{"name":"pause_tabs","path":"scripts/pause_tabs/pause_tabs.yy",},},
     {"id":{"name":"player_artpack","path":"scripts/player_artpack/player_artpack.yy",},},
     {"id":{"name":"progression_audit","path":"scripts/progression_audit/progression_audit.yy",},},
+    {"id":{"name":"reactions","path":"scripts/reactions/reactions.yy",},},
     {"id":{"name":"render_fx","path":"scripts/render_fx/render_fx.yy",},},
     {"id":{"name":"render_pipeline","path":"scripts/render_pipeline/render_pipeline.yy",},},
     {"id":{"name":"reset_round","path":"scripts/reset_round/reset_round.yy",},},

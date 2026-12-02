@@ -17,8 +17,108 @@
 #macro DULT_WALL_SHARE .08  // damage of one touch of the cauldron wall as a share of the figure's life (first value)
 function dult_enabled(_b) {
     if(variable_global_exists("dult_off") && global.dult_off)return false;
-    return instance_exists(_b) && variable_instance_exists(_b,"v2_kind") && _b.v2_kind=="dragon" && variable_instance_exists(_b,"v2_unlocked") && _b.v2_unlocked>=9;
+    if(!instance_exists(_b) || !variable_instance_exists(_b,"v2_kind") || !variable_instance_exists(_b,"v2_unlocked"))return false;
+    if(_b.v2_kind=="dragon")return _b.v2_unlocked>=9;
+    return _b.v2_kind=="behemoth" || _b.v2_kind=="twins"; // written fights of the other main bosses since 02.12.2026 (Boss-Design E3)
 }
+function dult_timeline_for(_b,_phase) {return _b.v2_kind=="dragon" ? dult_timeline(_phase) : dult_timeline_kind(_b.v2_kind,_phase);}
+/// Written fights of the other main bosses (order 02.12.2026, Boss-Design E3; first version of the agent): the same
+/// steps as the dragon's. Attacks a boss has not unlocked yet are skipped (3 / 6 / 9 after its encounters); cauldrons
+/// come from 6 unlocked abilities on, the enrage only with all nine. Behemoth: 70 / 40 / 10 %; twins 75 / 50 / 25 %.
+function dult_timeline_kind(_kind,_phase) {
+    static bh={p1:{loop:1,steps:[
+            {a:"say",text:"Phase 1 - Brodelnder Sumpf",phase:true},
+            {a:"attack",k:"poison_spit"},
+            {a:"attack",k:"grasping_roots",cut:1.5,say:"Wurzelgriff"},
+            {a:"arena",r:360,dur:16,say:"Moorkessel"},
+            {a:"attack",k:"growing_mushrooms",cut:3},
+            {a:"attack",k:"ground_shockwave"},
+            {a:"rest",t:1.2},
+            {a:"attack",k:"acid_pools",cut:2,say:"Saeureregen"},
+            {a:"attack",k:"travelling_mud_wave"},
+            {a:"rest",t:1.2}]},
+        p2:{loop:1,steps:[
+            {a:"say",text:"Phase 2 - Verfaulter Grund",phase:true},
+            {a:"attack",k:"bounded_brood"},
+            {a:"attack",k:"poison_breath"},
+            {a:"arena",r:340,dur:16,say:"Sporenkessel"},
+            {a:"attack",k:"growing_mushrooms",cut:2.5},
+            {a:"attack",k:"acid_pools",cut:2},
+            {a:"attack",k:"ground_shockwave"},
+            {a:"rest",t:1.2},
+            {a:"attack",k:"travelling_mud_wave",cut:2,say:"Schlammflut"},
+            {a:"attack",k:"poison_breath"},
+            {a:"rest",t:1.2}]},
+        p3:{loop:1,steps:[
+            {a:"say",text:"Phase 3 - Verfallsbluete",phase:true},
+            {a:"attack",k:"decay_bloom",cut:3},
+            {a:"attack",k:"grasping_roots"},
+            {a:"arena",r:330,dur:18,to:260,say:"Ertrinkender Kessel"},
+            {a:"attack",k:"acid_pools",cut:2},
+            {a:"attack",k:"travelling_mud_wave",cut:2},
+            {a:"attack",k:"bounded_brood"},
+            {a:"rest",t:1},
+            {a:"attack",k:"decay_bloom",cut:2.5,say:"Doppelte Bluete"},
+            {a:"attack",k:"growing_mushrooms"},
+            {a:"rest",t:1.2}]},
+        p4:{loop:2,steps:[
+            {a:"say",text:"Phase 4 - Moorgrab",phase:true},
+            {a:"arena",r:400,dur:DULT_ENRAGE,to:230,keep:true},
+            {a:"attack",k:"decay_bloom",cut:2,say:"Letzte Bluete"},
+            {a:"attack",k:"travelling_mud_wave",cut:1.5},
+            {a:"attack",k:"poison_breath"},
+            {a:"attack",k:"growing_mushrooms",cut:2},
+            {a:"attack",k:"ground_shockwave"},
+            {a:"attack",k:"acid_pools",cut:1.5},
+            {a:"attack",k:"poison_spit"},
+            {a:"rest",t:1}]}};
+    static tw={p1:{loop:1,steps:[
+            {a:"say",text:"Phase 1 - Zwei Flammen",phase:true},
+            {a:"attack",k:"dual_salvo"},
+            {a:"attack",k:"element_ring",cut:3,say:"Ring der Gegensaetze"},
+            {a:"attack",k:"paired_rain"},
+            {a:"rest",t:1},
+            {a:"attack",k:"moving_link"},
+            {a:"rest",t:1.2}]},
+        p2:{loop:1,steps:[
+            {a:"say",text:"Phase 2 - Kreuzfeuer",phase:true},
+            {a:"arena",r:360,dur:16,say:"Kessel aus Feuer und Eis"},
+            {a:"attack",k:"counter_spirals",cut:3},
+            {a:"attack",k:"cross_beams"},
+            {a:"attack",k:"paired_flood",cut:2},
+            {a:"attack",k:"dual_salvo"},
+            {a:"rest",t:1.2},
+            {a:"attack",k:"element_ring",cut:2.5},
+            {a:"attack",k:"moving_link",say:"Gebundene Zwillinge"},
+            {a:"rest",t:1.2}]},
+        p3:{loop:1,steps:[
+            {a:"say",text:"Phase 3 - Vereinigung",phase:true},
+            {a:"attack",k:"burning_frost",cut:2.5,say:"Brennender Frost"},
+            {a:"attack",k:"paired_rain"},
+            {a:"arena",r:340,dur:18,to:270,say:"Sonnenwende"},
+            {a:"attack",k:"counter_spirals",cut:2.5},
+            {a:"attack",k:"cross_beams",cut:2},
+            {a:"attack",k:"three_stage_nova"},
+            {a:"rest",t:1},
+            {a:"attack",k:"paired_flood",cut:2},
+            {a:"attack",k:"element_ring"},
+            {a:"rest",t:1.2}]},
+        p4:{loop:2,steps:[
+            {a:"say",text:"Phase 4 - Ewige Zwillinge",phase:true},
+            {a:"arena",r:400,dur:DULT_ENRAGE,to:230,keep:true},
+            {a:"attack",k:"three_stage_nova",cut:2,say:"Doppelte Nova"},
+            {a:"attack",k:"cross_beams",cut:1.5},
+            {a:"attack",k:"burning_frost"},
+            {a:"attack",k:"counter_spirals",cut:2},
+            {a:"attack",k:"paired_flood",cut:1.5},
+            {a:"attack",k:"moving_link"},
+            {a:"attack",k:"dual_salvo"},
+            {a:"rest",t:1}]}};
+    var S=_kind=="behemoth" ? bh : tw;
+    switch(_phase){case 2:return S.p2;case 3:return S.p3;case 4:return S.p4;}
+    return S.p1;
+}
+
 function dult_state(_b) {
     if(!variable_instance_exists(_b,"ult") || !is_struct(_b.ult))_b.ult={phase:0,idx:0,cut:-1,air:false,hp_lock:0,form:-1,p4_t:0,enraged:false,looped:false};
     return _b.ult;
@@ -93,13 +193,13 @@ function dult_next(_b) {
     var U=dult_state(_b);
     if(U.phase!=_b.boss_phase){U.phase=_b.boss_phase;U.idx=0;U.looped=false;dult_arena_phase_end();}
     if(!U.air && variable_instance_exists(_b,"dragon_melee_cd") && dragon_melee_try(_b))return true; // a bite or the tail when the player stands at its jaws, between two steps
-    var T=dult_timeline(U.phase);
+    var T=dult_timeline_for(_b,U.phase);
     for(var guard=0;guard<16;guard++) {
         if(U.idx>=array_length(T.steps)){U.idx=T.loop;U.looped=true;}
         var s=T.steps[U.idx];U.idx++;
         switch(s.a) {
             case "say":dult_say(s.text,variable_struct_exists(s,"phase"));continue;
-            case "arena":dult_arena_start(_b,s);continue;
+            case "arena":if(_b.v2_kind=="dragon" || _b.v2_unlocked>=6)dult_arena_start(_b,s);continue; // cauldrons from six abilities on
             case "rest":boss_encounter_state(_b,"recovery",s.t);return true;
             case "lift":U.air=true;U.hp_lock=_b.hp;if(variable_struct_exists(s,"say"))dult_say(s.say,true);fg_sfx("dragon_roar");continue;
             case "land":U.air=false;continue;
@@ -118,13 +218,13 @@ function dult_next(_b) {
 function dult_step(_b,_dt) {
     if(!dult_enabled(_b))return;
     var U=dult_state(_b);
-    if(U.cut>=0 && _b.boss_state=="active" && _b.v2_state_age>=U.cut){U.cut=-1;dragon_encounter_finish(_b);boss_encounter_state(_b,"recovery",.2);} // its hazards keep running
+    if(U.cut>=0 && _b.boss_state=="active" && _b.v2_state_age>=U.cut){U.cut=-1;if(_b.v2_kind=="dragon")dragon_encounter_finish(_b);boss_encounter_state(_b,"recovery",.2);} // its hazards keep running
     if(_b.boss_state!="active" && _b.boss_state!="windup")U.cut=-1;
     // intermission: out of reach high above the field
     _b.bc_lift=lerp(variable_instance_exists(_b,"bc_lift") ? _b.bc_lift : 0,U.air ? 150 : 0,clamp(_dt*2.5,0,1));
     if(U.air){_b.hp=max(_b.hp,U.hp_lock);_b.bc_far_time=0;} // out of reach, and no leap after a far player while it flies
     // the last phase has a clock: when it runs out the cauldron closes completely
-    if(_b.boss_phase>=4 && !U.air){U.p4_t+=_dt;if(U.p4_t>=DULT_ENRAGE && !U.enraged){U.enraged=true;dult_enrage(_b);}}
+    if(_b.boss_phase>=4 && !U.air && _b.v2_unlocked>=9){U.p4_t+=_dt;if(U.p4_t>=DULT_ENRAGE && !U.enraged){U.enraged=true;dult_enrage(_b);}}
     dult_arena_step(_b,_dt);
 }
 function dult_untargetable(_t) {return instance_exists(_t) && variable_instance_exists(_t,"ult") && is_struct(_t.ult) && _t.ult.air;}
@@ -139,7 +239,7 @@ function dult_arena_start(_b,_s) {
     var A=dult_arena();if(is_struct(A) && A.keep && !A.closing)return; // the permanent cauldron of the last phase stays
     var pl=ObjectPlayer,cx=lerp(_b.x,pl.x,.55),cy=lerp(_b.y-10,pl.y,.55),r=max(_s.r,point_distance(cx,cy,pl.x,pl.y)+90,point_distance(cx,cy,_b.x,_b.y)+70);
     var to=variable_struct_exists(_s,"to") ? r*_s.to/_s.r : r;
-    global.dult_cage={owner:_b,x:cx,y:cy,r0:r,r1:to,born:_b.v2_clock,dur:_s.dur,keep:variable_struct_exists(_s,"keep") && _s.keep,closing:false,close_at:0,tick:0,lethal:false,seed:round(cx*.3+cy*.7)};
+    global.dult_cage={owner:_b,x:cx,y:cy,r0:r,r1:to,born:_b.v2_clock,dur:_s.dur,keep:variable_struct_exists(_s,"keep") && _s.keep,closing:false,close_at:0,tick:0,lethal:false,seed:round(cx*.3+cy*.7),kind:_b.v2_kind};
     if(variable_struct_exists(_s,"say"))dult_say(_s.say,false);
     fg_sfx("dragon_wall");light_pulse(cx,cy,r*1.2,make_color_rgb(255,120,50),.9,.6);
 }
@@ -168,9 +268,9 @@ function dult_arena_step(_b,_dt) {
     var db=point_distance(A.x,A.y,_b.x,_b.y),bl=max(0,r-90);if(db>bl && db>0){_b.x=A.x+(_b.x-A.x)*bl/db;_b.y=A.y+(_b.y-A.y)*bl/db;}
 }
 function dult_enrage(_b) {
-    dult_say("Weltenbrand",true);fg_sfx("dragon_roar");
+    dult_say(_b.v2_kind=="behemoth" ? "Moorgrab" : (_b.v2_kind=="twins" ? "Ewige Sonnenwende" : "Weltenbrand"),true);fg_sfx(_b.v2_kind=="dragon" ? "dragon_roar" : "boss_phase");
     var A=dult_arena(),cx=_b.x,cy=_b.y-10,r=420;if(is_struct(A)){cx=A.x;cy=A.y;r=dult_arena_radius(A);}
-    global.dult_cage={owner:_b,x:cx,y:cy,r0:r,r1:0,born:_b.v2_clock-1,dur:9,keep:true,closing:false,close_at:0,tick:0,lethal:true,seed:round(cx*.3+cy*.7)};
+    global.dult_cage={owner:_b,x:cx,y:cy,r0:r,r1:0,born:_b.v2_clock-1,dur:9,keep:true,closing:false,close_at:0,tick:0,lethal:true,seed:round(cx*.3+cy*.7),kind:_b.v2_kind};
 }
 /// The wall of fire: the land outside darkens, flames stand along the circle on two depth layers (the far half small and
 /// dim, the near half large and bright), embers rise in turning columns, and fire tornados turn on the wall.
@@ -179,7 +279,9 @@ function dult_arena_draw() {
     hz_act_budget(0);global.hzd_mask_boss=true;
     var rise=dult_arena_rise(A);if(rise<=0)return;
     var r=dult_arena_radius(A),t=current_time/1000,age=dult_arena_age(A),pal=vfx_palette(1),q=hzd_quality(),v=combat_view_rect();
-    if(A.lethal)pal=[make_color_rgb(190,40,24),make_color_rgb(255,170,60),c_white];
+    var kind=variable_struct_exists(A,"kind") ? A.kind : "dragon",pal_ice=vfx_palette(2);
+    if(kind=="behemoth")pal=[make_color_rgb(40,70,24),make_color_rgb(140,210,70),make_color_rgb(230,255,190)];
+    if(A.lethal)pal=kind=="behemoth" ? [make_color_rgb(70,30,60),make_color_rgb(170,230,80),c_white] : [make_color_rgb(190,40,24),make_color_rgb(255,170,60),c_white];
     // darkened land outside the cauldron
     draw_set_color(make_color_rgb(10,4,2));draw_primitive_begin(pr_trianglestrip);
     for(var i=0;i<=48;i++){var a=i*7.5;draw_vertex_colour(A.x+lengthdir_x(r+18,a),A.y+lengthdir_y(r+18,a),make_color_rgb(10,4,2),.38*rise);draw_vertex_colour(A.x+lengthdir_x(r+1600,a),A.y+lengthdir_y(r+1600,a),make_color_rgb(10,4,2),.5*rise);}
@@ -191,7 +293,8 @@ function dult_arena_draw() {
             var a=i*360/n,dn=lengthdir_y(1,a);if((dn>=0)!=(pass==1))continue;
             var gx=A.x+lengthdir_x(r,a),gy=A.y+lengthdir_y(r,a);if(gx<v.left-30 || gx>v.right+30 || gy<v.top-20 || gy>v.bottom+60)continue;
             var h=vfx_hash(i,A.seed)*.5+.5,s=(pass==1 ? 1.1+.7*h : .6+.4*h)*rise*(.85+.15*sin(t*7+i));
-            hz_act_flame(gx+(h-.5)*4,gy,s,rise*(pass==1 ? 1 : .7),pal,pass==1 && h>.85,t,h);
+            var pa=(kind=="twins" && lengthdir_x(1,a)<0) ? pal_ice : pal; // the twins: fire on one half, ice on the other
+            hz_act_flame(gx+(h-.5)*4,gy,s,rise*(pass==1 ? 1 : .7),pa,pass==1 && h>.85,t,h);
             // embers rising from the wall in small turning columns
             if(h>.6){var p=frac(t*(.8+.6*h)+h*3),ex=gx+lengthdir_x(6,t*240+h*360),ey=gy-14-60*p*rise;hzd_ember(ex,ey,ex,ey+5,pass==1 ? 3 : 2,p<.3 ? pal[2] : pal[1],pal[0],rise*sin(p*pi)*(pass==1 ? 1 : .6));}
         }

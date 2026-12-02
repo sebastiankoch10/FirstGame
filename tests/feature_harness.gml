@@ -108,7 +108,7 @@ function ft_controller_tick() {
             var keep_a=global.active_spells,keep_p=global.passive_spells,cat=spell_catalog();global.active_spells=[];global.passive_spells=[];
             for(var ci=0;ci<array_length(cat);ci++){var cd=cat[ci];if(!cd.implemented || !spell_in_pool(cd))continue;var act=cd.type==SPELL_TYPE.ACTIVE;if(array_length(act ? global.active_spells : global.passive_spells)>=spell_slot_limit(act))continue;repeat(9)learn_spell(cd.id);}
             spell_choices_v2("levelup");
-            ft_check(array_length(global.active_spells)==4 && array_length(global.passive_spells)==4 && array_length(global.spell_options)==1 && global.spell_options[0].type=="info","a complete build gets the information card, no awakening cards ("+string(array_length(global.active_spells))+"/"+string(array_length(global.passive_spells))+"/"+string(array_length(global.spell_options))+")");
+            ft_check(array_length(global.active_spells)==4 && array_length(global.passive_spells)==4 && array_length(global.spell_options)==1 && array_contains(["info","fusion","duo"],global.spell_options[0].type),"a complete build gets the information card, no awakening cards ("+string(array_length(global.active_spells))+"/"+string(array_length(global.passive_spells))+"/"+string(array_length(global.spell_options))+")");
             var aw_id=global.active_spells[0].id,aw_e=spell_entry(aw_id),aw_dummy=ft_spawn_dummy(pl.x+300,pl.y),aw_hp=aw_dummy.hp,aw_keep=pl.crit_chance;pl.crit_chance=0;
             aw_e.level=8;var aw_8=spell_awake(aw_id);apply_attack_damage(aw_dummy,100,pl,aw_id);var aw_plain=aw_hp-aw_dummy.hp;aw_hp=aw_dummy.hp;aw_e.level=9;
             apply_attack_damage(aw_dummy,100,pl,aw_id);
@@ -1258,7 +1258,7 @@ function ft_controller_tick() {
                 var c=global.ft_cc,CLS=["Sword","Mage","Ranger","Samurai"];
                 if(c>=32){ft_check(global.ft_ccfail=="","all 32 discharges (four classes, plain and three elements, charge and flawless) hit"+(global.ft_ccfail=="" ? "" : " (missing: "+global.ft_ccfail+")"));
                     ft_clear();global.spell_fields=[];combo_reset();global.talent_ranks=json_parse(global.ft_cc_keep);talent_rebuild_cache();apply_passives(pl);pl.x=global.ft_ccx;pl.y=global.ft_ccy;pl.hp=pl.max_hp;
-                    global.ft_stage=13;global.ft_frame=0;break;}
+                    global.ft_stage=19;global.ft_frame=0;break;}
                 var cls=CLS[c div 8],el=((c mod 8) div 2)-1,fl=(c mod 2)==1,vf=global.ft_ccf;
                 if(vf==0){ft_clear();global.spell_fields=[];combo_reset();pl.x=global.ft_ccx;pl.y=global.ft_ccy;pl.hp=pl.max_hp;dev_cheats().god=true;
                     for(var k=0;k<8;k++){var e=population_spawn_enemy_base(pl.x+60+(k mod 4)*30,pl.y-30+(k div 4)*60);e.max_hp=50000;e.hp=e.max_hp;e.damage=0;}
@@ -1268,6 +1268,57 @@ function ft_controller_tick() {
                 if(global.ft_ccf>=50){var dealt=0;with(ObjectMonster)dealt+=max_hp-hp;
                     if(dealt<=0 && !(cls=="Sword" && fl && el==2 && global.ft_ccth))global.ft_ccfail+=cls+(fl ? " makellos " : " ladung ")+string(el)+", ";
                     global.ft_cc++;global.ft_ccf=0;dev_cheats().god=false;}
+            }
+            break;
+        }
+        case 19: { // reactions (scripts/reactions): the weapon sets the state of a spell off, all 15 pairs, fusion, duo
+            var f=global.ft_frame;
+            if(f==1){
+                ft_clear();global.active_spells=[];global.passive_spells=[];rx_reset();global.spell_fields=[];dev_cheats().god=true;
+                var all_el=true,ids=troom_spell_ids(true);for(var i=0;i<array_length(ids);i++)if(rx_spell_element(ids[i])<0)all_el=false;
+                ft_check(all_el,"every active ability has its fixed element (02.12.2026)");
+                // a lightning state, a fire auto hit: Ueberladung
+                var e0=population_spawn_enemy_base(pl.x+80,pl.y);e0.max_hp=50000;e0.hp=e0.max_hp;e0.damage=0;
+                var e1=population_spawn_enemy_base(pl.x+110,pl.y);e1.max_hp=50000;e1.hp=e1.max_hp;e1.damage=0;
+                global.active_spells=[{id:103,name:GetSpellData(103).name,type:"active",level:1,cooldown:0,cooldown_timer:0}];
+                apply_attack_damage(e0,5,pl,103);var marked=variable_instance_exists(e0,"rx_el") && e0.rx_el==2;
+                var keep_we=pl.weapon_element;pl.weapon_element=0;var h1=e1.hp;apply_attack_damage(e0,5,pl,0);pl.weapon_element=keep_we;
+                var lab=array_length(global.rx.labels)>0 && global.rx.labels[0].name=="Ueberladung!";
+                ft_check(marked && lab && e1.hp<h1 && e0.rx_until==0,"a spell leaves its element, a fire auto hit sets Ueberladung off and uses the state up");
+                // without a weapon element nothing happens
+                rx_reset();apply_attack_damage(e0,5,pl,103);pl.weapon_element=-1;apply_attack_damage(e0,5,pl,0);pl.weapon_element=keep_we;
+                ft_check(array_length(global.rx.labels)==0,"spells do not set each other off; only the weapon does");
+                // all 15 pairs
+                var pairs=[[0,1],[0,2],[1,2],[0,3],[1,3],[2,3],[0,4],[1,4],[2,4],[0,5],[1,5],[2,5],[0,6],[1,6],[2,6]],ok=0;
+                rx_reset();for(var i=0;i<array_length(pairs);i++){var hb=e0.hp+e1.hp;rx_fire(pairs[i][0],pairs[i][1],e0,30);if(array_length(global.rx.labels)>=min(12,i+1))ok++;}
+                ft_check(ok==15 && variable_struct_names_count(global.rx.seen)==15,"all 15 reactions go off ("+string(ok)+")");
+                // fusion: two actives of different elements on rank 9
+                ft_clear();global.spell_fields=[];rx_reset();
+                global.active_spells=[{id:101,name:GetSpellData(101).name,type:"active",level:9,cooldown:0,cooldown_timer:0},{id:103,name:GetSpellData(103).name,type:"active",level:9,cooldown:0,cooldown_timer:0}];
+                var offs=rx_offers(),fus=undefined;for(var i=0;i<array_length(offs);i++)if(offs[i].type=="fusion")fus=offs[i];
+                if(is_struct(fus))rx_take(fus);
+                ft_check(is_struct(fus) && fus.rname=="Ueberladung" && array_length(global.active_spells)==1 && array_length(global.rx.fused)==1 && spell_level(103)==9,"two actives on rank 9 fuse: one place is free, the partner keeps its rank");
+                var found=false;repeat(20){spell_choices_v2("levelup");for(var i=0;i<array_length(global.spell_options);i++)if(global.spell_options[i].type=="fusion")found=true;global.game_paused=false;global.levelup_active=false;}
+                global.spell_options=[];
+                ft_check(!found,"a fused pair is not offered again");
+                global.active_spells=[{id:101,name:GetSpellData(101).name,type:"active",level:9,cooldown:0,cooldown_timer:0},{id:104,name:GetSpellData(104).name,type:"active",level:9,cooldown:0,cooldown_timer:0}];rx_reset();
+                var shown=false;spell_choices_v2("levelup");for(var i=0;i<array_length(global.spell_options);i++)if(global.spell_options[i].type=="fusion")shown=true;global.game_paused=false;global.levelup_active=false;
+                ft_check(shown,"a possible fusion is always among the cards of a level-up");global.ft_shot="levelup-fusion";
+                // duo: the same reaction hits harder
+                global.spell_options=[];ft_clear();rx_reset();var d0=population_spawn_enemy_base(pl.x+80,pl.y);d0.max_hp=50000;d0.hp=d0.max_hp;
+                rx_fire(0,2,d0,30);var plain=d0.max_hp-d0.hp;d0.hp=d0.max_hp;rx_take({type:"duo",key:"0_2"});rx_fire(0,2,d0,30);var strong=d0.max_hp-d0.hp;
+                ft_check(strong>plain*1.3,"a duo card makes its reaction stronger ("+string(round(plain))+" -> "+string(round(strong))+")");
+            }
+            if(f==3){ // the fused partner goes on casting
+                ft_clear();rx_reset();global.spell_fields=[];
+                global.active_spells=[{id:101,name:GetSpellData(101).name,type:"active",level:9,cooldown:0,cooldown_timer:0,fused:103}];
+                array_push(global.rx.fused,{id:103,name:GetSpellData(103).name,type:"active",level:9,cooldown:0,cooldown_timer:0});
+                for(var k=0;k<6;k++){var e=population_spawn_enemy_base(pl.x+60+k*20,pl.y);e.max_hp=50000;e.hp=e.max_hp;e.damage=0;}
+                global.ft_rx_cast=run_stats_get(103).casts;
+            }
+            if(f==40){
+                ft_check(run_stats_get(103).casts>global.ft_rx_cast,"the partner of a fusion casts on its own clock");
+                ft_clear();global.active_spells=[];rx_reset();global.spell_fields=[];dev_cheats().god=false;global.ft_stage=13;global.ft_frame=0;
             }
             break;
         }

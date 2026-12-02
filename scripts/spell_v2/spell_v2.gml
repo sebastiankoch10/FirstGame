@@ -3,6 +3,7 @@ function spell_level(_sid) {
     var d=GetSpellData(_sid);if(!is_struct(d))return 0;
     var list=d.type==SPELL_TYPE.ACTIVE ? global.active_spells : global.passive_spells;
     for(var i=0;i<array_length(list);i++)if(list[i].id==_sid)return list[i].level;
+    if(variable_global_exists("rx")){var F=global.rx.fused;for(var i=0;i<array_length(F);i++)if(F[i].id==_sid)return F[i].level;} // fused partner (scripts/reactions)
     return 0;
 }
 function spell_bonus(_sid) {return spell_level(_sid)*GetSpellData(_sid).bonus_per_level;}

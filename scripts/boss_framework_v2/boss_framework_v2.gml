@@ -158,7 +158,7 @@ function boss_encounter_flow(_b,_dt) {
     var dragon=_b.v2_kind=="dragon",was_teleport=_b.teleport_warning>0;
     _b.v2_clock+=_dt; // the one clock of this boss: drives every bv2 hazard of the encounter (warning, hit, expiry)
     _b.v2_state_age+=_dt;
-    if(dragon)dult_step(_b,_dt); // combinations, cauldron, flight and enrage of the end boss
+    dult_step(_b,_dt); // combinations, cauldron, flight and enrage of the written fights (dragon, behemoth, twins; scripts/dragon_ultimate)
     if(dragon)dragon_encounter_tick(_b,_dt);else bv2_encounter_tick(_b,_dt);
     if(boss_navigation_step(_b,_dt)){if(dragon)dragon_encounter_break(_b);else bv2_encounter_break(_b,was_teleport);return;}
     if(bc_catchup_step(_b,_b.v2_kind,_dt)){_b.v2_move_speed=0;return;} // rare announced move towards a far-away player
@@ -223,7 +223,7 @@ function boss_encounter_begin_key(_b,_key) {boss_encounter_begin(_b,boss_v2_key_
 function boss_encounter_next(_b,_dt) {
     if(variable_global_exists("boss_test") && is_struct(global.boss_test) && global.boss_test.active && global.boss_test.ability!=-1 && boss_v2_force_attack(_b,global.boss_test.ability))return;
     var dragon=_b.v2_kind=="dragon";
-    if(dragon && dult_next(_b))return; // the end boss plays its written fight (scripts/dragon_ultimate)
+    if(dult_next(_b))return; // written fights: the end boss dragon, the behemoth and the twins (scripts/dragon_ultimate)
     if(bc_seq_decide(_b,_b.v2_kind,boss_encounter_begin_key,_dt))return;
     if(!(dragon && dragon_melee_try(_b))) {
         var rotation=boss_encounter_rotation(_b);

@@ -1,0 +1,167 @@
+/// Element reactions, fusion and duo cards (user answers 02.12.2026 evening, docs/Design/Progression & Builds.md
+/// "Elemente der Zauber, Reaktionen, Fusion, Duo-Karten"). Every spell has a fixed element (its theme) and leaves that
+/// state on what it hits; only an auto hit with the element of its large node sets the reaction of the pair off and
+/// uses the state up. A fusion (two actives on rank 9 of different elements) shares one place and sets its own pair off;
+/// a duo card makes one reaction stronger. Elements: 0 fire, 1 ice, 2 lightning, 3 wind, 4 earth, 5 light, 6 dark
+/// (element_definitions). Pictures are first versions of the agent; numbers first values.
+global.rx={labels:[],duo:{},fused:[],seen:{}};
+function rx_reset() {global.rx={labels:[],duo:{},fused:[],seen:{}};}
+/// Fixed element of an ability (-1 none).
+function rx_spell_element(_sid) {
+    switch(_sid) {
+        case 101:case 122:return 0;
+        case 104:case 123:case 304:return 1;
+        case 103:case 124:return 2;
+        case 119:return 3;
+        case 120:return 4;
+        case 113:case 118:case 306:return 5;
+        case 114:case 121:return 6;
+    }
+    return -1;
+}
+/// Name and short text of the reaction of two elements (unordered); undefined for pairs without one yet.
+function rx_pair(_a,_b) {
+    static T=undefined;
+    if(is_undefined(T)){T={};
+        T[$ "0_1"]={name:"Dampf",text:"Eine Wolke bremst und schadet einige Sekunden."};
+        T[$ "0_2"]={name:"Ueberladung",text:"Der Gegner explodiert und trifft seine Nachbarn."};
+        T[$ "1_2"]={name:"Splitter",text:"Der Gegner zerspringt, Splitter fliegen weiter."};
+        T[$ "0_3"]={name:"Feuersturm",text:"Ein Feuertornado zieht durch die Gegner."};
+        T[$ "1_3"]={name:"Blizzard",text:"Ein wandernder Schneesturm verlangsamt alles darin."};
+        T[$ "2_3"]={name:"Gewitterwolke",text:"Eine Wolke folgt dir einige Sekunden und wirft Blitze."};
+        T[$ "0_4"]={name:"Magma",text:"Der Boden wird einige Sekunden zu Lava."};
+        T[$ "1_4"]={name:"Gletscher",text:"Eisstacheln brechen im Kreis hervor und halten fest."};
+        T[$ "2_4"]={name:"Erdung",text:"Ein Entladungsring betaeubt normale Gegner kurz."};
+        T[$ "0_5"]={name:"Sonnenfeuer",text:"Der Brand heilt dich, solange er brennt."};
+        T[$ "1_5"]={name:"Prisma",text:"Lichtstrahlen brechen sich zu drei weiteren Gegnern."};
+        T[$ "2_5"]={name:"Richtspruch",text:"Ein Blitz springt auf jeden markierten Gegner im Bild."};
+        T[$ "0_6"]={name:"Seelenbrand",text:"Schwarze Flammen springen beim Tod auf Nachbarn."};
+        T[$ "1_6"]={name:"Seelenfrost",text:"Gefrorene kaempfen nach dem Tod kurz fuer dich."};
+        T[$ "2_6"]={name:"Leerenblitz",text:"Der Blitz zieht die Gegner um das Ziel zusammen."};
+    }
+    var k=string(min(_a,_b))+"_"+string(max(_a,_b));return variable_struct_exists(T,k) ? T[$ k] : undefined;
+}
+function rx_key(_a,_b) {return string(min(_a,_b))+"_"+string(max(_a,_b));}
+/// A spell hit leaves the state of its element (apply_attack_damage, spells only).
+function rx_mark(_t,_sid) {
+    if(spell_legacy() || _sid<=0)return;
+    var el=rx_spell_element(_sid);if(el<0)return;
+    _t.rx_el=el;_t.rx_until=global.round_seconds+4;
+}
+/// An auto hit lands (apply_attack_damage, _sid 0): with the element of its node on a state of another element, the
+/// reaction of the pair goes off and the state is used up.
+function rx_weapon_hit(_t,_dmg) {
+    if(spell_legacy() || !instance_exists(ObjectPlayer) || !instance_exists(_t))return;
+    var we=variable_instance_exists(ObjectPlayer,"weapon_element") ? ObjectPlayer.weapon_element : -1;if(we<0)return;
+    if(!variable_instance_exists(_t,"rx_el") || _t.rx_until<global.round_seconds || _t.rx_el==we)return;
+    var se=_t.rx_el;_t.rx_until=0;
+    rx_fire(we,se,_t,_dmg);
+}
+/// The reaction of elements _a and _b at target _t; _base is the damage it scales from.
+function rx_fire(_a,_b,_t,_base) {
+    var P=rx_pair(_a,_b);if(!is_struct(P) || !instance_exists(_t))return;
+    var key=rx_key(_a,_b),duo=variable_struct_exists(global.rx.duo,key),k=duo ? 1.5 : 1,pl=ObjectPlayer;
+    var dmg=max(4,round((_base*2+pl.player_power*2)*k)),x0=_t.x,y0=_t.y-10,boss=boss_is_actor(_t);
+    global.rx.seen[$ key]=true;
+    rx_label(x0,y0-30,P.name,_a,_b);run_stats_cast(-4);
+    switch(key) {
+        case "0_1":spell_field_add(-4,"cx_steam",x0,y0,70*k,max(1,round(dmg*.25)),3,1,{el:-1});break;
+        case "0_2":combo_area(x0,y0,80*k,dmg);fxp_impact(x0,y0,1,.6);fx_shock(x0,y0,80*k,make_color_rgb(255,190,120));break;
+        case "1_2":combo_area(x0,y0,30,dmg);for(var s=0;s<6;s++){var a=s*60;spell_field_add(-4,"cx_shard",x0,y0,10,max(1,round(dmg*.5)),.5,2,{angle:a,el:-1});}break;
+        case "0_3":spell_field_add(-4,"cx_twist",x0,y0,46*k,max(1,round(dmg*.3)),3,0,{el:0,angle:point_direction(pl.x,pl.y,x0,y0)});break;
+        case "1_3":spell_field_add(-4,"cx_twist",x0,y0,60*k,max(1,round(dmg*.2)),4,2,{el:1,angle:point_direction(pl.x,pl.y,x0,y0)});break;
+        case "2_3":spell_field_add(-4,"cx_cloud",pl.x,pl.y-10,180,max(1,round(dmg*.5)),4*k,3,{el:2});break;
+        case "0_4":spell_field_add(-4,"cx_burn",x0,y0,70*k,max(1,round(dmg*.2)),4,1,{el:0});break;
+        case "1_4":{var v=spell_targets(x0,y0,90*k);for(var i=0;i<array_length(v);i++){apply_attack_damage(v[i],dmg*.6,pl,-4);if(!boss_is_actor(v[i]))v[i].hit_stun=max(v[i].hit_stun,1.5);}spell_pillars_add(x0,y0+10,60*k);break;}
+        case "2_4":{var v=spell_targets(x0,y0,120*k);for(var i=0;i<array_length(v);i++){apply_attack_damage(v[i],dmg*.5,pl,-4);if(!boss_is_actor(v[i]))v[i].hit_stun=max(v[i].hit_stun,1);}fx_shock(x0,y0,120*k,make_color_rgb(150,200,255));break;}
+        case "0_5":{apply_attack_damage(_t,dmg,pl,-4);var b=pl.hp;pl.hp=min(pl.max_hp,pl.hp+max(1,dmg*.15));run_stats_heal(-4,pl.hp-b);fx_heal_motes(pl,pl.hp-b);break;}
+        case "1_5":{apply_attack_damage(_t,dmg,pl,-4);var v=spell_targets(x0,y0,260),n=0;for(var i=0;i<array_length(v) && n<3*k;i++)if(v[i]!=_t){apply_attack_damage(v[i],dmg*.7,pl,-4);spell_link(x0,y0,v[i].x,v[i].y-12,5);n++;}break;}
+        case "2_5":{var r=combat_view_rect(0);with(ObjectMonster)if(hp>0 && point_in_rectangle(x,y,r.left,r.top,r.right,r.bottom) && ((variable_instance_exists(id,"mark_until") && mark_until>global.round_seconds) || id==_t.id)){apply_attack_damage(id,dmg,pl,-4);chain_segment_add(x-18,y-240,x,y-12,2,true);}break;}
+        case "0_6":{apply_attack_damage(_t,dmg,pl,-4);_t.soulburn=true;_t.burn_time=max(_t.burn_time,180);_t.burn_dps=max(_t.burn_dps,dmg*.15);break;}
+        case "1_6":{apply_attack_damage(_t,dmg,pl,-4);_t.soulfrost=true;if(!boss)_t.hit_stun=max(_t.hit_stun,1.5);break;}
+        case "2_6":{apply_attack_damage(_t,dmg,pl,-4);if(!boss)with(ObjectMonster)if(hp>0 && !boss_is_actor(id) && point_distance(x,y,x0,y0+10)<160){var a=point_direction(x,y,x0,y0+10);knock_vx=lengthdir_x(260,a);knock_vy=lengthdir_y(260,a);}spell_fx_burst(x0,y0,160,4,.4,2);break;}
+    }
+}
+/// Death of an enemy (spell_event_kill): soul burn jumps on, soul frost rises for a moment.
+function rx_on_death(_e) {
+    if(variable_instance_exists(_e,"soulburn") && _e.soulburn){var n=spell_targets(_e.x,_e.y-10,80);for(var i=0;i<min(3,array_length(n));i++)if(n[i]!=_e){n[i].soulburn=true;n[i].burn_time=max(n[i].burn_time,180);n[i].burn_dps=max(n[i].burn_dps,_e.burn_dps);}}
+    if(variable_instance_exists(_e,"soulfrost") && _e.soulfrost && array_length(global.spell_fields)<90)spell_field_add(-4,"cx_ally",_e.x,_e.y,60,max(4,round(ObjectPlayer.weapon.damage)),5,1,{style:"knight",every:.6,el:1});
+}
+function rx_label(_x,_y,_name,_a,_b) {
+    var L=global.rx.labels;if(array_length(L)>=12)array_delete(L,0,1);
+    array_push(L,{x:_x,y:_y,name:_name+"!",age:0,c1:element_color(_a,2),c2:element_color(_b,2)});
+}
+function rx_step(_dt) {var L=global.rx.labels;for(var i=array_length(L)-1;i>=0;i--){L[i].age+=_dt;if(L[i].age>1.2)array_delete(L,i,1);}}
+/// Names of the reactions over the enemies (two colours: the elements that met).
+function rx_draw() {
+    var L=global.rx.labels;if(array_length(L)==0)return;
+    draw_set_font(world_font());draw_set_halign(fa_center);draw_set_valign(fa_bottom);
+    for(var i=0;i<array_length(L);i++){var l=L[i],a=clamp(1.4-l.age,0,1),yy=round(l.y-l.age*22);
+        draw_set_alpha(a*.8);draw_set_color(c_black);draw_text(round(l.x)+1,yy+1,l.name);
+        draw_set_alpha(a);draw_set_color(merge_color(l.c1,l.c2,.5+.5*sin(l.age*12)));draw_text(round(l.x),yy,l.name);}
+    draw_set_font(-1);draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_alpha(1);draw_set_color(c_white);
+}
+/// Fields of the reactions (kinds "cx_steam", "cx_shard", "cx_twist", "cx_cloud"; through combo_field_step / _draw).
+function rx_field_step(_f,_dt) {
+    var pl=ObjectPlayer;
+    switch(_f.kind) {
+        case "cx_steam":if(_f.age>=_f.next){_f.next=_f.age+.4;var v=spell_targets(_f.x,_f.y,_f.radius);for(var i=0;i<array_length(v);i++){apply_attack_damage(v[i],_f.damage,pl,-4);v[i].slow_time=max(v[i].slow_time,30);v[i].slow_factor=min(v[i].slow_factor,boss_is_actor(v[i]) ? .9 : .6);}}return true;
+        case "cx_shard":{var ox=_f.x,oy=_f.y;_f.x+=lengthdir_x(340*_dt,_f.angle);_f.y+=lengthdir_y(340*_dt,_f.angle);var v=spell_targets(_f.x,_f.y,14);for(var i=0;i<array_length(v);i++)if(!array_contains(_f.hit_ids,v[i].id)){array_push(_f.hit_ids,v[i].id);apply_attack_damage(v[i],_f.damage,pl,-4);}return true;}
+        case "cx_twist":{_f.x+=lengthdir_x(80*_dt,_f.angle);_f.y+=lengthdir_y(80*_dt,_f.angle);if(_f.age>=_f.next){_f.next=_f.age+.25;var v=spell_targets(_f.x,_f.y,_f.radius);for(var i=0;i<array_length(v);i++){apply_attack_damage(v[i],_f.damage,pl,-4);if(_f.el==1){v[i].slow_time=max(v[i].slow_time,30);v[i].slow_factor=min(v[i].slow_factor,.5);}else v[i].burn_time=max(v[i].burn_time,60);}}return true;}
+        case "cx_cloud":{_f.x=lerp(_f.x,pl.x,.1);_f.y=lerp(_f.y,pl.y-10,.1);if(_f.age>=_f.next){_f.next=_f.age+.35;var t=combat_nearest(pl,_f.radius);if(instance_exists(t)){apply_attack_damage(t,_f.damage,pl,-4);chain_segment_add(_f.x,_f.y-150,t.x,t.y-12,2,true);}}return true;}
+    }
+    return false;
+}
+function rx_field_draw(_f,_k) {
+    switch(_f.kind) {
+        case "cx_steam":for(var i=0;i<9;i++){var a=i*40+_f.age*20,r=_f.radius*(.3+.5*((i*3) mod 7)/7),px=_f.x+lengthdir_x(r,a),py=_f.y+lengthdir_y(r*.5,a)-((_f.age*20+i*9) mod 30);draw_set_alpha(.35*_k);draw_set_color(make_color_rgb(225,230,235));draw_circle(px,py,10+(i mod 3)*4,false);}return true;
+        case "cx_shard":draw_set_alpha(_k);draw_set_color(make_color_rgb(220,245,255));draw_triangle(_f.x+lengthdir_x(8,_f.angle),_f.y+lengthdir_y(8,_f.angle),_f.x+lengthdir_x(3,_f.angle+120),_f.y+lengthdir_y(3,_f.angle+120),_f.x+lengthdir_x(3,_f.angle-120),_f.y+lengthdir_y(3,_f.angle-120),false);return true;
+        case "cx_twist":hzd_tornado(_f.x,_f.y,_f.radius,100,_f.age,0,_k,_f.x*.3,_f.el==1 ? hzd_palette("wind") : vfx_palette(1),hzd_quality(),_f.el==0);return true;
+        case "cx_cloud":for(var i=0;i<6;i++){var a=i*60+_f.age*40,cx=_f.x+lengthdir_x(40,a),cy=_f.y-150+lengthdir_y(10,a);draw_set_alpha(.7*_k);draw_set_color(make_color_rgb(50,58,88));draw_circle(cx,cy,22,false);}draw_set_alpha(.2*_k);draw_set_color(c_black);draw_ellipse(_f.x-50,_f.y-12,_f.x+50,_f.y+12,false);return true;
+    }
+    return false;
+}
+
+// ---------------- Fusion (rank 9, two actives of different elements) and duo cards ----------------
+/// Offers of the level-up that belong to reactions: a fusion when two actives of different elements stand on rank 9, a
+/// duo card for a reaction the build can set off (spell element A, weapon element B), each at most once.
+function rx_offers() {
+    var out=[];if(spell_legacy())return out;
+    var A=global.active_spells;
+    for(var i=0;i<array_length(A);i++)for(var j=i+1;j<array_length(A);j++) {
+        var a=A[i],b=A[j],ea=rx_spell_element(a.id),eb=rx_spell_element(b.id);
+        if(a.level<9 || b.level<9 || ea<0 || eb<0 || ea==eb || variable_struct_exists(a,"fused") || variable_struct_exists(b,"fused"))continue;
+        var P=rx_pair(ea,eb);if(!is_struct(P))continue;
+        array_push(out,{id:-5,name:"Fusion: "+spell_title(a.id)+" + "+spell_title(b.id),type:"fusion",level:9,fa:a.id,fb:b.id,rname:P.name,rtext:P.text});
+    }
+    var we=[];for(var k=0;k<3;k++){var nid=combo_prefix()+["_core","_flow","_form3"][k];if(talent_big_reached(nid)){var e=talent_big_active(nid);if(e>=0 && !array_contains(we,e))array_push(we,e);}}
+    var L=array_concat(global.active_spells,global.passive_spells);
+    for(var i=0;i<array_length(L);i++){var es=rx_spell_element(L[i].id);if(es<0)continue;for(var w=0;w<array_length(we);w++){if(we[w]==es)continue;var P=rx_pair(es,we[w]),key=rx_key(es,we[w]);
+        if(is_struct(P) && !variable_struct_exists(global.rx.duo,key)){var dup=false;for(var q=0;q<array_length(out);q++)if(out[q].type=="duo" && out[q].key==key)dup=true;if(!dup)array_push(out,{id:-6,name:"Duo: "+P.name,type:"duo",level:0,key:key,rname:P.name,rtext:P.text});}}}
+    return out;
+}
+/// Taking an offer: the fusion frees the place of the second ability, which goes on casting beside the first.
+function rx_take(_o) {
+    if(_o.type=="duo"){global.rx.duo[$ _o.key]=true;fg_sfx("spell_upgrade");return;}
+    if(_o.type!="fusion")return;
+    var A=global.active_spells,keep=undefined,idx=-1;
+    for(var i=0;i<array_length(A);i++){if(A[i].id==_o.fa)keep=A[i];if(A[i].id==_o.fb)idx=i;}
+    if(!is_struct(keep) || idx<0)return;
+    var partner=A[idx];array_delete(A,idx,1);keep.fused=partner.id;array_push(global.rx.fused,partner);
+    fg_sfx("spell_upgrade");feedback_toast_add("Fusion: "+_o.rname,make_color_rgb(255,214,120));
+}
+/// The fused partners cast on their own clocks (auto_spells_step); their hits set the pair off by themselves.
+function rx_fused_step() {
+    var F=global.rx.fused,pl=ObjectPlayer;
+    for(var i=0;i<array_length(F);i++){var s=F[i];if(s.cooldown_timer>0){s.cooldown_timer--;continue;}var v=spell_values(s.id,s.level);if(!is_struct(v))continue;
+        if(ab3_auto(s,s.id,v,pl))continue;var t=auto_spell_target(s.id,v,pl);if(instance_exists(t) || s.id==104)cast_spell(s,t);}
+}
+/// A hit of a fused ability sets the pair off at once (apply_attack_damage).
+function rx_fused_hit(_t,_sid,_dmg) {
+    if(array_length(global.rx.fused)==0 || _sid<=0)return;
+    var A=global.active_spells;
+    for(var i=0;i<array_length(A);i++)if(variable_struct_exists(A[i],"fused") && (A[i].id==_sid || A[i].fused==_sid)) {
+        if(variable_instance_exists(_t,"rx_fuse_t") && _t.rx_fuse_t>global.round_seconds)return;
+        _t.rx_fuse_t=global.round_seconds+1.5;rx_fire(rx_spell_element(A[i].id),rx_spell_element(A[i].fused),_t,_dmg*.5);return;
+    }
+}
