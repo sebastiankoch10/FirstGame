@@ -18,7 +18,7 @@ function run_life_lost(_pl) {
     element_save();talent_account_sync();if(talent_persistent())talent_save();savegame_write();
     global.life_pending={lives:global.run_lives,xp:s.run_xp,points:max(0,savegame_level_of(s.xp)-s.run_level)};
     _pl.hp=1;_pl.hud_hp_trail=1;_pl.death_time=current_time;
-    fg_sfx("player_hit");fx_shock(_pl.x,_pl.y-10,180,3,.35);
+    fg_sfx("life_lost");fx_shock(_pl.x,_pl.y-10,180,3,.35);
     global.game_paused=true;global.normal_pause_active=true;global._pause_index=0;global.pause_initialized=false;global.settings_active=false;
     pause_tab_set(PAUSE_TAB_TALENTS);
     return true;

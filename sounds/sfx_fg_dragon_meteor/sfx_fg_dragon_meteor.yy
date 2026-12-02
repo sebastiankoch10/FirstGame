@@ -10,7 +10,7 @@
   "compression":0,
   "compressionQuality":4,
   "conversionMode":0,
-  "duration":0.64,
+  "duration":0.6,
   "exportDir":"",
   "name":"sfx_fg_dragon_meteor",
   "parent":{

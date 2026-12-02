@@ -7,8 +7,12 @@
 /// All rules, counts and rewards are new, untested placeholder values (docs/Design/Progression & Builds.md).
 #macro RP_CELL 160
 function run_progress_config() {
-    static c={reveal:520,discover:380,margin:320,start_gap:700,gap:600,chests:2,ruins:1,guards:1,
-        ruin_radius:95,ruin_seconds:1.5,ruin_particles:8,guard_escorts:3,guard_hp_mult:5,
+    // Places of a run since 01.12.2026 (user: "auf der ganzen Map irgendwas zu erkunden ... schlag du eine Zahl vor"):
+    // twelve, one in each of 4 x 3 regions of the map, of seven kinds. Ruin, altar on a clearing, spring, shrine and camp
+    // are explored by standing in them (ruin_radius, ruin_seconds); the kinds are templates for further maps.
+    static c={reveal:520,discover:380,margin:320,start_gap:700,gap:420,chests:2,ruins:2,guards:2,altars:2,springs:1,shrines:1,camps:2,regions:[4,3],
+        ruin_radius:95,ruin_seconds:1.5,ruin_particles:8,guard_escorts:3,guard_hp_mult:5,clearing:150,
+        altar_seconds:60,altar_haste:.3,altar_move:.2,shrine_particles:16,
         goals:2,goal_xp:600,kill_goal:400,particle_goal:300}; // goal_xp: experience of the account for a goal (a run gives no talent points since 30.11.2026)
     return c;
 }
@@ -26,6 +30,7 @@ function run_progress_reset() {
     var seed=floor(abs(current_time*7919+get_timer() div 1000)) mod 2147483646+1;
     if(variable_global_exists("boss_test_pending") && is_struct(global.boss_test_pending) && variable_struct_exists(global.boss_test_pending,"seed"))seed=floor(abs(global.boss_test_pending.seed)) mod 2147483646+1;
     global.run_progress={seed:seed,rng:seed,placed:false,pois:[],goals:[],explored:[],cols:0,rows:0,reveal_t:0,room:-1};
+    global.run_blessing_until=0; // blessing of an altar (run_progress_explored)
 }
 function run_progress() {if(!variable_global_exists("run_progress"))run_progress_reset();return global.run_progress;}
 function run_totals() {if(!variable_global_exists("run_totals"))run_progress_reset();return global.run_totals;}
@@ -46,7 +51,8 @@ function run_progress_spot_free(_x,_y) {
     if(room==Room1) {
         if(dwp_point_blocked(_x,_y,40))return false;
         var ok=true;
-        with(ObjectMasterScenery)if(ok && (master_prop<4 || (master_prop>=8 && master_prop<=10)) && point_distance(x,y,_x,_y)<(master_prop<4 ? 70 : 120))ok=false;
+        // trees do not count since 01.12.2026: a place clears its own glade, so the same seed finds the same spots again
+        with(ObjectMasterScenery)if(ok && master_prop>=8 && master_prop<=10 && point_distance(x,y,_x,_y)<120)ok=false;
         return ok;
     }
     return true;
@@ -55,10 +61,21 @@ function run_progress_spot_free(_x,_y) {
 /// definition names the pieces in poi_kit {floor, pillar, wall, light} as frames of its scenery object; a level without
 /// a kit keeps the drawn mark of run_progress_world_draw. Built once at placement, far from the player; a piece that
 /// would stand inside other scenery is left out. The middle stays free to walk in.
+/// Places that are explored by standing in them (ruin, altar, spring, shrine, camp).
+function run_progress_explore_kind(_kind) {return _kind=="ruin" || _kind=="altar" || _kind=="spring" || _kind=="shrine" || _kind=="camp";}
 function run_progress_build_ruin(_o) {
     var d=level_def();if(!variable_struct_exists(d,"poi_kit") || !layer_exists("MasterScenery"))return false;
     var kit=d.poi_kit,pieces=[[kit.floor,0,8,1.1,false],[kit.floor,-58,30,.9,true],[kit.floor,52,-22,.95,false],
         [kit.pillar,-78,-6,1.15,false],[kit.pillar,82,2,1.0,true],[kit.wall,4,-64,1.0,run_progress_rand()<.5],[kit.light,-34,-40,.9,false]];
+    // the other places of 01.12.2026 from the same kit (placeholders until the user's own designs); the trees around them
+    // give way to a clearing
+    switch(_o.kind) {
+        case "altar":pieces=[[kit.floor,0,10,1.2,false],[kit.floor,-46,26,.85,true],[kit.light,-46,-18,.9,false],[kit.light,46,-18,.9,true]];break;
+        case "spring":pieces=[[kit.floor,-62,16,.8,false],[kit.floor,64,4,.8,true],[kit.pillar,-70,-30,.8,false]];break;
+        case "shrine":pieces=[[kit.floor,0,8,1.1,false],[kit.pillar,0,-62,1.0,false],[kit.pillar,-58,30,.95,true],[kit.pillar,58,30,.95,false]];break;
+        case "camp":pieces=[[kit.floor,0,10,1.0,false],[kit.floor,44,28,.8,true],[kit.light,0,-8,1.0,false]];break;
+    }
+    if(_o.kind!="ruin"){with(ObjectMasterScenery)if(master_prop<4 && point_distance(x,y,_o.x,_o.y)<run_progress_config().clearing)instance_destroy();if(instance_exists(ObjectMasterWorld))ObjectMasterWorld.master_cull_x=-100000;} // the world renderer rebuilds its lists
     for(var i=0;i<array_length(pieces);i++) {
         var q=pieces[i],px=_o.x+q[1],py=_o.y+q[2];
         if(q[0]!=kit.floor && scenery_point_blocked(px,py-6,18))continue;
@@ -72,14 +89,19 @@ function run_progress_place() {
     p.placed=true;p.room=room;p.pois=[];
     p.cols=ceil(room_width/RP_CELL);p.rows=ceil(room_height/RP_CELL);p.explored=array_create(p.cols*p.rows,false);
     repeat(c.chests)array_push(kinds,"chest");repeat(c.ruins)array_push(kinds,"ruin");repeat(c.guards)array_push(kinds,"guard");
+    repeat(c.altars)array_push(kinds,"altar");repeat(c.springs)array_push(kinds,"spring");repeat(c.shrines)array_push(kinds,"shrine");repeat(c.camps)array_push(kinds,"camp");
+    // one place per region of the map (4 x 3), the kinds shuffled with the run's own generator: something everywhere
+    for(var k=array_length(kinds)-1;k>0;k--){var j=floor(run_progress_rand()*(k+1)),tk=kinds[k];kinds[k]=kinds[j];kinds[j]=tk;}
+    var rc=c.regions[0],rr=c.regions[1],rw=(room_width-2*c.margin)/rc,rh=(room_height-2*c.margin)/rr;
     for(var k=0;k<array_length(kinds);k++) {
+        var reg=k mod (rc*rr),gx=c.margin+(reg mod rc)*rw,gy=c.margin+(reg div rc)*rh;
         for(var tries=0;tries<500;tries++) {
-            var xx=c.margin+run_progress_rand()*(room_width-2*c.margin),yy=c.margin+run_progress_rand()*(room_height-2*c.margin);
+            var wide=tries>=250,xx=wide ? c.margin+run_progress_rand()*(room_width-2*c.margin) : gx+run_progress_rand()*rw,yy=wide ? c.margin+run_progress_rand()*(room_height-2*c.margin) : gy+run_progress_rand()*rh; // a full region lets the place move elsewhere
             if(point_distance(xx,yy,pl.x,pl.y)<c.start_gap)continue;
             var near=false;for(var j=0;j<array_length(p.pois);j++)if(point_distance(xx,yy,p.pois[j].x,p.pois[j].y)<c.gap)near=true;
             if(near || !run_progress_spot_free(xx,yy))continue;
             array_push(p.pois,{kind:kinds[k],x:round(xx),y:round(yy),found:false,done:false,t:0,inst:noone,built:false});
-            if(kinds[k]=="ruin")run_progress_build_ruin(p.pois[array_length(p.pois)-1]);
+            if(run_progress_explore_kind(kinds[k]))run_progress_build_ruin(p.pois[array_length(p.pois)-1]);
             break;
         }
     }
@@ -90,7 +112,8 @@ function run_progress_pick_goals() {
     var p=run_progress(),c=run_progress_config(),pool=[
         {id:"guard",text:"Besiege die Elite-Wache.",target:1},
         {id:"chest",text:"Oeffne eine verborgene Truhe.",target:1},
-        {id:"ruin",text:"Erkunde die Ruine.",target:1},
+        {id:"ruin",text:"Erkunde eine Ruine.",target:1},
+        {id:"explore",text:"Erkunde vier Orte (Ruine, Altar, Quelle, Schrein, Lager).",target:4},
         {id:"kills",text:"Besiege "+string(c.kill_goal)+" Monster.",target:c.kill_goal},
         {id:"particles",text:"Sammle "+string(c.particle_goal)+" Elementarpartikel.",target:c.particle_goal}];
     p.goals=[];
@@ -104,6 +127,7 @@ function run_progress_goal_value(_id) {
     switch(_id) {
         case "kills":return global.run_kills;
         case "particles":return run_totals().particles;
+        case "explore":for(var i=0;i<array_length(p.pois);i++)if(run_progress_explore_kind(p.pois[i].kind) && p.pois[i].done)n++;return n;
         default:for(var i=0;i<array_length(p.pois);i++)if(p.pois[i].kind==_id && p.pois[i].done)n++;return n;
     }
 }
@@ -124,14 +148,18 @@ function run_progress_step(_dt) {
             switch(o.kind) {
                 case "chest":o.inst=instance_create_layer(o.x,o.y,"Instances",ObjectChest);feedback_toast_add("Verborgene Truhe entdeckt",make_color_rgb(238,207,133));break;
                 case "ruin":feedback_toast_add("Ruine entdeckt: betritt sie, um sie zu erkunden",make_color_rgb(198,206,214));break;
+                case "altar":feedback_toast_add("Lichtung mit Altar: tritt heran fuer einen Segen",make_color_rgb(200,230,255));break;
+                case "spring":feedback_toast_add("Eine Quelle: sie heilt dich",make_color_rgb(150,210,255));break;
+                case "shrine":feedback_toast_add("Schrein der Elemente entdeckt",make_color_rgb(230,200,255));break;
+                case "camp":feedback_toast_add("Verlassenes Lager: vielleicht liegt dort noch etwas",make_color_rgb(238,207,133));break;
                 case "guard":o.inst=run_progress_spawn_guard(o.x,o.y);feedback_toast_add("Eine Elite-Wache stellt sich dir",make_color_rgb(255,150,120));break;
             }
         }
         if(!o.found || o.done)continue;
         switch(o.kind) {
             case "chest":if(!instance_exists(o.inst))o.done=true;break;
-            case "ruin":
-                if(d<=c.ruin_radius){o.t+=_dt;if(o.t>=c.ruin_seconds){o.done=true;run_progress_ruin_reward(o);}}else o.t=max(0,o.t-_dt);
+            case "ruin":case "altar":case "spring":case "shrine":case "camp":
+                if(d<=c.ruin_radius){o.t+=_dt;if(o.t>=c.ruin_seconds){o.done=true;run_progress_explored(o);}}else o.t=max(0,o.t-_dt);
                 break;
             case "guard":if(!instance_exists(o.inst) || o.inst.hp<=0){o.done=true;o.inst=instance_create_layer(o.x,o.y,"Instances",ObjectChest);feedback_toast_add("Elite-Wache besiegt",make_color_rgb(255,206,120));}break;
         }
@@ -149,6 +177,20 @@ function run_progress_spawn_guard(_x,_y) {
     for(var i=0;i<c.guard_escorts;i++){var a=i*360/c.guard_escorts;population_spawn_enemy_base(_x+lengthdir_x(70,a),_y+lengthdir_y(50,a));}
     return leader;
 }
+/// Reward of an explored place (01.12.2026, first values): ruin particles of all elements, altar a blessing of 60 s
+/// (attack tempo and pace, talent_equipment_apply), spring full life and a magnet, shrine many particles of one
+/// element, camp a potion and a bomb (scripts/run_pickups).
+function run_progress_explored(_o) {
+    var c=run_progress_config(),pl=ObjectPlayer;
+    switch(_o.kind) {
+        case "ruin":run_progress_ruin_reward(_o);return;
+        case "altar":global.run_blessing_until=global.round_seconds+c.altar_seconds;feedback_toast_add("Segen des Altars: schneller fuer "+string(c.altar_seconds)+" s",make_color_rgb(200,230,255));fg_sfx("spell_upgrade");break;
+        case "spring":if(instance_exists(pl)){fx_heal_motes(pl,pl.max_hp-pl.hp);pl.hp=pl.max_hp;}magnet_drop(_o.x,_o.y-10,true);feedback_toast_add("Die Quelle heilt dich",make_color_rgb(150,210,255));fg_sfx("heal_cast");break;
+        case "shrine":{var els=talent_big_elements(),el=els[floor(run_progress_rand()*array_length(els))];for(var i=0;i<c.shrine_particles;i++)element_drop(_o.x+lengthdir_x(36,i*22.5),_o.y-10+lengthdir_y(24,i*22.5),el,true,6,0);feedback_toast_add("Der Schrein gibt "+element_name(el)+"-Partikel",element_color(el,1));fg_sfx("level_up");}break;
+        case "camp":run_pickup_spawn("heal",_o.x-26,_o.y+10,true);run_pickup_spawn("bomb",_o.x+26,_o.y+10,true);feedback_toast_add("Im Lager liegen ein Trank und eine Bombe",make_color_rgb(238,207,133));fg_sfx("ui_click");break;
+    }
+    light_pulse(_o.x,_o.y-20,220,make_color_rgb(210,230,255),.8,.4);
+}
 function run_progress_ruin_reward(_o) {
     var c=run_progress_config(),els=talent_big_elements();
     for(var i=0;i<c.ruin_particles;i++)element_drop(_o.x+lengthdir_x(30,i*45),_o.y-10+lengthdir_y(20,i*45),els[i mod array_length(els)],true,6,0);
@@ -158,8 +200,22 @@ function run_progress_ruin_reward(_o) {
 function run_progress_world_draw() {
     if(!variable_global_exists("run_progress") || !level_world_room())return;
     var p=global.run_progress;if(!p.placed || p.room!=room)return;
+    var t=current_time/1000;
     for(var i=0;i<array_length(p.pois);i++) {
-        var o=p.pois[i];if(o.kind!="ruin" || !o.found)continue;
+        var o=p.pois[i];
+        // the places of 01.12.2026 are drawn from afar (they are what makes the map worth exploring); placeholders
+        if(o.kind=="altar" || o.kind=="spring" || o.kind=="shrine" || o.kind=="camp") {
+            var lit=o.done ? .35 : 1;
+            if(o.kind=="altar"){draw_set_color(make_color_rgb(70,74,82));draw_rectangle(o.x-16,o.y-16,o.x+16,o.y,false);draw_set_color(make_color_rgb(120,126,136));draw_rectangle(o.x-18,o.y-20,o.x+18,o.y-15,false);
+                draw_set_alpha(lit*(.6+.4*sin(t*3)));draw_set_color(make_color_rgb(170,220,255));draw_rectangle(o.x-4,o.y-28,o.x+3,o.y-22,false);draw_set_alpha(1);}
+            if(o.kind=="spring"){draw_set_color(make_color_rgb(40,70,110));draw_ellipse(o.x-48,o.y-16,o.x+48,o.y+18,false);draw_set_color(make_color_rgb(80,140,200));draw_ellipse(o.x-42,o.y-12,o.x+42,o.y+14,false);
+                for(var k=0;k<2;k++){var q=frac(t*.6+k*.5);draw_set_alpha(lit*(1-q)*.8);draw_set_color(make_color_rgb(190,230,255));draw_ellipse(o.x-10-28*q,o.y-4-9*q,o.x+10+28*q,o.y+4+9*q,true);}draw_set_alpha(1);}
+            if(o.kind=="shrine"){var fy=o.y-40+round(sin(t*2)*4);draw_set_alpha(lit);draw_set_color(make_color_rgb(200,150,255));draw_triangle(o.x,fy-12,o.x-7,fy,o.x+7,fy,false);draw_triangle(o.x-7,fy,o.x+7,fy,o.x,fy+12,false);draw_set_color(c_white);draw_rectangle(o.x-1,fy-6,o.x,fy-2,false);draw_set_alpha(1);}
+            if(o.kind=="camp"){draw_set_color(make_color_rgb(96,62,34));draw_rectangle(o.x+20,o.y-14,o.x+38,o.y,false);draw_rectangle(o.x-40,o.y-10,o.x-26,o.y+2,false);draw_set_color(make_color_rgb(150,104,60));draw_rectangle(o.x+20,o.y-14,o.x+38,o.y-11,false);draw_rectangle(o.x-40,o.y-10,o.x-26,o.y-7,false);}
+            if(!o.done && o.t>0){draw_set_color(make_color_rgb(198,226,240));draw_set_alpha(.7);draw_circle(o.x,o.y,run_progress_config().ruin_radius*o.t/run_progress_config().ruin_seconds,true);draw_set_alpha(1);}
+            continue;
+        }
+        if(o.kind!="ruin" || !o.found)continue;
         var a=o.done ? .55 : 1;
         if(!o.built)draw_set_alpha(.35*a);else draw_set_alpha(0);
         draw_set_color(make_color_rgb(20,24,30));draw_ellipse(o.x-74,o.y-26,o.x+74,o.y+26,false);

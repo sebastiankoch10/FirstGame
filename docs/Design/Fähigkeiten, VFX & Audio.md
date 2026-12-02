@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, vfx, audio, faehigkeiten, progression]
-updated: 2026-11-29
+updated: 2026-12-01
 status: verbindlich (Fachgebiet Fähigkeiten-Inszenierung, Effekte, visuelle Progression, Ton)
 ---
 # Fähigkeiten, VFX & Audio
@@ -235,6 +235,13 @@ Jeder Baustein für sich ist unscheinbar. Erst zusammen und zur selben Zeit wirk
 ### Musik: Bestand geprüft (29.11.2026)
 - Vorhanden und unverändert: Hauptthema und Variante ab Minute 25 als Schleifen (Prototypen von Codex), Überblendung, getrennte Lautstärken, Schutz vor doppelter Musik, Hover-Ton nur bei Auswahlwechsel.
 - Nichts ergänzt: Für Menü- und Bossstücke gibt es keine Quelle; laut Nutzerentscheidung vom selben Tag läuft im Wald durchgehend die Levelmusik.
+
+### Effekte und Klänge vom 01.12.2026 (Nutzerauftrag; erste Fassungen des Agenten, Codex kann einzelne ersetzen)
+- **Eigener Effekt je Auto-Hit:** Was ein neuer Hit bringt, muss man sehen (Nutzer: „beim Doppelschnitt sieht man nicht, was man Neues bekommt“). Samurai: Stich als Lichtlanze, Fächer als drei gestaffelte Bögen, Doppelschnitt als Kreuz zweier Klingenspuren, Durchstoß als lange Lanze mit Spirale und Knall an der Spitze, Fächersturm als Kranz aus fünf Klingen. Schwertmeister: Rundumhieb als voller Kreis, Wellenhieb als fliegende Klingenwelle, Sturmfinale mit goldenen Strahlen. Arkanistin: Glyphe beim Sternenfächer. Waldläufer: Windfächer je Pfeil, Pfeile in den Himmel beim Sturmhagel.
+- **Sonnenurteil als Wirbel** wie der Feuerstrahl des Drachen: Lichtsäule mit Kern, sich windende Stränge, ein Strom aus Pixeln, Funkenring am Boden.
+- **Splitterschild als Barriere** um die Figur (wie eine Frostrüstung): durchscheinende Kristallhülle, die mit der Ladung verblasst.
+- **Ab Rang 6** zeigen die Fähigkeiten ihre stärkste Effektstufe (großer Sprung).
+- **Klänge im 8-Bit-Stil:** jede Attacke des Drachen ein eigener Klang und ein Schrei zu Beginn (Stimmung Ridley und Metroids aus Super Metroid, nichts übernommen), alle Angriffe des Spielers neu, ein Ton für ein verlorenes Leben, ein leiser dumpfer Klick im Talentbaum-Editor. `Audio/Sources/compose_cues_2026_12.py`.
 
 ## 6. Elementarpartikel und Zerfall (Nutzerauftrag 28.11.2026)
 

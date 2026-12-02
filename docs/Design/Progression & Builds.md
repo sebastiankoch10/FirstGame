@@ -196,7 +196,8 @@ Große Knoten: Klingenfolge / Klingensturm, Sternenfolge / Sternensturm, Pfeilfo
 - Der Waldläufer feuert in der neuen Folge öfter Salven als in der alten Zwölferfolge; die Schleife 4-5-6 ist bei allen Klassen deutlich stärker als die Folge 1–3.
 - Samurai: Grundwerte der Schwertklasse, Reichweite 136 statt 116, Kette Schnitt 0,5 / Stich 0,7 / Fächer 0,8.
 - Ring: Wertepool Krit, Angriffstempo, Abklingzeit, Elementarbonus, Power, Bewegungstempo.
-- Fundorte und Ziele: Werte vom Vormittag (2 Truhen, 1 Ruine, 1 Elitewächter, 2 Ziele mit je ~~1 Talentpunkt~~ 600 Erfahrung des Spielstands; geändert am 30.11., weil Talente nur noch im Titelmenü verteilt werden).
+- Fundorte und Ziele: ~~2 Truhen, 1 Ruine, 1 Elitewächter~~ seit 01.12. zwölf Orte je Lauf (Nutzer: „auf der ganzen Map etwas zu erkunden … schlag eine Zahl vor“), je einer in 4 × 3 Bereichen der Karte: 2 Truhen, 2 Ruinen, 2 Elitewächter, 2 Altäre auf Lichtungen (Segen 60 s: Angriffs- und Lauftempo), 1 Quelle (volles Leben und ein Magnet), 1 Schrein der Elemente (16 Partikel eines Elements), 2 Vorratslager (Trank und Bombe). Die Arten sind Vorlagen für weitere Karten; Bilder sind Platzhalter aus dem Baukasten. 2 Ziele mit je 600 Erfahrung des Spielstands, neu auch „Erkunde vier Orte“.
+- **Wald dünner (01.12., Nutzer: „teilweise zu viel Bäume auf einmal“):** je Quadrat von 224 px bleiben höchstens zwei Bäume; um die neuen Orte entsteht eine Lichtung.
 
 **IMPLEMENTED (29.11., Ist in [[Talente]], [[Klassen & Startwaffen]], [[Ausrüstung]], [[Weltkarte & Laufziele]], [[UI, HUD & Menüs]])**
 - Alles oben Genannte. Die Vorschau großer Knoten ist im Spiel gezeichnet (kein Video). Fundorte und Ziele laufen in normalen Runs und im Testmodus „Run ab Minute X“, nicht in Review-Szenarien, isolierten Bosstests und Testkopien.

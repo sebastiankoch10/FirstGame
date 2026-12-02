@@ -10,7 +10,7 @@
   "compression":0,
   "compressionQuality":4,
   "conversionMode":0,
-  "duration":0.72,
+  "duration":0.75,
   "exportDir":"",
   "name":"sfx_fg_dragon_slam",
   "parent":{

@@ -47,7 +47,7 @@ function dwp_reset() {
         p0x:0,p0y:0,path_len:1,front:0,w:DWP_W_START,w_sched:DWP_W_START,progress:0,
         hx:0,hy:0,hx_prev:0,hy_prev:0,h_timer:0,exposure:0,mist_timer:0,mist_hits:0,
         boss:noone,boss_timer:-1,mini:noone,mini_timer:-1,clear_timer:-1,msg:"",msg_time:0,textures:false,
-        placed:0,removed:0,violations:0,carved:0,step_us:0,built:false,gates:[],zone_r:100000,zone_max:100000,zone_min:0,zone_layers:1};
+        placed:0,removed:0,violations:0,carved:0,step_us:0,built:false,gates:[],zone_r:100000,zone_max:100000,zone_min:0,zone_layers:1,thinned:false};
 }
 function dwp_state() {if(!variable_global_exists("dwp") || !is_struct(global.dwp))dwp_reset();return global.dwp;}
 /// The forest of a normal run and the free test scene use the progression; isolated boss fights, reviews and test
@@ -371,12 +371,29 @@ function dwp_level_complete() {
     element_save();savegame_run_end("victory");global.game_over=true;global.game_paused=true;global._pause_index=0;
     show_debug_message("DWP_COMPLETE "+json_stringify({t:round(global.round_seconds),kills:global.run_kills,bosses:global.run_boss_kills}));
 }
+/// Thinner forest (user 01.12.2026: "teilweise zu viel Baeume auf einmal"): once per run, in every square of 224 px at most
+/// two trees stay (oak, maple, pine, ancient tree); the others go, chosen by position, so every run of a seed looks the
+/// same. Trees do not block movement, so ways and the closing forest are not affected.
+#macro FOREST_THIN_CELL 224
+#macro FOREST_THIN_KEEP 2
+function forest_thin() {
+    var cols=ceil(room_width/FOREST_THIN_CELL),rows=ceil(room_height/FOREST_THIN_CELL),count=array_create(cols*rows,0),gone=0;
+    var trees=[];with(ObjectMasterScenery)if(master_prop<4 && !variable_instance_exists(id,"dwp_owned") && !variable_instance_exists(id,"rp_owned"))array_push(trees,id);
+    array_sort(trees,function(_a,_b){return (_a.y*8192+_a.x)-(_b.y*8192+_b.x);});
+    for(var i=0;i<array_length(trees);i++) {
+        var e=trees[i],k=clamp(floor(e.y/FOREST_THIN_CELL),0,rows-1)*cols+clamp(floor(e.x/FOREST_THIN_CELL),0,cols-1);
+        count[k]++;if(count[k]>FOREST_THIN_KEEP){instance_destroy(e);gone++;}
+    }
+    if(instance_exists(ObjectMasterWorld))ObjectMasterWorld.master_cull_x=-100000; // the world renderer rebuilds its lists of trees
+    global.forest_thinned=gone;return gone;
+}
 /// Main step (from boss_world_step, so pause, game over and the combat time step are shared).
 function dwp_step(_dt) {
     var s=dwp_state();
     if(s.phase=="done" || !instance_exists(ObjectPlayer) || !dwp_level_enabled())return;
     var pl=ObjectPlayer,started=get_timer();
     if(s.phase=="open") {
+        if(!s.thinned){s.thinned=true;forest_thin();}
         // heading memory: where the player was about three seconds ago
         s.h_timer-=_dt;if(s.h_timer<=0){s.h_timer=3;if(s.hx==0 && s.hy==0){s.hx=pl.x;s.hy=pl.y;}s.hx_prev=s.hx;s.hy_prev=s.hy;s.hx=pl.x;s.hy=pl.y;}
         s.msg_time=max(0,s.msg_time-_dt);

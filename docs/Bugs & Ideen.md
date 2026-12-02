@@ -1,12 +1,15 @@
 ---
 tags: [bugs, ideen, backlog]
-updated: 2026-11-30
+updated: 2026-12-02
 ---
 # Bugs & Ideen
 
 Nur Notizen, **nichts davon wurde behoben**. Gefunden beim Lesen von Code und Doku (Claude, 24.–26.11.2026). Status: offen, wenn nicht anders vermerkt. Größere Arbeiten stehen geordnet in [[Roadmap & Vertical Slice]].
 
 ## Mögliche Bugs und Aufräumpunkte
+- **Aufräumen (01.12.):** `scripts/level_layout_swamp` und `scripts/level_layout_ashfrost` gehören zu den am 29.11. entfernten Levels; prüfen, ob noch etwas sie braucht, dann entfernen.
+- **Controller im Talentbaum (Nutzer 01.12.):** klappt laut Nutzer nicht; im simulierten Test schon. Rückfrage offen (Titelmenü oder Lauf; Zeiger oder A).
+- **Platzhalter (01.12.):** Grafik von Heiltrank und Bombe (`run_pickup_draw`) und der neuen Orte (Altar, Quelle, Schrein, Lager) bis zum Entwurf des Nutzers.
 - **Minibosse ohne eigene Grafik:** seit 28.11. drei aus dem Golem abgeleitete Modelle (Zwischenlösung); eigene Grafik mit Blickrichtungen: [[Assets & Pipeline]] 7.6. → [[Roadmap & Vertical Slice]] Schritt 9.
 - **Spielgefühl, Aufräumen, neue Charaktermodelle 28.11., offen** ([[Roadmap & Vertical Slice]] 6):
   - Neue Figuren (seit 29.11. im Spiel): Ausweichen, Hechtsprung, Slide und Tod behalten die Seitenlage von Codex (Umrissmitte) und können zwischen Bildern leicht seitlich springen; Waffenleuchten fehlt bis zu Griffpunkten für die neuen Figuren ([[Charaktergrafik]]).
@@ -93,6 +96,8 @@ Nur Notizen, **nichts davon wurde behoben**. Gefunden beim Lesen von Code und Do
 - **Boss-Kennzahl „Muster erzwingen Bewegung“** ist ein Schwellenwert-Test (Hälfte der Fälle über 20 px). Nach dem Bossdruck lag die Hexen-Kennzahl kurz bei 8 von 17; behoben durch die Eisflut-Regel (Spielerbahn zuerst). Bei künftigen Taktänderungen im Blick behalten. → [[Tests & QA]]
 
 ## Balancing-Beobachtungen (nur Empfehlungen, keine Zahlen geändert)
+- **Bosse mit vollem Build (01.12.):** Bossfokus und Haki ×1,5 auf Rang 9 könnten Bosskämpfe deutlich kürzen: In der Testszene mit dem Build von Minute 30 fällt der Drache in wenigen Sekunden (ob das neu ist, ist nicht gemessen). Messung mit `run_boss_mc.py` auf Auftrag.
+- **Drache (01.12.):** längere Attacken bringen mehr Treffer je Attacke; Schaden je Treffer unverändert. Spielstand-Simulation Akt 1 erneut laufen lassen, wenn der Nutzer es will.
 - **Spielstand-Simulation Level 1 (30.11., Bots):** Zwillingshexen und Drache sind die Wände der Nahkampfbots (Hexen 24 von 79 Kämpfen, Drache 0 von 20, auch mit vollem Baum und voller Ausrüstung); Fernkampfbots scheitern meist am Miniboss der Minute 5 und an den Flächen von Fee und Irrwisch. Ob das am Bot oder am Spiel liegt, ist offen; vor Zahlenänderungen mit eigenen Läufen gegenprüfen. Einzelheiten: [[Tests & QA]]. → [[Bosse]], [[Gegner & Spawns]]
 - **Level 1 in der Spielstand-Simulation (01.12., Bots, nach K4 Runde 2):** kein Spielstand schafft Level 1 in 6 Versuchen. Fernkampf stirbt meist in Minute 3–6 an Waldfee-Flächen und Schlangenspucke und verdient dabei kaum Kontoerfahrung (keine Fortschrittsschleife); Nahkampf kommt bis zum Drachen und verliert dort. Vor Zahlenänderungen die Einschätzung des Nutzers aus eigenem Spiel abwarten. → `QA/data/balance-2026-12-01/`, [[Gegner & Spawns]], [[Bosse]]
 - **Hirschgeist** macht in den Bot-Läufen etwa 1 % des Schadens, Vitality heilt etwa 2 Leben je Minute (30.11.). → [[Zauber & Passiva]]

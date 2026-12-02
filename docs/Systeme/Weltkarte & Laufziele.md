@@ -1,6 +1,6 @@
 ---
 tags: [system, ui, welt, progression]
-updated: 2026-11-29
+updated: 2026-12-01
 ---
 # Weltkarte & Laufziele
 
@@ -19,6 +19,12 @@ Fundorte je Run (Truhen, Ruinen, Elitewächter), Nebel der Karte, optionale Ziel
   - Welt: `run_progress_world_draw` (Ruine am Boden, aus `ObjectController` Draw)
 - `scripts/world_map/world_map.gml`: `world_map_active/open/close/step` (Tab öffnet und schließt, Esc und Knopf schließen, pausiert; Aufruf am Anfang von `ObjectController` Step), `world_map_layout`, `world_map_point`, `world_map_surface` (gecachtes Gelände), `world_map_goal` (Tempelhof des Weltverlaufs oder aktiver Boss), `world_map_icon`, `world_map_draw` (aus `ui_modal_draw`)
 - Statusseite mit Laufübersicht und Zielen: `mv3_status_draw` in `scripts/menu_v3` ([[UI, HUD & Menüs]]).
+
+
+## Zwölf Orte (seit 01.12.2026)
+- `run_progress_config`: `chests`, `ruins`, `guards` je 2, `altars` 2, `springs` 1, `shrines` 1, `camps` 2, `regions` 4 × 3, `gap` 420, `clearing` 150, Segen (`altar_seconds`, `altar_haste`, `altar_move`), `shrine_particles`.
+- `run_progress_place` mischt die Arten mit dem eigenen Zufall des Laufs und setzt je Bereich einen Ort (nach 250 Versuchen irgendwo frei). `run_progress_explore_kind`: Ruine, Altar, Quelle, Schrein und Lager werden durch Hineinstellen erkundet; `run_progress_explored` gibt die Belohnung, `run_progress_build_ruin` baut alle aus dem Baukasten und lichtet Bäume im Umkreis von 150 px.
+- Segen: `global.run_blessing_until`, gelesen in `talent_equipment_apply`. Bild der neuen Orte (immer sichtbar, Platzhalter) in `run_progress_world_draw`, Kartensymbole in `world_map_icon`. Neues Ziel „explore“.
 
 ## Abhängigkeiten
 [[Level & Welten]] (Weltverlauf des Walds) · [[Gegner & Spawns]] (Elitegruppen) · [[Ausrüstung]] (Truhen) · [[Talente]] (Punkte) · [[Elemente]] · [[UI, HUD & Menüs]] · [[Spielablauf & Zustände]]

@@ -1,6 +1,6 @@
 ---
 tags: [system, telegraph, vfx, bosse]
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 # Telegraphs & Gefahrenflächen
 
@@ -43,6 +43,10 @@ Ein gemeinsamer Renderer für alle gegnerischen Warnungen und Gefahrenflächen (
 ## Seit 29.11. (sechster Auftrag)
 - Feuerstrahl (`vfx_beam_fire_hd`, `scripts/hazard_fx`): keine Randlinien, Grundfläche öffnet sich vom Maul, gerichtetes Licht statt Scheibe.
 - Warnungen der Waldgegner (seit 30.11.): Lichtpunkte in ihrer Farbe sammeln sich im Trefferkreis (Look `flames` über `hz_look_warning`); die Wirkung ist ihr Effektbild (`plain`: keine aufsteigenden Partikel der Fläche).
+
+
+## Drache ohne Flächenzeichen (seit 01.12.2026)
+- `bv2_hazard` markiert die Geometrie des Drachen (`_g.dragon`); `hz_pre_render` zeichnet für sie keinen Wärmeschleier (`hz_pre_heat`), keine Tönung und kein Rissnetz mehr; Glut, Blasen, Felsen, Schatten und Kieselstaub bleiben. Die anderen Bosse sind unverändert.
 
 ## Abhängigkeiten
 [[Bosse]] · [[Licht, Wetter & Effekte]] · [[Klassen & Startwaffen]] · [[Level & Welten]] · [[Review-Center]] (Szenarien `tg.*`, `boss.*`) · [[Tests & QA]]

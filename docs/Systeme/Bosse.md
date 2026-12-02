@@ -1,6 +1,6 @@
 ---
 tags: [system, bosse]
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 # Bosse
 
@@ -75,6 +75,14 @@ updated: 2026-11-30
 - **Zufällige Fähigkeiten je Lauf (Übergang):** `boss_v2_init` mischt `v2_order`; freigeschaltet sind die ersten `v2_unlocked` Einträge (`boss_v2_has`). Testmodus, Review-Szenarien und die Altmodus-Suiten behalten 1..9.
 - **Geschosse:** Jedes Geschoss in `global.hostile_bullets` bekommt unter seinem Bild einen leuchtenden Hof mit Schweif und darüber einen hellen Rand (`hostile_bullet_glow`, `hostile_bullet_rim` in `scripts/boss_combat`), in der Lesbarkeitsebene.
 - **Alte Hexen gelöscht:** 112 Sprites `spr_boss_fire_*` / `spr_boss_ice_*` und der Umschalter `BV2_WITCH_ASTRAL`.
+
+
+## Drache seit 01.12.2026 (Nutzerauftrag, nur der Drache; [[Boss-Design]] B3b)
+- `dragon_encounter_begin`: `enc_extra` verlängert den aktiven Zustand über die ganze Folge (der Drache steht), `enc_sweeps` (drei Durchgänge des Strahls), Meteorregen (`count`+12, Verzögerung 0,55 s), Magmaeruption in drei Runden, Feuerwirbel mit vier langsameren Ringen, Labyrinth (`bc_rect` mit Art `dragon_wall`) statt Meteor-Schachbrett, geteilter Atem mit `enc_stream` (Pixel sprudeln aus dem Maul über `fxp_flame_line`).
+- `dragon_wave_plan`: Wellen von Void-Kugeln (16 bzw. 20 alle 0,5 s, jede dritte ein drehender Ring aus zwölf), Salven (10 alle 0,6 s), Flügelsturm (8 alle 0,7 s); `dragon_encounter_move` feuert sie und lässt den Kopf dem brennenden Strahl-Durchgang folgen.
+- `dragon_enc_hazards`: Bodeneinschlag dreimal im Abstand von 1,5 s.
+- Bilder: `hz_act_fire_sea` und `hz_fire_pillar` (`scripts/hazard_looks`) auf jeder brennenden Fläche des Drachen; Ankündigung ohne Wärmeschleier, Rissnetz und Tönung (`_g.dragon` aus `bv2_hazard`, `hz_pre_core_flames` für Magma).
+- Klänge: `dragon_roar` zu Beginn jeder Attacke, je Attacke ein eigener (`dragon_encounter_release`, `hz_look_activate` für die Wände).
 
 ## Abhängigkeiten
 [[Boss-Testmodus]] · [[Spieler & Bewegung]] · [[Licht, Wetter & Effekte]] · [[Ausrüstung]] · [[Talente]]

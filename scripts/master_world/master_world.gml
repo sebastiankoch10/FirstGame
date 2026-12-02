@@ -30,7 +30,7 @@ function master_world_ground() {
     dwp_ground_draw(); // world progression: temple floor, creeping roots (scripts/world_progression)
     // Soft canopy shadows break up the floor, tied to the actual tree positions.
     for(var i=0;i<array_length(global.master_visible_trees);i++) {
-        var tree=global.master_visible_trees[i];
+        var tree=global.master_visible_trees[i];if(!instance_exists(tree))continue; // a tree may have given way to a clearing (01.12.2026)
         master_shadow_draw(tree.x-38,tree.y+15,75*tree.image_xscale,24*tree.image_yscale,.35);
     }
 }
@@ -53,7 +53,7 @@ function master_scenery_draw() {
 function master_scenery_lights(_rect) {
     dwp_lights(_rect);
     for(var i=0;i<array_length(global.master_torches);i++) {
-        var prop=global.master_torches[i];
+        var prop=global.master_torches[i];if(!instance_exists(prop))continue; // a fire bowl of a place can be gone until the lists are rebuilt
         if(prop.master_prop==11)atmosphere_source(prop.x,prop.y-75*prop.image_yscale,175,make_color_rgb(255,174,75),.85+.07*sin(current_time/120+prop.x),_rect);
     }
 }

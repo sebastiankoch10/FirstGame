@@ -10,7 +10,7 @@
   "compression":0,
   "compressionQuality":4,
   "conversionMode":0,
-  "duration":0.31,
+  "duration":0.12,
   "exportDir":"",
   "name":"sfx_fg_ranger_arrow",
   "parent":{

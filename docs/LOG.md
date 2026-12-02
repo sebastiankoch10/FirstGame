@@ -4,6 +4,11 @@ updated: 2026-12-01
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-02 · Claude · Zweites Spielen des Nutzers, Teil 2 (K21)
+- Zwölf Orte in sieben Arten, über die Karte verteilt, Lichtungen, Segen des Altars (`run_progress`, `world_map`, `talents`); dünnerer Wald (`forest_thin` in `world_progression`); Zeichnen gegen entfernte Bäume abgesichert (`master_world`, `spell_world_v2`).
+- Drache nach den fünf Bildern (`dragon_encounter`, `hazard_looks`, `boss_hazards_v2`): Flammenmeer mit Feuersäulen, keine Flächenzeichen, lange Attacken, Void-Muster, langsamerer Feuerwirbel, Labyrinth, geteilter Atem mit Strom. 30 Klänge im 8-Bit-Stil (`Audio/Sources/compose_cues_2026_12.py`, `compose_class_dragon.py` entfernt).
+- Tests (Stufen-Runner): docs, anchors, static PASS; Regression 822, Feature 1036, Boss 199, Level 48, Klassen 151, Welt 100 PASS. Doku: Boss-Design B3b, Progression & Builds, Fähigkeiten-Abschnitt, Systemnotizen Weltkarte & Laufziele, Level & Welten, Bosse, Telegraphs, Audio; HANDOFF. Kein Push.
+
 ### 2026-12-01 · Claude · Zweites Spielen des Nutzers, Teil 1 (K13–K20)
 - Horde mit Zustrom und Ereignissen, schneller Anfang, Fundstücke (`survivor_balance`, `spell_choices_v2`, neu `run_pickups`, `ObjectRunPickup`); drei Leben (neu `run_lives`); Bossfokus, Angriffe in der Rolle, Neustart im Test (`gameplay`, `master_combat`, `boss_test_mode`).
 - Talentfenster: Werte-Spalte, Shift-Fenster mit Details, Testpunkte, Voreinstellungen, unbegrenzte Elemente im Test (`talent_v3`, `talents`, `elements`, `menu_v3`, `title_menu`); Sternenkarten-Baum und Talentbaum-Editor nach der Übergabe von Codex (neu `talent_tree_v4`, Klang `ui_place`); HUD (`hud`); Rang 6 / Haki 9 (`spell_v2`, `spell`, Katalog), Sonnenurteil, Splitterschild, Effekt je Auto-Hit; Nebel von außen (`world_progression`). Fehler behoben: doppelte Talent-ID `r_crit`.

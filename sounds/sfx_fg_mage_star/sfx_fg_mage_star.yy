@@ -10,7 +10,7 @@
   "compression":0,
   "compressionQuality":4,
   "conversionMode":0,
-  "duration":0.47,
+  "duration":0.65,
   "exportDir":"",
   "name":"sfx_fg_mage_star",
   "parent":{

@@ -71,12 +71,12 @@ Abgelesen aus den Skripten. Alle Builds sind isolierte Kopien unter `%LOCALAPPDA
 - **Starten (Nutzer):** `FirstGame.yyp` in GameMaker öffnen und F5 drücken. Keine EXE oder ZIP als Lieferung.
 - **Kompilieren:** `python tests/tools/levels/compile_check.py` (Igor, Windows VM). Ein erfolgreicher Build ist kein Gameplay-Nachweis.
 - **Native Tests:** Jede Suite baut eine eigene Kopie mit injiziertem Test-GML. Normalerweise über `tests/tools/qa.py` starten, siehe unten.
-  - `python QA/tools/run_qa_regression.py`: 820 Prüfungen aus der Codex-Zeit (Altmodus: 18 + 18 Fähigkeiten, sechs automatische Plätze)
-  - `python tests/tools/run_level_smoke.py`: Level Wald, 39 Prüfungen
-  - `python tests/tools/run_native_harness.py feature`: Talente, Auto-Hits, Ausrüstung, Menü, Weltkarte, Testhilfen und Effekte mit vier Klassen, 833 Prüfungen
+  - `python QA/tools/run_qa_regression.py`: 822 Prüfungen aus der Codex-Zeit (Altmodus: 18 + 18 Fähigkeiten, sechs automatische Plätze)
+  - `python tests/tools/run_level_smoke.py`: Level Wald, 48 Prüfungen
+  - `python tests/tools/run_native_harness.py feature`: Talente, Auto-Hits, Ausrüstung, Menü, Weltkarte, Testhilfen, Effekte, drei Leben, Horde, Fundstücke und Talentbaum-Editor mit vier Klassen, 1036 Prüfungen
   - `python tests/tools/run_native_harness.py boss`: Bossmuster, Ausweich-Orakel, Kiting und Aufholattacken, 199 Prüfungen
   - `python tests/tools/run_class_dragon_smoke.py`: Startwaffen und Kombos, 151 Prüfungen (Altmodus)
-  - `python tests/tools/run_native_harness.py world`: Weltverlauf des Walds (offene Phase, Zone ab Minute 25, Nebel, Tempelhof mit Miniboss, Endboss, Level-Ende), 93 Prüfungen
+  - `python tests/tools/run_native_harness.py world`: Weltverlauf des Walds (offene Phase, Zone ab Minute 25, Nebel, Tempelhof mit Miniboss, Endboss, Level-Ende), 100 Prüfungen
   - `python QA/tools/validate_project.py`: statische Ressourcenprüfung, 1–3 min
   - `python QA/tools/audit_visual_preservation.py`: prüft, dass keine PNG gegenüber der QA-Baseline verändert wurde
 - **Simulationen:**

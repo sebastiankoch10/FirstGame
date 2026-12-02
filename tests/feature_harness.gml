@@ -34,6 +34,7 @@ function ft_menu_tick() {
 /// next placement starts from the plain forest.
 function ft_clear_ruins() {
     with(ObjectMasterScenery)if(variable_instance_exists(id,"rp_owned"))instance_destroy();
+    if(instance_exists(ObjectMasterWorld))ObjectMasterWorld.master_cull_x=-100000; // the world renderer rebuilds its lists (torches, trees)
     if(variable_global_exists("master_collision_props")){var keep=[];for(var i=0;i<array_length(global.master_collision_props);i++)if(instance_exists(global.master_collision_props[i]))array_push(keep,global.master_collision_props[i]);global.master_collision_props=keep;scenery_grid_build();}
 }
 function ft_clear() {with(ObjectMonster)instance_destroy();with(ObjectBossMonster)instance_destroy();with(ObjectElementParticle)instance_destroy();with(ObjectChest)instance_destroy();with(ObjectMagnetOrb)instance_destroy();global.active_boss=noone;global.boss_exists=false;}
@@ -597,9 +598,15 @@ function ft_controller_tick() {
             ft_check(tt.auto_damage==45 && tt.auto_hits==1 && tt.spell_damage==25 && tt.healing==7 && tt.casts==1,"run totals split auto and spell damage, count hits, heals and triggers");
             ft_check(!run_progress_enabled(),"places and goals stay off in test builds unless a test switches them on");
             ft_clear_ruins(); // leftovers of the world map test would shift this placement
-            global.run_progress_force=true;run_progress_reset();run_progress_place();var rp=run_progress(),ok=array_length(rp.pois)==4,far=true;
+            global.run_progress_force=true;run_progress_reset();run_progress_place();var rp=run_progress(),ok=array_length(rp.pois)==12,far=true;
             for(var k=0;k<array_length(rp.pois);k++){if(point_distance(rp.pois[k].x,rp.pois[k].y,pl.x,pl.y)<run_progress_config().start_gap)far=false;for(var q=k+1;q<array_length(rp.pois);q++)if(point_distance(rp.pois[k].x,rp.pois[k].y,rp.pois[q].x,rp.pois[q].y)<run_progress_config().gap)far=false;}
-            ft_check(ok && far && array_length(rp.goals)==2,"two chests, a ruin and an elite guard lie away from the start and from each other; two goals");
+            var rp_kinds={};for(var k=0;k<array_length(rp.pois);k++)rp_kinds[$ rp.pois[k].kind]=true;
+            ft_check(ok && far && array_length(rp.goals)==2 && array_length(variable_struct_get_names(rp_kinds))==7,"twelve places of seven kinds lie all over the map, away from the start and from each other; two goals");
+            // a place is explored by standing in it: the altar blesses, the camp leaves a potion and a bomb (01.12.2026)
+            var rp_alt=undefined,rp_camp=undefined;for(var k=0;k<array_length(rp.pois);k++){if(rp.pois[k].kind=="altar")rp_alt=rp.pois[k];if(rp.pois[k].kind=="camp")rp_camp=rp.pois[k];}
+            var rp_h0=pl.weapon_haste,rp_n0=instance_number(ObjectRunPickup),rp_both=is_struct(rp_alt) && is_struct(rp_camp);if(rp_both){run_progress_explored(rp_alt);run_progress_explored(rp_camp);}apply_passives(pl);
+            ft_check(rp_both && pl.weapon_haste>rp_h0+.2 && instance_number(ObjectRunPickup)==rp_n0+2,"an altar blesses with tempo, a camp leaves a potion and a bomb");
+            global.run_blessing_until=0;with(ObjectRunPickup)instance_destroy();apply_passives(pl);
             var first=json_stringify(rp.pois),seed=rp.seed;
             ft_clear_ruins(); // the ruin of the first placement must not block the second one
             run_progress_reset();global.run_progress.seed=seed;global.run_progress.rng=seed;run_progress_place();

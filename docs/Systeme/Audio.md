@@ -19,7 +19,8 @@ Musik (ein Thema mit Variante, seit 29.11.) und Soundeffekte mit zentralem Mixer
 
 
 ## Klänge vom 01.12.2026
-- `Audio/Sources/compose_cues_2026_12.py` erzeugt deterministisch neue Klänge (WAV, Sound-Ressource, Eintrag in `Audio/manifest.json`); geladen in `fg_audio_bank` (Liste „cues of 01.12.2026“). Bisher: `ui_place` (Editor des Talentbaums, kurz, dumpf, leise).
+- `Audio/Sources/compose_cues_2026_12.py` erzeugt deterministisch 30 Klänge im 8-Bit-Stil (Rechteck, Dreieck, gehaltenes Rauschen, grobe Stufen; WAV, Sound-Ressource, Eintrag in `Audio/manifest.json`). Neue Namen lädt `fg_audio_bank` (Liste „cues of 01.12.2026“): `ui_place` (Editor, kurz, dumpf, leise), `life_lost`, `dragon_roar`, `dragon_beam`, `dragon_volley`, `dragon_wall`. Ersetzt unter gleichem Namen: alle übrigen Drachenklänge, `mage_*`, `ranger_*`, `sword_swing`, `sword_hit`, `skill_101/103/104/113/114/118`.
+- `compose.py` und `compose_spell_v2.py` überspringen diese Namen; `compose_class_dragon.py` ist entfernt (ganz ersetzt). Stimmung des Drachen nach Ridley und den Metroids aus Super Metroid, nichts übernommen; erste Fassung, Codex kann einzelne Klänge ersetzen.
 
 ## Abhängigkeiten
 [[Level & Welten]] (Musik und Ambience je Level) · [[Speichern & Einstellungen]] · [[UI, HUD & Menüs]]

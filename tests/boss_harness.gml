@@ -267,7 +267,7 @@ function bh_sequence_tick(_pl,_b,_dt) {
         if(global.bh_seq_prev=="windup" && _b.boss_state=="active")rec.activations++;
         global.bh_seq_prev=_b.boss_state;
         var done=array_length(_b.bc_seq_log)>=1 && _b.boss_state=="recovery" && !bc_owner_busy(_b);
-        if(done || global.bh_case_frame>=60*30) {
+        if(done || global.bh_case_frame>=60*75) { // 75 s: the dragon's attacks run much longer since 01.12.2026
             _b.bc_seq_force=-1;
             var ran=array_length(_b.bc_seq_log)>=1 ? _b.bc_seq_log[0].steps : [],same=array_length(ran)==array_length(rec.expect),defs=boss_v2_definition(_b.boss_id),logged=[];
             for(var i=0;i<array_length(ran) && same;i++)if(ran[i]!=rec.expect[i])same=false;

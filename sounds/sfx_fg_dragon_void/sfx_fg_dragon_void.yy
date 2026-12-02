@@ -10,7 +10,7 @@
   "compression":0,
   "compressionQuality":4,
   "conversionMode":0,
-  "duration":0.56,
+  "duration":0.3,
   "exportDir":"",
   "name":"sfx_fg_dragon_void",
   "parent":{

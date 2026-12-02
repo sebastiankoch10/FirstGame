@@ -162,7 +162,7 @@ function wp_controller_tick() {
             if(f==5){
                 wp_check(s.phase=="open" && s.cols==0,"forest starts in the open phase without a grid");
                 wp_check(global.boss_spawn_times[1]==600 && global.boss_spawn_times[3]==1200 && global.boss_spawn_times[5]==1800 && global.boss_spawn_times[4]==1500,"forest schedule: main bosses in minute 10, 20 and 30, last miniboss in minute 25");
-                wp_check(instance_number(ObjectMasterScenery)==1087,"hand-built forest scenery untouched ("+string(instance_number(ObjectMasterScenery))+")");
+                var wp_thin=variable_global_exists("forest_thinned") ? global.forest_thinned : 0;wp_check(instance_number(ObjectMasterScenery)==1087-wp_thin && wp_thin>0,"hand-built forest scenery untouched except the thinned trees ("+string(instance_number(ObjectMasterScenery))+", "+string(wp_thin)+" thinned)");
                 wp_check(dwp_owns_slot(BOSS_SLOT_FINAL) && dwp_owns_slot(BOSS_SLOT_FINAL-1) && !dwp_owns_slot(3),"the progression owns the last two slots: the miniboss of minute 25 and the final boss");
                 global.wp_p=[pl.x,pl.y];global.wp_dirs=0;
             }

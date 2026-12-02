@@ -51,7 +51,8 @@ function particle_hidden_by_scenery(_particle) {
     if(room!=Room1)return false;
     if(!variable_global_exists("master_occluders"))return false;
     for(var i=0;i<array_length(global.master_occluders);i++) {
-        var prop=global.master_occluders[i],half=prop.master_prop<4 ? 88 : (prop.master_prop==9 ? 95 : 40);
+        var prop=global.master_occluders[i];if(!instance_exists(prop))continue; // trees of a clearing can be gone until the lists are rebuilt
+        var half=prop.master_prop<4 ? 88 : (prop.master_prop==9 ? 95 : 40);
         var height=prop.master_prop<4 ? 220 : 175;
         if(abs(_particle.x-prop.x)<half*prop.image_xscale && _particle.y<prop.y-6 && _particle.y>prop.y-height*prop.image_yscale)return true;
     }

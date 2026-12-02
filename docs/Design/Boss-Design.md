@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, bosse]
-updated: 2026-11-30
+updated: 2026-12-01
 status: verbindlich (Fachgebiet Hauptbosse); bis 24.11. unter DESIGN/BOSS_DESIGN.md
 ---
 # Boss-Design: Bosskampf-Philosophie und Umsetzungsstand
@@ -123,6 +123,17 @@ Befund aus dem ersten Spieltest: Warnung und schädliche Phase waren kaum zu unt
 - **Blick:** Der Drache dreht sich in jedem Zustand zum Spieler, den keine Attacke festhält. Eine Attacke sperrt Seite und Ziel nur von ihrem Ausholen bis zum Ende ihrer Wirkzeit; bricht ein Platzwechsel sie ab, endet ihr Zustand mit ihren Gefahren.
 - **Hals:** ausgefahren nur bei Strahl, Schwenk, Bogen und Biss. Im Stand, in Bewegung und beim Drehen bleibt er in der Ruhepose.
 - **Lücken:** Der Körper behält den Halsansatz als runden Hügel statt einer geraden Schnittkante; verstreute Einzelpixel sind entfernt. Das Modell selbst ist unverändert.
+
+### B3b – Drache: Meer aus Flammen und lange Attacken (Nutzerauftrag 01.12.2026 nach dem eigenen Spielen; nur der Drache)
+Die anderen Bosse bleiben ausdrücklich unverändert (Nutzer). Für den Drachen gilt ab jetzt:
+- **Das Meer aus Flammen ist das Design der Attacke, nicht ihre Ankündigung** (Nutzer). Jede brennende Fläche ist flächendeckend: dichter Flammenteppich in zwei Lagen und Feuersäulen, die an wechselnden Stellen hochschießen, mit drei Ringen sich gegenläufig drehender Pixel (`hz_act_fire_sea`, `hz_fire_pillar`).
+- **Angekündigt wird nur durch die Animation** (Glut, Funken, Blasen, Felsen und Schatten, das Sammeln am Maul). Keine eingefärbte Fläche, kein Wärmeschleier und kein Rissnetz über den Flächen des Drachen (Bild 3: „diese Gefahrenmarkierung komplett raus“). Ersetzt für den Drachen den „dünnen Wärmeschleier“ in B3.
+- **Lange Attacken** („so 10 Sekunden … oder 15, 20“): Der Drache bleibt stehen, solange seine Attacke läuft. Void-Kugeln etwa 8–10 s in Mustern (gezielte Fächer, jede dritte Welle ein drehender Ring mit weiten Lücken), Salven und Flügelsturm einige Sekunden, Feuerstrahl in drei Durchgängen hin und her, Meteorregen etwa 8 s, Bodeneinschlag dreimal, Magmaeruption in drei Runden. Ersetzt für den Drachen die „kurzen Kombinationen“ aus F/G; zwischen zwei Fähigkeiten bleibt die Ruhe.
+- **Feuerwirbel (Bild 1, „einen Ticken zu schnell … breiter, weiter, eine reelle Chance zum Ausweichen“):** vier Ringe von 900 px statt drei von 820 px, je 4,2 s statt 2,6 s, Band 56 statt 40 px, Öffnung 70° statt 50°.
+- **Labyrinth (Bild 4, ersetzt das Meteor-Schachbrett ab Phase 2):** vier Wellen von Flammenwänden über das Bild um den Spieler, abwechselnd quer und längs; eine breite Wand (150 px), dann zwei schmale (64 px), Gänge von 130 px, die von Welle zu Welle wandern; jede Welle brennt 1,8 s, die nächste folgt 2,4 s später.
+- **Geteilter Atem (Bild 5):** Nach dem Fächer bleibt der Drache stehen, Glut sammelt sich in den kommenden Kegeln (Ankündigung), dann strömen drei riesige Kegel 2 s lang aus dem Maul (Pixel sprudeln mit), nach einer zweiten Ankündigung die zwei Kegel dazwischen. Vorher teilte er sich nach 0,5 und 1,6 s ohne erkennbare Ankündigung.
+- **Klänge:** jede Attacke ein eigener 8-Bit-Klang, zu Beginn jeder Attacke ein Schrei (Stimmung Ridley, Metroids aus Super Metroid; nichts übernommen) – [[Fähigkeiten, VFX & Audio]].
+- Werte und Bilder sind erste Fassungen des Agenten; Schaden je Treffer unverändert, neu ist nur die Zahl der Treffer über die längeren Attacken.
 
 ## C – Extrem weit reichende Strahlen
 

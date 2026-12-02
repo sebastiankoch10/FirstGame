@@ -260,7 +260,7 @@ Vorgaben in [[Kampf & Begegnungen]] (Horde, Zielwahl, Nebel), [[Progression & Bu
 | K18 | HUD: Zeit unten, Bossleiste oben, Auto-Hit-Leiste doppelt so breit | **TESTED** 01.12. (Feature-Suite, Geometrie) |
 | K19 | Fähigkeiten: großer Sprung auf Rang 6, Haki auf Rang 9; Sonnenurteil als Wirbel, Splitterschild als Barriere; eigener Effekt je Auto-Hit | **TESTED** 01.12. (Suiten); Optik und Werte erste Fassung des Agenten |
 | K20 | Waldwandel: Nebel von außen Schicht für Schicht, Bäume schneller | **TESTED** 01.12. (Suite `world`); Spielgefühl nicht gesichtet |
-| K21 | Karte erkunden (Orte mit Belohnung, Vegetation), Drache nach den fünf Bildern, 8-Bit-Klänge für Drache und Spielerangriffe | **OFFEN** (folgt im selben Auftrag) |
+| K21 | Karte erkunden (Orte mit Belohnung, Vegetation), Drache nach den fünf Bildern, 8-Bit-Klänge für Drache und Spielerangriffe | **TESTED** 02.12. (Suiten `feature`, `boss`, `world`; Aufnahmen von Labyrinth und Void-Mustern gesichtet). Erste Fassung des Agenten: Bilder der Orte, Werte des Drachen und Klänge nicht abgenommen |
 
 ### Offene Fragen
 

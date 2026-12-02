@@ -10,7 +10,7 @@
   "compression":0,
   "compressionQuality":4,
   "conversionMode":0,
-  "duration":0.635,
+  "duration":1.1,
   "exportDir":"",
   "name":"sfx_fg_skill_118",
   "parent":{

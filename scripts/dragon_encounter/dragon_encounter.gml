@@ -24,6 +24,7 @@ function dragon_encounter_begin(_b,_kind) {
     var pl=ObjectPlayer,c=dragon_encounter_config(_kind,_b.boss_phase);
     if(_b.v2_enabled){c=variable_clone(c);c.warning=max(_kind=="stomp" ? .85 : .55,c.warning/_b.v2_scaling.speed);c.damage*=_b.v2_scaling.damage;var def=boss_v2_definition(_b.boss_id);for(var ai=0;ai<9;ai++)if(def.abilities[ai].key==_kind)boss_v2_note(_b,ai+1);}
     _b.dragon_facing=pl.x<_b.x ? -1 : 1;_b.image_xscale=_b.dragon_facing;_b.dragon_pose_locked=false;_b.boss_cast=_kind;
+    fg_sfx("dragon_roar"); // every attack begins with the dragon's screech (8-bit cues, 01.12.2026)
     _b.dragon_angle=point_direction(_b.x,_b.y-180,pl.x,pl.y-10);_b.dragon_locked_pose=dragon_fire_pose(_b);_b.dragon_pose_locked=_kind=="beam";
     var mouth=dragon_mouth(_b,true);_b.dragon_angle=point_direction(mouth.x,mouth.y,pl.x,pl.y-10);_b.dragon_base_angle=_b.dragon_angle;
     _b.dragon_origin_x=mouth.x;_b.dragon_origin_y=mouth.y;_b.dragon_beam_length=1200;
@@ -32,22 +33,28 @@ function dragon_encounter_begin(_b,_kind) {
     var origin=(_kind=="slam" || _kind=="vortex") ? {x:_b.x,y:_b.y-10} : mouth;
     _b.enc_geometry=telegraph_make(c.shape,origin.x,origin.y,_kind=="beam" ? _b.dragon_beam_length : c.radius,c.warning,_b.dragon_angle,c.span,c.width);
     _b.enc_cfg=c;_b.enc_hits=0;_b.enc_waves=0;_b.dragon_next_hit=0;_b.enc_zones=[];_b.dragon_magma=[];_b.enc_lanes=[];_b.enc_combo=undefined;_b.enc_combo_fired=false;
+    // longer attacks (user 01.12.2026: "so 10 Sekunden mit beschaeftigt sein oder 15, 20"): enc_extra lengthens the active
+    // state over the whole sequence, so the dragon stands while its fire streams; enc_sweeps are the passes of the beam
+    _b.enc_extra=0;_b.enc_sweeps=[];
     // volley lanes: one telegraph per parallel bullet of the first wave, same offsets as dragon_encounter_bullets (WYSIWYG;
     // before 27.11. always 3 lanes, so with 4+ bullets from minute 15 the bullets flew beside the announced lanes)
     if(_kind=="volley"){var lanes=3+_b.v2_scaling.projectiles;for(var lane=0;lane<lanes;lane++){var lo=(lane-(lanes-1)*.5)*46;array_push(_b.enc_lanes,telegraph_make("line",origin.x+lengthdir_x(lo,_b.dragon_angle+90),origin.y+lengthdir_y(lo,_b.dragon_angle+90),880,c.warning,_b.dragon_angle,0,26));}}
     if(_kind=="vortex" && _b.boss_phase==4)_b.enc_combo=telegraph_make("sector",mouth.x,mouth.y,780,c.warning,_b.dragon_angle,65);
     _b.dragon_target_x=pl.x;_b.dragon_target_y=pl.y-10;
     if(_kind=="meteor" || _kind=="stomp") {
-        var count=_kind=="meteor" ? (_b.boss_phase>=3 ? 6 : 4) : 3;
-        for(var i=0;i<count;i++) {
-            var angle=30+i*137.5,dist=i==0 ? 0 : (_kind=="stomp" ? 350 : 180+40*(i mod 2));
+        // magma: three rounds of eruptions around the player, 1.4 s apart; meteors: a rain over about eight seconds
+        // that keeps falling around the place the player stood (01.12.2026, longer attacks)
+        var rounds=_kind=="stomp" ? 3 : 1,count=_kind=="meteor" ? (_b.boss_phase>=3 ? 6 : 4)+12 : 3;
+        for(var rd=0;rd<rounds;rd++)for(var i=0;i<count;i++) {
+            var angle=30+i*137.5+rd*61,dist=i==0 ? 0 : (_kind=="stomp" ? 350 : (i<6 ? 180+40*(i mod 2) : 160+260*frac(i*.618)));
             var xx=clamp(pl.x+lengthdir_x(dist,angle),c.radius+20,room_width-c.radius-20),yy=clamp(pl.y-10+lengthdir_y(dist,angle),c.radius+20,room_height-c.radius-20),valid=true;
-            if(_kind=="stomp")for(var j=0;j<array_length(_b.enc_zones);j++)if(point_distance(xx,yy,_b.enc_zones[j].x,_b.enc_zones[j].y)<c.radius*2+24)valid=false;
+            if(_kind=="stomp")for(var j=0;j<array_length(_b.enc_zones);j++)if(_b.enc_zones[j].warning==c.warning+rd*1.4 && point_distance(xx,yy,_b.enc_zones[j].x,_b.enc_zones[j].y)<c.radius*2+24)valid=false;
             if(!valid)continue;
-            var delay=_kind=="meteor" ? i*.22 : 0,g=telegraph_make("circle",xx,yy,c.radius,c.warning+delay);
+            var delay=_kind=="meteor" ? (i<6 ? i*.22 : 1.3+(i-6)*.55) : rd*1.4,g=telegraph_make("circle",xx,yy,c.radius,c.warning+delay);
             var z={x:xx,y:yy,age:0,warning:g.duration,g:g,hit:false,erupted:false};array_push(_b.enc_zones,z);
         }
         if(_kind=="stomp")_b.dragon_magma=_b.enc_zones;
+        _b.enc_extra=_kind=="stomp" ? 2.8 : 1.3+(count-7)*.55;
     }
     _b.enc_sweep=undefined;
     // Boss design philosophy (docs/Design/Boss-Design.md): same nine abilities, more complex choreography in later phases.
@@ -56,44 +63,65 @@ function dragon_encounter_begin(_b,_kind) {
         if(_kind=="beam") {
             // Very long sweeping fire beam: the swept fan is announced, the hit line turns at a readable speed.
             var span=phase>=2 ? 84 : 64,dir=(_b.v2_cycle mod 2==0) ? 1 : -1,from=_b.dragon_angle-dir*span*.5,to=_b.dragon_angle+dir*span*.5;
-            c.active+=.7;_b.enc_sweep=bc_sweep(_b,"dragon_beam",mouth.x,mouth.y,from,to,48,c.warning,c.active,c.damage,"high");
-            // The beam leaves the mouth, not a world point: the head turns with the sweep, so the origin travels with it.
-            if(DRAGON_PARTS_ENABLED && variable_instance_exists(_b,"dp"))bv2_anchor(_b.enc_sweep,_b,"dragon_mouth");else bv2_anchor(_b.enc_sweep,_b);
+            c.active+=.7;
+            // three passes, back and forth (01.12.2026, longer attacks): each pass is its own sweep on the dragon's clock
+            for(var pass=0;pass<3;pass++){var pf=(pass mod 2)==0 ? from : to,pt=(pass mod 2)==0 ? to : from,sw=bc_sweep(_b,"dragon_beam",mouth.x,mouth.y,pf,pt,48,c.warning+pass*(c.active+.5),c.active,c.damage,"high");
+                // The beam leaves the mouth, not a world point: the head turns with the sweep, so the origin travels with it.
+                if(DRAGON_PARTS_ENABLED && variable_instance_exists(_b,"dp"))bv2_anchor(sw,_b,"dragon_mouth");else bv2_anchor(sw,_b);
+                array_push(_b.enc_sweeps,sw);}
+            _b.enc_sweep=_b.enc_sweeps[0];_b.enc_extra=2*(c.active+.5);
             _b.dragon_angle=from; // dragon_beam_length stays the visible length (lights/art); the hitbox is the 2600 px hazard
             if(bc_complex(_b,3))for(var k=0;k<4;k++){var a=k*90+45;bv2_zone(_b,"dragon_meteor",bc_clamp_x(pl.x+lengthdir_x(150,a)),bc_clamp_y(pl.y-10+lengthdir_y(110,a)),75,c.warning+c.active*.6,.35,c.damage,"all");}
         }
         if(_kind=="arc" && bc_complex(_b,3)) {
-            // Alternating long fire cones: three cones first, then the gaps between them (reaches far kiters, 900 px).
-            var base=_b.dragon_angle;
-            for(var k=-1;k<=1;k++)bv2_sector(_b,"dragon_cone",mouth.x,mouth.y,900,base+k*70,34,c.warning+.5,.45,c.damage,"ground");
-            for(var k=-1;k<=1;k+=2)bv2_sector(_b,"dragon_cone",mouth.x,mouth.y,900,base+k*35,34,c.warning+1.6,.45,c.damage,"ground"); // ground: also jumpable
+            // Split breath (user 01.12.2026, picture 5: "es splittet sich random, dann steht man halt drin oder nicht"):
+            // after the fan the dragon stays where it is, embers gather in the coming cones (its announcement) and then
+            // three giant cones stream for 2 s; a second announcement, then the two cones between them stream 2 s.
+            var base=_b.dragon_angle,t1=c.warning+c.active+1.3,t2=t1+2+1.2;
+            for(var k=-1;k<=1;k++)bv2_sector(_b,"dragon_cone",mouth.x,mouth.y,900,base+k*70,34,t1,2,c.damage,"ground");
+            for(var k=-1;k<=1;k+=2)bv2_sector(_b,"dragon_cone",mouth.x,mouth.y,900,base+k*35,34,t2,2,c.damage,"ground"); // ground: also jumpable
+            _b.enc_stream=[{t:t1,angles:[base-70,base,base+70]},{t:t2,angles:[base-35,base+35]}];
+            _b.enc_extra=t2+2-c.warning-c.active;
         }
         if(_kind=="stomp" && bc_complex(_b,2)) {
-            // Meteor board (order 28.11.): meteors fall diagonally onto one colour of the board, the impact hits hard,
-            // then those cells burn (weaker ticks). The other colour follows when the fire is out, so a safe cell always
-            // exists: first the cells that are not struck, then the ones that have burnt down.
+            // Flame labyrinth (user 01.12.2026, picture 4, replaces the meteor board: "flaechendeckend ... die Abstaende ein
+            // bisschen breiter, die Flammen auch breiter, wie ein Labyrinth ... mal ein ganz breites und dann wieder 2
+            // kurze"): four waves of flame walls across the view around the player, across and along in turn; one wide
+            // wall (150 px) and then two narrow ones (64 px), corridors of 130 px between them that move from wave to
+            // wave. Every wave burns 1.8 s, the next is announced while it still burns.
             _b.enc_zones=[];_b.dragon_magma=[];
-            var pp=bc_field_parity(cfgc.cell),bcfg=bc_board_config();
-            for(var half=0;half<2;half++) {
-                var hit=bc_field_checker(_b,"dragon_meteor_cell",cfgc.cell,half==0 ? pp : 1-pp,c.warning+.6+half*bcfg.second_delay,bcfg.impact_active,c.damage,"all");
-                bc_linger(_b,hit,"dragon_burn_cell",bcfg.burn_time,c.damage*bcfg.burn_share);
+            var lx=pl.x,ly=pl.y-10,lw=1250,lh=800;
+            for(var w=0;w<4;w++) {
+                var across=(w mod 2)==0,span=across ? lh : lw,len=across ? lw : lh,pos=-span*.5-(vfx_hash(w,_b.v2_cycle+7)*.5+.5)*120,pat=w,warn=c.warning+.4+w*2.4;
+                while(pos<span*.5) {
+                    var ww=(pat mod 3)==0 ? 150 : 64,mid=pos+ww*.5;
+                    if(across)bc_rect(_b,"dragon_wall",lx-len*.5,ly+mid,len,ww,0,warn,1.8,c.damage*.6,"ground");
+                    else bc_rect(_b,"dragon_wall",lx+mid,ly-len*.5,len,ww,270,warn,1.8,c.damage*.6,"ground");
+                    pos+=ww+130;pat++;
+                }
             }
+            _b.enc_extra=.4+3*2.4+1.8-c.active;
         }
         if(_kind=="vortex" && bc_complex(_b,2)) {
             // Fire rings contract from outside toward the dragon (they drive kiters inward): walk through the opening,
             // jump over a band (ground) or dodge through it. Three waves 0.6 s apart, openings at different angles.
-            bc_closing_waves(_b,"dragon_fire_ring",_b.x,_b.y-10,3,820,150,40,.6,c.warning,2.6,c.damage*.8,50,point_direction(_b.x,_b.y,pl.x,pl.y)+180);
+            // slower and wider since 01.12.2026 (user, picture 1: "einen Ticken zu schnell ... breiter, weiter, aber man muss
+            // eine reelle Chance haben auszuweichen"): four rings from 900 px, 4.2 s each, 56 px band, 70 degree opening
+            bc_closing_waves(_b,"dragon_fire_ring",_b.x,_b.y-10,4,900,150,56,1.1,c.warning,4.2,c.damage*.8,70,point_direction(_b.x,_b.y,pl.x,pl.y)+180);
+            _b.enc_extra=3*1.1+4.2-c.active;
         }
         if(_kind=="meteor" && phase>=2) {
-            // Consecutive explosions marching from the dragon through the player's position (reaches far kiters).
-            _b.enc_zones=[];
+            // Consecutive explosions marching from the dragon through the player's position (reaches far kiters); the
+            // meteor rain keeps falling (01.12.2026, longer attacks)
             var a=point_direction(_b.x,_b.y-10,pl.x,pl.y-10);
             bc_line_burst(_b,"dragon_meteor",_b.x+lengthdir_x(140,a),_b.y-10+lengthdir_y(140,a),a,92,12,72,c.warning,.13,.35,c.damage,"all");
             if(phase>=3)bc_in_out(_b,"dragon_meteor_ring",pl.x,pl.y-10,125,300,c.warning+1.2,1.15,.35,c.damage,false,"all");
         }
     }
+    if(_kind=="void" || _kind=="volley" || _kind=="wind"){var wv=dragon_wave_plan(_b,_kind);_b.enc_extra=wv.count*wv.gap+.3-c.active;}
+    if(_kind=="slam")_b.enc_extra=2*1.5;
     dragon_enc_hazards(_b,_kind,c); // the hit geometry runs as shared bv2 hazards (merged 27.11.)
-    boss_encounter_state(_b,"windup",c.warning);_b.v2_warning=c.warning;_b.v2_active=c.active;_b.v2_attack_age=0;
+    boss_encounter_state(_b,"windup",c.warning);_b.v2_warning=c.warning;_b.v2_active=c.active+max(0,_b.enc_extra);_b.v2_attack_age=0;
 }
 /// Hit geometry of the running attack as shared bv2 hazards (boss paths merged 27.11.): the same shape, warning, active
 /// time, height, damage and hit cadence (.35 s) as the dragon's former own hit test. Tagged enc, so a
@@ -104,15 +132,26 @@ function dragon_enc_hazards(_b,_kind,_c) {
         case "arc":h=bv2_sector(_b,"dragon_arc",g.x,g.y,g.radius,g.angle,g.span,_c.warning,_c.active,_c.damage,_c.height);break;
         case "beam":if(!(variable_instance_exists(_b,"enc_sweep") && is_struct(_b.enc_sweep)))h=bv2_hazard(_b,"dragon_beam_line",telegraph_make("line",g.x,g.y,g.radius,_c.warning,g.angle,0,g.width),_c.active,_c.damage,_c.height,false,undefined);break;
         case "slam":case "vortex":{
-            var o={x:g.x,y:g.y},r0=dragon_ring_geometry(_kind,o,0,_c.active);r0.duration=_c.warning;r0.elapsed=0;
-            h=bv2_hazard(_b,"dragon_"+_kind,r0,_c.active,_c.damage,_c.height,false,undefined);
-            if(is_struct(h) && !h.expired){h.ring_fn=_kind;h.ring_origin=o;h.ring_max=_kind=="slam" ? 320 : 310;h.warn_g=telegraph_make(g.shape,g.x,g.y,g.radius,_c.warning,g.angle,g.span,g.width);if(_kind=="slam"){h.core_r=80;h.core_t=.12;}}
+            // the slam strikes three times, 1.5 s apart (01.12.2026, longer attacks)
+            for(var rep=0;rep<(_kind=="slam" ? 3 : 1);rep++) {
+                var o={x:g.x,y:g.y},r0=dragon_ring_geometry(_kind,o,0,_c.active);r0.duration=_c.warning+rep*1.5;r0.elapsed=0;
+                var hr=bv2_hazard(_b,"dragon_"+_kind,r0,_c.active,_c.damage,_c.height,false,undefined);
+                if(is_struct(hr) && !hr.expired){hr.ring_fn=_kind;hr.ring_origin=o;hr.ring_max=_kind=="slam" ? 320 : 310;hr.warn_g=telegraph_make(g.shape,g.x,g.y,g.radius,_c.warning+rep*1.5,g.angle,g.span,g.width);if(_kind=="slam"){hr.core_r=80;hr.core_t=.12;}bv2_cadence(hr,.35,false);hr.enc=true;hr.col=col;}
+            }
         }break;
         case "meteor":case "stomp":
             for(var i=0;i<array_length(_b.enc_zones);i++){var z=_b.enc_zones[i],zh=bv2_zone(_b,_kind=="meteor" ? "dragon_meteor" : "dragon_magma",z.x,z.y,_c.radius,z.warning,.55,_c.damage,_c.height);if(is_struct(zh)){zh.enc=true;zh.col=col;z.h=zh;}}
             break;
     }
     if(is_struct(h)){bv2_cadence(h,.35,false);h.enc=true;h.col=col;}
+}
+/// Waves of the shooting attacks (user 01.12.2026: "wenn der diese Void Orbs verschiesst, dann soll man da wirklich erstmal
+/// den ausweichen muessen, weil der das die ganze Zeit schiesst, und vielleicht auch Muster"): void orbs about ten seconds
+/// in patterns (aimed fans, every third wave a turning ring with wide gaps), salvos and wind gusts several seconds.
+function dragon_wave_plan(_b,_kind) {
+    if(_kind=="void")return {count:_b.boss_phase>=3 ? 20 : 16,gap:.5};
+    if(_kind=="volley")return {count:10,gap:.6};
+    return {count:8,gap:.7};
 }
 function dragon_hazard_color(_kind) {return (_kind=="void" || _kind=="volley") ? make_color_rgb(181,104,251) : (_kind=="wind" ? make_color_rgb(130,225,211) : ((_kind=="tail" || _kind=="bite") ? make_color_rgb(236,214,170) : make_color_rgb(255,115,58)));}
 function dragon_encounter_bullets(_b,_count,_spacing,_speed,_damage,_parallel=false) {
@@ -147,12 +186,13 @@ function dragon_encounter_break(_b) {
 function dragon_encounter_windup(_b) {_b.enc_geometry.elapsed=_b.v2_state_age;}
 /// Ignition of an attack: sound and light.
 function dragon_encounter_release(_b) {
-    fg_sfx(_b.boss_cast=="beam" || _b.boss_cast=="arc" ? "dragon_fire" : "dragon_charge");
+    // every attack its own sound (user 01.12.2026); impacts, walls and rings add theirs when they ignite (hazard_looks)
+    var k=_b.boss_cast;fg_sfx(k=="beam" ? "dragon_beam" : (k=="arc" ? "dragon_fire" : (k=="volley" ? "dragon_volley" : (k=="wind" ? "dragon_wind" : (k=="vortex" ? "dragon_vortex" : "dragon_charge")))));
     if(_b.boss_cast=="beam" || _b.boss_cast=="arc"){var fm=dragon_mouth(_b,true);light_flash(fm.x,fm.y,240,make_color_rgb(255,146,66),.7,.3,.03);} // breath ignites (softer since 27.11.: it washed out the screen)
     else light_pulse(_b.enc_geometry.x,_b.enc_geometry.y,280,make_color_rgb(255,146,66),1,.3);
 }
 /// End of the active time: the attack's own zones go.
-function dragon_encounter_finish(_b) {_b.enc_zones=[];_b.dragon_magma=[];}
+function dragon_encounter_finish(_b) {_b.enc_zones=[];_b.dragon_magma=[];_b.enc_stream=undefined;}
 /// Per frame: the logic of the running attack (combo, sweep aim, bullet waves) and the walk between the attacks.
 function dragon_encounter_move(_b,_dt) {
     if(_b.boss_state=="windup" || _b.boss_state=="active") {
@@ -165,9 +205,26 @@ function dragon_encounter_move(_b,_dt) {
             }
             var swept=variable_instance_exists(_b,"enc_sweep") && is_struct(_b.enc_sweep);
             if(kind=="beam" && swept)_b.dragon_angle=_b.enc_sweep.g.angle; // the bv2 hazard owns the hitbox
-            if((kind=="void" || kind=="volley" || kind=="wind") && age>=_b.enc_waves*.48 && _b.enc_waves<(_b.boss_phase>=4 ? 3 : 2)) {
-                var count=(kind=="volley" ? (_b.enc_waves==0 ? 3 : 5) : 3)+_b.v2_scaling.projectiles;
-                dragon_encounter_bullets(_b,count,kind=="void" ? 18 : 13,kind=="wind" ? 170 : 220,c.damage,kind=="volley" && _b.enc_waves==0);_b.enc_waves++;
+            if(kind=="void" || kind=="volley" || kind=="wind") {
+                var wp=dragon_wave_plan(_b,kind);
+                if(age>=_b.enc_waves*wp.gap && _b.enc_waves<wp.count) {
+                    if(kind=="void" && (_b.enc_waves mod 3)==2) {
+                        // a turning ring of twelve orbs, 30 degrees apart (gaps of about 150 px at 300 px distance)
+                        var keep=g.angle;g.angle=keep+_b.enc_waves*13;dragon_encounter_bullets(_b,12,30,150,c.damage);g.angle=keep;
+                    } else {
+                        var count=(kind=="volley" ? ((_b.enc_waves mod 2)==0 ? 3 : 5) : 3)+_b.v2_scaling.projectiles;
+                        if(kind=="void" && instance_exists(ObjectPlayer))g.angle=point_direction(g.x,g.y,ObjectPlayer.x,ObjectPlayer.y-10); // aimed fans follow the player
+                        dragon_encounter_bullets(_b,count,kind=="void" ? 18 : 13,kind=="wind" ? 170 : 220,c.damage,kind=="volley" && (_b.enc_waves mod 2)==0);
+                    }
+                    _b.enc_waves++;
+                }
+            }
+            // the beam: the head follows the pass that is burning now
+            if(kind=="beam" && variable_instance_exists(_b,"enc_sweeps"))for(var si=0;si<array_length(_b.enc_sweeps);si++){var sw=_b.enc_sweeps[si];if(is_struct(sw) && !sw.expired && sw.age>=sw.warning && sw.age<=sw.warning+sw.active)_b.enc_sweep=sw;}
+            // the split breath streams out of the mouth while its cones burn (picture 5: "aus dem Drachen raussprudeln")
+            if(kind=="arc" && variable_instance_exists(_b,"enc_stream") && is_array(_b.enc_stream)) {
+                var mo=dragon_mouth(_b,false),since=_b.v2_state_age+c.warning;
+                for(var si=0;si<array_length(_b.enc_stream);si++){var st=_b.enc_stream[si];if(since>=st.t && since<st.t+2)for(var ai=0;ai<array_length(st.angles);ai++)fxp_flame_line(mo.x,mo.y,st.angles[ai],520,60,1.4,FXP_TOP);}
             }
         }
     }
