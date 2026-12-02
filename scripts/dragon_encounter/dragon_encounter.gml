@@ -84,23 +84,16 @@ function dragon_encounter_begin(_b,_kind) {
             _b.enc_extra=t2+2-c.warning-c.active;
         }
         if(_kind=="stomp" && bc_complex(_b,2)) {
-            // Flame labyrinth (user 01.12.2026, picture 4, replaces the meteor board: "flaechendeckend ... die Abstaende ein
-            // bisschen breiter, die Flammen auch breiter, wie ein Labyrinth ... mal ein ganz breites und dann wieder 2
-            // kurze"): four waves of flame walls across the view around the player, across and along in turn; one wide
-            // wall (150 px) and then two narrow ones (64 px), corridors of 130 px between them that move from wave to
-            // wave. Every wave burns 1.8 s, the next is announced while it still burns.
+            // Meteor board (order 28.11., back since 02.12.2026: the user wanted it unchanged, only with the new effects;
+            // the flame labyrinth of 01.12. was meant for the closing fire rings): meteors fall diagonally onto one colour
+            // of the board, the impact hits hard, then those cells burn (weaker ticks). The other colour follows when the
+            // fire is out, so a safe cell always exists. Pictures: trails of the meteors, embers over the burning cells.
             _b.enc_zones=[];_b.dragon_magma=[];
-            var lx=pl.x,ly=pl.y-10,lw=1250,lh=800;
-            for(var w=0;w<4;w++) {
-                var across=(w mod 2)==0,span=across ? lh : lw,len=across ? lw : lh,pos=-span*.5-(vfx_hash(w,_b.v2_cycle+7)*.5+.5)*120,pat=w,warn=c.warning+.4+w*2.4;
-                while(pos<span*.5) {
-                    var ww=(pat mod 3)==0 ? 150 : 64,mid=pos+ww*.5;
-                    if(across)bc_rect(_b,"dragon_wall",lx-len*.5,ly+mid,len,ww,0,warn,1.8,c.damage*.6,"ground");
-                    else bc_rect(_b,"dragon_wall",lx+mid,ly-len*.5,len,ww,270,warn,1.8,c.damage*.6,"ground");
-                    pos+=ww+130;pat++;
-                }
+            var pp=bc_field_parity(cfgc.cell),bcfg=bc_board_config();
+            for(var half=0;half<2;half++) {
+                var hit=bc_field_checker(_b,"dragon_meteor_cell",cfgc.cell,half==0 ? pp : 1-pp,c.warning+.6+half*bcfg.second_delay,bcfg.impact_active,c.damage,"all");
+                bc_linger(_b,hit,"dragon_burn_cell",bcfg.burn_time,c.damage*bcfg.burn_share);
             }
-            _b.enc_extra=.4+3*2.4+1.8-c.active;
         }
         if(_kind=="vortex" && !bc_complex(_b,2)) {
             // Fire whirl, phase 1 (user 02.12.2026: "eine Attacke, wo die ganze Zeit Tornados rumfliegen"): three fire
@@ -116,11 +109,16 @@ function dragon_encounter_begin(_b,_kind) {
         }
         if(_kind=="vortex" && bc_complex(_b,2)) {
             // Fire rings contract from outside toward the dragon (they drive kiters inward): walk through the opening,
-            // jump over a band (ground) or dodge through it. Three waves 0.6 s apart, openings at different angles.
-            // slower and wider since 01.12.2026 (user, picture 1: "einen Ticken zu schnell ... breiter, weiter, aber man muss
-            // eine reelle Chance haben auszuweichen"): four rings from 900 px, 4.2 s each, 56 px band, 70 degree opening
-            bc_closing_waves(_b,"dragon_fire_ring",_b.x,_b.y-10,4,900,150,56,1.1,c.warning,4.2,c.damage*.8,70,point_direction(_b.x,_b.y,pl.x,pl.y)+180);
-            _b.enc_extra=3*1.1+4.2-c.active;
+            // jump over a narrow band (ground) or dodge through it. Slower and wider since 01.12.2026 (user, picture 1:
+            // "einen Ticken zu schnell ... breiter, weiter, aber man muss eine reelle Chance haben auszuweichen"): from
+            // 900 px, 4.2 s each, 70 degree opening.
+            // circular labyrinth (user 02.12.2026, picture 4 of 01.12.: "ein ganz breites und dann wieder 2 kurze", wider
+            // gaps): six rings, one wide band and then two narrow ones, 1.5 s apart (about 270 px), each with its own
+            // 70 degree opening, so the way out winds from ring to ring
+            var bands=[110,46,46,110,46,46],ga=point_direction(_b.x,_b.y,pl.x,pl.y)+180;
+            for(var ri=0;ri<6;ri++){var rh=bc_closing_ring(_b,"dragon_fire_ring",_b.x,_b.y-10,900,150,bands[ri],c.warning+ri*1.5,4.2,c.damage*.8);
+                if(is_struct(rh)){rh.hit_once=true;rh.interval=99;rh.gap_width=70;rh.gap_angle=ga+ri*137;rh.rotate_speed=0;}}
+            _b.enc_extra=5*1.5+4.2-c.active;
         }
         if(_kind=="meteor" && phase>=2) {
             // Consecutive explosions marching from the dragon through the player's position (reaches far kiters); the

@@ -204,7 +204,8 @@ function sc_dragon_tick(_f) {
 // its end, every fourth frame (15 pictures per second), the figure standing still beside the dragon, unhurt.
 function sc_film_plan() {
     // [label, ability 1-9, phase, seconds from the start of the attack]
-    static p=[["3 Magmaeruption",3,1,5],["5 Bodeneinschlag",5,1,5.6],["2 Feuerbogen",2,1,3],["2 Geteilter Atem ab Phase 3",2,3,8],["8 Feuertornados",8,1,10]];
+    static p=[["3 Schachbrett ab Phase 2",3,2,4.6],["8 Feuerringe ab Phase 2",8,2,13],["5 Bodeneinschlag",5,1,5.6],["6 Fluegelsturm",6,1,7],["7 Void-Kugeln",7,1,9],["4 Meteoritenregen",4,1,9]];
+    // earlier set (02.12.2026): magma eruption 3/1/5, arc 2/1/3, split breath 2/3/8, fire tornados 8/1/10
     return p;
 }
 function sc_film_tick(_f) {

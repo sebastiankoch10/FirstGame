@@ -370,7 +370,7 @@ function boss_hazards_draw() {
             if(b.bv2_kind=="twins_fire" || b.bv2_kind=="twins_ice")vfx_element_orb(b.x,b.y,30,angle,b.bv2_kind=="twins_ice" ? 2 : 1); // pixel orb instead of the scaled painted sprite
             else bv2_fx(b.bv2_kind,.2+frac(b.age)*.25,b.x,b.y,30,angle);
         }
-        else if(variable_struct_exists(b,"dragon_void"))dragon_fx_sprite(b.wind ? 3 : (b.volley ? 7 : 4),.125+frac(b.age)*.25,b.x,b.y,b.wind ? 42 : 24,point_direction(0,0,b.vx,b.vy));
+        else if(variable_struct_exists(b,"dragon_void")){hzd_bullet_fx(b);dragon_fx_sprite(b.wind ? 3 : (b.volley ? 7 : 4),.125+frac(b.age)*.25,b.x,b.y,b.wind ? 42 : 24,point_direction(0,0,b.vx,b.vy));} // whirlwind or layered tail under the shot (scripts/hazard_depth)
         else if(variable_struct_exists(b,"forest"))forest_bullet_draw(b); // spit of the forest snake
         else {
             draw_set_color(make_color_rgb(255,81,136)); draw_circle(b.x,b.y,b.radius+2,false);

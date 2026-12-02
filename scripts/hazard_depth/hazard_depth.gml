@@ -7,8 +7,22 @@
 ///     the roaming tornados of the fire whirl in phase 1 (moving hazards "dragon_twister", hzd_twister_*);
 ///   - earth wave (hzd_earth_wave): the slam's expanding ring as a crest of earth with height, clods and dust, no fire;
 ///   - flying breath (hzd_breath): the fire arc and the split breath: flames fly through the air on crossing paths.
+/// Building blocks (user 02.12.2026: "diesen Effekt will ich fuer ganz viele Attacken ... anpassen mit Farbe, Muster";
+/// for now only the dragon): hzd_tornado and hzd_stream take a palette (hzd_palette: fire, wind, void, earth) and
+/// options for their pattern. Used by the magma eruption, the roaming tornados, the breath, the closing fire rings
+/// (hzd_ring_flow), the falling meteors (hzd_meteor_trail), the burning cells of the meteor board (hzd_cell_embers) and
+/// the wind and void shots (hzd_bullet_fx).
 /// Rotation and motion run on the effect's own age (a phase from current_time breaks apart after long sessions).
 #macro HZD_LIFT 1.1
+/// Colours of a building block: [deep, mid, bright].
+function hzd_palette(_name) {
+    switch(_name) {
+        case "wind":return [make_color_rgb(38,104,112),make_color_rgb(130,225,211),make_color_rgb(228,255,250)];
+        case "void":return [make_color_rgb(70,30,122),make_color_rgb(181,104,251),make_color_rgb(242,218,255)];
+        case "earth":return [make_color_rgb(80,59,38),make_color_rgb(170,136,92),make_color_rgb(240,216,168)];
+    }
+    return vfx_palette(1);
+}
 function hzd_list() {if(!variable_global_exists("hz_vortices"))global.hz_vortices=[];return global.hz_vortices;}
 /// Share of the flame carpet on a field that carries a tornado (the column needs dark ground around it).
 function hzd_ground_density() {return .32;}
@@ -44,7 +58,7 @@ function hzd_ground_swirl(_x,_y,_r,_age,_k,_pal,_q,_arms,_spin,_seed) {
 }
 /// A funnel at (_x, _y) of base radius _r and height _H: four thick flame bands winding round it, embers orbiting on
 /// it on three sizes, a crown of flames and thrown sparks; it bends and sways along its height.
-function hzd_tornado(_x,_y,_r,_H,_age,_lift,_fade,_seed,_pal,_q) {
+function hzd_tornado(_x,_y,_r,_H,_age,_lift,_fade,_seed,_pal,_q,_flames=true) {
     var x0=_x,y0=_y,r=_r,H=_H,sd=_seed,spin=_age*330,arms=4,steps=round(64*_q),bend=r*(.16+.1*_lift),bp=_age*2.3+sd,t=current_time/1000;
     for(var pass=0;pass<2;pass++) {
         if(pass==1){gpu_set_blendmode(bm_add);for(var c=0;c<7;c++){var u=c/6;hz_soft_glow(x0+sin(bp+u*2.2)*bend*u,y0-H*u,lerp(r*.22,r*.7,u)*1.15,_pal[1],_fade*.2*(1-u*.35));}hz_soft_glow(x0,y0-8,r*.75,_pal[2],_fade*.28*(1-_lift));gpu_set_blendmode(bm_normal);}
@@ -64,7 +78,7 @@ function hzd_tornado(_x,_y,_r,_H,_age,_lift,_fade,_seed,_pal,_q) {
     }
     // crown: flames on the near rim, sparks thrown out and falling
     var rt=r*.7,ty=y0-H;x0+=sin(bp+2.2)*bend; // the crown sits on the bent top
-    for(var j=0;j<round(9*_q);j++){var a=spin+j*40+sd;if(lengthdir_y(1,a)<0)continue;hz_act_flame(x0+lengthdir_x(rt,a),ty+lengthdir_y(rt*.36,a),.9*_fade*min(1,r/90),_fade,_pal,false,t,j*.13);}
+    for(var j=0;j<round(9*_q);j++){var a=spin+j*40+sd;if(lengthdir_y(1,a)<0)continue;var fx=x0+lengthdir_x(rt,a),fy=ty+lengthdir_y(rt*.36,a);if(_flames)hz_act_flame(fx,fy,.9*_fade*min(1,r/90),_fade,_pal,false,t,j*.13);else hzd_px(fx,fy-2,2,_pal[2],_fade);}
     for(var j=0;j<round(36*_q);j++){var h=vfx_hash(j,sd+7)*.5+.5,p=frac(_age*(.9+.8*h)+h),a=h*360+spin*.4,d=rt*(1+1.1*p),px=x0+lengthdir_x(d,a),py=ty-30*p+70*p*p+lengthdir_y(d*.36,a);
         hzd_ember(px,py,px-lengthdir_x(6,a),py+4,h>.7 ? 3 : 2,p<.4 ? _pal[2] : _pal[1],_pal[0],_fade*(1-p));}
 }
@@ -168,25 +182,94 @@ function hzd_earth_wave(_ring,_age,_active,_seed) {
     draw_set_alpha(1);draw_set_color(c_white);
 }
 
-// ---------------------------------------------------------------- flying breath
-/// Fire breath that flies (user: "beim Flammenatem kann man die ja auch quer durcheinander"): flames shoot from the
-/// mouth on crossing paths through the cone, arcing over the ground on three depth layers (far small and dark, near
-/// large and bright), white at the mouth, cooling to deep red at the far end, each with a short tail. The ground under
-/// it burns (the hit sector, unchanged).
+// ---------------------------------------------------------------- flying stream (building block)
+/// Stream of particles from (_ox, _oy) along _a0 within _span over _R: every particle flies on its own path that crosses
+/// the others, arcs above the ground, on three depth layers (far small and dim, near large and bright), hot at the
+/// source and cooling toward the end, with a short tail. _o (all optional): n particles, lift (arc height), speed,
+/// size, cross (0 straight .. 1 fully crossing), flames (fire tongues on the near layer).
+function hzd_stream(_ox,_oy,_a0,_span,_R,_age,_k,_seed,_pal,_o) {
+    var n=variable_struct_exists(_o,"n") ? _o.n : 150,lf=variable_struct_exists(_o,"lift") ? _o.lift : 1,sp=variable_struct_exists(_o,"speed") ? _o.speed : 1;
+    var sz=variable_struct_exists(_o,"size") ? _o.size : 1,cr=variable_struct_exists(_o,"cross") ? _o.cross : 1,fl=variable_struct_exists(_o,"flames") && _o.flames,t=current_time/1000;
+    for(var lyr=0;lyr<3;lyr++)for(var i=0;i<n;i++) {
+        var h=vfx_hash(i,_seed+41)*.5+.5,ly=h<.35 ? 0 : (h<.72 ? 1 : 2);if(ly!=lyr)continue;
+        var h1=vfx_hash(i,_seed+43)*.5+.5,h2=vfx_hash(i,_seed+47)*.5+.5,h3=vfx_hash(i,_seed+53)*.5+.5,p=frac(_age*(.85+.75*h2)*sp+h3);
+        var b1=(h1-.5)*_span*.92,b2=lerp(b1,(h2-.5)*_span*.92,cr),aa=_a0+lerp(b1,b2,p),d=_R*.97*p,z=(10+44*h3)*lf*sin(p*pi)*(.55+.25*lyr);
+        var px=_ox+lengthdir_x(d,aa),py=_oy+lengthdir_y(d,aa)-z,pp=max(0,p-.05),pa=_a0+lerp(b1,b2,pp),pz=(10+44*h3)*lf*sin(pp*pi)*(.55+.25*lyr);
+        var ppx=_ox+lengthdir_x(_R*.97*pp,pa),ppy=_oy+lengthdir_y(_R*.97*pp,pa)-pz,s=round(((lyr==0 ? 2 : (lyr==1 ? 4 : 5))+4*p*(lyr>0))*sz);
+        var col=p<.12 ? c_white : (p<.35 ? _pal[2] : (p<.72 ? _pal[1] : _pal[0])),al=_k*(p<.85 ? 1 : (1-p)/.15)*(lyr==0 ? .55 : (lyr==1 ? .82 : 1));
+        hzd_ember(px,py,ppx,ppy,max(1,s),col,lyr==2 ? _pal[1] : _pal[0],al);
+        if(fl && lyr==2 && h3>.45)hz_act_flame(px,py+4,(.6+.9*p)*_k,al,_pal,p<.2,t,h);
+    }
+}
+/// Fire breath that flies (user: "beim Flammenatem kann man die ja auch quer durcheinander"): the stream block over the
+/// arc or the cone with fire tongues on the near layer; the ground under it burns (the hit sector, unchanged).
 function hzd_breath(_g,_age,_active,_seed) {
     var k=hz_act_fade(_age,_active);if(k<=0)return;
     hz_act_budget(0);global.hzd_mask_boss=false;
-    var pal=vfx_palette(1),q=hzd_quality(),R=_g.radius,span=_g.span,a0=_g.angle,ox=_g.x,oy=_g.y,n=round(200*q*clamp(R/360,.7,1.7));
-    gpu_set_blendmode(bm_add);for(var c=0;c<5;c++){var d=R*(.12+.2*c);hz_soft_glow(ox+lengthdir_x(d,a0),oy+lengthdir_y(d,a0)-12,24+R*.07*c,pal[1],k*.18);}hz_soft_glow(ox,oy,34,pal[2],k*.5);gpu_set_blendmode(bm_normal);
-    for(var lyr=0;lyr<3;lyr++)for(var i=0;i<n;i++) {
-        var h=vfx_hash(i,_seed+41)*.5+.5,ly=h<.35 ? 0 : (h<.72 ? 1 : 2);if(ly!=lyr)continue;
-        var h1=vfx_hash(i,_seed+43)*.5+.5,h2=vfx_hash(i,_seed+47)*.5+.5,h3=vfx_hash(i,_seed+53)*.5+.5,p=frac(_age*(.85+.75*h2)+h3);
-        var aa=lerp(a0+(h1-.5)*span*.92,a0+(h2-.5)*span*.92,p),d=R*.97*p,z=(10+44*h3)*sin(p*pi)*(.55+.25*lyr);
-        var px=ox+lengthdir_x(d,aa),py=oy+lengthdir_y(d,aa)-z,pp=max(0,p-.05),pa=lerp(a0+(h1-.5)*span*.92,a0+(h2-.5)*span*.92,pp),pz=(10+44*h3)*sin(pp*pi)*(.55+.25*lyr);
-        var ppx=ox+lengthdir_x(R*.97*pp,pa),ppy=oy+lengthdir_y(R*.97*pp,pa)-pz,s=(lyr==0 ? 2 : (lyr==1 ? 4 : 5))+round(4*p*(lyr>0));
-        var col=p<.12 ? c_white : (p<.35 ? pal[2] : (p<.72 ? pal[1] : pal[0])),al=k*(p<.85 ? 1 : (1-p)/.15)*(lyr==0 ? .55 : (lyr==1 ? .82 : 1));
-        hzd_ember(px,py,ppx,ppy,s,col,lyr==2 ? pal[1] : pal[0],al);
-        if(lyr==2 && h3>.45)hz_act_flame(px,py+4,(.6+.9*p)*k,al,pal,p<.2,current_time/1000,h);
+    var pal=vfx_palette(1),q=hzd_quality(),R=_g.radius,a0=_g.angle;
+    gpu_set_blendmode(bm_add);for(var c=0;c<5;c++){var d=R*(.12+.2*c);hz_soft_glow(_g.x+lengthdir_x(d,a0),_g.y+lengthdir_y(d,a0)-12,24+R*.07*c,pal[1],k*.18);}hz_soft_glow(_g.x,_g.y,34,pal[2],k*.5);gpu_set_blendmode(bm_normal);
+    hzd_stream(_g.x,_g.y,a0,_g.span,R,_age,k,_seed,pal,{n:round(200*q*clamp(R/360,.7,1.7)),flames:true});
+    global.hzd_mask_boss=true;draw_set_alpha(1);draw_set_color(c_white);
+}
+
+// ---------------------------------------------------------------- more attacks of the dragon (02.12.2026)
+/// Closing fire ring: flames and embers race round the band on arcs (the ring's own fire sea lies under it); the far
+/// half small and dim, the near half large; nothing in the ring's opening.
+function hzd_ring_flow(_h,_g,_age,_active,_seed) {
+    var k=hz_act_fade(_age,_active);if(k<=0)return;
+    hz_act_budget(0);global.hzd_mask_boss=true;
+    var pal=vfx_palette(1),q=hzd_quality(),r1=_g.radius,r0=geo_inner(_g),n=round(clamp(r1*2*pi/7,40,420)*q),v=combat_view_rect();
+    var gw=variable_struct_exists(_h,"gap_width") ? _h.gap_width : 0,ga=variable_struct_exists(_h,"gap_angle") ? _h.gap_angle : 0;
+    for(var pass=0;pass<2;pass++)for(var i=0;i<n;i++) {
+        var h=vfx_hash(i,_seed+3)*.5+.5,h2=vfx_hash(i,_seed+7)*.5+.5,dir=(i mod 2)==0 ? 1 : -1,a=h*360+_age*(60+50*h2)*dir;
+        if(gw>0 && abs(angle_difference(a,ga))<gw*.5+3)continue;
+        var dn=lengthdir_y(1,a);if((dn>=0)!=(pass==1))continue;
+        var rr=lerp(r0+2,r1-2,h2),p=frac(_age*(1.2+h)+h2),z=(6+22*h)*sin(p*pi),px=_g.x+lengthdir_x(rr,a),py=_g.y+lengthdir_y(rr,a)-z;
+        if(px<v.left-10 || px>v.right+10 || py<v.top-30 || py>v.bottom+20)continue;
+        var pa=a-dir*4,ppx=_g.x+lengthdir_x(rr,pa),ppy=_g.y+lengthdir_y(rr,pa)-(6+22*h)*sin(max(0,p-.08)*pi);
+        if(pass==0)hzd_ember(px,py,ppx,ppy,1,pal[0],pal[0],k*.55);
+        else hzd_ember(px,py,ppx,ppy,h>.7 ? 4 : (h>.35 ? 3 : 2),p<.3 ? pal[2] : pal[1],pal[0],k*sin(p*pi)*1.2);
     }
+    draw_set_alpha(1);draw_set_color(c_white);
+}
+/// Tail of a falling meteor (rain and board): fire streams back along its path, near particles large and bright, far
+/// ones small and dim, smoke at the end.
+function hzd_meteor_trail(_rx,_ry,_ux,_uy,_seed) {
+    hz_act_budget(0);global.hzd_mask_boss=true;
+    var pal=vfx_palette(1),n=round(26*hzd_quality()),t=current_time/1000;
+    for(var lyr=0;lyr<3;lyr++)for(var i=0;i<n;i++) {
+        var h=vfx_hash(i,_seed+5)*.5+.5,ly=h<.35 ? 0 : (h<.72 ? 1 : 2);if(ly!=lyr)continue;
+        var q=frac(t*(2.2+h)+vfx_hash(i,_seed+9)*.5+.5),d=8+(70+60*h)*q,side=vfx_hash(i,_seed+13)*(4+10*q);
+        var px=_rx-_ux*d-_uy*side,py=_ry-_uy*d+_ux*side,col=q<.25 ? pal[2] : (q<.6 ? pal[1] : (q<.85 ? pal[0] : make_color_rgb(70,56,50)));
+        hzd_ember(px,py,px+_ux*5,py+_uy*5,ly==2 ? 4 : (ly==1 ? 3 : 2),col,pal[0],(1-q)*(ly==0 ? .5 : .9));
+    }
+}
+/// Burning cells of the meteor board: embers rise from every cell in small turning columns.
+function hzd_cell_embers(_g,_age,_active,_seed) {
+    var k=hz_act_fade(_age,_active);if(k<=0)return;
+    hz_act_budget(0);global.hzd_mask_boss=true;
+    var pal=vfx_palette(1),cells=geo_checker_cells(_g),cs=_g.radius,v=combat_view_rect(),q=hzd_quality();
+    for(var c=0;c<array_length(cells);c++) {
+        var mx=cells[c][0]+cs*.5,my=cells[c][1]+cs*.5;if(mx<v.left-cs || mx>v.right+cs || my<v.top-cs || my>v.bottom+cs)continue;
+        for(var i=0;i<round(10*q);i++){var h=vfx_hash(i,_seed+c*7)*.5+.5,p=frac(_age*(.7+.5*h)+h),a=h*360+_age*300+p*240,rr=cs*(.12+.22*(1-p)),px=mx+lengthdir_x(rr,a),py=my-8-70*p+lengthdir_y(rr*.4,a);
+            hzd_ember(px,py,px,py+5,lengthdir_y(1,a)>0 ? 3 : 2,p<.3 ? pal[2] : pal[1],pal[0],k*sin(p*pi));}
+    }
+}
+/// Shots of the wing storm and the void: wind shots turn as small whirlwinds, void orbs pull a layered tail.
+function hzd_bullet_fx(_b) {
+    hz_act_budget(0);global.hzd_mask_boss=true;
+    if(_b.wind){hzd_tornado(_b.x,_b.y+12,15,46,_b.age,0,.9,17,hzd_palette("wind"),.45,false);return;}
+    var pal=hzd_palette("void"),n=round(14*hzd_quality()),t=current_time/1000,ux=lengthdir_x(1,point_direction(0,0,_b.vx,_b.vy)),uy=lengthdir_y(1,point_direction(0,0,_b.vx,_b.vy));
+    for(var i=0;i<n;i++){var h=vfx_hash(i,17)*.5+.5,q=frac(t*(2.4+h)+h),d=6+(30+26*h)*q,side=vfx_hash(i,23)*(3+8*q);
+        var px=_b.x-ux*d-uy*side,py=_b.y-uy*d+ux*side;hzd_ember(px,py,px+ux*4,py+uy*4,h>.6 ? 3 : 2,q<.3 ? pal[2] : (q<.7 ? pal[1] : pal[0]),pal[0],(1-q)*.85);}
+    draw_set_alpha(1);draw_set_color(c_white);
+}
+/// Announcement of the slam (user 02.12.2026: "beim Erdstoss immer noch zu viel Gefahrenwarnung"): no circle on the
+/// ground; dust and pebbles gather at the dragon's feet as it rears up.
+function hzd_slam_warning(_h) {
+    hz_act_budget(0);global.hzd_mask_boss=false;
+    var o=_h.ring_origin,p=clamp(_h.age/max(.001,_h.warning),0,1),earth=hzd_palette("earth"),t=current_time/1000,n=round(18*hzd_quality()*p);
+    for(var i=0;i<n;i++){var h=vfx_hash(i,31)*.5+.5,a=h*360+t*40,d=30+40*h,q=frac(t*(1.2+h)+h),px=o.x+lengthdir_x(d,a),py=o.y+lengthdir_y(d*.5,a)-14*q*p;
+        if(lengthdir_y(1,a)<0)continue;hzd_px(px,py,h>.6 ? 3 : 2,h>.5 ? earth[1] : earth[0],p*(1-q)*.8);}
     global.hzd_mask_boss=true;draw_set_alpha(1);draw_set_color(c_white);
 }
