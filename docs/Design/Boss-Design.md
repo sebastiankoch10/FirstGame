@@ -178,7 +178,21 @@ Muster:
 - wandernde Sicherheitszone
 - Kombination aus Strahl und Bodenmustern
 
-Alle Muster sind an die offene Top-down-Welt angepasst; es gibt keine geschlossene Arena.
+Alle Muster sind an die offene Top-down-Welt angepasst. ~~Es gibt keine geschlossene Arena.~~ Seit 02.12.2026 schließt der Drache den Kampf zeitweise in einen Kessel ein (E2).
+
+## E2 – Der Drache als Ultimate-Kampf (Nutzerauftrag 02.12.2026, freie Hand)
+Auftrag: „nicht die Attacke an sich verändern, sondern das Drumherum … hier und da eingekesselt mit einer kurzen Arena, während anderen Attacken, nicht bei allen … Sachen interessant kombiniert … wie ein Final Fantasy 14 Ultimate Fight“. Gilt für den Drachen als Endboss (alle neun Fähigkeiten); die Attacken selbst bleiben, wie sie sind. Erste Fassung des Agenten, alle Zeiten erste Werte.
+- **Geschriebener Ablauf statt Rotation:** Jede Lebensphase hat eine feste, lernbare Folge von Schritten (Attacke, Kessel, Ansage, Pause), die sich wiederholt. Ersetzt für den Endboss die Rotation und die Sequenzen aus H2; Biss und Schwanz bleiben als Antwort auf einen Spieler an den Kiefern, zwischen zwei Schritten.
+- **Kombinationen:** Eine Attacke, deren Gefahren selbstständig weiterlaufen (Ringe, Meteore, Magma, Schachbrett, Tornados, Bodeneinschlag, Strahldurchgänge), wird nach einigen Sekunden „abgeschnitten“; die nächste Attacke beginnt, während ihre Gefahren noch brennen (überlappende Phasen wie in H2, jetzt geplant).
+- **Kessel:** Eine Feuerwand schließt sich um Drache und Spieler (Mittelpunkt zwischen beiden, Halbmesser 330–430 px), 14–24 s, teils schrumpfend. Die Wand hält den Spieler drinnen; eine Berührung brennt (8 % des Lebens, höchstens alle 0,6 s). Außen wird das Land dunkel, auf der Wand drehen kleine Feuertornados (Bauweise E1/3D). Nicht bei allen Attacken.
+- **Phase 1 Glutherz (100–75 %):** Feuerstrahl → Magmaeruption → Glutkessel (Feuertornados, dann Feuerbogen) → „Sternenfall“ (Meteoritenregen, darin der Bodeneinschlag).
+- **Phase 2 Aschenring (75–50 %):** „Labyrinth der Flammen“ (Feuerringe, darin Void-Kugeln) → Feuerstrahl → „Brennendes Brett“ (Schachbrett, darüber der Feuerstrahl) → Sturmkessel (Feuertornados, darin der Flügelsturm).
+- **Zwischenphase Himmelsbrand (bei 50 %):** Der Drache steigt auf und ist unerreichbar. Ein großer Kessel schrumpft (430 → 300 px), Meteoritenregen, Tornados und Feuerringe folgen aufeinander; dann landet er mit dem Bodeneinschlag.
+- **Phase 3 Sturmflügel (50–25 %):** „Geteilter Himmel“ (Meteore, darin der geteilte Atem) → Void-Kessel (Magmaeruption, darin Void-Salven) → Feuerstrahl mit Meteoren → „Doppelsturm“ (Tornados, Bodeneinschlag, Flügelsturm).
+- **Phase 4 Weltenbrand (25–0 %):** ein dauerhafter Kessel, der in 150 s von 400 auf 230 px schrumpft; alle Kombinationen dicht hintereinander. **Enrage:** Nach 150 s schließt sich der Kessel in 9 s ganz (jede Berührung 34 % des Lebens).
+- **Ansagen wie ein Zauberbalken:** Name jeder Mechanik und jeder Phase unter der Bossleiste.
+- Kollisionen mit älteren Festlegungen (vom Nutzer mit diesem Auftrag entschieden): „keine geschlossene Arena“ (E) gilt nicht mehr für den Kessel; „Ergänzen, nicht ersetzen“ der Sequenzen (H2) gilt nicht mehr für den Endboss.
+
 
 ## F – Gezielte Zwickmühlen statt Zufallsspam, aber niemals grundsätzlich unfair
 

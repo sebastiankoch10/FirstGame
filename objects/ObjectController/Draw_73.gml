@@ -19,4 +19,5 @@ if(instance_exists(global.active_boss) && global.active_boss.v2_enabled)boss_enc
 telegraph_flush(); // enemy warnings sorted by time to impact (scripts/hazard_fx)
 bv2_hazards_draw(2); // attacks that hit now lie above every warning (Kampf & Begegnungen 8, rank 2 over rank 3)
 hzd_draw(); // the dragon's fire tornados rise above their burning fields (scripts/hazard_depth)
+dult_arena_draw(); // the cauldron of the dragon's written fight (scripts/dragon_ultimate)
 fxp_draw(FXP_TOP); // sparks and embers inside opaque danger surfaces (beams): over the surface

@@ -144,7 +144,7 @@ function dragon_enc_hazards(_b,_kind,_c) {
         case "slam":case "vortex":{
             if(_kind=="vortex" && array_length(_b.enc_twisters)>0) { // phase 1: roaming tornados instead of the ring
                 for(var i=0;i<array_length(_b.enc_twisters);i++){var tw=_b.enc_twisters[i],th=bv2_zone(_b,"dragon_twister",tw.sx,tw.sy,40,_c.warning+i*.25,8-i*.25,_c.damage,"all");
-                    if(is_struct(th) && !th.expired){bv2_cadence(th,.5,false);th.enc=true;th.col=col;tw.h=th;}}
+                    if(is_struct(th) && !th.expired){bv2_cadence(th,.5,false);th.enc=true;th.col=col;tw.h=th;if(!variable_instance_exists(_b,"twisters_all"))_b.twisters_all=[];array_push(_b.twisters_all,tw);}}
                 break;
             }
             // the slam strikes three times, 1.5 s apart (01.12.2026, longer attacks)
@@ -210,10 +210,10 @@ function dragon_encounter_release(_b) {
 function dragon_encounter_finish(_b) {_b.enc_zones=[];_b.dragon_magma=[];_b.enc_stream=undefined;}
 /// Per frame: the logic of the running attack (combo, sweep aim, bullet waves) and the walk between the attacks.
 function dragon_encounter_move(_b,_dt) {
+    dragon_twisters_move(_b); // every tornado on the field, also while the next attack runs
     if(_b.boss_state=="windup" || _b.boss_state=="active") {
         // Hit tests run in bv2_hazards_step (shared hazards from dragon_enc_hazards); here only the attack's own logic.
         var kind=_b.boss_cast,c=_b.enc_cfg,g=_b.enc_geometry;
-        if(kind=="vortex")dragon_twisters_move(_b);
         if(_b.boss_state=="active") {
             var age=_b.v2_state_age;
             if(is_struct(_b.enc_combo) && !_b.enc_combo_fired) {
@@ -253,9 +253,9 @@ function dragon_encounter_move(_b,_dt) {
 /// Roaming tornados of the fire whirl (phase 1): each hazard's circle follows its path on the hazard's own clock (it
 /// stands at its start while it forms, then moves; the picture, scripts/hazard_depth, draws where the circle is).
 function dragon_twisters_move(_b) {
-    if(!variable_instance_exists(_b,"enc_twisters"))return;
-    for(var i=0;i<array_length(_b.enc_twisters);i++) {
-        var tw=_b.enc_twisters[i],h=tw.h;if(!is_struct(h) || h.expired)continue;
+    if(!variable_instance_exists(_b,"twisters_all"))return;
+    for(var i=array_length(_b.twisters_all)-1;i>=0;i--) {
+        var tw=_b.twisters_all[i],h=tw.h;if(!is_struct(h) || h.expired){array_delete(_b.twisters_all,i,1);continue;}
         var ta=max(0,h.age-h.warning),m=clamp(ta/2,0,1);m=m*m*(3-2*m);
         var rx=tw.cx+tw.ax*sin(tw.wx*ta+tw.px),ry=tw.cy+tw.ay*sin(tw.wy*ta+tw.py);
         h.g.x=clamp(lerp(tw.sx,rx,m),60,room_width-60);h.g.y=clamp(lerp(tw.sy,ry,m),60,room_height-60);

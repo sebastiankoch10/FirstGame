@@ -16,7 +16,11 @@ function bc_config() {
 }
 /// Complex variants of the early abilities (1-3, unlocked at minute 5) only appear in later encounters
 /// ("Früh freigeschaltete Fähigkeiten dürfen später komplexere Varianten bekommen"): boss phase AND >= 6 unlocked abilities.
-function bc_complex(_b,_phase_min) {return _b.boss_phase>=_phase_min && variable_instance_exists(_b,"v2_unlocked") && _b.v2_unlocked>=6;}
+function bc_complex(_b,_phase_min) {
+    // a step of the dragon's written fight chooses the form itself (scripts/dragon_ultimate: 0 simple, 1 complex)
+    if(variable_instance_exists(_b,"ult") && is_struct(_b.ult) && _b.ult.form>=0)return _b.ult.form==1 && variable_instance_exists(_b,"v2_unlocked") && _b.v2_unlocked>=6;
+    return _b.boss_phase>=_phase_min && variable_instance_exists(_b,"v2_unlocked") && _b.v2_unlocked>=6;
+}
 function bc_clamp_x(_x,_pad=60) {return clamp(_x,_pad,room_width-_pad);}
 function bc_clamp_y(_y,_pad=60) {return clamp(_y,_pad,room_height-_pad);}
 /// Axis-aligned or rotated rectangle starting at (_x,_y) and running _len pixels along _angle.

@@ -4,6 +4,11 @@ updated: 2026-12-02
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-02 · Claude · Drache als Ultimate-Kampf (K28)
+- Neu `scripts/dragon_ultimate`: geschriebener Ablauf je Phase mit Kombinationen (abgeschnittene Attacken laufen weiter), Kessel aus Feuer (Spieler bleibt drinnen, Wand brennt), Zwischenphase Himmelsbrand (Drache unerreichbar), Enrage Weltenbrand nach 150 s in Phase 4, Ansagen der Mechaniken und Phasen. Haken in `boss_framework_v2`, `boss_choreo` (`bc_complex`), `spell` (`apply_attack_damage`), `run_lives`, `ObjectController` Draw End / Draw GUI; Tornados bewegen sich unabhängig (`dragon_encounter`).
+- Film `record_scene.py dragonult` (Zeitraffer, Liste der Ansagen); Doku: Boss-Design E2, DECISIONS, Roadmap K28, Systemnotizen Bosse und Tests & QA, AGENTS.md.
+- Tests: Regression 829 (7 neue Prüfungen des Ultimate-Kampfs) und Boss 199 PASS auf dem Endstand; Feature 1043, Level 48, Klassen 151, Visual 30, Welt 100, static, docs PASS auf dem Stand vor den letzten zwei kleinen Änderungen (eigene Zeile für Phasentitel, Schutz der Nahkampf-Abfrage). Boss-Suite prüft die festen Sequenzen mit `global.dult_off`. Aufräum-Werkzeug löscht Aufnahmebilder erst nach 3 Stunden. Ein Echtzeit-Video wurde auf Wunsch des Nutzers verworfen, Bilder gelöscht.
+
 ### 2026-12-02 · Claude · Antworten des Nutzers: Zoom, Controller, Drachen-Testlauf, 3D-Effekte des Drachen (K22–K26)
 - Zoom im Talentfenster (Mausrad, RT / LT, Ziehen; Feld in eigener Surface) und Controller mit eigenem Zeiger, Sprung von Talent zu Talent (`talent_v3`, `pad_input`, `ui_mx` / `ui_my` in allen Menüs, `pad_cursor_draw` in `ObjectController` und `ObjectMainMenu`). Bodeneinschlag des Drachen ohne flache Scheibe: die Vorwarnung der drei Einschläge trug die Drachen-Kennung nicht (`dragon_encounter`), dazu eine Fläche in der Wirkung (`hazard_looks`); betrifft auch die Ankündigung des Feuerwirbels in Phase 1.
 - Drachen-Testlauf `record_scene.py dragonsheet` (`tests/scene_harness.gml`): 14 Attackenformen in je vier Momenten; Kampfdauer bei 60 s Messung: Minute 15 ohne Talente ~250 s, Minute 30 ohne Talente ~230 s, 25 Punkte ~90 s, alle Talente ~53 s; Auto-Hit-Anteil 6–8 % ohne, 61–62 % mit Talenten.

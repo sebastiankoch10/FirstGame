@@ -269,6 +269,7 @@ Vorgaben in [[Kampf & Begegnungen]] (Horde, Zielwahl, Nebel), [[Progression & Bu
 | K23 | Controller: eigener Zeiger statt Mausbewegung; im Talentbaum Sprung von Talent zu Talent | **TESTED** 02.12. (Feature-Suite mit simuliertem Pad); mit einem echten Pad nicht geprüft |
 | K24 | Drachen-Testlauf: ein Bild je Attacke (14 Formen, je vier Momente) und Kampfdauer mit vier Aufbauten (`record_scene.py dragonsheet`) | **DONE** 02.12., Ergebnisse im LOG |
 | K25 | Magmaeruption mit Feuerwirbel (Nutzer: „Wirbel, mehr Effekte und Pixel auf verschiedenen Ebenen“, Skizze); drei Versionen zur Wahl (Feuertornado, Flammenspiralen, Strudel) | **DONE** 02.12.: Nutzer wählt Version 1 (Feuertornado); 2 und 3 entfernt |
+| K28 | Drache als Ultimate-Kampf: geschriebener Ablauf je Phase, Kombinationen, Kessel, Zwischenphase Himmelsbrand, Enrage Weltenbrand, Ansagen (`scripts/dragon_ultimate`) | siehe Tests 02.12.; Zeitraffer beim Nutzer; Werte erste Fassung |
 | K27 | Schachbrett zurück (mit Schweif und Glut), Feuerringe als Kreis-Labyrinth (breit, schmal, schmal), Bodeneinschlag ohne Warnkreis, Bausteine Tornado und Strom mit Farbe auf Feuerringe, Meteore, Flügelsturm, Void | **TESTED** 02.12. (Suiten), Filme beim Nutzer; erste Fassung |
 | K26 | 3D-Effekte nach dem Feuertornado: Bodeneinschlag als Erdwelle, fliegender Flammenatem, Feuerwirbel Phase 1 als wandernde Tornados (`scripts/hazard_depth`) | **TESTED** 02.12. (Suiten), Filme beim Nutzer; erste Fassung, nicht abgenommen |
 

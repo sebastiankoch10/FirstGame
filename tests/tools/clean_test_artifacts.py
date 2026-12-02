@@ -9,7 +9,8 @@ Rules:
   how many runs the other tools keep comes from tests/tools/qa.py (SUITES[..]['dir'], TOOL_DIRS, KEEP_DIRS), so a new
   suite is known here as soon as qa.py knows it. One-off probe folders go when their newest run is older than 3 days, or
   at once with --probes; a run with a file written in the last 3 hours is never touched. The QA cache stays.
-- Capture PNGs (*capture-*.png) left in the build save folders %LOCALAPPDATA%/FirstGame<Name>/ are deleted.
+- Capture PNGs (*capture-*.png) left in the build save folders %LOCALAPPDATA%/FirstGame<Name>/ are deleted once they are
+  older than BUSY_HOURS (a running recording keeps its pictures).
 """
 from __future__ import annotations
 
@@ -84,7 +85,11 @@ def clean(dry: bool = False, probes: bool = False, quiet: bool = False) -> int:
                 d.rmdir()
     for save in LOCAL.glob('FirstGame*'):
         if save.is_dir() and save != TESTS and save.name != 'FirstGame':
+            limit = time.time() - BUSY_HOURS * 3600
             for c in save.rglob('*capture-*.png'):
+                # a recording may still be writing (02.12.2026: a cleanup after a parallel suite took the first 1368
+                # pictures of a running video): only pictures older than BUSY_HOURS go
+                if c.stat().st_mtime > limit: continue
                 remove(c, dry, gone)
     freed = sum(s for _, s in gone)
     if not quiet or gone:

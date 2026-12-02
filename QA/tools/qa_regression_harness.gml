@@ -76,7 +76,7 @@ function qr_controller_tick(){
     if(!variable_global_exists("qr_started")){
         global.qr_started=true;qr_input();qr_controls();qr_contacts_loot();qr_states_choices();
         // Current-source boss/weapon regressions. Short controlled fixtures, no complete fights.
-        bt_catalog_tests();bt_dragon_abilities();bt_encounter_abilities("twins");bt_encounter_abilities("behemoth");bt_twins_tests();bt_swamp_tests();bt_passive_tests();bt_testmode_tests();bt_warning_fps_tests();bt_sword_regression();
+        bt_catalog_tests();bt_dragon_abilities();bt_dragon_ultimate();bt_encounter_abilities("twins");bt_encounter_abilities("behemoth");bt_twins_tests();bt_swamp_tests();bt_passive_tests();bt_testmode_tests();bt_warning_fps_tests();bt_sword_regression();
         bt_reset();qr_input();global.qr_frame=0;
     }
     global.qr_frame++;

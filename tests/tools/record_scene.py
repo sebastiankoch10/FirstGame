@@ -10,6 +10,7 @@ saved frame is exactly one game frame (saving PNGs slows the game, the film does
   python tests/tools/record_scene.py dragonsheet [--class ...]   every dragon attack in four moments (pictures in
          <work>/dragon, overview dragon_sheet_*.png) and four timed 60 s fights (damage per second, time to kill)
   python tests/tools/record_scene.py dragonfilm   films of the dragon attacks with depth effects (film_*.webp, film_sheet.png)
+  python tests/tools/record_scene.py dragonult    the dragon's written fight in five minutes (ultimate_zeitraffer.webp, ultimate_sheet.png)
   Options: --start N (game frames after setup), --frames N, --every N (2 = 30 fps), --crop WxH (centred, 0 = full),
            --scale F (nearest)
 
@@ -47,6 +48,8 @@ SCENES = {
     'dragonsheet': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=1500),
     # films of the reworked dragon attacks with depth effects, each from its announcement to its end (user 02.12.2026)
     'dragonfilm': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=1200),
+    # the dragon's written fight from the start to the enrage, four pictures a second (user 02.12.2026)
+    'dragonult': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=1800),
 }
 
 
@@ -103,6 +106,25 @@ def film_sheet(frames: list[Path], out: Path, shots: list[dict]) -> dict:
     sp = out / 'film_sheet.png'
     sheet.save(sp)
     return {'webps': webps, 'sheet': str(sp)}
+
+
+def ult_film(frames: list[Path], out: Path, shots: list[dict]) -> dict:
+    """dragonult: a time-lapse WebP of the whole fight (half size, twice as fast) and a sheet of 30 moments."""
+    from PIL import ImageDraw
+    imgs = [Image.open(p).convert('RGB').resize((480, 270), Image.LANCZOS) for p in frames]
+    w = out / 'ultimate_zeitraffer.webp'
+    imgs[0].save(w, save_all=True, append_images=imgs[1:], duration=125, loop=0, quality=78, method=4)
+    n = len(imgs); pick = [round(i * (n - 1) / 29) for i in range(30)]
+    tw, th, head = 320, 180, 16
+    sheet = Image.new('RGB', (tw * 5, (th + head) * 6), (20, 20, 20)); d = ImageDraw.Draw(sheet)
+    for c, i in enumerate(pick):
+        x, y = (c % 5) * tw, (c // 5) * (th + head)
+        sheet.paste(imgs[i].resize((tw, th), Image.LANCZOS), (x, y + head))
+        sh = shots[i] if i < len(shots) else {}
+        d.text((x + 3, y + 2), f"{sh.get('t', '')} s  P{int(sh.get('phase', 0))}  {sh.get('say', '')}"[:52], fill=(240, 220, 150))
+    sp = out / 'ultimate_sheet.png'
+    sheet.save(sp)
+    return {'webp': str(w), 'sheet': str(sp)}
 
 
 def spell_grid(frames: list[Path], out: Path, crop: str, level: int) -> str:
@@ -222,6 +244,15 @@ def main():
     if not frames:
         print(json.dumps({'scene': a.scene, 'status': 'FAIL', 'reason': 'no frames', 'result': result}, indent=2))
         raise SystemExit(1)
+    if a.scene == 'dragonult':
+        metrics = result.get('metrics') or {}
+        info = ult_film(frames, work, metrics.get('shots', []))
+        info['says'] = metrics.get('says', [])
+        for p in frames:
+            p.unlink()
+        info.update(scene=a.scene, seconds=round(time.time() - started), status='PASS', exceptions=result.get('exceptions'))
+        print(json.dumps(info, indent=2, ensure_ascii=False))
+        return
     if a.scene == 'dragonfilm':
         metrics = result.get('metrics') or {}
         info = film_sheet(frames, work, metrics.get('shots', []))

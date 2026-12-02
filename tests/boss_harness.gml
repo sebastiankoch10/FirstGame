@@ -249,6 +249,7 @@ function bh_sequence_cases(_b) {
 }
 function bh_sequence_tick(_pl,_b,_dt) {
     if(global.bh_stage==6) { // start a forced sequence case
+        global.dult_off=true; // the sequence system itself (the end boss plays its written fight instead, scripts/dragon_ultimate; regression checks that)
         var c=global.bh_cases[global.bh_case],ph=c[0];
         bv2_clear_owner(_b);global.hostile_bullets=[];_b.enc_zones=[];_b.dragon_magma=[];
         var hp_start=[0,.95,.7,.45,.2];_b.hp=_b.max_hp*hp_start[ph];_b.boss_phase=ph;
@@ -285,7 +286,7 @@ function bh_sequence_tick(_pl,_b,_dt) {
         return;
     }
     if(global.bh_stage==8) { // natural run: sequences complement the dynamic selection instead of replacing it
-        if(global.bh_frame==1){bv2_clear_owner(_b);_b.hp=_b.max_hp*.45;_b.boss_phase=3;bc_seq_init(_b);_b.bc_seq_force=-1;_b.bc_seq=undefined;_b.bc_seq_log=[];_b.bc_seq_count=0;global.bh_rec=bh_new_rec("natural","dragon natural P3");global.bh_rec.log0=array_length(_b.v2_attack_log);boss_encounter_state(_b,"recovery",0);}
+        if(global.bh_frame==1){global.dult_off=true;bv2_clear_owner(_b);_b.hp=_b.max_hp*.45;_b.boss_phase=3;bc_seq_init(_b);_b.bc_seq_force=-1;_b.bc_seq=undefined;_b.bc_seq_log=[];_b.bc_seq_count=0;global.bh_rec=bh_new_rec("natural","dragon natural P3");global.bh_rec.log0=array_length(_b.v2_attack_log);boss_encounter_state(_b,"recovery",0);}
         _b.hp=max(_b.hp,_b.max_hp*.3);
         global.bh_case_frame=global.bh_frame;bh_oracle_tick(_pl,global.bh_rec,_dt);
         if(global.bh_frame>=60*40) {
@@ -294,7 +295,7 @@ function bh_sequence_tick(_pl,_b,_dt) {
             bh_check(seqs>=1,"dragon natural run: at least one choreographed sequence ("+string(seqs)+")");
             bh_check(attacks>steps,"dragon natural run: regular attacks remain between sequences ("+string(attacks-steps)+" regular, "+string(steps)+" sequence steps)");
             global.bh_metrics[$ "seq_natural_sequences"]=seqs;global.bh_metrics[$ "seq_natural_regular"]=attacks-steps;
-            bh_next_run();
+            global.dult_off=false;bh_next_run();
         }
     }
 }

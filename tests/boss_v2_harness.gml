@@ -74,6 +74,34 @@ function bt_dragon_abilities() {
     }
     global.bt_metrics.dragon_abilities=outcomes;
 }
+/// The dragon's written fight (scripts/dragon_ultimate, user 02.12.2026): order, cauldron, combination, intermission, enrage.
+function bt_dragon_ultimate() {
+    global.dult_off=false;global.dult_cage=undefined;
+    var b=bt_spawn("storm_warden"),pl=ObjectPlayer,U=dult_state(b);pl.x=b.x+320;pl.y=b.y+40;
+    bt_check(dult_enabled(b),"Dragon ultimate: the end boss with all nine abilities plays the written fight");
+    global.dult_phase_banner=undefined;boss_encounter_state(b,"recovery",0);boss_encounter_next(b,0);
+    bt_check(b.boss_cast=="beam" && b.boss_state=="windup" && is_struct(global.dult_phase_banner) && global.dult_phase_banner.text=="Phase 1 - Glutherz","Dragon ultimate: phase 1 opens with its title and the fire beam ("+string(b.boss_cast)+")");
+    // the cauldron holds the figure in, its wall burns
+    bv2_clear_owner(b);dult_arena_start(b,{r:300,dur:12});repeat(60)boss_step(b,1/60);
+    var A=global.dult_cage;pl.x=A.x+700;pl.y=A.y;var hp0=pl.hp;boss_step(b,1/60);var d=point_distance(A.x,A.y,pl.x,pl.y);
+    bt_check(d<=dult_arena_radius(A)+1 && pl.hp<hp0,"Dragon ultimate: the cauldron holds the figure in and its wall burns ("+string(round(d))+" px, "+string(hp0-pl.hp)+" damage)");
+    // a combination: the tornados are cut after 3 s, the fire arc starts while they still roam
+    global.dult_cage=undefined;bv2_clear_owner(b);b.boss_phase=1;U.phase=1;U.idx=4;boss_encounter_state(b,"recovery",0);pl.x=b.x+340;pl.y=b.y+60;
+    b.bc_catch_cd=999;b.bc_far_time=0; // no leap after the far figure during this check
+    boss_encounter_next(b,0);var tw=array_length(b.enc_twisters),sx=tw>0 ? b.enc_twisters[0].sx : 0,w=b.v2_warning;
+    bt_check(b.boss_cast=="vortex" && tw==3,"Dragon ultimate: the cauldron step brings three roaming tornados ("+string(tw)+")");
+    repeat(round((w+3.6)*60)){b.bc_far_time=0;boss_step(b,1/60);bv2_hazards_step(1/60);}
+    var alive=0,moved=false;for(var i=0;i<array_length(global.bv2_hazards);i++){var h=global.bv2_hazards[i];if(h.kind=="dragon_twister" && !h.expired){alive++;if(abs(h.g.x-sx)>5)moved=true;}}
+    bt_check(b.boss_cast=="arc" && alive>=1 && moved,"Dragon ultimate: the next attack begins while the tornados still roam ("+string(b.boss_cast)+", "+string(alive)+" tornados, moved "+string(moved)+", state "+b.boss_state+", idx "+string(U.idx)+", cut "+string(U.cut)+", age "+string(b.v2_state_age)+", test ability "+string(variable_global_exists("boss_test") && is_struct(global.boss_test) ? global.boss_test.ability : -9)+")");
+    // the intermission: out of reach above a closing cauldron
+    bv2_clear_owner(b);global.dult_cage=undefined;b.hp=b.max_hp*.49;b.boss_phase=3;U.phase=3;U.idx=0;boss_encounter_state(b,"recovery",0);
+    boss_encounter_next(b,0);var hp1=b.hp,dealt=apply_attack_damage(b,500,pl,0);
+    bt_check(U.air && !dealt && b.hp==hp1 && is_struct(global.dult_cage),"Dragon ultimate: in the intermission the dragon is out of reach above a cauldron");
+    // the enrage: the clock of the last phase runs out, the cauldron closes completely
+    U.air=false;bv2_clear_owner(b);global.dult_cage=undefined;b.hp=b.max_hp*.2;b.boss_phase=4;U.phase=4;U.p4_t=DULT_ENRAGE-.01;U.enraged=false;boss_step(b,1/30);
+    bt_check(U.enraged && is_struct(global.dult_cage) && global.dult_cage.lethal && global.dult_cage.r1==0,"Dragon ultimate: when the clock of the last phase runs out, the cauldron closes completely");
+    global.dult_cage=undefined;bv2_clear_owner(b);global.hostile_bullets=[];with(b)instance_destroy();
+}
 function bt_encounter_abilities(_id) {
     var outcomes=[];
     for(var ability=1;ability<=9;ability++) {
@@ -180,7 +208,7 @@ function bt_menu_tick() {
     menu_mode="main";menu_activate(0);menu_activate(0);menu_activate(0);
 }
 function bt_controller_tick() {
-    if(global.bt_stage==0){global.bt_stage=1;if(!global.bt_capture_only){bt_catalog_tests();bt_dragon_abilities();bt_encounter_abilities("twins");bt_encounter_abilities("behemoth");bt_twins_tests();bt_swamp_tests();bt_passive_tests();bt_testmode_tests();bt_warning_fps_tests();bt_sword_regression();bt_dps_tests();}bt_reset();global.bt_frame=0;global.bt_metrics.audio=[];}
+    if(global.bt_stage==0){global.bt_stage=1;if(!global.bt_capture_only){bt_catalog_tests();bt_dragon_abilities();bt_dragon_ultimate();bt_encounter_abilities("twins");bt_encounter_abilities("behemoth");bt_twins_tests();bt_swamp_tests();bt_passive_tests();bt_testmode_tests();bt_warning_fps_tests();bt_sword_regression();bt_dps_tests();}bt_reset();global.bt_frame=0;global.bt_metrics.audio=[];}
     global.bt_frame++;bt_visual_tick(global.bt_frame);if(!global.bt_capture_only)bt_audio_tick(global.bt_frame);
     if(global.bt_frame==(global.bt_capture_only ? 440 : 560)){var r={passed:array_length(global.bt_failures)==0,status:array_length(global.bt_failures)==0 ? "PASS" : "FAIL",capture_only:global.bt_capture_only,checks:global.bt_checks,failures:global.bt_failures,metrics:global.bt_metrics,scope:global.bt_capture_only ? "Native visual captures only; does not replace the full runtime assertion report." : "Native production functions in isolated deterministic states. Short damage windows use stationary targets; TTK is analytical, not human gameplay E2E."};show_debug_message("BOSS2_RESULT "+json_stringify(r));game_end();}
 }

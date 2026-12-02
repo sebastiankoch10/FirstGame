@@ -49,6 +49,7 @@ function name_to_spell_id(_name) {
 function apply_attack_damage(_target, _amount, _source, _sid=0) {
     if (!instance_exists(_target) || _amount <= 0) return false;
     if (!variable_instance_exists(_target, "hp") || _target.hp<=0) return false;
+    if (dult_untargetable(_target)) return false; // the dragon high above the field (scripts/dragon_ultimate)
 
     var pl=instance_exists(ObjectPlayer) ? ObjectPlayer : noone;
     var factor=1,critical=false;

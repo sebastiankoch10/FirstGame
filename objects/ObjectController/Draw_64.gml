@@ -1,4 +1,5 @@
 dwp_hud_draw();
 ui_modal_draw();
 boss_test_draw_gui();
+dult_banner_draw(); // names of the dragon's mechanics and phases (scripts/dragon_ultimate)
 pad_cursor_draw(); // the pad's own pointer on top (scripts/pad_input)

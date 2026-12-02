@@ -24,7 +24,7 @@ function sc_show_error(_msg,_abort=false) {show_debug_message("SCENE_EXCEPTION s
 function sc_gui_capture_begin() {}
 function sc_gui_capture_end() {}
 function sc_world_capture() {
-    if(!variable_global_exists("sc_shot") || global.sc_shot<0)return;
+    if(!variable_global_exists("sc_shot") || global.sc_shot<0)return; // the video saves world and GUI together
     if(global.sc_saved==0)show_debug_message("SCENE app surface "+string(surface_get_width(application_surface))+"x"+string(surface_get_height(application_surface))+" window "+string(window_get_width())+"x"+string(window_get_height())+" view port "+string(view_wport[0])+"x"+string(view_hport[0])+" room "+room_get_name(room));
     surface_save(application_surface,"sccapture-"+string_replace_all(string_format(global.sc_shot,4,0)," ","0")+".png");
     global.sc_saved++;global.sc_shot=-1;
@@ -35,7 +35,7 @@ function sc_menu_tick() {
     if(global.sc_stage!=0)return;
     global.sc_stage=1;menu_mode="main";
     if(SC_SCENE=="boss"){boss_test_start(SC_BOSS,15,SC_CLASS,1337,SC_ABILITY,false,1,9);return;} // unlock stage 9 fixed: every ability can be filmed at the calibrated minute-15 scaling
-    if(SC_SCENE=="dragonsheet" || SC_SCENE=="dragonfilm"){boss_test_start("storm_warden",30,SC_CLASS,1337,-1,false,1,9);return;} // the dragon at its own minute (end boss, minute 30)
+    if(SC_SCENE=="dragonsheet" || SC_SCENE=="dragonfilm" || SC_SCENE=="dragonult"){boss_test_start("storm_warden",30,SC_CLASS,1337,-1,false,1,9);return;} // the dragon at its own minute (end boss, minute 30)
     menu_activate(0);menu_activate(sc_class_index());menu_activate(SC_LEVEL_INDEX);
 }
 // Enemy from the level's own pool that stays alive and harmless (hit reactions stay visible).
@@ -106,7 +106,7 @@ function sc_controller_tick() {
     if(!variable_global_exists("sc_stage") || !instance_exists(ObjectPlayer))return;
     global.sc_frame++;var f=global.sc_frame,pl=ObjectPlayer;global.sc_press=-1;
     pl.hp=max(pl.hp,pl.max_hp*.9);
-    if(SC_SCENE=="dragonsheet" || SC_SCENE=="dragonfilm"){if(variable_global_exists("boss_test") && is_struct(global.boss_test))global.boss_test.invulnerable=true;if(SC_SCENE=="dragonfilm")sc_film_tick(f);else sc_dragon_tick(f);return;}
+    if(SC_SCENE=="dragonsheet" || SC_SCENE=="dragonfilm" || SC_SCENE=="dragonult"){if(variable_global_exists("boss_test") && is_struct(global.boss_test))global.boss_test.invulnerable=true;if(SC_SCENE=="dragonfilm")sc_film_tick(f);else if(SC_SCENE=="dragonult")sc_ult_tick(f);else sc_dragon_tick(f);return;}
     // --boss-hp: start the boss in a later phase (phase follows HP), once
     if(SC_BOSS_HP<1 && instance_exists(global.active_boss) && !variable_global_exists("sc_hp_set")){global.sc_hp_set=true;global.active_boss.hp=global.active_boss.max_hp*SC_BOSS_HP;}
     if(SC_SCENE=="boss"){if(variable_global_exists("boss_test") && is_struct(global.boss_test))global.boss_test.invulnerable=true;}
@@ -225,4 +225,27 @@ function sc_film_tick(_f) {
     var fr=_f-D.fa;
     if((fr mod 4)==0 && fr<e[3]*60){global.sc_shot=array_length(D.shots);array_push(D.shots,{i:global.sc_shot,label:e[0],t:round(fr/60*100)/100});}
     if(fr>=e[3]*60){D.v++;D.t0=_f;D.fa=-1;}
+}
+
+// ---------------------------------------------------------------- dragonult (user 02.12.2026)
+// The dragon's written fight (scripts/dragon_ultimate) from the start to the enrage in five minutes: the figure circles
+// the dragon unhurt and deals no damage; the life of the dragon is set to the next phase at fixed times (70, 140, 230 s),
+// the clock of the last phase is set close to the enrage. Pictures four times a second; every name on screen is logged.
+function sc_ult_tick(_f) {
+    var pl=ObjectPlayer,b=global.active_boss;
+    if(!variable_global_exists("sc_ut"))global.sc_ut={t0:-1,shots:[],says:[],last:"",stage:0,enr:false};
+    var D=global.sc_ut;global.sc_shot=-1;global.sc_move=-1;
+    if(_f==20){game_set_speed(240,gamespeed_fps);global.next_levelup_time=1000000000;}
+    if(_f<150 || !instance_exists(b) || D.stage>=9)return;
+    if(D.t0<0){D.t0=_f;pl.x=clamp(b.x+260,64,room_width-64);pl.y=clamp(b.y+40,64,room_height-64);}
+    var t=(_f-D.t0)/60;
+    pl.weapon_cooldown=99999;pl.class_pending=0;global.active_spells=[];global.spell_fields=[];global.spell_bursts=[];global.next_levelup_time=1000000000;
+    var a=point_direction(b.x,b.y,pl.x,pl.y),dist=point_distance(b.x,b.y,pl.x,pl.y);global.sc_move=a+90+60*clamp((dist-230)/80,-1,1);
+    if(t>=70 && D.stage==0){D.stage=1;b.hp=b.max_hp*.74;}
+    if(t>=140 && D.stage==1){D.stage=2;b.hp=b.max_hp*.49;}
+    if(t>=230 && D.stage==2){D.stage=3;b.hp=b.max_hp*.24;}
+    if(D.stage==3 && t>=280 && !D.enr){D.enr=true;if(variable_instance_exists(b,"ult") && is_struct(b.ult))b.ult.p4_t=DULT_ENRAGE-3;}
+    if(variable_global_exists("dult_banner") && is_struct(global.dult_banner) && global.dult_banner.text!=D.last){D.last=global.dult_banner.text;array_push(D.says,{t:round(t*10)/10,text:D.last});}
+    if(((_f-D.t0) mod 15)==0){global.sc_shot=array_length(D.shots);array_push(D.shots,{i:global.sc_shot,t:round(t*10)/10,phase:b.boss_phase,say:D.last,arena:variable_global_exists("dult_cage") && is_struct(global.dult_cage)});}
+    if(t>=300){D.stage=9;show_debug_message("SCENE_RESULT "+json_stringify({passed:array_length(D.shots)>0,checks:1,failures:[],metrics:{frames:array_length(D.shots),scene:SC_SCENE,shots:D.shots,says:D.says}}));game_end();}
 }
