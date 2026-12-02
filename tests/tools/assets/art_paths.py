@@ -47,7 +47,7 @@ ENVIRONMENT = ART / 'environment' / 'environment'
 
 
 def level_dir(name: str) -> Path:
-    """Generated level art folder (level_forest; level_swamp and level_ashfrost stay as art of the levels removed on 29.11.2026)."""
+    """Generated level art folder (level_forest; the swamp and ashfrost folders were deleted on 02.12.2026)."""
     return ART / 'environment' / name
 
 

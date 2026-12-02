@@ -4,6 +4,9 @@ updated: 2026-12-02
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-02 · Claude · Grafiken der entfernten Level gelöscht (Nutzer: „Ja, alles löschen“)
+- Gelöscht: `FirstGame_ArtPack/environment/level_swamp` (107), `environment/level_ashfrost` (98), `enemies/level_enemies` (40). Doku: ArtPack-README, Assets & Pipeline, Level & Welten, `art_paths.py`, HANDOFF, DECISIONS.
+
 ### 2026-12-02 · Claude · Testraum (K29), Talentvorschau, Aufräumen Sumpf/Aschenfrost
 - Neu `scripts/test_room`: vierter Modus des Testmenüs mit Trainingspuppe (Schadenszähler), Menü auf P / View (Stufe, Talentpunkte, Fähigkeiten Rang 0–9, Ausrüstung, Spielminute, Monster, Bosse); Haken in `boss_test_mode`, `ObjectController` Step/Draw GUI, `ObjectMonster` Step/Draw, `world_progression`, `spell` (Ein-Treffer-Hilfe schont die Puppe); IDE-Ordner.
 - `talent_v3`: `tv3_preview_rect` meidet Karte und Elementring (`tv3_overlap`), Hinweis in der Karte bricht um. Feature-Suite: 21 Prüfungen Testraum, 1 Prüfung Vorschau (1068).

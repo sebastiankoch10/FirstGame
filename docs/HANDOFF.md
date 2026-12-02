@@ -11,7 +11,7 @@ agent: Claude
 - **Neu 02.12. (zuletzt):**
   - **Testraum** (Testmenü → Modus „Testraum“, [[Boss-Testmodus]]): Wald mit stillstehender Zeit, Trainingspuppe (stirbt nie, Schaden je Sekunde, Gesamt, größter Treffer), Menü auf P (Controller: View) mit Stufe ±, Talentpunkten ohne Grenze, allen 6 + 6 Fähigkeiten auf Rang 0–9, Ausrüstung, Spielminute, Monster (acht Arten, 1/5/20) und allen sechs Bossen. Feature-Suite prüft ihn (21 Prüfungen).
   - Talentvorschau wählt die Ecke, die Karte und Elementring frei lässt; Hinweise in der Karte brechen um (lief vorher über den Rand).
-  - Aufgeräumt: Generatoren von Sumpf und Aschenfrost (`build_level.py` u. a.) und die Klänge `amb_fg_swamp` / `amb_fg_ruins` entfernt (Quellen bleiben in `Audio/Ambience/`). Die Layout-Skripte waren schon am 29.11. gelöscht; die Übergabe war veraltet.
+  - Aufgeräumt: Generatoren von Sumpf und Aschenfrost (`build_level.py` u. a.), die Klänge `amb_fg_swamp` / `amb_fg_ruins` (Quellen bleiben in `Audio/Ambience/`) und auf Nutzerwunsch die erzeugten Grafiken dieser Level und ihrer Gegner im ArtPack (245 Dateien). Die Layout-Skripte waren schon am 29.11. gelöscht.
 - Früher am 02.12.: Zoom und Controller im Talentbaum (K22, K23), Drachen-Testlauf (K24), 3D-Effekte des Drachen (K25–K27), Drache als Ultimate-Kampf (K28, [[Boss-Design]] E2).
 - **Kampfdauer des Drachen (60-s-Messung, Schwertmeister, unverwundbar):** Minute 15 ohne Talente etwa 250 s; Minute 30 ohne Talente etwa 230 s; 25 Talentpunkte etwa 90 s; alle Talente etwa 53 s. Keine Ausrüstung.
 
@@ -22,7 +22,6 @@ agent: Claude
 ## Offen (nur zur Information; was als Nächstes kommt, entscheidet der Nutzer)
 - **Entscheidungen nötig:** Auto-Hit-Anteil (a oder b, [[Roadmap & Vertical Slice]] „Offene Fragen“); Drachenattacken auf 10–20 s verlängern? ([[Bugs & Ideen]]).
 - **Sichten und abnehmen:** Testraum im eigenen Spiel; Ultimate-Kampf des Drachen; Erdwelle, Flammenatem, Tornados (Erdwelle am wenigsten ausgereift); alles vom 01.12.; Zoom und Controller mit echtem Pad.
-- **Generierte Kunst der entfernten Level** liegt noch im ArtPack (`environment/level_swamp`, `environment/level_ashfrost`, `enemies/level_enemies`, zusammen 245 Dateien). Nicht gelöscht (Regel: keine Originalassets löschen); entfernen nur auf Wunsch.
 - **Balancing beobachten, keine Zahlen gedreht:** Talente stärken fast nur die Auto-Hits; Testmodus „Bosskampf“ rechnet mit der alten Stufenkurve; Erfahrung nach Rang 6 stellt der Nutzer ein.
 - Weiter offen von früher: Schwierigkeit von Level 1 im eigenen Spiel, K4 über alle neun Level, Regel gegen Wegtanken.
 

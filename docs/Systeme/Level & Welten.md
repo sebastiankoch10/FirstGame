@@ -43,7 +43,7 @@ Eine Welt seit 29.11.: der Wald (`Room1`, handgebauter Master-Wald). Sumpf und A
 
 ## Dünnerer Wald (seit 01.12.2026)
 - `forest_thin` (`scripts/world_progression`, einmal je Lauf aus `dwp_step`, Feld `thinned` in `global.dwp`): je Quadrat von `FOREST_THIN_CELL` (224 px) bleiben `FOREST_THIN_KEEP` (2) Bäume, nach Lage ausgewählt; Anzahl in `global.forest_thinned`. Bäume sperren keine Wege.
-- **Aufgeräumt 02.12.:** Die Erzeugungswerkzeuge der entfernten Level (`build_level.py`, `swamp*.py`, `ashfrost*.py`, `worldgen.py`, `props_common.py`, `build_enemies.py`, `enemies.py`) und die ungenutzten Umgebungsklänge `amb_fg_swamp`, `amb_fg_ruins` sind gelöscht (Git-Historie; die Klangquellen liegen weiter in `Audio/Ambience/`). Die Layout-Skripte waren schon am 29.11. entfernt.
+- **Aufgeräumt 02.12.:** Die Erzeugungswerkzeuge der entfernten Level (`build_level.py`, `swamp*.py`, `ashfrost*.py`, `worldgen.py`, `props_common.py`, `build_enemies.py`, `enemies.py`) und die ungenutzten Umgebungsklänge `amb_fg_swamp`, `amb_fg_ruins` sind gelöscht (Git-Historie; die Klangquellen liegen weiter in `Audio/Ambience/`). Die Layout-Skripte waren schon am 29.11. entfernt. Auf Nutzerwunsch sind am 02.12. auch die erzeugten Grafiken gelöscht (`FirstGame_ArtPack/environment/level_swamp`, `level_ashfrost`, `enemies/level_enemies`, 245 Dateien).
 
 ## Abhängigkeiten
 [[Gegner & Spawns]] · [[Licht, Wetter & Effekte]] · [[Audio]] · [[Spieler & Bewegung]] · [[Rendering & Pixelraster]]
