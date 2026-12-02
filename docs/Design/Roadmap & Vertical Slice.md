@@ -268,7 +268,8 @@ Vorgaben in [[Kampf & Begegnungen]] (Horde, Zielwahl, Nebel), [[Progression & Bu
 | K22 | Zoom im Talentfenster (Mausrad, RT / LT, Ziehen) | **TESTED** 02.12. (Feature-Suite: Zoom um den Zeiger, Grenzen, Lernen auf der gezoomten Karte; Probebilder gesichtet) |
 | K23 | Controller: eigener Zeiger statt Mausbewegung; im Talentbaum Sprung von Talent zu Talent | **TESTED** 02.12. (Feature-Suite mit simuliertem Pad); mit einem echten Pad nicht geprüft |
 | K24 | Drachen-Testlauf: ein Bild je Attacke (14 Formen, je vier Momente) und Kampfdauer mit vier Aufbauten (`record_scene.py dragonsheet`) | **DONE** 02.12., Ergebnisse im LOG |
-| K25 | Magmaeruption mit Feuerwirbel (Nutzer: „Wirbel, mehr Effekte und Pixel auf verschiedenen Ebenen“, Skizze); drei Versionen zur Wahl (Feuertornado, Flammenspiralen, Strudel) | **IN ARBEIT** 02.12.: drei Versionen im Spiel (Standard: 1), Aufnahmen beim Nutzer; Wahl offen. Danach diese Bauweise auf die übrigen Flammenmeere des Drachen übertragen, wenn gewünscht |
+| K25 | Magmaeruption mit Feuerwirbel (Nutzer: „Wirbel, mehr Effekte und Pixel auf verschiedenen Ebenen“, Skizze); drei Versionen zur Wahl (Feuertornado, Flammenspiralen, Strudel) | **DONE** 02.12.: Nutzer wählt Version 1 (Feuertornado); 2 und 3 entfernt |
+| K26 | 3D-Effekte nach dem Feuertornado: Bodeneinschlag als Erdwelle, fliegender Flammenatem, Feuerwirbel Phase 1 als wandernde Tornados (`scripts/hazard_depth`) | **TESTED** 02.12. (Suiten), Filme beim Nutzer; erste Fassung, nicht abgenommen |
 
 ### Offene Fragen
 

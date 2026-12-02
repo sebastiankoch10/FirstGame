@@ -35,7 +35,7 @@ function sc_menu_tick() {
     if(global.sc_stage!=0)return;
     global.sc_stage=1;menu_mode="main";
     if(SC_SCENE=="boss"){boss_test_start(SC_BOSS,15,SC_CLASS,1337,SC_ABILITY,false,1,9);return;} // unlock stage 9 fixed: every ability can be filmed at the calibrated minute-15 scaling
-    if(SC_SCENE=="dragonsheet" || SC_SCENE=="magmasheet"){boss_test_start("storm_warden",30,SC_CLASS,1337,-1,false,1,9);return;} // the dragon at its own minute (end boss, minute 30)
+    if(SC_SCENE=="dragonsheet" || SC_SCENE=="dragonfilm"){boss_test_start("storm_warden",30,SC_CLASS,1337,-1,false,1,9);return;} // the dragon at its own minute (end boss, minute 30)
     menu_activate(0);menu_activate(sc_class_index());menu_activate(SC_LEVEL_INDEX);
 }
 // Enemy from the level's own pool that stays alive and harmless (hit reactions stay visible).
@@ -106,7 +106,7 @@ function sc_controller_tick() {
     if(!variable_global_exists("sc_stage") || !instance_exists(ObjectPlayer))return;
     global.sc_frame++;var f=global.sc_frame,pl=ObjectPlayer;global.sc_press=-1;
     pl.hp=max(pl.hp,pl.max_hp*.9);
-    if(SC_SCENE=="dragonsheet" || SC_SCENE=="magmasheet"){if(variable_global_exists("boss_test") && is_struct(global.boss_test))global.boss_test.invulnerable=true;if(SC_SCENE=="magmasheet")sc_magma_tick(f);else sc_dragon_tick(f);return;}
+    if(SC_SCENE=="dragonsheet" || SC_SCENE=="dragonfilm"){if(variable_global_exists("boss_test") && is_struct(global.boss_test))global.boss_test.invulnerable=true;if(SC_SCENE=="dragonfilm")sc_film_tick(f);else sc_dragon_tick(f);return;}
     // --boss-hp: start the boss in a later phase (phase follows HP), once
     if(SC_BOSS_HP<1 && instance_exists(global.active_boss) && !variable_global_exists("sc_hp_set")){global.sc_hp_set=true;global.active_boss.hp=global.active_boss.max_hp*SC_BOSS_HP;}
     if(SC_SCENE=="boss"){if(variable_global_exists("boss_test") && is_struct(global.boss_test))global.boss_test.invulnerable=true;}
@@ -199,24 +199,29 @@ function sc_dragon_tick(_f) {
     }
 }
 
-// ---------------------------------------------------------------- magmasheet (user 02.12.2026)
-// The magma eruption once per version of its fire vortex (global.magma_vortex_style 1-3), filmed every second frame
-// from just before the first ignition for 3.3 s (all three rounds of fields begin in that time).
-function sc_magma_tick(_f) {
+// ---------------------------------------------------------------- dragonfilm (user 02.12.2026)
+// Films of the reworked dragon attacks (depth effects, scripts/hazard_depth): each one forced from its announcement to
+// its end, every fourth frame (15 pictures per second), the figure standing still beside the dragon, unhurt.
+function sc_film_plan() {
+    // [label, ability 1-9, phase, seconds from the start of the attack]
+    static p=[["3 Magmaeruption",3,1,5],["5 Bodeneinschlag",5,1,5.6],["2 Feuerbogen",2,1,3],["2 Geteilter Atem ab Phase 3",2,3,8],["8 Feuertornados",8,1,10]];
+    return p;
+}
+function sc_film_tick(_f) {
     var pl=ObjectPlayer,b=global.active_boss;
-    if(!variable_global_exists("sc_ms"))global.sc_ms={v:0,t0:150,fa:-1,w:0,shots:[]};
-    var D=global.sc_ms;global.sc_shot=-1;global.sc_move=-1;
-    if(_f==20)global.next_levelup_time=1000000000;
+    if(!variable_global_exists("sc_fm"))global.sc_fm={v:0,t0:150,fa:-1,shots:[]};
+    var D=global.sc_fm,P=sc_film_plan();global.sc_shot=-1;global.sc_move=-1;
+    if(_f==20){game_set_speed(240,gamespeed_fps);global.next_levelup_time=1000000000;}
     if(D.v>=99 || _f<150 || !instance_exists(b))return;
     pl.weapon_cooldown=99999;pl.class_pending=0;global.active_spells=[];global.spell_fields=[];global.spell_bursts=[];global.next_levelup_time=1000000000;
-    b.boss_phase=1;b.hp=b.max_hp;
-    if(D.v>=3){D.v=99;show_debug_message("SCENE_RESULT "+json_stringify({passed:array_length(D.shots)>0,checks:1,failures:[],metrics:{frames:array_length(D.shots),scene:SC_SCENE,shots:D.shots}}));game_end();return;}
+    if(D.v>=array_length(P)){D.v=99;show_debug_message("SCENE_RESULT "+json_stringify({passed:array_length(D.shots)>0,checks:1,failures:[],metrics:{frames:array_length(D.shots),scene:SC_SCENE,shots:D.shots}}));game_end();return;}
+    var e=P[D.v],ph=e[2];b.boss_phase=ph;b.hp=b.max_hp*[1,.7,.45,.2][ph-1];
     if(D.fa<0) {
-        if(_f-D.t0==1){bv2_clear_owner(b);global.hostile_bullets=[];global.hz_vortices=[];global.magma_vortex_style=D.v+1;pl.x=clamp(b.x+300,64,room_width-64);pl.y=clamp(b.y+30,64,room_height-64);}
-        if(_f-D.t0>=60){global.boss_test.ability=-1;if(boss_v2_force_attack(b,3)){D.fa=_f;D.w=b.v2_warning;}else{show_debug_message("SCENE magma refused");D.v++;D.t0=_f;}}
+        if(_f-D.t0==1){bv2_clear_owner(b);global.hostile_bullets=[];global.hz_vortices=[];pl.x=clamp(b.x+300,64,room_width-64);pl.y=clamp(b.y+30,64,room_height-64);}
+        if(_f-D.t0>=60){global.boss_test.ability=-1;if(boss_v2_force_attack(b,e[1]))D.fa=_f;else{show_debug_message("SCENE film refused "+e[0]);D.v++;D.t0=_f;}}
         return;
     }
-    var fr=_f-D.fa-round(D.w*60)+6;
-    if(fr>=0 && fr<200 && (fr mod 2)==0){global.sc_shot=array_length(D.shots);array_push(D.shots,{i:global.sc_shot,style:D.v+1,t:round((fr-6)/60*100)/100});}
-    if(fr>=200){D.v++;D.t0=_f;D.fa=-1;}
+    var fr=_f-D.fa;
+    if((fr mod 4)==0 && fr<e[3]*60){global.sc_shot=array_length(D.shots);array_push(D.shots,{i:global.sc_shot,label:e[0],t:round(fr/60*100)/100});}
+    if(fr>=e[3]*60){D.v++;D.t0=_f;D.fa=-1;}
 }

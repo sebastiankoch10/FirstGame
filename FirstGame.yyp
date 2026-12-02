@@ -113,7 +113,7 @@
     {"id":{"name":"handle_chest_selection","path":"scripts/handle_chest_selection/handle_chest_selection.yy",},},
     {"id":{"name":"hazard_fx","path":"scripts/hazard_fx/hazard_fx.yy",},},
     {"id":{"name":"hazard_looks","path":"scripts/hazard_looks/hazard_looks.yy",},},
-    {"id":{"name":"hazard_vortex","path":"scripts/hazard_vortex/hazard_vortex.yy",},},
+    {"id":{"name":"hazard_depth","path":"scripts/hazard_depth/hazard_depth.yy",},},
     {"id":{"name":"hud","path":"scripts/hud/hud.yy",},},
     {"id":{"name":"icon_ab_101","path":"sprites/icon_ab_101/icon_ab_101.yy",},},
     {"id":{"name":"icon_ab_103","path":"sprites/icon_ab_103/icon_ab_103.yy",},},

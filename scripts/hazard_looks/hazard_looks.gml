@@ -16,6 +16,7 @@ function hz_look_warning(_h,_col) {
     if(k=="forest_fairy" || k=="forest_wisp"){telegraph_draw(g,_col,k=="forest_fairy" ? 6 : 2,"flames");return true;} // forest enemies: motes of their light gather in the circle
     if(k=="mini_cast"){hz_pre_cast(_h,_col);return true;} // a bullet fan gathers at the caster, no sector on the ground
     if(k=="elite_slam"){telegraph_draw(g,_col,5,"shadow");return true;} // the shadow of the leaping elite grows where it lands
+    if(k=="dragon_twister"){hzd_twister_warning(_h);return true;} // a small funnel forms where the tornado will rise
     // dragon (pilot): the attack is the warning - precursors instead of a marker (hz_pre_render)
     if(string_pos("dragon_",k)==1){var look=hz_dragon_look(_h);if(look!=""){
         var w=g;if(variable_struct_exists(_h,"warn_g")){w=_h.warn_g;w.elapsed=_h.age;w.duration=_h.warning;w.height=_h.height;}
@@ -56,13 +57,14 @@ function hz_look_activate(_h) {
         // once washed out the screen, recording 27.11.)
         if(!variable_instance_exists(o,"enc_sfx_at") || o.enc_sfx_at!=o.v2_clock){fg_sfx(k=="dragon_meteor" ? "dragon_meteor" : "dragon_magma");o.enc_sfx_at=o.v2_clock;light_flash(g.x,g.y,min(300,g.radius*1.6+40),make_color_rgb(255,121,44),.7,.3,.02);}
         else light_pulse(g.x,g.y,220,make_color_rgb(255,121,44),.6,.25);
-        if(k=="dragon_magma")hzv_spawn(o,g.x,g.y,g.radius,_h.active,round(g.x*.37+g.y*.71)+round(g.radius)); // fire vortex (scripts/hazard_vortex)
+        if(k=="dragon_magma")hzd_spawn(o,g.x,g.y,g.radius,_h.active,round(g.x*.37+g.y*.71)+round(g.radius)); // fire tornado (scripts/hazard_depth)
         return true;
     }
     switch(k) {
         case "mini_charge":fg_sfx("dragon_slam");return true;
         case "mini_thorns":case "env_thorns":{fg_sfx("swamp_1");repeat(fxp_n(8)){var a=vfx_random(360);fxp_add(g.x+lengthdir_x(vfx_random(g.radius),a),g.y+lengthdir_y(vfx_random(g.radius),a),lengthdir_x(40,a),-vfx_random_range(20,50),vfx_random_range(.4,.7),5,vfx_choose(3,4),FXP_PUFF,FXP_LIT,-6,2,.2,.7);}return true;}
         case "dragon_slam":fg_sfx("dragon_slam");return true;
+        case "dragon_twister":return true; // the fire whirl's own sound plays at the release
         case "dragon_vortex":fg_sfx("dragon_vortex");return true;
         case "dragon_arc":case "dragon_bite":case "dragon_tail":case "dragon_beam_line":return true; // the breath/strike light comes from the dragon's state change
         case "dragon_burn_cell":return true; // the impact before it already flashed
@@ -560,25 +562,14 @@ function hz_act_eruption(_g,_age,_k,_t,_seed,_pal,_meteor) {
     }
     draw_set_alpha(1);draw_set_color(c_white);
 }
-/// Fire in the dust wave of the slam: molten cracks open across the band and flames lick along its front.
-function hz_act_shock_fire(_ring,_r0,_r1,_k,_t,_seed,_v) {
-    var pal=vfx_palette(1),n=hz_act_budget(max(10,round(_r1*2*pi/26)));
-    for(var i=0;i<n;i++) {
-        var h=vfx_hash(i,_seed+57)*.5+.5,a=(i+h*.8)*360/n,ra=lerp(_r0+3,_r1-8,.15+.3*h),rb=min(_r1-3,ra+10+16*h);
-        var ax=_ring.x+lengthdir_x(ra,a),ay=_ring.y+lengthdir_y(ra,a),bx=_ring.x+lengthdir_x(rb,a+h*6-3),by=_ring.y+lengthdir_y(rb,a+h*6-3);
-        if(bx<_v.left-14 || bx>_v.right+14 || by<_v.top-14 || by>_v.bottom+20)continue;
-        vfx_pixel_line(ax,ay,bx,by,2,pal[0],_k*.8);vfx_pixel_line(ax,ay,bx,by,1,h>.5 ? pal[2] : pal[1],_k*(.6+.4*sin(_t*9+i)));
-        if(h>.3)hz_act_flame(bx,by,.35+.5*h,_k,pal,false,_t,h);
-    }
-}
 
 /// Burning ground over the exact hit shape: scorched red ground, uneven glow, a living carpet of flames that sprout,
 /// peak and die, a smaller flame fringe at the edge; breath fans glow brighter toward the mouth.
-function hz_act_fire(_g,_age,_active,_seed,_src,_el=1) {
+function hz_act_fire(_g,_age,_active,_seed,_src,_el=1,_dens=1) {
     var k=hz_act_fade(_age,_active);if(k<=0)return;
     var pal=vfx_palette(_el),t=current_time/1000,v=combat_view_rect(),vg=hz_vis_g(_g),area=geo_area(vg),ign=clamp(1-_age/.12,0,1);
     geo_fill(_g,_el==1 ? make_color_rgb(22,8,6) : merge_color(pal[0],c_black,.85),k*.34); // charred ground under the fire (dark, never a bright sheet)
-    var band=_g.shape=="ring",n=hz_act_budget(clamp(round(area/(band ? 620 : 1300)),8,110)),hot=_age<.15,px=array_create(n,-99999),py=array_create(n,0),ps=array_create(n,0),ph=array_create(n,0);
+    var band=_g.shape=="ring",n=hz_act_budget(clamp(round(area/(band ? 620 : 1300)*_dens),4,110)),hot=_age<.15,px=array_create(n,-99999),py=array_create(n,0),ps=array_create(n,0),ph=array_create(n,0);
     for(var i=0;i<n;i++) {
         var h0=vfx_hash(i,_seed+31)*.5+.5,life=t*2.4+h0*3,cyc=floor(life),q=life-cyc;
         var pt=geo_sample(vg,vfx_hash(i*7+cyc,_seed+33)*.5+.5,vfx_hash(i*5+cyc,_seed+35)*.5+.5);
@@ -643,25 +634,6 @@ function hz_act_magma(_g,_age,_active,_seed,_meteor) {
     if(!geo_is_checker(_g))hz_act_eruption(_g,_age,k,t,_seed,pal,_meteor);
     draw_set_alpha(1);draw_set_color(c_white);
 }
-/// Dust wave of the slam over the exact expanding ring band: a billowing wall of dust, thicker at the front, grit thrown
-/// outward (lit dust particles come from fx_hazard_flames_step). The band is the hit area; the inside is not marked.
-function hz_act_shock(_ring,_age,_active,_seed) {
-    var k=hz_act_fade(_age,_active);if(k<=0)return;
-    var r0=geo_inner(_ring),r1=_ring.radius,t=current_time/1000,v=combat_view_rect(),c0=make_color_rgb(70,56,42),c1=make_color_rgb(128,106,80),c2=make_color_rgb(172,148,112);
-    geo_fill(_ring,c0,k*.3);geo_fill(_ring,c1,k*.14);hz_act_shock_fire(_ring,r0,r1,k,t,_seed,v);
-    var m=hz_act_budget(max(16,round(r1*2*pi/4)));
-    for(var i=0;i<m;i++) {
-        var h=vfx_hash(i,_seed+51)*.5+.5,h2=vfx_hash(i,_seed+53)*.5+.5,a=(i+h*.9)*360/m,rr=lerp(r0+4,r1-3,sqrt(h2)),px=round(_ring.x+lengthdir_x(rr,a)),py=round(_ring.y+lengthdir_y(rr,a));
-        if(px<v.left-14 || px>v.right+14 || py<v.top-14 || py>v.bottom+14)continue;
-        var s=max(2,round((3+7*h)*(.6+.4*h2)+sin(t*7+i)));
-        draw_set_alpha(k*.6);draw_set_color(c0);draw_circle(px,py,s,false);
-        draw_set_alpha(k*.55);draw_set_color(c1);draw_circle(px-1,py-round(s*.5),max(1,s-2),false);
-        if(h2>.55){draw_set_alpha(k);draw_set_color(make_color_rgb(52,40,30));draw_rectangle(px+round(s*.4),py-1,px+round(s*.4)+1,py,false);}
-        if(h>.75){draw_set_alpha(k*.4);draw_set_color(c2);draw_circle(px-2,py-s,max(1,s-4),false);}
-        if(h2>.85){var d=r1+2+8*frac(t*3+h);draw_set_alpha(k*.9);draw_set_color(make_color_rgb(60,46,36));draw_rectangle(round(_ring.x+lengthdir_x(d,a)),round(_ring.y+lengthdir_y(d,a))-2,round(_ring.x+lengthdir_x(d,a))+1,round(_ring.y+lengthdir_y(d,a))-1,false);}
-    }
-    draw_set_alpha(1);draw_set_color(c_white);
-}
 /// Bite and tail strike: curved swipe trails (warm dust tones, unlike the player's white sword arcs) sweep through the
 /// exact sector (bite: from both sides, closing like jaws; tail: one sweep across), kicked-up dust settles over it.
 function hz_act_swipe(_g,_age,_tail,_seed) {
@@ -682,7 +654,7 @@ function hz_act_swipe(_g,_age,_tail,_seed) {
 /// of hz_act_fire (_base), a second, denser layer of taller flames over the whole hit shape and fire pillars that shoot
 /// up at changing places inside it. Only the dragon; the other bosses keep hz_act_fire.
 function hz_act_fire_sea(_g,_age,_active,_seed,_src,_base=true,_dens=1) {
-    if(_base)hz_act_fire(_g,_age,_active,_seed,_src);
+    if(_base)hz_act_fire(_g,_age,_active,_seed,_src,1,_dens);
     var k=hz_act_fade(_age,_active);if(k<=0)return;
     var pal=vfx_palette(1),t=current_time/1000,v=combat_view_rect(),vg=hz_vis_g(_g),area=geo_area(vg);
     var n=hz_act_budget(clamp(round(area/380*_dens),4,240)); // _dens < 1: a field that carries a fire vortex (scripts/hazard_vortex)
@@ -729,10 +701,11 @@ function hz_dragon_active(_h,_age) {
     var k=_h.kind,g=_h.g,seed=round(g.x*.37+g.y*.71)+round(g.radius);
     switch(k) {
         // a sea of flames with pillars on every burning surface of the dragon (01.12.2026)
-        case "dragon_arc":case "dragon_cone":hz_act_fire_sea(g,_age,_h.active,seed,true);return true;
+        case "dragon_arc":case "dragon_cone":hz_act_fire_sea(g,_age,_h.active,seed,true,true,.2);hzd_breath(g,_age,_h.active,seed);return true; // the ground burns, the breath flies over it (02.12.2026)
+        case "dragon_twister":hzd_twister_active(_h,_age);return true; // roaming fire tornado (fire whirl, phase 1)
         case "dragon_fire_ring":case "dragon_wall":hz_act_fire_sea(g,_age,_h.active,seed,false);return true;
         case "dragon_meteor_ring":if(g.shape=="ring")hz_act_fire_sea(g,_age,_h.active,seed,false);else{hz_act_magma(g,_age,_h.active,seed,true);hz_act_fire_sea(g,_age,_h.active,seed,false,false);}return true;
-        case "dragon_magma":hz_act_magma(g,_age,_h.active,seed,false);hz_act_fire_sea(g,_age,_h.active,seed,false,false,hzv_ground_density());return true; // the fire vortex rises from it
+        case "dragon_magma":hz_act_magma(g,_age,_h.active,seed,false);hz_act_fire_sea(g,_age,_h.active,seed,false,false,hzd_ground_density());return true; // the fire tornado rises from it (scripts/hazard_depth)
         case "dragon_magma_cell":hz_act_magma(g,_age,_h.active,seed,false);hz_act_fire_sea(g,_age,_h.active,seed,false,false);return true;
         case "dragon_meteor_cell":hz_act_magma(g,_age,_h.active,seed,true);return true;  // impact crater in every cell
         case "dragon_burn_cell":hz_act_fire_sea(g,_age,_h.active,seed,false);return true;    // the cells keep burning
@@ -742,7 +715,7 @@ function hz_dragon_active(_h,_age) {
             var o=_h.ring_origin,ring=hz_ring_at(_h,_age),sd=round(o.x*.37+o.y*.71); // the hit test reads the same ring
             // the slam is its dust wave only: the flat disc over the whole reach went with the markers (user 01.12.2026,
             // picture 3; it was still on the dragon test pictures of 02.12.2026)
-            if(k=="dragon_slam")hz_act_shock(ring,_age,_h.active,sd);
+            if(k=="dragon_slam")hzd_earth_wave(ring,_age,_h.active,sd); // a wave of earth with height (02.12.2026, scripts/hazard_depth)
             else {hz_act_fire_sea(ring,_age,_h.active,sd,false);hz_act_spiral(ring,_age,_h.active,sd);}
             return true;
         }

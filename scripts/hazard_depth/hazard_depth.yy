@@ -1,9 +1,9 @@
 {
   "$GMScript":"v1",
-  "%Name":"hazard_vortex",
+  "%Name":"hazard_depth",
   "isCompatibility":false,
   "isDnD":false,
-  "name":"hazard_vortex",
+  "name":"hazard_depth",
   "parent":{
     "name":"Kampf_und_Klassen",
     "path":"folders/Skripte/Kampf_und_Klassen.yy",

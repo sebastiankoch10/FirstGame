@@ -46,7 +46,7 @@ function fx_hazard_flames_step(_dt) {
     var budget=fxp_n(48);
     for(var i=0;i<array_length(global.bv2_hazards) && budget>0;i++) {
         var h=global.bv2_hazards[i];if(h.age<h.warning || h.age>=h.warning+h.active)continue;
-        // the slam's dust wave leaves lit dust behind its front (the band itself is drawn by hz_act_shock)
+        // the slam's dust wave leaves lit dust behind its front (the wave itself is hzd_earth_wave in scripts/hazard_depth)
         if(h.kind=="dragon_slam" && variable_struct_exists(h,"ring_fn")){var ring=hz_ring_at(h,h.age-h.warning);repeat(min(budget,fxp_n(5))){var a=vfx_random(360),rr=ring.radius-vfx_random(12);fxp_add(ring.x+lengthdir_x(rr,a),ring.y+lengthdir_y(rr,a),lengthdir_x(50,a),lengthdir_y(30,a)-8,vfx_random_range(.5,.9),5,vfx_choose(4,5,6),FXP_PUFF,FXP_LIT,-6,1.5,.1,.75);budget--;}continue;}
         // every active surface of every boss throws up particles of its element (order 28.11.: the phase that hurts is
         // alive and bright); beams have their own sparks, plain hazards and the slam's dust wave are skipped

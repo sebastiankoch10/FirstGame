@@ -1,6 +1,6 @@
 ---
 tags: [system, bosse]
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 # Bosse
 
@@ -81,6 +81,7 @@ updated: 2026-12-01
 - `dragon_encounter_begin`: `enc_extra` verlängert den aktiven Zustand über die ganze Folge (der Drache steht), `enc_sweeps` (drei Durchgänge des Strahls), Meteorregen (`count`+12, Verzögerung 0,55 s), Magmaeruption in drei Runden, Feuerwirbel mit vier langsameren Ringen, Labyrinth (`bc_rect` mit Art `dragon_wall`) statt Meteor-Schachbrett, geteilter Atem mit `enc_stream` (Pixel sprudeln aus dem Maul über `fxp_flame_line`).
 - `dragon_wave_plan`: Wellen von Void-Kugeln (16 bzw. 20 alle 0,5 s, jede dritte ein drehender Ring aus zwölf), Salven (10 alle 0,6 s), Flügelsturm (8 alle 0,7 s); `dragon_encounter_move` feuert sie und lässt den Kopf dem brennenden Strahl-Durchgang folgen.
 - `dragon_enc_hazards`: Bodeneinschlag dreimal im Abstand von 1,5 s.
+- Seit 02.12. (Nutzer, 3D-Effekte): Feuerwirbel in Phase 1 als drei wandernde Feuertornados, 8 s (`enc_twisters`, Gefahr `dragon_twister`, Bahnen in `dragon_twisters_move`); Magmaeruption mit Feuertornado, Bodeneinschlag als Erdwelle, fliegender Flammenatem (Bilder in `scripts/hazard_depth`, [[Telegraphs & Gefahrenflächen]]). Die Ankündigungen tragen die Drachen-Kennung jetzt wirklich (vorher ging sie in `telegraph_draw` verloren).
 - Bilder: `hz_act_fire_sea` und `hz_fire_pillar` (`scripts/hazard_looks`) auf jeder brennenden Fläche des Drachen; Ankündigung ohne Wärmeschleier, Rissnetz und Tönung (`_g.dragon` aus `bv2_hazard`, `hz_pre_core_flames` für Magma).
 - Klänge: `dragon_roar` zu Beginn jeder Attacke, je Attacke ein eigener (`dragon_encounter_release`, `hz_look_activate` für die Wände).
 

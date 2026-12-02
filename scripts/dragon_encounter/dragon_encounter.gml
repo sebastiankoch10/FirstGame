@@ -35,7 +35,7 @@ function dragon_encounter_begin(_b,_kind) {
     _b.enc_cfg=c;_b.enc_hits=0;_b.enc_waves=0;_b.dragon_next_hit=0;_b.enc_zones=[];_b.dragon_magma=[];_b.enc_lanes=[];_b.enc_combo=undefined;_b.enc_combo_fired=false;
     // longer attacks (user 01.12.2026: "so 10 Sekunden mit beschaeftigt sein oder 15, 20"): enc_extra lengthens the active
     // state over the whole sequence, so the dragon stands while its fire streams; enc_sweeps are the passes of the beam
-    _b.enc_extra=0;_b.enc_sweeps=[];
+    _b.enc_extra=0;_b.enc_sweeps=[];_b.enc_twisters=[];
     // volley lanes: one telegraph per parallel bullet of the first wave, same offsets as dragon_encounter_bullets (WYSIWYG;
     // before 27.11. always 3 lanes, so with 4+ bullets from minute 15 the bullets flew beside the announced lanes)
     if(_kind=="volley"){var lanes=3+_b.v2_scaling.projectiles;for(var lane=0;lane<lanes;lane++){var lo=(lane-(lanes-1)*.5)*46;array_push(_b.enc_lanes,telegraph_make("line",origin.x+lengthdir_x(lo,_b.dragon_angle+90),origin.y+lengthdir_y(lo,_b.dragon_angle+90),880,c.warning,_b.dragon_angle,0,26));}}
@@ -102,6 +102,18 @@ function dragon_encounter_begin(_b,_kind) {
             }
             _b.enc_extra=.4+3*2.4+1.8-c.active;
         }
+        if(_kind=="vortex" && !bc_complex(_b,2)) {
+            // Fire whirl, phase 1 (user 02.12.2026: "eine Attacke, wo die ganze Zeit Tornados rumfliegen"): three fire
+            // tornados rise around the dragon and roam the field between it and the player for eight seconds, each hitting
+            // on its own moving circle (40 px, every 0.5 s while inside). Replaces the single expanding ring of phase 1;
+            // the closing rings of the later phases stay. Paths: from the start beside the dragon over two seconds into a
+            // wandering figure around the middle (dragon_twisters_move); at most about 130 px/s, slower than every class.
+            var dirp=point_direction(_b.x,_b.y,pl.x,pl.y),cxm=lerp(_b.x,pl.x,.6),cym=lerp(_b.y,pl.y-10,.6);
+            for(var i=0;i<3;i++){var h=vfx_hash(i,_b.v2_cycle+29)*.5+.5,sa=dirp+(i-1)*58;
+                array_push(_b.enc_twisters,{sx:clamp(_b.x+lengthdir_x(170,sa),80,room_width-80),sy:clamp(_b.y-10+lengthdir_y(140,sa),80,room_height-80),cx:cxm,cy:cym,
+                    ax:150+70*h,ay:90+50*h,wx:.42+.16*i,wy:.55+.12*h,px:i*2.1+h,py:i*1.3+h*2,h:undefined});}
+            _b.enc_extra=8-c.active;
+        }
         if(_kind=="vortex" && bc_complex(_b,2)) {
             // Fire rings contract from outside toward the dragon (they drive kiters inward): walk through the opening,
             // jump over a band (ground) or dodge through it. Three waves 0.6 s apart, openings at different angles.
@@ -132,6 +144,11 @@ function dragon_enc_hazards(_b,_kind,_c) {
         case "arc":h=bv2_sector(_b,"dragon_arc",g.x,g.y,g.radius,g.angle,g.span,_c.warning,_c.active,_c.damage,_c.height);break;
         case "beam":if(!(variable_instance_exists(_b,"enc_sweep") && is_struct(_b.enc_sweep)))h=bv2_hazard(_b,"dragon_beam_line",telegraph_make("line",g.x,g.y,g.radius,_c.warning,g.angle,0,g.width),_c.active,_c.damage,_c.height,false,undefined);break;
         case "slam":case "vortex":{
+            if(_kind=="vortex" && array_length(_b.enc_twisters)>0) { // phase 1: roaming tornados instead of the ring
+                for(var i=0;i<array_length(_b.enc_twisters);i++){var tw=_b.enc_twisters[i],th=bv2_zone(_b,"dragon_twister",tw.sx,tw.sy,40,_c.warning+i*.25,8-i*.25,_c.damage,"all");
+                    if(is_struct(th) && !th.expired){bv2_cadence(th,.5,false);th.enc=true;th.col=col;tw.h=th;}}
+                break;
+            }
             // the slam strikes three times, 1.5 s apart (01.12.2026, longer attacks)
             for(var rep=0;rep<(_kind=="slam" ? 3 : 1);rep++) {
                 var o={x:g.x,y:g.y},r0=dragon_ring_geometry(_kind,o,0,_c.active);r0.duration=_c.warning+rep*1.5;r0.elapsed=0;
@@ -198,6 +215,7 @@ function dragon_encounter_move(_b,_dt) {
     if(_b.boss_state=="windup" || _b.boss_state=="active") {
         // Hit tests run in bv2_hazards_step (shared hazards from dragon_enc_hazards); here only the attack's own logic.
         var kind=_b.boss_cast,c=_b.enc_cfg,g=_b.enc_geometry;
+        if(kind=="vortex")dragon_twisters_move(_b);
         if(_b.boss_state=="active") {
             var age=_b.v2_state_age;
             if(is_struct(_b.enc_combo) && !_b.enc_combo_fired) {
@@ -232,6 +250,17 @@ function dragon_encounter_move(_b,_dt) {
         var pl=ObjectPlayer,dir=point_direction(_b.x,_b.y,pl.x+(pl.x<_b.x ? 245 : -245),pl.y+200),v=65+bc_config().far_speed_dragon*bc_pressure(_b); // faster when the player keeps away
         _b.chase_vx=lengthdir_x(v,dir);_b.chase_vy=lengthdir_y(v,dir);_b.x=clamp(_b.x+_b.chase_vx*_dt,140,room_width-140);_b.y=clamp(_b.y+_b.chase_vy*_dt,310,room_height-24);
         if(abs(pl.x-_b.x)>40)_b.dragon_facing=pl.x<_b.x ? -1 : 1;
+    }
+}
+/// Roaming tornados of the fire whirl (phase 1): each hazard's circle follows its path on the hazard's own clock (it
+/// stands at its start while it forms, then moves; the picture, scripts/hazard_depth, draws where the circle is).
+function dragon_twisters_move(_b) {
+    if(!variable_instance_exists(_b,"enc_twisters"))return;
+    for(var i=0;i<array_length(_b.enc_twisters);i++) {
+        var tw=_b.enc_twisters[i],h=tw.h;if(!is_struct(h) || h.expired)continue;
+        var ta=max(0,h.age-h.warning),m=clamp(ta/2,0,1);m=m*m*(3-2*m);
+        var rx=tw.cx+tw.ax*sin(tw.wx*ta+tw.px),ry=tw.cy+tw.ay*sin(tw.wy*ta+tw.py);
+        h.g.x=clamp(lerp(tw.sx,rx,m),60,room_width-60);h.g.y=clamp(lerp(tw.sy,ry,m),60,room_height-60);
     }
 }
 /// Expanding ring of the slam and the vortex at state age _age: the ONE geometry for the hit test (step), the picture

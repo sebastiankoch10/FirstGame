@@ -50,7 +50,7 @@ SPRITE_RULES = [
 SCRIPT_RULES = [
     (r'^(gameplay|gameplay_polish|reset_round|player_artpack|apply_passives|hud|pause_tabs|menu_v3|world_map|pad_input|savegame|title_menu|run_progress|run_pickups|run_lives|progression_audit|render_pipeline|render_fx|fx_character)$', 'Skripte/Kern_und_Spieler'),
     (r'^(review_center|review_registry_data)$', 'Skripte/Entwicklung_Review'),
-    (r'^(hazard_fx|fx_attacks|hazard_looks|hazard_vortex)$', 'Skripte/Kampf_und_Klassen'),
+    (r'^(hazard_fx|fx_attacks|hazard_looks|hazard_depth)$', 'Skripte/Kampf_und_Klassen'),
     (r'^(master_combat|class_weapons|combat_feedback|attack_telegraph|attack_timeline)$', 'Skripte/Kampf_und_Klassen'),
     (r'^(spell|spell_v2|spell_v2_catalog|spell_vfx|spell_world_v2|spell_choices_v2|spell_ui_v2|cast_spell|get_spell_data|spell_autocast|run_spell_stats|handle_chest_selection|passives_v3)$',
      'Skripte/Zauber'),
