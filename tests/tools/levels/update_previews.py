@@ -14,7 +14,7 @@ sys.path.insert(0, str(HERE))
 from gm_project import ROOT, Project  # noqa: E402
 import sys as _sys_ap; _sys_ap.path.insert(0, str(ROOT / 'tests' / 'tools' / 'assets')); import art_paths as AP  # noqa: E402
 
-TARGETS = {'forest': ('spr_lv_forest_preview', 'level_forest'), 'swamp': ('spr_lv_sw_preview', 'level_swamp'), 'ashfrost': ('spr_lv_af_preview', 'level_ashfrost')}
+TARGETS = {'forest': ('spr_lv_forest_preview', 'level_forest')}  # swamp and ashfrost ruins left the game on 29.11.2026
 
 
 def main():

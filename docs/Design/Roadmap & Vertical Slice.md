@@ -271,6 +271,7 @@ Vorgaben in [[Kampf & Begegnungen]] (Horde, Zielwahl, Nebel), [[Progression & Bu
 | K25 | Magmaeruption mit Feuerwirbel (Nutzer: „Wirbel, mehr Effekte und Pixel auf verschiedenen Ebenen“, Skizze); drei Versionen zur Wahl (Feuertornado, Flammenspiralen, Strudel) | **DONE** 02.12.: Nutzer wählt Version 1 (Feuertornado); 2 und 3 entfernt |
 | K28 | Drache als Ultimate-Kampf: geschriebener Ablauf je Phase, Kombinationen, Kessel, Zwischenphase Himmelsbrand, Enrage Weltenbrand, Ansagen (`scripts/dragon_ultimate`) | siehe Tests 02.12.; Zeitraffer beim Nutzer; Werte erste Fassung |
 | K27 | Schachbrett zurück (mit Schweif und Glut), Feuerringe als Kreis-Labyrinth (breit, schmal, schmal), Bodeneinschlag ohne Warnkreis, Bausteine Tornado und Strom mit Farbe auf Feuerringe, Meteore, Flügelsturm, Void | **TESTED** 02.12. (Suiten), Filme beim Nutzer; erste Fassung |
+| K29 | Testraum: Trainingspuppe mit Schadenszähler, Fähigkeiten auf jedem Rang, Stufe hoch und runter, Talentpunkte ohne Grenze, Ausrüstung, Monster und Bosse rufen (Testmenü, Modus „Testraum“; `scripts/test_room`); dazu Aufräumen der Werkzeuge von Sumpf und Aschenfrost, Talentvorschau weicht Karte und Ring aus | **TESTED** 02.12. (Feature-Suite); im eigenen Spiel nicht gesichtet |
 | K26 | 3D-Effekte nach dem Feuertornado: Bodeneinschlag als Erdwelle, fliegender Flammenatem, Feuerwirbel Phase 1 als wandernde Tornados (`scripts/hazard_depth`) | **TESTED** 02.12. (Suiten), Filme beim Nutzer; erste Fassung, nicht abgenommen |
 
 ### Offene Fragen

@@ -3,8 +3,9 @@
 function boss_test_enabled() {return BOSS_TEST_MENU_ENABLED;}
 function boss_test_settings() {
     if(!variable_global_exists("boss_test_menu_config"))global.boss_test_menu_config={mode:"boss",boss:"storm_warden",minute:30,class_name:"Sword",seed:1337,random_build:false,difficulty_index:1,attack:0,message:"",
-        level:0,scene_minute:5,build:1,spell:0,spell_level:9,gear:0,enemies:0,run_minute:24,run_talents:0,run_gear:0,talents:4};
+        level:0,scene_minute:5,build:1,spell:0,spell_level:9,gear:0,enemies:0,run_minute:24,run_talents:0,run_gear:0,talents:4,room_minute:10};
     if(!variable_struct_exists(global.boss_test_menu_config,"talents"))global.boss_test_menu_config.talents=4; // all talents by default (user 01.12.2026)
+    if(!variable_struct_exists(global.boss_test_menu_config,"room_minute"))global.boss_test_menu_config.room_minute=10; // test room (scripts/test_room)
     return global.boss_test_menu_config;
 }
 function boss_test_preset(_minute) {
@@ -114,13 +115,14 @@ function test_restart() {
     if(r.kind=="boss")return boss_test_start(r.args[0],r.args[1],r.args[2],r.args[3],r.args[4],r.args[5],r.args[6],r.args[7],r.args[8]);
     if(r.kind=="run")return run_test_start(json_parse(json_stringify(r.s)),variable_struct_exists(r,"lead") ? r.lead : 0);
     if(r.kind=="scene")return scene_test_start(json_parse(json_stringify(r.s)));
+    if(r.kind=="room")return troom_start(json_parse(json_stringify(r.s)));
     return false;
 }
 function boss_test_end() {
     if(variable_global_exists("boss_test") && is_struct(global.boss_test) && global.boss_test.active) {
         global.selected_character=global.boss_test.restore_character;global.selected_level=global.boss_test.restore_level;global.boss_test.active=false;
     }
-    global.boss_test_pending=undefined;
+    global.boss_test_pending=undefined;global.test_room=undefined;
 }
 function boss_test_tick(_dt) {
     if(!variable_global_exists("boss_test") || !is_struct(global.boss_test) || !global.boss_test.active)return;
@@ -175,6 +177,7 @@ function boss_test_menu_labels() {
         return ["Modus: Freie Szene","Level: "+names[s.level],"Spielminute: "+string(s.scene_minute),"Klasse: "+actor,"Build: "+["Leer","Ausgewogen","Zufaellig (gueltig)"][s.build],
             "Zauber dazu: "+spell,"Zauberstufe: "+string(s.spell_level),"Ausruestung: "+["Keine","Magisch","Selten","Legendaer"][s.gear],"Gegner: "+["Normal","Keine"][s.enemies],"Talente: "+boss_test_talent_label(s.talents),"Szene starten","Zurueck"];
     }
+    if(s.mode=="room")return ["Modus: Testraum (Puppe, Faehigkeiten, Monster)","Level: "+level_names()[s.level],"Spielminute: "+string(s.room_minute)+" (Staerke der Monster)","Klasse: "+actor,"Testraum starten","Zurueck"];
     if(s.mode=="run") {
         var rn=level_names(),pre=boss_test_preset(s.run_minute),fought=run_test_fought(s.run_minute),nx=run_test_next(s.level,s.run_minute);
         return ["Modus: Run ab Minute X","Level: "+rn[s.level],"Startminute: "+string(s.run_minute),"Klasse: "+actor,"Build: "+(s.build==2 ? "Zufaellig (gueltig)" : "Ausgewogen"),
@@ -202,8 +205,17 @@ function scene_test_spells() {
 function boss_test_seed_row() {return boss_test_settings().mode=="boss" ? 7 : -1;}
 function boss_test_menu_change(_row,_delta=1) {
     var s=boss_test_settings();s.message="";
-    if(_row==0){var modes=["boss","scene","run"],mi=0;for(var i=0;i<3;i++)if(modes[i]==s.mode)mi=i;s.mode=modes[(mi+3+_delta) mod 3];menu_index=0;return;}
+    if(_row==0){var modes=["boss","scene","run","room"],mi=0;for(var i=0;i<4;i++)if(modes[i]==s.mode)mi=i;s.mode=modes[(mi+4+_delta) mod 4];menu_index=0;return;}
     if(_row==3){var classes=["Sword","Mage","Ranger","Samurai","random"],index=0;for(var i=0;i<5;i++)if(classes[i]==s.class_name)index=i;s.class_name=classes[(index+5+_delta) mod 5];return;}
+    if(s.mode=="room") { // test room (user 02.12.2026, scripts/test_room)
+        switch(_row) {
+            case 1:s.level=(s.level+level_count()+_delta) mod level_count();break;
+            case 2:s.room_minute=clamp(s.room_minute+5*_delta,0,30);break;
+            case 4:if(!troom_start(s))s.message="Der Testraum konnte nicht gestartet werden.";break;
+            case 5:menu_mode="main";menu_index=title_main_index("Testmodus");break;
+        }
+        return;
+    }
     if(s.mode=="run") {
         switch(_row) {
             case 1:s.level=(s.level+level_count()+_delta) mod level_count();break;
@@ -317,6 +329,7 @@ function scene_test_start(_s) {
     reset_round();room_goto(level_room(_s.level));return true;
 }
 function scene_test_pending_start(_r) {
+    global.test_room=undefined; // set again at the end for the test room
     global.boss_test={active:true,scene:true,boss:"Szene",minute:_r.minute,class_name:_r.class_name,seed:_r.seed,ability:-1,invulnerable:false,difficulty_multiplier:1,
         restore_character:_r.restore_character,restore_level:_r.restore_level,attack_log:[],debug_hitboxes:false};
     random_set_seed(_r.seed);global.choice_rng=_r.seed;global.round_seconds=_r.minute*60-(variable_struct_exists(_r,"lead") ? _r.lead : 0);global.round_active=true;global.game_over=false;global.game_paused=false;
@@ -334,6 +347,7 @@ function scene_test_pending_start(_r) {
     if(!(variable_struct_exists(_r,"run") && _r.run) && variable_struct_exists(_r,"talents") && _r.talents>0)talent_test_preset(_r.talents); // scene: talent preset
     apply_passives(ObjectPlayer);ObjectPlayer.hp=ObjectPlayer.max_hp;ObjectPlayer.hud_hp_trail=ObjectPlayer.hp;
     if(variable_struct_exists(_r,"run") && _r.run)run_test_apply(_r);
+    if(variable_struct_exists(_r,"room") && _r.room)troom_setup(_r.minute); // test room (scripts/test_room)
     show_debug_message("SCENE_TEST_START "+json_stringify({level:_r.level,minute:_r.minute,class_name:_r.class_name,spell:_r.spell,spell_level:_r.spell_level,gear:_r.gear,enemies:_r.enemies}));
     return true;
 }

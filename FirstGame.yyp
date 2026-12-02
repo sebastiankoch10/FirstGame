@@ -77,8 +77,6 @@
   },
   "name":"FirstGame",
   "resources":[
-    {"id":{"name":"amb_fg_ruins","path":"sounds/amb_fg_ruins/amb_fg_ruins.yy",},},
-    {"id":{"name":"amb_fg_swamp","path":"sounds/amb_fg_swamp/amb_fg_swamp.yy",},},
     {"id":{"name":"apply_passives","path":"scripts/apply_passives/apply_passives.yy",},},
     {"id":{"name":"atmos_fx","path":"scripts/atmos_fx/atmos_fx.yy",},},
     {"id":{"name":"atmosphere","path":"scripts/atmosphere/atmosphere.yy",},},
@@ -1289,6 +1287,7 @@
     {"id":{"name":"talent_tree_v4","path":"scripts/talent_tree_v4/talent_tree_v4.yy",},},
     {"id":{"name":"talent_v3","path":"scripts/talent_v3/talent_v3.yy",},},
     {"id":{"name":"talents","path":"scripts/talents/talents.yy",},},
+    {"id":{"name":"test_room","path":"scripts/test_room/test_room.yy",},},
     {"id":{"name":"title_menu","path":"scripts/title_menu/title_menu.yy",},},
     {"id":{"name":"weapon_elements","path":"scripts/weapon_elements/weapon_elements.yy",},},
     {"id":{"name":"weather","path":"scripts/weather/weather.yy",},},

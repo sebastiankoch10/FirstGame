@@ -1,11 +1,11 @@
 ---
 tags: [system, bosse]
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 # Boss-Testmodus
 
 ## Zweck
-Entwicklermenü „Testmodus“ im Hauptmenü (bis 25.11. „Boss testen“). Zwei Modi, umschaltbar in der ersten Zeile.
+Entwicklermenü „Testmodus“ im Hauptmenü (bis 25.11. „Boss testen“). Vier Modi, umschaltbar in der ersten Zeile: Bosskampf, freie Szene, Run ab Minute X, Testraum.
 
 ## Wichtige Dateien
 - `scripts/boss_test_mode`:
@@ -34,11 +34,27 @@ Entwicklermenü „Testmodus“ im Hauptmenü (bis 25.11. „Boss testen“). Zw
 - **Direktstart Waldwandel** im Run-Modus: `run_test_start(s, 10)` beginnt zehn Sekunden vor Minute 25 (`lead`).
 - **Elemente im Testmodus** unbegrenzt und bekannt (`element_unlimited`, `element_seen`, [[Elemente]]).
 
+## Testraum (seit 02.12.2026, Nutzerauftrag)
+„Ein Testraum, in dem ich alles testen kann: eine Puppe wie die Trainingspuppe in WoW, unendlich skillen, Level hoch und runter, Monster spawnen.“
+- **Start:** Testmenü, Modus „Testraum“: Level, Spielminute (0–30 in Fünferschritten), Klasse. Startet als freie Szene ohne Aufbau, ohne Gegner (`troom_start` → `scene_test_pending_start` → `troom_setup`).
+- **Die Welt steht still:** Die Spielminute bleibt fest, keine Horde, keine geplanten Bosse, kein Tempel, kein Waldwandel (`troom_step`, `dwp_level_enabled`).
+- **Trainingspuppe:** Strohpuppe neben der Figur (Typ `ObjectMonster` mit `troom_dummy`), stirbt nie (auch nicht mit „Jeder Treffer tötet“), greift nicht an, bleibt stehen. Sie zeigt den Schaden je Sekunde über ihr; die Schadensbox rechts zeigt Schaden je Sekunde über 5 s, Gesamtschaden mit Zeit und den größten Treffer (`troom_dummy_step`, `troom_dps`).
+- **Testmenü (Taste P, am Controller View; das Spiel pausiert):**
+  - Puppe aufstellen oder entfernen, Zähler zurücksetzen.
+  - Figur: Stufe −1 / +1 / +10, +10 und +100 Talentpunkte (Testpunkte, beliebig oft), Talente zurücksetzen, Talentfenster öffnen, heilen, unverwundbar, jeder Treffer tötet, Ausrüstung magisch / selten / legendär (je Klick ein Teil) oder ablegen.
+  - Spielminute −5 / −1 / +1 / +5: Stärke der gerufenen Monster (gleiche Faktoren wie der Run).
+  - Fähigkeiten: alle 6 aktiven und 6 passiven des Angebots mit −, + und „9“, Rang 0 entfernt; je drei Plätze wie im Spiel.
+  - Monster: Skelettkrieger, -späher, -wache, Waldfee, Waldschlange, Irrwisch (auch Elite), Elite-Krieger; Anzahl 1 / 5 / 20; alle entfernen.
+  - Bosse: drei Minibosse, Sumpfbehemoth, Zwillingshexen, Drache (alle neun Fähigkeiten, Ultimate-Kampf); ein neuer ersetzt den alten; Boss entfernen.
+- **Dateien:** `scripts/test_room` (`troom_*`); Haken in `boss_test_mode` (Modus „room“, Neustart, Ende), `ObjectController` Step und Draw GUI, `ObjectMonster` Step und Draw, `world_progression`, `spell` (Ein-Treffer-Hilfe schont die Puppe).
+- **Tests:** Feature-Suite, 21 Prüfungen beim Schwertmeister (Aufbau, Puppe, Fähigkeiten, Stufe, Punkte, Ausrüstung, Minute, Monster, Bosse, Menü mit Klick, Ende), Bilder `world-test-room`, `test-room-hud`, `test-room-menu`.
+
 ## Abhängigkeiten
 [[Bosse]] · [[Talente]] · [[Ausrüstung]] · [[Zauber & Passiva]] · [[UI, HUD & Menüs]]
 
 ## Bekannte Probleme
 - Der Menüpunkt ist auch in normalen Builds sichtbar, solange das Makro auf `true` steht.
+- Testraum: Monster greifen die Figur an wie im Spiel; „Unverwundbar“ im Testmenü schützt. Die Puppe zählt nur Schaden, den sie selbst nimmt (Flächen, die mehrere Ziele treffen, zählen je Ziel).
 - Die Build-Voreinstellungen (`boss_test_preset`) sind **seit 26.11. auf die gemessene Bot-Progression kalibriert** (Nutzerfreigabe). Level 17/33/51/70/87/100 und `decisions` 19/38/53/77/95/108 für Minute 5/10/15/20/25/30. Es sind Bot-Werte; sobald echte Läufe vorliegen (`progression_audit`), mit ihnen gegenprüfen.
 - **Messung 26.11.** (`QA/tools/analyze_levels.py`; 1080 Bot-Läufe vom 24.11. und 108 Läufe mit aktuellem Code; nur Läufe, die den Zeitpunkt erreichen, daher wenige Fälle ab Minute 15):
 

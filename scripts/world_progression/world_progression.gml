@@ -57,6 +57,7 @@ function dwp_level_enabled() {
     var d=level_def(0);if(!variable_struct_exists(d,"progression") || d.progression!="dwp")return false;
     if(variable_global_exists("dwp_disabled") && global.dwp_disabled)return false;
     if(review_active())return false;
+    if(troom_active())return false; // the test room: time stands still, no temple, no closing forest
     if(variable_global_exists("boss_test") && is_struct(global.boss_test) && global.boss_test.active)return variable_struct_exists(global.boss_test,"scene") && global.boss_test.scene;
     return dwp_state().phase!="open" || !global.boss_spawned[BOSS_SLOT_FINAL];
 }

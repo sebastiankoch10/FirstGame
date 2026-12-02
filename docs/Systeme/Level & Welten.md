@@ -1,6 +1,6 @@
 ---
 tags: [system, level]
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 # Level & Welten
 
@@ -15,7 +15,6 @@ Eine Welt seit 29.11.: der Wald (`Room1`, handgebauter Master-Wald). Sumpf und A
   - Levelindex: 0 = Wald (`Room1`, eigener Renderer `master_world`); weitere Level gibt es nicht. `poi_kit` nennt die Kulissenteile für Ruinen der Fundorte, `music` / `music_late` die Musik ([[Audio]]).
   - Gegnerarten tragen `scale` und optional `baked` (in Zielgröße gerenderte Grafik); `monster_art_div()` rechnet beim Zeichnen um, siehe [[Gegner & Spawns]].
 - `scripts/level_world`: Laufzeit (Bodenchunks, Requisiten, Kollisionsraster, Umweltgefahren, Lichter, Minimap).
-- `scripts/level_layout_swamp` und `scripts/level_layout_ashfrost`: generierte Daten, **nicht von Hand ändern**. Erzeugt mit `tests/tools/levels/build_level.py`.
 - `scripts/master_world`: der Wald. Objekte: `ObjectMasterWorld`, `ObjectMasterScenery`, `ObjectLevelWorld`, `ObjectLevelProp`.
 - Räume: `RoomMenu`, `Room1`. Fehlt der Raum eines Levels, führt `level_room` in den Wald.
 - Doku: `docs/_archive/berichte/LEVEL_EXPANSION_PROGRESS.md`. Test: `tests/level_harness.gml`.
@@ -44,7 +43,7 @@ Eine Welt seit 29.11.: der Wald (`Room1`, handgebauter Master-Wald). Sumpf und A
 
 ## Dünnerer Wald (seit 01.12.2026)
 - `forest_thin` (`scripts/world_progression`, einmal je Lauf aus `dwp_step`, Feld `thinned` in `global.dwp`): je Quadrat von `FOREST_THIN_CELL` (224 px) bleiben `FOREST_THIN_KEEP` (2) Bäume, nach Lage ausgewählt; Anzahl in `global.forest_thinned`. Bäume sperren keine Wege.
-- Offen: `scripts/level_layout_swamp` und `scripts/level_layout_ashfrost` gehören zu den am 29.11. entfernten Levels (Aufräumen gemeldet).
+- **Aufgeräumt 02.12.:** Die Erzeugungswerkzeuge der entfernten Level (`build_level.py`, `swamp*.py`, `ashfrost*.py`, `worldgen.py`, `props_common.py`, `build_enemies.py`, `enemies.py`) und die ungenutzten Umgebungsklänge `amb_fg_swamp`, `amb_fg_ruins` sind gelöscht (Git-Historie; die Klangquellen liegen weiter in `Audio/Ambience/`). Die Layout-Skripte waren schon am 29.11. entfernt.
 
 ## Abhängigkeiten
 [[Gegner & Spawns]] · [[Licht, Wetter & Effekte]] · [[Audio]] · [[Spieler & Bewegung]] · [[Rendering & Pixelraster]]
@@ -57,5 +56,4 @@ Eine Welt seit 29.11.: der Wald (`Room1`, handgebauter Master-Wald). Sumpf und A
 
 ## Bekannte Probleme
 - **Weltverlauf (Prototyp):** Der Wald ist ein fester Raum von 4.096 px; der Weg zum Tor ist deshalb nur etwa 700–1.200 px lang, die fünf Minuten des Übergangs entstehen über die Zeit. Werte für Tempo und Dornenschaden sind ungetestete Designwerte. Bot-Simulationen (`QA/tools/run_cohort.py`) kennen den Übergang nicht und erreichen den Endboss nicht.
-- Die Layoutdaten sind generiert: Änderungen nur über `build_level.py`, sonst gehen sie beim nächsten Erzeugen verloren.
 - **Entfernt am 28.11. (Nutzerauftrag Aufräumen):** die Rückfallräume `RoomCrypt` und `RoomRuins`, ihr Objekt `ObjectEnvironmentDecoration`, das Tileset `Grass`, der gemischte Gegnerpool des ersten Prototyps (`population_spawn_enemy_base` erzeugt im Wald nur noch Skelette) und die Werkzeuge der frühen Migration (`finish_art_migration.py`, `normalize_art_resources.py` u. a.). Von den Gegnerstreifen aus ArtPack 0.1 bleiben `slime` (Standardbild der Boss-Begleiter außerhalb des Walds) und die Bossarten `golem`, `boar`, `plant`, `dragon`.

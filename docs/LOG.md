@@ -4,6 +4,12 @@ updated: 2026-12-02
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-02 · Claude · Testraum (K29), Talentvorschau, Aufräumen Sumpf/Aschenfrost
+- Neu `scripts/test_room`: vierter Modus des Testmenüs mit Trainingspuppe (Schadenszähler), Menü auf P / View (Stufe, Talentpunkte, Fähigkeiten Rang 0–9, Ausrüstung, Spielminute, Monster, Bosse); Haken in `boss_test_mode`, `ObjectController` Step/Draw GUI, `ObjectMonster` Step/Draw, `world_progression`, `spell` (Ein-Treffer-Hilfe schont die Puppe); IDE-Ordner.
+- `talent_v3`: `tv3_preview_rect` meidet Karte und Elementring (`tv3_overlap`), Hinweis in der Karte bricht um. Feature-Suite: 21 Prüfungen Testraum, 1 Prüfung Vorschau (1068).
+- Entfernt: `tests/tools/levels/` build_level, swamp, swamp_ground, ashfrost, ashfrost_ground, worldgen, props_common, build_enemies, enemies; Klänge `amb_fg_swamp`, `amb_fg_ruins`. Doku: Boss-Testmodus, Talente, Level & Welten, Audio, Gegner & Spawns, Assets & Pipeline, Roadmap K29, DECISIONS, Bugs & Ideen, AGENTS.md.
+- Tests: alle Suiten PASS (docs, anchors, static, regression 829, feature 1068, boss 199, level 48, classes 151, visual 30, world 100); docs, regression, feature auf dem Endstand, die übrigen vor zwei reinen Zeichenänderungen.
+
 ### 2026-12-02 · Claude · Drache als Ultimate-Kampf (K28)
 - Neu `scripts/dragon_ultimate`: geschriebener Ablauf je Phase mit Kombinationen (abgeschnittene Attacken laufen weiter), Kessel aus Feuer (Spieler bleibt drinnen, Wand brennt), Zwischenphase Himmelsbrand (Drache unerreichbar), Enrage Weltenbrand nach 150 s in Phase 4, Ansagen der Mechaniken und Phasen. Haken in `boss_framework_v2`, `boss_choreo` (`bc_complex`), `spell` (`apply_attack_damage`), `run_lives`, `ObjectController` Draw End / Draw GUI; Tornados bewegen sich unabhängig (`dragon_encounter`).
 - Film `record_scene.py dragonult` (Zeitraffer, Liste der Ansagen); Doku: Boss-Design E2, DECISIONS, Roadmap K28, Systemnotizen Bosse und Tests & QA, AGENTS.md.

@@ -88,8 +88,7 @@ function level_music_asset() {
     return audio_exists(a) ? a : mus_fg_level1_main;
 }
 
-/// Sprite scale divisor: creatures marked baked are rendered at their cfg.scale (pixel density 1:1, see
-/// tests/tools/levels/enemies.py creature_spec), so they are drawn at monster_scale/cfg.scale (1 unless elite).
+/// Sprite scale divisor (monster_art_div below): forest skeletons with baked role sets are drawn 1:1.
 /// Switch (on): an earlier suspicion that it broke the level suite was the suite's real frame time (fixed 26.11.).
 #macro ENEMY_MOTION_ENABLED true
 /// Movement identity per species (Phase 2B, docs/Design/Kampf & Begegnungen.md 7): whole-pixel body offsets layered on

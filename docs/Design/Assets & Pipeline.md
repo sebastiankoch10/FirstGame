@@ -49,8 +49,8 @@ Rang 2 unter [[Leitbild]].
 | `bosses/directional_2026-11` | 16 | 1 | `tests/tools/bosses/import_boss_models.py` | **Quelle** der Boss-Figuren (Codex, 29.11.): Feuerhexe, Eishexe, Sumpfbehemoth in acht Richtungen (184 Sprites); grüner Drache als Farbvorlage (`recolor_dragon.py`) |
 | `bosses/review_concepts_2026-11` | 6 | 0 | – | Entwurfsbögen von Codex zur Auswahl (Referenz, nicht im Spiel) |
 | `master_world` | 162 | 157 | `rebuild_master_world.py` u. a. | Quelle Wald und Skelette |
-| `level_swamp`, `level_ashfrost`, `level_forest` | 105 / 96 / 2 | 101 / 92 / 0 | `build_level.py`, `update_previews.py` | Quelle bzw. generiert (Level) |
-| `level_enemies` | 40 | 0 | `build_enemies.py` | Quelle der Sumpf- und Ruinengegner |
+| `level_swamp`, `level_ashfrost`, `level_forest` | 105 / 96 / 2 | 101 / 92 / 0 | `update_previews.py` (nur Wald) | Generiert (Level); Sumpf und Ruinen seit 29.11. nicht im Spiel, ihr Generator `build_level.py` seit 02.12. entfernt (Git-Historie) |
+| `level_enemies` | 40 | 0 | – (`build_enemies.py` seit 02.12. entfernt) | Generiert: Sumpf- und Ruinengegner, seit 29.11. nicht im Spiel |
 | `spell_v2` | 102 | 96 | `import_spell_v2.py`, `build_spell_v2_catalog.py` | Quelle Zaubericons und Effekte, Katalog `catalog.json` |
 | `atmosphere_v2` (seit 26.11. unter `bosses/`) | 56 | 52 | `import_atmosphere_art.py`, `prepare_atmosphere_art.ps1` | **Quelle** der Miniboss-Modelle (`spr_fg_boss_golem`, `spr_fg_boss_dragon`), der Magnetkugel und der Münze; die Krieger-v2-Bögen darin sind ungenutzt |
 | `environment` | 21 | 17 | kein Werkzeug mehr (`finish_art_migration.py` am 28.11. entfernt) | Quelle Umgebung der frühen Migration; die Räume dazu sind gelöscht |

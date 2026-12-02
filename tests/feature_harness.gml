@@ -300,7 +300,8 @@ function ft_controller_tick() {
             if(global.ft_frame==14)global.ft_mouse_press=mb_left;
             if(global.ft_frame==16){ft_check(talent_rank(talent_core_id())==talent_find(talent_core_id()).max && tv3_state().radial=="","a click on a large node with a rank missing learns that rank, no element ring opens");global.ft_mouse_press=mb_left;}
             if(global.ft_frame==18){ft_check(tv3_state().radial==talent_core_id(),"one more click on the complete large node opens the element ring");global.ft_shot="talents-ring-"+cls;}
-            if(global.ft_frame==19)global.ft_press_key=vk_escape;
+            if(global.ft_frame==19){var S=tv3_state();global.ft_press_key=vk_escape;
+                ft_check(variable_struct_exists(S,"pv_rect") && is_struct(S.pv_rect) && tv3_overlap(S.pv_rect,S.box)==0 && tv3_overlap(S.pv_rect,S.pv_keep)==0,"the live preview leaves the card and the element ring free (bug 02.12.2026)");}
             if(global.ft_frame==21){ft_check(tv3_state().radial=="" && global.game_paused,"Escape closes the element ring first, the menu stays open");
                 global.talent_ranks=json_parse(global.ft_saved_ranks);talent_rebuild_cache();var p=talent_node_pos(talent_menu_layout(),talent_find("g_scav"));global.ft_mx=p.x;global.ft_my=p.y;}
             if(global.ft_frame==23)global.ft_shot="talents-"+cls;
@@ -986,7 +987,73 @@ function ft_controller_tick() {
             if(f==254)global.pad_fake.held=["a"];
             if(f==256){ft_check(!global.chest_collected && !global.game_paused,"pad: A confirms the choice after the lock");global.pad_fake.held=[];}
             if(f==258){global.pad_fake=undefined;global.ft_mx=-100;global.ft_my=-100;}
-            if(f==260){ft_check(!pad_enabled() && !pad_held("confirm"),"pad: test copies switch real pads off (global.pad_off)");ft_clear();global.ft_stage=13;global.ft_frame=0;}
+            if(f==260){ft_check(!pad_enabled() && !pad_held("confirm"),"pad: test copies switch real pads off (global.pad_off)");ft_clear();global.ft_stage=15;global.ft_frame=0;}
+            break;
+        }
+        case 15: { // test room (user 02.12.2026, scripts/test_room): set-up as from the test menu, dummy, abilities, figure, spawning, menu
+            var f=global.ft_frame;
+            if(f==1){
+                global.ft_tr_keep={secs:global.round_seconds,hpm:global.monster_hp_multiplier,dmm:global.monster_damage_multiplier,spawned:[],lv:global.current_level,sel:global.selected_level};
+                for(var i=0;i<array_length(global.boss_spawned);i++)array_push(global.ft_tr_keep.spawned,global.boss_spawned[i]);
+                scene_test_pending_start({scene:true,room:true,level:0,minute:10,class_name:cls,seed:11,build:0,spell:-1,spell_level:1,gear:0,enemies:1,talents:0,restore_character:cls,restore_level:global.selected_level});
+                var T=troom();global.ft_tr_hpm=global.monster_hp_multiplier;
+                ft_check(troom_active() && instance_exists(T.dummy) && ft_count(ObjectMonster)==1 && global.round_seconds==600,"test room: starts at minute 10 with only the training dummy");
+                ft_check(!dwp_level_enabled(),"test room: no temple and no closing forest");
+                global.ft_tr_dx=T.dummy.x;apply_attack_damage(T.dummy,100,pl,0);
+            }
+            if(f==3){
+                var T=troom(),M=T.meter;
+                ft_check(M.total>=100 && M.maxhit>=100 && troom_dps()>0,"test room: the dummy counts the damage ("+string(M.total)+", DPS "+string(round(troom_dps()))+")");
+                dev_cheats().oneshot=true;apply_attack_damage(T.dummy,1,pl,0);global.ft_world_shot="world-test-room-"+cls;
+            }
+            if(f==4)global.ft_shot="test-room-hud-"+cls;
+            if(f==5){
+                var T=troom();dev_cheats().oneshot=false;
+                ft_check(instance_exists(T.dummy) && T.dummy.hp>T.dummy.max_hp*.4 && T.dummy.x==global.ft_tr_dx,"test room: the dummy survives every hit (also one-hit) and stays in place");
+                var A=troom_spell_ids(true),Pv=troom_spell_ids(false);
+                ft_check(array_length(A)>=4 && array_length(Pv)>=4,"test room: the menu lists the abilities of the pool ("+string(array_length(A))+" active, "+string(array_length(Pv))+" passive)");
+                troom_spell_set(A[0],9);troom_spell_set(A[1],3);troom_spell_set(A[2],1);var fourth=troom_spell_set(A[3],1);
+                ft_check(troom_spell_level(A[0])==9 && troom_spell_level(A[1])==3 && !fourth && array_length(global.active_spells)==3,"test room: abilities at any rank, a fourth active one needs a free slot");
+                troom_spell_set(A[1],0);troom_spell_set(Pv[0],9);
+                ft_check(troom_spell_level(A[1])==0 && array_length(global.active_spells)==2 && troom_spell_level(Pv[0])==9,"test room: rank 0 removes an ability, passives work the same");
+                var lv0=global.current_level;troom_level(10);var up=global.current_level;troom_level(-1000);
+                ft_check(up==lv0+10 && global.current_level==1,"test room: level up and down ("+string(lv0)+" > "+string(up)+" > "+string(global.current_level)+")");
+                var tp0=global.talent_points;talent_test_points(100);ft_check(global.talent_points==tp0+100,"test room: talent points without limit");
+                var s=equipment_slots(),any=false,none=true;troom_gear(3);for(var i=0;i<array_length(s);i++)if(is_struct(global.equipment[$ s[i]]))any=true;
+                troom_gear(-1);for(var i=0;i<array_length(s);i++)if(is_struct(global.equipment[$ s[i]]))none=false;
+                ft_check(any && none,"test room: equipment on and off");
+                troom_minute(20);ft_check(global.round_seconds==1200 && global.monster_hp_multiplier>global.ft_tr_hpm,"test room: a later minute makes the monsters stronger");
+                var n=troom_spawn("fairy",5),e1=troom_spawn("elite",1),fair=0,el=0;
+                with(ObjectMonster){if(variable_instance_exists(id,"forest_role") && forest_role=="fairy")fair++;if(elite_is(id))el++;}
+                ft_check(n==5 && e1==1 && fair==5 && el==1,"test room: spawns forest fairies and an elite");
+                troom_clear_enemies();ft_check(ft_count(ObjectMonster)==1 && instance_exists(troom().dummy),"test room: clearing the monsters keeps the dummy");
+                var ok=troom_boss("storm_warden");
+                ft_check(ok && instance_exists(ObjectBossMonster) && ObjectBossMonster.v2_unlocked>=9 && dult_enabled(ObjectBossMonster),"test room: the dragon comes with all nine abilities and its written fight");
+                troom_boss("twins");ft_check(instance_number(ObjectBossMonster)==1 && ObjectBossMonster.v2_kind=="twins","test room: a new boss replaces the old one");
+                troom_clear_boss();var tw=0;with(ObjectMonster)if(variable_instance_exists(id,"boss_twin") && boss_twin)tw++;
+                ft_check(!instance_exists(ObjectBossMonster) && tw==0 && !global.boss_exists,"test room: removing the boss also removes the second witch");
+                global.ft_press_key=ord("P"); // opens the menu in this frame's test room step
+            }
+            if(f==6){
+                ft_check(troom().panel && global.game_paused,"test room: P opens the test menu and pauses the game");global.ft_shot="test-room-menu-"+cls;
+                var B=troom_buttons(),gw=display_get_gui_width(),gh=display_get_gui_height(),inside=true,overlap="";
+                for(var i=0;i<array_length(B);i++){var b=B[i];if(b.x<0 || b.y<0 || b.x+b.w>gw || b.y+b.h>gh)inside=false;
+                    for(var j=i+1;j<array_length(B);j++){var c=B[j];if(b.x<c.x+c.w && c.x<b.x+b.w && b.y<c.y+c.h && c.y<b.y+b.h)overlap=b.id+"/"+c.id;}}
+                ft_check(inside && overlap=="","test room: all "+string(array_length(B))+" buttons on screen, none overlapping ("+overlap+")");
+                global.ft_tr_lv=global.current_level;
+                for(var i=0;i<array_length(B);i++)if(B[i].id=="lv+1"){global.ft_mx=B[i].x+B[i].w/2;global.ft_my=B[i].y+B[i].h/2;global.ft_mouse_press=mb_left;}
+            }
+            if(f==7){ft_check(global.current_level==global.ft_tr_lv+1,"test room: a click on Stufe +1 in the menu raises the level");global.ft_mx=-100;global.ft_my=-100;global.ft_press_key=ord("P");}
+            if(f==8){
+                ft_check(!troom().panel && !global.game_paused,"test room: P closes the menu and the game goes on");
+                // back to the run of the other feature stages
+                var K=global.ft_tr_keep;troom_clear_boss();ft_clear();global.active_spells=[];global.passive_spells=[];dev_cheat_points(-1);
+                boss_test_end();global.round_seconds=K.secs;global.monster_hp_multiplier=K.hpm;global.monster_damage_multiplier=K.dmm;
+                for(var i=0;i<array_length(K.spawned);i++)global.boss_spawned[i]=K.spawned[i];
+                global.current_level=K.lv;global.xp=0;global.xp_needed=progression_cost(K.lv);global.selected_level=K.sel;apply_passives(pl);pl.hp=pl.max_hp;
+                ft_check(!troom_active() && ft_count(ObjectMonster)==0,"test room: leaving the test mode ends the test room");
+                global.ft_stage=13;global.ft_frame=0;
+            }
             break;
         }
         case 13: // test helpers of the options tab, then the end of the run

@@ -3,8 +3,133 @@
   "checks": 151.0,
   "failures": [],
   "metrics": {
+    "dps": [
+      {
+        "dps": 129.30000000114086,
+        "variant": "stationary_full_uptime",
+        "measurement_seconds": 60.0,
+        "actual_damage": 7758.000000068452,
+        "configured_boss_hp": 12420.0,
+        "estimated_seconds": 96.05568445390885,
+        "measured_target_defeat_seconds": -1.0,
+        "stationary_target": true,
+        "hostile_rotation_disabled": true,
+        "real_runtime_damage": true,
+        "human_playtest": false,
+        "build_decisions": 15.0,
+        "class_name": "Sword"
+      },
+      {
+        "dps": 107.41666666764455,
+        "variant": "scripted_70_percent_attack_uptime",
+        "measurement_seconds": 60.0,
+        "actual_damage": 6445.000000058673,
+        "configured_boss_hp": 12420.0,
+        "estimated_seconds": 115.6245151269536,
+        "measured_target_defeat_seconds": -1.0,
+        "stationary_target": true,
+        "hostile_rotation_disabled": true,
+        "real_runtime_damage": true,
+        "human_playtest": false,
+        "build_decisions": 15.0,
+        "class_name": "Sword"
+      },
+      {
+        "dps": 126.10000000114087,
+        "variant": "stationary_full_uptime",
+        "measurement_seconds": 60.0,
+        "actual_damage": 7566.000000068452,
+        "configured_boss_hp": 12420.0,
+        "estimated_seconds": 98.49325931711049,
+        "measured_target_defeat_seconds": -1.0,
+        "stationary_target": true,
+        "hostile_rotation_disabled": true,
+        "real_runtime_damage": true,
+        "human_playtest": false,
+        "build_decisions": 15.0,
+        "class_name": "Mage"
+      },
+      {
+        "dps": 107.58333333431122,
+        "variant": "scripted_70_percent_attack_uptime",
+        "measurement_seconds": 60.0,
+        "actual_damage": 6455.000000058673,
+        "configured_boss_hp": 12420.0,
+        "estimated_seconds": 115.4453911685866,
+        "measured_target_defeat_seconds": -1.0,
+        "stationary_target": true,
+        "hostile_rotation_disabled": true,
+        "real_runtime_damage": true,
+        "human_playtest": false,
+        "build_decisions": 15.0,
+        "class_name": "Mage"
+      },
+      {
+        "dps": 115.53333333447421,
+        "variant": "stationary_full_uptime",
+        "measurement_seconds": 60.0,
+        "actual_damage": 6932.000000068452,
+        "configured_boss_hp": 12420.0,
+        "estimated_seconds": 107.50144258405096,
+        "measured_target_defeat_seconds": -1.0,
+        "stationary_target": true,
+        "hostile_rotation_disabled": true,
+        "real_runtime_damage": true,
+        "human_playtest": false,
+        "build_decisions": 15.0,
+        "class_name": "Ranger"
+      },
+      {
+        "dps": 97.41666666764455,
+        "variant": "scripted_70_percent_attack_uptime",
+        "measurement_seconds": 60.0,
+        "actual_damage": 5845.000000058673,
+        "configured_boss_hp": 12420.0,
+        "estimated_seconds": 127.49358425877153,
+        "measured_target_defeat_seconds": -1.0,
+        "stationary_target": true,
+        "hostile_rotation_disabled": true,
+        "real_runtime_damage": true,
+        "human_playtest": false,
+        "build_decisions": 15.0,
+        "class_name": "Ranger"
+      }
+    ],
+    "mage": {
+      "stages": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        1.0
+      ],
+      "outcomes": [
+        {
+          "step": 1.0,
+          "damage": 29.0
+        },
+        {
+          "step": 2.0,
+          "damage": 41.0
+        },
+        {
+          "step": 3.0,
+          "damage": 52.0
+        },
+        {
+          "step": 4.0,
+          "damage": 102.0
+        },
+        {
+          "step": 1.0,
+          "damage": 29.0
+        }
+      ]
+    },
     "controlled_target_defeats": [
       {
+        "dps": 109.57212174680194,
+        "variant": "scripted_70_percent_attack_uptime",
         "measurement_seconds": 113.35,
         "actual_damage": 12420.0,
         "configured_boss_hp": 12420.0,
@@ -15,11 +140,11 @@
         "real_runtime_damage": true,
         "human_playtest": false,
         "build_decisions": 15.0,
-        "class_name": "Sword",
-        "dps": 109.57212174680194,
-        "variant": "scripted_70_percent_attack_uptime"
+        "class_name": "Sword"
       },
       {
+        "dps": 110.02509966041636,
+        "variant": "scripted_70_percent_attack_uptime",
         "measurement_seconds": 112.88333333333334,
         "actual_damage": 12420.0,
         "configured_boss_hp": 12420.0,
@@ -30,11 +155,11 @@
         "real_runtime_damage": true,
         "human_playtest": false,
         "build_decisions": 15.0,
-        "class_name": "Mage",
-        "dps": 110.02509966041636,
-        "variant": "scripted_70_percent_attack_uptime"
+        "class_name": "Mage"
       },
       {
+        "dps": 98.76739562624255,
+        "variant": "scripted_70_percent_attack_uptime",
         "measurement_seconds": 125.75,
         "actual_damage": 12420.0,
         "configured_boss_hp": 12420.0,
@@ -45,20 +170,18 @@
         "real_runtime_damage": true,
         "human_playtest": false,
         "build_decisions": 15.0,
-        "class_name": "Ranger",
-        "dps": 98.76739562624255,
-        "variant": "scripted_70_percent_attack_uptime"
+        "class_name": "Ranger"
       }
     ],
     "performance": {
+      "enemy_ai_stepped": true,
+      "measurement": "real get_timer intervals between native frames; short sample, not a long-term benchmark",
       "enemies": 150.0,
       "weather": "heavy_rain",
       "frames": 60.0,
-      "mean_frame_ms": 16.665599999999998,
-      "max_frame_ms": 17.032,
-      "class_weapon_effects": true,
-      "enemy_ai_stepped": true,
-      "measurement": "real get_timer intervals between native frames; short sample, not a long-term benchmark"
+      "mean_frame_ms": 16.66503333333334,
+      "max_frame_ms": 17.072,
+      "class_weapon_effects": true
     },
     "sword_combo": [
       11.0,
@@ -233,219 +356,96 @@
     ],
     "rendered_fill": [
       {
-        "ratios": [
-          0.005669737774627924,
-          0.009355067328136074,
-          0.016725726435152376,
-          0.04762579730687456,
-          1.0
-        ],
         "filled_pixel_samples": [
           40.0,
           66.0,
-          118.0,
-          336.0,
+          123.0,
+          322.0,
           7055.0
+        ],
+        "ratios": [
+          0.005669737774627924,
+          0.009355067328136074,
+          0.017434443656980863,
+          0.04564138908575478,
+          1.0
         ],
         "shape": "circle"
       },
       {
-        "ratios": [
-          0.0172173103769195,
-          0.03629595160539786,
-          0.05537459283387622,
-          0.11959050721265704,
-          1.0
-        ],
         "filled_pixel_samples": [
-          37.0,
-          78.0,
-          119.0,
-          257.0,
+          42.0,
+          79.0,
+          114.0,
+          245.0,
           2149.0
+        ],
+        "ratios": [
+          0.019543973941368076,
+          0.036761284318287575,
+          0.05304792926942764,
+          0.11400651465798045,
+          1.0
         ],
         "shape": "sector"
       },
       {
-        "ratios": [
-          0.06790123456790123,
-          0.17901234567901234,
-          0.2839506172839506,
-          0.5925925925925926,
-          1.0
-        ],
         "filled_pixel_samples": [
           11.0,
-          29.0,
-          46.0,
-          96.0,
-          162.0
+          25.0,
+          49.0,
+          97.0,
+          792.0
+        ],
+        "ratios": [
+          0.013888888888888888,
+          0.03156565656565657,
+          0.06186868686868687,
+          0.12247474747474747,
+          1.0
         ],
         "shape": "line"
       },
       {
-        "ratios": [
-          0.05847953216374269,
-          0.14619883040935672,
-          0.22807017543859648,
-          0.672514619883041,
-          1.0
-        ],
         "filled_pixel_samples": [
-          10.0,
-          25.0,
-          39.0,
-          115.0,
-          171.0
+          12.0,
+          27.0,
+          51.0,
+          112.0,
+          166.0
+        ],
+        "ratios": [
+          0.07228915662650602,
+          0.16265060240963855,
+          0.3072289156626506,
+          0.6746987951807228,
+          1.0
         ],
         "shape": "rectangle"
       },
       {
-        "ratios": [
-          0.11555555555555555,
-          0.3022222222222222,
-          0.6022222222222222,
-          0.8644444444444445,
-          1.0
-        ],
         "filled_pixel_samples": [
-          52.0,
-          136.0,
-          271.0,
+          54.0,
+          112.0,
+          260.0,
           389.0,
-          450.0
+          484.0
+        ],
+        "ratios": [
+          0.1115702479338843,
+          0.23140495867768596,
+          0.5371900826446281,
+          0.8037190082644629,
+          1.0
         ],
         "shape": "ring"
       }
-    ],
-    "dps": [
-      {
-        "measurement_seconds": 60.0,
-        "actual_damage": 7758.000000068452,
-        "configured_boss_hp": 12420.0,
-        "estimated_seconds": 96.05568445390885,
-        "measured_target_defeat_seconds": -1.0,
-        "stationary_target": true,
-        "hostile_rotation_disabled": true,
-        "real_runtime_damage": true,
-        "human_playtest": false,
-        "build_decisions": 15.0,
-        "class_name": "Sword",
-        "dps": 129.30000000114086,
-        "variant": "stationary_full_uptime"
-      },
-      {
-        "measurement_seconds": 60.0,
-        "actual_damage": 6445.000000058673,
-        "configured_boss_hp": 12420.0,
-        "estimated_seconds": 115.6245151269536,
-        "measured_target_defeat_seconds": -1.0,
-        "stationary_target": true,
-        "hostile_rotation_disabled": true,
-        "real_runtime_damage": true,
-        "human_playtest": false,
-        "build_decisions": 15.0,
-        "class_name": "Sword",
-        "dps": 107.41666666764455,
-        "variant": "scripted_70_percent_attack_uptime"
-      },
-      {
-        "measurement_seconds": 60.0,
-        "actual_damage": 7566.000000068452,
-        "configured_boss_hp": 12420.0,
-        "estimated_seconds": 98.49325931711049,
-        "measured_target_defeat_seconds": -1.0,
-        "stationary_target": true,
-        "hostile_rotation_disabled": true,
-        "real_runtime_damage": true,
-        "human_playtest": false,
-        "build_decisions": 15.0,
-        "class_name": "Mage",
-        "dps": 126.10000000114087,
-        "variant": "stationary_full_uptime"
-      },
-      {
-        "measurement_seconds": 60.0,
-        "actual_damage": 6455.000000058673,
-        "configured_boss_hp": 12420.0,
-        "estimated_seconds": 115.4453911685866,
-        "measured_target_defeat_seconds": -1.0,
-        "stationary_target": true,
-        "hostile_rotation_disabled": true,
-        "real_runtime_damage": true,
-        "human_playtest": false,
-        "build_decisions": 15.0,
-        "class_name": "Mage",
-        "dps": 107.58333333431122,
-        "variant": "scripted_70_percent_attack_uptime"
-      },
-      {
-        "measurement_seconds": 60.0,
-        "actual_damage": 6932.000000068452,
-        "configured_boss_hp": 12420.0,
-        "estimated_seconds": 107.50144258405096,
-        "measured_target_defeat_seconds": -1.0,
-        "stationary_target": true,
-        "hostile_rotation_disabled": true,
-        "real_runtime_damage": true,
-        "human_playtest": false,
-        "build_decisions": 15.0,
-        "class_name": "Ranger",
-        "dps": 115.53333333447421,
-        "variant": "stationary_full_uptime"
-      },
-      {
-        "measurement_seconds": 60.0,
-        "actual_damage": 5845.000000058673,
-        "configured_boss_hp": 12420.0,
-        "estimated_seconds": 127.49358425877153,
-        "measured_target_defeat_seconds": -1.0,
-        "stationary_target": true,
-        "hostile_rotation_disabled": true,
-        "real_runtime_damage": true,
-        "human_playtest": false,
-        "build_decisions": 15.0,
-        "class_name": "Ranger",
-        "dps": 97.41666666764455,
-        "variant": "scripted_70_percent_attack_uptime"
-      }
-    ],
-    "mage": {
-      "stages": [
-        1.0,
-        2.0,
-        3.0,
-        4.0,
-        1.0
-      ],
-      "outcomes": [
-        {
-          "step": 1.0,
-          "damage": 29.0
-        },
-        {
-          "step": 2.0,
-          "damage": 41.0
-        },
-        {
-          "step": 3.0,
-          "damage": 52.0
-        },
-        {
-          "step": 4.0,
-          "damage": 102.0
-        },
-        {
-          "step": 1.0,
-          "damage": 29.0
-        }
-      ]
-    }
+    ]
   },
   "scope": "Native production functions; deterministic fixtures and short scripted damage windows. Not human gameplay E2E.",
   "status": "PASS",
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\classes\\20261202-140854",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\classes\\20261202-162459",
   "rendered": [
     "crowd-class-rain.png",
     "mage-arc.png",

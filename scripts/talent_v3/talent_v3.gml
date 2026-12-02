@@ -98,11 +98,21 @@ function tv3_radial_pos(_n,_k,_count) {var a=90+_k*360/_count;return {x:_n.x+len
 /// Elements of the ring: the ones with a version, then one grey "?" for the rest.
 function tv3_radial_elements() {var e=talent_big_elements(),out=[];for(var i=0;i<array_length(e);i++)array_push(out,e[i]);array_push(out,-1);return out;}
 function tv3_find(_L,_id) {var n=tv3_nodes(_L);for(var i=0;i<array_length(n);i++)if(n[i].id==_id)return n[i];return undefined;}
-/// Rectangle of the live preview: a corner of the field away from the node (large nodes sit in the Kampf quarter).
-function tv3_preview_rect(_L,_n) {
-    var w=372,h=210,left=_n.x>_L.fx+_L.fw/2,top=_n.y>_L.fy+_L.fh/2;
-    return {x:left ? _L.fx+16 : _L.fx+_L.fw-w-16,y:top ? _L.fy+52 : _L.fy+_L.fh-h-52,w:w,h:h};
+/// Rectangle of the live preview: a corner of the field that leaves the node, its element ring (_keep: radius around
+/// the node) and the node's card (_box) free. Order: the corner away from the node, the two beside it, its own corner;
+/// if every corner touches something, the one with the least overlap (zoomed in, a node can fill the field).
+function tv3_preview_rect(_L,_n,_box=undefined,_keep=0) {
+    var w=372,h=210,a=_n.x>_L.fx+_L.fw/2 ? 0 : 1,b=_n.y>_L.fy+_L.fh/2 ? 0 : 1;
+    var xs=[_L.fx+16,_L.fx+_L.fw-w-16],ys=[_L.fy+52,_L.fy+_L.fh-h-52],order=[[a,b],[a,1-b],[1-a,b],[1-a,1-b]],best=undefined,best_cost=infinity;
+    for(var i=0;i<4;i++) {
+        var r={x:xs[order[i][0]],y:ys[order[i][1]],w:w,h:h},c=tv3_overlap(r,{x:_n.x-_keep,y:_n.y-_keep,w:2*_keep,h:2*_keep});
+        if(is_struct(_box))c+=tv3_overlap(r,_box);
+        if(c<=0)return r;if(c<best_cost){best_cost=c;best=r;}
+    }
+    return best;
 }
+/// Shared area of two rectangles {x,y,w,h}.
+function tv3_overlap(_a,_b) {return max(0,min(_a.x+_a.w,_b.x+_b.w)-max(_a.x,_b.x))*max(0,min(_a.y+_a.h,_b.y+_b.h)-max(_a.y,_b.y));}
 function tv3_note(_text) {var S=tv3_state();S.note=_text;S.note_time=2.2;}
 /// Values beside the talent field (user order 01.12.2026, like the equipment tab): in a run the live values of the
 /// figure, below them what the learned talents add together. Development builds: the test-point buttons at the bottom.
@@ -316,7 +326,7 @@ function tv3_chip_draw(_L) {
     draw_set_font(-1);
     var bw=max(214,min(wmax,string_width(title)+string_width(rank_txt)*sc+76)),tw=bw-20,hh=30;
     for(var i=0;i<array_length(lines);i++)hh+=string_height_ext(lines[i],16,tw/sc)*sc+2;
-    if(cost!="")hh+=20;if(note!="")hh+=18;if(pin_hint!="")hh+=18;hh+=6;
+    if(cost!="")hh+=20;if(note!="")hh+=string_height_ext(note,16,tw/sc)*sc+2;if(pin_hint!="")hh+=18;hh+=6; // the note wraps inside the card
     // outer side of the node: above it in the upper half, below it in the lower half; kept inside the field
     var upper=n.y<_L.fy+_L.fh/2,off=n.r+(ring ? 74 : (n.big ? 30 : 14)),bx=clamp(round(n.x-bw/2),_L.fx+8,_L.fx+_L.fw-bw-8),by=upper ? n.y-off-hh : n.y+off;
     if(by<_L.fy+8)by=n.y+off;if(by+hh>_L.fy+_L.fh-8)by=n.y-off-hh;
@@ -340,13 +350,14 @@ function tv3_chip_draw(_L) {
         else mv3_text(bx+10,yy+5,cost,cost_col,sc);
         yy+=20;
     }
-    if(note!=""){mv3_text(bx+10,yy+1,note,mv3_col("red"),sc);yy+=18;}
+    if(note!=""){draw_set_color(mv3_col("red"));draw_set_halign(fa_left);draw_set_valign(fa_top);draw_text_ext_transformed(bx+10,yy+1,note,16,tw/sc,sc,sc,0);yy+=string_height_ext(note,16,tw/sc)*sc+2;}
     if(pin_hint!="")mv3_text(bx+10,yy+1,pin_hint,make_color_rgb(150,162,196),.74);
     S.box={x:bx,y:by,w:bw,h:hh};
     // details of the row under the mouse while the window is held (Doppelschnitt, Durchstoss, values ...)
     if(detail!=""){var dt=talent_attr_detail(detail,d),right=bx+bw+8+300<display_get_gui_width();tv3_panel_draw(right ? bx+bw+8 : bx-8,detail_y,dt.title,dt.lines,!right);}
     // live preview of the auto hits of a large node
-    if(n.big){var pr=tv3_preview_rect(_L,n);tv3_preview_draw(pr.x,pr.y,pr.w,pr.h,n,(ring && el>=0 && el_seen) ? el : talent_big_active(n.id));}
+    // the element ring reaches 46 + 18 map pixels from the orb (tv3_radial_pos, outline of an owned element)
+    if(n.big){var keep=ring ? 66*S.z : n.r+12,pr=tv3_preview_rect(_L,n,S.box,keep);S.pv_rect=pr;S.pv_keep={x:n.x-keep,y:n.y-keep,w:2*keep,h:2*keep};tv3_preview_draw(pr.x,pr.y,pr.w,pr.h,n,(ring && el>=0 && el_seen) ? el : talent_big_active(n.id));}
     else if(is_struct(S.pv))S.pv=undefined;
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_alpha(1);draw_set_color(c_white);
 }

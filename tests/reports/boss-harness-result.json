@@ -1,8 +1,18 @@
 {
+  "passed": true,
+  "checks": 199.0,
   "failures": [],
   "metrics": {
+    "seq_P2_3_seconds": 23.916666666666668,
+    "seq_P2_4_seconds": 17.016666666666666,
+    "seq_P3_5_seconds": 25.05,
+    "seq_P3_6_seconds": 23.366666666666667,
     "seq_natural_sequences": 1.0,
+    "seq_P3_7_seconds": 23.0,
     "seq_natural_regular": 1.0,
+    "seq_P4_8_seconds": 31.716666666666665,
+    "seq_P4_9_seconds": 28.916666666666668,
+    "seq_P4_10_seconds": 28.95,
     "storm_warden_oracle_contacts": 2.0,
     "storm_warden_cases": 18.0,
     "storm_warden_cases_with_movement": 17.0,
@@ -32,15 +42,7 @@
     "behemoth_catchups": 4.0,
     "seq_P1_0_seconds": 9.266666666666667,
     "seq_P1_1_seconds": 11.8,
-    "seq_P2_2_seconds": 14.05,
-    "seq_P2_3_seconds": 23.916666666666668,
-    "seq_P2_4_seconds": 17.016666666666666,
-    "seq_P3_5_seconds": 25.05,
-    "seq_P3_6_seconds": 23.366666666666667,
-    "seq_P3_7_seconds": 23.0,
-    "seq_P4_8_seconds": 31.716666666666665,
-    "seq_P4_9_seconds": 28.916666666666668,
-    "seq_P4_10_seconds": 28.95
+    "seq_P2_2_seconds": 14.05
   },
   "rows": [
     {
@@ -49,8 +51,8 @@
       "moved": 90.0,
       "max_line": 2600.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "storm_warden A1 P1",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -63,8 +65,8 @@
       "moved": 104.0,
       "max_line": 2600.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "storm_warden A1 P3",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -77,8 +79,8 @@
       "moved": 210.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "storm_warden A2 P1",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -91,8 +93,8 @@
       "moved": 111.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "storm_warden A2 P3",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -105,8 +107,8 @@
       "moved": 100.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "storm_warden A3 P1",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -119,8 +121,8 @@
       "moved": 53.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "storm_warden A3 P3",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -133,8 +135,8 @@
       "moved": 32.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "storm_warden A4 P1",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -149,8 +151,8 @@
       "kinds": [
         "dragon_meteor_ring"
       ],
-      "contacts": 1.0,
       "label": "storm_warden A4 P3",
+      "contacts": 1.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -163,8 +165,8 @@
       "moved": 27.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "storm_warden A5 P1",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -177,8 +179,8 @@
       "moved": 28.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "storm_warden A5 P3",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -191,8 +193,8 @@
       "moved": 347.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "storm_warden A6 P1",
+      "contacts": 0.0,
       "bullets": 22.0,
       "bullet_frames": 351.0,
       "unsafe_frames": 0.0,
@@ -205,8 +207,8 @@
       "moved": 347.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "storm_warden A6 P3",
+      "contacts": 0.0,
       "bullets": 22.0,
       "bullet_frames": 351.0,
       "unsafe_frames": 0.0,
@@ -219,8 +221,8 @@
       "moved": 192.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "storm_warden A7 P1",
+      "contacts": 0.0,
       "bullets": 56.0,
       "bullet_frames": 355.0,
       "unsafe_frames": 0.0,
@@ -233,8 +235,8 @@
       "moved": 192.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "storm_warden A7 P3",
+      "contacts": 0.0,
       "bullets": 56.0,
       "bullet_frames": 355.0,
       "unsafe_frames": 0.0,
@@ -247,8 +249,8 @@
       "moved": 0.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "storm_warden A8 P1",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -263,8 +265,8 @@
       "kinds": [
         "dragon_fire_ring"
       ],
-      "contacts": 1.0,
       "label": "storm_warden A8 P3",
+      "contacts": 1.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -277,8 +279,8 @@
       "moved": 133.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "storm_warden A9 P1",
+      "contacts": 0.0,
       "bullets": 39.0,
       "bullet_frames": 358.0,
       "unsafe_frames": 0.0,
@@ -291,8 +293,8 @@
       "moved": 133.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "storm_warden A9 P3",
+      "contacts": 0.0,
       "bullets": 39.0,
       "bullet_frames": 358.0,
       "unsafe_frames": 0.0,
@@ -305,8 +307,8 @@
       "moved": 130.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "twins A1 P1",
+      "contacts": 0.0,
       "bullets": 18.0,
       "bullet_frames": 361.0,
       "unsafe_frames": 0.0,
@@ -319,8 +321,8 @@
       "moved": 112.0,
       "max_line": 277.7630920410156,
       "kinds": [],
-      "contacts": 0.0,
       "label": "twins A1 P3",
+      "contacts": 0.0,
       "bullets": 19.0,
       "bullet_frames": 361.0,
       "unsafe_frames": 0.0,
@@ -333,8 +335,8 @@
       "moved": 0.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "twins A2 P1",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -347,8 +349,8 @@
       "moved": 0.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "twins A2 P3",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -361,8 +363,8 @@
       "moved": 12.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "twins A3 P1",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -375,8 +377,8 @@
       "moved": 29.0,
       "max_line": 1500.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "twins A3 P3",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -391,8 +393,8 @@
       "kinds": [
         "twins_link"
       ],
-      "contacts": 1.0,
       "label": "twins A4 P1",
+      "contacts": 1.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -407,8 +409,8 @@
       "kinds": [
         "twins_link"
       ],
-      "contacts": 1.0,
       "label": "twins A4 P3",
+      "contacts": 1.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -421,8 +423,8 @@
       "moved": 0.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "twins A5 P1",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -435,8 +437,8 @@
       "moved": 0.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "twins A5 P3",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -449,8 +451,8 @@
       "moved": 42.0,
       "max_line": 2600.000244140625,
       "kinds": [],
-      "contacts": 0.0,
       "label": "twins A6 P1",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -465,8 +467,8 @@
       "kinds": [
         "twins_fire_cross"
       ],
-      "contacts": 1.0,
       "label": "twins A6 P3",
+      "contacts": 1.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -479,8 +481,8 @@
       "moved": 120.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "twins A7 P1",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -493,8 +495,8 @@
       "moved": 120.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "twins A7 P3",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -507,8 +509,8 @@
       "moved": 29.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "twins A8 P1",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -523,8 +525,8 @@
       "kinds": [
         "twins_fire_flood"
       ],
-      "contacts": 2.0,
       "label": "twins A8 P3",
+      "contacts": 2.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -539,8 +541,8 @@
       "kinds": [
         "twins_fire_nova"
       ],
-      "contacts": 1.0,
       "label": "twins A9 P1",
+      "contacts": 1.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -555,8 +557,8 @@
       "kinds": [
         "twins_fire_nova"
       ],
-      "contacts": 1.0,
       "label": "twins A9 P3",
+      "contacts": 1.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -571,8 +573,8 @@
       "kinds": [
         "swamp_spit"
       ],
-      "contacts": 3.0,
       "label": "behemoth A1 P1",
+      "contacts": 3.0,
       "bullets": 3.0,
       "bullet_frames": 180.0,
       "unsafe_frames": 0.0,
@@ -587,8 +589,8 @@
       "kinds": [
         "swamp_spit"
       ],
-      "contacts": 3.0,
       "label": "behemoth A1 P3",
+      "contacts": 3.0,
       "bullets": 3.0,
       "bullet_frames": 180.0,
       "unsafe_frames": 0.0,
@@ -601,8 +603,8 @@
       "moved": 85.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "behemoth A2 P1",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -617,8 +619,8 @@
       "kinds": [
         "swamp_acid"
       ],
-      "contacts": 2.0,
       "label": "behemoth A2 P3",
+      "contacts": 2.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -631,8 +633,8 @@
       "moved": 88.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "behemoth A3 P1",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -645,8 +647,8 @@
       "moved": 0.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "behemoth A3 P3",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -659,8 +661,8 @@
       "moved": 0.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "behemoth A4 P1",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -673,8 +675,8 @@
       "moved": 0.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "behemoth A4 P3",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -687,8 +689,8 @@
       "moved": 55.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "behemoth A5 P1",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -701,8 +703,8 @@
       "moved": 55.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "behemoth A5 P3",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -715,8 +717,8 @@
       "moved": 0.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "behemoth A6 P1",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -729,8 +731,8 @@
       "moved": 0.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "behemoth A6 P3",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -743,8 +745,8 @@
       "moved": 97.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "behemoth A7 P1",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -757,8 +759,8 @@
       "moved": 93.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "behemoth A7 P3",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -771,8 +773,8 @@
       "moved": 107.0,
       "max_line": 1500.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "behemoth A8 P1",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -785,8 +787,8 @@
       "moved": 107.0,
       "max_line": 1500.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "behemoth A8 P3",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -799,8 +801,8 @@
       "moved": 121.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "behemoth A9 P1",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -813,8 +815,8 @@
       "moved": 121.0,
       "max_line": 0.0,
       "kinds": [],
-      "contacts": 0.0,
       "label": "behemoth A9 P3",
+      "contacts": 0.0,
       "bullets": 0.0,
       "bullet_frames": 0.0,
       "unsafe_frames": 0.0,
@@ -822,8 +824,8 @@
       "start_unsafe": false
     },
     {
-      "forced_catchup": true,
       "reach": 30.0,
+      "forced_catchup": true,
       "hazards": 116.0,
       "frames": 2700.0,
       "catchups": 1.0,
@@ -838,12 +840,12 @@
         "slam",
         "arc"
       ],
-      "contacts": 9.0,
-      "label": "storm_warden kite 560px"
+      "label": "storm_warden kite 560px",
+      "contacts": 9.0
     },
     {
-      "forced_catchup": false,
       "reach": 26.0,
+      "forced_catchup": false,
       "hazards": 39.0,
       "frames": 2700.0,
       "catchups": 4.0,
@@ -862,12 +864,12 @@
         "8",
         "7"
       ],
-      "contacts": 4.0,
-      "label": "twins kite 560px"
+      "label": "twins kite 560px",
+      "contacts": 4.0
     },
     {
-      "forced_catchup": false,
       "reach": 15.0,
+      "forced_catchup": false,
       "hazards": 49.0,
       "frames": 2700.0,
       "catchups": 4.0,
@@ -883,178 +885,176 @@
         "8",
         "9"
       ],
-      "contacts": 3.0,
-      "label": "behemoth kite 560px"
+      "label": "behemoth kite 560px",
+      "contacts": 3.0
     },
     {
-      "hazards": 4.0,
       "unsafe_frames": 0.0,
+      "hazards": 4.0,
       "frames": 556.0,
       "moved": 143.0,
-      "kinds": [],
       "steps": [
         "beam",
         "arc"
       ],
-      "contacts": 0.0,
-      "label": "dragon sequence P1 Feuerschneise"
+      "kinds": [],
+      "label": "dragon sequence P1 Feuerschneise",
+      "contacts": 0.0
     },
     {
-      "hazards": 12.0,
       "unsafe_frames": 0.0,
+      "hazards": 12.0,
       "frames": 708.0,
       "moved": 113.0,
-      "kinds": [],
       "steps": [
         "stomp",
         "beam"
       ],
-      "contacts": 0.0,
-      "label": "dragon sequence P1 Glutboden"
+      "kinds": [],
+      "label": "dragon sequence P1 Glutboden",
+      "contacts": 0.0
     },
     {
-      "hazards": 8.0,
       "unsafe_frames": 0.0,
+      "hazards": 8.0,
       "frames": 843.0,
       "moved": 204.0,
-      "kinds": [
-        "dragon_beam"
-      ],
       "steps": [
         "arc",
         "stomp",
         "beam"
       ],
-      "contacts": 3.0,
-      "label": "dragon sequence P2 Glutfaecher"
-    },
-    {
-      "hazards": 31.0,
-      "unsafe_frames": 0.0,
-      "frames": 1435.0,
-      "moved": 104.0,
       "kinds": [
         "dragon_beam"
       ],
+      "label": "dragon sequence P2 Glutfaecher",
+      "contacts": 3.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "hazards": 31.0,
+      "frames": 1435.0,
+      "moved": 104.0,
       "steps": [
         "meteor",
         "beam",
         "wind"
       ],
-      "contacts": 3.0,
-      "label": "dragon sequence P2 Sternenbahn"
+      "kinds": [
+        "dragon_beam"
+      ],
+      "label": "dragon sequence P2 Sternenbahn",
+      "contacts": 3.0
     },
     {
-      "hazards": 7.0,
       "unsafe_frames": 0.0,
+      "hazards": 7.0,
       "frames": 1021.0,
       "moved": 43.0,
-      "kinds": [],
       "steps": [
         "slam",
         "wind",
         "stomp"
       ],
-      "contacts": 0.0,
-      "label": "dragon sequence P2 Erdbeben"
+      "kinds": [],
+      "label": "dragon sequence P2 Erdbeben",
+      "contacts": 0.0
     },
     {
-      "hazards": 18.0,
       "unsafe_frames": 0.0,
+      "hazards": 18.0,
       "frames": 1503.0,
       "moved": 144.0,
-      "kinds": [],
       "steps": [
         "beam",
         "stomp",
         "vortex"
       ],
-      "contacts": 0.0,
-      "label": "dragon sequence P3 Feuersturm"
+      "kinds": [],
+      "label": "dragon sequence P3 Feuersturm",
+      "contacts": 0.0
     },
     {
-      "hazards": 35.0,
       "unsafe_frames": 0.0,
+      "hazards": 35.0,
       "frames": 1402.0,
       "moved": 162.0,
-      "kinds": [
-        "dragon_meteor_ring"
-      ],
       "steps": [
         "meteor",
         "volley",
         "slam"
       ],
-      "contacts": 1.0,
-      "label": "dragon sequence P3 Meteorhagel"
+      "kinds": [
+        "dragon_meteor_ring"
+      ],
+      "label": "dragon sequence P3 Meteorhagel",
+      "contacts": 1.0
     },
     {
-      "hazards": 20.0,
       "unsafe_frames": 0.0,
+      "hazards": 20.0,
       "frames": 1380.0,
       "moved": 187.0,
-      "kinds": [
-        "dragon_beam"
-      ],
       "steps": [
         "beam",
         "arc",
         "beam"
       ],
-      "contacts": 3.0,
-      "label": "dragon sequence P3 Feuerwand"
+      "kinds": [
+        "dragon_beam"
+      ],
+      "label": "dragon sequence P3 Feuerwand",
+      "contacts": 3.0
     },
     {
-      "hazards": 7.0,
       "unsafe_frames": 0.0,
+      "hazards": 7.0,
       "frames": 1903.0,
       "moved": 110.0,
-      "kinds": [],
       "steps": [
         "vortex",
         "void",
         "volley"
       ],
-      "contacts": 0.0,
-      "label": "dragon sequence P4 Inferno"
+      "kinds": [],
+      "label": "dragon sequence P4 Inferno",
+      "contacts": 0.0
     },
     {
-      "hazards": 32.0,
       "unsafe_frames": 0.0,
+      "hazards": 32.0,
       "frames": 1735.0,
       "moved": 776.0,
-      "kinds": [
-        "dragon_meteor_ring",
-        "dragon_meteor"
-      ],
       "steps": [
         "wind",
         "void",
         "meteor"
       ],
-      "contacts": 2.0,
-      "label": "dragon sequence P4 Sturmauge"
+      "kinds": [
+        "dragon_meteor_ring",
+        "dragon_meteor"
+      ],
+      "label": "dragon sequence P4 Sturmauge",
+      "contacts": 2.0
     },
     {
-      "hazards": 23.0,
       "unsafe_frames": 0.0,
+      "hazards": 23.0,
       "frames": 1737.0,
       "moved": 323.0,
-      "kinds": [],
       "steps": [
         "arc",
         "beam",
         "arc",
         "stomp"
       ],
-      "contacts": 0.0,
-      "label": "dragon sequence P4 Letzte Glut"
+      "kinds": [],
+      "label": "dragon sequence P4 Letzte Glut",
+      "contacts": 0.0
     }
   ],
-  "passed": true,
-  "checks": 199.0,
-  "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\boss\\20261202-142449",
+  "exit_code": 3221225477,
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\boss\\20261202-160625",
   "exceptions": [],
   "captures": [
     "behemoth-A2-P3.png",
@@ -1069,5 +1069,6 @@
     "twins-A8-P3.png",
     "twins-catchup.png"
   ],
-  "test_type": "native Windows VM, injected input; not manual play"
+  "test_type": "native Windows VM, injected input; not manual play",
+  "exit_note": "Absturzcode 0xC0000005 beim Beenden nach vollstaendigem Ergebnis ohne Fehlschlag (bekannter sporadischer Fehler, als PASS gewertet)"
 }

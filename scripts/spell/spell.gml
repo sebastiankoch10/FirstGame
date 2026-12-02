@@ -65,7 +65,7 @@ function apply_attack_damage(_target, _amount, _source, _sid=0) {
         if(_sid>0 && spell_awake(_sid)){if(is_struct(d) && d.type==SPELL_TYPE.ACTIVE)factor*=SPELL_AWAKE_DAMAGE;spell_awake_fx(_target.x,_target.y-12);} // power stage (passives: scripts/passives_v3)
     }
     var actual_damage = round(max(1, _amount*factor));
-    if(dev_cheats().oneshot)actual_damage=max(actual_damage,ceil(_target.hp)); // test helper of the options tab: every hit kills
+    if(dev_cheats().oneshot && !variable_instance_exists(_target,"troom_dummy"))actual_damage=max(actual_damage,ceil(_target.hp)); // test helper of the options tab: every hit kills (not the training dummy)
     var shared=boss_shared_target(_target),hp_before=shared.hp;
     shared.hp=max(0,shared.hp-actual_damage);_target.hp=shared.hp;
     run_stats_damage(_sid,hp_before-_target.hp);

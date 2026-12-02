@@ -22,6 +22,8 @@ if (damage_number_timer > 0) {
     damage_number_y -= 0.5;
 }
 
+// training dummy of the test room: counts what it takes, never dies, never attacks (scripts/test_room)
+if(variable_instance_exists(id,"troom_dummy") && troom_dummy){troom_dummy_step(min(.1,max(0,delta_time/1000000)));exit;}
 // Monster stirbt, wenn HP <= 0
 if (hp <= 0) {
     // Explicit self: the bare name resolves to the master_skeleton script asset (always truthy).

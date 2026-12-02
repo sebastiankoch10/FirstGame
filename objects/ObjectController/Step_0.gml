@@ -1,6 +1,7 @@
 fg_audio_tick(max(0,delta_time/1000000));
 boss_test_pending_start();
 boss_test_tick(max(0,delta_time/1000000));review_tick(max(0,delta_time/1000000));
+if(troom_step()) return; // test room: frozen world, training dummy, its menu (scripts/test_room)
 particle_cull_step(); // particles far outside the view sleep until the view comes near (combat_feedback)
 if(world_map_step()) return; // Tab: world map, pauses the run (scripts/world_map)
 if(talent_menu_step()) return; // character screen (talents + equipment) owns the frame while open

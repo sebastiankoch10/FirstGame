@@ -44,7 +44,7 @@ Datengetriebene Talentbäume mit drei Knotengrößen (seit 30.11., Baum für dre
 ## Bedienung und Vorschau (seit 29.11., sechster Auftrag)
 - `talent_refund_block_reason`, `talent_refund` (`scripts/talents`): ein Rang zurück, Punkt erstattet; verweigert, solange ein erlernter Knoten ihn braucht.
 - `talent_big_reached` gilt erst bei vollen Rängen; `weapon_element()` liest dieselbe Regel.
-- `scripts/talent_v3`: `talent_map_step` (Linksklick lernt, Rechtsklick verlernt, voller großer Knoten öffnet den Ring, neues Element braucht zwei Klicks), `tv3_chip_draw` (Infofeld am Knoten), `tv3_preview_rect`, `tv3_preview_step`, `tv3_preview_draw` (Live-Vorschau in eigener Surface 480 × 270). Detailkarte und Schaltfläche sind entfernt; das Feld nutzt die ganze Breite.
+- `scripts/talent_v3`: `talent_map_step` (Linksklick lernt, Rechtsklick verlernt, voller großer Knoten öffnet den Ring, neues Element braucht zwei Klicks), `tv3_chip_draw` (Infofeld am Knoten), `tv3_preview_rect` (seit 02.12.: wählt die Ecke, die Karte und Elementring frei lässt; `tv3_overlap`), `tv3_preview_step`, `tv3_preview_draw` (Live-Vorschau in eigener Surface 480 × 270). Detailkarte und Schaltfläche sind entfernt; das Feld nutzt die ganze Breite.
 - `master_hit_shape` (`scripts/master_combat`): eine Tabelle für Reichweite, Winkel, Schaden und Welle der Auto-Hits 4–6, gelesen von Spiel und Vorschau.
 - Icons: `icon_tal_<Knoten>` mit drei Bildern (Ränge), `tv3_icon`, `tv3_icon_frame`.
 

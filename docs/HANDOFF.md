@@ -5,27 +5,29 @@ agent: Claude
 ---
 # Übergabe (wird nach jeder Aufgabe überschrieben, max. ~40 Zeilen)
 
-**Zuletzt dran:** Claude, 02.12.2026, Antworten des Nutzers auf die Fragen vom 01.12. (Roadmap K22–K28). Davor: Claude, Aufträge nach dem zweiten eigenen Spielen (K13–K21). **Alles lokal committet, nichts gepusht.**
+**Zuletzt dran:** Claude, 02.12.2026, Testraum (K29) und drei Restpunkte (volle QA, Talentvorschau, Aufräumen Sumpf/Aschenfrost). Davor: Antworten des Nutzers K22–K28. **Alles lokal committet, nichts gepusht.**
 
 ## Stand
-- **Neu 02.12.:**
-  - Zoom im Talentfenster: Mausrad bzw. RT / LT um den Zeiger, bis dreifach, Ziehen verschiebt (K22).
-  - Controller mit eigenem Zeiger, bewegt die Maus nicht mehr; im Talentbaum springen Stick und Steuerkreuz von Talent zu Talent (K23). Nur mit simuliertem Pad geprüft.
-  - Drachen-Testlauf `record_scene.py dragonsheet`: 14 Attackenformen in je vier Momenten, vier Kampfmessungen (K24). Der Bodeneinschlag (und die Ankündigung des Feuerwirbels in Phase 1) zeigte noch eine flache Bodenfläche; entfernt. Ebenso zeigten alle Ankündigungen des Drachen noch Tönung und Risse (Kennung ging in `telegraph_draw` verloren); behoben.
-  - 3D-Effekte nach dem gewählten Feuertornado (K25, K26, `scripts/hazard_depth`): Magmaeruption mit Tornado, Bodeneinschlag als Erdwelle, fliegender Flammenatem, Feuerwirbel Phase 1 als drei wandernde Tornados (ersetzt den Ring der Phase 1). Danach (K27): Schachbrett zurück, Feuerringe als Kreis-Labyrinth, Bodeneinschlag ohne Warnkreis, Bausteine auf Feuerringe, Meteore, Flügelsturm, Void. Filme beim Nutzer (`record_scene.py dragonfilm`). Andere Bosse nur auf Wunsch.
-  - Drache als Ultimate-Kampf (K28, `scripts/dragon_ultimate`, [[Boss-Design]] E2): geschriebener Ablauf, Kombinationen, Kessel, Zwischenphase, Enrage; Zeitraffer beim Nutzer. Erste Fassung, Zeiten erste Werte; Schwierigkeit nicht gemessen.
-- **Kampfdauer des Drachen (60-s-Messung, Schwertmeister, unverwundbar):** Aufnahme-Szene (Minute 15, keine Talente) etwa 250 s; Minute 30 ohne Talente etwa 230 s; mit 25 Talentpunkten etwa 90 s; mit allen Talenten (Standard im Testmenü) etwa 53 s. Keine Ausrüstung in allen vier.
-- Früher: K13–K21 getestet (01.–02.12.); Bot-Messung des Anfangs `QA/data/balance-2026-12-01/h1r0-start.md`.
+- **Neu 02.12. (zuletzt):**
+  - **Testraum** (Testmenü → Modus „Testraum“, [[Boss-Testmodus]]): Wald mit stillstehender Zeit, Trainingspuppe (stirbt nie, Schaden je Sekunde, Gesamt, größter Treffer), Menü auf P (Controller: View) mit Stufe ±, Talentpunkten ohne Grenze, allen 6 + 6 Fähigkeiten auf Rang 0–9, Ausrüstung, Spielminute, Monster (acht Arten, 1/5/20) und allen sechs Bossen. Feature-Suite prüft ihn (21 Prüfungen).
+  - Talentvorschau wählt die Ecke, die Karte und Elementring frei lässt; Hinweise in der Karte brechen um (lief vorher über den Rand).
+  - Aufgeräumt: Generatoren von Sumpf und Aschenfrost (`build_level.py` u. a.) und die Klänge `amb_fg_swamp` / `amb_fg_ruins` entfernt (Quellen bleiben in `Audio/Ambience/`). Die Layout-Skripte waren schon am 29.11. gelöscht; die Übergabe war veraltet.
+- Früher am 02.12.: Zoom und Controller im Talentbaum (K22, K23), Drachen-Testlauf (K24), 3D-Effekte des Drachen (K25–K27), Drache als Ultimate-Kampf (K28, [[Boss-Design]] E2).
+- **Kampfdauer des Drachen (60-s-Messung, Schwertmeister, unverwundbar):** Minute 15 ohne Talente etwa 250 s; Minute 30 ohne Talente etwa 230 s; 25 Talentpunkte etwa 90 s; alle Talente etwa 53 s. Keine Ausrüstung.
+
+## Tests (02.12., Endstand)
+- docs, regression 829, feature 1068: PASS auf dem Endstand.
+- anchors, static, boss 199, level 48, classes 151, visual 30, world 100: PASS auf dem Stand vor zwei reinen Zeichenänderungen (Talentkarte, Testmenü), die diese Suiten nicht berühren.
 
 ## Offen (nur zur Information; was als Nächstes kommt, entscheidet der Nutzer)
-- **Entscheidungen nötig:** Auto-Hit-Anteil (a oder b, mit den Drachenzahlen neu erklärt, [[Roadmap & Vertical Slice]] „Offene Fragen“); Drachenattacken auf 10–20 s verlängern? (mehrere sind 2–9 s, [[Bugs & Ideen]]).
-- **Sichten und abnehmen:** der Ultimate-Kampf des Drachen im eigenen Spiel (Kessel, Kombinationen, Enrage); Erdwelle, Flammenatem und Tornados (erste Fassung, die Erdwelle ist am wenigsten ausgereift); alles vom 01.12.; Zoom und Controller mit echtem Pad.
-- **Balancing beobachten, keine Zahlen gedreht:** Talente stärken fast nur die Auto-Hits (Anteil am Drachen 6–8 % ohne, 61–62 % mit Talenten); Testmodus „Bosskampf“ rechnet mit der alten Stufenkurve; Erfahrung nach Rang 6 stellt der Nutzer ein.
+- **Entscheidungen nötig:** Auto-Hit-Anteil (a oder b, [[Roadmap & Vertical Slice]] „Offene Fragen“); Drachenattacken auf 10–20 s verlängern? ([[Bugs & Ideen]]).
+- **Sichten und abnehmen:** Testraum im eigenen Spiel; Ultimate-Kampf des Drachen; Erdwelle, Flammenatem, Tornados (Erdwelle am wenigsten ausgereift); alles vom 01.12.; Zoom und Controller mit echtem Pad.
+- **Generierte Kunst der entfernten Level** liegt noch im ArtPack (`environment/level_swamp`, `environment/level_ashfrost`, `enemies/level_enemies`, zusammen 245 Dateien). Nicht gelöscht (Regel: keine Originalassets löschen); entfernen nur auf Wunsch.
+- **Balancing beobachten, keine Zahlen gedreht:** Talente stärken fast nur die Auto-Hits; Testmodus „Bosskampf“ rechnet mit der alten Stufenkurve; Erfahrung nach Rang 6 stellt der Nutzer ein.
 - Weiter offen von früher: Schwierigkeit von Level 1 im eigenen Spiel, K4 über alle neun Level, Regel gegen Wegtanken.
-- Aufräumen: `scripts/level_layout_swamp` und `level_layout_ashfrost` gehören zu entfernten Levels.
 
 ## Bekannte Bugs / Risiken
-- **GameMaker schreibt alte Fassungen zurück:** Beim Öffnen „Neu laden“ wählen.
+- **GameMaker schreibt alte Fassungen zurück:** Beim Öffnen „Neu laden“ wählen (diesmal neue Ressource `scripts/test_room`, zwei entfernte Klänge).
 - Sporadischer Absturzcode 0xC0000005 beim Beenden der Testprogramme, nach vollständigem Ergebnis als PASS gewertet.
 - Die IDE meldet in `scripts/gameplay` und `scripts/talent_v3` Parse-Fehler bei Array-Literalen (Fehlalarm, kompiliert).
 - Nicht von Claude: `.cache/` und Codex-Ordner im ArtPack liegen unversioniert; dort nichts überschreiben oder löschen.
