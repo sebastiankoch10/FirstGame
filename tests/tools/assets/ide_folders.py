@@ -52,7 +52,7 @@ SCRIPT_RULES = [
     (r'^(review_center|review_registry_data|test_room)$', 'Skripte/Entwicklung_Review'),
     (r'^(hazard_fx|fx_attacks|hazard_looks|hazard_depth|dragon_ultimate)$', 'Skripte/Kampf_und_Klassen'),
     (r'^(master_combat|class_weapons|combat_feedback|attack_telegraph|attack_timeline)$', 'Skripte/Kampf_und_Klassen'),
-    (r'^(spell|spell_v2|spell_v2_catalog|spell_vfx|spell_world_v2|spell_choices_v2|spell_ui_v2|cast_spell|get_spell_data|spell_autocast|run_spell_stats|handle_chest_selection|passives_v3|spell_variants)$',
+    (r'^(spell|spell_v2|spell_v2_catalog|spell_vfx|spell_world_v2|spell_choices_v2|spell_ui_v2|cast_spell|get_spell_data|spell_autocast|run_spell_stats|handle_chest_selection|passives_v3|spell_variants|abilities_v3)$',
      'Skripte/Zauber'),
     (r'^(boss_|dragon_)', 'Skripte/Bosse'),
     (r'^(master_skeleton|survivor_balance|forest_enemies)$', 'Skripte/Gegner'),

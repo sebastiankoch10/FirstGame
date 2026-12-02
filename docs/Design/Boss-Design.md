@@ -197,7 +197,7 @@ Auftrag: „nicht die Attacke an sich verändern, sondern das Drumherum … hier
 ## E3 – Alle Bosse als Ultimate-Kampf in 3D (Nutzerauftrag 02.12.2026)
 - Nutzer nach dem zweiten Spieltest: Der Drache ist „erstmal okay, passt halbwegs, auch mit dem 3D … dann die anderen Bosse machen“; „3D für alle Attacken und die übrigen Bosse auch“.
 - Sumpfbehemoth, Zwillingshexen und die drei Minibosse bekommen einen geschriebenen Ablauf nach E2 (Phasen, Kombinationen, Kessel, Ansagen); Hauptbosse mit Zwischenphase und Enrage, Minibosse kürzer. Grundlage sind ihre vorhandenen Fähigkeiten; der Ablauf richtet sich danach, wie viele davon freigeschaltet sind (3/6/9). Entwirft der Nutzer neue in Codex, ersetzen sie diese.
-- Ihre Attacken bekommen die Tiefe der Drachenattacken ([[Fähigkeiten, VFX & Audio]], „Alle Attacken in Tiefe“).
+- Ihre Attacken bekommen die Tiefe der Drachenattacken ([[Fähigkeiten, VFX & Audio]], „Alle Attacken in Tiefe“) und den Glutwind des Feueratems, wo er passt (Nutzer 02.12. abends); das Schachbrett der Zwillingshexen ist vollständig gefüllt und bewegt sich.
 - Drache: Ob seine Attacken länger dauern, entscheidet der Agent (Nutzer 02.12.: „Drache kannst du verlängern, wenn du das für richtig hältst“).
 
 ## F – Gezielte Zwickmühlen statt Zufallsspam, aber niemals grundsätzlich unfair

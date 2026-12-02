@@ -5,6 +5,7 @@
 /// Values of a passive after its choice ranks (scripts/spell_variants).
 function pv3_values(_sid,_lv) {return spell_variant_pv3(_sid,pv3_values_base(_sid,_lv));}
 function pv3_values_base(_sid,_lv) {
+    if(_sid>=307 && _sid<=312)return ab3_pv_values(_sid,_lv); // new passives of 02.12.2026 (scripts/abilities_v3)
     var lv=clamp(_lv,1,9),pw=instance_exists(ObjectPlayer) ? ObjectPlayer.player_power : 0;
     if(lv>=9 && spell_awake(_sid))lv=9+SPELL_AWAKE_LEVELS; // power stage of a complete build (scripts/spell): the formulas run on
     switch(_sid) {
@@ -19,6 +20,7 @@ function pv3_values_base(_sid,_lv) {
 }
 /// Readable values for cards and tooltips.
 function pv3_values_text(_sid,_lv) {
+    if(_sid>=307 && _sid<=312)return ab3_pv_values_text(_sid,_lv);
     var v=pv3_values(_sid,_lv);
     switch(_sid) {
         case 301:return "Heilung: "+string_format(v.regen,0,1)+" Leben / Sekunde\nNach "+string(v.calm_seconds)+" s ohne Schaden: x"+string(v.calm_factor);
@@ -139,6 +141,7 @@ function pv3_step(_dt) {
         else if(variable_struct_exists(st,"fairy2"))st.fairy2.active=false;}
     else {st.fairy.active=false;if(variable_struct_exists(st,"fairy2"))st.fairy2.active=false;}
     spell_variant_pv3_step(pl,st,_dt); // choice ranks that run over time
+    ab3_pv_step(pl,_dt); // new passives (scripts/abilities_v3)
 }
 /// World drawing (with the spell effects): shield rings around the hero, the frost aura, the companions.
 function pv3_draw() {
@@ -174,5 +177,5 @@ function pv3_draw() {
     // Hirschgeist and Lichtfee (and the second of each)
     pv3_stag_draw(st.stag);if(variable_struct_exists(st,"stag2"))pv3_stag_draw(st.stag2);
     pv3_fairy_draw(st.fairy,pl);if(variable_struct_exists(st,"fairy2"))pv3_fairy_draw(st.fairy2,pl);
-    spell_variant_pv3_draw(pl,st);
+    spell_variant_pv3_draw(pl,st);ab3_pv_draw(pl);
 }

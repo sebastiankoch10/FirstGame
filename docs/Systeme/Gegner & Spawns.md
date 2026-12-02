@@ -51,4 +51,5 @@ Normale Gegner, Bevölkerungssteuerung und Tod (Elementarpartikel, Ausrüstungs-
 - Asset-Namenskollision: Ein bloßes `master_skeleton` ist das Skript, nicht die Variable. Immer `self.master_skeleton` schreiben.
 - Skelett-Gegner sind noch nicht in Pixeldichte 1:1; dafür braucht es neue Grafik ([[Roadmap & Vertical Slice]]).
 - Die Elite-Werte sind neue, ungetestete Designwerte; die Eigenschaften vom 02.12. sind erste Fassungen ohne eigene Grafik (Namen in Weltschrift, Schildhülle als Ellipse).
+- Welt-Suite: Der teuerste Schritt des Weltverlaufs (Dickicht und Nebel, `dwp_step`) liegt mit der dichteren Horde knapp an der Grenze von 4 ms (02.12.: einmal 4,5 ms, Wiederholung PASS).
 - Mehr als etwa 250 Gegner drücken die Bildrate unter 60 (Messung 02.12.); bei langsamen Bildern senkt `runtime_cap` den Bestand. Größter Rest je Gegner: Trennung und Szenerieprüfung in `enemy_pursue`, `master_skeleton_step`, die Ankündigungen der Waldgegner (`telegraph_flush`).

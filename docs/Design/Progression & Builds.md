@@ -342,7 +342,7 @@ Wind, Erde, Licht und Dunkelheit folgen, sobald diese Elemente Versionen bekomme
 - **Duo-Karten (Vorbild Hades):** Hast du einen Zauber mit Element A und eine Waffen-Affinität B, kann im Level-up eine Duo-Karte zu dieser Reaktion kommen. Sie verstärkt genau diese Reaktion (größer, stärker, eine Zusatzwirkung) und belegt keinen Platz.
 - **Lesbarkeit (Nutzer: „ob es irgendwann zu viel wird“):** Plätze bleiben 4 + 4; Zustände an der Silhouette, Reaktionsname über dem Gegner, Übersicht im Pausemenü. Danach gründlicher Durchgang über die ganze Oberfläche (Nutzer: „die ganze UI mit allen Sachen nochmal anpassen … auf hohem Niveau“), sobald alle neuen Systeme stehen.
 
-**Stand der Umsetzung:** vier Plätze und die Wahlränge der zwölf vorhandenen Fähigkeiten sind seit 02.12. im Spiel ([[Zauber & Passiva]]); die sechs neuen aktiven und passiven und die Kombo-Ladungen folgen (Roadmap K30, K31).
+**Stand der Umsetzung:** vier Plätze, die zwölf neuen Fähigkeiten und die Wahlränge aller 24 sind seit 02.12. im Spiel ([[Zauber & Passiva]]); die Kombo-Ladungen folgen (Roadmap K31). Abweichung vom Entwurf: Lebensschild Rang 6 A ist „Dornenschild“ statt „Geteilt“.
 
 ## Talentbäume und Ausrüstung (Stand 24.11.2026, Pflege laufend)
 

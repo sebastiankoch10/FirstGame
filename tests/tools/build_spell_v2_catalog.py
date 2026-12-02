@@ -22,6 +22,13 @@ ACTIVE=[
  (116,'Returning Glaive','glaive',0,20,270,24,'Eine Klinge trifft beim Hinflug und nochmals auf dem Rueckweg zur aktuellen Heldenposition.'),
  (117,'Prismatic Seed','seed',4,18,300,105,'Ein reisender Kern zerbricht am Ziel und verteilt zielsuchende Energiesplitter.'),
  (118,'Solar Verdict','verdict',7,84,780,230,'Ein langsam aufladender Sonnenstrahl entfesselt eine besonders starke Flaechenexplosion.'),
+ # new abilities of 02.12.2026 (scripts/abilities_v3); elements: 0 is used where the base hit must not slow or burn by itself
+ (119,'Blade Whirl','whirl',0,16,60,0,'Klingenwirbel.'),
+ (120,'Quake Step','quake',5,38,90,0,'Bebenschritt.'),
+ (121,'Soul Harvest','souls',4,120,60,0,'Seelenernte.'),
+ (122,'Ember Trail','trail',1,6,60,0,'Glutspur.'),
+ (123,'Frost Lance','flance',0,70,150,0,'Frostlanze.'),
+ (124,'Storm Totem','totem',3,26,480,0,'Sturmtotem.'),
 ]
 PASSIVE=[
  (201,'Orbit Shield',.1,'Kreisschild mit eigenem Trefferschaden. Schadensreduktion bis 60%; Orbit-Schaden steigt auf jeder Stufe.'),
@@ -77,6 +84,19 @@ POOL_ACTIVE={
   desc='Zeitversetzte Sternsplitter schlagen auf erfasste Gegnerpositionen ein. Ab Rang 6 regnen sie auf die Gegner im ganzen Bild.'),
  114:dict(title='Gravitationsbrunnen',base_damage=9,cooldown=600,power=1.8,final=dict(FINAL_NONE,area=2.0),
   desc='Ein Wirbel zieht normale Gegner zusammen und schadet ihnen periodisch. Bosse widerstehen dem Zug. Ab Rang 6 doppelt so gross.'),
+ # new 02.12.2026 (user: "simpel, aber viel Kontext"); first values, untested; rank 6 adds 40 % against normal enemies (ab3_dmg)
+ 119:dict(icon_sprite_name='icon_v2_109',title='Klingenwirbel',base_damage=16,cooldown=60,power=.9,
+  desc='Drei Windklingen kreisen staendig um den Helden. Jeder Kombo-Abschluss schleudert sie kurz nach aussen.'),
+ 120:dict(icon_sprite_name='icon_v2_110',title='Bebenschritt',base_damage=38,cooldown=90,power=1.6,
+  desc='Nach einer Ausweichrolle bricht der Boden auf der Rollstrecke auf; normale Gegner darauf taumeln. Hoechstens alle 1,5 s.'),
+ 121:dict(icon_sprite_name='icon_v2_117',title='Seelenernte',base_damage=120,cooldown=60,power=3.0,
+  desc='Getoetete Gegner geben Seelen. Bei zwoelf fliegt ein Seelenschwarm auf das staerkste Ziel, Eliten und Bosse zuerst.'),
+ 122:dict(icon_sprite_name='icon_v2_107',title='Glutspur',base_damage=6,cooldown=60,power=.45,
+  desc='Solange du laeufst, brennt der Boden hinter dir zwei Sekunden lang.'),
+ 123:dict(icon_sprite_name='icon_v2_108',title='Frostlanze',base_damage=70,cooldown=150,power=2.6,target_range=420,
+  desc='Eine Eislanze durchbohrt alles in einer Linie zum staerksten Gegner. Verlangsamte und gefrorene Gegner nehmen doppelten Schaden.'),
+ 124:dict(icon_sprite_name='icon_v2_112',title='Sturmtotem',base_damage=26,cooldown=480,power=1.2,
+  desc='Setzt einen Donnerpfahl an deine Stelle, der acht Sekunden lang nahe Gegner trifft.'),
  118:dict(title='Sonnenurteil',base_damage=165,cooldown=960,power=2.0,final=dict(FINAL_NONE,area=1.8),
   desc='Ein langsam aufladender, wirbelnder Sonnenstrahl entfesselt eine besonders starke Flaechenexplosion. Ab Rang 6 fast doppelt so gross.'),
 }
@@ -88,6 +108,13 @@ PASSIVE_V3=[
  (304,'Frosthauch','frost_aura','icon_v2_213','Gegner in der Naehe werden verlangsamt. In Abstaenden stoesst ein Frostpuls normale Gegner zurueck.'),
  (305,'Hirschgeist','companion_stag','icon_v2_111','Begleiter des Waldes: stuermt in Abstaenden durch die Gegner, verletzt und verlangsamt sie.'),
  (306,'Lichtfee','companion_fairy','icon_v2_106','Begleiterin: heilt den verletzten Helden in Abstaenden; ist er gesund, schiesst sie auf Gegner.'),
+ # new 02.12.2026 (scripts/abilities_v3, ab3_pv_values); icons: placeholders from the old catalog until Codex draws them
+ (307,'Geisterschritt','ghost_step','icon_v2_203','Rollst du durch einen Treffer (perfektes Ausweichen), ist die Rolle sofort wieder bereit und du heilst ein wenig.'),
+ (308,'Dornenwall','thorn_wall','icon_v2_217','Wer dich beruehrt, nimmt Schaden und wird zurueckgestossen (jeder Gegner hoechstens einmal je Sekunde).'),
+ (309,'Kriegeratem','war_breath','icon_v2_205','Jeder Kombo-Abschluss heilt dich je getroffenem Gegner in der Naehe.'),
+ (310,'Bollwerk','bulwark','icon_v2_214','Stehst du kurz still, nimmst du weniger Schaden, bis du dich bewegst.'),
+ (311,'Moosgolem','companion_golem','icon_v2_110','Ein Golem aus Moos und Stein zieht nahe normale Gegner auf sich. Faellt er, steht er nach zwoelf Sekunden wieder auf.'),
+ (312,'Notwehr','last_stand','icon_v2_218','Bei wenig Leben laeufst du schneller und deine Abklingzeiten laufen doppelt so schnell.'),
 ]
 
 def catalog():

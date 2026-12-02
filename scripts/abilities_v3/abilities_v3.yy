@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"abilities_v3",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"abilities_v3",
+  "parent":{
+    "name":"Zauber",
+    "path":"folders/Skripte/Zauber.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -45,6 +45,43 @@ function spell_variant_defs(_sid) {
         D[$ "306"]=[["care","Fuersorge","Heilt doppelt unter 40 % Leben.","fight","Kampffee","Schiesst immer, heilt halb so oft."],
                     ["second","Zweite Fee","Eine zweite Fee begleitet dich.","shield","Lichtschild","Gibt alle 15 s einen Schild."],
                     ["circle","Lichtkreis","Jede Heilung hinterlaesst 3 s einen Kreis, in dem Gegner langsamer sind.","band","Sternenband","Ein Lichtstrahl zwischen ihr und dir trifft alles, was ihn kreuzt."]];
+        // new abilities of 02.12.2026 (scripts/abilities_v3)
+        D[$ "119"]=[["wide","Weiter Kreis","Grosser, langsamer Kreis.","tight","Enger Kreis","Dicht und schnell, fuer den Nahkampf."],
+                    ["boomerang","Bumerang","Der Kombo-Abschluss wirft die Klingen durchs halbe Bild und zurueck.","catcher","Geschossfaenger","Die Klingen zerstoeren Geschosse normaler Gegner."],
+                    ["twister","Wirbelsturm","Jeder dritte Kombo-Abschluss macht aus ihnen einen Tornado, der 3 s durch die Gegner zieht.","veil","Schleier","Bei jeder Rolle ziehen die Klingen eine Schneise hinter dir her."]];
+        D[$ "120"]=[["after","Nachbeben","Der Boden bricht 0,6 s spaeter ein zweites Mal.","stone","Steinhaut","Nach der Rolle 2 s 25 % weniger Schaden."],
+                    ["trench","Graben","Erdstacheln stehen 3 s auf der Strecke.","crater","Einschlag","Am Ende der Rolle ein grosser Krater."],
+                    ["quake","Erdbeben","Jede dritte Rolle laesst alle normalen Gegner im Bild 1 s taumeln.","fist","Golemfaust","Wo du losgerollt bist, schlaegt eine Steinfaust ein und trifft deine Verfolger."]];
+        D[$ "121"]=[["hunger","Hunger","Schon bei 8 Seelen.","thread","Lebensfaden","Jede Seele heilt ein wenig."],
+                    ["three","Drei Schwaerme","Der Schwarm teilt sich auf drei Ziele.","shield","Seelenschild","Jede Seele gibt einen Punkt Schild (hoechstens 30)."],
+                    ["curse","Fluchkreis","Wo der Schwarm einschlaegt, nehmen Gegner 5 s 20 % mehr Schaden.","raise","Totenruf","Eine getoetete Elite kaempft 8 s als Geist fuer dich."]];
+        D[$ "122"]=[["fuse","Zuendschnur","Die Spur explodiert, wenn sie erlischt.","veil","Hitzeschleier","Auf deiner eigenen Spur bist du 15 % schneller."],
+                    ["wall","Flammenwand","Die Spur steigt als Feuerwand auf, Gegner darin werden langsam.","circle","Feuerkreis","Schliesst du mit der Spur einen Kreis, brennt die ganze Flaeche darin."],
+                    ["feathers","Phoenixfedern","Aus der Spur steigen Feuervoegel auf nahe Gegner.","inferno","Inferno","Nach 4 s Laufen ohne Halt entzuendet sich die ganze Spur auf einmal."]];
+        D[$ "123"]=[["tip","Frostspitze","Jeder Getroffene ist danach verlangsamt.","return","Rueckkehr","Die Lanze fliegt zu dir zurueck und trifft erneut."],
+                    ["glacier","Gletscher","Die Lanze laesst eine Eisspur zurueck, die verlangsamt.","trident","Dreizack","Drei Lanzen im Faecher."],
+                    ["shatter","Zersplittern","Wen sie toetet, zerspringt in Splitter, die weiterfliegen.","wall","Eiswand","Die Lanze bleibt am Ende 4 s als Eiswand stehen."]];
+        D[$ "124"]=[["two","Zwei Pfaehle","Zwei gleichzeitig, zwischen ihnen ein Blitzbogen.","overload","Ueberladung","Nahe am Pfahl springen deine Auto-Hits auf ein zweites Ziel."],
+                    ["fence","Blitzzaun","Boegen zwischen allen Pfaehlen und dir.","dome","Donnerkuppel","Wer in die Kuppel um den Pfahl laeuft, ist 1 s gelaehmt."],
+                    ["column","Gewittersaeule","Der Pfahl endet mit einem grossen Einschlag.","magnet","Magnetpfahl","Zieht normale Gegner und Partikel an."]];
+        D[$ "307"]=[["counter","Konter","Nach perfektem Ausweichen 2 s 30 % mehr Schaden.","image","Nachbild","Ein Nachbild bleibt 2 s stehen und zieht normale Gegner auf sich."],
+                    ["rift","Zeitriss","Perfektes Ausweichen verlangsamt 1 s alle normalen Gegner und Eliten.","double","Zweite Rolle","Du kannst zweimal hintereinander rollen."],
+                    ["strike","Gegenschlag","Perfektes Ausweichen gibt eine Kombo-Ladung.","phantom","Phantom","Perfektes Ausweichen macht dich 1,5 s unverwundbar."]];
+        D[$ "308"]=[["sharp","Spitze Dornen","Doppelter Schaden.","far","Weiter Stoss","Doppelter Rueckstoss, sie taumeln."],
+                    ["vines","Ranken","Wer dich beruehrt, haengt 1,5 s fest.","poison","Gift","Gift ueber 4 s, springt beim Tod ueber."],
+                    ["wave","Dornenwelle","Alle 8 s eine Dornenwelle um dich.","mirror","Spiegeldornen","Geschosse normaler Gegner, die dich treffen, fliegen als Dornen zurueck."]];
+        D[$ "309"]=[["deep","Tiefer Atem","Bis zu 12 Gegner zaehlen.","wind","Zweiter Wind","Jeder Kombo-Abschluss gibt 2 s 15 % mehr Lauftempo."],
+                    ["blood","Blutrausch","Unter 50 % Leben doppelte Heilung.","calm","Ruhiger Atem","Jeder Kombo-Abschluss macht die Rolle 0,5 s frueher bereit."],
+                    ["cry","Kampfschrei","Der Kombo-Abschluss stoesst nahe Gegner zurueck.","flawless","Makelloser Atem","Solange du Makellos-Ladungen hast, heilt jeder Abschluss doppelt."]];
+        D[$ "310"]=[["quick","Schnell fest","Wirkt schon nach 0,3 s.","wander","Wanderndes Bollwerk","Die halbe Wirkung auch im Gehen."],
+                    ["wall","Wall","Solange du stehst, prallen Geschosse normaler Gegner ab.","ground","Erdung","Stehen heilt laufend."],
+                    ["rock","Fels","Nach 3 s Stehen stoesst eine Erdwelle alle nahen Gegner weg.","burst","Ausbruch","Laeufst du nach mindestens 1 s Stehen los, rollt eine Erdwelle in Laufrichtung."]];
+        D[$ "311"]=[["bark","Dicke Rinde","Doppeltes Leben.","thornbark","Dornenrinde","Wer ihn schlaegt, nimmt Schaden."],
+                    ["second","Zweiter Golem","Ein zweiter Golem auf der anderen Seite.","stones","Steinregen","Faellt er, zerbricht er in Steine, die Gegner treffen."],
+                    ["ancient","Uralter Golem","Gross; Wurzeln halten Gegner um ihn fest.","throw","Felswurf","Wirft alle 5 s einen Felsen auf die dichteste Gruppe."]];
+        D[$ "312"]=[["early","Frueher Alarm","Schon unter 50 % Leben.","adrenaline","Adrenalin","Beim Eintreten 1,5 s unverwundbar (hoechstens alle 30 s)."],
+                    ["air","Zweite Luft","Beim Eintreten heilt dich 15 % (hoechstens alle 60 s).","frenzy","Raserei","30 % mehr Schaden."],
+                    ["spark","Letzter Funke","Beim Eintreten eine Flammenexplosion, normale Gegner fliehen 2 s.","honor","Blut und Ehre","In Notwehr gibt jeder Kombo-Abschluss zwei Ladungen."]];
     }
     var k=string(_sid);return variable_struct_exists(D,k) ? D[$ k] : undefined;
 }
@@ -107,7 +144,7 @@ function spell_mark_factor(_t) {
 }
 function spell_status_on(_t) {return _t.burn_time>0 || _t.slow_time>0 || (variable_instance_exists(_t,"hit_stun") && _t.hit_stun>0) || (variable_instance_exists(_t,"mark_until") && _t.mark_until>global.round_seconds);}
 /// Damage factor a boss takes from the rank-6 alternative of an ability (bosses take no extra from the big step, 01.12.).
-function spell_variant_boss_factor(_sid) {return (_sid==101 && spell_var(101,"meteor")) ? 1/1.5 : 1;}
+function spell_variant_boss_factor(_sid) {if(ab3_is(_sid) && spell_level(_sid)>=6)return 1/1.4;return (_sid==101 && spell_var(101,"meteor")) ? 1/1.5 : 1;}
 /// A second group for the twin fireballs: the nearest enemy in range that stands clear of the first explosion.
 function spell_second_target(_first,_radius,_range) {
     var pl=ObjectPlayer,best=noone,bd=_range;
@@ -162,7 +199,8 @@ function spell_nova_variants(_pl,_radius,_damage,_freeze) {
 }
 /// A frozen enemy of the nova bursts into shards when it dies (Monster Step, death).
 function spell_shatter(_e) {
-    spell_v2_area(_e.x,_e.y-10,62,_e.shatter_dmg,104,spell_level(104));spell_fx_burst(_e.x,_e.y-10,62,2,.35,1);fxp_impact(_e.x,_e.y-10,2,.35);
+    var ss=variable_instance_exists(_e,"shatter_sid") ? _e.shatter_sid : 104;
+    spell_v2_area(_e.x,_e.y-10,62,_e.shatter_dmg,ss,max(1,spell_level(ss)));spell_fx_burst(_e.x,_e.y-10,62,2,.35,1);fxp_impact(_e.x,_e.y-10,2,.35);
 }
 function spell_pillars_add(_x,_y,_r) {
     for(var i=0;i<6;i++){var a=i*60+15;array_push(global.spell_pillars,{x:_x+lengthdir_x(_r,a),y:_y+lengthdir_y(_r*.8,a),t:5});}
@@ -236,6 +274,7 @@ function spell_variant_field_step(_f,_dt) {
         case "holy": // holy ground: heals the hero while he stands in it
             if(_f.age>=_f.next){_f.next=_f.age+.25;if(point_distance(pl.x,pl.y,_f.x,_f.y+10)<=_f.radius && pl.hp<pl.max_hp){var b=pl.hp;pl.hp=min(pl.max_hp,pl.hp+pl.max_hp*.0075);run_stats_heal(_f.sid,pl.hp-b);}}
             break;
+        default:ab3_field_step(_f,_dt); // field kinds of the new abilities
     }
 }
 /// Pictures of the new field kinds (from spell_v2_draw); false for kinds drawn elsewhere.
@@ -265,7 +304,7 @@ function spell_variant_field_draw(_f,_fa) {
             for(var i=0;i<6;i++){var a=i*60+_f.age*40,xx=_f.x+lengthdir_x(_f.radius*.7,a),yy=_f.y+10+lengthdir_y(_f.radius*.42,a)-((_f.age*40+i*13) mod 40);draw_set_alpha(.8*k);draw_set_color(make_color_rgb(255,245,200));draw_rectangle(xx,yy,xx+1,yy+1,false);}
             return true;
     }
-    return false;
+    return ab3_field_draw(_f,k); // field kinds of the new abilities
 }
 
 // ---------------- Casting, targets and the choice window of the choice ranks ----------------
@@ -337,13 +376,15 @@ function spell_variant_damage_taken(_pl) {
     var k=1;
     if(spell_var(304,"armor")){var v4=pv3_values(304,spell_level(304)),n=0,px=_pl.x,py=_pl.y,rr=v4.radius;with(ObjectMonster)if(hp>0 && slow_time>0 && point_distance(x,y,px,py)<=rr)n++;k*=1-min(.2,n*.02);}
     if(spell_var(305,"pact")){var st=pv3_state(_pl);if(st.stag.active && st.stag.state==0 && point_distance(st.stag.x,st.stag.y,_pl.x,_pl.y)<70)k*=.8;}
-    return k;
+    return k*ab3_damage_taken(_pl); // stone skin, bulwark
+
 }
 /// Overflow shield (Ueberfluss) and the fairy's light shield take the hit first.
 function spell_variant_absorb(_pl,_dmg) {
     var st=pv3_state(_pl);
     if(variable_struct_exists(st,"over") && st.over>0 && _dmg>0){var take=min(st.over,_dmg);st.over-=take;_dmg-=take;run_stats_get(301).blocked+=take;st.flash=.25;}
     if(variable_struct_exists(st,"fshield") && st.fshield>0 && _dmg>0){var take=min(st.fshield,_dmg);st.fshield-=take;_dmg-=take;run_stats_get(306).blocked+=take;st.flash=.25;}
+    if(variable_struct_exists(st,"soul") && st.soul>0 && _dmg>0){var take=min(st.soul,_dmg);st.soul-=take;_dmg-=take;run_stats_get(121).blocked+=take;st.flash=.25;}
     return _dmg;
 }
 /// Thorn shield: the life shield answers a hit it takes with thorns around the hero.
@@ -369,6 +410,8 @@ function spell_variant_shield_break(_pl,_sid,_v) {
 function spell_event_roll(_pl) {
     if(spell_legacy())return;
     if(spell_var(304,"trail"))spell_field_add(304,"frost",_pl.x,_pl.y-6,52,0,3,2);
+    ab3_on_roll(_pl); // Bebenschritt, blade veil (scripts/abilities_v3)
+    if(spell_var(AB3_GHOST,"double")){var S=ab3_pv_state();if(S.roll_charge>0){S.roll_charge=0;S.roll_t=3;S.reset_pending=true;}}
 }
 /// An elemental particle was collected (element_collect).
 function spell_event_mote() {
@@ -379,6 +422,7 @@ function spell_event_mote() {
 function spell_event_combo(_pl) {
     if(spell_legacy())return;
     if(spell_var(303,"combo")){var st=pv3_state(_pl);if(st.life.cur<st.life.max){st.life.cur=st.life.max;st.flash=.3;spell_fx_burst(_pl.x,_pl.y-10,26,6,.25,0);}}
+    ab3_on_combo(_pl);ab3_breath_combo(_pl); // Klingenwirbel, Kriegeratem
 }
 /// Choice ranks of the passives that run over time (end of pv3_step).
 function spell_variant_pv3_step(_pl,_st,_dt) {

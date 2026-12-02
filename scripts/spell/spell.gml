@@ -64,7 +64,7 @@ function apply_attack_damage(_target, _amount, _source, _sid=0) {
         if(talent_stat("execute_pct")>0 && !boss_is_actor(_target) && _target.hp<_target.max_hp*.3)factor*=1+talent_stat("execute_pct");
         if(_sid>0 && spell_awake(_sid)){if(is_struct(d) && d.type==SPELL_TYPE.ACTIVE)factor*=SPELL_AWAKE_DAMAGE;spell_awake_fx(_target.x,_target.y-12);} // power stage (passives: scripts/passives_v3)
     }
-    factor*=elite_guard_factor(_target)*spell_mark_factor(_target); // a guarding elite halves, marks and curses raise (order 02.12.2026)
+    factor*=elite_guard_factor(_target)*spell_mark_factor(_target)*spell_player_damage_factor(); // a guarding elite halves, marks and curses raise, counter and frenzy (order 02.12.2026)
     var actual_damage = round(max(1, _amount*factor));
     actual_damage=elite_shield_take(_target,actual_damage); // the shield trait of an elite takes the first third
     if(dev_cheats().oneshot && !variable_instance_exists(_target,"troom_dummy"))actual_damage=max(actual_damage,ceil(_target.hp)); // test helper of the options tab: every hit kills (not the training dummy)
@@ -86,7 +86,7 @@ function apply_attack_damage(_target, _amount, _source, _sid=0) {
     _target.damage_number_timer = 30;
     _target.damage_number_y = -20;
 
-    if(_sid==0)weapon_element_hit(_target,actual_damage); // element of the large talent node (scripts/weapon_elements): ignite, freeze, arc
+    if(_sid==0){weapon_element_hit(_target,actual_damage);ab3_overload(_target,actual_damage);} // element of the large talent node (scripts/weapon_elements): ignite, freeze, arc
     hit_reaction(_target,_source,_sid);
     fx_hit(_target,_source,_sid,critical); // overhaul hit sparks (visual only)
     if(hp_before>_target.hp)damage_number_add(_target,hp_before-_target.hp,_sid);

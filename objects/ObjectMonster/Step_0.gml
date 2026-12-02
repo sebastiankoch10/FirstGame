@@ -30,6 +30,7 @@ if (hp <= 0) {
     var shard=instance_create_layer(x, y, "Instances", ObjectElementParticle); // elemental particle: experience and element
     fx_enemy_death(id,shard.element); // the body dissolves into the element of its particle (visual only)
     if(variable_instance_exists(id,"shatter_until") && shatter_until>=global.round_seconds)spell_shatter(id); // frozen by the nova: shards (choice rank 3)
+    spell_event_kill(id); // souls, poison that jumps on, the risen elite (scripts/abilities_v3)
     if(self.elite)elite_on_death(id);
     else if(self.master_skeleton)master_skeleton_remains(id);
     global.run_kills++;

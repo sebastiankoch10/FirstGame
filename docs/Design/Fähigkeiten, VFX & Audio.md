@@ -151,6 +151,7 @@ Jeder Baustein für sich ist unscheinbar. Erst zusammen und zur selben Zeit wirk
 - Nutzer nach dem zweiten Spieltest: „So wie es da jetzt 3D ist, so möchte ich alles im Spiel haben von den Attacken.“ Gilt für alle Attacken: Bosse, Gegner, eigene Zauber und Entladungen.
 - Vorbild sind die Drachenattacken vom 02.12. (`scripts/hazard_depth`: Feuertornado, Erdwelle, fliegender Flammenatem): Körper mit Höhe statt flacher Flächen, Schatten am Boden, getrennte Lagen fern, Kern und nah (29.11.); die Figur steht je nach Lage vor oder hinter dem Effekt.
 - Neue Fähigkeiten und Entladungen entstehen gleich so; vorhandene Zauber und Gegnerangriffe werden umgestellt ([[Roadmap & Vertical Slice]] K35). Lesbarkeit geht vor (G5): Eigene Effekte verdecken keine Bossgefahr.
+- **Glutwind für fast alle Attacken (Nutzer 02.12.2026 abends):** „Beim Feueratem des Drachen kommt so richtig Glutwind mit, und das bewegt sich … diesen Effekt möchte ich bei so gut wie allen Attacken, wo es Sinn macht.“ Der Strom aus wehenden Teilchen des Feueratems (Glut, Funken, Rauchfetzen, die mit der Bewegung ziehen; Baustein `fxp_flame_line` / `hzd_breath`) wird je Element angepasst (Feuer: Glut, Eis: Frostwind, Blitz: Funkenwind, Gift: Sporen, Licht: Sternstaub, Dunkelheit: Leerenschleier) und kommt an Strahlen, Wellen, Flächen und Geschosse. Beispiel des Nutzers: Das Schachbrett der Hexen ist „komplett voll“, die Felder sind ganz gefüllt und in Bewegung statt einzelner Punkte.
 
 ## 3. Größendisziplin
 

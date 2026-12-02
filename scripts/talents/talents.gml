@@ -426,6 +426,7 @@ function talent_equipment_apply(_pl) {
     _pl.crit_damage+=talent_stat("critdmg_pct");
     if(variable_global_exists("run_blessing_until") && global.round_seconds<global.run_blessing_until){var rc=run_progress_config();_pl.weapon_haste+=rc.altar_haste;_pl.moveSpeed*=1+rc.altar_move;} // blessing of an altar (scripts/run_progress)
     if(talent_stat("rush_pct")>0 && variable_instance_exists(_pl,"rush_time") && _pl.rush_time>0)_pl.moveSpeed*=1+talent_stat("rush_pct"); // Windschritt: pace after a dodge roll
+    _pl.moveSpeed*=spell_move_factor(_pl); // heat veil, second wind, Notwehr (scripts/abilities_v3)
     weapon_element_apply(_pl); // active elemental version of the weapon core: tempo, damage, on-hit mechanics
     var extra=round(talent_stat("max_hp")+E("max_hp"));
     var previous=variable_instance_exists(_pl,"extra_hp_bonus") ? _pl.extra_hp_bonus : 0;

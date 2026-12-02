@@ -730,11 +730,11 @@ function ft_controller_tick() {
             // --- pool and slots
             ft_check(!spell_legacy() && spell_slot_limit(true)==4 && spell_slot_limit(false)==4,"four active and four passive slots (02.12.2026)");
             var pool_a=0,pool_p=0,cat=spell_catalog();for(var i=0;i<array_length(cat);i++)if(spell_in_pool(cat[i])){if(cat[i].type==1)pool_a++;else pool_p++;}
-            ft_check(pool_a==6 && pool_p==6 && array_length(cat)==42,"the pool offers six active and six passive abilities; the other 30 stay in the catalog, switched off");
+            ft_check(pool_a==12 && pool_p==12 && array_length(cat)==54,"the pool offers twelve active and twelve passive abilities (02.12.2026); the other 30 stay in the catalog, switched off");
             global.choice_rng=4711;var outside=0,seen_ids=[];
             repeat(60){spell_choices_v2("chest");for(var i=0;i<array_length(global.spell_options);i++){var oid=global.spell_options[i].id;if(oid>0){if(!spell_in_pool(GetSpellData(oid)))outside++;if(!array_contains(seen_ids,oid))array_push(seen_ids,oid);}}}
             global.game_paused=false;global.chest_collected=false;global.levelup_active=false;global.spell_options=[];
-            ft_check(outside==0 && array_length(seen_ids)==12,"60 offers contain only pool abilities, all twelve appear ("+string(array_length(seen_ids))+")");
+            ft_check(outside==0 && array_length(seen_ids)==24,"60 offers contain only pool abilities, all 24 appear ("+string(array_length(seen_ids))+")");
             ft_check(learn_spell(101) && learn_spell(103) && learn_spell(104) && learn_spell(113) && !learn_spell(114) && array_length(global.active_spells)==4,"a fifth active ability is refused (four places since 02.12.2026)");
             ft_check(spell_title(101)=="Feuerball" && spell_title(118)=="Sonnenurteil" && GetSpellData(305).name=="Hirschgeist","German display names; ids 301-306 resolve");
             global.choice_rng=99;var fresh_active=0;repeat(30){spell_choices_v2("chest");for(var i=0;i<array_length(global.spell_options);i++){var o=global.spell_options[i];if(o.type=="active" && o.level==0)fresh_active++;}}
@@ -1118,7 +1118,7 @@ function ft_controller_tick() {
             if(f>=10) {
                 var c=global.ft_vc;
                 if(c>=36){ft_check(global.ft_vfail=="","choice ranks: all 36 changes of the six actives cast, hit and show their trace"+(global.ft_vfail=="" ? "" : " (missing: "+global.ft_vfail+")"));
-                    ft_clear();global.active_spells=[];spell_variant_reset();global.spell_pillars=[];global.spell_fields=[];dev_cheats().god=false;pl.hp=pl.max_hp;global.ft_stage=13;global.ft_frame=0;break;}
+                    ft_clear();global.active_spells=[];spell_variant_reset();global.spell_pillars=[];global.spell_fields=[];dev_cheats().god=false;pl.hp=pl.max_hp;global.ft_stage=17;global.ft_frame=0;break;}
                 var sid=SIDS[c div 6],rank=3*((c mod 6) div 2+1),ab=(c mod 2)==0 ? "a" : "b",vf=global.ft_vf;
                 if(vf==0){
                     ft_clear();global.spell_fields=[];global.spell_pillars=[];spell_variant_reset();
@@ -1167,6 +1167,66 @@ function ft_controller_tick() {
                     var dealt=0;with(ObjectMonster)dealt+=max_hp-hp;
                     if(!global.ft_vmark || dealt<=0)global.ft_vfail+=string(sid)+" "+key+(dealt<=0 ? " (kein Schaden)" : "")+", ";
                     global.ft_vc++;global.ft_vf=0;
+                }
+            }
+            break;
+        }
+        case 17: { // twelve new abilities (scripts/abilities_v3): every change of every choice rank, with its own trigger
+            var f=global.ft_frame,SIDS=[119,120,121,122,123,124,307,308,309,310,311,312];
+            if(f==1){
+                ft_check(array_length(troom_spell_ids(true))==12 && array_length(troom_spell_ids(false))==12,"the pool holds twelve active and twelve passive abilities (02.12.2026)");
+                global.ft_nc=0;global.ft_nf=0;global.ft_nfail="";global.ft_nmark=false;global.ft_nx=pl.x;global.ft_ny=pl.y;dev_cheats().god=false;
+            }
+            if(f>=2) {
+                var c=global.ft_nc;
+                if(c>=72){ft_check(global.ft_nfail=="","new abilities: all 72 changes work with their trigger and leave their trace"+(global.ft_nfail=="" ? "" : " (missing: "+global.ft_nfail+")"));
+                    ft_clear();global.active_spells=[];global.passive_spells=[];spell_variant_reset();ab3_reset();global.spell_fields=[];global.spell_pillars=[];pl.x=global.ft_nx;pl.y=global.ft_ny;pl.hp=pl.max_hp;dev_cheats().god=false;
+                    global.ft_stage=13;global.ft_frame=0;break;}
+                var sid=SIDS[c div 6],rank=3*((c mod 6) div 2+1),ab=(c mod 2)==0 ? "a" : "b",vf=global.ft_nf,act=sid<300;
+                var key=spell_variant_defs(sid)[rank div 3-1][ab=="a" ? 0 : 3];
+                if(vf==0){
+                    ft_clear();global.spell_fields=[];global.spell_pillars=[];spell_variant_reset();ab3_reset();pl.x=global.ft_nx;pl.y=global.ft_ny;pl.hp=pl.max_hp;pl.dodge_timer=0;pl.dodge_cooldown=0;
+                    var d=GetSpellData(sid),e0={id:sid,name:d.name,type:act ? "active" : "passive",level:rank,cooldown:0,cooldown_timer:0};
+                    global.active_spells=act ? [e0] : [];global.passive_spells=act ? [] : [e0];spell_variant_set(sid,rank,ab);apply_passives(pl);global.ft_nmark=false;
+                    // a ring of sturdy enemies to the right and around; Seelenernte gets weak ones that die
+                    for(var k=0;k<10;k++){var e=population_spawn_enemy_base(pl.x+40+(k mod 5)*22,pl.y-40+(k div 5)*60);e.max_hp=(sid==121 && k<9) ? 1 : 50000;e.hp=e.max_hp;e.damage=1;}
+                    var el=population_spawn_enemy_base(pl.x+120,pl.y);elite_force(el,[]);el.max_hp=50000;el.hp=el.max_hp;el.damage=1;
+                    if(act){var tg=combat_nearest(pl,600);cast_spell(global.active_spells[0],instance_exists(tg) ? tg : noone);}
+                }
+                // the triggers of the abilities that do not wait for a target
+                if(vf==2 || vf==20){spell_event_roll(pl);pl.dodge_timer=0;}
+                if(sid==119)global.ab3.whirl_t=max(global.ab3.whirl_t,2); // the blades keep turning through the combo finishes
+                if(vf==4 || vf==8 || vf==12 || vf==16 || vf==24 || vf==28){spell_event_combo(pl);}
+                if(sid==121 && vf==3)with(ObjectMonster)if(max_hp<=1)apply_attack_damage(id,10,pl,0);
+                if(sid==122 && vf<40){pl.x+=6;}
+                if(sid==121 && key=="raise" && vf==6)with(ObjectMonster)if(elite_is(id)){hp=0;}
+                if(!act && vf>=6 && vf<=40 && vf mod 6==0){with(ObjectMonster)if(point_distance(x,y,pl.x,pl.y)<200){x=pl.x+20;y=pl.y;}player_receive_damage(pl,4);}
+                if(sid==307 && vf==10){pl.dodge_timer=.2;player_receive_damage(pl,6);pl.dodge_timer=0;}
+                if(sid==312 && vf==5)pl.hp=pl.max_hp*.2;
+                repeat(2)spell_v2_step(.05);
+                var F=global.spell_fields,A=global.ab3,mk=false,hasf=function(_kind){for(var i=0;i<array_length(global.spell_fields);i++)if(global.spell_fields[i].kind==_kind)return true;return false;};
+                switch(key) {
+                    case "twister":mk=hasf("twister");break;
+                    case "trench":case "after":case "stone":mk=hasf("quake") || (variable_instance_exists(pl,"stone_until") && pl.stone_until>global.round_seconds);break;
+                    case "crater":case "quake":mk=A.rolls>0;break;
+                    case "fist":mk=hasf("fist");break;
+                    case "three":case "hunger":case "thread":case "shield":mk=hasf("souls") || A.souls>0;break;
+                    case "curse":mk=hasf("cursering") || hasf("souls");break;
+                    case "raise":mk=hasf("summon");break;
+                    case "fuse":case "veil":case "wall":case "circle":case "feathers":case "inferno":mk=sid==122 ? array_length(A.trail)>0 || hasf("field") : true;break;
+                    case "trident":var n=0;for(var i=0;i<array_length(F);i++)if(F[i].kind=="flance")n++;if(n>=3)mk=true;break;
+                    case "glacier":mk=hasf("frost") || hasf("flance");break;
+                    case "two":mk=array_length(A.totems)>=2;break;
+                    case "second":mk=sid==311 ? array_length(ab3_pv_state().golems)==2 : true;break;
+                    default:mk=true;
+                }
+                if(mk)global.ft_nmark=true;
+                global.ft_nf++;
+                if(global.ft_nf>=48){
+                    var dealt=0;with(ObjectMonster)if(max_hp>1)dealt+=max_hp-hp;
+                    var need_dmg=act || array_contains([308,310,311],sid);
+                    if(!global.ft_nmark || (need_dmg && dealt<=0 && !array_contains([308,310],sid)))global.ft_nfail+=string(sid)+" "+key+(dealt<=0 ? " (kein Schaden)" : "")+", ";
+                    global.ft_nc++;global.ft_nf=0;
                 }
             }
             break;

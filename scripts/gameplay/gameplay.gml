@@ -101,7 +101,7 @@ function player_is_protected(_pl) {
 }
 function player_contact(_pl,_enemy) {
     if (global.game_paused || !instance_exists(_enemy) || _enemy.hp<=0) return false;
-    if (player_is_protected(_pl)) return false;
+    var protected_now=player_is_protected(_pl); // checked after the reach: a strike met during the roll is a perfect dodge (Geisterschritt)
     if(variable_instance_exists(_enemy,"hit_stun") && _enemy.hit_stun>0)return false;
     var skeleton=variable_instance_exists(_enemy,"master_skeleton") && _enemy.master_skeleton;
     if(skeleton && !_enemy.skeleton_strike)return false;
@@ -109,6 +109,8 @@ function player_contact(_pl,_enemy) {
         var xx=clamp(_pl.x,_enemy.bbox_left,_enemy.bbox_right),yy=clamp(_pl.y-10,_enemy.bbox_top,_enemy.bbox_bottom);
         if(point_distance(_pl.x,_pl.y-10,xx,yy)>_pl.contact_radius) return false;
     } else if (point_distance(_pl.x,_pl.y-10,_enemy.x,_enemy.y-10)>(skeleton ? 43 : _pl.contact_radius+_enemy.contact_radius)) return false;
+    spell_event_touch(_pl,_enemy); // Dornenwall
+    if(protected_now){if(player_protected_from(_pl))spell_event_perfect_dodge(_pl);return false;}
     if(variable_instance_exists(_enemy,"contact_next") && global.round_seconds<_enemy.contact_next) return false;
     // Burst cap for ordinary enemies: bosses, their attacks and hazards of the world are never capped.
     var amount=_enemy.damage,capped=_enemy.object_index!=ObjectBossMonster;
@@ -173,7 +175,7 @@ function player_receive_damage(_pl,_amount,_height="ground") {
     if(variable_global_exists("boss_test") && global.boss_test.active && global.boss_test.invulnerable)return false;
     if(dev_cheats().god)return false; // test helper of the options tab
     if(global.game_paused || global.game_over || !instance_exists(_pl) || _pl.hp<=0 || _amount<=0) return false;
-    if(player_protected_from(_pl,_height)) return false;
+    if(player_protected_from(_pl,_height)){spell_event_perfect_dodge(_pl);return false;} // Geisterschritt
     if(variable_instance_exists(_pl,"guard_time") && _pl.guard_time>0) return false; // Ueberlebenswille: short invulnerability after the saved hit
     var original=_amount;_amount=max(1,_amount-_pl.armor_flat);
     _amount*=spell_variant_damage_taken(_pl); // Eispanzer, Geisterpakt (choice ranks, scripts/spell_variants)
@@ -228,6 +230,7 @@ function enemy_pursue() {
     // Explicit movement avoids GameMaker integrating speed a second time.
     speed=0;
     var dir=point_direction(x,y,ObjectPlayer.x,ObjectPlayer.y);
+    if(global.ab3_goal_on){var goal=spell_enemy_goal(id);if(is_struct(goal))dir=point_direction(x,y,goal.x,goal.y);} // after-image, golem, flight
     var start_x=x,start_y=y;
     enemy_reaction_step(min(0.05,max(0,delta_time/1000000)));
     if(object_index==ObjectMonster && (x!=start_x || y!=start_y))scenery_resolve(id,start_x,start_y); // only a push of the reaction needs it

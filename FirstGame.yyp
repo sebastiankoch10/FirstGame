@@ -77,6 +77,7 @@
   },
   "name":"FirstGame",
   "resources":[
+    {"id":{"name":"abilities_v3","path":"scripts/abilities_v3/abilities_v3.yy",},},
     {"id":{"name":"apply_passives","path":"scripts/apply_passives/apply_passives.yy",},},
     {"id":{"name":"atmos_fx","path":"scripts/atmos_fx/atmos_fx.yy",},},
     {"id":{"name":"atmosphere","path":"scripts/atmosphere/atmosphere.yy",},},

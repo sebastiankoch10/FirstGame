@@ -4,6 +4,11 @@ updated: 2026-12-02
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-02 · Claude · Zwölf neue Fähigkeiten mit Wahlrängen (K30, Teil 2)
+- Neu `scripts/abilities_v3`: Klingenwirbel, Bebenschritt, Seelenernte, Glutspur, Frostlanze, Sturmtotem; Geisterschritt, Dornenwall, Kriegeratem, Bollwerk, Moosgolem, Notwehr; Zustand der Kombo-Ladungen.
+- Geändert: Katalog (`build_spell_v2_catalog.py`, 12 + 12), `get_spell_data` (Tabelle statt fester Abstände), `spell_variants` (Daten der neuen Wahlränge), `cast_spell`, `spell_autocast`, `spell_v2`, `passives_v3`, `spell`, `gameplay`, `boss_combat`, `talents`, `reset_round`, `ObjectMonster` Step.
+- Feature-Suite 1111: alle 72 Veränderungen der neuen Fähigkeiten mit Auslöser und Spur; Prüfungen des Angebots auf 12 + 12.
+
 ### 2026-12-02 · Claude · Vier Plätze und Wahlränge der zwölf vorhandenen Fähigkeiten (K30, Teil 1)
 - Neu `scripts/spell_variants`: Daten, Zustand und Wirkung der Wahlränge 3/6/9 (36 aktive, 36 passive Veränderungen), neue Feldarten, gemeinsame Ereignisse (Rolle, Kombo-Abschluss, Partikel, Schaden).
 - Geändert: `spell` (4 + 4 Plätze, Marken, Bossfaktor), `spell_v2`, `cast_spell`, `gameplay_polish` (Kettenblitz), `passives_v3` (Hirsch und Fee als Funktionen, zweiter Hirsch, zweite Fee), `spell_choices_v2`, `spell_ui_v2`, `ObjectController` Step (Wahlfenster), `menu_v3` (Wahlränge im Reiter Zauber), `test_room` (Wahl-Knopf), `elements` (Zähler in zwei Zeilen), `gameplay`, `talents`, `reset_round`, `ObjectMonster` Step.

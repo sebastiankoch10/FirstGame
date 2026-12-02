@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, klassen]
-updated: 2026-11-30
+updated: 2026-12-02
 status: verbindlich (Fachgebiet Spielerklassen)
 ---
 # Klassen
@@ -65,6 +65,7 @@ Abnahme nach [[Qualitätsstandard]]:
 ## 3. Klassenprofile (nur Besonderheiten)
 
 ### Schwertmeister (`Sword`, Figur `swordsman`; früher „Schwertkämpfer“)
+- **Wird ersetzt (Nutzer 02.12.2026):** durch einen Helden mit Morgenstern (Kugel mit Stacheln an einer Kette), neue Figur und neue Auto-Hits 1–9 („da möchte ich coole“). Der Klassenschlüssel `Sword` bleibt. Codex entwirft und zeichnet (Antwort des Nutzers auf die Rückfrage: Codex-Bilder sind besser als vom Agenten gezeichnete), Auftrag: `FirstGame_ArtPack/characters/AUFTRAG_CODEX_HELD_UND_FUCHS_2026-12.md`. Bis dahin gilt die Figur unten.
 - **Rolle:** Nahkampf, Bewegung, kontrollierte Fläche. Robust (Ist: 120 HP, Tempo 3,2, Power 2).
 - **Startwaffe:** Kette aus drei Hieben mit festem Ablauf (`master_combat`, `ObjectSwordHitbox`). Slash-Effekte mit drei visuellen Stufen.
 - **Talentrichtung:** Druckwelle am Finale, Rundumhieb, Sturmangriff nach Ausweichrolle, Heilung beim Finale.
@@ -76,6 +77,7 @@ Abnahme nach [[Qualitätsstandard]]:
   - Erste Klasse des Vertical Slice.
 
 ### Arkanistin (`Mage`, Figur `mage`; früher „Zaubermeisterin“)
+- **Neu mit Fuchs (Nutzer 02.12.2026):** eine neue Figur der Arkanistin mit einem Fuchs als ständigem Begleiter, der Teil ihrer Auto-Hits ist (eigene Bögen). Gleicher Auftrag an Codex wie beim Helden.
 - **Rolle:** langsame, wuchtige Kombos. Zerbrechlich (Ist: 70 HP, Tempo 2,8, Power 4).
 - **Startwaffe:** Vierer-Kombo, danach wieder von vorn:
   1. Kristallprojektil
@@ -110,6 +112,84 @@ Abnahme nach [[Qualitätsstandard]]:
 - **Figur:** erwachsene Schwertkämpferin mit dunkelgrünem Zopf, rotem Umhang, schlichter dunkler Kleidung und genau einem Nodachi (bestätigte Vorlage: `FirstGame_ArtPack/characters/fourth_samurai_comparison_2026-11/Samurai_B_InGame_Mockup_v5_RedCape_SingleNodachi.png`). Sie ist der **Größenmaßstab** für künftige Figuren und Bosse; der blonde Schwertmeister ist es nicht mehr.
 - **Spiel:** Nahkampf mit weiter Reichweite: langer Schnitt, schmaler weiter Stich, breiter Fächer; Hits 4–6 Doppelschnitt, Durchstoß, Fächersturm ([[Progression & Builds]]). Grundwerte der Schwertklasse (neue Zahlen nur für Reichweite und Kette, ungetestet); **Soll seit 30.11.: eigene Grundwerte** wie jede Klasse. Fehlende Bilder (Stehen, Treffer, Tod, Slide, Hechtsprung) liefert der Nutzer mit Codex.
 - **Platzhalter:** Stehen, Drehen und Treffer sind die Bereitschaftspose; Gehen ist das Laufen; Fallen und Landen sind Teile des Sprungs; Hechtsprung und Slide Teile der Rolle; Tod ist die Hocke des Sprungs. Standhöhe 82–84 px. Künstlerische Abnahme durch den Nutzer; die endgültige Grafik entsteht mit Codex.
+
+### Auto-Hits 1–9 und Entladungen aller Klassen (Nutzerauftrag 02.12.2026, Ausarbeitung des Agenten)
+Nutzer: „Für alle Auto-Hits und die großen Kombo-Dinger coole eigene Animationen, und die sollen alle so 3D aussehen, ob das ein Ball ist beim Kettenball mit Stacheln oder beim Arkanisten Orbs oder Sachen, die durchschießen, auch so kleine Tornados, nur seitlich … bei allen, auch Samurai.“ Der Agent arbeitet die Attacken aus, Codex zeichnet Posen und Effekte (Auftrag `FirstGame_ArtPack/vfx/AUFTRAG_CODEX_ATTACKEN_2026-12.md`). Mechanik und Werte setzt der Agent beim Einbau; Zahlen unten sind Richtwerte.
+
+**Regeln für das Aussehen (gelten für jede Attacke)**
+- **Tiefe statt Fläche:** ferne Lage (klein, dunkel, langsam), leuchtender Kern, nahe Lage (groß, hell, kurze Spuren); Dinge in der Luft haben einen Schatten am Boden, der ihre Höhe zeigt; Kreise am Boden sind perspektivische Ellipsen; Bögen und Wirbel sind vorn heller als hinten.
+- **Körper mit Volumen:** ein Ball ist eine Kugel mit Glanzlicht und Stacheln, die das Licht fangen; ein Orb hat Kern, Hof und Funkenschweif; ein Pfeil fliegt im flachen Bogen über seinem Schatten.
+- **Liegende Tornados:** Windwirbel laufen auch waagerecht, als Spirale um eine Flugbahn (um einen Pfeil, entlang einer Kette, als rollender Wirbel über den Boden).
+- **Lesbarkeit (G5):** eigene Effekte bleiben unter den Bossgefahren und decken keine Warnung zu; die Treffer-Pose ist klar erkennbar.
+- **Element:** Hat der große Knoten des Hits ein Element (Feuer, Eis, Blitz), trägt der Effekt dessen Farbe und dessen Zusatz (Glut, Frost, Funkenbögen), die Form bleibt.
+
+**Held mit Morgenstern (`Sword`, ersetzt den Schwertmeister)** – schwer, Reichweite über die Kette, Einschläge im Boden.
+
+| Hit | Name | Was passiert | Aussehen |
+|---|---|---|---|
+| 1 | Schwung | Halbkreis vor ihm, Reichweite 110 | der Ball zieht eine Schmierspur, die Kettenglieder blitzen |
+| 2 | Rückschwung | dieselbe Bahn zurück, etwas weiter | Funken, wo die Stacheln treffen |
+| 3 | Überkopfschlag | der Ball kracht 120 px vor ihm in den Boden | hoher Bogen, wachsender Schatten, kleiner Krater, Erdbrocken springen hoch, Staubring |
+| 4 | Kettenwirbel | der Ball kreist einmal ganz um ihn (Radius 130) | Kreisbahn als schräge Ellipse aus Luftschlieren, vorn hell, hinten dunkel |
+| 5 | Kettenwurf | der Ball fliegt 260 px geradeaus, durchschlägt die Linie und kommt zurück | Kette als gespannte Linie mit Perspektive, ein liegender Wirbel folgt dem Ball |
+| 6 | Sprungschlag | er springt, landet mit beiden Händen: Erdwelle Radius 150, Gegner taumeln | Schatten bleibt am Boden, Erdwelle wie beim Drachen |
+| 7 | Doppelwirbel | zwei Kreise, die Kette wächst von 90 auf 170 px | der zweite Kreis trägt einen liegenden Tornado auf der Kreisbahn |
+| 8 | Kettenpeitsche | die Kette schlägt eine S-Kurve nach vorn (200 px), Knall am Ende | Druckring am Ballende |
+| 9 | Himmelsspalter | der glühende Ball reißt einen Riss 300 px nach vorn | Erdspitzen und Glut (oder Element) steigen aus dem Riss, Bild ruckt |
+
+- **Entladung der Ladung „Kettensturm“:** drei schnelle Wirbel in 1 s (Radius 170), leichter Sog. Feuer: ein Feuerring bleibt 3 s. Eis: der Ring friert normale Gegner ein. Blitz: sechs Blitze schlagen um ihn ein.
+- **Makellos-Entladung:** ohne Element „Titanenball“ (der Ball wächst zur großen Kugel und rollt 8 s im Kreis um ihn); Feuer „Meteorball“ (er schleudert den Ball in den Himmel, er kommt als Meteor zurück, danach 5 s Lava); Eis „Frostkoloss“ (ein Eisgolem mit Morgenstern kämpft 10 s); Blitz „Donnerkette“ (8 s springt jeder Auto-Hit auf drei weitere Gegner, ein Blitz schlägt in den Ball).
+
+**Arkanistin mit Fuchs (`Mage`)** – Orbs, Glyphen, der Fuchs ist Teil jedes Hits.
+
+| Hit | Name | Was passiert | Aussehen |
+|---|---|---|---|
+| 1 | Sternenbolzen | Orb auf das nächste Ziel | Kern, Hof, Funkenschweif; kleiner Schatten |
+| 2 | Sternensichel | der Fuchs springt im Bogen durch die Reihe, eine Lichtsichel folgt ihm | Nachbilder des Fuchses, die Sichel liegt schräg im Raum |
+| 3 | Glyphenkreis | der Fuchs zeichnet mit dem Schwanz einen Kreis unter das Ziel, der als Säule aufsteigt | perspektivische Glyphenellipse, Säule mit Ringen in der Höhe |
+| 4 | Sternenorb | ein großer Orb steigt über ihr auf und stürzt auf das Ziel | wachsender Schatten, Einschlag mit Lichtring |
+| 5 | Sternenfächer | drei Orbs im Fächer schießen durch alle Gegner | Spuren mit Tiefe, ein liegender Lichtwirbel um jeden Orb |
+| 6 | Supernova | ein Stern zieht an, fällt zusammen, explodiert zweimal; der Fuchs heult | Sog-Spirale, dann Ring und Säule |
+| 7 | Sternenlanze | ein Lichtspeer durchbohrt eine Linie bis zum Bildrand | Speer mit Kern, Ringe entlang der Bahn |
+| 8 | Doppelnova | sie und der Fuchs zünden je eine Nova an zwei Zielen | zwei Ringe, die sich überlagern |
+| 9 | Kometenfall | der Fuchs ruft einen Kometen, der schräg aus dem Himmel einschlägt | Schweif mit Lagen, wachsender Schatten, großer Einschlag |
+
+- **Entladung „Arkane Welle“:** ein Ring läuft nach außen, der Fuchs dreht sich in der Mitte. Feuer: der Ring brennt nach. Eis: Frostring, Gefrorene zerspringen. Blitz: ein Kugelblitz kreist 3 s.
+- **Makellos:** ohne Element „Sternenstrahl“ (6 s Strahl auf das stärkste Ziel); Feuer „Drachenatem“ (10 s Feuerstrahl wie der des Drachen, schwenkt durch den dichtesten Pulk); Eis „Frostsphäre“ (alles im großen Kreis friert 3 s ein, dann zerspringt es; Bosse nicht); Blitz „Gewitterkrone“ (8 s Blitze nacheinander auf alles im Bild). Der Fuchs leuchtet die ganze Zeit in der Elementfarbe.
+
+**Waldläufer (`Ranger`)** – Pfeile mit Flugbahn, Wind.
+
+| Hit | Name | Was passiert | Aussehen |
+|---|---|---|---|
+| 1 | Pfeil | ein Pfeil | flacher Bogen über seinem Schatten |
+| 2 | Dreierschuss | drei Pfeile eng | Windschlieren an der Sehne |
+| 3 | Fünferfächer | fünf Pfeile | Fächer mit Tiefe |
+| 4 | Pfeilhagel | Pfeile regnen auf das Ziel | erst die Schatten, dann die Pfeile von oben |
+| 5 | Siebenerfächer | sieben Pfeile weit | Windstoß an der Sehne |
+| 6 | Sturmhagel | großer Hagel mit Wellen | Pfeile kommen aus verschiedenen Höhen |
+| 7 | Durchschuss | ein Pfeil durchbohrt alles in der Linie | ein liegender Tornado windet sich um den Schaft |
+| 8 | Neunerfächer | neun Pfeile im Halbkreis | jeder mit eigener Spur, vorne heller |
+| 9 | Sternenpfeil | ein Pfeil steigt auf, zerbirst oben, Splitter regnen | Aufstieg mit Spirale, Splitter mit Schatten |
+
+- **Entladung „Pfeilregen“** auf die dichteste Gruppe. Feuer: der Boden brennt. Eis: ein Eisfeld bleibt. Blitz: die Pfeile verketten.
+- **Makellos:** ohne Element „Falke“ (Begleiter 10 s, stößt auf Ziele); Feuer „Phönix“ (fliegt 10 s Kreise und brennt alles darunter); Eis „Frostwolf“ (kämpft 10 s, Bisse verlangsamen); Blitz „Sturmadler“ (10 s Blitze aus der Luft).
+
+**Samurai (`Samurai`)** – lange Schnitte, Präzision.
+
+| Hit | Name | Was passiert | Aussehen |
+|---|---|---|---|
+| 1 | Schnitt | langer Schnitt | Klingenspur mit Tiefe |
+| 2 | Stich | gerader Stich | Lichtlanze |
+| 3 | Fächer | breiter Fächer | drei versetzte Bögen |
+| 4 | Doppelschnitt | zwei Schnitte | zwei Klingenspuren kreuzen sich im Raum |
+| 5 | Durchstoß | sehr langer Stich | Spirale um die Lanze, Knall an der Spitze |
+| 6 | Fächersturm | fast rundum mit Welle | Krone aus fünf Klingen fliegt aus |
+| 7 | Iai | Schnitt aus der Scheide: ein Bild Stillstand, dann eine Linie bis zum Bildrand; Gegner zerfallen kurz danach | Linie mit Lichtkante, Staub in der Höhe |
+| 8 | Kreuzschnitt | zwei Schnitte als X | Klingen in zwei Höhen, Funken im Schnittpunkt |
+| 9 | Mondsichel | eine Halbmondwelle aus Licht rollt vorwärts | schräg stehende Welle mit drei Lagen, Schatten am Boden |
+
+- **Entladung „Iai-Schnitt“** quer durchs Bild in Blickrichtung. Feuer: die Linie brennt 2 s. Eis: die Linie friert. Blitz: ein zweiter Schnitt kreuzt den ersten.
+- **Makellos:** ohne Element „Schattenklon“ (kämpft 10 s mit ihren Auto-Hits); Feuer „Flammenklon“ (wie der Schattenklon, explodiert am Ende); Eis „Zeitstillstand“ (2 s steht alles still, Bosse nicht, dann treffen alle Schnitte auf einmal); Blitz „Blitzschritt“ (sie springt durch acht Ziele und ist dabei unverwundbar).
 
 ### Neue Charaktermodelle (Nutzeraufträge 28. und 29.11.)
 - **Urteil des Nutzers (28.11.):** Die alten Figuren sahen schlecht aus und lagen unter dem Niveau der Gegner; sie werden komplett neu gestaltet.

@@ -317,7 +317,7 @@ function boss_hazards_step(_dt) {
         if(spit){b.travelled+=point_distance(old_x,old_y,b.x,b.y);if(b.travelled>=b.range)remove=true;}
         // flying attacks hit the visible body (feet to head), not only the foot point (order 28.11.)
         if(!remove && instance_exists(pl) && player_body_hit(pl,old_x,old_y,b.x,b.y,b.radius)) {
-            var damaged=spit ? false : player_receive_damage(pl,b.damage);
+            var damaged=(spit || spell_bullet_intercept(b,pl)) ? false : player_receive_damage(pl,b.damage); // bulwark wall, mirror thorns
             if(variable_struct_exists(b,"wind") && b.wind && damaged){var px=pl.x,py=pl.y;pl.x=clamp(pl.x+b.vx*.35,16,room_width-16);pl.y=clamp(pl.y+b.vy*.35,16,room_height-16);scenery_resolve(pl,px,py);}
             if(variable_struct_exists(b,"dragon_void")){class_fx_burst(b.x,b.y,48,3);light_pulse(b.x,b.y,160,make_color_rgb(178,105,255),.8,.2);}
             remove=true;

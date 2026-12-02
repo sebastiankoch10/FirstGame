@@ -10,7 +10,7 @@ function spell_cooldowns_step() {
         if(!variable_struct_exists(s,"ready_flash")) s.ready_flash=0;
         s.ready_flash=max(0,s.ready_flash-1);
         if (variable_struct_exists(s, "cooldown_timer") && s.cooldown_timer > 0) {
-            s.cooldown_timer = max(0, s.cooldown_timer - 1);
+            s.cooldown_timer = max(0, s.cooldown_timer - 1 - ab3_cooldown_haste()); // Notwehr: twice as fast
             if(s.cooldown_timer==0) s.ready_flash=12;
         }
     }
@@ -52,6 +52,7 @@ function auto_spells_step() {
         if(!is_struct(s) || s.cooldown_timer>0) continue;
         var sid=name_to_spell_id(s.name),v=spell_values(sid,s.level);
         if(!is_struct(v)) continue;
+        if(ab3_auto(s,sid,v,pl)) continue; // the new abilities pick their own moment (scripts/abilities_v3)
         if(sid==SPELL.HEAL) {
             var missing=pl.max_hp-pl.hp;
             if(missing<=0 || (missing<v.damage*0.5 && pl.hp/pl.max_hp>0.45)) continue;

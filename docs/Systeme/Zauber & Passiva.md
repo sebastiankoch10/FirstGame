@@ -1,6 +1,6 @@
 ---
 tags: [system, zauber]
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 # Zauber & Passiva
 
@@ -71,6 +71,14 @@ updated: 2026-12-01
 - **Testraum:** Knopf mit drei Buchstaben je Fähigkeit (z. B. „ABA“) schaltet die acht Kombinationen durch (`troom_variant_cycle`).
 - **Tests:** Feature-Suite, Stufe 16: Wahlfenster mit Mausklick, vier Plätze, alle 36 Veränderungen der aktiven mit Wurf, Treffer und eigener Spur.
 
+## Zwölf neue Fähigkeiten (seit 02.12.2026, Nutzerauftrag „simpel, aber viel Kontext“)
+- **Angebot:** 12 aktive und 12 passive (`tests/tools/build_spell_v2_catalog.py`, `POOL_ACTIVE`, `PASSIVE_V3`; Katalog 54 Einträge). `GetSpellData` sucht seit 02.12. über eine Tabelle von ID zu Position (vorher feste Abstände).
+- **`scripts/abilities_v3` (Präfix `ab3_`):** aktiv Klingenwirbel 119 (kreisende Klingen, Kombo-Abschluss schleudert sie), Bebenschritt 120 (Rolle bricht den Boden auf), Seelenernte 121 (Tötungen geben Seelen, Schwarm auf das stärkste Ziel), Glutspur 122 (brennende Spur beim Laufen), Frostlanze 123 (Lanze zum stärksten Gegner, doppelt gegen Verlangsamte und Gefrorene), Sturmtotem 124 (Donnerpfahl); passiv Geisterschritt 307 (perfektes Ausweichen), Dornenwall 308, Kriegeratem 309, Bollwerk 310, Moosgolem 311 (Begleiter mit Leben, zieht Gegner auf sich), Notwehr 312. Je drei Wahlränge mit zwei Veränderungen (`spell_variant_defs`).
+- **Ablauf:** `ab3_auto` (aus `auto_spells_step`) entscheidet, wann gewirkt wird; `ab3_cast` (aus `cast_spell`); `ab3_step` (aus `spell_v2_step`); Feldarten „flance“, „quake“, „fist“, „souls“, „twister“, „cursering“ (`ab3_field_step` / `ab3_field_draw`); `ab3_draw` (Klingen, Spur, Totems, Seelen); Passiva `ab3_pv_values`, `ab3_pv_step`, `ab3_pv_draw`. Rang 6 gibt den neuen Fähigkeiten +40 % gegen normale Gegner (`ab3_dmg`, Bosse ohne: `spell_variant_boss_factor`).
+- **Neue Haken:** `spell_event_kill` (Tod im `ObjectMonster` Step), `spell_event_touch` und `spell_event_perfect_dodge` (`player_contact`, `player_receive_damage`), `spell_bullet_intercept` (`boss_hazards_step`), `spell_enemy_goal` (Nachbild, Golem, Flucht in `enemy_pursue`, nur wenn `global.ab3_goal_on`), `spell_move_factor` (`talent_equipment_apply`), `spell_player_damage_factor` und `ab3_overload` (`apply_attack_damage`), `ab3_cooldown_haste` (`spell_cooldowns_step`). Zustand der Kombo-Ladungen (`global.combo`, `combo_charge_add`) für Gegenschlag und Blut und Ehre.
+- **Bilder mit Höhe (erste Fassungen des Agenten):** Windklingen mit Schatten, Wirbelsturm mit `hzd_tornado` (Windpalette), Riss mit aufsteigenden Steinen, fallende Steinfaust, Eislanze über ihrem Schatten, Feuerzungen der Spur, Totempfahl mit Leuchtkopf, Seelenschwarm, Golem aus Stein mit Moos. Symbole: Platzhalter aus dem alten Katalog bis zu den Entwürfen von Codex.
+- **Tests:** Feature-Suite Stufe 17: alle 72 Veränderungen der zwölf neuen Fähigkeiten mit ihrem Auslöser (Wurf, Rolle, Tötungen, Laufen, Kombo-Abschluss, Treffer) und ihrer Spur.
+
 ## Großer Sprung auf Rang 6 (seit 01.12., vorher Endstufen der Ränge 7–9 vom 29.11.)
 - Katalogfeld `final` je Pool-Zauber (`tests/tools/build_spell_v2_catalog.py`, `POOL_ACTIVE`): `area`, `range`, `damage` als Faktoren, `chain` und `hits` als Zusatz, `pierce`, seit 01.12. `splash` (Flächentreffer des Kettenblitzes an jedem Ziel, 60 %, nur normale Gegner, `cast_chain_lightning(…, _splash)` in `scripts/gameplay_polish`) und `spread` (Sternenfall auf die Gegner im ganzen Bild: `f.points`, `f.gap` in `spell_v2_cast` / `spell_v2_step`).
 - `spell_final_share(d, Stufe)` (0 bis Rang 5, ab Rang 6 ganz), ausgewertet in `spell_v2_values` (Radius, Kettenziele, Sprungweite, Splitter, `pierce`, `splash`, `spread`). `vfx_band` gibt ab Rang 6 die stärkste Stufe.
@@ -94,6 +102,7 @@ updated: 2026-12-01
 [[Progression & Level-up]] · [[Licht, Wetter & Effekte]] (`spell_vfx`) · [[UI, HUD & Menüs]] · [[Bosse]] · [[Klassen & Startwaffen]]
 
 ## Bekannte Probleme
+- **Neue Fähigkeiten (02.12.):** Werte erste Werte ohne Simulation; Symbole Platzhalter; Seelenernte, Glutspur und Bebenschritt haben keine Abklingzeitanzeige im HUD (sie warten auf ihren Auslöser).
 - **Wahlränge (02.12.):** Die Bilder der neuen Feldarten (Gewitterwolke, Kugelblitz, Frostboden, heiliger Boden, Ranken, Eissäulen, fallender Meteor) sind erste Fassungen des Agenten; die Passiva-Veränderungen sind nur als Smoke-Test geprüft; Werte ungeprüft.
 - **Balance von Ü7 ungetestet:** Werte der sechs aktiven Fähigkeiten, der sechs Passiva und des Stufenwachstums sind erste Designwerte ohne Simulation oder Spieltest ([[Roadmap & Vertical Slice]] Ü10). Regression und Klassen-Suite prüfen weiter das alte System im Altmodus.
 - Große DPS-Spreizung im Run: Lightning, Iceball und Arcane Barrage liegen weit unter Ice Prison, Ember Field und Gravity Well (`docs/_archive/berichte/QA_V3_SIMULATION_REPORT.md`). Nur Empfehlung, nichts geändert.

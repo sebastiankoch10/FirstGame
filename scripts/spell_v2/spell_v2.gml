@@ -230,11 +230,12 @@ function spell_v2_step(_dt) {
                     spell_fx_burst(f.x,f.y,f.radius,4,.4,vfx_band(f.level));f.age=f.duration;
                     spell_impact_light(f.x,f.y,f.radius,4,vfx_band(f.level));
                 }break;
-            case "cell":case "orb":case "frost":case "holy":case "vines":case "lightcircle":spell_variant_field_step(f,dt);break; // choice ranks (scripts/spell_variants)
+            case "cell":case "orb":case "frost":case "holy":case "vines":case "lightcircle":case "flance":case "quake":case "fist":case "souls":case "twister":case "cursering":spell_variant_field_step(f,dt);break; // choice ranks (scripts/spell_variants)
         }
         if(f.age>=f.duration)array_delete(global.spell_fields,i,1);
     }
     spell_pillars_step(dt); // ice pillars of the frost nova (choice rank 9)
+    ab3_step(dt); // the six new active abilities (scripts/abilities_v3)
     spell_passive_step(dt);
     pv3_step(dt); // passives since 28.11.: regeneration, shields, frost aura, companions
 }
@@ -272,7 +273,7 @@ function spell_v2_draw() {
             for(var n=0;n<(b==2 ? 8 : 6);n++){var a=n*360/(b==2 ? 8 : 6)+rot*2,px=round(f.x+lengthdir_x(f.radius*.85,a)),py=round(f.y+lengthdir_y(f.radius*.85,a));draw_set_alpha(.9*fa);draw_set_color(merge_color(col,c_white,.5));draw_rectangle(px-1,py-1,px+1,py+1,false);}
         }
     }
-    spell_pillars_draw();
+    spell_pillars_draw();ab3_draw();
     for(var i=0;i<array_length(global.spell_bursts);i++){var e=global.spell_bursts[i];spell_fx_draw(e.x,e.y,e.radius,e.element,e.age/e.duration,vfx_band_alpha(variable_struct_exists(e,"band") ? e.band : 2));}
     draw_set_alpha(1);draw_set_color(c_white);
     spell_vfx_draw();

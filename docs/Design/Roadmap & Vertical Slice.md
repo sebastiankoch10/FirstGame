@@ -272,7 +272,7 @@ Vorgaben in [[Kampf & Begegnungen]] (Horde, Zielwahl, Nebel), [[Progression & Bu
 | K28 | Drache als Ultimate-Kampf: geschriebener Ablauf je Phase, Kombinationen, Kessel, Zwischenphase Himmelsbrand, Enrage Weltenbrand, Ansagen (`scripts/dragon_ultimate`) | siehe Tests 02.12.; Zeitraffer beim Nutzer; Werte erste Fassung |
 | K27 | Schachbrett zurück (mit Schweif und Glut), Feuerringe als Kreis-Labyrinth (breit, schmal, schmal), Bodeneinschlag ohne Warnkreis, Bausteine Tornado und Strom mit Farbe auf Feuerringe, Meteore, Flügelsturm, Void | **TESTED** 02.12. (Suiten), Filme beim Nutzer; erste Fassung |
 | K29 | Testraum: Trainingspuppe mit Schadenszähler, Fähigkeiten auf jedem Rang, Stufe hoch und runter, Talentpunkte ohne Grenze, Ausrüstung, Monster und Bosse rufen (Testmenü, Modus „Testraum“; `scripts/test_room`); dazu Aufräumen der Werkzeuge von Sumpf und Aschenfrost, Talentvorschau weicht Karte und Ring aus | **TESTED** 02.12. (Feature-Suite); im eigenen Spiel nicht gesichtet |
-| K30 | Fähigkeiten neu: 4 + 4 Plätze, 12 + 12 im Angebot (sechs neue aktive, sechs neue passive), Wahlränge 3/6/9 für alle 24 ([[Progression & Builds]] „Fähigkeiten, Wahlränge und Kombo-Ladungen“) | **IN ARBEIT** 02.12.: vier Plätze und Wahlränge der zwölf vorhandenen **TESTED** (Feature-Suite); die zwölf neuen offen |
+| K30 | Fähigkeiten neu: 4 + 4 Plätze, 12 + 12 im Angebot (sechs neue aktive, sechs neue passive), Wahlränge 3/6/9 für alle 24 ([[Progression & Builds]] „Fähigkeiten, Wahlränge und Kombo-Ladungen“) | **TESTED** 02.12. (Feature-Suite: Wahlfenster, alle 144 Veränderungen); Werte erste Werte, Symbole und Bilder erste Fassungen, im Spiel nicht gesichtet |
 | K31 | Kombo-Ladungen: Stufe III „Ladung“, Stufe IV „Kombo 7–9 und Makellos“, Entladungen je Klasse und Element, Anzeige an der Auto-Hit-Leiste | **PLANNED** (Entwurf im Kanon 02.12.) |
 | K32 | Horde: Leistung für etwa 300 Gegner, doppelte Dichte, Schwarmwellen, Eliten im Takt mit Eigenschaften ([[Kampf & Begegnungen]] 7) | **PLANNED** |
 | K33 | Stärke nach Bot-Messung einstellen (Gegnerseite frei, Nutzer 02.12.; Werte der neuen Fähigkeiten erste Werte) | **PLANNED** |
@@ -280,6 +280,8 @@ Vorgaben in [[Kampf & Begegnungen]] (Horde, Zielwahl, Nebel), [[Progression & Bu
 | K35 | 3D für die übrigen Attacken: vorhandene Zauber, Gegnerangriffe ([[Fähigkeiten, VFX & Audio]] „Alle Attacken in Tiefe“) | **PLANNED** |
 | K36 | Elemente der Zauber, 15 Reaktionen (die Waffe zündet), Fusion auf Rang 9, Duo-Karten, Übersicht der Paare im Pausemenü ([[Progression & Builds]]) | **PLANNED** (beschlossen 02.12. abends) |
 | K37 | Gründlicher Durchgang über die ganze Oberfläche (Level-up, Pausemenü, HUD, Testraum, Talentbaum) nach den neuen Systemen (Nutzer 02.12.) | **PLANNED** |
+| K38 | Held mit Morgenstern (ersetzt den Schwertmeister) und Arkanistin mit Fuchs: Codex entwirft und zeichnet (Auftrag im ArtPack), danach Einbau mit Auto-Hits 1–9 und Effekten ([[Klassen]]) | **PLANNED** (wartet auf die Bilder von Codex) |
+| K39 | Attacken aller Klassen in 3D: Auto-Hits 1–9, Entladungen, Makellos-Formen; Katalog in [[Klassen]] 3, Bilder von Codex (Auftrag im ArtPack), Einbau durch den Agenten | **PLANNED** (Katalog 02.12.; wartet auf Codex) |
 | K26 | 3D-Effekte nach dem Feuertornado: Bodeneinschlag als Erdwelle, fliegender Flammenatem, Feuerwirbel Phase 1 als wandernde Tornados (`scripts/hazard_depth`) | **TESTED** 02.12. (Suiten), Filme beim Nutzer; erste Fassung, nicht abgenommen |
 
 ### Offene Fragen
