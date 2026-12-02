@@ -147,6 +147,11 @@ Jeder Baustein für sich ist unscheinbar. Erst zusammen und zur selben Zeit wirk
 - Partikelsysteme sind ein Baustein, kein Ersatz für Effektlagen. Gefahrenflächen bekommen keine dauerhaften Randboxen.
 - Trefferflächen bleiben von der Effektgrafik unabhängig.
 
+### Alle Attacken in Tiefe (Nutzerauftrag 02.12.2026)
+- Nutzer nach dem zweiten Spieltest: „So wie es da jetzt 3D ist, so möchte ich alles im Spiel haben von den Attacken.“ Gilt für alle Attacken: Bosse, Gegner, eigene Zauber und Entladungen.
+- Vorbild sind die Drachenattacken vom 02.12. (`scripts/hazard_depth`: Feuertornado, Erdwelle, fliegender Flammenatem): Körper mit Höhe statt flacher Flächen, Schatten am Boden, getrennte Lagen fern, Kern und nah (29.11.); die Figur steht je nach Lage vor oder hinter dem Effekt.
+- Neue Fähigkeiten und Entladungen entstehen gleich so; vorhandene Zauber und Gegnerangriffe werden umgestellt ([[Roadmap & Vertical Slice]] K35). Lesbarkeit geht vor (G5): Eigene Effekte verdecken keine Bossgefahr.
+
 ## 3. Größendisziplin
 
 - **Sichtbare Schadensfläche = Hitbox (G6).** Hartes, deckendes Dekor (Partikel, Formen, Funken) bleibt innerhalb der Schadensfläche; Partikel eines Strahls starten innerhalb von 80 % seiner Breite. Weiches Licht (Bodenlicht, Glühen, Dunst) darf über den Rand reichen, muss aber deutlich weicher und schwächer sein als der Gefahrenrand und darf nie wie Schaden aussehen. *Seit 26.11. abends; vorher galt für jedes Glühen ein Richtwert von 10 % über den Rand.*

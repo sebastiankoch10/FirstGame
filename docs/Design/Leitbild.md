@@ -34,8 +34,9 @@ Dieses Dokument ist die oberste verbindliche Designquelle für FirstGame. Es gil
 FirstGame ist ein eigenständiges **Pixel-Art-Action-RPG im Run-Format**:
 - Top-down, Runs von 30 Minuten.
 - Wachsende Gegnerhorden bilden die Survivors-Schicht, die Klassenwaffen greifen automatisch an.
-- Bauen eines Builds aus drei aktiven Fähigkeiten (lösen automatisch aus), drei Passiva, Talenten mit elementaren großen Knoten und Ausrüstung (seit 28.11.).
+- Bauen eines Builds aus vier aktiven Fähigkeiten (lösen automatisch aus) und vier Passiva (seit 02.12.; vorher je drei), Talenten mit elementaren großen Knoten und Ausrüstung (seit 28.11.).
 - Als Höhepunkt jeder Runde: anspruchsvolle, lernbare Bosskämpfe.
+- **Sauberes Spielen wird belohnt (Nutzer 02.12.2026):** Die Auto-Hits sind das Können des Spielers. Kombo, Ladungen und Makellos-Entladungen wachsen, solange man nicht getroffen wird. Auch wenn ein Lauf leicht ist, spielt man vorsichtig, und es baut sich Spannung auf. Die Zauber sind der Build ([[Progression & Builds]], „Fähigkeiten, Wahlränge und Kombo-Ladungen“).
 
 Das langfristige Ziel (Auftrag 25.11.):
 - hochwertige, lebendige und kohärente Pixel-Art;
@@ -57,14 +58,14 @@ Das langfristige Ziel (Auftrag 25.11.):
   - Jedes der neun Level ist ein eigener Lauf von 30 Minuten. Das nächste Level wird frei, wenn der Endboss des Levels besiegt ist.
   - Die Schwierigkeit wächst je Level. Talente und Ausrüstung bleiben dauerhaft und wachsen über die drei Akte mit.
   - **Rückkehr in ein früheres Level:** Mit der Stärke von etwa Level 3 sind die Gegner von Level 1 spürbar leichter, aber nicht geschenkt. Bossattacken muss man weiter ausweichen; Wegtanken geht nicht. In die andere Richtung gilt dasselbe: Ein zu frühes Level ist spürbar zu schwer.
-  - **Große Stärkesprünge** kommen aus den Auto-Hit-Stufen der großen Talentknoten, nicht aus kleinen Werten. Dafür kommen je Akt weitere große Knoten dazu ([[Progression & Builds]]). Auto-Hits machen dabei nur 30–40 % des Schadens, den Großteil die Zauber; große Knoten bringen trotzdem neue Hit-Stufen (Nutzer 30.11.; [[Progression & Builds]], „Gesamtplan“).
+  - **Große Stärkesprünge** kommen aus den Auto-Hit-Stufen der großen Talentknoten, nicht aus kleinen Werten. Dafür kommen je Akt weitere große Knoten dazu ([[Progression & Builds]]). ~~Auto-Hits machen dabei nur 30–40 % des Schadens, den Großteil die Zauber; große Knoten bringen trotzdem neue Hit-Stufen (Nutzer 30.11.; [[Progression & Builds]], „Gesamtplan“).~~ Ersetzt am 02.12.: kein fester Anteil; Auto-Hits sind das Können, Zauber der Build (Abschnitt 2).
   - **Roguelike-Gefühl (30.11. abends):** Jeder Lauf soll sich durch zufällige Angebote neu anfühlen. Einige Versuche je Level sind gewollt, langweilig darf es nicht werden.
   - **Spielstände (30.11. abends):** automatisches Speichern ohne Speichern-Knopf, auch Alt+F4 verliert nichts; mehrere Spielstände (1, 2, 3).
   - **Lauf-Ende:** Sieg, Tod und Abbruch (auch Alt+F4 oder zurück ins Titelmenü) zählen gleich: Alle gesammelten Elementarpartikel werden am Ende gutgeschrieben, nichts ist umsonst. Talente verteilt man nur im Titelmenü ([[Progression & Builds]]).
   - **Spielstart:** Beim Start zeigt ein kurzer Vorspann bzw. Ladebildschirm („FirstGame“), während das Spiel lädt; so wirkt der Start nicht langsam und der erste Lauf ruckelt nicht (Nutzer 30.11.).
   - **Klassen:** Alle Klassen kommen etwa gleich schnell durch; einzelne Level oder Bosse dürfen eine Klasse bevorzugen.
   - Maßstab ist das Spielgefühl des Walds vom 30.11. (Nutzer: „fühlt sich gut an“). Es wird auf die übrigen Level übertragen; die Zahlen dafür entstehen aus Simulationen ganzer Spielstände, nicht aus Schätzungen ([[Tests & QA]]).
-- **Drei aktive Zauberplätze:** Jeder aktive Zauber ist auf hohen Stufen mächtig. Der Schwerpunkt der höchsten Stufen ist Flächenabdeckung gegen viele schwache Gegner, nicht Bossschaden ([[Progression & Builds]]).
+- **Vier aktive Zauberplätze (seit 02.12.; vorher drei):** Jeder aktive Zauber ist auf hohen Stufen mächtig. Der Schwerpunkt der höchsten Stufen ist Flächenabdeckung gegen viele schwache Gegner, nicht Bossschaden ([[Progression & Builds]]).
 
 ## 3. Die drei Inspirationsquellen und wie sie zusammenwirken
 

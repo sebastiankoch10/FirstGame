@@ -194,6 +194,12 @@ Auftrag: „nicht die Attacke an sich verändern, sondern das Drumherum … hier
 - Kollisionen mit älteren Festlegungen (vom Nutzer mit diesem Auftrag entschieden): „keine geschlossene Arena“ (E) gilt nicht mehr für den Kessel; „Ergänzen, nicht ersetzen“ der Sequenzen (H2) gilt nicht mehr für den Endboss.
 
 
+## E3 – Alle Bosse als Ultimate-Kampf in 3D (Nutzerauftrag 02.12.2026)
+- Nutzer nach dem zweiten Spieltest: Der Drache ist „erstmal okay, passt halbwegs, auch mit dem 3D … dann die anderen Bosse machen“; „3D für alle Attacken und die übrigen Bosse auch“.
+- Sumpfbehemoth, Zwillingshexen und die drei Minibosse bekommen einen geschriebenen Ablauf nach E2 (Phasen, Kombinationen, Kessel, Ansagen); Hauptbosse mit Zwischenphase und Enrage, Minibosse kürzer. Grundlage sind ihre vorhandenen Fähigkeiten; der Ablauf richtet sich danach, wie viele davon freigeschaltet sind (3/6/9). Entwirft der Nutzer neue in Codex, ersetzen sie diese.
+- Ihre Attacken bekommen die Tiefe der Drachenattacken ([[Fähigkeiten, VFX & Audio]], „Alle Attacken in Tiefe“).
+- Drache: Ob seine Attacken länger dauern, entscheidet der Agent (Nutzer 02.12.: „Drache kannst du verlängern, wenn du das für richtig hältst“).
+
 ## F – Gezielte Zwickmühlen statt Zufallsspam, aber niemals grundsätzlich unfair
 
 - Es soll regelmäßig Positionsdruck geben (Strahl blockiert eine Seite, Bodenexplosion bedroht den Standort, ~~eine zweite Warnung markiert die nächste Gefahr~~ die Vorzeichen der nächsten Gefahr bauen sich schon auf).

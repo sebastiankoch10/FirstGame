@@ -200,6 +200,11 @@ Diese Einteilung ist eine Richtlinie, keine starre Regel. Entscheidend sind Abwe
   - Gegner mit eigenem Angriff kündigen ihn über den Körper an (kurzes Ausholen).
 - **Lesbarkeit:** Statuseffekte bleiben in der Silhouette des Monsters. Die Grundfarbe bleibt erkennbar (Auftrag 22.11.).
 - **Druck der Horde (Nutzerauftrag 01.12.2026 nach dem ersten eigenen Spielen):** Es kommen ständig neue Gegner nach, unabhängig davon, wie viele leben (vorher wurde nur ein fester Bestand aufgefüllt). Etwa alle anderthalb Minuten ein Ereignis: Ring mit einer Lücke, Wand von einer Seite oder ein Pulk Späher. Viele Gegner, wenig Schaden je Gegner; das Fußvolk startet mit 30 % Leben und ist bei Minute 5 voll (Schaden unverändert). Im Bosskampf und am Tempel kein Zustrom, diese Kämpfe bleiben wie abgestimmt. Obergrenze 180. Erste Werte (`horde_config`); Bots haben bei Minute 5 74–86 lebende Gegner (vorher 60).
+- **Viel mehr Gegner (Nutzerauftrag 02.12.2026 nach dem zweiten Spieltest: „Man braucht viel mehr Monster … vielleicht braucht man mehr Elite-Gegner, die da interessanter werden, und einfach man mehr zu tun hat“; Ausführung frei: „kannst du alles umsetzen, wie du willst“):**
+  - Etwa doppelt so viele Gegner gleichzeitig; Ziel etwa 300 bei Minute 30 (bisher Obergrenze 180). Vorher wird die Leistung dafür gebaut: stabile 60 Bilder je Sekunde ([[Technische Architektur]]).
+  - Schwarmwellen: zusätzlich zu den Ereignissen etwa alle zwei bis drei Minuten eine große Welle aus Fußvolk.
+  - Fußvolk darf mit einem Treffer sterben (Genregefühl). Die Gefahr kommt aus Dichte, Eliten und Flächen; keine Phase des Laufs ist trivial ([[Progression & Builds]], „Schwierigkeit steigt kontinuierlich“).
+  - Werte: erste Werte des Agenten nach Bot-Messung; Gegnerzahl, Eliten und Gegnerstärke stellt der Agent ein (Freigabe 02.12.).
 
 ### Die sechs Waldgegner (Nutzerauftrag 29.11.2026)
 - **Horde:** Skelettkrieger, Skelettspäher, Skelettwache. Sie bleiben die häufigen Gegner.
@@ -207,7 +212,8 @@ Diese Einteilung ist eine Richtlinie, keine starre Regel. Entscheidend sind Abwe
 - **Regeln:** Jeder Angriff ist angekündigt, durch die Ausholpose und bei Flächen durch Lichtpunkte in der Farbe des Gegners, die sich im Trefferkreis sammeln (seit 30.11.; vorher ein dünner Ring mit Countdown). Körperbilder enthalten keine Attackeneffekte; die Effekte sind eigene Bilder.
 
 ### Elitegegner (Nutzerentscheidung 25.11., umgesetzt)
-- **Auftreten:** Ab Minute 3 wird **jeder 60. neue Gegner** zur Elite (fester Zähler statt Zufall, Simulationen bleiben vergleichbar). Das gilt für alle Level.
+- ~~**Auftreten:** Ab Minute 3 wird **jeder 60. neue Gegner** zur Elite (fester Zähler statt Zufall, Simulationen bleiben vergleichbar). Das gilt für alle Level.~~ **Ersetzt am 02.12. (Nutzer: mehr Eliten, die interessanter sind):** Eliten kommen im Takt, etwa alle 40–60 s ab Minute 2 (feste Uhr statt Zufall), und tragen eine Eigenschaft, ab Minute 15 zwei. Gilt für alle Level.
+- **Eigenschaften (02.12., erste Fassung des Agenten):** Schnell (läuft deutlich schneller), Schild (eine sichtbare Hülle fängt das erste Drittel des Lebens ab), Rufer (ruft in Abständen einige Skelette), Frostspur (hinterlässt verlangsamenden Boden), Wächter (nahe Gegner nehmen weniger Schaden; eine Linie zeigt, wen er schützt). Name und Zeichen über der Elite nennen die Eigenschaften. Sprungangriff und Giftfläche bleiben als Fähigkeiten.
 - **Werte (neue, ungetestete Designwerte, `elite_config` in `scripts/survivor_balance`):**
   - 3-fache Lebenspunkte;
   - 1,25-facher Schaden;

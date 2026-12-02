@@ -4,6 +4,10 @@ updated: 2026-12-02
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-02 · Claude · Auftrag nach dem zweiten Spieltest: Kanon und Entwurf (K30–K35)
+- Entscheidungen des Nutzers im Kanon: 4 + 4 Plätze, 12 + 12 im Angebot, Wahlränge 3/6/9, Kombo-Ladungen (Stufe III „Ladung“, Stufe IV „Kombo 7–9 und Makellos“), Element bestimmt die Entladung, mehr Gegner und Eliten, alles in 3D, alle Bosse als Ultimate. Frage a/b beantwortet; offen: Fähigkeiten verschmelzen.
+- Entwurf des Agenten: sechs neue aktive und passive Fähigkeiten, Wahlränge aller 24, Hits 7–9, Entladungen je Klasse und Element. Dateien: Progression & Builds, Kampf & Begegnungen, Boss-Design (E3), Fähigkeiten VFX & Audio, Leitbild, DECISIONS, Roadmap (K30–K35), Bugs & Ideen.
+
 ### 2026-12-02 · Claude · Grafiken der entfernten Level gelöscht (Nutzer: „Ja, alles löschen“)
 - Gelöscht: `FirstGame_ArtPack/environment/level_swamp` (107), `environment/level_ashfrost` (98), `enemies/level_enemies` (40). Doku: ArtPack-README, Assets & Pipeline, Level & Welten, `art_paths.py`, HANDOFF, DECISIONS.
 
