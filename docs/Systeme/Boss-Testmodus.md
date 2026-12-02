@@ -43,7 +43,7 @@ Entwicklermenü „Testmodus“ im Hauptmenü (bis 25.11. „Boss testen“). Vi
   - Puppe aufstellen oder entfernen, Zähler zurücksetzen.
   - Figur: Stufe −1 / +1 / +10, +10 und +100 Talentpunkte (Testpunkte, beliebig oft), Talente zurücksetzen, Talentfenster öffnen, heilen, unverwundbar, jeder Treffer tötet, Ausrüstung magisch / selten / legendär (je Klick ein Teil) oder ablegen.
   - Spielminute −5 / −1 / +1 / +5: Stärke der gerufenen Monster (gleiche Faktoren wie der Run).
-  - Fähigkeiten: alle 6 aktiven und 6 passiven des Angebots mit −, + und „9“, Rang 0 entfernt; je drei Plätze wie im Spiel.
+  - Fähigkeiten: alle aktiven und passiven des Angebots mit −, + und „9“, Rang 0 entfernt; je vier Plätze wie im Spiel (seit 02.12.). Ein Knopf mit drei Buchstaben (z. B. „ABA“) schaltet die Wahlränge 3/6/9 durch (`troom_variant_cycle`).
   - Monster: Skelettkrieger, -späher, -wache, Waldfee, Waldschlange, Irrwisch (auch Elite), Elite-Krieger; Anzahl 1 / 5 / 20; alle entfernen.
   - Bosse: drei Minibosse, Sumpfbehemoth, Zwillingshexen, Drache (alle neun Fähigkeiten, Ultimate-Kampf); ein neuer ersetzt den alten; Boss entfernen.
 - **Dateien:** `scripts/test_room` (`troom_*`); Haken in `boss_test_mode` (Modus „room“, Neustart, Ende), `ObjectController` Step und Draw GUI, `ObjectMonster` Step und Draw, `world_progression`, `spell` (Ein-Treffer-Hilfe schont die Puppe).

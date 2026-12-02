@@ -29,6 +29,7 @@ if (hp <= 0) {
     // Explicit self: the bare name resolves to the master_skeleton script asset (always truthy).
     var shard=instance_create_layer(x, y, "Instances", ObjectElementParticle); // elemental particle: experience and element
     fx_enemy_death(id,shard.element); // the body dissolves into the element of its particle (visual only)
+    if(variable_instance_exists(id,"shatter_until") && shatter_until>=global.round_seconds)spell_shatter(id); // frozen by the nova: shards (choice rank 3)
     if(self.elite)elite_on_death(id);
     else if(self.master_skeleton)master_skeleton_remains(id);
     global.run_kills++;

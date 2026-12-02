@@ -27,6 +27,7 @@ function reset_round()
     if (!variable_global_exists("master_volume")) global.master_volume=1;
     global.active_spells = [];
     global.passive_spells = [];
+    spell_variant_reset();global.spell_pillars=[]; // choice ranks of the run (scripts/spell_variants)
     global.xp = 0;
     global.xp_needed = progression_cost(1);
     global.minimap_visible=true;weather_init();

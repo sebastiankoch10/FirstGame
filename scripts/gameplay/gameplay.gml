@@ -112,6 +112,7 @@ function player_contact(_pl,_enemy) {
     if(variable_instance_exists(_enemy,"contact_next") && global.round_seconds<_enemy.contact_next) return false;
     // Burst cap for ordinary enemies: bosses, their attacks and hazards of the world are never capped.
     var amount=_enemy.damage,capped=_enemy.object_index!=ObjectBossMonster;
+    if(variable_instance_exists(_enemy,"weak_until") && _enemy.weak_until>global.round_seconds)amount*=.7; // weakened by the broken life shield
     if(capped){amount=min(amount,contact_burst_left(_pl));if(amount<=0)return false;}
     if(!player_receive_damage(_pl,amount)) return false;
     if(capped)_pl.contact_burst_left-=amount;
@@ -175,6 +176,7 @@ function player_receive_damage(_pl,_amount,_height="ground") {
     if(player_protected_from(_pl,_height)) return false;
     if(variable_instance_exists(_pl,"guard_time") && _pl.guard_time>0) return false; // Ueberlebenswille: short invulnerability after the saved hit
     var original=_amount;_amount=max(1,_amount-_pl.armor_flat);
+    _amount*=spell_variant_damage_taken(_pl); // Eispanzer, Geisterpakt (choice ranks, scripts/spell_variants)
     run_stats_get(SPELL.ARMOR).blocked+=max(0,min(_pl.hp,original)-min(_pl.hp,_amount));
     if(!variable_instance_exists(_pl,"hud_hp_trail")) _pl.hud_hp_trail=_pl.hp;
     _pl.hud_hp_trail=max(_pl.hud_hp_trail,_pl.hp);
@@ -264,6 +266,7 @@ function enemy_pursue() {
     x=clamp(x+chase_vx,12,room_width-12); y=clamp(y+chase_vy,12,room_height-12);
     // every enemy respects the same footprints as the player
     if(object_index==ObjectMonster)scenery_resolve(id,start_x,start_y);
+    if(array_length(global.spell_pillars)>0)spell_pillars_push(id); // ice pillars of the frost nova stand like walls
     if (slow_time>0) slow_time--;
     if (shock_time>0) shock_time--;
 }

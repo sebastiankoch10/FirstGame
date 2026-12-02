@@ -291,6 +291,8 @@ function mv3_spells_draw(_L) {
     if(is_struct(d)){draw_text_ext_transformed(S.dx+20,yy,d.desc,18,tw/.95,.95,.95,0);yy+=string_height_ext(d.desc,18,tw/.95)*.95+14;}
     mv3_ribbon(S.dx+20,yy,min(220,tw),"Werte",22);yy+=30;
     var vt=spell_values_text(sid,lv);draw_set_color(mv3_col("ink"));draw_text_ext_transformed(S.dx+20,yy,vt,19,tw/.92,.92,.92,0);yy+=string_height_ext(vt,19,tw/.92)*.92+14;
+    // choice ranks taken in this run (02.12.2026)
+    var vs=spell_variant_summary(sid);if(vs!="" && yy<_L.ay+_L.ah-70){mv3_ribbon(S.dx+20,yy,min(220,tw),"Wahlraenge",22);yy+=30;draw_set_color(mv3_col("ink"));draw_text_ext_transformed(S.dx+20,yy,vs,19,tw/.92,.92,.92,0);yy+=string_height_ext(vs,19,tw/.92)*.92+14;}
     if(lv<9 && yy<_L.ay+_L.ah-70){mv3_ribbon(S.dx+20,yy,min(220,tw),"Naechste Stufe",22);yy+=30;draw_set_color(mv3_col("ink"));draw_text_ext_transformed(S.dx+20,yy,spell_upgrade_v2(sid,lv),19,tw/.92,.92,.92,0);}
     // this run
     var stt=run_stats_get(sid),vx=S.dx+S.dw-220,vy=_L.ay+100;

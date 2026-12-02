@@ -143,7 +143,9 @@ function weapon_hits_unlocked() {
 function weapon_seq_advance(_pl) {
     var n=weapon_hits_unlocked(),p=variable_instance_exists(_pl,"weapon_seq") ? _pl.weapon_seq : 0;
     p++;if(p>n)p=n>=6 ? 4 : 1;
-    _pl.weapon_seq=p;return p;
+    _pl.weapon_seq=p;
+    if(p==n)spell_event_combo(_pl); // the combo finish: Kombo-Schild and the abilities that listen to it
+    return p;
 }
 /// Damage breaks the flow: with the second large node the sequence starts again at hit 1.
 function weapon_seq_break(_pl) {

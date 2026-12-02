@@ -71,7 +71,8 @@ function spell_choices_draw() {
     mv3_rect(0,0,gw,gh,make_color_rgb(8,12,26),.8);
     mv3_frame(6,6,gw-12,gh-12);
     var rw=min(300,ui.w);
-    mv3_ribbon(ui.x+2,24,rw,global.levelup_active ? "Stufenaufstieg" : "Truhenfund",30);
+    var vpick=array_length(global.spell_options)>0 && variable_struct_exists(global.spell_options[0],"variant");
+    mv3_ribbon(ui.x+2,24,rw,vpick ? "Wahlrang" : (global.levelup_active ? "Stufenaufstieg" : "Truhenfund"),30);
     mv3_text(ui.x+rw+20,30,pad_hint("Waehle eine Faehigkeit mit einem frischen Mausklick.","Waehle mit dem Steuerkreuz, bestaetige mit A."),mv3_col("ivory"),.9);
     if(global.levelup_active){var lg=level_growth_step();mv3_text(ui.x+6,66,"Stufe "+string(global.current_level)+":  +"+string_format(lg.power,0,2)+" Power,  +"+string_format(lg.hp,0,1)+" Leben,  +"+string_format(lg.haste*100,0,1)+"% Waffentempo",mv3_col("gold_light"),.85);}
     for(var i=0;i<array_length(global.spell_options);i++) {
@@ -82,11 +83,12 @@ function spell_choices_draw() {
         draw_set_color(on ? c_white : mv3_col("ink"));draw_text_ext_transformed(ui.x+70,yy+9,e.name,18,(ui.w-84)/.95,.95,.95,0);
         var kind=e.type=="active" ? "Aktiv" : (e.type=="passive" ? "Passiv" : "Vollstaendig"),badge=spell_choice_badge(e),bw=string_width(badge)*.75+14;
         mv3_text(ui.x+70,yy+33,kind,on ? mv3_col("gold_light") : mv3_col("ink_soft"),.8);
-        if(e.id>0)mv3_text(ui.x+70,yy+50,"Stufe "+string(e.level)+" -> "+string(e.level+1)+(e.level+1==6 ? "  Grosser Sprung" : (e.level+1==9 ? "  Haki" : "")),on ? mv3_col("ivory") : mv3_col("ink"),.8);
+        if(variable_struct_exists(e,"variant"))mv3_text(ui.x+70,yy+50,spell_title(e.id)+"  -  Rang "+string(e.rank)+", Wahl "+string_upper(e.variant),on ? mv3_col("ivory") : mv3_col("ink"),.8);
+        else if(e.id>0)mv3_text(ui.x+70,yy+50,"Stufe "+string(e.level)+" -> "+string(e.level+1)+(variable_struct_exists(e,"variants") ? "  Wahlrang" : "")+(e.level+1==6 ? "  Grosser Sprung" : (e.level+1==9 ? "  Haki" : "")),on ? mv3_col("ivory") : mv3_col("ink"),.8);
         mv3_rect(ui.x+ui.w-bw-12,yy+ui.row-28,bw,18,e.level>0 ? mv3_col("gold") : mv3_col("green"));mv3_text(ui.x+ui.w-bw/2-12,yy+ui.row-26,badge,e.level>0 ? mv3_col("ink") : c_white,.75,fa_center);
     }
     mv3_card(ui.tx,ui.ty,ui.tw,ui.bottom-ui.ty);
-    if(array_length(global.spell_options)>0){var e=global.spell_options[global.selected_spell_index];if(e.id>0)spell_choice_detail_draw(e.id,e.level+1,ui.tx,ui.ty,ui.tw,ui.bottom-ui.ty);else mv3_text(ui.tx+24,ui.ty+28,e.name,mv3_col("ink"),1.2);}
+    if(array_length(global.spell_options)>0){var e=global.spell_options[global.selected_spell_index];if(variable_struct_exists(e,"variant"))spell_variant_detail_draw(e,ui.tx,ui.ty,ui.tw,ui.bottom-ui.ty);else if(e.id>0)spell_choice_detail_draw(e.id,e.level+1,ui.tx,ui.ty,ui.tw,ui.bottom-ui.ty);else mv3_text(ui.tx+24,ui.ty+28,e.name,mv3_col("ink"),1.2);}
     draw_set_color(c_white);draw_set_alpha(1);draw_set_halign(fa_left);draw_set_valign(fa_top);
 }
 /// Details of one offered ability on the ivory card: what it does, its values at the offered level, what the step adds.

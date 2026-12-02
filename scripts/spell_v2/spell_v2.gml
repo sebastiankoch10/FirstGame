@@ -64,7 +64,8 @@ function spell_v2_values(_sid,_level) {
 /// Share (0 or 1) of the big step a pool spell has at level _lv: none up to rank 5, all of it from rank 6 on (user order
 /// 01.12.2026; before: a third each at ranks 7, 8, 9).
 function spell_final_share(_d,_lv) {
-    return (!spell_legacy() && is_struct(_d) && variable_struct_exists(_d,"final")) ? clamp(_lv-5,0,1) : 0;
+    // the second change of rank 6 (choice ranks, 02.12.2026) replaces the big step by its own form
+    return (!spell_legacy() && is_struct(_d) && variable_struct_exists(_d,"final") && spell_variant_pick(_d.id,6)!="b") ? clamp(_lv-5,0,1) : 0;
 }
 /// Share of a spell's damage that a boss takes (user order 29.11.2026, confirmed 01.12.): the big step is meant for groups
 /// of normal enemies and must not turn into boss damage. The damage factor and the extra hits of the big step are divided
@@ -125,7 +126,7 @@ function spell_v2_line(_ax,_ay,_bx,_by,_width,_damage,_sid,_level=1) {
 }
 function spell_v2_cast(_spell,_target,_v) {
     var sid=_spell.id,d=GetSpellData(sid),pl=ObjectPlayer;
-    if(!instance_exists(_target) || array_length(global.spell_fields)>=48)return false;
+    if(!instance_exists(_target) || array_length(global.spell_fields)>=96)return false;
     var aim=point_direction(pl.x,pl.y-10,_target.x,_target.y-10),tx=_target.x,ty=_target.y-10;
     var f={sid:sid,level:_spell.level,kind:d.mechanic,element:d.element,x:tx,y:ty,sx:pl.x,sy:pl.y-10,
         ex:pl.x+lengthdir_x(_v.range,aim),ey:pl.y-10+lengthdir_y(_v.range,aim),age:0,next:0,ticks:0,
@@ -150,6 +151,7 @@ function spell_v2_cast(_spell,_target,_v) {
     if(sid==SPELL.VERDICT)f.duration=1.5; // the vortex column stays visible 0.75 s after the damage (01.12.2026)
     if(sid==SPELL.PRISM){f.x=pl.x;f.y=pl.y-10;f.ex=tx;f.ey=ty;f.duration=2.5;}
     if(sid==SPELL.GLAIVE){f.x=pl.x;f.y=pl.y-10;f.ex=pl.x+lengthdir_x(min(380,point_distance(pl.x,pl.y,tx,ty)+80),aim);f.ey=pl.y-10+lengthdir_y(min(380,point_distance(pl.x,pl.y,tx,ty)+80),aim);}
+    if(!spell_legacy())spell_variant_cast(f,_target,_v); // choice ranks (scripts/spell_variants)
     array_push(global.spell_fields,f);
     run_stats_cast(sid);fg_sfx(d.cue);_spell.cooldown=_v.cooldown;_spell.cooldown_timer=_v.cooldown;
     return true;
@@ -166,6 +168,10 @@ function spell_v2_step(_dt) {
                 if(f.kind=="gravity") {
                     var victims=spell_targets(f.x,f.y,f.radius);
                     for(var n=0;n<array_length(victims);n++){var e=victims[n];if(boss_is_actor(e))continue;var oldx=e.x,oldy=e.y,a=point_direction(e.x,e.y-10,f.x,f.y),pull=min(100*dt,point_distance(e.x,e.y-10,f.x,f.y));e.x+=lengthdir_x(pull,a);e.y+=lengthdir_y(pull,a);scenery_resolve(e,oldx,oldy);}
+                    // choice ranks: the curse marks what the well holds, twin wells share a beam, the end implodes, swallows or repels
+                    if(f.sid==114 && spell_var(114,"curse"))for(var n=0;n<array_length(victims);n++)if(!boss_is_actor(victims[n]))victims[n].curse_until=global.round_seconds+.6;
+                    if(variable_struct_exists(f,"beam_to")){if(!variable_struct_exists(f,"beam_t"))f.beam_t=0;f.beam_t-=dt;if(f.beam_t<=0){var bt=f.beam_to;f.beam_t=.3;spell_v2_line(f.x,f.y,bt.x,bt.y,16,max(1,round(f.damage*.5)),f.sid,f.level);spell_link(f.x,f.y,bt.x,bt.y,4);}}
+                    if(f.age>=f.duration && !variable_struct_exists(f,"ended")){f.ended=true;spell_gravity_end(f);}
                 }
                 if(f.age>=f.next) {
                     spell_v2_area(f.x,f.y,f.radius,f.damage,f.sid,f.level);f.next=f.age+.5;f.ticks++;
@@ -180,14 +186,19 @@ function spell_v2_step(_dt) {
                 }break;
             case "summon":
                 f.x=pl.x+lengthdir_x(54,f.age*80);f.y=pl.y-45+lengthdir_y(20,f.age*80);
-                if(f.age>=f.next){var target=combat_nearest(pl,f.radius);if(instance_exists(target)){spell_v2_hit(target,f.damage,f.sid,f.level);spell_link(f.x,f.y,target.x,target.y-12,6);spell_fx_burst(target.x,target.y-12,42,6,.4,vfx_band(f.level));f.angle=point_direction(f.x,f.y,target.x,target.y);f.ticks++;}f.next=f.age+max(.25,.65-f.level*.025);}
+                if(f.age>=f.next){var target=variable_struct_exists(f,"strongest") ? spell_strongest(pl,f.radius) : combat_nearest(pl,f.radius); /* polar star: the strongest */ if(instance_exists(target)){spell_v2_hit(target,f.damage,f.sid,f.level);spell_link(f.x,f.y,target.x,target.y-12,6);spell_fx_burst(target.x,target.y-12,42,6,.4,vfx_band(f.level));f.angle=point_direction(f.x,f.y,target.x,target.y);f.ticks++;}f.next=f.age+max(.25,.65-f.level*.025);}
                 break;
             case "spikes":case "meteor":
-                if(f.ticks<f.count && f.age>=.28+f.ticks*(variable_struct_exists(f,"gap") ? f.gap : .35)){
+                // star rain (choice rank 9 of Sternenfall): the pattern starts again until the field ends
+                var cy0=variable_struct_exists(f,"cycle") ? f.cycle : 0;
+                if(variable_struct_exists(f,"rain") && f.ticks>=f.count && f.age-cy0>.5 && f.age<f.duration-.6){f.cycle=f.age;f.ticks=0;cy0=f.age;}
+                if(f.ticks<f.count && f.age-cy0>=.28+f.ticks*(variable_struct_exists(f,"gap") ? f.gap : .35)){
                     var xx=f.kind=="spikes" ? f.sx+lengthdir_x(65+f.ticks*70,f.angle) : f.x+lengthdir_x(f.ticks*32,f.angle+f.ticks*137);
                     var yy=f.kind=="spikes" ? f.sy+lengthdir_y(65+f.ticks*70,f.angle) : f.y+lengthdir_y(f.ticks*32,f.angle+f.ticks*137);
                     if(variable_struct_exists(f,"points") && array_length(f.points)>0){var pt=f.points[f.ticks mod array_length(f.points)];xx=pt.x;yy=pt.y;}
                     spell_v2_area(xx,yy,f.radius,f.damage,f.sid,f.level);spell_fx_burst(xx,yy,f.radius,f.element,.45,vfx_band(f.level));f.ticks++;
+                    if(variable_struct_exists(f,"stun")){var sv=spell_targets(xx,yy,f.radius);for(var q=0;q<array_length(sv);q++)if(!boss_is_actor(sv[q]))sv[q].hit_stun=max(sv[q].hit_stun,f.stun);} // the meteor: normal enemies stagger
+                    if(variable_struct_exists(f,"rock")){fxp_impact(xx,yy,1,.7);spell_fireball_variants(xx,yy,f.radius/2.6,f.damage/1.5);}
                     spell_impact_light(xx,yy,f.radius,f.element,vfx_band(f.level)); // release phase: light on the damage event
                 }break;
             case "seal":case "verdict":
@@ -195,9 +206,13 @@ function spell_v2_step(_dt) {
                     spell_v2_area(f.x,f.y,f.radius,f.damage,f.sid,f.level);spell_fx_burst(f.x,f.y,f.radius,f.element,.45,vfx_band(f.level));f.ticks++;
                     // release phase: light on the damage event, growing with the band (basis: a pulse, endgame: a real flash)
                     spell_impact_light(f.x,f.y,f.radius,f.element,vfx_band(f.level),f.kind=="seal");
+                    if(f.kind=="verdict")spell_verdict_variants(f); // choice ranks: marks, little columns, holy ground
                 }
+                // Sonnenurteil choice ranks: the echo strikes again after 1 s, the wandering column cuts a line
+                if(f.kind=="verdict" && f.sid==118 && f.ticks==1 && !variable_struct_exists(f,"child") && spell_var(118,"echo") && f.age>=1.72){spell_v2_area(f.x,f.y,f.radius,f.damage,f.sid,f.level);spell_fx_burst(f.x,f.y,f.radius,f.element,.45,vfx_band(f.level));spell_impact_light(f.x,f.y,f.radius,f.element,vfx_band(f.level));f.ticks++;}
+                if(f.kind=="verdict" && variable_struct_exists(f,"wander") && f.ticks>0){f.x+=lengthdir_x(120*dt,f.wander);f.y+=lengthdir_y(120*dt,f.wander);if(f.age>=f.next){f.next=f.age+.3;spell_v2_area(f.x,f.y,f.radius*.7,max(1,round(f.damage*.4)),f.sid,f.level);spell_fx_burst(f.x,f.y,f.radius*.7,f.element,.3,2);}}
                 // Sonnenurteil: light streams down the vortex column like the fire of the dragon's beam (visual only)
-                if(f.kind=="verdict" && f.ticks>0 && f.age<.72+.75)fxp_flame_line(f.x,f.y-280,270,280,10+f.radius*.03,.8*clamp(1-(f.age-.72)/.75,0,1),FXP_EMIT,f.element);
+                if(f.kind=="verdict" && f.ticks>0 && (f.age<.72+.75 || variable_struct_exists(f,"wander")))fxp_flame_line(f.x,f.y-280,270,280,10+f.radius*.03,.8*clamp(1-(f.age-.72)/.75,0,1),FXP_EMIT,f.element);
                 break;
             case "glaive":
                 var ox=f.x,oy=f.y,p=clamp(f.age/.55,0,1);
@@ -215,9 +230,11 @@ function spell_v2_step(_dt) {
                     spell_fx_burst(f.x,f.y,f.radius,4,.4,vfx_band(f.level));f.age=f.duration;
                     spell_impact_light(f.x,f.y,f.radius,4,vfx_band(f.level));
                 }break;
+            case "cell":case "orb":case "frost":case "holy":case "vines":case "lightcircle":spell_variant_field_step(f,dt);break; // choice ranks (scripts/spell_variants)
         }
         if(f.age>=f.duration)array_delete(global.spell_fields,i,1);
     }
+    spell_pillars_step(dt); // ice pillars of the frost nova (choice rank 9)
     spell_passive_step(dt);
     pv3_step(dt); // passives since 28.11.: regeneration, shields, frost aura, companions
 }
@@ -226,7 +243,8 @@ function spell_v2_draw() {
     for(var i=0;i<array_length(global.spell_fields);i++) {
         var f=global.spell_fields[i],col=spell_element_color(f.element),fa=vfx_band_alpha(vfx_band(f.level));draw_set_color(col);draw_set_alpha(.5*fa);
         var fb=vfx_field_band(f);
-        if(f.kind=="lance")vfx_lance_draw(f,fb,fa);
+        if(spell_variant_field_draw(f,fa)){} // storm cell, ball lightning, frost and holy ground (scripts/spell_variants)
+        else if(f.kind=="lance")vfx_lance_draw(f,fb,fa);
         else if(f.kind=="orbit")vfx_orbit_draw(f,fb,fa);
         else if(f.kind=="glaive")vfx_glaive_draw(f,fb,fa);
         else if(f.kind=="summon")vfx_wisp_draw(f,fb,fa);
@@ -241,6 +259,8 @@ function spell_v2_draw() {
             for(var n=f.ticks;n<f.count;n++){
                 var xx=f.kind=="spikes" ? f.sx+lengthdir_x(65+n*70,f.angle) : f.x+lengthdir_x(n*32,f.angle+n*137);
                 var yy=f.kind=="spikes" ? f.sy+lengthdir_y(65+n*70,f.angle) : f.y+lengthdir_y(n*32,f.angle+n*137);
+                if(variable_struct_exists(f,"points") && array_length(f.points)>0){var pt=f.points[n mod array_length(f.points)];xx=pt.x;yy=pt.y;} // the places it really strikes
+                if(variable_struct_exists(f,"rock") && n==f.ticks){var rp=clamp((f.age-.28)/max(.01,f.gap),0,1),rx=lerp(xx-140,xx,rp),ry=lerp(yy-320,yy,rp);draw_set_alpha(.35+.3*rp);draw_set_color(make_color_rgb(10,8,6));draw_ellipse(xx-f.radius*.3*rp,yy-f.radius*.12*rp,xx+f.radius*.3*rp,yy+f.radius*.12*rp,false);draw_set_alpha(1);draw_set_color(make_color_rgb(90,50,30));draw_circle(rx,ry,16,false);draw_set_color(make_color_rgb(255,150,60));draw_circle(rx-4,ry-4,9,false);vfx_pixel_streak(rx-60,ry-130,rx,ry,make_color_rgb(255,140,50),.9);} // the meteor falls (3D)
                 vfx_pixel_ring(xx,yy,f.radius,col,.6*fa,f.age*40+n*30,3,2);if(f.kind=="meteor")vfx_pixel_streak(xx-40,yy-160,xx,yy-18,col,fa);
                 // gathering phase (multi-phase ability): energy collects at the next impact point during its existing delay
                 if(n==f.ticks){var gp=clamp(1-(.28+n*.35-f.age)/.35,0,1);vfx_charge(xx,yy-(f.kind=="meteor" ? 18 : 0),gp*(.5+.2*vfx_band(f.level))*fa,f.element,f.radius*.8,n*7);}
@@ -252,6 +272,7 @@ function spell_v2_draw() {
             for(var n=0;n<(b==2 ? 8 : 6);n++){var a=n*360/(b==2 ? 8 : 6)+rot*2,px=round(f.x+lengthdir_x(f.radius*.85,a)),py=round(f.y+lengthdir_y(f.radius*.85,a));draw_set_alpha(.9*fa);draw_set_color(merge_color(col,c_white,.5));draw_rectangle(px-1,py-1,px+1,py+1,false);}
         }
     }
+    spell_pillars_draw();
     for(var i=0;i<array_length(global.spell_bursts);i++){var e=global.spell_bursts[i];spell_fx_draw(e.x,e.y,e.radius,e.element,e.age/e.duration,vfx_band_alpha(variable_struct_exists(e,"band") ? e.band : 2));}
     draw_set_alpha(1);draw_set_color(c_white);
     spell_vfx_draw();

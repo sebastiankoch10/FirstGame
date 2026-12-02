@@ -190,7 +190,7 @@ function troom_buttons() {
     var x1=340,y1=88,rh=22;
     for(var p=0;p<2;p++){var ids=troom_spell_ids(p==0);
         for(var i=0;i<array_length(ids);i++){var lv=troom_spell_level(ids[i]);
-            add(out,"sp-:"+string(ids[i]),x1+196,y1,24,rh-2,"-");add(out,"sp+:"+string(ids[i]),x1+250,y1,24,rh-2,"+",lv>0);add(out,"sp9:"+string(ids[i]),x1+280,y1,30,rh-2,"9");y1+=rh;}
+            add(out,"sp-:"+string(ids[i]),x1+178,y1,22,rh-2,"-");add(out,"sp+:"+string(ids[i]),x1+226,y1,22,rh-2,"+",lv>0);add(out,"sp9:"+string(ids[i]),x1+252,y1,24,rh-2,"9");add(out,"spw:"+string(ids[i]),x1+280,y1,46,rh-2,troom_variant_label(ids[i]));y1+=rh;}
         y1+=18;}
     // column 3: spawning
     var x2=680,y2=88,sw=270,hw=floor((sw-gap)/2);
@@ -234,6 +234,7 @@ function troom_action(_id) {
         case "sp-":troom_spell_set(real(arg),troom_spell_level(real(arg))-1);return;
         case "sp+":troom_spell_set(real(arg),troom_spell_level(real(arg))+1);return;
         case "sp9":troom_spell_set(real(arg),9);return;
+        case "spw":troom_variant_cycle(real(arg));return;
         case "en":troom_spawn(arg,T.count);return;
         case "boss":troom_panel(false);troom_boss(arg);return;
     }
@@ -264,7 +265,7 @@ function troom_draw_gui() {
     // ability rows: names and ranks
     var y1=88;
     for(var p=0;p<2;p++){var ids=troom_spell_ids(p==0);
-        for(var i=0;i<array_length(ids);i++){var lv=troom_spell_level(ids[i]);mv3_text(340,y1+3,spell_title(ids[i]),lv>0 ? c_white : make_color_rgb(150,150,160),.75);mv3_text(340+226,y1+3,string(lv),lv>0 ? mv3_col("gold_light") : make_color_rgb(120,120,130),.8,fa_center);y1+=22;}
+        for(var i=0;i<array_length(ids);i++){var lv=troom_spell_level(ids[i]);mv3_text(340,y1+3,spell_title(ids[i]),lv>0 ? c_white : make_color_rgb(150,150,160),.75);mv3_text(340+206,y1+3,string(lv),lv>0 ? mv3_col("gold_light") : make_color_rgb(120,120,130),.8,fa_center);y1+=22;}
         y1+=18;}
     mv3_text(340,y1,"Aktiv: "+string(array_length(global.active_spells))+"/"+string(spell_slot_limit(true))+"   Passiv: "+string(array_length(global.passive_spells))+"/"+string(spell_slot_limit(false)),make_color_rgb(190,190,200),.72);
     troom_note_draw(340,y1+30,312); // the answer to the last click, below the abilities (inside their column)
@@ -276,4 +277,17 @@ function troom_note_draw(_x,_y,_w) {
     mv3_rect(_x,_y-4,_w,h,make_color_rgb(12,10,18),.85);
     draw_set_color(make_color_rgb(255,140,120));draw_set_halign(fa_center);draw_set_valign(fa_top);draw_text_ext_transformed(_x+_w/2,_y,T.note,16,tw,.85,.85,0);
     draw_set_halign(fa_left);
+}
+
+/// Picks of the choice ranks 3, 6, 9 of an ability as three letters (A without a pick): the label of its test room button.
+function troom_variant_label(_sid) {var s="";for(var r=3;r<=9;r+=3){var p=spell_variant_pick(_sid,r);s+=p=="b" ? "B" : "A";}return s;}
+/// Next of the eight combinations (AAA, BAA, ABA, ... BBB); the note names the changes now in force.
+function troom_variant_cycle(_sid) {
+    var n=0;for(var r=0;r<3;r++)if(spell_variant_pick(_sid,(r+1)*3)=="b")n+=1<<r;
+    n=(n+1) mod 8;
+    for(var r=0;r<3;r++)spell_variant_set(_sid,(r+1)*3,(n>>r)&1 ? "b" : "a");
+    var defs=spell_variant_defs(_sid),s="";
+    if(is_array(defs))for(var r=0;r<3;r++)s+=(r>0 ? " | " : "")+string((r+1)*3)+": "+(((n>>r)&1) ? defs[r][4] : defs[r][1]);
+    troom_note(spell_title(_sid)+"  "+s);
+    if(instance_exists(ObjectPlayer))apply_passives(ObjectPlayer);
 }

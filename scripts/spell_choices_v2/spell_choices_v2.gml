@@ -35,6 +35,7 @@ function spell_choices_v2(_source) {
         var lv=spell_level(d.id),list=d.type==SPELL_TYPE.ACTIVE ? global.active_spells : global.passive_spells;
         if(lv>=9 || (lv==0 && array_length(list)>=spell_slot_limit(d.type==SPELL_TYPE.ACTIVE)))continue;
         var option={id:d.id,name:spell_title(d.id),type:d.type==1 ? "active" : "passive",level:lv};
+        if(!spell_legacy() && spell_variant_rank(lv+1) && is_array(spell_variant_defs(d.id)))option.variants=spell_variant_options(d.id,lv+1,option.type); // choice rank (02.12.2026)
         if(lv>0)array_push(upgrades,option);else array_push(fresh,option);
     }
     var options=[];
@@ -63,4 +64,4 @@ function spell_choices_v2(_source) {
     global.levelup_active=_source=="levelup";global.chest_collected=_source=="chest";global.game_paused=true;
 }
 function spell_type_color(_sid) {var d=GetSpellData(_sid);return is_struct(d) && d.type==2 ? make_color_rgb(191,132,242) : make_color_rgb(87,211,242);}
-function spell_choice_badge(_option) {return _option.type=="info" ? "MAXIMUM" : (_option.level>0 ? "UPGRADE" : "NEU");}
+function spell_choice_badge(_option) {return _option.type=="info" ? "MAXIMUM" : (variable_struct_exists(_option,"variant") ? "WAHL" : (variable_struct_exists(_option,"variants") ? "WAHLRANG" : (_option.level>0 ? "UPGRADE" : "NEU")));}

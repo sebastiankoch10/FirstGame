@@ -108,7 +108,7 @@ function ft_controller_tick() {
             var keep_a=global.active_spells,keep_p=global.passive_spells,cat=spell_catalog();global.active_spells=[];global.passive_spells=[];
             for(var ci=0;ci<array_length(cat);ci++){var cd=cat[ci];if(!cd.implemented || !spell_in_pool(cd))continue;var act=cd.type==SPELL_TYPE.ACTIVE;if(array_length(act ? global.active_spells : global.passive_spells)>=spell_slot_limit(act))continue;repeat(9)learn_spell(cd.id);}
             spell_choices_v2("levelup");
-            ft_check(array_length(global.active_spells)==3 && array_length(global.passive_spells)==3 && array_length(global.spell_options)==1 && global.spell_options[0].type=="info","a complete build gets the information card, no awakening cards ("+string(array_length(global.active_spells))+"/"+string(array_length(global.passive_spells))+"/"+string(array_length(global.spell_options))+")");
+            ft_check(array_length(global.active_spells)==4 && array_length(global.passive_spells)==4 && array_length(global.spell_options)==1 && global.spell_options[0].type=="info","a complete build gets the information card, no awakening cards ("+string(array_length(global.active_spells))+"/"+string(array_length(global.passive_spells))+"/"+string(array_length(global.spell_options))+")");
             var aw_id=global.active_spells[0].id,aw_e=spell_entry(aw_id),aw_dummy=ft_spawn_dummy(pl.x+300,pl.y),aw_hp=aw_dummy.hp,aw_keep=pl.crit_chance;pl.crit_chance=0;
             aw_e.level=8;var aw_8=spell_awake(aw_id);apply_attack_damage(aw_dummy,100,pl,aw_id);var aw_plain=aw_hp-aw_dummy.hp;aw_hp=aw_dummy.hp;aw_e.level=9;
             apply_attack_damage(aw_dummy,100,pl,aw_id);
@@ -728,14 +728,14 @@ function ft_controller_tick() {
             global.active_spells=[];global.passive_spells=[];global.spell_fields=[];
             global.talent_ranks={};talent_rebuild_cache();pl.hp=pl.max_hp;
             // --- pool and slots
-            ft_check(!spell_legacy() && spell_slot_limit(true)==3 && spell_slot_limit(false)==3,"three active and three passive slots");
+            ft_check(!spell_legacy() && spell_slot_limit(true)==4 && spell_slot_limit(false)==4,"four active and four passive slots (02.12.2026)");
             var pool_a=0,pool_p=0,cat=spell_catalog();for(var i=0;i<array_length(cat);i++)if(spell_in_pool(cat[i])){if(cat[i].type==1)pool_a++;else pool_p++;}
             ft_check(pool_a==6 && pool_p==6 && array_length(cat)==42,"the pool offers six active and six passive abilities; the other 30 stay in the catalog, switched off");
             global.choice_rng=4711;var outside=0,seen_ids=[];
             repeat(60){spell_choices_v2("chest");for(var i=0;i<array_length(global.spell_options);i++){var oid=global.spell_options[i].id;if(oid>0){if(!spell_in_pool(GetSpellData(oid)))outside++;if(!array_contains(seen_ids,oid))array_push(seen_ids,oid);}}}
             global.game_paused=false;global.chest_collected=false;global.levelup_active=false;global.spell_options=[];
             ft_check(outside==0 && array_length(seen_ids)==12,"60 offers contain only pool abilities, all twelve appear ("+string(array_length(seen_ids))+")");
-            ft_check(learn_spell(101) && learn_spell(103) && learn_spell(104) && !learn_spell(113) && array_length(global.active_spells)==3,"a fourth active ability is refused");
+            ft_check(learn_spell(101) && learn_spell(103) && learn_spell(104) && learn_spell(113) && !learn_spell(114) && array_length(global.active_spells)==4,"a fifth active ability is refused (four places since 02.12.2026)");
             ft_check(spell_title(101)=="Feuerball" && spell_title(118)=="Sonnenurteil" && GetSpellData(305).name=="Hirschgeist","German display names; ids 301-306 resolve");
             global.choice_rng=99;var fresh_active=0;repeat(30){spell_choices_v2("chest");for(var i=0;i<array_length(global.spell_options);i++){var o=global.spell_options[i];if(o.type=="active" && o.level==0)fresh_active++;}}
             global.game_paused=false;global.chest_collected=false;global.spell_options=[];
@@ -806,7 +806,7 @@ function ft_controller_tick() {
             }
             // --- new passives
             global.passive_spells=[];
-            ft_check(learn_spell(301) && learn_spell(302) && learn_spell(303) && !learn_spell(304) && array_length(global.passive_spells)==3,"a fourth passive ability is refused");
+            ft_check(learn_spell(301) && learn_spell(302) && learn_spell(303) && learn_spell(304) && !learn_spell(305) && array_length(global.passive_spells)==4,"a fifth passive ability is refused (four places since 02.12.2026)");
             apply_passives(pl);pl.armor_flat=0;pl.damage_reduction=0;
             var st=pv3_state(pl),v2=pv3_values(302,1),v3=pv3_values(303,1);
             ft_check(st.burst.max==v2.capacity && st.burst.cur==v2.capacity && st.life.cur==v3.capacity,"shields start full ("+string(st.burst.cur)+" + "+string(st.life.cur)+")");
@@ -950,8 +950,9 @@ function ft_controller_tick() {
             var ed_L=talent_menu_layout(),ed_nodes=tv3_nodes(ed_L),ed_in=true,ed_sizes=[0,0,0];for(var i=0;i<array_length(ed_nodes);i++){var en=ed_nodes[i];ed_sizes[en.size]++;if(en.x-en.r<ed_L.fx || en.x+en.r>ed_L.fx+ed_L.fw || en.y-en.r<ed_L.fy || en.y+en.r>ed_L.fy+ed_L.fh)ed_in=false;}
             ft_check(ed_in && ed_sizes[2]>=2 && ed_sizes[0]>ed_sizes[2],"the star-map tree keeps every node inside its field, large nodes drawn large ("+string(ed_sizes[0])+" small, "+string(ed_sizes[1])+" medium, "+string(ed_sizes[2])+" large)");
             global.talent_ranks=json_parse(tk_r);global.talent_ranks_meta=json_parse(tk_rm);global.talent_points=tk_p;global.talent_points_meta=tk_pm;global.talent_spent=tk_s;global.talent_spent_meta=tk_sm;talent_rebuild_cache();apply_passives(pl);
-            for(var i=0;i<3;i++){global.active_spells[i].level=9;global.passive_spells[i].level=9;}
-            ft_check(spell_build_complete(),"three + three abilities at level 9 complete the build");
+            var fillq=[101,103,104,113,114,118,301,302,303,304,305,306];for(var q=0;q<12;q++)if(spell_level(fillq[q])==0)learn_spell(fillq[q]); // four places each
+            for(var i=0;i<4;i++){global.active_spells[i].level=9;global.passive_spells[i].level=9;}
+            ft_check(spell_build_complete(),"four + four abilities at level 9 complete the build");
             for(var i=0;i<3;i++){global.active_spells[i].level=1;global.passive_spells[i].level=1;}
             var tp0=global.talent_points;talent_on_level(2);talent_on_level(3);talent_on_level(4);
             ft_check(global.talent_points==tp0,"run levels give no talent points (account level instead)");
@@ -1045,11 +1046,11 @@ function ft_controller_tick() {
                 var T=troom();dev_cheats().oneshot=false;
                 ft_check(instance_exists(T.dummy) && T.dummy.hp>T.dummy.max_hp*.4 && T.dummy.x==global.ft_tr_dx,"test room: the dummy survives every hit (also one-hit) and stays in place");
                 var A=troom_spell_ids(true),Pv=troom_spell_ids(false);
-                ft_check(array_length(A)>=4 && array_length(Pv)>=4,"test room: the menu lists the abilities of the pool ("+string(array_length(A))+" active, "+string(array_length(Pv))+" passive)");
-                troom_spell_set(A[0],9);troom_spell_set(A[1],3);troom_spell_set(A[2],1);var fourth=troom_spell_set(A[3],1);
-                ft_check(troom_spell_level(A[0])==9 && troom_spell_level(A[1])==3 && !fourth && array_length(global.active_spells)==3,"test room: abilities at any rank, a fourth active one needs a free slot");
+                ft_check(array_length(A)>=5 && array_length(Pv)>=5,"test room: the menu lists the abilities of the pool ("+string(array_length(A))+" active, "+string(array_length(Pv))+" passive)");
+                troom_spell_set(A[0],9);troom_spell_set(A[1],3);troom_spell_set(A[2],1);troom_spell_set(A[3],1);var fourth=troom_spell_set(A[4],1);
+                ft_check(troom_spell_level(A[0])==9 && troom_spell_level(A[1])==3 && !fourth && array_length(global.active_spells)==4,"test room: abilities at any rank, a fifth active one needs a free slot");
                 troom_spell_set(A[1],0);troom_spell_set(Pv[0],9);
-                ft_check(troom_spell_level(A[1])==0 && array_length(global.active_spells)==2 && troom_spell_level(Pv[0])==9,"test room: rank 0 removes an ability, passives work the same");
+                ft_check(troom_spell_level(A[1])==0 && array_length(global.active_spells)==3 && troom_spell_level(Pv[0])==9,"test room: rank 0 removes an ability, passives work the same");
                 var lv0=global.current_level;troom_level(10);var up=global.current_level;troom_level(-1000);
                 ft_check(up==lv0+10 && global.current_level==1,"test room: level up and down ("+string(lv0)+" > "+string(up)+" > "+string(global.current_level)+")");
                 var tp0=global.talent_points;talent_test_points(100);ft_check(global.talent_points==tp0+100,"test room: talent points without limit");
@@ -1086,7 +1087,87 @@ function ft_controller_tick() {
                 for(var i=0;i<array_length(K.spawned);i++)global.boss_spawned[i]=K.spawned[i];
                 global.current_level=K.lv;global.xp=0;global.xp_needed=progression_cost(K.lv);global.selected_level=K.sel;apply_passives(pl);pl.hp=pl.max_hp;
                 ft_check(!troom_active() && ft_count(ObjectMonster)==0,"test room: leaving the test mode ends the test room");
-                global.ft_stage=13;global.ft_frame=0;
+                global.ft_stage=16;global.ft_frame=0;
+            }
+            break;
+        }
+        case 16: { // choice ranks 3/6/9 (user order 02.12.2026, scripts/spell_variants): the window, then every change of the six actives
+            var f=global.ft_frame,SIDS=[101,103,104,113,114,118];
+            if(f==1){
+                ft_clear();global.active_spells=[];global.passive_spells=[];spell_variant_reset();dev_cheats().god=true;
+                learn_spell(101);learn_spell(101);
+                var found=undefined;
+                repeat(40){spell_choices_v2("levelup");for(var i=0;i<array_length(global.spell_options);i++){var o=global.spell_options[i];if(o.id==101 && variable_struct_exists(o,"variants"))found=o;}if(is_struct(found))break;}
+                ft_check(is_struct(found) && array_length(found.variants)==2 && found.variants[1].variant=="b" && found.variants[0].rank==3,"choice rank: the card of an ability on rank 2 carries its two changes of rank 3");
+                if(is_struct(found)){global.spell_options=[found];global.selected_spell_index=0;}
+                var ui=spell_ui_layout();global.ft_mx=ui.x+ui.w*.5;global.ft_my=ui.y+ui.row*.5;
+            }
+            if(f==3)global.ft_mouse_press=true;
+            if(f==5){
+                var o=global.spell_options;
+                ft_check(global.levelup_active && array_length(o)==2 && variable_struct_exists(o[0],"variant") && spell_level(101)==2,"choice rank: taking the card opens its two changes in the same window, the level waits");
+                var ui=spell_ui_layout();global.ft_mx=ui.x+ui.w*.5;global.ft_my=ui.y+ui.row+ui.gap+ui.row*.5;global.ft_shot="levelup-choice-rank";
+            }
+            if(f==7)global.ft_mouse_press=true;
+            if(f==9){
+                ft_check(!global.levelup_active && spell_level(101)==3 && spell_variant_pick(101,3)=="b" && spell_var(101,"twins") && !spell_var(101,"ground"),"choice rank: the second change is taken and in force (Zwillinge)");
+                ft_check(spell_slot_limit(true)==4 && spell_slot_limit(false)==4,"four active and four passive places (02.12.2026)");
+                global.ft_vc=0;global.ft_vf=0;global.ft_vfail="";global.ft_vmark=false;
+            }
+            // every change: rank and pick set, eight sturdy enemies, one cast, about 4.5 s of game time, damage and its own trace
+            if(f>=10) {
+                var c=global.ft_vc;
+                if(c>=36){ft_check(global.ft_vfail=="","choice ranks: all 36 changes of the six actives cast, hit and show their trace"+(global.ft_vfail=="" ? "" : " (missing: "+global.ft_vfail+")"));
+                    ft_clear();global.active_spells=[];spell_variant_reset();global.spell_pillars=[];global.spell_fields=[];dev_cheats().god=false;pl.hp=pl.max_hp;global.ft_stage=13;global.ft_frame=0;break;}
+                var sid=SIDS[c div 6],rank=3*((c mod 6) div 2+1),ab=(c mod 2)==0 ? "a" : "b",vf=global.ft_vf;
+                if(vf==0){
+                    ft_clear();global.spell_fields=[];global.spell_pillars=[];spell_variant_reset();
+                    var d=GetSpellData(sid);global.active_spells=[{id:sid,name:d.name,type:"active",level:rank,cooldown:0,cooldown_timer:0}];
+                    spell_variant_set(sid,rank,ab);global.ft_vmark=false;
+                    var cx=pl.x+(sid==104 ? 0 : 170),cy=pl.y;
+                    for(var k=0;k<8;k++){var e=population_spawn_enemy_base(cx+lengthdir_x(30+(k mod 4)*28,k*45),cy+lengthdir_y(30+(k mod 4)*22,k*45));e.max_hp=50000;e.hp=e.max_hp;e.damage=0;}
+                    var tg=combat_nearest(pl,600);cast_spell(global.active_spells[0],instance_exists(tg) ? tg : undefined);
+                }
+                repeat(2)spell_v2_step(.05);
+                // the trace of each change (scripts/spell_variants)
+                var F=global.spell_fields,mk=false,key=spell_variant_defs(sid)[rank div 3-1][ab=="a" ? 0 : 3];
+                var nf=0,sid_f=[];for(var i=0;i<array_length(F);i++)if(F[i].sid==sid){nf++;array_push(sid_f,F[i]);}
+                var hasf=function(_a,_kind,_field){for(var i=0;i<array_length(_a);i++)if(_a[i].kind==_kind && (_field=="" || variable_struct_exists(_a[i],_field)))return true;return false;};
+                switch(key) {
+                    case "ground":mk=hasf(sid_f,"field","");break;
+                    case "twins":mk=instance_number(ObjectFireball)>=2 || vf>0 && global.ft_vmark;break;
+                    case "pierce":with(ObjectFireball)if(variable_instance_exists(id,"pierce") && pierce)mk=true;break;
+                    case "meteor":mk=hasf(sid_f,"meteor","rock");break;
+                    case "core":for(var i=0;i<array_length(sid_f);i++)if(sid_f[i].kind=="meteor" && !variable_struct_exists(sid_f[i],"rock"))mk=true;break;
+                    case "sun":mk=hasf(sid_f,"gravity","sun");break;
+                    case "cell":mk=hasf(sid_f,"cell","");break;
+                    case "ball":mk=hasf(sid_f,"orb","");break;
+                    case "sky":mk=sid==103 ? (variable_global_exists("sky_strikes") && global.sky_strikes>0) : hasf(sid_f,"meteor","points");break;
+                    case "shards":with(ObjectMonster)if(variable_instance_exists(id,"shatter_until"))mk=true;break;
+                    case "shock":with(ObjectMonster)if(knock_vx!=0 || knock_vy!=0)mk=true;break;
+                    case "prison":with(ObjectMonster)if(hit_stun>=2)mk=true;break;
+                    case "perma":mk=hasf(sid_f,"frost","");break;
+                    case "pillars":mk=array_length(global.spell_pillars)>=6;break;
+                    case "ring":mk=hasf(sid_f,"meteor","points");break;
+                    case "rain":mk=hasf(sid_f,"meteor","rain");break;
+                    case "polar":mk=hasf(sid_f,"summon","strongest");break;
+                    case "curse":with(ObjectMonster)if(variable_instance_exists(id,"curse_until") && curse_until>global.round_seconds)mk=true;break;
+                    case "pair":mk=nf>=2;break;
+                    case "repel":with(ObjectMonster)if(hit_stun>=.8)mk=true;break;
+                    case "mark":with(ObjectMonster)if(variable_instance_exists(id,"mark_until") && mark_until>global.round_seconds)mk=true;break;
+                    case "echo":for(var i=0;i<array_length(sid_f);i++)if(sid_f[i].kind=="verdict" && sid_f[i].duration>=2.5)mk=true;break;
+                    case "wander":mk=hasf(sid_f,"verdict","wander");break;
+                    case "doom":mk=nf>=2;break;
+                    case "holy":mk=hasf(sid_f,"holy","");break;
+                    default:mk=true; // changes without an own trace (fork, ladder, net, age, shower, comet, sky of Sternenfall, implode, maw, hole, wrath): their damage counts
+                }
+                if(mk)global.ft_vmark=true;
+                global.ft_vf++;
+                if(global.ft_vf>=45){
+                    var dealt=0;with(ObjectMonster)dealt+=max_hp-hp;
+                    if(!global.ft_vmark || dealt<=0)global.ft_vfail+=string(sid)+" "+key+(dealt<=0 ? " (kein Schaden)" : "")+", ";
+                    global.ft_vc++;global.ft_vf=0;
+                }
             }
             break;
         }

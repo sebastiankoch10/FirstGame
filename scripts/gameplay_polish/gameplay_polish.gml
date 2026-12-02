@@ -21,7 +21,7 @@ function movement_step(_pl,_dt,_moving,_direction,_move_amount,_jump_press,_dodg
     if(_pl.motion_state==player_motion_state.grounded && _pl.dodge_timer<=0 && _pl.mobility_cooldown<=0) {
         if(_dodge_press && _pl.dodge_cooldown<=0) {
             _pl.dodge_direction=_moving ? _direction : _pl.facing_direction;
-            _pl.rush_time=2;_pl.dodge_timer=cfg.dodge_duration;_pl.dodge_elapsed=0;_pl.dodge_cooldown=max(.6,cfg.dodge_cooldown-talent_stat("dodge_cd")-equipment_stat("dodge_cd"));fg_sfx("dodge");
+            _pl.rush_time=2;_pl.dodge_timer=cfg.dodge_duration;_pl.dodge_elapsed=0;_pl.dodge_cooldown=max(.6,cfg.dodge_cooldown-talent_stat("dodge_cd")-equipment_stat("dodge_cd"));fg_sfx("dodge");spell_event_roll(_pl);
         } else if(_jump_press) {
             _pl.jump_direction=_moving ? _direction : _pl.facing_direction;
             _pl.motion_state=player_motion_state.rising;_pl.jump_time=0;_pl.jump_second_used=false;started=true;fg_sfx("jump");
@@ -106,13 +106,15 @@ function ui_modal_draw() {
 
 /// Explicit electrical chain: no projectile multiplier and no repeated target per cast.
 /// _splash (rank 6 on, user order 01.12.2026): every target also strikes the normal enemies around it (60 % damage).
-function cast_chain_lightning(_first,_damage,_targets,_hop_range,_owner,_splash=0) {
-    var visited=[],target=_first,ax=_owner.x,ay=_owner.y-12;
+/// _variants: the choice ranks of Kettenblitz apply (fork: each jump splits once, 75 % damage; ladder: status targets
+/// first and double; scripts/spell_variants). The last position is kept for the ball lightning.
+function cast_chain_lightning(_first,_damage,_targets,_hop_range,_owner,_splash=0,_variants=false) {
+    var visited=[],target=_first,ax=_owner.x,ay=_owner.y-12,fork=_variants && spell_var(103,"fork"),ladder=_variants && spell_var(103,"ladder"),dmg_k=fork ? .75 : 1;
     repeat(_targets) {
         if(!instance_exists(target) || target.hp<=0 || !combat_target_visible(target)) break;
         var bx=target.x,by=target.y-12;
         array_push(visited,target.id);
-        apply_attack_damage(target,_damage,_owner,SPELL.LIGHTNING);target.shock_time=max(target.shock_time,round(GetSpellData(SPELL.LIGHTNING).shock_time*_owner.status_factor));impact_add(target.x,target.y-12,"arcane");
+        apply_attack_damage(target,_damage*dmg_k*((ladder && spell_status_on(target)) ? 2 : 1),_owner,SPELL.LIGHTNING);target.shock_time=max(target.shock_time,round(GetSpellData(SPELL.LIGHTNING).shock_time*_owner.status_factor));impact_add(target.x,target.y-12,"arcane");
         if(_splash>0) {
             var around=spell_targets(bx,by,_splash);
             for(var sp=0;sp<array_length(around);sp++){var s=around[sp];if(s==target || boss_is_actor(s) || (variable_instance_exists(s,"boss_minion") && s.boss_minion))continue;apply_attack_damage(s,_damage*.6,_owner,SPELL.LIGHTNING);}
@@ -125,15 +127,18 @@ function cast_chain_lightning(_first,_damage,_targets,_hop_range,_owner,_splash=
         if(array_length(visited)==1)chain_segment_add(bx-26,by-(band==0 ? 160 : 220),bx,by,band,true);
         chain_segment_add(ax,ay,bx,by,band);
         ax=bx;ay=by;
-        var next_target=noone,best=_hop_range+0.001,types=[ObjectMonster,ObjectBossMonster];
+        var next_target=noone,best=_hop_range*2+0.001,second=noone,best2=best,types=[ObjectMonster,ObjectBossMonster];
         for(var t=0;t<2;t++) for(var i=0;i<instance_number(types[t]);i++) {
             var e=instance_find(types[t],i);
             if(e.hp<=0 || array_contains(visited,e.id) || !combat_target_visible(e)) continue;
-            var dist=point_distance(ax,ay,e.x,e.y-12);
-            if(dist<best) {best=dist;next_target=e;}
+            var dist=point_distance(ax,ay,e.x,e.y-12);if(dist>_hop_range)continue;
+            if(ladder && spell_status_on(e))dist*=.5; // the ladder prefers burning, slowed, frozen and marked enemies
+            if(dist<best) {best2=best;second=next_target;best=dist;next_target=e;} else if(dist<best2){best2=dist;second=e;}
         }
+        if(fork && instance_exists(second) && second.hp>0){apply_attack_damage(second,_damage*dmg_k*.5,_owner,SPELL.LIGHTNING);chain_segment_add(ax,ay,second.x,second.y-12,band);} // the fork
         target=next_target;
     }
+    global.chain_last_x=ax;global.chain_last_y=ay;
     return array_length(visited);
 }
 function chain_visual_step(_dt) {

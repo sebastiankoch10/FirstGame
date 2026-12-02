@@ -27,8 +27,8 @@ enum SPELL {
     // Passive since 28.11. (scripts/passives_v3): healing, shields, control, companions
     RENEWAL=301,BURST_SHIELD=302,LIFE_SHIELD=303,FROST_AURA=304,STAG=305,FAIRY=306
 }
-#macro ACTIVE_SLOTS 3
-#macro PASSIVE_SLOTS 3
+#macro ACTIVE_SLOTS 4 // 3 until 02.12.2026 (user: four active, four passive)
+#macro PASSIVE_SLOTS 4
 /// Pool and slots since 28.11.2026 (user decisions): six active abilities (three slots, cast by key) and six passive
 /// abilities (three slots) are offered. The other 12 active and 18 stat passives stay in code and catalog, switched off.
 /// Legacy mode keeps the former 18 + 18 with six slots each alive for the old automated suites and simulations.
@@ -58,13 +58,13 @@ function apply_attack_damage(_target, _amount, _source, _sid=0) {
         if(element==1)factor+=pl.fire_bonus;if(element==2)factor+=pl.cold_bonus;if(element==3)factor+=pl.storm_bonus;
         if(_target.burn_time>0 || _target.slow_time>0 || _target.shock_time>0){factor*=1+pl.resonance;if(pl.resonance>0){run_stats_cast(SPELL.RESONANCE);fx_resonance_spark(_target);}}
         critical=pl.crit_chance>0 && random(1)<pl.crit_chance;if(critical){factor*=pl.crit_damage;run_stats_get(SPELL.CRIT).hits++;run_stats_cast(SPELL.CRIT);}
-        if(_sid>0 && boss_is_actor(_target))factor*=spell_boss_factor(_sid); // final ranks clear groups, bosses take the earlier damage
+        if(_sid>0 && boss_is_actor(_target))factor*=spell_boss_factor(_sid)*spell_variant_boss_factor(_sid); // final ranks clear groups, bosses take the earlier damage
         // talents of acts 2 and 3: spell damage, Machtfluss (spells while life is high), Hinrichtung (normal enemies at low life)
         if(_sid>0){factor+=talent_stat("spell_pct");if(talent_stat("flow_pct")>0 && pl.hp>=pl.max_hp*.8)factor+=talent_stat("flow_pct");}
         if(talent_stat("execute_pct")>0 && !boss_is_actor(_target) && _target.hp<_target.max_hp*.3)factor*=1+talent_stat("execute_pct");
         if(_sid>0 && spell_awake(_sid)){if(is_struct(d) && d.type==SPELL_TYPE.ACTIVE)factor*=SPELL_AWAKE_DAMAGE;spell_awake_fx(_target.x,_target.y-12);} // power stage (passives: scripts/passives_v3)
     }
-    factor*=elite_guard_factor(_target); // a guarding elite nearby halves the damage (order 02.12.2026)
+    factor*=elite_guard_factor(_target)*spell_mark_factor(_target); // a guarding elite halves, marks and curses raise (order 02.12.2026)
     var actual_damage = round(max(1, _amount*factor));
     actual_damage=elite_shield_take(_target,actual_damage); // the shield trait of an elite takes the first third
     if(dev_cheats().oneshot && !variable_instance_exists(_target,"troom_dummy"))actual_damage=max(actual_damage,ceil(_target.hp)); // test helper of the options tab: every hit kills (not the training dummy)
@@ -147,6 +147,7 @@ function spell_fireball_explode(_projectile,_x,_y) {
     spell_fx_burst(_x,_y,_projectile.explosion_radius*1.12,1,.4,vfx_spell_band(sid));
     // graphics overhaul: white core, radial spark lines, shock ring, smoke, scorch mark; endgame band shifts the scene
     var band=vfx_spell_band(sid);fxp_impact(_x,_y,1,.45+.27*band);if(band>=2){fx_scene_tint(make_color_rgb(255,160,80),.1,.25);fx_aberration(1.2,.12);}
+    spell_fireball_variants(_x,_y,_projectile.explosion_radius,_projectile.damage); // choice ranks (scripts/spell_variants)
 }
 /// A piercing fireball (ranks 7-9, user order 29.11.2026) flies through normal enemies and burns each one it touches
 /// once; it explodes at its end point (the place it was aimed at), at an obstacle or at a boss.

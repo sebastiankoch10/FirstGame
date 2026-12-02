@@ -4,6 +4,11 @@ updated: 2026-12-02
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-02 · Claude · Vier Plätze und Wahlränge der zwölf vorhandenen Fähigkeiten (K30, Teil 1)
+- Neu `scripts/spell_variants`: Daten, Zustand und Wirkung der Wahlränge 3/6/9 (36 aktive, 36 passive Veränderungen), neue Feldarten, gemeinsame Ereignisse (Rolle, Kombo-Abschluss, Partikel, Schaden).
+- Geändert: `spell` (4 + 4 Plätze, Marken, Bossfaktor), `spell_v2`, `cast_spell`, `gameplay_polish` (Kettenblitz), `passives_v3` (Hirsch und Fee als Funktionen, zweiter Hirsch, zweite Fee), `spell_choices_v2`, `spell_ui_v2`, `ObjectController` Step (Wahlfenster), `menu_v3` (Wahlränge im Reiter Zauber), `test_room` (Wahl-Knopf), `elements` (Zähler in zwei Zeilen), `gameplay`, `talents`, `reset_round`, `ObjectMonster` Step.
+- Feature-Suite 1109: Wahlfenster per Klick, vier Plätze, alle 36 aktiven Veränderungen; alte Drei-Platz-Prüfungen zählen vier.
+
 ### 2026-12-02 · Claude · Antworten am Abend: Reaktionen, Fusion, Duo-Karten, festes Element je Zauber (K36, K37)
 - Kanon: Progression & Builds (Tabelle der 15 Reaktionen), Zauber & Passiva, DECISIONS, Roadmap.
 
