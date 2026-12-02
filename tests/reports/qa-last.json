@@ -1,6 +1,6 @@
 {
- "date": "2026-12-02 21:38",
- "commit": "baaa5194",
+ "date": "2026-12-02 22:28",
+ "commit": "bf135d10",
  "tier": 3,
  "dirty": true,
  "results": [
@@ -9,13 +9,6 @@
    "status": "PASS",
    "seconds": 6,
    "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-docs.log"
-  },
-  {
-   "suite": "world",
-   "status": "PASS",
-   "seconds": 296,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-world.log",
-   "checks": 100.0
   }
  ]
 }

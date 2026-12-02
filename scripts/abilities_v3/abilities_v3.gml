@@ -53,7 +53,7 @@ function ab3_cast(_spell,_target,_v) {
 }
 /// Every simulation step (from spell_v2_step).
 function ab3_step(_dt) {
-    var pl=ObjectPlayer,A=global.ab3;A.tick++;
+    var pl=ObjectPlayer,A=global.ab3;A.tick++;combo_step(_dt);
     ab3_whirl_step(pl,A,_dt);ab3_trail_step(pl,A,_dt);ab3_totem_step(pl,A,_dt);ab3_roll_end(pl,A);
     for(var i=array_length(A.motes)-1;i>=0;i--){var m=A.motes[i];m.t+=_dt*2.2;if(m.t>=1)array_delete(A.motes,i,1);}
 }
@@ -291,6 +291,7 @@ function ab3_field_step(_f,_dt) {
             if(_f.age>=_f.next){_f.next=_f.age+.25;var T=spell_targets(_f.x,_f.y-10,_f.radius);for(var i=0;i<array_length(T);i++){spell_v2_hit(T[i],_f.damage,AB3_WHIRL,_f.level);if(!boss_is_actor(T[i])){var a=point_direction(_f.x,_f.y,T[i].x,T[i].y)+90;T[i].x+=lengthdir_x(6,a);T[i].y+=lengthdir_y(6,a);}}}
             break;}
         case "cursering":break;
+        default:combo_field_step(_f,_dt); // discharges (scripts/combo_charges)
     }
 }
 function ab3_field_draw(_f,_k) {
@@ -319,7 +320,7 @@ function ab3_field_draw(_f,_k) {
         case "twister":hzd_tornado(_f.x,_f.y,_f.radius,110,_f.age,0,_k,_f.x*.3,hzd_palette("wind"),hzd_quality(),false);return true;
         case "cursering":draw_set_alpha(.25*_k);draw_set_color(make_color_rgb(150,70,220));draw_ellipse(_f.x-_f.radius,_f.y-_f.radius*.6,_f.x+_f.radius,_f.y+_f.radius*.6,false);vfx_pixel_ring(_f.x,_f.y,_f.radius,make_color_rgb(200,140,255),.6*_k,_f.age*30,4,1);return true;
     }
-    return false;
+    return combo_field_draw(_f,_k); // discharges (scripts/combo_charges)
 }
 /// An ice wall across the end of the frost lance: four pillars for four seconds.
 function ab3_ice_wall(_x,_y,_a) {for(var i=0;i<4;i++){var o=(i-1.5)*26;array_push(global.spell_pillars,{x:_x+lengthdir_x(o,_a+90),y:_y+lengthdir_y(o,_a+90),t:4});}}
@@ -327,7 +328,7 @@ function ab3_ice_wall(_x,_y,_a) {for(var i=0;i<4;i++){var o=(i-1.5)*26;array_pus
 function ab3_draw() {
     if(!instance_exists(ObjectPlayer))return;
     var A=global.ab3,pl=ObjectPlayer;
-    ab3_trail_draw(A);ab3_totem_draw(A);ab3_whirl_draw(pl,A);
+    ab3_trail_draw(A);ab3_totem_draw(A);ab3_whirl_draw(pl,A);combo_glow_draw();
     for(var i=0;i<array_length(A.motes);i++){var m=A.motes[i],mx=lerp(m.x,pl.x,m.t),my=lerp(m.y,pl.y-20,m.t)-sin(m.t*pi)*30;draw_set_alpha(.8);draw_set_color(make_color_rgb(170,110,240));draw_circle(mx,my,2,false);}
     draw_set_alpha(1);draw_set_color(c_white);
 }
@@ -529,10 +530,3 @@ function ab3_pv_draw(_pl) {
     draw_set_alpha(1);draw_set_color(c_white);
 }
 
-// ---------------- Combo charges of the auto hits (state of the run) ----------------
-/// User order 02.12.2026: the big nodes "Ladung" (a charge per combo finish, three discharge) and "Kombo 7-9 und
-/// Makellos" (charges at hit 9 while untouched). This is the state; the nodes, the discharges and the HUD build on it.
-global.combo={charge:0,flawless:0};
-function combo_reset() {global.combo={charge:0,flawless:0};}
-function combo_charge_add(_pl,_n) {global.combo.charge=min(3,global.combo.charge+_n);}
-function combo_flawless(_pl) {return global.combo.flawless;}

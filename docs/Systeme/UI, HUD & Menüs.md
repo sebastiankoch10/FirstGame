@@ -32,6 +32,7 @@ Hauptmenü, Charakter- und Levelauswahl, Pause, Level-up-Wahl, HUD, Charakterbil
 
 - Einstellungen seit 26.11. mit „Lichtblitze“ (Index 6). „Zurueck“ liegt jetzt auf 7, im Pausenmenü auf 7 bzw. 8.
 
+- **Seit 02.12.:** vier aktive und vier passive Plätze; die Auto-Hit-Leiste hat mit dem vierten großen Knoten neun Segmente, rechts daneben drei blaue Rauten für die Ladungen und darüber drei goldene für Makellos (rot blinkend, wenn ein Treffer sie löscht), Einblendung mit dem Namen jeder Entladung; die Figur leuchtet, wenn eine Entladung nah ist. Elementzähler brechen neben den Plätzen in eine zweite Zeile um.
 - **HUD seit 29.11.:** die drei passiven Plätze in einer Reihe über den drei aktiven, 44 px, mittig über der Erfahrungsleiste (`hud_layout`: `passive_y`, `y0`); darüber die Anzeige der Auto-Hit-Folge (`hud_combo_draw`: ein Punkt je freiem Hit, Gold in der Schleife 4-5-6, rotes Blinken nach einem Abbruch).
 - **Level-up- und Truhenwahl seit 29.11. im Menüstil** (`spell_choices_draw`, `spell_choice_detail_draw` in `scripts/spell_ui_v2`): Karten in Elfenbein im dunkelblauen Rahmen, gewählte Karte blau mit Goldrand, rechts die Details der gewählten Fähigkeit. Geometrie unverändert (`spell_ui_layout`).
 - **Charakterauswahl:** vier Klassen (Samurai seit 29.11.); die Levelauswahl zeigt nur noch den Wald.

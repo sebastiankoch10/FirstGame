@@ -423,6 +423,7 @@ function spell_event_combo(_pl) {
     if(spell_legacy())return;
     if(spell_var(303,"combo")){var st=pv3_state(_pl);if(st.life.cur<st.life.max){st.life.cur=st.life.max;st.flash=.3;spell_fx_burst(_pl.x,_pl.y-10,26,6,.25,0);}}
     ab3_on_combo(_pl);ab3_breath_combo(_pl); // Klingenwirbel, Kriegeratem
+    combo_on_finish(_pl); // charges and flawless charges (scripts/combo_charges)
 }
 /// Choice ranks of the passives that run over time (end of pv3_step).
 function spell_variant_pv3_step(_pl,_st,_dt) {

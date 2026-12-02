@@ -45,18 +45,21 @@ function hud_layout() {
 function hud_combo_draw(_ui) {
     if(spell_legacy() || !instance_exists(ObjectPlayer))return;
     var pl=ObjectPlayer,n=weapon_hits_unlocked();if(n<=1)return;
-    var k=variable_instance_exists(pl,"weapon_seq") ? pl.weapon_seq : 0,flow=n>=6 && k>=4,gap=4,sw=(_ui.combo_x1-_ui.combo_x0-5*gap)/6,yy=_ui.combo_y,hh=_ui.combo_h;
+    var segs=n>=9 ? 9 : 6; // nine with the fourth large node (02.12.2026)
+    var k=variable_instance_exists(pl,"weapon_seq") ? pl.weapon_seq : 0,flow=n>=6 && k>=4,gap=4,sw=(_ui.combo_x1-_ui.combo_x0-(segs-1)*gap)/segs,yy=_ui.combo_y,hh=_ui.combo_h;
     var broken=variable_instance_exists(pl,"weapon_seq_broken") && global.round_seconds-pl.weapon_seq_broken<.8;
-    for(var i=1;i<=6;i++) {
+    for(var i=1;i<=segs;i++) {
         var x0=round(_ui.combo_x0+(i-1)*(sw+gap)),x1=round(x0+sw),cur=i==k,lift=cur ? 2 : 0;
         draw_set_alpha(.7);draw_set_color(make_color_rgb(8,12,20));draw_rectangle(x0-1,yy-1-lift,x1+1,yy+hh+1,false);draw_set_alpha(1);
         if(i>n){draw_set_color(make_color_rgb(54,60,72));draw_rectangle(x0,yy,x1,yy+hh,true);continue;}
         var col=cur ? (flow ? make_color_rgb(255,214,120) : c_white) : (i<k ? make_color_rgb(150,160,176) : make_color_rgb(70,80,98));
         if(i>=4 && !cur)col=merge_color(col,make_color_rgb(190,150,80),.35); // 4-6: the second large node
+        if(i>=7 && !cur)col=merge_color(col,make_color_rgb(255,214,120),.35); // 7-9: the fourth
         if(broken)col=merge_color(col,make_color_rgb(230,70,70),.7);
         draw_set_color(col);draw_rectangle(x0,yy-lift,x1,yy+hh,false);
         if(cur){draw_set_color(merge_color(col,c_white,.6));draw_rectangle(x0,yy-lift,x1,yy-lift,false);}
     }
+    combo_hud_draw(_ui); // charges and flawless charges (scripts/combo_charges)
     draw_set_color(c_white);
 }
 /// Corner block of the HUD (draft G of Codex, chosen by the user 29.11.2026): the minimap sits square in the very

@@ -118,12 +118,12 @@ function talent_definitions_more() {
         array_push(out,
             {id:p+"_edge2",tree:k.tree,area:"fight",name:k.edge,icon:"icon_v2_116",max:3,req:[[p+"_core",1]],fx:dmg1,desc:"Auto-Hits der Klasse +{"+k.dmg+"}% Schaden."},
             {id:p=="r" ? "r_weak" : p+"_crit",tree:k.tree,area:"fight",name:"Schwachstelle",icon:"icon_v2_207",max:3,req:[[p+"_edge2",1]],fx:{crit:.02},desc:"+{crit}% kritische Trefferchance."}, // Waldlaeufer: r_crit is his "Praezision", so an own id (01.12.2026; before, this node could never be learned)
-            {id:p+"_form2",tree:k.tree,area:"fight",big:true,no_element:true,name:"Auto-Hit-Stufe III",label:"Stufe III",icon:"icon_v2_109",max:2,req:[[p+"_flow",1],[p+"_edge2",2]],fx:{hit_pct:.10},cost:0,hits:[1,2,3],
-                desc:"Grosser Knoten, Platzhalter fuer Akt 2: alle Auto-Hits +{hit_pct}% Schaden. Die endgueltige Stufe mit neuen Hieben folgt."},
+                        {id:p+"_form2",tree:k.tree,area:"fight",big:true,name:"Ladung",label:"Ladung",icon:"icon_v2_109",max:2,req:[[p+"_flow",1],[p+"_edge2",2]],fx:{combo_charge:1},cost:500,hits:[],
+                desc:"Grosser Knoten (02.12.2026). Jeder Kombo-Abschluss gibt eine Ladung; drei entladen sich von selbst. Ein Treffer setzt nur die Kombo zurueck, die Ladungen bleiben. Rang 2: Entladung +50%. Das Element veraendert die Entladung."},
             {id:p+"_far",tree:k.tree,area:"fight",name:k.far_name,icon:"icon_v2_209",max:3,req:[[p+"_form2",1]],fx:far,desc:k.far_text},
             {id:p+"_fast",tree:k.tree,area:"fight",name:"Schlagfolge",icon:"icon_v2_204",max:3,req:[[p+"_form2",1]],fx:{haste:.03},desc:"+{haste}% Angriffstempo der Startwaffe."},
-            {id:p+"_form3",tree:k.tree,area:"fight",big:true,no_element:true,name:"Auto-Hit-Stufe IV",label:"Stufe IV",icon:"icon_v2_113",max:2,req:[[p+"_form2",2],[p+"_fast",2]],fx:{hit_pct:.12},cost:0,hits:[4,5,6],
-                desc:"Grosser Knoten, Platzhalter fuer Akt 3: alle Auto-Hits +{hit_pct}% Schaden. Die endgueltige Stufe mit neuen Hieben folgt."},
+                        {id:p+"_form3",tree:k.tree,area:"fight",big:true,name:"Kombo 7-9 und Makellos",label:"Hit 7-9",icon:"icon_v2_113",max:2,req:[[p+"_form2",2],[p+"_fast",2]],fx:{weapon_nine:1},cost:500,hits:[7,8,9],
+                desc:"Grosser Knoten (02.12.2026). Auto-Hits 7 bis 9, danach Schleife 7-8-9. Jeder Hit 9 ohne Treffer gibt eine Makellos-Ladung, drei entladen sich gross. Jeder Treffer loescht sie, auch einer auf den Schild. Rang 2: Entladung +50%. Das Element bestimmt die Form der Entladung."},
             {id:p+"_master",tree:k.tree,area:"fight",name:"Meisterschaft",icon:"icon_v2_116",max:3,req:[[p+"_form3",1]],fx:dmg2,desc:"Auto-Hits der Klasse +{"+k.dmg+"}% Schaden."},
             {id:p+"_guard",tree:k.tree,area:"survive",name:"Kampfhaerte",icon:"icon_v2_205",max:3,req:[],fx:{max_hp:8},desc:"+{max_hp} maximales Leben."},
             {id:p+"_step",tree:k.tree,area:"move",name:"Kampfschritt",icon:"icon_v2_203",max:3,req:[],fx:{move_pct:.02},desc:"+{move_pct}% Bewegungstempo."});
@@ -135,14 +135,14 @@ function talent_definitions_more() {
 /// and 3 (one per rank), the second one hits 4 to 6. The legacy mode of the old suites keeps the old sequences.
 function weapon_hits_unlocked() {
     if(spell_legacy())return 4;
-    if(talent_stat("weapon_flow")>0)return 6;
+    if(talent_stat("weapon_flow")>0)return talent_stat("weapon_nine")>0 ? 9 : 6; // hits 7-9: fourth large node (02.12.2026)
     return clamp(1+round(talent_stat("weapon_hit")),1,3);
 }
 /// Next position of the auto-hit sequence (1-6). Without the second large node the unlocked hits repeat. With it the
 /// sequence runs 1-6 once and then repeats 4-5-6 for as long as the player takes no damage (weapon_seq_break).
 function weapon_seq_advance(_pl) {
     var n=weapon_hits_unlocked(),p=variable_instance_exists(_pl,"weapon_seq") ? _pl.weapon_seq : 0;
-    p++;if(p>n)p=n>=6 ? 4 : 1;
+    p++;if(p>n)p=n>=9 ? 7 : (n>=6 ? 4 : 1); // loops 4-5-6 or 7-8-9
     _pl.weapon_seq=p;
     if(p==n)spell_event_combo(_pl); // the combo finish: Kombo-Schild and the abilities that listen to it
     return p;
@@ -179,7 +179,9 @@ function talent_big_find(_id) {var d=talent_big_definitions();for(var i=0;i<arra
 /// Large node of the current class that owns auto hit _k ("" if none): hits 1-3 the first node, 4-6 the second.
 function talent_big_for_hit(_k) {
     var cls=talent_class_key(),d=talent_big_definitions();
-    for(var i=0;i<array_length(d);i++)if(d[i].tree==cls && ((_k>=4)==(d[i].hits[0]>=4)))return d[i].id;
+    // the node that owns hit _k (1-3 first, 4-6 second, 7-9 fourth since 02.12.2026); nodes without hits own none
+    for(var i=0;i<array_length(d);i++)if(d[i].tree==cls && array_length(d[i].hits)>0 && array_contains(d[i].hits,clamp(_k,1,9)) )return d[i].id;
+    for(var i=0;i<array_length(d);i++)if(d[i].tree==cls && array_length(d[i].hits)>0 && ((_k>=4)==(d[i].hits[0]>=4)) && d[i].hits[0]<7)return d[i].id;
     return "";
 }
 /// The first large node of the current class ("" if it has none).

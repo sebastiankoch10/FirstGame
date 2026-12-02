@@ -8,8 +8,9 @@ function master_sword_start(_target) {
     // Auto-hit sequence (large talent nodes): a chain plays hits 1-3, with the second large node the next chains play
     // 4-6 for as long as the player takes no damage (weapon_seq_break). Legacy mode: always the three old hits.
     var hits=weapon_hits_unlocked();
-    sword_chain_base=(!spell_legacy() && hits>=6 && variable_instance_exists(id,"weapon_seq") && weapon_seq>=3) ? 3 : 0;
-    sword_chain_limit=spell_legacy() ? 3 : (sword_chain_base==3 ? 3 : min(3,hits));
+    var seq=variable_instance_exists(id,"weapon_seq") ? weapon_seq : 0;
+    sword_chain_base=spell_legacy() ? 0 : ((hits>=9 && seq>=6) ? 6 : ((hits>=6 && seq>=3) ? 3 : 0)); // 1-3, 4-6, then 7-9 (02.12.2026)
+    sword_chain_limit=spell_legacy() ? 3 : (sword_chain_base>=3 ? 3 : min(3,hits));
     weapon_seq_abort=false;
     master_sword_step();
 }
@@ -34,7 +35,7 @@ function master_sword_step() {
         } else {
             var hit=instance_create_layer(x,y,"Instances",ObjectSwordHitbox);
             var k=sword_chain_base+stage; // auto hit 1-6
-            if(!spell_legacy() && !weapon_seq_abort)weapon_seq=k;
+            if(!spell_legacy() && !weapon_seq_abort){weapon_seq=k;if(k==weapon_hits_unlocked())spell_event_combo(id);} // the combo finish of the melee classes
             hit.owner=id;hit.direction=sword_combo_direction;hit.combo_stage=stage;
             hit.damage=max(1,floor(round(weapon.damage+player_power*weapon.power_scale)*ev.mult+.5));
             hit.hit_radius=ev.radius*spell_area;hit.hit_half_angle=ev.span;
@@ -71,11 +72,17 @@ function master_hit_shape(_k,_samurai,_radius,_span) {
         if(_k==4){s.span=78;s.radius*=1.1;s.mult=1.5;}
         if(_k==5){s.radius*=1.5;s.span=13;s.mult=1.5;}
         if(_k==6){s.span=150;s.radius*=1.2;s.mult=1.4;s.wave=120;s.wave_mult=.7;s.light=250;}
+        if(_k==7){s.span=12;s.radius*=1.9;s.mult=2;}                               // Iai: a line to far away
+        if(_k==8){s.span=90;s.radius*=1.15;s.mult=1.9;s.light=220;}                // Kreuzschnitt
+        if(_k==9){s.span=160;s.radius*=1.3;s.mult=2.2;s.wave=150;s.wave_mult=.9;s.light=300;} // Mondsichel
         s.baked=s.span<100; // her frames carry the stroke; the engine draws only the wide ones
     } else { // sword: whirl, wave, storm finale
         if(_k==4){s.span=180;s.radius*=1.08;s.mult=1.5;s.light=220;}
         if(_k==5){s.mult=1.3;s.wave=95;s.wave_mult=.6;}
         if(_k==6){s.span=180;s.radius*=1.25;s.mult=1.4;s.wave=135;s.wave_mult=.8;s.light=260;}
+        if(_k==7){s.span=120;s.mult=1.7;s.wave=110;s.wave_mult=.7;}               // Doppelwelle
+        if(_k==8){s.span=90;s.radius*=1.3;s.mult=2;s.light=230;}                   // Kreuzhieb
+        if(_k==9){s.span=40;s.radius*=1.8;s.mult=2.6;s.wave=160;s.wave_mult=1;s.light=300;} // Himmelsspalter
     }
     return s;
 }
@@ -88,11 +95,11 @@ function master_hit_shape(_k,_samurai,_radius,_span) {
 /// at the bow (one streak per arrow), 6 arrows shot into the sky. First version of the agent until the user's designs.
 /// Returns the effect struct (game: global.class_effects, talent preview: its own list) or undefined.
 function auto_hit_flourish_fx(_cls,_k,_x,_y,_dir,_radius,_span) {
-    var k=clamp(_k,1,6),kind="";
-    if(_cls=="Samurai")kind=["","hit_lance","hit_fan","hit_cross","hit_pierce","hit_storm"][k-1];
-    else if(_cls=="Sword")kind=["","","","hit_whirl","hit_wave","hit_crown"][k-1];
-    else if(_cls=="Mage")kind=["","","","","hit_glyph",""][k-1];
-    else kind=["","hit_bowfan","hit_bowfan","","hit_bowfan","hit_skyburst"][k-1];
+    var k=clamp(_k,1,9),kind=""; // hits 7-9 since 02.12.2026 reuse the looks until Codex draws their own
+    if(_cls=="Samurai")kind=["","hit_lance","hit_fan","hit_cross","hit_pierce","hit_storm","hit_pierce","hit_cross","hit_storm"][k-1];
+    else if(_cls=="Sword")kind=["","","","hit_whirl","hit_wave","hit_crown","hit_wave","hit_whirl","hit_crown"][k-1];
+    else if(_cls=="Mage")kind=["","","","","hit_glyph","","","hit_glyph",""][k-1];
+    else kind=["","hit_bowfan","hit_bowfan","","hit_bowfan","hit_skyburst","hit_bowfan","hit_bowfan","hit_skyburst"][k-1];
     if(kind=="")return undefined;
     var dur=kind=="hit_pierce" ? .36 : (kind=="hit_cross" ? .34 : ((kind=="hit_storm" || kind=="hit_crown") ? .45 : .26));
     return {kind:kind,x:_x,y:_y,sx:0,sy:0,damage:0,radius:_radius,duration:dur,age:0,ticks:0,angle:_dir,span:_span,k:k};

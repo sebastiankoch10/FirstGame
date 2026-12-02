@@ -4,6 +4,11 @@ updated: 2026-12-02
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-02 · Claude · Kombo-Ladungen, Makellos und Hits 7–9 (K31)
+- Neu `scripts/combo_charges`: Ladung (drei Kombo-Abschlüsse entladen sich), Makellos (drei Hits 9 ohne Treffer), 32 Entladungen (vier Klassen, ohne Element, Feuer, Eis, Blitz), Anzeige an der Auto-Hit-Leiste, Leuchten der Figur.
+- Geändert: `talents` (Knoten Ladung und Kombo 7–9 statt Stufe III/IV, Hits bis 9), `master_combat` (Hits 7–9, Kombo-Abschluss auch im Nahkampf), `class_weapons` (Hits 7–9 der Fernkampfklassen), `hud`, `gameplay`, `spell`, `spell_variants`, `abilities_v3`, `spell_v2`.
+- Feature-Suite 1117.
+
 ### 2026-12-02 · Claude · Zwölf neue Fähigkeiten mit Wahlrängen (K30, Teil 2)
 - Neu `scripts/abilities_v3`: Klingenwirbel, Bebenschritt, Seelenernte, Glutspur, Frostlanze, Sturmtotem; Geisterschritt, Dornenwall, Kriegeratem, Bollwerk, Moosgolem, Notwehr; Zustand der Kombo-Ladungen.
 - Geändert: Katalog (`build_spell_v2_catalog.py`, 12 + 12), `get_spell_data` (Tabelle statt fester Abstände), `spell_variants` (Daten der neuen Wahlränge), `cast_spell`, `spell_autocast`, `spell_v2`, `passives_v3`, `spell`, `gameplay`, `boss_combat`, `talents`, `reset_round`, `ObjectMonster` Step.

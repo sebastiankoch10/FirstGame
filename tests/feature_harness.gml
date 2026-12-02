@@ -266,7 +266,7 @@ function ft_controller_tick() {
                 var bigs=0,mids=0,points=0,sizes_ok=true,apart=true;
                 for(var k=0;k<array_length(nodes);k++) {
                     var nk=nodes[k];points+=nk.d.max;
-                    if(nk.big){bigs++;if(nk.r<16 || !(variable_struct_exists(nk.d.fx,"weapon_hit") || variable_struct_exists(nk.d.fx,"weapon_flow") || variable_struct_exists(nk.d.fx,"hit_pct")))sizes_ok=false;}
+                    if(nk.big){bigs++;if(nk.r<16 || !(variable_struct_exists(nk.d.fx,"weapon_hit") || variable_struct_exists(nk.d.fx,"weapon_flow") || variable_struct_exists(nk.d.fx,"combo_charge") || variable_struct_exists(nk.d.fx,"weapon_nine")))sizes_ok=false;} // Ladung and Kombo 7-9 since 02.12.2026
                     else if(nk.mid){mids++;if(nk.r<=9 || nk.r>=16 || nk.d.max!=1)sizes_ok=false;}
                     else if(nk.r>10 || variable_struct_exists(nk.d.fx,"weapon_hit"))sizes_ok=false;
                     for(var j=0;j<k;j++)if(point_distance(nk.x,nk.y,nodes[j].x,nodes[j].y)<nk.r+nodes[j].r+2)apart=false;
@@ -441,7 +441,7 @@ function ft_controller_tick() {
                 ft_check(pl.hp<hp8 && pl.weapon_seq==0,"a real hit on the player resets the sequence ("+string(hp8-pl.hp)+")");
                 pl.hp=pl.max_hp;
                 global.spell_legacy_mode=true;ft_check(weapon_hits_unlocked()==4,"legacy mode of the old suites keeps its sequences");global.spell_legacy_mode=false;
-                var mvs=weapon_moves(cls);ft_check(array_length(mvs)==6 && mvs[5].name!="","the class has six named auto hits");
+                var mvs=weapon_moves(cls);ft_check(array_length(mvs)==9 && mvs[8].name!="","the class has nine named auto hits (02.12.2026)");
                 if(cls=="Sword" || cls=="Samurai") {
                     var d=ft_spawn_dummy(pl.x+60,pl.y);pl.weapon_seq=0;
                     with(pl){sword_combo_active=false;weapon_cooldown=0;master_sword_start(d);repeat(80){sword_combo_clock+=1;if(sword_combo_active)master_sword_step();}}
@@ -934,7 +934,7 @@ function ft_controller_tick() {
             // talent window and test presets (user order 01.12.2026)
             var tk_r=json_stringify(global.talent_ranks),tk_rm=json_stringify(global.talent_ranks_meta),tk_p=global.talent_points,tk_pm=global.talent_points_meta,tk_s=global.talent_spent,tk_sm=global.talent_spent_meta;
             talent_test_preset(1);var tk_a1=global.talent_spent,tk_core=talent_rank(talent_core_id())>=talent_find(talent_core_id()).max;
-            talent_test_preset(4);var tk_sp4=global.talent_spent,tk_all=global.talent_spent==talent_tree_total() && weapon_hits_unlocked()==6;
+            talent_test_preset(4);var tk_sp4=global.talent_spent,tk_all=global.talent_spent==talent_tree_total() && weapon_hits_unlocked()==9;
             var tk_tot=talent_stat_totals(),tk_hd=talent_hit_detail(5);
             ft_check(tk_a1==talent_act_points()[0] && tk_core && tk_all && array_length(tk_tot)>=5 && array_length(tk_hd.lines)>=3,"talent presets spend the points of act 1 ("+string(tk_a1)+", first large node complete "+string(tk_core)+") or every node ("+string(tk_sp4)+" of "+string(talent_tree_total())+", hits "+string(weapon_hits_unlocked())+", left "+string(global.talent_points)+"); the value column lists "+string(array_length(tk_tot))+" values; the details of auto hit 5 name damage and conditions");
             // talent tree editor (Codex handover 01.12.2026): layout only, the live tree and the talents stay as they are
@@ -1181,7 +1181,7 @@ function ft_controller_tick() {
                 var c=global.ft_nc;
                 if(c>=72){ft_check(global.ft_nfail=="","new abilities: all 72 changes work with their trigger and leave their trace"+(global.ft_nfail=="" ? "" : " (missing: "+global.ft_nfail+")"));
                     ft_clear();global.active_spells=[];global.passive_spells=[];spell_variant_reset();ab3_reset();global.spell_fields=[];global.spell_pillars=[];pl.x=global.ft_nx;pl.y=global.ft_ny;pl.hp=pl.max_hp;dev_cheats().god=false;
-                    global.ft_stage=13;global.ft_frame=0;break;}
+                    global.ft_stage=18;global.ft_frame=0;break;}
                 var sid=SIDS[c div 6],rank=3*((c mod 6) div 2+1),ab=(c mod 2)==0 ? "a" : "b",vf=global.ft_nf,act=sid<300;
                 var key=spell_variant_defs(sid)[rank div 3-1][ab=="a" ? 0 : 3];
                 if(vf==0){
@@ -1228,6 +1228,46 @@ function ft_controller_tick() {
                     if(!global.ft_nmark || (need_dmg && dealt<=0 && !array_contains([308,310],sid)))global.ft_nfail+=string(sid)+" "+key+(dealt<=0 ? " (kein Schaden)" : "")+", ";
                     global.ft_nc++;global.ft_nf=0;
                 }
+            }
+            break;
+        }
+        case 18: { // combo charges (scripts/combo_charges): nodes, hits 7-9, charges, flawless, every discharge of every class and element
+            var f=global.ft_frame;
+            if(f==1){
+                global.ft_cc_keep=json_stringify(global.talent_ranks);ft_clear();global.active_spells=[];global.passive_spells=[];combo_reset();dev_cheats().god=false;pl.hp=pl.max_hp;pl.dodge_timer=0;pl.guard_time=0;
+                var bd=talent_big_definitions(),f2=undefined,f3=undefined;for(var i=0;i<array_length(bd);i++){if(bd[i].id=="s_form2")f2=bd[i];if(bd[i].id=="s_form3")f3=bd[i];}
+                ft_check(is_struct(f2) && is_struct(f3) && f2.name=="Ladung" && array_length(f3.hits)==3 && f3.hits[0]==7 && !variable_struct_exists(f2,"no_element"),"the third and fourth large nodes are Ladung and Kombo 7-9 und Makellos and take an element");
+                global.talent_ranks[$ "s_core"]=2;global.talent_ranks[$ "s_flow"]=1;global.talent_ranks[$ "s_form2"]=2;global.talent_ranks[$ "s_form3"]=2;talent_rebuild_cache();apply_passives(pl);
+                ft_check(weapon_hits_unlocked()==9 && talent_big_for_hit(8)=="s_form3" && talent_big_for_hit(5)=="s_flow" && talent_big_for_hit(1)=="s_core","with the fourth node the auto hits run to 9; hits 7-9 belong to it");
+                pl.weapon_seq=9;var nx=weapon_seq_advance(pl);pl.weapon_seq=6;var n6=weapon_seq_advance(pl);
+                ft_check(nx==7 && n6==7,"after hit 9 the sequence loops 7-8-9, after 6 it goes on to 7");
+                // charges: two finishes, a hit keeps them, the third discharges
+                combo_reset();pl.weapon_seq=6;spell_event_combo(pl);spell_event_combo(pl);var c2=global.combo.charge;
+                player_receive_damage(pl,1);var c2h=global.combo.charge;pl.hp=pl.max_hp;
+                global.spell_fields=[];spell_event_combo(pl);var storm=false;for(var i=0;i<array_length(global.spell_fields);i++)if(global.spell_fields[i].kind=="cx_storm")storm=true;
+                ft_check(c2==2 && c2h==2 && global.combo.charge==0 && storm,"every combo finish gives a charge, a hit keeps them, three discharge (Kettensturm)");
+                // flawless: two hits 9, a hit clears them; three in a row discharge big
+                combo_reset();pl.weapon_seq=9;spell_event_combo(pl);spell_event_combo(pl);var fl2=global.combo.flawless;player_receive_damage(pl,1);pl.hp=pl.max_hp;
+                var fl0=global.combo.flawless,lost=global.combo.lost>0;global.spell_fields=[];pl.weapon_seq=9; // the hit broke the sequence
+                spell_event_combo(pl);spell_event_combo(pl);spell_event_combo(pl);var titan=false;for(var i=0;i<array_length(global.spell_fields);i++)if(global.spell_fields[i].kind=="cx_titan")titan=true;
+                ft_check(fl2==2 && fl0==0 && lost && titan,"each hit 9 without a hit gives a flawless charge, a hit clears them, three discharge big (Titanenball)");
+                combo_reset();global.combo.charge=2;global.combo.flawless=1;global.ft_shot="hud-combo-charges";
+                global.ft_cc=0;global.ft_ccf=0;global.ft_ccfail="";global.ft_ccx=pl.x;global.ft_ccy=pl.y;
+            }
+            if(f>=4) {
+                var c=global.ft_cc,CLS=["Sword","Mage","Ranger","Samurai"];
+                if(c>=32){ft_check(global.ft_ccfail=="","all 32 discharges (four classes, plain and three elements, charge and flawless) hit"+(global.ft_ccfail=="" ? "" : " (missing: "+global.ft_ccfail+")"));
+                    ft_clear();global.spell_fields=[];combo_reset();global.talent_ranks=json_parse(global.ft_cc_keep);talent_rebuild_cache();apply_passives(pl);pl.x=global.ft_ccx;pl.y=global.ft_ccy;pl.hp=pl.max_hp;
+                    global.ft_stage=13;global.ft_frame=0;break;}
+                var cls=CLS[c div 8],el=((c mod 8) div 2)-1,fl=(c mod 2)==1,vf=global.ft_ccf;
+                if(vf==0){ft_clear();global.spell_fields=[];combo_reset();pl.x=global.ft_ccx;pl.y=global.ft_ccy;pl.hp=pl.max_hp;dev_cheats().god=true;
+                    for(var k=0;k<8;k++){var e=population_spawn_enemy_base(pl.x+60+(k mod 4)*30,pl.y-30+(k div 4)*60);e.max_hp=50000;e.hp=e.max_hp;e.damage=0;}
+                    combo_discharge(pl,fl,cls,el);global.ft_ccth=global.combo.thunder>0;}
+                repeat(2)spell_v2_step(.05);
+                global.ft_ccf++;
+                if(global.ft_ccf>=50){var dealt=0;with(ObjectMonster)dealt+=max_hp-hp;
+                    if(dealt<=0 && !(cls=="Sword" && fl && el==2 && global.ft_ccth))global.ft_ccfail+=cls+(fl ? " makellos " : " ladung ")+string(el)+", ";
+                    global.ft_cc++;global.ft_ccf=0;dev_cheats().god=false;}
             }
             break;
         }

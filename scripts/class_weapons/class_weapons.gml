@@ -45,13 +45,17 @@ function class_weapon_auto_step() {
 function weapon_moves(_class) {
     static moves={
         Sword:[{name:"Hieb",text:"Ein schneller Schwerthieb."},{name:"Rueckhieb",text:"Die Klinge kommt zurueck."},{name:"Schwerer Hieb",text:"Ein breiter, schwerer Hieb beendet die Folge."},
-               {name:"Rundumhieb",text:"360 Grad um dich herum."},{name:"Wellenhieb",text:"Der Hieb loest eine Druckwelle aus."},{name:"Sturmfinale",text:"Grosser Rundumhieb mit weiter Druckwelle."}],
+               {name:"Rundumhieb",text:"360 Grad um dich herum."},{name:"Wellenhieb",text:"Der Hieb loest eine Druckwelle aus."},{name:"Sturmfinale",text:"Grosser Rundumhieb mit weiter Druckwelle."},
+               {name:"Doppelwelle",text:"Ein breiter Hieb mit Welle."},{name:"Kreuzhieb",text:"Zwei schwere Hiebe als X."},{name:"Himmelsspalter",text:"Ein Schlag reisst den Boden weit auf."}],
         Mage:[{name:"Sternenbolzen",text:"Ein Geschoss auf das naechste Ziel."},{name:"Sternensichel",text:"Eine Sichel schneidet durch alle Gegner vor dir."},{name:"Glyphenkreis",text:"Ein Kreis entlaedt sich unter dem Ziel."},
-              {name:"Sternenorb",text:"Ein Stern stuerzt auf das Ziel."},{name:"Sternenfaecher",text:"Drei Bolzen im Faecher."},{name:"Supernova",text:"Der Stern zieht Gegner an und explodiert zweimal."}],
+              {name:"Sternenorb",text:"Ein Stern stuerzt auf das Ziel."},{name:"Sternenfaecher",text:"Drei Bolzen im Faecher."},{name:"Supernova",text:"Der Stern zieht Gegner an und explodiert zweimal."},
+              {name:"Sternenlanze",text:"Eine Lichtsichel schneidet weit nach vorn."},{name:"Doppelnova",text:"Zwei Novae nacheinander."},{name:"Kometenfall",text:"Ein grosser Stern stuerzt auf das Ziel."}],
         Samurai:[{name:"Schnitt",text:"Ein langer Schnitt mit dem Nodachi."},{name:"Stich",text:"Ein gerader, weiter Stich nach vorn."},{name:"Faecher",text:"Ein breiter Faecher aus Schnitten."},
-                 {name:"Doppelschnitt",text:"Ein weiter, schwerer Schnitt."},{name:"Durchstoss",text:"Ein sehr langer Stich durch die Reihe."},{name:"Faechersturm",text:"Fast rundum, mit Druckwelle."}],
+                 {name:"Doppelschnitt",text:"Ein weiter, schwerer Schnitt."},{name:"Durchstoss",text:"Ein sehr langer Stich durch die Reihe."},{name:"Faechersturm",text:"Fast rundum, mit Druckwelle."},
+                 {name:"Iai",text:"Ein Schnitt aus der Scheide bis weit nach vorn."},{name:"Kreuzschnitt",text:"Zwei Schnitte als X."},{name:"Mondsichel",text:"Eine Halbmondwelle rollt vorwaerts."}],
         Ranger:[{name:"Pfeil",text:"Ein schneller Pfeil."},{name:"Dreierschuss",text:"Drei Pfeile im engen Faecher."},{name:"Fuenferfaecher",text:"Fuenf Pfeile im Faecher."},
-                {name:"Pfeilhagel",text:"Pfeile regnen auf das Ziel."},{name:"Siebenerfaecher",text:"Sieben Pfeile im weiten Faecher."},{name:"Sturmhagel",text:"Ein grosser Hagel mit mehr Wellen."}]
+                {name:"Pfeilhagel",text:"Pfeile regnen auf das Ziel."},{name:"Siebenerfaecher",text:"Sieben Pfeile im weiten Faecher."},{name:"Sturmhagel",text:"Ein grosser Hagel mit mehr Wellen."},
+                {name:"Durchschuss",text:"Drei schwere Pfeile eng beieinander."},{name:"Neunerfaecher",text:"Neun Pfeile im Halbkreis."},{name:"Sternenpfeil",text:"Ein Pfeil zerbirst oben, Splitter regnen."}]
     };
     return variable_struct_exists(moves,_class) ? moves[$ _class] : moves.Sword;
 }
@@ -60,21 +64,23 @@ function weapon_moves(_class) {
 function weapon_move_numbers(_class) {
     static t={
         Mage:[{mult:1,count:1,radius:0,waves:0},{mult:1.4,count:1,radius:155,waves:0},{mult:1.8,count:1,radius:130,waves:0},
-              {mult:3.5,count:1,radius:170,waves:0},{mult:.9,count:3,radius:0,waves:0},{mult:3.5,count:1,radius:190,waves:0}],
+              {mult:3.5,count:1,radius:170,waves:0},{mult:.9,count:3,radius:0,waves:0},{mult:3.5,count:1,radius:190,waves:0},
+              {mult:2.2,count:1,radius:210,waves:0},{mult:2.5,count:1,radius:160,waves:0},{mult:5,count:1,radius:230,waves:0}],
         Ranger:[{mult:1,count:1,radius:0,waves:0},{mult:.75,count:3,radius:0,waves:0},{mult:.65,count:5,radius:0,waves:0},
-                {mult:1,count:1,radius:125,waves:5},{mult:.65,count:7,radius:0,waves:0},{mult:1,count:1,radius:150,waves:7}]};
+                {mult:1,count:1,radius:125,waves:5},{mult:.65,count:7,radius:0,waves:0},{mult:1,count:1,radius:150,waves:7},
+                {mult:1.8,count:3,radius:0,waves:0},{mult:.6,count:9,radius:0,waves:0},{mult:1.3,count:1,radius:190,waves:9}]};
     return _class=="Mage" ? t.Mage : t.Ranger;
 }
 /// Attack timeline of auto hit _k (attack_timeline.gml).
 function class_move_timeline(_k) {
-    if(global.selected_character=="Mage")return atl_get(_k==5 ? "mage_1" : (_k==6 ? "mage_4" : "mage_"+string(_k)));
-    return atl_get(_k==1 ? "ranger_light" : ((_k==4 || _k==6) ? "ranger_finisher" : "ranger_heavy"));
+    if(global.selected_character=="Mage")return atl_get(_k==5 ? "mage_1" : ((_k==6 || _k>=8) ? "mage_4" : (_k==7 ? "mage_2" : "mage_"+string(_k))));
+    return atl_get(_k==1 ? "ranger_light" : ((_k==4 || _k==6 || _k==9) ? "ranger_finisher" : "ranger_heavy"));
 }
 /// Release of auto hit _k (1-6) of the Arkanistin and the Waldlaeufer.
 function class_move_release(_pl,_k) {
     var mage=global.selected_character=="Mage",amount=round(_pl.weapon.damage+_pl.player_power*_pl.weapon.power_scale),tier=sword_visual_tier(global.current_level);
     amount=round(amount*(variable_instance_exists(_pl,"weapon_damage_mult") ? _pl.weapon_damage_mult : 1)*(mage ? 1+talent_stat("mage_dmg_pct") : 1+talent_stat("ranger_dmg_pct")));
-    var nm=weapon_move_numbers(mage ? "Mage" : "Ranger")[clamp(_k,1,6)-1];
+    var nm=weapon_move_numbers(mage ? "Mage" : "Ranger")[clamp(_k,1,9)-1];
     if(mage) {
         switch(_k) {
             case 1:class_weapon_projectile(_pl,_pl.attack_direction,amount,false);fg_sfx("mage_bolt");break;
@@ -83,15 +89,19 @@ function class_move_release(_pl,_k) {
             case 4:class_fx_add("mage_star",_pl.class_target_x,_pl.class_target_y,amount*nm.mult,nm.radius*_pl.spell_area,1.25,_pl.x,_pl.y-28);fg_sfx("mage_star");break;
             case 5:for(var i=-1;i<=1;i++)class_weapon_projectile(_pl,_pl.attack_direction+i*14,round(amount*nm.mult),false);fg_sfx("mage_bolt");break;
             case 6:class_fx_add("mage_star_nova",_pl.class_target_x,_pl.class_target_y,amount*nm.mult,nm.radius*_pl.spell_area,1.55,_pl.x,_pl.y-28);fg_sfx("mage_star");break;
+            // hits 7-9 (02.12.2026): lance, double nova, comet
+            case 7:class_fx_add("mage_arc",_pl.x,_pl.y-10,amount*nm.mult,nm.radius*_pl.spell_area,.42,0,0,_pl.attack_direction);fg_sfx("mage_arc");break;
+            case 8:{class_fx_add("mage_star_nova",_pl.class_target_x,_pl.class_target_y,amount*nm.mult,nm.radius*_pl.spell_area,1.3,_pl.x,_pl.y-28);var t2=spell_second_target(_pl.class_target,nm.radius,420);if(instance_exists(t2))class_fx_add("mage_star_nova",t2.x,t2.y-10,amount*nm.mult,nm.radius*_pl.spell_area,1.55,_pl.x,_pl.y-28);fg_sfx("mage_star");break;}
+            case 9:class_fx_add("mage_star",_pl.class_target_x,_pl.class_target_y,amount*nm.mult,nm.radius*_pl.spell_area,1.25,_pl.x,_pl.y-60);fg_sfx("mage_star");break;
         }
     } else {
-        if(_k==4 || _k==6) {
-            class_fx_add("ranger_rain",_pl.class_target_x,_pl.class_target_y,amount*nm.mult,nm.radius*_pl.spell_area,_k==6 ? 1.57 : 1.25);
+        if(_k==4 || _k==6 || _k==9) {
+            class_fx_add("ranger_rain",_pl.class_target_x,_pl.class_target_y,amount*nm.mult,nm.radius*_pl.spell_area,_k>=6 ? 1.57 : 1.25);
             var rain=array_length(global.class_effects)>0 ? global.class_effects[array_length(global.class_effects)-1] : undefined;
             if(is_struct(rain) && rain.kind=="ranger_rain" && rain.age==0)rain.waves=nm.waves;
             fg_sfx("ranger_rain");
         } else {
-            var count=nm.count,part=nm.mult,spread=_k==5 ? 9 : 8;
+            var count=nm.count,part=nm.mult,spread=_k==5 ? 9 : (_k==8 ? 20 : (_k==7 ? 3 : 8));
             for(var i=0;i<count;i++)class_weapon_projectile(_pl,_pl.attack_direction+(i-(count-1)*.5)*spread,round(amount*part),true);
             fg_sfx(count>1 ? "ranger_volley" : "ranger_arrow");
         }

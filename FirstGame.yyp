@@ -93,6 +93,7 @@
     {"id":{"name":"cast_spell","path":"scripts/cast_spell/cast_spell.yy",},},
     {"id":{"name":"class_weapons","path":"scripts/class_weapons/class_weapons.yy",},},
     {"id":{"name":"combat_feedback","path":"scripts/combat_feedback/combat_feedback.yy",},},
+    {"id":{"name":"combo_charges","path":"scripts/combo_charges/combo_charges.yy",},},
     {"id":{"name":"dragon_boss","path":"scripts/dragon_boss/dragon_boss.yy",},},
     {"id":{"name":"dragon_encounter","path":"scripts/dragon_encounter/dragon_encounter.yy",},},
     {"id":{"name":"dragon_parts","path":"scripts/dragon_parts/dragon_parts.yy",},},

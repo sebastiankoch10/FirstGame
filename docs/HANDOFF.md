@@ -5,28 +5,27 @@ agent: Claude
 ---
 # Übergabe (wird nach jeder Aufgabe überschrieben, max. ~40 Zeilen)
 
-**Zuletzt dran:** Claude, 02.12.2026, Testraum (K29) und drei Restpunkte (volle QA, Talentvorschau, Aufräumen Sumpf/Aschenfrost). Davor: Antworten des Nutzers K22–K28. **Alles lokal committet, nichts gepusht.**
+**Zuletzt dran:** Claude, 02.12.2026 abends, großer Auftrag nach dem zweiten Spieltest (Roadmap K30–K39). **Alles lokal committet, nichts gepusht.** GameMaker war während der Arbeit offen: beim Öffnen „Neu laden“ wählen (neue Skripte `spell_variants`, `abilities_v3`, `combo_charges`, später `reactions`).
 
-## Stand
-- **Neu 02.12. (zuletzt):**
-  - **Testraum** (Testmenü → Modus „Testraum“, [[Boss-Testmodus]]): Wald mit stillstehender Zeit, Trainingspuppe (stirbt nie, Schaden je Sekunde, Gesamt, größter Treffer), Menü auf P (Controller: View) mit Stufe ±, Talentpunkten ohne Grenze, allen 6 + 6 Fähigkeiten auf Rang 0–9, Ausrüstung, Spielminute, Monster (acht Arten, 1/5/20) und allen sechs Bossen. Feature-Suite prüft ihn (21 Prüfungen).
-  - Talentvorschau wählt die Ecke, die Karte und Elementring frei lässt; Hinweise in der Karte brechen um (lief vorher über den Rand).
-  - Aufgeräumt: Generatoren von Sumpf und Aschenfrost (`build_level.py` u. a.), die Klänge `amb_fg_swamp` / `amb_fg_ruins` (Quellen bleiben in `Audio/Ambience/`) und auf Nutzerwunsch die erzeugten Grafiken dieser Level und ihrer Gegner im ArtPack (245 Dateien). Die Layout-Skripte waren schon am 29.11. gelöscht.
-- Früher am 02.12.: Zoom und Controller im Talentbaum (K22, K23), Drachen-Testlauf (K24), 3D-Effekte des Drachen (K25–K27), Drache als Ultimate-Kampf (K28, [[Boss-Design]] E2).
-- **Kampfdauer des Drachen (60-s-Messung, Schwertmeister, unverwundbar):** Minute 15 ohne Talente etwa 250 s; Minute 30 ohne Talente etwa 230 s; 25 Talentpunkte etwa 90 s; alle Talente etwa 53 s. Keine Ausrüstung.
+## Stand (02.12., Reihenfolge der Arbeit)
+- **Kanon:** Entscheidungen und Entwürfe in [[Progression & Builds]] („Fähigkeiten, Wahlränge und Kombo-Ladungen“, Reaktionstabelle), [[Kampf & Begegnungen]] 7, [[Boss-Design]] E3, [[Fähigkeiten, VFX & Audio]] („Alle Attacken in Tiefe“, Glutwind), [[Klassen]] 3 (Katalog der Auto-Hits 1–9 und Entladungen aller Klassen), [[Leitbild]] 2.
+- **K32 Horde:** 100 Gegner bei Minute 5, 260 bei Minute 30 (Obergrenze 300), Schwarmwellen, Eliten im Takt mit Eigenschaften; Leistung für die dichtere Horde (Grenze etwa 250 Gegner bei 60 Bildern).
+- **K30 Fähigkeiten:** 4 + 4 Plätze, 12 + 12 im Angebot (sechs neue aktive, sechs neue passive, `scripts/abilities_v3`), Wahlränge 3/6/9 für alle 24 (`scripts/spell_variants`), Wahlfenster im Level-up, Testraum-Knopf je Fähigkeit.
+- **K31 Kombo-Ladungen:** Knoten „Ladung“ und „Kombo 7–9 und Makellos“, Hits 7–9 aller Klassen, 32 Entladungen (`scripts/combo_charges`), Anzeige an der Auto-Hit-Leiste. Der Kombo-Abschluss wird jetzt auch im Nahkampf gemeldet (vorher nur Fernkampf).
+- **K36 Reaktionen, Fusion, Duo:** vorbereitet bzw. in Arbeit (siehe LOG).
+- **Aufträge an Codex** (der Nutzer gibt sie weiter): `FirstGame_ArtPack/characters/AUFTRAG_CODEX_HELD_UND_FUCHS_2026-12.md` (Held mit Morgenstern statt Schwertmeister, Arkanistin mit Fuchs) und `FirstGame_ArtPack/vfx/AUFTRAG_CODEX_ATTACKEN_2026-12.md` (Posen und 3D-Effekte aller Attacken). Bilder landen in `characters/held_fuchs_2026-12/`, `characters/hits_2026-12/`, `vfx/attacken_2026-12/`; Einbau K38, K39.
 
-## Tests (02.12., Endstand)
-- docs, regression 829, feature 1068: PASS auf dem Endstand.
-- anchors, static, boss 199, level 48, classes 151, visual 30, world 100: PASS auf dem Stand vor zwei reinen Zeichenänderungen (Talentkarte, Testmenü), die diese Suiten nicht berühren.
+## Tests
+- Phase 2–4: alle Suiten PASS (Feature 1111, Regression 835, Boss 199, Level 48, Klassen 151, Grafik 30, Welt 100; Welt einmal knapp über 4 ms im Dickicht-Schritt, Wiederholung PASS).
+- Phase 5: Feature 1117 PASS; volle Reihe siehe LOG.
 
 ## Offen (nur zur Information; was als Nächstes kommt, entscheidet der Nutzer)
-- **Entscheidungen nötig:** Auto-Hit-Anteil (a oder b, [[Roadmap & Vertical Slice]] „Offene Fragen“); Drachenattacken auf 10–20 s verlängern? ([[Bugs & Ideen]]).
-- **Sichten und abnehmen:** Testraum im eigenen Spiel; Ultimate-Kampf des Drachen; Erdwelle, Flammenatem, Tornados (Erdwelle am wenigsten ausgereift); alles vom 01.12.; Zoom und Controller mit echtem Pad.
-- **Balancing beobachten, keine Zahlen gedreht:** Talente stärken fast nur die Auto-Hits; Testmodus „Bosskampf“ rechnet mit der alten Stufenkurve; Erfahrung nach Rang 6 stellt der Nutzer ein.
+- **Noch zu tun aus dem Auftrag:** K33 Stärke nach Bot-Messung einstellen; K34 alle Bosse als Ultimate in 3D mit Glutwind (Schachbrett der Hexen „komplett voll“), Länge der Drachenattacken; K35 3D für vorhandene Zauber und Gegner; K37 gründlicher Durchgang über die ganze Oberfläche (u. a. größere Ladungsrauten, Übersicht der Reaktionen im Pausemenü); K38/K39 Einbau der Codex-Bilder.
+- **Sichten:** alles vom 02.12. im eigenen Spiel (Wahlfenster, neue Fähigkeiten, Ladungen, Eliten, Horde); Werte sind erste Werte.
 - Weiter offen von früher: Schwierigkeit von Level 1 im eigenen Spiel, K4 über alle neun Level, Regel gegen Wegtanken.
 
 ## Bekannte Bugs / Risiken
-- **GameMaker schreibt alte Fassungen zurück:** Beim Öffnen „Neu laden“ wählen (diesmal neue Ressource `scripts/test_room`, zwei entfernte Klänge).
+- **GameMaker schreibt alte Fassungen zurück:** beim Öffnen „Neu laden“.
 - Sporadischer Absturzcode 0xC0000005 beim Beenden der Testprogramme, nach vollständigem Ergebnis als PASS gewertet.
-- Die IDE meldet in `scripts/gameplay` und `scripts/talent_v3` Parse-Fehler bei Array-Literalen (Fehlalarm, kompiliert).
+- Mehr als etwa 250 Gegner drücken die Bildrate unter 60; `runtime_cap` senkt dann den Bestand.
 - Nicht von Claude: `.cache/` und Codex-Ordner im ArtPack liegen unversioniert; dort nichts überschreiben oder löschen.

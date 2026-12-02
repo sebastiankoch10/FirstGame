@@ -1,6 +1,6 @@
 ---
 tags: [system, klassen]
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 # Klassen & Startwaffen
 
@@ -47,6 +47,9 @@ Drei Klassen mit eigener automatischer Startwaffe: Schwertmeister (`Sword`), Ark
 - **Angriffe in Rolle und Slide:** Die Kette läuft weiter; ist die Figur in Rolle, Slide oder Luft, zeichnet die Engine den Hieb selbst (`hit.baked` in `master_sword_step`).
 - **Eigene Optik je Auto-Hit:** `auto_hit_flourish` / `auto_hit_flourish_fx` / `vfx_auto_hit_draw` (`scripts/master_combat`; Arten `hit_*` in `global.class_effects`, gezeichnet in `class_effects_draw`, auch in der Vorschau des Talentfensters). Samurai 2–6, Schwertmeister 4–6, Arkanistin 5, Waldläufer 2, 3, 5, 6.
 - **Zahlen der Fernkampf-Hits** stehen in `weapon_move_numbers` (`scripts/class_weapons`); `class_move_release` feuert mit ihnen, das Talentfenster zeigt sie (`talent_hit_detail`).
+
+## Seit 02.12.2026 (Nutzerauftrag): Hits 7–9
+- Mit dem vierten großen Knoten laufen die Auto-Hits bis 9 (Schleife 7-8-9). Nahkampf: `master_hit_shape` Hits 7–9 (Schwertmeister Doppelwelle, Kreuzhieb, Himmelsspalter; Samurai Iai, Kreuzschnitt, Mondsichel), Ketten 1–3, 4–6, 7–9 in `master_sword_start`. Fernkampf: `weapon_move_numbers` und `class_move_release` (Arkanistin Sternenlanze, Doppelnova, Kometenfall; Waldläufer Durchschuss, Neunerfächer, Sternenpfeil), `class_move_timeline`. Namen in `weapon_moves`, Aussehen vorerst aus den Hits 4–6 (`auto_hit_flourish_fx`). Werte erste Werte. Katalog: [[Klassen]] 3.
 
 ## Abhängigkeiten
 [[Spieler & Bewegung]] · [[Talente]] (Klassenbäume) · [[Ausrüstung]] (Waffenschaden %) · [[Licht, Wetter & Effekte]] · [[Progression & Level-up]] (Waffenkarten)

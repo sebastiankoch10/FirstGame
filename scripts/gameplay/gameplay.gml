@@ -182,6 +182,7 @@ function player_receive_damage(_pl,_amount,_height="ground") {
     run_stats_get(SPELL.ARMOR).blocked+=max(0,min(_pl.hp,original)-min(_pl.hp,_amount));
     if(!variable_instance_exists(_pl,"hud_hp_trail")) _pl.hud_hp_trail=_pl.hp;
     _pl.hud_hp_trail=max(_pl.hud_hp_trail,_pl.hp);
+    combo_on_hit(_pl); // any hit clears the flawless charges, also one a shield takes (02.12.2026)
     var hp_before=_pl.hp,taken=pv3_absorb(_pl,_amount*(1-_pl.damage_reduction)); // shields (passives 302 / 303) take what armour let through
     _pl.hp=max(0,_pl.hp-taken);pv3_after_damage(_pl);if(taken>0){run_totals().hits_taken++;weapon_seq_break(_pl);} // damage ends the auto-hit flow (talents.gml)
     run_stats_get(SPELL.SHIELD).blocked+=max(0,min(hp_before,_amount)-(hp_before-_pl.hp));

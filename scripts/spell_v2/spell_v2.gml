@@ -230,7 +230,8 @@ function spell_v2_step(_dt) {
                     spell_fx_burst(f.x,f.y,f.radius,4,.4,vfx_band(f.level));f.age=f.duration;
                     spell_impact_light(f.x,f.y,f.radius,4,vfx_band(f.level));
                 }break;
-            case "cell":case "orb":case "frost":case "holy":case "vines":case "lightcircle":case "flance":case "quake":case "fist":case "souls":case "twister":case "cursering":spell_variant_field_step(f,dt);break; // choice ranks (scripts/spell_variants)
+            case "cell":case "orb":case "frost":case "holy":case "vines":case "lightcircle":case "flance":case "quake":case "fist":case "souls":case "twister":case "cursering":spell_variant_field_step(f,dt);break;
+            default:if(string_pos("cx_",f.kind)==1)spell_variant_field_step(f,dt);break; // discharges (scripts/combo_charges) // choice ranks (scripts/spell_variants)
         }
         if(f.age>=f.duration)array_delete(global.spell_fields,i,1);
     }
