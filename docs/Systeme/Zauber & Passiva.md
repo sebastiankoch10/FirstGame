@@ -1,6 +1,6 @@
 ---
 tags: [system, zauber]
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 # Zauber & Passiva
 
@@ -103,6 +103,7 @@ updated: 2026-12-02
 
 ## Optik seit 01.12.2026 (Nutzerauftrag, erste Fassung des Agenten)
 - **Sonnenurteil als Wirbel:** `vfx_verdict_column` (`scripts/spell_vfx`): Lichtsäule mit Kern wie der Feuerstrahl des Drachen, drei sich windende Stränge, Funkenring am Boden; Teilchenstrom über `fxp_flame_line(…, _el)` aus `spell_v2_step`. Sichtbar 0,75 s nach dem Treffer (Feld 1,5 s).
+- **Tiefe und Glutwind (seit 02.12. abends, K35 erster Teil):** Der Schwerkraftbrunnen hat in der Mitte einen drehenden Trichter (`hzd_tornado` in `vfx_gravity_draw`, Void-Farben, mit dem Rangband höher; Feuer bei der Sonne des Feuerballs). Der Feuerball zieht einen Glutschweif aus drei Lagen (`fxp_trail` in `scripts/fx_particles`: Glut als Kern, helle Schlieren nah, kleine schwache Funken fern; nicht im Altmodus).
 - **Splitterschild als Barriere:** durchscheinende Kristallhülle um die Figur mit Kristallplatten, Glanzlicht und kreisenden Splittern, solange der Schild Ladung hat (`pv3_draw`, `scripts/passives_v3`).
 
 ## Abhängigkeiten

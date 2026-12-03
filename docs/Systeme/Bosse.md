@@ -1,6 +1,6 @@
 ---
 tags: [system, bosse]
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 # Bosse
 
@@ -91,7 +91,8 @@ updated: 2026-12-02
 - Kessel in den Farben des Bosses (`dult_arena_draw`, Feld `kind`): Moorgift beim Behemoth, eine Hälfte Feuer und eine Hälfte Eis bei den Zwillingen; Enrage „Moorgrab“ bzw. „Ewige Sonnenwende“.
 - Haken: `boss_encounter_flow` ruft `dult_step` und `boss_encounter_next` `dult_next` für alle Bosse; das Abschneiden kombinierter Attacken (`cut`) leert nur beim Drachen die Bühne.
 - Tests: Regression (Ablauf, Phasentitel, Kessel je Boss). Die Boss-Suite prüft die Grundabläufe weiter mit `dult_off` dort, wo sie Sequenzen misst.
-- Offen (K34): 3D-Optik und Glutwind für ihre Attacken (Schachbrett der Hexen „komplett voll“), Minibosse, Länge der Drachenattacken.
+- Glutwind (seit 02.12. abends): Über Bahn und Spur des Durchflugs der Zwillinge (ihr Schachbrett) weht der Glutwind des Feueratems, Feuer waagrecht, Frost senkrecht (`hzd_lane_wind`, [[Telegraphs & Gefahrenflächen]]).
+- Offen (K34): Tiefe und Glutwind der übrigen Attacken von Behemoth und Zwillingen, Minibosse, Länge der Drachenattacken.
 
 ## Abhängigkeiten
 [[Boss-Testmodus]] · [[Spieler & Bewegung]] · [[Licht, Wetter & Effekte]] · [[Ausrüstung]] · [[Talente]]

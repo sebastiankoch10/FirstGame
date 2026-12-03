@@ -282,6 +282,8 @@ function vfx_gravity_draw(_f,_b,_fa) {
         var rf=frac(p/parts-_f.age*.7+arm*.13),a=arm*360/arms+_f.age*60+(1-rf)*210,rr=_f.radius*rf;
         vfx_px(_f.x+lengthdir_x(rr,a),_f.y+lengthdir_y(rr,a),rf>.45 ? 2 : 1,rf<.3 ? pal[2] : (rf<.7 ? pal[1] : pal[0]),(.35+.65*(1-rf))*_fa);
     }
+    // depth (02.12.2026, everything in 3D): a void funnel turns in the middle of the well, taller with the rank band
+    if(!spell_legacy()){hz_act_budget(0);var tk=_fa*clamp(min(_f.age/.3,(_f.duration-_f.age)/.4),0,1);if(tk>0)hzd_tornado(_f.x,_f.y+_f.radius*.12,clamp(_f.radius*.3,22,48),60+30*_b,_f.age,0,tk,round(_f.x*.3+_f.y*.7),(_f.element==4 || _f.element==0) ? hzd_palette("void") : pal,hzd_quality()*.6,false);}
     spell_fx_core_draw(_f.x,_f.y,_b==2 ? 45 : 36,_f.element,(_f.age mod .6)/.6,.8);
 }
 /// Thunder Seal / Solar Verdict: rune circle on the ground while charging, energy falling into the centre, then a

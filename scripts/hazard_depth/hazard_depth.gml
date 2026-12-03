@@ -60,10 +60,11 @@ function hzd_ground_swirl(_x,_y,_r,_age,_k,_pal,_q,_arms,_spin,_seed) {
 /// it on three sizes, a crown of flames and thrown sparks; it bends and sways along its height.
 function hzd_tornado(_x,_y,_r,_H,_age,_lift,_fade,_seed,_pal,_q,_flames=true) {
     var x0=_x,y0=_y,r=_r,H=_H,sd=_seed,spin=_age*330,arms=4,steps=round(64*_q),bend=r*(.16+.1*_lift),bp=_age*2.3+sd,t=current_time/1000;
+    var trails=_r<30 ? 1 : 3; // small funnels (cauldron wall, gravity well): the fainter copies lie 1-2 px apart, unseen (perf 02.12.2026)
     for(var pass=0;pass<2;pass++) {
         if(pass==1){gpu_set_blendmode(bm_add);for(var c=0;c<7;c++){var u=c/6;hz_soft_glow(x0+sin(bp+u*2.2)*bend*u,y0-H*u,lerp(r*.22,r*.7,u)*1.15,_pal[1],_fade*.2*(1-u*.35));}hz_soft_glow(x0,y0-8,r*.75,_pal[2],_fade*.28*(1-_lift));gpu_set_blendmode(bm_normal);}
         // the bands: 2.5 turns from the foot to the crown, a trail of two fainter copies behind each
-        for(var arm=0;arm<arms;arm++)for(var tr=2;tr>=0;tr--) {
+        for(var arm=0;arm<arms;arm++)for(var tr=trails-1;tr>=0;tr--) {
             var pxa=0,pya=0,dpa=0,ta=1-tr*.38;
             for(var s=0;s<=steps;s++){var u=s/steps,rad=lerp(r*.2,r*.7,power(u,.75)),a=spin-tr*9+u*900+arm*90+sd,dp=lengthdir_y(1,a);
                 var px=x0+sin(bp+u*2.2)*bend*u+lengthdir_x(rad,a),py=y0-H*u+lengthdir_y(rad*.36,a);
@@ -190,16 +191,37 @@ function hzd_earth_wave(_ring,_age,_active,_seed) {
 function hzd_stream(_ox,_oy,_a0,_span,_R,_age,_k,_seed,_pal,_o) {
     var n=variable_struct_exists(_o,"n") ? _o.n : 150,lf=variable_struct_exists(_o,"lift") ? _o.lift : 1,sp=variable_struct_exists(_o,"speed") ? _o.speed : 1;
     var sz=variable_struct_exists(_o,"size") ? _o.size : 1,cr=variable_struct_exists(_o,"cross") ? _o.cross : 1,fl=variable_struct_exists(_o,"flames") && _o.flames,t=current_time/1000;
+    var ev=variable_struct_exists(_o,"even") && _o.even; // even: colour by particle, fade in and out (streams laid end to end)
     for(var lyr=0;lyr<3;lyr++)for(var i=0;i<n;i++) {
         var h=vfx_hash(i,_seed+41)*.5+.5,ly=h<.35 ? 0 : (h<.72 ? 1 : 2);if(ly!=lyr)continue;
         var h1=vfx_hash(i,_seed+43)*.5+.5,h2=vfx_hash(i,_seed+47)*.5+.5,h3=vfx_hash(i,_seed+53)*.5+.5,p=frac(_age*(.85+.75*h2)*sp+h3);
         var b1=(h1-.5)*_span*.92,b2=lerp(b1,(h2-.5)*_span*.92,cr),aa=_a0+lerp(b1,b2,p),d=_R*.97*p,z=(10+44*h3)*lf*sin(p*pi)*(.55+.25*lyr);
         var px=_ox+lengthdir_x(d,aa),py=_oy+lengthdir_y(d,aa)-z,pp=max(0,p-.05),pa=_a0+lerp(b1,b2,pp),pz=(10+44*h3)*lf*sin(pp*pi)*(.55+.25*lyr);
         var ppx=_ox+lengthdir_x(_R*.97*pp,pa),ppy=_oy+lengthdir_y(_R*.97*pp,pa)-pz,s=round(((lyr==0 ? 2 : (lyr==1 ? 4 : 5))+4*p*(lyr>0))*sz);
-        var col=p<.12 ? c_white : (p<.35 ? _pal[2] : (p<.72 ? _pal[1] : _pal[0])),al=_k*(p<.85 ? 1 : (1-p)/.15)*(lyr==0 ? .55 : (lyr==1 ? .82 : 1));
+        var col=ev ? (h1<.3 ? _pal[2] : (h1<.88 ? _pal[1] : _pal[0])) : (p<.12 ? c_white : (p<.35 ? _pal[2] : (p<.72 ? _pal[1] : _pal[0]))),al=_k*(ev ? min(1,p/.15) : 1)*(p<.85 ? 1 : (1-p)/.15)*(lyr==0 ? .55 : (lyr==1 ? .82 : 1));
         hzd_ember(px,py,ppx,ppy,max(1,s),col,lyr==2 ? _pal[1] : _pal[0],al);
         if(fl && lyr==2 && h3>.45)hz_act_flame(px,py+4,(.6+.9*p)*_k,al,_pal,p<.2,t,h);
     }
+}
+/// Glutwind along a lane (user 02.12.2026 evening: "beim Feueratem kommt so richtig Glutwind mit ... diesen Effekt
+/// moechte ich bei so gut wie allen Attacken"; the twins' board "komplett voll"): streams of the breath's blowing
+/// particles fill the whole lane on three depth layers, fire or ice, in the direction of the pass. The lane is cut
+/// into pieces anchored to the world (they do not slide with the camera); only pieces on screen are drawn. _calm: the
+/// burning trail after the pass (slower, half as dense, no flame tongues). Visual only: the hit rectangle stays.
+function hzd_lane_wind(_g,_age,_active,_el,_seed,_calm=false) {
+    var k=hz_act_fade(_age,_active);if(k<=0)return;
+    hz_act_budget(0);
+    var v=combat_view_rect(-48),a=_g.angle,ux=lengthdir_x(1,a),uy=lengthdir_y(1,a),nx=lengthdir_x(1,a+90),ny=lengthdir_y(1,a+90),w=_g.width;
+    var qx=[v.left,v.right,v.left,v.right],qy=[v.top,v.top,v.bottom,v.bottom],t0=_g.radius,t1=0,n0=99999,n1=-99999;
+    for(var c=0;c<4;c++){var dx=qx[c]-_g.x,dy=qy[c]-_g.y,d=dx*ux+dy*uy,e=dx*nx+dy*ny;t0=min(t0,d);t1=max(t1,d);n0=min(n0,e);n1=max(n1,e);}
+    if(n1<-w*.5 || n0>w*.5)return; // the lane runs beside the screen
+    var piece=240,c0=max(0,floor(t0/piece)),c1=min(ceil(_g.radius/piece)-1,floor(t1/piece));if(c1<c0)return;
+    var pal=_el==2 ? vfx_palette(2) : vfx_palette(1),q=hzd_quality(),rows=max(2,round(w/40)),n=max(4,round((_calm ? 10 : 24)*q));
+    for(var c=c0;c<=c1;c++)for(var j=0;j<rows;j++) {
+        var off=((j+.5)/rows-.5)*w*.78,ox=_g.x+ux*c*piece+nx*off,oy=_g.y+uy*c*piece+ny*off,R=min(piece*1.12,_g.radius-c*piece);
+        hzd_stream(ox,oy,a,3,R,_age*(_calm ? .45 : .9)+j*.37+c*.21,k*(_calm ? .7 : 1),_seed+c*31+j*17,pal,{n:n,lift:_calm ? .35 : .55,speed:_calm ? .7 : 1.3,size:.6,cross:.3,flames:!_calm && _el!=2,even:true});
+    }
+    draw_set_alpha(1);draw_set_color(c_white);
 }
 /// Fire breath that flies (user: "beim Flammenatem kann man die ja auch quer durcheinander"): the stream block over the
 /// arc or the cone with fire tongues on the near layer; the ground under it burns (the hit sector, unchanged).

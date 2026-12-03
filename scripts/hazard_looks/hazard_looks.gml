@@ -39,6 +39,8 @@ function hz_look_active(_h,_age,_col) {
     if(k=="env_thorns" || k=="mini_thorns"){hz_act_thorns(g,_age,_h.active,round(g.x*.37+g.y*.71));return true;}
     if(k=="forest_fairy" || k=="forest_wisp")return true; // the burst is the effect picture of the enemy (forest_fx_add)
     if(k=="mini_charge")return true; // the rushing body is the picture
+    // the twins' fly-through lanes and their burning trails: the lane look plus a Glutwind over the whole lane (02.12.2026)
+    if(string_pos("twins_strafe_",k)==1 || string_pos("twins_trail_",k)==1){bc_hazard_active_draw(_h,_age,_col);hzd_lane_wind(g,_age,_h.active,string_pos("ice",k)>0 ? 2 : 1,round(g.x*.37+g.y*.71),string_pos("twins_trail_",k)==1);return true;}
     if(k=="mini_lob"){hz_act_auto(g,1,_age,_h.active,round(g.x*.37+g.y*.71));vfx_element_burst(g.x,g.y,g.radius,clamp(_age/(_h.active+.28),0,1),1);draw_set_alpha(1);draw_set_color(c_white);return true;} // the shot bursts into fire
     if(k=="mini_lightning") { // the bolt strikes, the ground crackles over exactly the hit circle
         hz_act_auto(g,3,_age,_h.active,round(g.x*.37+g.y*.71));

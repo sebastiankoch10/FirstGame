@@ -4,6 +4,10 @@ updated: 2026-12-02
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-03 · Claude · Glutwind über dem Durchflug der Zwillinge, Tiefe für Feuerball und Schwerkraftbrunnen (K34/K35, erster Teil)
+- `hazard_depth`: `hzd_lane_wind`, `hzd_stream` Option `even`, kleine Trichter mit einem Band; `hazard_looks` (`hz_look_active`: Bahnen und Spuren der Zwillinge), `spell_vfx` (`vfx_gravity_draw`), `fx_particles` (`fxp_trail`: Glutschweif des Feuerballs).
+- Lastmessung: Kesselwand 7,5 → 4,1 ms, Glutwind 1,5 ms; Bosskämpfe insgesamt 23–25 ms je Bild (offen, [[Bugs & Ideen]]).
+
 ### 2026-12-03 · Codex · Held/Fuchs und Klassen-Attacken als Grafikentwürfe
 - 32 Figurenbögen, 30 Auto-Hit-/Sonderposen und 44 3D-Effektkonzepttafeln in `FirstGame_ArtPack/characters/held_fuchs_2026-12/`, `characters/hits_2026-12/`, `vfx/attacken_2026-12/`; READMEs führen Rasterlücken und nicht vorhandene Freigaben auf.
 - Auswahl in `docs/Design/Klassen.md` und `docs/DECISIONS.md` festgehalten; keine Spielressourcen, kein Import, kein Push.

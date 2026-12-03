@@ -1,6 +1,6 @@
 ---
 tags: [system, qa]
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 # Tests & QA
 
@@ -172,7 +172,7 @@ Zweck: Balancing über ganze Spielstände statt einzelne Runden (Vorgabe des Nut
 Alle Systeme, besonders [[Bosse]] · [[Talente]] · [[Ausrüstung]] · [[Level & Welten]] · [[Klassen & Startwaffen]]
 
 ## Bekannte Probleme
-- **Absturzcode beim Beenden (seit 30.11. bekannt, älter):** Ein Testprogramm endet sporadisch mit 0xC0000005, nachdem alle Prüfungen bestanden sind. Seit 30.11. (Nutzer) werten die Runner das als PASS mit Hinweis, wenn das Ergebnis vollständig ist und keine Prüfung fehlschlägt (`exit_verdict` in `test_copy.py`, Feld `exit_note` im Bericht, `qa.py` zeigt den Hinweis in der Ergebniszeile). Jeder andere Ausgangscode, eine fehlende Ergebniszeile oder eine Ausnahme bleiben FAIL. Ursache weiter offen: [[Bugs & Ideen]].
+- **Absturzcode beim Beenden (seit 30.11. bekannt, älter):** Ein Testprogramm endet sporadisch mit 0xC0000005, nachdem alle Prüfungen bestanden sind. Seit 30.11. (Nutzer) werten die Runner das als PASS mit Hinweis, wenn das Ergebnis vollständig ist und keine Prüfung fehlschlägt (`exit_verdict` in `test_copy.py`, Feld `exit_note` im Bericht, `qa.py` zeigt den Hinweis in der Ergebniszeile). Jeder andere Ausgangscode, eine fehlende Ergebniszeile oder eine Ausnahme bleiben FAIL. Seit 03.12. eingegrenzt auf das Tonsystem (auch mitten im Lauf, Feature-Suite Stufe 16; Messung in [[Bugs & Ideen]]), Ursache selbst offen.
 - **Telemetrie der Waldgegner (seit 30.11.):** `QA/tools/telemetry_injections.py` gibt Spucke, Blätter- und Irrwischfläche in der Testkopie eine eigene Quelle (`kind:"enemy_attack"`, `ability` `forest_snake` / `forest_fairy` / `forest_wisp`); vorher zählten sie als „ohne Quelle“ bzw. als Berührung des Spawners.
 - Echtzeit-Harnesses nicht parallel unter Last laufen lassen (Level-Smoke 165/166 als Timing-Ausreißer).
 - Die Telemetrie-Anker in `QA/tools/telemetry_injections.py` sind empfindlich. Die Suite `anchors` meldet Brüche jetzt sofort; am 25.11. waren zwei kaputt (Klassenprojektil nach den Waffen-Upgrades, Drachen-Nahangriff doppelter Anker) und sind repariert.

@@ -179,6 +179,10 @@ function fxp_trail(_x,_y,_dir,_el,_speed=300,_size=1) {
     switch(_el) {
         case 1:
             repeat(fxp_n(3)){fxp_add(_x+vfx_random_range(-j,j),_y+vfx_random_range(-j,j),lengthdir_x(_speed*.15,back)+vfx_random_range(-20,20),lengthdir_y(_speed*.15,back)-vfx_random_range(20,60),vfx_random_range(.18,.42),1,vfx_choose(1,1,2),FXP_EMBER,FXP_EMIT,-80,2,vfx_random_range(0,.25));}
+            // Glutwind (02.12.2026, the ember wind of the dragon's breath on the fireball): a near layer of bright streaks blown
+            // back along the path and a far layer of small dim sparks around it; the embers above are the core layer
+            if(!spell_legacy()){repeat(fxp_n(2)){var ga=back+vfx_random_range(-9,9);fxp_add(_x+lengthdir_x(6,back)+vfx_random_range(-j,j),_y+lengthdir_y(6,back)+vfx_random_range(-j,j),lengthdir_x(_speed*.42,ga),lengthdir_y(_speed*.42,ga)-vfx_random_range(8,34),vfx_random_range(.16,.3),1,vfx_choose(1,2),FXP_STREAK,FXP_EMIT,-40,1.5,vfx_random_range(0,.2));}
+                repeat(fxp_n(2))fxp_add(_x+vfx_random_range(-2*j,2*j),_y+vfx_random_range(-2*j,2*j),lengthdir_x(_speed*.25,back)+vfx_random_range(-30,30),lengthdir_y(_speed*.25,back)-vfx_random_range(4,20),vfx_random_range(.2,.4),1,1,FXP_PIXEL,FXP_EMIT,-20,1,vfx_random_range(.1,.3),.55);}
             if(vfx_random(1)<.35*fxp_rate())fxp_add(_x+lengthdir_x(6,back),_y+lengthdir_y(6,back),vfx_random_range(-8,8),-vfx_random_range(10,30),vfx_random_range(.5,.8),8,round(2+2*_size),FXP_PUFF,FXP_LIT,-8,1,0,.7);
             break;
         case 2:repeat(fxp_n(2))fxp_add(_x+vfx_random_range(-j,j),_y+vfx_random_range(-j,j),lengthdir_x(_speed*.08,back)+vfx_random_range(-14,14),lengthdir_y(_speed*.08,back)+vfx_random_range(-14,14),vfx_random_range(.25,.5),2,1,vfx_choose(FXP_PIXEL,FXP_SHARD),FXP_EMIT,40,1.5,.15);break;

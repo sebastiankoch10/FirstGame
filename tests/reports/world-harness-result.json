@@ -46,7 +46,7 @@
       "removed": 264.0,
       "placed": 242.0,
       "live": 184.0,
-      "step_us_max": 3571.0
+      "step_us_max": 2435.0
     },
     "zigzag": {
       "scenery_max": 1043.0,
@@ -58,7 +58,7 @@
   },
   "passed": true,
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261202-231624",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261203-004853",
   "exceptions": [],
   "captures": [],
   "test_type": "native Windows VM, injected input; not manual play"
