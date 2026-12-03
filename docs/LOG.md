@@ -1,8 +1,13 @@
 ---
 tags: [log]
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
+
+### 2026-12-03 · Claude · Einbau der Codex-Grafiken: Held, Arkanistin mit Fuchs, Hit-Posen, Effekte (K38/K39)
+- Werkzeuge: `tests/tools/characters/import_codex_figures.py` mit `codex_cells.py` (Raster aus den Figuren, Maßstab je Zeile, gespiegelte Rechtsansichten, Trefferbild je Hit), `tests/tools/vfx/import_attack_fx.py` (Zellen an ruhigen Linien, Schleier entfernt, Ansatzpunkt, Vorschau in acht Richtungen); `art_paths.py`, `record_scene.py --hits`, `scene_harness`.
+- Spiel: 265 Figuren-Sprites (`spr_fg_hero_*`, `spr_fg_arcanist_*`, `spr_fg_fox_*`, Hits 7–9 von Samurai und Waldläufer), 40 Effekt-Sprites (`spr_fx_atk_*`); `player_artpack` (Hit-Posen, Trefferbild), neue Skripte `arcanist_fox`, `attack_fx`; `master_combat`, `class_weapons`, `combo_charges`, `talent_v3`, `gameplay` (Maske), `ObjectPlayer` (Create, Step, Draw).
+- Tests: Feature-Suite um Hit-Posen, Trefferbild, Effekt-Bögen, Drehung und Fuchs ergänzt; Figurenprüfungen von `feature` und `classes` auf breitere Leinwände umgestellt.
 
 ### 2026-12-03 · Claude · Glutwind über dem Durchflug der Zwillinge, Tiefe für Feuerball und Schwerkraftbrunnen (K34/K35, erster Teil)
 - `hazard_depth`: `hzd_lane_wind`, `hzd_stream` Option `even`, kleine Trichter mit einem Band; `hazard_looks` (`hz_look_active`: Bahnen und Spuren der Zwillinge), `spell_vfx` (`vfx_gravity_draw`), `fx_particles` (`fxp_trail`: Glutschweif des Feuerballs).

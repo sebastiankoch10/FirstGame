@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, roadmap, vertical-slice]
-updated: 2026-12-02
+updated: 2026-12-03
 status: verbindlich als Reihenfolge; einzelne Schritte brauchen die markierten Nutzerentscheidungen
 ---
 # Roadmap & Vertical Slice
@@ -280,8 +280,8 @@ Vorgaben in [[Kampf & Begegnungen]] (Horde, Zielwahl, Nebel), [[Progression & Bu
 | K35 | 3D für die übrigen Attacken: vorhandene Zauber, Gegnerangriffe ([[Fähigkeiten, VFX & Audio]] „Alle Attacken in Tiefe“) | **IN ARBEIT** 02.12.: Glutschweif des Feuerballs, Trichter im Schwerkraftbrunnen; übrige Zauber und Gegner offen |
 | K36 | Elemente der Zauber, 15 Reaktionen (die Waffe zündet), Fusion auf Rang 9, Duo-Karten, Übersicht der Paare im Pausemenü ([[Progression & Builds]]) | **TESTED** 02.12. (Feature-Suite); Übersicht im Pausemenü offen (K37), Bilder erste Fassungen |
 | K37 | Gründlicher Durchgang über die ganze Oberfläche (Level-up, Pausemenü, HUD, Testraum, Talentbaum) nach den neuen Systemen (Nutzer 02.12.) | **PLANNED** |
-| K38 | Held mit Morgenstern (ersetzt den Schwertmeister) und Arkanistin mit Fuchs: Codex entwirft und zeichnet (Auftrag im ArtPack), danach Einbau mit Auto-Hits 1–9 und Effekten ([[Klassen]]) | **PLANNED** (wartet auf die Bilder von Codex) |
-| K39 | Attacken aller Klassen in 3D: Auto-Hits 1–9, Entladungen, Makellos-Formen; Katalog in [[Klassen]] 3, Bilder von Codex (Auftrag im ArtPack), Einbau durch den Agenten | **PLANNED** (Katalog 02.12.; wartet auf Codex) |
+| K38 | Held mit Morgenstern (ersetzt den Schwertmeister) und Arkanistin mit Fuchs: Codex entwirft und zeichnet (Auftrag im ArtPack), danach Einbau mit Auto-Hits 1–9 und Effekten ([[Klassen]]) | **IMPLEMENTED** 03.12. (Bewegung, Hits 1–9, Fuchs als Begleiter; Feature-Suite); offen: Fuchs-Posen je Hit, Arkanistin Hit 5 und 9, Drehen und Landen der Arkanistin von Codex neu (Platzhalter), künstlerische Abnahme |
+| K39 | Attacken aller Klassen in 3D: Auto-Hits 1–9, Entladungen, Makellos-Formen; Katalog in [[Klassen]] 3, Bilder von Codex (Auftrag im ArtPack), Einbau durch den Agenten | **IMPLEMENTED** 03.12. (Effekte aller Hits, Entladungen und Makellos-Formen mit Element-Zeilen, Drehung in jede Richtung; Hits 7–9 von Waldläufer und Samurai); offen: vier Bögen ohne transparenten Hintergrund (Arkanistin 9, Waldläufer 4 und Entladung, Samurai Makellos), Begleiter und Klone als eigene Figuren, Hits 1–6 von Waldläufer und Samurai im Spielaussehen, künstlerische Abnahme |
 | K26 | 3D-Effekte nach dem Feuertornado: Bodeneinschlag als Erdwelle, fliegender Flammenatem, Feuerwirbel Phase 1 als wandernde Tornados (`scripts/hazard_depth`) | **TESTED** 02.12. (Suiten), Filme beim Nutzer; erste Fassung, nicht abgenommen |
 
 ### Offene Fragen

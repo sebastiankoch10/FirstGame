@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, grafik, animation, referenz]
-updated: 2026-12-01
+updated: 2026-12-03
 status: verbindlich (Fachgebiet Art Direction, Darstellung, Animationsqualität)
 ---
 # Visuelles Leitbild & Animation
@@ -262,6 +262,7 @@ Visuell relevante Fähigkeiten haben Phasen; siehe [[Fähigkeiten, VFX & Audio]]
   - Keine Nähte, Original-PNGs unverändert.
   - In Feuerposen bleiben Kopf und Hals unbewegt, damit Maul-Anker und Strahl übereinstimmen.
 - **Hexen, Behemoth (seit 29.11.):** Figuren von Codex in acht gezeichneten Richtungen, 1–4 Bilder je Aktion, dem Spieler zugewandt, ohne Spiegeln und ohne Rig ([[Bosse]]). Der Behemoth ist in ganzen Pixeln verdoppelt (Artpixel 2 × 2 Weltpixel), weil die Lieferung ihn kleiner zeigt als seine Spielgröße. *Bis 28.11.:* Einzelsprites mit Spiegeln und gemeinsamem Rig.
+- **Effekte der Attacken (seit 03.12.):** gemalte Bögen von Codex (keine Pixelkunst), als Kunstpixel von 2 × 2 Weltpixeln ohne Filterung gezeichnet wie der Behemoth (7.3, Q1); in jede Angriffsrichtung in der Bodenebene gedreht ([[Klassen & Startwaffen]]). Ob gemalte Effekte zum Pixelbild passen, entscheidet der Nutzer ([[DECISIONS]] 03.12.).
 - **Zaubereffekte:** 4-Frame-Sprite auf Wirkradius gestreckt, dazu Vektorlinien und -kreise; Partikel als Vektorformen.
 
 ## 7. Licht, Atmosphäre und Effekte: Maßstab HD-2D (Grafik-Overhaul, Auftrag 26.11.)

@@ -29,7 +29,7 @@ function master_sword_step() {
         if(ev.ev=="windup") {
             var target=combat_nearest(id,150);
             if(instance_exists(target))sword_combo_direction=point_direction(x,y,target.x,target.y);
-            attack_stage=stage;attack_direction=sword_combo_direction;
+            attack_stage=stage;attack_direction=sword_combo_direction;attack_hit=spell_legacy() ? 0 : sword_chain_base+stage;
             attack_duration=max(1,ceil(ev.dur/(1+weapon_haste)));
             attack_timer=attack_duration;
         } else {
@@ -49,6 +49,7 @@ function master_sword_step() {
             // attacks go on in a roll or slide (user 01.12.2026, only a jump stops them); the figure then shows its roll
             // instead of the attack pose, so the engine draws the stroke that her own frames would carry
             if(hit.baked && (dodge_timer>0 || motion_state!=player_motion_state.grounded))hit.baked=false;
+            if(!spell_legacy() && attack_fx_has(talent_class_key(),k))hit.baked=true; // Codex's board of the hit carries the stroke (scripts/attack_fx)
             if(sh.wave>0)class_fx_add("sword_wave",x,y-10,hit.damage*sh.wave_mult,sh.wave*spell_area,.42);
             auto_hit_flourish(id,k,hit.direction,hit.hit_radius,hit.hit_half_angle); // own look of every auto hit (01.12.2026)
             if(sh.light>0)light_pulse(x,y-12,sh.light,make_color_rgb(255,214,140),sh.light>=250 ? .9 : .8,sh.light>=250 ? .3 : .25);
@@ -93,9 +94,13 @@ function master_hit_shape(_k,_samurai,_radius,_span) {
 /// (Durchstoss), 6 a crown of five blades flying out (Faechersturm). Schwertmeister: 4 a full circle, 5 a blade wave
 /// flying out, 6 golden rays with a circle. Arkanistin: 5 a turning glyph at the staff. Waldlaeufer: 2, 3, 5 a fan of wind
 /// at the bow (one streak per arrow), 6 arrows shot into the sky. First version of the agent until the user's designs.
+/// Since 03.12.2026 the boards of Codex (scripts/attack_fx) replace these looks wherever a board could be imported;
+/// _tx,_ty is the target of the hit, _el its element (row of the board).
 /// Returns the effect struct (game: global.class_effects, talent preview: its own list) or undefined.
-function auto_hit_flourish_fx(_cls,_k,_x,_y,_dir,_radius,_span) {
-    var k=clamp(_k,1,9),kind=""; // hits 7-9 since 02.12.2026 reuse the looks until Codex draws their own
+function auto_hit_flourish_fx(_cls,_k,_x,_y,_dir,_radius,_span,_tx=undefined,_ty=undefined,_el=-1) {
+    var k=clamp(_k,1,9),kind="";
+    var cf=attack_fx_make(_cls,k,_x,_y,is_undefined(_tx) ? _x+lengthdir_x(120,_dir) : _tx,is_undefined(_ty) ? _y+lengthdir_y(120,_dir) : _ty,_dir,_el);
+    if(is_struct(cf))return cf;
     if(_cls=="Samurai")kind=["","hit_lance","hit_fan","hit_cross","hit_pierce","hit_storm","hit_pierce","hit_cross","hit_storm"][k-1];
     else if(_cls=="Sword")kind=["","","","hit_whirl","hit_wave","hit_crown","hit_wave","hit_whirl","hit_crown"][k-1];
     else if(_cls=="Mage")kind=["","","","","hit_glyph","","","hit_glyph",""][k-1];
@@ -106,7 +111,9 @@ function auto_hit_flourish_fx(_cls,_k,_x,_y,_dir,_radius,_span) {
 }
 function auto_hit_flourish(_pl,_k,_dir,_radius,_span) {
     if(spell_legacy())return;
-    var f=auto_hit_flourish_fx(talent_class_key(),_k,_pl.x,_pl.y-16,_dir,_radius,_span);if(!is_struct(f))return;
+    var melee=talent_class_key()=="Sword" || talent_class_key()=="Samurai";
+    var tx=(!melee && variable_instance_exists(_pl,"class_target_x")) ? _pl.class_target_x : undefined,ty=(!melee && variable_instance_exists(_pl,"class_target_y")) ? _pl.class_target_y : undefined;
+    var f=auto_hit_flourish_fx(talent_class_key(),_k,_pl.x,_pl.y-16,_dir,_radius,_span,tx,ty,weapon_element());if(!is_struct(f))return;
     if(!variable_global_exists("class_effects"))global.class_effects=[];
     if(array_length(global.class_effects)<48)array_push(global.class_effects,f);
 }

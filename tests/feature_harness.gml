@@ -133,18 +133,20 @@ function ft_controller_tick() {
             for(var ei=0;ei<ELEMENT_COUNT;ei++){hes.seen[ei]=hes_seen[ei];hes.total[ei]=hes_total[ei];}
             draw_set_font(-1);
             ft_check(hr.x0-34>hl.x1 && 96+string_width("Talentpunkte: 99  [T]")<hl.x0,"life display and talent hint stay clear of the slots");
-            // Player figures (order 29.11.): the delivered designs are the only models. Every state exists in the five drawn
-            // directions with one frame count per state; the three right-hand directions are mirrors.
+            // Player figures (order 29.11., hero and Arkanistin since 03.12.): the delivered designs are the only models. Every
+            // state exists in the five drawn directions with one frame count per state; the three right-hand directions are
+            // mirrors. A canvas may be wider or taller than 160 for poses that reach far; the origin stays on the body axis
+            // (middle) and one row below the feet (15 px above the bottom), as in the 160 px cells (80/145).
             var pm_actor=player_actor(cls),pm_acts=player_actions(pm_actor),pm_drawn=["down","down_left","left","up_left","up"],pm_ok=true,pm_bad="";
             for(var pa_i=0;pa_i<array_length(pm_acts);pa_i++) {
                 var pm_n=-1;
                 for(var pd=0;pd<5;pd++) {
                     var pm_s=asset_get_index("spr_fg_"+pm_actor+"_"+pm_acts[pa_i]+"_"+pm_drawn[pd]);
-                    if(!sprite_exists(pm_s) || sprite_get_width(pm_s)!=160 || sprite_get_height(pm_s)!=160 || sprite_get_xoffset(pm_s)!=80 || sprite_get_yoffset(pm_s)!=145 || (pm_n>=0 && sprite_get_number(pm_s)!=pm_n)){pm_ok=false;pm_bad=pm_acts[pa_i]+"_"+pm_drawn[pd];}
+                    if(!sprite_exists(pm_s) || sprite_get_width(pm_s)<160 || sprite_get_height(pm_s)<160 || sprite_get_xoffset(pm_s)*2!=sprite_get_width(pm_s) || sprite_get_yoffset(pm_s)!=sprite_get_height(pm_s)-15 || (pm_n>=0 && sprite_get_number(pm_s)!=pm_n)){pm_ok=false;pm_bad=pm_acts[pa_i]+"_"+pm_drawn[pd];}
                     else pm_n=sprite_get_number(pm_s);
                 }
             }
-            ft_check(pm_ok && array_length(pm_acts)==(cls=="Mage" ? 16 : 15),"figure "+pm_actor+": every state in the five drawn directions, 160 px cells, feet at 80/145, one frame count per state"+(pm_bad!="" ? " (first fault "+pm_bad+")" : ""));
+            ft_check(pm_ok && array_length(pm_acts)==((cls=="Sword" || cls=="Mage") ? 21 : 18),"figure "+pm_actor+": every state in the five drawn directions, cells of at least 160 px, origin on the body axis one row below the feet, one frame count per state"+(pm_bad!="" ? " (first fault "+pm_bad+")" : ""));
             var pm_dirs=["right","up_right","up","up_left","left","down_left","down","down_right"],pm_mirror=0,pm_set={},pm_pairs=true;
             for(var pd=0;pd<8;pd++) {
                 var pa=player_visual_asset(pm_actor,"walk",pm_dirs[pd],1);
@@ -153,7 +155,38 @@ function ft_controller_tick() {
             }
             pm_pairs=player_visual_asset(pm_actor,"walk","right",1).sprite==player_visual_asset(pm_actor,"walk","left",1).sprite && player_visual_asset(pm_actor,"hurt","up_right",1).sprite==player_visual_asset(pm_actor,"hurt","up_left",1).sprite && player_visual_asset(pm_actor,"death","down_right",1).sprite==player_visual_asset(pm_actor,"death","down_left",1).sprite;
             ft_check(pm_mirror==3 && array_length(variable_struct_get_names(pm_set))==5 && pm_pairs,"eight directions from five drawn sprites, the right-hand three mirrored ("+string(pm_mirror)+" mirrored, "+string(array_length(variable_struct_get_names(pm_set)))+" sprites)");
-            ft_check(sprite_get_name(player_visual_asset(pm_actor,"attack","down",9).sprite)=="spr_fg_"+pm_actor+"_attack"+(cls=="Mage" ? "4" : "3")+"_down" && sprite_get_name(player_visual_asset(pm_actor,"attack","down",1).sprite)=="spr_fg_"+pm_actor+"_attack1_down","attack stages pick the class's own attack strips (last stage "+(cls=="Mage" ? "4" : "3")+")");
+            // auto-hit poses (Codex 03.12.2026): hero and Arkanistin have a sheet for every hit, Samurai and Waldlaeufer for 7-9;
+            // the other hits play the attack pose of the chain stage (legacy: the stage alone decides)
+            var hp_all=pm_actor=="hero" || pm_actor=="arcanist";
+            if(hp_all)ft_check(sprite_get_name(player_visual_asset(pm_actor,"attack","down",1,7).sprite)=="spr_fg_"+pm_actor+"_hit7_down" && sprite_get_name(player_visual_asset(pm_actor,"attack","down",2,0).sprite)=="spr_fg_"+pm_actor+"_hit2_down" && player_visual_asset(pm_actor,"attack","down",1,9).hit==9,"hits 1-9 of "+pm_actor+" play their own pose sheets (legacy: the stage picks hit 1-4)");
+            else ft_check(sprite_get_name(player_visual_asset(pm_actor,"attack","down",1,8).sprite)=="spr_fg_"+pm_actor+"_hit8_down" && sprite_get_name(player_visual_asset(pm_actor,"attack","down",2,5).sprite)=="spr_fg_"+pm_actor+"_attack2_down" && sprite_get_name(player_visual_asset(pm_actor,"attack","down",3,0).sprite)=="spr_fg_"+pm_actor+"_attack3_down","hits 7-9 of "+pm_actor+" play their own sheets, 1-6 the attack pose of the chain stage");
+            var hc_ok=true,hc_bad="";
+            for(var hk=1;hk<=9;hk++){if(!player_hit_has(pm_actor,hk))continue;var hcn=-1,hcc=player_hit_contact(pm_actor,hk);
+                for(var pd=0;pd<5;pd++){var hs=asset_get_index("spr_fg_"+pm_actor+"_hit"+string(hk)+"_"+pm_drawn[pd]);if(!sprite_exists(hs) || (hcn>=0 && sprite_get_number(hs)!=hcn)){hc_ok=false;hc_bad="hit"+string(hk)+"_"+pm_drawn[pd];}else hcn=sprite_get_number(hs);}
+                if(hcc<0 || hcc>=hcn){hc_ok=false;hc_bad="contact of hit"+string(hk);}}
+            ft_check(hc_ok,"every own hit sheet of "+pm_actor+" exists in five directions and names its contact frame inside it"+(hc_bad!="" ? " (first fault "+hc_bad+")" : ""));
+            ft_check(player_hit_frame(6,3,0,10,30)==0 && player_hit_frame(6,3,9.9,10,30)==2 && player_hit_frame(6,3,10,10,30)==3 && player_hit_frame(6,3,29,10,30)==5 && player_hit_frame(4,0,0,4,16)==0,"the contact frame of a hit sheet shows exactly when the blow lands (wind-up before, follow-through after)");
+            var sw=atl_stage_window(atl_get("sword_chain"),3);ft_check(sw.tw==34 && sw.tc==42 && sw.te==56,"chain stage window of the timeline: windup, blow, end ("+string(sw.tw)+"/"+string(sw.tc)+"/"+string(sw.te)+")");
+            // Codex's effect boards (scripts/attack_fx): 24 frames each, the element picks the row; two boards could not be used
+            var fx_ok=true,fx_bad="",fx_keys=[1,2,3,4,5,6,7,8,9,"dis","flaw"];
+            for(var fi=0;fi<array_length(fx_keys);fi++){var fd=attack_fx_def(cls,fx_keys[fi]);if(is_undefined(fd))continue;
+                var fs=asset_get_index("spr_fx_atk_"+attack_fx_class_prefix(cls)+"_"+fd.spr),ff=attack_fx_make(cls,fx_keys[fi],pl.x,pl.y-16,pl.x+100,pl.y,0,1);
+                if(!sprite_exists(fs) || sprite_get_number(fs)!=24 || !is_struct(ff) || ff.kind!="hit_codex" || ff.row!=2){fx_ok=false;fx_bad=string(fx_keys[fi]);}}
+            ft_check(fx_ok,"every effect board of "+cls+" is a sprite of 24 frames (4 elements x 6 moments); the ice hit takes row 2"+(fx_bad!="" ? " (first fault "+fx_bad+")" : ""));
+            ft_check(is_struct(auto_hit_flourish_fx(cls,2,pl.x,pl.y-16,0,60,30)) && auto_hit_flourish_fx(cls,2,pl.x,pl.y-16,0,60,30).kind=="hit_codex" && (cls=="Sword" || cls=="Samurai" || !attack_fx_has(cls,cls=="Ranger" ? 4 : 9)),"auto hits show the board of Codex; Arkanistin 9 and Waldlaeufer 4 keep their drawn look (boards without a transparent background)");
+            var gv0=matrix_transform_vertex(attack_fx_ground_matrix(100,50,0,2),10,0,0),gv90=matrix_transform_vertex(attack_fx_ground_matrix(100,50,90,2),10,0,0),gv180=matrix_transform_vertex(attack_fx_ground_matrix(100,50,180,2),10,0,0);
+            ft_check(abs(gv0[0]-120)<.01 && abs(gv0[1]-50)<.01 && abs(gv90[0]-100)<.01 && abs(gv90[1]-(50-20*ATTACK_FX_GROUND))<.01 && abs(gv180[0]-80)<.01,"a ground effect turns in the ground plane: right stays right, up is shortened by the perspective, left is left ("+string(gv90[1])+")");
+            if(!variable_global_exists("class_effects"))global.class_effects=[];
+            var fxn=array_length(global.class_effects);attack_fx_discharge(pl,cls,-1,false,0,noone);attack_fx_discharge(pl,cls,2,true,0,noone);
+            var fxd=array_length(global.class_effects)-fxn;global.class_effects=[];
+            ft_check(fxd==((cls=="Ranger" || cls=="Samurai") ? 1 : 2),"discharge and flawless discharge show their boards where Codex's board could be used ("+string(fxd)+")");
+            if(cls=="Mage") { // her fox: follows, leaps in hit 2, gestures in hit 6, visual only
+                with(pl){fox_init();attack_hit=2;fox_prev_timer=0;attack_timer=30;fox_step();}
+                var fox_leap=pl.fox_role=="leap" && pl.fox_state=="leap";
+                with(pl){repeat(40)fox_step();attack_hit=6;fox_prev_timer=0;attack_timer=30;fox_step();}
+                ft_check(fox_leap && pl.fox_role=="cast" && sprite_exists(asset_get_index("spr_fg_fox_cast_left")) && sprite_exists(asset_get_index("spr_fg_fox_run_up_left")),"the fox leaps in hit 2 and gestures with its tail in hit 6; its sprites exist");
+                with(pl){attack_timer=0;fox_init();}
+            }
             global.ft_stage=3;global.ft_frame=0;break;
         case 3: // equipment
             var armor0=pl.armor_flat;
@@ -460,9 +493,10 @@ function ft_controller_tick() {
                     pl.class_target_x=pl.x+200;pl.class_target_y=pl.y;pl.attack_direction=0;
                     var n0=instance_number(ObjectLightningball);class_move_release(pl,5);
                     ft_check(instance_number(ObjectLightningball)-n0==3,"hit 5 (Sternenfaecher) fires three bolts");
-                    class_move_release(pl,6);var f6=global.class_effects[array_length(global.class_effects)-1];
+                    // the last effect that is not the board of Codex (scripts/attack_fx draws on top of the hit since 03.12.2026)
+                    class_move_release(pl,6);var f6=undefined;for(var fe=array_length(global.class_effects)-1;fe>=0;fe--)if(global.class_effects[fe].kind!="hit_codex"){f6=global.class_effects[fe];break;}
                     ft_check(f6.kind=="mage_star_nova","hit 6 is the supernova");
-                    class_move_release(pl,4);f6=global.class_effects[array_length(global.class_effects)-1];
+                    class_move_release(pl,4);for(var fe=array_length(global.class_effects)-1;fe>=0;fe--)if(global.class_effects[fe].kind!="hit_codex"){f6=global.class_effects[fe];break;}
                     ft_check(f6.kind=="mage_star" && abs(f6.radius-170*pl.spell_area)<.5,"hit 4 is the star orb ("+string(f6.radius)+")");
                 } else {
                     var counts=[1,3,5,0,7,0],okc=true;pl.attack_direction=0;pl.class_target_x=pl.x+200;pl.class_target_y=pl.y;global.class_effects=[];

@@ -20,6 +20,8 @@ ROOT = Path(__file__).resolve().parents[3]
 
 SPRITE_RULES = [
     (r'^spr_fg_swordsman_', 'Sprites/Charaktere/Schwertmeister'),   # tests/tools/characters/import_character_models.py
+    (r'^spr_fg_hero_', 'Sprites/Charaktere/Held'),                     # tests/tools/characters/import_codex_figures.py (03.12.2026)
+    (r'^spr_fg_(arcanist|fox)_', 'Sprites/Charaktere/Arkanistin_Fuchs'),  # tests/tools/characters/import_codex_figures.py (03.12.2026)
     (r'^spr_fg_samurai_', 'Sprites/Charaktere/Samurai'),               # tests/tools/characters/import_samurai.py (29.11.2026)
     (r'^spr_fg_mage_', 'Sprites/Charaktere/Arkanistin'),
     (r'^spr_fg_ranger_', 'Sprites/Charaktere/Waldlaeufer'),
@@ -37,6 +39,7 @@ SPRITE_RULES = [
     (r'^spr_bv2_(twins|fire|ice)', 'Sprites/Bosse/Zwillingshexen'),
     (r'^spr_bv2_(behemoth|swamp|brood)', 'Sprites/Bosse/Sumpfbehemoth'),
     (r'^(spr_fg_boss_|spr_mini_)', 'Sprites/Bosse/Minibosse'),
+    (r'^spr_fx_atk_', 'Sprites/Effekte/Attacken'),                    # tests/tools/vfx/import_attack_fx.py (03.12.2026)
     (r'^(spr_class_fx|spr_v2_fx|spr_fg_firebolt|spr_fg_icebolt|spr_comp_)', 'Sprites/Effekte'),
     (r'^(spr_master_|spr_dwp_|spr_ruin_)', 'Sprites/Welt/Wald'),
     (r'^spr_lv_sw_', 'Sprites/Welt/Sumpf'),
@@ -51,7 +54,7 @@ SCRIPT_RULES = [
     (r'^(gameplay|gameplay_polish|reset_round|player_artpack|apply_passives|hud|pause_tabs|menu_v3|world_map|pad_input|savegame|title_menu|run_progress|run_pickups|run_lives|progression_audit|render_pipeline|render_fx|fx_character)$', 'Skripte/Kern_und_Spieler'),
     (r'^(review_center|review_registry_data|test_room)$', 'Skripte/Entwicklung_Review'),
     (r'^(hazard_fx|fx_attacks|hazard_looks|hazard_depth|dragon_ultimate)$', 'Skripte/Kampf_und_Klassen'),
-    (r'^(master_combat|class_weapons|combat_feedback|attack_telegraph|attack_timeline)$', 'Skripte/Kampf_und_Klassen'),
+    (r'^(master_combat|class_weapons|combat_feedback|attack_telegraph|attack_timeline|attack_fx|arcanist_fox)$', 'Skripte/Kampf_und_Klassen'),
     (r'^(spell|spell_v2|spell_v2_catalog|spell_vfx|spell_world_v2|spell_choices_v2|spell_ui_v2|cast_spell|get_spell_data|spell_autocast|run_spell_stats|handle_chest_selection|passives_v3|spell_variants|abilities_v3|combo_charges|reactions)$',
      'Skripte/Zauber'),
     (r'^(boss_|dragon_)', 'Skripte/Bosse'),

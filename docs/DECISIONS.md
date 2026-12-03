@@ -1,10 +1,13 @@
 ---
 tags: [decisions, architektur, design]
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
 ## Antworten des Nutzers (03.12.2026)
+- **2026-12-03 · Einbau der Codex-Bögen (Auftrag des Nutzers; Umsetzung Agent):** Die Bögen sind Konzepttafeln ohne festes Raster; das Werkzeug schneidet Posen als zusammenhängende Teile, gleicht den Maßstab **je Zeile** an (ImageGen zeichnet die Zeilen eines Bogens verschieden groß) und nimmt für die linke Seite die **gespiegelten Rechtsansichten** (Zeilen 5–7 sind in jedem Bogen Rechtsansichten, die linken Zeilen nur in einigen; so wechselt die Kugel nicht zwischen zwei Animationen die Seite). Grund: eine einheitliche Figur aus uneinheitlichen Bögen. Die alten Sprites `swordsman`/`mage` bleiben im Projekt, bis der Nutzer die neuen gesehen hat.
+- **2026-12-03 · Effekt-Bögen werden zur Laufzeit gedreht statt in acht Zeilen geliefert (Agent):** Codex lieferte eine Richtung je Effekt; die Bodenebenen-Drehung (`attack_fx_ground_matrix`) ergibt jede Richtung und spart sieben Achtel des Texturspeichers. Unbrauchbare Bögen (weißer oder gemalter Hintergrund, andere Figur) ersetzt der Agent nicht durch eigene Zeichnung; die Hits behalten ihren gezeichneten Effekt.
+- **2026-12-03 · Gemalte Effekte auf dem Pixelraster (Agent nach Kanon, Kollision gemeldet):** Die Effekt-Bögen sind gemalt, nicht Pixelkunst. Nach [[Visuelles Leitbild & Animation]] 7.3 und Q1 stehen sie als Kunstpixel von 2 × 2 Weltpixeln ohne Filterung im Bild (wie der Behemoth), nicht weich gefiltert. Ob gemalte Effekte überhaupt zum Pixelbild passen und ob weiche Darstellung erlaubt sein soll, entscheidet der Nutzer.
 - **2026-12-03 · Visuelle Figurenentwürfe gewählt (Nutzer):** Held Entwurf 1 mit Morgenstern; Arkanistin/Fuchs Entwurf 3. Diese Bilder sind visuelle Grundlage für die folgenden Bögen, keine Freigabe der nicht einzeln geprüften PNGs. Ablage und technische Lücken: `FirstGame_ArtPack/characters/held_fuchs_2026-12/README.md`.
 
 ## Antworten des Nutzers (02.12.2026)

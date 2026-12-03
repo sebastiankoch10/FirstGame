@@ -12,14 +12,55 @@ function player_artpack_sprite(_name) {
     return _sprite;
 }
 
-/// Player figures (designs of Codex, 2026-11; import: tests/tools/characters/import_character_models.py).
-/// Sprites spr_fg_<actor>_<state>_<direction> exist for the five drawn directions down, down_left, left, up_left and
-/// up; right, down_right and up_right are the left-hand views mirrored at draw time. The weapon is part of the drawing.
-function player_actor(_class) {return _class=="Mage" ? "mage" : (_class=="Ranger" ? "ranger" : (_class=="Samurai" ? "samurai" : "swordsman"));}
+/// Player figures. Sprites spr_fg_<actor>_<state>_<direction> exist for the five drawn directions down, down_left, left,
+/// up_left and up; right, down_right and up_right are the left-hand views mirrored at draw time. The weapon is part of
+/// the drawing. Since 03.12.2026 (user order 02.12.) the Schwertmeister is the hero with the morning star ("hero") and the
+/// Arkanistin the design with her fox ("arcanist"), both by Codex (import: tests/tools/characters/import_codex_figures.py);
+/// Waldlaeufer and Samurai are the figures of 29.11. (import_character_models.py, import_samurai.py). The old swordsman
+/// and mage sprites stay in the project until the user has seen the new figures.
+function player_actor(_class) {return _class=="Mage" ? "arcanist" : (_class=="Ranger" ? "ranger" : (_class=="Samurai" ? "samurai" : "hero"));}
+/// True when the figure has its own pose sheet for auto hit _k (1-9): hero and Arkanistin for every hit, Samurai and
+/// Waldlaeufer for 7-9 (their hits 1-6 play the three attack poses by chain stage, as before).
+function player_hit_has(_actor,_k) {return _k>=1 && _k<=9 && ((_actor=="hero" || _actor=="arcanist") || ((_actor=="samurai" || _actor=="ranger") && _k>=7));}
 function player_actions(_actor) {
-    var a=["idle","turn","walk","run","attack1","attack2","attack3","jump","fall","dive","landing","slide","dodge","hurt","death"];
+    var a=["idle","turn","walk","run","jump","fall","dive","landing","slide","dodge","hurt","death"];
+    if(_actor=="hero" || _actor=="arcanist"){for(var k=1;k<=9;k++)array_push(a,"hit"+string(k));return a;}
+    array_push(a,"attack1","attack2","attack3");
     if(_actor=="mage")array_push(a,"attack4");
+    if(_actor=="samurai" || _actor=="ranger")array_push(a,"hit7","hit8","hit9");
     return a;
+}
+/// Frame of the blow in the pose sheet of auto hit _k (-1: no own sheet). Set by eye on the contact sheets of the import
+/// (import_codex_figures.py, `contact`; its --check compares this table).
+function player_hit_contact(_actor,_k) {
+    static t={hero:[1,2,2,2,2,3,3,3,3],arcanist:[3,3,3,3,3,4,3,3,3],samurai:[-1,-1,-1,-1,-1,-1,3,3,3],ranger:[-1,-1,-1,-1,-1,-1,4,3,4]};
+    return (variable_struct_exists(t,_actor) && _k>=1 && _k<=9) ? t[$ _actor][_k-1] : -1;
+}
+/// Frame of an _n-frame hit sheet at time _t of the stroke whose blow lands at _tc and whose pose ends at _te: the frames
+/// before the contact frame _c share the wind-up, the rest the follow-through, so the blow shows when the hit lands.
+function player_hit_frame(_n,_c,_t,_tc,_te) {
+    _c=clamp(_c,0,_n-1);
+    if(_t<_tc)return _c<=0 ? 0 : clamp(floor(_t/max(1,_tc)*_c),0,_c-1);
+    return clamp(_c+floor((_t-_tc)/max(1,_te-_tc)*(_n-_c)),_c,_n-1);
+}
+/// Start, blow and end of chain stage _stage on the timeline clock (melee classes: windup, hitbox_on, windup + dur).
+function atl_stage_window(_tl,_stage) {
+    var tw=0,tc=-1,te=-1,ev=_tl.events;
+    for(var i=0;i<array_length(ev);i++){var e=ev[i];if(!variable_struct_exists(e,"stage") || e.stage!=_stage)continue;
+        if(e.ev=="windup"){tw=e.t;te=e.t+e.dur;}else if(e.ev=="hitbox_on" && tc<0)tc=e.t;}
+    if(tc<0)tc=tw;if(te<=tc)te=tc+1;
+    return {tw:tw,tc:tc,te:te};
+}
+/// Frame of the running auto hit of the player (call in ObjectPlayer): melee classes on the chain clock, ranged classes
+/// on attack_timer with the release time of their timeline.
+function player_attack_frame(_n,_k) {
+    var c=player_hit_contact(visual_actor,_k);if(c<0)c=_n div 2;
+    if(variable_instance_exists(id,"sword_combo_active") && sword_combo_active) {
+        var w=atl_stage_window(atl_get(master_chain_name()),attack_stage);
+        return player_hit_frame(_n,c,sword_combo_clock-1-w.tw,w.tc-w.tw,w.te-w.tw);
+    }
+    var rel=variable_instance_exists(id,"attack_release") ? attack_release : attack_duration*.4;
+    return player_hit_frame(_n,c,attack_duration-attack_timer,rel,attack_duration);
 }
 /// Drawn direction and mirror for one of the eight direction names.
 function player_drawn_direction(_direction) {
@@ -57,10 +98,17 @@ function player_initialize_artpack() {
 }
 
 /// Select authored pose sequences; visual scale never changes the physical mask.
-function player_visual_asset(_actor,_action,_direction,_stage=1) {
-    if(_action=="attack")_action="attack"+string(clamp(_stage,1,_actor=="mage" ? 4 : 3));
+/// _hit: the auto hit 1-9 that plays (0 = unknown, legacy mode: the chain stage decides). A figure with its own sheet for
+/// that hit plays it (field hit > 0); the others play the attack pose of the chain stage.
+function player_visual_asset(_actor,_action,_direction,_stage=1,_hit=0) {
+    var hk=0;
+    if(_action=="attack") {
+        var k=_hit>0 ? _hit : ((_actor=="hero" || _actor=="arcanist") ? clamp(_stage,1,4) : 0);
+        if(player_hit_has(_actor,k)){hk=k;_action="hit"+string(k);}
+        else _action="attack"+string(clamp(_stage,1,_actor=="mage" ? 4 : 3));
+    }
     var d=player_drawn_direction(_direction);
-    return {sprite:player_artpack_sprite("spr_fg_"+_actor+"_"+_action+"_"+d.dir),mirror:d.mirror,size:1};
+    return {sprite:player_artpack_sprite("spr_fg_"+_actor+"_"+_action+"_"+d.dir),mirror:d.mirror,size:1,hit:hk};
 }
 
 /// GameMaker angles increase counter-clockwise; each octant has its own authored view.

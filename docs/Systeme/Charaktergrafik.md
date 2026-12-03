@@ -1,6 +1,6 @@
 ---
 tags: [system, grafik, charaktere]
-updated: 2026-11-29
+updated: 2026-12-03
 ---
 # Charaktergrafik
 
@@ -46,6 +46,18 @@ Kontrolle: `--report` zeigt die Zielhöhe jedes Bildes und markiert Dichte-Fäll
 - Samurai: Ausweichen ohne die Purzelposen (Rollen-Bogen Posen 1, 2, 2, 5, 6) und blasse Figur während des Stoßes (`ObjectPlayer` `Draw_0`); Nachbilder wie bei allen Klassen.
 - `player_hit_outline_draw` (`scripts/gameplay`): dünne Trefferlinie um die Füße, trägt den Schildanteil.
 
+## Seit 03.12.2026 (Nutzerauftrag 02.12.): Held, Arkanistin mit Fuchs, eigene Hit-Posen
+- **Neue Figuren von Codex** (Entwürfe gewählt vom Nutzer: Held 1, Arkanistin/Fuchs 3): `player_actor` gibt für `Sword` den Helden mit Morgenstern (`hero`), für `Mage` die Arkanistin (`arcanist`). Die alten Sprites `spr_fg_swordsman_*` und `spr_fg_mage_*` bleiben unbenutzt im Projekt, bis der Nutzer die neuen gesehen hat (Entfernen ist offen).
+- **Hit-Posen 1–9:** `spr_fg_<actor>_hit<k>_<richtung>` für Held und Arkanistin (alle neun), Samurai und Waldläufer (7–9; ihre Hits 1–6 spielen die Angriffsposen der Kettenstufe wie bisher, der Auftrag verlangte nur 7–9). `player_visual_asset(…, _hit)` wählt den Bogen des laufenden Hits (`attack_hit`, gesetzt in `master_sword_step` und `class_weapon_auto_step`; Altmodus: die Stufe). `player_hit_contact` nennt das Trefferbild je Bogen, `player_attack_frame` / `player_hit_frame` legen es genau auf den Treffer (Nahkampf: Kettenuhr und `atl_stage_window`; Fernkampf: Freigabezeit `attack_release`). Die Talentvorschau nutzt dieselbe Regel.
+- **Fuchs** (`scripts/arcanist_fox`): Begleiter der Arkanistin, nur Darstellung (keine Kollision, kein Schaden). Folgt ihr seitlich hinter ihr, läuft, sitzt, zuckt bei Treffern; spielt in jedem Auto-Hit mit: Hits 2 und 8 Sprung zum Ziel und zurück, Hit 3 Sprung zum Ziel und Schweifgeste dort, 6 und 9 lange, übrige kurze Schweifgeste. Sprites `spr_fg_fox_<idle|run|leap|cast|hurt>_<richtung>`, Standhöhe 40. Gezeichnet in `ObjectPlayer` `Draw_0` vor oder hinter ihr, je nach Tiefe.
+- **Import:** `python tests/tools/characters/import_codex_figures.py [--only hero,arcanist,fox,samurai,ranger] [--check] [--report] [--sheet PNG --states … --dirs …]`, Schneiden über `tests/tools/characters/codex_cells.py`. Befunde der Lieferung und was das Werkzeug dagegen tut:
+  - **Raster:** Die Leinwände halten kein 160er-Raster. Das Raster ergibt sich aus den Mittelpunkten der Figuren; jede Pose wird als zusammenhängende Teile ausgeschnitten (Kette und Klinge über die Zellgrenze bleiben ganz, Nachbarzeile und Fuchs bleiben draußen).
+  - **Maßstab:** Jeder Bogen hat seinen eigenen, und auch die Zeilen eines Bogens sind verschieden groß (meist Zeile 0 größer, die stehende Arkanistin 1,3-fach). Jede Zeile wird an der Körperhöhe ihrer Bezugspose auf die Standhöhe gebracht (Held 84, Arkanistin 88 mit Hut, Fuchs 40 je Bogen, weil er von der Seite flacher ist); `ratio` gibt die Höhe der Bezugspose zur Standpose (von Auge am Kontaktbogen).
+  - **Richtungen:** Nur einige Bögen zeichnen die linken Zeilen als Linksansicht, die meisten zeigen auch dort Rechtsansichten. Die Zeilen 5–7 (oben-rechts, rechts, unten-rechts) sind überall Rechtsansichten; das Werkzeug nimmt sie gespiegelt für die linke Seite, die Engine spiegelt wie bei allen Klassen für rechts. So wechselt die Kugel zwischen zwei Animationen nicht die Seite.
+  - **Farben:** eine Palette je Figur (Held und Arkanistin 48 Farben, Fuchs 24); die Hits 7–9 von Samurai und Waldläufer nehmen die Farben ihrer vorhandenen Sprites.
+  - **Leinwand:** Füße eine Zeile über dem Ursprung, Körperachse auf dem Ursprung; weit reichende Posen bekommen eine breitere Leinwand (bis 282 px).
+- **Platzhalter, weil die Bögen nicht passen:** Arkanistin Drehen (Bogen 4×6) = Stehen, Landen (Bogen 5×4) = erste Pose des Sprungs, Hit 5 (Entwurf 2 mit Geweihhut) = Posen von Hit 7, Hit 9 (Stab aus Entwurf 2) = Posen von Hit 4. Nicht verwendet: die Übersichten „Entladung/Makellos“ aller Klassen (andere Figuren als die gewählten), die Sammelübersichten Hits 1–6 von Samurai (rotes Gewand) und Waldläufer (Kapuze), der Paarbogen „Rolle mit der Arkanistin“ des Fuchses.
+
 ## Abhängigkeiten
 [[Spieler & Bewegung]] (Animationszustände, Bildtakt) · [[Klassen & Startwaffen]] (Angriffsbilder je Kombostufe) · [[Ausrüstung]] (Icons, Stufe) · [[UI, HUD & Menüs]] (Charakterauswahl) · [[Licht, Wetter & Effekte]] (Randlicht, Nachbilder der Rolle) · [[Tests & QA]] (Suiten `visual`, `feature`, `classes`)
 
@@ -55,4 +67,5 @@ Kontrolle: `--report` zeigt die Zielhöhe jedes Bildes und markiert Dichte-Fäll
 - **Keine Haar- und Umhangfedern mehr:** Haar und Umhang bewegen sich nur noch in der Zeichnung.
 - **Seitenlage von Ausweichen, Hechtsprung, Slide und Tod** stammt von Codex (Umrissmitte); dort kann die Figur zwischen Bildern leicht seitlich springen.
 - **Ausweichstufen** (`bewegungsstufen/`: Rückschritt, Phasendash, Phasenlauf) sind nur im ArtPack, nicht importiert; Mechanik offen (Nutzerentscheidung 29.11.).
-- **Kollisionsmaske:** `combat_mask()` (`scripts/gameplay`) dupliziert `spr_fg_swordsman_idle_down`; die Box kommt aus dessen Ursprung und ist für alle Klassen gleich.
+- **Held und Arkanistin von Codex (03.12.):** KI-Konzeptbögen, nicht künstlerisch abgenommen; Größe einzelner Posen kann um etwa ±10 % schwanken (Maßstab von Auge), die Schweifgeste des Fuchses oben-links schaut nach rechts (so im Bogen). Fuchs-Posen je Hit (`fuchs/hit1–9` des Auftrags) fehlen in der Lieferung; Sprung und Schweifgeste vertreten sie.
+- **Kollisionsmaske:** `combat_mask()` (`scripts/gameplay`) dupliziert seit 03.12. `spr_fg_hero_idle_down` (vorher `spr_fg_swordsman_idle_down`); die Box kommt aus dessen Ursprung und ist für alle Klassen gleich.

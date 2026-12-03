@@ -45,6 +45,7 @@ function combo_discharge(_pl,_flawless,_cls=undefined,_el=undefined) { // class 
     if(instance_exists(t))dir=point_direction(_pl.x,_pl.y-10,t.x,t.y-10);
     run_stats_cast(-3);fx_shock(_pl.x,_pl.y,_flawless ? 200 : 120,_flawless ? make_color_rgb(255,214,120) : make_color_rgb(150,200,255));fg_sfx(_flawless ? "explosion" : "spell_select");
     feedback_toast_add(combo_discharge_name(cls,el,_flawless),_flawless ? make_color_rgb(255,214,120) : make_color_rgb(170,210,255));
+    attack_fx_discharge(_pl,cls,el,_flawless,dir,t); // Codex's board of the discharge on top of its drawn form (scripts/attack_fx)
     if(!_flawless) {
         switch(cls) {
             case "Sword":spell_field_add(-3,"cx_storm",x0,y0,170,round(pw*1.1),1.05,0,{el:el});break;

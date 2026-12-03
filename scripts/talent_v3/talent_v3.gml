@@ -387,9 +387,9 @@ function tv3_preview_step(_pv,_n,_dt,_hx,_fy,_tx) {
         if(!_pv.fired && _pv.clock>=release) {
             _pv.fired=true;
             var sh=master_hit_shape(k,samurai,ev.radius,ev.span);
-            _pv.slash={stage:stage,span:sh.span,radius:sh.radius,life:ev.life,age:0,baked:sh.baked};
+            _pv.slash={stage:stage,span:sh.span,radius:sh.radius,life:ev.life,age:0,baked:sh.baked || attack_fx_has(cls,k)};
             if(sh.wave>0)array_push(_pv.fx,{kind:"sword_wave",x:_hx,y:_fy-10,sx:0,sy:0,damage:0,radius:sh.wave,duration:.42,age:0,ticks:0,angle:0});
-            var hf=auto_hit_flourish_fx(cls,k,_hx,_fy-16,0,sh.radius,sh.span);if(is_struct(hf))array_push(_pv.fx,hf); // own look of the hit
+            var hf=auto_hit_flourish_fx(cls,k,_hx,_fy-16,0,sh.radius,sh.span,_tx,_fy-8,_pv.el);if(is_struct(hf))array_push(_pv.fx,hf); // own look of the hit
             if(_tx-_hx<=sh.radius+12)_pv.struck=.18;
         }
     } else {
@@ -406,7 +406,7 @@ function tv3_preview_step(_pv,_n,_dt,_hx,_fy,_tx) {
                 if(k==4 || k==6)array_push(_pv.fx,{kind:"ranger_rain",x:_tx,y:_fy-8,sx:0,sy:0,damage:0,radius:k==6 ? 150 : 125,duration:k==6 ? 1.57 : 1.25,age:0,ticks:0,angle:0,waves:k==6 ? 7 : 5});
                 else {var count=k==2 ? 3 : (k==3 ? 5 : (k==5 ? 7 : 1)),spread=k==5 ? 9 : 8;for(var i=0;i<count;i++)array_push(_pv.shots,{x:_hx+23,y:_fy-20,dir:(i-(count-1)*.5)*spread,v:16,row:4,r:5,life:30});}
             }
-            var hf=auto_hit_flourish_fx(cls,k,_hx,_fy-16,0,60,30);if(is_struct(hf))array_push(_pv.fx,hf); // own look of the hit
+            var hf=auto_hit_flourish_fx(cls,k,_hx,_fy-16,0,60,30,_tx,_fy-8,_pv.el);if(is_struct(hf))array_push(_pv.fx,hf); // own look of the hit
         }
     }
     if(variable_struct_exists(_pv,"slash") && is_struct(_pv.slash)){_pv.slash.age+=_dt*60;if(_pv.slash.age>_pv.slash.life)_pv.slash=undefined;}
@@ -451,10 +451,14 @@ function tv3_preview_draw(_x,_y,_w,_h,_n,_el) {
     global.class_effects=pv.fx;class_effects_draw();global.class_effects=keep;
     // the figure: the same sprite and frame rule as ObjectPlayer (Step)
     var stage=melee ? ((k-1) mod 3)+1 : (cls=="Mage" ? (k==5 ? 1 : (k==6 ? 4 : k)) : (k==1 ? 1 : ((k==4 || k==6) ? 3 : 2)));
-    var busy=pv.clock<info.dur,a=busy ? player_visual_asset(actor,"attack","right",stage) : player_visual_asset(actor,"idle","right");
+    var busy=pv.clock<info.dur,a=busy ? player_visual_asset(actor,"attack","right",stage,spell_legacy() ? 0 : k) : player_visual_asset(actor,"idle","right");
     if(sprite_exists(a.sprite)) {
-        var cnt=sprite_get_number(a.sprite),prog=clamp(pv.clock/max(1,info.dur),0,1),fr=busy ? clamp(floor(prog*cnt*(actor=="mage" ? 1.7 : (actor=="ranger" ? 2 : 1))),0,cnt-1) : (floor(current_time/250) mod cnt);
-        if(busy && actor=="swordsman")fr=clamp(master_sword_frame(stage,atl_time(atl_get(master_chain_name()),"windup",stage)+pv.clock-1),0,cnt-1);
+        var cnt=sprite_get_number(a.sprite),prog=clamp(pv.clock/max(1,info.dur),0,1),fr=busy ? clamp(floor(prog*cnt*(actor=="ranger" ? 2 : 1)),0,cnt-1) : (floor(current_time/250) mod cnt);
+        if(busy && a.hit>0) { // own sheet of the hit: blow on contact, as in the game (player_attack_frame)
+            var hc=player_hit_contact(actor,a.hit);if(hc<0)hc=cnt div 2;
+            if(melee){var w=atl_stage_window(atl_get(master_chain_name()),stage);fr=player_hit_frame(cnt,hc,pv.clock-1,w.tc-w.tw,w.te-w.tw);}
+            else fr=player_hit_frame(cnt,hc,pv.clock,atl_time(class_move_timeline(k),"release"),info.dur);
+        }
         draw_sprite_ext(a.sprite,fr,hx,fy,a.mirror,1,0,c_white,1);
     }
     // the stroke of the melee classes: the game's slash, unless the figure's frames carry it

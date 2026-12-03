@@ -79,6 +79,9 @@ attack_damage = 20;
 
 // Angriffslogik
 attack_stage = 1;          // Aktuelle Angriffsanimation (1 = erste Animation)
+attack_hit = 0;            // auto hit 1-9 that plays (0 = legacy: the stage decides); own pose sheets since 03.12.2026
+attack_release = 0;        // release time of the ranged classes on attack_timer (hit poses)
+visual_hit = 0;
 attack_timer = 0;          // Timer für Angriffssequenz (Abklingzeit)
 buffered_attack = false;   // Angriffspuffer: Speichert Eingaben während der Animation
 attack_hitbox_created = false;

@@ -1,6 +1,6 @@
 ---
 tags: [system, klassen]
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 # Klassen & Startwaffen
 
@@ -51,8 +51,15 @@ Drei Klassen mit eigener automatischer Startwaffe: Schwertmeister (`Sword`), Ark
 ## Seit 02.12.2026 (Nutzerauftrag): Hits 7–9
 - Mit dem vierten großen Knoten laufen die Auto-Hits bis 9 (Schleife 7-8-9). Nahkampf: `master_hit_shape` Hits 7–9 (Schwertmeister Doppelwelle, Kreuzhieb, Himmelsspalter; Samurai Iai, Kreuzschnitt, Mondsichel), Ketten 1–3, 4–6, 7–9 in `master_sword_start`. Fernkampf: `weapon_move_numbers` und `class_move_release` (Arkanistin Sternenlanze, Doppelnova, Kometenfall; Waldläufer Durchschuss, Neunerfächer, Sternenpfeil), `class_move_timeline`. Namen in `weapon_moves`, Aussehen vorerst aus den Hits 4–6 (`auto_hit_flourish_fx`). Werte erste Werte. Katalog: [[Klassen]] 3.
 
+## Seit 03.12.2026 (Nutzerauftrag): Effekte von Codex
+- **`scripts/attack_fx`:** die Effekt-Bögen von Codex (`FirstGame_ArtPack/vfx/attacken_2026-12/`) als Sprites `spr_fx_atk_<klasse>_<hit1–9|dis|flaw>`, je 24 Bilder (Zeile = Element neutral, Feuer, Eis, Blitz; sechs Zeitstände). `attack_fx_table` legt je Hit fest, wie der Effekt steht (`ground` am Boden in Angriffsrichtung gedreht, `side` seitlich gespiegelt und bis 35° geneigt, `round` fest am Ort), wo (`self` mit Vorversatz, `target` am Ziel) und wie lange.
+- **Einbau:** `auto_hit_flourish_fx` (`scripts/master_combat`) liefert zuerst den Codex-Effekt (Art `hit_codex`, gezeichnet von `attack_fx_draw` in `class_effects_draw`, auch in der Talentvorschau); die früheren Platzhalter `hit_*` bleiben nur für Hits ohne brauchbaren Bogen (Arkanistin 9, Waldläufer 4). Beim Nahkampf trägt der Bogen den Schlag (`hit.baked`), die Schlagspur an der Reichweite bleibt. Entladung und Makellos-Entladung zeigen ihren Bogen über der gezeichneten Form (`attack_fx_discharge` in `combo_discharge`).
+- **Richtungen:** Die Bögen zeigen eine Richtung; `attack_fx_ground_matrix` dreht sie in der Bodenebene (entzerren, drehen, stauchen mit `ATTACK_FX_GROUND`), das ergibt jede Richtung.
+- **Import:** `python tests/tools/vfx/import_attack_fx.py [--check|--sheet DIR|--only KLASSE]` (Zellen an den ruhigsten Linien geschnitten, Schleier entfernt, Größe je Hit, Ursprung am Ansatzpunkt; `--sheet` zeigt alle Bilder und die acht Richtungen).
+
 ## Abhängigkeiten
 [[Spieler & Bewegung]] · [[Talente]] (Klassenbäume) · [[Ausrüstung]] (Waffenschaden %) · [[Licht, Wetter & Effekte]] · [[Progression & Level-up]] (Waffenkarten)
 
 ## Bekannte Probleme
+- **Codex-Bögen ohne Freigabe:** Größe und Ansatzpunkt je Effekt sind nach Aufnahmen gesetzt, nicht künstlerisch abgenommen. Vier Bögen sind nicht eingebaut (kein transparenter Hintergrund oder ein ganzes Bild): Arkanistin Hit 9, Waldläufer Hit 4 und Entladung, Samurai Makellos.
 - Die QA-Telemetrie braucht exakte Code-Anker in `class_weapons` und `master_combat` (siehe AGENTS.md).

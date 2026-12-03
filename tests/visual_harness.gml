@@ -18,7 +18,7 @@ function vh_check(_ok, _msg) {
 function vh_init() {
     if (variable_global_exists("vh_ready")) return;
     global.vh_ready = true; global.vh_checks = 0; global.vh_failed = false; global.vh_failures = []; global.vh_metrics = {};
-    global.vh_classes = ["Sword", "Mage", "Ranger", "Samurai"]; global.vh_actors = ["swordsman", "mage", "ranger", "samurai"];
+    global.vh_classes = ["Sword", "Mage", "Ranger", "Samurai"]; global.vh_actors = ["hero", "arcanist", "ranger", "samurai"]; // hero and Arkanistin of Codex since 03.12.2026
     global.vh_class = 0; global.vh_stage = 0; global.vh_frame = 0; global.vh_render = false; global.vh_world_shot = ""; global.vh_done = false;
 }
 function vh_show_error(_msg, _abort = false) {show_debug_message("VISUAL_EXCEPTION show_error " + string(_msg)); throw string(_msg);}
@@ -39,12 +39,12 @@ function vh_api_checks(_actor) {
     var dirs = ["right", "up_right", "up", "up_left", "left", "down_left", "down", "down_right"], acts = player_actions(_actor), ok = true, mirrored = 0;
     for (var a = 0; a < array_length(acts); a++) for (var d = 0; d < 8; d++) {
         var v = player_visual_asset(_actor, acts[a], dirs[d]);
-        if (!sprite_exists(v.sprite) || sprite_get_xoffset(v.sprite) != 80 || sprite_get_yoffset(v.sprite) != 145) ok = false;
+        if (!sprite_exists(v.sprite) || sprite_get_xoffset(v.sprite) * 2 != sprite_get_width(v.sprite) || sprite_get_yoffset(v.sprite) != sprite_get_height(v.sprite) - 15) ok = false; // a wider canvas keeps the origin on the body axis, 15 px above the bottom
         if (v.mirror < 0) mirrored++;
     }
-    vh_check(ok && mirrored == 3 * array_length(acts), "all " + string(array_length(acts)) + " states resolve in eight directions with feet at 80/145, three mirrored");
+    vh_check(ok && mirrored == 3 * array_length(acts), "all " + string(array_length(acts)) + " states resolve in eight directions with the origin on the body axis below the feet, three mirrored");
     vh_check(weapon_definition(global.selected_character).kind != "" && pl.weapon_cooldown >= 0, "start weapon mechanics independent of the figure");
-    if (_actor == "swordsman") { // hitstop (combat_feedback): physical base-weapon hits freeze the enemy picture, visual only
+    if (_actor == "hero") { // hitstop (combat_feedback): physical base-weapon hits freeze the enemy picture, visual only
         var e = instance_create_layer(pl.x + 60, pl.y, "Instances", ObjectMonster), keep = global.selected_character, ok_pic = false, ok_back = false;
         global.selected_character = "Sword"; hit_reaction(e, pl, 0);
         var hs_set = variable_instance_exists(e, "hitstop_t") && abs(e.hitstop_t - HITSTOP_FRAMES / 60) < .001;
@@ -61,12 +61,12 @@ function vh_api_checks(_actor) {
 #macro VH_FEET 110
 function vh_sheet(_actor, _name) {
     var dirs = ["right", "up_right", "up", "up_left", "left", "down_left", "down", "down_right"];
-    var acts = [["idle", 0], ["walk", 2], ["run", 5], ["attack1", 1], ["attack2", 1], ["attack3", 1], ["jump", 1], ["slide", 1], ["dodge", 1], ["hurt", 1], ["death", 4]];
+    var acts = [["idle", 0, 1], ["walk", 2, 1], ["run", 5, 1], ["attack", 1, 1], ["attack", 1, 2], ["attack", 1, 3], ["jump", 1, 1], ["slide", 1, 1], ["dodge", 1, 1], ["hurt", 1, 1], ["death", 4, 1]]; // attack: stage 1-3 (hit sheets of hero and Arkanistin)
     var W = VH_CW * array_length(acts), H = VH_CW * 8;   // cells fit the 1:1 figures
     var s = surface_create(W, H);
     surface_set_target(s); draw_clear_alpha(c_black, 0);
     for (var r = 0; r < 8; r++) for (var c = 0; c < array_length(acts); c++) {
-        var v = player_visual_asset(_actor, acts[c][0], dirs[r]);
+        var v = player_visual_asset(_actor, acts[c][0], dirs[r], acts[c][2]);
         draw_sprite_ext(v.sprite, min(acts[c][1], sprite_get_number(v.sprite) - 1), c * VH_CW + 60, r * VH_CW + VH_FEET, v.mirror, 1, 0, c_white, 1);
     }
     surface_reset_target();
@@ -84,6 +84,9 @@ function vh_cell_rows(_b, _W, _c, _r) {
     }
     return [top, bottom];
 }
+/// Standing height range of a figure: Samurai and hero 84 (import rule STAND, the hero's hair may add a pixel), the
+/// Arkanistin 88 with her hat (her staff's orb reaches up to 92 seen from the front), the Waldlaeufer 80.
+function vh_stand(_actor) {return _actor == "samurai" ? [81, 86] : (_actor == "hero" ? [83, 86] : (_actor == "arcanist" ? [86, 93] : [80, 80]));}
 /// Rendering checks (called from the GUI draw hook so surfaces are legal everywhere).
 function vh_render_checks(_actor, _cls) {
     var sheet = vh_sheet(_actor, _cls + "-figure"), W = VH_CW * 11, heights = "", ok = true, filled = 0;
@@ -91,9 +94,10 @@ function vh_render_checks(_actor, _cls) {
     for (var r = 0; r < 8; r++) {
         var rows = vh_cell_rows(sheet, W, 0, r), h = rows[1] - rows[0] + 1;
         heights += string(h) + " ";
-        if (rows[0] < 0 || rows[1] != VH_FEET - 1 || (_actor == "samurai" ? (h < 81 || h > 86) : h != 80)) ok = false; // the adult Samurai stands 82-84 px (import_samurai.py)
+        // the hero's morning star rests on the ground in front of his feet and may lie one row lower
+        if (rows[0] < 0 || rows[1] < VH_FEET - 1 || rows[1] > VH_FEET - 1 + (_actor == "hero" ? 1 : 0) || h < vh_stand(_actor)[0] || h > vh_stand(_actor)[1]) ok = false;
     }
-    vh_check(ok, "standing figure " + (_actor == "samurai" ? "82-84" : "80") + " px high with the feet on the foot line in every direction (" + heights + ")");
+    vh_check(ok, "standing figure " + string(vh_stand(_actor)[0]) + "-" + string(vh_stand(_actor)[1]) + " px high with the feet on the foot line in every direction (" + heights + ")");
     for (var r = 0; r < 8; r++) for (var c = 0; c < 11; c++) if (vh_cell_rows(sheet, W, c, r)[0] >= 0) filled++;
     vh_check(filled == 88, "every state of the sheet shows the figure in every direction (" + string(filled) + " of 88 cells)");
     global.vh_metrics[$ _actor + "_cells"] = filled;

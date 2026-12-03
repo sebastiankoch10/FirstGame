@@ -8,7 +8,7 @@ var use_artpack_sprite = sprite_exists(visual_sprite_index);
 var draw_xscale = player_scale * visual_mirror * visual_size;
 var draw_yscale = player_scale * visual_size;
 // Idle breath is a small render transform, not additional authored sprite frames.
-if((visual_actor=="mage" || visual_actor=="ranger") && state==player_state.idle && attack_timer<=0 && motion_state==player_motion_state.grounded && hp>0)draw_yscale*=1+sin(current_time/420)*.008;
+if((visual_actor=="arcanist" || visual_actor=="ranger") && state==player_state.idle && attack_timer<=0 && motion_state==player_motion_state.grounded && hp>0)draw_yscale*=1+sin(current_time/420)*.008;
 var motion_direction = 0;
 var trail_length = 0;
 
@@ -53,6 +53,8 @@ if (!sprite_exists(player_draw_sprite)) {
     exit;
 }
 // The figure carries its weapon in the drawing; equipment is not drawn on it (Visuelles Leitbild 5.5a).
+var fox_front=visual_actor=="arcanist" && fox_in_front();
+if(visual_actor=="arcanist" && !fox_front)fox_draw(); // her fox behind her (scripts/arcanist_fox)
 var life = player_motion_life();
 // Graphics overhaul: rim light in the colour of the strongest light and a white hit flash (fx_character)
 var fx_char_on = fx_char_begin(id, player_draw_sprite, draw_xscale);
@@ -60,6 +62,7 @@ var fx_char_on = fx_char_begin(id, player_draw_sprite, draw_xscale);
 var phase_alpha = (visual_actor=="samurai" && dodge_timer>0 && hp>0) ? .68 : 1;
 draw_sprite_ext(player_draw_sprite, player_draw_frame, x, y - jump_height, draw_xscale * life.sx, draw_yscale * life.sy, life.rot, hud_hit_flash>0 ? make_color_rgb(255,85,82) : c_white, phase_alpha);
 fx_char_end(fx_char_on);
+if(fox_front)fox_draw(); // the fox in front of her
 fx_draw = {spr: player_draw_sprite, frame: player_draw_frame, x: x, y: y - jump_height, xs: draw_xscale * life.sx, ys: draw_yscale * life.sy}; // afterimages of the dodge roll (fx_dash_step)
 
 if (damage_reduction>0 && variable_instance_exists(id,"orbit_angle")) {

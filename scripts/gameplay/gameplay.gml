@@ -5,7 +5,7 @@
 #macro VIEW_H 540
 function combat_mask() {
     if (!variable_global_exists("body_mask") || !sprite_exists(global.body_mask)) {
-        global.body_mask=sprite_duplicate(spr_fg_swordsman_idle_down);
+        global.body_mask=sprite_duplicate(spr_fg_hero_idle_down);
         // Same physical offsets (-10,-29)..(10,-7) around the foot origin, whatever the art canvas is
         // (was hard-coded 38,59..58,81 for the 96 px frame; the density switch moved the origin to 80,145).
         var ox=sprite_get_xoffset(global.body_mask),oy=sprite_get_yoffset(global.body_mask);

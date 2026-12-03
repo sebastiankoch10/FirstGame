@@ -26,6 +26,8 @@ LEGACY = ART / '_legacy'
 CLASS_OVERHAUL = ART / 'characters' / 'class_overhaul'                 # class effects (import_class_effects.py)
 CHARACTER_DESIGNS_2026_11 = ART / 'characters' / 'entwuerfe_2026-11'   # player figures (Codex); characters/import_character_models.py
 SAMURAI_DRAFTS_2026_11 = ART / 'characters' / 'samurai_animation_drafts_2026-11'   # fourth class (Codex, 29.11.2026); characters/import_samurai.py
+HERO_FOX_2026_12 = ART / 'characters' / 'held_fuchs_2026-12'   # hero with morning star, Arkanistin, fox (Codex, 03.12.2026); characters/import_codex_figures.py
+AUTO_HIT_POSES_2026_12 = ART / 'characters' / 'hits_2026-12'   # auto-hit poses of all classes (Codex, 03.12.2026); characters/import_codex_figures.py
 # enemies and bosses
 MASTER_WORLD = ART / 'environment' / 'master_world'                  # forest world incl. skeleton frames
 FOREST_ENEMIES_2026_11 = ART / 'enemies' / 'forest_enemies_2026-11'   # six forest enemies and their effects (Codex, 29.11.2026); enemies/import_forest_enemies.py
@@ -43,6 +45,7 @@ LEVEL1_MUSIC_2026_11 = ART / 'audio' / 'level1_music_concept_2026-11'   # level 
 # effects and environment
 SPELL_V2 = ART / 'vfx' / 'spell_v2'
 SPELL_CATALOG = SPELL_V2 / 'catalog.json'
+ATTACK_FX_2026_12 = ART / 'vfx' / 'attacken_2026-12'   # effect boards of the auto hits and discharges (Codex, 03.12.2026); vfx/import_attack_fx.py
 ENVIRONMENT = ART / 'environment' / 'environment'
 
 

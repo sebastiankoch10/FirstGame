@@ -65,11 +65,11 @@ var visual_direction = player_visual_direction(visual_direction_angle);
 
 var visual_name = "spr_fg_" + visual_actor + "_" + visual_action + "_" + visual_direction;
 var visual_key = visual_name;
-if (visual_action == "attack") visual_key += "_" + string(attack_stage);
+if (visual_action == "attack") visual_key += "_" + string(attack_stage) + "_" + string(attack_hit);
 
 if (visual_animation_key != visual_key) {
-    var visual_asset=player_visual_asset(visual_actor,visual_action,visual_direction,attack_stage);
-    visual_sprite_index=visual_asset.sprite; visual_mirror=visual_asset.mirror; visual_size=visual_asset.size;
+    var visual_asset=player_visual_asset(visual_actor,visual_action,visual_direction,attack_stage,attack_hit);
+    visual_sprite_index=visual_asset.sprite; visual_mirror=visual_asset.mirror; visual_size=visual_asset.size; visual_hit=visual_asset.hit;
     visual_animation_key = visual_key;
     visual_frame_index = 0;
 }
@@ -83,12 +83,14 @@ if (sprite_exists(visual_sprite_index)) {
     else if(visual_action=="run")visual_fps=11;
     else if (visual_action == "attack" || visual_action == "jump" || visual_action == "fall" || visual_action == "hurt") visual_fps = 10;
     else if (visual_action == "dive" || visual_action == "slide") visual_fps = 12;
-    if(visual_actor=="swordsman" && visual_action=="hurt")visual_fps=18;
 
     if (visual_action == "attack") {
         var attack_progress = 1 - clamp(attack_timer / max(1,attack_duration), 0, 1);
-        visual_frame_index = visual_actor=="swordsman" && sword_combo_active ? master_sword_frame(attack_stage,sword_combo_clock-1) : clamp(floor(attack_progress * visual_frame_count), 0, visual_frame_count - 1);
-        if(visual_actor=="mage" || visual_actor=="ranger")visual_frame_index=clamp(floor(attack_progress*visual_frame_count*(visual_actor=="mage" ? 1.7 : 2)),0,visual_frame_count-1);
+        if(visual_hit>0)visual_frame_index=player_attack_frame(visual_frame_count,visual_hit); // own sheet of the hit: blow on contact
+        else {
+            visual_frame_index = clamp(floor(attack_progress * visual_frame_count), 0, visual_frame_count - 1);
+            if(visual_actor=="ranger")visual_frame_index=clamp(floor(attack_progress*visual_frame_count*2),0,visual_frame_count-1);
+        }
     } else if (visual_action=="dodge") {
         visual_frame_index=min(visual_frame_count-1,floor(dodge_elapsed/movement_config().dodge_duration*visual_frame_count));
     } else if (visual_action=="slide") {
@@ -105,6 +107,7 @@ if (sprite_exists(visual_sprite_index)) {
 } else {
     visual_animation_key = visual_key;
 }
+if(visual_actor=="arcanist")fox_step(); // her fox follows and takes part in the auto hits (scripts/arcanist_fox)
 
 var camera_x = clamp(x - VIEW_W / 2, 0, max(0, room_width - VIEW_W));
 var camera_y = clamp(y - VIEW_H / 2, 0, max(0, room_height - VIEW_H));

@@ -101,7 +101,7 @@ function reset_round()
         global.player.slide_timer = 0;
         global.player.slide_direction = 0;
         global.player.attack_timer = 0;
-        global.player.attack_stage = 1;
+        global.player.attack_stage = 1;global.player.attack_hit = 0;
         global.player.buffered_attack = false;
         global.player.attack_hitbox_created = false;
         global.player.attack_cooldown = 0;

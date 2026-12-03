@@ -36,7 +36,7 @@ function class_weapon_auto_step() {
         tl=class_move_timeline(k);pending=100+k;class_combo_index=k;
     }
     var wind=tl.events[0];
-    attack_stage=wind.stage;attack_duration=wind.dur;
+    attack_stage=wind.stage;attack_duration=wind.dur;attack_hit=spell_legacy() ? 0 : class_combo_index;attack_release=atl_time(tl,"release");
     attack_timer=attack_duration;class_pending=pending;class_release=atl_time(tl,"release");
     weapon_cooldown=max(12,ceil(weapon.cooldown/(1+weapon_haste)));
 }
@@ -212,6 +212,7 @@ function class_effects_draw() {
     for(var i=0;i<array_length(global.class_effects);i++) {
         var f=global.class_effects[i],p=f.age/f.duration;
         if(string_pos("burst",f.kind)==1){vfx_class_burst(f.x,f.y,f.radius,p,real(string_delete(f.kind,1,5)),tier);continue;}
+        if(f.kind=="hit_codex"){attack_fx_draw(f,p);continue;} // board of Codex (scripts/attack_fx)
         if(string_pos("hit_",f.kind)==1){vfx_auto_hit_draw(f,p);continue;} // own look of every auto hit (master_combat)
         if(f.kind=="mage_arc") {
             vfx_arc_sweep(f.x,f.y,f.angle,60,f.radius,p,4,tier);

@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, klassen]
-updated: 2026-12-02
+updated: 2026-12-03
 status: verbindlich (Fachgebiet Spielerklassen)
 ---
 # Klassen
@@ -65,7 +65,7 @@ Abnahme nach [[Qualitätsstandard]]:
 ## 3. Klassenprofile (nur Besonderheiten)
 
 ### Schwertmeister (`Sword`, Figur `swordsman`; früher „Schwertkämpfer“)
-- **Wird ersetzt (Nutzer 02.12.2026):** durch einen Helden mit Morgenstern (Kugel mit Stacheln an einer Kette), neue Figur und neue Auto-Hits 1–9 („da möchte ich coole“). Der Klassenschlüssel `Sword` bleibt. Codex entwirft und zeichnet (Antwort des Nutzers auf die Rückfrage: Codex-Bilder sind besser als vom Agenten gezeichnete), Auftrag: `FirstGame_ArtPack/characters/AUFTRAG_CODEX_HELD_UND_FUCHS_2026-12.md`. Am 03.12. wählte der Nutzer Entwurf 1; Konzept- und Aktionsbögen liegen in `FirstGame_ArtPack/characters/held_fuchs_2026-12/`. Die bisherige Figur gilt im Spiel bis zur Integration.
+- **Wird ersetzt (Nutzer 02.12.2026):** durch einen Helden mit Morgenstern (Kugel mit Stacheln an einer Kette), neue Figur und neue Auto-Hits 1–9 („da möchte ich coole“). Der Klassenschlüssel `Sword` bleibt. Codex entwirft und zeichnet (Antwort des Nutzers auf die Rückfrage: Codex-Bilder sind besser als vom Agenten gezeichnete), Auftrag: `FirstGame_ArtPack/characters/AUFTRAG_CODEX_HELD_UND_FUCHS_2026-12.md`. Am 03.12. wählte der Nutzer Entwurf 1; Konzept- und Aktionsbögen liegen in `FirstGame_ArtPack/characters/held_fuchs_2026-12/`. **Seit 03.12. im Spiel** (Bewegung und Hits 1–9 aus den Bögen von Codex, [[Charaktergrafik]]); künstlerisch nicht abgenommen. Die alte Figur ist nicht mehr im Spiel.
 - **Rolle:** Nahkampf, Bewegung, kontrollierte Fläche. Robust (Ist: 120 HP, Tempo 3,2, Power 2).
 - **Startwaffe:** Kette aus drei Hieben mit festem Ablauf (`master_combat`, `ObjectSwordHitbox`). Slash-Effekte mit drei visuellen Stufen.
 - **Talentrichtung:** Druckwelle am Finale, Rundumhieb, Sturmangriff nach Ausweichrolle, Heilung beim Finale.
@@ -77,7 +77,7 @@ Abnahme nach [[Qualitätsstandard]]:
   - Erste Klasse des Vertical Slice.
 
 ### Arkanistin (`Mage`, Figur `mage`; früher „Zaubermeisterin“)
-- **Neu mit Fuchs (Nutzer 02.12.2026):** eine neue Figur der Arkanistin mit einem Fuchs als ständigem Begleiter, der Teil ihrer Auto-Hits ist (eigene Bögen). Gleicher Auftrag an Codex wie beim Helden. Am 03.12. wählte der Nutzer Entwurf 3; Konzept- und Aktionsbögen liegen in `FirstGame_ArtPack/characters/held_fuchs_2026-12/`. Die bisherige Figur gilt im Spiel bis zur Integration.
+- **Neu mit Fuchs (Nutzer 02.12.2026):** eine neue Figur der Arkanistin mit einem Fuchs als ständigem Begleiter, der Teil ihrer Auto-Hits ist (eigene Bögen). Gleicher Auftrag an Codex wie beim Helden. Am 03.12. wählte der Nutzer Entwurf 3; Konzept- und Aktionsbögen liegen in `FirstGame_ArtPack/characters/held_fuchs_2026-12/`. **Seit 03.12. im Spiel** mit dem Fuchs als Begleiter (nur Darstellung, spielt in jedem Hit mit, [[Charaktergrafik]]); künstlerisch nicht abgenommen.
 - **Rolle:** langsame, wuchtige Kombos. Zerbrechlich (Ist: 70 HP, Tempo 2,8, Power 4).
 - **Startwaffe:** Vierer-Kombo, danach wieder von vorn:
   1. Kristallprojektil
@@ -122,6 +122,8 @@ Nutzer: „Für alle Auto-Hits und die großen Kombo-Dinger coole eigene Animati
 - **Liegende Tornados:** Windwirbel laufen auch waagerecht, als Spirale um eine Flugbahn (um einen Pfeil, entlang einer Kette, als rollender Wirbel über den Boden).
 - **Lesbarkeit (G5):** eigene Effekte bleiben unter den Bossgefahren und decken keine Warnung zu; die Treffer-Pose ist klar erkennbar.
 - **Element:** Hat der große Knoten des Hits ein Element (Feuer, Eis, Blitz), trägt der Effekt dessen Farbe und dessen Zusatz (Glut, Frost, Funkenbögen), die Form bleibt.
+
+**Stand des Einbaus (03.12.2026):** Die Bögen von Codex sind im Spiel: Posen der Hits 1–9 für Held und Arkanistin, 7–9 für Waldläufer und Samurai ([[Charaktergrafik]]); Effekte aller Hits, der Entladungen und der Makellos-Formen als Bögen mit Element-Zeilen, die das Spiel in jede Angriffsrichtung dreht ([[Klassen & Startwaffen]]). Nicht eingebaut, weil der Bogen keinen transparenten Hintergrund hat oder andere Figuren zeigt: Effekte Arkanistin Hit 9, Waldläufer Hit 4 und Entladung, Samurai Makellos; Posen Arkanistin Hit 5 und 9 (Entwurf 2), die Übersichten „Entladung/Makellos“ und die Sammelübersichten Hits 1–6 von Waldläufer und Samurai. Der Fuchs hat keine eigenen Posen je Hit (Sprung und Schweifgeste vertreten sie). Die Effekte sind gemalt (keine Pixelkunst) und stehen als Kunstpixel von 2 × 2 Weltpixeln im Bild ([[Visuelles Leitbild & Animation]] 7.3).
 
 **Held mit Morgenstern (`Sword`, ersetzt den Schwertmeister)** – schwer, Reichweite über die Kette, Einschläge im Boden.
 

@@ -168,6 +168,10 @@ Zweck: Balancing über ganze Spielstände statt einzelne Runden (Vorgabe des Nut
 - Runden 0–2 mit unverwundbaren Bots in Level 1, drei Kontostände: `QA/data/balance-2026-12-01/` (Befehle, Seeds, Ergebnisse, Lesart). Stufenziel erreicht, Auto-Hit-Anteil nicht (Kollision gemeldet), Klassen nur in der Richtung angeglichen.
 - Spielstand-Simulation Akt 1 ohne Unverwundbarkeit (48 Läufe): kein Bot schafft Level 1 in 6 Versuchen; Nahkampf scheitert am Drachen, Fernkampf stirbt in Minute 3–6 an Waldfee-Flächen und Spucke und kommt nicht voran (Bericht `k4-act1.md` im selben Ordner).
 
+## Seit 03.12.2026 (Einbau der Codex-Grafiken)
+- Feature-Suite (1155 Prüfungen): Hit-Posen je Klasse (eigene Bögen, Trefferbild im Bogen, Zeitfenster der Kettenstufe), Effekt-Bögen (24 Bilder, Element-Zeile, Drehung in der Bodenebene, Entladungen), der Fuchs (Sprung in Hit 2, Schweifgeste in Hit 6). Die Figurenprüfungen von `feature`, `classes` und `visual` erlauben breitere Leinwände (Ursprung auf der Körperachse, 15 px über dem Rand) und kennen die Standhöhen Held 83–86, Arkanistin 86–93 px.
+- `record_scene.py combat --hits 3|6|9` filmt mit freigeschalteten Hits (auch `--class Samurai`). Zwei Aufnahmen derselben Szene nicht parallel starten (gemeinsame Szenendatei), und keine Aufnahme neben `qa.py` (das Aufräumen nach einer Suite löscht die Bilder der Aufnahme).
+
 ## Abhängigkeiten
 Alle Systeme, besonders [[Bosse]] · [[Talente]] · [[Ausrüstung]] · [[Level & Welten]] · [[Klassen & Startwaffen]]
 

@@ -5,31 +5,27 @@ agent: Claude
 ---
 # Übergabe (wird nach jeder Aufgabe überschrieben, max. ~40 Zeilen)
 
-**Zuletzt dran:** Claude, 03.12.2026 nachts, großer Auftrag nach dem zweiten Spieltest (Roadmap K30–K39); dazwischen Codex, 03.12. 00:29 (Grafikentwürfe, keine Code-Änderung). **Alles lokal committet, nichts gepusht.** GameMaker war während der Arbeit offen: beim Öffnen „Neu laden“ wählen (neue Skripte `spell_variants`, `abilities_v3`, `combo_charges`, `reactions`).
+**Zuletzt dran:** Claude, 03.12.2026 vormittags, Einbau der Codex-Grafiken (Roadmap K38/K39); davor Codex, 03.12. 00:29 (Bildlieferung, Commit `178df618`). **Alles lokal committet, nichts gepusht.** GameMaker war offen: beim Öffnen „Neu laden“ wählen (305 neue Sprites, neue Skripte `arcanist_fox`, `attack_fx`).
 
-## Stand (Reihenfolge der Arbeit)
-- **Kanon:** Entscheidungen und Entwürfe in [[Progression & Builds]] (Fähigkeiten, Wahlränge, Kombo-Ladungen, Reaktionstabelle), [[Kampf & Begegnungen]] 7, [[Boss-Design]] E3, [[Fähigkeiten, VFX & Audio]] („Alle Attacken in Tiefe“, Glutwind), [[Klassen]] 3 (Auto-Hits 1–9 und Entladungen aller Klassen), [[Leitbild]] 2.
-- **K32 Horde:** 100 Gegner bei Minute 5, 260 bei Minute 30 (Obergrenze 300), Schwarmwellen, Eliten mit Eigenschaften.
-- **K30 Fähigkeiten:** 4 + 4 Plätze, 12 + 12 im Angebot, Wahlränge 3/6/9 für alle 24, Wahlfenster im Level-up.
-- **K31 Kombo-Ladungen:** Knoten „Ladung“ und „Kombo 7–9 und Makellos“, Hits 7–9, 32 Entladungen.
-- **K36:** festes Element je Fähigkeit, 15 Reaktionen (die Waffe zündet), Fusion auf Rang 9, Duo-Karten (`scripts/reactions`).
-- **K34 Teil 1:** Sumpfbehemoth und Zwillingshexen spielen geschriebene Kämpfe (vier Phasen, Kessel in ihren Farben, Enrage); Glutwind über Durchflug und Spur der Zwillinge (ihr Schachbrett).
-- **K35 Teil 1:** Glutschweif des Feuerballs, drehender Trichter im Schwerkraftbrunnen.
-- **Leistung:** Kesselwand 7,5 → 4,1 ms je Bild (kleine Trichter mit einem Band).
-- **Codex-Bildauftrag abgeschlossen (Codex, 03.12., Commit `178df618`):** Held Entwurf 1, Arkanistin/Fuchs Entwurf 3 gewählt (Nutzer, [[DECISIONS]]); 32 Figurenbilder, 30 Auto-Hit-/Sonderposenbilder und 44 Effektbilder liegen in `FirstGame_ArtPack/characters/held_fuchs_2026-12/`, `characters/hits_2026-12/` und `vfx/attacken_2026-12/`. Konzeptgrafik, keine GameMaker-Ressourcen; exakte 160×160-Zellen, 8 Richtungen und Framezuschnitte sind ausdrücklich noch nicht bestätigt. Dateien und offene Punkte stehen in den jeweiligen READMEs. Einbau bleibt K38/K39.
+## Stand
+- **Figuren:** Schwertmeister ist jetzt der Held mit Morgenstern (`hero`), die Arkanistin die Figur mit Fuchs (`arcanist`), beide in acht Richtungen aus den Bögen von Codex ([[Charaktergrafik]]). Der Fuchs ist Begleiter (nur Darstellung) und spielt in jedem Hit mit (`scripts/arcanist_fox`).
+- **Hit-Posen:** eigene Bögen für Hits 1–9 (Held, Arkanistin) bzw. 7–9 (Samurai, Waldläufer); das Trefferbild jedes Bogens liegt genau auf dem Treffer (`player_hit_contact`, `player_attack_frame`).
+- **Effekte:** alle Codex-Bögen mit transparentem Hintergrund als Sprites mit Element-Zeilen; das Spiel dreht sie in jede Angriffsrichtung (`scripts/attack_fx`, [[Klassen & Startwaffen]]). Sie ersetzen die Platzhalter `hit_*`; Entladungen zeigen ihren Bogen über der gezeichneten Form.
+- **Werkzeuge:** `tests/tools/characters/import_codex_figures.py` (mit `codex_cells.py`), `tests/tools/vfx/import_attack_fx.py`; beide mit `--check` (0 Befunde) und `--sheet`. `record_scene.py combat --hits 9` filmt alle neun Hits.
+- **Entscheidungen** ([[DECISIONS]] 03.12.): Maßstab je Zeile, gespiegelte Rechtsansichten für links, Drehung zur Laufzeit statt acht Zeilen, gemalte Effekte als Kunstpixel 2 × 2 (Kanon 7.3/Q1; Kollision gemeldet).
 
 ## Tests (03.12.)
-- Docs, Anker, Static, Regression 841, Boss 199, Level 48, Klassen 151, Grafik 30, Welt 100: PASS.
-- Feature 1126: zwei von drei Läufen brachen mit 0xC0000005 in Stufe 16 ab (Tonsystem, schon vor dieser Arbeit, siehe unten); mit dem Endstand Feature 1126, Regression 841, Klassen 151, Level 48 PASS.
-- Aufnahmen geprüft: Durchflug der Zwillinge, Schwerkraftbrunnen, Feuerball.
+- PASS: docs, anchors, static, regression 841, feature 1155, classes 151, level 48, boss 199, world 100, visual 30 (visual und static nach den letzten Testanpassungen erneut). `import_codex_figures.py --check` und `import_attack_fx.py --check`: 0 Befunde.
+- Aufnahmen geprüft (`record_scene.py combat --hits 9`): Held, Arkanistin mit Fuchs, Samurai, Waldläufer; Effekte auf 2 × 2-Kunstpixeln beim Helden.
 
 ## Offen (nur zur Information; was als Nächstes kommt, entscheidet der Nutzer)
-- **Aus dem Auftrag:** K33 Stärke nach Bot-Messung einstellen; K34 übrige Attacken von Behemoth und Zwillingen in Tiefe, Minibosse, Länge der Drachenattacken; K35 übrige Zauber und Gegner; K37 gründlicher Durchgang über die Oberfläche (größere Ladungsrauten, Übersicht der Reaktionen im Pausemenü, Hinweis im Wahlfenster); K38/K39 Einbau der Codex-Bilder.
-- **Leistung der Bosskämpfe:** Lastmessung 23–25 ms je Bild (27.11.: 17–18 ms), Posten in [[Bugs & Ideen]].
-- **Sichten:** alles vom 02.12. im eigenen Spiel; Werte sind erste Werte.
+- **Von Codex neu:** Effekte Arkanistin 9, Waldläufer 4 und Entladung, Samurai Makellos (kein transparenter Hintergrund bzw. ganzes Bild); Posen Arkanistin Hit 5 und 9 (Entwurf 2), Drehen und Landen; Fuchs-Posen je Hit; Hits 1–6 von Waldläufer und Samurai im Spielaussehen; Entladung/Makellos als Posenbögen; Begleiter und Klone als Figuren ([[Bugs & Ideen]]).
+- **Sichten und entscheiden:** neue Figuren und Effekte im eigenen Spiel; gemalte Effekte im Pixelbild (2 × 2 oder weich); danach alte Sprites `swordsman`/`mage` entfernen.
+- **Aus dem Auftrag 02.12.:** K33 Bot-Messung und Stärke, K34/K35 Rest (übrige Boss- und Zauberattacken in Tiefe), K37 Oberfläche.
+- **Leistung der Bosskämpfe:** 23–25 ms je Bild (Posten in [[Bugs & Ideen]]).
 
 ## Bekannte Bugs / Risiken
 - **GameMaker schreibt alte Fassungen zurück:** beim Öffnen „Neu laden“.
-- Absturzcode 0xC0000005 der Testprogramme: beim Beenden und (03.12.) mitten im Lauf; eingegrenzt auf das Tonsystem (ohne Ton 0 von 9 Abstürzen, mit Ton 9 von 31), Ursache offen ([[Bugs & Ideen]]).
-- Mehr als etwa 250 Gegner drücken die Bildrate unter 60; `runtime_cap` senkt dann den Bestand.
+- Absturzcode 0xC0000005 der Testprogramme (Tonsystem, Ursache offen, [[Bugs & Ideen]]).
+- Größe der Codex-Effekte von Auge gesetzt; Bodenriss des Helden und Schnitte der Samurai können Gegner überdecken (G5).
 - Nicht von Claude: `.cache/` und Codex-Ordner im ArtPack liegen unversioniert; dort nichts überschreiben oder löschen.

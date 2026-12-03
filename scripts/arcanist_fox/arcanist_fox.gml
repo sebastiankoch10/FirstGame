@@ -1,0 +1,80 @@
+/// The Arkanistin's fox (Codex, design 3, 03.12.2026; user order 02.12.: "die Arkanistin mit dem Fuchs ... der Fuchs
+/// ist Teil der Attacke, nicht nur Begleiter"). A companion drawn beside her; visual only: no collision, no damage, never a
+/// target. It follows her with a short lag, runs when she runs, sits when she stands and takes part in every auto hit:
+///   hits 2 and 8  it leaps to the target and back (Sternensichel, Doppelnova: the second nova is its own);
+///   hit 3         it leaps to the target and draws the glyph with its tail there (Glyphenkreis);
+///   hits 6 and 9  a long tail gesture at her side (Supernova: it howls; Kometenfall: it calls the comet);
+///   hits 1, 4, 5, 7 a short tail gesture at her side.
+/// Sprites spr_fg_fox_<idle|run|leap|cast|hurt>_<direction> (import_codex_figures.py). Codex has not drawn the fox's own
+/// poses for the hits yet (fuchs/hit1-9 of the order); leap and gesture stand in for them. State lives in the player (fox_*).
+#macro FOX_SIDE 24
+function fox_init() {
+    fox_x=x+FOX_SIDE;fox_y=y+4;fox_z=0;fox_state="idle";fox_frame=0;fox_face=270;
+    fox_role="";fox_role_t=0;fox_role_dur=0;fox_from_x=fox_x;fox_from_y=fox_y;fox_to_x=fox_x;fox_to_y=fox_y;
+    fox_prev_timer=0;fox_hurt=0;fox_prev_flash=0;
+}
+/// Role of the fox in auto hit _k: [kind, seconds]. kind "leap" (to the target and back), "glyph" (to the target, gesture
+/// there), "cast" (gesture at her side).
+function fox_hit_role(_k) {
+    if(_k==2 || _k==8)return ["leap",.55];
+    if(_k==3)return ["glyph",.75];
+    if(_k==6 || _k==9)return ["cast",.7];
+    return ["cast",.35];
+}
+function fox_step() {
+    if(!variable_instance_exists(id,"fox_x"))fox_init();
+    var dt=clamp(delta_time/1000000,0,.05);
+    // a new auto hit starts when the attack timer is set again (class_weapon_auto_step)
+    if(hp>0 && attack_timer>fox_prev_timer && attack_hit>0) {
+        var r=fox_hit_role(attack_hit);
+        fox_role=r[0];fox_role_dur=r[1];fox_role_t=0;fox_from_x=fox_x;fox_from_y=fox_y;
+        var tx=variable_instance_exists(id,"class_target_x") ? class_target_x : x,ty=variable_instance_exists(id,"class_target_y") ? class_target_y+10 : y;
+        // land beside the target, not on it
+        var a=point_direction(tx,ty,fox_x,fox_y);fox_to_x=tx+lengthdir_x(18,a);fox_to_y=ty+lengthdir_y(12,a);
+        fox_face=point_direction(fox_x,fox_y,tx,ty);
+    }
+    fox_prev_timer=attack_timer;
+    if(variable_instance_exists(id,"hud_hit_flash")){if(hud_hit_flash>0 && fox_prev_flash<=0 && hp>0)fox_hurt=.25;fox_prev_flash=hud_hit_flash;}
+    fox_hurt=max(0,fox_hurt-dt);
+    fox_z=0;
+    if(fox_role!="") {
+        fox_role_t+=dt;var u=fox_role_t/max(.01,fox_role_dur);
+        if(u>=1){fox_role="";}
+        else if(fox_role=="leap") { // out in the first 45 %, back in the rest, both as a jump
+            var o=u<.45 ? u/.45 : 1-(u-.45)/.55;
+            fox_x=lerp(fox_from_x,fox_to_x,o);fox_y=lerp(fox_from_y,fox_to_y,o);fox_z=sin(pi*(u<.45 ? u/.45 : (u-.45)/.55))*16;
+            fox_face=u<.45 ? point_direction(fox_from_x,fox_from_y,fox_to_x,fox_to_y) : point_direction(fox_to_x,fox_to_y,fox_from_x,fox_from_y);
+            fox_state="leap";fox_frame=clamp(floor((u<.45 ? u/.45 : (u-.45)/.55)*5),0,4);
+        } else if(fox_role=="glyph") { // leap out in 40 %, then the tail draws the circle
+            if(u<.4){var o2=u/.4;fox_x=lerp(fox_from_x,fox_to_x,o2);fox_y=lerp(fox_from_y,fox_to_y,o2);fox_z=sin(pi*o2)*16;fox_state="leap";fox_frame=clamp(floor(o2*5),0,4);}
+            else{fox_x=fox_to_x;fox_y=fox_to_y;fox_state="cast";fox_frame=clamp(floor((u-.4)/.6*4),0,3);}
+        } else {
+            fox_state="cast";fox_frame=clamp(floor(u*4),0,3);
+        }
+    }
+    if(fox_role=="") {
+        // follow: beside her and a little behind, on the side away from where she looks
+        var side=facing_direction+(lengthdir_x(1,facing_direction)>=0 ? -120 : 120);
+        var ax=x+lengthdir_x(FOX_SIDE,side),ay=y+4+lengthdir_y(FOX_SIDE*.55,side);
+        var d=point_distance(fox_x,fox_y,ax,ay),moving=false;
+        if(d>3) {
+            var sp=min(460,max(80,d*7))*dt,m=min(d,sp);
+            var dir=point_direction(fox_x,fox_y,ax,ay);fox_x+=lengthdir_x(m,dir);fox_y+=lengthdir_y(m,dir);
+            moving=d>10;if(moving)fox_face=dir;
+        }
+        if(!moving && hp>0)fox_face=facing_direction;
+        var st=fox_hurt>0 ? "hurt" : (moving ? "run" : "idle");
+        if(st!=fox_state){fox_state=st;fox_frame=0;}
+        var rate=st=="run" ? 12 : (st=="hurt" ? 8 : 4),n=st=="run" ? 6 : (st=="hurt" ? 2 : 4);
+        fox_frame=st=="hurt" ? min(n-1,fox_frame+rate*dt) : (fox_frame+rate*dt) mod n;
+    }
+}
+/// Draws the fox; ObjectPlayer calls it before or after the figure, whichever stands further back (fox_in_front).
+function fox_draw() {
+    if(!variable_instance_exists(id,"fox_x"))return;
+    var a=player_drawn_direction(player_visual_direction(fox_face)),spr=asset_get_index("spr_fg_fox_"+fox_state+"_"+a.dir);
+    if(!sprite_exists(spr))return;
+    if(level_world_room())fx_char_shadow(fox_x-2,fox_y+2,11-fox_z*.15,4,fox_z>0 ? .18 : .32);
+    draw_sprite_ext(spr,clamp(floor(fox_frame),0,sprite_get_number(spr)-1),round(fox_x),round(fox_y-fox_z),a.mirror,1,0,c_white,1);
+}
+function fox_in_front() {return variable_instance_exists(id,"fox_y") && fox_y>=y;}
