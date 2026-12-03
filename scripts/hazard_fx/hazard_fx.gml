@@ -114,6 +114,10 @@ function hz_crackle(_g,_t,_k,_seed=0) {
 }
 
 // ---------------- Telegraph (warning) ----------------
+/// Test of the user (03.12.2026: "alle Gefahrenwarnungen ausschalten, dann kann ich besser entscheiden, wo man sie
+/// braucht"): no warning of an enemy attack is drawn; timing, hit test and the picture of the attack itself stay. true
+/// shows them again (tests that read the warning pixels set it, tests/class_dragon_harness.gml).
+global.hazard_warnings_shown=false;
 /// Queue an enemy warning; drawn by telegraph_flush() sorted by time to impact. _el: element (-1 = from colour).
 /// Since 30.11.2026 there is no marker any more (user decision: all danger markings go): a warning without a look of
 /// its own gets the precursor of its element and shape (hz_auto_look, scripts/hazard_looks).
@@ -138,6 +142,7 @@ function telegraph_flush() {
     global.hz_frame=frame+1;
     global.hz_pre_left=cap;global.hz_pre_left_late=round(cap*.3);global.hz_pre_later=false;hz_boss_rect(); // precursor elements per frame
     if(!variable_global_exists("tg_queue") || array_length(global.tg_queue)==0)return;
+    if(!global.hazard_warnings_shown){global.tg_queue=[];return;} // warnings switched off (test of the user, 03.12.2026)
     var q=global.tg_queue,soon=999;
     for(var i=0;i<array_length(q);i++)soon=min(soon,q[i].remain);
     array_sort(q,function(_a,_b){return _b.remain-_a.remain;});

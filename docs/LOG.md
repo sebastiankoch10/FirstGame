@@ -4,6 +4,13 @@ updated: 2026-12-03
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-03 · Claude · K41 Tempo und Gegner, Warnungen aus (Test), alte Effekte weichen, Klasse „Held“
+- K41: Stufen 1–3 billig, 4–6 Übergang (`progression_config`); Fußvolk mit vollem Leben, Gegner ×1,1 (`global.horde_speed_k` in `enemy_pursue`, `reset_round`); Grundmenge 48–260, Nachschub bis 12, Zuschlag nach Tötungstempo (`population_profile`, `population_step`, `horde_kill_bonus` in `survivor_balance`). Messung `run_career.py --god` ausgewertet, Rangtabelle in `QA/tools/analyze_career.py`.
+- Gefahrenwarnungen als Test aus (`global.hazard_warnings_shown` in `hazard_fx`, `boss_hazards_v2`; Kugel des Lobs bleibt: `hz_lob_ball` in `hazard_looks`); classes setzt sie für ihre Prüfungen an.
+- Unter einem Codex-Bogen entfallen alte Darstellungen derselben Attacke (Flag `board`: `class_weapons`, `fx_world`, `master_combat`, `combo_charges`); der alte Zauberkreis der Arkanistin ist damit weg. Ton der Entladung wiederhergestellt (Fehler aus K40).
+- Anzeigename „Held“ statt „Schwertmeister“ (`gameplay`, `review_center`, Auswertung), Doku: AGENTS, Leitbild, Klassen, Klassen & Startwaffen.
+- Kreis am Behemoth untersucht (Aufnahme): gestapeltes Licht der Feuerball-Einschläge am Bosskörper; Behebung in K46.
+
 ### 2026-12-03 · Claude · K45 Rucksack 99, Fusions-Icon und -Karte, Gabe statt Duo-Karte
 - Rucksack 99 Plätze mit Scrollen (Mausrad, rechter Stick, Ziehen an den Rand) und Bildlaufleiste, Spalten nach Kartenbreite (acht statt sechs): `equipment` (`equipment_panel_geometry`, `equipment_bag_rect` mit `vis`, `equipment_bag_scroll_step`), `menu_v3`, `equipment_ui`.
 - Fusion: zusammengesetztes Icon (`spell_fusion_icon` in `spell`), eigene Karte in Level-up und Zauber-Reiter (`spell_fusion_detail_draw` in `spell_ui_v2`), Tooltip (`mv3_spells_fusion_tip`).

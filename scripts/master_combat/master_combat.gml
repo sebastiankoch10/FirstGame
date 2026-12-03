@@ -53,7 +53,7 @@ function master_sword_step() {
             hit.board=board;if(board)hit.baked=true; // Codex's board of the hit carries the stroke (scripts/attack_fx)
             // weapon hits look like steel; the element of the node that owns the hit colours them (user 03.12.2026)
             var wel=spell_legacy() ? -1 : weapon_element(),wc=spell_legacy() ? make_color_rgb(255,214,140) : weapon_fx_color(wel,1);
-            if(sh.wave>0){var wf=class_fx_add("sword_wave",x,y-10,hit.damage*sh.wave_mult,sh.wave*spell_area,.42);if(is_struct(wf))wf.el=wel;}
+            if(sh.wave>0){var wf=class_fx_add("sword_wave",x,y-10,hit.damage*sh.wave_mult,sh.wave*spell_area,.42);if(is_struct(wf)){wf.el=wel;wf.board=board;}} // under a board only its damage (03.12.2026)
             auto_hit_flourish(id,k,hit.direction,hit.hit_radius,hit.hit_half_angle); // own look of every auto hit (01.12.2026)
             if(sh.light>0)light_pulse(x,y-12,sh.light,wc,sh.light>=250 ? .9 : .8,sh.light>=250 ? .3 : .25);
             hit.lifetime=ev.life;hit.total_lifetime=ev.life;

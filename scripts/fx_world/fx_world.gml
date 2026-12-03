@@ -187,13 +187,14 @@ function fx_sword_swing(_x,_y,_dir,_half,_r,_sweep,_finisher) {
 }
 /// Particles of the class effects (called from class_effects_step after the age update; visual only).
 function fx_class_effect_particles(_f,_dt) {
-    var f=_f;
+    var f=_f,bd=class_fx_board(f);if(bd && f.kind!="mage_star" && f.kind!="mage_star_nova")return; // under a board of Codex only the star's flight (03.12.2026)
     switch(f.kind) {
         case "mage_star":case "mage_star_nova":{
             var flight=clamp(f.age/.85,0,1);
             if(f.age<.85){var xx=lerp(f.sx,f.x,flight),yy=lerp(f.sy,f.y,flight)-sin(pi*flight)*180,dir=point_direction(0,0,f.x-f.sx,(f.y-f.sy)-180*pi*cos(pi*flight));
                 fxp_trail(xx,yy,dir,4,420,1.2);if(vfx_random(1)<.5)fxp_add(xx+vfx_random_range(-8,8),yy+vfx_random_range(-8,8),0,vfx_random_range(10,40),vfx_random_range(.3,.5),4,1,FXP_SHARD,FXP_EMIT,60,1,.1);}
             // the ground answers before the star lands: arcane motes gather on the target spot
+            if(bd)break; // the board stands on the target spot
             if(f.age>.55 && f.age<1)fxp_gather(f.x,f.y-4,f.radius*.6,4,.7);
             if(f.age>=1 && !variable_struct_exists(f,"fx_boom")){f.fx_boom=1;fxp_impact(f.x,f.y-4,4,.5);}
             if(f.kind=="mage_star_nova" && f.age>=1.32 && variable_struct_exists(f,"fx_boom") && f.fx_boom==1){f.fx_boom=2;fxp_impact(f.x,f.y-4,4,.4);}

@@ -139,7 +139,8 @@ function bv2_hazards_draw(_pass=0) {
             // show_lead: the warning appears only this long before the hit (passes that build up one after another)
             if(variable_struct_exists(h,"quiet") && h.quiet)continue;
             if(variable_struct_exists(h,"show_lead") && h.warning-h.age>h.show_lead)continue;
-            if(_pass!=2 && !hz_look_warning(h,col))telegraph_draw(g,col,el);continue;
+            if(_pass!=2){if(!global.hazard_warnings_shown){if(h.kind=="mini_lob")hz_lob_ball(h);continue;} // warnings off (03.12.2026): only the lobbed shot in flight
+                if(!hz_look_warning(h,col))telegraph_draw(g,col,el);}continue;
         }
         if(_pass==1)continue;
         var age=h.age-h.warning;if(age>h.active+.3)continue;

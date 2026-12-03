@@ -26,12 +26,15 @@ function hz_look_warning(_h,_col) {
     if(variable_struct_exists(_h,"warn_g")){var w=_h.warn_g;w.elapsed=_h.age;w.duration=_h.warning;telegraph_draw(w,_col,hz_element_of(k));return true;}
     if(k=="mini_lob") {
         telegraph_draw(g,_col,1,"shadow"); // the shadow of the lobbed shot grows on its landing circle
-        var p=clamp(_h.age/max(.001,_h.warning),0,1),xx=lerp(_h.src_x,g.x,p),gy=lerp(_h.src_y,g.y,p),hh=sin(p*pi)*125;
-        draw_set_alpha(.5);draw_set_color(c_black);draw_ellipse(xx-11,gy-4,xx+11,gy+4,false);
-        draw_set_alpha(1);draw_set_color(make_color_rgb(204,96,235));draw_circle(xx,gy-hh,11,false);draw_set_color(c_white);draw_circle(xx-3,gy-hh-3,3,false);
-        return true;
+        hz_lob_ball(_h);return true;
     }
     return bc_hazard_telegraph(_h,_col);
+}
+/// The lobbed shot of a miniboss in flight with its small shadow (the attack itself, drawn also with warnings off).
+function hz_lob_ball(_h) {
+    var g=_h.g,p=clamp(_h.age/max(.001,_h.warning),0,1),xx=lerp(_h.src_x,g.x,p),gy=lerp(_h.src_y,g.y,p),hh=sin(p*pi)*125;
+    draw_set_alpha(.5);draw_set_color(c_black);draw_ellipse(xx-11,gy-4,xx+11,gy+4,false);
+    draw_set_alpha(1);draw_set_color(make_color_rgb(204,96,235));draw_circle(xx,gy-hh,11,false);draw_set_color(c_white);draw_circle(xx-3,gy-hh-3,3,false);
 }
 function hz_look_active(_h,_age,_col) {
     var k=_h.kind,g=_h.g;

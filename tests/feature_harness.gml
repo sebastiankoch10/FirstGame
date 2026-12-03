@@ -882,13 +882,11 @@ function ft_controller_tick() {
             // --- fewer, bigger level-ups
             var sum_new=0,sum_old=0;for(var i=1;i<=59;i++)sum_new+=progression_cost_normal(i);for(var i=1;i<=113;i++)sum_old+=progression_cost_base(i);
             ft_check(progression_cost(1)==progression_cost_base(1) && abs(sum_new-sum_old*progression_config().scale)<=30,"59 level-ups cost what 113 cost before, times the scale of the curve (first one unchanged): "+string(sum_new));
-            // quick first levels (user order 01.12.2026)
-            var first6=0,same_late=true;for(var i=1;i<=6;i++)first6+=progression_cost(i);
-            for(var i=13;i<=59;i++)if(progression_cost(i)!=progression_cost_normal(i))same_late=false;
-            // the usual curve itself is not monotone (it groups one or two old levels alternately, level 12 costs 73), so
-            // the rise is checked up to level 11; level 12 already costs what the usual curve costs
-            var ease=progression_cost(12)==progression_cost_normal(12);for(var i=1;i<=12;i++)if(progression_cost(i)>progression_cost_normal(i) || (i>1 && i<=11 && progression_cost(i)<progression_cost(i-1)))ease=false;
-            ft_check(first6<=120 && same_late && ease,"the first six level-ups cost "+string(first6)+" particles, levels 7-12 ease into the usual curve, from 13 on it is unchanged");
+            // quick first levels: since 03.12.2026 only the first minute (user playtest), three cheap levels and a bridge of three
+            var first3=0,same_late=true;for(var i=1;i<=3;i++)first3+=progression_cost(i);
+            for(var i=7;i<=59;i++)if(progression_cost(i)!=progression_cost_normal(i))same_late=false;
+            var ease=progression_cost(6)==progression_cost_normal(6);for(var i=1;i<=6;i++)if(progression_cost(i)>progression_cost_normal(i) || (i>1 && progression_cost(i)<progression_cost(i-1)))ease=false;
+            ft_check(first3<=40 && same_late && ease,"only the first minute is quick: the first three level-ups cost "+string(first3)+" particles, levels 4-6 ease into the usual curve, from 7 on it is unchanged");
             var keep_as=global.active_spells,keep_ps=global.passive_spells,keep_lv=global.current_level;
             global.active_spells=[];global.passive_spells=[];global.current_level=2;var fresh2=0;
             repeat(20){spell_choices_v2("levelup");for(var oi=0;oi<array_length(global.spell_options);oi++)if(global.spell_options[oi].level==0)fresh2++;global.game_paused=false;global.levelup_active=false;}
@@ -901,7 +899,7 @@ function ft_controller_tick() {
             var keep_en=variable_global_exists("elite_next") ? global.elite_next : 0;global.elite_run=global.run_token;global.elite_next=1000000000; // no elite in between
             global.elite_counter=1;global.round_seconds=0;var hz0=population_spawn_enemy(pl.x+900,pl.y,"scout");
             global.elite_counter=1;global.round_seconds=400;var hz1=population_spawn_enemy(pl.x+900,pl.y,"scout");
-            ft_check(hz0.skeleton_role=="scout" && abs(hz0.max_hp/hz1.max_hp-horde_config().early_hp)<.01,"skeletons start at 30 % of their life and are full from minute 5 ("+string(round(hz0.max_hp))+" / "+string(round(hz1.max_hp))+")");
+            ft_check(hz0.skeleton_role=="scout" && hz0.max_hp==hz1.max_hp && global.horde_speed_k==horde_config().speed && horde_config().speed>1,"skeletons have their full life from the start and every enemy is faster (user 03.12.2026: "+string(round(hz0.max_hp))+" / "+string(round(hz1.max_hp))+")");
             with(hz0)instance_destroy();with(hz1)instance_destroy();
             with(ObjectMonster)ft_old=true;
             var hz_made=horde_event_spawn("ring",16),hz_vr=combat_view_rect(),hz_in=0,hz_a=[];
@@ -915,10 +913,12 @@ function ft_controller_tick() {
             array_sort(sw_r,true);
             ft_check(sw_made>=8 && array_length(sw_r)==sw_made && sw_r[sw_made-1]-sw_r[0]>=horde_config().swarm_depth*.8,"a swarm wave comes as a double ring outside the view ("+string(sw_made)+" enemies)");
             with(ObjectMonster)if(!variable_instance_exists(id,"ft_old"))instance_destroy();
-            ft_check(population_profile(1800).minimum==260 && population_profile(300).minimum==100 && population_profile_tuned(1800).minimum==150,"the open forest holds 100 enemies at minute 5 and 260 at minute 30, the temple waves keep 150");
+            ft_check(population_profile(0).minimum==48 && population_profile(300).minimum==200 && population_profile(1800).minimum==260 && population_profile_tuned(1800).minimum==150,"the open forest holds twice as many early (48 at the start, 200 at minute 5) and 260 at minute 30, the temple waves keep 150");
             var hz_sp=instance_find(ObjectSpawner,0),hz_flow=-1;
             if(instance_exists(hz_sp)){hz_flow=0;repeat(25)hz_flow+=horde_inflow(hz_sp,{minimum:60},{alive:0},0);}
             ft_check(hz_flow>=0 && (instance_exists(ObjectBossMonster) ? hz_flow==0 : abs(hz_flow-25)<=1),"new enemies keep coming: 5 s at a stock of 60 bring "+string(hz_flow)+" (a boss fight keeps the refill only)");
+            var hz_kb=-1;if(instance_exists(hz_sp)){horde_reset(hz_sp);hz_sp.kill_seen=global.run_kills-20;hz_kb=horde_kill_bonus(hz_sp,{minimum:100});var hz_kb2=horde_kill_bonus(hz_sp,{minimum:200});horde_reset(hz_sp);}
+            ft_check(instance_exists(ObjectBossMonster) ? hz_kb==0 : (hz_kb==50 && hz_kb2==54),"fast killing raises the stock (20 kills in a tick: +"+string(hz_kb)+" on 100, capped at half; a tick later without kills +"+string(hz_kb2)+" on 200 instead of 60)");
             run_pickup_reset();pl.hp=pl.max_hp*.5;var hz_hp=pl.hp;run_pickup_take("heal",pl);
             ft_check(abs(pl.hp-hz_hp-pl.max_hp*run_pickup_config().heal_share)<.01,"the potion heals a quarter of the life");
             pl.hp=pl.max_hp;

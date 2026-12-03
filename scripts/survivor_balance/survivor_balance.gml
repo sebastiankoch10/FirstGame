@@ -23,10 +23,10 @@ function progression_cost_normal(_level) {
     for(var o=lo+1;o<=hi;o++)total+=progression_cost_base(o);
     return max(1,round(total*progression_config().scale)); // K4 (1.12.2026): levels about twice as fast, target level 60-90 by minute 30 in act 1 level 1
 }
-/// Quick first levels (user order 01.12.2026 after the first own playtest: "the start is boring, level up quickly like
-/// in Vampire Survivors"). The first six level-ups cost early_costs (111 particles together instead of 275, which came
-/// around minute 4-5) and fill the six places within about two minutes; the next `bridge` levels ease into the usual
-/// curve. Never more than the usual curve. First values.
+/// Quick first levels. Since 03.12.2026 only the first minute is quick (user playtest: 16 ability ranks by minute 3 were
+/// too many; target about 6-8 by minute 3, about 20 by minute 10, everything on rank 9 around minute 25-30): the first
+/// three level-ups cost early_costs, the next `bridge` levels ease into the usual curve. Never more than the usual
+/// curve. Until 03.12.2026: six quick levels (111 particles) and a bridge of six (user order 01.12.2026).
 function progression_early_cost(_level,_normal) {
     var c=progression_config(),e=c.early_costs,n=array_length(e);
     if(_level<=n)return min(_normal,e[_level-1]);
@@ -42,10 +42,12 @@ function progression_cost_base(_level) {
     var n=lv-cfg.early_end-1;return ceil(cfg.late_base+cfg.late_step*n+cfg.late_curve*n*n);
 }
 /// Stock of the open phase. Order 02.12.2026 ("man braucht viel mehr Monster"): 260 instead of 150 at minute 30, 100
-/// instead of 60 at minute 5. The measured limit after the horde work of the same day is about 250 enemies at 60 frames
-/// (perf suite, FG_PERF_HORDE); runtime_cap (at most 300) still lowers the stock on slow machines. First values.
+/// instead of 60 at minute 5. Since 03.12.2026 (user playtest: "man killt den Screen und wartet") twice as many up to
+/// minute 5 (48 / 72 / 140 / 200); from minute 10 on the measured limit of about 250 enemies at 60 frames (perf suite,
+/// FG_PERF_HORDE) caps the doubling (240 instead of 280 at minute 10, then 250 and 260 as before). runtime_cap (at most
+/// 300) still lowers the stock on slow machines. First values.
 function population_profile(_seconds) {
-    static times=[0,60,180,300,600,1200,1800],counts=[24,36,70,100,140,200,260];
+    static times=[0,60,180,300,600,1200,1800],counts=[48,72,140,200,240,250,260];
     if(spell_legacy())return population_profile_tuned(_seconds); // the legacy suites keep the stock of 01.12.2026
     return population_profile_from(_seconds,times,counts,300);
 }
@@ -86,7 +88,6 @@ function population_spawn_point(_side,_offset) {
 function population_spawn_enemy(_x,_y,_role="") {
     var e=population_spawn_enemy_base(_x,_y,_role);
     elite_try_make(e);
-    horde_early_apply(e); // weaker skeletons in the first minutes (user order 01.12.2026)
     return e;
 }
 /// _role "scout" forces a scout (pack of a horde event); "" rolls the usual mix.
@@ -130,9 +131,12 @@ function population_step(_spawner,_dt) {
         var e=instance_find(ObjectMonster,i);
         if(!point_in_rectangle(e.x,e.y,r.left,r.top,r.right,r.bottom)) {with(e) instance_destroy();recycled++;}
     }
-    var c=population_counts(),extra=min(ceil(profile.minimum*0.25),max(0,profile.visible_floor-c.visible));
-    var wanted=min(_spawner.runtime_cap,profile.minimum+extra);
-    var budget=min(6,max(0,wanted-c.nearby),max(0,_spawner.runtime_cap-c.alive));
+    // floor on screen (03.12.2026): when the visible field holds fewer than visible_floor, the gap is filled from the edge
+    // at once (up to 12 per tick instead of 6); fast killing raises the stock (horde_kill_bonus)
+    var c=population_counts(),low=c.visible<profile.visible_floor,extra=max(0,profile.visible_floor-c.visible);
+    if(spell_legacy())extra=min(ceil(profile.minimum*0.25),extra); // the legacy suites keep the refill of 01.12.2026
+    var wanted=min(_spawner.runtime_cap,profile.minimum+extra+horde_kill_bonus(_spawner,profile));
+    var budget=min(low && !spell_legacy() ? 12 : 6,max(0,wanted-c.nearby),max(0,_spawner.runtime_cap-c.alive));
     var side=irandom(3),anchor=random_range(0.12,0.88);
     // An encounter of the level (temple court of the forest) replaces the steady refill by capped waves.
     var enc=population_encounter();
@@ -151,6 +155,7 @@ function population_step(_spawner,_dt) {
     if(!is_struct(enc))horde_event_step(_spawner);
     var minute=global.round_seconds/60;
     global.monster_hp_multiplier=global.base_monster_hp_multiplier*(1+minute*0.07);
+    global.horde_speed_k=spell_legacy() ? 1 : horde_config().speed; // enemies 10 % faster (user 03.12.2026), read in enemy_pursue
     global.monster_damage_multiplier=global.base_monster_damage_multiplier*(1+minute*0.06);
     elite_guards_refresh(); // guarding elites protect their neighbours (scripts/survivor_balance, elite_guard_factor)
     global.population_metrics=population_counts();
@@ -159,7 +164,7 @@ function population_step(_spawner,_dt) {
 }
 
 function progression_config() {static cfg={first:[1,16,24],early_end:14,early_base:36,early_step:10,late_base:146,late_step:2.3,late_curve:0.012,min_gap:6,scale:.85,
-    early_costs:[3,10,16,22,28,34],bridge:6,bridge_step:9,early_offers:6};return cfg;}
+    early_costs:[3,10,16],bridge:3,bridge_step:20,early_offers:6};return cfg;}
 /// Rule of a level encounter for the horde, or undefined for the normal population. Every level progression answers
 /// here (the forest: dwp_population); further levels and acts add their own rule in the same form:
 /// {share of the normal population that may live at once, guard: boss whose approach stays free, court: only inside
@@ -205,6 +210,7 @@ function population_wave_step(_spawner,_profile,_enc) {
 function population_spawn_safe(_x,_y) {return !scenery_point_blocked(_x,_y-6,12);}
 
 // ---------------- Horde of the open phase (user order 01.12.2026) ----------------
+global.horde_speed_k=1; // enemy pace factor before the first run (set per run in reset_round and population_step)
 /// First own playtest of the user: "there is a fixed stock of monsters and no more come; when I kill the big group,
 /// new ones come". Wanted: new enemies all the time, so that too little damage means more and more monsters and a
 /// level-up brings relief (like Vampire Survivors). Until then the refill only replaced what died (population_profile
@@ -213,28 +219,35 @@ function population_spawn_safe(_x,_y) {return !scenery_point_blocked(_x,_y-6,12)
 ///   60 -> 5/s at minute 5, 150 -> 12.5/s at minute 30). It comes on top of the refill, up to the cap (runtime_cap,
 ///   at most 180). Off while a boss lives (the fights keep the refill they were tuned with) and in level encounters
 ///   (temple waves, population_encounter).
-/// - early_hp, early_until: the skeleton horde starts at 30 % of its life and grows quadratically to the full value at
-///   minute 5, so early skeletons fall to one or two hits. Fairy, snake, wisp and elites keep their life.
+/// - speed: factor on the pace of every enemy outside the legacy suites (03.12.2026: about 10 % faster).
+/// - kill_window, kill_share: fast killing raises the stock by the kills of the last kill_window seconds, at most
+///   kill_share of the stock (03.12.2026: "mehr Nachschub bei schnellem Toeten"); not while a boss lives.
+/// - Removed 03.12.2026 (user: foot soldiers need 2-3 auto hits from the start): early_hp, early_until (the skeletons
+///   started at 30 % of their life until minute 5).
 /// - events every event_every +- event_jitter seconds from event_first on, outside boss fights: a ring with a gap of
 ///   ring_gap degrees, a wall from one side in two rows, a pack of scouts; sizes [start, grow_until] in enemies.
 function horde_config() {
     // 02.12.2026: events about 1.7 times as big, tick_max 12, swarm waves (a double ring) every 150 s
-    static c={inflow_life:12,tick_max:12,early_hp:.3,early_until:300,event_first:75,event_every:90,event_jitter:20,
+    static c={inflow_life:12,tick_max:12,speed:1.1,kill_window:6,kill_share:.5,event_first:75,event_every:90,event_jitter:20,
         ring_gap:60,ring:[20,60],wall:[16,48],pack:[12,30],grow_until:1500,swarm_first:150,swarm_every:150,swarm:[40,110],swarm_depth:70};
     return c;
 }
 /// Not in the legacy suites; global.horde_inflow_off switches inflow, events and the weaker start off (tests).
 function horde_active() {return !spell_legacy() && !(variable_global_exists("horde_inflow_off") && global.horde_inflow_off);}
-/// Life share of a new skeleton at second _s of the run (1 from early_until on).
-function horde_early_hp(_s) {var c=horde_config(),k=clamp(_s/c.early_until,0,1);return c.early_hp+(1-c.early_hp)*k*k;}
-function horde_early_apply(_e) {
-    if(!instance_exists(_e) || !horde_active() || elite_is(_e) || forest_enemy_is(_e) || !variable_global_exists("round_seconds"))return;
-    var f=horde_early_hp(global.round_seconds);if(f<1){_e.max_hp*=f;_e.hp=_e.max_hp;}
+/// Extra stock for fast killing: the kill rate (smoothed over about two seconds, from global.run_kills) times
+/// kill_window seconds, at most kill_share of the stock; 0 while a boss lives, in the legacy suites and with the horde off.
+function horde_kill_bonus(_spawner,_profile) {
+    if(!horde_active())return 0;
+    if(!variable_instance_exists(_spawner,"horde_token") || _spawner.horde_token!=global.run_token)horde_reset(_spawner);
+    var dk=max(0,global.run_kills-_spawner.kill_seen);_spawner.kill_seen=global.run_kills;
+    _spawner.kill_rate=lerp(_spawner.kill_rate,dk/.2,.1);
+    if(instance_exists(ObjectBossMonster))return 0;
+    var c=horde_config();return round(min(_profile.minimum*c.kill_share,_spawner.kill_rate*c.kill_window));
 }
 function horde_reset(_spawner) {
     var c=horde_config();
     _spawner.horde_token=global.run_token;_spawner.inflow_acc=0;_spawner.event_timer=c.event_first;_spawner.event_count=0;_spawner.event_kind=global.run_token mod 3;
-    _spawner.swarm_timer=c.swarm_first;
+    _spawner.swarm_timer=c.swarm_first;_spawner.kill_seen=variable_global_exists("run_kills") ? global.run_kills : 0;_spawner.kill_rate=0;
     global.horde_metrics={inflow:0,events:0,last:"",last_n:0,ring:0,wall:0,pack:0,swarm:0};
 }
 /// Refill budget of one tick (0.2 s) plus the steady inflow; never above tick_max or the cap.

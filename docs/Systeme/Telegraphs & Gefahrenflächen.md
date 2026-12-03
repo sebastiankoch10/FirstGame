@@ -7,6 +7,8 @@ updated: 2026-12-03
 ## Zweck
 Ein gemeinsamer Renderer für alle gegnerischen Warnungen und Gefahrenflächen (Bosse, Minibosse, Eliten, Waldgegner, Levelgefahren), seit 26.11. (Phase 2A/2B). **Seit 30.11. ohne Gefahrenmarkierungen:** Jede Attacke kündigt sich mit ihren eigenen Elementen in klein an und zeigt ihre Fläche durch ihr eigenes Bild; Geometrie, Uhr und Treffertest sind unverändert. Regeln (Soll): [[Kampf & Begegnungen]] 5.0, [[Boss-Design]] B2, Leitbild G15 und G19.
 
+- **Seit 03.12. spätabends ausgeschaltet (Test des Nutzers, [[Leitbild]] G19):** `global.hazard_warnings_shown` (Vorgabe false, gesetzt in `scripts/hazard_fx`): `bv2_hazards_draw` zeichnet in der Vorlaufzeit nichts (nur das fliegende Geschoss `hz_lob_ball`), `telegraph_flush` leert die Warteschlange ohne zu zeichnen. Timing und Treffertest unverändert. `tests/class_dragon_harness.gml` schaltet die Warnungen für ihre Pixelprüfung ein.
+
 ## Wichtige Dateien
 - `scripts/attack_telegraph`: Geometrie `telegraph_make` und Treffertest `telegraph_contains` (Kreis, Ring mit Lücke, Kegel, Linie bzw. Rechteck, Schachbrett `checker`). Gezeichnet wird hier nichts mehr.
 - `scripts/hazard_looks` (seit 27.11.): je Gefahrenart Ankündigung (`hz_look_warning`), aktive Darstellung (`hz_look_active`) und Zündung (`hz_look_activate`, Partikel `hz_look_impact_fx`); wachsende Ringe `hz_ring_at`; `bv2_clear_enc`, `bv2_cadence`.

@@ -238,7 +238,7 @@ function enemy_pursue() {
     start_x=x;start_y=y;
     if(hit_stun>0) {chase_vx=0;chase_vy=0;if(slow_time>0)slow_time--;if(shock_time>0)shock_time--;return;}
     if(variable_instance_exists(id,"master_skeleton") && self.master_skeleton && skeleton_attacking){chase_vx=0;chase_vy=0;return;}
-    var pace=base_move_speed*combat_config().monster_speed*(slow_time>0 ? slow_factor : 1)*(shock_time>0 ? 0.8 : 1);
+    var pace=base_move_speed*combat_config().monster_speed*global.horde_speed_k*(slow_time>0 ? slow_factor : 1)*(shock_time>0 ? 0.8 : 1);
     var dx=lengthdir_x(pace,dir), dy=lengthdir_y(pace,dir);
     if (object_index==ObjectMonster) {
         // Separation every second frame in view and every fourth outside it (order 02.12.2026, twice the horde);
@@ -317,7 +317,7 @@ function enemy_draw(_scale,_boss) {
 }
 function menu_labels(_mode) {
     switch(_mode) {
-        case "characters": return ["Schwertmeister","Arkanistin","Waldlaeufer","Samurai"];
+        case "characters": return ["Held","Arkanistin","Waldlaeufer","Samurai"]; // "Held" since 03.12.2026 (user: the hero with the morning star replaced the Schwertmeister)
         case "levels": return level_names();
         case "settings": return ["Vollbild: Ein/Aus","Gesamtlautstaerke","Musik","Effekte","Ton im Hintergrund abspielen","Effektqualitaet","Lichtblitze","Zurueck zum Titelbildschirm"];
         case "boss_test":return boss_test_menu_labels();

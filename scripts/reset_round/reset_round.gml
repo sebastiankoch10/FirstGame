@@ -62,6 +62,7 @@ function reset_round()
     global.monster_damage_multiplier = level_cfg.damage_mult;
 
     global.base_monster_hp_multiplier=global.monster_hp_multiplier;
+    global.horde_speed_k=spell_legacy() ? 1 : horde_config().speed; // enemy pace (scripts/survivor_balance, enemy_pursue)
     global.base_monster_damage_multiplier=global.monster_damage_multiplier;
 
     if (variable_global_exists("player") && instance_exists(global.player)) {

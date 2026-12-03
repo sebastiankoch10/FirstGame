@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, leitbild]
-updated: 2026-12-02
+updated: 2026-12-03
 status: verbindlich (global, höchster Rang unter den Designdokumenten)
 ---
 # Leitbild: globale Designphilosophie
@@ -120,7 +120,7 @@ Diese Regeln gelten für alle Klassen, Gegner, Bosse und Fähigkeiten, auch kün
 | G16 | **Grundangriffe sehen aus wie das, was sie mechanisch sind.** Ein Grundpfeil ist ein physischer Pfeil. Element- oder Spezialoptik entsteht erst durch echte Element- oder Spezialmechanik. Gilt für alle Klassen (Auftrag 26.11., Phase 2B). | [[Fähigkeiten, VFX & Audio]] |
 | G17 | **Progression ist qualitativ.** Grundstufe kompakt und hochwertig; höhere Stufen bekommen neue Komponenten und Phasen, nicht nur Größe oder Partikelzahl. Gegnerische Gefahren bleiben auch im Endgame lesbar (Phase 2B). | [[Fähigkeiten, VFX & Audio]] |
 | G18 | **Persönliche Freigabe nur durch den Nutzer** im Review-Center. Technische QA ist keine Freigabe; freigegebene Inhalte sind Qualitätsreferenz (Phase 1). Seit 27.11. kommen Inhalte nur auf ausdrücklichen Wunsch des Nutzers ins Review-Center; sonst entscheidet der Agent nach diesem Kanon (Status „zurückgezogen“, keine Freigabe). | AGENTS.md „Review-Workflow“, [[Review-Center]] |
-| G19 | **Die Attacke ist die Warnung** (Designentscheidung des Nutzers 27.11.; seit 30.11. für alle Gegner umgesetzt, Gefahrenmarkierungen gibt es nicht mehr). Gegnerische Attacken kündigen sich durch sich selbst an: Körper, Ansetzen und Elemente, die sich in der späteren Trefferform aufbauen, steigern und auslösen. Keine zusätzlichen Marker, die genauso viel zeigen wie die Attacke selbst. Fairness bleibt Bedingung: Form der Vorzeichen = Trefferfläche, genug Vorlaufzeit, sichere Bereiche erkennbar; Ablauf, Timing und Trefferflächen bleiben unverändert. Vorbild ist das Flair von Final Fantasy XIV (Prinzip und Gefühl, keine Kopie). | [[Kampf & Begegnungen]] 5.0, [[Boss-Design]] B2 |
+| G19 | **Die Attacke ist die Warnung** (Designentscheidung des Nutzers 27.11.; seit 30.11. für alle Gegner umgesetzt, Gefahrenmarkierungen gibt es nicht mehr). Gegnerische Attacken kündigen sich durch sich selbst an: Körper, Ansetzen und Elemente, die sich in der späteren Trefferform aufbauen, steigern und auslösen. Keine zusätzlichen Marker, die genauso viel zeigen wie die Attacke selbst. Fairness bleibt Bedingung: Form der Vorzeichen = Trefferfläche, genug Vorlaufzeit, sichere Bereiche erkennbar; Ablauf, Timing und Trefferflächen bleiben unverändert. Vorbild ist das Flair von Final Fantasy XIV (Prinzip und Gefühl, keine Kopie). **Test seit 03.12.2026 (Nutzer: „die Grafik gefällt mir nicht … ausschalten, dann kann ich besser entscheiden, wo man es braucht“):** alle Vorzeichen gegnerischer Attacken sind ausgeschaltet (`global.hazard_warnings_shown`); es warnen nur Körper und Ansetzen der Gegner, Timing und Trefferflächen sind unverändert. Das widerspricht vorerst der Fairness-Bedingung dieser Regel; nach dem Spieltest legt der Nutzer fest, welche Attacken wieder ein Vorzeichen bekommen. | [[Kampf & Begegnungen]] 5.0, [[Boss-Design]] B2 |
 
 ## 6. Aufgelöste Widersprüche (Audit 25.11.2026)
 
@@ -139,7 +139,7 @@ Diese Regeln gelten für alle Klassen, Gegner, Bosse und Fähigkeiten, auch kün
 
 ## 7. Glossar
 
-- **Klassen:** **Schwertmeister** (Code `Sword`, Figur `swordsman`), **Arkanistin** (`Mage`, `mage`), **Waldläufer** (`Ranger`, `ranger`); Figuren von Codex seit 29.11.
+- **Klassen:** **Held** (Code `Sword`, Figur `swordsman`; bis 03.12.2026 Schwertmeister), **Arkanistin** (`Mage`, `mage`), **Waldläufer** (`Ranger`, `ranger`); Figuren von Codex seit 29.11.
   - Umbenannt am 25.11. (Nutzerentscheidung).
   - Frühere Namen in älteren Texten: Schwertkämpfer, Zaubermeisterin.
 - **Gegnerränge:** normaler Gegner, Elite (ab Minute 3 jeder 60. Gegner), Miniboss (Minute 5, 15, 25), Hauptboss (Minute 10, 20, 30); Zeitplan seit 28.11. für alle Level, siehe [[Boss-Design]] H. Die Bezeichnung beschreibt die Rolle, nicht die Schwierigkeit.

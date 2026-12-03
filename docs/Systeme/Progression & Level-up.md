@@ -24,8 +24,8 @@ Erfahrung über Elementarpartikel (bis 27.11. Münzen), Levelaufstieg, Zauberwah
 - **Weniger, größere Level-ups (seit 28.11.):** `progression_cost` kostet je Stufe so viel wie 113/59 alte Stufen zusammen (`progression_stretch`, alte Kurve in `progression_cost_base`); 59 Stufen kosten exakt, was vorher 113 kosteten. Jede Stufe bringt zusätzlich Stufenwachstum ([[Zauber & Passiva]]). Talentpunkte ab Stufe 2 alle 2 Stufen ([[Talente]]).
 
 
-## Schneller Anfang (seit 01.12.2026)
-- `progression_cost` nimmt für die Stufen 1–6 `progression_config().early_costs` (3, 10, 16, 22, 28, 34 Partikel) und lässt die Stufen 7–12 in die gewohnte Kurve übergehen (`progression_early_cost`, `bridge`, `bridge_step`); `progression_cost_normal` ist die Kurve ohne diesen Anfang.
+## Schneller Anfang (seit 01.12.2026, seit 03.12. nur die erste Minute)
+- `progression_cost` nimmt für die Stufen 1–3 `progression_config().early_costs` (3, 10, 16 Partikel) und lässt die Stufen 4–6 in die gewohnte Kurve übergehen (`progression_early_cost`, `bridge` 3, `bridge_step` 20); ab Stufe 7 gilt `progression_cost_normal`, die Kurve ohne diesen Anfang. Bis 03.12. (K41, Nutzer: 16 Fähigkeitsränge in Minute 3 waren zu viele) waren es sechs schnelle Stufen (3–34 Partikel) und sechs Übergangsstufen.
 - `spell_choices_v2`: In den ersten sechs Level-ups (`early_offers`) zeigt das Angebot zwei neue Fähigkeiten und ein Upgrade.
 - Drei Leben je Lauf: [[Spielablauf & Zustände]].
 

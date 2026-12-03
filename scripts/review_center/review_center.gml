@@ -31,7 +31,7 @@ function review_minute(_s) {return review_s(_s,"minute",review_s(_s,"type","")==
 /// they keep exactly that content (field unlock overrides).
 function review_unlock(_s) {var m=review_minute(_s);return review_s(_s,"unlock",m>=15 ? 9 : (m>=10 ? 6 : 3));}
 function review_level(_e) {var s=_e.scenario;return review_s(s,"level",boss_test_preset(max(5,review_minute(s))).level);}
-function review_class_name(_c) {return _c=="Mage" ? "Arkanistin" : (_c=="Ranger" ? "Waldlaeufer" : (_c=="Samurai" ? "Samurai" : "Schwertmeister"));}
+function review_class_name(_c) {return _c=="Mage" ? "Arkanistin" : (_c=="Ranger" ? "Waldlaeufer" : (_c=="Samurai" ? "Samurai" : "Held"));}
 
 // ---------------- Local approvals (save folder) ----------------
 function review_now_iso() {

@@ -62,9 +62,13 @@ def load(path):
     return rows
 
 
+# Class keys as the game shows them (user 03.12.2026: the Sword class is the Held now, not the Schwertmeister).
+CLASS_NAMES = {'Sword': 'Held', 'Mage': 'Arkanistin', 'Ranger': 'Waldlaeufer', 'Samurai': 'Samurai'}
+
+
 def table(head, rows):
     if not rows: return ['(keine Daten)']
-    rows = [[str(c) for c in r] for r in rows]
+    rows = [[CLASS_NAMES.get(str(c), str(c)) for c in r] for r in rows]
     widths = [max(len(head[i]), *(len(r[i]) for r in rows)) for i in range(len(head))]
     line = lambda r: '| ' + ' | '.join(c.ljust(widths[i]) for i, c in enumerate(r)) + ' |'
     return [line(head), '|' + '|'.join('-' * (w + 2) for w in widths) + '|'] + [line(r) for r in rows]
@@ -235,13 +239,13 @@ def main():
     out += ['## 6. Tempo eines Laufs je Klasse', '',
             'Ziele des Nutzers (30.11.): in Akt 1 Level 1 bis Minute 30 Stufe 60-90; Auto-Hits 30-40 % des Schadens; alle Klassen etwa gleich schnell. '
             'Stufe und Anteil aus den Zeitproben des Laufs; ein Lauf zaehlt fuer eine Minute nur, wenn er sie erlebt hat (n in Klammern).', '']
-    pace = defaultdict(lambda: {'lv': defaultdict(list), 'auto': [], 'kpm': [], 'min': [], 'bosses': [], 'places2': [], 'foes5': []})
+    pace = defaultdict(lambda: {'lv': defaultdict(list), 'rk': defaultdict(list), 'auto': [], 'kpm': [], 'min': [], 'bosses': [], 'places2': [], 'foes5': []})
     for r in rows:
         p = pace[(int(r['career']['level']) + 1, r['class_name'], r['persona'])]
         p['min'].append(r['seconds'] / 60); p['bosses'].append(r.get('bosses_defeated', 0))
         samples = {int(s['seconds']): s for s in (r.get('timecourse') or [])}
-        for minute in (2, 5, 10, 20, 30):
-            if minute * 60 in samples: p['lv'][minute].append(samples[minute * 60]['level'])
+        for minute in (2, 3, 5, 10, 20, 25, 30):
+            if minute * 60 in samples: p['lv'][minute].append(samples[minute * 60]['level']); p['rk'][minute].append(samples[minute * 60].get('ability_steps', 0))
         if 120 in samples: p['places2'].append(samples[120].get('active_count', 0) + samples[120].get('passive_count', 0))
         if 300 in samples: p['foes5'].append(samples[300].get('enemy_count', 0))
         last = samples.get(1800) or (r.get('timecourse') or [None])[-1]
@@ -257,6 +261,11 @@ def main():
     out += ['Anfang eines Laufs: Stufe bei Minute 2 und 5, belegte Plaetze (von 6) bei Minute 2, lebende Gegner bei Minute 5.', '']
     out += table(['Level', 'Klasse', 'Bot', 'Stufe Min 2', 'Plaetze Min 2', 'Stufe Min 5', 'Gegner Min 5'],
                  [[k[0], k[1], k[2], cell(v['lv'][2]), cell(v['places2']), cell(v['lv'][5]), cell(v['foes5'])] for k, v in sorted(pace.items())]) + ['']
+    # ability ranks over the run (user playtest 03.12.2026: about 6-8 ranks by minute 3, about 20 by minute 10, all on
+    # rank 9 around minute 25-30; four active and four passive places = 72 ranks)
+    out += ['Faehigkeitsraenge (Summe der Raenge in allen Plaetzen, 72 = alles auf 9). Ziel des Nutzers (03.12.): Minute 3 etwa 6-8, Minute 10 etwa 20, alles auf 9 um Minute 25-30.', '']
+    out += table(['Level', 'Klasse', 'Bot', 'Stufe Min 3', 'Raenge Min 3', 'Raenge Min 5', 'Raenge Min 10', 'Raenge Min 20', 'Raenge Min 25', 'Raenge Min 30'],
+                 [[k[0], k[1], k[2], cell(v['lv'][3]), cell(v['rk'][3]), cell(v['rk'][5]), cell(v['rk'][10]), cell(v['rk'][20]), cell(v['rk'][25]), cell(v['rk'][30])] for k, v in sorted(pace.items())]) + ['']
 
 
     # 8. damage by kind (03.12.2026: auto hits, abilities, passives and companions, discharges, reactions)
