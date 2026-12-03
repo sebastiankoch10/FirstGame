@@ -5,25 +5,26 @@ agent: Claude
 ---
 # Übergabe (wird nach jeder Aufgabe überschrieben, max. ~40 Zeilen)
 
-**Zuletzt dran:** Claude, 03.12.2026 nachmittags: Bot weicht Warnkreisen aus, Nachtmessung `k33n1` läuft (Auftrag „Option A“); davor Bot-Messung und Balancing T1–T4 (K33) und Einbau der Codex-Grafiken (K38/K39). **Alles lokal committet, nichts gepusht.** GameMaker war offen: beim Öffnen „Neu laden“ wählen.
+**Zuletzt dran:** Claude, 03.12.2026 abends: Talentbaum neu gestaltet (Nutzerauftrag), erste Leistungsrunde der Bosskämpfe, Messläufe nach dem Neustart des PCs (17:28) neu gestartet. **Alles lokal committet, nichts gepusht.** GameMaker war offen: beim Öffnen „Neu laden“ wählen.
 
 ## Stand
-- **Codex-Grafiken:** Held mit Morgenstern und Arkanistin mit Fuchs im Spiel, Hit-Posen 1–9, Effekt-Bögen mit Element-Zeilen in jede Richtung ([[Charaktergrafik]], [[Klassen & Startwaffen]]).
-- **Bot-Messung und T1–T4** (Nutzerfreigabe 03.12., [[DECISIONS]]): Stufenkosten, Bossleben ab Minute 15, Waldwächter, Schlange und Fee, Leben und Auto-Hits der Fernkämpfer, Entladungen, sechs Fähigkeiten; der Altmodus der alten Suiten behält alles. Bericht: `QA/data/balance-2026-12-03/README.md`.
-- **Bot-Ausweichregel (nur QA):** Der Bot verlässt runde Warnkreise und hält die Richtung. Blitz des Waldwächters je Kampfminute 7,5 → 4,4, Fee −60 %, aber doppelt so viele Berührungen der Horde; Fernkämpfer sterben weiter um Minute 5 (Messgrenze, [[Tests & QA]]).
-- **Nachtmessung `k33n1` läuft seit 03.12. 15:38** als eigener Prozess (vier Klassen × zwei Spielstände, Level 1–3, bis zu 10 Versuche, 6 parallel). Bericht entsteht am Ende automatisch: `QA/data/balance-2026-12-03/k33n1-nacht.md`; Fortschritt `%LOCALAPPDATA%\FirstGame-Tests\k33n1.log` (`END` am Schluss). Abbrechen: Prozesse `FirstGameNativeMC` und den Python-Prozess von `run_career.py` beenden.
+- **Talentbaum** ([[Talente]], [[Progression & Builds]]): Sternbild-Baum mit Sektoren je Bereich und Ästen bis an den Feldrand, runde Medaillons mit zugeschnittenem Bild, Zierring an großen Knoten; Funktion unverändert. Aufnahmen aller Klassen: `python tests/tools/run_native_harness.py uishot`.
+- **Leistung Bosskämpfe** ([[Telegraphs & Gefahrenflächen]]): gleiches Bild, weniger Rechnung; Zwillinge 23,5 → 21,8 ms, Drache 21,2 → 19,8 ms je Bild (Phase 3, 60 Gegner). Rest und YYC als Hebel: [[Bugs & Ideen]].
+- **Codex-Auftrag Effekte:** Abschnitt „Nachlieferung“ in `FirstGame_ArtPack/vfx/AUFTRAG_CODEX_ATTACKEN_2026-12.md` (unbrauchbare und fehlende Bögen).
+- **Messläufe seit 03.12. 18:53** als eigener Prozess: erst Kontostufe 7 und 25 (`k33a7`, `k33a25`, unverwundbar, je Level 1), dann Nachtmessung `k33n2` (vier Klassen × zwei Spielstände, Level 1–3, bis zu 10 Versuche). Fortschritt `%LOCALAPPDATA%\FirstGame-Tests\k33r.log` (`END` am Schluss). Berichte entstehen automatisch: `QA/data/balance-2026-12-03/k33-konto7.md`, `k33-konto25.md`, `k33n2-nacht.md`. Abbrechen: Prozesse `FirstGameNativeMC` und `run_career.py` beenden.
+- Der Lauf `k33n1` brach beim Neustart ab (Teilergebnis im Protokoll `k33n1.log`: fast alle Bots sterben in Level 1 zwischen Minute 5 und 12; ein Arkanistin-Lauf erreichte den Endboss).
 
-## Tests (03.12.)
-- Vormittags (Grafik): alle Suiten PASS (feature 1155, regression 841, classes 151, boss 199, level 48, world 100, visual 30, docs, static, anchors).
-- Balancing T1–T4: regression 841, feature 1155, boss 199, level 48, classes 151, world 100, docs, static, anchors PASS; visual nach T4 NOT RUN. Bot-Änderung am Nachmittag betrifft nur den QA-Harness (kein Spielcode); geprüft über die Kontrollrunden `k33b1`/`k33b2`.
+## Tests (03.12. abends)
+- Talentbaum: feature 1155 PASS, docs PASS.
+- Leistungsrunde: regression 841, boss 199, classes 151, docs, anchors PASS; Sichtprüfung `record_scene.py dragonult`. world, level, visual NOT RUN (nicht betroffen laut `qa.py --plan`).
 
 ## Offen (nur zur Information; was als Nächstes kommt, entscheidet der Nutzer)
-- **Nachtmessung auswerten:** Bericht `k33n1-nacht.md` lesen, Befunde in den README des Ordners übernehmen; Anpassungen nur bei deutlichen Ausreißern (Freigabe 03.12.).
-- **Spieltest:** neue Figuren und Effekte; Balancing T1–T4 im eigenen Spiel (besonders Fernkämpfer bis Minute 5 und Bosskämpfe ab Minute 15).
-- **Bots:** ohne belastbare Aussage für Minute 0–6 der Fernkämpfer; Kontostufe 7 und 25 nicht gemessen.
-- **Hänger:** ein Bot-Lauf hing über eine Stunde (Schwertmeister, Seed 990000), Nachspiel lief durch; beobachten.
-- **Von Codex neu:** vier Effekt-Bögen, Posen Arkanistin 5/9/Drehen/Landen, Fuchs je Hit, Hits 1–6 von Waldläufer und Samurai ([[Bugs & Ideen]]).
-- **Aus dem Auftrag 02.12.:** K34/K35 Rest, K37 Oberfläche; alte Sprites `swordsman`/`mage` entfernen nach Sichtung; Leistung der Bosskämpfe (23–25 ms).
+- **Messungen auswerten:** Berichte oben in `QA/data/balance-2026-12-03/README.md` übernehmen; Anpassungen nur bei deutlichen Ausreißern (Freigabe 03.12.).
+- **Spieltest:** neuer Talentbaum, neue Figuren und Effekte, Balancing T1–T4.
+- **K37 Rest:** Level-up-Auswahl, Testmenü und Titelmenü im alten Stil, Übersicht der Paare im Pausemenü, HUD, Testraum.
+- **K34/K35 Rest:** Minibosse als geschriebene Kämpfe, übrige Attacken in 3D, Länge der Drachenattacken.
+- **Leistung:** Bosskämpfe weiter über 16,7 ms; YYC wäre der große Hebel (Entscheidung des Nutzers, braucht Visual Studio).
+- **Hänger** eines Bot-Laufs (03.12.) beobachten; neue Codex-Bögen laut Auftrag.
 
 ## Bekannte Bugs / Risiken
 - **GameMaker schreibt alte Fassungen zurück:** beim Öffnen „Neu laden“.
