@@ -63,13 +63,12 @@ Einzelberichte: `k33r0-a0.md` (Tempo), `k33c1.md` (Spielstand).
 - **Ergebnis:** Der Bot weicht Blitz und Blätterkreis der Fee jetzt deutlich besser aus (Blitz je Kampfminute −40 %, Fee je Lauf −60 %) und überlebt den Kampf doppelt so lange. Er stirbt trotzdem nach 4–6 Minuten (Median 5,4): Wer aus dem Kreis läuft, läuft in die Horde (Berührungen doppelt so oft), und Spucke der Schlange (19 Treffer, 92 Schaden je Lauf) und Geschosse des Bosses bleiben. Erlittener Schaden je Lauf: Blitz 118, Horde 110, Schlange 92, Fee 52, Bossgeschoss 35.
 - **Bewertung:** Die zwei Siege ohne Ausweichregel liegen bei 10–12 Läufen im Zufall. Die Ausweichregel bleibt, weil sie dem Verhalten eines Spielers entspricht. Für Minute 0–6 der Fernkämpfer bleibt der Bot trotzdem ohne belastbare Aussage: Er kann Gedränge, Spucke und Kreise nicht wie ein Mensch zugleich lesen (Messgrenze). Keine weitere Entschärfung der Gegner allein wegen der Bots; das entscheidet der Spieltest.
 
-## Nachtmessung `k33n1` (gestartet 03.12., 15:38)
-- Frage des Nutzers: Wann schaffen es die Bots über Kontostufe, Talente und Ausrüstung, mit Statistik je Zauber und Build.
-- Vier Klassen × zwei Spielstände, Bot `experienced`, Talente und Ausrüstung bleiben, Level 1–3, bis zu 10 Versuche je Level, `seedstart` 990000, 6 parallele Läufe, höchstens 30.000 s je Spielstand. Stand: T4 und Ausweichregel (zweite Fassung).
-- Bericht nach Ende: `k33n1-nacht.md` in diesem Ordner; Fortschritt in `%LOCALAPPDATA%\FirstGame-Tests\k33n1.log` (`END` steht am Schluss).
+## Nachtmessung `k33n1` (03.12., abgebrochen, nicht wiederholt)
+- Frage des Nutzers: Wann schaffen es die Bots über Kontostufe, Talente und Ausrüstung, mit Statistik je Zauber und Build. Vier Klassen × zwei Spielstände, Bot `experienced`, Talente und Ausrüstung bleiben, Level 1–3, bis zu 10 Versuche je Level, `seedstart` 990000.
+- Start 15:38, beim Neustart des PCs um 17:28 abgebrochen; kein Bericht. Teilstand nach 23 Läufen (Protokoll `k33n1.log`): fast alle enden in Level 1 zwischen Minute 5 und 12 (Stufe 11–31); ein Arkanistin-Lauf erreichte den Endboss (31,1 min, Stufe 83, fünf Bosse), ein anderer Arkanistin-Spielstand blieb nach zehn Versuchen in Level 1.
+- **Nicht wiederholt (Nutzer 03.12. abends, [[DECISIONS]]):** Solange Bosse (K34), Minibosse und Level noch entstehen, misst eine lange Spielstand-Messung vor allem das Können des Bots. Gemessen wird nur noch das Tempo bei Kontostufe 7 und 25 (`k33a7`, `k33a25`, unverwundbar, je Level 1, `seedstart` 970000; Berichte `k33-konto7.md`, `k33-konto25.md`, Fortschritt `k33r.log`).
 
 ## Offen
 - Spieltest des Nutzers mit Arkanistin und Waldläufer in den ersten Minuten; die Bots erleiden dort aus vielen Quellen zugleich 70–100 Schaden je Minute (Horde, Spucke, Fee, Waldwächter).
 - Ein Lauf der Tempomessung (Schwertmeister, Seed 990000) hing über eine Stunde ohne Fortschritt; das Nachspiel mit demselben Seed (alter und neuer Stand) lief durch. Nicht nachspielbar; beobachten.
-- Auswertung der Nachtmessung `k33n1` (oben).
-- Kontostufe 7 und 25 der Tempomessung nicht gemessen.
+- Auswertung der Kontostufen 7 und 25 (läuft seit 03.12. abends).

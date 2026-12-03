@@ -4,6 +4,10 @@ updated: 2026-12-03
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-03 · Claude · Bot-Messungen eingeschränkt (Nutzer)
+- Nachtmessung nicht wiederholt (`k33n1` brach beim Neustart des PCs ab); nur Tempo bei Kontostufe 7 und 25 (`k33a7`, `k33a25`). Lange Spielstand-Messungen erst nach K34 und neuen Leveln.
+- Doku: `QA/data/balance-2026-12-03/README.md` (Teilstand `k33n1`), [[DECISIONS]], [[Roadmap & Vertical Slice]] (K33), [[HANDOFF]].
+
 ### 2026-12-03 · Claude · Leistungsrunde Bosskämpfe (gleiches Bild)
 - `hazard_depth`: `hzd_tornado` berechnet Bänder und Glut einmal für beide Durchgänge, `hzd_band`/`hzd_ember` mit einer Maske und `hzd_stroke`, `hzd_stream` mit der Lage je Teilchen einmal. `hazard_fx`: `geo_fill_band` und `geo_sample` ohne doppelte Rechnung; `hazard_looks`: `hz_soft_glow` mit Richtungstabelle.
 - `profile_perf.py`, Phase 3 mit 60 Gegnern: Zwillinge 23,5 → 21,8 ms je Bild, Drache 21,2 → 19,8 ms, Kesselwand 3,5 → 2,6 ms. Sichtprüfung `record_scene.py dragonult`.
