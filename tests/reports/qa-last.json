@@ -1,14 +1,21 @@
 {
- "date": "2026-12-03 15:05",
- "commit": "c115ea14",
- "tier": 3,
+ "date": "2026-12-03 15:39",
+ "commit": "cbc185d2f",
+ "tier": 1,
  "dirty": true,
  "results": [
   {
    "suite": "docs",
    "status": "PASS",
-   "seconds": 14,
+   "seconds": 4,
    "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-docs.log"
+  },
+  {
+   "suite": "anchors",
+   "status": "PASS",
+   "cached": true,
+   "checks": null,
+   "detail": "wiederverwendet vom 2026-12-03 14:19 (Eingaben unveraendert)"
   }
  ]
 }

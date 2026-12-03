@@ -216,12 +216,26 @@ function qa_bot_step(_policy) {
         }
     }
     var best_score=-1000000,best_angle=global.qa_bot_direction,danger_here=0;
+    // Escape from a round mark the bot stands in (03.12.2026): every step would leave a small circle, but the goal and the
+    // crowd pulled the bot back and forth inside it at every new decision, so it stayed there (ranged bots died to the
+    // lightning of the minute-5 miniboss in nearly every run). A player picks a way out and keeps it: every direction
+    // that leaves the mark gets a bonus (the crowd still chooses among them), staying in costs, and the heading the bot
+    // already runs keeps a bonus until it is out. Visible marks only, after the bot's reaction time.
+    var esc_g=undefined,esc_u=0;
+    for(var i=0;i<array_length(global.bv2_hazards);i++) {
+        var h=global.bv2_hazards[i],g=h.g;
+        if(g.shape!="circle" || !qa_visible_point(g.x,g.y,g.radius) || !qa_bot_observed(h,_policy.reaction) || h.age>=h.warning)continue;
+        if(!telegraph_contains(g,pl.x,pl.y-10))continue;
+        var u=clamp(1-(h.warning-h.age-.2)/1,.35,1);
+        if(u>esc_u){esc_u=u;esc_g=g;}
+    }
     // Decisions use positions/velocity and presently visible marks only. No boss
     // hidden target, future rotation, cooldown, RNG or unreleased projectile reads.
     for(var candidate=0;candidate<8;candidate++) {
         var angle=candidate*45,reach=pl.moveSpeed*60*.3+8;
         var px=pl.x+lengthdir_x(reach,angle),py=pl.y+lengthdir_y(reach,angle);
         var candidate_score=(point_distance(pl.x,pl.y,goal_x,goal_y)-point_distance(px,py,goal_x,goal_y))*goal_gain;
+        if(!is_undefined(esc_g)){candidate_score+=(telegraph_contains(esc_g,px,py-10) ? -300 : 500)*esc_u*_policy.avoid;if(abs(angle_difference(angle,global.qa_bot_direction))<1)candidate_score+=350*esc_u;} // out of the mark, and keep the way out
         if(zone){if(dwp_point_blocked(px,py,8))candidate_score-=600;if(in_court && !dwp_in_court(px,py))candidate_score-=500;}
         if(px<35 || py<35 || px>room_width-35 || py>room_height-35)candidate_score-=800;
         for(var segment=1;segment<=4;segment++)if(scenery_point_blocked(lerp(pl.x,px,segment/4),lerp(pl.y,py,segment/4)-6,12)){candidate_score-=600;break;}

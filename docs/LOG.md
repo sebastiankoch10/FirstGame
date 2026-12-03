@@ -4,6 +4,11 @@ updated: 2026-12-03
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-03 · Claude · Bot weicht Warnkreisen aus, Nachtmessung gestartet (K33, Option A)
+- Bot (`QA/tools/native_mc_harness.gml`, `qa_bot_step`): verlässt runde Warnkreise und hält die Richtung bis draußen. Kontrolle `k33b1-fern`/`k33b2-fern`: Blitz des Waldwächters je Kampfminute 7,5 → 4,4, Fee −60 %, Horde doppelt so oft; Fernkämpfer sterben weiter um Minute 5.
+- Nachtmessung `k33n1` (vier Klassen × zwei Spielstände, Level 1–3, bis zu 10 Versuche) seit 15:38; Bericht `QA/data/balance-2026-12-03/k33n1-nacht.md`.
+- Doku: `QA/data/balance-2026-12-03/README.md`, [[Tests & QA]], [[Bugs & Ideen]], [[HANDOFF]].
+
 ### 2026-12-03 · Claude · Bot-Messung und Balancing (K33)
 - Messung: Tempo (unverwundbar, neues Konto) und Spielstand-Simulation (verwundbar, Talente und Ausrüstung bleiben); Kontrollen T1–T4. Bericht und Zahlen: `QA/data/balance-2026-12-03/README.md`.
 - Spiel: `survivor_balance` (Stufenkosten), `boss_framework_v2` (Lebenskurve), `boss_combat` (Minibosse, Waldwächter), `forest_enemies` (Schlange, Fee), `reset_round` (Leben Fernkämpfer), `gameplay` (`weapon_balance`), `combo_charges` (Entladungen), `spell_v2` (`spell_balance_factor`), `abilities_v3` (Rang 6); alles nicht im Altmodus.

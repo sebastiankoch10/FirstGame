@@ -49,8 +49,27 @@ Einzelberichte: `k33r0-a0.md` (Tempo), `k33c1.md` (Spielstand).
 | `k33t3-fern` | T3 | Tod nach 5–6 Minuten im Kampf gegen den Waldwächter (22–47 s, Boss behält 77–86 %). Der Blitz zielt auf den Spieler (Kreis 40 px, 1,15 s Warnung); die Bots weichen ihm kaum aus, obwohl sie Bossflächen sehen und Rollen planen. Für Menschen ist er gut vermeidbar; deshalb keine weitere Entschärfung allein wegen der Bots. |
 | `k33t4-tempo` | T4, unverwundbar, neues Konto, Seeds wie `k33r0` | Stufe bei Minute 30: Samurai 65, Arkanistin 76, Schwertmeister 83, Waldläufer 88 (Ziel 60–90); alle Level geschafft. Bosse: Drache 91–127 s, Zwillinge 11–51 s, Dornenhüter 33–40 s, Runenwächter 8–65 s, Behemoth 26–122 s, Waldwächter 20–271 s. Schaden: Fähigkeiten 65–88 %, Reaktionen 0–32 %, Entladungen bis 31 % (Arkanistin, unverwundbar), Auto-Hits 0,5–3 %. Werte einzelner Fähigkeiten streuen bei 1–3 Läufen stark (Sternenfall 48.000 → 10.000 je Minute, Feuerball 51.000 → 90.000); Bebenschritt und Glutspur bleiben auch verdoppelt sehr niedrig, weil sie an Rollen und Laufwege gebunden sind, die der Bot kaum nutzt (Messgrenze, keine weitere Änderung). |
 
+## Bot und Waldwächter (Nachmittag, Auftrag des Nutzers „Option A“)
+- **Ursache:** Jeder Schritt des Bots (etwa 58 px) führt aus dem Blitzkreis (40 px), aber er entscheidet alle 0,12 s neu; Ziel (Abstand zum Boss) und Gedränge (100+ Gegner) zogen ihn im Kreis hin und her.
+- **Erste Fassung** (`k33b1-fern`, Richtung weg vom Kreismittelpunkt bevorzugt): Blitztreffer je Kampfminute 7,5 → 4,6, aber mehr Berührungen der Horde (6 → 10 je Lauf), weil der Bot stur vom Mittelpunkt weg in die Gegner lief; kein Sieg.
+- **Zweite Fassung** (`k33b2-fern`, jede Richtung aus dem Kreis bevorzugt, das Gedränge wählt unter ihnen, die eingeschlagene Richtung bleibt bis draußen; **bleibt im Bot**):
+
+| Runde (je 12 Läufe, Arkanistin und Waldläufer, Seeds wie `k33c1`) | Kampf gegen den Waldwächter (Mittel) | Blitztreffer je Kampfminute | Siege | Boss behält (Median) | Treffer der Fee je Lauf | Berührungen der Horde je Lauf |
+|---|---|---|---|---|---|---|
+| `k33t3-fern` (ohne Ausweichregel) | 33 s | 7,5 | 2 von 12 | 81 % | 16,9 | 6,2 |
+| `k33b1-fern` (erste Fassung) | – | 4,6 | 0 von 10 | 77 % | 6,2 | 12,9 |
+| `k33b2-fern` (zweite Fassung) | 65 s | 4,4 | 0 von 10 | 80 % | 6,4 | 13,3 |
+
+- **Ergebnis:** Der Bot weicht Blitz und Blätterkreis der Fee jetzt deutlich besser aus (Blitz je Kampfminute −40 %, Fee je Lauf −60 %) und überlebt den Kampf doppelt so lange. Er stirbt trotzdem nach 4–6 Minuten (Median 5,4): Wer aus dem Kreis läuft, läuft in die Horde (Berührungen doppelt so oft), und Spucke der Schlange (19 Treffer, 92 Schaden je Lauf) und Geschosse des Bosses bleiben. Erlittener Schaden je Lauf: Blitz 118, Horde 110, Schlange 92, Fee 52, Bossgeschoss 35.
+- **Bewertung:** Die zwei Siege ohne Ausweichregel liegen bei 10–12 Läufen im Zufall. Die Ausweichregel bleibt, weil sie dem Verhalten eines Spielers entspricht. Für Minute 0–6 der Fernkämpfer bleibt der Bot trotzdem ohne belastbare Aussage: Er kann Gedränge, Spucke und Kreise nicht wie ein Mensch zugleich lesen (Messgrenze). Keine weitere Entschärfung der Gegner allein wegen der Bots; das entscheidet der Spieltest.
+
+## Nachtmessung `k33n1` (gestartet 03.12., 15:38)
+- Frage des Nutzers: Wann schaffen es die Bots über Kontostufe, Talente und Ausrüstung, mit Statistik je Zauber und Build.
+- Vier Klassen × zwei Spielstände, Bot `experienced`, Talente und Ausrüstung bleiben, Level 1–3, bis zu 10 Versuche je Level, `seedstart` 990000, 6 parallele Läufe, höchstens 30.000 s je Spielstand. Stand: T4 und Ausweichregel (zweite Fassung).
+- Bericht nach Ende: `k33n1-nacht.md` in diesem Ordner; Fortschritt in `%LOCALAPPDATA%\FirstGame-Tests\k33n1.log` (`END` steht am Schluss).
+
 ## Offen
-- Warum die Bots dem Blitz des Waldwächters nicht ausweichen (wahrscheinlich das Gedränge der Horde bei Minute 5); bis dahin sagen die Bots über die Fernkämpfer in den ersten Minuten wenig aus. Spieltest des Nutzers mit Arkanistin und Waldläufer.
+- Spieltest des Nutzers mit Arkanistin und Waldläufer in den ersten Minuten; die Bots erleiden dort aus vielen Quellen zugleich 70–100 Schaden je Minute (Horde, Spucke, Fee, Waldwächter).
 - Ein Lauf der Tempomessung (Schwertmeister, Seed 990000) hing über eine Stunde ohne Fortschritt; das Nachspiel mit demselben Seed (alter und neuer Stand) lief durch. Nicht nachspielbar; beobachten.
-- Spielstände über viele Versuche („wann schaffen es die Bots durch Kontostufe und Ausrüstung“) nur für vier Spielstände gemessen; eine lange Messung über Nacht würde das beantworten (Befehl wie `k33c1`, `--attempts 10`, ohne andere Last).
+- Auswertung der Nachtmessung `k33n1` (oben).
 - Kontostufe 7 und 25 der Tempomessung nicht gemessen.
