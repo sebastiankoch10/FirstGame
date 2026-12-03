@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, qualitaet, abnahme, qa]
-updated: 2026-11-30
+updated: 2026-12-03
 status: verbindlich (Abnahme aller neuen und überarbeiteten Inhalte)
 ---
 # Qualitätsstandard und Abnahme
@@ -80,6 +80,19 @@ Rang 2 unter [[Leitbild]]. Gilt für Entwickler-Agenten (Claude, Codex) und die 
 - Lesbar bei Zielgröße.
 - Gleicher Rahmen- und Lichtstil wie das vorhandene Set.
 - UI-Texte auf Deutsch ohne Umlaute (ae/oe/ue).
+
+## 3a. Prüfliste je Effekt (Stilregelwerk, seit 03.12.2026)
+Für jeden Eintrag der Überarbeitung (Fähigkeit je Rang, Auto-Hit, Entladung, Bossattacke, Gegnerangriff), geprüft an einer Aufnahme (`record_scene.py`) im Wald bei echtem Licht:
+1. **Farbe** aus der zentralen Tabelle; Element sofort erkennbar; eigen und feindlich am Akzent unterscheidbar ([[Visuelles Leitbild & Animation]] 8.2).
+2. **Drei Ebenen** vorhanden (Ferne, Kern, Nähe); keine flache Fläche, keine Randlinie, keine alte Darstellung derselben Attacke darunter (8.3).
+3. **Tiefe:** Fliegendes hat einen Schatten; Einschlag mit Krater, Staub oder Brocken, wo es passt; Zeichenreihenfolge stimmt mit der Figur (8.4).
+4. **Licht** weich ohne Kante, innerhalb der Obergrenzen, keine gestapelte Scheibe, kein dunkler Ring (8.5).
+5. **Zeitablauf:** Kernblitz, Ton und Lichtspitze im Schadensbild; Aufbau und Nachklang in den Längen der Tabelle (8.6).
+6. **Rangmuster:** Rang 1, 6 und 9 nebeneinander zeigen den Sprung und die Haki-Stufe ohne Wertänderung (8.7).
+7. **Lesbarkeit:** feindliche Attacken ohne Marker lesbar, eigene verdecken keine Bossgefahr, eigene Bodeneffekte ≤ 0,35 Deckkraft (8.8).
+8. **Raster und Leistung:** ganze Pixel, keine Streckung; Partikel- und Lichtbudget eingehalten (Q1, Q8).
+9. **Herkunft:** gestaltete Formen von Codex; fehlt ein Bogen, ist der Eintrag in [[Bugs & Ideen]] als „wartet auf Codex“ vermerkt.
+Die künstlerische Abnahme macht nur der Nutzer.
 
 ## 4. Review- und Abnahmeprozess
 

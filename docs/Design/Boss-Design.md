@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, bosse]
-updated: 2026-12-02
+updated: 2026-12-03
 status: verbindlich (Fachgebiet Hauptbosse); bis 24.11. unter DESIGN/BOSS_DESIGN.md
 ---
 # Boss-Design: Bosskampf-Philosophie und Umsetzungsstand
@@ -140,6 +140,14 @@ Die anderen Bosse bleiben ausdrücklich unverändert (Nutzer). Für den Drachen 
   - **Bodeneinschlag ohne Warnkreis (Nutzer 02.12.: „zu viel Gefahrenwarnung“):** angekündigt nur durch Staub und Steinchen an den Füßen des Drachen; kein Kreis am Boden.
   - **Bausteine für viele Attacken (Nutzer 02.12., vorerst nur der Drache):** Tornado und fliegender Strom mit Farbe und Muster (`hzd_palette`, Optionen). Angewendet auf: Feuerringe (Feuer rast im Ring), Meteoritenregen und Schachbrett (Schweif), Flügelsturm (die Windstöße drehen als kleine Wirbel), Void-Kugeln und -Salven (Schweif in Lila). Andere Bosse folgen nur auf Wunsch des Nutzers (am 01.12.: „nur den Drachen verändern“).
   - **Feuerwirbel in Phase 1:** drei Feuertornados ziehen 8 s lang über das Feld zwischen Drache und Figur (Trefferkreis 40 px, Treffer alle 0,5 s darin, höchstens etwa 130 px/s, langsamer als jede Klasse; Schaden je Treffer wie bisher). Ersetzt den einzelnen wachsenden Ring der Phase 1; die sich schließenden Ringe ab Phase 2 bleiben.
+
+## B4 – Bossattacken nach dem Stilregelwerk (Nutzer 03.12.2026, K46)
+- Jede Fähigkeit jedes Bosses wird nach [[Visuelles Leitbild & Animation]] 8 überarbeitet: die neun von Sumpfbehemoth, Zwillingshexen und Drache, die Angriffe der drei Minibosse, Kessel, Zwischenphasen und Enrage.
+- **Feindlicher Akzent** (8.2) in Schatten, Rauch und Funken; Bossattacken sind die hellsten Dinge im Bild, eigene Effekte liegen darunter.
+- **Ohne Marker lesbar** (8.8, G19): Körper kündigt an, das Element sammelt sich in der Trefferform, wird dichter und löst aus; die Warnungen sind seit 03.12. im Test aus, ob einzelne Attacken eine brauchen, entscheidet der Nutzer.
+- **Tiefe** (8.4): Höhe mit Schatten, Bogen und Fall, Krater, Staub und Brocken; Licht höchstens 320 px (8.5).
+- Der Drache ist nicht mehr geschützt (G14, ersetzt 03.12.): Modell, Teile, Farbe und Attacken dürfen mit überarbeitet werden. Codex zeichnet Formen, Einschläge und auf Wunsch das neue Modell; Claude baut Licht, Farben, Ebenen, Tiefe und Zeitablauf ein.
+- Treffer, Zeitpunkte, Schaden und Trefferflächen bleiben unverändert.
 
 ## C – Extrem weit reichende Strahlen
 

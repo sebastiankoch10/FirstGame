@@ -43,7 +43,7 @@ Rang 2 unter [[Leitbild]]. Die Technik (wie es gebaut wird) steht in [[Technisch
   - Bosse sind sofort als Bosse erkennbar.
   - Sehr große Hauptbosse dürfen etwa ein Viertel des Bildes einnehmen.
   - Kleine Sprites werden **nicht** einfach hochskaliert (Auftrag 22.11.).
-- **Bestehendes bewahren:** Das Drachenmodell und die ArtPack-Originale werden nicht verändert. Erweitert wird nur.
+- ~~**Bestehendes bewahren:** Das Drachenmodell und die ArtPack-Originale werden nicht verändert. Erweitert wird nur.~~ Ersetzt am 03.12.2026 (Nutzer, K46, [[Leitbild]] G14): Drache und Originale sind nicht mehr geschützt; was nicht mehr gebraucht wird, darf weg.
 - **Menüs (seit 29.11., Stil von Codex, `FirstGame_ArtPack/ui/menu_style_tests_2026-11/`):** helle Elfenbeinkarten im dunkelblauen Rahmen, blaue Auswahlflächen, zurückhaltende Goldkanten; Talentknoten als leere Orbs, Symbole erst bei Auswahl; unentdeckte Elemente farblos mit Fragezeichen. Gezeichnet im Spiel (`scripts/menu_v3`), die Bilder sind Beispiele, keine Vorlagen zum Einkleben. Hauptmenü und Level-up-Auswahl sind noch im alten Stil.
 - **Talentbaum-Ausnahme (Nutzerwahl 01.12.2026):** Für die Baumfläche gilt die dunkle, sternkartenartige Gestaltung mit feinen Verbindungen aus dem gewählten Konzept; der äußere Menürahmen bleibt im bestehenden Menüstil. Details und Editor-Anforderungen: [[Progression & Builds#Oberfläche]].
 
@@ -269,7 +269,7 @@ Visuell relevante Fähigkeiten haben Phasen; siehe [[Fähigkeiten, VFX & Audio]]
 
 **Dunkle Welt, leuchtende Effekte (Nutzerauftrag 29.11.2026):** Die Welt ist insgesamt dunkler und hat einen deutlich härteren Kontrast; Boss- und Fähigkeitseffekte leuchten stärker als die Umgebung. Umgebungsdetails, Spielfigur, sichere Wege und Ausweichräume bleiben lesbar (Licht um die Figur). Umsetzung als Farbkorrektur und Umgebungslicht des Walds, Werte in [[Licht, Wetter & Effekte]].
 
-**Maßstab:** Octopath Traveler (HD-2D) für Licht, Effekte, Tiefe und Atmosphäre. Referenzen: 24 Bildschirmfotos des Nutzers in `FirstGame_ArtPack/reference/octopath/` (nur lokal, nicht versioniert, nie im Spiel; [[Assets & Pipeline]]). Keine Assets, Figuren, Szenen oder Farbschemata kopieren; eigener Stil auf diesem Niveau (G10). Gameplay, Bewegung und Angriffsabläufe bleiben unverändert. ~~Figuren bleiben unverändert.~~ *Ergänzung 26.11. abends: Die Figuren gehören zum Overhaul (7.5); ihre Sprites bleiben die Grundlage, die Rüstung bleibt unsichtbar.* Frühere zurückhaltende Licht- und VFX-Vorgaben gelten nur noch, soweit sie hier nicht ersetzt sind ([[DECISIONS]] 26.11. abends).
+~~**Maßstab:** Octopath Traveler (HD-2D) für Licht, Effekte, Tiefe und Atmosphäre.~~ *Seit 03.12.2026 gilt Abschnitt 8 (Stilregelwerk); die Octopath-Bilder werden nicht mehr verwendet (Nutzer).* Referenzen: 24 Bildschirmfotos des Nutzers in `FirstGame_ArtPack/reference/octopath/` (nur lokal, nicht versioniert, nie im Spiel; [[Assets & Pipeline]]). Keine Assets, Figuren, Szenen oder Farbschemata kopieren; eigener Stil auf diesem Niveau (G10). Gameplay, Bewegung und Angriffsabläufe bleiben unverändert. ~~Figuren bleiben unverändert.~~ *Ergänzung 26.11. abends: Die Figuren gehören zum Overhaul (7.5); ihre Sprites bleiben die Grundlage, die Rüstung bleibt unsichtbar.* Frühere zurückhaltende Licht- und VFX-Vorgaben gelten nur noch, soweit sie hier nicht ersetzt sind ([[DECISIONS]] 26.11. abends).
 
 ### 7.1 Was die Referenzen zeigen (Auswertung 26.11.)
 - **Licht im Raum:** dunkle Grundstimmung, starke farbige Lichtinseln (Lampen, Feuer, Zauber) auf Boden, Wänden und Figuren; Lichtstrahlen schräg von oben; helle Kerne glühen weich nach (Bloom).
@@ -318,3 +318,120 @@ Wo echte neue Pixel-Grafik nötig wäre (z. B. eigene Lichtseiten-Schattierung, 
 - **Schaustück** (Richtung bestätigt 27.11.): Drachen-Feueratem im Wald mit neu gestalteter Gefahrenfläche (`vfx_beam_fire_hd`), Feuerball (Schwertmeister), Kettenblitz (Arkanistin), Eisball (Waldläufer), Schwertmeister mit den Figuren-Effekten (`scripts/fx_character`, Shader `sh_fx_char`), Licht und Atmosphäre der drei Level.
 - **27.11., Roadmap 14 (Nutzerauftrag „Mach das alles“):** Treffer, Tode, Münzen, Pickups, Level-up, pixelgenaues Wiegen der Pflanzen und die Startwaffen (Sternenorb neu, Spuren, Kreis, Bogen, Hagel, Speed-Lines beim Hieb) laufen über `scripts/fx_world`; kurzes Trefferaufblitzen der Figur (0,12 s, höchstens alle 0,4 s).
 - **Noch nicht umgestellt** (nur auf Auftrag des Nutzers, Roadmap 15–16): alle übrigen Zauber und Passiva, die Startwaffen, alle übrigen Boss-, Miniboss- und Gegnerangriffe samt ihrer Gefahrenflächen, Gegnertreffer und -tode, Figuren-Effekte für Arkanistin und Waldläufer im Review, Münzen, Pickups, Level-up, sanft bewegte Vegetation. Liste in [[Roadmap & Vertical Slice]].
+## 8. Stilregelwerk (verbindlich seit 03.12.2026, Nutzerauftrag K46)
+
+Ein Regelwerk für alles Sichtbare an Angriffen, Fähigkeiten und Gefahren. Es geht in Grafikfragen den Abschnitten 2, 3a und 7 dieses Dokuments und den VFX-Regeln in [[Fähigkeiten, VFX & Audio]] vor, wo sie widersprechen; die ersetzten Stellen sind dort markiert. Effektregeln im Einzelnen: [[Fähigkeiten, VFX & Audio]] „Stilregelwerk für Effekte“; Bossattacken: [[Boss-Design]] B4; Prüfliste: [[Qualitätsstandard]] 3a; global: [[Leitbild]] G20.
+
+**Arbeitsteilung (Nutzer 03.12.2026, AGENTS.md):** Codex zeichnet alles Gestaltete (Formen von Effekten, Partikelbilder, Einschläge, Schlagbögen, Geschosse, Figuren, Posen). Claude setzt die Regeln technisch um: Licht, zentrale Farben, Ebenen und Zeichenreihenfolge, Tiefe, Zeitablauf, Rangmuster, Einbau. Fehlt ein Bogen, bleibt die bisherige Darstellung, bis er da ist.
+
+**Maßstab:** dieses Regelwerk und die vom Nutzer gewählte Fassung (8.2). ~~Octopath Traveler als Maßstab (Abschnitt 7, G10)~~: nicht mehr verwendet (Nutzer 03.12.2026: „Keine Octopath-Referenzen verwenden“).
+
+### 8.1 Mängelverzeichnis (woraus die Regeln folgen)
+| Nr. | Was war falsch | Was der Nutzer wollte | Regel |
+|---|---|---|---|
+| M1 | Warnflächen mit Rand, Füllung und Fokus-Umriss (26.–29.11.) | „Die Attacke ist die Warnung“ (27.11.), keine Marker, keine Randboxen (29.11.) | 8.3, 8.8 |
+| M2 | Flache Farbflächen und Randlinien bei Drache und Bossen (29.–30.11.) | Fläche aus Flammensaum, Glutbett, Schleier; keine flachen Flächen | 8.3 |
+| M3 | Warnung und Wirkung sahen gleich aus (28.11.) | Warnung blass, Wirkung kräftig | 8.6, 8.8 |
+| M4 | Die Gefahrenwarnungen gefallen nicht (03.12.) | im Test alle aus; lesbar ohne Marker | 8.8 |
+| M5 | Harte Lichtscheiben: Zauberkreis der Arkanistin, Kreis am Behemoth (Licht der Feuerball-Einschläge am Bosskörper, gestapelt) (03.12.) | keine Scheiben, die wie Flächen wirken | 8.5 |
+| M6 | Alte und neue Effekte übereinander (03.12.) | alte Effekte weg, wenn neue dieselbe Attacke zeigen | 8.3 (eine Darstellung je Attacke) |
+| M7 | Schwarzer Ring um Treffer (`fx_shock`, K40) | kein dunkler Saum | 8.5, Technik „Druckwelle“ |
+| M8 | Fehlende Tiefe: flache Kreise und Bänder (02.12.) | „So wie es da jetzt 3D ist, so möchte ich alles“ | 8.4 |
+| M9 | „Wie der Drachenatem“ wurde als Aussehen verstanden (03.12.) | gemeint ist die Technik | 8.9 Vokabular |
+| M10 | Effekte zu groß und zu massiv schon auf Stufe 1 (22.–25.11.) | kompakt anfangen, verdient eskalieren | 8.7 |
+| M11 | Effekte durch Umfärben eines Bildes (29.11.) | eigene Lagen: Kern, Licht, Volumen, Schatten, Partikel | 8.3 |
+| M12 | Gestreckte, unscharfe Sprites (22.–25.11.) | ein Pixelraster | Abschnitt 4 |
+| M13 | Frostnova sieht aus wie eine Gefahrenwarnung (03.12.) | eigene Effekte nie in feindlicher Formsprache | 8.2, 8.8 |
+| M14 | Blitz in drei Farben: Nutzer „gelb“, Spiel blauweiß, Codex-Bögen lila (03.12.) | eine feste Blitzfarbe, Wahl aus drei Fassungen | 8.2 |
+| M15 | Gemalte Schlagbögen in den Posen, doppelte Schlagspur (K40) | Waffen-Hits neutral wie Stahl, Element nur über den Knoten | 8.2 |
+| M16 | Endgame-Kettenblitz überstrahlte den Boss weiß (27.11.) | eigene Zauber unter Bossgefahren | 8.5, 8.8 |
+| M17 | Fallende Lichttropfen „zu detailliert“, Regen bleibt Striche (30.11.) | ruhige Umgebung, Details an Angriffen | 8.2 Kontrast |
+| M18 | Wald zu dunkel bzw. Drache hebt sich nicht ab (29.11.) | dunkle Welt, Effekte und Bosse leuchten heraus | 8.2 Kontrast |
+| M19 | Deckender Farbüberzug bei Statuseffekten (22.11.) | Status in der Silhouette | 8.3 |
+| M20 | Glutwind fehlt bei den meisten Attacken (02.12.) | wehende Teilchen wo sinnvoll | 8.9 „Glutwind“ |
+
+### 8.2 Farbsystem
+- **Eine Quelle:** Alle Farben kommen aus einer zentralen Tabelle (`style_*`, [[Licht, Wetter & Effekte]]); kein Effekt setzt eigene RGB-Werte. Jede Farbe ist eine **Rampe aus vier Tönen**: Kern (fast weiß), Licht, Körper, Schatten.
+- **Elementfarben (fest):** Feuer orange (gelbweißer Kern, dunkelroter Schatten); Eis cyan (weißer Kern, tiefblauer Schatten); Blitz je Fassung; Natur/Gift grün; Arkan violett (in Fassung C indigo, weil der Blitz dort lila ist); Stahl ohne Element weiß bis grau; Erde ocker; Licht (heilig) warmes Weißgold.
+- **Eigen gegen feindlich:** Die Elementfarbe ist für beide Seiten gleich, unterscheidbar macht sie der **Akzent**:
+  - Eigene Effekte: heller Kern, Funken und Bodenlicht im eigenen Akzent; nie der feindliche Akzent, nie die Formsprache gegnerischer Vorzeichen (M13).
+  - Feindliche Effekte: dunkler Schatten der Rampe zum feindlichen Akzent verschoben, Rauch und Funken im feindlichen Akzent, Licht etwas kräftiger als eigenes (8.5).
+- **Drei Fassungen zur Wahl** (Tafeln im Bericht vom 03.12.; die gewählte wird hier eingetragen, die anderen entfallen):
+
+  | Fassung | Blitz | eigener Akzent | feindlicher Akzent |
+  |---|---|---|---|
+  | A „Sonne“ | gelb (zitronengelb, weißer Kern) | Weißgold | Karmesin |
+  | B „Sternlicht“ | blauweiß | Türkisweiß | Magenta |
+  | C „Arkan“ | lila (violettweiß) | Silberweiß | Blutrot mit Schwarz |
+- **Klassenfarben** nur für Oberfläche, Begleiter und Auren, nie für Attacken (die sind Stahl oder Element): Held Gold, Arkanistin Violett, Waldläufer Moosgrün, Samurai Indigo.
+- **Seltenheit** nur für Ausrüstung (Rahmen, Lichtsäule am Fundort): gewöhnlich grauweiß, ungewöhnlich grün, selten blau, episch violett, legendär orangegold.
+- **Kontrast zum Wald bei Regen und Nebel:** Der Wald bleibt in Mitteltönen (gedämpftes Grün und Braun). Kerne von Effekten liegen deutlich über allen Waldtönen, Schatten der Rampen deutlich darunter; feindliche Attacken behalten auch bei Regen und Nebel einen klar sichtbaren hellen Kern und ihren Akzent. Nebel und Regen dämpfen Licht, nie den Kern.
+
+### 8.3 Aufbau jedes Effekts: drei Ebenen
+- **Ferne** (hinten, zuerst gezeichnet): weiches Licht auf dem Boden, Dunst, Schatten, Bodenmal; klein in der Deckkraft, langsam.
+- **Kern** (Mitte): die Form der Attacke (Geschoss, Bogen, Säule, Welle) mit Kern, Licht und Körper der Rampe; gezeichnet von Codex.
+- **Nähe** (vorn, zuletzt): Funken, Brocken, Splitter, Glutwind; klein, hell, schnell, mit kurzen Spuren.
+- **Nie eine flache Fläche, nie Randlinien.** Eine Trefferfläche zeigt sich durch Ebenen und Teilchen, nicht durch Umriss oder Füllung (M1, M2).
+- **Eine Darstellung je Attacke:** Zeigt ein Codex-Bogen eine Attacke, entfallen alle älteren Bilder derselben Attacke (M6).
+- **Statuseffekte** bleiben in der Silhouette (Glanz, Funken an der Figur), kein deckender Überzug (M19).
+
+### 8.4 3D und Tiefe
+- **Höhe:** Was fliegt, hat einen weichen Bodenschatten, der mit der Höhe kleiner und blasser wird; Geschosse fliegen im Bogen und fallen (Abwurf, Scheitel, Fall), statt flach zu gleiten, wo es zur Attacke passt.
+- **Einschlag:** Krater oder Bodenmal, Staubkranz und Brocken, die hochspringen und fallen; der Krater verblasst im Nachklang.
+- **Bewegung auf den Spieler zu:** Angriffe, die auf die Kamera zulaufen (nach unten im Bild), werden etwas größer und heller, wegfliegende kleiner und dunkler.
+- **Zeichenreihenfolge:** Boden (Ferne) → Schatten → Figuren und Kern nach Tiefe (Fußpunkt) → Nähe → Licht der Welt → Lesbarkeitsebene. Die Figur steht vor oder hinter einem hohen Effekt je nach Fußpunkt.
+
+### 8.5 Licht
+- **Nur weiche Ausläufer:** Jede Lichtquelle fällt glatt auf null ab, ohne Kante. Gestapelte Quellen werden weich begrenzt (sanfte Sättigung statt harter Kappung), damit nie eine Scheibe mit Rand entsteht (M5).
+- **Obergrenzen:** Lichtradius höchstens das 1,5-fache des Effekts; eigene Effekte höchstens 220 px und halbe Stärke, Bossattacken höchstens 320 px. Kurze Blitze 0,2–0,35 s, höchstens acht gleichzeitig.
+- **Kein Stapeln zu einer Fläche:** Gleichartige Lichter im selben Umkreis zählen einmal (das stärkste); Dauerlicht eines Effekts ist schwächer als sein Trefferblitz.
+- **Kein dunkler Saum:** Druckwellen und Verzerrungen dunkeln nie ab (M7). Eigene Effekte überstrahlen nie Boss oder Bossgefahr (M16).
+
+### 8.6 Zeitablauf
+| Art | Aufbau | Treffer | Nachklang |
+|---|---|---|---|
+| Auto-Hit | Pose, bis 0,1 s | Kontaktbild | 0,2–0,3 s |
+| Fähigkeit | 0,15–0,35 s (sofortige Würfe ohne) | Schadensbild | 0,4–0,8 s, Bodenmal bis 2 s |
+| Bossattacke | Vorlaufzeit der Attacke (unverändert) | Beginn der Wirkung | 0,5–1,2 s |
+- **Treffer synchron:** Kernblitz (zwei Bilder), Ton, Lichtspitze und Wackeln liegen auf dem Bild, in dem der Schaden fällt, an derselben Uhr (G1).
+- Der Aufbau wird von blass zu kräftig, der Treffer ist der hellste Moment, der Nachklang fällt ab (M3).
+
+### 8.7 Rangmuster (alle Fähigkeiten, Auto-Hits nach Knoten)
+| Rang | Größe | Ebenen | Teilchen | Licht | Ton |
+|---|---|---|---|---|---|
+| 1 | Trefferfläche, kompakt | Kern und wenig Nähe | wenige | klein, schwach | eine Lage |
+| 2–5 | Trefferfläche | Ferne kommt hinzu (Rang 3) | je Rang mehr | etwas stärker | eine Lage |
+| 6 (großer Sprung) | neue Wirkung des Rangs | neue Phase (z. B. zweiter Einschlag, Schweif, Krater) | deutlich mehr | mittlere Blitze | zweite Lage |
+| 7–8 | wie 6 | Nachklang länger | mehr | wie 6 | wie 6 |
+| 9 (Haki-Stufe) | wie 6 | Haki-Fassung: eigener Bogen von Codex (Haki-Kranz), Rampe mit schwarzem Körper und weißem Kern | am meisten | stärkster eigener Blitz, unter Bossgefahren | dritte Lage |
+- Größe folgt immer der Trefferfläche (G6, G12); Wachstum entsteht durch Ebenen, Phasen und Teilchen, nicht durch Strecken.
+- Codex zeichnet je Fähigkeit die Bögen der Stufen 1, 6 und 9; Claude setzt Ebenen, Teilchenzahl, Licht und Ton je Rang nach dieser Tabelle.
+
+### 8.8 Lesbarkeit feindlicher Angriffe ohne Marker
+- Der Körper kündigt an (Ausholen, Ansetzen), dann sammelt sich das Element **in der späteren Trefferform**, wird dichter und heller und löst aus (G19).
+- Form der Vorzeichen = Trefferfläche (G15); sichere Bereiche bleiben dunkel und ruhig.
+- Feindliche Attacken tragen den feindlichen Akzent und sind die hellsten Dinge im Bild; eigene Bodeneffekte bleiben bei Deckkraft ≤ 0,35 und liegen darunter.
+- Ob einzelne Attacken doch eine Warnung brauchen, entscheidet der Nutzer nach dem Test (Warnungen sind seit 03.12. aus).
+
+### 8.9 Technik-Vokabular
+| Technik | Kurz | Beispiel im Spiel |
+|---|---|---|
+| Glutwind | Strom wehender Teilchen, der mit der Bewegung zieht | Feueratem des Drachen |
+| Schweif | Spur aus abklingenden Pixeln hinter einem Geschoss | Glutschweif des Feuerballs |
+| Höhenschatten | weicher Schatten am Boden unter allem, was fliegt | fliegender Flammenatem |
+| Bogenflug | Wurf mit Scheitel und Fall statt geradem Gleiten | Lob des Waldwächters |
+| Krater | Bodenmal mit dunklem Rand und hellem Grund, verblasst | Überkopfschlag des Helden (Hit 3) |
+| Staubkranz | Ring aus Staub, der sich ausbreitet und sinkt | Bodeneinschlag des Drachen |
+| Brockenwurf | Erdbrocken springen hoch und fallen mit Schatten | Erdwelle des Drachen |
+| Druckwelle | heller, kurzer Verzerrungsring ohne dunklen Saum | Entladung der Ladung |
+| Hitzeflimmern | Pixelversatz über heißen Flächen | Glutbett des Drachen |
+| Lichtsäule | senkrechter Lichtstrahl mit Kern | Sonnenurteil |
+| Kernblitz | zwei Bilder weißer Kern im Treffer | jeder Einschlag |
+| Funkenkranz | radiale Funken mit Speed-Lines | Feuerball-Einschlag |
+| Sog | Teilchen spiralen nach innen | Gravitationsbrunnen |
+| Wirbel | stehender oder wandernder Tornado mit Höhe | Feuerwirbel des Drachen |
+| Verästelung | Zickzack-Kern mit kurzen Zweigen | Kettenblitz |
+| Kristallsprung | Splitter brechen starr und kippen | Frostnova |
+| Bodenmal | Brand- oder Frostmal, das verblasst | Glutspur |
+| Haki-Kranz | dunkle Blitzbögen mit weißem Kern, Rang 9 | Rang 9 aller Fähigkeiten |
+- Die Liste wächst mit; neue Techniken bekommen einen Namen und ein Beispiel. Das Glossar im Spiel (K43) zeigt dieselben Namen.

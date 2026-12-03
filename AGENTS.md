@@ -11,7 +11,7 @@
   - Elementarpartikel (seit 28.11., statt Münzen; Objekt `ObjectElementParticle`): geben Erfahrung und zählen dauerhaft je Element; sie schalten Elementarversionen großer Talentknoten frei, die den Auto-Hit verändern. Seit 29.11. kleine Wolken aus Leuchtpunkten, die verschmelzen (`docs/Systeme/Elemente.md`).
   - Level und Kampagne (seit 30.11.): neun Level in drei Akten, je 30 Minuten; bis eigene Level entstehen, ist jedes der Wald (`Room1`) mit eigenen Faktoren (`campaign_config`). Das nächste Level öffnet der Endboss; Stand je Spielstand (drei Plätze, automatisch gespeichert, `docs/Systeme/Spielstände & Titelmenü.md`). Seit 01.12. drei Leben je Lauf: Nach einem Tod geht es auf der Stelle weiter, ein Boss beginnt neu. Sumpf und Aschenfrost-Ruinen sind seit 29.11. aus dem Spiel entfernt (Nutzerauftrag).
   - Gegner im Wald (seit 29.11.): Skelettkrieger, -späher und -wache als Horde, selten Waldfee, Waldschlange und Wald-Irrwisch mit Eliteform (`docs/Systeme/Gegner & Spawns.md`).
-  - Bosse (seit 28.11.): Minibosse in Minute 5, 15, 25 (Waldwächter, Runenwächter, Dornenhüter); Hauptbosse in Minute 10, 20, 30 mit 9 Fähigkeiten, freigeschaltet 3/6/9 nach Begegnung. Feste Reihenfolge im Wald: Sumpfbehemoth, Zwillingshexen, Drache als Endboss. Der Drache als Endboss kämpft seit 02.12. nach einem geschriebenen Ablauf wie ein Ultimate (Kombinationen, Kessel, Zwischenphase, Enrage; `docs/Design/Boss-Design.md` E2, `scripts/dragon_ultimate`). Übersicht aus dem Code: `docs/Systeme/Bosskatalog.md` (`python tests/tools/write_boss_catalog.py`). Figuren seit 29.11.: Zwillingshexen als astrale Lichtkörper (die früheren Hexen sind seit 30.11. gelöscht), Sumpfbehemoth als krötenartiger Mireheart, Drache aus Teilen und grün (nie ersetzen), Minibosse mit Zwischengrafik (`docs/Systeme/Bosse.md`). Die Attacken des Drachen zeigen ihre Fläche ohne Marker (keine Randlinien, keine flachen Farbflächen).
+  - Bosse (seit 28.11.): Minibosse in Minute 5, 15, 25 (Waldwächter, Runenwächter, Dornenhüter); Hauptbosse in Minute 10, 20, 30 mit 9 Fähigkeiten, freigeschaltet 3/6/9 nach Begegnung. Feste Reihenfolge im Wald: Sumpfbehemoth, Zwillingshexen, Drache als Endboss. Der Drache als Endboss kämpft seit 02.12. nach einem geschriebenen Ablauf wie ein Ultimate (Kombinationen, Kessel, Zwischenphase, Enrage; `docs/Design/Boss-Design.md` E2, `scripts/dragon_ultimate`). Übersicht aus dem Code: `docs/Systeme/Bosskatalog.md` (`python tests/tools/write_boss_catalog.py`). Figuren seit 29.11.: Zwillingshexen als astrale Lichtkörper (die früheren Hexen sind seit 30.11. gelöscht), Sumpfbehemoth als krötenartiger Mireheart, Drache aus Teilen und grün; seit 03.12. nicht mehr geschützt, er darf überarbeitet oder ersetzt werden wie alles andere (K46), Minibosse mit Zwischengrafik (`docs/Systeme/Bosse.md`). Die Attacken des Drachen zeigen ihre Fläche ohne Marker (keine Randlinien, keine flachen Farbflächen).
     - Treffer (seit 28.11.): keine Trefferhöhen. Flächen am Boden prüfen die Füße, fliegende Geschosse den sichtbaren Körper; Schutz geben nur die Ausweichrolle und der Beginn eines Slides.
     - Wald (Prototyp „Dynamic World Progression“, `docs/Design/Kampf & Begegnungen.md` Abschnitt 10): Der Tempelhof steht ab Minute 5 (vier Tore, auf der Karte). Ab 25:00 schließt sich der Wald sofort wie eine Zone (seit 01.12. rückt der Nebel in 55 s Schicht für Schicht vom Rand zum Tempel, die Bäume schließen in 20 s, keine Dornen); der Miniboss der Minute 25 wartet im Tempelhof, der dritte Hauptboss erwacht dort ab Minute 30, danach endet das Level. Am Tempel kommen Gegner in begrenzten Wellen, der Weg zum Boss bleibt frei.
 - **Tech-Stack:**
@@ -28,7 +28,7 @@
 | `scripts/<name>/<name>.gml` | Spiellogik, je Skript eine `.gml` und eine `.yy` |
 | `objects/<Objekt>/` | Events wie `Create_0`, `Step_0`, `Draw_0` (Welt), `Draw_64` (GUI), `Draw_73` (nach dem Licht) |
 | `rooms/` | `RoomMenu` (Start), `Room1` |
-| `sprites/`, `sounds/`, `tilesets/`, `options/` | GameMaker-Assets. Drachen-PNGs und ArtPack-Originale nicht verändern. IDE-Ordnerbaum nach Kategorien (`tests/tools/assets/ide_folders.py`). |
+| `sprites/`, `sounds/`, `tilesets/`, `options/` | GameMaker-Assets. Nicht mehr gebrauchte Ressourcen dürfen entfernt werden, auch Originale und der Drache (seit 03.12., Regeln: „Löschen“). IDE-Ordnerbaum nach Kategorien (`tests/tools/assets/ide_folders.py`). |
 | `FirstGame_ArtPack/`, `Audio/`, `Assets/` | Quell-, Referenz- und generierte Grafik bzw. Tonquellen. Einordnung je Unterordner und Zielstruktur: `docs/Design/Assets & Pipeline.md` |
 | `tests/` | Test-Harnesses (`*_harness.gml`), Runner und Werkzeuge (`tests/tools/`, Levelgrafik in `tests/tools/levels/`, Figuren in `tests/tools/characters/`, Asset-Ordnung in `tests/tools/assets/`) |
 | `QA/` | Bot-Simulationen, Daten (`QA/data/`), Berichte (`QA/*.md`), Werkzeuge (`QA/tools/`) |
@@ -78,7 +78,7 @@ Abgelesen aus den Skripten. Alle Builds sind isolierte Kopien unter `%LOCALAPPDA
   - `python tests/tools/run_class_dragon_smoke.py`: Startwaffen und Kombos, 151 Prüfungen (Altmodus)
   - `python tests/tools/run_native_harness.py world`: Weltverlauf des Walds (offene Phase, Zone ab Minute 25, Nebel, Tempelhof mit Miniboss, Endboss, Level-Ende), 100 Prüfungen
   - `python QA/tools/validate_project.py`: statische Ressourcenprüfung, 1–3 min
-  - `python QA/tools/audit_visual_preservation.py`: prüft, dass keine PNG gegenüber der QA-Baseline verändert wurde
+  - `python QA/tools/audit_visual_preservation.py`: meldet PNGs, die von der QA-Baseline abweichen (seit 03.12. kein Verbot mehr, nur Übersicht)
 - **Simulationen:**
   - Vollständige Runs: `QA/tools/run_cohort.py --reuse <Artefakt> …`
   - Isolierte Bosskämpfe: `QA/tools/run_boss_mc.py`
@@ -97,6 +97,9 @@ Abgelesen aus den Skripten. Alle Builds sind isolierte Kopien unter `%LOCALAPPDA
   - Pfade zu Quellgrafik unter `FirstGame_ArtPack/` liest jedes Werkzeug nur aus `tests/tools/assets/art_paths.py`. Prüfung: `python tests/tools/assets/art_paths.py --check` (0 Verweise außerhalb der Tabelle).
 
 ## Regeln
+- **Löschen (seit 03.12., Nutzer K46; ersetzt „Keine Originalassets löschen“):** Assets, die nicht mehr gebraucht werden, dürfen gelöscht werden, auch Originale, wenn es Speicher spart oder aufräumt.
+  - Nur Dateien, die in Git versioniert sind (sie bleiben in der Historie). Unversionierte Lieferungen von Codex nur nach Rückfrage.
+  - Vorher kurz auflisten, was weg ist; Ressourcen sauber entfernen (`resources.py remove`, Projektdatei, `usage_audit.py`).
 - **Keine Zahlenänderungen am Balancing** (HP, Schaden, XP, Klassenwerte, Skalierung) ohne ausdrücklichen Auftrag. Empfehlungen nur dokumentieren.
 - **Testergebnisse** immer als PASS / FAIL / BLOCKED / NOT RUN angeben. Nichts erfinden.
 - **Git** auf `entwicklung`: am Ende jeder abgeschlossenen Aufgabe committen (siehe unten), sofern die Aufgabe nichts anderes sagt; vor größeren Änderungen committen statt ein ZIP anzulegen.
@@ -115,6 +118,10 @@ Abgelesen aus den Skripten. Alle Builds sind isolierte Kopien unter `%LOCALAPPDA
   - Dann in wenigen Sätzen: Was ist das Problem, was kostet es, was schlägst du vor (mit Empfehlung)? Auf die Antwort warten, dann übernehmen.
   - Kleine Unklarheiten entscheidet der Agent weiter selbst nach bestem Standard (Generalfreigabe 25.11.).
 - **Bossarbeit** folgt `docs/Design/Boss-Design.md` und `docs/Design/Kampf & Begegnungen.md`. Gefahren laufen über eine Uhr je Boss (`v2_clock`), sodass Warnung und Treffer synchron bleiben.
+- **Arbeitsteilung mit Codex (seit 03.12., Nutzer K46; präzisiert „Entwurf zuerst mit Codex“ vom 30.11.):**
+  - Claude macht nie etwas, was Codex macht. Codex zeichnet alles Gestaltete: Formen von Effekten, Partikelbilder, Einschläge, Schlagbögen, Geschosse, Figuren und Posen, auf Wunsch ein neues Drachenmodell.
+  - Claude macht nur, was Codex nicht liefert: Regelwerk, Licht (weich, Obergrenzen, kein Stapeln), zentrale Farben, Ebenen und Zeichenreihenfolge, Tiefe (Höhe, Schatten, Bogen und Fall), Zeitablauf (Treffer synchron mit Schaden und Ton), Rangmuster als Technik, Einbau der Codex-Bögen, Aufräumen, Tests.
+  - Fehlt der Codex-Bogen für einen Eintrag, zeichnet Claude keine eigene Form, auch keine ausgearbeitete Zwischenfassung; die bisherige Darstellung bleibt. Der Eintrag kommt als „wartet auf Codex“ nach `docs/Bugs & Ideen.md`, dann weiter mit dem nächsten Eintrag oder Block. Ist gar nichts ohne Codex möglich: anhalten und melden, worauf gewartet wird. Nichts vorbauen, was später ersetzt wird.
 - **Grafik-, Animations-, Effekt- und Tonarbeit** folgt `docs/Design/Visuelles Leitbild & Animation.md` und `Fähigkeiten, VFX & Audio.md`. Bewegungsreferenz Terranigma nur für Bewegungsqualität, nie Assets oder Stil kopieren.
 - **Größere Umbauten** an Rendering, Animation oder Kampfsystem nur nach `docs/Design/Technische Architektur.md` und `Roadmap & Vertical Slice.md`. Mit „Offen“ markierte Entscheidungen trifft der Agent nach bestem Standard (Generalfreigabe 25.11.) und begründet sie in `docs/DECISIONS.md`.
 

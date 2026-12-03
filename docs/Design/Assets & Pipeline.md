@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, assets, pipeline, struktur]
-updated: 2026-12-02
+updated: 2026-12-03
 status: verbindlich (Fachgebiet Asset-Organisation, Namen, Arbeitsablauf)
 ---
 # Assets & Pipeline
@@ -44,7 +44,7 @@ Rang 2 unter [[Leitbild]].
 | `swordsman_v3` | 388 | 0 | – | **Quelle** des alten Schwertkämpfers (Originalframes). Seit 29.11. nicht mehr im Spiel; bleibt als Original. |
 | `class_overhaul` | 1.021 | 152 | `atlas.py`, `import_class_*`, `prepare_class_*` | **Quelle** Zaubermeisterin, Waldläufer, Klasseneffekte |
 | `character_layers` | 3 | 0 | – | **Generiert** (Vorschauen der alten Ausrüstungsebenen, seit 29.11. ohne Werkzeug) |
-| `dragon_boss` | 35 | 32 | `import_dragon_art.py`, `prepare_dragon_art.ps1` | **Quelle**, Drache, **nicht verändern** |
+| `dragon_boss` | 35 | 32 | `import_dragon_art.py`, `prepare_dragon_art.ps1` | **Quelle**, Drache (seit 03.12. nicht mehr geschützt, darf ersetzt werden) |
 | `boss_v2` | 204 | 196 | `import_boss_v2_art.py`, Audits | Quelle der Boss-Effekte (Angriffe, Brut, Geschosse); die Körper der alten Hexen und des alten Behemoth sind seit 29.11. nicht mehr im Spiel |
 | `bosses/directional_2026-11` | 16 | 1 | `tests/tools/bosses/import_boss_models.py` | **Quelle** der Boss-Figuren (Codex, 29.11.): Feuerhexe, Eishexe, Sumpfbehemoth in acht Richtungen (184 Sprites); grüner Drache als Farbvorlage (`recolor_dragon.py`) |
 | `bosses/review_concepts_2026-11` | 6 | 0 | – | Entwurfsbögen von Codex zur Auswahl (Referenz, nicht im Spiel) |
@@ -204,7 +204,7 @@ FirstGame_ArtPack/                 Name bleibt (bekannt bei Nutzer und Agenten)
 5. **Dokumentieren:** Systemnotiz bzw. Designdokument, falls sich Regeln oder Dateien ändern.
 
 **Verboten:**
-- Originale (Drachen-PNGs, ArtPack-Quellen) verändern;
+- ~~Originale (Drachen-PNGs, ArtPack-Quellen) verändern;~~ seit 03.12.2026 erlaubt (Nutzer, K46): nicht mehr Gebrauchtes darf gelöscht, der Drache überarbeitet oder ersetzt werden. Gelöscht werden nur versionierte Dateien (Git-Historie); unversionierte Codex-Lieferungen nur nach Rückfrage. Vorher auflisten, dann `resources.py remove` und `usage_audit.py`;
 - generierte GameMaker-Frames von Hand nachbearbeiten (stattdessen die Quelle bzw. das Werkzeug ändern);
 - Grafik ohne Quelle einchecken;
 - alte Projektgrafiken als Ersatz verwenden.

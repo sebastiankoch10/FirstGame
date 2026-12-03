@@ -65,7 +65,7 @@ Rang 2 unter [[Leitbild]]. Darstellungsregeln (Pixelraster, Animation): [[Visuel
 4. **Pixel-Treue:**
    - Kein Strecken eines Sprites auf beliebige Größen. Ein Effekt hat **Größenvarianten** oder wird aus Bausteinen aufgebaut.
    - Vektorformen werden durch Pixel-Sprites ersetzt oder auf das Raster gelegt.
-5. **Elementsprache** (Auftrag 22.11.: Elemente sofort erkennbar, egal ob Schwert, Projektil oder Zauber):
+5. **Elementsprache** (Farben seit 03.12.2026 ersetzt durch [[Visuelles Leitbild & Animation]] 8.2; Form und Bewegung gelten weiter) (Auftrag 22.11.: Elemente sofort erkennbar, egal ob Schwert, Projektil oder Zauber):
 
    | Element | Farbe (Richtung) | Form | Bewegung |
    |---|---|---|---|
@@ -146,6 +146,13 @@ Jeder Baustein für sich ist unscheinbar. Erst zusammen und zur selben Zeit wirk
 - Deutlicher Leuchtkern, passende Farben, kontrollierte Pixelspiralen und -ströme; Licht auf Boden und nahen Figuren.
 - Partikelsysteme sind ein Baustein, kein Ersatz für Effektlagen. Gefahrenflächen bekommen keine dauerhaften Randboxen.
 - Trefferflächen bleiben von der Effektgrafik unabhängig.
+
+### Stilregelwerk für Effekte (seit 03.12.2026, Nutzer K46)
+Grundregeln: [[Visuelles Leitbild & Animation]] 8. Sie gehen dieser Datei vor, wo sie widersprechen: Die Farben der Elementsprache (Tabelle in Abschnitt 2) und die drei Bänder (Abschnitt 4) sind durch das Farbsystem 8.2 und das Rangmuster 8.7 ersetzt; Form und Bewegung der Elementsprache gelten weiter.
+- **Je Fähigkeit liefert Codex** die Bögen der Stufen 1, 6 und 9 (Ebenen Ferne, Kern und Nähe getrennt, Element-Zeilen, wo die Fähigkeit ein Element tragen kann). **Claude setzt** Ebenen, Teilchenzahl, Licht, Tiefe, Zeitablauf und Ton je Rang nach 8.7 und baut die Bögen ein. Ohne Bogen bleibt die bisherige Darstellung (Eintrag „wartet auf Codex“ in [[Bugs & Ideen]]).
+- **Reihenfolge der Überarbeitung:** 1. Licht und Grundlagen, 2. alle 24 Fähigkeiten im Angebot (12 aktive, 12 passive) mit Fusionen und Reaktionen, 3. Auto-Hits 1–9 der vier Klassen, Entladungen, Makellos-Formen, 4. alle Bossfähigkeiten (Behemoth, Zwillinge, Drache je 9, drei Minibosse, Kessel, Zwischenphasen, Enrage), 5. normale Gegner und Eliten.
+- **Farbe:** Effekte holen jede Farbe aus der zentralen Tabelle (Rampe Kern, Licht, Körper, Schatten); Codex-Bögen werden über die Rampe des Elements eingefärbt, damit eine Farbänderung alle Bögen trifft.
+- **Licht:** nach 8.5 (weich, Obergrenzen, kein Stapeln); die Grenzen in „Dynamisches Licht“ oben gelten weiter, soweit 8.5 nichts Strengeres sagt.
 
 ### Alle Attacken in Tiefe (Nutzerauftrag 02.12.2026)
 - **Vorbild heißt Technik (Nutzer 03.12.2026):** Nennt der Nutzer einen Effekt als Vorbild („wie der Drachenatem“), meint er dessen Technik und Bewegung (Pixel, die sich bewegen und einen Schweif ziehen; Tiefe durch Bewegung), nicht sein Aussehen. Eigene Effekte nutzen keine Bausteine der Bosse.
