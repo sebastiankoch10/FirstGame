@@ -225,16 +225,53 @@ function spell_awake_fx(_x,_y) {
 /// Frame of an icon sheet of Codex: each sheet holds three drafts the user chooses from (user 30.11.2026, they are no
 /// stages). Until a choice is recorded here, draft 1 is shown everywhere.
 function icon_variant(_spr) {return 0;}
-function spell_ui_icon(_sid,_x,_y,_size) {
+function spell_ui_icon(_sid,_x,_y,_size,_single=false) {
     if(_sid==-2){var c=talent_class_key(),spr=c=="Mage" ? icon_fg_magic_arcane : (c=="Ranger" ? icon_fg_nature : icon_fg_sword);draw_sprite_stretched(spr,0,_x,_y,_size,_size);return;}
     var d=GetSpellData(_sid);
     if (!is_struct(d)) return;
     // icon sheets of Codex (29.11.2026): three drafts per ability for the user to choose from (30.11.2026); until he has
     // chosen, the first draft is the icon at every level (icon_variant)
+    var fp=_single ? -1 : spell_fused_partner(_sid);if(fp>0){spell_fusion_icon(_sid,fp,_x,_y,_size);return;} // a fusion shows both (03.12.2026); _single: its own icon
     var ab=asset_get_index("icon_ab_"+string(_sid));
     if(sprite_exists(ab))draw_sprite_stretched(ab,icon_variant(ab),_x,_y,_size,_size);
     else {var spr=asset_get_index(d.icon_sprite_name);if (sprite_exists(spr)) draw_sprite_stretched(spr,0,_x,_y,_size,_size);}
     if(spell_awake(_sid))spell_awake_mark(_x,_y,_size);
+}
+/// Icon sprite and frame of ability _sid: [sprite, frame], or undefined.
+function spell_icon_source(_sid) {
+    var ab=asset_get_index("icon_ab_"+string(_sid));if(sprite_exists(ab))return [ab,icon_variant(ab)];
+    var d=GetSpellData(_sid);if(!is_struct(d))return undefined;
+    var spr=asset_get_index(d.icon_sprite_name);return sprite_exists(spr) ? [spr,0] : undefined;
+}
+/// The partner fused into active ability _sid (scripts/reactions), or -1.
+function spell_fused_partner(_sid) {
+    if(!variable_global_exists("active_spells") || _sid<=0)return -1;
+    var A=global.active_spells;for(var i=0;i<array_length(A);i++)if(A[i].id==_sid && variable_struct_exists(A[i],"fused"))return A[i].fused;
+    return -1;
+}
+/// Icon of a fusion (user 03.12.2026: "beide Icons links und rechts, ein Strich in der Mitte"): the middle half of
+/// ability _a on the left, of _b on the right, a golden seam between them and the two element marks at the bottom.
+function spell_fusion_icon(_a,_b,_x,_y,_size) {
+    var h=_size/2,src=[spell_icon_source(_a),spell_icon_source(_b)];
+    for(var k=0;k<2;k++){var s=src[k];if(!is_array(s))continue;
+        var sw=sprite_get_width(s[0]),sh=sprite_get_height(s[0]);
+        draw_sprite_part_ext(s[0],s[1],sw*.25,0,sw*.5,sh,_x+k*h,_y,h/(sw*.5),_size/sh,c_white,1);}
+    var cx=round(_x+h);
+    draw_set_alpha(1);draw_set_color(make_color_rgb(48,32,12));draw_rectangle(cx-2,_y,cx+1,_y+_size-1,false);
+    draw_set_color(make_color_rgb(255,214,120));draw_rectangle(cx-1,_y,cx,_y+_size-1,false);
+    var m=max(3,round(_size*.11)),els=[rx_spell_element(_a),rx_spell_element(_b)];
+    for(var k=0;k<2;k++){if(els[k]<0)continue;var px=k==0 ? _x+m+2 : _x+_size-m-2,py=_y+_size-m-2;
+        draw_set_color(make_color_rgb(24,18,10));draw_triangle(px,py-m-1,px-m-1,py,px+m+1,py,false);draw_triangle(px,py+m+1,px-m-1,py,px+m+1,py,false);
+        draw_set_color(element_color(els[k],1));draw_triangle(px,py-m,px-m,py,px+m,py,false);draw_triangle(px,py+m,px-m,py,px+m,py,false);}
+    draw_set_color(c_white);
+}
+/// Short text of a fusion for cards and tooltips: origin, elements and the reaction it sets off.
+function spell_fusion_lines(_a,_b) {
+    var ea=rx_spell_element(_a),eb=rx_spell_element(_b),P=(ea>=0 && eb>=0) ? rx_pair(ea,eb) : undefined;
+    return {origin:"Aus "+spell_title(_a)+" + "+spell_title(_b),
+            elements:"Elemente: "+(ea>=0 ? element_name(ea) : "-")+" und "+(eb>=0 ? element_name(eb) : "-"),
+            reaction:is_struct(P) ? "Reaktion: "+P.name+" - "+P.text : "",
+            rule:"Ein Platz fuer beide. Beide wirken weiter wie bisher; ihre Treffer loesen die Reaktion selbst aus, ohne Waffe."};
 }
 function spell_ui_panel(_x,_y,_w,_h,_selected) {
     draw_set_alpha(1);

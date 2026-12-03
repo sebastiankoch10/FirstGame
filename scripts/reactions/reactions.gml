@@ -2,7 +2,7 @@
 /// "Elemente der Zauber, Reaktionen, Fusion, Duo-Karten"). Every spell has a fixed element (its theme) and leaves that
 /// state on what it hits; only an auto hit with the element of its large node sets the reaction of the pair off and
 /// uses the state up. A fusion (two actives on rank 9 of different elements) shares one place and sets its own pair off;
-/// a duo card makes one reaction stronger. Elements: 0 fire, 1 ice, 2 lightning, 3 wind, 4 earth, 5 light, 6 dark
+/// a gift ("Gabe", until 03.12.2026 "duo card"; internal type "duo") makes one reaction stronger, at most one per run. Elements: 0 fire, 1 ice, 2 lightning, 3 wind, 4 earth, 5 light, 6 dark
 /// (element_definitions). Pictures are first versions of the agent; numbers first values.
 global.rx={labels:[],duo:{},fused:[],seen:{}};
 function rx_reset() {global.rx={labels:[],duo:{},fused:[],seen:{}};}
@@ -60,7 +60,7 @@ function rx_weapon_hit(_t,_dmg) {
 /// The reaction of elements _a and _b at target _t; _base is the damage it scales from.
 function rx_fire(_a,_b,_t,_base) {
     var P=rx_pair(_a,_b);if(!is_struct(P) || !instance_exists(_t))return;
-    var key=rx_key(_a,_b),duo=variable_struct_exists(global.rx.duo,key),k=duo ? 1.5 : 1,pl=ObjectPlayer;
+    var key=rx_key(_a,_b),duo=variable_struct_exists(global.rx.duo,key),k=duo ? 1.25 : 1,pl=ObjectPlayer; // gift x1.25 (x1.5 until 03.12.2026, user: weaker)
     var dmg=max(4,round((_base*2+pl.player_power*2)*k)),x0=_t.x,y0=_t.y-10,boss=boss_is_actor(_t);
     global.rx.seen[$ key]=true;
     rx_label(x0,y0-30,P.name,_a,_b);run_stats_cast(-4);
@@ -124,7 +124,8 @@ function rx_field_draw(_f,_k) {
 
 // ---------------- Fusion (rank 9, two actives of different elements) and duo cards ----------------
 /// Offers of the level-up that belong to reactions: a fusion when two actives of different elements stand on rank 9, a
-/// duo card for a reaction the build can set off (spell element A, weapon element B), each at most once.
+/// gift ("Gabe") for a reaction the build can set off (spell element A, weapon element B). Since 03.12.2026 (user: the
+/// duo cards were too strong and too many) a run gets at most one gift; after it no gift is offered any more.
 function rx_offers() {
     var out=[];if(spell_legacy())return out;
     var A=global.active_spells;
@@ -135,14 +136,15 @@ function rx_offers() {
         array_push(out,{id:-5,name:"Fusion: "+spell_title(a.id)+" + "+spell_title(b.id),type:"fusion",level:9,fa:a.id,fb:b.id,rname:P.name,rtext:P.text});
     }
     var we=[];for(var k=0;k<3;k++){var nid=combo_prefix()+["_core","_flow","_form3"][k];if(talent_big_reached(nid)){var e=talent_big_active(nid);if(e>=0 && !array_contains(we,e))array_push(we,e);}}
+    if(array_length(variable_struct_get_names(global.rx.duo))>0)return out; // one gift per run
     var L=array_concat(global.active_spells,global.passive_spells);
     for(var i=0;i<array_length(L);i++){var es=rx_spell_element(L[i].id);if(es<0)continue;for(var w=0;w<array_length(we);w++){if(we[w]==es)continue;var P=rx_pair(es,we[w]),key=rx_key(es,we[w]);
-        if(is_struct(P) && !variable_struct_exists(global.rx.duo,key)){var dup=false;for(var q=0;q<array_length(out);q++)if(out[q].type=="duo" && out[q].key==key)dup=true;if(!dup)array_push(out,{id:-6,name:"Duo: "+P.name,type:"duo",level:0,key:key,rname:P.name,rtext:P.text});}}}
+        if(is_struct(P) && !variable_struct_exists(global.rx.duo,key)){var dup=false;for(var q=0;q<array_length(out);q++)if(out[q].type=="duo" && out[q].key==key)dup=true;if(!dup)array_push(out,{id:-6,name:"Gabe: "+P.name,type:"duo",level:0,key:key,rname:P.name,rtext:P.text});}}}
     return out;
 }
 /// Taking an offer: the fusion frees the place of the second ability, which goes on casting beside the first.
 function rx_take(_o) {
-    if(_o.type=="duo"){global.rx.duo[$ _o.key]=true;fg_sfx("spell_upgrade");return;}
+    if(_o.type=="duo"){global.rx.duo[$ _o.key]=true;fg_sfx("spell_upgrade");if(variable_struct_exists(_o,"rname"))feedback_toast_add("Gabe: "+_o.rname,make_color_rgb(255,214,120));return;}
     if(_o.type!="fusion")return;
     var A=global.active_spells,keep=undefined,idx=-1;
     for(var i=0;i<array_length(A);i++){if(A[i].id==_o.fa)keep=A[i];if(A[i].id==_o.fb)idx=i;}

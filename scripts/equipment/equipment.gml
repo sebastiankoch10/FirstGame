@@ -4,7 +4,7 @@
 /// (scripts/savegame). Items drop from bosses and very rarely from normal enemies, are picked up by walking over them,
 /// auto-equip into empty slots, otherwise go to the backpack. All numbers are first, untested values.
 function equipment_config() {
-    static cfg={enemy_drop_chance:.0006,backpack_size:18,pickup_radius:34,max_world_drops:24,
+    static cfg={enemy_drop_chance:.0006,backpack_size:99,pickup_radius:34,max_world_drops:24,
         ilvl_per_level:4,ilvl_minutes:7.5,   // item level: 1, plus 4 per campaign level, plus 1 every 7.5 minutes of the run
         power:2.2,                            // factor on every value of an item (fewer finds, more impact)
         rarity_mult:[1,1.25,1.6,2.1],rarity_stats:[1,2,3,4],
@@ -118,7 +118,7 @@ function equipment_item_level() {
 // ---------------- State ----------------
 function equipment_reset_run() {
     global.equipment={};var s=equipment_slots();for(var i=0;i<array_length(s);i++)global.equipment[$ s[i]]=undefined;
-    global.equipment_backpack=[];global.equipment_drops=[];global.equipment_hover=-1;global.equipment_found=0;
+    global.equipment_backpack=[];global.equipment_drops=[];global.equipment_hover=-1;global.equipment_found=0;global.equipment_bag_scroll=0;
     global.equipment_seed=max(1,(variable_global_exists("choice_rng") ? global.choice_rng : 12345) mod 2147483646);
     if(!variable_global_exists("toasts"))global.toasts=[];
     if(equipment_persistent())equipment_load(); // the gear of the class from the save game
@@ -288,18 +288,49 @@ function feedback_toast_draw() {
 
 // ---------------- Character screen panel ----------------
 /// Equipment tab (scripts/menu_v3): the six slot icons in two rows of three in the middle card, the backpack as a grid
-/// of six columns in the right card. Drag and drop and clicks use these rectangles (scripts/equipment_ui).
+/// in the right card (6 to 10 columns, as many as fit its width, so the card has no empty strip). Drag and drop and clicks use these rectangles (scripts/equipment_ui).
+/// Since 03.12.2026 the backpack holds 99 pieces (user): the grid shows as many rows as fit above the hint line and
+/// scrolls by rows (global.equipment_bag_scroll; mouse wheel, right stick, dragging to its edge).
 function equipment_panel_geometry(_L) {
     var cell=min(72,(_L.eq_w-36-2*16)/3),x0=_L.eq_x+(_L.eq_w-(3*cell+2*16))/2,y0=_L.ay+104;
-    var bag_cell=min(64,(_L.bag_w-36-5*8)/6),bx0=_L.bag_x+18;
-    return {cell:cell,x0:x0,y0:y0,bag_cell:bag_cell,bx0:bx0,bag_y:_L.ay+56};
+    var avail=_L.bag_w-36-14,cols=clamp(floor((avail+8)/64),6,10),bag_cell=floor(min(64,(avail-(cols-1)*8)/cols)),gw=cols*(bag_cell+8)-8;
+    var bx0=_L.bag_x+18+floor((avail-gw)/2),bag_y=_L.ay+56;
+    var rows=max(1,floor((_L.ay+_L.ah-40-bag_y+8)/(bag_cell+8))),total=ceil(equipment_config().backpack_size/cols),max_scroll=max(0,total-rows);
+    if(!variable_global_exists("equipment_bag_scroll"))global.equipment_bag_scroll=0;
+    global.equipment_bag_scroll=clamp(global.equipment_bag_scroll,0,max_scroll);
+    return {cell:cell,x0:x0,y0:y0,bag_cell:bag_cell,bag_cols:cols,bx0:bx0,bag_y:bag_y,bag_rows:rows,bag_total:total,bag_scroll:global.equipment_bag_scroll,bag_max_scroll:max_scroll,
+            bag_h:rows*(bag_cell+8)-8,bar_x:bx0+gw+10};
 }
 function equipment_slot_rect(_G,_i) {var col=_i==6 ? 1 : _i mod 3,row=_i div 3;return {x:_G.x0+col*(_G.cell+16),y:_G.y0+row*(_G.cell+30),w:_G.cell,h:_G.cell};} // the ring sits alone in the middle of the third row
-function equipment_bag_rect(_G,_i) {var col=_i mod 6,row=_i div 6;return {x:_G.bx0+col*(_G.bag_cell+8),y:_G.bag_y+row*(_G.bag_cell+8),w:_G.bag_cell,h:_G.bag_cell};}
+/// Cell _i of the backpack on screen; vis false when its row is scrolled out of the grid (then it is neither drawn nor hit).
+function equipment_bag_rect(_G,_i) {var col=_i mod _G.bag_cols,row=(_i div _G.bag_cols)-_G.bag_scroll;return {x:_G.bx0+col*(_G.bag_cell+8),y:_G.bag_y+row*(_G.bag_cell+8),w:_G.bag_cell,h:_G.bag_cell,vis:row>=0 && row<_G.bag_rows};}
+/// Scroll the backpack grid so that cell _i is visible.
+function equipment_bag_show(_L,_i) {var G=equipment_panel_geometry(_L),row=_i div G.bag_cols;if(row<G.bag_scroll)global.equipment_bag_scroll=row;else if(row>=G.bag_scroll+G.bag_rows)global.equipment_bag_scroll=row-G.bag_rows+1;}
+/// Scrolling of the backpack grid: mouse wheel or right stick over the inventory card, or an item dragged to its top or
+/// bottom edge (one row every 0.15 s).
+function equipment_bag_scroll_step(_L,_G,_mx,_my) {
+    if(_G.bag_max_scroll<=0)return;
+    var over=point_in_rectangle(_mx,_my,_L.bag_x,_L.ay,_L.bag_x+_L.bag_w,_L.ay+_L.ah),dir=0;
+    if(over){if(mouse_wheel_down())dir=1;if(mouse_wheel_up())dir=-1;}
+    var P=pad_state(),drag=variable_global_exists("eq_drag") && is_struct(global.eq_drag) && global.eq_drag.moved,want=0;
+    if(over && abs(P.ry)>.5)want=sign(P.ry);
+    if(drag && _mx>=_L.bag_x && _mx<=_L.bag_x+_L.bag_w){if(_my<_G.bag_y+10)want=-1;else if(_my>_G.bag_y+_G.bag_h-10 && _my<_G.bag_y+_G.bag_h+40)want=1;}
+    if(!variable_global_exists("equipment_bag_rep"))global.equipment_bag_rep=0;
+    if(want!=0){global.equipment_bag_rep-=delta_time/1000000;if(global.equipment_bag_rep<=0){dir=want;global.equipment_bag_rep=.15;}}else global.equipment_bag_rep=0;
+    if(dir!=0)global.equipment_bag_scroll=clamp(global.equipment_bag_scroll+dir,0,_G.bag_max_scroll);
+}
+/// Thin scroll bar right of the grid (only when the backpack has more rows than fit).
+function equipment_bag_bar_draw(_G) {
+    if(_G.bag_max_scroll<=0)return;
+    var x0=_G.bar_x,y0=_G.bag_y,h=_G.bag_h,th=max(18,h*_G.bag_rows/_G.bag_total),ty=y0+(h-th)*_G.bag_scroll/_G.bag_max_scroll;
+    draw_set_alpha(.35);draw_set_color(mv3_col("ivory_dark"));draw_rectangle(x0,y0,x0+5,y0+h,false);
+    draw_set_alpha(.9);draw_set_color(mv3_col("blue"));draw_rectangle(x0,ty,x0+5,ty+th,false);draw_set_alpha(1);
+}
 function equipment_menu_step(_L,_mx,_my) {
     var G=equipment_panel_geometry(_L);global.equipment_hover=-1;
+    equipment_bag_scroll_step(_L,G,_mx,_my);G=equipment_panel_geometry(_L);
     for(var i=0;i<array_length(equipment_slots());i++){var r=equipment_slot_rect(G,i);if(point_in_rectangle(_mx,_my,r.x,r.y,r.x+r.w,r.y+r.h))global.equipment_hover=i;}
-    for(var i=0;i<equipment_config().backpack_size;i++){var r=equipment_bag_rect(G,i);if(point_in_rectangle(_mx,_my,r.x,r.y,r.x+r.w,r.y+r.h))global.equipment_hover=100+i;}
+    for(var i=0;i<equipment_config().backpack_size;i++){var r=equipment_bag_rect(G,i);if(r.vis && point_in_rectangle(_mx,_my,r.x,r.y,r.x+r.w,r.y+r.h))global.equipment_hover=100+i;}
     equipment_input(_mx,_my); // drag and drop, click, right click (scripts/equipment_ui)
 }
 /// Item picture: the slot icon in spr_eq_icons. (The per-class pictures cut from the old figures' gear are gone,

@@ -118,10 +118,10 @@ function equipment_drag_draw(_L) {
     var d=global.eq_drag,G=equipment_panel_geometry(_L),mx=ui_mx(),my=ui_my(),s=equipment_slots(),t=current_time/1000;
     // subtle highlight of valid targets
     for(var i=0;i<array_length(s);i++)if(equipment_drop_valid(d,i)){var r=equipment_slot_rect(G,i);draw_set_alpha(.22+.08*sin(t*6));draw_set_color(make_color_rgb(126,224,170));draw_rectangle(r.x+1,r.y+1,r.x+r.w-1,r.y+r.h-1,false);draw_set_alpha(.8);draw_rectangle(r.x,r.y,r.x+r.w,r.y+r.h,true);}
-    if(d.src=="slot" && !equipment_bag_full()){var c=equipment_bag_rect(G,array_length(global.equipment_backpack));draw_set_alpha(.25);draw_set_color(make_color_rgb(126,224,170));draw_rectangle(c.x,c.y,c.x+c.w,c.y+c.h,true);}
+    if(d.src=="slot" && !equipment_bag_full()){var c=equipment_bag_rect(G,array_length(global.equipment_backpack));if(c.vis){draw_set_alpha(.25);draw_set_color(make_color_rgb(126,224,170));draw_rectangle(c.x,c.y,c.x+c.w,c.y+c.h,true);}}
     // source cell dimmed, item follows the mouse
     var src=d.src=="bag" ? equipment_bag_rect(G,d.index) : equipment_slot_rect(G,d.index);
-    draw_set_alpha(.55);draw_set_color(make_color_rgb(8,12,18));draw_rectangle(src.x,src.y,src.x+src.w,src.y+src.h,false);
+    if(d.src!="bag" || src.vis){draw_set_alpha(.55);draw_set_color(make_color_rgb(8,12,18));draw_rectangle(src.x,src.y,src.x+src.w,src.y+src.h,false);}
     draw_set_alpha(1);var sz=44;
     draw_set_color(equipment_rarity_color(d.item.rarity));draw_rectangle(mx-sz*.5-2,my-sz*.5-2,mx+sz*.5+2,my+sz*.5+2,true);
     equipment_icon_draw(d.item,mx-sz*.5,my-sz*.5,sz,.92);

@@ -339,8 +339,10 @@ function ft_controller_tick() {
                 global.talent_ranks=json_parse(global.ft_saved_ranks);talent_rebuild_cache();var p=talent_node_pos(talent_menu_layout(),talent_find("g_scav"));global.ft_mx=p.x;global.ft_my=p.y;}
             if(global.ft_frame==23)global.ft_shot="talents-"+cls;
             if(global.ft_frame==25){pause_tab_set(PAUSE_TAB_EQUIPMENT);var L=talent_menu_layout(),G=equipment_panel_geometry(L),r=equipment_bag_rect(G,0);global.ft_mx=r.x+5;global.ft_my=r.y+5;
-                var r5=equipment_slot_rect(G,5),rb=equipment_bag_rect(G,equipment_config().backpack_size-1);
-                ft_check(pause_tab_get()==PAUSE_TAB_EQUIPMENT && r5.x+r5.w<L.bag_x && rb.x+rb.w<=L.bag_x+L.bag_w && rb.y+rb.h<=L.ay+L.ah,"equipment tab: slots in the middle, the inventory grid fits its card");}
+                var r5=equipment_slot_rect(G,5),rv=equipment_bag_rect(G,G.bag_rows*G.bag_cols-1),hid=equipment_bag_rect(G,equipment_config().backpack_size-1);
+                equipment_bag_show(L,equipment_config().backpack_size-1);var G2=equipment_panel_geometry(L),rb=equipment_bag_rect(G2,equipment_config().backpack_size-1),top=equipment_bag_rect(G2,0);global.equipment_bag_scroll=0;
+                ft_check(pause_tab_get()==PAUSE_TAB_EQUIPMENT && r5.x+r5.w<L.bag_x && rv.vis && rv.x+rv.w<=L.bag_x+L.bag_w && rv.y+rv.h<=L.ay+L.ah && G.bar_x+5<=L.bag_x+L.bag_w && G.bag_cols>=6 && L.bag_x+L.bag_w-(G.bar_x+5)<G.bag_cell+30,"equipment tab: slots in the middle, the visible inventory rows fit their card without an empty strip");
+                ft_check(equipment_config().backpack_size==99 && G.bag_max_scroll>0 && !hid.vis && rb.vis && rb.y+rb.h<=L.ay+L.ah && !top.vis,"backpack: 99 places, the rows beyond the card scroll into view (user 03.12.2026)");}
             if(global.ft_frame==27)global.ft_shot="equipment-tab-"+cls;
             if(global.ft_frame==29){global.run_progress_force=true;run_progress_reset();run_progress_place();var rp=run_progress();for(var k=0;k<array_length(rp.explored) div 3;k++)rp.explored[k]=true;
                 run_totals().spell_damage=1234;run_totals().auto_damage=5678;pause_tab_set(PAUSE_TAB_STATUS);global.ft_mx=-100;global.ft_my=-100;
@@ -1332,16 +1334,20 @@ function ft_controller_tick() {
                 var offs=rx_offers(),fus=undefined;for(var i=0;i<array_length(offs);i++)if(offs[i].type=="fusion")fus=offs[i];
                 if(is_struct(fus))rx_take(fus);
                 ft_check(is_struct(fus) && fus.rname=="Ueberladung" && array_length(global.active_spells)==1 && array_length(global.rx.fused)==1 && spell_level(103)==9,"two actives on rank 9 fuse: one place is free, the partner keeps its rank");
+                var FL=spell_fusion_lines(101,103);
+                ft_check(spell_fused_partner(101)==103 && spell_fused_partner(103)==-1 && string_pos(spell_title(101),FL.origin)>0 && string_pos(spell_title(103),FL.origin)>0 && string_pos("Ueberladung",FL.reaction)>0 && string_pos(element_name(0),FL.elements)>0,"a fusion shows both icons and a card with origin, elements and reaction (user 03.12.2026)");
                 var found=false;repeat(20){spell_choices_v2("levelup");for(var i=0;i<array_length(global.spell_options);i++)if(global.spell_options[i].type=="fusion")found=true;global.game_paused=false;global.levelup_active=false;}
                 global.spell_options=[];
                 ft_check(!found,"a fused pair is not offered again");
                 global.active_spells=[{id:101,name:GetSpellData(101).name,type:"active",level:9,cooldown:0,cooldown_timer:0},{id:104,name:GetSpellData(104).name,type:"active",level:9,cooldown:0,cooldown_timer:0}];rx_reset();
-                var shown=false;spell_choices_v2("levelup");for(var i=0;i<array_length(global.spell_options);i++)if(global.spell_options[i].type=="fusion")shown=true;global.game_paused=false;global.levelup_active=false;
+                var shown=false;spell_choices_v2("levelup");for(var i=0;i<array_length(global.spell_options);i++)if(global.spell_options[i].type=="fusion"){shown=true;global.selected_spell_index=i;}global.game_paused=false;global.levelup_active=false;
                 ft_check(shown,"a possible fusion is always among the cards of a level-up");global.ft_shot="levelup-fusion";
                 // duo: the same reaction hits harder
                 global.spell_options=[];ft_clear();rx_reset();var d0=population_spawn_enemy_base(pl.x+80,pl.y);d0.max_hp=50000;d0.hp=d0.max_hp;
                 rx_fire(0,2,d0,30);var plain=d0.max_hp-d0.hp;d0.hp=d0.max_hp;rx_take({type:"duo",key:"0_2"});rx_fire(0,2,d0,30);var strong=d0.max_hp-d0.hp;
-                ft_check(strong>plain*1.3,"a duo card makes its reaction stronger ("+string(round(plain))+" -> "+string(round(strong))+")");
+                ft_check(strong>plain*1.15 && strong<plain*1.4,"a gift makes its reaction a little stronger ("+string(round(plain))+" -> "+string(round(strong))+")");
+                var gifts=0,offs2=rx_offers();for(var i=0;i<array_length(offs2);i++)if(offs2[i].type=="duo")gifts++;
+                ft_check(gifts==0 && spell_choice_badge({type:"duo"})=="GABE","after one gift no further gift is offered (one per run, user 03.12.2026)");
             }
             if(f==3){ // the fused partner goes on casting
                 ft_clear();rx_reset();global.spell_fields=[];

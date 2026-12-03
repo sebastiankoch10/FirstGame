@@ -4,6 +4,12 @@ updated: 2026-12-03
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-03 · Claude · K45 Rucksack 99, Fusions-Icon und -Karte, Gabe statt Duo-Karte
+- Rucksack 99 Plätze mit Scrollen (Mausrad, rechter Stick, Ziehen an den Rand) und Bildlaufleiste, Spalten nach Kartenbreite (acht statt sechs): `equipment` (`equipment_panel_geometry`, `equipment_bag_rect` mit `vis`, `equipment_bag_scroll_step`), `menu_v3`, `equipment_ui`.
+- Fusion: zusammengesetztes Icon (`spell_fusion_icon` in `spell`), eigene Karte in Level-up und Zauber-Reiter (`spell_fusion_detail_draw` in `spell_ui_v2`), Tooltip (`mv3_spells_fusion_tip`).
+- Aufnahmen der Fusion im UI-Werkzeug (`tests/ui_shot_harness.gml`: Level-up, Zauber-Reiter, Tooltip); Einzel-Icons der Fusionskarte über `spell_ui_icon(...,true)`.
+- Gabe (`reactions`, `spell_choices_v2`): höchstens eine je Lauf, eine von acht Stufen, Reaktion ×1,25 (vorher ×1,5). Feature-Prüfungen angepasst und ergänzt.
+
 ### 2026-12-03 · Claude · K40 Waffen-Hits: nur die Codex-Bögen, Stahl oder Element des Knotens
 - Samurai: gemalte Schlagbögen und Fächerwirbel aus den Angriffsposen entfernt (`tests/tools/characters/smear_strip.py`, in `import_samurai.py` und `import_codex_figures.py`; 51 Bilder, nur Pixel entfernt).
 - `master_combat`: unter einem Codex-Bogen keine Schlagspur an der Reichweite, keine Funken und Tempolinien; Licht, `sword_wave` (`class_weapons`) und Entladung in `weapon_fx_color` (`weapon_elements`: Stahl oder Element).

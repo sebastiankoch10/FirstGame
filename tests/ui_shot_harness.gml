@@ -1,7 +1,9 @@
 /// UI capture tool (prefix us, tag UISHOT), driven by `python tests/tools/run_native_harness.py uishot`.
 /// Captures the talent tab of the pause menu for all four classes in four states: no talents, act 1 with the pointer on
-/// the weapon core (info field), act 3 with an element on the core, act 3 zoomed in. A capture tool, not a test: it only
-/// reports how many pictures it took. Pictures land in the work folder of the run (talents-<state>-<class>.png).
+/// the weapon core (info field), act 3 with an element on the core, act 3 zoomed in. With the first class it also captures a
+/// fusion (03.12.2026): the level-up with the fusion card chosen, the spells tab with the fused row chosen, and the same
+/// row under the pointer (tooltip). A capture tool, not a test: it only reports how many pictures it took. Pictures land in
+/// the work folder of the run (uscapture-talents-<state>-<class>.png, uscapture-levelup-fusion.png, uscapture-spells-fusion*.png).
 function gp_key_down(_key) {return false;}
 function gp_key_pressed(_key) {return global.us_press_key==_key;}
 function gp_mouse_down(_button) {return false;}
@@ -44,7 +46,24 @@ function us_controller_tick() {
     if(f==48)global.us_shot="talents-3-"+cls;
     if(f==52){var L=talent_menu_layout(),p=talent_node_pos(L,talent_find(talent_core_id()));tv3_zoom_at(L,p.x,p.y,2);}
     if(f==56)global.us_shot="talents-3-zoom-"+cls;
-    if(f==60){tv3_zoom_reset();global.us_stage=0;global.us_class++;if(global.us_class>=array_length(global.us_classes))global.us_done=true;round_end_to_title();}
+    if(global.us_class==0)us_fusion_tick(f);
+    if(f==(global.us_class==0 ? 90 : 60)){tv3_zoom_reset();global.us_stage=0;global.us_class++;if(global.us_class>=array_length(global.us_classes))global.us_done=true;round_end_to_title();}
+}
+/// Fusion captures (first class only): two actives on rank 9 of different elements, the level-up offers their fusion.
+function us_fusion_tick(_f) {
+    if(_f==60){tv3_zoom_reset();talent_menu_close();rx_reset();global.us_mx=-100;global.us_my=-100;
+        global.active_spells=[{id:101,name:GetSpellData(101).name,type:"active",level:9,cooldown:0,cooldown_timer:0},{id:103,name:GetSpellData(103).name,type:"active",level:9,cooldown:0,cooldown_timer:0},
+            {id:104,name:GetSpellData(104).name,type:"active",level:5,cooldown:0,cooldown_timer:0}];}
+    if(_f==62){spell_choices_v2("levelup");for(var i=0;i<array_length(global.spell_options);i++)if(global.spell_options[i].type=="fusion")global.selected_spell_index=i;}
+    if(_f==66)global.us_shot="levelup-fusion";
+    if(_f==70){var offs=rx_offers();for(var i=0;i<array_length(offs);i++)if(offs[i].type=="fusion"){rx_take(offs[i]);break;}
+        global.levelup_active=false;global.game_paused=false;global.spell_options=[];}
+    if(_f==72)talent_menu_open();
+    if(_f==74){pause_tab_set(PAUSE_TAB_SPELLS);global.mv3_spell_sel=0;}
+    if(_f==78)global.us_shot="spells-fusion";
+    if(_f==80){var L=mv3_layout(),r=mv3_spell_row_rect(mv3_spell_geometry(L),L,0);global.mv3_spell_sel=1;global.us_mx=r.x+r.w*.6;global.us_my=r.y+r.h/2;}
+    if(_f==84)global.us_shot="spells-fusion-hover";
+    if(_f==88){global.us_mx=-100;global.us_my=-100;talent_menu_close();}
 }
 function us_gui_capture_begin() {
     if(!variable_global_exists("us_shot") || global.us_shot=="")return;

@@ -225,7 +225,8 @@ function mv3_equipment_draw(_L) {
     // right: inventory
     mv3_card(E.bag_x,E.ay,E.bag_w,E.ah);
     mv3_ribbon(E.bag_x+14,E.ay+14,E.bag_w-28,"Inventar  "+string(array_length(global.equipment_backpack))+" / "+string(equipment_config().backpack_size),26);
-    for(var i=0;i<equipment_config().backpack_size;i++)mv3_slot_cell(equipment_bag_rect(G,i),i<array_length(global.equipment_backpack) ? global.equipment_backpack[i] : undefined,global.equipment_hover==100+i);
+    for(var i=0;i<equipment_config().backpack_size;i++){var br=equipment_bag_rect(G,i);if(br.vis)mv3_slot_cell(br,i<array_length(global.equipment_backpack) ? global.equipment_backpack[i] : undefined,global.equipment_hover==100+i);}
+    equipment_bag_bar_draw(G);
     mv3_text(E.bag_x+18,E.ay+E.ah-30,pad_hint("Ziehen oder Klick: anlegen / ablegen   Rechtsklick: ablegen / wegwerfen","A: anlegen / ablegen   A halten: ziehen   X: ablegen / wegwerfen"),mv3_col("ink_soft"),.72);
     equipment_tooltip_draw(E);
 }
@@ -273,7 +274,8 @@ function mv3_spells_draw(_L) {
         else if(mv3_hover(r.x,r.y,r.w,r.h))mv3_rect(r.x,r.y,r.w,r.h,make_color_rgb(226,214,184));
         if(!is_struct(e)){mv3_text(r.x+40,r.y+8,"- frei -",on ? mv3_col("ivory") : mv3_col("ink_soft"),.9);continue;}
         spell_ui_icon(e.id,r.x+4,r.y+2,26);
-        mv3_text(r.x+38,r.y+3,spell_title(e.id),on ? c_white : mv3_col("ink"),.88);
+        var fp=spell_fused_partner(e.id);
+        mv3_text(r.x+38,r.y+3,fp>0 ? spell_title(e.id)+" + "+spell_title(fp) : spell_title(e.id),on ? c_white : mv3_col("ink"),.88);
         for(var p=0;p<9;p++){draw_set_color(p<e.level ? (on ? mv3_col("gold_light") : mv3_col("blue")) : make_color_rgb(190,182,160));draw_circle(r.x+42+p*9,r.y+23,2.5,false);}
     }
     // detail
@@ -281,6 +283,7 @@ function mv3_spells_draw(_L) {
     var e=sel.entry;
     if(!is_struct(e)){draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink_soft"));draw_text_ext(S.dx+24,_L.ay+40,"Dieser Platz ist noch frei. Zauber kommen ueber Stufenaufstiege und Truhen.",20,S.dw-48);return;}
     var sid=e.id,d=GetSpellData(sid),lv=clamp(e.level,1,9);
+    if(sel.group==0 && spell_fused_partner(sid)>0){spell_fusion_detail_draw(sid,spell_fused_partner(sid),S.dx,_L.ay,S.dw,_L.ah);mv3_spells_fusion_tip(S,_L,rows);return;} // a fusion: its own card (03.12.2026)
     mv3_rect(S.dx+20,_L.ay+18,58,58,make_color_rgb(250,244,228));mv3_line_rect(S.dx+20,_L.ay+18,58,58,mv3_col("gold"));spell_ui_icon(sid,S.dx+25,_L.ay+23,48);
     mv3_text(S.dx+92,_L.ay+20,spell_title(sid),mv3_col("ink"),1.35);
     mv3_text(S.dx+92,_L.ay+52,(sel.group==0 ? "Aktiv" : "Passiv")+"  |  Stufe "+string(lv)+" / 9",mv3_col("ink"),.95);
@@ -300,6 +303,7 @@ function mv3_spells_draw(_L) {
     mv3_ribbon(vx+6,vy-10,188,"In diesem Lauf",20);
     var vals=[["Schaden",stt.damage],["Heilung",stt.healing],["Ausloesungen",stt.casts],["Treffer",stt.hits]];
     for(var i=0;i<4;i++){mv3_text(vx+14,vy+26+i*26,vals[i][0],mv3_col("ink_soft"),.88);mv3_text(vx+186,vy+26+i*26,mv3_number(vals[i][1]),mv3_col("ink"),.88,fa_right);}
+    mv3_spells_fusion_tip(S,_L,rows);
 }
 function mv3_crystal(_x,_y,_r,_col) {
     var d=merge_color(_col,c_black,.35),l=merge_color(_col,c_white,.5);
@@ -367,4 +371,13 @@ function mv3_options_draw(_L) {
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink_soft"));
     draw_text_ext_transformed(c0.x+4,ty,"Nur zum Ausprobieren: gilt bis zum Beenden des Spiels und wird nie gespeichert. Im Spiel zeigt oben links ein Hinweis, was eingeschaltet ist.",18,c0.w/.85,.85,.85,0);
     mv3_text(r0.x+4,_L.ay+_L.ah-34,"Klick auf eine Zeile schaltet weiter.",mv3_col("ink_soft"),.85);
+}
+/// Tooltip over a fused row of the spells tab (user 03.12.2026: details on hover, without filling the screen).
+function mv3_spells_fusion_tip(_S,_L,_rows) {
+    for(var k=0;k<array_length(_rows);k++){var e=_rows[k].entry;if(!is_struct(e))continue;var fp=spell_fused_partner(e.id);if(fp<=0)continue;
+        var r=mv3_spell_row_rect(_S,_L,k);if(!mv3_hover(r.x,r.y,r.w,r.h))continue;
+        var T=spell_fusion_lines(e.id,fp),txt=T.origin+"\n"+T.elements+(T.reaction!="" ? "\n"+T.reaction : ""),w=300,h=string_height_ext(txt,18,(w-20)/.85)*.85+18,mx=ui_mx()+16,my=ui_my()+12;
+        if(mx+w>_L.ax+_L.aw)mx=_L.ax+_L.aw-w;if(my+h>_L.ay+_L.ah)my=_L.ay+_L.ah-h;
+        mv3_rect(mx,my,w,h,make_color_rgb(250,244,228));mv3_line_rect(mx,my,w,h,mv3_col("gold"));
+        draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink"));draw_text_ext_transformed(mx+10,my+9,txt,18,(w-20)/.85,.85,.85,0);draw_set_color(c_white);return;}
 }

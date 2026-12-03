@@ -1,6 +1,6 @@
 ---
 tags: [system, ausruestung]
-updated: 2026-11-30
+updated: 2026-12-03
 ---
 # Ausrüstung
 
@@ -11,7 +11,7 @@ Start ohne Ausrüstung. Gegenstände fallen, werden durch Darüberlaufen aufgeno
 - `scripts/equipment/equipment.gml`:
   - Werte: `equipment_config`, Seltenheiten, Wertepools je Slot, `equipment_generate` (eigener RNG)
   - Drops: `equipment_boss_drop`, `equipment_enemy_drop`, `equipment_step`
-  - Darstellung (seit 29.11. Stil von Codex): **sieben Plätze** (Waffe, Kopf, Brust, Hände, Füße, Talisman, Ring; der Ring mittig in der dritten Reihe) und Rucksack mit 18 Plätzen im Reiter „Ausrüstung“ (`equipment_panel_geometry`, `equipment_slot_rect`, `equipment_bag_rect`; gezeichnet in `mv3_equipment_draw`, [[UI, HUD & Menüs]]), Tooltip mit Vergleich am Mauszeiger (`scripts/equipment_ui`), Bodenring, Einblendungen (`feedback_toast_*`).
+  - Darstellung (seit 29.11. Stil von Codex): **sieben Plätze** (Waffe, Kopf, Brust, Hände, Füße, Talisman, Ring; der Ring mittig in der dritten Reihe) und Rucksack mit 99 Plätzen (seit 03.12., vorher 18) im Reiter „Ausrüstung“: 6 bis 10 Spalten nach Kartenbreite (bei 1280 Breite acht, ohne leeren Streifen), so viele Reihen wie in die Karte passen, Scrollen mit Mausrad, rechtem Stick oder Ziehen an den Rand, schmale Bildlaufleiste (`equipment_panel_geometry`, `equipment_slot_rect`, `equipment_bag_rect` mit `vis`, `equipment_bag_scroll_step`, `equipment_bag_show`, `equipment_bag_bar_draw`, `global.equipment_bag_scroll`; gezeichnet in `mv3_equipment_draw`, [[UI, HUD & Menüs]]), Tooltip mit Vergleich am Mauszeiger (`scripts/equipment_ui`), Bodenring, Einblendungen (`feedback_toast_*`).
   - **Gegenstandsbilder** sind die Platz-Symbole `spr_eq_icons` (9 Bilder, Ring neu; `tests/tools/levels/equip_icons.py`); die aus den alten Figuren geschnittenen `spr_item_icons_*` sind am 29.11. entfernt, die Seltenheit zeigt die Rahmenfarbe.
   - **Ring:** Wertepool Krit, Angriffstempo, Abklingzeit, Elementarbonus, Power, Bewegungstempo (`equipment_slot_pool`; neue, ungetestete Werte).
 - Icons: `sprites/spr_eq_icons`, erzeugt mit `tests/tools/levels/equip_icons.py`.

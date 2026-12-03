@@ -1,6 +1,6 @@
 ---
 tags: [system, ui]
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 # UI, HUD & Menüs
 
@@ -20,7 +20,7 @@ Hauptmenü, Charakter- und Levelauswahl, Pause, Level-up-Wahl, HUD, Charakterbil
   - Taste T öffnet das Menü im Reiter Talente, Tab die Weltkarte ([[Weltkarte & Laufziele]]).
 - `scripts/menu_v3` (seit 29.11.): Zeichenbausteine im Stil von Codex (`mv3_col`, `mv3_frame`, `mv3_card`, `mv3_ribbon`, `mv3_button`, `mv3_orb`, `mv3_crystal`), Rahmen und Reiterfläche (`mv3_layout`) und die Reiter:
   - Status: Heldenkarte, Laufübersicht aus `run_totals` (Gesamt-, Zauber- und Autoschaden, Monster, Auslösungen, Auto-Hits, Heilung) und die optionalen Ziele (`mv3_status_draw`).
-  - Ausrüstung: kleines Porträt, darunter die Charakterwerte (`mv3_player_stats`), in der Mitte die Plätze, rechts der Rucksack (18 Plätze); Tooltip mit Vergleich am Mauszeiger (`mv3_equipment_draw`, `scripts/equipment_ui`).
+  - Ausrüstung: kleines Porträt, darunter die Charakterwerte (`mv3_player_stats`), in der Mitte die Plätze, rechts der Rucksack (99 Plätze mit Scrollen, seit 03.12.); Tooltip mit Vergleich am Mauszeiger (`mv3_equipment_draw`, `scripts/equipment_ui`).
   - Zauber: drei aktive und drei passive Plätze, Beschreibung, Werte, nächste Stufe und die Zahlen des Laufs (`mv3_spells_step`, `mv3_spells_draw`; ohne Elemente, [[Zauber & Passiva]]).
   - Optionen: links die Einstellungen (`mv3_options_step`, `mv3_options_draw`), rechts die **Testhilfen** (`mv3_cheat_rows`, `mv3_cheat_rect`): unverwundbar, jeder Treffer tötet. Testpunkte stehen seit 01.12. in der Werte-Spalte des Talentfensters ([[Talente]]). Zustand in `dev_cheats()` (`scripts/gameplay`), nur für die Sitzung; `hud_cheat_draw` zeigt oben links, was an ist.
 - `scripts/talent_v3` (seit 29.11.): Reiter Talente, ein Feld aus Orbs in vier Bereichen um den Helden, Detailkarte mit Vorschau, Ring der Elemente am großen Knoten ([[Talente]]). Seit 02.12. zoombar (Mausrad oder RT / LT um den Zeiger, bis dreifach; gezoomt verschiebt Ziehen auf einer freien Stelle die Karte).
