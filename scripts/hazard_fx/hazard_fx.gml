@@ -24,11 +24,12 @@ function geo_checker_contains(_g,_x,_y) {
 function geo_inner(_g) {return _g.shape=="ring" ? _g.inner : 0;}
 /// Uniform point inside the shape for parameters u,v in [0,1).
 function geo_sample(_g,_u,_v) {
-    if(geo_is_checker(_g)){var cells=geo_checker_cells(_g);if(array_length(cells)==0)return {x:-99999,y:-99999};var k=min(array_length(cells)-1,floor(_u*array_length(cells))),fu=frac(_u*array_length(cells));return {x:cells[k][0]+fu*_g.radius,y:cells[k][1]+_v*_g.radius};}
-    if(geo_is_line(_g)){var al=_g.radius*_u,ac=(_v-.5)*_g.width;return {x:_g.x+lengthdir_x(al,_g.angle)+lengthdir_x(ac,_g.angle+90),y:_g.y+lengthdir_y(al,_g.angle)+lengthdir_y(ac,_g.angle+90)};}
-    var r0=geo_inner(_g),r=sqrt(lerp(r0*r0,_g.radius*_g.radius,_u)),a;
-    if(_g.shape=="sector")a=_g.angle-_g.span*.5+_g.span*_v;
-    else if(_g.shape=="ring" && variable_struct_exists(_g,"gap_width") && _g.gap_width>0)a=_g.gap_angle+_g.gap_width*.5+(360-_g.gap_width)*_v;
+    var sh=_g.shape; // perf 03.12.2026: shape tests inline (called hundreds of times per frame by the hazard pictures)
+    if(sh=="checker"){var cells=geo_checker_cells(_g);if(array_length(cells)==0)return {x:-99999,y:-99999};var k=min(array_length(cells)-1,floor(_u*array_length(cells))),fu=frac(_u*array_length(cells));return {x:cells[k][0]+fu*_g.radius,y:cells[k][1]+_v*_g.radius};}
+    if(sh=="line" || sh=="rectangle"){var al=_g.radius*_u,ac=(_v-.5)*_g.width;return {x:_g.x+lengthdir_x(al,_g.angle)+lengthdir_x(ac,_g.angle+90),y:_g.y+lengthdir_y(al,_g.angle)+lengthdir_y(ac,_g.angle+90)};}
+    var r0=sh=="ring" ? _g.inner : 0,r=sqrt(lerp(r0*r0,_g.radius*_g.radius,_u)),a;
+    if(sh=="sector")a=_g.angle-_g.span*.5+_g.span*_v;
+    else if(sh=="ring" && variable_struct_exists(_g,"gap_width") && _g.gap_width>0)a=_g.gap_angle+_g.gap_width*.5+(360-_g.gap_width)*_v;
     else a=360*_v;
     return {x:_g.x+lengthdir_x(r,a),y:_g.y+lengthdir_y(r,a)};
 }
@@ -67,15 +68,18 @@ function geo_fill_band(_g,_r0,_r1,_col,_alpha) {
         draw_primitive_end();return;
     }
     var arc=geo_arc(_g),steps=max(6,ceil(arc[1]/(_r1>200 ? 3 : 6)));
+    // perf 03.12.2026: the end points of one step are the start points of the next (same angle), so each is computed once
+    var gx=_g.x,gy=_g.y,a0=arc[0],sp=arc[1],full=_r0<=.5,ox=gx+lengthdir_x(_r1,a0),oy=gy+lengthdir_y(_r1,a0),ix=gx+lengthdir_x(_r0,a0),iy=gy+lengthdir_y(_r0,a0);
     draw_primitive_begin(pr_trianglelist);
     for(var i=0;i<steps;i++) {
-        var a=arc[0]+arc[1]*i/steps,b=arc[0]+arc[1]*(i+1)/steps;
-        var ox=_g.x+lengthdir_x(_r1,a),oy=_g.y+lengthdir_y(_r1,a),px=_g.x+lengthdir_x(_r1,b),py=_g.y+lengthdir_y(_r1,b);
-        if(_r0<=.5){draw_vertex(_g.x,_g.y);draw_vertex(ox,oy);draw_vertex(px,py);}
+        var b=a0+sp*(i+1)/steps,px=gx+lengthdir_x(_r1,b),py=gy+lengthdir_y(_r1,b);
+        if(full){draw_vertex(gx,gy);draw_vertex(ox,oy);draw_vertex(px,py);}
         else {
-            var ix=_g.x+lengthdir_x(_r0,a),iy=_g.y+lengthdir_y(_r0,a),jx=_g.x+lengthdir_x(_r0,b),jy=_g.y+lengthdir_y(_r0,b);
+            var jx=gx+lengthdir_x(_r0,b),jy=gy+lengthdir_y(_r0,b);
             draw_vertex(ix,iy);draw_vertex(ox,oy);draw_vertex(px,py);draw_vertex(ix,iy);draw_vertex(px,py);draw_vertex(jx,jy);
+            ix=jx;iy=jy;
         }
+        ox=px;oy=py;
     }
     draw_primitive_end();
 }

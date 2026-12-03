@@ -495,8 +495,12 @@ function hz_act_flame(_px,_py,_s,_k,_pal,_hot,_t,_h) {
 /// Soft round glow (vertex alpha fan, centre _a, rim 0): light without a hard edge.
 function hz_soft_glow(_x,_y,_r,_col,_a) {
     if(_a<=0 || _r<1)return;
+    // perf 03.12.2026: the twelve rim directions come from a table, and each rim point is computed once
+    static DX=undefined;static DY=undefined;
+    if(DX==undefined){DX=array_create(13,0);DY=array_create(13,0);for(var i=0;i<=12;i++){DX[i]=lengthdir_x(1,i*30);DY[i]=lengthdir_y(1,i*30)*.8;}}
+    var ex=_x+_r*DX[0],ey=_y+_r*DY[0];
     draw_primitive_begin(pr_trianglelist);
-    for(var i=0;i<12;i++){var a=i*30,b=a+30;draw_vertex_colour(_x,_y,_col,_a);draw_vertex_colour(_x+lengthdir_x(_r,a),_y+lengthdir_y(_r,a)*.8,_col,0);draw_vertex_colour(_x+lengthdir_x(_r,b),_y+lengthdir_y(_r,b)*.8,_col,0);}
+    for(var i=1;i<=12;i++){var fx=_x+_r*DX[i],fy=_y+_r*DY[i];draw_vertex_colour(_x,_y,_col,_a);draw_vertex_colour(ex,ey,_col,0);draw_vertex_colour(fx,fy,_col,0);ex=fx;ey=fy;}
     draw_primitive_end();
 }
 /// Smooth radial glow of a round shape from its origin (vertex alpha, light layer of the surface).

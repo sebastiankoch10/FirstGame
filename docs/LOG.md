@@ -4,6 +4,11 @@ updated: 2026-12-03
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-03 · Claude · Leistungsrunde Bosskämpfe (gleiches Bild)
+- `hazard_depth`: `hzd_tornado` berechnet Bänder und Glut einmal für beide Durchgänge, `hzd_band`/`hzd_ember` mit einer Maske und `hzd_stroke`, `hzd_stream` mit der Lage je Teilchen einmal. `hazard_fx`: `geo_fill_band` und `geo_sample` ohne doppelte Rechnung; `hazard_looks`: `hz_soft_glow` mit Richtungstabelle.
+- `profile_perf.py`, Phase 3 mit 60 Gegnern: Zwillinge 23,5 → 21,8 ms je Bild, Drache 21,2 → 19,8 ms, Kesselwand 3,5 → 2,6 ms. Sichtprüfung `record_scene.py dragonult`.
+- Doku: [[Telegraphs & Gefahrenflächen]], [[Bugs & Ideen]] (Rest und YYC als Hebel).
+
 ### 2026-12-03 · Claude · Talentbaum neu gestaltet (Nutzerauftrag, nur Aussehen)
 - `talent_tree_v4`: Sternbild-Baum statt Raster (Sektor je Bereich nach Gewicht der Äste, Äste bis an den Feldrand gestreckt, Abstand nach Knotengröße), runde Medaillons mit zugeschnittenem Bild (`tt4_round_icon`), Zierring mit Spitzen an großen Knoten. `talent_v3`: Rangrauten, Ring der Elemente, Infokarte mit rundem Bild. `talents`: Werte-Zeile Auto-Hits „9 / 9“ (zeigte „9 / 6“).
 - Aufnahmewerkzeug `run_native_harness.py uishot` (`tests/ui_shot_harness.gml`): Talentreiter aller Klassen in vier Zuständen; `FG_IGOR_TIMEOUT` für Builds unter Last.

@@ -39,13 +39,25 @@ function hzd_alpha(_x,_y,_a) {
 }
 function hzd_px(_x,_y,_s,_col,_a) {vfx_px(_x-floor(_s/2),_y-floor(_s/2),_s,_col,hzd_alpha(_x,_y,_a));}
 function hzd_seg(_ax,_ay,_bx,_by,_w,_col,_a) {var a=hzd_alpha((_ax+_bx)*.5,(_ay+_by)*.5,_a);if(a>0)vfx_pixel_line(_ax,_ay,_bx,_by,_w,_col,a);}
+/// One stroke of vfx_pixel_line on already rounded end points (_a > 0); the hot paths below call it directly.
+function hzd_stroke(_ax,_ay,_bx,_by,_w,_col,_a) {
+    draw_set_color(_col);draw_set_alpha(min(1,_a));
+    if(_ax==_bx && _ay==_by){var h=floor(_w/2);draw_rectangle(_ax-h,_ay-h,_ax-h+_w-1,_ay-h+_w-1,false);}
+    else if(_w<=1)draw_line(_ax,_ay,_bx,_by);else draw_line_width(_ax,_ay,_bx,_by,_w);
+}
 /// One segment of a flame band: far side thin and dark, near side thick with a bright core and a white-hot edge.
+/// Perf 03.12.2026: the mask (hzd_alpha) is the same for the three strokes, so it is taken once (same picture).
 function hzd_band(_ax,_ay,_bx,_by,_near,_w,_pal,_a,_hot) {
-    if(!_near){hzd_seg(_ax,_ay,_bx,_by,max(1,round(_w*.5)),_pal[0],_a*.6);return;}
-    hzd_seg(_ax,_ay,_bx,_by,_w+2,_pal[0],_a*.75);hzd_seg(_ax,_ay,_bx,_by,_w,_pal[1],_a*.95);hzd_seg(_ax,_ay,_bx,_by,max(1,round(_w*.45)),_hot ? c_white : _pal[2],_a);
+    var a=hzd_alpha((_ax+_bx)*.5,(_ay+_by)*.5,_a);if(a<=0)return;
+    var ax=round(_ax),ay=round(_ay),bx=round(_bx),by=round(_by);
+    if(!_near){hzd_stroke(ax,ay,bx,by,max(1,round(_w*.5)),_pal[0],a*.6);return;}
+    hzd_stroke(ax,ay,bx,by,_w+2,_pal[0],a*.75);hzd_stroke(ax,ay,bx,by,_w,_pal[1],a*.95);hzd_stroke(ax,ay,bx,by,max(1,round(_w*.45)),_hot ? c_white : _pal[2],a);
 }
 /// A particle with a short tail along its path (from its previous point).
-function hzd_ember(_x,_y,_px,_py,_s,_col,_tail,_a) {hzd_seg(_px,_py,_x,_y,max(1,_s-1),_tail,_a*.45);hzd_px(_x,_y,_s,_col,_a);}
+function hzd_ember(_x,_y,_px,_py,_s,_col,_tail,_a) {
+    var at=hzd_alpha((_px+_x)*.5,(_py+_y)*.5,_a*.45);if(at>0)hzd_stroke(round(_px),round(_py),round(_x),round(_y),max(1,_s-1),_tail,at);
+    var ah=hzd_alpha(_x,_y,_a);if(ah>0){var px=round(_x-floor(_s/2)),py=round(_y-floor(_s/2));draw_set_color(_col);draw_set_alpha(min(1,ah));draw_rectangle(px,py,px+_s-1,py+_s-1,false);}
+}
 function hzd_quality() {return vfx_quality()==0 ? .55 : (vfx_quality()==1 ? .8 : 1);}
 
 // ---------------------------------------------------------------- fire tornado
@@ -61,21 +73,27 @@ function hzd_ground_swirl(_x,_y,_r,_age,_k,_pal,_q,_arms,_spin,_seed) {
 function hzd_tornado(_x,_y,_r,_H,_age,_lift,_fade,_seed,_pal,_q,_flames=true) {
     var x0=_x,y0=_y,r=_r,H=_H,sd=_seed,spin=_age*330,arms=4,steps=round(64*_q),bend=r*(.16+.1*_lift),bp=_age*2.3+sd,t=current_time/1000;
     var trails=_r<30 ? 1 : 3; // small funnels (cauldron wall, gravity well): the fainter copies lie 1-2 px apart, unseen (perf 02.12.2026)
+    // Perf 03.12.2026: the points of the bands and embers are the same in both passes (far half, then near half), so
+    // they are computed once into scratch arrays; the passes draw the same segments in the same order as before.
+    static UX=[];static UY=[];static UR=[];static UW=[];static UA=[];static BX=[];static BY=[];static BD=[];static EX=[];static EY=[];static EPX=[];static EPY=[];static EH=[];static EU=[];static EN=[];
+    for(var s=0;s<=steps;s++){var u=s/steps;UX[s]=x0+sin(bp+u*2.2)*bend*u;UY[s]=y0-H*u;UR[s]=lerp(r*.2,r*.7,power(u,.75));UW[s]=round(lerp(5,3,u));UA[s]=u<.9 ? 1 : (1-u)/.1;}
+    var m=0;
+    for(var arm=0;arm<arms;arm++)for(var tr=trails-1;tr>=0;tr--)for(var s=0;s<=steps;s++){var a=spin-tr*9+s/steps*900+arm*90+sd,c=dcos(a),sn=dsin(a);BX[m]=UX[s]+UR[s]*c;BY[m]=UY[s]-UR[s]*.36*sn;BD[m]=-sn;m++;}
+    var ne=round(70*_q);
+    for(var j=0;j<ne;j++){var h=vfx_hash(j,sd+5)*.5+.5,h2=vfx_hash(j,sd+9)*.5+.5,u=frac(h2+_age*(.25+.3*h)),rad=lerp(r*.2,r*.7,power(u,.75))*(1.05+.25*h),a=_age*(380+260*h)+h*360+u*300;
+        var bx=x0+sin(bp+u*2.2)*bend*u,by=y0-H*u;EX[j]=bx+lengthdir_x(rad,a);EY[j]=by+lengthdir_y(rad*.36,a);EPX[j]=bx+lengthdir_x(rad,a-14);EPY[j]=by+lengthdir_y(rad*.36,a-14);EH[j]=h;EU[j]=u;EN[j]=lengthdir_y(1,a)>=0;}
     for(var pass=0;pass<2;pass++) {
-        if(pass==1){gpu_set_blendmode(bm_add);for(var c=0;c<7;c++){var u=c/6;hz_soft_glow(x0+sin(bp+u*2.2)*bend*u,y0-H*u,lerp(r*.22,r*.7,u)*1.15,_pal[1],_fade*.2*(1-u*.35));}hz_soft_glow(x0,y0-8,r*.75,_pal[2],_fade*.28*(1-_lift));gpu_set_blendmode(bm_normal);}
+        var near=pass==1;
+        if(near){gpu_set_blendmode(bm_add);for(var c=0;c<7;c++){var u=c/6;hz_soft_glow(x0+sin(bp+u*2.2)*bend*u,y0-H*u,lerp(r*.22,r*.7,u)*1.15,_pal[1],_fade*.2*(1-u*.35));}hz_soft_glow(x0,y0-8,r*.75,_pal[2],_fade*.28*(1-_lift));gpu_set_blendmode(bm_normal);}
         // the bands: 2.5 turns from the foot to the crown, a trail of two fainter copies behind each
+        m=0;
         for(var arm=0;arm<arms;arm++)for(var tr=trails-1;tr>=0;tr--) {
-            var pxa=0,pya=0,dpa=0,ta=1-tr*.38;
-            for(var s=0;s<=steps;s++){var u=s/steps,rad=lerp(r*.2,r*.7,power(u,.75)),a=spin-tr*9+u*900+arm*90+sd,dp=lengthdir_y(1,a);
-                var px=x0+sin(bp+u*2.2)*bend*u+lengthdir_x(rad,a),py=y0-H*u+lengthdir_y(rad*.36,a);
-                if(s>0 && ((dp+dpa)>=0)==(pass==1))hzd_band(pxa,pya,px,py,pass==1,tr==0 ? round(lerp(5,3,u)) : 2,_pal,_fade*ta*(u<.9 ? 1 : (1-u)/.1),u<.18 && tr==0);
-                pxa=px;pya=py;dpa=dp;}
+            var ta=1-tr*.38;
+            for(var s=0;s<=steps;s++){if(s>0 && ((BD[m]+BD[m-1])>=0)==near)hzd_band(BX[m-1],BY[m-1],BX[m],BY[m],near,tr==0 ? UW[s] : 2,_pal,_fade*ta*UA[s],s/steps<.18 && tr==0);m++;}
         }
         // embers orbiting on the funnel at their own heights and speeds (far small, near large)
-        for(var j=0;j<round(70*_q);j++){var h=vfx_hash(j,sd+5)*.5+.5,h2=vfx_hash(j,sd+9)*.5+.5,u=frac(h2+_age*(.25+.3*h)),rad=lerp(r*.2,r*.7,power(u,.75))*(1.05+.25*h),a=_age*(380+260*h)+h*360+u*300,dp=lengthdir_y(1,a);
-            if((dp>=0)!=(pass==1))continue;
-            var bx=x0+sin(bp+u*2.2)*bend*u,px=bx+lengthdir_x(rad,a),py=y0-H*u+lengthdir_y(rad*.36,a),pa=a-14,ppx=bx+lengthdir_x(rad,pa),ppy=y0-H*u+lengthdir_y(rad*.36,pa);
-            if(pass==0)hzd_ember(px,py,ppx,ppy,1,_pal[0],_pal[0],_fade*.6);else hzd_ember(px,py,ppx,ppy,h>.7 ? 4 : (h>.35 ? 3 : 2),h>.8 ? c_white : _pal[2],_pal[1],_fade*sin(u*pi)*1.3);}
+        for(var j=0;j<ne;j++){if(EN[j]!=near)continue;var h=EH[j];
+            if(!near)hzd_ember(EX[j],EY[j],EPX[j],EPY[j],1,_pal[0],_pal[0],_fade*.6);else hzd_ember(EX[j],EY[j],EPX[j],EPY[j],h>.7 ? 4 : (h>.35 ? 3 : 2),h>.8 ? c_white : _pal[2],_pal[1],_fade*sin(EU[j]*pi)*1.3);}
     }
     // crown: flames on the near rim, sparks thrown out and falling
     var rt=r*.7,ty=y0-H;x0+=sin(bp+2.2)*bend; // the crown sits on the bent top
@@ -192,8 +210,9 @@ function hzd_stream(_ox,_oy,_a0,_span,_R,_age,_k,_seed,_pal,_o) {
     var n=variable_struct_exists(_o,"n") ? _o.n : 150,lf=variable_struct_exists(_o,"lift") ? _o.lift : 1,sp=variable_struct_exists(_o,"speed") ? _o.speed : 1;
     var sz=variable_struct_exists(_o,"size") ? _o.size : 1,cr=variable_struct_exists(_o,"cross") ? _o.cross : 1,fl=variable_struct_exists(_o,"flames") && _o.flames,t=current_time/1000;
     var ev=variable_struct_exists(_o,"even") && _o.even; // even: colour by particle, fade in and out (streams laid end to end)
+    static HH=[];for(var i=0;i<n;i++)HH[i]=vfx_hash(i,_seed+41)*.5+.5; // perf 03.12.2026: the layer of a particle is decided once
     for(var lyr=0;lyr<3;lyr++)for(var i=0;i<n;i++) {
-        var h=vfx_hash(i,_seed+41)*.5+.5,ly=h<.35 ? 0 : (h<.72 ? 1 : 2);if(ly!=lyr)continue;
+        var h=HH[i],ly=h<.35 ? 0 : (h<.72 ? 1 : 2);if(ly!=lyr)continue;
         var h1=vfx_hash(i,_seed+43)*.5+.5,h2=vfx_hash(i,_seed+47)*.5+.5,h3=vfx_hash(i,_seed+53)*.5+.5,p=frac(_age*(.85+.75*h2)*sp+h3);
         var b1=(h1-.5)*_span*.92,b2=lerp(b1,(h2-.5)*_span*.92,cr),aa=_a0+lerp(b1,b2,p),d=_R*.97*p,z=(10+44*h3)*lf*sin(p*pi)*(.55+.25*lyr);
         var px=_ox+lengthdir_x(d,aa),py=_oy+lengthdir_y(d,aa)-z,pp=max(0,p-.05),pa=_a0+lerp(b1,b2,pp),pz=(10+44*h3)*lf*sin(pp*pi)*(.55+.25*lyr);

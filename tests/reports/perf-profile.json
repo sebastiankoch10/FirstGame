@@ -2,644 +2,184 @@
  "exit_code": 0,
  "exceptions": [],
  "funcs": [
-  "dult_arena_draw",
-  "hz_act_flame",
-  "hzd_tornado",
-  "hzd_band",
-  "hzd_lane_wind",
-  "hz_act_auto",
-  "hz_act_fire",
-  "bv2_hazards_draw"
+  "fxp_draw",
+  "atmos_draw",
+  "atmosphere_draw",
+  "atmos_haze_draw",
+  "weather_draw",
+  "spell_v2_draw",
+  "pv3_draw",
+  "equipment_world_draw",
+  "particle_occlusion_draw",
+  "element_clouds_draw",
+  "class_effects_draw",
+  "chain_visual_draw",
+  "fx_attacks_draw",
+  "fxp_decals_glow",
+  "fx_post_world",
+  "feedback_draw",
+  "pickup_hint_draw",
+  "miniboss_marker_draw",
+  "bv2_hazards_draw",
+  "dwp_mist_draw",
+  "boss_hazards_draw",
+  "boss_direction_draw",
+  "boss_encounter_draw",
+  "telegraph_flush",
+  "hzd_draw",
+  "dult_arena_draw"
  ],
  "metrics": {
-  "dragon_adds": {
-   "frames": 600.0,
-   "hazards": 11.6,
-   "prof": {
-    "ev_ObjectBossMonster_Step_0": [
-     0.005013333333333333,
-     1.0
-    ],
-    "ev_ObjectBossMonster_Draw_0": [
-     0.04874333333333333,
-     1.0
-    ],
-    "ev_ObjectChest_Step_0": [
-     0.001665,
-     0.3616666666666667
-    ],
-    "ev_ObjectController_Step_0": [
-     2.5703033333333334,
-     1.0
-    ],
-    "ev_ObjectController_Draw_0": [
-     0.004671666666666667,
-     1.0
-    ],
-    "ev_ObjectController_Draw_64": [
-     0.07910833333333334,
-     1.0
-    ],
-    "ev_ObjectController_Draw_73": [
-     13.454578333333334,
-     1.0
-    ],
-    "ev_ObjectElementParticle_Step_0": [
-     0.181855,
-     81.985
-    ],
-    "ev_ObjectFireball_Step_0": [
-     0.04249666666666667,
-     0.06333333333333334
-    ],
-    "ev_ObjectFireball_Draw_0": [
-     0.029799999999999997,
-     0.06333333333333334
-    ],
-    "ev_ObjectIceball_Step_0": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectIceball_Draw_0": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectLightningball_Step_0": [
-     0.01725166666666667,
-     0.18
-    ],
-    "ev_ObjectLightningball_Draw_0": [
-     0.006733333333333333,
-     0.18
-    ],
-    "ev_ObjectMagnetOrb_Step_0": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectMagnetOrb_Draw_0": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectMagnetOrb_Collision_ObjectPlayer": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectMasterScenery_Draw_0": [
-     0.24243,
-     65.0
-    ],
-    "ev_ObjectMasterWorld_Draw_0": [
-     0.09775666666666667,
-     1.0
-    ],
-    "ev_ObjectMonster_Step_0": [
-     2.04937,
-     58.73
-    ],
-    "ev_ObjectMonster_Draw_0": [
-     0.8575,
-     58.73
-    ],
-    "ev_ObjectOverlay_Draw_64": [
-     0.6352716666666667,
-     1.0
-    ],
-    "ev_ObjectPlayer_Step_0": [
-     0.08705333333333333,
-     1.0
-    ],
-    "ev_ObjectPlayer_Draw_0": [
-     0.13283666666666666,
-     1.0
-    ],
-    "ev_ObjectPlayer_Collision_ObjectMonster": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectRender_Draw_77": [
-     0.03797166666666667,
-     1.0
-    ],
-    "ev_ObjectRunPickup_Step_0": [
-     0.006508333333333333,
-     1.0566666666666666
-    ],
-    "ev_ObjectRunPickup_Draw_0": [
-     0.025505,
-     1.0583333333333333
-    ],
-    "ev_ObjectSkeletonRemains_Step_0": [
-     0.012875,
-     12.52
-    ],
-    "ev_ObjectSkeletonRemains_Draw_0": [
-     0.08691,
-     12.541666666666666
-    ],
-    "ev_ObjectSpawner_Step_0": [
-     0.007976666666666667,
-     1.0
-    ],
-    "ev_ObjectSwordHitbox_Step_0": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectSwordHitbox_Draw_0": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectSwordHitbox_Collision_ObjectMonster": [
-     0.0,
-     0.0
-    ],
-    "fn_dult_arena_draw": [
-     0.005036666666666667,
-     1.0
-    ],
-    "fn_hz_act_flame": [
-     0.39602333333333334,
-     73.975
-    ],
-    "fn_hzd_tornado": [
-     0.0,
-     0.0
-    ],
-    "fn_hzd_band": [
-     0.0,
-     0.0
-    ],
-    "fn_hzd_lane_wind": [
-     0.0,
-     0.0
-    ],
-    "fn_hz_act_auto": [
-     1.2465216666666667,
-     3.6533333333333333
-    ],
-    "fn_hz_act_fire": [
-     0.22223166666666666,
-     0.025
-    ],
-    "fn_bv2_hazards_draw": [
-     3.264683333333333,
-     2.0
-    ]
-   },
-   "lights": 34.18666666666667,
-   "instances": 1249.205,
-   "spell_particles": 58.10333333333333,
-   "post_ms": 0.2385349999999999,
-   "frame_ms_mean": 22.99989666666665,
-   "frame_ms_p95": 41.412,
-   "frame_ms_max": 54.756,
-   "fps_real_mean": 51.231892910003666,
-   "fps_real_min": 18.307641983032227,
-   "hazard_particles": 260.885,
-   "light_pass_ms": 0.5141749999999999,
-   "spikes_over_50ms": 3.0,
-   "active_coins": 81.985,
-   "fx_particles": 324.57,
-   "frame_ms_std": 7.958872048181339,
-   "frames_off_2ms": 0.5933333333333334,
-   "display_hz": 144.0,
-   "frame_ms_p05": 16.306,
-   "frame_ms_p50": 20.013,
-   "hostile_bullets": 0.15666666666666668,
-   "enemies": 58.998333333333335
-  },
-  "horde": {
-   "frames": 600.0,
-   "hazards": 2.9183333333333334,
-   "prof": {
-    "ev_ObjectBossMonster_Step_0": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectBossMonster_Draw_0": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectChest_Step_0": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectController_Step_0": [
-     1.603315,
-     1.0
-    ],
-    "ev_ObjectController_Draw_0": [
-     0.005178333333333333,
-     1.0
-    ],
-    "ev_ObjectController_Draw_64": [
-     0.08095166666666666,
-     1.0
-    ],
-    "ev_ObjectController_Draw_73": [
-     5.505735,
-     1.0
-    ],
-    "ev_ObjectElementParticle_Step_0": [
-     0.11686,
-     47.54666666666667
-    ],
-    "ev_ObjectFireball_Step_0": [
-     0.024303333333333333,
-     0.008333333333333333
-    ],
-    "ev_ObjectFireball_Draw_0": [
-     0.004018333333333333,
-     0.008333333333333333
-    ],
-    "ev_ObjectIceball_Step_0": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectIceball_Draw_0": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectLightningball_Step_0": [
-     0.004968333333333333,
-     0.028333333333333332
-    ],
-    "ev_ObjectLightningball_Draw_0": [
-     0.0010983333333333333,
-     0.028333333333333332
-    ],
-    "ev_ObjectMagnetOrb_Step_0": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectMagnetOrb_Draw_0": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectMagnetOrb_Collision_ObjectPlayer": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectMasterScenery_Draw_0": [
-     0.21083666666666667,
-     64.0
-    ],
-    "ev_ObjectMasterWorld_Draw_0": [
-     0.09170333333333333,
-     1.0
-    ],
-    "ev_ObjectMonster_Step_0": [
-     5.349225,
-     175.05
-    ],
-    "ev_ObjectMonster_Draw_0": [
-     1.9129633333333333,
-     175.07166666666666
-    ],
-    "ev_ObjectOverlay_Draw_64": [
-     0.5771283333333334,
-     1.0
-    ],
-    "ev_ObjectPlayer_Step_0": [
-     0.09888166666666667,
-     1.0
-    ],
-    "ev_ObjectPlayer_Draw_0": [
-     0.2529766666666667,
-     1.0
-    ],
-    "ev_ObjectPlayer_Collision_ObjectMonster": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectRender_Draw_77": [
-     0.02892666666666667,
-     1.0
-    ],
-    "ev_ObjectRunPickup_Step_0": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectRunPickup_Draw_0": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectSkeletonRemains_Step_0": [
-     0.01916,
-     20.483333333333334
-    ],
-    "ev_ObjectSkeletonRemains_Draw_0": [
-     0.13441166666666668,
-     20.541666666666668
-    ],
-    "ev_ObjectSpawner_Step_0": [
-     0.12711166666666665,
-     1.0
-    ],
-    "ev_ObjectSwordHitbox_Step_0": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectSwordHitbox_Draw_0": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectSwordHitbox_Collision_ObjectMonster": [
-     0.0,
-     0.0
-    ],
-    "fn_dult_arena_draw": [
-     0.003173333333333333,
-     1.0
-    ],
-    "fn_hz_act_flame": [
-     0.0,
-     0.0
-    ],
-    "fn_hzd_tornado": [
-     0.0,
-     0.0
-    ],
-    "fn_hzd_band": [
-     0.0,
-     0.0
-    ],
-    "fn_hzd_lane_wind": [
-     0.0,
-     0.0
-    ],
-    "fn_hz_act_auto": [
-     0.0,
-     0.0
-    ],
-    "fn_hz_act_fire": [
-     0.0,
-     0.0
-    ],
-    "fn_bv2_hazards_draw": [
-     0.09100833333333333,
-     2.0
-    ]
-   },
-   "lights": 30.415,
-   "instances": 1198.2283333333332,
-   "spell_particles": 60.01833333333333,
-   "post_ms": 0.27172000000000013,
-   "frame_ms_mean": 17.916573333333343,
-   "frame_ms_p95": 20.611,
-   "frame_ms_max": 31.693,
-   "fps_real_mean": 58.85627955118815,
-   "fps_real_min": 31.816736221313477,
-   "hazard_particles": 90.98666666666666,
-   "light_pass_ms": 0.7330866666666668,
-   "spikes_over_50ms": 0.0,
-   "active_coins": 47.54666666666667,
-   "fx_particles": 170.37666666666667,
-   "frame_ms_std": 2.0147076143423117,
-   "frames_off_2ms": 0.25333333333333335,
-   "display_hz": 144.0,
-   "frame_ms_p05": 16.048,
-   "frame_ms_p50": 17.556,
-   "hostile_bullets": 1.5666666666666667,
-   "enemies": 175.065
-  },
-  "horde_coins": {
-   "frames": 600.0,
-   "hazards": 3.408333333333333,
-   "prof": {
-    "ev_ObjectBossMonster_Step_0": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectBossMonster_Draw_0": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectChest_Step_0": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectController_Step_0": [
-     1.799825,
-     1.0
-    ],
-    "ev_ObjectController_Draw_0": [
-     0.005541666666666667,
-     1.0
-    ],
-    "ev_ObjectController_Draw_64": [
-     0.08431833333333333,
-     1.0
-    ],
-    "ev_ObjectController_Draw_73": [
-     7.619441666666667,
-     1.0
-    ],
-    "ev_ObjectElementParticle_Step_0": [
-     0.62937,
-     269.11333333333334
-    ],
-    "ev_ObjectFireball_Step_0": [
-     0.026181666666666666,
-     0.01
-    ],
-    "ev_ObjectFireball_Draw_0": [
-     0.004713333333333333,
-     0.01
-    ],
-    "ev_ObjectIceball_Step_0": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectIceball_Draw_0": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectLightningball_Step_0": [
-     0.004705,
-     0.028333333333333332
-    ],
-    "ev_ObjectLightningball_Draw_0": [
-     0.0011233333333333334,
-     0.028333333333333332
-    ],
-    "ev_ObjectMagnetOrb_Step_0": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectMagnetOrb_Draw_0": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectMagnetOrb_Collision_ObjectPlayer": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectMasterScenery_Draw_0": [
-     0.22598166666666666,
-     64.0
-    ],
-    "ev_ObjectMasterWorld_Draw_0": [
-     0.10182,
-     1.0
-    ],
-    "ev_ObjectMonster_Step_0": [
-     5.867726666666667,
-     180.74333333333334
-    ],
-    "ev_ObjectMonster_Draw_0": [
-     2.1390866666666666,
-     180.76833333333335
-    ],
-    "ev_ObjectOverlay_Draw_64": [
-     0.5946316666666667,
-     1.0
-    ],
-    "ev_ObjectPlayer_Step_0": [
-     0.105945,
-     1.0
-    ],
-    "ev_ObjectPlayer_Draw_0": [
-     0.247775,
-     1.0
-    ],
-    "ev_ObjectPlayer_Collision_ObjectMonster": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectRender_Draw_77": [
-     0.030113333333333336,
-     1.0
-    ],
-    "ev_ObjectRunPickup_Step_0": [
-     0.005665,
-     0.8883333333333333
-    ],
-    "ev_ObjectRunPickup_Draw_0": [
-     0.02138666666666667,
-     0.89
-    ],
-    "ev_ObjectSkeletonRemains_Step_0": [
-     0.015473333333333334,
-     15.983333333333333
-    ],
-    "ev_ObjectSkeletonRemains_Draw_0": [
-     0.11116999999999999,
-     15.985
-    ],
-    "ev_ObjectSpawner_Step_0": [
-     0.19098166666666666,
-     1.0
-    ],
-    "ev_ObjectSwordHitbox_Step_0": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectSwordHitbox_Draw_0": [
-     0.0,
-     0.0
-    ],
-    "ev_ObjectSwordHitbox_Collision_ObjectMonster": [
-     0.0,
-     0.0
-    ],
-    "fn_dult_arena_draw": [
-     0.004998333333333334,
-     1.0
-    ],
-    "fn_hz_act_flame": [
-     0.0,
-     0.0
-    ],
-    "fn_hzd_tornado": [
-     0.0,
-     0.0
-    ],
-    "fn_hzd_band": [
-     0.0,
-     0.0
-    ],
-    "fn_hzd_lane_wind": [
-     0.0,
-     0.0
-    ],
-    "fn_hz_act_auto": [
-     0.0,
-     0.0
-    ],
-    "fn_hz_act_fire": [
-     0.0,
-     0.0
-    ],
-    "fn_bv2_hazards_draw": [
-     0.10867666666666667,
-     2.0
-    ]
-   },
-   "lights": 25.888333333333332,
-   "instances": 1421.83,
-   "spell_particles": 46.693333333333335,
-   "post_ms": 0.29666666666666675,
-   "frame_ms_mean": 22.234461666666665,
-   "frame_ms_p95": 26.431,
-   "frame_ms_max": 43.827,
-   "fps_real_mean": 46.02060531298319,
-   "fps_real_min": 22.909507751464844,
-   "hazard_particles": 95.83,
-   "light_pass_ms": 0.8886416666666666,
-   "spikes_over_50ms": 0.0,
-   "active_coins": 269.11333333333334,
-   "fx_particles": 124.94,
-   "frame_ms_std": 2.8515957027362573,
-   "frames_off_2ms": 0.9466666666666667,
-   "display_hz": 144.0,
-   "frame_ms_p05": 18.431,
-   "frame_ms_p50": 21.908,
-   "hostile_bullets": 1.745,
-   "enemies": 180.76333333333332
-  },
   "twins_adds": {
+   "frame_ms_mean": 21.770255000000017,
+   "frame_ms_p95": 33.193,
+   "frame_ms_max": 60.894,
+   "fps_real_mean": 58.27154875437419,
+   "fps_real_min": 16.460092544555664,
+   "hazard_particles": 440.63666666666666,
+   "light_pass_ms": 0.332681666666667,
+   "spikes_over_50ms": 2.0,
+   "active_coins": 87.79333333333334,
+   "fx_particles": 299.58666666666664,
+   "frame_ms_std": 5.731873325825363,
+   "frames_off_2ms": 0.6066666666666667,
+   "display_hz": 120.0,
+   "frame_ms_p05": 16.648,
+   "frame_ms_p50": 20.612,
+   "enemies": 58.29,
    "frames": 600.0,
-   "hazards": 6.385,
    "prof": {
+    "fn_atmos_haze_draw": [
+     0.04174,
+     1.0
+    ],
+    "fn_weather_draw": [
+     0.058486666666666666,
+     1.0
+    ],
+    "fn_spell_v2_draw": [
+     0.50155,
+     1.0
+    ],
+    "fn_pv3_draw": [
+     0.09791833333333333,
+     1.0
+    ],
+    "fn_equipment_world_draw": [
+     0.0020366666666666667,
+     1.0
+    ],
+    "fn_particle_occlusion_draw": [
+     0.532145,
+     1.0
+    ],
+    "fn_element_clouds_draw": [
+     1.09899,
+     1.0
+    ],
+    "fn_class_effects_draw": [
+     0.007671666666666666,
+     1.0
+    ],
+    "fn_chain_visual_draw": [
+     0.10971166666666667,
+     1.0
+    ],
+    "fn_fx_attacks_draw": [
+     0.016766666666666666,
+     1.0
+    ],
+    "fn_fxp_decals_glow": [
+     0.08574000000000001,
+     1.0
+    ],
+    "fn_fx_post_world": [
+     0.15481999999999999,
+     1.0
+    ],
+    "fn_feedback_draw": [
+     0.13195833333333332,
+     1.0
+    ],
+    "fn_pickup_hint_draw": [
+     0.0008683333333333334,
+     1.0
+    ],
+    "fn_miniboss_marker_draw": [
+     0.0014883333333333333,
+     1.0
+    ],
+    "fn_bv2_hazards_draw": [
+     5.582545,
+     2.0
+    ],
+    "fn_dwp_mist_draw": [
+     0.0018333333333333335,
+     1.0
+    ],
+    "fn_boss_hazards_draw": [
+     0.00924,
+     1.0
+    ],
+    "fn_boss_direction_draw": [
+     0.013260000000000001,
+     1.0
+    ],
+    "fn_boss_encounter_draw": [
+     0.0041916666666666665,
+     1.0
+    ],
+    "fn_telegraph_flush": [
+     1.2474316666666665,
+     1.0
+    ],
+    "fn_hzd_draw": [
+     0.0024866666666666665,
+     1.0
+    ],
+    "fn_dult_arena_draw": [
+     2.6494583333333335,
+     1.0
+    ],
     "ev_ObjectBossMonster_Step_0": [
-     0.00498,
+     0.0034133333333333333,
      1.0
     ],
     "ev_ObjectBossMonster_Draw_0": [
-     0.056045000000000005,
+     0.03969833333333333,
      1.0
     ],
     "ev_ObjectChest_Step_0": [
-     0.0038683333333333334,
+     0.0028483333333333334,
      0.8733333333333333
     ],
     "ev_ObjectController_Step_0": [
-     2.2262816666666665,
+     1.8053116666666664,
      1.0
     ],
     "ev_ObjectController_Draw_0": [
-     0.0043,
+     0.0029433333333333334,
      1.0
     ],
     "ev_ObjectController_Draw_64": [
-     0.08595166666666666,
+     0.06722166666666667,
      1.0
     ],
     "ev_ObjectController_Draw_73": [
-     16.485451666666666,
+     14.075893333333333,
      1.0
     ],
     "ev_ObjectElementParticle_Step_0": [
-     0.21754833333333332,
-     97.17166666666667
+     0.13244,
+     87.79333333333334
     ],
     "ev_ObjectFireball_Step_0": [
-     0.03743,
-     0.06
+     0.03512333333333333,
+     0.06333333333333334
     ],
     "ev_ObjectFireball_Draw_0": [
-     0.02728,
-     0.06
+     0.0027583333333333336,
+     0.06333333333333334
     ],
     "ev_ObjectIceball_Step_0": [
      0.0,
@@ -650,12 +190,12 @@
      0.0
     ],
     "ev_ObjectLightningball_Step_0": [
-     0.02349666666666667,
-     0.255
+     0.019001666666666667,
+     0.26166666666666666
     ],
     "ev_ObjectLightningball_Draw_0": [
-     0.007831666666666666,
-     0.255
+     0.0059499999999999996,
+     0.26166666666666666
     ],
     "ev_ObjectMagnetOrb_Step_0": [
      0.0,
@@ -670,39 +210,39 @@
      0.0
     ],
     "ev_ObjectMasterScenery_Draw_0": [
-     0.23255833333333334,
+     0.19161166666666665,
      65.0
     ],
     "ev_ObjectMasterWorld_Draw_0": [
-     0.09107166666666666,
+     0.052465,
      1.0
     ],
     "ev_ObjectMonster_Step_0": [
-     1.8250833333333332,
-     58.075
+     1.6114433333333333,
+     58.01166666666666
     ],
     "ev_ObjectMonster_Draw_0": [
-     0.809825,
-     58.075
+     0.6159833333333333,
+     58.005
     ],
     "ev_ObjectOverlay_Draw_64": [
-     0.6249233333333334,
+     0.48775500000000005,
      1.0
     ],
     "ev_ObjectPlayer_Step_0": [
-     0.08181833333333334,
+     0.07577500000000001,
      1.0
     ],
     "ev_ObjectPlayer_Draw_0": [
-     0.12505166666666667,
+     0.11765333333333333,
      1.0
     ],
     "ev_ObjectPlayer_Collision_ObjectMonster": [
-     0.0012483333333333333,
-     0.051666666666666666
+     0.000865,
+     0.055
     ],
     "ev_ObjectRender_Draw_77": [
-     0.03779166666666667,
+     0.011366666666666667,
      1.0
     ],
     "ev_ObjectRunPickup_Step_0": [
@@ -714,15 +254,15 @@
      0.0
     ],
     "ev_ObjectSkeletonRemains_Step_0": [
-     0.010258333333333335,
-     10.666666666666666
+     0.007081666666666666,
+     10.931666666666667
     ],
     "ev_ObjectSkeletonRemains_Draw_0": [
-     0.07192666666666667,
-     10.683333333333334
+     0.05044833333333333,
+     10.935
     ],
     "ev_ObjectSpawner_Step_0": [
-     0.008318333333333332,
+     0.006148333333333334,
      1.0
     ],
     "ev_ObjectSwordHitbox_Step_0": [
@@ -737,67 +277,833 @@
      0.0,
      0.0
     ],
-    "fn_dult_arena_draw": [
-     4.124145,
-     1.0
+    "fn_fxp_draw": [
+     1.0262083333333334,
+     3.0
     ],
-    "fn_hz_act_flame": [
-     1.2155666666666667,
-     254.565
-    ],
-    "fn_hzd_tornado": [
-     2.8162233333333333,
-     2.8233333333333333
-    ],
-    "fn_hzd_band": [
-     1.0531366666666666,
-     225.86666666666667
-    ],
-    "fn_hzd_lane_wind": [
-     1.611075,
-     0.6316666666666667
-    ],
-    "fn_hz_act_auto": [
-     3.2760916666666664,
-     2.421666666666667
-    ],
-    "fn_hz_act_fire": [
-     2.256265,
-     0.5016666666666667
-    ],
-    "fn_bv2_hazards_draw": [
-     5.478558333333334,
+    "fn_atmos_draw": [
+     0.3298683333333333,
      2.0
+    ],
+    "fn_atmosphere_draw": [
+     0.33503499999999997,
+     1.0
     ]
    },
-   "lights": 27.105,
-   "instances": 1261.45,
-   "spell_particles": 54.153333333333336,
-   "post_ms": 0.22411166666666632,
-   "frame_ms_mean": 25.174113333333313,
-   "frame_ms_p95": 39.963,
-   "frame_ms_max": 65.86,
-   "fps_real_mean": 47.15434237639109,
-   "fps_real_min": 15.25180721282959,
-   "hazard_particles": 372.785,
-   "light_pass_ms": 0.4155733333333336,
-   "spikes_over_50ms": 3.0,
-   "active_coins": 97.17166666666667,
-   "fx_particles": 248.91333333333333,
-   "frame_ms_std": 7.8694895921202495,
-   "frames_off_2ms": 0.7183333333333334,
-   "display_hz": 144.0,
-   "frame_ms_p05": 16.521,
-   "frame_ms_p50": 24.37,
-   "hostile_bullets": 0.345,
-   "enemies": 58.38
+   "hazards": 6.818333333333333,
+   "lights": 29.27,
+   "hostile_bullets": 0.22833333333333333,
+   "instances": 1252.24,
+   "spell_particles": 63.623333333333335,
+   "post_ms": 0.14900166666666712
+  },
+  "dragon_adds": {
+   "frame_ms_mean": 19.789125000000006,
+   "frame_ms_p95": 33.397,
+   "frame_ms_max": 50.891,
+   "fps_real_mean": 65.79256925900778,
+   "fps_real_min": 19.704044342041016,
+   "hazard_particles": 232.48166666666665,
+   "light_pass_ms": 0.42168333333333347,
+   "spikes_over_50ms": 1.0,
+   "active_coins": 78.46333333333334,
+   "fx_particles": 339.415,
+   "frame_ms_std": 6.0025052335983,
+   "frames_off_2ms": 0.2966666666666667,
+   "display_hz": 120.0,
+   "frame_ms_p05": 15.578,
+   "frame_ms_p50": 16.681,
+   "enemies": 58.343333333333334,
+   "frames": 600.0,
+   "prof": {
+    "fn_atmos_haze_draw": [
+     0.040805,
+     1.0
+    ],
+    "fn_weather_draw": [
+     0.05962833333333333,
+     1.0
+    ],
+    "fn_spell_v2_draw": [
+     0.537065,
+     1.0
+    ],
+    "fn_pv3_draw": [
+     0.09903333333333333,
+     1.0
+    ],
+    "fn_equipment_world_draw": [
+     0.002071666666666667,
+     1.0
+    ],
+    "fn_particle_occlusion_draw": [
+     0.5107383333333333,
+     1.0
+    ],
+    "fn_element_clouds_draw": [
+     1.0846883333333333,
+     1.0
+    ],
+    "fn_class_effects_draw": [
+     0.008108333333333334,
+     1.0
+    ],
+    "fn_chain_visual_draw": [
+     0.116115,
+     1.0
+    ],
+    "fn_fx_attacks_draw": [
+     0.017929999999999998,
+     1.0
+    ],
+    "fn_fxp_decals_glow": [
+     0.131465,
+     1.0
+    ],
+    "fn_fx_post_world": [
+     0.16084166666666666,
+     1.0
+    ],
+    "fn_feedback_draw": [
+     0.15505833333333333,
+     1.0
+    ],
+    "fn_pickup_hint_draw": [
+     0.0008683333333333334,
+     1.0
+    ],
+    "fn_miniboss_marker_draw": [
+     0.0015616666666666667,
+     1.0
+    ],
+    "fn_bv2_hazards_draw": [
+     2.6436033333333335,
+     2.0
+    ],
+    "fn_dwp_mist_draw": [
+     0.0018583333333333334,
+     1.0
+    ],
+    "fn_boss_hazards_draw": [
+     0.01271,
+     1.0
+    ],
+    "fn_boss_direction_draw": [
+     0.013713333333333333,
+     1.0
+    ],
+    "fn_boss_encounter_draw": [
+     0.00468,
+     1.0
+    ],
+    "fn_telegraph_flush": [
+     3.65433,
+     1.0
+    ],
+    "fn_hzd_draw": [
+     0.002596666666666667,
+     1.0
+    ],
+    "fn_dult_arena_draw": [
+     0.0034166666666666664,
+     1.0
+    ],
+    "ev_ObjectBossMonster_Step_0": [
+     0.0033250000000000003,
+     1.0
+    ],
+    "ev_ObjectBossMonster_Draw_0": [
+     0.03144333333333333,
+     1.0
+    ],
+    "ev_ObjectChest_Step_0": [
+     0.001923333333333333,
+     0.64
+    ],
+    "ev_ObjectController_Step_0": [
+     1.9127883333333333,
+     1.0
+    ],
+    "ev_ObjectController_Draw_0": [
+     0.0030216666666666664,
+     1.0
+    ],
+    "ev_ObjectController_Draw_64": [
+     0.062465,
+     1.0
+    ],
+    "ev_ObjectController_Draw_73": [
+     11.232828333333334,
+     1.0
+    ],
+    "ev_ObjectElementParticle_Step_0": [
+     0.123065,
+     78.46333333333334
+    ],
+    "ev_ObjectFireball_Step_0": [
+     0.03888666666666667,
+     0.07833333333333334
+    ],
+    "ev_ObjectFireball_Draw_0": [
+     0.0035216666666666664,
+     0.07833333333333334
+    ],
+    "ev_ObjectIceball_Step_0": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectIceball_Draw_0": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectLightningball_Step_0": [
+     0.015315,
+     0.18
+    ],
+    "ev_ObjectLightningball_Draw_0": [
+     0.0048516666666666665,
+     0.18
+    ],
+    "ev_ObjectMagnetOrb_Step_0": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectMagnetOrb_Draw_0": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectMagnetOrb_Collision_ObjectPlayer": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectMasterScenery_Draw_0": [
+     0.19840166666666667,
+     65.0
+    ],
+    "ev_ObjectMasterWorld_Draw_0": [
+     0.05435,
+     1.0
+    ],
+    "ev_ObjectMonster_Step_0": [
+     1.772815,
+     58.06166666666667
+    ],
+    "ev_ObjectMonster_Draw_0": [
+     0.6219316666666667,
+     58.06166666666667
+    ],
+    "ev_ObjectOverlay_Draw_64": [
+     0.4965633333333333,
+     1.0
+    ],
+    "ev_ObjectPlayer_Step_0": [
+     0.075975,
+     1.0
+    ],
+    "ev_ObjectPlayer_Draw_0": [
+     0.12339166666666666,
+     1.0
+    ],
+    "ev_ObjectPlayer_Collision_ObjectMonster": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectRender_Draw_77": [
+     0.011115,
+     1.0
+    ],
+    "ev_ObjectRunPickup_Step_0": [
+     0.004495,
+     1.2216666666666667
+    ],
+    "ev_ObjectRunPickup_Draw_0": [
+     0.019346666666666668,
+     1.2233333333333334
+    ],
+    "ev_ObjectSkeletonRemains_Step_0": [
+     0.008203333333333333,
+     12.771666666666667
+    ],
+    "ev_ObjectSkeletonRemains_Draw_0": [
+     0.05991,
+     12.786666666666667
+    ],
+    "ev_ObjectSpawner_Step_0": [
+     0.006188333333333334,
+     1.0
+    ],
+    "ev_ObjectSwordHitbox_Step_0": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectSwordHitbox_Draw_0": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectSwordHitbox_Collision_ObjectMonster": [
+     0.0,
+     0.0
+    ],
+    "fn_fxp_draw": [
+     1.1751916666666666,
+     3.0
+    ],
+    "fn_atmos_draw": [
+     0.33818833333333337,
+     2.0
+    ],
+    "fn_atmosphere_draw": [
+     0.42426166666666665,
+     1.0
+    ]
+   },
+   "hazards": 11.501666666666667,
+   "lights": 37.223333333333336,
+   "hostile_bullets": 0.44,
+   "instances": 1245.7333333333333,
+   "spell_particles": 66.975,
+   "post_ms": 0.15459666666666705
+  },
+  "horde": {
+   "frame_ms_mean": 16.889373333333317,
+   "frame_ms_p95": 19.136,
+   "frame_ms_max": 32.684,
+   "fps_real_mean": 66.43446244239807,
+   "fps_real_min": 30.7446346282959,
+   "hazard_particles": 72.33833333333334,
+   "light_pass_ms": 0.6275750000000001,
+   "spikes_over_50ms": 0.0,
+   "active_coins": 46.13666666666666,
+   "fx_particles": 188.19333333333333,
+   "frame_ms_std": 1.717788285544978,
+   "frames_off_2ms": 0.07166666666666667,
+   "display_hz": 120.0,
+   "frame_ms_p05": 15.227,
+   "frame_ms_p50": 16.666,
+   "enemies": 175.755,
+   "frames": 600.0,
+   "prof": {
+    "fn_atmos_haze_draw": [
+     0.04485833333333333,
+     1.0
+    ],
+    "fn_weather_draw": [
+     0.05949833333333333,
+     1.0
+    ],
+    "fn_spell_v2_draw": [
+     0.4682266666666666,
+     1.0
+    ],
+    "fn_pv3_draw": [
+     0.08687666666666666,
+     1.0
+    ],
+    "fn_equipment_world_draw": [
+     0.002335,
+     1.0
+    ],
+    "fn_particle_occlusion_draw": [
+     0.21802833333333335,
+     1.0
+    ],
+    "fn_element_clouds_draw": [
+     0.4560233333333333,
+     1.0
+    ],
+    "fn_class_effects_draw": [
+     0.008748333333333332,
+     1.0
+    ],
+    "fn_chain_visual_draw": [
+     0.033460000000000004,
+     1.0
+    ],
+    "fn_fx_attacks_draw": [
+     0.009071666666666665,
+     1.0
+    ],
+    "fn_fxp_decals_glow": [
+     0.14104,
+     1.0
+    ],
+    "fn_fx_post_world": [
+     0.22520833333333334,
+     1.0
+    ],
+    "fn_feedback_draw": [
+     0.19300333333333333,
+     1.0
+    ],
+    "fn_pickup_hint_draw": [
+     0.0009583333333333333,
+     1.0
+    ],
+    "fn_miniboss_marker_draw": [
+     0.0008383333333333333,
+     1.0
+    ],
+    "fn_bv2_hazards_draw": [
+     0.074835,
+     2.0
+    ],
+    "fn_dwp_mist_draw": [
+     0.00323,
+     1.0
+    ],
+    "fn_boss_hazards_draw": [
+     0.03335833333333334,
+     1.0
+    ],
+    "fn_boss_direction_draw": [
+     0.0014933333333333333,
+     1.0
+    ],
+    "fn_boss_encounter_draw": [
+     0.0,
+     0.0
+    ],
+    "fn_telegraph_flush": [
+     0.9859733333333333,
+     1.0
+    ],
+    "fn_hzd_draw": [
+     0.0026133333333333334,
+     1.0
+    ],
+    "fn_dult_arena_draw": [
+     0.00256,
+     1.0
+    ],
+    "ev_ObjectBossMonster_Step_0": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectBossMonster_Draw_0": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectChest_Step_0": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectController_Step_0": [
+     1.469655,
+     1.0
+    ],
+    "ev_ObjectController_Draw_0": [
+     0.00394,
+     1.0
+    ],
+    "ev_ObjectController_Draw_64": [
+     0.07192166666666666,
+     1.0
+    ],
+    "ev_ObjectController_Draw_73": [
+     4.7460683333333336,
+     1.0
+    ],
+    "ev_ObjectElementParticle_Step_0": [
+     0.09308666666666666,
+     46.13666666666666
+    ],
+    "ev_ObjectFireball_Step_0": [
+     0.025368333333333333,
+     0.006666666666666667
+    ],
+    "ev_ObjectFireball_Draw_0": [
+     0.000365,
+     0.006666666666666667
+    ],
+    "ev_ObjectIceball_Step_0": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectIceball_Draw_0": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectLightningball_Step_0": [
+     0.0038083333333333337,
+     0.025
+    ],
+    "ev_ObjectLightningball_Draw_0": [
+     0.00074,
+     0.025
+    ],
+    "ev_ObjectMagnetOrb_Step_0": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectMagnetOrb_Draw_0": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectMagnetOrb_Collision_ObjectPlayer": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectMasterScenery_Draw_0": [
+     0.18677833333333332,
+     64.0
+    ],
+    "ev_ObjectMasterWorld_Draw_0": [
+     0.06267666666666667,
+     1.0
+    ],
+    "ev_ObjectMonster_Step_0": [
+     5.1377266666666666,
+     175.69333333333333
+    ],
+    "ev_ObjectMonster_Draw_0": [
+     1.6048816666666665,
+     175.70166666666665
+    ],
+    "ev_ObjectOverlay_Draw_64": [
+     0.4868733333333334,
+     1.0
+    ],
+    "ev_ObjectPlayer_Step_0": [
+     0.094895,
+     1.0
+    ],
+    "ev_ObjectPlayer_Draw_0": [
+     0.21806166666666665,
+     1.0
+    ],
+    "ev_ObjectPlayer_Collision_ObjectMonster": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectRender_Draw_77": [
+     0.011581666666666667,
+     1.0
+    ],
+    "ev_ObjectRunPickup_Step_0": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectRunPickup_Draw_0": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectSkeletonRemains_Step_0": [
+     0.015476666666666666,
+     20.016666666666666
+    ],
+    "ev_ObjectSkeletonRemains_Draw_0": [
+     0.096375,
+     20.096666666666668
+    ],
+    "ev_ObjectSpawner_Step_0": [
+     0.10781166666666667,
+     1.0
+    ],
+    "ev_ObjectSwordHitbox_Step_0": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectSwordHitbox_Draw_0": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectSwordHitbox_Collision_ObjectMonster": [
+     0.0,
+     0.0
+    ],
+    "fn_fxp_draw": [
+     0.7769466666666667,
+     3.0
+    ],
+    "fn_atmos_draw": [
+     0.25139333333333336,
+     2.0
+    ],
+    "fn_atmosphere_draw": [
+     0.63047,
+     1.0
+    ]
+   },
+   "hazards": 2.435,
+   "lights": 32.55166666666667,
+   "hostile_bullets": 1.5366666666666666,
+   "instances": 1197.0616666666667,
+   "spell_particles": 63.79333333333334,
+   "post_ms": 0.21837666666666625
+  },
+  "horde_coins": {
+   "frame_ms_mean": 18.93836333333333,
+   "frame_ms_p95": 22.459,
+   "frame_ms_max": 36.145,
+   "fps_real_mean": 54.59794541041056,
+   "fps_real_min": 27.777006149291992,
+   "hazard_particles": 113.10333333333334,
+   "light_pass_ms": 0.735043333333333,
+   "spikes_over_50ms": 0.0,
+   "active_coins": 253.73166666666665,
+   "fx_particles": 153.085,
+   "frame_ms_std": 2.477053674830016,
+   "frames_off_2ms": 0.49166666666666664,
+   "display_hz": 120.0,
+   "frame_ms_p05": 16.342,
+   "frame_ms_p50": 18.643,
+   "enemies": 179.15666666666667,
+   "frames": 600.0,
+   "prof": {
+    "fn_atmos_haze_draw": [
+     0.04766,
+     1.0
+    ],
+    "fn_weather_draw": [
+     0.060846666666666674,
+     1.0
+    ],
+    "fn_spell_v2_draw": [
+     0.4105816666666666,
+     1.0
+    ],
+    "fn_pv3_draw": [
+     0.08529,
+     1.0
+    ],
+    "fn_equipment_world_draw": [
+     0.004486666666666667,
+     1.0
+    ],
+    "fn_particle_occlusion_draw": [
+     0.3959566666666667,
+     1.0
+    ],
+    "fn_element_clouds_draw": [
+     1.7640500000000001,
+     1.0
+    ],
+    "fn_class_effects_draw": [
+     0.011756666666666667,
+     1.0
+    ],
+    "fn_chain_visual_draw": [
+     0.029226666666666668,
+     1.0
+    ],
+    "fn_fx_attacks_draw": [
+     0.009956666666666667,
+     1.0
+    ],
+    "fn_fxp_decals_glow": [
+     0.11744666666666667,
+     1.0
+    ],
+    "fn_fx_post_world": [
+     0.228585,
+     1.0
+    ],
+    "fn_feedback_draw": [
+     0.18042833333333333,
+     1.0
+    ],
+    "fn_pickup_hint_draw": [
+     0.0007999999999999999,
+     1.0
+    ],
+    "fn_miniboss_marker_draw": [
+     0.0007016666666666666,
+     1.0
+    ],
+    "fn_bv2_hazards_draw": [
+     0.09814166666666667,
+     2.0
+    ],
+    "fn_dwp_mist_draw": [
+     0.002861666666666667,
+     1.0
+    ],
+    "fn_boss_hazards_draw": [
+     0.035405,
+     1.0
+    ],
+    "fn_boss_direction_draw": [
+     0.0010283333333333334,
+     1.0
+    ],
+    "fn_boss_encounter_draw": [
+     0.0,
+     0.0
+    ],
+    "fn_telegraph_flush": [
+     1.5272566666666667,
+     1.0
+    ],
+    "fn_hzd_draw": [
+     0.002513333333333333,
+     1.0
+    ],
+    "fn_dult_arena_draw": [
+     0.003255,
+     1.0
+    ],
+    "ev_ObjectBossMonster_Step_0": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectBossMonster_Draw_0": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectChest_Step_0": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectController_Step_0": [
+     1.4289766666666666,
+     1.0
+    ],
+    "ev_ObjectController_Draw_0": [
+     0.003406666666666667,
+     1.0
+    ],
+    "ev_ObjectController_Draw_64": [
+     0.07227166666666666,
+     1.0
+    ],
+    "ev_ObjectController_Draw_73": [
+     6.681685,
+     1.0
+    ],
+    "ev_ObjectElementParticle_Step_0": [
+     0.409165,
+     253.73166666666665
+    ],
+    "ev_ObjectFireball_Step_0": [
+     0.025263333333333332,
+     0.011666666666666667
+    ],
+    "ev_ObjectFireball_Draw_0": [
+     0.0006983333333333334,
+     0.011666666666666667
+    ],
+    "ev_ObjectIceball_Step_0": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectIceball_Draw_0": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectLightningball_Step_0": [
+     0.004856666666666667,
+     0.03333333333333333
+    ],
+    "ev_ObjectLightningball_Draw_0": [
+     0.000865,
+     0.03333333333333333
+    ],
+    "ev_ObjectMagnetOrb_Step_0": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectMagnetOrb_Draw_0": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectMagnetOrb_Collision_ObjectPlayer": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectMasterScenery_Draw_0": [
+     0.19339333333333333,
+     64.0
+    ],
+    "ev_ObjectMasterWorld_Draw_0": [
+     0.05605,
+     1.0
+    ],
+    "ev_ObjectMonster_Step_0": [
+     5.55673,
+     179.13333333333333
+    ],
+    "ev_ObjectMonster_Draw_0": [
+     1.7047916666666667,
+     179.14833333333334
+    ],
+    "ev_ObjectOverlay_Draw_64": [
+     0.48635999999999996,
+     1.0
+    ],
+    "ev_ObjectPlayer_Step_0": [
+     0.10073666666666667,
+     1.0
+    ],
+    "ev_ObjectPlayer_Draw_0": [
+     0.20198,
+     1.0
+    ],
+    "ev_ObjectPlayer_Collision_ObjectMonster": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectRender_Draw_77": [
+     0.010951666666666667,
+     1.0
+    ],
+    "ev_ObjectRunPickup_Step_0": [
+     0.0035050000000000003,
+     0.88
+    ],
+    "ev_ObjectRunPickup_Draw_0": [
+     0.015388333333333334,
+     0.8816666666666667
+    ],
+    "ev_ObjectSkeletonRemains_Step_0": [
+     0.011356666666666666,
+     17.101666666666667
+    ],
+    "ev_ObjectSkeletonRemains_Draw_0": [
+     0.08361166666666667,
+     17.171666666666667
+    ],
+    "ev_ObjectSpawner_Step_0": [
+     0.14329,
+     1.0
+    ],
+    "ev_ObjectSwordHitbox_Step_0": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectSwordHitbox_Draw_0": [
+     0.0,
+     0.0
+    ],
+    "ev_ObjectSwordHitbox_Collision_ObjectMonster": [
+     0.0,
+     0.0
+    ],
+    "fn_fxp_draw": [
+     0.6300816666666667,
+     3.0
+    ],
+    "fn_atmos_draw": [
+     0.2636283333333333,
+     2.0
+    ],
+    "fn_atmosphere_draw": [
+     0.738005,
+     1.0
+    ]
+   },
+   "hazards": 3.52,
+   "lights": 35.11666666666667,
+   "hostile_bullets": 1.035,
+   "instances": 1406.0283333333334,
+   "spell_particles": 55.61,
+   "post_ms": 0.22219999999999956
   },
   "menu_warmup": {
-   "frames": 89.0,
    "done": true,
-   "max_ms": 696.696,
-   "pages": 11.0
+   "frames": 121.0,
+   "max_ms": 599.326,
+   "pages": 15.0
   }
  },
- "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\perf-profile\\20261202-235951"
+ "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\perf-profile\\20261203-180445"
 }
