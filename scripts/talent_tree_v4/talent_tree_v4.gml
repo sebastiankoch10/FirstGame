@@ -12,52 +12,74 @@
 #macro TT4_MID 1
 #macro TT4_BIG 2
 
-function tt4_radius(_size) {return _size==TT4_BIG ? 19 : (_size==TT4_MID ? 12 : 7);}
+function tt4_radius(_size) {return _size==TT4_BIG ? 20 : (_size==TT4_MID ? 13 : 6);}
+/// Room a node keeps around it in the layout: the large ring with its points and the label below, the medium rim.
+function tt4_clear(_size) {return _size==TT4_BIG ? 38 : (_size==TT4_MID ? 18 : 7);}
 /// Nodes of a class tree: the general nodes and the ones of the class, in definition order.
 function tt4_class_defs(_cls) {var defs=talent_definitions(),out=[];for(var i=0;i<array_length(defs);i++)if(defs[i].tree=="general" || defs[i].tree==_cls)array_push(out,defs[i]);return out;}
 function tt4_def_size(_d) {return variable_struct_exists(_d,"big") ? TT4_BIG : (variable_struct_exists(_d,"mid") ? TT4_MID : TT4_SMALL);}
 /// Layouts taken over from the editor, per class: {Klasse: {id: {x, y, s}}} with x/y from 0 to 1 over the tree field and
 /// s the visual size. Empty until the user hands a draft over and it is taken into the game.
 function talent_layout_live() {static L={};return L;}
-/// Radial layout of a class tree in the rectangle _x/_y/_w/_h: [{id, d, size, big, mid, area, depth, lane, x, y, r}].
+/// Star-map layout of a class tree in the rectangle _x/_y/_w/_h: [{id, d, size, big, mid, area, depth, lane, x, y, r}].
 /// big/mid keep the meaning of the talent (large nodes own the auto hits and the element ring); size is the look.
+/// Since 03.12.2026 (user: "alle Sachen zu nah beieinander, unuebersichtlich"; the large nodes sat on top of each other
+/// next to the compass) a radial tree like the concept of Codex: every area is a sector around the compass, as wide as
+/// its branches need, turned toward its corner (Kampf upper left, Magie upper right, Bewegung lower left, Ueberleben lower
+/// right). Each branch keeps its own angle range, the heaviest branch in the middle, so lines do not cross; along a
+/// branch the nodes keep their size apart (tt4_clear) and every branch from the compass is stretched until it reaches
+/// the rounded rectangle of the field. The chain of the four large nodes runs out into the Kampf corner.
 function tt4_layout(_cls,_x,_y,_w,_h,_use_live=true) {
-    var defs=tt4_class_defs(_cls),list=[],cx=_x+_w/2,cy=_y+_h/2,rx=_w/2-34,ry=_h/2-30;
-    for(var i=0;i<array_length(defs);i++){var d=defs[i];array_push(list,{id:d.id,d:d,size:tt4_def_size(d),big:variable_struct_exists(d,"big"),mid:variable_struct_exists(d,"mid"),area:talent_area(d.id),depth:0,lane:0,x:cx,y:cy,r:7});}
-    var areas=["fight","magic","move","survive"],centre=[135,45,225,315];
-    for(var a=0;a<4;a++) {
-        var nodes=[];for(var i=0;i<array_length(list);i++)if(list[i].area==areas[a])array_push(nodes,list[i]);
-        var maxdep=0,lanes=0,taken=[];
-        for(var i=0;i<array_length(nodes);i++) {
-            var n=nodes[i],dep=0,lane=-1;
-            for(var k=0;k<array_length(n.d.req);k++)for(var j=0;j<i;j++)if(nodes[j].id==n.d.req[k][0] && nodes[j].depth+1>dep){dep=nodes[j].depth+1;lane=nodes[j].lane;}
-            if(lane<0 || array_contains(taken,string(lane)+":"+string(dep))){lane=0;while(array_contains(taken,string(lane)+":"+string(dep)))lane++;}
-            lanes=max(lanes,lane+1);maxdep=max(maxdep,dep);array_push(taken,string(lane)+":"+string(dep));n.depth=dep;n.lane=lane;
-        }
-        for(var i=0;i<array_length(nodes);i++) {
-            var n=nodes[i],f=(n.depth+1)/(maxdep+1.35),step=lanes>1 ? 76/(lanes-1) : 0,ang=centre[a]+(lanes>1 ? (n.lane-(lanes-1)/2)*step : 0);
-            f=clamp(f+((n.lane mod 2)==1 ? .045 : 0),.16,.97); // neighbouring lanes sit a little apart on their ring
-            n.x=round(cx+lengthdir_x(rx*f,ang));n.y=round(cy+lengthdir_y(ry*f,ang));
-        }
+    var defs=tt4_class_defs(_cls),list=[],cx=_x+_w/2,cy=_y+_h/2,idx={},hub=52,step=10,pad=8,sq=3.2,rx=_w/2-26,ry=_h/2-26;
+    for(var i=0;i<array_length(defs);i++){var d=defs[i];idx[$ d.id]=i;array_push(list,{id:d.id,d:d,size:tt4_def_size(d),big:variable_struct_exists(d,"big"),mid:variable_struct_exists(d,"mid"),area:talent_area(d.id),depth:0,lane:0,x:cx,y:cy,r:7,par:-1,kids:[],w:0,ang:0,dist:0});}
+    var n=array_length(list),maxdep=0;
+    // depth: the longest chain of requirements inside the area, whatever the definition order
+    for(var pass=0;pass<n;pass++) {
+        var changed=false;
+        for(var i=0;i<n;i++){var a=list[i],dd=0;for(var k=0;k<array_length(a.d.req);k++){var q=a.d.req[k][0];if(variable_struct_exists(idx,q) && list[idx[$ q]].area==a.area)dd=max(dd,list[idx[$ q]].depth+1);}if(dd!=a.depth){a.depth=dd;changed=true;}}
+        if(!changed)break;
     }
-    // neighbours are pushed apart until no two orbs touch; every orb stays inside the field and clear of the compass
-    var lx0=_x+8,ly0=_y+8,lx1=_x+_w-8,ly1=_y+_h-8;
-    for(var it=0;it<80;it++) {
+    // parent: the deepest requirement inside the area; the branch hangs from it
+    for(var i=0;i<n;i++){var a=list[i];maxdep=max(maxdep,a.depth);for(var k=0;k<array_length(a.d.req);k++){var q=a.d.req[k][0];if(variable_struct_exists(idx,q)){var j=idx[$ q];if(list[j].area==a.area && list[j].depth==a.depth-1 && a.par<0)a.par=j;}}if(a.par>=0)array_push(list[a.par].kids,i);}
+    // weight of a branch: its leaves (large and medium nodes count more), from the outside in
+    var own=[1,1.6,2.6];
+    for(var dp=maxdep;dp>=0;dp--)for(var i=0;i<n;i++)if(list[i].depth==dp){var a=list[i],s=0;for(var k=0;k<array_length(a.kids);k++)s+=list[a.kids[k]].w;a.w=max(own[a.size],s);}
+    // sectors in turn around the compass, as wide as their weight, turned so each lies as near its corner as it can
+    var areas=["magic","fight","move","survive"],target=[32,148,212,328],gap=12,tot=[0,0,0,0],W=0,roots=[[],[],[],[]];
+    for(var i=0;i<n;i++)if(list[i].par<0)for(var a=0;a<4;a++)if(list[i].area==areas[a]){array_push(roots[a],i);tot[a]+=list[i].w;W+=list[i].w;}
+    var span=[],best=-1,best_err=0;for(var a=0;a<4;a++)span[a]=(360-4*gap)*tot[a]/max(1,W);
+    for(var s0=0;s0<360;s0+=2){var a0=s0,err=0;for(var a=0;a<4;a++){var dv=angle_difference(a0+span[a]/2,target[a]);err+=dv*dv;a0+=span[a]+gap;}if(best<0 || err<best_err){best=s0;best_err=err;}}
+    var a0=best;
+    for(var a=0;a<4;a++) {
+        var rs=tt4_centre_order(list,roots[a]),lo=a0,x0=lo;
+        for(var k=0;k<array_length(rs);k++) {
+            var part=span[a]*list[rs[k]].w/max(.001,tot[a]);tt4_branch_angles(list,rs[k],x0,x0+part);tt4_branch_dist(list,rs[k],hub+step,step);x0+=part;
+            // stretch the branch until its outermost node reaches the rounded rectangle of the field
+            var mem=[rs[k]],qi=0;while(qi<array_length(mem)){var b=list[mem[qi]];for(var c=0;c<array_length(b.kids);c++)array_push(mem,b.kids[c]);qi++;}
+            var kk=99;for(var m=0;m<array_length(mem);m++){var b=list[mem[m]],ux=dcos(b.ang),uy=dsin(b.ang),f=1/power(power(abs(ux),sq)+power(abs(uy),sq),1/sq),ext=point_distance(0,0,rx*ux*f,ry*uy*f);kk=min(kk,(ext-tt4_clear(b.size)-hub)/max(1,b.dist-hub));}
+            kk=clamp(kk,.55,3.4);
+            for(var m=0;m<array_length(mem);m++){var b=list[mem[m]],dd=hub+(b.dist-hub)*kk;b.x=cx+lengthdir_x(dd,b.ang);b.y=cy+lengthdir_y(dd,b.ang);b.lane=m;}
+        }
+        a0+=span[a]+gap;
+    }
+    // what is still too close is pushed apart; every orb stays inside the field and clear of the compass
+    var lx0=_x+8,ly0=_y+22,lx1=_x+_w-8,ly1=_y+_h-22;
+    for(var it=0;it<120;it++) {
         var moved=false;
-        for(var i=0;i<array_length(list);i++)for(var j=i+1;j<array_length(list);j++) {
-            var na=list[i],nb=list[j],need=tt4_radius(na.size)+tt4_radius(nb.size)+12,dx=nb.x-na.x,dy=nb.y-na.y,dd=sqrt(dx*dx+dy*dy);
+        for(var i=0;i<n;i++)for(var j=i+1;j<n;j++) {
+            var na=list[i],nb=list[j],need=tt4_clear(na.size)+tt4_clear(nb.size)+pad,dx=nb.x-na.x,dy=nb.y-na.y,dd=sqrt(dx*dx+dy*dy);
             if(dd>=need)continue;
             if(dd<.01){dx=1;dy=(i mod 2)*2-1;dd=sqrt(2);}
-            var push=(need-dd)/2+.5;na.x-=dx/dd*push;na.y-=dy/dd*push;nb.x+=dx/dd*push;nb.y+=dy/dd*push;moved=true;
+            var push=(need-dd)/2+.3;na.x-=dx/dd*push;na.y-=dy/dd*push;nb.x+=dx/dd*push;nb.y+=dy/dd*push;moved=true;
         }
-        for(var i=0;i<array_length(list);i++) {
-            var n=list[i],rr=tt4_radius(n.size)+2,dc=point_distance(cx,cy,n.x,n.y);
-            if(dc<46+rr){var ha=dc<.01 ? 90+i*37 : point_direction(cx,cy,n.x,n.y);n.x=cx+lengthdir_x(46+rr,ha);n.y=cy+lengthdir_y(46+rr,ha);}
-            n.x=clamp(n.x,lx0+rr,lx1-rr);n.y=clamp(n.y,ly0+rr,ly1-rr);
+        for(var i=0;i<n;i++) {
+            var b=list[i],rr=tt4_clear(b.size)+2,dc=point_distance(cx,cy,b.x,b.y);
+            if(dc<hub+rr){var ha=dc<.01 ? 90+i*37 : point_direction(cx,cy,b.x,b.y);b.x=cx+lengthdir_x(hub+rr,ha);b.y=cy+lengthdir_y(hub+rr,ha);}
+            var rv=tt4_radius(b.size)+(b.size==TT4_BIG ? 12 : 2);b.x=clamp(b.x,lx0+rv,lx1-rv);b.y=clamp(b.y,ly0+rv,ly1-rv);
         }
         if(!moved)break;
     }
-    for(var i=0;i<array_length(list);i++){list[i].x=round(list[i].x);list[i].y=round(list[i].y);}
+    for(var i=0;i<n;i++){list[i].x=round(list[i].x);list[i].y=round(list[i].y);}
     var live=talent_layout_live(),adopted=(_use_live && variable_struct_exists(live,_cls)) ? live[$ _cls] : undefined;
     for(var i=0;i<array_length(list);i++) {
         var n=list[i];
@@ -65,6 +87,24 @@ function tt4_layout(_cls,_x,_y,_w,_h,_use_live=true) {
         n.r=tt4_radius(n.size);
     }
     return list;
+}
+/// Indices of _ids ordered with the heaviest branch in the middle and lighter ones outside (tt4_layout).
+function tt4_centre_order(_list,_ids) {
+    var srt=[];for(var i=0;i<array_length(_ids);i++)array_push(srt,_ids[i]);
+    array_sort(srt,method({L:_list},function(_a,_b){return L[_b].w-L[_a].w;}));
+    var out=[];for(var i=0;i<array_length(srt);i++){if((i mod 2)==0)array_push(out,srt[i]);else array_insert(out,0,srt[i]);}
+    return out;
+}
+/// Angle of a node: the middle of its range; the children share the range by weight (tt4_layout).
+function tt4_branch_angles(_list,_i,_lo,_hi) {
+    var b=_list[_i];b.ang=(_lo+_hi)/2;if(array_length(b.kids)==0)return;
+    b.kids=tt4_centre_order(_list,b.kids);var tw=0;for(var k=0;k<array_length(b.kids);k++)tw+=_list[b.kids[k]].w;
+    var x0=_lo;for(var k=0;k<array_length(b.kids);k++){var part=(_hi-_lo)*_list[b.kids[k]].w/max(.001,tw);tt4_branch_angles(_list,b.kids[k],x0,x0+part);x0+=part;}
+}
+/// Distance from the compass along a branch: each node keeps its own room and that of its parent apart (tt4_clear).
+function tt4_branch_dist(_list,_i,_base,_step) {
+    var b=_list[_i];b.dist=_base+tt4_clear(b.size);
+    for(var k=0;k<array_length(b.kids);k++)tt4_branch_dist(_list,b.kids[k],b.dist+tt4_clear(b.size)+_step,_step);
 }
 /// Dark star-map field (concept 3): deep blue, a lighter middle, still stars, faint chart rings, a thin gold frame.
 function tt4_field_draw(_x,_y,_w,_h) {
@@ -132,17 +172,60 @@ function tt4_node_draw(_x,_y,_size,_state,_col,_icon,_focus,_frame=0) {
         if(_state>=2){gpu_set_blendmode(bm_add);draw_set_alpha(.25);draw_set_color(make_color_rgb(110,160,255));draw_circle(_x,_y,r+3,false);gpu_set_blendmode(bm_normal);draw_set_alpha(1);}
         return;
     }
-    var body=_state==0 ? make_color_rgb(52,56,78) : (_state==1 ? make_color_rgb(28,46,104) : (_state==2 ? make_color_rgb(34,84,196) : merge_color(_col,c_black,.2)));
-    if(_size==TT4_BIG && _state>=1){gpu_set_blendmode(bm_add);draw_set_alpha(_state>=2 ? .3 : .16);draw_set_color(_state==3 ? _col : make_color_rgb(110,150,255));draw_circle(_x,_y,r+9,false);gpu_set_blendmode(bm_normal);draw_set_alpha(1);}
-    draw_set_color(_state==0 ? make_color_rgb(96,92,84) : gold);draw_circle(_x,_y,r+3,false);
-    draw_set_color(make_color_rgb(14,18,40));draw_circle(_x,_y,r+1,false);
-    draw_set_color(body);draw_circle(_x,_y,r,false);draw_set_color(merge_color(body,c_white,.18));draw_circle(_x-r*.15,_y-r*.18,r*.7,false);
+    // medium and large nodes are round medallions (user 03.12.2026: the square pictures inside the round orbs looked
+    // bad): the picture of the talent cut to a circle fills the orb, a gold rim holds it; locked ones are grey and dim
+    var dull=make_color_rgb(98,94,86),rim=_state==0 ? dull : (_state==3 ? merge_color(_col,light,.35) : gold),hi=_state==0 ? make_color_rgb(128,124,116) : (_state==3 ? merge_color(_col,c_white,.55) : light);
+    if(_state>=1){gpu_set_blendmode(bm_add);draw_set_alpha(_state>=2 ? (_size==TT4_BIG ? .3 : .22) : .12);draw_set_color(_state==3 ? _col : make_color_rgb(110,150,255));draw_circle(_x,_y,r+(_size==TT4_BIG ? 11 : 6),false);gpu_set_blendmode(bm_normal);draw_set_alpha(1);}
     if(_size==TT4_BIG) {
-        draw_set_color(_state==0 ? make_color_rgb(96,92,84) : light);draw_circle(_x,_y,r+5,true);
-        for(var k=0;k<4;k++){var a=k*90,px=_x+lengthdir_x(r+7,a),py=_y+lengthdir_y(r+7,a);mv3_diamond(px,py,4,_state==0 ? make_color_rgb(96,92,84) : light);}
-        for(var k=0;k<4;k++){var a=45+k*90;vfx_px(round(_x+lengthdir_x(r+4,a))-1,round(_y+lengthdir_y(r+4,a))-1,2,_state==0 ? make_color_rgb(70,70,80) : make_color_rgb(120,200,255),1);}
+        // ornate outer ring with four points (concept 1): a fine ring, diamonds at the four main directions, studs between
+        draw_set_color(make_color_rgb(10,14,32));draw_circle(_x,_y,r+6,false);
+        draw_set_color(hi);draw_circle(_x,_y,r+6,true);
+        for(var k=0;k<4;k++){var a=k*90;tt4_spike(_x+lengthdir_x(r+6,a),_y+lengthdir_y(r+6,a),a,6,3,hi,rim);}
+        for(var k=0;k<4;k++){var a=45+k*90;draw_set_color(_state==0 ? make_color_rgb(70,70,80) : make_color_rgb(150,210,255));draw_circle(_x+lengthdir_x(r+6,a),_y+lengthdir_y(r+6,a),1.5,false);}
     }
-    if(_icon>=0 && sprite_exists(_icon)){var sz=round(r*(_size==TT4_BIG ? 1.45 : 1.4));draw_sprite_stretched_ext(_icon,clamp(_frame,0,sprite_get_number(_icon)-1),round(_x-sz/2),round(_y-sz/2),sz,sz,c_white,_state==0 ? .45 : 1);}
+    draw_set_color(rim);draw_circle(_x,_y,r+3,false);
+    draw_set_color(merge_color(rim,c_black,.45));draw_circle(_x,_y,r+1,false);
+    var body=_state==0 ? make_color_rgb(40,44,62) : (_state==3 ? merge_color(_col,c_black,.55) : make_color_rgb(22,36,86));
+    draw_set_color(body);draw_circle(_x,_y,r,false);
+    var ic=(_icon>=0 && sprite_exists(_icon)) ? tt4_round_icon(_icon,clamp(_frame,0,sprite_get_number(_icon)-1),_state==0) : -1;
+    if(ic>=0){var k=2*r/sprite_get_width(ic);draw_sprite_ext(ic,0,_x,_y,k,k,0,_state==1 ? make_color_rgb(205,210,222) : c_white,_state==0 ? .8 : 1);}
+    // glass: a soft light on the upper left, a thin bright edge inside the rim on learned nodes
+    gpu_set_blendmode(bm_add);draw_set_alpha(_state==0 ? .05 : .12);draw_set_color(c_white);draw_circle(_x-r*.28,_y-r*.32,r*.42,false);gpu_set_blendmode(bm_normal);
+    draw_set_alpha(1);if(_state>=2){draw_set_color(hi);draw_circle(_x,_y,r,true);}
+    draw_set_color(merge_color(rim,c_white,.25));draw_circle(_x,_y,r+3,true);
+}
+/// A point of the large node's ring: a diamond pointing outwards along _dir, light side and dark side.
+function tt4_spike(_x,_y,_dir,_len,_w,_light,_dark) {
+    var tx=_x+lengthdir_x(_len,_dir),ty=_y+lengthdir_y(_len,_dir),bx=_x-lengthdir_x(_len*.45,_dir),by=_y-lengthdir_y(_len*.45,_dir);
+    var lx=_x+lengthdir_x(_w,_dir+90),ly=_y+lengthdir_y(_w,_dir+90),rx=_x+lengthdir_x(_w,_dir-90),ry=_y+lengthdir_y(_w,_dir-90);
+    draw_set_color(_light);draw_triangle(lx,ly,tx,ty,bx,by,false);draw_set_color(_dark);draw_triangle(rx,ry,tx,ty,bx,by,false);
+}
+/// Round medallion picture of a square talent icon (user 03.12.2026): the middle of the icon inside its painted frame,
+/// cut to a circle, made once per icon and frame and kept as a sprite. _grey: a dim greyscale version for locked nodes.
+/// Call outside other surface work or before it (talent_map_draw warms the cache before it draws its field).
+function tt4_round_icon(_spr,_frame,_grey=false) {
+    static cache={};
+    var key=string(_spr)+":"+string(_frame)+(_grey ? ":g" : "");
+    if(variable_struct_exists(cache,key) && sprite_exists(cache[$ key]))return cache[$ key];
+    if(!sprite_exists(_spr))return -1;
+    var D=52,R=D/2,s=surface_create(D,D);if(!surface_exists(s))return -1;
+    var old=matrix_get(matrix_world);matrix_set(matrix_world,matrix_build_identity());
+    gpu_push_state();gpu_set_colorwriteenable(true,true,true,true);gpu_set_blendmode(bm_normal);
+    surface_set_target(s);draw_clear_alpha(c_black,0);
+    var sw=sprite_get_width(_spr),sh=sprite_get_height(_spr),k=D/(min(sw,sh)*.8); // the inner 80 %: the painted frame stays outside
+    draw_sprite_ext(_spr,_frame,R-(sw/2-sprite_get_xoffset(_spr))*k,R-(sh/2-sprite_get_yoffset(_spr))*k,k,k,0,c_white,1);
+    gpu_set_blendmode_ext(bm_zero,bm_inv_src_alpha);draw_set_color(c_white);draw_set_alpha(1); // clear everything outside the circle
+    draw_primitive_begin(pr_trianglestrip);
+    for(var a=0;a<=48;a++){var ang=a*7.5;draw_vertex(R+lengthdir_x(R-.5,ang),R+lengthdir_y(R-.5,ang));draw_vertex(R+lengthdir_x(R*1.6,ang),R+lengthdir_y(R*1.6,ang));}
+    draw_primitive_end();
+    surface_reset_target();gpu_pop_state();matrix_set(matrix_world,old);
+    if(_grey) {
+        var b=buffer_create(D*D*4,buffer_fixed,1);buffer_get_surface(b,s,0);
+        for(var i=0;i<D*D;i++){var o=i*4,v=round((buffer_peek(b,o,buffer_u8)*.11+buffer_peek(b,o+1,buffer_u8)*.59+buffer_peek(b,o+2,buffer_u8)*.3)*.6);buffer_poke(b,o,buffer_u8,v);buffer_poke(b,o+1,buffer_u8,v);buffer_poke(b,o+2,buffer_u8,v);}
+        buffer_set_surface(b,s,0);buffer_delete(b);
+    }
+    var spr=sprite_create_from_surface(s,0,0,D,D,false,false,R,R);surface_free(s);
+    cache[$ key]=spr;return spr;
 }
 
 // ================================================================ talent tree editor

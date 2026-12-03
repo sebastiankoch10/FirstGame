@@ -94,7 +94,7 @@ function tv3_node_state(_n) {
 /// Icon of a node: the sheet of Codex (icon_tal_<id>, three drafts to choose from, scripts/spell icon_variant) or the older single icon.
 function tv3_icon(_d) {var t=asset_get_index("icon_tal_"+_d.id);return sprite_exists(t) ? t : asset_get_index(_d.icon);}
 function tv3_icon_frame(_d) {return icon_variant(tv3_icon(_d));}
-function tv3_radial_pos(_n,_k,_count) {var a=90+_k*360/_count;return {x:_n.x+lengthdir_x(46,a),y:_n.y+lengthdir_y(46,a)};}
+function tv3_radial_pos(_n,_k,_count) {var a=90+_k*360/_count;return {x:_n.x+lengthdir_x(54,a),y:_n.y+lengthdir_y(54,a)};} // clear of the ornate ring (03.12.2026: 46 -> 54)
 /// Elements of the ring: the ones with a version, then one grey "?" for the rest.
 function tv3_radial_elements() {var e=talent_big_elements(),out=[];for(var i=0;i<array_length(e);i++)array_push(out,e[i]);array_push(out,-1);return out;}
 function tv3_find(_L,_id) {var n=tv3_nodes(_L);for(var i=0;i<array_length(n);i++)if(n[i].id==_id)return n[i];return undefined;}
@@ -225,6 +225,8 @@ function talent_map_draw(_T) {
     var L=talent_menu_layout(),S=tv3_state(),nodes=tv3_nodes(L),t=current_time/1000;
     var cx=L.fx+L.fw/2,cy=L.fy+L.fh/2;
     talent_stats_draw(L);tv3_zoom_clamp(L);
+    // round pictures of the medallions are made before the field's own surface is set (tt4_round_icon draws to a surface)
+    for(var i=0;i<array_length(nodes);i++)if(nodes[i].size>TT4_SMALL){var ic=tv3_icon(nodes[i].d);if(sprite_exists(ic)){var fr=clamp(tv3_icon_frame(nodes[i].d),0,sprite_get_number(ic)-1);tt4_round_icon(ic,fr,false);tt4_round_icon(ic,fr,true);}}
     // The field is drawn into its own surface at the window's resolution, so a zoomed map is cut at the field's edge.
     // Two transforms: field space (background, labels, overlays) and map space (orbs and lines, zoomed and moved).
     var rs=max(1,window_get_width()/max(1,display_get_gui_width())),sw=max(1,ceil(L.fw*rs)),sh=max(1,ceil(L.fh*rs)); // rs: not k, the loops below count with k
@@ -248,7 +250,7 @@ function talent_map_draw(_T) {
     for(var i=0;i<array_length(nodes);i++) {
         var n=nodes[i],st=tv3_node_state(n),focus=S.focus==n.id || S.sel==n.id,col=n.big && talent_big_active(n.id)>=0 ? element_color(talent_big_active(n.id),1) : c_white;
         tt4_node_draw(n.x,n.y,n.size,st,col,n.size>TT4_SMALL ? tv3_icon(n.d) : -1,focus,tv3_icon_frame(n.d));
-        var rk=talent_rank(n.id),py=n.y+n.r+(n.size==TT4_BIG ? 12 : 6);
+        var rk=talent_rank(n.id),py=n.y+n.r+(n.size==TT4_BIG ? 16 : 6); // below the lower point of the large ring
         if(n.size>TT4_SMALL && n.d.max>1)for(var p=0;p<n.d.max;p++)mv3_diamond(n.x-(n.d.max-1)*4+p*8,py,2,p<rk ? mv3_col("gold_light") : make_color_rgb(70,76,104));
         if(n.big)mv3_text(n.x,py+(n.d.max>1 ? 5 : -4),(variable_struct_exists(n.d,"label") ? n.d.label : "Hit "+string(n.d.hits[0])+"-"+string(n.d.hits[array_length(n.d.hits)-1])),st>=1 ? mv3_col("gold_light") : make_color_rgb(120,126,150),.7,fa_center);
     }
@@ -328,14 +330,15 @@ function tv3_chip_draw(_L) {
     for(var i=0;i<array_length(lines);i++)hh+=string_height_ext(lines[i],16,tw/sc)*sc+2;
     if(cost!="")hh+=20;if(note!="")hh+=string_height_ext(note,16,tw/sc)*sc+2;if(pin_hint!="")hh+=18;hh+=6; // the note wraps inside the card
     // outer side of the node: above it in the upper half, below it in the lower half; kept inside the field
-    var upper=n.y<_L.fy+_L.fh/2,off=n.r+(ring ? 74 : (n.big ? 30 : 14)),bx=clamp(round(n.x-bw/2),_L.fx+8,_L.fx+_L.fw-bw-8),by=upper ? n.y-off-hh : n.y+off;
+    var upper=n.y<_L.fy+_L.fh/2,off=n.r+(ring ? 82 : (n.big ? 34 : 14)),bx=clamp(round(n.x-bw/2),_L.fx+8,_L.fx+_L.fw-bw-8),by=upper ? n.y-off-hh : n.y+off;
     if(by<_L.fy+8)by=n.y+off;if(by+hh>_L.fy+_L.fh-8)by=n.y-off-hh;
     // dark card inside the star map (concept 01.12.2026)
     mv3_rect(bx+2,by+3,bw,hh,make_color_rgb(2,4,12),.5);
     mv3_rect(bx,by,bw,hh,make_color_rgb(14,20,46),.97);mv3_line_rect(bx,by,bw,hh,mv3_col("gold"));
     mv3_rect(bx+1,by+1,bw-2,24,make_color_rgb(8,12,30));
     var chip_icon=tv3_icon(d);
-    if(sprite_exists(chip_icon))draw_sprite_stretched(chip_icon,clamp((ring && el>=0) ? tv3_icon_frame(d) : (rk<d.max ? rk : rk-1),0,sprite_get_number(chip_icon)-1),bx+3,by+2,22,22); // the look of the rank this click would give
+    if(sprite_exists(chip_icon)){var ci=tt4_round_icon(chip_icon,clamp((ring && el>=0) ? tv3_icon_frame(d) : (rk<d.max ? rk : rk-1),0,sprite_get_number(chip_icon)-1)); // the look of the rank this click would give, round like the medallions
+        if(ci>=0){draw_set_color(mv3_col("gold"));draw_circle(bx+14,by+13,12,false);draw_sprite_ext(ci,0,bx+14,by+13,20/sprite_get_width(ci),20/sprite_get_width(ci),0,c_white,1);}}
     mv3_text(bx+(sprite_exists(chip_icon) ? 30 : 10),by+6,title,mv3_col("ivory"),.95);
     if(rank_txt!="")mv3_text(bx+bw-10,by+7,rank_txt,mv3_col("gold_light"),sc,fa_right);
     var yy=by+30,mx=ui_mx(),my=ui_my(),detail="",detail_y=0;
@@ -356,8 +359,8 @@ function tv3_chip_draw(_L) {
     // details of the row under the mouse while the window is held (Doppelschnitt, Durchstoss, values ...)
     if(detail!=""){var dt=talent_attr_detail(detail,d),right=bx+bw+8+300<display_get_gui_width();tv3_panel_draw(right ? bx+bw+8 : bx-8,detail_y,dt.title,dt.lines,!right);}
     // live preview of the auto hits of a large node
-    // the element ring reaches 46 + 18 map pixels from the orb (tv3_radial_pos, outline of an owned element)
-    if(n.big){var keep=ring ? 66*S.z : n.r+12,pr=tv3_preview_rect(_L,n,S.box,keep);S.pv_rect=pr;S.pv_keep={x:n.x-keep,y:n.y-keep,w:2*keep,h:2*keep};tv3_preview_draw(pr.x,pr.y,pr.w,pr.h,n,(ring && el>=0 && el_seen) ? el : talent_big_active(n.id));}
+    // the element ring reaches 54 + 18 map pixels from the orb (tv3_radial_pos, outline of an owned element)
+    if(n.big){var keep=ring ? 74*S.z : n.r+16,pr=tv3_preview_rect(_L,n,S.box,keep);S.pv_rect=pr;S.pv_keep={x:n.x-keep,y:n.y-keep,w:2*keep,h:2*keep};tv3_preview_draw(pr.x,pr.y,pr.w,pr.h,n,(ring && el>=0 && el_seen) ? el : talent_big_active(n.id));}
     else if(is_struct(S.pv))S.pv=undefined;
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_alpha(1);draw_set_color(c_white);
 }

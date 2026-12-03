@@ -36,7 +36,10 @@ SUITES = {
     'perf': ('tests/perf_harness.gml', 'pf', 'PERF', 'FirstGamePerf', 900),
     # forest world progression (scripts/world_progression): open phase, closing forest, thorns, temple court, final boss
     'world': ('tests/world_harness.gml', 'wp', 'WORLD', 'FirstGameWorld', 900),
+    # capture tool, not a test (03.12.2026): the talent tab of all classes in four states; pictures stay in the work folder
+    'uishot': ('tests/ui_shot_harness.gml', 'us', 'UISHOT', 'FirstGameUiShot', 600),
 }
+CAPTURE_TOOLS = {'uishot'}   # no report file, and the pictures are kept (python tests/tools/clean_test_artifacts.py removes them)
 # Extra (regex, replacement) pairs applied to every GML file of the copy; used by record_scene.py for a fixed frame time.
 EXTRA_REPLACEMENTS: list[tuple[str, str]] = []
 # Suites whose checks compare boss and hazard timing with a bot that steps 1/60 s run on a fixed 60 Hz frame time, so
@@ -94,7 +97,8 @@ def build_copy(suite, work, project, name):
     print(f'Building isolated {suite} copy...', flush=True)
     with gamemaker_machine_operation(f'{suite}-harness-build', project):
         with (work / 'build.log').open('w', encoding='utf-8') as log:
-            subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, cwd=project, timeout=900)
+            # FG_IGOR_TIMEOUT: longer limit while simulations load the machine (texture packing took > 15 min beside 10 bots)
+            subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, cwd=project, timeout=int(os.environ.get('FG_IGOR_TIMEOUT', '900')))
     exe = work / 'build' / f'{name}.exe'
     blog = (work / 'build.log').read_text(encoding='utf-8', errors='replace')
     if 'Final Compile finished.' not in blog or not exe.is_file():
@@ -160,7 +164,8 @@ def main():
     result['passed'], note = exit_verdict(code, bool(result.get('passed')), exc)
     if note:
         result['exit_note'] = note
-    write(ROOT / f'tests/reports/{suite}-harness-result.json', json.dumps(result, indent=2) + '\n')
+    if suite not in CAPTURE_TOOLS:
+        write(ROOT / f'tests/reports/{suite}-harness-result.json', json.dumps(result, indent=2) + '\n')
     cleanup(work)
     print(json.dumps({k: result.get(k) for k in ('passed', 'checks', 'failures', 'exceptions', 'metrics', 'captures', 'logs')}, indent=2), flush=True)
     if not result['passed']:

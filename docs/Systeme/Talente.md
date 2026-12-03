@@ -1,6 +1,6 @@
 ---
 tags: [system, talente]
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 # Talente
 
@@ -40,7 +40,7 @@ Datengetriebene Talentbäume mit drei Knotengrößen (seit 30.11., Baum für dre
 - **Mittlere Knoten (eine Mechanik):** `g_last` Überlebenswille (ein tödlicher Treffer je Lauf lässt 1 Leben, danach kurz kein Schaden; `last_stand`, `guard_time` in `player_receive_damage`), `g_rush` Windschritt (+25 % Tempo für 2 s nach einer Rolle; `rush_time` in `scripts/gameplay_polish`), `g_surge` Kraftfluss (+20 % Zauberschaden ab 80 % Leben; `flow_pct`), `g_exec` Hinrichtung (+25 % Schaden gegen normale Gegner unter 30 % Leben; `execute_pct`). Die Schadenshaken stehen in `apply_attack_damage` (`scripts/spell`), dort auch `spell_pct` (Zauberschaden der kleinen Knoten).
 - **Seit 02.12.2026 (Nutzerauftrag):** `*_form2` ist „Ladung“ (`fx:{combo_charge:1}`, keine eigenen Hits) und `*_form3` „Kombo 7-9 und Makellos“ (`fx:{weapon_nine:1}`, Hits 7–9); beide nehmen ein Element an (Kosten 500 Partikel), Rang 2 gibt der Entladung +50 %. `weapon_hits_unlocked` liefert 9, `weapon_seq_advance` schleift 7-8-9, `talent_big_for_hit` sucht den Knoten über seine Hit-Liste. Ladungen, Makellos und Entladungen: `scripts/combo_charges` (`combo_on_finish` aus `spell_event_combo`, `combo_on_hit` aus `player_receive_damage` vor den Schilden, `combo_discharge` je Klasse und Element, Feldarten „cx_*“, `combo_hud_draw` an der Auto-Hit-Leiste, `combo_glow_draw`, `combo_thunder_hit` für die Donnerkette). Die Nahkampfklassen melden den Kombo-Abschluss jetzt auch (`master_sword_step`; vorher nur die Fernkampfklassen).
 - ~~**Große Knoten:** `*_core` und `*_flow` wie bisher; neu `*_form2` „Stufe III“ (+10 % Auto-Hit-Schaden, Hits 1–3) und `*_form3` „Stufe IV“ (+12 %, Hits 4–6) als allgemeine Platzhalter, bis der Nutzer die endgültigen Stufen entwirft. Ihr Wert `hit_pct` geht in `weapon_damage_mult`; ein Element nehmen sie nicht an (`talent_big_block_reason`).
-- **Oberfläche (`scripts/talent_v3`):** Radien 18 / 12 / 8 (groß, mittel, klein), mittlere Knoten mit eigenem Ring; das Raster wird je Klasse einmal berechnet (`global.tv3_layout`).
+- **Oberfläche (`scripts/talent_v3`):** Radien seit 03.12. 20 / 13 / 6 (groß, mittel, klein; vorher 18 / 12 / 8 bzw. 19 / 12 / 7), Elementring 54 px vom Knoten, mittlere Knoten mit eigenem Ring; das Raster wird je Klasse einmal berechnet (`global.tv3_layout`).
 
 ## Bedienung und Vorschau (seit 29.11., sechster Auftrag)
 - `talent_refund_block_reason`, `talent_refund` (`scripts/talents`): ein Rang zurück, Punkt erstattet; verweigert, solange ein erlernter Knoten ihn braucht.
@@ -53,7 +53,7 @@ Datengetriebene Talentbäume mit drei Knotengrößen (seit 30.11., Baum für dre
 ## Seit 01.12.2026: Talentfenster, Sternenkarte, Editor, Testhilfen
 - **Werte-Spalte** links (`talent_stats_draw`, einklappbar über `talent_stats_toggle_rect`, Zustand `global.talent_stats_open`): im Lauf `mv3_player_stats`, darunter `talent_stat_totals` (Bezeichnungen in `talent_stat_labels`).
 - **Shift hält das Fenster** eines Knotens (`S.pin` in `talent_map_step`); Zeilen tragen Schlüssel (`hit:k`, `fx:<Wert>`) und öffnen `tv3_panel_draw` mit `talent_attr_detail` / `talent_hit_detail`.
-- **Sternenkarte** (`scripts/talent_tree_v4`): `tt4_layout` (strahlenförmig, Nachbarn werden auseinandergeschoben, übernommene Editor-Layouts aus `talent_layout_live`), `tt4_field_draw`, `tt4_hub_draw`, `tt4_link_draw`, `tt4_node_draw`; `tv3_nodes` nutzt `tt4_layout`. Visuelle Größe `size` (klein, mittel, groß) getrennt von der Bedeutung `big` / `mid`.
+- **Sternenkarte** (`scripts/talent_tree_v4`): `tt4_layout` (seit 03.12. Sternbild-Baum: Sektor je Bereich nach Gewicht der Äste, `tt4_centre_order`, `tt4_branch_angles`, `tt4_branch_dist`, Abstand nach `tt4_clear`, jeder Ast bis an den Feldrand gestreckt; übernommene Editor-Layouts aus `talent_layout_live`), `tt4_round_icon` (rundes Bild eines Icons, auch grau, einmal erzeugt und als Sprite gehalten; `talent_map_draw` erzeugt sie vor der eigenen Surface), `tt4_spike`, `tt4_field_draw`, `tt4_hub_draw`, `tt4_link_draw`, `tt4_node_draw`; `tv3_nodes` nutzt `tt4_layout`. Visuelle Größe `size` (klein, mittel, groß) getrennt von der Bedeutung `big` / `mid`.
 - **Talentbaum-Editor** (`tte_*` in `scripts/talent_tree_v4`, Titelmenü „Talentbaum-Entwurf“): `tte_template` (alle Knoten klein an der Stelle der Vorlage), `tte_guides` (Hilfslinien aus den Voraussetzungen), `tte_link_toggle`, `tte_set_size`, `tte_panel_items` (Klassen, drei Leisten, Suche, Filter `tte_filters`), `tte_save` / `tte_load` (`talent_layout_drafts.json` im Speicherordner, getrennt vom Spiel), `tte_handover_data` / `tte_handover_text` (Zwischenablage und `talent_layout_handover.txt`). Klickton `ui_place`.
 - **Testhilfen:** `talent_test_preset` (Punkte von Akt 1–3 aus `talent_act_points` oder alle, `talent_tree_total`), `talent_test_points` (Testpunkte im Lauf über `dev_cheat_points`, im Titel über `savegame_bonus`); `talent_bot_invest` erlaubt bis zu 400 Schritte.
 - **ID-Korrektur:** Der zweite Knoten „Schwachstelle“ des Waldläufers heißt `r_weak` (vorher doppelt `r_crit`, nie lernbar).

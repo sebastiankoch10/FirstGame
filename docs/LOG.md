@@ -4,6 +4,11 @@ updated: 2026-12-03
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-03 · Claude · Talentbaum neu gestaltet (Nutzerauftrag, nur Aussehen)
+- `talent_tree_v4`: Sternbild-Baum statt Raster (Sektor je Bereich nach Gewicht der Äste, Äste bis an den Feldrand gestreckt, Abstand nach Knotengröße), runde Medaillons mit zugeschnittenem Bild (`tt4_round_icon`), Zierring mit Spitzen an großen Knoten. `talent_v3`: Rangrauten, Ring der Elemente, Infokarte mit rundem Bild. `talents`: Werte-Zeile Auto-Hits „9 / 9“ (zeigte „9 / 6“).
+- Aufnahmewerkzeug `run_native_harness.py uishot` (`tests/ui_shot_harness.gml`): Talentreiter aller Klassen in vier Zuständen; `FG_IGOR_TIMEOUT` für Builds unter Last.
+- Codex-Auftrag Effekte: Abschnitt „Nachlieferung“ (`FirstGame_ArtPack/vfx/AUFTRAG_CODEX_ATTACKEN_2026-12.md`). Doku: [[Progression & Builds]], [[Talente]], [[Tests & QA]], [[DECISIONS]].
+
 ### 2026-12-03 · Claude · Bot weicht Warnkreisen aus, Nachtmessung gestartet (K33, Option A)
 - Bot (`QA/tools/native_mc_harness.gml`, `qa_bot_step`): verlässt runde Warnkreise und hält die Richtung bis draußen. Kontrolle `k33b1-fern`/`k33b2-fern`: Blitz des Waldwächters je Kampfminute 7,5 → 4,4, Fee −60 %, Horde doppelt so oft; Fernkämpfer sterben weiter um Minute 5.
 - Nachtmessung `k33n1` (vier Klassen × zwei Spielstände, Level 1–3, bis zu 10 Versuche) seit 15:38; Bericht `QA/data/balance-2026-12-03/k33n1-nacht.md`.

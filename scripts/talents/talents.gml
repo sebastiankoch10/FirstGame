@@ -542,7 +542,7 @@ function talent_stat_value_text(_kind,_v) {
         case 1:return "+"+string(round(_v*100))+"%";
         case 2:return "-"+string_format(_v,0,2)+" s";
         case 3:return "Ja";
-        case 4:return string(weapon_hits_unlocked())+" / 6";
+        case 4:return string(weapon_hits_unlocked())+" / "+(spell_legacy() ? "6" : "9"); // hits 7-9 since 02.12.2026 (the row read "9 / 6")
     }
     return "+"+(_v==round(_v) ? string(_v) : string_format(_v,0,1));
 }

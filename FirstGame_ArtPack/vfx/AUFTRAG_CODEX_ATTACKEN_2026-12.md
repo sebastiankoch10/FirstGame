@@ -38,3 +38,29 @@ Der Morgenstern ist eine Kugel mit Glanzlicht und Stacheln. Orbs haben Kern, Hof
 - was fehlt oder unsicher ist.
 
 Kurzer Bericht an den Nutzer am Ende.
+
+## 4. Nachlieferung (03.12.2026, nach dem Einbau durch Claude)
+Die Lieferung vom 03.12. ist eingebaut (Held, Arkanistin mit Fuchs, Hit-Posen, Effekte mit Element-Zeilen). Folgende Bögen ließen sich nicht verwenden oder fehlen. **Sofort ausführen**, ohne Rückfrage; Regeln wie oben (nur Bilder, transparenter Hintergrund, kein Code, kein Push).
+
+**Für alle Bögen gilt zusätzlich**, weil die Lieferung hier abwich:
+- echtes Raster: jede Pose in ihrer Zelle, Zellen gleich groß, kein Bild über die Zellgrenze;
+- ein Maßstab im ganzen Bogen (Zeilen nicht unterschiedlich groß);
+- Zeilen in der vorgegebenen Richtungsfolge (unten, unten-links, links, oben-links, oben, oben-rechts, rechts, unten-rechts) und so beschriftet, wie sie gezeichnet sind;
+- Hintergrund wirklich transparent (kein Weiß, kein Schachbrettmuster, kein Schleier);
+- die gewählte Figur (Held Entwurf 1, Arkanistin mit Fuchs Entwurf 3), Waldläufer und Samurai im Spielaussehen.
+
+| Bogen | Problem der Lieferung | Ablage |
+|---|---|---|
+| Effekt Arkanistin Hit 9 (Kometenfall) | weißer Hintergrund | `vfx/attacken_2026-12/arkanistin/hit9.png` |
+| Effekt Waldläufer Hit 4 (Pfeilhagel) | weißer Hintergrund | `vfx/attacken_2026-12/waldlaeufer/hit4.png` |
+| Waldläufer-Entladung | Landschaftsbild statt Effektbogen | `vfx/attacken_2026-12/waldlaeufer/entladung.png` |
+| Samurai-Makellos | Figur und Schleier im Effekt | `vfx/attacken_2026-12/samurai/makellos.png` |
+| Posen Arkanistin Hit 5 und 9 | zeigen Entwurf 2 statt Entwurf 3 | `characters/hits_2026-12/arkanistin/hit5.png`, `hit9.png` |
+| Arkanistin Drehen | 4 × 6 statt 8 Zeilen × 2 Posen | `characters/held_fuchs_2026-12/arkanistin/drehen.png` |
+| Arkanistin Landen | 5 × 4 statt 8 Zeilen × 2 Posen | `characters/held_fuchs_2026-12/arkanistin/landen.png` |
+| Fuchs je Hit | fehlen (im Spiel Sprung und Schweifgeste als Ersatz) | `characters/held_fuchs_2026-12/fuchs/hit1.png` bis `hit9.png` |
+| Waldläufer und Samurai Hits 1–6 | nur Übersichten, mit Kapuze bzw. rotem Gewand statt Spielaussehen | `characters/hits_2026-12/<klasse>/hit1.png` bis `hit6.png` |
+| Entladung und Makellos aller Klassen als Posen | Übersichten zeigen andere Figuren | `characters/hits_2026-12/<klasse>/entladung.png`, `makellos.png` |
+| Begleiter und Klone der Makellos-Formen | fehlen als eigene Figuren | `vfx/attacken_2026-12/begleiter/<name>/laufen.png`, `angriff.png` |
+
+Die Liste steht auch in `docs/Bugs & Ideen.md` („Codex-Bögen, Lücken nach dem Einbau“). Am Ende die Readmes der Ordner ergänzen und kurz an den Nutzer berichten.
