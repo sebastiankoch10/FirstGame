@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, vfx, audio, faehigkeiten, progression]
-updated: 2026-12-01
+updated: 2026-12-03
 status: verbindlich (Fachgebiet Fähigkeiten-Inszenierung, Effekte, visuelle Progression, Ton)
 ---
 # Fähigkeiten, VFX & Audio
@@ -148,6 +148,10 @@ Jeder Baustein für sich ist unscheinbar. Erst zusammen und zur selben Zeit wirk
 - Trefferflächen bleiben von der Effektgrafik unabhängig.
 
 ### Alle Attacken in Tiefe (Nutzerauftrag 02.12.2026)
+- **Vorbild heißt Technik (Nutzer 03.12.2026):** Nennt der Nutzer einen Effekt als Vorbild („wie der Drachenatem“), meint er dessen Technik und Bewegung (Pixel, die sich bewegen und einen Schweif ziehen; Tiefe durch Bewegung), nicht sein Aussehen. Eigene Effekte nutzen keine Bausteine der Bosse.
+- **Technik-Glossar (Nutzer 03.12.2026):** Im Pausemenü ein Glossar der Gegner, Bosse und Attacken, die man schon gesehen hat (sonst „?“), mit kurzer Beschreibung; daneben ein Dev-Fenster, das die Techniken einer Attacke einzeln nennt. Dazu ein Nachschlagewerk mit Bildern in `docs/`, damit Effekte mit festen Namen beschrieben werden können.
+- **Waffen-Hits (Nutzer 03.12.2026):** Klassen mit Waffe (nicht die Arkanistin) zeigen ihre Hits neutral wie Stahl (weiß bis grau). Ein Element färbt die Hits seines großen Knotens: Hits 1–3 nach „Hit 2–3“, 4–6 nach „Hit 4–6“, 7–9 nach „Hit 7–9“, die Entladung nach „Ladung“. Die Samurai zeigt nur die neuen Bögen von Codex, keinen alten Schlagbogen darunter.
+- **Frostnova (Nutzer 03.12.2026):** sieht wie eine Gefahrenwarnung aus und wird neu gestaltet (Entwurf Codex); eigene Bodeneffekte nutzen nie die Formsprache gegnerischer Warnungen ([[Kampf & Begegnungen]] 8).
 - Nutzer nach dem zweiten Spieltest: „So wie es da jetzt 3D ist, so möchte ich alles im Spiel haben von den Attacken.“ Gilt für alle Attacken: Bosse, Gegner, eigene Zauber und Entladungen.
 - Vorbild sind die Drachenattacken vom 02.12. (`scripts/hazard_depth`: Feuertornado, Erdwelle, fliegender Flammenatem): Körper mit Höhe statt flacher Flächen, Schatten am Boden, getrennte Lagen fern, Kern und nah (29.11.); die Figur steht je nach Lage vor oder hinter dem Effekt.
 - Neue Fähigkeiten und Entladungen entstehen gleich so; vorhandene Zauber und Gegnerangriffe werden umgestellt ([[Roadmap & Vertical Slice]] K35). Lesbarkeit geht vor (G5): Eigene Effekte verdecken keine Bossgefahr.

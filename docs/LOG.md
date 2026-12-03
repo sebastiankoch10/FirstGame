@@ -4,6 +4,10 @@ updated: 2026-12-03
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-03 · Claude · Spieltest abends: Absturz im Talentbaum, Entscheidungen K40–K45
+- `talent_v3`: Vorschau und Elementkarte großer Knoten ohne eigene Hits („Ladung“) stürzten ab (Teilen durch null); jetzt keine Hit-Vorschau, Karte „Wirkt auf die Entladung“. feature 1155 PASS.
+- Entscheidungen des Nutzers per Auswahl in [[DECISIONS]], [[Progression & Builds]], [[Kampf & Begegnungen]], [[Fähigkeiten, VFX & Audio]]; neue Roadmap-Punkte K40–K45. Tempomessung Kontostufe 7/25 gestoppt (das Stufentempo ändert sich).
+
 ### 2026-12-03 · Claude · Bot-Messungen eingeschränkt (Nutzer)
 - Nachtmessung nicht wiederholt (`k33n1` brach beim Neustart des PCs ab); nur Tempo bei Kontostufe 7 und 25 (`k33a7`, `k33a25`). Lange Spielstand-Messungen erst nach K34 und neuen Leveln.
 - Doku: `QA/data/balance-2026-12-03/README.md` (Teilstand `k33n1`), [[DECISIONS]], [[Roadmap & Vertical Slice]] (K33), [[HANDOFF]].

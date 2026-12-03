@@ -302,7 +302,7 @@ function tv3_chip_draw(_L) {
         if(!el_seen)array_push(lines,"Dieses Element ist noch nicht gefunden.");
         else {
             array_push(lines,weapon_element_def(el).desc);
-            array_push(lines,"Wirkt auf die Auto-Hits "+string(d.hits[0])+" bis "+string(d.hits[array_length(d.hits)-1])+".");
+            array_push(lines,array_length(d.hits)>0 ? "Wirkt auf die Auto-Hits "+string(d.hits[0])+" bis "+string(d.hits[array_length(d.hits)-1])+"." : "Wirkt auf die Entladung."); // the charge node has no hits of its own
             if(talent_big_owned(n.id,el)){cost=talent_big_active(n.id)==el ? "Aktiv - Klick schaltet aus" : "Erlernt - Klick aktiviert";cost_col=mv3_col("green");}
             else {var have=floor(element_stock(el));cost=string(d.cost)+" "+element_name(el)+"-Partikel  (du hast "+string(have)+")"+(S.confirm==el ? "  -  nochmal klicken" : "");cost_col=have>=d.cost ? make_color_rgb(226,232,246) : make_color_rgb(255,120,110);cost_el=el;}
         }
@@ -360,7 +360,7 @@ function tv3_chip_draw(_L) {
     if(detail!=""){var dt=talent_attr_detail(detail,d),right=bx+bw+8+300<display_get_gui_width();tv3_panel_draw(right ? bx+bw+8 : bx-8,detail_y,dt.title,dt.lines,!right);}
     // live preview of the auto hits of a large node
     // the element ring reaches 54 + 18 map pixels from the orb (tv3_radial_pos, outline of an owned element)
-    if(n.big){var keep=ring ? 74*S.z : n.r+16,pr=tv3_preview_rect(_L,n,S.box,keep);S.pv_rect=pr;S.pv_keep={x:n.x-keep,y:n.y-keep,w:2*keep,h:2*keep};tv3_preview_draw(pr.x,pr.y,pr.w,pr.h,n,(ring && el>=0 && el_seen) ? el : talent_big_active(n.id));}
+    if(n.big && array_length(n.d.hits)>0){var keep=ring ? 74*S.z : n.r+16,pr=tv3_preview_rect(_L,n,S.box,keep);S.pv_rect=pr;S.pv_keep={x:n.x-keep,y:n.y-keep,w:2*keep,h:2*keep};tv3_preview_draw(pr.x,pr.y,pr.w,pr.h,n,(ring && el>=0 && el_seen) ? el : talent_big_active(n.id));}
     else if(is_struct(S.pv))S.pv=undefined;
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_alpha(1);draw_set_color(c_white);
 }

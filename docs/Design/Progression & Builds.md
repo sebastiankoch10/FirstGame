@@ -17,7 +17,8 @@ Rang 2 unter [[Leitbild]]. Technik: [[Talente]], [[Ausrüstung]], [[Zauber & Pas
 - **Fähigkeiten (seit 28.11. umgesetzt; Soll seit 02.12.: 12 + 12 im Angebot, je 4 Plätze, Wahlränge auf Rang 3, 6 und 9, Abschnitt „Fähigkeiten, Wahlränge und Kombo-Ladungen“):** 6 aktive und 6 passive im Angebot, Stufe 1–9, je 3 Plätze; aktive lösen automatisch aus (Nutzerentscheidung 28.11. nach dem ersten Spieltest, „per Taste“ vom selben Tag ist zurückgenommen), siehe Abschnitt „Elementarsystem, Talentknoten und Fähigkeiten“. Die früheren 18 + 18 mit je 6 automatischen Plätzen sind abgeschaltet. Der Spieler kann einen gewünschten Build gezielt verfolgen, ohne dass jeder Run gleich verläuft (Auftrag 22.11.).
   - **Vorgesehen, aber noch nicht umgesetzt:** Rerolls und weitere Auswahlmechaniken.
 - **Level-ups sind Ereignisse:**
-  - **Die ersten sechs kommen schnell** (Nutzerauftrag 01.12.2026 nach dem ersten eigenen Spielen: „der Anfang ist langweilig“, Vorbild Vampire Survivors): zusammen 111 statt 275 Partikel, je zwei neue Fähigkeiten und ein Upgrade im Angebot. Danach geht die Kurve über sechs Stufen in die gewohnte über. Bots: Stufe 9–12 bei Minute 2 (vorher kam die sechste Stufe um Minute 4–5). Erste Werte (`progression_config`).
+  - **Ersetzt am 03.12. (Nutzer, Spieltest: in Minute 3 schon 16 Fähigkeitsränge): Nur die erste Minute ist schnell**, danach normale Kosten; Ziel etwa 6–8 Ränge in Minute 3, etwa 20 in Minute 10, alles auf 9 um Minute 25–30. Bisher:
+  - ~~**Die ersten sechs kommen schnell**~~ (Nutzerauftrag 01.12.2026 nach dem ersten eigenen Spielen: „der Anfang ist langweilig“, Vorbild Vampire Survivors): zusammen 111 statt 275 Partikel, je zwei neue Fähigkeiten und ein Upgrade im Angebot. Danach geht die Kurve über sechs Stufen in die gewohnte über. Bots: Stufe 9–12 bei Minute 2 (vorher kam die sechste Stufe um Minute 4–5). Erste Werte (`progression_config`).
   - Eine neue Fähigkeit soll man einige Sekunden erleben, bevor die nächste Wahl kommt (Ist: mindestens 6 s Abstand).
   - Danach dauern Level-ups zunehmend länger.
   - Keine automatische Heilung beim Level-up.
@@ -338,7 +339,8 @@ Wind, Erde, Licht und Dunkelheit folgen, sobald diese Elemente Versionen bekomme
   | Blitz + Dunkelheit | Leerenblitz | Der Blitz zieht die Gegner um das Ziel zusammen |
 
   Licht + Dunkelheit (Finsternis: Kreis, in dem Gegner geschwächt und du geschützt bist) und die übrigen Paare ohne Feuer, Eis oder Blitz folgen, wenn die großen Knoten weitere Elemente bekommen. Bosse: Reaktionen schaden ihnen, Kontrolle (Betäuben, Zusammenziehen, Festhalten) wirkt auf sie nicht.
-- **Fusion auf Rang 9 (Vorbild HoloCure):** Stehen zwei Zauber verschiedener Elemente auf Rang 9, kann im Level-up eine Fusionskarte kommen. Die Fusion vereint beide in einem Platz (der zweite wird frei), wirkt wie beide zusammen und löst ihre Paar-Reaktion selbst aus, ohne Waffe. Gilt für aktive Zauber.
+- **Fusion auf Rang 9 (Vorbild HoloCure):** Stehen zwei Zauber verschiedener Elemente auf Rang 9, kann im Level-up eine Fusionskarte kommen. Die Fusion vereint beide in einem Platz (der zweite wird frei), wirkt wie beide zusammen und löst ihre Paar-Reaktion selbst aus, ohne Waffe. Gilt für aktive Zauber. **Seit 03.12. (Nutzer):** Das Icon setzt sich aus beiden Zauber-Icons zusammen (links und rechts, goldener Strich in der Mitte, Elementzeichen); die Karte nennt Herkunft („aus Kettenblitz + Feuerball“), beide Elemente und die Reaktion, Einzelheiten erscheinen beim Überfahren mit der Maus.
+- **Gabe (bis 03.12. „Duo-Karte“; Nutzer 03.12.: zu stark und „zu viel“): höchstens eine je Lauf, selten angeboten, schwächere Werte.** Bisheriger Entwurf:
 - **Duo-Karten (Vorbild Hades):** Hast du einen Zauber mit Element A und eine Waffen-Affinität B, kann im Level-up eine Duo-Karte zu dieser Reaktion kommen. Sie verstärkt genau diese Reaktion (größer, stärker, eine Zusatzwirkung) und belegt keinen Platz.
 - **Lesbarkeit (Nutzer: „ob es irgendwann zu viel wird“):** Plätze bleiben 4 + 4; Zustände an der Silhouette, Reaktionsname über dem Gegner, Übersicht im Pausemenü. Danach gründlicher Durchgang über die ganze Oberfläche (Nutzer: „die ganze UI mit allen Sachen nochmal anpassen … auf hohem Niveau“), sobald alle neuen Systeme stehen.
 
@@ -457,6 +459,7 @@ Maßgeblich ist `talent_definitions()` in `scripts/talents/talents.gml` (Stand 2
   - ~~Hauptboss 2 Gegenstände, einer mindestens selten; Miniboss 1, mindestens magisch; normale Gegner 0,3 %~~ (bis 30.11.).
 - **Aufnahme:**
   - Man läuft darüber (34 px). Ein leerer Slot wird angelegt. Ist der Fund **klar besser** als das Angelegte (höhere Seltenheit oder mindestens 20 % höhere Wertsumme), wird er direkt angelegt und das alte Teil kommt in den Rucksack. Ein gewöhnliches altes Teil wird bei vollem Rucksack verworfen. Alles andere geht in den Rucksack (8 Plätze). Ist der voll, bleibt der Gegenstand liegen und es erscheint ein Hinweis.
+  - **Rucksack 99 Plätze** (Nutzer 03.12., vorher 18), als Raster mit Scrollen.
   - **Inventarbedienung (Soll, Auftrag 26.11., umgesetzt in `scripts/equipment_ui`):**
     - **Ziehen und Ablegen mit Linksklick:**
       - Inventar ↔ Ausrüstungsplatz und Tausch angelegter Gegenstände; der alte Gegenstand nimmt den frei gewordenen Rucksackplatz ein.

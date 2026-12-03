@@ -5,6 +5,16 @@ updated: 2026-12-03
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
 ## Antworten des Nutzers (03.12.2026)
+- **2026-12-03 abends · Spieltest, Antworten per Auswahl (Nutzer; Vorschläge des Agenten):**
+  - Stufentempo: nur die erste Minute ist schnell, danach normale Kosten (Ziel etwa 6–8 Fähigkeitsränge in Minute 3, etwa 20 in Minute 10, alles auf 9 um Minute 25–30). Ersetzt „die ersten sechs Stufen kommen schnell“ vom 01.12.
+  - Gegnerleben: Fußvolk braucht schon am Anfang 2–3 Auto-Hits, die 30 % Leben bis Minute 5 (01.12.) entfallen, Gegner etwa 10 % schneller. Ersetzt „Fußvolk darf mit einem Treffer sterben“.
+  - Gegnermenge: feste Grundmenge im Bild (kein Warten auf Nachschub), doppelt so viele in den ersten 10 Minuten, mehr Nachschub bei schnellem Töten; Obergrenze nach Leistung (300 Gegner ≈ 22 ms je Bild).
+  - Duo-Karte heißt „Gabe“: höchstens eine je Lauf, selten, schwächer.
+  - Farbkonzept eigen gegen feindlich: drei Fassungen als Bild, der Nutzer wählt; bis dahin gilt die alte Regel weiter.
+  - Glossar im Pausemenü (gesehene Gegner, Bosse, Attacken; „?“ für ungesehene) mit Dev-Fenster der Techniken und einem Nachschlagewerk mit Bildern in `docs/`.
+  - Seltene Gegner mit Eigenschaften, stärkere Eliten, erkennbare Angriffe je Gegnerart: Mechanik jetzt (Agent, Platzhalter-Zeichen), Aussehen und Frostnova von Codex.
+  - Ohne Auswahl, ausdrücklich: Samurai zeigt nur die neuen Bögen; Waffen-Hits neutral wie Stahl, Elementfarbe je großem Knoten; Rucksack 99 Plätze; Fusion mit zusammengesetztem Icon und ausführlicher Karte.
+  - Nennt der Nutzer einen vorhandenen Effekt als Vorbild („wie der Drachenatem“), meint er die Technik und Bewegung, nicht das Aussehen; eigene Effekte nutzen keine Bausteine der Bosse.
 - **2026-12-03 · Keine langen Bot-Messungen, solange Inhalte entstehen (Nutzer, Empfehlung des Agenten):** Die Nachtmessung (Spielstände über Level 1–3) wird nicht wiederholt; sie misst vor K34, Minibossen und neuen Leveln vor allem das Können des Bots. Bleibt: Tempo bei Kontostufe 7 und 25 (unverwundbar), grobe Ausreißer korrigieren, Feinabstimmung erst nach festem Inhalt; der Spieltest des Nutzers geht vor. Weitere Bot-Runden erst nach K34 und neuen Leveln.
 - **2026-12-03 · Talentbaum neu gestaltet (Nutzer: „freie Hand … nicht funktionelle Sachen verändern, aber das Design“; Umsetzung Agent):** Bilder der mittleren und großen Knoten kreisrund zugeschnitten (Medaillon statt Quadrat im Kreis); Anordnung als Sternbild-Baum mit einem Sektor je Bereich und eigenem Winkelbereich je Ast statt schmaler Keile mit nachträglichem Auseinanderschieben, das die großen Knoten am Kompass übereinanderlegte. Talente, Kosten, Voraussetzungen und Bedienung unverändert ([[Progression & Builds]]).
 - **2026-12-03 · Balancing der Spielerseite freigegeben (Nutzer):** Nach Bot-Messungen darf der Agent auch Werte von Fähigkeiten, Auto-Hits und Entladungen anpassen, „wenn etwas deutlich zu schwach oder zu stark ist“; dazu Statistiken je Zauber (Schaden, Heilung), Fortschritt der Bots über viele Versuche mit Talenten und Ausrüstung, Stärke von Zauberkombinationen und Auto-Hits. Ergänzt die Freigabe der Gegnerseite vom 02.12. (K33).

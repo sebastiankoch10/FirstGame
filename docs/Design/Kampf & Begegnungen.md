@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, kampf, gegner, bosse, lesbarkeit]
-updated: 2026-12-01
+updated: 2026-12-03
 status: verbindlich (Fachgebiet Kampf, Begegnungen, Lesbarkeit)
 ---
 # Kampf & Begegnungen
@@ -204,7 +204,8 @@ Diese Einteilung ist eine Richtlinie, keine starre Regel. Entscheidend sind Abwe
   - Etwa doppelt so viele Gegner gleichzeitig; Ziel etwa 300 bei Minute 30 (bisher Obergrenze 180). Vorher wird die Leistung dafür gebaut: stabile 60 Bilder je Sekunde ([[Technische Architektur]]).
   - **Umgesetzt 02.12. (erste Werte):** 100 Gegner bei Minute 5 und 260 bei Minute 30 (bisher 60 und 150), Obergrenze 300. Nach der Leistungsarbeit trägt das Spiel etwa 250 Gegner bei 60 Bildern; mehr erst nach weiterer Leistungsarbeit ([[Gegner & Spawns]]). Die Wellen am Tempel und die Bosskämpfe behalten ihren Bestand.
   - Schwarmwellen: zusätzlich zu den Ereignissen etwa alle zwei bis drei Minuten eine große Welle aus Fußvolk.
-  - Fußvolk darf mit einem Treffer sterben (Genregefühl). Die Gefahr kommt aus Dichte, Eliten und Flächen; keine Phase des Laufs ist trivial ([[Progression & Builds]], „Schwierigkeit steigt kontinuierlich“).
+  - **Menge seit 03.12. (Nutzer, Spieltest: „man killt den Screen und wartet“):** eine feste Grundmenge im Bild (wird es leer, kommen sofort neue vom Bildrand), doppelt so viele in den ersten 10 Minuten, mehr Nachschub bei schnellem Töten; die Obergrenze richtet sich nach der Leistung.
+  - **Ersetzt am 03.12. (Nutzer):** Fußvolk braucht schon am Anfang 2–3 Auto-Hits (die 30 % Leben bis Minute 5 vom 01.12. entfallen); Flächenzauber räumen Gruppen weiter ab; Gegner etwa 10 % schneller. Bisher: ~~Fußvolk darf mit einem Treffer sterben (Genregefühl).~~ Die Gefahr kommt aus Dichte, Eliten und Flächen; keine Phase des Laufs ist trivial ([[Progression & Builds]], „Schwierigkeit steigt kontinuierlich“).
   - Werte: erste Werte des Agenten nach Bot-Messung; Gegnerzahl, Eliten und Gegnerstärke stellt der Agent ein (Freigabe 02.12.).
 
 ### Die sechs Waldgegner (Nutzerauftrag 29.11.2026)
@@ -213,6 +214,10 @@ Diese Einteilung ist eine Richtlinie, keine starre Regel. Entscheidend sind Abwe
 - **Regeln:** Jeder Angriff ist angekündigt, durch die Ausholpose und bei Flächen durch Lichtpunkte in der Farbe des Gegners, die sich im Trefferkreis sammeln (seit 30.11.; vorher ein dünner Ring mit Countdown). Körperbilder enthalten keine Attackeneffekte; die Effekte sind eigene Bilder.
 
 ### Elitegegner (Nutzerentscheidung 25.11., umgesetzt)
+- **Seltene Gegner, stärkere Eliten, erkennbare Angriffe (Nutzer 03.12.2026, Vorbild Diablo und Path of Exile; Mechanik vom Agenten, Aussehen von Codex):**
+  - Eliten sind ernsthafte Gegner: ein bis zwei zugleich im Bild, ein Vielfaches des Lebens, eigene Leiste mit Namen. Daneben treten die übrigen Gegner zurück.
+  - Seltene Gegner tragen eine Eigenschaft mit festem, wiedererkennbarem Zeichen (Aura und Symbol): etwa explodiert beim Tod mit Ankündigung, zieht heran, Gewitter um sich, Frostspur, beschwört oder schirmt ab, rast bei Verletzung.
+  - Jede Gegnerart bekommt einen erkennbaren Angriff mit sichtbarem Ausholen (springt an, stürmt, schnellt vor). Nicht ständig Geschossen ausweichen müssen; alles bleibt abwechslungsreich.
 - ~~**Auftreten:** Ab Minute 3 wird **jeder 60. neue Gegner** zur Elite (fester Zähler statt Zufall, Simulationen bleiben vergleichbar). Das gilt für alle Level.~~ **Ersetzt am 02.12. (Nutzer: mehr Eliten, die interessanter sind):** Eliten kommen im Takt, etwa alle 40–60 s ab Minute 2 (feste Uhr statt Zufall), und tragen eine Eigenschaft, ab Minute 15 zwei. Gilt für alle Level.
 - **Eigenschaften (02.12., erste Fassung des Agenten):** Schnell (läuft deutlich schneller), Schild (eine sichtbare Hülle fängt das erste Drittel des Lebens ab), Rufer (ruft in Abständen einige Skelette), Frostspur (hinterlässt verlangsamenden Boden), Wächter (nahe Gegner nehmen weniger Schaden; eine Linie zeigt, wen er schützt). Name und Zeichen über der Elite nennen die Eigenschaften. Sprungangriff und Giftfläche bleiben als Fähigkeiten.
 - **Werte (neue, ungetestete Designwerte, `elite_config` in `scripts/survivor_balance`):**
@@ -274,6 +279,7 @@ Rangfolge, was bei Konflikten sichtbar bleiben muss (1 = höchste):
   - Ist: `ObjectController/Draw_73` zeichnet Zauber vor den Bossgefahren. Bossgefahren liegen also schon darüber.
   - Ist seit 27.11.: Aktive Bossgefahren werden nach allen Ankündigungen gezeichnet (`bv2_hazards_draw(2)` nach `telegraph_flush`), Rang 2 liegt also über Rang 3.
 - **Eigene Bodeneffekte** bleiben halbtransparent und unter einer Deckkraft-Obergrenze (Richtwerte in [[Fähigkeiten, VFX & Audio]]). Sie benutzen nie die Formsprache gegnerischer Warnungen.
+- **Offen seit 03.12. (Nutzer):** Eigene und feindliche Effekte sind so nicht klar genug zu unterscheiden (Wirbel des Klingenwirbels gegen die des Drachen); gewünscht sind einheitlichere Bossattacken mit eigener Farbe je Boss und eigenständige Spielereffekte. Der Agent zeigt drei Farbkonzepte als Bild, der Nutzer wählt; bis dahin gilt:
 - **Farben haben Bedeutung.** Elementfarben gelten für Freund und Feind. Unterschieden werden beide durch die Formsprache (~~Umriss plus Rand-Countdown = Gefahr~~ seit 27.11.: Vorzeichen in der Trefferform = Gefahr) und die Intensität, nicht nur durch die Farbe.
 - **Endgame-Effekte** dürfen beeindrucken, aber sichere Flächen bleiben erkennbar.
   - **Vorschlag:** Bei aktiven Bossgefahren werden eigene Effekte automatisch gedämpft (Deckkraft, Partikelzahl).
