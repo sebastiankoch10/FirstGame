@@ -94,6 +94,8 @@ updated: 2026-12-03
 - Glutwind (seit 02.12. abends): Über Bahn und Spur des Durchflugs der Zwillinge (ihr Schachbrett) weht der Glutwind des Feueratems, Feuer waagrecht, Frost senkrecht (`hzd_lane_wind`, [[Telegraphs & Gefahrenflächen]]).
 - Offen (K34): Tiefe und Glutwind der übrigen Attacken von Behemoth und Zwillingen, Minibosse, Länge der Drachenattacken.
 
+- **Seit 03.12. (K33, Bot-Messung):** Lebenskurve der Hauptbosse `boss_v2_scaling` ab Minute 15 steiler ([1,35 1,9 3,6 6,5 10 14,5] je Fünf-Minuten-Stufe statt [… 2,5 3,4 4,5 5,8]); Minibosse der Minute 15 und 25 ×1,5 bzw. ×2,2 Leben (`boss_combat`, nicht im Altmodus); Waldwächter mit weniger Schaden (Schlag 30, Wurf 18, Geschoss 6, Berührung 10). Grund: `QA/data/balance-2026-12-03/README.md`.
+
 ## Abhängigkeiten
 [[Boss-Testmodus]] · [[Spieler & Bewegung]] · [[Licht, Wetter & Effekte]] · [[Ausrüstung]] · [[Talente]]
 

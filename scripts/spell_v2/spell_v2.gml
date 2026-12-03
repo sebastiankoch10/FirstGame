@@ -48,7 +48,7 @@ function spell_v2_values(_sid,_level) {
     var count=d.projectile_count;
     if(_sid==SPELL.FIREBALL || _sid==SPELL.ICEBALL || _sid==SPELL.ARC_BARRAGE)count+=extra;
     if(_sid==SPELL.ARC_BARRAGE)count+=floor((lv-1)/4);
-    var damage=round(d.base_damage*(1+(lv-1)*d.scaling.level)+power_value*d.scaling.power);
+    var damage=round((d.base_damage*(1+(lv-1)*d.scaling.level)+power_value*d.scaling.power)*spell_balance_factor(_sid));
     if(instance_exists(pl) && variable_instance_exists(pl,"split_bonus") && array_contains([101,102,105],_sid))damage+=pl.split_bonus;
     var conductor=instance_exists(pl) ? spell_level(SPELL.CONDUCTOR) : 0;
     // Big step of the pool spells at rank 6 (user order 01.12.2026, before 29.11.: ranks 7-9): the values of `final` in
@@ -64,6 +64,14 @@ function spell_v2_values(_sid,_level) {
 }
 /// Share (0 or 1) of the big step a pool spell has at level _lv: none up to rank 5, all of it from rank 6 on (user order
 /// 01.12.2026; before: a third each at ranks 7, 8, 9).
+/// Damage factor of one ability after the bot measurement of 03.12.2026 (K33, QA/data/balance-2026-12-03): the four
+/// strongest old abilities 30-50 % above the field, Glutspur and Bebenschritt far below it. 1 = catalog value; the
+/// legacy mode keeps the catalog.
+function spell_balance_factor(_sid) {
+    if(spell_legacy())return 1;
+    switch(_sid){case 101:case 113:case 114:case 118:return .8;case 122:return 2.5;case 120:return 2;}
+    return 1;
+}
 function spell_final_share(_d,_lv) {
     // the second change of rank 6 (choice ranks, 02.12.2026) replaces the big step by its own form
     return (!spell_legacy() && is_struct(_d) && variable_struct_exists(_d,"final") && spell_variant_pick(_d.id,6)!="b") ? clamp(_lv-5,0,1) : 0;

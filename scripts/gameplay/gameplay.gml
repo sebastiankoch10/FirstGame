@@ -24,8 +24,8 @@ function weapon_definition(_class) {
 /// 7 on). First values, not played by a person.
 function weapon_balance(_class) {
     switch(_class) {
-        case "Mage":return {damage:46,cooldown:72}; // 56 made her the fastest class from account level 7 on (round 2)
-        case "Ranger":return {damage:8,cooldown:18};
+        case "Mage":return {damage:56,cooldown:72}; // 46 from 01.12. (fastest class from account level 7 on); 56 again since 03.12.2026: the ranged classes could not beat the miniboss of minute 5 (K33)
+        case "Ranger":return {damage:11,cooldown:18}; // 8 until 03.12.2026 (K33, same reason)
         case "Samurai":return {damage:28,cooldown:48};
     }
     return {damage:25,cooldown:44};

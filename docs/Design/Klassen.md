@@ -78,7 +78,7 @@ Abnahme nach [[Qualitätsstandard]]:
 
 ### Arkanistin (`Mage`, Figur `mage`; früher „Zaubermeisterin“)
 - **Neu mit Fuchs (Nutzer 02.12.2026):** eine neue Figur der Arkanistin mit einem Fuchs als ständigem Begleiter, der Teil ihrer Auto-Hits ist (eigene Bögen). Gleicher Auftrag an Codex wie beim Helden. Am 03.12. wählte der Nutzer Entwurf 3; Konzept- und Aktionsbögen liegen in `FirstGame_ArtPack/characters/held_fuchs_2026-12/`. **Seit 03.12. im Spiel** mit dem Fuchs als Begleiter (nur Darstellung, spielt in jedem Hit mit, [[Charaktergrafik]]); künstlerisch nicht abgenommen.
-- **Rolle:** langsame, wuchtige Kombos. Zerbrechlich (Ist: 70 HP, Tempo 2,8, Power 4).
+- **Rolle:** langsame, wuchtige Kombos. Zerbrechlich (Ist: 85 HP seit 03.12., vorher 70; Tempo 2,8, Power 4).
 - **Startwaffe:** Vierer-Kombo, danach wieder von vorn:
   1. Kristallprojektil
   2. aufsteigender Stabbogen
@@ -92,7 +92,7 @@ Abnahme nach [[Qualitätsstandard]]:
   - Robe und Haare schwingen spürbar nach (lange Stoffflächen sind ihr Hauptmerkmal für Sekundärbewegung).
 
 ### Waldläufer (`Ranger`, Figur `ranger`)
-- **Rolle:** schneller Fernkampf, viele kleine Treffer, Gruppenkontrolle. Beweglich (Ist: 82 HP, Tempo 4,2, Power 1).
+- **Rolle:** schneller Fernkampf, viele kleine Treffer, Gruppenkontrolle. Beweglich (Ist: 95 HP seit 03.12., vorher 82; Tempo 4,2, Power 1).
 - **Startwaffe:** fester Zwölf-Schuss-Zyklus:
 
   | Schuss | 1 | 2 | 3 | 4–8 | 9 | 10 | 11 | 12 |

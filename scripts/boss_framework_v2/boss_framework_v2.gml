@@ -18,7 +18,10 @@ function boss_v2_random(_limit) {
     return floor(global.boss_rng/2147483647*max(1,_limit));
 }
 function boss_v2_scaling(_seconds) {
-    var minute=max(5,_seconds/60),tier=clamp(floor(minute/5)-1,0,5),hp=[1.35,1.9,2.5,3.4,4.5,5.8];
+    // hit points by tier of five minutes; since 03.12.2026 (bot measurement K33: from minute 15 on the bosses fell in
+    // 2-67 s, the player grows faster than the old curve) steeper from minute 15 (x1.4 at minute 15 to x2.5 at minute
+    // 30 against the old curve); the legacy mode keeps the old curve
+    var minute=max(5,_seconds/60),tier=clamp(floor(minute/5)-1,0,5),hp=spell_legacy() ? [1.35,1.9,2.5,3.4,4.5,5.8] : [1.35,1.9,3.6,6.5,10,14.5];
     var difficulty=variable_global_exists("boss_test") && global.boss_test.active ? global.boss_test.difficulty_multiplier : 1;
     return {minute:minute,tier:tier,hp:hp[tier]*global.base_monster_hp_multiplier*difficulty,damage:(1+minute*.06)*global.base_monster_damage_multiplier*difficulty,
         speed:1+tier*.07,projectiles:min(3,floor((minute-5)/10)),projectile_speed:1+tier*.08};

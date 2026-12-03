@@ -1,6 +1,6 @@
 ---
 tags: [system, gegner]
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 # Gegner & Spawns
 
@@ -43,6 +43,8 @@ Normale Gegner, Bevölkerungssteuerung und Tod (Elementarpartikel, Ausrüstungs-
 - **Ereignisse:** `horde_event_step` / `horde_event_spawn` etwa alle 90 s (erstes bei 75 s): Ring mit Lücke außerhalb des Bilds, Wand von einer Seite, Pulk Späher; Größe wächst bis Minute 25 (seit 02.12. etwa 1,7-mal so groß). **Schwarmwelle** (seit 02.12.): alle 150 s ein doppelter Ring mit Lücke, 40 → 110 Gegner (`swarm_timer`, Art „swarm“). Werte in `horde_config`, Messwerte in `global.horde_metrics`.
 - **Fußvolk zu Beginn:** `horde_early_apply` setzt Skelette bis Minute 5 auf 30 → 100 % Leben (quadratisch); Eliten und Waldfee, Schlange, Irrwisch bleiben unverändert. `population_spawn_enemy(x, y, role)` kann eine Rolle erzwingen (Späher der Ereignisse).
 - **Fundstücke:** `scripts/run_pickups` (`run_pickup_drop` aus dem Tod in `ObjectMonster` Step, `run_pickup_spawn`, `run_pickup_take`, eigener Zufall je Lauf) und das Objekt `ObjectRunPickup` (Trank und Bombe mit Platzhalter-Grafik `run_pickup_draw`). Magnet ist `ObjectMagnetOrb`, Truhe `ObjectChest`. Werte in `run_pickup_config`.
+
+- **Seit 03.12. (K33):** Waldschlange ab Sekunde 210 (vorher 150), Warnung 0,7 s (0,55), Treffer 0,55 (0,9) des Gegnerschadens; Waldfee ab Sekunde 300 (240), Treffer 0,65 (1); zusammen die Hälfte des Schadens, den die Fernkämpfer früh erlitten (`QA/data/balance-2026-12-03/README.md`).
 
 ## Abhängigkeiten
 [[Level & Welten]] · [[Progression & Level-up]] · [[Ausrüstung]] · [[Bosse]] (Brut, Zwillings-Akteur)

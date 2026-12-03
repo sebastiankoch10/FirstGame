@@ -158,7 +158,7 @@ function population_step(_spawner,_dt) {
     global.population_metrics.refill_ms=(get_timer()-started)/1000;
 }
 
-function progression_config() {static cfg={first:[1,16,24],early_end:14,early_base:36,early_step:10,late_base:146,late_step:2.3,late_curve:0.012,min_gap:6,scale:.45,
+function progression_config() {static cfg={first:[1,16,24],early_end:14,early_base:36,early_step:10,late_base:146,late_step:2.3,late_curve:0.012,min_gap:6,scale:.85,
     early_costs:[3,10,16,22,28,34],bridge:6,bridge_step:9,early_offers:6};return cfg;}
 /// Rule of a level encounter for the horde, or undefined for the normal population. Every level progression answers
 /// here (the forest: dwp_population); further levels and acts add their own rule in the same form:

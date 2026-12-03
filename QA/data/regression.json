@@ -75,6 +75,13 @@
         "formation": "follow"
       }
     ],
+    "performance": {
+      "measurement": "Native get_timer frames with150 AI enemies, heavy rain and boss acid. Short sample; PNG export outside measurement.",
+      "frames": 60.0,
+      "mean_frame_ms": 16.859216666666665,
+      "enemies": 150.0,
+      "max_frame_ms": 21.57
+    },
     "twins_abilities": [
       {
         "damage": 39.19999999999709,
@@ -112,56 +119,6 @@
         "damage": 112.0,
         "ability": 9.0
       }
-    ],
-    "performance": {
-      "measurement": "Native get_timer frames with150 AI enemies, heavy rain and boss acid. Short sample; PNG export outside measurement.",
-      "frames": 60.0,
-      "mean_frame_ms": 16.6671,
-      "enemies": 150.0,
-      "max_frame_ms": 17.027
-    },
-    "behemoth_abilities": [
-      {
-        "damage": 50.39999999999418,
-        "ability": 1.0
-      },
-      {
-        "damage": 22.39999999999418,
-        "ability": 2.0
-      },
-      {
-        "damage": 47.60000000000582,
-        "ability": 3.0
-      },
-      {
-        "damage": 75.60000000000582,
-        "ability": 4.0
-      },
-      {
-        "damage": 95.19999999999709,
-        "ability": 5.0
-      },
-      {
-        "damage": 19.60000000000582,
-        "ability": 6.0
-      },
-      {
-        "damage": 50.39999999999418,
-        "ability": 7.0
-      },
-      {
-        "damage": 78.39999999999418,
-        "ability": 8.0
-      },
-      {
-        "damage": 84.0,
-        "ability": 9.0
-      }
-    ],
-    "sword_combo": [
-      11.0,
-      13.0,
-      19.0
     ],
     "dragon_abilities": [
       {
@@ -218,6 +175,49 @@
         "key": "volley",
         "ability": 9.0
       }
+    ],
+    "behemoth_abilities": [
+      {
+        "damage": 50.39999999999418,
+        "ability": 1.0
+      },
+      {
+        "damage": 22.39999999999418,
+        "ability": 2.0
+      },
+      {
+        "damage": 47.60000000000582,
+        "ability": 3.0
+      },
+      {
+        "damage": 75.60000000000582,
+        "ability": 4.0
+      },
+      {
+        "damage": 95.19999999999709,
+        "ability": 5.0
+      },
+      {
+        "damage": 19.60000000000582,
+        "ability": 6.0
+      },
+      {
+        "damage": 50.39999999999418,
+        "ability": 7.0
+      },
+      {
+        "damage": 78.39999999999418,
+        "ability": 8.0
+      },
+      {
+        "damage": 84.0,
+        "ability": 9.0
+      }
+    ],
+    "sword_combo": [
+      11.0,
+      13.0,
+      19.0
     ],
     "snapshots": [
       {
@@ -362,7 +362,7 @@
   "checks": 841.0,
   "failures": [],
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\regression\\20261203-093233",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\regression\\20261203-142137",
   "screenshots": [
     "qacapture-crowd150-heavy-rain.png",
     "qacapture-hud-full-build-1280.png",

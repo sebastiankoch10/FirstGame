@@ -5,27 +5,26 @@ agent: Claude
 ---
 # Übergabe (wird nach jeder Aufgabe überschrieben, max. ~40 Zeilen)
 
-**Zuletzt dran:** Claude, 03.12.2026 vormittags, Einbau der Codex-Grafiken (Roadmap K38/K39); davor Codex, 03.12. 00:29 (Bildlieferung, Commit `178df618`). **Alles lokal committet, nichts gepusht.** GameMaker war offen: beim Öffnen „Neu laden“ wählen (305 neue Sprites, neue Skripte `arcanist_fox`, `attack_fx`).
+**Zuletzt dran:** Claude, 03.12.2026 nachmittags: Bot-Messung und Balancing (K33); vormittags Einbau der Codex-Grafiken (K38/K39, Commit `c115ea14`). **Alles lokal committet, nichts gepusht.** GameMaker war offen: beim Öffnen „Neu laden“ wählen.
 
 ## Stand
-- **Figuren:** Schwertmeister ist jetzt der Held mit Morgenstern (`hero`), die Arkanistin die Figur mit Fuchs (`arcanist`), beide in acht Richtungen aus den Bögen von Codex ([[Charaktergrafik]]). Der Fuchs ist Begleiter (nur Darstellung) und spielt in jedem Hit mit (`scripts/arcanist_fox`).
-- **Hit-Posen:** eigene Bögen für Hits 1–9 (Held, Arkanistin) bzw. 7–9 (Samurai, Waldläufer); das Trefferbild jedes Bogens liegt genau auf dem Treffer (`player_hit_contact`, `player_attack_frame`).
-- **Effekte:** alle Codex-Bögen mit transparentem Hintergrund als Sprites mit Element-Zeilen; das Spiel dreht sie in jede Angriffsrichtung (`scripts/attack_fx`, [[Klassen & Startwaffen]]). Sie ersetzen die Platzhalter `hit_*`; Entladungen zeigen ihren Bogen über der gezeichneten Form.
-- **Werkzeuge:** `tests/tools/characters/import_codex_figures.py` (mit `codex_cells.py`), `tests/tools/vfx/import_attack_fx.py`; beide mit `--check` (0 Befunde) und `--sheet`. `record_scene.py combat --hits 9` filmt alle neun Hits.
-- **Entscheidungen** ([[DECISIONS]] 03.12.): Maßstab je Zeile, gespiegelte Rechtsansichten für links, Drehung zur Laufzeit statt acht Zeilen, gemalte Effekte als Kunstpixel 2 × 2 (Kanon 7.3/Q1; Kollision gemeldet).
+- **Codex-Grafiken (vormittags):** Held mit Morgenstern und Arkanistin mit Fuchs im Spiel, Hit-Posen 1–9, Effekt-Bögen mit Element-Zeilen in jede Richtung ([[Charaktergrafik]], [[Klassen & Startwaffen]]).
+- **Bot-Messung (nachmittags):** Tempo mit unverwundbaren Bots (Stufe 92–120 bei Minute 30, Bosse ab Minute 15 in 2–67 s, Fähigkeiten 45–82 % des Schadens, Auto-Hits 1–4 %) und Spielstand-Simulation (Schwertmeister schafft Level 1 im ersten Versuch, Arkanistin und Waldläufer sterben nach 3–7 Minuten). Bericht: `QA/data/balance-2026-12-03/README.md`.
+- **Einstellung T1–T4** (Nutzerfreigabe 03.12., [[DECISIONS]]): Stufenkosten, Bossleben ab Minute 15, Waldwächter, Schlange und Fee, Leben und Auto-Hits der Fernkämpfer, Entladungen, sechs Fähigkeiten; der Altmodus der alten Suiten behält alles.
+- **Werkzeuge:** Bot wählt Wahlränge, Fusion und Duo, spielt nach Lebensverlust weiter, meldet Siege richtig; `analyze_career.py` mit Statistik je Zauber, Heilung, Kombinationen, Wahlrängen, erstem Sieg, Talenten.
 
 ## Tests (03.12.)
-- PASS: docs, anchors, static, regression 841, feature 1155, classes 151, level 48, boss 199, world 100, visual 30 (visual und static nach den letzten Testanpassungen erneut). `import_codex_figures.py --check` und `import_attack_fx.py --check`: 0 Befunde.
-- Aufnahmen geprüft (`record_scene.py combat --hits 9`): Held, Arkanistin mit Fuchs, Samurai, Waldläufer; Effekte auf 2 × 2-Kunstpixeln beim Helden.
+- Vormittags (Grafik): alle Suiten PASS (feature 1155, regression 841, classes 151, boss 199, level 48, world 100, visual 30, docs, static, anchors).
+- Balancing: siehe Bericht dieser Sitzung (Testlauf nach T4).
 
 ## Offen (nur zur Information; was als Nächstes kommt, entscheidet der Nutzer)
-- **Von Codex neu:** Effekte Arkanistin 9, Waldläufer 4 und Entladung, Samurai Makellos (kein transparenter Hintergrund bzw. ganzes Bild); Posen Arkanistin Hit 5 und 9 (Entwurf 2), Drehen und Landen; Fuchs-Posen je Hit; Hits 1–6 von Waldläufer und Samurai im Spielaussehen; Entladung/Makellos als Posenbögen; Begleiter und Klone als Figuren ([[Bugs & Ideen]]).
-- **Sichten und entscheiden:** neue Figuren und Effekte im eigenen Spiel; gemalte Effekte im Pixelbild (2 × 2 oder weich); danach alte Sprites `swordsman`/`mage` entfernen.
-- **Aus dem Auftrag 02.12.:** K33 Bot-Messung und Stärke, K34/K35 Rest (übrige Boss- und Zauberattacken in Tiefe), K37 Oberfläche.
-- **Leistung der Bosskämpfe:** 23–25 ms je Bild (Posten in [[Bugs & Ideen]]).
+- **Spieltest:** neue Figuren und Effekte; Balancing T1–T4 im eigenen Spiel (besonders Fernkämpfer bis Minute 5 und Bosskämpfe ab Minute 15).
+- **Bots:** weichen dem Blitz des Waldwächters kaum aus (Fernkämpfer ohne Aussage für Minute 0–6); lange Spielstand-Messung über Nacht; Kontostufe 7 und 25 nicht gemessen.
+- **Hänger:** ein Bot-Lauf hing über eine Stunde (Schwertmeister, Seed 990000), Nachspiel lief durch; beobachten.
+- **Von Codex neu:** vier Effekt-Bögen, Posen Arkanistin 5/9/Drehen/Landen, Fuchs je Hit, Hits 1–6 von Waldläufer und Samurai ([[Bugs & Ideen]]).
+- **Aus dem Auftrag 02.12.:** K34/K35 Rest, K37 Oberfläche; alte Sprites `swordsman`/`mage` entfernen nach Sichtung; Leistung der Bosskämpfe (23–25 ms).
 
 ## Bekannte Bugs / Risiken
 - **GameMaker schreibt alte Fassungen zurück:** beim Öffnen „Neu laden“.
 - Absturzcode 0xC0000005 der Testprogramme (Tonsystem, Ursache offen, [[Bugs & Ideen]]).
-- Größe der Codex-Effekte von Auge gesetzt; Bodenriss des Helden und Schnitte der Samurai können Gegner überdecken (G5).
 - Nicht von Claude: `.cache/` und Codex-Ordner im ArtPack liegen unversioniert; dort nichts überschreiben oder löschen.

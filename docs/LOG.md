@@ -4,6 +4,11 @@ updated: 2026-12-03
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-03 · Claude · Bot-Messung und Balancing (K33)
+- Messung: Tempo (unverwundbar, neues Konto) und Spielstand-Simulation (verwundbar, Talente und Ausrüstung bleiben); Kontrollen T1–T4. Bericht und Zahlen: `QA/data/balance-2026-12-03/README.md`.
+- Spiel: `survivor_balance` (Stufenkosten), `boss_framework_v2` (Lebenskurve), `boss_combat` (Minibosse, Waldwächter), `forest_enemies` (Schlange, Fee), `reset_round` (Leben Fernkämpfer), `gameplay` (`weapon_balance`), `combo_charges` (Entladungen), `spell_v2` (`spell_balance_factor`), `abilities_v3` (Rang 6); alles nicht im Altmodus.
+- Werkzeuge: Bot (Wahlränge, Fusion/Duo, Weiterspielen nach Lebensverlust, Sieg-Kennung, Herzschlag), `analyze_career.py` (Abschnitte 8–14).
+
 ### 2026-12-03 · Claude · Einbau der Codex-Grafiken: Held, Arkanistin mit Fuchs, Hit-Posen, Effekte (K38/K39)
 - Werkzeuge: `tests/tools/characters/import_codex_figures.py` mit `codex_cells.py` (Raster aus den Figuren, Maßstab je Zeile, gespiegelte Rechtsansichten, Trefferbild je Hit), `tests/tools/vfx/import_attack_fx.py` (Zellen an ruhigen Linien, Schleier entfernt, Ansatzpunkt, Vorschau in acht Richtungen); `art_paths.py`, `record_scene.py --hits`, `scene_harness`.
 - Spiel: 265 Figuren-Sprites (`spr_fg_hero_*`, `spr_fg_arcanist_*`, `spr_fg_fox_*`, Hits 7–9 von Samurai und Waldläufer), 40 Effekt-Sprites (`spr_fx_atk_*`); `player_artpack` (Hit-Posen, Trefferbild), neue Skripte `arcanist_fox`, `attack_fx`; `master_combat`, `class_weapons`, `combo_charges`, `talent_v3`, `gameplay` (Maske), `ObjectPlayer` (Create, Step, Draw).

@@ -280,10 +280,14 @@ function qa_bot_step(_policy) {
 }
 function qa_resolve_choice() {
     if(variable_global_exists("talent_points") && global.talent_points>0 && !global.game_over)talent_bot_invest(true); // bots spend talent points deterministically, class and general tree in turn
+    // a lost life (three lives since 01.12.2026) pauses the game on the talent tab until the player goes on: the bot
+    // spends its points (above) and goes on like a player (03.12.2026; before, the run froze there and ended "stalled")
+    if(!global.game_over && run_life_pending() && global.game_paused){instance_activate_all();global.game_paused=false;global.normal_pause_active=false;global.pause_initialized=false;run_life_resume_step();}
     if(global.game_over || (!global.levelup_active && !global.chest_collected))return;
     var opts=global.spell_options,index=0,best=-1000000;
     for(var i=0;i<array_length(opts);i++) {
         var d=opts[i].id>=0 ? GetSpellData(opts[i].id) : undefined,candidate_score=qa_bot_random()*3;
+        if(variable_struct_exists(opts[i],"type") && (opts[i].type=="fusion" || opts[i].type=="duo") && global.qa_persona!="beginner")candidate_score+=5; // a strong card: experienced bots take it
         if(is_struct(d) && global.qa_persona!="beginner") {
             candidate_score+=array_contains(global.qa_build,d.id) ? (spell_level(d.id)==0 ? 7.5 : 6) : 0; // the run's target build, free slots first
             candidate_score+=d.type==SPELL_TYPE.ACTIVE && array_length(global.active_spells)==0 ? 3 : 0; // an attack first
@@ -292,7 +296,16 @@ function qa_resolve_choice() {
         if(candidate_score>best){best=candidate_score;index=i;}
     }
     var offered=[];for(var i=0;i<array_length(opts);i++)array_push(offered,opts[i].id);
-    if(array_length(opts)>0 && opts[index].id>=0){learn_spell(opts[index].id);array_push(global.qa_choices,{seconds:global.round_seconds,level:global.current_level,offered:offered,chosen:opts[index].id});}
+    // the bot takes a card the way the game does (ObjectController Step, 03.12.2026): a choice rank opens its two
+    // changes (A or B by the bot's own random number), fusion and duo cards go through rx_take
+    if(array_length(opts)>0) {
+        var sel=opts[index],tag="";
+        if(variable_struct_exists(sel,"variants") && is_array(sel.variants) && array_length(sel.variants)>0)sel=sel.variants[qa_bot_random()<.5 ? 0 : array_length(sel.variants)-1];
+        if(variable_struct_exists(sel,"type") && (sel.type=="fusion" || sel.type=="duo")){rx_take(sel);tag=sel.type;}
+        else if(sel.id>=0)learn_spell(sel.id);
+        if(variable_struct_exists(sel,"variant")){spell_variant_set(sel.id,sel.rank,sel.variant);tag="rank"+string(sel.rank)+sel.variant;}
+        if(sel.id>=0 || tag!="")array_push(global.qa_choices,{seconds:global.round_seconds,level:global.current_level,offered:offered,chosen:sel.id,pick:tag});
+    }
     global.choice_open=false;global.choice_mouse_armed=false;global.chest_collected=false;global.levelup_active=false;global.game_paused=false;
     instance_activate_all();global.pause_initialized=false;global._ui_hover_index=-1;global.start_choice_pending=false;
     global.next_levelup_time=global.round_seconds+progression_config().min_gap;ObjectPlayer.mouse_move_armed=false;ObjectPlayer.menu_input_guard=1;apply_passives(ObjectPlayer);
@@ -309,6 +322,7 @@ function qa_world_tick() {
     with(ObjectFireball)event_perform(ev_step,0);with(ObjectIceball)event_perform(ev_step,0);with(ObjectLightningball)event_perform(ev_step,0);with(ObjectSwordHitbox)event_perform(ev_step,0);
     with(ObjectElementParticle)event_perform(ev_step,0);with(ObjectChest)event_perform(ev_step,0);with(ObjectMagnetOrb)event_perform(ev_step,0);with(ObjectSkeletonRemains)event_perform(ev_step,0);
     qa_dispatch_collisions();qa_world_collision_refresh();qa_resolve_choice();global.qa_ticks++;
+    if(global.qa_ticks mod 1800==0)show_debug_message("QA_HB "+string(round(global.round_seconds))+" s, stufe "+string(global.current_level)+", gegner "+string(instance_number(ObjectMonster))+", boss "+string(instance_exists(global.active_boss))); // heartbeat every 30 s of game time: where a hanging run stopped
     if(global.run_kills!=global.qa_kill_mark){global.qa_kill_mark=global.run_kills;global.qa_kill_tick=global.qa_ticks;}global.qa_min_hp=min(global.qa_min_hp,ObjectPlayer.hp);
     qa_track_boss();qa_metrics_tick(1/60);qa_sample_stage();global.qa_inside_tick=false;
 }
@@ -367,7 +381,8 @@ function qa_export(_complete,_reason) {
         xp_earned:global.xp_earned,coins:global.xp,active:global.active_spells,passive:global.passive_spells,
         offers_choices:global.qa_choices,boss_encounters:global.qa_bosses,run_stats:global.run_spell_stats,progression_samples:global.progression_samples,timecourse:global.qa_timecourse,
         metrics:qa_metrics_export(),state_hash:qa_state_hash(),talent_ranks:variable_global_exists("talent_ranks") ? global.talent_ranks : {},talent_earned:variable_global_exists("talent_earned") ? global.talent_earned : 0,
-        equipment_found:variable_global_exists("equipment_found") ? global.equipment_found : 0,equipment_stats:variable_global_exists("equipment_cache") ? global.equipment_cache : {},batch_size:global.qa_batch,logical_hz:60,native_room_speed:room_speed,
+        equipment_found:variable_global_exists("equipment_found") ? global.equipment_found : 0,equipment_stats:variable_global_exists("equipment_cache") ? global.equipment_cache : {},batch_size:global.qa_batch,
+        lives_lost:variable_global_exists("run_deaths") ? global.run_deaths : 0,variants:variable_global_exists("spell_variant") ? global.spell_variant : {},reactions:variable_global_exists("rx") ? {duo:global.rx.duo,fused:global.rx.fused} : {},logical_hz:60,native_room_speed:room_speed,
         physical_scenery_count:array_length(global.master_collision_props),wall_seconds:(get_timer()-global.qa_run_wall)/1000000};
     show_debug_message("QA_MC_ROW "+json_stringify(row));
     var f=file_text_open_append(global.qa_checkpoint_file);file_text_write_string(f,json_stringify(row));file_text_writeln(f);file_text_close(f);
@@ -384,7 +399,8 @@ function qa_controller_tick() {
     for(var i=0;i<global.qa_batch;i++) {
         qa_world_tick();var stalled=qa_stalled(),complete=global.game_over || global.level_complete || stalled || global.qa_ticks>=global.qa_tick_cap;
         if(complete || (global.qa_mode=="validation" && global.qa_ticks>=global.qa_probe)) {
-            var reason=global.game_over ? "death" : (global.level_complete ? "level_complete" : (stalled ? "stalled" : (complete ? "tick_cap" : "validation_probe")));
+            // the end of the level shows its end screen through game_over as well: a completed level wins (03.12.2026)
+            var reason=global.level_complete ? "level_complete" : (global.game_over ? "death" : (stalled ? "stalled" : (complete ? "tick_cap" : "validation_probe")));
             qa_export(complete,reason);
             global.qa_run_ready=false;global.qa_run_index++;
             if(global.qa_mode=="career") {

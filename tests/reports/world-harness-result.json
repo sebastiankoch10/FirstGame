@@ -9,7 +9,7 @@
       "removed": 264.0,
       "placed": 242.0,
       "live": 184.0,
-      "step_us_max": 3739.0
+      "step_us_max": 2479.0
     },
     "zigzag": {
       "hits": 42.0,
@@ -50,7 +50,7 @@
       "waves": 1.0,
       "old_alive": 231.0754716981132,
       "cap": 33.0,
-      "old_line": 186.0,
+      "old_line": 185.8679245283019,
       "new_alive": 31.34710743801653,
       "new_line": 26.00826446280992,
       "nearest_spawn": 255.08200073242188,
@@ -58,7 +58,7 @@
     }
   },
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261203-100556",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261203-145924",
   "exceptions": [],
   "captures": [],
   "test_type": "native Windows VM, injected input; not manual play"

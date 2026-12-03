@@ -3,24 +3,47 @@
   python QA/tools/analyze_career.py <rows.jsonl | run folder> [...] [--md report.md]
 
 Every number is counted from the rows; nothing is modelled. Sections: how many attempts a level costs, how each
-attempt goes, where runs end, boss fights, abilities (share of damage, per minute, pairs), simulation speed.
+attempt goes, where runs end, boss fights, abilities (share of damage, per minute, pairs), pace, simulation speed;
+since 03.12.2026 also damage by kind (auto hits, abilities, passives, discharges, reactions), healing by source,
+abilities in the build against progress, combinations, choice ranks, fusion and duo cards, the first win of every save
+game (talents, equipment) and the talents of the best runs.
 """
 from pathlib import Path
 from collections import defaultdict
 from statistics import median
-import argparse, json, sys
+import argparse, json, re, sys
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def names():
+    """German titles of the abilities from the live catalog (scripts/spell_v2_catalog), plus the sources without an
+    ability: auto hits (0), discharges of the combo charge (-3) and reactions (-4)."""
+    out = {0: 'Auto-Hits', -3: 'Entladungen', -4: 'Reaktionen'}
     try:
-        sys.path.insert(0, str(ROOT / 'tests' / 'tools' / 'assets'))
-        from art_paths import SPELL_CATALOG
-        cat = json.loads(SPELL_CATALOG.read_text(encoding='utf-8'))
-        return {c['id']: c.get('title') or c['name'] for c in cat}
-    except Exception:
-        return {}
+        text = (ROOT / 'scripts' / 'spell_v2_catalog' / 'spell_v2_catalog.gml').read_text(encoding='utf-8')
+        for part in text.split('{"id":')[1:]:   # one entry per part; an entry may hold nested braces before its title
+            m = re.match(r'(\d+),"name":"([^"]+)"', part); t = re.search(r'"title":"([^"]+)"', part)
+            if m: out[int(m.group(1))] = t.group(1) if t else m.group(2)
+    except OSError:
+        pass
+    return out
+
+
+def kind_of(sid):
+    sid = int(sid)
+    if sid == 0: return 'Auto-Hits'
+    if sid == -3: return 'Entladungen'
+    if sid == -4: return 'Reaktionen'
+    if 100 <= sid < 200: return 'aktive Faehigkeiten'
+    if 200 <= sid < 400: return 'Passiva und Begleiter'
+    return 'sonstige'
+
+
+def phase(r):
+    """Attempt group of a career: early (1-3), middle (4-6), late (7+)."""
+    a = int(r['career']['attempt']) + 1
+    return '1-3' if a <= 3 else ('4-6' if a <= 6 else '7+')
 
 
 def load(path):
@@ -81,6 +104,10 @@ def main():
     rows = []
     for p in args.rows: rows += load(p)
     rows = [r for r in rows if r.get('career')]
+    # rows before 03.12.2026 called a completed level "death" (the end screen sets game_over as well)
+    for r in rows:
+        if r.get('level_complete'): r['end_reason'] = 'level_complete'
+
     title = names()
     out = ['# Spielstand-Simulation: %d Laeufe aus %d Spielstaenden' % (len(rows), len({r['career_id'] for r in rows})), '']
     rule = lambda r: 'Talente %s, Ausruestung %s' % ({'all': 'alle', 'meta': 'nur Hauptboss', 'none': 'keine'}[r['career']['keep']], 'bleibt' if r['career']['gear'] else 'weg')
@@ -119,8 +146,8 @@ def main():
         g = by[key]
         t.append([key[0], key[1] + 1, key[2], key[3] + 1, len(g), med([r['career']['start']['talent_spent'] for r in g], 0), med([r['career']['start']['hits'] for r in g], 0),
                   med([r['career']['start']['gear_pieces'] for r in g], 0), med([r['seconds'] / 60 for r in g]), med([r['level'] for r in g], 0), med([r['kills'] for r in g], 0),
-                  med([r['bosses_defeated'] for r in g], 0), '%d/%d' % (sum(r['end_reason'] == 'level_complete' for r in g), len(g))])
-    out += table(['Regel', 'Level', 'Klasse', 'Versuch', 'n', 'Talente', 'Hits', 'Teile', 'Minuten', 'Stufe', 'Kills', 'Bosse', 'geschafft'], t) + ['']
+                  med([r['bosses_defeated'] for r in g], 0), med([r.get('lives_lost', 0) for r in g], 0), '%d/%d' % (sum(r['end_reason'] == 'level_complete' for r in g), len(g))])
+    out += table(['Regel', 'Level', 'Klasse', 'Versuch', 'n', 'Talente', 'Hits', 'Teile', 'Minuten', 'Stufe', 'Kills', 'Bosse', 'Leben verloren', 'geschafft'], t) + ['']
 
     # 3. where runs end
     out += ['## 3. Wo die Laeufe enden', '']
@@ -230,6 +257,115 @@ def main():
     out += ['Anfang eines Laufs: Stufe bei Minute 2 und 5, belegte Plaetze (von 6) bei Minute 2, lebende Gegner bei Minute 5.', '']
     out += table(['Level', 'Klasse', 'Bot', 'Stufe Min 2', 'Plaetze Min 2', 'Stufe Min 5', 'Gegner Min 5'],
                  [[k[0], k[1], k[2], cell(v['lv'][2]), cell(v['places2']), cell(v['lv'][5]), cell(v['foes5'])] for k, v in sorted(pace.items())]) + ['']
+
+
+    # 8. damage by kind (03.12.2026: auto hits, abilities, passives and companions, discharges, reactions)
+    out += ['## 8. Schaden nach Art', '', 'Median des Anteils am Schaden eines Laufs, nach Klasse und Versuchsgruppe (frueh 1-3, mitte 4-6, spaet 7+).', '']
+    kinds = ['Auto-Hits', 'aktive Faehigkeiten', 'Passiva und Begleiter', 'Entladungen', 'Reaktionen']
+    share = defaultdict(lambda: defaultdict(list))
+    for r in rows:
+        m = r.get('metrics') or {}; total = m.get('damage_out', 0)
+        if total <= 0: continue
+        part = defaultdict(float)
+        for s in (m.get('sources') or {}).values(): part[kind_of(s.get('sid', 0))] += s.get('damage', 0)
+        for k in kinds: share[(r['class_name'], phase(r))][k].append(100 * part[k] / total)
+    out += table(['Klasse', 'Versuche', 'Laeufe'] + kinds, [[k[0], k[1], len(v[kinds[0]])] + [med(v[x]) for x in kinds] for k, v in sorted(share.items())]) + ['']
+
+    # 9. healing
+    out += ['## 9. Heilung und erlittener Schaden', '', 'Heilung je Quelle ueber alle Laeufe (Summe, je Minute im Median der Laeufe mit dieser Quelle) und Anteil an der gesamten Heilung. Schilde, Frost und Ausweichen misst die Tabelle nicht.', '']
+    heal = defaultdict(lambda: {'sum': 0.0, 'pm': []}); heal_total = 0.0
+    for r in rows:
+        minutes = max(.5, r['seconds'] / 60)
+        for s in ((r.get('metrics') or {}).get('sources') or {}).values():
+            h = s.get('healing', 0)
+            if h <= 0: continue
+            a = heal[title.get(int(s.get('sid', 0)), str(s.get('sid')))]; a['sum'] += h; a['pm'].append(h / minutes); heal_total += h
+    out += table(['Quelle', 'Laeufe', 'Heilung/min', 'Anteil %'], [[k, len(v['pm']), med(v['pm'], 1), '%.1f' % (100 * v['sum'] / max(1, heal_total))] for k, v in sorted(heal.items(), key=lambda x: -x[1]['sum'])]) + ['']
+    taken = defaultdict(lambda: {'in': [], 'heal': [], 'hp': []})
+    for r in rows:
+        m = r.get('metrics') or {}; minutes = max(.5, r['seconds'] / 60); t = taken[(r['class_name'], phase(r))]
+        t['in'].append(m.get('damage_in', 0) / minutes); t['heal'].append(m.get('healing', 0) / minutes); t['hp'].append(r.get('max_hp', 0))
+    out += ['Erlittener Schaden und Heilung je Minute, Lebenspunkte am Ende:', '']
+    out += table(['Klasse', 'Versuche', 'Laeufe', 'Schaden erlitten/min', 'Heilung/min', 'Leben max'], [[k[0], k[1], len(v['in']), med(v['in'], 0), med(v['heal'], 0), med(v['hp'], 0)] for k, v in sorted(taken.items())]) + ['']
+
+    # 10. abilities in the build against progress
+    out += ['## 10. Faehigkeiten im Build und Fortschritt', '', 'Jede Faehigkeit im Build am Ende eines Laufs: wie lange diese Laeufe dauerten, wie viele Bosse fielen, wie oft das Level geschafft wurde, Rang am Ende und ihr eigener Schaden je Minute. Vergleich: alle Laeufe derselben Klasse.', '']
+    base = defaultdict(lambda: {'min': [], 'boss': []})
+    for r in rows: base[r['class_name']]['min'].append(r['seconds'] / 60); base[r['class_name']]['boss'].append(r.get('bosses_defeated', 0))
+    inb = defaultdict(lambda: {'min': [], 'boss': [], 'won': 0, 'rank': [], 'dpm': []})
+    for r in rows:
+        minutes = max(.5, r['seconds'] / 60); dmg = defaultdict(float)
+        for s in ((r.get('metrics') or {}).get('sources') or {}).values(): dmg[int(s.get('sid', 0))] += s.get('damage', 0)
+        for a in (r.get('active') or []) + (r.get('passive') or []):
+            if not isinstance(a, dict) or 'id' not in a: continue
+            sid = int(a['id']); b = inb[(r['class_name'], ('A ' if sid < 200 else 'P ') + title.get(sid, str(sid)))]
+            b['min'].append(r['seconds'] / 60); b['boss'].append(r.get('bosses_defeated', 0)); b['won'] += r['end_reason'] == 'level_complete'
+            b['rank'].append(a.get('level', 0)); b['dpm'].append(dmg[sid] / minutes)
+    out += table(['Klasse', 'Faehigkeit (A aktiv, P passiv)', 'Laeufe', 'Minuten', 'Bosse', 'geschafft', 'Rang', 'eigener Schaden/min', 'Klasse: Minuten / Bosse'],
+                 [[k[0], k[1], len(v['min']), med(v['min']), med(v['boss'], 0), v['won'], med(v['rank'], 0), med(v['dpm'], 0), '%s / %s' % (med(base[k[0]]['min']), med(base[k[0]]['boss'], 0))]
+                  for k, v in sorted(inb.items(), key=lambda x: (x[0][0], -median(x[1]['min'])))]) + ['']
+
+    # 11. combinations of the four actives
+    out += ['## 11. Kombinationen der aktiven Faehigkeiten', '', 'Gleiche Auswahl aktiver Faehigkeiten am Ende des Laufs (ab 2 Laeufen), mit Anteil der Faehigkeiten und der Auto-Hits am Schaden.', '']
+    combo = defaultdict(lambda: {'min': [], 'boss': [], 'won': 0, 'kpm': [], 'abil': [], 'auto': []})
+    for r in rows:
+        act = sorted(title.get(int(a['id']), str(a['id'])) for a in (r.get('active') or []) if isinstance(a, dict) and 'id' in a)
+        if not act: continue
+        m = r.get('metrics') or {}; total = max(1, m.get('damage_out', 0)); part = defaultdict(float)
+        for s in (m.get('sources') or {}).values(): part[kind_of(s.get('sid', 0))] += s.get('damage', 0)
+        c = combo[(r['class_name'], ' + '.join(act))]
+        c['min'].append(r['seconds'] / 60); c['boss'].append(r.get('bosses_defeated', 0)); c['won'] += r['end_reason'] == 'level_complete'
+        c['kpm'].append(r['kills'] / max(.5, r['seconds'] / 60)); c['abil'].append(100 * part['aktive Faehigkeiten'] / total); c['auto'].append(100 * part['Auto-Hits'] / total)
+    out += table(['Klasse', 'Aktive Faehigkeiten', 'Laeufe', 'Minuten', 'Bosse', 'geschafft', 'Kills/min', 'Faehigkeiten %', 'Auto-Hits %'],
+                 [[k[0], k[1], len(v['min']), med(v['min']), med(v['boss'], 0), v['won'], med(v['kpm'], 0), med(v['abil']), med(v['auto'])]
+                  for k, v in sorted(combo.items(), key=lambda x: (x[0][0], -median(x[1]['min']))) if len(v['min']) >= 2]) + ['']
+
+    # 12. choice ranks, fusion, duo
+    out += ['## 12. Wahlraenge, Fusion und Duo-Karten', '', 'Gewaehlte Veraenderung je Faehigkeit und Wahlrang (A oder B) und der Schaden der Faehigkeit je Minute in diesen Laeufen. Ohne Wahl gilt A.', '']
+    picks = defaultdict(lambda: {'a': [], 'b': []})
+    for r in rows:
+        minutes = max(.5, r['seconds'] / 60); dmg = defaultdict(float)
+        for s in ((r.get('metrics') or {}).get('sources') or {}).values(): dmg[int(s.get('sid', 0))] += s.get('damage', 0)
+        for sid, ranks in (r.get('variants') or {}).items():
+            for i, ab in enumerate(ranks or []):
+                if ab in ('a', 'b'): picks[(title.get(int(sid), sid), 3 * (i + 1))][ab].append(dmg[int(sid)] / minutes)
+    out += table(['Faehigkeit', 'Rang', 'A Laeufe', 'A Schaden/min', 'B Laeufe', 'B Schaden/min'],
+                 [[k[0], k[1], len(v['a']), med(v['a'], 0), len(v['b']), med(v['b'], 0)] for k, v in sorted(picks.items())]) + ['']
+    fus = defaultdict(int); duo = defaultdict(int); nrx = 0
+    for r in rows:
+        rx = r.get('reactions') or {}
+        if rx: nrx += 1
+        for f in rx.get('fused') or []: fus[json.dumps(f, sort_keys=True)[:80]] += 1
+        for k in (rx.get('duo') or {}): duo[k] += 1
+    out += ['Laeufe mit Angaben: %d; Fusionen: %s; Duo-Karten: %s' % (nrx, ', '.join('%s %d' % kv for kv in sorted(fus.items(), key=lambda x: -x[1])) or 'keine',
+            ', '.join('%s %d' % kv for kv in sorted(duo.items(), key=lambda x: -x[1])) or 'keine'), '']
+
+    # 13. first win of every save game
+    out += ['## 13. Erster Sieg je Spielstand', '', 'Der Versuch, in dem das Level zum ersten Mal fiel, mit dem Stand an seinem Anfang (ausgegebene Talentpunkte, Ausruestungsteile, Leben) und dem Build am Ende. Ohne Sieg: der beste Versuch (die meisten Bosse).', '']
+    t = []
+    for cid, runs in sorted(careers.items()):
+        won = [r for r in runs if r['end_reason'] == 'level_complete']
+        r = won[0] if won else max(runs, key=lambda x: (x.get('bosses_defeated', 0), x['seconds']))
+        st = r['career'].get('start') or {}; eq = r.get('equipment_stats') or {}
+        act = ', '.join('%s %d' % (title.get(int(a['id']), str(a['id'])), a.get('level', 0)) for a in (r.get('active') or []) if isinstance(a, dict) and 'id' in a)
+        pas = ', '.join('%s %d' % (title.get(int(a['id']), str(a['id'])), a.get('level', 0)) for a in (r.get('passive') or []) if isinstance(a, dict) and 'id' in a)
+        t.append([r['class_name'], r['persona'], ('Sieg in Versuch %d' % (int(r['career']['attempt']) + 1)) if won else ('kein Sieg in %d, bester %d' % (len(runs), int(r['career']['attempt']) + 1)),
+                  int(st.get('talent_spent', 0)), int(st.get('gear_pieces', 0)), int(st.get('max_hp', 0)), '%.0f%% Waffe, %.0f Ruestung, %.0f%% Tempo' % (100 * eq.get('weapon_pct', 0), eq.get('armor', 0), 100 * eq.get('haste', 0)),
+                  r['level'], '%.1f' % (r['seconds'] / 60), r.get('bosses_defeated', 0), act, pas])
+    out += table(['Klasse', 'Bot', 'Ergebnis', 'Talente', 'Teile', 'Leben', 'Ausruestung', 'Stufe', 'Minuten', 'Bosse', 'Aktive (Rang)', 'Passive (Rang)'], t) + ['']
+
+    # 14. talents of the best runs
+    out += ['## 14. Talente der besten Laeufe', '', 'Knoten mit Rang in den Laeufen mit den meisten Bossen je Klasse (bei Sieg: die Siege).', '']
+    for cls in sorted({r['class_name'] for r in rows}):
+        cr = [r for r in rows if r['class_name'] == cls]
+        top = max(r.get('bosses_defeated', 0) for r in cr)
+        best = [r for r in cr if r['end_reason'] == 'level_complete'] or [r for r in cr if r.get('bosses_defeated', 0) == top]
+        nodes = defaultdict(list)
+        for r in best:
+            for k, v in (r.get('talent_ranks') or {}).items():
+                if v: nodes[k].append(v)
+        out.append('- %s (%d Laeufe, %s Talentpunkte): ' % (cls, len(best), med([r.get('talent_spent', 0) for r in best], 0)) + ', '.join('%s %s' % (k, med(v, 0)) for k, v in sorted(nodes.items(), key=lambda x: -len(x[1]))))
+    out.append('')
 
     # 7. speed
     sim = sum(r['seconds'] for r in rows); wall = sum(r.get('wall_seconds', 0) for r in rows)

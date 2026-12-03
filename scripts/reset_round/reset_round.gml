@@ -67,12 +67,12 @@ function reset_round()
     if (variable_global_exists("player") && instance_exists(global.player)) {
         switch (global.selected_character) {
             case "Mage":
-                global.player.max_hp = 70;
+                global.player.max_hp = spell_legacy() ? 70 : 85; // 85 since 03.12.2026: the bots died in minute 3-7 (K33)
                 global.player.moveSpeed = 2.8;
                 global.player.player_power = 4;
                 break;
             case "Ranger":
-                global.player.max_hp = 82;
+                global.player.max_hp = spell_legacy() ? 82 : 95; // 95 since 03.12.2026 (K33)
                 global.player.moveSpeed = 4.2;
                 global.player.player_power = 1;
                 break;

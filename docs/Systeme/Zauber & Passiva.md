@@ -106,6 +106,8 @@ updated: 2026-12-03
 - **Tiefe und Glutwind (seit 02.12. abends, K35 erster Teil):** Der Schwerkraftbrunnen hat in der Mitte einen drehenden Trichter (`hzd_tornado` in `vfx_gravity_draw`, Void-Farben, mit dem Rangband höher; Feuer bei der Sonne des Feuerballs). Der Feuerball zieht einen Glutschweif aus drei Lagen (`fxp_trail` in `scripts/fx_particles`: Glut als Kern, helle Schlieren nah, kleine schwache Funken fern; nicht im Altmodus).
 - **Splitterschild als Barriere:** durchscheinende Kristallhülle um die Figur mit Kristallplatten, Glanzlicht und kreisenden Splittern, solange der Schild Ladung hat (`pv3_draw`, `scripts/passives_v3`).
 
+- **Seit 03.12. (K33, Bot-Messung):** `spell_balance_factor` (`scripts/spell_v2`) setzt den Schaden einzelner Fähigkeiten nach der Messung: Feuerball, Sternenfall, Sonnenurteil, Gravitationsbrunnen ×0,8, Glutspur ×2,5, Bebenschritt ×2 (nicht im Altmodus); die neuen aktiven Fähigkeiten wachsen auf Rang 6 um ×1,7 statt ×1,4 (`ab3_dmg`); Entladungen ×0,6 (`combo_power`). Zahlen und Grund: `QA/data/balance-2026-12-03/README.md`.
+
 ## Abhängigkeiten
 [[Progression & Level-up]] · [[Licht, Wetter & Effekte]] (`spell_vfx`) · [[UI, HUD & Menüs]] · [[Bosse]] · [[Klassen & Startwaffen]]
 

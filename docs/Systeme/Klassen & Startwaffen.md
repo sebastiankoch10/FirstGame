@@ -57,6 +57,9 @@ Drei Klassen mit eigener automatischer Startwaffe: Schwertmeister (`Sword`), Ark
 - **Richtungen:** Die Bögen zeigen eine Richtung; `attack_fx_ground_matrix` dreht sie in der Bodenebene (entzerren, drehen, stauchen mit `ATTACK_FX_GROUND`), das ergibt jede Richtung.
 - **Import:** `python tests/tools/vfx/import_attack_fx.py [--check|--sheet DIR|--only KLASSE]` (Zellen an den ruhigsten Linien geschnitten, Schleier entfernt, Größe je Hit, Ursprung am Ansatzpunkt; `--sheet` zeigt alle Bilder und die acht Richtungen).
 
+## Seit 03.12.2026 (K33, Bot-Messung)
+- `weapon_balance` (`scripts/gameplay`): Auto-Hit der Arkanistin 56 (vorher 46), des Waldläufers 11 (vorher 8); Grundleben (`reset_round`) Arkanistin 85, Waldläufer 95 (nicht im Altmodus). Die Fernkämpfer bestanden den Miniboss der Minute 5 in keinem Bot-Lauf (`QA/data/balance-2026-12-03/README.md`).
+
 ## Abhängigkeiten
 [[Spieler & Bewegung]] · [[Talente]] (Klassenbäume) · [[Ausrüstung]] (Waffenschaden %) · [[Licht, Wetter & Effekte]] · [[Progression & Level-up]] (Waffenkarten)
 

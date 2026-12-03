@@ -172,6 +172,11 @@ Zweck: Balancing über ganze Spielstände statt einzelne Runden (Vorgabe des Nut
 - Feature-Suite (1155 Prüfungen): Hit-Posen je Klasse (eigene Bögen, Trefferbild im Bogen, Zeitfenster der Kettenstufe), Effekt-Bögen (24 Bilder, Element-Zeile, Drehung in der Bodenebene, Entladungen), der Fuchs (Sprung in Hit 2, Schweifgeste in Hit 6). Die Figurenprüfungen von `feature`, `classes` und `visual` erlauben breitere Leinwände (Ursprung auf der Körperachse, 15 px über dem Rand) und kennen die Standhöhen Held 83–86, Arkanistin 86–93 px.
 - `record_scene.py combat --hits 3|6|9` filmt mit freigeschalteten Hits (auch `--class Samurai`). Zwei Aufnahmen derselben Szene nicht parallel starten (gemeinsame Szenendatei), und keine Aufnahme neben `qa.py` (das Aufräumen nach einer Suite löscht die Bilder der Aufnahme).
 
+## Seit 03.12.2026 (Bot-Messung K33)
+- Bot (`QA/tools/native_mc_harness.gml`): wählt Wahlränge (A/B), Fusion und Duo wie das Spiel; macht nach einem verlorenen Leben weiter (vorher fror der Lauf in der Pause ein und endete „festgefahren“); ein geschafftes Level heißt `level_complete` (vorher „death“, weil der Endbildschirm Game Over setzt); Herzschlag `QA_HB` alle 30 s Spielzeit; Export mit `variants`, `reactions`, `lives_lost`.
+- `analyze_career.py`: Abschnitte 8–14 (Schaden nach Art, Heilung, Fähigkeiten im Build, Kombinationen, Wahlränge/Fusion/Duo, erster Sieg je Spielstand, Talente der besten Läufe); Namen aus dem Live-Katalog.
+- Unter Volllast (mehr als etwa 12 Spielprozesse) überschreitet Igor die 240 s Bauzeit von `run_native_mc.build`; Messrunden nacheinander starten. Ein beendetes Hintergrundskript beendet seinen `run_career`-Kindprozess nicht mit: die Spielprozesse über ihren Pfad beenden.
+
 ## Abhängigkeiten
 Alle Systeme, besonders [[Bosse]] · [[Talente]] · [[Ausrüstung]] · [[Level & Welten]] · [[Klassen & Startwaffen]]
 

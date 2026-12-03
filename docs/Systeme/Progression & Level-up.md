@@ -1,6 +1,6 @@
 ---
 tags: [system, progression]
-updated: 2026-12-01
+updated: 2026-12-03
 ---
 # Progression & Level-up
 
@@ -20,6 +20,7 @@ Erfahrung über Elementarpartikel (bis 27.11. Münzen), Levelaufstieg, Zauberwah
 - `scripts/progression_audit`: speichert Messpunkte des Runs als JSON (siehe [[Speichern & Einstellungen]]).
 
 - **Tempo seit 01.12. (K4, erste Werte):** `progression_config().scale` = 0,45 multipliziert jede Stufe (außer im Altmodus); damit erreichen Bots in Akt 1 Level 1 bei Minute 30 Stufe 63–72 (Kontostufe 7) bzw. 48–62 (neues Konto), Ziel des Nutzers 60–90. Messung: `QA/data/balance-2026-12-01/`.
+- **Seit 03.12. (K33, Bot-Messung):** `scale` = 0,85 (Stufe bei Minute 30 lag bei 92–120 statt 60–90, mit 0,6 noch bei 87–104); die schnellen ersten Stufen haben eigene Kosten und bleiben. Messung und Einstellung T1: `QA/data/balance-2026-12-03/README.md`.
 - **Weniger, größere Level-ups (seit 28.11.):** `progression_cost` kostet je Stufe so viel wie 113/59 alte Stufen zusammen (`progression_stretch`, alte Kurve in `progression_cost_base`); 59 Stufen kosten exakt, was vorher 113 kosteten. Jede Stufe bringt zusätzlich Stufenwachstum ([[Zauber & Passiva]]). Talentpunkte ab Stufe 2 alle 2 Stufen ([[Talente]]).
 
 

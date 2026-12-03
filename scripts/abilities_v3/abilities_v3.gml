@@ -16,7 +16,7 @@ global.ab3={souls:0,combos:0,throw_t:0,trail:[],trail_x:0,trail_y:0,trail_on:fal
 function ab3_reset() {global.ab3={souls:0,combos:0,throw_t:0,trail:[],trail_x:0,trail_y:0,trail_on:false,walk_t:0,still_t:0,feather_t:0,circle_t:0,rolls:0,totems:[],motes:[],whirl_t:0,whirl_ang:0,roll_x:0,roll_y:0,roll_pending:false,veil_pending:false,tick:0};}
 function ab3_is(_sid) {return _sid>=119 && _sid<=124;}
 /// Damage of a cast against normal enemies: rank 6 adds 40 % (the big step of the new abilities).
-function ab3_dmg(_sid,_v) {return max(1,round(_v.damage*(spell_level(_sid)>=6 ? 1.4 : 1)));}
+function ab3_dmg(_sid,_v) {return max(1,round(_v.damage*(spell_level(_sid)>=6 ? 1.7 : 1)));} // 1.4 until 03.12.2026: the new actives fell behind the old ones from rank 6 on (K33)
 function ab3_values(_sid) {var lv=spell_level(_sid);return lv>0 ? spell_values(_sid,lv) : undefined;}
 function ab3_entry(_sid) {return spell_entry(_sid);}
 /// Abilities that never wait for a target in auto_spells_step: true when the slot is handled here.

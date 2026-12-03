@@ -9,8 +9,8 @@ function forest_enemy_config() {
     static c={
         // share: chance in percent that a spawn is this enemy; from: second of the run it first appears; hit: share of
         // the enemy's damage its attack deals
-        fairy:{share:5,from:240,hp:62,damage:12,spd:.9,keep:215,cast_from:120,cast_to:340,gap:4.8,warn:.95,radius:50,hit:1},
-        snake:{share:7,from:150,hp:54,damage:9,spd:1.5,keep:0,cast_from:120,cast_to:280,gap:4.2,warn:.55,radius:7,hit:.9,shot:215},
+        fairy:{share:5,from:300,hp:62,damage:12,spd:.9,keep:215,cast_from:120,cast_to:340,gap:4.8,warn:.95,radius:50,hit:.65}, // until 03.12.2026 from 240, hit 1 (K33: with the snake half of the early damage)
+        snake:{share:7,from:210,hp:54,damage:9,spd:1.5,keep:0,cast_from:120,cast_to:280,gap:4.2,warn:.7,radius:7,hit:.55,shot:215}, // until 03.12.2026 from 150, warning .55 s, hit .9 (K33)
         wisp:{share:5,from:330,hp:74,damage:12,spd:.8,keep:0,cast_from:0,cast_to:74,gap:3.6,warn:.9,radius:66,hit:1.1},
         wisp_elite:{share:.6,from:600,hp:420,damage:16,spd:.7,keep:0,cast_from:0,cast_to:110,gap:4.4,warn:1.1,radius:116,hit:1.3}
     };

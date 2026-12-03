@@ -16,7 +16,7 @@ function combo_flawless(_pl) {return global.combo.flawless;}
 function combo_power(_pl,_flawless) {
     var w=round(_pl.weapon.damage+_pl.player_power*_pl.weapon.power_scale)*(variable_instance_exists(_pl,"weapon_damage_mult") ? _pl.weapon_damage_mult : 1);
     var rank=_flawless ? talent_stat("weapon_nine") : talent_stat("combo_charge");
-    return max(1,round(w*(rank>=2 ? 1.5 : 1)));
+    return max(1,round(w*(rank>=2 ? 1.5 : 1)*.6)); // *.6 since 03.12.2026: strongest single source of damage (K33)
 }
 function combo_charge_add(_pl,_n) {
     if(!combo_has_charge() || !instance_exists(_pl))return;
