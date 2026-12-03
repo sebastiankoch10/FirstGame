@@ -124,7 +124,7 @@ function ab3_roll_end(_pl,_A) {
     if(spell_var(AB3_QUAKE,"quake") && _A.rolls mod 3==0) {
         var r=combat_view_rect(0),q=round(dmg*.5),pl0=_pl;
         with(ObjectMonster)if(hp>0 && point_in_rectangle(x,y,r.left,r.top,r.right,r.bottom)){hit_stun=max(hit_stun,1);apply_attack_damage(id,q,pl0,AB3_QUAKE);}
-        fx_shock(_pl.x,_pl.y,220,make_color_rgb(170,136,92));
+        fx_shock(_pl.x,_pl.y,220,3);
     }
     run_stats_cast(AB3_QUAKE);fg_sfx("explosion");e.cooldown_timer=e.cooldown;
 }
@@ -470,7 +470,7 @@ function ab3_pv_step(_pl,_dt) {
     else S.still+=_dt;
     if(lb>0) {
         if(spell_var(AB3_BULWARK,"ground") && S.still>=.8 && _pl.hp<_pl.max_hp){S.ground_t+=_dt;if(S.ground_t>=1){S.ground_t=0;var b=_pl.hp;_pl.hp=min(_pl.max_hp,_pl.hp+1);run_stats_heal(AB3_BULWARK,_pl.hp-b);}}
-        if(spell_var(AB3_BULWARK,"rock") && S.still>=3 && !S.rock_done){S.rock_done=true;var px=_pl.x,py=_pl.y;with(ObjectMonster)if(hp>0 && !boss_is_actor(id) && point_distance(x,y,px,py)<140){var a=point_direction(px,py,x,y);knock_vx=lengthdir_x(300,a);knock_vy=lengthdir_y(300,a);hit_stun=max(hit_stun,.5);}fx_shock(_pl.x,_pl.y,140,make_color_rgb(170,136,92));}
+        if(spell_var(AB3_BULWARK,"rock") && S.still>=3 && !S.rock_done){S.rock_done=true;var px=_pl.x,py=_pl.y;with(ObjectMonster)if(hp>0 && !boss_is_actor(id) && point_distance(x,y,px,py)<140){var a=point_direction(px,py,x,y);knock_vx=lengthdir_x(300,a);knock_vy=lengthdir_y(300,a);hit_stun=max(hit_stun,.5);}fx_shock(_pl.x,_pl.y,140,3);}
     }
     // Geisterschritt: after-image, double roll
     if(S.decoy.t>0)S.decoy.t-=_dt;

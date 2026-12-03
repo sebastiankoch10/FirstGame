@@ -25,6 +25,8 @@ What the sheets do not keep, and what the tool does about it (check of 03.12.202
     hits 7-9 of the Samurai and the Waldlaeufer have true left rows and keep them (rowmap "left").
   - Colours. One palette per figure (median cut), alpha cut at 50 %, colours snapped to it; the hits 7-9 of the
     Samurai and the Waldlaeufer snap to the colours of their sprites in the project (`palette_from`).
+  - Smears. The hits 7-9 of the Samurai lose the slash smears painted into the poses (smear_strip.py, `strip_smears`;
+    user 03.12.2026: only Codex's effect boards show the stroke of a hit).
   - Canvas. The feet stand on the foot line (one row above the origin), the body axis on the origin; the canvas grows
     for poses that reach far (a thrown chain), all frames of a sprite share it.
 
@@ -48,6 +50,7 @@ sys.path.insert(0, str(ROOT / "tests" / "tools" / "assets"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from codex_cells import ALPHA_CUT, body_height, cut  # noqa: E402
 from import_character_models import to_lab  # noqa: E402
+from smear_strip import strip_smears  # noqa: E402
 
 DRAWN = ("down", "down_left", "left", "up_left", "up")
 ROWMAPS = {
@@ -112,7 +115,7 @@ FIGURES = {
         "cast": S("move", "fuchs/schweifgeste", 8, 4, range(4), rowmap="left", per_row=False),
         "hurt": S("move", "fuchs/treffer", 8, 2, (0, 1), rowmap="left", per_row=False),
     }),
-    "samurai": dict(stand=84, colours=40, palette_from="samurai", states={
+    "samurai": dict(stand=84, colours=40, palette_from="samurai", strip_smears=True, states={
         "hit7": S("hits", "samurai/hit7", 8, 5, range(5), .97, rowmap="left", contact=3),
         "hit8": S("hits", "samurai/hit8", 8, 6, range(6), .97, rowmap="left", contact=3),
         "hit9": S("hits", "samurai/hit9", 8, 6, range(6), .97, rowmap="left", contact=3),
@@ -270,6 +273,8 @@ def build(only=None):
                     parts.append(shrink(p, factor, pal, pal_lab))
                 if parts:
                     frames, origin = compose(parts)
+                    if fig.get("strip_smears"):  # the hit's effect is Codex's board (user 03.12.2026)
+                        frames = [strip_smears(f)[0] for f in frames]
                     plan.append(("spr_fg_%s_%s_%s" % (actor, state, d), frames, origin))
     return plan, findings, notes
 

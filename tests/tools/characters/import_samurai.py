@@ -8,6 +8,8 @@ What the tool does:
   - cuts every pose out of its cell (the body and what is connected to it; a blade may reach into the next cell);
   - scales all poses by one factor, measured on the ready stance, so the figure stands STAND px tall like the other
     classes; premultiplied area filter, alpha cut at 50 %, colours snapped to one palette of the figure;
+  - removes the slash smears painted into the attack poses (smear_strip.py; user 03.12.2026: only Codex's effect
+    boards show the stroke of a hit);
   - puts the feet on the foot line and the body (not the blade or the cape) on the middle of the cell;
   - writes spr_fg_samurai_<state>_<direction> for the five drawn directions of the engine (the right side is mirrored
     at run time, like every class).
@@ -35,6 +37,7 @@ sys.path.insert(0, str(ROOT / "tests" / "tools" / "levels"))
 sys.path.insert(0, str(ROOT / "tests" / "tools" / "assets"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from import_character_models import CELL, FOOT_LINE, ORIGIN, to_lab  # noqa: E402  (same cell, foot line and origin as the other classes)
+from smear_strip import strip_smears  # noqa: E402
 
 STAND = 84                    # px: the adult Samurai stands a little taller than the 80 px of the other classes
 ROWS = ("right", "up_right", "up", "up_left", "left", "down_left", "down", "down_right")
@@ -178,6 +181,8 @@ def build():
         for d in DRAWN:
             row = ROWS.index(d)
             frames = [scale_pose(cut(atl[key], row, c), factor, pal, pal_lab) for c in poses]
+            if state.startswith("attack"):  # the hit's effect is Codex's board (user 03.12.2026), not a painted smear
+                frames = [strip_smears(f)[0] for f in frames]
             for i, f in enumerate(frames):
                 if not (f[..., 3] > 0).any(): findings.append("%s %s pose %d is empty" % (state, d, poses[i]))
             plan.append(("spr_fg_samurai_%s_%s" % (state, d), frames))

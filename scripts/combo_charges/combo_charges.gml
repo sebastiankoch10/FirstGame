@@ -43,7 +43,7 @@ function combo_discharge(_pl,_flawless,_cls=undefined,_el=undefined) { // class 
     var cls=is_undefined(_cls) ? talent_class_key() : _cls,el=is_undefined(_el) ? combo_element(_flawless) : _el,pw=combo_power(_pl,_flawless),x0=_pl.x,y0=_pl.y-10;
     var dir=variable_instance_exists(_pl,"attack_direction") ? _pl.attack_direction : 0,t=combat_nearest(_pl,420);
     if(instance_exists(t))dir=point_direction(_pl.x,_pl.y-10,t.x,t.y-10);
-    run_stats_cast(-3);fx_shock(_pl.x,_pl.y,_flawless ? 200 : 120,_flawless ? make_color_rgb(255,214,120) : make_color_rgb(150,200,255));fg_sfx(_flawless ? "explosion" : "spell_select");
+    run_stats_cast(-3);fx_shock(_pl.x,_pl.y,_flawless ? 200 : 120,_flawless ? 3.5 : 2.5); // a colourless distortion (its 4th argument was a colour until 03.12.2026: a huge strength drew a black ring)fg_sfx(_flawless ? "explosion" : "spell_select");
     feedback_toast_add(combo_discharge_name(cls,el,_flawless),_flawless ? make_color_rgb(255,214,120) : make_color_rgb(170,210,255));
     attack_fx_discharge(_pl,cls,el,_flawless,dir,t); // Codex's board of the discharge on top of its drawn form (scripts/attack_fx)
     if(!_flawless) {
@@ -130,7 +130,7 @@ function combo_field_step(_f,_dt) {
                 if(_f.el==2){_f.angle2=_f.angle+90;var cx=(_f.x+ex)*.5,cy=(_f.y+ey)*.5,ax=cx-lengthdir_x(200,_f.angle2),ay=cy-lengthdir_y(200,_f.angle2),bx=cx+lengthdir_x(200,_f.angle2),by=cy+lengthdir_y(200,_f.angle2);var w=spell_targets(cx,cy,210);for(var i=0;i<array_length(w);i++)if(boss_point_segment_distance(w[i].x,w[i].y-10,ax,ay,bx,by)<=_f.radius+w[i].contact_radius)apply_attack_damage(w[i],_f.damage*.6,pl,-3);}
                 if(_f.el==0)for(var s=0;s<6;s++)spell_field_add(-3,"cx_burn",_f.x+lengthdir_x(60+s*80,_f.angle),_f.y+lengthdir_y(60+s*80,_f.angle),34,max(1,round(_f.damage*.06)),2,1);
                 if(_f.el==1){var z=spell_targets((_f.x+ex)*.5,(_f.y+ey)*.5,290);for(var i=0;i<array_length(z);i++)if(!boss_is_actor(z[i]) && boss_point_segment_distance(z[i].x,z[i].y-10,_f.x,_f.y,ex,ey)<=40)z[i].hit_stun=max(z[i].hit_stun,1.5);}
-                fx_shock(_f.x+lengthdir_x(260,_f.angle),_f.y+lengthdir_y(260,_f.angle),90,make_color_rgb(235,240,255));}
+                fx_shock(_f.x+lengthdir_x(260,_f.angle),_f.y+lengthdir_y(260,_f.angle),90,3);}
             break;
         case "cx_burn": // burning ground of a fire twist
             if(_f.age>=_f.next){_f.next=_f.age+.5;var v=spell_targets(_f.x,_f.y,_f.radius);for(var i=0;i<array_length(v);i++){apply_attack_damage(v[i],_f.damage,pl,-3);v[i].burn_time=max(v[i].burn_time,60);}}
@@ -140,7 +140,7 @@ function combo_field_step(_f,_dt) {
             if(_f.age>=_f.next){_f.next=_f.age+.25;combo_area(_f.x,_f.y,40,_f.damage);}
             break;
         case "cx_meteorball": // Meteorball: the ball falls from the sky, then lava for 5 s
-            if(_f.ticks==0 && _f.age>=.7){_f.ticks=1;combo_area(_f.x,_f.y,_f.radius,_f.damage);fxp_impact(_f.x,_f.y,1,.9);fx_shock(_f.x,_f.y,_f.radius,make_color_rgb(255,140,60));fg_sfx("explosion");}
+            if(_f.ticks==0 && _f.age>=.7){_f.ticks=1;combo_area(_f.x,_f.y,_f.radius,_f.damage);fxp_impact(_f.x,_f.y,1,.9);fx_shock(_f.x,_f.y,_f.radius,3);fg_sfx("explosion");}
             if(_f.ticks>=1 && _f.age>=_f.next){_f.next=_f.age+.5;var v=spell_targets(_f.x,_f.y,_f.radius*.8);for(var i=0;i<array_length(v);i++){apply_attack_damage(v[i],max(1,round(_f.damage*.05)),pl,-3);v[i].burn_time=max(v[i].burn_time,60);}}
             break;
         case "cx_titan": // Titanenball: a huge ball rolls in a circle around the hero
@@ -176,7 +176,7 @@ function combo_field_step(_f,_dt) {
             if(_f.age>=_f.duration-.05 && variable_struct_exists(_f,"boom") && _f.boom && !variable_struct_exists(_f,"ended")){_f.ended=true;combo_area(_f.x,_f.y,120,_f.damage*3);fxp_impact(_f.x,_f.y,1,.8);fg_sfx("explosion");}
             break;}
         case "cx_stop": // Zeitstillstand: after two seconds every frozen enemy takes all the cuts at once
-            if(_f.ticks==0 && _f.age>=2){_f.ticks=1;for(var i=0;i<array_length(_f.list);i++){var e=_f.list[i];if(instance_exists(e) && e.hp>0){apply_attack_damage(e,_f.damage,pl,-3);chain_segment_add(e.x-24,e.y-30,e.x+24,e.y+6,1);}}fx_shock(pl.x,pl.y,260,make_color_rgb(200,230,255));}
+            if(_f.ticks==0 && _f.age>=2){_f.ticks=1;for(var i=0;i<array_length(_f.list);i++){var e=_f.list[i];if(instance_exists(e) && e.hp>0){apply_attack_damage(e,_f.damage,pl,-3);chain_segment_add(e.x-24,e.y-30,e.x+24,e.y+6,1);}}fx_shock(pl.x,pl.y,260,3);}
             break;
         case "cx_dash": // Blitzschritt: the samurai jumps through up to eight enemies
             if(_f.left>0 && _f.age>=_f.next){_f.next=_f.age+.1;var t=combat_nearest(pl,360);
@@ -188,7 +188,7 @@ function combo_field_step(_f,_dt) {
 }
 function combo_field_draw(_f,_k) {
     if(string_pos("cx_",_f.kind)!=1)return false; // other fields are drawn by their own code
-    var pl=ObjectPlayer,fel=variable_struct_exists(_f,"el") ? _f.el : -1,ec=fel==0 ? make_color_rgb(255,150,60) : (fel==1 ? make_color_rgb(160,225,255) : (fel==2 ? make_color_rgb(150,200,255) : make_color_rgb(240,230,200)));
+    var pl=ObjectPlayer,fel=variable_struct_exists(_f,"el") ? _f.el : -1,ec=fel==0 ? make_color_rgb(255,150,60) : (fel==1 ? make_color_rgb(160,225,255) : (fel==2 ? make_color_rgb(150,200,255) : (talent_class_key()=="Mage" ? make_color_rgb(240,230,200) : weapon_fx_color(-1,2)))); // weapon classes: steel without an element (03.12.2026)
     switch(_f.kind) {
         case "cx_storm": // three rings of wind turning at different heights, the near one brightest (3D)
             for(var l=0;l<3;l++){var rr=_f.radius*(.55+l*.22),h=6+l*10,a0=_f.age*(700-l*120);for(var s=0;s<14;s++){var a=a0+s*25,px=_f.x+lengthdir_x(rr,a),py=_f.y-h+lengthdir_y(rr*.45,a),front=lengthdir_y(1,a)>0;draw_set_alpha((front ? .75 : .3)*_k);draw_set_color(front ? ec : merge_color(ec,c_black,.4));draw_rectangle(px,py,px+(front ? 2 : 1),py+1,false);}}

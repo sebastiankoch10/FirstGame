@@ -25,7 +25,7 @@ Die vier Spielfiguren (Schwertmeister, Arkanistin, Waldläufer, seit 29.11. Samu
 - **Tests:** Suite `visual` (`tests/visual_harness.gml`: alle Zustände in acht Richtungen, Standhöhe im Spiel gemessen, Kontaktbogen), Suite `feature` (Sprites, Spiegelung, Angriffsstufen), Suite `classes` (Ursprünge).
 
 - **Samurai (seit 29.11., vierte Klasse):** 75 Sprites `spr_fg_samurai_<zustand>_<richtung>` aus sechs Bögen von Codex (`FirstGame_ArtPack/characters/samurai_animation_drafts_2026-11/`: Laufen, Springen, Rolle, Schnitt, Stich, Fächer; 8 Richtungen × 8 Posen).
-  - Import: `python tests/tools/characters/import_samurai.py [--sheet PNG|--check]`. Es schneidet jede Pose mit allem, was am Körper hängt, aus ihrer Zelle, skaliert alle mit einem Faktor (Standhöhe 82–84 px), stellt die Füße auf die Fußlinie (die Klingenspitze darf darunter reichen) und den Körper auf die Zellmitte, 40 Farben.
+  - Import: `python tests/tools/characters/import_samurai.py [--sheet PNG|--check]`. Es schneidet jede Pose mit allem, was am Körper hängt, aus ihrer Zelle, skaliert alle mit einem Faktor (Standhöhe 82–84 px), stellt die Füße auf die Fußlinie (die Klingenspitze darf darunter reichen) und den Körper auf die Zellmitte, 40 Farben. Seit 03.12. entfernt es die in die Angriffsposen gemalten Schlagbögen und Wirbel (`tests/tools/characters/smear_strip.py`, auch für Hit 7–9 in `import_codex_figures.py`); den Schlag zeigt nur noch der Effekt-Bogen von Codex (Nutzer: „man soll nur die neuen sehen“).
   - Platzhalter aus Vorhandenem: Stehen, Drehen, Treffer = Bereitschaftspose; Gehen = Laufen; Fallen, Landen = Teile des Sprungs; Hechtsprung, Slide = Teile der Rolle; Tod = Hocke des Sprungs.
 
 ## Wie der Import arbeitet

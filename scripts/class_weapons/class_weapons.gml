@@ -2,8 +2,10 @@
 function class_weapon_init() {class_combo_index=0;class_pending=0;class_release=0;class_target=noone;class_target_x=x;class_target_y=y;}
 function class_fx_add(_kind,_x,_y,_damage,_radius,_duration,_sx=0,_sy=0,_angle=0) {
     if(!variable_global_exists("class_effects"))global.class_effects=[];
-    if(array_length(global.class_effects)>=48)return;
-    array_push(global.class_effects,{kind:_kind,x:_x,y:_y,sx:_sx,sy:_sy,damage:_damage,radius:_radius,duration:_duration,age:0,ticks:0,angle:_angle});
+    if(array_length(global.class_effects)>=48)return undefined;
+    var f={kind:_kind,x:_x,y:_y,sx:_sx,sy:_sy,damage:_damage,radius:_radius,duration:_duration,age:0,ticks:0,angle:_angle};
+    array_push(global.class_effects,f);
+    return f;
 }
 function class_weapon_area(_x,_y,_radius,_damage) {
     var targets=spell_targets(_x,_y,_radius);for(var i=0;i<array_length(targets);i++)apply_attack_damage(targets[i],_damage,ObjectPlayer,0);
@@ -155,7 +157,7 @@ function class_effects_step(_dt) {
         if(f.kind=="mage_circle" && f.age>=.3 && f.ticks==0) {
             class_weapon_area(f.x,f.y,f.radius,f.damage);f.ticks++;class_fx_burst(f.x,f.y,f.radius,2);
         }
-        if(f.kind=="sword_wave" && f.age>=.06 && f.ticks==0) {class_weapon_area(f.x,f.y,f.radius,f.damage+0);f.ticks++;light_pulse(f.x,f.y,f.radius*2,make_color_rgb(255,196,120),.7,.25);}
+        if(f.kind=="sword_wave" && f.age>=.06 && f.ticks==0) {class_weapon_area(f.x,f.y,f.radius,f.damage+0);f.ticks++;light_pulse(f.x,f.y,f.radius*2,weapon_fx_color(variable_struct_exists(f,"el") ? f.el : -1,1),.7,.25);}
         if(f.kind=="mage_star_nova") {
             if(f.age>=1 && f.ticks==0){class_weapon_area(f.x,f.y,f.radius,f.damage+0);f.ticks++;class_fx_burst(f.x,f.y,f.radius,3);fg_sfx("mage_implosion");}
             if(f.ticks==1 && f.age<1.32){var pulled=spell_targets(f.x,f.y,f.radius*1.4);for(var j=0;j<array_length(pulled);j++){var e=pulled[j];if(boss_is_actor(e))continue;var ox=e.x,oy=e.y,a=point_direction(e.x,e.y-10,f.x,f.y),pull=min(240*_dt,point_distance(e.x,e.y-10,f.x,f.y));e.x+=lengthdir_x(pull,a);e.y+=lengthdir_y(pull,a);scenery_resolve(e,ox,oy);}}
@@ -221,10 +223,10 @@ function class_effects_draw() {
             vfx_magic_circle(f.x,f.y,f.radius,p,f.age,tier);
         }
         if(f.kind=="sword_wave") {
-            var p2=clamp(f.age/f.duration,0,1);gpu_set_blendmode(bm_add);
+            var p2=clamp(f.age/f.duration,0,1),wcol=weapon_fx_color(variable_struct_exists(f,"el") ? f.el : -1,1);gpu_set_blendmode(bm_add); // steel or the hit's element (03.12.2026)
             // loose strokes of the pressure wave instead of closed rings (29.11.2026: no shape that reads like a marker)
             var wr_=f.radius*(.25+.75*p2);
-            for(var ws=0;ws<9;ws++){var wa=ws*40+vfx_hash(ws,round(f.x))*14+p2*30,wl=10+8*(vfx_hash(ws,7)*.5+.5);vfx_pixel_line(f.x+lengthdir_x(wr_,wa),f.y+lengthdir_y(wr_*.8,wa),f.x+lengthdir_x(wr_,wa+wl),f.y+lengthdir_y(wr_*.8,wa+wl),1,make_color_rgb(255,190,110),.6*(1-p2));}
+            for(var ws=0;ws<9;ws++){var wa=ws*40+vfx_hash(ws,round(f.x))*14+p2*30,wl=10+8*(vfx_hash(ws,7)*.5+.5);vfx_pixel_line(f.x+lengthdir_x(wr_,wa),f.y+lengthdir_y(wr_*.8,wa),f.x+lengthdir_x(wr_,wa+wl),f.y+lengthdir_y(wr_*.8,wa+wl),1,wcol,.6*(1-p2));}
             gpu_set_blendmode(bm_normal);draw_set_alpha(1);draw_set_color(c_white);
         }
         if(f.kind=="mage_star" || f.kind=="mage_star_nova") {

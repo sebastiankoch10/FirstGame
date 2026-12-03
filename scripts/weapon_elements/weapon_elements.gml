@@ -39,6 +39,13 @@ function weapon_element_vfx() {
     if(!instance_exists(ObjectPlayer) || !variable_instance_exists(ObjectPlayer,"weapon_element") || ObjectPlayer.weapon_element<0)return -1;
     return element_vfx(ObjectPlayer.weapon_element);
 }
+/// Colour of the weapon effects of the classes with a weapon (user 03.12.2026: hits "grau wie von einer Waffe", the
+/// element of the node that owns the hit colours them): steel without an element, otherwise the element's palette.
+/// _tone 0 dark, 1 middle, 2 light (like vfx_palette).
+function weapon_fx_color(_el,_tone=1) {
+    static steel=[make_color_rgb(92,100,112),make_color_rgb(200,208,218),make_color_rgb(244,247,250)];
+    return _el>=0 ? element_color(_el,clamp(_tone,0,2)) : steel[clamp(_tone,0,2)];
+}
 /// On-hit mechanics of the active element. Called from apply_attack_damage for weapon hits (spell id 0); the guard keeps
 /// explosions and arcs from triggering themselves.
 function weapon_element_hit(_t,_dmg) {

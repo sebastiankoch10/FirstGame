@@ -5,6 +5,7 @@ updated: 2026-12-03
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
 ## Antworten des Nutzers (03.12.2026)
+- **2026-12-03 · K40 umgesetzt (Agent nach dem Auftrag des Nutzers):** Unter einem Codex-Bogen zeichnet das Spiel keine eigene Schlagspur an der Reichweite (`vfx_slash_reach`, Platzhalter vom 30.11. „bis zu den Schlaggrafiken des Nutzers“), keine Funken und Tempolinien mehr; die in die Samurai-Posen gemalten Schlagbögen entfernt der Import. Waffenklassen: ohne Element Stahl (`weapon_fx_color`), mit Element die Farbe des Knotens, dem der Hit gehört. Die Blitzfarbe (Nutzer „gelb“, Spiel blauweiß, Codex-Bögen lila) entscheidet der Nutzer mit dem Farbkonzept (K44).
 - **2026-12-03 abends · Spieltest, Antworten per Auswahl (Nutzer; Vorschläge des Agenten):**
   - Stufentempo: nur die erste Minute ist schnell, danach normale Kosten (Ziel etwa 6–8 Fähigkeitsränge in Minute 3, etwa 20 in Minute 10, alles auf 9 um Minute 25–30). Ersetzt „die ersten sechs Stufen kommen schnell“ vom 01.12.
   - Gegnerleben: Fußvolk braucht schon am Anfang 2–3 Auto-Hits, die 30 % Leben bis Minute 5 (01.12.) entfallen, Gegner etwa 10 % schneller. Ersetzt „Fußvolk darf mit einem Treffer sterben“.
