@@ -1,0 +1,220 @@
+{
+  "name": "kette",
+  "cell": 512,
+  "art_pixel": 2,
+  "content_side": 352,
+  "anchor": [
+    0.5,
+    0.75
+  ],
+  "sources": [
+    {
+      "file": "quelle_imagegen.png",
+      "grid": [
+        8,
+        9
+      ],
+      "auto_rows": true,
+      "prompt": "Original premium pixel-art RPG modular VFX atlas, grayscale ONLY, truly transparent background. NO text, NO grid, NO halo, NO glow, NO backdrop, NO ground shadow. Logical grid EIGHT columns by NINE rows, generously separated cells. Rows1-3 are RANK1: BACK layer only / CORE layer only / FRONT layer only. Rows4-6 are RANK6 with larger silhouette and a genuinely additional structural component: BACK / CORE / FRONT. Rows7-9 RANK9 same silhouette size6 with dark jagged lightning thin white cores: BACK / CORE / FRONT. These are isolated aligned layers, never repeat the full object in all three. Every group shares exact center and art scale, all forms contained well within cells. Full charcoal-to-white grayscale facets with sharply defined square pixel clusters, 8-value ramp, sculpted depth, not smooth illustration. Rank1 compact,6 about twice,9 same6. Default eight time frames:1-2 gathering,3 peak contact flash,4 impact continuation,5-8 dissipation unless specified LOOP. Draw a reusable NEUTRAL technique; elemental shapes come from other components. Requirements: KETTE / CHAIN connection between two local endpoints, oriented horizontally, a flexible branching bolt woven with curved energy band. Rear fine trailing secondary branches, core connected sharp main path from25% to75% width at50%height, front branching small sparks. No gaps in main path. Rank6 adds second fork bridging same endpoints, rank9 dark white-core forks. Frame3 strongest contact,5-8 diminishing. No ground or shadow.",
+      "row_bounds": [
+        [
+          0,
+          136
+        ],
+        [
+          136,
+          245
+        ],
+        [
+          245,
+          359
+        ],
+        [
+          359,
+          482
+        ],
+        [
+          482,
+          603
+        ],
+        [
+          603,
+          724
+        ],
+        [
+          724,
+          860
+        ],
+        [
+          860,
+          1001
+        ],
+        [
+          1001,
+          1190
+        ]
+      ],
+      "recover_overflow": true,
+      "cell_side": 285
+    }
+  ],
+  "sheets": [
+    {
+      "file": "kette_ferne.png",
+      "loop": false,
+      "rows": [
+        {
+          "label": "neutral Stufe 1",
+          "source": 0,
+          "row": 0,
+          "alpha_cut": 112,
+          "ramp_ceiling": 112
+        },
+        {
+          "label": "neutral Stufe 6",
+          "source": 0,
+          "row": 3,
+          "alpha_cut": 112,
+          "ramp_ceiling": 112
+        },
+        {
+          "label": "neutral Stufe 9",
+          "source": 0,
+          "row": 6,
+          "alpha_cut": 112,
+          "ramp_ceiling": 112
+        }
+      ],
+      "allow_empty_after": 5
+    },
+    {
+      "file": "kette_kern.png",
+      "loop": false,
+      "rows": [
+        {
+          "label": "neutral Stufe 1",
+          "source": 0,
+          "row": 1,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 6",
+          "source": 0,
+          "row": 4,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 9",
+          "source": 0,
+          "row": 7,
+          "alpha_cut": 144
+        }
+      ],
+      "allow_empty_after": 5
+    },
+    {
+      "file": "kette_naehe.png",
+      "loop": false,
+      "rows": [
+        {
+          "label": "neutral Stufe 1",
+          "source": 0,
+          "row": 2,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 6",
+          "source": 0,
+          "row": 5,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 9",
+          "source": 0,
+          "row": 8,
+          "alpha_cut": 144
+        }
+      ],
+      "allow_empty_after": 5
+    }
+  ],
+  "composites": [
+    {
+      "name": "kette",
+      "rows": [
+        {
+          "label": "Stufe 1",
+          "layers": [
+            {
+              "file": "kette_ferne.png",
+              "row": 0
+            },
+            {
+              "file": "kette_kern.png",
+              "row": 0
+            },
+            {
+              "file": "kette_naehe.png",
+              "row": 0
+            }
+          ]
+        },
+        {
+          "label": "Stufe 6",
+          "layers": [
+            {
+              "file": "kette_ferne.png",
+              "row": 1
+            },
+            {
+              "file": "kette_kern.png",
+              "row": 1
+            },
+            {
+              "file": "kette_naehe.png",
+              "row": 1
+            }
+          ]
+        },
+        {
+          "label": "Stufe 9",
+          "layers": [
+            {
+              "file": "kette_ferne.png",
+              "row": 2
+            },
+            {
+              "file": "kette_kern.png",
+              "row": 2
+            },
+            {
+              "file": "kette_naehe.png",
+              "row": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "derivatives": [],
+  "derived_checks": [],
+  "overlays": [
+    {
+      "file": "kette_naehe.png",
+      "rows": [
+        2
+      ],
+      "source": "../../bausteine/haki_kranz/haki_kranz_naehe.png",
+      "columns": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  ]
+}

@@ -1,0 +1,370 @@
+{
+  "name": "welle_ring",
+  "cell": 512,
+  "art_pixel": 2,
+  "content_side": 352,
+  "anchor": [
+    0.5,
+    0.5
+  ],
+  "sources": [
+    {
+      "file": "quelle_imagegen.png",
+      "grid": [
+        8,
+        9
+      ],
+      "auto_rows": true,
+      "prompt": "Original premium pixel-art RPG modular VFX atlas, grayscale ONLY, truly transparent background. NO text, NO grid, NO halo, NO glow, NO backdrop, NO ground shadow. Logical grid EIGHT columns by NINE rows, generously separated cells. Rows1-3 are RANK1: BACK layer only / CORE layer only / FRONT layer only. Rows4-6 are RANK6 with larger silhouette and a genuinely additional structural component: BACK / CORE / FRONT. Rows7-9 RANK9 same silhouette size6 with dark jagged lightning thin white cores: BACK / CORE / FRONT. These are isolated aligned layers, never repeat the full object in all three. Every group shares exact center and art scale, all forms contained well within cells. Full charcoal-to-white grayscale facets with sharply defined square pixel clusters, 8-value ramp, sculpted depth, not smooth illustration. Rank1 compact,6 about twice,9 same6. Default eight time frames:1-2 gathering,3 peak contact flash,4 impact continuation,5-8 dissipation unless specified LOOP. Draw a reusable NEUTRAL technique; elemental shapes come from other components. Requirements: WELLE / RING expanding dimensional fragmented energy wave, both wavefront and circular nova seen in topdown oblique perspective, never a flat outline. Rear back semicircle smaller and dimmer, core luminous thick breaking wave crest, front larger brighter breaking front semicircle and particles. 1-2 compressed wave,3 blast,4 crest,5-8 expanding and fading. Rank6 adds shards propelled with crest.",
+      "row_bounds": [
+        [
+          0,
+          151
+        ],
+        [
+          151,
+          290
+        ],
+        [
+          290,
+          419
+        ],
+        [
+          419,
+          542
+        ],
+        [
+          542,
+          678
+        ],
+        [
+          678,
+          807
+        ],
+        [
+          807,
+          934
+        ],
+        [
+          934,
+          1072
+        ],
+        [
+          1072,
+          1246
+        ]
+      ],
+      "cell_side": 174
+    }
+  ],
+  "sheets": [
+    {
+      "file": "welle_ring_ferne.png",
+      "loop": false,
+      "rows": [
+        {
+          "label": "neutral Stufe 1",
+          "source": 0,
+          "row": 0,
+          "alpha_cut": 112
+        },
+        {
+          "label": "neutral Stufe 6",
+          "source": 0,
+          "row": 3,
+          "alpha_cut": 112
+        },
+        {
+          "label": "neutral Stufe 9",
+          "source": 0,
+          "row": 6,
+          "alpha_cut": 112
+        }
+      ],
+      "allow_empty_after": 5
+    },
+    {
+      "file": "welle_ring_kern.png",
+      "loop": false,
+      "rows": [
+        {
+          "label": "neutral Stufe 1",
+          "source": 0,
+          "row": 1,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 6",
+          "source": 0,
+          "row": 4,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 9",
+          "source": 0,
+          "row": 7,
+          "alpha_cut": 144
+        }
+      ],
+      "allow_empty_after": 5
+    },
+    {
+      "file": "welle_ring_naehe.png",
+      "loop": false,
+      "rows": [
+        {
+          "label": "neutral Stufe 1",
+          "source": 0,
+          "row": 2,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 6",
+          "source": 0,
+          "row": 5,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 9",
+          "source": 0,
+          "row": 8,
+          "alpha_cut": 144
+        }
+      ],
+      "allow_empty_after": 5
+    }
+  ],
+  "composites": [
+    {
+      "name": "welle_ring",
+      "rows": [
+        {
+          "label": "Stufe 1",
+          "layers": [
+            {
+              "file": "welle_ring_ferne.png",
+              "row": 0
+            },
+            {
+              "file": "welle_ring_kern.png",
+              "row": 0
+            },
+            {
+              "file": "welle_ring_naehe.png",
+              "row": 0
+            }
+          ]
+        },
+        {
+          "label": "Stufe 6",
+          "layers": [
+            {
+              "file": "welle_ring_ferne.png",
+              "row": 1
+            },
+            {
+              "file": "welle_ring_kern.png",
+              "row": 1
+            },
+            {
+              "file": "welle_ring_naehe.png",
+              "row": 1
+            }
+          ]
+        },
+        {
+          "label": "Stufe 9",
+          "layers": [
+            {
+              "file": "welle_ring_ferne.png",
+              "row": 2
+            },
+            {
+              "file": "welle_ring_kern.png",
+              "row": 2
+            },
+            {
+              "file": "welle_ring_naehe.png",
+              "row": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "welle_ring_front",
+      "rows": [
+        {
+          "label": "front Stufe 1",
+          "layers": [
+            {
+              "file": "welle_ring_front_ferne.png",
+              "row": 0
+            },
+            {
+              "file": "welle_ring_front_kern.png",
+              "row": 0
+            },
+            {
+              "file": "welle_ring_front_naehe.png",
+              "row": 0
+            }
+          ]
+        },
+        {
+          "label": "front Stufe 6",
+          "layers": [
+            {
+              "file": "welle_ring_front_ferne.png",
+              "row": 1
+            },
+            {
+              "file": "welle_ring_front_kern.png",
+              "row": 1
+            },
+            {
+              "file": "welle_ring_front_naehe.png",
+              "row": 1
+            }
+          ]
+        },
+        {
+          "label": "front Stufe 9",
+          "layers": [
+            {
+              "file": "welle_ring_front_ferne.png",
+              "row": 2
+            },
+            {
+              "file": "welle_ring_front_kern.png",
+              "row": 2
+            },
+            {
+              "file": "welle_ring_front_naehe.png",
+              "row": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "derivatives": [
+    {
+      "file": "welle_ring_front_ferne.png",
+      "base": "welle_ring_ferne.png",
+      "mode": "lower",
+      "split_y": 256
+    },
+    {
+      "file": "welle_ring_front_kern.png",
+      "base": "welle_ring_kern.png",
+      "mode": "lower",
+      "split_y": 256
+    },
+    {
+      "file": "welle_ring_front_naehe.png",
+      "base": "welle_ring_naehe.png",
+      "mode": "lower",
+      "split_y": 256
+    }
+  ],
+  "derived_checks": [
+    {
+      "file": "welle_ring_front_ferne.png",
+      "loop": false,
+      "rows": [
+        {
+          "label": "neutral Stufe 1",
+          "source": 0,
+          "row": 0,
+          "alpha_cut": 112
+        },
+        {
+          "label": "neutral Stufe 6",
+          "source": 0,
+          "row": 3,
+          "alpha_cut": 112
+        },
+        {
+          "label": "neutral Stufe 9",
+          "source": 0,
+          "row": 6,
+          "alpha_cut": 112
+        }
+      ],
+      "allow_empty_after": 5,
+      "allow_empty": true
+    },
+    {
+      "file": "welle_ring_front_kern.png",
+      "loop": false,
+      "rows": [
+        {
+          "label": "neutral Stufe 1",
+          "source": 0,
+          "row": 1,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 6",
+          "source": 0,
+          "row": 4,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 9",
+          "source": 0,
+          "row": 7,
+          "alpha_cut": 144
+        }
+      ],
+      "allow_empty_after": 5,
+      "allow_empty": true
+    },
+    {
+      "file": "welle_ring_front_naehe.png",
+      "loop": false,
+      "rows": [
+        {
+          "label": "neutral Stufe 1",
+          "source": 0,
+          "row": 2,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 6",
+          "source": 0,
+          "row": 5,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 9",
+          "source": 0,
+          "row": 8,
+          "alpha_cut": 144
+        }
+      ],
+      "allow_empty_after": 5,
+      "allow_empty": true
+    }
+  ],
+  "overlays": [
+    {
+      "file": "welle_ring_naehe.png",
+      "rows": [
+        2
+      ],
+      "source": "../../bausteine/haki_kranz/haki_kranz_naehe.png",
+      "columns": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  ]
+}

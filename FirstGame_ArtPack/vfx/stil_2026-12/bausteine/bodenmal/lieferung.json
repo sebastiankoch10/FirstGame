@@ -1,0 +1,108 @@
+{
+  "name": "Bodenmal",
+  "cell": 512,
+  "art_pixel": 2,
+  "content_side": 352,
+  "anchor": [
+    0.5,
+    0.5
+  ],
+  "element": "neutral",
+  "primary_layer": "ferne",
+  "sources": [
+    {
+      "file": "quelle_imagegen.png",
+      "grid": [
+        8,
+        1
+      ],
+      "auto_trim": false,
+      "prompt": "Original high quality pixel-art action RPG reusable VFX component, not a whole attack. Grayscale ONLY, genuine transparent background. ONE horizontal row of exactly EIGHT animation cells, equal square cells, same origin at cell center, generous empty transparent margin all around. No text/grid/frame/background, no glow/halo, no ground shadow, no baked trajectory. Crisp square pixel clusters, 8-value grayscale charcoal to pure white, subtle dimensional facets. No copies of other game art. Draw ONLY this component, nothing else: Irregular fractured ground mark with charred cracks and tiny facets in isometric ellipse, no outlined perimeter, no solid disk, no shadow.1-2 crack gathering,3 fresh mark,4-8 slowly crumbling and fading. Reusable abstract texture not a symbol.",
+      "rect": [
+        0,
+        276,
+        2172,
+        448
+      ],
+      "cell_side": 272,
+      "white_matte": 220,
+      "edge_fringe": true,
+      "preserve_edge_columns": [
+        2
+      ]
+    }
+  ],
+  "sheets": [
+    {
+      "file": "bodenmal_ferne.png",
+      "loop": false,
+      "allow_empty": false,
+      "rows": [
+        {
+          "label": "neutral",
+          "source": 0,
+          "row": 0,
+          "alpha_cut": 112,
+          "blank": false
+        }
+      ],
+      "allow_empty_after": 5
+    },
+    {
+      "file": "bodenmal_kern.png",
+      "loop": false,
+      "allow_empty": true,
+      "rows": [
+        {
+          "label": "neutral",
+          "source": 0,
+          "row": 0,
+          "alpha_cut": 144,
+          "blank": true
+        }
+      ],
+      "allow_empty_after": 5
+    },
+    {
+      "file": "bodenmal_naehe.png",
+      "loop": false,
+      "allow_empty": true,
+      "rows": [
+        {
+          "label": "neutral",
+          "source": 0,
+          "row": 0,
+          "alpha_cut": 144,
+          "blank": true
+        }
+      ],
+      "allow_empty_after": 5
+    }
+  ],
+  "composites": [
+    {
+      "name": "bodenmal",
+      "rows": [
+        {
+          "label": "Bodenmal",
+          "layers": [
+            {
+              "file": "bodenmal_ferne.png",
+              "row": 0
+            },
+            {
+              "file": "bodenmal_kern.png",
+              "row": 0
+            },
+            {
+              "file": "bodenmal_naehe.png",
+              "row": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "derivatives": [],
+  "derived_checks": []
+}

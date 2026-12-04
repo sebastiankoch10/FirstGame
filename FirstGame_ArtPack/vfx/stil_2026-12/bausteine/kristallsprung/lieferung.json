@@ -1,0 +1,103 @@
+{
+  "name": "Kristallsprung",
+  "cell": 512,
+  "art_pixel": 2,
+  "content_side": 352,
+  "anchor": [
+    0.5,
+    0.5
+  ],
+  "element": "eis",
+  "primary_layer": "naehe",
+  "sources": [
+    {
+      "file": "quelle_imagegen.png",
+      "grid": [
+        8,
+        1
+      ],
+      "auto_trim": true,
+      "prompt": "Original high quality pixel-art action RPG reusable VFX component, not a whole attack. Grayscale ONLY, genuine transparent background. ONE horizontal row of exactly EIGHT animation cells, equal square cells, same origin at cell center, generous empty transparent margin all around. No text/grid/frame/background, no glow/halo, no ground shadow, no baked trajectory. Crisp square pixel clusters, 8-value grayscale charcoal to pure white, subtle dimensional facets. No copies of other game art. Draw ONLY this component, nothing else: Angular ice crystals erupt from a local ground origin and tip outward, geometric faceted crystal groups on a low perspective ellipse.1-2 facets push up,3 crystalline eruption peak,4 split,5-8 tip and fragment. No circular marker or painted shadow.",
+      "rect": [
+        0,
+        250,
+        2172,
+        461
+      ],
+      "cell_side": 272
+    }
+  ],
+  "sheets": [
+    {
+      "file": "kristallsprung_ferne.png",
+      "loop": false,
+      "allow_empty": true,
+      "rows": [
+        {
+          "label": "eis",
+          "source": 0,
+          "row": 0,
+          "alpha_cut": 112,
+          "blank": true
+        }
+      ],
+      "allow_empty_after": 5
+    },
+    {
+      "file": "kristallsprung_kern.png",
+      "loop": false,
+      "allow_empty": true,
+      "rows": [
+        {
+          "label": "eis",
+          "source": 0,
+          "row": 0,
+          "alpha_cut": 144,
+          "blank": true
+        }
+      ],
+      "allow_empty_after": 5
+    },
+    {
+      "file": "kristallsprung_naehe.png",
+      "loop": false,
+      "allow_empty": false,
+      "rows": [
+        {
+          "label": "eis",
+          "source": 0,
+          "row": 0,
+          "alpha_cut": 144,
+          "blank": false
+        }
+      ],
+      "allow_empty_after": 5
+    }
+  ],
+  "composites": [
+    {
+      "name": "kristallsprung",
+      "rows": [
+        {
+          "label": "Kristallsprung",
+          "layers": [
+            {
+              "file": "kristallsprung_ferne.png",
+              "row": 0
+            },
+            {
+              "file": "kristallsprung_kern.png",
+              "row": 0
+            },
+            {
+              "file": "kristallsprung_naehe.png",
+              "row": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "derivatives": [],
+  "derived_checks": []
+}

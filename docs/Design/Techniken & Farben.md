@@ -6,7 +6,7 @@ updated: 2026-12-04
 
 Nachschlagewerk für alle Effekte (Nutzer 04.12.2026): Grundtechniken, Bausteine und Farben auf einen Blick, dazu die Zuordnung „Attacke → Techniken“. Beschreibt der Nutzer eine Attacke mit diesen Namen, ist eindeutig, was gemeint ist. Die Regeln dahinter stehen in [[Visuelles Leitbild & Animation]] Abschnitt 8 (Ebenen, Tiefe, Licht, Zeitablauf, Rangmuster, Lesbarkeit); das Lieferformat für Codex steht in `FirstGame_ArtPack/vfx/AUFTRAG_CODEX_STILREGELWERK_2026-12.md`. Die Namen gelten auch im Code und im Glossar im Spiel (K43).
 
-**Bilder:** Aufnahmen aus dem Spiel vom 04.12.2026 (`record_scene.py techbook` und `techboss`). Sie zeigen den **heutigen Stand, nicht das Ziel**. Die Zielform zeichnet Codex je Technik einmal; bis dahin steht dort „Referenz von Codex: ausstehend“.
+**Bilder:** Aufnahmen aus dem Spiel vom 04.12.2026 (`record_scene.py techbook` und `techboss`). Sie zeigen den **heutigen Stand, nicht das Ziel**. Zusätzlich seit 04.12.: Graustufen-Referenzbögen von Codex mit Rangblöcken 1/6/9, drei Ebenen und Animationen. Diese Grafikquellen sind technisch aufbereitet, noch nicht im Spiel und nicht künstlerisch abgenommen. Liefervertrag und Grenzen: [Grafikpaket](../../FirstGame_ArtPack/vfx/stil_2026-12/README.md).
 
 **Bewertung „heute“** (Agent nach Kanon, keine Freigabe des Nutzers): **gut** = bleibt, **brauchbar** = lesbar, aber flach, **überarbeiten** = verstößt gegen Abschnitt 8, **fehlt** = im Spiel nicht zu sehen.
 
@@ -27,7 +27,9 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Stufen:** 1 kompakt, kurzer Schweif · 6 größer, langer Schweif und Glutwind · 9 dazu Haki-Kranz.
 - **Bausteine:** Schweif, Glutwind, Rauch, Funkenkranz (Abwurf). **Spiel:** Höhenschatten, Bogenflug.
 - **Heute:** Feuerball **brauchbar** (Flamme lesbar, flach); Void-Kugeln des Drachen **brauchbar** (lesbar, flacher Ring mit dunklem Kern); Void-Salven **brauchbar** (Kegel mit Mündungsfächer).
-- **Referenz von Codex:** ausstehend (zwei Formatversuche am 04.12. FAIL, `FirstGame_ArtPack/vfx/stil_2026-12/techniken/flug/README.md`).
+- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/flug/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
+
+![Codex-Referenz flug, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/flug/flug_kontakt.png)
 
 ![Flug: Feuerball, heute|480](Bilder/Techniken/tech_flug_feuerball.webp) ![Flug feindlich: Void-Kugeln, heute|480](Bilder/Techniken/tech_flug_voidkugeln.webp)
 ![Flug feindlich: Void-Salven, heute|480](Bilder/Techniken/tech_flug_voidsalven.webp)
@@ -39,7 +41,9 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Stufen:** 1 klein (Kernblitz, Funkenkranz) · 6 groß, dazu Krater, Brockenwurf, Druckwelle · 9 dazu Haki-Kranz.
 - **Bausteine:** Kernblitz, Funkenkranz, Krater, Staubkranz, Brockenwurf, Druckwelle, Rauch, Nachglühen.
 - **Heute:** Feuerball Rang 1 **überarbeiten** (flache orange Scheibe mit gepunktetem Rand, wirkt wie eine Warnfläche, M13); Feuerball Rang 6 **gut** (Flammensicheln mit Bewegung, die Explosion kommt etwa 14 Bilder nach dem Schaden, [[Bugs & Ideen]]); Bodeneinschlag des Drachen **brauchbar** (Staubkranz lesbar, aber als dünner Ring).
-- **Referenz von Codex:** ausstehend.
+- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/einschlag/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
+
+![Codex-Referenz einschlag, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/einschlag/einschlag_kontakt.png)
 
 ![Einschlag: Feuerball Rang 1, heute|480](Bilder/Techniken/tech_einschlag_feuerball_r1.webp) ![Einschlag: Feuerball Rang 6, heute|480](Bilder/Techniken/tech_einschlag_feuerball_r6.webp)
 ![Einschlag mit Staubkranz: Bodeneinschlag des Drachen, heute|480](Bilder/Techniken/tech_einschlag_staubkranz.webp)
@@ -52,7 +56,9 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Variante gefächert:** mehrere Strahlen im Kegel (Feuerbogen).
 - **Bausteine:** Spiralstrang, Bodenmal, Hitzeflimmern, Funkenkranz, Nachglühen.
 - **Heute:** Feuerstrahl des Drachen **überarbeiten** (dünnes Band mit weißem Kern, keine Spiralstränge, keine Bodenspur; am Ende überstrahlt das Licht den Drachen); Feuerbogen **überarbeiten** (Kegel voller gleicher Flammenhütchen, flach).
-- **Referenz von Codex:** ausstehend.
+- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/strahl/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
+
+![Codex-Referenz strahl, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/strahl/strahl_kontakt.png)
 
 ![Strahl: Feuerstrahl des Drachen, heute|480](Bilder/Techniken/tech_strahl_feuerstrahl.webp) ![Strahl, spät: Licht überstrahlt den Drachen|480](Bilder/Techniken/tech_strahl_feuerstrahl_spaet.webp)
 ![Strahl gefächert: Feuerbogen, heute|480](Bilder/Techniken/tech_strahl_feuerbogen.webp)
@@ -64,7 +70,9 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Stufen:** 1 ein Körper, kleiner Einschlag · 6 Lichtsäule als Vorlauf, großer Einschlag mit Krater · 9 dazu Haki-Kranz.
 - **Bausteine:** Lichtsäule, Schweif, Krater, Staubkranz, Brockenwurf. **Spiel:** Höhenschatten (wächst beim Fallen).
 - **Heute:** Sternenfall **fehlt** (kaum zu sehen); Meteoritenregen des Drachen **überarbeiten** (nur Flammenhütchen am Boden, kein fallender Körper).
-- **Referenz von Codex:** ausstehend.
+- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/fall/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
+
+![Codex-Referenz fall, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/fall/fall_kontakt.png)
 
 ![Fall: Sternenfall, heute|480](Bilder/Techniken/tech_fall_sternenfall.webp) ![Fall: Meteoritenregen des Drachen, heute|480](Bilder/Techniken/tech_fall_meteoritenregen.webp)
 
@@ -75,7 +83,9 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Stufen:** 1 Feld mit wenigen Teilchen · 6 dazu Rand mit Teilchen und Hitzeflimmern · 9 dazu Haki-Kranz am Rand.
 - **Bausteine:** Bodenmal, Hitzeflimmern, Rauch, Nachglühen, Glutwind.
 - **Heute:** Magmaeruption des Drachen **überarbeiten** (Flammenhütchen und Säulen aus dünnen Spirallinien).
-- **Referenz von Codex:** ausstehend.
+- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/flaeche/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
+
+![Codex-Referenz flaeche, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/flaeche/flaeche_kontakt.png)
 
 ![Fläche: Magmaeruption des Drachen, heute|480](Bilder/Techniken/tech_flaeche_magmaeruption.webp)
 
@@ -86,7 +96,9 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Stufen:** 1 ein Ring · 6 zweiter Ring, Splitter oder Staubkranz · 9 dazu Haki-Kranz.
 - **Bausteine:** Druckwelle, Staubkranz, Kristallsprung, Splitter, Funkenkranz.
 - **Heute:** Frostnova **überarbeiten** (flache cyanfarbene Scheibe mit gepunktetem Rand, wirkt wie eine Warnung, M13); Feuerringe des Drachen **überarbeiten** (Band aus Flammenhütchen); Flügelsturm **brauchbar** (lesbar, aber als Einzelgeschosse statt als Welle).
-- **Referenz von Codex:** ausstehend.
+- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/welle_ring/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
+
+![Codex-Referenz welle_ring, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/welle_ring/welle_ring_kontakt.png)
 
 ![Ring: Frostnova, heute|480](Bilder/Techniken/tech_ring_frostnova.webp) ![Ring feindlich: Feuerringe des Drachen, heute|480](Bilder/Techniken/tech_ring_feuerringe.webp)
 ![Welle: Flügelsturm des Drachen, heute|480](Bilder/Techniken/tech_welle_fluegelsturm.webp)
@@ -98,7 +110,9 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Stufen:** 1 kleiner Wirbel · 6 hoch, mit Teilchen, die hineingezogen oder herausgeschleudert werden · 9 dazu Haki-Kranz.
 - **Bausteine:** Spiralstrang, Staubkranz, Glutwind, Rauch.
 - **Heute:** Feuerwirbel des Drachen **überarbeiten** (Spirale aus dünnen Linien wie eine Drahtfeder, ohne Teilchen und Ebenen); Gravitationsbrunnen (Sog) **brauchbar** (violette Säule, lesbar, flach).
-- **Referenz von Codex:** ausstehend.
+- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/wirbel/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
+
+![Codex-Referenz wirbel, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/wirbel/wirbel_kontakt.png)
 
 ![Wirbel: Feuerwirbel des Drachen, heute|480](Bilder/Techniken/tech_wirbel_feuerwirbel.webp) ![Sog: Gravitationsbrunnen, heute|480](Bilder/Techniken/tech_sog_gravitationsbrunnen.webp)
 
@@ -109,7 +123,9 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Stufen:** 1 dünne Verästelung · 6 dazu ein Einschlag an jedem Ziel · 9 dazu Haki-Kranz.
 - **Bausteine:** Verästelung, Kernblitz, Funkenkranz, Nachglühen.
 - **Heute:** Kettenblitz Rang 1 **überarbeiten** (dünne weiße Linien, kaum Element); Rang 6 **überarbeiten** (riesige überhelle Sterne, die das Bild zudecken).
-- **Referenz von Codex:** ausstehend.
+- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/kette/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
+
+![Codex-Referenz kette, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/kette/kette_kontakt.png)
 
 ![Kette: Kettenblitz Rang 1, heute|480](Bilder/Techniken/tech_kette_kettenblitz_r1.webp) ![Kette mit Einschlag: Kettenblitz Rang 6, heute|480](Bilder/Techniken/tech_kette_kettenblitz_r6.webp)
 
@@ -120,7 +136,9 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Stufen:** 1 dünne Hülle · 6 dazu kreisende Teilchen und ein Bruch mit Splittern · 9 dazu Haki-Kranz.
 - **Bausteine:** Splitter, Kristallsprung, Nachglühen, Kernblitz (Treffer).
 - **Heute:** Splitterschild **fehlt** (am Helden nicht zu sehen).
-- **Referenz von Codex:** ausstehend.
+- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/aura_schild/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
+
+![Codex-Referenz aura_schild, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/aura_schild/aura_schild_kontakt.png)
 
 ### 2.10 Schlagbogen
 - **Was:** der Nahkampfbogen mit Spur, Kern und Funken.
@@ -132,6 +150,10 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 
 ![Schlagbogen: Held mit Blitz, heute|480](Bilder/Techniken/tech_schlagbogen_held_a.webp) ![Schlagbogen: Held, zweiter Hit, heute|480](Bilder/Techniken/tech_schlagbogen_held_b.webp)
 
+- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/schlagbogen/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
+
+![Codex-Referenz schlagbogen, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/schlagbogen/schlagbogen_kontakt.png)
+
 ### 2.11 Beschwörung
 - **Was:** Erscheinen und Vergehen von Begleitern, Totems und Klonen.
 - **Ebenen:** Ferne Bodenmal · Kern Lichtsäule oder Formwerdung · Nähe Funken, Blätter, Sternstaub.
@@ -139,12 +161,18 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Stufen:** 1 kleine Lichtsäule · 6 dazu Funkenkranz und Rauch · 9 dazu Haki-Kranz.
 - **Bausteine:** Lichtsäule, Bodenmal, Funkenkranz, Rauch, Nachglühen.
 - **Heute:** Hirschgeist **brauchbar**, aber winzig; Erscheinen ohne eigene Technik; Lichtfee im Bild kaum zu finden.
-- **Referenz von Codex:** ausstehend; die Figuren selbst sind einmalige Formen im Figurenformat (Auftrag Abschnitt 5).
+- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/beschwoerung/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
+
+![Codex-Referenz beschwoerung, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/beschwoerung/beschwoerung_kontakt.png)
 
 ![Aura und Beschwörung: Splitterschild, Hirschgeist, Lichtfee, heute|480](Bilder/Techniken/tech_aura_beschwoerung.webp)
 
 ## 3. Bausteine
 Wiederverwendbare Teile, die in mehreren Grundtechniken vorkommen. Codex zeichnet sie einmal in Graustufen; das Spiel färbt sie je Element und Seite.
+
+**Codex-Lieferung 04.12.:** [18 Bausteine mit Einzelverträgen und Prompts](../../FirstGame_ArtPack/vfx/stil_2026-12/README.md), jeweils acht Zeitbilder. Einzelbausteine belegen ihre semantisch passende Ebene, die anderen Ebenen-Dateien sind transparent; Grundtechniken enthalten drei unterschiedliche Zeichnungen. [Neun farbige Formen](../../FirstGame_ArtPack/vfx/stil_2026-12/uebersicht_formen.png) mit acht Richtungen und fünf Zuständen liegen unter `formen/`; Sturmtotem mit separatem Graustufen-Leuchtkopf. Alles ohne Import.
+
+![Codex-Bausteine, Grafikquellen|720](../../FirstGame_ArtPack/vfx/stil_2026-12/uebersicht_bausteine.png)
 
 | Baustein | Was | Gebraucht in | Heute im Spiel |
 |---|---|---|---|

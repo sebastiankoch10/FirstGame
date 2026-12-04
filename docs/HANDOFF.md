@@ -1,17 +1,17 @@
 ---
 tags: [handoff, status]
 updated: 2026-12-04
-agent: Claude
+agent: Codex
 ---
 # Übergabe (wird nach jeder Aufgabe überschrieben, max. ~40 Zeilen)
 
-**Zuletzt dran:** Claude, 04.12.2026: K46 Technikbuch als Nachschlagewerk [[Techniken & Farben]] (Grundtechniken, Bausteine, Farben, Attacke → Techniken, Bilder aus dem Spiel), Farbwahl an Techniken als ein Vergleichsbild, Regeln nachgezogen (4 + 4 Plätze, Seltenheit, Octopath als Qualitätsrichtung). Davor Codex, 04.12.: Technikbuch-Auftrag übernommen, zwei Flug-Formatversuche FAIL. **Halt: Wahl der Fassung A/B/C durch den Nutzer.** GameMaker: bei externen Änderungen „Neu laden“ wählen.
+**Zuletzt dran:** Codex, 04.12.2026: K46-Grafikpaket (11 Grundtechniken, 18 Bausteine, 9 Formen), Imagegen plus genehmigte Python-Aufbereitung. Referenzbögen in [[Techniken & Farben]], Quellen und Verträge unter `FirstGame_ArtPack/vfx/stil_2026-12/README.md`. Kein Spielcode, kein Import, kein Push. Davor Claude: Nachschlagewerk und Farbvergleich; sein technischer Stand bleibt erhalten.
 
 ## Stand
 - **Regelwerk** in [[Visuelles Leitbild & Animation]] 8; Technikbuch (Namen, Format, Stufen 1/6/9) dort und im Auftrag an Codex; das Nachschlagewerk mit Bewertung „heute“ je Technik und allen Attacken ist [[Techniken & Farben]] (ersetzt die Tabelle in 8.9).
 - **Technische Grundlage** ([[Licht, Wetter & Effekte]]): zentrale Farben `scripts/style_colors` mit drei Fassungen (`global.style_version_id`, bis zur Wahl B), Seite des Zeichendurchgangs (`style_side_set`), Nachfärben der Codex-Bögen über `sh_fx_ramp`, weiches Licht.
 - **Farbwahl:** `FirstGame_ArtPack/vfx/stil_2026-12/tafeln/K46_Farbwahl_Techniken.jpg` (Aufnahmen `record_scene.py styleplate --element 2 --element2 2 --hits 6` und `styleboss`): Rampen und Akzente, dazu Flug, Einschlag, Kette, Welle/Ring, Sog, Schlagbogen und Strahl feindlich in A/B/C nebeneinander. Die drei Tafeln vom 03.12. sind gelöscht (Git-Historie).
-- **Codex:** Auftrag `FirstGame_ArtPack/vfx/AUFTRAG_CODEX_STILREGELWERK_2026-12.md`. Seit dem 04.12. vormittags produziert Codex die Serie mit Python-Aufbereitung (`tests/tools/vfx/prepare_technique_book.py`, `prepare_technique_figures.py`; Ordner `vfx/stil_2026-12/techniken|bausteine|formen/`), Stand beim Commit von Claude unversioniert und nicht von Claude geprüft; kein Einbau. In [[Techniken & Farben]] steht bis zur Lieferung „Referenz von Codex: ausstehend“.
+- **Codex-Lieferung:** Alle 38 Ordner mit README, Quellprompt/-raster, PNGs und Vorschauen. Zusätze: Bogenflug, Strahlteile/kachelbare Mitte, Feldteile, Wellenfront, Sog, Schildbruch, Vergehen. Neutrale Grundformen, Elementbausteine separat. Python-Genehmigung erteilt; kein BLOCKED durch Farbwahl. Integration, Waldmaßstab und volle Prüfliste 3a bleiben bei Claude; keine künstlerische Abnahme.
 
 ## Nach der Wahl (ohne weiteren Halt)
 - `global.style_version_id` auf die Wahl setzen, die anderen Fassungen entfernen, 8.2, [[Techniken & Farben]] 4 und DECISIONS eintragen.
@@ -19,7 +19,7 @@ agent: Claude
 
 ## Tests (04.12.)
 - Aufnahmen `techbook`, `techboss`, `styleplate`, `styleboss` PASS. `qa.py` Stufe 2: docs, anchors PASS, regression 841 PASS, feature 1165 PASS.
-- Codex, 04.12.: docs PASS; Flug-Formatversuche FAIL; Einbau NOT RUN.
+- Codex, 04.12.: Formatchecks PASS (11 Techniken + 18 Bausteine, 9 Figuren). Frühere Flug-Fehlversuche ersetzt. Sichtbefunde an Zuschnitten/Matten/Fußpunkten korrigiert; Einbau und Laufzeit NOT RUN.
 
 ## Offen (nur zur Information; was als Nächstes kommt, entscheidet der Nutzer)
 - **Vorschläge zum Technikbuch:** Baustein „Nachbild“; eigene Rampe für Wind (teilt heute Grün mit dem Gift) ([[Bugs & Ideen]]).
@@ -29,4 +29,4 @@ agent: Claude
 ## Bekannte Bugs / Risiken
 - **GameMaker schreibt alte Fassungen zurück:** beim Öffnen „Neu laden“.
 - Absturzcode 0xC0000005 der Testprogramme (Tonsystem, Ursache offen, [[Bugs & Ideen]]).
-- Nicht von Claude: `.cache/` und Codex-Ordner im ArtPack (darunter `vfx/stil_2026-12/techniken/`) liegen unversioniert; dort nichts überschreiben oder löschen.
+- Andere lokale Codex-Ordner und `.cache/` nicht überschreiben oder löschen; das K46-Grafikpaket ist separat versioniert. Offene Integration ist kein Auftrag, vor einer Entscheidung weiterzuarbeiten.

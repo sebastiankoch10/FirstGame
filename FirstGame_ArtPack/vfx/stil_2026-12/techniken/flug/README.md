@@ -1,37 +1,41 @@
-# Flug — Formatversuch, keine verwendbare Lieferung
+# Flug — Grafikquellen K46
 
-Stand: 04.12.2026. Erzeugt mit dem eingebauten Imagegen-Werkzeug; kein Import, keine GameMaker-Ressourcen. Beide PNGs sind **abgelehnte Entwürfe**, keine Kern-Ebene für Claude. Künstlerische Abnahme: nicht erfolgt.
+Stand 04.12.2026. Imagegen-Zeichnungen, anschließend mit genehmigter Python-Aufbereitung normalisiert. Kein Spielcode, kein Import, keine GameMaker-Ressourcen. Künstlerische Abnahme: nicht erfolgt.
 
-## Soll
+## Dateivertrag
 
-- Drei Dateien `flug_ferne.png`, `flug_kern.png`, `flug_naehe.png`, deckungsgleich; noch nicht geliefert.
-- Zellen 512 × 512, acht Zeitspalten; Spalten 1–2 Aufbau, 3–4 Treffer, 5–8 Nachklang. Trefferbild: Spalte 3.
-- Erster Versuch: drei neutrale Zeilen, Stufe 1 / 6 / 9. Weitere Elementformen und Bogenflug-Ansichten fehlen.
-- Zellmitte (0,5; 0,5); geplanter Kopfansatz (300/512; 0,5), nach rechts. Tatsächliche Ansatzstabilität nicht nachgewiesen.
-- Figurmaßstab: 160 px Standhöhe in der Zelle entsprechen 80 px im Spiel. Nicht durch eine Referenzfigur im Entwurf verifiziert.
+- RGBA-PNG, Zellen **512 × 512**, acht Zeitspalten. Ein Artpixel = 2 × 2 Dateipixel; beim vorgesehenen halben Spielmaßstab ein Spielpixel. Keine unscharfe Laufzeitstreckung.
+- Helligkeitsrampe 24 / 48 / 80 / 112 / 152 / 188 / 224 / 255, RGB identisch. Alpha getrennt, quantisiert; vollständig transparente Pixel haben RGB 0.
+- Ansatzpunkt (Bruchteile einer Zelle): **(0.6; 0.5)**. Dies ist der grafische Bezugspunkt, keine neue Hitbox oder Spielgeometrie.
+- Einmalige Formen: Spalten 1–2 Aufbau, **Spalte 3 Trefferreferenz**, 4 Trefferfortsetzung, 5–8 Nachklang. Bei Dauerformen ist Spalte 3 nur eine Schleifenphase; Schadenszeit bestimmt Claude.
+- Alle benutzten Imagegen-Prompts, Quellraster, Zuschnitte, Varianten und Zusammensetzungen stehen in `lieferung.json`. `quelle_*.png` sind Rohmaterial, keine Importdateien.
 
-## Prüfung
+## Bögen und Zeilen
 
-Gemessen mit `System.Drawing.Bitmap`, alle Pixel vollständig durchlaufen; nicht graue Pixel zählen nur bei Alpha > 0.
+| Datei | Zeilen (von oben) | Ablauf |
+|---|---|---|
+| `flug_ferne.png` | 1: neutral Stufe 1; 2: neutral Stufe 6; 3: neutral Stufe 9 | Aufbau / Treffer / Nachklang |
+| `flug_kern.png` | 1: neutral Stufe 1; 2: neutral Stufe 6; 3: neutral Stufe 9 | Aufbau / Treffer / Nachklang |
+| `flug_naehe.png` | 1: neutral Stufe 1; 2: neutral Stufe 6; 3: neutral Stufe 9 | Aufbau / Treffer / Nachklang |
+| `flug_bogen_ferne.png` | 1: neutral Stufe 1 aufstieg; 2: neutral Stufe 1 scheitel; 3: neutral Stufe 1 fall; 4: neutral Stufe 6 aufstieg; 5: neutral Stufe 6 scheitel; 6: neutral Stufe 6 fall; 7: neutral Stufe 9 aufstieg; 8: neutral Stufe 9 scheitel; 9: neutral Stufe 9 fall | Aufbau / Treffer / Nachklang |
+| `flug_bogen_kern.png` | 1: neutral Stufe 1 aufstieg; 2: neutral Stufe 1 scheitel; 3: neutral Stufe 1 fall; 4: neutral Stufe 6 aufstieg; 5: neutral Stufe 6 scheitel; 6: neutral Stufe 6 fall; 7: neutral Stufe 9 aufstieg; 8: neutral Stufe 9 scheitel; 9: neutral Stufe 9 fall | Aufbau / Treffer / Nachklang |
+| `flug_bogen_naehe.png` | 1: neutral Stufe 1 aufstieg; 2: neutral Stufe 1 scheitel; 3: neutral Stufe 1 fall; 4: neutral Stufe 6 aufstieg; 5: neutral Stufe 6 scheitel; 6: neutral Stufe 6 fall; 7: neutral Stufe 9 aufstieg; 8: neutral Stufe 9 scheitel; 9: neutral Stufe 9 fall | Aufbau / Treffer / Nachklang |
 
-| Prüfung | Entwurf 01 | Entwurf 02 |
-|---|---:|---:|
-| Bildgröße | 2048 × 768 | 2048 × 768 |
-| Sollbildgröße | 4096 × 1536 | 4096 × 1536 |
-| Implizite Zellgröße bei 8 × 3 | 256 × 256 | 256 × 256 |
-| Alpha Minimum / Maximum | 0 / 254 | 0 / 254 |
-| Vollständig transparente Pixel | 995266 | 1327424 |
-| Nicht graue sichtbare Pixel | 446419 | 200221 |
-| Format und Graustufen | FAIL | FAIL |
+**Grundtechnik:** Drei verschiedene gezeichnete Ebenen. Die Basiszeilen sind neutral und mit den Elementbausteinen zu kombinieren; es werden keine acht nur umgefärbten Elementzeilen vorgetäuscht. Stufe 6 hat zusätzliche Formteile, Stufe 9 zusätzlich den eigenständigen Haki-Kranz aus `bausteine/haki_kranz/`. Kein neues Drachenmodell.
 
-Sichtprüfung: Lichtschleier weiterhin vorhanden, kein belastbarer Nachweis eines einheitlichen Pixelrasters. Die vorhandene Transparenz ist keine Bestätigung sauberer Kanten. Ebenentrennung, Verlauf als Animation und Maßstab: **NOT RUN**. Laufzeitprüfliste 3a: **NOT RUN**, da kein Einbau erlaubt ist. Serienproduktion: **BLOCKED** bis zur Entscheidung über deterministische Nachbearbeitung bzw. direkte Rasterzeichnung. Kein bloßes Hochskalieren als Qualitätsnachweis.
+Gerade Form sowie Aufstieg, Scheitel und Fall als lokale Kernvarianten: keine eingebackene Flugbahn und kein Höhenschatten. Die Bewegung setzt Claude. Gerichtetes zeigt nach rechts. Der Kernpunkt wird gemeinsam über alle drei Ebenen ausgerichtet.
 
-## Verwendete Prompts
+## Prüfung und Grenzen
 
-### Entwurf 01 — Neugenerierung, transparenter Hintergrund angefordert
+- Formatprüfung über `python tests/tools/vfx/prepare_technique_book.py --check` (vom Projektordner). Nur ein tatsächlicher PASS dieses Befehls ist ein Prüfnachweis.
+- Laufzeit-Prüfliste 3a, Waldkontrast, Hitbox-Deckung, Ton-/Schadenssynchronität und Leistung: **NOT RUN**, da Einbau ausdrücklich nicht Teil dieser Lieferung ist.
+- Loop-Heuristik prüft nur den Größenvergleich von Bildübergängen, keine natürliche Bewegung. Kontaktbogen und WebP ansehen; Vorschau mit 120 ms je Bild legt keine Spielzeiten fest.
+- Maßstab und Ansatz müssen beim Zusammensetzen mit einer echten Spielfigur geprüft werden. Hohe feste Formen bleiben aufrecht; zusätzliche perspektivische Richtungsformen werden nicht durch bloßes Drehen eines Seitenbilds vorgetäuscht.
+- Quellüberläufe werden, wo markiert, als ganze zusammenhängende Teile zurückgeholt. Dabei entfallen Alpha-Anteile unter 144; schwache Ausläufer sind im Spiel gesondert zu beurteilen.
 
-Create a production pixel-art VFX sprite sheet, grayscale ONLY, genuinely transparent background. Asset: reusable projectile FLUG core layer (kern), not a whole attack. Exact canvas 4096x1536: 8 columns by 3 rows, cells 512x512. No labels, grid, border, shadow or background. Each cell identical origin (256,256); projectile points right, head at (300,256), trail extends left. Consistent crisp 2px pixel clusters. Row1 neutral compact projectile, maximum 120px long, 64px tall; row2 rank6 maximum 240px long 120px tall with extra orbiting narrow secondary strand; row3 rank9 same as row2 with dark jagged lightning arcs and tiny white cores. Eight animation columns: 1-2 buildup, 3 peak contact flash, 4 sustained impact, 5-8 fading fragments. Maintain head anchor and leave generous transparent margins; never cross cell boundaries. Sculpted volumetric teardrop core with white pinpoint, bright light facets, midgray body and charcoal underside. Use full grayscale range, no bloom, no ground shadow, no baked trajectory. Original high quality action RPG pixel effect. This is ONLY the core layer, rear haze and foreground sparks will be separate aligned sheets.
+## Vorschauen
 
-### Entwurf 02 — Bearbeitung von Entwurf 01, Transparenz angefordert
-
-Correct this sprite sheet for actual game asset use. Keep the 8 columns, 3 rows, grayscale projectile forms and rank progression. REQUIRED final PNG canvas 4096 x 1536 with 512 x 512 cells. Remove ALL soft glow, halos, gradients, smoky background and haze. Background must be truly alpha=0, including between every single pixel cluster. No black or gray background. Only sharp pixel-art projectile solids with discrete grayscale values. No blur. Head of projectile anchored at x=300 y=256 within every 512px cell, consistent same size within each row. Columns 1-2 buildup, 3-4 strongest core flash, 5-8 diminishing fragments. No opaque backdrop, no sheet-wide wash. The sheet MUST have real transparency, not painted black.
+- [flug: Kontaktbogen](flug_kontakt.png) · [Animation](flug_animation.webp)
+- [flug_bogen_aufstieg: Kontaktbogen](flug_bogen_aufstieg_kontakt.png) · [Animation](flug_bogen_aufstieg_animation.webp)
+- [flug_bogen_scheitel: Kontaktbogen](flug_bogen_scheitel_kontakt.png) · [Animation](flug_bogen_scheitel_animation.webp)
+- [flug_bogen_fall: Kontaktbogen](flug_bogen_fall_kontakt.png) · [Animation](flug_bogen_fall_animation.webp)

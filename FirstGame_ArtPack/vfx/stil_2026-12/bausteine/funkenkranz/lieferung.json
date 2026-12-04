@@ -1,0 +1,103 @@
+{
+  "name": "Funkenkranz",
+  "cell": 512,
+  "art_pixel": 2,
+  "content_side": 352,
+  "anchor": [
+    0.5,
+    0.5
+  ],
+  "element": "neutral",
+  "primary_layer": "naehe",
+  "sources": [
+    {
+      "file": "quelle_imagegen.png",
+      "grid": [
+        8,
+        1
+      ],
+      "auto_trim": true,
+      "prompt": "Original high quality pixel-art action RPG reusable VFX component, not a whole attack. Grayscale ONLY, genuine transparent background. ONE horizontal row of exactly EIGHT animation cells, equal square cells, same origin at cell center, generous empty transparent margin all around. No text/grid/frame/background, no glow/halo, no ground shadow, no baked trajectory. Crisp square pixel clusters, 8-value grayscale charcoal to pure white, subtle dimensional facets. No copies of other game art. Draw ONLY this component, nothing else: Radial crown of separate pointed sparks and short speed lines in oblique topdown ellipse. Empty center, no continuous ring. Frames1-2 compressed,3 contact launch,4-8 fly outward and decay.",
+      "rect": [
+        0,
+        250,
+        2172,
+        469
+      ],
+      "cell_side": 272
+    }
+  ],
+  "sheets": [
+    {
+      "file": "funkenkranz_ferne.png",
+      "loop": false,
+      "allow_empty": true,
+      "rows": [
+        {
+          "label": "neutral",
+          "source": 0,
+          "row": 0,
+          "alpha_cut": 112,
+          "blank": true
+        }
+      ],
+      "allow_empty_after": 5
+    },
+    {
+      "file": "funkenkranz_kern.png",
+      "loop": false,
+      "allow_empty": true,
+      "rows": [
+        {
+          "label": "neutral",
+          "source": 0,
+          "row": 0,
+          "alpha_cut": 144,
+          "blank": true
+        }
+      ],
+      "allow_empty_after": 5
+    },
+    {
+      "file": "funkenkranz_naehe.png",
+      "loop": false,
+      "allow_empty": false,
+      "rows": [
+        {
+          "label": "neutral",
+          "source": 0,
+          "row": 0,
+          "alpha_cut": 144,
+          "blank": false
+        }
+      ],
+      "allow_empty_after": 5
+    }
+  ],
+  "composites": [
+    {
+      "name": "funkenkranz",
+      "rows": [
+        {
+          "label": "Funkenkranz",
+          "layers": [
+            {
+              "file": "funkenkranz_ferne.png",
+              "row": 0
+            },
+            {
+              "file": "funkenkranz_kern.png",
+              "row": 0
+            },
+            {
+              "file": "funkenkranz_naehe.png",
+              "row": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "derivatives": [],
+  "derived_checks": []
+}

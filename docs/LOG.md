@@ -4,6 +4,10 @@ updated: 2026-12-04
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-04 · Codex · K46 Grafikpaket mit Python-Aufbereitung
+- 11 Grundtechniken, 18 Bausteine, 9 Figuren unter `FirstGame_ArtPack/vfx/stil_2026-12/` mit Ebenen, Rang-/Variantenbögen, Quellen/Prompts, 38 READMEs und Vorschauen; frühere Flug-Fehlversuche entfernt. [[Techniken & Farben]] verlinkt die neuen Referenzen; [[HANDOFF]], [[Bugs & Ideen]], [[Licht, Wetter & Effekte]], [[Charaktergrafik]], [[DECISIONS]].
+- Offline-Werkzeuge `prepare_technique_book.py`, `prepare_technique_figures.py`, Quellpfad in `art_paths.py`. Formatchecks PASS (29 Effektordner, 9 Figuren); technische Sichtbefunde korrigiert. Kein Einbau, keine Spielwerte/-ressourcen, keine künstlerische Abnahme und kein Push.
+
 ### 2026-12-04 · Claude · K46 Technikbuch als Nachschlagewerk, Farbwahl an Techniken
 - Neu: [[Techniken & Farben]] (11 Grundtechniken mit Ebenen, Phasen, Stufen 1/6/9, Bewertung „heute“; 18 Bausteine plus was das Spiel macht; Farbrampen aller Fassungen; Attacke → Techniken für 12 + 12 Fähigkeiten, 15 Reaktionen, Auto-Hits, Bosse, Gegner), Bilder `docs/Design/Bilder/Techniken/`; Index, AGENTS, [[Visuelles Leitbild & Animation]] 8.9 (Tabelle → Verweis), [[Fähigkeiten, VFX & Audio]] (Technikbuch statt je Fähigkeit).
 - Regeln: 4 + 4 Plätze und 12 + 12 im Angebot (AGENTS, [[Progression & Builds]], [[Klassen]], [[UI, HUD & Menüs]], [[Zauber & Passiva]]), Octopath als Qualitätsrichtung (Leitbild G10, [[Assets & Pipeline]], 8), DECISIONS (4 Zeilen), [[Bugs & Ideen]] (schwache Effekte, Drache grün, Vorschläge), Roadmap K46.

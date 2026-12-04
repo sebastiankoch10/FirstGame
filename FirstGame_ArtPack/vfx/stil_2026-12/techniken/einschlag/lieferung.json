@@ -1,0 +1,225 @@
+{
+  "name": "Einschlag",
+  "cell": 512,
+  "art_pixel": 2,
+  "content_side": 384,
+  "anchor": [
+    0.5,
+    0.6
+  ],
+  "sources": [
+    {
+      "file": "quelle_imagegen.png",
+      "grid": [
+        8,
+        9
+      ],
+      "prompt": "Use case: stylized-concept. Production original pixel-art game VFX animation atlas, grayscale on real transparent background. EINSCHLAG / IMPACT modular effect. Exact logical layout 8 columns and 9 rows of square cells; draw NO text, NO grid, NO background. CRITICAL each group of 3 rows is one aligned three-layer effect: rows1-3 compact rank1, rows4-6 big rank6 with an additional upright broken-rock crown, rows7-9 rank9 same big size plus charcoal jagged lightning with white core. Within EACH group: first row BACK layer only (low sculpted crater, rear half of dust crescent at cell center); second row CORE layer only (compact explosive faceted white core bloom, no halo); third row FRONT layer only (front flying debris shards and radial sharp sparks). All layers share center anchor of square cells at (0.5,0.6); no duplicate solid shape between layers. 8 time frames: 1 tiny gathering grit, 2 swelling compressed strike, 3 brightest white contact flash, 4 explosive debris crown, 5-8 debris outward and settling leaving fading crater. Rank1 diameter about half rank6, rank9 never bigger than6. Crisp hand-placed square pixel clusters, 8-value grayscale range charcoal to white, no blur, no glow, no shadow. Isometric topdown RPG perspective, dimensional mass, empty transparent space around every frame. Rear crescents smaller darker; front shards larger lighter. No fire, no elemental motif: NEUTRAL earthless energy impact geometry, reusable with elemental components. Ensure all 72 cells have their own discrete content fully contained in cell, uniform margins.",
+      "row_bounds": [
+        [
+          0,
+          148
+        ],
+        [
+          148,
+          254
+        ],
+        [
+          254,
+          356
+        ],
+        [
+          356,
+          484
+        ],
+        [
+          484,
+          608
+        ],
+        [
+          608,
+          718
+        ],
+        [
+          718,
+          849
+        ],
+        [
+          849,
+          978
+        ],
+        [
+          978,
+          1149
+        ]
+      ],
+      "cell_side": 171
+    }
+  ],
+  "sheets": [
+    {
+      "file": "einschlag_ferne.png",
+      "rows": [
+        {
+          "label": "neutral Stufe 1",
+          "source": 0,
+          "row": 0,
+          "alpha_cut": 112
+        },
+        {
+          "label": "neutral Stufe 6",
+          "source": 0,
+          "row": 3,
+          "alpha_cut": 112
+        },
+        {
+          "label": "neutral Stufe 9",
+          "source": 0,
+          "row": 6,
+          "alpha_cut": 112
+        }
+      ],
+      "allow_empty_after": 5
+    },
+    {
+      "file": "einschlag_kern.png",
+      "rows": [
+        {
+          "label": "neutral Stufe 1",
+          "source": 0,
+          "row": 1,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 6",
+          "source": 0,
+          "row": 4,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 9",
+          "source": 0,
+          "row": 7,
+          "alpha_cut": 144
+        }
+      ],
+      "allow_empty_after": 5
+    },
+    {
+      "file": "einschlag_naehe.png",
+      "rows": [
+        {
+          "label": "neutral Stufe 1",
+          "source": 0,
+          "row": 2,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 6",
+          "source": 0,
+          "row": 5,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 9",
+          "source": 0,
+          "row": 8,
+          "alpha_cut": 144,
+          "exclude": [
+            {
+              "col": 2,
+              "box": [
+                0.5146198830409356,
+                0,
+                0.5730994152046783,
+                0.06432748538011696
+              ],
+              "reason": "Im Rohbild gepruefter Kern-Tip aus der Zeile darueber, kein Brocken."
+            }
+          ]
+        }
+      ],
+      "allow_empty_after": 5
+    }
+  ],
+  "composites": [
+    {
+      "name": "einschlag",
+      "rows": [
+        {
+          "label": "Stufe 1",
+          "layers": [
+            {
+              "file": "einschlag_ferne.png",
+              "row": 0
+            },
+            {
+              "file": "einschlag_kern.png",
+              "row": 0
+            },
+            {
+              "file": "einschlag_naehe.png",
+              "row": 0
+            }
+          ]
+        },
+        {
+          "label": "Stufe 6",
+          "layers": [
+            {
+              "file": "einschlag_ferne.png",
+              "row": 1
+            },
+            {
+              "file": "einschlag_kern.png",
+              "row": 1
+            },
+            {
+              "file": "einschlag_naehe.png",
+              "row": 1
+            }
+          ]
+        },
+        {
+          "label": "Stufe 9",
+          "layers": [
+            {
+              "file": "einschlag_ferne.png",
+              "row": 2
+            },
+            {
+              "file": "einschlag_kern.png",
+              "row": 2
+            },
+            {
+              "file": "einschlag_naehe.png",
+              "row": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "align": "ground_cavity",
+  "derivatives": [],
+  "derived_checks": [],
+  "overlays": [
+    {
+      "file": "einschlag_naehe.png",
+      "rows": [
+        2
+      ],
+      "source": "../../bausteine/haki_kranz/haki_kranz_naehe.png",
+      "columns": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  ]
+}

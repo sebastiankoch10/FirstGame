@@ -1,10 +1,12 @@
 ---
 tags: [system, grafik, charaktere]
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 # Charaktergrafik
 
 ## Zweck
+Zusätzlich seit 04.12. (Codex, K46): neun farbige Grafikquellen für Begleiter/Makellos-Formen und Sturmtotem, **noch nicht importiert**. `tests/tools/vfx/prepare_technique_figures.py` erzeugt aus `figur.json` fünf Zustände in acht Richtungen (Lauf sechs Bilder), 160er-Zellen, Fußlinie 144, gemeinsame Palette und einen Maßstab je Figur; Totem mit separaten Graustufen-Glasflächen. Prüfung ohne `--build`, Erzeugung mit `--build`. Quellpfad `TECHNIQUE_BOOK_2026_12` in `tests/tools/assets/art_paths.py`; Liefervertrag und Grenzen: `FirstGame_ArtPack/vfx/stil_2026-12/README.md`. Kein Nachweis der Bewegung im Spiel, keine künstlerische Abnahme. [[Techniken & Farben]] · [[Licht, Wetter & Effekte]]
+
 Die vier Spielfiguren (Schwertmeister, Arkanistin, Waldläufer, seit 29.11. Samurai) als animierte Sprites in acht Blickrichtungen.
 
 - **Seit 29.11. (Nutzerauftrag):** Die Figuren sind die Entwürfe von Codex (`FirstGame_ArtPack/characters/entwuerfe_2026-11/`). Die alten Figuren (`swordsmanv3`, `magev3`, `rangerv3`), die Vorschau vom 28.11. (`*v4`, Standbild) und das Ausrüstungs-Ebenensystem sind aus dem Projekt entfernt; die Quellgrafik bleibt im ArtPack, der Code in der Git-Historie.

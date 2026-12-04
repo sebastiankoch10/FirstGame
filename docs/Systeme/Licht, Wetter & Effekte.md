@@ -8,6 +8,7 @@ updated: 2026-12-04
 Verstärkbares Weltlicht, Wetter, Atmosphäre je Level, Kampf-Feedback, Zauber- und Angriffspartikel. Seit 26.11. abends Grafik-Overhaul auf HD-2D-Maßstab ([[Visuelles Leitbild & Animation]] 7).
 
 ## Wichtige Dateien
+- **K46-Grafikquellen (Codex, 04.12.):** `tests/tools/vfx/prepare_technique_book.py` bereitet Imagegen-Vorlagen offline als Graustufen-PNGs mit Ebenen, Varianten, Kontaktbögen und WebP auf; Quelle über `TECHNIQUE_BOOK_2026_12` in `tests/tools/assets/art_paths.py`. `--build --preview` erzeugt, `--check` prüft 512er-Zellen, 2-px-Raster, Alpha, Kachelränder und eine Loop-Heuristik. Kein GameMaker-Import; Verzeichnis und Grenzen: `FirstGame_ArtPack/vfx/stil_2026-12/README.md`, Referenzen in [[Techniken & Farben]]. Farbige Figuren: [[Charaktergrafik]].
 - `scripts/atmosphere`:
   - Lichtoberfläche in halber Auflösung, `light_pulse`, `atmosphere_source` (Budget 72 Quellen)
   - Seit 26.11. abends **verstärkbar**: Die Lichtkarte wirkt doppelt (`2 · Licht · Welt`), jede Quelle schreibt halbe Stärke (`LIGHT_SCALE`). Die Umgebung kommt aus `fx_level_profile().ambient_k`. Licht kann jetzt bis aufs Doppelte aufhellen.

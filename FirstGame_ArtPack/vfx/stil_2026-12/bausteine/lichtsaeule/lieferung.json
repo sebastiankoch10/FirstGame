@@ -1,0 +1,103 @@
+{
+  "name": "Lichtsäule",
+  "cell": 512,
+  "art_pixel": 2,
+  "content_side": 352,
+  "anchor": [
+    0.5,
+    0.5
+  ],
+  "element": "licht",
+  "primary_layer": "kern",
+  "sources": [
+    {
+      "file": "quelle_imagegen.png",
+      "grid": [
+        8,
+        1
+      ],
+      "auto_trim": true,
+      "prompt": "Original high quality pixel-art action RPG reusable VFX component, not a whole attack. Grayscale ONLY, genuine transparent background. ONE horizontal row of exactly EIGHT animation cells, equal square cells, same origin at cell center, generous empty transparent margin all around. No text/grid/frame/background, no glow/halo, no ground shadow, no baked trajectory. Crisp square pixel clusters, 8-value grayscale charcoal to pure white, subtle dimensional facets. No copies of other game art. Draw ONLY this component, nothing else: Upright pillar of tightly packed elongated luminous geometric shards and thin carved bright core, no external bloom. Eight-frame impact1-2 shards gathering,3 pillar peak,4 sustained,5-8 dissolving from top down. Empty gaps, not opaque rectangle, anchored base at cell center bottom.",
+      "rect": [
+        0,
+        142,
+        2172,
+        625
+      ],
+      "cell_side": 483
+    }
+  ],
+  "sheets": [
+    {
+      "file": "lichtsaeule_ferne.png",
+      "loop": false,
+      "allow_empty": true,
+      "rows": [
+        {
+          "label": "licht",
+          "source": 0,
+          "row": 0,
+          "alpha_cut": 112,
+          "blank": true
+        }
+      ],
+      "allow_empty_after": 5
+    },
+    {
+      "file": "lichtsaeule_kern.png",
+      "loop": false,
+      "allow_empty": false,
+      "rows": [
+        {
+          "label": "licht",
+          "source": 0,
+          "row": 0,
+          "alpha_cut": 144,
+          "blank": false
+        }
+      ],
+      "allow_empty_after": 5
+    },
+    {
+      "file": "lichtsaeule_naehe.png",
+      "loop": false,
+      "allow_empty": true,
+      "rows": [
+        {
+          "label": "licht",
+          "source": 0,
+          "row": 0,
+          "alpha_cut": 144,
+          "blank": true
+        }
+      ],
+      "allow_empty_after": 5
+    }
+  ],
+  "composites": [
+    {
+      "name": "lichtsaeule",
+      "rows": [
+        {
+          "label": "Lichtsäule",
+          "layers": [
+            {
+              "file": "lichtsaeule_ferne.png",
+              "row": 0
+            },
+            {
+              "file": "lichtsaeule_kern.png",
+              "row": 0
+            },
+            {
+              "file": "lichtsaeule_naehe.png",
+              "row": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "derivatives": [],
+  "derived_checks": []
+}

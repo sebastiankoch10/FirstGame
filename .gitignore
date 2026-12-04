@@ -100,3 +100,6 @@ docs/.obsidian/workspace*.json
 
 # Local style references (third-party screenshots, never commit, never ship): FirstGame_ArtPack/reference/octopath/
 FirstGame_ArtPack/reference/octopath/
+
+# Task-local Python image-preparation dependencies and scratch files.
+.cache/technikbuch-python/

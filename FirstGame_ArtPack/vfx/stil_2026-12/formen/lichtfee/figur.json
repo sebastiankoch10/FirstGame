@@ -1,0 +1,82 @@
+{
+  "name": "Lichtfee",
+  "cell": 160,
+  "art_pixel": 1,
+  "standing_height": 56,
+  "foot": [
+    80,
+    144
+  ],
+  "directions": [
+    "unten",
+    "unten_links",
+    "links",
+    "oben_links",
+    "oben",
+    "oben_rechts",
+    "rechts",
+    "unten_rechts"
+  ],
+  "source": "quelle_freigestellt_imagegen.png",
+  "source_grid": [
+    12,
+    8
+  ],
+  "prompt": "Original high quality pixel-art action RPG CREATURE animation sprite atlas, actual transparent background, full natural colors (NOT grayscale), no glow/halo, no shadow, no floor, no text/grid. Subject: a tiny luminous woodland fairy with warm ivory tunic, gold hair, four translucent pearl insect wings, graceful humanoid anatomy, no wand, wings flex through all animation poses, no halo. EXACT logical layout TWELVE columns by EIGHT direction rows, equal square cells, same character design/proportions/palette everywhere. ROW directions in this exact order: DOWN front view, DOWN-LEFT threequarter, LEFT profile, UP-LEFT rear threequarter, UP back view, UP-RIGHT rear threequarter, RIGHT profile, DOWN-RIGHT threequarter. COLUMN ACTIONS exactly: column1 relaxed STAND, columns2-7 SIX genuinely different chronological RUN cycle frames (contact/down/passing/up/opposite contact/recovery; limbs/wings articulated differently with consistent mass and secondary motion), columns8-9 ATTACK anticipation and contact with clearly different poses, column10 HURT recoil, columns11-12 DEATH stagger and collapsed final body. Keep direction within each row through EVERY action; no rotations of a static picture. Stable foot/paw root origin near80% of cell height, generous transparent margins; dying body stays at same floor origin. Crisp square pixel clusters, small deliberate color palette, readable material planes and bevel highlights, anatomy intact and consistent. Body scale constant across all cells and directions. Birds run as low wing-assisted hop and flight beat, complete six articulated poses. NO baked attacks/effects. No copied commercial assets, premium original art.",
+  "states": [
+    {
+      "name": "stehen",
+      "columns": [
+        0
+      ]
+    },
+    {
+      "name": "laufen",
+      "columns": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "name": "angriff",
+      "columns": [
+        7,
+        8
+      ]
+    },
+    {
+      "name": "treffer",
+      "columns": [
+        9
+      ]
+    },
+    {
+      "name": "tod",
+      "columns": [
+        10,
+        11
+      ]
+    }
+  ],
+  "edit_prompt": "BACKGROUND EXTRACTION ONLY. Preserve EVERY fairy pose, every direction, every cell position, overall canvas proportions, twelve columns and eight rows of this exact image. Remove the entire beige brown backdrop and ALL glow/halo behind every tiny fairy. Replace all background with actual PNG alpha=0, including spaces between wings and limbs. Keep natural colored bodies/hair/dresses and pale insect wings intact with sharp pixel edges. Do not redraw or move the fairies, do not add any content, no shadows or text or grid. The deliverable is the same sprite atlas cleanly isolated on real transparency, no matte rectangles or stray fragments.",
+  "warm_matte": true,
+  "recover_components": true,
+  "output_erase": [
+    {
+      "state": "angriff",
+      "row": 7,
+      "col": 1,
+      "box": [
+        37,
+        93,
+        52,
+        111
+      ],
+      "reason": "Visuell bestaetigter dritter isolierter Fluegelumriss; beide echten Fluegel bleiben."
+    }
+  ]
+}

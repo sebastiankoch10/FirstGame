@@ -1,0 +1,543 @@
+{
+  "name": "flaeche",
+  "cell": 512,
+  "art_pixel": 2,
+  "content_side": 352,
+  "anchor": [
+    0.5,
+    0.5
+  ],
+  "sources": [
+    {
+      "file": "quelle_imagegen.png",
+      "grid": [
+        8,
+        9
+      ],
+      "auto_rows": true,
+      "prompt": "Original premium pixel-art RPG modular VFX atlas, grayscale ONLY, truly transparent background. NO text, NO grid, NO halo, NO glow, NO backdrop, NO ground shadow. Logical grid EIGHT columns by NINE rows, generously separated cells. Rows1-3 are RANK1: BACK layer only / CORE layer only / FRONT layer only. Rows4-6 are RANK6 with larger silhouette and a genuinely additional structural component: BACK / CORE / FRONT. Rows7-9 RANK9 same silhouette size6 with dark jagged lightning thin white cores: BACK / CORE / FRONT. These are isolated aligned layers, never repeat the full object in all three. Every group shares exact center and art scale, all forms contained well within cells. Full charcoal-to-white grayscale facets with sharply defined square pixel clusters, 8-value ramp, sculpted depth, not smooth illustration. Rank1 compact,6 about twice,9 same6. Default eight time frames:1-2 gathering,3 peak contact flash,4 impact continuation,5-8 dissipation unless specified LOOP. Draw a reusable NEUTRAL technique; elemental shapes come from other components. Requirements: FLAECHE / GROUND FIELD, sustained dimensional patch of rising energy grains and rough sculpted crystalline or mineral growth, NOT a flat disc or perimeter marker. Rear low rear field texture, core scattered standing spikes and luminous grains leaving holes, front rising grains. Center and edge geometry visually separable. All8 columns seamlessly LOOP with equal energy; rank6 adds a second layer of oblique rising streamers.",
+      "row_bounds": [
+        [
+          0,
+          145
+        ],
+        [
+          145,
+          250
+        ],
+        [
+          250,
+          365
+        ],
+        [
+          365,
+          491
+        ],
+        [
+          491,
+          610
+        ],
+        [
+          610,
+          744
+        ],
+        [
+          744,
+          898
+        ],
+        [
+          898,
+          1032
+        ],
+        [
+          1032,
+          1190
+        ]
+      ],
+      "cell_side": 166
+    }
+  ],
+  "sheets": [
+    {
+      "file": "flaeche_ferne.png",
+      "loop": true,
+      "rows": [
+        {
+          "label": "neutral Stufe 1",
+          "source": 0,
+          "row": 0,
+          "alpha_cut": 112
+        },
+        {
+          "label": "neutral Stufe 6",
+          "source": 0,
+          "row": 3,
+          "alpha_cut": 112
+        },
+        {
+          "label": "neutral Stufe 9",
+          "source": 0,
+          "row": 6,
+          "alpha_cut": 112
+        }
+      ]
+    },
+    {
+      "file": "flaeche_kern.png",
+      "loop": true,
+      "rows": [
+        {
+          "label": "neutral Stufe 1",
+          "source": 0,
+          "row": 1,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 6",
+          "source": 0,
+          "row": 4,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 9",
+          "source": 0,
+          "row": 7,
+          "alpha_cut": 144
+        }
+      ]
+    },
+    {
+      "file": "flaeche_naehe.png",
+      "loop": true,
+      "rows": [
+        {
+          "label": "neutral Stufe 1",
+          "source": 0,
+          "row": 2,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 6",
+          "source": 0,
+          "row": 5,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 9",
+          "source": 0,
+          "row": 8,
+          "alpha_cut": 144
+        }
+      ]
+    }
+  ],
+  "composites": [
+    {
+      "name": "flaeche",
+      "rows": [
+        {
+          "label": "Stufe 1",
+          "layers": [
+            {
+              "file": "flaeche_ferne.png",
+              "row": 0
+            },
+            {
+              "file": "flaeche_kern.png",
+              "row": 0
+            },
+            {
+              "file": "flaeche_naehe.png",
+              "row": 0
+            }
+          ]
+        },
+        {
+          "label": "Stufe 6",
+          "layers": [
+            {
+              "file": "flaeche_ferne.png",
+              "row": 1
+            },
+            {
+              "file": "flaeche_kern.png",
+              "row": 1
+            },
+            {
+              "file": "flaeche_naehe.png",
+              "row": 1
+            }
+          ]
+        },
+        {
+          "label": "Stufe 9",
+          "layers": [
+            {
+              "file": "flaeche_ferne.png",
+              "row": 2
+            },
+            {
+              "file": "flaeche_kern.png",
+              "row": 2
+            },
+            {
+              "file": "flaeche_naehe.png",
+              "row": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "flaeche_mitte",
+      "rows": [
+        {
+          "label": "mitte Stufe 1",
+          "layers": [
+            {
+              "file": "flaeche_mitte_ferne.png",
+              "row": 0
+            },
+            {
+              "file": "flaeche_mitte_kern.png",
+              "row": 0
+            },
+            {
+              "file": "flaeche_mitte_naehe.png",
+              "row": 0
+            }
+          ]
+        },
+        {
+          "label": "mitte Stufe 6",
+          "layers": [
+            {
+              "file": "flaeche_mitte_ferne.png",
+              "row": 1
+            },
+            {
+              "file": "flaeche_mitte_kern.png",
+              "row": 1
+            },
+            {
+              "file": "flaeche_mitte_naehe.png",
+              "row": 1
+            }
+          ]
+        },
+        {
+          "label": "mitte Stufe 9",
+          "layers": [
+            {
+              "file": "flaeche_mitte_ferne.png",
+              "row": 2
+            },
+            {
+              "file": "flaeche_mitte_kern.png",
+              "row": 2
+            },
+            {
+              "file": "flaeche_mitte_naehe.png",
+              "row": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "flaeche_rand",
+      "rows": [
+        {
+          "label": "rand Stufe 1",
+          "layers": [
+            {
+              "file": "flaeche_rand_ferne.png",
+              "row": 0
+            },
+            {
+              "file": "flaeche_rand_kern.png",
+              "row": 0
+            },
+            {
+              "file": "flaeche_rand_naehe.png",
+              "row": 0
+            }
+          ]
+        },
+        {
+          "label": "rand Stufe 6",
+          "layers": [
+            {
+              "file": "flaeche_rand_ferne.png",
+              "row": 1
+            },
+            {
+              "file": "flaeche_rand_kern.png",
+              "row": 1
+            },
+            {
+              "file": "flaeche_rand_naehe.png",
+              "row": 1
+            }
+          ]
+        },
+        {
+          "label": "rand Stufe 9",
+          "layers": [
+            {
+              "file": "flaeche_rand_ferne.png",
+              "row": 2
+            },
+            {
+              "file": "flaeche_rand_kern.png",
+              "row": 2
+            },
+            {
+              "file": "flaeche_rand_naehe.png",
+              "row": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "derivatives": [
+    {
+      "file": "flaeche_mitte_ferne.png",
+      "base": "flaeche_ferne.png",
+      "mode": "crop",
+      "box": [
+        176,
+        176,
+        336,
+        336
+      ]
+    },
+    {
+      "file": "flaeche_mitte_kern.png",
+      "base": "flaeche_kern.png",
+      "mode": "crop",
+      "box": [
+        176,
+        176,
+        336,
+        336
+      ]
+    },
+    {
+      "file": "flaeche_mitte_naehe.png",
+      "base": "flaeche_naehe.png",
+      "mode": "crop",
+      "box": [
+        176,
+        176,
+        336,
+        336
+      ]
+    },
+    {
+      "file": "flaeche_rand_ferne.png",
+      "base": "flaeche_ferne.png",
+      "mode": "outside",
+      "box": [
+        176,
+        176,
+        336,
+        336
+      ]
+    },
+    {
+      "file": "flaeche_rand_kern.png",
+      "base": "flaeche_kern.png",
+      "mode": "outside",
+      "box": [
+        176,
+        176,
+        336,
+        336
+      ]
+    },
+    {
+      "file": "flaeche_rand_naehe.png",
+      "base": "flaeche_naehe.png",
+      "mode": "outside",
+      "box": [
+        176,
+        176,
+        336,
+        336
+      ]
+    }
+  ],
+  "derived_checks": [
+    {
+      "file": "flaeche_mitte_ferne.png",
+      "loop": true,
+      "rows": [
+        {
+          "label": "neutral Stufe 1",
+          "source": 0,
+          "row": 0,
+          "alpha_cut": 112
+        },
+        {
+          "label": "neutral Stufe 6",
+          "source": 0,
+          "row": 3,
+          "alpha_cut": 112
+        },
+        {
+          "label": "neutral Stufe 9",
+          "source": 0,
+          "row": 6,
+          "alpha_cut": 112
+        }
+      ],
+      "allow_empty": true
+    },
+    {
+      "file": "flaeche_mitte_kern.png",
+      "loop": true,
+      "rows": [
+        {
+          "label": "neutral Stufe 1",
+          "source": 0,
+          "row": 1,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 6",
+          "source": 0,
+          "row": 4,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 9",
+          "source": 0,
+          "row": 7,
+          "alpha_cut": 144
+        }
+      ],
+      "allow_empty": true
+    },
+    {
+      "file": "flaeche_mitte_naehe.png",
+      "loop": true,
+      "rows": [
+        {
+          "label": "neutral Stufe 1",
+          "source": 0,
+          "row": 2,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 6",
+          "source": 0,
+          "row": 5,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 9",
+          "source": 0,
+          "row": 8,
+          "alpha_cut": 144
+        }
+      ],
+      "allow_empty": true
+    },
+    {
+      "file": "flaeche_rand_ferne.png",
+      "loop": true,
+      "rows": [
+        {
+          "label": "neutral Stufe 1",
+          "source": 0,
+          "row": 0,
+          "alpha_cut": 112
+        },
+        {
+          "label": "neutral Stufe 6",
+          "source": 0,
+          "row": 3,
+          "alpha_cut": 112
+        },
+        {
+          "label": "neutral Stufe 9",
+          "source": 0,
+          "row": 6,
+          "alpha_cut": 112
+        }
+      ],
+      "allow_empty": true
+    },
+    {
+      "file": "flaeche_rand_kern.png",
+      "loop": true,
+      "rows": [
+        {
+          "label": "neutral Stufe 1",
+          "source": 0,
+          "row": 1,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 6",
+          "source": 0,
+          "row": 4,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 9",
+          "source": 0,
+          "row": 7,
+          "alpha_cut": 144
+        }
+      ],
+      "allow_empty": true
+    },
+    {
+      "file": "flaeche_rand_naehe.png",
+      "loop": true,
+      "rows": [
+        {
+          "label": "neutral Stufe 1",
+          "source": 0,
+          "row": 2,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 6",
+          "source": 0,
+          "row": 5,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 9",
+          "source": 0,
+          "row": 8,
+          "alpha_cut": 144
+        }
+      ],
+      "allow_empty": true
+    }
+  ],
+  "overlays": [
+    {
+      "file": "flaeche_naehe.png",
+      "rows": [
+        2
+      ],
+      "source": "../../bausteine/haki_kranz/haki_kranz_naehe.png",
+      "columns": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        3,
+        2,
+        1
+      ]
+    }
+  ]
+}
