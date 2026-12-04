@@ -43,8 +43,7 @@ function weapon_element_vfx() {
 /// element of the node that owns the hit colours them): steel without an element, otherwise the element's palette.
 /// _tone 0 dark, 1 middle, 2 light (like vfx_palette).
 function weapon_fx_color(_el,_tone=1) {
-    static steel=[make_color_rgb(92,100,112),make_color_rgb(200,208,218),make_color_rgb(244,247,250)];
-    return _el>=0 ? element_color(_el,clamp(_tone,0,2)) : steel[clamp(_tone,0,2)];
+    return _el>=0 ? element_color(_el,clamp(_tone,0,2)) : style_pal3(0,0)[clamp(_tone,0,2)]; // steel from the central table (K46)
 }
 /// On-hit mechanics of the active element. Called from apply_attack_damage for weapon hits (spell id 0); the guard keeps
 /// explosions and arcs from triggering themselves.

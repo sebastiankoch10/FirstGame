@@ -1,8 +1,13 @@
 ---
 tags: [log]
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
+
+### 2026-12-04 · Claude · K46 Schritt 0–4: Stilregelwerk, Farbsystem in drei Fassungen, weiches Licht, Auftrag an Codex
+- Regelwerk: [[Visuelles Leitbild & Animation]] 8 (Mängelverzeichnis M1–M20, Farbsystem, drei Ebenen, Tiefe, Licht, Zeitablauf, Rangmuster, Lesbarkeit, Vokabular); Leitbild G20, Fähigkeiten/VFX, Boss-Design B4, Qualitätsstandard 3a; AGENTS: Löschen erlaubt, Drache frei, Arbeitsteilung mit Codex.
+- Technik: zentrale Farben `scripts/style_colors` (drei Fassungen, `global.style_version_id`), Shader `sh_fx_ramp` (Codex-Bögen nachfärben) und `sh_fx_light` (weiches Knie); Licht mit `LIGHT_STORE`, `LIGHT_RADIUS_MAX`, `light_merge`, weichem Abfall; Farben aus der Tabelle in `spell_vfx`, `fx_particles`, `hazard_depth`, `hazard_fx`, `boss_hazards_v2`, `spell_v2`, `weapon_elements`, `attack_fx`; feindliche Durchgänge mit `style_side_set(1)` (`ObjectController/Draw_73`, `boss_large_draw` in `atmosphere`).
+- Tafeln: `record_scene.py styleplate|styleboss` (`tests/scene_harness.gml`, `tests/tools/record_scene.py`), Tafeln unter `FirstGame_ArtPack/vfx/stil_2026-12/tafeln/`. Auftrag an Codex: `FirstGame_ArtPack/vfx/AUFTRAG_CODEX_STILREGELWERK_2026-12.md`. Halt bis zur Wahl der Fassung.
 
 ### 2026-12-03 · Claude · K41 Tempo und Gegner, Warnungen aus (Test), alte Effekte weichen, Klasse „Held“
 - K41: Stufen 1–3 billig, 4–6 Übergang (`progression_config`); Fußvolk mit vollem Leben, Gegner ×1,1 (`global.horde_speed_k` in `enemy_pursue`, `reset_round`); Grundmenge 48–260, Nachschub bis 12, Zuschlag nach Tötungstempo (`population_profile`, `population_step`, `horde_kill_bonus` in `survivor_balance`). Messung `run_career.py --god` ausgewertet, Rangtabelle in `QA/tools/analyze_career.py`.

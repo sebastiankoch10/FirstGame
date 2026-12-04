@@ -1,6 +1,6 @@
 ---
 tags: [system, zauber]
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 # Zauber & Passiva
 
@@ -10,6 +10,7 @@ updated: 2026-12-03
 ## Wichtige Dateien
 - Daten: `scripts/spell_v2_catalog` (aus `FirstGame_ArtPack/vfx/spell_v2/catalog.json`), `scripts/get_spell_data`.
 - `scripts/spell_v2`: Werte (`spell_v2_values`), Felder und Mechaniken (`spell_v2_step`), Zeichnung, `progression_try_level`.
+- Farben seit 03.12. (K46): `spell_element_color` und `vfx_palette` holen die Töne aus `scripts/style_colors`; `spell_impact_light` mit Obergrenzen (höchstens 220 px, Stärke 0,45–0,6, [[Licht, Wetter & Effekte]]).
 - `scripts/spell`: Projektile, `apply_attack_damage`, `learn_spell`. Nach den Kollisionsabfragen auf `ObjectBossMonster` prüft `boss_parts_collide` auch Kopf und Hals des Drachen ([[Bosse]]).
 - `scripts/cast_spell` ist der ältere Castpfad für 101–106 mit den Objekten `ObjectFireball`, `ObjectIceball` und `ObjectLightningball` (Werte in `projectile_setup`, `scripts/combat_feedback`; Zeichnen über `projectile_draw`).
 - `scripts/apply_passives`: setzt die Spielerwerte jeden Frame neu aus den Passiva und danach aus [[Talente]] und [[Ausrüstung]].

@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, roadmap, vertical-slice]
-updated: 2026-12-03
+updated: 2026-12-04
 status: verbindlich als Reihenfolge; einzelne Schritte brauchen die markierten Nutzerentscheidungen
 ---
 # Roadmap & Vertical Slice
@@ -288,7 +288,7 @@ Vorgaben in [[Kampf & Begegnungen]] (Horde, Zielwahl, Nebel), [[Progression & Bu
 | K43 | Glossar im Pausemenü mit Dev-Fenster der Techniken; Nachschlagewerk der Techniken mit Bildern in `docs/` | **PLANNED** |
 | K44 | Farbkonzept eigen gegen feindlich: drei Fassungen als Bild, Nutzer wählt; dabei die Blitzfarbe klären (Nutzer nennt Blitz „gelb“, das Spiel zeichnet ihn blauweiß, die Blitz-Reihe der Codex-Bögen ist lila) | **in K46 aufgegangen** (Nutzer 03.12.) |
 | K45 | Rucksack 99 Plätze; Fusion mit zusammengesetztem Icon und ausführlicher Karte; „Gabe“ (vorher Duo-Karte) einmal je Lauf | **IMPLEMENTED** 03.12. (Rucksack mit Scrollen; Fusions-Icon, Karte und Tooltip; Gabe einmal je Lauf, eine von acht Stufen, ×1,25 statt ×1,5; feature); offen: künstlerische Abnahme des Icons, Spieltest |
-| K46 | Stilregelwerk und komplette Überarbeitung aller Effekte, vor K42 ([[Visuelles Leitbild & Animation]] 8): Regelwerk, drei Fassungen zur Wahl (einziger Halt), Auftrag an Codex, dann fünf Blöcke: Licht und Grundlagen, alle 24 Fähigkeiten, Auto-Hits aller Klassen, alle Bossfähigkeiten, Gegner. Codex zeichnet das Gestaltete, Claude baut Technik und Einbau (Nutzer 03.12. nachts) | **IN ARBEIT** 03.12.: Regelwerk geschrieben |
+| K46 | Stilregelwerk und komplette Überarbeitung aller Effekte, vor K42 ([[Visuelles Leitbild & Animation]] 8): Regelwerk, drei Fassungen zur Wahl (einziger Halt), Auftrag an Codex, dann fünf Blöcke: Licht und Grundlagen, alle 24 Fähigkeiten, Auto-Hits aller Klassen, alle Bossfähigkeiten, Gegner. Codex zeichnet das Gestaltete, Claude baut Technik und Einbau (Nutzer 03.12. nachts) | **IN ARBEIT** 03.12.: Regelwerk geschrieben; technische Grundlage (zentrale Farben in drei Fassungen, weiches Licht mit Obergrenzen, Nachfärben der Codex-Bögen) eingebaut; drei Tafeln und Auftrag an Codex geliefert. **Halt: Wahl der Fassung durch den Nutzer**; danach Block 1–5, Gestaltetes wartet auf Codex ([[Bugs & Ideen]]) |
 | K26 | 3D-Effekte nach dem Feuertornado: Bodeneinschlag als Erdwelle, fliegender Flammenatem, Feuerwirbel Phase 1 als wandernde Tornados (`scripts/hazard_depth`) | **TESTED** 02.12. (Suiten), Filme beim Nutzer; erste Fassung, nicht abgenommen |
 
 ### Offene Fragen

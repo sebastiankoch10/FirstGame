@@ -1,6 +1,6 @@
 ---
 tags: [system, effekte]
-updated: 2026-11-30
+updated: 2026-12-04
 ---
 # Licht, Wetter & Effekte
 
@@ -46,8 +46,17 @@ Verstärkbares Weltlicht, Wetter, Atmosphäre je Level, Kampf-Feedback, Zauber- 
 - Farbkorrektur Wald (`fx_level_profile`, `scripts/render_fx`): Helligkeit wie vor der Abdunklung (Schatten .008/.014/.026, Umgebungslicht .94), Kontrast 1,10, Leuchten 1,24.
 - Leuchtende Flora (`scripts/atmos_fx`): `atmos_profile().flora`, `atmos_flora_glow` (Vegetationszustand aus dem Wetter), `atmos_flora_draw` (Blüten aus dem Raster-Hash, ohne gespeicherten Zustand; die fallenden Lichttropfen sind seit 30.11. entfernt, Nutzer).
 
+## Seit 03.12. (K46, Stilregelwerk: Licht und Farben)
+- **Zentrale Farben** `scripts/style_colors` ([[Visuelles Leitbild & Animation]] 8.2): je Element eine Rampe Kern, Licht, Körper, Schatten (`style_base`, `style_ramp` mit Zwischenspeicher), Akzent eigen und feindlich (`style_accent`; eigen: Lichtton 30 % zum eigenen Akzent, feindlich: Schatten 55 % zum feindlichen Akzent), Klassenfarben nur für Oberfläche, Begleiter und Auren (`style_class_color`). Drei Fassungen bis zur Wahl des Nutzers: `global.style_version_id` 0 A „Sonne“ (Blitz gelb), 1 B „Sternlicht“ (Blitz blauweiß, Standard), 2 C „Arkan“ (Blitz lila, Arkan wird Indigo). Elemente 0 Stahl, 1 Feuer, 2 Eis, 3 Blitz, 4 Arkan, 5 Erde, 6 Natur/Gift, 7 Licht.
+  - Nutzer der Tabelle: `vfx_palette` (`style_pal3`), `fxp_ramp` und `fxp_lut` (`style_particle_ramp`, je Seite zehn Tabellen, neu je Fassung), `hzd_palette` und `bv2_element_color` (feindlich), `spell_element_color`, `weapon_fx_color` (Stahl).
+  - **Seite des Durchgangs:** `style_side`/`style_side_set` (`global.style_side_id`, 0 eigen, 1 feindlich). Feindlich zeichnen die Durchgänge in `ObjectController` Draw_73 von `bv2_hazards_draw(1)` bis `dult_arena_draw`, dazu `fx_attacks_draw` und der Drachenkörper (`boss_large_draw`); danach wieder eigen. `vfx_palette` und neue Teilchen nehmen die Seite des Durchgangs; Teilchen, die feindliche Attacken im Step erzeugen, sind noch eigen gefärbt (Block 4). Der tiefste Ton des Feuerstrahls (`vfx_beam_fire_hd`) kommt aus dem Schatten der Feuer-Rampe.
+  - `sh_fx_ramp` (`style_ramp_begin`/`style_ramp_end`): färbt die Element-Zeilen der Codex-Bögen über die Rampe ihres Elements nach (Verlauf nach Helligkeit, Grenzen 0,35 und 0,7, Deckkraft bleibt), eingebaut in `attack_fx_draw`; die neutrale Zeile behält die Farben von Codex.
+- **Weiches Licht** (8.5) in `scripts/atmosphere`: Die Lichtkarte speichert halbe Werte (`LIGHT_STORE` .5, zusätzlich zu `LIGHT_SCALE`), `sh_fx_light` verdoppelt beim Zusammensetzen und biegt über 0,7 weich gegen 1 ab (kein harter Kappungsrand). Lichtsprite mit weichem Abfall (1−d²)², Radius höchstens `LIGHT_RADIUS_MAX` 320. `light_merge`: Licht gleicher Farbe innerhalb des halben Radius erneuert das vorhandene statt sich zu stapeln (in `light_pulse` und `light_flash`). `spell_impact_light` (`scripts/spell_v2`) höchstens 220 px, Stärke 0,45–0,6.
+  - Behebt die Scheibe mit Kante am Bosskörper (gestapelte Einschlaglichter, Nutzer-Screenshot 03.12.).
+
 ## Abhängigkeiten
 [[Zauber & Passiva]] · [[Bosse]] · [[Level & Welten]] · [[Klassen & Startwaffen]] · [[Rendering & Pixelraster]] · [[Speichern & Einstellungen]]
 
 ## Bekannte Probleme
+- **Fassung des Farbsystems offen** (K46, 03.12.): bis zur Wahl des Nutzers gilt B „Sternlicht“; die zentralen Farben verschieben einzelne Töne gegenüber dem Stand vor K46 leicht.
 - Seit 26.11. (Nutzerentscheidung) nutzen rein visuelle Zufallswerte einen eigenen Generator: `vfx_random`, `vfx_random_range`, `vfx_irandom` und `vfx_choose` (xorshift32 in `scripts/spell_vfx`). Das betrifft Zauberpartikel, Wetter, Umgebungspartikel und Lichtpulse in `level_world` sowie Trefferfunken. Effekte, Effektqualität und Bildrate verschieben damit die Zufallsfolge des Spiels nicht mehr. Bot-Ergebnisse von davor sind einmalig nicht direkt vergleichbar.

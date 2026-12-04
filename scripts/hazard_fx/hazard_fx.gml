@@ -233,7 +233,7 @@ function vfx_beam_fire_hd(_g,_age,_active,_seed=0) {
     if(fade<=0 || len<4)return;
     // after the active time it dissipates like the previous stream: shrinks to 35 % width, turns grey, loses its edges
     var dis=_age>_active,hw=_g.width*.5*(dis ? .35+.65*fade : 1),ux=lengthdir_x(1,_g.angle),uy=lengthdir_y(1,_g.angle),nx=-uy,ny=ux,seg=4,n=max(2,ceil(len/seg)),flash=dis ? 0 : clamp(1-_age/.1,0,1);
-    var ramp=fxp_ramp(1),deep=make_color_rgb(150,36,18);
+    var ramp=fxp_ramp(1),deep=merge_color(style_ramp(1,style_side())[3],c_black,.2); // deepest layer: shadow of the fire ramp (enemy accent, style_colors)
     if(!dis)vfx_beam_orbit(_g,len,_g.width*.5,1,fade,_seed,false); // half of the circling particles pass behind the beam
     if(dis){var gr=c_gray;ramp=[merge_color(ramp[0],gr,.6),merge_color(ramp[1],gr,.6),merge_color(ramp[2],gr,.6),merge_color(ramp[3],gr,.6),merge_color(ramp[4],gr,.6)];deep=merge_color(deep,gr,.6);}
     // 1) the whole hit width: warm tint, a little stronger in the first frames

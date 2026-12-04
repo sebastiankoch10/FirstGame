@@ -185,19 +185,9 @@ function vfx_pixel_streak(_ax,_ay,_bx,_by,_col,_alpha) {
 /// Every block sits on whole world pixels, uses the element palette (dark rim, body, light core) and grows with the
 /// band (0 basis, 1 middle, 2 endgame) in parts and detail, not in area: the visible area stays the hitbox (G6).
 /// No global RNG (vfx_hash), so seeded runs stay comparable.
-function vfx_palette(_element) {
-    static p=[
-        [make_color_rgb(118,98,66),make_color_rgb(242,213,145),make_color_rgb(255,248,228)],   // physical
-        [make_color_rgb(150,38,20),make_color_rgb(255,137,44),make_color_rgb(255,232,140)],    // fire
-        [make_color_rgb(44,112,170),make_color_rgb(108,225,255),make_color_rgb(236,252,255)],  // ice
-        [make_color_rgb(78,88,206),make_color_rgb(143,197,255),make_color_rgb(242,247,255)],   // lightning
-        [make_color_rgb(74,32,124),make_color_rgb(206,118,255),make_color_rgb(246,228,255)],   // arcane / void
-        [make_color_rgb(98,72,42),make_color_rgb(213,174,101),make_color_rgb(250,232,190)],    // earth
-        [make_color_rgb(32,112,62),make_color_rgb(116,239,153),make_color_rgb(228,255,234)],   // nature
-        [make_color_rgb(156,94,22),make_color_rgb(255,218,108),make_color_rgb(255,252,228)]    // holy
-    ];
-    return p[clamp(_element,0,7)];
-}
+/// Three tones [dark, middle, light] of an element; since K46 (03.12.2026) from the central colour table (style_colors,
+/// Visuelles Leitbild 8.2), own side. Elements: 0 steel, 1 fire, 2 ice, 3 lightning, 4 arcane, 5 earth, 6 nature, 7 holy.
+function vfx_palette(_element) {return style_pal3(_element,style_side());} // side of the current pass (style_colors)
 /// Band of a spell field; honours the capture override like vfx_spell_band.
 function vfx_field_band(_f) {return variable_global_exists("vfx_band_override") ? global.vfx_band_override : vfx_band(_f.level);}
 /// One square art pixel block of size _s on the world grid.

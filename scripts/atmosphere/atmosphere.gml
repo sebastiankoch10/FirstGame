@@ -3,6 +3,10 @@
 /// neutral and light sources can brighten the world up to double instead of only lifting the darkness. Every source
 /// therefore writes half its strength (LIGHT_SCALE); the ambient comes from the level profile (fx_level_profile).
 #macro LIGHT_SCALE .5
+// Since K46 (03.12.2026, style rule set 8.5) the map holds half of that again and sh_fx_light doubles it with a soft
+// knee, so stacked lights never clip into a flat disc with an edge. Lights also fall off smoothly to zero.
+#macro LIGHT_STORE .5
+#macro LIGHT_RADIUS_MAX 320
 function atmosphere_init() {
     light_surface=-1; light_sprite=-1; light_width=0; light_height=0;
     light_camera=camera_create_view(0,0,128,128,0,noone,-1,-1,-1,-1);
@@ -10,6 +14,7 @@ function atmosphere_init() {
 }
 function light_pulse(_x,_y,_radius,_color,_strength=1,_duration=0.22) {
     if(!variable_global_exists("light_pulses")) global.light_pulses=[];
+    if(light_merge(global.light_pulses,_x,_y,_radius,_color,_strength,_duration))return;
     if(array_length(global.light_pulses)>=40) array_delete(global.light_pulses,0,1);
     array_push(global.light_pulses,{x:_x,y:_y,radius:_radius,color:_color,strength:_strength,life:_duration,total:_duration});
 }
@@ -20,7 +25,16 @@ function light_flash(_x,_y,_radius,_color,_strength=1.4,_duration=.28,_lift=0,_g
     if(!variable_global_exists("light_flashes"))global.light_flashes=[];
     if(array_length(global.light_flashes)>=8)array_delete(global.light_flashes,0,1);
     var k=light_flash_reduced() ? .35 : 1;
+    if(light_merge(global.light_flashes,_x,_y,_radius,_color,_strength*k,_duration))return;
     array_push(global.light_flashes,{x:_x,y:_y,radius:_radius,color:_color,strength:_strength*k,life:_duration,total:_duration,lift:_lift*k,glare:_glare*k});
+}
+/// No stacking (style rule set 8.5): a light of the same colour within half its radius of a living one renews that one
+/// (strongest wins, life restarts) instead of adding a second one on top. Returns true when merged.
+function light_merge(_list,_x,_y,_radius,_color,_strength,_duration) {
+    for(var i=array_length(_list)-1;i>=0;i--){var p=_list[i];
+        if(p.color!=_color || point_distance(p.x,p.y,_x,_y)>max(p.radius,_radius)*.5)continue;
+        p.radius=max(p.radius*p.life/p.total,_radius);p.strength=max(p.strength*p.life/p.total,_strength);p.x=_x;p.y=_y;p.life=_duration;p.total=_duration;return true;}
+    return false;
 }
 function light_flash_reduced() {
     if(!variable_global_exists("flash_reduced_level")){ini_open("firstgame_settings.ini");global.flash_reduced_level=ini_read_real("Grafik","blitze",0)!=0;ini_close();}
@@ -45,8 +59,9 @@ function atmosphere_step(_dt) {
 }
 function atmosphere_source(_x,_y,_radius,_color,_strength,_rect) {
     if(global.light_metrics.sources>=72 || _radius<=0) return;
+    _radius=min(_radius,LIGHT_RADIUS_MAX); // upper limit of every light (style rule set 8.5)
     if(_x+_radius<_rect.left || _x-_radius>_rect.right || _y+_radius<_rect.top || _y-_radius>_rect.bottom) return;
-    draw_sprite_ext(light_sprite,0,(_x-_rect.left)*0.5,(_y-_rect.top)*0.5,_radius/128,_radius/128,0,_color,_strength*LIGHT_SCALE);
+    draw_sprite_ext(light_sprite,0,(_x-_rect.left)*0.5,(_y-_rect.top)*0.5,_radius/128,_radius/128,0,_color,_strength*LIGHT_SCALE*LIGHT_STORE);
     fx_probe_add(_x,_y,_radius,_color,_strength*LIGHT_SCALE); // key light of the figure (rim light, shadow direction)
     global.light_metrics.sources++;
 }
@@ -55,9 +70,12 @@ function atmosphere_draw() {
     var stamp=get_timer(),r=combat_view_rect(),ww=ceil((r.right-r.left)*0.5),hh=ceil((r.bottom-r.top)*0.5);
     var old_view=matrix_get(matrix_view),old_projection=matrix_get(matrix_projection);
     if(!sprite_exists(light_sprite)) {
+        // smooth falloff (1-d^2)^2: reaches zero with zero slope, so no light shows an edge (style rule set 8.5; the
+        // linear gradient of draw_circle_color drew a visible rim where lights were strong)
         var temp=surface_create(128,128); if(!surface_exists(temp)) return;
-        surface_set_target(temp);camera_set_view_size(light_camera,128,128);camera_apply(light_camera);draw_clear(c_black);draw_set_alpha(1);
-        draw_circle_color(64,64,64,c_white,c_black,false);surface_reset_target();
+        var buf=buffer_create(128*128*4,buffer_fixed,1);
+        for(var yy=0;yy<128;yy++)for(var xx=0;xx<128;xx++){var dx=(xx+.5-64)/64,dy=(yy+.5-64)/64,d=dx*dx+dy*dy,c=d>=1 ? 0 : round(255*sqr(1-d));buffer_write(buf,buffer_u8,c);buffer_write(buf,buffer_u8,c);buffer_write(buf,buffer_u8,c);buffer_write(buf,buffer_u8,255);}
+        buffer_set_surface(buf,temp,0);buffer_delete(buf);
         light_sprite=sprite_create_from_surface(temp,0,0,128,128,false,false,64,64);surface_free(temp);
         matrix_set(matrix_view,old_view);matrix_set(matrix_projection,old_projection);
     }
@@ -70,7 +88,7 @@ function atmosphere_draw() {
     surface_set_target(light_surface);camera_set_view_size(light_camera,ww,hh);camera_apply(light_camera);
     fx_probe_reset();
     var lift=light_flash_lift(),amb=merge_color(weather_ambient(),lift.col,clamp(lift.k,0,.85)),ak=LIGHT_SCALE*(lift.k>0 ? lerp(fx_level_profile().ambient_k,1,clamp(lift.k,0,1)) : fx_level_profile().ambient_k);
-    draw_clear(make_color_rgb(color_get_red(amb)*ak,color_get_green(amb)*ak,color_get_blue(amb)*ak));
+    ak*=LIGHT_STORE;draw_clear(make_color_rgb(color_get_red(amb)*ak,color_get_green(amb)*ak,color_get_blue(amb)*ak));
     global.light_metrics.sources=0;gpu_set_blendmode(bm_add);
     atmosphere_source(ObjectPlayer.x,ObjectPlayer.y-18,210,make_color_rgb(172,186,188),0.72,r); // a little wider and brighter since the world is darker (29.11.2026): the figure and the ground around it stay readable
     if(room==Room1)master_scenery_lights(r);
@@ -113,7 +131,9 @@ function atmosphere_draw() {
     gpu_set_blendmode(bm_normal);surface_reset_target();matrix_set(matrix_world,old_world);
     matrix_set(matrix_view,old_view);matrix_set(matrix_projection,old_projection);
     gpu_set_texfilter(true);gpu_set_blendmode_ext(bm_dest_colour,bm_src_colour);draw_set_alpha(1);draw_set_color(c_white); // 2 * light * world
+    var soft=shader_is_compiled(sh_fx_light);if(soft)shader_set(sh_fx_light); // doubles the stored map with a soft knee
     draw_surface_stretched(light_surface,r.left,r.top,r.right-r.left,r.bottom-r.top);
+    if(soft)shader_reset();
     // Additive glare of flashes on top of the lit world (short; never a permanent overexposure).
     if(variable_global_exists("light_flashes") && array_length(global.light_flashes)>0) {
         gpu_set_blendmode(bm_add);
@@ -200,7 +220,7 @@ function combat_body_distance(_target,_x,_y) {
     return max(0,point_distance(_x,_y,_target.x,_target.y-10)-_target.contact_radius);
 }
 function boss_large_draw() {
-    if(dragon_enabled) {dragon_draw(id);return;}
+    if(dragon_enabled) {var os=style_side_set(1);dragon_draw(id);style_side_set(os);return;} // enemy colours (style_colors)
     if(variable_instance_exists(id,"v2_enabled") && v2_enabled){bv2_actor_draw(id,false);return;}
     var frame=boss_state=="windup" ? 2 : ((boss_state=="recovery" || boss_state=="charge") ? 1 : 0); // 0 stand, 1 step, 2 fists raised
     if(variable_instance_exists(id,"mini_sprite") && mini_sprite>=0 && sprite_exists(mini_sprite)) {

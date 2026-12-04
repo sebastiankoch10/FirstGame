@@ -1,6 +1,6 @@
 ---
 tags: [system, elemente, progression]
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 # Elemente
 
@@ -23,6 +23,7 @@ Elementarpartikel ersetzen seit 28.11. die Münzen: Ein Partikel gibt beim Aufsa
   - **Sturmkern (Blitz):** +8 % Tempo, −20 % Schaden; ein Treffer springt auf bis zu zwei weitere Gegner im Umkreis von 150 px über (55 % und 35 %), höchstens eine Kette alle 0,12 s.
   - Die Mindestabstände (`blast_gap`, `arc_gap`) gibt es, weil Mehrfachtreffer (Pfeilsalven, Schwerthiebe durch eine Gruppe) sonst bei jedem Einzeltreffer auslösen und das Bild unter Blitzen und Schadenszahlen begraben (Hordenaufnahme 28.11.).
   - Einhängepunkte: `talent_equipment_apply` (Tempo, Schaden), `apply_attack_damage` für Waffentreffer (Zauber-ID 0), `master_slash_draw` und `fx_projectile_trail` (Farbe der Waffe), `weapon_fx_color` (seit 03.12.: Stahl oder Element des Knotens für Licht, Druckwelle und Entladung der Waffenklassen).
+  - Farben seit 03.12. (K46) aus der zentralen Tabelle `scripts/style_colors` ([[Licht, Wetter & Effekte]]); `weapon_fx_color` holt Stahl von dort.
 - Grafik: `tests/tools/art/build_elements.py` erzeugt je Element ein kleines (16 px) und ein großes (28 px) Sprite mit 6 Bildern, jedes mit eigener Silhouette und Bewegung (Flamme, Kristall, Blitz, Sichel, Stein, Stern, Kugel).
 - Effekte in `scripts/fx_world`: `fx_enemy_death` (Zerfall nach Körpertyp, `fx_death_style`), `fx_boss_dissolve`, Glitzern, Magnetspur und Aufsammeln in der Farbe des Elements.
 

@@ -50,6 +50,10 @@ SCENES = {
     'dragonfilm': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=1200),
     # the dragon's written fight from the start to the enrage, four pictures a second (user 02.12.2026)
     'dragonult': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=1800),
+    # K46 plates of the colour and technique draft: fireball rank 1/6/9 and an auto hit per version (styleplate),
+    # the dragon's fire beam per version (styleboss); both end themselves, pictures in <work>/dragon
+    'styleplate': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=900),
+    'styleboss': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=900),
 }
 
 
@@ -263,7 +267,7 @@ def main():
         info.update(scene=a.scene, seconds=round(time.time() - started), status='PASS', exceptions=result.get('exceptions'))
         print(json.dumps(info, indent=2, ensure_ascii=False))
         return
-    if a.scene == 'dragonsheet':
+    if a.scene in ('dragonsheet', 'styleplate', 'styleboss'):
         metrics = result.get('metrics') or {}
         info = dragon_sheet(frames, work, metrics.get('shots', []))
         info['fights'] = metrics.get('fights', [])

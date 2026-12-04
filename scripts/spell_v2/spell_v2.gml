@@ -95,8 +95,7 @@ function spell_fx_burst(_x,_y,_radius,_element,_duration=.4,_band=2) {
     fx_spell_burst(_x,_y,_radius,_element,_band); // pixel particles (scripts/fx_spells)
 }
 function spell_element_color(_element) {
-    var colors=[make_color_rgb(242,213,145),make_color_rgb(255,137,44),make_color_rgb(108,225,255),make_color_rgb(143,197,255),make_color_rgb(206,118,255),make_color_rgb(213,174,101),make_color_rgb(116,239,153),make_color_rgb(255,218,108)];
-    return colors[clamp(_element,0,7)];
+    return style_pal3(_element,0)[1]; // central colour table (style_colors, K46)
 }
 function spell_targets(_x,_y,_radius) {
     var out=[],types=[ObjectMonster,ObjectBossMonster];
@@ -311,6 +310,9 @@ function spell_fx_core_draw(_x,_y,_radius,_element,_progress,_alpha) {
 /// flash, endgame a stronger flash (_lift: lightning-type endgame impacts brighten the scene briefly).
 function spell_impact_light(_x,_y,_radius,_element,_band,_lift=false) {
     var lc=spell_element_color(_element);
-    if(_band<=0)light_pulse(_x,_y,_radius*1.6,lc,.8,.2);
-    else light_flash(_x,_y,_radius*(_band==2 ? 2 : 1.6),lc,_band==2 ? 1.15 : .95,.26,(_band==2 && _lift) ? .08 : 0,.3); // own spells below boss dangers (Kampf 8)
+    // own spells: light at most 1.5x the effect and 220 px, half the strength of boss lights (style rule set 8.5; the
+    // stacked 2x flashes of the fireball drew the disc around the Behemoth, 03.12.2026)
+    var lr=min(220,_radius*1.5);
+    if(_band<=0)light_pulse(_x,_y,lr,lc,.45,.2);
+    else light_flash(_x,_y,lr,lc,_band==2 ? .6 : .5,.26,(_band==2 && _lift) ? .08 : 0,.15); // own spells below boss dangers (Kampf 8)
 }

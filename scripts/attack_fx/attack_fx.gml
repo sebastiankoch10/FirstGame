@@ -72,6 +72,9 @@ function attack_fx_ground_matrix(_x,_y,_dir,_s) {
 function attack_fx_draw(_f,_p) {
     if(!sprite_exists(_f.spr))return;
     var fr=_f.row*6+clamp(floor(_p*6),0,5),s=1/ATTACK_FX_STORE,a=ATTACK_FX_ALPHA*(_p>.85 ? clamp((1-_p)/.15,0,1) : 1);
+    // element rows take the colours of the central table (K46, rule 8.2); the neutral row keeps Codex's own steel, dust
+    // and earth tones
+    var rs=_f.row>0 && style_ramp_begin(style_board_element(_f.row),0);
     if(_f.mode=="ground") {
         matrix_set(matrix_world,attack_fx_ground_matrix(_f.x,_f.y,_f.angle,s));
         draw_sprite_ext(_f.spr,fr,0,0,1,1,0,c_white,a);
@@ -81,6 +84,7 @@ function attack_fx_draw(_f,_p) {
         if(_f.mode=="side")tilt=clamp(angle_difference(_f.angle,_f.side>0 ? 0 : 180),-35,35);
         draw_sprite_ext(_f.spr,fr,round(_f.x),round(_f.y),s*_f.side,s,tilt,c_white,a);
     }
+    style_ramp_end(rs);
 }
 /// Board effect of the discharge of the combo charge (_flawless false) or the flawless discharge, if there is one.
 function attack_fx_discharge(_pl,_cls,_el,_flawless,_dir,_target) {

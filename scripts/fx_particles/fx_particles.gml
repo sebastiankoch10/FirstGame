@@ -24,27 +24,20 @@ function fxp_cap() {static caps=[420,1000,1800];return caps[vfx_quality()];}
 function fxp_rate() {static r=[.3,.6,1];return r[vfx_quality()];}
 function fxp_n(_n) {return max(1,round(_n*fxp_rate()));}
 /// Colour ramps (start -> end of life). Element index as in vfx_palette.
-function fxp_ramp(_el) {
-    static ramps=[
-        [make_color_rgb(255,252,236),make_color_rgb(240,226,190),make_color_rgb(190,176,150),make_color_rgb(110,100,90)],                              // physical
-        [make_color_rgb(255,252,226),make_color_rgb(255,226,120),make_color_rgb(255,150,52),make_color_rgb(214,70,30),make_color_rgb(110,34,22)],        // fire
-        [make_color_rgb(255,255,255),make_color_rgb(206,248,255),make_color_rgb(120,214,255),make_color_rgb(56,128,214)],                               // ice
-        [make_color_rgb(255,255,255),make_color_rgb(214,238,255),make_color_rgb(140,190,255),make_color_rgb(92,104,240)],                               // lightning
-        [make_color_rgb(255,246,255),make_color_rgb(240,196,255),make_color_rgb(190,112,255),make_color_rgb(102,52,190)],                               // arcane / void
-        [make_color_rgb(250,232,190),make_color_rgb(213,174,101),make_color_rgb(140,104,62),make_color_rgb(80,60,40)],                                  // earth
-        [make_color_rgb(236,255,200),make_color_rgb(150,236,110),make_color_rgb(70,168,72),make_color_rgb(34,92,44)],                                   // nature / poison
-        [make_color_rgb(255,255,236),make_color_rgb(255,236,150),make_color_rgb(255,196,80),make_color_rgb(190,120,30)],                                // holy
-        [make_color_rgb(96,88,82),make_color_rgb(78,72,70),make_color_rgb(60,58,60),make_color_rgb(44,44,48)],                                          // 8 smoke (lit)
-        [make_color_rgb(255,214,224),make_color_rgb(255,64,96),make_color_rgb(170,16,44),make_color_rgb(60,6,20)]                                       // 9 power stage of awakened abilities
-    ];
-    return ramps[clamp(_el,0,9)];
+function fxp_ramp(_el,_side=style_side()) {
+    // 0-7 from the central colour table since K46 (03.12.2026, style_colors); 8 smoke (lit) and 9 the power stage
+    static extra=[[make_color_rgb(96,88,82),make_color_rgb(78,72,70),make_color_rgb(60,58,60),make_color_rgb(44,44,48)],
+                  [make_color_rgb(255,214,224),make_color_rgb(255,64,96),make_color_rgb(170,16,44),make_color_rgb(60,6,20)]];
+    return _el>=8 ? extra[clamp(_el,8,9)-8] : style_particle_ramp(_el,_side);
 }
 /// Colour lookup table of a ramp (32 steps, built once per element): drawing reads lut[t*31] instead of mixing two
 /// colours per particle and frame (profile 27.11.: fxp_draw 1.3-1.8 ms in the horde).
 function fxp_lut(_el) {
-    static luts=undefined;
-    if(is_undefined(luts)){luts=array_create(10);for(var e=0;e<10;e++){var r=fxp_ramp(e),l=array_create(32);for(var i=0;i<32;i++)l[i]=fxp_ramp_color(r,i/31);luts[e]=l;}}
-    return luts[clamp(_el,0,9)];
+    static luts=undefined,ver=-1;
+    if(ver!=style_version())luts=undefined; // the colour table changed version (style_colors)
+    // ten ramps per side (0 own, 1 enemy); a particle keeps the table of the side that spawned it
+    if(is_undefined(luts)){ver=style_version();luts=array_create(20);for(var s=0;s<2;s++)for(var e=0;e<10;e++){var r=fxp_ramp(e,s),l=array_create(32);for(var i=0;i<32;i++)l[i]=fxp_ramp_color(r,i/31);luts[s*10+e]=l;}}
+    return luts[style_side()*10+clamp(_el,0,9)];
 }
 function fxp_ramp_color(_ramp,_t) {
     var n=array_length(_ramp)-1,f=clamp(_t,0,.9999)*n,i=floor(f);

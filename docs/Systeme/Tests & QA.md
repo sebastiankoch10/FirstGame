@@ -1,6 +1,6 @@
 ---
 tags: [system, qa]
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 # Tests & QA
 
@@ -81,6 +81,7 @@ Native GameMaker-Tests in isolierten Kopien unter `%LOCALAPPDATA%\FirstGame-Test
     - Die Level-Suite prüft das Schlafenlegen entfernter Elementarpartikel in allen drei Leveln (`lv_coin_cull_check`).
   - `record_scene.py spellsheet --spell-level N`: alle 18 aktiven Zauber in einem Build, je 3 Zeitpunkte, beschriftetes Raster `spellsheet.png`.
   - `record_scene.py dragonsheet` (seit 02.12.): alle Attacken des Drachen samt späterer Phasenformen (14), je Ankündigung, Beginn, Mitte und spät, als beschriftete Bilder in `<Lauf>/dragon` und Übersichten `dragon_sheet_*.png`; danach vier Kämpfe von 60 s (Aufnahme-Szene Minute 15, Minute 30 ohne Talente, mit 25 Talentpunkten, mit allen) mit Schaden je Sekunde, Anteil Auto-Hits / Zauber und daraus der Kampfdauer. Der Drache behält dabei sein Leben (hundertfach), die Figur ist unverwundbar.
+  - `record_scene.py styleplate` und `styleboss` (seit 03.12., K46): Farbtafeln der drei Fassungen. `styleplate`: je Fassung Feuerball Rang 1, 6 und 9 (Flug, Einschlag im Schadensbild, Nachklang) und ein Auto-Hit (Treffer, Nachklang) im Wald; `styleboss`: Feuerstrahl des Drachen je Fassung. Bilder in `<Lauf>/dragon` wie bei `dragonsheet`.
   - Ultimate-Kampf in den Suiten (seit 02.12.): die Regression prüft Ablauf, Kessel, Kombination, Zwischenphase und Enrage (`bt_dragon_ultimate`); die Boss-Suite prüft die festen Sequenzen weiter mit `global.dult_off`.
   - `record_scene.py dragonult` (seit 02.12.): der Ultimate-Kampf des Drachen in fünf Minuten (Leben bei 70, 140, 230 s auf die nächste Phase, Enrage-Uhr vorgestellt), Zeitraffer `ultimate_zeitraffer.webp`, `ultimate_sheet.png`, Liste der Ansagen.
   - `record_scene.py dragonfilm` (seit 02.12.): Filme der überarbeiteten Drachenattacken (Magmaeruption, Bodeneinschlag, Feuerbogen, geteilter Atem, Feuertornados) von der Ankündigung bis zum Ende, je ein WebP mit 15 Bildern/s und `film_sheet.png`.

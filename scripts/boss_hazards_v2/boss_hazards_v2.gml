@@ -88,10 +88,11 @@ function bv2_status_step(_pl,_dt) {
     else {_pl.boss_poison_dps=0;_pl.boss_poison_tick=0;}
 }
 function bv2_element_color(_kind) {
-    if(string_pos("ice",_kind)>0)return make_color_rgb(126,218,255);
-    if(string_pos("swamp",_kind)>0)return make_color_rgb(168,220,65);
-    if(string_pos("link",_kind)>0 || string_pos("nova",_kind)>0 || string_pos("void",_kind)>0)return make_color_rgb(213,146,249);
-    return make_color_rgb(255,141,76);
+    // enemy side of the central colour table (style_colors, K46)
+    if(string_pos("ice",_kind)>0)return style_pal3(2,1)[1];
+    if(string_pos("swamp",_kind)>0)return style_pal3(6,1)[1];
+    if(string_pos("link",_kind)>0 || string_pos("nova",_kind)>0 || string_pos("void",_kind)>0)return style_pal3(4,1)[1];
+    return style_pal3(1,1)[1];
 }
 /// Twins and swamp effects as pixel composites on the world grid (render_pipeline) instead of the scaled painted sheets.
 /// The element follows the hazard kind: fire or ice for the twins; acid/nature or earth for the swamp. Small radii are

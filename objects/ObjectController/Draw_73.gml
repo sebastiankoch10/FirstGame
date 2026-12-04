@@ -6,12 +6,14 @@ atmos_haze_draw();atmos_draw(FXP_EMIT);
 weather_draw();
 spell_v2_draw();pv3_draw();equipment_world_draw();particle_occlusion_draw();element_clouds_draw();
 class_effects_draw();chain_visual_draw();
-fx_attacks_draw();fxp_decals_glow();fxp_draw(FXP_EMIT);
+style_side_set(1);fx_attacks_draw();style_side_set(0); // the dragon's beam decoration takes the enemy colours (style_colors)
+fxp_decals_glow();fxp_draw(FXP_EMIT);
 fx_post_world();
 
 // Readability layer: never blurred, tinted or distorted (Leitbild G5, G15). Damage numbers, hints and markers, then
 // every enemy warning and danger, the next impact on top.
 feedback_draw();pickup_hint_draw();miniboss_marker_draw();
+style_side_set(1); // from here every enemy warning and attack takes the enemy colours (style_colors), back to own below
 bv2_hazards_draw(1); // boss warnings (queued)
 dwp_mist_draw();boss_hazards_draw();boss_direction_draw();dwp_world_hint_draw();
 
@@ -20,4 +22,5 @@ telegraph_flush(); // enemy warnings sorted by time to impact (scripts/hazard_fx
 bv2_hazards_draw(2); // attacks that hit now lie above every warning (Kampf & Begegnungen 8, rank 2 over rank 3)
 hzd_draw(); // the dragon's fire tornados rise above their burning fields (scripts/hazard_depth)
 dult_arena_draw(); // the cauldron of the dragon's written fight (scripts/dragon_ultimate)
+style_side_set(0);
 fxp_draw(FXP_TOP); // sparks and embers inside opaque danger surfaces (beams): over the surface

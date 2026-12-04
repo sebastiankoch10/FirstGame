@@ -18,10 +18,10 @@
 function hzd_palette(_name) {
     switch(_name) {
         case "wind":return [make_color_rgb(38,104,112),make_color_rgb(130,225,211),make_color_rgb(228,255,250)];
-        case "void":return [make_color_rgb(70,30,122),make_color_rgb(181,104,251),make_color_rgb(242,218,255)];
-        case "earth":return [make_color_rgb(80,59,38),make_color_rgb(170,136,92),make_color_rgb(240,216,168)];
+        case "void":return style_pal3(4,1);
+        case "earth":return style_pal3(5,1);
     }
-    return vfx_palette(1);
+    return style_pal3(1,1); // enemy fire (central colour table, K46)
 }
 function hzd_list() {if(!variable_global_exists("hz_vortices"))global.hz_vortices=[];return global.hz_vortices;}
 /// Share of the flame carpet on a field that carries a tornado (the column needs dark ground around it).

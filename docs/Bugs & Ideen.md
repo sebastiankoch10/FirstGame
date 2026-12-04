@@ -1,12 +1,14 @@
 ---
 tags: [bugs, ideen, backlog]
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 # Bugs & Ideen
 
 Nur Notizen, **nichts davon wurde behoben**. Gefunden beim Lesen von Code und Doku (Claude, 24.–26.11.2026). Status: offen, wenn nicht anders vermerkt. Größere Arbeiten stehen geordnet in [[Roadmap & Vertical Slice]].
 
 ## Mögliche Bugs und Aufräumpunkte
+- **K46 wartet auf Codex (03.12.):** Alle Einträge der Blöcke 2–5 (24 Fähigkeiten mit Stufe 1, 6, 9 und 15 Reaktionen; Auto-Hits 1–9 der vier Klassen, Entladungen, Makellos-Formen; alle Bossattacken samt Kessel, Zwischenphasen, Enrage; Gegner und Eliten) warten auf die Bögen nach `FirstGame_ArtPack/vfx/AUFTRAG_CODEX_STILREGELWERK_2026-12.md`. Codex beginnt erst nach der Wahl der Fassung. Bis dahin bleibt die bisherige Darstellung; Claude zeichnet keine Ersatzform ([[Visuelles Leitbild & Animation]] 8). Eingebaute Einträge werden hier gestrichen.
+- **Drache, Feuerstrahl am Ende überstrahlt den Körper (04.12., Aufnahme `styleboss`):** Im späten Bild färbt das Licht am Maul den ganzen Drachen hellgelb (weich, ohne Kante, aber zu viel); in K46 Block 1 (Licht, Obergrenzen) bzw. Block 4 prüfen.
 - **Klassen steigen sehr verschieden schnell auf (03.12., Messung K41):** Level 1, unverwundbare Bots, neues Konto, je Klasse ein Lauf (`run_career.py --god`, Seeds 990000+): Summe der Fähigkeitsränge (72 = alles auf 9) in Minute 3 / 10 / 20 / 30: Waldläufer 8/42/72/72, Held 5/35/72/72, Arkanistin 5/16/51/65, Samurai 3/12/33/57. Das Mittel trifft das Ziel des Nutzers, die Spanne nicht. Ursache ist die Tötungsleistung der Klassen (Erfahrung kommt aus Partikeln), verstärkt durch volles Leben des Fußvolks und den Zuschlag nach Tötungstempo. Empfehlung: erst drei Läufe je Klasse messen, dann Auto-Hits von Samurai und Arkanistin heben bzw. Held und Waldläufer senken (Freigabe Spielerseite vom 03.12.).
 - **Alte Namen „Schwertmeister“ in der Doku (03.12.):** Im Spiel heißt die Klasse seit 03.12. „Held“; in `Progression & Builds` (Tabellen der Auto-Hits, Entladungen, Talente), `Fähigkeiten, VFX & Audio`, `Visuelles Leitbild`, `Technische Architektur`, `Roadmap`, `Charaktergrafik`, `Boss-Testmodus` und in Code-Kommentaren steht noch der alte Name; die Tabellen in `Progression & Builds` beschreiben zum Teil noch die Hits des alten Schwertmeisters (Ist: die Hits des Helden in [[Klassen]] 3).
 - **Fusionspartner verliert die Rang-9-Stufe (03.12., gefunden bei K45, seit K36):** `spell_awake` (`scripts/spell`) sucht nur in den aktiven und passiven Plätzen; der Partner einer Fusion liegt in `global.rx.fused` und bekommt nach der Fusion weder den Schaden der Haki-Stufe (`SPELL_AWAKE_DAMAGE`) noch die Marke am Icon. Das Soll („wirkt wie beide zusammen“, [[Progression & Builds]]) und die Fusionskarte sagen das Gegenteil. Lösung: `spell_awake` über `spell_level` (kennt den Partner).

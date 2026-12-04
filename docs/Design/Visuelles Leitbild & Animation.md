@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, grafik, animation, referenz]
-updated: 2026-12-03
+updated: 2026-12-04
 status: verbindlich (Fachgebiet Art Direction, Darstellung, Animationsqualität)
 ---
 # Visuelles Leitbild & Animation
@@ -364,7 +364,7 @@ Ein Regelwerk für alles Sichtbare an Angriffen, Fähigkeiten und Gefahren. Es g
   | B „Sternlicht“ | blauweiß | Türkisweiß | Magenta |
   | C „Arkan“ | lila (violettweiß) | Silberweiß | Blutrot mit Schwarz |
 - **Klassenfarben** nur für Oberfläche, Begleiter und Auren, nie für Attacken (die sind Stahl oder Element): Held Gold, Arkanistin Violett, Waldläufer Moosgrün, Samurai Indigo.
-- **Seltenheit** nur für Ausrüstung (Rahmen, Lichtsäule am Fundort): gewöhnlich grauweiß, ungewöhnlich grün, selten blau, episch violett, legendär orangegold.
+- **Seltenheit** nur für Ausrüstung (Rahmen, Lichtsäule am Fundort), Stufen nach [[Progression & Builds]]: Weiß (gewöhnlich), Blau (magisch), Gelb (selten), Orange (legendär); Farben aus `equipment_rarity_color`.
 - **Kontrast zum Wald bei Regen und Nebel:** Der Wald bleibt in Mitteltönen (gedämpftes Grün und Braun). Kerne von Effekten liegen deutlich über allen Waldtönen, Schatten der Rampen deutlich darunter; feindliche Attacken behalten auch bei Regen und Nebel einen klar sichtbaren hellen Kern und ihren Akzent. Nebel und Regen dämpfen Licht, nie den Kern.
 
 ### 8.3 Aufbau jedes Effekts: drei Ebenen
