@@ -76,6 +76,11 @@ def source_cell(folder, source, col, row):
         if 'row_bounds' in source:
             ya, yb = source['row_bounds'][row]
             box = (box[0], ya, box[2], yb)
+        if 'col_bounds' in source:
+            xa,xb=source['col_bounds'][col]
+            box=(xa,box[1],xb,box[3])
+            if source.get('recover_overflow'):
+                raise ValueError('Irregular column cuts must be reviewed without uniform-column CC ownership')
         if source.get('recover_overflow'):
             key=(str(folder/source['file']),row)
             if key not in CC_CACHE:
@@ -109,6 +114,14 @@ def source_cell(folder, source, col, row):
             square.paste(Image.fromarray(region),(dx,dy))
             return square
         cell = im.convert('RGBA').crop(box)
+        for fade in source.get('edge_fades',[]):
+            if fade['row']!=row or fade['col']!=col:continue
+            a=np.array(cell);lo=max(0,fade['y'][0]-box[1]);hi=min(cell.height,fade['y'][1]-box[1]);n=min(fade['width'],cell.width)
+            if hi<=lo or n<2:continue
+            weights=np.linspace(0,1,n)
+            if fade['side']=='left':a[lo:hi,:n,3]=np.rint(a[lo:hi,:n,3]*weights[None,:]).astype(np.uint8)
+            else:a[lo:hi,-n:,3]=np.rint(a[lo:hi,-n:,3]*weights[::-1][None,:]).astype(np.uint8)
+            a[a[...,3]==0]=0;cell=Image.fromarray(a)
         if source.get('white_matte'):
             cell=remove_white_matte(cell,source['white_matte'],source.get('edge_fringe',False) and col not in source.get('preserve_edge_columns',[]))
         # One-pixel rounding at rational grid boundaries: pad, never distort.
@@ -194,6 +207,7 @@ def resolve_source_rows(folder, m):
         with Image.open(folder/source['file']) as im:
             x0,y0,x1,y1=source.get('rect',[0,0,im.width,im.height])
         width=int(np.ceil((x1-x0)/source['grid'][0]))
+        if 'col_bounds' in source:width=max(b-a for a,b in source['col_bounds'])
         heights=[b-a for a,b in source.get('row_bounds',[])] or [int(np.ceil((y1-y0)/source['grid'][1]))]
         source['cell_side']=max(width,max(heights))+(2*source.get('recovery_padding',48) if source.get('recover_overflow') else 0)
     (folder / 'lieferung.json').write_text(json.dumps(m, indent=2, ensure_ascii=False)+'\n', encoding='utf-8')
@@ -375,6 +389,9 @@ def align_ground(folder, m):
 
 
 def check(folder, m):
+    if m.get('asset_type')=='figure':
+        from prepare_technique_delivery2 import strict_check_figure
+        return strict_check_figure(folder,m)
     errors = []
     size, pixel = m['cell'], m['art_pixel']
     for sheet in m['sheets'] + m.get('derived_checks',[]):
@@ -389,6 +406,8 @@ def check(folder, m):
             a = np.array(im)
         if not m.get('colored') and ((a[..., 0] != a[..., 1]) | (a[..., 1] != a[..., 2])).any():
             errors.append(f'{p.name}: colored pixels')
+        if m.get('strict_ramp') and not np.isin(a[...,0][a[...,3]>0],RAMP).all():
+            errors.append(f'{p.name}: outside grayscale ramp')
         if (a[a[..., 3] == 0] != 0).any():
             errors.append(f'{p.name}: hidden RGB')
         # Every output art pixel is an exact square, including alpha.
@@ -466,14 +485,18 @@ def main():
             raise ValueError('Asset folder escapes technique book')
         m = load_manifest(folder)
         if args.build:
-            resolve_source_rows(folder, m)
-            build(folder, m)
+            if m.get('preparer')=='delivery2':
+                from prepare_technique_delivery2 import prepare_asset
+                prepare_asset(folder,m)
+            else:
+                resolve_source_rows(folder, m)
+                build(folder, m)
         errors = check(folder, m)
         failures += len(errors)
         print(f'{"FAIL" if errors else "PASS"} {folder.relative_to(BASE)} ({len(m["sheets"])} sheets)')
         for error in errors[:16]:
             print('  ' + error)
-        if args.preview:
+        if args.preview and m.get('asset_type')!='figure':
             previews(folder, m)
     return bool(failures)
 

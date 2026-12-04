@@ -107,6 +107,8 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 ![Ring: Frostnova, heute|480](Bilder/Techniken/tech_ring_frostnova.webp) ![Ring feindlich: Feuerringe des Drachen, heute|480](Bilder/Techniken/tech_ring_feuerringe.webp)
 ![Welle: Flügelsturm des Drachen, heute|480](Bilder/Techniken/tech_welle_fluegelsturm.webp)
 
+- **Zweite Grafiklieferung (Codex, 04.12., noch ohne Einbau):** [Ringband](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/ring_band/README.md) ist ein räumlich und zeitlich schleifbares Bandstück für wechselnde Radien (Feuerringe, Feuer-Eis-Ring, Sumpfbrut), kein fester Ring und keine Folge gleicher Flammenhütchen. [Bodenwelle](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/welle_boden/README.md) liefert Stein-/Kristallkämme für Frostnova, Bodenriss und Gletscher mit kleinerem dunklem Rückbogen. [Nova-Ring](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/ring_nova/README.md) liefert die ausbreitende Bodenellipse für Duale Nova (drei Auslösungen durch den Ablauf), Notwehr und Erdung. [Wandernde Front](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/welle_front/README.md) hat eigene hohe Ansichten seitlich/oben/unten für Flügelsturm und Sumpfwelle; nur seitliches Spiegeln, kein Drehen des Seitenbildes. Diese vier Quellen ersetzen für die genannten Verwendungen den ersten Entwurf `welle_ring`; dessen Dateien bleiben unverändert.
+
 ### 2.7 Wirbel (Variante Sog)
 - **Was:** Tornado oder Strudel mit Höhe, stehend oder wandernd; **Sog**: Teilchen spiralen nach innen.
 - **Ebenen:** Ferne hintere Hälfte der Windungen, Staub am Fuß · Kern der Trichter · Nähe vordere Windungen, mitgerissene Teilchen.
@@ -144,6 +146,8 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 
 ![Codex-Referenz aura_schild, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/aura_schild/aura_schild_kontakt.png)
 
+- **Körperaura (Nutzer, zweite Lieferung 04.12.):** Eliten erhalten eine ruhige körpernahe Schleife, Ferne hinter und Nähe vor der Figur, keine Schutzhülle. [Neue Grafikquelle aufrecht/niedrig](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/aura_koerper/README.md) ist geliefert, noch nicht eingebaut; `aura_schild` bleibt dem Schild vorbehalten.
+
 ### 2.10 Schlagbogen
 - **Was:** der Nahkampfbogen mit Spur, Kern und Funken. Zurückhaltend: Waffe und Pose bleiben durch den Bogen hindurch lesbar (Nutzer 04.12.).
 - **Ebenen:** Ferne Spur und Staub · Kern der Bogen · Nähe Funken am Treffpunkt.
@@ -157,6 +161,8 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/schlagbogen/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
 
 ![Codex-Referenz schlagbogen, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/schlagbogen/schlagbogen_kontakt.png)
+
+- **Zweite Grafiklieferung (Codex, 04.12., noch ohne Einbau):** [Kleine Schlagbögen](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/schlagbogen_klein/README.md) für Skelettkrieger/-wache und ein eigener Geweihbogen des Hirschgeists; [Klingenwirbel](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/klingenwirbel/README.md) als vollständige Schleife mit getrennter hinterer/vorderer Umlaufhälfte. Für diese Verwendungen Nachfolger von `schlagbogen`; die eingebauten Hit-Bögen unter `vfx/attacken_2026-12/` bleiben unverändert.
 
 ### 2.11 Beschwörung
 - **Was:** Erscheinen und Vergehen von Begleitern, Totems und Klonen.
@@ -172,6 +178,8 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 ![Codex-Referenz beschwoerung, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/beschwoerung/beschwoerung_kontakt.png)
 
 ![Aura und Beschwörung: Splitterschild, Hirschgeist, Lichtfee, heute|480](Bilder/Techniken/tech_aura_beschwoerung.webp) ![Beschwörung: Begleiter der Entladungen und Sturmtotem, heute|480](Bilder/Techniken/tech_beschwoerung_begleiter.webp)
+
+- **Eisgeist für Seelenfrost (zweite Lieferung, 04.12.):** [Neutrale Figur](../../FirstGame_ArtPack/vfx/stil_2026-12/formen/eisgeist/README.md) mit acht Richtungen und Stehen/Laufen/Angriff/Treffer/Tod, Zelle 160, Fußursprung 80/144, Samurai-Bezug 84 Dateipixel; noch nicht importiert, der Rechteck-Platzhalter bleibt bis zum Einbau. Keine Freigabe für einen Spielfigur-Klon.
 
 ## 3. Bausteine
 Wiederverwendbare Teile, die in mehreren Grundtechniken vorkommen. Codex zeichnet sie einmal in Graustufen; das Spiel färbt sie je Element und Seite.
@@ -247,6 +255,8 @@ Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Licht, Wetter & 
 ## 5. Attacke → Techniken
 **Soll** ist die Zusammensetzung aus diesem Buch; **heute** ist die Bewertung der Aufnahmen vom 04.12. („nicht geprüft“ = noch nicht aufgenommen). Die Rangstufen folgen 2.x; Rang 9 bringt immer den Haki-Kranz.
 
+**Quellenstand zweite Lieferung (04.12.):** Die in 2.6, 2.10 und 2.11 verlinkten Ausarbeitungen sowie die Körperaura sind geliefert, aber noch nicht eingebaut. Die Spalte „heute“ beschreibt weiterhin den Spielstand von Claude; „wartet“ bei diesen Verwendungen bedeutet nun Einbau, nicht fehlende Codex-Quelle. Glutspur und der vorgeschlagene Klon/Nachbild gehören nicht zu dieser Lieferung.
+
 ### 5.1 Aktive Fähigkeiten (12)
 | Fähigkeit | Element | Soll | Heute |
 |---|---|---|---|
@@ -257,7 +267,7 @@ Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Licht, Wetter & 
 | Gravitationsbrunnen | Dunkelheit | Wirbel, Variante Sog (Spiralstrang); Ende Druckwelle | gut (Nutzer 04.12.) |
 | Sonnenurteil | Licht | Fall als Lichtsäule → Einschlag (Kernblitz, Bodenmal) | Lichtsäule und Einschlag von Codex, brauchbar (Bodenmal fehlt) |
 | Klingenwirbel | Wind | Aura (kreisende Klingen als Schlagbögen); Abschluss Flug | nicht geprüft |
-| Bebenschritt | Erde | Welle (Bodenriss) mit Brockenwurf und Staubkranz | Faust: Fall und Einschlag mit Staubkranz von Codex, brauchbar; Bodenriss (Welle) wartet auf Codex |
+| Bebenschritt | Erde | Welle (Bodenriss) mit Brockenwurf und Staubkranz | Faust: Fall und Einschlag mit Staubkranz von Codex, brauchbar; Bodenriss: Quelle `welle_boden` geliefert, Einbau offen |
 | Seelenernte | Dunkelheit | Beschwörung (Seelen) → Flug im Schwarm → Einschlag klein | Flug und kleiner Einschlag von Codex, brauchbar |
 | Glutspur | Feuer | Fläche als Spur (Bodenmal, Glutwind, Nachglühen) | nicht geprüft |
 | Frostlanze | Eis | Flug gerade (Schweif) → Einschlag klein mit Kristallsprung | Flug von Codex, brauchbar (klein); Kristallsprung fehlt |
@@ -333,12 +343,12 @@ Feindliche Attacken: Seite feindlich (Akzent im Schatten), Vorzeichen in der Tre
 ### 5.6 Gegner im Wald
 | Gegner | Soll | Heute |
 |---|---|---|
-| Skelettkrieger, -wache | Schlagbogen klein (Stahl) | Schlagbild der Gegnertafel von Codex (`spr_fx_en_slash`); Schlagbogen des Technikbuchs wartet auf Codex; nicht neu aufgenommen |
+| Skelettkrieger, -wache | Schlagbogen klein (Stahl) | Schlagbild der Gegnertafel von Codex (`spr_fx_en_slash`); Quelle `schlagbogen_klein` geliefert, Einbau offen; nicht neu aufgenommen |
 | Skelettspäher | Flug gerade (Pfeil) | Pfeil der Gegnertafel (`dart`); nicht neu aufgenommen |
 | Waldfee | Flug (Licht), Beschwörung beim Erscheinen | Blätter der Gegnertafel (`leaves`); sie erscheint wie die Horde außerhalb des Bildes, eine Beschwörung wäre nie zu sehen (entfällt); nicht neu aufgenommen |
 | Waldschlange | Flug im Bogen (Gift) → Fläche klein | Spucke der Gegnertafel (`spit`); nicht neu aufgenommen |
 | Wald-Irrwisch | Aura (Leuchten), Kette kurz | Irrlicht der Gegnertafel (`wisp`); nicht neu aufgenommen |
-| Eliteformen | Aura am Körper im feindlichen Akzent | Gefahren der Eliten (Frost, Stampfen) seit 04.12. mit Einschlag Stufe 1; Aura am Körper fehlt (der Bogen `aura_schild` ist eine Schutzhülle, keine Körperaura; wartet auf Codex) |
+| Eliteformen | Aura am Körper im feindlichen Akzent | Gefahren der Eliten (Frost, Stampfen) seit 04.12. mit Einschlag Stufe 1; Aura am Körper fehlt im Spiel (neue Quelle `aura_koerper` geliefert, Einbau offen; `aura_schild` bleibt Schutzhülle) |
 
 ## 6. Pflege
 - Neue Techniken und Bausteine bekommen hier einen Namen, eine Zeile und ein Beispiel; Codex und Glossar übernehmen die Namen.

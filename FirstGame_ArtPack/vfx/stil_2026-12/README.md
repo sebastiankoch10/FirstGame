@@ -8,7 +8,26 @@ Lieferung vom 04.12.2026: elf neutrale Grundtechniken mit Rangblöcken 1/6/9, 18
 
 Die Ordner enthalten drei Ebenen-PNGs, Quellmaterial, maschinenlesbare Zuordnung mit vollständigen Prompts, README, Kontaktbögen und WebP-Vorschauen. Einzelbausteine belegen nur ihre sinnvolle Zeichenebene; unbenutzte Ebenen sind ausdrücklich transparent.
 
-## Inhalt
+## Zweite Lieferung — 04.12.2026
+
+Sieben ausgearbeitete Technikbögen und der Eisgeist, ausschließlich in neuen Ordnern. [Kontaktübersicht](lieferung2_kontakt.png). Graustufen, drei Ebenen, Rangblöcke und Quellen/Prompts; keine neuen GameMaker-Ressourcen, kein Import, keine Farben oder Spielwerte. Die erste Lieferung und die eingebauten Hit-Bögen bleiben unverändert.
+
+| Neuer Ordner | Zweck |
+|---|---|
+| [techniken/ring_band](techniken/ring_band/README.md) | Schleifbares Brennband für verschiedene Ringradien |
+| [techniken/welle_boden](techniken/welle_boden/README.md) | Räumlicher Stein-/Kristallkamm |
+| [techniken/ring_nova](techniken/ring_nova/README.md) | Ausbreitende Boden-Nova, auch für drei Auslösungen |
+| [techniken/welle_front](techniken/welle_front/README.md) | Hohe Front, separat seitlich/oben/unten |
+| [techniken/schlagbogen_klein](techniken/schlagbogen_klein/README.md) | Skelettkrieger/-wache und Hirschgeist |
+| [techniken/klingenwirbel](techniken/klingenwirbel/README.md) | Kreisende Klingen, nach Kameratiefe getrennt |
+| [formen/eisgeist](formen/eisgeist/README.md) | Seelenfrost-Figur, acht Richtungen und fünf Zustände |
+| [techniken/aura_koerper](techniken/aura_koerper/README.md) | Ruhige Körperaura, aufrecht und niedrig, keine Schutzhülle |
+
+Diese Ausarbeitungen folgen für ihre genannten Verwendungen auf die ersten unverbauten Entwürfe `welle_ring` und `schlagbogen`; deren Dateien werden nicht überschrieben. Die 15 anderen Bausteine werden nicht neu gezeichnet. Klon/Nachbild und ältere offene Lieferungen sind nicht Bestandteil dieses Pakets.
+
+**Prüfung zweite Lieferung (04.12.): PASS** — globaler Formatcheck 37 Einträge, gezielter Check acht neue Ordner, technische Sicht-/Werkzeugprüfung und `qa.py --suites docs --force`. **NOT RUN:** Import und Laufzeitprüfung; persönliche Abnahme offen.
+
+## Inhalt der ersten Lieferung
 
 | Ordner | Inhalt |
 |---|---|
@@ -56,9 +75,9 @@ Die Ordner enthalten drei Ebenen-PNGs, Quellmaterial, maschinenlesbare Zuordnung
 Im Projektordner (Python 3, Pillow und NumPy; optional lokaler Cache `.cache/technikbuch-python`):
 
 ```text
-python tests/tools/vfx/prepare_technique_book.py --build --preview
+python tests/tools/vfx/prepare_technique_delivery2.py --build
 python tests/tools/vfx/prepare_technique_book.py --check
-python tests/tools/vfx/prepare_technique_figures.py --build
+python tests/tools/vfx/prepare_technique_delivery2.py --check
 python tests/tools/vfx/prepare_technique_figures.py
 ```
 

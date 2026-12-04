@@ -1,0 +1,351 @@
+{
+  "name": "Nova-Ring",
+  "preparer": "delivery2",
+  "cell": 512,
+  "art_pixel": 2,
+  "strict_ramp": true,
+  "content_side": 400,
+  "anchor": [
+    0.5,
+    0.5
+  ],
+  "sources": [
+    {
+      "file": "quelle_nova_korrigiert_imagegen.png",
+      "grid": [
+        8,
+        9
+      ],
+      "auto_rows": true,
+      "prompt": "Production original pixel-art GROUND NOVA wave, NOT A SHIELD, NOT AURA, NOT SPHERICAL BUBBLE. Grayscale ONLY, genuine transparent background, no glow/halo/shadow/text/grid. Atlas EIGHT time columns by NINE isolated layer rows: rows1/2/3 are BACK/CORE/FRONT for small rank1, rows4/5/6 BACK/CORE/FRONT rank6, rows7/8/9 BACK/CORE/FRONT rank9. CRITICAL GEOMETRY each composed wave is a LOW HORIZONTAL ELLIPSE ON THE GROUND, width about2.5times depth, center transparent. BACK row draws ONLY top far semicircle shaped like an upside-down U (an ARCH opening DOWN), low rough dark volumetric ground crest: left end(x.22,y.52), far middle(.50,.40), right end(.78,.52). CORE row draws ONLY short bright side connecting strike facets at x.22 and.78,y.52, not tall vertical crescents or parentheses. FRONT row draws ONLY a SINGLE CONTINUOUS LOWER SEMICIRCLE shaped like a bowl/U opening UP: left end(.22,.52), nearest middle(.50,.70), right end(.78,.52). Make this front bowl a thick broken sculpted ground-wave crest, brighter and taller than far arch, with asymmetric upright chips and no flat stroke. At frame3 FRONT must connect LEFT TO RIGHT THROUGH BOTTOM, not two disconnected side horns. Keep entire interior empty. No round egg, no two parentheses, no capsule. Eight time columns:1-2 tiny compressed version of same ellipse,3 strongest white contact facets around whole ellipse,4 propagation,5-8 ellipse increases in radius and crumbles, latefront may fragment. Rank1 one small irregular crest,6 larger with a distinct secondary shallow crest behind it and more angular chips,9 same6 with sparse fine dark zigzags with thin white cores among crest. Exact same center(.5,.52) for all layers/frames, physical scale shared throughout. Deliberate sharp square pixels,8-value charcoal-to-white ramp, no flat filled region. Think an expanding raised circular shockwave seen obliquely as a squat ellipse on terrain; rear arc smaller/dimmer, front arc larger/brighter.",
+      "variant": "nova",
+      "row_bounds": [
+        [
+          0,
+          152
+        ],
+        [
+          152,
+          270
+        ],
+        [
+          270,
+          392
+        ],
+        [
+          392,
+          522
+        ],
+        [
+          522,
+          641
+        ],
+        [
+          641,
+          762
+        ],
+        [
+          762,
+          895
+        ],
+        [
+          895,
+          1016
+        ],
+        [
+          1016,
+          1185
+        ]
+      ],
+      "col_bounds": [
+        [
+          0,
+          126
+        ],
+        [
+          126,
+          275
+        ],
+        [
+          275,
+          443
+        ],
+        [
+          443,
+          610
+        ],
+        [
+          610,
+          783
+        ],
+        [
+          783,
+          952
+        ],
+        [
+          952,
+          1120
+        ],
+        [
+          1120,
+          1327
+        ]
+      ],
+      "cell_side": 207
+    }
+  ],
+  "sheets": [
+    {
+      "file": "ring_nova_ferne.png",
+      "rows": [
+        {
+          "label": "neutral Stufe 1 nova",
+          "source": 0,
+          "row": 0,
+          "alpha_cut": 112
+        },
+        {
+          "label": "neutral Stufe 6 nova",
+          "source": 0,
+          "row": 3,
+          "alpha_cut": 112
+        },
+        {
+          "label": "neutral Stufe 9 nova",
+          "source": 0,
+          "row": 6,
+          "alpha_cut": 112
+        }
+      ],
+      "loop": false,
+      "allow_empty_after": 5
+    },
+    {
+      "file": "ring_nova_kern.png",
+      "rows": [
+        {
+          "label": "neutral Stufe 1 nova",
+          "source": 0,
+          "row": 1,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 6 nova",
+          "source": 0,
+          "row": 4,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 9 nova",
+          "source": 0,
+          "row": 7,
+          "alpha_cut": 144
+        }
+      ],
+      "loop": false,
+      "allow_empty_after": 5
+    },
+    {
+      "file": "ring_nova_naehe.png",
+      "rows": [
+        {
+          "label": "neutral Stufe 1 nova",
+          "source": 0,
+          "row": 2,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 6 nova",
+          "source": 0,
+          "row": 5,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 9 nova",
+          "source": 0,
+          "row": 8,
+          "alpha_cut": 144
+        }
+      ],
+      "loop": false,
+      "allow_empty_after": 5
+    }
+  ],
+  "composites": [
+    {
+      "name": "ring_nova",
+      "rows": [
+        {
+          "label": "nova Stufe 1",
+          "layers": [
+            {
+              "file": "ring_nova_ferne.png",
+              "row": 0
+            },
+            {
+              "file": "ring_nova_kern.png",
+              "row": 0
+            },
+            {
+              "file": "ring_nova_naehe.png",
+              "row": 0
+            }
+          ]
+        },
+        {
+          "label": "nova Stufe 6",
+          "layers": [
+            {
+              "file": "ring_nova_ferne.png",
+              "row": 1
+            },
+            {
+              "file": "ring_nova_kern.png",
+              "row": 1
+            },
+            {
+              "file": "ring_nova_naehe.png",
+              "row": 1
+            }
+          ]
+        },
+        {
+          "label": "nova Stufe 9",
+          "layers": [
+            {
+              "file": "ring_nova_ferne.png",
+              "row": 2
+            },
+            {
+              "file": "ring_nova_kern.png",
+              "row": 2
+            },
+            {
+              "file": "ring_nova_naehe.png",
+              "row": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "families": [
+    {
+      "prefix": "ring_nova",
+      "files": [
+        "ring_nova_ferne.png",
+        "ring_nova_kern.png",
+        "ring_nova_naehe.png"
+      ]
+    }
+  ],
+  "alpha_envelope": [
+    0.4,
+    0.65,
+    1,
+    1,
+    0.8,
+    0.6,
+    0.4,
+    0.25
+  ],
+  "cell_edits": [
+    {
+      "file": "ring_nova_naehe.png",
+      "row": 1,
+      "col": 4,
+      "box": [
+        400,
+        222,
+        426,
+        286
+      ],
+      "reason": "Remove isolated neighbouring source-cell fragment, visually checked; coordinates after ground alignment"
+    },
+    {
+      "file": "ring_nova_naehe.png",
+      "row": 2,
+      "col": 3,
+      "box": [
+        400,
+        218,
+        416,
+        278
+      ],
+      "reason": "Remove isolated neighbouring source-cell fragment, visually checked; coordinates after ground alignment"
+    },
+    {
+      "file": "ring_nova_ferne.png",
+      "row": 2,
+      "col": 4,
+      "box": [
+        406,
+        250,
+        426,
+        286
+      ],
+      "reason": "Remove isolated neighbouring source-cell fragment, visually checked; coordinates after ground alignment"
+    },
+    {
+      "file": "ring_nova_kern.png",
+      "row": 2,
+      "col": 4,
+      "box": [
+        406,
+        238,
+        426,
+        274
+      ],
+      "reason": "Remove isolated neighbouring source-cell fragment, visually checked; coordinates after ground alignment"
+    },
+    {
+      "file": "ring_nova_naehe.png",
+      "row": 2,
+      "col": 4,
+      "box": [
+        396,
+        204,
+        426,
+        300
+      ],
+      "reason": "Remove isolated neighbouring source-cell fragment, visually checked; coordinates after ground alignment"
+    },
+    {
+      "file": "ring_nova_ferne.png",
+      "row": 2,
+      "col": 5,
+      "box": [
+        428,
+        272,
+        442,
+        294
+      ],
+      "reason": "Remove isolated neighbouring source-cell fragment, visually checked; coordinates after ground alignment"
+    },
+    {
+      "file": "ring_nova_kern.png",
+      "row": 2,
+      "col": 5,
+      "box": [
+        412,
+        236,
+        422,
+        270
+      ],
+      "reason": "Remove isolated neighbouring source-cell fragment, visually checked; coordinates after ground alignment"
+    },
+    {
+      "file": "ring_nova_naehe.png",
+      "row": 2,
+      "col": 5,
+      "box": [
+        406,
+        194,
+        422,
+        268
+      ],
+      "reason": "Remove isolated neighbouring source-cell fragment, visually checked; coordinates after ground alignment"
+    }
+  ],
+  "nova_alignment": "Ground center256/256; rear arch and foreground bowl endpoints meet side facets. All planes retain a common source scale."
+}

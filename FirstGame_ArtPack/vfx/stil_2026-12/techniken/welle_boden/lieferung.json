@@ -1,0 +1,640 @@
+{
+  "name": "Bodenwelle",
+  "preparer": "delivery2",
+  "cell": 512,
+  "art_pixel": 2,
+  "strict_ramp": true,
+  "content_side": 400,
+  "anchor": [
+    0.5,
+    0.7
+  ],
+  "sources": [
+    {
+      "file": "quelle_erde_imagegen.png",
+      "grid": [
+        8,
+        9
+      ],
+      "auto_rows": true,
+      "prompt": "Original premium pixel-art RPG modular VFX SOURCE ATLAS. Grayscale ONLY, actual alpha transparent background. NO color, NO text, NO labels, NO grid, NO backdrop, NO bloom/halo, NO painted ground shadow, NO flat disc or marker. Exact logical layout EIGHT columns by NINE rows with clearly separated aligned equal cells. Each set of THREE rows is a rank block: row1 BACK layer only / row2 CORE layer only / row3 FRONT layer only for RANK1; rows4/5/6 BACK/CORE/FRONT for RANK6; rows7/8/9 BACK/CORE/FRONT for RANK9. Never repeat the entire object in all three layers. Same origin and physical art scale in every cell. Crisp square pixel clusters, 8-value full charcoal-to-white grayscale facets; sculpted volume, readable silhouette, generous transparent margins unless tile cut specified. For transient forms columns1-2 buildup,3 first contact peak,4 follow-through,5-8 decay. For LOOP forms all8 are sustained equally dense connected animation phases. Draw original geometry only. SUBJECT: GROUND WAVE, EARTH shape: a low CURVED breaking crest of jagged angular ROCK PLATES erupting locally upward and then collapsing outward. Oblique topdown view: rear arc visibly smaller/darker; front arc bigger/brighter. Shared center of local semicircular wave at50%width70%height. BACK: rear lip of dust and rear low rock pieces; CORE: uneven emerging rock teeth in a low curved crest, NO disc, NO flat filled ground field; FRONT: nearer broken faceted rocks and chips. 1-2 first fissures and raised tips,3 WHITE contact accents on erupting rock crest,4 moving crest,5-8 tipping outward and crumbling. Do not move the whole crest across cell: game controls world travel. Rank1 compact few irregular teeth; rank6 wider with a distinct secondary ridge, rank9 same6 plus sparse dark white-core branches among rocks. Crisp angular sculpted rock, NO crystal spires, no painted shadow.",
+      "variant": "erde",
+      "row_bounds": [
+        [
+          0,
+          149
+        ],
+        [
+          149,
+          286
+        ],
+        [
+          286,
+          414
+        ],
+        [
+          414,
+          541
+        ],
+        [
+          541,
+          674
+        ],
+        [
+          674,
+          802
+        ],
+        [
+          802,
+          927
+        ],
+        [
+          927,
+          1061
+        ],
+        [
+          1061,
+          1186
+        ]
+      ],
+      "cell_side": 166
+    },
+    {
+      "file": "quelle_eis_imagegen.png",
+      "grid": [
+        8,
+        9
+      ],
+      "auto_rows": true,
+      "prompt": "Original premium pixel-art RPG modular VFX SOURCE ATLAS. Grayscale ONLY, actual alpha transparent background. NO color, NO text, NO labels, NO grid, NO backdrop, NO bloom/halo, NO painted ground shadow, NO flat disc or marker. Exact logical layout EIGHT columns by NINE rows with clearly separated aligned equal cells. Each set of THREE rows is a rank block: row1 BACK layer only / row2 CORE layer only / row3 FRONT layer only for RANK1; rows4/5/6 BACK/CORE/FRONT for RANK6; rows7/8/9 BACK/CORE/FRONT for RANK9. Never repeat the entire object in all three layers. Same origin and physical art scale in every cell. Crisp square pixel clusters, 8-value full charcoal-to-white grayscale facets; sculpted volume, readable silhouette, generous transparent margins unless tile cut specified. For transient forms columns1-2 buildup,3 first contact peak,4 follow-through,5-8 decay. For LOOP forms all8 are sustained equally dense connected animation phases. Draw original geometry only. SUBJECT: GROUND WAVE, ICE shape: a low CURVED breaking crest of angular ICE CRYSTALS erupting from the ground and tipping outward. Oblique topdown, rear arc smaller/darker and nearest arc larger/brighter. Local wave origin50%width70%height. BACK: tiny rear frost chips and rear crystal tips, no fog blanket. CORE: irregular faceted crystal teeth breaking up in a curved crest, no circular disc or marker; FRONT: sharp large nearer crystal fragments and broken needles. 1-2 tiny cracks/tips,3 brightest white contact on fresh crystal facets,4 crest,5-8 tipping and shattering. No world travel baked into sprite. Rank1 short compact crest, rank6 wider with a second tier of crystal teeth, rank9 same6 with sparse dark thin white-core branches inside crest. Clearly ice facets and shards, NOT merely recolored rocks.",
+      "variant": "eis",
+      "row_bounds": [
+        [
+          0,
+          156
+        ],
+        [
+          156,
+          274
+        ],
+        [
+          274,
+          395
+        ],
+        [
+          395,
+          515
+        ],
+        [
+          515,
+          633
+        ],
+        [
+          633,
+          754
+        ],
+        [
+          754,
+          870
+        ],
+        [
+          870,
+          996
+        ],
+        [
+          996,
+          1190
+        ]
+      ],
+      "cell_side": 194
+    }
+  ],
+  "sheets": [
+    {
+      "file": "welle_boden_ferne.png",
+      "rows": [
+        {
+          "label": "neutral Stufe 1 erde",
+          "source": 0,
+          "row": 0,
+          "alpha_cut": 112
+        },
+        {
+          "label": "neutral Stufe 1 eis",
+          "source": 1,
+          "row": 0,
+          "alpha_cut": 112
+        },
+        {
+          "label": "neutral Stufe 6 erde",
+          "source": 0,
+          "row": 3,
+          "alpha_cut": 112
+        },
+        {
+          "label": "neutral Stufe 6 eis",
+          "source": 1,
+          "row": 3,
+          "alpha_cut": 112
+        },
+        {
+          "label": "neutral Stufe 9 erde",
+          "source": 0,
+          "row": 6,
+          "alpha_cut": 112
+        },
+        {
+          "label": "neutral Stufe 9 eis",
+          "source": 1,
+          "row": 6,
+          "alpha_cut": 112
+        }
+      ],
+      "loop": false,
+      "allow_empty_after": 5
+    },
+    {
+      "file": "welle_boden_kern.png",
+      "rows": [
+        {
+          "label": "neutral Stufe 1 erde",
+          "source": 0,
+          "row": 1,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 1 eis",
+          "source": 1,
+          "row": 1,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 6 erde",
+          "source": 0,
+          "row": 4,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 6 eis",
+          "source": 1,
+          "row": 4,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 9 erde",
+          "source": 0,
+          "row": 7,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 9 eis",
+          "source": 1,
+          "row": 7,
+          "alpha_cut": 144
+        }
+      ],
+      "loop": false,
+      "allow_empty_after": 5
+    },
+    {
+      "file": "welle_boden_naehe.png",
+      "rows": [
+        {
+          "label": "neutral Stufe 1 erde",
+          "source": 0,
+          "row": 2,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 1 eis",
+          "source": 1,
+          "row": 2,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 6 erde",
+          "source": 0,
+          "row": 5,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 6 eis",
+          "source": 1,
+          "row": 5,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 9 erde",
+          "source": 0,
+          "row": 8,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 9 eis",
+          "source": 1,
+          "row": 8,
+          "alpha_cut": 144
+        }
+      ],
+      "loop": false,
+      "allow_empty_after": 5
+    },
+    {
+      "file": "welle_boden_erde_ferne.png",
+      "rows": [
+        {
+          "label": "neutral Stufe 1 erde",
+          "source": 0,
+          "row": 0,
+          "alpha_cut": 112
+        },
+        {
+          "label": "neutral Stufe 6 erde",
+          "source": 0,
+          "row": 3,
+          "alpha_cut": 112
+        },
+        {
+          "label": "neutral Stufe 9 erde",
+          "source": 0,
+          "row": 6,
+          "alpha_cut": 112
+        }
+      ],
+      "loop": false,
+      "allow_empty_after": 5
+    },
+    {
+      "file": "welle_boden_erde_kern.png",
+      "rows": [
+        {
+          "label": "neutral Stufe 1 erde",
+          "source": 0,
+          "row": 1,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 6 erde",
+          "source": 0,
+          "row": 4,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 9 erde",
+          "source": 0,
+          "row": 7,
+          "alpha_cut": 144
+        }
+      ],
+      "loop": false,
+      "allow_empty_after": 5
+    },
+    {
+      "file": "welle_boden_erde_naehe.png",
+      "rows": [
+        {
+          "label": "neutral Stufe 1 erde",
+          "source": 0,
+          "row": 2,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 6 erde",
+          "source": 0,
+          "row": 5,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 9 erde",
+          "source": 0,
+          "row": 8,
+          "alpha_cut": 144
+        }
+      ],
+      "loop": false,
+      "allow_empty_after": 5
+    },
+    {
+      "file": "welle_boden_eis_ferne.png",
+      "rows": [
+        {
+          "label": "neutral Stufe 1 eis",
+          "source": 1,
+          "row": 0,
+          "alpha_cut": 112
+        },
+        {
+          "label": "neutral Stufe 6 eis",
+          "source": 1,
+          "row": 3,
+          "alpha_cut": 112
+        },
+        {
+          "label": "neutral Stufe 9 eis",
+          "source": 1,
+          "row": 6,
+          "alpha_cut": 112
+        }
+      ],
+      "loop": false,
+      "allow_empty_after": 5
+    },
+    {
+      "file": "welle_boden_eis_kern.png",
+      "rows": [
+        {
+          "label": "neutral Stufe 1 eis",
+          "source": 1,
+          "row": 1,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 6 eis",
+          "source": 1,
+          "row": 4,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 9 eis",
+          "source": 1,
+          "row": 7,
+          "alpha_cut": 144
+        }
+      ],
+      "loop": false,
+      "allow_empty_after": 5
+    },
+    {
+      "file": "welle_boden_eis_naehe.png",
+      "rows": [
+        {
+          "label": "neutral Stufe 1 eis",
+          "source": 1,
+          "row": 2,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 6 eis",
+          "source": 1,
+          "row": 5,
+          "alpha_cut": 144
+        },
+        {
+          "label": "neutral Stufe 9 eis",
+          "source": 1,
+          "row": 8,
+          "alpha_cut": 144
+        }
+      ],
+      "loop": false,
+      "allow_empty_after": 5
+    }
+  ],
+  "composites": [
+    {
+      "name": "welle_boden",
+      "rows": [
+        {
+          "label": "erde Stufe 1",
+          "layers": [
+            {
+              "file": "welle_boden_ferne.png",
+              "row": 0
+            },
+            {
+              "file": "welle_boden_kern.png",
+              "row": 0
+            },
+            {
+              "file": "welle_boden_naehe.png",
+              "row": 0
+            }
+          ]
+        },
+        {
+          "label": "eis Stufe 1",
+          "layers": [
+            {
+              "file": "welle_boden_ferne.png",
+              "row": 1
+            },
+            {
+              "file": "welle_boden_kern.png",
+              "row": 1
+            },
+            {
+              "file": "welle_boden_naehe.png",
+              "row": 1
+            }
+          ]
+        },
+        {
+          "label": "erde Stufe 6",
+          "layers": [
+            {
+              "file": "welle_boden_ferne.png",
+              "row": 2
+            },
+            {
+              "file": "welle_boden_kern.png",
+              "row": 2
+            },
+            {
+              "file": "welle_boden_naehe.png",
+              "row": 2
+            }
+          ]
+        },
+        {
+          "label": "eis Stufe 6",
+          "layers": [
+            {
+              "file": "welle_boden_ferne.png",
+              "row": 3
+            },
+            {
+              "file": "welle_boden_kern.png",
+              "row": 3
+            },
+            {
+              "file": "welle_boden_naehe.png",
+              "row": 3
+            }
+          ]
+        },
+        {
+          "label": "erde Stufe 9",
+          "layers": [
+            {
+              "file": "welle_boden_ferne.png",
+              "row": 4
+            },
+            {
+              "file": "welle_boden_kern.png",
+              "row": 4
+            },
+            {
+              "file": "welle_boden_naehe.png",
+              "row": 4
+            }
+          ]
+        },
+        {
+          "label": "eis Stufe 9",
+          "layers": [
+            {
+              "file": "welle_boden_ferne.png",
+              "row": 5
+            },
+            {
+              "file": "welle_boden_kern.png",
+              "row": 5
+            },
+            {
+              "file": "welle_boden_naehe.png",
+              "row": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "welle_boden_erde",
+      "rows": [
+        {
+          "label": "erde Stufe 1",
+          "layers": [
+            {
+              "file": "welle_boden_erde_ferne.png",
+              "row": 0
+            },
+            {
+              "file": "welle_boden_erde_kern.png",
+              "row": 0
+            },
+            {
+              "file": "welle_boden_erde_naehe.png",
+              "row": 0
+            }
+          ]
+        },
+        {
+          "label": "erde Stufe 6",
+          "layers": [
+            {
+              "file": "welle_boden_erde_ferne.png",
+              "row": 1
+            },
+            {
+              "file": "welle_boden_erde_kern.png",
+              "row": 1
+            },
+            {
+              "file": "welle_boden_erde_naehe.png",
+              "row": 1
+            }
+          ]
+        },
+        {
+          "label": "erde Stufe 9",
+          "layers": [
+            {
+              "file": "welle_boden_erde_ferne.png",
+              "row": 2
+            },
+            {
+              "file": "welle_boden_erde_kern.png",
+              "row": 2
+            },
+            {
+              "file": "welle_boden_erde_naehe.png",
+              "row": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "welle_boden_eis",
+      "rows": [
+        {
+          "label": "eis Stufe 1",
+          "layers": [
+            {
+              "file": "welle_boden_eis_ferne.png",
+              "row": 0
+            },
+            {
+              "file": "welle_boden_eis_kern.png",
+              "row": 0
+            },
+            {
+              "file": "welle_boden_eis_naehe.png",
+              "row": 0
+            }
+          ]
+        },
+        {
+          "label": "eis Stufe 6",
+          "layers": [
+            {
+              "file": "welle_boden_eis_ferne.png",
+              "row": 1
+            },
+            {
+              "file": "welle_boden_eis_kern.png",
+              "row": 1
+            },
+            {
+              "file": "welle_boden_eis_naehe.png",
+              "row": 1
+            }
+          ]
+        },
+        {
+          "label": "eis Stufe 9",
+          "layers": [
+            {
+              "file": "welle_boden_eis_ferne.png",
+              "row": 2
+            },
+            {
+              "file": "welle_boden_eis_kern.png",
+              "row": 2
+            },
+            {
+              "file": "welle_boden_eis_naehe.png",
+              "row": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "families": [
+    {
+      "prefix": "welle_boden",
+      "files": [
+        "welle_boden_ferne.png",
+        "welle_boden_kern.png",
+        "welle_boden_naehe.png"
+      ]
+    },
+    {
+      "prefix": "welle_boden_erde",
+      "files": [
+        "welle_boden_erde_ferne.png",
+        "welle_boden_erde_kern.png",
+        "welle_boden_erde_naehe.png"
+      ]
+    },
+    {
+      "prefix": "welle_boden_eis",
+      "files": [
+        "welle_boden_eis_ferne.png",
+        "welle_boden_eis_kern.png",
+        "welle_boden_eis_naehe.png"
+      ]
+    }
+  ]
+}

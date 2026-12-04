@@ -1,0 +1,184 @@
+{
+  "name": "Eisgeist",
+  "preparer": "delivery2",
+  "asset_type": "figure",
+  "figure_manifest": "figur.json",
+  "cell": 160,
+  "art_pixel": 1,
+  "strict_ramp": true,
+  "sources": [
+    {
+      "file": "quelle_eisgeist_imagegen.png",
+      "grid": [
+        12,
+        8
+      ],
+      "prompt": "Original high quality pixel-art action RPG EISGEIST / FROST SPIRIT KNIGHT sprite atlas. GRAYSCALE ONLY, true alpha transparent background, no hue, no shadow, no aura, no halo, no floor, no labels/text/grid. EXACT logical layout TWELVE columns by EIGHT direction rows, generous transparent margins inside equal cells. A full-bodied slender armored spectral knight with a closed angular ice-crystal helmet, narrow white eye slit, layered carved frosted breastplate, articulated gauntlets and connected legs/boots, a short torn cloak and a restrained short crystalline blade. Distinct from a golem and from any existing player character; original design, no copied assets. Physical proportions of an adult samurai-size human, no gigantic head, no floating disembodied torso. Body, armor, blade and cloak use sculpted grayscale facets charcoal24 to purewhite255, crisp square pixel clusters, no antialiased illustration. Eight ROW directions EXACTLY: DOWN front; DOWN-LEFT front three-quarter; LEFT profile; UP-LEFT rear three-quarter; UP full back; UP-RIGHT rear three-quarter; RIGHT profile; DOWN-RIGHT front three-quarter. Keep each row's direction in every pose, especially hurt/death. COLUMNS: 1 STAND neutral guard;2-7 SIX distinct RUN cycle poses with natural leg/arm phases and cloak secondary motion;8 attack anticipation;9 attack CONTACT with blade extended;10 HURT recoil;11 death collapsing on knees;12 death fallen armored body with broken ice facets but no separate magical effect. Same anatomy/materials/palette and physical scale everywhere. Foot root at roughly80%cellheight, common stable ground origin, all poses fully inside their cell; preserve full blade/cloak. No rectangle placeholder, no actual human portrait. The output will be normalized into160px cells with feet(80,144) and84px standing body height, matching the Samurai reference. Render complete individually articulated poses, not rotations of one static pose."
+    },
+    {
+      "file": "quelle_angriff_richtungen_imagegen.png",
+      "grid": [
+        2,
+        8
+      ],
+      "prompt": "REFERENCE IMAGE is character design/material/proportion reference ONLY. Draw a NEW ATTACK-ONLY sprite sheet for this SAME grayscale frost spirit knight, maintaining same helmet/armor/cloak/short ice sword. Real transparent background, grayscale ONLY, crisp square pixel clusters, no halo/glow/shadow/floor/text/grid. EXACTLY TWO columns by EIGHT direction rows. Column1 windup in near-upright guard, column2 CONTACT THRUST. Every row must attack in a DIFFERENT explicitly specified direction, do NOT point all swords right. ROW1 DOWN/front: helmet face toward viewer, blade thrust TOWARD VIEWER, strongly foreshortened, tip in front of lower chest/knees, NOT below boot floor and NOT screen-right. ROW2 DOWN-LEFT: front left three-quarter, blade extends diagonally LOWER LEFT. ROW3 LEFT: full LEFT profile, blade clearly extends FAR LEFT of torso, leftward thrust; NEVER right. ROW4 UP-LEFT: rear left three-quarter, cloak/back dominant, blade thrust diagonally UPPER LEFT. ROW5 UP: full BACK view with helmet back and cloak visible, blade points toward SCREEN TOP, foreshortened above shoulder/head, NEVER horizontally right. ROW6 UP-RIGHT: rear right three-quarter, blade extends UPPER RIGHT. ROW7 RIGHT: full RIGHT profile, blade extends FAR RIGHT. ROW8 DOWN-RIGHT: front right three-quarter, blade extends LOWER RIGHT. Both poses in each row keep that same facing and weapon direction. Arms/hips/feet articulate naturally into thrust, not rotated standing images. Upright body height similar in windup across all8 rows, slight knee flex, same anatomy and physical scale. Boots share one ground baseline, all swords/cloak fit fully within generous cell margins. Source will be normalized into160x160cells, feet80/144 and84px body stature matching the Samurai. Preserve recognizable short sword and angular closed helmet. No other actions or extra columns."
+    }
+  ],
+  "sheets": [
+    {
+      "file": "eisgeist_stehen.png",
+      "columns": 1,
+      "rows": [
+        {
+          "label": "unten"
+        },
+        {
+          "label": "unten_links"
+        },
+        {
+          "label": "links"
+        },
+        {
+          "label": "oben_links"
+        },
+        {
+          "label": "oben"
+        },
+        {
+          "label": "oben_rechts"
+        },
+        {
+          "label": "rechts"
+        },
+        {
+          "label": "unten_rechts"
+        }
+      ]
+    },
+    {
+      "file": "eisgeist_laufen.png",
+      "columns": 6,
+      "rows": [
+        {
+          "label": "unten"
+        },
+        {
+          "label": "unten_links"
+        },
+        {
+          "label": "links"
+        },
+        {
+          "label": "oben_links"
+        },
+        {
+          "label": "oben"
+        },
+        {
+          "label": "oben_rechts"
+        },
+        {
+          "label": "rechts"
+        },
+        {
+          "label": "unten_rechts"
+        }
+      ]
+    },
+    {
+      "file": "eisgeist_angriff.png",
+      "columns": 2,
+      "rows": [
+        {
+          "label": "unten"
+        },
+        {
+          "label": "unten_links"
+        },
+        {
+          "label": "links"
+        },
+        {
+          "label": "oben_links"
+        },
+        {
+          "label": "oben"
+        },
+        {
+          "label": "oben_rechts"
+        },
+        {
+          "label": "rechts"
+        },
+        {
+          "label": "unten_rechts"
+        }
+      ]
+    },
+    {
+      "file": "eisgeist_treffer.png",
+      "columns": 1,
+      "rows": [
+        {
+          "label": "unten"
+        },
+        {
+          "label": "unten_links"
+        },
+        {
+          "label": "links"
+        },
+        {
+          "label": "oben_links"
+        },
+        {
+          "label": "oben"
+        },
+        {
+          "label": "oben_rechts"
+        },
+        {
+          "label": "rechts"
+        },
+        {
+          "label": "unten_rechts"
+        }
+      ]
+    },
+    {
+      "file": "eisgeist_tod.png",
+      "columns": 2,
+      "rows": [
+        {
+          "label": "unten"
+        },
+        {
+          "label": "unten_links"
+        },
+        {
+          "label": "links"
+        },
+        {
+          "label": "oben_links"
+        },
+        {
+          "label": "oben"
+        },
+        {
+          "label": "oben_rechts"
+        },
+        {
+          "label": "rechts"
+        },
+        {
+          "label": "unten_rechts"
+        }
+      ]
+    }
+  ],
+  "anchor": [
+    0.5,
+    0.9
+  ],
+  "scale_reference": "Samurai STAND 84; source figure stature84, foot80/144. No runtime import or draw-scale change."
+}

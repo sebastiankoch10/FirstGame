@@ -1,31 +1,28 @@
 ---
 tags: [handoff, status]
 updated: 2026-12-04
-agent: Claude
+agent: Codex
 ---
-# Übergabe (wird nach jeder Aufgabe überschrieben, max. ~40 Zeilen)
+# Übergabe
 
-**Zuletzt dran:** Claude, 04.12.2026: K46 Rest („mach den rest fertig“): Technikbuch von Codex auf allen Bossen, Begleitern und Rang 9. Davor Block 1–4 und Block 0 (Fassung B).
+**Zuletzt dran: Codex, 04.12.2026** · K46 Technikbuch, zweite Grafiklieferung.
 
 ## Stand
-- **Regelwerk** in [[Visuelles Leitbild & Animation]] 8; Nachschlagewerk mit Bewertung „heute“ und Bildern vom 04.12.: [[Techniken & Farben]]. Farben: Fassung B „Sternlicht“ (`scripts/style_colors`).
-- **Im Spiel** (`scripts/technique_fx`, Import `python tests/tools/vfx/import_techniques.py [--check|--report]`, 78 Sprites; Details [[Licht, Wetter & Effekte]]):
-  - Einschlag, Fall, Lichtsäule, Aura mit Bruch, Wirbel (Block 2–4); neu: Flug (Frostlanze, Seelen, alle Bossgeschosse, Wurfkugel), Kette an jedem Ziel, Fläche für bleibende Bossflächen, Einschlag für jeden kurzen Bossschlag, Fall vor Meteor/Eisregen der Zwillinge, Staubkranz, Beschwörung und Vergehen aller Begleiter, Haki-Kranz über jeder eigenen Technik auf Rang 9.
-  - Drache: Zündung der drei Strahldurchgänge ohne Blitz am Maul (der Kopf überstrahlte deshalb). Dornen Erde statt Feuer. Elementfarben aus der Tabelle; feste Farben nur noch für Material, Oberfläche, Lesbarkeit, Klassenfarben und Ersatzzeichnungen (DECISIONS).
-  - Bleiben wie bisher: Feuerball-Flug, Feuerstrahl, Gravitationsbrunnen, Kettenblitz-Form (Nutzer 04.12.); Welle/Ring und Schlagbögen (Codex arbeitet sie aus).
-- **Aufnahmen:** `record_scene.py techbook --passives 9`, `techboss`, `techfoe --boss behemoth|twins --minute N`, `techmini`; Zustand je Bild in `dragon/shots.json`.
+- Neue Quellen unter `FirstGame_ArtPack/vfx/stil_2026-12/README.md`, Übersicht `lieferung2_kontakt.png`.
+- Geliefert: `ring_band` (schleifbares Band für freie Radien), `welle_boden` (Erde/Eis), `ring_nova`, `welle_front` (seitlich/oben/unten), `schlagbogen_klein` (Skelette/Hirschgeist), `klingenwirbel`, `aura_koerper` (aufrecht/niedrig), `formen/eisgeist` (acht Richtungen/fünf Zustände).
+- Technikbögen neutral, RGBA512, 2-px-Raster, drei Ebenen und Rangblöcke 1/6/9; Quellen/Prompts, README, Kontaktbögen, WebP je Ordner. Eisgeist 160, Fuß80/144, Samurai-Bezug84. Keine persönliche Freigabe.
+- Offline-Aufbereitung: `tests/tools/vfx/prepare_technique_delivery2.py`; nur die acht neuen Ordner. Ansatz/Varianten und Haki-Hinweise in den READMEs. Alte Lieferungen und eingebaute Hit-Bögen unverändert.
+- **Nicht importiert.** Kein Spielcode, keine Ressourcen/Farben/Spielwerte verändert. Einbau, Licht, Timing und Laufzeittests bleiben bei Claude.
+- Vorheriger Spielstand Claude `8fc435ea7`: 78 importierte Technik-/Formsprites, Einschlag/Fall/Aura/Wirbel/Flug/Kette/Fläche/Beschwörung/Lichtsäule/Haki/Staubkranz und neun Formen. Siehe [[Licht, Wetter & Effekte]], [[Charaktergrafik]], [[Techniken & Farben]].
 
-## Tests (04.12.)
-- Aufnahmen techbook, techboss, techfoe (Behemoth, Zwillinge), techmini PASS; `import_techniques.py --check` 0 Befunde. `qa.py` Stufe 3 PASS: regression 841, feature 1165, boss 199, level 48, classes 151, visual 30, world 100, docs, anchors, static.
+## Prüfung zweite Lieferung
+- **PASS:** `prepare_technique_book.py --check` (37 Einträge), `prepare_technique_delivery2.py --check` (acht neue Ordner), `qa.py --suites docs --force`, unabhängige Werkzeug-/technische Sichtprüfung. Keine künstlerische Abnahme.
+- **NOT RUN:** Import, Gameplay-/Laufzeittests, Licht und Treffer-/Tonsynchronität (außerhalb dieses Auftrags).
 
-## Offen (nur zur Information; was als Nächstes kommt, entscheidet der Nutzer)
-- **Wartet auf Codex:** Welle/Ring (Feuerringe, Flügelsturm, Sumpfwelle, Brut-Ring, Feuer-Eis-Ring, Duale Nova, Bodenriss, Glutspur, Klingenwirbel), Schlagbögen, Ritter und Klon, Körperaura der Eliten ([[Bugs & Ideen]]).
-- **15 Bausteine** (Bodenmal, Krater, Rauch, Verästelung u. a.) noch nicht eingebaut: Zusammensetzen je Attacke nach [[Techniken & Farben]] 5, eigener Block.
-- Schwach laut Technikbuch: Kettenblitz Rang 6 (Wolke) und Rang 9 (Haki sehr dicht), Feuerbogen, Magmafläche, Meteor ohne Körper, Verfallsblüte blass, Giftflächen als Kristalle; Waldgegner nicht neu aufgenommen.
-- **Vorschläge zum Technikbuch:** Baustein „Nachbild“; eigene Rampe für Wind; Haki beim Kettenblitz nur am ersten und letzten Ziel.
-- **K42** (nach K46), **K43** Glossar; Klassenunterschied im Tempo; Warnungen im Test aus; alter Name „Schwertmeister“ in Dokumenten; Fusionspartner verliert Rang 9; Spieltest K40, K41, K45; K37-, K34/K35-Rest; Leistung der Bosskämpfe.
-
-## Bekannte Bugs / Risiken
-- **GameMaker schreibt alte Fassungen zurück:** beim Öffnen „Neu laden“ (seit 04.12. 17 neue Sprites `spr_tech_*` in der Projektdatei).
-- Absturzcode 0xC0000005 der Testprogramme (Tonsystem, Ursache offen, [[Bugs & Ideen]]).
-- Andere lokale Codex-Ordner und `.cache/` nicht überschreiben oder löschen.
+## Offen (Information; nächste Arbeit entscheidet der Nutzer)
+- Neue Quellen und die 15 übrigen bereits gelieferten Bausteine zu Attacken zusammensetzen/einbauen; bisherige Welle-/Schlagbogendarstellung bleibt bis dahin.
+- Nicht Teil dieser Lieferung: Glutspur, Klon/Nachbild (Rückfrage erforderlich), ältere Codex-Bogenlücken. Weitere bestehende Punkte in [[Bugs & Ideen]] und [[Roadmap & Vertical Slice]], nicht ungefragt abarbeiten.
+- Eisgeist beim Einbau nicht versehentlich auf42px verkleinern; Klingenwirbel Rang9 enthält Haki bereits.
+- Spielstand-Befunde von Claude (u. a. Kettenblitz/Haki, Magmafläche/Meteor, Giftflächen) bleiben offen, siehe [[Bugs & Ideen]].
+- GameMaker kann alte Fassungen zurückschreiben: bei Projektöffnung „Neu laden“. Bekannter Tonsystem-Absturz0xC0000005 bleibt offen.
+- Fremde unversionierte Grafik-/Audio-/Vorschauordner und `.cache/` unverändert lassen.

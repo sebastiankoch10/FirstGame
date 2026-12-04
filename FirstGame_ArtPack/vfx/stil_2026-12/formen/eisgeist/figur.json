@@ -1,0 +1,76 @@
+{
+  "name": "Eisgeist",
+  "cell": 160,
+  "art_pixel": 1,
+  "standing_height": 84,
+  "foot": [
+    80,
+    144
+  ],
+  "directions": [
+    "unten",
+    "unten_links",
+    "links",
+    "oben_links",
+    "oben",
+    "oben_rechts",
+    "rechts",
+    "unten_rechts"
+  ],
+  "source": "quelle_eisgeist_neutral.png",
+  "raw_source": "quelle_eisgeist_imagegen.png",
+  "source_grid": [
+    12,
+    8
+  ],
+  "prompt": "Original high quality pixel-art action RPG EISGEIST / FROST SPIRIT KNIGHT sprite atlas. GRAYSCALE ONLY, true alpha transparent background, no hue, no shadow, no aura, no halo, no floor, no labels/text/grid. EXACT logical layout TWELVE columns by EIGHT direction rows, generous transparent margins inside equal cells. A full-bodied slender armored spectral knight with a closed angular ice-crystal helmet, narrow white eye slit, layered carved frosted breastplate, articulated gauntlets and connected legs/boots, a short torn cloak and a restrained short crystalline blade. Distinct from a golem and from any existing player character; original design, no copied assets. Physical proportions of an adult samurai-size human, no gigantic head, no floating disembodied torso. Body, armor, blade and cloak use sculpted grayscale facets charcoal24 to purewhite255, crisp square pixel clusters, no antialiased illustration. Eight ROW directions EXACTLY: DOWN front; DOWN-LEFT front three-quarter; LEFT profile; UP-LEFT rear three-quarter; UP full back; UP-RIGHT rear three-quarter; RIGHT profile; DOWN-RIGHT front three-quarter. Keep each row's direction in every pose, especially hurt/death. COLUMNS: 1 STAND neutral guard;2-7 SIX distinct RUN cycle poses with natural leg/arm phases and cloak secondary motion;8 attack anticipation;9 attack CONTACT with blade extended;10 HURT recoil;11 death collapsing on knees;12 death fallen armored body with broken ice facets but no separate magical effect. Same anatomy/materials/palette and physical scale everywhere. Foot root at roughly80%cellheight, common stable ground origin, all poses fully inside their cell; preserve full blade/cloak. No rectangle placeholder, no actual human portrait. The output will be normalized into160px cells with feet(80,144) and84px standing body height, matching the Samurai reference. Render complete individually articulated poses, not rotations of one static pose.",
+  "states": [
+    {
+      "name": "stehen",
+      "columns": [
+        0
+      ]
+    },
+    {
+      "name": "laufen",
+      "columns": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "name": "angriff",
+      "columns": [
+        7,
+        8
+      ]
+    },
+    {
+      "name": "treffer",
+      "columns": [
+        9
+      ]
+    },
+    {
+      "name": "tod",
+      "columns": [
+        10,
+        11
+      ]
+    }
+  ],
+  "recover_components": true,
+  "restore_enclosed_pixels": true,
+  "attack_source": "quelle_angriff_richtungen_imagegen.png",
+  "attack_grid": [
+    2,
+    8
+  ],
+  "attack_prompt": "REFERENCE IMAGE is character design/material/proportion reference ONLY. Draw a NEW ATTACK-ONLY sprite sheet for this SAME grayscale frost spirit knight, maintaining same helmet/armor/cloak/short ice sword. Real transparent background, grayscale ONLY, crisp square pixel clusters, no halo/glow/shadow/floor/text/grid. EXACTLY TWO columns by EIGHT direction rows. Column1 windup in near-upright guard, column2 CONTACT THRUST. Every row must attack in a DIFFERENT explicitly specified direction, do NOT point all swords right. ROW1 DOWN/front: helmet face toward viewer, blade thrust TOWARD VIEWER, strongly foreshortened, tip in front of lower chest/knees, NOT below boot floor and NOT screen-right. ROW2 DOWN-LEFT: front left three-quarter, blade extends diagonally LOWER LEFT. ROW3 LEFT: full LEFT profile, blade clearly extends FAR LEFT of torso, leftward thrust; NEVER right. ROW4 UP-LEFT: rear left three-quarter, cloak/back dominant, blade thrust diagonally UPPER LEFT. ROW5 UP: full BACK view with helmet back and cloak visible, blade points toward SCREEN TOP, foreshortened above shoulder/head, NEVER horizontally right. ROW6 UP-RIGHT: rear right three-quarter, blade extends UPPER RIGHT. ROW7 RIGHT: full RIGHT profile, blade extends FAR RIGHT. ROW8 DOWN-RIGHT: front right three-quarter, blade extends LOWER RIGHT. Both poses in each row keep that same facing and weapon direction. Arms/hips/feet articulate naturally into thrust, not rotated standing images. Upright body height similar in windup across all8 rows, slight knee flex, same anatomy and physical scale. Boots share one ground baseline, all swords/cloak fit fully within generous cell margins. Source will be normalized into160x160cells, feet80/144 and84px body stature matching the Samurai. Preserve recognizable short sword and angular closed helmet. No other actions or extra columns.",
+  "attack_source_scale": 0.4232390745501285,
+  "attack_origin": "Boot-center x80 and bottom y144; one physical scale for all16 attack poses."
+}
