@@ -72,8 +72,9 @@ function rx_fire(_a,_b,_t,_base) {
         case "1_3":spell_field_add(-4,"cx_twist",x0,y0,60*k,max(1,round(dmg*.2)),4,2,{el:1,angle:point_direction(pl.x,pl.y,x0,y0)});break;
         case "2_3":spell_field_add(-4,"cx_cloud",pl.x,pl.y-10,180,max(1,round(dmg*.5)),4*k,3,{el:2});break;
         case "0_4":spell_field_add(-4,"cx_burn",x0,y0,70*k,max(1,round(dmg*.2)),4,1,{el:0});break;
-        case "1_4":{var v=spell_targets(x0,y0,90*k);for(var i=0;i<array_length(v);i++){apply_attack_damage(v[i],dmg*.6,pl,-4);if(!boss_is_actor(v[i]))v[i].hit_stun=max(v[i].hit_stun,1.5);}spell_pillars_add(x0,y0+10,60*k);break;}
-        case "2_4":{var v=spell_targets(x0,y0,120*k);for(var i=0;i<array_length(v);i++){apply_attack_damage(v[i],dmg*.5,pl,-4);if(!boss_is_actor(v[i]))v[i].hit_stun=max(v[i].hit_stun,1);}fx_shock(x0,y0,120*k,3);break;}
+        case "1_4":{var v=spell_targets(x0,y0,90*k);for(var i=0;i<array_length(v);i++){apply_attack_damage(v[i],dmg*.6,pl,-4);if(!boss_is_actor(v[i]))v[i].hit_stun=max(v[i].hit_stun,1.5);}spell_pillars_add(x0,y0+10,60*k);tech_crest_burst("welle_eis",x0,y0+10,60*k,2,1); // ice crests break out (K46 Bodenwelle)
+            break;}
+        case "2_4":{var v=spell_targets(x0,y0,120*k);for(var i=0;i<array_length(v);i++){apply_attack_damage(v[i],dmg*.5,pl,-4);if(!boss_is_actor(v[i]))v[i].hit_stun=max(v[i].hit_stun,1);}fx_shock(x0,y0,120*k,3);tech_fx_add("ring_nova",x0,y0+10,3,1,.55,2,tech_fit("ring_nova",1,120*k),1,0,0);break;} // discharge ring (K46 Nova-Ring)
         case "0_5":{apply_attack_damage(_t,dmg,pl,-4);var b=pl.hp;pl.hp=min(pl.max_hp,pl.hp+max(1,dmg*.15));run_stats_heal(-4,pl.hp-b);fx_heal_motes(pl,pl.hp-b);break;}
         case "1_5":{apply_attack_damage(_t,dmg,pl,-4);var v=spell_targets(x0,y0,260),n=0;for(var i=0;i<array_length(v) && n<3*k;i++)if(v[i]!=_t){apply_attack_damage(v[i],dmg*.7,pl,-4);spell_link(x0,y0,v[i].x,v[i].y-12,5);n++;}break;}
         case "2_5":{var r=combat_view_rect(0);with(ObjectMonster)if(hp>0 && point_in_rectangle(x,y,r.left,r.top,r.right,r.bottom) && ((variable_instance_exists(id,"mark_until") && mark_until>global.round_seconds) || id==_t.id)){apply_attack_damage(id,dmg,pl,-4);chain_segment_add(x-18,y-240,x,y-12,2,true);}break;}

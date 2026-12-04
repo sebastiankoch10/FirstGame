@@ -162,7 +162,8 @@ function sc_mini_tick(_f) {
 }
 function sc_dragon_plan() {
     // techfoe (K46 Technikbuch): the nine abilities of the boss at --minute, phase 1, in their order
-    if(SC_SCENE=="techfoe"){var bb=global.active_boss,dd=instance_exists(bb) ? boss_v2_definition(bb.boss_id) : undefined,PP=[];if(is_struct(dd))for(var i=0;i<min(9,array_length(dd.abilities));i++)array_push(PP,[string(i+1)+" "+dd.abilities[i].name,i+1,1]);return PP;}
+    if(SC_SCENE=="techfoe"){var bb=global.active_boss,dd=instance_exists(bb) ? boss_v2_definition(bb.boss_id) : undefined,PP=[];if(is_struct(dd))for(var i=0;i<min(9,array_length(dd.abilities));i++)array_push(PP,[string(i+1)+" "+dd.abilities[i].name,i+1,1]);
+        if(is_struct(dd) && array_length(dd.abilities)>5 && dd.abilities[5].mechanic=="bounded_brood")array_push(PP,["6 "+dd.abilities[5].name+" ab Phase 3",6,3]);return PP;} // the brood's closing poison ring (K46)
     // [label, ability 1-9, phase]
     // techboss (K46 Technikbuch): one example of each technique the dragon shows, no fights afterwards
     if(SC_SCENE=="techboss")return [["Strahl - Feuerstrahl",1,1],["Strahl gefaechert - Feuerbogen",2,1],["Flaeche - Magmaeruption",3,1],["Fall - Meteoritenregen",4,1],
@@ -305,7 +306,8 @@ function sc_tech_list() {
     static e=[["Flug, Einschlag - Feuerball Rang 1",101,1],["Flug, Einschlag - Feuerball Rang 6",101,6],["Haki - Feuerball Rang 9",101,9],
         ["Kette - Kettenblitz Rang 1",103,1],["Kette mit Einschlag - Kettenblitz Rang 6",103,6],["Welle-Ring - Frostnova Rang 1",104,1],
         ["Fall - Sternenfall Rang 1",113,1],["Sog - Gravitationsbrunnen Rang 1",114,1],["Lichtsaeule - Sonnenurteil Rang 1",118,1],
-        ["Haki, Kette - Kettenblitz Rang 9",103,9],["Haki, Fall - Sternenfall Rang 9",113,9],["Flug - Frostlanze Rang 1",123,1],["Flug - Frostlanze Rang 6",123,6]];
+        ["Haki, Kette - Kettenblitz Rang 9",103,9],["Haki, Fall - Sternenfall Rang 9",113,9],["Flug - Frostlanze Rang 1",123,1],["Flug - Frostlanze Rang 6",123,6],
+        ["Bodenwelle Eis - Frostnova Rang 6",104,6],["Haki, Bodenwelle Eis - Frostnova Rang 9",104,9]];
     return e;
 }
 function sc_tech_tick(_f) {
@@ -354,7 +356,30 @@ function sc_tech_tick(_f) {
     if(o==572)shot(S,"Flug - Seelenernte","Flug");
     if(o==584)shot(S,"Fall - Bebenschritt Faust","Fall");
     if(o==594)shot(S,"Einschlag, Staubkranz - Bebenschritt Faust","Einschlag");
-    if(o>=620){S.done=true;show_debug_message("SCENE_RESULT "+json_stringify({passed:array_length(S.shots)>0,checks:1,failures:[],metrics:{frames:array_length(S.shots),scene:SC_SCENE,shots:S.shots,fights:[]}}));game_end();}
+    // second delivery of Codex (K46, 04.12.2026): the crack of Bebenschritt, Gletscher and Erdung, the nova ring of Notwehr,
+    // the Eisgeist of Seelenfrost, the small slash of the skeletons and the body aura of the elites
+    if(o==600){global.spell_fields=[];global.tech_fx=[];
+        spell_field_add(AB3_QUAKE,"quake",pl.x-150,pl.y+80,24,1,.9,5,{ex:pl.x+120,ey:pl.y+80,after:true,trench:false});
+        spell_field_add(AB3_QUAKE,"quake",pl.x+170,pl.y-90,24,1,.9,5,{ex:pl.x+230,ey:pl.y+70,after:false,trench:false});}
+    if(o==606)shot(S,"Bodenwelle Erde - Bebenschritt Riss","Aufbau");
+    if(o==614)shot(S,"Bodenwelle Erde - Bebenschritt Riss","Kontakt");
+    if(o==642)shot(S,"Bodenwelle Erde - Bebenschritt Riss","Nachbeben");
+    if(o==660){global.spell_fields=[];global.tech_fx=[];if(instance_exists(global.sc_dummies[0]))rx_fire(1,4,global.sc_dummies[0],10);}
+    if(o==665 || o==674)shot(S,"Bodenwelle Eis - Gletscher",o==665 ? "Aufbau" : "Kontakt");
+    if(o==690){global.tech_fx=[];if(instance_exists(global.sc_dummies[3]))rx_fire(2,4,global.sc_dummies[3],10);}
+    if(o==693 || o==702)shot(S,"Nova-Ring - Erdung",o==693 ? "Kontakt" : "Nachklang");
+    if(o==720){global.tech_fx=[];tech_fx_add("ring_nova",pl.x,pl.y,1,0,.6,2,tech_fit("ring_nova",0,140),1,0,0);} // the line of Letzter Funke (Notwehr)
+    if(o==723 || o==732)shot(S,"Nova-Ring - Notwehr Letzter Funke",o==723 ? "Kontakt" : "Nachklang");
+    if(o==750){global.spell_fields=[];global.tech_fx=[];spell_field_add(-4,"cx_ally",pl.x+90,pl.y+30,60,1,5,1,{style:"knight",every:.6,el:1});}
+    if(o==770 || o==800)shot(S,"Beschwoerung, Form - Eisgeist (Seelenfrost)",o==770 ? "a" : "b");
+    if(o==810){global.spell_fields=[];global.tech_fx=[];pl.max_hp=99999;pl.hp=99999;var ks=["warrior","guard","elite","snake"],xs=[-60,60,-40,70],ys=[-20,-10,50,50];
+        for(var i=0;i<4;i++){var e=population_spawn_enemy_base(pl.x+xs[i],pl.y+ys[i],"test");if(!instance_exists(e))continue;
+            if(ks[i]=="guard"){e.monster_scale=1.65;e.skeleton_role="guard";}
+            if(ks[i]=="snake"){forest_enemy_setup(e,"snake");elite_force(e);}
+            if(ks[i]=="elite")elite_force(e);
+            e.hp=e.max_hp*50;e.max_hp=e.hp;}}
+    if(o==850 || o==880 || o==910)shot(S,"Schlagbogen klein, Koerperaura - Skelette und Eliten",string(o));
+    if(o>=930){S.done=true;show_debug_message("SCENE_RESULT "+json_stringify({passed:array_length(S.shots)>0,checks:1,failures:[],metrics:{frames:array_length(S.shots),scene:SC_SCENE,shots:S.shots,fights:[]}}));game_end();}
 }
 function sc_plate_tick(_f) {
     var pl=ObjectPlayer;

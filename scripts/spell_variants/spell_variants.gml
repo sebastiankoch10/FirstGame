@@ -463,12 +463,15 @@ function pv3_stag_step(_pl,_sg,_v5,_dt,_side) {
     } else {
         var run=min(_sg.left,_v5.length/.35*_dt*(spell_var(305,"great") ? 2 : 1));
         _sg.x+=lengthdir_x(run,_sg.dir);_sg.y+=lengthdir_y(run,_sg.dir);_sg.left-=run;
-        var sx=_sg.x,sy=_sg.y,w=_v5.width,hit=_sg.hit;
+        var sx=_sg.x,sy=_sg.y,w=_v5.width,hit=_sg.hit,nh=array_length(hit);
         with(ObjectMonster)if(hp>0 && !array_contains(hit,id) && point_distance(x,y,sx,sy)<=w+contact_radius) {
             array_push(hit,id);slow_time=max(slow_time,_v5.slow_seconds*room_speed);slow_factor=min(slow_factor,_v5.slow);
             apply_attack_damage(id,_v5.damage,_pl,305);
         }
         with(ObjectBossMonster)if(hp>0 && !array_contains(hit,id) && point_distance(x,y-20,sx,sy)<=w+body_radius*.7){array_push(hit,id);apply_attack_damage(id,_v5.damage,_pl,305);}
+        // the antler arc of the technique book on the strike (K46, second delivery), at most one every .15 s
+        _sg.arc_t=(variable_struct_exists(_sg,"arc_t") ? _sg.arc_t : 0)-_dt;
+        if(array_length(hit)>nh && _sg.arc_t<=0){_sg.arc_t=.15;tech_fx_add("schlag_hirsch",sx+lengthdir_x(18,_sg.dir),sy-16+lengthdir_y(12,_sg.dir),6,tech_row(spell_level(305)),.3,2,1,1,_sg.dir,0);}
         if(vfx_random(1)<.8*fxp_rate())fxp_add(_sg.x+vfx_random_range(-4,4),_sg.y-8+vfx_random_range(-6,6),-lengthdir_x(30,_sg.dir),-lengthdir_y(30,_sg.dir),vfx_random_range(.2,.4),6,1,FXP_EMBER,FXP_EMIT,0,2,0,.85);
         // Dornenfaehrte (choice rank 6): vines along the run hold enemies
         if(spell_var(305,"thorns")){_sg.vine_d=(variable_struct_exists(_sg,"vine_d") ? _sg.vine_d : 0)+run;if(_sg.vine_d>=60){_sg.vine_d=0;spell_field_add(305,"vines",_sg.x,_sg.y-6,40,0,2.5,6);}}

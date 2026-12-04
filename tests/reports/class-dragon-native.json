@@ -1,4 +1,6 @@
 {
+  "passed": true,
+  "checks": 151.0,
   "failures": [],
   "metrics": {
     "sword_combo": [
@@ -7,6 +9,21 @@
       19.0
     ],
     "ranger": {
+      "counts": [
+        1.0,
+        1.0,
+        3.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        5.0,
+        1.0,
+        1.0,
+        0.0,
+        1.0
+      ],
       "outcomes": [
         {
           "step": 1.0,
@@ -73,190 +90,175 @@
           "projectiles": 1.0,
           "damage": 6.0
         }
-      ],
-      "counts": [
-        1.0,
-        1.0,
-        3.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        1.0,
-        5.0,
-        1.0,
-        1.0,
-        0.0,
-        1.0
       ]
     },
     "audio": [
       {
+        "handle_created": true,
         "native_frame": 8.0,
-        "cue": "mage_bolt",
-        "handle_created": true
+        "cue": "mage_bolt"
       },
       {
+        "handle_created": true,
         "native_frame": 15.0,
-        "cue": "mage_arc",
-        "handle_created": true
+        "cue": "mage_arc"
       },
       {
+        "handle_created": true,
         "native_frame": 22.0,
-        "cue": "mage_circle",
-        "handle_created": true
+        "cue": "mage_circle"
       },
       {
+        "handle_created": true,
         "native_frame": 29.0,
-        "cue": "mage_star",
-        "handle_created": true
+        "cue": "mage_star"
       },
       {
+        "handle_created": true,
         "native_frame": 36.0,
-        "cue": "mage_implosion",
-        "handle_created": true
+        "cue": "mage_implosion"
       },
       {
+        "handle_created": true,
         "native_frame": 43.0,
-        "cue": "ranger_arrow",
-        "handle_created": true
+        "cue": "ranger_arrow"
       },
       {
+        "handle_created": true,
         "native_frame": 50.0,
-        "cue": "ranger_volley",
-        "handle_created": true
+        "cue": "ranger_volley"
       },
       {
+        "handle_created": true,
         "native_frame": 57.0,
-        "cue": "ranger_rain",
-        "handle_created": true
+        "cue": "ranger_rain"
       },
       {
+        "handle_created": true,
         "native_frame": 64.0,
-        "cue": "dragon_fire",
-        "handle_created": true
+        "cue": "dragon_fire"
       },
       {
+        "handle_created": true,
         "native_frame": 71.0,
-        "cue": "dragon_charge",
-        "handle_created": true
+        "cue": "dragon_charge"
       },
       {
+        "handle_created": true,
         "native_frame": 78.0,
-        "cue": "dragon_meteor",
-        "handle_created": true
+        "cue": "dragon_meteor"
       },
       {
+        "handle_created": true,
         "native_frame": 85.0,
-        "cue": "dragon_slam",
-        "handle_created": true
+        "cue": "dragon_slam"
       },
       {
+        "handle_created": true,
         "native_frame": 92.0,
-        "cue": "dragon_wind",
-        "handle_created": true
+        "cue": "dragon_wind"
       },
       {
+        "handle_created": true,
         "native_frame": 99.0,
-        "cue": "dragon_void",
-        "handle_created": true
+        "cue": "dragon_void"
       },
       {
+        "handle_created": true,
         "native_frame": 106.0,
-        "cue": "dragon_magma",
-        "handle_created": true
+        "cue": "dragon_magma"
       },
       {
+        "handle_created": true,
         "native_frame": 113.0,
-        "cue": "dragon_vortex",
-        "handle_created": true
+        "cue": "dragon_vortex"
       }
     ],
     "rendered_fill": [
       {
-        "shape": "circle",
         "ratios": [
-          0.11144578313253012,
-          0.14156626506024098,
-          0.2620481927710843,
-          0.6626506024096386,
+          0.11854103343465046,
+          0.182370820668693,
+          0.3465045592705167,
+          0.6930091185410334,
           1.0
         ],
         "filled_pixel_samples": [
-          37.0,
-          47.0,
-          87.0,
-          220.0,
-          332.0
-        ]
+          39.0,
+          60.0,
+          114.0,
+          228.0,
+          329.0
+        ],
+        "shape": "circle"
       },
       {
-        "shape": "sector",
         "ratios": [
-          0.009306654257794323,
-          0.012563983248022336,
-          0.026989297347603535,
-          0.07538389948813401,
+          0.08547008547008547,
+          0.1794871794871795,
+          0.4358974358974359,
+          0.7606837606837606,
           1.0
         ],
         "filled_pixel_samples": [
           20.0,
-          27.0,
-          58.0,
-          162.0,
-          2149.0
-        ]
+          42.0,
+          102.0,
+          178.0,
+          234.0
+        ],
+        "shape": "sector"
       },
       {
-        "shape": "line",
         "ratios": [
-          0.06962025316455696,
-          0.1518987341772152,
-          0.35443037974683544,
-          0.6329113924050633,
+          0.06097560975609756,
+          0.1524390243902439,
+          0.2865853658536585,
+          0.5548780487804879,
           1.0
         ],
         "filled_pixel_samples": [
-          11.0,
-          24.0,
-          56.0,
-          100.0,
-          158.0
-        ]
+          10.0,
+          25.0,
+          47.0,
+          91.0,
+          164.0
+        ],
+        "shape": "line"
       },
       {
-        "shape": "rectangle",
         "ratios": [
-          0.02185792349726776,
-          0.11475409836065574,
-          0.23497267759562843,
-          0.6065573770491803,
+          0.015170670037926675,
+          0.03286978508217446,
+          0.05436156763590392,
+          0.13274336283185842,
           1.0
         ],
         "filled_pixel_samples": [
-          4.0,
-          21.0,
+          12.0,
+          26.0,
           43.0,
-          111.0,
-          183.0
-        ]
+          105.0,
+          791.0
+        ],
+        "shape": "rectangle"
       },
       {
-        "shape": "ring",
         "ratios": [
-          0.14361702127659576,
-          0.2526595744680851,
-          0.4441489361702128,
-          0.6542553191489362,
+          0.013148283418553688,
+          0.024348672997321647,
+          0.045288531775018265,
+          0.0664718772826881,
           1.0
         ],
         "filled_pixel_samples": [
           54.0,
-          95.0,
-          167.0,
-          246.0,
-          376.0
-        ]
+          100.0,
+          186.0,
+          273.0,
+          4107.0
+        ],
+        "shape": "ring"
       }
     ],
     "dps": [
@@ -431,9 +433,9 @@
     ],
     "performance": {
       "frames": 60.0,
-      "mean_frame_ms": 16.66566666666667,
+      "mean_frame_ms": 16.664816666666667,
+      "max_frame_ms": 17.034,
       "enemies": 150.0,
-      "max_frame_ms": 16.9,
       "class_weapon_effects": true,
       "enemy_ai_stepped": true,
       "measurement": "real get_timer intervals between native frames; short sample, not a long-term benchmark",
@@ -442,10 +444,8 @@
   },
   "scope": "Native production functions; deterministic fixtures and short scripted damage windows. Not human gameplay E2E.",
   "status": "PASS",
-  "passed": true,
-  "checks": 151.0,
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\classes\\20261204-135957",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\classes\\20261204-190201",
   "rendered": [
     "crowd-class-rain.png",
     "mage-arc.png",

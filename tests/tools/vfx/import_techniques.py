@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Import Codex's technique book (art_paths.TECHNIQUE_BOOK_2026_12, delivery of 04.12.2026) as GameMaker sprites.
+"""Import Codex's technique book (art_paths.TECHNIQUE_BOOK_2026_12, deliveries of 04.12.2026) as GameMaker sprites.
 
 Source: FirstGame_ArtPack/vfx/stil_2026-12/{techniken,bausteine}/<name>/<sheet>_{ferne,kern,naehe}.png, RGBA gray,
 cells of 512 x 512, eight time columns, three rows (Stufe 1, 6, 9; building blocks and the shell break have one row),
@@ -18,7 +18,8 @@ effect starts to use a sheet (docs/Design/Techniken & Farben.md, section 5).
   python tests/tools/vfx/import_techniques.py --check    compare the project sprites with the sheets
   python tests/tools/vfx/import_techniques.py --report   size of every sprite
 
-Figures (formen/<name>, coloured, no ramp): cells of 160 x 160, eight direction rows (down, down-left, left, up-left, up,
+Figures (formen/<name>, coloured and drawn as they are; the Eisgeist of the second delivery is gray and drawn through the
+ice ramp, tech_form_draw _el): cells of 160 x 160, eight direction rows (down, down-left, left, up-left, up,
 up-right, right, down-right), one file per state (stehen 1, laufen 6, angriff 2, treffer 1, tod 2 columns), feet on
 (80, 144), art pixel 1 (drawn 1:1 like the hero). Written as spr_form_<name>_<state> with direction-major frames
 (row * columns + column); FIGURES lists the ones the game draws.
@@ -58,11 +59,23 @@ USED = {
     "vergehen": ("techniken/beschwoerung", "beschwoerung_vergehen"),  # ... and vanish
     "haki": ("bausteine/haki_kranz", "haki_kranz"),         # rank 9 of the own techniques (Haki ramp)
     "staubkranz": ("bausteine/staubkranz", "staubkranz"),   # earth impacts: Bebenschritt, the dragon's slam, boss stomps
+    # second delivery (04.12.2026): one sprite set per variant file (the combined sheets of a folder hold the same drawings)
+    "ring_band": ("techniken/ring_band", "ring_band"),      # band laid round a ring (tech_band_ring): the dragon's fire rings, the twins' ring, the brood's poison ring
+    "welle_erde": ("techniken/welle_boden", "welle_boden_erde"),  # crests of earth (tech_crest_draw): Bebenschritt's crack
+    "welle_eis": ("techniken/welle_boden", "welle_boden_eis"),    # crests of ice: Frostnova, Gletscher
+    "ring_nova": ("techniken/ring_nova", "ring_nova"),      # nova rings: the twins' novas, Notwehr (Letzter Funke), Erdung
+    "front_seite": ("techniken/welle_front", "welle_front_seitlich"),  # the travelling front (tech_front_draw): Sumpfwelle
+    "front_oben": ("techniken/welle_front", "welle_front_oben"),
+    "front_unten": ("techniken/welle_front", "welle_front_unten"),
+    "schlag_skelett": ("techniken/schlagbogen_klein", "schlagbogen_klein_skelett"),  # skeleton warrior and guard
+    "schlag_hirsch": ("techniken/schlagbogen_klein", "schlagbogen_klein_hirschgeist"),  # the stag's antler arc
+    "aura_aufrecht": ("techniken/aura_koerper", "aura_koerper_aufrecht"),  # body aura of the elites (upright bodies)
+    "aura_niedrig": ("techniken/aura_koerper", "aura_koerper_niedrig"),    # ... and of low bodies (the snake)
 }
 
 
 # figures of the technique book drawn by the game (key: folder name). Users: scripts/technique_fx (tech_form_draw).
-FIGURES = ["hirschgeist", "lichtfee", "moosgolem", "sturmtotem", "eisgolem", "frostwolf", "phoenix", "sturmadler", "falke"]
+FIGURES = ["hirschgeist", "lichtfee", "moosgolem", "sturmtotem", "eisgolem", "frostwolf", "phoenix", "sturmadler", "falke", "eisgeist"]
 STATES = ["stehen", "laufen", "angriff", "treffer", "tod"]
 FCELL = 160
 

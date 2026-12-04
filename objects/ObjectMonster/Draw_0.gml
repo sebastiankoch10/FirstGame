@@ -5,6 +5,6 @@ if(variable_instance_exists(id,"boss_minion") && boss_minion){master_shadow_draw
 // hitstop picture (combat_feedback): frozen for 2 frames, visual only. Lift, outline and trait picture only for elites
 // (perf 02.12.2026: every script call counts three hundred times a frame).
 var hs=(variable_instance_exists(id,"hitstop_t") && hitstop_t>0) ? enemy_hitstop_begin() : undefined;
-if(self.elite){var elite_ly=elite_lift(id);y-=elite_ly;elite_outline_draw(id,monster_scale);enemy_draw(monster_scale,false);y+=elite_ly;elite_traits_draw(id);}
+if(self.elite){var elite_ly=elite_lift(id);y-=elite_ly;elite_aura_draw(id,true);elite_outline_draw(id,monster_scale);enemy_draw(monster_scale,false);elite_aura_draw(id,false);y+=elite_ly;elite_traits_draw(id);}
 else enemy_draw(monster_scale,false);
 if(is_struct(hs))enemy_hitstop_end(hs);

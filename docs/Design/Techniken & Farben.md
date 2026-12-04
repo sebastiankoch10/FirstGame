@@ -99,7 +99,7 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Phasen:** Kernblitz in der Mitte → Ausbreitung → Zerfall in Teilchen.
 - **Stufen:** 1 ein Ring · 6 zweiter Ring, Splitter oder Staubkranz · 9 dazu Haki-Kranz.
 - **Bausteine:** Druckwelle, Staubkranz, Kristallsprung, Splitter, Funkenkranz.
-- **Heute:** Frostnova seit 04.12. als **Eiswelle** (Nutzer: „wie die Bodenfähigkeit des Drachen, nur in Eis“): die Welle des Bodeneinschlags (`hzd_earth_wave`) mit Eisfarben, läuft in 0,35 s vom Helden zum Trefferradius, Splitter fliegen mit; Urteil des Nutzers steht aus. Feuerringe des Drachen **überarbeiten** (Band aus Flammenhütchen; seit 04.12. liegt ihr Licht auf dem Band, der Drache leuchtet nicht mehr grün); Flügelsturm **brauchbar** (lesbar, aber als Einzelgeschosse statt als Welle).
+- **Heute (seit 04.12., zweite Lieferung im Spiel):** Frostnova als **Bodenwelle in Eis** von Codex: Kristallkämme brechen in zwei Ringen (0,55 und 0,9 des Trefferradius) aus dem Boden, der innere auf dem Treffer, der äußere 0,1 s später; Rang 6 die größere Stufe, Rang 9 mit einem Haki-Kranz; brauchbar, auf Rang 6/9 sehr dicht (Urteil des Nutzers steht aus). Gletscher als Kristallkämme im Kreis, Bebenschritt als Riss aus Erdkämmen entlang der Rolle (mit Nachbeben), brauchbar. Feuerringe des Drachen, Feuer-Eis-Ring der Zwillinge (links Feuer, rechts Eis) und Giftring der Sumpfbrut mit dem **Ringband** auf der Innenkante, fern vor nah, hinten dunkler; das Band ist eine Seitenansicht und blendet aus, wo der Ring zum Betrachter läuft, dort zeigen die Flammen am Boden den Ring: brauchbar an den Bögen oben und unten, an den Seiten Lücke (Grenze der Seitenansicht). Nova-Ring bei den Novas der Zwillinge (kompakt, höchstens doppelt), Erdung und Letzter Funke (Notwehr), brauchbar. Sumpfwelle als **wandernde Front** (Seitenansicht dreimal quer zur Bahn, Schlamm eine Stufe dunkler), brauchbar.
 - **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/welle_ring/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
 
 ![Codex-Referenz welle_ring, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/welle_ring/welle_ring_kontakt.png)
@@ -107,7 +107,11 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 ![Ring: Frostnova, heute|480](Bilder/Techniken/tech_ring_frostnova.webp) ![Ring feindlich: Feuerringe des Drachen, heute|480](Bilder/Techniken/tech_ring_feuerringe.webp)
 ![Welle: Flügelsturm des Drachen, heute|480](Bilder/Techniken/tech_welle_fluegelsturm.webp)
 
-- **Zweite Grafiklieferung (Codex, 04.12., noch ohne Einbau):** [Ringband](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/ring_band/README.md) ist ein räumlich und zeitlich schleifbares Bandstück für wechselnde Radien (Feuerringe, Feuer-Eis-Ring, Sumpfbrut), kein fester Ring und keine Folge gleicher Flammenhütchen. [Bodenwelle](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/welle_boden/README.md) liefert Stein-/Kristallkämme für Frostnova, Bodenriss und Gletscher mit kleinerem dunklem Rückbogen. [Nova-Ring](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/ring_nova/README.md) liefert die ausbreitende Bodenellipse für Duale Nova (drei Auslösungen durch den Ablauf), Notwehr und Erdung. [Wandernde Front](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/welle_front/README.md) hat eigene hohe Ansichten seitlich/oben/unten für Flügelsturm und Sumpfwelle; nur seitliches Spiegeln, kein Drehen des Seitenbildes. Diese vier Quellen ersetzen für die genannten Verwendungen den ersten Entwurf `welle_ring`; dessen Dateien bleiben unverändert.
+- **Zweite Grafiklieferung (Codex, 04.12.; seit 04.12. im Spiel, Claude):** [Ringband](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/ring_band/README.md) (räumlich und zeitlich schleifbares Bandstück für wechselnde Radien), [Bodenwelle](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/welle_boden/README.md) (Stein-/Kristallkämme), [Nova-Ring](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/ring_nova/README.md) (ausbreitende Bodenellipse) und [Wandernde Front](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/welle_front/README.md) (seitlich/oben/unten, nur seitlich gespiegelt). Sie ersetzen für diese Verwendungen den ersten Entwurf `welle_ring`. Die Front für den **Flügelsturm** ist nicht eingebaut: der Flügelsturm sind einzelne Windgeschosse, keine Front (Widerspruch, [[Bugs & Ideen]]).
+
+![Bodenwelle: Riss von Bebenschritt, heute|480](Bilder/Techniken/tech_welle_bebenschritt_riss.webp) ![Ringband: Feuer-Eis-Ring der Zwillinge, heute|480](Bilder/Techniken/tech_ring_zwillinge.webp)
+
+![Nova-Ring: Duale Nova der Zwillinge, heute|480](Bilder/Techniken/tech_nova_duale.webp) ![Front: Sumpfwelle, heute|480](Bilder/Techniken/tech_front_sumpfwelle.webp)
 
 ### 2.7 Wirbel (Variante Sog)
 - **Was:** Tornado oder Strudel mit Höhe, stehend oder wandernd; **Sog**: Teilchen spiralen nach innen.
@@ -146,7 +150,7 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 
 ![Codex-Referenz aura_schild, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/aura_schild/aura_schild_kontakt.png)
 
-- **Körperaura (Nutzer, zweite Lieferung 04.12.):** Eliten erhalten eine ruhige körpernahe Schleife, Ferne hinter und Nähe vor der Figur, keine Schutzhülle. [Neue Grafikquelle aufrecht/niedrig](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/aura_koerper/README.md) ist geliefert, noch nicht eingebaut; `aura_schild` bleibt dem Schild vorbehalten.
+- **Körperaura (Nutzer, zweite Lieferung 04.12.):** Eliten erhalten eine ruhige körpernahe Schleife, Ferne hinter und Nähe vor der Figur, keine Schutzhülle. [Grafikquelle aufrecht/niedrig](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/aura_koerper/README.md) seit 04.12. **im Spiel** (`elite_aura_draw`): niedrig für die Schlange, sonst aufrecht, Farbe der ersten Eigenschaft (Frost Eis, Schild Stahl, Schnell Blitz, Rufer Arkan, Wächter Erde), Stufe 6 bei zwei Eigenschaften; eingebaut, neben dem goldenen Elite-Umriss schwer zu trennen (nicht bewertet). `aura_schild` bleibt dem Schild vorbehalten.
 
 ### 2.10 Schlagbogen
 - **Was:** der Nahkampfbogen mit Spur, Kern und Funken. Zurückhaltend: Waffe und Pose bleiben durch den Bogen hindurch lesbar (Nutzer 04.12.).
@@ -162,7 +166,9 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 
 ![Codex-Referenz schlagbogen, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/schlagbogen/schlagbogen_kontakt.png)
 
-- **Zweite Grafiklieferung (Codex, 04.12., noch ohne Einbau):** [Kleine Schlagbögen](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/schlagbogen_klein/README.md) für Skelettkrieger/-wache und ein eigener Geweihbogen des Hirschgeists; [Klingenwirbel](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/klingenwirbel/README.md) als vollständige Schleife mit getrennter hinterer/vorderer Umlaufhälfte. Für diese Verwendungen Nachfolger von `schlagbogen`; die eingebauten Hit-Bögen unter `vfx/attacken_2026-12/` bleiben unverändert.
+- **Zweite Grafiklieferung (Codex, 04.12.):** [Kleine Schlagbögen](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/schlagbogen_klein/README.md) seit 04.12. **im Spiel**: Skelettkrieger (Stufe 1) und -wache (Stufe 6, weiter mit Bodenschlag) in Stahl feindlich, Geweihbogen beim Treffer des Hirschgeists; brauchbar. [Klingenwirbel](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/klingenwirbel/README.md) **nicht eingebaut**: Codex zeichnet zwei bzw. vier Klingen als festen Kreis, die Fähigkeit trifft mit drei Klingen auf 42/62/90 px und schleudert sie bis 230 px (Widerspruch, [[Bugs & Ideen]]). Die eingebauten Hit-Bögen unter `vfx/attacken_2026-12/` bleiben unverändert.
+
+![Schlagbogen klein: Skelette, Körperaura der Eliten, heute|480](Bilder/Techniken/tech_schlag_skelette.webp)
 
 ### 2.11 Beschwörung
 - **Was:** Erscheinen und Vergehen von Begleitern, Totems und Klonen.
@@ -179,7 +185,9 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 
 ![Aura und Beschwörung: Splitterschild, Hirschgeist, Lichtfee, heute|480](Bilder/Techniken/tech_aura_beschwoerung.webp) ![Beschwörung: Begleiter der Entladungen und Sturmtotem, heute|480](Bilder/Techniken/tech_beschwoerung_begleiter.webp)
 
-- **Eisgeist für Seelenfrost (zweite Lieferung, 04.12.):** [Neutrale Figur](../../FirstGame_ArtPack/vfx/stil_2026-12/formen/eisgeist/README.md) mit acht Richtungen und Stehen/Laufen/Angriff/Treffer/Tod, Zelle 160, Fußursprung 80/144, Samurai-Bezug 84 Dateipixel; noch nicht importiert, der Rechteck-Platzhalter bleibt bis zum Einbau. Keine Freigabe für einen Spielfigur-Klon.
+- **Eisgeist für Seelenfrost (zweite Lieferung, 04.12.):** [Neutrale Figur](../../FirstGame_ArtPack/vfx/stil_2026-12/formen/eisgeist/README.md) mit acht Richtungen und Stehen/Laufen/Angriff/Treffer/Tod; seit 04.12. **im Spiel** statt des Rechtecks, 1:1 (84 px wie die Samurai) über die Eis-Rampe mit dunklem Fuß; im Bild klein und blass, weil die Begleiter der Reaktionen mit der Rangdeckkraft gezeichnet werden (nicht bewertet).
+
+![Form: Eisgeist (Seelenfrost), heute|480](Bilder/Techniken/tech_form_eisgeist.webp)
 
 ## 3. Bausteine
 Wiederverwendbare Teile, die in mehreren Grundtechniken vorkommen. Codex zeichnet sie einmal in Graustufen; das Spiel färbt sie je Element und Seite.
@@ -255,19 +263,19 @@ Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Licht, Wetter & 
 ## 5. Attacke → Techniken
 **Soll** ist die Zusammensetzung aus diesem Buch; **heute** ist die Bewertung der Aufnahmen vom 04.12. („nicht geprüft“ = noch nicht aufgenommen). Die Rangstufen folgen 2.x; Rang 9 bringt immer den Haki-Kranz.
 
-**Quellenstand zweite Lieferung (04.12.):** Die in 2.6, 2.10 und 2.11 verlinkten Ausarbeitungen sowie die Körperaura sind geliefert, aber noch nicht eingebaut. Die Spalte „heute“ beschreibt weiterhin den Spielstand von Claude; „wartet“ bei diesen Verwendungen bedeutet nun Einbau, nicht fehlende Codex-Quelle. Glutspur und der vorgeschlagene Klon/Nachbild gehören nicht zu dieser Lieferung.
+**Zweite Lieferung (04.12.):** im Spiel, außer Klingenwirbel und der Front für den Flügelsturm (Widerspruch zur Trefferform, Entscheidung beim Nutzer). Glutspur und der vorgeschlagene Klon/Nachbild sind nicht geliefert.
 
 ### 5.1 Aktive Fähigkeiten (12)
 | Fähigkeit | Element | Soll | Heute |
 |---|---|---|---|
 | Feuerball | Feuer | Flug (Schweif) → Einschlag (Kernblitz, Funkenkranz, Krater); 6 Glutwind, Brockenwurf, durchdringend | Flug gut (Nutzer); Einschlag von Codex auf Rang 1/6/9 brauchbar (04.12.), Rang 9 mit Haki-Kranz |
 | Kettenblitz | Blitz | Kette (Verästelung) vom Helden aus, Kernblitz an jedem Ziel; 6 Einschlag an jedem Ziel | Rang 1 okay (Nutzer), kein Blitz von oben (04.12.); Rang 6 gedämpft, Form wartet; Kette von Codex an jedem Ziel, Rang 9 mit Haki |
-| Frostnova | Eis | Welle/Ring als Bodenwelle wie der Bodeneinschlag des Drachen (Nutzer 04.12.), mit Kristallsprung und Splittern; 6 zweite Welle | Eiswelle seit 04.12., Urteil steht aus |
+| Frostnova | Eis | Welle/Ring als Bodenwelle wie der Bodeneinschlag des Drachen (Nutzer 04.12.), mit Kristallsprung und Splittern; 6 zweite Welle | Bodenwelle Eis von Codex in zwei Ringen (04.12.), brauchbar, auf Rang 6/9 sehr dicht; Urteil steht aus |
 | Sternenfall | Licht | Fall (Schweif, Lichtsäule als Vorlauf) → Einschlag; 6 Fall im ganzen Bild | Fall von Codex, brauchbar (klein); Rang 9 mit Haki-Kranz |
 | Gravitationsbrunnen | Dunkelheit | Wirbel, Variante Sog (Spiralstrang); Ende Druckwelle | gut (Nutzer 04.12.) |
 | Sonnenurteil | Licht | Fall als Lichtsäule → Einschlag (Kernblitz, Bodenmal) | Lichtsäule und Einschlag von Codex, brauchbar (Bodenmal fehlt) |
-| Klingenwirbel | Wind | Aura (kreisende Klingen als Schlagbögen); Abschluss Flug | nicht geprüft |
-| Bebenschritt | Erde | Welle (Bodenriss) mit Brockenwurf und Staubkranz | Faust: Fall und Einschlag mit Staubkranz von Codex, brauchbar; Bodenriss: Quelle `welle_boden` geliefert, Einbau offen |
+| Klingenwirbel | Wind | Aura (kreisende Klingen als Schlagbögen); Abschluss Flug | Quelle `klingenwirbel` nicht eingebaut (zwei/vier Klingen gegen drei im Spiel, Widerspruch); bisherige Zeichnung |
+| Bebenschritt | Erde | Welle (Bodenriss) mit Brockenwurf und Staubkranz | Faust: Fall und Einschlag mit Staubkranz von Codex, brauchbar; Riss als Bodenwelle Erde von Codex (04.12.), brauchbar |
 | Seelenernte | Dunkelheit | Beschwörung (Seelen) → Flug im Schwarm → Einschlag klein | Flug und kleiner Einschlag von Codex, brauchbar |
 | Glutspur | Feuer | Fläche als Spur (Bodenmal, Glutwind, Nachglühen) | nicht geprüft |
 | Frostlanze | Eis | Flug gerade (Schweif) → Einschlag klein mit Kristallsprung | Flug von Codex, brauchbar (klein); Kristallsprung fehlt |
@@ -280,14 +288,14 @@ Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Licht, Wetter & 
 | Splitterschild | Aura/Schild, Bruch mit Splittern | Aura und Bruch von Codex, brauchbar |
 | Lebensschild | Aura/Schild (Licht), Bruch mit Kernblitz | Aura von Codex (Licht), nicht aufgenommen |
 | Frosthauch | Aura mit Frostteilchen, Bodenmal Frost | nicht geprüft |
-| Hirschgeist | Beschwörung, Figur; Angriff als Schlagbogen | Figur von Codex, Erscheinen mit Beschwörung, brauchbar |
+| Hirschgeist | Beschwörung, Figur; Angriff als Schlagbogen | Figur von Codex, Erscheinen mit Beschwörung, brauchbar; Geweihbogen beim Treffer (04.12.), nicht aufgenommen |
 | Lichtfee | Beschwörung, Figur; Angriff als Flug | Figur von Codex, klein; Erscheinen mit Beschwörung |
 | Geisterschritt | Nachbild (Vorschlag) bei perfektem Ausweichen | nicht geprüft |
 | Dornenwall | Aura mit Dornen, Treffer als Splitter | nicht geprüft |
 | Kriegeratem | Aura (Glutwind um die Figur) | nicht geprüft |
 | Bollwerk | Aura/Schild (Stahl) | Aura von Codex (Stahl), nicht aufgenommen |
 | Moosgolem | Beschwörung, Figur; Angriff als Einschlag mit Staubkranz | Figur von Codex, Erscheinen und Vergehen mit Beschwörung (04.12.), nicht aufgenommen |
-| Notwehr | Welle/Ring (Druckwelle) beim Treffer | nicht geprüft |
+| Notwehr | Welle/Ring (Druckwelle) beim Treffer | Letzter Funke mit dem Nova-Ring in Feuer (04.12.), brauchbar (klein) |
 
 ### 5.3 Reaktionen (15) und Fusion
 | Reaktion | Soll | Heute |
@@ -299,13 +307,13 @@ Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Licht, Wetter & 
 | Blizzard | Wirbel wandernd (Splitter, Rauch weiß) | nicht geprüft |
 | Gewitterwolke | Fläche oben (Rauch) mit Kette nach unten | nicht geprüft |
 | Magma | Fläche (Bodenmal, Hitzeflimmern, Nachglühen) | nicht geprüft |
-| Gletscher | Welle/Ring aus Kristallsprung | nicht geprüft |
-| Erdung | Welle/Ring (Druckwelle, Verästelung am Boden) | nicht geprüft |
+| Gletscher | Welle/Ring aus Kristallsprung | Kristallkämme der Bodenwelle im Kreis (04.12.), brauchbar |
+| Erdung | Welle/Ring (Druckwelle, Verästelung am Boden) | Nova-Ring in Blitz (04.12.), brauchbar |
 | Sonnenfeuer | Aura (Licht) mit Heilteilchen | nicht geprüft |
 | Prisma | Strahl dünn, bricht sich als Kette zu drei Zielen | nicht geprüft |
 | Richtspruch | Fall als Lichtsäule auf jedes markierte Ziel | nicht geprüft |
 | Seelenbrand | Einschlag klein (schwarze Flammen) mit Kette zu Nachbarn | nicht geprüft |
-| Seelenfrost | Beschwörung (Eisgeist aus dem Gefrorenen) | nicht geprüft |
+| Seelenfrost | Beschwörung (Eisgeist aus dem Gefrorenen) | Eisgeist von Codex (04.12.), klein und blass, nicht bewertet |
 | Leerenblitz | Kette mit Sog am Ziel | nicht geprüft |
 - **Fusion:** die Techniken beider Fähigkeiten in einer Attacke, Farbe der ersten mit Funken der zweiten; Treffer zünden die Reaktion.
 
@@ -327,28 +335,29 @@ Feindliche Attacken: Seite feindlich (Akzent im Schatten), Vorzeichen in der Tre
 | Drache | Magmaeruption | Fläche (Bodenmal, Hitzeflimmern) mit Wirbel | Einschlag und Wirbel von Codex, brauchbar; Fläche alt |
 | Drache | Meteoritenregen | Fall (Schweif, Höhenschatten) → Einschlag mit Krater | Einschlag von Codex, brauchbar; Fall fehlt |
 | Drache | Bodeneinschlag | Einschlag groß (Staubkranz, Brockenwurf, Druckwelle) | brauchbar |
-| Drache | Flügelsturm | Welle (Glutwind) mit Splittern | brauchbar |
+| Drache | Flügelsturm | Welle (Glutwind) mit Splittern | brauchbar; Front von Codex nicht eingebaut (einzelne Geschosse, keine Front) |
+| Drache | Feuerringe | Ring (Ringband) | Ringband von Codex (04.12.), brauchbar oben und unten, an den Seiten Lücke |
 | Drache | Void-Kugeln | Flug (Leere, Rauch) | brauchbar |
 | Drache | Feuerwirbel | Wirbel (Spiralstrang, Glutwind) | Wirbel von Codex, brauchbar |
 | Drache | Void-Salven | Flug Salve mit Mündungsfächer | brauchbar |
 | Drache, Ablauf | Kessel, Zwischenphase, Enrage | Fläche (Kessel), Welle/Ring (Zwischenphase), Aura am Drachen (Enrage) | nicht geprüft |
 | Sumpfbehemoth | Giftgespucke · Säurepfützen · Packende Wurzeln | Flug im Bogen → Fläche · Fläche · Kette als Ranke | Flug (Gift) brauchbar · Fläche von Codex brauchbar · Einschlag Erde brauchbar, Ranke fehlt |
-| Sumpfbehemoth | Pilzexplosion · Sumpfstampfer · Sumpfbrut | Einschlag (Rauch, Sporen) · Welle (Staubkranz) · Beschwörung | Einschlag und Fläche Gift brauchbar · Fläche Erde brauchbar, Welle wartet · Ring der Brut wartet |
-| Sumpfbehemoth | Giftatem · Sumpfwelle · Verfallsblüte | Strahl gefächert (Rauch) · Welle wandernd · Fläche groß mit Bodenmal | Fläche Gift brauchbar · flache Scheibe, wartet (Welle) · Kegel blass, überarbeiten (Bodenmal fehlt) |
-| Zwillingshexen | Doppelte Salve · Feuer-Eis-Ring · Meteor- und Eisregen | Flug Salve · Welle/Ring kreisend · Fall | Flug Feuer und Eis brauchbar · Ring aus Flammenhütchen, wartet · Fall und Einschlag brauchbar |
+| Sumpfbehemoth | Pilzexplosion · Sumpfstampfer · Sumpfbrut | Einschlag (Rauch, Sporen) · Welle (Staubkranz) · Beschwörung | Einschlag und Fläche Gift brauchbar · Fläche Erde brauchbar, Welle wartet · Giftring mit Ringband (04.12.), brauchbar |
+| Sumpfbehemoth | Giftatem · Sumpfwelle · Verfallsblüte | Strahl gefächert (Rauch) · Welle wandernd · Fläche groß mit Bodenmal | Fläche Gift brauchbar · wandernde Front von Codex (04.12.), brauchbar · Kegel blass, überarbeiten (Bodenmal fehlt) |
+| Zwillingshexen | Doppelte Salve · Feuer-Eis-Ring · Meteor- und Eisregen | Flug Salve · Welle/Ring kreisend · Fall | Flug Feuer und Eis brauchbar · Ringband Feuer und Eis (04.12.), brauchbar · Fall und Einschlag brauchbar |
 | Zwillingshexen | Verbindungsstrahl · Spiralwirbel · Kreuzstrahlen | Kette als Band · Wirbel doppelt · Strahl | Strahl wie der Feuerstrahl, brauchbar · Eisfläche und Feuerring, brauchbar · Strahl, brauchbar |
-| Zwillingshexen | Brennender Froststoß · Zonenflut · Duale Nova | Strahl mit Kristallsprung · Fläche · Welle/Ring dreistufig | Eisfläche von Codex brauchbar · Fläche Feuer und Eis brauchbar · Ringe, warten |
+| Zwillingshexen | Brennender Froststoß · Zonenflut · Duale Nova | Strahl mit Kristallsprung · Fläche · Welle/Ring dreistufig | Eisfläche von Codex brauchbar · Fläche Feuer und Eis brauchbar · Nova-Ring von Codex (04.12.), Flammen der Trefferfläche bleiben, brauchbar |
 | Minibosse | Waldwächter · Runenwächter · Dornenhüter | Flug im Bogen (Lob), Einschlag · Fläche mit Runen (Bodenmal) · Kette als Ranke, Splitter | Wurfkugel als Flug im Bogen, Einschlag Stufe 1, brauchbar · Blitz mit Einschlag, Runen fehlen · Dornen mit Einschlag Erde (seit 04.12. statt Feuer), brauchbar |
 
 ### 5.6 Gegner im Wald
 | Gegner | Soll | Heute |
 |---|---|---|
-| Skelettkrieger, -wache | Schlagbogen klein (Stahl) | Schlagbild der Gegnertafel von Codex (`spr_fx_en_slash`); Quelle `schlagbogen_klein` geliefert, Einbau offen; nicht neu aufgenommen |
+| Skelettkrieger, -wache | Schlagbogen klein (Stahl) | Schlagbild der Gegnertafel von Codex (`spr_fx_en_slash`); seit 04.12. kleiner Schlagbogen von Codex (Stahl, feindlich), brauchbar |
 | Skelettspäher | Flug gerade (Pfeil) | Pfeil der Gegnertafel (`dart`); nicht neu aufgenommen |
 | Waldfee | Flug (Licht), Beschwörung beim Erscheinen | Blätter der Gegnertafel (`leaves`); sie erscheint wie die Horde außerhalb des Bildes, eine Beschwörung wäre nie zu sehen (entfällt); nicht neu aufgenommen |
 | Waldschlange | Flug im Bogen (Gift) → Fläche klein | Spucke der Gegnertafel (`spit`); nicht neu aufgenommen |
 | Wald-Irrwisch | Aura (Leuchten), Kette kurz | Irrlicht der Gegnertafel (`wisp`); nicht neu aufgenommen |
-| Eliteformen | Aura am Körper im feindlichen Akzent | Gefahren der Eliten (Frost, Stampfen) seit 04.12. mit Einschlag Stufe 1; Aura am Körper fehlt im Spiel (neue Quelle `aura_koerper` geliefert, Einbau offen; `aura_schild` bleibt Schutzhülle) |
+| Eliteformen | Aura am Körper im feindlichen Akzent | Gefahren der Eliten (Frost, Stampfen) seit 04.12. mit Einschlag Stufe 1; Körperaura von Codex seit 04.12. in der Farbe der ersten Eigenschaft, neben dem Goldumriss nicht bewertet |
 
 ## 6. Pflege
 - Neue Techniken und Bausteine bekommen hier einen Namen, eine Zeile und ein Beispiel; Codex und Glossar übernehmen die Namen.

@@ -23,13 +23,22 @@ function tech_sprite(_key,_layer) {
 /// (import_techniques.py --report prints the sizes); used to fit a form into a hit area.
 function tech_width(_key,_row) {
     static w={einschlag:[102,171,179],fall:[64,89,162],aura:[61,86,162],aura_bruch:[109],lichtsaeule:[55],wirbel:[111,153,162],
-        flug:[80,103,162],kette:[99,93,162],flaeche:[113,152,165],beschwoerung:[116,141,162],vergehen:[88,113,145],haki:[162],staubkranz:[151]};
+        flug:[80,103,162],kette:[99,93,162],flaeche:[113,152,165],beschwoerung:[116,141,162],vergehen:[88,113,145],haki:[162],staubkranz:[151],
+        // second delivery (04.12.2026)
+        ring_band:[256,256,256],welle_erde:[165,183,189],welle_eis:[139,172,172],ring_nova:[94,105,118],front_seite:[118,135,137],
+        front_oben:[185,196,193],front_unten:[172,189,194],schlag_skelett:[46,56,64],schlag_hirsch:[71,84,112],aura_aufrecht:[86,95,104],
+        aura_niedrig:[122,159,158]};
     if(!variable_struct_exists(w,_key))return 100;
     var a=w[$ _key];return a[clamp(_row,0,array_length(a)-1)];
 }
-/// Height of the anchor of a sheet in its 256 cell (lieferung.json of Codex: shells and chains 0.75, the impact 0.6, the
-/// rest 0.5); a form laid over another one (the Haki ring) shifts by the difference so both share the cell.
-function tech_anchor(_key) {return (_key=="aura" || _key=="aura_bruch" || _key=="kette") ? .75 : (_key=="einschlag" ? .6 : .5);}
+/// Height of the anchor of a sheet in its 256 cell (lieferung.json of Codex: shells, chains, the ring band, the front and
+/// the body aura 0.75, the ground crest 0.7, the impact 0.6, the rest 0.5); a form laid over another one (the Haki ring)
+/// shifts by the difference so both share the cell.
+function tech_anchor(_key) {
+    static a={aura:.75,aura_bruch:.75,kette:.75,ring_band:.75,front_seite:.75,front_oben:.75,front_unten:.75,aura_aufrecht:.75,aura_niedrig:.75,
+        einschlag:.6,welle_erde:.7,welle_eis:.7};
+    return variable_struct_exists(a,_key) ? a[$ _key] : .5;
+}
 /// Whole size factor (1-3) that makes the form about 55 % of the diameter of a hit area of _radius (Techniken & Farben
 /// 2.2: compact inside the hit area, user 04.12.2026 "kleiner, kompakter"); whole factors keep whole art pixels.
 function tech_fit(_key,_row,_radius) {return clamp(floor(_radius*1.1/tech_width(_key,_row)+.25),1,3);}
@@ -41,12 +50,13 @@ function tech_fx_lead(_dur) {return _dur*2/8;}
 /// side of the pass that spawns it (boss attacks spawn in the step, so they pass 1).
 /// Own forms of Stufe 9 bring the Haki ring of Codex with them (Techniken & Farben 2, Visuelles Leitbild 8.9: rank 9 is
 /// the Haki stage), in the Haki ramp of their element (black body, white core; style_ramp_begin with _el >= 100).
-function tech_fx_add(_key,_x,_y,_el,_row,_dur=.5,_from=2,_k=1,_alpha=1,_turn=0,_side=-1) {
+/// _delay: seconds before it starts (a wave that runs on); _haki false when the caller lays one ring for several forms.
+function tech_fx_add(_key,_x,_y,_el,_row,_dur=.5,_from=2,_k=1,_alpha=1,_turn=0,_side=-1,_delay=0,_haki=true) {
     if(tech_sprite(_key,"k")<0 && tech_sprite(_key,"f")<0 && tech_sprite(_key,"n")<0)return undefined;
     if(array_length(global.tech_fx)>=64)array_delete(global.tech_fx,0,1);
-    var f={key:_key,x:_x,y:_y,el:_el,side:_side<0 ? style_side() : (_side ? 1 : 0),row:_row,age:0,dur:max(.05,_dur),from:clamp(_from,0,7),k:_k,alpha:_alpha,turn:_turn};
+    var f={key:_key,x:_x,y:_y,el:_el,side:_side<0 ? style_side() : (_side ? 1 : 0),row:_row,age:-max(0,_delay),dur:max(.05,_dur),from:clamp(_from,0,7),k:_k,alpha:_alpha,turn:_turn};
     array_push(global.tech_fx,f);
-    if(_row>=2 && f.side==0 && _key!="haki" && _el<100)tech_fx_add("haki",_x,_y-(tech_anchor(_key)-.5)*256*TECH_SCALE*_k,100+_el,0,_dur,_from,max(1,round(_k*tech_width(_key,2)/tech_width("haki",0))),_alpha,0,0);
+    if(_haki && _row>=2 && f.side==0 && _key!="haki" && _el<100)tech_fx_add("haki",_x,_y-(tech_anchor(_key)-.5)*256*TECH_SCALE*_k,100+_el,0,_dur,_from,max(1,round(_k*tech_width(_key,2)/tech_width("haki",0))),_alpha,0,0,_delay);
     return f;
 }
 function tech_fx_step(_dt) {
@@ -62,11 +72,12 @@ function tech_frame(_spr,_row,_col) {return (sprite_get_number(_spr)>8 ? clamp(_
 function tech_fx_draw(_layer,_side=0) {
     var n=array_length(global.tech_fx);if(n==0)return;
     for(var i=0;i<n;i++) {
-        var f=global.tech_fx[i];if(f.side!=_side)continue;
+        var f=global.tech_fx[i];if(f.side!=_side || f.age<0)continue;
         var spr=tech_sprite(f.key,_layer);if(spr<0)continue;
         var col=f.from+floor(f.age/f.dur*8),s=TECH_SCALE*f.k;
         var on=style_ramp_begin(f.el,f.side,true);
-        draw_sprite_ext(spr,tech_frame(spr,f.row,col),round(f.x),round(f.y),s,s,f.turn,c_white,f.alpha);
+        // a form turned to the left is mirrored vertically, so its upper edge stays up (as in tech_loop_draw)
+        draw_sprite_ext(spr,tech_frame(spr,f.row,col),round(f.x),round(f.y),s,(f.turn>90 && f.turn<270) ? -s : s,f.turn,c_white,f.alpha);
         style_ramp_end(on);
     }
 }
@@ -122,10 +133,102 @@ function tech_form_dir(_s,_fallback=0) {
 /// Draws a figure; false when its sheet is missing (the caller keeps its old drawing). _t: seconds in the state (loops
 /// stehen, laufen at 10 images a second; tod stops on its last image); _col >= 0 forces a column (the strike pose).
 /// _k: size (1 = as drawn; the sheets share one scale, standing height 72 px).
-function tech_form_draw(_name,_state,_x,_y,_dir,_t,_alpha=1,_k=1,_col=-1) {
+/// _el >= 0 colours a gray figure through the ramp of that element (own side, with the dark foot of the technique sheets,
+/// so its dark gray stays outline and shadow): the Eisgeist of the second delivery is drawn in gray steps like them.
+function tech_form_draw(_name,_state,_x,_y,_dir,_t,_alpha=1,_k=1,_col=-1,_el=-1) {
     var spr=tech_form_sprite(_name,_state);if(spr<0)return false;
     var cols=max(1,sprite_get_number(spr) div 8),row=((round((270-_dir)/45) mod 8)+8) mod 8;
     var c=_col>=0 ? min(_col,cols-1) : (_state=="tod" ? min(cols-1,floor(_t*6)) : floor(_t*(_state=="laufen" ? 10 : 5)) mod cols);
+    var on=_el>=0 ? style_ramp_begin(_el,0,true) : false;
     draw_sprite_ext(spr,row*cols+c,round(_x),round(_y),_k,_k,0,c_white,_alpha);
+    style_ramp_end(on);
     return true;
+}
+/// Ring band (Techniken & Farben 2.6, second delivery): the band piece of Codex is tileable along x and starts at its
+/// left foot. Upright slices of it stand on the circle of radius _r round (_cx, _cy), each takes the band at its arc
+/// length (flowing by _flow art pixels a second), so one long motif runs round the ring instead of a row of equal caps.
+/// The band is a side view: where the ring runs toward the viewer (left and right) it fades out, the ground of the hazard
+/// shows the ring there (stacked slices read as cut cards, recordings 04.12.2026). Far to near; the far half is a little
+/// darker (depth, Visuelles Leitbild 8.4). _a0.._a1: the part of the ring (degrees, lengthdir). One frame of the loop for
+/// the whole ring, so the band stays continuous.
+function tech_band_ring(_key,_cx,_cy,_r,_el,_row,_t,_alpha,_side,_a0=0,_a1=360,_flow=24) {
+    if(_r<12 || _alpha<=0)return;
+    var L=[tech_sprite(_key,"f"),tech_sprite(_key,"k"),tech_sprite(_key,"n")],spr=L[1]>=0 ? L[1] : L[0];if(spr<0)return;
+    var oy=sprite_get_yoffset(spr),cw=sprite_get_width(spr),ch=sprite_get_height(spr),fr=tech_frame(spr,_row,floor(max(0,_t)*10) mod 8);
+    // slices: 16 px where the ring runs across the screen (they touch, the band stays seamless), 4 px on the slopes (a
+    // fine stair along the circle); they fade between 80 % and 60 % of a horizontal run and stop below it
+    var v=combat_view_rect(),u0=_t*_flow,P=[],a=_a0,arc=0,rad=180/(pi*_r),guard=0;
+    while(a<_a1 && guard<4000) {
+        guard++;
+        var px=_cx+lengthdir_x(_r,a),py=_cy+lengthdir_y(_r,a),sx=abs(lengthdir_y(1,a)),W=sx>.92 ? 16 : 4,fa=clamp((sx-.6)/.2,0,1);
+        // outside the view or at a side: jump ahead (an arc cannot come closer faster than its length)
+        var dx=max(v.left-32-px,px-v.right-32,0),dy=max(v.top-py,py-v.bottom-oy,0),d=max(dx,dy);
+        if(d>32){a+=d*rad;arc+=d;continue;}
+        if(fa<=0){a+=8*rad;arc+=8;continue;}
+        array_push(P,[py,round(px-W*.5),((arc+u0) mod cw+cw) mod cw,W,fa]);
+        var st=W/sx;a+=st*rad;arc+=st;
+    }
+    var n=array_length(P);if(n==0)return;
+    array_sort(P,function(_p,_q){return _p[0]-_q[0];});
+    var on=style_ramp_begin(_el,_side,true),far=make_color_rgb(178,178,178);
+    for(var l=0;l<3;l++){var s=L[l];if(s<0)continue;
+        for(var i=0;i<n;i++){var p=P[i],W=p[3],c=p[0]<_cy ? far : c_white,y0=round(p[0])-oy,w1=min(W,cw-p[2]),al=_alpha*p[4];
+            draw_sprite_part_ext(s,fr,p[2],0,w1,ch,p[1],y0,1,1,c,al);
+            if(w1<W)draw_sprite_part_ext(s,fr,0,0,W-w1,ch,p[1]+w1,y0,1,1,c,al);}}
+    style_ramp_end(on);
+}
+/// Crests that break out of the ground on a circle (Bodenwelle, second delivery): one-shot pieces of _key stand on the
+/// circle of radius _r, about one per piece width, far before near and the far ones darker. Drawn every frame from the
+/// age of the wave: _age seconds since the crest started, _dur for the eight columns, _from the first column (2 = it
+/// starts on the contact column, the damage frame). Nothing outside 0.._dur.
+function tech_crest_ring(_key,_cx,_cy,_r,_el,_row,_age,_dur,_alpha,_side,_from=0,_k=1) {
+    if(_age<0 || _alpha<=0)return;
+    var col=_from+floor(_age/_dur*8);if(col>7)return;
+    var w=tech_width(_key,_row)*_k,n=_r<8 ? 1 : clamp(round(2*pi*_r/(w*.8)),3,12),P=[]; // pieces about 0.8 of their width apart
+    for(var i=0;i<n;i++){var a=i*360/n+90+180/n;array_push(P,[_cy+lengthdir_y(_r,a),_cx+lengthdir_x(_r,a)]);}
+    array_sort(P,function(_p,_q){return _p[0]-_q[0];});
+    var on=style_ramp_begin(_el,_side,true),far=make_color_rgb(170,170,170),s=TECH_SCALE*_k;
+    for(var i=0;i<n;i++){var p=P[i],c=(n>1 && p[0]<_cy-2) ? far : c_white;
+        for(var l=0;l<3;l++){var spr=tech_sprite(_key,["f","k","n"][l]);if(spr>=0)draw_sprite_ext(spr,tech_frame(spr,_row,col),round(p[1]),round(p[0]),s,s,0,c,_alpha);}}
+    style_ramp_end(on);
+}
+/// The same crests as one-shot forms (tech_fx) for a moment that no lasting effect draws (a reaction): at most eight
+/// pieces round the circle, far before near, from the build-up column, no Haki of their own.
+function tech_crest_burst(_key,_cx,_cy,_r,_el,_row,_dur=.55,_side=0,_delay=0) {
+    var w=tech_width(_key,_row),n=clamp(round(2*pi*_r/(w*.62)),3,8),P=[];
+    for(var i=0;i<n;i++){var a=i*360/n+90+180/n;array_push(P,[_cy+lengthdir_y(_r,a),_cx+lengthdir_x(_r,a)]);}
+    array_sort(P,function(_p,_q){return _p[0]-_q[0];});
+    for(var i=0;i<n;i++)tech_fx_add(_key,P[i][1],P[i][0],_el,_row,_dur,1,1,1,0,_side,_delay,false);
+}
+/// Crests along a line from (_x0, _y0) to (_x1, _y1) (Bodenwelle as a crack): pieces about 0.6 of their width apart,
+/// each starting when the crack reaches it (_speed px a second); upright, drawn far before near.
+function tech_crest_line(_key,_x0,_y0,_x1,_y1,_el,_row,_age,_dur,_alpha,_side,_speed=900,_k=1) {
+    if(_age<0 || _alpha<=0)return;
+    var len=point_distance(_x0,_y0,_x1,_y1),w=tech_width(_key,_row)*_k,dx=abs(_x1-_x0)/max(1,len);
+    // along a steep line the pieces overlap more (they stand behind each other), along a flat one they touch
+    var n=max(1,round(len/(w*lerp(.3,.6,dx)))+1),P=[];
+    for(var i=0;i<n;i++){var u=n==1 ? .5 : i/(n-1);array_push(P,[lerp(_y0,_y1,u),lerp(_x0,_x1,u),u*len/_speed]);}
+    array_sort(P,function(_p,_q){return _p[0]-_q[0];});
+    var on=style_ramp_begin(_el,_side,true),s=TECH_SCALE*_k;
+    for(var i=0;i<n;i++){var p=P[i],col=floor((_age-p[2])/_dur*8);if(col<0 || col>7)continue;
+        for(var l=0;l<3;l++){var spr=tech_sprite(_key,["f","k","n"][l]);if(spr>=0)draw_sprite_ext(spr,tech_frame(spr,_row,col),round(p[1]),round(p[0]),s,s,0,c_white,_alpha);}}
+    style_ramp_end(on);
+}
+/// Travelling front (Wandernde Front, second delivery): Codex drew three views, to the side (right; mirrored for left),
+/// away (up) and toward the viewer (down); the height always points up the screen, nothing is turned. The front stands
+/// at (_x, _y) moving along _dir and is _width wide across it: the side view stands three times across a front that runs
+/// up the screen (far before near), the other views once. _t: seconds since it started, _run: seconds it travels. The
+/// columns: 1-2 rise, 3-4 swing between contact and follow-through while it travels, 5-8 when it ends.
+function tech_front_draw(_x,_y,_dir,_width,_el,_row,_t,_run,_alpha,_side,_k=1,_col=c_white) {
+    if(_t<0 || _alpha<=0)return;
+    var c=dcos(_dir),side=abs(c)>=.6,key=side ? "front_seite" : (dsin(_dir)>0 ? "front_oben" : "front_unten");
+    var col=_t<.16 ? floor(_t/.08) : (_t<_run ? 2 : 4+floor((_t-_run)/.08)),run=_t>=.16 && _t<_run;if(col>7)return;
+    var xs=(side && c<0) ? -1 : 1,s=TECH_SCALE*_k,n=side ? 3 : 1,P=[];
+    for(var i=0;i<n;i++){var off=n==1 ? 0 : (i-1)*_width/3;array_push(P,[_y+lengthdir_y(off,_dir+90),_x+lengthdir_x(off,_dir+90)]);}
+    array_sort(P,function(_p,_q){return _p[0]-_q[0];}); // the far (upper) one first
+    var on=style_ramp_begin(_el,_side,true);
+    // while it travels the copies swing between contact and follow-through out of step, so they are not one stamp
+    for(var i=0;i<n;i++){var ci=run ? 2+((floor((_t-.16)*8)+i) mod 2) : col;
+        for(var l=0;l<3;l++){var spr=tech_sprite(key,["f","k","n"][l]);if(spr>=0)draw_sprite_ext(spr,tech_frame(spr,_row,ci),round(P[i][1]),round(P[i][0]),s*xs,s,0,_col,_alpha);}}
+    style_ramp_end(on);
 }

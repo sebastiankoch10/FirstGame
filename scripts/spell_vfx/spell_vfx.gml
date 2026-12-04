@@ -397,6 +397,9 @@ function vfx_area_effect_draw(_e) {
 function vfx_ice_wave_draw(_e,_f) {
     var T=_e.total/60,age=_f*T,run=.35,q=clamp(age/run,0,1),rr=lerp(14,_e.radius,1-power(1-q,2)),band=max(18,_e.radius*.28);
     var R=style_ramp(2,0),pal=[merge_color(R[3],c_black,.35),R[3],R[2],R[1],R[0],merge_color(R[1],R[2],.5)];
+    // K46 second delivery: the ground crest of Codex in ice, an inner ring on the hit and an outer one a moment later
+    if(tech_sprite("welle_eis","k")>=0){var row=tech_row(spell_level(SPELL.FROST_NOVA));
+        tech_crest_ring("welle_eis",_e.x,_e.y+10,_e.radius*.55,2,row,age,.5,1,0,2);tech_crest_ring("welle_eis",_e.x,_e.y+10,_e.radius*.9,2,row,age-.1,.55,1,0,1);return;} // inner ring clear of the hero
     hz_boss_rect(); // fresh masks of the boss and the player (also when no hazard is drawn this frame)
     hzd_earth_wave({x:_e.x,y:_e.y+10,radius:rr,shape:"ring",inner:max(0,rr-band)},age,run+.1,round(_e.x*.37+_e.y*.71),pal,.6);
     draw_set_alpha(1);draw_set_color(c_white);

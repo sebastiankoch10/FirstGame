@@ -314,6 +314,12 @@ function ab3_field_draw(_f,_k) {
             draw_set_alpha(_k);draw_set_color(ir[0]);draw_triangle(_f.x+lengthdir_x(8,a),_f.y-6+lengthdir_y(8,a),_f.x+lengthdir_x(3,a+90),_f.y-6+lengthdir_y(3,a+90),_f.x+lengthdir_x(3,a-90),_f.y-6+lengthdir_y(3,a-90),false);
             return true;}
         case "quake": { // the crack with rocks rising out of it (spikes stand while the trench lasts)
+            // K46 second delivery: crests of earth break out along the line as the crack runs (and again with the aftershock);
+            // the trench keeps its standing rocks after them
+            // full opacity like every one-shot technique (the rank picks the row; the field's rank alpha made them read as dust)
+            if(tech_sprite("welle_erde","k")>=0){var qr=tech_row(_f.level);tech_crest_line("welle_erde",_f.x,_f.y,_f.ex,_f.ey,5,qr,_f.age,.5,1,0);
+                if(_f.after)tech_crest_line("welle_erde",_f.x,_f.y,_f.ex,_f.ey,5,0,_f.age-.62,.45,.85,0);
+                if(!_f.trench || _f.age<.5)return true;}
             var len=point_distance(_f.x,_f.y,_f.ex,_f.ey),a=point_direction(_f.x,_f.y,_f.ex,_f.ey),n=max(3,round(len/16)),pal=hzd_palette("earth");
             for(var i=0;i<=n;i++){var u=i/n,px=lerp(_f.x,_f.ex,u),py=lerp(_f.y,_f.ey,u),up=clamp((_f.age-u*.12)/.12,0,1)*(_f.trench ? 1 : clamp((_f.duration-_f.age)/.4,0,1)),h=round((_f.trench ? 16 : 10)*up*(.7+.3*sin(i*2.3)));
                 draw_set_alpha(.5*_k);draw_set_color(make_color_rgb(30,22,14));draw_line_width(px-lengthdir_x(6,a),py-lengthdir_y(6,a),px+lengthdir_x(6,a),py+lengthdir_y(6,a),3);
@@ -492,7 +498,8 @@ function ab3_pv_step(_pl,_dt) {
     if(low && !S.low) {
         if(spell_var(AB3_DESPAIR,"adrenaline") && S.adren_t<=0){S.adren_t=30;_pl.guard_time=max(variable_instance_exists(_pl,"guard_time") ? _pl.guard_time : 0,1.5);}
         if(spell_var(AB3_DESPAIR,"air") && S.air_t<=0){S.air_t=60;var b=_pl.hp;_pl.hp=min(_pl.max_hp,_pl.hp+_pl.max_hp*.15);run_stats_heal(AB3_DESPAIR,_pl.hp-b);fx_heal_motes(_pl,_pl.hp-b);}
-        if(spell_var(AB3_DESPAIR,"spark")){spell_v2_area(_pl.x,_pl.y-10,140,round(20+8*spell_level(AB3_DESPAIR)+_pl.player_power*2),AB3_DESPAIR,spell_level(AB3_DESPAIR));spell_fx_burst(_pl.x,_pl.y-10,140,1,.45,2);S.flee_until=global.round_seconds+2;}
+        if(spell_var(AB3_DESPAIR,"spark")){spell_v2_area(_pl.x,_pl.y-10,140,round(20+8*spell_level(AB3_DESPAIR)+_pl.player_power*2),AB3_DESPAIR,spell_level(AB3_DESPAIR));spell_fx_burst(_pl.x,_pl.y-10,140,1,.45,2);S.flee_until=global.round_seconds+2;
+            var nr=tech_row(spell_level(AB3_DESPAIR));tech_fx_add("ring_nova",_pl.x,_pl.y,1,nr,.6,2,tech_fit("ring_nova",nr,140),1,0,0);} // the blast runs out as the nova ring (K46)
         run_stats_cast(AB3_DESPAIR);
     }
     S.low=low;

@@ -441,6 +441,16 @@ function elite_traits_draw(_e) {
     draw_set_color(make_color_rgb(255,214,120));draw_text(round(_e.x),round(top),label);
     draw_set_font(-1);draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(c_white);draw_set_alpha(1);
 }
+/// Body aura of an elite (Koerperaura of the technique book, second delivery): a quiet loop close to the body, the far
+/// layer behind the figure (_back), core and near layer in front of it; the low form for the snake, the upright one for
+/// the rest. Colour of its first trait on the enemy side (frost ice, shield steel, fast lightning, caller arcane, guard
+/// earth), Stufe 6 with two traits. No Haki and no flash (Codex README); phases offset per elite.
+function elite_aura_draw(_e,_back) {
+    if(tech_sprite("aura_aufrecht","f")<0 && tech_sprite("aura_aufrecht","k")<0)return;
+    var tr=variable_instance_exists(_e,"elite_traits") && is_array(_e.elite_traits) ? _e.elite_traits : [],t0=array_length(tr)>0 ? tr[0] : "";
+    var el=t0=="frost" ? 2 : (t0=="shield" ? 0 : (t0=="fast" ? 3 : (t0=="caller" ? 4 : 5))),low=variable_instance_exists(_e,"forest_role") && _e.forest_role=="snake";
+    tech_loop_draw(low ? "aura_niedrig" : "aura_aufrecht",_e.x,_e.y,el,array_length(tr)>=2 ? 1 : 0,current_time/1000+(real(_e.id) mod 13)*.29,.85,1,1,0,0,7,_back ? ["f"] : ["k","n"]);
+}
 /// Returns true while the elite performs its leap (normal movement is suspended).
 function elite_step(_e,_dt) {
     var c=elite_config(),own=elite_owner();if(!instance_exists(own) || !instance_exists(ObjectPlayer))return false;

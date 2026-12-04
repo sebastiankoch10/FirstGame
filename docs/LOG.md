@@ -4,6 +4,12 @@ updated: 2026-12-04
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-04 · Claude · K46 zweite Codex-Lieferung im Spiel
+- Import: 11 Bögen und Figur Eisgeist (`tests/tools/vfx/import_techniques.py`, 116 Sprites). Neue Hilfen in `scripts/technique_fx`: `tech_band_ring`, `tech_crest_ring|line|burst`, `tech_front_draw`, Ramp für graue Figuren; `tech_anchor` als Tabelle, `tech_fx_add` mit Verzögerung.
+- Einbau: Ringband (Feuerringe, Feuer-Eis-Ring, Giftring der Sumpfbrut; `hz_band_ring` in `hazard_looks`, `boss_choreo`), Nova-Ring (Zwillinge, Erdung, Notwehr), Bodenwelle (Frostnova `spell_vfx`/`cast_spell`, Gletscher `reactions`, Bebenschritt `abilities_v3`), Front (Sumpfwelle), Schlagbögen (`master_skeleton`, Hirschgeist `spell_variants`), Körperaura (`elite_aura_draw`, `ObjectMonster` Draw), Eisgeist (`combo_charges`).
+- Nicht eingebaut (Widerspruch): Klingenwirbel, Front für den Flügelsturm. Szene `techbook` und `techfoe` erweitert (`tests/scene_harness.gml`). Doku: [[Techniken & Farben]], [[Licht, Wetter & Effekte]], [[Charaktergrafik]], [[Gegner & Spawns]], [[Telegraphs & Gefahrenflächen]], [[Tests & QA]], [[DECISIONS]], [[Bugs & Ideen]], Roadmap K46.
+- QA Stufe 3: alle Suiten PASS (regression 841, feature 1165, boss 199, level 48, classes 151, visual 30, world 100). Vier neue Nutzerwünsche (Begleiter, Totem, Feuerball, Tornado) auf Wunsch zurückgestellt, Befunde in [[Bugs & Ideen]].
+
 ### 2026-12-04 · Codex · K46 zweite Grafiklieferung
 - Neue Quellen: vier Welle/Ring-Familien, kleine Skelett-/Hirschgeistbögen, Klingenwirbel, Eisgeist und Körperaura (`FirstGame_ArtPack/vfx/stil_2026-12/`); Prompts, drei Ebenen, Kontakt/WebP, Grautreppe und Raster. Kein Import oder Spielcode.
 - Offline-Werkzeuge: `prepare_technique_delivery2.py`, gezielte Erweiterungen `prepare_technique_book.py`; Soll/Quellen in [[Techniken & Farben]], Systemnotizen [[Licht, Wetter & Effekte]]/[[Charaktergrafik]], HANDOFF, DECISIONS und [[Bugs & Ideen]]. PASS: Format global37/neu8, docs, technische Sicht-/Werkzeugprüfung; Laufzeit NOT RUN.

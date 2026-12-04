@@ -226,9 +226,10 @@ function combo_field_draw(_f,_k) {
             var bob=round(sin(_f.age*8)*2),up=(_f.style=="falcon" || _f.style=="eagle" || _f.style=="phoenix") ? 40 : 0,fc=variable_struct_exists(_f,"face") ? _f.face : 1;
             draw_set_alpha(.35*_k);draw_set_color(c_black);draw_ellipse(_f.x-10,_f.y+up-2,_f.x+10,_f.y+up+3,false);draw_set_alpha(_k);
             // figures of the technique book (K46, Codex formen): the ice golem, frost wolf, phoenix, storm eagle and falcon
-            var fname=_f.style=="golem" ? "eisgolem" : (_f.style=="wolf" ? "frostwolf" : (_f.style=="phoenix" ? "phoenix" : (_f.style=="eagle" ? "sturmadler" : (_f.style=="falcon" ? "falke" : ""))));
+            // the knight of Seelenfrost is the Eisgeist (second delivery, gray, drawn through the ice ramp at its full size)
+            var fname=_f.style=="golem" ? "eisgolem" : (_f.style=="wolf" ? "frostwolf" : (_f.style=="phoenix" ? "phoenix" : (_f.style=="eagle" ? "sturmadler" : (_f.style=="falcon" ? "falke" : (_f.style=="knight" ? "eisgeist" : "")))));
             if(fname!=""){var st=variable_struct_exists(_f,"strike") && _f.strike>0,fd=tech_form_dir(_f,fc>0 ? 0 : 180);
-                if(tech_form_draw(fname,st ? "angriff" : (_f.fmove>0 || up>0 ? "laufen" : "stehen"),_f.x,_f.y,fd,_f.age,_k,1,st ? (_f.strike>.12 ? 0 : 1) : -1)){
+                if(tech_form_draw(fname,st ? "angriff" : (_f.fmove>0 || up>0 ? "laufen" : "stehen"),_f.x,_f.y,fd,_f.age,_k,1,st ? (_f.strike>.12 ? 0 : 1) : -1,fname=="eisgeist" ? 2 : -1)){
                     if(_f.style=="phoenix"){draw_set_alpha(.3*_k);draw_set_color(style_ramp(1)[2]);draw_ellipse(_f.x-_f.radius,_f.y+up-_f.radius*.4,_f.x+_f.radius,_f.y+up+_f.radius*.4,false);}
                     draw_set_alpha(1);return true;}}
             switch(_f.style) {

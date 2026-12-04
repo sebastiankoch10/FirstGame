@@ -140,7 +140,7 @@ function bc_hazard_active_draw(_h,_age,_col) {
         // The hitbox stays 2600 px; the flame art is only stretched up to the visible screen edge (same look as the original beam).
         vfx_beam_stream(g,1,_age,_h.active,7);return true; // coherent fire stream over the 2600 px hit line (drawn to the view edge)
     }
-    if(variable_struct_exists(_h,"closing")){hz_act_auto(g,hz_element_of(_h.kind),_age,_h.active,3);return true;}
+    if(variable_struct_exists(_h,"closing")){hz_act_auto(g,hz_element_of(_h.kind),_age,_h.active,3);if(_h.kind=="swamp_closing")hz_band_ring(g,6,0,_age,_h.active);return true;} // the brood's poison wall: ring band (K46)
     return false;
 }
 /// Activation sparks for cells (purely visual).

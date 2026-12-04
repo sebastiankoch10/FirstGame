@@ -20,8 +20,10 @@ function master_skeleton_step(_dt) {
         // the stroke as its own picture (effect board of Codex): slash, dart or ground quake in front of the figure
         if(skeleton_strike && !struck_before && !special && instance_exists(ObjectPlayer)) {
             var sa=point_direction(x,y,ObjectPlayer.x,ObjectPlayer.y);
-            if(skeleton_role=="guard")forest_fx_add("quake",x+lengthdir_x(30,sa),y+lengthdir_y(22,sa)-4,.34);
-            else forest_fx_add(skeleton_role=="scout" ? "dart" : "slash",x+lengthdir_x(26,sa),y-20+lengthdir_y(20,sa),.24,sa);
+            // warrior and guard: the small slash of the technique book in steel (K46, second delivery), the guard a size
+            // larger and still with its blow into the ground; the scout keeps its dart
+            if(skeleton_role=="guard"){forest_fx_add("quake",x+lengthdir_x(30,sa),y+lengthdir_y(22,sa)-4,.34);tech_fx_add("schlag_skelett",x+lengthdir_x(28,sa),y-26+lengthdir_y(20,sa),0,1,.3,2,1,1,sa,1);}
+            else if(skeleton_role=="scout" || is_undefined(tech_fx_add("schlag_skelett",x+lengthdir_x(26,sa),y-20+lengthdir_y(20,sa),0,0,.28,2,1,1,sa,1)))forest_fx_add(skeleton_role=="scout" ? "dart" : "slash",x+lengthdir_x(26,sa),y-20+lengthdir_y(20,sa),.24,sa);
         }
         if(skeleton_attack_time>=.72){skeleton_attacking=false;skeleton_strike=false;}
     }
