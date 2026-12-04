@@ -53,12 +53,13 @@ function fox_step() {
         }
     }
     if(fox_role=="") {
-        // follow: beside her and a little behind, on the side away from where she looks
-        var side=facing_direction+(lengthdir_x(1,facing_direction)>=0 ? -120 : 120);
-        var ax=x+lengthdir_x(FOX_SIDE,side),ay=y+4+lengthdir_y(FOX_SIDE*.55,side);
+        // a spot of its own 36-64 px from her that changes while she stands (user 04.12.2026: more distance, it walks
+        // about by itself; companion_spot in scripts/spell_variants)
+        if(!variable_instance_exists(id,"fox_spot"))fox_spot={};
+        var fs=companion_spot(fox_spot,x,y+4,dt,11,36,64),ax=fs[0],ay=fs[1];
         var d=point_distance(fox_x,fox_y,ax,ay),moving=false;
         if(d>3) {
-            var sp=min(460,max(80,d*7))*dt,m=min(d,sp);
+            var sp=min(460,max(70,d*4))*dt,m=min(d,sp);
             var dir=point_direction(fox_x,fox_y,ax,ay);fox_x+=lengthdir_x(m,dir);fox_y+=lengthdir_y(m,dir);
             moving=d>10;if(moving)fox_face=dir;
         }

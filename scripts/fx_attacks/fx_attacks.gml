@@ -70,14 +70,14 @@ function fx_attacks_step(_dt) {
         var q=beams[i],len=fx_beam_visible_len(q.x,q.y,q.angle,q.len),fade=clamp((q.active-q.age)/.25,0,1);
         fxp_flame_line(q.x,q.y,q.angle,len,q.width*.8,fade,FXP_TOP);
         // ignition: shock ring at the mouth, short warm scene shift, a burst of sparks
-        if(q.age<_dt*1.5){fx_shock(q.x,q.y,90,3,.3);fx_scene_tint(style_ramp(1,1)[1],.1,.4);fx_aberration(1.5,.16);fxp_impact(q.x,q.y,1,.6);}
+        if(q.age<_dt*1.5){fx_shock(q.x,q.y,90,3,.3);fx_scene_tint(style_ramp(1,1)[1],.1,.4);fx_aberration(1.5,.16);fxp_impact(q.x,q.y,1,.6,1);}
         // smoke lifting off the burnt path, lit by the fire (world light)
         if(vfx_random(1)<.5*fxp_rate()){var d=vfx_random(len),o=vfx_random_range(-.35,.35)*q.width;
             fxp_add(q.x+lengthdir_x(d,q.angle)+lengthdir_x(o,q.angle+90),q.y+lengthdir_y(d,q.angle)+lengthdir_y(o,q.angle+90),vfx_random_range(-10,10),-vfx_random_range(20,45),vfx_random_range(.7,1.2),8,vfx_choose(3,4,5),FXP_PUFF,FXP_LIT,-6,.8,0,.85);}
         // scorch marks along the path (dark, never glowing: lingering danger has its own look)
         if(vfx_random(1)<.12){var d=vfx_random(len);fxp_decal(q.x+lengthdir_x(d,q.angle),q.y+lengthdir_y(d,q.angle),q.width*.35,1,2.5);}
         // the end of a beam that lands inside the view splashes on the ground
-        if(len>=q.len-1 && vfx_random(1)<.5)fxp_impact(q.x+lengthdir_x(len,q.angle),q.y+lengthdir_y(len,q.angle),1,.25);
+        if(len>=q.len-1 && vfx_random(1)<.5)fxp_impact(q.x+lengthdir_x(len,q.angle),q.y+lengthdir_y(len,q.angle),1,.25,1);
     }
 }
 /// World-layer drawing (Draw End, before fx_post_world): glow sources and heat for charges and beams.

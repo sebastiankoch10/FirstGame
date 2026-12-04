@@ -55,14 +55,14 @@ function master_sword_step() {
             var wel=spell_legacy() ? -1 : weapon_element(),wc=spell_legacy() ? make_color_rgb(255,214,140) : weapon_fx_color(wel,1);
             if(sh.wave>0){var wf=class_fx_add("sword_wave",x,y-10,hit.damage*sh.wave_mult,sh.wave*spell_area,.42);if(is_struct(wf)){wf.el=wel;wf.board=board;}} // under a board only its damage (03.12.2026)
             auto_hit_flourish(id,k,hit.direction,hit.hit_radius,hit.hit_half_angle); // own look of every auto hit (01.12.2026)
-            if(sh.light>0)light_pulse(x,y-12,sh.light,wc,sh.light>=250 ? .9 : .8,sh.light>=250 ? .3 : .25);
+            if(sh.light>0)light_own(x,y-12,sh.light,wc,sh.light>=250 ? .9 : .8,sh.light>=250 ? .3 : .25);
             hit.lifetime=ev.life;hit.total_lifetime=ev.life;
             global.sword_combo_metrics.swings++;if(ev.finisher)global.sword_combo_metrics.finishers++;
             fg_sfx("sword_swing");with(hit)event_perform(ev_step,0);
             // Visual only: sparks along the swing arc and speed lines (bounded particle pools); a board shows the hit
             // alone (user 03.12.2026: "man soll nur die neuen sehen")
             if(!board)for(var sp=0;sp<ev.sparks;sp++){var sa=hit.direction-hit.hit_half_angle+2*hit.hit_half_angle*(sp+.5)/ev.sparks,sr=hit.hit_radius*vfx_random_range(.55,.9);spell_particle(x+lengthdir_x(sr,sa),y-12+lengthdir_y(sr,sa),lengthdir_x(90,sa+90*ev.sweep),lengthdir_y(90,sa+90*ev.sweep),vfx_random_range(.12,.22),2,vfx_choose(wc,c_white,spell_legacy() ? make_color_rgb(255,170,90) : weapon_fx_color(wel,0)),1,0);}
-            light_pulse(x+lengthdir_x(70,attack_direction),y-12+lengthdir_y(70,attack_direction),ev.light_r,spell_legacy() ? make_color_rgb(255,190,83) : wc,ev.light_a,.16);
+            light_own(x+lengthdir_x(70,attack_direction),y-12+lengthdir_y(70,attack_direction),ev.light_r,spell_legacy() ? make_color_rgb(255,190,83) : wc,ev.light_a,.16);
             if(!board)fx_sword_swing(x,y-12,hit.direction,hit.hit_half_angle,hit.hit_radius,ev.sweep,ev.finisher); // graphics overhaul: speed lines
         }
     }

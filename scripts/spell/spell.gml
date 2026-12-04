@@ -27,8 +27,8 @@ enum SPELL {
     // Passive since 28.11. (scripts/passives_v3): healing, shields, control, companions
     RENEWAL=301,BURST_SHIELD=302,LIFE_SHIELD=303,FROST_AURA=304,STAG=305,FAIRY=306
 }
-#macro ACTIVE_SLOTS 4 // 3 until 02.12.2026 (user: four active, four passive)
-#macro PASSIVE_SLOTS 4
+#macro ACTIVE_SLOTS 3 // 3 until 02.12.2026, 4 until 04.12.2026 (user: "nur 3 Zauber und 3 Passive", the hero was far too strong)
+#macro PASSIVE_SLOTS 3
 /// Pool and slots since 28.11.2026 (user decisions): six active abilities (three slots, cast by key) and six passive
 /// abilities (three slots) are offered. The other 12 active and 18 stat passives stay in code and catalog, switched off.
 /// Legacy mode keeps the former 18 + 18 with six slots each alive for the old automated suites and simulations.

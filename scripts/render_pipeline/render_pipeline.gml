@@ -9,8 +9,8 @@ function render_init() {
     if(variable_global_exists("render_ready") && global.render_ready)return;
     global.render_ready=true;global.render_pre=-1;global.render_info={scale:1,mode:"",x:0,y:0,w:VIEW_W,h:VIEW_H};
     application_surface_draw_enable(false);
-    ini_open("firstgame_settings.ini");var full=ini_read_real("Grafik","vollbild",0)>=1;ini_close();
-    if(full)window_set_fullscreen(true);else render_window_default();
+    ini_open("firstgame_settings.ini");var mode=ini_read_real("Grafik","vollbild",0);ini_close();
+    if(mode>=1){window_enable_borderless_fullscreen(mode>=2);window_set_fullscreen(true);}else render_window_default();
     render_room_start();
 }
 /// Windowed size: the largest whole multiple of the world view that fits the desktop; on 1080p desktops 1280x720
@@ -23,11 +23,21 @@ function render_window_default() {
     if(n==1 && dw>=1280 && dh>=800){w=GUI_W;h=GUI_H;}
     if(window_get_width()!=w || window_get_height()!=h){window_set_size(w,h);call_later(2,time_source_units_frames,function(){window_center();});}
 }
-function render_set_fullscreen(_on) {
-    window_set_fullscreen(_on);
-    ini_open("firstgame_settings.ini");ini_write_real("Grafik","vollbild",_on ? 1 : 0);ini_close();
-    if(!_on)call_later(2,time_source_units_frames,function(){render_window_default();});
+/// Display mode (user 04.12.2026: "Vollbild im Fenstermodus" in the options): 0 window, 1 fullscreen, 2 fullscreen window
+/// (borderless, the desktop keeps its resolution and other windows come up at once). Saved as Grafik/vollbild (0, 1, 2).
+/// The borderless switch only acts on the next change to fullscreen, so a change while in fullscreen leaves it first.
+function render_display_mode() {return window_get_fullscreen() ? (window_get_borderless_fullscreen() ? 2 : 1) : 0;}
+function render_display_label() {return ["Fenster","Vollbild","Vollbild im Fenstermodus"][render_display_mode()];}
+function render_set_display_mode(_m) {
+    _m=clamp(_m,0,2);
+    ini_open("firstgame_settings.ini");ini_write_real("Grafik","vollbild",_m);ini_close();
+    if(_m==0){window_set_fullscreen(false);call_later(2,time_source_units_frames,function(){render_window_default();});return;}
+    window_enable_borderless_fullscreen(_m==2);
+    if(window_get_fullscreen()){window_set_fullscreen(false);call_later(2,time_source_units_frames,function(){window_set_fullscreen(true);});}
+    else window_set_fullscreen(true);
 }
+/// On/off for the older menus (legacy pause screen): on is the plain fullscreen.
+function render_set_fullscreen(_on) {render_set_display_mode(_on ? 1 : 0);}
 function render_room_start() {
     // One view per room, its port is exactly the application surface (no implicit scaling by GameMaker).
     if(view_enabled){view_xport[0]=0;view_yport[0]=0;view_wport[0]=VIEW_W;view_hport[0]=VIEW_H;}

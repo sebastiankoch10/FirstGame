@@ -171,8 +171,8 @@ function hz_look_impact_fx(_h) {
             repeat(fxp_n(k=="dragon_arc" ? 14 : 6)){var pt=geo_sample(g,vfx_random(1),vfx_random(1));fxp_add(pt.x,pt.y,vfx_random_range(-20,20),-vfx_random_range(40,110),vfx_random_range(.3,.6),1,vfx_choose(1,2),FXP_EMBER,FXP_EMIT,-60,2,0);}
             fx_shock(g.x,g.y,60,2,.25);
         }break;
-        case "dragon_magma":case "dragon_meteor":fxp_impact(g.x,g.y,1,k=="dragon_meteor" ? .6 : .5);break;
-        case "dragon_magma_cell":case "dragon_meteor_cell":{var cells=geo_checker_cells(g),c=g.radius;for(var i=0;i<min(k=="dragon_meteor_cell" ? 14 : 8,array_length(cells));i++){var j=k=="dragon_meteor_cell" ? i : floor(vfx_random(array_length(cells)));fxp_impact(cells[j][0]+c*.5,cells[j][1]+c*.5,1,k=="dragon_meteor_cell" ? .5 : .3);}}break;
+        case "dragon_magma":case "dragon_meteor":fxp_impact(g.x,g.y,1,k=="dragon_meteor" ? .6 : .5,1);break;
+        case "dragon_magma_cell":case "dragon_meteor_cell":{var cells=geo_checker_cells(g),c=g.radius;for(var i=0;i<min(k=="dragon_meteor_cell" ? 14 : 8,array_length(cells));i++){var j=k=="dragon_meteor_cell" ? i : floor(vfx_random(array_length(cells)));fxp_impact(cells[j][0]+c*.5,cells[j][1]+c*.5,1,k=="dragon_meteor_cell" ? .5 : .3,1);}}break;
         case "dragon_slam":{
             var o=_h.ring_origin;fx_shock(o.x,o.y,330,3.5,.45);
             repeat(fxp_n(16)){var a=vfx_random(360);fxp_add(o.x+lengthdir_x(40,a),o.y+lengthdir_y(20,a),lengthdir_x(160,a),lengthdir_y(70,a)-10,vfx_random_range(.5,.9),5,vfx_choose(4,5,6),FXP_PUFF,FXP_LIT,-8,1.8,.2,.8);}

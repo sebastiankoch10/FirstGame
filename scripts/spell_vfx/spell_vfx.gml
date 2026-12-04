@@ -206,11 +206,14 @@ function vfx_pixel_line(_ax,_ay,_bx,_by,_w,_col,_alpha) {
     else if(_w<=1)draw_line(ax,ay,bx,by);else draw_line_width(ax,ay,bx,by,_w);
 }
 /// Soft additive glow (light layer of a composed effect); never darkens the ground.
+/// Own effects (style_side 0) glow at half the alpha since 04.12.2026 (user: "feiner und leiser").
 function vfx_glow_line(_ax,_ay,_bx,_by,_w,_col,_alpha) {
+    if(style_side()==0)_alpha*=.5;
     if(_alpha<=0 || vfx_quality()==0)return;
     gpu_set_blendmode(bm_add);draw_set_color(_col);draw_set_alpha(min(1,_alpha));draw_line_width(_ax,_ay,_bx,_by,_w);gpu_set_blendmode(bm_normal);
 }
 function vfx_glow_disc(_x,_y,_r,_col,_alpha) {
+    if(style_side()==0)_alpha*=.5;
     if(_alpha<=0 || vfx_quality()==0)return;
     gpu_set_blendmode(bm_add);draw_set_color(_col);draw_set_alpha(min(1,_alpha));draw_circle(_x,_y,_r,false);gpu_set_blendmode(bm_normal);
 }
@@ -224,8 +227,8 @@ function vfx_lance_draw(_f,_b,_fa) {
     vfx_glow_line(ax,ay,bx,by,_f.radius*2,pal[1],(.10+.06*_b)*k);
     vfx_pixel_line(ax+nx*edge,ay+ny*edge,bx+nx*edge,by+ny*edge,1,pal[1],.75*k*_fa);
     vfx_pixel_line(ax-nx*edge,ay-ny*edge,bx-nx*edge,by-ny*edge,1,pal[1],.75*k*_fa);
-    vfx_pixel_line(ax,ay,bx,by,_b==0 ? 3 : 4,pal[1],k);
-    vfx_pixel_line(ax,ay,bx,by,_b==0 ? 1 : 2,pal[2],k);
+    vfx_pixel_line(ax,ay,bx,by,_b==0 ? 2 : 3,pal[1],k); // one pixel thinner since 04.12.2026 ("feiner")
+    vfx_pixel_line(ax,ay,bx,by,1,pal[2],k);
     var runes=_b==0 ? 2 : (_b==1 ? 3 : 5);
     for(var r=0;r<runes;r++) {
         var q=frac(_f.age*3.2+r/runes),cx=lerp(ax,bx,q),cy=lerp(ay,by,q),s=_b==2 ? 5 : 4;
@@ -267,23 +270,20 @@ function vfx_glaive_draw(_f,_b,_fa) {
 function vfx_gravity_draw(_f,_b,_fa) {
     var pal=vfx_palette(_f.element),arms=_b==0 ? 4 : (_b==1 ? 5 : 7),parts=_b==2 ? 10 : 8;
     vfx_glow_disc(_f.x,_f.y,_f.radius*.55,pal[0],(.10+.04*_b)*_fa);
-    vfx_pixel_ring(_f.x,_f.y,_f.radius,pal[1],.6*_fa,-_f.age*25,4,2);
+    // no turning ring on own areas (user 04.12.2026)
     for(var arm=0;arm<arms;arm++)for(var p=0;p<parts;p++) {
         var rf=frac(p/parts-_f.age*.7+arm*.13),a=arm*360/arms+_f.age*60+(1-rf)*210,rr=_f.radius*rf;
         vfx_px(_f.x+lengthdir_x(rr,a),_f.y+lengthdir_y(rr,a),rf>.45 ? 2 : 1,rf<.3 ? pal[2] : (rf<.7 ? pal[1] : pal[0]),(.35+.65*(1-rf))*_fa);
     }
     // depth (02.12.2026, everything in 3D): a void funnel turns in the middle of the well, taller with the rank band
-    if(!spell_legacy()){hz_act_budget(0);var tk=_fa*clamp(min(_f.age/.3,(_f.duration-_f.age)/.4),0,1);if(tk>0)hzd_tornado(_f.x,_f.y+_f.radius*.12,clamp(_f.radius*.3,22,48),60+30*_b,_f.age,0,tk,round(_f.x*.3+_f.y*.7),(_f.element==4 || _f.element==0) ? hzd_palette("void") : pal,hzd_quality()*.6,false);}
+    if(!spell_legacy()){hz_act_budget(0);var tk=_fa*clamp(min(_f.age/.3,(_f.duration-_f.age)/.4),0,1);if(tk>0)hzd_tornado(_f.x,_f.y+_f.radius*.12,clamp(_f.radius*.3,22,48),60+30*_b,_f.age,0,tk,round(_f.x*.3+_f.y*.7),pal,hzd_quality()*.6,false);} // funnel and foot in one colour, the own side (user 04.12.2026)
     spell_fx_core_draw(_f.x,_f.y,_b==2 ? 45 : 36,_f.element,(_f.age mod .6)/.6,.8);
 }
 /// Thunder Seal / Solar Verdict: rune circle on the ground while charging, energy falling into the centre, then a
 /// stepped pixel pillar at the hit time (zigzag for lightning, straight with side rays for holy light).
 function vfx_pillar_draw(_f,_b,_fa) {
     var pal=vfx_palette(_f.element),th=_f.kind=="seal" ? .9 : .72,p=clamp(_f.age/th,0,1),rot=_f.age*(40+_b*25);
-    vfx_pixel_ring(_f.x,_f.y,_f.radius,pal[1],(.45+.4*p)*_fa,rot,_b==0 ? 3 : 4,2);
-    if(_b>=1)vfx_pixel_ring(_f.x,_f.y,_f.radius*.6,pal[2],.5*_fa,-rot*1.4,5,1);
-    var marks=_b==2 ? 8 : 6;
-    for(var m=0;m<marks;m++){var a=m*360/marks+rot*1.5,mx=_f.x+lengthdir_x(_f.radius*.82,a),my=_f.y+lengthdir_y(_f.radius*.82,a);vfx_px(mx-1,my-1,3,pal[2],(.5+.5*p)*_fa);}
+    // no turning ring on own areas (user 04.12.2026)
     if(_f.age<th) {
         // gathering (multi-phase ability, Phase 2B): energy streams into the target point while the column falls
         vfx_charge(_f.x,_f.y,p*(.55+.2*_b)*_fa,_f.element,_f.radius*(.7+.15*_b),round(_f.x));
@@ -335,8 +335,7 @@ function vfx_verdict_column(_f,_b,_fa,_k) {
 function vfx_ember_field_draw(_f,_b,_fa) {
     var pal=vfx_palette(_f.element),tick=floor(_f.age*12);
     vfx_glow_disc(_f.x,_f.y,_f.radius,pal[0],(.10+.04*_b)*_fa);
-    vfx_pixel_ring(_f.x,_f.y,_f.radius,pal[0],.7*_fa,_f.age*12,0,2);
-    for(var i=0;i<(_b==0 ? 10 : (_b==1 ? 16 : 24));i++)if(vfx_hash(i,tick)>.2)vfx_px(_f.x+lengthdir_x(_f.radius,i*29+_f.age*12),_f.y+lengthdir_y(_f.radius,i*29+_f.age*12)-2,1,pal[1],.8*_fa);
+    // no turning ring on own areas (user 04.12.2026)
     var embers=_b==0 ? 10 : (_b==1 ? 18 : 28);
     for(var i=0;i<embers;i++) {
         var a=vfx_hash(i,1)*180+180,rr=sqrt(abs(vfx_hash(i,2)))*_f.radius*.85,ph=frac(_f.age*(.8+.3*abs(vfx_hash(i,4)))+(vfx_hash(i,3)+1)*.5);
@@ -374,8 +373,9 @@ function vfx_area_effect_draw(_e) {
     // fire: no flat disc and no ring line under the explosion any more (user 04.12.2026; rule 8.8, M13), only the embers
     if(st!="fire"){
         vfx_glow_disc(_e.x,_e.y,r*(.35+.65*f),_e.color,.22*k);
+        if(st!="heal"){ // no turning ring on own areas (user 04.12.2026), the boss pulse keeps it
         vfx_pixel_ring(_e.x,_e.y,r*(.35+.65*f),_e.color,.9*k,f*60,0,2);
-        vfx_pixel_ring(_e.x,_e.y,r,merge_color(_e.color,c_black,.35),.55*k,-f*40,4,1);
+        vfx_pixel_ring(_e.x,_e.y,r,merge_color(_e.color,c_black,.35),.55*k,-f*40,4,1);}
     }
     if(st=="nova") {
         // ice shards fly out with the ring and stay upright (crystal language)

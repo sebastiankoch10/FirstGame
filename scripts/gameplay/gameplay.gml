@@ -201,8 +201,8 @@ function player_receive_damage(_pl,_amount,_height="ground") {
     return true;
 }
 function effect_add(_x,_y,_radius,_color,_life,_style="") {
-    if(_style=="icewave")light_pulse(_x,_y,max(80,_radius*1.4),_color,.45,.3); // the frost nova's wave carries its own light tones
-    else if(_style=="fire")light_pulse(_x,_y,max(80,_radius*1.6),_color,.6,min(.35,_life/60)); // compact explosion light (user 04.12.2026)
+    if(_style=="icewave")light_own(_x,_y,max(80,_radius*1.4),_color,.45,.3); // the frost nova's wave carries its own light tones
+    else if(_style=="fire")light_own(_x,_y,max(80,_radius*1.6),_color,.6,min(.35,_life/60)); // compact explosion light (user 04.12.2026)
     else light_pulse(_x,_y,max(90,_radius*2.8),_color,0.95,min(0.45,_life/60));
     if (!variable_global_exists("combat_effects")) global.combat_effects=[];
     if (array_length(global.combat_effects)>=96) array_delete(global.combat_effects,0,1);
@@ -241,6 +241,8 @@ function enemy_pursue() {
     if(hit_stun>0) {chase_vx=0;chase_vy=0;if(slow_time>0)slow_time--;if(shock_time>0)shock_time--;return;}
     if(variable_instance_exists(id,"master_skeleton") && self.master_skeleton && skeleton_attacking){chase_vx=0;chase_vy=0;return;}
     var pace=base_move_speed*combat_config().monster_speed*global.horde_speed_k*(slow_time>0 ? slow_factor : 1)*(shock_time>0 ? 0.8 : 1);
+    // outside the view the horde rushes in (user 04.12.2026: "so richtig in die Mitte zu mir geschoben"); not in the legacy suites
+    if(object_index==ObjectMonster && !spell_legacy()){var cv=global.enemy_cull;if(!(x>cv.left && x<cv.right && y>cv.top && y<cv.bottom))pace*=horde_config().rush;}
     var dx=lengthdir_x(pace,dir), dy=lengthdir_y(pace,dir);
     if (object_index==ObjectMonster) {
         // Separation every second frame in view and every fourth outside it (order 02.12.2026, twice the horde);
@@ -251,14 +253,15 @@ function enemy_pursue() {
             // One shared list, cleared per query (same contents and order as a fresh list, no allocation per enemy and frame).
             if(!variable_global_exists("enemy_neighbors") || !ds_exists(global.enemy_neighbors,ds_type_list))global.enemy_neighbors=ds_list_create();
             var neighbors=global.enemy_neighbors;ds_list_clear(neighbors);
-            collision_circle_list(x,y,30,ObjectMonster,false,true,neighbors,false);
+            var sp=spell_legacy() ? 24 : horde_config().spacing; // 24 until 04.12.2026 (user: a little more room between enemies)
+            collision_circle_list(x,y,sp+6,ObjectMonster,false,true,neighbors,false);
             var nx=0,ny=0;
             for(var i=0;i<ds_list_size(neighbors);i++) {
                 var e=neighbors[| i];
                 var dist=point_distance(x,y,e.x,e.y);
-                if (e.id!=id && dist<24) {
+                if (e.id!=id && dist<sp) {
                     var away=dist>0.01 ? point_direction(e.x,e.y,x,y) : separation_angle;
-                    nx+=lengthdir_x((24-dist)/24,away); ny+=lengthdir_y((24-dist)/24,away);
+                    nx+=lengthdir_x((sp-dist)/sp,away); ny+=lengthdir_y((sp-dist)/sp,away);
                 }
             }
             sep_x=nx;sep_y=ny;

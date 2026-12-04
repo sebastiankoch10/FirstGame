@@ -78,6 +78,28 @@ USED = {
 FIGURES = ["hirschgeist", "lichtfee", "moosgolem", "sturmtotem", "eisgolem", "frostwolf", "phoenix", "sturmadler", "falke", "eisgeist"]
 STATES = ["stehen", "laufen", "angriff", "treffer", "tod"]
 FCELL = 160
+# Figures shown smaller than drawn (user 04.12.2026: the Hirschgeist at two thirds, "nur halb so klein oder 2/3"). The
+# game draws every figure at whole factors, so the smaller size is made here: area average, hard alpha at one half and
+# every pixel snapped to the figure's own colours (no new colours, one pixel size everywhere).
+FIGURE_SCALE = {"hirschgeist": 2 / 3}
+
+
+def shrink(frame, k):
+    h, w = frame.shape[:2]
+    nh, nw = round(h * k), round(w * k)
+    rgb = frame[..., :3].astype(np.float32) * (frame[..., 3:4] / 255.0)
+    small_a = np.array(Image.fromarray(frame[..., 3]).resize((nw, nh), Image.BOX), dtype=np.float32)
+    small_rgb = np.stack([np.array(Image.fromarray(rgb[..., c].astype(np.float32), mode="F").resize((nw, nh), Image.BOX)) for c in range(3)], -1)
+    out = np.zeros((nh, nw, 4), np.uint8)
+    on = small_a >= 128
+    if not on.any():
+        return out
+    col = small_rgb[on] / (small_a[on, None] / 255.0)
+    pal = np.unique(frame[frame[..., 3] > 0][:, :3], axis=0).astype(np.float32)
+    idx = ((col[:, None, :] - pal[None, :, :]) ** 2).sum(-1).argmin(1)
+    out[on, :3] = pal[idx].astype(np.uint8)
+    out[on, 3] = 255
+    return out
 
 
 def figure_plan(findings):
@@ -97,7 +119,10 @@ def figure_plan(findings):
             a[a[..., 3] == 0] = 0
             cols = w // FCELL
             fr = [a[r * FCELL:(r + 1) * FCELL, c * FCELL:(c + 1) * FCELL].copy() for r in range(8) for c in range(cols)]
-            plan.append(("spr_form_%s_%s" % (name, state), fr, foot))
+            k = FIGURE_SCALE.get(name, 1)
+            if k != 1:
+                fr = [shrink(f, k) for f in fr]
+            plan.append(("spr_form_%s_%s" % (name, state), fr, (round(foot[0] * k), round(foot[1] * k))))
     return plan
 
 

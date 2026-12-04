@@ -28,6 +28,11 @@ function light_flash(_x,_y,_radius,_color,_strength=1.4,_duration=.28,_lift=0,_g
     if(light_merge(global.light_flashes,_x,_y,_radius,_color,_strength*k,_duration))return;
     array_push(global.light_flashes,{x:_x,y:_y,radius:_radius,color:_color,strength:_strength*k,life:_duration,total:_duration,lift:_lift*k,glare:_glare*k});
 }
+/// Light of own attacks (user 04.12.2026, "feiner und leiser"): half the strength and four fifths of the radius of
+/// the same call to light_pulse / light_flash, so the hero's effects light the scene less than the dangers of the boss.
+#macro OWN_LIGHT .5
+function light_own(_x,_y,_radius,_color,_strength=1,_duration=.22) {light_pulse(_x,_y,_radius*.8,_color,_strength*OWN_LIGHT,_duration);}
+function light_own_flash(_x,_y,_radius,_color,_strength=1.4,_duration=.28,_lift=0,_glare=.55) {light_flash(_x,_y,_radius*.8,_color,_strength*OWN_LIGHT,_duration,_lift*OWN_LIGHT,_glare*OWN_LIGHT);}
 /// No stacking (style rule set 8.5): a light of the same colour within half its radius of a living one renews that one
 /// (strongest wins, life restarts) instead of adding a second one on top. Returns true when merged.
 function light_merge(_list,_x,_y,_radius,_color,_strength,_duration) {

@@ -139,7 +139,7 @@ function fxp_decals_glow() {
 // ---------------- composed building blocks ----------------
 /// Impact (reference: white core flash, radial speed-line sparks, shock ring, smoke / shards, scorch mark, light).
 /// _power 0..1 (small hit .25, spell hit .5-.8, boss impact 1). Visual only.
-function fxp_impact(_x,_y,_el,_power=.6) {
+function fxp_impact(_x,_y,_el,_power=.6,_side=0) {
     var p=clamp(_power,0,1.5),pal=vfx_palette(_el);
     fxp_add(_x,_y,0,0,.09+.05*p,_el,round(5+9*p),FXP_FLASH,FXP_EMIT);
     var n=fxp_n(8+18*p);
@@ -162,7 +162,7 @@ function fxp_impact(_x,_y,_el,_power=.6) {
     if(p>=.45)fx_shock(_x,_y,30+70*p,1.5+2.5*p,.25+.15*p);
     if(_el==1 && p>=.4)fxp_decal(_x,_y+2,8+14*p,1,3+2*p);
     if(_el==2 && p>=.4)fxp_decal(_x,_y+2,8+12*p,2,2.5+2*p);
-    light_pulse(_x,_y,60+110*p,pal[1],.8+.8*p,.16+.1*p);
+    if(_side)light_pulse(_x,_y,60+110*p,pal[1],.8+.8*p,.16+.1*p);else light_own(_x,_y,60+110*p,pal[1],.8+.8*p,.16+.1*p); // own: half (04.12.2026)
 }
 /// Per-frame trail behind a moving projectile (fire: rising embers and smoke; ice: frost glitter; lightning/arcane:
 /// crackling sparks). _speed in px/s.

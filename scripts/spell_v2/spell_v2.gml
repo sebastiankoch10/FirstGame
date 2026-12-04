@@ -96,7 +96,7 @@ function spell_fx_burst(_x,_y,_radius,_element,_duration=.4,_band=2,_tech="",_ro
         if(array_length(global.spell_bursts)>=64)array_delete(global.spell_bursts,0,1);
         array_push(global.spell_bursts,{x:_x,y:_y,radius:_radius,element:_element,age:0,duration:_duration,band:_band});
     }
-    light_pulse(_x,_y,min(280,_radius*1.7),spell_element_color(_element),(_element==3 ? .25 : .5)*vfx_band_alpha(_band),min(.3,_duration)); // lightning: half (user 04.12.2026, "weniger leuchten")
+    light_own(_x,_y,min(280,_radius*1.7),spell_element_color(_element),(_element==3 ? .25 : .5)*vfx_band_alpha(_band),min(.3,_duration)); // lightning: half (user 04.12.2026, "weniger leuchten")
     spell_vfx_burst(_x,_y,_radius,_element,_band);
     fx_spell_burst(_x,_y,_radius,_element,_band); // pixel particles (scripts/fx_spells)
 }
@@ -219,7 +219,7 @@ function spell_v2_step(_dt) {
                 }break;
             case "seal":case "verdict":
                 // K46 Block 2: the column of light of the technique book reaches the ground in the damage frame
-                if(f.kind=="verdict" && f.ticks==0 && !variable_struct_exists(f,"col_on") && f.age>=.72-tech_fx_lead(.8)){f.col_on=true;tech_fx_add("lichtsaeule",f.x,f.y-160,f.element,0,.8,0,2);}
+                if(f.kind=="verdict" && f.ticks==0 && !variable_struct_exists(f,"col_on") && f.age>=.72-tech_fx_lead(.8)){f.col_on=true;tech_fx_add("lichtsaeule",f.x,f.y-82,f.element,0,.8,0,1);} // size 1 since 04.12.2026 ("Saeulen niedriger"): the foot (85 px under the middle of the cell) on the ground
                 if(f.ticks==0 && f.age>=(f.kind=="seal" ? .9 : .72)) {
                     spell_v2_area(f.x,f.y,f.radius,f.damage,f.sid,f.level);spell_fx_burst(f.x,f.y,f.radius,f.element,.45,vfx_band(f.level),f.kind=="verdict" ? "einschlag" : "",tech_row(f.level),1);f.ticks++; // the column carries the size, the impact stays compact
                     // release phase: light on the damage event, growing with the band (basis: a pulse, endgame: a real flash)
@@ -273,7 +273,7 @@ function spell_v2_draw() {
         else if(f.kind=="seal" || f.kind=="verdict")vfx_pillar_draw(f,fb,fa);
         else if(f.kind=="field")vfx_ember_field_draw(f,fb,fa);
         else if(f.kind=="prison") {
-            var b=vfx_band(f.level);vfx_pixel_ring(f.x,f.y,f.radius,col,.75*fa,f.age*20,0,2);
+            var b=vfx_band(f.level); // no turning ring on own areas (user 04.12.2026)
             for(var n=0;n<(b==0 ? 6 : (b==1 ? 8 : 12));n++){var a=n*360/(b==0 ? 6 : (b==1 ? 8 : 12)),xx=f.x+lengthdir_x(f.radius,a),yy=f.y+lengthdir_y(f.radius,a);vfx_pixel_shard(xx,yy,b==2 ? 22 : 16,make_color_rgb(190,236,255),fa);}
         } else if(f.kind=="spikes" || f.kind=="meteor") {
             for(var n=f.ticks;n<f.count;n++){
@@ -281,15 +281,13 @@ function spell_v2_draw() {
                 var yy=f.kind=="spikes" ? f.sy+lengthdir_y(65+n*70,f.angle) : f.y+lengthdir_y(n*32,f.angle+n*137);
                 if(variable_struct_exists(f,"points") && array_length(f.points)>0){var pt=f.points[n mod array_length(f.points)];xx=pt.x;yy=pt.y;} // the places it really strikes
                 if(variable_struct_exists(f,"rock") && n==f.ticks){var rp=clamp((f.age-.28)/max(.01,f.gap),0,1),rx=lerp(xx-140,xx,rp),ry=lerp(yy-320,yy,rp);draw_set_alpha(.35+.3*rp);draw_set_color(make_color_rgb(10,8,6));draw_ellipse(xx-f.radius*.3*rp,yy-f.radius*.12*rp,xx+f.radius*.3*rp,yy+f.radius*.12*rp,false);draw_set_alpha(1);draw_set_color(make_color_rgb(90,50,30));draw_circle(rx,ry,16,false);draw_set_color(make_color_rgb(255,150,60));draw_circle(rx-4,ry-4,9,false);vfx_pixel_streak(rx-60,ry-130,rx,ry,make_color_rgb(255,140,50),.9);} // the meteor falls (3D)
-                vfx_pixel_ring(xx,yy,f.radius,col,.6*fa,f.age*40+n*30,3,2);if(f.kind=="meteor")vfx_pixel_streak(xx-40,yy-160,xx,yy-18,col,fa);
+                if(f.kind=="meteor")vfx_pixel_streak(xx-40,yy-160,xx,yy-18,col,fa);
                 // gathering phase (multi-phase ability): energy collects at the next impact point during its existing delay
                 if(n==f.ticks){var gp=clamp(1-(.28+n*.35-f.age)/.35,0,1);vfx_charge(xx,yy-(f.kind=="meteor" ? 18 : 0),gp*(.5+.2*vfx_band(f.level))*fa,f.element,f.radius*.8,n*7);}
             }
         } else {
             var b=vfx_band(f.level),rot=f.age*(30+b*20);
-            vfx_pixel_ring(f.x,f.y,f.radius,col,.7*fa,rot,b==0 ? 3 : (b==1 ? 4 : 0),b==2 ? 3 : 2);
-            if(b>=1)vfx_pixel_ring(f.x,f.y,f.radius*.62,merge_color(col,c_white,.4),.45*fa,-rot*1.5,5,1);
-            for(var n=0;n<(b==2 ? 8 : 6);n++){var a=n*360/(b==2 ? 8 : 6)+rot*2,px=round(f.x+lengthdir_x(f.radius*.85,a)),py=round(f.y+lengthdir_y(f.radius*.85,a));draw_set_alpha(.9*fa);draw_set_color(merge_color(col,c_white,.5));draw_rectangle(px-1,py-1,px+1,py+1,false);}
+            // no turning ring on own areas (user 04.12.2026)
         }
     }
     spell_pillars_draw();ab3_draw();
@@ -301,15 +299,15 @@ function spell_fx_draw(_x,_y,_radius,_element,_progress,_alpha) {
     // Pixel shock ring + core flash on the world grid; the 4-frame sprite only in the endgame band and capped in size,
     // so spells no longer show a large stretched block (Fähigkeiten, VFX & Audio 2/4).
     var col=spell_element_color(_element),k=clamp(1-_progress,0,1);
-    vfx_pixel_ring(_x,_y,_radius*(.3+.7*_progress),col,.85*k*_alpha,_progress*90,0,_alpha>=1 ? 3 : 2);
+    // no turning ring on own areas (user 04.12.2026)
     if(_progress<.25){var s=round(3+_radius*.06);draw_set_color(c_white);draw_set_alpha(_alpha);draw_rectangle(round(_x)-s,round(_y),round(_x)+s,round(_y),false);draw_rectangle(round(_x),round(_y)-s,round(_x),round(_y)+s,false);}
     // Middle band: a second, inner pixel ring instead of a sprite.
-    if(_alpha<1){if(_alpha>=.8)vfx_pixel_ring(_x,_y,_radius*(.15+.5*_progress),merge_color(col,c_white,.45),.7*k,-_progress*140,4,1);return;}
+    if(_alpha<1)return;
     // Endgame band: the painted burst sprite as a core, capped in size (large areas are carried by the pixel rings).
     var row=_element==0 || _element==7 ? 4 : clamp(_element-1,0,5),spr=asset_get_index("spr_v2_fx_"+string(row));
     // since 04.12.2026 (user: "kompakter, mehr Animation"): the burst grows out of its core and turns a little while it
     // plays; lightning at a little more than half the opacity ("weniger leuchten")
-    var frame=clamp(floor(sqrt(_progress)*4),0,3),grow=.8+.25*(1-power(1-_progress,3)),size=min(_radius,110)*2/208*grow,turn=(vfx_hash(round(_x),round(_y))>0 ? 1 : -1)*_progress*40,ak=_element==3 ? .4 : 1;
+    var frame=clamp(floor(sqrt(_progress)*4),0,3),grow=.8+.25*(1-power(1-_progress,3)),size=min(1,min(_radius,110)*2/208*grow*.8),turn=(vfx_hash(round(_x),round(_y))>0 ? 1 : -1)*_progress*40,ak=_element==3 ? .4 : 1;
     // lightning and arcane change with the version of the colour table (style_colors, K46 8.2), so their painted sprite
     // is recoloured through the ramp; the other elements keep their painted gradient until the technique sheets replace it
     var rs=(_element==3 || _element==4) && style_ramp_begin(_element,style_side());draw_sprite_ext(spr,frame,_x,_y,size,size,turn,c_white,.85*ak*clamp((1-_progress)*2,0,1));style_ramp_end(rs);
@@ -317,7 +315,7 @@ function spell_fx_draw(_x,_y,_radius,_element,_progress,_alpha) {
 /// Small persistent spell core (summon, seed, gravity): the painted 4-frame sprite at a fixed small radius.
 function spell_fx_core_draw(_x,_y,_radius,_element,_progress,_alpha) {
     var row=_element==0 || _element==7 ? 4 : clamp(_element-1,0,5),spr=asset_get_index("spr_v2_fx_"+string(row));
-    var frame=clamp(floor(_progress*4),0,3),size=_radius*2/208;
+    var frame=clamp(floor(_progress*4),0,3),size=min(1,_radius*2/208); // never above its drawn pixels (04.12.2026)
     draw_sprite_ext(spr,frame,_x,_y,size,size,0,c_white,_alpha*clamp((1-_progress)*2,0,1));
 }
 /// Light of a spell impact, fired on the damage event and scaled by the visual band: basis a small pulse, middle a
@@ -333,6 +331,6 @@ function spell_impact_light(_x,_y,_radius,_element,_band,_lift=false) {
     // own spells: light at most 1.5x the effect and 220 px, half the strength of boss lights (style rule set 8.5; the
     // stacked 2x flashes of the fireball drew the disc around the Behemoth, 03.12.2026)
     var lr=min(220,_radius*1.5);
-    if(_band<=0)light_pulse(_x,_y,lr,lc,.45,.2);
-    else light_flash(_x,_y,lr,lc,_band==2 ? .6 : .5,.26,(_band==2 && _lift) ? .08 : 0,.15); // own spells below boss dangers (Kampf 8)
+    if(_band<=0)light_own(_x,_y,lr,lc,.45,.2);
+    else light_own_flash(_x,_y,lr,lc,_band==2 ? .6 : .5,.26,(_band==2 && _lift) ? .08 : 0,.15); // own spells below boss dangers (Kampf 8)
 }

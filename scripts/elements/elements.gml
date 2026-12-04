@@ -28,6 +28,18 @@ function element_config() {
     return cfg;
 }
 function element_index(_id) {var d=element_definitions();for(var i=0;i<ELEMENT_COUNT;i++)if(d[i].id==_id)return i;return -1;}
+/// What an element does, for the element window of the spells tab (user 04.12.2026: "das einem erklaert, was jedes Element
+/// macht"). The themes of the abilities that carry it (rx_spell_element).
+function element_role_text(_i) {
+    static T=["Brennt und explodiert: Schaden ueber Zeit und in der Flaeche (Feuerball, Glutspur).",
+        "Verlangsamt und friert ein: haelt Gegner auf Abstand (Frostnova, Frostlanze, Frosthauch).",
+        "Springt von Ziel zu Ziel: trifft viele schnell hintereinander (Kettenblitz, Sturmtotem).",
+        "Schneidet und wirbelt: Klingen ziehen durch die Gegner (Klingenwirbel).",
+        "Bricht den Boden auf: schwere Treffer, haelt fest (Bebenschritt).",
+        "Richtet von oben und schuetzt: Saeulen, Sterne und Heilung (Sternenfall, Sonnenurteil, Lichtfee).",
+        "Zieht zusammen und frisst Seelen: Sog und Seelen der Toten (Gravitationsbrunnen, Seelenernte)."];
+    return T[clamp(_i,0,6)];
+}
 function element_name(_i) {return element_definitions()[clamp(_i,0,ELEMENT_COUNT-1)].name;}
 function element_vfx(_i) {return element_definitions()[clamp(_i,0,ELEMENT_COUNT-1)].vfx;}
 function element_color(_i,_tone=1) {return vfx_palette(element_vfx(_i))[_tone];}
@@ -259,7 +271,8 @@ function element_hud_draw() {
         if(p>0){draw_set_alpha(.25*p);draw_set_color(element_color(i,2));draw_rectangle(xx-tw-20,yy-9,xx+2,yy+9,false);}
         draw_set_alpha(.7);draw_set_color(c_black);draw_text(xx+1,yy+1,txt);
         draw_set_alpha(1);draw_set_color(merge_color(make_color_rgb(221,233,230),element_color(i,2),p));draw_text(xx,yy,txt);
-        element_cloud_icon(xx-tw-10,yy,i,1+.4*p); // a small cloud in the element's colours, no symbol (29.11.2026)
+        // the element's symbol (the particle sprites of 28.11.2026; user 04.12.2026: "so ein Feuerding" instead of loose pixels)
+        if(spr>=0){var sk=1+.3*p;draw_sprite_ext(spr,floor(current_time/110) mod sprite_get_number(spr),round(xx-tw-11),round(yy),sk,sk,0,c_white,1);}else element_cloud_icon(xx-tw-10,yy,i,1+.4*p);
     }
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_alpha(1);draw_set_color(c_white);
 }

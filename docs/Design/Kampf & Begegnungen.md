@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, kampf, gegner, bosse, lesbarkeit]
-updated: 2026-12-03
+updated: 2026-12-04
 status: verbindlich (Fachgebiet Kampf, Begegnungen, Lesbarkeit)
 ---
 # Kampf & Begegnungen
@@ -206,6 +206,10 @@ Diese Einteilung ist eine Richtlinie, keine starre Regel. Entscheidend sind Abwe
   - Schwarmwellen: zusätzlich zu den Ereignissen etwa alle zwei bis drei Minuten eine große Welle aus Fußvolk.
   - **Menge seit 03.12. (Nutzer, Spieltest: „man killt den Screen und wartet“):** eine feste Grundmenge im Bild (wird es leer, kommen sofort neue vom Bildrand), doppelt so viele in den ersten 10 Minuten, mehr Nachschub bei schnellem Töten; die Obergrenze richtet sich nach der Leistung.
   - **Ersetzt am 03.12. (Nutzer):** Fußvolk braucht schon am Anfang 2–3 Auto-Hits (die 30 % Leben bis Minute 5 vom 01.12. entfallen); Flächenzauber räumen Gruppen weiter ab; Gegner etwa 10 % schneller. Bisher: ~~Fußvolk darf mit einem Treffer sterben (Genregefühl).~~ Die Gefahr kommt aus Dichte, Eliten und Flächen; keine Phase des Laufs ist trivial ([[Progression & Builds]], „Schwierigkeit steigt kontinuierlich“).
+  - **Seit 04.12. abends (Nutzer, Spieltest: „Monster kommen zu langsam nach, sterben zu schnell und kommen nicht nah“; Werte vom Nutzer gewählt):**
+    - Gegner 35 % schneller (alle Arten); das schnellste Fußvolk bleibt langsamer als der langsamste Held.
+    - Wird das Bild leer, kommt der Nachschub sofort und kräftiger; Gegner außerhalb des Bildes laufen 1,8-fach schnell heran, Nachzügler weit draußen werden vor den Helden versetzt (in Blickrichtung). Gegner halten etwas Abstand voneinander (30 statt 24 px), damit die Horde nicht verklumpt.
+    - Seltene Gegner und Eliten haben das **Fünffache** ihres Lebens. Seltene Gegner, Eliten und Minibosse gewinnen **6 % Leben je Stufe** des Helden („Dichte + Leben nach Stufe“); Fußvolk und Hauptbosse bleiben, wie sie sind.
   - Werte: erste Werte des Agenten nach Bot-Messung; Gegnerzahl, Eliten und Gegnerstärke stellt der Agent ein (Freigabe 02.12.).
 
 ### Die sechs Waldgegner (Nutzerauftrag 29.11.2026)
@@ -215,7 +219,7 @@ Diese Einteilung ist eine Richtlinie, keine starre Regel. Entscheidend sind Abwe
 
 ### Elitegegner (Nutzerentscheidung 25.11., umgesetzt)
 - **Seltene Gegner, stärkere Eliten, erkennbare Angriffe (Nutzer 03.12.2026, Vorbild Diablo und Path of Exile; Mechanik vom Agenten, Aussehen von Codex):**
-  - Eliten sind ernsthafte Gegner: ein bis zwei zugleich im Bild, ein Vielfaches des Lebens, eigene Leiste mit Namen. Daneben treten die übrigen Gegner zurück.
+  - Eliten sind ernsthafte Gegner: ein bis zwei zugleich im Bild, ein Vielfaches des Lebens (seit 04.12. das Fünffache davon, dazu +6 % je Stufe des Helden; Abschnitt „Normale Gegner“), eigene Leiste mit Namen. Daneben treten die übrigen Gegner zurück.
   - Seltene Gegner tragen eine Eigenschaft mit festem, wiedererkennbarem Zeichen (Aura und Symbol): etwa explodiert beim Tod mit Ankündigung, zieht heran, Gewitter um sich, Frostspur, beschwört oder schirmt ab, rast bei Verletzung.
   - Jede Gegnerart bekommt einen erkennbaren Angriff mit sichtbarem Ausholen (springt an, stürmt, schnellt vor). Nicht ständig Geschossen ausweichen müssen; alles bleibt abwechslungsreich.
 - ~~**Auftreten:** Ab Minute 3 wird **jeder 60. neue Gegner** zur Elite (fester Zähler statt Zufall, Simulationen bleiben vergleichbar). Das gilt für alle Level.~~ **Ersetzt am 02.12. (Nutzer: mehr Eliten, die interessanter sind):** Eliten kommen im Takt, etwa alle 40–60 s ab Minute 2 (feste Uhr statt Zufall), und tragen eine Eigenschaft, ab Minute 15 zwei. Gilt für alle Level.

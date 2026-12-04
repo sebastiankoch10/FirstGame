@@ -125,18 +125,24 @@ function population_step(_spawner,_dt) {
     if(_spawner.population_timer>0) return;
     _spawner.population_timer=0.20;
     var started=get_timer(),profile=population_profile(global.round_seconds),r=combat_view_rect(-650);
-    // Far-away stragglers are despawned without drops, never teleported into the visible field.
-    var recycled=0;
+    // Far-away stragglers: since 04.12.2026 (user: "richtig in die Mitte zu mir geschoben", rule of Vampire Survivors) they
+    // are moved to the edge of the view ahead of the hero with their life, never into the visible field; the legacy suites
+    // and boss minions are still despawned without drops.
+    var recycled=0,ahead=[1,0,3,2][((round(ObjectPlayer.facing_direction/90) mod 4)+4) mod 4];
     for(var i=instance_number(ObjectMonster)-1;i>=0 && recycled<8;i--) {
         var e=instance_find(ObjectMonster,i);
-        if(!point_in_rectangle(e.x,e.y,r.left,r.top,r.right,r.bottom)) {with(e) instance_destroy();recycled++;}
+        if(!point_in_rectangle(e.x,e.y,r.left,r.top,r.right,r.bottom)) {
+            var tp=(spell_legacy() || (variable_instance_exists(e,"boss_minion") && e.boss_minion)) ? undefined : population_spawn_point(ahead,random_range(.15,.85));
+            if(is_struct(tp)){e.x=tp.x;e.y=tp.y;e.chase_vx=0;e.chase_vy=0;}else with(e) instance_destroy();
+            recycled++;}
     }
     // floor on screen (03.12.2026): when the visible field holds fewer than visible_floor, the gap is filled from the edge
     // at once (up to 12 per tick instead of 6); fast killing raises the stock (horde_kill_bonus)
     var c=population_counts(),low=c.visible<profile.visible_floor,extra=max(0,profile.visible_floor-c.visible);
     if(spell_legacy())extra=min(ceil(profile.minimum*0.25),extra); // the legacy suites keep the refill of 01.12.2026
     var wanted=min(_spawner.runtime_cap,profile.minimum+extra+horde_kill_bonus(_spawner,profile));
-    var budget=min(low && !spell_legacy() ? 12 : 6,max(0,wanted-c.nearby),max(0,_spawner.runtime_cap-c.alive));
+    var budget=min(low && !spell_legacy() ? horde_config().refill_tick : 6, // 12 until 04.12.2026: a cleared screen fills at once
+               max(0,wanted-c.nearby),max(0,_spawner.runtime_cap-c.alive));
     var side=irandom(3),anchor=random_range(0.12,0.88);
     // An encounter of the level (temple court of the forest) replaces the steady refill by capped waves.
     var enc=population_encounter();
@@ -155,7 +161,7 @@ function population_step(_spawner,_dt) {
     if(!is_struct(enc))horde_event_step(_spawner);
     var minute=global.round_seconds/60;
     global.monster_hp_multiplier=global.base_monster_hp_multiplier*(1+minute*0.07);
-    global.horde_speed_k=spell_legacy() ? 1 : horde_config().speed; // enemies 10 % faster (user 03.12.2026), read in enemy_pursue
+    global.horde_speed_k=spell_legacy() ? 1 : horde_config().speed; // enemies 1.1 (03.12.2026), 1.485 since 04.12.2026 (user: +35 %), read in enemy_pursue
     global.monster_damage_multiplier=global.base_monster_damage_multiplier*(1+minute*0.06);
     elite_guards_refresh(); // guarding elites protect their neighbours (scripts/survivor_balance, elite_guard_factor)
     global.population_metrics=population_counts();
@@ -219,7 +225,7 @@ global.horde_speed_k=1; // enemy pace factor before the first run (set per run i
 ///   60 -> 5/s at minute 5, 150 -> 12.5/s at minute 30). It comes on top of the refill, up to the cap (runtime_cap,
 ///   at most 180). Off while a boss lives (the fights keep the refill they were tuned with) and in level encounters
 ///   (temple waves, population_encounter).
-/// - speed: factor on the pace of every enemy outside the legacy suites (03.12.2026: about 10 % faster).
+/// - speed: factor on the pace of every enemy outside the legacy suites (03.12.2026: 1.1; 04.12.2026: 1.485, user +35 %).
 /// - kill_window, kill_share: fast killing raises the stock by the kills of the last kill_window seconds, at most
 ///   kill_share of the stock (03.12.2026: "mehr Nachschub bei schnellem Toeten"); not while a boss lives.
 /// - Removed 03.12.2026 (user: foot soldiers need 2-3 auto hits from the start): early_hp, early_until (the skeletons
@@ -228,7 +234,7 @@ global.horde_speed_k=1; // enemy pace factor before the first run (set per run i
 ///   ring_gap degrees, a wall from one side in two rows, a pack of scouts; sizes [start, grow_until] in enemies.
 function horde_config() {
     // 02.12.2026: events about 1.7 times as big, tick_max 12, swarm waves (a double ring) every 150 s
-    static c={inflow_life:12,tick_max:12,speed:1.1,kill_window:6,kill_share:.5,event_first:75,event_every:90,event_jitter:20,
+    static c={inflow_life:12,tick_max:12,speed:1.485,refill_tick:40,rush:1.8,spacing:30,kill_window:6,kill_share:.5,event_first:75,event_every:90,event_jitter:20,
         ring_gap:60,ring:[20,60],wall:[16,48],pack:[12,30],grow_until:1500,swarm_first:150,swarm_every:150,swarm:[40,110],swarm_depth:70};
     return c;
 }
@@ -328,6 +334,15 @@ function horde_point_ok(_x,_y) {return _x>24 && _y>24 && _x<room_width-24 && _y<
 /// carries one trait, two from minute 15. The legacy suites keep every 60th enemy from minute 3 without traits.
 /// All numbers are first values (docs/Design/Kampf & Begegnungen.md 7). Abilities and the frost trail use the shared
 /// bv2 hazards, so warning, countdown, hit and pause follow the same rules as boss attacks (G1).
+/// Toughness of the rare enemies, elites and minibosses (user 04.12.2026 after playing: "Rares brauchen viel mehr Leben, die
+/// werden genauso one-shottet"; chosen: five times the life, and life that grows with the hero's level, like the bosses of
+/// Vampire Survivors). rare: forest roles (fairy, snake, wisp) x5; elites x5 on top of their old x3; all three +6 % per
+/// level above 1 (global.current_level, read when they appear). Legacy mode keeps the old values (suites regression, classes).
+function tough_config() {static c={rare_hp:5,elite_hp:5,per_level:.06};return c;}
+function tough_level_factor() {
+    if(spell_legacy() || !variable_global_exists("current_level"))return 1;
+    return 1+tough_config().per_level*max(0,global.current_level-1);
+}
 function elite_config() {
     static c={from_seconds:120,legacy_from:180,every:60,gap_start:55,gap_end:40,two_from:900,hp_mult:3,damage_mult:1.25,scale_mult:1.2,drop_chance:.1,
         leap_cooldown:5,leap_min:120,leap_max:360,leap_radius:70,leap_warning:.9,leap_damage_mult:1.6,
@@ -361,7 +376,7 @@ function elite_traits_for(_n) {
 }
 /// Turns _e into an elite; _traits undefined picks them by the elite number _n, [] gives none.
 function elite_make(_e,_n,_traits) {
-    var c=elite_config();_e.elite=true;_e.max_hp*=c.hp_mult;_e.hp=_e.max_hp;_e.damage*=c.damage_mult;_e.monster_scale*=c.scale_mult;
+    var c=elite_config();_e.elite=true;_e.max_hp*=c.hp_mult*(spell_legacy() ? 1 : tough_config().elite_hp*tough_level_factor());_e.hp=_e.max_hp; // x5 and level (user 04.12.2026)_e.damage*=c.damage_mult;_e.monster_scale*=c.scale_mult;
     _e.elite_ability=_n mod 2==0 ? "leap" : "toxic";
     _e.elite_timer=c.leap_cooldown*.5;_e.elite_leap=undefined;
     _e.elite_traits=is_array(_traits) ? _traits : elite_traits_for(_n);

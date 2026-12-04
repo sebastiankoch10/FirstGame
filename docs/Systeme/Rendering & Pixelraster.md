@@ -1,6 +1,6 @@
 ---
 tags: [system, darstellung]
-updated: 2026-11-27
+updated: 2026-12-04
 ---
 # Rendering & Pixelraster
 
@@ -9,7 +9,8 @@ Jedes Grafikpixel erscheint gleich groß: Die Welt wird in eine 960×540-Fläche
 
 ## Wichtige Dateien
 - `scripts/render_pipeline`:
-  - `render_init`: App-Surface von Hand ausgeben, GUI 1280×720, Fenstergröße bzw. gespeichertes Vollbild.
+  - `render_init`: App-Surface von Hand ausgeben, GUI 1280×720, Fenstergröße bzw. gespeicherte Anzeige (`Grafik/vollbild` 0 Fenster, 1 Vollbild, 2 Vollbild im Fenstermodus).
+  - `render_display_mode`, `render_display_label`, `render_set_display_mode` (seit 04.12.): randloses Vollbild über `window_enable_borderless_fullscreen`; ein Wechsel im Vollbild verlässt es kurz und kehrt zurück. `render_set_fullscreen` bleibt als Hülle für ältere Menüs.
   - `render_room_start`: Viewport 0 und App-Surface auf `VIEW_W`×`VIEW_H` in jedem Raum.
   - `render_present` (Post-Draw): ganzzahlig mit Nearest, sonst sharp-bilinear über eine Zwischenfläche; Letterbox.
   - `render_window_default`, `render_set_fullscreen` (speichert `[Grafik] vollbild` in `firstgame_settings.ini`).

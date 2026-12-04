@@ -174,6 +174,12 @@ Grundregeln: [[Visuelles Leitbild & Animation]] 8. Sie gehen dieser Datei vor, w
   - Deckkraft von Bodenflächen ≤ 0,35;
   - Kernsprites voll deckend nur im Kern;
   - additives Licht nie weiß übersättigt über dem Spieler.
+- **Feiner und leiser (Nutzer 04.12. abends, Spieltest: „die Attacken sind zu fett … dezenter“; gewählt: „Feiner und leiser“):**
+  - **Keine kreisenden Ringe** um eigene Flächen: keine Zonenringe und keine im Kreis fliegenden Pixel an Bomben, Feldern, Säulen, Sog und Fusionen („komplett weghaben“).
+  - **Eine Pixelgröße:** Eigene Effekte werden nie über ihre gezeichnete Größe vergrößert. Eine große Fläche bekommt mehrere Stücke (drei oder sechs um die Mitte) statt einer vergrößerten Form; Ringe, Hüllen, Säulen und Fronten bleiben eine Form in Originalgröße.
+  - **Leuchten und Licht etwa halbiert** (Leuchtscheiben und Lichtquellen eigener Angriffe, Radius vier Fünftel).
+  - **Niedriger:** Wirbelsturm des Klingenwirbels und die Lichtsäule des Sonnenurteils etwa halb so hoch; Klingen des Klingenwirbels kleiner mit Spur aus einem Pixel, Frostlanze einen Pixel schmaler.
+  - **Trefferflächen bleiben unverändert** (G12). Eigene Wirbel und Sog in eigenen Farben (Farbregel [[Visuelles Leitbild & Animation]] 8.2; bisher teils in der Gegnerfarbe).
 
 ## 4. Visuelle Progression und Power Scaling
 

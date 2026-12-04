@@ -42,6 +42,13 @@ function spell_detail_draw(_sid,_level,_x,_y,_width,_bottom,_offer=false) {
     var d=GetSpellData(_sid);if(!is_struct(d))return;
     var color=spell_type_color(_sid),lv=clamp(_level,1,9),stats=run_stats_get(_sid);
     var body=d.desc+"\n\n"+spell_values_text(_sid,lv);
+    // a fusion names both abilities (user 04.12.2026: the HUD showed only the first), with elements and reaction
+    var fp=_offer ? 0 : spell_fused_partner(_sid),title=spell_title(_sid);
+    if(fp>0){var T=spell_fusion_lines(_sid,fp),dp=GetSpellData(fp);title=spell_title(_sid)+" + "+spell_title(fp);
+        body=T.elements+(T.reaction!="" ? "\n"+T.reaction : "")+"\n\n"+spell_title(_sid)+": "+d.desc+"\n"+spell_title(fp)+": "+(is_struct(dp) ? dp.desc : "")+"\n\n"+spell_values_text(_sid,lv);}
+    // the chosen choice ranks (user 04.12.2026), of both abilities of a fusion
+    if(!_offer){var vl=spell_variant_lines(_sid);if(fp>0){var vp=spell_variant_lines(fp);if(vp!="")vl+=(vl=="" ? "" : "\n")+spell_title(fp)+": "+string_replace_all(vp,"\n","\n"+spell_title(fp)+": ");}
+        if(vl!="")body+="\n\nGEWAEHLT\n"+vl;}
     var requirement=spell_requirement_text(d);if(requirement!="")body+="\n\n"+requirement;
     if(!_offer) {
         body+="\n\nAKTUELLER RUN\nGesamtschaden: "+string_format(stats.damage,0,1);
@@ -55,9 +62,9 @@ function spell_detail_draw(_sid,_level,_x,_y,_width,_bottom,_offer=false) {
     var tw=_width-28,body_height=string_height_ext(body,18,tw),scale=min(1,(_bottom-_y-108)/max(1,body_height));
     var height=min(_bottom-_y,108+body_height*scale);
     spell_ui_panel(_x,_y,_width,height,false);draw_set_color(color);draw_rectangle(_x,_y,_x+_width,_y+height,true);
-    spell_ui_icon(_sid,_x+12,_y+12,36);draw_set_color(color);
-    draw_text_ext_transformed(_x+58,_y+10,spell_title(_sid),18,(_width-70)/max(.75,scale),max(.75,scale),max(.75,scale),0);
-    draw_text_transformed(_x+58,_y+36,(d.type==1 ? "AKTIV" : "PASSIV")+" | Stufe "+string(lv)+" / 9",.82,.82,0);
+    if(fp>0)spell_fusion_icon(_sid,fp,_x+12,_y+12,36);else spell_ui_icon(_sid,_x+12,_y+12,36);draw_set_color(color);
+    draw_text_ext_transformed(_x+58,_y+10,title,18,(_width-70)/max(.75,scale),max(.75,scale),max(.75,scale),0);
+    draw_text_transformed(_x+58,_y+36,(fp>0 ? "FUSION" : (d.type==1 ? "AKTIV" : "PASSIV"))+" | Stufe "+string(lv)+" / 9",.82,.82,0);
     draw_upgrade_orbs(_x+18,_y+76,lv,12,color);
     draw_set_color(c_white);draw_text_ext_transformed(_x+14,_y+96,body,18,tw/max(.1,scale),scale,scale,0);
     draw_set_color(c_white);draw_set_alpha(1);

@@ -4,6 +4,12 @@ updated: 2026-12-04
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-04 · Claude · Spieltest abends: 3 + 3 Plätze, zähere Horde, Begleiter, feinere Effekte, Elementfenster
+- Spiel: `spell` (3 + 3), `survivor_balance`/`gameplay`/`forest_enemies`/`boss_combat` (Tempo, Nachschub, Abstand, ×5 Leben, +6 % je Stufe), `spell_variants`/`abilities_v3`/`arcanist_fox` (`companion_spot`, Totem fest, Klingen, Wirbelsturm), `technique_fx`/`atmosphere`/`spell_vfx`/`spell_v2`/`fx_particles` u. a. (eine Pixelgröße, `light_own`, keine Ringe).
+- UI: `menu_v3` (Elementfenster, halbe Beschreibung, Anzeige, Upgrade-Pfeil), `spell_ui_v2` (Fusion, Wahlränge), `hud`, `elements`, `reactions` (`rx_owned`), `equipment_ui`, `render_pipeline`; Hirschgeist 2/3 (`import_techniques.py`).
+- Doku: Leitbild, Progression & Builds, Kampf & Begegnungen, Fähigkeiten/VFX, Techniken & Farben, Klassen, DECISIONS, acht Systemnotizen, [[Bugs & Ideen]]; LOG-Einträge vom 02.12. ins Archiv.
+- QA Stufe 3: alle Suiten PASS (feature nach Anpassung der Prüfungen auf drei Plätze).
+
 ### 2026-12-04 · Claude · K46 zweite Codex-Lieferung im Spiel
 - Import: 11 Bögen und Figur Eisgeist (`tests/tools/vfx/import_techniques.py`, 116 Sprites). Neue Hilfen in `scripts/technique_fx`: `tech_band_ring`, `tech_crest_ring|line|burst`, `tech_front_draw`, Ramp für graue Figuren; `tech_anchor` als Tabelle, `tech_fx_add` mit Verzögerung.
 - Einbau: Ringband (Feuerringe, Feuer-Eis-Ring, Giftring der Sumpfbrut; `hz_band_ring` in `hazard_looks`, `boss_choreo`), Nova-Ring (Zwillinge, Erdung, Notwehr), Bodenwelle (Frostnova `spell_vfx`/`cast_spell`, Gletscher `reactions`, Bebenschritt `abilities_v3`), Front (Sumpfwelle), Schlagbögen (`master_skeleton`, Hirschgeist `spell_variants`), Körperaura (`elite_aura_draw`, `ObjectMonster` Draw), Eisgeist (`combo_charges`).
@@ -117,39 +123,3 @@ updated: 2026-12-04
 - Neu `scripts/combo_charges`: Ladung (drei Kombo-Abschlüsse entladen sich), Makellos (drei Hits 9 ohne Treffer), 32 Entladungen (vier Klassen, ohne Element, Feuer, Eis, Blitz), Anzeige an der Auto-Hit-Leiste, Leuchten der Figur.
 - Geändert: `talents` (Knoten Ladung und Kombo 7–9 statt Stufe III/IV, Hits bis 9), `master_combat` (Hits 7–9, Kombo-Abschluss auch im Nahkampf), `class_weapons` (Hits 7–9 der Fernkampfklassen), `hud`, `gameplay`, `spell`, `spell_variants`, `abilities_v3`, `spell_v2`.
 - Feature-Suite 1117.
-
-### 2026-12-02 · Claude · Zwölf neue Fähigkeiten mit Wahlrängen (K30, Teil 2)
-- Neu `scripts/abilities_v3`: Klingenwirbel, Bebenschritt, Seelenernte, Glutspur, Frostlanze, Sturmtotem; Geisterschritt, Dornenwall, Kriegeratem, Bollwerk, Moosgolem, Notwehr; Zustand der Kombo-Ladungen.
-- Geändert: Katalog (`build_spell_v2_catalog.py`, 12 + 12), `get_spell_data` (Tabelle statt fester Abstände), `spell_variants` (Daten der neuen Wahlränge), `cast_spell`, `spell_autocast`, `spell_v2`, `passives_v3`, `spell`, `gameplay`, `boss_combat`, `talents`, `reset_round`, `ObjectMonster` Step.
-- Feature-Suite 1111: alle 72 Veränderungen der neuen Fähigkeiten mit Auslöser und Spur; Prüfungen des Angebots auf 12 + 12.
-
-### 2026-12-02 · Claude · Vier Plätze und Wahlränge der zwölf vorhandenen Fähigkeiten (K30, Teil 1)
-- Neu `scripts/spell_variants`: Daten, Zustand und Wirkung der Wahlränge 3/6/9 (36 aktive, 36 passive Veränderungen), neue Feldarten, gemeinsame Ereignisse (Rolle, Kombo-Abschluss, Partikel, Schaden).
-- Geändert: `spell` (4 + 4 Plätze, Marken, Bossfaktor), `spell_v2`, `cast_spell`, `gameplay_polish` (Kettenblitz), `passives_v3` (Hirsch und Fee als Funktionen, zweiter Hirsch, zweite Fee), `spell_choices_v2`, `spell_ui_v2`, `ObjectController` Step (Wahlfenster), `menu_v3` (Wahlränge im Reiter Zauber), `test_room` (Wahl-Knopf), `elements` (Zähler in zwei Zeilen), `gameplay`, `talents`, `reset_round`, `ObjectMonster` Step.
-- Feature-Suite 1109: Wahlfenster per Klick, vier Plätze, alle 36 aktiven Veränderungen; alte Drei-Platz-Prüfungen zählen vier.
-
-### 2026-12-02 · Claude · Antworten am Abend: Reaktionen, Fusion, Duo-Karten, festes Element je Zauber (K36, K37)
-- Kanon: Progression & Builds (Tabelle der 15 Reaktionen), Zauber & Passiva, DECISIONS, Roadmap.
-
-### 2026-12-02 · Claude · Horde: mehr Gegner, Eliten mit Eigenschaften, Leistung (K32)
-- `survivor_balance`: Bestand 24 → 100 (Minute 5) → 260 (Minute 30), Obergrenze 300, Tempelwellen und Altmodus mit dem alten Bestand (`population_profile_tuned`); Ereignisse größer, Schwarmwelle alle 150 s (doppelter Ring); Eliten im Takt 55 → 40 s ab Minute 2 mit Eigenschaften Schnell, Schild, Rufer, Frostspur, Wächter (`elite_*`, Schild und Wächter in `apply_attack_damage`).
-- Leistung: Zeichnen nur im Bild, gestaffelte Trennung, weniger Aufrufe je Gegner (`gameplay`, `combat_feedback`, `master_skeleton`, `spell_world_v2`, `ObjectMonster`, `ObjectController`); Perf-Suite `FG_PERF_HORDE`. 294 Gegner 20,6 ms statt 257 Gegner 25,9 ms.
-- Feature-Suite: Eliten, Schwarm, Bestand. Doku: Gegner & Spawns, Tests & QA, Kampf & Begegnungen.
-
-### 2026-12-02 · Claude · Auftrag nach dem zweiten Spieltest: Kanon und Entwurf (K30–K35)
-- Entscheidungen des Nutzers im Kanon: 4 + 4 Plätze, 12 + 12 im Angebot, Wahlränge 3/6/9, Kombo-Ladungen (Stufe III „Ladung“, Stufe IV „Kombo 7–9 und Makellos“), Element bestimmt die Entladung, mehr Gegner und Eliten, alles in 3D, alle Bosse als Ultimate. Frage a/b beantwortet; offen: Fähigkeiten verschmelzen.
-- Entwurf des Agenten: sechs neue aktive und passive Fähigkeiten, Wahlränge aller 24, Hits 7–9, Entladungen je Klasse und Element. Dateien: Progression & Builds, Kampf & Begegnungen, Boss-Design (E3), Fähigkeiten VFX & Audio, Leitbild, DECISIONS, Roadmap (K30–K35), Bugs & Ideen.
-
-### 2026-12-02 · Claude · Grafiken der entfernten Level gelöscht (Nutzer: „Ja, alles löschen“)
-- Gelöscht: `FirstGame_ArtPack/environment/level_swamp` (107), `environment/level_ashfrost` (98), `enemies/level_enemies` (40). Doku: ArtPack-README, Assets & Pipeline, Level & Welten, `art_paths.py`, HANDOFF, DECISIONS.
-
-### 2026-12-02 · Claude · Testraum (K29), Talentvorschau, Aufräumen Sumpf/Aschenfrost
-- Neu `scripts/test_room`: vierter Modus des Testmenüs mit Trainingspuppe (Schadenszähler), Menü auf P / View (Stufe, Talentpunkte, Fähigkeiten Rang 0–9, Ausrüstung, Spielminute, Monster, Bosse); Haken in `boss_test_mode`, `ObjectController` Step/Draw GUI, `ObjectMonster` Step/Draw, `world_progression`, `spell` (Ein-Treffer-Hilfe schont die Puppe); IDE-Ordner.
-- `talent_v3`: `tv3_preview_rect` meidet Karte und Elementring (`tv3_overlap`), Hinweis in der Karte bricht um. Feature-Suite: 21 Prüfungen Testraum, 1 Prüfung Vorschau (1068).
-- Entfernt: `tests/tools/levels/` build_level, swamp, swamp_ground, ashfrost, ashfrost_ground, worldgen, props_common, build_enemies, enemies; Klänge `amb_fg_swamp`, `amb_fg_ruins`. Doku: Boss-Testmodus, Talente, Level & Welten, Audio, Gegner & Spawns, Assets & Pipeline, Roadmap K29, DECISIONS, Bugs & Ideen, AGENTS.md.
-- Tests: alle Suiten PASS (docs, anchors, static, regression 829, feature 1068, boss 199, level 48, classes 151, visual 30, world 100); docs, regression, feature auf dem Endstand, die übrigen vor zwei reinen Zeichenänderungen.
-
-### 2026-12-02 · Claude · Drache als Ultimate-Kampf (K28)
-- Neu `scripts/dragon_ultimate`: geschriebener Ablauf je Phase mit Kombinationen (abgeschnittene Attacken laufen weiter), Kessel aus Feuer (Spieler bleibt drinnen, Wand brennt), Zwischenphase Himmelsbrand (Drache unerreichbar), Enrage Weltenbrand nach 150 s in Phase 4, Ansagen der Mechaniken und Phasen. Haken in `boss_framework_v2`, `boss_choreo` (`bc_complex`), `spell` (`apply_attack_damage`), `run_lives`, `ObjectController` Draw End / Draw GUI; Tornados bewegen sich unabhängig (`dragon_encounter`).
-- Film `record_scene.py dragonult` (Zeitraffer, Liste der Ansagen); Doku: Boss-Design E2, DECISIONS, Roadmap K28, Systemnotizen Bosse und Tests & QA, AGENTS.md.
-- Tests: Regression 829 (7 neue Prüfungen des Ultimate-Kampfs) und Boss 199 PASS auf dem Endstand; Feature 1043, Level 48, Klassen 151, Visual 30, Welt 100, static, docs PASS auf dem Stand vor den letzten zwei kleinen Änderungen (eigene Zeile für Phasentitel, Schutz der Nahkampf-Abfrage). Boss-Suite prüft die festen Sequenzen mit `global.dult_off`. Aufräum-Werkzeug löscht Aufnahmebilder erst nach 3 Stunden. Ein Echtzeit-Video wurde auf Wunsch des Nutzers verworfen, Bilder gelöscht.

@@ -26,7 +26,7 @@ function cast_spell(_spell,_target=undefined) {
         // since 04.12.2026 a crest of ice runs out over the ground (vfx_ice_wave_draw) instead of the flat disc with rings;
         // ice splinters stay (fx_spell_burst), the light is smaller
         effect_add(pl.x,pl.y-10,v.radius,style_ramp(2)[2],45,"icewave");
-        if(tech_row(spell_level(sid))>=2)tech_fx_add("haki",pl.x,pl.y,102,0,.55,2,clamp(round(v.radius*1.2/tech_width("haki",0)),1,3),1,0,0); // rank 9: one Haki ring for the crests
+        if(tech_row(spell_level(sid))>=2)tech_fx_add("haki",pl.x,pl.y,102,0,.55,2,1,1,0,0); // rank 9: one Haki ring for the crests (size 1 since 04.12.2026)
         fx_spell_burst(pl.x,pl.y-10,v.radius,2,vfx_spell_band(sid));
         // since 28.11.: ordinary enemies are frozen for a moment (bosses only slowed): the defensive button of the three slots
         if(!spell_legacy() && spell_level(sid)>=3)spell_nova_variants(pl,v.radius,v.damage,variable_struct_exists(d,"freeze_time") ? d.freeze_time : .8); // choice ranks

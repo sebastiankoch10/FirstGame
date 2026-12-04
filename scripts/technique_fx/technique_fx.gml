@@ -41,6 +41,8 @@ function tech_anchor(_key) {
 }
 /// Whole size factor (1-3) that makes the form about 55 % of the diameter of a hit area of _radius (Techniken & Farben
 /// 2.2: compact inside the hit area, user 04.12.2026 "kleiner, kompakter"); whole factors keep whole art pixels.
+/// Own forms never draw above 1 (user 04.12.2026 "feiner und leiser": one pixel size for all own effects): tech_fx_add
+/// lays a cluster of pieces of size 1 for a factor above 1, rings and shells stay one form of size 1.
 function tech_fit(_key,_row,_radius) {return clamp(floor(_radius*1.1/tech_width(_key,_row)+.25),1,3);}
 /// Seconds from the spawn to the first frame of column 3 (the damage frame) when the form starts at column 1.
 function tech_fx_lead(_dur) {return _dur*2/8;}
@@ -52,7 +54,18 @@ function tech_fx_lead(_dur) {return _dur*2/8;}
 /// the Haki stage), in the Haki ramp of their element (black body, white core; style_ramp_begin with _el >= 100).
 /// _delay: seconds before it starts (a wave that runs on); _haki false when the caller lays one ring for several forms.
 function tech_fx_add(_key,_x,_y,_el,_row,_dur=.5,_from=2,_k=1,_alpha=1,_turn=0,_side=-1,_delay=0,_haki=true) {
+    static rings={haki:1,ring_nova:1,ring_band:1,staubkranz:1,welle_erde:1,welle_eis:1,aura:1,aura_bruch:1,aura_aufrecht:1,aura_niedrig:1,lichtsaeule:1,front_seite:1,front_oben:1,front_unten:1,kette:1,flug:1};
     if(tech_sprite(_key,"k")<0 && tech_sprite(_key,"f")<0 && tech_sprite(_key,"n")<0)return undefined;
+    if(_k>1 && (_side<0 ? style_side() : _side)==0){
+        // own forms keep one pixel size (04.12.2026): a point form becomes a cluster that covers about the same area
+        // (3 pieces around it for factor 2, 6 for 3; on the ground, so flattened, a little later and fainter than the
+        // middle one); rings, shells, columns and fronts stay one form of size 1
+        if(!variable_struct_exists(rings,_key)){
+            var n=_k>=3 ? 6 : 3,d=tech_width(_key,_row)*(_k>=3 ? .62 : .42),a0=vfx_hash(round(_x),round(_y))*360;
+            for(var i=0;i<n;i++){var a=a0+i*360/n;tech_fx_add(_key,_x+lengthdir_x(d,a),_y+lengthdir_y(d*.7,a),_el,_row,_dur,_from,1,_alpha*.8,_turn,0,_delay+.04*(i+1),false);}
+        }
+        _k=1;
+    }
     if(array_length(global.tech_fx)>=64)array_delete(global.tech_fx,0,1);
     var f={key:_key,x:_x,y:_y,el:_el,side:_side<0 ? style_side() : (_side ? 1 : 0),row:_row,age:-max(0,_delay),dur:max(.05,_dur),from:clamp(_from,0,7),k:_k,alpha:_alpha,turn:_turn};
     array_push(global.tech_fx,f);
@@ -95,6 +108,7 @@ function tech_aura_draw(_key,_x,_y,_el,_row,_alpha,_back,_side=0,_k=1,_t=-1) {
 function tech_loop_draw(_key,_x,_y,_el,_row,_t,_alpha,_side,_k=1,_turn=0,_c0=0,_c1=7,_layers=["f","k","n"]) {
     var n=_c1-_c0+1,i=floor((_t<0 ? current_time/1000 : _t)*10),col;
     if(n>=8)col=_c0+(i mod n);else{var m=max(1,2*n-2),j=i mod m;col=_c0+(j<n ? j : m-j);}
+    if(_side==0)_k=min(_k,1); // own forms in one pixel size (04.12.2026)
     var s=TECH_SCALE*_k,ys=(_turn>90 && _turn<270) ? -s : s,on=style_ramp_begin(_el,_side,true);
     for(var l=0;l<array_length(_layers);l++){var spr=tech_sprite(_key,_layers[l]);if(spr>=0)draw_sprite_ext(spr,tech_frame(spr,_row,col),round(_x),round(_y),s,ys,_turn,c_white,_alpha);}
     style_ramp_end(on);

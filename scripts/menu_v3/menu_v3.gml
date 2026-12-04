@@ -225,19 +225,28 @@ function mv3_equipment_draw(_L) {
     // right: inventory
     mv3_card(E.bag_x,E.ay,E.bag_w,E.ah);
     mv3_ribbon(E.bag_x+14,E.ay+14,E.bag_w-28,"Inventar  "+string(array_length(global.equipment_backpack))+" / "+string(equipment_config().backpack_size),26);
-    for(var i=0;i<equipment_config().backpack_size;i++){var br=equipment_bag_rect(G,i);if(br.vis)mv3_slot_cell(br,i<array_length(global.equipment_backpack) ? global.equipment_backpack[i] : undefined,global.equipment_hover==100+i);}
+    for(var i=0;i<equipment_config().backpack_size;i++){var br=equipment_bag_rect(G,i);if(br.vis){var bi=i<array_length(global.equipment_backpack) ? global.equipment_backpack[i] : undefined;mv3_slot_cell(br,bi,global.equipment_hover==100+i,equipment_is_upgrade(bi));}}
     equipment_bag_bar_draw(G);
     mv3_text(E.bag_x+18,E.ay+E.ah-30,pad_hint("Ziehen oder Klick: anlegen / ablegen   Rechtsklick: ablegen / wegwerfen","A: anlegen / ablegen   A halten: ziehen   X: ablegen / wegwerfen"),mv3_col("ink_soft"),.72);
     equipment_tooltip_draw(E);
 }
-function mv3_slot_cell(_r,_item,_hover) {
+function mv3_slot_cell(_r,_item,_hover,_up=false) {
     mv3_rect(_r.x,_r.y,_r.w,_r.h,make_color_rgb(234,222,192));
     mv3_line_rect(_r.x,_r.y,_r.w,_r.h,_hover ? mv3_col("blue") : mv3_col("ivory_dark"));
     if(_hover)mv3_line_rect(_r.x+1,_r.y+1,_r.w-2,_r.h-2,mv3_col("blue_light"));
     if(is_struct(_item)) {
         draw_set_alpha(.22);draw_set_color(equipment_rarity_color(_item.rarity));draw_rectangle(_r.x+3,_r.y+3,_r.x+_r.w-3,_r.y+_r.h-3,false);draw_set_alpha(1);
         var isz=min(_r.w,_r.h)-10;equipment_icon_draw(_item,_r.x+(_r.w-isz)/2,_r.y+(_r.h-isz)/2,isz);
+        if(_up)mv3_upgrade_arrow(_r.x+_r.w-12,_r.y+_r.h-6);
     }
+}
+/// Small green arrow pointing up, bottom right of a bag cell (better than what is worn, user 04.12.2026); _x, _y: its
+/// bottom centre. Dark outline first, so it reads on every icon.
+function mv3_upgrade_arrow(_x,_y) {
+    var x0=round(_x),y0=round(_y);
+    draw_set_color(make_color_rgb(18,40,22));draw_triangle(x0-6,y0-6,x0+6,y0-6,x0,y0-13,false);draw_rectangle(x0-3,y0-7,x0+3,y0+1,false);
+    draw_set_color(make_color_rgb(96,214,104));draw_triangle(x0-4,y0-7,x0+4,y0-7,x0,y0-11,false);draw_rectangle(x0-1,y0-7,x0+1,y0-1,false);
+    draw_set_color(c_white);
 }
 
 // ---------------------------------------------------------------- Zauber
@@ -253,7 +262,9 @@ function mv3_spell_selected() {
 }
 function mv3_spell_geometry(_L) {
     var hw=min(250,_L.aw*.22),lw=min(270,_L.aw*.25),lx=_L.ax+hw+12,dx=lx+lw+12;
-    return {hw:hw,lx:lx,lw:lw,dx:dx,dw:_L.ax+_L.aw-dx,row:34,cry:_L.ay+136,crw:0};
+    // detail and element window share the right part (user 04.12.2026: the detail at half its former width)
+    var full=_L.ax+_L.aw-dx,dw=floor((full-12)*.5);
+    return {hw:hw,lx:lx,lw:lw,dx:dx,dw:dw,ex:dx+dw+12,ew:full-dw-12,row:34,cry:_L.ay+136,crw:0};
 }
 function mv3_spell_row_rect(_S,_L,_k) {var g=_k>=spell_slot_limit(true) ? 1 : 0,i=g==1 ? _k-spell_slot_limit(true) : _k;return {x:_S.lx+14,y:_L.ay+48+g*(spell_slot_limit(true)*_S.row+52)+i*_S.row,w:_S.lw-28,h:_S.row-4};}
 function mv3_spells_step(_L,_mx,_my) {
@@ -276,34 +287,97 @@ function mv3_spells_draw(_L) {
         spell_ui_icon(e.id,r.x+4,r.y+2,26);
         var fp=spell_fused_partner(e.id);
         mv3_text(r.x+38,r.y+3,fp>0 ? spell_title(e.id)+" + "+spell_title(fp) : spell_title(e.id),on ? c_white : mv3_col("ink"),.88);
+        // element marks at the right end (user 04.12.2026), two for a fusion
+        var re=rx_spell_element(e.id),rf=fp>0 ? rx_spell_element(fp) : -1;
+        if(re>=0)mv3_elem_icon(re,r.x+r.w-12-(rf>=0 ? 18 : 0),r.y+r.h*.5);if(rf>=0)mv3_elem_icon(rf,r.x+r.w-12,r.y+r.h*.5);
         for(var p=0;p<9;p++){draw_set_color(p<e.level ? (on ? mv3_col("gold_light") : mv3_col("blue")) : make_color_rgb(190,182,160));draw_circle(r.x+42+p*9,r.y+23,2.5,false);}
     }
-    // detail
+    // detail: half of the former width since 04.12.2026, the other half is the element window (user)
     mv3_card(S.dx,_L.ay,S.dw,_L.ah);
+    mv3_element_window(S.ex,_L.ay,S.ew,_L.ah);
     var e=sel.entry;
-    if(!is_struct(e)){draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink_soft"));draw_text_ext(S.dx+24,_L.ay+40,"Dieser Platz ist noch frei. Zauber kommen ueber Stufenaufstiege und Truhen.",20,S.dw-48);return;}
+    if(!is_struct(e)){draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink_soft"));draw_text_ext(S.dx+24,_L.ay+40,"Dieser Platz ist noch frei. Zauber kommen ueber Stufenaufstiege und Truhen.",20,S.dw-48);mv3_element_tip(S.ex,_L.ay,S.ew,_L.ah);return;}
     var sid=e.id,d=GetSpellData(sid),lv=clamp(e.level,1,9);
-    if(sel.group==0 && spell_fused_partner(sid)>0){spell_fusion_detail_draw(sid,spell_fused_partner(sid),S.dx,_L.ay,S.dw,_L.ah);mv3_spells_fusion_tip(S,_L,rows);return;} // a fusion: its own card (03.12.2026)
+    if(sel.group==0 && spell_fused_partner(sid)>0){spell_fusion_detail_draw(sid,spell_fused_partner(sid),S.dx,_L.ay,S.dw,_L.ah);mv3_spells_fusion_tip(S,_L,rows);mv3_element_tip(S.ex,_L.ay,S.ew,_L.ah);return;} // a fusion: its own card (03.12.2026)
     mv3_rect(S.dx+20,_L.ay+18,58,58,make_color_rgb(250,244,228));mv3_line_rect(S.dx+20,_L.ay+18,58,58,mv3_col("gold"));spell_ui_icon(sid,S.dx+25,_L.ay+23,48);
-    mv3_text(S.dx+92,_L.ay+20,spell_title(sid),mv3_col("ink"),1.35);
-    mv3_text(S.dx+92,_L.ay+52,(sel.group==0 ? "Aktiv" : "Passiv")+"  |  Stufe "+string(lv)+" / 9",mv3_col("ink"),.95);
-    for(var p=0;p<9;p++){draw_set_color(p<lv ? mv3_col("blue") : make_color_rgb(190,182,160));draw_circle(S.dx+S.dw-170+p*16,_L.ay+60,5,false);}
+    var el=rx_spell_element(sid);
+    mv3_text(S.dx+92,_L.ay+18,spell_title(sid),mv3_col("ink"),1.1);
+    mv3_text(S.dx+92,_L.ay+46,(sel.group==0 ? "Aktiv" : "Passiv")+"  |  Stufe "+string(lv)+" / 9"+(el>=0 ? "  |  "+element_name(el) : ""),mv3_col("ink"),.82);
+    for(var p=0;p<9;p++){draw_set_color(p<lv ? mv3_col("blue") : make_color_rgb(190,182,160));draw_circle(S.dx+98+p*14,_L.ay+72,4,false);}
+    if(el>=0)mv3_elem_icon(el,S.dx+S.dw-28,_L.ay+30,true);
     draw_set_color(mv3_col("ink_soft"));draw_line(S.dx+20,_L.ay+88,S.dx+S.dw-20,_L.ay+88);
-    var tw=S.dw-260,yy=_L.ay+100;
+    var tw=S.dw-40,yy=_L.ay+98,lim=_L.ay+_L.ah-92;
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink"));
-    if(is_struct(d)){draw_text_ext_transformed(S.dx+20,yy,d.desc,18,tw/.95,.95,.95,0);yy+=string_height_ext(d.desc,18,tw/.95)*.95+14;}
-    mv3_ribbon(S.dx+20,yy,min(220,tw),"Werte",22);yy+=30;
-    var vt=spell_values_text(sid,lv);draw_set_color(mv3_col("ink"));draw_text_ext_transformed(S.dx+20,yy,vt,19,tw/.92,.92,.92,0);yy+=string_height_ext(vt,19,tw/.92)*.92+14;
-    // choice ranks taken in this run (02.12.2026)
-    var vs=spell_variant_summary(sid);if(vs!="" && yy<_L.ay+_L.ah-70){mv3_ribbon(S.dx+20,yy,min(220,tw),"Wahlraenge",22);yy+=30;draw_set_color(mv3_col("ink"));draw_text_ext_transformed(S.dx+20,yy,vs,19,tw/.92,.92,.92,0);yy+=string_height_ext(vs,19,tw/.92)*.92+14;}
-    if(lv<9 && yy<_L.ay+_L.ah-70){mv3_ribbon(S.dx+20,yy,min(220,tw),"Naechste Stufe",22);yy+=30;draw_set_color(mv3_col("ink"));draw_text_ext_transformed(S.dx+20,yy,spell_upgrade_v2(sid,lv),19,tw/.92,.92,.92,0);}
-    // this run
-    var stt=run_stats_get(sid),vx=S.dx+S.dw-220,vy=_L.ay+100;
-    mv3_rect(vx,vy,200,138,make_color_rgb(246,240,224));mv3_line_rect(vx,vy,200,138,mv3_col("gold"));
-    mv3_ribbon(vx+6,vy-10,188,"In diesem Lauf",20);
+    if(is_struct(d)){draw_text_ext_transformed(S.dx+20,yy,d.desc,18,tw/.86,.86,.86,0);yy+=string_height_ext(d.desc,18,tw/.86)*.86+10;}
+    mv3_ribbon(S.dx+20,yy,min(200,tw),"Werte",22);yy+=28;
+    var vt=spell_values_text(sid,lv);draw_set_color(mv3_col("ink"));draw_text_ext_transformed(S.dx+20,yy,vt,19,tw/.84,.84,.84,0);yy+=string_height_ext(vt,19,tw/.84)*.84+10;
+    // choice ranks taken in this run, with their text (04.12.2026: everything explained)
+    var vs=spell_variant_lines(sid);if(vs!="" && yy<lim-40){mv3_ribbon(S.dx+20,yy,min(200,tw),"Wahlraenge",22);yy+=28;draw_set_color(mv3_col("ink"));draw_text_ext_transformed(S.dx+20,yy,vs,19,tw/.8,.8,.8,0);yy+=string_height_ext(vs,19,tw/.8)*.8+10;}
+    if(lv<9 && yy<lim-40){mv3_ribbon(S.dx+20,yy,min(200,tw),"Naechste Stufe",22);yy+=28;draw_set_color(mv3_col("ink"));draw_text_ext_transformed(S.dx+20,yy,spell_upgrade_v2(sid,lv),19,tw/.8,.8,.8,0);}
+    // this run: a strip at the bottom
+    var stt=run_stats_get(sid),vx=S.dx+20,vy=_L.ay+_L.ah-80,vw=S.dw-40;
+    mv3_rect(vx,vy,vw,64,make_color_rgb(246,240,224));mv3_line_rect(vx,vy,vw,64,mv3_col("gold"));
+    mv3_ribbon(vx+6,vy-10,min(188,vw-12),"In diesem Lauf",20);
     var vals=[["Schaden",stt.damage],["Heilung",stt.healing],["Ausloesungen",stt.casts],["Treffer",stt.hits]];
-    for(var i=0;i<4;i++){mv3_text(vx+14,vy+26+i*26,vals[i][0],mv3_col("ink_soft"),.88);mv3_text(vx+186,vy+26+i*26,mv3_number(vals[i][1]),mv3_col("ink"),.88,fa_right);}
+    for(var i=0;i<4;i++){var cx=vx+12+(i mod 2)*(vw*.5),cy=vy+18+(i div 2)*22;mv3_text(cx,cy,vals[i][0],mv3_col("ink_soft"),.78);mv3_text(cx+vw*.5-24,cy,mv3_number(vals[i][1]),mv3_col("ink"),.78,fa_right);}
     mv3_spells_fusion_tip(S,_L,rows);
+    mv3_element_tip(S.ex,_L.ay,S.ew,_L.ah);
+}
+/// Element window of the spells tab (user 04.12.2026): the seven elements in a circle; those of the hero's abilities light
+/// up, a gold ring marks the element of an auto hit (large talent nodes). Thin lines join every pair with a reaction,
+/// strong lines the pairs he can set off now (rx_owned); below the rule and the list of his reactions with what they do.
+/// Hovering an element explains it (mv3_element_tip, drawn last so it lies on top).
+function mv3_element_geo(_x,_y,_w,_h) {var R=clamp(min(_w*.5-46,_h*.22),56,116);return {cx:_x+_w*.5,cy:_y+66+R,R:R};}
+function mv3_element_pos(_G,_i) {var a=90-_i*360/ELEMENT_COUNT;return [_G.cx+lengthdir_x(_G.R,a),_G.cy+lengthdir_y(_G.R,a)];}
+function mv3_elem_icon(_el,_x,_y,_big=false) {var s=element_sprite(_el,_big);if(s>=0)draw_sprite(s,floor(current_time/110) mod sprite_get_number(s),round(_x),round(_y));}
+function mv3_element_window(_x,_y,_w,_h) {
+    mv3_card(_x,_y,_w,_h);
+    mv3_ribbon(_x+12,_y+14,_w-24,"Elemente und Reaktionen",24);
+    var G=mv3_element_geo(_x,_y,_w,_h),O=rx_owned(),n=ELEMENT_COUNT;
+    for(var a=0;a<n;a++)for(var b=a+1;b<n;b++) {
+        if(!is_struct(rx_pair(a,b)))continue;
+        var pa=mv3_element_pos(G,a),pb=mv3_element_pos(G,b),on=false;
+        for(var q=0;q<array_length(O.pairs);q++)if(O.pairs[q][0]==a && O.pairs[q][1]==b)on=true;
+        if(on){draw_set_alpha(1);draw_set_color(merge_color(element_color(a,1),element_color(b,1),.5));draw_line_width(pa[0],pa[1],pb[0],pb[1],3);}
+        else{draw_set_alpha(.14);draw_set_color(mv3_col("ink_soft"));draw_line(pa[0],pa[1],pb[0],pb[1]);}
+    }
+    draw_set_alpha(1);
+    for(var i=0;i<n;i++) {
+        var p=mv3_element_pos(G,i),lit=O.spell[i] || O.weapon[i],col=element_color(i,1);
+        if(lit){draw_set_alpha(.28);draw_set_color(col);draw_circle(p[0],p[1],25,false);draw_set_alpha(1);}
+        draw_set_color(make_color_rgb(250,244,228));draw_circle(p[0],p[1],18,false);
+        draw_set_color(lit ? col : make_color_rgb(190,182,160));draw_circle(p[0],p[1],18,true);
+        if(O.weapon[i]){draw_set_color(mv3_col("gold"));draw_circle(p[0],p[1],21,true);draw_circle(p[0],p[1],22,true);}
+        var spr=element_sprite(i,true);
+        if(spr>=0)draw_sprite_ext(spr,lit ? floor(current_time/110) mod sprite_get_number(spr) : 0,round(p[0]),round(p[1]),1,1,0,lit ? c_white : make_color_rgb(150,150,150),lit ? 1 : .45);
+        mv3_text(p[0],p[1]+24,element_name(i),lit ? mv3_col("ink") : mv3_col("ink_soft"),.7,fa_center);
+    }
+    var yy=G.cy+G.R+44,tw=_w-40;
+    draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink_soft"));
+    var rule="Zauber hinterlassen ihr Element 4 s am Gegner. Trifft dein Auto-Hit mit einem anderen Element darauf, loest das Paar eine Reaktion aus. Goldring: Element deines Auto-Hits (grosse Talentknoten). Eine Fusion loest ihr Paar selbst aus.";
+    draw_text_ext_transformed(_x+20,yy,rule,18,tw/.72,.72,.72,0);yy+=string_height_ext(rule,18,tw/.72)*.72+10;
+    if(array_length(O.pairs)==0){draw_set_color(mv3_col("ink_soft"));draw_text_ext_transformed(_x+20,yy,"Noch keine Reaktion moeglich.",18,tw/.8,.8,.8,0);}
+    for(var q=0;q<array_length(O.pairs) && yy<_y+_h-30;q++) {
+        var a=O.pairs[q][0],b=O.pairs[q][1],P=rx_pair(a,b),t=element_name(a)+" + "+element_name(b)+" = "+P.name+": "+P.text;
+        draw_set_color(mv3_col("ink"));draw_text_ext_transformed(_x+20,yy,t,18,tw/.76,.76,.76,0);yy+=string_height_ext(t,18,tw/.76)*.76+6;
+    }
+    draw_set_color(c_white);
+}
+/// Tooltip of the element under the mouse: what it does and which of the hero's abilities carry it.
+function mv3_element_tip(_x,_y,_w,_h) {
+    var G=mv3_element_geo(_x,_y,_w,_h);
+    for(var i=0;i<ELEMENT_COUNT;i++) {
+        var p=mv3_element_pos(G,i);if(point_distance(ui_mx(),ui_my(),p[0],p[1])>20)continue;
+        var who="",lists=[global.active_spells,global.passive_spells];
+        for(var g=0;g<2;g++)for(var k=0;k<array_length(lists[g]);k++){var e=lists[g][k];if(!is_struct(e))continue;
+            if(rx_spell_element(e.id)==i)who+=(who=="" ? "" : ", ")+spell_title(e.id);
+            var fp=g==0 ? spell_fused_partner(e.id) : -1;if(fp>0 && rx_spell_element(fp)==i)who+=(who=="" ? "" : ", ")+spell_title(fp);}
+        var txt=element_name(i)+"\n"+element_role_text(i)+(who!="" ? "\nDeine Faehigkeiten: "+who : "");
+        var w=280,h=string_height_ext(txt,18,(w-20)/.85)*.85+18,mx=min(ui_mx()+16,_x+_w-w),my=min(ui_my()+12,_y+_h-h);
+        mv3_rect(mx,my,w,h,make_color_rgb(250,244,228));mv3_line_rect(mx,my,w,h,mv3_col("gold"));
+        draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink"));draw_text_ext_transformed(mx+10,my+9,txt,18,(w-20)/.85,.85,.85,0);draw_set_color(c_white);
+        return;
+    }
 }
 function mv3_crystal(_x,_y,_r,_col) {
     var d=merge_color(_col,c_black,.35),l=merge_color(_col,c_white,.5);
@@ -315,7 +389,7 @@ function mv3_crystal(_x,_y,_r,_col) {
 
 // ---------------------------------------------------------------- Optionen
 function mv3_option_rows() {
-    return [["Vollbild",window_get_fullscreen() ? "Ein" : "Aus"],["Gesamtlautstaerke",fg_audio_volume_label(1)],["Musik",fg_audio_volume_label(2)],
+    return [["Anzeige",render_display_label()],["Gesamtlautstaerke",fg_audio_volume_label(1)],["Musik",fg_audio_volume_label(2)],
         ["Effekte",fg_audio_volume_label(3)],["Ton im Hintergrund",global.audio_background ? "Ein" : "Aus"],["Effektqualitaet",vfx_quality_label()],["Lichtblitze",light_flash_label()]];
 }
 function mv3_option_rect(_L,_i) {var w=min(560,_L.aw/2-48);return {x:_L.ax+24,y:_L.ay+64+_i*50,w:w,h:40};}
@@ -333,7 +407,7 @@ function mv3_options_step(_L,_mx,_my) {
         var r=mv3_option_rect(_L,i);if(!point_in_rectangle(_mx,_my,r.x,r.y,r.x+r.w,r.y+r.h))continue;
         fg_sfx("ui_click");
         switch(i) {
-            case 0:render_set_fullscreen(!window_get_fullscreen());break;
+            case 0:render_set_display_mode((render_display_mode()+1) mod 3);break; // window, fullscreen, fullscreen window
             case 1:fg_audio_cycle_volume("master_volume");break;
             case 2:fg_audio_cycle_volume("music_volume");break;
             case 3:fg_audio_cycle_volume("effects_volume");break;
@@ -364,7 +438,8 @@ function mv3_options_draw(_L) {
             mv3_rect(r.x,r.y,r.w,r.h,hov ? make_color_rgb(250,243,224) : make_color_rgb(244,236,214));mv3_line_rect(r.x,r.y,r.w,r.h,hov ? mv3_col("blue") : mv3_col("ivory_dark"));
             mv3_text(r.x+18,r.y+11,list[i][0],mv3_col("ink"),1);
             var v=string_replace(string_replace(list[i][1],": ",""),":",""),lit=g==1 && i<2 && list[i][1]=="Ein";
-            mv3_button(r.x+r.w-150,r.y+5,136,30,v,(hov || lit) ? 2 : 0,.9);
+            var bw=max(136,string_width(string_upper(v))*.9+24); // long values ("Vollbild im Fenstermodus") get a wider button
+            mv3_button(r.x+r.w-14-bw,r.y+5,bw,30,v,(hov || lit) ? 2 : 0,.9);
         }
     }
     var ty=mv3_cheat_rect(_L,array_length(cr)).y+6;

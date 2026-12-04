@@ -1,76 +1,14 @@
 {
- "date": "2026-12-04 19:18",
- "commit": "d64239e22",
+ "date": "2026-12-04 21:25",
+ "commit": "9766ec757",
  "tier": 3,
  "dirty": true,
  "results": [
   {
    "suite": "docs",
    "status": "PASS",
-   "seconds": 29,
+   "seconds": 4,
    "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-docs.log"
-  },
-  {
-   "suite": "anchors",
-   "status": "PASS",
-   "seconds": 5,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-anchors.log"
-  },
-  {
-   "suite": "static",
-   "status": "PASS",
-   "seconds": 94,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-static.log"
-  },
-  {
-   "suite": "regression",
-   "status": "PASS",
-   "seconds": 286,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-regression.log",
-   "checks": 841.0
-  },
-  {
-   "suite": "feature",
-   "status": "PASS",
-   "seconds": 397,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-feature.log",
-   "checks": 1165.0
-  },
-  {
-   "suite": "boss",
-   "status": "PASS",
-   "seconds": 947,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-boss.log",
-   "checks": 199.0
-  },
-  {
-   "suite": "level",
-   "status": "PASS",
-   "seconds": 389,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-level.log",
-   "checks": 48.0
-  },
-  {
-   "suite": "classes",
-   "status": "PASS",
-   "seconds": 320,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-classes.log",
-   "checks": 151.0
-  },
-  {
-   "suite": "visual",
-   "status": "PASS",
-   "seconds": 217,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-visual.log",
-   "checks": 30.0
-  },
-  {
-   "suite": "world",
-   "status": "PASS",
-   "seconds": 406,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-world.log",
-   "checks": 100.0,
-   "detail": "Absturzcode 0xC0000005 beim Beenden nach vollstaendigem Ergebnis ohne Fehlschlag (bekannter sporadischer Fehler, als PASS gewertet)"
   }
  ]
 }

@@ -114,7 +114,7 @@ function class_move_release(_pl,_k) {
     // arrow rain, impact disc, pixel rings, particles and distortion are not drawn (class_fx_board)
     var bd=!spell_legacy() && attack_fx_has(mage ? "Mage" : "Ranger",_k);
     if(variable_global_exists("class_effects"))for(var i=0;i<array_length(global.class_effects);i++){var ce=global.class_effects[i];if(ce.age==0 && (string_pos("mage_",ce.kind)==1 || string_pos("ranger_",ce.kind)==1) && !variable_struct_exists(ce,"board"))ce.board=bd;}
-    light_pulse(_pl.x,_pl.y-25,100+tier*20,mage ? make_color_rgb(155,115,255) : make_color_rgb(145,240,112),.5,.12);
+    light_own(_pl.x,_pl.y-25,100+tier*20,mage ? make_color_rgb(155,115,255) : make_color_rgb(145,240,112),.5,.12);
     auto_hit_flourish(_pl,_k,_pl.attack_direction,60,30); // own look of every auto hit (01.12.2026)
 }
 /// Attack timeline of a combo step (attack_timeline.gml): Mage 1-4; Ranger 12 = finisher, 3 and 9 = heavy, else light.
@@ -148,7 +148,7 @@ function class_weapon_release(_pl,_step) {
             fg_sfx(count>1 ? "ranger_volley" : "ranger_arrow");
         }
     }
-    light_pulse(_pl.x,_pl.y-25,100+tier*20,mage ? make_color_rgb(155,115,255) : make_color_rgb(145,240,112),.5,.12);
+    light_own(_pl.x,_pl.y-25,100+tier*20,mage ? make_color_rgb(155,115,255) : make_color_rgb(145,240,112),.5,.12);
 }
 function class_effects_step(_dt) {
     if(global.game_paused || !instance_exists(ObjectPlayer) || !variable_global_exists("class_effects"))return;
@@ -163,7 +163,7 @@ function class_effects_step(_dt) {
         if(f.kind=="mage_circle" && f.age>=.3 && f.ticks==0) {
             class_weapon_area(f.x,f.y,f.radius,f.damage);f.ticks++;class_fx_burst(f.x,f.y,f.radius,2,class_fx_board(f));
         }
-        if(f.kind=="sword_wave" && f.age>=.06 && f.ticks==0) {class_weapon_area(f.x,f.y,f.radius,f.damage+0);f.ticks++;var fb=class_fx_board(f);light_pulse(f.x,f.y,f.radius*(fb ? .8 : 2),weapon_fx_color(variable_struct_exists(f,"el") ? f.el : -1,1),fb ? .35 : .7,.25);}
+        if(f.kind=="sword_wave" && f.age>=.06 && f.ticks==0) {class_weapon_area(f.x,f.y,f.radius,f.damage+0);f.ticks++;var fb=class_fx_board(f);light_own(f.x,f.y,f.radius*(fb ? .8 : 2),weapon_fx_color(variable_struct_exists(f,"el") ? f.el : -1,1),fb ? .35 : .7,.25);}
         if(f.kind=="mage_star_nova") {
             if(f.age>=1 && f.ticks==0){class_weapon_area(f.x,f.y,f.radius,f.damage+0);f.ticks++;class_fx_burst(f.x,f.y,f.radius,3,class_fx_board(f));fg_sfx("mage_implosion");}
             if(f.ticks==1 && f.age<1.32){var pulled=spell_targets(f.x,f.y,f.radius*1.4);for(var j=0;j<array_length(pulled);j++){var e=pulled[j];if(boss_is_actor(e))continue;var ox=e.x,oy=e.y,a=point_direction(e.x,e.y-10,f.x,f.y),pull=min(240*_dt,point_distance(e.x,e.y-10,f.x,f.y));e.x+=lengthdir_x(pull,a);e.y+=lengthdir_y(pull,a);scenery_resolve(e,ox,oy);}}
@@ -179,8 +179,8 @@ function class_effects_step(_dt) {
 /// board of Codex, 03.12.2026): only a small soft light; stacked big lights formed a bright disc with a hard edge.
 function class_fx_burst(_x,_y,_radius,_row,_quiet=false) {
     var col=_row<4 ? make_color_rgb(166,116,255) : make_color_rgb(166,235,119);
-    if(_quiet){light_pulse(_x,_y,min(140,_radius),col,.3,.3);return;}
-    class_fx_add("burst"+string(_row),_x,_y,0,_radius,.4);light_pulse(_x,_y,min(360,_radius*2),col,.55,.3);
+    if(_quiet){light_own(_x,_y,min(140,_radius),col,.3,.3);return;}
+    class_fx_add("burst"+string(_row),_x,_y,0,_radius,.4);light_own(_x,_y,min(360,_radius*2),col,.55,.3);
 }
 function class_fx_board(_f) {return variable_struct_exists(_f,"board") && _f.board;}
 /// Class effect sheet rows as pixel composites (render_pipeline): 0 arcane bolt, 4 arrow, 7 dust; others keep the

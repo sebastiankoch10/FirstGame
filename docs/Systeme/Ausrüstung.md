@@ -1,6 +1,6 @@
 ---
 tags: [system, ausruestung]
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 # Ausrüstung
 
@@ -19,6 +19,7 @@ Start ohne Ausrüstung. Gegenstände fallen, werden durch Darüberlaufen aufgeno
 - Item-Icons je Klasse: `spr_item_icons_<swordsman|mage|ranger>` über `equipment_item_icon` und `equipment_item_tier` (Stufe 0–3 aus der Gegenstandsstufe). Am Charakter ist Ausrüstung seit 29.11. nicht zu sehen, auch die Waffe nicht ([[Charaktergrafik]]).
 
 - **Bedienung seit 26.11.** (`scripts/equipment_ui`): Transaktionen `equipment_tx_*`, Ziehen und Ablegen (`equipment_input`, `equipment_drag_draw`), Rechtsklick legt ab, Tooltips aus echten Daten mit Shift-Vergleich (`equipment_tooltip_lines`, `equipment_tooltips_draw`). `equipment_menu_step` und `equipment_tooltip_draw` leiten dorthin weiter. Regeln: [[Progression & Builds]].
+  - `equipment_is_upgrade` (seit 04.12.): ein Gegenstand im Beutel ist besser als der getragene (Anforderungen erfüllt, leerer Platz oder höhere `equipment_score`); der Beutel zeigt dann einen grünen Pfeil ([[UI, HUD & Menüs]]).
 
 ## Seit 29.11. (sechster Auftrag)
 - `equipment_item_icon`: Bild des Stücks `spr_eqi_<Art>`, Waffe je Klasse; die Bilder der Tafel sind Entwürfe zur Auswahl, gezeigt wird bis zur Wahl der erste (`icon_variant` in `scripts/spell`, seit 30.11.); `spr_eq_icons` bleibt für leere Plätze.

@@ -62,7 +62,7 @@ function weapon_element_hit(_t,_dmg) {
                 pl.elem_hit_count=0;pl.elem_blast_next=now+d.blast_gap;
                 var bx=_t.x,by=_t.y-10,victims=spell_targets(bx,by,d.blast_radius);
                 for(var i=0;i<array_length(victims);i++)if(instance_exists(victims[i]))apply_attack_damage(victims[i],_dmg*d.blast_part,pl,0);
-                spell_fx_burst(bx,by,d.blast_radius,1,.35,0);light_pulse(bx,by,d.blast_radius*2.2,element_color(0,1),.8,.25);
+                spell_fx_burst(bx,by,d.blast_radius,1,.35,0);light_own(bx,by,d.blast_radius*2.2,element_color(0,1),.8,.25);
                 if(!variable_global_exists("weapon_elem_sfx") || now-global.weapon_elem_sfx>.18){global.weapon_elem_sfx=now;fg_sfx("explosion");}
             }
             break;

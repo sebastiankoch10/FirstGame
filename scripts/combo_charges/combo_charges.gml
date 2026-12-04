@@ -155,7 +155,7 @@ function combo_field_step(_f,_dt) {
             break;
         case "cx_crown": // Gewitterkrone: bolts on everything in view, one after another
             if(_f.age>=_f.next){_f.next=_f.age+.18;var r=combat_view_rect(0),list=[];with(ObjectMonster)if(hp>0 && point_in_rectangle(x,y,r.left,r.top,r.right,r.bottom))array_push(list,id);with(ObjectBossMonster)if(hp>0)array_push(list,id);
-                if(array_length(list)>0){var e=list[_f.ticks mod array_length(list)];_f.ticks++;apply_attack_damage(e,_f.damage,pl,-3);chain_segment_add(e.x-20,e.y-260,e.x,e.y-12,2,true);light_pulse(e.x,e.y-12,120,style_ramp(3)[1],.5,.15);}}
+                if(array_length(list)>0){var e=list[_f.ticks mod array_length(list)];_f.ticks++;apply_attack_damage(e,_f.damage,pl,-3);chain_segment_add(e.x-20,e.y-260,e.x,e.y-12,2,true);light_own(e.x,e.y-12,120,style_ramp(3)[1],.5,.15);}}
             break;
         case "cx_beam": { // Sternenstrahl / Drachenatem: a beam from the hero; the fire breath sweeps through the densest group
             var t=noone;if(_f.sweep){var best=-1;with(ObjectMonster)if(hp>0 && point_distance(x,y,pl.x,pl.y)<420){var n=0,ex=x,ey=y;with(ObjectMonster)if(hp>0 && point_distance(x,y,ex,ey)<70)n++;if(n>best){best=n;t=id;}}}

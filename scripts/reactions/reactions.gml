@@ -41,6 +41,24 @@ function rx_pair(_a,_b) {
     }
     var k=string(min(_a,_b))+"_"+string(max(_a,_b));return variable_struct_exists(T,k) ? T[$ k] : undefined;
 }
+/// What the hero can set off now (element window of the spells tab, user 04.12.2026): spell[e] true when an ability he
+/// carries leaves element e, weapon[e] true when one of his auto hits carries e (large talent nodes, as weapon_element),
+/// pairs the reactions his auto hits can set off on those states plus the pairs of his fusions ([a, b] with a < b).
+function rx_owned() {
+    var spell=array_create(7,false),weapon=array_create(7,false),pairs=[],fus=[],lists=[global.active_spells,global.passive_spells];
+    for(var g=0;g<2;g++)for(var i=0;i<array_length(lists[g]);i++){var e=lists[g][i];if(!is_struct(e))continue;
+        var el=rx_spell_element(e.id);if(el>=0)spell[el]=true;
+        var fp=g==0 ? spell_fused_partner(e.id) : -1;
+        if(fp>0){var ef=rx_spell_element(fp);if(ef>=0){spell[ef]=true;if(el>=0 && ef!=el)array_push(fus,[min(el,ef),max(el,ef)]);}}}
+    if(!spell_legacy())for(var k=1;k<=9;k++){var node=talent_big_for_hit(k);if(node!="" && talent_big_reached(node)){var we=talent_big_active(node);if(we>=0 && we<7)weapon[we]=true;}}
+    for(var a=0;a<7;a++)for(var b=a+1;b<7;b++) {
+        if(!is_struct(rx_pair(a,b)))continue;
+        var on=(weapon[a] && spell[b]) || (weapon[b] && spell[a]);
+        for(var f=0;f<array_length(fus);f++)if(fus[f][0]==a && fus[f][1]==b)on=true;
+        if(on)array_push(pairs,[a,b]);
+    }
+    return {spell:spell,weapon:weapon,pairs:pairs};
+}
 function rx_key(_a,_b) {return string(min(_a,_b))+"_"+string(max(_a,_b));}
 /// A spell hit leaves the state of its element (apply_attack_damage, spells only).
 function rx_mark(_t,_sid) {

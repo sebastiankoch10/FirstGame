@@ -168,7 +168,7 @@ function spell_lightning_strike(_e,_damage,_from_x,_from_y) {
     var dmg=_damage*((spell_var(103,"ladder") && spell_status_on(_e)) ? 2 : 1);
     apply_attack_damage(_e,dmg,ObjectPlayer,103);_e.shock_time=max(_e.shock_time,round(GetSpellData(103).shock_time));
     chain_segment_add(_from_x,_from_y,_e.x,_e.y-12,vfx_spell_band(103),true);impact_add(_e.x,_e.y-12,"lightning");
-    light_pulse(_e.x,_e.y-12,130,style_ramp(3)[1],.5,.2);
+    light_own(_e.x,_e.y-12,130,style_ramp(3)[1],.5,.2);
     if(spell_var(103,"fork")){var n=spell_targets(_e.x,_e.y-12,90);for(var i=0;i<array_length(n);i++)if(n[i]!=_e){apply_attack_damage(n[i],dmg*.5,ObjectPlayer,103);chain_segment_add(_e.x,_e.y-12,n[i].x,n[i].y-12,1);break;}}
 }
 /// After a lightning cast (chain or storm cell): a ball lightning at the end, every third cast a column from the sky.
@@ -262,7 +262,7 @@ function spell_variant_field_step(_f,_dt) {
         case "orb": // ball lightning rolls to the nearest enemy and crackles
             var best=noone,bd=420,fx0=_f.x,fy0=_f.y;with(ObjectMonster)if(hp>0){var d=point_distance(x,y-10,fx0,fy0);if(d<bd){bd=d;best=id;}}
             if(instance_exists(best) && bd>8){var a=point_direction(_f.x,_f.y,best.x,best.y-10);_f.x+=lengthdir_x(min(bd,110*_dt),a);_f.y+=lengthdir_y(min(bd,110*_dt),a);}
-            if(_f.age>=_f.next){_f.next=_f.age+.3;spell_v2_area(_f.x,_f.y,_f.radius,_f.damage,_f.sid,_f.level);light_pulse(_f.x,_f.y,110,style_ramp(3)[1],.45,.2);}
+            if(_f.age>=_f.next){_f.next=_f.age+.3;spell_v2_area(_f.x,_f.y,_f.radius,_f.damage,_f.sid,_f.level);light_own(_f.x,_f.y,110,style_ramp(3)[1],.45,.2);}
             break;
         case "vines": // vines of the stag's run: normal enemies that step in are held once
             if(_f.age>=_f.next){_f.next=_f.age+.25;var v=spell_targets(_f.x,_f.y,_f.radius);for(var i=0;i<array_length(v);i++){var e=v[i];if(boss_is_actor(e) || array_contains(_f.hit_ids,e.id))continue;array_push(_f.hit_ids,e.id);e.hit_stun=max(e.hit_stun,.8);}}
@@ -292,7 +292,6 @@ function spell_variant_field_draw(_f,_fa) {
             return true;
         case "frost":
             draw_set_alpha(.22*k);draw_set_color(style_ramp(2)[1]);draw_ellipse(_f.x-_f.radius,_f.y-_f.radius*.7,_f.x+_f.radius,_f.y+_f.radius*.7,false);
-            vfx_pixel_ring(_f.x,_f.y,_f.radius,style_ramp(2)[0],.6*k,_f.age*10,4,1);
             for(var i=0;i<8;i++){var a=i*45+15,xx=_f.x+lengthdir_x(_f.radius*.6,a),yy=_f.y+lengthdir_y(_f.radius*.42,a);vfx_pixel_shard(xx,yy,10,style_ramp(2)[0],.8*k);}
             return true;
         case "vines":
@@ -300,7 +299,6 @@ function spell_variant_field_draw(_f,_fa) {
             return true;
         case "lightcircle":case "holy":
             draw_set_alpha(.18*k);draw_set_color(style_ramp(7)[1]);draw_ellipse(_f.x-_f.radius,_f.y-_f.radius*.6+10,_f.x+_f.radius,_f.y+_f.radius*.6+10,false);
-            vfx_pixel_ring(_f.x,_f.y+10,_f.radius,style_ramp(7)[0],.7*k,_f.age*25,3,2);
             for(var i=0;i<6;i++){var a=i*60+_f.age*40,xx=_f.x+lengthdir_x(_f.radius*.7,a),yy=_f.y+10+lengthdir_y(_f.radius*.42,a)-((_f.age*40+i*13) mod 40);draw_set_alpha(.8*k);draw_set_color(style_ramp(7)[0]);draw_rectangle(xx,yy,xx+1,yy+1,false);}
             return true;
     }
@@ -352,6 +350,15 @@ function spell_variant_detail_draw(_e,_x,_y,_w,_h) {
     }
 }
 /// Line of the chosen changes of an ability for menus and tooltips ("" without any).
+/// The chosen choice ranks of an ability with their text, one line each ("Rang 3: Weiter Kreis - ..."); "" before rank 3.
+/// For the tooltip over the HUD icons (user 04.12.2026: "drueber hovern ... was man da eigentlich ausgewaehlt hat").
+function spell_variant_lines(_sid) {
+    var defs=spell_variant_defs(_sid);if(!is_array(defs))return "";
+    var s="";
+    for(var r=3;r<=9;r+=3){if(spell_level(_sid)<r)break;var row=defs[r div 3-1],pk=spell_variant_pick(_sid,r);if(pk=="")continue;var b=pk=="b";
+        s+=(s=="" ? "" : "\n")+"Rang "+string(r)+": "+(b ? row[4] : row[1])+" - "+(b ? row[5] : row[2]);}
+    return s;
+}
 function spell_variant_summary(_sid) {
     var s="";for(var r=3;r<=9;r+=3){var t=spell_variant_title(_sid,r);if(t!="")s+=(s=="" ? "" : " | ")+t;}
     return s;
@@ -443,13 +450,30 @@ function spell_variant_pv3_step(_pl,_st,_dt) {
     }
     if(spell_var(306,"shield")){_st.fshield_t-=_dt;if(_st.fshield_t<=0){_st.fshield_t=15;_st.fshield=_pl.max_hp*.12;_st.flash=.3;if(_st.fairy.active)spell_link(_st.fairy.x,_st.fairy.y,_pl.x,_pl.y-14,7);}}
 }
-/// Hirschgeist, one stag (_side 0 behind the hero, 1 the second of the herd in front).
+/// Where a companion stands (user 04.12.2026: "die brauchen mehr Abstand ... der Hirsch muss nicht bei mir sein"): a spot of
+/// its own round the hero at _rmin.._rmax px (the ground flattened to .7), never in front of him (below him on screen, where
+/// it would hide his figure). While the hero stands the spot changes every 2.2-3.8 s, so the companion walks about by
+/// itself; while he walks it keeps its spot and walks along, unless _always (the Hirschgeist roams all the time, user
+/// 04.12.2026). Deterministic (hash of the spot number), no random number of the game, so seeded runs stay the same.
+function companion_spot(_s,_hx,_hy,_dt,_seed,_rmin,_rmax,_always=false) {
+    if(!variable_struct_exists(_s,"spot_i")){_s.spot_t=0;_s.spot_i=0;_s.spot_hx=_hx;_s.spot_hy=_hy;}
+    var walking=point_distance(_hx,_hy,_s.spot_hx,_s.spot_hy)>40*max(_dt,.001);_s.spot_hx=_hx;_s.spot_hy=_hy;
+    if(!walking || _always)_s.spot_t-=_dt;
+    if(_s.spot_t<=0){_s.spot_i++;_s.spot_t=2.2+1.6*(vfx_hash(_s.spot_i,_seed+3)*.5+.5);}
+    var a=(vfx_hash(_s.spot_i,_seed)*.5+.5)*360;if(lengthdir_y(1,a)>.5)a=360-a;
+    var r=lerp(_rmin,_rmax,vfx_hash(_s.spot_i,_seed+1)*.5+.5);
+    return [_hx+lengthdir_x(r,a),_hy+lengthdir_y(r*.7,a)];
+}
+/// Hirschgeist, one stag (_side 0 and 1: the second of the herd has a spot of its own).
 function pv3_stag_step(_pl,_sg,_v5,_dt,_side) {
-    if(!_sg.active){_sg.active=true;_sg.x=_pl.x-30;_sg.y=_pl.y;_sg.t=_v5.every*(.5+_side*.5);_sg.state=0;tech_summon(_sg.x,_sg.y,6,tech_row(spell_level(305)));} // appears (K46 Beschwoerung)
+    if(!_sg.active){_sg.active=true;_sg.x=_pl.x+(_side ? 70 : -70);_sg.y=_pl.y-20;_sg.t=_v5.every*(.5+_side*.5);_sg.state=0;tech_summon(_sg.x,_sg.y,6,tech_row(spell_level(305)));} // appears (K46 Beschwoerung)
     _sg.age+=_dt;
     if(_sg.state==0) {
         var fd=(variable_instance_exists(_pl,"facing_direction") ? _pl.facing_direction : 0)+_side*180,k5=1-exp(-5*_dt);
         var gx=_pl.x-lengthdir_x(34,fd),gy=_pl.y-lengthdir_y(22,fd)+4;
+        // roams by itself 80-150 px away all the time (user 04.12.2026: "weiter weg ... unabhaengig rumlaufen, die ganze Zeit");
+        // Hueter keeps the old place behind the hero, guarding is its point
+        if(!spell_var(305,"guard")){var sp=companion_spot(_sg,_pl.x,_pl.y+4,_dt,21+_side*7,80,150,true);gx=sp[0];gy=sp[1];k5=1-exp(-(point_distance(_sg.x,_sg.y,gx,gy)>170 ? 5 : 2.2)*_dt);}
         if(abs(gx-_sg.x)>2)_sg.face=gx>_sg.x ? 1 : -1;
         _sg.x=lerp(_sg.x,gx,k5);_sg.y=lerp(_sg.y,gy,k5);
         _sg.t-=_dt;
@@ -471,7 +495,7 @@ function pv3_stag_step(_pl,_sg,_v5,_dt,_side) {
         with(ObjectBossMonster)if(hp>0 && !array_contains(hit,id) && point_distance(x,y-20,sx,sy)<=w+body_radius*.7){array_push(hit,id);apply_attack_damage(id,_v5.damage,_pl,305);}
         // the antler arc of the technique book on the strike (K46, second delivery), at most one every .15 s
         _sg.arc_t=(variable_struct_exists(_sg,"arc_t") ? _sg.arc_t : 0)-_dt;
-        if(array_length(hit)>nh && _sg.arc_t<=0){_sg.arc_t=.15;tech_fx_add("schlag_hirsch",sx+lengthdir_x(18,_sg.dir),sy-16+lengthdir_y(12,_sg.dir),6,tech_row(spell_level(305)),.3,2,1,1,_sg.dir,0);}
+        if(array_length(hit)>nh && _sg.arc_t<=0){_sg.arc_t=.15;tech_fx_add("schlag_hirsch",sx+lengthdir_x(12,_sg.dir),sy-11+lengthdir_y(8,_sg.dir),6,tech_row(spell_level(305)),.3,2,1,1,_sg.dir,0);}
         if(vfx_random(1)<.8*fxp_rate())fxp_add(_sg.x+vfx_random_range(-4,4),_sg.y-8+vfx_random_range(-6,6),-lengthdir_x(30,_sg.dir),-lengthdir_y(30,_sg.dir),vfx_random_range(.2,.4),6,1,FXP_EMBER,FXP_EMIT,0,2,0,.85);
         // Dornenfaehrte (choice rank 6): vines along the run hold enemies
         if(spell_var(305,"thorns")){_sg.vine_d=(variable_struct_exists(_sg,"vine_d") ? _sg.vine_d : 0)+run;if(_sg.vine_d>=60){_sg.vine_d=0;spell_field_add(305,"vines",_sg.x,_sg.y-6,40,0,2.5,6);}}
@@ -479,7 +503,7 @@ function pv3_stag_step(_pl,_sg,_v5,_dt,_side) {
             // Doppelsturm (choice rank 3): a second run right after the first
             var tg2=(spell_var(305,"double") && !_sg.second) ? combat_nearest(_pl,_v5.range) : noone;
             if(instance_exists(tg2)){_sg.second=true;_sg.dir=point_direction(_sg.x,_sg.y,tg2.x,tg2.y);_sg.left=_v5.length;_sg.hit=[];_sg.face=tg2.x>=_sg.x ? 1 : -1;}
-            else _sg.state=0;
+            else{_sg.state=0;if(variable_struct_exists(_sg,"spot_i"))_sg.spot_t=0;} // back to a new spot of its own
         }
     }
 }
@@ -488,7 +512,9 @@ function pv3_fairy_step(_pl,_fy,_v6,_dt,_side) {
     var k6=1-exp(-6*_dt),fight=spell_var(306,"fight");
     if(!_fy.active){_fy.active=true;_fy.x=_pl.x+20;_fy.y=_pl.y-40;_fy.t=_v6.every*(.5+_side*.5);tech_summon(_fy.x,_fy.y+27,7,tech_row(spell_level(306)));} // appears (K46 Beschwoerung)
     _fy.age+=_dt;
-    _fy.x=lerp(_fy.x,_pl.x+lengthdir_x(26,_fy.age*70+_side*180),k6);_fy.y=lerp(_fy.y,_pl.y-38+lengthdir_y(8,_fy.age*110),k6);
+    // hovers at a spot of its own 40-70 px away (user 04.12.2026: companions need more distance)
+    var fsp=companion_spot(_fy,_pl.x,_pl.y,_dt,41+_side*7,40,70),kf=1-exp(-2.5*_dt);
+    _fy.x=lerp(_fy.x,fsp[0],kf);_fy.y=lerp(_fy.y,fsp[1]-38+lengthdir_y(5,_fy.age*110),kf);
     _fy.t-=_dt;
     if(_fy.t<=0) {
         if(_pl.hp<_pl.max_hp*(fight ? .5 : .9)) {
@@ -508,11 +534,11 @@ function pv3_fairy_step(_pl,_fy,_v6,_dt,_side) {
 function pv3_stag_draw(_sg) {
     if(!_sg.active)return;
     var spr=asset_get_index("spr_comp_stag"),pg=vfx_palette(6),bob=_sg.state==0 ? round(sin(_sg.age*4)*1.5) : 0;
-    vfx_glow_disc(_sg.x,_sg.y-10,_sg.state==1 ? 18 : 13,pg[1],_sg.state==1 ? .28 : .16);
+    vfx_glow_disc(_sg.x,_sg.y-7,_sg.state==1 ? 12 : 9,pg[1],_sg.state==1 ? .28 : .16); // two thirds since 04.12.2026
     // figure of the technique book (K46, Codex formen/hirschgeist): eight directions, walks, strikes
-    var dir=tech_form_dir(_sg,_sg.face>0 ? 0 : 180),gk=spell_var(305,"great") ? 1.5 : 1;
+    var dir=tech_form_dir(_sg,_sg.face>0 ? 0 : 180),gk=1; // "Grosser Hirsch" no longer drawn at 1.5: one pixel size (04.12.2026), its run carries the choice
     if(tech_form_draw("hirschgeist",_sg.state==1 ? "angriff" : (_sg.fmove>0 ? "laufen" : "stehen"),_sg.x,_sg.y,dir,_sg.age,_sg.state==1 ? 1 : .92,gk))return;
-    if(spr>=0)draw_sprite_ext(spr,floor(_sg.age*(_sg.state==1 ? 14 : 7)) mod 4,round(_sg.x),round(_sg.y)+bob,_sg.face*(spell_var(305,"great") ? 1.5 : 1),spell_var(305,"great") ? 1.5 : 1,0,c_white,_sg.state==1 ? .95 : .8);
+    if(spr>=0)draw_sprite_ext(spr,floor(_sg.age*(_sg.state==1 ? 14 : 7)) mod 4,round(_sg.x),round(_sg.y)+bob,_sg.face,1,0,c_white,_sg.state==1 ? .95 : .8);
     else {vfx_px(_sg.x-4,_sg.y-12,8,pg[1],.8);vfx_px(_sg.x+_sg.face*5,_sg.y-17,4,pg[2],.9);}
 }
 function pv3_fairy_draw(_fy,_pl) {

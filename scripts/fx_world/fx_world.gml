@@ -35,7 +35,7 @@ function fx_hit(_target,_source,_sid,_crit) {
         fxp_add(hx,hy,lengthdir_x(sp,a),lengthdir_y(sp,a)-25,vfx_random_range(.07,.17),el,1,FXP_STREAK,FXP_EMIT,260,6,.05);}
     if(el==2)repeat(fxp_n(2))fxp_add(hx,hy,vfx_random_range(-40,40),-vfx_random_range(20,60),vfx_random_range(.25,.45),2,1,FXP_SHARD,FXP_EMIT,240,1.5,.1);
     if(el==1)repeat(fxp_n(2))fxp_add(hx,hy,vfx_random_range(-25,25),-vfx_random_range(30,70),vfx_random_range(.3,.55),1,1,FXP_EMBER,FXP_EMIT,-60,2,.15);
-    if(_crit){fx_shock(hx,hy,36,1.6,.22);light_pulse(hx,hy,80,vfx_palette(el)[1],.7*fx_flash_k(),.12);}
+    if(_crit){fx_shock(hx,hy,36,1.6,.22);light_own(hx,hy,80,vfx_palette(el)[1],.7*fx_flash_k(),.12);}
 }
 /// Element look of a dying enemy from its status (burning, chilled, shocked), otherwise dust and pale motes.
 function fx_death_element(_e) {
@@ -82,7 +82,7 @@ function fx_enemy_death(_e,_shard=-1) {
     if(el==1){repeat(fxp_n(4))fxp_add(fx+vfx_random_range(-6,6),cy,vfx_random_range(-30,30),-vfx_random_range(40,90),vfx_random_range(.4,.8),1,vfx_choose(1,2),FXP_EMBER,FXP_EMIT,-70,2,0);if(f.deaths<=2)fxp_decal(fx,fy+2,8*s,1,2.5);}
     if(el==3)repeat(fxp_n(4)){var a=vfx_random(360);fxp_add(fx,cy,lengthdir_x(220,a),lengthdir_y(220,a),vfx_random_range(.06,.12),3,1,FXP_STREAK,FXP_EMIT,0,4,0);}
     fxp_add(fx,cy,0,0,.07,el==0 ? de : el,round(5*s),FXP_FLASH,FXP_EMIT);
-    if(f.deaths<=3)light_pulse(fx,cy,70*s,vfx_palette(de)[1],.55*fx_flash_k(),.18);
+    if(f.deaths<=3)light_own(fx,cy,70*s,vfx_palette(de)[1],.55*fx_flash_k(),.18);
 }
 /// A boss dissolves into its elements (_els: element indices): a large discharge, fragments flung outward and a rising
 /// column of motes. The large particles themselves are instances (element_boss_burst).

@@ -14,6 +14,13 @@ function equipment_requirements(_item) {
     return r;
 }
 function equipment_requirements_met(_item) {var r=equipment_requirements(_item);for(var i=0;i<array_length(r);i++)if(!r[i].ok)return false;return true;}
+/// True when an item of the bag beats what is worn in its slot (or the slot is empty) and its requirements are met:
+/// the bag shows a small green arrow on it (user 04.12.2026). Same rating as the automatic swap (equipment_score).
+function equipment_is_upgrade(_item) {
+    if(!is_struct(_item) || !equipment_requirements_met(_item))return false;
+    var cur=global.equipment[$ _item.slot];
+    return !is_struct(cur) || equipment_score(_item)>equipment_score(cur)+.0001;
+}
 function equipment_bag_full() {return array_length(global.equipment_backpack)>=equipment_config().backpack_size;}
 /// Total item count (equipped + backpack): every transaction must keep it (checked by the feature harness).
 function equipment_item_count() {var n=array_length(global.equipment_backpack),s=equipment_slots();for(var i=0;i<array_length(s);i++)if(is_struct(global.equipment[$ s[i]]))n++;return n;}
