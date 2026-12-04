@@ -23,8 +23,10 @@ function cast_spell(_spell,_target=undefined) {
         else{cast_chain_lightning(_target,v.damage,v.chain_targets,v.chain_range,pl,v.splash,true);if(!spell_legacy())spell_lightning_after(global.chain_last_x,global.chain_last_y,_target,v.damage);}
     } else if(sid==SPELL.FROST_NOVA) {
         combat_area_hit(pl.x,pl.y-10,v.radius,v.damage,pl,0,0,round(d.slow_time*pl.status_factor*spell_cold_duration_factor()),d.slow_factor,sid);
-        effect_add(pl.x,pl.y-10,v.radius,make_color_rgb(138,218,255),22,"nova");
-        spell_fx_burst(pl.x,pl.y-10,v.radius,2,.4,vfx_spell_band(sid));
+        // since 04.12.2026 a crest of ice runs out over the ground (vfx_ice_wave_draw) instead of the flat disc with rings;
+        // ice splinters stay (fx_spell_burst), the light is smaller
+        effect_add(pl.x,pl.y-10,v.radius,style_ramp(2)[2],45,"icewave");
+        fx_spell_burst(pl.x,pl.y-10,v.radius,2,vfx_spell_band(sid));
         // since 28.11.: ordinary enemies are frozen for a moment (bosses only slowed): the defensive button of the three slots
         if(!spell_legacy() && spell_level(sid)>=3)spell_nova_variants(pl,v.radius,v.damage,variable_struct_exists(d,"freeze_time") ? d.freeze_time : .8); // choice ranks
         else if(variable_struct_exists(d,"freeze_time") && d.freeze_time>0){var frozen=spell_targets(pl.x,pl.y-10,v.radius);for(var fz=0;fz<array_length(frozen);fz++)if(instance_exists(frozen[fz]) && !boss_is_actor(frozen[fz]))frozen[fz].hit_stun=max(frozen[fz].hit_stun,d.freeze_time);}

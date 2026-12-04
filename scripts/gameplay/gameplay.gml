@@ -201,7 +201,9 @@ function player_receive_damage(_pl,_amount,_height="ground") {
     return true;
 }
 function effect_add(_x,_y,_radius,_color,_life,_style="") {
-    light_pulse(_x,_y,max(90,_radius*2.8),_color,0.95,min(0.45,_life/60));
+    if(_style=="icewave")light_pulse(_x,_y,max(80,_radius*1.4),_color,.45,.3); // the frost nova's wave carries its own light tones
+    else if(_style=="fire")light_pulse(_x,_y,max(80,_radius*1.6),_color,.6,min(.35,_life/60)); // compact explosion light (user 04.12.2026)
+    else light_pulse(_x,_y,max(90,_radius*2.8),_color,0.95,min(0.45,_life/60));
     if (!variable_global_exists("combat_effects")) global.combat_effects=[];
     if (array_length(global.combat_effects)>=96) array_delete(global.combat_effects,0,1);
     array_push(global.combat_effects,{x:_x,y:_y,radius:_radius,color:_color,life:_life,total:_life,style:_style});

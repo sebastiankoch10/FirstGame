@@ -142,16 +142,19 @@ function hzd_twister_active(_h,_age) {
 /// with height runs along the hit band, dark at its foot and lit on top, the far half thin behind, the near half large
 /// in front (also in front of the dragon's feet); dust billows along its foot, clods are thrown over the crest and fall
 /// behind it, pebbles hop ahead, rubble and settling dust stay on the churned ground. No fire, no flat fill.
-function hzd_earth_wave(_ring,_age,_active,_seed) {
+/// Technique "Welle/Ring" (K46 technique book): _pal [dark, mid, lit, top, hi, dust] gives another material (the frost
+/// nova draws it in ice, 04.12.2026), _hk scales the height of the crest and the burst at the centre (1 = the dragon).
+function hzd_earth_wave(_ring,_age,_active,_seed,_pal=undefined,_hk=1) {
     var k=hz_act_fade(_age,_active);if(k<=0)return;
     hz_act_budget(0);
     var cx=_ring.x,cy=_ring.y,r1=_ring.radius,r0=geo_inner(_ring),rc=lerp(r0,r1,.62),t=current_time/1000,v=combat_view_rect(),q=hzd_quality();
     // lit earth on dark forest ground: the colours carry the light, the shadow on the ground carries the height
     var dark=make_color_rgb(60,45,31),mid=make_color_rgb(120,92,60),lit=make_color_rgb(170,136,92),top=make_color_rgb(210,178,126),hi=make_color_rgb(240,216,168),dust=make_color_rgb(150,128,98),shade=make_color_rgb(16,11,8);
-    var m=clamp(round(rc*2*pi/4*q),30,480),ch=(64+.1*rc)*(1-.25*_age/max(.01,_active));
+    if(is_array(_pal)){dark=_pal[0];mid=_pal[1];lit=_pal[2];top=_pal[3];hi=_pal[4];dust=_pal[5];}
+    var m=clamp(round(rc*2*pi/4*q),30,480),ch=(64+.1*rc)*(1-.25*_age/max(.01,_active))*_hk;
     // the burst of rock at the dragon's feet when it strikes
     global.hzd_mask_boss=false;
-    if(_age<.45){var bq=_age/.45;for(var j=0;j<round(22*q);j++){var h=vfx_hash(j,_seed+61)*.5+.5,a=j*16+h*15,d=(30+80*h)*bq,z=sin(bq*pi)*(45+60*h);
+    if(_age<.45){var bq=_age/.45;for(var j=0;j<round(22*q);j++){var h=vfx_hash(j,_seed+61)*.5+.5,a=j*16+h*15,d=(30+80*h)*bq*_hk,z=sin(bq*pi)*(45+60*h)*_hk;
         if(lengthdir_y(1,a)>0)hzd_px(cx+lengthdir_x(d,a),cy+lengthdir_y(d*.7,a)-z,h>.6 ? 5 : 4,h>.5 ? lit : mid,1-bq*.5);}}
     for(var pass=0;pass<2;pass++) {
         global.hzd_mask_boss=pass==0; // the far half lies behind the dragon, the near half in front of its feet

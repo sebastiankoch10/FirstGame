@@ -350,7 +350,8 @@ function vfx_ember_field_draw(_f,_b,_fa) {
 /// whole-pixel scale 1 (no stretching), element details on the pixel grid; more detail per band.
 function vfx_projectile_draw(_kind,_x,_y,_dir,_radius,_band,_spr,_img,_tint=c_white) {
     var el=_kind=="fire" ? 1 : (_kind=="ice" ? 2 : 4),pal=vfx_palette(el),tl=18+_band*10,t=current_time/1000;
-    for(var g=0;g<3;g++)vfx_glow_disc(_x-lengthdir_x(tl*g/3,_dir),_y-lengthdir_y(tl*g/3,_dir),_radius*(1-.28*g),pal[1],(.13+.05*_band)*(1-.3*g));
+    // halo smaller since 04.12.2026 (user), the core carries the flight
+    for(var g=0;g<3;g++)vfx_glow_disc(_x-lengthdir_x(tl*g/3,_dir),_y-lengthdir_y(tl*g/3,_dir),_radius*.7*(1-.28*g),pal[1],(.13+.05*_band)*(1-.3*g));
     if(_kind=="arcane") {
         // rune core: a pixel diamond with a light centre and motes circling it
         var s=5+_band*2;
@@ -369,9 +370,13 @@ function vfx_projectile_draw(_kind,_x,_y,_dir,_radius,_band,_spr,_img,_tint=c_wh
 /// additive glow (never a dark or opaque disc), an expanding pixel ring and element details.
 function vfx_area_effect_draw(_e) {
     var f=1-_e.life/_e.total,k=1-f,r=_e.radius,st=variable_struct_exists(_e,"style") ? _e.style : "";
-    vfx_glow_disc(_e.x,_e.y,r*(.35+.65*f),_e.color,.22*k);
-    vfx_pixel_ring(_e.x,_e.y,r*(.35+.65*f),_e.color,.9*k,f*60,0,2);
-    vfx_pixel_ring(_e.x,_e.y,r,merge_color(_e.color,c_black,.35),.55*k,-f*40,4,1);
+    if(st=="icewave"){vfx_ice_wave_draw(_e,f);return;}
+    // fire: no flat disc and no ring line under the explosion any more (user 04.12.2026; rule 8.8, M13), only the embers
+    if(st!="fire"){
+        vfx_glow_disc(_e.x,_e.y,r*(.35+.65*f),_e.color,.22*k);
+        vfx_pixel_ring(_e.x,_e.y,r*(.35+.65*f),_e.color,.9*k,f*60,0,2);
+        vfx_pixel_ring(_e.x,_e.y,r,merge_color(_e.color,c_black,.35),.55*k,-f*40,4,1);
+    }
     if(st=="nova") {
         // ice shards fly out with the ring and stay upright (crystal language)
         var n=max(8,round(r/10));
@@ -386,6 +391,16 @@ function vfx_area_effect_draw(_e) {
     }
 }
 
+/// Frost nova since 04.12.2026 (user: "wie die Bodenfähigkeit des Drachen, nur in Eis"): the technique Welle/Ring of the
+/// dragon's slam (hzd_earth_wave) as a crest of ice that runs out from the player to the hit radius in .35 s and then
+/// settles; colours from the ice ramp of the own side (style_colors), no flat disc and no ring line.
+function vfx_ice_wave_draw(_e,_f) {
+    var T=_e.total/60,age=_f*T,run=.35,q=clamp(age/run,0,1),rr=lerp(14,_e.radius,1-power(1-q,2)),band=max(18,_e.radius*.28);
+    var R=style_ramp(2,0),pal=[merge_color(R[3],c_black,.35),R[3],R[2],R[1],R[0],merge_color(R[1],R[2],.5)];
+    hz_boss_rect(); // fresh masks of the boss and the player (also when no hazard is drawn this frame)
+    hzd_earth_wave({x:_e.x,y:_e.y+10,radius:rr,shape:"ring",inner:max(0,rr-band)},age,run+.1,round(_e.x*.37+_e.y*.71),pal,.6);
+    draw_set_alpha(1);draw_set_color(c_white);
+}
 /// Wisp Sentinel: a small living light (flickering pixel core, soft halo) with a tail of motes along its orbit.
 function vfx_wisp_draw(_f,_b,_fa) {
     var pal=vfx_palette(_f.element),tick=floor(_f.age*16),tails=2+_b*2;

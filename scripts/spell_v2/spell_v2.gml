@@ -90,7 +90,7 @@ function spell_boss_factor(_sid) {
 function spell_fx_burst(_x,_y,_radius,_element,_duration=.4,_band=2) {
     if(array_length(global.spell_bursts)>=64)array_delete(global.spell_bursts,0,1);
     array_push(global.spell_bursts,{x:_x,y:_y,radius:_radius,element:_element,age:0,duration:_duration,band:_band});
-    light_pulse(_x,_y,min(280,_radius*1.7),spell_element_color(_element),.5*vfx_band_alpha(_band),min(.3,_duration));
+    light_pulse(_x,_y,min(280,_radius*1.7),spell_element_color(_element),(_element==3 ? .25 : .5)*vfx_band_alpha(_band),min(.3,_duration)); // lightning: half (user 04.12.2026, "weniger leuchten")
     spell_vfx_burst(_x,_y,_radius,_element,_band);
     fx_spell_burst(_x,_y,_radius,_element,_band); // pixel particles (scripts/fx_spells)
 }
@@ -297,10 +297,12 @@ function spell_fx_draw(_x,_y,_radius,_element,_progress,_alpha) {
     if(_alpha<1){if(_alpha>=.8)vfx_pixel_ring(_x,_y,_radius*(.15+.5*_progress),merge_color(col,c_white,.45),.7*k,-_progress*140,4,1);return;}
     // Endgame band: the painted burst sprite as a core, capped in size (large areas are carried by the pixel rings).
     var row=_element==0 || _element==7 ? 4 : clamp(_element-1,0,5),spr=asset_get_index("spr_v2_fx_"+string(row));
-    var frame=clamp(floor(_progress*4),0,3),size=min(_radius,110)*2/208;
+    // since 04.12.2026 (user: "kompakter, mehr Animation"): the burst grows out of its core and turns a little while it
+    // plays; lightning at a little more than half the opacity ("weniger leuchten")
+    var frame=clamp(floor(_progress*4),0,3),grow=.65+.4*(1-power(1-_progress,3)),size=min(_radius,110)*2/208*grow,turn=(vfx_hash(round(_x),round(_y))>0 ? 1 : -1)*_progress*40,ak=_element==3 ? .4 : 1;
     // lightning and arcane change with the version of the colour table (style_colors, K46 8.2), so their painted sprite
     // is recoloured through the ramp; the other elements keep their painted gradient until the technique sheets replace it
-    var rs=(_element==3 || _element==4) && style_ramp_begin(_element,style_side());draw_sprite_ext(spr,frame,_x,_y,size,size,0,c_white,.85*clamp((1-_progress)*2,0,1));style_ramp_end(rs);
+    var rs=(_element==3 || _element==4) && style_ramp_begin(_element,style_side());draw_sprite_ext(spr,frame,_x,_y,size,size,turn,c_white,.85*ak*clamp((1-_progress)*2,0,1));style_ramp_end(rs);
 }
 /// Small persistent spell core (summon, seed, gravity): the painted 4-frame sprite at a fixed small radius.
 function spell_fx_core_draw(_x,_y,_radius,_element,_progress,_alpha) {

@@ -1,7 +1,5 @@
 {
-  "failures": [],
   "metrics": {
-    "seq_natural_sequences": 1.0,
     "seq_natural_regular": 1.0,
     "storm_warden_oracle_contacts": 2.0,
     "storm_warden_cases": 18.0,
@@ -40,7 +38,8 @@
     "seq_P3_7_seconds": 23.0,
     "seq_P4_8_seconds": 31.716666666666665,
     "seq_P4_9_seconds": 28.916666666666668,
-    "seq_P4_10_seconds": 28.95
+    "seq_P4_10_seconds": 28.95,
+    "seq_natural_sequences": 1.0
   },
   "rows": [
     {
@@ -822,18 +821,18 @@
       "start_unsafe": false
     },
     {
-      "label": "storm_warden kite 560px",
       "forced_catchup": true,
+      "label": "storm_warden kite 560px",
       "hazards": 116.0,
       "frames": 2700.0,
       "catchups": 1.0,
-      "reach": 30.0,
       "kinds": [
         "dragon_twister",
         "dragon_vortex",
         "dragon_fire_ring",
         "dragon_cone"
       ],
+      "reach": 30.0,
       "reach_abilities": [
         "meteor",
         "slam",
@@ -842,18 +841,18 @@
       "contacts": 9.0
     },
     {
-      "label": "twins kite 560px",
       "forced_catchup": false,
+      "label": "twins kite 560px",
       "hazards": 51.0,
       "frames": 2700.0,
       "catchups": 4.0,
-      "reach": 31.0,
       "kinds": [
         "twins_trail_fire",
         "twins_ice_flood",
         "twins_ice_vortex",
         "twins_fire_flood"
       ],
+      "reach": 31.0,
       "reach_abilities": [
         "7",
         "3",
@@ -864,12 +863,11 @@
       "contacts": 4.0
     },
     {
-      "label": "behemoth kite 560px",
       "forced_catchup": false,
+      "label": "behemoth kite 560px",
       "hazards": 60.0,
       "frames": 2700.0,
       "catchups": 4.0,
-      "reach": 23.0,
       "kinds": [
         "swamp_bloom",
         "swamp_acid",
@@ -877,6 +875,7 @@
         "swamp_closing",
         "swamp_spores"
       ],
+      "reach": 23.0,
       "reach_abilities": [
         "9",
         "3",
@@ -1053,8 +1052,9 @@
   ],
   "passed": true,
   "checks": 199.0,
-  "exit_code": 3221225477,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\boss\\20261204-004032",
+  "failures": [],
+  "exit_code": 0,
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\boss\\20261204-100117",
   "exceptions": [],
   "captures": [
     "behemoth-A2-P3.png",
@@ -1069,6 +1069,5 @@
     "twins-A8-P3.png",
     "twins-catchup.png"
   ],
-  "test_type": "native Windows VM, injected input; not manual play",
-  "exit_note": "Absturzcode 0xC0000005 beim Beenden nach vollstaendigem Ergebnis ohne Fehlschlag (bekannter sporadischer Fehler, als PASS gewertet)"
+  "test_type": "native Windows VM, injected input; not manual play"
 }

@@ -326,7 +326,7 @@ Ein Regelwerk für alles Sichtbare an Angriffen, Fähigkeiten und Gefahren. Es g
 
 **Technikbuch (Nutzer 04.12.2026, K46; ersetzt die Einzelanfertigung je Attacke):** Codex zeichnet wiederverwendbare Grundtechniken und Bausteine in Graustufen; Claude setzt daraus Attacken zusammen und färbt sie über die zentrale Tabelle. Codex beginnt unabhängig von der Farbwahl. Helligkeit kodiert die Farbrampe, Alpha getrennt die Deckkraft. Drei deckungsgleiche Dateien (`ferne`, `kern`, `naehe`), Zellen 512 × 512 (große Formen 1024 × 1024), acht Zeitspalten mit Treffer in Spalte 3; Dauerformen als nahtlose Schleife. Je Grundtechnik Zeilenblöcke für Stufe 1, 6 und 9, Elementzeilen nur bei Formunterschieden. Keine eingebrannten Bodenschatten, Flugbahnen oder Lichtscheine. Verbindlicher vollständiger Lieferauftrag einschließlich Figurenformat: `FirstGame_ArtPack/vfx/AUFTRAG_CODEX_STILREGELWERK_2026-12.md`. Das Dokument „Techniken & Farben“ legt Claude an; kein Spielcode oder Import durch Codex. Vorhandene Hit-Bögen bleiben erhalten; ein neues Drachenmodell nur auf ausdrücklichen Wunsch.
 
-**Maßstab:** dieses Regelwerk und die vom Nutzer gewählte Fassung (8.2); Octopath Traveler bleibt die Qualitätsrichtung, keine Vorlage (Abschnitt 7, G10; Nutzer 04.12.2026). **Nachschlagewerk** aller Techniken, Bausteine und Farben mit Bildern und der Zuordnung „Attacke → Techniken“: [[Techniken & Farben]].
+**Maßstab:** dieses Regelwerk und die vom Nutzer gewählte Fassung B (8.2); Octopath Traveler bleibt die Qualitätsrichtung, keine Vorlage (Abschnitt 7, G10; Nutzer 04.12.2026). **Nachschlagewerk** aller Techniken, Bausteine und Farben mit Bildern und der Zuordnung „Attacke → Techniken“: [[Techniken & Farben]].
 
 ### 8.1 Mängelverzeichnis (woraus die Regeln folgen)
 | Nr. | Was war falsch | Was der Nutzer wollte | Regel |
@@ -354,17 +354,11 @@ Ein Regelwerk für alles Sichtbare an Angriffen, Fähigkeiten und Gefahren. Es g
 
 ### 8.2 Farbsystem
 - **Eine Quelle:** Alle Farben kommen aus einer zentralen Tabelle (`style_*`, [[Licht, Wetter & Effekte]]); kein Effekt setzt eigene RGB-Werte. Jede Farbe ist eine **Rampe aus vier Tönen**: Kern (fast weiß), Licht, Körper, Schatten.
-- **Elementfarben (fest):** Feuer orange (gelbweißer Kern, dunkelroter Schatten); Eis cyan (weißer Kern, tiefblauer Schatten); Blitz je Fassung; Natur/Gift grün; Arkan violett (in Fassung C indigo, weil der Blitz dort lila ist); Stahl ohne Element weiß bis grau; Erde ocker; Licht (heilig) warmes Weißgold.
+- **Elementfarben (fest):** Feuer orange (gelbweißer Kern, dunkelroter Schatten); Eis cyan (weißer Kern, tiefblauer Schatten); Blitz blauweiß; Natur/Gift grün; Arkan violett; Stahl ohne Element weiß bis grau; Erde ocker; Licht (heilig) warmes Weißgold.
 - **Eigen gegen feindlich:** Die Elementfarbe ist für beide Seiten gleich, unterscheidbar macht sie der **Akzent**:
   - Eigene Effekte: heller Kern, Funken und Bodenlicht im eigenen Akzent; nie der feindliche Akzent, nie die Formsprache gegnerischer Vorzeichen (M13).
   - Feindliche Effekte: dunkler Schatten der Rampe zum feindlichen Akzent verschoben, Rauch und Funken im feindlichen Akzent, Licht etwas kräftiger als eigenes (8.5).
-- **Drei Fassungen zur Wahl** (Tafeln im Bericht vom 03.12.; die gewählte wird hier eingetragen, die anderen entfallen):
-
-  | Fassung | Blitz | eigener Akzent | feindlicher Akzent |
-  |---|---|---|---|
-  | A „Sonne“ | gelb (zitronengelb, weißer Kern) | Weißgold | Karmesin |
-  | B „Sternlicht“ | blauweiß | Türkisweiß | Magenta |
-  | C „Arkan“ | lila (violettweiß) | Silberweiß | Blutrot mit Schwarz |
+- **Gewählte Fassung: B „Sternlicht“** (Nutzer 04.12.2026, nach der Farbtafel an Techniken): Blitz blauweiß, eigener Akzent Türkisweiß, feindlicher Akzent Magenta. Die Fassungen A „Sonne“ (gelber Blitz, Weißgold/Karmesin) und C „Arkan“ (lila Blitz, Arkan indigo, Silberweiß/Blutrot) sind entfallen. Werte: [[Techniken & Farben]] 4.
 - **Klassenfarben** nur für Oberfläche, Begleiter und Auren, nie für Attacken (die sind Stahl oder Element): Held Gold, Arkanistin Violett, Waldläufer Moosgrün, Samurai Indigo.
 - **Seltenheit** nur für Ausrüstung (Rahmen, Lichtsäule am Fundort), Stufen nach [[Progression & Builds]]: Weiß (gewöhnlich), Blau (magisch), Gelb (selten), Orange (legendär); Farben aus `equipment_rarity_color`.
 - **Kontrast zum Wald bei Regen und Nebel:** Der Wald bleibt in Mitteltönen (gedämpftes Grün und Braun). Kerne von Effekten liegen deutlich über allen Waldtönen, Schatten der Rampen deutlich darunter; feindliche Attacken behalten auch bei Regen und Nebel einen klar sichtbaren hellen Kern und ihren Akzent. Nebel und Regen dämpfen Licht, nie den Kern.

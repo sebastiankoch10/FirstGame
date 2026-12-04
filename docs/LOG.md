@@ -4,6 +4,12 @@ updated: 2026-12-04
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-04 · Claude · K46 Block 0: Fassung B, Feedback zur Farbtafel
+- Fassung B „Sternlicht“ gewählt; A und C samt Umschalter entfernt (`scripts/style_colors`, `fxp_lut` in `scripts/fx_particles`), Aufnahme `techplate` statt `styleplate`/`styleboss` (`tests/scene_harness.gml`, `tests/tools/record_scene.py`).
+- Feedback: kleineres Leuchten des Flugs (`scripts/spell_vfx`, `scripts/atmosphere`); Feuerball-Explosion kompakt und bewegt, ohne Scheibe (`scripts/spell`, `scripts/spell_v2`, `scripts/gameplay`); Kettenblitz vom Helden, ein Burst je Ziel, gedämpft (`scripts/gameplay_polish`); Frostnova als Eiswelle (`vfx_ice_wave_draw`, `hzd_earth_wave` mit Palette, `scripts/cast_spell`, `scripts/hazard_depth`); Schlagbögen von Held und Samurai 0,4 und 85 % (`scripts/attack_fx`).
+- Doku: [[Techniken & Farben]] (Regeln 2.1/2.2/2.6/2.8/2.10, Bewertungen, Farben nur B, Bilder erneuert, `tech_schlagbogen_held_b.webp` gelöscht), [[Visuelles Leitbild & Animation]] 8.2, [[DECISIONS]], [[Licht, Wetter & Effekte]], [[Tests & QA]], [[Bugs & Ideen]], [[Roadmap & Vertical Slice]] K46.
+- Tests: `qa.py` Stufe 3 PASS (regression 841, feature 1165, boss 199, level 48, classes 151, visual 30, world 100, docs, anchors, static).
+
 ### 2026-12-04 · Codex · K46 Grafikpaket mit Python-Aufbereitung
 - 11 Grundtechniken, 18 Bausteine, 9 Figuren unter `FirstGame_ArtPack/vfx/stil_2026-12/` mit Ebenen, Rang-/Variantenbögen, Quellen/Prompts, 38 READMEs und Vorschauen; frühere Flug-Fehlversuche entfernt. [[Techniken & Farben]] verlinkt die neuen Referenzen; [[HANDOFF]], [[Bugs & Ideen]], [[Licht, Wetter & Effekte]], [[Charaktergrafik]], [[DECISIONS]].
 - Offline-Werkzeuge `prepare_technique_book.py`, `prepare_technique_figures.py`, Quellpfad in `art_paths.py`. Formatchecks PASS (29 Effektordner, 9 Figuren); technische Sichtbefunde korrigiert. Kein Einbau, keine Spielwerte/-ressourcen, keine künstlerische Abnahme und kein Push.

@@ -35,7 +35,7 @@ function sc_menu_tick() {
     if(global.sc_stage!=0)return;
     global.sc_stage=1;menu_mode="main";
     if(SC_SCENE=="boss"){boss_test_start(SC_BOSS,15,SC_CLASS,1337,SC_ABILITY,false,1,9);return;} // unlock stage 9 fixed: every ability can be filmed at the calibrated minute-15 scaling
-    if(SC_SCENE=="dragonsheet" || SC_SCENE=="dragonfilm" || SC_SCENE=="dragonult" || SC_SCENE=="styleboss" || SC_SCENE=="techboss"){boss_test_start("storm_warden",30,SC_CLASS,1337,-1,false,1,9);return;} // the dragon at its own minute (end boss, minute 30)
+    if(SC_SCENE=="dragonsheet" || SC_SCENE=="dragonfilm" || SC_SCENE=="dragonult" || SC_SCENE=="techboss"){boss_test_start("storm_warden",30,SC_CLASS,1337,-1,false,1,9);return;} // the dragon at its own minute (end boss, minute 30)
     menu_activate(0);menu_activate(sc_class_index());menu_activate(SC_LEVEL_INDEX);
 }
 // Enemy from the level's own pool that stays alive and harmless (hit reactions stay visible).
@@ -61,7 +61,7 @@ function sc_setup() {
     if(SC_SCENE=="combat")for(var i=0;i<6;i++)sc_dummy(pl.x+lengthdir_x(170+(i mod 2)*60,i*60+15),pl.y+lengthdir_y(150+(i mod 2)*50,i*60+15),true,i mod 3!=0);
     if(SC_SCENE=="spell"){global.vfx_band_override=vfx_band(SC_SPELL_LEVEL);for(var i=0;i<3;i++)sc_dummy(pl.x+170+i*55,pl.y-50+i*50,false);}
     if(SC_SCENE=="spellsheet"){global.vfx_band_override=vfx_band(SC_SPELL_LEVEL);for(var i=0;i<3;i++)sc_dummy(pl.x+120+i*40,pl.y-30+i*30,false);} // targets inside the 560x315 crop
-    if(SC_SCENE=="styleplate"){var D=sc_style_spots();for(var i=0;i<array_length(D);i++)sc_dummy(pl.x+D[i][0],pl.y+D[i][1],false);} // far target, links of the chain; the near one is out of the flight line
+    if(SC_SCENE=="techplate"){var D=sc_plate_spots();for(var i=0;i<array_length(D);i++)sc_dummy(pl.x+D[i][0],pl.y+D[i][1],false);} // far target, links of the chain; the near one is out of the flight line
     if(SC_SCENE=="techbook"){var D=sc_tech_spots();for(var i=0;i<array_length(D);i++)sc_dummy(pl.x+D[i][0],pl.y+D[i][1],false);} // far target, auto-hit target, links of the chain
     if(SC_SCENE=="horde"){global.round_seconds=SC_MINUTE*60;if(instance_exists(ObjectSpawner))ObjectSpawner.population_timer=0;}
 }
@@ -114,7 +114,7 @@ function sc_controller_tick() {
     if(!variable_global_exists("sc_stage") || !instance_exists(ObjectPlayer))return;
     global.sc_frame++;var f=global.sc_frame,pl=ObjectPlayer;global.sc_press=-1;
     pl.hp=max(pl.hp,pl.max_hp*.9);
-    if(SC_SCENE=="dragonsheet" || SC_SCENE=="dragonfilm" || SC_SCENE=="dragonult" || SC_SCENE=="styleboss" || SC_SCENE=="techboss"){if(variable_global_exists("boss_test") && is_struct(global.boss_test))global.boss_test.invulnerable=true;if(SC_SCENE=="dragonfilm")sc_film_tick(f);else if(SC_SCENE=="dragonult")sc_ult_tick(f);else sc_dragon_tick(f);return;}
+    if(SC_SCENE=="dragonsheet" || SC_SCENE=="dragonfilm" || SC_SCENE=="dragonult" || SC_SCENE=="techboss"){if(variable_global_exists("boss_test") && is_struct(global.boss_test))global.boss_test.invulnerable=true;if(SC_SCENE=="dragonfilm")sc_film_tick(f);else if(SC_SCENE=="dragonult")sc_ult_tick(f);else sc_dragon_tick(f);return;}
     // --boss-hp: start the boss in a later phase (phase follows HP), once
     if(SC_BOSS_HP<1 && instance_exists(global.active_boss) && !variable_global_exists("sc_hp_set")){global.sc_hp_set=true;global.active_boss.hp=global.active_boss.max_hp*SC_BOSS_HP;}
     if(SC_SCENE=="boss"){if(variable_global_exists("boss_test") && is_struct(global.boss_test))global.boss_test.invulnerable=true;}
@@ -124,7 +124,7 @@ function sc_controller_tick() {
     }
     if(f==20)sc_setup();
     if(f>20)sc_drive(f-21);
-    if(SC_SCENE=="styleplate"){sc_style_tick(f);return;}
+    if(SC_SCENE=="techplate"){sc_plate_tick(f);return;}
     if(SC_SCENE=="techbook"){sc_tech_tick(f);return;}
     var t=f-21-SC_START;
     global.sc_shot=(t>=0 && t<SC_FRAMES*SC_EVERY && t mod SC_EVERY==0) ? t div SC_EVERY : -1;
@@ -142,11 +142,10 @@ function sc_controller_tick() {
 // life is raised a hundredfold for the window, so it never dies and stays in phase 1; the damage dealt gives the damage
 // per second and the time the real dragon would last.
 function sc_dragon_plan() {
-    // [label, ability 1-9, phase]; styleboss (K46): the fire beam once per version of the colour table
+    // [label, ability 1-9, phase]
     // techboss (K46 Technikbuch): one example of each technique the dragon shows, no fights afterwards
     if(SC_SCENE=="techboss")return [["Strahl - Feuerstrahl",1,1],["Strahl gefaechert - Feuerbogen",2,1],["Flaeche - Magmaeruption",3,1],["Fall - Meteoritenregen",4,1],
         ["Einschlag, Staubkranz - Bodeneinschlag",5,1],["Welle - Fluegelsturm",6,1],["Flug feindlich - Void-Kugeln",7,1],["Wirbel - Feuerwirbel",8,1],["Ring - Feuerringe",8,2],["Flug Salve - Void-Salven",9,1]];
-    if(SC_SCENE=="styleboss")return [["Fassung A Sonne - Feuerstrahl",1,1],["Fassung B Sternlicht - Feuerstrahl",1,1],["Fassung C Arkan - Feuerstrahl",1,1]];
     static p=[["1 Feuerstrahl",1,1],["1 Feuerstrahl ab Phase 3",1,3],["2 Feuerbogen",2,1],["2 Geteilter Atem ab Phase 3",2,3],
         ["3 Magmaeruption",3,1],["3 Flammenlabyrinth ab Phase 2",3,2],["4 Meteoritenregen",4,1],["4 Meteoritenregen ab Phase 3",4,3],
         ["5 Bodeneinschlag",5,1],["6 Fluegelsturm",6,1],["7 Void-Kugeln",7,1],["8 Feuerwirbel",8,1],["8 Feuerringe ab Phase 2",8,2],["9 Void-Salven",9,1]];
@@ -175,10 +174,9 @@ function sc_dragon_tick(_f) {
         if(!instance_exists(b))return;
         pl.weapon_cooldown=99999;pl.class_pending=0;global.active_spells=[];global.spell_fields=[];global.spell_bursts=[];global.next_levelup_time=1000000000;
         var P=sc_dragon_plan();
-        if(D.v>=array_length(P) && (SC_SCENE=="styleboss" || SC_SCENE=="techboss")){D.stage=2;show_debug_message("SCENE_RESULT "+json_stringify({passed:array_length(D.shots)>0,checks:1,failures:[],metrics:{frames:array_length(D.shots),scene:SC_SCENE,shots:D.shots,fights:[]}}));game_end();return;}
+        if(D.v>=array_length(P) && SC_SCENE=="techboss"){D.stage=2;show_debug_message("SCENE_RESULT "+json_stringify({passed:array_length(D.shots)>0,checks:1,failures:[],metrics:{frames:array_length(D.shots),scene:SC_SCENE,shots:D.shots,fights:[]}}));game_end();return;}
         if(D.v>=array_length(P)){bv2_clear_owner(b);global.hostile_bullets=[];D.stage=1;D.fi=0;D.t0=_f;return;}
         if(SC_SCENE=="techboss")global.dult_off=true;
-        if(SC_SCENE=="styleboss"){global.style_version_id=D.v;global.dult_off=true;} // version of the central colour table (style_colors); no cauldron, the same free beam in every version
         var v=P[D.v],ph=v[2];b.boss_phase=ph;b.hp=b.max_hp*[1,.7,.45,.2][ph-1];
         if(D.fa<0) {
             if(_f-D.t0==1){bv2_clear_owner(b);global.hostile_bullets=[];pl.x=clamp(b.x+300,64,room_width-64);pl.y=clamp(b.y+30,64,room_height-64);}
@@ -267,15 +265,15 @@ function sc_ult_tick(_f) {
     if(t>=300){D.stage=9;show_debug_message("SCENE_RESULT "+json_stringify({passed:array_length(D.shots)>0,checks:1,failures:[],metrics:{frames:array_length(D.shots),scene:SC_SCENE,shots:D.shots,says:D.says}}));game_end();}
 }
 
-// ---------------------------------------------------------------- styleplate (K46, 03.12.2026, techniques since 04.12.)
-// Colour plates of the draft (user order K46): per version of the central colour table (style_colors: A Sonne,
-// B Sternlicht, C Arkan) the same techniques of the game: Flug and Einschlag (fireball rank 6), Kette (chain lightning
-// rank 1 and 6), Welle/Ring (frost nova), Sog (gravity well) and the Schlagbogen of the class (--element, --hits).
-// Only what is in the game; nothing new is drawn.
-function sc_style_spots() {static d=[[210,-30],[60,70],[150,-90],[280,40],[330,-60],[250,-120],[380,10]];return d;}
-function sc_style_list() {
-    static e=[["Flug - Feuerball Rang 6",101,6,[[12,"Flug"],[36,"Einschlag"]]],["Kette - Kettenblitz Rang 1",103,1,[[12,"Kette"]]],
-        ["Kette mit Einschlag - Kettenblitz Rang 6",103,6,[[12,"Kette"]]],["Welle-Ring - Frostnova Rang 1",104,1,[[12,"Ring"]]],
+// ---------------------------------------------------------------- techplate (K46, 04.12.2026)
+// The techniques the user judged on the colour plate (04.12.2026, version B chosen): Flug and Einschlag (fireball rank
+// 6), Kette (chain lightning rank 1 and 6), Welle/Ring (frost nova), Sog (gravity well) and the Schlagbogen of the class
+// (--element, --element2, --hits), at fixed moments after the cast. Before 04.12. the scene was "styleplate" and
+// compared the three versions of the colour table.
+function sc_plate_spots() {static d=[[210,-30],[60,70],[150,-90],[280,40],[330,-60],[250,-120],[380,10]];return d;}
+function sc_plate_list() {
+    static e=[["Flug - Feuerball Rang 6",101,6,[[12,"Flug"],[28,"Einschlag 1"],[36,"Einschlag 2"],[46,"Einschlag 3"]]],["Kette - Kettenblitz Rang 1",103,1,[[12,"Kette"]]],
+        ["Kette mit Einschlag - Kettenblitz Rang 6",103,6,[[12,"Kette"],[22,"spaet"]]],["Welle-Ring - Frostnova Rang 1",104,1,[[9,"Ring 1"],[15,"Ring 2"],[24,"Ring 3"],[38,"Ring 4"]]],
         ["Sog - Gravitationsbrunnen Rang 1",114,1,[[22,"Sog"]]]];
     return e;
 }
@@ -320,24 +318,22 @@ function sc_tech_tick(_f) {
     if(o==380 || o==420)shot(S,"Aura-Schild, Beschwoerung - Splitterschild, Hirschgeist, Lichtfee",o==380 ? "a" : "b");
     if(o>=440){S.done=true;show_debug_message("SCENE_RESULT "+json_stringify({passed:array_length(S.shots)>0,checks:1,failures:[],metrics:{frames:array_length(S.shots),scene:SC_SCENE,shots:S.shots,fights:[]}}));game_end();}
 }
-function sc_style_tick(_f) {
+function sc_plate_tick(_f) {
     var pl=ObjectPlayer;
     if(!variable_global_exists("sc_st"))global.sc_st={shots:[],done:false,cap:0};
-    var S=global.sc_st,E=sc_style_list(),n=array_length(E),blk=100,vb=n*blk+300;global.sc_shot=-1;global.sc_move=-1;
-    var t=_f-80;if(t<0 || S.done)return;
-    var v=t div vb,o=t mod vb;
-    if(v>=3){S.done=true;show_debug_message("SCENE_RESULT "+json_stringify({passed:array_length(S.shots)>0,checks:1,failures:[],metrics:{frames:array_length(S.shots),scene:SC_SCENE,shots:S.shots,fights:[]}}));game_end();return;}
-    global.style_version_id=v;global.next_levelup_time=1000000000;global.active_spells=[];
-    var vn=style_version_name(v);
-    var shot=function(_S,_label,_mom,_v){global.sc_shot=array_length(_S.shots);array_push(_S.shots,{i:global.sc_shot,label:_label,moment:_mom,t:0,phase:_v,state:""});};
+    var S=global.sc_st,E=sc_plate_list(),n=array_length(E),blk=100;global.sc_shot=-1;global.sc_move=-1;
+    var o=_f-80;if(o<0 || S.done)return;
+    if(o>=n*blk+300){S.done=true;show_debug_message("SCENE_RESULT "+json_stringify({passed:array_length(S.shots)>0,checks:1,failures:[],metrics:{frames:array_length(S.shots),scene:SC_SCENE,shots:S.shots,fights:[]}}));game_end();return;}
+    global.next_levelup_time=1000000000;global.active_spells=[];
+    var shot=function(_S,_label,_mom){global.sc_shot=array_length(_S.shots);array_push(_S.shots,{i:global.sc_shot,label:_label,moment:_mom,t:0,phase:0,state:""});};
     if(o<n*blk) {
         pl.weapon_cooldown=99999;pl.class_pending=0;
         var k=o div blk,q=o mod blk,e=E[k];
         // q 0: clear and put the dummies back (explosions push them away)
         if(q==0){global.spell_fields=[];global.spell_bursts=[];with(ObjectFireball)instance_destroy();global.vfx_band_override=vfx_band(e[2]);
-            var D=sc_style_spots();for(var j=0;j<min(array_length(D),array_length(global.sc_dummies));j++)if(instance_exists(global.sc_dummies[j])){var dj=global.sc_dummies[j];dj.x=global.sc_cx+D[j][0];dj.y=global.sc_cy+D[j][1];dj.hp=999999;}}
+            var D=sc_plate_spots();for(var j=0;j<min(array_length(D),array_length(global.sc_dummies));j++)if(instance_exists(global.sc_dummies[j])){var dj=global.sc_dummies[j];dj.x=global.sc_cx+D[j][0];dj.y=global.sc_cy+D[j][1];dj.hp=999999;}}
         if(q==5 && instance_exists(global.sc_dummies[0]))cast_spell({id:e[1],level:e[2],cooldown:0,cooldown_timer:0},global.sc_dummies[0]);
-        var M=e[3];for(var m=0;m<array_length(M);m++)if(q==M[m][0])shot(S,vn+" - "+e[0],M[m][1],v);
+        var M=e[3];for(var m=0;m<array_length(M);m++)if(q==M[m][0])shot(S,e[0],M[m][1]);
         return;
     }
     // Schlagbogen: the near dummy back in reach, then the first board of Codex once it is a third through
@@ -348,5 +344,5 @@ function sc_style_tick(_f) {
     if(S.cap>=1 || !variable_global_exists("class_effects"))return;
     for(var i=0;i<array_length(global.class_effects);i++){var ce=global.class_effects[i];
         if(ce.kind!="hit_codex" || ce.row<=0 || ce.age/max(.01,ce.duration)<.35)continue; // row 0: hit 1 without a node is neutral steel (K40)
-        S.cap=1;shot(S,vn+" - Schlagbogen - Auto-Hit","Treffer",v);break;}
+        S.cap=1;shot(S,"Schlagbogen - Auto-Hit","Treffer");break;}
 }

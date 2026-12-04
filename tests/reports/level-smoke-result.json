@@ -1,5 +1,4 @@
 {
-  "failures": [],
   "metrics": {
     "L0_boss10": "twins",
     "L0_boss15": "storm_warden",
@@ -12,8 +11,9 @@
   },
   "passed": true,
   "checks": 48.0,
+  "failures": [],
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\level-smoke\\20261204-005757",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\level-smoke\\20261204-101814",
   "exceptions": [],
   "captures": [
     "boss15-forest.png",

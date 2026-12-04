@@ -144,8 +144,8 @@ function spell_projectile_hit(_projectile,_target) {
 function spell_fireball_explode(_projectile,_x,_y) {
     var sid=SPELL.FIREBALL;
     combat_area_hit(_x,_y,_projectile.explosion_radius,_projectile.damage,_projectile.owner,_projectile.burn_time,_projectile.burn_dps,0,1,sid);
-    effect_add(_x,_y,_projectile.explosion_radius,make_color_rgb(255,132,45),18,"fire");
-    spell_fx_burst(_x,_y,_projectile.explosion_radius*1.12,1,.4,vfx_spell_band(sid));
+    effect_add(_x,_y,_projectile.explosion_radius,style_ramp(1)[2],18,"fire");
+    spell_fx_burst(_x,_y,_projectile.explosion_radius*.85,1,.4,vfx_spell_band(sid)); // compact inside the hit area (user 04.12.2026; was 1.12)
     // graphics overhaul: white core, radial spark lines, shock ring, smoke, scorch mark; endgame band shifts the scene
     var band=vfx_spell_band(sid);fxp_impact(_x,_y,1,.45+.27*band);if(band>=2){fx_scene_tint(make_color_rgb(255,160,80),.1,.25);fx_aberration(1.2,.12);}
     spell_fireball_variants(_x,_y,_projectile.explosion_radius,_projectile.damage); // choice ranks (scripts/spell_variants)

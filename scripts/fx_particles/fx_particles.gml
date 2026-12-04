@@ -33,10 +33,9 @@ function fxp_ramp(_el,_side=style_side()) {
 /// Colour lookup table of a ramp (32 steps, built once per element): drawing reads lut[t*31] instead of mixing two
 /// colours per particle and frame (profile 27.11.: fxp_draw 1.3-1.8 ms in the horde).
 function fxp_lut(_el) {
-    static luts=undefined,ver=-1;
-    if(ver!=style_version())luts=undefined; // the colour table changed version (style_colors)
+    static luts=undefined;
     // ten ramps per side (0 own, 1 enemy); a particle keeps the table of the side that spawned it
-    if(is_undefined(luts)){ver=style_version();luts=array_create(20);for(var s=0;s<2;s++)for(var e=0;e<10;e++){var r=fxp_ramp(e,s),l=array_create(32);for(var i=0;i<32;i++)l[i]=fxp_ramp_color(r,i/31);luts[s*10+e]=l;}}
+    if(is_undefined(luts)){luts=array_create(20);for(var s=0;s<2;s++)for(var e=0;e<10;e++){var r=fxp_ramp(e,s),l=array_create(32);for(var i=0;i<32;i++)l[i]=fxp_ramp_color(r,i/31);luts[s*10+e]=l;}}
     return luts[style_side()*10+clamp(_el,0,9)];
 }
 function fxp_ramp_color(_ramp,_t) {

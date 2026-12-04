@@ -17,6 +17,8 @@
 #macro ATTACK_FX_STORE .5   // stored size; drawn at 1 / STORE = 2 (whole art pixels)
 #macro ATTACK_FX_GROUND .8
 #macro ATTACK_FX_ALPHA .9    // enemies stay readable under a bright board (G5)
+#macro ATTACK_FX_HIT_ALPHA .4 // melee hits: much calmer, the weapon must stay visible (user 04.12.2026)
+#macro ATTACK_FX_HIT_SCALE .85
 function attack_fx_table() {
     static t={
         Sword_1:{spr:"hit1",mode:"side",at:"self",off:44,dur:.36},Sword_2:{spr:"hit2",mode:"side",at:"self",off:44,dur:.36},
@@ -58,7 +60,7 @@ function attack_fx_make(_cls,_key,_x,_y,_tx,_ty,_dir,_el) {
     var px=d.at=="target" ? _tx : _x+lengthdir_x(d.off,_dir),py=d.at=="target" ? _ty : _y+lengthdir_y(d.off,_dir);
     var c=lengthdir_x(1,_dir);
     return {kind:"hit_codex",x:px,y:py,sx:0,sy:0,damage:0,radius:0,duration:d.dur,age:0,ticks:0,angle:_dir,span:0,k:0,
-            spr:spr,mode:d.mode,row:clamp(_el+1,0,3),side:c<0 ? -1 : 1};
+            spr:spr,mode:d.mode,row:clamp(_el+1,0,3),side:c<0 ? -1 : 1,soft:(_cls=="Sword" || _cls=="Samurai") && _key!="dis" && _key!="flaw"};
 }
 /// World matrix of a ground effect at (_x,_y) turned to _dir, scale _s: unsquash, rotate, squash. The sign of
 /// GameMaker's z rotation is read once from matrix_transform_vertex, so +x of the board always points along _dir.
@@ -71,7 +73,7 @@ function attack_fx_ground_matrix(_x,_y,_dir,_s) {
 /// Draws one effect of attack_fx_make at progress _p (0..1).
 function attack_fx_draw(_f,_p) {
     if(!sprite_exists(_f.spr))return;
-    var fr=_f.row*6+clamp(floor(_p*6),0,5),s=1/ATTACK_FX_STORE,a=ATTACK_FX_ALPHA*(_p>.85 ? clamp((1-_p)/.15,0,1) : 1);
+    var soft=variable_struct_exists(_f,"soft") && _f.soft,fr=_f.row*6+clamp(floor(_p*6),0,5),s=(soft ? ATTACK_FX_HIT_SCALE : 1)/ATTACK_FX_STORE,a=(soft ? ATTACK_FX_HIT_ALPHA : ATTACK_FX_ALPHA)*(_p>.85 ? clamp((1-_p)/.15,0,1) : 1);
     // element rows take the colours of the central table (K46, rule 8.2); the neutral row keeps Codex's own steel, dust
     // and earth tones
     var rs=_f.row>0 && style_ramp_begin(style_board_element(_f.row),0);

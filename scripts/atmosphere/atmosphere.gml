@@ -113,8 +113,10 @@ function atmosphere_draw() {
     }
     var types=[ObjectFireball,ObjectIceball,ObjectLightningball];
     for(var t=0;t<3;t++) for(var i=0;i<instance_number(types[t]);i++) {
-        var p=instance_find(types[t],i),col=t==0 ? make_color_rgb(255,135,48) : (t==1 ? make_color_rgb(110,190,255) : make_color_rgb(151,148,255));
-        atmosphere_source(p.x,p.y,t==0 ? 125 : 82,col,0.85,r);
+        // light of the flight: smaller since 04.12.2026 (user: "den Kreis von dem Leuchten ein bisschen kleiner"), colours
+        // from the central table (fire, ice, lightning)
+        var p=instance_find(types[t],i),col=style_ramp([1,2,3][t])[2];
+        atmosphere_source(p.x,p.y,t==0 ? 85 : 70,col,0.7,r);
     }
     // Budget guarantees projectiles/player/impacts priority over crowded status lights.
     for(var i=0;i<array_length(global.chain_segments);i++) {

@@ -21,12 +21,12 @@ Nachschlagewerk für alle Effekte (Nutzer 04.12.2026): Grundtechniken, Bausteine
 Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8.3), Tiefe (8.4) und drei Stufen: **Stufe 1** kompakt, **Stufe 6** groß mit einem zusätzlichen Bestandteil, **Stufe 9** wie 6 plus Haki-Kranz (8.7). Die Größe folgt immer der Trefferfläche.
 
 ### 2.1 Flug
-- **Was:** ein Geschoss mit Kern und Schweif; gerade oder im Bogen (Scheitel, Fall).
+- **Was:** ein Geschoss mit Kern und Schweif; gerade oder im Bogen (Scheitel, Fall). Das Leuchten bleibt eng um den Kern, kein großer Hof (Nutzer 04.12.).
 - **Ebenen:** Ferne Rauch und Glutwind hinter dem Geschoss · Kern das Geschoss · Nähe Funken, die abreißen.
 - **Phasen:** Abwurf mit kurzem Mündungsblitz → Flug → Übergang in den Einschlag.
 - **Stufen:** 1 kompakt, kurzer Schweif · 6 größer, langer Schweif und Glutwind · 9 dazu Haki-Kranz.
 - **Bausteine:** Schweif, Glutwind, Rauch, Funkenkranz (Abwurf). **Spiel:** Höhenschatten, Bogenflug.
-- **Heute:** Feuerball **brauchbar** (Flamme lesbar, flach); Void-Kugeln des Drachen **brauchbar** (lesbar, flacher Ring mit dunklem Kern); Void-Salven **brauchbar** (Kegel mit Mündungsfächer).
+- **Heute:** Feuerball **im Prinzip gut** (Nutzer 04.12.; seit 04.12. kleineres Leuchten: Halo ×0,7, Bodenlicht 85 statt 125); Void-Kugeln des Drachen **brauchbar** (lesbar, flacher Ring mit dunklem Kern); Void-Salven **brauchbar** (Kegel mit Mündungsfächer).
 - **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/flug/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
 
 ![Codex-Referenz flug, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/flug/flug_kontakt.png)
@@ -35,17 +35,17 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 ![Flug feindlich: Void-Salven, heute|480](Bilder/Techniken/tech_flug_voidsalven.webp)
 
 ### 2.2 Einschlag
-- **Was:** der Moment des Treffers: Kernblitz, Funkenkranz, Krater, Staubkranz, Brocken, Nachglühen; klein, mittel, groß.
+- **Was:** der Moment des Treffers: Kernblitz, Funkenkranz, Krater, Staubkranz, Brocken, Nachglühen; klein, mittel, groß. Kompakt innerhalb der Trefferfläche und bewegt (wachsen, drehen, zerfallen); keine flache Farbscheibe darunter (Nutzer 04.12.).
 - **Ebenen:** Ferne Krater, Bodenmal, Rauch · Kern Kernblitz und Feuerball der Explosion · Nähe Funken, Brocken, Splitter.
 - **Phasen:** Kernblitz (zwei Bilder weiß, im Bild des Schadens) → Ausbreitung → Nachglühen und Rauch.
 - **Stufen:** 1 klein (Kernblitz, Funkenkranz) · 6 groß, dazu Krater, Brockenwurf, Druckwelle · 9 dazu Haki-Kranz.
 - **Bausteine:** Kernblitz, Funkenkranz, Krater, Staubkranz, Brockenwurf, Druckwelle, Rauch, Nachglühen.
-- **Heute:** Feuerball Rang 1 **überarbeiten** (flache orange Scheibe mit gepunktetem Rand, wirkt wie eine Warnfläche, M13); Feuerball Rang 6 **gut** (Flammensicheln mit Bewegung, die Explosion kommt etwa 14 Bilder nach dem Schaden, [[Bugs & Ideen]]); Bodeneinschlag des Drachen **brauchbar** (Staubkranz lesbar, aber als dünner Ring).
+- **Heute:** Feuerball Rang 6 seit 04.12. kompakter und bewegter (Nutzer: „kleiner, mehr Animation“): Bild in der Trefferfläche (0,85 × Radius statt 1,12), wächst aus dem Kern und dreht sich; keine flache Scheibe und kein Ring darunter, Licht kleiner. Rang 1 **überarbeiten** (zu klein und flach; wartet auf Einbau von Kernblitz und Funkenkranz); Bodeneinschlag des Drachen **brauchbar** (Staubkranz lesbar, aber als dünner Ring). Die Explosion steht etwa 14 Bilder nach dem Schaden ([[Bugs & Ideen]]).
 - **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/einschlag/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
 
 ![Codex-Referenz einschlag, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/einschlag/einschlag_kontakt.png)
 
-![Einschlag: Feuerball Rang 1, heute|480](Bilder/Techniken/tech_einschlag_feuerball_r1.webp) ![Einschlag: Feuerball Rang 6, heute|480](Bilder/Techniken/tech_einschlag_feuerball_r6.webp)
+![Einschlag: Feuerball Rang 1, Stand vor dem 04.12. (Scheibe inzwischen entfernt)|480](Bilder/Techniken/tech_einschlag_feuerball_r1.webp) ![Einschlag: Feuerball Rang 6, heute|480](Bilder/Techniken/tech_einschlag_feuerball_r6.webp)
 ![Einschlag mit Staubkranz: Bodeneinschlag des Drachen, heute|480](Bilder/Techniken/tech_einschlag_staubkranz.webp)
 
 ### 2.3 Strahl
@@ -55,7 +55,7 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Stufen:** 1 schmal mit einem Spiralstrang · 6 breit, zwei Stränge, Bodenspur und Einschlag am Ende · 9 dazu Haki-Kranz an der Mündung.
 - **Variante gefächert:** mehrere Strahlen im Kegel (Feuerbogen).
 - **Bausteine:** Spiralstrang, Bodenmal, Hitzeflimmern, Funkenkranz, Nachglühen.
-- **Heute:** Feuerstrahl des Drachen **überarbeiten** (dünnes Band mit weißem Kern, keine Spiralstränge, keine Bodenspur; am Ende überstrahlt das Licht den Drachen); Feuerbogen **überarbeiten** (Kegel voller gleicher Flammenhütchen, flach).
+- **Heute:** Feuerstrahl des Drachen **gut** laut Nutzer (04.12., Farbtafel); nach Abschnitt 8 noch flach (dünnes Band mit weißem Kern, keine Spiralstränge, keine Bodenspur; am Ende überstrahlt das Licht den Drachen); Feuerbogen **überarbeiten** (Kegel voller gleicher Flammenhütchen, flach).
 - **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/strahl/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
 
 ![Codex-Referenz strahl, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/strahl/strahl_kontakt.png)
@@ -90,12 +90,12 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 ![Fläche: Magmaeruption des Drachen, heute|480](Bilder/Techniken/tech_flaeche_magmaeruption.webp)
 
 ### 2.6 Welle/Ring
-- **Was:** eine Front oder ein Ring, der sich ausbreitet (Nova, Bodenwelle); der hintere Bogen ist kleiner und dunkler (Tiefe).
+- **Was:** eine Front oder ein Ring, der sich ausbreitet (Nova, Bodenwelle); der hintere Bogen ist kleiner und dunkler (Tiefe). Bodenwelle: ein Kamm aus Brocken oder Kristallen bricht aus dem Boden und läuft nach außen, wie beim Bodeneinschlag des Drachen; die Frostnova ist diese Welle in Eis (Nutzer 04.12.). Keine flache Scheibe, die wie eine Warnung aussieht.
 - **Ebenen:** Ferne hinterer Bogen, Staub · Kern die Front · Nähe vorderer Bogen, Splitter oder Funken.
 - **Phasen:** Kernblitz in der Mitte → Ausbreitung → Zerfall in Teilchen.
 - **Stufen:** 1 ein Ring · 6 zweiter Ring, Splitter oder Staubkranz · 9 dazu Haki-Kranz.
 - **Bausteine:** Druckwelle, Staubkranz, Kristallsprung, Splitter, Funkenkranz.
-- **Heute:** Frostnova **überarbeiten** (flache cyanfarbene Scheibe mit gepunktetem Rand, wirkt wie eine Warnung, M13); Feuerringe des Drachen **überarbeiten** (Band aus Flammenhütchen); Flügelsturm **brauchbar** (lesbar, aber als Einzelgeschosse statt als Welle).
+- **Heute:** Frostnova seit 04.12. als **Eiswelle** (Nutzer: „wie die Bodenfähigkeit des Drachen, nur in Eis“): die Welle des Bodeneinschlags (`hzd_earth_wave`) mit Eisfarben, läuft in 0,35 s vom Helden zum Trefferradius, Splitter fliegen mit; Urteil des Nutzers steht aus. Feuerringe des Drachen **überarbeiten** (Band aus Flammenhütchen); Flügelsturm **brauchbar** (lesbar, aber als Einzelgeschosse statt als Welle).
 - **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/welle_ring/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
 
 ![Codex-Referenz welle_ring, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/welle_ring/welle_ring_kontakt.png)
@@ -109,7 +109,7 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Phasen:** Aufbau von unten → Drehen als Schleife → Auflösen nach oben.
 - **Stufen:** 1 kleiner Wirbel · 6 hoch, mit Teilchen, die hineingezogen oder herausgeschleudert werden · 9 dazu Haki-Kranz.
 - **Bausteine:** Spiralstrang, Staubkranz, Glutwind, Rauch.
-- **Heute:** Feuerwirbel des Drachen **überarbeiten** (Spirale aus dünnen Linien wie eine Drahtfeder, ohne Teilchen und Ebenen); Gravitationsbrunnen (Sog) **brauchbar** (violette Säule, lesbar, flach).
+- **Heute:** Feuerwirbel des Drachen **überarbeiten** (Spirale aus dünnen Linien wie eine Drahtfeder, ohne Teilchen und Ebenen); Gravitationsbrunnen (Sog) **gut** (Nutzer 04.12.).
 - **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/wirbel/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
 
 ![Codex-Referenz wirbel, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/wirbel/wirbel_kontakt.png)
@@ -117,12 +117,12 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 ![Wirbel: Feuerwirbel des Drachen, heute|480](Bilder/Techniken/tech_wirbel_feuerwirbel.webp) ![Sog: Gravitationsbrunnen, heute|480](Bilder/Techniken/tech_sog_gravitationsbrunnen.webp)
 
 ### 2.8 Kette
-- **Was:** eine dehnbare Verbindung zwischen zwei Punkten: Verästelung, Band oder Ranke.
+- **Was:** eine dehnbare Verbindung zwischen zwei Punkten: Verästelung, Band oder Ranke. Sie beginnt bei der Quelle (Held, Begleiter, Boss); ein Blitz von oben nur, wenn oben eine Quelle steht (Wolke, Säule, Himmelsschlag) (Nutzer 04.12.).
 - **Ebenen:** Ferne Nachleuchten des Pfads · Kern der Zickzack-Kern · Nähe kurze Zweige und Funken an den Enden.
 - **Phasen:** Sprung (ein bis zwei Bilder) → Zittern → Nachleuchten.
 - **Stufen:** 1 dünne Verästelung · 6 dazu ein Einschlag an jedem Ziel · 9 dazu Haki-Kranz.
 - **Bausteine:** Verästelung, Kernblitz, Funkenkranz, Nachglühen.
-- **Heute:** Kettenblitz Rang 1 **überarbeiten** (dünne weiße Linien, kaum Element); Rang 6 **überarbeiten** (riesige überhelle Sterne, die das Bild zudecken).
+- **Heute:** Kettenblitz Rang 1 **okay** (Nutzer 04.12.); seit 04.12. kommt der Blitz vom Helden, kein Blitz mehr von oben (Blitze aus dem Himmel nur bei Wolke, Säule oder Himmelsschlag). Rang 6 seit 04.12. **gedämpft** (Bild 0,4-fach, Licht halb; Nutzer: „weniger leuchten“), die Form bleibt eine helle Wolke und wartet auf die Verästelung von Codex.
 - **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/kette/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
 
 ![Codex-Referenz kette, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/kette/kette_kontakt.png)
@@ -141,14 +141,14 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 ![Codex-Referenz aura_schild, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/aura_schild/aura_schild_kontakt.png)
 
 ### 2.10 Schlagbogen
-- **Was:** der Nahkampfbogen mit Spur, Kern und Funken.
+- **Was:** der Nahkampfbogen mit Spur, Kern und Funken. Zurückhaltend: Waffe und Pose bleiben durch den Bogen hindurch lesbar (Nutzer 04.12.).
 - **Ebenen:** Ferne Spur und Staub · Kern der Bogen · Nähe Funken am Treffpunkt.
 - **Phasen:** Ausholen (Pose) → Bogen im Bild des Schadens → Ausklingen der Spur.
 - **Stufen:** Bei Auto-Hits folgt die Stufe den Talentknoten (Hits 1–3, 4–6, 7–9), bei Fähigkeiten dem Rang; 6 dazu Funkenkranz oder Druckwelle, 9 dazu Haki-Kranz.
 - **Bausteine:** Funkenkranz, Druckwelle, Kernblitz, Staubkranz.
-- **Heute:** Hits des Helden **gut** (Bögen von Codex, seit 03.12. eingebaut, `FirstGame_ArtPack/vfx/attacken_2026-12/`). Die vorhandenen Hit-Bögen bleiben; Codex zeichnet die Technik nur als Referenz.
+- **Heute:** Hits des Helden seit 04.12. **viel zurückhaltender** (Nutzer: „nicht so übertrieben, man soll die Waffe sehen“): Nahkampf-Bögen von Held und Samurai mit Deckkraft 0,4 statt 0,9 und 85 % Größe (`ATTACK_FX_HIT_ALPHA`, `ATTACK_FX_HIT_SCALE`); Entladung und Makellos unverändert. Bögen von Codex seit 03.12. (`FirstGame_ArtPack/vfx/attacken_2026-12/`); sie bleiben, Codex zeichnet die Technik nur als Referenz.
 
-![Schlagbogen: Held mit Blitz, heute|480](Bilder/Techniken/tech_schlagbogen_held_a.webp) ![Schlagbogen: Held, zweiter Hit, heute|480](Bilder/Techniken/tech_schlagbogen_held_b.webp)
+![Schlagbogen: Held mit Blitz, seit 04.12. zurückhaltend|480](Bilder/Techniken/tech_schlagbogen_held_a.webp)
 
 - **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/schlagbogen/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
 
@@ -213,33 +213,29 @@ Wiederverwendbare Teile, die in mehreren Grundtechniken vorkommen. Codex zeichne
 Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Licht, Wetter & Effekte]]); kein Effekt setzt eigene Werte (8.2). Jede Farbe ist eine **Rampe aus vier Tönen: Kern · Licht · Körper · Schatten**. Codex zeichnet in Graustufen, die Helligkeit wählt den Ton der Rampe (Grenzen bei etwa 35 % und 70 %).
 
 - **Eigen gegen feindlich:** Die Elementfarbe ist auf beiden Seiten gleich. Eigene Effekte ziehen den Lichtton zum eigenen Akzent (30 %), feindliche den Schatten zum feindlichen Akzent (55 %).
-- **Drei Fassungen**, bis zur Wahl des Nutzers gilt B. Gewählt wird eine; die anderen entfallen (8.2).
+- **Fassung B „Sternlicht“** (Nutzer 04.12.2026); A und C sind entfallen (8.2).
 
-![Farbrampen der drei Fassungen, eigen und feindlich|1280](Bilder/Techniken/tech_farben.webp)
+![Farbrampen, eigen und feindlich|440](Bilder/Techniken/tech_farben.webp)
 
 | Element | Kern | Licht | Körper | Schatten |
 |---|---|---|---|---|
 | Feuer | `#FFF6D8` | `#FFD36A` | `#FF8A2A` | `#B8341A` |
 | Eis | `#F4FEFF` | `#BFF3FF` | `#5FC8F0` | `#2A6FB0` |
-| Blitz A „Sonne“ | `#FFFFF0` | `#FFF27A` | `#FFD21F` | `#C08A00` |
-| Blitz B „Sternlicht“ | `#FFFFFF` | `#D8ECFF` | `#8EC3FF` | `#3E5FD8` |
-| Blitz C „Arkan“ | `#FFF4FF` | `#E6C2FF` | `#B77CFF` | `#6A35C8` |
-| Arkan A und B | `#FFF0FF` | `#E7B8FF` | `#B070FF` | `#5A2AA8` |
-| Arkan C (indigo) | `#F0F4FF` | `#BCC8FF` | `#7C8CFF` | `#3440A8` |
+| Blitz | `#FFFFFF` | `#D8ECFF` | `#8EC3FF` | `#3E5FD8` |
+| Arkan | `#FFF0FF` | `#E7B8FF` | `#B070FF` | `#5A2AA8` |
 | Natur/Gift | `#F2FFD8` | `#B8F27A` | `#6CCB3A` | `#2E7A2A` |
 | Licht (heilig) | `#FFFFF0` | `#FFF0B0` | `#FFD070` | `#B07A20` |
 | Erde | `#FAE8BE` | `#D5AE65` | `#8C683E` | `#503C28` |
 | Stahl (ohne Element) | `#FFFFFF` | `#E6E9EE` | `#AEB6C2` | `#5E6672` |
 
-| Fassung | eigener Akzent | feindlicher Akzent |
-|---|---|---|
-| A „Sonne“ | Weißgold `#FFF3C0` | Karmesin `#E0284A` |
-| B „Sternlicht“ | Türkisweiß `#C8FFF6` | Magenta `#FF2E9A` |
-| C „Arkan“ | Silberweiß `#F0F4FF` | Blutrot `#9A1030` |
+| Seite | Akzent |
+|---|---|
+| eigen | Türkisweiß `#C8FFF6` |
+| feindlich | Magenta `#FF2E9A` |
 
 - **Die sieben Elemente** (`element_definitions`, `rx_spell_element`) auf den Rampen: Feuer, Eis, Blitz, Erde und Licht auf ihren eigenen, **Wind auf Natur/Gift** (grün), **Dunkelheit auf Arkan**. **Offen:** Wind teilt die grüne Rampe mit dem Gift der Bosse; ob Wind eine eigene (etwa weißgrün) bekommt, entscheidet der Nutzer.
 - **Klassenfarben** nur für Oberfläche, Begleiter und Auren, nie für Attacken: Held Gold `#E8B84A`, Arkanistin Violett `#B07AFF`, Waldläufer Moosgrün `#8FD06A`, Samurai Indigo `#6C8CFF`.
-- **Seltenheit** nur für Ausrüstung (`equipment_rarity_color`), in allen Fassungen gleich: Weiß `#E8ECF0` (gewöhnlich), Blau `#68A2FF` (magisch), Gelb `#F6D054` (selten), Orange `#FF8C2E` (legendär).
+- **Seltenheit** nur für Ausrüstung (`equipment_rarity_color`): Weiß `#E8ECF0` (gewöhnlich), Blau `#68A2FF` (magisch), Gelb `#F6D054` (selten), Orange `#FF8C2E` (legendär).
 
 ## 5. Attacke → Techniken
 **Soll** ist die Zusammensetzung aus diesem Buch; **heute** ist die Bewertung der Aufnahmen vom 04.12. („nicht geprüft“ = noch nicht aufgenommen). Die Rangstufen folgen 2.x; Rang 9 bringt immer den Haki-Kranz.
@@ -247,11 +243,11 @@ Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Licht, Wetter & 
 ### 5.1 Aktive Fähigkeiten (12)
 | Fähigkeit | Element | Soll | Heute |
 |---|---|---|---|
-| Feuerball | Feuer | Flug (Schweif) → Einschlag (Kernblitz, Funkenkranz, Krater); 6 Glutwind, Brockenwurf, durchdringend | Flug brauchbar, Einschlag Rang 1 überarbeiten, Rang 6 gut, Rang 9 Haki fehlt |
-| Kettenblitz | Blitz | Kette (Verästelung) mit Kernblitz an jedem Ziel; 6 Einschlag an jedem Ziel | überarbeiten (Rang 1 zu dünn, Rang 6 überhell) |
-| Frostnova | Eis | Welle/Ring (Kristallsprung, Splitter); 6 zweiter Ring | überarbeiten (Scheibe wie Warnung) |
+| Feuerball | Feuer | Flug (Schweif) → Einschlag (Kernblitz, Funkenkranz, Krater); 6 Glutwind, Brockenwurf, durchdringend | Flug gut (Nutzer), Rang 6 kompakt und bewegt (04.12.), Rang 1 überarbeiten, Rang 9 Haki fehlt |
+| Kettenblitz | Blitz | Kette (Verästelung) vom Helden aus, Kernblitz an jedem Ziel; 6 Einschlag an jedem Ziel | Rang 1 okay (Nutzer), kein Blitz von oben (04.12.); Rang 6 gedämpft, Form wartet |
+| Frostnova | Eis | Welle/Ring als Bodenwelle wie der Bodeneinschlag des Drachen (Nutzer 04.12.), mit Kristallsprung und Splittern; 6 zweite Welle | Eiswelle seit 04.12., Urteil steht aus |
 | Sternenfall | Licht | Fall (Schweif, Lichtsäule als Vorlauf) → Einschlag; 6 Fall im ganzen Bild | fehlt (kaum sichtbar) |
-| Gravitationsbrunnen | Dunkelheit | Wirbel, Variante Sog (Spiralstrang); Ende Druckwelle | brauchbar |
+| Gravitationsbrunnen | Dunkelheit | Wirbel, Variante Sog (Spiralstrang); Ende Druckwelle | gut (Nutzer 04.12.) |
 | Sonnenurteil | Licht | Fall als Lichtsäule → Einschlag (Kernblitz, Bodenmal) | überarbeiten (dünne Linie) |
 | Klingenwirbel | Wind | Aura (kreisende Klingen als Schlagbögen); Abschluss Flug | nicht geprüft |
 | Bebenschritt | Erde | Welle (Bodenriss) mit Brockenwurf und Staubkranz | nicht geprüft |
@@ -299,7 +295,7 @@ Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Licht, Wetter & 
 ### 5.4 Auto-Hits der Klassen
 | Klasse | Soll | Heute |
 |---|---|---|
-| Held (Morgenstern) | Schlagbogen je Hit; Hit 3 Einschlag mit Krater; Entladung Welle/Ring (Druckwelle); Makellos Beschwörung | Bögen von Codex gut |
+| Held (Morgenstern) | Schlagbogen je Hit, zurückhaltend, die Waffe bleibt sichtbar; Hit 3 Einschlag mit Krater; Entladung Welle/Ring (Druckwelle); Makellos Beschwörung | Bögen von Codex, seit 04.12. Deckkraft 0,4 |
 | Arkanistin (Fuchs) | Flug je Hit (Sternenlanze, Kometenfall als Fall, Doppelnova als Ring) | Bögen von Codex eingebaut, Hit 9 fehlt, nicht neu geprüft |
 | Waldläufer | Flug gerade (Pfeil mit Schweif), Durchschuss als Strahl dünn | Bögen von Codex eingebaut, Hit 4 und Entladung fehlen, nicht neu geprüft |
 | Samurai | Schlagbogen je Hit (Iai, Kreuzschnitt, Mondsichel); Phasenstoß mit Nachbild (Vorschlag) | Bögen von Codex eingebaut, Makellos fehlt, nicht neu geprüft |
@@ -309,7 +305,7 @@ Feindliche Attacken: Seite feindlich (Akzent im Schatten), Vorzeichen in der Tre
 
 | Boss | Attacke | Soll | Heute |
 |---|---|---|---|
-| Drache | Feuerstrahl | Strahl (Spiralstränge, Bodenspur) | überarbeiten |
+| Drache | Feuerstrahl | Strahl (Spiralstränge, Bodenspur) | gut (Nutzer 04.12.), Spiralstränge fehlen noch |
 | Drache | Feuerbogen | Strahl gefächert | überarbeiten |
 | Drache | Magmaeruption | Fläche (Bodenmal, Hitzeflimmern) mit Wirbel | überarbeiten |
 | Drache | Meteoritenregen | Fall (Schweif, Höhenschatten) → Einschlag mit Krater | überarbeiten |

@@ -122,10 +122,13 @@ function cast_chain_lightning(_first,_damage,_targets,_hop_range,_owner,_splash=
         }
         // Visual band from the spell level (docs/Design/Fähigkeiten, VFX & Audio.md 4): compact at 1-3, full at 7-9.
         var band=vfx_spell_band(SPELL.LIGHTNING);
-        if(band==2)spell_fx_burst(bx,by,56,3,.3,2); else if(band==1)spell_fx_burst(bx,by,34,3,.24,1);
-        light_pulse(bx,by,band==2 ? 150 : (band==1 ? 130 : 110),make_color_rgb(115,193,255),band==0 ? .5 : .55,.22);
-        if(array_length(visited)==1)chain_segment_add(bx-26,by-(band==0 ? 160 : 220),bx,by,band,true);
-        chain_segment_add(ax,ay,bx,by,band);
+        // one burst per target: with the splash (rank 6 on) its burst already shows the area, no second one on top
+        // (no stacking, user 04.12.2026 "weniger leuchten")
+        if(_splash<=0){if(band==2)spell_fx_burst(bx,by,56,3,.3,2); else if(band==1)spell_fx_burst(bx,by,34,3,.24,1);}
+        light_pulse(bx,by,band==2 ? 150 : (band==1 ? 130 : 110),style_ramp(3)[2],band==0 ? .5 : .55,.22);
+        // the bolt leaves the player and lands on the first target with the strike (no bolt from the sky any more: user
+        // 04.12.2026, "der kommt ja vom Spieler"; sky bolts stay for clouds and columns)
+        chain_segment_add(ax,ay,bx,by,band,array_length(visited)==1);
         ax=bx;ay=by;
         var next_target=noone,best=_hop_range*2+0.001,second=noone,best2=best,types=[ObjectMonster,ObjectBossMonster];
         for(var t=0;t<2;t++) for(var i=0;i<instance_number(types[t]);i++) {
@@ -164,7 +167,7 @@ function chain_segment_add(_ax,_ay,_bx,_by,_band,_strike=false) {
     array_push(global.chain_segments,{ax:_ax,ay:_ay,bx:_bx,by:_by,life:life,total:life,band:_band,seed:random_seed_free(),strike:_strike});
     // Player lightning: a strike flashes with the band (basis small, endgame lifts the scene a little); never every hop.
     // softened 27.11.: the endgame strike washed the boss out white (own effects stay below boss dangers, Kampf 8)
-    if(_strike && _band>=1)light_flash(_bx,_by,_band==2 ? 210 : 150,make_color_rgb(190,215,255),_band==2 ? 1.1 : .9,.22,_band==2 ? .08 : 0,.25);
+    if(_strike && _band>=1)light_flash(_bx,_by,_band==2 ? 210 : 150,style_ramp(3)[1],_band==2 ? 1.1 : .9,.22,_band==2 ? .08 : 0,.25);
     // graphics overhaul: a strike lands with a white core, crackling spark lines and a shock ring; every hop sparks
     if(_strike){fxp_impact(_bx,_by,3,.35+.25*_band);if(_band>=2)fx_aberration(1.5,.12);}
     else repeat(fxp_n(2+_band)){var a2=vfx_random(360);fxp_add(_bx,_by,lengthdir_x(180,a2),lengthdir_y(180,a2),vfx_random_range(.06,.14),3,1,FXP_STREAK,FXP_EMIT,0,4,0);}
