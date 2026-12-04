@@ -44,14 +44,32 @@ function style_class_color(_cls) {
     return make_color_rgb(232,184,74); // Held (Sword)
 }
 /// Element of a Codex board row: rows are neutral, fire, ice, lightning (attack_fx).
+/// Element of an effect kind (impacts, projectiles, status): fire, ice, lightning, arcane; arrows, blades and wands
+/// without an element are steel (K40: the neutral hit).
+function style_kind_element(_kind) {
+    switch(_kind) {
+        case "fire":case "burn":return 1;
+        case "ice":case "slow":case "frost":return 2;
+        case "lightning":case "shock":return 3;
+        case "arcane":case "void":return 4;
+        case "earth":return 5;
+        case "poison":case "nature":case "wind":return 6;
+        case "holy":case "light":return 7;
+    }
+    return 0;
+}
 function style_board_element(_row) {return _row<=0 ? 0 : (_row==1 ? 1 : (_row==2 ? 2 : 3));}
 /// Recolours a painted board through the ramp of its element (gradient map on brightness, alpha kept), so one change
 /// of the colour system reaches every Codex board. Call before the draw, style_ramp_end after it.
-function style_ramp_begin(_el,_side=0) {
+/// _tech (K46 Block 2): the gray technique sheets of Codex (24..255 in eight steps) take a four-step map with a dark
+/// foot, so their dark gray stays dark: 24/48 dark shadow, 80 shadow to body, 112/152 body to light, 188 light, 224/255
+/// light to core.
+function style_ramp_begin(_el,_side=0,_tech=false) {
     if(!shader_is_compiled(sh_fx_ramp))return false;
     var r=style_ramp(_el,_side);shader_set(sh_fx_ramp);
-    static u=undefined;if(is_undefined(u))u=[shader_get_uniform(sh_fx_ramp,"u_core"),shader_get_uniform(sh_fx_ramp,"u_light"),shader_get_uniform(sh_fx_ramp,"u_body"),shader_get_uniform(sh_fx_ramp,"u_shadow")];
+    static u=undefined;if(is_undefined(u))u=[shader_get_uniform(sh_fx_ramp,"u_core"),shader_get_uniform(sh_fx_ramp,"u_light"),shader_get_uniform(sh_fx_ramp,"u_body"),shader_get_uniform(sh_fx_ramp,"u_shadow"),shader_get_uniform(sh_fx_ramp,"u_cut")];
     for(var i=0;i<4;i++)shader_set_uniform_f(u[i],color_get_red(r[i])/255,color_get_green(r[i])/255,color_get_blue(r[i])/255);
+    if(_tech)shader_set_uniform_f(u[4],.22,.5,.8,.3); else shader_set_uniform_f(u[4],0,0,0,0);
     return true;
 }
 function style_ramp_end(_on) {if(_on)shader_reset();}

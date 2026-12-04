@@ -1,11 +1,13 @@
 // World layer: lit by the world light and post-processed (render_fx). Dust, ash, smoke and ground marks are drawn
 // before the light so they take it; self-luminous effects after it.
 fxp_draw(FXP_LIT);atmos_draw(FXP_LIT);
+tech_fx_draw("f"); // far layer of the technique sheets: takes the world light (scripts/technique_fx)
 atmosphere_draw();
 atmos_haze_draw();atmos_draw(FXP_EMIT);
 weather_draw();
 spell_v2_draw();pv3_draw();equipment_world_draw();particle_occlusion_draw();element_clouds_draw();
 class_effects_draw();chain_visual_draw();
+tech_fx_draw("k");tech_fx_draw("n"); // core and near layer of the technique sheets, self-luminous
 style_side_set(1);fx_attacks_draw();style_side_set(0); // the dragon's beam decoration takes the enemy colours (style_colors)
 fxp_decals_glow();fxp_draw(FXP_EMIT);
 fx_post_world();
@@ -21,6 +23,7 @@ if(instance_exists(global.active_boss) && global.active_boss.v2_enabled)boss_enc
 telegraph_flush(); // enemy warnings sorted by time to impact (scripts/hazard_fx)
 bv2_hazards_draw(2); // attacks that hit now lie above every warning (Kampf & Begegnungen 8, rank 2 over rank 3)
 hzd_draw(); // the dragon's fire tornados rise above their burning fields (scripts/hazard_depth)
+tech_fx_draw("f",1);tech_fx_draw("k",1);tech_fx_draw("n",1); // enemy techniques with the boss attacks (scripts/technique_fx)
 dult_arena_draw(); // the cauldron of the dragon's written fight (scripts/dragon_ultimate)
 style_side_set(0);
 fxp_draw(FXP_TOP); // sparks and embers inside opaque danger surfaces (beams): over the surface

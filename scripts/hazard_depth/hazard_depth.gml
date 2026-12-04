@@ -70,7 +70,14 @@ function hzd_ground_swirl(_x,_y,_r,_age,_k,_pal,_q,_arms,_spin,_seed) {
 }
 /// A funnel at (_x, _y) of base radius _r and height _H: four thick flame bands winding round it, embers orbiting on
 /// it on three sizes, a crown of flames and thrown sparks; it bends and sways along its height.
-function hzd_tornado(_x,_y,_r,_H,_age,_lift,_fade,_seed,_pal,_q,_flames=true) {
+/// _el >= 0 (K46 Block 4): the whirl sheet of the technique book in that element instead of the drawn bands (they
+/// read as a wire spring, Techniken & Farben 2.7); size from the radius in whole factors.
+function hzd_tornado(_x,_y,_r,_H,_age,_lift,_fade,_seed,_pal,_q,_flames=true,_el=-1) {
+    if(_el>=0 && tech_sprite("wirbel","k")>=0 && _r>=24){
+        var wr=_r>=70 ? 1 : 0,wk=clamp(round(_r*1.7/tech_width("wirbel",wr)),1,3),ws=style_side();
+        tech_aura_draw("wirbel",_x,_y,_el,wr,_fade,true,ws,wk,_age+_seed*.01);tech_aura_draw("wirbel",_x,_y,_el,wr,_fade,false,ws,wk,_age+_seed*.01);
+        return;
+    }
     var x0=_x,y0=_y,r=_r,H=_H,sd=_seed,spin=_age*330,arms=4,steps=round(64*_q),bend=r*(.16+.1*_lift),bp=_age*2.3+sd,t=current_time/1000;
     var trails=_r<30 ? 1 : 3; // small funnels (cauldron wall, gravity well): the fainter copies lie 1-2 px apart, unseen (perf 02.12.2026)
     // Perf 03.12.2026: the points of the bands and embers are the same in both passes (far half, then near half), so
@@ -114,7 +121,7 @@ function hzd_draw() {
         if(w.x<v.left-w.r-60 || w.x>v.right+w.r+60 || w.y<v.top-60 || w.y>v.bottom+300)continue;
         var rise=clamp(age/.2,0,1),lift=clamp((age-w.active)/HZD_LIFT,0,1),fade=(1-lift*lift)*clamp(age/.05,0,1),up=110*lift*lift+30*lift;
         if(age<w.active+.3)hzd_ground_swirl(w.x,w.y,w.r,age,fade*clamp(1-(age-w.active)/.3,0,1),pal,q,3,200,w.seed);
-        hzd_tornado(w.x,w.y-up,w.r,(120+.45*w.r)*(.3+.7*rise)*(1+.3*lift),age,lift,fade,w.seed,pal,q);
+        hzd_tornado(w.x,w.y-up,w.r,(120+.45*w.r)*(.3+.7*rise)*(1+.3*lift),age,lift,fade,w.seed,pal,q,true,1);
     }
     draw_set_alpha(1);draw_set_color(c_white);gpu_set_blendmode(bm_normal);
 }
@@ -123,7 +130,7 @@ function hzd_twister_warning(_h) {
     hz_act_budget(0);global.hzd_mask_boss=true;
     var g=_h.g,p=clamp(_h.age/max(.001,_h.warning),0,1),pal=vfx_palette(1),q=hzd_quality(),sd=round(g.x*.37+g.y*.71);
     hzd_ground_swirl(g.x,g.y,g.radius,_h.age,.35+.5*p,pal,q*.6,3,240,sd);
-    hzd_tornado(g.x,g.y,g.radius*1.8*(.4+.6*p),185*p*p,_h.age,0,.25+.6*p,sd,pal,q*.7);
+    hzd_tornado(g.x,g.y,g.radius*1.8*(.4+.6*p),185*p*p,_h.age,0,.25+.6*p,sd,pal,q*.7,true,1);
     draw_set_alpha(1);draw_set_color(c_white);gpu_set_blendmode(bm_normal);
 }
 /// Roaming tornado while it hits: the full funnel over its moving hit circle, flames drawn into its foot.
@@ -133,7 +140,7 @@ function hzd_twister_active(_h,_age) {
     var g=_h.g,pal=vfx_palette(1),q=hzd_quality(),sd=round(_h.birth_clock*13)+round(g.radius),lift=clamp((_age-_h.active)/.3,0,1),wa=_age+_h.warning;
     gpu_set_blendmode(bm_add);hz_soft_glow(g.x,g.y-4,g.radius*1.5,pal[1],k*.3);gpu_set_blendmode(bm_normal);
     hzd_ground_swirl(g.x,g.y,g.radius,wa,k,pal,q,3,240,sd);
-    hzd_tornado(g.x,g.y-40*lift,g.radius*1.8,185*(1+.3*lift),wa,lift,k,sd,pal,q);
+    hzd_tornado(g.x,g.y-40*lift,g.radius*1.8,185*(1+.3*lift),wa,lift,k,sd,pal,q,true,1);
     draw_set_alpha(1);draw_set_color(c_white);gpu_set_blendmode(bm_normal);
 }
 

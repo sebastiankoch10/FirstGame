@@ -70,7 +70,7 @@ function sc_cast(_t) {
     var pl=ObjectPlayer,target=noone;
     for(var i=0;i<array_length(global.sc_dummies);i++)if(instance_exists(global.sc_dummies[i])){target=global.sc_dummies[i];break;}
     if(SC_SPELL==SPELL.HEAL)pl.hp=pl.max_hp*.5;
-    global.spell_fields=[];global.spell_bursts=[];
+    global.spell_fields=[];global.spell_bursts=[];global.tech_fx=[];
     cast_spell({id:SC_SPELL,level:SC_SPELL_LEVEL,cooldown:0,cooldown_timer:0},SC_SPELL==SPELL.HEAL ? undefined : target);
 }
 function sc_drive(_t) {
@@ -87,7 +87,7 @@ function sc_drive(_t) {
         // all 18 active spells (101-118) at SC_SPELL_LEVEL, one per 90 frames: cleared at 0, cast at 5
         pl.weapon_cooldown=99999;pl.class_pending=0;
         var k=_t div 90,o=_t mod 90;if(k>=18)return;
-        if(o==0){global.spell_fields=[];global.spell_bursts=[];global.spell_particles=[];with(ObjectFireball)instance_destroy();with(ObjectIceball)instance_destroy();with(ObjectLightningball)instance_destroy();}
+        if(o==0){global.spell_fields=[];global.spell_bursts=[];global.tech_fx=[];global.spell_particles=[];with(ObjectFireball)instance_destroy();with(ObjectIceball)instance_destroy();with(ObjectLightningball)instance_destroy();}
         if(o==5){var target=noone;for(var i=0;i<array_length(global.sc_dummies);i++)if(instance_exists(global.sc_dummies[i])){target=global.sc_dummies[i];break;}
             if(101+k==SPELL.HEAL)pl.hp=pl.max_hp*.5;
             cast_spell({id:101+k,level:SC_SPELL_LEVEL,cooldown:0,cooldown_timer:0},101+k==SPELL.HEAL ? undefined : target);}
@@ -296,7 +296,7 @@ function sc_tech_tick(_f) {
     if(t<n*blk) {
         pl.weapon_cooldown=99999;pl.class_pending=0;
         var k=t div blk,q=t mod blk,e=E[k];
-        if(q==0){global.spell_fields=[];global.spell_bursts=[];with(ObjectFireball)instance_destroy();global.vfx_band_override=vfx_band(e[2]);
+        if(q==0){global.spell_fields=[];global.spell_bursts=[];global.tech_fx=[];with(ObjectFireball)instance_destroy();global.vfx_band_override=vfx_band(e[2]);
             var D=sc_tech_spots();for(var j=0;j<min(array_length(D),array_length(global.sc_dummies));j++)if(instance_exists(global.sc_dummies[j])){var dj=global.sc_dummies[j];dj.x=global.sc_cx+D[j][0];dj.y=global.sc_cy+D[j][1];dj.hp=999999;}}
         if(q==5 && instance_exists(global.sc_dummies[0]))cast_spell({id:e[1],level:e[2],cooldown:0,cooldown_timer:0},global.sc_dummies[0]);
         var M=[[12,"0,1 s"],[22,"0,3 s"],[36,"0,5 s"],[60,"0,9 s"],[100,"1,6 s"]];
@@ -305,7 +305,7 @@ function sc_tech_tick(_f) {
     }
     var o=t-n*blk;
     // auto hits: the near dummy back in reach, then every new board of Codex once it is a third through
-    if(o==0){global.spell_fields=[];global.spell_bursts=[];with(ObjectFireball)instance_destroy();global.vfx_band_override=-1;
+    if(o==0){global.spell_fields=[];global.spell_bursts=[];global.tech_fx=[];with(ObjectFireball)instance_destroy();global.vfx_band_override=-1;
         if(instance_exists(global.sc_dummies[1])){var nd=global.sc_dummies[1];nd.x=pl.x+56;nd.y=pl.y+6;nd.hp=999999;}}
     if(o==6)pl.weapon_cooldown=0;
     if(o<360) {
@@ -316,7 +316,12 @@ function sc_tech_tick(_f) {
     }
     pl.weapon_cooldown=99999;pl.class_pending=0;
     if(o==380 || o==420)shot(S,"Aura-Schild, Beschwoerung - Splitterschild, Hirschgeist, Lichtfee",o==380 ? "a" : "b");
-    if(o>=440){S.done=true;show_debug_message("SCENE_RESULT "+json_stringify({passed:array_length(S.shots)>0,checks:1,failures:[],metrics:{frames:array_length(S.shots),scene:SC_SCENE,shots:S.shots,fights:[]}}));game_end();}
+    // figures of the technique book (K46): the companions of the discharges (no damage, no strikes) and the storm totem
+    if(o==430){var xs=[-170,-100,100,170,0],ys=[50,70,70,50,-110],st=["golem","wolf","phoenix","eagle","falcon"],el=[1,1,0,2,-1];
+        for(var i=0;i<5;i++)spell_field_add(-3,"cx_ally",pl.x+xs[i],pl.y+ys[i],80,0,4,1,{style:st[i],every:99,el:el[i]});
+        if(instance_exists(global.sc_dummies[0]))cast_spell({id:124,level:6,cooldown:0,cooldown_timer:0},noone);}
+    if(o==470 || o==500)shot(S,"Beschwoerung - Begleiter der Entladungen, Sturmtotem",o==470 ? "a" : "b");
+    if(o>=520){S.done=true;show_debug_message("SCENE_RESULT "+json_stringify({passed:array_length(S.shots)>0,checks:1,failures:[],metrics:{frames:array_length(S.shots),scene:SC_SCENE,shots:S.shots,fights:[]}}));game_end();}
 }
 function sc_plate_tick(_f) {
     var pl=ObjectPlayer;
@@ -330,7 +335,7 @@ function sc_plate_tick(_f) {
         pl.weapon_cooldown=99999;pl.class_pending=0;
         var k=o div blk,q=o mod blk,e=E[k];
         // q 0: clear and put the dummies back (explosions push them away)
-        if(q==0){global.spell_fields=[];global.spell_bursts=[];with(ObjectFireball)instance_destroy();global.vfx_band_override=vfx_band(e[2]);
+        if(q==0){global.spell_fields=[];global.spell_bursts=[];global.tech_fx=[];with(ObjectFireball)instance_destroy();global.vfx_band_override=vfx_band(e[2]);
             var D=sc_plate_spots();for(var j=0;j<min(array_length(D),array_length(global.sc_dummies));j++)if(instance_exists(global.sc_dummies[j])){var dj=global.sc_dummies[j];dj.x=global.sc_cx+D[j][0];dj.y=global.sc_cy+D[j][1];dj.hp=999999;}}
         if(q==5 && instance_exists(global.sc_dummies[0]))cast_spell({id:e[1],level:e[2],cooldown:0,cooldown_timer:0},global.sc_dummies[0]);
         var M=e[3];for(var m=0;m<array_length(M);m++)if(q==M[m][0])shot(S,e[0],M[m][1]);
@@ -338,7 +343,7 @@ function sc_plate_tick(_f) {
     }
     // Schlagbogen: the near dummy back in reach, then the first board of Codex once it is a third through
     var a=o-n*blk;
-    if(a==0){S.cap=0;global.spell_fields=[];global.spell_bursts=[];with(ObjectFireball)instance_destroy();global.vfx_band_override=-1;
+    if(a==0){S.cap=0;global.spell_fields=[];global.spell_bursts=[];global.tech_fx=[];with(ObjectFireball)instance_destroy();global.vfx_band_override=-1;
         if(array_length(global.sc_dummies)>1 && instance_exists(global.sc_dummies[1])){var nd=global.sc_dummies[1];nd.x=pl.x+56;nd.y=pl.y+6;nd.hp=999999;}}
     if(a==6)pl.weapon_cooldown=0;
     if(S.cap>=1 || !variable_global_exists("class_effects"))return;

@@ -167,7 +167,7 @@ function spell_lightning_strike(_e,_damage,_from_x,_from_y) {
     if(!instance_exists(_e) || _e.hp<=0)return;
     var dmg=_damage*((spell_var(103,"ladder") && spell_status_on(_e)) ? 2 : 1);
     apply_attack_damage(_e,dmg,ObjectPlayer,103);_e.shock_time=max(_e.shock_time,round(GetSpellData(103).shock_time));
-    chain_segment_add(_from_x,_from_y,_e.x,_e.y-12,vfx_spell_band(103),true);impact_add(_e.x,_e.y-12,"arcane");
+    chain_segment_add(_from_x,_from_y,_e.x,_e.y-12,vfx_spell_band(103),true);impact_add(_e.x,_e.y-12,"lightning");
     light_pulse(_e.x,_e.y-12,130,make_color_rgb(115,193,255),.5,.2);
     if(spell_var(103,"fork")){var n=spell_targets(_e.x,_e.y-12,90);for(var i=0;i<array_length(n);i++)if(n[i]!=_e){apply_attack_damage(n[i],dmg*.5,ObjectPlayer,103);chain_segment_add(_e.x,_e.y-12,n[i].x,n[i].y-12,1);break;}}
 }
@@ -495,7 +495,7 @@ function pv3_fairy_step(_pl,_fy,_v6,_dt,_side) {
             if(spell_var(306,"circle"))spell_field_add(306,"lightcircle",_pl.x,_pl.y-6,70,0,3,7);
         } else {
             var ft=combat_nearest(_pl,_v6.range);
-            if(instance_exists(ft)){spell_link(_fy.x,_fy.y,ft.x,ft.y-12,7);apply_attack_damage(ft,_v6.damage,_pl,306);run_stats_cast(306);_fy.t=_v6.every*.5;}
+            if(instance_exists(ft)){spell_link(_fy.x,_fy.y,ft.x,ft.y-12,7);apply_attack_damage(ft,_v6.damage,_pl,306);run_stats_cast(306);_fy.t=_v6.every*.5;_fy.zap_age=_fy.age;}
             else _fy.t=.5;
         }
     }
@@ -506,6 +506,9 @@ function pv3_stag_draw(_sg) {
     if(!_sg.active)return;
     var spr=asset_get_index("spr_comp_stag"),pg=vfx_palette(6),bob=_sg.state==0 ? round(sin(_sg.age*4)*1.5) : 0;
     vfx_glow_disc(_sg.x,_sg.y-10,_sg.state==1 ? 18 : 13,pg[1],_sg.state==1 ? .28 : .16);
+    // figure of the technique book (K46, Codex formen/hirschgeist): eight directions, walks, strikes
+    var dir=tech_form_dir(_sg,_sg.face>0 ? 0 : 180),gk=spell_var(305,"great") ? 1.5 : 1;
+    if(tech_form_draw("hirschgeist",_sg.state==1 ? "angriff" : (_sg.fmove>0 ? "laufen" : "stehen"),_sg.x,_sg.y,dir,_sg.age,_sg.state==1 ? 1 : .92,gk))return;
     if(spr>=0)draw_sprite_ext(spr,floor(_sg.age*(_sg.state==1 ? 14 : 7)) mod 4,round(_sg.x),round(_sg.y)+bob,_sg.face*(spell_var(305,"great") ? 1.5 : 1),spell_var(305,"great") ? 1.5 : 1,0,c_white,_sg.state==1 ? .95 : .8);
     else {vfx_px(_sg.x-4,_sg.y-12,8,pg[1],.8);vfx_px(_sg.x+_sg.face*5,_sg.y-17,4,pg[2],.9);}
 }
@@ -514,6 +517,9 @@ function pv3_fairy_draw(_fy,_pl) {
     var pf=vfx_palette(7),wing=(floor(_fy.age*14) mod 2)==0 ? 3 : 2;
     if(spell_var(306,"band")){vfx_glow_line(_fy.x,_fy.y,_pl.x,_pl.y-14,6,pf[1],.25);vfx_pixel_line(_fy.x,_fy.y,_pl.x,_pl.y-14,1,pf[2],.8);}
     vfx_glow_disc(_fy.x,_fy.y,8,pf[1],.22);
+    // figure of the technique book (K46, Codex formen/lichtfee); it hovers, so its feet lie under its body
+    var fz=variable_struct_exists(_fy,"zap_age") ? _fy.age-_fy.zap_age : 9;
+    if(tech_form_draw("lichtfee",fz<.25 ? "angriff" : "laufen",_fy.x,_fy.y+27,tech_form_dir(_fy,_fy.x<_pl.x ? 0 : 180),_fy.age,1,1,fz<.25 ? (fz<.12 ? 0 : 1) : -1))return;
     vfx_px(_fy.x-1,_fy.y-1,3,pf[2],1);vfx_px(_fy.x-1-wing,_fy.y-2,2,pf[1],.85);vfx_px(_fy.x+2+wing-1,_fy.y-2,2,pf[1],.85);
     vfx_px(_fy.x,_fy.y+3,1,pf[1],.7);
 }

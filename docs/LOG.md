@@ -4,6 +4,12 @@ updated: 2026-12-04
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-04 · Claude · K46 Block 1–4: Technikbuch von Codex im Spiel
+- Block 1 Licht und Farben aus der Tabelle: `style_kind_element`, Treffer und Geschosse (`scripts/combat_feedback`), Kettentreffer Blitz (`gameplay_polish`, `spell_variants`), Licht von Aufladung, Strahl, Status und Void (`scripts/atmosphere`), Feuerringe mit Licht auf dem Band (`scripts/hazard_looks`, behebt den grünen Drachen), `combo_charges`, `abilities_v3`; Burst-Zeitablauf (`scripts/spell_v2`).
+- Block 2–4: neues Skript `scripts/technique_fx`, Import `tests/tools/vfx/import_techniques.py` (61 Sprites `spr_tech_*`/`spr_form_*`), dunkler Fuß im `sh_fx_ramp` (`style_ramp_begin(..., true)`). Einschlag (Feuerball, Sonnenurteil, Drache Meteor und Magma), Fall (Sternenfall), Lichtsäule (Sonnenurteil), Aura mit Bruch (`scripts/passives_v3`, `ObjectPlayer` Draw), Wirbel (`scripts/hazard_depth`), neun Figuren (`spell_variants`, `abilities_v3`, `combo_charges`); Ebenen in `ObjectController` Draw_73, Step.
+- Doku: [[Licht, Wetter & Effekte]], [[Charaktergrafik]], [[Techniken & Farben]] (Bewertungen, 12 Bilder neu), [[DECISIONS]] (4 Zeilen), [[Tests & QA]], [[Bugs & Ideen]], Roadmap K46, AGENTS.md (Werkzeug), `art_paths.py`; Szene `techbook` mit Begleitern (`tests/scene_harness.gml`).
+- Tests: `qa.py` Stufe 3 PASS (regression 841, feature 1165, boss 199, level 48, classes 151, visual 30, world 100, docs, anchors, static); IDE-Ordner für `spr_tech_*`, `spr_form_*`, `technique_fx` (`tests/tools/assets/ide_folders.py`).
+
 ### 2026-12-04 · Claude · K46 Block 0: Fassung B, Feedback zur Farbtafel
 - Fassung B „Sternlicht“ gewählt; A und C samt Umschalter entfernt (`scripts/style_colors`, `fxp_lut` in `scripts/fx_particles`), Aufnahme `techplate` statt `styleplate`/`styleboss` (`tests/scene_harness.gml`, `tests/tools/record_scene.py`).
 - Feedback: kleineres Leuchten des Flugs (`scripts/spell_vfx`, `scripts/atmosphere`); Feuerball-Explosion kompakt und bewegt, ohne Scheibe (`scripts/spell`, `scripts/spell_v2`, `scripts/gameplay`); Kettenblitz vom Helden, ein Burst je Ziel, gedämpft (`scripts/gameplay_polish`); Frostnova als Eiswelle (`vfx_ice_wave_draw`, `hzd_earth_wave` mit Palette, `scripts/cast_spell`, `scripts/hazard_depth`); Schlagbögen von Held und Samurai 0,4 und 85 % (`scripts/attack_fx`).

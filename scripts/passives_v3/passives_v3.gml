@@ -66,6 +66,17 @@ function pv3_absorb(_pl,_dmg) {
     }
     return _dmg;
 }
+/// The shells around the hero from the aura sheet (K46 Block 2, Techniken & Farben 2.9): Splitterschild ice, Lebensschild
+/// light, Bollwerk steel while it holds; the stronger the charge left, the clearer the shell. _back: far half (ObjectPlayer
+/// Draw, behind the figure), otherwise core and near half (pv3_draw, after the light).
+function pv3_aura_draw(_pl,_back) {
+    if(tech_sprite("aura","k")<0 || !variable_instance_exists(_pl,"pv3") || !is_struct(_pl.pv3))return;
+    var st=_pl.pv3,sb=st.burst,sl=st.life,drawn=false;
+    if(sb.max>0 && sb.cur>0){tech_aura_draw("aura",_pl.x,_pl.y,2,tech_row(spell_level(302)),.5+.4*clamp(sb.cur/sb.max,0,1),_back,0,1);drawn=true;}
+    if(sl.max>0 && sl.cur>0)tech_aura_draw("aura",_pl.x,_pl.y,7,tech_row(spell_level(303)),(drawn ? .3 : .45)+.35*clamp(sl.cur/sl.max,0,1),_back,0,1);
+    var S=ab3_pv_state(),lb=spell_level(AB3_BULWARK);
+    if(lb>0 && is_struct(S)){var need=spell_var(AB3_BULWARK,"quick") ? .3 : ab3_pv_values(AB3_BULWARK,lb).still;if(S.still>=need)tech_aura_draw("aura",_pl.x,_pl.y,0,tech_row(lb),.55,_back,0,1);}
+}
 function pv3_shield_break(_pl,_sid) {
     var lv=spell_level(_sid);if(lv<=0)return;
     var v=pv3_values(_sid,lv),st=pv3_state(_pl);
@@ -74,10 +85,10 @@ function pv3_shield_break(_pl,_sid) {
         // the shield bursts against everything close by
         var victims=spell_targets(_pl.x,_pl.y-10,v.radius);
         for(var i=0;i<array_length(victims);i++)if(instance_exists(victims[i]))apply_attack_damage(victims[i],v.damage,_pl,302);
-        spell_fx_burst(_pl.x,_pl.y-10,v.radius,4,.4,1);fg_sfx("explosion");run_stats_cast(302);
+        spell_fx_burst(_pl.x,_pl.y-10,v.radius,2,.4,1,"none");tech_fx_add("aura_bruch",_pl.x,_pl.y,2,0,.5,2,1);fg_sfx("explosion");run_stats_cast(302); // the shell breaks (aura sheet of Codex), ice
     } else {
         st.pending_heal+=v.heal;run_stats_cast(303); // applied after the hit, so the heal is not lost at full life
-        spell_fx_burst(_pl.x,_pl.y-10,56,6,.35,0);
+        spell_fx_burst(_pl.x,_pl.y-10,56,7,.35,0,"none");tech_fx_add("aura_bruch",_pl.x,_pl.y,7,0,.5,2,1); // the life shell breaks, light
     }
 }
 /// After the life points were reduced: the heal of a broken life shield.
@@ -156,8 +167,11 @@ function pv3_draw() {
     // of them (player_hit_outline_draw). Splitterschild since 01.12.2026 (user: "wie so eine Barriere um sich, wie die
     // Frostruestung"): a clear crystal shell around the figure while it holds, plates of crystal turning on its rim,
     // glints running over it and shards circling at the feet; it fades with the charge that is left.
+    // since K46 Block 2 (04.12.2026) the shells are the aura sheet of Codex (pv3_aura_draw): far half behind the figure,
+    // core and near half in front; the drawn crystal shell below stays only where the sheet is missing
+    pv3_aura_draw(pl,false);
     var sb=st.burst;
-    if(sb.max>0 && sb.cur>0) {
+    if(sb.max>0 && sb.cur>0 && tech_sprite("aura","k")<0) {
         var fill=clamp(sb.cur/sb.max,0,1),pz=vfx_palette(2),fade=.4+.6*fill,bx=cx,by=round(pl.y-26),rx=19,ry=30;
         draw_set_alpha(.09*fade);draw_set_color(pz[1]);draw_ellipse(bx-rx,by-ry,bx+rx,by+ry,false);
         draw_set_alpha(.22*fade);draw_set_color(pz[2]);draw_ellipse(bx-rx,by-ry,bx+rx,by+ry,true);

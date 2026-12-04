@@ -40,12 +40,12 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Phasen:** Kernblitz (zwei Bilder weiß, im Bild des Schadens) → Ausbreitung → Nachglühen und Rauch.
 - **Stufen:** 1 klein (Kernblitz, Funkenkranz) · 6 groß, dazu Krater, Brockenwurf, Druckwelle · 9 dazu Haki-Kranz.
 - **Bausteine:** Kernblitz, Funkenkranz, Krater, Staubkranz, Brockenwurf, Druckwelle, Rauch, Nachglühen.
-- **Heute:** Feuerball Rang 6 seit 04.12. kompakter und bewegter (Nutzer: „kleiner, mehr Animation“): Bild in der Trefferfläche (0,85 × Radius statt 1,12), wächst aus dem Kern und dreht sich; keine flache Scheibe und kein Ring darunter, Licht kleiner. Rang 1 **überarbeiten** (zu klein und flach; wartet auf Einbau von Kernblitz und Funkenkranz); Bodeneinschlag des Drachen **brauchbar** (Staubkranz lesbar, aber als dünner Ring). Die Explosion steht etwa 14 Bilder nach dem Schaden ([[Bugs & Ideen]]).
-- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/einschlag/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
+- **Heute:** Feuerball seit 04.12. mit dem Einschlag von Codex (Stufe nach Rang 1/6/9, Größe aus dem Trefferradius in ganzen Faktoren, beginnt im Bild des Schadens), **brauchbar**: kompakt und bewegt, Rang 9 aber kaum von Rang 6 zu unterscheiden (Haki-Kranz als eigener Baustein noch nicht eingebaut). Meteor und Magmaeruption des Drachen tragen denselben Einschlag feindlich. Bodeneinschlag des Drachen **brauchbar** (Staubkranz lesbar, aber als dünner Ring). Die Explosion steht etwa 14 Bilder nach dem Schaden ([[Bugs & Ideen]]).
+- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/einschlag/README.md); seit 04.12. **im Spiel** (`scripts/technique_fx`, [[Licht, Wetter & Effekte]]); keine persönliche Freigabe.
 
 ![Codex-Referenz einschlag, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/einschlag/einschlag_kontakt.png)
 
-![Einschlag: Feuerball Rang 1, Stand vor dem 04.12. (Scheibe inzwischen entfernt)|480](Bilder/Techniken/tech_einschlag_feuerball_r1.webp) ![Einschlag: Feuerball Rang 6, heute|480](Bilder/Techniken/tech_einschlag_feuerball_r6.webp)
+![Einschlag: Feuerball Rang 1, heute|480](Bilder/Techniken/tech_einschlag_feuerball_r1.webp) ![Einschlag: Feuerball Rang 6, heute|480](Bilder/Techniken/tech_einschlag_feuerball_r6.webp)
 ![Einschlag mit Staubkranz: Bodeneinschlag des Drachen, heute|480](Bilder/Techniken/tech_einschlag_staubkranz.webp)
 
 ### 2.3 Strahl
@@ -55,12 +55,12 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Stufen:** 1 schmal mit einem Spiralstrang · 6 breit, zwei Stränge, Bodenspur und Einschlag am Ende · 9 dazu Haki-Kranz an der Mündung.
 - **Variante gefächert:** mehrere Strahlen im Kegel (Feuerbogen).
 - **Bausteine:** Spiralstrang, Bodenmal, Hitzeflimmern, Funkenkranz, Nachglühen.
-- **Heute:** Feuerstrahl des Drachen **gut** laut Nutzer (04.12., Farbtafel); nach Abschnitt 8 noch flach (dünnes Band mit weißem Kern, keine Spiralstränge, keine Bodenspur; am Ende überstrahlt das Licht den Drachen); Feuerbogen **überarbeiten** (Kegel voller gleicher Flammenhütchen, flach).
+- **Heute:** Feuerstrahl des Drachen **gut** laut Nutzer (04.12., Farbtafel); nach Abschnitt 8 noch flach (dünnes Band mit weißem Kern, keine Spiralstränge, keine Bodenspur; am Ende überstrahlt der helle Strahlkern mit Leuchten den Kopf des Drachen, das Licht ist es nicht, offen in [[Bugs & Ideen]]); Feuerbogen **überarbeiten** (Kegel voller gleicher Flammenhütchen, flach).
 - **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/strahl/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
 
 ![Codex-Referenz strahl, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/strahl/strahl_kontakt.png)
 
-![Strahl: Feuerstrahl des Drachen, heute|480](Bilder/Techniken/tech_strahl_feuerstrahl.webp) ![Strahl, spät: Licht überstrahlt den Drachen|480](Bilder/Techniken/tech_strahl_feuerstrahl_spaet.webp)
+![Strahl: Feuerstrahl des Drachen, heute|480](Bilder/Techniken/tech_strahl_feuerstrahl.webp) ![Strahl, spät: der Kopf des Drachen überstrahlt|480](Bilder/Techniken/tech_strahl_feuerstrahl_spaet.webp)
 ![Strahl gefächert: Feuerbogen, heute|480](Bilder/Techniken/tech_strahl_feuerbogen.webp)
 
 ### 2.4 Fall
@@ -69,8 +69,8 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Phasen:** Vorlauf (Licht am Boden wird heller) → Fall mit Schweif → Einschlag.
 - **Stufen:** 1 ein Körper, kleiner Einschlag · 6 Lichtsäule als Vorlauf, großer Einschlag mit Krater · 9 dazu Haki-Kranz.
 - **Bausteine:** Lichtsäule, Schweif, Krater, Staubkranz, Brockenwurf. **Spiel:** Höhenschatten (wächst beim Fallen).
-- **Heute:** Sternenfall **fehlt** (kaum zu sehen); Meteoritenregen des Drachen **überarbeiten** (nur Flammenhütchen am Boden, kein fallender Körper).
-- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/fall/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
+- **Heute:** Sternenfall seit 04.12. mit dem Fall von Codex, der 0,15 s vor jedem Treffer beginnt, **brauchbar** (sichtbar, aber klein im Bild). Meteoritenregen des Drachen **brauchbar**: Einschlag von Codex im Moment des Schadens; der fallende Körper fehlt noch (nur Vorzeichen am Boden).
+- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/fall/README.md); seit 04.12. **im Spiel** (`scripts/technique_fx`, [[Licht, Wetter & Effekte]]); keine persönliche Freigabe.
 
 ![Codex-Referenz fall, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/fall/fall_kontakt.png)
 
@@ -82,7 +82,7 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Phasen:** Aufbau vom Rand nach innen (feindlich: Element sammelt sich in der Trefferform) → Dauer als Schleife → Erlöschen.
 - **Stufen:** 1 Feld mit wenigen Teilchen · 6 dazu Rand mit Teilchen und Hitzeflimmern · 9 dazu Haki-Kranz am Rand.
 - **Bausteine:** Bodenmal, Hitzeflimmern, Rauch, Nachglühen, Glutwind.
-- **Heute:** Magmaeruption des Drachen **überarbeiten** (Flammenhütchen und Säulen aus dünnen Spirallinien).
+- **Heute:** Magmaeruption des Drachen seit 04.12. **brauchbar**: Einschlag und Wirbel von Codex statt der Säulen aus Spirallinien; die Fläche selbst (Bodenmal, Hitzeflimmern) ist noch die alte.
 - **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/flaeche/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
 
 ![Codex-Referenz flaeche, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/flaeche/flaeche_kontakt.png)
@@ -95,7 +95,7 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Phasen:** Kernblitz in der Mitte → Ausbreitung → Zerfall in Teilchen.
 - **Stufen:** 1 ein Ring · 6 zweiter Ring, Splitter oder Staubkranz · 9 dazu Haki-Kranz.
 - **Bausteine:** Druckwelle, Staubkranz, Kristallsprung, Splitter, Funkenkranz.
-- **Heute:** Frostnova seit 04.12. als **Eiswelle** (Nutzer: „wie die Bodenfähigkeit des Drachen, nur in Eis“): die Welle des Bodeneinschlags (`hzd_earth_wave`) mit Eisfarben, läuft in 0,35 s vom Helden zum Trefferradius, Splitter fliegen mit; Urteil des Nutzers steht aus. Feuerringe des Drachen **überarbeiten** (Band aus Flammenhütchen); Flügelsturm **brauchbar** (lesbar, aber als Einzelgeschosse statt als Welle).
+- **Heute:** Frostnova seit 04.12. als **Eiswelle** (Nutzer: „wie die Bodenfähigkeit des Drachen, nur in Eis“): die Welle des Bodeneinschlags (`hzd_earth_wave`) mit Eisfarben, läuft in 0,35 s vom Helden zum Trefferradius, Splitter fliegen mit; Urteil des Nutzers steht aus. Feuerringe des Drachen **überarbeiten** (Band aus Flammenhütchen; seit 04.12. liegt ihr Licht auf dem Band, der Drache leuchtet nicht mehr grün); Flügelsturm **brauchbar** (lesbar, aber als Einzelgeschosse statt als Welle).
 - **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/welle_ring/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
 
 ![Codex-Referenz welle_ring, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/welle_ring/welle_ring_kontakt.png)
@@ -109,8 +109,8 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Phasen:** Aufbau von unten → Drehen als Schleife → Auflösen nach oben.
 - **Stufen:** 1 kleiner Wirbel · 6 hoch, mit Teilchen, die hineingezogen oder herausgeschleudert werden · 9 dazu Haki-Kranz.
 - **Bausteine:** Spiralstrang, Staubkranz, Glutwind, Rauch.
-- **Heute:** Feuerwirbel des Drachen **überarbeiten** (Spirale aus dünnen Linien wie eine Drahtfeder, ohne Teilchen und Ebenen); Gravitationsbrunnen (Sog) **gut** (Nutzer 04.12.).
-- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/wirbel/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
+- **Heute:** Feuerwirbel des Drachen seit 04.12. **brauchbar**: der Wirbel von Codex (Ferne hinter, Kern und Nähe vor dem Drachen) statt der Drahtfeder; Gravitationsbrunnen (Sog) **gut** (Nutzer 04.12.).
+- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/wirbel/README.md); seit 04.12. **im Spiel** (`scripts/technique_fx`, [[Licht, Wetter & Effekte]]); keine persönliche Freigabe.
 
 ![Codex-Referenz wirbel, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/wirbel/wirbel_kontakt.png)
 
@@ -135,8 +135,8 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Phasen:** Aufbau → Halten (Schleife, ruhig) → Treffer auf die Hülle → Brechen.
 - **Stufen:** 1 dünne Hülle · 6 dazu kreisende Teilchen und ein Bruch mit Splittern · 9 dazu Haki-Kranz.
 - **Bausteine:** Splitter, Kristallsprung, Nachglühen, Kernblitz (Treffer).
-- **Heute:** Splitterschild **fehlt** (am Helden nicht zu sehen).
-- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/aura_schild/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
+- **Heute:** Splitterschild seit 04.12. **brauchbar**: Aura von Codex (Stufe nach Rang, hintere Hälfte hinter, vordere vor dem Helden, Deckkraft nach Füllstand), Bruch mit dem Bruchbogen; Lebensschild (Licht) und Bollwerk (Stahl) nutzen dieselbe Aura, nicht aufgenommen.
+- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/aura_schild/README.md); seit 04.12. **im Spiel** (`scripts/technique_fx`, [[Licht, Wetter & Effekte]]); keine persönliche Freigabe.
 
 ![Codex-Referenz aura_schild, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/aura_schild/aura_schild_kontakt.png)
 
@@ -160,17 +160,17 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Phasen:** Ruf (Bodenmal) → Erscheinen → Dasein (Figur) → Vergehen in Teilchen.
 - **Stufen:** 1 kleine Lichtsäule · 6 dazu Funkenkranz und Rauch · 9 dazu Haki-Kranz.
 - **Bausteine:** Lichtsäule, Bodenmal, Funkenkranz, Rauch, Nachglühen.
-- **Heute:** Hirschgeist **brauchbar**, aber winzig; Erscheinen ohne eigene Technik; Lichtfee im Bild kaum zu finden.
+- **Heute:** seit 04.12. die Figuren von Codex in acht Richtungen (Stehen, Laufen, Angriff): Hirschgeist, Lichtfee, Moosgolem, Sturmtotem und die Begleiter der Entladungen (Eisgolem, Frostwolf, Phönix, Sturmadler, Falke), **brauchbar**; die Lichtfee bleibt klein. Erscheinen und Vergehen noch ohne eigene Technik (der Bogen `beschwoerung` ist nicht eingebaut), Ritter und Klon wie bisher.
 - **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/beschwoerung/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
 
 ![Codex-Referenz beschwoerung, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/beschwoerung/beschwoerung_kontakt.png)
 
-![Aura und Beschwörung: Splitterschild, Hirschgeist, Lichtfee, heute|480](Bilder/Techniken/tech_aura_beschwoerung.webp)
+![Aura und Beschwörung: Splitterschild, Hirschgeist, Lichtfee, heute|480](Bilder/Techniken/tech_aura_beschwoerung.webp) ![Beschwörung: Begleiter der Entladungen und Sturmtotem, heute|480](Bilder/Techniken/tech_beschwoerung_begleiter.webp)
 
 ## 3. Bausteine
 Wiederverwendbare Teile, die in mehreren Grundtechniken vorkommen. Codex zeichnet sie einmal in Graustufen; das Spiel färbt sie je Element und Seite.
 
-**Codex-Lieferung 04.12.:** [18 Bausteine mit Einzelverträgen und Prompts](../../FirstGame_ArtPack/vfx/stil_2026-12/README.md), jeweils acht Zeitbilder. Einzelbausteine belegen ihre semantisch passende Ebene, die anderen Ebenen-Dateien sind transparent; Grundtechniken enthalten drei unterschiedliche Zeichnungen. [Neun farbige Formen](../../FirstGame_ArtPack/vfx/stil_2026-12/uebersicht_formen.png) mit acht Richtungen und fünf Zuständen liegen unter `formen/`; Sturmtotem mit separatem Graustufen-Leuchtkopf. Alles ohne Import.
+**Codex-Lieferung 04.12.:** [18 Bausteine mit Einzelverträgen und Prompts](../../FirstGame_ArtPack/vfx/stil_2026-12/README.md), jeweils acht Zeitbilder. Einzelbausteine belegen ihre semantisch passende Ebene, die anderen Ebenen-Dateien sind transparent; Grundtechniken enthalten drei unterschiedliche Zeichnungen. [Neun farbige Formen](../../FirstGame_ArtPack/vfx/stil_2026-12/uebersicht_formen.png) mit acht Richtungen und fünf Zuständen liegen unter `formen/`; Sturmtotem mit separatem Graustufen-Leuchtkopf. Seit 04.12. im Spiel: die Grundtechniken Einschlag, Fall, Aura (mit Bruch), Wirbel, der Baustein Lichtsäule und alle neun Formen (`tests/tools/vfx/import_techniques.py`); die übrigen Bögen warten auf ihren Einbau.
 
 ![Codex-Bausteine, Grafikquellen|720](../../FirstGame_ArtPack/vfx/stil_2026-12/uebersicht_bausteine.png)
 
@@ -187,15 +187,15 @@ Wiederverwendbare Teile, die in mehreren Grundtechniken vorkommen. Codex zeichne
 | Hitzeflimmern | Pixelversatz über heißen Flächen (als Maske) | Strahl, Fläche | Glutbett des Drachen |
 | Glutwind | Strom wehender Teilchen, der mit der Bewegung zieht | Flug (Stufe 6), Fläche, Wirbel | Feueratem des Drachen |
 | Spiralstrang | Strang, der sich um einen Kern windet (hinten und vorn getrennt) | Strahl, Wirbel | fehlt (Feuerstrahl ohne Stränge) |
-| Lichtsäule | senkrechter Lichtstrahl mit Kern | Fall, Beschwörung | Sonnenurteil (dünn, überarbeiten) |
+| Lichtsäule | senkrechter Lichtstrahl mit Kern | Fall, Beschwörung | Sonnenurteil (Bogen von Codex, seit 04.12.) |
 | Bodenmal | Brand-, Frost- oder Giftmal, das verblasst | Einschlag, Strahl, Fläche, Beschwörung | Glutspur |
 | Verästelung | Zickzack-Kern mit kurzen Zweigen | Kette | Kettenblitz (dünn, überarbeiten) |
 | Kristallsprung | Kristalle brechen starr auf und kippen | Welle, Aura | Frostnova (Scheibe, überarbeiten) |
 | Rauch | dunkler, langsamer Dunst, der aufsteigt und vergeht | Einschlag, Flug, Wirbel, Beschwörung | kein eigener Baustein |
 | Nachglühen | glimmender Rest, der langsam erlischt | Einschlag, Strahl, Fläche, Kette | kein eigener Baustein |
-| Haki-Kranz | dunkle Blitzbögen mit weißem Kern | Stufe 9 jeder Technik | fehlt (Feuerball Rang 9 sieht aus wie Rang 6) |
+| Haki-Kranz | dunkle Blitzbögen mit weißem Kern | Stufe 9 jeder Technik | fehlt als eigener Baustein (Feuerball Rang 9 kaum anders als Rang 6) |
 
-![Lichtsäule: Sonnenurteil, heute|480](Bilder/Techniken/tech_lichtsaeule_sonnenurteil.webp) ![Haki-Kranz fehlt: Feuerball Rang 9, heute|480](Bilder/Techniken/tech_haki_feuerball_r9.webp)
+![Lichtsäule: Sonnenurteil, heute|480](Bilder/Techniken/tech_lichtsaeule_sonnenurteil.webp) ![Haki-Kranz fehlt noch: Feuerball Rang 9, heute|480](Bilder/Techniken/tech_haki_feuerball_r9.webp)
 
 **Macht das Spiel selbst (Claude, kein Bogen):**
 
@@ -243,33 +243,33 @@ Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Licht, Wetter & 
 ### 5.1 Aktive Fähigkeiten (12)
 | Fähigkeit | Element | Soll | Heute |
 |---|---|---|---|
-| Feuerball | Feuer | Flug (Schweif) → Einschlag (Kernblitz, Funkenkranz, Krater); 6 Glutwind, Brockenwurf, durchdringend | Flug gut (Nutzer), Rang 6 kompakt und bewegt (04.12.), Rang 1 überarbeiten, Rang 9 Haki fehlt |
+| Feuerball | Feuer | Flug (Schweif) → Einschlag (Kernblitz, Funkenkranz, Krater); 6 Glutwind, Brockenwurf, durchdringend | Flug gut (Nutzer); Einschlag von Codex auf Rang 1/6/9 brauchbar (04.12.), Rang 9 Haki fehlt |
 | Kettenblitz | Blitz | Kette (Verästelung) vom Helden aus, Kernblitz an jedem Ziel; 6 Einschlag an jedem Ziel | Rang 1 okay (Nutzer), kein Blitz von oben (04.12.); Rang 6 gedämpft, Form wartet |
 | Frostnova | Eis | Welle/Ring als Bodenwelle wie der Bodeneinschlag des Drachen (Nutzer 04.12.), mit Kristallsprung und Splittern; 6 zweite Welle | Eiswelle seit 04.12., Urteil steht aus |
-| Sternenfall | Licht | Fall (Schweif, Lichtsäule als Vorlauf) → Einschlag; 6 Fall im ganzen Bild | fehlt (kaum sichtbar) |
+| Sternenfall | Licht | Fall (Schweif, Lichtsäule als Vorlauf) → Einschlag; 6 Fall im ganzen Bild | Fall von Codex, brauchbar (klein) |
 | Gravitationsbrunnen | Dunkelheit | Wirbel, Variante Sog (Spiralstrang); Ende Druckwelle | gut (Nutzer 04.12.) |
-| Sonnenurteil | Licht | Fall als Lichtsäule → Einschlag (Kernblitz, Bodenmal) | überarbeiten (dünne Linie) |
+| Sonnenurteil | Licht | Fall als Lichtsäule → Einschlag (Kernblitz, Bodenmal) | Lichtsäule und Einschlag von Codex, brauchbar (Bodenmal fehlt) |
 | Klingenwirbel | Wind | Aura (kreisende Klingen als Schlagbögen); Abschluss Flug | nicht geprüft |
 | Bebenschritt | Erde | Welle (Bodenriss) mit Brockenwurf und Staubkranz | nicht geprüft |
 | Seelenernte | Dunkelheit | Beschwörung (Seelen) → Flug im Schwarm → Einschlag klein | nicht geprüft |
 | Glutspur | Feuer | Fläche als Spur (Bodenmal, Glutwind, Nachglühen) | nicht geprüft |
 | Frostlanze | Eis | Flug gerade (Schweif) → Einschlag klein mit Kristallsprung | nicht geprüft |
-| Sturmtotem | Blitz | Beschwörung (Totem) → Kette zu den Zielen | nicht geprüft |
+| Sturmtotem | Blitz | Beschwörung (Totem) → Kette zu den Zielen | Figur von Codex, brauchbar; Erscheinen ohne Technik |
 
 ### 5.2 Passive Fähigkeiten (12)
 | Fähigkeit | Soll | Heute |
 |---|---|---|
 | Erneuerung | Aura ruhig, Heilung als aufsteigende Teilchen | nicht geprüft |
-| Splitterschild | Aura/Schild, Bruch mit Splittern | fehlt (nicht sichtbar) |
-| Lebensschild | Aura/Schild (Licht), Bruch mit Kernblitz | nicht geprüft |
+| Splitterschild | Aura/Schild, Bruch mit Splittern | Aura und Bruch von Codex, brauchbar |
+| Lebensschild | Aura/Schild (Licht), Bruch mit Kernblitz | Aura von Codex (Licht), nicht aufgenommen |
 | Frosthauch | Aura mit Frostteilchen, Bodenmal Frost | nicht geprüft |
-| Hirschgeist | Beschwörung, Figur; Angriff als Schlagbogen | brauchbar, winzig |
-| Lichtfee | Beschwörung, Figur; Angriff als Flug | kaum zu sehen |
+| Hirschgeist | Beschwörung, Figur; Angriff als Schlagbogen | Figur von Codex, brauchbar |
+| Lichtfee | Beschwörung, Figur; Angriff als Flug | Figur von Codex, klein |
 | Geisterschritt | Nachbild (Vorschlag) bei perfektem Ausweichen | nicht geprüft |
 | Dornenwall | Aura mit Dornen, Treffer als Splitter | nicht geprüft |
 | Kriegeratem | Aura (Glutwind um die Figur) | nicht geprüft |
-| Bollwerk | Aura/Schild (Stahl) | nicht geprüft |
-| Moosgolem | Beschwörung, Figur; Angriff als Einschlag mit Staubkranz | nicht geprüft |
+| Bollwerk | Aura/Schild (Stahl) | Aura von Codex (Stahl), nicht aufgenommen |
+| Moosgolem | Beschwörung, Figur; Angriff als Einschlag mit Staubkranz | Figur von Codex, nicht aufgenommen |
 | Notwehr | Welle/Ring (Druckwelle) beim Treffer | nicht geprüft |
 
 ### 5.3 Reaktionen (15) und Fusion
@@ -305,14 +305,14 @@ Feindliche Attacken: Seite feindlich (Akzent im Schatten), Vorzeichen in der Tre
 
 | Boss | Attacke | Soll | Heute |
 |---|---|---|---|
-| Drache | Feuerstrahl | Strahl (Spiralstränge, Bodenspur) | gut (Nutzer 04.12.), Spiralstränge fehlen noch |
+| Drache | Feuerstrahl | Strahl (Spiralstränge, Bodenspur) | gut (Nutzer 04.12.), Spiralstränge fehlen noch; Kopf überstrahlt am Ende |
 | Drache | Feuerbogen | Strahl gefächert | überarbeiten |
-| Drache | Magmaeruption | Fläche (Bodenmal, Hitzeflimmern) mit Wirbel | überarbeiten |
-| Drache | Meteoritenregen | Fall (Schweif, Höhenschatten) → Einschlag mit Krater | überarbeiten |
+| Drache | Magmaeruption | Fläche (Bodenmal, Hitzeflimmern) mit Wirbel | Einschlag und Wirbel von Codex, brauchbar; Fläche alt |
+| Drache | Meteoritenregen | Fall (Schweif, Höhenschatten) → Einschlag mit Krater | Einschlag von Codex, brauchbar; Fall fehlt |
 | Drache | Bodeneinschlag | Einschlag groß (Staubkranz, Brockenwurf, Druckwelle) | brauchbar |
 | Drache | Flügelsturm | Welle (Glutwind) mit Splittern | brauchbar |
 | Drache | Void-Kugeln | Flug (Leere, Rauch) | brauchbar |
-| Drache | Feuerwirbel | Wirbel (Spiralstrang, Glutwind) | überarbeiten |
+| Drache | Feuerwirbel | Wirbel (Spiralstrang, Glutwind) | Wirbel von Codex, brauchbar |
 | Drache | Void-Salven | Flug Salve mit Mündungsfächer | brauchbar |
 | Drache, Ablauf | Kessel, Zwischenphase, Enrage | Fläche (Kessel), Welle/Ring (Zwischenphase), Aura am Drachen (Enrage) | nicht geprüft |
 | Sumpfbehemoth | Giftgespucke · Säurepfützen · Packende Wurzeln | Flug im Bogen → Fläche · Fläche · Kette als Ranke | nicht geprüft |

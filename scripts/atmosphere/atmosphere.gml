@@ -103,13 +103,16 @@ function atmosphere_draw() {
     // Charge light: the dragon's mouth brightens while fire gathers (synchronised with vfx_charge).
     if(instance_exists(global.active_boss) && global.active_boss.dragon_enabled && global.active_boss.boss_state=="windup" && (global.active_boss.boss_cast=="beam" || global.active_boss.boss_cast=="arc" || global.active_boss.boss_cast=="sweep")) {
         var bb=global.active_boss,m=dragon_mouth(bb,false),cp=clamp(bb.v2_state_age/max(.1,bb.enc_cfg.warning),0,1);
-        atmosphere_source(m.x,m.y,80+170*cp,make_color_rgb(255,150,60),.25+.95*cp,r);
+        atmosphere_source(m.x,m.y,80+130*cp,style_ramp(1,1)[2],.25+.6*cp,r); // enemy fire (style_colors); peak lower since 04.12.2026 (the mouth lit the whole body)
     }
     if(instance_exists(global.active_boss) && global.active_boss.dragon_enabled && global.active_boss.boss_state=="active") {
         var g=dragon_attack_geometry(global.active_boss);
-        atmosphere_source(g.x,g.y,230,make_color_rgb(255,142,47),.5,r); // overbright light: lower than before, the ground beside the beam stays darker than its tint
-        atmosphere_source((g.x+g.ex)/2,(g.y+g.ey)/2,240,make_color_rgb(255,132,40),0.45,r);
-        atmosphere_source(g.ex,g.ey,190,make_color_rgb(255,105,35),0.7,r);
+        // overbright light: the beam lights the ground along it, not the body that breathes it (K46 Block 1, 04.12.2026:
+        // the late beam tinted the whole dragon light yellow): small at the mouth, the strongest at the end
+        var fc=style_ramp(1,1);
+        atmosphere_source(lerp(g.x,g.ex,.22),lerp(g.y,g.ey,.22),110,fc[1],.25,r); // in front of the mouth: the head behind it stays unlit
+        atmosphere_source(lerp(g.x,g.ex,.55),lerp(g.y,g.ey,.55),200,fc[2],0.42,r);
+        atmosphere_source(g.ex,g.ey,190,merge_color(fc[2],fc[3],.35),0.7,r);
     }
     var types=[ObjectFireball,ObjectIceball,ObjectLightningball];
     for(var t=0;t<3;t++) for(var i=0;i<instance_number(types[t]);i++) {
@@ -126,9 +129,9 @@ function atmosphere_draw() {
     for(var t=0;t<2;t++) for(var i=0;i<instance_number(enemies[t]);i++) {
         if(global.light_metrics.sources>=72) break;
         var e=instance_find(enemies[t],i);
-        if(e.burn_time>0) atmosphere_source(e.x,e.y-18,100,make_color_rgb(255,133,41),0.7+0.10*sin(current_time/83+e.particle_phase),r);
+        if(e.burn_time>0) atmosphere_source(e.x,e.y-18,100,style_ramp(1)[2],0.7+0.10*sin(current_time/83+e.particle_phase),r);
         else if(e.shock_time>0) atmosphere_source(e.x,e.y-18,105,style_ramp(3)[2],0.8,r);
-        else if(e.slow_time>0) atmosphere_source(e.x,e.y-18,72,make_color_rgb(107,189,255),0.5,r);
+        else if(e.slow_time>0) atmosphere_source(e.x,e.y-18,72,style_ramp(2)[2],0.5,r);
     }
     gpu_set_blendmode(bm_normal);surface_reset_target();matrix_set(matrix_world,old_world);
     matrix_set(matrix_view,old_view);matrix_set(matrix_projection,old_projection);
@@ -158,11 +161,11 @@ function boss_navigation_step(_b,_dt) {
     if(_b.teleport_warning>0) {
         _b.teleport_warning-=_dt;
         if(_b.teleport_warning<=0) {
-            light_pulse(_b.x,_b.y,180,make_color_rgb(150,120,255),0.9);
+            light_pulse(_b.x,_b.y,180,style_ramp(4,1)[2],0.9);
             _b.x=_b.teleport_x;_b.y=_b.teleport_y;
             _b.teleport_cooldown=cfg.cooldown;_b.offscreen_time=0;
             _b.boss_state="intro";_b.boss_timer=1.1;
-            light_pulse(_b.x,_b.y,260,make_color_rgb(150,120,255),1,0.45);
+            light_pulse(_b.x,_b.y,260,style_ramp(4,1)[2],1,0.45);
         }
         return true;
     }
@@ -235,9 +238,9 @@ function boss_large_draw() {
     }
     for(var i=0;i<3;i++) {
         var xx=x+(i-1)*18,yy=y-visual_height*0.4-((current_time div 90+i*3) mod 8);
-        if(burn_time>0) {draw_set_color(make_color_rgb(255,161,57));draw_triangle(xx-3,yy+4,xx+3,yy+4,xx,yy-6,false);}
-        if(slow_time>0) {draw_set_color(make_color_rgb(135,220,255));draw_triangle(xx,yy-5,xx-3,yy,xx+3,yy,false);}
-        if(shock_time>0) {draw_set_color(make_color_rgb(204,230,255));draw_line_width(xx-4,yy,xx+3,yy-5,2);draw_line(xx+3,yy-5,xx,yy-9);}
+        if(burn_time>0) {draw_set_color(style_ramp(1)[2]);draw_triangle(xx-3,yy+4,xx+3,yy+4,xx,yy-6,false);}
+        if(slow_time>0) {draw_set_color(style_ramp(2)[1]);draw_triangle(xx,yy-5,xx-3,yy,xx+3,yy,false);}
+        if(shock_time>0) {draw_set_color(style_ramp(3)[1]);draw_line_width(xx-4,yy,xx+3,yy-5,2);draw_line(xx+3,yy-5,xx,yy-9);}
     }
     draw_set_color(c_white);
 }

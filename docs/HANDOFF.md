@@ -1,32 +1,32 @@
 ---
 tags: [handoff, status]
 updated: 2026-12-04
-agent: Codex
+agent: Claude
 ---
 # Übergabe (wird nach jeder Aufgabe überschrieben, max. ~40 Zeilen)
 
-**Zuletzt dran:** Codex, 04.12.2026: K46-Grafikpaket (11 Grundtechniken, 18 Bausteine, 9 Formen), Imagegen plus genehmigte Python-Aufbereitung. Referenzbögen in [[Techniken & Farben]], Quellen und Verträge unter `FirstGame_ArtPack/vfx/stil_2026-12/README.md`. Kein Spielcode, kein Import, kein Push. Davor Claude: Nachschlagewerk und Farbvergleich; sein technischer Stand bleibt erhalten.
+**Zuletzt dran:** Claude, 04.12.2026: K46 Block 1–4, Technikbuch von Codex im Spiel. Davor Block 0 (Fassung B, Feedback zur Farbtafel) und die Lieferung von Codex (11 Grundtechniken, 18 Bausteine, 9 Formen).
 
 ## Stand
-- **Regelwerk** in [[Visuelles Leitbild & Animation]] 8; Technikbuch (Namen, Format, Stufen 1/6/9) dort und im Auftrag an Codex; das Nachschlagewerk mit Bewertung „heute“ je Technik und allen Attacken ist [[Techniken & Farben]] (ersetzt die Tabelle in 8.9).
-- **Technische Grundlage** ([[Licht, Wetter & Effekte]]): zentrale Farben `scripts/style_colors` mit drei Fassungen (`global.style_version_id`, bis zur Wahl B), Seite des Zeichendurchgangs (`style_side_set`), Nachfärben der Codex-Bögen über `sh_fx_ramp`, weiches Licht.
-- **Farbwahl:** `FirstGame_ArtPack/vfx/stil_2026-12/tafeln/K46_Farbwahl_Techniken.jpg` (Aufnahmen `record_scene.py styleplate --element 2 --element2 2 --hits 6` und `styleboss`): Rampen und Akzente, dazu Flug, Einschlag, Kette, Welle/Ring, Sog, Schlagbogen und Strahl feindlich in A/B/C nebeneinander. Die drei Tafeln vom 03.12. sind gelöscht (Git-Historie).
-- **Codex-Lieferung:** Alle 38 Ordner mit README, Quellprompt/-raster, PNGs und Vorschauen. Zusätze: Bogenflug, Strahlteile/kachelbare Mitte, Feldteile, Wellenfront, Sog, Schildbruch, Vergehen. Neutrale Grundformen, Elementbausteine separat. Python-Genehmigung erteilt; kein BLOCKED durch Farbwahl. Integration, Waldmaßstab und volle Prüfliste 3a bleiben bei Claude; keine künstlerische Abnahme.
-
-## Nach der Wahl (ohne weiteren Halt)
-- `global.style_version_id` auf die Wahl setzen, die anderen Fassungen entfernen, 8.2, [[Techniken & Farben]] 4 und DECISIONS eintragen.
-- Block 1 Licht und Grundlagen, dann Block 2–5: schwache Effekte aus Techniken neu zusammensetzen (Liste in [[Bugs & Ideen]]); Formen nur mit Codex-Bögen, sonst bleibt die bisherige Darstellung. Nach jedem Block Aufnahmen, Prüfliste 3a, `qa.py`, Commit, HANDOFF.
+- **Regelwerk** in [[Visuelles Leitbild & Animation]] 8; Nachschlagewerk mit Bewertung „heute“ je Technik und allen Attacken: [[Techniken & Farben]] (Bilder vom 04.12. nach Block 4). Farben: Fassung B „Sternlicht“ (`scripts/style_colors`).
+- **Block 1** Licht und Farben aus der Tabelle (`style_kind_element`, Treffer, Geschosse, Strahl, Status, Entladungen, Teile der Fähigkeiten); Feuerringe tragen ihr Licht auf dem Band (der Drache leuchtet nicht mehr grün).
+- **Block 2–4** ([[Licht, Wetter & Effekte]], Abschnitt „K46 Block 1–4“): `scripts/technique_fx` zeichnet die Bögen von Codex in drei Ebenen, 1:1 und in ganzen Faktoren, nachgefärbt mit dunklem Fuß (`sh_fx_ramp` `u_cut`). Import `python tests/tools/vfx/import_techniques.py [--check|--report]` (61 Sprites `spr_tech_*`/`spr_form_*`, ca. 27 MB Bilder).
+  - Im Spiel: Einschlag (Feuerball 1/6/9, Sonnenurteil, Drache Meteor und Magma), Fall (Sternenfall), Lichtsäule (Sonnenurteil), Aura mit Bruch (Splitterschild, Lebensschild, Bollwerk), Wirbel (Feuer- und Magmawirbel des Drachen).
+  - Figuren von Codex in acht Richtungen: Hirschgeist, Lichtfee, Moosgolem, Sturmtotem, Eisgolem, Frostwolf, Phönix, Sturmadler, Falke ([[Charaktergrafik]]).
+  - Bleiben wie bisher (Nutzer 04.12.: Ausarbeitung bei Codex): Schlagbögen der Hits, Welle/Ring; ebenso Feuerball-Flug, Feuerstrahl, Gravitationsbrunnen, Kettenblitz.
+- Aufnahmen: `record_scene.py techbook --passives 6` (mit Begleitern der Entladungen) und `techboss`.
 
 ## Tests (04.12.)
-- Aufnahmen `techbook`, `techboss`, `styleplate`, `styleboss` PASS. `qa.py` Stufe 2: docs, anchors PASS, regression 841 PASS, feature 1165 PASS.
-- Codex, 04.12.: Formatchecks PASS (11 Techniken + 18 Bausteine, 9 Figuren). Frühere Flug-Fehlversuche ersetzt. Sichtbefunde an Zuschnitten/Matten/Fußpunkten korrigiert; Einbau und Laufzeit NOT RUN.
+- Aufnahmen `techbook` und `techboss` PASS; `import_techniques.py --check` 0 Befunde. `qa.py` Stufe 3 PASS: regression 841, feature 1165, boss 199, level 48, classes 151, visual 30, world 100, docs, anchors, static (docs nach Einsortieren der 62 neuen Ressourcen in den IDE-Ordnerbaum).
 
 ## Offen (nur zur Information; was als Nächstes kommt, entscheidet der Nutzer)
-- **Vorschläge zum Technikbuch:** Baustein „Nachbild“; eigene Rampe für Wind (teilt heute Grün mit dem Gift) ([[Bugs & Ideen]]).
-- **Nicht aufgenommen:** neue Fähigkeiten, Passiva außer drei, Reaktionen, Behemoth, Zwillinge, Minibosse, Gegner („nicht geprüft“ in [[Techniken & Farben]] 5).
+- **K46 Rest:** Block 4 für Behemoth, Zwillinge, Minibosse; Block 5 Gegner; Bögen von Codex, die noch nicht eingebaut sind (Flug, Strahl, Fläche, Kette, Beschwörung, 17 Bausteine); Haki-Kranz auf Rang 9; Erscheinen und Vergehen der Begleiter; Ritter und Klon ohne Form ([[Bugs & Ideen]]).
+- **Drache:** Kopf überstrahlt am Ende des Feuerstrahls (Verdacht Strahlkern mit Bloom, nicht das Licht); Feuerringe noch aus Flammenhütchen; Meteor ohne fallenden Körper.
+- Feste RGB-Werte in `hazard_looks`, `combo_charges`, `spell_variants`, `abilities_v3` u. a. (meist Darstellungen, die auf Codex warten).
+- **Vorschläge zum Technikbuch:** Baustein „Nachbild“; eigene Rampe für Wind.
 - **K42** (nach K46), **K43** Glossar; Klassenunterschied im Tempo; Warnungen im Test aus; alter Name „Schwertmeister“ in Dokumenten; Fusionspartner verliert Rang 9; Spieltest K40, K41, K45; K37-, K34/K35-Rest; Leistung der Bosskämpfe.
 
 ## Bekannte Bugs / Risiken
-- **GameMaker schreibt alte Fassungen zurück:** beim Öffnen „Neu laden“.
+- **GameMaker schreibt alte Fassungen zurück:** beim Öffnen „Neu laden“ (seit 04.12. neues Skript `technique_fx` und 61 Sprites in der Projektdatei).
 - Absturzcode 0xC0000005 der Testprogramme (Tonsystem, Ursache offen, [[Bugs & Ideen]]).
-- Andere lokale Codex-Ordner und `.cache/` nicht überschreiben oder löschen; das K46-Grafikpaket ist separat versioniert. Offene Integration ist kein Auftrag, vor einer Entscheidung weiterzuarbeiten.
+- Andere lokale Codex-Ordner und `.cache/` nicht überschreiben oder löschen.

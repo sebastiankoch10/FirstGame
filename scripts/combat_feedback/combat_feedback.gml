@@ -109,11 +109,7 @@ function feedback_step(_dt) {
 }
 function feedback_draw() {
     for(var i=0;i<array_length(global.impact_fx);i++) {
-        var e=global.impact_fx[i],f=e.age/0.22,col=make_color_rgb(167,205,255);
-        if(e.kind=="bolt" || e.kind=="sword")col=make_color_rgb(255,231,179);
-        if(e.kind=="fire")col=make_color_rgb(255,144,50);
-        if(e.kind=="ice")col=make_color_rgb(115,228,255);
-        if(e.kind=="arcane")col=make_color_rgb(217,138,255);
+        var e=global.impact_fx[i],f=e.age/0.22,col=style_ramp(style_kind_element(e.kind))[1]; // central table (style_colors, K46)
         draw_set_alpha(1-f);draw_set_color(col);
         for(var n=0;n<5;n++) {
             var a=e.dir+n*72,r=5+f*18;
@@ -141,10 +137,9 @@ function projectile_draw() {
         if(class_tier>1){draw_set_alpha(.4);draw_set_color(projectile_kind=="bolt" ? make_color_rgb(206,212,218) : make_color_rgb(166,119,255));draw_line_width(x-lengthdir_x(22+class_tier*6,direction),y-lengthdir_y(22+class_tier*6,direction),x,y,2);draw_set_alpha(1);draw_set_color(c_white);} // arrows: silver streak with the upgrade tier, never an element colour
         return;
     }
-    var kind=projectile_kind,col=make_color_rgb(150,201,255);
-    if(object_index==ObjectFireball){kind="fire";col=make_color_rgb(255,157,55);}
-    else if(object_index==ObjectIceball){kind="ice";col=make_color_rgb(147,229,255);}
-    else if(kind=="arcane")col=make_color_rgb(221,150,255);
+    var kind=projectile_kind;
+    if(object_index==ObjectFireball)kind="fire"; else if(object_index==ObjectIceball)kind="ice";
+    var col=spell_element_color(style_kind_element(kind)); // central table (style_colors, K46)
     if(kind=="bolt") {
         draw_set_color(make_color_rgb(218,192,139));
         draw_line_width(x-lengthdir_x(17,direction),y-lengthdir_y(17,direction),x+lengthdir_x(10,direction),y+lengthdir_y(10,direction),4);

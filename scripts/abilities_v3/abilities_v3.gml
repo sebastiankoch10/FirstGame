@@ -211,7 +211,7 @@ function ab3_totem_step(_pl,_A,_dt) {
     for(var i=array_length(T)-1;i>=0;i--) {
         var o=T[i];o.t-=_dt;o.zap-=_dt;o.arc-=_dt;
         if(o.zap<=0){o.zap=.4;var t=noone,bd=160,ox=o.x,oy=o.y;with(ObjectMonster)if(hp>0){var dd=point_distance(x,y,ox,oy);if(dd<bd){bd=dd;t=id;}}
-            if(instance_exists(t)){spell_v2_hit(t,o.dmg,AB3_TOTEM,lv);chain_segment_add(o.x,o.y-50,t.x,t.y-12,1);light_pulse(o.x,o.y-50,90,make_color_rgb(130,190,255),.4,.15);}}
+            if(instance_exists(t)){spell_v2_hit(t,o.dmg,AB3_TOTEM,lv);o.zap_t=o.t;chain_segment_add(o.x,o.y-50,t.x,t.y-12,1);light_pulse(o.x,o.y-50,90,style_ramp(3)[2],.4,.15);}}
         if(dome){var ox=o.x,oy=o.y,ids=o.ids;with(ObjectMonster)if(hp>0 && !boss_is_actor(id) && !array_contains(ids,id) && point_distance(x,y,ox,oy)<90){array_push(ids,id);hit_stun=max(hit_stun,1);}}
         if(magnet){var ox=o.x,oy=o.y;with(ObjectMonster)if(hp>0 && !boss_is_actor(id)){var dd=point_distance(x,y,ox,oy);if(dd<220 && dd>30){var a=point_direction(x,y,ox,oy);x+=lengthdir_x(60*_dt,a);y+=lengthdir_y(60*_dt,a);}}
             with(ObjectElementParticle){var dd=point_distance(x,y,ox,oy);if(dd<260 && dd>8){var a=point_direction(x,y,ox,oy);x+=lengthdir_x(min(dd,120*_dt),a);y+=lengthdir_y(min(dd,120*_dt),a);}}}
@@ -239,6 +239,11 @@ function ab3_totem_draw(_A) {
     for(var i=0;i<array_length(T);i++) {
         var o=T[i],k=clamp(min((8-o.t)/.2,o.t/.4),0,1);
         draw_set_alpha(.35*k);draw_set_color(make_color_rgb(10,14,24));draw_ellipse(o.x-12,o.y-4,o.x+12,o.y+4,false);
+        // figure of the technique book (K46, Codex formen/sturmtotem): stands, the strike pose while it zaps
+        var ze=variable_struct_exists(o,"zap_t") ? o.zap_t-o.t : 9,zp=ze<.25;
+        if(tech_form_draw("sturmtotem",zp ? "angriff" : "stehen",o.x,o.y,270,8-o.t,k,1,zp ? (ze<.12 ? 0 : 1) : -1)){
+            if(spell_var(AB3_TOTEM,"dome")){draw_set_alpha(.18*k);draw_set_color(style_ramp(3)[2]);draw_ellipse(o.x-90,o.y-60,o.x+90,o.y+60,true);}
+            continue;}
         draw_set_alpha(k);draw_set_color(make_color_rgb(70,50,34));draw_rectangle(o.x-3,o.y-46,o.x+3,o.y,false);
         draw_set_color(make_color_rgb(120,90,60));draw_rectangle(o.x-3,o.y-46,o.x-1,o.y,false);
         draw_set_color(make_color_rgb(60,90,140));draw_rectangle(o.x-6,o.y-40,o.x+6,o.y-36,false);
@@ -282,7 +287,7 @@ function ab3_field_step(_f,_dt) {
             var t=_f.target;if(!instance_exists(t) || t.hp<=0){var n=combat_nearest(pl,520);if(instance_exists(n))_f.target=n;else{_f.age=_f.duration;break;}t=_f.target;}
             var tx=t.x,ty=t.y-14,dd=point_distance(_f.x,_f.y,tx,ty),a=point_direction(_f.x,_f.y,tx,ty),sp=420*_dt;
             _f.x+=lengthdir_x(min(dd,sp),a);_f.y+=lengthdir_y(min(dd,sp),a);
-            if(dd<=sp+4){spell_v2_area(tx,ty,_f.radius,_f.damage,AB3_SOULS,_f.level);spell_fx_burst(tx,ty,_f.radius+10,4,.45,2);light_pulse(tx,ty,140,make_color_rgb(190,110,255),.6,.25);
+            if(dd<=sp+4){spell_v2_area(tx,ty,_f.radius,_f.damage,AB3_SOULS,_f.level);spell_fx_burst(tx,ty,_f.radius+10,4,.45,2);light_pulse(tx,ty,140,style_ramp(4)[2],.6,.25);
                 if(spell_var(AB3_SOULS,"curse")){var C=spell_targets(tx,ty,90);for(var i=0;i<array_length(C);i++)C[i].curse_until=global.round_seconds+5;spell_field_add(AB3_SOULS,"cursering",tx,ty+10,90,0,5,4);}
                 _f.age=_f.duration;}
             break;}
@@ -300,9 +305,9 @@ function ab3_field_draw(_f,_k) {
         case "flance": { // an ice spear above its shadow
             var a=_f.back ? point_direction(_f.x,_f.y,ObjectPlayer.x,ObjectPlayer.y-10) : _f.angle,tx=_f.x-lengthdir_x(36,a),ty=_f.y-lengthdir_y(36,a);
             draw_set_alpha(.3*_k);draw_set_color(make_color_rgb(10,20,40));draw_line_width(tx,ty+18,_f.x,_f.y+18,4);
-            vfx_glow_line(tx,ty-6,_f.x,_f.y-6,8,make_color_rgb(140,215,255),.35*_k);
-            vfx_pixel_line(tx,ty-6,_f.x,_f.y-6,3,make_color_rgb(150,220,255),_k);vfx_pixel_line(tx,ty-7,_f.x,_f.y-7,1,make_color_rgb(240,252,255),_k);
-            draw_set_alpha(_k);draw_set_color(make_color_rgb(240,252,255));draw_triangle(_f.x+lengthdir_x(8,a),_f.y-6+lengthdir_y(8,a),_f.x+lengthdir_x(3,a+90),_f.y-6+lengthdir_y(3,a+90),_f.x+lengthdir_x(3,a-90),_f.y-6+lengthdir_y(3,a-90),false);
+            var ir=style_ramp(2);vfx_glow_line(tx,ty-6,_f.x,_f.y-6,8,ir[2],.35*_k);
+            vfx_pixel_line(tx,ty-6,_f.x,_f.y-6,3,ir[1],_k);vfx_pixel_line(tx,ty-7,_f.x,_f.y-7,1,ir[0],_k);
+            draw_set_alpha(_k);draw_set_color(ir[0]);draw_triangle(_f.x+lengthdir_x(8,a),_f.y-6+lengthdir_y(8,a),_f.x+lengthdir_x(3,a+90),_f.y-6+lengthdir_y(3,a+90),_f.x+lengthdir_x(3,a-90),_f.y-6+lengthdir_y(3,a-90),false);
             return true;}
         case "quake": { // the crack with rocks rising out of it (spikes stand while the trench lasts)
             var len=point_distance(_f.x,_f.y,_f.ex,_f.ey),a=point_direction(_f.x,_f.y,_f.ex,_f.ey),n=max(3,round(len/16)),pal=hzd_palette("earth");
@@ -316,10 +321,10 @@ function ab3_field_draw(_f,_k) {
             if(_f.ticks==0){draw_set_alpha(1);draw_set_color(pal[0]);draw_rectangle(_f.x-16,fy-24,_f.x+16,fy+6,false);draw_set_color(pal[1]);draw_rectangle(_f.x-14,fy-22,_f.x+6,fy+4,false);draw_set_color(pal[2]);draw_rectangle(_f.x-14,fy-22,_f.x-8,fy-14,false);}
             return true;}
         case "souls": { // a swarm of dark souls with pale cores
-            for(var i=0;i<7;i++){var a=_f.age*500+i*51,sx=_f.x+lengthdir_x(8+i,a),sy=_f.y+lengthdir_y(6+i*.6,a);draw_set_alpha(.8*_k);draw_set_color(make_color_rgb(120,60,190));draw_circle(sx,sy,3,false);draw_set_color(make_color_rgb(235,215,255));draw_rectangle(sx,sy,sx+1,sy+1,false);}
+            for(var i=0;i<7;i++){var a=_f.age*500+i*51,sx=_f.x+lengthdir_x(8+i,a),sy=_f.y+lengthdir_y(6+i*.6,a);var ar=style_ramp(4);draw_set_alpha(.8*_k);draw_set_color(ar[3]);draw_circle(sx,sy,3,false);draw_set_color(ar[0]);draw_rectangle(sx,sy,sx+1,sy+1,false);}
             return true;}
         case "twister":hzd_tornado(_f.x,_f.y,_f.radius,110,_f.age,0,_k,_f.x*.3,hzd_palette("wind"),hzd_quality(),false);return true;
-        case "cursering":draw_set_alpha(.25*_k);draw_set_color(make_color_rgb(150,70,220));draw_ellipse(_f.x-_f.radius,_f.y-_f.radius*.6,_f.x+_f.radius,_f.y+_f.radius*.6,false);vfx_pixel_ring(_f.x,_f.y,_f.radius,make_color_rgb(200,140,255),.6*_k,_f.age*30,4,1);return true;
+        case "cursering":draw_set_alpha(.25*_k);draw_set_color(style_ramp(4)[3]);draw_ellipse(_f.x-_f.radius,_f.y-_f.radius*.6,_f.x+_f.radius,_f.y+_f.radius*.6,false);vfx_pixel_ring(_f.x,_f.y,_f.radius,style_ramp(4)[1],.6*_k,_f.age*30,4,1);return true;
     }
     return combo_field_draw(_f,_k); // discharges (scripts/combo_charges)
 }
@@ -330,7 +335,7 @@ function ab3_draw() {
     if(!instance_exists(ObjectPlayer))return;
     var A=global.ab3,pl=ObjectPlayer;
     ab3_trail_draw(A);ab3_totem_draw(A);ab3_whirl_draw(pl,A);combo_glow_draw();rx_draw();
-    for(var i=0;i<array_length(A.motes);i++){var m=A.motes[i],mx=lerp(m.x,pl.x,m.t),my=lerp(m.y,pl.y-20,m.t)-sin(m.t*pi)*30;draw_set_alpha(.8);draw_set_color(make_color_rgb(170,110,240));draw_circle(mx,my,2,false);}
+    for(var i=0;i<array_length(A.motes);i++){var m=A.motes[i],mx=lerp(m.x,pl.x,m.t),my=lerp(m.y,pl.y-20,m.t)-sin(m.t*pi)*30;draw_set_alpha(.8);draw_set_color(style_ramp(4)[2]);draw_circle(mx,my,2,false);}
     draw_set_alpha(1);draw_set_color(c_white);
 }
 
@@ -520,6 +525,9 @@ function ab3_pv_draw(_pl) {
     var big=spell_var(AB3_GOLEM,"ancient") ? 1.5 : 1,pal=hzd_palette("earth");
     for(var i=0;i<array_length(S.golems);i++) {
         var g=S.golems[i];if(g.hp<=0)continue;
+        // figure of the technique book (K46, Codex formen/moosgolem)
+        var gd=tech_form_dir(g,270);
+        if(tech_form_draw("moosgolem",g.fmove>0 ? "laufen" : "stehen",g.x,g.y,gd,g.age,1,big))continue;
         var w=round(13*big),h=round(26*big),bob=round(sin(g.age*3)*1);
         draw_set_alpha(.35);draw_set_color(make_color_rgb(10,14,8));draw_ellipse(g.x-w-3,g.y-4,g.x+w+3,g.y+4,false);
         draw_set_alpha(1);draw_set_color(pal[0]);draw_rectangle(g.x-w,g.y-h+bob,g.x+w,g.y,false);

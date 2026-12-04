@@ -114,11 +114,11 @@ function cast_chain_lightning(_first,_damage,_targets,_hop_range,_owner,_splash=
         if(!instance_exists(target) || target.hp<=0 || !combat_target_visible(target)) break;
         var bx=target.x,by=target.y-12;
         array_push(visited,target.id);
-        apply_attack_damage(target,_damage*dmg_k*((ladder && spell_status_on(target)) ? 2 : 1),_owner,SPELL.LIGHTNING);target.shock_time=max(target.shock_time,round(GetSpellData(SPELL.LIGHTNING).shock_time*_owner.status_factor));impact_add(target.x,target.y-12,"arcane");
+        apply_attack_damage(target,_damage*dmg_k*((ladder && spell_status_on(target)) ? 2 : 1),_owner,SPELL.LIGHTNING);target.shock_time=max(target.shock_time,round(GetSpellData(SPELL.LIGHTNING).shock_time*_owner.status_factor));impact_add(target.x,target.y-12,"lightning");
         if(_splash>0) {
             var around=spell_targets(bx,by,_splash);
             for(var sp=0;sp<array_length(around);sp++){var s=around[sp];if(s==target || boss_is_actor(s) || (variable_instance_exists(s,"boss_minion") && s.boss_minion))continue;apply_attack_damage(s,_damage*.6,_owner,SPELL.LIGHTNING);}
-            spell_fx_burst(bx,by,_splash,3,.26,2);
+            spell_fx_burst(bx,by,_splash,3,.26,2); // the impact sheet read as white clouds at seven targets (K46 Block 2, recording 04.12.2026); stays the dimmed burst
         }
         // Visual band from the spell level (docs/Design/Fähigkeiten, VFX & Audio.md 4): compact at 1-3, full at 7-9.
         var band=vfx_spell_band(SPELL.LIGHTNING);

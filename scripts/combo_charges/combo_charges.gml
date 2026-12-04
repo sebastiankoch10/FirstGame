@@ -192,7 +192,7 @@ function combo_field_step(_f,_dt) {
 function combo_field_draw(_f,_k) {
     if(string_pos("cx_",_f.kind)!=1)return false; // other fields are drawn by their own code
     if(variable_struct_exists(_f,"board") && _f.board)return true; // a plain discharge with a board of Codex: the board is its look (03.12.2026)
-    var pl=ObjectPlayer,fel=variable_struct_exists(_f,"el") ? _f.el : -1,ec=fel==0 ? make_color_rgb(255,150,60) : (fel==1 ? make_color_rgb(160,225,255) : (fel==2 ? make_color_rgb(150,200,255) : (talent_class_key()=="Mage" ? make_color_rgb(240,230,200) : weapon_fx_color(-1,2)))); // weapon classes: steel without an element (03.12.2026)
+    var pl=ObjectPlayer,fel=variable_struct_exists(_f,"el") ? _f.el : -1,ec=fel>=0 && fel<=2 ? spell_element_color(fel+1) : (talent_class_key()=="Mage" ? make_color_rgb(240,230,200) : weapon_fx_color(-1,2)); // element from the table (style_colors, K46); weapon classes: steel without an element (03.12.2026)
     switch(_f.kind) {
         case "cx_storm": // three rings of wind turning at different heights, the near one brightest (3D)
             for(var l=0;l<3;l++){var rr=_f.radius*(.55+l*.22),h=6+l*10,a0=_f.age*(700-l*120);for(var s=0;s<14;s++){var a=a0+s*25,px=_f.x+lengthdir_x(rr,a),py=_f.y-h+lengthdir_y(rr*.45,a),front=lengthdir_y(1,a)>0;draw_set_alpha((front ? .75 : .3)*_k);draw_set_color(front ? ec : merge_color(ec,c_black,.4));draw_rectangle(px,py,px+(front ? 2 : 1),py+1,false);}}
@@ -214,7 +214,7 @@ function combo_field_draw(_f,_k) {
         case "cx_shatter":if(_f.ticks==0){draw_set_alpha(.18*_k);draw_set_color(make_color_rgb(170,230,255));draw_ellipse(_f.x-_f.radius,_f.y-_f.radius*.55,_f.x+_f.radius,_f.y+_f.radius*.55,false);vfx_pixel_ring(_f.x,_f.y,_f.radius,make_color_rgb(220,245,255),.7*_k,_f.age*15,4,2);}return true;
         case "cx_crown":for(var i=0;i<6;i++){var a=i*60+_f.age*90,px=pl.x+lengthdir_x(18,a),py=pl.y-46+lengthdir_y(6,a);draw_set_alpha(.8*_k);draw_set_color(make_color_rgb(170,210,255));draw_triangle(px-2,py,px+2,py,px,py-7,false);}return true;
         case "cx_beam": { // beam with a hot core, a glow and rings along it
-            var ex=_f.x+lengthdir_x(460,_f.angle),ey=_f.y+lengthdir_y(460,_f.angle),c1=_f.el==0 ? make_color_rgb(255,120,40) : make_color_rgb(190,170,255),c2=_f.el==0 ? make_color_rgb(255,230,150) : make_color_rgb(250,245,255);
+            var ex=_f.x+lengthdir_x(460,_f.angle),ey=_f.y+lengthdir_y(460,_f.angle),c1=_f.el==0 ? style_ramp(1)[2] : make_color_rgb(190,170,255),c2=_f.el==0 ? style_ramp(1)[1] : make_color_rgb(250,245,255); // fire from the table; the star beam keeps its class colour
             gpu_set_blendmode(bm_add);vfx_glow_line(_f.x,_f.y,ex,ey,_f.radius*1.6,c1,.45*_k);gpu_set_blendmode(bm_normal);
             vfx_pixel_line(_f.x,_f.y,ex,ey,max(2,round(_f.radius*.5)),c1,.9*_k);vfx_pixel_line(_f.x,_f.y,ex,ey,2,c2,_k);
             for(var r=0;r<6;r++){var u=frac(_f.age*1.5+r/6),px=lerp(_f.x,ex,u),py=lerp(_f.y,ey,u);draw_set_alpha(.6*_k);draw_set_color(c2);draw_ellipse(px-4,py-_f.radius*.6,px+4,py+_f.radius*.6,true);}
@@ -222,6 +222,12 @@ function combo_field_draw(_f,_k) {
         case "cx_ally": { // a companion with height and shadow (first version until Codex draws them)
             var bob=round(sin(_f.age*8)*2),up=(_f.style=="falcon" || _f.style=="eagle" || _f.style=="phoenix") ? 40 : 0,fc=variable_struct_exists(_f,"face") ? _f.face : 1;
             draw_set_alpha(.35*_k);draw_set_color(c_black);draw_ellipse(_f.x-10,_f.y+up-2,_f.x+10,_f.y+up+3,false);draw_set_alpha(_k);
+            // figures of the technique book (K46, Codex formen): the ice golem, frost wolf, phoenix, storm eagle and falcon
+            var fname=_f.style=="golem" ? "eisgolem" : (_f.style=="wolf" ? "frostwolf" : (_f.style=="phoenix" ? "phoenix" : (_f.style=="eagle" ? "sturmadler" : (_f.style=="falcon" ? "falke" : ""))));
+            if(fname!=""){var st=variable_struct_exists(_f,"strike") && _f.strike>0,fd=tech_form_dir(_f,fc>0 ? 0 : 180);
+                if(tech_form_draw(fname,st ? "angriff" : (_f.fmove>0 || up>0 ? "laufen" : "stehen"),_f.x,_f.y,fd,_f.age,_k,1,st ? (_f.strike>.12 ? 0 : 1) : -1)){
+                    if(_f.style=="phoenix"){draw_set_alpha(.3*_k);draw_set_color(style_ramp(1)[2]);draw_ellipse(_f.x-_f.radius,_f.y+up-_f.radius*.4,_f.x+_f.radius,_f.y+up+_f.radius*.4,false);}
+                    draw_set_alpha(1);return true;}}
             switch(_f.style) {
                 case "clone":draw_sprite_ext(pl.sprite_index,pl.image_index,_f.x,_f.y,pl.image_xscale*fc,pl.image_yscale,0,_f.el==0 ? make_color_rgb(255,150,80) : make_color_rgb(110,90,160),.75*_k);break;
                 case "golem":case "knight":draw_set_color(make_color_rgb(120,190,230));draw_rectangle(_f.x-12,_f.y-30+bob,_f.x+12,_f.y,false);draw_set_color(make_color_rgb(220,245,255));draw_rectangle(_f.x-12,_f.y-30+bob,_f.x-4,_f.y-6,false);draw_set_color(make_color_rgb(90,90,100));draw_circle(_f.x+16*fc,_f.y-18+bob,7,false);break;

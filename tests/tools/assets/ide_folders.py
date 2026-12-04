@@ -40,6 +40,8 @@ SPRITE_RULES = [
     (r'^spr_bv2_(behemoth|swamp|brood)', 'Sprites/Bosse/Sumpfbehemoth'),
     (r'^(spr_fg_boss_|spr_mini_)', 'Sprites/Bosse/Minibosse'),
     (r'^spr_fx_atk_', 'Sprites/Effekte/Attacken'),                    # tests/tools/vfx/import_attack_fx.py (03.12.2026)
+    (r'^spr_tech_', 'Sprites/Effekte/Techniken'),                   # technique book of Codex: tests/tools/vfx/import_techniques.py (04.12.2026)
+    (r'^spr_form_', 'Sprites/Charaktere/Begleiter'),                # companion figures of the technique book, same tool (04.12.2026)
     (r'^(spr_class_fx|spr_v2_fx|spr_fg_firebolt|spr_fg_icebolt|spr_comp_)', 'Sprites/Effekte'),
     (r'^(spr_master_|spr_dwp_|spr_ruin_)', 'Sprites/Welt/Wald'),
     (r'^spr_lv_sw_', 'Sprites/Welt/Sumpf'),
@@ -59,7 +61,7 @@ SCRIPT_RULES = [
      'Skripte/Zauber'),
     (r'^(boss_|dragon_)', 'Skripte/Bosse'),
     (r'^(master_skeleton|survivor_balance|forest_enemies)$', 'Skripte/Gegner'),
-    (r'^(level_|master_world|world_progression|atmosphere|weather|atmos_fx|fx_particles|fx_world|fx_spells|style_)', 'Skripte/Welt_und_Atmosphaere'),
+    (r'^(level_|master_world|world_progression|atmosphere|weather|atmos_fx|fx_particles|fx_world|fx_spells|style_|technique_fx)', 'Skripte/Welt_und_Atmosphaere'),
     (r'^(talents|elements|weapon_elements|equipment|equipment_ui|talent_v3|talent_tree_v4|spell_spec)$', 'Skripte/Fortschritt_und_Ausruestung'),
     (r'^audio_manager$', 'Skripte/Audio'),
 ]

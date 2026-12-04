@@ -26,7 +26,7 @@ function progression_try_level() {
     else handle_chest_selection("levelup");
     return true;
 }
-function spell_v2_init() {global.spell_fields=[];global.spell_bursts=[];global.spell_links=[];global.spell_trace_id=0;}
+function spell_v2_init() {global.spell_fields=[];global.spell_bursts=[];global.spell_links=[];global.spell_trace_id=0;global.tech_fx=[];}
 function spell_link(_ax,_ay,_bx,_by,_element) {
     if(array_length(global.spell_links)>=48)array_delete(global.spell_links,0,1);
     array_push(global.spell_links,{ax:_ax,ay:_ay,bx:_bx,by:_by,element:_element,life:.18});
@@ -87,9 +87,15 @@ function spell_boss_factor(_sid) {
     return 1/((1+(d.final.damage-1)*hi)*((base_hits+round(d.final.hits*hi))/base_hits));
 }
 /// _band: visual band 0-2 (vfx_band of the spell level). Radius stays the hit radius; band only sets intensity.
-function spell_fx_burst(_x,_y,_radius,_element,_duration=.4,_band=2) {
-    if(array_length(global.spell_bursts)>=64)array_delete(global.spell_bursts,0,1);
-    array_push(global.spell_bursts,{x:_x,y:_y,radius:_radius,element:_element,age:0,duration:_duration,band:_band});
+/// _tech (K46): the sheet of Codex that shows this burst (scripts/technique_fx) instead of the pixel ring and the
+/// painted sprite, row _row (tech_row), size _k (0 = fitted to the radius); "none" when another technique already shows
+/// it. Light and particles stay.
+function spell_fx_burst(_x,_y,_radius,_element,_duration=.4,_band=2,_tech="",_row=0,_k=0) {
+    if(_tech!=""){if(_tech!="none")tech_fx_add(_tech,_x,_y,_element,_row,max(.45,_duration+.15),2,_k>0 ? _k : tech_fit(_tech,_row,_radius));}
+    else {
+        if(array_length(global.spell_bursts)>=64)array_delete(global.spell_bursts,0,1);
+        array_push(global.spell_bursts,{x:_x,y:_y,radius:_radius,element:_element,age:0,duration:_duration,band:_band});
+    }
     light_pulse(_x,_y,min(280,_radius*1.7),spell_element_color(_element),(_element==3 ? .25 : .5)*vfx_band_alpha(_band),min(.3,_duration)); // lightning: half (user 04.12.2026, "weniger leuchten")
     spell_vfx_burst(_x,_y,_radius,_element,_band);
     fx_spell_burst(_x,_y,_radius,_element,_band); // pixel particles (scripts/fx_spells)
@@ -199,19 +205,23 @@ function spell_v2_step(_dt) {
             case "spikes":case "meteor":
                 // star rain (choice rank 9 of Sternenfall): the pattern starts again until the field ends
                 var cy0=variable_struct_exists(f,"cycle") ? f.cycle : 0;
-                if(variable_struct_exists(f,"rain") && f.ticks>=f.count && f.age-cy0>.5 && f.age<f.duration-.6){f.cycle=f.age;f.ticks=0;cy0=f.age;}
+                if(variable_struct_exists(f,"rain") && f.ticks>=f.count && f.age-cy0>.5 && f.age<f.duration-.6){f.cycle=f.age;f.ticks=0;cy0=f.age;f.pre=0;}
+                // K46 Block 2: the falling star of the technique book starts tech_fx_lead before its hit (fall sheet, columns 1-2
+                // the fall, column 3 the impact in the damage frame)
+                if(f.kind=="meteor"){if(!variable_struct_exists(f,"pre"))f.pre=0;var fgap=variable_struct_exists(f,"gap") ? f.gap : .35,fd=.6;
+                    if(f.pre<f.count && f.pre>=f.ticks && f.age-cy0>=.28+f.pre*fgap-tech_fx_lead(fd)){var fp=spell_meteor_point(f,f.pre);tech_fx_add("fall",fp[0],fp[1],f.element,tech_row(f.level),fd,0,tech_fit("fall",tech_row(f.level),f.radius));f.pre++;}}
                 if(f.ticks<f.count && f.age-cy0>=.28+f.ticks*(variable_struct_exists(f,"gap") ? f.gap : .35)){
-                    var xx=f.kind=="spikes" ? f.sx+lengthdir_x(65+f.ticks*70,f.angle) : f.x+lengthdir_x(f.ticks*32,f.angle+f.ticks*137);
-                    var yy=f.kind=="spikes" ? f.sy+lengthdir_y(65+f.ticks*70,f.angle) : f.y+lengthdir_y(f.ticks*32,f.angle+f.ticks*137);
-                    if(variable_struct_exists(f,"points") && array_length(f.points)>0){var pt=f.points[f.ticks mod array_length(f.points)];xx=pt.x;yy=pt.y;}
-                    spell_v2_area(xx,yy,f.radius,f.damage,f.sid,f.level);spell_fx_burst(xx,yy,f.radius,f.element,.45,vfx_band(f.level));f.ticks++;
+                    var mp=spell_meteor_point(f,f.ticks),xx=mp[0],yy=mp[1];
+                    spell_v2_area(xx,yy,f.radius,f.damage,f.sid,f.level);spell_fx_burst(xx,yy,f.radius,f.element,.45,vfx_band(f.level),f.kind=="meteor" ? "none" : "");f.ticks++;
                     if(variable_struct_exists(f,"stun")){var sv=spell_targets(xx,yy,f.radius);for(var q=0;q<array_length(sv);q++)if(!boss_is_actor(sv[q]))sv[q].hit_stun=max(sv[q].hit_stun,f.stun);} // the meteor: normal enemies stagger
                     if(variable_struct_exists(f,"rock")){fxp_impact(xx,yy,1,.7);spell_fireball_variants(xx,yy,f.radius/2.6,f.damage/1.5);}
                     spell_impact_light(xx,yy,f.radius,f.element,vfx_band(f.level)); // release phase: light on the damage event
                 }break;
             case "seal":case "verdict":
+                // K46 Block 2: the column of light of the technique book reaches the ground in the damage frame
+                if(f.kind=="verdict" && f.ticks==0 && !variable_struct_exists(f,"col_on") && f.age>=.72-tech_fx_lead(.8)){f.col_on=true;tech_fx_add("lichtsaeule",f.x,f.y-160,f.element,0,.8,0,2);}
                 if(f.ticks==0 && f.age>=(f.kind=="seal" ? .9 : .72)) {
-                    spell_v2_area(f.x,f.y,f.radius,f.damage,f.sid,f.level);spell_fx_burst(f.x,f.y,f.radius,f.element,.45,vfx_band(f.level));f.ticks++;
+                    spell_v2_area(f.x,f.y,f.radius,f.damage,f.sid,f.level);spell_fx_burst(f.x,f.y,f.radius,f.element,.45,vfx_band(f.level),f.kind=="verdict" ? "einschlag" : "",tech_row(f.level),1);f.ticks++; // the column carries the size, the impact stays compact
                     // release phase: light on the damage event, growing with the band (basis: a pulse, endgame: a real flash)
                     spell_impact_light(f.x,f.y,f.radius,f.element,vfx_band(f.level),f.kind=="seal");
                     if(f.kind=="verdict")spell_verdict_variants(f); // choice ranks: marks, little columns, holy ground
@@ -299,7 +309,7 @@ function spell_fx_draw(_x,_y,_radius,_element,_progress,_alpha) {
     var row=_element==0 || _element==7 ? 4 : clamp(_element-1,0,5),spr=asset_get_index("spr_v2_fx_"+string(row));
     // since 04.12.2026 (user: "kompakter, mehr Animation"): the burst grows out of its core and turns a little while it
     // plays; lightning at a little more than half the opacity ("weniger leuchten")
-    var frame=clamp(floor(_progress*4),0,3),grow=.65+.4*(1-power(1-_progress,3)),size=min(_radius,110)*2/208*grow,turn=(vfx_hash(round(_x),round(_y))>0 ? 1 : -1)*_progress*40,ak=_element==3 ? .4 : 1;
+    var frame=clamp(floor(sqrt(_progress)*4),0,3),grow=.8+.25*(1-power(1-_progress,3)),size=min(_radius,110)*2/208*grow,turn=(vfx_hash(round(_x),round(_y))>0 ? 1 : -1)*_progress*40,ak=_element==3 ? .4 : 1;
     // lightning and arcane change with the version of the colour table (style_colors, K46 8.2), so their painted sprite
     // is recoloured through the ramp; the other elements keep their painted gradient until the technique sheets replace it
     var rs=(_element==3 || _element==4) && style_ramp_begin(_element,style_side());draw_sprite_ext(spr,frame,_x,_y,size,size,turn,c_white,.85*ak*clamp((1-_progress)*2,0,1));style_ramp_end(rs);
@@ -312,6 +322,12 @@ function spell_fx_core_draw(_x,_y,_radius,_element,_progress,_alpha) {
 }
 /// Light of a spell impact, fired on the damage event and scaled by the visual band: basis a small pulse, middle a
 /// flash, endgame a stronger flash (_lift: lightning-type endgame impacts brighten the scene briefly).
+/// Place of hit _i of a spikes or meteor field (the same for the fall that starts before it, K46 Block 2).
+function spell_meteor_point(_f,_i) {
+    if(variable_struct_exists(_f,"points") && array_length(_f.points)>0){var pt=_f.points[_i mod array_length(_f.points)];return [pt.x,pt.y];}
+    if(_f.kind=="spikes")return [_f.sx+lengthdir_x(65+_i*70,_f.angle),_f.sy+lengthdir_y(65+_i*70,_f.angle)];
+    return [_f.x+lengthdir_x(_i*32,_f.angle+_i*137),_f.y+lengthdir_y(_i*32,_f.angle+_i*137)];
+}
 function spell_impact_light(_x,_y,_radius,_element,_band,_lift=false) {
     var lc=spell_element_color(_element);
     // own spells: light at most 1.5x the effect and 220 px, half the strength of boss lights (style rule set 8.5; the

@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""Import Codex's technique book (art_paths.TECHNIQUE_BOOK_2026_12, delivery of 04.12.2026) as GameMaker sprites.
+
+Source: FirstGame_ArtPack/vfx/stil_2026-12/{techniken,bausteine}/<name>/<sheet>_{ferne,kern,naehe}.png, RGBA gray,
+cells of 512 x 512, eight time columns, three rows (Stufe 1, 6, 9; building blocks and the shell break have one row),
+one art pixel = 2 x 2 file pixels (contract in the
+folder READMEs). The tool keeps every second pixel, so one stored pixel is one art pixel (--check verifies that the
+blocks are exact); the game draws the sprites at 2 without filtering, an art pixel is then 2 x 2 world pixels like the
+rest of the world (Visuelles Leitbild 7.3), and colours the gray through the ramp of the element and side
+(sh_fx_ramp, scripts/style_colors). Gray 24/48/80/112/152/188/224/255 maps to shadow, body, light and core.
+
+Writes spr_tech_<key>_<layer> (layer f = ferne, k = kern, n = naehe) with 24 or 8 frames (row * 8 + column) and the origin
+on the anchor of lieferung.json. A layer that is empty in every cell is not written (scripts/technique_fx checks
+sprite_exists). Only the sheets in USED are imported, the project keeps nothing it does not draw: add a line when an
+effect starts to use a sheet (docs/Design/Techniken & Farben.md, section 5).
+
+  python tests/tools/vfx/import_techniques.py            import (GameMaker closed)
+  python tests/tools/vfx/import_techniques.py --check    compare the project sprites with the sheets
+  python tests/tools/vfx/import_techniques.py --report   size of every sprite
+
+Figures (formen/<name>, coloured, no ramp): cells of 160 x 160, eight direction rows (down, down-left, left, up-left, up,
+up-right, right, down-right), one file per state (stehen 1, laufen 6, angriff 2, treffer 1, tod 2 columns), feet on
+(80, 144), art pixel 1 (drawn 1:1 like the hero). Written as spr_form_<name>_<state> with direction-major frames
+(row * columns + column); FIGURES lists the ones the game draws.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "tests" / "tools" / "levels"))
+sys.path.insert(0, str(ROOT / "tests" / "tools" / "assets"))
+import art_paths  # noqa: E402
+
+BOOK = art_paths.TECHNIQUE_BOOK_2026_12
+CELL, COLS, ROWS = 512, 8, 3
+LAYERS = {"f": "ferne", "k": "kern", "n": "naehe"}
+
+# key: (folder under the book, sheet prefix). Users in scripts/technique_fx (tech_fx_table).
+USED = {
+    "einschlag": ("techniken/einschlag", "einschlag"),      # impacts: Feuerball, Kettenblitz rank 6, Sonnenurteil, dragon (Stufe 9 carries the Haki ring)
+    "fall": ("techniken/fall", "fall"),                     # falling light: Sternenfall
+    "aura": ("techniken/aura_schild", "aura_schild"),       # shells: Splitterschild, Lebensschild, Bollwerk
+    "aura_bruch": ("techniken/aura_schild", "aura_schild_bruch"),
+    "lichtsaeule": ("bausteine/lichtsaeule", "lichtsaeule"),  # Sonnenurteil
+    "wirbel": ("techniken/wirbel", "wirbel"),               # the dragon's fire tornados (hzd_tornado)
+}
+
+
+# figures of the technique book drawn by the game (key: folder name). Users: scripts/technique_fx (tech_form_draw).
+FIGURES = ["hirschgeist", "lichtfee", "moosgolem", "sturmtotem", "eisgolem", "frostwolf", "phoenix", "sturmadler", "falke"]
+STATES = ["stehen", "laufen", "angriff", "treffer", "tod"]
+FCELL = 160
+
+
+def figure_plan(findings):
+    plan = []
+    for name in FIGURES:
+        folder = BOOK / "formen" / name
+        meta = json.loads((folder / "figur.json").read_text(encoding="utf-8"))
+        foot = tuple(meta.get("foot", (80, 144)))
+        for state in STATES:
+            p = folder / f"{name}_{state}.png"
+            if not p.is_file():
+                findings.append("%s: missing %s" % (name, p.name)); continue
+            a = np.array(Image.open(p).convert("RGBA"))
+            h, w = a.shape[:2]
+            if h != FCELL * 8 or w % FCELL:
+                findings.append("%s: %dx%d, expected eight rows of %d" % (p.name, w, h, FCELL)); continue
+            a[a[..., 3] == 0] = 0
+            cols = w // FCELL
+            fr = [a[r * FCELL:(r + 1) * FCELL, c * FCELL:(c + 1) * FCELL].copy() for r in range(8) for c in range(cols)]
+            plan.append(("spr_form_%s_%s" % (name, state), fr, foot))
+    return plan
+
+
+def sheet_path(folder, prefix, layer):
+    return BOOK / folder / f"{prefix}_{LAYERS[layer]}.png"
+
+
+def anchor(folder):
+    data = json.loads((BOOK / folder / "lieferung.json").read_text(encoding="utf-8"))
+    return tuple(data.get("anchor", (.5, .5)))
+
+
+def frames_of(path, findings):
+    a = np.array(Image.open(path).convert("RGBA"))
+    h, w = a.shape[:2]
+    if w != CELL * COLS or h not in (CELL, CELL * ROWS):
+        findings.append("%s: %dx%d, expected %d wide and %d or %d high" % (path.name, w, h, CELL * COLS, CELL, CELL * ROWS)); return None
+    b = a.reshape(h // 2, 2, w // 2, 2, 4)
+    if int((b.max((1, 3)).astype(int) - b.min((1, 3))).max()) > 0:
+        findings.append(path.name + ": art pixels are not exact 2 x 2 blocks"); return None
+    s = a[::2, ::2].copy()
+    s[s[..., 3] == 0] = 0
+    c = CELL // 2
+    return [s[r * c:(r + 1) * c, k * c:(k + 1) * c] for r in range(h // CELL) for k in range(COLS)]
+
+
+def build():
+    plan, findings = [], []
+    for key, (folder, prefix) in USED.items():
+        ax, ay = anchor(folder)
+        for layer in LAYERS:
+            p = sheet_path(folder, prefix, layer)
+            if not p.is_file():
+                findings.append("%s: missing %s" % (key, p.relative_to(ROOT))); continue
+            fr = frames_of(p, findings)
+            if fr is None:
+                continue
+            if not any(f[..., 3].any() for f in fr):
+                continue  # this element draws nothing on this layer
+            plan.append(("spr_tech_%s_%s" % (key, layer), fr, (round(ax * CELL / 2), round(ay * CELL / 2))))
+    plan += figure_plan(findings)
+    return plan, findings
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--check", action="store_true"); ap.add_argument("--report", action="store_true")
+    args = ap.parse_args()
+    plan, findings = build()
+    raw = 0
+    for name, fr, origin in plan:
+        n = 0
+        for f in fr:
+            m = f[..., 3] > 0
+            if m.any():
+                n += int(m.any(1).sum() * m.any(0).sum()) * 4
+        raw += n
+        if args.report:
+            print("%-28s origin %s  %.2f MB cropped" % (name, origin, n / 1e6))
+    print("technique and figure sprites: %d, %d frames, about %.1f MB as cropped frames" % (len(plan), sum(len(f) for _, f, _ in plan), raw / 1e6))
+    if args.check:
+        for name, frames, origin in plan:
+            folder = ROOT / "sprites" / name; yy = folder / (name + ".yy")
+            if not yy.is_file():
+                findings.append(name + ": not in the project"); continue
+            order = re.findall(r'\{"\$GMSpriteFrame":"v1","%Name":"([^"]+)"', yy.read_text(encoding="utf-8"))
+            if len(order) != len(frames):
+                findings.append("%s: %d frames, %d expected" % (name, len(order), len(frames))); continue
+            for i, f in enumerate(frames):
+                if not np.array_equal(np.array(Image.open(folder / (order[i] + ".png")).convert("RGBA")), f):
+                    findings.append("%s %d differs from the sheet" % (name, i)); break
+        used = {n for n, _, _ in plan}
+        for d in list((ROOT / "sprites").glob("spr_tech_*")) + list((ROOT / "sprites").glob("spr_form_*")):
+            if d.name not in used:
+                findings.append(d.name + ": in the project but not in USED (remove it with resources.py remove)")
+    for f in findings:
+        print("FINDING " + f)
+    if args.check or args.report:
+        print("check: %d findings" % len(findings)); return 1 if findings else 0
+    if findings:
+        raise SystemExit("findings above; nothing imported")
+    import gm_project
+    proj = gm_project.Project()
+    for name, frames, origin in plan:
+        proj.sprite(name, frames, origin, texgroup="Default")
+    proj.save()
+    print("imported %d sprites (%d new in the project file)" % (len(plan), len(proj.added)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

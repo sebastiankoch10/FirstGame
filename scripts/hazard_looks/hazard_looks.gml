@@ -64,6 +64,8 @@ function hz_look_activate(_h) {
         if(!variable_instance_exists(o,"enc_sfx_at") || o.enc_sfx_at!=o.v2_clock){fg_sfx(k=="dragon_meteor" ? "dragon_meteor" : "dragon_magma");o.enc_sfx_at=o.v2_clock;light_flash(g.x,g.y,min(300,g.radius*1.6+40),make_color_rgb(255,121,44),.7,.3,.02);}
         else light_pulse(g.x,g.y,220,make_color_rgb(255,121,44),.6,.25);
         if(k=="dragon_magma")hzd_spawn(o,g.x,g.y,g.radius,_h.active,round(g.x*.37+g.y*.71)+round(g.radius)); // fire tornado (scripts/hazard_depth)
+        // the impact of the technique book in the damage frame (K46 Block 4): Stufe 6, enemy fire
+        tech_fx_add("einschlag",g.x,g.y,1,1,.55,2,tech_fit("einschlag",1,g.radius),1,0,1);
         return true;
     }
     switch(k) {
@@ -437,6 +439,10 @@ function hz_pre_lights(_rect) {
         } else s=.08+.2*clamp(h.age/max(.001,h.warning),0,1); // faint glow of the warning, clearly below the hit (order 28.11.)
         if(geo_is_checker(g))continue; // field-wide boards: the cells' own glow is enough
         if(geo_is_line(g)){for(var k=1;k<=3;k++){var d=min(g.radius,700)*k/3;atmosphere_source(g.x+lengthdir_x(d,g.angle),g.y+lengthdir_y(d,g.angle),120,col,s*.66,_rect);}lit++;continue;}
+        // rings light their burning band, not the centre: the dragon stands there and three rings stacked their light
+        // on it until it glowed light green (K46 Block 1, 04.12.2026; no stacking, Visuelles Leitbild 8.5)
+        if(g.shape=="ring" && g.radius>90){var gin=variable_struct_exists(g,"inner") ? g.inner : g.radius*.8,mid=(g.radius+gin)*.5,lr=clamp((g.radius-gin)*1.4,70,170),nn=clamp(round(2*pi*mid/240),4,8);
+            for(var k=0;k<nn;k++){var la=k*360/nn+h.age*12;atmosphere_source(g.x+lengthdir_x(mid,la),g.y+lengthdir_y(mid,la),lr,col,s*.55,_rect);}lit++;continue;}
         var cx=g.x,cy=g.y;if(g.shape=="sector"){cx+=lengthdir_x(min(g.radius,600)*.55,g.angle);cy+=lengthdir_y(min(g.radius,600)*.55,g.angle);}
         atmosphere_source(cx,cy,min(380,g.radius*1.25),col,s,_rect);lit++;
     }
