@@ -324,6 +324,8 @@ Ein Regelwerk für alles Sichtbare an Angriffen, Fähigkeiten und Gefahren. Es g
 
 **Arbeitsteilung (Nutzer 03.12.2026, AGENTS.md):** Codex zeichnet alles Gestaltete (Formen von Effekten, Partikelbilder, Einschläge, Schlagbögen, Geschosse, Figuren, Posen). Claude setzt die Regeln technisch um: Licht, zentrale Farben, Ebenen und Zeichenreihenfolge, Tiefe, Zeitablauf, Rangmuster, Einbau. Fehlt ein Bogen, bleibt die bisherige Darstellung, bis er da ist.
 
+**Technikbuch (Nutzer 04.12.2026, K46; ersetzt die Einzelanfertigung je Attacke):** Codex zeichnet wiederverwendbare Grundtechniken und Bausteine in Graustufen; Claude setzt daraus Attacken zusammen und färbt sie über die zentrale Tabelle. Codex beginnt unabhängig von der Farbwahl. Helligkeit kodiert die Farbrampe, Alpha getrennt die Deckkraft. Drei deckungsgleiche Dateien (`ferne`, `kern`, `naehe`), Zellen 512 × 512 (große Formen 1024 × 1024), acht Zeitspalten mit Treffer in Spalte 3; Dauerformen als nahtlose Schleife. Je Grundtechnik Zeilenblöcke für Stufe 1, 6 und 9, Elementzeilen nur bei Formunterschieden. Keine eingebrannten Bodenschatten, Flugbahnen oder Lichtscheine. Verbindlicher vollständiger Lieferauftrag einschließlich Figurenformat: `FirstGame_ArtPack/vfx/AUFTRAG_CODEX_STILREGELWERK_2026-12.md`. Das Dokument „Techniken & Farben“ legt Claude an; kein Spielcode oder Import durch Codex. Vorhandene Hit-Bögen bleiben erhalten; ein neues Drachenmodell nur auf ausdrücklichen Wunsch.
+
 **Maßstab:** dieses Regelwerk und die vom Nutzer gewählte Fassung (8.2). ~~Octopath Traveler als Maßstab (Abschnitt 7, G10)~~: nicht mehr verwendet (Nutzer 03.12.2026: „Keine Octopath-Referenzen verwenden“).
 
 ### 8.1 Mängelverzeichnis (woraus die Regeln folgen)
@@ -405,7 +407,7 @@ Ein Regelwerk für alles Sichtbare an Angriffen, Fähigkeiten und Gefahren. Es g
 | 7–8 | wie 6 | Nachklang länger | mehr | wie 6 | wie 6 |
 | 9 (Haki-Stufe) | wie 6 | Haki-Fassung: eigener Bogen von Codex (Haki-Kranz), Rampe mit schwarzem Körper und weißem Kern | am meisten | stärkster eigener Blitz, unter Bossgefahren | dritte Lage |
 - Größe folgt immer der Trefferfläche (G6, G12); Wachstum entsteht durch Ebenen, Phasen und Teilchen, nicht durch Strecken.
-- Codex zeichnet je Fähigkeit die Bögen der Stufen 1, 6 und 9; Claude setzt Ebenen, Teilchenzahl, Licht und Ton je Rang nach dieser Tabelle.
+- Codex zeichnet je Grundtechnik die Bögen der Stufen 1, 6 und 9 sowie den wiederverwendbaren Haki-Kranz; Claude setzt daraus die Fähigkeiten und ihre Ebenen, Teilchenzahl, Licht und Ton je Rang zusammen (Technikbuch, Nutzer 04.12.2026).
 
 ### 8.8 Lesbarkeit feindlicher Angriffe ohne Marker
 - Der Körper kündigt an (Ausholen, Ansetzen), dann sammelt sich das Element **in der späteren Trefferform**, wird dichter und heller und löst aus (G19).
@@ -414,6 +416,8 @@ Ein Regelwerk für alles Sichtbare an Angriffen, Fähigkeiten und Gefahren. Es g
 - Ob einzelne Attacken doch eine Warnung brauchen, entscheidet der Nutzer nach dem Test (Warnungen sind seit 03.12. aus).
 
 ### 8.9 Technik-Vokabular
+Die verbindlichen Grundtechniken (Prioritätsfolge, Nutzer 04.12.2026) sind **Flug, Einschlag, Strahl, Fall, Fläche, Welle/Ring, Wirbel, Kette, Aura/Schild, Schlagbogen, Beschwörung**. Bausteine: **Schweif, Kernblitz, Funkenkranz, Krater, Staubkranz, Brockenwurf, Splitter, Druckwelle, Hitzeflimmern, Glutwind, Spiralstrang, Lichtsäule, Bodenmal, Verästelung, Kristallsprung, Rauch, Nachglühen, Haki-Kranz**. Namen gelten auch für Code und Glossar; Codex liefert nur Grafikquellen.
+
 | Technik | Kurz | Beispiel im Spiel |
 |---|---|---|
 | Glutwind | Strom wehender Teilchen, der mit der Bewegung zieht | Feueratem des Drachen |

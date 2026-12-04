@@ -4,6 +4,9 @@ updated: 2026-12-04
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-04 · Codex · K46 Technikbuch und gescheiterte Flug-Formatversuche
+- Neuen Lieferauftrag übernommen (`FirstGame_ArtPack/vfx/AUFTRAG_CODEX_STILREGELWERK_2026-12.md`), Einzelattacken und Wartebedingung in [[Visuelles Leitbild & Animation]] 8, [[DECISIONS]], [[Bugs & Ideen]] und [[HANDOFF]] ersetzt. Zwei Imagegen-Entwürfe unter `vfx/stil_2026-12/techniken/flug/`, README mit Prompts und Messwerten: Format/Graustufen FAIL; Serienproduktion wartet auf Nutzerentscheidung zur Herstellungsmethode. Kein Spielcode, Import oder Push.
+
 ### 2026-12-04 · Claude · K46 Schritt 0–4: Stilregelwerk, Farbsystem in drei Fassungen, weiches Licht, Auftrag an Codex
 - Regelwerk: [[Visuelles Leitbild & Animation]] 8 (Mängelverzeichnis M1–M20, Farbsystem, drei Ebenen, Tiefe, Licht, Zeitablauf, Rangmuster, Lesbarkeit, Vokabular); Leitbild G20, Fähigkeiten/VFX, Boss-Design B4, Qualitätsstandard 3a; AGENTS: Löschen erlaubt, Drache frei, Arbeitsteilung mit Codex.
 - Technik: zentrale Farben `scripts/style_colors` (drei Fassungen, `global.style_version_id`), Shader `sh_fx_ramp` (Codex-Bögen nachfärben) und `sh_fx_light` (weiches Knie); Licht mit `LIGHT_STORE`, `LIGHT_RADIUS_MAX`, `light_merge`, weichem Abfall; Farben aus der Tabelle in `spell_vfx`, `fx_particles`, `hazard_depth`, `hazard_fx`, `boss_hazards_v2`, `spell_v2`, `weapon_elements`, `attack_fx`; feindliche Durchgänge mit `style_side_set(1)` (`ObjectController/Draw_73`, `boss_large_draw` in `atmosphere`).
