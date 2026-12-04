@@ -1,18 +1,5 @@
 {
   "metrics": {
-    "seq_natural_sequences": 1.0,
-    "seq_natural_regular": 1.0,
-    "storm_warden_oracle_contacts": 2.0,
-    "storm_warden_cases": 18.0,
-    "storm_warden_cases_with_movement": 17.0,
-    "storm_warden_hazard_cases": 12.0,
-    "twins_oracle_contacts": 7.0,
-    "twins_cases": 18.0,
-    "twins_cases_with_movement": 13.0,
-    "twins_hazard_cases": 17.0,
-    "behemoth_oracle_contacts": 8.0,
-    "behemoth_cases": 18.0,
-    "behemoth_cases_with_movement": 13.0,
     "behemoth_hazard_cases": 17.0,
     "storm_warden_kite_mean_distance": 427.13699954280145,
     "storm_warden_natural_catchups": 0.0,
@@ -34,12 +21,25 @@
     "seq_P2_2_seconds": 14.05,
     "seq_P2_3_seconds": 23.916666666666668,
     "seq_P2_4_seconds": 17.016666666666666,
+    "seq_natural_sequences": 1.0,
     "seq_P3_5_seconds": 25.05,
+    "seq_natural_regular": 1.0,
     "seq_P3_6_seconds": 23.366666666666667,
     "seq_P3_7_seconds": 23.0,
     "seq_P4_8_seconds": 31.716666666666665,
     "seq_P4_9_seconds": 28.916666666666668,
-    "seq_P4_10_seconds": 28.95
+    "seq_P4_10_seconds": 28.95,
+    "storm_warden_oracle_contacts": 2.0,
+    "storm_warden_cases": 18.0,
+    "storm_warden_cases_with_movement": 17.0,
+    "storm_warden_hazard_cases": 12.0,
+    "twins_oracle_contacts": 7.0,
+    "twins_cases": 18.0,
+    "twins_cases_with_movement": 13.0,
+    "twins_hazard_cases": 17.0,
+    "behemoth_oracle_contacts": 8.0,
+    "behemoth_cases": 18.0,
+    "behemoth_cases_with_movement": 13.0
   },
   "rows": [
     {
@@ -1053,8 +1053,8 @@
   "passed": true,
   "checks": 199.0,
   "failures": [],
-  "exit_code": 3221225477,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\boss\\20261204-204501",
+  "exit_code": 0,
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\boss\\20261204-224400",
   "exceptions": [],
   "captures": [
     "behemoth-A2-P3.png",
@@ -1069,6 +1069,5 @@
     "twins-A8-P3.png",
     "twins-catchup.png"
   ],
-  "test_type": "native Windows VM, injected input; not manual play",
-  "exit_note": "Absturzcode 0xC0000005 beim Beenden nach vollstaendigem Ergebnis ohne Fehlschlag (bekannter sporadischer Fehler, als PASS gewertet)"
+  "test_type": "native Windows VM, injected input; not manual play"
 }

@@ -11,6 +11,8 @@ saved frame is exactly one game frame (saving PNGs slows the game, the film does
          <work>/dragon, overview dragon_sheet_*.png) and four timed 60 s fights (damage per second, time to kill)
   python tests/tools/record_scene.py dragonfilm   films of the dragon attacks with depth effects (film_*.webp, film_sheet.png)
   python tests/tools/record_scene.py dragonult    the dragon's written fight in five minutes (ultimate_zeitraffer.webp, ultimate_sheet.png)
+  python tests/tools/record_scene.py hd2d [--boss behemoth]   HD-2D probe: the same moment today (pixel) and in the probe,
+         composed at 1920x1080 (calm forest also 2560x1440); vergleich_*.png (side by side) and ausschnitt_*.png (1:1 crops)
   Options: --start N (game frames after setup), --frames N, --every N (2 = 30 fps), --crop WxH (centred, 0 = full),
            --scale F (nearest)
 
@@ -59,7 +61,47 @@ SCENES = {
     'techfoe': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=1200),
     # K46: the three minibosses on their own rotation, a picture every 40 frames
     'techmini': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=900),
+    # HD-2D probe (user order 04.12.2026): pairs of the same moment, pixel today and the probe; ends itself
+    'hd2d': dict(start=0, frames=1, every=1, crop='0', scale=1.0, timeout=900),
 }
+
+
+def hd2d_sheet(work: Path, shots: list[dict]) -> dict:
+    """Comparison pictures of the hd2d scene: per moment the whole picture side by side (both halved with the same box
+    filter) and a 1:1 crop around the hero (the true detail at 1080p and, where taken, 1440p). Left today, right the probe."""
+    from PIL import ImageDraw, ImageFont
+    try:
+        font = ImageFont.truetype('C:/Windows/Fonts/arial.ttf', 26)
+    except OSError:
+        font = ImageFont.load_default()
+    out = {}
+
+    def pair(left: Image.Image, right: Image.Image, title: str, path: Path):
+        bar = 44
+        sheet = Image.new('RGB', (left.width + right.width + 8, max(left.height, right.height) + bar), (16, 16, 18))
+        sheet.paste(left, (0, bar)); sheet.paste(right, (left.width + 8, bar))
+        d = ImageDraw.Draw(sheet)
+        d.text((12, 8), 'heute (Pixel) - ' + title, fill=(240, 228, 190), font=font)
+        d.text((left.width + 20, 8), 'Probe (HD-2D) - ' + title, fill=(170, 220, 255), font=font)
+        sheet.save(path)
+        out[path.stem] = str(path)
+
+    for shot in shots:
+        name = shot['name']
+        for suffix, size, label in (('', (1920, 1080), '1080p'), ('1440', (2560, 1440), '1440p')):
+            a, b = work / f'hd2d_{name}_pixel{suffix}.png', work / f'hd2d_{name}_hd{suffix}.png'
+            if not (a.exists() and b.exists()):
+                continue
+            pa, pb = Image.open(a).convert('RGB'), Image.open(b).convert('RGB')
+            if not suffix:  # whole picture, both halved the same way
+                half = (pa.width // 2, pa.height // 2)
+                pair(pa.resize(half, Image.BOX), pb.resize(half, Image.BOX), f'{name}, ganzes Bild (verkleinert)', work / f'vergleich_{name}.png')
+            cw, ch = (720, 540) if not suffix else (960, 720)
+            cx = int(shot.get('x', .5) * pa.width); cy = int(shot.get('y', .5) * pa.height)
+            x0 = max(0, min(pa.width - cw, cx - cw // 2)); y0 = max(0, min(pa.height - ch, cy - ch // 2))
+            box = (x0, y0, x0 + cw, y0 + ch)
+            pair(pa.crop(box), pb.crop(box), f'{name}, Ausschnitt 1:1 {label}', work / f'ausschnitt_{name}{suffix}.png')
+    return out
 
 
 def dragon_sheet(frames: list[Path], out: Path, shots: list[dict]) -> dict:
@@ -241,6 +283,9 @@ def main():
     total = 21 + cfg['start'] + cfg['frames'] * max(1, cfg['every'])
     runner.SUITES['scene'] = (str(harness), 'sc', 'SCENE', 'FirstGameScene', cfg.get('timeout', 240 + total // 2))
     runner.EXTRA_REPLACEMENTS = [(r'\bdelta_time\b', '16667')]
+    if a.scene == 'hd2d':  # the scene freezes the world for a pair: frame time and clock come from the harness
+        runner.EXTRA_REPLACEMENTS = [(r'\bdelta_time\b', '(variable_global_exists("sc_dt") ? global.sc_dt : 16667)'),
+                                     (r'\bcurrent_time\b', '(variable_global_exists("sc_now") ? global.sc_now : current_time)')]
     sys.argv = ['run_native_harness.py', 'scene']
     started = time.time()
     try:
@@ -252,6 +297,16 @@ def main():
     report.unlink(missing_ok=True)
     harness.unlink(missing_ok=True)
     work = Path(result.get('logs', ''))
+    if a.scene == 'hd2d':
+        metrics = result.get('metrics') or {}
+        shots = metrics.get('shots', [])
+        info = {'pictures': hd2d_sheet(work, shots) if work.is_dir() else {}, 'shots': shots}
+        ok = bool(info['pictures'])
+        info.update(scene=a.scene, boss=a.boss, seconds=round(time.time() - started), status='PASS' if ok else 'FAIL', exceptions=result.get('exceptions'), work=str(work))
+        print(json.dumps(info, indent=2, ensure_ascii=False))
+        if not ok:
+            raise SystemExit(1)
+        return
     frames = sorted(p for p in work.glob('[0-9][0-9][0-9][0-9].png')) if work.is_dir() else []
     if not frames:
         print(json.dumps({'scene': a.scene, 'status': 'FAIL', 'reason': 'no frames', 'result': result}, indent=2))

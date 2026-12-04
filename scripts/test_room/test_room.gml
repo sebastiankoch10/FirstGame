@@ -181,7 +181,8 @@ function troom_buttons() {
     add(out,"talents",x0,yy,bw,bh,"Talente verteilen (T)");yy+=bh+gap;
     add(out,"heal",x0,yy,bw,bh,"Voll heilen");yy+=bh+gap;
     add(out,"god",x0,yy,bw,bh,"Unverwundbar: "+(dev_cheats().god ? "an" : "aus"),dev_cheats().god);yy+=bh+gap;
-    add(out,"oneshot",x0,yy,bw,bh,"Jeder Treffer toetet: "+(dev_cheats().oneshot ? "an" : "aus"),dev_cheats().oneshot);yy+=bh+gap*3+18;
+    add(out,"oneshot",x0,yy,bw,bh,"Jeder Treffer toetet: "+(dev_cheats().oneshot ? "an" : "aus"),dev_cheats().oneshot);yy+=bh+gap;
+    add(out,"hd2d",x0,yy,bw,bh,"Darstellung: "+hd2d_label(),hd2d_on());yy+=bh+gap*3+18; // HD-2D probe (scripts/render_hd2d)
     add(out,"gear1",x0,yy,tw,bh,"Magisch");add(out,"gear2",x0+tw+gap,yy,tw,bh,"Selten");add(out,"gear3",x0+2*(tw+gap),yy,tw,bh,"Legendaer");yy+=bh+gap;
     add(out,"gear0",x0,yy,bw,bh,"Ausruestung ablegen");yy+=bh+gap*3+18;
     add(out,"min-5",x0,yy,tw,bh,"Minute -5");add(out,"min-1",x0+tw+gap,yy,tw,bh,"Minute -1");add(out,"min+1",x0+2*(tw+gap),yy,tw,bh,"Minute +1");yy+=bh+gap;
@@ -221,6 +222,7 @@ function troom_action(_id) {
         case "heal":if(instance_exists(ObjectPlayer))ObjectPlayer.hp=ObjectPlayer.max_hp;return;
         case "god":dev_cheats().god=!dev_cheats().god;return;
         case "oneshot":dev_cheats().oneshot=!dev_cheats().oneshot;return;
+        case "hd2d":if(!hd2d_set(!hd2d_on()))troom_note("HD-2D-Probe: Shader fehlen");return;
         case "gear1":troom_gear(1);return;case "gear2":troom_gear(2);return;case "gear3":troom_gear(3);return;case "gear0":troom_gear(-1);return;
         case "min-5":troom_minute(T.minute-5);return;case "min-1":troom_minute(T.minute-1);return;case "min+1":troom_minute(T.minute+1);return;case "min+5":troom_minute(T.minute+5);return;
         case "count":T.count=T.count==1 ? 5 : (T.count==5 ? 20 : 1);return;

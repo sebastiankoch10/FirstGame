@@ -42,6 +42,7 @@ Entwicklermenü „Testmodus“ im Hauptmenü (bis 25.11. „Boss testen“). Vi
 - **Testmenü (Taste P, am Controller View; das Spiel pausiert):**
   - Puppe aufstellen oder entfernen, Zähler zurücksetzen.
   - Figur: Stufe −1 / +1 / +10, +10 und +100 Talentpunkte (Testpunkte, beliebig oft), Talente zurücksetzen, Talentfenster öffnen, heilen, unverwundbar, jeder Treffer tötet, Ausrüstung magisch / selten / legendär (je Klick ein Teil) oder ablegen.
+  - Darstellung: Pixel / HD-2D-Probe (seit 04.12., Knopf `hd2d` unter „Jeder Treffer toetet“; [[Rendering & Pixelraster]]).
   - Spielminute −5 / −1 / +1 / +5: Stärke der gerufenen Monster (gleiche Faktoren wie der Run).
   - Fähigkeiten: alle aktiven und passiven des Angebots mit −, + und „9“, Rang 0 entfernt; je drei Plätze wie im Spiel (seit 04.12.; 02.–04.12. vier). Ein Knopf mit drei Buchstaben (z. B. „ABA“) schaltet die Wahlränge 3/6/9 durch (`troom_variant_cycle`).
   - Monster: Skelettkrieger, -späher, -wache, Waldfee, Waldschlange, Irrwisch (auch Elite), Elite-Krieger; Anzahl 1 / 5 / 20; alle entfernen.

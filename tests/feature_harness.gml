@@ -351,7 +351,7 @@ function ft_controller_tick() {
             if(global.ft_frame==33){pause_tab_set(PAUSE_TAB_SPELLS);global.mv3_spell_sel=0;}
             if(global.ft_frame==35)global.ft_shot="pause-spells-"+cls;
             if(global.ft_frame==37)pause_tab_set(PAUSE_TAB_OPTIONS);
-            if(global.ft_frame==39){global.ft_shot="pause-options-"+cls;ft_check(array_length(mv3_option_rows())==7,"options tab lists the seven settings");}
+            if(global.ft_frame==39){global.ft_shot="pause-options-"+cls;ft_check(array_length(mv3_option_rows())==8,"options tab lists the eight settings");} // eighth since 04.12.2026: Darstellung (HD-2D probe)
             if(global.ft_frame==41){global.ft_press_key=vk_escape;global.talent_edit_override=false;}
             if(global.ft_frame==45){ft_check(!global.talent_menu_active && !global.game_paused,"Escape closes the menu and resumes");global.ft_press_key=vk_tab;}
             if(global.ft_frame==47)ft_check(world_map_active() && global.game_paused && !global.normal_pause_active,"Tab opens the world map and pauses the run (no pause menu)");

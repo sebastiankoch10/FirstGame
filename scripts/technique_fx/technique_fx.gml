@@ -84,8 +84,10 @@ function tech_frame(_spr,_row,_col) {return (sprite_get_number(_spr)>8 ? clamp(_
 /// and n after it; enemy ones with the boss attacks in the readability layer, Kampf & Begegnungen 8).
 function tech_fx_draw(_layer,_side=0) {
     var n=array_length(global.tech_fx);if(n==0)return;
+    var hd=_side==0 && hd2d_on(); // HD-2D probe: its own forms are drawn at full resolution (hd2d_tech_fx_draw)
     for(var i=0;i<n;i++) {
         var f=global.tech_fx[i];if(f.side!=_side || f.age<0)continue;
+        if(hd && hd2d_tech_key(f.key))continue;
         var spr=tech_sprite(f.key,_layer);if(spr<0)continue;
         var col=f.from+floor(f.age/f.dur*8),s=TECH_SCALE*f.k;
         var on=style_ramp_begin(f.el,f.side,true);
@@ -197,13 +199,14 @@ function tech_band_ring(_key,_cx,_cy,_r,_el,_row,_t,_alpha,_side,_a0=0,_a1=360,_
 /// starts on the contact column, the damage frame). Nothing outside 0.._dur.
 function tech_crest_ring(_key,_cx,_cy,_r,_el,_row,_age,_dur,_alpha,_side,_from=0,_k=1) {
     if(_age<0 || _alpha<=0)return;
+    if(_side==0 && hd2d_tech_key(_key) && hd2d_defer(tech_crest_ring,[_key,_cx,_cy,_r,_el,_row,_age,_dur,_alpha,_side,_from,_k]))return; // HD-2D probe
     var col=_from+floor(_age/_dur*8);if(col>7)return;
     var w=tech_width(_key,_row)*_k,n=_r<8 ? 1 : clamp(round(2*pi*_r/(w*.8)),3,12),P=[]; // pieces about 0.8 of their width apart
     for(var i=0;i<n;i++){var a=i*360/n+90+180/n;array_push(P,[_cy+lengthdir_y(_r,a),_cx+lengthdir_x(_r,a)]);}
     array_sort(P,function(_p,_q){return _p[0]-_q[0];});
     var on=style_ramp_begin(_el,_side,true),far=make_color_rgb(170,170,170),s=TECH_SCALE*_k;
     for(var i=0;i<n;i++){var p=P[i],c=(n>1 && p[0]<_cy-2) ? far : c_white;
-        for(var l=0;l<3;l++){var spr=tech_sprite(_key,["f","k","n"][l]);if(spr>=0)draw_sprite_ext(spr,tech_frame(spr,_row,col),round(p[1]),round(p[0]),s,s,0,c,_alpha);}}
+        for(var l=0;l<3;l++){var spr=tech_sprite(_key,["f","k","n"][l]);if(spr>=0)draw_sprite_ext(spr,tech_frame(spr,_row,col),hd2d_px(p[1]),hd2d_px(p[0]),s,s,0,c,_alpha);}}
     style_ramp_end(on);
 }
 /// The same crests as one-shot forms (tech_fx) for a moment that no lasting effect draws (a reaction): at most eight

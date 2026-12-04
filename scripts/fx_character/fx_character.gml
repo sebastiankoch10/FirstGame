@@ -55,6 +55,8 @@ function fx_char_end(_on) {if(_on)shader_reset();}
 function fx_soft_shadow(_x,_y,_w,_h,_strength) {
     var spr=fx_soft_sprite();
     if(vfx_quality()==0 || !sprite_exists(spr)){master_shadow_draw(_x,_y,_w,_h,_strength);return false;}
+    // HD-2D probe: filtered and off the grid (softer edge; still drawn into the world picture, scripts/render_hd2d)
+    if(hd2d_on()){gpu_set_texfilter(true);draw_sprite_ext(spr,0,_x,_y,_w*2.4/64,_h*2.4/64,0,make_color_rgb(5,10,20),min(1,_strength*1.3));gpu_set_texfilter(false);return true;}
     draw_sprite_ext(spr,0,round(_x),round(_y),_w*2.4/64,_h*2.4/64,0,make_color_rgb(5,10,20),min(1,_strength*1.3)); // centre about as dark as the old four ellipses
     return true;
 }

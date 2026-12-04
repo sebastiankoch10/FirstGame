@@ -1,7 +1,7 @@
 /// Scene recorder harness (prefix sc, tag SCENE), driven by tests/tools/record_scene.py.
 /// The recorder prepends the macros SC_SCENE, SC_CLASS, SC_LEVEL_INDEX, SC_SPELL, SC_SPELL_LEVEL, SC_BOSS, SC_MINUTE,
 /// SC_ABILITY (forced boss ability, -1 = rotation), SC_START, SC_FRAMES and SC_EVERY, and replaces delta_time with a fixed 60 Hz step, so every saved frame is one game frame.
-/// Scenes: walk, combat, spell, boss, horde. This is a capture tool, not a test: it only reports how many frames it saved.
+/// Scenes: walk, combat, spell, boss, horde, hd2d (and the sheets below). This is a capture tool, not a test: it only reports how many frames it saved.
 
 // Scripted input: global.sc_move is a screen direction in degrees (-1 = stand), global.sc_press one key for one frame.
 function gp_key_down(_key) {
@@ -36,6 +36,7 @@ function sc_menu_tick() {
     global.sc_stage=1;menu_mode="main";
     if(SC_SCENE=="boss"){boss_test_start(SC_BOSS,15,SC_CLASS,1337,SC_ABILITY,false,1,9);return;} // unlock stage 9 fixed: every ability can be filmed at the calibrated minute-15 scaling
     if(SC_SCENE=="techfoe"){boss_test_start(SC_BOSS,SC_MINUTE,SC_CLASS,1337,-1,false,1,9);return;} // K46: the main boss --boss (behemoth, twins) at --minute
+    if(SC_SCENE=="hd2d" && SC_BOSS=="behemoth"){boss_test_start("behemoth",10,SC_CLASS,1337,-1,false,1,9);return;} // HD-2D probe: the Behemoth fight
     if(SC_SCENE=="dragonsheet" || SC_SCENE=="dragonfilm" || SC_SCENE=="dragonult" || SC_SCENE=="techboss"){boss_test_start("storm_warden",30,SC_CLASS,1337,-1,false,1,9);return;} // the dragon at its own minute (end boss, minute 30)
     menu_activate(0);menu_activate(sc_class_index());menu_activate(SC_LEVEL_INDEX);
 }
@@ -116,6 +117,7 @@ function sc_controller_tick() {
     global.sc_frame++;var f=global.sc_frame,pl=ObjectPlayer;global.sc_press=-1;
     pl.hp=max(pl.hp,pl.max_hp*.9);
     if(SC_SCENE=="techmini"){sc_mini_tick(f);return;}
+    if(SC_SCENE=="hd2d"){sc_hd_tick(f);return;}
     if(SC_SCENE=="dragonsheet" || SC_SCENE=="dragonfilm" || SC_SCENE=="dragonult" || SC_SCENE=="techboss" || SC_SCENE=="techfoe"){if(variable_global_exists("boss_test") && is_struct(global.boss_test))global.boss_test.invulnerable=true;if(SC_SCENE=="dragonfilm")sc_film_tick(f);else if(SC_SCENE=="dragonult")sc_ult_tick(f);else sc_dragon_tick(f);return;}
     // --boss-hp: start the boss in a later phase (phase follows HP), once
     if(SC_BOSS_HP<1 && instance_exists(global.active_boss) && !variable_global_exists("sc_hp_set")){global.sc_hp_set=true;global.active_boss.hp=global.active_boss.max_hp*SC_BOSS_HP;}
@@ -415,4 +417,78 @@ function sc_hz_list() {
     var out=[];if(!variable_global_exists("bv2_hazards"))return out;
     for(var i=0;i<array_length(global.bv2_hazards);i++){var h=global.bv2_hazards[i],g=h.g;array_push(out,{kind:h.kind,shape:g.shape,x:round(g.x),y:round(g.y),r:round(g.radius),ang:variable_struct_exists(g,"angle") ? round(g.angle) : 0,age:h.age,warn:h.warning,act:h.active,look:string_pos("dragon_",h.kind)==1 ? hz_dragon_look(h) : ""});}
     return out;
+}
+
+// ---------------------------------------------------------------- hd2d (HD-2D probe, user order 04.12.2026)
+// The same moment as today's pixel picture and as the probe, both composed at 1920x1080 (the calm forest also at
+// 2560x1440). The world stands still while a pair is taken: in this copy delta_time and current_time read global.sc_dt and
+// global.sc_now (record_scene.py), and a pair runs on one microsecond a frame. Forest: calm, then Feuerball (Rang 6) and
+// Frostnova on six targets, Klingenwirbel and Kettenblitz on the same targets, then a horde of 220 with both (Rang 6). --boss behemoth: two
+// moments of the Behemoth fight (build of the boss test, minute 10). Abilities are cast by the scene, not by cooldown.
+function sc_hd_tick(_f) {
+    var pl=ObjectPlayer;
+    if(!variable_global_exists("sc_hd")){global.sc_hd={shots:[],fb:-1,cap:-1,horde:-1,chain:-1,done:false};global.sc_dt=16667;global.sc_now=current_time;}
+    var H=global.sc_hd;if(H.done)return;
+    global.sc_now+=global.sc_dt/1000;
+    dev_cheats().god=true;global.next_levelup_time=1000000000;
+    if(variable_global_exists("boss_test") && is_struct(global.boss_test))global.boss_test.invulnerable=true;
+    var boss=SC_BOSS=="behemoth",o=_f-21;
+    if(!boss) {
+        if(instance_exists(ObjectSpawner))ObjectSpawner.population_timer=999;
+        for(var i=0;i<array_length(global.active_spells);i++)global.active_spells[i].cooldown_timer=999; // the scene casts
+    }
+    if(_f==20 && !boss) {
+        sc_setup();
+        var ids=[SPELL.FIREBALL,SPELL.FROST_NOVA,SPELL.LIGHTNING,AB3_WHIRL];global.active_spells=[];
+        for(var i=0;i<4;i++){var d=GetSpellData(ids[i]);array_push(global.active_spells,{id:ids[i],name:d.name,type:"active",level:6,cooldown:d.cooldown,cooldown_timer:999});}
+        apply_passives(pl);
+    }
+    if(o<0)return;
+    if(boss) {
+        sc_hd_pair(o,300,"behemoth_a",false);sc_hd_pair(o,560,"behemoth_b",false);
+        if(o==580)sc_hd_end();
+        return;
+    }
+    sc_hd_pair(o,30,"wald_ruhig",true);
+    if(o==50)for(var i=0;i<6;i++)sc_dummy(pl.x+lengthdir_x(170+(i mod 2)*50,i*60+15),pl.y+lengthdir_y(130+(i mod 2)*40,i*60+15),false);
+    if(o==80){var t=noone;for(var i=0;i<array_length(global.sc_dummies);i++)if(instance_exists(global.sc_dummies[i])){t=global.sc_dummies[i];break;}
+        cast_spell({id:SPELL.FIREBALL,level:6,cooldown:0,cooldown_timer:0},t);H.fb=o;}
+    // Frostnova as soon as the fireball strikes (its Einschlag is a running own technique), the pair a moment later
+    if(H.fb>=0 && H.cap<0 && o>H.fb) {
+        var hit=false;for(var i=0;i<array_length(global.tech_fx);i++){var e=global.tech_fx[i];if(e.side==0 && e.key=="einschlag" && e.age>=0)hit=true;}
+        if(hit || o>=H.fb+120){cast_spell({id:SPELL.FROST_NOVA,level:6,cooldown:0,cooldown_timer:0},noone);H.cap=o+9;}
+    }
+    if(H.cap>=0)sc_hd_pair(o,H.cap,"kampf",false);
+    // Klingenwirbel and Kettenblitz on the six targets (both clearly visible), then the horde with both
+    if(H.cap>=0 && o>=H.cap+20 && o<=H.cap+50 && (o-H.cap) mod 10==0)cast_spell({id:AB3_WHIRL,level:6,cooldown:0,cooldown_timer:0},noone); // the blades last one cooldown
+    if(H.cap>=0 && o==H.cap+46){var t=noone;for(var i=0;i<array_length(global.sc_dummies);i++)if(instance_exists(global.sc_dummies[i])){t=global.sc_dummies[i];break;}
+        cast_spell({id:SPELL.LIGHTNING,level:6,cooldown:0,cooldown_timer:0},t);}
+    if(H.cap>=0)sc_hd_pair(o,H.cap+50,"klingen_kette",false);
+    if(H.cap>=0 && o==H.cap+70) {
+        for(var i=0;i<array_length(global.sc_dummies);i++)if(instance_exists(global.sc_dummies[i]))instance_destroy(global.sc_dummies[i]);
+        global.sc_dummies=[];
+        for(var k=0;k<220;k++){var a=k*137.5,d=150+(k mod 9)*45;sc_dummy(pl.x+lengthdir_x(d,a),pl.y+lengthdir_y(d*.8,a),true);}
+        H.horde=o;
+    }
+    if(H.horde>=0 && H.chain<0 && (o-H.horde) mod 10==0)cast_spell({id:AB3_WHIRL,level:6,cooldown:0,cooldown_timer:0},noone);
+    if(H.horde>=0 && o==H.horde+100){var t=instance_nearest(pl.x,pl.y,ObjectMonster);cast_spell({id:SPELL.LIGHTNING,level:6,cooldown:0,cooldown_timer:0},t);H.chain=o+4;}
+    if(H.chain>=0)sc_hd_pair(o,H.chain,"horde",false);
+    if(H.chain>=0 && o==H.chain+8)sc_hd_end();
+}
+/// One pair: frame _at the pixel picture (world frozen from here), _at+1 the probe; _big adds 2560x1440 (probe, pixel).
+function sc_hd_pair(_o,_at,_name,_big) {
+    var S=hd2d(),k=_o-_at,last=_big ? 4 : 2;if(k<0 || k>last)return false;
+    if(k==0){global.sc_dt=1;hd2d_set(false);S.force_w=1920;S.force_h=1080;S.cap_pixel="sccapture-hd2d_"+_name+"_pixel.png";
+        var cam=view_camera[0],pl=ObjectPlayer;
+        array_push(global.sc_hd.shots,{name:_name,x:(pl.x-camera_get_view_x(cam))/VIEW_W,y:(pl.y-24-camera_get_view_y(cam))/VIEW_H,enemies:instance_number(ObjectMonster),boss:instance_exists(global.active_boss)});}
+    if(k==1){if(!hd2d_set(true))show_debug_message("SCENE hd2d probe not ready");S.cap="sccapture-hd2d_"+_name+"_hd.png";}
+    if(_big && k==2){S.force_w=2560;S.force_h=1440;S.cap="sccapture-hd2d_"+_name+"_hd1440.png";}
+    if(_big && k==3){hd2d_set(false);S.cap_pixel="sccapture-hd2d_"+_name+"_pixel1440.png";}
+    if(k==last){hd2d_set(false);S.force_w=0;S.force_h=0;global.sc_dt=16667;}
+    return true;
+}
+function sc_hd_end() {
+    var H=global.sc_hd;H.done=true;
+    show_debug_message("SCENE_RESULT "+json_stringify({passed:array_length(H.shots)>0,checks:1,failures:[],metrics:{frames:array_length(H.shots),scene:SC_SCENE,shots:H.shots}}));
+    game_end();
 }

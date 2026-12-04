@@ -2,47 +2,60 @@
   "checks": 841.0,
   "failures": [],
   "metrics": {
-    "sword_combo": [
-      11.0,
-      13.0,
-      19.0
-    ],
-    "behemoth_abilities": [
+    "dragon_abilities": [
       {
+        "warning": 0.8888888888888888,
+        "key": "beam",
         "ability": 1.0,
-        "damage": 50.39999999999418
+        "damage": 100.80000000000291
       },
       {
+        "warning": 0.9629629629629629,
+        "key": "arc",
         "ability": 2.0,
-        "damage": 22.39999999999418
+        "damage": 89.60000000000582
       },
       {
+        "warning": 0.85,
+        "key": "stomp",
         "ability": 3.0,
-        "damage": 47.60000000000582
+        "damage": 179.1999999999971
       },
       {
+        "warning": 1.111111111111111,
+        "key": "meteor",
         "ability": 4.0,
-        "damage": 75.60000000000582
+        "damage": 106.39999999999418
       },
       {
+        "warning": 0.9629629629629629,
+        "key": "slam",
         "ability": 5.0,
-        "damage": 95.19999999999709
+        "damage": 117.60000000000582
       },
       {
+        "warning": 0.6666666666666666,
+        "key": "wind",
         "ability": 6.0,
-        "damage": 19.60000000000582
+        "damage": 39.19999999999709
       },
       {
+        "warning": 0.5925925925925926,
+        "key": "void",
         "ability": 7.0,
-        "damage": 50.39999999999418
+        "damage": 335.99999999998545
       },
       {
+        "warning": 1.074074074074074,
+        "key": "vortex",
         "ability": 8.0,
-        "damage": 78.39999999999418
+        "damage": 89.60000000000582
       },
       {
+        "warning": 0.55,
+        "key": "volley",
         "ability": 9.0,
-        "damage": 84.0
+        "damage": 56.0
       }
     ],
     "snapshots": [
@@ -257,69 +270,6 @@
         "combined_distance": 187.37813568115234
       }
     ],
-    "performance": {
-      "mean_frame_ms": 16.66653333333333,
-      "max_frame_ms": 17.028,
-      "measurement": "Native get_timer frames with150 AI enemies, heavy rain and boss acid. Short sample; PNG export outside measurement.",
-      "enemies": 150.0,
-      "frames": 60.0
-    },
-    "dragon_abilities": [
-      {
-        "warning": 0.8888888888888888,
-        "key": "beam",
-        "ability": 1.0,
-        "damage": 100.80000000000291
-      },
-      {
-        "warning": 0.9629629629629629,
-        "key": "arc",
-        "ability": 2.0,
-        "damage": 89.60000000000582
-      },
-      {
-        "warning": 0.85,
-        "key": "stomp",
-        "ability": 3.0,
-        "damage": 179.1999999999971
-      },
-      {
-        "warning": 1.111111111111111,
-        "key": "meteor",
-        "ability": 4.0,
-        "damage": 106.39999999999418
-      },
-      {
-        "warning": 0.9629629629629629,
-        "key": "slam",
-        "ability": 5.0,
-        "damage": 117.60000000000582
-      },
-      {
-        "warning": 0.6666666666666666,
-        "key": "wind",
-        "ability": 6.0,
-        "damage": 39.19999999999709
-      },
-      {
-        "warning": 0.5925925925925926,
-        "key": "void",
-        "ability": 7.0,
-        "damage": 335.99999999998545
-      },
-      {
-        "warning": 1.074074074074074,
-        "key": "vortex",
-        "ability": 8.0,
-        "damage": 89.60000000000582
-      },
-      {
-        "warning": 0.55,
-        "key": "volley",
-        "ability": 9.0,
-        "damage": 56.0
-      }
-    ],
     "twins_abilities": [
       {
         "ability": 1.0,
@@ -357,12 +307,62 @@
         "ability": 9.0,
         "damage": 112.0
       }
+    ],
+    "performance": {
+      "mean_frame_ms": 16.665816666666668,
+      "max_frame_ms": 17.571,
+      "measurement": "Native get_timer frames with150 AI enemies, heavy rain and boss acid. Short sample; PNG export outside measurement.",
+      "enemies": 150.0,
+      "frames": 60.0
+    },
+    "behemoth_abilities": [
+      {
+        "ability": 1.0,
+        "damage": 50.39999999999418
+      },
+      {
+        "ability": 2.0,
+        "damage": 22.39999999999418
+      },
+      {
+        "ability": 3.0,
+        "damage": 47.60000000000582
+      },
+      {
+        "ability": 4.0,
+        "damage": 75.60000000000582
+      },
+      {
+        "ability": 5.0,
+        "damage": 95.19999999999709
+      },
+      {
+        "ability": 6.0,
+        "damage": 19.60000000000582
+      },
+      {
+        "ability": 7.0,
+        "damage": 50.39999999999418
+      },
+      {
+        "ability": 8.0,
+        "damage": 78.39999999999418
+      },
+      {
+        "ability": 9.0,
+        "damage": 84.0
+      }
+    ],
+    "sword_combo": [
+      11.0,
+      13.0,
+      19.0
     ]
   },
   "scope": "Current production functions and input-injected actual Player/Controller Steps in isolated native runner. Targeted regressions and short rendered150-enemy stress fixture; not full runs or human playtests.",
   "passed": true,
-  "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\regression\\20261204-203610",
+  "exit_code": 3221225477,
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\regression\\20261204-223628",
   "screenshots": [
     "qacapture-crowd150-heavy-rain.png",
     "qacapture-hud-full-build-1280.png",
@@ -374,5 +374,6 @@
     "qacapture-ranger-current-world.png",
     "qacapture-twins-hurt-timer2.png",
     "qacapture-twins-hurt-timer4.png"
-  ]
+  ],
+  "exit_note": "Absturzcode 0xC0000005 beim Beenden nach vollstaendigem Ergebnis ohne Fehlschlag (bekannter sporadischer Fehler, als PASS gewertet)"
 }

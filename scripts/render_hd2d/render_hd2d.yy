@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"render_hd2d",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"render_hd2d",
+  "parent":{
+    "name":"Kern_und_Spieler",
+    "path":"folders/Skripte/Kern_und_Spieler.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -187,13 +187,14 @@ function chain_bolt_points(_e,_tick,_amp) {
     var nx=lengthdir_x(1,dir+90),ny=lengthdir_y(1,dir+90),pts=[];
     for(var p=0;p<=n;p++) {
         var t=p/n,off=(p==0 || p==n) ? 0 : vfx_hash(_e.seed+p,_tick)*_amp*(1-abs(t-.5)*1.2);
-        array_push(pts,[round(lerp(_e.ax,_e.bx,t)+nx*off),round(lerp(_e.ay,_e.by,t)+ny*off)]);
+        array_push(pts,[hd2d_px(lerp(_e.ax,_e.bx,t)+nx*off),hd2d_px(lerp(_e.ay,_e.by,t)+ny*off)]);
     }
     return pts;
 }
-function chain_polyline(_pts,_w) {for(var p=1;p<array_length(_pts);p++)draw_line_width(_pts[p-1][0],_pts[p-1][1],_pts[p][0],_pts[p][1],_w);}
+function chain_polyline(_pts,_w) {_w*=hd2d_line_k();for(var p=1;p<array_length(_pts);p++)draw_line_width(_pts[p-1][0],_pts[p-1][1],_pts[p][0],_pts[p][1],_w);}
 function chain_visual_draw() {
     if(!variable_global_exists("chain_segments"))return;
+    if(array_length(global.chain_segments)>0 && hd2d_defer(chain_visual_draw,[]))return; // HD-2D probe: at full resolution
     // colours from the lightning ramp of the central table (style_colors: core, light, body, shadow; K46 8.2)
     var tick=floor(current_time/45),R=style_ramp(3,style_side()),glow2=merge_color(R[2],R[3],.5);gpu_set_blendmode(bm_add);
     for(var i=0;i<array_length(global.chain_segments);i++) {

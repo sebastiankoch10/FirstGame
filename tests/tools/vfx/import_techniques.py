@@ -71,6 +71,10 @@ USED = {
     "schlag_hirsch": ("techniken/schlagbogen_klein", "schlagbogen_klein_hirschgeist"),  # the stag's antler arc
     "aura_aufrecht": ("techniken/aura_koerper", "aura_koerper_aufrecht"),  # body aura of the elites (upright bodies)
     "aura_niedrig": ("techniken/aura_koerper", "aura_koerper_niedrig"),    # ... and of low bodies (the snake)
+    # HD-2D probe only (user order 04.12.2026, scripts/render_hd2d): the blade orbit of Codex, drawn at full resolution
+    # while the probe is on; the pixel game keeps its own blades (the sheet's two or four blades against the three of the
+    # ability is still an open decision)
+    "klingenwirbel": ("techniken/klingenwirbel", "klingenwirbel"),
 }
 
 

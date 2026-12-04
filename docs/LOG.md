@@ -4,6 +4,11 @@ updated: 2026-12-04
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-04 · Claude · HD-2D-Probe (nur Versuch, Entscheidung offen)
+- Neu: `scripts/render_hd2d`, Shader `sh_hd_ramp|dof|fog|read`, Sprites `spr_tech_klingenwirbel_f|k|n` (`import_techniques.py`); Haken in `render_pipeline`, `render_fx`, `ObjectController` Draw End, `style_colors` (`style_ramp_set`), `technique_fx`, `gameplay_polish`, `abilities_v3`, `fx_character`; Schalter in `menu_v3` (Optionen) und `test_room` (Testmenü).
+- Messung und Bilder: `tests/perf_harness.gml` (`FG_PERF_HD2D=1`), Szene `hd2d` in `tests/scene_harness.gml` und `tests/tools/record_scene.py` (Welt steht für ein Bildpaar still).
+- Doku: [[Rendering & Pixelraster]], [[Tests & QA]], [[UI, HUD & Menüs]], [[Boss-Testmodus]], [[Licht, Wetter & Effekte]], [[Roadmap & Vertical Slice]] Zeile 14, [[Bugs & Ideen]].
+
 ### 2026-12-04 · Claude · Spieltest abends: 3 + 3 Plätze, zähere Horde, Begleiter, feinere Effekte, Elementfenster
 - Spiel: `spell` (3 + 3), `survivor_balance`/`gameplay`/`forest_enemies`/`boss_combat` (Tempo, Nachschub, Abstand, ×5 Leben, +6 % je Stufe), `spell_variants`/`abilities_v3`/`arcanist_fox` (`companion_spot`, Totem fest, Klingen, Wirbelsturm), `technique_fx`/`atmosphere`/`spell_vfx`/`spell_v2`/`fx_particles` u. a. (eine Pixelgröße, `light_own`, keine Ringe).
 - UI: `menu_v3` (Elementfenster, halbe Beschreibung, Anzeige, Upgrade-Pfeil), `spell_ui_v2` (Fusion, Wahlränge), `hud`, `elements`, `reactions` (`rx_owned`), `equipment_ui`, `render_pipeline`; Hirschgeist 2/3 (`import_techniques.py`).

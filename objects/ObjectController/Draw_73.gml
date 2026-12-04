@@ -14,6 +14,7 @@ fx_post_world();
 
 // Readability layer: never blurred, tinted or distorted (Leitbild G5, G15). Damage numbers, hints and markers, then
 // every enemy warning and danger, the next impact on top.
+hd2d_read_begin(); // HD-2D probe: the readability layer goes into a surface of its own (scripts/render_hd2d)
 feedback_draw();pickup_hint_draw();miniboss_marker_draw();
 style_side_set(1); // from here every enemy warning and attack takes the enemy colours (style_colors), back to own below
 bv2_hazards_draw(1); // boss warnings (queued)
@@ -27,3 +28,4 @@ tech_fx_draw("f",1);tech_fx_draw("k",1);tech_fx_draw("n",1); // enemy techniques
 dult_arena_draw(); // the cauldron of the dragon's written fight (scripts/dragon_ultimate)
 style_side_set(0);
 fxp_draw(FXP_TOP); // sparks and embers inside opaque danger surfaces (beams): over the surface
+hd2d_read_end();

@@ -52,6 +52,9 @@ function render_present() {
     // (window_set_size, fullscreen toggle): the world was then drawn 4:3-stretched into 1280x720 until the next room
     // (found 27.11. in scene recordings). Restore the world grid; the new size applies from the next frame.
     if(surface_get_width(application_surface)!=VIEW_W || surface_get_height(application_surface)!=VIEW_H)surface_resize(application_surface,VIEW_W,VIEW_H);
+    if(hd2d_present())return; // HD-2D probe (scripts/render_hd2d): composes at full resolution itself
+    // comparison picture of the probe: the pixel picture at a forced output size (scene "hd2d", record_scene)
+    if(variable_global_exists("hd2d_state") && is_struct(global.hd2d_state) && global.hd2d_state.cap_pixel!=""){hd2d_pixel_capture(max(VIEW_W,global.hd2d_state.force_w),max(VIEW_H,global.hd2d_state.force_h),global.hd2d_state.cap_pixel);global.hd2d_state.cap_pixel="";}
     var sw=surface_get_width(application_surface),sh=surface_get_height(application_surface);
     var ww=max(1,window_get_width()),wh=max(1,window_get_height());
     var s=min(ww/sw,wh/sh),dw=round(sw*s),dh=round(sh*s),dx=(ww-dw) div 2,dy=(wh-dh) div 2,whole=abs(s-round(s))<.001;

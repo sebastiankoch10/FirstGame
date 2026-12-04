@@ -92,6 +92,8 @@ function ab3_on_combo(_pl) {
 function ab3_whirl_draw(_pl,_A) {
     if(_A.whirl_t<=0 || spell_level(AB3_WHIRL)<=0)return;
     var r=ab3_whirl_radius(_A),pal=hzd_palette("wind");
+    // HD-2D probe: the blade orbit of Codex at full resolution while the blades circle (thrown blades stay as they are)
+    if(_A.throw_t<=0 && hd2d_on() && tech_sprite("klingenwirbel","n")>=0 && hd2d_defer(hd2d_whirl_draw,[_pl.x,_pl.y,r,_A.whirl_ang,spell_level(AB3_WHIRL)]))return;
     for(var k=0;k<3;k++) {
         var a=_A.whirl_ang+k*120,bx=_pl.x+lengthdir_x(r,a),by=_pl.y-10+lengthdir_y(r*.75,a),hy=by-8-4*sin(degtorad(a));
         // finer since 04.12.2026 (user: "zu fett"): blades two thirds as long, a trail of one pixel, a smaller shadow

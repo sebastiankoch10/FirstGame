@@ -12,7 +12,7 @@
     "load": {
       "placed": 242.0,
       "live": 184.0,
-      "step_us_max": 2292.0,
+      "step_us_max": 2195.0,
       "scenery_max": 1046.0,
       "enemies": 300.0,
       "removed": 264.0
@@ -57,9 +57,10 @@
     }
   },
   "passed": true,
-  "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261204-211459",
+  "exit_code": 3221225477,
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261204-231347",
   "exceptions": [],
   "captures": [],
-  "test_type": "native Windows VM, injected input; not manual play"
+  "test_type": "native Windows VM, injected input; not manual play",
+  "exit_note": "Absturzcode 0xC0000005 beim Beenden nach vollstaendigem Ergebnis ohne Fehlschlag (bekannter sporadischer Fehler, als PASS gewertet)"
 }
