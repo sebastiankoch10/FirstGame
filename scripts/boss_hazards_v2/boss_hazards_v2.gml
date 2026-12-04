@@ -55,6 +55,7 @@ function bv2_hazards_step(_dt) {
         h.age=max(0,h.owner.v2_clock-h.birth_clock);h.g.elapsed=h.age;
         if(variable_struct_exists(h,"anchor_inst"))bv2_anchor_update(h); // origin follows the body part (also while announced)
         if(h.gap_width>0){h.g.gap_width=h.gap_width;h.g.gap_angle=h.gap_angle+h.rotate_speed*max(0,h.age-h.warning);}
+        hz_tech_pre(h); // falling bodies of the technique book before their impact (scripts/hazard_looks)
         if(h.age>=h.warning && h.age<h.warning+h.active) {
             var p=clamp((h.age-h.warning)/max(.001,h.active),0,1);
             if(h.expand_from>=0 && h.expand_to>=0){var width=variable_struct_exists(h,"ring_width") ? h.ring_width : 40,prev=h.g.radius;h.g.radius=lerp(h.expand_from,h.expand_to,p);h.g.inner=max(0,h.g.radius-width);h.sweep_prev=prev;}
@@ -67,11 +68,11 @@ function bv2_hazards_step(_dt) {
                 // impact light on the damage event: lightning lifts the whole scene briefly, big areas flash, small ones pulse;
                 // attacks with their own ignition (sound, light) handle it in hz_look_activate
                 if(!hz_look_activate(h)) {
-                    if(el==3)light_flash(h.g.x,h.g.y,min(420,h.g.radius*2+80),make_color_rgb(190,215,255),1.6,.3,.45);
+                    if(el==3)light_flash(h.g.x,h.g.y,min(420,h.g.radius*2+80),style_ramp(3,1)[1],1.6,.3,.45);
                     else if(big)light_flash(h.g.x,h.g.y,min(420,h.g.radius*1.6),bv2_element_color(h.kind),1.2,.32,.12);
                     else light_pulse(h.g.x,h.g.y,min(360,h.g.radius*2),bv2_element_color(h.kind),.9,.22);
                 }
-                bc_hazard_activated(h);
+                bc_hazard_activated(h);hz_tech_activate(h); // impact of the technique book (scripts/hazard_looks)
             }
             if(instance_exists(ObjectPlayer) && (!h.hit_once || !h.hit) && h.age>=h.next_hit && bv2_hazard_hit(h,ObjectPlayer)) {
                 if(player_receive_damage(ObjectPlayer,h.damage,h.height)){h.hit=true;h.next_hit=h.age+h.interval;bv2_player_status(ObjectPlayer,h);}

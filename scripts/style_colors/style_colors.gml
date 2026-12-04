@@ -64,9 +64,12 @@ function style_board_element(_row) {return _row<=0 ? 0 : (_row==1 ? 1 : (_row==2
 /// _tech (K46 Block 2): the gray technique sheets of Codex (24..255 in eight steps) take a four-step map with a dark
 /// foot, so their dark gray stays dark: 24/48 dark shadow, 80 shadow to body, 112/152 body to light, 188 light, 224/255
 /// light to core.
+/// _el >= 100: the Haki ramp of element _el-100 (Visuelles Leitbild 8.9: black body, white core, the element only in the
+/// thin light tone), used by the Haki ring of Codex on rank 9 (scripts/technique_fx).
 function style_ramp_begin(_el,_side=0,_tech=false) {
     if(!shader_is_compiled(sh_fx_ramp))return false;
-    var r=style_ramp(_el,_side);shader_set(sh_fx_ramp);
+    var r;if(_el>=100){var e=style_ramp(_el-100,_side);r=[c_white,e[1],merge_color(e[3],c_black,.78),c_black];}else r=style_ramp(_el,_side);
+    shader_set(sh_fx_ramp);
     static u=undefined;if(is_undefined(u))u=[shader_get_uniform(sh_fx_ramp,"u_core"),shader_get_uniform(sh_fx_ramp,"u_light"),shader_get_uniform(sh_fx_ramp,"u_body"),shader_get_uniform(sh_fx_ramp,"u_shadow"),shader_get_uniform(sh_fx_ramp,"u_cut")];
     for(var i=0;i<4;i++)shader_set_uniform_f(u[i],color_get_red(r[i])/255,color_get_green(r[i])/255,color_get_blue(r[i])/255);
     if(_tech)shader_set_uniform_f(u[4],.22,.5,.8,.3); else shader_set_uniform_f(u[4],0,0,0,0);

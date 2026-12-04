@@ -22,10 +22,14 @@ function tech_sprite(_key,_layer) {
 /// Width of the form in its damage column (column 3) in art pixels, measured on the sheets of 04.12.2026
 /// (import_techniques.py --report prints the sizes); used to fit a form into a hit area.
 function tech_width(_key,_row) {
-    static w={einschlag:[102,171,179],fall:[64,89,162],aura:[61,86,162],aura_bruch:[109],lichtsaeule:[55],wirbel:[111,153,162]};
+    static w={einschlag:[102,171,179],fall:[64,89,162],aura:[61,86,162],aura_bruch:[109],lichtsaeule:[55],wirbel:[111,153,162],
+        flug:[80,103,162],kette:[99,93,162],flaeche:[113,152,165],beschwoerung:[116,141,162],vergehen:[88,113,145],haki:[162],staubkranz:[151]};
     if(!variable_struct_exists(w,_key))return 100;
     var a=w[$ _key];return a[clamp(_row,0,array_length(a)-1)];
 }
+/// Height of the anchor of a sheet in its 256 cell (lieferung.json of Codex: shells and chains 0.75, the impact 0.6, the
+/// rest 0.5); a form laid over another one (the Haki ring) shifts by the difference so both share the cell.
+function tech_anchor(_key) {return (_key=="aura" || _key=="aura_bruch" || _key=="kette") ? .75 : (_key=="einschlag" ? .6 : .5);}
 /// Whole size factor (1-3) that makes the form about 55 % of the diameter of a hit area of _radius (Techniken & Farben
 /// 2.2: compact inside the hit area, user 04.12.2026 "kleiner, kompakter"); whole factors keep whole art pixels.
 function tech_fit(_key,_row,_radius) {return clamp(floor(_radius*1.1/tech_width(_key,_row)+.25),1,3);}
@@ -35,11 +39,14 @@ function tech_fx_lead(_dur) {return _dur*2/8;}
 /// for the eight columns; _from: first column (2 = start on the damage frame); _k: size factor (1 = as Codex drew it,
 /// other whole multiples keep whole art pixels); _turn: degrees in the screen plane; _side: 0 own, 1 enemy, -1 the
 /// side of the pass that spawns it (boss attacks spawn in the step, so they pass 1).
+/// Own forms of Stufe 9 bring the Haki ring of Codex with them (Techniken & Farben 2, Visuelles Leitbild 8.9: rank 9 is
+/// the Haki stage), in the Haki ramp of their element (black body, white core; style_ramp_begin with _el >= 100).
 function tech_fx_add(_key,_x,_y,_el,_row,_dur=.5,_from=2,_k=1,_alpha=1,_turn=0,_side=-1) {
     if(tech_sprite(_key,"k")<0 && tech_sprite(_key,"f")<0 && tech_sprite(_key,"n")<0)return undefined;
     if(array_length(global.tech_fx)>=64)array_delete(global.tech_fx,0,1);
     var f={key:_key,x:_x,y:_y,el:_el,side:_side<0 ? style_side() : (_side ? 1 : 0),row:_row,age:0,dur:max(.05,_dur),from:clamp(_from,0,7),k:_k,alpha:_alpha,turn:_turn};
     array_push(global.tech_fx,f);
+    if(_row>=2 && f.side==0 && _key!="haki" && _el<100)tech_fx_add("haki",_x,_y-(tech_anchor(_key)-.5)*256*TECH_SCALE*_k,100+_el,0,_dur,_from,max(1,round(_k*tech_width(_key,2)/tech_width("haki",0))),_alpha,0,0);
     return f;
 }
 function tech_fx_step(_dt) {
@@ -67,10 +74,33 @@ function tech_fx_draw(_layer,_side=0) {
 /// Called every frame while it holds: _back true draws the far half behind the figure (ObjectPlayer Draw), false the
 /// core and the near half in front of it (after the light). _x, _y: the feet of the figure.
 function tech_aura_draw(_key,_x,_y,_el,_row,_alpha,_back,_side=0,_k=1,_t=-1) {
-    var col=floor((_t<0 ? current_time/1000 : _t)*10) mod 8,s=TECH_SCALE*_k,on=style_ramp_begin(_el,_side,true);
-    var ls=_back ? ["f"] : ["k","n"];
-    for(var l=0;l<array_length(ls);l++){var spr=tech_sprite(_key,ls[l]);if(spr>=0)draw_sprite_ext(spr,tech_frame(spr,_row,col),round(_x),round(_y),s,s,0,c_white,_alpha);}
+    tech_loop_draw(_key,_x,_y,_el,_row,_t,_alpha,_side,_k,0,0,7,_back ? ["f"] : ["k","n"]);
+    if(_row>=2 && _side==0 && _el<100)tech_loop_draw("haki",_x,_y-(tech_anchor(_key)-.5)*256*TECH_SCALE*_k,100+_el,0,_t,_alpha*.8,0,_k,0,0,7,_back ? ["f"] : ["k","n"]);
+}
+/// Draws a running form at once (not through tech_fx): columns _c0.._c1 of its row as a loop at 10 images a second,
+/// back and forth when _c1-_c0 < 7 (a flying body pulses between its full columns instead of jumping back), turned by
+/// _turn degrees; _layers: which layers this call draws. A form turned to the left is mirrored vertically, so its upper
+/// edge stays up (light from above, Visuelles Leitbild 8.4).
+function tech_loop_draw(_key,_x,_y,_el,_row,_t,_alpha,_side,_k=1,_turn=0,_c0=0,_c1=7,_layers=["f","k","n"]) {
+    var n=_c1-_c0+1,i=floor((_t<0 ? current_time/1000 : _t)*10),col;
+    if(n>=8)col=_c0+(i mod n);else{var m=max(1,2*n-2),j=i mod m;col=_c0+(j<n ? j : m-j);}
+    var s=TECH_SCALE*_k,ys=(_turn>90 && _turn<270) ? -s : s,on=style_ramp_begin(_el,_side,true);
+    for(var l=0;l<array_length(_layers);l++){var spr=tech_sprite(_key,_layers[l]);if(spr>=0)draw_sprite_ext(spr,tech_frame(spr,_row,col),round(_x),round(_y),s,ys,_turn,c_white,_alpha);}
     style_ramp_end(on);
+}
+/// A projectile of the technique book (Flug, Techniken & Farben 2.1): the full columns 3-5 pulse while it flies, drawn
+/// along its flight direction _dir (the sheets point right). _row: Stufe; enemy shots use Stufe 1 (row 0).
+function tech_flug_draw(_x,_y,_el,_row,_dir,_t,_alpha=1,_side=1,_k=1) {
+    if(tech_sprite("flug","k")<0)return false;
+    var d=((_dir mod 360)+360) mod 360;
+    tech_loop_draw("flug",_x,_y,_el,_row,_t,_alpha,_side,_k,d,2,4);
+    return true;
+}
+/// Appearing (Beschwoerung) and vanishing (Vergehen) of companions, totems and clones (Techniken & Farben 2.11): the
+/// burst stands over the figure, its damage column (the flash) in the moment the figure appears or goes.
+function tech_summon(_x,_y,_el,_row,_vanish=false,_side=0) {
+    var key=_vanish ? "vergehen" : "beschwoerung";
+    return tech_fx_add(key,_x,_y-30,_el,_row,_vanish ? .5 : .6,_vanish ? 1 : 2,1,.85,0,_side);
 }
 /// Figures of the technique book (Codex formen, coloured, no ramp): spr_form_<name>_<state> with eight direction rows
 /// (down, down-left, left, up-left, up, up-right, right, down-right) of 1-6 columns, feet on the origin, drawn 1:1.

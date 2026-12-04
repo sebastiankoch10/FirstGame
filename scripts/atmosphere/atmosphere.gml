@@ -194,7 +194,7 @@ function boss_direction_draw() {
     draw_triangle(xx+lengthdir_x(8,a),yy+lengthdir_y(8,a),xx+lengthdir_x(6,a+135),yy+lengthdir_y(6,a+135),xx+lengthdir_x(6,a-135),yy+lengthdir_y(6,a-135),false);
     draw_set_alpha(1);draw_set_color(c_white);
     if(b.teleport_warning>0) {
-        draw_set_color(make_color_rgb(190,153,255));draw_circle(b.teleport_x,b.teleport_y,b.body_radius+20,true);
+        draw_set_color(style_ramp(4,1)[1]);draw_circle(b.teleport_x,b.teleport_y,b.body_radius+20,true); // enemy arcane (K46)
         draw_set_color(c_white);
     }
 }

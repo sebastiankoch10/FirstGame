@@ -1,6 +1,6 @@
 ---
 tags: [system, bosse]
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 # Bosse
 
@@ -35,6 +35,7 @@ updated: 2026-12-03
   - Größe: Hexen etwa 128 px (1:1), Behemoth etwa 330 px, in ganzen Pixeln verdoppelt (die Lieferung zeigt ihn nur etwa 170 px groß); Trefferflächen unverändert.
   - Entfernt: alte Körper `spr_bv2_<fire|ice|behemoth>_*`, gebackene `spr_bv2b_*`, Rig der Hexen und des Behemoth (`bv2_rig_*`, `rig_bones_scaled`), `build_boss_baked.py`. Effekte `spr_bv2_<twins|swamp>_fx_*`, Brut und Geschosse bleiben (`import_boss_v2_art.py` legt nur noch sie an).
 - **Drache seit 29.11. grün** (Nutzerentscheidung; seit 03.12. nicht mehr geschützt, darf überarbeitet oder ersetzt werden, K46): Modell aus Teilen unverändert, Farben nach Codex' grüner Variante (`tests/tools/bosses/recolor_dragon.py`; `build_dragon_parts.py` färbt beim Schreiben um, die Originale bleiben).
+- **Effekte der Bosse seit 04.12. (K46 Rest):** Geschosse aller Bosse fliegen als Flug des Technikbuchs (`boss_hazards_draw` in `scripts/boss_combat`, Element aus der Art), Schläge und bleibende Flächen nutzen Einschlag und Fläche von Codex ([[Telegraphs & Gefahrenflächen]], [[Techniken & Farben]] 5.5). Aufnahme je Boss: `record_scene.py techfoe --boss behemoth|twins --minute N`, Minibosse `techmini`.
 - `scripts/boss_hazards_v2` und `scripts/attack_telegraph`: gemeinsame Gefahren aller Bosse und Minibosse, eine Uhr `v2_clock` je Boss; `scripts/hazard_looks` (seit 27.11.): Ankündigung, aktive Darstellung und Zündung je Gefahrenart.
 - `scripts/boss_choreo`: Muster, Schwenkstrahlen mit 2.600 px, Aufholattacken und die Eskalationsregel `bc_complex`.
   - Seit 26.11. choreografierte Sequenzen ([[Boss-Design]] H2): Daten in `bc_sequences`, Entscheidung über `bc_seq_decide`. Der Boss spielt nach je 2 regulären Angriffen eine Sequenz, als faire Pause dient `bc_owner_busy` plus `seq_gap`, nach der Sequenz ruht er `seq_rest` (`bc_seq_recovery`). Sequenzen hat bisher nur der Drache (`bc_sequences`); angebunden für alle Bosse in `boss_encounter_next`. Die Testanzeige zeigt „Sequenz Name n/m“, das Review-Szenario-Feld `sequence` erzwingt eine Sequenz.

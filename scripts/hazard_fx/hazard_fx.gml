@@ -93,7 +93,7 @@ function hz_element_of(_kind) {
         if(string_pos("void",_kind)>0 || string_pos("arcane",_kind)>0 || string_pos("dual",_kind)>0)return 4;
         if(string_pos("lightning",_kind)>0 || string_pos("storm",_kind)>0)return 3;
         if(string_pos("swamp",_kind)>0 || string_pos("acid",_kind)>0 || string_pos("poison",_kind)>0)return (string_pos("roots",_kind)>0 || string_pos("stomp",_kind)>0 || string_pos("wave",_kind)>0 || string_pos("emerge",_kind)>0) ? 5 : 6;
-        if(string_pos("slam",_kind)>0 || string_pos("charge",_kind)>0)return 5; // a body that lands or rushes: earth and dust
+        if(string_pos("slam",_kind)>0 || string_pos("charge",_kind)>0 || string_pos("thorn",_kind)>0)return 5; // a body that lands or rushes, thorns out of the ground (K46: they fell back to fire): earth and dust
         return 1;
     }
     var r=colour_get_red(_kind),g=colour_get_green(_kind),b=colour_get_blue(_kind);

@@ -70,7 +70,7 @@ function fx_attacks_step(_dt) {
         var q=beams[i],len=fx_beam_visible_len(q.x,q.y,q.angle,q.len),fade=clamp((q.active-q.age)/.25,0,1);
         fxp_flame_line(q.x,q.y,q.angle,len,q.width*.8,fade,FXP_TOP);
         // ignition: shock ring at the mouth, short warm scene shift, a burst of sparks
-        if(q.age<_dt*1.5){fx_shock(q.x,q.y,90,3,.3);fx_scene_tint(make_color_rgb(255,150,70),.1,.4);fx_aberration(1.5,.16);fxp_impact(q.x,q.y,1,.6);}
+        if(q.age<_dt*1.5){fx_shock(q.x,q.y,90,3,.3);fx_scene_tint(style_ramp(1,1)[1],.1,.4);fx_aberration(1.5,.16);fxp_impact(q.x,q.y,1,.6);}
         // smoke lifting off the burnt path, lit by the fire (world light)
         if(vfx_random(1)<.5*fxp_rate()){var d=vfx_random(len),o=vfx_random_range(-.35,.35)*q.width;
             fxp_add(q.x+lengthdir_x(d,q.angle)+lengthdir_x(o,q.angle+90),q.y+lengthdir_y(d,q.angle)+lengthdir_y(o,q.angle+90),vfx_random_range(-10,10),-vfx_random_range(20,45),vfx_random_range(.7,1.2),8,vfx_choose(3,4,5),FXP_PUFF,FXP_LIT,-6,.8,0,.85);}
@@ -97,7 +97,8 @@ function fx_attacks_draw() {
         // bright core inside the beam: the glow pass (bloom) turns it into the halo of the fire
         draw_set_alpha(.9*fade);draw_set_color(pal[1]);draw_line_width(round(q.x),round(q.y),round(ex),round(ey),max(2,round(q.width*.42*fl)));
         draw_set_alpha(fade);draw_set_color(pal[2]);draw_line_width(round(q.x),round(q.y),round(ex),round(ey),max(1,round(q.width*.18*fl)));
-        draw_set_color(c_white);draw_line_width(round(q.x),round(q.y),round(q.x+ux*len*.45),round(q.y+uy*len*.45),max(1,round(q.width*.07)));
+        // the white core starts a little in front of the mouth: at the mouth the bloom spread it over the head (K46)
+        draw_set_color(c_white);draw_line_width(round(q.x+ux*28),round(q.y+uy*28),round(q.x+ux*len*.45),round(q.y+uy*len*.45),max(1,round(q.width*.07)));
         fx_heat_line(q.x,q.y,ex,ey,q.width*1.5,.9*fade);
     }
     draw_set_alpha(1);draw_set_color(c_white);
@@ -107,9 +108,11 @@ function fx_attacks_lights(_rect) {
     var beams=fx_fire_beams();
     for(var i=0;i<array_length(beams);i++) {
         var q=beams[i],len=fx_beam_visible_len(q.x,q.y,q.angle,q.len),fade=clamp((q.active-q.age)/.25,0,1),n=clamp(ceil(len/110),2,7);
-        // the mouth already has its own light (atmosphere_draw); the pool continues along the beam
-        for(var k=1;k<=n;k++){var d=len*k/n;atmosphere_source(q.x+lengthdir_x(d,q.angle),q.y+lengthdir_y(d,q.angle),140+q.width,make_color_rgb(255,128+k*6,44),(.6-.03*k)*fade*(.9+.1*sin(current_time/45+k)),_rect);}
+        // the mouth already has its own light (atmosphere_draw); the pool continues along the beam, starting clear of the
+        // head (K46: the first pool 130 px from the mouth lit the whole dragon in the late beam), enemy fire tones
+        var fc=style_ramp(1,1),d0=min(len,260);
+        for(var k=1;k<=n;k++){var d=d0+(len-d0)*k/n;atmosphere_source(q.x+lengthdir_x(d,q.angle),q.y+lengthdir_y(d,q.angle),140+q.width,merge_color(fc[2],fc[1],k/n*.5),(.6-.03*k)*fade*(.9+.1*sin(current_time/45+k)),_rect);}
     }
     var c=fx_dragon_charge();
-    if(is_struct(c))atmosphere_source(c.bx,c.by-c.size*.3,c.size*.9,c.el==4 ? make_color_rgb(190,110,255) : (c.el==2 ? make_color_rgb(120,230,220) : make_color_rgb(255,120,50)),.15*c.p,_rect);
+    if(is_struct(c))atmosphere_source(c.bx,c.by-c.size*.3,c.size*.9,style_ramp(c.el,1)[2],.15*c.p,_rect);
 }

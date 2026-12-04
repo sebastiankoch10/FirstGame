@@ -26,8 +26,10 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Phasen:** Abwurf mit kurzem Mündungsblitz → Flug → Übergang in den Einschlag.
 - **Stufen:** 1 kompakt, kurzer Schweif · 6 größer, langer Schweif und Glutwind · 9 dazu Haki-Kranz.
 - **Bausteine:** Schweif, Glutwind, Rauch, Funkenkranz (Abwurf). **Spiel:** Höhenschatten, Bogenflug.
-- **Heute:** Feuerball **im Prinzip gut** (Nutzer 04.12.; seit 04.12. kleineres Leuchten: Halo ×0,7, Bodenlicht 85 statt 125); Void-Kugeln des Drachen **brauchbar** (lesbar, flacher Ring mit dunklem Kern); Void-Salven **brauchbar** (Kegel mit Mündungsfächer).
-- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/flug/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
+- **Heute:** Feuerball **im Prinzip gut** (Nutzer 04.12.; seit 04.12. kleineres Leuchten: Halo ×0,7, Bodenlicht 85 statt 125); Void-Kugeln des Drachen **brauchbar** (lesbar, flacher Ring mit dunklem Kern); Void-Salven **brauchbar** (Kegel mit Mündungsfächer). Seit 04.12. (K46 Rest) fliegt der Bogen von Codex: Frostlanze (Eis, Stufe nach Rang) und Seelenernte (Dunkelheit) **brauchbar** (lesbar, klein); jedes feindliche Geschoss als Flug in seinem Element, Stufe 1 (Zwillinge Feuer und Eis, Spucke des Behemoth Gift, Wurfkugel des Waldwächters im Bogen, Void-Kugeln des Drachen) **brauchbar**; Schüsse der Minibosse ohne eigene Art fliegen arkan wie bisher.
+- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/flug/README.md); seit 04.12. eingebaut (Spalten 2–4 als Schleife, gedreht in Flugrichtung), keine persönliche Freigabe.
+
+![Flug: Frostlanze Rang 6, heute|480](Bilder/Techniken/tech_flug_frostlanze.webp) ![Flug feindlich: Doppelte Salve der Zwillinge, heute|480](Bilder/Techniken/tech_flug_zwillinge.webp)
 
 ![Codex-Referenz flug, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/flug/flug_kontakt.png)
 
@@ -40,13 +42,13 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Phasen:** Kernblitz (zwei Bilder weiß, im Bild des Schadens) → Ausbreitung → Nachglühen und Rauch.
 - **Stufen:** 1 klein (Kernblitz, Funkenkranz) · 6 groß, dazu Krater, Brockenwurf, Druckwelle · 9 dazu Haki-Kranz.
 - **Bausteine:** Kernblitz, Funkenkranz, Krater, Staubkranz, Brockenwurf, Druckwelle, Rauch, Nachglühen.
-- **Heute:** Feuerball seit 04.12. mit dem Einschlag von Codex (Stufe nach Rang 1/6/9, Größe aus dem Trefferradius in ganzen Faktoren, beginnt im Bild des Schadens), **brauchbar**: kompakt und bewegt, Rang 9 aber kaum von Rang 6 zu unterscheiden (Haki-Kranz als eigener Baustein noch nicht eingebaut). Meteor und Magmaeruption des Drachen tragen denselben Einschlag feindlich. Bodeneinschlag des Drachen **brauchbar** (Staubkranz lesbar, aber als dünner Ring). Die Explosion steht etwa 14 Bilder nach dem Schaden ([[Bugs & Ideen]]).
+- **Heute:** Feuerball seit 04.12. mit dem Einschlag von Codex (Stufe nach Rang 1/6/9, Größe aus dem Trefferradius in ganzen Faktoren, beginnt im Bild des Schadens), **brauchbar**: kompakt und bewegt, Rang 9 aber kaum von Rang 6 zu unterscheiden (Haki-Kranz als eigener Baustein noch nicht eingebaut). Meteor und Magmaeruption des Drachen tragen denselben Einschlag feindlich. Bodeneinschlag des Drachen **brauchbar** (Staubkranz lesbar, aber als dünner Ring). Die Explosion steht etwa 14 Bilder nach dem Schaden ([[Bugs & Ideen]]). Seit 04.12. (K46 Rest): Bodeneinschlag und Bebenschritt mit dem Staubkranz von Codex, Rang 9 mit Haki-Kranz; jeder kurze Kreisschlag aller Bosse zeigt den Einschlag in seinem Element (Hauptbosse Stufe 6, Minibosse und Eliten Stufe 1, höchstens sechs je Angriffsbild): Wurzeln und Stampfer des Behemoth (Erde), Pilzexplosion (Gift), Meteor- und Eisregen der Zwillinge (mit Fall), Dornen des Dornenhüters (Erde), Blitz des Runenwächters **brauchbar**.
 - **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/einschlag/README.md); seit 04.12. **im Spiel** (`scripts/technique_fx`, [[Licht, Wetter & Effekte]]); keine persönliche Freigabe.
 
 ![Codex-Referenz einschlag, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/einschlag/einschlag_kontakt.png)
 
 ![Einschlag: Feuerball Rang 1, heute|480](Bilder/Techniken/tech_einschlag_feuerball_r1.webp) ![Einschlag: Feuerball Rang 6, heute|480](Bilder/Techniken/tech_einschlag_feuerball_r6.webp)
-![Einschlag mit Staubkranz: Bodeneinschlag des Drachen, heute|480](Bilder/Techniken/tech_einschlag_staubkranz.webp)
+![Einschlag mit Staubkranz: Bodeneinschlag des Drachen, heute|480](Bilder/Techniken/tech_einschlag_staubkranz.webp) ![Einschlag Erde, Stufe 1: Dornen des Dornenhüters, heute|480](Bilder/Techniken/tech_einschlag_dornenhueter.webp)
 
 ### 2.3 Strahl
 - **Was:** Anfang (Mündung), Mitte (nahtlos kachelbar), Ende (Aufprall). **Spiralstränge** laufen um den Kern: der hintere Teil liegt in der Ferne, der vordere in der Nähe; so entsteht Tiefe. Darunter eine Bodenspur.
@@ -55,12 +57,12 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Stufen:** 1 schmal mit einem Spiralstrang · 6 breit, zwei Stränge, Bodenspur und Einschlag am Ende · 9 dazu Haki-Kranz an der Mündung.
 - **Variante gefächert:** mehrere Strahlen im Kegel (Feuerbogen).
 - **Bausteine:** Spiralstrang, Bodenmal, Hitzeflimmern, Funkenkranz, Nachglühen.
-- **Heute:** Feuerstrahl des Drachen **gut** laut Nutzer (04.12., Farbtafel); nach Abschnitt 8 noch flach (dünnes Band mit weißem Kern, keine Spiralstränge, keine Bodenspur; am Ende überstrahlt der helle Strahlkern mit Leuchten den Kopf des Drachen, das Licht ist es nicht, offen in [[Bugs & Ideen]]); Feuerbogen **überarbeiten** (Kegel voller gleicher Flammenhütchen, flach).
+- **Heute:** Feuerstrahl des Drachen **gut** laut Nutzer (04.12., Farbtafel); nach Abschnitt 8 noch flach (dünnes Band mit weißem Kern, keine Spiralstränge, keine Bodenspur; der überstrahlte Kopf am Ende war der allgemeine Zündblitz jedes der drei Durchgänge, seit 04.12. ein weicher Lichtpuls vor dem Maul); Feuerbogen **überarbeiten** (Kegel voller gleicher Flammenhütchen, flach).
 - **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/strahl/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
 
 ![Codex-Referenz strahl, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/strahl/strahl_kontakt.png)
 
-![Strahl: Feuerstrahl des Drachen, heute|480](Bilder/Techniken/tech_strahl_feuerstrahl.webp) ![Strahl, spät: der Kopf des Drachen überstrahlt|480](Bilder/Techniken/tech_strahl_feuerstrahl_spaet.webp)
+![Strahl: Feuerstrahl des Drachen, heute|480](Bilder/Techniken/tech_strahl_feuerstrahl.webp) ![Strahl, spät: Zündung des dritten Durchgangs, heute|480](Bilder/Techniken/tech_strahl_feuerstrahl_spaet.webp)
 ![Strahl gefächert: Feuerbogen, heute|480](Bilder/Techniken/tech_strahl_feuerbogen.webp)
 
 ### 2.4 Fall
@@ -82,8 +84,10 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Phasen:** Aufbau vom Rand nach innen (feindlich: Element sammelt sich in der Trefferform) → Dauer als Schleife → Erlöschen.
 - **Stufen:** 1 Feld mit wenigen Teilchen · 6 dazu Rand mit Teilchen und Hitzeflimmern · 9 dazu Haki-Kranz am Rand.
 - **Bausteine:** Bodenmal, Hitzeflimmern, Rauch, Nachglühen, Glutwind.
-- **Heute:** Magmaeruption des Drachen seit 04.12. **brauchbar**: Einschlag und Wirbel von Codex statt der Säulen aus Spirallinien; die Fläche selbst (Bodenmal, Hitzeflimmern) ist noch die alte.
-- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/flaeche/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
+- **Heute:** Magmaeruption des Drachen seit 04.12. **brauchbar**: Einschlag und Wirbel von Codex statt der Säulen aus Spirallinien; die Fläche selbst (Bodenmal, Hitzeflimmern) ist noch die alte. Seit 04.12. (K46 Rest) zeigen die bleibenden Flächen der übrigen Bosse den Bogen von Codex als Schleife (1–8 Stellen nach Flächeninhalt, dunkler Grund): Säurepfützen, Giftatem und Pilzexplosion des Behemoth (Gift), Sumpfstampfer (Erde), Zonenflut und Froststoß der Zwillinge (Feuer, Eis) **brauchbar** (lesbar, Gift liest sich als Kristalle statt als Pfütze; Bodenmal fehlt). Blitzflächen, Ringe und Linien behalten ihr Bild.
+- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/flaeche/README.md); seit 04.12. eingebaut (bleibende Flächen der Bosse), keine persönliche Freigabe.
+
+![Fläche Gift: Säurepfützen des Behemoth, heute|480](Bilder/Techniken/tech_flaeche_saeurepfuetzen.webp) ![Fläche Feuer und Eis: Zonenflut der Zwillinge, heute|480](Bilder/Techniken/tech_flaeche_zonenflut.webp)
 
 ![Codex-Referenz flaeche, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/flaeche/flaeche_kontakt.png)
 
@@ -122,8 +126,8 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Phasen:** Sprung (ein bis zwei Bilder) → Zittern → Nachleuchten.
 - **Stufen:** 1 dünne Verästelung · 6 dazu ein Einschlag an jedem Ziel · 9 dazu Haki-Kranz.
 - **Bausteine:** Verästelung, Kernblitz, Funkenkranz, Nachglühen.
-- **Heute:** Kettenblitz Rang 1 **okay** (Nutzer 04.12.); seit 04.12. kommt der Blitz vom Helden, kein Blitz mehr von oben (Blitze aus dem Himmel nur bei Wolke, Säule oder Himmelsschlag). Rang 6 seit 04.12. **gedämpft** (Bild 0,4-fach, Licht halb; Nutzer: „weniger leuchten“), die Form bleibt eine helle Wolke und wartet auf die Verästelung von Codex.
-- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/kette/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
+- **Heute:** Kettenblitz Rang 1 **okay** (Nutzer 04.12.); seit 04.12. kommt der Blitz vom Helden, kein Blitz mehr von oben (Blitze aus dem Himmel nur bei Wolke, Säule oder Himmelsschlag). Rang 6 seit 04.12. **gedämpft** (Bild 0,4-fach, Licht halb; Nutzer: „weniger leuchten“), die Form bleibt eine helle Wolke und wartet auf die Verästelung von Codex. Seit 04.12. (K46 Rest) knistert an jedem Ziel von Rang 6 und 9 der Bogen `kette` (Stufe nach Rang) **brauchbar**; Rang 9 legt den Haki-Kranz an jedes Ziel, bei sieben nahen Zielen ein dichtes schwarzes Geäst für 0,4 s (stark, aber laut).
+- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/kette/README.md); seit 04.12. an jedem Ziel eingebaut, keine persönliche Freigabe.
 
 ![Codex-Referenz kette, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/kette/kette_kontakt.png)
 
@@ -160,8 +164,10 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Phasen:** Ruf (Bodenmal) → Erscheinen → Dasein (Figur) → Vergehen in Teilchen.
 - **Stufen:** 1 kleine Lichtsäule · 6 dazu Funkenkranz und Rauch · 9 dazu Haki-Kranz.
 - **Bausteine:** Lichtsäule, Bodenmal, Funkenkranz, Rauch, Nachglühen.
-- **Heute:** seit 04.12. die Figuren von Codex in acht Richtungen (Stehen, Laufen, Angriff): Hirschgeist, Lichtfee, Moosgolem, Sturmtotem und die Begleiter der Entladungen (Eisgolem, Frostwolf, Phönix, Sturmadler, Falke), **brauchbar**; die Lichtfee bleibt klein. Erscheinen und Vergehen noch ohne eigene Technik (der Bogen `beschwoerung` ist nicht eingebaut), Ritter und Klon wie bisher.
-- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/beschwoerung/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
+- **Heute:** seit 04.12. die Figuren von Codex in acht Richtungen (Stehen, Laufen, Angriff): Hirschgeist, Lichtfee, Moosgolem, Sturmtotem und die Begleiter der Entladungen (Eisgolem, Frostwolf, Phönix, Sturmadler, Falke), **brauchbar**; die Lichtfee bleibt klein. Seit 04.12. (K46 Rest) erscheinen alle Begleiter mit dem Bogen `beschwoerung` und gehen mit `vergehen` (Hirschgeist, Lichtfee, Totem, Moosgolem nach Rang; Begleiter der Entladungen Stufe 1) **brauchbar**; Ritter und Klon haben noch keine Figur.
+- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/beschwoerung/README.md); seit 04.12. eingebaut (Erscheinen und Vergehen), keine persönliche Freigabe.
+
+![Beschwörung: Erscheinen der Begleiter, heute|480](Bilder/Techniken/tech_beschwoerung_erscheinen.webp)
 
 ![Codex-Referenz beschwoerung, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/beschwoerung/beschwoerung_kontakt.png)
 
@@ -180,7 +186,7 @@ Wiederverwendbare Teile, die in mehreren Grundtechniken vorkommen. Codex zeichne
 | Kernblitz | zwei Bilder weißer Kern im Bild des Schadens | Einschlag, Kette, Aura (Treffer), Schlagbogen | jeder Einschlag |
 | Funkenkranz | radiale Funken mit Speed-Lines | Einschlag, Flug (Abwurf), Strahl (Ende), Kette | Feuerball-Einschlag |
 | Krater | Bodenmal mit dunklem Rand und hellem Grund, verblasst | Einschlag, Fall | Überkopfschlag des Helden (Hit 3) |
-| Staubkranz | Ring aus Staub, der sich ausbreitet und sinkt | Einschlag, Fall, Welle, Wirbel | Bodeneinschlag des Drachen |
+| Staubkranz | Ring aus Staub, der sich ausbreitet und sinkt | Einschlag, Fall, Welle, Wirbel | Bodeneinschlag des Drachen, Bebenschritt, Erdschläge der Bosse (Bogen von Codex, seit 04.12.) |
 | Brockenwurf | Erdbrocken springen hoch und fallen mit Schatten | Einschlag (Stufe 6), Fall | Erdwelle des Drachen |
 | Splitter | Scherben, die wegfliegen und liegen bleiben | Einschlag, Welle, Aura (Bruch) | Splitter der Frostnova |
 | Druckwelle | heller, kurzer Verzerrungsring ohne dunklen Saum | Einschlag, Welle, Schlagbogen | Entladung der Ladung |
@@ -193,9 +199,10 @@ Wiederverwendbare Teile, die in mehreren Grundtechniken vorkommen. Codex zeichne
 | Kristallsprung | Kristalle brechen starr auf und kippen | Welle, Aura | Frostnova (Scheibe, überarbeiten) |
 | Rauch | dunkler, langsamer Dunst, der aufsteigt und vergeht | Einschlag, Flug, Wirbel, Beschwörung | kein eigener Baustein |
 | Nachglühen | glimmender Rest, der langsam erlischt | Einschlag, Strahl, Fläche, Kette | kein eigener Baustein |
-| Haki-Kranz | dunkle Blitzbögen mit weißem Kern | Stufe 9 jeder Technik | fehlt als eigener Baustein (Feuerball Rang 9 kaum anders als Rang 6) |
+| Haki-Kranz | dunkle Blitzbögen mit weißem Kern | Stufe 9 jeder Technik | seit 04.12. über jeder eigenen Technik auf Rang 9 (Bogen von Codex, eigene Rampe, am Anker der Technik ausgerichtet) |
 
-![Lichtsäule: Sonnenurteil, heute|480](Bilder/Techniken/tech_lichtsaeule_sonnenurteil.webp) ![Haki-Kranz fehlt noch: Feuerball Rang 9, heute|480](Bilder/Techniken/tech_haki_feuerball_r9.webp)
+![Lichtsäule: Sonnenurteil, heute|480](Bilder/Techniken/tech_lichtsaeule_sonnenurteil.webp) ![Haki-Kranz: Feuerball Rang 9, heute|480](Bilder/Techniken/tech_haki_feuerball_r9.webp)
+![Haki-Kranz: Sternenfall Rang 9, heute|480](Bilder/Techniken/tech_haki_sternenfall_r9.webp) ![Einschlag mit Staubkranz: Bebenschritt, heute|480](Bilder/Techniken/tech_einschlag_bebenschritt.webp)
 
 **Macht das Spiel selbst (Claude, kein Bogen):**
 
@@ -243,18 +250,18 @@ Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Licht, Wetter & 
 ### 5.1 Aktive Fähigkeiten (12)
 | Fähigkeit | Element | Soll | Heute |
 |---|---|---|---|
-| Feuerball | Feuer | Flug (Schweif) → Einschlag (Kernblitz, Funkenkranz, Krater); 6 Glutwind, Brockenwurf, durchdringend | Flug gut (Nutzer); Einschlag von Codex auf Rang 1/6/9 brauchbar (04.12.), Rang 9 Haki fehlt |
-| Kettenblitz | Blitz | Kette (Verästelung) vom Helden aus, Kernblitz an jedem Ziel; 6 Einschlag an jedem Ziel | Rang 1 okay (Nutzer), kein Blitz von oben (04.12.); Rang 6 gedämpft, Form wartet |
+| Feuerball | Feuer | Flug (Schweif) → Einschlag (Kernblitz, Funkenkranz, Krater); 6 Glutwind, Brockenwurf, durchdringend | Flug gut (Nutzer); Einschlag von Codex auf Rang 1/6/9 brauchbar (04.12.), Rang 9 mit Haki-Kranz |
+| Kettenblitz | Blitz | Kette (Verästelung) vom Helden aus, Kernblitz an jedem Ziel; 6 Einschlag an jedem Ziel | Rang 1 okay (Nutzer), kein Blitz von oben (04.12.); Rang 6 gedämpft, Form wartet; Kette von Codex an jedem Ziel, Rang 9 mit Haki |
 | Frostnova | Eis | Welle/Ring als Bodenwelle wie der Bodeneinschlag des Drachen (Nutzer 04.12.), mit Kristallsprung und Splittern; 6 zweite Welle | Eiswelle seit 04.12., Urteil steht aus |
-| Sternenfall | Licht | Fall (Schweif, Lichtsäule als Vorlauf) → Einschlag; 6 Fall im ganzen Bild | Fall von Codex, brauchbar (klein) |
+| Sternenfall | Licht | Fall (Schweif, Lichtsäule als Vorlauf) → Einschlag; 6 Fall im ganzen Bild | Fall von Codex, brauchbar (klein); Rang 9 mit Haki-Kranz |
 | Gravitationsbrunnen | Dunkelheit | Wirbel, Variante Sog (Spiralstrang); Ende Druckwelle | gut (Nutzer 04.12.) |
 | Sonnenurteil | Licht | Fall als Lichtsäule → Einschlag (Kernblitz, Bodenmal) | Lichtsäule und Einschlag von Codex, brauchbar (Bodenmal fehlt) |
 | Klingenwirbel | Wind | Aura (kreisende Klingen als Schlagbögen); Abschluss Flug | nicht geprüft |
-| Bebenschritt | Erde | Welle (Bodenriss) mit Brockenwurf und Staubkranz | nicht geprüft |
-| Seelenernte | Dunkelheit | Beschwörung (Seelen) → Flug im Schwarm → Einschlag klein | nicht geprüft |
+| Bebenschritt | Erde | Welle (Bodenriss) mit Brockenwurf und Staubkranz | Faust: Fall und Einschlag mit Staubkranz von Codex, brauchbar; Bodenriss (Welle) wartet auf Codex |
+| Seelenernte | Dunkelheit | Beschwörung (Seelen) → Flug im Schwarm → Einschlag klein | Flug und kleiner Einschlag von Codex, brauchbar |
 | Glutspur | Feuer | Fläche als Spur (Bodenmal, Glutwind, Nachglühen) | nicht geprüft |
-| Frostlanze | Eis | Flug gerade (Schweif) → Einschlag klein mit Kristallsprung | nicht geprüft |
-| Sturmtotem | Blitz | Beschwörung (Totem) → Kette zu den Zielen | Figur von Codex, brauchbar; Erscheinen ohne Technik |
+| Frostlanze | Eis | Flug gerade (Schweif) → Einschlag klein mit Kristallsprung | Flug von Codex, brauchbar (klein); Kristallsprung fehlt |
+| Sturmtotem | Blitz | Beschwörung (Totem) → Kette zu den Zielen | Figur von Codex, brauchbar; Erscheinen und Vergehen mit Beschwörung (04.12.) |
 
 ### 5.2 Passive Fähigkeiten (12)
 | Fähigkeit | Soll | Heute |
@@ -263,13 +270,13 @@ Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Licht, Wetter & 
 | Splitterschild | Aura/Schild, Bruch mit Splittern | Aura und Bruch von Codex, brauchbar |
 | Lebensschild | Aura/Schild (Licht), Bruch mit Kernblitz | Aura von Codex (Licht), nicht aufgenommen |
 | Frosthauch | Aura mit Frostteilchen, Bodenmal Frost | nicht geprüft |
-| Hirschgeist | Beschwörung, Figur; Angriff als Schlagbogen | Figur von Codex, brauchbar |
-| Lichtfee | Beschwörung, Figur; Angriff als Flug | Figur von Codex, klein |
+| Hirschgeist | Beschwörung, Figur; Angriff als Schlagbogen | Figur von Codex, Erscheinen mit Beschwörung, brauchbar |
+| Lichtfee | Beschwörung, Figur; Angriff als Flug | Figur von Codex, klein; Erscheinen mit Beschwörung |
 | Geisterschritt | Nachbild (Vorschlag) bei perfektem Ausweichen | nicht geprüft |
 | Dornenwall | Aura mit Dornen, Treffer als Splitter | nicht geprüft |
 | Kriegeratem | Aura (Glutwind um die Figur) | nicht geprüft |
 | Bollwerk | Aura/Schild (Stahl) | Aura von Codex (Stahl), nicht aufgenommen |
-| Moosgolem | Beschwörung, Figur; Angriff als Einschlag mit Staubkranz | Figur von Codex, nicht aufgenommen |
+| Moosgolem | Beschwörung, Figur; Angriff als Einschlag mit Staubkranz | Figur von Codex, Erscheinen und Vergehen mit Beschwörung (04.12.), nicht aufgenommen |
 | Notwehr | Welle/Ring (Druckwelle) beim Treffer | nicht geprüft |
 
 ### 5.3 Reaktionen (15) und Fusion
@@ -305,7 +312,7 @@ Feindliche Attacken: Seite feindlich (Akzent im Schatten), Vorzeichen in der Tre
 
 | Boss | Attacke | Soll | Heute |
 |---|---|---|---|
-| Drache | Feuerstrahl | Strahl (Spiralstränge, Bodenspur) | gut (Nutzer 04.12.), Spiralstränge fehlen noch; Kopf überstrahlt am Ende |
+| Drache | Feuerstrahl | Strahl (Spiralstränge, Bodenspur) | gut (Nutzer 04.12.), Spiralstränge fehlen noch; Zündung der Durchgänge seit 04.12. ohne Blitz am Maul |
 | Drache | Feuerbogen | Strahl gefächert | überarbeiten |
 | Drache | Magmaeruption | Fläche (Bodenmal, Hitzeflimmern) mit Wirbel | Einschlag und Wirbel von Codex, brauchbar; Fläche alt |
 | Drache | Meteoritenregen | Fall (Schweif, Höhenschatten) → Einschlag mit Krater | Einschlag von Codex, brauchbar; Fall fehlt |
@@ -315,23 +322,23 @@ Feindliche Attacken: Seite feindlich (Akzent im Schatten), Vorzeichen in der Tre
 | Drache | Feuerwirbel | Wirbel (Spiralstrang, Glutwind) | Wirbel von Codex, brauchbar |
 | Drache | Void-Salven | Flug Salve mit Mündungsfächer | brauchbar |
 | Drache, Ablauf | Kessel, Zwischenphase, Enrage | Fläche (Kessel), Welle/Ring (Zwischenphase), Aura am Drachen (Enrage) | nicht geprüft |
-| Sumpfbehemoth | Giftgespucke · Säurepfützen · Packende Wurzeln | Flug im Bogen → Fläche · Fläche · Kette als Ranke | nicht geprüft |
-| Sumpfbehemoth | Pilzexplosion · Sumpfstampfer · Sumpfbrut | Einschlag (Rauch, Sporen) · Welle (Staubkranz) · Beschwörung | nicht geprüft |
-| Sumpfbehemoth | Giftatem · Sumpfwelle · Verfallsblüte | Strahl gefächert (Rauch) · Welle wandernd · Fläche groß mit Bodenmal | nicht geprüft |
-| Zwillingshexen | Doppelte Salve · Feuer-Eis-Ring · Meteor- und Eisregen | Flug Salve · Welle/Ring kreisend · Fall | nicht geprüft |
-| Zwillingshexen | Verbindungsstrahl · Spiralwirbel · Kreuzstrahlen | Kette als Band · Wirbel doppelt · Strahl | nicht geprüft |
-| Zwillingshexen | Brennender Froststoß · Zonenflut · Duale Nova | Strahl mit Kristallsprung · Fläche · Welle/Ring dreistufig | nicht geprüft |
-| Minibosse | Waldwächter · Runenwächter · Dornenhüter | Flug im Bogen (Lob), Einschlag · Fläche mit Runen (Bodenmal) · Kette als Ranke, Splitter | nicht geprüft |
+| Sumpfbehemoth | Giftgespucke · Säurepfützen · Packende Wurzeln | Flug im Bogen → Fläche · Fläche · Kette als Ranke | Flug (Gift) brauchbar · Fläche von Codex brauchbar · Einschlag Erde brauchbar, Ranke fehlt |
+| Sumpfbehemoth | Pilzexplosion · Sumpfstampfer · Sumpfbrut | Einschlag (Rauch, Sporen) · Welle (Staubkranz) · Beschwörung | Einschlag und Fläche Gift brauchbar · Fläche Erde brauchbar, Welle wartet · Ring der Brut wartet |
+| Sumpfbehemoth | Giftatem · Sumpfwelle · Verfallsblüte | Strahl gefächert (Rauch) · Welle wandernd · Fläche groß mit Bodenmal | Fläche Gift brauchbar · flache Scheibe, wartet (Welle) · Kegel blass, überarbeiten (Bodenmal fehlt) |
+| Zwillingshexen | Doppelte Salve · Feuer-Eis-Ring · Meteor- und Eisregen | Flug Salve · Welle/Ring kreisend · Fall | Flug Feuer und Eis brauchbar · Ring aus Flammenhütchen, wartet · Fall und Einschlag brauchbar |
+| Zwillingshexen | Verbindungsstrahl · Spiralwirbel · Kreuzstrahlen | Kette als Band · Wirbel doppelt · Strahl | Strahl wie der Feuerstrahl, brauchbar · Eisfläche und Feuerring, brauchbar · Strahl, brauchbar |
+| Zwillingshexen | Brennender Froststoß · Zonenflut · Duale Nova | Strahl mit Kristallsprung · Fläche · Welle/Ring dreistufig | Eisfläche von Codex brauchbar · Fläche Feuer und Eis brauchbar · Ringe, warten |
+| Minibosse | Waldwächter · Runenwächter · Dornenhüter | Flug im Bogen (Lob), Einschlag · Fläche mit Runen (Bodenmal) · Kette als Ranke, Splitter | Wurfkugel als Flug im Bogen, Einschlag Stufe 1, brauchbar · Blitz mit Einschlag, Runen fehlen · Dornen mit Einschlag Erde (seit 04.12. statt Feuer), brauchbar |
 
 ### 5.6 Gegner im Wald
 | Gegner | Soll | Heute |
 |---|---|---|
-| Skelettkrieger, -wache | Schlagbogen klein (Stahl) | nicht geprüft |
-| Skelettspäher | Flug gerade (Pfeil) | nicht geprüft |
-| Waldfee | Flug (Licht), Beschwörung beim Erscheinen | nicht geprüft |
-| Waldschlange | Flug im Bogen (Gift) → Fläche klein | nicht geprüft |
-| Wald-Irrwisch | Aura (Leuchten), Kette kurz | nicht geprüft |
-| Eliteformen | Aura am Körper im feindlichen Akzent | nicht geprüft |
+| Skelettkrieger, -wache | Schlagbogen klein (Stahl) | Schlagbild der Gegnertafel von Codex (`spr_fx_en_slash`); Schlagbogen des Technikbuchs wartet auf Codex; nicht neu aufgenommen |
+| Skelettspäher | Flug gerade (Pfeil) | Pfeil der Gegnertafel (`dart`); nicht neu aufgenommen |
+| Waldfee | Flug (Licht), Beschwörung beim Erscheinen | Blätter der Gegnertafel (`leaves`); sie erscheint wie die Horde außerhalb des Bildes, eine Beschwörung wäre nie zu sehen (entfällt); nicht neu aufgenommen |
+| Waldschlange | Flug im Bogen (Gift) → Fläche klein | Spucke der Gegnertafel (`spit`); nicht neu aufgenommen |
+| Wald-Irrwisch | Aura (Leuchten), Kette kurz | Irrlicht der Gegnertafel (`wisp`); nicht neu aufgenommen |
+| Eliteformen | Aura am Körper im feindlichen Akzent | Gefahren der Eliten (Frost, Stampfen) seit 04.12. mit Einschlag Stufe 1; Aura am Körper fehlt (der Bogen `aura_schild` ist eine Schutzhülle, keine Körperaura; wartet auf Codex) |
 
 ## 6. Pflege
 - Neue Techniken und Bausteine bekommen hier einen Namen, eine Zeile und ein Beispiel; Codex und Glossar übernehmen die Namen.

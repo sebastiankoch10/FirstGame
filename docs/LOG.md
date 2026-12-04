@@ -4,6 +4,11 @@ updated: 2026-12-04
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-04 · Claude · K46 Rest: Technikbuch auf allen Bossen, Begleitern und Rang 9
+- Neu eingebaut: Flug (`tech_flug_draw`: Frostlanze, Seelen, alle Bossgeschosse, Wurfkugel), Kette an jedem Ziel, Fläche für bleibende Bossflächen (`hz_act_field`), Einschlag für kurze Bossschläge (`hz_tech_activate`), Fall vor Meteor/Eisregen (`hz_tech_pre`), Beschwörung/Vergehen aller Begleiter (`tech_summon`), Haki-Kranz auf Rang 9 (Rampe `100+el`, `tech_anchor`), Staubkranz (`scripts/technique_fx`, `hazard_looks`, `boss_hazards_v2`, `boss_combat`, `abilities_v3`, `spell_variants`, `combo_charges`, `gameplay_polish`, `style_colors`; Import 78 Sprites).
+- Drachenkopf überstrahlt: Ursache die Zündung der drei Strahldurchgänge (allgemeiner Blitz am Maul), jetzt weicher Puls vor dem Maul (`hazard_looks`); belegt mit `dragon/shots.json` (Zustand je Bild, `tests/scene_harness.gml`, `record_scene.py`).
+- Elementfarben aus der Tabelle (`combo_charges`, `spell_variants`, `abilities_v3`, `boss_combat`, `fx_attacks`), Dornen Erde statt Feuer (`hazard_fx`). Neue Szenen `techfoe`, `techmini`; Doku: [[Techniken & Farben]], [[Licht, Wetter & Effekte]], [[Tests & QA]], DECISIONS, Bugs & Ideen, Roadmap.
+
 ### 2026-12-04 · Claude · K46 Block 1–4: Technikbuch von Codex im Spiel
 - Block 1 Licht und Farben aus der Tabelle: `style_kind_element`, Treffer und Geschosse (`scripts/combat_feedback`), Kettentreffer Blitz (`gameplay_polish`, `spell_variants`), Licht von Aufladung, Strahl, Status und Void (`scripts/atmosphere`), Feuerringe mit Licht auf dem Band (`scripts/hazard_looks`, behebt den grünen Drachen), `combo_charges`, `abilities_v3`; Burst-Zeitablauf (`scripts/spell_v2`).
 - Block 2–4: neues Skript `scripts/technique_fx`, Import `tests/tools/vfx/import_techniques.py` (61 Sprites `spr_tech_*`/`spr_form_*`), dunkler Fuß im `sh_fx_ramp` (`style_ramp_begin(..., true)`). Einschlag (Feuerball, Sonnenurteil, Drache Meteor und Magma), Fall (Sternenfall), Lichtsäule (Sonnenurteil), Aura mit Bruch (`scripts/passives_v3`, `ObjectPlayer` Draw), Wirbel (`scripts/hazard_depth`), neun Figuren (`spell_variants`, `abilities_v3`, `combo_charges`); Ebenen in `ObjectController` Draw_73, Step.

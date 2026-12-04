@@ -55,6 +55,10 @@ SCENES = {
     'techplate': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=900),
     'techbook': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=900),
     'techboss': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=1200),
+    # K46: the nine abilities of the main boss of --minute (10 Sumpfbehemoth, 20 Zwillingshexen), four moments each
+    'techfoe': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=1200),
+    # K46: the three minibosses on their own rotation, a picture every 40 frames
+    'techmini': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=900),
 }
 
 
@@ -83,6 +87,7 @@ def dragon_sheet(frames: list[Path], out: Path, shots: list[dict]) -> dict:
         p = out / f'dragon_sheet_{part // 7 + 1}.png'
         sheet.save(p)
         sheets.append(str(p))
+    (pics / 'shots.json').write_text(json.dumps(shots, indent=1, ensure_ascii=False), encoding='utf-8')  # state per picture
     return {'pictures': str(pics), 'sheets': sheets}
 
 
@@ -268,7 +273,7 @@ def main():
         info.update(scene=a.scene, seconds=round(time.time() - started), status='PASS', exceptions=result.get('exceptions'))
         print(json.dumps(info, indent=2, ensure_ascii=False))
         return
-    if a.scene in ('dragonsheet', 'techplate', 'techbook', 'techboss'):
+    if a.scene in ('dragonsheet', 'techplate', 'techbook', 'techboss', 'techfoe', 'techmini'):
         metrics = result.get('metrics') or {}
         info = dragon_sheet(frames, work, metrics.get('shots', []))
         info['fights'] = metrics.get('fights', [])

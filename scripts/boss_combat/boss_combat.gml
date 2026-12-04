@@ -235,7 +235,7 @@ function boss_step(_b,_dt) {
         boss_cleanup(_b.id); global.active_boss=_b; global.boss_exists=true;
         fg_sfx("boss_phase");
         _b.boss_phase=2; _b.boss_state="transition"; _b.boss_timer=1.4; _b.boss_wave_left=0;
-        effect_add(_b.x,_b.y-15,95,make_color_rgb(184,135,235),28);
+        effect_add(_b.x,_b.y-15,95,style_ramp(4,1)[1],28);
     }
     if(boss_navigation_step(_b,_dt)) return;
     if(_b.boss_id=="mini_sentinel") {
@@ -319,7 +319,7 @@ function boss_hazards_step(_dt) {
         if(!remove && instance_exists(pl) && player_body_hit(pl,old_x,old_y,b.x,b.y,b.radius)) {
             var damaged=(spit || spell_bullet_intercept(b,pl)) ? false : player_receive_damage(pl,b.damage); // bulwark wall, mirror thorns
             if(variable_struct_exists(b,"wind") && b.wind && damaged){var px=pl.x,py=pl.y;pl.x=clamp(pl.x+b.vx*.35,16,room_width-16);pl.y=clamp(pl.y+b.vy*.35,16,room_height-16);scenery_resolve(pl,px,py);}
-            if(variable_struct_exists(b,"dragon_void")){class_fx_burst(b.x,b.y,48,3);light_pulse(b.x,b.y,160,make_color_rgb(178,105,255),.8,.2);}
+            if(variable_struct_exists(b,"dragon_void")){class_fx_burst(b.x,b.y,48,3);light_pulse(b.x,b.y,160,style_ramp(4,1)[1],.8,.2);}
             remove=true;
         }
         if(remove){if(spit){var splash=bv2_zone(b.owner,"swamp_spit",b.x,b.y,max(35,b.splash_radius),0,.18,b.damage,"all");splash.poison=b.poison;}
@@ -365,16 +365,20 @@ function boss_hazards_draw() {
     for(var i=0;i<array_length(global.hostile_bullets);i++)hostile_bullet_glow(global.hostile_bullets[i]);
     for(var i=0;i<array_length(global.hostile_bullets);i++) {
         var b=global.hostile_bullets[i];
+        // every shot flies as the Flug of the technique book in its element (K46, Techniken & Farben 2.1; Stufe 1 for
+        // enemies); the older pictures stay only without the sheet
+        var ba=variable_struct_exists(b,"age") ? b.age : current_time/1000,bd=point_direction(0,0,b.vx,b.vy);
         if(variable_struct_exists(b,"bv2_kind")){
-            var angle=point_direction(0,0,b.vx,b.vy);
-            if(b.bv2_kind=="twins_fire" || b.bv2_kind=="twins_ice")vfx_element_orb(b.x,b.y,30,angle,b.bv2_kind=="twins_ice" ? 2 : 1); // pixel orb instead of the scaled painted sprite
+            var angle=bd,bel=b.bv2_kind=="twins_ice" ? 2 : (b.bv2_kind=="twins_fire" ? 1 : hz_element_of(b.bv2_kind));
+            if(tech_flug_draw(b.x,b.y,bel,0,angle,ba)){}
+            else if(b.bv2_kind=="twins_fire" || b.bv2_kind=="twins_ice")vfx_element_orb(b.x,b.y,30,angle,b.bv2_kind=="twins_ice" ? 2 : 1); // pixel orb instead of the scaled painted sprite
             else bv2_fx(b.bv2_kind,.2+frac(b.age)*.25,b.x,b.y,30,angle);
         }
-        else if(variable_struct_exists(b,"dragon_void")){hzd_bullet_fx(b);dragon_fx_sprite(b.wind ? 3 : (b.volley ? 7 : 4),.125+frac(b.age)*.25,b.x,b.y,b.wind ? 42 : 24,point_direction(0,0,b.vx,b.vy));} // whirlwind or layered tail under the shot (scripts/hazard_depth)
+        else if(variable_struct_exists(b,"dragon_void")){hzd_bullet_fx(b);if(b.wind || !tech_flug_draw(b.x,b.y,4,0,bd,ba))dragon_fx_sprite(b.wind ? 3 : (b.volley ? 7 : 4),.125+frac(b.age)*.25,b.x,b.y,b.wind ? 42 : 24,bd);} // whirlwind or layered tail under the shot (scripts/hazard_depth)
         else if(variable_struct_exists(b,"forest"))forest_bullet_draw(b); // spit of the forest snake
-        else {
-            draw_set_color(make_color_rgb(255,81,136)); draw_circle(b.x,b.y,b.radius+2,false);
-            draw_set_color(make_color_rgb(255,234,243)); draw_circle(b.x,b.y,b.radius-1,false);
+        else if(!tech_flug_draw(b.x,b.y,4,0,bd,ba)) {
+            var fr=style_ramp(4,1);draw_set_color(fr[2]); draw_circle(b.x,b.y,b.radius+2,false);
+            draw_set_color(fr[0]); draw_circle(b.x,b.y,b.radius-1,false);
         }
         hostile_bullet_rim(b);
     }

@@ -34,7 +34,9 @@ function hz_look_warning(_h,_col) {
 function hz_lob_ball(_h) {
     var g=_h.g,p=clamp(_h.age/max(.001,_h.warning),0,1),xx=lerp(_h.src_x,g.x,p),gy=lerp(_h.src_y,g.y,p),hh=sin(p*pi)*125;
     draw_set_alpha(.5);draw_set_color(c_black);draw_ellipse(xx-11,gy-4,xx+11,gy+4,false);
-    draw_set_alpha(1);draw_set_color(make_color_rgb(204,96,235));draw_circle(xx,gy-hh,11,false);draw_set_color(c_white);draw_circle(xx-3,gy-hh-3,3,false);
+    var vx=_h.g.x-_h.src_x,vy=(_h.g.y-_h.src_y)-125*pi*cos(p*pi);draw_set_alpha(1);
+    if(tech_flug_draw(xx,gy-hh,1,0,point_direction(0,0,vx,vy),_h.age))return; // K46 Flug along the arc (enemy fire)
+    var fr=style_ramp(1,1);draw_set_color(fr[2]);draw_circle(xx,gy-hh,11,false);draw_set_color(fr[0]);draw_circle(xx-3,gy-hh-3,3,false);
 }
 function hz_look_active(_h,_age,_col) {
     var k=_h.kind,g=_h.g;
@@ -44,7 +46,7 @@ function hz_look_active(_h,_age,_col) {
     if(k=="mini_charge")return true; // the rushing body is the picture
     // the twins' fly-through lanes and their burning trails: the lane look plus a Glutwind over the whole lane (02.12.2026)
     if(string_pos("twins_strafe_",k)==1 || string_pos("twins_trail_",k)==1){bc_hazard_active_draw(_h,_age,_col);hzd_lane_wind(g,_age,_h.active,string_pos("ice",k)>0 ? 2 : 1,round(g.x*.37+g.y*.71),string_pos("twins_trail_",k)==1);return true;}
-    if(k=="mini_lob"){hz_act_auto(g,1,_age,_h.active,round(g.x*.37+g.y*.71));vfx_element_burst(g.x,g.y,g.radius,clamp(_age/(_h.active+.28),0,1),1);draw_set_alpha(1);draw_set_color(c_white);return true;} // the shot bursts into fire
+    if(k=="mini_lob"){hz_act_auto(g,1,_age,_h.active,round(g.x*.37+g.y*.71));if(tech_sprite("einschlag","k")<0)vfx_element_burst(g.x,g.y,g.radius,clamp(_age/(_h.active+.28),0,1),1);draw_set_alpha(1);draw_set_color(c_white);return true;} // the shot bursts into fire (the impact of the technique book, hz_tech_activate)
     if(k=="mini_lightning") { // the bolt strikes, the ground crackles over exactly the hit circle
         hz_act_auto(g,3,_age,_h.active,round(g.x*.37+g.y*.71));
         var fade=1-clamp(_age/(_h.active+.28),0,1),lp=vfx_palette(3),bx=[g.x-6,g.x+8,g.x-7,g.x],by=[g.y-145,g.y-83,g.y-46,g.y];
@@ -61,8 +63,8 @@ function hz_look_activate(_h) {
     if(variable_struct_exists(_h,"enc") && (k=="dragon_meteor" || k=="dragon_magma")) {
         // one eruption sound and one flash per attack frame; further fields of that frame only glow (several flashes at
         // once washed out the screen, recording 27.11.)
-        if(!variable_instance_exists(o,"enc_sfx_at") || o.enc_sfx_at!=o.v2_clock){fg_sfx(k=="dragon_meteor" ? "dragon_meteor" : "dragon_magma");o.enc_sfx_at=o.v2_clock;light_flash(g.x,g.y,min(300,g.radius*1.6+40),make_color_rgb(255,121,44),.7,.3,.02);}
-        else light_pulse(g.x,g.y,220,make_color_rgb(255,121,44),.6,.25);
+        if(!variable_instance_exists(o,"enc_sfx_at") || o.enc_sfx_at!=o.v2_clock){fg_sfx(k=="dragon_meteor" ? "dragon_meteor" : "dragon_magma");o.enc_sfx_at=o.v2_clock;light_flash(g.x,g.y,min(300,g.radius*1.6+40),style_ramp(1,1)[2],.7,.3,.02);}
+        else light_pulse(g.x,g.y,220,style_ramp(1,1)[2],.6,.25);
         if(k=="dragon_magma")hzd_spawn(o,g.x,g.y,g.radius,_h.active,round(g.x*.37+g.y*.71)+round(g.radius)); // fire tornado (scripts/hazard_depth)
         // the impact of the technique book in the damage frame (K46 Block 4): Stufe 6, enemy fire
         tech_fx_add("einschlag",g.x,g.y,1,1,.55,2,tech_fit("einschlag",1,g.radius),1,0,1);
@@ -71,22 +73,64 @@ function hz_look_activate(_h) {
     switch(k) {
         case "mini_charge":fg_sfx("dragon_slam");return true;
         case "mini_thorns":case "env_thorns":{fg_sfx("swamp_1");repeat(fxp_n(8)){var a=vfx_random(360);fxp_add(g.x+lengthdir_x(vfx_random(g.radius),a),g.y+lengthdir_y(vfx_random(g.radius),a),lengthdir_x(40,a),-vfx_random_range(20,50),vfx_random_range(.4,.7),5,vfx_choose(3,4),FXP_PUFF,FXP_LIT,-6,2,.2,.7);}return true;}
-        case "dragon_slam":fg_sfx("dragon_slam");return true;
+        case "dragon_slam":{fg_sfx("dragon_slam");var so=_h.ring_origin; // Bodeneinschlag: impact of the technique book in earth with its dust ring (K46)
+            tech_fx_add("einschlag",so.x,so.y,5,1,.55,2,2,1,0,1);tech_fx_add("staubkranz",so.x,so.y,5,0,.7,2,2,1,0,1);return true;}
         case "dragon_twister":return true; // the fire whirl's own sound plays at the release
         case "dragon_vortex":fg_sfx("dragon_vortex");return true;
         case "dragon_arc":case "dragon_bite":case "dragon_tail":case "dragon_beam_line":return true; // the breath/strike light comes from the dragon's state change
+        // the passes of the Feuerstrahl ignite with a soft pool on the beam in front of the mouth (K46, 04.12.2026: they
+        // fell through to the generic big flash at the mouth, radius 420 with glare, and lit the whole dragon white-yellow)
+        case "dragon_beam":light_pulse(g.x+lengthdir_x(260,g.angle),g.y+lengthdir_y(260,g.angle),240,style_ramp(1,1)[2],.6,.25);return true;
         case "dragon_burn_cell":return true; // the impact before it already flashed
-        case "dragon_meteor_cell":{var vr=combat_view_rect(),vx=(vr.left+vr.right)*.5,vy=(vr.top+vr.bottom)*.5;fg_sfx("dragon_meteor");light_flash(vx,vy,420,make_color_rgb(255,121,44),.7,.3,.02);fx_shock(vx,vy,260,3,.3);return true;}
+        case "dragon_meteor_cell":{var vr=combat_view_rect(),vx=(vr.left+vr.right)*.5,vy=(vr.top+vr.bottom)*.5;fg_sfx("dragon_meteor");light_flash(vx,vy,420,style_ramp(1,1)[2],.7,.3,.02);fx_shock(vx,vy,260,3,.3);return true;}
         case "dragon_cone":case "dragon_fire_ring":case "dragon_meteor_ring":case "dragon_magma_cell":{
             if(k=="dragon_fire_ring" && (!variable_instance_exists(o,"enc_sfx_at") || o.enc_sfx_at!=o.v2_clock)){o.enc_sfx_at=o.v2_clock;fg_sfx("dragon_wall");} // one crackle per ring (the cue of the former labyrinth)
             // one soft light per attack frame: three cones igniting together flashed the screen white (visual-qa 27.11.)
-            if(!variable_instance_exists(o,"enc_light_at") || o.enc_light_at!=o.v2_clock){o.enc_light_at=o.v2_clock;var cx=g.x,cy=g.y;if(g.shape=="sector"){cx+=lengthdir_x(min(g.radius,500)*.4,g.angle);cy+=lengthdir_y(min(g.radius,500)*.4,g.angle);}light_pulse(cx,cy,320,make_color_rgb(255,130,60),.8,.3);}
+            if(!variable_instance_exists(o,"enc_light_at") || o.enc_light_at!=o.v2_clock){o.enc_light_at=o.v2_clock;var cx=g.x,cy=g.y;if(g.shape=="sector"){cx+=lengthdir_x(min(g.radius,500)*.4,g.angle);cy+=lengthdir_y(min(g.radius,500)*.4,g.angle);}light_pulse(cx,cy,320,style_ramp(1,1)[2],.8,.3);}
             return true;
         }
-        case "mini_lightning":fg_sfx("lightning");light_pulse(g.x,g.y,700,make_color_rgb(184,213,255),1.5,.32);return true;
-        case "mini_lob":fg_sfx("explosion");light_pulse(g.x,g.y,390,make_color_rgb(255,139,72),1.5,.32);return true;
+        case "mini_lightning":fg_sfx("lightning");light_pulse(g.x,g.y,700,style_ramp(3,1)[1],1.5,.32);return true;
+        case "mini_lob":fg_sfx("explosion");light_pulse(g.x,g.y,390,style_ramp(1,1)[2],1.5,.32);return true;
     }
     return false;
+}
+/// The technique book on the strikes of every boss (K46, Techniken & Farben 5.5): a short strike on a circle shows the
+/// impact of Codex in its element in the damage frame (Stufe 1 for minibosses and elites, Stufe 6 for main bosses),
+/// earth adds the dust ring. Not for the dragon (its own ignitions), rings, cells, closing waves, the environment and the
+/// forest enemies (their own effect pictures). At most six impacts per boss and attack frame.
+function hz_tech_activate(_h) {
+    var k=_h.kind,g=_h.g,o=_h.owner;
+    if(!is_string(k) || string_pos("dragon_",k)==1 || string_pos("env_",k)==1 || string_pos("forest_",k)==1 || k=="mini_charge")return;
+    if(g.shape!="circle" || variable_struct_exists(_h,"cell") || variable_struct_exists(_h,"closing") || variable_struct_exists(_h,"ring_fn") || _h.expand_from>=0)return;
+    if(g.radius<16 || g.radius>260 || _h.active>1.2)return;
+    if(instance_exists(o)){if(!variable_instance_exists(o,"tech_at") || o.tech_at!=o.v2_clock){o.tech_at=o.v2_clock;o.tech_n=0;}if(o.tech_n>=6)return;o.tech_n++;}
+    var el=hz_element_of(k),row=(string_pos("mini_",k)==1 || string_pos("elite_",k)==1) ? 0 : 1;
+    tech_fx_add("einschlag",g.x,g.y,el,row,.55,2,tech_fit("einschlag",row,g.radius),1,0,1);
+    if(el==5)tech_fx_add("staubkranz",g.x,g.y,5,0,.6,2,clamp(round(g.radius*1.6/tech_width("staubkranz",0)),1,3),1,0,1);
+}
+/// Falling bodies (Fall, Techniken & Farben 2.4): meteors of the dragon and the twins, the ice rain, start the fall of the
+/// technique book so its damage column meets the impact (the warning pictures are off since 03.12.2026, the fall shows
+/// what comes from above).
+function hz_tech_pre(_h) {
+    var k=_h.kind;
+    if(_h.activated || variable_struct_exists(_h,"tech_pre") || !is_string(k))return;
+    if(k!="dragon_meteor" && k!="twins_meteor" && k!="twins_ice_rain")return;
+    if(_h.age<_h.warning-tech_fx_lead(.6))return;
+    _h.tech_pre=true;var row=k=="dragon_meteor" ? 1 : 0;
+    tech_fx_add("fall",_h.g.x,_h.g.y,hz_element_of(k),row,.6,0,tech_fit("fall",row,_h.g.radius),1,0,1);
+}
+/// Lasting ice and earth areas (Flaeche, Techniken & Farben 2.5): the field sheet of Codex loops at a few points inside
+/// the hit shape on a darkened ground instead of flat drawn shards; count from the area, phases offset.
+function hz_act_field(_g,_age,_seed,_el,_k) {
+    var vg=hz_vis_g(_g),w=tech_width("flaeche",0),v=combat_view_rect();
+    geo_fill(_g,merge_color(vfx_palette(_el)[0],c_black,.72),_k*.34); // darkened ground under the field (never a bright sheet)
+    var n=clamp(round(geo_area(vg)/(w*w*.55)),1,8);
+    for(var i=0;i<n;i++) {
+        var pt=i==0 ? geo_sample(vg,_g.shape=="circle" ? 0 : .5,.5) : geo_sample(vg,.15+.8*(vfx_hash(i,_seed+91)*.5+.5),vfx_hash(i,_seed+93)*.5+.5);
+        if(pt.x<v.left-80 || pt.x>v.right+80 || pt.y<v.top-20 || pt.y>v.bottom+100 || !telegraph_contains(_g,pt.x,pt.y))continue;
+        tech_loop_draw("flaeche",pt.x,pt.y-20,_el,0,_age*1.1+i*.37,_k,1);
+    }
+    draw_set_alpha(1);draw_set_color(c_white);
 }
 /// Remove the hazards of the running encounter attack of _b (e.g. the boss repositions mid-attack); pattern hazards stay.
 function bv2_clear_enc(_b) {
@@ -427,7 +471,7 @@ function hz_pre_render(_g,_col,_el,_later,_look,_x) {
 /// themselves in fx_attacks_lights).
 function hz_pre_lights(_rect) {
     if(!variable_global_exists("bv2_hazards"))return;
-    var lit=0,col=make_color_rgb(255,120,50);
+    var lit=0,col=style_ramp(1,1)[2]; // enemy fire of the colour table (K46)
     for(var i=0;i<array_length(global.bv2_hazards) && lit<8;i++) {
         var h=global.bv2_hazards[i];if(string_pos("dragon_",h.kind)!=1)continue;
         var look=hz_dragon_look(h);if(look=="" || look=="dust" || look=="quake")continue;
@@ -768,7 +812,11 @@ function hz_boss_rect() {
 /// Active picture of an attack without a look of its own, by element (30.11.2026: no framed surfaces any more): fire
 /// burns, ice and earth shoot up as shards, lightning crackles, poison boils. Always over exactly the hit geometry, the
 /// edge carried by the elements standing along it.
-function hz_act_auto(_g,_el,_age,_active,_seed) {
+/// _tech (K46): lasting areas (0.8 s and longer) of every element but lightning show the field of the technique book
+/// (Flaeche, hz_act_field) instead of the drawn shards, bubbles and flame cones; rings, lanes and cells keep their look
+/// (Welle/Ring waits for Codex), the dragon passes false (its own surfaces).
+function hz_act_auto(_g,_el,_age,_active,_seed,_tech=true) {
+    if(_tech && _active>=.8 && _el!=3 && _g.shape!="ring" && !geo_is_line(_g) && !geo_is_checker(_g) && tech_sprite("flaeche","k")>=0){var k=hz_act_fade(_age,_active);if(k>0)hz_act_field(_g,_age,_seed,_el,k);return;}
     switch(_el) {
         case 2:hz_act_spikes(_g,_age,_active,_seed,2);return;
         case 5:case 0:hz_act_spikes(_g,_age,_active,_seed,5);return;
@@ -779,6 +827,7 @@ function hz_act_auto(_g,_el,_age,_active,_seed) {
 /// Shards over the hit area (ice crystals, rock): they shoot up at once, stand while the area hurts and sink back.
 function hz_act_spikes(_g,_age,_active,_seed,_el) {
     var k=_age<=_active ? 1 : clamp(1-(_age-_active)/.3,0,1);if(k<=0)return;
+    if(_active>=.8 && !geo_is_line(_g) && !geo_is_checker(_g) && tech_sprite("flaeche","k")>=0){hz_act_field(_g,_age,_seed,_el,k);return;} // K46: lasting areas as Flaeche
     var live=_age<=_active,rise=clamp(.45+_age/.05,0,1)*(live ? 1 : k),pal=vfx_palette(_el),v=combat_view_rect(),vg=hz_vis_g(_g),round_shape=!geo_is_checker(_g) && !geo_is_line(_g);
     var inner=hz_act_budget(clamp(round(geo_area(vg)/520),8,70)),e=round_shape ? hz_pre_edge_pts(_g,13) : [],n=inner+hz_act_budget(array_length(e));
     var dark=merge_color(pal[0],c_black,.72),body=live ? pal[1] : merge_color(pal[1],c_gray,.6),side=live ? pal[0] : merge_color(pal[0],c_gray,.6);

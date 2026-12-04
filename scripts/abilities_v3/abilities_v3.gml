@@ -42,7 +42,7 @@ function ab3_cast(_spell,_target,_v) {
             fg_sfx("ice");break;}
         case AB3_TOTEM:{
             var two=spell_var(sid,"two"),n=two ? 2 : 1;
-            for(var k=0;k<n;k++){var ox=two ? (k==0 ? -42 : 42) : 0;array_push(A.totems,{x:pl.x+ox,y:pl.y+4,t:8,zap:0,arc:0,ids:[],dmg:ab3_dmg(sid,_v)});}
+            for(var k=0;k<n;k++){var ox=two ? (k==0 ? -42 : 42) : 0;array_push(A.totems,{x:pl.x+ox,y:pl.y+4,t:8,zap:0,arc:0,ids:[],dmg:ab3_dmg(sid,_v)});tech_summon(pl.x+ox,pl.y+4,3,tech_row(spell_level(AB3_TOTEM)));}
             while(array_length(A.totems)>4)array_delete(A.totems,0,1);
             fg_sfx("lightning");break;}
         default:ok=false;
@@ -221,6 +221,7 @@ function ab3_totem_step(_pl,_A,_dt) {
             if(fence){spell_v2_line(o.x,o.y-30,_pl.x,_pl.y-14,12,max(1,round(o.dmg*.5)),AB3_TOTEM,lv);chain_segment_add(o.x,o.y-48,_pl.x,_pl.y-20,1);}
         }
         if(o.t<=0) {
+            tech_summon(o.x,o.y,3,tech_row(lv),true); // the totem vanishes (K46 Vergehen)
             if(spell_var(AB3_TOTEM,"column")){spell_v2_area(o.x,o.y-10,140,o.dmg*3,AB3_TOTEM,lv);chain_segment_add(o.x-30,o.y-280,o.x,o.y-10,2,true);chain_segment_add(o.x+20,o.y-260,o.x,o.y-10,2,true);spell_fx_burst(o.x,o.y-10,140,3,.45,2);spell_impact_light(o.x,o.y-10,140,3,2,true);fg_sfx("lightning");}
             array_delete(T,i,1);
         }
@@ -249,7 +250,7 @@ function ab3_totem_draw(_A) {
         draw_set_color(make_color_rgb(60,90,140));draw_rectangle(o.x-6,o.y-40,o.x+6,o.y-36,false);
         var gl=.6+.4*sin(t*14+i);vfx_glow_disc(o.x,o.y-52,10,make_color_rgb(130,190,255),.35*gl*k);
         draw_set_color(make_color_rgb(225,245,255));draw_circle(o.x,o.y-52,4,false);
-        if(spell_var(AB3_TOTEM,"dome")){draw_set_alpha(.18*k);draw_set_color(make_color_rgb(130,190,255));draw_ellipse(o.x-90,o.y-60,o.x+90,o.y+60,true);}
+        if(spell_var(AB3_TOTEM,"dome")){draw_set_alpha(.18*k);draw_set_color(style_ramp(3)[1]);draw_ellipse(o.x-90,o.y-60,o.x+90,o.y+60,true);}
     }
     draw_set_alpha(1);draw_set_color(c_white);
 }
@@ -281,13 +282,15 @@ function ab3_field_step(_f,_dt) {
                 fxp_impact(_f.ex,_f.ey-6,5,.3);}
             break;}
         case "fist": // the stone fist falls where the roll began
-            if(_f.ticks==0 && _f.age>=.5){_f.ticks=1;spell_v2_area(_f.x,_f.y,_f.radius,_f.damage,AB3_QUAKE,_f.level);spell_fx_burst(_f.x,_f.y,_f.radius,5,.4,2);fxp_impact(_f.x,_f.y,5,.6);fg_sfx("explosion");}
+            if(_f.ticks==0 && _f.age>=.5-tech_fx_lead(.6) && !variable_struct_exists(_f,"pre")){_f.pre=true;tech_fx_add("fall",_f.x,_f.y,5,tech_row(_f.level),.6,0,1);} // K46 Fall, damage column on the hit
+            if(_f.ticks==0 && _f.age>=.5){_f.ticks=1;spell_v2_area(_f.x,_f.y,_f.radius,_f.damage,AB3_QUAKE,_f.level);spell_fx_burst(_f.x,_f.y,_f.radius,5,.4,2,"einschlag",tech_row(_f.level));
+                tech_fx_add("staubkranz",_f.x,_f.y,5,0,.6,2,max(1,round(_f.radius*1.6/tech_width("staubkranz",0))));fxp_impact(_f.x,_f.y,5,.6);fg_sfx("explosion");}
             break;
         case "souls": { // the swarm flies to its target and strikes
             var t=_f.target;if(!instance_exists(t) || t.hp<=0){var n=combat_nearest(pl,520);if(instance_exists(n))_f.target=n;else{_f.age=_f.duration;break;}t=_f.target;}
             var tx=t.x,ty=t.y-14,dd=point_distance(_f.x,_f.y,tx,ty),a=point_direction(_f.x,_f.y,tx,ty),sp=420*_dt;
             _f.x+=lengthdir_x(min(dd,sp),a);_f.y+=lengthdir_y(min(dd,sp),a);
-            if(dd<=sp+4){spell_v2_area(tx,ty,_f.radius,_f.damage,AB3_SOULS,_f.level);spell_fx_burst(tx,ty,_f.radius+10,4,.45,2);light_pulse(tx,ty,140,style_ramp(4)[2],.6,.25);
+            if(dd<=sp+4){spell_v2_area(tx,ty,_f.radius,_f.damage,AB3_SOULS,_f.level);spell_fx_burst(tx,ty,_f.radius+10,4,.45,2,"einschlag",tech_row(_f.level),1);light_pulse(tx,ty,140,style_ramp(4)[2],.6,.25);
                 if(spell_var(AB3_SOULS,"curse")){var C=spell_targets(tx,ty,90);for(var i=0;i<array_length(C);i++)C[i].curse_until=global.round_seconds+5;spell_field_add(AB3_SOULS,"cursering",tx,ty+10,90,0,5,4);}
                 _f.age=_f.duration;}
             break;}
@@ -305,6 +308,7 @@ function ab3_field_draw(_f,_k) {
         case "flance": { // an ice spear above its shadow
             var a=_f.back ? point_direction(_f.x,_f.y,ObjectPlayer.x,ObjectPlayer.y-10) : _f.angle,tx=_f.x-lengthdir_x(36,a),ty=_f.y-lengthdir_y(36,a);
             draw_set_alpha(.3*_k);draw_set_color(make_color_rgb(10,20,40));draw_line_width(tx,ty+18,_f.x,_f.y+18,4);
+            if(tech_flug_draw(_f.x-lengthdir_x(14,a),_f.y-6-lengthdir_y(14,a),2,tech_row(_f.level),a,_f.age,_k,0)){draw_set_alpha(1);return true;} // K46 Flug
             var ir=style_ramp(2);vfx_glow_line(tx,ty-6,_f.x,_f.y-6,8,ir[2],.35*_k);
             vfx_pixel_line(tx,ty-6,_f.x,_f.y-6,3,ir[1],_k);vfx_pixel_line(tx,ty-7,_f.x,_f.y-7,1,ir[0],_k);
             draw_set_alpha(_k);draw_set_color(ir[0]);draw_triangle(_f.x+lengthdir_x(8,a),_f.y-6+lengthdir_y(8,a),_f.x+lengthdir_x(3,a+90),_f.y-6+lengthdir_y(3,a+90),_f.x+lengthdir_x(3,a-90),_f.y-6+lengthdir_y(3,a-90),false);
@@ -318,9 +322,10 @@ function ab3_field_draw(_f,_k) {
         case "fist": { // a stone fist falls from above, its shadow grows
             var p=clamp(_f.age/.5,0,1),fy=lerp(_f.y-260,_f.y-10,p*p),pal=hzd_palette("earth");
             draw_set_alpha(.25+.35*p);draw_set_color(make_color_rgb(20,14,8));draw_ellipse(_f.x-_f.radius*p,_f.y+6-_f.radius*.35*p,_f.x+_f.radius*p,_f.y+6+_f.radius*.35*p,false);
-            if(_f.ticks==0){draw_set_alpha(1);draw_set_color(pal[0]);draw_rectangle(_f.x-16,fy-24,_f.x+16,fy+6,false);draw_set_color(pal[1]);draw_rectangle(_f.x-14,fy-22,_f.x+6,fy+4,false);draw_set_color(pal[2]);draw_rectangle(_f.x-14,fy-22,_f.x-8,fy-14,false);}
+            if(_f.ticks==0 && tech_sprite("fall","k")<0){draw_set_alpha(1);draw_set_color(pal[0]);draw_rectangle(_f.x-16,fy-24,_f.x+16,fy+6,false);draw_set_color(pal[1]);draw_rectangle(_f.x-14,fy-22,_f.x+6,fy+4,false);draw_set_color(pal[2]);draw_rectangle(_f.x-14,fy-22,_f.x-8,fy-14,false);}
             return true;}
         case "souls": { // a swarm of dark souls with pale cores
+            if(tech_flug_draw(_f.x,_f.y,4,tech_row(_f.level),tech_form_dir(_f,0),_f.age,_k,0))return true; // K46 Flug along its flight
             for(var i=0;i<7;i++){var a=_f.age*500+i*51,sx=_f.x+lengthdir_x(8+i,a),sy=_f.y+lengthdir_y(6+i*.6,a);var ar=style_ramp(4);draw_set_alpha(.8*_k);draw_set_color(ar[3]);draw_circle(sx,sy,3,false);draw_set_color(ar[0]);draw_rectangle(sx,sy,sx+1,sy+1,false);}
             return true;}
         case "twister":hzd_tornado(_f.x,_f.y,_f.radius,110,_f.age,0,_k,_f.x*.3,hzd_palette("wind"),hzd_quality(),false);return true;
@@ -500,11 +505,13 @@ function ab3_cooldown_haste() {return (!spell_legacy() && instance_exists(Object
 function ab3_golem_step(_pl,_S,_dt) {
     var lv=spell_level(AB3_GOLEM);if(lv<=0){_S.golems=[];return;}
     var v=ab3_pv_values(AB3_GOLEM,lv),n=spell_var(AB3_GOLEM,"second") ? 2 : 1,maxhp=v.hp*(spell_var(AB3_GOLEM,"bark") ? 2 : 1);
-    while(array_length(_S.golems)<n)array_push(_S.golems,{x:_pl.x+30,y:_pl.y,hp:maxhp,down:0,slam:2,root:2,rock:5,side:array_length(_S.golems),age:0});
+    while(array_length(_S.golems)<n){array_push(_S.golems,{x:_pl.x+30,y:_pl.y,hp:maxhp,down:0,slam:2,root:2,rock:5,side:array_length(_S.golems),age:0});tech_summon(_pl.x+30,_pl.y,6,tech_row(lv));}
     while(array_length(_S.golems)>n)array_pop(_S.golems);
     for(var i=0;i<array_length(_S.golems);i++) {
         var g=_S.golems[i];g.age+=_dt;
-        if(g.hp<=0){g.down-=_dt;if(g.down<=0){g.hp=maxhp;g.x=_pl.x+(g.side==0 ? 34 : -34);g.y=_pl.y;spell_fx_burst(g.x,g.y-14,30,6,.35,1);}continue;}
+        // falls (Vergehen) and stands up again (Beschwoerung) through the technique book (K46)
+        if(g.hp<=0){if(!variable_struct_exists(g,"gone") || !g.gone){g.gone=true;tech_summon(g.x,g.y,6,tech_row(lv),true);}
+            g.down-=_dt;if(g.down<=0){g.hp=maxhp;g.gone=false;g.x=_pl.x+(g.side==0 ? 34 : -34);g.y=_pl.y;tech_summon(g.x,g.y,6,tech_row(lv));}continue;}
         var gx=_pl.x+(g.side==0 ? 34 : -34),gy=_pl.y+6,k=1-exp(-3*_dt);g.x=lerp(g.x,gx,k);g.y=lerp(g.y,gy,k);
         // enemies at the golem hurt it (their own damage per second); thorn bark answers
         var hurt=0,gx0=g.x,gy0=g.y,thorns=spell_var(AB3_GOLEM,"thornbark"),td=round(4+2*lv);

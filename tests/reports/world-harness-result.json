@@ -1,64 +1,64 @@
 {
+  "passed": true,
   "checks": 100.0,
   "failures": [],
   "metrics": {
-    "load": {
-      "live": 184.0,
-      "step_us_max": 2717.0,
-      "enemies": 268.0,
-      "scenery_max": 1046.0,
-      "removed": 264.0,
-      "placed": 242.0
-    },
-    "back": {
-      "mist": 39.0,
-      "scenery_max": 1046.0,
-      "arrive": 1607.0,
-      "hits": 39.0,
-      "removed": 352.0,
-      "placed": 302.0
-    },
-    "zigzag": {
-      "scenery_max": 1043.0,
-      "arrive": 1740.0,
-      "hits": 42.0,
-      "removed": 339.0,
-      "placed": 285.0
-    },
-    "still": {
-      "scenery_max": 1046.0,
-      "arrive": 1340.0,
-      "hits": 30.0,
-      "mist": 30.0,
-      "dmg": 107.99999999999986
-    },
     "open": {
+      "removed": 206.0,
+      "placed": 106.0,
       "scenery": 1087.0,
       "after_begin": 943.0,
-      "path": 1041.628173828125,
-      "removed": 206.0,
-      "placed": 106.0
+      "path": 1041.628173828125
     },
     "forward": {
-      "scenery_max": 1043.0,
-      "arrive": 448.0,
       "removed": 213.0,
-      "placed": 166.0
+      "placed": 166.0,
+      "scenery_max": 1043.0,
+      "arrive": 448.0
     },
     "crowd": {
-      "waves": 1.0,
-      "old_alive": 261.1698113207547,
-      "old_line": 216.32075471698113,
-      "cap": 33.0,
       "new_alive": 32.63636363636363,
       "new_line": 26.93388429752066,
       "nearest_spawn": 253.74859619140625,
-      "new_max": 33.0
+      "new_max": 33.0,
+      "waves": 1.0,
+      "cap": 33.0,
+      "old_alive": 261.1698113207547,
+      "old_line": 216.32075471698113
+    },
+    "back": {
+      "removed": 352.0,
+      "placed": 302.0,
+      "mist": 39.0,
+      "scenery_max": 1046.0,
+      "arrive": 1607.0,
+      "hits": 39.0
+    },
+    "load": {
+      "removed": 264.0,
+      "placed": 242.0,
+      "live": 184.0,
+      "enemies": 268.0,
+      "step_us_max": 2525.0,
+      "scenery_max": 1046.0
+    },
+    "zigzag": {
+      "removed": 339.0,
+      "placed": 285.0,
+      "scenery_max": 1043.0,
+      "arrive": 1740.0,
+      "hits": 42.0
+    },
+    "still": {
+      "mist": 30.0,
+      "dmg": 107.99999999999986,
+      "scenery_max": 1046.0,
+      "arrive": 1340.0,
+      "hits": 30.0
     }
   },
-  "passed": true,
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261204-114044",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261204-140519",
   "exceptions": [],
   "captures": [],
   "test_type": "native Windows VM, injected input; not manual play"

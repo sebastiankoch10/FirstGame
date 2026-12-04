@@ -1,17 +1,1017 @@
 {
+  "rows": [
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": true,
+      "label": "storm_warden A1 P1",
+      "moved": 90.0,
+      "hazards": 3.0,
+      "max_beam": 2600.0,
+      "max_line": 2600.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": true,
+      "label": "storm_warden A1 P3",
+      "moved": 104.0,
+      "hazards": 7.0,
+      "max_beam": 2600.0,
+      "max_line": 2600.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": true,
+      "label": "storm_warden A2 P1",
+      "moved": 210.0,
+      "hazards": 3.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": true,
+      "label": "storm_warden A2 P3",
+      "moved": 111.0,
+      "hazards": 6.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": true,
+      "label": "storm_warden A3 P1",
+      "moved": 100.0,
+      "hazards": 18.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "storm_warden A3 P3",
+      "moved": 53.0,
+      "hazards": 8.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": true,
+      "label": "storm_warden A4 P1",
+      "moved": 32.0,
+      "hazards": 16.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": true,
+      "label": "storm_warden A4 P3",
+      "moved": 94.0,
+      "hazards": 32.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [
+        "dragon_meteor_ring"
+      ],
+      "contacts": 1.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "storm_warden A5 P1",
+      "moved": 27.0,
+      "hazards": 6.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "storm_warden A5 P3",
+      "moved": 28.0,
+      "hazards": 6.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "storm_warden A6 P1",
+      "moved": 347.0,
+      "hazards": 0.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 22.0,
+      "bullet_frames": 351.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "storm_warden A6 P3",
+      "moved": 347.0,
+      "hazards": 0.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 22.0,
+      "bullet_frames": 351.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "storm_warden A7 P1",
+      "moved": 192.0,
+      "hazards": 0.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 56.0,
+      "bullet_frames": 355.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "storm_warden A7 P3",
+      "moved": 192.0,
+      "hazards": 0.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 56.0,
+      "bullet_frames": 355.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "storm_warden A8 P1",
+      "moved": 0.0,
+      "hazards": 3.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "storm_warden A8 P3",
+      "moved": 66.0,
+      "hazards": 7.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [
+        "dragon_fire_ring"
+      ],
+      "contacts": 1.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "storm_warden A9 P1",
+      "moved": 133.0,
+      "hazards": 0.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 39.0,
+      "bullet_frames": 358.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "storm_warden A9 P3",
+      "moved": 133.0,
+      "hazards": 0.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 39.0,
+      "bullet_frames": 358.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "twins A1 P1",
+      "moved": 130.0,
+      "hazards": 0.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 18.0,
+      "bullet_frames": 361.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "twins A1 P3",
+      "moved": 112.0,
+      "hazards": 3.0,
+      "max_beam": 0.0,
+      "max_line": 277.7630920410156,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 19.0,
+      "bullet_frames": 361.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "twins A2 P1",
+      "moved": 0.0,
+      "hazards": 2.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "twins A2 P3",
+      "moved": 0.0,
+      "hazards": 2.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": true,
+      "label": "twins A3 P1",
+      "moved": 12.0,
+      "hazards": 8.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "twins A3 P3",
+      "moved": 29.0,
+      "hazards": 24.0,
+      "max_beam": 0.0,
+      "max_line": 1500.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "twins A4 P1",
+      "moved": 56.0,
+      "hazards": 2.0,
+      "max_beam": 0.0,
+      "max_line": 327.32537841796875,
+      "kinds": [
+        "twins_link"
+      ],
+      "contacts": 1.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "twins A4 P3",
+      "moved": 46.0,
+      "hazards": 2.0,
+      "max_beam": 0.0,
+      "max_line": 356.401123046875,
+      "kinds": [
+        "twins_link"
+      ],
+      "contacts": 1.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "twins A5 P1",
+      "moved": 0.0,
+      "hazards": 4.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "twins A5 P3",
+      "moved": 0.0,
+      "hazards": 4.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "twins A6 P1",
+      "moved": 42.0,
+      "hazards": 4.0,
+      "max_beam": 0.0,
+      "max_line": 2600.000244140625,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": true,
+      "label": "twins A6 P3",
+      "moved": 69.0,
+      "hazards": 10.0,
+      "max_beam": 0.0,
+      "max_line": 2600.000244140625,
+      "kinds": [
+        "twins_fire_cross"
+      ],
+      "contacts": 1.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": true,
+      "label": "twins A7 P1",
+      "moved": 120.0,
+      "hazards": 4.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": true,
+      "label": "twins A7 P3",
+      "moved": 120.0,
+      "hazards": 4.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "twins A8 P1",
+      "moved": 29.0,
+      "hazards": 12.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": true,
+      "label": "twins A8 P3",
+      "moved": 117.0,
+      "hazards": 8.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [
+        "twins_fire_flood"
+      ],
+      "contacts": 2.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "twins A9 P1",
+      "moved": 49.0,
+      "hazards": 6.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [
+        "twins_fire_nova"
+      ],
+      "contacts": 1.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "twins A9 P3",
+      "moved": 59.0,
+      "hazards": 6.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [
+        "twins_fire_nova"
+      ],
+      "contacts": 1.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "behemoth A1 P1",
+      "moved": 101.0,
+      "hazards": 9.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [
+        "swamp_spit"
+      ],
+      "contacts": 3.0,
+      "bullets": 3.0,
+      "bullet_frames": 180.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "behemoth A1 P3",
+      "moved": 101.0,
+      "hazards": 9.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [
+        "swamp_spit"
+      ],
+      "contacts": 3.0,
+      "bullets": 3.0,
+      "bullet_frames": 180.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": true,
+      "label": "behemoth A2 P1",
+      "moved": 85.0,
+      "hazards": 9.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "behemoth A2 P3",
+      "moved": 72.0,
+      "hazards": 21.0,
+      "max_beam": 0.0,
+      "max_line": 1050.0,
+      "kinds": [
+        "swamp_acid"
+      ],
+      "contacts": 2.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": true,
+      "label": "behemoth A3 P1",
+      "moved": 88.0,
+      "hazards": 12.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "behemoth A3 P3",
+      "moved": 0.0,
+      "hazards": 80.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "behemoth A4 P1",
+      "moved": 0.0,
+      "hazards": 12.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "behemoth A4 P3",
+      "moved": 0.0,
+      "hazards": 12.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": true,
+      "label": "behemoth A5 P1",
+      "moved": 55.0,
+      "hazards": 2.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "behemoth A5 P3",
+      "moved": 55.0,
+      "hazards": 4.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "behemoth A6 P1",
+      "moved": 0.0,
+      "hazards": 0.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "behemoth A6 P3",
+      "moved": 0.0,
+      "hazards": 3.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": true,
+      "label": "behemoth A7 P1",
+      "moved": 97.0,
+      "hazards": 2.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": true,
+      "label": "behemoth A7 P3",
+      "moved": 93.0,
+      "hazards": 2.0,
+      "max_beam": 365.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": true,
+      "label": "behemoth A8 P1",
+      "moved": 107.0,
+      "hazards": 2.0,
+      "max_beam": 0.0,
+      "max_line": 1500.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": true,
+      "label": "behemoth A8 P3",
+      "moved": 107.0,
+      "hazards": 2.0,
+      "max_beam": 0.0,
+      "max_line": 1500.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "behemoth A9 P1",
+      "moved": 121.0,
+      "hazards": 14.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "unsafe_frames": 0.0,
+      "frames": 390.0,
+      "start_unsafe": false,
+      "label": "behemoth A9 P3",
+      "moved": 121.0,
+      "hazards": 14.0,
+      "max_beam": 0.0,
+      "max_line": 0.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "bullets": 0.0,
+      "bullet_frames": 0.0
+    },
+    {
+      "hazards": 116.0,
+      "frames": 2700.0,
+      "catchups": 1.0,
+      "reach": 30.0,
+      "kinds": [
+        "dragon_twister",
+        "dragon_vortex",
+        "dragon_fire_ring",
+        "dragon_cone"
+      ],
+      "reach_abilities": [
+        "meteor",
+        "slam",
+        "arc"
+      ],
+      "contacts": 9.0,
+      "label": "storm_warden kite 560px",
+      "forced_catchup": true
+    },
+    {
+      "hazards": 51.0,
+      "frames": 2700.0,
+      "catchups": 4.0,
+      "reach": 31.0,
+      "kinds": [
+        "twins_trail_fire",
+        "twins_ice_flood",
+        "twins_ice_vortex",
+        "twins_fire_flood"
+      ],
+      "reach_abilities": [
+        "7",
+        "3",
+        "6",
+        "9",
+        "2"
+      ],
+      "contacts": 4.0,
+      "label": "twins kite 560px",
+      "forced_catchup": false
+    },
+    {
+      "hazards": 60.0,
+      "frames": 2700.0,
+      "catchups": 4.0,
+      "reach": 23.0,
+      "kinds": [
+        "swamp_bloom",
+        "swamp_acid",
+        "swamp_emerge",
+        "swamp_closing",
+        "swamp_spores"
+      ],
+      "reach_abilities": [
+        "9",
+        "3",
+        "2",
+        "8",
+        "4"
+      ],
+      "contacts": 9.0,
+      "label": "behemoth kite 560px",
+      "forced_catchup": false
+    },
+    {
+      "hazards": 4.0,
+      "unsafe_frames": 0.0,
+      "frames": 556.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "steps": [
+        "beam",
+        "arc"
+      ],
+      "label": "dragon sequence P1 Feuerschneise",
+      "moved": 143.0
+    },
+    {
+      "hazards": 12.0,
+      "unsafe_frames": 0.0,
+      "frames": 708.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "steps": [
+        "stomp",
+        "beam"
+      ],
+      "label": "dragon sequence P1 Glutboden",
+      "moved": 113.0
+    },
+    {
+      "hazards": 8.0,
+      "unsafe_frames": 0.0,
+      "frames": 843.0,
+      "kinds": [
+        "dragon_beam"
+      ],
+      "contacts": 3.0,
+      "steps": [
+        "arc",
+        "stomp",
+        "beam"
+      ],
+      "label": "dragon sequence P2 Glutfaecher",
+      "moved": 204.0
+    },
+    {
+      "hazards": 31.0,
+      "unsafe_frames": 0.0,
+      "frames": 1435.0,
+      "kinds": [
+        "dragon_beam"
+      ],
+      "contacts": 3.0,
+      "steps": [
+        "meteor",
+        "beam",
+        "wind"
+      ],
+      "label": "dragon sequence P2 Sternenbahn",
+      "moved": 104.0
+    },
+    {
+      "hazards": 7.0,
+      "unsafe_frames": 0.0,
+      "frames": 1021.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "steps": [
+        "slam",
+        "wind",
+        "stomp"
+      ],
+      "label": "dragon sequence P2 Erdbeben",
+      "moved": 43.0
+    },
+    {
+      "hazards": 18.0,
+      "unsafe_frames": 0.0,
+      "frames": 1503.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "steps": [
+        "beam",
+        "stomp",
+        "vortex"
+      ],
+      "label": "dragon sequence P3 Feuersturm",
+      "moved": 144.0
+    },
+    {
+      "hazards": 35.0,
+      "unsafe_frames": 0.0,
+      "frames": 1402.0,
+      "kinds": [
+        "dragon_meteor_ring"
+      ],
+      "contacts": 1.0,
+      "steps": [
+        "meteor",
+        "volley",
+        "slam"
+      ],
+      "label": "dragon sequence P3 Meteorhagel",
+      "moved": 162.0
+    },
+    {
+      "hazards": 20.0,
+      "unsafe_frames": 0.0,
+      "frames": 1380.0,
+      "kinds": [
+        "dragon_beam"
+      ],
+      "contacts": 3.0,
+      "steps": [
+        "beam",
+        "arc",
+        "beam"
+      ],
+      "label": "dragon sequence P3 Feuerwand",
+      "moved": 187.0
+    },
+    {
+      "hazards": 7.0,
+      "unsafe_frames": 0.0,
+      "frames": 1903.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "steps": [
+        "vortex",
+        "void",
+        "volley"
+      ],
+      "label": "dragon sequence P4 Inferno",
+      "moved": 110.0
+    },
+    {
+      "hazards": 32.0,
+      "unsafe_frames": 0.0,
+      "frames": 1735.0,
+      "kinds": [
+        "dragon_meteor_ring",
+        "dragon_meteor"
+      ],
+      "contacts": 2.0,
+      "steps": [
+        "wind",
+        "void",
+        "meteor"
+      ],
+      "label": "dragon sequence P4 Sturmauge",
+      "moved": 776.0
+    },
+    {
+      "hazards": 23.0,
+      "unsafe_frames": 0.0,
+      "frames": 1737.0,
+      "kinds": [],
+      "contacts": 0.0,
+      "steps": [
+        "arc",
+        "beam",
+        "arc",
+        "stomp"
+      ],
+      "label": "dragon sequence P4 Letzte Glut",
+      "moved": 323.0
+    }
+  ],
+  "passed": true,
+  "checks": 199.0,
+  "failures": [],
   "metrics": {
-    "seq_natural_sequences": 1.0,
-    "seq_natural_regular": 1.0,
-    "storm_warden_oracle_contacts": 2.0,
-    "storm_warden_cases": 18.0,
-    "storm_warden_cases_with_movement": 17.0,
-    "storm_warden_hazard_cases": 12.0,
-    "twins_oracle_contacts": 7.0,
-    "twins_cases": 18.0,
-    "twins_cases_with_movement": 13.0,
-    "twins_hazard_cases": 17.0,
-    "behemoth_oracle_contacts": 8.0,
-    "behemoth_cases": 18.0,
     "behemoth_cases_with_movement": 13.0,
     "behemoth_hazard_cases": 17.0,
     "storm_warden_kite_mean_distance": 427.13699954280145,
@@ -25,7 +1025,9 @@
     "twins_kite_reach": 31.0,
     "twins_catchups": 4.0,
     "behemoth_kite_mean_distance": 444.12827263726126,
+    "seq_natural_sequences": 1.0,
     "behemoth_natural_catchups": 4.0,
+    "seq_natural_regular": 1.0,
     "behemoth_kite_contacts": 9.0,
     "behemoth_kite_reach": 23.0,
     "behemoth_catchups": 4.0,
@@ -39,1022 +1041,20 @@
     "seq_P3_7_seconds": 23.0,
     "seq_P4_8_seconds": 31.716666666666665,
     "seq_P4_9_seconds": 28.916666666666668,
-    "seq_P4_10_seconds": 28.95
+    "seq_P4_10_seconds": 28.95,
+    "storm_warden_oracle_contacts": 2.0,
+    "storm_warden_cases": 18.0,
+    "storm_warden_cases_with_movement": 17.0,
+    "storm_warden_hazard_cases": 12.0,
+    "twins_oracle_contacts": 7.0,
+    "twins_cases": 18.0,
+    "twins_cases_with_movement": 13.0,
+    "twins_hazard_cases": 17.0,
+    "behemoth_oracle_contacts": 8.0,
+    "behemoth_cases": 18.0
   },
-  "rows": [
-    {
-      "label": "storm_warden A1 P1",
-      "hazards": 3.0,
-      "max_beam": 2600.0,
-      "max_line": 2600.0,
-      "moved": 90.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": true
-    },
-    {
-      "label": "storm_warden A1 P3",
-      "hazards": 7.0,
-      "max_beam": 2600.0,
-      "max_line": 2600.0,
-      "moved": 104.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": true
-    },
-    {
-      "label": "storm_warden A2 P1",
-      "hazards": 3.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 210.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": true
-    },
-    {
-      "label": "storm_warden A2 P3",
-      "hazards": 6.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 111.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": true
-    },
-    {
-      "label": "storm_warden A3 P1",
-      "hazards": 18.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 100.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": true
-    },
-    {
-      "label": "storm_warden A3 P3",
-      "hazards": 8.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 53.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "storm_warden A4 P1",
-      "hazards": 16.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 32.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": true
-    },
-    {
-      "label": "storm_warden A4 P3",
-      "hazards": 32.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 94.0,
-      "kinds": [
-        "dragon_meteor_ring"
-      ],
-      "contacts": 1.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": true
-    },
-    {
-      "label": "storm_warden A5 P1",
-      "hazards": 6.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 27.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "storm_warden A5 P3",
-      "hazards": 6.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 28.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "storm_warden A6 P1",
-      "hazards": 0.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 347.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 22.0,
-      "bullet_frames": 351.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "storm_warden A6 P3",
-      "hazards": 0.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 347.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 22.0,
-      "bullet_frames": 351.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "storm_warden A7 P1",
-      "hazards": 0.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 192.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 56.0,
-      "bullet_frames": 355.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "storm_warden A7 P3",
-      "hazards": 0.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 192.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 56.0,
-      "bullet_frames": 355.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "storm_warden A8 P1",
-      "hazards": 3.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 0.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "storm_warden A8 P3",
-      "hazards": 7.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 66.0,
-      "kinds": [
-        "dragon_fire_ring"
-      ],
-      "contacts": 1.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "storm_warden A9 P1",
-      "hazards": 0.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 133.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 39.0,
-      "bullet_frames": 358.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "storm_warden A9 P3",
-      "hazards": 0.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 133.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 39.0,
-      "bullet_frames": 358.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "twins A1 P1",
-      "hazards": 0.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 130.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 18.0,
-      "bullet_frames": 361.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "twins A1 P3",
-      "hazards": 3.0,
-      "max_beam": 0.0,
-      "max_line": 277.7630920410156,
-      "moved": 112.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 19.0,
-      "bullet_frames": 361.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "twins A2 P1",
-      "hazards": 2.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 0.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "twins A2 P3",
-      "hazards": 2.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 0.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "twins A3 P1",
-      "hazards": 8.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 12.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": true
-    },
-    {
-      "label": "twins A3 P3",
-      "hazards": 24.0,
-      "max_beam": 0.0,
-      "max_line": 1500.0,
-      "moved": 29.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "twins A4 P1",
-      "hazards": 2.0,
-      "max_beam": 0.0,
-      "max_line": 327.32537841796875,
-      "moved": 56.0,
-      "kinds": [
-        "twins_link"
-      ],
-      "contacts": 1.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "twins A4 P3",
-      "hazards": 2.0,
-      "max_beam": 0.0,
-      "max_line": 356.401123046875,
-      "moved": 46.0,
-      "kinds": [
-        "twins_link"
-      ],
-      "contacts": 1.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "twins A5 P1",
-      "hazards": 4.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 0.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "twins A5 P3",
-      "hazards": 4.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 0.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "twins A6 P1",
-      "hazards": 4.0,
-      "max_beam": 0.0,
-      "max_line": 2600.000244140625,
-      "moved": 42.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "twins A6 P3",
-      "hazards": 10.0,
-      "max_beam": 0.0,
-      "max_line": 2600.000244140625,
-      "moved": 69.0,
-      "kinds": [
-        "twins_fire_cross"
-      ],
-      "contacts": 1.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": true
-    },
-    {
-      "label": "twins A7 P1",
-      "hazards": 4.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 120.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": true
-    },
-    {
-      "label": "twins A7 P3",
-      "hazards": 4.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 120.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": true
-    },
-    {
-      "label": "twins A8 P1",
-      "hazards": 12.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 29.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "twins A8 P3",
-      "hazards": 8.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 117.0,
-      "kinds": [
-        "twins_fire_flood"
-      ],
-      "contacts": 2.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": true
-    },
-    {
-      "label": "twins A9 P1",
-      "hazards": 6.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 49.0,
-      "kinds": [
-        "twins_fire_nova"
-      ],
-      "contacts": 1.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "twins A9 P3",
-      "hazards": 6.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 59.0,
-      "kinds": [
-        "twins_fire_nova"
-      ],
-      "contacts": 1.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "behemoth A1 P1",
-      "hazards": 9.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 101.0,
-      "kinds": [
-        "swamp_spit"
-      ],
-      "contacts": 3.0,
-      "bullets": 3.0,
-      "bullet_frames": 180.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "behemoth A1 P3",
-      "hazards": 9.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 101.0,
-      "kinds": [
-        "swamp_spit"
-      ],
-      "contacts": 3.0,
-      "bullets": 3.0,
-      "bullet_frames": 180.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "behemoth A2 P1",
-      "hazards": 9.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 85.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": true
-    },
-    {
-      "label": "behemoth A2 P3",
-      "hazards": 21.0,
-      "max_beam": 0.0,
-      "max_line": 1050.0,
-      "moved": 72.0,
-      "kinds": [
-        "swamp_acid"
-      ],
-      "contacts": 2.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "behemoth A3 P1",
-      "hazards": 12.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 88.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": true
-    },
-    {
-      "label": "behemoth A3 P3",
-      "hazards": 80.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 0.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "behemoth A4 P1",
-      "hazards": 12.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 0.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "behemoth A4 P3",
-      "hazards": 12.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 0.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "behemoth A5 P1",
-      "hazards": 2.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 55.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": true
-    },
-    {
-      "label": "behemoth A5 P3",
-      "hazards": 4.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 55.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "behemoth A6 P1",
-      "hazards": 0.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 0.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "behemoth A6 P3",
-      "hazards": 3.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 0.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "behemoth A7 P1",
-      "hazards": 2.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 97.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": true
-    },
-    {
-      "label": "behemoth A7 P3",
-      "hazards": 2.0,
-      "max_beam": 365.0,
-      "max_line": 0.0,
-      "moved": 93.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": true
-    },
-    {
-      "label": "behemoth A8 P1",
-      "hazards": 2.0,
-      "max_beam": 0.0,
-      "max_line": 1500.0,
-      "moved": 107.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": true
-    },
-    {
-      "label": "behemoth A8 P3",
-      "hazards": 2.0,
-      "max_beam": 0.0,
-      "max_line": 1500.0,
-      "moved": 107.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": true
-    },
-    {
-      "label": "behemoth A9 P1",
-      "hazards": 14.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 121.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "label": "behemoth A9 P3",
-      "hazards": 14.0,
-      "max_beam": 0.0,
-      "max_line": 0.0,
-      "moved": 121.0,
-      "kinds": [],
-      "contacts": 0.0,
-      "bullets": 0.0,
-      "bullet_frames": 0.0,
-      "unsafe_frames": 0.0,
-      "frames": 390.0,
-      "start_unsafe": false
-    },
-    {
-      "kinds": [
-        "dragon_twister",
-        "dragon_vortex",
-        "dragon_fire_ring",
-        "dragon_cone"
-      ],
-      "reach": 30.0,
-      "reach_abilities": [
-        "meteor",
-        "slam",
-        "arc"
-      ],
-      "contacts": 9.0,
-      "forced_catchup": true,
-      "label": "storm_warden kite 560px",
-      "hazards": 116.0,
-      "frames": 2700.0,
-      "catchups": 1.0
-    },
-    {
-      "kinds": [
-        "twins_trail_fire",
-        "twins_ice_flood",
-        "twins_ice_vortex",
-        "twins_fire_flood"
-      ],
-      "reach": 31.0,
-      "reach_abilities": [
-        "7",
-        "3",
-        "6",
-        "9",
-        "2"
-      ],
-      "contacts": 4.0,
-      "forced_catchup": false,
-      "label": "twins kite 560px",
-      "hazards": 51.0,
-      "frames": 2700.0,
-      "catchups": 4.0
-    },
-    {
-      "kinds": [
-        "swamp_bloom",
-        "swamp_acid",
-        "swamp_emerge",
-        "swamp_closing",
-        "swamp_spores"
-      ],
-      "reach": 23.0,
-      "reach_abilities": [
-        "9",
-        "3",
-        "2",
-        "8",
-        "4"
-      ],
-      "contacts": 9.0,
-      "forced_catchup": false,
-      "label": "behemoth kite 560px",
-      "hazards": 60.0,
-      "frames": 2700.0,
-      "catchups": 4.0
-    },
-    {
-      "kinds": [],
-      "contacts": 0.0,
-      "steps": [
-        "beam",
-        "arc"
-      ],
-      "label": "dragon sequence P1 Feuerschneise",
-      "hazards": 4.0,
-      "unsafe_frames": 0.0,
-      "frames": 556.0,
-      "moved": 143.0
-    },
-    {
-      "kinds": [],
-      "contacts": 0.0,
-      "steps": [
-        "stomp",
-        "beam"
-      ],
-      "label": "dragon sequence P1 Glutboden",
-      "hazards": 12.0,
-      "unsafe_frames": 0.0,
-      "frames": 708.0,
-      "moved": 113.0
-    },
-    {
-      "kinds": [
-        "dragon_beam"
-      ],
-      "contacts": 3.0,
-      "steps": [
-        "arc",
-        "stomp",
-        "beam"
-      ],
-      "label": "dragon sequence P2 Glutfaecher",
-      "hazards": 8.0,
-      "unsafe_frames": 0.0,
-      "frames": 843.0,
-      "moved": 204.0
-    },
-    {
-      "kinds": [
-        "dragon_beam"
-      ],
-      "contacts": 3.0,
-      "steps": [
-        "meteor",
-        "beam",
-        "wind"
-      ],
-      "label": "dragon sequence P2 Sternenbahn",
-      "hazards": 31.0,
-      "unsafe_frames": 0.0,
-      "frames": 1435.0,
-      "moved": 104.0
-    },
-    {
-      "kinds": [],
-      "contacts": 0.0,
-      "steps": [
-        "slam",
-        "wind",
-        "stomp"
-      ],
-      "label": "dragon sequence P2 Erdbeben",
-      "hazards": 7.0,
-      "unsafe_frames": 0.0,
-      "frames": 1021.0,
-      "moved": 43.0
-    },
-    {
-      "kinds": [],
-      "contacts": 0.0,
-      "steps": [
-        "beam",
-        "stomp",
-        "vortex"
-      ],
-      "label": "dragon sequence P3 Feuersturm",
-      "hazards": 18.0,
-      "unsafe_frames": 0.0,
-      "frames": 1503.0,
-      "moved": 144.0
-    },
-    {
-      "kinds": [
-        "dragon_meteor_ring"
-      ],
-      "contacts": 1.0,
-      "steps": [
-        "meteor",
-        "volley",
-        "slam"
-      ],
-      "label": "dragon sequence P3 Meteorhagel",
-      "hazards": 35.0,
-      "unsafe_frames": 0.0,
-      "frames": 1402.0,
-      "moved": 162.0
-    },
-    {
-      "kinds": [
-        "dragon_beam"
-      ],
-      "contacts": 3.0,
-      "steps": [
-        "beam",
-        "arc",
-        "beam"
-      ],
-      "label": "dragon sequence P3 Feuerwand",
-      "hazards": 20.0,
-      "unsafe_frames": 0.0,
-      "frames": 1380.0,
-      "moved": 187.0
-    },
-    {
-      "kinds": [],
-      "contacts": 0.0,
-      "steps": [
-        "vortex",
-        "void",
-        "volley"
-      ],
-      "label": "dragon sequence P4 Inferno",
-      "hazards": 7.0,
-      "unsafe_frames": 0.0,
-      "frames": 1903.0,
-      "moved": 110.0
-    },
-    {
-      "kinds": [
-        "dragon_meteor_ring",
-        "dragon_meteor"
-      ],
-      "contacts": 2.0,
-      "steps": [
-        "wind",
-        "void",
-        "meteor"
-      ],
-      "label": "dragon sequence P4 Sturmauge",
-      "hazards": 32.0,
-      "unsafe_frames": 0.0,
-      "frames": 1735.0,
-      "moved": 776.0
-    },
-    {
-      "kinds": [],
-      "contacts": 0.0,
-      "steps": [
-        "arc",
-        "beam",
-        "arc",
-        "stomp"
-      ],
-      "label": "dragon sequence P4 Letzte Glut",
-      "hazards": 23.0,
-      "unsafe_frames": 0.0,
-      "frames": 1737.0,
-      "moved": 323.0
-    }
-  ],
-  "passed": true,
-  "checks": 199.0,
-  "failures": [],
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\boss\\20261204-111640",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\boss\\20261204-133904",
   "exceptions": [],
   "captures": [
     "behemoth-A2-P3.png",

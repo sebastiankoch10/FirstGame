@@ -168,7 +168,7 @@ function spell_lightning_strike(_e,_damage,_from_x,_from_y) {
     var dmg=_damage*((spell_var(103,"ladder") && spell_status_on(_e)) ? 2 : 1);
     apply_attack_damage(_e,dmg,ObjectPlayer,103);_e.shock_time=max(_e.shock_time,round(GetSpellData(103).shock_time));
     chain_segment_add(_from_x,_from_y,_e.x,_e.y-12,vfx_spell_band(103),true);impact_add(_e.x,_e.y-12,"lightning");
-    light_pulse(_e.x,_e.y-12,130,make_color_rgb(115,193,255),.5,.2);
+    light_pulse(_e.x,_e.y-12,130,style_ramp(3)[1],.5,.2);
     if(spell_var(103,"fork")){var n=spell_targets(_e.x,_e.y-12,90);for(var i=0;i<array_length(n);i++)if(n[i]!=_e){apply_attack_damage(n[i],dmg*.5,ObjectPlayer,103);chain_segment_add(_e.x,_e.y-12,n[i].x,n[i].y-12,1);break;}}
 }
 /// After a lightning cast (chain or storm cell): a ball lightning at the end, every third cast a column from the sky.
@@ -219,9 +219,9 @@ function spell_pillars_draw() {
     for(var i=0;i<array_length(global.spell_pillars);i++) {
         var p=global.spell_pillars[i],k=clamp(min(p.t,5-p.t)/.3,0,1),h=round(46*min(1,(5-p.t)/.25+.2));
         draw_set_alpha(.35*k);draw_set_color(make_color_rgb(10,20,40));draw_ellipse(p.x-18,p.y-5,p.x+18,p.y+5,false);
-        draw_set_alpha(.85*k);draw_set_color(make_color_rgb(70,140,200));draw_rectangle(p.x-9,p.y-h,p.x+9,p.y,false);
-        draw_set_color(make_color_rgb(170,225,255));draw_rectangle(p.x-9,p.y-h,p.x-2,p.y,false);
-        draw_set_color(make_color_rgb(235,250,255));draw_triangle(p.x-9,p.y-h,p.x+9,p.y-h,p.x,p.y-h-12,false);
+        draw_set_alpha(.85*k);draw_set_color(style_ramp(2)[2]);draw_rectangle(p.x-9,p.y-h,p.x+9,p.y,false);
+        draw_set_color(style_ramp(2)[1]);draw_rectangle(p.x-9,p.y-h,p.x-2,p.y,false);
+        draw_set_color(style_ramp(2)[0]);draw_triangle(p.x-9,p.y-h,p.x+9,p.y-h,p.x,p.y-h-12,false);
         draw_set_alpha(.5*k);draw_line(p.x-6,p.y-h+4,p.x-6,p.y-4);
     }
     draw_set_alpha(1);draw_set_color(c_white);
@@ -262,7 +262,7 @@ function spell_variant_field_step(_f,_dt) {
         case "orb": // ball lightning rolls to the nearest enemy and crackles
             var best=noone,bd=420,fx0=_f.x,fy0=_f.y;with(ObjectMonster)if(hp>0){var d=point_distance(x,y-10,fx0,fy0);if(d<bd){bd=d;best=id;}}
             if(instance_exists(best) && bd>8){var a=point_direction(_f.x,_f.y,best.x,best.y-10);_f.x+=lengthdir_x(min(bd,110*_dt),a);_f.y+=lengthdir_y(min(bd,110*_dt),a);}
-            if(_f.age>=_f.next){_f.next=_f.age+.3;spell_v2_area(_f.x,_f.y,_f.radius,_f.damage,_f.sid,_f.level);light_pulse(_f.x,_f.y,110,make_color_rgb(150,205,255),.45,.2);}
+            if(_f.age>=_f.next){_f.next=_f.age+.3;spell_v2_area(_f.x,_f.y,_f.radius,_f.damage,_f.sid,_f.level);light_pulse(_f.x,_f.y,110,style_ramp(3)[1],.45,.2);}
             break;
         case "vines": // vines of the stag's run: normal enemies that step in are held once
             if(_f.age>=_f.next){_f.next=_f.age+.25;var v=spell_targets(_f.x,_f.y,_f.radius);for(var i=0;i<array_length(v);i++){var e=v[i];if(boss_is_actor(e) || array_contains(_f.hit_ids,e.id))continue;array_push(_f.hit_ids,e.id);e.hit_stun=max(e.hit_stun,.8);}}
@@ -287,21 +287,21 @@ function spell_variant_field_draw(_f,_fa) {
             return true;
         case "orb":
             var r=9+2*sin(_f.age*30);draw_set_alpha(.35*k);draw_set_color(make_color_rgb(10,20,40));draw_ellipse(_f.x-10,_f.y+18,_f.x+10,_f.y+24,false);
-            draw_set_alpha(.5*k);draw_set_color(make_color_rgb(110,180,255));draw_circle(_f.x,_f.y,r+6,false);draw_set_alpha(.95*k);draw_set_color(make_color_rgb(225,245,255));draw_circle(_f.x,_f.y,r,false);
+            draw_set_alpha(.5*k);draw_set_color(style_ramp(3)[2]);draw_circle(_f.x,_f.y,r+6,false);draw_set_alpha(.95*k);draw_set_color(style_ramp(3)[0]);draw_circle(_f.x,_f.y,r,false);
             for(var i=0;i<3;i++){var a=_f.age*700+i*120;draw_line(_f.x,_f.y,_f.x+lengthdir_x(r+10,a),_f.y+lengthdir_y(r+10,a));}
             return true;
         case "frost":
-            draw_set_alpha(.22*k);draw_set_color(make_color_rgb(150,215,255));draw_ellipse(_f.x-_f.radius,_f.y-_f.radius*.7,_f.x+_f.radius,_f.y+_f.radius*.7,false);
-            vfx_pixel_ring(_f.x,_f.y,_f.radius,make_color_rgb(200,240,255),.6*k,_f.age*10,4,1);
-            for(var i=0;i<8;i++){var a=i*45+15,xx=_f.x+lengthdir_x(_f.radius*.6,a),yy=_f.y+lengthdir_y(_f.radius*.42,a);vfx_pixel_shard(xx,yy,10,make_color_rgb(210,240,255),.8*k);}
+            draw_set_alpha(.22*k);draw_set_color(style_ramp(2)[1]);draw_ellipse(_f.x-_f.radius,_f.y-_f.radius*.7,_f.x+_f.radius,_f.y+_f.radius*.7,false);
+            vfx_pixel_ring(_f.x,_f.y,_f.radius,style_ramp(2)[0],.6*k,_f.age*10,4,1);
+            for(var i=0;i<8;i++){var a=i*45+15,xx=_f.x+lengthdir_x(_f.radius*.6,a),yy=_f.y+lengthdir_y(_f.radius*.42,a);vfx_pixel_shard(xx,yy,10,style_ramp(2)[0],.8*k);}
             return true;
         case "vines":
-            for(var i=0;i<10;i++){var a=i*36+_f.x,xx=_f.x+lengthdir_x(_f.radius*(.4+.5*((i*7) mod 5)/5),a),yy=_f.y+6+lengthdir_y(_f.radius*.5,a);draw_set_alpha(.85*k);draw_set_color(make_color_rgb(60,120,50));draw_line(xx,yy,xx+3,yy-9);draw_set_color(make_color_rgb(140,200,90));draw_rectangle(xx+2,yy-10,xx+3,yy-9,false);}
+            for(var i=0;i<10;i++){var a=i*36+_f.x,xx=_f.x+lengthdir_x(_f.radius*(.4+.5*((i*7) mod 5)/5),a),yy=_f.y+6+lengthdir_y(_f.radius*.5,a);draw_set_alpha(.85*k);draw_set_color(style_ramp(6)[3]);draw_line(xx,yy,xx+3,yy-9);draw_set_color(style_ramp(6)[1]);draw_rectangle(xx+2,yy-10,xx+3,yy-9,false);}
             return true;
         case "lightcircle":case "holy":
-            draw_set_alpha(.18*k);draw_set_color(make_color_rgb(255,232,150));draw_ellipse(_f.x-_f.radius,_f.y-_f.radius*.6+10,_f.x+_f.radius,_f.y+_f.radius*.6+10,false);
-            vfx_pixel_ring(_f.x,_f.y+10,_f.radius,make_color_rgb(255,240,190),.7*k,_f.age*25,3,2);
-            for(var i=0;i<6;i++){var a=i*60+_f.age*40,xx=_f.x+lengthdir_x(_f.radius*.7,a),yy=_f.y+10+lengthdir_y(_f.radius*.42,a)-((_f.age*40+i*13) mod 40);draw_set_alpha(.8*k);draw_set_color(make_color_rgb(255,245,200));draw_rectangle(xx,yy,xx+1,yy+1,false);}
+            draw_set_alpha(.18*k);draw_set_color(style_ramp(7)[1]);draw_ellipse(_f.x-_f.radius,_f.y-_f.radius*.6+10,_f.x+_f.radius,_f.y+_f.radius*.6+10,false);
+            vfx_pixel_ring(_f.x,_f.y+10,_f.radius,style_ramp(7)[0],.7*k,_f.age*25,3,2);
+            for(var i=0;i<6;i++){var a=i*60+_f.age*40,xx=_f.x+lengthdir_x(_f.radius*.7,a),yy=_f.y+10+lengthdir_y(_f.radius*.42,a)-((_f.age*40+i*13) mod 40);draw_set_alpha(.8*k);draw_set_color(style_ramp(7)[0]);draw_rectangle(xx,yy,xx+1,yy+1,false);}
             return true;
     }
     return ab3_field_draw(_f,k); // field kinds of the new abilities
@@ -445,7 +445,7 @@ function spell_variant_pv3_step(_pl,_st,_dt) {
 }
 /// Hirschgeist, one stag (_side 0 behind the hero, 1 the second of the herd in front).
 function pv3_stag_step(_pl,_sg,_v5,_dt,_side) {
-    if(!_sg.active){_sg.active=true;_sg.x=_pl.x-30;_sg.y=_pl.y;_sg.t=_v5.every*(.5+_side*.5);_sg.state=0;}
+    if(!_sg.active){_sg.active=true;_sg.x=_pl.x-30;_sg.y=_pl.y;_sg.t=_v5.every*(.5+_side*.5);_sg.state=0;tech_summon(_sg.x,_sg.y,6,tech_row(spell_level(305)));} // appears (K46 Beschwoerung)
     _sg.age+=_dt;
     if(_sg.state==0) {
         var fd=(variable_instance_exists(_pl,"facing_direction") ? _pl.facing_direction : 0)+_side*180,k5=1-exp(-5*_dt);
@@ -483,7 +483,7 @@ function pv3_stag_step(_pl,_sg,_v5,_dt,_side) {
 /// Lichtfee, one fairy (_side 1: the second fairy on the other side of the circle).
 function pv3_fairy_step(_pl,_fy,_v6,_dt,_side) {
     var k6=1-exp(-6*_dt),fight=spell_var(306,"fight");
-    if(!_fy.active){_fy.active=true;_fy.x=_pl.x+20;_fy.y=_pl.y-40;_fy.t=_v6.every*(.5+_side*.5);}
+    if(!_fy.active){_fy.active=true;_fy.x=_pl.x+20;_fy.y=_pl.y-40;_fy.t=_v6.every*(.5+_side*.5);tech_summon(_fy.x,_fy.y+27,7,tech_row(spell_level(306)));} // appears (K46 Beschwoerung)
     _fy.age+=_dt;
     _fy.x=lerp(_fy.x,_pl.x+lengthdir_x(26,_fy.age*70+_side*180),k6);_fy.y=lerp(_fy.y,_pl.y-38+lengthdir_y(8,_fy.age*110),k6);
     _fy.t-=_dt;

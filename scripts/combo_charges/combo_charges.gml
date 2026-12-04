@@ -155,7 +155,7 @@ function combo_field_step(_f,_dt) {
             break;
         case "cx_crown": // Gewitterkrone: bolts on everything in view, one after another
             if(_f.age>=_f.next){_f.next=_f.age+.18;var r=combat_view_rect(0),list=[];with(ObjectMonster)if(hp>0 && point_in_rectangle(x,y,r.left,r.top,r.right,r.bottom))array_push(list,id);with(ObjectBossMonster)if(hp>0)array_push(list,id);
-                if(array_length(list)>0){var e=list[_f.ticks mod array_length(list)];_f.ticks++;apply_attack_damage(e,_f.damage,pl,-3);chain_segment_add(e.x-20,e.y-260,e.x,e.y-12,2,true);light_pulse(e.x,e.y-12,120,make_color_rgb(150,200,255),.5,.15);}}
+                if(array_length(list)>0){var e=list[_f.ticks mod array_length(list)];_f.ticks++;apply_attack_damage(e,_f.damage,pl,-3);chain_segment_add(e.x-20,e.y-260,e.x,e.y-12,2,true);light_pulse(e.x,e.y-12,120,style_ramp(3)[1],.5,.15);}}
             break;
         case "cx_beam": { // Sternenstrahl / Drachenatem: a beam from the hero; the fire breath sweeps through the densest group
             var t=noone;if(_f.sweep){var best=-1;with(ObjectMonster)if(hp>0 && point_distance(x,y,pl.x,pl.y)<420){var n=0,ex=x,ey=y;with(ObjectMonster)if(hp>0 && point_distance(x,y,ex,ey)<70)n++;if(n>best){best=n;t=id;}}}
@@ -166,6 +166,9 @@ function combo_field_step(_f,_dt) {
                 for(var i=0;i<array_length(v);i++)if(boss_point_segment_distance(v[i].x,v[i].y-10,_f.x,_f.y,ex,ey)<=_f.radius+v[i].contact_radius){apply_attack_damage(v[i],_f.damage,pl,-3);if(_f.el==0)v[i].burn_time=max(v[i].burn_time,60);}}
             break;}
         case "cx_ally": { // companions and clones: walk to the nearest enemy and strike it
+            // they appear and vanish through the technique book (K46 Beschwoerung, Vergehen), clones and the knight as well
+            if(!variable_struct_exists(_f,"summoned")){_f.summoned=true;tech_summon(_f.x,_f.y,_f.element,0);}
+            if(_f.age>=_f.duration-.3 && !variable_struct_exists(_f,"vanished")){_f.vanished=true;tech_summon(_f.x,_f.y,_f.element,0,true);}
             var t=combat_nearest(pl,420),goal_x=pl.x+(_f.style=="clone" || _f.style=="golem" ? -30 : 0),goal_y=pl.y-(_f.style=="falcon" || _f.style=="eagle" || _f.style=="phoenix" ? 50 : 0);
             if(_f.style=="phoenix"){goal_x=pl.x+lengthdir_x(120,_f.age*120);goal_y=pl.y-20+lengthdir_y(80,_f.age*120);}
             else if(instance_exists(t)){goal_x=t.x;goal_y=t.y-(_f.style=="falcon" || _f.style=="eagle" ? 40 : 0);}
@@ -197,22 +200,22 @@ function combo_field_draw(_f,_k) {
         case "cx_storm": // three rings of wind turning at different heights, the near one brightest (3D)
             for(var l=0;l<3;l++){var rr=_f.radius*(.55+l*.22),h=6+l*10,a0=_f.age*(700-l*120);for(var s=0;s<14;s++){var a=a0+s*25,px=_f.x+lengthdir_x(rr,a),py=_f.y-h+lengthdir_y(rr*.45,a),front=lengthdir_y(1,a)>0;draw_set_alpha((front ? .75 : .3)*_k);draw_set_color(front ? ec : merge_color(ec,c_black,.4));draw_rectangle(px,py,px+(front ? 2 : 1),py+1,false);}}
             return true;
-        case "cx_wave": var rr=_f.radius*clamp(_f.age/_f.duration,0,1);draw_set_alpha(.6*_k);draw_set_color(make_color_rgb(190,150,255));draw_ellipse(_f.x-rr,_f.y-rr*.55,_f.x+rr,_f.y+rr*.55,true);draw_set_alpha(.3*_k);draw_ellipse(_f.x-rr*.9,_f.y-rr*.5-8,_f.x+rr*.9,_f.y+rr*.5-8,true);return true;
-        case "cx_rain": for(var i=0;i<10;i++){var a=i*36+_f.age*50,r=_f.radius*((i*7) mod 10)/10,px=_f.x+lengthdir_x(r,a),py=_f.y+lengthdir_y(r*.5,a),fall=((_f.age*3+i*.1) mod 1);draw_set_alpha(.4*_k);draw_set_color(c_black);draw_ellipse(px-3,py-1,px+3,py+1,false);draw_set_alpha(.9*_k);draw_set_color(make_color_rgb(230,220,190));draw_line(px-6*(1-fall),py-90*(1-fall),px,py-80*(1-fall)+10);}return true;
+        case "cx_wave": var rr=_f.radius*clamp(_f.age/_f.duration,0,1);draw_set_alpha(.6*_k);draw_set_color(style_ramp(4)[1]);draw_ellipse(_f.x-rr,_f.y-rr*.55,_f.x+rr,_f.y+rr*.55,true);draw_set_alpha(.3*_k);draw_ellipse(_f.x-rr*.9,_f.y-rr*.5-8,_f.x+rr*.9,_f.y+rr*.5-8,true);return true;
+        case "cx_rain": for(var i=0;i<10;i++){var a=i*36+_f.age*50,r=_f.radius*((i*7) mod 10)/10,px=_f.x+lengthdir_x(r,a),py=_f.y+lengthdir_y(r*.5,a),fall=((_f.age*3+i*.1) mod 1);draw_set_alpha(.4*_k);draw_set_color(c_black);draw_ellipse(px-3,py-1,px+3,py+1,false);draw_set_alpha(.9*_k);draw_set_color(style_ramp(0)[1]);draw_line(px-6*(1-fall),py-90*(1-fall),px,py-80*(1-fall)+10);}return true;
         case "cx_iai": if(_f.ticks>0){var ex=_f.x+lengthdir_x(520,_f.angle),ey=_f.y+lengthdir_y(520,_f.angle),q=clamp(1-(_f.age-.3)/.5,0,1);vfx_glow_line(_f.x,_f.y,ex,ey,10,ec,.5*q*_k);vfx_pixel_line(_f.x,_f.y,ex,ey,2,c_white,q*_k);if(variable_struct_exists(_f,"angle2")){var cx=(_f.x+ex)*.5,cy=(_f.y+ey)*.5;vfx_pixel_line(cx-lengthdir_x(200,_f.angle2),cy-lengthdir_y(200,_f.angle2),cx+lengthdir_x(200,_f.angle2),cy+lengthdir_y(200,_f.angle2),2,ec,q*_k);}}else{draw_set_alpha(.5*_k);draw_set_color(c_white);draw_circle(pl.x,pl.y-14,6+_f.age*20,true);}return true;
         case "cx_burn":case "cx_meteorball":
-            if(_f.kind=="cx_meteorball" && _f.ticks==0){var p=clamp(_f.age/.7,0,1),bx=lerp(_f.x-160,_f.x,p),by=lerp(_f.y-340,_f.y,p);draw_set_alpha(.25+.4*p);draw_set_color(c_black);draw_ellipse(_f.x-_f.radius*.4*p,_f.y-_f.radius*.15*p,_f.x+_f.radius*.4*p,_f.y+_f.radius*.15*p,false);draw_set_alpha(1);draw_set_color(make_color_rgb(80,60,50));draw_circle(bx,by,22,false);draw_set_color(make_color_rgb(255,150,60));draw_circle(bx-6,by-6,10,false);for(var s=0;s<8;s++){var a=s*45;draw_set_color(make_color_rgb(200,190,170));draw_triangle(bx+lengthdir_x(20,a-8),by+lengthdir_y(20,a-8),bx+lengthdir_x(20,a+8),by+lengthdir_y(20,a+8),bx+lengthdir_x(30,a),by+lengthdir_y(30,a),false);}vfx_pixel_streak(bx-80,by-160,bx,by,make_color_rgb(255,140,50),.9);return true;}
-            draw_set_alpha(.25*_k);draw_set_color(make_color_rgb(90,20,0));draw_ellipse(_f.x-_f.radius,_f.y-_f.radius*.5,_f.x+_f.radius,_f.y+_f.radius*.5,false);
-            for(var i=0;i<8;i++){var a=i*45+_f.x,px=_f.x+lengthdir_x(_f.radius*.6,a),py=_f.y+lengthdir_y(_f.radius*.3,a),fl=10+6*sin(_f.age*9+i);draw_set_alpha(.8*_k);draw_set_color(make_color_rgb(255,140,40));draw_triangle(px-4,py,px+4,py,px,py-fl,false);}
+            if(_f.kind=="cx_meteorball" && _f.ticks==0){var p=clamp(_f.age/.7,0,1),bx=lerp(_f.x-160,_f.x,p),by=lerp(_f.y-340,_f.y,p);draw_set_alpha(.25+.4*p);draw_set_color(c_black);draw_ellipse(_f.x-_f.radius*.4*p,_f.y-_f.radius*.15*p,_f.x+_f.radius*.4*p,_f.y+_f.radius*.15*p,false);draw_set_alpha(1);draw_set_color(style_ramp(5)[3]);draw_circle(bx,by,22,false);draw_set_color(style_ramp(1)[1]);draw_circle(bx-6,by-6,10,false);for(var s=0;s<8;s++){var a=s*45;draw_set_color(style_ramp(5)[1]);draw_triangle(bx+lengthdir_x(20,a-8),by+lengthdir_y(20,a-8),bx+lengthdir_x(20,a+8),by+lengthdir_y(20,a+8),bx+lengthdir_x(30,a),by+lengthdir_y(30,a),false);}vfx_pixel_streak(bx-80,by-160,bx,by,style_ramp(1)[2],.9);return true;}
+            draw_set_alpha(.25*_k);draw_set_color(style_ramp(1)[3]);draw_ellipse(_f.x-_f.radius,_f.y-_f.radius*.5,_f.x+_f.radius,_f.y+_f.radius*.5,false);
+            for(var i=0;i<8;i++){var a=i*45+_f.x,px=_f.x+lengthdir_x(_f.radius*.6,a),py=_f.y+lengthdir_y(_f.radius*.3,a),fl=10+6*sin(_f.age*9+i);draw_set_alpha(.8*_k);draw_set_color(style_ramp(1)[2]);draw_triangle(px-4,py,px+4,py,px,py-fl,false);}
             return true;
-        case "cx_orbit":draw_set_alpha(.9*_k);draw_set_color(make_color_rgb(225,245,255));draw_circle(_f.x,_f.y,6,false);draw_set_alpha(.4*_k);draw_set_color(make_color_rgb(120,180,255));draw_circle(_f.x,_f.y,12,false);return true;
+        case "cx_orbit":draw_set_alpha(.9*_k);draw_set_color(style_ramp(3)[0]);draw_circle(_f.x,_f.y,6,false);draw_set_alpha(.4*_k);draw_set_color(style_ramp(3)[2]);draw_circle(_f.x,_f.y,12,false);return true;
         case "cx_titan": // a huge spiked ball with a highlight above its shadow
             draw_set_alpha(.35*_k);draw_set_color(c_black);draw_ellipse(_f.x-36,_f.y+22,_f.x+36,_f.y+34,false);
-            draw_set_alpha(_k);draw_set_color(make_color_rgb(70,70,80));draw_circle(_f.x,_f.y,30,false);draw_set_color(make_color_rgb(120,120,135));draw_circle(_f.x-6,_f.y-6,22,false);draw_set_color(make_color_rgb(220,220,235));draw_circle(_f.x-12,_f.y-12,6,false);
-            for(var s=0;s<10;s++){var a=s*36+_f.ang;draw_set_color(make_color_rgb(200,200,210));draw_triangle(_f.x+lengthdir_x(28,a-7),_f.y+lengthdir_y(28,a-7),_f.x+lengthdir_x(28,a+7),_f.y+lengthdir_y(28,a+7),_f.x+lengthdir_x(42,a),_f.y+lengthdir_y(42,a),false);}
+            draw_set_alpha(_k);draw_set_color(style_ramp(0)[3]);draw_circle(_f.x,_f.y,30,false);draw_set_color(style_ramp(0)[2]);draw_circle(_f.x-6,_f.y-6,22,false);draw_set_color(style_ramp(0)[0]);draw_circle(_f.x-12,_f.y-12,6,false);
+            for(var s=0;s<10;s++){var a=s*36+_f.ang;draw_set_color(style_ramp(0)[1]);draw_triangle(_f.x+lengthdir_x(28,a-7),_f.y+lengthdir_y(28,a-7),_f.x+lengthdir_x(28,a+7),_f.y+lengthdir_y(28,a+7),_f.x+lengthdir_x(42,a),_f.y+lengthdir_y(42,a),false);}
             return true;
-        case "cx_shatter":if(_f.ticks==0){draw_set_alpha(.18*_k);draw_set_color(make_color_rgb(170,230,255));draw_ellipse(_f.x-_f.radius,_f.y-_f.radius*.55,_f.x+_f.radius,_f.y+_f.radius*.55,false);vfx_pixel_ring(_f.x,_f.y,_f.radius,make_color_rgb(220,245,255),.7*_k,_f.age*15,4,2);}return true;
-        case "cx_crown":for(var i=0;i<6;i++){var a=i*60+_f.age*90,px=pl.x+lengthdir_x(18,a),py=pl.y-46+lengthdir_y(6,a);draw_set_alpha(.8*_k);draw_set_color(make_color_rgb(170,210,255));draw_triangle(px-2,py,px+2,py,px,py-7,false);}return true;
+        case "cx_shatter":if(_f.ticks==0){draw_set_alpha(.18*_k);draw_set_color(style_ramp(2)[1]);draw_ellipse(_f.x-_f.radius,_f.y-_f.radius*.55,_f.x+_f.radius,_f.y+_f.radius*.55,false);vfx_pixel_ring(_f.x,_f.y,_f.radius,style_ramp(2)[0],.7*_k,_f.age*15,4,2);}return true;
+        case "cx_crown":for(var i=0;i<6;i++){var a=i*60+_f.age*90,px=pl.x+lengthdir_x(18,a),py=pl.y-46+lengthdir_y(6,a);draw_set_alpha(.8*_k);draw_set_color(style_ramp(3)[1]);draw_triangle(px-2,py,px+2,py,px,py-7,false);}return true;
         case "cx_beam": { // beam with a hot core, a glow and rings along it
             var ex=_f.x+lengthdir_x(460,_f.angle),ey=_f.y+lengthdir_y(460,_f.angle),c1=_f.el==0 ? style_ramp(1)[2] : make_color_rgb(190,170,255),c2=_f.el==0 ? style_ramp(1)[1] : make_color_rgb(250,245,255); // fire from the table; the star beam keeps its class colour
             gpu_set_blendmode(bm_add);vfx_glow_line(_f.x,_f.y,ex,ey,_f.radius*1.6,c1,.45*_k);gpu_set_blendmode(bm_normal);
@@ -240,7 +243,7 @@ function combo_field_draw(_f,_k) {
             }
             if(variable_struct_exists(_f,"strike") && _f.strike>0){draw_set_alpha(_f.strike*4*_k);draw_set_color(ec);draw_circle(_f.x+14*fc,_f.y-12,10,true);}
             return true;}
-        case "cx_stop":if(_f.ticks==0){draw_set_alpha(.14*_k);draw_set_color(make_color_rgb(180,220,255));var r=combat_view_rect(0);draw_rectangle(r.left,r.top,r.right,r.bottom,false);}return true;
+        case "cx_stop":if(_f.ticks==0){draw_set_alpha(.14*_k);draw_set_color(style_ramp(2)[1]);var r=combat_view_rect(0);draw_rectangle(r.left,r.top,r.right,r.bottom,false);}return true;
         case "cx_dash":return true;
     }
     return rx_field_draw(_f,_k); // fields of the reactions (scripts/reactions)

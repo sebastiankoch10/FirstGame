@@ -5,9 +5,9 @@ Source: FirstGame_ArtPack/vfx/stil_2026-12/{techniken,bausteine}/<name>/<sheet>_
 cells of 512 x 512, eight time columns, three rows (Stufe 1, 6, 9; building blocks and the shell break have one row),
 one art pixel = 2 x 2 file pixels (contract in the
 folder READMEs). The tool keeps every second pixel, so one stored pixel is one art pixel (--check verifies that the
-blocks are exact); the game draws the sprites at 2 without filtering, an art pixel is then 2 x 2 world pixels like the
-rest of the world (Visuelles Leitbild 7.3), and colours the gray through the ramp of the element and side
-(sh_fx_ramp, scripts/style_colors). Gray 24/48/80/112/152/188/224/255 maps to shadow, body, light and core.
+blocks are exact); the game draws them 1:1 or at whole multiples (scripts/technique_fx, TECH_SCALE, tech_fit), one art
+pixel = one world unit like the figures (Visuelles Leitbild 4.2), and colours the gray through the ramp of the element
+and side (sh_fx_ramp with the dark foot, scripts/style_colors). Gray 24..255 maps to shadow, body, light and core.
 
 Writes spr_tech_<key>_<layer> (layer f = ferne, k = kern, n = naehe) with 24 or 8 frames (row * 8 + column) and the origin
 on the anchor of lieferung.json. A layer that is empty in every cell is not written (scripts/technique_fx checks
@@ -45,12 +45,19 @@ LAYERS = {"f": "ferne", "k": "kern", "n": "naehe"}
 
 # key: (folder under the book, sheet prefix). Users in scripts/technique_fx (tech_fx_table).
 USED = {
-    "einschlag": ("techniken/einschlag", "einschlag"),      # impacts: Feuerball, Kettenblitz rank 6, Sonnenurteil, dragon (Stufe 9 carries the Haki ring)
-    "fall": ("techniken/fall", "fall"),                     # falling light: Sternenfall
+    "einschlag": ("techniken/einschlag", "einschlag"),      # impacts: Feuerball, Sonnenurteil, Bebenschritt, boss strikes, dragon meteor and magma
+    "fall": ("techniken/fall", "fall"),                     # falling bodies: Sternenfall, the dragon's meteors
     "aura": ("techniken/aura_schild", "aura_schild"),       # shells: Splitterschild, Lebensschild, Bollwerk
     "aura_bruch": ("techniken/aura_schild", "aura_schild_bruch"),
     "lichtsaeule": ("bausteine/lichtsaeule", "lichtsaeule"),  # Sonnenurteil
     "wirbel": ("techniken/wirbel", "wirbel"),               # the dragon's fire tornados (hzd_tornado)
+    "flug": ("techniken/flug", "flug"),                     # projectiles: Frostlanze, Seelenernte, every enemy shot
+    "kette": ("techniken/kette", "kette"),                  # Kettenblitz rank 6: the crackle at each target
+    "flaeche": ("techniken/flaeche", "flaeche"),            # lasting ice and earth areas of the bosses (hz_act_spikes)
+    "beschwoerung": ("techniken/beschwoerung", "beschwoerung"),  # companions, totems and clones appear
+    "vergehen": ("techniken/beschwoerung", "beschwoerung_vergehen"),  # ... and vanish
+    "haki": ("bausteine/haki_kranz", "haki_kranz"),         # rank 9 of the own techniques (Haki ramp)
+    "staubkranz": ("bausteine/staubkranz", "staubkranz"),   # earth impacts: Bebenschritt, the dragon's slam, boss stomps
 }
 
 

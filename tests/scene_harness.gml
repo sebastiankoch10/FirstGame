@@ -35,6 +35,7 @@ function sc_menu_tick() {
     if(global.sc_stage!=0)return;
     global.sc_stage=1;menu_mode="main";
     if(SC_SCENE=="boss"){boss_test_start(SC_BOSS,15,SC_CLASS,1337,SC_ABILITY,false,1,9);return;} // unlock stage 9 fixed: every ability can be filmed at the calibrated minute-15 scaling
+    if(SC_SCENE=="techfoe"){boss_test_start(SC_BOSS,SC_MINUTE,SC_CLASS,1337,-1,false,1,9);return;} // K46: the main boss --boss (behemoth, twins) at --minute
     if(SC_SCENE=="dragonsheet" || SC_SCENE=="dragonfilm" || SC_SCENE=="dragonult" || SC_SCENE=="techboss"){boss_test_start("storm_warden",30,SC_CLASS,1337,-1,false,1,9);return;} // the dragon at its own minute (end boss, minute 30)
     menu_activate(0);menu_activate(sc_class_index());menu_activate(SC_LEVEL_INDEX);
 }
@@ -114,7 +115,8 @@ function sc_controller_tick() {
     if(!variable_global_exists("sc_stage") || !instance_exists(ObjectPlayer))return;
     global.sc_frame++;var f=global.sc_frame,pl=ObjectPlayer;global.sc_press=-1;
     pl.hp=max(pl.hp,pl.max_hp*.9);
-    if(SC_SCENE=="dragonsheet" || SC_SCENE=="dragonfilm" || SC_SCENE=="dragonult" || SC_SCENE=="techboss"){if(variable_global_exists("boss_test") && is_struct(global.boss_test))global.boss_test.invulnerable=true;if(SC_SCENE=="dragonfilm")sc_film_tick(f);else if(SC_SCENE=="dragonult")sc_ult_tick(f);else sc_dragon_tick(f);return;}
+    if(SC_SCENE=="techmini"){sc_mini_tick(f);return;}
+    if(SC_SCENE=="dragonsheet" || SC_SCENE=="dragonfilm" || SC_SCENE=="dragonult" || SC_SCENE=="techboss" || SC_SCENE=="techfoe"){if(variable_global_exists("boss_test") && is_struct(global.boss_test))global.boss_test.invulnerable=true;if(SC_SCENE=="dragonfilm")sc_film_tick(f);else if(SC_SCENE=="dragonult")sc_ult_tick(f);else sc_dragon_tick(f);return;}
     // --boss-hp: start the boss in a later phase (phase follows HP), once
     if(SC_BOSS_HP<1 && instance_exists(global.active_boss) && !variable_global_exists("sc_hp_set")){global.sc_hp_set=true;global.active_boss.hp=global.active_boss.max_hp*SC_BOSS_HP;}
     if(SC_SCENE=="boss"){if(variable_global_exists("boss_test") && is_struct(global.boss_test))global.boss_test.invulnerable=true;}
@@ -141,7 +143,26 @@ function sc_controller_tick() {
 // (they would cover the dragon's effects). Then four timed fights of 60 s against the dragon (sc_dragon_fights): its
 // life is raised a hundredfold for the window, so it never dies and stays in phase 1; the damage dealt gives the damage
 // per second and the time the real dragon would last.
+// ---------------------------------------------------------------- techmini (K46 Technikbuch)
+// The three minibosses one after another, each attacking ten seconds on its own rotation (lightning, lob, fan, charge,
+// ring, thorns, cage); a picture every 40 frames, the figure unhurt and without own attacks.
+function sc_mini_tick(_f) {
+    var pl=ObjectPlayer;
+    if(!variable_global_exists("sc_mn"))global.sc_mn={shots:[],end_:false};
+    var D=global.sc_mn,M=[["mini_sentinel","Waldwaechter"],["mini_warden","Runenwaechter"],["mini_thornkeeper","Dornenhueter"]];global.sc_shot=-1;global.sc_move=-1;
+    if(_f==20)game_set_speed(240,gamespeed_fps);
+    if(_f<120 || D.end_)return;
+    pl.hp=pl.max_hp;global.next_levelup_time=1000000000;pl.weapon_cooldown=99999;pl.class_pending=0;global.active_spells=[];
+    if(instance_exists(ObjectSpawner))ObjectSpawner.population_timer=999;
+    var t=_f-120,k=t div 720,q=t mod 720;
+    if(k>=3){D.end_=true;troom_clear_boss();show_debug_message("SCENE_RESULT "+json_stringify({passed:array_length(D.shots)>0,checks:1,failures:[],metrics:{frames:array_length(D.shots),scene:SC_SCENE,shots:D.shots,fights:[]}}));game_end();return;}
+    if(q==0){with(ObjectMonster)if(!boss_is_actor(id))instance_destroy();troom_clear_boss();var b=boss_spawn(M[k][0]);if(instance_exists(b)){b.x=clamp(pl.x+240,64,room_width-64);b.y=clamp(pl.y-10,64,room_height-64);}}
+    if(q>=90 && (q mod 40)==10){var b=global.active_boss,st=instance_exists(b) ? string(b.boss_state) : "-";global.sc_shot=array_length(D.shots);
+        array_push(D.shots,{i:global.sc_shot,label:M[k][1],moment:string(round(q/6)/10)+" s "+st,t:0,phase:0,state:st});}
+}
 function sc_dragon_plan() {
+    // techfoe (K46 Technikbuch): the nine abilities of the boss at --minute, phase 1, in their order
+    if(SC_SCENE=="techfoe"){var bb=global.active_boss,dd=instance_exists(bb) ? boss_v2_definition(bb.boss_id) : undefined,PP=[];if(is_struct(dd))for(var i=0;i<min(9,array_length(dd.abilities));i++)array_push(PP,[string(i+1)+" "+dd.abilities[i].name,i+1,1]);return PP;}
     // [label, ability 1-9, phase]
     // techboss (K46 Technikbuch): one example of each technique the dragon shows, no fights afterwards
     if(SC_SCENE=="techboss")return [["Strahl - Feuerstrahl",1,1],["Strahl gefaechert - Feuerbogen",2,1],["Flaeche - Magmaeruption",3,1],["Fall - Meteoritenregen",4,1],
@@ -174,7 +195,7 @@ function sc_dragon_tick(_f) {
         if(!instance_exists(b))return;
         pl.weapon_cooldown=99999;pl.class_pending=0;global.active_spells=[];global.spell_fields=[];global.spell_bursts=[];global.next_levelup_time=1000000000;
         var P=sc_dragon_plan();
-        if(D.v>=array_length(P) && SC_SCENE=="techboss"){D.stage=2;show_debug_message("SCENE_RESULT "+json_stringify({passed:array_length(D.shots)>0,checks:1,failures:[],metrics:{frames:array_length(D.shots),scene:SC_SCENE,shots:D.shots,fights:[]}}));game_end();return;}
+        if(D.v>=array_length(P) && (SC_SCENE=="techboss" || SC_SCENE=="techfoe")){D.stage=2;show_debug_message("SCENE_RESULT "+json_stringify({passed:array_length(D.shots)>0,checks:1,failures:[],metrics:{frames:array_length(D.shots),scene:SC_SCENE,shots:D.shots,fights:[]}}));game_end();return;}
         if(D.v>=array_length(P)){bv2_clear_owner(b);global.hostile_bullets=[];D.stage=1;D.fi=0;D.t0=_f;return;}
         if(SC_SCENE=="techboss")global.dult_off=true;
         var v=P[D.v],ph=v[2];b.boss_phase=ph;b.hp=b.max_hp*[1,.7,.45,.2][ph-1];
@@ -184,7 +205,7 @@ function sc_dragon_tick(_f) {
             return;
         }
         var t=(_f-D.fa)/60,moments=[D.w*.75,D.w+max(.35,D.a*.12),D.w+D.a*.4,D.w+D.a*.72],names=["Ankuendigung","Beginn","Mitte","spaet"];
-        for(var k=0;k<4;k++)if(_f-D.fa==round(moments[k]*60) && global.sc_shot<0){global.sc_shot=array_length(D.shots);array_push(D.shots,{i:global.sc_shot,label:v[0],moment:names[k],t:round(moments[k]*10)/10,phase:ph,state:b.boss_state});}
+        for(var k=0;k<4;k++)if(_f-D.fa==round(moments[k]*60) && global.sc_shot<0){global.sc_shot=array_length(D.shots);array_push(D.shots,{i:global.sc_shot,label:v[0],moment:names[k],t:round(moments[k]*10)/10,phase:ph,state:b.boss_state,burn:b.burn_time,shock:b.shock_time,slow:b.slow_time,flashes:variable_global_exists("light_flashes") ? array_length(global.light_flashes) : 0,cast:b.boss_cast,ang:b.dragon_angle,bx:b.x,by:b.y,geo:(b.boss_state=="active" ? dragon_attack_geometry(b) : 0),beams:fx_fire_beams(),pulses:variable_global_exists("light_pulses") ? array_length(global.light_pulses) : 0,hz:sc_hz_list()});}
         if(t>=D.w+D.a+.4){D.v++;D.t0=_f;D.fa=-1;}
         return;
     }
@@ -283,7 +304,8 @@ function sc_tech_spots() {static d=[[210,-30],[56,6],[150,-90],[280,40],[330,-60
 function sc_tech_list() {
     static e=[["Flug, Einschlag - Feuerball Rang 1",101,1],["Flug, Einschlag - Feuerball Rang 6",101,6],["Haki - Feuerball Rang 9",101,9],
         ["Kette - Kettenblitz Rang 1",103,1],["Kette mit Einschlag - Kettenblitz Rang 6",103,6],["Welle-Ring - Frostnova Rang 1",104,1],
-        ["Fall - Sternenfall Rang 1",113,1],["Sog - Gravitationsbrunnen Rang 1",114,1],["Lichtsaeule - Sonnenurteil Rang 1",118,1]];
+        ["Fall - Sternenfall Rang 1",113,1],["Sog - Gravitationsbrunnen Rang 1",114,1],["Lichtsaeule - Sonnenurteil Rang 1",118,1],
+        ["Haki, Kette - Kettenblitz Rang 9",103,9],["Haki, Fall - Sternenfall Rang 9",113,9],["Flug - Frostlanze Rang 1",123,1],["Flug - Frostlanze Rang 6",123,6]];
     return e;
 }
 function sc_tech_tick(_f) {
@@ -296,6 +318,9 @@ function sc_tech_tick(_f) {
     if(t<n*blk) {
         pl.weapon_cooldown=99999;pl.class_pending=0;
         var k=t div blk,q=t mod blk,e=E[k];
+        // the spell counts as learnt at its rank (spell_level drives the stage of the technique book, Haki on rank 9);
+        // the endless cooldown keeps it from casting by itself
+        var sd=GetSpellData(e[1]);if(is_struct(sd) && sd.type==SPELL_TYPE.ACTIVE)global.active_spells=[{id:e[1],name:sd.name,type:"active",level:e[2],cooldown:99999,cooldown_timer:99999}];
         if(q==0){global.spell_fields=[];global.spell_bursts=[];global.tech_fx=[];with(ObjectFireball)instance_destroy();global.vfx_band_override=vfx_band(e[2]);
             var D=sc_tech_spots();for(var j=0;j<min(array_length(D),array_length(global.sc_dummies));j++)if(instance_exists(global.sc_dummies[j])){var dj=global.sc_dummies[j];dj.x=global.sc_cx+D[j][0];dj.y=global.sc_cy+D[j][1];dj.hp=999999;}}
         if(q==5 && instance_exists(global.sc_dummies[0]))cast_spell({id:e[1],level:e[2],cooldown:0,cooldown_timer:0},global.sc_dummies[0]);
@@ -318,10 +343,18 @@ function sc_tech_tick(_f) {
     if(o==380 || o==420)shot(S,"Aura-Schild, Beschwoerung - Splitterschild, Hirschgeist, Lichtfee",o==380 ? "a" : "b");
     // figures of the technique book (K46): the companions of the discharges (no damage, no strikes) and the storm totem
     if(o==430){var xs=[-170,-100,100,170,0],ys=[50,70,70,50,-110],st=["golem","wolf","phoenix","eagle","falcon"],el=[1,1,0,2,-1];
-        for(var i=0;i<5;i++)spell_field_add(-3,"cx_ally",pl.x+xs[i],pl.y+ys[i],80,0,4,1,{style:st[i],every:99,el:el[i]});
+        for(var i=0;i<5;i++)spell_field_add(-3,"cx_ally",pl.x+xs[i],pl.y+ys[i],80,0,2,1,{style:st[i],every:99,el:el[i]});
         if(instance_exists(global.sc_dummies[0]))cast_spell({id:124,level:6,cooldown:0,cooldown_timer:0},noone);}
+    if(o==436)shot(S,"Beschwoerung - Erscheinen der Begleiter","0,1 s");
     if(o==470 || o==500)shot(S,"Beschwoerung - Begleiter der Entladungen, Sturmtotem",o==470 ? "a" : "b");
-    if(o>=520){S.done=true;show_debug_message("SCENE_RESULT "+json_stringify({passed:array_length(S.shots)>0,checks:1,failures:[],metrics:{frames:array_length(S.shots),scene:SC_SCENE,shots:S.shots,fights:[]}}));game_end();}
+    if(o==540)shot(S,"Vergehen - Begleiter der Entladungen","Ende");
+    // Seelenernte (Flug in arcane to the far dummy) and the stone fist of Bebenschritt (Fall, Einschlag, Staubkranz)
+    if(o==560 && instance_exists(global.sc_dummies[0])){var d0=global.sc_dummies[0];spell_field_add(AB3_SOULS,"souls",pl.x,pl.y-20,50,1,3,4,{target:d0,arrived:false});
+        spell_field_add(AB3_QUAKE,"fist",pl.x+90,pl.y+20,70,1,.9,5);}
+    if(o==572)shot(S,"Flug - Seelenernte","Flug");
+    if(o==584)shot(S,"Fall - Bebenschritt Faust","Fall");
+    if(o==594)shot(S,"Einschlag, Staubkranz - Bebenschritt Faust","Einschlag");
+    if(o>=620){S.done=true;show_debug_message("SCENE_RESULT "+json_stringify({passed:array_length(S.shots)>0,checks:1,failures:[],metrics:{frames:array_length(S.shots),scene:SC_SCENE,shots:S.shots,fights:[]}}));game_end();}
 }
 function sc_plate_tick(_f) {
     var pl=ObjectPlayer;
@@ -350,4 +383,11 @@ function sc_plate_tick(_f) {
     for(var i=0;i<array_length(global.class_effects);i++){var ce=global.class_effects[i];
         if(ce.kind!="hit_codex" || ce.row<=0 || ce.age/max(.01,ce.duration)<.35)continue; // row 0: hit 1 without a node is neutral steel (K40)
         S.cap=1;shot(S,"Schlagbogen - Auto-Hit","Treffer");break;}
+}
+
+/// Active boss hazards in short form for the shot metrics (diagnosis of light and looks per picture).
+function sc_hz_list() {
+    var out=[];if(!variable_global_exists("bv2_hazards"))return out;
+    for(var i=0;i<array_length(global.bv2_hazards);i++){var h=global.bv2_hazards[i],g=h.g;array_push(out,{kind:h.kind,shape:g.shape,x:round(g.x),y:round(g.y),r:round(g.radius),ang:variable_struct_exists(g,"angle") ? round(g.angle) : 0,age:h.age,warn:h.warning,act:h.active,look:string_pos("dragon_",h.kind)==1 ? hz_dragon_look(h) : ""});}
+    return out;
 }
