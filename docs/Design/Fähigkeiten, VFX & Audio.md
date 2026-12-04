@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, vfx, audio, faehigkeiten, progression]
-updated: 2026-12-03
+updated: 2026-12-04
 status: verbindlich (Fachgebiet Fähigkeiten-Inszenierung, Effekte, visuelle Progression, Ton)
 ---
 # Fähigkeiten, VFX & Audio
@@ -149,7 +149,7 @@ Jeder Baustein für sich ist unscheinbar. Erst zusammen und zur selben Zeit wirk
 
 ### Stilregelwerk für Effekte (seit 03.12.2026, Nutzer K46)
 Grundregeln: [[Visuelles Leitbild & Animation]] 8. Sie gehen dieser Datei vor, wo sie widersprechen: Die Farben der Elementsprache (Tabelle in Abschnitt 2) und die drei Bänder (Abschnitt 4) sind durch das Farbsystem 8.2 und das Rangmuster 8.7 ersetzt; Form und Bewegung der Elementsprache gelten weiter.
-- **Je Fähigkeit liefert Codex** die Bögen der Stufen 1, 6 und 9 (Ebenen Ferne, Kern und Nähe getrennt, Element-Zeilen, wo die Fähigkeit ein Element tragen kann). **Claude setzt** Ebenen, Teilchenzahl, Licht, Tiefe, Zeitablauf und Ton je Rang nach 8.7 und baut die Bögen ein. Ohne Bogen bleibt die bisherige Darstellung (Eintrag „wartet auf Codex“ in [[Bugs & Ideen]]).
+- **Technikbuch (seit 04.12.2026, ersetzt „je Fähigkeit ein Bogen“):** Codex liefert je Grundtechnik und Baustein einen Bogen in Graustufen mit den Stufen 1, 6 und 9 (Ebenen Ferne, Kern und Nähe getrennt, Element-Zeilen nur bei Formunterschieden). **Claude setzt** daraus jede Fähigkeit zusammen („nutzt Technik 1, 2, 3“, Zuordnung in [[Techniken & Farben]]) und bestimmt Ebenen, Teilchenzahl, Licht, Tiefe, Zeitablauf und Ton je Rang nach 8.7. Ohne Bogen bleibt die bisherige Darstellung (Eintrag „wartet auf Codex“ in [[Bugs & Ideen]]).
 - **Reihenfolge der Überarbeitung:** 1. Licht und Grundlagen, 2. alle 24 Fähigkeiten im Angebot (12 aktive, 12 passive) mit Fusionen und Reaktionen, 3. Auto-Hits 1–9 der vier Klassen, Entladungen, Makellos-Formen, 4. alle Bossfähigkeiten (Behemoth, Zwillinge, Drache je 9, drei Minibosse, Kessel, Zwischenphasen, Enrage), 5. normale Gegner und Eliten.
 - **Farbe:** Effekte holen jede Farbe aus der zentralen Tabelle (Rampe Kern, Licht, Körper, Schatten); Codex-Bögen werden über die Rampe des Elements eingefärbt, damit eine Farbänderung alle Bögen trifft.
 - **Licht:** nach 8.5 (weich, Obergrenzen, kein Stapeln); die Grenzen in „Dynamisches Licht“ oben gelten weiter, soweit 8.5 nichts Strengeres sagt.

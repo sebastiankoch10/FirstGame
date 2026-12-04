@@ -4,6 +4,12 @@ updated: 2026-12-04
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-04 · Claude · K46 Technikbuch als Nachschlagewerk, Farbwahl an Techniken
+- Neu: [[Techniken & Farben]] (11 Grundtechniken mit Ebenen, Phasen, Stufen 1/6/9, Bewertung „heute“; 18 Bausteine plus was das Spiel macht; Farbrampen aller Fassungen; Attacke → Techniken für 12 + 12 Fähigkeiten, 15 Reaktionen, Auto-Hits, Bosse, Gegner), Bilder `docs/Design/Bilder/Techniken/`; Index, AGENTS, [[Visuelles Leitbild & Animation]] 8.9 (Tabelle → Verweis), [[Fähigkeiten, VFX & Audio]] (Technikbuch statt je Fähigkeit).
+- Regeln: 4 + 4 Plätze und 12 + 12 im Angebot (AGENTS, [[Progression & Builds]], [[Klassen]], [[UI, HUD & Menüs]], [[Zauber & Passiva]]), Octopath als Qualitätsrichtung (Leitbild G10, [[Assets & Pipeline]], 8), DECISIONS (4 Zeilen), [[Bugs & Ideen]] (schwache Effekte, Drache grün, Vorschläge), Roadmap K46.
+- Aufnahmen: `record_scene.py techbook|techboss` neu, `styleplate` an Techniken (`sc_style_list`, `sc_style_spots`; `tests/scene_harness.gml`, `tests/tools/record_scene.py`, [[Tests & QA]]). Tafel `FirstGame_ArtPack/vfx/stil_2026-12/tafeln/K46_Farbwahl_Techniken.jpg` ersetzt `K46_Fassung_A|B|C.png`.
+- Fehler aus der Grundlage vom 03.12. behoben (Tafel zeigte Blitz in allen Fassungen blau): Kettenblitz und sein Licht aus der Tabelle (`chain_visual_draw` in `scripts/gameplay_polish`, `scripts/atmosphere`), Burst-Bild für Blitz und Arkan über die Rampe (`spell_fx_draw` in `scripts/spell_v2`); [[Licht, Wetter & Effekte]].
+
 ### 2026-12-04 · Codex · K46 Technikbuch und gescheiterte Flug-Formatversuche
 - Neuen Lieferauftrag übernommen (`FirstGame_ArtPack/vfx/AUFTRAG_CODEX_STILREGELWERK_2026-12.md`), Einzelattacken und Wartebedingung in [[Visuelles Leitbild & Animation]] 8, [[DECISIONS]], [[Bugs & Ideen]] und [[HANDOFF]] ersetzt. Zwei Imagegen-Entwürfe unter `vfx/stil_2026-12/techniken/flug/`, README mit Prompts und Messwerten: Format/Graustufen FAIL; Serienproduktion wartet auf Nutzerentscheidung zur Herstellungsmethode. Kein Spielcode, Import oder Push.
 

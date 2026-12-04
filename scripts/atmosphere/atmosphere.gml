@@ -118,14 +118,14 @@ function atmosphere_draw() {
     }
     // Budget guarantees projectiles/player/impacts priority over crowded status lights.
     for(var i=0;i<array_length(global.chain_segments);i++) {
-        var e=global.chain_segments[i];atmosphere_source(e.bx,e.by,155,make_color_rgb(169,211,255),e.life/0.16,r);
+        var e=global.chain_segments[i];atmosphere_source(e.bx,e.by,155,style_ramp(3)[1],e.life/0.16,r); // lightning ramp (style_colors)
     }
     var enemies=[ObjectBossMonster,ObjectMonster];
     for(var t=0;t<2;t++) for(var i=0;i<instance_number(enemies[t]);i++) {
         if(global.light_metrics.sources>=72) break;
         var e=instance_find(enemies[t],i);
         if(e.burn_time>0) atmosphere_source(e.x,e.y-18,100,make_color_rgb(255,133,41),0.7+0.10*sin(current_time/83+e.particle_phase),r);
-        else if(e.shock_time>0) atmosphere_source(e.x,e.y-18,105,make_color_rgb(150,208,255),0.8,r);
+        else if(e.shock_time>0) atmosphere_source(e.x,e.y-18,105,style_ramp(3)[2],0.8,r);
         else if(e.slow_time>0) atmosphere_source(e.x,e.y-18,72,make_color_rgb(107,189,255),0.5,r);
     }
     gpu_set_blendmode(bm_normal);surface_reset_target();matrix_set(matrix_world,old_world);

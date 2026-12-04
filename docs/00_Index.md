@@ -18,6 +18,7 @@ Die Arbeitsregeln für KI-Agenten stehen in `AGENTS.md` im Projektordner, außer
 | Level-ups, Zauber, Talente, Ausrüstung | [[Progression & Builds]] |
 | Art Direction, Terranigma-Referenz, Pixelraster, Animation | [[Visuelles Leitbild & Animation]] |
 | Fähigkeiten-Inszenierung, VFX, visuelle Progression, Ton | [[Fähigkeiten, VFX & Audio]] |
+| Technikbuch: Grundtechniken, Bausteine, Farben, Attacke → Techniken (Nachschlagewerk) | [[Techniken & Farben]] |
 | Ist-Architektur, Technikvergleich, Zielarchitektur, Budgets | [[Technische Architektur]] |
 | Asset-Bestand, Struktur, Namen, Arbeitsablauf | [[Assets & Pipeline]] |
 | Statusskala, Abnahme, Review | [[Qualitätsstandard]] |

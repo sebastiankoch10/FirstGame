@@ -1,6 +1,6 @@
 ---
 tags: [system, ui]
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 # UI, HUD & Menüs
 
@@ -13,7 +13,7 @@ Hauptmenü, Charakter- und Levelauswahl, Pause, Level-up-Wahl, HUD, Charakterbil
   - Hauptmenü: `menu_labels`, `menu_activate`
   - Pausenmenü: `round_menu_labels`, `round_menu_activate`, `round_menu_step`, `round_menu_draw` (seit 29.11. Knopfleiste unten über `pause_button_rect`; „Einstellungen“ öffnet den Reiter Optionen)
 - `scripts/gameplay_polish`: `ui_modal_draw` (zeichnet seit 29.11. auch die Weltkarte), Pause-Geometrie (`pause_geometry`, nur noch für Review-Szenarien, Game Over und Einstellungen; `pause_row_pitch`), Minimap.
-- `scripts/hud`: je drei aktive und passive Plätze in einer Reihe mittig am unteren Rand, ohne Beschriftung (`hud_layout`, seit 28.11.; aktive lösen automatisch aus), Abklingzeit, XP-Leiste, Timer, Bossleiste, Talenthinweis. Seit 01.12. (Nutzer): die Zeit ganz unten unter den Plätzen (`timer_y`), die Bossleiste oben an ihrer früheren Stelle (`boss_hud_draw` bei y 8), die Plätze etwas höher, die Auto-Hit-Leiste (`hud_combo_draw`, sechs Abschnitte, `combo_*`) doppelt so breit wie drei Plätze, drei Herzen für die Leben über der Stufe (`run_lives_hud`); unten rechts die Lebensanzeige und der Bestand jedes entdeckten Elements (`element_hud_draw`, leuchtet beim Aufsammeln, ab 10 000 in Tausendern, [[Elemente]]). Die Ausrüstungsleiste im HUD ist seit 28.11. entfernt.
+- `scripts/hud`: je vier aktive und passive Plätze (`spell_slot_limit`) in einer Reihe mittig am unteren Rand, ohne Beschriftung (`hud_layout`; aktive lösen automatisch aus), Abklingzeit, XP-Leiste, Timer, Bossleiste, Talenthinweis. Seit 01.12. (Nutzer): die Zeit ganz unten unter den Plätzen (`timer_y`), die Bossleiste oben an ihrer früheren Stelle (`boss_hud_draw` bei y 8), die Plätze etwas höher, die Auto-Hit-Leiste (`hud_combo_draw`, sechs Abschnitte, `combo_*`) doppelt so breit wie drei Plätze, drei Herzen für die Leben über der Stufe (`run_lives_hud`); unten rechts die Lebensanzeige und der Bestand jedes entdeckten Elements (`element_hud_draw`, leuchtet beim Aufsammeln, ab 10 000 in Tausendern, [[Elemente]]). Die Ausrüstungsleiste im HUD ist seit 28.11. entfernt.
   - Seit 28.11.: dauerhafte Lebensanzeige unten rechts, links neben der Minimap und über den Elementzählern (`hud_health_draw`, `hud_health_rect`): Balken mit Schadensspur, aktuelle / maximale Lebenspunkte, darüber je ein dünner Balken für Splitterschild und Lebensschild. Der Balken über der Figur nach einem Treffer bleibt.
 - `scripts/pause_tabs` (seit 28.11., neu gefasst 29.11. nach dem Menü von Codex): **ein Menü über Escape mit Reitern** Status, Ausrüstung, Zauber, Talente, Optionen (`PAUSE_TAB_*`, `pause_tab_get/set`, `pause_tabs_step`, `pause_tabs_draw`). Wechsel per Klick, Pfeil links / rechts.
   - Die Aktionsknöpfe (Fortsetzen, Neues Spiel, Einstellungen, Zurück zum Titel, Beenden) liegen in einer Leiste am unteren Rand; in Review-Szenarien, bei Game Over und in den Einstellungen bleibt die linke Spalte (`pause_button_rect`, `pause_button_label`).

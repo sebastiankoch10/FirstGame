@@ -298,7 +298,9 @@ function spell_fx_draw(_x,_y,_radius,_element,_progress,_alpha) {
     // Endgame band: the painted burst sprite as a core, capped in size (large areas are carried by the pixel rings).
     var row=_element==0 || _element==7 ? 4 : clamp(_element-1,0,5),spr=asset_get_index("spr_v2_fx_"+string(row));
     var frame=clamp(floor(_progress*4),0,3),size=min(_radius,110)*2/208;
-    draw_sprite_ext(spr,frame,_x,_y,size,size,0,c_white,.85*clamp((1-_progress)*2,0,1));
+    // lightning and arcane change with the version of the colour table (style_colors, K46 8.2), so their painted sprite
+    // is recoloured through the ramp; the other elements keep their painted gradient until the technique sheets replace it
+    var rs=(_element==3 || _element==4) && style_ramp_begin(_element,style_side());draw_sprite_ext(spr,frame,_x,_y,size,size,0,c_white,.85*clamp((1-_progress)*2,0,1));style_ramp_end(rs);
 }
 /// Small persistent spell core (summon, seed, gravity): the painted 4-frame sprite at a fixed small radius.
 function spell_fx_core_draw(_x,_y,_radius,_element,_progress,_alpha) {

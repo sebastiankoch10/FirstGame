@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, leitbild]
-updated: 2026-12-03
+updated: 2026-12-04
 status: verbindlich (global, höchster Rang unter den Designdokumenten)
 ---
 # Leitbild: globale Designphilosophie
@@ -111,7 +111,7 @@ Diese Regeln gelten für alle Klassen, Gegner, Bosse und Fähigkeiten, auch kün
 | G7 | **Jede Figur ist in jeder Animation dieselbe Figur:** gleiche Proportionen, Farben und Größe in allen Richtungen. Kleidung, Haare und Umhänge reagieren auf Bewegung. Früher nur für Zaubermeisterin und Waldläufer gefordert, gilt jetzt für alle. | [[Klassen]], [[Visuelles Leitbild & Animation]] |
 | G8 | **Ein gemeinsames Pixelraster:** keine willkürlichen Pixelgrößen, keine verzerrte Darstellung. | [[Visuelles Leitbild & Animation]] |
 | G9 | **Fähigkeiten sind audiovisuelle Ereignisse** mit Phasen (Vorbereitung bis Abklingen). Ton und Bild werden gemeinsam entworfen. | [[Fähigkeiten, VFX & Audio]] |
-| G10 | **Nur freigegebene Grafikquellen:** FirstGame-ArtPack und daraus abgeleitete eigene Grafik. Keine alten Projektgrafiken als Ersatz, keine kopierten fremden Assets. Referenzen wie Terranigma dienen nur der Bewegungsqualität; ~~Octopath Traveler (seit 26.11. abends, lokale Bildschirmfotos) ist der Qualitätsmaßstab für Licht, Effekte, Tiefe und Atmosphäre~~; seit 03.12.2026 ist der Maßstab das Stilregelwerk ([[Visuelles Leitbild & Animation]] 8), die Octopath-Bilder werden nicht mehr verwendet. | [[Visuelles Leitbild & Animation]], [[Assets & Pipeline]] |
+| G10 | **Nur freigegebene Grafikquellen:** FirstGame-ArtPack und daraus abgeleitete eigene Grafik. Keine alten Projektgrafiken als Ersatz, keine kopierten fremden Assets. Referenzen wie Terranigma dienen nur der Bewegungsqualität. **Octopath Traveler (HD-2D) ist die Qualitätsrichtung** (Nutzer 04.12.2026: so hochwertig und schön soll es werden), keine 1:1-Vorlage: nichts daraus kopieren oder nachbauen. Verbindlich für Form, Farbe und Technik ist das Stilregelwerk ([[Visuelles Leitbild & Animation]] 8). | [[Visuelles Leitbild & Animation]], [[Assets & Pipeline]] |
 | G11 | **Ehrlicher Status:** Ein Sprite, eine abspielende Animation oder verursachter Schaden heißt nicht „fertig“. Es gilt die Statusskala des [[Qualitätsstandard]]. | [[Qualitätsstandard]] |
 | G12 | **Keine Balancing-Zahlenänderungen ohne Auftrag** (HP, Schaden, XP, Klassenwerte, Skalierung, Drop-Raten). Darstellung darf sich ändern, Hitbox-Radien und Werte nicht. | `AGENTS.md` |
 | G13 | **Performance-Budgets** gelten für jede neue Funktion (Partikel, Lichter, Stimmen, Instanzen). | [[Technische Architektur]] |

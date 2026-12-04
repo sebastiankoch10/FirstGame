@@ -189,17 +189,18 @@ function chain_bolt_points(_e,_tick,_amp) {
 function chain_polyline(_pts,_w) {for(var p=1;p<array_length(_pts);p++)draw_line_width(_pts[p-1][0],_pts[p-1][1],_pts[p][0],_pts[p][1],_w);}
 function chain_visual_draw() {
     if(!variable_global_exists("chain_segments"))return;
-    var tick=floor(current_time/45);gpu_set_blendmode(bm_add);
+    // colours from the lightning ramp of the central table (style_colors: core, light, body, shadow; K46 8.2)
+    var tick=floor(current_time/45),R=style_ramp(3,style_side()),glow2=merge_color(R[2],R[3],.5);gpu_set_blendmode(bm_add);
     for(var i=0;i<array_length(global.chain_segments);i++) {
         var e=global.chain_segments[i],b=variable_struct_exists(e,"band") ? e.band : 1,tot=variable_struct_exists(e,"total") ? e.total : .28;
         if(!variable_struct_exists(e,"seed"))e.seed=i*3.7;
         var k=clamp(e.life/tot,0,1),age=tot-e.life,amp=b==2 ? 9 : (b==1 ? 7 : 5);
         var pts=chain_bolt_points(e,tick,amp);
         // Glow: none at basis, soft at middle, wide double glow at endgame.
-        if(b>=1){draw_set_color(make_color_rgb(40,86,200));draw_set_alpha(.30*k);chain_polyline(pts,b==2 ? 9 : 6);}
-        if(b==2){draw_set_color(make_color_rgb(70,140,255));draw_set_alpha(.18*k);chain_polyline(pts,15);}
-        draw_set_color(make_color_rgb(120,206,255));draw_set_alpha(.95*k);chain_polyline(pts,b==2 ? 3 : 2);
-        if(b>=1){draw_set_color(c_white);draw_set_alpha(k);chain_polyline(pts,1);}
+        if(b>=1){draw_set_color(R[3]);draw_set_alpha(.30*k);chain_polyline(pts,b==2 ? 9 : 6);}
+        if(b==2){draw_set_color(glow2);draw_set_alpha(.18*k);chain_polyline(pts,15);}
+        draw_set_color(R[2]);draw_set_alpha(.95*k);chain_polyline(pts,b==2 ? 3 : 2);
+        if(b>=1){draw_set_color(R[0]);draw_set_alpha(k);chain_polyline(pts,1);}
         // Branches: short forks, only in the first 60 % of the life.
         if(age<tot*.6) {
             var forks=b==2 ? 4 : (b==1 ? 2 : 1);
@@ -208,7 +209,7 @@ function chain_visual_draw() {
                 var dir=point_direction(e.ax,e.ay,e.bx,e.by)+(f mod 2==0 ? 1 : -1)*(40+abs(vfx_hash(f,e.seed))*35);
                 var l1=10+abs(vfx_hash(tick,f))*(8+b*6),q1=[round(p0[0]+lengthdir_x(l1,dir)),round(p0[1]+lengthdir_y(l1,dir))];
                 var q2=[round(q1[0]+lengthdir_x(l1*.6,dir+vfx_hash(f,tick)*40)),round(q1[1]+lengthdir_y(l1*.6,dir+vfx_hash(f,tick)*40))];
-                draw_set_color(make_color_rgb(150,220,255));draw_set_alpha(.8*k);chain_polyline([p0,q1,q2],1);
+                draw_set_color(R[1]);draw_set_alpha(.8*k);chain_polyline([p0,q1,q2],1);
             }
         }
         // Impact cross on the struck point for the first 80 ms.

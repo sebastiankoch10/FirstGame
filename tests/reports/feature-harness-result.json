@@ -3,6 +3,13 @@
   "checks": 1165.0,
   "failures": [],
   "metrics": {
+    "Sword_chain": {
+      "kills6": 0.0,
+      "level": 45.0,
+      "kills9": 49.0,
+      "damage9": 248.0,
+      "power": 8.6
+    },
     "Ranger_chain": {
       "kills6": 0.0,
       "level": 45.0,
@@ -17,7 +24,7 @@
       "damage9": 273.0,
       "power": 13.6
     },
-    "Ranger_particles_peak": 3.0,
+    "Ranger_particles_peak": 2.0,
     "Samurai_particles_peak": 0.0,
     "Mage_chain": {
       "kills6": 0.0,
@@ -27,17 +34,10 @@
       "power": 10.6
     },
     "Mage_particles_peak": 0.0,
-    "Sword_particles_peak": 0.0,
-    "Sword_chain": {
-      "kills6": 0.0,
-      "level": 45.0,
-      "kills9": 49.0,
-      "damage9": 248.0,
-      "power": 8.6
-    }
+    "Sword_particles_peak": 0.0
   },
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\feature\\20261204-003514",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\feature\\20261204-092219",
   "exceptions": [],
   "captures": [
     "equipment-tab-Mage.png",

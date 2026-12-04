@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, progression, talente, ausruestung]
-updated: 2026-12-03
+updated: 2026-12-04
 status: verbindlich (Fachgebiet Progression); Talent- und Ausrüstungsteil bis 24.11. unter DESIGN/TALENTS_AND_EQUIPMENT.md
 ---
 # Progression & Builds
@@ -14,7 +14,7 @@ Rang 2 unter [[Leitbild]]. Technik: [[Talente]], [[Ausrüstung]], [[Zauber & Pas
   - unterschiedliche Spezialisierungen;
   - bedeutsame Entscheidungen statt reiner Zahlenschritte.
   - Kein Talentsystem, das alle Klassen gleich macht (Auftrag 24.11.).
-- **Fähigkeiten (seit 28.11. umgesetzt; Soll seit 02.12.: 12 + 12 im Angebot, je 4 Plätze, Wahlränge auf Rang 3, 6 und 9, Abschnitt „Fähigkeiten, Wahlränge und Kombo-Ladungen“):** 6 aktive und 6 passive im Angebot, Stufe 1–9, je 3 Plätze; aktive lösen automatisch aus (Nutzerentscheidung 28.11. nach dem ersten Spieltest, „per Taste“ vom selben Tag ist zurückgenommen), siehe Abschnitt „Elementarsystem, Talentknoten und Fähigkeiten“. Die früheren 18 + 18 mit je 6 automatischen Plätzen sind abgeschaltet. Der Spieler kann einen gewünschten Build gezielt verfolgen, ohne dass jeder Run gleich verläuft (Auftrag 22.11.).
+- **Fähigkeiten (seit 02.12., Abschnitt „Fähigkeiten, Wahlränge und Kombo-Ladungen“):** 12 aktive und 12 passive im Angebot, Stufe 1–9, je 4 Plätze, Wahlränge auf Rang 3, 6 und 9; aktive lösen automatisch aus (Nutzerentscheidung 28.11. nach dem ersten Spieltest, „per Taste“ vom selben Tag ist zurückgenommen), siehe Abschnitt „Elementarsystem, Talentknoten und Fähigkeiten“. Die früheren 18 + 18 mit je 6 automatischen Plätzen sind abgeschaltet. Der Spieler kann einen gewünschten Build gezielt verfolgen, ohne dass jeder Run gleich verläuft (Auftrag 22.11.).
   - **Vorgesehen, aber noch nicht umgesetzt:** Rerolls und weitere Auswahlmechaniken.
 - **Level-ups sind Ereignisse:**
   - **Ersetzt am 03.12. (Nutzer, Spieltest: in Minute 3 schon 16 Fähigkeitsränge): Nur die erste Minute ist schnell**, danach normale Kosten; Ziel etwa 6–8 Ränge in Minute 3, etwa 20 in Minute 10, alles auf 9 um Minute 25–30. Bisher:
@@ -125,7 +125,7 @@ Alle Teile hängen zusammen: Gegner zerfallen zu Elementarpartikeln → Partikel
 
   - **Keine redundanten Muster:** nicht überall „mehr Projektile“, keine gleichen Ketten in anderer Farbe, keine bedeutungslosen Multiplikatoren. Keine Kombination darf alle anderen überflüssig machen.
 - **Drei aktive Fähigkeiten, automatisch ausgelöst** (Nutzerentscheidung 28.11. nach dem ersten Spieltest; „per Taste“ vom selben Tag ist zurückgenommen): weniger, mit klarem Zweck und spürbarer Wirkung. Feuerball und Kettenblitz bleiben als Grundlage erhalten.
-  - **Pool und Plätze (Nutzerentscheidung 28.11., zweite Runde):** insgesamt 12 Fähigkeiten, **6 aktive und 6 passive**; im Run belegt man **3 aktive und 3 passive Plätze**. Die übrigen Zauber und die alten Werte-Passiva werden abgeschaltet, nicht gelöscht. **Ersetzt am 02.12.:** 12 + 12, je 4 Plätze.
+  - **Pool und Plätze (seit 02.12.):** 12 aktive und 12 passive im Angebot, im Run je **4 Plätze**. Die übrigen Zauber und die alten Werte-Passiva sind abgeschaltet, nicht gelöscht.
   - **Level-ups: weniger und größer** (Nutzerentscheidung 28.11.): Die XP-Kurve wird gestreckt, sodass der volle Build (3 × 9 + 3 × 9 Stufen plus 5 Waffenkarten = 59 Wahlen statt 113) weiter gegen Minute 30 fertig ist; Talentpunkte kommen dafür in kürzeren Stufenabständen.
   - Die gesamte Kampfkraft eines vergleichbaren Builds bleibt etwa auf dem bisherigen Niveau; nicht pauschal verdoppeln, sondern Abklingzeit, Trefferzahl, Fläche, Einzelziel und Einsatzhäufigkeit berücksichtigen.
 - **Passive Fähigkeiten neu, auf Unterstützung und Überleben ausgerichtet:** Heilung (über Zeit, bedingt, nach Ereignissen), Schilde (absorbieren; zerbrechen mit Explosion oder Heilung), Kontrolle (verlangsamen, zurückstoßen), Begleiter.

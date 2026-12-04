@@ -5,7 +5,7 @@ updated: 2026-12-04
 # Zauber & Passiva
 
 ## Zweck
-**Seit 28.11.:** 6 aktive und 6 passive Fähigkeiten im Angebot, Stufe 1–9, je 3 Plätze. Aktive Fähigkeiten lösen automatisch aus, sobald sie bereit sind und ein Ziel haben (Nutzerentscheidung 28.11. nach dem ersten Spieltest; das Wirken per Taste vom selben Tag ist entfernt); die Klassenwaffe greift ebenfalls automatisch an. Die übrigen 12 aktiven Zauber und die 18 alten Werte-Passiva sind abgeschaltet, nicht gelöscht.
+**Seit 02.12.:** 12 aktive und 12 passive Fähigkeiten im Angebot, Stufe 1–9, je 4 Plätze, Wahlränge auf Rang 3, 6 und 9, Fusionen (Abschnitte unten). Aktive Fähigkeiten lösen automatisch aus, sobald sie bereit sind und ein Ziel haben (Nutzerentscheidung 28.11. nach dem ersten Spieltest; das Wirken per Taste vom selben Tag ist entfernt); die Klassenwaffe greift ebenfalls automatisch an. Die früheren Zauber und die 18 alten Werte-Passiva sind abgeschaltet, nicht gelöscht.
 
 ## Wichtige Dateien
 - Daten: `scripts/spell_v2_catalog` (aus `FirstGame_ArtPack/vfx/spell_v2/catalog.json`), `scripts/get_spell_data`.
@@ -115,6 +115,6 @@ updated: 2026-12-04
 ## Bekannte Probleme
 - **Neue Fähigkeiten (02.12.):** Werte erste Werte ohne Simulation; Symbole Platzhalter; Seelenernte, Glutspur und Bebenschritt haben keine Abklingzeitanzeige im HUD (sie warten auf ihren Auslöser).
 - **Wahlränge (02.12.):** Die Bilder der neuen Feldarten (Gewitterwolke, Kugelblitz, Frostboden, heiliger Boden, Ranken, Eissäulen, fallender Meteor) sind erste Fassungen des Agenten; die Passiva-Veränderungen sind nur als Smoke-Test geprüft; Werte ungeprüft.
-- **Balance von Ü7 ungetestet:** Werte der sechs aktiven Fähigkeiten, der sechs Passiva und des Stufenwachstums sind erste Designwerte ohne Simulation oder Spieltest ([[Roadmap & Vertical Slice]] Ü10). Regression und Klassen-Suite prüfen weiter das alte System im Altmodus.
+- **Balance des Angebots 12 + 12:** erste Designwerte; einzelne Fähigkeiten nach der Bot-Messung K33 angepasst (`spell_balance_factor`). Regression und Klassen-Suite prüfen weiter das alte System im Altmodus.
 - Große DPS-Spreizung im Run: Lightning, Iceball und Arcane Barrage liegen weit unter Ice Prison, Ember Field und Gravity Well (`docs/_archive/berichte/QA_V3_SIMULATION_REPORT.md`). Nur Empfehlung, nichts geändert.
 - Die drei Altprojektil-Objekte haben je eine `Collision_ObjectMonster.gml`, die in ihrer `.yy` nicht registriert ist und daher nie läuft ([[Bugs & Ideen]]).

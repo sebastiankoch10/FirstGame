@@ -269,7 +269,7 @@ Visuell relevante Fähigkeiten haben Phasen; siehe [[Fähigkeiten, VFX & Audio]]
 
 **Dunkle Welt, leuchtende Effekte (Nutzerauftrag 29.11.2026):** Die Welt ist insgesamt dunkler und hat einen deutlich härteren Kontrast; Boss- und Fähigkeitseffekte leuchten stärker als die Umgebung. Umgebungsdetails, Spielfigur, sichere Wege und Ausweichräume bleiben lesbar (Licht um die Figur). Umsetzung als Farbkorrektur und Umgebungslicht des Walds, Werte in [[Licht, Wetter & Effekte]].
 
-~~**Maßstab:** Octopath Traveler (HD-2D) für Licht, Effekte, Tiefe und Atmosphäre.~~ *Seit 03.12.2026 gilt Abschnitt 8 (Stilregelwerk); die Octopath-Bilder werden nicht mehr verwendet (Nutzer).* Referenzen: 24 Bildschirmfotos des Nutzers in `FirstGame_ArtPack/reference/octopath/` (nur lokal, nicht versioniert, nie im Spiel; [[Assets & Pipeline]]). Keine Assets, Figuren, Szenen oder Farbschemata kopieren; eigener Stil auf diesem Niveau (G10). Gameplay, Bewegung und Angriffsabläufe bleiben unverändert. ~~Figuren bleiben unverändert.~~ *Ergänzung 26.11. abends: Die Figuren gehören zum Overhaul (7.5); ihre Sprites bleiben die Grundlage, die Rüstung bleibt unsichtbar.* Frühere zurückhaltende Licht- und VFX-Vorgaben gelten nur noch, soweit sie hier nicht ersetzt sind ([[DECISIONS]] 26.11. abends).
+**Qualitätsrichtung:** Octopath Traveler (HD-2D) für Licht, Effekte, Tiefe und Atmosphäre, **keine 1:1-Vorlage** (Nutzer 04.12.2026: „nur eine Richtung … dass ich es einfach sehr schön haben möchte“). Verbindlich für Form, Farbe und Technik ist Abschnitt 8 (Stilregelwerk). Referenzen: 24 Bildschirmfotos des Nutzers in `FirstGame_ArtPack/reference/octopath/` (nur lokal, nicht versioniert, nie im Spiel; [[Assets & Pipeline]]). Keine Assets, Figuren, Szenen oder Farbschemata kopieren; eigener Stil auf diesem Niveau (G10). Gameplay, Bewegung und Angriffsabläufe bleiben unverändert. ~~Figuren bleiben unverändert.~~ *Ergänzung 26.11. abends: Die Figuren gehören zum Overhaul (7.5); ihre Sprites bleiben die Grundlage, die Rüstung bleibt unsichtbar.* Frühere zurückhaltende Licht- und VFX-Vorgaben gelten nur noch, soweit sie hier nicht ersetzt sind ([[DECISIONS]] 26.11. abends).
 
 ### 7.1 Was die Referenzen zeigen (Auswertung 26.11.)
 - **Licht im Raum:** dunkle Grundstimmung, starke farbige Lichtinseln (Lampen, Feuer, Zauber) auf Boden, Wänden und Figuren; Lichtstrahlen schräg von oben; helle Kerne glühen weich nach (Bloom).
@@ -326,7 +326,7 @@ Ein Regelwerk für alles Sichtbare an Angriffen, Fähigkeiten und Gefahren. Es g
 
 **Technikbuch (Nutzer 04.12.2026, K46; ersetzt die Einzelanfertigung je Attacke):** Codex zeichnet wiederverwendbare Grundtechniken und Bausteine in Graustufen; Claude setzt daraus Attacken zusammen und färbt sie über die zentrale Tabelle. Codex beginnt unabhängig von der Farbwahl. Helligkeit kodiert die Farbrampe, Alpha getrennt die Deckkraft. Drei deckungsgleiche Dateien (`ferne`, `kern`, `naehe`), Zellen 512 × 512 (große Formen 1024 × 1024), acht Zeitspalten mit Treffer in Spalte 3; Dauerformen als nahtlose Schleife. Je Grundtechnik Zeilenblöcke für Stufe 1, 6 und 9, Elementzeilen nur bei Formunterschieden. Keine eingebrannten Bodenschatten, Flugbahnen oder Lichtscheine. Verbindlicher vollständiger Lieferauftrag einschließlich Figurenformat: `FirstGame_ArtPack/vfx/AUFTRAG_CODEX_STILREGELWERK_2026-12.md`. Das Dokument „Techniken & Farben“ legt Claude an; kein Spielcode oder Import durch Codex. Vorhandene Hit-Bögen bleiben erhalten; ein neues Drachenmodell nur auf ausdrücklichen Wunsch.
 
-**Maßstab:** dieses Regelwerk und die vom Nutzer gewählte Fassung (8.2). ~~Octopath Traveler als Maßstab (Abschnitt 7, G10)~~: nicht mehr verwendet (Nutzer 03.12.2026: „Keine Octopath-Referenzen verwenden“).
+**Maßstab:** dieses Regelwerk und die vom Nutzer gewählte Fassung (8.2); Octopath Traveler bleibt die Qualitätsrichtung, keine Vorlage (Abschnitt 7, G10; Nutzer 04.12.2026). **Nachschlagewerk** aller Techniken, Bausteine und Farben mit Bildern und der Zuordnung „Attacke → Techniken“: [[Techniken & Farben]].
 
 ### 8.1 Mängelverzeichnis (woraus die Regeln folgen)
 | Nr. | Was war falsch | Was der Nutzer wollte | Regel |
@@ -418,24 +418,5 @@ Ein Regelwerk für alles Sichtbare an Angriffen, Fähigkeiten und Gefahren. Es g
 ### 8.9 Technik-Vokabular
 Die verbindlichen Grundtechniken (Prioritätsfolge, Nutzer 04.12.2026) sind **Flug, Einschlag, Strahl, Fall, Fläche, Welle/Ring, Wirbel, Kette, Aura/Schild, Schlagbogen, Beschwörung**. Bausteine: **Schweif, Kernblitz, Funkenkranz, Krater, Staubkranz, Brockenwurf, Splitter, Druckwelle, Hitzeflimmern, Glutwind, Spiralstrang, Lichtsäule, Bodenmal, Verästelung, Kristallsprung, Rauch, Nachglühen, Haki-Kranz**. Namen gelten auch für Code und Glossar; Codex liefert nur Grafikquellen.
 
-| Technik | Kurz | Beispiel im Spiel |
-|---|---|---|
-| Glutwind | Strom wehender Teilchen, der mit der Bewegung zieht | Feueratem des Drachen |
-| Schweif | Spur aus abklingenden Pixeln hinter einem Geschoss | Glutschweif des Feuerballs |
-| Höhenschatten | weicher Schatten am Boden unter allem, was fliegt | fliegender Flammenatem |
-| Bogenflug | Wurf mit Scheitel und Fall statt geradem Gleiten | Lob des Waldwächters |
-| Krater | Bodenmal mit dunklem Rand und hellem Grund, verblasst | Überkopfschlag des Helden (Hit 3) |
-| Staubkranz | Ring aus Staub, der sich ausbreitet und sinkt | Bodeneinschlag des Drachen |
-| Brockenwurf | Erdbrocken springen hoch und fallen mit Schatten | Erdwelle des Drachen |
-| Druckwelle | heller, kurzer Verzerrungsring ohne dunklen Saum | Entladung der Ladung |
-| Hitzeflimmern | Pixelversatz über heißen Flächen | Glutbett des Drachen |
-| Lichtsäule | senkrechter Lichtstrahl mit Kern | Sonnenurteil |
-| Kernblitz | zwei Bilder weißer Kern im Treffer | jeder Einschlag |
-| Funkenkranz | radiale Funken mit Speed-Lines | Feuerball-Einschlag |
-| Sog | Teilchen spiralen nach innen | Gravitationsbrunnen |
-| Wirbel | stehender oder wandernder Tornado mit Höhe | Feuerwirbel des Drachen |
-| Verästelung | Zickzack-Kern mit kurzen Zweigen | Kettenblitz |
-| Kristallsprung | Splitter brechen starr und kippen | Frostnova |
-| Bodenmal | Brand- oder Frostmal, das verblasst | Glutspur |
-| Haki-Kranz | dunkle Blitzbögen mit weißem Kern, Rang 9 | Rang 9 aller Fähigkeiten |
-- Die Liste wächst mit; neue Techniken bekommen einen Namen und ein Beispiel. Das Glossar im Spiel (K43) zeigt dieselben Namen.
+Was jede Technik und jeder Baustein ist (Ebenen, Phasen, Stufen 1/6/9), was das Spiel selbst macht (Höhenschatten, Bogenflug, Licht, Färbung, Zeitablauf), Bilder aus dem Spiel und die Zuordnung „Attacke → Techniken“ stehen im Nachschlagewerk [[Techniken & Farben]] (seit 04.12.2026; ersetzt die Tabelle, die hier stand).
+- Die Liste wächst mit; neue Techniken bekommen dort einen Namen und ein Beispiel. Das Glossar im Spiel (K43) zeigt dieselben Namen.

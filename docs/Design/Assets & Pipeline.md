@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, assets, pipeline, struktur]
-updated: 2026-12-03
+updated: 2026-12-04
 status: verbindlich (Fachgebiet Asset-Organisation, Namen, Arbeitsablauf)
 ---
 # Assets & Pipeline
@@ -55,7 +55,7 @@ Rang 2 unter [[Leitbild]].
 | `environment` | 21 | 17 | kein Werkzeug mehr (`finish_art_migration.py` am 28.11. entfernt) | Quelle Umgebung der frühen Migration; die Räume dazu sind gelöscht |
 | `characters/entwuerfe_2026-11` | 565 | 3 | `tests/tools/characters/import_character_models.py` | **Quelle der Spielfiguren** (Codex, 28.11.): Streifen je Klasse, Richtung und Zustand, Rohquellen in `quellen/`. Importiert seit 29.11.: 230 Sprites (fünf gezeichnete Richtungen). Nicht importiert: Ausweichstufen (`bewegungsstufen/`), Drehbogen und Einzeltafeln |
 | `references` | 9 | 0 | — | **Referenz** (Konzepttafeln, u. a. Zaubermeisterin, Waldläufer, Drachenangriffe) |
-| `reference/octopath` (seit 26.11. abends, **nur lokal**, `.gitignore`) | 24 | 0 | — | **Fremdreferenz**: Bildschirmfotos aus Octopath Traveler als Qualitätsmaßstab für Licht und Effekte ([[Visuelles Leitbild & Animation]] 7). Nie committen, nie pushen, nie ins Spiel einbinden. |
+| `reference/octopath` (seit 26.11. abends, **nur lokal**, `.gitignore`) | 24 | 0 | — | **Fremdreferenz**: Bildschirmfotos aus Octopath Traveler als Qualitätsrichtung (seit 04.12.2026: nur Richtung, keine 1:1-Vorlage, Leitbild G10). Nie committen, nie pushen, nie ins Spiel einbinden, nichts daraus nachbauen. |
 | `heroes` | 120 | 0 | — | **Legacy** (ArtPack 0.1, Helden in 4 Richtungen) |
 | `monsters`, `monster_originals` | 80 / 16 | 0 / 0 | — | **Legacy bzw. Referenz** (0.1-Gegner; die Projekt-Sprites `spr_fg_<art>_*` stammen daraus und werden von Minibossen noch genutzt) |
 | `icons`, `portraits`, `previews`, `effects` | 8 / 5 / 4 / 1 | 0 | — | **Legacy** bzw. Menü-Altbestand |
@@ -134,7 +134,7 @@ Skripte/
 FirstGame_ArtPack/                 Name bleibt (bekannt bei Nutzer und Agenten)
   README.md                        Index: Ordner, Rolle, Werkzeug, Status
   references/                      Konzepttafeln, Stil- und Bewegungsreferenzen (inkl. der losen Wurzel-PNGs)
-  reference/octopath/              nur lokal (gitignored): fremde Bildschirmfotos als Maßstab, nie im Spiel
+  reference/octopath/              nur lokal (gitignored): fremde Bildschirmfotos als Qualitätsrichtung, nie im Spiel
   characters/  swordsman_v3/ · class_overhaul/ · character_layers/(generiert)
   enemies/     forest_enemies_2026-11/ · master_world_enemies/
   bosses/      dragon_boss/(unveränderlich) · boss_v2/ · atmosphere_v2/ · <neue Rigs>/
