@@ -1,0 +1,420 @@
+{
+  "stand": "2026-12-05",
+  "format": "PNG RGBA",
+  "zelle_px": [
+    160,
+    160
+  ],
+  "ursprung_px": [
+    80,
+    145
+  ],
+  "standlinie_y_px": 144,
+  "index_start": 0,
+  "leserichtung": "Zeit von links nach rechts",
+  "richtungen": [
+    "down",
+    "down_left",
+    "left",
+    "up_left",
+    "up",
+    "up_right",
+    "right",
+    "down_right"
+  ],
+  "spiegelpaare": {
+    "up_right": "up_left",
+    "right": "left",
+    "down_right": "down_left"
+  },
+  "figuren": {
+    "arkanistin": {
+      "standhoehe_richtwert_px": 88,
+      "palette_groesse": 48,
+      "boegen": [
+        {
+          "datei": "arkanistin/drehen.png",
+          "zustand": "drehen",
+          "aktion": "Drehen",
+          "spalten": 4,
+          "zeilen": 8,
+          "schluesselbilder": {
+            "zielrichtung": 2
+          },
+          "schleife": false
+        },
+        {
+          "datei": "arkanistin/hit5.png",
+          "zustand": "hit5",
+          "aktion": "Sternenfächer",
+          "spalten": 6,
+          "zeilen": 8,
+          "schluesselbilder": {
+            "aktion": 3
+          },
+          "schleife": false
+        },
+        {
+          "datei": "arkanistin/hit9.png",
+          "zustand": "hit9",
+          "aktion": "Kometenfall",
+          "spalten": 6,
+          "zeilen": 8,
+          "schluesselbilder": {
+            "aktion": 3
+          },
+          "schleife": false
+        },
+        {
+          "datei": "arkanistin/landen.png",
+          "zustand": "landen",
+          "aktion": "Landen",
+          "spalten": 5,
+          "zeilen": 8,
+          "schluesselbilder": {
+            "bodenkontakt": 1
+          },
+          "schleife": false
+        }
+      ]
+    },
+    "fuchs": {
+      "standhoehe_richtwert_px": 40,
+      "palette_groesse": 24,
+      "boegen": [
+        {
+          "datei": "fuchs/hit1.png",
+          "zustand": "hit1",
+          "aktion": "Sternenbolzen",
+          "spalten": 6,
+          "zeilen": 8,
+          "schluesselbilder": {
+            "geste_zum_treffer": 3
+          },
+          "schleife": false
+        },
+        {
+          "datei": "fuchs/hit2.png",
+          "zustand": "hit2",
+          "aktion": "Sternensichel",
+          "spalten": 6,
+          "zeilen": 8,
+          "schluesselbilder": {
+            "geste_zum_treffer": 3
+          },
+          "schleife": false
+        },
+        {
+          "datei": "fuchs/hit3.png",
+          "zustand": "hit3",
+          "aktion": "Glyphenkreis",
+          "spalten": 7,
+          "zeilen": 8,
+          "schluesselbilder": {
+            "geste_zum_treffer": 3
+          },
+          "schleife": false
+        },
+        {
+          "datei": "fuchs/hit4.png",
+          "zustand": "hit4",
+          "aktion": "Sternenorb",
+          "spalten": 6,
+          "zeilen": 8,
+          "schluesselbilder": {
+            "geste_zum_treffer": 3
+          },
+          "schleife": false
+        },
+        {
+          "datei": "fuchs/hit5.png",
+          "zustand": "hit5",
+          "aktion": "Sternenfächer",
+          "spalten": 6,
+          "zeilen": 8,
+          "schluesselbilder": {
+            "geste_zum_treffer": 3
+          },
+          "schleife": false
+        },
+        {
+          "datei": "fuchs/hit6.png",
+          "zustand": "hit6",
+          "aktion": "Supernova",
+          "spalten": 7,
+          "zeilen": 8,
+          "schluesselbilder": {
+            "geste_zum_treffer": 4
+          },
+          "schleife": false
+        },
+        {
+          "datei": "fuchs/hit7.png",
+          "zustand": "hit7",
+          "aktion": "Sternenlanze",
+          "spalten": 6,
+          "zeilen": 8,
+          "schluesselbilder": {
+            "geste_zum_treffer": 3
+          },
+          "schleife": false
+        },
+        {
+          "datei": "fuchs/hit8.png",
+          "zustand": "hit8",
+          "aktion": "Doppelnova",
+          "spalten": 7,
+          "zeilen": 8,
+          "schluesselbilder": {
+            "geste_zum_treffer": 3
+          },
+          "schleife": false
+        },
+        {
+          "datei": "fuchs/hit9.png",
+          "zustand": "hit9",
+          "aktion": "Kometenfall",
+          "spalten": 7,
+          "zeilen": 8,
+          "schluesselbilder": {
+            "geste_zum_treffer": 3
+          },
+          "schleife": false
+        }
+      ]
+    },
+    "waldlaeufer": {
+      "standhoehe_richtwert_px": 80,
+      "palette_groesse": 24,
+      "boegen": [
+        {
+          "datei": "waldlaeufer/entladung.png",
+          "zustand": "entladung",
+          "aktion": "Pfeilregen",
+          "spalten": 8,
+          "zeilen": 8,
+          "schluesselbilder": {
+            "freigabe": 3
+          },
+          "schleife": false
+        },
+        {
+          "datei": "waldlaeufer/hit1.png",
+          "zustand": "hit1",
+          "aktion": "Pfeil",
+          "spalten": 6,
+          "zeilen": 8,
+          "schluesselbilder": {
+            "freigabe": 3
+          },
+          "schleife": false
+        },
+        {
+          "datei": "waldlaeufer/hit2.png",
+          "zustand": "hit2",
+          "aktion": "Dreierschuss",
+          "spalten": 6,
+          "zeilen": 8,
+          "schluesselbilder": {
+            "freigabe": 3
+          },
+          "schleife": false
+        },
+        {
+          "datei": "waldlaeufer/hit3.png",
+          "zustand": "hit3",
+          "aktion": "Fünferfächer",
+          "spalten": 6,
+          "zeilen": 8,
+          "schluesselbilder": {
+            "freigabe": 3
+          },
+          "schleife": false
+        },
+        {
+          "datei": "waldlaeufer/hit4.png",
+          "zustand": "hit4",
+          "aktion": "Pfeilhagel",
+          "spalten": 6,
+          "zeilen": 8,
+          "schluesselbilder": {
+            "freigabe": 3
+          },
+          "schleife": false
+        },
+        {
+          "datei": "waldlaeufer/hit5.png",
+          "zustand": "hit5",
+          "aktion": "Siebenerfächer",
+          "spalten": 7,
+          "zeilen": 8,
+          "schluesselbilder": {
+            "freigabe": 3
+          },
+          "schleife": false
+        },
+        {
+          "datei": "waldlaeufer/hit6.png",
+          "zustand": "hit6",
+          "aktion": "Sturmhagel",
+          "spalten": 7,
+          "zeilen": 8,
+          "schluesselbilder": {
+            "freigabe": 3
+          },
+          "schleife": false
+        },
+        {
+          "datei": "waldlaeufer/makellos.png",
+          "zustand": "makellos",
+          "aktion": "Ruf",
+          "spalten": 8,
+          "zeilen": 8,
+          "schluesselbilder": {
+            "ruf": 3
+          },
+          "schleife": false
+        }
+      ]
+    },
+    "samurai": {
+      "standhoehe_richtwert_px": 84,
+      "palette_groesse": 40,
+      "boegen": [
+        {
+          "datei": "samurai/entladung.png",
+          "zustand": "entladung",
+          "aktion": "Iai-Schnitt",
+          "spalten": 7,
+          "zeilen": 8,
+          "schluesselbilder": {
+            "schlag": 3
+          },
+          "schleife": false
+        },
+        {
+          "datei": "samurai/hit1.png",
+          "zustand": "hit1",
+          "aktion": "Schnitt",
+          "spalten": 7,
+          "zeilen": 8,
+          "schluesselbilder": {
+            "schlag": 3
+          },
+          "schleife": false
+        },
+        {
+          "datei": "samurai/hit2.png",
+          "zustand": "hit2",
+          "aktion": "Stich",
+          "spalten": 7,
+          "zeilen": 8,
+          "schluesselbilder": {
+            "schlag": 3
+          },
+          "schleife": false
+        },
+        {
+          "datei": "samurai/hit3.png",
+          "zustand": "hit3",
+          "aktion": "Fächer",
+          "spalten": 7,
+          "zeilen": 8,
+          "schluesselbilder": {
+            "schlag": 3
+          },
+          "schleife": false
+        },
+        {
+          "datei": "samurai/hit4.png",
+          "zustand": "hit4",
+          "aktion": "Doppelschnitt",
+          "spalten": 8,
+          "zeilen": 8,
+          "schluesselbilder": {
+            "schlag": 3,
+            "zweiter_schnitt_pose": 5
+          },
+          "schleife": false
+        },
+        {
+          "datei": "samurai/hit5.png",
+          "zustand": "hit5",
+          "aktion": "Durchstoß",
+          "spalten": 7,
+          "zeilen": 8,
+          "schluesselbilder": {
+            "schlag": 3
+          },
+          "schleife": false
+        },
+        {
+          "datei": "samurai/hit6.png",
+          "zustand": "hit6",
+          "aktion": "Fächersturm",
+          "spalten": 8,
+          "zeilen": 8,
+          "schluesselbilder": {
+            "schlag": 3
+          },
+          "schleife": false
+        },
+        {
+          "datei": "samurai/makellos.png",
+          "zustand": "makellos",
+          "aktion": "Entschlossener Ausfall",
+          "spalten": 8,
+          "zeilen": 8,
+          "schluesselbilder": {
+            "hauptpose": 3
+          },
+          "schleife": false
+        },
+        {
+          "datei": "samurai/stehen.png",
+          "zustand": "stehen",
+          "aktion": "Stehen",
+          "spalten": 4,
+          "zeilen": 8,
+          "schluesselbilder": {},
+          "schleife": true
+        },
+        {
+          "datei": "samurai/tod.png",
+          "zustand": "tod",
+          "aktion": "Tod",
+          "spalten": 5,
+          "zeilen": 8,
+          "schluesselbilder": {
+            "endpose": 4
+          },
+          "schleife": false
+        },
+        {
+          "datei": "samurai/treffer.png",
+          "zustand": "treffer",
+          "aktion": "Treffer",
+          "spalten": 4,
+          "zeilen": 8,
+          "schluesselbilder": {
+            "rueckstoss": 0
+          },
+          "schleife": false
+        }
+      ]
+    }
+  },
+  "bildentwuerfe": {
+    "werkzeug": "OpenAI ImageGen, integriert",
+    "prompts": {
+      "arcanist": "Use case: stylized-concept. Match supplied in-game contact sheet as immutable character identity, shading and palette. Crisp pixel art with identical top-down 3/4 pitch, no soft contour. Transparent RGBA canvas. No guides, shadows, motion lines, magic, letters, duplicate bodies or extras. Leave a wide gutter around every whole figure, use exact even grid. Exactly FIVE rows in this order: DOWN front, DOWN-LEFT front 3/4, LEFT profile, UP-LEFT rear 3/4, UP back. Each row repeats the same ordered action columns viewed in its direction. Purple witch, bent starred hat hanging gold charm, silver hair, layered purple/bronze cloak, crescent ring staff cradling purple orb. FOUR columns: 1 her Sternenfaecher windup, staff tilted back low, weight rear foot. 2 release with weight forward, staff forward and free arm counterbalances. 3 Kometenfall command, staff raised high straight above shoulder and looks up, feet planted. 4 landing compression, both knees bend deep, one foot forward, staff braced beside her. Exact in-game design, one witch only.",
+      "fox": "Use case: stylized-concept. Match supplied in-game contact sheet as immutable character identity, shading and palette. Crisp pixel art with identical top-down 3/4 pitch, no soft contour. Transparent RGBA canvas. No guides, shadows, motion lines, magic, letters, duplicate bodies or extras. Leave a wide gutter around every whole figure, use exact even grid. Exactly FIVE rows in this order: DOWN front, DOWN-LEFT front 3/4, LEFT profile, UP-LEFT rear 3/4, UP back. Each row repeats the same ordered action columns viewed in its direction. Exact small smoky-violet fox with pale muzzle/chest, hooked brush tail and pointy ears. FIVE columns: 1 low crouch forepaws planted and tail extended. 2 long airborne leap with body and front paws extended. 3 soft front-paw landing, shoulders lower, hip high, brush swings upward. 4 standing side-tail gesture with C-shaped tail. 5 calling upward with neck extended and face tipped skyward, mouth slightly open, feet planted. Fur matches reference.",
+      "ranger": "Use case: stylized-concept. Match supplied in-game contact sheet as immutable character identity, shading and palette. Crisp pixel art with identical top-down 3/4 pitch, no soft contour. Transparent RGBA canvas. No guides, shadows, motion lines, magic, letters, duplicate bodies or extras. Leave a wide gutter around every whole figure, use exact even grid. Exactly FIVE rows in this order: DOWN front, DOWN-LEFT front 3/4, LEFT profile, UP-LEFT rear 3/4, UP back. Each row repeats the same ordered action columns viewed in its direction. Exact silver-haired young adult with no hood, khaki scarf, olive brown leathers and cape, bronze trim, compact bow from reference. SIX columns: 1 raising bow and nocking, 2 fully drawn aiming above the row direction, 3 release hand by rear cheek and bow uncanted, empty bow. 4 body braced bow lowered in one hand, 5 extends the other armored forearm firmly, 6 gestures outward with that raised arm. No bird or projectiles.",
+      "samurai": "Use case: stylized-concept. Match supplied in-game contact sheet as immutable character identity, shading and palette. Crisp pixel art with identical top-down 3/4 pitch, no soft contour. Transparent RGBA canvas. No guides, shadows, motion lines, magic, letters, duplicate bodies or extras. Leave a wide gutter around every whole figure, use exact even grid. Exactly FIVE rows in this order: DOWN front, DOWN-LEFT front 3/4, LEFT profile, UP-LEFT rear 3/4, UP back. Each row repeats the same ordered action columns viewed in its direction. Exact green-black armor, green high ponytail and brick-red short scarf and cape matching reference, no red armor, one curved solid steel katana. SIX columns: 1 idle guard, both feet grounded and blade held down. 2 flinch, shoulders rocked back and sword arm pulled back. 3 sinking to one knee, weight falling sideways. 4 collapsed figure lying grounded at the feet in the row direction, whole body and real single katana still visible. 5 coiled Iai preparation with one hand on hilt by scabbard and one on scabbard. 6 low powerful Iai follow-through with one katana solid and held forward, no second sword or motion smear. No blood.",
+      "ranger_hoch": "Use case: stylized-concept. A PNG sprite action keyframe board for this ORIGINAL game. Exact in-game reference silhouette, dimensions, outfit, palette and top-down 3/4 camera. Crisp single-pixel clusters, no antialiased background or motion lines; genuine transparent RGBA, no grid marks, floor, shadows, text or effects. EXACT rectangular 5-row board with one entire figure per cell and uniform spacing. Rows top to bottom DOWN (facing toward camera), DOWN-LEFT front 3/4, LEFT profile, UP-LEFT rear 3/4 and UP (back facing away). Left means image-left. Match the short pale silver hair, scarf and olive leather archer exactly, no hood. EXACTLY 3 columns. 1 prep: lower center of gravity, draws arrow with one arm while bow rises. 2 VERY HIGH AIM nearly straight into the sky, at 65 degrees above local horizontal, bow and fully drawn hands rise ABOVE his FOREHEAD, chin and eyes tilted UP. 3 high-angle release: touching cheek with open release hand, same lifted bow and chin but no flying arrow. Raising hands above the forehead is required in every single row. Grounded feet and clear leg forms. Directions may never be reversed even on rear rows.",
+      "samurai_fall": "Use case: stylized-concept. A PNG sprite action keyframe board for this ORIGINAL game. Exact in-game reference silhouette, dimensions, outfit, palette and top-down 3/4 camera. Crisp single-pixel clusters, no antialiased background or motion lines; genuine transparent RGBA, no grid marks, floor, shadows, text or effects. EXACT rectangular 5-row board with one entire figure per cell and uniform spacing. Rows top to bottom DOWN (facing toward camera), DOWN-LEFT front 3/4, LEFT profile, UP-LEFT rear 3/4 and UP (back facing away). Left means image-left. Exact green-black armoured woman with green ponytail, thin brick-red cape and single curved katana from reference. EXACTLY 3 columns, poses per row are successive. Col 1 loses balance and bends sideways, torso diagonal, right leg bent, holds real non-glowing sword. Col 2 falls onto one hand and right hip, knees low, cape folds down, black outline. Col 3 lies prone on the ground IN THE DIRECTION DEFINED BY THE ROW: in row 1 HEAD NEAR BOTTOM boots toward top strongly foreshortened, row 2 head lower left, row 3 head left boots right, row 4 head upper left, row 5 HEAD NEAR TOP boots toward bottom foreshortened with the back of her head facing away. Ponytail and cape follow the line of the body. Entire body and exactly one real katana in every pose, no blood. Keep all 5 consistent as the same fall viewed in 5 camera directions.",
+      "ranger_breit": "Use case: stylized-concept. A PNG sprite action keyframe board for this ORIGINAL game. Exact in-game reference proportions, outfit, palette and top-down 3/4 camera. Crisp single-pixel clusters, genuine transparent RGBA, no grid marks, floor, shadows, text or magic or motion trails. EXACT rectangular 5-row board with one entire figure per cell and uniform spacing. Rows top to bottom DOWN (facing toward camera), DOWN-LEFT front 3/4, LEFT profile, UP-LEFT rear 3/4 and UP (back facing away). Left means image-left. Match short silver hair, scarf and olive leather archer exactly, no hood. EXACTLY 4 columns. 1 simple snap shot from narrow erect stance at chest height, front arm straight, rear hand in loose release. 2 tightly braced three-arrow release at sternum height, one knee bent and torso rotated, rear elbow high behind cheek. 3 five-arrow release, considerably lowered body in strong wide stance and aiming diagonally outward at shoulder height, cloak wraps leg. 4 seven-arrow release: deepest straddle with front knee loaded, trunk twisting outward and rear elbow drawn back enough for silhouette, bow slightly angled down and out to the side. Only this person's poses and his equipment; all bows empty at release. Physically credible boots with weight, exact silver hair.",
+      "samurai_kontakt": "Use case: stylized-concept. A PNG sprite action keyframe board for this ORIGINAL game. Exact in-game reference proportions, outfit, palette and top-down 3/4 camera. Crisp single-pixel clusters, genuine transparent RGBA, no grid marks, floor, shadows, text or magic or motion trails. EXACT rectangular 5-row board with one entire figure per cell and uniform spacing. Rows top to bottom DOWN (facing toward camera), DOWN-LEFT front 3/4, LEFT profile, UP-LEFT rear 3/4 and UP (back facing away). Left means image-left. One green-black armored woman with green ponytail, brick-red cape and actual solid single curved steel katana. EXACTLY 6 columns. The figure executes impacts 1-6 independently. 1 diagonal ordinary slash, one foot leading, blade held low in finish. 2 straight thrust at chest height, elbow almost straight, blade direction camera-foreshortened for front/back views. 3 broad two-handed side slash, feet widely braced, blade crosses in front of figure. 4 second half of a DOUBLE CUT, one foot pivots opposite with blade held HIGH in visible upward diagonal. 5 very deep loaded lunge with both hands extended forward, blade and body strongly reaching forward, rear leg straight. 6 end of a full-body spinning sweep, body rotated and weight sunk while blade extends at waist level outward, cape curved around opposite hip. Every cell shows one and only one solid blade, NO glowing blade, NO lines, no afterimages. Distinct asymmetrical silhouettes and readable legs with weight at contact."
+    }
+  }
+}
