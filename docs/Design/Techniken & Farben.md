@@ -298,6 +298,9 @@ Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Licht, Wetter & 
 | Notwehr | Welle/Ring (Druckwelle) beim Treffer | Letzter Funke mit dem Nova-Ring in Feuer (04.12.), brauchbar (klein) |
 
 ### 5.3 Reaktionen (15) und Fusion
+
+**Grafikquellen geliefert (Codex, 05.12., noch ohne Einbau):** [Elementreaktionen, Kontaktübersicht und Einzelverträge](../../FirstGame_ArtPack/vfx/stil_2026-12/reaktionen/README.md). Alle zwölf beauftragten Gruppen, inklusive sieben Körper-Zündvarianten und Zusatzformen für Wolkenschlag, Eissplitter und Seelenflammensprung. Keine Rangblöcke und kein Haki; die folgende Ist-Tabelle wird durch Quellen allein nicht zum Laufzeitnachweis. Vorhandene Formen für Feuersturm, Gletscher, Erdung und Seelenfrost bleiben unverändert.
+
 | Reaktion | Soll | Heute |
 |---|---|---|
 | Dampf | Fläche als Wolke (Rauch) | nicht geprüft |

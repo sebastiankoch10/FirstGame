@@ -1,0 +1,280 @@
+{
+  "blender": "5.3.0",
+  "engine": "BLENDER_EEVEE",
+  "view": "Feste Spielkamera; zweites Bild ohne DOF",
+  "kamera": {
+    "fov_vertikal_grad": 28,
+    "neigung_grad": 52,
+    "abstand_m": 22.6,
+    "position_m": [
+      0.0,
+      -13.913949012756348,
+      17.929044723510742
+    ],
+    "ziel_m": [
+      0.0,
+      0.0,
+      0.11999999731779099
+    ]
+  },
+  "format": [
+    1920,
+    1080
+  ],
+  "dreiecke_sichtbare_szene": 22062,
+  "figurenmass_m": 1.67,
+  "teile": {
+    "bodenplatte": {
+      "name": "bodenplatte",
+      "masse_m": [
+        2.0,
+        2.0,
+        0.12
+      ],
+      "dreiecke": 108,
+      "texturen": [
+        "materialien/kalkstein/kalkstein_farbe.png"
+      ],
+      "materialien": [
+        "stein"
+      ],
+      "licht_marker": [],
+      "schwingt": false,
+      "blockiert": false,
+      "ursprung_m": [
+        0,
+        0,
+        0
+      ],
+      "achsen": "Z oben, -Y Sueden, +X Osten",
+      "hinweis": "2x2m Raster, Oberkante0.12m; nur Stilprobe, keine Kollision."
+    },
+    "saeule": {
+      "name": "saeule",
+      "masse_m": [
+        1.22,
+        1.22,
+        4.0
+      ],
+      "dreiecke": 1204,
+      "texturen": [
+        "materialien/kalkstein/kalkstein_farbe.png"
+      ],
+      "materialien": [
+        "gravur",
+        "stein"
+      ],
+      "licht_marker": [],
+      "schwingt": false,
+      "blockiert": true,
+      "ursprung_m": [
+        0,
+        0,
+        0
+      ],
+      "achsen": "Z oben, -Y Sueden, +X Osten",
+      "hinweis": "Schaftdurchmesser0.8m; Sockel/Kapitell stehen ueber. Keine Kollision geliefert."
+    },
+    "saeule_bruch": {
+      "name": "saeule_bruch",
+      "masse_m": [
+        1.2,
+        1.2,
+        1.5784
+      ],
+      "dreiecke": 592,
+      "texturen": [
+        "materialien/kalkstein/kalkstein_farbe.png"
+      ],
+      "materialien": [
+        "stein"
+      ],
+      "licht_marker": [],
+      "schwingt": false,
+      "blockiert": true,
+      "ursprung_m": [
+        0,
+        0,
+        0
+      ],
+      "achsen": "Z oben, -Y Sueden, +X Osten",
+      "hinweis": "Schaftdurchmesser0.8m; Sockel/Kapitell stehen ueber. Keine Kollision geliefert."
+    },
+    "bogen": {
+      "name": "bogen",
+      "masse_m": [
+        5.92,
+        0.96,
+        4.4891
+      ],
+      "dreiecke": 2484,
+      "texturen": [
+        "materialien/kalkstein/kalkstein_farbe.png"
+      ],
+      "materialien": [
+        "stein"
+      ],
+      "licht_marker": [],
+      "schwingt": false,
+      "blockiert": true,
+      "ursprung_m": [
+        0,
+        0,
+        0
+      ],
+      "achsen": "Z oben, -Y Sueden, +X Osten",
+      "hinweis": "Lichte Breite4m, obere freie Hoehe4.245m, Oberkante4.5m. Originales ruhiges Segmentmotiv."
+    },
+    "fels_gross": {
+      "name": "fels_gross",
+      "masse_m": [
+        3.9986,
+        2.64,
+        2.3601
+      ],
+      "dreiecke": 80,
+      "texturen": [
+        "materialien/kalkstein/kalkstein_farbe.png"
+      ],
+      "materialien": [
+        "stein"
+      ],
+      "licht_marker": [],
+      "schwingt": false,
+      "blockiert": true,
+      "ursprung_m": [
+        0,
+        0,
+        0
+      ],
+      "achsen": "Z oben, -Y Sueden, +X Osten",
+      "hinweis": "Facettierte verwitterte Silhouette; keine gerichtete Beleuchtung in der Textur."
+    },
+    "fels_klein": {
+      "name": "fels_klein",
+      "masse_m": [
+        1.3838,
+        1.0887,
+        0.6849
+      ],
+      "dreiecke": 80,
+      "texturen": [
+        "materialien/kalkstein/kalkstein_farbe.png"
+      ],
+      "materialien": [
+        "stein"
+      ],
+      "licht_marker": [],
+      "schwingt": false,
+      "blockiert": true,
+      "ursprung_m": [
+        0,
+        0,
+        0
+      ],
+      "achsen": "Z oben, -Y Sueden, +X Osten",
+      "hinweis": "Facettierte verwitterte Silhouette; keine gerichtete Beleuchtung in der Textur."
+    },
+    "feuerschale": {
+      "name": "feuerschale",
+      "masse_m": [
+        1.16,
+        1.16,
+        1.24
+      ],
+      "dreiecke": 556,
+      "texturen": [
+        "materialien/bronze/bronze_farbe.png",
+        "materialien/kalkstein/kalkstein_farbe.png"
+      ],
+      "materialien": [
+        "bronze",
+        "stein"
+      ],
+      "licht_marker": [
+        {
+          "art": "licht_feuer",
+          "position_m": [
+            0.0,
+            0.0,
+            1.3300000429153442
+          ]
+        }
+      ],
+      "schwingt": false,
+      "blockiert": true,
+      "ursprung_m": [
+        0,
+        0,
+        0
+      ],
+      "achsen": "Z oben, -Y Sueden, +X Osten",
+      "hinweis": "Keine modellierte Flamme; Licht-Marker z1.33m, Effekt von Claude."
+    },
+    "koralle": {
+      "name": "koralle",
+      "masse_m": [
+        0.6991,
+        0.7125,
+        0.6835
+      ],
+      "dreiecke": 724,
+      "texturen": [
+        "materialien/koralle/koralle_farbe.png",
+        "materialien/koralle/koralle_leuchten.png",
+        "materialien/koralle_fuss/koralle_fuss_farbe.png"
+      ],
+      "materialien": [
+        "koralle",
+        "koralle_fuss"
+      ],
+      "licht_marker": [
+        {
+          "art": "licht_koralle",
+          "position_m": [
+            -0.016313210129737854,
+            0.0002935677766799927,
+            0.3499999940395355
+          ]
+        }
+      ],
+      "schwingt": true,
+      "blockiert": false,
+      "ursprung_m": [
+        0,
+        0,
+        0
+      ],
+      "achsen": "Z oben, -Y Sueden, +X Osten",
+      "hinweis": "Rote Vertexfarbe=Hoehen-Biegegewicht; OBJ-RGB-Erweiterung und blend-Attribut biegung. Leuchten separat, keine Szene-Beleuchtung eingebacken."
+    },
+    "moos": {
+      "name": "moos",
+      "masse_m": [
+        0.9725,
+        0.9079,
+        0.035
+      ],
+      "dreiecke": 56,
+      "texturen": [
+        "materialien/moos/moos_farbe.png"
+      ],
+      "materialien": [
+        "moos"
+      ],
+      "licht_marker": [],
+      "schwingt": false,
+      "blockiert": false,
+      "ursprung_m": [
+        0,
+        0,
+        0
+      ],
+      "achsen": "Z oben, -Y Sueden, +X Osten",
+      "hinweis": "Flaches modelliertes Dekor, maximal0.035m hoch; begehbare Flaeche bleibt offen."
+    }
+  },
+  "wasser": "Nur Vorschau, kein Produktionsshader",
+  "keine_spielressourcen": true,
+  "dreiecke_zaehlung": "sum(len(face.vertices)-2), including preview quads and scale proxy; native blend reopened and measured"
+}

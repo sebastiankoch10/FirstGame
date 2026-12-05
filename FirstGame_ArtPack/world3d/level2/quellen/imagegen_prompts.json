@@ -1,0 +1,5 @@
+{
+  "tool": "built-in image_gen",
+  "source": "kalkstein_imagegen.png",
+  "prompt": "Use case: stylized-concept. Asset type: original game environment BASE COLOR tileable texture, not concept art or scene. Create ONE square seamless texture of ancient softly worn pale blue-gray limestone, handpainted fantasy craft, quiet medium-scale broad mineral mottling, shallow hairline weathering, subtle moss-green in tiny recesses. Surface for submerged shrine architecture. Uniform flat orthographic material swatch covering the ENTIRE image, no tile joints, no bricks, no blocks, no borders, no objects, no lighting direction, no cast shadows, no highlights, no reflections, no ambient scene, no text. Soft painterly pigment transitions with clear but restrained surface detail, not photographic, not pixel art. Mostly mid-value desaturated gray-sage stone; tiny warm sand inclusions. Perfect seamless repeating left/right and top/bottom edges. 1024 square. This is diffuse albedo only; geometry and real lights are applied separately."
+}

@@ -1,0 +1,37 @@
+{
+  "name": "koralle",
+  "masse_m": [
+    0.6991,
+    0.7125,
+    0.6835
+  ],
+  "dreiecke": 724,
+  "texturen": [
+    "materialien/koralle/koralle_farbe.png",
+    "materialien/koralle/koralle_leuchten.png",
+    "materialien/koralle_fuss/koralle_fuss_farbe.png"
+  ],
+  "materialien": [
+    "koralle",
+    "koralle_fuss"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_koralle",
+      "position_m": [
+        -0.016313210129737854,
+        0.0002935677766799927,
+        0.3499999940395355
+      ]
+    }
+  ],
+  "schwingt": true,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Rote Vertexfarbe=Hoehen-Biegegewicht; OBJ-RGB-Erweiterung und blend-Attribut biegung. Leuchten separat, keine Szene-Beleuchtung eingebacken."
+}

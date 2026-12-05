@@ -1,0 +1,58 @@
+{
+  "name": "ueberladung",
+  "cell": 512,
+  "art_pixel": 2,
+  "strict_ramp": true,
+  "anchor": [
+    0.5,
+    0.75
+  ],
+  "hit_column": 3,
+  "neutral_rows": true,
+  "rank_blocks": false,
+  "haki": false,
+  "loop": false,
+  "size_bound_px": [
+    320,
+    230
+  ],
+  "source": "quelle_ueberladung_imagegen.png",
+  "source_grid": [
+    8,
+    3
+  ],
+  "source_scale": 1.4196428571428572,
+  "prompt": "Use case: stylized-concept. Asset type: original game VFX production ATLAS 'ueberladung', GRAYSCALE ONLY, genuine TRANSPARENT alpha. Compact outward EXPLOSION laced with fine highly branched electrical arcs, angular torn blast lobes. Frame1 compressed core,2 opening,3 strongest white contact facets,4 outward blast,5-8 decaying chips and branched sparks. Dark material structure and bright narrow cores, never an opaque white ball or a circular lightning wreath. EXACT 8 equal TIME COLUMNS and 3 equal LAYER ROWS, all isolated by broad transparent gutters. EIGHT time columns:1-2 buildup,3 strongest CONTACT,4 propagation,5-8 smaller dimmer fragment afterglow. Rows1/2/3 are FAR/CORE/NEAR. Each cell uses the SAME physical scale and fixed origin: centerX, feet/bottom at75% height; strongest art occupies roughly 63% cell width and 45% cell height, generous margins. Three layers are DIFFERENT complementary depth pieces of ONE effect, never duplicated complete effects: far is dark rear structure, core actual central material, near only foreground pieces or tiny sparks. Crisp authentic deliberate square pixel clusters, stepped edges, only grays24,48,80,112,152,188,224,255. NO glow halos outside sprite, no lighting bloom, no ground shadows, no colors, no outlines around area, no flat warning discs, no UI, no letters/text, no gridlines, no background, no characters, no Haki wreath. Keep complete silhouettes entirely inside individual cells.",
+  "tool": "built-in image_gen",
+  "sheets": [
+    {
+      "file": "ueberladung_ferne.png",
+      "phase": "einmal",
+      "layer": "ferne",
+      "columns": 8,
+      "rows": [
+        "neutral"
+      ]
+    },
+    {
+      "file": "ueberladung_kern.png",
+      "phase": "einmal",
+      "layer": "kern",
+      "columns": 8,
+      "rows": [
+        "neutral"
+      ]
+    },
+    {
+      "file": "ueberladung_naehe.png",
+      "phase": "einmal",
+      "layer": "naehe",
+      "columns": 8,
+      "rows": [
+        "neutral"
+      ]
+    }
+  ],
+  "description": "Compact outward EXPLOSION laced with fine highly branched electrical arcs, angular torn blast lobes. Frame1 compressed core,2 opening,3 strongest white contact facets,4 outward blast,5-8 decaying chips and branched sparks. Dark material structure and bright narrow cores, never an opaque white ball or a circular lightning wreath.",
+  "imported": false
+}

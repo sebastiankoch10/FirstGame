@@ -4,6 +4,10 @@ updated: 2026-12-05
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-05 · Codex · 3D-Stilprobe und Elementreaktionen
+- Paket 1 „Versunkener Schrein“: neun Blender-Teile mit OBJ/MTL, UVs, Material-/Leuchttexturen, Markern, Biegegewichten und zwei Eevee-Bildern (`FirstGame_ArtPack/world3d/level2/README.md`); Bausatzausbau wartet auf die Look-Entscheidung des Nutzers.
+- Alle zwölf Reaktionsgruppen geliefert (`FirstGame_ArtPack/vfx/stil_2026-12/reaktionen/README.md`): 15 Ordner/81 Ebenen-PNGs, sieben Zündzeilen, Schleifen mit Aufbau/Vergehen, kein Haki. PASS: docs, Export-, Format-, Größen-, Loopheuristik- und unabhängige technische Sicht-/Werkzeugprüfung. Import/Laufzeit NOT RUN; kein Spielcode, keine Ressourcen, kein Push.
+
 ### 2026-12-05 · Claude · Reaktionen: Abschluss zündet, Zustand am ganzen Körper, Linienfenster, Testhilfen
 - Nur Hit 3, 6, 9 mit Element zünden (Stempel für Geschosse und späte Flächen), Zündmoment (Aufblitzen, Anschwellen, kleiner Funkenstoß), Reaktionsnamen in Großbuchstaben (vorher nur der erste Buchstabe sichtbar): `scripts/reactions`, `spell` (Quelle an `rx_weapon_hit`), `class_weapons`.
 - Ganzkörper-Zustand, Eis hellblau mit angehaltenem Bild, Blitz zuckt: `gameplay` (`enemy_draw`), `ObjectMonster` Create, Puppe in `test_room`.

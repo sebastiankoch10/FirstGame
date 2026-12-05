@@ -1,6 +1,6 @@
 ---
 tags: [system, effekte]
-updated: 2026-12-04
+updated: 2026-12-05
 ---
 # Licht, Wetter & Effekte
 
@@ -8,6 +8,7 @@ updated: 2026-12-04
 Verstärkbares Weltlicht, Wetter, Atmosphäre je Level, Kampf-Feedback, Zauber- und Angriffspartikel. Seit 26.11. abends Grafik-Overhaul auf HD-2D-Maßstab ([[Visuelles Leitbild & Animation]] 7).
 
 ## Wichtige Dateien
+- **Reaktionsquellen (Codex, 05.12., noch ohne Einbau):** `FirstGame_ArtPack/vfx/stil_2026-12/reaktionen/README.md`: alle zwölf beauftragten Gruppen in 15 Ordnern, 81 Ebenen-PNGs; sieben Zündzeilen mit vier Zeitbildern, übrige Bögen acht, Eissplitter vier. Dauerformen mit vier Aufbau-/Vergehensbildern; neutrale Grautreppe, drei Ebenen, keine Rangblöcke oder Haki. Offline-Helfer `reaktionen/prepare_zuendung.py` und `prepare_reactions.py` erzeugen/prüfen nur neue Quellen; geometrischer Maßstab/Ansatz in jedem Manifest. Farben, Licht, Höhe und Zünd-/Reaktions-/Schadens-/Tonsynchronität macht Claude; kein Laufzeitnachweis. [[Techniken & Farben]]
 - **Zweite Quellenlieferung (Codex, 04.12., nicht importiert):** `tests/tools/vfx/prepare_technique_delivery2.py --build|--check` bearbeitet ausschließlich die acht neuen Ordner (sieben Technikfamilien und Eisgeist); Pfade werden auf diese Ordner begrenzt. Vier Wellenfamilien, kleine Bögen, Klingenwirbel und Körperaura stehen im Lieferverzeichnis. `prepare_technique_book.py --check` prüft zusätzlich die strikte Grautreppe und delegiert Eisgeist an die Figurenprüfung; alte Bögen werden nicht neu erzeugt. Herkunft, Ansatzpunkte, Varianten und reproduzierbare Zuschnitte in den jeweiligen READMEs/`lieferung.json`. Klingenwirbel Stufe 9 enthält den bestehenden Haki-Baustein bereits, nicht nochmals darüberlegen. Keine Änderung an Laufzeit oder Import. [[Techniken & Farben]] · [[Charaktergrafik]]
 - **K46-Grafikquellen (Codex, 04.12.):** `tests/tools/vfx/prepare_technique_book.py` bereitet Imagegen-Vorlagen offline als Graustufen-PNGs mit Ebenen, Varianten, Kontaktbögen und WebP auf; Quelle über `TECHNIQUE_BOOK_2026_12` in `tests/tools/assets/art_paths.py`. `--build --preview` erzeugt, `--check` prüft 512er-Zellen, 2-px-Raster, Alpha, Kachelränder und eine Loop-Heuristik. Den GameMaker-Import macht seit 04.12. `tests/tools/vfx/import_techniques.py` (Abschnitt „K46 Block 1–4“); Verzeichnis und Grenzen: `FirstGame_ArtPack/vfx/stil_2026-12/README.md`, Referenzen in [[Techniken & Farben]]. Farbige Figuren: [[Charaktergrafik]].
 - `scripts/technique_fx`: Technikbögen und Figuren von Codex im Spiel (`tech_fx_add`, `tech_fx_draw`, `tech_aura_draw`, `tech_form_draw`).

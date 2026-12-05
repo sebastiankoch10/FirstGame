@@ -1,0 +1,25 @@
+{
+  "name": "bogen",
+  "masse_m": [
+    5.92,
+    0.96,
+    4.4891
+  ],
+  "dreiecke": 2484,
+  "texturen": [
+    "materialien/kalkstein/kalkstein_farbe.png"
+  ],
+  "materialien": [
+    "stein"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Lichte Breite4m, obere freie Hoehe4.245m, Oberkante4.5m. Originales ruhiges Segmentmotiv."
+}

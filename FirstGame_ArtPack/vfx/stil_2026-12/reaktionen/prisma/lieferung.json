@@ -1,0 +1,59 @@
+{
+  "name": "prisma",
+  "cell": 512,
+  "art_pixel": 2,
+  "strict_ramp": true,
+  "anchor": [
+    0.5,
+    0.75
+  ],
+  "hit_column": 3,
+  "neutral_rows": true,
+  "rank_blocks": false,
+  "haki": false,
+  "loop": false,
+  "size_bound_px": [
+    150,
+    160
+  ],
+  "source": "quelle_prisma_korrigiert_imagegen.png",
+  "source_grid": [
+    8,
+    3
+  ],
+  "source_scale": 0.880952380952381,
+  "prompt": "Use case: stylized-concept. Production PIXEL ART PRISM REFRACTION FLASH SPRITE SHEET. Genuine transparent alpha. EXACT EIGHT COLUMNS by THREE ROWS. Row1 only3 dark angular rear crystalline chips, row2 only ONE small sharply FACETED crystal with THREE SHORT refraction strokes, row3 only2-4 detached small front shards. There is NO circle, NO disk, NO oval cloud, NO fog, NO aura, NO halo, NO glow, NO bloom, NO mist, NO soft luminous background. Everything between the few shards is100% transparent. Hard square pixel silhouettes, tiny jagged white reflection facets INSIDE the sharp geometrical crystals only. Single crystal shape60% as tall as wide? central crystal is diamond sliver, not a sphere. Eight time columns:1tiny crystal,2tension splitting,3brightest sharp split into THREE short divergent strokes and sharply faceted shards,4same strokes break,5smaller few shards,6fewer,7tiny,8veryfewtiny. No long beams. Neutral charcoal-gray chips with white inner facets only. All drawings at fixedcenter x50%,bottom y75% of each isolated cell, occupy30% width by30%height, generous transparent gutters, same scale allframes/layers. THREE different complementary depth layers of one flash, never duplicated wholeeffect. NO body/character,NO floor/shadow,NO text,NO grid,NO background color. Repeat: the crystal flash has an ANGULAR OPEN SILHOUETTE, transparent background immediately outside each crystal, never a round glowing blob.",
+  "tool": "built-in image_gen",
+  "sheets": [
+    {
+      "file": "prisma_ferne.png",
+      "phase": "einmal",
+      "layer": "ferne",
+      "columns": 8,
+      "rows": [
+        "neutral"
+      ]
+    },
+    {
+      "file": "prisma_kern.png",
+      "phase": "einmal",
+      "layer": "kern",
+      "columns": 8,
+      "rows": [
+        "neutral"
+      ]
+    },
+    {
+      "file": "prisma_naehe.png",
+      "phase": "einmal",
+      "layer": "naehe",
+      "columns": 8,
+      "rows": [
+        "neutral"
+      ]
+    }
+  ],
+  "wrap_bridge": 0,
+  "description": "Compact PRISM CRYSTAL FLASH at an enemy: a few translucent sharp shard facets split an arriving impulse into THREE short angular refraction glints. 1 compressed facet,2 splitting,3 bright crystalline contact,4 three refracted glints,5-8 small crumbling facets dim away. The game draws connecting beams separately, no long beams drawn, no rainbow colors, no character.",
+  "imported": false
+}

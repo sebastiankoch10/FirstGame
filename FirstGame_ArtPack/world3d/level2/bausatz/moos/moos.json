@@ -1,0 +1,25 @@
+{
+  "name": "moos",
+  "masse_m": [
+    0.9725,
+    0.9079,
+    0.035
+  ],
+  "dreiecke": 56,
+  "texturen": [
+    "materialien/moos/moos_farbe.png"
+  ],
+  "materialien": [
+    "moos"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Flaches modelliertes Dekor, maximal0.035m hoch; begehbare Flaeche bleibt offen."
+}

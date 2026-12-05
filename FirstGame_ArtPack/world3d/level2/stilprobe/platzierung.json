@@ -1,0 +1,1089 @@
+{
+  "nur_stilprobe": true,
+  "flaeche_m": [
+    24,
+    14
+  ],
+  "teile": [
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -11,
+        -6,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -11,
+        -4,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -11,
+        -2,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -11,
+        0,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -11,
+        2,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -11,
+        4,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -11,
+        6,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -9,
+        -6,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -9,
+        -4,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -9,
+        -2,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -9,
+        0,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -9,
+        2,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -9,
+        4,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -9,
+        6,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -7,
+        -6,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -7,
+        -4,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -7,
+        -2,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -7,
+        0,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -7,
+        2,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -7,
+        4,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -7,
+        6,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -5,
+        -6,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -5,
+        -4,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -5,
+        -2,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -5,
+        0,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -5,
+        2,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -5,
+        4,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -5,
+        6,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -3,
+        -6,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -3,
+        -4,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -3,
+        -2,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -3,
+        0,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -3,
+        2,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -3,
+        4,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -3,
+        6,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -1,
+        -6,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -1,
+        -4,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -1,
+        -2,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -1,
+        0,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -1,
+        2,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -1,
+        4,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        -1,
+        6,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        1,
+        -6,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        1,
+        -4,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        1,
+        -2,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        1,
+        0,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        1,
+        2,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        1,
+        4,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        1,
+        6,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        3,
+        -6,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        3,
+        -4,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        3,
+        -2,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        3,
+        0,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        3,
+        2,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        3,
+        4,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        3,
+        6,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        5,
+        -6,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        5,
+        -4,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        5,
+        -2,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        5,
+        0,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        5,
+        2,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        5,
+        4,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        5,
+        6,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        7,
+        -6,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        7,
+        -4,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        7,
+        -2,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        7,
+        0,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        7,
+        2,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        7,
+        4,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        7,
+        6,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        9,
+        -6,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        9,
+        -4,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        9,
+        -2,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        9,
+        0,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        9,
+        2,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        9,
+        4,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        9,
+        6,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        11,
+        -6,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        11,
+        -4,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        11,
+        -2,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        11,
+        0,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        11,
+        2,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        11,
+        4,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bodenplatte",
+      "position_m": [
+        11,
+        6,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "bogen",
+      "position_m": [
+        2.8,
+        1.7,
+        0.12
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "saeule",
+      "position_m": [
+        -6,
+        1.8,
+        0.12
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "saeule",
+      "position_m": [
+        -7,
+        -1,
+        0.12
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "saeule",
+      "position_m": [
+        7,
+        0,
+        0.12
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "saeule_bruch",
+      "position_m": [
+        -4,
+        -2,
+        0.12
+      ],
+      "drehung_z_grad": 18,
+      "skalierung": 1
+    },
+    {
+      "teil": "feuerschale",
+      "position_m": [
+        -2.6,
+        0.6,
+        0.12
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": 1
+    },
+    {
+      "teil": "koralle",
+      "position_m": [
+        -5.3,
+        3.8,
+        0.12
+      ],
+      "drehung_z_grad": 313.39359393867505,
+      "skalierung": 1.2
+    },
+    {
+      "teil": "koralle",
+      "position_m": [
+        5.5,
+        3.7,
+        0.12
+      ],
+      "drehung_z_grad": 320.20249363309625,
+      "skalierung": 1
+    },
+    {
+      "teil": "koralle",
+      "position_m": [
+        7,
+        -2.3,
+        0.12
+      ],
+      "drehung_z_grad": 166.51612364362617,
+      "skalierung": 0.8
+    },
+    {
+      "teil": "koralle",
+      "position_m": [
+        -6.3,
+        -1.3,
+        0.12
+      ],
+      "drehung_z_grad": 142.94755294773043,
+      "skalierung": 1.1
+    },
+    {
+      "teil": "koralle",
+      "position_m": [
+        -4.4,
+        -3,
+        0.12
+      ],
+      "drehung_z_grad": 344.79715711135447,
+      "skalierung": 0.75
+    },
+    {
+      "teil": "koralle",
+      "position_m": [
+        3.8,
+        1.8,
+        0.12
+      ],
+      "drehung_z_grad": 11.056517353020233,
+      "skalierung": 0.8
+    },
+    {
+      "teil": "fels_gross",
+      "position_m": [
+        -6.7,
+        -5.7,
+        0.12
+      ],
+      "drehung_z_grad": 27,
+      "skalierung": 1
+    },
+    {
+      "teil": "fels_klein",
+      "position_m": [
+        7,
+        4,
+        0.12
+      ],
+      "drehung_z_grad": 212.49054712845836,
+      "skalierung": 0.9
+    },
+    {
+      "teil": "fels_klein",
+      "position_m": [
+        -5,
+        5,
+        0.12
+      ],
+      "drehung_z_grad": 234.19071598834714,
+      "skalierung": 0.7
+    },
+    {
+      "teil": "fels_klein",
+      "position_m": [
+        5.9,
+        -4,
+        0.12
+      ],
+      "drehung_z_grad": 38.78208574455613,
+      "skalierung": 0.55
+    },
+    {
+      "teil": "fels_klein",
+      "position_m": [
+        -4.7,
+        -2.1,
+        0.12
+      ],
+      "drehung_z_grad": 5.154737861571075,
+      "skalierung": 0.35
+    },
+    {
+      "teil": "moos",
+      "position_m": [
+        -5.4,
+        3,
+        0.125
+      ],
+      "drehung_z_grad": 150.5153001886509,
+      "skalierung": 1.4
+    },
+    {
+      "teil": "moos",
+      "position_m": [
+        -3.4,
+        -2,
+        0.125
+      ],
+      "drehung_z_grad": 245.21422226806013,
+      "skalierung": 1.4
+    },
+    {
+      "teil": "moos",
+      "position_m": [
+        -6.4,
+        -1,
+        0.125
+      ],
+      "drehung_z_grad": 344.44261663180686,
+      "skalierung": 1.4
+    },
+    {
+      "teil": "moos",
+      "position_m": [
+        7.6,
+        0,
+        0.125
+      ],
+      "drehung_z_grad": 306.696606640663,
+      "skalierung": 1.4
+    },
+    {
+      "teil": "moos",
+      "position_m": [
+        5.6,
+        3,
+        0.125
+      ],
+      "drehung_z_grad": 202.56861534281995,
+      "skalierung": 1.4
+    },
+    {
+      "teil": "moos",
+      "position_m": [
+        -4.4,
+        -5,
+        0.125
+      ],
+      "drehung_z_grad": 331.9816954668501,
+      "skalierung": 1.4
+    },
+    {
+      "teil": "moos",
+      "position_m": [
+        3.4,
+        4,
+        0.125
+      ],
+      "drehung_z_grad": 307.2527766705888,
+      "skalierung": 1.4
+    }
+  ]
+}

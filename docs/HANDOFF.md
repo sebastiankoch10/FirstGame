@@ -1,11 +1,16 @@
 ---
 tags: [handoff, status]
 updated: 2026-12-05
-agent: Claude
+agent: Codex
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 05.12.2026** · Reaktionen deutlicher (Nutzerauftrag 05.12.): nur der Abschluss zündet, Zustand am ganzen Körper, Fenster der Verbindungslinien, Testhilfen ([[LOG]]).
+**Zuletzt dran: Codex, 05.12.2026** · 3D-Stilprobe Paket 1 und Reaktionsgrafiken; Claudes paralleler Stand bleibt unten erhalten.
+
+## Codex-Lieferung 05.12.
+- 3D-Paket 1 bereit: `FirstGame_ArtPack/world3d/level2/README.md` (neun Teile, zwei Eevee-Bilder). **Look-Entscheidung des Nutzers vor Paket 2/3**, keine künstlerische Abnahme.
+- Reaktionsquellen bereit: `FirstGame_ArtPack/vfx/stil_2026-12/reaktionen/README.md` (alle zwölf Gruppen, 15 Ordner/81 Ebenen-PNGs, Zündung in sieben Elementen; kein Haki). Bestehende Bögen unverändert.
+- **PASS:** docs, Export/Format/Maß/Loopheuristik und unabhängige technische Sicht-/Werkzeugprüfung. **NOT RUN:** Import/Laufzeit, Licht-/Treffer-/Tonsynchronität; Einbau bei Claude. Fremde laufende Änderungen unverändert erhalten.
 
 ## Stand
 - **Zündregel:** Nur Hit 3, 6 und 9 mit dem Element ihres großen Knotens verbrauchen einen Zauberzustand und lösen die Reaktion aus. Ohne Element bleibt der Zustand stehen (Nutzerwahl). Geschosse und späte Flächen tragen ihren Hit als Stempel ([[Zauber & Passiva]] Reaktionen).

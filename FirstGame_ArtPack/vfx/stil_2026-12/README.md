@@ -27,6 +27,10 @@ Diese Ausarbeitungen folgen für ihre genannten Verwendungen auf die ersten unve
 
 **Prüfung zweite Lieferung (04.12.): PASS** — globaler Formatcheck 37 Einträge, gezielter Check acht neue Ordner, technische Sicht-/Werkzeugprüfung und `qa.py --suites docs --force`. **NOT RUN:** Import und Laufzeitprüfung; persönliche Abnahme offen.
 
+## Reaktionen — Lieferung 05.12.2026
+
+[Alle Reaktionsquellen und Vorschauen](reaktionen/README.md): zwölf Gruppen in 15 Ordnern, 81 Ebenen-PNGs. Zündmoment in sieben Elementen, Gewitterwolke mit Schlag, Dampf, Zerspringen mit Eissplitter, Überladung, Richtspruch, Magma, Schneesturm, Seelenflamme mit Sprung, Leerenriss, Sonnenfeuer und Prisma. Keine Rangblöcke und kein Haki in dieser Lieferung. Format/technische Sichtprüfung PASS; Einbau und Laufzeitprüfung durch Claude stehen aus.
+
 ## Inhalt der ersten Lieferung
 
 | Ordner | Inhalt |

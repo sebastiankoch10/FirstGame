@@ -1,0 +1,26 @@
+{
+  "name": "saeule",
+  "masse_m": [
+    1.22,
+    1.22,
+    4.0
+  ],
+  "dreiecke": 1204,
+  "texturen": [
+    "materialien/kalkstein/kalkstein_farbe.png"
+  ],
+  "materialien": [
+    "gravur",
+    "stein"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Schaftdurchmesser0.8m; Sockel/Kapitell stehen ueber. Keine Kollision geliefert."
+}

@@ -1,0 +1,36 @@
+{
+  "name": "feuerschale",
+  "masse_m": [
+    1.16,
+    1.16,
+    1.24
+  ],
+  "dreiecke": 556,
+  "texturen": [
+    "materialien/bronze/bronze_farbe.png",
+    "materialien/kalkstein/kalkstein_farbe.png"
+  ],
+  "materialien": [
+    "bronze",
+    "stein"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_feuer",
+      "position_m": [
+        0.0,
+        0.0,
+        1.3300000429153442
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Keine modellierte Flamme; Licht-Marker z1.33m, Effekt von Claude."
+}
