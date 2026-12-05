@@ -44,6 +44,7 @@ function weather_step(_dt) {
     }
 }
 function weather_ambient() {
+    if(w3_on())return global.w3.tint; // 3D level: the night ambient of its own light (scripts/world3d)
     var w=global.weather,p=weather_profile(global.selected_level),gain=0.94+0.15*w.sun-0.07*w.rain;
     var master=room==Room1,d=level_def();
     return make_color_rgb(clamp(color_get_red(p.ambient)*gain,master ? 152 : 112,master ? 210 : 175),clamp(color_get_green(p.ambient)*gain,master ? 165 : 125,master ? 220 : 180),clamp(color_get_blue(p.ambient)*gain,master ? 183 : 140,master ? 235 : 190));

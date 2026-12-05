@@ -24,6 +24,7 @@ base_move_speed = 1.1;
 mask_index=combat_mask();
 contact_radius=24;
 shock_time=0; chase_vx=0; chase_vy=0;
+rx_fx_n=0; // reaction forms on this body whose far layer draws behind it (scripts/reactions rx_body_add)
 speed=0;
 
 particle_phase=irandom(7); separation_angle=irandom(359);

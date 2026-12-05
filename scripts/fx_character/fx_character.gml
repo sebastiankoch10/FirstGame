@@ -54,6 +54,7 @@ function fx_char_end(_on) {if(_on)shader_reset();}
 /// cheaper with big hordes). Niedrig keeps the old ellipses.
 function fx_soft_shadow(_x,_y,_w,_h,_strength) {
     var spr=fx_soft_sprite();
+    if(global.w3_draw){w3_shadow_blob(_x,_y,_w,_h,_strength);return false;} // 3D level: flat on the floor, its own sprite (scripts/world3d)
     if(vfx_quality()==0 || !sprite_exists(spr)){master_shadow_draw(_x,_y,_w,_h,_strength);return false;}
     draw_sprite_ext(spr,0,round(_x),round(_y),_w*2.4/64,_h*2.4/64,0,make_color_rgb(5,10,20),min(1,_strength*1.3)); // centre about as dark as the old four ellipses
     return true;

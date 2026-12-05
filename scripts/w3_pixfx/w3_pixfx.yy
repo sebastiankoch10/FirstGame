@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"w3_pixfx",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"w3_pixfx",
+  "parent":{
+    "name":"Welt_und_Atmosphaere",
+    "path":"folders/Skripte/Welt_und_Atmosphaere.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

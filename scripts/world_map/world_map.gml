@@ -5,7 +5,7 @@
 /// The game is paused while the map is open.
 function world_map_active() {return variable_global_exists("world_map_open") && global.world_map_open;}
 function world_map_open() {
-    if(global.game_over || !global.round_active || global.game_paused || !level_world_room() || !instance_exists(ObjectPlayer))return false;
+    if(global.game_over || !global.round_active || global.game_paused || !level_actor_room() || !instance_exists(ObjectPlayer))return false;
     global.world_map_open=true;global.game_paused=true;global.pause_initialized=false;fg_sfx("ui_click");
     return true;
 }
@@ -49,6 +49,18 @@ function world_map_surface(_L) {
             else if(master_prop>=4 && master_prop<8){draw_set_color(make_color_rgb(84,130,70));draw_circle(px,py,2,false);}
         }
     }
+    if(w3_level_room()) {
+        // sunken shrine: water over pale slabs, the walls, pillars and rocks of the floor plan, the hall as dry floor
+        var L2=w3_level2(),a=L2.arena,wk=L2.walk;
+        draw_clear(make_color_rgb(36,58,74));
+        draw_set_color(make_color_rgb(70,116,132));draw_rectangle(wk[0]*k,wk[1]*k,wk[2]*k,wk[3]*k,false);
+        for(var i=0;i<46;i++){var px=((i*7919) mod 997)/997*w,py=((i*104729) mod 991)/991*h;draw_set_alpha(.22);draw_set_color(make_color_rgb(110,160,170));draw_circle(px,py,8+((i*31) mod 20),false);}
+        draw_set_alpha(1);
+        draw_set_color(make_color_rgb(168,170,152));draw_rectangle(a[0]*k,a[1]*k,a[2]*k,a[3]*k,false);
+        draw_set_color(make_color_rgb(40,48,60));
+        for(var i=0;i<array_length(L2.boxes);i++){var e=L2.boxes[i];draw_rectangle(e[0]*k,e[1]*k,max(e[0]*k+1,e[2]*k),max(e[1]*k+1,e[3]*k),false);}
+        for(var i=0;i<array_length(L2.circles);i++){var e=L2.circles[i];draw_circle(e[0]*k,e[1]*k,max(1.5,e[2]*k),false);}
+    }
     // a frame of water and cliffs around the land
     draw_set_color(make_color_rgb(64,92,120));draw_rectangle(0,0,w-1,h-1,true);
     surface_reset_target();draw_set_alpha(1);draw_set_color(c_white);
@@ -56,8 +68,8 @@ function world_map_surface(_L) {
 }
 /// Main goal of the level: the temple court once the forest closes, otherwise the boss that is alive.
 function world_map_goal() {
-    if(room==Room1 && variable_global_exists("dwp") && is_struct(global.dwp) && variable_struct_exists(global.dwp,"ix0") && global.dwp.ix1>global.dwp.ix0)
-        return {x:(global.dwp.ix0+global.dwp.ix1)/2,y:(global.dwp.iy0+global.dwp.iy1)/2,label:"Tempelhof"};
+    if(level_actor_room() && variable_global_exists("dwp") && is_struct(global.dwp) && variable_struct_exists(global.dwp,"ix0") && global.dwp.ix1>global.dwp.ix0)
+        return {x:(global.dwp.ix0+global.dwp.ix1)/2,y:(global.dwp.iy0+global.dwp.iy1)/2,label:dwp_text("place")};
     if(instance_exists(ObjectBossMonster))with(ObjectBossMonster)if(hp>0)return {x:x,y:y,label:"Boss"};
     return undefined;
 }

@@ -127,17 +127,21 @@ def figure_plan(findings):
 
 # Element reactions of Codex (delivery of 05.12.2026, reaktionen/README.md): neutral gray in three layers, no rank rows,
 # cells of 512 or 1024 file pixels, four or eight time columns, one art pixel = 2 x 2 file pixels, anchor in lieferung.json
-# (feet or ground point). Lasting forms have a loop of eight columns and their own build-up (_an) and fade (_aus) of
+# (feet or ground point; the manifest of a sheet may name its own). Lasting forms have a loop of eight columns and their own build-up (_an) and fade (_aus) of
 # four; the ignition has one row per element and becomes one sprite per element. Written as spr_tech_rx_<key>_<layer>
 # with one frame per column. Users: scripts/reactions (rx_*), drawn through scripts/technique_fx.
 RX = "reaktionen"
 RX_ELEMENTS = ["feuer", "eis", "blitz", "wind", "erde", "licht", "dunkel"]  # rows of zuendung = rx element order
-RX_LOOPS = ["dampf", "gewitterwolke", "magma", "schneesturm", "sonnenfeuer", "seelenflamme"]
+RX_LOOPS = ["dampf", "gewitterwolke", "magma", "schneesturm", "sonnenfeuer", "seelenflamme",
+            "dampf_gross", "magma_gross", "schneesturm_gross"]  # addendum of 05.12.2026: the forms of a gift, drawn 1.25 times as large
+RX_BOLTS = 7  # rows of gewitterwolke_schlag_schraeg: slanted bolts of the storm cloud (rx_strike holds their cloud points)
 RX_ONCE = ["gewitterwolke_schlag", "ueberladung", "zerspringen", "eissplitter", "prisma", "richtspruch", "leerenriss", "seelenflamme_sprung"]
 
 
 def rx_sheets():
     out = [("rx_zuend_" + e, "zuendung", "zuendung", i) for i, e in enumerate(RX_ELEMENTS)]
+    out += [("rx_zuend_gross_" + e, "zuendung_gross", "zuendung_gross", i) for i, e in enumerate(RX_ELEMENTS)]  # bosses and minibosses
+    out += [("rx_blitz_%d" % i, "gewitterwolke_schlag_schraeg", "gewitterwolke_schlag_schraeg", i) for i in range(RX_BOLTS)]
     for n in RX_LOOPS:
         out += [("rx_" + n, n, n, None), ("rx_" + n + "_an", n, n + "_an", None), ("rx_" + n + "_aus", n, n + "_aus", None)]
     return out + [("rx_" + n, n, n, None) for n in RX_ONCE]
@@ -147,7 +151,8 @@ def reaction_plan(findings):
     plan = []
     for key, folder, prefix, row in rx_sheets():
         meta = json.loads((BOOK / RX / folder / "lieferung.json").read_text(encoding="utf-8"))
-        cell = int(meta.get("cell", 512))
+        cell = meta.get("cell", 512)
+        cell = int(cell[0] if isinstance(cell, list) else cell)  # the addendum writes [width, height]; these sheets are square
         ax, ay = meta.get("anchor", (.5, .75))
         for layer in LAYERS:
             p = BOOK / RX / folder / f"{prefix}_{LAYERS[layer]}.png"
@@ -169,6 +174,42 @@ def reaction_plan(findings):
             if not any(f[..., 3].any() for f in fr):
                 continue  # this form draws nothing on this layer
             plan.append(("spr_tech_%s_%s" % (key, layer), fr, (round(ax * c), round(ay * c))))
+    return plan
+
+
+# Pixel effects of the 3D world of level 2 (Codex 05.12.2026, welt_level2/<folder>; order
+# FirstGame_ArtPack/world3d/AUFTRAG_CODEX_WELT3D_PIXELEFFEKTE_2026-12.md): gray in up to three layers, cells as in
+# lieferung.json (also not square), eight time columns, one row per form (a shorter row ends in empty cells). Written as
+# spr_tech_w3_<key>_<layer> with row-major frames (row * 8 + column). Users: scripts/w3_pixfx.
+W3 = "welt_level2"
+W3_SHEETS = {"w3_flamme": "feuerschale_flamme", "w3_ringe": "wasser_ringe", "w3_nebel": "nebel_schwaden"}
+
+
+def world_plan(findings):
+    plan = []
+    for key, folder in W3_SHEETS.items():
+        meta = json.loads((BOOK / W3 / folder / "lieferung.json").read_text(encoding="utf-8"))
+        cw, ch = meta["cell"]
+        ax, ay = meta["anchor"]
+        cols = int(meta.get("columns", 8))
+        for layer in LAYERS:
+            p = BOOK / W3 / folder / f"{folder}_{LAYERS[layer]}.png"
+            if not p.is_file():
+                continue  # the water rings have no far layer
+            a = np.array(Image.open(p).convert("RGBA"))
+            h, w = a.shape[:2]
+            if w != cw * cols or h % ch:
+                findings.append("%s: %dx%d does not fit cells of %dx%d in %d columns" % (p.name, w, h, cw, ch, cols)); continue
+            b = a.reshape(h // 2, 2, w // 2, 2, 4)
+            if int((b.max((1, 3)).astype(int) - b.min((1, 3))).max()) > 0:
+                findings.append(p.name + ": art pixels are not exact 2 x 2 blocks"); continue
+            s = a[::2, ::2].copy()
+            s[s[..., 3] == 0] = 0
+            fw, fh = cw // 2, ch // 2
+            fr = [s[r * fh:(r + 1) * fh, k * fw:(k + 1) * fw] for r in range(h // ch) for k in range(cols)]
+            if not any(f[..., 3].any() for f in fr):
+                continue
+            plan.append(("spr_tech_%s_%s" % (key, layer), fr, (round(ax * fw), round(ay * fh))))
     return plan
 
 
@@ -211,6 +252,7 @@ def build():
             plan.append(("spr_tech_%s_%s" % (key, layer), fr, (round(ax * CELL / 2), round(ay * CELL / 2))))
     plan += figure_plan(findings)
     plan += reaction_plan(findings)
+    plan += world_plan(findings)
     return plan, findings
 
 

@@ -306,7 +306,7 @@ Rangfolge, was bei Konflikten sichtbar bleiben muss (1 = höchste):
 - **Der Spieler** bekommt beim eigenen Treffer klares rotes Feedback. Ist: Trefferblitz und HUD.
 
 ## 10. Weltverlauf eines Levels (Dynamic World Progression, Nutzerauftrag 27.11.2026)
-Ein Level erzählt seinen Verlauf über die Welt: erst frei, dann gelenkt, am Ende der Bosskampf an einem Ort. Prototyp ist Level 1 (Wald), seit 29.11. das einzige Level.
+Ein Level erzählt seinen Verlauf über die Welt: erst frei, dann gelenkt, am Ende der Bosskampf an einem Ort. Prototyp ist Level 1 (Wald); seit 05.12. läuft derselbe Verlauf in Level 2 (Versunkener Schrein, 3D) mit festem Bossort.
 
 **DESIGN (Soll, gilt für jedes Level, das den Weltverlauf bekommt)**
 - **Phase A, offene Welt:** freie Bewegung in alle Richtungen, keine vorgegebene Richtung, Gegner erscheinen unabhängig von der Position des Spielers.
@@ -331,6 +331,7 @@ Ein Level erzählt seinen Verlauf über die Welt: erst frei, dann gelenkt, am En
 - **Miniboss im Hof:** 2,5 s nach dem Betreten des Hofs erscheint der Dornenhüter gegenüber dem Siegel und bleibt im Hof.
 - **Tempelhof:** 1.792 × 1.280 px mit Mauern, Säulen, Bogentor, Feuerschalen und Siegel. Er wird außerhalb des Bildes gebaut, möglichst in Laufrichtung, etwa 1.850 px entfernt. Feuerschalen am Weg und ein Pfeil an der Figur zeigen zum Tor.
 - **Endboss und Ende:** Ab Minute 30 erwacht der Endboss im Hof, sobald kein Miniboss mehr lebt, und bleibt im Hof. 10 s nach seinem Tod folgt der Abschluss-Bildschirm „Wald bezwungen“.
+- **Level 2 „Versunkener Schrein“ (seit 05.12., `dwp_prepare_fixed`):** Der trockene Saal des Grundrisses mit seinen vier Toren ist der Bossort von Anfang an; nichts wird gebaut, kein Dickicht wächst. Ab 25:00 schließt allein der Nebel vom Rand zum Saal (violetter Dunst der Welt, an der Front die Nebelbänke von Codex), der Weg führt zum nächsten Tor. Miniboss und Endboss erscheinen im Saal, danach „Schrein bezwungen“. Geprüft in der Suite `world` (Fälle `shrine`, `shrineway`).
 
 **TESTED (29.11., Suite `world`, 93 Prüfungen PASS; Fälle: offen, vorwärts in Echtzeit, zurück, Zickzack, stehen, Seed, Last, Run ab Minute 24)**
 - In jedem Bild geprüft: kein Dickicht entsteht im Bild, keine sichtbare Zelle wird blockiert, keine blockierte Randzelle ist ohne Dickicht im Bild, das Tor ist erreichbar (Flutfüllung), jeder Treffer ist ein Nebel-Tick nach der Schonfrist.

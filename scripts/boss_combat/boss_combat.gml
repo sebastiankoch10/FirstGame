@@ -88,9 +88,11 @@ function boss_spawn(_id) {
         var dist=point_distance(px,py,xx,yy);
         if(dist>best_distance) {best_distance=dist; best_x=xx; best_y=yy;}
     }
+    // 3D level (scripts/world3d): never inside a wall, a pillar or the rim; the first free place round the hero
+    if(w3_on() && w3_blocked(best_x,best_y,70))for(var i=0;i<16;i++){var xx=px+lengthdir_x(300,i*22.5),yy=py+lengthdir_y(240,i*22.5);if(!w3_blocked(xx,yy,70)){best_x=xx;best_y=yy;break;}}
     var b=instance_create_layer(best_x,best_y,"Instances",ObjectBossMonster);
     boss_configure(b,d);
-    if(b.dragon_enabled) {b.x=clamp(px+245,140,room_width-140);b.y=clamp(py+200,310,room_height-24);}
+    if(b.dragon_enabled) {b.x=clamp(px+245,140,room_width-140);b.y=clamp(py+200,310,room_height-24);if(w3_on() && w3_blocked(b.x,b.y,90)){b.x=best_x;b.y=best_y;}}
     global.active_boss=b; global.boss_exists=true;
     fg_sfx("boss_spawn"); fg_music_set("boss");
     return b;

@@ -136,6 +136,7 @@ hud_step(simulation_dt);element_step(simulation_dt);savegame_step(simulation_dt)
 effects_step();
 feedback_step(simulation_dt);weather_step(simulation_dt);
 spell_v2_step(simulation_dt);equipment_step(simulation_dt);run_progress_step(simulation_dt);spell_vfx_step(simulation_dt);tech_fx_step(simulation_dt);
+if(w3_on())w3_step(simulation_dt); // 3D level: embers at the fire bowls (scripts/world3d)
 fxp_step(simulation_dt);atmos_step(simulation_dt);fx_step(simulation_dt);fx_attacks_step(simulation_dt);fx_char_step(simulation_dt);fx_world_step(simulation_dt);fx_spells_step(simulation_dt); // graphics overhaul: particles, atmosphere, post events (visual only)
 class_effects_step(simulation_dt);
 chain_visual_step(simulation_dt);

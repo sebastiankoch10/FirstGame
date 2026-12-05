@@ -8,6 +8,7 @@ slow_factor = 1;
 burn_time = 0;
 burn_dps = 0;
 master_skeleton=level_actor_room(); // forest skeletons, also in the 3D level 2
+nav_t=0;nav_dir=-1; // way round the walls of the 3D level (scripts/world3d w3_nav_dir); nav_dir<0: walks straight
 monster_species = self.master_skeleton ? "master_skeleton" : "slime";
 monster_hurt_timer = 0;
 monster_visual_key = "";

@@ -55,7 +55,7 @@ function pad_dead(_x,_y) {
 }
 /// Menus own the stick (it moves the pointer); in a running round it moves the figure.
 function pad_cursor_mode() {
-    if(room!=Room1)return true;
+    if(!level_actor_room())return true; // every room of a run: forest and the 3D level
     return (variable_global_exists("game_paused") && global.game_paused) || (variable_global_exists("game_over") && global.game_over);
 }
 function pad_step() {

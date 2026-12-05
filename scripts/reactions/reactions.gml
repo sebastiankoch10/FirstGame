@@ -141,17 +141,19 @@ function rx_ignite(_a,_b,_t,_base) {
 /// into the colour of its state and swells for 0.22 s (enemy_draw), the ignition of Codex in the colour of the state
 /// breaks out of it (rx_zuend_<state>; its far layer behind the body), one sound at most every 0.08 s. Its light comes
 /// on the ignition frame (rx_react). Until 05.12.2026 a small spell_fx_burst stood in for the ignition.
+/// Bosses and minibosses take the large ignition of Codex (addendum of 05.12.2026, drawn for a body of 120 x 140; the
+/// small one is drawn for 40 x 70 and was lost on them).
 function rx_trigger_fx(_t,_we,_se) {
     _t.rx_pop=global.round_seconds+.22;_t.rx_pop_el=_se; // end time of the flash (stops with the game when paused)
-    var v=_se==6 ? "void" : element_vfx(_se);rx_body_add(_t,"rx_zuend_"+rx_el_key(_se),[v,v,v],RX_IGNITE_DUR,false); // shadows wisp apart: dark matter, not violet light
+    var v=_se==6 ? "void" : element_vfx(_se);rx_body_add(_t,(boss_is_actor(_t) ? "rx_zuend_gross_" : "rx_zuend_")+rx_el_key(_se),[v,v,v],RX_IGNITE_DUR,false); // shadows wisp apart: dark matter, not violet light
     if(!variable_global_exists("rx_sfx_t") || abs(global.round_seconds-global.rx_sfx_t)>.08){global.rx_sfx_t=global.round_seconds;fg_sfx("magic_hit");}
 }
 /// Ignition frame of a waiting reaction: a small light of the state, then the one-shot form of the reaction starts at
 /// its first column. Returns the seconds to its damage frame (column 3, tech_fx_lead), 0 for reactions without such a
 /// form (fields bring their own phase in; Feuersturm, Gletscher, Erdung and Seelenfrost keep their pictures).
 function rx_react(_p) {
-    var t=_p.t;if(instance_exists(t)){_p.x=t.x;_p.y=t.y;}
-    spell_impact_light(_p.x,_p.y-24,24,element_vfx(_p.b),0);
+    var t=_p.t,big=false;if(instance_exists(t)){_p.x=t.x;_p.y=t.y;big=boss_is_actor(t);}
+    spell_impact_light(_p.x,_p.y-(big ? 60 : 24),big ? 60 : 24,element_vfx(_p.b),0);
     switch(rx_key(_p.a,_p.b)) {
         case "0_2":return rx_once("rx_ueberladung",_p.x,_p.y,[1,1,3],.6);
         case "1_2":if(instance_exists(t)){rx_body_add(t,"rx_zerspringen",[2,2,3],.64,false);return tech_fx_lead(.64);}return rx_once("rx_zerspringen",_p.x,_p.y,[2,2,3],.64);
@@ -187,11 +189,34 @@ function rx_contact(_key,_x,_y) {
         case "2_6":fg_sfx("arcane_hit");spell_impact_light(_x,_y-10,100,4,2);break;
     }
 }
-/// A bolt of the storm cloud: the strike of Codex at the target, the damage on its damage frame.
-function rx_strike(_t,_dmg) {
-    var d=.4;tech_fx_add("rx_gewitterwolke_schlag",_t.x,_t.y,[3,3,3],0,d,0,1,1,0,0);
+/// A bolt of the storm cloud: the strike of Codex at the target, the damage on its damage frame. _f: the field of the
+/// cloud. The bolt has two contact points (Codex 05.12.2026): its ground point stands on the target, its other end has
+/// to meet the underside of the cloud, which hangs 120 over the hero and up to 180 beside the target. Codex drew the
+/// bolt upright in two lengths and slanted by 20, 40 and 60 degrees in two lengths each (V: from the ground point to
+/// the cloud end in art pixels, the cloud to the left; lieferung.json of gewitterwolke_schlag_schraeg). The strike
+/// takes the drawing whose length and slant fit best, mirrors it about the ground point when the cloud hangs to the
+/// right, and turns it about the ground point for the rest. Never scaled (one pixel size). The cloud end may meet the
+/// underside anywhere on its width and up to 35 inside the body, where the bolt fades out.
+function rx_strike(_t,_dmg,_f=undefined) {
+    static V=[[0,-150],[0,-280],[-51.3,-141],[-95.8,-263.1],[-96.4,-114.9],[-180,-214.5],[-129.9,-75],[-242.5,-140]];
+    static K=["rx_gewitterwolke_schlag","rx_blitz_0","rx_blitz_1","rx_blitz_2","rx_blitz_3","rx_blitz_4","rx_blitz_5","rx_blitz_6"];
+    var d=.4,key=K[0],mx=1,turn=0;
+    if(is_struct(_f)) {
+        // the foot of the cloud seen from the target, in picture pixels (3D level: through the camera)
+        var cx=_f.x-_t.x,cy=_f.y+10-_t.y,best=1000000;
+        if(w3_on()){var a=w3_project(_t.x,_t.y,w3_floor_z(_t.x,_t.y)),b=w3_project(_f.x,_f.y+10,w3_floor_z(_f.x,_f.y+10));cx=b[0]-a[0];cy=b[1]-a[1];}
+        cy-=120;
+        for(var i=0;i<8;i++)for(var m=1;m>=-1;m-=2) {
+            if(m<0 && V[i][0]==0)continue;
+            var ex=V[i][0]*m,ey=V[i][1],px=clamp(ex,cx-55,cx+55),py=clamp(ey,cy-35,cy),len=point_distance(0,0,ex,ey);
+            var tn=point_distance(0,0,px,py)<1 ? 0 : angle_difference(point_direction(0,0,px,py),point_direction(0,0,ex,ey)),cost=abs(point_distance(0,0,px,py)-len)+abs(tn)*.8;
+            if(cost<best){best=cost;key=K[i];mx=m;turn=tn;}
+        }
+    }
+    var fx=tech_fx_add(key,_t.x,_t.y,[3,3,3],0,d,0,1,1,turn,0);if(is_struct(fx)){fx.mx=mx;fx.flip=false;}
     var P=global.rx.pending;if(array_length(P)>=48)array_delete(P,0,1);
     array_push(P,{kind:2,t:_t,dmg:_dmg,age:0,due:tech_fx_lead(d)});
+    return fx;
 }
 function rx_pending_run(_p) {
     switch(_p.kind) {
@@ -249,13 +274,13 @@ function rx_fire(_a,_b,_t,_base,_p=undefined) {
     global.rx.seen[$ key]=true;
     rx_label(x0,y0-30,P.name,_a,_b);run_stats_cast(-4);rx_contact(key,x0,y0+10);
     switch(key) {
-        case "0_1":spell_field_add(-4,"cx_steam",x0,y0,70*k,max(1,round(dmg*.25)),3+io,1,{el:-1,next:io,rxf:"dampf"});break;
+        case "0_1":spell_field_add(-4,"cx_steam",x0,y0,70*k,max(1,round(dmg*.25)),3+io,1,{el:-1,next:io,rxf:"dampf",rxg:duo});break;
         case "0_2":combo_area(x0,y0,80*k,dmg);fx_shock(x0,y0,80*k,3);break;
         case "1_2":combo_area(x0,y0,30,dmg);for(var s=0;s<6;s++){var a=s*60;spell_field_add(-4,"cx_shard",x0,y0,10,max(1,round(dmg*.5)),.5,2,{angle:a,el:-1,rxf:"eissplitter"});}break;
         case "0_3":spell_field_add(-4,"cx_twist",x0,y0,46*k,max(1,round(dmg*.3)),3,0,{el:0,angle:point_direction(pl.x,pl.y,x0,y0)});break;
-        case "1_3":spell_field_add(-4,"cx_twist",x0,y0,60*k,max(1,round(dmg*.2)),4+io,2,{el:1,angle:point_direction(pl.x,pl.y,x0,y0),next:io,rxf:"schneesturm"});break;
+        case "1_3":spell_field_add(-4,"cx_twist",x0,y0,60*k,max(1,round(dmg*.2)),4+io,2,{el:1,angle:point_direction(pl.x,pl.y,x0,y0),next:io,rxf:"schneesturm",rxg:duo});break;
         case "2_3":spell_field_add(-4,"cx_cloud",pl.x,pl.y-10,180,max(1,round(dmg*.5)),4*k+io,3,{el:2,next:io,rxf:"gewitterwolke"});break;
-        case "0_4":spell_field_add(-4,"cx_burn",x0,y0,70*k,max(1,round(dmg*.2)),4+io,1,{el:0,next:io,rxf:"magma"});break;
+        case "0_4":spell_field_add(-4,"cx_burn",x0,y0,70*k,max(1,round(dmg*.2)),4+io,1,{el:0,next:io,rxf:"magma",rxg:duo});break;
         case "1_4":{var v=spell_targets(x0,y0,90*k);for(var i=0;i<array_length(v);i++){apply_attack_damage(v[i],dmg*.6,pl,-4);if(!boss_is_actor(v[i]))v[i].hit_stun=max(v[i].hit_stun,1.5);}spell_pillars_add(x0,y0+10,60*k);tech_crest_burst("welle_eis",x0,y0+10,60*k,2,1); // ice crests break out (K46 Bodenwelle)
             break;}
         case "2_4":{var v=spell_targets(x0,y0,120*k);for(var i=0;i<array_length(v);i++){apply_attack_damage(v[i],dmg*.5,pl,-4);if(!boss_is_actor(v[i]))v[i].hit_stun=max(v[i].hit_stun,1);}fx_shock(x0,y0,120*k,3);tech_fx_add("ring_nova",x0,y0+10,3,1,.55,2,tech_fit("ring_nova",1,120*k),1,0,0);break;} // discharge ring (K46 Nova-Ring)
@@ -301,12 +326,12 @@ function rx_step(_dt) {
         if(s.age>=s.dur+.12)array_delete(R.sparks,i,1);}
 }
 /// A form that sits on a body (ignition, shattering shell, sun fire, soul flame): it follows the enemy and keeps its last
-/// place when the enemy is gone. Its far layer draws behind the body (ObjectMonster Draw: rx_body_draw) while the body is
+/// place when the enemy is gone. Its far layer draws behind the body (ObjectMonster and ObjectBossMonster Draw: rx_body_draw) while the body is
 /// there, core and near layer in front of it (rx_fx_draw). _dur: seconds of a one-shot or of a lasting form (_hold;
 /// -1: while its state lasts).
 function rx_body_add(_t,_key,_els,_dur,_hold) {
     var B=global.rx.bodies;if(array_length(B)>=40)rx_body_remove(0);
-    var back=_t.object_index==ObjectMonster && !boss_is_actor(_t);if(back)_t.rx_fx_n+=1;
+    var back=_t.object_index==ObjectMonster || _t.object_index==ObjectBossMonster;if(back)_t.rx_fx_n+=1; // bosses too since 05.12.2026 (ObjectBossMonster Draw)
     var b={inst:_t,x:_t.x,y:_t.y,key:_key,els:_els,dur:_dur,hold:_hold,age:0,ending:-1,back:back};
     array_push(B,b);return b;
 }
@@ -360,9 +385,10 @@ function rx_fx_draw(_layer) {
                     rx_hold_draw("rx_gewitterwolke","f",f.x,gy-120,"storm",f.age,e,1,gy);rx_hold_draw("rx_gewitterwolke","k",f.x,gy-120,"storm",f.age,e,1,gy);}
                 else if(li==2)rx_hold_draw("rx_gewitterwolke","n",f.x,gy-120,3,f.age,e,1,gy);
                 break;}
-            default:{var r=f.rxf=="schneesturm" ? 60 : 70,lit=f.rxf=="dampf" ? "fkn" : "f",E=rx_form_els(f.rxf),fy=f.y+round(r*.3),e=f.duration-RX_HOLD_IO,al=f.rxf=="dampf" ? .75 : 1; // steam lets the bodies show through
-                if(li==0){for(var l=0;l<3;l++){var L=string_char_at("fkn",l+1);if(string_pos(L,lit)>0)rx_hold_draw("rx_"+f.rxf,L,f.x,fy,E[l],f.age,e,al);}}
-                else if(string_pos(_layer,lit)==0)rx_hold_draw("rx_"+f.rxf,_layer,f.x,fy,E[li],f.age,e,al);}
+            default:{var big=variable_struct_exists(f,"rxg") && f.rxg,nm="rx_"+f.rxf+(big ? "_gross" : ""); // with the gift the area is 1.25 times as wide: its own, larger drawing of Codex (never a scaled one)
+                var r=(f.rxf=="schneesturm" ? 60 : 70)*(big ? 1.25 : 1),lit=f.rxf=="dampf" ? "fkn" : "f",E=rx_form_els(f.rxf),fy=f.y+round(r*.3),e=f.duration-RX_HOLD_IO,al=f.rxf=="dampf" ? .75 : 1; // steam lets the bodies show through
+                if(li==0){for(var l=0;l<3;l++){var L=string_char_at("fkn",l+1);if(string_pos(L,lit)>0)rx_hold_draw(nm,L,f.x,fy,E[l],f.age,e,al);}}
+                else if(string_pos(_layer,lit)==0)rx_hold_draw(nm,_layer,f.x,fy,E[li],f.age,e,al);}
         }
     }
     for(var i=0;i<array_length(R.jumps);i++){var j=R.jumps[i],p=clamp(j.age/j.dur,0,1),h=18+point_distance(j.x,j.y,j.tx,j.ty)*.25,gx=lerp(j.x,j.tx,p),gy=lerp(j.y,j.ty,p),py=gy-20-sin(p*pi)*h;
@@ -399,7 +425,7 @@ function rx_field_step(_f,_dt) {
         case "cx_steam":if(_f.age>=_f.next){_f.next=_f.age+.4;var v=spell_targets(_f.x,_f.y,_f.radius);for(var i=0;i<array_length(v);i++){apply_attack_damage(v[i],_f.damage,pl,-4);v[i].slow_time=max(v[i].slow_time,30);v[i].slow_factor=min(v[i].slow_factor,boss_is_actor(v[i]) ? .9 : .6);}}return true;
         case "cx_shard":{var ox=_f.x,oy=_f.y;_f.x+=lengthdir_x(340*_dt,_f.angle);_f.y+=lengthdir_y(340*_dt,_f.angle);var v=spell_targets(_f.x,_f.y,14);for(var i=0;i<array_length(v);i++)if(!array_contains(_f.hit_ids,v[i].id)){array_push(_f.hit_ids,v[i].id);apply_attack_damage(v[i],_f.damage,pl,-4);}return true;}
         case "cx_twist":{_f.x+=lengthdir_x(80*_dt,_f.angle);_f.y+=lengthdir_y(80*_dt,_f.angle);if(_f.age>=_f.next){_f.next=_f.age+.25;var v=spell_targets(_f.x,_f.y,_f.radius);for(var i=0;i<array_length(v);i++){apply_attack_damage(v[i],_f.damage,pl,-4);if(_f.el==1){v[i].slow_time=max(v[i].slow_time,30);v[i].slow_factor=min(v[i].slow_factor,.5);}else v[i].burn_time=max(v[i].burn_time,60);}}return true;}
-        case "cx_cloud":{_f.x=lerp(_f.x,pl.x,.1);_f.y=lerp(_f.y,pl.y-10,.1);if(_f.age>=_f.next){_f.next=_f.age+.35;var t=combat_nearest(pl,_f.radius);if(instance_exists(t))rx_strike(t,_f.damage);}return true;} // the bolt of Codex at the target, damage on its frame
+        case "cx_cloud":{_f.x=lerp(_f.x,pl.x,.1);_f.y=lerp(_f.y,pl.y-10,.1);if(_f.age>=_f.next){_f.next=_f.age+.35;var t=combat_nearest(pl,_f.radius);if(instance_exists(t))rx_strike(t,_f.damage,_f);}return true;} // the bolt of Codex from the cloud to the target, damage on its frame
     }
     return false;
 }

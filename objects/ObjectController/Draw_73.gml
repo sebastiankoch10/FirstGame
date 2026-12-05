@@ -4,7 +4,9 @@ if(w3_on())w3_effects_begin(); // 3D level: effects lie on the ground and are ne
 fxp_draw(FXP_LIT);atmos_draw(FXP_LIT);
 tech_fx_draw("f"); // far layer of the technique sheets: takes the world light (scripts/technique_fx)
 rx_fx_draw("f"); // far layer of the reaction forms (scripts/reactions)
-if(!w3_on()){atmosphere_draw();atmos_haze_draw();} // the 3D level lights its world in w3_present (scripts/world3d)
+if(w3_on())w3_pix_over(); // 3D level: near wisps of the mist over the figures, lit like them (scripts/w3_pixfx)
+atmosphere_draw(); // 3D level: lights the pixel layer and hands its light map to the 3D world (scripts/world3d w3_lm_set)
+if(!w3_on())atmos_haze_draw();
 atmos_draw(FXP_EMIT);
 if(!w3_on())weather_draw();
 spell_v2_draw();pv3_draw();equipment_world_draw();particle_occlusion_draw();element_clouds_draw();
@@ -17,6 +19,7 @@ if(!w3_on())fx_post_world(); // the post chain expects an opaque world layer
 
 // Readability layer: never blurred, tinted or distorted (Leitbild G5, G15). Damage numbers, hints and markers, then
 // every enemy warning and danger, the next impact on top.
+if(w3_on())w3_hero_behind(); // 3D level: the hero behind a wall shows as a silhouette (scripts/world3d)
 feedback_draw();rx_draw();pickup_hint_draw();miniboss_marker_draw(); // names of the reactions with the damage numbers (scripts/reactions)
 style_side_set(1); // from here every enemy warning and attack takes the enemy colours (style_colors), back to own below
 bv2_hazards_draw(1); // boss warnings (queued)

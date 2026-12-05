@@ -65,7 +65,7 @@ SUITES = {
                    covers='Spielerfiguren: alle Zustaende in acht Richtungen, Standhoehe im Spiel, Aufnahmen aller Klassen'),
     'world': dict(cmd=['tests/tools/run_native_harness.py', 'world'], report='tests/reports/world-harness-result.json',
                   inputs=['tests/tools/run_native_harness.py', 'tests/world_harness.gml'], minutes=5, dir='world',
-                  covers='Wald-Weltverlauf: offene Phase, schliessender Wald, Dornen, Tempelhof, Endboss, Level-Ende'),
+                  covers='Weltverlauf: Wald (offene Phase, schliessender Wald, Nebel, Tempelhof, Endboss, Level-Ende) und Level 2 in 3D (Nebel, Saal, Miniboss, Endboss, Level-Ende)'),
 }
 MAINTAINED = ['regression', 'feature', 'boss', 'level', 'visual', 'world']  # 'classes' deleted 05.12.2026 (legacy mode out)
 # Fast static documentation/hygiene checks (seconds, no build, never cached): vault links, frontmatter, registry,

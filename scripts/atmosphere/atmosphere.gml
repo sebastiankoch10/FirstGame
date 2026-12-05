@@ -96,7 +96,7 @@ function atmosphere_draw() {
     ak*=LIGHT_STORE;draw_clear(make_color_rgb(color_get_red(amb)*ak,color_get_green(amb)*ak,color_get_blue(amb)*ak));
     global.light_metrics.sources=0;gpu_set_blendmode(bm_add);
     atmosphere_source(ObjectPlayer.x,ObjectPlayer.y-18,210,make_color_rgb(172,186,188),0.72,r); // a little wider and brighter since the world is darker (29.11.2026): the figure and the ground around it stay readable
-    if(room==Room1)master_scenery_lights(r);
+    if(room==Room1)master_scenery_lights(r);else if(w3_on())w3_lights(r); // 3D level: its fire bowls (scripts/world3d)
     equipment_lights(r);spell_vfx_lights(r);fx_attacks_lights(r);fx_world_lights(r);hz_pre_lights(r);atmos_lights(r);
     for(var i=0;i<array_length(global.light_pulses);i++) {
         var p=global.light_pulses[i];atmosphere_source(p.x,p.y,p.radius,p.color,p.strength*p.life/p.total,r);
@@ -140,6 +140,9 @@ function atmosphere_draw() {
     }
     gpu_set_blendmode(bm_normal);surface_reset_target();matrix_set(matrix_world,old_world);
     matrix_set(matrix_view,old_view);matrix_set(matrix_projection,old_projection);
+    // 3D level: the same map lights the 3D world in its shader (w3_present); here it lights the pixel layer, whose
+    // coverage (alpha) must stay
+    var w3=w3_on();if(w3){w3_lm_set(light_surface,r);w3_zero();gpu_set_colorwriteenable(true,true,true,false);}
     gpu_set_texfilter(true);gpu_set_blendmode_ext(bm_dest_colour,bm_src_colour);draw_set_alpha(1);draw_set_color(c_white); // 2 * light * world
     var soft=shader_is_compiled(sh_fx_light);if(soft)shader_set(sh_fx_light); // doubles the stored map with a soft knee
     draw_surface_stretched(light_surface,r.left,r.top,r.right-r.left,r.bottom-r.top);
@@ -150,6 +153,7 @@ function atmosphere_draw() {
         for(var i=0;i<array_length(global.light_flashes);i++){var f=global.light_flashes[i],k=power(f.life/f.total,2)*f.glare;draw_sprite_ext(light_sprite,0,f.x,f.y,f.radius/64,f.radius/64,0,f.color,k);}
     }
     gpu_set_blendmode(bm_normal);gpu_set_texfilter(false);
+    if(w3){gpu_set_colorwriteenable(true,true,true,true);w3_ground();}
     global.light_metrics.draw_ms=(get_timer()-stamp)/1000;
 }
 function atmosphere_cleanup() {

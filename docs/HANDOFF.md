@@ -1,31 +1,35 @@
 ---
 tags: [handoff, status]
 updated: 2026-12-05
-agent: Codex
+agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Codex, 05.12.2026** · Ausgestaltung des Versunkenen Schreins, Reaktionsnachtrag und Pixeleffekte der 3D-Welt.
+**Zuletzt dran: Claude, 05.12.2026** · Level 2 „Versunkener Schrein“ vollständig in 3D, Reaktionsnachtrag und Pixeleffekte von Codex eingebaut.
 
 ## Stand
-- **Reaktionen mit Codex-Formen (05.12.):** 99 Sprites `spr_tech_rx_*` (`import_techniques.py`). Ein Abschluss zündet zuerst am Körper (Zündbogen in der Zustandsfarbe), auf dessen Zündbild startet die Form, Schaden/Name/Ton/Licht kommen auf ihrem Trefferbild. Dauerformen mit Aufbau, Schleife, Vergehen; Ferne hinter dem Körper. Dunkle Massen mit Materialrampen (`style_material`). Ersatzbilder (Kreise, Dreiecke, Kettenstriche, Bursts) entfernt; Feuersturm, Gletscher, Erdung, Seelenfrost unverändert. Ablauf: [[Zauber & Passiva]], Farben: [[Techniken & Farben]] 5.3, Begründung: [[DECISIONS]].
-- Prüfszene `record_scene.py techrx` (alle Reaktionen über den echten Auslöser, beschriftete Bilder).
-- **3D-Welt (K47):** Claudes Level 2 läuft in `RoomShrine`. Neu geliefert sind 65 Bauteile, 16 Kaustikbilder und 2337 Platzierungen über dem vorhandenen Grundriss, Commit `6b442a756`. Einstieg: `FirstGame_ArtPack/world3d/level2/README.md`. Siehe [[Welt 3D]].
-- Altmodus, Haki und Filter-Probe sind raus (Commit 9b437ca12). Keine Balancing-Zahlen, keine Review-Einträge, keine persönliche Freigabe.
+- **Level 2 in 3D (K47, [[Welt 3D]]):** `RoomShrine` mit der Welt von Codex (44 Teile an 2337 Plätzen, 58 Lichter, Kaustik), Wasserfläche, Mondschatten, Tiefenunschärfe, Lichter über die Lichtkarte des 2D-Lichtsystems. Verlauf wie im Wald mit festem Bossplatz: Nebel ab Minute 25, Miniboss und Endboss im Saal, Level-Ende. Gegner und Bosse sind die des Waldes, Zahlen unverändert.
+- **Pixeleffekte der Welt (`scripts/w3_pixfx`):** Flammen in Schalen, an Kerzen und Laterne; Wasserringe an Füßen (Schritt, Stand, Platscher, Horde, Bosse), im trockenen Saal keine; Nebelbänke an der Zonenfront und tief im Nebel (die gezeichneten Ovale des Waldes entfallen im 3D-Level).
+- **Fundorte, Ziele, Karte, Gamepad:** gelten jetzt in jedem Raum eines Laufs. Im Schrein stehen die Orte aus Bausatzteilen (Platzhalter), die Karte (Tab) zeigt den Grundriss, Ziel ist der Saal. Der Held hinter einer Mauer zeigt sich als helle Silhouette.
+- **Reaktionsnachtrag:** schräge Blitze der Gewitterwolke (Bogen nach Lage von Wolke und Ziel, nie skaliert), große Zündung an Bossen und Minibossen, große Formen für Dampf, Magma und Schneesturm bei aktiver Gabe ([[Zauber & Passiva]], [[Techniken & Farben]] 5.3).
+- Keine Balancing-Zahlen geändert, keine Review-Einträge, keine persönliche Freigabe. `world3d_basic` bleibt gelöscht.
 
-- **Neue Effektquellen:** schräge Gewitterblitze, Boss-Zündung und größere Formen für Gaben (`FirstGame_ArtPack/vfx/stil_2026-12/reaktionen/NACHTRAG.md`). Schalenflammen, Wasserringe und Nebelschwaden (`FirstGame_ArtPack/vfx/stil_2026-12/welt_level2/README.md`).
+## Tests (05.12., Stufe 3, Endstand)
+- PASS `docs`, `anchors`, `static`, `regression` 627, `feature` 1171, `boss` 235, `level` 48, `visual` 30, `world` 142.
+- Im ersten Lauf FAIL `world` (3 von 142): ein Gegner pendelte vor der Saalwand (behoben in `w3_nav_dir`), die Nebelprüfung kam im Test zu früh (Test wartet jetzt auf die geschlossene Zone), eine Zeitmessung im Wald lag einmal über 4 ms (im zweiten Lauf nicht mehr, Ausreißer unter Last).
+- NOT RUN: `review`, `perf`, Simulationen (Stufe 4).
 
-## Prüfung der neuen Quellen
-- **PASS:** 3D-Export, Grundrissbezug, Raster und Ebenen der Effektbögen sowie Dokumentprüfung. **NOT RUN:** Import, Laufzeit und persönliche Abnahme der neuen Lieferungen.
-
-## Vorherige Tests von Claude (05.12., Stufe 3)
-- PASS: anchors, static, regression 627, feature 1160, boss 235, level 48, visual 30, world 100; Aufnahme `techrx` PASS (alle Reaktionen, Namen lesbar, Dampf durchscheinend).
-- docs FAIL vor dem Aufräumen nur durch den unversionierten Testraum von Codex (danach gelöscht, siehe unten).
+## Aufnahmen (angesehen, danach gelöscht)
+- PASS `w3tour`: acht Orte mit Kampf, Tor mit Flammen, Held hinter einer Wand, fünf Fundorte.
+- PASS `world --level 1 --minute 8`: Nebelbänke an der Zonenfront ab Minute 25, Saal, Miniboss, Endboss.
+- PASS `techrx` (Wald) und `techrx --level 1`: Blitze treffen unter der Wolke und am Fuß des Ziels (Funken etwa 10 Pixel rechts davon), große Gabenformen, große Zündung am Boss.
 
 ## Offen (Information; nächste Arbeit entscheidet der Nutzer)
-- Reaktionsnachtrag und Pixeleffekte ins Spiel übernehmen. Weitere Befunde zu Reaktionen in [[Bugs & Ideen]].
-- Neue 3D-Bauteile und Layout ins Spiel übernehmen. Kollision bleibt auf Claudes Grundriss, der geparkte Prototyp ist außerhalb der Lieferung.
-- 3D-Unterbau im Spiel: [[Welt 3D]] „Probleme“.
+- Persönliche Abnahme von Level 2. Leistung des 3D-Levels ist nicht gemessen.
+- [[Welt 3D]] „Probleme“: Torflügel ohne Kollision, zwei Bodenhöhen, Sichttrapez, Texturen ohne Mipmaps, kein Mondschatten von Torbogen und Fundorten, Silhouette nur für den Helden.
+- Wartet auf Codex ([[Bugs & Ideen]]): Blitze für Ziele nördlich der Wolke, eigene Fundorte des Schreins, Normale an `bodenplatte_schief`, eigene Gegner und Bosse des Schreins, Windfarbe.
+- Vom Nutzer gezeigt, noch **nicht** beauftragt: Arbeitsstruktur straffen (Teil A) und „ein Aussehen für alle Effekte“ (Teil B). Der Auftrag an Codex dazu (nur Figuren und Posen) liegt im Chat bereit.
 - `tests/reports/` mit 113 alten Dateien (42 MB); Spiel verkleinern (eigener Auftrag).
+- Lokale Commits sind nicht gepusht (Vorgabe „ohne Push“).
 - GameMaker: beim Öffnen „Neu laden“ wählen.
-- Fremde unversionierte Ordner (`.cache/`, Audio, Boss-Entwürfe, `preview-tools`, Codex-3D-Dateien) unverändert lassen.
+- Fremde unversionierte Ordner (`.cache/`, `FirstGame_ArtPack/audio/`, Boss-Entwürfe, `preview-tools`) unverändert lassen.

@@ -1362,6 +1362,23 @@ function ft_controller_tick() {
                 var allf=true,fk=["dampf","magma","schneesturm","gewitterwolke","eissplitter"];for(var i=0;i<array_length(fk);i++)if(!variable_struct_exists(rf,fk[i]) || !rf[$ fk[i]])allf=false;
                 var sun=false,soul=false;for(var i=0;i<array_length(global.rx.bodies);i++){var b=global.rx.bodies[i];if(b.key=="rx_sonnenfeuer")sun=true;if(b.key=="rx_seelenflamme" && b.dur<0)soul=true;}
                 ft_check(miss=="" && allf && sun && soul && array_length(global.rx.sparks)>0,"reaction forms: all sheets there ("+miss+"), fields with their form wait for their phase in, sun fire and soul flame on the body, heal sparks fly");
+                // addendum of Codex (05.12.2026): slanted bolts of the storm cloud, the large ignition, the larger forms of a gift
+                var need2=["rx_blitz_0","rx_blitz_1","rx_blitz_2","rx_blitz_3","rx_blitz_4","rx_blitz_5","rx_blitz_6","rx_zuend_gross_feuer","rx_zuend_gross_eis","rx_zuend_gross_blitz","rx_zuend_gross_wind","rx_zuend_gross_erde","rx_zuend_gross_licht","rx_zuend_gross_dunkel",
+                    "rx_dampf_gross","rx_dampf_gross_an","rx_dampf_gross_aus","rx_magma_gross","rx_magma_gross_an","rx_magma_gross_aus","rx_schneesturm_gross","rx_schneesturm_gross_an","rx_schneesturm_gross_aus","w3_flamme","w3_ringe","w3_nebel"],miss2="";
+                for(var i=0;i<array_length(need2);i++)if(tech_sprite(need2[i],"k")<0)miss2+=need2[i]+" ";
+                ft_check(miss2=="","addendum sheets imported: bolts, large ignition, gift forms, pixel effects of level 2 ("+miss2+")");
+                // the cloud hangs 120 over its ground point: a target right under it takes the upright short bolt, one 150 to
+                // the side the bolt slanted by 40 degrees, mirrored when the cloud hangs to its right; never scaled
+                var cf={x:e0.x,y:e0.y-10},x0=e0.x,y0=e0.y,pn=array_length(global.rx.pending);
+                e0.y=y0+30;var b0=rx_strike(e0,1,cf);e0.y=y0;
+                e0.x=x0+150;var b1=rx_strike(e0,1,cf);e0.x=x0-150;var b2=rx_strike(e0,1,cf);e0.x=x0;
+                ft_check(is_struct(b0) && b0.key=="rx_gewitterwolke_schlag" && abs(b0.turn)<1 && b1.key=="rx_blitz_3" && b1.mx==1 && b2.key=="rx_blitz_3" && b2.mx==-1 && abs(b1.turn)<6 && b1.k==1 && !b1.flip && array_length(global.rx.pending)==pn+3,
+                    "bolts of the storm cloud: upright under the cloud, slanted and mirrored to the side, unscaled, each with its damage waiting ("+(is_struct(b1) ? b1.key+" "+string(b1.turn) : "none")+")");
+                global.tech_fx=[];array_resize(global.rx.pending,pn);
+                // a gift draws the larger form of the same reaction
+                global.spell_fields=[];global.rx.duo[$ "0_1"]=true;rx_fire(0,1,e0,30);var gf=false;for(var i=0;i<array_length(global.spell_fields);i++){var f=global.spell_fields[i];if(variable_struct_exists(f,"rxf") && f.rxf=="dampf" && f.rxg && abs(f.radius-87.5)<.01)gf=true;}
+                variable_struct_remove(global.rx.duo,"0_1");
+                ft_check(gf,"with its gift the steam is 1.25 times as wide and carries the larger drawing");
                 // fusion: two actives of different elements on rank 9
                 ft_clear();global.spell_fields=[];rx_reset();
                 global.active_spells=[{id:101,name:GetSpellData(101).name,type:"active",level:9,cooldown:0,cooldown_timer:0},{id:103,name:GetSpellData(103).name,type:"active",level:9,cooldown:0,cooldown_timer:0}];
@@ -1484,5 +1501,15 @@ function ft_w3_checks() {
     surface_free(s);
     ft_check(pr==c_red,"w3: a ground mark lands where the camera math puts it (pixel "+string(pr)+", mirrored x "+string(mx)+", mirrored y "+string(my)+")");
     ft_check(pu==c_lime,"w3: a billboard stands upright at its foot, one art pixel per picture pixel (pixel "+string(pu)+")");
+    // blending of the pixel layer: true coverage in alpha while it is drawn, GameMaker's own factors everywhere else
+    var s2=surface_create(8,8);surface_set_target(s2);draw_clear_alpha(c_black,0);
+    global.w3_draw=true;gpu_set_blendmode(bm_normal);var bmi=gpu_get_blendmode_ext_sepalpha();
+    draw_set_alpha(.5);draw_set_color(c_black);draw_rectangle(0,0,8,8,false);draw_set_alpha(1);draw_set_color(c_white);
+    global.w3_draw=false;gpu_set_blendmode(bm_normal);var bmo=gpu_get_blendmode_ext_sepalpha();
+    surface_reset_target();
+    var cov=(surface_getpixel_ext(s2,4,4)>>24)&255;surface_free(s2);global.w3_draw=kd;
+    ft_check(abs(cov-128)<=2,"w3: a half transparent shadow leaves half coverage on the pixel layer (alpha "+string(cov)+")");
+    ft_check(bmi[2]==bm_one && bmi[3]==bm_inv_src_alpha,"w3: normal blending keeps coverage in alpha while the pixel layer is drawn ("+string(bmi)+")");
+    ft_check(bmo[0]==bm_src_alpha && bmo[1]==bm_inv_src_alpha && bmo[2]!=bm_one,"w3: outside the pixel layer blending is GameMaker's own ("+string(bmo)+")");
     global.w3=keep;
 }

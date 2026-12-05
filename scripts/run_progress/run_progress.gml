@@ -55,6 +55,10 @@ function run_progress_spot_free(_x,_y) {
         with(ObjectMasterScenery)if(ok && master_prop>=8 && master_prop<=10 && point_distance(x,y,_x,_y)<120)ok=false;
         return ok;
     }
+    if(w3_on()) { // 3D level: clear of walls, pillars and gates, and never in or at the hall of the bosses
+        var a=w3_level2().arena;
+        return !w3_blocked(_x,_y,100) && !point_in_rectangle(_x,_y,a[0]-200,a[1]-200,a[2]+200,a[3]+200);
+    }
     return true;
 }
 /// A ruin from the scenery kit of the level (user order 29.11.2026: own graphics, usable in every level). The level
@@ -83,6 +87,38 @@ function run_progress_build_ruin(_o) {
         e.rp_owned=true;
     }
     _o.built=true;return true;
+}
+/// 3D level: a place stands as pieces of the level's own kit (models of Codex; the forest builds its places from its
+/// scenery kit the same way): [piece, dx, dy, turn, scale, origin over the floor, radius that blocks, scale of the
+/// height]. The scales are those of the fixed placements of the level (thin pillars of full height, bowls of 0.86).
+/// Fire bowls and candles get flame and light, blossoms and corals their glow. Placeholders like the forest's until the
+/// user's own designs of the places exist. Built once per loaded level (the kit is loaded with the room).
+function run_progress_w3_build() {
+    if(!w3_on() || global.w3.places)return;
+    static sets={
+        ruin:[["saeule_bruch_hoch",-70,-30,0,.51,0,16,.97],["saeule_bruch",74,-12,60,.48,0,16,.95],["saeule_bruch_hoch",8,-84,140,.51,0,16,.77],["saeulen_trommel",34,46,35,.74,0,18,1],["geroell",-44,36,0,.85,-.4,0],["geroell",52,-56,120,.8,-.4,0],["kiesel",-8,60,40,.82,-.4,0]],
+        altar:[["altar",0,-16,0,1,0,40],["kerzengruppe",-50,-10,0,.65,-56.2,0],["kerzengruppe",50,-10,180,.65,-56.2,0],["muscheln",-84,22,20,.85,-.4,0],["kiesel",86,26,70,.8,-.4,0]],
+        spring:[["bluete_mittel",-58,-18,0,.88,-.4,0],["bluete_mittel",46,34,110,.88,-.4,0],["bluete_klein",40,-42,90,.85,-.4,0],["bluete_klein",-26,50,200,.77,-.4,0],["bluete_klein",-6,-62,30,.76,-.4,0],["koralle_mittel",66,-6,0,.94,-.4,0],["koralle_mittel",-66,24,150,.86,-.4,0],["schilf",78,28,0,.87,-.4,0],["schilf",-80,-4,70,.79,-.4,0],["wasserpflanze",12,70,0,.97,-.4,0],["muscheln",-40,-52,30,.85,-.4,0]],
+        shrine:[["waechterstatue",0,-44,0,1,0,26],["feuerschale",-70,10,0,.86,0,18,1],["feuerschale",70,10,0,.86,0,18,1],["kiesel",-30,44,0,.82,-.4,0],["geroell",38,50,90,.8,-.4,0]],
+        camp:[["teppich_ende",0,16,0,.9,-.9,0],["feuerschale",0,-44,0,.86,0,18,1],["saeulen_trommel",-64,4,80,.74,0,18,1],["saeulen_trommel",62,-10,20,.74,0,18,1],["kiesel",52,40,0,.85,-.4,0],["geroell",-34,58,60,.8,-.4,0]]};
+    var W=global.w3,p=run_progress();W.places=true;
+    for(var i=0;i<array_length(p.pois);i++) {
+        var o=p.pois[i];if(!variable_struct_exists(sets,o.kind))continue;
+        var S=sets[$ o.kind],lit=false;
+        for(var j=0;j<array_length(S);j++) {
+            var q=S[j],px=o.x+q[1],py=o.y+q[2],sz=array_length(q)>7 ? q[7] : q[4];
+            if(!w3_kit_add(q[0],px,py,q[3],q[4],q[5],q[6],sz))continue;
+            if(q[0]=="feuerschale"){w3_place_fire(0,px,py,60*sz+3.8,lit ? -1 : o.x);lit=true;} // one light per place, in its middle: two bowls side by side would glare
+            else if(q[0]=="kerzengruppe") { // three candles of different height, as the marker of the piece has them
+                var h=-q[5],m=q[3]==180 ? -1 : 1;
+                array_push(W.lights,[1,px,py,h+10.8]);
+                w3_pix_flame_add(1,px+5.6*m,py,h+12);w3_pix_flame_add(1,px-2.8*m,py-4.9*m,h+8.5);w3_pix_flame_add(1,px-2.8*m,py+4.8*m,h+12);
+            }
+            else if(q[0]=="bluete_mittel" || q[0]=="bluete_klein")array_push(W.lights,[4,px,py,9]);
+            else if(q[0]=="koralle_mittel")array_push(W.lights,[3,px,py,9]);
+        }
+        o.built=true;
+    }
 }
 function run_progress_place() {
     var p=run_progress(),c=run_progress_config(),pl=ObjectPlayer,kinds=[];
@@ -132,9 +168,10 @@ function run_progress_goal_value(_id) {
     }
 }
 function run_progress_step(_dt) {
-    if(!run_progress_enabled() || !global.round_active || global.game_paused || !instance_exists(ObjectPlayer) || !level_world_room())return;
+    if(!run_progress_enabled() || !global.round_active || global.game_paused || !instance_exists(ObjectPlayer) || !level_actor_room())return;
     var p=run_progress(),c=run_progress_config(),pl=ObjectPlayer;
     if(!p.placed || p.room!=room)run_progress_place();
+    run_progress_w3_build();
     // explored cells
     p.reveal_t-=_dt;
     if(p.reveal_t<=0) {
@@ -198,11 +235,15 @@ function run_progress_ruin_reward(_o) {
 }
 /// World look of the places (Draw of ObjectController, below the figures): the ruin as a weathered stone circle.
 function run_progress_world_draw() {
-    if(!variable_global_exists("run_progress") || !level_world_room())return;
+    if(!variable_global_exists("run_progress") || !level_actor_room())return;
     var p=global.run_progress;if(!p.placed || p.room!=room)return;
-    var t=current_time/1000;
+    var t=current_time/1000,kit3=w3_on();
     for(var i=0;i<array_length(p.pois);i++) {
         var o=p.pois[i];
+        if(kit3) { // 3D level: the places stand as kit pieces (run_progress_w3_build); only the ring of the exploring lies on the ground
+            if(run_progress_explore_kind(o.kind) && !o.done && o.t>0){draw_set_color(make_color_rgb(198,226,240));draw_set_alpha(.7);draw_circle(o.x,o.y,run_progress_config().ruin_radius*o.t/run_progress_config().ruin_seconds,true);draw_set_alpha(1);}
+            continue;
+        }
         // the places of 01.12.2026 are drawn from afar (they are what makes the map worth exploring); placeholders
         if(o.kind=="altar" || o.kind=="spring" || o.kind=="shrine" || o.kind=="camp") {
             var lit=o.done ? .35 : 1;

@@ -62,7 +62,7 @@ function tech_fx_add(_key,_x,_y,_el,_row,_dur=.5,_from=2,_k=1,_alpha=1,_turn=0,_
         _k=1;
     }
     if(array_length(global.tech_fx)>=64)array_delete(global.tech_fx,0,1);
-    var f={key:_key,x:_x,y:_y,el:_el,side:_side<0 ? style_side() : (_side ? 1 : 0),row:_row,age:-max(0,_delay),dur:max(.05,_dur),from:clamp(_from,0,cols-1),cols:cols,k:_k,alpha:_alpha,turn:_turn};
+    var f={key:_key,x:_x,y:_y,el:_el,side:_side<0 ? style_side() : (_side ? 1 : 0),row:_row,age:-max(0,_delay),dur:max(.05,_dur),from:clamp(_from,0,cols-1),cols:cols,k:_k,alpha:_alpha,turn:_turn,mx:1,flip:true}; // mx -1: mirrored about its anchor; flip false: turned as it is (the bolts of the storm cloud, rx_strike)
     array_push(global.tech_fx,f);
     return f;
 }
@@ -87,7 +87,7 @@ function tech_fx_draw(_layer,_side=0) {
         var on=style_ramp_any(is_array(f.el) ? f.el[li] : f.el,f.side); // element or matter (style_material)
         if(w3)w3_up(f.x,f.y);
         // a form turned to the left is mirrored vertically, so its upper edge stays up (as in tech_loop_draw)
-        draw_sprite_ext(spr,tech_frame(spr,f.row,col),round(f.x),round(f.y),s,(f.turn>90 && f.turn<270) ? -s : s,f.turn,c_white,f.alpha);
+        draw_sprite_ext(spr,tech_frame(spr,f.row,col),round(f.x),round(f.y),s*f.mx,(f.flip && f.turn>90 && f.turn<270) ? -s : s,f.turn,c_white,f.alpha);
         style_ramp_end(on);
     }
     if(w3)w3_ground();

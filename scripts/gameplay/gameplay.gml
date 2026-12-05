@@ -230,8 +230,9 @@ function enemy_pursue() {
     if (!instance_exists(ObjectPlayer)) {speed=0; return;}
     // Explicit movement avoids GameMaker integrating speed a second time.
     speed=0;
-    var dir=point_direction(x,y,ObjectPlayer.x,ObjectPlayer.y);
-    if(global.ab3_goal_on){var goal=spell_enemy_goal(id);if(is_struct(goal))dir=point_direction(x,y,goal.x,goal.y);} // after-image, golem, flight
+    var dir=point_direction(x,y,ObjectPlayer.x,ObjectPlayer.y),straight=true;
+    if(global.ab3_goal_on){var goal=spell_enemy_goal(id);if(is_struct(goal)){dir=point_direction(x,y,goal.x,goal.y);straight=false;}} // after-image, golem, flight
+    if(straight && global.w3_nav_on && object_index==ObjectMonster)dir=w3_nav_dir(id,dir); // 3D level: round the walls to the hero (scripts/world3d)
     var start_x=x,start_y=y;
     enemy_reaction_step(min(0.05,max(0,delta_time/1000000)));
     if(object_index==ObjectMonster && (x!=start_x || y!=start_y))scenery_resolve(id,start_x,start_y); // only a push of the reaction needs it
@@ -281,7 +282,7 @@ function enemy_draw(_scale,_boss) {
     // Status illumination is batched by atmosphere_draw, without per-enemy blend passes.
     draw_set_alpha(1);
     // graphics overhaul: one soft sprite. fx_soft_shadow inline (perf 02.12.2026): same sprite, size, colour and strength.
-    if(level_actor_room()) {
+    if(level_actor_room() && !global.w3_draw) { // 3D level: all shadows of the horde in one pass on the floor (w3_shadow_pass)
         var ss=global.enemy_shadow_spr;if(ss==-2){var sp=fx_soft_sprite();ss=(vfx_quality()==0 || !sprite_exists(sp)) ? -1 : sp;global.enemy_shadow_spr=ss;}
         if(ss>=0)draw_sprite_ext(ss,0,round(x-3),round(y+2),.525*_scale,.1875*_scale,0,global.enemy_shadow_col,.468);else fx_soft_shadow(x-3,y+2,14*_scale,5*_scale,.36);
     }

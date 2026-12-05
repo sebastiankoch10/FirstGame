@@ -12,7 +12,7 @@ saved frame is exactly one game frame (saving PNGs slows the game, the film does
   python tests/tools/record_scene.py dragonfilm   films of the dragon attacks with depth effects (film_*.webp, film_sheet.png)
   python tests/tools/record_scene.py dragonult    the dragon's written fight in five minutes (ultimate_zeitraffer.webp, ultimate_sheet.png)
   python tests/tools/record_scene.py w3tour [--minute N] [--hits 6] [--learn FIREBALL] [--full]   3D level 2: eight places
-         with a fight at each, two labelled pictures per place (pictures in <work>/dragon, overview dragon_sheet_*.png)
+         with a fight at each, the hero behind a wall and the places of the run, two labelled pictures per place (pictures in <work>/dragon, overview dragon_sheet_*.png)
   Options: --start N (game frames after setup), --frames N, --every N (2 = 30 fps), --crop WxH (centred, 0 = full),
            --scale F (nearest)
 
@@ -56,7 +56,7 @@ SCENES = {
     # itself, pictures in <work>/dragon
     'techplate': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=900),
     'techbook': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=900),
-    'techrx': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=900),  # reactions of Codex (05.12.2026)
+    'techrx': dict(start=0, frames=80, every=1, crop='0', scale=1.0, timeout=1500),  # reactions of Codex (05.12.2026) and their addendum
     'techboss': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=1200),
     # K46: the nine abilities of the main boss of --minute (10 Sumpfbehemoth, 20 Zwillingshexen), four moments each
     'techfoe': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=1200),
@@ -64,7 +64,7 @@ SCENES = {
     'techmini': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=900),
     # 3D level 2 (05.12.2026): eight places with a fight at each, two labelled pictures per place; the scene ends itself.
     # --minute 0 (set by the recorder unless given): no horde; --minute N: horde and boss of that minute
-    'w3tour': dict(start=0, frames=16, every=1, crop='0', scale=1.0, timeout=900),
+    'w3tour': dict(start=0, frames=28, every=1, crop='0', scale=1.0, timeout=1200),
 }
 
 

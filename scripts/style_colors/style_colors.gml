@@ -96,7 +96,10 @@ function style_material(_name) {
         void:[make_color_rgb(250,236,255),make_color_rgb(176,112,255),make_color_rgb(54,26,92),make_color_rgb(18,10,30)],      // near black violet, white tears
         voidspark:[make_color_rgb(255,255,255),make_color_rgb(142,195,255),make_color_rgb(54,26,92),make_color_rgb(18,10,30)], // the void with lightning edges
         soulfire:[make_color_rgb(250,236,255),make_color_rgb(196,140,255),make_color_rgb(64,24,96),make_color_rgb(20,8,28)],   // black flame with pale tears
-        soulember:[make_color_rgb(255,226,196),make_color_rgb(255,120,60),make_color_rgb(64,24,96),make_color_rgb(20,8,28)]    // black flame with fire glints
+        soulember:[make_color_rgb(255,226,196),make_color_rgb(255,120,60),make_color_rgb(64,24,96),make_color_rgb(20,8,28)],   // black flame with fire glints
+        // 3D level 2 (scripts/w3_pixfx): rings on the shallow water and the banks of the violet mist of the closing level
+        water:[make_color_rgb(236,252,255),make_color_rgb(170,226,236),make_color_rgb(96,168,190),make_color_rgb(44,96,124)],
+        mist:[make_color_rgb(176,160,206),make_color_rgb(132,112,170),make_color_rgb(92,74,128),make_color_rgb(58,44,88)]
     };
     return M[$ _name];
 }

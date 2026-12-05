@@ -148,18 +148,24 @@ function sc_controller_tick() {
 // of the hall, colonnade, arch, rocks, north gate) with a fight at each: five enemies of the level's pool come at the
 // hero, who fights with what the recording gave him (--hits, --learn). Every place lasts 90 frames; a picture of the
 // fight on frame 45 and one on frame 80. With --minute N from 1 on the horde of that minute runs as well, and at
-// minute 5, 10, ... the boss of that minute comes at the first place.
+// minute 5, 10, ... the boss of that minute comes at the first place. After the eight fixed places: the hero behind a
+// tall wall in the south-east (his silhouette), then one place of the run per kind (kit pieces, scripts/run_progress).
 function sc_w3tour_spots() {return [[2048,3200,"start"],[2048,2940,"suedtor"],[2048,2330,"saal"],[1600,2560,"saal_saeule"],[3260,900,"kolonnade"],[760,3260,"bogen"],[1110,3660,"felsen"],[2048,1180,"nordtor"]];}
 function sc_w3tour_tick(_f) {
     var S=sc_w3tour_spots(),t=_f-21,pl=ObjectPlayer;if(t<0)return;
-    if(!variable_global_exists("sc_w3"))global.sc_w3={shots:[],end_:false};
+    if(!variable_global_exists("sc_w3")){global.sc_w3={shots:[],end_:false,more:undefined};global.run_progress_force=true;}
     var D=global.sc_w3,i=t div 90,q=t mod 90;if(D.end_)return;
+    if(is_undefined(D.more) && i>=array_length(S)) {
+        D.more=[[3300,2966,"hinter_mauer"]];var rp=run_progress(),seen={};
+        for(var k=0;k<array_length(rp.pois);k++){var o=rp.pois[k];if(run_progress_explore_kind(o.kind) && !variable_struct_exists(seen,o.kind)){seen[$ o.kind]=true;array_push(D.more,[o.x,o.y+120,"ort_"+o.kind]);}}
+    }
+    if(!is_undefined(D.more))for(var k=0;k<array_length(D.more);k++)array_push(S,D.more[k]);
     if(i>=array_length(S)){D.end_=true;show_debug_message("SCENE_RESULT "+json_stringify({passed:array_length(D.shots)>0,checks:1,failures:[],metrics:{frames:array_length(D.shots),scene:SC_SCENE,shots:D.shots,fights:[]}}));game_end();return;}
     if(q==0) {
         if(SC_MINUTE<1)with(ObjectMonster)instance_destroy();
         global.sc_dummies=[];pl.x=S[i][0];pl.y=S[i][1];global.sc_cx=pl.x;global.sc_cy=pl.y;
         if(i==0 && SC_MINUTE>=1){global.round_seconds=SC_MINUTE*60-1;if(instance_exists(ObjectSpawner))ObjectSpawner.population_timer=0;}
-        for(var k=0;k<5;k++)sc_dummy(pl.x+lengthdir_x(120+(k mod 2)*50,k*72+20),pl.y+lengthdir_y(100+(k mod 2)*40,k*72+20),true,k!=0);
+        if(string_pos("ort_",S[i][2])!=1)for(var k=0;k<5;k++)sc_dummy(pl.x+lengthdir_x(120+(k mod 2)*50,k*72+20),pl.y+lengthdir_y(100+(k mod 2)*40,k*72+20),true,k!=0); // a place of the run is pictured without a fight
     }
     if(q==45 || q==80){global.sc_shot=array_length(D.shots);array_push(D.shots,{i:global.sc_shot,label:S[i][2],moment:q==45 ? "kampf" : "ort",t:round(q/6)/10,phase:0,state:"-"});}
 }
@@ -354,7 +360,16 @@ function sc_rx_list() {
         ["Prisma (Strahlen = Kette)",1,5,[[16,"Zuendbild"],[25,"Kontakt"],[38,"Ausklang"]]],
         ["Richtspruch (markierte Ziele)",2,5,[[20,"Abstieg"],[25,"Kontakt"],[42,"Ausklang"]]],
         ["Zuendung Dunkel, Leerenriss",2,6,[[16,"Zuendbild"],[22,"Sog"],[29,"Kontakt"],[48,"Ausklang"]]],
-        ["Seelenflamme, Sprung",0,6,[[28,"An"],[70,"Schleife"],[112,"Sprung"],[138,"Gelandet"]]]];
+        // addendum of Codex (05.12.2026). Fifth entry: "bolts" one strike of the cloud at each of the five targets (both
+        // contact points: under the cloud and on the target), "gift" the reaction with its gift (the larger drawing),
+        // "boss" the large ignition on a boss in three states
+        ["Gewitterwolke, schraege Schlaege",2,3,[[66,"Ziel 1"],[96,"Ziel 2"],[126,"Ziel 3"],[156,"Ziel 4"],[186,"Ziel 5"]],"bolts"],
+        ["Gabe Dampf gross",1,0,[[28,"An"],[80,"Schleife"],[206,"Aus"]],"gift"],
+        ["Gabe Magma gross",0,4,[[28,"An"],[90,"Schleife"],[266,"Aus"]],"gift"],
+        ["Gabe Schneesturm gross",1,3,[[28,"An"],[90,"Schleife"],[266,"Aus"]],"gift"],
+        // the dummy dies in this one, so it comes after everything that ignites on it
+        ["Seelenflamme, Sprung",0,6,[[28,"An"],[70,"Schleife"],[112,"Sprung"],[138,"Gelandet"]]],
+        ["Grosse Zuendung am Boss",2,0,[[41,"Feuer"],[121,"Eis"],[201,"Dunkel"],[215,"Leerenblitz"]],"boss"]];
     return e;
 }
 function sc_rx_tick(_f) {
@@ -364,7 +379,21 @@ function sc_rx_tick(_f) {
     var t=_f-80;if(t<0 || S.done)return;
     global.next_levelup_time=1000000000;global.active_spells=[];pl.weapon_cooldown=99999;pl.class_pending=0;
     if(t>=n*blk){S.done=true;show_debug_message("SCENE_RESULT "+json_stringify({passed:array_length(S.shots)>0,checks:1,failures:[],metrics:{frames:array_length(S.shots),scene:SC_SCENE,shots:S.shots,fights:[],seen:variable_struct_get_names(global.rx.seen)}}));game_end();return;}
-    var k=t div blk,q=t mod blk,e=E[k],D=sc_rx_spots();
+    var k=t div blk,q=t mod blk,e=E[k],D=sc_rx_spots(),mode=array_length(e)>4 ? e[4] : "";
+    if(q==0){global.rx.duo={};if(mode=="gift")global.rx.duo[$ rx_key(e[1],e[2])]=true;}
+    if(mode=="boss") {
+        if(q==0){global.spell_fields=[];global.tech_fx=[];for(var j=0;j<array_length(global.sc_dummies);j++)if(instance_exists(global.sc_dummies[j])){global.sc_dummies[j].x=-4000;global.sc_dummies[j].y=-4000;}boss_spawn("behemoth");}
+        var bo=instance_find(ObjectBossMonster,0);
+        if(bo!=noone){bo.x=global.sc_cx+170;bo.y=global.sc_cy+10;bo.hp=bo.max_hp; // held in place: the ignition is the subject
+            if(q==30)rx_ignite(2,0,bo,40);if(q==110)rx_ignite(2,1,bo,40);if(q==190)rx_ignite(2,6,bo,40);}
+        for(var m=0;m<array_length(e[3]);m++)if(q==e[3][m][0]){global.sc_shot=array_length(S.shots);array_push(S.shots,{i:global.sc_shot,label:e[0],moment:e[3][m][1],t:0,phase:0,state:""});}
+        return;
+    }
+    if(mode=="bolts" && q>=17) {
+        // the cloud stops striking on its own; one strike per target, 30 frames apart
+        var cf=undefined;for(var j=0;j<array_length(global.spell_fields);j++)if(global.spell_fields[j].kind=="cx_cloud")cf=global.spell_fields[j];
+        if(is_struct(cf)){cf.next=99999;var bj=(q-60) div 30;if(q>=60 && (q-60) mod 30==0 && bj<array_length(global.sc_dummies) && instance_exists(global.sc_dummies[bj]))rx_strike(global.sc_dummies[bj],1,cf);}
+    }
     if(q==0){global.spell_fields=[];global.spell_bursts=[];global.tech_fx=[];global.spell_links=[];
         for(var j=0;j<min(array_length(D),array_length(global.sc_dummies));j++)if(instance_exists(global.sc_dummies[j])){var dj=global.sc_dummies[j];dj.x=global.sc_cx+D[j][0];dj.y=global.sc_cy+D[j][1];dj.hp=999999;dj.mark_until=0;}}
     if(q==3 && e[2]==5 && e[1]==2)for(var j=0;j<array_length(global.sc_dummies);j++)if(instance_exists(global.sc_dummies[j]))global.sc_dummies[j].mark_until=global.round_seconds+20; // Richtspruch strikes the marked ones

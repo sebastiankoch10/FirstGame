@@ -1,66 +1,77 @@
 {
+  "passed": true,
+  "checks": 142.0,
   "failures": [],
   "metrics": {
     "still": {
-      "arrive": 1340.0,
       "hits": 30.0,
-      "mist": 30.0,
+      "scenery_max": 1046.0,
       "dmg": 107.99999999999986,
-      "scenery_max": 1046.0
+      "arrive": 1340.0,
+      "mist": 30.0
+    },
+    "zigzag": {
+      "removed": 339.0,
+      "placed": 285.0,
+      "hits": 42.0,
+      "scenery_max": 1043.0,
+      "arrive": 1740.0
+    },
+    "shrine": {
+      "arrive": 179.0,
+      "zone": [
+        1060.4610595703125,
+        3024.309326171875,
+        16.0
+      ]
     },
     "back": {
+      "scenery_max": 1046.0,
       "arrive": 1607.0,
       "removed": 352.0,
       "placed": 302.0,
       "hits": 39.0,
-      "mist": 39.0,
-      "scenery_max": 1046.0
+      "mist": 39.0
     },
     "forward": {
-      "arrive": 448.0,
       "removed": 213.0,
       "placed": 166.0,
-      "scenery_max": 1043.0
+      "scenery_max": 1043.0,
+      "arrive": 448.0
+    },
+    "shrineway": {
+      "builds": 2.0,
+      "frames": 241.0
+    },
+    "open": {
+      "removed": 206.0,
+      "placed": 106.0,
+      "scenery": 1087.0,
+      "after_begin": 943.0,
+      "path": 1041.628173828125
     },
     "load": {
+      "scenery_max": 1046.0,
       "enemies": 133.0,
       "removed": 264.0,
       "placed": 242.0,
       "live": 184.0,
-      "step_us_max": 2382.0,
-      "scenery_max": 1046.0
-    },
-    "open": {
-      "after_begin": 943.0,
-      "path": 1041.628173828125,
-      "removed": 206.0,
-      "placed": 106.0,
-      "scenery": 1087.0
-    },
-    "zigzag": {
-      "arrive": 1740.0,
-      "hits": 42.0,
-      "removed": 339.0,
-      "placed": 285.0,
-      "scenery_max": 1043.0
+      "step_us_max": 2566.0
     },
     "crowd": {
+      "old_alive": 211.50943396226415,
       "old_line": 201.75471698113208,
       "new_alive": 32.6198347107438,
       "new_line": 26.710743801652892,
       "nearest_spawn": 263.1261901855469,
       "new_max": 33.0,
       "cap": 33.0,
-      "waves": 1.0,
-      "old_alive": 211.50943396226415
+      "waves": 1.0
     }
   },
-  "passed": true,
-  "checks": 100.0,
-  "exit_code": 3221225477,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261205-180931",
+  "exit_code": 0,
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261205-212431",
   "exceptions": [],
   "captures": [],
-  "test_type": "native Windows VM, injected input; not manual play",
-  "exit_note": "Absturzcode 0xC0000005 beim Beenden nach vollstaendigem Ergebnis ohne Fehlschlag (bekannter sporadischer Fehler, als PASS gewertet)"
+  "test_type": "native Windows VM, injected input; not manual play"
 }

@@ -1,0 +1,12 @@
+{
+  "$GMShader":"",
+  "%Name":"sh_w3_post",
+  "name":"sh_w3_post",
+  "parent":{
+    "name":"Shader",
+    "path":"folders/Shader.yy",
+  },
+  "resourceType":"GMShader",
+  "resourceVersion":"2.0",
+  "type":1,
+}
