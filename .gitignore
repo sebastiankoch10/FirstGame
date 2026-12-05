@@ -100,6 +100,8 @@ docs/.obsidian/workspace*.json
 
 # Local style references (third-party screenshots, never commit, never ship): FirstGame_ArtPack/reference/octopath/
 FirstGame_ArtPack/reference/octopath/
+# Dragon Quest III HD-2D screenshots of the user (05.12.2026, direction for the 3D world of level 2; same rules)
+FirstGame_ArtPack/reference/dragonquest/
 
 # Task-local Python image-preparation dependencies and scratch files.
 .cache/technikbuch-python/
