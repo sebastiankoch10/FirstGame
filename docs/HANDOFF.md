@@ -22,7 +22,8 @@ agent: Claude
 - NOT RUN: Simulationen (Stufe 4 nur auf Auftrag); Schalter im laufenden Spiel von Hand (nur über Szene und Messung geprüft).
 
 ## Offen (Information; nächste Arbeit entscheidet der Nutzer)
-- **Nutzer 05.12.:** Filter-Probe abgelehnt („sieht eher scheiße aus“); gemeint war eine echte 3D-Welt. Später als eigener Auftrag: ein Level in 3D ([[DECISIONS]] 05.12., [[Roadmap & Vertical Slice]] Zeile 14). Offen: ob die Filter-Probe bis dahin ausgebaut wird.
+- **Nutzer 05.12.:** Filter-Probe abgelehnt („sieht eher scheiße aus“); gemeint war eine echte 3D-Welt. Später als eigener Auftrag: ein Level in 3D ([[DECISIONS]] 05.12., [[Roadmap & Vertical Slice]] Zeile 14). Filter-Probe beim nächsten Mal wieder ausbauen (Nutzer 05.12.).
+- **Spiel zu groß (Nutzer 05.12.):** 18–19 GB, „muss viel, viel kleiner werden“; Projektordner 4,7 GB (Git 2,9 GB), Rest außerhalb ([[Bugs & Ideen]] oberste Zeile).
 - Ältere offene Punkte unverändert: Gegnerwerte ohne Simulation, Widerspruch Klingenwirbel (fester Kreis gegen geschleuderte Klingen) und Front des Flügelsturms, Hirschgeist, Einschlag Feuerball Rang 6 hell ([[Bugs & Ideen]]).
 - GameMaker: beim Öffnen „Neu laden“ wählen (neues Skript, vier Shader, drei Sprites, Projektdatei). Tonsystem-Absturz 0xC0000005 bleibt offen.
 - Fremde unversionierte Grafik-, Audio- und Vorschauordner sowie `.cache/` unverändert lassen.
