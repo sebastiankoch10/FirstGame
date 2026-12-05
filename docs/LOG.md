@@ -1,8 +1,11 @@
 ---
 tags: [log]
-updated: 2026-12-04
+updated: 2026-12-05
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
+
+### 2026-12-05 · Claude · Urteil zur HD-2D-Probe
+- Nutzer: Filter-Probe abgelehnt, gemeint war eine 3D-Welt; später ein Level in 3D. Eingetragen: [[DECISIONS]], [[Roadmap & Vertical Slice]] Zeile 14, [[Bugs & Ideen]], [[Rendering & Pixelraster]], HANDOFF. Code unverändert.
 
 ### 2026-12-04 · Claude · HD-2D-Probe (nur Versuch, Entscheidung offen)
 - Neu: `scripts/render_hd2d`, Shader `sh_hd_ramp|dof|fog|read`, Sprites `spr_tech_klingenwirbel_f|k|n` (`import_techniques.py`); Haken in `render_pipeline`, `render_fx`, `ObjectController` Draw End, `style_colors` (`style_ramp_set`), `technique_fx`, `gameplay_polish`, `abilities_v3`, `fx_character`; Schalter in `menu_v3` (Optionen) und `test_room` (Testmenü).

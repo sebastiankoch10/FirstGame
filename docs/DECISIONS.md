@@ -1,10 +1,11 @@
 ---
 tags: [decisions, architektur, design]
-updated: 2026-12-04
+updated: 2026-12-05
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
 ## Antworten des Nutzers (03.12.2026)
+- **2026-12-05 · HD-2D als Filter abgelehnt, später ein Level als echte 3D-Welt (Nutzer):** Die Filter-Probe vom 04.12. (Welt und Figuren in Pixeln, Licht, Nebel, Unschärfe und vier Effekte in Ausgabeauflösung) bringt keinen sichtbaren Gewinn („sieht eigentlich eher scheiße aus“). Gemeint war eine 3D-Welt: „ein Level, eine Map, muss nicht aufwendig sein“. Kommt später als eigener Auftrag; vorher kurz abgleichen, was der Spieler sehen wird, und die Kollision mit dem Leitbild (Draufsicht, ein Pixelraster) vom Nutzer entscheiden lassen.
 - **2026-12-04 · Spieltest abends: 3 + 3 Plätze, Haki bleibt, Reaktionen nur über den Auto-Hit (Nutzer):** ersetzt 4 + 4 vom 02.12.; Begleiter mit Abstand und eigenem Weg, Totem fest an den Füßen des Helden, Anzeige der Wahlränge und beider Fusionsteile im HUD ([[Progression & Builds]] „Spieltest 04.12. abends“).
 - **2026-12-04 · Gegner zäher und schneller (Nutzer, Werte gewählt):** +35 % Tempo, seltene Gegner und Eliten ×5 Leben, +6 % Leben je Heldenstufe für seltene, Eliten und Minibosse, sofortiger Nachschub mit Heranlaufen, 30 px Abstand ([[Kampf & Begegnungen]] 7). Nicht über getötete Gegner, weil das gutes Spielen bestraft.
 - **2026-12-04 · Feiner und leiser (Nutzer):** eigene Effekte in einer Pixelgröße (große Flächen aus mehreren Stücken), Leuchten und Licht halbiert, keine kreisenden Ringe, Wirbelsturm und Säulen niedriger, Trefferflächen unverändert ([[Fähigkeiten, VFX & Audio]] 3). „Großer Hirsch“ deshalb nicht mehr 1,5-fach gezeichnet.

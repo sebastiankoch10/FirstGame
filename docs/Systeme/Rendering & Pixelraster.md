@@ -1,6 +1,6 @@
 ---
 tags: [system, darstellung]
-updated: 2026-12-04
+updated: 2026-12-05
 ---
 # Rendering & Pixelraster
 
@@ -22,7 +22,7 @@ Jedes Grafikpixel erscheint gleich groß: Die Welt wird in eine 960×540-Fläche
   - Er bearbeitet nur die Weltebene: Glühen, Hitzeflimmern (`fx_heat_line`), Druckwellen (`fx_shock`), Farbversatz (`fx_aberration`), Tiefenunschärfe am oberen und unteren Rand, Farbgebung je Level (`fx_level_profile`), Farbumschlag (`fx_scene_tint`) und Vignette.
   - Schutzmaske `keep` (halbe Auflösung): Gegner und Bosse werden nicht unscharf und kaum abgedunkelt.
   - Qualität über `fx_quality_flags` (ab 110 Gegnern ohne Tiefenunschärfe und weites Glühen), Lichtblitze über `fx_flash_k`; Messwert `global.fx.metrics`.
-- **HD-2D-Probe (seit 04.12., nur Versuch, Entscheidung offen; [[Roadmap & Vertical Slice]] Zeile 14):** `scripts/render_hd2d` (Präfix `hd2d_`, Zustand `global.hd2d_state`) mit den Shadern `sh_hd_ramp`, `sh_hd_dof`, `sh_hd_fog`, `sh_hd_read`. Standard „Pixel“; nichts wird gespeichert.
+- **HD-2D-Probe (seit 04.12., nur Versuch; am 05.12. vom Nutzer abgelehnt, Ausbau offen; [[Roadmap & Vertical Slice]] Zeile 14):** `scripts/render_hd2d` (Präfix `hd2d_`, Zustand `global.hd2d_state`) mit den Shadern `sh_hd_ramp`, `sh_hd_dof`, `sh_hd_fog`, `sh_hd_read`. Standard „Pixel“; nichts wird gespeichert.
   - Schalter: Optionen „Darstellung: Pixel / HD-2D-Probe“ (`mv3_option_rows`, Zeile 8) und Testmenü des Testraums (Taste P, Knopf `hd2d`); `hd2d_set` lehnt ab, wenn Shader fehlen.
   - Weltpass wie heute in 960×540, aber `fx_post_world` ohne Glühen, Tiefenunschärfe, Farbgebung, Farbumschlag und Vignette (Hitzeflimmern, Druckwellen und Farbversatz bleiben). Die Lesbarkeitsebene geht in eine eigene Fläche (`hd2d_read_begin` / `hd2d_read_end` in `ObjectController` Draw End).
   - Vier eigene Effekte in voller Ausgabeauflösung: Einschlag (Feuerball und jeder eigene Einschlag), Kette (Kettenblitz), Eiszacken der Frostnova (`welle_eis`) und Klingenwirbel (Codex-Bogen `spr_tech_klingenwirbel_f/k/n`, `hd2d_whirl_draw`, nur solange die Klingen kreisen). `tech_fx_draw` überspringt sie, `tech_crest_ring`, `chain_visual_draw` und `ab3_whirl_draw` reihen sich über `hd2d_defer` ein; im Pass gefiltert (`sh_hd_ramp`: Farbe durch Deckung geteilt, Kontur geglättet), ohne Rundung (`hd2d_px`), Linien × 0,6 (`hd2d_line_k`).

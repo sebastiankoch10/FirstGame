@@ -1,11 +1,11 @@
 ---
 tags: [handoff, status]
-updated: 2026-12-04
+updated: 2026-12-05
 agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 04.12.2026** · HD-2D-Probe (Nutzerauftrag „nur ausprobieren, noch keine Umstellung“). Davor: Paket nach dem Spieltest vom 04.12. abends ([[LOG]]).
+**Zuletzt dran: Claude, 05.12.2026** · HD-2D-Probe (Nutzerauftrag „nur ausprobieren, noch keine Umstellung“); am 05.12. vom Nutzer abgelehnt. Davor: Paket nach dem Spieltest vom 04.12. abends ([[LOG]]).
 
 ## Stand
 - **HD-2D-Probe gebaut, nichts umgestellt.** Schalter „Darstellung: Pixel / HD-2D-Probe“ in den Optionen (Zeile 8) und im Testmenü des Testraums (Taste P); Standard Pixel, nicht gespeichert ([[Rendering & Pixelraster]]).
@@ -22,7 +22,7 @@ agent: Claude
 - NOT RUN: Simulationen (Stufe 4 nur auf Auftrag); Schalter im laufenden Spiel von Hand (nur über Szene und Messung geprüft).
 
 ## Offen (Information; nächste Arbeit entscheidet der Nutzer)
-- **Entscheidung offen:** HD-2D umstellen ja/nein und in welchem Umfang ([[Roadmap & Vertical Slice]] Zeile 14). Grenzen der Probe: [[Bugs & Ideen]] (oberste Zeile).
+- **Nutzer 05.12.:** Filter-Probe abgelehnt („sieht eher scheiße aus“); gemeint war eine echte 3D-Welt. Später als eigener Auftrag: ein Level in 3D ([[DECISIONS]] 05.12., [[Roadmap & Vertical Slice]] Zeile 14). Offen: ob die Filter-Probe bis dahin ausgebaut wird.
 - Ältere offene Punkte unverändert: Gegnerwerte ohne Simulation, Widerspruch Klingenwirbel (fester Kreis gegen geschleuderte Klingen) und Front des Flügelsturms, Hirschgeist, Einschlag Feuerball Rang 6 hell ([[Bugs & Ideen]]).
 - GameMaker: beim Öffnen „Neu laden“ wählen (neues Skript, vier Shader, drei Sprites, Projektdatei). Tonsystem-Absturz 0xC0000005 bleibt offen.
 - Fremde unversionierte Grafik-, Audio- und Vorschauordner sowie `.cache/` unverändert lassen.
