@@ -66,6 +66,7 @@ function sc_setup() {
     if(SC_SCENE=="spellsheet"){global.vfx_band_override=vfx_band(SC_SPELL_LEVEL);for(var i=0;i<3;i++)sc_dummy(pl.x+120+i*40,pl.y-30+i*30,false);} // targets inside the 560x315 crop
     if(SC_SCENE=="techplate"){var D=sc_plate_spots();for(var i=0;i<array_length(D);i++)sc_dummy(pl.x+D[i][0],pl.y+D[i][1],false);} // far target, links of the chain; the near one is out of the flight line
     if(SC_SCENE=="techbook"){var D=sc_tech_spots();for(var i=0;i<array_length(D);i++)sc_dummy(pl.x+D[i][0],pl.y+D[i][1],false);} // far target, auto-hit target, links of the chain
+    if(SC_SCENE=="techrx"){var D=sc_rx_spots();for(var i=0;i<array_length(D);i++)sc_dummy(pl.x+D[i][0],pl.y+D[i][1],false);} // the target and its neighbours (soul flames jump 80 px)
     if(SC_SCENE=="horde"){global.round_seconds=SC_MINUTE*60;if(instance_exists(ObjectSpawner))ObjectSpawner.population_timer=0;}
 }
 function sc_cast(_t) {
@@ -129,6 +130,7 @@ function sc_controller_tick() {
     if(f>20)sc_drive(f-21);
     if(SC_SCENE=="techplate"){sc_plate_tick(f);return;}
     if(SC_SCENE=="techbook"){sc_tech_tick(f);return;}
+    if(SC_SCENE=="techrx"){sc_rx_tick(f);return;}
     var t=f-21-SC_START;
     global.sc_shot=(t>=0 && t<SC_FRAMES*SC_EVERY && t mod SC_EVERY==0) ? t div SC_EVERY : -1;
     if(t>=SC_FRAMES*SC_EVERY+2) {
@@ -310,6 +312,40 @@ function sc_tech_list() {
         ["Flug - Frostlanze Rang 1",123,1],["Flug - Frostlanze Rang 6",123,6],
         ["Bodenwelle Eis - Frostnova Rang 6",104,6]]; // rank 9 = rank 6 since 05.12.2026 (Haki out)
     return e;
+}
+/// Reactions of Codex (05.12.2026): every reaction with a new form through its real entry rx_ignite (as the finisher
+/// calls it: ignition on the body, the form on the ignition frame, the reaction on its damage frame), pictured at its
+/// moments. The pairs are (finisher element, state element), so the seven rows of the ignition all show once. The soul
+/// burn comes last: its target dies and the soul flames jump to the neighbours.
+function sc_rx_spots() {static d=[[120,0],[175,35],[70,45],[185,-55],[60,-75]];return d;}
+function sc_rx_list() {
+    static e=[["Zuendung Blitz, Ueberladung",0,2,[[9,"Zuenden"],[16,"Zuendbild"],[26,"Kontakt"],[42,"Ausklang"]]],
+        ["Zuendung Feuer, Dampf",1,0,[[16,"Zuendbild"],[28,"An"],[80,"Schleife"],[206,"Aus"]]],
+        ["Zuendung Eis, Zerspringen, Eissplitter",2,1,[[16,"Zuendbild"],[27,"Kontakt"],[36,"Splitter"],[52,"Ausklang"]]],
+        ["Zuendung Wind, Schneesturm (Wirbel unveraendert)",1,3,[[16,"Zuendbild"],[28,"An"],[90,"Schleife"],[266,"Aus"]]],
+        ["Gewitterwolke, Schlag",2,3,[[28,"An"],[42,"Schlag"],[120,"Schleife"],[266,"Aus"]]],
+        ["Zuendung Erde, Magma",0,4,[[16,"Zuendbild"],[28,"An"],[90,"Schleife"],[266,"Aus"]]],
+        ["Zuendung Licht, Sonnenfeuer, Heilfunken",0,5,[[16,"Zuendbild"],[30,"Heilfunken"],[60,"Schleife"],[92,"Aus"]]],
+        ["Prisma (Strahlen = Kette)",1,5,[[16,"Zuendbild"],[25,"Kontakt"],[38,"Ausklang"]]],
+        ["Richtspruch (markierte Ziele)",2,5,[[20,"Abstieg"],[25,"Kontakt"],[42,"Ausklang"]]],
+        ["Zuendung Dunkel, Leerenriss",2,6,[[16,"Zuendbild"],[22,"Sog"],[29,"Kontakt"],[48,"Ausklang"]]],
+        ["Seelenflamme, Sprung",0,6,[[28,"An"],[70,"Schleife"],[112,"Sprung"],[138,"Gelandet"]]]];
+    return e;
+}
+function sc_rx_tick(_f) {
+    var pl=ObjectPlayer;
+    if(!variable_global_exists("sc_rb"))global.sc_rb={shots:[],done:false};
+    var S=global.sc_rb,E=sc_rx_list(),blk=300,n=array_length(E);global.sc_shot=-1;global.sc_move=-1;
+    var t=_f-80;if(t<0 || S.done)return;
+    global.next_levelup_time=1000000000;global.active_spells=[];pl.weapon_cooldown=99999;pl.class_pending=0;
+    if(t>=n*blk){S.done=true;show_debug_message("SCENE_RESULT "+json_stringify({passed:array_length(S.shots)>0,checks:1,failures:[],metrics:{frames:array_length(S.shots),scene:SC_SCENE,shots:S.shots,fights:[],seen:variable_struct_get_names(global.rx.seen)}}));game_end();return;}
+    var k=t div blk,q=t mod blk,e=E[k],D=sc_rx_spots();
+    if(q==0){global.spell_fields=[];global.spell_bursts=[];global.tech_fx=[];global.spell_links=[];
+        for(var j=0;j<min(array_length(D),array_length(global.sc_dummies));j++)if(instance_exists(global.sc_dummies[j])){var dj=global.sc_dummies[j];dj.x=global.sc_cx+D[j][0];dj.y=global.sc_cy+D[j][1];dj.hp=999999;dj.mark_until=0;}}
+    if(q==3 && e[2]==5 && e[1]==2)for(var j=0;j<array_length(global.sc_dummies);j++)if(instance_exists(global.sc_dummies[j]))global.sc_dummies[j].mark_until=global.round_seconds+20; // Richtspruch strikes the marked ones
+    if(q==5 && instance_exists(global.sc_dummies[0]))rx_ignite(e[1],e[2],global.sc_dummies[0],40);
+    if(q==100 && e[1]==0 && e[2]==6 && instance_exists(global.sc_dummies[0])){var d0=global.sc_dummies[0];d0.hp=1;apply_attack_damage(d0,50,pl,-4);} // the burning one dies: its soul flames jump on
+    for(var m=0;m<array_length(e[3]);m++)if(q==e[3][m][0]){global.sc_shot=array_length(S.shots);array_push(S.shots,{i:global.sc_shot,label:e[0],moment:e[3][m][1],t:0,phase:0,state:""});}
 }
 function sc_tech_tick(_f) {
     var pl=ObjectPlayer;

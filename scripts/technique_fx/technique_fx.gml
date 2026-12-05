@@ -37,16 +37,20 @@ function tech_width(_key,_row) {
 /// Own forms never draw above 1 (user 04.12.2026 "feiner und leiser": one pixel size for all own effects): tech_fx_add
 /// lays a cluster of pieces of size 1 for a factor above 1, rings and shells stay one form of size 1.
 function tech_fit(_key,_row,_radius) {return clamp(floor(_radius*1.1/tech_width(_key,_row)+.25),1,3);}
-/// Seconds from the spawn to the first frame of column 3 (the damage frame) when the form starts at column 1.
-function tech_fx_lead(_dur) {return _dur*2/8;}
+/// Seconds from the spawn to the first frame of column 3 (the damage frame) when the form starts at column 1; _cols:
+/// time columns of the sheet (8, the ignition of the reactions has 4).
+function tech_fx_lead(_dur,_cols=8) {return _dur*2/_cols;}
 /// Plays a one-shot technique. _el: element of the colour table (style_colors); _row: 0/1/2 (tech_row); _dur: seconds
 /// for the eight columns; _from: first column (2 = start on the damage frame); _k: size factor (1 = as Codex drew it,
 /// other whole multiples keep whole art pixels); _turn: degrees in the screen plane; _side: 0 own, 1 enemy, -1 the
 /// side of the pass that spawns it (boss attacks spawn in the step, so they pass 1).
-/// _delay: seconds before it starts (a wave that runs on).
+/// _delay: seconds before it starts (a wave that runs on). _el may be an array [f, k, n]: one element per layer (the
+/// reactions of two elements, Codex 05.12.2026: far and core carry the material, near the sparks of the second one).
+/// Sheets of four columns play their four columns in _dur.
 function tech_fx_add(_key,_x,_y,_el,_row,_dur=.5,_from=2,_k=1,_alpha=1,_turn=0,_side=-1,_delay=0) {
     static rings={ring_nova:1,ring_band:1,staubkranz:1,welle_erde:1,welle_eis:1,aura:1,aura_bruch:1,aura_aufrecht:1,aura_niedrig:1,lichtsaeule:1,front_seite:1,front_oben:1,front_unten:1,kette:1,flug:1};
-    if(tech_sprite(_key,"k")<0 && tech_sprite(_key,"f")<0 && tech_sprite(_key,"n")<0)return undefined;
+    var sp=tech_sprite(_key,"k");if(sp<0)sp=tech_sprite(_key,"f");if(sp<0)sp=tech_sprite(_key,"n");if(sp<0)return undefined;
+    var cols=min(8,sprite_get_number(sp));
     if(_k>1 && (_side<0 ? style_side() : _side)==0){
         // own forms keep one pixel size (04.12.2026): a point form becomes a cluster that covers about the same area
         // (3 pieces around it for factor 2, 6 for 3; on the ground, so flattened, a little later and fainter than the
@@ -58,27 +62,29 @@ function tech_fx_add(_key,_x,_y,_el,_row,_dur=.5,_from=2,_k=1,_alpha=1,_turn=0,_
         _k=1;
     }
     if(array_length(global.tech_fx)>=64)array_delete(global.tech_fx,0,1);
-    var f={key:_key,x:_x,y:_y,el:_el,side:_side<0 ? style_side() : (_side ? 1 : 0),row:_row,age:-max(0,_delay),dur:max(.05,_dur),from:clamp(_from,0,7),k:_k,alpha:_alpha,turn:_turn};
+    var f={key:_key,x:_x,y:_y,el:_el,side:_side<0 ? style_side() : (_side ? 1 : 0),row:_row,age:-max(0,_delay),dur:max(.05,_dur),from:clamp(_from,0,cols-1),cols:cols,k:_k,alpha:_alpha,turn:_turn};
     array_push(global.tech_fx,f);
     return f;
 }
 function tech_fx_step(_dt) {
     for(var i=array_length(global.tech_fx)-1;i>=0;i--) {
         var f=global.tech_fx[i];f.age+=_dt;
-        if(f.age>=f.dur*(8-f.from)/8)array_delete(global.tech_fx,i,1);
+        if(f.age>=f.dur*(f.cols-f.from)/f.cols)array_delete(global.tech_fx,i,1);
     }
 }
-/// Frame of a sheet: row * 8 + column; one-row sheets (building blocks) always use their only row.
-function tech_frame(_spr,_row,_col) {return (sprite_get_number(_spr)>8 ? clamp(_row,0,2)*8 : 0)+clamp(_col,0,7);}
+/// Frame of a sheet: row * 8 + column; one-row sheets (building blocks, reactions) always use their only row, sheets
+/// of four columns (ignition, phases in and out) end on their fourth.
+function tech_frame(_spr,_row,_col) {var n=sprite_get_number(_spr);return n>8 ? clamp(_row,0,2)*8+clamp(_col,0,7) : clamp(_col,0,n-1);}
 /// Draws one layer of the running techniques of side _side (ObjectController Draw End: own ones f before the light, k
 /// and n after it; enemy ones with the boss attacks in the readability layer, Kampf & Begegnungen 8).
 function tech_fx_draw(_layer,_side=0) {
     var n=array_length(global.tech_fx);if(n==0)return;
+    var li=_layer=="f" ? 0 : (_layer=="k" ? 1 : 2);
     for(var i=0;i<n;i++) {
         var f=global.tech_fx[i];if(f.side!=_side || f.age<0)continue;
         var spr=tech_sprite(f.key,_layer);if(spr<0)continue;
-        var col=f.from+floor(f.age/f.dur*8),s=TECH_SCALE*f.k;
-        var on=style_ramp_begin(f.el,f.side,true);
+        var col=f.from+floor(f.age/f.dur*f.cols),s=TECH_SCALE*f.k;
+        var on=style_ramp_any(is_array(f.el) ? f.el[li] : f.el,f.side); // element or matter (style_material)
         // a form turned to the left is mirrored vertically, so its upper edge stays up (as in tech_loop_draw)
         draw_sprite_ext(spr,tech_frame(spr,f.row,col),round(f.x),round(f.y),s,(f.turn>90 && f.turn<270) ? -s : s,f.turn,c_white,f.alpha);
         style_ramp_end(on);

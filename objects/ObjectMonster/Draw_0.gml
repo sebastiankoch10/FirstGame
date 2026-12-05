@@ -1,3 +1,4 @@
+if(rx_fx_n>0)rx_body_draw(id,"f"); // far layer of reaction forms on this body, behind it (scripts/reactions)
 if(variable_instance_exists(id,"boss_twin") && boss_twin){if(instance_exists(boss_owner))bv2_actor_draw(boss_owner,true);exit;}
 if(variable_instance_exists(id,"troom_dummy") && troom_dummy){troom_dummy_draw(id);exit;} // training dummy of the test room
 var cr=global.enemy_cull;if(!(x>cr.left && x<cr.right && y>cr.top && y<cr.bottom))exit; // nothing to see outside the view (enemy_on_screen inline; order 02.12.2026, twice the horde)

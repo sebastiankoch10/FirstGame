@@ -1,6 +1,6 @@
 ---
 tags: [design, vfx, technikbuch, farben]
-updated: 2026-12-04
+updated: 2026-12-05
 ---
 # Techniken & Farben (Technikbuch, K46)
 
@@ -299,25 +299,26 @@ Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Licht, Wetter & 
 
 ### 5.3 Reaktionen (15) und Fusion
 
-**Grafikquellen geliefert (Codex, 05.12., noch ohne Einbau):** [Elementreaktionen, Kontaktübersicht und Einzelverträge](../../FirstGame_ArtPack/vfx/stil_2026-12/reaktionen/README.md). Alle zwölf beauftragten Gruppen, inklusive sieben Körper-Zündvarianten und Zusatzformen für Wolkenschlag, Eissplitter und Seelenflammensprung. Keine Rangblöcke und kein Haki; die folgende Ist-Tabelle wird durch Quellen allein nicht zum Laufzeitnachweis. Vorhandene Formen für Feuersturm, Gletscher, Erdung und Seelenfrost bleiben unverändert.
+**Grafikquellen von Codex, eingebaut 05.12. (technisch geprüft, keine Bewertung):** [Elementreaktionen, Kontaktübersicht und Einzelverträge](../../FirstGame_ArtPack/vfx/stil_2026-12/reaktionen/README.md). Alle zwölf beauftragten Gruppen, inklusive sieben Körper-Zündvarianten und Zusatzformen für Wolkenschlag, Eissplitter und Seelenflammensprung. Keine Rangblöcke und kein Haki; die folgende Ist-Tabelle wird durch Quellen allein nicht zum Laufzeitnachweis. Vorhandene Formen für Feuersturm, Gletscher, Erdung und Seelenfrost bleiben unverändert.
 
 | Reaktion | Soll | Heute |
 |---|---|---|
-| Dampf | Fläche als Wolke (Rauch) | nicht geprüft |
-| Überladung | Einschlag mittel (Kernblitz, Funkenkranz) am Gegner, Kette zu Nachbarn | nicht geprüft |
-| Splitter | Einschlag mit Splittern, die als Flug weiterfliegen | nicht geprüft |
+| Dampf | Fläche als Wolke (Rauch) | Dampf von Codex (05.12.), Materialrampe „steam“, alle Ebenen nehmen das Weltlicht |
+| Überladung | Einschlag mittel (Kernblitz, Funkenkranz) am Gegner, Kette zu Nachbarn | Explosion von Codex (05.12.), Ferne und Kern Feuer, Nähe Blitz |
+| Splitter | Einschlag mit Splittern, die als Flug weiterfliegen | Zerspringen am Körper und Eissplitter im Flug von Codex (05.12.), Eis, Nähe Blitz |
 | Feuersturm | Wirbel wandernd (Glutwind) | nicht geprüft |
-| Blizzard | Wirbel wandernd (Splitter, Rauch weiß) | nicht geprüft |
-| Gewitterwolke | Fläche oben (Rauch) mit Kette nach unten | nicht geprüft |
-| Magma | Fläche (Bodenmal, Hitzeflimmern, Nachglühen) | nicht geprüft |
+| Blizzard | Wirbel wandernd (Splitter, Rauch weiß) | Wirbel unverändert, Schneeband von Codex darum (05.12.), Eis |
+| Gewitterwolke | Fläche oben (Rauch) mit Kette nach unten | Wolke von Codex 120 über dem Boden (Materialrampe „storm“, nimmt das Weltlicht, Funken Blitz), senkrechter Schlag am Ziel (05.12.) |
+| Magma | Fläche (Bodenmal, Hitzeflimmern, Nachglühen) | Kruste von Codex (05.12.), Materialrampe „crust“ (dunkler Fels, glühende Adern), Ferne nimmt das Weltlicht |
 | Gletscher | Welle/Ring aus Kristallsprung | Kristallkämme der Bodenwelle im Kreis (04.12.), brauchbar |
 | Erdung | Welle/Ring (Druckwelle, Verästelung am Boden) | Nova-Ring in Blitz (04.12.), brauchbar |
-| Sonnenfeuer | Aura (Licht) mit Heilteilchen | nicht geprüft |
-| Prisma | Strahl dünn, bricht sich als Kette zu drei Zielen | nicht geprüft |
-| Richtspruch | Fall als Lichtsäule auf jedes markierte Ziel | nicht geprüft |
-| Seelenbrand | Einschlag klein (schwarze Flammen) mit Kette zu Nachbarn | nicht geprüft |
+| Sonnenfeuer | Aura (Licht) mit Heilteilchen | Sonnenflamme am Körper von Codex (05.12.), Ferne Feuer, Kern und Nähe Licht; Heilfunken fliegen zum Helden |
+| Prisma | Strahl dünn, bricht sich als Kette zu drei Zielen | Kristallblitz von Codex am Ziel (05.12.), Eis, Nähe Licht; Strahlen bleiben die Kette (jetzt in Licht) |
+| Richtspruch | Fall als Lichtsäule auf jedes markierte Ziel | Himmelsblitz von Codex je Ziel (05.12.), Ferne Blitz, Kern und Nähe Licht |
+| Seelenbrand | Einschlag klein (schwarze Flammen) mit Kette zu Nachbarn | Seelenflamme am Körper und Sprung im Bogen von Codex (05.12.), Materialrampe „soulfire“, Nähe mit Feuerglanz |
 | Seelenfrost | Beschwörung (Eisgeist aus dem Gefrorenen) | Eisgeist von Codex (04.12.), klein und blass, nicht bewertet |
-| Leerenblitz | Kette mit Sog am Ziel | nicht geprüft |
+| Leerenblitz | Kette mit Sog am Ziel | Leerenriss von Codex am Boden (05.12.), Materialrampe „void“, Nähe mit Blitzkanten |
+- **Regeln des Einbaus (05.12.):** Zündbogen in der Farbe des Zustands am Körper (Ferne hinter dem Körper), Trefferbild der Zündung nach 0,18 s; dort startet die Reaktionsform, Schaden, Ton und Licht kommen auf ihrem Trefferbild. Farben je Ebene: Ferne und Kern tragen das Material, die Nähe die Funken des zweiten Elements. Dunkle Massen (Sturmwolke, Leere, Seelenfeuer, Kruste, Dampf) nehmen Materialrampen (`style_material` in `scripts/style_colors`): dunkle Graustufen bleiben dunkel, nur Risse, Adern und Kanten leuchten; Elementrampen sind für Energie gedacht und machten aus ihnen flache helle Farbflächen. Materie nimmt das Weltlicht (vor dem Licht gezeichnet), Glühendes nicht. Der Zündbogen „Dunkel“ nimmt die Leere. Wind hat keine eigene Rampe in diesen Formen (Grün passt weder zu Schnee noch Wolke). Bodenformen sind flache Ellipsen mit dem Ansatz am Vorderrand (0,3 Radius unter der Mitte gezeichnet). Alles in einer Pixelgröße.
 - **Fusion:** die Techniken beider Fähigkeiten in einer Attacke, Farbe der ersten mit Funken der zweiten; Treffer zünden die Reaktion.
 
 ### 5.4 Auto-Hits der Klassen

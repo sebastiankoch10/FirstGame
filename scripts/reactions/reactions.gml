@@ -4,8 +4,18 @@
 /// uses the state up. A fusion (two actives on rank 9 of different elements) shares one place and sets its own pair off;
 /// a gift ("Gabe", until 03.12.2026 "duo card"; internal type "duo") makes one reaction stronger, at most one per run. Elements: 0 fire, 1 ice, 2 lightning, 3 wind, 4 earth, 5 light, 6 dark
 /// (element_definitions). Pictures are first versions of the agent; numbers first values.
-global.rx={labels:[],duo:{},fused:[],seen:{}};
-function rx_reset() {global.rx={labels:[],duo:{},fused:[],seen:{}};}
+/// Forms of Codex (delivery 05.12.2026, FirstGame_ArtPack/vfx/stil_2026-12/reaktionen): the ignition (four columns, column
+/// 3 is the ignition) and the reaction forms, sprites spr_tech_rx_* (tests/tools/vfx/import_techniques.py). Lasting forms
+/// play their phase in and out (four columns each) in RX_HOLD_IO seconds, the loop at 10 images a second.
+#macro RX_IGNITE_DUR 0.36
+#macro RX_HOLD_IO 0.32
+global.rx={labels:[],duo:{},fused:[],seen:{},pending:[],bodies:[],jumps:[],sparks:[]};
+function rx_reset() {
+    if(variable_global_exists("rx") && variable_struct_exists(global.rx,"bodies"))for(var i=0;i<array_length(global.rx.bodies);i++){var b=global.rx.bodies[i];if(b.back && instance_exists(b.inst))b.inst.rx_fx_n=0;}
+    global.rx={labels:[],duo:{},fused:[],seen:{},pending:[],bodies:[],jumps:[],sparks:[]};
+}
+/// Name of an element in the sheets of Codex (rows of the ignition).
+function rx_el_key(_el) {static N=["feuer","eis","blitz","wind","erde","licht","dunkel"];return N[clamp(_el,0,6)];}
 /// Fixed element of an ability (-1 none).
 function rx_spell_element(_sid) {
     switch(_sid) {
@@ -115,17 +125,80 @@ function rx_weapon_hit(_t,_dmg,_src=noone) {
     if(!variable_instance_exists(_t,"rx_el") || _t.rx_el<0 || _t.rx_until<global.round_seconds)return;
     var h=rx_hit_info(_src),we=h[1];if(!rx_is_finisher(h[0]) || we<0 || _t.rx_el==we)return;
     var se=_t.rx_el;_t.rx_until=0;
-    rx_trigger_fx(_t,we,se);
-    rx_fire(we,se,_t,_dmg);
+    rx_ignite(we,se,_t,_dmg);
+}
+/// A finisher (or the hit of a fusion) sets a state off (Codex 05.12.2026: "kleiner Zuendmoment am Gegner, danach die
+/// eigentliche Reaktion"). The ignition starts on the body at once; at its third column (RX_IGNITE_DUR/2) the form of
+/// the reaction starts (rx_react), and the reaction itself (rx_fire: damage, fields, light, sound) follows on the damage
+/// frame of that form. The numbers of the reactions stay as they were.
+function rx_ignite(_a,_b,_t,_base) {
+    if(!instance_exists(_t))return;
+    rx_trigger_fx(_t,_a,_b);
+    var P=global.rx.pending;if(array_length(P)>=48)array_delete(P,0,1);
+    array_push(P,{kind:0,a:_a,b:_b,t:_t,x:_t.x,y:_t.y,base:_base,age:0,due:RX_IGNITE_DUR*.5});
 }
 /// The moment the finishing hit uses a state up (user 05.12.2026: "eine kleine Animation"): the body flashes white
-/// into the colour of its state and swells for 0.22 s (enemy_draw), a small burst of the state's element breaks off it
-/// (spell_fx_burst at its smallest band, with its own soft light), one sound at most every 0.08 s. The body aura of
-/// Codex was tried first: drawn for the hero (about 110 px), it covered her on a skeleton.
+/// into the colour of its state and swells for 0.22 s (enemy_draw), the ignition of Codex in the colour of the state
+/// breaks out of it (rx_zuend_<state>; its far layer behind the body), one sound at most every 0.08 s. Its light comes
+/// on the ignition frame (rx_react). Until 05.12.2026 a small spell_fx_burst stood in for the ignition.
 function rx_trigger_fx(_t,_we,_se) {
     _t.rx_pop=global.round_seconds+.22;_t.rx_pop_el=_se; // end time of the flash (stops with the game when paused)
-    spell_fx_burst(_t.x,_t.y-14,22,element_vfx(_se),.25,0);
+    var v=_se==6 ? "void" : element_vfx(_se);rx_body_add(_t,"rx_zuend_"+rx_el_key(_se),[v,v,v],RX_IGNITE_DUR,false); // shadows wisp apart: dark matter, not violet light
     if(!variable_global_exists("rx_sfx_t") || abs(global.round_seconds-global.rx_sfx_t)>.08){global.rx_sfx_t=global.round_seconds;fg_sfx("magic_hit");}
+}
+/// Ignition frame of a waiting reaction: a small light of the state, then the one-shot form of the reaction starts at
+/// its first column. Returns the seconds to its damage frame (column 3, tech_fx_lead), 0 for reactions without such a
+/// form (fields bring their own phase in; Feuersturm, Gletscher, Erdung and Seelenfrost keep their pictures).
+function rx_react(_p) {
+    var t=_p.t;if(instance_exists(t)){_p.x=t.x;_p.y=t.y;}
+    spell_impact_light(_p.x,_p.y-24,24,element_vfx(_p.b),0);
+    switch(rx_key(_p.a,_p.b)) {
+        case "0_2":return rx_once("rx_ueberladung",_p.x,_p.y,[1,1,3],.6);
+        case "1_2":if(instance_exists(t)){rx_body_add(t,"rx_zerspringen",[2,2,3],.64,false);return tech_fx_lead(.64);}return rx_once("rx_zerspringen",_p.x,_p.y,[2,2,3],.64);
+        case "1_5":return rx_once("rx_prisma",_p.x,_p.y,[2,2,7],.5);
+        case "2_5":{_p.targets=rx_verdict_targets(t);for(var i=0;i<array_length(_p.targets);i++){var e=_p.targets[i];rx_once("rx_richtspruch",e.x,e.y,[3,7,7],.56);}return tech_fx_lead(.56);}
+        case "2_6":return rx_once("rx_leerenriss",_p.x,_p.y+48,["void","void","voidspark"],.8); // ground ellipse: its anchor is the front edge (r 160 * .3)
+    }
+    return 0;
+}
+/// A one-shot reaction form from its first column, own side, one pixel size; returns the seconds to its damage frame.
+/// _els: element per layer [f, k, n] (vfx index of style_colors).
+function rx_once(_key,_x,_y,_els,_dur) {tech_fx_add(_key,_x,_y,_els,0,_dur,0,1,1,0,0);return tech_fx_lead(_dur);}
+/// Enemies the Richtspruch strikes: marked ones in view and the one that set it off.
+function rx_verdict_targets(_t) {
+    var r=combat_view_rect(0),L=[],tid=instance_exists(_t) ? _t.id : noone;
+    with(ObjectMonster)if(hp>0 && point_in_rectangle(x,y,r.left,r.top,r.right,r.bottom) && ((variable_instance_exists(id,"mark_until") && mark_until>global.round_seconds) || id==tid))array_push(L,id);
+    return L;
+}
+/// Sound and light of a reaction on its damage frame (Techniken & Farben: hit, damage and sound together). Light only
+/// for the strikes and bursts; lasting fields glow by their core layer.
+function rx_contact(_key,_x,_y) {
+    switch(_key) {
+        case "0_1":fg_sfx("ice");break;
+        case "0_2":fg_sfx("explosion");spell_impact_light(_x,_y-24,80,1,2);break;
+        case "1_2":fg_sfx("ice_hit");spell_impact_light(_x,_y-20,30,2,1);break;
+        case "1_3":fg_sfx("ice");break;
+        case "2_3":fg_sfx("lightning");break;
+        case "0_4":fg_sfx("fireball");break;
+        case "0_5":fg_sfx("heal_cast");spell_impact_light(_x,_y-24,40,7,1);break;
+        case "1_5":fg_sfx("ice_hit");spell_impact_light(_x,_y-24,40,7,1);break;
+        case "2_5":fg_sfx("lightning");break; // lights per target in rx_fire
+        case "0_6":fg_sfx("arcane_hit");break;
+        case "2_6":fg_sfx("arcane_hit");spell_impact_light(_x,_y-10,100,4,2);break;
+    }
+}
+/// A bolt of the storm cloud: the strike of Codex at the target, the damage on its damage frame.
+function rx_strike(_t,_dmg) {
+    var d=.4;tech_fx_add("rx_gewitterwolke_schlag",_t.x,_t.y,[3,3,3],0,d,0,1,1,0,0);
+    var P=global.rx.pending;if(array_length(P)>=48)array_delete(P,0,1);
+    array_push(P,{kind:2,t:_t,dmg:_dmg,age:0,due:tech_fx_lead(d)});
+}
+function rx_pending_run(_p) {
+    switch(_p.kind) {
+        case 0:{var lead=rx_react(_p);if(lead<=0)rx_fire(_p.a,_p.b,_p.t,_p.base,_p);else{_p.kind=1;_p.age=0;_p.due=lead;array_push(global.rx.pending,_p);}break;}
+        case 1:rx_fire(_p.a,_p.b,_p.t,_p.base,_p);break;
+        case 2:if(instance_exists(_p.t) && _p.t.hp>0){apply_attack_damage(_p.t,_p.dmg,ObjectPlayer,-4);spell_impact_light(_p.t.x,_p.t.y-12,24,3,0);fg_sfx("shock_hit");}break;
+    }
 }
 /// State of an enemy that its whole body shows (user 05.12.2026: "komplett blau ... dass ich sehe, der Mob ist
 /// eingefroren"): the element of the spell state, ice while it is frozen in place. -1 none. Monster fields are set
@@ -165,35 +238,40 @@ function rx_status_shader_begin(_el,_pulse=0) {
     var c=rx_status_ramp(_el),r=_pulse>0 ? [c[0],merge_color(c[1],c[0],_pulse*.5),merge_color(c[2],c[1],_pulse*.5),c[3]] : c;
     return style_ramp_set(sh_fx_ramp,r,true);
 }
-/// The reaction of elements _a and _b at target _t; _base is the damage it scales from.
-function rx_fire(_a,_b,_t,_base) {
-    var P=rx_pair(_a,_b);if(!is_struct(P) || !instance_exists(_t))return;
+/// The reaction of elements _a and _b at target _t; _base is the damage it scales from. _p: the waiting reaction of
+/// rx_ignite (its place, and the targets the forms were drawn on); without it (tests, direct calls) it goes off at _t.
+/// Lasting fields start with their phase in: their first tick waits RX_HOLD_IO and they last that much longer, so the
+/// number of ticks stays.
+function rx_fire(_a,_b,_t,_base,_p=undefined) {
+    var P=rx_pair(_a,_b),alive=instance_exists(_t),hasp=is_struct(_p);if(!is_struct(P) || (!alive && !hasp))return;
     var key=rx_key(_a,_b),duo=variable_struct_exists(global.rx.duo,key),k=duo ? 1.25 : 1,pl=ObjectPlayer; // gift x1.25 (x1.5 until 03.12.2026, user: weaker)
-    var dmg=max(4,round((_base*2+pl.player_power*2)*k)),x0=_t.x,y0=_t.y-10,boss=boss_is_actor(_t);
+    var dmg=max(4,round((_base*2+pl.player_power*2)*k)),x0=hasp ? _p.x : _t.x,y0=(hasp ? _p.y : _t.y)-10,boss=alive && boss_is_actor(_t),io=RX_HOLD_IO;
     global.rx.seen[$ key]=true;
-    rx_label(x0,y0-30,P.name,_a,_b);run_stats_cast(-4);
+    rx_label(x0,y0-30,P.name,_a,_b);run_stats_cast(-4);rx_contact(key,x0,y0+10);
     switch(key) {
-        case "0_1":spell_field_add(-4,"cx_steam",x0,y0,70*k,max(1,round(dmg*.25)),3,1,{el:-1});break;
-        case "0_2":combo_area(x0,y0,80*k,dmg);fxp_impact(x0,y0,1,.6);fx_shock(x0,y0,80*k,3);break;
-        case "1_2":combo_area(x0,y0,30,dmg);for(var s=0;s<6;s++){var a=s*60;spell_field_add(-4,"cx_shard",x0,y0,10,max(1,round(dmg*.5)),.5,2,{angle:a,el:-1});}break;
+        case "0_1":spell_field_add(-4,"cx_steam",x0,y0,70*k,max(1,round(dmg*.25)),3+io,1,{el:-1,next:io,rxf:"dampf"});break;
+        case "0_2":combo_area(x0,y0,80*k,dmg);fx_shock(x0,y0,80*k,3);break;
+        case "1_2":combo_area(x0,y0,30,dmg);for(var s=0;s<6;s++){var a=s*60;spell_field_add(-4,"cx_shard",x0,y0,10,max(1,round(dmg*.5)),.5,2,{angle:a,el:-1,rxf:"eissplitter"});}break;
         case "0_3":spell_field_add(-4,"cx_twist",x0,y0,46*k,max(1,round(dmg*.3)),3,0,{el:0,angle:point_direction(pl.x,pl.y,x0,y0)});break;
-        case "1_3":spell_field_add(-4,"cx_twist",x0,y0,60*k,max(1,round(dmg*.2)),4,2,{el:1,angle:point_direction(pl.x,pl.y,x0,y0)});break;
-        case "2_3":spell_field_add(-4,"cx_cloud",pl.x,pl.y-10,180,max(1,round(dmg*.5)),4*k,3,{el:2});break;
-        case "0_4":spell_field_add(-4,"cx_burn",x0,y0,70*k,max(1,round(dmg*.2)),4,1,{el:0});break;
+        case "1_3":spell_field_add(-4,"cx_twist",x0,y0,60*k,max(1,round(dmg*.2)),4+io,2,{el:1,angle:point_direction(pl.x,pl.y,x0,y0),next:io,rxf:"schneesturm"});break;
+        case "2_3":spell_field_add(-4,"cx_cloud",pl.x,pl.y-10,180,max(1,round(dmg*.5)),4*k+io,3,{el:2,next:io,rxf:"gewitterwolke"});break;
+        case "0_4":spell_field_add(-4,"cx_burn",x0,y0,70*k,max(1,round(dmg*.2)),4+io,1,{el:0,next:io,rxf:"magma"});break;
         case "1_4":{var v=spell_targets(x0,y0,90*k);for(var i=0;i<array_length(v);i++){apply_attack_damage(v[i],dmg*.6,pl,-4);if(!boss_is_actor(v[i]))v[i].hit_stun=max(v[i].hit_stun,1.5);}spell_pillars_add(x0,y0+10,60*k);tech_crest_burst("welle_eis",x0,y0+10,60*k,2,1); // ice crests break out (K46 Bodenwelle)
             break;}
         case "2_4":{var v=spell_targets(x0,y0,120*k);for(var i=0;i<array_length(v);i++){apply_attack_damage(v[i],dmg*.5,pl,-4);if(!boss_is_actor(v[i]))v[i].hit_stun=max(v[i].hit_stun,1);}fx_shock(x0,y0,120*k,3);tech_fx_add("ring_nova",x0,y0+10,3,1,.55,2,tech_fit("ring_nova",1,120*k),1,0,0);break;} // discharge ring (K46 Nova-Ring)
-        case "0_5":{apply_attack_damage(_t,dmg,pl,-4);var b=pl.hp;pl.hp=min(pl.max_hp,pl.hp+max(1,dmg*.15));run_stats_heal(-4,pl.hp-b);fx_heal_motes(pl,pl.hp-b);break;}
-        case "1_5":{apply_attack_damage(_t,dmg,pl,-4);var v=spell_targets(x0,y0,260),n=0;for(var i=0;i<array_length(v) && n<3*k;i++)if(v[i]!=_t){apply_attack_damage(v[i],dmg*.7,pl,-4);spell_link(x0,y0,v[i].x,v[i].y-12,5);n++;}break;}
-        case "2_5":{var r=combat_view_rect(0);with(ObjectMonster)if(hp>0 && point_in_rectangle(x,y,r.left,r.top,r.right,r.bottom) && ((variable_instance_exists(id,"mark_until") && mark_until>global.round_seconds) || id==_t.id)){apply_attack_damage(id,dmg,pl,-4);chain_segment_add(x-18,y-240,x,y-12,2,true);}break;}
-        case "0_6":{apply_attack_damage(_t,dmg,pl,-4);_t.soulburn=true;_t.burn_time=max(_t.burn_time,180);_t.burn_dps=max(_t.burn_dps,dmg*.15);break;}
-        case "1_6":{apply_attack_damage(_t,dmg,pl,-4);_t.soulfrost=true;if(!boss)_t.hit_stun=max(_t.hit_stun,1.5);break;}
-        case "2_6":{apply_attack_damage(_t,dmg,pl,-4);if(!boss)with(ObjectMonster)if(hp>0 && !boss_is_actor(id) && point_distance(x,y,x0,y0+10)<160){var a=point_direction(x,y,x0,y0+10);knock_vx=lengthdir_x(260,a);knock_vy=lengthdir_y(260,a);}spell_fx_burst(x0,y0,160,4,.4,2);break;}
+        case "0_5":{if(alive)apply_attack_damage(_t,dmg,pl,-4);if(instance_exists(_t))rx_body_add(_t,"rx_sonnenfeuer",[1,7,7],1.4,true); // the heal flies to the hero (rx_step)
+            var S=global.rx.sparks;if(array_length(S)<16)array_push(S,{x:x0,y:y0-14,age:0,dur:.45,heal:max(1,dmg*.15),done:false});break;}
+        case "1_5":{if(alive)apply_attack_damage(_t,dmg,pl,-4);var v=spell_targets(x0,y0,260),n=0;for(var i=0;i<array_length(v) && n<3*k;i++)if(v[i]!=_t){apply_attack_damage(v[i],dmg*.7,pl,-4);spell_link(x0,y0,v[i].x,v[i].y-12,7);n++;}break;} // beams in light (until 05.12.2026 index 5, earth)
+        case "2_5":{var L=hasp && variable_struct_exists(_p,"targets") ? _p.targets : rx_verdict_targets(_t);for(var i=0;i<array_length(L);i++)if(instance_exists(L[i]) && L[i].hp>0){var e=L[i];if(i<3)spell_impact_light(e.x,e.y-30,40,7,1);apply_attack_damage(e,dmg,pl,-4);}break;}
+        case "0_6":{if(alive)apply_attack_damage(_t,dmg,pl,-4);if(instance_exists(_t)){_t.soulburn=true;_t.burn_time=max(_t.burn_time,180);_t.burn_dps=max(_t.burn_dps,dmg*.15);rx_soul_attach(_t);}break;}
+        case "1_6":{if(!alive)break;apply_attack_damage(_t,dmg,pl,-4);if(instance_exists(_t)){_t.soulfrost=true;if(!boss)_t.hit_stun=max(_t.hit_stun,1.5);}break;}
+        case "2_6":{if(alive)apply_attack_damage(_t,dmg,pl,-4);if(!boss)with(ObjectMonster)if(hp>0 && !boss_is_actor(id) && point_distance(x,y,x0,y0+10)<160){var a=point_direction(x,y,x0,y0+10);knock_vx=lengthdir_x(260,a);knock_vy=lengthdir_y(260,a);}break;}
     }
 }
-/// Death of an enemy (spell_event_kill): soul burn jumps on, soul frost rises for a moment.
+/// Death of an enemy (spell_event_kill): soul burn jumps on (a soul flame of Codex flies in an arc to each neighbour and
+/// sets it alight where it lands, rx_step), soul frost rises for a moment.
 function rx_on_death(_e) {
-    if(variable_instance_exists(_e,"soulburn") && _e.soulburn){var n=spell_targets(_e.x,_e.y-10,80);for(var i=0;i<min(3,array_length(n));i++)if(n[i]!=_e){n[i].soulburn=true;n[i].burn_time=max(n[i].burn_time,180);n[i].burn_dps=max(n[i].burn_dps,_e.burn_dps);}}
+    if(variable_instance_exists(_e,"soulburn") && _e.soulburn){var n=spell_targets(_e.x,_e.y-10,80),J=global.rx.jumps;for(var i=0;i<min(3,array_length(n));i++)if(n[i]!=_e && array_length(J)<24)array_push(J,{x:_e.x,y:_e.y,t:n[i],tx:n[i].x,ty:n[i].y,age:0,dur:.42,dps:_e.burn_dps});}
     if(variable_instance_exists(_e,"soulfrost") && _e.soulfrost && array_length(global.spell_fields)<90)spell_field_add(-4,"cx_ally",_e.x,_e.y,60,max(4,round(ObjectPlayer.weapon.damage)),5,1,{style:"knight",every:.6,el:1});
 }
 /// Name of a reaction over the enemy. One finisher through a group sets the same reaction off on several enemies side
@@ -204,8 +282,101 @@ function rx_label(_x,_y,_name,_a,_b) {
     if(array_length(L)>=12)array_delete(L,0,1);
     array_push(L,{x:_x,y:_y,name:_name+"!",age:0,c1:element_color(_a,2),c2:element_color(_b,2)});
 }
-function rx_step(_dt) {var L=global.rx.labels;for(var i=array_length(L)-1;i>=0;i--){L[i].age+=_dt;if(L[i].age>1.2)array_delete(L,i,1);}}
-/// Names of the reactions over the enemies (two colours: the elements that met).
+/// Names, waiting reactions (rx_ignite, rx_strike), forms on bodies, soul flames in flight and the heal of the sun fire.
+function rx_step(_dt) {
+    var R=global.rx,L=R.labels;for(var i=array_length(L)-1;i>=0;i--){L[i].age+=_dt;if(L[i].age>1.2)array_delete(L,i,1);}
+    for(var i=array_length(R.pending)-1;i>=0;i--){var p=R.pending[i];p.age+=_dt;if(p.age<p.due)continue;array_delete(R.pending,i,1);rx_pending_run(p);}
+    for(var i=array_length(R.bodies)-1;i>=0;i--){var b=R.bodies[i],on=instance_exists(b.inst);b.age+=_dt;if(on){b.x=b.inst.x;b.y=b.inst.y;}
+        if(!b.hold){if(b.age>=b.dur)rx_body_remove(i);continue;}
+        // a lasting form ends when its time runs out (sun fire) or its state ends (soul flame: soul burn), at once when the body is gone
+        if(b.ending<0 && !(on && b.inst.hp>0 && (b.dur>=0 ? b.age<b.dur-RX_HOLD_IO : (b.inst.soulburn && b.inst.burn_time>0))))b.ending=b.age;
+        if(b.ending>=0 && b.age>=b.ending+RX_HOLD_IO)rx_body_remove(i);
+    }
+    for(var i=array_length(R.jumps)-1;i>=0;i--){var j=R.jumps[i];j.age+=_dt;if(instance_exists(j.t)){j.tx=j.t.x;j.ty=j.t.y;}
+        if(j.age<j.dur)continue;array_delete(R.jumps,i,1);var e=j.t;
+        if(instance_exists(e) && e.hp>0){e.soulburn=true;e.burn_time=max(e.burn_time,180);e.burn_dps=max(e.burn_dps,j.dps);rx_soul_attach(e);}}
+    var pl=ObjectPlayer;
+    for(var i=array_length(R.sparks)-1;i>=0;i--){var s=R.sparks[i];s.age+=_dt;
+        if(!s.done && s.age>=s.dur){s.done=true;if(instance_exists(pl) && pl.hp>0){var b0=pl.hp;pl.hp=min(pl.max_hp,pl.hp+s.heal);run_stats_heal(-4,pl.hp-b0);fx_heal_motes(pl,pl.hp-b0);}}
+        if(s.age>=s.dur+.12)array_delete(R.sparks,i,1);}
+}
+/// A form that sits on a body (ignition, shattering shell, sun fire, soul flame): it follows the enemy and keeps its last
+/// place when the enemy is gone. Its far layer draws behind the body (ObjectMonster Draw: rx_body_draw) while the body is
+/// there, core and near layer in front of it (rx_fx_draw). _dur: seconds of a one-shot or of a lasting form (_hold;
+/// -1: while its state lasts).
+function rx_body_add(_t,_key,_els,_dur,_hold) {
+    var B=global.rx.bodies;if(array_length(B)>=40)rx_body_remove(0);
+    var back=_t.object_index==ObjectMonster && !boss_is_actor(_t);if(back)_t.rx_fx_n+=1;
+    var b={inst:_t,x:_t.x,y:_t.y,key:_key,els:_els,dur:_dur,hold:_hold,age:0,ending:-1,back:back};
+    array_push(B,b);return b;
+}
+function rx_body_remove(_i) {var b=global.rx.bodies[_i];if(b.back && instance_exists(b.inst))b.inst.rx_fx_n=max(0,b.inst.rx_fx_n-1);array_delete(global.rx.bodies,_i,1);}
+/// Soul flame on an enemy that burns with soul burn (once per enemy).
+function rx_soul_attach(_t) {
+    var B=global.rx.bodies;for(var i=0;i<array_length(B);i++)if(B[i].inst==_t && B[i].key=="rx_seelenflamme" && B[i].ending<0)return;
+    rx_body_add(_t,"rx_seelenflamme",["soulfire","soulfire","soulember"],-1,true);
+}
+/// One column of a reaction sheet layer in element _el (vfx index), one pixel size, own side; turned forms that point
+/// left are mirrored vertically so their upper edge stays up (as tech_loop_draw).
+function rx_sheet_draw(_key,_layer,_col,_x,_y,_el,_turn=0,_alpha=1) {
+    var spr=tech_sprite(_key,_layer);if(spr<0)return;
+    var on=style_ramp_any(_el,0);
+    draw_sprite_ext(spr,clamp(_col,0,sprite_get_number(spr)-1),round(_x),round(_y),1,(_turn>90 && _turn<270) ? -1 : 1,_turn,c_white,_alpha);
+    style_ramp_end(on);
+}
+/// A lasting form: phase in (sheet _an), the loop at 10 images a second, phase out (sheet _aus) from _end on (-1: not yet).
+function rx_hold_draw(_key,_layer,_x,_y,_el,_age,_end,_alpha=1) {
+    if(_end>=0 && _age>=_end)rx_sheet_draw(_key+"_aus",_layer,floor((_age-_end)/RX_HOLD_IO*4),_x,_y,_el,0,_alpha);
+    else if(_age<RX_HOLD_IO)rx_sheet_draw(_key+"_an",_layer,floor(_age/RX_HOLD_IO*4),_x,_y,_el,0,_alpha);
+    else rx_sheet_draw(_key,_layer,floor((_age-RX_HOLD_IO)*10) mod 8,_x,_y,_el,0,_alpha);
+}
+function rx_body_layer(_b,_layer,_li) {
+    if(_b.hold){rx_hold_draw(_b.key,_layer,_b.x,_b.y,_b.els[_li],_b.age,_b.ending);return;}
+    var spr=tech_sprite(_b.key,_layer);if(spr>=0)rx_sheet_draw(_b.key,_layer,floor(_b.age/_b.dur*sprite_get_number(spr)),_b.x,_b.y,_b.els[_li]);
+}
+/// Far layer of the forms on one enemy, behind its body (ObjectMonster Draw, only while rx_fx_n > 0).
+function rx_body_draw(_inst,_layer) {var B=global.rx.bodies;for(var i=0;i<array_length(B);i++)if(B[i].back && B[i].inst==_inst)rx_body_layer(B[i],_layer,0);}
+/// Element per layer [f, k, n] of the lasting ground forms: far and core carry the material, near the sparks.
+function rx_form_els(_name) {static E={dampf:["steam","steam","steam"],magma:["crust","crust","crust"],schneesturm:[2,2,2]};return E[$ _name];}
+/// Reaction forms of one layer (ObjectController Draw End): "f" before the world light, "k" and "n" after it. Forms on
+/// bodies draw their far layer behind the body instead while it is there. Ground forms (steam, magma, snow band) are
+/// flat ellipses whose anchor is their front edge: drawn 0.3 radius below the middle of the field. Matter takes the
+/// world light (drawn in the "f" pass): steam with all three layers, magma and snow band with their far layer; glowing
+/// cracks and snow glints stay self-luminous. Dark matter takes the ramps of style_material (storm, void, soul fire, crust). The storm cloud is a
+/// dark mass, not a light: its far and core layer take the world light, only its near sparks glow; it hangs 120 above
+/// the ground over a soft shadow. Soul flames fly in an arc of their own height with a small shadow; the sparks of the
+/// sun fire fly to the hero.
+function rx_fx_draw(_layer) {
+    if(!variable_global_exists("rx") || !variable_struct_exists(global.rx,"bodies"))return;
+    var R=global.rx,li=_layer=="f" ? 0 : (_layer=="k" ? 1 : 2);
+    for(var i=0;i<array_length(R.bodies);i++){var b=R.bodies[i];if(li==0 && b.back && instance_exists(b.inst))continue;rx_body_layer(b,_layer,li);}
+    var F=global.spell_fields;
+    for(var i=0;i<array_length(F);i++){var f=F[i];if(!variable_struct_exists(f,"rxf"))continue;
+        switch(f.rxf) {
+            case "eissplitter":{var c=floor(f.age*10) mod 6;rx_sheet_draw("rx_eissplitter",_layer,c<4 ? c : 6-c,f.x,f.y,2,f.angle);break;}
+            case "gewitterwolke":{var gy=f.y+10,e=f.duration-RX_HOLD_IO;
+                if(li==0){var q=clamp(min(f.age,f.duration-f.age)/RX_HOLD_IO,0,1);draw_set_alpha(.2*q);draw_set_color(c_black);draw_ellipse(f.x-50,gy-12,f.x+50,gy+12,false);draw_set_alpha(1);draw_set_color(c_white);
+                    rx_hold_draw("rx_gewitterwolke","f",f.x,gy-120,"storm",f.age,e);rx_hold_draw("rx_gewitterwolke","k",f.x,gy-120,"storm",f.age,e);}
+                else if(li==2)rx_hold_draw("rx_gewitterwolke","n",f.x,gy-120,3,f.age,e);
+                break;}
+            default:{var r=f.rxf=="schneesturm" ? 60 : 70,lit=f.rxf=="dampf" ? "fkn" : "f",E=rx_form_els(f.rxf),fy=f.y+round(r*.3),e=f.duration-RX_HOLD_IO,al=f.rxf=="dampf" ? .75 : 1; // steam lets the bodies show through
+                if(li==0){for(var l=0;l<3;l++){var L=string_char_at("fkn",l+1);if(string_pos(L,lit)>0)rx_hold_draw("rx_"+f.rxf,L,f.x,fy,E[l],f.age,e,al);}}
+                else if(string_pos(_layer,lit)==0)rx_hold_draw("rx_"+f.rxf,_layer,f.x,fy,E[li],f.age,e,al);}
+        }
+    }
+    for(var i=0;i<array_length(R.jumps);i++){var j=R.jumps[i],p=clamp(j.age/j.dur,0,1),h=18+point_distance(j.x,j.y,j.tx,j.ty)*.25,gx=lerp(j.x,j.tx,p),gy=lerp(j.y,j.ty,p),py=gy-20-sin(p*pi)*h;
+        var a=point_direction(0,0,j.tx-j.x,(j.ty-j.y)-h*pi*cos(p*pi)),ly=(a>90 && a<270) ? 12 : -12; // turn around the middle of the flame, not its base line
+        if(li==0){draw_set_alpha(.22);draw_set_color(c_black);draw_ellipse(gx-6,gy-2,gx+6,gy+2,false);draw_set_alpha(1);draw_set_color(c_white);}
+        rx_sheet_draw("rx_seelenflamme_sprung",_layer,floor(p*8),gx-ly*dsin(a),py-ly*dcos(a),li==2 ? "soulember" : "soulfire",a);}
+    if(li==2 && array_length(R.sparks)>0 && instance_exists(ObjectPlayer)){var pl=ObjectPlayer,c=style_ramp(7);
+        for(var i=0;i<array_length(R.sparks);i++){var s=R.sparks[i];
+            for(var q=0;q<3;q++){var p=clamp((s.age-q*.05)/s.dur,0,1);if(p<=0 || p>=1)continue;
+                var hx=round(lerp(s.x,pl.x,p)+(q-1)*10*sin(p*pi)),hy=round(lerp(s.y,pl.y-18,p)-sin(p*pi)*(26+q*6));
+                draw_set_alpha(.6);draw_set_color(c[1]);draw_rectangle(hx-1,hy-1,hx+2,hy+2,false);draw_set_alpha(1);draw_set_color(c[0]);draw_rectangle(hx,hy,hx+1,hy+1,false);}}
+        draw_set_alpha(1);draw_set_color(c_white);}
+}
+/// Names of the reactions over the enemies (two colours: the elements that met). Drawn in the readability layer with
+/// the damage numbers (ObjectController Draw End; until 05.12.2026 under the effects, the Codex forms covered them).
 function rx_draw() {
     var L=global.rx.labels;if(array_length(L)==0)return;
     draw_set_font(world_font());draw_set_halign(fa_center);draw_set_valign(fa_bottom);
@@ -224,16 +395,16 @@ function rx_field_step(_f,_dt) {
         case "cx_steam":if(_f.age>=_f.next){_f.next=_f.age+.4;var v=spell_targets(_f.x,_f.y,_f.radius);for(var i=0;i<array_length(v);i++){apply_attack_damage(v[i],_f.damage,pl,-4);v[i].slow_time=max(v[i].slow_time,30);v[i].slow_factor=min(v[i].slow_factor,boss_is_actor(v[i]) ? .9 : .6);}}return true;
         case "cx_shard":{var ox=_f.x,oy=_f.y;_f.x+=lengthdir_x(340*_dt,_f.angle);_f.y+=lengthdir_y(340*_dt,_f.angle);var v=spell_targets(_f.x,_f.y,14);for(var i=0;i<array_length(v);i++)if(!array_contains(_f.hit_ids,v[i].id)){array_push(_f.hit_ids,v[i].id);apply_attack_damage(v[i],_f.damage,pl,-4);}return true;}
         case "cx_twist":{_f.x+=lengthdir_x(80*_dt,_f.angle);_f.y+=lengthdir_y(80*_dt,_f.angle);if(_f.age>=_f.next){_f.next=_f.age+.25;var v=spell_targets(_f.x,_f.y,_f.radius);for(var i=0;i<array_length(v);i++){apply_attack_damage(v[i],_f.damage,pl,-4);if(_f.el==1){v[i].slow_time=max(v[i].slow_time,30);v[i].slow_factor=min(v[i].slow_factor,.5);}else v[i].burn_time=max(v[i].burn_time,60);}}return true;}
-        case "cx_cloud":{_f.x=lerp(_f.x,pl.x,.1);_f.y=lerp(_f.y,pl.y-10,.1);if(_f.age>=_f.next){_f.next=_f.age+.35;var t=combat_nearest(pl,_f.radius);if(instance_exists(t)){apply_attack_damage(t,_f.damage,pl,-4);chain_segment_add(_f.x,_f.y-150,t.x,t.y-12,2,true);}}return true;}
+        case "cx_cloud":{_f.x=lerp(_f.x,pl.x,.1);_f.y=lerp(_f.y,pl.y-10,.1);if(_f.age>=_f.next){_f.next=_f.age+.35;var t=combat_nearest(pl,_f.radius);if(instance_exists(t))rx_strike(t,_f.damage);}return true;} // the bolt of Codex at the target, damage on its frame
     }
     return false;
 }
+/// Steam, shards and the storm cloud are drawn by their forms of Codex (rx_fx_draw, since 05.12.2026; the circles and the
+/// triangle before were stand-ins). The twist stays the vortex of Feuersturm; the Schneesturm lays its snow band round it.
 function rx_field_draw(_f,_k) {
     switch(_f.kind) {
-        case "cx_steam":for(var i=0;i<9;i++){var a=i*40+_f.age*20,r=_f.radius*(.3+.5*((i*3) mod 7)/7),px=_f.x+lengthdir_x(r,a),py=_f.y+lengthdir_y(r*.5,a)-((_f.age*20+i*9) mod 30);draw_set_alpha(.35*_k);draw_set_color(make_color_rgb(225,230,235));draw_circle(px,py,10+(i mod 3)*4,false);}return true;
-        case "cx_shard":draw_set_alpha(_k);draw_set_color(make_color_rgb(220,245,255));draw_triangle(_f.x+lengthdir_x(8,_f.angle),_f.y+lengthdir_y(8,_f.angle),_f.x+lengthdir_x(3,_f.angle+120),_f.y+lengthdir_y(3,_f.angle+120),_f.x+lengthdir_x(3,_f.angle-120),_f.y+lengthdir_y(3,_f.angle-120),false);return true;
+        case "cx_steam":case "cx_shard":case "cx_cloud":return true;
         case "cx_twist":hzd_tornado(_f.x,_f.y,_f.radius,100,_f.age,0,_k,_f.x*.3,_f.el==1 ? hzd_palette("wind") : vfx_palette(1),hzd_quality(),_f.el==0);return true;
-        case "cx_cloud":for(var i=0;i<6;i++){var a=i*60+_f.age*40,cx=_f.x+lengthdir_x(40,a),cy=_f.y-150+lengthdir_y(10,a);draw_set_alpha(.7*_k);draw_set_color(make_color_rgb(50,58,88));draw_circle(cx,cy,22,false);}draw_set_alpha(.2*_k);draw_set_color(c_black);draw_ellipse(_f.x-50,_f.y-12,_f.x+50,_f.y+12,false);return true;
     }
     return false;
 }
@@ -280,6 +451,6 @@ function rx_fused_hit(_t,_sid,_dmg) {
     var A=global.active_spells;
     for(var i=0;i<array_length(A);i++)if(variable_struct_exists(A[i],"fused") && (A[i].id==_sid || A[i].fused==_sid)) {
         if(variable_instance_exists(_t,"rx_fuse_t") && _t.rx_fuse_t>global.round_seconds)return;
-        _t.rx_fuse_t=global.round_seconds+1.5;rx_fire(rx_spell_element(A[i].id),rx_spell_element(A[i].fused),_t,_dmg*.5);return;
+        _t.rx_fuse_t=global.round_seconds+1.5;rx_ignite(rx_spell_element(A[i].id),rx_spell_element(A[i].fused),_t,_dmg*.5);return;
     }
 }

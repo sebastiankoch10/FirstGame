@@ -2,19 +2,21 @@
 // before the light so they take it; self-luminous effects after it.
 fxp_draw(FXP_LIT);atmos_draw(FXP_LIT);
 tech_fx_draw("f"); // far layer of the technique sheets: takes the world light (scripts/technique_fx)
+rx_fx_draw("f"); // far layer of the reaction forms (scripts/reactions)
 atmosphere_draw();
 atmos_haze_draw();atmos_draw(FXP_EMIT);
 weather_draw();
 spell_v2_draw();pv3_draw();equipment_world_draw();particle_occlusion_draw();element_clouds_draw();
 class_effects_draw();chain_visual_draw();
 tech_fx_draw("k");tech_fx_draw("n"); // core and near layer of the technique sheets, self-luminous
+rx_fx_draw("k");rx_fx_draw("n"); // core and near layer of the reaction forms
 style_side_set(1);fx_attacks_draw();style_side_set(0); // the dragon's beam decoration takes the enemy colours (style_colors)
 fxp_decals_glow();fxp_draw(FXP_EMIT);
 fx_post_world();
 
 // Readability layer: never blurred, tinted or distorted (Leitbild G5, G15). Damage numbers, hints and markers, then
 // every enemy warning and danger, the next impact on top.
-feedback_draw();pickup_hint_draw();miniboss_marker_draw();
+feedback_draw();rx_draw();pickup_hint_draw();miniboss_marker_draw(); // names of the reactions with the damage numbers (scripts/reactions)
 style_side_set(1); // from here every enemy warning and attack takes the enemy colours (style_colors), back to own below
 bv2_hazards_draw(1); // boss warnings (queued)
 dwp_mist_draw();boss_hazards_draw();boss_direction_draw();dwp_world_hint_draw();

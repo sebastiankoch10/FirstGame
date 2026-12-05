@@ -54,6 +54,7 @@ SCENES = {
     # itself, pictures in <work>/dragon
     'techplate': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=900),
     'techbook': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=900),
+    'techrx': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=900),  # reactions of Codex (05.12.2026)
     'techboss': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=1200),
     # K46: the nine abilities of the main boss of --minute (10 Sumpfbehemoth, 20 Zwillingshexen), four moments each
     'techfoe': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=1200),
@@ -280,7 +281,7 @@ def main():
         info.update(scene=a.scene, seconds=round(time.time() - started), status='PASS', exceptions=result.get('exceptions'))
         print(json.dumps(info, indent=2, ensure_ascii=False))
         return
-    if a.scene in ('dragonsheet', 'techplate', 'techbook', 'techboss', 'techfoe', 'techmini'):
+    if a.scene in ('dragonsheet', 'techplate', 'techbook', 'techrx', 'techboss', 'techfoe', 'techmini'):
         metrics = result.get('metrics') or {}
         info = dragon_sheet(frames, work, metrics.get('shots', []))
         info['fights'] = metrics.get('fights', [])

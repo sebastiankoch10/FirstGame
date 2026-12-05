@@ -4,6 +4,11 @@ updated: 2026-12-05
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-05 · Claude · Reaktionsbögen von Codex eingebaut
+- Import `import_techniques.py` (99 `spr_tech_rx_*`); `scripts/reactions`: `rx_ignite` → Zündbogen am Körper → Form auf dem Zündbild (`rx_react`) → `rx_fire` auf dem Trefferbild; Felder mit Aufbau (`RX_HOLD_IO`), Formen am Körper (`rx_body_*`, Ferne in `ObjectMonster` Draw), Wolkenschläge (`rx_strike`), Seelenflammen-Sprung, Heilfunken.
+- `technique_fx`: Bögen mit vier Spalten, Element je Ebene; `style_colors`: Materialrampen `style_material`, `style_ramp_any`; Namen der Reaktionen in der Lesbarkeitsebene (`Draw_73`); Prisma-Strahlen in Licht (Fehler).
+- Tests: Feature prüft Zündung → Form → Schaden, Bögen, Felder, Körperformen; Aufnahme `record_scene.py techrx` (neu). Doku: [[Zauber & Passiva]], [[Techniken & Farben]], [[Licht, Wetter & Effekte]], [[Tests & QA]], [[DECISIONS]], [[Bugs & Ideen]].
+
 ### 2026-12-05 · Codex · 3D-Stilprobe und Elementreaktionen
 - Paket 1 „Versunkener Schrein“: neun Blender-Teile mit OBJ/MTL, UVs, Material-/Leuchttexturen, Markern, Biegegewichten und zwei Eevee-Bildern (`FirstGame_ArtPack/world3d/level2/README.md`); Bausatzausbau wartet auf die Look-Entscheidung des Nutzers.
 - Alle zwölf Reaktionsgruppen geliefert (`FirstGame_ArtPack/vfx/stil_2026-12/reaktionen/README.md`): 15 Ordner/81 Ebenen-PNGs, sieben Zündzeilen, Schleifen mit Aufbau/Vergehen, kein Haki. PASS: docs, Export-, Format-, Größen-, Loopheuristik- und unabhängige technische Sicht-/Werkzeugprüfung. Import/Laufzeit NOT RUN; kein Spielcode, keine Ressourcen, kein Push.
@@ -137,12 +142,3 @@ updated: 2026-12-05
 ### 2026-12-03 · Codex · Held/Fuchs und Klassen-Attacken als Grafikentwürfe
 - 32 Figurenbögen, 30 Auto-Hit-/Sonderposen und 44 3D-Effektkonzepttafeln in `FirstGame_ArtPack/characters/held_fuchs_2026-12/`, `characters/hits_2026-12/`, `vfx/attacken_2026-12/`; READMEs führen Rasterlücken und nicht vorhandene Freigaben auf.
 - Auswahl in `docs/Design/Klassen.md` und `docs/DECISIONS.md` festgehalten; keine Spielressourcen, kein Import, kein Push.
-
-### 2026-12-02 · Claude · Reaktionen, Fusion, Duo-Karten (K36); Abläufe von Behemoth und Zwillingen (K34, Teil 1)
-- Neu `scripts/reactions`: festes Element je Fähigkeit, 15 Reaktionen (die Waffe zündet), Fusion auf Rang 9 mit freiem Platz, Duo-Karten; Haken in `spell`, `spell_choices_v2`, `spell_ui_v2`, `ObjectController` Step, `spell_autocast`, `spell_v2` (`spell_level`), `abilities_v3`, `combo_charges`, `reset_round`.
-- `dragon_ultimate`, `boss_framework_v2`: geschriebene Kämpfe für Sumpfbehemoth und Zwillingshexen, Kessel in ihren Farben. Feature 1126, Regression 841.
-
-### 2026-12-02 · Claude · Kombo-Ladungen, Makellos und Hits 7–9 (K31)
-- Neu `scripts/combo_charges`: Ladung (drei Kombo-Abschlüsse entladen sich), Makellos (drei Hits 9 ohne Treffer), 32 Entladungen (vier Klassen, ohne Element, Feuer, Eis, Blitz), Anzeige an der Auto-Hit-Leiste, Leuchten der Figur.
-- Geändert: `talents` (Knoten Ladung und Kombo 7–9 statt Stufe III/IV, Hits bis 9), `master_combat` (Hits 7–9, Kombo-Abschluss auch im Nahkampf), `class_weapons` (Hits 7–9 der Fernkampfklassen), `hud`, `gameplay`, `spell`, `spell_variants`, `abilities_v3`, `spell_v2`.
-- Feature-Suite 1117.

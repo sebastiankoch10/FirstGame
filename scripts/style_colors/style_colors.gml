@@ -84,6 +84,24 @@ function style_ramp_set(_sh,_r,_tech) {
     return true;
 }
 function style_ramp_end(_on) {if(_on)shader_reset();}
+/// Ramps of matter [core, light, body, shadow] for forms that Codex draws as dark masses (reactions, 05.12.2026): the
+/// element ramps are made for energy and turn a storm cloud, the void, black soul fire or the crust over magma into a
+/// bright flat colour. Here the dark grey levels stay dark and only the bright ones (cracks, tears, fissures) glow.
+/// No side accent (matter, not light). _el of rx_sheet_draw and tech_fx_add takes these names.
+function style_material(_name) {
+    static M={
+        storm:[make_color_rgb(216,236,255),make_color_rgb(126,146,184),make_color_rgb(58,66,92),make_color_rgb(26,30,46)],     // dark blue-grey cloud, pale electric fissures
+        steam:[make_color_rgb(228,234,240),make_color_rgb(192,202,214),make_color_rgb(138,150,166),make_color_rgb(82,94,112)],   // cool grey, takes the world light (drawn at 0.75)
+        crust:[make_color_rgb(255,232,150),make_color_rgb(255,150,48),make_color_rgb(92,60,42),make_color_rgb(40,26,20)],      // dark rock, glowing cracks
+        void:[make_color_rgb(250,236,255),make_color_rgb(176,112,255),make_color_rgb(54,26,92),make_color_rgb(18,10,30)],      // near black violet, white tears
+        voidspark:[make_color_rgb(255,255,255),make_color_rgb(142,195,255),make_color_rgb(54,26,92),make_color_rgb(18,10,30)], // the void with lightning edges
+        soulfire:[make_color_rgb(250,236,255),make_color_rgb(196,140,255),make_color_rgb(64,24,96),make_color_rgb(20,8,28)],   // black flame with pale tears
+        soulember:[make_color_rgb(255,226,196),make_color_rgb(255,120,60),make_color_rgb(64,24,96),make_color_rgb(20,8,28)]    // black flame with fire glints
+    };
+    return M[$ _name];
+}
+/// Ramp of an element (vfx index) or of a matter (name of style_material) for the technique sheets.
+function style_ramp_any(_el,_side=0) {return is_string(_el) ? style_ramp_set(sh_fx_ramp,style_material(_el),true) : style_ramp_begin(_el,_side,true);}
 /// Three tones [dark, middle, light] in the order of the old vfx_palette, cached per side. Callers must not
 /// write into the returned array (shared).
 function style_pal3(_el,_side=0) {

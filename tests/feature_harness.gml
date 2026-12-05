@@ -1317,16 +1317,22 @@ function ft_controller_tick() {
                 var keep_we=pl.weapon_element,keep_seq=pl.weapon_seq;global.rx_hit=undefined;
                 pl.weapon_element=0;pl.weapon_seq=2;apply_attack_damage(e0,5,pl,0);
                 var kept=array_length(global.rx.labels)==0 && e0.rx_until>global.round_seconds;
-                pl.weapon_seq=3;var h1=e1.hp;apply_attack_damage(e0,5,pl,0);pl.weapon_element=keep_we;pl.weapon_seq=keep_seq;
+                pl.weapon_seq=3;var h1=e1.hp,nb=array_length(global.spell_bursts);apply_attack_damage(e0,5,pl,0);pl.weapon_element=keep_we;pl.weapon_seq=keep_seq;
+                // Codex 05.12.2026: the ignition on the body first (state lightning), the form of the reaction on its third
+                // column, the damage on the damage frame of the form; the burst that stood in for the ignition is gone
+                var zb=false;for(var i=0;i<array_length(global.rx.bodies);i++)if(global.rx.bodies[i].inst==e0 && global.rx.bodies[i].key=="rx_zuend_blitz" && global.rx.bodies[i].back)zb=true;
+                var waits=zb && e0.rx_fx_n>0 && array_length(global.rx.labels)==0 && e1.hp==h1 && array_length(global.rx.pending)==1 && array_length(global.spell_bursts)==nb;
+                rx_step(.2);var tf=false;for(var i=0;i<array_length(global.tech_fx);i++)if(global.tech_fx[i].key=="rx_ueberladung" && is_array(global.tech_fx[i].el) && global.tech_fx[i].from==0)tf=true;
+                var formed=tf && e1.hp==h1 && array_length(global.rx.labels)==0;rx_step(.2);
                 var lab=array_length(global.rx.labels)>0 && global.rx.labels[0].name=="Ueberladung!";
-                ft_check(marked && kept && lab && e1.hp<h1 && e0.rx_until==0,"a spell leaves its element; hit 2 keeps it, the fire finisher (hit 3) sets Ueberladung off and uses it up");
+                ft_check(marked && kept && waits && formed && lab && e1.hp<h1 && e0.rx_until==0,"a spell leaves its element; hit 2 keeps it, the fire finisher (hit 3) ignites it on the body, Ueberladung starts on the ignition frame and hits on its damage frame ("+string(waits)+string(formed)+string(lab)+")");
                 ft_check(e0.rx_pop>global.round_seconds && e0.rx_pop_el==2 && rx_status_el(e0)<0,"the moment the state is used up: the body flashes in its colour, the state look ends");
                 // without a weapon element nothing happens, also on a finisher
                 rx_reset();apply_attack_damage(e0,5,pl,103);pl.weapon_element=-1;pl.weapon_seq=6;apply_attack_damage(e0,5,pl,0);pl.weapon_element=keep_we;pl.weapon_seq=keep_seq;
                 ft_check(array_length(global.rx.labels)==0 && rx_status_el(e0)==2,"spells do not set each other off; a finisher without element leaves the state on (user 05.12.2026)");
                 // a shot or a late hit area keeps the number of its auto hit (stamp), whatever the sequence does meanwhile
                 rx_reset();apply_attack_damage(e0,5,pl,103);pl.weapon_seq=4;global.rx_hit={ah_k:6,ah_el:0};apply_attack_damage(e0,5,pl,0);global.rx_hit=undefined;
-                var stamped=array_length(global.rx.labels)>0;var st={};pl.weapon_seq=3;rx_hit_stamp(st);pl.weapon_seq=keep_seq;
+                var stamped=array_length(global.rx.pending)>0;var st={};pl.weapon_seq=3;rx_hit_stamp(st);pl.weapon_seq=keep_seq; // the reaction waits for its ignition frame (05.12.2026)
                 ft_check(stamped && st.ah_k==3 && rx_is_finisher(6) && rx_is_finisher(9) && !rx_is_finisher(4),"a late hit of auto hit 6 sets the state off although the sequence stands on 4; stamps carry the hit number");
                 // the whole body shows the state; a frozen enemy is ice
                 var e2=population_spawn_enemy_base(pl.x-90,pl.y);e2.max_hp=50000;e2.hp=e2.max_hp;e2.damage=0;
@@ -1349,6 +1355,13 @@ function ft_controller_tick() {
                 var pairs=[[0,1],[0,2],[1,2],[0,3],[1,3],[2,3],[0,4],[1,4],[2,4],[0,5],[1,5],[2,5],[0,6],[1,6],[2,6]],ok=0;
                 rx_reset();for(var i=0;i<array_length(pairs);i++){var hb=e0.hp+e1.hp;rx_fire(pairs[i][0],pairs[i][1],e0,30);if(array_length(global.rx.labels)>=min(12,i+1))ok++;}
                 ft_check(ok==15 && variable_struct_names_count(global.rx.seen)==15,"all 15 reactions go off ("+string(ok)+")");
+                // forms of Codex (05.12.2026): every sheet imported, the lasting fields carry their form and start with their phase in
+                var need=["rx_zuend_feuer","rx_zuend_eis","rx_zuend_blitz","rx_zuend_wind","rx_zuend_erde","rx_zuend_licht","rx_zuend_dunkel","rx_dampf","rx_dampf_an","rx_dampf_aus","rx_magma","rx_schneesturm","rx_gewitterwolke","rx_gewitterwolke_schlag","rx_sonnenfeuer","rx_seelenflamme","rx_seelenflamme_sprung","rx_ueberladung","rx_zerspringen","rx_eissplitter","rx_prisma","rx_richtspruch","rx_leerenriss"],miss="";
+                for(var i=0;i<array_length(need);i++)if(tech_sprite(need[i],"k")<0)miss+=need[i]+" ";
+                var rf={};for(var i=0;i<array_length(global.spell_fields);i++){var f=global.spell_fields[i];if(variable_struct_exists(f,"rxf") && f.sid==-4)rf[$ f.rxf]=f.next>=RX_HOLD_IO-.001 || f.rxf=="eissplitter";}
+                var allf=true,fk=["dampf","magma","schneesturm","gewitterwolke","eissplitter"];for(var i=0;i<array_length(fk);i++)if(!variable_struct_exists(rf,fk[i]) || !rf[$ fk[i]])allf=false;
+                var sun=false,soul=false;for(var i=0;i<array_length(global.rx.bodies);i++){var b=global.rx.bodies[i];if(b.key=="rx_sonnenfeuer")sun=true;if(b.key=="rx_seelenflamme" && b.dur<0)soul=true;}
+                ft_check(miss=="" && allf && sun && soul && array_length(global.rx.sparks)>0,"reaction forms: all sheets there ("+miss+"), fields with their form wait for their phase in, sun fire and soul flame on the body, heal sparks fly");
                 // fusion: two actives of different elements on rank 9
                 ft_clear();global.spell_fields=[];rx_reset();
                 global.active_spells=[{id:101,name:GetSpellData(101).name,type:"active",level:9,cooldown:0,cooldown_timer:0},{id:103,name:GetSpellData(103).name,type:"active",level:9,cooldown:0,cooldown_timer:0}];
