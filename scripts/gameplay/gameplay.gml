@@ -289,7 +289,16 @@ function enemy_draw(_scale,_boss) {
     }
     if(ENEMY_MOTION_ENABLED)enemy_motion_offset();else{motion_dx=0;motion_dy=0;} // species movement identity (level_worlds), allocation-free
     var art=skeleton_baked ? monster_scale : 1,st=burn_time>0 || slow_time>0 || shock_time>0; // monster_art_div inline; tint only with a status
-    draw_sprite_ext(sprite_index,image_index,x+motion_dx,y+motion_dy,_scale/art*image_xscale,_scale/art*image_yscale,0,hurt_flash_timer>0 ? make_color_rgb(255,200,170) : (st ? element_tint(id) : c_white),1);
+    // Whole-body state (user 05.12.2026: "komplett blau ... dass ich sehe, der Mob ist eingefroren"): a spell state colours
+    // the whole body in its element, frozen enemies are ice and hold their frame; the finishing hit that uses the state
+    // up flashes it white and swells the body for 0.22 s (scripts/reactions rx_trigger_fx). Fields: ObjectMonster Create.
+    var now=global.round_seconds,frz=elem_frozen_until>now || (hit_stun>0 && (slow_time>0 || (rx_el==1 && rx_until>now)));
+    var sd=frz ? 1 : (rx_until>now ? rx_el : -1),pop=rx_pop>now ? (rx_pop-now)/.22 : 0,img=image_index;
+    if(pop>0 && sd<0)sd=rx_pop_el;
+    if(frz){if(frz_img<0)frz_img=image_index;img=frz_img;}else frz_img=-1;
+    var sh=sd>=0 && rx_status_shader_begin(sd,pop>0 ? pop : rx_status_pulse(sd,particle_phase)),k=1+.12*pop;
+    draw_sprite_ext(sprite_index,img,x+motion_dx,y+motion_dy,_scale/art*image_xscale*k,_scale/art*image_yscale*k,0,hurt_flash_timer>0 ? make_color_rgb(255,200,170) : ((st && sd<0) ? element_tint(id) : c_white),1);
+    if(sh)shader_reset();
     var w=_boss ? 76 : 38, h=_boss ? 8 : 5;
     var yy=y-40*_scale;
     if(!_boss && hp<max_hp && (hurt_flash_timer>0 || damage_number_timer>0)) {

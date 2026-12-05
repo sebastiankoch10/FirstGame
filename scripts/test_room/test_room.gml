@@ -87,14 +87,20 @@ function troom_dps() {
 function troom_dummy_draw(_e) {
     var x0=round(_e.x),y0=round(_e.y),w=round(sin(current_time/40)*2*(_e.dummy_hit/.25));
     master_shadow_draw(x0,y0,16,6,.4);
-    draw_set_color(make_color_rgb(92,62,36));draw_rectangle(x0-2,y0-44,x0+2,y0,false);                 // post
-    draw_set_color(make_color_rgb(120,82,46));draw_rectangle(x0-18+w,y0-40,x0+18+w,y0-36,false);         // arms
-    draw_set_color(make_color_rgb(196,164,92));draw_ellipse(x0-11+w,y0-46,x0+11+w,y0-18,false);           // straw body
-    draw_set_color(make_color_rgb(150,118,60));draw_ellipse(x0-11+w,y0-46,x0+11+w,y0-18,true);
-    draw_set_color(make_color_rgb(206,176,104));draw_circle(x0+w,y0-54,7,false);                             // head
-    draw_set_color(make_color_rgb(150,118,60));draw_circle(x0+w,y0-54,7,true);
-    draw_set_color(make_color_rgb(190,40,36));draw_circle(x0+w,y0-32,6,true);draw_circle(x0+w,y0-32,3,false); // target
-    draw_set_color(make_color_rgb(120,90,50));draw_line(x0-5+w,y0-26,x0-9+w,y0-20);draw_line(x0+5+w,y0-26,x0+9+w,y0-20);
+    // post, arms, straw, straw edge, head, target, legs; a spell state or the freeze colours the whole puppet like every
+    // enemy (user 05.12.2026), the finishing hit that uses it up flashes it (rx_status_color, the CPU form of the ramp)
+    var C=[make_color_rgb(92,62,36),make_color_rgb(120,82,46),make_color_rgb(196,164,92),make_color_rgb(150,118,60),make_color_rgb(206,176,104),make_color_rgb(190,40,36),make_color_rgb(120,90,50)];
+    var now=global.round_seconds,sd=rx_status_el(_e),pop=_e.rx_pop>now ? (_e.rx_pop-now)/.22 : 0;if(pop>0 && sd<0)sd=_e.rx_pop_el;
+    var lift=sd>=0 ? (pop>0 ? pop : rx_status_pulse(sd)) : -1;
+    if(lift>=0)for(var i=0;i<array_length(C);i++){C[i]=rx_status_color(C[i],sd);if(lift>0)C[i]=merge_color(C[i],c_white,lift*.35);}
+    draw_set_color(C[0]);draw_rectangle(x0-2,y0-44,x0+2,y0,false);                                         // post
+    draw_set_color(C[1]);draw_rectangle(x0-18+w,y0-40,x0+18+w,y0-36,false);                                // arms
+    draw_set_color(C[2]);draw_ellipse(x0-11+w,y0-46,x0+11+w,y0-18,false);                                  // straw body
+    draw_set_color(C[3]);draw_ellipse(x0-11+w,y0-46,x0+11+w,y0-18,true);
+    draw_set_color(C[4]);draw_circle(x0+w,y0-54,7,false);                                                     // head
+    draw_set_color(C[3]);draw_circle(x0+w,y0-54,7,true);
+    draw_set_color(C[5]);draw_circle(x0+w,y0-32,6,true);draw_circle(x0+w,y0-32,3,false);                    // target
+    draw_set_color(C[6]);draw_line(x0-5+w,y0-26,x0-9+w,y0-20);draw_line(x0+5+w,y0-26,x0+9+w,y0-20);
     var M=troom().meter;draw_set_font(-1);draw_set_halign(fa_center);draw_set_valign(fa_bottom);
     draw_set_color(c_black);draw_text_transformed(x0+1,y0-63,"DPS "+string(round(troom_dps())),.5,.5,0);
     draw_set_color(make_color_rgb(255,226,150));draw_text_transformed(x0,y0-64,"DPS "+string(round(troom_dps())),.5,.5,0);
@@ -198,7 +204,9 @@ function troom_buttons() {
     var kinds=troom_enemy_kinds();
     for(var i=0;i<array_length(kinds);i++)add(out,"en:"+kinds[i][0],x2+(i mod 2)*(hw+gap),y2+(i div 2)*(bh+gap),hw,bh,kinds[i][1]);
     y2+=ceil(array_length(kinds)/2)*(bh+gap);
-    add(out,"count",x2,y2,hw,bh,"Anzahl: "+string(T.count));add(out,"clear",x2+hw+gap,y2,hw,bh,"Monster entfernen");y2+=bh+gap*3+18;
+    // count in steps of ten (user 05.12.2026): 1, 10, 20 ... 100; minus and plus at both ends of the field
+    add(out,"cnt-",x2,y2,26,bh,"-");add(out,"count",x2+28,y2,hw-56,bh,"Anzahl: "+string(T.count));add(out,"cnt+",x2+hw-26,y2,26,bh,"+");
+    add(out,"clear",x2+hw+gap,y2,hw,bh,"Monster entfernen");y2+=bh+gap*3+18;
     var bosses=[["mini_sentinel","Waldwaechter"],["mini_warden","Runenwaechter"],["mini_thornkeeper","Dornenhueter"],["behemoth","Sumpfbehemoth"],["twins","Zwillingshexen"],["storm_warden","Drache (Ultimate)"]];
     for(var i=0;i<6;i++)add(out,"boss:"+bosses[i][0],x2+(i mod 2)*(hw+gap),y2+(i div 2)*(bh+gap),hw,bh,bosses[i][1]);
     y2+=3*(bh+gap);add(out,"noboss",x2,y2,sw,bh,"Boss entfernen");
@@ -210,6 +218,8 @@ function troom_menu_step() {
     if(!click)return;
     for(var i=0;i<array_length(B);i++){var b=B[i];if(!point_in_rectangle(mx,my,b.x,b.y,b.x+b.w,b.y+b.h))continue;fg_sfx("ui_click");troom_action(b.id);return;}
 }
+/// Next spawn count in steps of ten (user 05.12.2026): 1 -> 10 -> 20 ... 100; the middle field goes on from 100 to 1.
+function troom_count_step(_n,_dir) {if(_dir<0)return _n<=10 ? 1 : _n-10;return _n<10 ? 10 : (_n>=100 ? (_dir>1 ? 100 : 1) : _n+10);}
 function troom_action(_id) {
     var T=troom();
     switch(_id) {
@@ -225,7 +235,9 @@ function troom_action(_id) {
         case "hd2d":if(!hd2d_set(!hd2d_on()))troom_note("HD-2D-Probe: Shader fehlen");return;
         case "gear1":troom_gear(1);return;case "gear2":troom_gear(2);return;case "gear3":troom_gear(3);return;case "gear0":troom_gear(-1);return;
         case "min-5":troom_minute(T.minute-5);return;case "min-1":troom_minute(T.minute-1);return;case "min+1":troom_minute(T.minute+1);return;case "min+5":troom_minute(T.minute+5);return;
-        case "count":T.count=T.count==1 ? 5 : (T.count==5 ? 20 : 1);return;
+        case "count":T.count=troom_count_step(T.count,1);return;
+        case "cnt+":T.count=troom_count_step(T.count,2);return;
+        case "cnt-":T.count=troom_count_step(T.count,-1);return;
         case "clear":troom_clear_enemies();return;
         case "noboss":troom_clear_boss();return;
         case "close":troom_panel(false);return;

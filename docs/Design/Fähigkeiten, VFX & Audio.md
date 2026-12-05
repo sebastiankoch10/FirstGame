@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, vfx, audio, faehigkeiten, progression]
-updated: 2026-12-04
+updated: 2026-12-05
 status: verbindlich (Fachgebiet Fähigkeiten-Inszenierung, Effekte, visuelle Progression, Ton)
 ---
 # Fähigkeiten, VFX & Audio
@@ -77,7 +77,7 @@ Rang 2 unter [[Leitbild]]. Darstellungsregeln (Pixelraster, Animation): [[Visuel
    | Arkan | Blau bis Violett | Runen, Kreise | rotierend |
    | Physisch | Weiß bis Stahl | Verwischungsbogen, Staub | Schwung |
 
-   Statuseffekte bleiben in der Monster-Silhouette, ohne deckenden Farbüberzug (Auftrag 22.11.).
+   Statuseffekte bleiben in der Monster-Silhouette. ~~Ohne deckenden Farbüberzug (Auftrag 22.11.)~~ **Seit 05.12. (Nutzer: „komplett blau … dass ich sehe, der Mob ist eingefroren, das muss viel deutlicher sein“):** Ein Zauberzustand färbt den ganzen Körper in seinem Element (Verlauf über die Helligkeit, Umriss bleibt dunkel), eingefrorene Gegner sind ganz hellblau und halten ihr Bild an. Blitz (in „Sternlicht“ ebenfalls blau-weiß) zuckt an und aus und unterscheidet sich so von Eis, Feuer glüht und atmet, Eis steht still. Der Abschlusstreffer, der den Zustand verbraucht, lässt den Körper kurz weiß aufblitzen und anschwellen, ein kleiner Funkenstoß im Element des Zustands springt ab ([[Progression & Builds]], Reaktionen).
 
 ### Bausteine des Grafik-Overhauls (seit 26.11. abends)
 Aufbau eines Angriffs in fünf Phasen (Sammeln, Zünden, Tragen, Einschlagen, Nachglühen) nach [[Visuelles Leitbild & Animation]] 7.2. Gemeinsame Bausteine statt Einzelanfertigungen (Säule 8):

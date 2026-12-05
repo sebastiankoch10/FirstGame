@@ -31,4 +31,5 @@ speed=0;
 
 particle_phase=irandom(7); separation_angle=irandom(359);
 hit_stun=0;stun_lockout=0;knock_vx=0;knock_vy=0;
+rx_el=-1;rx_until=0;elem_frozen_until=0;rx_pop=0;rx_pop_el=-1;frz_img=-1; // spell state, freeze and the moment a finisher uses it up (scripts/reactions, enemy_draw)
 if(self.master_skeleton)master_skeleton_init();

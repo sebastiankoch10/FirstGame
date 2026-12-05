@@ -1,18 +1,29 @@
 {
+  "passed": true,
   "checks": 100.0,
   "failures": [],
   "metrics": {
-    "still": {
-      "scenery_max": 1046.0,
-      "arrive": 1340.0,
-      "hits": 30.0,
-      "dmg": 107.99999999999986,
-      "mist": 30.0
+    "crowd": {
+      "new_max": 33.0,
+      "old_alive": 299.8490566037736,
+      "old_line": 242.18867924528303,
+      "new_alive": 30.173553719008265,
+      "new_line": 24.05785123966942,
+      "waves": 1.0,
+      "cap": 33.0,
+      "nearest_spawn": 301.11322021484375
+    },
+    "open": {
+      "scenery": 1087.0,
+      "after_begin": 943.0,
+      "path": 1041.628173828125,
+      "removed": 206.0,
+      "placed": 106.0
     },
     "load": {
       "placed": 242.0,
       "live": 184.0,
-      "step_us_max": 2195.0,
+      "step_us_max": 2254.0,
       "scenery_max": 1046.0,
       "enemies": 300.0,
       "removed": 264.0
@@ -32,35 +43,23 @@
       "removed": 339.0,
       "placed": 285.0
     },
-    "open": {
-      "scenery": 1087.0,
-      "after_begin": 943.0,
-      "path": 1041.628173828125,
-      "removed": 206.0,
-      "placed": 106.0
-    },
     "forward": {
       "scenery_max": 1043.0,
       "arrive": 448.0,
       "removed": 213.0,
       "placed": 166.0
     },
-    "crowd": {
-      "new_max": 33.0,
-      "old_alive": 299.8490566037736,
-      "old_line": 242.18867924528303,
-      "new_alive": 30.173553719008265,
-      "new_line": 24.05785123966942,
-      "waves": 1.0,
-      "cap": 33.0,
-      "nearest_spawn": 301.11322021484375
+    "still": {
+      "scenery_max": 1046.0,
+      "arrive": 1340.0,
+      "hits": 30.0,
+      "dmg": 107.99999999999986,
+      "mist": 30.0
     }
   },
-  "passed": true,
-  "exit_code": 3221225477,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261204-231347",
+  "exit_code": 0,
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261205-104802",
   "exceptions": [],
   "captures": [],
-  "test_type": "native Windows VM, injected input; not manual play",
-  "exit_note": "Absturzcode 0xC0000005 beim Beenden nach vollstaendigem Ergebnis ohne Fehlschlag (bekannter sporadischer Fehler, als PASS gewertet)"
+  "test_type": "native Windows VM, injected input; not manual play"
 }

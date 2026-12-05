@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, kampf, gegner, bosse, lesbarkeit]
-updated: 2026-12-04
+updated: 2026-12-05
 status: verbindlich (Fachgebiet Kampf, Begegnungen, Lesbarkeit)
 ---
 # Kampf & Begegnungen
@@ -198,7 +198,7 @@ Diese Einteilung ist eine Richtlinie, keine starre Regel. Entscheidend sind Abwe
 - **Angriffe:**
   - Kontaktschaden ist die Grundlage.
   - Gegner mit eigenem Angriff kündigen ihn über den Körper an (kurzes Ausholen).
-- **Lesbarkeit:** Statuseffekte bleiben in der Silhouette des Monsters. Die Grundfarbe bleibt erkennbar (Auftrag 22.11.).
+- **Lesbarkeit:** Statuseffekte bleiben in der Silhouette des Monsters. ~~Die Grundfarbe bleibt erkennbar (Auftrag 22.11.)~~ Seit 05.12. (Nutzer) färbt ein Zauberzustand den ganzen Körper in seinem Element, Eingefrorene sind ganz hellblau; Form und Umriss bleiben lesbar ([[Fähigkeiten, VFX & Audio]] 3).
 - **Druck der Horde (Nutzerauftrag 01.12.2026 nach dem ersten eigenen Spielen):** Es kommen ständig neue Gegner nach, unabhängig davon, wie viele leben (vorher wurde nur ein fester Bestand aufgefüllt). Etwa alle anderthalb Minuten ein Ereignis: Ring mit einer Lücke, Wand von einer Seite oder ein Pulk Späher. Viele Gegner, wenig Schaden je Gegner; das Fußvolk startet mit 30 % Leben und ist bei Minute 5 voll (Schaden unverändert). Im Bosskampf und am Tempel kein Zustrom, diese Kämpfe bleiben wie abgestimmt. Obergrenze 180. Erste Werte (`horde_config`); Bots haben bei Minute 5 74–86 lebende Gegner (vorher 60).
 - **Viel mehr Gegner (Nutzerauftrag 02.12.2026 nach dem zweiten Spieltest: „Man braucht viel mehr Monster … vielleicht braucht man mehr Elite-Gegner, die da interessanter werden, und einfach man mehr zu tun hat“; Ausführung frei: „kannst du alles umsetzen, wie du willst“):**
   - Etwa doppelt so viele Gegner gleichzeitig; Ziel etwa 300 bei Minute 30 (bisher Obergrenze 180). Vorher wird die Leistung dafür gebaut: stabile 60 Bilder je Sekunde ([[Technische Architektur]]).

@@ -60,20 +60,110 @@ function rx_owned() {
     return {spell:spell,weapon:weapon,pairs:pairs};
 }
 function rx_key(_a,_b) {return string(min(_a,_b))+"_"+string(max(_a,_b));}
+/// Name of the state an element leaves on an enemy (Progression & Builds, "Zustaende").
+function rx_state_name(_el) {static N=["Brand","Frost","Schock","Aufwind","Erschuetterung","Markierung","Fluch"];return N[clamp(_el,0,6)];}
+/// What the hero brings to the reaction of _a and _b (window of a connection line, user 05.12.2026). spells[k]: titles
+/// of his abilities that leave element E[k] (fused partners included); hits[k]: his finishing hits (3, 6, 9) that carry
+/// it; how: one line on how he sets it off now ("" when he cannot); fused: [ability, partner] of his fusion of the pair;
+/// cand: two of his actives that could fuse into it; example: two abilities of the pool that would make the fusion.
+function rx_pair_sources(_a,_b) {
+    var E=[_a,_b],out={spells:[[],[]],sids:[[],[]],hits:[[],[]],how:"",fused:[-1,-1],cand:[-1,-1],example:""},lists=[global.active_spells,global.passive_spells];
+    for(var g=0;g<2;g++)for(var i=0;i<array_length(lists[g]);i++){var e=lists[g][i];if(!is_struct(e))continue;
+        var ids=[e.id],fp=g==0 ? spell_fused_partner(e.id) : -1;if(fp>0)array_push(ids,fp);
+        for(var q=0;q<array_length(ids);q++){var el=rx_spell_element(ids[q]);for(var k=0;k<2;k++)if(el==E[k]){array_push(out.spells[k],spell_title(ids[q]));array_push(out.sids[k],ids[q]);}}
+        if(fp>0){var e1=rx_spell_element(e.id),e2=rx_spell_element(fp);if((e1==_a && e2==_b) || (e1==_b && e2==_a))out.fused=[e.id,fp];}}
+    if(!spell_legacy()){var n=weapon_hits_unlocked();for(var k=3;k<=9;k+=3)if(n>=k){var we=rx_hit_element(k);for(var j=0;j<2;j++)if(we==E[j])array_push(out.hits[j],k);}}
+    for(var j=0;j<2 && out.how=="";j++)if(array_length(out.sids[j])>0 && array_length(out.hits[1-j])>0)
+        out.how="Aktiv: "+out.spells[j][0]+" hinterlaesst "+rx_state_name(E[j])+", dein Hit "+string(out.hits[1-j][0])+" mit "+element_name(E[1-j])+" zuendet.";
+    if(out.fused[0]<0){var A=global.active_spells,ca=-1,cb=-1;
+        for(var i=0;i<array_length(A);i++){var e=A[i];if(!is_struct(e) || variable_struct_exists(e,"fused"))continue;var el=rx_spell_element(e.id);if(el==_a && ca<0)ca=e.id;else if(el==_b && cb<0)cb=e.id;}
+        if(ca>0 && cb>0)out.cand=[ca,cb];}
+    var cat=spell_catalog(),xa="",xb="";
+    for(var i=0;i<array_length(cat);i++){var d=cat[i];if(!d.implemented || d.type!=1 || !spell_in_pool(d))continue;var el=rx_spell_element(d.id);if(el==_a && xa=="")xa=spell_title(d.id);else if(el==_b && xb=="")xb=spell_title(d.id);}
+    if(xa!="" && xb!="")out.example=xa+" + "+xb;
+    return out;
+}
 /// A spell hit leaves the state of its element (apply_attack_damage, spells only).
 function rx_mark(_t,_sid) {
     if(spell_legacy() || _sid<=0)return;
     var el=rx_spell_element(_sid);if(el<0)return;
     _t.rx_el=el;_t.rx_until=global.round_seconds+4;
 }
-/// An auto hit lands (apply_attack_damage, _sid 0): with the element of its node on a state of another element, the
-/// reaction of the pair goes off and the state is used up.
-function rx_weapon_hit(_t,_dmg) {
+/// Element the auto hit number _k carries: the active version of the large node that owns it (-1 plain).
+function rx_hit_element(_k) {var node=_k>0 ? talent_big_for_hit(_k) : "";return (node=="" || !talent_big_reached(node)) ? -1 : talent_big_active(node);}
+/// Marks a shot or a delayed hit area of the weapon with the number and element of the auto hit that made it, so it
+/// still knows them when it lands after the sequence went on (projectiles, star, nova and arrow rain land late).
+function rx_hit_stamp(_s) {
+    if(spell_legacy() || !instance_exists(ObjectPlayer))return;
+    var k=variable_instance_exists(ObjectPlayer,"weapon_seq") ? ObjectPlayer.weapon_seq : 0;
+    if(is_struct(_s)){_s.ah_k=k;_s.ah_el=rx_hit_element(k);}else if(instance_exists(_s)){_s.ah_k=k;_s.ah_el=rx_hit_element(k);}
+}
+/// Number and element of the auto hit landing now: the stamp of the shot, of the hit area being dealt (global.rx_hit,
+/// class_effects_step) or else the hit the sequence stands on (melee hits land while it still points at them).
+function rx_hit_info(_src) {
+    if(!is_struct(_src) && _src!=noone && instance_exists(_src) && variable_instance_exists(_src,"ah_k"))return [_src.ah_k,_src.ah_el];
+    if(variable_global_exists("rx_hit") && is_struct(global.rx_hit) && variable_struct_exists(global.rx_hit,"ah_k"))return [global.rx_hit.ah_k,global.rx_hit.ah_el];
+    var pl=ObjectPlayer;return [variable_instance_exists(pl,"weapon_seq") ? pl.weapon_seq : 0,variable_instance_exists(pl,"weapon_element") ? pl.weapon_element : -1];
+}
+/// The finishing hit of a large node (user 05.12.2026: "der Dreier oder der Sechser, der Endabschluss"): 3, 6 and 9.
+function rx_is_finisher(_k) {return _k>0 && _k mod 3==0;}
+/// An auto hit lands (apply_attack_damage, _sid 0). Since 05.12.2026 (user) only the finishing hit of a large node
+/// (3, 6, 9) sets a state off: with its element on a state of another element the reaction of the pair goes off and
+/// the state is used up. Other hits and hits without an element leave the state on (it runs out after 4 s).
+function rx_weapon_hit(_t,_dmg,_src=noone) {
     if(spell_legacy() || !instance_exists(ObjectPlayer) || !instance_exists(_t))return;
-    var we=variable_instance_exists(ObjectPlayer,"weapon_element") ? ObjectPlayer.weapon_element : -1;if(we<0)return;
-    if(!variable_instance_exists(_t,"rx_el") || _t.rx_until<global.round_seconds || _t.rx_el==we)return;
+    if(!variable_instance_exists(_t,"rx_el") || _t.rx_el<0 || _t.rx_until<global.round_seconds)return;
+    var h=rx_hit_info(_src),we=h[1];if(!rx_is_finisher(h[0]) || we<0 || _t.rx_el==we)return;
     var se=_t.rx_el;_t.rx_until=0;
+    rx_trigger_fx(_t,we,se);
     rx_fire(we,se,_t,_dmg);
+}
+/// The moment the finishing hit uses a state up (user 05.12.2026: "eine kleine Animation"): the body flashes white
+/// into the colour of its state and swells for 0.22 s (enemy_draw), a small burst of the state's element breaks off it
+/// (spell_fx_burst at its smallest band, with its own soft light), one sound at most every 0.08 s. The body aura of
+/// Codex was tried first: drawn for the hero (about 110 px), it covered her on a skeleton.
+function rx_trigger_fx(_t,_we,_se) {
+    _t.rx_pop=global.round_seconds+.22;_t.rx_pop_el=_se; // end time of the flash (stops with the game when paused)
+    spell_fx_burst(_t.x,_t.y-14,22,element_vfx(_se),.25,0);
+    if(!variable_global_exists("rx_sfx_t") || abs(global.round_seconds-global.rx_sfx_t)>.08){global.rx_sfx_t=global.round_seconds;fg_sfx("magic_hit");}
+}
+/// State of an enemy that its whole body shows (user 05.12.2026: "komplett blau ... dass ich sehe, der Mob ist
+/// eingefroren"): the element of the spell state, ice while it is frozen in place. -1 none. Monster fields are set
+/// in ObjectMonster Create (the draw runs for hundreds of enemies, no existence checks there).
+function rx_frozen(_e) {var now=global.round_seconds;return _e.elem_frozen_until>now || (_e.hit_stun>0 && (_e.slow_time>0 || (_e.rx_el==1 && _e.rx_until>now)));}
+function rx_status_el(_e) {return rx_frozen(_e) ? 1 : (_e.rx_until>global.round_seconds ? _e.rx_el : -1);}
+/// Brightening of the whole-body look over time: lightning twitches (on and off, steady with reduced light flashes),
+/// fire breathes, ice stands still (frozen), the others pulse softly. -1: draw the plain body this frame.
+function rx_status_pulse(_el,_phase=0) {
+    switch(_el){case 1:return 0;case 2:{var f=((current_time div 70)+_phase) mod 4;return light_flash_reduced() ? .2 : (f==0 ? -1 : (f==1 ? .7 : .25));}case 0:return .2+.2*sin(current_time/140+_phase);}
+    return .12+.12*sin(current_time/220+_phase);
+}
+/// Ramp of the whole-body look: fire, wind and light lifted one tone (glowing), ice, lightning, earth and darkness in
+/// their own ramp, so ice reads light blue and not white, and lightning (blue-white in "Sternlicht") differs from it by
+/// its twitching, not by its colour alone.
+function rx_status_ramp(_el) {
+    static cache=array_create(ELEMENT_COUNT,undefined);
+    var e=clamp(_el,0,ELEMENT_COUNT-1);
+    if(is_undefined(cache[e])){var r=style_ramp(element_vfx(e),0);cache[e]=(e==0 || e==3 || e==5) ? [c_white,r[0],r[1],r[2]] : [r[0],r[1],r[2],r[3]];}
+    return cache[e];
+}
+/// The same ramp on the CPU for shapes drawn without a texture (the training dummy of the test room): colour _c through
+/// the whole-body look of element _el.
+function rx_status_color(_c,_el) {
+    var r=rx_status_ramp(_el);
+    var l=(color_get_red(_c)*.299+color_get_green(_c)*.587+color_get_blue(_c)*.114)/255;
+    if(l<.22)return merge_color(merge_color(r[3],c_black,.7),r[3],l/.22);
+    if(l<.5)return merge_color(r[3],r[2],(l-.22)/.28);
+    if(l<.8)return merge_color(r[2],r[1],(l-.5)/.3);
+    return merge_color(r[1],r[0],(l-.8)/.2);
+}
+/// Whole-body look of a state: the sprite through the ramp of its element (rx_status_ramp); the dark foot keeps the
+/// outline. _pulse 0..1 brightens towards the core, -1 leaves the body plain this frame (the twitch of lightning).
+/// Returns true when the shader is on.
+function rx_status_shader_begin(_el,_pulse=0) {
+    if(_pulse<0 || !shader_is_compiled(sh_fx_ramp))return false;
+    var c=rx_status_ramp(_el),r=_pulse>0 ? [c[0],merge_color(c[1],c[0],_pulse*.5),merge_color(c[2],c[1],_pulse*.5),c[3]] : c;
+    return style_ramp_set(sh_fx_ramp,r,true);
 }
 /// The reaction of elements _a and _b at target _t; _base is the damage it scales from.
 function rx_fire(_a,_b,_t,_base) {
@@ -106,8 +196,12 @@ function rx_on_death(_e) {
     if(variable_instance_exists(_e,"soulburn") && _e.soulburn){var n=spell_targets(_e.x,_e.y-10,80);for(var i=0;i<min(3,array_length(n));i++)if(n[i]!=_e){n[i].soulburn=true;n[i].burn_time=max(n[i].burn_time,180);n[i].burn_dps=max(n[i].burn_dps,_e.burn_dps);}}
     if(variable_instance_exists(_e,"soulfrost") && _e.soulfrost && array_length(global.spell_fields)<90)spell_field_add(-4,"cx_ally",_e.x,_e.y,60,max(4,round(ObjectPlayer.weapon.damage)),5,1,{style:"knight",every:.6,el:1});
 }
+/// Name of a reaction over the enemy. One finisher through a group sets the same reaction off on several enemies side
+/// by side: a name that already stands within 90 px and is younger than 0.4 s stands for them all (05.12.2026, the
+/// names ran into each other).
 function rx_label(_x,_y,_name,_a,_b) {
-    var L=global.rx.labels;if(array_length(L)>=12)array_delete(L,0,1);
+    var L=global.rx.labels;for(var i=0;i<array_length(L);i++)if(L[i].name==_name+"!" && L[i].age<.4 && point_distance(L[i].x,L[i].y,_x,_y)<90)return;
+    if(array_length(L)>=12)array_delete(L,0,1);
     array_push(L,{x:_x,y:_y,name:_name+"!",age:0,c1:element_color(_a,2),c2:element_color(_b,2)});
 }
 function rx_step(_dt) {var L=global.rx.labels;for(var i=array_length(L)-1;i>=0;i--){L[i].age+=_dt;if(L[i].age>1.2)array_delete(L,i,1);}}
@@ -115,9 +209,12 @@ function rx_step(_dt) {var L=global.rx.labels;for(var i=array_length(L)-1;i>=0;i
 function rx_draw() {
     var L=global.rx.labels;if(array_length(L)==0)return;
     draw_set_font(world_font());draw_set_halign(fa_center);draw_set_valign(fa_bottom);
-    for(var i=0;i<array_length(L);i++){var l=L[i],a=clamp(1.4-l.age,0,1),yy=round(l.y-l.age*22);
-        draw_set_alpha(a*.8);draw_set_color(c_black);draw_text(round(l.x)+1,yy+1,l.name);
-        draw_set_alpha(a);draw_set_color(merge_color(l.c1,l.c2,.5+.5*sin(l.age*12)));draw_text(round(l.x),yy,l.name);}
+    // The world font has digits and capitals only (combat_feedback world_font): until 05.12.2026 only the first letter of
+    // a name showed ("D" of "Dampf!"). Capitals without "!"; the name pops in at twice its size for 0.12 s (whole
+    // factors keep the pixel grid; user 05.12.2026: the moment of the reaction must be seen), then rises and fades.
+    for(var i=0;i<array_length(L);i++){var l=L[i],a=clamp(1.4-l.age,0,1),yy=round(l.y-l.age*22),sc=l.age<.12 ? 2 : 1,t=string_upper(string_replace_all(l.name,"!",""));
+        draw_set_alpha(a*.8);draw_set_color(c_black);draw_text_transformed(round(l.x)+sc,yy+sc,t,sc,sc,0);
+        draw_set_alpha(a);draw_set_color(merge_color(l.c1,l.c2,.5+.5*sin(l.age*12)));draw_text_transformed(round(l.x),yy,t,sc,sc,0);}
     draw_set_font(-1);draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_alpha(1);draw_set_color(c_white);
 }
 /// Fields of the reactions (kinds "cx_steam", "cx_shard", "cx_twist", "cx_cloud"; through combo_field_step / _draw).

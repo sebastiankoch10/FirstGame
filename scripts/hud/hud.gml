@@ -74,6 +74,15 @@ function hud_corner() {
     return {map:map,mx:mx,my:my,size:size,right:right,bx0:bx1-bw,bx1:bx1,bw:bw,xp_y:h-82,hp_y:h-58,el_y:h-22,
         btn:{x:w-6-26,y:(map ? my : h-6)-32,w:26,h:26}};
 }
+/// Test level-up (user 05.12.2026: "ein Ding fuer ein Level-Up ... 3 verschiedene Sachen vorgeschlagen"): a button
+/// above the test helpers fills the experience bar and runs the real level-up (progression_try_level), with its three
+/// cards, fusions and gifts. Every game mode, like the test helpers; never in the pause, the level-up or game over.
+function hud_levelup_rect() {var b=hud_corner().btn;return {x:b.x,y:b.y-32,w:b.w,h:b.h};}
+function hud_test_levelup() {
+    if(global.game_paused || global.game_over || !instance_exists(ObjectPlayer))return false;
+    global.xp=max(global.xp,global.xp_needed);global.next_levelup_time=min(global.next_levelup_time,global.round_seconds);
+    return progression_try_level();
+}
 /// Test helpers in every game mode (user order 29.11.2026): a button above the minimap opens a small menu with two
 /// switches, "Kein Schaden" and "Ein-Treffer-Kill". Both can be changed at any time during the run; no debug build and
 /// no key combination is needed. The same switches stand in the options tab of the pause menu (dev_cheats).
@@ -88,6 +97,7 @@ function hud_cheat_step() {
     if(!mouse_check_button_pressed(mb_left))return;
     var m=hud_cheat_menu(),mx=ui_mx(),my=ui_my();
     if(point_in_rectangle(mx,my,m.btn.x,m.btn.y,m.btn.x+m.btn.w,m.btn.y+m.btn.h)){global.hud_cheat_open=!global.hud_cheat_open;fg_sfx("ui_click");return;}
+    if(!m.open){var lr=hud_levelup_rect();if(point_in_rectangle(mx,my,lr.x,lr.y,lr.x+lr.w,lr.y+lr.h)){fg_sfx("ui_click");hud_test_levelup();return;}}
     if(!m.open)return;
     for(var i=0;i<array_length(m.rows);i++)if(point_in_rectangle(mx,my,m.px,m.rows[i].y,m.px+m.pw,m.rows[i].y+22)){var c=dev_cheats();c[$ m.rows[i].key]=!c[$ m.rows[i].key];fg_sfx("ui_click");return;}
     if(!point_in_rectangle(mx,my,m.px,m.py,m.px+m.pw,m.py+m.ph))global.hud_cheat_open=false; // a click elsewhere closes the menu
@@ -95,6 +105,13 @@ function hud_cheat_step() {
 function hud_cheat_draw() {
     var m=hud_cheat_menu(),c=dev_cheats(),b=m.btn,on=c.god || c.oneshot,line=make_color_rgb(164,200,190),warm=make_color_rgb(255,170,120);
     var mx=ui_mx(),my=ui_my(),hot=point_in_rectangle(mx,my,b.x,b.y,b.x+b.w,b.y+b.h);
+    if(!m.open){ // the test level-up above it: an arrow up; its name shows on hover
+        var lr=hud_levelup_rect(),lh=point_in_rectangle(mx,my,lr.x,lr.y,lr.x+lr.w,lr.y+lr.h),ax=lr.x+lr.w*.5,ay=lr.y+lr.h*.5;
+        draw_set_alpha(lh ? .75 : .45);draw_set_color(make_color_rgb(10,16,20));draw_rectangle(lr.x,lr.y,lr.x+lr.w,lr.y+lr.h,false);
+        draw_set_alpha(1);draw_set_color(lh ? c_white : line);draw_rectangle(lr.x,lr.y,lr.x+lr.w,lr.y+lr.h,true);
+        draw_triangle(ax,ay-8,ax-7,ay,ax+7,ay,false);draw_rectangle(ax-3,ay,ax+3,ay+7,false);
+        if(lh){draw_set_halign(fa_right);draw_set_valign(fa_middle);draw_text_transformed(lr.x-6,ay,"Stufenaufstieg (Test)",.8,.8,0);draw_set_halign(fa_left);draw_set_valign(fa_top);}
+    }
     draw_set_alpha(on ? .75 : .45);draw_set_color(make_color_rgb(10,16,20));draw_rectangle(b.x,b.y,b.x+b.w,b.y+b.h,false);
     draw_set_alpha(1);draw_set_color(on ? warm : (hot ? c_white : line));draw_rectangle(b.x,b.y,b.x+b.w,b.y+b.h,true);
     // sign: a small shield

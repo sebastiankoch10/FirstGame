@@ -50,6 +50,8 @@ function sc_setup() {
     var pl=ObjectPlayer;global.sc_cx=pl.x;global.sc_cy=pl.y;
     // elemental weapon core for the recording (--element 0 fire, 1 ice, 2 lightning): owned and active, nothing is saved
     // passives for the recording (--passives N: level of Splitterschild, Hirschgeist and Lichtfee; 0 = none)
+    // an active ability that casts on its own (--learn, 05.12.2026): its states and the reactions of the finishers on film
+    if(SC_LEARN>0){global.active_spells=[];repeat(SC_SPELL_LEVEL)learn_spell(SC_LEARN);apply_passives(pl);}
     if(SC_PASSIVES>0){global.passive_spells=[];var pids=[302,305,306];for(var q=0;q<3;q++)repeat(SC_PASSIVES)learn_spell(pids[q]);apply_passives(pl);}
     // auto hits for the recording (--hits 3|6|9): ranks of the large nodes as the feature suite sets them
     if(SC_HITS>=3){var hp=talent_class_key()=="Mage" ? "m" : (talent_class_key()=="Ranger" ? "r" : (talent_class_key()=="Samurai" ? "k" : "s"));
@@ -133,7 +135,7 @@ function sc_controller_tick() {
     var t=f-21-SC_START;
     global.sc_shot=(t>=0 && t<SC_FRAMES*SC_EVERY && t mod SC_EVERY==0) ? t div SC_EVERY : -1;
     if(t>=SC_FRAMES*SC_EVERY+2) {
-        show_debug_message("SCENE_RESULT "+json_stringify({passed:global.sc_saved>0,checks:1,failures:[],metrics:{frames:global.sc_saved,scene:SC_SCENE}}));
+        show_debug_message("SCENE_RESULT "+json_stringify({passed:global.sc_saved>0,checks:1,failures:[],metrics:{frames:global.sc_saved,scene:SC_SCENE,reactions:run_stats_get(-4).casts,seen:variable_struct_get_names(global.rx.seen)}}));
         game_end();
     }
 }

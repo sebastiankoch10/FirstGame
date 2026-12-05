@@ -1318,12 +1318,38 @@ function ft_controller_tick() {
                 var e1=population_spawn_enemy_base(pl.x+110,pl.y);e1.max_hp=50000;e1.hp=e1.max_hp;e1.damage=0;
                 global.active_spells=[{id:103,name:GetSpellData(103).name,type:"active",level:1,cooldown:0,cooldown_timer:0}];
                 apply_attack_damage(e0,5,pl,103);var marked=variable_instance_exists(e0,"rx_el") && e0.rx_el==2;
-                var keep_we=pl.weapon_element;pl.weapon_element=0;var h1=e1.hp;apply_attack_damage(e0,5,pl,0);pl.weapon_element=keep_we;
+                // since 05.12.2026 (user) only the finishing hit of a large node (3, 6, 9) uses the state up
+                var keep_we=pl.weapon_element,keep_seq=pl.weapon_seq;global.rx_hit=undefined;
+                pl.weapon_element=0;pl.weapon_seq=2;apply_attack_damage(e0,5,pl,0);
+                var kept=array_length(global.rx.labels)==0 && e0.rx_until>global.round_seconds;
+                pl.weapon_seq=3;var h1=e1.hp;apply_attack_damage(e0,5,pl,0);pl.weapon_element=keep_we;pl.weapon_seq=keep_seq;
                 var lab=array_length(global.rx.labels)>0 && global.rx.labels[0].name=="Ueberladung!";
-                ft_check(marked && lab && e1.hp<h1 && e0.rx_until==0,"a spell leaves its element, a fire auto hit sets Ueberladung off and uses the state up");
-                // without a weapon element nothing happens
-                rx_reset();apply_attack_damage(e0,5,pl,103);pl.weapon_element=-1;apply_attack_damage(e0,5,pl,0);pl.weapon_element=keep_we;
-                ft_check(array_length(global.rx.labels)==0,"spells do not set each other off; only the weapon does");
+                ft_check(marked && kept && lab && e1.hp<h1 && e0.rx_until==0,"a spell leaves its element; hit 2 keeps it, the fire finisher (hit 3) sets Ueberladung off and uses it up");
+                ft_check(e0.rx_pop>global.round_seconds && e0.rx_pop_el==2 && rx_status_el(e0)<0,"the moment the state is used up: the body flashes in its colour, the state look ends");
+                // without a weapon element nothing happens, also on a finisher
+                rx_reset();apply_attack_damage(e0,5,pl,103);pl.weapon_element=-1;pl.weapon_seq=6;apply_attack_damage(e0,5,pl,0);pl.weapon_element=keep_we;pl.weapon_seq=keep_seq;
+                ft_check(array_length(global.rx.labels)==0 && rx_status_el(e0)==2,"spells do not set each other off; a finisher without element leaves the state on (user 05.12.2026)");
+                // a shot or a late hit area keeps the number of its auto hit (stamp), whatever the sequence does meanwhile
+                rx_reset();apply_attack_damage(e0,5,pl,103);pl.weapon_seq=4;global.rx_hit={ah_k:6,ah_el:0};apply_attack_damage(e0,5,pl,0);global.rx_hit=undefined;
+                var stamped=array_length(global.rx.labels)>0;var st={};pl.weapon_seq=3;rx_hit_stamp(st);pl.weapon_seq=keep_seq;
+                ft_check(stamped && st.ah_k==3 && rx_is_finisher(6) && rx_is_finisher(9) && !rx_is_finisher(4),"a late hit of auto hit 6 sets the state off although the sequence stands on 4; stamps carry the hit number");
+                // the whole body shows the state; a frozen enemy is ice
+                var e2=population_spawn_enemy_base(pl.x-90,pl.y);e2.max_hp=50000;e2.hp=e2.max_hp;e2.damage=0;
+                var none=rx_status_el(e2);apply_attack_damage(e2,1,pl,101);var fire=rx_status_el(e2);e2.elem_frozen_until=global.round_seconds+1;var ice=rx_status_el(e2);e2.elem_frozen_until=0;
+                ft_check(none==-1 && fire==0 && ice==1 && rx_status_color(make_color_rgb(200,200,200),1)!=make_color_rgb(200,200,200),"the whole body shows the state (fire), a frozen enemy is ice (user 05.12.2026)");
+                // window of a connection line: the pair under the mouse, the hero's sources
+                global.active_spells=[{id:103,name:GetSpellData(103).name,type:"active",level:4,cooldown:0,cooldown_timer:0},{id:101,name:GetSpellData(101).name,type:"active",level:2,cooldown:0,cooldown_timer:0}];
+                var G={cx:400,cy:300,R:100},pa=mv3_element_pos(G,0),pb=mv3_element_pos(G,2),hit=mv3_element_line_at(G,rx_owned(),(pa[0]+pb[0])*.5,(pa[1]+pb[1])*.5),far=mv3_element_line_at(G,rx_owned(),pa[0]+2,pa[1]);
+                var S=rx_pair_sources(0,2);
+                ft_check(is_array(hit) && hit[0]==0 && hit[1]==2 && is_undefined(far) && array_length(S.spells[0])==1 && array_length(S.spells[1])==1 && S.cand[0]==101 && S.cand[1]==103 && S.example!="","a connection line answers the mouse (not over a circle); its window knows the hero's abilities and the fusion they could become");
+                global.active_spells=[{id:103,name:GetSpellData(103).name,type:"active",level:1,cooldown:0,cooldown_timer:0}];
+                // test room: spawn count in steps of ten (user 05.12.2026)
+                ft_check(troom_count_step(1,2)==10 && troom_count_step(10,2)==20 && troom_count_step(100,2)==100 && troom_count_step(100,1)==1 && troom_count_step(10,-1)==1 && troom_count_step(30,-1)==20,"spawn count: 1, 10, 20 ... 100, minus back down");
+                // test level-up above the test helpers: a real level-up with its cards (user 05.12.2026)
+                var lv0=global.current_level,xp0=global.xp,need0=global.xp_needed,next0=global.next_levelup_time;global.spell_options=[];
+                var up=hud_test_levelup(),opened=global.levelup_active && global.game_paused && array_length(global.spell_options)>=2,lr=hud_levelup_rect(),cb=hud_corner().btn;
+                global.game_paused=false;global.levelup_active=false;global.spell_options=[];global.current_level=lv0;global.xp=xp0;global.xp_needed=need0;global.next_levelup_time=next0;
+                ft_check(up && opened && lr.y+lr.h<cb.y && lr.x==cb.x,"the button above the test helpers gives a real level-up with cards");
                 // all 15 pairs
                 var pairs=[[0,1],[0,2],[1,2],[0,3],[1,3],[2,3],[0,4],[1,4],[2,4],[0,5],[1,5],[2,5],[0,6],[1,6],[2,6]],ok=0;
                 rx_reset();for(var i=0;i<array_length(pairs);i++){var hb=e0.hp+e1.hp;rx_fire(pairs[i][0],pairs[i][1],e0,30);if(array_length(global.rx.labels)>=min(12,i+1))ok++;}

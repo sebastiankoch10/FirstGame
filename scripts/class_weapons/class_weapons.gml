@@ -4,6 +4,7 @@ function class_fx_add(_kind,_x,_y,_damage,_radius,_duration,_sx=0,_sy=0,_angle=0
     if(!variable_global_exists("class_effects"))global.class_effects=[];
     if(array_length(global.class_effects)>=48)return undefined;
     var f={kind:_kind,x:_x,y:_y,sx:_sx,sy:_sy,damage:_damage,radius:_radius,duration:_duration,age:0,ticks:0,angle:_angle};
+    rx_hit_stamp(f); // number and element of the auto hit, for the finisher rule of the reactions (scripts/reactions)
     array_push(global.class_effects,f);
     return f;
 }
@@ -14,6 +15,7 @@ function class_weapon_projectile(_pl,_dir,_damage,_ranger) {
     var shot=instance_create_layer(_pl.x+lengthdir_x(23,_dir),_pl.y-20+lengthdir_y(23,_dir),"Instances",ObjectLightningball);
     shot.owner=_pl;shot.direction=_dir;shot.image_angle=_dir;shot.damage=_damage+_pl.split_bonus;shot.spell_id=0;
     shot.projectile_kind=_ranger ? "bolt" : "wand";shot.projectile_speed=(_ranger ? 16 : 10)*_pl.projectile_factor;shot.lifetime=ceil(_pl.weapon.range*(variable_instance_exists(_pl,"weapon_range_mult") ? _pl.weapon_range_mult : 1)/shot.projectile_speed);shot.damage_radius=_ranger ? 5 : 10;
+    rx_hit_stamp(shot); // the shot knows its auto hit when it lands (reactions: only finishers set states off)
     shot.class_weapon_v2=true;shot.class_tier=weapon_visual_tier();return shot;
 }
 function class_weapon_auto_step() {
@@ -154,6 +156,7 @@ function class_effects_step(_dt) {
     if(global.game_paused || !instance_exists(ObjectPlayer) || !variable_global_exists("class_effects"))return;
     for(var i=array_length(global.class_effects)-1;i>=0;i--) {
         var f=global.class_effects[i];f.age+=_dt;
+        global.rx_hit=f; // hits dealt now belong to the auto hit that made this area (rx_hit_info)
         fx_class_effect_particles(f,_dt); // graphics overhaul (visual only)
         if(f.kind=="mage_arc" && f.age>=.09 && f.ticks==0) {
             var zone=telegraph_make("sector",f.x,f.y,f.radius,1,f.angle,120),targets=spell_targets(f.x,f.y,f.radius);
@@ -173,6 +176,7 @@ function class_effects_step(_dt) {
         if(f.kind=="ranger_rain" && f.age>=.4+f.ticks*.16 && f.ticks<(variable_struct_exists(f,"waves") ? f.waves : 5)) {class_weapon_area(f.x,f.y,f.radius,f.damage*.55);f.ticks++;class_fx_burst(f.x,f.y,f.radius*.45,5,class_fx_board(f));}
         if(f.age>=f.duration)array_delete(global.class_effects,i,1);
     }
+    global.rx_hit=undefined;
 }
 // light .55 instead of 1: with the overbright world light (graphics overhaul) the full pulse washed the fight out (visual-qa 27.11.)
 /// Impact burst: pixel rings and a glow disc (vfx_class_burst) and a light up to twice the radius. _quiet (a hit with a

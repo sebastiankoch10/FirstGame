@@ -1,6 +1,6 @@
 ---
 tags: [system, ui]
-updated: 2026-12-04
+updated: 2026-12-05
 ---
 # UI, HUD & Menüs
 
@@ -38,6 +38,7 @@ Hauptmenü, Charakter- und Levelauswahl, Pause, Level-up-Wahl, HUD, Charakterbil
   - Elementvorrat unten rechts mit den Elementzeichen (`element_hud_draw`, `spr_elem_<id>`), bewegt.
   - Hinweis über einer Fähigkeit (`spell_detail_draw` in `scripts/spell_ui_v2`): bei einer Fusion Titel „A + B“, Fusionssymbol, Elemente, Reaktion und beide Beschreibungen; darunter „GEWAEHLT“ mit den Wahlrängen (`spell_variant_lines`), bei Fusionen beider Teile.
   - Zauber-Reiter (`scripts/menu_v3`): Elementzeichen an jeder Zeile (zwei bei einer Fusion); Beschreibung in halber Breite (`mv3_spell_geometry`: `dw`, `ex`, `ew`); rechts das Elementfenster (`mv3_element_window`, `mv3_element_geo`, `mv3_element_pos`): sieben Elemente im Kreis, eigene mit Schein, Gold für Auto-Hit-Elemente, Linien aller Reaktionen (kräftig: eigene aus `rx_owned`), Regeltext und Liste; Hinweis je Element beim Überfahren (`mv3_element_tip`, Texte `element_role_text`).
+  - Verbindungslinien im Elementfenster (seit 05.12., Nutzer): Die Linie unter der Maus wird dick (`mv3_element_line_at`, 6 px, eigene Reaktionen zuerst, nie über einem Elementkreis) und öffnet `mv3_pair_tip`: was die Reaktion macht und wie sie zündet, „Deine Kombination“ (Zauber und Abschlüsse je Element, aktiv oder was fehlt; `rx_pair_sources`) und darunter die Fusion des Paars mit Icon (eigene, mögliche mit Rängen, sonst welche zwei Zauber sie ergeben).
   - Beutel der Ausrüstung: kleiner grüner Pfeil unten rechts an besseren Gegenständen (`equipment_is_upgrade`, `mv3_upgrade_arrow`).
   - Optionen: Zeile „Anzeige“ mit Fenster, Vollbild, Vollbild im Fenstermodus (`render_set_display_mode`); lange Werte bekommen einen breiteren Knopf. Zeile „Darstellung“: Pixel / HD-2D-Probe (seit 04.12., nur Versuch, nicht gespeichert; [[Rendering & Pixelraster]]).
 - **HUD seit 29.11.:** die drei passiven Plätze in einer Reihe über den drei aktiven, 44 px, mittig über der Erfahrungsleiste (`hud_layout`: `passive_y`, `y0`); darüber die Anzeige der Auto-Hit-Folge (`hud_combo_draw`: ein Punkt je freiem Hit, Gold in der Schleife 4-5-6, rotes Blinken nach einem Abbruch).
@@ -49,6 +50,7 @@ Hauptmenü, Charakter- und Levelauswahl, Pause, Level-up-Wahl, HUD, Charakterbil
 - `hud_corner()` (`scripts/hud`): eine Geometrie für die Ecke unten rechts. Minimap 112 px quadratisch im Eck (`hud_minimap`, Eckklammern, Tempelmarke), links daneben Erfahrung und Leben als dünne Leisten (`hud_line`, `hud_health_draw`), darunter die Elementzähler als kleine Wolken (`element_hud_draw`, `element_cloud_icon`).
 - Der Erfahrungsbalken über die ganze Breite ist entfernt; Stufe und Erfahrung stehen an der Lebensleiste.
 - Bossleiste: dünne Linie zwischen zwei Klammern mit Raute, Name links, laufende Attacke rechts (`boss_hud_draw`).
+- Stufenaufstieg zum Testen (seit 05.12., Nutzer): Knopf mit Pfeil über dem Testhilfen-Knopf (`hud_levelup_rect`, `hud_test_levelup`) füllt die Erfahrung und löst den echten Stufenaufstieg aus (`progression_try_level`, drei Karten mit Fusion und Gabe); verborgen, solange das Testhilfen-Menü offen ist.
 - Testhilfen: Knopf über der Minimap (`hud_cheat_menu`, `hud_cheat_step`, `hud_cheat_draw`) öffnet ein kleines Menü mit „Kein Schaden“ und „Ein-Treffer-Kill“; in jedem Spielmodus, während des Laufs umschaltbar. Dieselben Schalter stehen im Reiter Optionen (`dev_cheats`).
 
 ## Eingabe und Gamepad (seit 30.11., eigener Zeiger seit 02.12.)

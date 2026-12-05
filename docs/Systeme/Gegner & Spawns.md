@@ -1,6 +1,6 @@
 ---
 tags: [system, gegner]
-updated: 2026-12-04
+updated: 2026-12-05
 ---
 # Gegner & Spawns
 
@@ -23,6 +23,7 @@ Normale Gegner, Bevölkerungssteuerung und Tod (Elementarpartikel, Ausrüstungs-
   - Leistung (26.11.): Die Trennung nutzt eine gemeinsame Nachbarliste (`global.enemy_neighbors`, je Abfrage geleert) statt einer neuen `ds_list` pro Gegner und Bild. Der größte Posten war die Szenerie-Kollision (`scenery_resolve`, zweimal je Gegner), jetzt mit Zellindex ([[Spieler & Bewegung]]). Messung mit 148 Gegnern: unbegrenzt 64–66 → 73–75 FPS, P95 der Bildzeit 19,5 → 17,0 ms. Verhalten unverändert.
 - Objekte: `ObjectSpawner`, `ObjectSkeletonRemains`.
 
+- **Zustand am ganzen Körper (seit 05.12., Nutzer):** `enemy_draw` färbt Gegner mit Zauberzustand über `rx_status_shader_begin` ganz in ihrem Element, Eingefrorene ganz hellblau mit angehaltenem Bild; der Zündmoment blitzt und schwillt 0,22 s ([[Zauber & Passiva]], Reaktionen). Die bisherige leichte Tönung (`element_tint`) und die kleinen Pixel bleiben für Brand, Kälte und Schock ohne Zauberzustand. Ein Shaderwechsel je Gegner mit Zustand.
 - **Bewegungsidentität** (seit 26.11., Schalter `#macro ENEMY_MOTION_ENABLED`): `enemy_motion_profile` und `enemy_motion_offset` (`scripts/level_worlds`), ganzpixelige Versätze je Art mit Ausholen und Vorstoß. Wird in `enemy_draw` und `elite_outline_draw` angewendet (`motion_dx`, `motion_dy`).
 
 - **Wald-Skelette (seit 26.11.):** Bewegungsprofile je Rolle (`forest_warrior` steif-ruckig, `forest_scout` schnell und vorgebeugt, `forest_guard` schwer), Ausholen und Vorstoß im Schlagfenster 0,20–0,36 s, Klappern mit Rückstoß bei Treffern, kurzes Knochenrasseln im Stand. Die Laufanimation läuft je Rolle mit 13, 10 bzw. 7,5 Bildern/s (`master_skeleton_step`). Verhalten und Werte unverändert.

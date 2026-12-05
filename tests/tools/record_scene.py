@@ -260,6 +260,7 @@ def main():
     ap.add_argument('--element', type=int, default=-1, help='elemental weapon core of the class: 0 fire, 1 ice, 2 lightning (-1 plain weapon)')
     ap.add_argument('--element2', type=int, default=-1, help='element of the second large node (hits 4-6), as --element')
     ap.add_argument('--passives', type=int, default=0, help='level 1-9 of the passives Splitterschild, Hirschgeist and Lichtfee (0 = none)')
+    ap.add_argument('--learn', default='', help='combat: an active ability the hero carries at --spell-level and casts on his own (reactions, 05.12.2026)')
     ap.add_argument('--hits', type=int, default=0, help='combat/walk: auto hits unlocked through the large talent nodes (3, 6 or 9; 0 = as in a new run)')
     for k in ('start', 'frames', 'every'):
         ap.add_argument('--' + k, type=int)
@@ -273,7 +274,7 @@ def main():
             cfg[k] = getattr(a, k)
     cls = CLASSES.get(a.cls.lower(), a.cls)
     macros = {'SC_SCENE': f'"{a.scene}"', 'SC_CLASS': f'"{cls}"', 'SC_LEVEL_INDEX': a.level, 'SC_SPELL': spell_id(a.spell),
-              'SC_SPELL_LEVEL': max(1, min(9, a.spell_level)), 'SC_BOSS': f'"{a.boss}"', 'SC_MINUTE': a.minute, 'SC_ABILITY': a.ability, 'SC_BOSS_HP': a.boss_hp, 'SC_ORBIT': a.orbit, 'SC_ELEMENT': a.element, 'SC_ELEMENT2': a.element2, 'SC_PASSIVES': max(0, min(9, a.passives)), 'SC_HITS': a.hits,
+              'SC_SPELL_LEVEL': max(1, min(9, a.spell_level)), 'SC_BOSS': f'"{a.boss}"', 'SC_MINUTE': a.minute, 'SC_ABILITY': a.ability, 'SC_BOSS_HP': a.boss_hp, 'SC_ORBIT': a.orbit, 'SC_ELEMENT': a.element, 'SC_ELEMENT2': a.element2, 'SC_LEARN': spell_id(a.learn) if a.learn else 0, 'SC_PASSIVES': max(0, min(9, a.passives)), 'SC_HITS': a.hits,
               'SC_START': cfg['start'], 'SC_FRAMES': cfg['frames'], 'SC_EVERY': max(1, cfg['every'])}
     base = Path(os.environ['LOCALAPPDATA']) / 'FirstGame-Tests' / 'scene'
     base.mkdir(parents=True, exist_ok=True)

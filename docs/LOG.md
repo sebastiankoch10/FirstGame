@@ -4,6 +4,12 @@ updated: 2026-12-05
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-05 · Claude · Reaktionen: Abschluss zündet, Zustand am ganzen Körper, Linienfenster, Testhilfen
+- Nur Hit 3, 6, 9 mit Element zünden (Stempel für Geschosse und späte Flächen), Zündmoment (Aufblitzen, Anschwellen, kleiner Funkenstoß), Reaktionsnamen in Großbuchstaben (vorher nur der erste Buchstabe sichtbar): `scripts/reactions`, `spell` (Quelle an `rx_weapon_hit`), `class_weapons`.
+- Ganzkörper-Zustand, Eis hellblau mit angehaltenem Bild, Blitz zuckt: `gameplay` (`enemy_draw`), `ObjectMonster` Create, Puppe in `test_room`.
+- Fenster der Verbindungslinien im Zauber-Reiter (`menu_v3`), Spawn-Anzahl in Zehnern (`test_room`), Knopf „Stufenaufstieg (Test)“ über den Testhilfen (`hud`).
+- Tests: Feature-Stufe 19 erweitert; Szene `combat --learn` und Reaktionszahl im Ergebnis (`record_scene.py`, `scene_harness.gml`). Doku: Progression & Builds, Fähigkeiten VFX & Audio, Kampf & Begegnungen, DECISIONS, Zauber & Passiva, Gegner & Spawns, UI HUD & Menüs, Boss-Testmodus, Bugs & Ideen.
+
 ### 2026-12-05 · Claude · Urteil zur HD-2D-Probe
 - Nutzer: Filter-Probe abgelehnt, gemeint war eine 3D-Welt; später ein Level in 3D. Eingetragen: [[DECISIONS]], [[Roadmap & Vertical Slice]] Zeile 14, [[Bugs & Ideen]], [[Rendering & Pixelraster]], HANDOFF. Code unverändert.
 
