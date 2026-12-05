@@ -1,0 +1,25 @@
+{
+  "name": "decal_pfuetze",
+  "masse_m": [
+    1.8,
+    1.8,
+    0.0
+  ],
+  "dreiecke": 72,
+  "texturen": [
+    "materialien/decal_pfuetze/decal_pfuetze_farbe.png"
+  ],
+  "materialien": [
+    "decal_pfuetze"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Flaches Alpha-Decal, im Einbau minimal über die Zielfläche setzen."
+}

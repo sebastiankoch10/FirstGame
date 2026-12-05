@@ -1,0 +1,51 @@
+{
+  "name": "kerzengruppe",
+  "masse_m": [
+    0.48,
+    0.48,
+    0.37
+  ],
+  "dreiecke": 1112,
+  "texturen": [
+    "materialien/bronze/bronze_farbe.png"
+  ],
+  "materialien": [
+    "bronze",
+    "wachs"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_kerze",
+      "position_m": [
+        0.18000000715255737,
+        0.0,
+        0.38499999046325684
+      ]
+    },
+    {
+      "art": "licht_kerze",
+      "position_m": [
+        -0.09000000357627869,
+        0.15588457882404327,
+        0.2750000059604645
+      ]
+    },
+    {
+      "art": "licht_kerze",
+      "position_m": [
+        -0.09000000357627869,
+        -0.15588457882404327,
+        0.38499999046325684
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

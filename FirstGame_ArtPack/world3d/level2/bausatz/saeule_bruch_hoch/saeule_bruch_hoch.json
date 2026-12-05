@@ -1,0 +1,25 @@
+{
+  "name": "saeule_bruch_hoch",
+  "masse_m": [
+    1.14,
+    1.14,
+    2.59
+  ],
+  "dreiecke": 484,
+  "texturen": [
+    "materialien/kalkstein/kalkstein_farbe.png"
+  ],
+  "materialien": [
+    "stein"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

@@ -1,0 +1,27 @@
+{
+  "name": "mauer_4",
+  "masse_m": [
+    4.0,
+    0.6,
+    2.9985
+  ],
+  "dreiecke": 2268,
+  "texturen": [
+    "materialien/kalkstein/kalkstein_farbe.png",
+    "materialien/mauerstein/mauerstein_farbe.png"
+  ],
+  "materialien": [
+    "mauerstein",
+    "stein"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

@@ -1,0 +1,59 @@
+{
+  "name": "kerzenleuchter",
+  "masse_m": [
+    0.48,
+    0.48,
+    1.05
+  ],
+  "dreiecke": 1420,
+  "texturen": [
+    "materialien/bronze/bronze_farbe.png"
+  ],
+  "materialien": [
+    "bronze",
+    "wachs"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_kerze",
+      "position_m": [
+        0.18000000715255737,
+        0.0,
+        1.065000057220459
+      ]
+    },
+    {
+      "art": "licht_kerze",
+      "position_m": [
+        1.102182101152202e-17,
+        0.18000000715255737,
+        0.9549999833106995
+      ]
+    },
+    {
+      "art": "licht_kerze",
+      "position_m": [
+        -0.18000000715255737,
+        2.204364202304404e-17,
+        1.065000057220459
+      ]
+    },
+    {
+      "art": "licht_kerze",
+      "position_m": [
+        -3.306546303456606e-17,
+        -0.18000000715255737,
+        0.9549999833106995
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

@@ -1,0 +1,25 @@
+{
+  "name": "saeule_sockel",
+  "masse_m": [
+    1.2,
+    1.2,
+    0.46
+  ],
+  "dreiecke": 296,
+  "texturen": [
+    "materialien/kalkstein/kalkstein_farbe.png"
+  ],
+  "materialien": [
+    "stein"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

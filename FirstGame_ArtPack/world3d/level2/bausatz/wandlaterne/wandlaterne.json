@@ -1,0 +1,34 @@
+{
+  "name": "wandlaterne",
+  "masse_m": [
+    0.3745,
+    0.3773,
+    0.7
+  ],
+  "dreiecke": 700,
+  "texturen": [
+    "materialien/bronze/bronze_farbe.png"
+  ],
+  "materialien": [
+    "bronze"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_laterne",
+      "position_m": [
+        0.0,
+        -0.0013645142316818237,
+        0.2199999988079071
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

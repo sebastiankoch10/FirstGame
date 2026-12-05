@@ -1,0 +1,37 @@
+{
+  "name": "koralle_mittel",
+  "masse_m": [
+    0.6942,
+    0.7112,
+    0.3044
+  ],
+  "dreiecke": 724,
+  "texturen": [
+    "materialien/koralle_blau/koralle_blau_farbe.png",
+    "materialien/koralle_blau/koralle_blau_leuchten.png",
+    "materialien/koralle_fuss/koralle_fuss_farbe.png"
+  ],
+  "materialien": [
+    "koralle_blau",
+    "koralle_fuss"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_koralle",
+      "position_m": [
+        -0.01706722378730774,
+        0.00045262277126312256,
+        0.2919999957084656
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

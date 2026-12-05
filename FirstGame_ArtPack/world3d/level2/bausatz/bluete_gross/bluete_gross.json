@@ -1,0 +1,37 @@
+{
+  "name": "bluete_gross",
+  "masse_m": [
+    1.2369,
+    1.2687,
+    0.6488
+  ],
+  "dreiecke": 514,
+  "texturen": [
+    "materialien/bluete/bluete_farbe.png",
+    "materialien/bluete/bluete_leuchten.png",
+    "materialien/koralle_fuss/koralle_fuss_farbe.png"
+  ],
+  "materialien": [
+    "bluete",
+    "koralle_fuss"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_koralle",
+      "position_m": [
+        -0.021981120109558105,
+        0.0,
+        0.48179998993873596
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

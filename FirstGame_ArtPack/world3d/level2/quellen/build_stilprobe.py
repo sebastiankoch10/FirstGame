@@ -135,7 +135,7 @@ def start_part():
     CURRENT.clear();MARKERS.clear()
 
 
-def finish_part(name,blockiert=True,schwingt=False,note=''):
+def finish_part(name,blockiert=True,schwingt=False,note='',limit=3000):
     objects=list(CURRENT);markers=list(MARKERS)
     all_coords=[v.co for ob in objects for v in ob.data.vertices]
     center=Vector(((min(v.x for v in all_coords)+max(v.x for v in all_coords))/2,
@@ -160,7 +160,7 @@ def finish_part(name,blockiert=True,schwingt=False,note=''):
     maxs=[max(v[j] for v in verts) for j in range(3)]
     if abs(mins[2])>.0001:raise ValueError(f'{name}: origin is not on lowest point {mins}')
     tris=sum(len(ob.data.polygons) for ob in objects)
-    if not 50<=tris<=3000:raise ValueError(f'{name}: triangle budget {tris}')
+    if not 50<=tris<=limit:raise ValueError(f'{name}: triangle budget {tris}')
     folder=BASE/'bausatz'/name
     folder.mkdir(exist_ok=True)
     bpy.ops.object.select_all(action='DESELECT')
@@ -437,13 +437,17 @@ def sample():
     print('PASS STYLE_SAMPLE',len(PARTS),'parts',scene_triangles,'triangles')
 
 
-reset()
-material('stein',(.34,.4,.42),image='materialien/kalkstein/kalkstein_farbe.png')
-material('bronze',(.22,.13,.065),.5,image='materialien/bronze/bronze_farbe.png',metal=.65)
-material('gravur',(.09,.16,.17))
-material('koralle_fuss',(.15,.16,.28),image='materialien/koralle_fuss/koralle_fuss_farbe.png')
-material('koralle',(.25,.13,.55),.55,image='materialien/koralle/koralle_farbe.png',emission=.35)
-material('moos',(.11,.23,.13),image='materialien/moos/moos_farbe.png')
-floor();column('saeule');column('saeule_bruch',True);arch()
-rock('fels_gross',(4.2,2.7,2.5));rock('fels_klein',(1.4,1.1,.7))
-brazier();coral();moss();sample()
+def setup_materials():
+    material('stein',(.34,.4,.42),image='materialien/kalkstein/kalkstein_farbe.png')
+    material('bronze',(.22,.13,.065),.5,image='materialien/bronze/bronze_farbe.png',metal=.65)
+    material('gravur',(.09,.16,.17))
+    material('koralle_fuss',(.15,.16,.28),image='materialien/koralle_fuss/koralle_fuss_farbe.png')
+    material('koralle',(.25,.13,.55),.55,image='materialien/koralle/koralle_farbe.png',emission=.35)
+    material('moos',(.11,.23,.13),image='materialien/moos/moos_farbe.png')
+
+
+if __name__=="__main__":
+    reset();setup_materials()
+    floor();column('saeule');column('saeule_bruch',True);arch()
+    rock('fels_gross',(4.2,2.7,2.5));rock('fels_klein',(1.4,1.1,.7))
+    brazier();coral();moss();sample()

@@ -4,6 +4,9 @@ updated: 2026-12-05
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-05 · Codex · K47 Bausatz und Ausgestaltung
+- 65 Bauteile, 16 Kaustikbilder, 2337 Platzierungen über 56 Ankern des bestehenden Grundrisses sowie Blender-Quellen und vier Ansichten in `FirstGame_ArtPack/world3d/level2/`. Export und Platzierung PASS. Einbau und Laufzeitprüfung NOT RUN. Siehe [[Welt 3D]].
+
 ### 2026-12-05 · Claude · Level 2 „Versunkener Schrein“ läuft in 3D (Stufe 1 und 2)
 - Neu: `scripts/world3d` (Kamera, Renderer, Kollision, zwei Ebenen), `scripts/w3_level2` (Spieldaten aus dem Grundriss), Shader `sh_w3_world`, Raum `RoomShrine`, `datafiles/world3d/level2/` (Bausatz von Codex), `ObjectController` Draw Begin; Werkzeuge `tests/tools/world3d/write_level2_data.py`, `build_level2_kit.py`, `setup_level2_resources.py`.
 - Einordnung der Zeichnungen: Figuren, Codex-Bögen und Texte aufrecht am Fußpunkt, Flächen und Warnungen am Boden (`technique_fx`, `reactions`, `combat_feedback`, `attack_fx`, `spell_v2`, `forest_enemies`, `equipment`, `spell_world_v2`); `level_worlds` (Level 2 → `RoomShrine`), `render_pipeline` (`w3_present`).

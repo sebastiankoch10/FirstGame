@@ -1,0 +1,30 @@
+{
+  "name": "altar",
+  "masse_m": [
+    3.0,
+    1.3,
+    1.17
+  ],
+  "dreiecke": 420,
+  "texturen": [
+    "materialien/fliesen/fliesen_farbe.png",
+    "materialien/kalkstein/kalkstein_farbe.png",
+    "materialien/mauerstein/mauerstein_farbe.png"
+  ],
+  "materialien": [
+    "fliesen",
+    "mauerstein",
+    "metall",
+    "stein"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

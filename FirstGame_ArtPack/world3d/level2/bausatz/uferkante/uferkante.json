@@ -1,0 +1,27 @@
+{
+  "name": "uferkante",
+  "masse_m": [
+    2.0,
+    0.65,
+    0.31
+  ],
+  "dreiecke": 216,
+  "texturen": [
+    "materialien/kalkstein/kalkstein_farbe.png",
+    "materialien/mauerstein/mauerstein_farbe.png"
+  ],
+  "materialien": [
+    "mauerstein",
+    "stein"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

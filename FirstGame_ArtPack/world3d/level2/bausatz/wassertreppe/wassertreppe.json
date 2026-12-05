@@ -1,0 +1,25 @@
+{
+  "name": "wassertreppe",
+  "masse_m": [
+    2.0,
+    1.56,
+    0.3
+  ],
+  "dreiecke": 324,
+  "texturen": [
+    "materialien/kalkstein/kalkstein_farbe.png"
+  ],
+  "materialien": [
+    "stein"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Anstieg nach +Y."
+}

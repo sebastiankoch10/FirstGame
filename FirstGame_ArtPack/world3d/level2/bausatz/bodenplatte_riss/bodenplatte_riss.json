@@ -1,0 +1,25 @@
+{
+  "name": "bodenplatte_riss",
+  "masse_m": [
+    2.0,
+    2.0,
+    0.115
+  ],
+  "dreiecke": 352,
+  "texturen": [
+    "materialien/kalkstein/kalkstein_farbe.png"
+  ],
+  "materialien": [
+    "stein"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

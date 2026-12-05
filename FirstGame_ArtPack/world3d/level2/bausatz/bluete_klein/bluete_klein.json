@@ -1,0 +1,37 @@
+{
+  "name": "bluete_klein",
+  "masse_m": [
+    0.6666,
+    0.6838,
+    0.2814
+  ],
+  "dreiecke": 514,
+  "texturen": [
+    "materialien/bluete/bluete_farbe.png",
+    "materialien/bluete/bluete_leuchten.png",
+    "materialien/koralle_fuss/koralle_fuss_farbe.png"
+  ],
+  "materialien": [
+    "bluete",
+    "koralle_fuss"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_koralle",
+      "position_m": [
+        -0.00712643563747406,
+        0.0,
+        0.19709999859333038
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

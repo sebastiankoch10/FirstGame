@@ -1,0 +1,27 @@
+{
+  "name": "waechterstatue",
+  "masse_m": [
+    1.158,
+    0.92,
+    1.7104
+  ],
+  "dreiecke": 476,
+  "texturen": [
+    "materialien/fliesen/fliesen_farbe.png",
+    "materialien/kalkstein/kalkstein_farbe.png"
+  ],
+  "materialien": [
+    "fliesen",
+    "stein"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Abstraktes einteiliges Hauptstück auf dem Altar."
+}

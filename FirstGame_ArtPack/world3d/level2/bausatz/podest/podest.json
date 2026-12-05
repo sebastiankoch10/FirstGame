@@ -1,0 +1,25 @@
+{
+  "name": "podest",
+  "masse_m": [
+    4.0,
+    4.0,
+    0.5
+  ],
+  "dreiecke": 216,
+  "texturen": [
+    "materialien/kalkstein/kalkstein_farbe.png"
+  ],
+  "materialien": [
+    "stein"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

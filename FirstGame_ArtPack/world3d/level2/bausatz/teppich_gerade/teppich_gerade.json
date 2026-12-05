@@ -1,0 +1,26 @@
+{
+  "name": "teppich_gerade",
+  "masse_m": [
+    2.0,
+    2.0,
+    0.028
+  ],
+  "dreiecke": 96,
+  "texturen": [
+    "materialien/teppich/teppich_farbe.png"
+  ],
+  "materialien": [
+    "metall",
+    "teppich"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

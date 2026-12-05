@@ -1,0 +1,27 @@
+{
+  "name": "banner",
+  "masse_m": [
+    1.7,
+    0.1855,
+    2.395
+  ],
+  "dreiecke": 100,
+  "texturen": [
+    "materialien/banner/banner_farbe.png",
+    "materialien/bronze/bronze_farbe.png"
+  ],
+  "materialien": [
+    "banner",
+    "bronze"
+  ],
+  "licht_marker": [],
+  "schwingt": true,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Biegewert der Textilie wächst vom Träger oben nach unten."
+}

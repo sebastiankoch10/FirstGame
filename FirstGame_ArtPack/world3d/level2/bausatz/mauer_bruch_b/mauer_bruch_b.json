@@ -1,0 +1,25 @@
+{
+  "name": "mauer_bruch_b",
+  "masse_m": [
+    3.984,
+    0.59,
+    2.697
+  ],
+  "dreiecke": 1512,
+  "texturen": [
+    "materialien/mauerstein/mauerstein_farbe.png"
+  ],
+  "materialien": [
+    "mauerstein"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

@@ -1,0 +1,27 @@
+{
+  "name": "arkade",
+  "masse_m": [
+    4.72,
+    0.82,
+    4.4905
+  ],
+  "dreiecke": 2484,
+  "texturen": [
+    "materialien/kalkstein/kalkstein_farbe.png",
+    "materialien/mauerstein/mauerstein_farbe.png"
+  ],
+  "materialien": [
+    "mauerstein",
+    "stein"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Lichte Weite 4 m. Rahmen ohne bewegliche Flügel."
+}

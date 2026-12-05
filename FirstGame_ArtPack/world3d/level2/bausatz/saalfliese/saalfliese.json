@@ -1,0 +1,25 @@
+{
+  "name": "saalfliese",
+  "masse_m": [
+    2.0,
+    2.0,
+    0.11
+  ],
+  "dreiecke": 108,
+  "texturen": [
+    "materialien/fliesen/fliesen_farbe.png"
+  ],
+  "materialien": [
+    "fliesen"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

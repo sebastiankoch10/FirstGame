@@ -1,0 +1,25 @@
+{
+  "name": "ranke",
+  "masse_m": [
+    0.3724,
+    0.2597,
+    1.3133
+  ],
+  "dreiecke": 234,
+  "texturen": [
+    "materialien/schilf/schilf_farbe.png"
+  ],
+  "materialien": [
+    "schilf"
+  ],
+  "licht_marker": [],
+  "schwingt": true,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

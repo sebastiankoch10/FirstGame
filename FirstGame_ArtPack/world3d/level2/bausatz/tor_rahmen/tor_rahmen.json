@@ -1,0 +1,27 @@
+{
+  "name": "tor_rahmen",
+  "masse_m": [
+    5.84,
+    0.82,
+    4.7405
+  ],
+  "dreiecke": 2484,
+  "texturen": [
+    "materialien/kalkstein/kalkstein_farbe.png",
+    "materialien/mauerstein/mauerstein_farbe.png"
+  ],
+  "materialien": [
+    "mauerstein",
+    "stein"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Lichte Weite 5 m. Rahmen ohne bewegliche Flügel."
+}

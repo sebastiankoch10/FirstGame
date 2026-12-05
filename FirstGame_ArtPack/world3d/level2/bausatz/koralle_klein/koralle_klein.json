@@ -1,0 +1,37 @@
+{
+  "name": "koralle_klein",
+  "masse_m": [
+    0.4664,
+    0.4783,
+    0.2628
+  ],
+  "dreiecke": 724,
+  "texturen": [
+    "materialien/koralle_blau/koralle_blau_farbe.png",
+    "materialien/koralle_blau/koralle_blau_leuchten.png",
+    "materialien/koralle_fuss/koralle_fuss_farbe.png"
+  ],
+  "materialien": [
+    "koralle_blau",
+    "koralle_fuss"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_koralle",
+      "position_m": [
+        -0.011077933013439178,
+        0.00032010674476623535,
+        0.19709999859333038
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}
