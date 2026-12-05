@@ -41,11 +41,11 @@ function level_definitions() {
         for(var i=0;i<array_length(c);i++) {
             var d=variable_clone(base),act=i div 3+1,stage=i mod 3+1;
             d.index=i;d.act=act;d.stage=stage;d.hp_mult=c[i].hp;d.damage_mult=c[i].dmg;d.xp_mult=c[i].xp;d.elements=c[i].elements;
-            d.label="Akt "+string(act)+" - Level "+string(stage);
+            d.label="Akt "+string(act)+" - Level "+string(stage);d.world_name=base.name; // world_name: the name of the world alone (level choice)
             if(i>0){d.id="forest_"+string(i+1);d.name=d.label+": "+base.name;d.tagline="Gegner x"+string_format(c[i].hp,0,2)+" Leben, x"+string_format(c[i].dmg,0,2)+" Schaden";}
             // level 2 is the first world in real 3D (user 05.12.2026, scripts/world3d): its own room; the course of the level
             // (scripts/world_progression) runs with the dry hall as the fixed boss place
-            if(i==1){d.room_name="RoomShrine";d.world="w3";d.name=d.label+": Versunkener Schrein";
+            if(i==1){d.room_name="RoomShrine";d.world="w3";d.world_name="Versunkener Schrein";d.name=d.label+": "+d.world_name;d.preview=""; // no picture of its own yet: none instead of the forest
                 d.desc="Versunkener Schrein: knoecheltiefes Wasser, alte Saeulen und ein trockener Saal in der Mitte. Gegner des Waldes.";
                 d.weather={fog:0,rain:0,wind:.1,ambient:make_color_rgb(178,186,206)};}
             array_push(defs,d);

@@ -12,7 +12,7 @@ agent: Claude
 - **Pixeleffekte der Welt (`scripts/w3_pixfx`):** Flammen in Schalen, an Kerzen und Laterne; Wasserringe an Füßen (Schritt, Stand, Platscher, Horde, Bosse), im trockenen Saal keine; Nebelbänke an der Zonenfront und tief im Nebel (die gezeichneten Ovale des Waldes entfallen im 3D-Level).
 - **Fundorte, Ziele, Karte, Gamepad:** gelten jetzt in jedem Raum eines Laufs. Im Schrein stehen die Orte aus Bausatzteilen (Platzhalter), die Karte (Tab) zeigt den Grundriss, Ziel ist der Saal. Der Held hinter einer Mauer zeigt sich als helle Silhouette.
 - **Reaktionsnachtrag:** schräge Blitze der Gewitterwolke (Bogen nach Lage von Wolke und Ziel, nie skaliert), große Zündung an Bossen und Minibossen, große Formen für Dampf, Magma und Schneesturm bei aktiver Gabe ([[Zauber & Passiva]], [[Techniken & Farben]] 5.3).
-- **Level zum Testen (05.12.):** In Entwicklungs-Builds ist jedes Level wählbar (Levelwahl zeigt „Test“); ein Sieg dort zählt nicht für den Spielstand ([[Level & Welten]]).
+- **Level zum Testen (05.12.):** In Entwicklungs-Builds ist jedes Level wählbar (Levelwahl zeigt „Test“); ein Sieg dort zählt nicht für den Spielstand. Level 2 steht in der Levelwahl als „Versunkener Schrein“, noch ohne Vorschaubild ([[Level & Welten]]).
 - Keine Balancing-Zahlen geändert, keine Review-Einträge, keine persönliche Freigabe. `world3d_basic` bleibt gelöscht.
 
 ## Tests (05.12., Stufe 3, Endstand)
