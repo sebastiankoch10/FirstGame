@@ -30,7 +30,7 @@ agent: Claude
 - Persönliche Abnahme von Level 2. Leistung des 3D-Levels ist nicht gemessen.
 - [[Welt 3D]] „Probleme“: Torflügel ohne Kollision, zwei Bodenhöhen, Sichttrapez, Texturen ohne Mipmaps, kein Mondschatten von Torbogen und Fundorten, Silhouette nur für den Helden.
 - Wartet auf Codex ([[Bugs & Ideen]]): Blitze für Ziele nördlich der Wolke, eigene Fundorte des Schreins, Normale an `bodenplatte_schief`, eigene Gegner und Bosse des Schreins, Windfarbe.
-- Vom Nutzer gezeigt, noch **nicht** beauftragt: Arbeitsstruktur straffen (Teil A) und „ein Aussehen für alle Effekte“ (Teil B). Der Auftrag an Codex dazu (nur Figuren und Posen) liegt im Chat bereit.
+- **Beauftragt 05.12., in dieser Reihenfolge:** (1) Teil A „Arbeitsstruktur straffen“: Vorschlag liegt beim Nutzer, wartet auf sein OK. (2) Teil B „Ein Aussehen für alle Effekte“. (3) Danach die 14 Wünsche aus dem Spieltest ([[Bugs & Ideen]], erster Abschnitt). Der Auftrag an Codex (nur Figuren und Posen) liegt im Chat bereit.
 - `tests/reports/` mit 113 alten Dateien (42 MB); Spiel verkleinern (eigener Auftrag).
 - GameMaker: beim Öffnen „Neu laden“ wählen.
 - Fremde unversionierte Ordner (`.cache/`, `FirstGame_ArtPack/audio/`, Boss-Entwürfe, `preview-tools`) unverändert lassen.

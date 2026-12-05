@@ -6,6 +6,23 @@ updated: 2026-12-05
 
 Nur Notizen, **nichts davon wurde behoben**. Gefunden beim Lesen von Code und Doku (Claude, 24.–26.11.2026). Status: offen, wenn nicht anders vermerkt. Größere Arbeiten stehen geordnet in [[Roadmap & Vertical Slice]].
 
+## Spieltest des Nutzers 05.12.2026 (diktiert, gesammelt; Auftrag, Ausführung erst nach Teil A und B)
+Wortlaut sinngemäß, Lesart des Agenten in Klammern. Vor der Ausführung Kollisionen mit dem Kanon nennen ([[Progression & Builds]], [[Kampf & Begegnungen]], [[Boss-Design]]).
+1. **Talentpunkte jederzeit:** Im Lauf zu jeder Zeit skillen können; die Punkte sollen immer auf dem Konto sein, nicht erst nach dem Tod.
+2. **Elementarpartikel im Talentbaum:** Anzahl der Partikel in einer Ecke des Talentbaums, mit einem schönen runden Symbol (Symbol ist Gestaltung: Codex).
+3. **Bosse:** viel mehr Leben, „10-mal so viel wie jetzt“ (Balancing-Zahl, ausdrücklicher Wunsch).
+4. **Reaktionstexte weg:** „Überladung“, „Splitter“ und Ähnliches sollen bei Reaktionen nicht mehr als Text erscheinen; man soll es nur sehen.
+5. **Sterben unmöglich:** Die Schadensobergrenze je Zeit („Cap“) muss stark runter; wer durch Monster läuft, bekommt derzeit keinen Schaden und soll welchen bekommen.
+6. **Dampf:** darf Monster nicht zurückwerfen, nur Schaden.
+7. **Fortschritt zu schnell (unklar, vor Ausführung nachfragen):** „Man braucht doch Level“, Elementarpunkte gleich Erfahrung; nach einer Runde ist fast der ganze Talentbaum voll. Die Bots spielen zu schwach: Nutzer bei Minute 13 mit 12,9 Mio. Schaden, 8.800 besiegten Monstern, Auto-Hits 51.600, Heilung 1.000, Auslösungen 4.390.
+8. **Horde:** Es kommen immer noch zu wenig Monster nach.
+9. **Ladung erklären:** In den Talenten sieht man nicht, was die Ladungen der Combo-Hits am Schluss machen; dazu ein kleines Video, wie die Ladung explodiert.
+10. **Shift-Fenster je Hit:** Bei Knoten wie „Combo 7–9“ und „Makellos“ beim Zeigen auf Auto-Hit 7, 8 oder 9 nur die jeweilige Fähigkeit zeigen; so für alles, was mit Auto-Hits zu tun hat.
+11. **Punkte für die Hit-Folge:** Im Shift-Fenster für Auto-Hit 4-5-6 drei kleine, unauffällige, elegante Punkte (gelb) und eine Markierung (schwarz), die zeigt, welcher Hit läuft. Zeigt man auf einen Punkt, bleibt die Vorschau bei diesem Hit; geht man weg, läuft die Folge weiter.
+12. **Abgebrochener Satz (unklar):** „Dann möchte ich auch, dass Auto-Hits egal …“.
+13. **Fusion im Tooltip:** Bei „Frostnova + Feuerball“ (Reaktion Dampf) ist unklar, ob das eine neue Fähigkeit ist; die beiden Fähigkeiten haben dann keinen eigenen Tooltip mehr. Lösung des Nutzers: rechts in der Beschreibung über Icon und Schrift von Frostnova und Feuerball zeigen können.
+14. **Schattenklone:** Es erscheinen Schattenklone, und es ist nicht zu erkennen, woher sie kommen (im Zusammenhang mit den Ladungen genannt).
+
 ## Mögliche Bugs und Aufräumpunkte
 - **Codex-Lieferung 05.12.:** 3D-Stilprobe Paket 1 unter `FirstGame_ArtPack/world3d/level2/README.md` vom Nutzer am 05.12. mit „passt“ entschieden. Pakete 2/3 (Bausatz, Ausgestaltung), der Reaktionsnachtrag und die Pixeleffekte der Welt (Flammen, Wasserringe, Nebelschwaden) sind seit 05.12. eingebaut; keine persönliche Freigabe.
 - **Wartet auf Codex (Level 2 und Reaktionen, 05.12.):** (1) Blitze der Gewitterwolke für Ziele nördlich der Wolke (die sieben schrägen Bögen zeigen nach unten und zur Seite; nach oben wird der nächste Bogen stark gedreht). (2) Eigene Entwürfe der Fundorte im Schrein (Ruine, Altar, Quelle, Schrein, Lager); bisher Platzhalter aus Bausatzteilen. (3) `bodenplatte_schief`: Normale einer Seitenfläche weicht ab. (4) Eigene Gegner und Bosse des Schreins (bisher die des Waldes). (5) Eine Windfarbe für Zündung und Formen (bisher die grüne Naturrampe).
