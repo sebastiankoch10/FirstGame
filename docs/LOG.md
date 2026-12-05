@@ -4,6 +4,10 @@ updated: 2026-12-05
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-05 · Claude · Teil A: Arbeitsstruktur gestrafft (nur Doku und Agenten-Dateien)
+- `AGENTS.md` neu gefasst (253 → 116 Zeilen, 34,6 → 16,7 KB): nur dauerhafte Regeln; neu „ein Auftrag, ein Commit“, „Plan abnicken, dann ohne Rückfragen“, „immer vorher fragen“ (mit Push), „Vor dem Commit“. `CLAUDE.md` gekürzt.
+- `.claude/agents/qa.md` und `.codex/agents/qa.toml`: Prüfer vor dem Commit statt Suiten-Starter. Doku: [[Review-Center]] (Regeln im Einzelnen), [[Tests & QA]], [[00_Index]], [[DECISIONS]], [[Bugs & Ideen]] (Spieltest-Wünsche präzisiert, Regelkarte später). docs-Suite PASS.
+
 ### 2026-12-05 · Claude · Jedes Level zum Testen wählbar (Entwicklungs-Builds)
 - `scripts/level_worlds` (`campaign_unlocked` mit `boss_test_enabled`, `campaign_level_cleared`: kein Fortschritt vor dem Stand des Spielstands), `scripts/title_menu` (Levelwahl zeigt „Test“). Doku: [[Level & Welten]], [[DECISIONS]], AGENTS.md. Kompilieren PASS; Suiten NOT RUN (Nutzer: kleine Änderung, nicht groß testen).
 - Levelwahl zeigt Level 2 als „Versunkener Schrein“ statt als Wald (`world_name` in `level_definitions`, `title_levels_draw`); ohne Vorschaubild, bis es eines gibt.

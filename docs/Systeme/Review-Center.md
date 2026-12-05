@@ -22,7 +22,10 @@ Bedienung des Dialogs:
 - Umlaute werden unverändert gespeichert und in der Pixelschrift als ae/oe/ue angezeigt.
 - Ein späteres Urteil derselben Revision ersetzt das frühere.
 
-Agenten lesen Urteile und Kommentare beim nächsten Auftrag automatisch ein. Verbindlicher Ablauf: AGENTS.md, Abschnitt „Review-Workflow“.
+Agenten lesen Urteile und Kommentare beim nächsten Auftrag automatisch ein. Die sechs festen Regeln stehen in AGENTS.md, Abschnitt „Review-Center“. Dazu im Einzelnen:
+- Ein gewünschter Eintrag startet mit den echten Systemen, mit realistischer Ausrüstung, Level und Talenten; danach `review.py build` und QA. Keine Einträge für nicht Umgesetztes. Ein Eintrag für eine Einzelattacke gibt nicht den ganzen Boss frei.
+- Freigegebene Inhalte ohne nachvollziehbaren Grund nicht wesentlich verändern. Ohne `bump` erlaubt: Fehlerkorrekturen, Performance, interne Refactorings ohne sichtbare Wirkung, ausdrücklich neue Anforderungen.
+- Tests nutzen nur gekennzeichnete Testfreigaben in Testkopien (`review_e2e.py`); `--include-test` ist nur mit einer Registry-Kopie erlaubt.
 
 ## Datenfluss und Speicherorte
 | Was | Wo | Wer schreibt |

@@ -5,7 +5,7 @@ updated: 2026-11-30
 # FirstGame – Startseite
 
 Pixel-Art-Action-RPG im Run-Format in GameMaker 2024: 30-Minuten-Runs, 3 Klassen, 3 Level, Talente, Ausrüstung, Bosse mit 9 Fähigkeiten.
-Die Arbeitsregeln für KI-Agenten stehen in `AGENTS.md` im Projektordner, außerhalb dieses Vaults. Dort steht auch, wie der Vault gepflegt wird (Abschnitt „Synchron bleiben“).
+Die Arbeitsregeln für KI-Agenten stehen in `AGENTS.md` im Projektordner, außerhalb dieses Vaults. Dort steht auch, wie der Vault gepflegt wird (Abschnitte „Schreiben“ und „Grundsätze der Doku“).
 
 ## Design-Kanon (verbindlich, Soll)
 **Einstieg und Vorrangregeln:** [[Leitbild]]
