@@ -10,6 +10,7 @@ Die Welt eines Levels als echtes 3D, Figuren, Gegner, Bosse, Effekte und UI blei
 ## Stand (05.12.2026)
 - **Im Spiel (05.12.):** Level 2 der Kampagne ist der „Versunkene Schrein“ in 3D (Raum `RoomShrine`). Stufe 1 und 2 des Einbaus stehen (siehe „Festlegungen“). Die Welt besteht aus dem Grundriss (Boden, Wände, Rand, Sockel, Saal) mit Codex' Kalkstein und aus den Bausatzteilen der Stilprobe (Säule, Säulenstumpf, Bogen, Fels, Feuerschale) an den Plätzen des Grundrisses. Codex hat Bausatz und Ausgestaltung als Grafikquellen geliefert. Der Einbau dieser Lieferung steht aus. Gegner sind die des Waldes, die Zahlen der Kampagne unverändert. Der Wald bleibt 2D.
 - **Codex-Pakete 2 und 3 (05.12.):** 65 Teile mit OBJ/MTL, Blender-Quellen, 16 Kaustikbildern und 2337 Platzierungen über dem unveränderten Grundriss. Einstieg: `FirstGame_ArtPack/world3d/level2/README.md`. `platzierung.json` enthält den Grundriss-Hash, vier Torrahmen und getrennte Flügel mit Drehpunkten. Keine Kollision geliefert. Export, Fußabdrücke und Platzierung technisch geprüft.
+- **Neue Pixelquellen (05.12.):** `FirstGame_ArtPack/vfx/stil_2026-12/welt_level2/README.md`. Schalen- und Kerzenflammen am Licht-Marker, kreisförmige Wasserringe in Draufsicht für die Wasserfläche und drei Nebelschwaden mit Aufbau. Ansatz und Zeilen in den jeweiligen Manifesten. Einbau durch Claude ausstehend.
 - **Wichtige Dateien:**
   - `scripts/world3d` (Präfix `w3_`):
     - Kamera: `w3_basis`, `w3_view_matrix`, `w3_project`, `w3_unproject`, `w3_mouse`, `w3_camera_follow`.

@@ -1,0 +1,89 @@
+{
+  "name": "dampf_gross",
+  "cell": [
+    512,
+    512
+  ],
+  "art_pixel": 2,
+  "anchor": [
+    0.5,
+    0.75
+  ],
+  "columns": 8,
+  "hit_column": 3,
+  "sheets": [
+    {
+      "file": "dampf_gross_ferne.png",
+      "layer": "ferne",
+      "phase": "loop"
+    },
+    {
+      "file": "dampf_gross_kern.png",
+      "layer": "kern",
+      "phase": "loop"
+    },
+    {
+      "file": "dampf_gross_naehe.png",
+      "layer": "naehe",
+      "phase": "loop"
+    },
+    {
+      "file": "dampf_gross_an_ferne.png",
+      "layer": "ferne",
+      "phase": "an"
+    },
+    {
+      "file": "dampf_gross_an_kern.png",
+      "layer": "kern",
+      "phase": "an"
+    },
+    {
+      "file": "dampf_gross_an_naehe.png",
+      "layer": "naehe",
+      "phase": "an"
+    },
+    {
+      "file": "dampf_gross_aus_ferne.png",
+      "layer": "ferne",
+      "phase": "aus"
+    },
+    {
+      "file": "dampf_gross_aus_kern.png",
+      "layer": "kern",
+      "phase": "aus"
+    },
+    {
+      "file": "dampf_gross_aus_naehe.png",
+      "layer": "naehe",
+      "phase": "aus"
+    }
+  ],
+  "rows": [
+    {
+      "label": "neutral",
+      "phase": "loop",
+      "columns": 8
+    },
+    {
+      "label": "neutral",
+      "phase": "an",
+      "columns": 4
+    },
+    {
+      "label": "neutral",
+      "phase": "aus",
+      "columns": 4
+    }
+  ],
+  "preview_frame_ms": 105,
+  "notes": "Neu gezeichnete Gabenform, 1,25-faches Bezugsmaß, gleicher Ansatz wie die Grundform.",
+  "sources": {
+    "dampf_gross": {
+      "file": "quelle_dampf_gross_imagegen.png",
+      "prompt": "Use case: stylized-concept. Original production PIXEL ART VFX sprite ATLAS, exactly 8 equal TIME columns by 6 equal ROWS with generous transparent gutters, simple clean layout, all drawings fully inside their cells. One broad low rolling steam field, scalloped clusters with air gaps, oblique projection width twice depth. Top three rows loop of slightly moving billows. Next three rows start tiny particles in columns1–4 then dissipate in columns5–8. Rear smaller darker billows, core layered center, front brighter perimeter lobes. Never filled disk. Every group consists of separate FAR, CORE, NEAR rows; they are complementary parts at each instant, not duplicated whole effects. Neutral graphite grayscale only, square crisp stepped clusters, pure alpha transparent immediately outside the sprite, no global haze or bloom, no white or black background, no text, legends, borders, Haki, shadows or diffuse glow. Palette gray24/48/80/112/152/188/224/255. Spatiotemporal consistency, same scale and origin in all frames. Pixel forms only, no lighting.",
+      "cols": 8,
+      "rows": 6,
+      "tool": "built-in image_gen"
+    }
+  }
+}

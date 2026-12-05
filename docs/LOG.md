@@ -4,6 +4,9 @@ updated: 2026-12-05
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-05 · Codex · Reaktionsnachtrag und Pixeleffekte für Level 2
+- Acht neue Grafikordner unter `FirstGame_ArtPack/vfx/stil_2026-12/`: Wolkenblitze mit je zwei Ansätzen, Zündung in Bossgröße, drei Gabenformen sowie Flammen, Ringe und Schwaden. Format und technische Sichtprüfung PASS. Einbau und Laufzeitprüfung NOT RUN.
+
 ### 2026-12-05 · Codex · K47 Bausatz und Ausgestaltung
 - 65 Bauteile, 16 Kaustikbilder, 2337 Platzierungen über 56 Ankern des bestehenden Grundrisses sowie Blender-Quellen und vier Ansichten in `FirstGame_ArtPack/world3d/level2/`. Export und Platzierung PASS. Einbau und Laufzeitprüfung NOT RUN. Siehe [[Welt 3D]].
 
@@ -142,11 +145,3 @@ updated: 2026-12-05
 - Werkzeuge: `tests/tools/characters/import_codex_figures.py` mit `codex_cells.py` (Raster aus den Figuren, Maßstab je Zeile, gespiegelte Rechtsansichten, Trefferbild je Hit), `tests/tools/vfx/import_attack_fx.py` (Zellen an ruhigen Linien, Schleier entfernt, Ansatzpunkt, Vorschau in acht Richtungen); `art_paths.py`, `record_scene.py --hits`, `scene_harness`.
 - Spiel: 265 Figuren-Sprites (`spr_fg_hero_*`, `spr_fg_arcanist_*`, `spr_fg_fox_*`, Hits 7–9 von Samurai und Waldläufer), 40 Effekt-Sprites (`spr_fx_atk_*`); `player_artpack` (Hit-Posen, Trefferbild), neue Skripte `arcanist_fox`, `attack_fx`; `master_combat`, `class_weapons`, `combo_charges`, `talent_v3`, `gameplay` (Maske), `ObjectPlayer` (Create, Step, Draw).
 - Tests: Feature-Suite um Hit-Posen, Trefferbild, Effekt-Bögen, Drehung und Fuchs ergänzt; Figurenprüfungen von `feature` und `classes` auf breitere Leinwände umgestellt.
-
-### 2026-12-03 · Claude · Glutwind über dem Durchflug der Zwillinge, Tiefe für Feuerball und Schwerkraftbrunnen (K34/K35, erster Teil)
-- `hazard_depth`: `hzd_lane_wind`, `hzd_stream` Option `even`, kleine Trichter mit einem Band; `hazard_looks` (`hz_look_active`: Bahnen und Spuren der Zwillinge), `spell_vfx` (`vfx_gravity_draw`), `fx_particles` (`fxp_trail`: Glutschweif des Feuerballs).
-- Lastmessung: Kesselwand 7,5 → 4,1 ms, Glutwind 1,5 ms; Bosskämpfe insgesamt 23–25 ms je Bild (offen, [[Bugs & Ideen]]).
-
-### 2026-12-03 · Codex · Held/Fuchs und Klassen-Attacken als Grafikentwürfe
-- 32 Figurenbögen, 30 Auto-Hit-/Sonderposen und 44 3D-Effektkonzepttafeln in `FirstGame_ArtPack/characters/held_fuchs_2026-12/`, `characters/hits_2026-12/`, `vfx/attacken_2026-12/`; READMEs führen Rasterlücken und nicht vorhandene Freigaben auf.
-- Auswahl in `docs/Design/Klassen.md` und `docs/DECISIONS.md` festgehalten; keine Spielressourcen, kein Import, kein Push.
