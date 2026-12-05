@@ -1,0 +1,50 @@
+{
+  "stand": "2026-12-06",
+  "name": "seele",
+  "grautreppe": [
+    24,
+    48,
+    80,
+    112,
+    152,
+    188,
+    224,
+    255
+  ],
+  "dateipixel_pro_welteinheit": 2,
+  "projektion_boden_y": 0.8,
+  "bildentwurf": {
+    "werkzeug": "OpenAI ImageGen, integriert",
+    "prompt": "Use case: stylized-concept. A sprite key-pose board for the original dark top-down pixel game FirstGame. True hand-placed grayscale pixel art with crisp deliberate pixels, no dither confetti, dark masses and sparse silver edges, neutral grayscale only, high contrast readable on dark backgrounds. Genuine transparent RGBA clear canvas, uniform tile spacing with big transparent gutters. No text, numbers, border, bodies, soft glow, floor scene, haze, shadow, or labels. Each independent cell contains its isolated requested shape in 3/4 game view. Keep the requested subject and actual alpha. 4 columns, 1 row. Tiny detached soul lights drifting right, each with a little irregular solid core that looks like a small face-free flame seed, and one long two-fork broken wake trailing left. No external glow. Gray core and one near-white dot in broken dark outline. First two with wake, last two flame seeds on their own, each variation similar scale and visually distinct. Pixel art asset alpha.",
+    "quelle": "quelle_imagegen.png"
+  },
+  "boegen": [
+    {
+      "bogen": "seele",
+      "zelle_dateipixel": [
+        512,
+        512
+      ],
+      "ansatz_dateipixel": [
+        256,
+        256
+      ],
+      "ansatz_normalisiert": [
+        0.5,
+        0.5
+      ],
+      "spalten": 8,
+      "zeilen": [
+        "seele",
+        "irrlicht"
+      ],
+      "ablauf": "loop",
+      "trefferspalte_1basiert": null,
+      "ebenen": {
+        "ferne": "seele_ferne.png",
+        "kern": "seele_kern.png",
+        "naehe": "seele_naehe.png"
+      }
+    }
+  ]
+}

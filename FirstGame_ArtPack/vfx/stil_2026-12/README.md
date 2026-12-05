@@ -92,6 +92,16 @@ Format und Ansatzpunkte stehen in der [Raum-Übersicht](raum/README.md) und den 
 
 [Kontaktbogen Paket 1](raum/kontakt_paket_1.png)
 
+### Paket 2 · Eigene Fähigkeiten
+
+| Ordner | Lieferung |
+|---|---|
+| [klinge](raum/klinge/README.md) | Einzelklinge in zwei Längen mit je acht tangentialen Stellungen |
+| [seele](raum/seele/README.md) | Bewegte Seele und stehendes Irrlicht |
+| [pfeil](raum/pfeil/README.md) | Waagerechter Flug, Fall und steckender Pfeil |
+
+[Kontaktbogen Paket 2](raum/kontakt_paket_2.png)
+
 ## Reproduzieren
 
 Im Projektordner (Python 3, Pillow und NumPy; optional lokaler Cache `.cache/technikbuch-python`):
