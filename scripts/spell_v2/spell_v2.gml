@@ -255,13 +255,15 @@ function spell_fx_draw(_x,_y,_radius,_element,_progress,_alpha) {
     var frame=clamp(floor(sqrt(_progress)*4),0,3),grow=.8+.25*(1-power(1-_progress,3)),size=min(1,min(_radius,110)*2/208*grow*.8),turn=(vfx_hash(round(_x),round(_y))>0 ? 1 : -1)*_progress*40,ak=_element==3 ? .4 : 1;
     // lightning and arcane change with the version of the colour table (style_colors, K46 8.2), so their painted sprite
     // is recoloured through the ramp; the other elements keep their painted gradient until the technique sheets replace it
-    var rs=(_element==3 || _element==4) && style_ramp_begin(_element,style_side());draw_sprite_ext(spr,frame,_x,_y,size,size,turn,c_white,.85*ak*clamp((1-_progress)*2,0,1));style_ramp_end(rs);
+    var rs=(_element==3 || _element==4) && style_ramp_begin(_element,style_side()),up=w3_fx_up(_x,_y);draw_sprite_ext(spr,frame,_x,_y,size,size,turn,c_white,.85*ak*clamp((1-_progress)*2,0,1));style_ramp_end(rs);w3_fx_end(up);
 }
 /// Small persistent spell core (summon, seed, gravity): the painted 4-frame sprite at a fixed small radius.
 function spell_fx_core_draw(_x,_y,_radius,_element,_progress,_alpha) {
     var row=_element==0 || _element==7 ? 4 : clamp(_element-1,0,5),spr=asset_get_index("spr_v2_fx_"+string(row));
     var frame=clamp(floor(_progress*4),0,3),size=min(1,_radius*2/208); // never above its drawn pixels (04.12.2026)
+    var up=w3_fx_up(_x,_y);
     draw_sprite_ext(spr,frame,_x,_y,size,size,0,c_white,_alpha*clamp((1-_progress)*2,0,1));
+    w3_fx_end(up);
 }
 /// Light of a spell impact, fired on the damage event and scaled by the visual band: basis a small pulse, middle a
 /// flash, endgame a stronger flash (_lift: lightning-type endgame impacts brighten the scene briefly).

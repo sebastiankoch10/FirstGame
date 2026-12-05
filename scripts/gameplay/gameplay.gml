@@ -281,7 +281,7 @@ function enemy_draw(_scale,_boss) {
     // Status illumination is batched by atmosphere_draw, without per-enemy blend passes.
     draw_set_alpha(1);
     // graphics overhaul: one soft sprite. fx_soft_shadow inline (perf 02.12.2026): same sprite, size, colour and strength.
-    if(room==Room1) {
+    if(level_actor_room()) {
         var ss=global.enemy_shadow_spr;if(ss==-2){var sp=fx_soft_sprite();ss=(vfx_quality()==0 || !sprite_exists(sp)) ? -1 : sp;global.enemy_shadow_spr=ss;}
         if(ss>=0)draw_sprite_ext(ss,0,round(x-3),round(y+2),.525*_scale,.1875*_scale,0,global.enemy_shadow_col,.468);else fx_soft_shadow(x-3,y+2,14*_scale,5*_scale,.36);
     }

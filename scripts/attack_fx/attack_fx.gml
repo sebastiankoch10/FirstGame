@@ -64,11 +64,11 @@ function attack_fx_make(_cls,_key,_x,_y,_tx,_ty,_dir,_el) {
 }
 /// World matrix of a ground effect at (_x,_y) turned to _dir, scale _s: unsquash, rotate, squash. The sign of
 /// GameMaker's z rotation is read once from matrix_transform_vertex, so +x of the board always points along _dir.
-function attack_fx_ground_matrix(_x,_y,_dir,_s) {
+function attack_fx_ground_matrix(_x,_y,_dir,_s,_flat=false) {
     static turn=undefined;
     if(is_undefined(turn)){var v=matrix_transform_vertex(matrix_build(0,0,0,0,0,90,1,1,1),1,0,0);turn=v[1]<0 ? 1 : -1;}
-    var k=ATTACK_FX_GROUND;
-    return matrix_multiply(matrix_multiply(matrix_build(0,0,0,0,0,0,_s,_s/k,1),matrix_build(0,0,0,0,0,turn*_dir,1,1,1)),matrix_build(_x,_y,0,0,0,0,1,k,1));
+    var k=ATTACK_FX_GROUND; // _flat (3D level): no squash, the board lies on the real floor and the camera flattens it
+    return matrix_multiply(matrix_multiply(matrix_build(0,0,0,0,0,0,_s,_s/k,1),matrix_build(0,0,0,0,0,turn*_dir,1,1,1)),matrix_build(_x,_y,0,0,0,0,1,_flat ? 1 : k,1));
 }
 /// Draws one effect of attack_fx_make at progress _p (0..1).
 function attack_fx_draw(_f,_p) {
@@ -78,13 +78,16 @@ function attack_fx_draw(_f,_p) {
     // and earth tones
     var rs=_f.row>0 && style_ramp_begin(style_board_element(_f.row),0);
     if(_f.mode=="ground") {
-        matrix_set(matrix_world,attack_fx_ground_matrix(_f.x,_f.y,_f.angle,s));
+        var keep=w3_keep(); // 3D level (scripts/world3d): the board on the real floor, then back to the anchor of the pass
+        if(is_undefined(keep))matrix_set(matrix_world,attack_fx_ground_matrix(_f.x,_f.y,_f.angle,s));
+        else w3_flat(attack_fx_ground_matrix(_f.x,_f.y,_f.angle,s,true),_f.x,_f.y);
         draw_sprite_ext(_f.spr,fr,0,0,1,1,0,c_white,a);
-        matrix_set(matrix_world,matrix_build_identity());
+        if(is_undefined(keep))matrix_set(matrix_world,matrix_build_identity());else w3_back(keep);
     } else {
-        var tilt=0;
+        var tilt=0,up=w3_fx_up(_f.x,_f.y);
         if(_f.mode=="side")tilt=clamp(angle_difference(_f.angle,_f.side>0 ? 0 : 180),-35,35);
         draw_sprite_ext(_f.spr,fr,round(_f.x),round(_f.y),s*_f.side,s,tilt,c_white,a);
+        w3_fx_end(up);
     }
     style_ramp_end(rs);
 }

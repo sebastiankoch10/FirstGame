@@ -36,7 +36,7 @@ LOCAL = Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'FirstGame-Test
 CACHE = LOCAL / 'qa-cache.json'
 INDEX = LOCAL / 'qa-hash-index.json'
 PY = sys.executable
-BUILD_DIRS = ('objects', 'scripts', 'rooms', 'sprites', 'sounds', 'tilesets', 'options', 'shaders')
+BUILD_DIRS = ('objects', 'scripts', 'rooms', 'sprites', 'sounds', 'tilesets', 'options', 'shaders', 'datafiles')
 
 # name: command, report json (relative to ROOT), extra input files, typical minutes, what it covers, and dir: the folder
 # under %LOCALAPPDATA%/FirstGame-Tests the suite builds in (None: no build). tests/tools/clean_test_artifacts.py reads it.

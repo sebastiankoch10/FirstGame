@@ -1,18 +1,19 @@
 // World layer: lit by the world light and post-processed (render_fx). Dust, ash, smoke and ground marks are drawn
 // before the light so they take it; self-luminous effects after it.
+if(w3_on())w3_effects_begin(); // 3D level: effects lie on the ground and are never hidden by walls (scripts/world3d)
 fxp_draw(FXP_LIT);atmos_draw(FXP_LIT);
 tech_fx_draw("f"); // far layer of the technique sheets: takes the world light (scripts/technique_fx)
 rx_fx_draw("f"); // far layer of the reaction forms (scripts/reactions)
-atmosphere_draw();
-atmos_haze_draw();atmos_draw(FXP_EMIT);
-weather_draw();
+if(!w3_on()){atmosphere_draw();atmos_haze_draw();} // the 3D level lights its world in w3_present (scripts/world3d)
+atmos_draw(FXP_EMIT);
+if(!w3_on())weather_draw();
 spell_v2_draw();pv3_draw();equipment_world_draw();particle_occlusion_draw();element_clouds_draw();
 class_effects_draw();chain_visual_draw();
 tech_fx_draw("k");tech_fx_draw("n"); // core and near layer of the technique sheets, self-luminous
 rx_fx_draw("k");rx_fx_draw("n"); // core and near layer of the reaction forms
 style_side_set(1);fx_attacks_draw();style_side_set(0); // the dragon's beam decoration takes the enemy colours (style_colors)
 fxp_decals_glow();fxp_draw(FXP_EMIT);
-fx_post_world();
+if(!w3_on())fx_post_world(); // the post chain expects an opaque world layer
 
 // Readability layer: never blurred, tinted or distorted (Leitbild G5, G15). Damage numbers, hints and markers, then
 // every enemy warning and danger, the next impact on top.
@@ -29,3 +30,4 @@ tech_fx_draw("f",1);tech_fx_draw("k",1);tech_fx_draw("n",1); // enemy techniques
 dult_arena_draw(); // the cauldron of the dragon's written fight (scripts/dragon_ultimate)
 style_side_set(0);
 fxp_draw(FXP_TOP); // sparks and embers inside opaque danger surfaces (beams): over the surface
+if(w3_on())w3_layer_end(); // instances visible again, matrices back to 2D (scripts/world3d)

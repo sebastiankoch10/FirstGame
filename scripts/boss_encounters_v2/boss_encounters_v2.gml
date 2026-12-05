@@ -384,7 +384,7 @@ function bv2_actor_draw(_b,_ice=false) {
     if(variable_instance_exists(_b,"bc_alpha"))alpha*=_b.bc_alpha;
     if(alpha<=.01)return;
     var mo=bv2_motion_offset(_b,face,twin),mx=round(actor.x)+mo[0],my=round(actor.y-hover)+mo[1]; // charge / impact motion
-    if(level_world_room())master_shadow_draw(actor.x+mo[0],actor.y,twin ? 30 : 92,twin ? 9 : 22,twin ? .22 : .38);
+    if(level_actor_room())master_shadow_draw(actor.x+mo[0],actor.y,twin ? 30 : 92,twin ? 9 : 22,twin ? .22 : .38);
     var col=_b.hurt_flash_timer>0 ? make_color_rgb(255,205,196) : c_white;
     // Drawn 1:1 in whole pixels; every direction is its own drawing (no mirroring, no rig deformation).
     draw_sprite_ext(spr,draw_frame,mx,my,1,1,0,col,alpha);

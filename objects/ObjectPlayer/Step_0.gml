@@ -5,15 +5,16 @@ if(menu_input_guard>0) {menu_input_guard--; exit;}
 var input_x=(keyboard_check(vk_right)||keyboard_check(ord("D")) ? 1 : 0)-(keyboard_check(vk_left)||keyboard_check(ord("A")) ? 1 : 0);
 var input_y=(keyboard_check(vk_down)||keyboard_check(ord("S")) ? 1 : 0)-(keyboard_check(vk_up)||keyboard_check(ord("W")) ? 1 : 0);
 var stick=pad_move(); // gamepad: left stick or d-pad, analog (scripts/pad_input)
-var mouse_distance=point_distance(x,y,mouse_x,mouse_y);
+var mxy=w3_on() ? w3_mouse() : [mouse_x,mouse_y],mx=mxy[0],my=mxy[1]; // 3D level: the ground under the cursor (scripts/world3d)
+var mouse_distance=point_distance(x,y,mx,my);
 if(!mouse_check_button(mb_left)) mouse_move_armed=true;
 var keyboard_input=input_x!=0 || input_y!=0;
 var stick_input=!keyboard_input && stick.amount>0;
 var mouse_input=!keyboard_input && !stick_input && mouse_move_armed && mouse_check_button(mb_left) && mouse_distance>12;
 var has_input=keyboard_input || stick_input || mouse_input;
-var input_direction=keyboard_input ? point_direction(0,0,input_x,input_y) : (stick_input ? point_direction(0,0,stick.x,stick.y) : point_direction(x,y,mouse_x,mouse_y));
+var input_direction=keyboard_input ? point_direction(0,0,input_x,input_y) : (stick_input ? point_direction(0,0,stick.x,stick.y) : point_direction(x,y,mx,my));
 var move_amount=mouse_input ? min(moveSpeed,max(0,mouse_distance-12)) : (stick_input ? moveSpeed*stick.amount : moveSpeed);
-aim_angle=point_direction(x,y,mouse_x,mouse_y);
+aim_angle=point_direction(x,y,mx,my);
 if(has_input) facing_direction=input_direction;
 image_angle=0; image_xscale=1;
 var previous_motion=motion_state;
@@ -112,3 +113,4 @@ if(visual_actor=="arcanist")fox_step(); // her fox follows and takes part in the
 var camera_x = clamp(x - VIEW_W / 2, 0, max(0, room_width - VIEW_W));
 var camera_y = clamp(y - VIEW_H / 2, 0, max(0, room_height - VIEW_H));
 camera_set_view_pos(camera, round(camera_x), round(camera_y)); // whole world pixels: no shimmer between layers
+if(w3_on())w3_camera_follow(id,camera); // 3D level: perspective camera; the logical view becomes the visible ground (scripts/world3d)

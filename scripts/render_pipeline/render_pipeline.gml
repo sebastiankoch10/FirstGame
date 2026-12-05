@@ -7,7 +7,7 @@
 #macro GUI_H 720
 function render_init() {
     if(variable_global_exists("render_ready") && global.render_ready)return;
-    global.render_ready=true;global.render_pre=-1;global.render_info={scale:1,mode:"",x:0,y:0,w:VIEW_W,h:VIEW_H};
+    global.render_ready=true;global.render_pre=-1;global.w3_draw=false;global.render_info={scale:1,mode:"",x:0,y:0,w:VIEW_W,h:VIEW_H};
     application_surface_draw_enable(false);
     ini_open("firstgame_settings.ini");var mode=ini_read_real("Grafik","vollbild",0);ini_close();
     if(mode>=1){window_enable_borderless_fullscreen(mode>=2);window_set_fullscreen(true);}else render_window_default();
@@ -57,7 +57,13 @@ function render_present() {
     var sw=surface_get_width(application_surface),sh=surface_get_height(application_surface);
     var ww=max(1,window_get_width()),wh=max(1,window_get_height());
     var s=min(ww/sw,wh/sh),dw=round(sw*s),dh=round(sh*s),dx=(ww-dw) div 2,dy=(wh-dh) div 2,whole=abs(s-round(s))<.001;
-    draw_clear(c_black);gpu_set_blendenable(false);gpu_set_texfilter(false);
+    // 3D level (scripts/world3d): the world in full output resolution first, the pixel layer over it; its colours were
+    // drawn over transparent black, so it is laid on premultiplied
+    var w3=w3_on();
+    draw_clear(c_black);
+    if(w3)w3_present(dx,dy,dw,dh);
+    gpu_set_texfilter(false);
+    if(w3)gpu_set_blendmode_ext(bm_one,bm_inv_src_alpha);else gpu_set_blendenable(false);
     if(whole || s<1) {
         if(s<1)gpu_set_texfilter(true);
         draw_surface_stretched(application_surface,dx,dy,dw,dh);
@@ -67,10 +73,12 @@ function render_present() {
             if(surface_exists(global.render_pre))surface_free(global.render_pre);
             global.render_pre=surface_create(pw,ph);
         }
+        gpu_set_blendenable(false);
         surface_set_target(global.render_pre);draw_surface_ext(application_surface,0,0,n,n,0,c_white,1);surface_reset_target();
+        if(w3){gpu_set_blendenable(true);gpu_set_blendmode_ext(bm_one,bm_inv_src_alpha);}
         gpu_set_texfilter(true);draw_surface_stretched(global.render_pre,dx,dy,dw,dh);
     }
-    gpu_set_texfilter(false);gpu_set_blendenable(true);
+    gpu_set_texfilter(false);gpu_set_blendenable(true);gpu_set_blendmode(bm_normal);
     global.render_info={scale:s,mode:whole ? "ganzzahlig" : (s<1 ? "verkleinert" : "sharp-bilinear"),x:dx,y:dy,w:dw,h:dh};
 }
 

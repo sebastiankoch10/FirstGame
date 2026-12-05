@@ -75,7 +75,7 @@ function fox_draw() {
     if(!variable_instance_exists(id,"fox_x"))return;
     var a=player_drawn_direction(player_visual_direction(fox_face)),spr=asset_get_index("spr_fg_fox_"+fox_state+"_"+a.dir);
     if(!sprite_exists(spr))return;
-    if(level_world_room())fx_char_shadow(fox_x-2,fox_y+2,11-fox_z*.15,4,fox_z>0 ? .18 : .32);
+    if(level_actor_room())fx_char_shadow(fox_x-2,fox_y+2,11-fox_z*.15,4,fox_z>0 ? .18 : .32);
     draw_sprite_ext(spr,clamp(floor(fox_frame),0,sprite_get_number(spr)-1),round(fox_x),round(fox_y-fox_z),a.mirror,1,0,c_white,1);
 }
 function fox_in_front() {return variable_instance_exists(id,"fox_y") && fox_y>=y;}

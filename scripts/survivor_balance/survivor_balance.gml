@@ -104,7 +104,7 @@ function population_spawn_enemy_base(_x,_y,_role="") {
     e.skeleton_role=tank ? "guard" : (runner ? "scout" : "warrior");
     e.hp=e.max_hp;
     // fairy, snake and wisp (scripts/forest_enemies, 29.11.2026): rare, from minute 2.5 / 4 / 5.5 on
-    if(_role=="" && room==Room1){var fr=forest_enemy_roll(elapsed);if(fr!="")forest_enemy_setup(e,fr);}
+    if(_role=="" && level_actor_room()){var fr=forest_enemy_roll(elapsed);if(fr!="")forest_enemy_setup(e,fr);}
     return e;
 }
 function population_step(_spawner,_dt) {

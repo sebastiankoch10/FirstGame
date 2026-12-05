@@ -88,7 +88,7 @@ function dragon_draw(_b) {
     var sx=size*(1+breath*0.008),sy=size*(1+breath*0.012),alpha=_b.dragon_dying ? clamp((1.4-_b.v2_state_age)*2,0,1) : 1;
     var lift=0;if(_b.boss_cast=="slam" && _b.boss_state=="windup")lift=sin(pi*clamp(_b.v2_state_age/_b.enc_cfg.warning,0,1))*140;
     if(variable_instance_exists(_b,"bc_lift"))lift=max(lift,_b.bc_lift);
-    if(level_world_room())master_shadow_draw(_b.x,_b.y,100-lift*.25,25-lift*.08,.3);
+    if(level_actor_room())master_shadow_draw(_b.x,_b.y,100-lift*.25,25-lift*.08,.3);
     var col=_b.hurt_flash_timer>0 ? make_color_rgb(255,208,180) : element_tint(_b);
     // Composite dragon (dragon_parts) and whole poses baked at in-game size: drawn 1:1, never scaled or bent.
     if(DRAGON_PARTS_ENABLED && variable_instance_exists(_b,"dp")) {

@@ -1,4 +1,5 @@
 {
+  "passed": true,
   "checks": 627.0,
   "failures": [],
   "metrics": {
@@ -89,199 +90,6 @@
       0.0,
       0.0
     ],
-    "countdown_fps": [
-      {
-        "hz": 30.0,
-        "first_hit": 1.3000000000000007,
-        "warning": 1.3
-      },
-      {
-        "hz": 60.0,
-        "first_hit": 1.3000000000000003,
-        "warning": 1.3
-      },
-      {
-        "hz": 144.0,
-        "first_hit": 1.305555555555552,
-        "warning": 1.3
-      }
-    ],
-    "snapshots": [
-      {
-        "minute": 10.0,
-        "unlocked": 3.0,
-        "scaling": {
-          "hp": 1.9,
-          "tier": 1.0,
-          "minute": 10.0,
-          "projectiles": 0.0,
-          "speed": 1.07,
-          "projectile_speed": 1.08,
-          "damage": 1.6
-        },
-        "hp": 17480.0,
-        "boss": "storm_warden"
-      },
-      {
-        "minute": 20.0,
-        "unlocked": 6.0,
-        "scaling": {
-          "hp": 6.5,
-          "tier": 3.0,
-          "minute": 20.0,
-          "projectiles": 1.0,
-          "speed": 1.21,
-          "projectile_speed": 1.24,
-          "damage": 2.2
-        },
-        "hp": 59800.0,
-        "boss": "storm_warden"
-      },
-      {
-        "minute": 30.0,
-        "unlocked": 9.0,
-        "scaling": {
-          "hp": 14.5,
-          "tier": 5.0,
-          "minute": 30.0,
-          "projectiles": 2.0,
-          "speed": 1.35,
-          "projectile_speed": 1.4,
-          "damage": 2.8
-        },
-        "hp": 133400.0,
-        "boss": "storm_warden"
-      },
-      {
-        "minute": 10.0,
-        "unlocked": 3.0,
-        "scaling": {
-          "hp": 1.9,
-          "tier": 1.0,
-          "minute": 10.0,
-          "projectiles": 0.0,
-          "speed": 1.07,
-          "projectile_speed": 1.08,
-          "damage": 1.6
-        },
-        "hp": 24700.0,
-        "boss": "twins"
-      },
-      {
-        "minute": 20.0,
-        "unlocked": 6.0,
-        "scaling": {
-          "hp": 6.5,
-          "tier": 3.0,
-          "minute": 20.0,
-          "projectiles": 1.0,
-          "speed": 1.21,
-          "projectile_speed": 1.24,
-          "damage": 2.2
-        },
-        "hp": 84500.0,
-        "boss": "twins"
-      },
-      {
-        "minute": 30.0,
-        "unlocked": 9.0,
-        "scaling": {
-          "hp": 14.5,
-          "tier": 5.0,
-          "minute": 30.0,
-          "projectiles": 2.0,
-          "speed": 1.35,
-          "projectile_speed": 1.4,
-          "damage": 2.8
-        },
-        "hp": 188500.0,
-        "boss": "twins"
-      },
-      {
-        "minute": 10.0,
-        "unlocked": 3.0,
-        "scaling": {
-          "hp": 1.9,
-          "tier": 1.0,
-          "minute": 10.0,
-          "projectiles": 0.0,
-          "speed": 1.07,
-          "projectile_speed": 1.08,
-          "damage": 1.6
-        },
-        "hp": 17480.0,
-        "boss": "behemoth"
-      },
-      {
-        "minute": 20.0,
-        "unlocked": 6.0,
-        "scaling": {
-          "hp": 6.5,
-          "tier": 3.0,
-          "minute": 20.0,
-          "projectiles": 1.0,
-          "speed": 1.21,
-          "projectile_speed": 1.24,
-          "damage": 2.2
-        },
-        "hp": 59800.0,
-        "boss": "behemoth"
-      },
-      {
-        "minute": 30.0,
-        "unlocked": 9.0,
-        "scaling": {
-          "hp": 14.5,
-          "tier": 5.0,
-          "minute": 30.0,
-          "projectiles": 2.0,
-          "speed": 1.35,
-          "projectile_speed": 1.4,
-          "damage": 2.8
-        },
-        "hp": 133400.0,
-        "boss": "behemoth"
-      }
-    ],
-    "performance": {
-      "max_frame_ms": 16.955,
-      "measurement": "Native get_timer frames with150 AI enemies, heavy rain and boss acid. Short sample; PNG export outside measurement.",
-      "enemies": 150.0,
-      "frames": 60.0,
-      "mean_frame_ms": 16.667183333333337
-    },
-    "random_selection": [
-      "twins",
-      "storm_warden",
-      "storm_warden",
-      "storm_warden",
-      "behemoth",
-      "storm_warden",
-      "twins",
-      "behemoth",
-      "storm_warden",
-      "storm_warden",
-      "twins",
-      "behemoth",
-      "twins",
-      "storm_warden",
-      "storm_warden",
-      "behemoth",
-      "behemoth",
-      "twins",
-      "storm_warden",
-      "behemoth",
-      "twins",
-      "storm_warden",
-      "storm_warden",
-      "storm_warden",
-      "twins",
-      "behemoth",
-      "storm_warden",
-      "storm_warden",
-      "storm_warden",
-      "behemoth"
-    ],
     "twins_abilities": [
       {
         "ability": 1.0,
@@ -357,12 +165,204 @@
         "ability": 9.0,
         "damage": 84.0
       }
+    ],
+    "countdown_fps": [
+      {
+        "hz": 30.0,
+        "first_hit": 1.3000000000000007,
+        "warning": 1.3
+      },
+      {
+        "hz": 60.0,
+        "first_hit": 1.3000000000000003,
+        "warning": 1.3
+      },
+      {
+        "hz": 144.0,
+        "first_hit": 1.305555555555552,
+        "warning": 1.3
+      }
+    ],
+    "snapshots": [
+      {
+        "minute": 10.0,
+        "unlocked": 3.0,
+        "hp": 17480.0,
+        "scaling": {
+          "hp": 1.9,
+          "tier": 1.0,
+          "minute": 10.0,
+          "speed": 1.07,
+          "projectiles": 0.0,
+          "projectile_speed": 1.08,
+          "damage": 1.6
+        },
+        "boss": "storm_warden"
+      },
+      {
+        "minute": 20.0,
+        "unlocked": 6.0,
+        "hp": 59800.0,
+        "scaling": {
+          "hp": 6.5,
+          "tier": 3.0,
+          "minute": 20.0,
+          "speed": 1.21,
+          "projectiles": 1.0,
+          "projectile_speed": 1.24,
+          "damage": 2.2
+        },
+        "boss": "storm_warden"
+      },
+      {
+        "minute": 30.0,
+        "unlocked": 9.0,
+        "hp": 133400.0,
+        "scaling": {
+          "hp": 14.5,
+          "tier": 5.0,
+          "minute": 30.0,
+          "speed": 1.35,
+          "projectiles": 2.0,
+          "projectile_speed": 1.4,
+          "damage": 2.8
+        },
+        "boss": "storm_warden"
+      },
+      {
+        "minute": 10.0,
+        "unlocked": 3.0,
+        "hp": 24700.0,
+        "scaling": {
+          "hp": 1.9,
+          "tier": 1.0,
+          "minute": 10.0,
+          "speed": 1.07,
+          "projectiles": 0.0,
+          "projectile_speed": 1.08,
+          "damage": 1.6
+        },
+        "boss": "twins"
+      },
+      {
+        "minute": 20.0,
+        "unlocked": 6.0,
+        "hp": 84500.0,
+        "scaling": {
+          "hp": 6.5,
+          "tier": 3.0,
+          "minute": 20.0,
+          "speed": 1.21,
+          "projectiles": 1.0,
+          "projectile_speed": 1.24,
+          "damage": 2.2
+        },
+        "boss": "twins"
+      },
+      {
+        "minute": 30.0,
+        "unlocked": 9.0,
+        "hp": 188500.0,
+        "scaling": {
+          "hp": 14.5,
+          "tier": 5.0,
+          "minute": 30.0,
+          "speed": 1.35,
+          "projectiles": 2.0,
+          "projectile_speed": 1.4,
+          "damage": 2.8
+        },
+        "boss": "twins"
+      },
+      {
+        "minute": 10.0,
+        "unlocked": 3.0,
+        "hp": 17480.0,
+        "scaling": {
+          "hp": 1.9,
+          "tier": 1.0,
+          "minute": 10.0,
+          "speed": 1.07,
+          "projectiles": 0.0,
+          "projectile_speed": 1.08,
+          "damage": 1.6
+        },
+        "boss": "behemoth"
+      },
+      {
+        "minute": 20.0,
+        "unlocked": 6.0,
+        "hp": 59800.0,
+        "scaling": {
+          "hp": 6.5,
+          "tier": 3.0,
+          "minute": 20.0,
+          "speed": 1.21,
+          "projectiles": 1.0,
+          "projectile_speed": 1.24,
+          "damage": 2.2
+        },
+        "boss": "behemoth"
+      },
+      {
+        "minute": 30.0,
+        "unlocked": 9.0,
+        "hp": 133400.0,
+        "scaling": {
+          "hp": 14.5,
+          "tier": 5.0,
+          "minute": 30.0,
+          "speed": 1.35,
+          "projectiles": 2.0,
+          "projectile_speed": 1.4,
+          "damage": 2.8
+        },
+        "boss": "behemoth"
+      }
+    ],
+    "performance": {
+      "frames": 60.0,
+      "mean_frame_ms": 16.745116666666668,
+      "max_frame_ms": 29.797,
+      "measurement": "Native get_timer frames with150 AI enemies, heavy rain and boss acid. Short sample; PNG export outside measurement.",
+      "enemies": 150.0
+    },
+    "random_selection": [
+      "twins",
+      "storm_warden",
+      "storm_warden",
+      "storm_warden",
+      "behemoth",
+      "storm_warden",
+      "twins",
+      "behemoth",
+      "storm_warden",
+      "storm_warden",
+      "twins",
+      "behemoth",
+      "twins",
+      "storm_warden",
+      "storm_warden",
+      "behemoth",
+      "behemoth",
+      "twins",
+      "storm_warden",
+      "behemoth",
+      "twins",
+      "storm_warden",
+      "storm_warden",
+      "storm_warden",
+      "twins",
+      "behemoth",
+      "storm_warden",
+      "storm_warden",
+      "storm_warden",
+      "behemoth"
     ]
   },
   "scope": "Current production functions and input-injected actual Player/Controller Steps in isolated native runner. Targeted regressions and short rendered150-enemy stress fixture; not full runs or human playtests.",
-  "passed": true,
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\regression\\20261205-150516",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\regression\\20261205-172035",
   "screenshots": [
     "qacapture-crowd150-heavy-rain.png",
     "qacapture-hud-full-build-1280.png",

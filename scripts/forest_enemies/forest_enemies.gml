@@ -80,7 +80,9 @@ function forest_fx_draw() {
         if(f.age>=f.dur || !sprite_exists(f.spr)){array_delete(global.forest_fx,i,1);continue;}
         var p=f.age/f.dur,fr=clamp(f.f0+floor(p*(f.f1-f.f0+1)),f.f0,f.f1),al=p>.7 ? (1-p)/.3 : 1;
         if(f.glow)gpu_set_blendmode(bm_add);
+        var up=w3_fx_up(f.x,f.y);
         draw_sprite_ext(f.spr,fr,round(f.x),round(f.y),f.scale,f.scale,f.rot,c_white,al);
+        w3_fx_end(up);
         if(f.glow)gpu_set_blendmode(bm_normal);
     }
     draw_set_alpha(1);draw_set_color(c_white);
@@ -88,6 +90,8 @@ function forest_fx_draw() {
 /// The snake's spit in flight: the first two phases of its effect, turned into its flight.
 function forest_bullet_draw(_b) {
     var spr=asset_get_index("spr_fx_en_spit");
+    var up=w3_fx_up(_b.x,_b.y);
     if(sprite_exists(spr))draw_sprite_ext(spr,floor(_b.age*10) mod 2,round(_b.x),round(_b.y),1,1,point_direction(0,0,_b.vx,_b.vy),c_white,1);
     else {draw_set_color(make_color_rgb(170,220,60));draw_circle(_b.x,_b.y,_b.radius,false);draw_set_color(c_white);}
+    w3_fx_end(up);
 }

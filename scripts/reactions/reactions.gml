@@ -318,17 +318,18 @@ function rx_soul_attach(_t) {
 }
 /// One column of a reaction sheet layer in element _el (vfx index), one pixel size, own side; turned forms that point
 /// left are mirrored vertically so their upper edge stays up (as tech_loop_draw).
-function rx_sheet_draw(_key,_layer,_col,_x,_y,_el,_turn=0,_alpha=1) {
+/// _fy: the ground under a form that hangs or flies (3D level: it stands upright over that point, scripts/world3d).
+function rx_sheet_draw(_key,_layer,_col,_x,_y,_el,_turn=0,_alpha=1,_fy=undefined) {
     var spr=tech_sprite(_key,_layer);if(spr<0)return;
-    var on=style_ramp_any(_el,0);
+    var on=style_ramp_any(_el,0),up=w3_fx_up(_x,is_undefined(_fy) ? _y : _fy);
     draw_sprite_ext(spr,clamp(_col,0,sprite_get_number(spr)-1),round(_x),round(_y),1,(_turn>90 && _turn<270) ? -1 : 1,_turn,c_white,_alpha);
-    style_ramp_end(on);
+    style_ramp_end(on);w3_fx_end(up);
 }
 /// A lasting form: phase in (sheet _an), the loop at 10 images a second, phase out (sheet _aus) from _end on (-1: not yet).
-function rx_hold_draw(_key,_layer,_x,_y,_el,_age,_end,_alpha=1) {
-    if(_end>=0 && _age>=_end)rx_sheet_draw(_key+"_aus",_layer,floor((_age-_end)/RX_HOLD_IO*4),_x,_y,_el,0,_alpha);
-    else if(_age<RX_HOLD_IO)rx_sheet_draw(_key+"_an",_layer,floor(_age/RX_HOLD_IO*4),_x,_y,_el,0,_alpha);
-    else rx_sheet_draw(_key,_layer,floor((_age-RX_HOLD_IO)*10) mod 8,_x,_y,_el,0,_alpha);
+function rx_hold_draw(_key,_layer,_x,_y,_el,_age,_end,_alpha=1,_fy=undefined) {
+    if(_end>=0 && _age>=_end)rx_sheet_draw(_key+"_aus",_layer,floor((_age-_end)/RX_HOLD_IO*4),_x,_y,_el,0,_alpha,_fy);
+    else if(_age<RX_HOLD_IO)rx_sheet_draw(_key+"_an",_layer,floor(_age/RX_HOLD_IO*4),_x,_y,_el,0,_alpha,_fy);
+    else rx_sheet_draw(_key,_layer,floor((_age-RX_HOLD_IO)*10) mod 8,_x,_y,_el,0,_alpha,_fy);
 }
 function rx_body_layer(_b,_layer,_li) {
     if(_b.hold){rx_hold_draw(_b.key,_layer,_b.x,_b.y,_b.els[_li],_b.age,_b.ending);return;}
@@ -356,8 +357,8 @@ function rx_fx_draw(_layer) {
             case "eissplitter":{var c=floor(f.age*10) mod 6;rx_sheet_draw("rx_eissplitter",_layer,c<4 ? c : 6-c,f.x,f.y,2,f.angle);break;}
             case "gewitterwolke":{var gy=f.y+10,e=f.duration-RX_HOLD_IO;
                 if(li==0){var q=clamp(min(f.age,f.duration-f.age)/RX_HOLD_IO,0,1);draw_set_alpha(.2*q);draw_set_color(c_black);draw_ellipse(f.x-50,gy-12,f.x+50,gy+12,false);draw_set_alpha(1);draw_set_color(c_white);
-                    rx_hold_draw("rx_gewitterwolke","f",f.x,gy-120,"storm",f.age,e);rx_hold_draw("rx_gewitterwolke","k",f.x,gy-120,"storm",f.age,e);}
-                else if(li==2)rx_hold_draw("rx_gewitterwolke","n",f.x,gy-120,3,f.age,e);
+                    rx_hold_draw("rx_gewitterwolke","f",f.x,gy-120,"storm",f.age,e,1,gy);rx_hold_draw("rx_gewitterwolke","k",f.x,gy-120,"storm",f.age,e,1,gy);}
+                else if(li==2)rx_hold_draw("rx_gewitterwolke","n",f.x,gy-120,3,f.age,e,1,gy);
                 break;}
             default:{var r=f.rxf=="schneesturm" ? 60 : 70,lit=f.rxf=="dampf" ? "fkn" : "f",E=rx_form_els(f.rxf),fy=f.y+round(r*.3),e=f.duration-RX_HOLD_IO,al=f.rxf=="dampf" ? .75 : 1; // steam lets the bodies show through
                 if(li==0){for(var l=0;l<3;l++){var L=string_char_at("fkn",l+1);if(string_pos(L,lit)>0)rx_hold_draw("rx_"+f.rxf,L,f.x,fy,E[l],f.age,e,al);}}
@@ -367,7 +368,7 @@ function rx_fx_draw(_layer) {
     for(var i=0;i<array_length(R.jumps);i++){var j=R.jumps[i],p=clamp(j.age/j.dur,0,1),h=18+point_distance(j.x,j.y,j.tx,j.ty)*.25,gx=lerp(j.x,j.tx,p),gy=lerp(j.y,j.ty,p),py=gy-20-sin(p*pi)*h;
         var a=point_direction(0,0,j.tx-j.x,(j.ty-j.y)-h*pi*cos(p*pi)),ly=(a>90 && a<270) ? 12 : -12; // turn around the middle of the flame, not its base line
         if(li==0){draw_set_alpha(.22);draw_set_color(c_black);draw_ellipse(gx-6,gy-2,gx+6,gy+2,false);draw_set_alpha(1);draw_set_color(c_white);}
-        rx_sheet_draw("rx_seelenflamme_sprung",_layer,floor(p*8),gx-ly*dsin(a),py-ly*dcos(a),li==2 ? "soulember" : "soulfire",a);}
+        rx_sheet_draw("rx_seelenflamme_sprung",_layer,floor(p*8),gx-ly*dsin(a),py-ly*dcos(a),li==2 ? "soulember" : "soulfire",a,1,gy);}
     if(li==2 && array_length(R.sparks)>0 && instance_exists(ObjectPlayer)){var pl=ObjectPlayer,c=style_ramp(7);
         for(var i=0;i<array_length(R.sparks);i++){var s=R.sparks[i];
             for(var q=0;q<3;q++){var p=clamp((s.age-q*.05)/s.dur,0,1);if(p<=0 || p>=1)continue;
@@ -383,9 +384,12 @@ function rx_draw() {
     // The world font has digits and capitals only (combat_feedback world_font): until 05.12.2026 only the first letter of
     // a name showed ("D" of "Dampf!"). Capitals without "!"; the name pops in at twice its size for 0.12 s (whole
     // factors keep the pixel grid; user 05.12.2026: the moment of the reaction must be seen), then rises and fades.
+    var w3=global.w3_fx; // 3D level: names stand upright over their place (scripts/world3d)
     for(var i=0;i<array_length(L);i++){var l=L[i],a=clamp(1.4-l.age,0,1),yy=round(l.y-l.age*22),sc=l.age<.12 ? 2 : 1,t=string_upper(string_replace_all(l.name,"!",""));
+        if(w3)w3_up(l.x,l.y);
         draw_set_alpha(a*.8);draw_set_color(c_black);draw_text_transformed(round(l.x)+sc,yy+sc,t,sc,sc,0);
         draw_set_alpha(a);draw_set_color(merge_color(l.c1,l.c2,.5+.5*sin(l.age*12)));draw_text_transformed(round(l.x),yy,t,sc,sc,0);}
+    if(w3)w3_ground();
     draw_set_font(-1);draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_alpha(1);draw_set_color(c_white);
 }
 /// Fields of the reactions (kinds "cx_steam", "cx_shard", "cx_twist", "cx_cloud"; through combo_field_step / _draw).

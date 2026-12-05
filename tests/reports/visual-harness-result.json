@@ -3,13 +3,13 @@
   "checks": 30.0,
   "failures": [],
   "metrics": {
-    "hero_cells": 88.0,
     "arcanist_cells": 88.0,
     "ranger_cells": 88.0,
-    "samurai_cells": 88.0
+    "samurai_cells": 88.0,
+    "hero_cells": 88.0
   },
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\visual\\20261205-154145",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\visual\\20261205-180525",
   "exceptions": [],
   "captures": [
     "Mage-figure.png",

@@ -1,0 +1,141 @@
+{
+ "format": "pos3f_nrm3f_rgba8_uv2f",
+ "stride": 36,
+ "pieces": {
+  "saeule": {
+   "parts": [
+    {
+     "file": "saeule__gravur.vbuf",
+     "texture": "",
+     "colour": [
+      23,
+      41,
+      43
+     ],
+     "vertices": 480
+    },
+    {
+     "file": "saeule__stein.vbuf",
+     "texture": "tex_kalkstein_farbe.png",
+     "colour": [
+      255,
+      255,
+      255
+     ],
+     "vertices": 3132
+    }
+   ],
+   "size": [
+    58.6,
+    58.6,
+    192.0
+   ]
+  },
+  "saeule_bruch": {
+   "parts": [
+    {
+     "file": "saeule_bruch__stein.vbuf",
+     "texture": "tex_kalkstein_farbe.png",
+     "colour": [
+      255,
+      255,
+      255
+     ],
+     "vertices": 1776
+    }
+   ],
+   "size": [
+    57.6,
+    57.6,
+    75.8
+   ]
+  },
+  "bogen": {
+   "parts": [
+    {
+     "file": "bogen__stein.vbuf",
+     "texture": "tex_kalkstein_farbe.png",
+     "colour": [
+      255,
+      255,
+      255
+     ],
+     "vertices": 7452
+    }
+   ],
+   "size": [
+    284.2,
+    46.1,
+    215.5
+   ]
+  },
+  "fels_gross": {
+   "parts": [
+    {
+     "file": "fels_gross__stein.vbuf",
+     "texture": "tex_kalkstein_farbe.png",
+     "colour": [
+      255,
+      255,
+      255
+     ],
+     "vertices": 240
+    }
+   ],
+   "size": [
+    191.9,
+    126.7,
+    113.3
+   ]
+  },
+  "fels_klein": {
+   "parts": [
+    {
+     "file": "fels_klein__stein.vbuf",
+     "texture": "tex_kalkstein_farbe.png",
+     "colour": [
+      255,
+      255,
+      255
+     ],
+     "vertices": 240
+    }
+   ],
+   "size": [
+    66.4,
+    52.3,
+    32.9
+   ]
+  },
+  "feuerschale": {
+   "parts": [
+    {
+     "file": "feuerschale__bronze.vbuf",
+     "texture": "tex_bronze_farbe.png",
+     "colour": [
+      255,
+      255,
+      255
+     ],
+     "vertices": 924
+    },
+    {
+     "file": "feuerschale__stein.vbuf",
+     "texture": "tex_kalkstein_farbe.png",
+     "colour": [
+      255,
+      255,
+      255
+     ],
+     "vertices": 744
+    }
+   ],
+   "size": [
+    55.7,
+    55.7,
+    59.5
+   ]
+  }
+ },
+ "stone": "tex_kalkstein_farbe.png"
+}

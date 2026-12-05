@@ -234,7 +234,7 @@ function equipment_world_draw() {
     if(!variable_global_exists("equipment_drops"))return;
     var t=current_time/1000;
     for(var i=0;i<array_length(global.equipment_drops);i++) {
-        var d=global.equipment_drops[i],col=equipment_rarity_color(d.item.rarity),bob=sin(t*3+i)*3,fade=clamp(d.age*3,0,1);
+        var d=global.equipment_drops[i],col=equipment_rarity_color(d.item.rarity),bob=sin(t*3+i)*3,fade=clamp(d.age*3,0,1),up=w3_fx_up(d.x,d.y);
         gpu_set_blendmode(bm_add);
         draw_set_color(col);
         for(var k=0;k<4;k++){draw_set_alpha((.10-k*.02)*fade);draw_rectangle(d.x-3+k*-1,d.y-14-(70-k*12),d.x+3+k,d.y-14,false);}
@@ -244,6 +244,7 @@ function equipment_world_draw() {
         var ic=equipment_item_icon(d.item);
         if(sprite_exists(ic.spr))draw_sprite_ext(ic.spr,ic.frame,d.x,d.y-16+bob,.75,.75,0,c_white,fade);
         else{draw_set_color(col);draw_circle(d.x,d.y-16+bob,7,false);}
+        w3_fx_end(up);
     }
     draw_set_alpha(1);draw_set_color(c_white);
 }

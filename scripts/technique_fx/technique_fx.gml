@@ -79,16 +79,18 @@ function tech_frame(_spr,_row,_col) {var n=sprite_get_number(_spr);return n>8 ? 
 /// and n after it; enemy ones with the boss attacks in the readability layer, Kampf & Begegnungen 8).
 function tech_fx_draw(_layer,_side=0) {
     var n=array_length(global.tech_fx);if(n==0)return;
-    var li=_layer=="f" ? 0 : (_layer=="k" ? 1 : 2);
+    var li=_layer=="f" ? 0 : (_layer=="k" ? 1 : 2),w3=global.w3_fx; // 3D level: every form stands upright at its place (scripts/world3d)
     for(var i=0;i<n;i++) {
         var f=global.tech_fx[i];if(f.side!=_side || f.age<0)continue;
         var spr=tech_sprite(f.key,_layer);if(spr<0)continue;
         var col=f.from+floor(f.age/f.dur*f.cols),s=TECH_SCALE*f.k;
         var on=style_ramp_any(is_array(f.el) ? f.el[li] : f.el,f.side); // element or matter (style_material)
+        if(w3)w3_up(f.x,f.y);
         // a form turned to the left is mirrored vertically, so its upper edge stays up (as in tech_loop_draw)
         draw_sprite_ext(spr,tech_frame(spr,f.row,col),round(f.x),round(f.y),s,(f.turn>90 && f.turn<270) ? -s : s,f.turn,c_white,f.alpha);
         style_ramp_end(on);
     }
+    if(w3)w3_ground();
 }
 /// A shell that holds (Dauerform): loops the eight columns of its row at about 10 images a second around a figure.
 /// Called every frame while it holds: _back true draws the far half behind the figure (ObjectPlayer Draw), false the
@@ -104,9 +106,9 @@ function tech_loop_draw(_key,_x,_y,_el,_row,_t,_alpha,_side,_k=1,_turn=0,_c0=0,_
     var n=_c1-_c0+1,i=floor((_t<0 ? current_time/1000 : _t)*10),col;
     if(n>=8)col=_c0+(i mod n);else{var m=max(1,2*n-2),j=i mod m;col=_c0+(j<n ? j : m-j);}
     if(_side==0)_k=min(_k,1); // own forms in one pixel size (04.12.2026)
-    var s=TECH_SCALE*_k,ys=(_turn>90 && _turn<270) ? -s : s,on=style_ramp_begin(_el,_side,true);
+    var s=TECH_SCALE*_k,ys=(_turn>90 && _turn<270) ? -s : s,on=style_ramp_begin(_el,_side,true),up=w3_fx_up(_x,_y);
     for(var l=0;l<array_length(_layers);l++){var spr=tech_sprite(_key,_layers[l]);if(spr>=0)draw_sprite_ext(spr,tech_frame(spr,_row,col),round(_x),round(_y),s,ys,_turn,c_white,_alpha);}
-    style_ramp_end(on);
+    style_ramp_end(on);w3_fx_end(up);
 }
 /// A projectile of the technique book (Flug, Techniken & Farben 2.1): the full columns 3-5 pulse while it flies, drawn
 /// along its flight direction _dir (the sheets point right). _row: Stufe; enemy shots use Stufe 1 (row 0).
@@ -148,9 +150,9 @@ function tech_form_draw(_name,_state,_x,_y,_dir,_t,_alpha=1,_k=1,_col=-1,_el=-1)
     var spr=tech_form_sprite(_name,_state);if(spr<0)return false;
     var cols=max(1,sprite_get_number(spr) div 8),row=((round((270-_dir)/45) mod 8)+8) mod 8;
     var c=_col>=0 ? min(_col,cols-1) : (_state=="tod" ? min(cols-1,floor(_t*6)) : floor(_t*(_state=="laufen" ? 10 : 5)) mod cols);
-    var on=_el>=0 ? style_ramp_begin(_el,0,true) : false;
+    var on=_el>=0 ? style_ramp_begin(_el,0,true) : false,up=w3_fx_up(_x,_y);
     draw_sprite_ext(spr,row*cols+c,round(_x),round(_y),_k,_k,0,c_white,_alpha);
-    style_ramp_end(on);
+    style_ramp_end(on);w3_fx_end(up);
     return true;
 }
 /// Ring band (Techniken & Farben 2.6, second delivery): the band piece of Codex is tileable along x and starts at its
@@ -179,12 +181,14 @@ function tech_band_ring(_key,_cx,_cy,_r,_el,_row,_t,_alpha,_side,_a0=0,_a1=360,_
     }
     var n=array_length(P);if(n==0)return;
     array_sort(P,function(_p,_q){return _p[0]-_q[0];});
-    var on=style_ramp_begin(_el,_side,true),far=make_color_rgb(178,178,178);
+    var on=style_ramp_begin(_el,_side,true),far=make_color_rgb(178,178,178),w3=global.w3_fx;
+    if(w3)w3_camera_set();
     for(var l=0;l<3;l++){var s=L[l];if(s<0)continue;
         for(var i=0;i<n;i++){var p=P[i],W=p[3],c=p[0]<_cy ? far : c_white,y0=round(p[0])-oy,w1=min(W,cw-p[2]),al=_alpha*p[4];
+            if(w3)w3_up(p[1]+W*.5,p[0],false); // 3D level: every slice stands on its own point of the circle
             draw_sprite_part_ext(s,fr,p[2],0,w1,ch,p[1],y0,1,1,c,al);
             if(w1<W)draw_sprite_part_ext(s,fr,0,0,W-w1,ch,p[1]+w1,y0,1,1,c,al);}}
-    style_ramp_end(on);
+    style_ramp_end(on);if(w3)w3_ground();
 }
 /// Crests that break out of the ground on a circle (Bodenwelle, second delivery): one-shot pieces of _key stand on the
 /// circle of radius _r, about one per piece width, far before near and the far ones darker. Drawn every frame from the
@@ -196,10 +200,11 @@ function tech_crest_ring(_key,_cx,_cy,_r,_el,_row,_age,_dur,_alpha,_side,_from=0
     var w=tech_width(_key,_row)*_k,n=_r<8 ? 1 : clamp(round(2*pi*_r/(w*.8)),3,12),P=[]; // pieces about 0.8 of their width apart
     for(var i=0;i<n;i++){var a=i*360/n+90+180/n;array_push(P,[_cy+lengthdir_y(_r,a),_cx+lengthdir_x(_r,a)]);}
     array_sort(P,function(_p,_q){return _p[0]-_q[0];});
-    var on=style_ramp_begin(_el,_side,true),far=make_color_rgb(170,170,170),s=TECH_SCALE*_k;
+    var on=style_ramp_begin(_el,_side,true),far=make_color_rgb(170,170,170),s=TECH_SCALE*_k,w3=global.w3_fx;
     for(var i=0;i<n;i++){var p=P[i],c=(n>1 && p[0]<_cy-2) ? far : c_white;
+        if(w3)w3_up(p[1],p[0]);
         for(var l=0;l<3;l++){var spr=tech_sprite(_key,["f","k","n"][l]);if(spr>=0)draw_sprite_ext(spr,tech_frame(spr,_row,col),round(p[1]),round(p[0]),s,s,0,c,_alpha);}}
-    style_ramp_end(on);
+    style_ramp_end(on);if(w3)w3_ground();
 }
 /// The same crests as one-shot forms (tech_fx) for a moment that no lasting effect draws (a reaction): at most eight
 /// pieces round the circle, far before near, from the build-up column.
@@ -218,10 +223,11 @@ function tech_crest_line(_key,_x0,_y0,_x1,_y1,_el,_row,_age,_dur,_alpha,_side,_s
     var n=max(1,round(len/(w*lerp(.3,.6,dx)))+1),P=[];
     for(var i=0;i<n;i++){var u=n==1 ? .5 : i/(n-1);array_push(P,[lerp(_y0,_y1,u),lerp(_x0,_x1,u),u*len/_speed]);}
     array_sort(P,function(_p,_q){return _p[0]-_q[0];});
-    var on=style_ramp_begin(_el,_side,true),s=TECH_SCALE*_k;
+    var on=style_ramp_begin(_el,_side,true),s=TECH_SCALE*_k,w3=global.w3_fx;
     for(var i=0;i<n;i++){var p=P[i],col=floor((_age-p[2])/_dur*8);if(col<0 || col>7)continue;
+        if(w3)w3_up(p[1],p[0]);
         for(var l=0;l<3;l++){var spr=tech_sprite(_key,["f","k","n"][l]);if(spr>=0)draw_sprite_ext(spr,tech_frame(spr,_row,col),round(p[1]),round(p[0]),s,s,0,c_white,_alpha);}}
-    style_ramp_end(on);
+    style_ramp_end(on);if(w3)w3_ground();
 }
 /// Travelling front (Wandernde Front, second delivery): Codex drew three views, to the side (right; mirrored for left),
 /// away (up) and toward the viewer (down); the height always points up the screen, nothing is turned. The front stands
@@ -235,9 +241,10 @@ function tech_front_draw(_x,_y,_dir,_width,_el,_row,_t,_run,_alpha,_side,_k=1,_c
     var xs=(side && c<0) ? -1 : 1,s=TECH_SCALE*_k,n=side ? 3 : 1,P=[];
     for(var i=0;i<n;i++){var off=n==1 ? 0 : (i-1)*_width/3;array_push(P,[_y+lengthdir_y(off,_dir+90),_x+lengthdir_x(off,_dir+90)]);}
     array_sort(P,function(_p,_q){return _p[0]-_q[0];}); // the far (upper) one first
-    var on=style_ramp_begin(_el,_side,true);
+    var on=style_ramp_begin(_el,_side,true),w3=global.w3_fx;
     // while it travels the copies swing between contact and follow-through out of step, so they are not one stamp
     for(var i=0;i<n;i++){var ci=run ? 2+((floor((_t-.16)*8)+i) mod 2) : col;
+        if(w3)w3_up(P[i][1],P[i][0]);
         for(var l=0;l<3;l++){var spr=tech_sprite(key,["f","k","n"][l]);if(spr>=0)draw_sprite_ext(spr,tech_frame(spr,_row,ci),round(P[i][1]),round(P[i][0]),s*xs,s,0,_col,_alpha);}}
-    style_ramp_end(on);
+    style_ramp_end(on);if(w3)w3_ground();
 }

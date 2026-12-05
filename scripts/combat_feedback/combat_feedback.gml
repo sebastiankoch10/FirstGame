@@ -96,7 +96,7 @@ function damage_number_add(_target,_amount,_sid,_status=false) {
         var label=global.damage_labels[i];if(label.target==_target.id && label.sid==_sid && label.status && label.age<0.45) {label.amount+=_amount;return;}
     }
     if(array_length(global.damage_labels)>=96)array_delete(global.damage_labels,0,1);
-    array_push(global.damage_labels,{target:_target.id,sid:_sid,source_kind:source_kind,status:_status,amount:_amount,x:_target.x+(array_length(global.damage_labels) mod 3-1)*7,y:_target.y-45,age:0,color:color});
+    array_push(global.damage_labels,{target:_target.id,sid:_sid,source_kind:source_kind,status:_status,amount:_amount,x:_target.x+(array_length(global.damage_labels) mod 3-1)*7,y:_target.y-45,fy:_target.y,age:0,color:color}); // fy: the feet (3D level: the number stands over them)
 }
 function impact_add(_x,_y,_kind,_direction=0) {
     if(!variable_global_exists("impact_fx"))global.impact_fx=[];
@@ -108,8 +108,10 @@ function feedback_step(_dt) {
     for(var i=array_length(global.damage_labels)-1;i>=0;i--) {global.damage_labels[i].age+=_dt;if(global.damage_labels[i].age>=0.7)array_delete(global.damage_labels,i,1);}
 }
 function feedback_draw() {
+    var w3=global.w3_fx; // 3D level: hit sparks and numbers stand upright at the body (scripts/world3d)
     for(var i=0;i<array_length(global.impact_fx);i++) {
         var e=global.impact_fx[i],f=e.age/0.22,col=style_ramp(style_kind_element(e.kind))[1]; // central table (style_colors, K46)
+        if(w3)w3_up(e.x,e.y);
         draw_set_alpha(1-f);draw_set_color(col);
         for(var n=0;n<5;n++) {
             var a=e.dir+n*72,r=5+f*18;
@@ -120,8 +122,10 @@ function feedback_draw() {
     draw_set_halign(fa_center);draw_set_valign(fa_bottom);draw_set_font(world_font());
     for(var i=0;i<array_length(global.damage_labels);i++) {
         var d=global.damage_labels[i];draw_set_alpha(min(1,(0.7-d.age)*4));draw_set_color(d.color);
+        if(w3)w3_up(d.x,d.fy);
         draw_text(round(d.x),round(d.y-d.age*27),string_format(d.amount,0,d.amount<1 ? 2 : (d.status ? 1 : 0)));
     }
+    if(w3)w3_ground();
     draw_set_font(-1);draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_alpha(1);draw_set_color(c_white);
 }
 function projectile_setup() {
@@ -151,9 +155,11 @@ function projectile_draw() {
 }
 function pickup_hint_draw() {
     with(ObjectMagnetOrb) {
+        w3_fx_up(x,y);
         draw_set_color(make_color_rgb(122,255,242));draw_circle(x,y-12,21,true);
         if(instance_exists(ObjectPlayer) && point_distance(x,y,ObjectPlayer.x,ObjectPlayer.y)<100) {draw_set_halign(fa_center);draw_set_font(world_font());draw_text(round(x),round(y-42),"MAGNET");draw_set_font(-1);draw_set_halign(fa_left);}
     }
+    w3_fx_end(global.w3_fx);
     draw_set_color(c_white);
 }
 /// Pixel font for numbers in the world (tests/tools/art/build_pixel_font.py): 5x7 glyphs, white fill (tinted by the

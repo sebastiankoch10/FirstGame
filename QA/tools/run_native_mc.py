@@ -45,8 +45,9 @@ def build(work, phase):
     project.mkdir(parents=True)
     # Always the current project. The phase "baseline" (the Codex snapshot of 24.11. in QA/baseline/project) was removed
     # on 30.11.: today's bot and telemetry anchors no longer fit that code, so its builds failed.
-    for name in ('objects', 'scripts', 'sprites', 'sounds', 'tilesets', 'rooms', 'options', 'shaders'):
-        shutil.copytree(ROOT / name, project / name)
+    for name in ('objects', 'scripts', 'sprites', 'sounds', 'tilesets', 'rooms', 'options', 'shaders', 'datafiles'):  # datafiles: models of the 3D level
+        if (ROOT / name).exists():
+            shutil.copytree(ROOT / name, project / name)
     yyp = loads((ROOT / 'FirstGame.yyp').read_text(encoding='utf-8-sig'))
     yyp['name'] = yyp['%Name'] = 'FirstGameNativeMC'
     write(project / 'FirstGameNativeMC.yyp', dumps(yyp))

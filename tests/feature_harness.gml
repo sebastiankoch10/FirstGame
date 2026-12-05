@@ -1392,6 +1392,7 @@ function ft_controller_tick() {
             }
             if(f==40){
                 ft_check(run_stats_get(103).casts>global.ft_rx_cast,"the partner of a fusion casts on its own clock");
+                ft_w3_checks(); // the camera of the 3D level 2 (scripts/world3d)
                 ft_clear();global.active_spells=[];rx_reset();global.spell_fields=[];dev_cheats().god=false;global.ft_stage=13;global.ft_frame=0;
             }
             break;
@@ -1456,4 +1457,32 @@ function ft_world_capture() {
     if(!variable_global_exists("ft_world_shot") || global.ft_world_shot=="")return;
     if(surface_exists(application_surface))surface_save(application_surface,"ftcapture-"+global.ft_world_shot+".png");
     global.ft_world_shot="";
+}
+
+// 3D level (scripts/world3d): the camera math and the matrices GameMaker draws with agree (orientation, billboard foot)
+function ft_w3_checks() {
+    var keep=variable_global_exists("w3") ? global.w3 : undefined,kd=variable_global_exists("w3_draw") && global.w3_draw;
+    global.w3={on:false,fx:2048,fy:2048,basis:w3_basis(2048,2048),view:w3_view_matrix(2048,2048),pid:matrix_build_identity()};
+    var c=w3_project(2048,2048,0);
+    ft_check(abs(c[0]-VIEW_W*.5)<.01 && abs(c[1]-VIEW_H*.5)<.01,"w3: the focus point lies in the middle of the picture");
+    var worst=0,pts=[[1900,1850],[2300,2200],[2048,2400],[1700,1700]];
+    for(var i=0;i<4;i++){var q=w3_project(pts[i][0],pts[i][1],0),g=w3_unproject(q[0],q[1]);worst=max(worst,point_distance(g[0],g[1],pts[i][0],pts[i][1]));}
+    ft_check(worst<.5,"w3: ground -> picture -> ground is exact (error "+string(worst)+")");
+    var e=w3_project(2148,2048,0),n=w3_project(2048,1948,0);
+    ft_check(e[0]>VIEW_W*.5+50 && n[1]<VIEW_H*.5-50,"w3: east is right and north is up in the camera math");
+    var s=surface_create(VIEW_W,VIEW_H),ov=matrix_get(matrix_view),op=matrix_get(matrix_projection),ow=matrix_get(matrix_world);
+    surface_set_target(s);draw_clear_alpha(c_black,0);
+    matrix_set(matrix_view,w3_view_matrix(2048,2048));matrix_set(matrix_projection,matrix_build_identity());
+    global.w3_draw=true;
+    w3_ground();draw_set_color(c_red);draw_rectangle(2144,1940,2152,1948,false); // a mark on the ground 100 east, 104 north
+    w3_up(1950,2200);draw_set_color(c_lime);draw_rectangle(1947,2157,1953,2163,false); // 40 pixels above a foot in the south-west
+    draw_set_color(c_white);global.w3_draw=kd;
+    matrix_set(matrix_view,ov);matrix_set(matrix_projection,op);matrix_set(matrix_world,ow);surface_reset_target();
+    var r=w3_project(2148,1944,w3_floor_z(2048,2048)),u=w3_project(1950,2200,w3_floor_z(1950,2200));
+    var pr=surface_getpixel(s,round(r[0]),round(r[1])),pu=surface_getpixel(s,round(u[0]),round(u[1])-40);
+    var mx=surface_getpixel(s,round(VIEW_W-r[0]),round(r[1])),my=surface_getpixel(s,round(r[0]),round(VIEW_H-r[1]));
+    surface_free(s);
+    ft_check(pr==c_red,"w3: a ground mark lands where the camera math puts it (pixel "+string(pr)+", mirrored x "+string(mx)+", mirrored y "+string(my)+")");
+    ft_check(pu==c_lime,"w3: a billboard stands upright at its foot, one art pixel per picture pixel (pixel "+string(pu)+")");
+    global.w3=keep;
 }

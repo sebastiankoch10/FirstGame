@@ -1,6 +1,6 @@
 effects_draw();
 if(object_index==ObjectPlayer)pv3_aura_draw(id,true); // far half of the shells behind the figure (scripts/passives_v3)
-if(level_world_room())fx_char_shadow(x-4,y+3,17-jump_height*.12,6-jump_height*.04,jump_height>0 ? .2 : .4); // soft, leans away from strong light
+if(level_actor_room())fx_char_shadow(x-4,y+3,17-jump_height*.12,6-jump_height*.04,jump_height>0 ? .2 : .4); // soft, leans away from strong light
 player_hit_outline_draw(id);
 // Draw-Event von ObjectPlayer oder ObjectMonster
 
@@ -35,7 +35,7 @@ if (trail_length > 0) {
     draw_set_color(c_white);
 }
 
-if (jump_height > 0 && !level_world_room()) {
+if (jump_height > 0 && !level_actor_room()) {
     draw_set_alpha(clamp(0.35 - jump_height / 700, 0.08, 0.35));
     draw_set_color(c_black);
     draw_ellipse(x - 18, y - 5, x + 18, y + 7, false);

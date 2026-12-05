@@ -24,8 +24,9 @@ def main():
     work = Path(os.environ['LOCALAPPDATA'])/'FirstGame-Tests'/'regression'/time.strftime('%Y%m%d-%H%M%S')  # never inside the project folder
     project = work/'project'
     project.mkdir(parents=True)
-    for name in ('objects','scripts','sprites','sounds','tilesets','rooms','options','shaders'):
-        shutil.copytree(ROOT/name, project/name)
+    for name in ('objects','scripts','sprites','sounds','tilesets','rooms','options','shaders','datafiles'):  # datafiles: models of the 3D level
+        if (ROOT/name).exists():
+            shutil.copytree(ROOT/name, project/name)
     yyp = loads((ROOT/'FirstGame.yyp').read_text(encoding='utf-8'))
     yyp['name'] = yyp['%Name'] = 'FirstGameQARegression'
     write(project/'FirstGameQARegression.yyp', dumps(yyp))

@@ -7,7 +7,7 @@ slow_time = 0;
 slow_factor = 1;
 burn_time = 0;
 burn_dps = 0;
-master_skeleton=room==Room1;
+master_skeleton=level_actor_room(); // forest skeletons, also in the 3D level 2
 monster_species = self.master_skeleton ? "master_skeleton" : "slime";
 monster_hurt_timer = 0;
 monster_visual_key = "";

@@ -26,7 +26,8 @@ function sc_gui_capture_end() {}
 function sc_world_capture() {
     if(!variable_global_exists("sc_shot") || global.sc_shot<0)return; // the video saves world and GUI together
     if(global.sc_saved==0)show_debug_message("SCENE app surface "+string(surface_get_width(application_surface))+"x"+string(surface_get_height(application_surface))+" window "+string(window_get_width())+"x"+string(window_get_height())+" view port "+string(view_wport[0])+"x"+string(view_hport[0])+" room "+room_get_name(room));
-    surface_save(application_surface,"sccapture-"+string_replace_all(string_format(global.sc_shot,4,0)," ","0")+".png");
+    var fn="sccapture-"+string_replace_all(string_format(global.sc_shot,4,0)," ","0")+".png";
+    if(w3_on())w3_capture(fn,SC_FULL);else surface_save(application_surface,fn); // 3D level: world plus pixel layer (scripts/world3d)
     global.sc_saved++;global.sc_shot=-1;
 }
 function sc_class_index() {return SC_CLASS=="Mage" ? 1 : (SC_CLASS=="Ranger" ? 2 : (SC_CLASS=="Samurai" ? 3 : 0));}
@@ -46,7 +47,9 @@ function sc_dummy(_x,_y,_move,_tough=true) {
     array_push(global.sc_dummies,e);return e;
 }
 function sc_setup() {
-    var pl=ObjectPlayer;global.sc_cx=pl.x;global.sc_cy=pl.y;
+    var pl=ObjectPlayer;
+    if(SC_AT_X>=0){pl.x=SC_AT_X;pl.y=SC_AT_Y;} // --at X,Y: the scene plays at this place of the level (3D level: pillars, gates, hall)
+    global.sc_cx=pl.x;global.sc_cy=pl.y;
     // elemental weapon core for the recording (--element 0 fire, 1 ice, 2 lightning): owned and active, nothing is saved
     // passives for the recording (--passives N: level of Splitterschild, Hirschgeist and Lichtfee; 0 = none)
     // an active ability that casts on its own (--learn, 05.12.2026): its states and the reactions of the finishers on film
@@ -124,19 +127,41 @@ function sc_controller_tick() {
     if(SC_SCENE=="boss"){if(variable_global_exists("boss_test") && is_struct(global.boss_test))global.boss_test.invulnerable=true;}
     else {
         global.next_levelup_time=1000000000;
-        if(SC_SCENE!="horde" && instance_exists(ObjectSpawner))ObjectSpawner.population_timer=999;
+        if(SC_SCENE!="horde" && !(SC_SCENE=="w3tour" && SC_MINUTE>=1) && instance_exists(ObjectSpawner))ObjectSpawner.population_timer=999;
     }
     if(f==20)sc_setup();
     if(f>20)sc_drive(f-21);
     if(SC_SCENE=="techplate"){sc_plate_tick(f);return;}
     if(SC_SCENE=="techbook"){sc_tech_tick(f);return;}
     if(SC_SCENE=="techrx"){sc_rx_tick(f);return;}
+    if(SC_SCENE=="w3tour"){sc_w3tour_tick(f);return;}
     var t=f-21-SC_START;
     global.sc_shot=(t>=0 && t<SC_FRAMES*SC_EVERY && t mod SC_EVERY==0) ? t div SC_EVERY : -1;
     if(t>=SC_FRAMES*SC_EVERY+2) {
         show_debug_message("SCENE_RESULT "+json_stringify({passed:global.sc_saved>0,checks:1,failures:[],metrics:{frames:global.sc_saved,scene:SC_SCENE,reactions:run_stats_get(-4).casts,seen:variable_struct_get_names(global.rx.seen)}}));
         game_end();
     }
+}
+
+// ---------------------------------------------------------------- w3tour (3D level 2, 05.12.2026)
+// One recording, sixteen pictures: eight places of the 3D level (start, south gate with its fire bowls, hall, a pillar
+// of the hall, colonnade, arch, rocks, north gate) with a fight at each: five enemies of the level's pool come at the
+// hero, who fights with what the recording gave him (--hits, --learn). Every place lasts 90 frames; a picture of the
+// fight on frame 45 and one on frame 80. With --minute N from 1 on the horde of that minute runs as well, and at
+// minute 5, 10, ... the boss of that minute comes at the first place.
+function sc_w3tour_spots() {return [[2048,3200,"start"],[2048,2940,"suedtor"],[2048,2330,"saal"],[1600,2560,"saal_saeule"],[3260,900,"kolonnade"],[760,3260,"bogen"],[1110,3660,"felsen"],[2048,1180,"nordtor"]];}
+function sc_w3tour_tick(_f) {
+    var S=sc_w3tour_spots(),t=_f-21,pl=ObjectPlayer;if(t<0)return;
+    if(!variable_global_exists("sc_w3"))global.sc_w3={shots:[],end_:false};
+    var D=global.sc_w3,i=t div 90,q=t mod 90;if(D.end_)return;
+    if(i>=array_length(S)){D.end_=true;show_debug_message("SCENE_RESULT "+json_stringify({passed:array_length(D.shots)>0,checks:1,failures:[],metrics:{frames:array_length(D.shots),scene:SC_SCENE,shots:D.shots,fights:[]}}));game_end();return;}
+    if(q==0) {
+        if(SC_MINUTE<1)with(ObjectMonster)instance_destroy();
+        global.sc_dummies=[];pl.x=S[i][0];pl.y=S[i][1];global.sc_cx=pl.x;global.sc_cy=pl.y;
+        if(i==0 && SC_MINUTE>=1){global.round_seconds=SC_MINUTE*60-1;if(instance_exists(ObjectSpawner))ObjectSpawner.population_timer=0;}
+        for(var k=0;k<5;k++)sc_dummy(pl.x+lengthdir_x(120+(k mod 2)*50,k*72+20),pl.y+lengthdir_y(100+(k mod 2)*40,k*72+20),true,k!=0);
+    }
+    if(q==45 || q==80){global.sc_shot=array_length(D.shots);array_push(D.shots,{i:global.sc_shot,label:S[i][2],moment:q==45 ? "kampf" : "ort",t:round(q/6)/10,phase:0,state:"-"});}
 }
 
 // ---------------------------------------------------------------- dragonsheet (user 02.12.2026)

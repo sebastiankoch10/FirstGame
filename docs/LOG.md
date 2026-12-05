@@ -4,6 +4,11 @@ updated: 2026-12-05
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-05 · Claude · Level 2 „Versunkener Schrein“ läuft in 3D (Stufe 1 und 2)
+- Neu: `scripts/world3d` (Kamera, Renderer, Kollision, zwei Ebenen), `scripts/w3_level2` (Spieldaten aus dem Grundriss), Shader `sh_w3_world`, Raum `RoomShrine`, `datafiles/world3d/level2/` (Bausatz von Codex), `ObjectController` Draw Begin; Werkzeuge `tests/tools/world3d/write_level2_data.py`, `build_level2_kit.py`, `setup_level2_resources.py`.
+- Einordnung der Zeichnungen: Figuren, Codex-Bögen und Texte aufrecht am Fußpunkt, Flächen und Warnungen am Boden (`technique_fx`, `reactions`, `combat_feedback`, `attack_fx`, `spell_v2`, `forest_enemies`, `equipment`, `spell_world_v2`); `level_worlds` (Level 2 → `RoomShrine`), `render_pipeline` (`w3_present`).
+- Tests: Runner und `qa.py` nehmen `datafiles/` mit; Feature prüft die Kamerarechnung; Aufnahme `record_scene.py --level 1`, `--at`, `--full`, `w3tour`. Stufe 3 PASS: docs, anchors, static, regression 627, feature 1165, boss 235, level 48, visual 30, world 100. Doku: [[Welt 3D]], [[Level & Welten]], [[Rendering & Pixelraster]], [[Tests & QA]], [[DECISIONS]], AGENTS.md.
+
 ### 2026-12-05 · Claude · Reaktionsbögen von Codex eingebaut
 - Import `import_techniques.py` (99 `spr_tech_rx_*`); `scripts/reactions`: `rx_ignite` → Zündbogen am Körper → Form auf dem Zündbild (`rx_react`) → `rx_fire` auf dem Trefferbild; Felder mit Aufbau (`RX_HOLD_IO`), Formen am Körper (`rx_body_*`, Ferne in `ObjectMonster` Draw), Wolkenschläge (`rx_strike`), Seelenflammen-Sprung, Heilfunken.
 - `technique_fx`: Bögen mit vier Spalten, Element je Ebene; `style_colors`: Materialrampen `style_material`, `style_ramp_any`; Namen der Reaktionen in der Lesbarkeitsebene (`Draw_73`); Prisma-Strahlen in Licht (Fehler).

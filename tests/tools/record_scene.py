@@ -11,6 +11,8 @@ saved frame is exactly one game frame (saving PNGs slows the game, the film does
          <work>/dragon, overview dragon_sheet_*.png) and four timed 60 s fights (damage per second, time to kill)
   python tests/tools/record_scene.py dragonfilm   films of the dragon attacks with depth effects (film_*.webp, film_sheet.png)
   python tests/tools/record_scene.py dragonult    the dragon's written fight in five minutes (ultimate_zeitraffer.webp, ultimate_sheet.png)
+  python tests/tools/record_scene.py w3tour [--minute N] [--hits 6] [--learn FIREBALL] [--full]   3D level 2: eight places
+         with a fight at each, two labelled pictures per place (pictures in <work>/dragon, overview dragon_sheet_*.png)
   Options: --start N (game frames after setup), --frames N, --every N (2 = 30 fps), --crop WxH (centred, 0 = full),
            --scale F (nearest)
 
@@ -60,6 +62,9 @@ SCENES = {
     'techfoe': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=1200),
     # K46: the three minibosses on their own rotation, a picture every 40 frames
     'techmini': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=900),
+    # 3D level 2 (05.12.2026): eight places with a fight at each, two labelled pictures per place; the scene ends itself.
+    # --minute 0 (set by the recorder unless given): no horde; --minute N: horde and boss of that minute
+    'w3tour': dict(start=0, frames=16, every=1, crop='0', scale=1.0, timeout=900),
 }
 
 
@@ -181,10 +186,10 @@ def assemble(frames: list[Path], out: Path, crop: str, scale: float, every: int,
     for p in frames:
         im = Image.open(p).convert('RGB')
         if crop not in ('0', ''):
-            w, h = (int(v) for v in crop.lower().split('x'))
+            w, h = (int(v) * max(1, im.width // 960) for v in crop.lower().split('x'))  # --full: the same part of the picture
             x0, y0 = max(0, (im.width - w) // 2), max(0, (im.height - h) // 2)
             im = im.crop((x0, y0, x0 + min(w, im.width), y0 + min(h, im.height)))
-        if scale != 1.0:
+        if scale != 1.0 and im.width <= 960:  # the 3D level saves the full output resolution: not enlarged again
             im = im.resize((round(im.width * scale), round(im.height * scale)), Image.NEAREST)
         imgs.append(im)
     ms = 1000 * every / 60
@@ -214,11 +219,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('scene', choices=sorted(SCENES))
     ap.add_argument('--class', dest='cls', default='Sword')
-    ap.add_argument('--level', type=int, default=0, help='0 Wald, 1 Sumpf, 2 Aschenfrost')
+    ap.add_argument('--level', type=int, default=0, help='0 Wald, 1 Versunkener Schrein (3D), 2 Wald Level 3')
     ap.add_argument('--spell', default='LIGHTNING')
     ap.add_argument('--spell-level', type=int, default=9)
     ap.add_argument('--boss', default='storm_warden')
-    ap.add_argument('--minute', type=int, default=10)
+    ap.add_argument('--minute', type=int, default=None, help='minute of the run (horde, boss scenes; default 10). w3tour: 0 (default) no horde, N horde and boss of that minute')
     ap.add_argument('--ability', type=int, default=-1, help='boss: force ability 1-9 (dragon: 1 beam, 2 arc, 3 stomp ...)')
     ap.add_argument('--orbit', type=int, default=300, help='boss: radius the scripted player circles at (140 provokes bite and tail sweep)')
     ap.add_argument('--boss-hp', type=float, default=1.0, help='boss: start HP fraction (phase 2 below .75, phase 3 below .5)')
@@ -232,15 +237,22 @@ def main():
     ap.add_argument('--crop')
     ap.add_argument('--scale', type=float)
     ap.add_argument('--gif', action='store_true', help='also write a (large) GIF')
+    ap.add_argument('--at', default='', help='X,Y: the scene plays at this place of the level instead of the start (walk, combat, spell, horde)')
+    ap.add_argument('--full', action='store_true', help='3D level: frames in the full output resolution (sharp world, slow); default is the size of the pixel layer')
     a = ap.parse_args()
     cfg = dict(SCENES[a.scene])
     for k in ('start', 'frames', 'every', 'crop', 'scale'):
         if getattr(a, k) is not None:
             cfg[k] = getattr(a, k)
     cls = CLASSES.get(a.cls.lower(), a.cls)
+    at = [int(v) for v in a.at.split(',')] if a.at else [-1, -1]
+    if a.minute is None:
+        a.minute = 0 if a.scene == 'w3tour' else 10
+    if a.scene == 'w3tour':
+        a.level = 1  # the tour is the one of the 3D level
     macros = {'SC_SCENE': f'"{a.scene}"', 'SC_CLASS': f'"{cls}"', 'SC_LEVEL_INDEX': a.level, 'SC_SPELL': spell_id(a.spell),
               'SC_SPELL_LEVEL': max(1, min(9, a.spell_level)), 'SC_BOSS': f'"{a.boss}"', 'SC_MINUTE': a.minute, 'SC_ABILITY': a.ability, 'SC_BOSS_HP': a.boss_hp, 'SC_ORBIT': a.orbit, 'SC_ELEMENT': a.element, 'SC_ELEMENT2': a.element2, 'SC_LEARN': spell_id(a.learn) if a.learn else 0, 'SC_PASSIVES': max(0, min(9, a.passives)), 'SC_HITS': a.hits,
-              'SC_START': cfg['start'], 'SC_FRAMES': cfg['frames'], 'SC_EVERY': max(1, cfg['every'])}
+              'SC_FULL': 1 if a.full else 0, 'SC_AT_X': at[0], 'SC_AT_Y': at[1], 'SC_START': cfg['start'], 'SC_FRAMES': cfg['frames'], 'SC_EVERY': max(1, cfg['every'])}
     base = Path(os.environ['LOCALAPPDATA']) / 'FirstGame-Tests' / 'scene'
     base.mkdir(parents=True, exist_ok=True)
     harness = base / f'_harness_{a.scene}.gml'
@@ -281,7 +293,7 @@ def main():
         info.update(scene=a.scene, seconds=round(time.time() - started), status='PASS', exceptions=result.get('exceptions'))
         print(json.dumps(info, indent=2, ensure_ascii=False))
         return
-    if a.scene in ('dragonsheet', 'techplate', 'techbook', 'techrx', 'techboss', 'techfoe', 'techmini'):
+    if a.scene in ('dragonsheet', 'techplate', 'techbook', 'techrx', 'techboss', 'techfoe', 'techmini', 'w3tour'):
         metrics = result.get('metrics') or {}
         info = dragon_sheet(frames, work, metrics.get('shots', []))
         info['fights'] = metrics.get('fights', [])

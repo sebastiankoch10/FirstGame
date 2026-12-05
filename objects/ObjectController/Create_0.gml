@@ -13,3 +13,4 @@ depth=-10000;
 
 
 atmosphere_init();
+w3_room_start(); // the 3D world of level 2 (scripts/world3d); off in every other room

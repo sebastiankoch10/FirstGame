@@ -779,8 +779,9 @@
       "bullet_frames": 0.0
     },
     {
-      "hazards": 116.0,
+      "forced_catchup": true,
       "reach": 30.0,
+      "hazards": 116.0,
       "frames": 2700.0,
       "catchups": 1.0,
       "kinds": [
@@ -795,12 +796,12 @@
         "arc"
       ],
       "contacts": 9.0,
-      "label": "storm_warden kite 560px",
-      "forced_catchup": true
+      "label": "storm_warden kite 560px"
     },
     {
-      "hazards": 51.0,
+      "forced_catchup": false,
       "reach": 31.0,
+      "hazards": 51.0,
       "frames": 2700.0,
       "catchups": 4.0,
       "kinds": [
@@ -817,12 +818,12 @@
         "2"
       ],
       "contacts": 4.0,
-      "label": "twins kite 560px",
-      "forced_catchup": false
+      "label": "twins kite 560px"
     },
     {
-      "hazards": 60.0,
+      "forced_catchup": false,
       "reach": 23.0,
+      "hazards": 60.0,
       "frames": 2700.0,
       "catchups": 4.0,
       "kinds": [
@@ -840,8 +841,7 @@
         "4"
       ],
       "contacts": 9.0,
-      "label": "behemoth kite 560px",
-      "forced_catchup": false
+      "label": "behemoth kite 560px"
     },
     {
       "hazards": 4.0,
@@ -1012,16 +1012,12 @@
   "checks": 235.0,
   "failures": [],
   "metrics": {
-    "seq_P3_7_seconds": 23.0,
-    "seq_P4_8_seconds": 31.716666666666665,
-    "seq_P4_9_seconds": 28.916666666666668,
-    "seq_P4_10_seconds": 28.95,
-    "seq_natural_sequences": 1.0,
-    "seq_natural_regular": 1.0,
     "storm_warden_oracle_contacts": 2.0,
     "storm_warden_cases": 18.0,
     "storm_warden_cases_with_movement": 17.0,
     "storm_warden_hazard_cases": 12.0,
+    "seq_natural_sequences": 1.0,
+    "seq_natural_regular": 1.0,
     "twins_oracle_contacts": 7.0,
     "twins_cases": 18.0,
     "twins_cases_with_movement": 13.0,
@@ -1051,10 +1047,14 @@
     "seq_P2_3_seconds": 23.916666666666668,
     "seq_P2_4_seconds": 17.016666666666666,
     "seq_P3_5_seconds": 25.05,
-    "seq_P3_6_seconds": 23.366666666666667
+    "seq_P3_6_seconds": 23.366666666666667,
+    "seq_P3_7_seconds": 23.0,
+    "seq_P4_8_seconds": 31.716666666666665,
+    "seq_P4_9_seconds": 28.916666666666668,
+    "seq_P4_10_seconds": 28.95
   },
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\boss\\20261205-151403",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\boss\\20261205-173700",
   "exceptions": [],
   "captures": [
     "behemoth-A2-P3.png",

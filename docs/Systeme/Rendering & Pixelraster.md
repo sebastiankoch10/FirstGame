@@ -15,6 +15,7 @@ Jedes Grafikpixel erscheint gleich groß: Die Welt wird in eine 960×540-Fläche
   - `render_present` (Post-Draw): ganzzahlig mit Nearest, sonst sharp-bilinear über eine Zwischenfläche; Letterbox.
   - `render_window_default`, `render_set_fullscreen` (speichert `[Grafik] vollbild` in `firstgame_settings.ini`).
   - `global.render_info`: Skalierung, Modus und Zielrechteck der letzten Ausgabe.
+  - **3D-Level (seit 05.12., [[Welt 3D]]):** zwei Ebenen. `render_present` ruft zuerst `w3_present` (die 3D-Welt in voller Ausgabeauflösung) und legt dann die App-Surface mit Figuren und Effekten darüber (960×540, durchsichtiger Hintergrund, vormultipliziert `bm_one, bm_inv_src_alpha`). Die Pixelebene bleibt im Raster; die Welt ist bewusst feiner.
 - Objekt `ObjectRender` (persistent): Create, Raumstart, Post-Draw. Das Hauptmenü legt es an.
 - `objects/ObjectPlayer/Step_0.gml`: Kamera auf ganzen Weltpixeln.
 - **Seit 26.11. abends** `scripts/render_fx` mit den Shadern `sh_fx_bright`, `sh_fx_blur` und `sh_fx_composite`. Details: [[Technische Architektur]] R4.
