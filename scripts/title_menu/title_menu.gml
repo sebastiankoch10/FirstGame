@@ -117,7 +117,7 @@ function title_levels_draw() {
         mv3_button(r.x,r.y,r.w,r.h,"",!open ? 3 : (on ? 2 : (mv3_hover(r.x,r.y,r.w,r.h) ? 1 : 0)),1);
         var ink=on && open ? c_white : (open ? mv3_col("ink") : mv3_col("ink_soft"));
         mv3_text(r.x+16,r.y+10,"Level "+string(d.stage),ink,1.15);
-        mv3_text(r.x+r.w-14,r.y+13,done ? "Geschafft" : (open ? "Frei" : "Gesperrt"),done ? (on ? mv3_col("gold_light") : mv3_col("green")) : ink,.85,fa_right);
+        mv3_text(r.x+r.w-14,r.y+13,done ? "Geschafft" : (open ? (i<=cleared ? "Frei" : "Test") : "Gesperrt"),done ? (on ? mv3_col("gold_light") : mv3_col("green")) : ink,.85,fa_right);
         mv3_text(r.x+16,r.y+38,level_forest_base().name,ink,.85);
         mv3_text(r.x+16,r.y+58,"Gegner x"+string_format(d.hp_mult,0,2)+" Leben   x"+string_format(d.damage_mult,0,2)+" Schaden",on && open ? mv3_col("gold_light") : mv3_col("ink_soft"),.75);
         var w=d.elements;for(var e=0;e<array_length(w);e++){var ei=element_index(w[e][0]);if(ei>=0)mv3_crystal(r.x+r.w-22-e*20,r.y+62,7,element_color(ei,1));}

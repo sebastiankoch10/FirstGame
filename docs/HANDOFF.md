@@ -12,12 +12,14 @@ agent: Claude
 - **Pixeleffekte der Welt (`scripts/w3_pixfx`):** Flammen in Schalen, an Kerzen und Laterne; Wasserringe an Füßen (Schritt, Stand, Platscher, Horde, Bosse), im trockenen Saal keine; Nebelbänke an der Zonenfront und tief im Nebel (die gezeichneten Ovale des Waldes entfallen im 3D-Level).
 - **Fundorte, Ziele, Karte, Gamepad:** gelten jetzt in jedem Raum eines Laufs. Im Schrein stehen die Orte aus Bausatzteilen (Platzhalter), die Karte (Tab) zeigt den Grundriss, Ziel ist der Saal. Der Held hinter einer Mauer zeigt sich als helle Silhouette.
 - **Reaktionsnachtrag:** schräge Blitze der Gewitterwolke (Bogen nach Lage von Wolke und Ziel, nie skaliert), große Zündung an Bossen und Minibossen, große Formen für Dampf, Magma und Schneesturm bei aktiver Gabe ([[Zauber & Passiva]], [[Techniken & Farben]] 5.3).
+- **Level zum Testen (05.12.):** In Entwicklungs-Builds ist jedes Level wählbar (Levelwahl zeigt „Test“); ein Sieg dort zählt nicht für den Spielstand ([[Level & Welten]]).
 - Keine Balancing-Zahlen geändert, keine Review-Einträge, keine persönliche Freigabe. `world3d_basic` bleibt gelöscht.
 
 ## Tests (05.12., Stufe 3, Endstand)
 - PASS `docs`, `anchors`, `static`, `regression` 627, `feature` 1171, `boss` 235, `level` 48, `visual` 30, `world` 142.
 - Im ersten Lauf FAIL `world` (3 von 142): ein Gegner pendelte vor der Saalwand (behoben in `w3_nav_dir`), die Nebelprüfung kam im Test zu früh (Test wartet jetzt auf die geschlossene Zone), eine Zeitmessung im Wald lag einmal über 4 ms (im zweiten Lauf nicht mehr, Ausreißer unter Last).
 - NOT RUN: `review`, `perf`, Simulationen (Stufe 4).
+- Danach „Level zum Testen“: Kompilieren PASS, Suiten NOT RUN (Nutzer: kleine Änderung, nicht groß testen).
 
 ## Aufnahmen (angesehen, danach gelöscht)
 - PASS `w3tour`: acht Orte mit Kampf, Tor mit Flammen, Held hinter einer Wand, fünf Fundorte.
@@ -30,6 +32,5 @@ agent: Claude
 - Wartet auf Codex ([[Bugs & Ideen]]): Blitze für Ziele nördlich der Wolke, eigene Fundorte des Schreins, Normale an `bodenplatte_schief`, eigene Gegner und Bosse des Schreins, Windfarbe.
 - Vom Nutzer gezeigt, noch **nicht** beauftragt: Arbeitsstruktur straffen (Teil A) und „ein Aussehen für alle Effekte“ (Teil B). Der Auftrag an Codex dazu (nur Figuren und Posen) liegt im Chat bereit.
 - `tests/reports/` mit 113 alten Dateien (42 MB); Spiel verkleinern (eigener Auftrag).
-- Lokale Commits sind nicht gepusht (Vorgabe „ohne Push“).
 - GameMaker: beim Öffnen „Neu laden“ wählen.
 - Fremde unversionierte Ordner (`.cache/`, `FirstGame_ArtPack/audio/`, Boss-Entwürfe, `preview-tools`) unverändert lassen.

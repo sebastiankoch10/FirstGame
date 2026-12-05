@@ -54,9 +54,9 @@ function level_definitions() {
     return defs;
 }
 /// A level can be chosen when the end boss of the level before has fallen in this save game. Test builds, test mode
-/// and review scenarios may enter every level.
+/// and review scenarios may enter every level; so does a development build (test tools on, user order 05.12.2026).
 function campaign_unlocked(_index) {
-    if(_index<=0 || game_project_name!="FirstGame" || dev_session_active())return true;
+    if(_index<=0 || game_project_name!="FirstGame" || dev_session_active() || boss_test_enabled())return true;
     return _index<=savegame_state().cleared;
 }
 /// The end boss of the current level fell: the next level opens (called once from the level's end).
@@ -64,6 +64,7 @@ function campaign_level_cleared() {
     if(dev_session_active())return false;
     var s=savegame_state(),lv=variable_global_exists("selected_level") ? global.selected_level : 0;
     if(lv+1<=s.cleared)return false;
+    if(lv>s.cleared && game_project_name=="FirstGame")return false; // entered ahead of the campaign (development build): the save game does not move
     s.cleared=lv+1;s.dirty=true;
     return lv+1<level_count();
 }

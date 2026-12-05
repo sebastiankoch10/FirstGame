@@ -4,6 +4,9 @@ updated: 2026-12-05
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-05 · Claude · Jedes Level zum Testen wählbar (Entwicklungs-Builds)
+- `scripts/level_worlds` (`campaign_unlocked` mit `boss_test_enabled`, `campaign_level_cleared`: kein Fortschritt vor dem Stand des Spielstands), `scripts/title_menu` (Levelwahl zeigt „Test“). Doku: [[Level & Welten]], [[DECISIONS]], AGENTS.md. Kompilieren PASS; Suiten NOT RUN (Nutzer: kleine Änderung, nicht groß testen).
+
 ### 2026-12-05 · Claude · Level 2 vollständig in 3D: Welt von Codex, Pixeleffekte, Verlauf, Fundorte, Reaktionsnachtrag
 - Welt und Licht: `scripts/world3d` (Plätze je Matrix, Lichter, Mondschatten, Wegfeld, `w3_kit_add`, `w3_hero_behind`), Shader `sh_w3_world`, `sh_w3_water`, `sh_w3_post`, `datafiles/world3d/level2/` (102 Dateien), `scripts/w3_level2`; Werkzeuge `build_level2_kit.py`, `convert_obj.py`, `write_level2_data.py`, `setup_level2_resources.py`.
 - Pixeleffekte: neu `scripts/w3_pixfx` (Flammen, Wasserringe, Nebelbänke), Materialrampen `water` und `mist` in `style_colors`; `ObjectController` Draw End und Step. Verlauf: `world_progression`, `level_worlds`, `boss_combat`, `atmosphere`, `weather`, `gameplay`, `master_world`, `fx_character`, `ObjectMonster` Create.
