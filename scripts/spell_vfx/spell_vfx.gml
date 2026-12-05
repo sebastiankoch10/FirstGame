@@ -80,20 +80,12 @@ function spell_vfx_step(_dt) {
                 repeat(2){var a=vfx_random(360),r=vfx_random(f.radius);spell_particle(f.x+lengthdir_x(r,a),f.y+lengthdir_y(r*.7,a),vfx_random_range(-8,8),-vfx_random_range(30,70),vfx_random_range(.4,.8),vfx_random_range(1.8,3),vfx_choose(col,make_color_rgb(255,214,120),make_color_rgb(255,96,40)),0,-20);}break;
             case "gravity":
                 repeat(2){var a=vfx_random(360),r=f.radius*vfx_random_range(.7,1);var px=f.x+lengthdir_x(r,a),py=f.y+lengthdir_y(r,a),toward=point_direction(px,py,f.x,f.y)+35;spell_particle(px,py,lengthdir_x(r*1.6,toward),lengthdir_y(r*1.6,toward),.5,2,vfx_choose(col,make_color_rgb(240,200,255)),2,0);}break;
-            case "prison":
-                {var a=vfx_random(360),r=vfx_random(f.radius);spell_particle(f.x+lengthdir_x(r,a),f.y+lengthdir_y(r*.7,a)-30,vfx_random_range(-10,10),vfx_random_range(20,45),vfx_random_range(.5,.9),vfx_random_range(1.5,2.5),vfx_choose(col,c_white),2,0);}break;
-            case "orbit":
-                for(var n=0;n<f.count;n++){var a=f.age*190+n*360/f.count;spell_particle(f.x+lengthdir_x(f.radius,a),f.y+lengthdir_y(f.radius,a),lengthdir_x(40,a+90),lengthdir_y(40,a+90),.2,1.8,merge_color(col,c_white,.4),1,0);}break;
             case "summon":
                 spell_particle(f.x+vfx_random_range(-5,5),f.y+vfx_random_range(-5,5),vfx_random_range(-12,12),vfx_random_range(5,25),vfx_random_range(.4,.7),vfx_random_range(1.8,3),vfx_choose(col,make_color_rgb(220,255,230)),0,-10);break;
-            case "seal":case "verdict":
+            case "verdict":
                 {var a=vfx_random(360),r=vfx_random(f.radius);spell_particle(f.x+lengthdir_x(r,a),f.y+lengthdir_y(r*.7,a),0,-vfx_random_range(60,140),vfx_random_range(.3,.6),vfx_random_range(1.5,2.5),merge_color(col,c_white,.3),3,0);}break;
-            case "glaive":
-                spell_particle(f.x,f.y,vfx_random_range(-15,15),vfx_random_range(-15,15),.22,2.2,merge_color(col,c_white,.3),2,0);break;
-            case "seed":
-                repeat(2)spell_particle(f.x,f.y,vfx_random_range(-30,30),vfx_random_range(-30,30),.3,2,make_color_hsv(vfx_irandom(255),140,255),2,0);break;
-            case "spikes":case "meteor":
-                if(f.kind=="meteor" && f.ticks<f.count){var n=f.ticks,mx=f.x+lengthdir_x(n*32,f.angle+n*137),my=f.y+lengthdir_y(n*32,f.angle+n*137);spell_particle(mx-30+vfx_random_range(-6,6),my-130+vfx_random_range(-10,10),40,140,.25,2.5,vfx_choose(make_color_rgb(255,214,120),make_color_rgb(255,140,60)),1,0);}break;
+            case "meteor":
+                if(f.ticks<f.count){var n=f.ticks,mx=f.x+lengthdir_x(n*32,f.angle+n*137),my=f.y+lengthdir_y(n*32,f.angle+n*137);spell_particle(mx-30+vfx_random_range(-6,6),my-130+vfx_random_range(-10,10),40,140,.25,2.5,vfx_choose(make_color_rgb(255,214,120),make_color_rgb(255,140,60)),1,0);}break;
         }
     }
     if(emit && variable_global_exists("class_effects")) for(var i=0;i<array_length(global.class_effects);i++) {
@@ -114,7 +106,7 @@ function spell_vfx_draw() {
     // Soft additive ground glow under persistent fields (drawn under the particles).
     if(variable_global_exists("spell_fields")) for(var i=0;i<array_length(global.spell_fields);i++) {
         var f=global.spell_fields[i];
-        if(!array_contains(["field","gravity","prison","seal","verdict"],f.kind))continue;
+        if(!array_contains(["field","gravity","verdict"],f.kind))continue;
         var col=spell_element_color(f.element),k=clamp(min(f.age*4,(f.duration-f.age)*3),0,1)*vfx_band_alpha(vfx_band(f.level)),fl=.85+.15*sin(current_time/90+i*1.7);
         draw_set_color(col);
         for(var n=0;n<4;n++){draw_set_alpha(.05*k*fl);draw_ellipse(f.x-f.radius*(1-n*.2),f.y-f.radius*(1-n*.2)*.72,f.x+f.radius*(1-n*.2),f.y+f.radius*(1-n*.2)*.72,false);}
@@ -144,11 +136,9 @@ function spell_vfx_lights(_rect) {
     if(variable_global_exists("spell_fields")) for(var i=0;i<array_length(global.spell_fields);i++) {
         var f=global.spell_fields[i],col=spell_element_color(f.element),k=clamp(1-f.age/max(.01,f.duration),0,1);
         switch(f.kind) {
-            case "field":case "gravity":case "prison":atmosphere_source(f.x,f.y,f.radius*1.5,col,.55+.15*sin(current_time/120+i),_rect);break;
-            case "orbit":atmosphere_source(f.x,f.y,f.radius*1.8,col,.45,_rect);break;
-            case "summon":case "glaive":case "seed":atmosphere_source(f.x,f.y,110,col,.75,_rect);break;
-            case "seal":case "verdict":atmosphere_source(f.x,f.y,f.radius*1.6,col,.35+.5*(1-k),_rect);break;
-            case "lance":atmosphere_source((f.sx+f.ex)/2,(f.sy+f.ey)/2,200,col,.7*k,_rect);break;
+            case "field":case "gravity":atmosphere_source(f.x,f.y,f.radius*1.5,col,.55+.15*sin(current_time/120+i),_rect);break;
+            case "summon":atmosphere_source(f.x,f.y,110,col,.75,_rect);break;
+            case "verdict":atmosphere_source(f.x,f.y,f.radius*1.6,col,.35+.5*(1-k),_rect);break;
         }
     }
     if(variable_global_exists("class_effects")) for(var i=0;i<array_length(global.class_effects);i++) {
@@ -217,55 +207,6 @@ function vfx_glow_disc(_x,_y,_r,_col,_alpha) {
     if(_alpha<=0 || vfx_quality()==0)return;
     gpu_set_blendmode(bm_add);draw_set_color(_col);draw_set_alpha(min(1,_alpha));draw_circle(_x,_y,_r,false);gpu_set_blendmode(bm_normal);
 }
-/// Piercing Lance: additive glow over the hitbox width, solid 1 px edges, a 3 px light core with a body-coloured
-/// rim, runes running to the tip (more with the band), sparks off the edges in the endgame band.
-function vfx_lance_draw(_f,_b,_fa) {
-    var pal=vfx_palette(_f.element),k=clamp(1-_f.age/max(.01,_f.duration),0,1),len=point_distance(_f.sx,_f.sy,_f.ex,_f.ey);
-    if(len<2)return;
-    var dir=point_direction(_f.sx,_f.sy,_f.ex,_f.ey),nx=lengthdir_x(1,dir+90),ny=lengthdir_y(1,dir+90),tick=floor(_f.age*40);
-    var edge=_f.radius*.92,ax=_f.sx,ay=_f.sy,bx=_f.ex,by=_f.ey;
-    vfx_glow_line(ax,ay,bx,by,_f.radius*2,pal[1],(.10+.06*_b)*k);
-    vfx_pixel_line(ax+nx*edge,ay+ny*edge,bx+nx*edge,by+ny*edge,1,pal[1],.75*k*_fa);
-    vfx_pixel_line(ax-nx*edge,ay-ny*edge,bx-nx*edge,by-ny*edge,1,pal[1],.75*k*_fa);
-    vfx_pixel_line(ax,ay,bx,by,_b==0 ? 2 : 3,pal[1],k); // one pixel thinner since 04.12.2026 ("feiner")
-    vfx_pixel_line(ax,ay,bx,by,1,pal[2],k);
-    var runes=_b==0 ? 2 : (_b==1 ? 3 : 5);
-    for(var r=0;r<runes;r++) {
-        var q=frac(_f.age*3.2+r/runes),cx=lerp(ax,bx,q),cy=lerp(ay,by,q),s=_b==2 ? 5 : 4;
-        vfx_pixel_line(cx-s,cy,cx+s,cy,1,pal[2],k);vfx_pixel_line(cx,cy-s,cx,cy+s,1,pal[2],k);
-    }
-    if(_b==2)for(var s=0;s<8;s++){var q=(s+.5)/8,o=edge+3+3*vfx_hash(s,tick),sd=(s mod 2) ? 1 : -1,cx=lerp(ax,bx,q),cy=lerp(ay,by,q);vfx_pixel_line(cx+nx*edge*sd,cy+ny*edge*sd,cx+nx*o*sd,cy+ny*o*sd,1,pal[2],.8*k);}
-}
-/// Orbit Blades: solid pixel crescents facing their motion (2 px body, 1 px light inner edge), afterimages per band.
-function vfx_orbit_draw(_f,_b,_fa) {
-    var pal=vfx_palette(_f.element),ghosts=_b+1;
-    for(var n=0;n<_f.count;n++)for(var g=ghosts;g>=0;g--) {
-        var a=_f.age*190+n*360/_f.count-g*11,bx=_f.x+lengthdir_x(_f.radius,a),by=_f.y+lengthdir_y(_f.radius,a);
-        var mv=a+90,cx=bx-lengthdir_x(6,mv),cy=by-lengthdir_y(6,mv),al=g==0 ? 1 : .55/g;
-        for(var s=-60;s<=60;s+=6) {
-            var sa=mv+s,tip=abs(s)>=48;
-            if(g>0){vfx_px(cx+lengthdir_x(14,sa),cy+lengthdir_y(14,sa),1,pal[1],al*_fa);continue;}
-            vfx_px(cx+lengthdir_x(14,sa),cy+lengthdir_y(14,sa),tip ? 1 : 2,pal[1],1);
-            if(!tip)vfx_px(cx+lengthdir_x(12,sa),cy+lengthdir_y(12,sa),1,pal[2],1);
-        }
-        if(g==0)vfx_glow_disc(bx,by,10,pal[1],.10+.05*_b);
-    }
-}
-/// Returning Glaive: a spinning four-armed pixel blade (solid arms, light tips), a hub and a motion trail.
-function vfx_glaive_draw(_f,_b,_fa) {
-    var pal=vfx_palette(_f.element),spin=_f.age*900;
-    var dir=(_f.age<.55 || !instance_exists(ObjectPlayer)) ? point_direction(_f.sx,_f.sy,_f.ex,_f.ey) : point_direction(_f.x,_f.y,ObjectPlayer.x,ObjectPlayer.y-10);
-    var tl=_b==0 ? 22 : (_b==1 ? 34 : 48);
-    for(var g=0;g<3;g++)vfx_glow_disc(_f.x-lengthdir_x(tl*g/3,dir),_f.y-lengthdir_y(tl*g/3,dir),8-2*g,pal[1],(.12+.05*_b)*(1-.3*g));
-    vfx_pixel_streak(_f.x-lengthdir_x(tl,dir),_f.y-lengthdir_y(tl,dir),_f.x,_f.y,pal[1],.6*_fa);
-    for(var arm=0;arm<4;arm++) {
-        var a=spin+arm*90,b2=a+28,mx=_f.x+lengthdir_x(9,a),my=_f.y+lengthdir_y(9,a),ex=mx+lengthdir_x(8,b2),ey=my+lengthdir_y(8,b2);
-        vfx_pixel_line(_f.x,_f.y,mx,my,2,pal[1],1);vfx_pixel_line(mx,my,ex,ey,2,pal[1],1);vfx_px(ex,ey,1,pal[2],1);
-        vfx_pixel_line(_f.x,_f.y,mx,my,1,pal[2],.8);
-    }
-    vfx_px(_f.x-1,_f.y-1,3,pal[0],1);vfx_px(_f.x,_f.y,1,pal[2],1);
-    if(_b==2)vfx_pixel_ring(_f.x,_f.y,20,pal[1],.4,spin*.5,3,1);
-}
 /// Gravity Well: dashed rim on the hitbox, pixel motes spiralling inwards (void moves inwards), small core sprite.
 function vfx_gravity_draw(_f,_b,_fa) {
     var pal=vfx_palette(_f.element),arms=_b==0 ? 4 : (_b==1 ? 5 : 7),parts=_b==2 ? 10 : 8;
@@ -276,7 +217,7 @@ function vfx_gravity_draw(_f,_b,_fa) {
         vfx_px(_f.x+lengthdir_x(rr,a),_f.y+lengthdir_y(rr,a),rf>.45 ? 2 : 1,rf<.3 ? pal[2] : (rf<.7 ? pal[1] : pal[0]),(.35+.65*(1-rf))*_fa);
     }
     // depth (02.12.2026, everything in 3D): a void funnel turns in the middle of the well, taller with the rank band
-    if(!spell_legacy()){hz_act_budget(0);var tk=_fa*clamp(min(_f.age/.3,(_f.duration-_f.age)/.4),0,1);if(tk>0)hzd_tornado(_f.x,_f.y+_f.radius*.12,clamp(_f.radius*.3,22,48),60+30*_b,_f.age,0,tk,round(_f.x*.3+_f.y*.7),pal,hzd_quality()*.6,false);} // funnel and foot in one colour, the own side (user 04.12.2026)
+    {hz_act_budget(0);var tk=_fa*clamp(min(_f.age/.3,(_f.duration-_f.age)/.4),0,1);if(tk>0)hzd_tornado(_f.x,_f.y+_f.radius*.12,clamp(_f.radius*.3,22,48),60+30*_b,_f.age,0,tk,round(_f.x*.3+_f.y*.7),pal,hzd_quality()*.6,false);} // funnel and foot in one colour, the own side (user 04.12.2026)
     spell_fx_core_draw(_f.x,_f.y,_b==2 ? 45 : 36,_f.element,(_f.age mod .6)/.6,.8);
 }
 /// Thunder Seal / Solar Verdict: rune circle on the ground while charging, energy falling into the centre, then a
@@ -417,14 +358,4 @@ function vfx_wisp_draw(_f,_b,_fa) {
     vfx_px(_f.x-2,_f.y-2,4+fl,pal[1],1);vfx_px(_f.x-1,_f.y-1,2,pal[2],1);
     vfx_px(_f.x-1,_f.y-4-fl,1,pal[2],.8);
     if(_b>=1)for(var m=0;m<_b*2;m++){var a=_f.age*240+m*180/_b;vfx_px(_f.x+lengthdir_x(7,a),_f.y+lengthdir_y(7,a)*.6,1,pal[2],.85);}
-}
-/// Prismatic Seed: a spinning pixel prism with three light facets and a sparkle trail towards its target.
-function vfx_seed_draw(_f,_b,_fa) {
-    var pal=vfx_palette(_f.element),dir=point_direction(_f.sx,_f.sy,_f.ex,_f.ey),spin=_f.age*300,s=5+_b;
-    var cols=[make_color_rgb(255,120,150),make_color_rgb(120,230,255),make_color_rgb(255,232,120)];
-    vfx_glow_disc(_f.x,_f.y,s+5,pal[1],.15+.05*_b);
-    for(var g=1;g<=2+_b;g++){var bx=_f.x-lengthdir_x(g*7,dir),by=_f.y-lengthdir_y(g*7,dir);vfx_px(bx+vfx_hash(g,floor(_f.age*20))*3,by,1,cols[g mod 3],(1-g/(4+_b))*_fa);}
-    for(var k=0;k<3;k++){var a=spin+k*120;vfx_pixel_line(_f.x,_f.y,_f.x+lengthdir_x(s,a),_f.y+lengthdir_y(s,a),2,cols[k],1);}
-    vfx_pixel_ring(_f.x,_f.y,s,pal[0],.9,spin,0,1);
-    vfx_px(_f.x-1,_f.y-1,2,c_white,1);
 }

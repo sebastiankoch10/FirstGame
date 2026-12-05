@@ -1,0 +1,892 @@
+{
+ "version": 1,
+ "level": "level2",
+ "titel": "Versunkener Schrein (Arbeitstitel)",
+ "einheit": "m",
+ "welteinheiten_je_m": 48,
+ "achsen": "x Ost, y Nord, z oben; Ursprung Levelmitte; im Spiel gx = 2048 + x * 48, gy = 2048 - y * 48",
+ "groesse": [
+  85.333,
+  85.333
+ ],
+ "begehbar": {
+  "rechteck": [
+   -39.0,
+   -39.0,
+   39.0,
+   39.0
+  ]
+ },
+ "wasser": {
+  "tiefe": 0.2,
+  "flaeche": "alles Begehbare ausser dem Saal des Heiligtums"
+ },
+ "elemente": [
+  {
+   "id": "rand_nord",
+   "art": "rand",
+   "form": "box",
+   "mitte": [
+    0.0,
+    40.833
+   ],
+   "masse": [
+    85.333,
+    3.667
+   ],
+   "hoehe": 4.0,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Felsen und Aussenmauer, Nordseite darf hoch sein"
+  },
+  {
+   "id": "rand_sued",
+   "art": "rand",
+   "form": "box",
+   "mitte": [
+    0.0,
+    -40.833
+   ],
+   "masse": [
+    85.333,
+    3.667
+   ],
+   "hoehe": 1.5,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "niedrig halten: liegt zwischen Kamera und Spieler"
+  },
+  {
+   "id": "rand_west",
+   "art": "rand",
+   "form": "box",
+   "mitte": [
+    -40.833,
+    0.0
+   ],
+   "masse": [
+    3.667,
+    78.0
+   ],
+   "hoehe": 3.0,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "rand_ost",
+   "art": "rand",
+   "form": "box",
+   "mitte": [
+    40.833,
+    0.0
+   ],
+   "masse": [
+    3.667,
+    78.0
+   ],
+   "hoehe": 3.0,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "heiligtum_nord_w",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    -8.75,
+    13.0
+   ],
+   "masse": [
+    12.5,
+    0.6
+   ],
+   "hoehe": 3.5,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "heiligtum_nord_o",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    8.75,
+    13.0
+   ],
+   "masse": [
+    12.5,
+    0.6
+   ],
+   "hoehe": 3.5,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "heiligtum_sued_w",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    -8.75,
+    -13.0
+   ],
+   "masse": [
+    12.5,
+    0.6
+   ],
+   "hoehe": 1.2,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Bruestung oder Arkade: verdeckt sonst den Spieler"
+  },
+  {
+   "id": "heiligtum_sued_o",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    8.75,
+    -13.0
+   ],
+   "masse": [
+    12.5,
+    0.6
+   ],
+   "hoehe": 1.2,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Bruestung oder Arkade: verdeckt sonst den Spieler"
+  },
+  {
+   "id": "heiligtum_west_s",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    -15.0,
+    -7.75
+   ],
+   "masse": [
+    0.6,
+    10.5
+   ],
+   "hoehe": 3.0,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "heiligtum_west_n",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    -15.0,
+    7.75
+   ],
+   "masse": [
+    0.6,
+    10.5
+   ],
+   "hoehe": 3.0,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "heiligtum_ost_s",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    15.0,
+    -7.75
+   ],
+   "masse": [
+    0.6,
+    10.5
+   ],
+   "hoehe": 3.0,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "heiligtum_ost_n",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    15.0,
+    7.75
+   ],
+   "masse": [
+    0.6,
+    10.5
+   ],
+   "hoehe": 3.0,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "heiligtum_saeule_sw",
+   "art": "saeule",
+   "form": "kreis",
+   "mitte": [
+    -11.0,
+    -9.0
+   ],
+   "radius": 0.4,
+   "hoehe": 4.0,
+   "blockiert": true
+  },
+  {
+   "id": "heiligtum_saeule_nw",
+   "art": "saeule",
+   "form": "kreis",
+   "mitte": [
+    -11.0,
+    9.0
+   ],
+   "radius": 0.4,
+   "hoehe": 4.0,
+   "blockiert": true
+  },
+  {
+   "id": "heiligtum_saeule_so",
+   "art": "saeule",
+   "form": "kreis",
+   "mitte": [
+    11.0,
+    -9.0
+   ],
+   "radius": 0.4,
+   "hoehe": 4.0,
+   "blockiert": true
+  },
+  {
+   "id": "heiligtum_saeule_no",
+   "art": "saeule",
+   "form": "kreis",
+   "mitte": [
+    11.0,
+    9.0
+   ],
+   "radius": 0.4,
+   "hoehe": 4.0,
+   "blockiert": true
+  },
+  {
+   "id": "heiligtum_altar",
+   "art": "altar",
+   "form": "box",
+   "mitte": [
+    8.0,
+    12.05
+   ],
+   "masse": [
+    3.0,
+    1.3
+   ],
+   "hoehe": 1.2,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Altar und Waechterstatue (Hauptstueck) an der Nordwand, neben dem Tor"
+  },
+  {
+   "id": "feuerschale_n1",
+   "art": "sockel",
+   "form": "kreis",
+   "mitte": [
+    -4.2,
+    14.6
+   ],
+   "radius": 0.5,
+   "hoehe": 1.1,
+   "blockiert": true,
+   "hinweis": "Feuerschale auf Sockel (licht_feuer)"
+  },
+  {
+   "id": "feuerschale_n2",
+   "art": "sockel",
+   "form": "kreis",
+   "mitte": [
+    4.2,
+    14.6
+   ],
+   "radius": 0.5,
+   "hoehe": 1.1,
+   "blockiert": true,
+   "hinweis": "Feuerschale auf Sockel (licht_feuer)"
+  },
+  {
+   "id": "feuerschale_s1",
+   "art": "sockel",
+   "form": "kreis",
+   "mitte": [
+    -4.2,
+    -14.6
+   ],
+   "radius": 0.5,
+   "hoehe": 1.1,
+   "blockiert": true,
+   "hinweis": "Feuerschale auf Sockel (licht_feuer)"
+  },
+  {
+   "id": "feuerschale_s2",
+   "art": "sockel",
+   "form": "kreis",
+   "mitte": [
+    4.2,
+    -14.6
+   ],
+   "radius": 0.5,
+   "hoehe": 1.1,
+   "blockiert": true,
+   "hinweis": "Feuerschale auf Sockel (licht_feuer)"
+  },
+  {
+   "id": "feuerschale_o1",
+   "art": "sockel",
+   "form": "kreis",
+   "mitte": [
+    16.6,
+    -4.2
+   ],
+   "radius": 0.5,
+   "hoehe": 1.1,
+   "blockiert": true,
+   "hinweis": "Feuerschale auf Sockel (licht_feuer)"
+  },
+  {
+   "id": "feuerschale_o2",
+   "art": "sockel",
+   "form": "kreis",
+   "mitte": [
+    16.6,
+    4.2
+   ],
+   "radius": 0.5,
+   "hoehe": 1.1,
+   "blockiert": true,
+   "hinweis": "Feuerschale auf Sockel (licht_feuer)"
+  },
+  {
+   "id": "feuerschale_w1",
+   "art": "sockel",
+   "form": "kreis",
+   "mitte": [
+    -16.6,
+    -4.2
+   ],
+   "radius": 0.5,
+   "hoehe": 1.1,
+   "blockiert": true,
+   "hinweis": "Feuerschale auf Sockel (licht_feuer)"
+  },
+  {
+   "id": "feuerschale_w2",
+   "art": "sockel",
+   "form": "kreis",
+   "mitte": [
+    -16.6,
+    4.2
+   ],
+   "radius": 0.5,
+   "hoehe": 1.1,
+   "blockiert": true,
+   "hinweis": "Feuerschale auf Sockel (licht_feuer)"
+  },
+  {
+   "id": "nw_mauer_a",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    -28.0,
+    29.0
+   ],
+   "masse": [
+    8.0,
+    0.6
+   ],
+   "hoehe": 2.5,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "zerbrochen, oben unregelmaessig"
+  },
+  {
+   "id": "nw_mauer_b",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    -32.0,
+    25.5
+   ],
+   "masse": [
+    0.6,
+    7.0
+   ],
+   "hoehe": 2.5,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "nw_saeule_1",
+   "art": "saeule",
+   "form": "kreis",
+   "mitte": [
+    -27.5,
+    24.5
+   ],
+   "radius": 0.4,
+   "hoehe": 4.0,
+   "blockiert": true
+  },
+  {
+   "id": "nw_saeule_2",
+   "art": "saeulenstumpf",
+   "form": "kreis",
+   "mitte": [
+    -24.0,
+    24.5
+   ],
+   "radius": 0.4,
+   "hoehe": 1.5,
+   "blockiert": true
+  },
+  {
+   "id": "nw_trommel",
+   "art": "trommel",
+   "form": "kreis",
+   "mitte": [
+    -25.5,
+    20.5
+   ],
+   "radius": 0.6,
+   "hoehe": 0.8,
+   "blockiert": true,
+   "hinweis": "umgestuerzte Saeulentrommel"
+  },
+  {
+   "id": "no_kolonnade_1",
+   "art": "saeule",
+   "form": "kreis",
+   "mitte": [
+    20.0,
+    27.0
+   ],
+   "radius": 0.4,
+   "hoehe": 4.0,
+   "blockiert": true
+  },
+  {
+   "id": "no_kolonnade_2",
+   "art": "saeulenstumpf",
+   "form": "kreis",
+   "mitte": [
+    23.5,
+    27.0
+   ],
+   "radius": 0.4,
+   "hoehe": 2.5,
+   "blockiert": true
+  },
+  {
+   "id": "no_kolonnade_3",
+   "art": "saeulenstumpf",
+   "form": "kreis",
+   "mitte": [
+    27.0,
+    27.0
+   ],
+   "radius": 0.4,
+   "hoehe": 2.5,
+   "blockiert": true
+  },
+  {
+   "id": "no_kolonnade_4",
+   "art": "saeule",
+   "form": "kreis",
+   "mitte": [
+    30.5,
+    27.0
+   ],
+   "radius": 0.4,
+   "hoehe": 4.0,
+   "blockiert": true
+  },
+  {
+   "id": "no_kolonnade_5",
+   "art": "saeulenstumpf",
+   "form": "kreis",
+   "mitte": [
+    34.0,
+    27.0
+   ],
+   "radius": 0.4,
+   "hoehe": 2.5,
+   "blockiert": true
+  },
+  {
+   "id": "no_mauer",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    27.0,
+    32.5
+   ],
+   "masse": [
+    8.0,
+    0.6
+   ],
+   "hoehe": 3.0,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Nische mit Bogen und Wandlaterne moeglich"
+  },
+  {
+   "id": "sw_bogen_pfeiler_w",
+   "art": "pfeiler",
+   "form": "box",
+   "mitte": [
+    -31.0,
+    -22.0
+   ],
+   "masse": [
+    1.2,
+    1.2
+   ],
+   "hoehe": 4.5,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Bogen 4 m breit, 4,5 m hoch, darunter begehbar"
+  },
+  {
+   "id": "sw_bogen_pfeiler_o",
+   "art": "pfeiler",
+   "form": "box",
+   "mitte": [
+    -26.0,
+    -22.0
+   ],
+   "masse": [
+    1.2,
+    1.2
+   ],
+   "hoehe": 4.5,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "sw_fels_1",
+   "art": "fels",
+   "form": "kreis",
+   "mitte": [
+    -33.5,
+    -30.0
+   ],
+   "radius": 2.2,
+   "hoehe": 3.0,
+   "blockiert": true
+  },
+  {
+   "id": "sw_fels_2",
+   "art": "fels",
+   "form": "kreis",
+   "mitte": [
+    -22.0,
+    -31.0
+   ],
+   "radius": 1.5,
+   "hoehe": 2.0,
+   "blockiert": true
+  },
+  {
+   "id": "so_mauer_a",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    26.0,
+    -20.0
+   ],
+   "masse": [
+    8.0,
+    0.6
+   ],
+   "hoehe": 2.5,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "so_mauer_b",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    30.0,
+    -24.0
+   ],
+   "masse": [
+    0.6,
+    8.0
+   ],
+   "hoehe": 2.5,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "so_stumpf_1",
+   "art": "saeulenstumpf",
+   "form": "kreis",
+   "mitte": [
+    24.0,
+    -26.0
+   ],
+   "radius": 0.4,
+   "hoehe": 1.5,
+   "blockiert": true
+  },
+  {
+   "id": "so_stumpf_2",
+   "art": "saeulenstumpf",
+   "form": "kreis",
+   "mitte": [
+    34.0,
+    -24.0
+   ],
+   "radius": 0.4,
+   "hoehe": 2.0,
+   "blockiert": true
+  },
+  {
+   "id": "n_saeule_w",
+   "art": "saeule",
+   "form": "kreis",
+   "mitte": [
+    -10.0,
+    30.0
+   ],
+   "radius": 0.4,
+   "hoehe": 4.0,
+   "blockiert": true
+  },
+  {
+   "id": "n_saeule_o",
+   "art": "saeule",
+   "form": "kreis",
+   "mitte": [
+    10.0,
+    30.0
+   ],
+   "radius": 0.4,
+   "hoehe": 4.0,
+   "blockiert": true
+  },
+  {
+   "id": "o_fels",
+   "art": "fels",
+   "form": "kreis",
+   "mitte": [
+    31.0,
+    -8.0
+   ],
+   "radius": 1.8,
+   "hoehe": 2.5,
+   "blockiert": true
+  },
+  {
+   "id": "o_stumpf",
+   "art": "saeulenstumpf",
+   "form": "kreis",
+   "mitte": [
+    34.0,
+    7.0
+   ],
+   "radius": 0.4,
+   "hoehe": 1.5,
+   "blockiert": true
+  },
+  {
+   "id": "w_fels",
+   "art": "fels",
+   "form": "kreis",
+   "mitte": [
+    -31.0,
+    9.0
+   ],
+   "radius": 1.8,
+   "hoehe": 2.5,
+   "blockiert": true
+  },
+  {
+   "id": "w_stumpf",
+   "art": "saeulenstumpf",
+   "form": "kreis",
+   "mitte": [
+    -34.0,
+    -6.0
+   ],
+   "radius": 0.4,
+   "hoehe": 1.5,
+   "blockiert": true
+  },
+  {
+   "id": "s_fels_w",
+   "art": "fels",
+   "form": "kreis",
+   "mitte": [
+    -17.0,
+    -31.0
+   ],
+   "radius": 2.0,
+   "hoehe": 2.0,
+   "blockiert": true,
+   "hinweis": "Vordergrund: am unteren Bildrand unscharf"
+  },
+  {
+   "id": "s_fels_o",
+   "art": "fels",
+   "form": "kreis",
+   "mitte": [
+    16.0,
+    -29.0
+   ],
+   "radius": 1.6,
+   "hoehe": 1.8,
+   "blockiert": true,
+   "hinweis": "Vordergrund"
+  }
+ ],
+ "tore": [
+  {
+   "id": "tor_n",
+   "mitte": [
+    0,
+    13.0
+   ],
+   "breite": 5.0,
+   "richtung": "N"
+  },
+  {
+   "id": "tor_s",
+   "mitte": [
+    0,
+    -13.0
+   ],
+   "breite": 5.0,
+   "richtung": "S"
+  },
+  {
+   "id": "tor_o",
+   "mitte": [
+    15.0,
+    0
+   ],
+   "breite": 5.0,
+   "richtung": "O"
+  },
+  {
+   "id": "tor_w",
+   "mitte": [
+    -15.0,
+    0
+   ],
+   "breite": 5.0,
+   "richtung": "W"
+  }
+ ],
+ "bossarena": {
+  "rechteck": [
+   -14.7,
+   -12.7,
+   14.7,
+   12.7
+  ],
+  "boss": [
+   0.0,
+   2.0
+  ],
+  "miniboss": [
+   0.0,
+   0.0
+  ],
+  "bodenhoehe": 0.3,
+  "hinweis": "trockener Saal mit Fliesen und Teppichbahn; Stufen an den vier Toren hinauf"
+ },
+ "spawnzonen": [
+  {
+   "id": "spawn_n",
+   "rechteck": [
+    -12,
+    35.0,
+    12,
+    38.5
+   ]
+  },
+  {
+   "id": "spawn_s",
+   "rechteck": [
+    -12,
+    -38.5,
+    12,
+    -35.0
+   ]
+  },
+  {
+   "id": "spawn_o",
+   "rechteck": [
+    35.0,
+    -12,
+    38.5,
+    12
+   ]
+  },
+  {
+   "id": "spawn_w",
+   "rechteck": [
+    -38.5,
+    -12,
+    -35.0,
+    12
+   ]
+  },
+  {
+   "id": "spawn_no",
+   "rechteck": [
+    26,
+    35.0,
+    38.5,
+    38.5
+   ]
+  },
+  {
+   "id": "spawn_nw",
+   "rechteck": [
+    -38.5,
+    35.0,
+    -26,
+    38.5
+   ]
+  },
+  {
+   "id": "spawn_so",
+   "rechteck": [
+    26,
+    -38.5,
+    38.5,
+    -35.0
+   ]
+  },
+  {
+   "id": "spawn_sw",
+   "rechteck": [
+    -38.5,
+    -38.5,
+    -26,
+    -35.0
+   ]
+  }
+ ],
+ "start": [
+  0.0,
+  -24.0
+ ],
+ "regeln": [
+  "Was den Weg versperrt, steht nur dort, wo ein Element mit blockiert=true liegt.",
+  "Auf begehbarer Flaeche nur flaches Dekor (Decals, Wasserpflanzen bis 0,4 m).",
+  "Elemente mit niedrig=true liegen zwischen Kamera und Spieler und bleiben niedrig oder offen.",
+  "Die Tore sind 5 m breit; die Zugaenge (8 m) bleiben frei."
+ ]
+}

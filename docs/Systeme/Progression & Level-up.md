@@ -1,6 +1,6 @@
 ---
 tags: [system, progression]
-updated: 2026-12-03
+updated: 2026-12-05
 ---
 # Progression & Level-up
 
@@ -8,7 +8,7 @@ updated: 2026-12-03
 Erfahrung über Elementarpartikel (bis 27.11. Münzen), Levelaufstieg, Zauberwahl, Truhen, Magnet-Orb.
 
 ## Wichtige Dateien
-- `scripts/spell_v2`: `progression_try_level` (zwischen zwei Stufen mindestens 6 s). Seit 01.12. (K4) gehen die Stufen nach vollem, erwachtem Build weiter, dann ohne Wahl und nur mit dem Stufenwachstum (`level_growth`); der Altmodus der Suiten hält die alte Grenze. `talent_on_level` gibt nur noch im Altmodus Talentpunkte.
+- `scripts/spell_v2`: `progression_try_level` (zwischen zwei Stufen mindestens 6 s). Seit 01.12. (K4) gehen die Stufen nach vollem, erwachtem Build weiter, dann ohne Wahl und nur mit dem Stufenwachstum (`level_growth`); Talentpunkte kommen nur vom Kontolevel ([[Spielstände & Titelmenü]]); `talent_on_level` und der Altmodus sind seit 05.12. gelöscht.
 - XP-Kurve über `progression_cost`. Details in `docs/_archive/berichte/QA_PROJECT_INVENTORY.md`.
 - **Seit 28.11. ist die Münze ein Elementarpartikel** ([[Elemente]]): gleiche Erfahrung, dazu ein dauerhafter Elementarbestand. Objekt, Culling und Magnet sind unverändert.
 - Objekte: `objects/ObjectElementParticle` (Elementarpartikel, technischer Name unverändert), `ObjectMagnetOrb` (nur von Bossen), `ObjectChest` (Bossbelohnung, löst eine Zauberwahl aus).

@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, grafik, animation, referenz]
-updated: 2026-12-04
+updated: 2026-12-05
 status: verbindlich (Fachgebiet Art Direction, Darstellung, Animationsqualität)
 ---
 # Visuelles Leitbild & Animation
@@ -16,7 +16,7 @@ Rang 2 unter [[Leitbild]]. Die Technik (wie es gebaut wird) steht in [[Technisch
 
 **Soll:**
 - Die Bewegungsqualität, Körperlichkeit und räumliche Glaubwürdigkeit eines animierten 3D-Modells, in hochwertiger 2D/2.5D-Pixel-Art.
-- Echte 3D-Modelle sind dafür nicht nötig; entscheidend ist das wahrgenommene Ergebnis.
+- ~~Echte 3D-Modelle sind dafür nicht nötig.~~ Ersetzt am 05.12.2026 (Nutzer): Figuren, Gegner, Bosse, Effekte und UI bleiben Pixel-Art, die **Welt** eines Levels wird echtes 3D (zuerst Level 2, Abschnitt 4.3). Entscheidend bleibt das wahrgenommene Ergebnis.
 - Die Lösung besteht **nicht** darin, nur immer mehr Sprites zu produzieren. Sie besteht aus einer Architektur, die alle visuellen Bausteine verbindet.
 
 > **Das Ziel ist nicht mehr Pixel-Art, sondern besser inszenierte, lebendige und kohärente Pixel-Art.**
@@ -177,6 +177,14 @@ Rang 2 unter [[Leitbild]]. Die Technik (wie es gebaut wird) steht in [[Technisch
    - in ganzzahligen Schritten, oder
    - in einem Render-Ziel auf dem Sprite-Raster, sodass das Ergebnis wieder auf dem Raster liegt.
 5. **Konkrete Auflösung:** **Vorschlag**; Entscheidung nach A/B-Prototyp, siehe [[Technische Architektur]] R1–R3.
+
+### 4.3 3D-Welt (seit 05.12.2026, Nutzer)
+
+- **Umfang:** Nur die Welt (Boden, Wände, Säulen, Dekor, Wasser, Himmel) wird 3D. Figuren, Gegner, Bosse, Effekte und UI bleiben Pixel-Art nach 4.2. Zuerst Level 2 „Versunkener Schrein“ (Arbeitstitel); der Wald bleibt vorerst 2D.
+- **Vorbild:** die Bilder des Nutzers aus Dragon Quest III HD-2D (überfluteter Schrein, Ruinen mit Laterne, Palasthalle), **nur als Inspiration**: keine Nachbildung von Orten, Formen, Mustern oder Texturen.
+- **Look (Nutzerwahl „wie auf den Bildern“):** echte Perspektive mit engem Blickwinkel (vertikal 28°, Neigung 52°), scharfes 3D in voller Ausgabeauflösung, Tiefenunschärfe zum oberen und unteren Bildrand, warmes Punktlicht (Feuer, Laternen, Korallen) gegen kühles Umgebungslicht, Wasser mit Spiegelung und Lichtnetz, leichter Nebel in der Tiefe.
+- **Figuren in der 3D-Welt:** aufrecht stehende Bilder (Billboards) mit Abstandsausgleich, sodass ein Artpixel überall auf dem Bild gleich groß ist (G8); Bodeneffekte und Warnflächen liegen auf dem Boden der Welt; Verdeckung durch Säulen und Wände über die Tiefe.
+- **Arbeitsteilung:** Codex modelliert und texturiert in Blender (Auftrag `FirstGame_ArtPack/world3d/AUFTRAG_CODEX_WELT3D_LEVEL2_2026-12.md`), der Nutzer nimmt die Stilprobe ab; Claude baut Renderer, Kamera, Licht, Wasser, Tiefenunschärfe, Grundriss und Einbau ([[Technische Architektur]] R5, [[Welt 3D]]).
 
 ## 5. Animationsqualität: Anforderungen (Soll)
 
@@ -399,9 +407,9 @@ Ein Regelwerk für alles Sichtbare an Angriffen, Fähigkeiten und Gefahren. Es g
 | 2–5 | Trefferfläche | Ferne kommt hinzu (Rang 3) | je Rang mehr | etwas stärker | eine Lage |
 | 6 (großer Sprung) | neue Wirkung des Rangs | neue Phase (z. B. zweiter Einschlag, Schweif, Krater) | deutlich mehr | mittlere Blitze | zweite Lage |
 | 7–8 | wie 6 | Nachklang länger | mehr | wie 6 | wie 6 |
-| 9 (Haki-Stufe) | wie 6 | Haki-Fassung: eigener Bogen von Codex (Haki-Kranz), Rampe mit schwarzem Körper und weißem Kern | am meisten | stärkster eigener Blitz, unter Bossgefahren | dritte Lage |
+| 9 | wie 6 | wie 6 (seit 05.12.2026 keine Haki-Fassung mehr, Nutzer: „Haki-Effekt komplett raus“) | wie 6 | wie 6 | wie 6 |
 - Größe folgt immer der Trefferfläche (G6, G12); Wachstum entsteht durch Ebenen, Phasen und Teilchen, nicht durch Strecken.
-- Codex zeichnet je Grundtechnik die Bögen der Stufen 1, 6 und 9 sowie den wiederverwendbaren Haki-Kranz; Claude setzt daraus die Fähigkeiten und ihre Ebenen, Teilchenzahl, Licht und Ton je Rang zusammen (Technikbuch, Nutzer 04.12.2026).
+- Codex zeichnet je Grundtechnik die Bögen der Stufen 1 und 6 (Stufe-9-Bögen und Haki-Kranz seit 05.12. ungenutzt); Claude setzt daraus die Fähigkeiten und ihre Ebenen, Teilchenzahl, Licht und Ton je Rang zusammen (Technikbuch, Nutzer 04.12.2026).
 
 ### 8.8 Lesbarkeit feindlicher Angriffe ohne Marker
 - Der Körper kündigt an (Ausholen, Ansetzen), dann sammelt sich das Element **in der späteren Trefferform**, wird dichter und heller und löst aus (G19).

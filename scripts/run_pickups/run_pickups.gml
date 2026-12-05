@@ -3,7 +3,7 @@
 /// like a level-up, the existing ObjectChest) at most once per chest_gap seconds, otherwise one of the small pickups.
 /// The magnet is the existing ObjectMagnetOrb (pulls every particle); potion and bomb are ObjectRunPickup with a
 /// placeholder look until the user designs them. Own random generator, so the global stream of seeded runs stays as it
-/// was. Not in the legacy suites. First values, untested.
+/// was. First values, untested.
 function run_pickup_config() {
     static c={heal_chance:.0025,bomb_chance:.0012,magnet_chance:.0008,heal_gap:20,bomb_gap:30,magnet_gap:45,chest_gap:60,
         heal_share:.25,elite_hit_share:.25,radius:28,max_each:3};
@@ -18,7 +18,7 @@ function run_pickup_state() {if(!variable_global_exists("run_pickups") || !is_st
 function run_pickup_random() {var s=run_pickup_state();s.rng=(s.rng*16807) mod 2147483647;return s.rng/2147483647;}
 /// Drop of a dying enemy (death branch of ObjectMonster).
 function run_pickup_drop(_e) {
-    if(spell_legacy() || global.game_over || !instance_exists(_e))return;
+    if(global.game_over || !instance_exists(_e))return;
     var c=run_pickup_config(),s=run_pickup_state(),t=global.round_seconds;
     if(elite_is(_e)) {
         if(t-s.last.chest>=c.chest_gap){run_pickup_spawn("chest",_e.x,_e.y);return;}

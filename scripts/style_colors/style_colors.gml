@@ -64,16 +64,13 @@ function style_board_element(_row) {return _row<=0 ? 0 : (_row==1 ? 1 : (_row==2
 /// _tech (K46 Block 2): the gray technique sheets of Codex (24..255 in eight steps) take a four-step map with a dark
 /// foot, so their dark gray stays dark: 24/48 dark shadow, 80 shadow to body, 112/152 body to light, 188 light, 224/255
 /// light to core.
-/// _el >= 100: the Haki ramp of element _el-100 (Visuelles Leitbild 8.9: black body, white core, the element only in the
-/// thin light tone), used by the Haki ring of Codex on rank 9 (scripts/technique_fx).
-/// In the full-resolution pass of the HD-2D probe (scripts/render_hd2d) the same ramp runs as sh_hd_ramp (soft contour).
 function style_ramp_begin(_el,_side=0,_tech=false) {
-    var sh=(hd2d_pass() && shader_is_compiled(sh_hd_ramp)) ? sh_hd_ramp : sh_fx_ramp;
+    var sh=sh_fx_ramp;
     if(!shader_is_compiled(sh))return false;
-    var r;if(_el>=100){var e=style_ramp(_el-100,_side);r=[c_white,e[1],merge_color(e[3],c_black,.78),c_black];}else r=style_ramp(_el,_side);
+    var r=style_ramp(_el,_side);
     return style_ramp_set(sh,r,_tech);
 }
-/// Sets a ramp shader (sh_fx_ramp, or sh_hd_ramp of the HD-2D probe) with the colours _r = [core, light, body, shadow];
+/// Sets a ramp shader (sh_fx_ramp) with the colours _r = [core, light, body, shadow];
 /// uniform handles cached per shader.
 function style_ramp_set(_sh,_r,_tech) {
     static U={};

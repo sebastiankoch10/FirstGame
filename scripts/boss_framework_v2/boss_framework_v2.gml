@@ -20,8 +20,8 @@ function boss_v2_random(_limit) {
 function boss_v2_scaling(_seconds) {
     // hit points by tier of five minutes; since 03.12.2026 (bot measurement K33: from minute 15 on the bosses fell in
     // 2-67 s, the player grows faster than the old curve) steeper from minute 15 (x1.4 at minute 15 to x2.5 at minute
-    // 30 against the old curve); the legacy mode keeps the old curve
-    var minute=max(5,_seconds/60),tier=clamp(floor(minute/5)-1,0,5),hp=spell_legacy() ? [1.35,1.9,2.5,3.4,4.5,5.8] : [1.35,1.9,3.6,6.5,10,14.5];
+    // 30 against the old curve)
+    var minute=max(5,_seconds/60),tier=clamp(floor(minute/5)-1,0,5),hp=[1.35,1.9,3.6,6.5,10,14.5];
     var difficulty=variable_global_exists("boss_test") && global.boss_test.active ? global.boss_test.difficulty_multiplier : 1;
     return {minute:minute,tier:tier,hp:hp[tier]*global.base_monster_hp_multiplier*difficulty,damage:(1+minute*.06)*global.base_monster_damage_multiplier*difficulty,
         speed:1+tier*.07,projectiles:min(3,floor((minute-5)/10)),projectile_speed:1+tier*.08};
@@ -66,9 +66,9 @@ function boss_v2_init(_b) {
     _b.v2_kind=d.kind;_b.v2_spawn_seconds=global.round_seconds;_b.v2_unlocked=boss_v2_ability_count(global.round_seconds);_b.v2_scaling=boss_v2_scaling(global.round_seconds);
     // Which abilities the count unlocks: the first v2_unlocked entries of v2_order. Transitional rule (user 30.11.2026,
     // until the bosses are reworked): in a run every main boss draws them at random from its nine, so an encounter is
-    // not always abilities 1-3 or 1-6. Test mode, review scenarios (forced abilities) and the legacy suites keep 1..9.
+    // not always abilities 1-3 or 1-6. Test mode and review scenarios (forced abilities) keep 1..9.
     _b.v2_order=[1,2,3,4,5,6,7,8,9];
-    if(!spell_legacy() && !(variable_global_exists("boss_test") && is_struct(global.boss_test) && global.boss_test.active))
+    if(!(variable_global_exists("boss_test") && is_struct(global.boss_test) && global.boss_test.active))
         for(var oi=8;oi>0;oi--){var oj=boss_v2_random(oi+1),ot=_b.v2_order[oi];_b.v2_order[oi]=_b.v2_order[oj];_b.v2_order[oj]=ot;}
     _b.max_hp=d.base_hp*_b.v2_scaling.hp;_b.hp=_b.max_hp;_b.damage=0;_b.v2_clock=0;_b.v2_origin_x=_b.x;_b.v2_origin_y=_b.y;_b.v2_attack_log=[];
     // state of the one encounter flow (boss_encounter_flow), the same for every kind

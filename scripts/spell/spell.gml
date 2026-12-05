@@ -7,41 +7,26 @@ enum SPELL_TYPE {
 }
 
 enum SPELL {
-    // Aktive
-    FIREBALL   = 101,
-    ICEBALL    = 102,
-    LIGHTNING  = 103,
-
-    FROST_NOVA=104, ARC_BARRAGE=105, HEAL=106,
-    EMBER_FIELD=107,LANCE=108,ORBIT_BLADES=109,STONE_SPIKES=110,WISP=111,THUNDER_SEAL=112,
-    STARFALL=113,GRAVITY=114,ICE_PRISON=115,GLAIVE=116,PRISM=117,VERDICT=118,
-
-    // Passive
-    SHIELD     = 201,
-    POWER_UP   = 202,
-    MOVE_SPEED = 203,
-    HASTE=204, VITALITY=205, MULTISHOT=206,
-    CRIT=207,PROJECTILE_SPEED=208,AREA=209,COOLDOWN=210,EMBER=211,CONDUCTOR=212,WINTER=213,
-    ARMOR=214,REGEN=215,PICKUP=216,LINGER=217,RESONANCE=218,
-
-    // Passive since 28.11. (scripts/passives_v3): healing, shields, control, companions
+    // Active (pool since 02.12.2026: these six and AB3_* 119-124 in scripts/abilities_v3)
+    FIREBALL=101,LIGHTNING=103,FROST_NOVA=104,STARFALL=113,GRAVITY=114,VERDICT=118,
+    // Passive since 28.11. (scripts/passives_v3): healing, shields, control, companions; 307-312 as PV3_* there
     RENEWAL=301,BURST_SHIELD=302,LIFE_SHIELD=303,FROST_AURA=304,STAG=305,FAIRY=306
+    // 102, 105-112, 115-117 and the stat passives 201-218 are gone since 05.12.2026 (user: "Altmodus komplett raus")
 }
 #macro ACTIVE_SLOTS 3 // 3 until 02.12.2026, 4 until 04.12.2026 (user: "nur 3 Zauber und 3 Passive", the hero was far too strong)
 #macro PASSIVE_SLOTS 3
 /// Pool and slots since 28.11.2026 (user decisions): six active abilities (three slots, cast by key) and six passive
-/// abilities (three slots) are offered. The other 12 active and 18 stat passives stay in code and catalog, switched off.
-/// Legacy mode keeps the former 18 + 18 with six slots each alive for the old automated suites and simulations.
-function spell_legacy() {return variable_global_exists("spell_legacy_mode") && global.spell_legacy_mode;}
-function spell_slot_limit(_active) {return spell_legacy() ? 6 : (_active ? ACTIVE_SLOTS : PASSIVE_SLOTS);}
-function spell_in_pool(_d) {return spell_legacy() ? _d.id<300 : (variable_struct_exists(_d,"pool") && _d.pool);}
+/// abilities (three slots) are offered (12 + 12 since 02.12.2026, three slots each since 04.12.2026). The former 18 + 18
+/// and their legacy mode are gone since 05.12.2026 (user: "Altmodus komplett raus").
+function spell_slot_limit(_active) {return (_active ? ACTIVE_SLOTS : PASSIVE_SLOTS);}
+function spell_in_pool(_d) {return (variable_struct_exists(_d,"pool") && _d.pool);}
 /// German display name (the catalog name stays the internal key).
-function spell_title(_sid) {var d=GetSpellData(_sid);return is_struct(d) ? ((!spell_legacy() && variable_struct_exists(d,"title")) ? d.title : d.name) : "";}
+function spell_title(_sid) {var d=GetSpellData(_sid);return is_struct(d) ? ((variable_struct_exists(d,"title")) ? d.title : d.name) : "";}
 
 /// @func name_to_spell_id(name)
 /// @desc Mappt UI-Namen auf SPELL-ID
 function name_to_spell_id(_name) {
- var nm=string(_name);if(nm=="IceBall")nm="Iceball";
+ var nm=string(_name);
  var data=spell_catalog();for(var i=0;i<array_length(data);i++)if(data[i].name==nm)return data[i].id;
  return undefined;
 }
@@ -56,13 +41,11 @@ function apply_attack_damage(_target, _amount, _source, _sid=0) {
     if(instance_exists(pl)) {
         var d=GetSpellData(_sid),element=is_struct(d) ? d.element : 0;
         if(element==1)factor+=pl.fire_bonus;if(element==2)factor+=pl.cold_bonus;if(element==3)factor+=pl.storm_bonus;
-        if(_target.burn_time>0 || _target.slow_time>0 || _target.shock_time>0){factor*=1+pl.resonance;if(pl.resonance>0){run_stats_cast(SPELL.RESONANCE);fx_resonance_spark(_target);}}
-        critical=pl.crit_chance>0 && random(1)<pl.crit_chance;if(critical){factor*=pl.crit_damage;run_stats_get(SPELL.CRIT).hits++;run_stats_cast(SPELL.CRIT);}
+        critical=pl.crit_chance>0 && random(1)<pl.crit_chance;if(critical)factor*=pl.crit_damage;
         if(_sid>0 && boss_is_actor(_target))factor*=spell_boss_factor(_sid)*spell_variant_boss_factor(_sid); // final ranks clear groups, bosses take the earlier damage
         // talents of acts 2 and 3: spell damage, Machtfluss (spells while life is high), Hinrichtung (normal enemies at low life)
         if(_sid>0){factor+=talent_stat("spell_pct");if(talent_stat("flow_pct")>0 && pl.hp>=pl.max_hp*.8)factor+=talent_stat("flow_pct");}
         if(talent_stat("execute_pct")>0 && !boss_is_actor(_target) && _target.hp<_target.max_hp*.3)factor*=1+talent_stat("execute_pct");
-        if(_sid>0 && spell_awake(_sid)){if(is_struct(d) && d.type==SPELL_TYPE.ACTIVE)factor*=SPELL_AWAKE_DAMAGE;spell_awake_fx(_target.x,_target.y-12);} // power stage (passives: scripts/passives_v3)
     }
     factor*=elite_guard_factor(_target)*spell_mark_factor(_target)*spell_player_damage_factor(); // a guarding elite halves, marks and curses raise, counter and frenzy (order 02.12.2026)
     var actual_damage = round(max(1, _amount*factor));
@@ -104,7 +87,7 @@ function learn_spell(_sid) {
     var entries = active ? global.active_spells : global.passive_spells;
     for (var i=0; i<array_length(entries); i++) {
         if (name_to_spell_id(entries[i].name) == _sid) {
-            if (entries[i].level >= d.max_level) return false; // rank 9 is the Haki stage by itself (spell_awake)
+            if (entries[i].level >= d.max_level) return false; // rank 9 is the last rank
             entries[i].level += 1;
             fg_sfx("spell_upgrade");
             return true;
@@ -125,19 +108,13 @@ function spell_projectile_hit(_projectile,_target) {
     if(_projectile.hit_done && !piercing)return false;
     array_push(_projectile.hit_targets,_target.id);
     if(!piercing)_projectile.hit_done=true;
-    var kind=sid==SPELL.FIREBALL ? "fire" : (sid==SPELL.ICEBALL ? "ice" : _projectile.projectile_kind);
+    var kind=sid==SPELL.FIREBALL ? "fire" : _projectile.projectile_kind;
     var impact_x=variable_instance_exists(_projectile,"hit_x") ? _projectile.hit_x : _projectile.x,impact_y=variable_instance_exists(_projectile,"hit_y") ? _projectile.hit_y : _projectile.y;
     impact_add(impact_x,impact_y,kind,_projectile.direction);
-    if(kind=="arcane")fxp_impact(impact_x,impact_y,4,.16+.06*vfx_spell_band(sid));
-    fg_sfx(kind=="bolt" ? "arrow_hit" : (kind=="fire" ? "explosion" : (kind=="ice" ? "ice_hit" : (kind=="arcane" ? "arcane_hit" : "magic_hit"))));
+    fg_sfx(kind=="bolt" ? "arrow_hit" : (kind=="fire" ? "explosion" : "magic_hit"));
     if(sid==SPELL.FIREBALL) {
         spell_fireball_explode(_projectile,impact_x,impact_y);
-    } else {
-        apply_attack_damage(_target,_projectile.damage,_projectile,sid);
-        if(sid==SPELL.ICEBALL) {_target.slow_factor=min(_target.slow_time>0 ? _target.slow_factor : 1,_projectile.slow_factor);_target.slow_time=max(_target.slow_time,_projectile.slow_time);}
-        if(sid>0)spell_fx_burst(impact_x,impact_y,sid==102 ? 52 : 48,sid==102 ? 2 : 4,.4,vfx_spell_band(sid));
-        if(sid==SPELL.ICEBALL)fxp_impact(impact_x,impact_y,2,.4+.25*vfx_spell_band(sid)); // graphics overhaul: glass-like ice shards, frost mist, frost mark
-    }
+    } else apply_attack_damage(_target,_projectile.damage,_projectile,sid); // shots of the class weapons
     if(!piercing)with(_projectile)instance_destroy();return true;
 }
 /// Explosion of a fireball at _x/_y: area damage, burning, light and particles.
@@ -181,7 +158,7 @@ function spell_projectile_step() {
     ds_list_destroy(hits);lifetime--;
     if(lifetime<=0 && fire_pierce){fg_sfx("explosion");spell_fireball_explode(id,x,y);} // a piercing fireball bursts where it was aimed
     if(lifetime<=0)instance_destroy();depth=-y; // exact wording: telemetry anchor (QA/tools/telemetry_injections.py)
-    spell_vfx_trail(x,y,direction,spell_id==SPELL.FIREBALL ? "fire" : (spell_id==SPELL.ICEBALL ? "ice" : (spell_id==0 ? projectile_kind : "arcane")));
+    spell_vfx_trail(x,y,direction,spell_id==SPELL.FIREBALL ? "fire" : projectile_kind);
     fx_projectile_trail(id); // graphics overhaul: element trail of every projectile (fx_world)
 }
 
@@ -193,35 +170,11 @@ function spell_ui_layout() {
         tx:compact ? 16 : cw+32, ty:compact ? 360 : 96,
         tw:compact ? w-32 : w-cw-48, bottom:h-24};
 }
-/// Haki stage (idea of the user 30.11.2026; since 01.12.2026 every ability reaches it by itself on rank 9, the cards
-/// "Erwachen" of a complete build are gone). An active ability in its Haki stage deals SPELL_AWAKE_DAMAGE times its
-/// damage, a passive works like SPELL_AWAKE_LEVELS further levels (scripts/passives_v3). Every ability in this stage,
-/// whatever its element, carries the same mark: the crimson crown on its icon and crimson sparks on its hits. First values.
-#macro SPELL_AWAKE_DAMAGE 1.5
-#macro SPELL_AWAKE_LEVELS 3
+/// The entry (struct) of ability _sid among the learned actives and passives, or undefined.
+/// (The Haki stage on rank 9, 30.11.-05.12.2026, is gone: user 05.12.2026 "Haki komplett raus", rank 9 not stronger.)
 function spell_entry(_sid) {
     for(var g=0;g<2;g++){var list=g==0 ? global.active_spells : global.passive_spells;for(var i=0;i<array_length(list);i++)if(list[i].id==_sid)return list[i];}
     return undefined;
-}
-function spell_awake(_sid) {var e=spell_entry(_sid);return is_struct(e) && !spell_legacy() && e.level>=9;}
-/// The shared mark on an icon: a dark crimson frame with small flames on its upper edge.
-function spell_awake_mark(_x,_y,_size) {
-    var t=current_time/1000,p=.6+.4*sin(t*5),dark=make_color_rgb(70,6,22),hot=make_color_rgb(255,64,96);
-    draw_set_alpha(1);draw_set_color(dark);draw_rectangle(_x-1,_y-1,_x+_size,_y+_size,true);
-    draw_set_color(merge_color(dark,hot,p));draw_rectangle(_x,_y,_x+_size-1,_y+_size-1,true);
-    for(var k=0;k<4;k++){
-        var fx=round(_x+_size*(.12+.25*k)),h=3+round(3*(.5+.5*sin(t*7+k*1.9)));
-        draw_set_color(dark);draw_rectangle(fx-1,_y-h-1,fx+2,_y-1,false);draw_set_color(hot);draw_rectangle(fx,_y-h,fx+1,_y-1,false);
-    }
-    draw_set_color(c_white);
-}
-/// The shared mark in the world: a few crimson sparks rising from a hit of an awakened ability (visual only, limited
-/// to a handful per frame so wide areas do not flood the particle pool).
-function spell_awake_fx(_x,_y) {
-    if(!variable_global_exists("spell_awake_fx_frame") || global.spell_awake_fx_frame!=current_time){global.spell_awake_fx_frame=current_time;global.spell_awake_fx_count=0;}
-    if(global.spell_awake_fx_count>=5 || vfx_quality()==0)return;
-    global.spell_awake_fx_count++;
-    repeat(fxp_n(3))fxp_add(_x+vfx_random_range(-8,8),_y-6+vfx_random_range(-8,4),vfx_random_range(-26,26),-70-vfx_random(70),.28+vfx_random(.2),9,vfx_random(1)<.4 ? 2 : 1,FXP_STREAK);
 }
 /// Frame of an icon sheet of Codex: each sheet holds three drafts the user chooses from (user 30.11.2026, they are no
 /// stages). Until a choice is recorded here, draft 1 is shown everywhere.
@@ -236,7 +189,6 @@ function spell_ui_icon(_sid,_x,_y,_size,_single=false) {
     var ab=asset_get_index("icon_ab_"+string(_sid));
     if(sprite_exists(ab))draw_sprite_stretched(ab,icon_variant(ab),_x,_y,_size,_size);
     else {var spr=asset_get_index(d.icon_sprite_name);if (sprite_exists(spr)) draw_sprite_stretched(spr,0,_x,_y,_size,_size);}
-    if(spell_awake(_sid))spell_awake_mark(_x,_y,_size);
 }
 /// Icon sprite and frame of ability _sid: [sprite, frame], or undefined.
 function spell_icon_source(_sid) {
@@ -286,25 +238,3 @@ function spell_ui_panel(_x,_y,_w,_h,_selected) {
 }
 function spell_tooltip(_sid,_level,_x,_y,_width,_bottom,_offer){spell_detail_draw(_sid,_level,_x,_y,_width,_bottom,_offer);}
 
-function spell_orbit_step(_pl) {
-    if (!instance_exists(_pl)) return;
-    if (!variable_instance_exists(_pl,"orbit_frame")) {_pl.orbit_frame=0; _pl.orbit_angle=0;}
-    _pl.orbit_frame++;
-    if (_pl.damage_reduction<=0) return;
-    var d=GetSpellData(SPELL.SHIELD);
-    _pl.orbit_angle=(_pl.orbit_angle+d.shield_speed) mod 360;
-    var ox=_pl.x+lengthdir_x(d.shield_radius,_pl.orbit_angle);
-    var oy=_pl.y+lengthdir_y(d.shield_radius,_pl.orbit_angle);
-    var hits=ds_list_create();
-    collision_circle_list(ox,oy,10,ObjectMonster,false,true,hits,false);
-    collision_circle_list(ox,oy,10,ObjectBossMonster,false,true,hits,false);boss_parts_collide(ox,oy,10,hits);
-    for(var i=0;i<ds_list_size(hits);i++) {
-        var target=hits[| i];
-        if (!variable_instance_exists(target,"orbit_last_hit")) target.orbit_last_hit=-d.shield_hit_interval;
-        if (_pl.orbit_frame-target.orbit_last_hit>=d.shield_hit_interval) {
-            if(apply_attack_damage(target,spell_values(SPELL.SHIELD,spell_level(SPELL.SHIELD)).orbit_damage,_pl,SPELL.SHIELD))run_stats_cast(SPELL.SHIELD);
-            target.orbit_last_hit=_pl.orbit_frame;
-        }
-    }
-    ds_list_destroy(hits);
-}

@@ -119,8 +119,8 @@ function atmosphere_draw() {
         atmosphere_source(lerp(g.x,g.ex,.55),lerp(g.y,g.ey,.55),200,fc[2],0.42,r);
         atmosphere_source(g.ex,g.ey,190,merge_color(fc[2],fc[3],.35),0.7,r);
     }
-    var types=[ObjectFireball,ObjectIceball,ObjectLightningball];
-    for(var t=0;t<3;t++) for(var i=0;i<instance_number(types[t]);i++) {
+    var types=[ObjectFireball,ObjectLightningball];
+    for(var t=0;t<2;t++) for(var i=0;i<instance_number(types[t]);i++) {
         // light of the flight: smaller since 04.12.2026 (user: "den Kreis von dem Leuchten ein bisschen kleiner"), colours
         // from the central table (fire, ice, lightning)
         var p=instance_find(types[t],i),col=style_ramp([1,2,3][t])[2];

@@ -7,8 +7,8 @@
 global.combo={charge:0,flawless:0,flash:0,lost:0,thunder:0,thunder_t:0};
 function combo_reset() {global.combo={charge:0,flawless:0,flash:0,lost:0,thunder:0,thunder_t:0};}
 function combo_prefix() {var c=talent_core_id();return c=="" ? "s" : string_copy(c,1,1);}
-function combo_has_charge() {return !spell_legacy() && talent_stat("combo_charge")>0;}
-function combo_has_nine() {return !spell_legacy() && talent_stat("weapon_nine")>0 && talent_stat("weapon_flow")>0;}
+function combo_has_charge() {return talent_stat("combo_charge")>0;}
+function combo_has_nine() {return talent_stat("weapon_nine")>0 && talent_stat("weapon_flow")>0;}
 /// Element of the node that owns the discharge (-1 plain): "_form2" the charge, "_form3" the flawless one.
 function combo_element(_flawless) {var nid=combo_prefix()+(_flawless ? "_form3" : "_form2");return talent_big_reached(nid) ? talent_big_active(nid) : -1;}
 function combo_flawless(_pl) {return global.combo.flawless;}
@@ -25,7 +25,7 @@ function combo_charge_add(_pl,_n) {
 }
 /// The combo finish (spell_event_combo): a charge; a hit 9 while untouched, a flawless charge.
 function combo_on_finish(_pl) {
-    if(spell_legacy())return;
+    
     var k=variable_instance_exists(_pl,"weapon_seq") ? _pl.weapon_seq : 0;
     if(combo_has_charge())combo_charge_add(_pl,(spell_var(AB3_DESPAIR,"honor") && ab3_desperate(_pl)) ? 2 : 1);
     if(combo_has_nine() && k>=9) {
@@ -45,7 +45,7 @@ function combo_discharge(_pl,_flawless,_cls=undefined,_el=undefined) { // class 
     if(instance_exists(t))dir=point_direction(_pl.x,_pl.y-10,t.x,t.y-10);
     // a discharge with a board of Codex shows only that board (03.12.2026: old effects go where a new one overlaps): no
     // distortion and no drawn storm, wave or flash line of the plain discharge; the long forms of the flawless one stay
-    var bd=!spell_legacy() && attack_fx_has(cls,_flawless ? "flaw" : "dis");
+    var bd=attack_fx_has(cls,_flawless ? "flaw" : "dis");
     run_stats_cast(-3);if(!bd)fx_shock(_pl.x,_pl.y,_flawless ? 200 : 120,_flawless ? 3.5 : 2.5);fg_sfx(_flawless ? "explosion" : "spell_select"); // a colourless distortion (its 4th argument was a colour until 03.12.2026: a huge strength drew a black ring)
     feedback_toast_add(combo_discharge_name(cls,el,_flawless),_flawless ? make_color_rgb(255,214,120) : make_color_rgb(170,210,255));
     attack_fx_discharge(_pl,cls,el,_flawless,dir,t); // Codex's board of the discharge on top of its drawn form (scripts/attack_fx)
@@ -251,14 +251,14 @@ function combo_field_draw(_f,_k) {
 }
 /// The charges beside the auto-hit bar and the glow of the hero before a discharge.
 function combo_hud_draw(_ui) {
-    if(spell_legacy() || !instance_exists(ObjectPlayer))return;
+    if(!instance_exists(ObjectPlayer))return;
     var C=global.combo,x0=_ui.combo_x1+10,yy=_ui.combo_y+_ui.combo_h/2;
     if(combo_has_charge())for(var i=0;i<3;i++){var on=i<C.charge,cx=x0+i*14;draw_set_alpha(.8);draw_set_color(make_color_rgb(8,12,20));draw_triangle(cx,yy-7,cx+6,yy,cx,yy+7,false);draw_triangle(cx,yy-7,cx-6,yy,cx,yy+7,false);draw_set_alpha(1);draw_set_color(on ? make_color_rgb(140,200,255) : make_color_rgb(60,70,90));draw_triangle(cx,yy-5,cx+4,yy,cx,yy+5,false);draw_triangle(cx,yy-5,cx-4,yy,cx,yy+5,false);}
     if(combo_has_nine()){var y2=yy-14,lost=C.lost>0 && (floor(C.lost*10) mod 2==0);for(var i=0;i<3;i++){var on=i<C.flawless,cx=x0+i*14;draw_set_color(lost ? make_color_rgb(220,60,60) : (on ? make_color_rgb(255,214,120) : make_color_rgb(80,70,50)));draw_triangle(cx,y2-5,cx+4,y2,cx,y2+5,false);draw_triangle(cx,y2-5,cx-4,y2,cx,y2+5,false);}}
     draw_set_alpha(1);draw_set_color(c_white);
 }
 function combo_glow_draw() {
-    if(spell_legacy() || !instance_exists(ObjectPlayer))return;
+    if(!instance_exists(ObjectPlayer))return;
     var C=global.combo,pl=ObjectPlayer,p=.6+.4*sin(current_time/90);
     if(C.charge>=2)vfx_glow_disc(pl.x,pl.y-20,22,make_color_rgb(140,200,255),.25*p);
     if(C.flawless>=2)vfx_glow_disc(pl.x,pl.y-20,28,make_color_rgb(255,214,120),.3*p);

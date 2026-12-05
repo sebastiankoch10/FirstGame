@@ -18,7 +18,7 @@ Nachschlagewerk für alle Effekte (Nutzer 04.12.2026): Grundtechniken, Bausteine
 - **Das macht das Spiel selbst, nicht der Bogen:** Höhenschatten, Bogenflug, Licht, Färbung, Zeitablauf (Abschnitt 3, letzte Tabelle).
 
 ## 2. Grundtechniken
-Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8.3), Tiefe (8.4) und drei Stufen: **Stufe 1** kompakt, **Stufe 6** groß mit einem zusätzlichen Bestandteil, **Stufe 9** wie 6 plus Haki-Kranz (8.7). Die Größe folgt immer der Trefferfläche.
+Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8.3), Tiefe (8.4) und drei Stufen: **Stufe 1** kompakt, **Stufe 6** groß mit einem zusätzlichen Bestandteil, ~~**Stufe 9** wie 6 plus Haki-Kranz (8.7).~~ *Seit 05.12.2026 (Nutzer: Haki komplett raus) zeigt Rang 9 die Stufe 6; die Stufe-9-Zeilen der Bögen und der Haki-Kranz bleiben ungenutzt im ArtPack (Haki-Blitze als Idee für Boss-Attacken).* Die Größe folgt immer der Trefferfläche. Die Angaben „9 dazu Haki-Kranz“ unten sind damit historisch.
 
 ### 2.1 Flug
 - **Was:** ein Geschoss mit Kern und Schweif; gerade oder im Bogen (Scheitel, Fall). Das Leuchten bleibt eng um den Kern, kein großer Hof (Nutzer 04.12.).

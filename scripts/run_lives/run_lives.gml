@@ -4,9 +4,9 @@
 /// be spent there. When the pause closes, the figure stands up on the spot with full life and a short protection;
 /// ordinary enemies close by are driven off without drops, flying shots and boss hazards end, and every boss starts its
 /// fight again with full life from phase 1 (user: "der Boss behaelt sein Leben nicht"). The third death ends the run as
-/// before. Not in the legacy suites and not in review scenarios. First values, untested.
+/// before. Not in review scenarios. First values, untested.
 function run_lives_config() {static c={lives:3,guard:3,clear_radius:300};return c;}
-function run_lives_active() {return !spell_legacy() && !review_active();}
+function run_lives_active() {return !review_active();}
 function run_lives_reset() {global.run_lives=run_lives_config().lives;global.life_pending=undefined;global.run_deaths=0;}
 function run_lives_left() {return variable_global_exists("run_lives") ? global.run_lives : run_lives_config().lives;}
 function run_life_pending() {return variable_global_exists("life_pending") && is_struct(global.life_pending);}

@@ -6,11 +6,11 @@ function master_sword_start(_target) {
     global.sword_combo_metrics.chains++;
     // Talent "Sturmangriff": a chain started shortly after a dodge roll is empowered once.
     // Auto-hit sequence (large talent nodes): a chain plays hits 1-3, with the second large node the next chains play
-    // 4-6 for as long as the player takes no damage (weapon_seq_break). Legacy mode: always the three old hits.
+    // 4-6 for as long as the player takes no damage (weapon_seq_break).
     var hits=weapon_hits_unlocked();
     var seq=variable_instance_exists(id,"weapon_seq") ? weapon_seq : 0;
-    sword_chain_base=spell_legacy() ? 0 : ((hits>=9 && seq>=6) ? 6 : ((hits>=6 && seq>=3) ? 3 : 0)); // 1-3, 4-6, then 7-9 (02.12.2026)
-    sword_chain_limit=spell_legacy() ? 3 : (sword_chain_base>=3 ? 3 : min(3,hits));
+    sword_chain_base=((hits>=9 && seq>=6) ? 6 : ((hits>=6 && seq>=3) ? 3 : 0)); // 1-3, 4-6, then 7-9 (02.12.2026)
+    sword_chain_limit=(sword_chain_base>=3 ? 3 : min(3,hits));
     weapon_seq_abort=false;
     master_sword_step();
 }
@@ -29,13 +29,13 @@ function master_sword_step() {
         if(ev.ev=="windup") {
             var target=combat_nearest(id,150);
             if(instance_exists(target))sword_combo_direction=point_direction(x,y,target.x,target.y);
-            attack_stage=stage;attack_direction=sword_combo_direction;attack_hit=spell_legacy() ? 0 : sword_chain_base+stage;
+            attack_stage=stage;attack_direction=sword_combo_direction;attack_hit=sword_chain_base+stage;
             attack_duration=max(1,ceil(ev.dur/(1+weapon_haste)));
             attack_timer=attack_duration;
         } else {
             var hit=instance_create_layer(x,y,"Instances",ObjectSwordHitbox);
             var k=sword_chain_base+stage; // auto hit 1-6
-            if(!spell_legacy() && !weapon_seq_abort){weapon_seq=k;if(k==weapon_hits_unlocked())spell_event_combo(id);} // the combo finish of the melee classes
+            if(!weapon_seq_abort){weapon_seq=k;if(k==weapon_hits_unlocked())spell_event_combo(id);} // the combo finish of the melee classes
             hit.owner=id;hit.direction=sword_combo_direction;hit.combo_stage=stage;
             hit.damage=max(1,floor(round(weapon.damage+player_power*weapon.power_scale)*ev.mult+.5));
             hit.hit_radius=ev.radius*spell_area;hit.hit_half_angle=ev.span;
@@ -49,10 +49,10 @@ function master_sword_step() {
             // attacks go on in a roll or slide (user 01.12.2026, only a jump stops them); the figure then shows its roll
             // instead of the attack pose, so the engine draws the stroke that her own frames would carry
             if(hit.baked && (dodge_timer>0 || motion_state!=player_motion_state.grounded))hit.baked=false;
-            var board=!spell_legacy() && attack_fx_has(talent_class_key(),k);
+            var board=attack_fx_has(talent_class_key(),k);
             hit.board=board;if(board)hit.baked=true; // Codex's board of the hit carries the stroke (scripts/attack_fx)
             // weapon hits look like steel; the element of the node that owns the hit colours them (user 03.12.2026)
-            var wel=spell_legacy() ? -1 : weapon_element(),wc=spell_legacy() ? make_color_rgb(255,214,140) : weapon_fx_color(wel,1);
+            var wel=weapon_element(),wc=weapon_fx_color(wel,1);
             if(sh.wave>0){var wf=class_fx_add("sword_wave",x,y-10,hit.damage*sh.wave_mult,sh.wave*spell_area,.42);if(is_struct(wf)){wf.el=wel;wf.board=board;}} // under a board only its damage (03.12.2026)
             auto_hit_flourish(id,k,hit.direction,hit.hit_radius,hit.hit_half_angle); // own look of every auto hit (01.12.2026)
             if(sh.light>0)light_own(x,y-12,sh.light,wc,sh.light>=250 ? .9 : .8,sh.light>=250 ? .3 : .25);
@@ -61,8 +61,8 @@ function master_sword_step() {
             fg_sfx("sword_swing");with(hit)event_perform(ev_step,0);
             // Visual only: sparks along the swing arc and speed lines (bounded particle pools); a board shows the hit
             // alone (user 03.12.2026: "man soll nur die neuen sehen")
-            if(!board)for(var sp=0;sp<ev.sparks;sp++){var sa=hit.direction-hit.hit_half_angle+2*hit.hit_half_angle*(sp+.5)/ev.sparks,sr=hit.hit_radius*vfx_random_range(.55,.9);spell_particle(x+lengthdir_x(sr,sa),y-12+lengthdir_y(sr,sa),lengthdir_x(90,sa+90*ev.sweep),lengthdir_y(90,sa+90*ev.sweep),vfx_random_range(.12,.22),2,vfx_choose(wc,c_white,spell_legacy() ? make_color_rgb(255,170,90) : weapon_fx_color(wel,0)),1,0);}
-            light_own(x+lengthdir_x(70,attack_direction),y-12+lengthdir_y(70,attack_direction),ev.light_r,spell_legacy() ? make_color_rgb(255,190,83) : wc,ev.light_a,.16);
+            if(!board)for(var sp=0;sp<ev.sparks;sp++){var sa=hit.direction-hit.hit_half_angle+2*hit.hit_half_angle*(sp+.5)/ev.sparks,sr=hit.hit_radius*vfx_random_range(.55,.9);spell_particle(x+lengthdir_x(sr,sa),y-12+lengthdir_y(sr,sa),lengthdir_x(90,sa+90*ev.sweep),lengthdir_y(90,sa+90*ev.sweep),vfx_random_range(.12,.22),2,vfx_choose(wc,c_white,weapon_fx_color(wel,0)),1,0);}
+            light_own(x+lengthdir_x(70,attack_direction),y-12+lengthdir_y(70,attack_direction),ev.light_r,wc,ev.light_a,.16);
             if(!board)fx_sword_swing(x,y-12,hit.direction,hit.hit_half_angle,hit.hit_radius,ev.sweep,ev.finisher); // graphics overhaul: speed lines
         }
     }
@@ -114,7 +114,7 @@ function auto_hit_flourish_fx(_cls,_k,_x,_y,_dir,_radius,_span,_tx=undefined,_ty
     return {kind:kind,x:_x,y:_y,sx:0,sy:0,damage:0,radius:_radius,duration:dur,age:0,ticks:0,angle:_dir,span:_span,k:k};
 }
 function auto_hit_flourish(_pl,_k,_dir,_radius,_span) {
-    if(spell_legacy())return;
+    
     var melee=talent_class_key()=="Sword" || talent_class_key()=="Samurai";
     var tx=(!melee && variable_instance_exists(_pl,"class_target_x")) ? _pl.class_target_x : undefined,ty=(!melee && variable_instance_exists(_pl,"class_target_y")) ? _pl.class_target_y : undefined;
     var f=auto_hit_flourish_fx(talent_class_key(),_k,_pl.x,_pl.y-16,_dir,_radius,_span,tx,ty,weapon_element());if(!is_struct(f))return;
@@ -238,5 +238,3 @@ function vfx_crescent(_x,_y,_a0,_a1,_t0,_t1,_ro,_band,_n,_layer,_col,_alpha) {
     }
     draw_primitive_end();
 }
-/// Body contact poses come from the same timeline as the damage events (frame keys of "sword_chain").
-function master_sword_frame(_stage,_clock) {return atl_frame(atl_get(master_chain_name()),_stage,_clock);}

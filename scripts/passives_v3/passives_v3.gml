@@ -7,7 +7,6 @@ function pv3_values(_sid,_lv) {return spell_variant_pv3(_sid,pv3_values_base(_si
 function pv3_values_base(_sid,_lv) {
     if(_sid>=307 && _sid<=312)return ab3_pv_values(_sid,_lv); // new passives of 02.12.2026 (scripts/abilities_v3)
     var lv=clamp(_lv,1,9),pw=instance_exists(ObjectPlayer) ? ObjectPlayer.player_power : 0;
-    if(lv>=9 && spell_awake(_sid))lv=9+SPELL_AWAKE_LEVELS; // power stage of a complete build (scripts/spell): the formulas run on
     switch(_sid) {
         case 301:return {regen:.2+.2*lv,calm_seconds:4,calm_factor:3};                               // life per second; x3 after 4 s without damage
         case 302:return {capacity:10+6*lv,recharge:7,radius:110,damage:round(18+10*lv+pw*1.5)};      // absorb, seconds without a hit until it refills, burst on break

@@ -59,7 +59,7 @@ Rang 2 unter [[Leitbild]].
 | `heroes` | 120 | 0 | — | **Legacy** (ArtPack 0.1, Helden in 4 Richtungen) |
 | `monsters`, `monster_originals` | 80 / 16 | 0 / 0 | — | **Legacy bzw. Referenz** (0.1-Gegner; die Projekt-Sprites `spr_fg_<art>_*` stammen daraus und werden von Minibossen noch genutzt) |
 | `icons`, `portraits`, `previews`, `effects` | 8 / 5 / 4 / 1 | 0 | — | **Legacy** bzw. Menü-Altbestand |
-| lose Dateien im Wurzelordner | 5 PNG | — | `audit_class_dragon.py` | **Referenz**: zwei sind Duplikate der Referenzen unter anderem Namen (`docs/_archive/berichte/CLASS_DRAGON_REPORT.md`), zwei sind unbekannter Zweck |
+| lose Dateien im Wurzelordner | 5 PNG | — | — (Prüfwerkzeug `audit_class_dragon.py` seit 05.12. gelöscht) | **Referenz**: zwei sind Duplikate der Referenzen unter anderem Namen (`docs/_archive/berichte/CLASS_DRAGON_REPORT.md`), zwei sind unbekannter Zweck |
 
 ### 2.3 GameMaker-Ressourcen
 - **Bestand:** 1.337 Sprites, 44 Skripte, 21 Objekte, 90 Klänge.

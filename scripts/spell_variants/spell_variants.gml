@@ -1,5 +1,5 @@
 /// Choice ranks 3, 6 and 9 (user order 02.12.2026): on each the card offers two changes of the ability; the pick holds for
-/// the run. Rank 6 stays the big step and rank 9 the Haki stage, the pick sets their form; the other ranks raise values.
+/// the run. Rank 6 stays the big step (rank 9 has no Haki stage since 05.12.2026), the pick sets their form; the other ranks raise values.
 /// Without a pick (bots, tests, test room) the first change counts: that is the behaviour before 02.12.2026.
 /// Draft and wording: docs/Design/Progression & Builds.md, "Faehigkeiten, Wahlraenge und Kombo-Ladungen".
 /// Row per choice rank: [key A, title A, text A, key B, title B, text B]. UI texts without umlauts.
@@ -98,9 +98,9 @@ function spell_variant_set(_sid,_rank,_ab) {
     e[clamp(_rank div 3-1,0,2)]=_ab;global.spell_variant[$ k]=e;
 }
 /// True when ability _sid has reached the choice rank of change _k and that change is the one in force (picked, or the
-/// first one without a pick). Never in the legacy mode.
+/// first one without a pick).
 function spell_var(_sid,_k) {
-    if(spell_legacy())return false;
+    
     var defs=spell_variant_defs(_sid);if(!is_array(defs))return false;
     var lv=spell_level(_sid);
     for(var r=0;r<3;r++) {
@@ -153,7 +153,7 @@ function spell_second_target(_first,_radius,_range) {
 }
 /// Fireball, after its explosion: burning ground, three small balls or a little sun.
 function spell_fireball_variants(_x,_y,_radius,_damage) {
-    if(spell_legacy() || spell_level(101)<3)return;
+    if(spell_level(101)<3)return;
     if(spell_var(101,"ground"))spell_field_add(101,"field",_x,_y,_radius*.7,max(1,round(_damage*.2)),3,1);
     if(spell_var(101,"core")) {
         var pts=[],c=spell_targets(_x,_y,_radius*2.6);
@@ -339,7 +339,7 @@ function spell_variant_detail_draw(_e,_x,_y,_w,_h) {
     var sid=_e.id,tw=_w-48,yy=_y+20,defs=spell_variant_defs(sid),row=defs[clamp(_e.rank div 3-1,0,2)],oth=_e.variant=="a" ? 3 : 0;
     mv3_rect(_x+20,yy,58,58,make_color_rgb(250,244,228));mv3_line_rect(_x+20,yy,58,58,mv3_col("gold"));spell_ui_icon(sid,_x+25,yy+5,48);
     mv3_text(_x+92,yy+2,spell_title(sid),mv3_col("ink"),1.35);
-    mv3_text(_x+92,yy+34,"Wahlrang "+string(_e.rank)+(_e.rank==6 ? "  (Grosser Sprung)" : (_e.rank==9 ? "  (Haki-Stufe)" : "")),mv3_col("ink"),.95);
+    mv3_text(_x+92,yy+34,"Wahlrang "+string(_e.rank)+(_e.rank==6 ? "  (Grosser Sprung)" : ""),mv3_col("ink"),.95);
     yy+=70;draw_set_color(mv3_col("ink_soft"));draw_line(_x+20,yy,_x+_w-20,yy);yy+=12;
     var blocks=[[_e.name,_e.vtext],["Die andere Wahl: "+row[oth+1],row[oth+2]],["","Die Wahl gilt fuer den Rest des Laufs."]];
     for(var i=0;i<array_length(blocks);i++) {
@@ -367,7 +367,7 @@ function spell_variant_summary(_sid) {
 // ---------------- Choice ranks of the six passives (survival) and the events they listen to ----------------
 /// Values of a passive after its choice ranks (pv3_values calls it).
 function spell_variant_pv3(_sid,_v) {
-    if(spell_legacy() || !is_struct(_v))return _v;
+    if(!is_struct(_v))return _v;
     switch(_sid) {
         case 301:if(spell_var(301,"calm"))_v.calm_seconds=2.5;if(spell_var(301,"battle")){_v.regen*=1.5;_v.calm_factor=1;}break;
         case 302:if(spell_var(302,"quick"))_v.recharge=4;if(spell_var(302,"burst"))_v.radius*=2;break;
@@ -379,7 +379,7 @@ function spell_variant_pv3(_sid,_v) {
 }
 /// Damage the hero takes after the choice ranks: ice armour (slowed enemies close by), spirit pact (the stag beside him).
 function spell_variant_damage_taken(_pl) {
-    if(spell_legacy())return 1;
+    
     var k=1;
     if(spell_var(304,"armor")){var v4=pv3_values(304,spell_level(304)),n=0,px=_pl.x,py=_pl.y,rr=v4.radius;with(ObjectMonster)if(hp>0 && slow_time>0 && point_distance(x,y,px,py)<=rr)n++;k*=1-min(.2,n*.02);}
     if(spell_var(305,"pact")){var st=pv3_state(_pl);if(st.stag.active && st.stag.state==0 && point_distance(st.stag.x,st.stag.y,_pl.x,_pl.y)<70)k*=.8;}
@@ -402,7 +402,7 @@ function spell_variant_thorns(_pl,_take) {
 }
 /// When a shield breaks: shard hail, a second layer, a crystal body; weakening, a ring of fire.
 function spell_variant_shield_break(_pl,_sid,_v) {
-    if(spell_legacy())return;
+    
     var st=pv3_state(_pl);
     if(_sid==302) {
         if(spell_var(302,"hail"))for(var i=0;i<12;i++){var a=i*30,ex=_pl.x+lengthdir_x(260,a),ey=_pl.y-10+lengthdir_y(260,a);spell_v2_line(_pl.x,_pl.y-10,ex,ey,10,max(1,round(_v.damage*.5)),302,spell_level(302));spell_link(_pl.x,_pl.y-10,ex,ey,2);}
@@ -415,26 +415,26 @@ function spell_variant_shield_break(_pl,_sid,_v) {
 }
 /// The hero rolls (start of the dodge, movement_step).
 function spell_event_roll(_pl) {
-    if(spell_legacy())return;
+    
     if(spell_var(304,"trail"))spell_field_add(304,"frost",_pl.x,_pl.y-6,52,0,3,2);
     ab3_on_roll(_pl); // Bebenschritt, blade veil (scripts/abilities_v3)
     if(spell_var(AB3_GHOST,"double")){var S=ab3_pv_state();if(S.roll_charge>0){S.roll_charge=0;S.roll_t=3;S.reset_pending=true;}}
 }
 /// An elemental particle was collected (element_collect).
 function spell_event_mote() {
-    if(spell_legacy() || !instance_exists(ObjectPlayer) || !spell_var(301,"motes"))return;
+    if(!instance_exists(ObjectPlayer) || !spell_var(301,"motes"))return;
     var pl=ObjectPlayer;if(pl.hp>0 && pl.hp<pl.max_hp){var b=pl.hp;pl.hp=min(pl.max_hp,pl.hp+.5);run_stats_heal(301,pl.hp-b);}
 }
 /// The highest unlocked auto hit was struck (weapon_seq_advance): the combo finish.
 function spell_event_combo(_pl) {
-    if(spell_legacy())return;
+    
     if(spell_var(303,"combo")){var st=pv3_state(_pl);if(st.life.cur<st.life.max){st.life.cur=st.life.max;st.flash=.3;spell_fx_burst(_pl.x,_pl.y-10,26,6,.25,0);}}
     ab3_on_combo(_pl);ab3_breath_combo(_pl); // Klingenwirbel, Kriegeratem
     combo_on_finish(_pl); // charges and flawless charges (scripts/combo_charges)
 }
 /// Choice ranks of the passives that run over time (end of pv3_step).
 function spell_variant_pv3_step(_pl,_st,_dt) {
-    if(spell_legacy() || _pl.hp<=0)return;
+    if(_pl.hp<=0)return;
     if(!variable_struct_exists(_st,"over")){_st.over=0;_st.fshield=0;_st.fshield_t=15;_st.layer_used=false;_st.rain_t=2;_st.spring_t=20;}
     var l1=spell_level(301);
     if(l1>0) {

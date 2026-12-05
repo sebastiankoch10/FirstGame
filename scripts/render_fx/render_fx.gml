@@ -113,7 +113,6 @@ function fx_post_world() {
     // fallback: without compiled shaders the world stays as lit (logged once)
     if(!shader_is_compiled(sh_fx_composite) || !shader_is_compiled(sh_fx_blur) || !shader_is_compiled(sh_fx_bright)){if(!variable_struct_exists(f,"warned")){f.warned=true;show_debug_message("FX_POST disabled: shaders not compiled");}return;}
     var stamp=get_timer(),W=VIEW_W,H=VIEW_H,r=combat_view_rect(),prof=fx_level_profile(),qf=fx_quality_flags();
-    if(hd2d_on()){qf.bloom=false;qf.wide=false;qf.dof=false;} // HD-2D probe: glow and depth of field at full resolution (scripts/render_hd2d)
     var mv=matrix_get(matrix_view),mp=matrix_get(matrix_projection),mw=matrix_get(matrix_world);
     matrix_set(matrix_world,matrix_build_identity());
     gpu_set_blendenable(false);gpu_set_texfilter(false);draw_set_alpha(1);draw_set_color(c_white);
@@ -161,11 +160,9 @@ function fx_post_world() {
     gpu_set_tex_filter_ext(u.s_bloom,true);gpu_set_tex_filter_ext(u.s_bloom2,true);gpu_set_tex_filter_ext(u.s_soft,true);gpu_set_tex_filter_ext(u.s_heat,true);
     shader_set_uniform_f(u.res,W,H);shader_set_uniform_f(u.time,f.time);
     shader_set_uniform_f(u.bk,qf.bloom ? prof.bloom.near : 0,qf.wide ? prof.bloom.wide : 0,1);
-    // HD-2D probe: grading, tint and vignette follow at full resolution after the own effects (hd2d_grade)
-    var hdp=hd2d_on(),G=hdp ? {lift:[0,0,0],gamma:[1,1,1],gain:[1,1,1],sat:1,contrast:1,vig:0,vig_r:.5} : prof;
-    shader_set_uniform_f(u.lift,G.lift[0],G.lift[1],G.lift[2]);shader_set_uniform_f(u.gamma,G.gamma[0],G.gamma[1],G.gamma[2]);shader_set_uniform_f(u.gain,G.gain[0],G.gain[1],G.gain[2]);
-    shader_set_uniform_f(u.grade,G.sat,G.contrast,G.vig,G.vig_r);
-    var tk=hdp ? 0 : f.tint.k*power(f.tint.life/max(.001,f.tint.total),1.6);
+    shader_set_uniform_f(u.lift,prof.lift[0],prof.lift[1],prof.lift[2]);shader_set_uniform_f(u.gamma,prof.gamma[0],prof.gamma[1],prof.gamma[2]);shader_set_uniform_f(u.gain,prof.gain[0],prof.gain[1],prof.gain[2]);
+    shader_set_uniform_f(u.grade,prof.sat,prof.contrast,prof.vig,prof.vig_r);
+    var tk=f.tint.k*power(f.tint.life/max(.001,f.tint.total),1.6);
     shader_set_uniform_f(u.tint,color_get_red(f.tint.col)/255,color_get_green(f.tint.col)/255,color_get_blue(f.tint.col)/255,clamp(tk,0,.6));
     var fy=clamp((ObjectPlayer.y-18-r.top)/H,.3,.7);
     shader_set_uniform_f(u.dof,fy,prof.dof.band,prof.dof.ramp,qf.dof ? prof.dof.k : 0);

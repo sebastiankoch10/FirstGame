@@ -19,7 +19,7 @@ function bh_init() {
     if(variable_global_exists("bh_ready"))return;
     global.bh_ready=true;global.bh_checks=0;global.bh_failed=false;global.bh_failures=[];global.bh_metrics={};global.bh_rows=[];
     // runs: [boss, class, mode]
-    global.bh_runs=[["storm_warden","Mage","patterns"],["twins","Mage","patterns"],["behemoth","Mage","patterns"],
+    global.bh_runs=[["storm_warden","Mage","units"],["storm_warden","Mage","patterns"],["twins","Mage","patterns"],["behemoth","Mage","patterns"],
         ["storm_warden","Ranger","kite"],["twins","Ranger","kite"],["behemoth","Ranger","kite"],["storm_warden","Mage","sequences"]];
     global.bh_run=0;global.bh_stage=0;global.bh_frame=0;global.bh_case=0;global.bh_done=false;global.bh_shot="";global.bh_world_shot="";
 }
@@ -124,6 +124,7 @@ function bh_controller_tick() {
         if(!instance_exists(b) || global.bh_frame<20)return;
         bh_check(b.boss_id==run[0],run[0]+" spawned in boss test mode");
         bh_check(b.v2_unlocked==9,run[0]+" third encounter (minute 30) unlocks 9 abilities");
+        if(run[2]=="units"){bh_unit_checks();bh_next_run();return;}
         // Attack anchors (Boss-Design H3, 28.11.): an attack leaves a body part and follows it, never a fixed world point.
         if(run[0]=="storm_warden" && run[2]=="patterns") {
             boss_v2_force_attack(b,1);
@@ -326,4 +327,28 @@ function bh_world_capture() {
     if(!variable_global_exists("bh_world_shot") || global.bh_world_shot=="")return;
     if(surface_exists(application_surface))surface_save(application_surface,"bhcapture-"+global.bh_world_shot+".png");
     global.bh_world_shot="";
+}
+// ---- Unit checks taken over from the deleted classes suite (05.12.2026, user: "Altmodus komplett raus"): warning
+// geometry of the telegraph shapes. The suite's fixtures of the old dragon (beam timing, encounter attacks, enrage) ran
+// only behind a switch and tested the path before boss v2; they are gone. Run "units" leaves through bh_next_run.
+function bh_unit_checks() {bh_u_geometry_tests();}
+function bh_u_geometry_tests() {
+    var shapes=["circle","sector","line","rectangle","ring"];
+    for(var i=0;i<array_length(shapes);i++) {
+        var g=telegraph_make(shapes[i],300,300,100,2,30,100,30);
+        for(var n=0;n<=4;n++) {
+            g.elapsed=n*.5;var actual_progress=telegraph_progress(g),actual_ready=telegraph_ready(g),expected_ready=(n==4);
+            // Quarter fractions are exactly representable; a strict '< 1e-5' test
+            // is false even for zero error under GameMaker's default epsilon.
+            var correct_progress=(actual_progress==n*.25),correct_ready=(actual_ready==expected_ready);
+            show_debug_message("COUNTDOWN_SCALAR "+shapes[i]+" elapsed="+string(g.elapsed)+" progress="+string(actual_progress)+" ready="+string(actual_ready)+" expected="+string(n*.25)+"/"+string(expected_ready));
+            bh_check(correct_progress && correct_ready,"Countdown "+shapes[i]+" fraction "+string(n*25));
+        }
+        bh_check(!telegraph_contains(g,600,600),"Countdown "+shapes[i]+" excludes outside hitbox");
+    }
+    var circle=telegraph_make("circle",0,0,100,1),ring=telegraph_make("ring",0,0,100,1,0,360,20),line=telegraph_make("line",0,0,100,1,90,0,20),sector=telegraph_make("sector",0,0,100,1,0,90);
+    bh_check(telegraph_contains(circle,0,0) && !telegraph_contains(circle,101,0),"Circle exact radius and center");
+    bh_check(!telegraph_contains(ring,0,0) && telegraph_contains(ring,90,0),"Ring actual hitbox keeps its center safe");
+    bh_check(telegraph_contains(line,0,-50) && !telegraph_contains(line,11,-50),"Rotated line actual width matches drawing");
+    bh_check(telegraph_contains(sector,50,0) && !telegraph_contains(sector,-50,0),"Sector actual angle matches drawing");
 }

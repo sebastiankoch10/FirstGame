@@ -17,8 +17,7 @@ function spell_cooldowns_step() {
 }
 
 function auto_spell_target(_sid,_values,_pl) {
-    if(_sid==SPELL.HEAL) return noone;
-    var range_value=(_sid==SPELL.FROST_NOVA || _sid==SPELL.ORBIT_BLADES) ? _values.radius+20 : (_sid==SPELL.WISP ? _values.radius : (_sid==SPELL.STONE_SPIKES ? 265 : _values.range));
+    var range_value=_sid==SPELL.FROST_NOVA ? _values.radius+20 : _values.range;
     var nearest=combat_nearest(_pl,range_value);
     if(_sid!=SPELL.FIREBALL || !instance_exists(nearest)) return nearest;
     // Rank at most twelve nearby candidates, then candidate_score their explosion neighborhoods.
@@ -53,14 +52,8 @@ function auto_spells_step() {
         var sid=name_to_spell_id(s.name),v=spell_values(sid,s.level);
         if(!is_struct(v)) continue;
         if(ab3_auto(s,sid,v,pl)) continue; // the new abilities pick their own moment (scripts/abilities_v3)
-        if(sid==SPELL.HEAL) {
-            var missing=pl.max_hp-pl.hp;
-            if(missing<=0 || (missing<v.damage*0.5 && pl.hp/pl.max_hp>0.45)) continue;
-            cast_spell(s,noone);
-        } else {
-            var target=auto_spell_target(sid,v,pl);
-            if(instance_exists(target)) cast_spell(s,target);
-        }
+        var target=auto_spell_target(sid,v,pl);
+        if(instance_exists(target)) cast_spell(s,target);
     }
     if(variable_global_exists("rx") && array_length(global.rx.fused)>0)rx_fused_step(); // the partners of a fusion cast on their own clock
 }

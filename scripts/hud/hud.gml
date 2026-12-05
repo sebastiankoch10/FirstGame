@@ -43,7 +43,7 @@ function hud_layout() {
 /// the unlocked ones lit, the current one bright and raised; gold while 4-5-6 repeat, a red blink when damage has just
 /// broken the flow (large talent nodes, talents.gml). Locked hits stay dark outlines.
 function hud_combo_draw(_ui) {
-    if(spell_legacy() || !instance_exists(ObjectPlayer))return;
+    if(!instance_exists(ObjectPlayer))return;
     var pl=ObjectPlayer,n=weapon_hits_unlocked();if(n<=1)return;
     // only the unlocked hits get a bar (user 04.12.2026: "wenn ich nur 3 Auto-Hits geskillt habe ... nicht 6 Balken"); the bars
     // keep the width they have in the full row of six (nine with the fourth large node) and the row stays centred, so it

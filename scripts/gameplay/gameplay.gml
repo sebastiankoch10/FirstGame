@@ -15,7 +15,7 @@ function combat_mask() {
 }
 function weapon_definition(_class) {
     var w=weapon_definition_base(_class);
-    if(!spell_legacy()){var k=weapon_balance(_class);w.damage=k.damage;w.cooldown=k.cooldown;} // the legacy suites keep the values below
+    var k=weapon_balance(_class);w.damage=k.damage;w.cooldown=k.cooldown;
     return w;
 }
 /// Start weapons of the current game (K4 1.12.2026, user targets of 30.11.: auto hits 30-40 % of the damage, all classes
@@ -46,12 +46,12 @@ function player_combat_init() {
     class_weapon_init();
     boss_root_time=0;boss_poison_time=0;boss_poison_dps=0;boss_poison_tick=0;
     attack_duration=18;sword_combo_active=false;sword_combo_clock=0;sword_combo_event=0;
-    spell_area=1;spell_cdr=1;projectile_factor=1;crit_chance=0;crit_damage=1.6;split_bonus=0;
-    fire_bonus=0;cold_bonus=0;storm_bonus=0;armor_flat=0;regen_rate=0;regen_clock=0;pickup_radius=96;status_factor=1;resonance=0;
+    spell_area=1;spell_cdr=1;crit_chance=0;crit_damage=1.6;
+    fire_bonus=0;cold_bonus=0;storm_bonus=0;armor_flat=0;regen_rate=0;regen_clock=0;pickup_radius=96;
     dodge_timer=0; dodge_cooldown=0; dodge_direction=0;
     mobility_cooldown=0; motion_protected=false;
     mouse_move_armed=false; menu_input_guard=1;
-    weapon_haste=0; extra_projectiles=0; passive_hp_bonus=0;
+    weapon_haste=0; passive_hp_bonus=0;
     weapon_damage_mult=1;weapon_range_mult=1;extra_hp_bonus=0;weapon_seq=0;weapon_seq_abort=false;weapon_seq_broken=-10;sword_chain_base=0;sword_chain_limit=3;
     __base_max_hp=max_hp;
     health_visible_time=0;last_damage_taken=0;
@@ -64,9 +64,9 @@ function player_combat_init() {
 }
 /// Nearest visible target within _range. A boss within the same range always comes first (user 01.12.2026: in a full
 /// horde the automatic attacks of melee and ranged classes never reached the boss): main bosses, minibosses and both
-/// twin witches, not their adds. Auto hits, autocast spells and companions all ask here. Legacy suites: nearest only.
+/// twin witches, not their adds. Auto hits, autocast spells and companions all ask here.
 function combat_nearest(_pl,_range) {
-    var target=noone,best=_range+0.001,boss=noone,boss_best=_range+0.001,focus=!spell_legacy();
+    var target=noone,best=_range+0.001,boss=noone,boss_best=_range+0.001,focus=true;
     var types=[ObjectMonster,ObjectBossMonster];
     for(var t=0;t<2;t++) {
         for(var i=0;i<instance_number(types[t]);i++) {
@@ -177,15 +177,13 @@ function player_receive_damage(_pl,_amount,_height="ground") {
     if(global.game_paused || global.game_over || !instance_exists(_pl) || _pl.hp<=0 || _amount<=0) return false;
     if(player_protected_from(_pl,_height)){spell_event_perfect_dodge(_pl);return false;} // Geisterschritt
     if(variable_instance_exists(_pl,"guard_time") && _pl.guard_time>0) return false; // Ueberlebenswille: short invulnerability after the saved hit
-    var original=_amount;_amount=max(1,_amount-_pl.armor_flat);
+    _amount=max(1,_amount-_pl.armor_flat);
     _amount*=spell_variant_damage_taken(_pl); // Eispanzer, Geisterpakt (choice ranks, scripts/spell_variants)
-    run_stats_get(SPELL.ARMOR).blocked+=max(0,min(_pl.hp,original)-min(_pl.hp,_amount));
     if(!variable_instance_exists(_pl,"hud_hp_trail")) _pl.hud_hp_trail=_pl.hp;
     _pl.hud_hp_trail=max(_pl.hud_hp_trail,_pl.hp);
     combo_on_hit(_pl); // any hit clears the flawless charges, also one a shield takes (02.12.2026)
     var hp_before=_pl.hp,taken=pv3_absorb(_pl,_amount*(1-_pl.damage_reduction)); // shields (passives 302 / 303) take what armour let through
     _pl.hp=max(0,_pl.hp-taken);pv3_after_damage(_pl);if(taken>0){run_totals().hits_taken++;weapon_seq_break(_pl);} // damage ends the auto-hit flow (talents.gml)
-    run_stats_get(SPELL.SHIELD).blocked+=max(0,min(hp_before,_amount)-(hp_before-_pl.hp));
     if(_pl.armor_flat>0 || _pl.damage_reduction>0)fx_ward_flash(_pl);
     _pl.last_damage_taken=hp_before-_pl.hp;_pl.health_visible_time=3;
     fg_sfx("player_hit");
@@ -241,8 +239,8 @@ function enemy_pursue() {
     if(hit_stun>0) {chase_vx=0;chase_vy=0;if(slow_time>0)slow_time--;if(shock_time>0)shock_time--;return;}
     if(variable_instance_exists(id,"master_skeleton") && self.master_skeleton && skeleton_attacking){chase_vx=0;chase_vy=0;return;}
     var pace=base_move_speed*combat_config().monster_speed*global.horde_speed_k*(slow_time>0 ? slow_factor : 1)*(shock_time>0 ? 0.8 : 1);
-    // outside the view the horde rushes in (user 04.12.2026: "so richtig in die Mitte zu mir geschoben"); not in the legacy suites
-    if(object_index==ObjectMonster && !spell_legacy()){var cv=global.enemy_cull;if(!(x>cv.left && x<cv.right && y>cv.top && y<cv.bottom))pace*=horde_config().rush;}
+    // outside the view the horde rushes in (user 04.12.2026: "so richtig in die Mitte zu mir geschoben")
+    if(object_index==ObjectMonster){var cv=global.enemy_cull;if(!(x>cv.left && x<cv.right && y>cv.top && y<cv.bottom))pace*=horde_config().rush;}
     var dx=lengthdir_x(pace,dir), dy=lengthdir_y(pace,dir);
     if (object_index==ObjectMonster) {
         // Separation every second frame in view and every fourth outside it (order 02.12.2026, twice the horde);
@@ -253,7 +251,7 @@ function enemy_pursue() {
             // One shared list, cleared per query (same contents and order as a fresh list, no allocation per enemy and frame).
             if(!variable_global_exists("enemy_neighbors") || !ds_exists(global.enemy_neighbors,ds_type_list))global.enemy_neighbors=ds_list_create();
             var neighbors=global.enemy_neighbors;ds_list_clear(neighbors);
-            var sp=spell_legacy() ? 24 : horde_config().spacing; // 24 until 04.12.2026 (user: a little more room between enemies)
+            var sp=horde_config().spacing; // 24 until 04.12.2026 (user: a little more room between enemies)
             collision_circle_list(x,y,sp+6,ObjectMonster,false,true,neighbors,false);
             var nx=0,ny=0;
             for(var i=0;i<ds_list_size(neighbors);i++) {

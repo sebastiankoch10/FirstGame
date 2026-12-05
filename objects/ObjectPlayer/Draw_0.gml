@@ -66,14 +66,4 @@ fx_char_end(fx_char_on);
 if(fox_front)fox_draw(); // the fox in front of her
 fx_draw = {spr: player_draw_sprite, frame: player_draw_frame, x: x, y: y - jump_height, xs: draw_xscale * life.sx, ys: draw_yscale * life.sy}; // afterimages of the dodge roll (fx_dash_step)
 
-if (damage_reduction>0 && variable_instance_exists(id,"orbit_angle")) {
-    var d=GetSpellData(SPELL.SHIELD);
-    var ox=x+lengthdir_x(d.shield_radius,orbit_angle);
-    var oy=y+lengthdir_y(d.shield_radius,orbit_angle);
-    draw_set_color(make_color_rgb(117,210,255));
-    draw_circle(ox,oy,10,true);
-    spell_ui_icon(SPELL.SHIELD,ox-8,oy-8,16);
-    draw_set_color(c_white);
-}
-
 player_health_draw();

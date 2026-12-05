@@ -68,7 +68,7 @@ function qr_states_choices(){
         bt_check(array_length(global.active_spells)==0 && array_length(global.passive_spells)==0 && array_length(global.hostile_bullets)==0 && array_length(global.bv2_hazards)==0,"Sequential reset "+string(k)+" clears builds and hazards");
         bt_check(ObjectPlayer.hp==ObjectPlayer.max_hp && !global.game_over && !global.game_paused,"Sequential reset "+string(k)+" restores class HP and active state");
     }
-    bt_reset();qr_input();player_receive_damage(ObjectPlayer,10000,"all");
+    bt_reset();qr_input();global.run_lives=1;player_receive_damage(ObjectPlayer,10000,"all"); // the last of three lives (scripts/run_lives)
     bt_check(global.game_over && global.game_paused && ObjectPlayer.hp==0,"Lethal actual damage enters paused Game Over");reset_round();
     bt_check(!global.game_over && !global.game_paused && ObjectPlayer.hp==120,"Restart clears Game Over and restores original Sword HP");
 }
@@ -86,8 +86,8 @@ function qr_controller_tick(){
     if(global.qr_frame==7){bt_reset("Ranger");qr_input();}
     if(global.qr_frame==9){
         bt_reset();qr_input();global.round_seconds=900;global.current_level=36;
-        var active=[101,102,103,107,109,118],passive=[201,202,203,204,214,218];
-        for(var i=0;i<6;i++)repeat(5){boss_test_add_skill(active[i]);boss_test_add_skill(passive[i]);}
+        var active=[101,103,118],passive=[301,302,304]; // three + three slots of the pool (05.12.2026: the former 18 + 18 are gone)
+        for(var i=0;i<3;i++)repeat(5){boss_test_add_skill(active[i]);boss_test_add_skill(passive[i]);}
         apply_passives(ObjectPlayer);var b=boss_spawn("storm_warden");b.hp=b.max_hp*.7;
         display_set_gui_size(1280,720);
     }
@@ -117,7 +117,7 @@ function qr_coin_controller_tick(){
     if(variable_global_exists("qr_coin_done"))return;global.qr_coin_done=true;qr_input();var results=[];
     for(var index=0;index<4;index++){
         var klass=["Sword","Mage","Ranger","Ranger"][index];bt_reset(klass);qr_input();bt_pos(640,640);var pl=ObjectPlayer;pl.menu_input_guard=0;
-        if(index==3){repeat(9)boss_test_add_skill(203);apply_passives(pl);}
+        if(index==3){pl.__base_moveSpeed+=1.08;apply_passives(pl);} // a faster hero (the former passive Fleet Footed on rank 9)
         var x0=pl.x,xp0=global.xp_earned,pace=pl.moveSpeed,coin=instance_create_layer(pl.x-80,pl.y,"Instances",ObjectElementParticle),collected_at=-1;
         global.qr_keys=[ord("D")];
         for(var frame=0;frame<180;frame++){

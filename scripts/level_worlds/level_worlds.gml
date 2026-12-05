@@ -56,7 +56,7 @@ function campaign_unlocked(_index) {
 }
 /// The end boss of the current level fell: the next level opens (called once from the level's end).
 function campaign_level_cleared() {
-    if(dev_session_active() || spell_legacy())return false;
+    if(dev_session_active())return false;
     var s=savegame_state(),lv=variable_global_exists("selected_level") ? global.selected_level : 0;
     if(lv+1<=s.cleared)return false;
     s.cleared=lv+1;s.dirty=true;

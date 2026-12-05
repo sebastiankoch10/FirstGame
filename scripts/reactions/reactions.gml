@@ -50,7 +50,7 @@ function rx_owned() {
         var el=rx_spell_element(e.id);if(el>=0)spell[el]=true;
         var fp=g==0 ? spell_fused_partner(e.id) : -1;
         if(fp>0){var ef=rx_spell_element(fp);if(ef>=0){spell[ef]=true;if(el>=0 && ef!=el)array_push(fus,[min(el,ef),max(el,ef)]);}}}
-    if(!spell_legacy())for(var k=1;k<=9;k++){var node=talent_big_for_hit(k);if(node!="" && talent_big_reached(node)){var we=talent_big_active(node);if(we>=0 && we<7)weapon[we]=true;}}
+    for(var k=1;k<=9;k++){var node=talent_big_for_hit(k);if(node!="" && talent_big_reached(node)){var we=talent_big_active(node);if(we>=0 && we<7)weapon[we]=true;}}
     for(var a=0;a<7;a++)for(var b=a+1;b<7;b++) {
         if(!is_struct(rx_pair(a,b)))continue;
         var on=(weapon[a] && spell[b]) || (weapon[b] && spell[a]);
@@ -72,7 +72,7 @@ function rx_pair_sources(_a,_b) {
         var ids=[e.id],fp=g==0 ? spell_fused_partner(e.id) : -1;if(fp>0)array_push(ids,fp);
         for(var q=0;q<array_length(ids);q++){var el=rx_spell_element(ids[q]);for(var k=0;k<2;k++)if(el==E[k]){array_push(out.spells[k],spell_title(ids[q]));array_push(out.sids[k],ids[q]);}}
         if(fp>0){var e1=rx_spell_element(e.id),e2=rx_spell_element(fp);if((e1==_a && e2==_b) || (e1==_b && e2==_a))out.fused=[e.id,fp];}}
-    if(!spell_legacy()){var n=weapon_hits_unlocked();for(var k=3;k<=9;k+=3)if(n>=k){var we=rx_hit_element(k);for(var j=0;j<2;j++)if(we==E[j])array_push(out.hits[j],k);}}
+    {var n=weapon_hits_unlocked();for(var k=3;k<=9;k+=3)if(n>=k){var we=rx_hit_element(k);for(var j=0;j<2;j++)if(we==E[j])array_push(out.hits[j],k);}}
     for(var j=0;j<2 && out.how=="";j++)if(array_length(out.sids[j])>0 && array_length(out.hits[1-j])>0)
         out.how="Aktiv: "+out.spells[j][0]+" hinterlaesst "+rx_state_name(E[j])+", dein Hit "+string(out.hits[1-j][0])+" mit "+element_name(E[1-j])+" zuendet.";
     if(out.fused[0]<0){var A=global.active_spells,ca=-1,cb=-1;
@@ -85,7 +85,7 @@ function rx_pair_sources(_a,_b) {
 }
 /// A spell hit leaves the state of its element (apply_attack_damage, spells only).
 function rx_mark(_t,_sid) {
-    if(spell_legacy() || _sid<=0)return;
+    if(_sid<=0)return;
     var el=rx_spell_element(_sid);if(el<0)return;
     _t.rx_el=el;_t.rx_until=global.round_seconds+4;
 }
@@ -94,7 +94,7 @@ function rx_hit_element(_k) {var node=_k>0 ? talent_big_for_hit(_k) : "";return 
 /// Marks a shot or a delayed hit area of the weapon with the number and element of the auto hit that made it, so it
 /// still knows them when it lands after the sequence went on (projectiles, star, nova and arrow rain land late).
 function rx_hit_stamp(_s) {
-    if(spell_legacy() || !instance_exists(ObjectPlayer))return;
+    if(!instance_exists(ObjectPlayer))return;
     var k=variable_instance_exists(ObjectPlayer,"weapon_seq") ? ObjectPlayer.weapon_seq : 0;
     if(is_struct(_s)){_s.ah_k=k;_s.ah_el=rx_hit_element(k);}else if(instance_exists(_s)){_s.ah_k=k;_s.ah_el=rx_hit_element(k);}
 }
@@ -111,7 +111,7 @@ function rx_is_finisher(_k) {return _k>0 && _k mod 3==0;}
 /// (3, 6, 9) sets a state off: with its element on a state of another element the reaction of the pair goes off and
 /// the state is used up. Other hits and hits without an element leave the state on (it runs out after 4 s).
 function rx_weapon_hit(_t,_dmg,_src=noone) {
-    if(spell_legacy() || !instance_exists(ObjectPlayer) || !instance_exists(_t))return;
+    if(!instance_exists(ObjectPlayer) || !instance_exists(_t))return;
     if(!variable_instance_exists(_t,"rx_el") || _t.rx_el<0 || _t.rx_until<global.round_seconds)return;
     var h=rx_hit_info(_src),we=h[1];if(!rx_is_finisher(h[0]) || we<0 || _t.rx_el==we)return;
     var se=_t.rx_el;_t.rx_until=0;
@@ -243,7 +243,7 @@ function rx_field_draw(_f,_k) {
 /// gift ("Gabe") for a reaction the build can set off (spell element A, weapon element B). Since 03.12.2026 (user: the
 /// duo cards were too strong and too many) a run gets at most one gift; after it no gift is offered any more.
 function rx_offers() {
-    var out=[];if(spell_legacy())return out;
+    var out=[];
     var A=global.active_spells;
     for(var i=0;i<array_length(A);i++)for(var j=i+1;j<array_length(A);j++) {
         var a=A[i],b=A[j],ea=rx_spell_element(a.id),eb=rx_spell_element(b.id);

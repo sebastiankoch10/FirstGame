@@ -12,9 +12,8 @@ function boss_test_preset(_minute) {
     // Calibrated 26.11. to the measured bot cohorts (median level per minute, QA/tools/analyze_levels.py; user approved),
     // rescaled 28.11. to the shorter level curve. decisions = spell steps at that minute. Bots, not humans: re-check
     // with real run samples (progression_audit). Between the anchors the values are interpolated (run from minute X).
-    static legacy=[[0,1,0],[5,17,19],[10,33,38],[15,51,53],[20,70,77],[25,87,95],[30,100,108]];
     static modern=[[0,1,0],[5,9,10],[10,17,20],[15,27,28],[20,37,40],[25,45,50],[30,52,56]];
-    var a=spell_legacy() ? legacy : modern,m=clamp(_minute,0,30);
+    var a=modern,m=clamp(_minute,0,30);
     for(var k=1;k<array_length(a);k++)if(m<=a[k][0]){var f=(m-a[k-1][0])/(a[k][0]-a[k-1][0]);return {level:round(lerp(a[k-1][1],a[k][1],f)),decisions:round(lerp(a[k-1][2],a[k][2],f))};}
     return {level:a[array_length(a)-1][1],decisions:a[array_length(a)-1][2]};
 }
@@ -58,7 +57,7 @@ function boss_test_start(_boss="storm_warden",_minute=30,_class="Sword",_seed=13
     global.menu_transition_lock=true;room_goto(Room1);return true;
 }
 function boss_test_add_skill(_sid) {
-    var d=GetSpellData(_sid);if(!is_struct(d) || !d.implemented || !spell_passive_eligible(d))return false;
+    var d=GetSpellData(_sid);if(!is_struct(d) || !d.implemented)return false;
     var list=d.type==1 ? global.active_spells : global.passive_spells;
     for(var i=0;i<array_length(list);i++)if(list[i].id==_sid){if(list[i].level>=9)return false;list[i].level++;return true;}
     if(array_length(list)>=spell_slot_limit(d.type==1))return false;
@@ -76,7 +75,7 @@ function boss_test_apply_build(_minute,_random_build,_seed) {
             if(!boss_test_add_skill(option.id))break;
         }
     } else {
-        var ids=spell_legacy() ? [101,103,105,106,107,118,202,204,205,207,209,210] : [101,103,118,301,302,305]; // balanced default: three active, three passive
+        var ids=[101,103,118,301,302,305]; // balanced default: three active, three passive
         for(var i=0;i<budget;i++)boss_test_add_skill(ids[i mod array_length(ids)]);
     }
     global.current_level=preset.level;global.levelup_active=false;global.chest_collected=false;global.game_paused=false;global.normal_pause_active=false;global.choice_open=false;global.spell_options=[];
@@ -88,7 +87,7 @@ function boss_test_pending_start() {
     var request=global.boss_test_pending;global.boss_test_pending=undefined;
     if(variable_struct_exists(request,"scene") && request.scene){var scene_ok=scene_test_pending_start(request);review_after_start(scene_ok);return scene_ok;}
     with(ObjectBossMonster)instance_destroy();with(ObjectMonster)instance_destroy();with(ObjectChest)instance_destroy();with(ObjectElementParticle)instance_destroy();with(ObjectMagnetOrb)instance_destroy();
-    with(ObjectFireball)instance_destroy();with(ObjectIceball)instance_destroy();with(ObjectLightningball)instance_destroy();with(ObjectSwordHitbox)instance_destroy();
+    with(ObjectFireball)instance_destroy();with(ObjectLightningball)instance_destroy();with(ObjectSwordHitbox)instance_destroy();
     global.boss_test={active:true,boss:request.boss,minute:request.minute,class_name:request.class_name,seed:request.seed,ability:request.ability,invulnerable:false,difficulty_multiplier:request.difficulty_multiplier,restore_character:request.restore_character,restore_level:request.restore_level,attack_log:[],debug_hitboxes:false};
     global.boss_test.unlock=variable_struct_exists(request,"unlock") ? request.unlock : 0; // 0 = unlock stage by the schedule
     global.round_seconds=request.minute*60;global.round_active=true;global.game_over=false;global.game_paused=false;

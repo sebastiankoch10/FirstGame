@@ -34,14 +34,6 @@ function pf_init() {
     // Horde sizes (order 02.12.2026, about 300 enemies): FG_PERF_HORDE="150,300,450" measures only the horde scenario at these counts.
     var hs = environment_get_variable("FG_PERF_HORDE");
     if (hs != "") {global.pf_scn = []; var parts = string_split(hs, ","); for (var i = 0; i < array_length(parts); i++) array_push(global.pf_scn, {name: "horde_" + parts[i], boss: "", enemies: real(parts[i]), coins: 0});}
-    // HD-2D probe (order 04.12.2026, scripts/render_hd2d): FG_PERF_HD2D=1 measures a full horde (250) and the Behemoth fight
-    // (60 enemies), each in pixel mode and in the probe composed at 1920x1080 and 2560x1440 (forced output size; the window
-    // shows it scaled). Extra metric hd2d_ms: CPU time of the composition (the GPU time is not visible to GML).
-    if (environment_get_variable("FG_PERF_HD2D") == "1") {
-        global.pf_scn = [];
-        var modes = [["pixel", 0, 0, 0], ["hd1080", 1, 1920, 1080], ["hd1440", 1, 2560, 1440]], fights = [["horde250", "", 250], ["behemoth", "behemoth", 60]];
-        for (var f = 0; f < 2; f++) for (var m = 0; m < 3; m++) array_push(global.pf_scn, {name: fights[f][0] + "_" + modes[m][0], boss: fights[f][1], enemies: fights[f][2], coins: 0, hd: modes[m][1], fw: modes[m][2], fh: modes[m][3]});
-    }
     global.pf_dt = []; global.pf_fps = []; global.pf_acc = {};
 }
 function pf_menu_tick() {
@@ -65,7 +57,6 @@ function pf_menu_tick() {
     global.pf_acc = {enemies: 0, bullets: 0, hazards: 0, particles: 0, hz: 0, lights: 0, light_ms: 0, instances: 0, n: 0, spikes: 0, coins: 0};
     texture_debug_messages(true);
     if (variable_struct_exists(s, "vsync")) {display_reset(0, s.vsync); if (s.wx != "") window_set_position(real(s.wx), 80);}
-    if (variable_struct_exists(s, "hd")) {hd2d_set(s.hd == 1); hd2d().force_w = s.fw; hd2d().force_h = s.fh; show_debug_message("PERF HD2D " + s.name + " on " + string(hd2d_on()));}
     if (s.boss == "") scene_test_start({level: 0, scene_minute: variable_struct_exists(s, "minute") ? s.minute : 15, class_name: "Mage", seed: 1337, build: 1, spell: 0, spell_level: 9, gear: 2, enemies: 0});
     else boss_test_start(s.boss, 20, "Mage", 1337, -1, false, 1);
 }
@@ -99,7 +90,6 @@ function pf_controller_tick() {
         // graphics overhaul: pixel particles, post pass CPU time
         acc.fxp = (variable_struct_exists(acc, "fxp") ? acc.fxp : 0) + (variable_global_exists("fxp") ? array_length(global.fxp) : 0);
         acc.post_ms = (variable_struct_exists(acc, "post_ms") ? acc.post_ms : 0) + ((variable_global_exists("fx") && is_struct(global.fx)) ? global.fx.metrics.ms : 0);
-        acc.hd_ms = (variable_struct_exists(acc, "hd_ms") ? acc.hd_ms : 0) + (hd2d_on() ? global.hd2d_state.ms : 0);
     }
     if (global.pf_frame == 721) {
         var acc = global.pf_acc, n = max(1, acc.n), dt = global.pf_dt, fp = global.pf_fps, sum = 0, fsum = 0, fmin = 99999;
@@ -111,8 +101,7 @@ function pf_controller_tick() {
         global.pf_metrics[$ s.name] = {frames: n, frame_ms_mean: sum / n, frame_ms_p95: dt[floor(.95 * (array_length(dt) - 1))], frame_ms_max: dt[array_length(dt) - 1],
             fps_real_mean: fsum / n, fps_real_min: fmin, enemies: acc.enemies / n, hostile_bullets: acc.bullets / n, hazards: acc.hazards / n,
             spell_particles: acc.particles / n, hazard_particles: acc.hz / n, lights: acc.lights / n, light_pass_ms: acc.light_ms / n, instances: acc.instances / n, spikes_over_50ms: acc.spikes, active_coins: acc.coins / n,
-            fx_particles: (variable_struct_exists(acc, "fxp") ? acc.fxp : 0) / n, post_ms: (variable_struct_exists(acc, "post_ms") ? acc.post_ms : 0) / n,
-            hd2d_ms: (variable_struct_exists(acc, "hd_ms") ? acc.hd_ms : 0) / n, hd2d: hd2d_on(), out_w: variable_struct_exists(s, "fw") ? s.fw : 0};
+            fx_particles: (variable_struct_exists(acc, "fxp") ? acc.fxp : 0) / n, post_ms: (variable_struct_exists(acc, "post_ms") ? acc.post_ms : 0) / n};
         var pmx = global.pf_metrics[$ s.name]; pmx.frame_ms_std = sqrt(pvar / max(1, array_length(dt))); pmx.frames_off_2ms = poff / max(1, array_length(dt)); pmx.display_hz = display_get_frequency();
         pmx.frame_ms_p05 = dt[floor(.05 * (array_length(dt) - 1))]; pmx.frame_ms_p50 = dt[floor(.5 * (array_length(dt) - 1))];
         show_debug_message("PERF " + s.name + " " + json_stringify(global.pf_metrics[$ s.name]));

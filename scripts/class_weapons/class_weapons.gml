@@ -13,8 +13,8 @@ function class_weapon_area(_x,_y,_radius,_damage) {
 }
 function class_weapon_projectile(_pl,_dir,_damage,_ranger) {
     var shot=instance_create_layer(_pl.x+lengthdir_x(23,_dir),_pl.y-20+lengthdir_y(23,_dir),"Instances",ObjectLightningball);
-    shot.owner=_pl;shot.direction=_dir;shot.image_angle=_dir;shot.damage=_damage+_pl.split_bonus;shot.spell_id=0;
-    shot.projectile_kind=_ranger ? "bolt" : "wand";shot.projectile_speed=(_ranger ? 16 : 10)*_pl.projectile_factor;shot.lifetime=ceil(_pl.weapon.range*(variable_instance_exists(_pl,"weapon_range_mult") ? _pl.weapon_range_mult : 1)/shot.projectile_speed);shot.damage_radius=_ranger ? 5 : 10;
+    shot.owner=_pl;shot.direction=_dir;shot.image_angle=_dir;shot.damage=_damage;shot.spell_id=0;
+    shot.projectile_kind=_ranger ? "bolt" : "wand";shot.projectile_speed=(_ranger ? 16 : 10);shot.lifetime=ceil(_pl.weapon.range*(variable_instance_exists(_pl,"weapon_range_mult") ? _pl.weapon_range_mult : 1)/shot.projectile_speed);shot.damage_radius=_ranger ? 5 : 10;
     rx_hit_stamp(shot); // the shot knows its auto hit when it lands (reactions: only finishers set states off)
     shot.class_weapon_v2=true;shot.class_tier=weapon_visual_tier();return shot;
 }
@@ -22,7 +22,7 @@ function class_weapon_auto_step() {
     if(global.game_paused || hp<=0)return;
     if(class_pending>0) {
         class_release--;
-        if(class_release<=0) {if(class_pending>100)class_move_release(id,class_pending-100);else class_weapon_release(id,class_pending);class_pending=0;}
+        if(class_release<=0) {class_move_release(id,class_pending-100);class_pending=0;}
         return;
     }
     if(weapon_cooldown>0)return;
@@ -30,17 +30,11 @@ function class_weapon_auto_step() {
     class_target=target;class_target_x=target.x;class_target_y=target.y-10;
     attack_direction=point_direction(x,y-10,class_target_x,class_target_y);
     var tl,pending;
-    if(spell_legacy()) {
-        // legacy mode of the old suites: the fixed sequences of four (Mage) and twelve (Ranger) steps
-        class_combo_index=(class_combo_index mod (global.selected_character=="Mage" ? 4 : 12))+1;
-        tl=class_weapon_timeline(class_combo_index);pending=class_combo_index;
-    } else {
-        // auto-hit sequence 1-6 (large talent nodes; talents.gml weapon_seq_advance)
-        var k=weapon_seq_advance(id);
-        tl=class_move_timeline(k);pending=100+k;class_combo_index=k;
-    }
+    // auto-hit sequence (large talent nodes; talents.gml weapon_seq_advance)
+    var k=weapon_seq_advance(id);
+    tl=class_move_timeline(k);pending=100+k;class_combo_index=k;
     var wind=tl.events[0];
-    attack_stage=wind.stage;attack_duration=wind.dur;attack_hit=spell_legacy() ? 0 : class_combo_index;attack_release=atl_time(tl,"release");
+    attack_stage=wind.stage;attack_duration=wind.dur;attack_hit=class_combo_index;attack_release=atl_time(tl,"release");
     attack_timer=attack_duration;class_pending=pending;class_release=atl_time(tl,"release");
     weapon_cooldown=max(12,ceil(weapon.cooldown/(1+weapon_haste)));
 }
@@ -114,43 +108,10 @@ function class_move_release(_pl,_k) {
     // Old effects go where a new one shows the same attack (user 03.12.2026: "entferne generell alte Effekte, wenn sie mit
     // neuen ueberlappen"): a hit with a board of Codex keeps its damage and its flying shot, but its drawn arc, circle,
     // arrow rain, impact disc, pixel rings, particles and distortion are not drawn (class_fx_board)
-    var bd=!spell_legacy() && attack_fx_has(mage ? "Mage" : "Ranger",_k);
+    var bd=attack_fx_has(mage ? "Mage" : "Ranger",_k);
     if(variable_global_exists("class_effects"))for(var i=0;i<array_length(global.class_effects);i++){var ce=global.class_effects[i];if(ce.age==0 && (string_pos("mage_",ce.kind)==1 || string_pos("ranger_",ce.kind)==1) && !variable_struct_exists(ce,"board"))ce.board=bd;}
     light_own(_pl.x,_pl.y-25,100+tier*20,mage ? make_color_rgb(155,115,255) : make_color_rgb(145,240,112),.5,.12);
     auto_hit_flourish(_pl,_k,_pl.attack_direction,60,30); // own look of every auto hit (01.12.2026)
-}
-/// Attack timeline of a combo step (attack_timeline.gml): Mage 1-4; Ranger 12 = finisher, 3 and 9 = heavy, else light.
-function class_weapon_timeline(_step) {
-    if(global.selected_character=="Mage")return atl_get("mage_"+string(_step));
-    return atl_get(_step==12 ? "ranger_finisher" : (_step==3 || _step==9 ? "ranger_heavy" : "ranger_light"));
-}
-function class_weapon_release(_pl,_step) {
-    var mage=global.selected_character=="Mage",amount=round(_pl.weapon.damage+_pl.player_power*_pl.weapon.power_scale),tier=sword_visual_tier(global.current_level),radius;
-    // Equipment weapon damage and class talents (neutral without gear / at rank 0).
-    amount=round(amount*(variable_instance_exists(_pl,"weapon_damage_mult") ? _pl.weapon_damage_mult : 1)*(mage ? 1+talent_stat("mage_dmg_pct") : 1+talent_stat("ranger_dmg_pct")));
-    if(mage) {
-        switch(_step) {
-            case 1:class_weapon_projectile(_pl,_pl.attack_direction,amount,false);fg_sfx("mage_bolt");break;
-            case 2:
-                radius=155*_pl.spell_area;
-                class_fx_add("mage_arc",_pl.x,_pl.y-10,amount*1.4,radius,.42,0,0,_pl.attack_direction);fg_sfx("mage_arc");break;
-            case 3:
-                class_fx_add("mage_circle",_pl.class_target_x,_pl.class_target_y,amount*1.8,130*_pl.spell_area,.65);fg_sfx("mage_circle");break;
-            case 4:
-                class_fx_add("mage_star",_pl.class_target_x,_pl.class_target_y,amount*3.5,170*_pl.spell_area,1.25,_pl.x,_pl.y-28);fg_sfx("mage_star");break;
-        }
-    } else {
-        if(_step==12) {
-            class_fx_add("ranger_rain",_pl.class_target_x,_pl.class_target_y,amount,125*_pl.spell_area,1.25);fg_sfx("ranger_rain");
-        }
-        else {
-            var count=_step==3 ? 3 : (_step==9 ? 5 : 1);
-            // The authored 3/5 shot steps stay exact; Split Runes adds damage here, never changes the cycle.
-            for(var i=0;i<count;i++)class_weapon_projectile(_pl,_pl.attack_direction+(i-(count-1)*.5)*8,amount,true);
-            fg_sfx(count>1 ? "ranger_volley" : "ranger_arrow");
-        }
-    }
-    light_own(_pl.x,_pl.y-25,100+tier*20,mage ? make_color_rgb(155,115,255) : make_color_rgb(145,240,112),.5,.12);
 }
 function class_effects_step(_dt) {
     if(global.game_paused || !instance_exists(ObjectPlayer) || !variable_global_exists("class_effects"))return;

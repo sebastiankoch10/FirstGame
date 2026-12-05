@@ -25,7 +25,7 @@ def apply_injections(code, path):
         code = _replace(code, 'ds_list_destroy(hits);instance_destroy();return;', 'ds_list_destroy(hits);qa_projectile_expire(id);instance_destroy();return;')
         code = _replace(code, 'if(lifetime<=0)instance_destroy();depth=-y;', 'if(lifetime<=0){qa_projectile_expire(id);instance_destroy();}depth=-y;')
     elif p.endswith("scripts/cast_spell/cast_spell.gml"):
-        code = _replace(code, 'p.slow_time=round(d.slow_time*pl.status_factor*spell_cold_duration_factor());}', 'p.slow_time=round(d.slow_time*pl.status_factor*spell_cold_duration_factor());}\n            qa_projectile_spawn(p,sid);')
+        code = _replace(code, 'p.explosion_radius=v.radius*aim_k;', 'p.explosion_radius=v.radius*aim_k;qa_projectile_spawn(p,sid);')
     elif p.endswith("scripts/run_spell_stats/run_spell_stats.gml"):
         code = _replace(code, 'function run_stats_cast(_sid) {run_stats_get(_sid).casts++;run_totals().casts++;}', 'function run_stats_cast(_sid) {run_stats_get(_sid).casts++;run_totals().casts++;qa_cast(_sid);}')
         code = _replace(code, 'function run_stats_heal(_sid,_amount) {if(_amount>0){run_stats_get(_sid).healing+=_amount;run_totals().healing+=_amount;}}', 'function run_stats_heal(_sid,_amount) {if(_amount>0){run_stats_get(_sid).healing+=_amount;run_totals().healing+=_amount;qa_heal(_sid,_amount);}}')
@@ -34,7 +34,7 @@ def apply_injections(code, path):
         code = _replace(code, 'function class_weapon_area(_x,_y,_radius,_damage)', 'function class_weapon_area(_x,_y,_radius,_damage,_stage=0)')
         code = _replace(code, 'apply_attack_damage(targets[i],_damage,ObjectPlayer,0);', 'qa_apply_weapon_damage(targets[i],_damage,ObjectPlayer,_stage);')
         code = _replace(code, 'shot.class_tier=weapon_visual_tier();return shot;', 'shot.class_tier=weapon_visual_tier();qa_projectile_spawn(shot,0,_pl.class_combo_index);return shot;')
-        code = _replace(code, 'function class_weapon_release(_pl,_step) {', 'function class_weapon_release(_pl,_step) {\n    qa_cast(0,_step);')
+        code = _replace(code, 'function class_move_release(_pl,_k) {', 'function class_move_release(_pl,_k) {\n    qa_cast(0,_k);')
         code = _replace(code, 'apply_attack_damage(targets[j],f.damage,ObjectPlayer,0);', 'qa_apply_weapon_damage(targets[j],f.damage,ObjectPlayer,f.qa_weapon_stage);')
         code = _replace(code, 'class_weapon_area(f.x,f.y,f.radius,f.damage)', 'class_weapon_area(f.x,f.y,f.radius,f.damage,f.qa_weapon_stage)', count=2)
         code = _replace(code, 'class_weapon_area(f.x,f.y,f.radius,f.damage*.55)', 'class_weapon_area(f.x,f.y,f.radius,f.damage*.55,f.qa_weapon_stage)')

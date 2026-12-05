@@ -104,7 +104,7 @@ function qa_reset(_class,_seed,_persona) {
 /// The bot prefers them in every offer, so the runs cover the combinations evenly instead of whatever comes first.
 function qa_build_plan() {
     var act=[],pas=[],catalog=spell_catalog();
-    for(var i=0;i<array_length(catalog);i++){var d=catalog[i];if(!d.implemented || !spell_in_pool(d) || !spell_passive_eligible(d))continue;if(d.type==SPELL_TYPE.ACTIVE)array_push(act,d.id);else array_push(pas,d.id);}
+    for(var i=0;i<array_length(catalog);i++){var d=catalog[i];if(!d.implemented || !spell_in_pool(d))continue;if(d.type==SPELL_TYPE.ACTIVE)array_push(act,d.id);else array_push(pas,d.id);}
     var plan=[],lists=[act,pas],limits=[spell_slot_limit(true),spell_slot_limit(false)];
     for(var k=0;k<2;k++){var l=lists[k];for(var n=0;n<limits[k] && array_length(l)>0;n++){var j=floor(qa_bot_random()*array_length(l));array_push(plan,l[j]);array_delete(l,j,1);}}
     global.qa_build=plan;
@@ -333,7 +333,7 @@ function qa_world_tick() {
     if(!global.qa_isolated_boss)with(ObjectSpawner)event_perform(ev_step,0);
     with(ObjectMonster)event_perform(ev_step,0);
     with(ObjectBossMonster)event_perform(ev_step,0);
-    with(ObjectFireball)event_perform(ev_step,0);with(ObjectIceball)event_perform(ev_step,0);with(ObjectLightningball)event_perform(ev_step,0);with(ObjectSwordHitbox)event_perform(ev_step,0);
+    with(ObjectFireball)event_perform(ev_step,0);with(ObjectLightningball)event_perform(ev_step,0);with(ObjectSwordHitbox)event_perform(ev_step,0);
     with(ObjectElementParticle)event_perform(ev_step,0);with(ObjectChest)event_perform(ev_step,0);with(ObjectMagnetOrb)event_perform(ev_step,0);with(ObjectSkeletonRemains)event_perform(ev_step,0);
     qa_dispatch_collisions();qa_world_collision_refresh();qa_resolve_choice();global.qa_ticks++;
     if(global.qa_ticks mod 1800==0)show_debug_message("QA_HB "+string(round(global.round_seconds))+" s, stufe "+string(global.current_level)+", gegner "+string(instance_number(ObjectMonster))+", boss "+string(instance_exists(global.active_boss))); // heartbeat every 30 s of game time: where a hanging run stopped
@@ -383,7 +383,7 @@ function qa_state_hash() {
         class_effects:global.class_effects,spell_fields:global.spell_fields,hostile_bullets:global.hostile_bullets,bv2_hazards:global.bv2_hazards,enemies:[],coins_pos:[],shots:[]};
     var types=[ObjectMonster,ObjectBossMonster];for(var t=0;t<2;t++)for(var i=0;i<instance_number(types[t]);i++){var e=instance_find(types[t],i);array_push(s.enemies,{t:t,x:e.x,y:e.y,hp:e.hp,slow:e.slow_time,burn:e.burn_time});}
     for(var i=0;i<instance_number(ObjectElementParticle);i++){var c=instance_find(ObjectElementParticle,i);array_push(s.coins_pos,[c.x,c.y,c.magnetized]);}
-    var kinds=[ObjectFireball,ObjectIceball,ObjectLightningball];for(var t=0;t<3;t++)for(var i=0;i<instance_number(kinds[t]);i++){var p=instance_find(kinds[t],i);array_push(s.shots,[t,p.x,p.y,p.lifetime]);}
+    var kinds=[ObjectFireball,ObjectLightningball];for(var t=0;t<2;t++)for(var i=0;i<instance_number(kinds[t]);i++){var p=instance_find(kinds[t],i);array_push(s.shots,[t,p.x,p.y,p.lifetime]);}
     return md5_string_utf8(json_stringify(s));
 }
 function qa_export(_complete,_reason) {
@@ -404,7 +404,6 @@ function qa_export(_complete,_reason) {
 function qa_controller_tick() {
     if(!variable_global_exists("qa_started"))return;
     if(global.qa_mode=="boss"){qa_boss_suite_step();return;}
-    if(global.qa_mode=="bench"){qa_bench_suite_step();return;}
     if(!global.qa_run_ready){var classes=["Sword","Mage","Ranger","Samurai"],personas=["beginner","average","experienced"],index=global.qa_run_index;
         if(global.qa_mode=="career")qa_reset(global.qa_career.class_name,global.qa_seedstart+index,global.qa_career.persona);
         else {var chosen_class=global.qa_mode=="validation" ? global.qa_probe_class : classes[index mod 4];

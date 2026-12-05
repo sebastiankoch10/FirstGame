@@ -97,7 +97,7 @@ function boss_spawn(_id) {
 }
 function boss_configure(_b,_d) {
     _b.boss_data=_d; _b.boss_id=_d.id;
-    _b.max_hp=_d.hp*global.monster_hp_multiplier*((spell_legacy() || _d.main) ? 1 : [1,1.5,2.2][clamp(_d.tier,0,2)]*tough_level_factor()); _b.hp=_b.max_hp; // minibosses grow with the hero's level (user 04.12.2026) // minibosses of minute 15 and 25 x1.5 / x2.2 since 03.12.2026 (K33: fell in 10-47 s)
+    _b.max_hp=_d.hp*global.monster_hp_multiplier*((_d.main) ? 1 : [1,1.5,2.2][clamp(_d.tier,0,2)]*tough_level_factor()); _b.hp=_b.max_hp; // minibosses grow with the hero's level (user 04.12.2026) // minibosses of minute 15 and 25 x1.5 / x2.2 since 03.12.2026 (K33: fell in 10-47 s)
     _b.damage=_d.contact*global.monster_damage_multiplier;
     _b.boss_phase=1; _b.boss_state="intro"; _b.boss_timer=1.5;
     _b.boss_rotation=0; _b.boss_fan_uses=0; _b.boss_cast="";
@@ -133,7 +133,7 @@ function boss_reward_once(_b) {
     if(!instance_exists(_b) || _b.boss_completed) return false;
     _b.boss_completed=true;global.run_boss_kills++;
     dwp_on_boss_defeated(_b);
-    talent_on_boss_defeated(is_struct(_b.boss_data) && _b.boss_data.main);equipment_boss_drop(_b);
+    equipment_boss_drop(_b);
     element_boss_burst(_b); // the boss dissolves into large elemental particles (scripts/elements)
     fg_sfx("boss_defeated");
     if(global.round_active && !global.game_over) fg_music_set("level");

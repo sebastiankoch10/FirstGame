@@ -2,11 +2,10 @@
 function bt_check(_ok,_label) {global.bt_checks++;if(!_ok){array_push(global.bt_failures,_label);show_debug_message("BOSS2 FAIL "+_label);}else show_debug_message("BOSS2 PASS "+_label);}
 function bt_clear() {
     with(ObjectMonster)instance_destroy();with(ObjectBossMonster)instance_destroy();with(ObjectElementParticle)instance_destroy();with(ObjectChest)instance_destroy();with(ObjectMagnetOrb)instance_destroy();with(ObjectSkeletonRemains)instance_destroy();
-    with(ObjectLightningball)instance_destroy();with(ObjectFireball)instance_destroy();with(ObjectIceball)instance_destroy();with(ObjectSwordHitbox)instance_destroy();
+    with(ObjectLightningball)instance_destroy();with(ObjectFireball)instance_destroy();with(ObjectSwordHitbox)instance_destroy();
 }
 function bt_pos(_x=2048,_y=2048) {var pl=ObjectPlayer;pl.x=_x;pl.y=_y;pl.pickup_prev_x=_x;pl.pickup_prev_y=_y;pl.motion_state=player_motion_state.grounded;pl.jump_height=0;pl.dodge_timer=0;pl.boss_root_time=0;pl.boss_poison_time=0;pl.boss_poison_dps=0;camera_set_view_pos(pl.camera,_x-400,_y-300);}
 function bt_reset(_class="Sword") {
-    global.spell_legacy_mode=true; // this suite exercises the former 18 + 18 abilities with six automatic slots (scripts/spell: spell_legacy)
     boss_test_end();bt_clear();global.selected_character=_class;reset_round();bt_pos();global.bt_dt=1/60;global.bt_bench_freeze=false;ObjectSpawner.population_timer=1000000000;
     global.boss_spawned=array_create(8,true);global.bv2_hazards=[];global.hostile_bullets=[];global.boss_zones=[];global.class_effects=[];
 }
@@ -17,7 +16,7 @@ function bt_spawn(_id,_minute=30) {
 function bt_tick(_b,_dt) {if(instance_exists(_b))boss_step(_b,_dt);boss_hazards_step(_dt);bv2_hazards_step(_dt);}
 function bt_effect_tick() {
     class_effects_step(1/60);spell_v2_step(1/60);var hold=global.bt_hold;global.bt_hold=false;
-    with(ObjectFireball)event_perform(ev_step,0);with(ObjectIceball)event_perform(ev_step,0);with(ObjectLightningball)event_perform(ev_step,0);with(ObjectSwordHitbox)event_perform(ev_step,0);global.bt_hold=hold;
+    with(ObjectFireball)event_perform(ev_step,0);with(ObjectLightningball)event_perform(ev_step,0);with(ObjectSwordHitbox)event_perform(ev_step,0);global.bt_hold=hold;
 }
 function bt_weapon_tick() {with(ObjectPlayer)weapon_auto_step();}
 function bt_sword_regression() {
@@ -25,7 +24,9 @@ function bt_sword_regression() {
     repeat(4){bt_weapon_tick();with(ObjectSwordHitbox)event_perform(ev_step,0);}bt_check(e.hp==hp0,"Original sword still has harmless preparation");bt_weapon_tick();with(ObjectSwordHitbox)event_perform(ev_step,0);var first=hp0-e.hp;
     repeat(18){bt_weapon_tick();with(ObjectSwordHitbox)event_perform(ev_step,0);}var second=hp0-e.hp-first;
     repeat(20){bt_weapon_tick();with(ObjectSwordHitbox)event_perform(ev_step,0);}var third=hp0-e.hp-first-second;
-    bt_check(first==11 && second==13 && third==19,"Normal sword retains its actual eleven/thirteen/nineteen damage combo");global.bt_metrics.sword_combo=[first,second,third];
+    // without talents the hero has auto hit 1 only (hits 2-3 come from the first large node, feature suite); the legacy
+    // chain 11/13/19 is gone with the legacy mode (05.12.2026)
+    bt_check(first>0 && second==0 && third==0,"Sword without talents strikes auto hit 1 after its preparation, no legacy chain ("+string(first)+")");global.bt_metrics.sword_combo=[first,second,third];
 }
 function bt_contact(_h) {
     var g=_h.g,angle=g.angle,dist=g.radius*.5;
@@ -47,7 +48,7 @@ function bt_catalog_tests() {
             var rotation=boss_encounter_rotation(b),valid=true;
             for(var i=0;i<array_length(rotation);i++)if(!boss_v2_has(b,rotation[i]))valid=false;
             bt_check(valid && array_length(rotation)>0,def.id+" phase four cannot bypass minute "+string(minute)+" unlocks");
-            if(limit<9)bt_check(!boss_v2_force_attack(b,limit+1),def.id+" refuses a locked forced ability");
+            if(limit<9)bt_check(!boss_v2_force_attack(b,b.v2_order[limit]),def.id+" refuses a locked forced ability"); // a run draws the order at random (30.11.2026)
             array_push(snapshots,{boss:def.id,minute:minute,unlocked:limit,hp:b.max_hp,scaling:b.v2_scaling});
         }
     }
@@ -164,19 +165,18 @@ function bt_swamp_tests() {
     b=bt_spawn("behemoth");pl=ObjectPlayer;repeat(12)bv2_summon(b,b.x,b.y+60);var count=0;with(ObjectMonster)if(variable_instance_exists(id,"boss_minion") && boss_minion)count++;bt_check(count==6,"Summoning cannot exceed six supporting swamp creatures");boss_cleanup(b.id);count=0;with(ObjectMonster)if(variable_instance_exists(id,"boss_minion") && boss_minion)count++;bt_check(count==0 && array_length(global.bv2_hazards)==0,"Boss cleanup removes minions and persistent hazard ownership");
     b=bt_spawn("behemoth");pl=ObjectPlayer;boss_v2_force_attack(b,5);h=global.bv2_hazards[0];bt_contact(h);pl.motion_state=player_motion_state.rising;pl.jump_height=45;hp0=pl.hp;bt_tick(b,h.warning+.001);bt_check(pl.hp<hp0,"A jump no longer clears the ground shockwave (hit heights dropped 28.11.)");
 }
+/// The offers hold only abilities of the pool (the former 18 + 18 and their prerequisites are gone since 05.12.2026).
 function bt_passive_tests() {
-    bt_reset();var dependent=[206,211,212,213,217,218];
-    for(var i=0;i<array_length(dependent);i++)bt_check(!spell_passive_eligible(GetSpellData(dependent[i])),"Dependent passive "+string(dependent[i])+" requires an equipped matching active");
-    var definitions=spell_catalog();for(var i=0;i<array_length(definitions);i++)if(definitions[i].type==2 && !array_contains(dependent,definitions[i].id))bt_check(spell_passive_eligible(definitions[i]),"General passive "+definitions[i].name+" remains eligible");
-    var candidates=[101,102,105];for(var i=0;i<3;i++){global.active_spells=[];boss_test_add_skill(candidates[i]);bt_check(spell_passive_eligible(GetSpellData(206)),"Split Runes accepts "+GetSpellData(candidates[i]).name);}
-    global.active_spells=[];repeat(60){spell_choices_v2("chest");for(var i=0;i<array_length(global.spell_options);i++)bt_check(global.spell_options[i].id!=206,"Split Runes never appears without Fireball/Iceball/Barrage");global.game_paused=false;}
-    var synthetic={type:2,requirements_any:[101,102],requirements_all:[103]};global.active_spells=[];boss_test_add_skill(101);bt_check(!spell_passive_eligible(synthetic),"Combined any/all requirements reject a missing mandatory active");boss_test_add_skill(103);bt_check(spell_passive_eligible(synthetic),"Combined any/all requirements accept the complete equipped set");
-    bt_check(string_pos("Fireball",spell_requirement_text(GetSpellData(206)))>0 && string_pos("Iceball",spell_requirement_text(GetSpellData(206)))>0,"Dependency tooltip lists actual existing active names");
+    bt_reset();var ok=true,seen=0;
+    repeat(40){spell_choices_v2("chest");for(var i=0;i<array_length(global.spell_options);i++){var d=GetSpellData(global.spell_options[i].id);seen++;if(!is_struct(d) || !spell_in_pool(d))ok=false;}global.game_paused=false;global.levelup_active=false;}
+    bt_check(ok && seen>0,"Offers hold only abilities of the pool ("+string(seen)+" cards)");
+    var cat=spell_catalog(),act=0,pas=0;for(var i=0;i<array_length(cat);i++){if(cat[i].type==1)act++;else pas++;}
+    bt_check(act==12 && pas==12 && is_undefined(GetSpellData(102)) && is_undefined(GetSpellData(201)),"Catalog holds the 12 + 12 abilities of the pool and none of the former ones");
 }
 function bt_testmode_tests() {
     bt_reset();var first=boss_test_request("random",15,"random",775331),second=boss_test_request("random",15,"random",775331);bt_check(json_stringify(first)==json_stringify(second),"Same test seed resolves the same random boss and class");
     boss_test_apply_build(15,true,775331);var build=json_stringify({active:global.active_spells,passive:global.passive_spells});bt_reset();boss_test_apply_build(15,true,775331);bt_check(build==json_stringify({active:global.active_spells,passive:global.passive_spells}),"Random development build is valid and reproducible from its seed");
-    var valid=true;for(var i=0;i<array_length(global.passive_spells);i++)if(!spell_passive_eligible(GetSpellData(global.passive_spells[i].id)))valid=false;bt_check(valid && array_length(global.active_spells)<=6 && array_length(global.passive_spells)<=6,"Test random build respects passive prerequisites and slot limits");
+    bt_check(array_length(global.active_spells)<=spell_slot_limit(true) && array_length(global.passive_spells)<=spell_slot_limit(false),"Test random build respects the slot limits");
     bt_check(is_undefined(boss_test_request("storm_warden",5,"Sword",1337,9)),"Test mode rejects a locked minute-five attack");
     bt_check(boss_test_start("storm_warden",30,"Mage",1337,-1),"Direct Drache / minute30 / all-nine test starts through production API");var b=global.active_boss;bt_check(instance_exists(b) && b.v2_unlocked==9 && global.current_level>1 && array_length(global.active_spells)>1,"Boss test supplies an evolved player and the correct unlocked dragon pool");
     bt_check(test_restart() && global.boss_test.active && global.selected_character=="Mage" && instance_exists(global.active_boss) && global.active_boss!=b,"Restart inside a test starts the same test again without a new selection");
@@ -186,7 +186,7 @@ function bt_testmode_tests() {
     // boss focus (user 01.12.2026): a boss in range comes before a nearer ordinary enemy
     var fpl=ObjectPlayer;camera_set_view_pos(view_camera[0],fpl.x-VIEW_W/2,fpl.y-VIEW_H/2);mini.x=fpl.x+120;mini.y=fpl.y;
     var near=instance_create_layer(fpl.x+40,fpl.y,"Instances",ObjectMonster);near.hp=50;
-    bt_check(spell_legacy() ? combat_nearest(fpl,260)==near : (combat_nearest(fpl,260)==mini && combat_nearest(fpl,60)==near),"Auto attacks target a boss in range before a nearer ordinary enemy, otherwise the nearest enemy (legacy suites: always the nearest)");
+    bt_check(combat_nearest(fpl,260)==mini && combat_nearest(fpl,60)==near,"Auto attacks target a boss in range before a nearer ordinary enemy, otherwise the nearest enemy");
     with(near)instance_destroy();
 }
 function bt_warning_fps_tests() {
@@ -213,7 +213,6 @@ function bt_dps_window(_class,_boss,_minute,_variant=0) {
 }
 function bt_dps_tests() {var out=[],classes=["Sword","Mage","Ranger"],ids=["storm_warden","twins","behemoth"];for(var c=0;c<3;c++)for(var b=0;b<3;b++)for(var m=0;m<3;m++)for(var v=0;v<2;v++){var sample=bt_dps_window(classes[c],ids[b],[5,10,15][m],v);array_push(out,sample);bt_check(sample.actual_damage>0,"Native production DPS "+classes[c]+" vs "+ids[b]+" minute "+string(sample.minute)+" profile "+string(v));}global.bt_metrics.dps=out;}
 function bt_menu_tick() {
-    global.spell_legacy_mode=true;
     if(!variable_global_exists("bt_started")){global.bt_started=true;global.bt_checks=0;global.bt_failures=[];global.bt_metrics={};global.bt_frame=0;global.bt_hold=true;global.bt_dt=1/60;global.bt_bench_freeze=false;global.bt_menu_stage=0;global.bt_stage=0;menu_mode="main";var labels=menu_labels("main"),ti=title_main_index("Testmodus"),ri=title_main_index("Review-Center");bt_check(labels[0]=="Spielen" && labels[ti]=="Testmodus" && string_pos("Review-Center",labels[ri])==1 && ti>0 && ri>ti,"Main menu exposes the development entries Testmodus and Review-Center");menu_activate(ti);bt_check(menu_mode=="boss_test","Boss testen opens the production development menu");return;}
     if(global.bt_menu_stage==0){global.bt_menu_stage=1;return;}
     menu_mode="main";menu_activate(0);menu_activate(0);menu_activate(0);

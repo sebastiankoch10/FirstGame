@@ -100,7 +100,7 @@ def build(work, phase):
     telemetry_path = ROOT / 'QA/tools/qa_telemetry.gml'
     telemetry = telemetry_path.read_text(encoding='utf-8-sig') if telemetry_path.exists() else '\nfunction qa_metrics_reset(_c,_s,_p){}\nfunction qa_metrics_export(){return {};}'
     extra_harness = ''
-    for filename, entry in [('boss_mc_harness.gml', 'qa_boss_suite_step'), ('ability_bench_harness.gml', 'qa_bench_suite_step')]:
+    for filename, entry in [('boss_mc_harness.gml', 'qa_boss_suite_step')]:
         h = ROOT / 'QA/tools' / filename
         extra_harness += '\n' + (h.read_text(encoding='utf-8-sig') if h.exists() else 'function ' + entry + '(){show_debug_message("QA_MC_EXCEPTION missing optional harness");game_end();}')
     write(p, p.read_text(encoding='utf-8-sig') + '\n' + telemetry + '\n' + (ROOT / 'QA/tools/native_mc_harness.gml').read_text(encoding='utf-8-sig') + extra_harness)
@@ -134,7 +134,7 @@ def main():
     ap.add_argument('--batchsize', type=int, default=60)
     ap.add_argument('--out', type=Path, default=ROOT / 'QA/data/native-pilot.jsonl')
     ap.add_argument('--reuse', type=Path)
-    ap.add_argument('--mode', choices=['runs', 'validation', 'fixture', 'boss', 'bench'], default='runs')
+    ap.add_argument('--mode', choices=['runs', 'validation', 'fixture', 'boss'], default='runs')
     ap.add_argument('--probe-ticks', type=int, default=600)
     ap.add_argument('--persona', choices=['cycle','beginner','average','experienced'], default='cycle')
     ap.add_argument('--class-name', choices=['Sword','Mage','Ranger','Samurai'], default='Sword', help='Class used for parity validation probes only')

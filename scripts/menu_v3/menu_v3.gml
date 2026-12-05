@@ -441,8 +441,7 @@ function mv3_crystal(_x,_y,_r,_col) {
 // ---------------------------------------------------------------- Optionen
 function mv3_option_rows() {
     return [["Anzeige",render_display_label()],["Gesamtlautstaerke",fg_audio_volume_label(1)],["Musik",fg_audio_volume_label(2)],
-        ["Effekte",fg_audio_volume_label(3)],["Ton im Hintergrund",global.audio_background ? "Ein" : "Aus"],["Effektqualitaet",vfx_quality_label()],["Lichtblitze",light_flash_label()],
-        ["Darstellung",hd2d_label()]]; // HD-2D probe (04.12.2026, a trial; scripts/render_hd2d), never saved
+        ["Effekte",fg_audio_volume_label(3)],["Ton im Hintergrund",global.audio_background ? "Ein" : "Aus"],["Effektqualitaet",vfx_quality_label()],["Lichtblitze",light_flash_label()]];
 }
 function mv3_option_rect(_L,_i) {var w=min(560,_L.aw/2-48);return {x:_L.ax+24,y:_L.ay+64+_i*50,w:w,h:40};}
 /// Test helpers (user order 29.11.2026): small switches for trying things out. Session only, never saved (gameplay.gml).
@@ -466,7 +465,6 @@ function mv3_options_step(_L,_mx,_my) {
             case 4:fg_audio_toggle_background();break;
             case 5:vfx_quality_cycle();break;
             case 6:light_flash_toggle();break;
-            case 7:if(!hd2d_set(!hd2d_on()))feedback_toast_add("HD-2D-Probe: Shader fehlen",make_color_rgb(238,140,120));break;
         }
     }
     var cr=mv3_cheat_rows(),c=dev_cheats();

@@ -7,7 +7,7 @@
 function atl_definitions() {
     static defs = {
         // Swordsman: one automatic attack is a three-hit chain. Values are the former fixed grid
-        // [0,4,16,22,34,42,56] with the old per-stage numbers; frame keys replace master_sword_frame's constants.
+        // [0,4,16,22,34,42,56] with the old per-stage numbers.
         sword_chain: {length: 56, events: [
             {t: 0,  ev: "windup", stage: 1, frame: 0, dur: 16},
             {t: 4,  ev: "hitbox_on", stage: 1, frame: 1, mult: .5, radius: 116, span: 58, life: 10, sparks: 6, sweep: 1, light_r: 105, light_a: .25, finisher: false},
@@ -44,16 +44,6 @@ function atl_step(_stage, _dur, _release) {
 }
 /// True when the event at _cursor is due on the owner's clock.
 function atl_due(_tl, _cursor, _clock) {return _cursor < array_length(_tl.events) && _clock >= _tl.events[_cursor].t;}
-/// Body pose frame of a stage at a clock time: the last frame key of that stage at or before _clock (0 before any).
-function atl_frame(_tl, _stage, _clock) {
-    var f = 0, ev = _tl.events, n = array_length(ev);
-    for (var i = 0; i < n; i++) {
-        var e = ev[i];
-        if (e.t > _clock) break;
-        if (variable_struct_exists(e, "stage") && e.stage == _stage && variable_struct_exists(e, "frame")) f = e.frame;
-    }
-    return f;
-}
 /// Time of the first event of a kind (optionally of one stage); -1 if none. For tests and tools.
 function atl_time(_tl, _kind, _stage = -1) {
     var ev = _tl.events;

@@ -10,8 +10,9 @@
 /// when the caller knows the hit in advance (_from 0 and a lead of tech_fx_lead).
 #macro TECH_SCALE 1
 global.tech_fx=[];
-/// Row of a rank: Stufe 1 for ranks 1-5, Stufe 6 for 6-8, Stufe 9 (with the Haki ring of Codex) for rank 9.
-function tech_row(_rank) {return _rank>=9 ? 2 : (_rank>=6 ? 1 : 0);}
+/// Row of a rank: Stufe 1 for ranks 1-5, Stufe 6 for 6-9. Since 05.12.2026 (user: Haki out, rank 9 not stronger) rank 9
+/// shows the form of rank 6; the Stufe 9 rows of the sheets stay unused (bosses may still pass row 2 directly).
+function tech_row(_rank) {return _rank>=6 ? 1 : 0;}
 /// Sprite of a sheet layer, or -1 (layers without drawing are not imported). Cached per name.
 function tech_sprite(_key,_layer) {
     static cache={};
@@ -23,21 +24,13 @@ function tech_sprite(_key,_layer) {
 /// (import_techniques.py --report prints the sizes); used to fit a form into a hit area.
 function tech_width(_key,_row) {
     static w={einschlag:[102,171,179],fall:[64,89,162],aura:[61,86,162],aura_bruch:[109],lichtsaeule:[55],wirbel:[111,153,162],
-        flug:[80,103,162],kette:[99,93,162],flaeche:[113,152,165],beschwoerung:[116,141,162],vergehen:[88,113,145],haki:[162],staubkranz:[151],
+        flug:[80,103,162],kette:[99,93,162],flaeche:[113,152,165],beschwoerung:[116,141,162],vergehen:[88,113,145],staubkranz:[151],
         // second delivery (04.12.2026)
         ring_band:[256,256,256],welle_erde:[165,183,189],welle_eis:[139,172,172],ring_nova:[94,105,118],front_seite:[118,135,137],
         front_oben:[185,196,193],front_unten:[172,189,194],schlag_skelett:[46,56,64],schlag_hirsch:[71,84,112],aura_aufrecht:[86,95,104],
         aura_niedrig:[122,159,158]};
     if(!variable_struct_exists(w,_key))return 100;
     var a=w[$ _key];return a[clamp(_row,0,array_length(a)-1)];
-}
-/// Height of the anchor of a sheet in its 256 cell (lieferung.json of Codex: shells, chains, the ring band, the front and
-/// the body aura 0.75, the ground crest 0.7, the impact 0.6, the rest 0.5); a form laid over another one (the Haki ring)
-/// shifts by the difference so both share the cell.
-function tech_anchor(_key) {
-    static a={aura:.75,aura_bruch:.75,kette:.75,ring_band:.75,front_seite:.75,front_oben:.75,front_unten:.75,aura_aufrecht:.75,aura_niedrig:.75,
-        einschlag:.6,welle_erde:.7,welle_eis:.7};
-    return variable_struct_exists(a,_key) ? a[$ _key] : .5;
 }
 /// Whole size factor (1-3) that makes the form about 55 % of the diameter of a hit area of _radius (Techniken & Farben
 /// 2.2: compact inside the hit area, user 04.12.2026 "kleiner, kompakter"); whole factors keep whole art pixels.
@@ -50,11 +43,9 @@ function tech_fx_lead(_dur) {return _dur*2/8;}
 /// for the eight columns; _from: first column (2 = start on the damage frame); _k: size factor (1 = as Codex drew it,
 /// other whole multiples keep whole art pixels); _turn: degrees in the screen plane; _side: 0 own, 1 enemy, -1 the
 /// side of the pass that spawns it (boss attacks spawn in the step, so they pass 1).
-/// Own forms of Stufe 9 bring the Haki ring of Codex with them (Techniken & Farben 2, Visuelles Leitbild 8.9: rank 9 is
-/// the Haki stage), in the Haki ramp of their element (black body, white core; style_ramp_begin with _el >= 100).
-/// _delay: seconds before it starts (a wave that runs on); _haki false when the caller lays one ring for several forms.
-function tech_fx_add(_key,_x,_y,_el,_row,_dur=.5,_from=2,_k=1,_alpha=1,_turn=0,_side=-1,_delay=0,_haki=true) {
-    static rings={haki:1,ring_nova:1,ring_band:1,staubkranz:1,welle_erde:1,welle_eis:1,aura:1,aura_bruch:1,aura_aufrecht:1,aura_niedrig:1,lichtsaeule:1,front_seite:1,front_oben:1,front_unten:1,kette:1,flug:1};
+/// _delay: seconds before it starts (a wave that runs on).
+function tech_fx_add(_key,_x,_y,_el,_row,_dur=.5,_from=2,_k=1,_alpha=1,_turn=0,_side=-1,_delay=0) {
+    static rings={ring_nova:1,ring_band:1,staubkranz:1,welle_erde:1,welle_eis:1,aura:1,aura_bruch:1,aura_aufrecht:1,aura_niedrig:1,lichtsaeule:1,front_seite:1,front_oben:1,front_unten:1,kette:1,flug:1};
     if(tech_sprite(_key,"k")<0 && tech_sprite(_key,"f")<0 && tech_sprite(_key,"n")<0)return undefined;
     if(_k>1 && (_side<0 ? style_side() : _side)==0){
         // own forms keep one pixel size (04.12.2026): a point form becomes a cluster that covers about the same area
@@ -62,14 +53,13 @@ function tech_fx_add(_key,_x,_y,_el,_row,_dur=.5,_from=2,_k=1,_alpha=1,_turn=0,_
         // middle one); rings, shells, columns and fronts stay one form of size 1
         if(!variable_struct_exists(rings,_key)){
             var n=_k>=3 ? 6 : 3,d=tech_width(_key,_row)*(_k>=3 ? .62 : .42),a0=vfx_hash(round(_x),round(_y))*360;
-            for(var i=0;i<n;i++){var a=a0+i*360/n;tech_fx_add(_key,_x+lengthdir_x(d,a),_y+lengthdir_y(d*.7,a),_el,_row,_dur,_from,1,_alpha*.8,_turn,0,_delay+.04*(i+1),false);}
+            for(var i=0;i<n;i++){var a=a0+i*360/n;tech_fx_add(_key,_x+lengthdir_x(d,a),_y+lengthdir_y(d*.7,a),_el,_row,_dur,_from,1,_alpha*.8,_turn,0,_delay+.04*(i+1));}
         }
         _k=1;
     }
     if(array_length(global.tech_fx)>=64)array_delete(global.tech_fx,0,1);
     var f={key:_key,x:_x,y:_y,el:_el,side:_side<0 ? style_side() : (_side ? 1 : 0),row:_row,age:-max(0,_delay),dur:max(.05,_dur),from:clamp(_from,0,7),k:_k,alpha:_alpha,turn:_turn};
     array_push(global.tech_fx,f);
-    if(_haki && _row>=2 && f.side==0 && _key!="haki" && _el<100)tech_fx_add("haki",_x,_y-(tech_anchor(_key)-.5)*256*TECH_SCALE*_k,100+_el,0,_dur,_from,max(1,round(_k*tech_width(_key,2)/tech_width("haki",0))),_alpha,0,0,_delay);
     return f;
 }
 function tech_fx_step(_dt) {
@@ -84,10 +74,8 @@ function tech_frame(_spr,_row,_col) {return (sprite_get_number(_spr)>8 ? clamp(_
 /// and n after it; enemy ones with the boss attacks in the readability layer, Kampf & Begegnungen 8).
 function tech_fx_draw(_layer,_side=0) {
     var n=array_length(global.tech_fx);if(n==0)return;
-    var hd=_side==0 && hd2d_on(); // HD-2D probe: its own forms are drawn at full resolution (hd2d_tech_fx_draw)
     for(var i=0;i<n;i++) {
         var f=global.tech_fx[i];if(f.side!=_side || f.age<0)continue;
-        if(hd && hd2d_tech_key(f.key))continue;
         var spr=tech_sprite(f.key,_layer);if(spr<0)continue;
         var col=f.from+floor(f.age/f.dur*8),s=TECH_SCALE*f.k;
         var on=style_ramp_begin(f.el,f.side,true);
@@ -101,7 +89,6 @@ function tech_fx_draw(_layer,_side=0) {
 /// core and the near half in front of it (after the light). _x, _y: the feet of the figure.
 function tech_aura_draw(_key,_x,_y,_el,_row,_alpha,_back,_side=0,_k=1,_t=-1) {
     tech_loop_draw(_key,_x,_y,_el,_row,_t,_alpha,_side,_k,0,0,7,_back ? ["f"] : ["k","n"]);
-    if(_row>=2 && _side==0 && _el<100)tech_loop_draw("haki",_x,_y-(tech_anchor(_key)-.5)*256*TECH_SCALE*_k,100+_el,0,_t,_alpha*.8,0,_k,0,0,7,_back ? ["f"] : ["k","n"]);
 }
 /// Draws a running form at once (not through tech_fx): columns _c0.._c1 of its row as a loop at 10 images a second,
 /// back and forth when _c1-_c0 < 7 (a flying body pulses between its full columns instead of jumping back), turned by
@@ -199,23 +186,22 @@ function tech_band_ring(_key,_cx,_cy,_r,_el,_row,_t,_alpha,_side,_a0=0,_a1=360,_
 /// starts on the contact column, the damage frame). Nothing outside 0.._dur.
 function tech_crest_ring(_key,_cx,_cy,_r,_el,_row,_age,_dur,_alpha,_side,_from=0,_k=1) {
     if(_age<0 || _alpha<=0)return;
-    if(_side==0 && hd2d_tech_key(_key) && hd2d_defer(tech_crest_ring,[_key,_cx,_cy,_r,_el,_row,_age,_dur,_alpha,_side,_from,_k]))return; // HD-2D probe
     var col=_from+floor(_age/_dur*8);if(col>7)return;
     var w=tech_width(_key,_row)*_k,n=_r<8 ? 1 : clamp(round(2*pi*_r/(w*.8)),3,12),P=[]; // pieces about 0.8 of their width apart
     for(var i=0;i<n;i++){var a=i*360/n+90+180/n;array_push(P,[_cy+lengthdir_y(_r,a),_cx+lengthdir_x(_r,a)]);}
     array_sort(P,function(_p,_q){return _p[0]-_q[0];});
     var on=style_ramp_begin(_el,_side,true),far=make_color_rgb(170,170,170),s=TECH_SCALE*_k;
     for(var i=0;i<n;i++){var p=P[i],c=(n>1 && p[0]<_cy-2) ? far : c_white;
-        for(var l=0;l<3;l++){var spr=tech_sprite(_key,["f","k","n"][l]);if(spr>=0)draw_sprite_ext(spr,tech_frame(spr,_row,col),hd2d_px(p[1]),hd2d_px(p[0]),s,s,0,c,_alpha);}}
+        for(var l=0;l<3;l++){var spr=tech_sprite(_key,["f","k","n"][l]);if(spr>=0)draw_sprite_ext(spr,tech_frame(spr,_row,col),round(p[1]),round(p[0]),s,s,0,c,_alpha);}}
     style_ramp_end(on);
 }
 /// The same crests as one-shot forms (tech_fx) for a moment that no lasting effect draws (a reaction): at most eight
-/// pieces round the circle, far before near, from the build-up column, no Haki of their own.
+/// pieces round the circle, far before near, from the build-up column.
 function tech_crest_burst(_key,_cx,_cy,_r,_el,_row,_dur=.55,_side=0,_delay=0) {
     var w=tech_width(_key,_row),n=clamp(round(2*pi*_r/(w*.62)),3,8),P=[];
     for(var i=0;i<n;i++){var a=i*360/n+90+180/n;array_push(P,[_cy+lengthdir_y(_r,a),_cx+lengthdir_x(_r,a)]);}
     array_sort(P,function(_p,_q){return _p[0]-_q[0];});
-    for(var i=0;i<n;i++)tech_fx_add(_key,P[i][1],P[i][0],_el,_row,_dur,1,1,1,0,_side,_delay,false);
+    for(var i=0;i<n;i++)tech_fx_add(_key,P[i][1],P[i][0],_el,_row,_dur,1,1,1,0,_side,_delay);
 }
 /// Crests along a line from (_x0, _y0) to (_x1, _y1) (Bodenwelle as a crack): pieces about 0.6 of their width apart,
 /// each starting when the crack reaches it (_speed px a second); upright, drawn far before near.

@@ -93,7 +93,6 @@ function ab3_whirl_draw(_pl,_A) {
     if(_A.whirl_t<=0 || spell_level(AB3_WHIRL)<=0)return;
     var r=ab3_whirl_radius(_A),pal=hzd_palette("wind");
     // HD-2D probe: the blade orbit of Codex at full resolution while the blades circle (thrown blades stay as they are)
-    if(_A.throw_t<=0 && hd2d_on() && tech_sprite("klingenwirbel","n")>=0 && hd2d_defer(hd2d_whirl_draw,[_pl.x,_pl.y,r,_A.whirl_ang,spell_level(AB3_WHIRL)]))return;
     for(var k=0;k<3;k++) {
         var a=_A.whirl_ang+k*120,bx=_pl.x+lengthdir_x(r,a),by=_pl.y-10+lengthdir_y(r*.75,a),hy=by-8-4*sin(degtorad(a));
         // finer since 04.12.2026 (user: "zu fett"): blades two thirds as long, a trail of one pixel, a smaller shadow
@@ -137,7 +136,7 @@ function ab3_roll_end(_pl,_A) {
 // ---------------- Seelenernte (121): kills give souls; a swarm hunts the strongest enemy ----------------
 /// A normal enemy or an elite died (ObjectMonster Step): souls, poison that jumps on, the risen elite.
 function spell_event_kill(_e) {
-    if(spell_legacy())return;
+    
     rx_on_death(_e); // soul burn, soul frost (scripts/reactions)
     var A=global.ab3;
     if(spell_level(AB3_SOULS)>0) {
@@ -365,7 +364,7 @@ function ab3_draw() {
 #macro AB3_BULWARK 310
 #macro AB3_GOLEM 311
 #macro AB3_DESPAIR 312
-/// Values of the new passives per level (with Haki levels: pv3_values passes them on).
+/// Values of the new passives per level (1-9).
 function ab3_pv_values(_sid,_lv) {
     var lv=max(1,_lv),pw=instance_exists(ObjectPlayer) ? ObjectPlayer.player_power : 0;
     switch(_sid) {
@@ -405,7 +404,7 @@ function ab3_desperate(_pl) {
 }
 /// Speed of the hero after the abilities (talent_equipment_apply multiplies moveSpeed by it).
 function spell_move_factor(_pl) {
-    if(spell_legacy())return 1;
+    
     var k=1,S=ab3_pv_state();
     if(ab3_on_trail(_pl))k*=1.15;                                         // Glutspur: heat veil
     if(is_struct(S) && S.wind_until>global.round_seconds)k*=1.15;          // Kriegeratem: second wind
@@ -414,7 +413,7 @@ function spell_move_factor(_pl) {
 }
 /// Damage the hero deals after the abilities (apply_attack_damage).
 function spell_player_damage_factor() {
-    if(spell_legacy() || !instance_exists(ObjectPlayer))return 1;
+    if(!instance_exists(ObjectPlayer))return 1;
     var k=1,S=ab3_pv_state();
     if(is_struct(S) && S.counter_until>global.round_seconds)k*=1.3;        // Geisterschritt: counter
     if(spell_var(AB3_DESPAIR,"frenzy") && ab3_desperate(ObjectPlayer))k*=1.3;
@@ -431,7 +430,7 @@ function ab3_damage_taken(_pl) {
 }
 /// A hit met the roll's protection (player_receive_damage, player_contact): a perfect dodge.
 function spell_event_perfect_dodge(_pl) {
-    var lv=spell_level(AB3_GHOST);if(spell_legacy() || lv<=0)return;
+    var lv=spell_level(AB3_GHOST);if(lv<=0)return;
     var S=ab3_pv_state();if(global.round_seconds<S.dodge_t)return;S.dodge_t=global.round_seconds+.5;
     var v=ab3_pv_values(AB3_GHOST,lv);
     _pl.dodge_cooldown=0;var b=_pl.hp;_pl.hp=min(_pl.max_hp,_pl.hp+v.heal);run_stats_heal(AB3_GHOST,_pl.hp-b);run_stats_cast(AB3_GHOST);
@@ -444,7 +443,7 @@ function spell_event_perfect_dodge(_pl) {
 }
 /// An enemy touches the hero (player_contact, before the hit): Dornenwall.
 function spell_event_touch(_pl,_e) {
-    var lv=spell_level(AB3_THORN);if(spell_legacy() || lv<=0 || boss_is_actor(_e))return;
+    var lv=spell_level(AB3_THORN);if(lv<=0 || boss_is_actor(_e))return;
     if(variable_instance_exists(_e,"thorn_next") && _e.thorn_next>global.round_seconds)return;
     var v=ab3_pv_values(AB3_THORN,lv);_e.thorn_next=global.round_seconds+v.every;
     apply_attack_damage(_e,v.damage*(spell_var(AB3_THORN,"sharp") ? 2 : 1),_pl,AB3_THORN);
@@ -456,7 +455,7 @@ function spell_event_touch(_pl,_e) {
 }
 /// A shot of a normal enemy reaches the hero (boss_hazards_step): stopped by the bulwark, thrown back by mirror thorns.
 function spell_bullet_intercept(_b,_pl) {
-    if(spell_legacy() || !instance_exists(_b.owner) || _b.owner.object_index==ObjectBossMonster)return false;
+    if(!instance_exists(_b.owner) || _b.owner.object_index==ObjectBossMonster)return false;
     var S=ab3_pv_state();
     if(spell_var(AB3_BULWARK,"wall") && is_struct(S) && S.still>=.3){spell_fx_burst(_b.x,_b.y,16,5,.2,0);return true;}
     if(spell_var(AB3_THORN,"mirror")){var t=combat_nearest(_pl,260);if(instance_exists(t) && !boss_is_actor(t)){apply_attack_damage(t,_b.damage*3,_pl,AB3_THORN);spell_link(_pl.x,_pl.y-14,t.x,t.y-12,6);}return false;}
@@ -515,7 +514,7 @@ function ab3_pv_step(_pl,_dt) {
     global.ab3_goal_on=S.flee_until>global.round_seconds || S.decoy.t>0 || array_length(S.golems)>0;
 }
 /// Notwehr: cooldowns run twice as fast (spell_cooldowns_step asks for the extra frames).
-function ab3_cooldown_haste() {return (!spell_legacy() && instance_exists(ObjectPlayer) && ab3_desperate(ObjectPlayer)) ? 1 : 0;}
+function ab3_cooldown_haste() {return (instance_exists(ObjectPlayer) && ab3_desperate(ObjectPlayer)) ? 1 : 0;}
 /// Moosgolem: one (or two) golems that draw normal enemies, stand up again, slam, root or throw rocks.
 function ab3_golem_step(_pl,_S,_dt) {
     var lv=spell_level(AB3_GOLEM);if(lv<=0){_S.golems=[];return;}

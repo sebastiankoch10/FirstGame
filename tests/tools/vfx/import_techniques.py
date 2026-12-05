@@ -57,7 +57,6 @@ USED = {
     "flaeche": ("techniken/flaeche", "flaeche"),            # lasting ice and earth areas of the bosses (hz_act_spikes)
     "beschwoerung": ("techniken/beschwoerung", "beschwoerung"),  # companions, totems and clones appear
     "vergehen": ("techniken/beschwoerung", "beschwoerung_vergehen"),  # ... and vanish
-    "haki": ("bausteine/haki_kranz", "haki_kranz"),         # rank 9 of the own techniques (Haki ramp)
     "staubkranz": ("bausteine/staubkranz", "staubkranz"),   # earth impacts: Bebenschritt, the dragon's slam, boss stomps
     # second delivery (04.12.2026): one sprite set per variant file (the combined sheets of a folder hold the same drawings)
     "ring_band": ("techniken/ring_band", "ring_band"),      # band laid round a ring (tech_band_ring): the dragon's fire rings, the twins' ring, the brood's poison ring
@@ -71,10 +70,6 @@ USED = {
     "schlag_hirsch": ("techniken/schlagbogen_klein", "schlagbogen_klein_hirschgeist"),  # the stag's antler arc
     "aura_aufrecht": ("techniken/aura_koerper", "aura_koerper_aufrecht"),  # body aura of the elites (upright bodies)
     "aura_niedrig": ("techniken/aura_koerper", "aura_koerper_niedrig"),    # ... and of low bodies (the snake)
-    # HD-2D probe only (user order 04.12.2026, scripts/render_hd2d): the blade orbit of Codex, drawn at full resolution
-    # while the probe is on; the pixel game keeps its own blades (the sheet's two or four blades against the three of the
-    # ability is still an open decision)
-    "klingenwirbel": ("techniken/klingenwirbel", "klingenwirbel"),
 }
 
 
@@ -130,6 +125,53 @@ def figure_plan(findings):
     return plan
 
 
+# Element reactions of Codex (delivery of 05.12.2026, reaktionen/README.md): neutral gray in three layers, no rank rows,
+# cells of 512 or 1024 file pixels, four or eight time columns, one art pixel = 2 x 2 file pixels, anchor in lieferung.json
+# (feet or ground point). Lasting forms have a loop of eight columns and their own build-up (_an) and fade (_aus) of
+# four; the ignition has one row per element and becomes one sprite per element. Written as spr_tech_rx_<key>_<layer>
+# with one frame per column. Users: scripts/reactions (rx_*), drawn through scripts/technique_fx.
+RX = "reaktionen"
+RX_ELEMENTS = ["feuer", "eis", "blitz", "wind", "erde", "licht", "dunkel"]  # rows of zuendung = rx element order
+RX_LOOPS = ["dampf", "gewitterwolke", "magma", "schneesturm", "sonnenfeuer", "seelenflamme"]
+RX_ONCE = ["gewitterwolke_schlag", "ueberladung", "zerspringen", "eissplitter", "prisma", "richtspruch", "leerenriss", "seelenflamme_sprung"]
+
+
+def rx_sheets():
+    out = [("rx_zuend_" + e, "zuendung", "zuendung", i) for i, e in enumerate(RX_ELEMENTS)]
+    for n in RX_LOOPS:
+        out += [("rx_" + n, n, n, None), ("rx_" + n + "_an", n, n + "_an", None), ("rx_" + n + "_aus", n, n + "_aus", None)]
+    return out + [("rx_" + n, n, n, None) for n in RX_ONCE]
+
+
+def reaction_plan(findings):
+    plan = []
+    for key, folder, prefix, row in rx_sheets():
+        meta = json.loads((BOOK / RX / folder / "lieferung.json").read_text(encoding="utf-8"))
+        cell = int(meta.get("cell", 512))
+        ax, ay = meta.get("anchor", (.5, .75))
+        for layer in LAYERS:
+            p = BOOK / RX / folder / f"{prefix}_{LAYERS[layer]}.png"
+            if not p.is_file():
+                findings.append("%s: missing %s" % (key, p.relative_to(ROOT))); continue
+            a = np.array(Image.open(p).convert("RGBA"))
+            h, w = a.shape[:2]
+            if w % cell or h % cell or (row is None and h != cell):
+                findings.append("%s: %dx%d does not fit cells of %d" % (p.name, w, h, cell)); continue
+            if row is not None:
+                a = a[row * cell:(row + 1) * cell]
+            b = a.reshape(cell // 2, 2, w // 2, 2, 4)
+            if int((b.max((1, 3)).astype(int) - b.min((1, 3))).max()) > 0:
+                findings.append(p.name + ": art pixels are not exact 2 x 2 blocks"); continue
+            s = a[::2, ::2].copy()
+            s[s[..., 3] == 0] = 0
+            c = cell // 2
+            fr = [s[:, k * c:(k + 1) * c] for k in range(w // cell)]
+            if not any(f[..., 3].any() for f in fr):
+                continue  # this form draws nothing on this layer
+            plan.append(("spr_tech_%s_%s" % (key, layer), fr, (round(ax * c), round(ay * c))))
+    return plan
+
+
 def sheet_path(folder, prefix, layer):
     return BOOK / folder / f"{prefix}_{LAYERS[layer]}.png"
 
@@ -168,6 +210,7 @@ def build():
                 continue  # this element draws nothing on this layer
             plan.append(("spr_tech_%s_%s" % (key, layer), fr, (round(ax * CELL / 2), round(ay * CELL / 2))))
     plan += figure_plan(findings)
+    plan += reaction_plan(findings)
     return plan, findings
 
 

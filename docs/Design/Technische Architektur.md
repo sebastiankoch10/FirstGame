@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, architektur, rendering, animation, performance]
-updated: 2026-11-30
+updated: 2026-12-05
 status: verbindlich als Zielarchitektur; Entscheidungen mit „Offen“ brauchen die Zustimmung des Nutzers
 ---
 # Technische Architektur
@@ -266,6 +266,14 @@ Ablauf in `ObjectController` Draw End:
 3. Danach folgt die Lesbarkeitsebene (Warnungen, Gefahren), unbearbeitet.
 
 Rückfall: Sind die Shader nicht kompiliert, entfällt die Nachbearbeitung.
+
+### R5: 3D-Welt je Level (Entscheidung 05.12.2026, Nutzer; Umsetzung läuft)
+- **Ziel:** Die Welt eines Levels wird echtes 3D, alles andere bleibt 2D-Pixel ([[Visuelles Leitbild & Animation]] 4.3). Schalter je Level (`world3d` in der Level-Definition); Level ohne ihn bleiben unverändert.
+- **Kamera:** perspektivisch über View- und Projektionsmatrix, vertikal 28°, Neigung 52°, Abstand 22,6 m; 1 m = 48 Welteinheiten. Die Spiellogik bleibt in der Bodenebene (x, y); 2D-Zeichnungen der Welt (Bodeneffekte, Warnflächen, Schatten) landen auf z = 0 und liegen damit richtig auf dem Boden.
+- **Aufrechte Bilder** (Figuren, Geschosse, aufrechte Effekte): Billboards mit Abstandsausgleich, damit ein Artpixel überall gleich groß bleibt (G8), Tiefe aus dem Fußpunkt.
+- **Modelle:** Codex liefert OBJ mit Texturen aus Blender; ein Python-Werkzeug wandelt sie in fertige Vertex-Puffer unter `datafiles/`, das Spiel lädt sie mit `buffer_load` und `vertex_create_buffer_from_buffer` und friert sie ein (`vertex_freeze`).
+- **Licht und Bild:** Shader mit Punktlichtern an den Licht-Markern der Modelle, Wasseroberfläche mit Spiegelung, Lichtnetz und Nebel, Tiefenunschärfe in voller Ausgabeauflösung.
+- **Folgen:** Mausrichtung, Spawn-Rand und Sichtrechteck rechnen mit dem Trapez der Perspektive statt mit einem Rechteck; die Testkopien übernehmen `datafiles/`.
 
 ## 6. Leistungsbudgets (Vorschlag, gemessen und angepasst im Vertical Slice)
 

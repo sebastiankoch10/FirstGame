@@ -58,6 +58,7 @@ Momentaufnahme des ganzen Kanons als ein Text: [[Designphilosophie_2026-11-25]] 
 
 **Darstellung, Ton, Daten**
 - [[Rendering & Pixelraster]]
+- [[Welt 3D]] (seit 05.12.: echte 3D-Welt je Level, zuerst Level 2; im Aufbau)
 - [[Licht, Wetter & Effekte]]
 - [[Telegraphs & Gefahrenflächen]]
 - [[UI, HUD & Menüs]]

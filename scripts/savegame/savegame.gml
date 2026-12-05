@@ -108,9 +108,9 @@ function savegame_delete(_slot) {
     return true;
 }
 /// Experience of a collected particle goes to the account at once (shown at the end of the run). Test mode and review
-/// scenarios never change an account; the legacy suites know no account.
+/// scenarios never change an account.
 function savegame_xp_add(_xp) {
-    if(_xp<=0 || spell_legacy() || dev_session_active())return;
+    if(_xp<=0 || dev_session_active())return;
     var s=savegame_state();if(!s.run_open)return;
     var gain=_xp*level_def().xp_mult; // later levels of the campaign give more experience (campaign_config)
     s.xp+=gain;s.run_xp+=gain;s.dirty=true;
@@ -124,7 +124,7 @@ function savegame_run_begin() {
     // renamed test and simulation builds: every run starts from an empty account in memory, so runs stay reproducible
     // (a harness that plays a whole save game sets global.save_keep and carries the account itself)
     if(game_project_name!="FirstGame" && !(variable_global_exists("save_keep") && global.save_keep)){s.xp=0;s.bonus=0;s.legacy=0;s.runs=0;s.seconds=0;s.cleared=0;}
-    s.run_open=true;s.run_xp=0;s.run_level=savegame_level_of(s.xp);s.run_counts=!spell_legacy() && !dev_session_active();
+    s.run_open=true;s.run_xp=0;s.run_level=savegame_level_of(s.xp);s.run_counts=!dev_session_active();
     global.run_summary=undefined;
 }
 /// Close the run, however it ended ("death", "victory", "abort", "quit"): count it, write the save and return what the

@@ -61,8 +61,6 @@ function ft_controller_tick() {
             global.ft_stage=2;global.ft_frame=0;break;
         case 2: // talent points and rules
             // since 30.11.2026 a run gives no talent points; they come from the account level (scripts/savegame)
-            talent_on_level(4);talent_on_level(8);talent_on_boss_defeated(true);
-            ft_check(global.talent_points==0,"a run gives no talent points for levels or bosses");
             var sv=savegame_state();
             ft_check(sv.run_open && sv.xp==0 && savegame_points_total()==0,"a test run starts with an empty account in memory");
             ft_check(savegame_level_of(savegame_level_total(1)-1)==0 && savegame_level_of(savegame_level_total(1))==1 && savegame_level_of(savegame_level_total(3))==3 && savegame_level_total(2)>2*savegame_level_total(1),"account levels follow the experience curve and cost more each time");
@@ -103,18 +101,18 @@ function ft_controller_tick() {
             // Weapon levels are gone (order 28.11.): no card in the offers, the weapon look stays on tier 1.
             var offered=false;repeat(40){spell_choices_v2("chest");for(var oi=0;oi<array_length(global.spell_options);oi++)if(global.spell_options[oi].id==-2 || global.spell_options[oi].type=="weapon")offered=true;global.game_paused=false;global.chest_collected=false;}
             ft_check(!offered && !learn_spell(-2) && weapon_visual_tier()==1,"no weapon upgrade card in 40 offers; the weapon look stays on tier 1");
-            // Haki on rank 9 (user order 01.12.2026, replaces the cards "Erwachen" of 30.11.): every ability on rank 9 is in its
-            // Haki stage by itself; a complete build gets the information card, never an empty choice
+            // rank 9 (user order 05.12.2026: the Haki stage is gone, rank 9 is not stronger): a complete build gets the
+            // information card, never an empty choice; rank 9 deals what its values say, no extra factor
             var keep_a=global.active_spells,keep_p=global.passive_spells,cat=spell_catalog();global.active_spells=[];global.passive_spells=[];
             for(var ci=0;ci<array_length(cat);ci++){var cd=cat[ci];if(!cd.implemented || !spell_in_pool(cd))continue;var act=cd.type==SPELL_TYPE.ACTIVE;if(array_length(act ? global.active_spells : global.passive_spells)>=spell_slot_limit(act))continue;repeat(9)learn_spell(cd.id);}
             spell_choices_v2("levelup");
             ft_check(array_length(global.active_spells)==3 && array_length(global.passive_spells)==3 && array_length(global.spell_options)==1 && array_contains(["info","fusion","duo"],global.spell_options[0].type),"a complete build gets the information card, no awakening cards ("+string(array_length(global.active_spells))+"/"+string(array_length(global.passive_spells))+"/"+string(array_length(global.spell_options))+")");
             var aw_id=global.active_spells[0].id,aw_e=spell_entry(aw_id),aw_dummy=ft_spawn_dummy(pl.x+300,pl.y),aw_hp=aw_dummy.hp,aw_keep=pl.crit_chance;pl.crit_chance=0;
-            aw_e.level=8;var aw_8=spell_awake(aw_id);apply_attack_damage(aw_dummy,100,pl,aw_id);var aw_plain=aw_hp-aw_dummy.hp;aw_hp=aw_dummy.hp;aw_e.level=9;
+            aw_e.level=8;apply_attack_damage(aw_dummy,100,pl,aw_id);var aw_plain=aw_hp-aw_dummy.hp;aw_hp=aw_dummy.hp;aw_e.level=9;
             apply_attack_damage(aw_dummy,100,pl,aw_id);
-            ft_check(!aw_8 && spell_awake(aw_id) && !learn_spell(aw_id) && abs((aw_hp-aw_dummy.hp)-aw_plain*SPELL_AWAKE_DAMAGE)<=1,"an active ability is in its Haki stage on rank 9 by itself and deals "+string(SPELL_AWAKE_DAMAGE)+" times its damage ("+string(aw_plain)+" -> "+string(aw_hp-aw_dummy.hp)+")");
+            ft_check(!learn_spell(aw_id) && abs((aw_hp-aw_dummy.hp)-aw_plain)<=1 && !variable_global_exists("spell_awake_fx_frame") && !script_exists(asset_get_index("spell_awake")),"rank 9 has no Haki stage: the same hit deals the same damage on rank 8 and 9 ("+string(aw_plain)+" -> "+string(aw_hp-aw_dummy.hp)+")");
             var aw_p=global.passive_spells[0].id,aw_pe=spell_entry(aw_p);aw_pe.level=8;var aw_v8=json_stringify(pv3_values(aw_p,9));aw_pe.level=9;
-            ft_check(spell_awake(aw_p) && json_stringify(pv3_values(aw_p,9))!=aw_v8,"a passive on rank 9 works like further levels (Haki stage)");
+            ft_check(json_stringify(pv3_values(aw_p,9))==aw_v8 && tech_row(9)==tech_row(6) && asset_get_index("spr_tech_haki_n")<0,"a passive on rank 9 works with its rank-9 values only; rank 9 shows the form of rank 6, no Haki ring");
             // K4 (1.12.2026): with everything awakened the levels go on, without a choice
             global.game_paused=false;global.levelup_active=false;global.spell_options=[];
             var lv_a=global.current_level,nx_a=global.next_levelup_time;global.next_levelup_time=0;global.xp=global.xp_needed;
@@ -351,7 +349,7 @@ function ft_controller_tick() {
             if(global.ft_frame==33){pause_tab_set(PAUSE_TAB_SPELLS);global.mv3_spell_sel=0;}
             if(global.ft_frame==35)global.ft_shot="pause-spells-"+cls;
             if(global.ft_frame==37)pause_tab_set(PAUSE_TAB_OPTIONS);
-            if(global.ft_frame==39){global.ft_shot="pause-options-"+cls;ft_check(array_length(mv3_option_rows())==8,"options tab lists the eight settings");} // eighth since 04.12.2026: Darstellung (HD-2D probe)
+            if(global.ft_frame==39){global.ft_shot="pause-options-"+cls;ft_check(array_length(mv3_option_rows())==7,"options tab lists the seven settings (the HD-2D probe is gone since 05.12.2026)");} // eighth since 04.12.2026: Darstellung (HD-2D probe)
             if(global.ft_frame==41){global.ft_press_key=vk_escape;global.talent_edit_override=false;}
             if(global.ft_frame==45){ft_check(!global.talent_menu_active && !global.game_paused,"Escape closes the menu and resumes");global.ft_press_key=vk_tab;}
             if(global.ft_frame==47)ft_check(world_map_active() && global.game_paused && !global.normal_pause_active,"Tab opens the world map and pauses the run (no pause menu)");
@@ -475,7 +473,6 @@ function ft_controller_tick() {
                 pl.weapon_seq=5;pl.dodge_timer=0;var hp8=pl.hp;player_receive_damage(pl,3,"all");
                 ft_check(pl.hp<hp8 && pl.weapon_seq==0,"a real hit on the player resets the sequence ("+string(hp8-pl.hp)+")");
                 pl.hp=pl.max_hp;
-                global.spell_legacy_mode=true;ft_check(weapon_hits_unlocked()==4,"legacy mode of the old suites keeps its sequences");global.spell_legacy_mode=false;
                 var mvs=weapon_moves(cls);ft_check(array_length(mvs)==9 && mvs[8].name!="","the class has nine named auto hits (02.12.2026)");
                 if(cls=="Sword" || cls=="Samurai") {
                     var d=ft_spawn_dummy(pl.x+60,pl.y);pl.weapon_seq=0;
@@ -764,9 +761,9 @@ function ft_controller_tick() {
             global.active_spells=[];global.passive_spells=[];global.spell_fields=[];
             global.talent_ranks={};talent_rebuild_cache();pl.hp=pl.max_hp;
             // --- pool and slots
-            ft_check(!spell_legacy() && spell_slot_limit(true)==3 && spell_slot_limit(false)==3,"three active and three passive slots (04.12.2026, four since 02.12.)");
+            ft_check(!variable_global_exists("spell_legacy_mode") && spell_slot_limit(true)==3 && spell_slot_limit(false)==3,"three active and three passive slots (04.12.2026, four since 02.12.)");
             var pool_a=0,pool_p=0,cat=spell_catalog();for(var i=0;i<array_length(cat);i++)if(spell_in_pool(cat[i])){if(cat[i].type==1)pool_a++;else pool_p++;}
-            ft_check(pool_a==12 && pool_p==12 && array_length(cat)==54,"the pool offers twelve active and twelve passive abilities (02.12.2026); the other 30 stay in the catalog, switched off");
+            ft_check(pool_a==12 && pool_p==12 && array_length(cat)==24,"the pool offers twelve active and twelve passive abilities (02.12.2026); the former ones are gone from the catalog (05.12.2026)");
             global.choice_rng=4711;var outside=0,seen_ids=[];
             repeat(60){spell_choices_v2("chest");for(var i=0;i<array_length(global.spell_options);i++){var oid=global.spell_options[i].id;if(oid>0){if(!spell_in_pool(GetSpellData(oid)))outside++;if(!array_contains(seen_ids,oid))array_push(seen_ids,oid);}}}
             global.game_paused=false;global.chest_collected=false;global.levelup_active=false;global.spell_options=[];
@@ -825,8 +822,8 @@ function ft_controller_tick() {
                 if(instance_exists(bb)) {
                     bb.x=pl.x+200;bb.y=pl.y;var bh=bb.hp,cv9=spell_values(103,9);
                     cast_chain_lightning(bb,cv9.damage,cv9.chain_targets,cv9.chain_range,pl);
-                    var took=bh-bb.hp,plain=cv9.damage/GetSpellData(103).final.damage*SPELL_AWAKE_DAMAGE; // rank 9 is the Haki stage (01.12.2026), which counts against bosses too
-                    ft_check(abs(spell_boss_factor(103)-1/GetSpellData(103).final.damage)<.001 && took>0 && took<=plain*1.05+1,"a boss takes the Kettenblitz without the big step of rank 6, only with the Haki stage ("+string(round(took))+" of "+string(cv9.damage)+", expected "+string(round(plain))+")");
+                    var took=bh-bb.hp,plain=cv9.damage/GetSpellData(103).final.damage; // no Haki factor since 05.12.2026
+                    ft_check(abs(spell_boss_factor(103)-1/GetSpellData(103).final.damage)<.001 && took>0 && took<=plain*1.05+1,"a boss takes the Kettenblitz without the big step of rank 6 ("+string(round(took))+" of "+string(cv9.damage)+", expected "+string(round(plain))+")");
                     with(bb)instance_destroy();boss_cleanup(bb);
                 }
                 // piercing fireball: four enemies in a row before the target, every one is burnt
@@ -990,8 +987,6 @@ function ft_controller_tick() {
             for(var i=0;i<array_length(global.active_spells);i++)global.active_spells[i].level=9;for(var i=0;i<array_length(global.passive_spells);i++)global.passive_spells[i].level=9;
             ft_check(array_length(global.active_spells)==3 && array_length(global.passive_spells)==3 && spell_build_complete(),"three + three abilities at level 9 complete the build");
             for(var i=0;i<3;i++){global.active_spells[i].level=1;global.passive_spells[i].level=1;}
-            var tp0=global.talent_points;talent_on_level(2);talent_on_level(3);talent_on_level(4);
-            ft_check(global.talent_points==tp0,"run levels give no talent points (account level instead)");
             var lv_keep=global.current_level;global.current_level=1;apply_passives(pl);var pw1=pl.player_power,hpm1=pl.max_hp,hs1=pl.weapon_haste;
             global.current_level=11;apply_passives(pl);
             ft_check(abs(pl.player_power-pw1-1.5)<.001 && pl.max_hp==hpm1+12 && abs(pl.weapon_haste-hs1-.03)<.0001,"ten levels add 1.5 power, 12 life and 3% weapon tempo (level growth)");

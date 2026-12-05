@@ -98,7 +98,7 @@ function player_initialize_artpack() {
 }
 
 /// Select authored pose sequences; visual scale never changes the physical mask.
-/// _hit: the auto hit 1-9 that plays (0 = unknown, legacy mode: the chain stage decides). A figure with its own sheet for
+/// _hit: the auto hit 1-9 that plays (0 = unknown: the chain stage decides). A figure with its own sheet for
 /// that hit plays it (field hit > 0); the others play the attack pose of the chain stage.
 function player_visual_asset(_actor,_action,_direction,_stage=1,_hit=0) {
     var hk=0;

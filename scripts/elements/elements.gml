@@ -148,10 +148,9 @@ function element_particle_setup(_c,_el,_big=false,_value=1,_xp=1) {
 }
 /// Clouds of the same element that lie close together become one larger cloud (user order 29.11.2026: "with many
 /// defeated enemies they gather into larger clouds"). Called once per particle on its first step; experience and
-/// element count add up, nothing is lost. Boss particles, flying and pulled particles keep to themselves; the legacy
-/// suites keep one particle per kill.
+/// element count add up, nothing is lost. Boss particles, flying and pulled particles keep to themselves.
 function element_cloud_merge(_c) {
-    if(spell_legacy() || _c.elem_big || _c.burst_time>0 || _c.magnetized)return false;
+    if(_c.elem_big || _c.burst_time>0 || _c.magnetized)return false;
     var host=noone,best=30,el=_c.element,cx=_c.x,cy=_c.y,me=_c.id;
     with(ObjectElementParticle) {
         if(id==me || element!=el || elem_big || magnetized || particle_collected || burst_time>0 || cloud_n>=36)continue;

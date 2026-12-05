@@ -88,7 +88,7 @@ Für jeden Eintrag der Überarbeitung (Fähigkeit je Rang, Auto-Hit, Entladung, 
 3. **Tiefe:** Fliegendes hat einen Schatten; Einschlag mit Krater, Staub oder Brocken, wo es passt; Zeichenreihenfolge stimmt mit der Figur (8.4).
 4. **Licht** weich ohne Kante, innerhalb der Obergrenzen, keine gestapelte Scheibe, kein dunkler Ring (8.5).
 5. **Zeitablauf:** Kernblitz, Ton und Lichtspitze im Schadensbild; Aufbau und Nachklang in den Längen der Tabelle (8.6).
-6. **Rangmuster:** Rang 1, 6 und 9 nebeneinander zeigen den Sprung und die Haki-Stufe ohne Wertänderung (8.7).
+6. **Rangmuster:** Rang 1 und 6 nebeneinander zeigen den Sprung ohne Wertänderung (8.7); Rang 9 sieht seit 05.12. aus wie Rang 6.
 7. **Lesbarkeit:** feindliche Attacken ohne Marker lesbar, eigene verdecken keine Bossgefahr, eigene Bodeneffekte ≤ 0,35 Deckkraft (8.8).
 8. **Raster und Leistung:** ganze Pixel, keine Streckung; Partikel- und Lichtbudget eingehalten (Q1, Q8).
 9. **Herkunft:** gestaltete Formen von Codex; fehlt ein Bogen, ist der Eintrag in [[Bugs & Ideen]] als „wartet auf Codex“ vermerkt.

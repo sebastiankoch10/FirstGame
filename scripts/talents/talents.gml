@@ -132,9 +132,9 @@ function talent_definitions_more() {
     return out;
 }
 /// Auto hits of the class weapon (order 29.11.2026, second version): hit 1 is free, the first large node adds hits 2
-/// and 3 (one per rank), the second one hits 4 to 6. The legacy mode of the old suites keeps the old sequences.
+/// and 3 (one per rank), the second one hits 4 to 6.
 function weapon_hits_unlocked() {
-    if(spell_legacy())return 4;
+    
     if(talent_stat("weapon_flow")>0)return talent_stat("weapon_nine")>0 ? 9 : 6; // hits 7-9: fourth large node (02.12.2026)
     return clamp(1+round(talent_stat("weapon_hit")),1,3);
 }
@@ -149,7 +149,7 @@ function weapon_seq_advance(_pl) {
 }
 /// Damage breaks the flow: with the second large node the sequence starts again at hit 1.
 function weapon_seq_break(_pl) {
-    if(spell_legacy() || talent_stat("weapon_flow")<=0 || !variable_instance_exists(_pl,"weapon_seq") || _pl.weapon_seq<=0)return;
+    if(talent_stat("weapon_flow")<=0 || !variable_instance_exists(_pl,"weapon_seq") || _pl.weapon_seq<=0)return;
     if(_pl.weapon_seq>3)_pl.weapon_seq_broken=global.round_seconds;
     _pl.weapon_seq=0;_pl.weapon_seq_abort=true;
 }
@@ -256,18 +256,18 @@ function talent_persistent() {
 function talent_rank_meta(_id) {return variable_global_exists("talent_ranks_meta") && variable_struct_exists(global.talent_ranks_meta,_id) ? global.talent_ranks_meta[$ _id] : 0;}
 /// Respec: all spent points of the current class (general + class tree) come back, ranks reset.
 /// Talents are spent between runs in the title menu (user 30.11.2026); in a run the talent tab is an overview. Test
-/// mode and review scenarios set their builds up inside the run, the legacy suites know no title; tests that drive the
+/// mode and review scenarios set their builds up inside the run; tests that drive the
 /// tab in a run set global.talent_edit_override.
 function talent_edit_allowed() {
     if(variable_global_exists("talent_edit_override") && global.talent_edit_override)return true;
-    if(dev_session_active() || spell_legacy())return true;
+    if(dev_session_active())return true;
     if(run_life_pending())return true; // after a lost life talents are spent in the pause (scripts/run_lives)
     return !(variable_global_exists("round_active") && global.round_active);
 }
 /// Points of the account for the class in play (since 30.11.2026): one per account level (scripts/savegame) minus what
 /// this class has spent. Points granted inside a session (tests, test helpers) stay on top.
 function talent_account_sync() {
-    if(spell_legacy() || dev_session_active() || !variable_global_exists("talent_points"))return;
+    if(dev_session_active() || !variable_global_exists("talent_points"))return;
     var extra=max(0,global.talent_points-global.talent_points_meta);
     global.talent_points_meta=max(0,savegame_points_total()-global.talent_spent_meta);
     global.talent_points=global.talent_points_meta+extra;
@@ -350,19 +350,6 @@ function talent_grant(_amount,_reason="",_meta=false) {
     if(_reason!="")feedback_toast_add("+"+string(_amount)+" Talentpunkt"+(_amount>1 ? "e" : "")+(_meta && talent_persistent() ? " dauerhaft" : "")+" ("+_reason+") - [T]",make_color_rgb(242,206,120));
     if(talent_persistent())talent_save();
 }
-/// Since 30.11.2026 a run gives no talent points: they come from the account level (scripts/savegame). Only the legacy
-/// suites keep the points of run levels and main bosses.
-function talent_on_level(_level) {
-    if(!spell_legacy())return;
-    var cfg=talent_config();
-    var first=spell_legacy() ? 4 : cfg.first_point_level,every=spell_legacy() ? 4 : cfg.level_interval; // legacy suites keep the old pace
-    if(_level>=first && (_level-first) mod every==0)talent_grant(1,"Stufe "+string(_level));
-}
-function talent_on_boss_defeated(_main) {
-    if(!spell_legacy())return;
-    var cfg=talent_config();
-    talent_grant(_main ? cfg.boss_points : cfg.miniboss_points,_main ? "Hauptboss" : "Miniboss",_main);
-}
 /// Sum of rank * per-rank value for every node of the general tree and the current class tree.
 function talent_rebuild_cache() {
     var cache={},defs=talent_definitions();
@@ -418,7 +405,7 @@ function talent_equipment_apply(_pl) {
     _pl.weapon_haste+=talent_stat("haste")+E("haste");
     _pl.crit_chance+=talent_stat("crit")+E("crit");
     _pl.spell_area*=1+talent_stat("area_pct")+E("area_pct");
-    _pl.spell_cdr=max(GetSpellData(SPELL.COOLDOWN).min_cooldown_factor,_pl.spell_cdr-talent_stat("cdr_pct")-E("cdr_pct"));
+    _pl.spell_cdr=max(.6,_pl.spell_cdr-talent_stat("cdr_pct")-E("cdr_pct"));
     var elem=talent_stat("elem_pct")+E("elem_pct");_pl.fire_bonus+=elem;_pl.cold_bonus+=elem;_pl.storm_bonus+=elem;
     _pl.armor_flat+=talent_stat("armor")+E("armor");
     _pl.regen_rate+=talent_stat("regen")+E("regen");
@@ -542,7 +529,7 @@ function talent_stat_value_text(_kind,_v) {
         case 1:return "+"+string(round(_v*100))+"%";
         case 2:return "-"+string_format(_v,0,2)+" s";
         case 3:return "Ja";
-        case 4:return string(weapon_hits_unlocked())+" / "+(spell_legacy() ? "6" : "9"); // hits 7-9 since 02.12.2026 (the row read "9 / 6")
+        case 4:return string(weapon_hits_unlocked())+" / "+("9"); // hits 7-9 since 02.12.2026 (the row read "9 / 6")
     }
     return "+"+(_v==round(_v) ? string(_v) : string_format(_v,0,1));
 }

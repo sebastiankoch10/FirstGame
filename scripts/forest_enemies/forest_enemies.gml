@@ -28,7 +28,7 @@ function forest_enemy_setup(_e,_role) {
     _e.forest_role=_role;_e.skeleton_role=_role;_e.monster_scale=1;
     // spirits discharge, the snake bursts (fx_death_style reads the species name)
     _e.monster_species=_role=="snake" ? "forest_crawler_snake" : ("forest_spirit_"+_role);
-    _e.max_hp=d.hp*global.monster_hp_multiplier*(spell_legacy() ? 1 : tough_config().rare_hp*tough_level_factor());_e.hp=_e.max_hp; // rare: x5 and level (user 04.12.2026)_e.damage=d.damage*global.monster_damage_multiplier;
+    _e.max_hp=d.hp*global.monster_hp_multiplier*(tough_config().rare_hp*tough_level_factor());_e.hp=_e.max_hp; // rare: x5 and level (user 04.12.2026)_e.damage=d.damage*global.monster_damage_multiplier;
     _e.base_move_speed=d.spd;_e.forest_timer=d.gap*random_range(.4,1);_e.forest_cast=-1;_e.forest_fired=false;_e.forest_pose=-1;_e.forest_aim=0;_e.forest_zx=0;_e.forest_zy=0;
     return _e;
 }

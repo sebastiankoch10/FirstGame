@@ -127,7 +127,6 @@ function feedback_draw() {
 function projectile_setup() {
     hit_targets=[];hit_done=false;damage_radius=20;visual_width=104;visual_height=104;
     if(object_index==ObjectFireball) {damage_radius=18;visual_width=84;visual_height=84;}
-    if(object_index==ObjectIceball) {damage_radius=12;visual_width=56;visual_height=56;}
     speed=0;
 }
 function projectile_draw() {
@@ -138,7 +137,7 @@ function projectile_draw() {
         return;
     }
     var kind=projectile_kind;
-    if(object_index==ObjectFireball)kind="fire"; else if(object_index==ObjectIceball)kind="ice";
+    if(object_index==ObjectFireball)kind="fire";
     var col=spell_element_color(style_kind_element(kind)); // central table (style_colors, K46)
     if(kind=="bolt") {
         draw_set_color(make_color_rgb(218,192,139));

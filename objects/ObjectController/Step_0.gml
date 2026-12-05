@@ -145,7 +145,6 @@ chain_visual_step(simulation_dt);
 var pl = (variable_global_exists("player")) ? global.player : noone;
 if (instance_exists(pl)) {
     apply_passives(pl);
-    spell_orbit_step(pl);
 }
 
 atmosphere_step(max(0,delta_time/1000000));

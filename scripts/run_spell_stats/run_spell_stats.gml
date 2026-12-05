@@ -3,7 +3,7 @@ function run_stats_reset() {global.run_spell_stats={};}
 function run_stats_get(_sid) {
     if(!variable_global_exists("run_spell_stats")) run_stats_reset();
     var key="s"+string(_sid);
-    if(!variable_struct_exists(global.run_spell_stats,key)) variable_struct_set(global.run_spell_stats,key,{dot_damage:0,damage:0,healing:0,hits:0,casts:0,blocked:0,extra_projectiles:0});
+    if(!variable_struct_exists(global.run_spell_stats,key)) variable_struct_set(global.run_spell_stats,key,{dot_damage:0,damage:0,healing:0,hits:0,casts:0,blocked:0});
     return variable_struct_get(global.run_spell_stats,key);
 }
 function run_stats_damage(_sid,_amount,_hit=true) {

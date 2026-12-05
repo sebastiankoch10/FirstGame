@@ -62,18 +62,18 @@ function reset_round()
     global.monster_damage_multiplier = level_cfg.damage_mult;
 
     global.base_monster_hp_multiplier=global.monster_hp_multiplier;
-    global.horde_speed_k=spell_legacy() ? 1 : horde_config().speed; // enemy pace (scripts/survivor_balance, enemy_pursue)
+    global.horde_speed_k=horde_config().speed; // enemy pace (scripts/survivor_balance, enemy_pursue)
     global.base_monster_damage_multiplier=global.monster_damage_multiplier;
 
     if (variable_global_exists("player") && instance_exists(global.player)) {
         switch (global.selected_character) {
             case "Mage":
-                global.player.max_hp = spell_legacy() ? 70 : 85; // 85 since 03.12.2026: the bots died in minute 3-7 (K33)
+                global.player.max_hp = 85; // 85 since 03.12.2026: the bots died in minute 3-7 (K33)
                 global.player.moveSpeed = 2.8;
                 global.player.player_power = 4;
                 break;
             case "Ranger":
-                global.player.max_hp = spell_legacy() ? 82 : 95; // 95 since 03.12.2026 (K33)
+                global.player.max_hp = 95; // 95 since 03.12.2026 (K33)
                 global.player.moveSpeed = 4.2;
                 global.player.player_power = 1;
                 break;
@@ -87,8 +87,6 @@ function reset_round()
         global.player.__base_player_power = global.player.player_power;
         global.player.__base_moveSpeed = global.player.moveSpeed;
         global.player.damage_reduction = 0;
-        global.player.orbit_frame = 0;
-        global.player.orbit_angle = 0;
         global.player.passive_power_bonus = 0;
         global.player.passive_ms_bonus = 0;
         global.player.jump_height = 0;
@@ -124,7 +122,6 @@ function reset_round()
     with (ObjectBossMonster) instance_destroy();
     with (ObjectElementParticle) instance_destroy();
     with (ObjectFireball) instance_destroy();
-    with (ObjectIceball) instance_destroy();
     with (ObjectLightningball) instance_destroy();
     with (ObjectSwordHitbox) instance_destroy();
 }

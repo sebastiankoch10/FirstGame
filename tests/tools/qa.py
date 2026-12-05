@@ -50,19 +50,16 @@ SUITES = {
                     covers='Igor-Build des echten Projekts (nur wenn keine Suite laeuft)'),
     'regression': dict(cmd=['QA/tools/run_qa_regression.py'], report='QA/data/regression.json',
                        inputs=['QA/tools/run_qa_regression.py', 'QA/tools/qa_regression_harness.gml', 'tests/boss_v2_harness.gml'],
-                       minutes=4, dir='regression', covers='811 Kernpruefungen: Bewegung, Kampf, Zauber, Muenzen, Pause, Game Over, Bosse v2'),
+                       minutes=4, dir='regression', covers='Kernpruefungen: Bewegung, Kampf, Zauber, Elementarpartikel, Pause, Game Over, Bosse v2, Testmodus'),
     'feature': dict(cmd=['tests/tools/run_native_harness.py', 'feature'], report='tests/reports/feature-harness-result.json',
                     inputs=['tests/tools/run_native_harness.py', 'tests/feature_harness.gml'], minutes=3, dir='feature',
-                    covers='Talente, Ausruestung, Zauber-VFX, Gamepad'),
+                    covers='Talente, Auto-Hits aller Klassen, Ausruestung, Zauber-VFX, Gamepad, Testraum'),
     'boss': dict(cmd=['tests/tools/run_native_harness.py', 'boss'], report='tests/reports/boss-harness-result.json',
                  inputs=['tests/tools/run_native_harness.py', 'tests/boss_harness.gml'], minutes=6, dir='boss',
-                 covers='Bossmuster, Ausweich-Orakel, Kiting, Aufholattacken'),
+                 covers='Warnflaechen-Geometrie, Bossmuster, Ausweich-Orakel, Kiting, Aufholattacken'),
     'level': dict(cmd=['tests/tools/run_level_smoke.py'], report='tests/reports/level-smoke-result.json',
                   inputs=['tests/tools/run_level_smoke.py', 'tests/level_harness.gml'], minutes=6, dir='level-smoke',
                   covers='Level Wald: Menue->Welt->Gegner->Bosse->Neustart'),
-    'classes': dict(cmd=['tests/tools/run_class_dragon_smoke.py'], report='tests/reports/class-dragon-native.json',
-                    inputs=['tests/tools/run_class_dragon_smoke.py', 'tests/class_dragon_harness.gml'], minutes=3, dir='classes',
-                    covers='Startwaffen/Kombos aller Klassen (Schwert 3, Magierin 4, Waldlaeufer 12), Warnflaechen-Rendering, Klassen-DPS'),
     'visual': dict(cmd=['tests/tools/run_native_harness.py', 'visual'], report='tests/reports/visual-harness-result.json',
                    inputs=['tests/tools/run_native_harness.py', 'tests/visual_harness.gml'], minutes=4, dir='visual',
                    covers='Spielerfiguren: alle Zustaende in acht Richtungen, Standhoehe im Spiel, Aufnahmen aller Klassen'),
@@ -70,7 +67,7 @@ SUITES = {
                   inputs=['tests/tools/run_native_harness.py', 'tests/world_harness.gml'], minutes=5, dir='world',
                   covers='Wald-Weltverlauf: offene Phase, schliessender Wald, Dornen, Tempelhof, Endboss, Level-Ende'),
 }
-MAINTAINED = ['regression', 'feature', 'boss', 'level', 'classes', 'visual', 'world']
+MAINTAINED = ['regression', 'feature', 'boss', 'level', 'visual', 'world']  # 'classes' deleted 05.12.2026 (legacy mode out)
 # Fast static documentation/hygiene checks (seconds, no build, never cached): vault links, frontmatter, registry,
 # IDE folders, art paths, system-note coverage. Runs whenever anything relevant changed, also for docs-only diffs.
 SUITES['docs'] = dict(cmd=['tests/tools/vault_check.py', '--since', 'HEAD'], report=None, inputs=[], minutes=.1, always=True,
@@ -95,13 +92,13 @@ REVIEW_TOUCH = re.compile(r'review_|round_menu_|menu_mode\s*==\s*"review"|pause_
 RULES = [
     (r'^scripts/(talents|equipment|spell_vfx)/', 'Talente/Ausruestung/Effekte', ['feature']),
     (r'^scripts/(render_fx|fx_particles|atmos_fx|fx_attacks|fx_character|fx_world|fx_spells|render_pipeline)/|^shaders/', 'Licht, Effekte & Rendering', ['feature', 'visual', 'regression']),
-    (r'^sprites/spr_(fg_(swordsman|mage|ranger)_|item_icons_)', 'Charaktergrafik', ['visual', 'classes', 'feature']),
-    (r'^scripts/player_artpack/|^objects/ObjectPlayer/Draw', 'Charaktergrafik', ['visual', 'classes', 'feature']),
-    (r'^scripts/(boss_|dragon_|attack_telegraph|hazard_looks|hazard_fx)|^objects/ObjectBossMonster/', 'Bosse', ['boss', 'regression', 'classes']),
+    (r'^sprites/spr_(fg_(swordsman|mage|ranger)_|item_icons_)', 'Charaktergrafik', ['visual', 'feature']),
+    (r'^scripts/player_artpack/|^objects/ObjectPlayer/Draw', 'Charaktergrafik', ['visual', 'feature']),
+    (r'^scripts/(boss_|dragon_|attack_telegraph|hazard_looks|hazard_fx)|^objects/ObjectBossMonster/', 'Bosse', ['boss', 'regression']),
     (r'^scripts/world_progression/|^sprites/spr_(dwp|ruin)_', 'Weltverlauf', ['world', 'level', 'boss']),
     (r'^scripts/(level_|survivor_balance|master_world|master_skeleton|weather)|^rooms/|^objects/(ObjectLevel|ObjectMaster|ObjectSpawner|ObjectEnvironment)', 'Level/Gegner', ['level', 'world']),
     (r'^scripts/run_pickups/|^objects/ObjectRunPickup/', 'Gegner & Spawns (Fundstuecke)', ['feature', 'level']),
-    (r'^scripts/(class_weapons|master_combat|attack_timeline)/|^objects/(ObjectSwordHitbox|ObjectLightningball)/', 'Klassen & Startwaffen', ['classes', 'regression']),
+    (r'^scripts/(class_weapons|master_combat|attack_timeline)/|^objects/(ObjectSwordHitbox|ObjectLightningball)/', 'Klassen & Startwaffen', ['feature', 'regression']),
     (r'^scripts/(spell|spell_v2|spell_v2_catalog|spell_choices_v2|apply_passives|cast_spell|get_spell_data|run_spell_stats|spell_autocast|spell_world_v2|spell_ui_v2)/', 'Zauber & Passiva', ['regression', 'feature']),
     (r'^scripts/(gameplay|gameplay_polish|reset_round|progression_audit|hud|combat_feedback|audio_manager|atmosphere|handle_chest_selection)/', 'Kern/UI/Ablauf', ['regression']),
     (r'^objects/(ObjectController|ObjectMainMenu|ObjectPlayer)/', 'Kern/UI/Ablauf', ['regression']),
@@ -117,7 +114,7 @@ for _name in MAINTAINED:
     for _path in SUITES[_name]['inputs']:
         HARNESS_SUITE.setdefault(_path, _name)
 # Most relevant single suite per system for tier 1
-TIER1_PICK = ['classes', 'visual', 'feature', 'boss', 'world', 'level', 'regression']
+TIER1_PICK = ['visual', 'feature', 'boss', 'world', 'level', 'regression']
 
 
 def git(*a):

@@ -14,7 +14,7 @@ updated: 2026-12-05
 - `scripts/spell`: Projektile, `apply_attack_damage`, `learn_spell`. Nach den Kollisionsabfragen auf `ObjectBossMonster` prüft `boss_parts_collide` auch Kopf und Hals des Drachen ([[Bosse]]).
 - `scripts/cast_spell` ist der ältere Castpfad für 101–106 mit den Objekten `ObjectFireball`, `ObjectIceball` und `ObjectLightningball` (Werte in `projectile_setup`, `scripts/combat_feedback`; Zeichnen über `projectile_draw`).
 - `scripts/apply_passives`: setzt die Spielerwerte jeden Frame neu aus den Passiva und danach aus [[Talente]] und [[Ausrüstung]].
-- `scripts/fx_spells` (seit 27.11.): Pixelpartikel der Zauber und Passiva (`fx_spell_burst` aus `spell_fx_burst`, `fx_spell_link` aus `spell_link`, `fx_spells_step` aus dem Controller-Step, `fx_heal_motes`, `fx_ward_flash` aus `player_receive_damage`, `fx_resonance_spark`); nur Darstellung, Budget je Bild.
+- `scripts/fx_spells` (seit 27.11.): Pixelpartikel der Zauber und Passiva (`fx_spell_burst` aus `spell_fx_burst`, `fx_spell_link` aus `spell_link`, `fx_spells_step` aus dem Controller-Step, `fx_heal_motes`, `fx_ward_flash` aus `player_receive_damage`); nur Darstellung, Budget je Bild.
 - `scripts/spell_choices_v2`: Angebote und Voraussetzungen, z. B. Split Runes nur mit 101, 102 oder 105.
 - Weitere: `scripts/spell_ui_v2` (Tooltips und Run-Statistiken), `scripts/spell_autocast` (bis 28.11. `hotbar_assign`; die Hotbar mit sechs Plätzen gibt es nicht mehr), `scripts/run_spell_stats`.
 - Darstellung (seit 25.11.): alle 18 aktiven Zauber als zusammengesetzte Pixel-Effekte (`scripts/spell_vfx`, `spell_fx_core_draw` in `spell_v2`). Die Intensität folgt der Zauberstufe in drei Bändern (1–3, 4–6, 7–9; `vfx_band`), wirkt nur auf Deckkraft und Glühen, nie auf Trefferradien. Details: [[Licht, Wetter & Effekte]].
@@ -59,7 +59,7 @@ updated: 2026-12-05
 
 - ~~**Keine Elemente an Zaubern (Nutzerentscheidung 29.11.):**~~ **Ersetzt am 02.12. abends:** jeder Zauber hat ein festes Element nach seinem Thema (für Reaktionen und Fusion, [[Progression & Builds]]); ein Wahlsystem gibt es weiter nicht. Frühere Fassung: Die am Vormittag gebaute Spezialisierung (`scripts/spell_spec`) ist am selben Tag wieder entfernt; Elemente gehören nur zu den großen Talentknoten ([[Talente]]).
 - **Stufenwachstum** (`level_growth` in `scripts/apply_passives`): je Stufe +0,15 Power, +1,2 Leben, +0,3 % Waffentempo; ersetzt den Durchschnitt der alten Werte-Passiva und steht im Level-up-Bildschirm.
-- **Altmodus** (`global.spell_legacy_mode`, `spell_legacy()`): 18 + 18 Fähigkeiten, je 6 automatische Plätze, alte XP-Kurve, kein Stufenwachstum. Nur für die alten Suiten `regression` und `classes` ([[Tests & QA]]).
+- ~~**Altmodus**~~ (`global.spell_legacy_mode`, `spell_legacy()`; 18 + 18 Fähigkeiten, je 6 automatische Plätze): seit 05.12. gelöscht (Nutzer „Altmodus komplett raus“), ebenso die Suite `classes` ([[Tests & QA]]).
 
 ## Vier Plätze und Wahlränge 3, 6, 9 (seit 02.12.2026, Nutzerauftrag; Design: [[Progression & Builds]] „Fähigkeiten, Wahlränge und Kombo-Ladungen“)
 - **Plätze:** `ACTIVE_SLOTS` und `PASSIVE_SLOTS` sind 4 (vorher 3). HUD, Pausemenü und Testraum lesen `spell_slot_limit`.
@@ -99,11 +99,9 @@ updated: 2026-12-05
 - Feuerball durchdringend: `spell_fireball_pierce_hit`, `spell_fireball_explode` (`scripts/spell`); Endpunkt ist das Ziel beim Wirken (`cast_spell`).
 - Icons: `icon_ab_<id>` mit drei Bildern je Stufenband (`spell_ui_icon`).
 
-## Haki-Stufe auf Rang 9 (seit 01.12.; vorher Karte „Erwachen“ des vollständigen Builds vom 30.11.)
-- `spell_awake(sid)` ist wahr, sobald eine Fähigkeit Rang 9 hat (nie im Altmodus). Die Karten „Erwachen“ und `spell_awake_candidates` sind entfernt; ein vollständiger Build levelt ohne Wahl weiter (`progression_try_level`).
-- Wirkung (erste Werte): aktive Fähigkeit ×1,5 Schaden (`SPELL_AWAKE_DAMAGE`, in `apply_attack_damage`, auch gegen Bosse), Passive wie drei weitere Stufen (`SPELL_AWAKE_LEVELS`, in `pv3_values`).
-- Gemeinsames Zeichen: karmesinroter Rahmen mit kleinen Flammen auf dem Symbol (`spell_awake_mark` in `spell_ui_icon`, also in HUD, Karten und Menü) und karmesinrote Funken auf jedem Treffer (`spell_awake_fx`, Partikelrampe 9). Platzhalter-Optik.
-- Die Wahlkarte nennt die Schritte „Großer Sprung“ (Rang 6) und „Haki“ (Rang 9) (`spell_ui_v2`).
+## Rang 9 (seit 05.12. ohne Haki-Stufe)
+- Die Haki-Stufe (01.–05.12.: `spell_awake`, `SPELL_AWAKE_DAMAGE` ×1,5, `SPELL_AWAKE_LEVELS`, rotes Zeichen `spell_awake_mark`, Funken `spell_awake_fx`, Haki-Kranz `spr_tech_haki_n` mit Haki-Rampe `100+el`) ist entfernt (Nutzer 05.12.). Rang 9 bringt nur seine Werte und seine Wahl; `tech_row` zeigt ab Rang 6 die Stufe 6. Ein vollständiger Build levelt ohne Wahl weiter (`progression_try_level`); die Hilfsfunktion `spell_entry(sid)` bleibt.
+- Die Wahlkarte nennt nur noch den Schritt „Großer Sprung“ (Rang 6) (`spell_ui_v2`).
 - Icons: Die Tafeln von Codex enthalten je drei Entwürfe zur Auswahl; bis zur Wahl des Nutzers zeigt `icon_variant` überall den ersten.
 
 

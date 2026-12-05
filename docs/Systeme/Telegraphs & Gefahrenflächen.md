@@ -1,6 +1,6 @@
 ---
 tags: [system, telegraph, vfx, bosse]
-updated: 2026-12-04
+updated: 2026-12-05
 ---
 # Telegraphs & Gefahrenflächen
 
@@ -61,5 +61,5 @@ Ein gemeinsamer Renderer für alle gegnerischen Warnungen und Gefahrenflächen (
 ## Bekannte Probleme
 - Die Vorzeichen und aktiven Bilder von Zwillingshexen, Sumpfbehemoth, Minibossen, Elite- und Waldgegnern sind eine erste Fassung des Agenten aus den Bausteinen des Drachen (prozedural, ohne gezeichnete Effekte); eigene Effekte je Boss entwirft der Nutzer. Künstlerisch nicht abgenommen, im Spiel vom Nutzer nicht gesichtet.
 - Lesbarkeit ohne Marker ist nur über Aufnahmen und die Ausweich-Orakel der Boss-Suite geprüft, nicht im Spieltest; die Vorlaufzeiten sind unverändert.
-- `tests/class_dragon_harness.gml` muss nach `telegraph_draw` `telegraph_flush()` aufrufen, um Pixel lesen zu können.
+- Tests, die Pixel der Warnflächen lesen, müssen nach `telegraph_draw` `telegraph_flush()` aufrufen.
 - Aufnahmen: `record_scene.py boss --boss-hp 0.7` startet in Bossphase 2 (Schachbrett, Ringe).

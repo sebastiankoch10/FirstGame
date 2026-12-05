@@ -21,7 +21,9 @@ function render_window_default() {
     while(VIEW_W*(n+1)<=dw-48 && VIEW_H*(n+1)<=dh-96)n++;
     var w=VIEW_W*n,h=VIEW_H*n;
     if(n==1 && dw>=1280 && dh>=800){w=GUI_W;h=GUI_H;}
-    if(window_get_width()!=w || window_get_height()!=h){window_set_size(w,h);call_later(2,time_source_units_frames,function(){window_center();});}
+    // test copies keep their window off the screen (tests/tools/test_copy.py, FG_TEST_SHOW=1 shows it)
+    var hide=variable_global_exists("test_window_hidden") && global.test_window_hidden;
+    if(window_get_width()!=w || window_get_height()!=h || hide){window_set_size(w,h);call_later(2,time_source_units_frames,hide ? function(){window_set_position(-20000,0);} : function(){window_center();});}
 }
 /// Display mode (user 04.12.2026: "Vollbild im Fenstermodus" in the options): 0 window, 1 fullscreen, 2 fullscreen window
 /// (borderless, the desktop keeps its resolution and other windows come up at once). Saved as Grafik/vollbild (0, 1, 2).
@@ -52,9 +54,6 @@ function render_present() {
     // (window_set_size, fullscreen toggle): the world was then drawn 4:3-stretched into 1280x720 until the next room
     // (found 27.11. in scene recordings). Restore the world grid; the new size applies from the next frame.
     if(surface_get_width(application_surface)!=VIEW_W || surface_get_height(application_surface)!=VIEW_H)surface_resize(application_surface,VIEW_W,VIEW_H);
-    if(hd2d_present())return; // HD-2D probe (scripts/render_hd2d): composes at full resolution itself
-    // comparison picture of the probe: the pixel picture at a forced output size (scene "hd2d", record_scene)
-    if(variable_global_exists("hd2d_state") && is_struct(global.hd2d_state) && global.hd2d_state.cap_pixel!=""){hd2d_pixel_capture(max(VIEW_W,global.hd2d_state.force_w),max(VIEW_H,global.hd2d_state.force_h),global.hd2d_state.cap_pixel);global.hd2d_state.cap_pixel="";}
     var sw=surface_get_width(application_surface),sh=surface_get_height(application_surface);
     var ww=max(1,window_get_width()),wh=max(1,window_get_height());
     var s=min(ww/sw,wh/sh),dw=round(sw*s),dh=round(sh*s),dx=(ww-dw) div 2,dy=(wh-dh) div 2,whole=abs(s-round(s))<.001;

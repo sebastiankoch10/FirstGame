@@ -169,7 +169,7 @@ function fx_sway_draw(_spr,_img,_x,_y,_xs,_ys,_sway_px,_col,_alpha) {
 function fx_projectile_trail(_p) {
     if(!instance_exists(_p))return; // the projectile may have been destroyed earlier in its own step (end of life)
     var sid=_p.spell_id,sp=_p.projectile_speed*60;
-    if(sid==SPELL.FIREBALL || sid==SPELL.ICEBALL){fxp_trail(_p.x,_p.y,_p.direction,sid==SPELL.FIREBALL ? 1 : 2,sp,1+.25*vfx_spell_band(sid));return;}
+    if(sid==SPELL.FIREBALL){fxp_trail(_p.x,_p.y,_p.direction,1,sp,1+.25*vfx_spell_band(sid));return;}
     if(sid<=0) {
         var wev=weapon_element_vfx();
         if(wev>=0){fxp_trail(_p.x,_p.y,_p.direction,wev,sp,_p.projectile_kind=="bolt" ? .6 : .9);return;} // elemental weapon: the shot carries its element

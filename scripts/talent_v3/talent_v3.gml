@@ -454,7 +454,7 @@ function tv3_preview_draw(_x,_y,_w,_h,_n,_el) {
     global.class_effects=pv.fx;class_effects_draw();global.class_effects=keep;
     // the figure: the same sprite and frame rule as ObjectPlayer (Step)
     var stage=melee ? ((k-1) mod 3)+1 : (cls=="Mage" ? (k==5 ? 1 : (k==6 ? 4 : k)) : (k==1 ? 1 : ((k==4 || k==6) ? 3 : 2)));
-    var busy=pv.clock<info.dur,a=busy ? player_visual_asset(actor,"attack","right",stage,spell_legacy() ? 0 : k) : player_visual_asset(actor,"idle","right");
+    var busy=pv.clock<info.dur,a=busy ? player_visual_asset(actor,"attack","right",stage,k) : player_visual_asset(actor,"idle","right");
     if(sprite_exists(a.sprite)) {
         var cnt=sprite_get_number(a.sprite),prog=clamp(pv.clock/max(1,info.dur),0,1),fr=busy ? clamp(floor(prog*cnt*(actor=="ranger" ? 2 : 1)),0,cnt-1) : (floor(current_time/250) mod cnt);
         if(busy && a.hit>0) { // own sheet of the hit: blow on contact, as in the game (player_attack_frame)

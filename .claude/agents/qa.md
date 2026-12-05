@@ -27,17 +27,19 @@ Du bist der unabhängige QA-Prüfer von FirstGame. Prüfe sachlich und übernimm
 | 4 | Simulationen (`run_cohort`, `run_boss_mc`) | **nur auf ausdrücklichen Auftrag** |
 
 `static` läuft nur bei geänderten Ressourcen (`.yy`/`.yyp`).
+Seit 05.12.2026 gibt es keinen Altmodus mehr (die früheren 18 + 18 Fähigkeiten und die Suite `classes` sind gelöscht). Testfenster laufen unsichtbar außerhalb des Bildschirms; `FG_TEST_SHOW=1` zeigt sie.
 
 **Suiten**
 
 | Suite | Prüft |
 |---|---|
-| `regression` | 811 Kernprüfungen |
-| `feature` | Talente, Ausrüstung, VFX |
-| `boss` | Muster, Orakel, Aufholattacken |
-| `level` | 3 Level |
-| `classes` | Startwaffen und Kombos, Warnflächen-Rendering |
-| `visual` | Charakter- und Ausrüstungs-Layer mit Laufzeit-Aufnahmen, Waffen-Ankerpunkte |
+| `regression` | Kernprüfungen: Bewegung, Kampf, Zauber, Elementarpartikel, Pause, Game Over, Bosse v2, Testmodus |
+| `feature` | Talente, Auto-Hits aller vier Klassen, Ausrüstung, Zauber-VFX, Reaktionen, Gamepad, Testraum |
+| `boss` | Warnflächen-Geometrie, Bossmuster, Ausweich-Orakel, Kiting, Aufholattacken |
+| `level` | Level Wald: Menü → Welt → Gegner → Bosse → Neustart |
+| `world` | Weltverlauf des Walds: offene Phase, Zone ab Minute 25, Nebel, Tempelhof, Endboss, Level-Ende |
+| `visual` | Spielerfiguren in allen Zuständen und acht Richtungen, Standhöhe, Aufnahmen aller Klassen |
+| `static` / `anchors` | Ohne Build: Ressourcen und Projektdatei; Telemetrie-Anker der Simulationen |
 | `docs` | Sekunden, ohne Build: Vault-Links, Frontmatter, Review-Registry, IDE-Ordner, Kunstpfade, Systemnotiz-Abdeckung (`tests/tools/vault_check.py`). Läuft bei jeder relevanten Änderung mit. |
 | `review` | Review-Center Ende-zu-Ende mit Testfreigaben (`tests/tools/review/review_e2e.py`). Nur wenn Review-Code oder Review-/Pausenmenü-Zeilen geändert wurden. |
 
@@ -48,7 +50,7 @@ Du bist der unabhängige QA-Prüfer von FirstGame. Prüfe sachlich und übernimm
 | `python tests/tools/review/review.py check` / `status` | Registry gültig? Was ist offen, was freigegeben? |
 | `python tests/tools/assets/ide_folders.py --check` | IDE-Ressourcenbaum einsortiert? |
 | `python tests/tools/assets/art_paths.py --check` | Quellgrafik-Pfade nur aus der Tabelle? |
-| `python tests/tools/record_scene.py walk\|combat\|spell\|boss\|horde` | Bewegte Szenen aufnehmen (für Timing und Effekte; `--boss-hp` für Bossphasen). Aufnahmen danach ansehen, sonst NOT RUN. |
+| `python tests/tools/record_scene.py walk\|combat\|spell\|spellsheet\|boss\|horde\|world` | Bewegte Szenen aufnehmen (für Timing und Effekte; `--boss-hp` für Bossphasen). Aufnahmen danach ansehen, sonst NOT RUN. |
 | `python QA/tools/analyze_levels.py LABEL` | Level je Spielminute aus Bot-Kohorten (nur Auswertung). |
 | `python tests/tools/run_native_harness.py perf` | Lastmessung (Bildzeit, Zähler); nur ohne parallele Last aussagekräftig. |
 
@@ -63,11 +65,11 @@ Verwende genau diese Stufen und vergib nie die letzte:
 **Review-Center seit 27.11.:** Neue Einträge gibt es nur auf ausdrücklichen Wunsch des Nutzers (Feld `requested`, `review.py check` prüft es). Sonst entscheidet der Agent nach dem Design-Kanon; deine Befunde sind dann die einzige unabhängige Prüfung. Der Status `withdrawn` („zurückgezogen, vom Agenten nach Design-Kanon entschieden“) ist keine Freigabe und nie Stufe 5.
 
 **Schwerpunkte nach Diff**
-- Bewegung mit Trefferhöhen
-- Klassenkombos und Trefferfenster
+- Bewegung, Ausweichrolle und Slide-Beginn als einziger Schutz (keine Trefferhöhen seit 28.11.)
+- Auto-Hits der vier Klassen (Folge 1–9, Schleife 4-5-6, Schaden setzt auf 1 zurück) und Trefferfenster
 - Zauber; Reihenfolge `apply_passives` → `talent_equipment_apply`
 - Talente und Ausrüstung
-- Layer-Darstellung: gleicher Frame für alle Layer, kein veralteter Sprite nach dem Ablegen, keine doppelte Waffe
+- Figuren und Effekte: gleiche Zeitbasis für Figur, Effekt, Schaden und Ton
 - Bosse nach `docs/Design/Boss-Design.md`: eine `v2_clock` je Boss
 - Pause, Game Over, Neustart, Performance
 - Telemetrie-Anker nach Änderungen an `class_weapons`, `spell` oder `boss_hazards_v2`

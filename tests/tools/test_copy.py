@@ -1,7 +1,9 @@
 """Shared pieces of every runner that builds an isolated test copy of the game (one place instead of one list per runner).
 
 - CREATE_PREFIX: GML put in front of ObjectMainMenu/Create_0 of a copy: no sound, and real gamepads switched off so a pad
-  plugged into the test machine never steers a test (scripts/pad_input).
+  plugged into the test machine never steers a test (scripts/pad_input). Since 05.12.2026 the test window also moves off
+  the screen a few frames after the start (user: test windows popped up over his work); set FG_TEST_SHOW=1 to watch a
+  test. The game keeps it there (render_window_default reads global.test_window_hidden).
 - rewrite_inputs(): replaces the keyboard and mouse reads of the game with the fake input functions of a harness.
 - exit_verdict(): turns the exit code of a test program into PASS / FAIL. A program that printed its complete result
   without a failed check and then ended with the access violation 0xC0000005 (a known sporadic fault at game_end,
@@ -9,9 +11,13 @@
 """
 from __future__ import annotations
 
+import os
 import re
 
 CREATE_PREFIX = 'global.pad_off=true;global.master_volume=0;global.music_volume=0;global.effects_volume=0;'
+if os.environ.get('FG_TEST_SHOW') != '1':
+    CREATE_PREFIX += ('global.test_window_hidden=true;'
+                      'call_later(3,time_source_units_frames,function(){window_set_position(-20000,0);});')
 
 # Input functions of the game in replacement order (the longer name first).
 INPUT_FUNCS = ('keyboard_check_pressed', 'keyboard_check', 'mouse_check_button_pressed', 'mouse_check_button',

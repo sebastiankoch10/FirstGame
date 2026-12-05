@@ -22,7 +22,6 @@ function weapon_element_def(_el) {var d=weapon_element_definitions();for(var i=0
 /// (hits 1-3 the first node, 4-6 the second). A node whose ranks are not complete has no element (29.11.2026).
 function weapon_element() {
     var k=instance_exists(ObjectPlayer) && variable_instance_exists(ObjectPlayer,"weapon_seq") ? max(1,ObjectPlayer.weapon_seq) : 1;
-    if(spell_legacy())k=1;
     var node=talent_big_for_hit(k);
     return (node=="" || !talent_big_reached(node)) ? -1 : talent_big_active(node);
 }
