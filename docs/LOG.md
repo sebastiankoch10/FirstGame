@@ -1,8 +1,13 @@
 ---
 tags: [log]
-updated: 2026-12-05
+updated: 2026-12-06
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
+
+### 2026-12-06 · Codex · Effektformen im Raum
+
+- Drei Pakete unter `FirstGame_ArtPack/vfx/stil_2026-12/raum/` und `FirstGame_ArtPack/vfx/attacken_2026-12/nachtrag/`. Bossformen, Einzelklinge, Seele, Pfeil, zwölf Teilchen und vier 4×6-Auto-Hit-Tafeln.
+- Format und technische Sichtprüfung PASS. GameMaker-Import und Laufzeit NOT RUN. Manifeste und Kontaktbögen stehen in der ArtPack-Übersicht.
 
 ### 2026-12-05 · Claude · Teil A: Arbeitsstruktur gestrafft (nur Doku und Agenten-Dateien)
 - `AGENTS.md` neu gefasst (253 → 116 Zeilen, 34,6 → 16,7 KB): nur dauerhafte Regeln; neu „ein Auftrag, ein Commit“, „Plan abnicken, dann ohne Rückfragen“, „immer vorher fragen“ (mit Push), „Vor dem Commit“. `CLAUDE.md` gekürzt.

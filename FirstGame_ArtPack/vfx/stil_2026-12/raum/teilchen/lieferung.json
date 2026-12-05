@@ -1,0 +1,58 @@
+{
+  "stand": "2026-12-06",
+  "name": "teilchen",
+  "grautreppe": [
+    24,
+    48,
+    80,
+    112,
+    152,
+    188,
+    224,
+    255
+  ],
+  "dateipixel_pro_welteinheit": 2,
+  "projektion_boden_y": 0.8,
+  "bildentwurf": {
+    "werkzeug": "OpenAI ImageGen, integriert",
+    "prompt": "Use case: stylized-concept. A sprite key-pose board for the original dark top-down pixel game FirstGame. True hand-placed grayscale pixel art with crisp deliberate pixels, no dither confetti, dark masses and sparse silver edges, neutral grayscale only, high contrast readable on dark backgrounds. Genuine transparent RGBA clear canvas, uniform tile spacing with big transparent gutters. No text, numbers, border, bodies, soft glow, floor scene, haze, shadow, or labels. Each independent cell contains its isolated requested shape in 3/4 game view. Keep the requested subject and actual alpha. Exact 4 columns and 3 rows. Twelve isolated objects in uniform grid, designed to read from silhouettes at just 6 to 8 actual art pixels each. Clear shape and material. Rows top to bottom and columns left to right: spark dash, ember shard, layered ash scrap, angular dust fleck; rock pebble, pointed ice splinter, droplet, leaf; round spore, clumpy little smoke puff, star-like light point, 4-point healing gleam. A single tiny grayscale sprite centered in each cell. Transparent field and no external effect.",
+    "quelle": "quelle_imagegen.png"
+  },
+  "boegen": [
+    {
+      "bogen": "teilchen",
+      "zelle_dateipixel": [
+        64,
+        64
+      ],
+      "ansatz_dateipixel": [
+        32,
+        32
+      ],
+      "ansatz_normalisiert": [
+        0.5,
+        0.5
+      ],
+      "spalten": 4,
+      "zeilen": [
+        "funke",
+        "glutflocke",
+        "asche",
+        "staubflocke",
+        "brocken",
+        "eissplitter",
+        "tropfen",
+        "blatt",
+        "spore",
+        "rauchballen",
+        "lichtpunkt",
+        "heilfunke"
+      ],
+      "ablauf": "loop",
+      "trefferspalte_1basiert": null,
+      "ebenen": {
+        "kern": "teilchen_kern.png"
+      }
+    }
+  ]
+}

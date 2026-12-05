@@ -102,6 +102,15 @@ Format und Ansatzpunkte stehen in der [Raum-Übersicht](raum/README.md) und den 
 
 [Kontaktbogen Paket 2](raum/kontakt_paket_2.png)
 
+### Paket 3 · Teilchen und Auto-Hits
+
+| Ordner | Lieferung |
+|---|---|
+| [teilchen](raum/teilchen/README.md) | Zwölf Einzelteilchen mit je vier Haltungen |
+| [attacken_2026-12/nachtrag](../attacken_2026-12/nachtrag/README.md) | Kometenfall, Pfeilhagel, Waldläufer-Entladung und Samurai-Makellos als 4×6-Tafeln |
+
+[Kontaktbogen Paket 3](raum/kontakt_paket_3.png)
+
 ## Reproduzieren
 
 Im Projektordner (Python 3, Pillow und NumPy; optional lokaler Cache `.cache/technikbuch-python`):

@@ -1,13 +1,14 @@
 ---
 tags: [handoff, status]
-updated: 2026-12-05
-agent: Claude
+updated: 2026-12-06
+agent: Codex
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 05.12.2026** · Teil A „Arbeitsstruktur straffen“ umgesetzt (nur Doku und Agenten-Dateien). Davor: Level 2 „Versunkener Schrein“ vollständig in 3D.
+**Zuletzt dran: Codex, 06.12.2026** · Drei Grafikpakete für Effekte im Raum geliefert. Claude hatte zuletzt Teil A „Arbeitsstruktur straffen“ und den Versunkenen Schrein abgeschlossen.
 
 ## Stand
+- **Effekte im Raum (Teil B, Grafikquellen):** Bosskörper und -flächen, Einzelklinge, Seele, Pfeil, zwölf Teilchen und vier Auto-Hit-Tafeln unter `FirstGame_ArtPack/vfx/stil_2026-12/raum/` und `FirstGame_ArtPack/vfx/attacken_2026-12/nachtrag/`. Format und technische Sichtprüfung PASS. Import und Laufzeit NOT RUN.
 - **Level 2 in 3D (K47, [[Welt 3D]]):** `RoomShrine` mit der Welt von Codex (44 Teile an 2337 Plätzen, 58 Lichter, Kaustik), Wasserfläche, Mondschatten, Tiefenunschärfe, Lichter über die Lichtkarte des 2D-Lichtsystems. Verlauf wie im Wald mit festem Bossplatz: Nebel ab Minute 25, Miniboss und Endboss im Saal, Level-Ende. Gegner und Bosse sind die des Waldes, Zahlen unverändert.
 - **Pixeleffekte der Welt (`scripts/w3_pixfx`):** Flammen in Schalen, an Kerzen und Laterne; Wasserringe an Füßen (Schritt, Stand, Platscher, Horde, Bosse), im trockenen Saal keine; Nebelbänke an der Zonenfront und tief im Nebel (die gezeichneten Ovale des Waldes entfallen im 3D-Level).
 - **Fundorte, Ziele, Karte, Gamepad:** gelten jetzt in jedem Raum eines Laufs. Im Schrein stehen die Orte aus Bausatzteilen (Platzhalter), die Karte (Tab) zeigt den Grundriss, Ziel ist der Saal. Der Held hinter einer Mauer zeigt sich als helle Silhouette.
@@ -31,7 +32,7 @@ agent: Claude
 - Persönliche Abnahme von Level 2. Leistung des 3D-Levels ist nicht gemessen.
 - [[Welt 3D]] „Probleme“: Torflügel ohne Kollision, zwei Bodenhöhen, Sichttrapez, Texturen ohne Mipmaps, kein Mondschatten von Torbogen und Fundorten, Silhouette nur für den Helden.
 - Wartet auf Codex ([[Bugs & Ideen]]): Blitze für Ziele nördlich der Wolke, eigene Fundorte des Schreins, Normale an `bodenplatte_schief`, eigene Gegner und Bosse des Schreins, Windfarbe.
-- **Beauftragt 05.12., in dieser Reihenfolge:** (1) Teil A: erledigt. (2) Teil B „Ein Aussehen für alle Effekte“: zuerst Bestandsaufnahme und Vorschlag, dann OK des Nutzers. (3) Danach die 13 Wünsche aus dem Spieltest ([[Bugs & Ideen]], erster Abschnitt). Der Auftrag an Codex (nur Figuren und Posen) liegt im Chat bereit.
+- **Teil B „Ein Aussehen für alle Effekte“:** Neue Raum- und Auto-Hit-Bögen sind bereit für Einbau und Laufzeitprüfung durch Claude. Danach die 13 Wünsche aus dem Spieltest ([[Bugs & Ideen]], erster Abschnitt). Posenlieferung separat in `59c65e482`.
 - `tests/reports/` mit 113 alten Dateien (42 MB); Spiel verkleinern (eigener Auftrag).
 - GameMaker: beim Öffnen „Neu laden“ wählen. Die IDE hat `FirstGame.yyp` (umsortiert) und `ObjectSpawner/Step_0.gml` (Leerzeile) selbst verändert; nicht committet. Die letzten Commits sind lokal (nicht gepusht).
 - Fremde unversionierte Ordner (`.cache/`, `FirstGame_ArtPack/audio/`, Boss-Entwürfe, `preview-tools`) unverändert lassen.

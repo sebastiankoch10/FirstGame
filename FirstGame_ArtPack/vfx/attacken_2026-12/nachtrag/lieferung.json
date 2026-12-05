@@ -1,0 +1,47 @@
+{
+  "bildentwuerfe": {
+    "arkanistin_hit9": {
+      "werkzeug": "OpenAI ImageGen, integriert",
+      "prompt": "Use case: stylized-concept. A grayscale pixel-game VFX contact sheet, genuine transparent RGBA clear. EXACTLY 4 evenly spaced columns and 1 row, wide gutters, no guides or letters or numbers. Four different versions of the same original game FX motif in neutral grayscale, designed to be alpha-extracted and recolored by a game. Differences express the material, not color. Dark charcoal masses with sparse readable ivory edges and hand-placed square pixel clusters, no ambient haze, no scenery, no visible figure, no vignette or shadow. First variant neutral arcane, second jagged combustion, third crystalline frost, fourth sharp angular lightning. Each column contains one diagonally downward pointed comet head from top-left to bottom-right, ember core in a dark asymmetrical shell and 3 separated bending tapered strips pulled upstream. All four have the same silhouette orientation. Neutral tight orbit fragments, Fire folded rags of fire, Ice angular shattering crystal feather fragments, Lightning two sharp forks around the comet. No backdrop or ground ring, one traveling motif per cell. Bright details INSIDE the silhouette.",
+      "quelle": "quelle_arkanistin_hit9.png"
+    },
+    "waldlaeufer_hit4": {
+      "werkzeug": "OpenAI ImageGen, integriert",
+      "prompt": "Use case: stylized-concept. A grayscale pixel-game VFX contact sheet, genuine transparent RGBA clear. EXACTLY 4 evenly spaced columns and 1 row, wide gutters, no guides or letters or numbers. Four different versions of the same original game FX motif in neutral grayscale, designed to be alpha-extracted and recolored by a game. Differences express the material, not color. Dark charcoal masses with sparse readable ivory edges and hand-placed square pixel clusters, no ambient haze, no scenery, no visible figure, no vignette or shadow. First variant neutral arcane, second jagged combustion, third crystalline frost, fourth sharp angular lightning. Each cell contains a small pod of 3 compact feathered fantasy arrows all aimed steeply down-right, uneven offset, incomplete traces short and thin. One arrow prominent, two thin companions. Physical shafts, tips confirmed, no drawn scene or shiny circle. No white background. Use different fletching and trail motifs for the four versions.",
+      "quelle": "quelle_waldlaeufer_hit4.png"
+    },
+    "waldlaeufer_entladung": {
+      "werkzeug": "OpenAI ImageGen, integriert",
+      "prompt": "Use case: stylized-concept. A grayscale pixel-game VFX contact sheet, genuine transparent RGBA clear. EXACTLY 4 evenly spaced columns and 1 row, wide gutters, no guides or letters or numbers. Four different versions of the same original game FX motif in neutral grayscale, designed to be alpha-extracted and recolored by a game. Differences express the material, not color. Dark charcoal masses with sparse readable ivory edges and hand-placed square pixel clusters, no ambient haze, no scenery, no visible figure, no vignette or shadow. First variant neutral arcane, second jagged combustion, third crystalline frost, fourth sharp angular lightning. Each cell contains one solid broad cluster of six arrows angled steeply down-right arriving together, with the feathered tails all independently visible. Tight strong gestures not a full scene. Main arrows dark outlined metal shaft and tapered stylized point. Variants distinct details: simple blade feather, curled flaming sheath, sharp ice vane, short little lightning fork. No background, no solid area backdrop.",
+      "quelle": "quelle_waldlaeufer_entladung.png"
+    },
+    "samurai_makellos": {
+      "werkzeug": "OpenAI ImageGen, integriert",
+      "prompt": "Use case: stylized-concept. A grayscale pixel-game VFX contact sheet, genuine transparent RGBA clear. EXACTLY 4 evenly spaced columns and 1 row, wide gutters, no guides or letters or numbers. Four different versions of the same original game FX motif in neutral grayscale, designed to be alpha-extracted and recolored by a game. Differences express the material, not color. Dark charcoal masses with sparse readable ivory edges and hand-placed square pixel clusters, no ambient haze, no scenery, no visible figure, no vignette or shadow. First variant neutral arcane, second jagged combustion, third crystalline frost, fourth sharp angular lightning. Each cell contains only ONE curving disembodied slash/afterimage trace, not a samurai, not a body, no hands, no sword also, no portrait. Four motifs: first two thin smoky curved strokes open at the left, second fiery intertwined folds with broken edges, third a crystalline snap with a few fine radial fissures, fourth a short directional lightning dash with two distinct hard forks. Material brushed dark neutral gray, only sparse marks accent, crisp authored pixel art, very empty background.",
+      "quelle": "quelle_samurai_makellos.png"
+    }
+  },
+  "zelle_dateipixel": [
+    192,
+    192
+  ],
+  "ansatz_dateipixel": [
+    96,
+    124
+  ],
+  "dateipixel_pro_welteinheit": 2,
+  "zeilen": [
+    "neutral",
+    "feuer",
+    "eis",
+    "blitz"
+  ],
+  "zeitspalten": 6,
+  "trefferspalte_1basiert": 3,
+  "tafeln": {
+    "arkanistin_hit9": "Kometenfall",
+    "waldlaeufer_hit4": "Pfeilhagel",
+    "waldlaeufer_entladung": "Pfeilregen",
+    "samurai_makellos": "Schattenhülle, Flammenhülle, Zeitstillstand, Blitzschritt"
+  }
+}
