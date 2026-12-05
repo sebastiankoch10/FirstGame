@@ -1,0 +1,111 @@
+{
+  "stand": "2026-12-06",
+  "name": "flammenteppich",
+  "grautreppe": [
+    24,
+    48,
+    80,
+    112,
+    152,
+    188,
+    224,
+    255
+  ],
+  "dateipixel_pro_welteinheit": 2,
+  "projektion_boden_y": 0.8,
+  "bildentwurf": {
+    "werkzeug": "OpenAI ImageGen, integriert",
+    "prompt": "Use case: stylized-concept. A sprite key-pose board for the original dark top-down pixel game FirstGame. True hand-placed grayscale pixel art with crisp deliberate pixels, no dither confetti, dark masses and sparse silver edges, neutral grayscale only, high contrast readable on dark backgrounds. Genuine transparent RGBA clear canvas, uniform tile spacing with big transparent gutters. No text, numbers, border, bodies, soft glow, floor scene, haze, shadow, or labels. Each independent cell contains its isolated requested shape in 3/4 game view. Keep the requested subject and actual alpha. Three isolated horizontal fire patch designs side-by-side in 3 columns, 1 row. Each patch 96 scene pixels wide and has different contours. 1 asymmetric flame tongues leaning inward around a shallow dark bed, central break with tiny fire. 2 stronger dangerous block with one taller skew tongue and overlapping narrow dark flame shadows. 3 low serrated dense flame wall with two taller unequal tongues, tips broken like torn cloth. Each shaped like opaque planes folding and peeling, intricate dark flowing graphite core, bright edges confined to flame shapes. No glowing flat ellipse. Unpainted perspective around the figures.",
+    "quelle": "quelle_imagegen.png"
+  },
+  "boegen": [
+    {
+      "bogen": "flammenteppich",
+      "zelle_dateipixel": [
+        512,
+        512
+      ],
+      "ansatz_dateipixel": [
+        256,
+        384
+      ],
+      "ansatz_normalisiert": [
+        0.5,
+        0.75
+      ],
+      "spalten": 8,
+      "zeilen": [
+        "glimmen",
+        "brennen_a",
+        "brennen_b",
+        "brennen_c"
+      ],
+      "ablauf": "loop",
+      "trefferspalte_1basiert": null,
+      "ebenen": {
+        "boden": "flammenteppich_boden.png",
+        "ferne": "flammenteppich_ferne.png",
+        "kern": "flammenteppich_kern.png",
+        "naehe": "flammenteppich_naehe.png"
+      }
+    },
+    {
+      "bogen": "flammenteppich_an",
+      "zelle_dateipixel": [
+        512,
+        512
+      ],
+      "ansatz_dateipixel": [
+        256,
+        384
+      ],
+      "ansatz_normalisiert": [
+        0.5,
+        0.75
+      ],
+      "spalten": 4,
+      "zeilen": [
+        "brennen_a",
+        "brennen_b",
+        "brennen_c"
+      ],
+      "ablauf": "an",
+      "trefferspalte_1basiert": 3,
+      "ebenen": {
+        "boden": "flammenteppich_an_boden.png",
+        "ferne": "flammenteppich_an_ferne.png",
+        "kern": "flammenteppich_an_kern.png",
+        "naehe": "flammenteppich_an_naehe.png"
+      }
+    },
+    {
+      "bogen": "flammenteppich_aus",
+      "zelle_dateipixel": [
+        512,
+        512
+      ],
+      "ansatz_dateipixel": [
+        256,
+        384
+      ],
+      "ansatz_normalisiert": [
+        0.5,
+        0.75
+      ],
+      "spalten": 4,
+      "zeilen": [
+        "brennen_a",
+        "brennen_b",
+        "brennen_c"
+      ],
+      "ablauf": "aus",
+      "trefferspalte_1basiert": null,
+      "ebenen": {
+        "boden": "flammenteppich_aus_boden.png",
+        "ferne": "flammenteppich_aus_ferne.png",
+        "kern": "flammenteppich_aus_kern.png",
+        "naehe": "flammenteppich_aus_naehe.png"
+      }
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "stand": "2026-12-06",
+  "name": "runenmal_gross",
+  "grautreppe": [
+    24,
+    48,
+    80,
+    112,
+    152,
+    188,
+    224,
+    255
+  ],
+  "dateipixel_pro_welteinheit": 2,
+  "projektion_boden_y": 0.8,
+  "bildentwurf": {},
+  "boegen": [
+    {
+      "bogen": "runenmal_gross",
+      "zelle_dateipixel": [
+        1024,
+        1024
+      ],
+      "ansatz_dateipixel": [
+        512,
+        512
+      ],
+      "ansatz_normalisiert": [
+        0.5,
+        0.5
+      ],
+      "spalten": 8,
+      "zeilen": [
+        "radius_110_we"
+      ],
+      "ablauf": "loop",
+      "trefferspalte_1basiert": null,
+      "ebenen": {
+        "boden": "runenmal_gross_boden.png",
+        "naehe": "runenmal_gross_naehe.png"
+      }
+    },
+    {
+      "bogen": "runenmal_gross_an",
+      "zelle_dateipixel": [
+        1024,
+        1024
+      ],
+      "ansatz_dateipixel": [
+        512,
+        512
+      ],
+      "ansatz_normalisiert": [
+        0.5,
+        0.5
+      ],
+      "spalten": 4,
+      "zeilen": [
+        "radius_110_we"
+      ],
+      "ablauf": "an",
+      "trefferspalte_1basiert": 3,
+      "ebenen": {
+        "boden": "runenmal_gross_an_boden.png",
+        "naehe": "runenmal_gross_an_naehe.png"
+      }
+    },
+    {
+      "bogen": "runenmal_gross_aus",
+      "zelle_dateipixel": [
+        1024,
+        1024
+      ],
+      "ansatz_dateipixel": [
+        512,
+        512
+      ],
+      "ansatz_normalisiert": [
+        0.5,
+        0.5
+      ],
+      "spalten": 4,
+      "zeilen": [
+        "radius_110_we"
+      ],
+      "ablauf": "aus",
+      "trefferspalte_1basiert": null,
+      "ebenen": {
+        "boden": "runenmal_gross_aus_boden.png",
+        "naehe": "runenmal_gross_aus_naehe.png"
+      }
+    }
+  ]
+}

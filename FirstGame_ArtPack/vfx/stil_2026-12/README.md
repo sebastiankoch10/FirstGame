@@ -74,6 +74,24 @@ Diese Ausarbeitungen folgen für ihre genannten Verwendungen auf die ersten unve
 | [formen/sturmadler](formen/sturmadler/README.md) | Sturmadler |
 | [formen/sturmtotem](formen/sturmtotem/README.md) | Sturmtotem |
 
+## Raum, 12.2026
+
+Format und Ansatzpunkte stehen in der [Raum-Übersicht](raum/README.md) und den Liefermanifesten. Ein Kunstpixel je Welteinheit. Boden und aufrechte Anteile teilen den Ansatzpunkt.
+
+### Paket 1 · Bossflächen und -körper
+
+| Ordner | Lieferung |
+|---|---|
+| [flammenteppich](raum/flammenteppich/README.md) | Glimmen, drei offene Feuerstücke, Aufbau und Ausklang |
+| [feuersaeule](raum/feuersaeule/README.md) | Eruption und Schleife in zwei Höhen |
+| [dornen](raum/dornen/README.md) | Kleine und große Büschel sowie eine Ranke |
+| [meteor](raum/meteor/README.md) | Zwei Felsgrößen in je acht Taumelstellungen |
+| [runenmal](raum/runenmal/README.md) | Einzelglyphen für Radius 60 WE |
+| [runenmal_gross](raum/runenmal_gross/README.md) | Eigene Glyphenanordnung für Radius 110 WE |
+| [wirbel_gross](raum/wirbel_gross/README.md) | Zwei Wicklungen mit Aufbau, Schleife und Ausklang |
+
+[Kontaktbogen Paket 1](raum/kontakt_paket_1.png)
+
 ## Reproduzieren
 
 Im Projektordner (Python 3, Pillow und NumPy; optional lokaler Cache `.cache/technikbuch-python`):
