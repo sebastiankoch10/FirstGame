@@ -5,36 +5,35 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 06.12.2026** · Grundrisse für Wald und Tempel liegen; der Zugang zum Bossplatz wechselt je Lauf (Kanon und Aufträge an Codex ergänzt). Davor Codex: Wald- und Tempel-Stilproben mit Schauplatzlisten; die Richtung der Mondpilzruine ist vom Nutzer bestätigt.
+**Zuletzt dran: Claude, 06.12.2026** · Levelfolge im Spiel umgestellt (Wald 1, Tempel 2 als Rohbau, Versunkener Tempel 3); der Zugang zum Bossplatz wechselt in den 3D-Leveln je Lauf. Davor Codex: Wald-Bausatz und Ausgestaltung abgelegt (bei diesem Commit noch nicht von Codex committet).
 
 ## Stand
-- **Entscheidung des Nutzers (06.12., [[Leitbild]] „Kampagne und Laufkurve“, [[DECISIONS]]):** Akt 1 ist ein Weg aus drei 3D-Leveln: Wald → Tempel (neu) → Versunkener Tempel (bisher Level 2, „Versunkener Schrein“). Ab Minute 25 führt jedes Level zum Übergang ins nächste. Der Wald wird nicht 1:1 nachgebaut („kreative Freiheit“), er hat keinen Tempelhof mehr.
-- **Entscheidung des Nutzers (06.12., [[Kampf & Begegnungen]] 10):** Der Zugang zum Bossplatz wechselt je Lauf, in jedem Level ab Minute 25. Jeder Bossplatz hat fünf Zugänge; einer bleibt offen. Levelfolge im Spiel: Wald 1, Tempel 2, Versunkener Tempel 3.
-- **Grundrisse:** `FirstGame_ArtPack/world3d/level1/grundriss/` und `tempel/grundriss/` (Werkzeug `tests/tools/world3d/build_grundriss.py`, Prüfung PASS), gebaut nach den Schauplatzlisten von Codex.
-- **Im Spiel ist dazu nichts geändert:** Der Wald ist 2D, der Versunkene Tempel ist weiter Level 2.
-- **Aufträge an Codex (offen):**
-  - Wald-Stilprobe unter `FirstGame_ArtPack/world3d/level1/README.md`. Eevee/Export PASS (18 Teile), Import/Laufzeit NOT RUN. Nutzer zur Lookrichtung: „Ja, in diesem Look weiterbauen“.
-  - Tempel-Stilprobe unter `FirstGame_ArtPack/world3d/tempel/README.md`. Eevee/Export PASS (8 neue Teile), Import/Laufzeit NOT RUN. Der Look des Haupthofs wartet auf das Urteil des Nutzers.
-  - **Restposten geliefert:** Uralter Golem, sieben Nordblitze, Elementarpartikelsymbol, fünf Schrein-Fundorte und die korrigierte schräge Bodenplatte. Quellen und Commit-IDs im [[LOG]]. Einbau/Laufzeit NOT RUN.
-- Nach jeder Stilprobe hält Codex an; **der Nutzer entscheidet über den Look**.
-- **Teil B (Effekte):** umgesetzt; Suite `effects` mit Ausnahmeliste (84 „bleibt“, 0 „wartet auf Codex“, 89 „Einbau offen“), [[Effekt-Bestand]].
-- Balancing-Zahlen unverändert. Keine Review-Einträge, keine persönliche Freigabe.
+- **Entscheidungen des Nutzers (06.12., [[Leitbild]] „Kampagne und Laufkurve“, [[Kampf & Begegnungen]] 10, [[DECISIONS]]):** Akt 1 ist ein Weg aus drei 3D-Leveln: Wald → Tempel → Versunkener Tempel. Ab Minute 25 führt jedes Level zum Übergang ins nächste, und der Zugang zum Bossplatz ist je Lauf ein anderer. Der Wald wird nicht 1:1 nachgebaut („kreative Freiheit“).
+- **Im Spiel (06.12.):**
+  - Level 2 ist der **Tempel**: bis zur Lieferung seines Bausatzes ein Rohbau aus dem Grundriss (graue Körper, trocken). Level 3 ist der **Versunkene Tempel** (bisher Level 2 „Versunkener Schrein“). Beide laufen im Raum `RoomShrine`; die Welt wählt `w3_key` ([[Level & Welten]], [[Welt 3D]]).
+  - Ab Minute 25 bleibt ein Tor des Bossplatzes offen (erst die Seite, dann das Tor gewürfelt). Die anderen stehen zu, sobald sie außerhalb des Bildes liegen. Meldung, Pfeil, Entfernung und Karte führen um den Bossplatz zum offenen Tor.
+  - Der Wald ist weiter 2D und nimmt das nächstgelegene Tor.
+- **Grundrisse:** `FirstGame_ArtPack/world3d/level1/grundriss/` und `tempel/grundriss/` (`tests/tools/world3d/build_grundriss.py`, Prüfung PASS). Spieldaten je Welt: `tests/tools/world3d/write_world_data.py`.
+- **Lieferungen von Codex:**
+  - Wald: Stilprobe, Bausatz mit 86 Teilen, Ausgestaltung mit `platzierung.json` und drei Gelände-Karten unter `FirstGame_ArtPack/world3d/level1/` (Angaben von Codex: Export und Format PASS, Import/Laufzeit NOT RUN). Einbau nicht begonnen. `boss_schaustueck` erwartet das Außentor aus dem Tempel-Bausatz.
+  - Tempel-Stilprobe unter `FirstGame_ArtPack/world3d/tempel/README.md`; der Look des Haupthofs wartet auf das Urteil des Nutzers.
+  - Restposten geliefert (Uralter Golem, Nordblitze, Partikelsymbol, fünf Fundorte, schräge Bodenplatte), Einbau/Laufzeit NOT RUN ([[LOG]]).
+- **Teil B (Effekte):** umgesetzt; 89 Einträge „Einbau offen“ ([[Effekt-Bestand]]).
+- Balancing-Zahlen unverändert. Die Faktoren hängen am Levelindex: Der Versunkene Tempel läuft als Level 3 mit den Werten von Level 3. Keine Review-Einträge, keine persönliche Freigabe.
 
 ## Claudes Teil für die 3D-Level (Roadmap K48 und K49)
-1. Grundrisse Wald und Tempel: erledigt (06.12.).
-2. 3D-Werkzeuge und Laufzeit von „Level 2“ auf „je Welt“ umstellen (Ordner, `w3_level2`, `build_level2_kit.py`), Teile über Welten hinweg verwenden.
-3. Neue Technik: Kronen ausblenden, Laub mit hartem Alpha, Bodenmischung nach Karte, flaches Wasser nach Karte, neue Lichtarten.
-4. Levelfolge im Spiel umstellen, Übergänge nach dem Endboss, Weltverlauf, Wetter, Fundorte, Karte; Tests, Aufnahmen, Leistungsmessung.
-- **Noch offen beim Nutzer:** sperrende Stämme (heute sperren Bäume nicht); 2D-Wald nach der Abnahme entfernen; Reihenfolge gegenüber dem Einbau der Effekte.
+1. Grundrisse Wald und Tempel: erledigt.
+2. Levelfolge im Spiel, Spieldaten je Welt, Zufallszugang: erledigt (06.12.).
+3. Offen: Ressourcen und Werkzeuge nach Welt benennen und Bausatz-Bauer je Welt (dafür muss GameMaker geschlossen sein); Einbau des Wald-Bausatzes (Kronen ausblenden, Bodenmischung und flaches Wasser nach Karte, neue Lichtarten, Verschlussteile); Übergänge nach dem Endboss; Leistungsmessung ([[Bugs & Ideen]] „Drei 3D-Level“).
+- **Offen beim Nutzer:** sperrende Stämme; 2D-Wald nach der Abnahme entfernen; Reihenfolge gegenüber dem Einbau der Effekte; `randomize()` beim Spielstart ([[Bugs & Ideen]] „Zufall je Spielstart“).
 
 ## Tests (06.12.)
-- Teil B, Stufe 3: PASS `docs`, `effects`, `anchors`, `static`, `regression` 627, `feature` 1171, `boss` 235, `level` 48, `visual` 30, `world` 142. NOT RUN: `review`, `perf`, Simulationen.
-- Aufträge und Doku: `docs` PASS; kein Build nötig.
+- Stufe 3, PASS: `docs`, `effects`, `anchors`, `static`, `regression` 627, `feature` 1171, `boss` 235, `level` 48, `world` 170. Aufnahmen `w3gates` für Tempel und Versunkenen Tempel PASS. NOT RUN: `visual`, `review`, `perf`, Simulationen.
+- Prüfer `qa` und `visual-qa` gelaufen (technisch, keine Freigabe); ihre Befunde sind behoben oder stehen in [[Bugs & Ideen]].
 
 ## Offen (Information; nächste Arbeit entscheidet der Nutzer)
 - **Einbau der Effekt-Lieferungen von Codex** (eigener Auftrag): 89 Einträge „Einbau offen“ ([[Bugs & Ideen]]).
-- **Abweichung in Teil B ([[DECISIONS]] 06.12., Punkt 12):** Wirbelsäule des Sonnenurteils, Streifen des Sternenfalls und `spr_v2_fx_0..5` bleiben bis zum Einbau der Bögen.
 - Die 13 Wünsche aus dem Spieltest ([[Bugs & Ideen]], erster Abschnitt); Bossleben ×10 braucht einen ausdrücklichen Auftrag.
-- Persönliche Abnahme des Versunkenen Tempels; [[Welt 3D]] „Probleme“; `tests/reports/` mit alten Dateien.
+- Persönliche Abnahme: Zufallszugang, Tempel-Rohbau, Versunkener Tempel; [[Welt 3D]] „Probleme“.
 - GameMaker: beim Öffnen „Neu laden“ wählen. `ObjectSpawner/Step_0.gml` (Leerzeile der IDE) ist nicht committet. Die Commits seit Teil A sind lokal (nicht gepusht).
 - Fremde unversionierte Ordner (`.cache/`, `FirstGame_ArtPack/audio/`, Boss-Entwürfe, `preview-tools`) unverändert lassen.

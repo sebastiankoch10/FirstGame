@@ -135,6 +135,7 @@ function sc_controller_tick() {
     if(SC_SCENE=="techbook"){sc_tech_tick(f);return;}
     if(SC_SCENE=="techrx"){sc_rx_tick(f);return;}
     if(SC_SCENE=="w3tour"){sc_w3tour_tick(f);return;}
+    if(SC_SCENE=="w3gates"){sc_w3gates_tick(f);return;}
     var t=f-21-SC_START;
     global.sc_shot=(t>=0 && t<SC_FRAMES*SC_EVERY && t mod SC_EVERY==0) ? t div SC_EVERY : -1;
     if(t>=SC_FRAMES*SC_EVERY+2) {
@@ -143,7 +144,28 @@ function sc_controller_tick() {
     }
 }
 
-// ---------------------------------------------------------------- w3tour (3D level 2, 05.12.2026)
+// ---------------------------------------------------------------- w3gates (3D levels, 06.12.2026)
+// The ways into the boss place from minute 25 on (user: a different one from run to run). The course of the level
+// starts with the seed of the recording (--ability N, default 4242) while the hero waits at the start; then he stands
+// in front of every gate in turn and at last in the middle of the place, a picture at each. The gate of this run
+// stands open, the others are closed. The mist waits (time scale 0), no enemies.
+function sc_w3gates_tick(_f) {
+    var pl=ObjectPlayer,t=_f-21;if(t<0)return;
+    if(!variable_global_exists("sc_wg")) {
+        global.sc_wg={shots:[],end_:false};
+        for(var i=0;i<BOSS_SLOT_FINAL;i++)global.boss_spawned[i]=true;
+        global.dwp_seed_override=SC_ABILITY>0 ? SC_ABILITY : 4242;global.dwp_time_scale=0;dwp_debug_skip("transition");
+    }
+    var D=global.sc_wg,s=global.dwp,n=array_length(s.gates),i=t div 60-1,q=t mod 60;if(D.end_)return;
+    with(ObjectMonster)instance_destroy();
+    pl.hp=pl.max_hp;pl.weapon_cooldown=99999;pl.class_pending=0;global.active_spells=[];global.sc_shot=-1;global.sc_move=-1;
+    if(i<0)return; // a second at the start: the gates out of view close
+    if(i>n){D.end_=true;show_debug_message("SCENE_RESULT "+json_stringify({passed:array_length(D.shots)>0,checks:1,failures:[],metrics:{frames:array_length(D.shots),scene:SC_SCENE,shots:D.shots,fights:[]}}));game_end();return;}
+    if(q==0){if(i<n){var g=s.gates[i];pl.x=g.x+(g.ox-g.x)*1.3;pl.y=g.y+(g.oy-g.y)*1.3;}else{pl.x=s.cx;pl.y=s.cy;}}
+    if(q==50){global.sc_shot=array_length(D.shots);array_push(D.shots,{i:global.sc_shot,label:i<n ? dwp_gate_name(i) : "mitte",moment:i<n ? (i==s.gate_open ? "offen" : (s.gates[i].shut ? "zu" : "noch offen")) : "bossplatz",t:0,phase:0,state:"-"});}
+}
+
+// ---------------------------------------------------------------- w3tour (sunken temple, 05.12.2026)
 // One recording, sixteen pictures: eight places of the 3D level (start, south gate with its fire bowls, hall, a pillar
 // of the hall, colonnade, arch, rocks, north gate) with a fight at each: five enemies of the level's pool come at the
 // hero, who fights with what the recording gave him (--hits, --learn). Every place lasts 90 frames; a picture of the

@@ -43,11 +43,17 @@ function level_definitions() {
             d.index=i;d.act=act;d.stage=stage;d.hp_mult=c[i].hp;d.damage_mult=c[i].dmg;d.xp_mult=c[i].xp;d.elements=c[i].elements;
             d.label="Akt "+string(act)+" - Level "+string(stage);d.world_name=base.name; // world_name: the name of the world alone (level choice)
             if(i>0){d.id="forest_"+string(i+1);d.name=d.label+": "+base.name;d.tagline="Gegner x"+string_format(c[i].hp,0,2)+" Leben, x"+string_format(c[i].dmg,0,2)+" Schaden";}
-            // level 2 is the first world in real 3D (user 05.12.2026, scripts/world3d): its own room; the course of the level
-            // (scripts/world_progression) runs with the dry hall as the fixed boss place
-            if(i==1){d.room_name="RoomShrine";d.world="w3";d.world_name="Versunkener Schrein";d.name=d.label+": "+d.world_name;d.preview=""; // no picture of its own yet: none instead of the forest
-                d.desc="Versunkener Schrein: knoecheltiefes Wasser, alte Saeulen und ein trockener Saal in der Mitte. Gegner des Waldes.";
-                d.weather={fog:0,rain:0,wind:.1,ambient:make_color_rgb(178,186,206)};}
+            // Act 1 is one way (user 06.12.2026): forest, temple, sunken temple. Levels 2 and 3 are worlds in real 3D (user
+            // 05.12.2026, scripts/world3d): they share the room RoomShrine and name their world with w3_key (floor plan data in
+            // scripts/w3_level2). The course of the level (scripts/world_progression) runs with the boss place of the floor plan.
+            // The temple has no kit yet: it shows the grey model of its floor plan.
+            if(i==1 || i==2){d.room_name="RoomShrine";d.world="w3";d.preview=""; // no picture of its own yet: none instead of the forest
+                d.weather={fog:0,rain:0,wind:.1,ambient:make_color_rgb(178,186,206)};
+                if(i==1){d.w3_key="tempel";d.world_name="Tempel";
+                    d.desc="Tempel im Wald (Rohbau, die Grafik folgt): offene Hoefe, dachlose Hallen, im Norden die Halle des Abstiegs. Gegner des Waldes.";}
+                else{d.w3_key="schrein";d.world_name="Versunkener Tempel";
+                    d.desc="Versunkener Tempel: knoecheltiefes Wasser, alte Saeulen und ein trockener Saal in der Mitte. Gegner des Waldes.";}
+                d.name=d.label+": "+d.world_name;}
             array_push(defs,d);
         }
     }
@@ -83,10 +89,12 @@ function level_room(_index) {
     var r=asset_get_index(level_def(_index).room_name);
     return room_exists(r) ? r : Room1;
 }
+/// Enters a level. The 3D levels share one room: from one of them into the next the room starts again.
+function level_enter(_index) {var r=level_room(_index);if(room==r)room_restart();else room_goto(r);}
 /// Shared world rules (shadows, scenery collision, occlusion) apply in every authored world room.
 function level_world_room() {return room==Room1;}
 /// Rooms whose figures follow the forest rules: the skeleton cast, soft shadows under figures and bosses (forest and the
-/// 3D level 2, which keeps the forest enemies until its own exist).
+/// 3D levels, which keep the forest enemies until their own exist).
 function level_actor_room() {return room==Room1 || room==RoomShrine;}
 /// Music of the level. Level 1 (prototypes of Codex, 29.11.2026): the main theme, and from minute 25 on (the forest
 /// closes) the variation of the same theme; fg_music_set cross-fades between them.

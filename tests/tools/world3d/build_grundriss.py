@@ -14,7 +14,8 @@ Rule of the user (06.12.2026): from minute 25 the way into the boss place is not
 gates on all sides; the game opens one of them at random per run and closes the others (scripts/world_progression).
 
 Rules checked here (exit code 1 on a failure): the start, every spawn zone and the boss position are free; every gate
-approach is clear over 4 m width; every free cell is reachable from the start by a 2 m wide figure.
+approach is clear over 4 m width; every free cell is reachable from the start by a 2 m wide figure; with all gates but
+one closed, that one still leads from the start to the boss.
 
   python tests/tools/world3d/build_grundriss.py [--world wald|tempel|schrein] [--check]
 """
@@ -138,15 +139,29 @@ class Plan:
         step = .5; n = int(2 * INNER / step) + 1
         free = [[not self.blocked(-INNER + i * step, -INNER + j * step, 1.0) for j in range(n)] for i in range(n)]
         si, sj = round((self.start[0] + INNER) / step), round((self.start[1] + INNER) / step)
-        seen = {(si, sj)}; todo = [(si, sj)]
-        while todo:
-            i, j = todo.pop()
-            for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
-                if 0 <= a < n and 0 <= b < n and free[a][b] and (a, b) not in seen: seen.add((a, b)); todo.append((a, b))
+
+        def flood(grid):
+            seen = {(si, sj)}; todo = [(si, sj)]
+            while todo:
+                i, j = todo.pop()
+                for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+                    if 0 <= a < n and 0 <= b < n and grid[a][b] and (a, b) not in seen: seen.add((a, b)); todo.append((a, b))
+            return seen
+
+        seen = flood(free)
         total = sum(sum(r) for r in free)
         if len(seen) < total:
             lost = [(-INNER + i * step, -INNER + j * step) for i in range(n) for j in range(n) if free[i][j] and (i, j) not in seen]
             errs.append(f'{len(lost)} free cells of a 2 m figure not reachable from the start, e.g. ' + ' '.join(f'{x:.1f},{y:.1f}' for x, y in lost[:4]))
+        # every gate alone leads to the boss: from minute 25 the game closes all the others (random way in per run)
+        def shut(gt):
+            x, y = gt['mitte']; h = gt['breite'] / 2 + 1.0; t = self.wall / 2 + 1.0
+            return (x - h, y - t, x + h, y + t) if gt['richtung'] in 'NS' else (x - t, y - h, x + t, y + h)
+        bi, bj = round((self.arena['boss'][0] + INNER) / step), round((self.arena['boss'][1] + INNER) / step)
+        for gt in self.gates:
+            boxes = [shut(o) for o in self.gates if o is not gt]
+            grid = [[free[i][j] and not any(a < -INNER + i * step < c and b < -INNER + j * step < d for a, b, c, d in boxes) for j in range(n)] for i in range(n)]
+            if (bi, bj) not in flood(grid): errs.append(f'boss place not reachable through {gt["id"]} alone')
         return errs
 
     # ---- output

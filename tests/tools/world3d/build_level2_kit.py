@@ -10,7 +10,7 @@ buffers with the origin at the piece's own foot (convert_obj.py, game units, up 
 
 and registers the files as Included Files in FirstGame.yyp (GameMaker closed). The game loads them in w3_room_start
 (scripts/world3d) and draws every instance with its own matrix; collision stays with the floor plan
-(write_level2_data.py). kit.json:
+(write_world_data.py). kit.json:
 
   pieces  [{name, parts:[{file, texture, glow, decal, vertices}], size}]   decal 1: blended over the floor
   place   flat, 9 numbers per instance: piece index, x, y, z (game units, z = -height), rotation in degrees (as in

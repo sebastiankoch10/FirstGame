@@ -25,7 +25,7 @@ function w3_pix_start() {
 /// is drawn under the hero directly).
 function w3_pix_ring(_x,_y,_row,_alpha=1) {
     static D=[.5,.8,.7,.85],C=[6,8,8,8];
-    if(w3_floor_z(_x,_y)<0)return; // the hall is dry
+    if(global.w3.water<=0 || w3_floor_z(_x,_y)<0)return; // a dry world, and the dry hall of the sunken temple
     var R=global.w3.pix.rings;if(array_length(R)>=W3_RING_MAX)array_delete(R,0,1);
     array_push(R,{x:_x,y:_y,row:_row,age:0,dur:D[_row],cols:C[_row],a:_alpha});
 }
@@ -74,7 +74,7 @@ function w3_pix_step(_dt) {
 /// w3_draw_instances, after the ground shadows and before any figure: the rings on the water, then the banks of the mist.
 function w3_pix_under() {
     var W=global.w3,P=W.pix,R=P.rings,n=array_length(R),pl=instance_find(ObjectPlayer,0);
-    var stand=pl!=noone && P.still>.35 && pl.hp>0 && w3_floor_z(pl.x,pl.y)>=0;
+    var stand=pl!=noone && P.still>.35 && pl.hp>0 && W.water>0 && w3_floor_z(pl.x,pl.y)>=0;
     if(n>0 || stand) {
         var m=array_create(16,0);m[0]=1;m[5]=1;m[15]=1;m[14]=-W.water-.3;matrix_set(matrix_world,m); // flat, a hair above the surface
         var on=style_ramp_any("water");

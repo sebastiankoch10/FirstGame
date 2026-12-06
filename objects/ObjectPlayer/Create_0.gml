@@ -1,5 +1,6 @@
 // ObjectPlayer: Create
 global.player = id;
+if(w3_level_room()){var w3_start=w3_level().start;x=w3_start[0];y=w3_start[1];} // the 3D worlds share one room: the hero starts where the floor plan of the chosen world says
 
 enum player_state {
     idle,

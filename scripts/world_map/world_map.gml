@@ -29,13 +29,15 @@ function world_map_layout() {
     return {fx:fx,fy:fy,fw:fw,fh:fh,mx:mx,my:my,mw:mw,mh:mh,k:k,ox:mx+(mw-dw)/2,oy:my+(mh-dh)/2,dw:dw,dh:dh,close:{x:fx+fw-190,y:fy+14,w:170,h:30}};
 }
 function world_map_point(_L,_x,_y) {return {x:_L.ox+_x*_L.k,y:_L.oy+_y*_L.k};}
-/// The land of the level, drawn once into a surface (rebuilt when the room or the size changes).
+/// The land of the level, drawn once into a surface (rebuilt when the room, the 3D world, its closed gates or the size
+/// change).
 function world_map_surface(_L) {
-    if(!variable_global_exists("world_map_cache"))global.world_map_cache={surf:-1,room:-1,w:0,h:0};
+    if(!variable_global_exists("world_map_cache"))global.world_map_cache={surf:-1,room:-1,w:0,h:0,tag:""};
     var c=global.world_map_cache,w=max(1,round(_L.dw)),h=max(1,round(_L.dh));
-    if(surface_exists(c.surf) && c.room==room && c.w==w && c.h==h)return c.surf;
+    var tag=w3_level_room() ? w3_level().key+string(w3_on() ? array_length(global.w3.gates_shut) : 0) : ""; // the 3D worlds share one room
+    if(surface_exists(c.surf) && c.room==room && c.w==w && c.h==h && c.tag==tag)return c.surf;
     if(surface_exists(c.surf))surface_free(c.surf);
-    c.surf=surface_create(w,h);c.room=room;c.w=w;c.h=h;
+    c.surf=surface_create(w,h);c.room=room;c.w=w;c.h=h;c.tag=tag;
     var k=_L.k;
     surface_set_target(c.surf);draw_clear(make_color_rgb(116,150,84));
     if(room==Room1) {
@@ -50,16 +52,19 @@ function world_map_surface(_L) {
         }
     }
     if(w3_level_room()) {
-        // sunken shrine: water over pale slabs, the walls, pillars and rocks of the floor plan, the hall as dry floor
-        var L2=w3_level2(),a=L2.arena,wk=L2.walk;
-        draw_clear(make_color_rgb(36,58,74));
-        draw_set_color(make_color_rgb(70,116,132));draw_rectangle(wk[0]*k,wk[1]*k,wk[2]*k,wk[3]*k,false);
-        for(var i=0;i<46;i++){var px=((i*7919) mod 997)/997*w,py=((i*104729) mod 991)/991*h;draw_set_alpha(.22);draw_set_color(make_color_rgb(110,160,170));draw_circle(px,py,8+((i*31) mod 20),false);}
+        // 3D levels: the walls, pillars and rocks of the floor plan, the boss place as its own floor. Sunken temple:
+        // water over pale slabs; a dry world (temple): paving
+        var L2=w3_level(),a=L2.arena,wk=L2.walk,wet=L2.water>0;
+        draw_clear(wet ? make_color_rgb(36,58,74) : make_color_rgb(44,44,50));
+        draw_set_color(wet ? make_color_rgb(70,116,132) : make_color_rgb(104,98,88));draw_rectangle(wk[0]*k,wk[1]*k,wk[2]*k,wk[3]*k,false);
+        if(wet)for(var i=0;i<46;i++){var px=((i*7919) mod 997)/997*w,py=((i*104729) mod 991)/991*h;draw_set_alpha(.22);draw_set_color(make_color_rgb(110,160,170));draw_circle(px,py,8+((i*31) mod 20),false);}
         draw_set_alpha(1);
         draw_set_color(make_color_rgb(168,170,152));draw_rectangle(a[0]*k,a[1]*k,a[2]*k,a[3]*k,false);
         draw_set_color(make_color_rgb(40,48,60));
         for(var i=0;i<array_length(L2.boxes);i++){var e=L2.boxes[i];draw_rectangle(e[0]*k,e[1]*k,max(e[0]*k+1,e[2]*k),max(e[1]*k+1,e[3]*k),false);}
         for(var i=0;i<array_length(L2.circles);i++){var e=L2.circles[i];draw_circle(e[0]*k,e[1]*k,max(1.5,e[2]*k),false);}
+        // closed gates are wall: the map shows which way in is left
+        if(w3_on())for(var i=0;i<array_length(global.w3.gates_shut);i++){var e=w3_gate_rect(global.w3.gates_shut[i]);draw_rectangle(e[0]*k,e[1]*k,max(e[0]*k+1,e[2]*k),max(e[1]*k+1,e[3]*k),false);}
     }
     // a frame of water and cliffs around the land
     draw_set_color(make_color_rgb(64,92,120));draw_rectangle(0,0,w-1,h-1,true);

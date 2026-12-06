@@ -1,4 +1,5 @@
-/// Level 2 "Versunkener Schrein" in real 3D (user 05.12.2026, docs/Systeme/Welt 3D.md, DECISIONS 05.12.). Two layers:
+/// The levels in real 3D (user 05.12.2026: the sunken temple; since 06.12.2026 every 3D world runs in the one room
+/// RoomShrine and a level names its world with w3_key; docs/Systeme/Welt 3D.md, DECISIONS 05.12. and 06.12.). Two layers:
 /// the 3D world in full output resolution (w3_present from render_present) and the pixel layer (application surface
 /// 960x540) with the same camera, a transparent background and the depth of the world geometry, so pillars and walls hide
 /// figures through the depth test. Figures stand as camera-facing billboards at their foot point (one art pixel stays
@@ -21,6 +22,7 @@ global.w3_draw=false;  // true while the pixel layer of the 3D level is drawn (D
 #macro w3_blendmode_base gpu_set_blendmode
 global.w3_fx=false;    // true in its effect pass (Draw End): sheets, figures and texts set their own anchor
 global.w3_nav_on=false; // true while the way field of the horde exists (w3_nav_init)
+global.w3_data=undefined; // floor plan data of the world of the running level (w3_level)
 
 function w3_blendmode(_m) {
     if(global.w3_draw) {
@@ -29,9 +31,17 @@ function w3_blendmode(_m) {
     }
     w3_blendmode_base(_m);
 }
-/// Is the 3D world of level 2 running in this room?
+/// Key of the 3D world a level runs in (level_def().w3_key: "tempel", "schrein"); "" for a level without one.
+function w3_level_key(_index=-1) {var d=level_def(_index);return variable_struct_exists(d,"w3_key") ? d.w3_key : "";}
+/// Floor plan data of the world of the running level (scripts/w3_level2, generated): collision, gates, boss place,
+/// start. Set by w3_room_start; a caller that comes earlier gets the world of the chosen level.
+function w3_level() {
+    if(is_undefined(global.w3_data))global.w3_data=w3_world_data(w3_level_key());
+    return global.w3_data;
+}
+/// Is a 3D world running in this room?
 function w3_on() {return variable_global_exists("w3") && is_struct(global.w3) && global.w3.on && room==RoomShrine;}
-/// Rooms of the 3D level (shadows, collision and enemies follow the forest rules there).
+/// The room of the 3D levels (shadows, collision and enemies follow the forest rules there).
 function w3_level_room() {return room==RoomShrine;}
 
 /// Camera basis for a focus point on the ground: position C, right R, screen-up U, forward F.
@@ -64,9 +74,9 @@ function w3_mouse() {
     var ri=global.render_info,px=(window_mouse_get_x()-ri.x)/max(1,ri.w)*VIEW_W,py=(window_mouse_get_y()-ri.y)/max(1,ri.h)*VIEW_H;
     return w3_unproject(px,py);
 }
-/// Floor height under a point (the dry hall of the sanctuary lies 0.3 m higher; up = negative).
+/// Floor height under a point (the dry hall of the sunken temple lies 0.3 m higher; up = negative).
 function w3_floor_z(_x,_y) {
-    var a=w3_level2().arena;
+    var a=w3_level().arena;
     return (_x>=a[0] && _x<=a[2] && _y>=a[1] && _y<=a[3]) ? -a[4] : 0;
 }
 
@@ -129,13 +139,15 @@ function w3_camera_set() {matrix_set(matrix_view,global.w3.view);matrix_set(matr
 /// Called by ObjectController Create in every room: builds the world of the 3D level, or switches it off.
 /// What the level looks like is the kit of Codex at the places of Codex (w3_kit_load: slabs, tiles, walls, pillars,
 /// gates, plants, decals); built here are only the ground under the joints of the slabs, the body of the dry hall under
-/// its tiles and the water surface. Without the kit files the floor plan is built as a grey model.
+/// its tiles and the water surface. Without the kit files the floor plan is built as a grey model (the temple until
+/// its kit is delivered).
 function w3_room_start() {
     global.w3_draw=false;global.w3_fx=false;global.w3_nav_on=false;
     if(variable_global_exists("w3") && is_struct(global.w3))w3_free();
     global.w3=undefined;
+    global.w3_data=w3_world_data(w3_level_key()); // the world of the chosen level
     if(!w3_level_room())return;
-    var L=w3_level2();
+    var L=w3_level();
     vertex_format_begin();vertex_format_add_position_3d();vertex_format_add_normal();vertex_format_add_colour();vertex_format_add_texcoord();
     var fmt=vertex_format_end(),vb=vertex_create_buffer();
     var sf=surface_create(4,4);surface_set_target(sf);draw_clear(c_white);surface_reset_target();
@@ -147,7 +159,8 @@ function w3_room_start() {
         w3_box(vb,a[0],a[1],a[2],a[3],a[4]-1.2,w3_material(8),0);
     } else {
         w3_quad_floor(vb,-600,-600,room_width+600,room_height+600,0,w3_material(5));
-        w3_box(vb,a[0],a[1],a[2],a[3],a[4],w3_material(6),0);
+        if(a[4]>0)w3_box(vb,a[0],a[1],a[2],a[3],a[4],w3_material(6),0);
+        else w3_quad_floor(vb,a[0],a[1],a[2],a[3],-.5,w3_material(6)); // a boss place level with the ground: its floor a hair over it
         for(var i=0;i<array_length(L.boxes);i++){var e=L.boxes[i];w3_box(vb,e[0],e[1],e[2],e[3],e[4],w3_material(e[5]));}
         for(var i=0;i<array_length(L.circles);i++){var e=L.circles[i];w3_cylinder(vb,e[0],e[1],e[2],e[3],w3_material(e[4]),w3_floor_z(e[0],e[1]));}
     }
@@ -179,7 +192,10 @@ function w3_room_start() {
         zone:[0,0,100000,0],mist_col:[.2,.14,.3],mist:.62,
         // colours of the lights by kind (fire bowl, candles, lantern, blue coral, violet blossom) and the cool ambient of the figures
         fire:make_color_rgb(255,150,64),light_col:[make_color_rgb(255,150,64),make_color_rgb(255,190,120),make_color_rgb(255,170,90),make_color_rgb(90,150,255),make_color_rgb(190,110,255)],
-        tint:make_color_rgb(178,186,206),pix:undefined,nav:undefined,blocks:[],places:false};
+        tint:make_color_rgb(178,186,206),pix:undefined,nav:undefined,blocks:[],places:false,
+        // gates of the boss place the course of the level has closed (w3_gate_close): their numbers, the rectangles that
+        // block feet, the grey model of a world without a kit
+        gates_shut:[],block_boxes:[],gate_vb:-1};
     w3_nav_init();w3_pix_start();
 }
 function w3_free() {
@@ -197,13 +213,14 @@ function w3_free() {
     if(surface_exists(W.soft2))surface_free(W.soft2);
     if(surface_exists(W.shade))surface_free(W.shade);
     vertex_delete_buffer(W.water_vb);
+    if(W.gate_vb!=-1)vertex_delete_buffer(W.gate_vb);
 }
 /// Kit and placement of Codex from the included files (tests/tools/world3d/build_level2_kit.py); undefined when they
 /// are missing. Every piece is a set of frozen buffers (solid parts and decals); every instance of the level gets its
 /// matrix (place, rotation about the vertical, scale per axis) and a cell of the grid the view picks from (w3_visible).
 #macro W3_CELL 256
 function w3_kit_load(_fmt,_white) {
-    var dir=working_directory+"world3d/level2/",fn=dir+"kit.json";
+    var dir=working_directory+"world3d/"+w3_level().dir+"/",fn=dir+"kit.json";
     if(!file_exists(fn))return undefined;
     var b=buffer_load(fn),txt=buffer_read(b,buffer_text);buffer_delete(b);
     var k=json_parse(txt),out={pieces:[],sprites:[],tex:{},vbs:[],stone:_white,net:[],lights:[],flames:[],n:0,pm:[],pp:[],pf:[],px:[],py:[],cells:[],cols:0,rows:0,idx:{},flag:[]};
@@ -326,6 +343,7 @@ function w3_visible() {
 function w3_world_submit(_lit) {
     var W=global.w3,K=W.kit;
     matrix_set(matrix_world,W.pid);vertex_submit(W.vb,pr_trianglelist,_lit ? W.stone : -1);
+    if(W.gate_vb!=-1)vertex_submit(W.gate_vb,pr_trianglelist,_lit ? W.stone : -1);
     if(!is_struct(K))return;
     w3_visible();
     var vis=W.vis,n=W.vis_n,pm=K.pm,pp=K.pp,pf=K.pf,pcs=K.pieces;
@@ -364,9 +382,10 @@ function w3_world_submit(_lit) {
     matrix_set(matrix_world,W.pid);
 }
 
-/// Blocking test of the 3D level (the forest uses scenery_point_blocked): outside the walkable square, boxes, circles.
+/// Blocking test of the 3D level (the forest uses scenery_point_blocked): outside the walkable square, boxes, circles,
+/// then what the run added (pieces of its places, closed gates).
 function w3_blocked(_x,_y,_pad=0) {
-    var L=w3_level2(),w=L.walk;
+    var L=w3_level(),w=L.walk;
     if(_x<w[0]+_pad || _y<w[1]+_pad || _x>w[2]-_pad || _y>w[3]-_pad)return true;
     var B=L.boxes;
     for(var i=0;i<array_length(B);i++){var e=B[i];if(_x>e[0]-_pad && _x<e[2]+_pad && _y>e[1]-_pad && _y<e[3]+_pad)return true;}
@@ -375,8 +394,65 @@ function w3_blocked(_x,_y,_pad=0) {
     if(variable_global_exists("w3") && is_struct(global.w3)) { // pieces placed in this run (w3_kit_add)
         var S=global.w3.blocks;
         for(var i=0;i<array_length(S);i++){var e=S[i],r=e[2]+_pad;if(sqr(_x-e[0])+sqr(_y-e[1])<r*r)return true;}
+        var G=global.w3.block_boxes;
+        for(var i=0;i<array_length(G);i++){var e=G[i];if(_x>e[0]-_pad && _x<e[2]+_pad && _y>e[1]-_pad && _y<e[3]+_pad)return true;}
     }
     return false;
+}
+
+// ---------------- Gates of the boss place ----------------
+// The floor plan names the ways into the boss place (gates [x,y,width,side letter]). From minute 25 the course of the
+// level leaves one of them open and closes the others, each one while it is out of view (dwp_gates_step, user order
+// 06.12.2026). A closed gate blocks feet and the way field of the horde. What closes it comes from the kit: the two
+// wings that stand open at the gate swing shut (sunken temple), or a piece "verschluss_a", "verschluss_b" or
+// "verschluss_sued" stands in the opening (forest and temple, once their kits are delivered); a world without a kit
+// shows a grey block.
+/// Rectangle of the opening of gate _i, as thick as its wall.
+function w3_gate_rect(_i,_pad=0) {
+    var g=w3_level().gates[_i],hw=g[2]*.5+_pad,th=20+_pad;
+    return (g[3]=="N" || g[3]=="S") ? [g[0]-hw,g[1]-th,g[0]+hw,g[1]+th] : [g[0]-th,g[1]-hw,g[0]+th,g[1]+hw];
+}
+function w3_gate_close(_i) {
+    var W=global.w3,g=w3_level().gates[_i],K=W.kit,ns=(g[3]=="N" || g[3]=="S"),shown=false;
+    if(array_contains(W.gates_shut,_i))return false;
+    array_push(W.gates_shut,_i);
+    var r=w3_gate_rect(_i);array_push(W.block_boxes,r);
+    w3_nav_refresh(r[0],r[1],r[2],r[3]);
+    if(is_struct(K)) {
+        // wings: they turn about their hinge (the end of the opening they stand at) into the line of the wall and take
+        // the turn of the frame that stands in this gate
+        var wl=variable_struct_exists(K.idx,"tor_fluegel_links") ? K.idx[$ "tor_fluegel_links"] : -1,wr=variable_struct_exists(K.idx,"tor_fluegel_rechts") ? K.idx[$ "tor_fluegel_rechts"] : -1;
+        var fr=variable_struct_exists(K.idx,"tor_rahmen") ? K.idx[$ "tor_rahmen"] : -1,rot=undefined,n=K.n;
+        if(fr>=0)for(var q=0;q<n;q++)if(K.pp[q]==fr && point_distance(K.px[q],K.py[q],g[0],g[1])<40){var m=K.pm[q];rot=darctan2(-m[1],m[0]);break;}
+        if(!is_undefined(rot) && wl>=0 && wr>=0)for(var q=0;q<n;q++) {
+            if((K.pp[q]!=wl && K.pp[q]!=wr) || point_distance(K.px[q],K.py[q],g[0],g[1])>g[2]*.5+100)continue;
+            var hx=ns ? g[0]+sign(K.px[q]-g[0])*g[2]*.5 : g[0],hy=ns ? g[1] : g[1]+sign(K.py[q]-g[1])*g[2]*.5,half=point_distance(K.px[q],K.py[q],hx,hy),d=point_direction(hx,hy,g[0],g[1]);
+            w3_kit_move(q,hx+lengthdir_x(half,d),hy+lengthdir_y(half,d),rot);shown=true;
+        }
+        if(!shown) {
+            var name=(g[3]=="S" && variable_struct_exists(K.idx,"verschluss_sued")) ? "verschluss_sued" : (((_i mod 2)==1 && variable_struct_exists(K.idx,"verschluss_b")) ? "verschluss_b" : "verschluss_a");
+            shown=w3_kit_add(name,g[0],g[1],g[3]=="N" ? 180 : (g[3]=="S" ? 0 : (g[3]=="O" ? 90 : 270)));
+        }
+    }
+    if(!shown)w3_gate_model();
+    return true;
+}
+/// Moves an instance of the kit (a wing of a gate): new place and turn; its scale and height stay.
+function w3_kit_move(_q,_x,_y,_rot) {
+    var W=global.w3,K=W.kit,m=K.pm[_q],sx=sqrt(m[0]*m[0]+m[1]*m[1]),sy=sqrt(m[4]*m[4]+m[5]*m[5]),c=dcos(_rot),s=dsin(_rot),C=W3_CELL;
+    var a=clamp(floor(K.py[_q]/C),0,K.rows-1)*K.cols+clamp(floor(K.px[_q]/C),0,K.cols-1),b=clamp(floor(_y/C),0,K.rows-1)*K.cols+clamp(floor(_x/C),0,K.cols-1);
+    m[0]=sx*c;m[1]=-sx*s;m[4]=sy*s;m[5]=sy*c;m[12]=_x;m[13]=_y;K.pm[_q]=m;K.px[_q]=_x;K.py[_q]=_y;
+    if(a!=b){var la=K.cells[a],i=array_get_index(la,_q);if(i>=0)array_delete(la,i,1);K.cells[a]=la;array_push(K.cells[b],_q);}
+    W.vis_frame=-1;
+}
+/// Grey model of the closed gates of a world without a kit (rebuilt when a gate closes), darker than the walls so
+/// that closed reads at a glance. The one in the south stays low: it stands between the camera and the hero.
+function w3_gate_model() {
+    var W=global.w3,L=w3_level(),vb=vertex_create_buffer();
+    if(W.gate_vb!=-1)vertex_delete_buffer(W.gate_vb);
+    vertex_begin(vb,W.fmt);
+    for(var i=0;i<array_length(W.gates_shut);i++){var k=W.gates_shut[i],r=w3_gate_rect(k);w3_box(vb,r[0],r[1],r[2],r[3],L.gates[k][3]=="S" ? 56 : 120,w3_material(7),0);}
+    vertex_end(vb);vertex_freeze(vb);W.gate_vb=vb;
 }
 
 // ---------------- Way of the horde ----------------
@@ -395,6 +471,13 @@ function w3_nav_init() {
     for(var r=0;r<rows;r++)for(var c=0;c<cols;c++)block[r*cols+c]=w3_blocked((c+.5)*C,(r+.5)*C,24);
     global.w3.nav={cols:cols,rows:rows,block:block,dist:array_create(cols*rows,-1),work:[],q:[],qi:0,qn:0,busy:false,pc:-1,pr:-1,oc:-1,orow:-1,dc:-1,dr:-1,c0:0,c1:0,r0:0,r1:0,builds:0}; // dc/dr: the cell the finished field leads to
     global.w3_nav_on=true;
+}
+/// The way field learns what changed in a rectangle (a closed gate).
+function w3_nav_refresh(_x0,_y0,_x1,_y1) {
+    var W=global.w3;if(!is_struct(W.nav))return;
+    var N=W.nav,C=W3_NAV_CELL,c0=max(0,floor(_x0/C)-1),c1=min(N.cols-1,floor(_x1/C)+1),r0=max(0,floor(_y0/C)-1),r1=min(N.rows-1,floor(_y1/C)+1);
+    for(var r=r0;r<=r1;r++)for(var c=c0;c<=c1;c++)N.block[r*N.cols+c]=w3_blocked((c+.5)*C,(r+.5)*C,24);
+    N.pc=-1;
 }
 function w3_nav_step() {
     if(!instance_exists(ObjectPlayer))return;
@@ -463,7 +546,7 @@ function w3_nav_dir(_e,_dir) {
 #macro W3_SHADE_CELL 4
 #macro W3_SHADOW_Y 1.45    // flat ground shadows are this much deeper than in 2D: the camera flattens them itself (0.79)
 function w3_shade_build() {
-    var W=global.w3,L=w3_level2(),k=1/W3_SHADE_CELL,w=ceil(room_width*k),h=ceil(room_height*k),s=W.sun,ox=s[0]/max(.2,s[2]),oy=s[1]/max(.2,s[2]);
+    var W=global.w3,L=w3_level(),k=1/W3_SHADE_CELL,w=ceil(room_width*k),h=ceil(room_height*k),s=W.sun,ox=s[0]/max(.2,s[2]),oy=s[1]/max(.2,s[2]);
     var a=surface_create(w,h),b=surface_create(w,h),cn=c_white,cf=make_color_rgb(120,120,120);
     surface_set_target(a);draw_clear_alpha(c_black,1);
     gpu_set_blendmode(bm_max);
@@ -506,7 +589,7 @@ function w3_shadow_sprite() {
 /// leaves its own out in the 3D level): one batch per floor height instead of one per enemy, and no shadow lies on the
 /// body of a neighbour. The shadow leans away from the moon.
 function w3_shadow_pass(_list) {
-    var W=global.w3,sp=W.shadow_spr,cr=global.enemy_cull,col=W.shadow_col,a=w3_level2().arena,n=array_length(_list);
+    var W=global.w3,sp=W.shadow_spr,cr=global.enemy_cull,col=W.shadow_col,a=w3_level().arena,n=array_length(_list);
     for(var pass=0;pass<2;pass++) {
         var m=array_create(16,0);m[0]=1;m[5]=1;m[15]=1;m[14]=(pass==0 ? 0 : -a[4])-.6;
         matrix_set(matrix_world,m);
@@ -730,7 +813,7 @@ function w3_present(_dx,_dy,_dw,_dh) {
     shader_set_uniform_f(u.wwater,0,W.time,W.glint,W.cover);
     s=W.water_col;shader_set_uniform_f(u.wwater_col,s[0],s[1],s[2]);
     shader_set_uniform_f(u.wzone,z[0],z[1],z[2],z[3]*W.mist);shader_set_uniform_f(u.wzone_col,zc[0],zc[1],zc[2]);
-    vertex_submit(W.water_vb,pr_trianglelist,W.white);
+    if(W.water>0)vertex_submit(W.water_vb,pr_trianglelist,W.white); // a dry world has no surface
     shader_reset();
     gpu_set_colorwriteenable(true,true,true,true);gpu_set_texrepeat(false);
     gpu_set_ztestenable(false);gpu_set_zwriteenable(false);

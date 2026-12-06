@@ -35,7 +35,7 @@ function wp_check(_ok,_msg) {
 function wp_init() {
     if(variable_global_exists("wp_ready"))return;
     global.wp_ready=true;global.wp_checks=0;global.wp_failed=false;global.wp_failures=[];global.wp_metrics={};
-    global.wp_names=["open","forward","back","zigzag","still","seed","load","crowd","run","shrine","shrineway"];global.wp_case=0;global.wp_stage=0;global.wp_frame=0;
+    global.wp_names=["open","forward","back","zigzag","still","seed","load","crowd","run","temple","shrine","shrineway"];global.wp_case=0;global.wp_stage=0;global.wp_frame=0;
     global.wp_move=-1;global.wp_done=false;global.wp_court=[];
 }
 function wp_menu_tick() {
@@ -47,7 +47,7 @@ function wp_menu_tick() {
         wp_check(started,"the run from minute 24 starts");global.wp_stage=1;global.wp_frame=0;return;
     }
     menu_mode="main";menu_activate(0);menu_activate(0);
-    global.wp_stage=1;global.wp_frame=0;menu_activate(string_pos("shrine",global.wp_names[global.wp_case])==1 ? 1 : 0); // "shrine...": level 2, the 3D world
+    global.wp_stage=1;global.wp_frame=0;menu_activate(string_pos("shrine",global.wp_names[global.wp_case])==1 ? 2 : (global.wp_names[global.wp_case]=="temple" ? 1 : 0)); // "temple": level 2; "shrine...": level 3, the sunken temple (both 3D)
 }
 /// Per-case trackers (reset when a case starts).
 function wp_track_reset() {
@@ -83,10 +83,66 @@ function wp_track(_f) {
     if(pl.hp<pl.max_hp*.45)pl.hp=pl.max_hp; // the bot must survive to finish the case; damage is still counted
     t.hp_prev=pl.hp;
 }
+/// Flood over the free cells of the way field of a 3D level from one point to another. _shut: a gate that counts as
+/// closed as well (-1: none).
+function wp_w3_reach(_x0,_y0,_x1,_y1,_shut) {
+    var N=global.w3.nav,C=W3_NAV_CELL,cols=N.cols,rows=N.rows,a=floor(_y0/C)*cols+floor(_x0/C),b=floor(_y1/C)*cols+floor(_x1/C),seen=array_create(cols*rows,false),q=[a],qi=0,box=_shut>=0 ? w3_gate_rect(_shut,24) : undefined;
+    seen[a]=true;
+    while(qi<array_length(q)) {
+        var k=q[qi];qi++;if(k==b)return true;
+        var c=k mod cols,r=k div cols;
+        for(var d=0;d<4;d++) {
+            var cc=c+(d==0 ? 1 : (d==1 ? -1 : 0)),rr=r+(d==2 ? 1 : (d==3 ? -1 : 0));
+            if(cc<0 || rr<0 || cc>=cols || rr>=rows)continue;
+            var n=rr*cols+cc;if(seen[n] || N.block[n])continue;
+            if(!is_undefined(box)){var mx=(cc+.5)*C,my=(rr+.5)*C;if(mx>box[0] && mx<box[2] && my>box[1] && my<box[3])continue;}
+            seen[n]=true;array_push(q,n);
+        }
+    }
+    return false;
+}
+/// 3D levels: a seed whose gate lies on the given side (0 west, 1 east, 2 north, 3 south), so that a case can ask for
+/// a way in behind the boss place.
+function wp_w3_seed(_side) {
+    var s=global.dwp,keep=s.rng,found=-1;
+    for(var sd=1;sd<=400 && found<0;sd++){s.rng=sd;if(s.gates[dwp_gate_draw()].side==_side)found=sd;}
+    s.rng=keep;return found;
+}
+/// 3D levels: direction of a walker that follows the free cells of the way field through the gate of this run to the
+/// middle of the boss place (the field of steps is built again whenever a gate has closed).
+function wp_w3_dir() {
+    var N=global.w3.nav,C=W3_NAV_CELL,cols=N.cols,rows=N.rows,s=global.dwp,pl=ObjectPlayer,ns=array_length(global.w3.gates_shut),key=w3_level().key;
+    if(!variable_global_exists("wp_field") || global.wp_field.ns!=ns || global.wp_field.key!=key || global.wp_field.go!=s.gate_open) {
+        var dist=array_create(cols*rows,-1),b=floor(s.cy/C)*cols+floor(s.cx/C),q=[b],qi=0;dist[b]=0;
+        while(qi<array_length(q)) {
+            var k=q[qi];qi++;var c=k mod cols,r=k div cols;
+            for(var d=0;d<4;d++) {
+                var cc=c+(d==0 ? 1 : (d==1 ? -1 : 0)),rr=r+(d==2 ? 1 : (d==3 ? -1 : 0));
+                if(cc<0 || rr<0 || cc>=cols || rr>=rows)continue;
+                var n=rr*cols+cc;if(dist[n]>=0 || N.block[n])continue;
+                var mx=(cc+.5)*C,my=(rr+.5)*C,other_gate=false;
+                for(var gi=0;gi<array_length(s.gates) && !other_gate;gi++)if(gi!=s.gate_open){var gr=w3_gate_rect(gi,24);if(mx>gr[0] && mx<gr[2] && my>gr[1] && my<gr[3])other_gate=true;}
+                if(other_gate)continue; // only through the gate of this run, also while another one in view is still open
+                dist[n]=dist[k]+1;array_push(q,n);
+            }
+        }
+        global.wp_field={dist:dist,ns:ns,key:key,go:s.gate_open};
+    }
+    var D=global.wp_field.dist,pc=clamp(floor(pl.x/C),0,cols-1),pr=clamp(floor((pl.y-6)/C),0,rows-1),best=-1,bd=D[pr*cols+pc];
+    if(bd<0)bd=1000000;
+    for(var d=0;d<4;d++) {
+        var cc=pc+(d==0 ? 1 : (d==1 ? -1 : 0)),rr=pr+(d==2 ? 1 : (d==3 ? -1 : 0));
+        if(cc<0 || rr<0 || cc>=cols || rr>=rows)continue;
+        var n=rr*cols+cc;if(D[n]>=0 && D[n]<bd){bd=D[n];best=n;}
+    }
+    if(best<0)return point_direction(pl.x,pl.y,s.cx,s.cy);
+    return point_direction(pl.x,pl.y-6,(best mod cols+.5)*C,(best div cols+.5)*C);
+}
 /// Walk the way: to the gate front, then through the gate to the seal.
 function wp_go_gate() {
     var s=global.dwp,pl=ObjectPlayer;
     if(dwp_in_court(pl.x,pl.y)){if(global.wp_t.arrive<0)global.wp_t.arrive=global.wp_frame;return point_distance(pl.x,pl.y,s.cx,s.cy)>240 ? point_direction(pl.x,pl.y,s.cx,s.cy) : -1;}
+    if(s.fixed && s.gate_open>=0)return wp_w3_dir(); // 3D levels: the open gate may lie behind the boss place
     return (point_distance(pl.x,pl.y,s.out_x,s.out_y)>70 && dwp_way_progress(pl.x,pl.y)<s.path_len-40) ? point_direction(pl.x,pl.y,s.out_x,s.out_y) : point_direction(pl.x,pl.y,s.cx,s.cy);
 }
 function wp_common_checks(_arrive_limit) {
@@ -228,13 +284,85 @@ function wp_controller_tick() {
             }
             if(f>2400){wp_check(false,"forward case timed out in phase "+s.phase);wp_next_case();}
         } break;
-        case "shrine": {
-            // Level 2 in 3D (05.12.2026): the same course with a fixed boss place, the dry hall of the floor plan. Mist
-            // from the rim, the miniboss of minute 25 and the final boss in the hall, then the end of the level.
+        case "temple": {
+            // Level 2 (user 06.12.2026): the temple, a dry 3D world that shows the grey model of its floor plan until its kit
+            // is delivered. From minute 25 one gate of the hall of the descent stays open, drawn from the seed of the run;
+            // the others close out of view. Then on into level 3, which runs in the same room.
             if(f==4) {
-                wp_check(room==RoomShrine && w3_on(),"level 2 runs in its own room with the 3D world");
+                var L=w3_level();
+                wp_check(room==RoomShrine && w3_on() && L.key=="tempel" && level_def().world_name=="Tempel","level 2 is the temple, a 3D world in the room of the 3D levels ("+L.key+")");
+                wp_check(!is_struct(global.w3.kit) && global.w3.water==0,"no kit yet: the grey model of the floor plan, a dry world");
+                wp_check(point_distance(pl.x,pl.y,L.start[0],L.start[1])<60 && !w3_blocked(pl.x,pl.y,20),"the hero starts at the start of this floor plan, on free ground ("+string(round(pl.x))+","+string(round(pl.y))+")");
+                wp_check(dwp_level_enabled() && s.built && s.fixed && s.phase=="open" && array_length(s.gates)==5 && s.gate_open<0,"the hall of the descent is the boss place with five gates, none chosen before minute 25");
+                var open_ok=true;for(var i=0;i<array_length(s.gates);i++)if(w3_blocked(s.gates[i].x,s.gates[i].y,10) || w3_blocked(s.gates[i].ox,s.gates[i].oy,20))open_ok=false;
+                wp_check(open_ok && array_length(global.w3.gates_shut)==0,"every gate and the ground in front of it is free");
+                var r0=array_length(global.w3.pix.rings);w3_pix_ring(L.start[0],L.start[1],2);
+                wp_check(array_length(global.w3.pix.rings)==r0,"a step leaves no ring on dry ground");
+                // the draw: the same seed gives the same gate, and over many seeds every side comes up about equally often
+                var keep=s.rng,cnt=[0,0,0,0],same=true;
+                for(var sd=1;sd<=400;sd++){s.rng=max(1,sd mod 2147483646);var g1=dwp_gate_draw();s.rng=max(1,sd mod 2147483646);var g2=dwp_gate_draw();if(g1!=g2)same=false;cnt[s.gates[g1].side]++;}
+                s.rng=keep;
+                wp_check(same && min(cnt[0],cnt[1],cnt[2],cnt[3])>=60 && max(cnt[0],cnt[1],cnt[2],cnt[3])<=140,"the gate of a run comes from its seed; over 400 seeds every side comes up about equally often ("+string(cnt)+")");
+            }
+            if(f==5){global.wp_e2=population_spawn_enemy_base(s.gates[0].x,s.gates[0].y);if(instance_exists(global.wp_e2)){global.wp_e2.damage=0;global.wp_e2.hp=999999;global.wp_e2.max_hp=999999;}} // an enemy in the opening of the south gate, which is about to close
+            if(f==5){for(var i=0;i<BOSS_SLOT_FINAL-1;i++)global.boss_spawned[i]=true;global.dwp_seed_override=wp_w3_seed(2);global.dwp_time_scale=1;dwp_debug_skip("transition");global.wp_begin_frame=f;global.wp_tm={stage:0,t:f,vis:0,shut:[false,false,false,false,false]};} // a gate in the north: the way leads round the hall
+            if(f>5 && variable_global_exists("wp_tm")) {
+                var w=global.wp_tm;
+                if(w.stage<2)for(var i=0;i<array_length(s.gates);i++){if(s.gates[i].shut && !w.shut[i] && dwp_gate_visible(i))w.vis++;w.shut[i]=s.gates[i].shut;} // no gate closes in view
+                if(f==20) {
+                    var o=s.gate_open,nshut=0,sealed=true;
+                    for(var i=0;i<array_length(s.gates);i++){var g=s.gates[i];if(i==o){if(g.shut || w3_blocked(g.x,g.y,10))sealed=false;}else{if(g.shut)nshut++;if(!g.shut || !w3_blocked(g.x,g.y,0))sealed=false;}}
+                    wp_check(s.phase=="closing" && o>=0 && s.gate_side==s.gates[o].side && s.gate_x==s.gates[o].x,"at minute 25 the mist starts and one gate is this run's way in (gate "+string(o)+", "+dwp_gate_name(o)+")");
+                    wp_check(o>=0 && s.gates[o].side==2 && s.seed==global.dwp_seed_override,"the seed of the run decides: this one opens a gate in the north, behind the hall (seed "+string(s.seed)+")");
+                    wp_check(sealed && nshut==4 && array_length(global.w3.gates_shut)==4,"the four other gates, all out of view, are closed and block feet ("+string(nshut)+")");
+                    wp_check(global.w3.gate_vb!=-1,"a world without a kit shows them as grey blocks");
+                    var e2=global.wp_e2,gr=w3_gate_rect(0,30),out_ok=instance_exists(e2) && !(e2.x>gr[0] && e2.x<gr[2] && e2.y>gr[1] && e2.y<gr[3]) && e2.y>s.gates[0].y && point_distance(e2.x,e2.y,s.gates[0].ox,s.gates[0].oy)<140 && !w3_blocked(e2.x,e2.y-6,0);
+                    wp_check(out_ok,"the enemy that stood in the opening of the south gate was set on the ground in front of it"+(instance_exists(e2) ? " ("+string(round(e2.x))+","+string(round(e2.y))+")" : ""));
+                    if(instance_exists(e2))with(e2)instance_destroy();
+                    wp_check(wp_w3_reach(pl.x,pl.y,s.cx,s.cy,-1) && !wp_w3_reach(pl.x,pl.y,s.cx,s.cy,o),"the free ground leads into the hall, and only through the open gate");
+                    var rt=dwp_route(pl.x,pl.y);
+                    wp_check(!w3_blocked(rt.x,rt.y,20) && rt.len>point_distance(pl.x,pl.y,s.gate_x,s.gate_y)+200 && rt.len/(3*60)<DWP_CLOSE_SECONDS*.6,"the hint leads round the hall to the open gate, a longer way than the straight line; the walk fits into the closing time ("+string(round(rt.len))+" px)");
+                    wp_check((rt.x<s.ax0 || rt.x>s.ax1) && rt.y>s.ay1,"its first point is a corner of the hall, not the gate behind it ("+string(round(rt.x))+","+string(round(rt.y))+")");
+                    wp_check(string_pos(dwp_gate_name(o),s.msg)>0,"the message names the open gate ("+s.msg+")");
+                    var rm=DWP_ROUTE_MARGIN,ring=s.zone_min-64,inside=point_distance(s.cx,s.cy,s.ax0-rm,s.ay0-rm)<ring && point_distance(s.cx,s.cy,s.ax1+rm,s.ay1+rm)<ring;
+                    for(var i=0;i<array_length(s.gates);i++)if(point_distance(s.cx,s.cy,s.gates[i].ox,s.gates[i].oy)>=ring)inside=false;
+                    wp_check(inside && s.zone_min<s.zone_max,"the last ring of the mist leaves the way round the corners of the hall and the ground in front of every gate clear ("+string(round(s.zone_min))+")");
+                    var go=s.gates[o],near=dwp_route((go.x+go.ox)*.5,(go.y+go.oy)*.5);
+                    wp_check(near.x==go.x && near.y==go.y && abs(near.len-100)<2,"between the ground in front of the gate and the gate the hint leads in, and the distance is what is left ("+string(round(near.len))+")");
+                }
+                if(f>20 && w.stage==0)global.wp_move=wp_go_gate();
+                if(w.stage==0 && s.phase=="arena") {
+                    wp_check(pl.hp>=pl.max_hp-.01,"the hero walks to the open gate and into the hall unhurt (frame "+string(f)+")");
+                    wp_check(w.vis==0,"no gate closed while it was in view");
+                    w.stage=1;w.t=f;global.wp_move=-1;
+                }
+                if(w.stage==1 && f==w.t+30) {
+                    var mg=world_map_goal();
+                    wp_check(dwp_complete_title()=="TEMPEL BEZWUNGEN" && is_struct(mg) && mg.label=="Halle des Abstiegs","end screen and map name the temple and its hall");
+                    // on into level 3 as the end screen does it: both worlds share the room, it starts again with the other world
+                    with(ObjectBossMonster)instance_destroy();
+                    global.selected_level=2;reset_round();level_enter(2);w.stage=2;w.t=f;
+                }
+                if(w.stage==2 && f==w.t+12) {
+                    wp_check(room==RoomShrine && w3_on() && w3_level().key=="schrein" && is_struct(global.w3.kit) && global.w3.water>0,"the next level starts in the same room with the world of the sunken temple ("+w3_level().key+")");
+                    wp_check(array_length(global.w3.gates_shut)==0 && s.phase=="open" && s.gate_open<0,"its gates are all open again ("+s.phase+")");
+                    var st=w3_level().start;
+                    wp_check(point_distance(pl.x,pl.y,st[0],st[1])<60,"the hero stands at the start of the sunken temple ("+string(round(pl.x))+","+string(round(pl.y))+")");
+                    global.wp_metrics.temple={arrive:w.t,gate:global.wp_tm_gate};
+                    wp_next_case();
+                }
+                if(w.stage==0)global.wp_tm_gate=s.gate_open;
+            }
+            if(f>3000){wp_check(false,"temple case timed out in phase "+s.phase);wp_next_case();}
+        } break;
+        case "shrine": {
+            // The sunken temple in 3D (05.12.2026; level 3 since 06.12.): the same course with a fixed boss place, the dry
+            // hall of the floor plan. Mist from the rim, one gate of the hall as this run's way in, the miniboss of
+            // minute 25 and the final boss in the hall, then the end of the level.
+            if(f==4) {
+                wp_check(room==RoomShrine && w3_on() && w3_level().key=="schrein" && level_def().world_name=="Versunkener Tempel","level 3 is the sunken temple, in the room of the 3D levels");
                 wp_check(dwp_level_enabled() && s.built && s.fixed && s.phase=="open","the course is ready from the start, nothing is built ("+s.phase+")");
-                var L=w3_level2();
+                var L=w3_level();
                 wp_check(s.ix0==L.arena[0] && s.iy1==L.arena[3] && array_length(s.gates)==4,"the hall of the floor plan is the boss place, with its four gates");
                 // the world of Codex and its pixel effects (scripts/world3d w3_kit_load, scripts/w3_pixfx)
                 var K=global.w3.kit,X=global.w3.pix,nb=0;for(var i=0;i<array_length(X.flames);i++)if(X.flames[i].kind==0)nb++;
@@ -256,14 +384,23 @@ function wp_controller_tick() {
                 global.run_progress_force=false;
             }
             if(f==48)wp_check(array_length(global.w3.pix.rings)>0 && global.w3.zone[3]>0,"the steps of the hero leave rings on the water, the mist shows at the edge of the zone ("+string(array_length(global.w3.pix.rings))+", "+string(global.w3.zone[3])+")");
-            if(f==5){for(var i=0;i<BOSS_SLOT_FINAL-1;i++)global.boss_spawned[i]=true;global.dwp_time_scale=1;dwp_debug_skip("transition");global.wp_begin_frame=f;}
-            if(f==8) {
-                wp_check(s.phase=="closing","the mist starts to close the shrine at minute 25 ("+s.phase+")");
+            if(f==5){for(var i=0;i<BOSS_SLOT_FINAL-1;i++)global.boss_spawned[i]=true;global.dwp_seed_override=wp_w3_seed(0);global.dwp_time_scale=1;dwp_debug_skip("transition");global.wp_begin_frame=f;global.wp_gv=0;global.wp_gs=[false,false,false,false];} // the gate in the west: round a corner of the hall
+            if(f>5 && s.phase!="open" && variable_global_exists("wp_gs"))for(var i=0;i<array_length(s.gates);i++){if(s.gates[i].shut && !global.wp_gs[i] && dwp_gate_visible(i))global.wp_gv++;global.wp_gs[i]=s.gates[i].shut;} // no gate closes in view
+            if(f==20) {
+                wp_check(s.phase=="closing","the mist starts to close the sunken temple at minute 25 ("+s.phase+")");
                 wp_check(!instance_exists(ObjectBossMonster) && !global.boss_spawned[BOSS_SLOT_FINAL-1],"no miniboss outside: it waits in the hall");
-                wp_check(s.gate_side==3 && !w3_blocked(s.out_x,s.out_y,20) && !w3_blocked(s.gate_x,s.gate_y,20),"the way leads to the nearest gate (south), and it is open");
-                wp_check(s.path_len/(3*60)<DWP_CLOSE_SECONDS*.5,"the walk to the gate takes less than half of the closing time ("+string(round(s.path_len))+" px)");
+                wp_check(s.gate_open>=0 && s.gates[s.gate_open].side==0,"the seed of this run opens the west gate; the south gate in view stays open until it is out of view");
+                var o=s.gate_open,ok=o>=0,K=global.w3.kit,wings=0,wl=K.idx[$ "tor_fluegel_links"],wr=K.idx[$ "tor_fluegel_rechts"];
+                for(var i=0;i<array_length(s.gates) && ok;i++){var g=s.gates[i];if(i==o){if(g.shut || w3_blocked(g.x,g.y,20) || w3_blocked(g.ox,g.oy,20))ok=false;}else if(g.shut!=w3_blocked(g.x,g.y,0) || (!g.shut && !dwp_gate_visible(i)))ok=false;}
+                wp_check(ok,"one gate of the hall is this run's way in and open; every other gate that is out of view is closed and blocks feet (open: "+string(o)+(o>=0 ? ", "+dwp_gate_name(o) : "")+")");
+                // the wings of the kit at a closed gate lie in the line of its wall, a hand apart in the middle
+                for(var i=0;i<array_length(s.gates);i++){var g=s.gates[i];if(!g.shut)continue;var ns=g.side>=2;
+                    for(var q=0;q<K.n;q++)if((K.pp[q]==wl || K.pp[q]==wr) && point_distance(K.px[q],K.py[q],g.x,g.y)<200){var off=ns ? abs(K.py[q]-g.y) : abs(K.px[q]-g.x),along=ns ? abs(K.px[q]-g.x) : abs(K.py[q]-g.y);if(off<1 && along>55 && along<68)wings++;}}
+                wp_check(wings==2*array_length(global.w3.gates_shut) && wings>=4 && global.w3.gate_vb==-1,"at every closed gate the two wings of the kit stand shut ("+string(wings)+" wings, "+string(array_length(global.w3.gates_shut))+" gates)");
+                var rt=dwp_route(pl.x,pl.y);
+                wp_check(!w3_blocked(rt.x,rt.y,20) && rt.len/(3*60)<DWP_CLOSE_SECONDS*.6,"the hint leads round the hall to the open gate; the walk fits into the closing time ("+string(round(rt.len))+" px)");
             }
-            if(f>8 && s.phase=="closing")global.wp_move=wp_go_gate();
+            if(f>20 && s.phase=="closing")global.wp_move=wp_go_gate();
             if(s.phase=="arena" && !variable_global_exists("wp_sh")){global.wp_sh={arena_at:f,stage:0,t:f};wp_go_gate();}
             if(variable_global_exists("wp_sh")) {
                 var w=global.wp_sh;global.wp_move=wp_go_gate();
@@ -273,6 +410,7 @@ function wp_controller_tick() {
                     wp_check(dwp_in_court(b.x,b.y) && !w3_blocked(b.x,b.y,40),"the miniboss stands free inside the hall");
                     wp_check(is_struct(b.boss_data) && !b.boss_data.main && global.boss_spawned[BOSS_SLOT_FINAL-1],"it is the miniboss of minute 25");
                     wp_check(pl.hp>=pl.max_hp-.01,"no damage on the way into the hall");
+                    wp_check(global.wp_gv==0 && array_length(global.w3.gates_shut)>=2,"no gate closed while it was in view ("+string(array_length(global.w3.gates_shut))+" closed so far)");
                     boss_complete(b);with(ObjectChest)instance_destroy();w.stage=1;w.t=f;
                 }
                 if(w.stage==1 && f>=w.t+20 && !instance_exists(ObjectBossMonster)) {
@@ -293,7 +431,10 @@ function wp_controller_tick() {
                 if(w.stage==3 && f==w.t+3) {
                     var b=global.active_boss;
                     wp_check(instance_exists(b) && b.x>=s.ix0,"the boss stays in the hall (position clamp)");
-                    wp_check(s.zone_r==s.zone_min && dwp_overgrown(200,200) && !dwp_overgrown(s.out_x,s.out_y) && !dwp_overgrown(s.cx,s.cy),"the mist lies over the shrine up to the hall, the hall and its gates stay clear");
+                    wp_check(s.zone_r==s.zone_min && dwp_overgrown(200,200) && !dwp_overgrown(s.out_x,s.out_y) && !dwp_overgrown(s.cx,s.cy),"the mist lies over the sunken temple up to the hall, the hall and its gates stay clear");
+                    var rm=DWP_ROUTE_MARGIN,clear_way=!dwp_overgrown(s.ax0-rm,s.ay0-rm) && !dwp_overgrown(s.ax1+rm,s.ay0-rm) && !dwp_overgrown(s.ax1+rm,s.ay1+rm) && !dwp_overgrown(s.ax0-rm,s.ay1+rm);
+                    for(var i=0;i<array_length(s.gates);i++)if(dwp_overgrown(s.gates[i].ox,s.gates[i].oy))clear_way=false;
+                    wp_check(clear_way,"with the mist at its last ring the way round the corners of the hall and the ground in front of every gate are still clear");
                     boss_complete(b);w.stage=4;w.t=f;
                 }
                 if(w.stage==4 && f==w.t+2) {
@@ -302,15 +443,15 @@ function wp_controller_tick() {
                 }
                 if(w.stage==4 && f==w.t+40) {
                     wp_check(global.level_complete && global.game_over && s.phase=="done","level end screen is up");
-                    wp_check(dwp_complete_title()=="SCHREIN BEZWUNGEN","the end screen names the shrine");
-                    var labels=round_menu_labels();wp_check(labels[0]=="Naechstes Level" && savegame_state().cleared>=2,"the end screen offers the next level; level 2 counts as cleared ("+string(savegame_state().cleared)+")");
-                    wp_common_checks(900);
+                    wp_check(dwp_complete_title()=="VERSUNKENER TEMPEL BEZWUNGEN","the end screen names the sunken temple");
+                    var labels=round_menu_labels();wp_check(labels[0]=="Naechstes Level" && savegame_state().cleared>=3,"the end screen offers the next level; level 3 counts as cleared ("+string(savegame_state().cleared)+")");
+                    wp_common_checks(1800); // the gate of the run may lie behind the hall
                     global.wp_metrics.shrine={arrive:global.wp_t.arrive,zone:[s.zone_min,s.zone_max,s.zone_layers]};
                     global.game_over=false;global.game_paused=false;global.level_complete=false;
                     wp_next_case();
                 }
             }
-            if(f>2400){wp_check(false,"shrine case timed out in phase "+s.phase);wp_next_case();}
+            if(f>3600){wp_check(false,"shrine case timed out in phase "+s.phase);wp_next_case();}
         } break;
         case "shrineway": {
             // The horde finds the gates of the hall (way field of the 3D level): an enemy behind the closed south wall

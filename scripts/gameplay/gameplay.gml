@@ -406,7 +406,7 @@ function round_menu_activate(_choice) {
     } else if (action=="Einstellungen") pause_tab_set(PAUSE_TAB_OPTIONS); // settings are the options tab since 29.11.
     else if (string_pos("Talente",action)==1) pause_tab_set(PAUSE_TAB_TALENTS); // review list: jump to the talent tab
     else if (action=="Neustart" || action=="Neues Spiel") {fg_sfx("game_start"); instance_activate_all(); savegame_run_end("abort"); if(test_restart())return; reset_round(); room_restart();}
-    else if (action=="Naechstes Level") {fg_sfx("game_start"); instance_activate_all(); global.selected_level=min(global.selected_level+1,level_count()-1); reset_round(); room_goto(level_room(global.selected_level));}
+    else if (action=="Naechstes Level") {fg_sfx("game_start"); instance_activate_all(); global.selected_level=min(global.selected_level+1,level_count()-1); reset_round(); level_enter(global.selected_level);}
     else if(action=="Beenden") game_end();
     else round_end_to_title();
 }

@@ -11,7 +11,8 @@ saved frame is exactly one game frame (saving PNGs slows the game, the film does
          <work>/dragon, overview dragon_sheet_*.png) and four timed 60 s fights (damage per second, time to kill)
   python tests/tools/record_scene.py dragonfilm   films of the dragon attacks with depth effects (film_*.webp, film_sheet.png)
   python tests/tools/record_scene.py dragonult    the dragon's written fight in five minutes (ultimate_zeitraffer.webp, ultimate_sheet.png)
-  python tests/tools/record_scene.py w3tour [--minute N] [--hits 6] [--learn FIREBALL] [--full]   3D level 2: eight places
+  python tests/tools/record_scene.py w3tour [--minute N] [--hits 6] [--learn FIREBALL] [--full]   sunken temple (level 3): eight places
+  python tests/tools/record_scene.py w3gates [--level 1|2] [--ability SEED] [--full]   3D levels: the gates of the boss place after minute 25
          with a fight at each, the hero behind a wall and the places of the run, two labelled pictures per place (pictures in <work>/dragon, overview dragon_sheet_*.png)
   Options: --start N (game frames after setup), --frames N, --every N (2 = 30 fps), --crop WxH (centred, 0 = full),
            --scale F (nearest)
@@ -62,7 +63,9 @@ SCENES = {
     'techfoe': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=1200),
     # K46: the three minibosses on their own rotation, a picture every 40 frames
     'techmini': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=900),
-    # 3D level 2 (05.12.2026): eight places with a fight at each, two labelled pictures per place; the scene ends itself.
+    # 3D levels (06.12.2026): the gates of the boss place after minute 25, one picture in front of each and one inside
+    'w3gates': dict(start=0, frames=8, every=1, crop='0', scale=1.0, timeout=900),
+    # sunken temple (05.12.2026): eight places with a fight at each, two labelled pictures per place; the scene ends itself.
     # --minute 0 (set by the recorder unless given): no horde; --minute N: horde and boss of that minute
     'w3tour': dict(start=0, frames=28, every=1, crop='0', scale=1.0, timeout=1200),
 }
@@ -219,7 +222,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('scene', choices=sorted(SCENES))
     ap.add_argument('--class', dest='cls', default='Sword')
-    ap.add_argument('--level', type=int, default=0, help='0 Wald, 1 Versunkener Schrein (3D), 2 Wald Level 3')
+    ap.add_argument('--level', type=int, default=0, help='0 Wald, 1 Tempel (3D, Rohbau), 2 Versunkener Tempel (3D)')
     ap.add_argument('--spell', default='LIGHTNING')
     ap.add_argument('--spell-level', type=int, default=9)
     ap.add_argument('--boss', default='storm_warden')
@@ -249,7 +252,9 @@ def main():
     if a.minute is None:
         a.minute = 0 if a.scene == 'w3tour' else 10
     if a.scene == 'w3tour':
-        a.level = 1  # the tour is the one of the 3D level
+        a.level = 2  # the tour is the one of the sunken temple
+    if a.scene == 'w3gates' and a.level == 0:
+        a.level = 2  # a 3D level; --level 1: the temple
     macros = {'SC_SCENE': f'"{a.scene}"', 'SC_CLASS': f'"{cls}"', 'SC_LEVEL_INDEX': a.level, 'SC_SPELL': spell_id(a.spell),
               'SC_SPELL_LEVEL': max(1, min(9, a.spell_level)), 'SC_BOSS': f'"{a.boss}"', 'SC_MINUTE': a.minute, 'SC_ABILITY': a.ability, 'SC_BOSS_HP': a.boss_hp, 'SC_ORBIT': a.orbit, 'SC_ELEMENT': a.element, 'SC_ELEMENT2': a.element2, 'SC_LEARN': spell_id(a.learn) if a.learn else 0, 'SC_PASSIVES': max(0, min(9, a.passives)), 'SC_HITS': a.hits,
               'SC_FULL': 1 if a.full else 0, 'SC_AT_X': at[0], 'SC_AT_Y': at[1], 'SC_START': cfg['start'], 'SC_FRAMES': cfg['frames'], 'SC_EVERY': max(1, cfg['every'])}
@@ -293,7 +298,7 @@ def main():
         info.update(scene=a.scene, seconds=round(time.time() - started), status='PASS', exceptions=result.get('exceptions'))
         print(json.dumps(info, indent=2, ensure_ascii=False))
         return
-    if a.scene in ('dragonsheet', 'techplate', 'techbook', 'techrx', 'techboss', 'techfoe', 'techmini', 'w3tour'):
+    if a.scene in ('dragonsheet', 'techplate', 'techbook', 'techrx', 'techboss', 'techfoe', 'techmini', 'w3tour', 'w3gates'):
         metrics = result.get('metrics') or {}
         info = dragon_sheet(frames, work, metrics.get('shots', []))
         info['fights'] = metrics.get('fights', [])

@@ -33,6 +33,7 @@
 #macro DWP_THICKET_SECONDS 20    // the thickets close the valley around the way in this time (user 01.12.2026: much faster)
 #macro DWP_FRONT_DELAY 4
 #macro DWP_VIEW_MARGIN 128
+#macro DWP_ROUTE_MARGIN 150     // 3D levels: the way round the boss place runs this far outside its walls (dwp_route)
 // Mist outside the safe valley: grace before it hurts, tick length, share of the maximum health per tick (new, untested)
 #macro DWP_MIST_GRACE 1.2
 #macro DWP_MIST_TICK 0.5
@@ -47,21 +48,27 @@ function dwp_reset() {
         p0x:0,p0y:0,path_len:1,front:0,w:DWP_W_START,w_sched:DWP_W_START,progress:0,
         hx:0,hy:0,hx_prev:0,hy_prev:0,h_timer:0,exposure:0,mist_timer:0,mist_hits:0,
         boss:noone,boss_timer:-1,mini:noone,mini_timer:-1,clear_timer:-1,msg:"",msg_time:0,textures:false,
-        placed:0,removed:0,violations:0,carved:0,step_us:0,built:false,gates:[],zone_r:100000,zone_max:100000,zone_min:0,zone_layers:1,thinned:false,fixed:false};
+        placed:0,removed:0,violations:0,carved:0,step_us:0,built:false,gates:[],zone_r:100000,zone_max:100000,zone_min:0,zone_layers:1,thinned:false,fixed:false,gate_open:-1};
 }
 function dwp_state() {if(!variable_global_exists("dwp") || !is_struct(global.dwp))dwp_reset();return global.dwp;}
-/// Rooms with a course: the forest (its temple court is built during the run) and the 3D level 2 (its dry hall is the
-/// boss place from the start, dwp_prepare_fixed; nothing is built, no thicket grows, the mist alone closes the level).
+/// Rooms with a course: the forest (its temple court is built during the run) and the 3D levels (the boss place of
+/// the floor plan stands from the start, dwp_prepare_fixed; nothing is built, no thicket grows, the mist alone closes
+/// the level, and from minute 25 only one gate of the boss place stays open, a different one from run to run).
 function dwp_room() {return room==Room1 || w3_on();}
-/// Words of the course per level: the forest closes toward its temple, the mist of the shrine drives into the hall.
+/// Words of the course per level: the forest closes toward its temple, the mist of the 3D levels drives into the boss
+/// place (temple: the hall of the descent; sunken temple: the dry hall). The words of the 3D levels end where the gate
+/// of this run is named (begin, closed; dwp_gate_name).
 function dwp_text(_key) {
     static forest={begin:"Der Wald schliesst sich! Lauf zum Tempel.",mist:"Im Nebel! Zurueck auf den Weg zum Tempel.",closing:"Der Wald schliesst sich in ",goal:"zum Tempel",
         closed:"Der Wald ist verschlossen  -  in den Tempel",wake:"Der Tempel erwacht in ",stir:"Etwas regt sich im Tempelhof ...",guard:"Ein Waechter stellt sich dir in den Weg.",
         seal:"Das Siegel bricht ...",boss:"Der Waechter des Tempels erwacht.",done:"Der Wald ist bezwungen.",title:"WALD BEZWUNGEN",place:"Tempelhof"};
-    static shrine={begin:"Nebel zieht ueber das Wasser! Lauf in den Saal.",mist:"Im Nebel! Zurueck auf den Weg in den Saal.",closing:"Der Nebel schliesst den Schrein in ",goal:"in den Saal",
-        closed:"Der Schrein liegt im Nebel  -  in den Saal",wake:"Der Schrein erwacht in ",stir:"Etwas regt sich im Saal ...",guard:"Ein Waechter stellt sich dir in den Weg.",
-        seal:"Der Saal bebt ...",boss:"Der Waechter des Schreins erwacht.",done:"Der Schrein ist bezwungen.",title:"SCHREIN BEZWUNGEN",place:"Saal"};
-    var t=w3_on() ? shrine : forest;
+    static shrine={begin:"Nebel zieht ueber das Wasser! In den Saal durch das ",mist:"Im Nebel! Zurueck auf den Weg in den Saal.",closing:"Der Nebel schliesst den Tempel in ",goal:"in den Saal",
+        closed:"Der Tempel liegt im Nebel",wake:"Der Saal erwacht in ",stir:"Etwas regt sich im Saal ...",guard:"Ein Waechter stellt sich dir in den Weg.",
+        seal:"Der Saal bebt ...",boss:"Der Waechter des versunkenen Tempels erwacht.",done:"Der versunkene Tempel ist bezwungen.",title:"VERSUNKENER TEMPEL BEZWUNGEN",place:"Saal"};
+    static temple={begin:"Nebel zieht durch die Hoefe! Zur Halle des Abstiegs durch das ",mist:"Im Nebel! Zurueck auf den Weg zur Halle.",closing:"Der Nebel schliesst den Tempel in ",goal:"zur Halle",
+        closed:"Der Tempel liegt im Nebel",wake:"Die Halle erwacht in ",stir:"Etwas regt sich in der Halle ...",guard:"Ein Waechter stellt sich dir in den Weg.",
+        seal:"Die Halle bebt ...",boss:"Der Waechter des Abstiegs erwacht.",done:"Der Tempel ist bezwungen.",title:"TEMPEL BEZWUNGEN",place:"Halle des Abstiegs"};
+    var t=w3_on() ? (w3_level().key=="tempel" ? temple : shrine) : forest;
     return t[$ _key];
 }
 /// The forest of a normal run and the free test scene use the progression; isolated boss fights, reviews and test
@@ -241,6 +248,84 @@ function dwp_gate_use(_px,_py) {
     for(var q=0;q<array_length(s.gates);q++){var d=point_distance(_px,_py,s.gates[q].ox,s.gates[q].oy);if(d<bd){bd=d;best=q;}}
     var g=s.gates[best];s.gate_side=g.side;s.gate_x=g.x;s.gate_y=g.y;s.out_x=g.ox;s.out_y=g.oy;
 }
+// ---------------- 3D levels: one way in per run ----------------
+// User order 06.12.2026: the way into the boss place is not the same every time (from above, from below, from the
+// left, from the right), in every level. From minute 25 one gate of the boss place stays open: first the side is
+// drawn from the seed of the run, then a gate of that side (two gates in the north must not make the north twice as
+// likely). The other gates close, each one only while it is out of view (nothing visible is ever rewritten); who
+// stands at another gate at minute 25 can still walk in there. Hint, arrow and map lead to the open gate.
+function dwp_gate_set(_q) {var s=global.dwp,g=s.gates[_q];s.gate_side=g.side;s.gate_x=g.x;s.gate_y=g.y;s.out_x=g.ox;s.out_y=g.oy;}
+function dwp_gate_draw() {
+    var s=global.dwp,sides=[],pick=[],n=array_length(s.gates);
+    for(var i=0;i<n;i++)if(!array_contains(sides,s.gates[i].side))array_push(sides,s.gates[i].side);
+    dwp_rand(2);dwp_rand(2); // the first numbers of a small seed are small: two steps mix them
+    var side=sides[dwp_rand(array_length(sides))];
+    for(var i=0;i<n;i++)if(s.gates[i].side==side)array_push(pick,i);
+    return pick[dwp_rand(array_length(pick))];
+}
+/// Name of a gate for the hint: its side, and where a side has two gates, which of them.
+function dwp_gate_name(_q) {
+    static names=["West","Ost","Nord","Sued"];
+    var s=global.dwp,g=s.gates[_q],twin=false,word=names[g.side];
+    for(var i=0;i<array_length(s.gates);i++)if(i!=_q && s.gates[i].side==g.side)twin=true;
+    if(twin)word=g.side>=2 ? word+(g.x<s.cx ? "west" : "ost") : (g.y<s.cy ? "Nord" : "Sued")+string_lower(word);
+    return word+"tor";
+}
+/// A gate counts as visible while its opening, with what closes it (up to 2.5 m tall), touches the view.
+function dwp_gate_visible(_q) {
+    var v=combat_view_rect(),r=w3_gate_rect(_q),m=DWP_VIEW_MARGIN;
+    return r[2]>v.left-m && r[0]<v.right+m && r[3]>v.top-m && r[1]<v.bottom+m+120;
+}
+/// Every 0.1 s from minute 25 on: gates that are not this run's way in close as soon as they are out of view. An
+/// enemy that stands in the opening is set in front of it first.
+function dwp_gates_step() {
+    var s=global.dwp;
+    for(var i=0;i<array_length(s.gates);i++) {
+        var g=s.gates[i];if(i==s.gate_open || g.shut || dwp_gate_visible(i))continue;
+        var r=w3_gate_rect(i,30),ox=g.ox,oy=g.oy,k=0;
+        with(ObjectMonster)if(x>r[0] && x<r[2] && y>r[1] && y<r[3]){x=ox+((k mod 5)-2)*18;y=oy+(((k div 5) mod 3)-1)*18;k++;}
+        g.shut=true;w3_gate_close(i);s.placed++;
+        show_debug_message("DWP_GATE_SHUT "+json_stringify({gate:i,side:g.side,t:round(global.round_seconds)}));
+    }
+}
+/// Does the segment touch the rectangle? (Liang-Barsky)
+function dwp_seg_rect(_x0,_y0,_x1,_y1,_l,_t,_r,_b) {
+    var dx=_x1-_x0,dy=_y1-_y0,t0=0,t1=1,p=[-dx,dx,-dy,dy],q=[_x0-_l,_r-_x0,_y0-_t,_b-_y0];
+    for(var i=0;i<4;i++) {
+        if(p[i]==0){if(q[i]<0)return false;}
+        else {var k=q[i]/p[i];if(p[i]<0){if(k>t1)return false;t0=max(t0,k);}else{if(k<t0)return false;t1=min(t1,k);}}
+    }
+    return true;
+}
+/// The way to the open gate leads round the boss place when the gate lies behind it. Way points are the four corners
+/// of the place (with room to walk) and the point in front of the gate; walls are the place itself and the piece on
+/// its north side that reaches the rim (outer gate, descent; front of the floor plan). Returns the next point to walk
+/// to and the length of the whole way to the gate.
+function dwp_route(_px,_py) {
+    var s=global.dwp,m=DWP_ROUTE_MARGIN,F=w3_level().front,hf=array_length(F)==4,tail=point_distance(s.out_x,s.out_y,s.gate_x,s.gate_y);
+    // in the place, or in one of its openings (walls are solid): to the middle
+    if(_px>s.ax0-40 && _px<s.ax1+40 && _py>s.ay0-40 && _py<s.ay1+40)return {x:s.cx,y:s.cy,len:point_distance(_px,_py,s.cx,s.cy)};
+    if(point_distance(_px,_py,s.gate_x,s.gate_y)<tail)return {x:s.gate_x,y:s.gate_y,len:point_distance(_px,_py,s.gate_x,s.gate_y)}; // on the ground in front of the gate: in
+    var P=[[_px,_py],[s.ax0-m,s.ay0-m],[s.ax1+m,s.ay0-m],[s.ax1+m,s.ay1+m],[s.ax0-m,s.ay1+m],[s.out_x,s.out_y]],n=6,far=1000000000;
+    var dist=array_create(n,far),prev=array_create(n,-1),used=array_create(n,false);
+    dist[0]=0;
+    repeat(n) {
+        var k=-1;for(var i=0;i<n;i++)if(!used[i] && dist[i]<far && (k<0 || dist[i]<dist[k]))k=i;
+        if(k<0 || k==n-1)break;
+        used[k]=true;
+        for(var j=1;j<n;j++) {
+            if(used[j])continue;
+            var ax=P[k][0],ay=P[k][1],bx=P[j][0],by=P[j][1];
+            if(dwp_seg_rect(ax,ay,bx,by,s.ax0-40,s.ay0-40,s.ax1+40,s.ay1+40) || (hf && dwp_seg_rect(ax,ay,bx,by,F[0]-30,F[1]-30,F[2]+30,F[3]+30)))continue;
+            var d=dist[k]+point_distance(ax,ay,bx,by);if(d<dist[j]){dist[j]=d;prev[j]=k;}
+        }
+    }
+    if(prev[n-1]<0)return {x:s.out_x,y:s.out_y,len:point_distance(_px,_py,s.out_x,s.out_y)+tail}; // no chain (the hero stands inside the piece on the north side): straight
+    var w=n-1;while(prev[w]>0)w=prev[w];
+    if(w==n-1 && point_distance(_px,_py,s.out_x,s.out_y)<90)return {x:s.gate_x,y:s.gate_y,len:point_distance(_px,_py,s.gate_x,s.gate_y)}; // in front of the gate: in
+    return {x:P[w][0],y:P[w][1],len:dist[n-1]+tail};
+}
+
 /// Signs of the ruin along the way (off-screen spots only): braziers as lights to follow, fallen pillars and paving
 /// toward the gate.
 function dwp_dress_way() {
@@ -262,17 +347,17 @@ function dwp_dress_way() {
 /// Minute 5 (user order 29.11.2026): the temple court is built off screen and stays in the forest for the rest of the
 /// run. It can be found and explored long before the forest closes; the world map marks it. Seed, grid and court come
 /// from here, dwp_begin only starts the closing toward it.
-/// 3D level 2: the boss place is the dry hall of the floor plan (scripts/w3_level2) with its four gates. The grid only
-/// remembers where the mist already lies.
+/// 3D levels: the boss place is the one of the floor plan (w3_level) with its gates. The grid only remembers where
+/// the mist already lies. Until minute 25 every gate is open.
 function dwp_prepare_fixed() {
-    var s=global.dwp,L=w3_level2(),a=L.arena,pl=ObjectPlayer;
+    var s=global.dwp,L=w3_level(),a=L.arena,pl=ObjectPlayer;
     s.fixed=true;
     s.ix0=a[0];s.iy0=a[1];s.ix1=a[2];s.iy1=a[3];s.ax0=a[0]-32;s.ay0=a[1]-32;s.ax1=a[2]+32;s.ay1=a[3]+32; // inside the walls, and with them
     s.cx=(a[0]+a[2])*.5;s.cy=(a[1]+a[3])*.5;s.gates=[];
     for(var i=0;i<array_length(L.gates);i++) {
         // gates as in the forest: 0 west, 1 east, 2 north, 3 south; ox/oy the point outside where the way arrives
         var g=L.gates[i],side=g[3]=="W" ? 0 : (g[3]=="O" ? 1 : (g[3]=="N" ? 2 : 3)),dx=side==0 ? -1 : (side==1 ? 1 : 0),dy=side==2 ? -1 : (side==3 ? 1 : 0);
-        array_push(s.gates,{side:side,x:g[0],y:g[1],ox:g[0]+dx*200,oy:g[1]+dy*200});
+        array_push(s.gates,{side:side,x:g[0],y:g[1],ox:g[0]+dx*200,oy:g[1]+dy*200,shut:false});
     }
     dwp_gate_use(pl.x,pl.y);
     s.built=true;
@@ -301,18 +386,29 @@ function dwp_prepare() {
 function dwp_begin() {
     var s=dwp_state(),pl=ObjectPlayer;
     if(!s.built && !dwp_prepare()){s.phase="done";return false;}
-    dwp_gate_use(pl.x,pl.y); // the way leads to the gate that is nearest now
+    if(s.fixed) {
+        // 3D levels: the gate of this run, drawn from its seed alone (tests name the seed after the boss place was
+        // prepared). The game itself adds the clock: the project never calls randomize(), so every session starts with
+        // the same random numbers and the first run after a start could open the same gate each time. Test copies,
+        // the test mode and the simulations keep the pure seed.
+        if(variable_global_exists("dwp_seed_override"))s.seed=global.dwp_seed_override;
+        else if(game_project_name=="FirstGame" && !(variable_global_exists("boss_test") && is_struct(global.boss_test) && global.boss_test.active))s.seed=(s.seed+get_timer()+floor(date_current_datetime()*86400)) mod 2147483646;
+        s.rng=max(1,s.seed mod 2147483646);
+        s.gate_open=dwp_gate_draw();dwp_gate_set(s.gate_open);
+    } else dwp_gate_use(pl.x,pl.y); // the way leads to the gate that is nearest now
     s.p0x=pl.x;s.p0y=pl.y;
     s.path_len=max(1,point_distance(s.p0x,s.p0y,s.out_x,s.out_y));
     // the zone of the mist: from beyond the farthest corner of the forest down to the court with a margin of one cell
     s.zone_min=point_distance(s.ix0,s.iy0,s.ix1,s.iy1)*.5+DWP_CELL;
+    // 3D levels: the gate of this run may lie behind the boss place, so the way round its corners stays clear of the mist too
+    if(s.fixed)s.zone_min=max(s.zone_min,point_distance(s.cx,s.cy,s.ax0-DWP_ROUTE_MARGIN,s.ay0-DWP_ROUTE_MARGIN)+96);
     s.zone_max=max(s.zone_min+DWP_CELL,max(point_distance(s.cx,s.cy,0,0),point_distance(s.cx,s.cy,room_width,0),point_distance(s.cx,s.cy,0,room_height),point_distance(s.cx,s.cy,room_width,room_height))+DWP_CELL);
     s.zone_r=s.zone_max;s.zone_layers=max(1,ceil((s.zone_max-s.zone_min)/DWP_CELL));
     if(!s.fixed)dwp_dress_way();
     s.phase="closing";s.t=0;s.front=0;s.w=DWP_W_START;s.w_sched=DWP_W_START;s.progress=0;s.scan=0;
     if(instance_exists(ObjectMasterWorld))ObjectMasterWorld.master_cull_x=-100000;
-    fg_sfx("boss_phase");dwp_message(dwp_text("begin"),6);
-    show_debug_message("DWP_BEGIN "+json_stringify({seed:s.seed,px:round(pl.x),py:round(pl.y),court:[s.ax0,s.ay0,s.ax1,s.ay1],gate_side:s.gate_side,path:round(s.path_len),t:round(global.round_seconds)}));
+    fg_sfx("boss_phase");dwp_message(s.fixed ? dwp_text("begin")+dwp_gate_name(s.gate_open)+"." : dwp_text("begin"),s.fixed ? 7 : 6);
+    show_debug_message("DWP_BEGIN "+json_stringify({seed:s.seed,px:round(pl.x),py:round(pl.y),court:[s.ax0,s.ay0,s.ax1,s.ay1],gate_side:s.gate_side,gate:s.gate_open,path:round(s.path_len),t:round(global.round_seconds)}));
     return true;
 }
 /// Enemy pressure near the temple (user order 29.11.2026; before, the horde refilled to its full size inside the closed
@@ -374,7 +470,7 @@ function dwp_spawn_mini() {
     if(!instance_exists(b))return false;
     var a=point_direction(pl.x,pl.y,s.cx,s.cy);
     b.x=clamp(s.cx+lengthdir_x(220,a),s.ix0+160,s.ix1-160);b.y=clamp(s.cy+lengthdir_y(150,a)+40,s.iy0+200,s.iy1-60);
-    if(w3_on() && w3_blocked(b.x,b.y,70)){var q=w3_level2().miniboss;b.x=q[0];b.y=q[1];} // never inside a pillar of the hall
+    if(w3_on() && w3_blocked(b.x,b.y,70)){var q=w3_level().miniboss;b.x=q[0];b.y=q[1];} // never inside a pillar of the hall
     b.teleport_x=b.x;b.teleport_y=b.y;s.mini=b;
     dwp_message(dwp_text("guard"),4);
     show_debug_message("DWP_MINI "+json_stringify({id:b.boss_id,t:round(global.round_seconds),x:round(b.x),y:round(b.y)}));
@@ -387,7 +483,7 @@ function dwp_spawn_boss() {
     // opposite the player across the seal, inside the court
     var a=point_direction(pl.x,pl.y,s.cx,s.cy),ox=b.x,oy=b.y;
     b.x=clamp(s.cx+lengthdir_x(260,a),s.ix0+220,s.ix1-220);b.y=clamp(s.cy+lengthdir_y(170,a)+60,s.iy0+300,s.iy1-60);
-    if(w3_on() && w3_blocked(b.x,b.y,90)){var q=w3_level2().boss;b.x=q[0];b.y=q[1];} // never inside a pillar of the hall
+    if(w3_on() && w3_blocked(b.x,b.y,90)){var q=w3_level().boss;b.x=q[0];b.y=q[1];} // never inside a pillar of the hall
     b.teleport_x=b.x;b.teleport_y=b.y;
     if(variable_instance_exists(b,"v2_child") && instance_exists(b.v2_child)){b.v2_child.x+=b.x-ox;b.v2_child.y+=b.y-oy;}
     b.dwp_final=true;s.boss=b;s.phase="boss";global.boss_spawned[BOSS_SLOT_FINAL]=true;global.boss_index=BOSS_SLOT_FINAL+1;
@@ -454,6 +550,7 @@ function dwp_step(_dt) {
     s.tick-=_dt;
     if(s.tick<=0) {
         s.tick=.1;
+        if(s.fixed && s.gate_open>=0 && s.phase!="cleared")dwp_gates_step();
         if(s.phase=="closing" || s.phase=="arena") {
             dwp_cells_step(72);dwp_dress_near();
             if(!dwp_in_court(pl.x,pl.y))dwp_mist_step(.1);else{s.exposure=0;s.mist_timer=0;}
@@ -528,8 +625,17 @@ function dwp_lights(_rect) {
 function dwp_world_hint_draw() {
     if(!variable_global_exists("dwp") || !is_struct(global.dwp) || !instance_exists(ObjectPlayer))return;
     var s=global.dwp,p=ObjectPlayer;if(s.phase!="closing" && !(s.phase=="arena" && !dwp_in_court(p.x,p.y)))return;
-    var v=combat_view_rect(30);if(point_in_rectangle(s.gate_x,s.gate_y,v.left,v.top,v.right,v.bottom))return;
-    var a=point_direction(p.x,p.y,s.gate_x,s.gate_y),xx=round(p.x+lengthdir_x(86,a)),yy=round(p.y-12+lengthdir_y(86,a)),bx=round(xx-lengthdir_x(22,a)),by=round(yy-lengthdir_y(22,a));
+    var v=combat_view_rect(30),tx=s.gate_x,ty=s.gate_y,reach=86;
+    if(s.fixed && s.gate_open>=0) {
+        // 3D levels: the opening counts, not its middle, and a gate south of the hero shows before its foot does (its
+        // arch stands 4.7 m tall); the way leads round the boss place when the gate lies behind it
+        var gr=w3_gate_rect(s.gate_open),tall=(is_struct(global.w3.kit) && variable_struct_exists(global.w3.kit.idx,"tor_rahmen")) ? 170 : 60;
+        if(gr[2]>v.left && gr[0]<v.right && gr[3]>v.top && gr[1]<v.bottom+tall)return;
+        var rt=dwp_route(p.x,p.y);tx=rt.x;ty=rt.y;
+    } else if(point_in_rectangle(s.gate_x,s.gate_y,v.left,v.top,v.right,v.bottom))return;
+    var a=point_direction(p.x,p.y,tx,ty);
+    if(w3_on())reach+=76*max(0,dsin(a)); // the figure stands upright on tilted ground: an arrow to the north lies beyond its head
+    var xx=round(p.x+lengthdir_x(reach,a)),yy=round(p.y-12+lengthdir_y(reach,a)),bx=round(xx-lengthdir_x(22,a)),by=round(yy-lengthdir_y(22,a));
     for(var o=0;o<2;o++) { // dark outline first, then the light arrow: readable on moss, paving and red leaves
         draw_set_alpha(o==0 ? .9 : .8+.2*sin(current_time/220));draw_set_color(o==0 ? make_color_rgb(14,26,18) : make_color_rgb(176,240,186));
         var g=o==0 ? 3 : 0;
@@ -569,8 +675,9 @@ function dwp_hud_draw() {
         for(var e=0;e<4;e++){draw_set_alpha(k*(1-e/4));draw_rectangle(e*10,e*10,gw-e*10,e*10+9,false);draw_rectangle(e*10,gh-e*10-10,gw-e*10,gh-e*10-1,false);draw_rectangle(e*10,e*10,e*10+9,gh-e*10,false);draw_rectangle(gw-e*10-10,e*10,gw-e*10-1,gh-e*10,false);}
         draw_set_alpha(1);text=dwp_text("mist");col=make_color_rgb(255,150,170);
     } else if(text=="" && outside) {
-        var left=max(0,ceil(DWP_CLOSE_SECONDS-s.t)),dist=round(point_distance(pl.x,pl.y,s.gate_x,s.gate_y)/(w3_on() ? 48 : 32));
-        text=left>0 ? dwp_text("closing")+"0:"+(left<10 ? "0" : "")+string(left)+"  -  "+dwp_text("goal")+" ("+string(dist)+" m)" : dwp_text("closed")+" ("+string(dist)+" m)";
+        var left=max(0,ceil(DWP_CLOSE_SECONDS-s.t)),way=s.fixed && s.gate_open>=0,dist=round((way ? dwp_route(pl.x,pl.y).len : point_distance(pl.x,pl.y,s.gate_x,s.gate_y))/(w3_on() ? 48 : 32));
+        var goal=way ? "zum "+dwp_gate_name(s.gate_open) : dwp_text("goal"),shut=way ? dwp_text("closed")+"  -  "+goal : dwp_text("closed"); // 3D levels name the gate of this run
+        text=left>0 ? dwp_text("closing")+"0:"+(left<10 ? "0" : "")+string(left)+"  -  "+goal+" ("+string(dist)+" m)" : shut+" ("+string(dist)+" m)";
     }
     if(text=="" && s.phase=="arena" && global.round_seconds<DWP_T_BOSS){var left2=ceil(DWP_T_BOSS-global.round_seconds);text=dwp_text("wake")+string(left2 div 60)+":"+(left2 mod 60<10 ? "0" : "")+string(left2 mod 60);}
     if(text=="")return;

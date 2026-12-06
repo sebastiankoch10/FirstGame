@@ -1,6 +1,6 @@
 ---
 tags: [system, ui, welt, progression]
-updated: 2026-12-05
+updated: 2026-12-06
 ---
 # Weltkarte & Laufziele
 
@@ -18,7 +18,7 @@ Fundorte je Run (Truhen, Ruinen, Elitewächter), Nebel der Karte, optionale Ziel
   - Ablauf: `run_progress_step` (aus `ObjectController` Step): Nebel lichten, Orte entdecken (Truhe legt `ObjectChest`, Wächter `run_progress_spawn_guard` über `elite_force` in `survivor_balance`, Ruine erkunden, `run_progress_ruin_reward`), Ziele prüfen und mit `talent_grant` belohnen
   - Welt: `run_progress_world_draw` (Ruine am Boden, aus `ObjectController` Draw)
   - 3D-Level (seit 05.12.): `run_progress_spot_free` hält Abstand zu Wänden, Säulen und Saal; `run_progress_w3_build` stellt die Orte aus Teilen des Bausatzes von Codex auf (einmal je geladenem Level, `w3_kit_add`), `run_progress_world_draw` zeichnet dort nur den Ring des Erkundens ([[Welt 3D]])
-- `scripts/world_map/world_map.gml`: `world_map_active/open/close/step` (Tab öffnet und schließt, Esc und Knopf schließen, pausiert; Aufruf am Anfang von `ObjectController` Step), `world_map_layout`, `world_map_point`, `world_map_surface` (gecachtes Gelände: Wald aus der Kulisse, Level 2 aus dem Grundriss mit Wasser, Wänden, Säulen und Saal), `world_map_goal` (Bossplatz des Weltverlaufs mit dem Namen aus `dwp_text`, sonst der aktive Boss), `world_map_icon`, `world_map_draw` (aus `ui_modal_draw`)
+- `scripts/world_map/world_map.gml`: `world_map_active/open/close/step` (Tab öffnet und schließt, Esc und Knopf schließen, pausiert; Aufruf am Anfang von `ObjectController` Step), `world_map_layout`, `world_map_point`, `world_map_surface` (gecachtes Gelände: Wald aus der Kulisse, 3D-Level aus dem Grundriss mit Wasser oder trockenem Grund, Wänden, Säulen, Bossplatz und geschlossenen Toren; der Cache gilt je Welt und Zahl der geschlossenen Tore), `world_map_goal` (Bossplatz des Weltverlaufs mit dem Namen aus `dwp_text`, sonst der aktive Boss), `world_map_icon`, `world_map_draw` (aus `ui_modal_draw`)
 - Statusseite mit Laufübersicht und Zielen: `mv3_status_draw` in `scripts/menu_v3` ([[UI, HUD & Menüs]]).
 
 
@@ -28,9 +28,9 @@ Fundorte je Run (Truhen, Ruinen, Elitewächter), Nebel der Karte, optionale Ziel
 - Segen: `global.run_blessing_until`, gelesen in `talent_equipment_apply`. Bild der neuen Orte (immer sichtbar, Platzhalter) in `run_progress_world_draw`, Kartensymbole in `world_map_icon`. Neues Ziel „explore“.
 
 ## Abhängigkeiten
-[[Level & Welten]] (Weltverlauf) · [[Welt 3D]] (Orte und Karte in Level 2) · [[Gegner & Spawns]] (Elitegruppen) · [[Ausrüstung]] (Truhen) · [[Talente]] (Punkte) · [[Elemente]] · [[UI, HUD & Menüs]] · [[Spielablauf & Zustände]]
+[[Level & Welten]] (Weltverlauf) · [[Welt 3D]] (Orte und Karte in den 3D-Leveln) · [[Gegner & Spawns]] (Elitegruppen) · [[Ausrüstung]] (Truhen) · [[Talente]] (Punkte) · [[Elemente]] · [[UI, HUD & Menüs]] · [[Spielablauf & Zustände]]
 
 ## Bekannte Probleme
 - Alle Zahlen sind Platzhalter (29.11.). Die Ruinen sind Platzhalter aus vorhandenen Waldteilen (Nutzer 29.11.: Grafik nur als Prototyp, die endgültige entsteht mit Codex); Truhen nutzen die vorhandene Truhe, Wächter normale Elitegegner.
 - Fundorte und Ziele laufen nicht in Testkopien; die Suiten `feature` und `world` (Fall `shrine`) schalten sie für ihre Prüfungen gezielt ein.
-- Level 2: Die Orte sind Platzhalter aus Bausatzteilen, die Karte ein Grundriss in Flächenfarben. Fundorte, Ziele und Karte gelten in den Räumen eines Laufs (`level_actor_room`).
+- 3D-Level: Die Orte sind Platzhalter aus Bausatzteilen (im Tempel ohne Bausatz unsichtbar), die Karte ein Grundriss in Flächenfarben. Fundorte, Ziele und Karte gelten in den Räumen eines Laufs (`level_actor_room`).

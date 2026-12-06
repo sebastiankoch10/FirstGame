@@ -56,7 +56,7 @@ function run_progress_spot_free(_x,_y) {
         return ok;
     }
     if(w3_on()) { // 3D level: clear of walls, pillars and gates, and never in or at the hall of the bosses
-        var a=w3_level2().arena;
+        var a=w3_level().arena;
         return !w3_blocked(_x,_y,100) && !point_in_rectangle(_x,_y,a[0]-200,a[1]-200,a[2]+200,a[3]+200);
     }
     return true;
