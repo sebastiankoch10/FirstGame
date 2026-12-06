@@ -34,7 +34,7 @@ agent: Codex
 
 ## Offen (Information; nächste Arbeit entscheidet der Nutzer)
 - **Einbau der Effekt-Lieferungen von Codex** (eigener Auftrag): 89 Einträge „Einbau offen“ ([[Bugs & Ideen]]).
-- Die 26 Wünsche aus den Spieltests vom 05.12. und 06.12. ([[Bugs & Ideen]], erste zwei Abschnitte); zum zweiten liegt ein Plan beim Nutzer. Zahlen für Bosse, Eliten und Samurai erst nach seinem Urteil.
+- Die 26 Wünsche aus den Spieltests vom 05.12. und 06.12. ([[Bugs & Ideen]], erste zwei Abschnitte). Zum zweiten hat der Nutzer geurteilt ([[DECISIONS]]): Bosse Leben × 6, Eliten bis 20 s, Samurai 96 / 56, Schnitt als 3D-Band. Umgesetzt ist nichts; Auftrag an Codex: `FirstGame_ArtPack/AUFTRAG_CODEX_SAMURAI_WAECHTER_MARKER_2026-12.md` (noch nicht gestartet).
 - Persönliche Abnahme: Zufallszugang, Tempel-Rohbau, Versunkener Tempel; [[Welt 3D]] „Probleme“.
 - GameMaker: beim Öffnen „Neu laden“ wählen (Raum und Skript sind umbenannt). `ObjectSpawner/Step_0.gml` (Leerzeile der IDE) ist nicht committet. Die Commits seit Teil A sind lokal (nicht gepusht).
 - Fremde unversionierte Ordner (`.cache/`, `FirstGame_ArtPack/audio/`, Boss-Entwürfe, `preview-tools`) unverändert lassen.
