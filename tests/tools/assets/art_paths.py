@@ -48,9 +48,12 @@ SPELL_CATALOG = SPELL_V2 / 'catalog.json'
 ATTACK_FX_2026_12 = ART / 'vfx' / 'attacken_2026-12'   # effect boards of the auto hits and discharges (Codex, 03.12.2026); vfx/import_attack_fx.py
 TECHNIQUE_BOOK_2026_12 = ART / 'vfx' / 'stil_2026-12'   # grayscale source sheets; vfx/prepare_technique_book.py, imported by vfx/import_techniques.py
 ENVIRONMENT = ART / 'environment' / 'environment'
-# 3D world (05.12.2026): Codex models in Blender, Claude lays out the floor plan; world3d/build_grundriss_level2.py
+# 3D world (05.12.2026): Codex models in Blender, Claude lays out the floor plan; world3d/build_grundriss.py
 WORLD3D = ART / 'world3d'
 WORLD3D_LEVEL2 = WORLD3D / 'level2'
+# one folder per world (06.12.2026). The folders keep their first names: level1 = forest (level 1), tempel = temple
+# (level 2), level2 = sunken temple (level 3 since the order of 06.12.2026).
+WORLD3D_DIRS = {'wald': WORLD3D / 'level1', 'tempel': WORLD3D / 'tempel', 'schrein': WORLD3D / 'level2'}
 
 
 def level_dir(name: str) -> Path:

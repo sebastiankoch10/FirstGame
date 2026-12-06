@@ -1,8 +1,14 @@
 # Auftrag an Codex: 3D-Welt für Level 1 „Verzauberter Wald“
 
-Stand 06.12.2026, **zweite Fassung** (am selben Tag geändert), geschrieben von Claude für Codex.
+Stand 06.12.2026, **dritte Fassung** (zweimal am selben Tag geändert), geschrieben von Claude für Codex.
 
 Technik, Format und Kamera gelten unverändert aus `AUFTRAG_CODEX_WELT3D_LEVEL2_2026-12.md`, Abschnitte 3 und 4 (Blender 5.3, 1 Einheit = 1 m, Achsen, Ursprung, OBJ-Export, Texturen, Polygone, Biegegewicht, Licht-Marker, `<teil>.json`, Spielkamera). Hier steht nur, was für den Wald dazukommt oder anders ist.
+
+## Nachtrag der dritten Fassung (Nutzer, 06.12.2026): der Zugang zum Bossplatz wechselt
+1. **Der Nutzer:** „Das soll nicht immer gleich sein. Also das soll man von oben rein, mal von unten, mal von links, rechts, je nachdem was man sieht, das soll random sein. Dementsprechend müssen auch die Eingänge anders sein. Das gilt für jedes Level und jedes Mal, wenn das passiert. Also wenn ich in die neue Zone übergehe ab Minute 25.“
+2. **Was daraus folgt:** Die Bosslichtung hat **fünf Zugänge** (Süd, West, Ost, Nordwest, Nordost; je 6 m breit). Bis Minute 25 sind alle offen. Ab Minute 25 lässt das Spiel je Lauf einen zufällig offen und verschließt die anderen vier, immer außerhalb des Bildes.
+3. **Was du dafür baust** (Abschnitt 4, Paket 2, „Bosslichtung“): fünf Zugänge, die verschieden aussehen, und die Teile, die einen Zugang verschließen.
+4. **Der Grundriss liegt** unter `level1/grundriss/` (`draufsicht.png`, `grundriss.json`, `grundriss.obj`), gebaut nach deinen sieben Schauplätzen. Was er enthält und was für Bäume gilt: Abschnitt 4, Paket 3.
 
 ## Änderungen gegenüber der ersten Fassung (Nutzer, 06.12.2026)
 1. **Kreative Freiheit.** Der Nutzer: „Du sollst den Wald nicht 1:1 so machen, wie er jetzt ist. Hab kreative Freiheit. Mach Sachen, die cool aussehen, Sachen, die vielleicht noch nicht da sind, dann erstell die.“ Die Regel „kein neues Motiv“ ist gestrichen. Der heutige Wald ist der Ausgangspunkt, nicht die Grenze.
@@ -81,16 +87,26 @@ Technik, Format und Kamera gelten unverändert aus `AUFTRAG_CODEX_WELT3D_LEVEL2_
 - **Ruinen des Tempels:** Säule ganz und abgebrochen, Säulentrommel, Mauerstücke, Bogen ganz und zerbrochen, Statuenreste; Felsen groß und klein, Geröll.
 - **Lichtträger:** Feuerschale auf Sockel, Laternenpfeiler; was sonst leuchtet.
 - **Schauplätze:** die Teile deiner Landmarken, Unikate als eigene Teile.
-- **Bosslichtung** (freie Fläche etwa 37 × 27 m; das genaue Maß kommt mit dem Grundriss):
+- **Bosslichtung** (freie Fläche 34,6 × 24,6 m; Maße und Lage in `grundriss.json`, Feld `bossarena`):
   - ein Boden, der sie als besonderen Ort zeigt (dein Entwurf; er bleibt eben und ruhig genug für Warnflächen der Bosse);
-  - ein Rand aus dem Wald selbst: Riesenwurzeln, alte Bäume, stehende Steine. An der Südseite nichts über 1,2 m;
-  - an der Nordseite bleiben 12 m frei für das **Außentor des Tempels**. Das Tor baust du im Tempel-Auftrag; hier nur der Weg aus alten Platten, der darauf zuführt, und was der Wald davor getan hat (Wurzeln, Wein, umgestürzte Wächterfigur).
+  - ein Rand aus dem Wald selbst, 1,4 m tief: Riesenwurzeln, alte Bäume, stehende Steine. An der Südseite nichts über 1,2 m;
+  - **fünf Zugänge** von 6 m (Feld `tore`: Süd, West, Ost, Nordwest, Nordost). Jeder sieht anders aus und ist von weitem als Eingang lesbar, zum Beispiel ein Wurzelbogen, zwei stehende Steine, ein Paar Laternenpfeiler am Ende des Laternenpfads. Was einen Zugang rahmt, steht neben der Öffnung, nicht in ihr. Am Südzugang nur Offenes (Pfeiler, Bogen), nichts Geschlossenes über 1,2 m;
+  - **Verschluss der Zugänge:** Dornendickicht oder Wurzelgeflecht, das eine Öffnung ganz füllt und auf einen Blick sagt: Hier geht es nicht durch. Das Spiel setzt ihn ab Minute 25 in die vier Zugänge, die zu bleiben.
+    - Teile `verschluss_a` und `verschluss_b` (2,5 bis 3 m hoch) und `verschluss_sued` (höchstens 1,2 m hoch, für den Südzugang);
+    - je 6 m breit und höchstens 1,4 m tief; Ursprung in der Mitte am Boden, die Breite entlang X. Das Spiel dreht das Teil in die Richtung des Zugangs;
+  - in der Mitte der Nordseite steht das **Außentor des Tempels** (Element `boss_schaustueck`: 12 m breit, vom Rand der Lichtung bis zum Waldrand). Das Tor baust du im Tempel-Auftrag; hier nur der Weg aus alten Platten, der darauf zuführt, und was der Wald davor getan hat (Wurzeln, Wein, umgestürzte Wächterfigur).
 - **Schließender Wald:** Dornendickicht (2 Varianten, etwa 3 m breit und 2 m hoch, undurchdringlich), Wurzelteppich (Decal mit flachen Wurzeln). Das Spiel setzt sie ab Minute 25 zur Laufzeit.
 - **Fundorte** (je auf 4 × 4 m, Mitte frei für die Figur, ein Licht-Marker): Ruine, Altar, Quelle, Schrein, Lager.
 - **Kontaktbogen** `bausatz/uebersicht.png`: alle Teile aus der Spielkamera mit Namen.
 
-### Paket 3: Ausgestaltung des ganzen Levels (sobald Claudes Grundriss liegt)
-- **Claude legt ab:** `FirstGame_ArtPack/world3d/level1/grundriss/` (Grundriss als OBJ, Draufsicht, `grundriss.json`) mit begehbarer Fläche, Wegen, den Plätzen der Schauplätze (nach deiner Liste aus Paket 1), Baumgruppen, Bosslichtung mit Tor, Spawnzonen und Start. Das Level misst etwa 85 × 85 m.
+### Paket 3: Ausgestaltung des ganzen Levels (nach dem Bausatz; der Grundriss liegt)
+- **Der Grundriss** liegt unter `FirstGame_ArtPack/world3d/level1/grundriss/` (`grundriss.obj`, `draufsicht.png`, `grundriss.json`). Das Level misst 85,33 × 85,33 m, begehbar sind 78 × 78 m. Die Felder der `grundriss.json`:
+  - `plaetze`: deine sieben Schauplätze mit Mitte und Radius der freien Fläche;
+  - `elemente`: alles, was den Weg versperrt (Rand, Ruinenmauern, Felsen, Wurzelpfeiler, Stamm des Urbaums, gestürzte Wächterfigur, Laternenpfeiler, Bäume);
+  - `wege` (Laternenpfad und Pfade zu den Schauplätzen als Linien mit Breite) und `wasserflaechen` (Spiegelbach): Vorlage für Boden- und Wasserkarte;
+  - `bossarena`, `tore`, `spawnzonen` (bleiben frei) und `start`.
+- **Bäume:** Ein Stamm steht nur auf einem Element der Art `baum` (ein Stamm, Radius 0,5 m) oder `hain` (Insel aus zwei bis vier Stämmen mit Unterholz). Ob Stämme den Weg versperren, entscheidet der Nutzer noch; so geht beides. Brauchst du mehr oder andere Bäume, nenne Ort und Radius im Bericht; sie kommen in den Grundriss.
+- **Der Grundriss ist Werkzeug, kein Gesetz.** Passt ein Schauplatz nicht in seinen Platz, nenne im Bericht, was wo wie groß sein soll. Dann wird der Grundriss angepasst und nicht dein Entwurf beschnitten.
 - **Du setzt die Teile** über den Grundriss. Was den Weg versperrt, steht nur dort, wo der Grundriss es vorsieht. Auf begehbarer Fläche nur Flaches (Decals, Pflanzen bis 0,4 m).
 - **Export:**
   - `level1/platzierung.json` im Format von Level 2 (Teil, Position in m, Drehung um Z, Skalierung);

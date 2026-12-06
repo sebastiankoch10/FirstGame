@@ -16,6 +16,11 @@ updated: 2026-12-06
 ### 2026-12-06 · Codex · Urgolem
 - FirstGame_ArtPack/vfx/stil_2026-12/formen/urgolem · 96 Bilder in acht Richtungen, Wurfanker in Spalte 2. Format PASS, Einbau und Laufzeit NOT RUN.
 
+### 2026-12-06 · Claude · Grundrisse Wald und Tempel, Zugang zum Bossplatz wechselt je Lauf
+- Nutzer: Der Zugang zum Bossplatz ist je Lauf ein anderer (jedes Level, ab Minute 25); Levelfolge im Spiel Wald 1, Tempel 2, Versunkener Tempel 3. Kanon [[Kampf & Begegnungen]] 10, [[DECISIONS]]. Im Spiel noch nicht umgesetzt (Teil 2 desselben Auftrags).
+- Ein Werkzeug für alle Grundrisse: `tests/tools/world3d/build_grundriss.py` (ersetzt `build_grundriss_level2.py`; der Grundriss des Versunkenen Tempels kommt unverändert heraus), Ordner je Welt in `tests/tools/assets/art_paths.py`. Neu: `FirstGame_ArtPack/world3d/level1/grundriss/` (74 Elemente, die sieben Schauplätze von Codex) und `tempel/grundriss/` (67 Elemente, die sechs Orte von Codex), je fünf Zugänge zum Bossplatz. Prüfung der Grundrisse PASS.
+- Aufträge an Codex ergänzt (Wald dritte, Tempel zweite Fassung): fünf verschiedene Zugänge, Verschlussteile, Regeln für Bäume. [[Welt 3D]] nachgezogen. Suite `docs` PASS.
+
 ### 2026-12-06 · Codex · Tempel-Stilprobe und Wald-Stilrichtung
 - `FirstGame_ArtPack/world3d/tempel/`: Haupthof mit Bodensiegel, offenem Säulengang, zwei Feuern, Waldteilen und sechs geplanten Orten. Export und Format PASS, GameMaker-Import und Laufzeit NOT RUN.
 - Der Nutzer bestätigte die Wald-Stilrichtung. Tempel-Paket 2 wartet auf das Urteil zur eigenen Stilprobe.

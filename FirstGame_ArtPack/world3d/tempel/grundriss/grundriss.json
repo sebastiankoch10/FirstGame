@@ -1,0 +1,1271 @@
+{
+ "version": 1,
+ "level": "tempel",
+ "titel": "Tempel (Arbeitstitel)",
+ "einheit": "m",
+ "welteinheiten_je_m": 48,
+ "achsen": "x Ost, y Nord, z oben; Ursprung Levelmitte; im Spiel gx = 2048 + x * 48, gy = 2048 - y * 48",
+ "groesse": [
+  85.333,
+  85.333
+ ],
+ "begehbar": {
+  "rechteck": [
+   -39.0,
+   -39.0,
+   39.0,
+   39.0
+  ]
+ },
+ "wasser": {
+  "tiefe": 0.12,
+  "flaeche": "nur die Flaechen unter wasserflaechen (knoecheltief, begehbar)"
+ },
+ "elemente": [
+  {
+   "id": "rand_nord",
+   "art": "rand",
+   "form": "box",
+   "mitte": [
+    0.0,
+    40.833
+   ],
+   "masse": [
+    85.333,
+    3.667
+   ],
+   "hoehe": 6.0,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Aussenmauer des Tempels, darf hoch sein"
+  },
+  {
+   "id": "rand_sued",
+   "art": "rand",
+   "form": "box",
+   "mitte": [
+    0.0,
+    -40.833
+   ],
+   "masse": [
+    85.333,
+    3.667
+   ],
+   "hoehe": 1.5,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Aussentor und Suedmauer: nur niedrige Reste (Schwelle, Stuempfe), sie liegen zwischen Kamera und Spieler"
+  },
+  {
+   "id": "rand_west",
+   "art": "rand",
+   "form": "box",
+   "mitte": [
+    -40.833,
+    0.0
+   ],
+   "masse": [
+    3.667,
+    78.0
+   ],
+   "hoehe": 4.0,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "rand_ost",
+   "art": "rand",
+   "form": "box",
+   "mitte": [
+    40.833,
+    0.0
+   ],
+   "masse": [
+    3.667,
+    78.0
+   ],
+   "hoehe": 4.0,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_sued_w",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    -10.5,
+    8.0
+   ],
+   "masse": [
+    15.0,
+    0.8
+   ],
+   "hoehe": 1.2,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Bruestung oder Saeulenstuempfe bis 1,2 m: verdeckt sonst den Spieler"
+  },
+  {
+   "id": "boss_sued_o",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    10.5,
+    8.0
+   ],
+   "masse": [
+    15.0,
+    0.8
+   ],
+   "hoehe": 1.2,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Bruestung oder Saeulenstuempfe bis 1,2 m: verdeckt sonst den Spieler"
+  },
+  {
+   "id": "boss_west_s",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    -18.0,
+    12.5
+   ],
+   "masse": [
+    0.8,
+    9.0
+   ],
+   "hoehe": 3.5,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_west_n",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    -18.0,
+    27.5
+   ],
+   "masse": [
+    0.8,
+    9.0
+   ],
+   "hoehe": 3.5,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_nord_west_aussen",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    -16.5,
+    32.0
+   ],
+   "masse": [
+    3.0,
+    0.8
+   ],
+   "hoehe": 3.5,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_nord_west_innen",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    -8.0,
+    32.0
+   ],
+   "masse": [
+    2.0,
+    0.8
+   ],
+   "hoehe": 3.5,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_ost_s",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    18.0,
+    12.5
+   ],
+   "masse": [
+    0.8,
+    9.0
+   ],
+   "hoehe": 3.5,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_ost_n",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    18.0,
+    27.5
+   ],
+   "masse": [
+    0.8,
+    9.0
+   ],
+   "hoehe": 3.5,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_nord_ost_aussen",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    16.5,
+    32.0
+   ],
+   "masse": [
+    3.0,
+    0.8
+   ],
+   "hoehe": 3.5,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_nord_ost_innen",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    8.0,
+    32.0
+   ],
+   "masse": [
+    2.0,
+    0.8
+   ],
+   "hoehe": 3.5,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_schaustueck",
+   "art": "abstieg",
+   "form": "box",
+   "mitte": [
+    0.0,
+    35.3
+   ],
+   "masse": [
+    14.0,
+    7.4
+   ],
+   "hoehe": 0.6,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Abstieg in den versunkenen Tempel: grosse Treppe nach unten, verschlossen bis zum Sieg; tuerkises Leuchten von unten"
+  },
+  {
+   "id": "halle_saeule_sw",
+   "art": "saeule",
+   "form": "kreis",
+   "mitte": [
+    -9.0,
+    14.0
+   ],
+   "radius": 0.6,
+   "hoehe": 5.0,
+   "blockiert": true
+  },
+  {
+   "id": "halle_saeule_nw",
+   "art": "saeule",
+   "form": "kreis",
+   "mitte": [
+    -9.0,
+    26.0
+   ],
+   "radius": 0.6,
+   "hoehe": 5.0,
+   "blockiert": true
+  },
+  {
+   "id": "halle_waechter_w",
+   "art": "statue",
+   "form": "kreis",
+   "mitte": [
+    -8.0,
+    30.2
+   ],
+   "radius": 0.9,
+   "hoehe": 3.6,
+   "blockiert": true,
+   "hinweis": "Waechterfigur neben dem Abstieg"
+  },
+  {
+   "id": "feuerschale_sued_w",
+   "art": "sockel",
+   "form": "kreis",
+   "mitte": [
+    -4.4,
+    6.2
+   ],
+   "radius": 0.5,
+   "hoehe": 1.1,
+   "blockiert": true,
+   "hinweis": "Feuerschale auf Sockel (licht_feuer)"
+  },
+  {
+   "id": "feuerschale_seite_w_s",
+   "art": "sockel",
+   "form": "kreis",
+   "mitte": [
+    -19.8,
+    15.6
+   ],
+   "radius": 0.5,
+   "hoehe": 1.1,
+   "blockiert": true,
+   "hinweis": "Feuerschale auf Sockel (licht_feuer)"
+  },
+  {
+   "id": "feuerschale_seite_w_n",
+   "art": "sockel",
+   "form": "kreis",
+   "mitte": [
+    -19.8,
+    24.4
+   ],
+   "radius": 0.5,
+   "hoehe": 1.1,
+   "blockiert": true,
+   "hinweis": "Feuerschale auf Sockel (licht_feuer)"
+  },
+  {
+   "id": "halle_saeule_so",
+   "art": "saeule",
+   "form": "kreis",
+   "mitte": [
+    9.0,
+    14.0
+   ],
+   "radius": 0.6,
+   "hoehe": 5.0,
+   "blockiert": true
+  },
+  {
+   "id": "halle_saeule_no",
+   "art": "saeule",
+   "form": "kreis",
+   "mitte": [
+    9.0,
+    26.0
+   ],
+   "radius": 0.6,
+   "hoehe": 5.0,
+   "blockiert": true
+  },
+  {
+   "id": "halle_waechter_o",
+   "art": "statue",
+   "form": "kreis",
+   "mitte": [
+    8.0,
+    30.2
+   ],
+   "radius": 0.9,
+   "hoehe": 3.6,
+   "blockiert": true,
+   "hinweis": "Waechterfigur neben dem Abstieg"
+  },
+  {
+   "id": "feuerschale_sued_o",
+   "art": "sockel",
+   "form": "kreis",
+   "mitte": [
+    4.4,
+    6.2
+   ],
+   "radius": 0.5,
+   "hoehe": 1.1,
+   "blockiert": true,
+   "hinweis": "Feuerschale auf Sockel (licht_feuer)"
+  },
+  {
+   "id": "feuerschale_seite_o_s",
+   "art": "sockel",
+   "form": "kreis",
+   "mitte": [
+    19.8,
+    15.6
+   ],
+   "radius": 0.5,
+   "hoehe": 1.1,
+   "blockiert": true,
+   "hinweis": "Feuerschale auf Sockel (licht_feuer)"
+  },
+  {
+   "id": "feuerschale_seite_o_n",
+   "art": "sockel",
+   "form": "kreis",
+   "mitte": [
+    19.8,
+    24.4
+   ],
+   "radius": 0.5,
+   "hoehe": 1.1,
+   "blockiert": true,
+   "hinweis": "Feuerschale auf Sockel (licht_feuer)"
+  },
+  {
+   "id": "vorhof_bruestung_1",
+   "art": "bruestung",
+   "form": "box",
+   "mitte": [
+    -33.5,
+    -24.0
+   ],
+   "masse": [
+    11.0,
+    0.8
+   ],
+   "hoehe": 1.0,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Bruestung mit Saeulenstuempfen"
+  },
+  {
+   "id": "vorhof_bruestung_2",
+   "art": "bruestung",
+   "form": "box",
+   "mitte": [
+    -12.0,
+    -24.0
+   ],
+   "masse": [
+    16.0,
+    0.8
+   ],
+   "hoehe": 1.0,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Bruestung mit Saeulenstuempfen"
+  },
+  {
+   "id": "vorhof_bruestung_3",
+   "art": "bruestung",
+   "form": "box",
+   "mitte": [
+    12.0,
+    -24.0
+   ],
+   "masse": [
+    16.0,
+    0.8
+   ],
+   "hoehe": 1.0,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Bruestung mit Saeulenstuempfen"
+  },
+  {
+   "id": "vorhof_bruestung_4",
+   "art": "bruestung",
+   "form": "box",
+   "mitte": [
+    33.5,
+    -24.0
+   ],
+   "masse": [
+    11.0,
+    0.8
+   ],
+   "hoehe": 1.0,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Bruestung mit Saeulenstuempfen"
+  },
+  {
+   "id": "vorhof_waechter_w",
+   "art": "statue",
+   "form": "kreis",
+   "mitte": [
+    -6.2,
+    -33.0
+   ],
+   "radius": 0.9,
+   "hoehe": 3.4,
+   "blockiert": true,
+   "hinweis": "Waechterfigur am Aussentor"
+  },
+  {
+   "id": "feuerschale_vorhof_w",
+   "art": "sockel",
+   "form": "kreis",
+   "mitte": [
+    -3.6,
+    -27.2
+   ],
+   "radius": 0.5,
+   "hoehe": 1.1,
+   "blockiert": true,
+   "hinweis": "Feuerschale auf Sockel (licht_feuer)"
+  },
+  {
+   "id": "vorhof_waechter_o",
+   "art": "statue",
+   "form": "kreis",
+   "mitte": [
+    6.2,
+    -33.0
+   ],
+   "radius": 0.9,
+   "hoehe": 3.4,
+   "blockiert": true,
+   "hinweis": "Waechterfigur am Aussentor"
+  },
+  {
+   "id": "feuerschale_vorhof_o",
+   "art": "sockel",
+   "form": "kreis",
+   "mitte": [
+    3.6,
+    -27.2
+   ],
+   "radius": 0.5,
+   "hoehe": 1.1,
+   "blockiert": true,
+   "hinweis": "Feuerschale auf Sockel (licht_feuer)"
+  },
+  {
+   "id": "saeulengang_w_1",
+   "art": "saeule",
+   "form": "kreis",
+   "mitte": [
+    -20.5,
+    -20.0
+   ],
+   "radius": 0.45,
+   "hoehe": 4.5,
+   "blockiert": true
+  },
+  {
+   "id": "saeulengang_w_2",
+   "art": "saeulenstumpf",
+   "form": "kreis",
+   "mitte": [
+    -20.5,
+    -15.0
+   ],
+   "radius": 0.45,
+   "hoehe": 2.2,
+   "blockiert": true
+  },
+  {
+   "id": "saeulengang_w_3",
+   "art": "saeule",
+   "form": "kreis",
+   "mitte": [
+    -20.5,
+    -10.0
+   ],
+   "radius": 0.45,
+   "hoehe": 4.5,
+   "blockiert": true
+  },
+  {
+   "id": "saeulengang_w_4",
+   "art": "saeule",
+   "form": "kreis",
+   "mitte": [
+    -20.5,
+    -5.0
+   ],
+   "radius": 0.45,
+   "hoehe": 4.5,
+   "blockiert": true
+  },
+  {
+   "id": "saeulengang_w_5",
+   "art": "saeulenstumpf",
+   "form": "kreis",
+   "mitte": [
+    -20.5,
+    0.0
+   ],
+   "radius": 0.45,
+   "hoehe": 2.2,
+   "blockiert": true
+  },
+  {
+   "id": "saeulengang_w_6",
+   "art": "saeule",
+   "form": "kreis",
+   "mitte": [
+    -20.5,
+    5.0
+   ],
+   "radius": 0.45,
+   "hoehe": 4.5,
+   "blockiert": true
+  },
+  {
+   "id": "saeulengang_o_1",
+   "art": "saeule",
+   "form": "kreis",
+   "mitte": [
+    20.5,
+    -20.0
+   ],
+   "radius": 0.45,
+   "hoehe": 4.5,
+   "blockiert": true
+  },
+  {
+   "id": "saeulengang_o_2",
+   "art": "saeulenstumpf",
+   "form": "kreis",
+   "mitte": [
+    20.5,
+    -15.0
+   ],
+   "radius": 0.45,
+   "hoehe": 2.2,
+   "blockiert": true
+  },
+  {
+   "id": "saeulengang_o_3",
+   "art": "saeule",
+   "form": "kreis",
+   "mitte": [
+    20.5,
+    -10.0
+   ],
+   "radius": 0.45,
+   "hoehe": 4.5,
+   "blockiert": true
+  },
+  {
+   "id": "saeulengang_o_4",
+   "art": "saeule",
+   "form": "kreis",
+   "mitte": [
+    20.5,
+    -5.0
+   ],
+   "radius": 0.45,
+   "hoehe": 4.5,
+   "blockiert": true
+  },
+  {
+   "id": "saeulengang_o_5",
+   "art": "saeulenstumpf",
+   "form": "kreis",
+   "mitte": [
+    20.5,
+    0.0
+   ],
+   "radius": 0.45,
+   "hoehe": 2.2,
+   "blockiert": true
+  },
+  {
+   "id": "saeulengang_o_6",
+   "art": "saeule",
+   "form": "kreis",
+   "mitte": [
+    20.5,
+    5.0
+   ],
+   "radius": 0.45,
+   "hoehe": 4.5,
+   "blockiert": true
+  },
+  {
+   "id": "garten_baum",
+   "art": "baum",
+   "form": "kreis",
+   "mitte": [
+    -30.0,
+    -9.0
+   ],
+   "radius": 1.3,
+   "hoehe": 8.0,
+   "blockiert": true,
+   "hinweis": "alter Baum aus dem Wald-Bausatz, Wurzeln sprengen das Pflaster"
+  },
+  {
+   "id": "garten_wurzel_1",
+   "art": "wurzel",
+   "form": "kreis",
+   "mitte": [
+    -26.6,
+    -13.0
+   ],
+   "radius": 0.9,
+   "hoehe": 0.8,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Wurzelinsel mit aufgebrochenem Pflaster"
+  },
+  {
+   "id": "garten_wurzel_2",
+   "art": "wurzel",
+   "form": "kreis",
+   "mitte": [
+    -33.4,
+    -5.2
+   ],
+   "radius": 0.8,
+   "hoehe": 0.8,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Wurzelinsel"
+  },
+  {
+   "id": "garten_wand_nord",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    -30.5,
+    -1.0
+   ],
+   "masse": [
+    7.0,
+    0.8
+   ],
+   "hoehe": 2.8,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Wandrest der dachlosen Halle, oben gebrochen"
+  },
+  {
+   "id": "garten_wand_ost",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    -23.6,
+    -16.0
+   ],
+   "masse": [
+    0.8,
+    5.0
+   ],
+   "hoehe": 2.4,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Wandrest der dachlosen Halle"
+  },
+  {
+   "id": "becken_stumpf_1",
+   "art": "saeulenstumpf",
+   "form": "kreis",
+   "mitte": [
+    24.5,
+    -18.0
+   ],
+   "radius": 0.45,
+   "hoehe": 1.5,
+   "blockiert": true
+  },
+  {
+   "id": "becken_stumpf_2",
+   "art": "saeulenstumpf",
+   "form": "kreis",
+   "mitte": [
+    33.5,
+    -18.0
+   ],
+   "radius": 0.45,
+   "hoehe": 1.5,
+   "blockiert": true
+  },
+  {
+   "id": "becken_stumpf_3",
+   "art": "saeulenstumpf",
+   "form": "kreis",
+   "mitte": [
+    24.5,
+    1.0
+   ],
+   "radius": 0.45,
+   "hoehe": 1.5,
+   "blockiert": true
+  },
+  {
+   "id": "becken_stumpf_4",
+   "art": "saeulenstumpf",
+   "form": "kreis",
+   "mitte": [
+    33.5,
+    1.0
+   ],
+   "radius": 0.45,
+   "hoehe": 1.5,
+   "blockiert": true
+  },
+  {
+   "id": "becken_figur",
+   "art": "statue",
+   "form": "kreis",
+   "mitte": [
+    29.0,
+    -8.5
+   ],
+   "radius": 1.0,
+   "hoehe": 3.2,
+   "blockiert": true,
+   "hinweis": "Figur auf Sockel im Becken"
+  },
+  {
+   "id": "bannerhalle_wand",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    -25.0,
+    30.0
+   ],
+   "masse": [
+    0.8,
+    6.0
+   ],
+   "hoehe": 3.2,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Wandrest mit Fackelhaltern und Banner"
+  },
+  {
+   "id": "bannerhalle_bruestung",
+   "art": "bruestung",
+   "form": "box",
+   "mitte": [
+    -34.5,
+    13.4
+   ],
+   "masse": [
+    9.0,
+    0.8
+   ],
+   "hoehe": 1.0,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true
+  },
+  {
+   "id": "bannerhalle_saeule_1",
+   "art": "saeule",
+   "form": "kreis",
+   "mitte": [
+    -34.0,
+    28.0
+   ],
+   "radius": 0.45,
+   "hoehe": 4.5,
+   "blockiert": true
+  },
+  {
+   "id": "bannerhalle_saeule_2",
+   "art": "saeule",
+   "form": "kreis",
+   "mitte": [
+    -29.5,
+    28.0
+   ],
+   "radius": 0.45,
+   "hoehe": 4.5,
+   "blockiert": true
+  },
+  {
+   "id": "bannerhalle_saeule_3",
+   "art": "saeulenstumpf",
+   "form": "kreis",
+   "mitte": [
+    -34.0,
+    14.6
+   ],
+   "radius": 0.45,
+   "hoehe": 1.8,
+   "blockiert": true
+  },
+  {
+   "id": "bannerhalle_saeule_4",
+   "art": "saeulenstumpf",
+   "form": "kreis",
+   "mitte": [
+    -28.0,
+    12.0
+   ],
+   "radius": 0.45,
+   "hoehe": 1.8,
+   "blockiert": true
+  },
+  {
+   "id": "nordost_wand",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    25.0,
+    30.0
+   ],
+   "masse": [
+    0.8,
+    6.0
+   ],
+   "hoehe": 3.2,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Wandrest mit Nische"
+  },
+  {
+   "id": "nordost_insel_1",
+   "art": "statue",
+   "form": "kreis",
+   "mitte": [
+    33.0,
+    29.0
+   ],
+   "radius": 0.9,
+   "hoehe": 3.0,
+   "blockiert": true,
+   "hinweis": "Insel: Statue, Sockel oder Truemmer nach Entwurf von Codex"
+  },
+  {
+   "id": "nordost_insel_2",
+   "art": "statue",
+   "form": "kreis",
+   "mitte": [
+    29.0,
+    13.0
+   ],
+   "radius": 0.9,
+   "hoehe": 3.0,
+   "blockiert": true,
+   "hinweis": "Insel: Statue, Sockel oder Truemmer nach Entwurf von Codex"
+  },
+  {
+   "id": "nordost_insel_3",
+   "art": "statue",
+   "form": "kreis",
+   "mitte": [
+    35.0,
+    14.0
+   ],
+   "radius": 0.9,
+   "hoehe": 3.0,
+   "blockiert": true,
+   "hinweis": "Insel: Statue, Sockel oder Truemmer nach Entwurf von Codex"
+  }
+ ],
+ "tore": [
+  {
+   "id": "tor_s",
+   "mitte": [
+    0,
+    8.0
+   ],
+   "breite": 6.0,
+   "richtung": "S"
+  },
+  {
+   "id": "tor_w",
+   "mitte": [
+    -18.0,
+    20.0
+   ],
+   "breite": 6.0,
+   "richtung": "W"
+  },
+  {
+   "id": "tor_o",
+   "mitte": [
+    18.0,
+    20.0
+   ],
+   "breite": 6.0,
+   "richtung": "O"
+  },
+  {
+   "id": "tor_nw",
+   "mitte": [
+    -12,
+    32.0
+   ],
+   "breite": 6.0,
+   "richtung": "N"
+  },
+  {
+   "id": "tor_no",
+   "mitte": [
+    12,
+    32.0
+   ],
+   "breite": 6.0,
+   "richtung": "N"
+  }
+ ],
+ "bossarena": {
+  "rechteck": [
+   -17.6,
+   8.4,
+   17.6,
+   31.6
+  ],
+  "boss": [
+   0.0,
+   21.0
+  ],
+  "miniboss": [
+   0.0,
+   15.0
+  ],
+  "bodenhoehe": 0.0,
+  "hinweis": "Halle des Abstiegs: dachlos, ebener Boden, vier Saeulen",
+  "verschluss": "Torfluegel oder Fallgitter schliessen die Zugaenge, die geschlossen bleiben (eigenes Teil je Zugang)"
+ },
+ "spawnzonen": [
+  {
+   "id": "spawn_nnw",
+   "rechteck": [
+    -24,
+    35.0,
+    -10,
+    38.5
+   ]
+  },
+  {
+   "id": "spawn_nno",
+   "rechteck": [
+    10,
+    35.0,
+    24,
+    38.5
+   ]
+  },
+  {
+   "id": "spawn_s",
+   "rechteck": [
+    -12,
+    -38.5,
+    12,
+    -35.0
+   ]
+  },
+  {
+   "id": "spawn_o",
+   "rechteck": [
+    35.0,
+    -12,
+    38.5,
+    12
+   ]
+  },
+  {
+   "id": "spawn_w",
+   "rechteck": [
+    -38.5,
+    -12,
+    -35.0,
+    12
+   ]
+  },
+  {
+   "id": "spawn_no",
+   "rechteck": [
+    26,
+    35.0,
+    38.5,
+    38.5
+   ]
+  },
+  {
+   "id": "spawn_nw",
+   "rechteck": [
+    -38.5,
+    35.0,
+    -26,
+    38.5
+   ]
+  },
+  {
+   "id": "spawn_so",
+   "rechteck": [
+    26,
+    -38.5,
+    38.5,
+    -35.0
+   ]
+  },
+  {
+   "id": "spawn_sw",
+   "rechteck": [
+    -38.5,
+    -38.5,
+    -26,
+    -35.0
+   ]
+  }
+ ],
+ "start": [
+  0.0,
+  -31.0
+ ],
+ "regeln": [
+  "Was den Weg versperrt, steht nur dort, wo ein Element mit blockiert=true liegt.",
+  "Auf begehbarer Flaeche nur Flaches (Decals, Laub, Kerzen bis 0,4 m). Der Boden ist ueberall eben.",
+  "Elemente mit niedrig=true liegen zwischen Kamera und Spieler und bleiben niedrig oder offen.",
+  "Kein Dach ueber begehbarer Flaeche. Hohe geschlossene Waende nur im Norden, an den Seiten und in Nord-Sued-Richtung.",
+  "Die Zugaenge der Halle sind 6 m breit; ihre Achsen (4 m) bleiben frei.",
+  "Zufall je Lauf (Nutzer 06.12.2026): Ab Minute 25 oeffnet das Spiel einen der Zugaenge des Bossplatzes und verschliesst die anderen. Jeder Zugang braucht deshalb ein eigenes Teil, das ihn verschliesst (Feld verschluss)."
+ ],
+ "welt": "tempel",
+ "plaetze": [
+  {
+   "id": "platz_vorhof",
+   "name": "Vorhof der Waechter",
+   "mitte": [
+    0.0,
+    -31.0
+   ],
+   "radius": 5.0,
+   "hinweis": "Start hinter dem Aussentor, zwei Statuen und offene Feuer"
+  },
+  {
+   "id": "platz_haupthof",
+   "name": "Haupthof des Vogelsiegels",
+   "mitte": [
+    0.0,
+    -7.5
+   ],
+   "radius": 9.0,
+   "hinweis": "Siegel flach im Pflaster, traegt Warnflaechen; Saeulengaenge an den Seiten"
+  },
+  {
+   "id": "platz_garten",
+   "name": "Garten der offenen Halle",
+   "mitte": [
+    -30.0,
+    -9.0
+   ],
+   "radius": 6.5,
+   "hinweis": "dachlose Ruine, freie Kampfflaeche zwischen den Wurzelinseln"
+  },
+  {
+   "id": "platz_beckenhof",
+   "name": "Beckenhof",
+   "mitte": [
+    29.0,
+    -8.5
+   ],
+   "radius": 6.5,
+   "hinweis": "flaches Wasser spiegelt die Feuer"
+  },
+  {
+   "id": "platz_bannerhalle",
+   "name": "Halle der erloschenen Banner",
+   "mitte": [
+    -31.0,
+    22.0
+   ],
+   "radius": 5.0,
+   "hinweis": "dachlos, niedrige Kerzengruppen und Banner am Rand, Mitte frei"
+  },
+  {
+   "id": "platz_nordost",
+   "name": "Nordosthof (frei belegbar)",
+   "mitte": [
+    31.0,
+    22.0
+   ],
+   "radius": 5.0,
+   "hinweis": "nicht in der Liste von Codex: Wandrest und drei Inseln als Vorschlag, Motiv frei"
+  },
+  {
+   "id": "platz_abstieg",
+   "name": "Halle des Abstiegs",
+   "mitte": [
+    0.0,
+    20.0
+   ],
+   "radius": 12.0,
+   "hinweis": "Bossarena"
+  }
+ ],
+ "wege": [
+  {
+   "id": "hauptachse",
+   "breite": 6.0,
+   "punkte": [
+    [
+     0,
+     -39
+    ],
+    [
+     0,
+     8
+    ]
+   ]
+  },
+  {
+   "id": "querachse",
+   "breite": 4.0,
+   "punkte": [
+    [
+     -23,
+     -7.5
+    ],
+    [
+     24,
+     -7.5
+    ]
+   ]
+  },
+  {
+   "id": "umgang_west",
+   "breite": 4.0,
+   "punkte": [
+    [
+     -18,
+     20
+    ],
+    [
+     -39,
+     20
+    ]
+   ]
+  },
+  {
+   "id": "umgang_ost",
+   "breite": 4.0,
+   "punkte": [
+    [
+     18,
+     20
+    ],
+    [
+     39,
+     20
+    ]
+   ]
+  }
+ ],
+ "wasserflaechen": [
+  {
+   "id": "becken",
+   "rechteck": [
+    24.5,
+    -18.0,
+    33.5,
+    1.0
+   ]
+  }
+ ]
+}

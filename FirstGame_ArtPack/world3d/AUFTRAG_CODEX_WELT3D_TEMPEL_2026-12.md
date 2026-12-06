@@ -1,8 +1,15 @@
 # Auftrag an Codex: 3D-Welt für Level 2 „Tempel“ (Arbeitstitel)
 
-Stand 06.12.2026, geschrieben von Claude für Codex. Beginnen, sobald die Stilprobe des Waldes (`AUFTRAG_CODEX_WELT3D_LEVEL1_2026-12.md`, Paket 1) abgegeben ist.
+Stand 06.12.2026, **zweite Fassung** (am selben Tag ergänzt), geschrieben von Claude für Codex. Beginnen, sobald die Stilprobe des Waldes (`AUFTRAG_CODEX_WELT3D_LEVEL1_2026-12.md`, Paket 1) abgegeben ist.
 
 Technik, Format und Kamera gelten unverändert aus `AUFTRAG_CODEX_WELT3D_LEVEL2_2026-12.md`, Abschnitte 3 und 4. Die Zusätze aus dem Wald-Auftrag, Abschnitt 3, gelten auch hier (ebener Boden, Lesbarkeit zuerst, Laub mit hartem Alpha, Stamm und Krone getrennt, Licht-Marker, flaches Wasser).
+
+## Nachtrag der zweiten Fassung (Nutzer, 06.12.2026): der Zugang zum Bossplatz wechselt
+1. **Der Nutzer:** „Das soll nicht immer gleich sein. Also das soll man von oben rein, mal von unten, mal von links, rechts, je nachdem was man sieht, das soll random sein. Dementsprechend müssen auch die Eingänge anders sein. Das gilt für jedes Level und jedes Mal, wenn das passiert. Also wenn ich in die neue Zone übergehe ab Minute 25.“
+2. **Was daraus folgt:** Die Halle des Abstiegs hat **fünf Zugänge** (Süd, West, Ost, Nordwest, Nordost; je 6 m breit). Bis Minute 25 sind alle offen. Ab Minute 25 lässt das Spiel je Lauf einen zufällig offen und verschließt die anderen vier, immer außerhalb des Bildes.
+3. **Was du dafür baust** (Abschnitt 4, Paket 2, „Tore“): Hallentore mit Rahmen und Verschluss.
+4. **Der Grundriss liegt schon** unter `tempel/grundriss/` (`draufsicht.png`, `grundriss.json`, `grundriss.obj`), gebaut nach deinen sechs Orten aus der Stilprobe. Den Nordosthof belegst du frei.
+5. **Im versunkenen Tempel** (Ordner `level2/`) ist dafür nichts zu tun: Seine vier Tore haben Flügel, das Spiel schließt sie selbst.
 
 ## 0. Entscheidung des Nutzers (06.12.2026)
 - **Drei Level bilden einen Weg:** Level 1 Wald → **Level 2 Tempel** → Level 3 Versunkener Tempel.
@@ -61,6 +68,10 @@ Technik, Format und Kamera gelten unverändert aus `AUFTRAG_CODEX_WELT3D_LEVEL2_
 - **Tore:**
   - **Außentor** (Hauptstück, etwa 12 m breit): die Schauseite zum Wald, monumental, überwuchert, mit geschlossenen Torflügeln (Rahmen und Flügel getrennt). Es steht in Level 1 am Nordrand der Bosslichtung; seine Innenseite ist der Start von Level 2.
   - Hoftore zwischen den Höfen (5 m, offen).
+  - **Hallentore** für die fünf Zugänge der Halle des Abstiegs (Öffnung 6 m; Feld `tore` im Grundriss):
+    - `hallentor_rahmen`: steht immer und darf je Zugang anders aussehen (Varianten). Am Südzugang nur Pfeiler oder ein offener Bogen, nichts Geschlossenes über 1,2 m;
+    - der Verschluss als eigenes Teil, das die Öffnung ganz füllt: `verschluss_a` und `verschluss_b` (geschlossene Torflügel oder Fallgitter) und `verschluss_sued` (höchstens 1,2 m hoch oder ein Gitter aus Stäben, durch das man die Figur sieht);
+    - Verschluss 6 m breit und höchstens 0,8 m tief; Ursprung in der Mitte am Boden, die Breite entlang X. Das Spiel dreht das Teil in die Richtung des Zugangs.
 - **Abstieg** (Hauptstück, Nordende der Bossarena): große Treppe nach unten zwischen zwei Wächterfiguren, mit einem Gitter oder Siegelstein, der sie verschließt (eigenes Teil, damit das Spiel ihn öffnen kann); unten Wasser und türkises Leuchten (`_leuchten`, `licht_koralle`).
 - **Ausstattung:** Statuen (ganz, zerbrochen), Altar, Banner (schwingt), Kerzenfelder, Becken und Wasserrinnen (die Wasserfläche macht Claude), Opferschalen, Trümmer.
 - **Lichtträger:** Feuerschale groß, Fackelhalter an der Wand, Kerzengruppen, jeweils mit Licht-Marker.
@@ -69,8 +80,11 @@ Technik, Format und Kamera gelten unverändert aus `AUFTRAG_CODEX_WELT3D_LEVEL2_
 - **Vordergrund:** große Säulenstümpfe, Statuenfragmente, Mauerecken für den unteren Bildrand.
 - **Kontaktbogen** `bausatz/uebersicht.png`.
 
-### Paket 3: Ausgestaltung des ganzen Levels (sobald Claudes Grundriss liegt)
-- **Claude legt ab:** `FirstGame_ArtPack/world3d/tempel/grundriss/` (OBJ, Draufsicht, `grundriss.json`) mit Höfen nach deiner Liste, Wänden, Säulen, Toren, Start am Außentor, Spawnzonen und der Bossarena am Abstieg. Das Level misst etwa 85 × 85 m.
+### Paket 3: Ausgestaltung des ganzen Levels (nach dem Bausatz; der Grundriss liegt)
+- **Der Grundriss** liegt unter `FirstGame_ArtPack/world3d/tempel/grundriss/` (`grundriss.obj`, `draufsicht.png`, `grundriss.json`). Das Level misst 85,33 × 85,33 m, begehbar sind 78 × 78 m. Die Felder sind dieselben wie beim Wald: `plaetze` (deine sechs Orte und der freie Nordosthof), `elemente`, `wege`, `wasserflaechen` (Becken), `bossarena`, `tore`, `spawnzonen`, `start`.
+  - Das Element `boss_schaustueck` ist der Abstieg: 14 m breit, vom Nordrand der Halle bis zur Außenmauer.
+  - Der Vorhof endet an einer niedrigen Brüstung mit drei Öffnungen von 8 m.
+- **Der Grundriss ist Werkzeug, kein Gesetz.** Passt ein Ort nicht in seinen Platz, nenne im Bericht, was wo wie groß sein soll. Dann wird der Grundriss angepasst und nicht dein Entwurf beschnitten.
 - **Du setzt die Teile** über den Grundriss. Was den Weg versperrt, steht nur dort, wo der Grundriss es vorsieht.
 - **Export:** `tempel/platzierung.json`, `tempel/bodenkarte.png` und `tempel/wasserkarte.png` wie beim Wald (Legende der Bodenkarte in der README).
 
