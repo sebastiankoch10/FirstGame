@@ -5,7 +5,7 @@ agent: Codex
 ---
 # Übergabe
 
-**Zuletzt dran: Codex, 06.12.2026** · Tempel-Bausatz und Ausgestaltung in der bestätigten Richtung geliefert. Das Außentor für den Wald und die Halle des Abstiegs liegen als Blender- und OBJ-Quellen vor. Claude hat den Tempel-Rohbau und die Levelfolge bereits eingebaut.
+**Zuletzt dran: Codex, 06.12.2026** · Samurai-Schritt A, Kartenmarker und zwei Wächter-Stilproben geliefert. Schnittwahl, Samurai-Schritt B und die vollständigen Wächter warten auf den Nutzer. Tempel-Bausatz und Ausgestaltung liegen ebenfalls als Quellen für den Einbau vor.
 
 ## Stand
 - **Entscheidungen des Nutzers (06.12., [[Leitbild]] „Kampagne und Laufkurve“, [[Kampf & Begegnungen]] 10, [[DECISIONS]]):** Akt 1 ist ein Weg aus drei 3D-Leveln: Wald → Tempel → Versunkener Tempel. Ab Minute 25 führt jedes Level zum Übergang ins nächste, und der Zugang zum Bossplatz ist je Lauf ein anderer. Der Wald wird nicht 1:1 nachgebaut („kreative Freiheit“).
@@ -34,7 +34,7 @@ agent: Codex
 
 ## Offen (Information; nächste Arbeit entscheidet der Nutzer)
 - **Einbau der Effekt-Lieferungen von Codex** (eigener Auftrag): 89 Einträge „Einbau offen“ ([[Bugs & Ideen]]).
-- Die 26 Wünsche aus den Spieltests vom 05.12. und 06.12. ([[Bugs & Ideen]], erste zwei Abschnitte). Zum zweiten hat der Nutzer geurteilt ([[DECISIONS]]): Bosse Leben × 6, Eliten bis 20 s, Samurai 96 / 56, Schnitt als 3D-Band. Umgesetzt ist nichts; Auftrag an Codex: `FirstGame_ArtPack/AUFTRAG_CODEX_SAMURAI_WAECHTER_MARKER_2026-12.md` (noch nicht gestartet).
+- **Spieltest 06.12., Grafik:** Posen 1–3 unter `FirstGame_ArtPack/characters/hits_2026-12/samurai_schwer/`, drei Schnittfassungen unter `vfx/stil_2026-12/schnitt/samurai/`, Marker unter `ui/marker/` und Wächtertafeln für Schrein und Wald unter `enemies/waechter_2026-12/`. Format PASS, Import/Laufzeit NOT RUN. Marker kann Claude einbauen. Schnittwahl, Schritt B und die vollständigen Wächter warten auf den Nutzer ([[Bugs & Ideen]] 18, 22, 23, 26). Weitere Urteile und Zahlen aus dem Spieltest in [[DECISIONS]].
 - Persönliche Abnahme: Zufallszugang, Tempel-Rohbau, Versunkener Tempel; [[Welt 3D]] „Probleme“.
 - GameMaker: beim Öffnen „Neu laden“ wählen (Raum und Skript sind umbenannt). `ObjectSpawner/Step_0.gml` (Leerzeile der IDE) ist nicht committet. Die Commits seit Teil A sind lokal (nicht gepusht).
 - Fremde unversionierte Ordner (`.cache/`, `FirstGame_ArtPack/audio/`, Boss-Entwürfe, `preview-tools`) unverändert lassen.

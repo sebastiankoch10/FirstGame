@@ -1,0 +1,17 @@
+{
+  "format": "PNG RGBA",
+  "quelle": {
+    "werkzeug": "ImageGen integriert",
+    "ausgabe": "exec-77a5d57a-ae3a-4a99-b266-73f3df4ad045.png",
+    "referenz": "characters/posen_nachtrag_2026-12/samurai/kontaktbogen.png"
+  },
+  "prompts": [
+    "Create original pixel art ENEMY SPRITES for the user's own dark top-down RPG. The supplied samurai sprite atlas is ONLY a pixel-density, viewing-angle and palette-hardness style reference, never a character to add. Single raster sheet, 2 columns and 1 row, widely separated with large gutters, two complete figures fully visible, equal framing, a genuine transparent RGBA background, no lettering or cards, no extra objects. Both face toward the camera (direction DOWN, gameplay camera looks down from about 52 degrees, show top surfaces and front). In native art a standing silhouette is approximately 164 pixel rows tall. Each pose has a grounded visible stance and sharp thin edges. LEFT: quiet resting statue at its guard post, upright weight bearing. RIGHT: a heavy pre-hit attack pose, massive arm wound up to side near shoulder (do not cover face), strong feet and pivot, clearly readable from the gameplay angle. A massive original forest guardian, a dark basalt cairn wound in chestnut oak roots. The upper silhouette is a broad asymmetrical oak burl with a single broken prong and a few stiff leaves, distinct from a human helmet. The right heavy arm is a broad hooked living root which swings as the whole body pivots. Mottled moss and rust amber leaves follow the shoulders, with a round dormant amber knot on its breast. In rest it is tucked inward into an almost still stone-and-root pillar. In attack the right weight-bearing arm is raised, left arm braces low, legs widen and the eye in the amber knot is visible. Organic chest and long root forms, no big aura or particle effects. The main mass is brown charcoal and moss green, with restrained warm orange accent. Two poses of the EXACT SAME body. Sharp authentic 1px art clusters, limited palette with deliberate small clusters and selected highlights, no dithering carpet, no noise, no modern soft painting, no impact effects, no ground marks or floor. Original creature design. Keep all limbs, hands, props and foot tips within their own cell.",
+    "Eigenes Zeichen für den ruhenden Wächter, sechsteiliges Schweben und handgesetzte 16- und 12-Pixel-Symbole."
+  ],
+  "aufbereitung": "Alpha-Schnitt, ein einheitlicher Maßstab für beide Posen, gemeinsame Palette.",
+  "pruefung": {
+    "format": "PASS",
+    "laufzeit": "NOT RUN"
+  }
+}

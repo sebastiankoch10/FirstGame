@@ -1,0 +1,39 @@
+{
+  "stadium": "Stilprobe",
+  "richtung": "unten",
+  "zelle_px": [
+    256,
+    256
+  ],
+  "ursprung_px": [
+    128,
+    233
+  ],
+  "standlinie_y_px": 232,
+  "standhoehe_px": 164,
+  "dateien": {
+    "ruhen.png": {
+      "bilder": 1
+    },
+    "angriff.png": {
+      "bilder": 1,
+      "phase": "Ausholen"
+    }
+  },
+  "trefferbild_angriff": null,
+  "zeichen": {
+    "zelle_px": [
+      48,
+      48
+    ],
+    "ursprung_px": [
+      24,
+      24
+    ],
+    "bilder": 6,
+    "karten_px": [
+      16,
+      12
+    ]
+  }
+}
