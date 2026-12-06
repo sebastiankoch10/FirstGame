@@ -222,7 +222,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('scene', choices=sorted(SCENES))
     ap.add_argument('--class', dest='cls', default='Sword')
-    ap.add_argument('--level', type=int, default=0, help='0 Wald, 1 Tempel (3D, Rohbau), 2 Versunkener Tempel (3D)')
+    ap.add_argument('--level', type=int, default=0, help='0 Wald, 1 Tempel (3D), 2 Versunkener Tempel (3D)')
     ap.add_argument('--spell', default='LIGHTNING')
     ap.add_argument('--spell-level', type=int, default=9)
     ap.add_argument('--boss', default='storm_warden')

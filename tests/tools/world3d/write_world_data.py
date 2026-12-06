@@ -61,9 +61,10 @@ def world(key: str) -> str:
     gates = ','.join(f'[{gx(t["mitte"][0])},{gy(t["mitte"][1])},{u(t["breite"])},"{t["richtung"]}"]' for t in d['tore'])
     w = d['begehbar']['rechteck']
     walk = f'[{gx(w[0])},{gy(w[3])},{gx(w[2])},{gy(w[1])}]'
-    # water over the whole walkable ground (sunken temple) or none: the pools of the newer plans (wasserflaechen) wait
-    # for the water map of the kit
-    water = 0 if 'wasserflaechen' in d else u(d['wasser']['tiefe'])
+    # water over the whole walkable ground (sunken temple), or only in the pools of the newer plans (wasserflaechen):
+    # where they lie, the water map of the kit says (w3_water_at); without that map the world stays dry
+    water = u(d['wasser']['tiefe']) if 'wasser' in d else 0
+    pools = 'true' if 'wasserflaechen' in d else 'false'
     return '\n'.join([
         f'        {key}:{{key:"{key}",',
         f'            boxes:[{",".join(boxes)}],',
@@ -72,7 +73,7 @@ def world(key: str) -> str:
         f'            arena:{arena},boss:[{gx(a["boss"][0])},{gy(a["boss"][1])}],miniboss:[{gx(a["miniboss"][0])},{gy(a["miniboss"][1])}],',
         f'            spawns:[{spawns}],',
         f'            gates:[{gates}],front:[{front}],',
-        f'            walk:{walk},start:[{gx(d["start"][0])},{gy(d["start"][1])}],water:{water}}}'])
+        f'            walk:{walk},start:[{gx(d["start"][0])},{gy(d["start"][1])}],water:{water},pools:{pools}}}'])
 
 
 def build() -> str:
@@ -83,7 +84,8 @@ def build() -> str:
         '/// The kit of a world lies under datafiles/world3d/<key>. boxes [x0,y0,x1,y1,height,material,low], circles [x,y,r,height,',
         '/// material,low], bowls [x,y] (fire bowls: light and embers), arena [x0,y0,x1,y1,floor height], spawns [x0,y0,x1,y1],',
         '/// gates [x,y,width,side] (the ways into the boss place), front [x0,y0,x1,y1] (the piece on its north side that reaches',
-        '/// the rim; empty without one), walk [x0,y0,x1,y1]; water: height of the surface over the floor, 0 in a dry world.',
+        '/// the rim; empty without one), walk [x0,y0,x1,y1]; water: height of the surface over the floor, 0 in a dry world; pools: only where the',
+        '/// water map of the kit has it.',
         'function w3_world_data(_key) {',
         '    static D={',
         ',\n'.join(world(k) for k in WORLDS),

@@ -7,12 +7,18 @@
 //   shallow water: below the surface the stone takes the colour of the water and the net of light of Codex (a loop of
 //     pictures; two neighbours are blended)
 //   corals and blossoms carry a glow texture of their own; decals are blended over the floor by their alpha
+//   ground of a world without slabs (temple, forest): its materials from an atlas, laid over each other by the map of
+//     the kit (red, green, blue, then 1 - alpha cover layers 1 to 4 over the base); the materials repeat every tile
+//   foliage (fronds, leaves of crowns) is cut out by the alpha of its texture
+//   crowns of trees and overhangs open a clear spot around the hero: a 4 x 4 pattern of holes, denser to the middle
+//   shallow water only where the water map of the kit has it (green of the shade map; everywhere without a map)
 //   mist of the closing level (scripts/world_progression): violet haze beyond the edge of the zone
 //   mist with distance; alpha carries the distance to the camera for the depth of field (sh_w3_post)
 varying vec4 v_col;
 varying vec3 v_n;
 varying vec3 v_w;
 varying vec2 v_uv;
+varying vec3 v_s;
 
 uniform vec3 u_cam;
 uniform vec3 u_sun;
@@ -36,11 +42,40 @@ uniform vec3 u_water_col;
 uniform vec2 u_depth;     // distances that map to alpha 0 and 1
 uniform vec4 u_zone;      // mist of the closing level: centre x, y, radius of the clear ground, strength (0: none)
 uniform vec3 u_zone_col;
+uniform vec4 u_mode;      // 1: ground; 1: cut out by alpha; 1 / size of a ground tile in units; unused
+uniform vec4 u_gatlas;    // ground atlas: left u, width of a tile, top v of the first tile, height of a tile
+uniform vec2 u_gatlas2;   // v from one tile of the atlas to the next, number of layers over the base (0..4)
+uniform vec4 u_gmap;      // map of the ground cover on the room: left u, top v, u and v per unit
+uniform vec4 u_fade;      // hero in clip space x, y; radius of the clear spot in half heights; strength (0: none)
+uniform vec2 u_screen;    // size of the picture in pixels (aspect of the clear spot)
+
+vec3 ground_tex(float i, vec2 t) {
+    return texture2D(gm_BaseTexture, vec2(u_gatlas.x + t.x * u_gatlas.y, u_gatlas.z + i * u_gatlas2.x + t.y * u_gatlas.w)).rgb;
+}
+float bayer2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
+float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
 
 void main() {
     vec3 n = normalize(v_n);
-    vec4 tex = texture2D(gm_BaseTexture, v_uv);
+    vec4 tex;
+    if (u_mode.x > 0.5) {
+        vec4 mp = texture2D(u_glow, u_gmap.xy + v_w.xy * u_gmap.zw);
+        vec2 tt = fract(v_w.xy * u_mode.z);
+        vec3 g = ground_tex(0.0, tt);
+        if (u_gatlas2.y > 0.5) g = mix(g, ground_tex(1.0, tt), mp.r);
+        if (u_gatlas2.y > 1.5) g = mix(g, ground_tex(2.0, tt), mp.g);
+        if (u_gatlas2.y > 2.5) g = mix(g, ground_tex(3.0, tt), mp.b);
+        if (u_gatlas2.y > 3.5) g = mix(g, ground_tex(4.0, tt), 1.0 - mp.a);
+        tex = vec4(g, 1.0);
+    } else {
+        tex = texture2D(gm_BaseTexture, v_uv);
+    }
     if (u_part.x > 0.5 && tex.a < 0.02) discard;
+    if (u_mode.y > 0.5 && tex.a < 0.5) discard;
+    if (u_fade.w > 0.0) {
+        float r = length((v_s.xy / v_s.z - u_fade.xy) * vec2(u_screen.x / u_screen.y, 1.0));
+        if (bayer4(gl_FragCoord.xy) < (1.0 - smoothstep(0.45 * u_fade.z, u_fade.z, r)) * u_fade.w) discard;
+    }
     vec3 base = v_col.rgb * tex.rgb;
     float d = max(0.0, dot(n, -u_sun));
     float up = clamp(0.5 - 0.5 * n.z, 0.0, 1.0);
@@ -55,14 +90,14 @@ void main() {
     float side = 1.0 + clamp((n.x * gx + n.y * gy) * 28.0, -0.6, 0.9);
     vec3 src = max(m - u_lm_amb, 0.0) * 3.2 * side * step(0.000001, u_lm_rect.z);
     // water over the floor
-    float wd = clamp((v_w.z + u_water.x) / max(1.0, u_water.x), 0.0, 1.0);
+    float wd = clamp((v_w.z + u_water.x) / max(1.0, u_water.x), 0.0, 1.0) * texture2D(u_shade, v_w.xy * u_shade_k.xy).g;
     float t = u_water.y;
     vec2 q = v_w.xy * u_net_k.y;
     float net = mix(texture2D(u_net, q).r, texture2D(u_net2, q).r, u_net_k.x) * wd * up * u_water.z * (1.0 - 0.6 * sh);
     vec3 c = base * (light + src);
     c = mix(c, c * u_water_col * 1.6, wd * u_water.w);
     c += net * (light + src * 0.4) * vec3(0.6, 0.9, 0.95); // the net is moonlight: a fire brightens it only a little
-    c += texture2D(u_glow, v_uv).rgb * u_part.y;
+    if (u_mode.x < 0.5) c += texture2D(u_glow, v_uv).rgb * u_part.y;
     float zk = smoothstep(-70.0, 70.0, distance(v_w.xy, u_zone.xy) - u_zone.z) * u_zone.w;
     c = mix(c, u_zone_col, zk * (0.78 + 0.22 * sin(v_w.x * 0.011 + t * 0.5 + sin(v_w.y * 0.013 - t * 0.35) * 1.6)));
     float dist = length(v_w - u_cam);

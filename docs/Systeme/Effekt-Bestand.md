@@ -108,7 +108,7 @@ Woraus jeder Effekt im Spiel heute besteht und was ihm zur Regel „Ein Aussehen
 ## 9. Keine Effektform (bleibt per Code; OK des Nutzers 06.12.)
 - **Warn- und Trefferflächen:** `geo_fill`, `geo_fill_band`, `telegraph_*`, `hz_look_warning`, `hzd_slam_warning`. Sie sind die Trefferform selbst und müssen exakt bleiben.
 - **Markierungen:** `hostile_bullet_glow/rim`, `miniboss_marker_draw`, `boss_direction_draw`, `dwp_world_hint_draw`, `pickup_hint_draw`, `player_hit_outline_draw`.
-- **Schatten:** `fx_soft_shadow`, `fx_char_shadow`, `master_shadow_draw`, `w3_shadow_*`, `hz_pre_shadow`.
+- **Schatten:** `fx_soft_shadow`, `fx_char_shadow`, `master_shadow_draw`, `w3_shadow_*`, `hz_pre_shadow`; die Schatten- und Wasserkarte der 3D-Welt (`w3_shade_build`, Datentextur, seit 06.12.).
 - **Balken und HUD:** Lebensbalken und Zustände in `enemy_draw`, `player_health_draw`, `boss_hud_draw`, `combo_hud_draw`, `hud_minimap`, `element_hud_draw`, Menüs (ganze Skripte unter `ui_scripts` der Ausnahmeliste).
 - **Licht:** `vfx_glow_line`, `vfx_glow_disc`, `hz_soft_glow`, `hz_glow_radial`, `fx_attacks_draw`, `atmos_*`, Hitzeflimmern.
 - **Wetter und Atmosphäre:** `weather_draw`, `atmos_draw`, `atmos_flora_draw`, Nebelbänke.

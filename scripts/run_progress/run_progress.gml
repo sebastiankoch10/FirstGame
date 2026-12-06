@@ -88,13 +88,16 @@ function run_progress_build_ruin(_o) {
     }
     _o.built=true;return true;
 }
-/// 3D level: a place stands as pieces of the level's own kit (models of Codex; the forest builds its places from its
-/// scenery kit the same way): [piece, dx, dy, turn, scale, origin over the floor, radius that blocks, scale of the
-/// height]. The scales are those of the fixed placements of the level (thin pillars of full height, bowls of 0.86).
-/// Fire bowls and candles get flame and light, blossoms and corals their glow. Placeholders like the forest's until the
-/// user's own designs of the places exist. Built once per loaded level (the kit is loaded with the room).
+/// 3D level: a place stands as the piece Codex designed for its kind (kit.json "sites": fundort_ruine, _altar, _quelle,
+/// _schrein, _lager), with the lights and flames of its markers and its islands that block feet (the middle stays
+/// free, the hero explores it standing there). A kit without such a piece builds the place from pieces of the level
+/// instead: [piece, dx, dy, turn, scale, origin over the floor, radius that blocks, scale of the height]; fire bowls
+/// and candles get flame and light, blossoms and corals their glow. Built once per loaded level (the kit is loaded
+/// with the room).
 function run_progress_w3_build() {
     if(!w3_on() || global.w3.places)return;
+    var K=global.w3.kit;
+    if(is_struct(K) && variable_struct_names_count(K.sites)>0){run_progress_w3_sites(K);return;}
     static sets={
         ruin:[["saeule_bruch_hoch",-70,-30,0,.51,0,16,.97],["saeule_bruch",74,-12,60,.48,0,16,.95],["saeule_bruch_hoch",8,-84,140,.51,0,16,.77],["saeulen_trommel",34,46,35,.74,0,18,1],["geroell",-44,36,0,.85,-.4,0],["geroell",52,-56,120,.8,-.4,0],["kiesel",-8,60,40,.82,-.4,0]],
         altar:[["altar",0,-16,0,1,0,40],["kerzengruppe",-50,-10,0,.65,-56.2,0],["kerzengruppe",50,-10,180,.65,-56.2,0],["muscheln",-84,22,20,.85,-.4,0],["kiesel",86,26,70,.8,-.4,0]],
@@ -117,6 +120,24 @@ function run_progress_w3_build() {
             else if(q[0]=="bluete_mittel" || q[0]=="bluete_klein")array_push(W.lights,[4,px,py,9]);
             else if(q[0]=="koralle_mittel")array_push(W.lights,[3,px,py,9]);
         }
+        o.built=true;
+    }
+}
+/// The places of a run as the designed pieces of the kit (run_progress_w3_build): one light at the middle of the
+/// markers of a piece, a flame at each flame marker (with embers in a fire bowl).
+function run_progress_w3_sites(_K) {
+    var W=global.w3,p=run_progress();W.places=true;
+    for(var i=0;i<array_length(p.pois);i++) {
+        var o=p.pois[i];if(!variable_struct_exists(_K.sites,o.kind))continue;
+        var nm=_K.sites[$ o.kind];if(!w3_kit_add(nm,o.x,o.y))continue;
+        var pc=_K.idx[$ nm],M=_K.marks[pc],I=_K.isles[pc],n=array_length(M),lx=0,ly=0,lh=0;
+        for(var j=0;j<n;j++) {
+            var m=M[j];lx+=m[2]/n;ly+=m[3]/n;lh+=m[4]/n;
+            if(m[1]==0)array_push(W.bowls,[o.x+m[2],o.y+m[3],m[4]]);
+            if(m[1]>=0)w3_pix_flame_add(m[1],o.x+m[2],o.y+m[3],m[4]);
+        }
+        if(n>0)array_push(W.lights,[M[0][0],o.x+lx,o.y+ly,lh]);
+        for(var j=0;j<array_length(I);j++)w3_block_add(o.x+I[j][0],o.y+I[j][1],I[j][2]);
         o.built=true;
     }
 }

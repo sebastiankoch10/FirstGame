@@ -722,6 +722,7 @@
   }
  },
  "scales": {
+  "world3d.w3_shade_build": {"max": 1, "status": "bleibt", "grund": "Wasserkarte des Bausatzes in die Schattenkarte (Datentextur, kein Effekt)"},
   "ObjectMagnetOrb/Draw_0": {
    "max": 1,
    "status": "bleibt",

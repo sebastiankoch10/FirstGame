@@ -4,6 +4,11 @@ updated: 2026-12-06
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-06 · Claude · Tempel-Bausatz im Spiel (Übergabe von Codex, Teil 1)
+- Level 2 zeigt die Welt von Codex statt des Rohbaus: Boden nach Karte, Becken, ausblendende Kronen und Säulengänge, Laub ausgeschnitten, Verschlüsse in den Toren, Abstieg mit Wasser; die Fundorte von Codex in beiden 3D-Leveln (Sperrinseln aus dem Modell). Für den Wald vorbereitet: `PENDING` im Bauer, Lichtart 5, vierte Bodenschicht. [[DECISIONS]].
+- `scripts/world3d`, `w3_pixfx`, `run_progress`, `world_map`, `w3_worlds` (erzeugt), `shaders/sh_w3_world`, `sh_w3_water`, `tests/tools/world3d/build_kit.py`, `write_world_data.py`, `tests/world_harness.gml`, `tests/tools/vfx/effect_exceptions.json`, `datafiles/world3d/tempel/` (neu), `datafiles/world3d/schrein/`, `FirstGame.yyp`.
+- Stufe 3 PASS (`regression` 627, `feature` 1171, `boss` 235, `level` 48, `world` 173), Aufnahmen PASS; Befunde von `qa` und `visual-qa` behoben, der Rest steht in [[Bugs & Ideen]].
+
 ### 2026-12-06 · Codex · Wächter-Stilproben für Schrein und Wald
 - `FirstGame_ArtPack/enemies/waechter_2026-12/` enthält je eine Ruhe- und Ausholpose, Größenvergleich, sechs Zeichenbilder und zwei Kartensymbole. Beide Wächter stehen in der Ruhepose 164 px hoch.
 - Format und Schluss-Sichtprüfung PASS, Import/Laufzeit NOT RUN. Vollständige Wächter und Samurai-Schritt B warten auf den Nutzer. Siehe [[HANDOFF]] und [[Bugs & Ideen]].
@@ -122,31 +127,3 @@ updated: 2026-12-06
 
 ### 2026-12-05 · Codex · K47 Bausatz und Ausgestaltung
 - 65 Bauteile, 16 Kaustikbilder, 2337 Platzierungen über 56 Ankern des bestehenden Grundrisses sowie Blender-Quellen und vier Ansichten in `FirstGame_ArtPack/world3d/level2/`. Export und Platzierung PASS. Einbau und Laufzeitprüfung NOT RUN. Siehe [[Welt 3D]].
-
-### 2026-12-05 · Claude · Level 2 „Versunkener Schrein“ läuft in 3D (Stufe 1 und 2)
-- Neu: `scripts/world3d` (Kamera, Renderer, Kollision, zwei Ebenen), `scripts/w3_level2` (Spieldaten aus dem Grundriss), Shader `sh_w3_world`, Raum `RoomShrine`, `datafiles/world3d/level2/` (Bausatz von Codex), `ObjectController` Draw Begin; Werkzeuge `tests/tools/world3d/write_level2_data.py`, `build_level2_kit.py`, `setup_level2_resources.py`.
-- Einordnung der Zeichnungen: Figuren, Codex-Bögen und Texte aufrecht am Fußpunkt, Flächen und Warnungen am Boden (`technique_fx`, `reactions`, `combat_feedback`, `attack_fx`, `spell_v2`, `forest_enemies`, `equipment`, `spell_world_v2`); `level_worlds` (Level 2 → `RoomShrine`), `render_pipeline` (`w3_present`).
-- Tests: Runner und `qa.py` nehmen `datafiles/` mit; Feature prüft die Kamerarechnung; Aufnahme `record_scene.py --level 1`, `--at`, `--full`, `w3tour`. Stufe 3 PASS: docs, anchors, static, regression 627, feature 1165, boss 235, level 48, visual 30, world 100. Doku: [[Welt 3D]], [[Level & Welten]], [[Rendering & Pixelraster]], [[Tests & QA]], [[DECISIONS]], AGENTS.md.
-
-### 2026-12-05 · Claude · Reaktionsbögen von Codex eingebaut
-- Import `import_techniques.py` (99 `spr_tech_rx_*`); `scripts/reactions`: `rx_ignite` → Zündbogen am Körper → Form auf dem Zündbild (`rx_react`) → `rx_fire` auf dem Trefferbild; Felder mit Aufbau (`RX_HOLD_IO`), Formen am Körper (`rx_body_*`, Ferne in `ObjectMonster` Draw), Wolkenschläge (`rx_strike`), Seelenflammen-Sprung, Heilfunken.
-- `technique_fx`: Bögen mit vier Spalten, Element je Ebene; `style_colors`: Materialrampen `style_material`, `style_ramp_any`; Namen der Reaktionen in der Lesbarkeitsebene (`Draw_73`); Prisma-Strahlen in Licht (Fehler).
-- Tests: Feature prüft Zündung → Form → Schaden, Bögen, Felder, Körperformen; Aufnahme `record_scene.py techrx` (neu). Doku: [[Zauber & Passiva]], [[Techniken & Farben]], [[Licht, Wetter & Effekte]], [[Tests & QA]], [[DECISIONS]], [[Bugs & Ideen]].
-
-### 2026-12-05 · Codex · 3D-Stilprobe und Elementreaktionen
-- Paket 1 „Versunkener Schrein“: neun Blender-Teile mit OBJ/MTL, UVs, Material-/Leuchttexturen, Markern, Biegegewichten und zwei Eevee-Bildern (`FirstGame_ArtPack/world3d/level2/README.md`); Bausatzausbau wartet auf die Look-Entscheidung des Nutzers.
-- Alle zwölf Reaktionsgruppen geliefert (`FirstGame_ArtPack/vfx/stil_2026-12/reaktionen/README.md`): 15 Ordner/81 Ebenen-PNGs, sieben Zündzeilen, Schleifen mit Aufbau/Vergehen, kein Haki. PASS: docs, Export-, Format-, Größen-, Loopheuristik- und unabhängige technische Sicht-/Werkzeugprüfung. Import/Laufzeit NOT RUN; kein Spielcode, keine Ressourcen, kein Push.
-
-### 2026-12-05 · Claude · 3D-Welt gestartet, Altmodus und Haki raus, Tests überarbeitet
-- 3D-Welt für Level 2 (Nutzer): Kanon ([[Leitbild]] G8, [[Visuelles Leitbild & Animation]] 4.3, [[Technische Architektur]] R5, Roadmap K47, [[DECISIONS]]), Codex-Aufträge `FirstGame_ArtPack/world3d/AUFTRAG_CODEX_WELT3D_LEVEL2_2026-12.md` und Reaktionen, Grundriss und Werkzeuge `tests/tools/world3d/` (`build_grundriss_level2.py`, `preview_camera.py`, `convert_obj.py`), neue Notiz [[Welt 3D]]. Im Spiel noch nichts 3D.
-- Altmodus komplett raus: alte 18 + 18 Fähigkeiten aus `spell`, `spell_v2`, `cast_spell`, `spell_vfx`, `fx_spells`, `apply_passives`, `gameplay`, `class_weapons` (alte 4-/12-Schritt-Abfolge), `talents`, `spell_ui_v2`, `spell_choices_v2` u. a.; Katalog 12 + 12 (`build_spell_v2_catalog.py`); Suite `classes`, Ability-Bench, Copilot-Agent und 35 alte Berichte gelöscht; Geometrie-Prüfungen in die Boss-Suite (`units`).
-- Haki raus (Rang 9 nicht stärker, Technikbögen zeigen Stufe 6), Filter-Probe im Code entfernt; Agenten `.claude/agents/*`, `.codex/agents/*`, `tests/tools/qa.py`, Telemetrie-Anker (`class_move_release`). Ressourcen-Entfernung wartet auf geschlossenes GameMaker ([[Bugs & Ideen]]).
-
-### 2026-12-05 · Claude · Reaktionen: Abschluss zündet, Zustand am ganzen Körper, Linienfenster, Testhilfen
-- Nur Hit 3, 6, 9 mit Element zünden (Stempel für Geschosse und späte Flächen), Zündmoment (Aufblitzen, Anschwellen, kleiner Funkenstoß), Reaktionsnamen in Großbuchstaben (vorher nur der erste Buchstabe sichtbar): `scripts/reactions`, `spell` (Quelle an `rx_weapon_hit`), `class_weapons`.
-- Ganzkörper-Zustand, Eis hellblau mit angehaltenem Bild, Blitz zuckt: `gameplay` (`enemy_draw`), `ObjectMonster` Create, Puppe in `test_room`.
-- Fenster der Verbindungslinien im Zauber-Reiter (`menu_v3`), Spawn-Anzahl in Zehnern (`test_room`), Knopf „Stufenaufstieg (Test)“ über den Testhilfen (`hud`).
-- Tests: Feature-Stufe 19 erweitert; Szene `combat --learn` und Reaktionszahl im Ergebnis (`record_scene.py`, `scene_harness.gml`). Doku: Progression & Builds, Fähigkeiten VFX & Audio, Kampf & Begegnungen, DECISIONS, Zauber & Passiva, Gegner & Spawns, UI HUD & Menüs, Boss-Testmodus, Bugs & Ideen.
-
-### 2026-12-05 · Claude · Urteil zur HD-2D-Probe
-- Nutzer: Filter-Probe abgelehnt, gemeint war eine 3D-Welt; später ein Level in 3D. Eingetragen: [[DECISIONS]], [[Roadmap & Vertical Slice]] Zeile 14, [[Bugs & Ideen]], [[Rendering & Pixelraster]], HANDOFF. Code unverändert.

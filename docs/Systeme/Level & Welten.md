@@ -5,7 +5,7 @@ updated: 2026-12-06
 # Level & Welten
 
 ## Zweck
-Drei Welten: der Wald (Level 1, `Room1`, handgebauter Master-Wald, 2D) und zwei echte 3D-Welten im Raum `RoomWorld3D` ([[Welt 3D]]): der Tempel (Level 2, seit 06.12. als Rohbau aus seinem Grundriss, die Grafik folgt) und der Versunkene Tempel (Level 3; 05.–06.12. Level 2 „Versunkener Schrein“). Sumpf und Aschenfrost-Ruinen sind auf Nutzerauftrag aus dem Spiel entfernt (Räume, Layouts und 391 Sprites gelöscht; Git-Historie).
+Drei Welten: der Wald (Level 1, `Room1`, handgebauter Master-Wald, 2D) und zwei echte 3D-Welten im Raum `RoomWorld3D` ([[Welt 3D]]): der Tempel (Level 2, seit 06.12. mit Bausatz und Ausgestaltung von Codex) und der Versunkene Tempel (Level 3; 05.–06.12. Level 2 „Versunkener Schrein“). Sumpf und Aschenfrost-Ruinen sind auf Nutzerauftrag aus dem Spiel entfernt (Räume, Layouts und 391 Sprites gelöscht; Git-Historie).
 
 ## Wichtige Dateien
 - `scripts/level_worlds`: Leveldefinitionen (Schwierigkeit, Wetter, Musik, Boss-Gewichte), Gegnerpools.

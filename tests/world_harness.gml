@@ -299,19 +299,27 @@ function wp_controller_tick() {
             if(f>2400){wp_check(false,"forward case timed out in phase "+s.phase);wp_next_case();}
         } break;
         case "temple": {
-            // Level 2 (user 06.12.2026): the temple, a dry 3D world that shows the grey model of its floor plan until its kit
-            // is delivered. From minute 25 one gate of the hall of the descent stays open, drawn from the seed of the run;
-            // the others close out of view. Then on into level 3, which runs in the same room.
+            // Level 2 (user 06.12.2026): the temple, a 3D world with the kit of Codex: one ground of four materials laid by
+            // its map, shallow pools where its water map has them, crowns and arcades that fade around the hero, closures
+            // in the gates. From minute 25 one gate of the hall of the descent stays open, drawn from the seed of the run;
+            // the others close out of view with the closures of the kit. Then on into level 3, which runs in the same room.
             if(f==4) {
                 var L=w3_level();
                 wp_check(room==RoomWorld3D && w3_on() && L.key=="tempel" && level_def().world_name=="Tempel","level 2 is the temple, a 3D world in the room of the 3D levels ("+L.key+")");
-                wp_check(!is_struct(global.w3.kit) && global.w3.water==0,"no kit yet: the grey model of the floor plan, a dry world");
+                var K=global.w3.kit,okk=is_struct(K) && K.n>300 && is_struct(K.ground) && global.w3.ground_vb!=-1 && global.w3.deep_vb!=-1 && array_length(K.gates)==5 && array_length(K.holes)==1;
+                wp_check(okk,"the kit of Codex stands at its places, on one ground plane laid by the map, with its five closures and the opening of the descent ("+(is_struct(K) ? string(K.n) : "no kit")+")");
+                var fades=0,fade_hide=0;if(is_struct(K))for(var q=0;q<K.n;q++)if(K.pf[q]&2){fades++;if(K.pf[q]&1)fade_hide++;}
+                wp_check(fades>0 && fade_hide==0 && global.w3.fade[3]>0,"crowns and arcades fade around the hero and never hide a figure ("+string(fades)+")");
+                var wet=-1;if(is_struct(K) && K.wgrid!=-1)for(var i=0;i<K.wcols*K.wrows && wet<0;i++)if(buffer_peek(K.wgrid,i,buffer_u8)>0 && w3_water_round(((i mod K.wcols)+.5)*K.wcell,((i div K.wcols)+.5)*K.wcell,51))wet=i; // a splash fits in this pool
+                wp_check(global.w3.water>0 && wet>=0 && !w3_water_at(L.start[0],L.start[1]),"shallow water lies only in the pools of the water map; the start is dry");
                 wp_check(point_distance(pl.x,pl.y,L.start[0],L.start[1])<60 && !w3_blocked(pl.x,pl.y,20),"the hero starts at the start of this floor plan, on free ground ("+string(round(pl.x))+","+string(round(pl.y))+")");
                 wp_check(dwp_level_enabled() && s.built && s.fixed && s.phase=="open" && array_length(s.gates)==5 && s.gate_open<0,"the hall of the descent is the boss place with five gates, none chosen before minute 25");
                 var open_ok=true;for(var i=0;i<array_length(s.gates);i++)if(w3_blocked(s.gates[i].x,s.gates[i].y,10) || w3_blocked(s.gates[i].ox,s.gates[i].oy,20))open_ok=false;
                 wp_check(open_ok && array_length(global.w3.gates_shut)==0,"every gate and the ground in front of it is free");
                 var r0=array_length(global.w3.pix.rings);w3_pix_ring(L.start[0],L.start[1],2);
-                wp_check(array_length(global.w3.pix.rings)==r0,"a step leaves no ring on dry ground");
+                var r1=array_length(global.w3.pix.rings);if(wet>=0)w3_pix_ring(((wet mod K.wcols)+.5)*K.wcell,((wet div K.wcols)+.5)*K.wcell,2);
+                var r2=array_length(global.w3.pix.rings);if(wet>=0)w3_pix_ring(((wet mod K.wcols)+.5)*K.wcell-K.wcell,((wet div K.wcols)+.5)*K.wcell,2);
+                wp_check(r1==r0 && r2==r1+1 && array_length(global.w3.pix.rings)==r2,"a step leaves no ring on dry ground, one in a pool, none that would run over its rim");
                 // the draw: the same seed gives the same gate, and over many seeds every side comes up about equally often
                 var keep=s.rng,cnt=[0,0,0,0],same=true;
                 for(var sd=1;sd<=400;sd++){s.rng=max(1,sd mod 2147483646);var g1=dwp_gate_draw();s.rng=max(1,sd mod 2147483646);var g2=dwp_gate_draw();if(g1!=g2)same=false;cnt[s.gates[g1].side]++;}
@@ -329,7 +337,9 @@ function wp_controller_tick() {
                     wp_check(s.phase=="closing" && o>=0 && s.gate_side==s.gates[o].side && s.gate_x==s.gates[o].x,"at minute 25 the mist starts and one gate is this run's way in (gate "+string(o)+", "+dwp_gate_name(o)+")");
                     wp_check(o>=0 && s.gates[o].side==2 && s.seed==global.dwp_seed_override,"the seed of the run decides: this one opens a gate in the north, behind the hall (seed "+string(s.seed)+")");
                     wp_check(sealed && nshut==4 && array_length(global.w3.gates_shut)==4,"the four other gates, all out of view, are closed and block feet ("+string(nshut)+")");
-                    wp_check(global.w3.gate_vb!=-1,"a world without a kit shows them as grey blocks");
+                    var K=global.w3.kit,cl=0;
+                    for(var j=0;j<array_length(K.gates);j++){var c=K.gates[j];if(!array_contains(global.w3.gates_shut,c[0]))continue;for(var q=0;q<K.n;q++)if(K.pp[q]==c[1] && point_distance(K.px[q],K.py[q],c[2],c[3])<1){cl++;break;}}
+                    wp_check(global.w3.gate_vb==-1 && cl==4,"in each closed gate stands the closure Codex placed for it ("+string(cl)+")");
                     var e2=global.wp_e2,gr=w3_gate_rect(0,30),out_ok=instance_exists(e2) && !(e2.x>gr[0] && e2.x<gr[2] && e2.y>gr[1] && e2.y<gr[3]) && e2.y>s.gates[0].y && point_distance(e2.x,e2.y,s.gates[0].ox,s.gates[0].oy)<140 && !w3_blocked(e2.x,e2.y-6,0);
                     wp_check(out_ok,"the enemy that stood in the opening of the south gate was set on the ground in front of it"+(instance_exists(e2) ? " ("+string(round(e2.x))+","+string(round(e2.y))+")" : ""));
                     if(instance_exists(e2))with(e2)instance_destroy();
@@ -386,12 +396,16 @@ function wp_controller_tick() {
                 wp_check(r1==r0+1 && array_length(X.rings)==r1,"a splash leaves a ring on the water, none on the dry floor of the hall");
                 // places and goals of a run in the 3D level (scripts/run_progress): free ground away from the hall, built from the kit
                 global.run_progress_force=true;run_progress_reset();global.run_progress.seed=WP_PLACE_SEED;global.run_progress.rng=WP_PLACE_SEED;run_progress_place(); // a fixed layout: the reset seeds the places from the clock, the suite must repeat
-                var rp=run_progress(),okp=array_length(rp.pois)>0,n0=K.n,nbuilt=0;
+                var rp=run_progress(),okp=array_length(rp.pois)>0,n0=K.n,nbuilt=0,nl0=array_length(global.w3.lights),nf0=array_length(X.flames),kinds_ok=true;
                 for(var i=0;i<array_length(rp.pois);i++){var o=rp.pois[i];if(w3_blocked(o.x,o.y,90) || point_in_rectangle(o.x,o.y,L.arena[0]-190,L.arena[1]-190,L.arena[2]+190,L.arena[3]+190))okp=false;}
                 run_progress_w3_build();
                 for(var i=0;i<array_length(rp.pois);i++)if(run_progress_explore_kind(rp.pois[i].kind) && rp.pois[i].built)nbuilt++;
+                for(var q=n0;q<K.n;q++){var nm=K.names[K.pp[q]];if(string_pos("fundort_",nm)!=1)kinds_ok=false;}
                 wp_check(okp,"the places of the run lie on free ground, away from walls and the hall ("+string(array_length(rp.pois))+")");
-                wp_check(nbuilt>0 && K.n>n0 && array_length(global.w3.blocks)>0 && array_length(X.flames)>15,"the places stand as pieces of the kit, with their fires and blocking ("+string(nbuilt)+" places, "+string(K.n-n0)+" pieces)");
+                wp_check(nbuilt>0 && K.n-n0==nbuilt && kinds_ok && array_length(global.w3.blocks)>0 && array_length(global.w3.lights)>nl0 && array_length(X.flames)>nf0,
+                    "each place stands as the piece Codex designed for its kind, with its lights, flames and islands that block ("+string(nbuilt)+" places, "+string(K.n-n0)+" pieces)");
+                var free=true;for(var i=0;i<array_length(rp.pois);i++)if(rp.pois[i].built && w3_blocked(rp.pois[i].x,rp.pois[i].y,20))free=false;
+                wp_check(free,"the middle of every place stays free: the hero explores it standing there");
                 var mg=world_map_goal();
                 wp_check(is_struct(mg) && mg.label=="Saal" && array_length(rp.goals)>0,"the map of the shrine names the hall as the goal, the run has its optional goals");
                 wp_check(!pad_cursor_mode(),"the stick moves the hero in the 3D level");

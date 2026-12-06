@@ -139,8 +139,9 @@ function w3_camera_set() {matrix_set(matrix_view,global.w3.view);matrix_set(matr
 /// Called by ObjectController Create in every room: builds the world of the 3D level, or switches it off.
 /// What the level looks like is the kit of Codex at the places of Codex (w3_kit_load: slabs, tiles, walls, pillars,
 /// gates, plants, decals); built here are only the ground under the joints of the slabs, the body of the dry hall under
-/// its tiles and the water surface. Without the kit files the floor plan is built as a grey model (the temple until
-/// its kit is delivered).
+/// its tiles and the water surface. A world without slabs (temple, forest) gets one ground plane around the openings of
+/// its floor, coloured from its materials by the map of the kit (sh_w3_world, ground mode), and water only where its
+/// water map says so. Without the kit files the floor plan is built as a grey model.
 function w3_room_start() {
     global.w3_draw=false;global.w3_fx=false;global.w3_nav_on=false;
     if(variable_global_exists("w3") && is_struct(global.w3))w3_free();
@@ -152,10 +153,10 @@ function w3_room_start() {
     var fmt=vertex_format_end(),vb=vertex_create_buffer();
     var sf=surface_create(4,4);surface_set_target(sf);draw_clear(c_white);surface_reset_target();
     var wspr=sprite_create_from_surface(sf,0,0,4,4,false,false,0,0),white=sprite_get_texture(wspr,0);surface_free(sf);
-    var kit=w3_kit_load(fmt,white),use=is_struct(kit),a=L.arena;
+    var kit=w3_kit_load(fmt,white),use=is_struct(kit),a=L.arena,gr=use && is_struct(kit.ground);
     vertex_begin(vb,fmt);
     if(use) {
-        w3_quad_floor(vb,-600,-600,room_width+600,room_height+600,7,w3_material(7)); // under the lowest slab (a settled one sinks to 4.3)
+        if(!gr)w3_quad_floor(vb,-600,-600,room_width+600,room_height+600,7,w3_material(7)); // under the lowest slab (a settled one sinks to 4.3)
         w3_box(vb,a[0],a[1],a[2],a[3],a[4]-1.2,w3_material(8),0);
     } else {
         w3_quad_floor(vb,-600,-600,room_width+600,room_height+600,0,w3_material(5));
@@ -164,8 +165,13 @@ function w3_room_start() {
         for(var i=0;i<array_length(L.boxes);i++){var e=L.boxes[i];w3_box(vb,e[0],e[1],e[2],e[3],e[4],w3_material(e[5]));}
         for(var i=0;i<array_length(L.circles);i++){var e=L.circles[i];w3_cylinder(vb,e[0],e[1],e[2],e[3],w3_material(e[4]),w3_floor_z(e[0],e[1]));}
     }
-    vertex_end(vb);vertex_freeze(vb);
+    vertex_end(vb);
+    // a world without slabs builds nothing here; an empty buffer must not be frozen (Direct3D refuses a buffer of size 0)
+    if(vertex_get_number(vb)>0)vertex_freeze(vb);else{vertex_delete_buffer(vb);vb=-1;}
     var wvb=vertex_create_buffer();vertex_begin(wvb,fmt);w3_quad_floor(wvb,-600,-600,room_width+600,room_height+600,-L.water,c_white);vertex_end(wvb);vertex_freeze(wvb); // the water surface
+    var gvb=-1,dvb=-1;
+    if(gr){gvb=vertex_create_buffer();vertex_begin(gvb,fmt);w3_ground_quads(gvb,kit.holes);vertex_end(gvb);vertex_freeze(gvb);}
+    if(use && array_length(kit.deep)==5){var d=kit.deep;dvb=vertex_create_buffer();vertex_begin(dvb,fmt);w3_quad_floor(dvb,d[0],d[1],d[2],d[3],d[4],c_white);vertex_end(dvb);vertex_freeze(dvb);} // water at the foot of a stair below the floor
     // lights [kind,x,y,height]: of the kit (fire bowls, candles, lantern, corals, blossoms), else the fire bowls of the
     // floor plan; bowls [x,y,height] for the embers
     var lights=use ? kit.lights : [],bowls=[];
@@ -173,7 +179,7 @@ function w3_room_start() {
     for(var i=0;i<array_length(lights);i++)if(lights[i][0]==0)array_push(bowls,[lights[i][1],lights[i][2],lights[i][3]]);
     var p=instance_exists(ObjectPlayer) ? ObjectPlayer : noone;
     var fx=p!=noone ? p.x : L.start[0],fy=p!=noone ? p.y : L.start[1],nets=use && array_length(kit.net)>0;
-    global.w3={on:true,fmt:fmt,vb:vb,kit:kit,white_spr:wspr,white:white,stone:use ? kit.stone : white,lights:lights,bowls:bowls,water_vb:wvb,water:L.water,
+    global.w3={on:true,fmt:fmt,vb:vb,kit:kit,white_spr:wspr,white:white,stone:use ? kit.stone : white,lights:lights,bowls:bowls,water_vb:wvb,water:(L.pools && !(use && kit.wgrid!=-1)) ? 0 : L.water,ground_vb:gvb,deep_vb:dvb,
         fx:fx,fy:fy,basis:w3_basis(fx,fy),view:w3_view_matrix(fx,fy),pid:matrix_build_identity(),vr:[fx-900,fy-500,fx+900,fy+400],
         hidden:[],vis:[],vis_n:0,vis_frame:-1,u:undefined,world:-1,out:-1,soft:-1,soft2:-1,shade:-1,ww:0,wh:0,am:0,ax:0,ay:0,time:0,ember:0,frame:0,lm:undefined,
         shadow_spr:w3_shadow_sprite(),shadow_col:make_color_rgb(5,10,20),
@@ -190,8 +196,12 @@ function w3_room_start() {
         depth:[700,1700],dof:[.085,.2,.9],vig:[.3,.4],
         // mist of the closing level (w3_step): centre, radius of the clear ground, presence 0..1; its colour and strength
         zone:[0,0,100000,0],mist_col:[.2,.14,.3],mist:.62,
-        // colours of the lights by kind (fire bowl, candles, lantern, blue coral, violet blossom) and the cool ambient of the figures
-        fire:make_color_rgb(255,150,64),light_col:[make_color_rgb(255,150,64),make_color_rgb(255,190,120),make_color_rgb(255,170,90),make_color_rgb(90,150,255),make_color_rgb(190,110,255)],
+        // colours of the lights by kind (fire bowl, candles, lantern, blue coral, violet blossom, glowing plant of the
+        // forest) and the cool ambient of the figures
+        fire:make_color_rgb(255,150,64),light_col:[make_color_rgb(255,150,64),make_color_rgb(255,190,120),make_color_rgb(255,170,90),make_color_rgb(90,150,255),make_color_rgb(190,110,255),make_color_rgb(120,235,190)],
+        // crowns of trees and overhangs fade around the hero (w3_world_submit): his point in clip space, the radius of
+        // the clearing in half heights of the picture, strength; set each frame by w3_fade_point
+        fade:[0,0,.5,0],
         tint:make_color_rgb(178,186,206),pix:undefined,nav:undefined,blocks:[],places:false,
         // gates of the boss place the course of the level has closed (w3_gate_close): their numbers, the rectangles that
         // block feet, the grey model of a world without a kit
@@ -200,7 +210,8 @@ function w3_room_start() {
 }
 function w3_free() {
     var W=global.w3;
-    vertex_delete_buffer(W.vb);vertex_format_delete(W.fmt);
+    if(W.vb!=-1)vertex_delete_buffer(W.vb);
+    vertex_format_delete(W.fmt);
     if(sprite_exists(W.white_spr))sprite_delete(W.white_spr);
     if(sprite_exists(W.shadow_spr))sprite_delete(W.shadow_spr);
     if(is_struct(W.kit)) {
@@ -214,6 +225,40 @@ function w3_free() {
     if(surface_exists(W.shade))surface_free(W.shade);
     vertex_delete_buffer(W.water_vb);
     if(W.gate_vb!=-1)vertex_delete_buffer(W.gate_vb);
+    if(W.ground_vb!=-1)vertex_delete_buffer(W.ground_vb);
+    if(W.deep_vb!=-1)vertex_delete_buffer(W.deep_vb);
+    if(is_struct(W.kit) && W.kit.wgrid!=-1)buffer_delete(W.kit.wgrid);
+}
+/// The ground plane of a world without slabs, at floor height, as rectangles around the openings of its floor (the stair
+/// of the descent in the temple): the room with a margin, cut by each opening into at most four strips.
+function w3_ground_quads(_vb,_holes) {
+    var R=[[-600,-600,room_width+600,room_height+600]];
+    for(var h=0;h<array_length(_holes);h++) {
+        var o=_holes[h],out=[];
+        for(var i=0;i<array_length(R);i++) {
+            var r=R[i];
+            if(o[0]>=r[2] || o[2]<=r[0] || o[1]>=r[3] || o[3]<=r[1]){array_push(out,r);continue;}
+            if(o[1]>r[1])array_push(out,[r[0],r[1],r[2],o[1]]);
+            if(o[3]<r[3])array_push(out,[r[0],o[3],r[2],r[3]]);
+            var y0=max(r[1],o[1]),y1=min(r[3],o[3]);
+            if(o[0]>r[0])array_push(out,[r[0],y0,o[0],y1]);
+            if(o[2]<r[2])array_push(out,[o[2],y0,r[2],y1]);
+        }
+        R=out;
+    }
+    for(var i=0;i<array_length(R);i++){var r=R[i];w3_quad_floor(_vb,r[0],r[1],r[2],r[3],0,c_white);}
+}
+/// Is there water at a ground point? The sunken temple stands in water everywhere outside its dry hall; the temple and
+/// the forest have shallow water only where their water map says so (water_grid.bin of the kit).
+function w3_water_at(_x,_y) {
+    var W=global.w3;if(W.water<=0 || w3_floor_z(_x,_y)<0)return false;
+    var K=W.kit;if(!is_struct(K) || K.wgrid==-1)return true;
+    var c=floor(_x/K.wcell),r=floor(_y/K.wcell);if(c<0 || r<0 || c>=K.wcols || r>=K.wrows)return false;
+    return buffer_peek(K.wgrid,r*K.wcols+c,buffer_u8)>0;
+}
+/// Water under a whole ring of radius _r (a ring on the water must not run over the rim of a pool or the hall).
+function w3_water_round(_x,_y,_r) {
+    return w3_water_at(_x,_y) && w3_water_at(_x-_r,_y) && w3_water_at(_x+_r,_y) && w3_water_at(_x,_y-_r) && w3_water_at(_x,_y+_r);
 }
 /// Kit and placement of Codex from the included files (tests/tools/world3d/build_kit.py); undefined when they
 /// are missing. Every piece is a set of frozen buffers (solid parts and decals); every instance of the level gets its
@@ -223,16 +268,19 @@ function w3_kit_load(_fmt,_white) {
     var dir=working_directory+"world3d/"+w3_level().key+"/",fn=dir+"kit.json";
     if(!file_exists(fn))return undefined;
     var b=buffer_load(fn),txt=buffer_read(b,buffer_text);buffer_delete(b);
-    var k=json_parse(txt),out={pieces:[],sprites:[],tex:{},vbs:[],stone:_white,net:[],lights:[],flames:[],n:0,pm:[],pp:[],pf:[],px:[],py:[],cells:[],cols:0,rows:0,idx:{},flag:[]};
+    var k=json_parse(txt),out={pieces:[],names:[],sprites:[],tex:{},spr:{},vbs:[],stone:_white,net:[],lights:[],flames:[],n:0,pm:[],pp:[],pf:[],px:[],py:[],cells:[],cols:0,rows:0,idx:{},flag:[],
+        marks:[],isles:[],gates:[],sites:{},holes:[],deep:[],ground:undefined,wmask:-1,wspr:-1,wuv:[0,0,0,0],wgrid:-1,wcols:0,wrows:0,wcell:1};
     for(var i=0;i<array_length(k.pieces);i++) {
         var src=k.pieces[i].parts,opaque=[],over=[];
         for(var j=0;j<array_length(src);j++) {
             var f=dir+src[j].file;if(!file_exists(f))continue;
             var raw=buffer_load(f),pvb=vertex_create_buffer_from_buffer(raw,_fmt);buffer_delete(raw);vertex_freeze(pvb);array_push(out.vbs,pvb);
-            var tx=w3_kit_texture(out,dir,src[j].texture),gl=w3_kit_texture(out,dir,src[j].glow),part={vb:pvb,tex:tx==-1 ? _white : tx,glow:gl,lit:gl!=-1};
-            if(src[j].decal)array_push(over,part);else array_push(opaque,part);
+            var tx=w3_kit_texture(out,dir,src[j].texture),gl=w3_kit_texture(out,dir,src[j].glow),part={vb:pvb,tex:tx==-1 ? _white : tx,glow:gl,lit:gl!=-1,cut:src[j].decal==2};
+            if(src[j].decal==1)array_push(over,part);else array_push(opaque,part); // 2: foliage, cut out by its alpha
         }
-        array_push(out.pieces,{opaque:opaque,over:over});out.idx[$ k.pieces[i].name]=i;array_push(out.flag,1);
+        var pc=k.pieces[i];
+        array_push(out.pieces,{opaque:opaque,over:over});array_push(out.names,pc.name);out.idx[$ pc.name]=i;array_push(out.flag,1);
+        array_push(out.marks,variable_struct_exists(pc,"marks") ? pc.marks : []);array_push(out.isles,variable_struct_exists(pc,"islands") ? pc.islands : []);
     }
     var st=w3_kit_texture(out,dir,k.stone);if(st!=-1)out.stone=st;
     for(var i=0;i<array_length(k.net);i++){var t=w3_kit_texture(out,dir,k.net[i]);if(t!=-1)array_push(out.net,t);}
@@ -250,6 +298,28 @@ function w3_kit_load(_fmt,_white) {
     out.n=n;out.pm=pm;out.pp=pp;out.pf=pf;out.px=px;out.py=py;out.cells=cells;out.cols=cols;out.rows=rows;
     for(var i=0;i+3<array_length(k.lights);i+=4)array_push(out.lights,[k.lights[i],k.lights[i+1],k.lights[i+2],k.lights[i+3]]);
     for(var i=0;i+3<array_length(k.flames);i+=4)array_push(out.flames,[k.flames[i],k.flames[i+1],k.flames[i+2],k.flames[i+3]]);
+    // what a world adds (build_kit.py): closures of the gates, the pieces of the places of a run, openings in the
+    // ground, water below the floor, the ground of a world without slabs (atlas of its materials and map of their
+    // cover; the atlas sprite need not fill its texture, so its uvs go into the numbers), the water map
+    if(variable_struct_exists(k,"gates"))out.gates=k.gates;
+    if(variable_struct_exists(k,"sites"))out.sites=k.sites;
+    if(variable_struct_exists(k,"holes"))out.holes=k.holes;
+    if(variable_struct_exists(k,"deep"))out.deep=k.deep;
+    if(variable_struct_exists(k,"ground")) {
+        var g=k.ground,at=w3_kit_texture(out,dir,g.atlas),mp=w3_kit_texture(out,dir,g.map);
+        if(at!=-1 && mp!=-1) {
+            var uv=sprite_get_uvs(out.spr[$ g.atlas],0),ur=uv[2]-uv[0],vr=uv[3]-uv[1];
+            var mv=sprite_get_uvs(out.spr[$ g.map],0);
+            out.ground={atlas:at,map:mp,layers:g.layers,tile:g.tile,a0:uv[0]+g.gutter/g.w*ur,au:g.size/g.w*ur,a1:uv[1]+g.gutter/g.h*vr,av:g.size/g.h*vr,step:(g.size+2*g.gutter)/g.h*vr,
+                muv:[mv[0],mv[1],(mv[2]-mv[0])/room_width,(mv[3]-mv[1])/room_height]};
+        }
+    }
+    if(variable_struct_exists(k,"water")) {
+        var wa=k.water,gf=dir+wa.grid;
+        out.wmask=w3_kit_texture(out,dir,wa.mask);
+        if(out.wmask!=-1){out.wspr=out.spr[$ wa.mask];var mv=sprite_get_uvs(out.wspr,0);out.wuv=[mv[0],mv[1],(mv[2]-mv[0])/room_width,(mv[3]-mv[1])/room_height];}
+        if(file_exists(gf)){out.wgrid=buffer_load(gf);out.wcols=wa.cols;out.wrows=wa.rows;out.wcell=wa.cell;}
+    }
     return out;
 }
 /// A piece of the kit placed while the level runs (the places of a run, run_progress_w3_build): it joins the lists of
@@ -263,15 +333,18 @@ function w3_kit_add(_name,_x,_y,_rot=0,_scale=1,_dz=0,_solid=0,_sz=undefined) {
     K.pm[q]=m;K.pp[q]=pc;K.pf[q]=K.flag[pc];K.px[q]=_x;K.py[q]=_y;K.n++;
     array_push(K.cells[clamp(floor(_y/W3_CELL),0,K.rows-1)*K.cols+clamp(floor(_x/W3_CELL),0,K.cols-1)],q);
     W.vis_frame=-1;
-    if(_solid>0) {
-        array_push(W.blocks,[_x,_y,_solid]);
-        if(is_struct(W.nav)) {
-            var N=W.nav,C=W3_NAV_CELL,nc=floor(_x/C),nr=floor(_y/C);
-            for(var r=max(0,nr-1);r<=min(N.rows-1,nr+1);r++)for(var cc=max(0,nc-1);cc<=min(N.cols-1,nc+1);cc++)N.block[r*N.cols+cc]=w3_blocked((cc+.5)*C,(r+.5)*C,24);
-            N.pc=-1;
-        }
-    }
+    if(_solid>0)w3_block_add(_x,_y,_solid);
     return true;
+}
+/// A round island that blocks feet for this run (a piece placed while the level runs); the way field of the horde
+/// learns it.
+function w3_block_add(_x,_y,_r) {
+    var W=global.w3;array_push(W.blocks,[_x,_y,_r]);
+    if(is_struct(W.nav)) {
+        var N=W.nav,C=W3_NAV_CELL,nc=floor(_x/C),nr=floor(_y/C),d=ceil((_r+24)/C);
+        for(var r=max(0,nr-d);r<=min(N.rows-1,nr+d);r++)for(var cc=max(0,nc-d);cc<=min(N.cols-1,nc+d);cc++)N.block[r*N.cols+cc]=w3_blocked((cc+.5)*C,(r+.5)*C,24);
+        N.pc=-1;
+    }
 }
 /// Fire of a placed piece: embers of a bowl and the flame of Codex, with its light [kind,x,y,height] (0 bowl, 1 candles)
 /// at _lx (default: at the piece; -1: none, a neighbour carries the light of the place).
@@ -284,7 +357,7 @@ function w3_kit_texture(_kit,_dir,_name) {
     if(_name=="" || !file_exists(_dir+_name))return -1;
     if(variable_struct_exists(_kit.tex,_name))return _kit.tex[$ _name];
     var sp=sprite_add(_dir+_name,1,false,false,0,0);array_push(_kit.sprites,sp);
-    var t=sprite_get_texture(sp,0);_kit.tex[$ _name]=t;return t;
+    var t=sprite_get_texture(sp,0);_kit.tex[$ _name]=t;_kit.spr[$ _name]=sp;return t;
 }
 /// The grey materials of the plain floor plan model (0..6: rim, wall, plinth, pillar, rock, floor, hall floor) and the
 /// tints over the limestone of what is built under the kit (7: ground under the joints of the slabs, 8: body of the hall).
@@ -338,34 +411,51 @@ function w3_visible() {
     W.vis=vis;W.vis_n=n;
 }
 /// Geometry of the level: the built part, then every instance of the kit in view with its own matrix. _lit: the world
-/// pass (sh_w3_world is set: textures, glow of corals and blossoms, then the decals blended over the floor); otherwise
-/// the depth pass of the pixel layer, which only needs what can hide a figure.
+/// pass (sh_w3_world is set: the ground plane, textures, glow of corals and blossoms, foliage cut out by its alpha,
+/// crowns and overhangs that fade around the hero, then the decals blended over the floor); otherwise the depth pass of
+/// the pixel layer, which only needs what can hide a figure (flag 1; foliage never does).
 function w3_world_submit(_lit) {
     var W=global.w3,K=W.kit;
-    matrix_set(matrix_world,W.pid);vertex_submit(W.vb,pr_trianglelist,_lit ? W.stone : -1);
+    matrix_set(matrix_world,W.pid);if(W.vb!=-1)vertex_submit(W.vb,pr_trianglelist,_lit ? W.stone : -1);
     if(W.gate_vb!=-1)vertex_submit(W.gate_vb,pr_trianglelist,_lit ? W.stone : -1);
     if(!is_struct(K))return;
     w3_visible();
     var vis=W.vis,n=W.vis_n,pm=K.pm,pp=K.pp,pf=K.pf,pcs=K.pieces;
     if(!_lit) {
         for(var i=0;i<n;i++) {
-            var q=vis[i];if(!pf[q])continue;
+            var q=vis[i];if(!(pf[q]&1))continue;
             var parts=pcs[pp[q]].opaque,m=array_length(parts);matrix_set(matrix_world,pm[q]);
-            for(var j=0;j<m;j++)vertex_submit(parts[j].vb,pr_trianglelist,-1);
+            for(var j=0;j<m;j++)if(!parts[j].cut)vertex_submit(parts[j].vb,pr_trianglelist,-1);
         }
         matrix_set(matrix_world,W.pid);return;
     }
-    var u=W.u,glow=false,decals=false;
-    for(var i=0;i<n;i++) {
-        var q=vis[i],pc=pcs[pp[q]],parts=pc.opaque,m=array_length(parts);matrix_set(matrix_world,pm[q]);
-        if(array_length(pc.over)>0)decals=true;
-        for(var j=0;j<m;j++) {
-            var p=parts[j];
-            if(p.lit){texture_set_stage(u.glow,p.glow);shader_set_uniform_f(u.part,0,W.glow);glow=true;}
-            else if(glow){shader_set_uniform_f(u.part,0,0);glow=false;}
-            vertex_submit(p.vb,pr_trianglelist,p.tex);
+    var u=W.u,glow=false,cut=false,decals=false,fades=false;
+    if(W.ground_vb!=-1) { // the ground: base material, then each layer over it by the map (the map lies in the glow stage)
+        var G=K.ground;
+        var mu=G.muv;shader_set_uniform_f(u.mode,1,0,1/G.tile,0);shader_set_uniform_f(u.gmap,mu[0],mu[1],mu[2],mu[3]);
+        shader_set_uniform_f(u.gatlas,G.a0,G.au,G.a1,G.av);shader_set_uniform_f(u.gatlas2,G.step,G.layers);
+        texture_set_stage(u.glow,G.map);gpu_set_tex_repeat_ext(u.glow,false);
+        vertex_submit(W.ground_vb,pr_trianglelist,G.atlas);
+        shader_set_uniform_f(u.mode,0,0,0,0);texture_set_stage(u.glow,W.white);gpu_set_tex_repeat_ext(u.glow,true);
+    }
+    for(var pass=0;pass<2;pass++) { // pass 1: crowns and overhangs, faded around the hero (w3_fade_point)
+        if(pass==1){if(!fades)break;var f=W.fade;shader_set_uniform_f(u.fade,f[0],f[1],f[2],f[3]);}
+        for(var i=0;i<n;i++) {
+            var q=vis[i];
+            if(((pf[q]&2)!=0)!=(pass==1)){if(pass==0)fades=true;continue;}
+            var pc=pcs[pp[q]],parts=pc.opaque,m=array_length(parts);matrix_set(matrix_world,pm[q]);
+            if(array_length(pc.over)>0)decals=true;
+            for(var j=0;j<m;j++) {
+                var p=parts[j];
+                if(p.lit){texture_set_stage(u.glow,p.glow);shader_set_uniform_f(u.part,0,W.glow);glow=true;}
+                else if(glow){shader_set_uniform_f(u.part,0,0);glow=false;}
+                if(p.cut!=cut){cut=p.cut;shader_set_uniform_f(u.mode,0,cut ? 1 : 0,0,0);}
+                vertex_submit(p.vb,pr_trianglelist,p.tex);
+            }
         }
     }
+    if(cut){shader_set_uniform_f(u.mode,0,0,0,0);cut=false;}
+    if(fades)shader_set_uniform_f(u.fade,0,0,0,0);
     if(decals) {
         // decals: blended over the floor, a hair toward the eye (they lie in the plane of the slabs), no depth written
         gpu_set_blendenable(true);gpu_set_blendmode_ext(bm_src_alpha,bm_inv_src_alpha);gpu_set_colorwriteenable(true,true,true,false);gpu_set_zwriteenable(false);
@@ -418,7 +508,12 @@ function w3_gate_close(_i) {
     array_push(W.gates_shut,_i);
     var r=w3_gate_rect(_i);array_push(W.block_boxes,r);
     w3_nav_refresh(r[0],r[1],r[2],r[3]);
-    if(is_struct(K)) {
+    if(is_struct(K))for(var j=0;j<array_length(K.gates);j++) { // the closure the placement of Codex names for this gate
+        var c=K.gates[j];if(c[0]!=_i)continue;
+        shown=w3_kit_add(K.names[c[1]],c[2],c[3],c[4]);
+        break;
+    }
+    if(is_struct(K) && !shown) {
         // wings: they turn about their hinge (the end of the opening they stand at) into the line of the wall and take
         // the turn of the frame that stands in this gate
         var wl=variable_struct_exists(K.idx,"tor_fluegel_links") ? K.idx[$ "tor_fluegel_links"] : -1,wr=variable_struct_exists(K.idx,"tor_fluegel_rechts") ? K.idx[$ "tor_fluegel_rechts"] : -1;
@@ -548,7 +643,8 @@ function w3_nav_dir(_e,_dir) {
 function w3_shade_build() {
     var W=global.w3,L=w3_level(),k=1/W3_SHADE_CELL,w=ceil(room_width*k),h=ceil(room_height*k),s=W.sun,ox=s[0]/max(.2,s[2]),oy=s[1]/max(.2,s[2]);
     var a=surface_create(w,h),b=surface_create(w,h),cn=c_white,cf=make_color_rgb(120,120,120);
-    surface_set_target(a);draw_clear_alpha(c_black,1);
+    surface_set_target(a);draw_clear_alpha(make_color_rgb(0,255,0),1); // red: no shadow; green: water everywhere until a map says otherwise
+    gpu_set_colorwriteenable(true,false,false,true);
     gpu_set_blendmode(bm_max);
     for(var i=0;i<array_length(L.boxes);i++) {
         var e=L.boxes[i],cx=(e[0]+e[2])*.5,cy=(e[1]+e[3])*.5,he=e[4]+w3_floor_z(cx+ox*e[4],cy+oy*e[4])-w3_floor_z(cx,cy); // height over the floor the shadow falls on
@@ -570,7 +666,11 @@ function w3_shade_build() {
         }
         draw_primitive_end();
     }
-    gpu_set_blendmode(bm_normal);surface_reset_target();
+    gpu_set_blendmode(bm_normal);
+    // green: where the water lies, from the water map of the kit (a data texture, not an effect)
+    var K=W.kit;
+    if(is_struct(K) && K.wspr!=-1){gpu_set_colorwriteenable(false,true,false,false);draw_sprite_stretched(K.wspr,0,0,0,room_width*k,room_height*k);}
+    gpu_set_colorwriteenable(true,true,true,true);surface_reset_target();
     gpu_set_blendenable(false);gpu_set_texfilter(true);fx_blur(a,b,1.4);gpu_set_blendenable(true);
     surface_free(b);W.shade=a;
 }
@@ -629,7 +729,7 @@ function w3_step(_dt) {
 /// atmosphere_draw (sources of the light map): the lights of the level by kind. Fire breathes a little, corals and
 /// blossoms glow slowly.
 function w3_lights(_rect) {
-    static R=[300,130,170,90,90],S=[.95,.5,.6,.42,.42];
+    static R=[300,130,170,90,90,96],S=[.95,.5,.6,.42,.42,.4];
     var W=global.w3,Lg=W.lights,C=W.light_col,t=current_time,n=array_length(Lg),l=_rect.left-320,r=_rect.right+320,tp=_rect.top-320,bt=_rect.bottom+320;
     for(var i=0;i<n;i++) {
         var b=Lg[i],k=b[0];if(b[1]<l || b[1]>r || b[2]<tp || b[2]>bt)continue;
@@ -667,6 +767,7 @@ function w3_layer_begin() {
     w3_world_submit(false);
     gpu_set_colorwriteenable(true,true,true,true);gpu_set_zwriteenable(false);
     W.hidden=[];
+    w3_fade_point();
     with(ObjectPlayer)if(visible){visible=false;array_push(W.hidden,id);}
     with(ObjectMonster)if(visible){visible=false;array_push(W.hidden,id);}
     with(ObjectBossMonster)if(visible){visible=false;array_push(W.hidden,id);}
@@ -679,6 +780,13 @@ function w3_layer_begin() {
     with(ObjectChest)if(visible){visible=false;array_push(W.hidden,id);}
     with(ObjectElementParticle)if(visible){visible=false;array_push(W.hidden,id);}
     w3_ground();
+}
+/// Where crowns and overhangs fade this frame: the middle of the hero in clip space (w3_project, y up), the radius of the
+/// clear spot in half heights of the picture and its strength; nothing fades without a hero.
+function w3_fade_point() {
+    var W=global.w3,f=W.fade;f[3]=0;
+    if(instance_exists(ObjectPlayer)){var p=w3_project(ObjectPlayer.x,ObjectPlayer.y,w3_floor_z(ObjectPlayer.x,ObjectPlayer.y)-40);f[0]=p[0]/VIEW_W*2-1;f[1]=1-p[1]/VIEW_H*2;f[2]=.46;f[3]=.92;}
+    W.fade=f;
 }
 /// ObjectController Draw (last in the Draw phase): every hidden instance as a billboard at its foot point, far ones
 /// first (the 2D depth order), tested against the depth of walls and pillars; then the cool ambient of the shrine is
@@ -751,6 +859,8 @@ function w3_present(_dx,_dy,_dw,_dh) {
             water:shader_get_uniform(a,"u_water"),water_col:shader_get_uniform(a,"u_water_col"),depth:shader_get_uniform(a,"u_depth"),zone:shader_get_uniform(a,"u_zone"),zone_col:shader_get_uniform(a,"u_zone_col"),
             net:shader_get_sampler_index(a,"u_net"),net2:shader_get_sampler_index(a,"u_net2"),glow:shader_get_sampler_index(a,"u_glow"),part:shader_get_uniform(a,"u_part"),sway:shader_get_uniform(a,"u_sway"),net_k:shader_get_uniform(a,"u_net_k"),
             shade:shader_get_sampler_index(a,"u_shade"),shade_k:shader_get_uniform(a,"u_shade_k"),
+            mode:shader_get_uniform(a,"u_mode"),gatlas:shader_get_uniform(a,"u_gatlas"),gatlas2:shader_get_uniform(a,"u_gatlas2"),gmap:shader_get_uniform(a,"u_gmap"),fade:shader_get_uniform(a,"u_fade"),screen:shader_get_uniform(a,"u_screen"),
+            wmask:shader_get_uniform(b,"u_mask"),
             wzone:shader_get_uniform(b,"u_zone"),wzone_col:shader_get_uniform(b,"u_zone_col"),
             wcam:shader_get_uniform(b,"u_cam"),wsun:shader_get_uniform(b,"u_sun"),wsun_col:shader_get_uniform(b,"u_sun_col"),wsky:shader_get_uniform(b,"u_sky_col"),wfog_col:shader_get_uniform(b,"u_fog_col"),
             wfog:shader_get_uniform(b,"u_fog"),wlm:shader_get_sampler_index(b,"u_lm"),wlm_rect:shader_get_uniform(b,"u_lm_rect"),wlm_amb:shader_get_uniform(b,"u_lm_amb"),wwater:shader_get_uniform(b,"u_water"),
@@ -797,6 +907,7 @@ function w3_present(_dx,_dy,_dw,_dh) {
     s=W.water_col;shader_set_uniform_f(u.water_col,s[0],s[1],s[2]);
     shader_set_uniform_f(u.depth,W.depth[0],W.depth[1]);
     var z=W.zone,zc=W.mist_col;shader_set_uniform_f(u.zone,z[0],z[1],z[2],z[3]*W.mist);shader_set_uniform_f(u.zone_col,zc[0],zc[1],zc[2]);
+    shader_set_uniform_f(u.mode,0,0,0,0);shader_set_uniform_f(u.fade,0,0,0,0);shader_set_uniform_f(u.screen,_dw,_dh);
     gpu_set_texrepeat(true);gpu_set_texfilter(true);
     w3_world_submit(true);
     shader_reset();
@@ -813,7 +924,12 @@ function w3_present(_dx,_dy,_dw,_dh) {
     shader_set_uniform_f(u.wwater,0,W.time,W.glint,W.cover);
     s=W.water_col;shader_set_uniform_f(u.wwater_col,s[0],s[1],s[2]);
     shader_set_uniform_f(u.wzone,z[0],z[1],z[2],z[3]*W.mist);shader_set_uniform_f(u.wzone_col,zc[0],zc[1],zc[2]);
-    if(W.water>0)vertex_submit(W.water_vb,pr_trianglelist,W.white); // a dry world has no surface
+    // a dry world has no surface; a world with a water map shows it only there (its mask is the base texture)
+    var K=W.kit,mk=is_struct(K) && K.wmask!=-1,mu=mk ? K.wuv : [0,0,0,0];
+    gpu_set_texrepeat(false); // the surface reaches past the room: the mask must not repeat its pools out there
+    shader_set_uniform_f(u.wmask,mu[0],mu[1],mu[2],mu[3]);
+    if(W.water>0)vertex_submit(W.water_vb,pr_trianglelist,mk ? K.wmask : W.white);
+    if(W.deep_vb!=-1){shader_set_uniform_f(u.wmask,0,0,0,0);vertex_submit(W.deep_vb,pr_trianglelist,W.white);}
     shader_reset();
     gpu_set_colorwriteenable(true,true,true,true);gpu_set_texrepeat(false);
     gpu_set_ztestenable(false);gpu_set_zwriteenable(false);

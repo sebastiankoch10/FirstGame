@@ -53,11 +53,15 @@ function world_map_surface(_L) {
     }
     if(w3_level_room()) {
         // 3D levels: the walls, pillars and rocks of the floor plan, the boss place as its own floor. Sunken temple:
-        // water over pale slabs; a dry world (temple): paving
-        var L2=w3_level(),a=L2.arena,wk=L2.walk,wet=L2.water>0;
+        // water over pale slabs; a world with a water map (temple): paving with its pools (water_grid.bin of the kit)
+        var L2=w3_level(),a=L2.arena,wk=L2.walk,K2=w3_on() ? global.w3.kit : undefined,pools=is_struct(K2) && K2.wgrid!=-1,wet=(w3_on() ? global.w3.water : L2.water)>0 && !L2.pools;
         draw_clear(wet ? make_color_rgb(36,58,74) : make_color_rgb(44,44,50));
         draw_set_color(wet ? make_color_rgb(70,116,132) : make_color_rgb(104,98,88));draw_rectangle(wk[0]*k,wk[1]*k,wk[2]*k,wk[3]*k,false);
         if(wet)for(var i=0;i<46;i++){var px=((i*7919) mod 997)/997*w,py=((i*104729) mod 991)/991*h;draw_set_alpha(.22);draw_set_color(make_color_rgb(110,160,170));draw_circle(px,py,8+((i*31) mod 20),false);}
+        if(pools) { // one rectangle per run of wet cells in a row
+            var cs=K2.wcell*k;draw_set_color(make_color_rgb(70,116,132));
+            for(var r=0;r<K2.wrows;r++){var c0=-1;for(var c=0;c<=K2.wcols;c++){var on=c<K2.wcols && buffer_peek(K2.wgrid,r*K2.wcols+c,buffer_u8)>0;if(on && c0<0)c0=c;else if(!on && c0>=0){draw_rectangle(c0*cs,r*cs,c*cs,(r+1)*cs,false);c0=-1;}}}
+        }
         draw_set_alpha(1);
         draw_set_color(make_color_rgb(168,170,152));draw_rectangle(a[0]*k,a[1]*k,a[2]*k,a[3]*k,false);
         draw_set_color(make_color_rgb(40,48,60));

@@ -10,6 +10,7 @@ varying vec4 v_col;
 varying vec3 v_n;
 varying vec3 v_w;
 varying vec2 v_uv;
+varying vec3 v_s;      // clip x, y, w (x right, y up), for the clear spot around the hero in the crowns; divided per pixel
 
 uniform vec4 u_sway;   // time, reach of the sway in units, depth bias (decals; 0 for solid parts), unused
 
@@ -26,4 +27,5 @@ void main() {
     v_uv = in_TextureCoord;
     gl_Position = gm_Matrices[MATRIX_PROJECTION] * (gm_Matrices[MATRIX_VIEW] * w);
     gl_Position.z -= u_sway.z * gl_Position.w;
+    v_s = gl_Position.xyw;
 }
