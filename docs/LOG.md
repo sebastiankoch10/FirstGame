@@ -4,6 +4,9 @@ updated: 2026-12-06
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-06 · Codex · Schiefe Bodenplatte
+- FirstGame_ArtPack/world3d/level2/bausatz/bodenplatte_schief · Zwei Normalen im exportierten OBJ korrigiert, Geometrie und Raster gleich. Export PASS, Einbau und Laufzeit NOT RUN.
+
 ### 2026-12-06 · Codex · Elementarpartikel
 - FirstGame_ArtPack/ui/elementarpartikel · Zwei separat gezeichnete Symbolgrößen mit ruhiger Schleife. Format PASS, Einbau und Laufzeit NOT RUN.
 
