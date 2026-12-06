@@ -5,31 +5,32 @@ agent: Codex
 ---
 # Übergabe
 
-**Zuletzt dran: Codex, 06.12.2026** · Wald-Bausatz und Ausgestaltung über Claudes Grundriss geliefert. Claude hat zuvor die Levelfolge umgestellt, den Tempel-Rohbau eingebaut und die 3D-Werkzeuge auf Weltnamen umgestellt. Die Tempel-Stilprobe wartet auf die Stilentscheidung des Nutzers.
+**Zuletzt dran: Codex, 06.12.2026** · Tempel-Bausatz und Ausgestaltung in der bestätigten Richtung geliefert. Das Außentor für den Wald und die Halle des Abstiegs liegen als Blender- und OBJ-Quellen vor. Claude hat den Tempel-Rohbau und die Levelfolge bereits eingebaut.
 
 ## Stand
 - **Entscheidungen des Nutzers (06.12., [[Leitbild]] „Kampagne und Laufkurve“, [[Kampf & Begegnungen]] 10, [[DECISIONS]]):** Akt 1 ist ein Weg aus drei 3D-Leveln: Wald → Tempel → Versunkener Tempel. Ab Minute 25 führt jedes Level zum Übergang ins nächste, und der Zugang zum Bossplatz ist je Lauf ein anderer. Der Wald wird nicht 1:1 nachgebaut („kreative Freiheit“).
 - **Im Spiel (06.12.):**
-  - Level 2 ist der **Tempel**: bis zur Lieferung seines Bausatzes ein Rohbau aus dem Grundriss (graue Körper, trocken). Level 3 ist der **Versunkene Tempel**. Beide laufen im Raum `RoomWorld3D`; die Welt wählt `w3_key` ([[Level & Welten]], [[Welt 3D]]).
+  - Level 2 ist der **Tempel**. Bis zum Einbau des gelieferten Bausatzes läuft er als Rohbau aus dem Grundriss (graue Körper, trocken). Level 3 ist der **Versunkene Tempel**. Beide laufen im Raum `RoomWorld3D` mit Auswahl durch `w3_key` ([[Level & Welten]], [[Welt 3D]]).
   - Ab Minute 25 bleibt ein Tor des Bossplatzes offen (erst die Seite, dann das Tor gewürfelt). Die anderen stehen zu, sobald sie außerhalb des Bildes liegen. Meldung, Pfeil, Entfernung und Karte führen um den Bossplatz zum offenen Tor. Der Wald ist weiter 2D und nimmt das nächstgelegene Tor.
   - Zufall: Das echte Projekt ruft beim Programmstart `randomize()` auf (Nutzer 06.12., [[DECISIONS]]). Testkopien und Simulationen behalten die feste Folge.
 - **Namen und Werkzeuge der 3D-Welt (06.12., [[DECISIONS]], [[Welt 3D]]):** Raum `RoomWorld3D` (bisher `RoomShrine`), Skript `w3_worlds` (bisher `w3_level2`), Included Files unter `datafiles/world3d/<Schlüssel>/` (im Spiel bisher nur `schrein/`, vorher `level2/`). Bausatz: `tests/tools/world3d/build_kit.py --world KEY` (`--check` prüft, `--dry` wandelt eine Lieferung nur zur Probe um); Spieldaten: `write_world_data.py`; Grundrisse: `build_grundriss.py`. Die Suite `docs` meldet FAIL, wenn eine dieser erzeugten Dateien nicht zu ihrer Quelle passt. Die Quellordner `FirstGame_ArtPack/world3d/level1/` (Wald) und `level2/` (Versunkener Tempel) heißen noch wie früher, solange Codex darin arbeitet.
 - **Bausatz des Versunkenen Tempels neu gebaut:** Die korrigierten OBJ-Normalen der schiefen Bodenplatte sind eingebaut (Claude, 06.12.). Die fünf gestalteten Fundorte liegen als Quellen vor.
 - **Lieferungen von Codex:**
-  - Wald: bestätigte Stilrichtung, 86 Bausatzteile, 878 feste Platzierungen, fünf Zugangsverschlüsse, drei Gelände-Karten und sieben Blender-Bilder unter `FirstGame_ArtPack/world3d/level1/`. Export/Format PASS, Einbau/Laufzeit NOT RUN. Der Bausatz-Bauer muss die neuen Rollen, Lichtmarker und Platzierungsabschnitte auswerten ([[Bugs & Ideen]] „Drei 3D-Level“ (2)). `boss_schaustueck` erwartet das Außentor aus dem Tempel-Bausatz.
-  - Tempel-Stilprobe unter `FirstGame_ArtPack/world3d/tempel/README.md`; der Look des Haupthofs wartet auf das Urteil des Nutzers.
+  - Wald: 86 Bausatzteile, 878 feste Platzierungen, fünf Zugangsverschlüsse und drei Gelände-Karten unter `FirstGame_ArtPack/world3d/level1/`. Am reservierten `boss_schaustueck` das gelieferte Außentor mit beiden geschlossenen Flügeln aus `tempel/bausatz/` einsetzen. Flügelpositionen und Scharnierpunkte stehen im Tempel-README und `tor_aussen.json`.
+  - Tempel: 61 Bausatzteile, 398 feste Platzierungen, fünf Hallenzugänge und sieben Blender-Bilder unter `FirstGame_ArtPack/world3d/tempel/`. `platzierung.json` führt die Verschlüsse, die Bodenöffnung, das Wasser am Treppenfuß und die Fundortteile. Export, Format und direkte OBJ-Umwandlung PASS. Bausatz-Probelauf FAIL, da das Spielwerkzeug die vier Referenzen auf wiederverwendete Waldteile noch nicht auflöst. Einbau und Laufzeit NOT RUN.
   - Restposten geliefert (Uralter Golem, Nordblitze, Partikelsymbol, fünf Fundorte), Einbau/Laufzeit NOT RUN ([[LOG]]).
 - **Teil B (Effekte):** umgesetzt; 89 Einträge „Einbau offen“ ([[Effekt-Bestand]]).
 - Balancing-Zahlen unverändert. Die Faktoren hängen am Levelindex: Der Versunkene Tempel läuft als Level 3 mit den Werten von Level 3. Keine Review-Einträge, keine persönliche Freigabe.
 
 ## Claudes Teil für die 3D-Level (Roadmap K48 und K49)
 1. Grundrisse Wald und Tempel; Levelfolge im Spiel, Spieldaten je Welt, Zufallszugang; Namen und Bausatz-Bauer je Welt: erledigt (06.12.).
-2. Offen: Einbau des Wald-Bausatzes (Rollen und Abschnitte oben, Kronen ausblenden, Bodenmischung und flaches Wasser nach Karte, neue Lichtarten, Verschlussteile); Übergänge nach dem Endboss; Leistungsmessung; Quellordner im ArtPack umbenennen ([[Bugs & Ideen]] „Drei 3D-Level“).
+2. Offen: Einbau von Wald und Tempel einschließlich weltübergreifender Teile, Kronen, Bodenmischung, flachem Wasser und Verschlüssen. Übergänge nach dem Endboss, Bodenöffnung und Wasser am Abstieg, Leistungsmessung und ArtPack-Quellordner ([[Bugs & Ideen]] „Drei 3D-Level“).
 - **Offen beim Nutzer:** sperrende Stämme; 2D-Wald nach der Abnahme entfernen; Reihenfolge gegenüber dem Einbau der Effekte.
 
 ## Tests (06.12.)
 - Stufe 3, PASS: `docs`, `effects`, `anchors`, `static`, `regression` 627, `feature` 1171, `boss` 235, `level` 48, `world` 170. Aufnahme `w3tour` PASS; `visual-qa` ohne Befund zur Änderung (UI in der Aufnahme nicht beurteilbar). NOT RUN: `visual`, `review`, `perf`, Simulationen.
 - Ein Lauf von `world` davor endete mit FAIL in einer Zeitmessung des Wald-Falls `load` (4361 µs, Grenze 4000 µs), während nebenher die Prüfer rechneten; ohne Nebenlast 2117 µs ([[Bugs & Ideen]]).
+- Codex, Tempel-Lieferung: `vault_check.py` meldet die bekannte Byteabweichung bei `tex_kaustik_07.png` im versunkenen Tempel. Die dekodierten Pixel waren im Vergleich identisch.
 
 ## Offen (Information; nächste Arbeit entscheidet der Nutzer)
 - **Einbau der Effekt-Lieferungen von Codex** (eigener Auftrag): 89 Einträge „Einbau offen“ ([[Bugs & Ideen]]).

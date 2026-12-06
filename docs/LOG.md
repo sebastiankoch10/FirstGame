@@ -4,6 +4,10 @@ updated: 2026-12-06
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-06 · Codex · Tempel-Ausgestaltung (Paket 3)
+- Über Claudes Grundriss 398 feste Platzierungen, zwei Gelände-Karten und sieben Ansichten in `FirstGame_ArtPack/world3d/tempel/`. Bodenöffnung, Siegelriegel, tieferes Wasser und bewegliche Zugänge in der Platzierungsdatei. Wald-Außentor mit Position und Scharnieren im Tempel-README.
+- Export, Blender-Vorschau und direkte OBJ-Umwandlung PASS. Bausatz-Probelauf FAIL, da das Werkzeug vier Waldmodelle im Tempel-Ordner sucht. Einbau/Laufzeit NOT RUN.
+
 ### 2026-12-06 · Claude · Zweiter Spieltest des Nutzers gesammelt
 - 13 diktierte Wünsche als Punkte 14 bis 26 in [[Bugs & Ideen]] (Talentfenster, Reaktionstexte, Auto-Hits und Samurai, Hit-Folge, Gegner im Versunkenen Tempel, Marker und Minimap, Bosse und Eliten). Nichts umgesetzt; der Plan mit Fragen und Kollisionen liegt beim Nutzer. Keine Tests nötig (nur Doku, `docs` PASS).
 

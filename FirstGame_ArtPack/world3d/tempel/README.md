@@ -122,3 +122,28 @@ python FirstGame_ArtPack/world3d/tempel/quellen/pruefen_bausatz_tempel.py
 | [wein](bausatz/wein/wein.json) | 1,51 × 0,31 × 2,39 | 72 | wein_blatt_farbe | — |
 
 </details>
+
+## Paket 3 · Ausgestaltung
+
+Der Tempel ist auf Claudes [Grundriss](grundriss/grundriss.json) aufgebaut. Die [Platzierungsdatei](platzierung.json) enthält 398 feste Platzierungen und deckt alle 67 Grundrissanker ab. Die sieben Orte führen vom Vorhof über den Haupthof mit Vogelsiegel bis zum Abstieg. Im frei belegbaren Nordosthof stehen alte Wasserrinnen und die ersten Glimmkorallen. In der Kerzenhalle bleibt der Mittelgang frei. Wiederverwendete Waldteile stehen als `level1/<teil>` in der Platzierungsdatei. Die [Blender-Szene](quellen/ausgestaltung.blend) enthält die gesamte Welt mit gepackten Texturen.
+
+[Vorhof](ausgestaltung/vorhof.png) · [Haupthof](ausgestaltung/haupthof.png) · [Garten](ausgestaltung/garten.png) · [Beckenhof](ausgestaltung/beckenhof.png) · [Kerzenhalle](ausgestaltung/bannerhalle.png) · [Nordosthof](ausgestaltung/nordost.png) · [Halle des Abstiegs](ausgestaltung/abstieg.png)
+
+| Datei | Inhalt |
+|---|---|
+| [Bodenkarte](bodenkarte.png) | Rot = Hallenfliesen, Grün = nasser Stein, Blau = Gartenerde aus dem Wald, Schwarz = Hofpflaster. |
+| [Wasserkarte](wasserkarte.png) | Weiß = flaches Wasser des Beckenhofs, Schwarz = trocken. |
+
+Beide Karten haben 1024 × 1024 Pixel. Norden liegt oben, der begehbare Tempelboden auf Z = 0 m. Die tiefere Wasserfläche des Abstiegs steht separat in `abstieg` in der Platzierungsdatei. `bodenoeffnungen` gibt den Ausschnitt am Treppenlauf vor. `torverschluesse` enthält die fünf möglichen Verschlussplatzierungen. Das Spiel setzt ab Minute 25 je Lauf vier davon. `fundort_teile` benennt die Varianten für die Fundorte eines Laufs.
+
+### Übergabe des Außentors an den Wald
+
+Das Tor passt in die reservierte Zone `boss_schaustueck` des Waldes. Der Rahmen steht bei X = 0 m, Y = 35,15 m und Z = 0 m, mit der Schauseite nach Süden. Dazu kommen beide Flügel mit ihren relativen Koordinaten und Scharnierpunkten aus [tor_aussen.json](bausatz/tor_aussen/tor_aussen.json). Im Tempel steht der Rahmen an der Südmauer als offene Ankunft.
+
+```powershell
+python FirstGame_ArtPack/world3d/tempel/quellen/ausgestalten_tempel.py
+python FirstGame_ArtPack/world3d/tempel/quellen/materialkarte_tempel.py
+& 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe' -b --factory-startup --python-exit-code 1 -P FirstGame_ArtPack/world3d/tempel/quellen/vorschau_tempel.py
+```
+
+**PASS** für Grundrissabgleich, Gelände-Karten, Blender-Vorschau und direkte Umwandlung der 49 verwendeten OBJ-Quellen einschließlich Verschlüssen und Fundorten. **FAIL** für den aktuellen Spiel-Bausatz-Probelauf. Sein Pfadauflöser sucht die vier vorhandenen Waldreferenzen im Tempel-Ordner. **NOT RUN** für Einbau und Laufzeit. Wasser und Licht sind in Blender angenähert. Der Einbau prüft die Warnflächen auf dem Boden und den Blick auf die Figuren an den Toren.
