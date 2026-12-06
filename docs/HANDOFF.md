@@ -33,7 +33,7 @@ agent: Codex
 
 ## Offen (Information; nächste Arbeit entscheidet der Nutzer)
 - **Einbau der Effekt-Lieferungen von Codex** (eigener Auftrag): 89 Einträge „Einbau offen“ ([[Bugs & Ideen]]).
-- Die 13 Wünsche aus dem Spieltest ([[Bugs & Ideen]], erster Abschnitt); Bossleben ×10 braucht einen ausdrücklichen Auftrag.
+- Die 26 Wünsche aus den Spieltests vom 05.12. und 06.12. ([[Bugs & Ideen]], erste zwei Abschnitte); zum zweiten liegt ein Plan beim Nutzer. Zahlen für Bosse, Eliten und Samurai erst nach seinem Urteil.
 - Persönliche Abnahme: Zufallszugang, Tempel-Rohbau, Versunkener Tempel; [[Welt 3D]] „Probleme“.
 - GameMaker: beim Öffnen „Neu laden“ wählen (Raum und Skript sind umbenannt). `ObjectSpawner/Step_0.gml` (Leerzeile der IDE) ist nicht committet. Die Commits seit Teil A sind lokal (nicht gepusht).
 - Fremde unversionierte Ordner (`.cache/`, `FirstGame_ArtPack/audio/`, Boss-Entwürfe, `preview-tools`) unverändert lassen.
