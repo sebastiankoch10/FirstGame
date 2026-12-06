@@ -4,6 +4,7 @@
 /// Injected only into the isolated copy built by tests/tools/run_native_harness.py world (prefix wp, tag WORLD).
 /// The closing runs in fast motion in most cases (global.dwp_time_scale); the mist ticks and the player's speed stay real.
 
+#macro WP_PLACE_SEED 20261206   // places of the run in the shrine case (run_progress)
 // Scripted input: global.wp_move is a screen direction in degrees (-1 = stand).
 function gp_key_down(_key) {
     if(!variable_global_exists("wp_move") || global.wp_move<0)return false;
@@ -110,7 +111,20 @@ function wp_w3_seed(_side) {
 }
 /// 3D levels: direction of a walker that follows the free cells of the way field through the gate of this run to the
 /// middle of the boss place (the field of steps is built again whenever a gate has closed).
+/// The keys of the harness know eight directions, and the cells of the way field are coarser than a small piece of a
+/// place of the run (a pillar of a ruin beside the middle of its cell leaves the cell free): on a straight leg such a
+/// piece can stop the hero. A walker that stands still for six frames steps to the side for a moment, alternately to
+/// the left and to the right, and then goes on.
 function wp_w3_dir() {
+    if(!variable_global_exists("wp_walk"))global.wp_walk={lx:-1,ly:-1,still:0,turn:1,side_t:0,side_dir:0,sidesteps:0};
+    var wk=global.wp_walk,hero=ObjectPlayer;
+    if(wk.side_t>0){wk.side_t--;wk.lx=hero.x;wk.ly=hero.y;return wk.side_dir;}
+    if(point_distance(hero.x,hero.y,wk.lx,wk.ly)<.5)wk.still++;else{wk.still=0;wk.lx=hero.x;wk.ly=hero.y;}
+    var out=wp_w3_field_dir();
+    if(wk.still>=6){wk.still=0;wk.turn=-wk.turn;wk.side_t=16;wk.side_dir=(out+90*wk.turn+360) mod 360;wk.sidesteps++;return wk.side_dir;}
+    return out;
+}
+function wp_w3_field_dir() {
     var N=global.w3.nav,C=W3_NAV_CELL,cols=N.cols,rows=N.rows,s=global.dwp,pl=ObjectPlayer,ns=array_length(global.w3.gates_shut),key=w3_level().key;
     if(!variable_global_exists("wp_field") || global.wp_field.ns!=ns || global.wp_field.key!=key || global.wp_field.go!=s.gate_open) {
         var dist=array_create(cols*rows,-1),b=floor(s.cy/C)*cols+floor(s.cx/C),q=[b],qi=0;dist[b]=0;
@@ -371,7 +385,7 @@ function wp_controller_tick() {
                 var r0=array_length(X.rings);w3_pix_ring(L.start[0],L.start[1],2);var r1=array_length(X.rings);w3_pix_ring((L.arena[0]+L.arena[2])*.5,(L.arena[1]+L.arena[3])*.5,2);
                 wp_check(r1==r0+1 && array_length(X.rings)==r1,"a splash leaves a ring on the water, none on the dry floor of the hall");
                 // places and goals of a run in the 3D level (scripts/run_progress): free ground away from the hall, built from the kit
-                global.run_progress_force=true;run_progress_reset();run_progress_place();
+                global.run_progress_force=true;run_progress_reset();global.run_progress.seed=WP_PLACE_SEED;global.run_progress.rng=WP_PLACE_SEED;run_progress_place(); // a fixed layout: the reset seeds the places from the clock, the suite must repeat
                 var rp=run_progress(),okp=array_length(rp.pois)>0,n0=K.n,nbuilt=0;
                 for(var i=0;i<array_length(rp.pois);i++){var o=rp.pois[i];if(w3_blocked(o.x,o.y,90) || point_in_rectangle(o.x,o.y,L.arena[0]-190,L.arena[1]-190,L.arena[2]+190,L.arena[3]+190))okp=false;}
                 run_progress_w3_build();
@@ -446,7 +460,7 @@ function wp_controller_tick() {
                     wp_check(dwp_complete_title()=="VERSUNKENER TEMPEL BEZWUNGEN","the end screen names the sunken temple");
                     var labels=round_menu_labels();wp_check(labels[0]=="Naechstes Level" && savegame_state().cleared>=3,"the end screen offers the next level; level 3 counts as cleared ("+string(savegame_state().cleared)+")");
                     wp_common_checks(1800); // the gate of the run may lie behind the hall
-                    global.wp_metrics.shrine={arrive:global.wp_t.arrive,zone:[s.zone_min,s.zone_max,s.zone_layers]};
+                    global.wp_metrics.shrine={arrive:global.wp_t.arrive,zone:[s.zone_min,s.zone_max,s.zone_layers],sidesteps:variable_global_exists("wp_walk") ? global.wp_walk.sidesteps : 0};
                     global.game_over=false;global.game_paused=false;global.level_complete=false;
                     wp_next_case();
                 }

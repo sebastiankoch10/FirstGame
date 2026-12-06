@@ -4,6 +4,12 @@ updated: 2026-12-06
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-06 · Claude · `randomize()` beim Spielstart
+- Das echte Projekt ruft beim Programmstart `randomize()` auf: `scripts/title_menu` (Bedingung `game_project_name=="FirstGame"`). Testkopien und Simulationen behalten die feste Zufallsfolge.
+- `scripts/world_progression` (`dwp_begin`): Das offene Tor der 3D-Level bekommt die Uhr im echten Projekt auch im Testmodus. [[DECISIONS]], [[Spielstände & Titelmenü]], [[Level & Welten]], [[Tests & QA]]; Zeile „Zufall je Spielstart“ aus [[Bugs & Ideen]] entfernt.
+- Welt-Suite, Fehler im Testcode behoben (`tests/world_harness.gml`): Der erste Lauf endete mit FAIL im Fall `shrine` (der Läufer des Tests stand vor einem Fundort-Teil, Zeitgrenze). Die Fundorte des Falls kamen aus der Uhr; jetzt fester Seed `WP_PLACE_SEED`, und `wp_w3_dir` weicht nach sechs Bildern Stillstand seitlich aus. Diagnose in einer Testkopie über 300 Lagen: alter Läufer dreimal hängen geblieben, neuer keinmal.
+- Tests: Stufe 3 PASS (`docs`, `effects`, `anchors`, `static`, `regression` 627, `feature` 1171, `boss` 235, `level` 48; `world` 170 im zweiten Lauf mit dem korrigierten Testcode). Laufzeitprobe in einer Testkopie PASS: vor `randomize()` liefern zwei Starts dieselbe Zufallszahl, danach verschiedene; der Projektname der Testkopie ist `FirstGameWorld`.
+
 ### 2026-12-06 · Claude · Levelfolge im Spiel, Zufallszugang zum Bossplatz
 - Level 2 ist der Tempel (Rohbau aus dem Grundriss), Level 3 der Versunkene Tempel; beide im Raum `RoomShrine`, Daten je Welt: `scripts/w3_level2` (`w3_world_data`, erzeugt von `tests/tools/world3d/write_world_data.py`, bisher `write_level2_data.py`), `scripts/world3d` (`w3_level`, Tore `w3_gate_*`, trockene Welt), `scripts/level_worlds` (`w3_key`, `level_enter`), `scripts/gameplay`, `scripts/run_progress`, `scripts/w3_pixfx`, `objects/ObjectPlayer/Create_0.gml` (Start je Welt).
 - Zugang je Lauf ab Minute 25 in den 3D-Leveln: `scripts/world_progression` (`dwp_gate_draw`, `dwp_gates_step`, `dwp_route`, Meldung, Pfeil, Entfernung), `scripts/world_map` (geschlossene Tore). Der 2D-Wald nimmt weiter das nächste Tor. Kanon [[Kampf & Begegnungen]] 10, [[DECISIONS]], [[Level & Welten]], [[Welt 3D]], [[Weltkarte & Laufziele]], [[Tests & QA]], Roadmap K47–K49, [[Bugs & Ideen]].

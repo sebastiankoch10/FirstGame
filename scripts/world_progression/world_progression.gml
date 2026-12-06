@@ -388,11 +388,10 @@ function dwp_begin() {
     if(!s.built && !dwp_prepare()){s.phase="done";return false;}
     if(s.fixed) {
         // 3D levels: the gate of this run, drawn from its seed alone (tests name the seed after the boss place was
-        // prepared). The game itself adds the clock: the project never calls randomize(), so every session starts with
-        // the same random numbers and the first run after a start could open the same gate each time. Test copies,
-        // the test mode and the simulations keep the pure seed.
+        // prepared). The game itself adds the clock: the test mode starts every run from the seed of its menu, and
+        // the gate shall change there too. Test copies and the simulations keep the pure seed.
         if(variable_global_exists("dwp_seed_override"))s.seed=global.dwp_seed_override;
-        else if(game_project_name=="FirstGame" && !(variable_global_exists("boss_test") && is_struct(global.boss_test) && global.boss_test.active))s.seed=(s.seed+get_timer()+floor(date_current_datetime()*86400)) mod 2147483646;
+        else if(game_project_name=="FirstGame")s.seed=(s.seed+get_timer()+floor(date_current_datetime()*86400)) mod 2147483646;
         s.rng=max(1,s.seed mod 2147483646);
         s.gate_open=dwp_gate_draw();dwp_gate_set(s.gate_open);
     } else dwp_gate_use(pl.x,pl.y); // the way leads to the gate that is nearest now

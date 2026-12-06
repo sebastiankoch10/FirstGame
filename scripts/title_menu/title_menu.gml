@@ -6,6 +6,11 @@
 ///   talents : the talent tree of a class; talents are only spent here, between runs (in a run the tab is an overview)
 ///   settings: the list of settings
 /// Runs inside ObjectMainMenu (menu_mode, menu_index). Test mode and Review Center keep their own screens.
+
+// Start of the real game (user 06.12.2026): its own random numbers. GameMaker starts every session with the same
+// seed unless the game asks for another one, so spawns, loot and boss patterns began the same way after every
+// start. Test copies (another project name) keep the fixed seed: harnesses and simulations repeat.
+if(game_project_name=="FirstGame")randomize();
 #macro TITLE_SPLASH_MIN 1.2
 function title_state() {
     if(!variable_global_exists("title") || !is_struct(global.title))global.title={t:0,splash:0,confirm:-1,note:"",note_time:0,booted:false};
