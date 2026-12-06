@@ -72,6 +72,9 @@ MAINTAINED = ['regression', 'feature', 'boss', 'level', 'visual', 'world']  # 'c
 # IDE folders, art paths, system-note coverage. Runs whenever anything relevant changed, also for docs-only diffs.
 SUITES['docs'] = dict(cmd=['tests/tools/vault_check.py', '--since', 'HEAD'], report=None, inputs=[], minutes=.1, always=True,
                       covers='Vault-Links, Frontmatter, Review-Registry, IDE-Ordner, Kunstpfade, Systemnotiz-Abdeckung (ohne Build)')
+# Effect rules (user 05./06.12.2026): code-drawn effect shapes, free scales and old effect sprites outside the exception list.
+SUITES['effects'] = dict(cmd=['tests/tools/vfx/effect_rules.py'], report=None, inputs=[], minutes=.02, always=True,
+                         covers='Effektregeln: per Code gezeichnete Formen, freier Massstab, alte Effekt-Sprites (ohne Build, Sekunden)')
 # Review Center end-to-end (2 builds, 3 starts, test approvals only): only when review-related code changed (REVIEW_RX
 # on paths, REVIEW_TOUCH on changed lines of the shared menu files). Never part of the default tier-3 list.
 SUITES['review'] = dict(cmd=['tests/tools/review/review_e2e.py'], report='tests/reports/review-e2e-result.json',
@@ -281,6 +284,8 @@ def main():
             todo.append('review')
         if files and 'docs' not in todo:
             todo.insert(0, 'docs')  # seconds; also the only suite for documentation-only changes
+        if files and 'effects' not in todo:
+            todo.insert(1, 'effects')  # seconds; every run checks the effect rules
     print(f"QA Stufe {tier} | {len(files)} geaenderte Dateien seit {a.since} | {gml_lines} GML-Zeilen | Systeme: {', '.join(sorted(systems)) or '-'}")
     if tier >= 4:
         print('Stufe 4 laeuft nie automatisch. Auf ausdruecklichen Auftrag z. B.:\n'

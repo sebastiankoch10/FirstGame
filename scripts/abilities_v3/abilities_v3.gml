@@ -249,7 +249,7 @@ function ab3_totem_draw(_A) {
         draw_set_alpha(.35*k);draw_set_color(make_color_rgb(10,14,24));draw_ellipse(o.x-12,o.y-4,o.x+12,o.y+4,false);
         // figure of the technique book (K46, Codex formen/sturmtotem): stands, the strike pose while it zaps
         var ze=variable_struct_exists(o,"zap_t") ? o.zap_t-o.t : 9,zp=ze<.25;
-        if(tech_form_draw("sturmtotem",zp ? "angriff" : "stehen",o.x,o.y,270,8-o.t,k,1,zp ? (ze<.12 ? 0 : 1) : -1)){
+        if(tech_form_draw("sturmtotem",zp ? "angriff" : "stehen",o.x,o.y,270,8-o.t,k,zp ? (ze<.12 ? 0 : 1) : -1)){
             if(spell_var(AB3_TOTEM,"dome")){draw_set_alpha(.18*k);draw_set_color(style_ramp(3)[2]);draw_ellipse(o.x-90,o.y-60,o.x+90,o.y+60,true);}
             continue;}
         draw_set_alpha(k);draw_set_color(make_color_rgb(70,50,34));draw_rectangle(o.x-3,o.y-46,o.x+3,o.y,false);
@@ -506,7 +506,7 @@ function ab3_pv_step(_pl,_dt) {
         if(spell_var(AB3_DESPAIR,"adrenaline") && S.adren_t<=0){S.adren_t=30;_pl.guard_time=max(variable_instance_exists(_pl,"guard_time") ? _pl.guard_time : 0,1.5);}
         if(spell_var(AB3_DESPAIR,"air") && S.air_t<=0){S.air_t=60;var b=_pl.hp;_pl.hp=min(_pl.max_hp,_pl.hp+_pl.max_hp*.15);run_stats_heal(AB3_DESPAIR,_pl.hp-b);fx_heal_motes(_pl,_pl.hp-b);}
         if(spell_var(AB3_DESPAIR,"spark")){spell_v2_area(_pl.x,_pl.y-10,140,round(20+8*spell_level(AB3_DESPAIR)+_pl.player_power*2),AB3_DESPAIR,spell_level(AB3_DESPAIR));spell_fx_burst(_pl.x,_pl.y-10,140,1,.45,2);S.flee_until=global.round_seconds+2;
-            var nr=tech_row(spell_level(AB3_DESPAIR));tech_fx_add("ring_nova",_pl.x,_pl.y,1,nr,.6,2,tech_fit("ring_nova",nr,140),1,0,0);} // the blast runs out as the nova ring (K46)
+            var nr=tech_row(spell_level(AB3_DESPAIR));tech_fx_add("ring_nova",_pl.x,_pl.y,1,nr,.6,2,tech_fill("ring_nova",nr,140),1,0,0);} // the blast runs out as the nova ring (K46)
         run_stats_cast(AB3_DESPAIR);
     }
     S.low=low;
@@ -544,19 +544,9 @@ function ab3_golem_step(_pl,_S,_dt) {
 /// The golems: shadow, a blocky stone body with moss, eyes; the after-image of the ghost step.
 function ab3_pv_draw(_pl) {
     var S=ab3_pv_state();if(!is_struct(S))return;
-    var big=spell_var(AB3_GOLEM,"ancient") ? 1.5 : 1,pal=hzd_palette("earth");
-    for(var i=0;i<array_length(S.golems);i++) {
-        var g=S.golems[i];if(g.hp<=0)continue;
-        // figure of the technique book (K46, Codex formen/moosgolem)
-        var gd=tech_form_dir(g,270);
-        if(tech_form_draw("moosgolem",g.fmove>0 ? "laufen" : "stehen",g.x,g.y,gd,g.age,1,big))continue;
-        var w=round(13*big),h=round(26*big),bob=round(sin(g.age*3)*1);
-        draw_set_alpha(.35);draw_set_color(make_color_rgb(10,14,8));draw_ellipse(g.x-w-3,g.y-4,g.x+w+3,g.y+4,false);
-        draw_set_alpha(1);draw_set_color(pal[0]);draw_rectangle(g.x-w,g.y-h+bob,g.x+w,g.y,false);
-        draw_set_color(pal[1]);draw_rectangle(g.x-w,g.y-h+bob,g.x+w-4,g.y-4,false);
-        draw_set_color(make_color_rgb(86,140,62));draw_rectangle(g.x-w,g.y-h+bob,g.x+w,g.y-h+4+bob,false);draw_rectangle(g.x-w,g.y-h+bob,g.x-w+4,g.y-h+12+bob,false);
-        draw_set_color(make_color_rgb(255,230,150));draw_rectangle(g.x-5,g.y-h+8+bob,g.x-3,g.y-h+9+bob,false);draw_rectangle(g.x+3,g.y-h+8+bob,g.x+5,g.y-h+9+bob,false);
-    }
+    // figure of the technique book (K46, Codex formen/moosgolem) in its drawn size: the Uralter Golem is not drawn at 1.5
+    // any more (one pixel size, user 05.12.2026; a larger figure is asked from Codex), the body drawn by code is gone
+    for(var i=0;i<array_length(S.golems);i++){var g=S.golems[i];if(g.hp>0)tech_form_draw("moosgolem",g.fmove>0 ? "laufen" : "stehen",g.x,g.y,tech_form_dir(g,270),g.age);}
     if(S.decoy.t>0){draw_set_alpha(.35*clamp(S.decoy.t/.4,0,1));draw_sprite_ext(_pl.sprite_index,_pl.image_index,S.decoy.x,S.decoy.y,_pl.image_xscale,_pl.image_yscale,0,make_color_rgb(170,200,255),.35*clamp(S.decoy.t/.4,0,1));}
     draw_set_alpha(1);draw_set_color(c_white);
 }

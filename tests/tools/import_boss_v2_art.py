@@ -1,4 +1,6 @@
-"""Sequential native asset importer of the boss v2 effects (attack effects, brood, projectiles) and sounds.
+"""Sequential native asset importer of the boss v2 brood sprite and sounds. The painted attack effects and projectiles
+(spr_bv2_<family>_fx_<n>, spr_bv2_<fire|ice>_projectile) are gone since 06.12.2026: effect shapes come from Codex
+(tests/tools/vfx/import_techniques.py).
 The witch and behemoth bodies it once made are replaced since 29.11.2026 by tests/tools/bosses/import_boss_models.py."""
 from pathlib import Path
 import copy,json,shutil,sys,uuid
@@ -26,10 +28,7 @@ def main():
   if not any(r['id']['name']==name for r in project['resources']):project['resources'].append({'id':{'name':name,'path':f'sprites/{name}/{name}.yy'}})
   manifest.append(dict(name=name,frames=len(paths),canvas=size,origin=origin))
  def row(source,index,columns=range(4)):return [frames/source/f'{index}-{i}.png' for i in columns]
- for family in ['twins','swamp']:
-  for index in range(9):sprite(f'spr_bv2_{family}_fx_{index}',row(family+'_fx',index),256,[128,128])
  sprite('spr_bv2_brood',row('brood',0),96,[48,88])
- for index,family in enumerate(['fire','ice']):sprite('spr_bv2_'+family+'_projectile',row('projectiles',index),128,[64,64])
  for family in ['twins','swamp']:
   for i in range(1,10):
    name=f'sfx_fg_{family}_{i}';assert (ROOT/f'sounds/{name}/{name}.yy').is_file(),name

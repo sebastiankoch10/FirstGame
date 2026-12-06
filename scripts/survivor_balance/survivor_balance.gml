@@ -455,7 +455,7 @@ function elite_aura_draw(_e,_back) {
     if(tech_sprite("aura_aufrecht","f")<0 && tech_sprite("aura_aufrecht","k")<0)return;
     var tr=variable_instance_exists(_e,"elite_traits") && is_array(_e.elite_traits) ? _e.elite_traits : [],t0=array_length(tr)>0 ? tr[0] : "";
     var el=t0=="frost" ? 2 : (t0=="shield" ? 0 : (t0=="fast" ? 3 : (t0=="caller" ? 4 : 5))),low=variable_instance_exists(_e,"forest_role") && _e.forest_role=="snake";
-    tech_loop_draw(low ? "aura_niedrig" : "aura_aufrecht",_e.x,_e.y,el,array_length(tr)>=2 ? 1 : 0,current_time/1000+(real(_e.id) mod 13)*.29,.85,1,1,0,0,7,_back ? ["f"] : ["k","n"]);
+    tech_loop_draw(low ? "aura_niedrig" : "aura_aufrecht",_e.x,_e.y,el,array_length(tr)>=2 ? 1 : 0,current_time/1000+(real(_e.id) mod 13)*.29,.85,1,0,0,7,_back ? ["f"] : ["k","n"]);
 }
 /// Returns true while the elite performs its leap (normal movement is suspended).
 function elite_step(_e,_dt) {

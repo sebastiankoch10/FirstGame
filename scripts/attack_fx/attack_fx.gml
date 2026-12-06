@@ -1,9 +1,10 @@
 /// Effects of the auto hits and discharges after Codex's boards (03.12.2026; user order 02.12.: "fuer alle Auto-Hits und
 /// die grossen Kombo-Dinger coole eigene Animationen, und die sollen alle so 3D aussehen"). Sprites
 /// spr_fx_atk_<class>_<key> (import: tests/tools/vfx/import_attack_fx.py): 24 frames, element row (neutral, fire, ice,
-/// lightning) x six moments, stored at half their size and drawn at exactly 2 without filtering: the boards are painted,
-/// not pixel art, and stand on the pixel grid as art pixels of 2 x 2 world pixels like the Behemoth (Visuelles Leitbild
-/// 7.3, Qualitaetsstandard Q1). Visual only: no damage, drawn in class_effects_draw like every hit look.
+/// lightning) x six moments, stored in the size they are drawn and drawn at exactly 1 (user 05.12.2026: every effect in
+/// the pixel size of the figures; until 06.12.2026 stored at half size and drawn at 2). The import sets the size of a
+/// board, also the smaller melee hits of Held and Samurai. Visual only: no damage, drawn in class_effects_draw like
+/// every hit look.
 /// How an effect stands in the world (field mode):
 ///   "ground"  lies on the ground and points along the attack (a thrown chain, arrows, a lance): turned in the ground
 ///             plane (unsquash, rotate, squash by ATTACK_FX_GROUND), so every direction keeps its perspective. The
@@ -14,11 +15,9 @@
 /// Placement (field at): "self" at the figure, moved `off` px along the attack; "target" on the hit's target.
 /// Boards that could not be used (no transparent background) are missing from the table; those hits keep their drawn
 /// look (auto_hit_flourish_fx).
-#macro ATTACK_FX_STORE .5   // stored size; drawn at 1 / STORE = 2 (whole art pixels)
 #macro ATTACK_FX_GROUND .8
 #macro ATTACK_FX_ALPHA .9    // enemies stay readable under a bright board (G5)
 #macro ATTACK_FX_HIT_ALPHA .4 // melee hits: much calmer, the weapon must stay visible (user 04.12.2026)
-#macro ATTACK_FX_HIT_SCALE .85
 function attack_fx_table() {
     static t={
         Sword_1:{spr:"hit1",mode:"side",at:"self",off:44,dur:.36},Sword_2:{spr:"hit2",mode:"side",at:"self",off:44,dur:.36},
@@ -64,29 +63,29 @@ function attack_fx_make(_cls,_key,_x,_y,_tx,_ty,_dir,_el) {
 }
 /// World matrix of a ground effect at (_x,_y) turned to _dir, scale _s: unsquash, rotate, squash. The sign of
 /// GameMaker's z rotation is read once from matrix_transform_vertex, so +x of the board always points along _dir.
-function attack_fx_ground_matrix(_x,_y,_dir,_s,_flat=false) {
+function attack_fx_ground_matrix(_x,_y,_dir,_flat=false) {
     static turn=undefined;
     if(is_undefined(turn)){var v=matrix_transform_vertex(matrix_build(0,0,0,0,0,90,1,1,1),1,0,0);turn=v[1]<0 ? 1 : -1;}
     var k=ATTACK_FX_GROUND; // _flat (3D level): no squash, the board lies on the real floor and the camera flattens it
-    return matrix_multiply(matrix_multiply(matrix_build(0,0,0,0,0,0,_s,_s/k,1),matrix_build(0,0,0,0,0,turn*_dir,1,1,1)),matrix_build(_x,_y,0,0,0,0,1,_flat ? 1 : k,1));
+    return matrix_multiply(matrix_multiply(matrix_build(0,0,0,0,0,0,1,1/k,1),matrix_build(0,0,0,0,0,turn*_dir,1,1,1)),matrix_build(_x,_y,0,0,0,0,1,_flat ? 1 : k,1));
 }
 /// Draws one effect of attack_fx_make at progress _p (0..1).
 function attack_fx_draw(_f,_p) {
     if(!sprite_exists(_f.spr))return;
-    var soft=variable_struct_exists(_f,"soft") && _f.soft,fr=_f.row*6+clamp(floor(_p*6),0,5),s=(soft ? ATTACK_FX_HIT_SCALE : 1)/ATTACK_FX_STORE,a=(soft ? ATTACK_FX_HIT_ALPHA : ATTACK_FX_ALPHA)*(_p>.85 ? clamp((1-_p)/.15,0,1) : 1);
+    var soft=variable_struct_exists(_f,"soft") && _f.soft,fr=_f.row*6+clamp(floor(_p*6),0,5),a=(soft ? ATTACK_FX_HIT_ALPHA : ATTACK_FX_ALPHA)*(_p>.85 ? clamp((1-_p)/.15,0,1) : 1);
     // element rows take the colours of the central table (K46, rule 8.2); the neutral row keeps Codex's own steel, dust
     // and earth tones
     var rs=_f.row>0 && style_ramp_begin(style_board_element(_f.row),0);
     if(_f.mode=="ground") {
         var keep=w3_keep(); // 3D level (scripts/world3d): the board on the real floor, then back to the anchor of the pass
-        if(is_undefined(keep))matrix_set(matrix_world,attack_fx_ground_matrix(_f.x,_f.y,_f.angle,s));
-        else w3_flat(attack_fx_ground_matrix(_f.x,_f.y,_f.angle,s,true),_f.x,_f.y);
+        if(is_undefined(keep))matrix_set(matrix_world,attack_fx_ground_matrix(_f.x,_f.y,_f.angle));
+        else w3_flat(attack_fx_ground_matrix(_f.x,_f.y,_f.angle,true),_f.x,_f.y);
         draw_sprite_ext(_f.spr,fr,0,0,1,1,0,c_white,a);
         if(is_undefined(keep))matrix_set(matrix_world,matrix_build_identity());else w3_back(keep);
     } else {
         var tilt=0,up=w3_fx_up(_f.x,_f.y);
         if(_f.mode=="side")tilt=clamp(angle_difference(_f.angle,_f.side>0 ? 0 : 180),-35,35);
-        draw_sprite_ext(_f.spr,fr,round(_f.x),round(_f.y),s*_f.side,s,tilt,c_white,a);
+        draw_sprite_ext(_f.spr,fr,round(_f.x),round(_f.y),_f.side,1,tilt,c_white,a);
         w3_fx_end(up);
     }
     style_ramp_end(rs);

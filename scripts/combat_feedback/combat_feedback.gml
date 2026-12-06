@@ -135,22 +135,15 @@ function projectile_setup() {
 }
 function projectile_draw() {
     if(variable_instance_exists(id,"class_weapon_v2") && class_weapon_v2) {
-        var radius=(projectile_kind=="bolt" ? 19 : 23)+class_tier*3;
-        class_fx_sprite(projectile_kind=="bolt" ? 4 : 0,.25+.08*sin(current_time/90),x,y,radius,direction);
-        if(class_tier>1){draw_set_alpha(.4);draw_set_color(style_ramp(projectile_kind=="bolt" ? 0 : 4)[1]);/* steel or arcane of the colour table (K46) */draw_line_width(x-lengthdir_x(22+class_tier*6,direction),y-lengthdir_y(22+class_tier*6,direction),x,y,2);draw_set_alpha(1);draw_set_color(c_white);} // arrows: silver streak with the upgrade tier, never an element colour
+        var arrow=projectile_kind=="bolt";
+        class_shot_draw(arrow ? 4 : 0,x,y,19+class_tier*3,direction);
+        // arrows: silver streak with the upgrade tier, never an element colour (the bolt of the Arkanistin carries its own tail)
+        if(arrow && class_tier>1){draw_set_alpha(.4);draw_set_color(style_ramp(0)[1]);/* steel of the colour table (K46) */draw_line_width(x-lengthdir_x(22+class_tier*6,direction),y-lengthdir_y(22+class_tier*6,direction),x,y,2);draw_set_alpha(1);draw_set_color(c_white);}
         return;
     }
-    var kind=projectile_kind;
-    if(object_index==ObjectFireball)kind="fire";
-    var col=spell_element_color(style_kind_element(kind)); // central table (style_colors, K46)
-    if(kind=="bolt") {
-        draw_set_color(make_color_rgb(218,192,139));
-        draw_line_width(x-lengthdir_x(17,direction),y-lengthdir_y(17,direction),x+lengthdir_x(10,direction),y+lengthdir_y(10,direction),4);
-        draw_set_color(c_white);var tipx=x+lengthdir_x(14,direction),tipy=y+lengthdir_y(14,direction);
-        draw_triangle(tipx,tipy,tipx+lengthdir_x(7,direction+145),tipy+lengthdir_y(7,direction+145),tipx+lengthdir_x(7,direction-145),tipy+lengthdir_y(7,direction-145),false);
-    } else {
-        vfx_projectile_draw(kind,x,y,direction,damage_radius,variable_instance_exists(id,"spell_id") && spell_id>0 ? vfx_spell_band(spell_id) : 1,sprite_index,image_index,col);
-    }
+    // the fireball (the only projectile besides the class shots)
+    var kind=object_index==ObjectFireball ? "fire" : projectile_kind;
+    vfx_projectile_draw(kind,x,y,direction,damage_radius,variable_instance_exists(id,"spell_id") && spell_id>0 ? vfx_spell_band(spell_id) : 1,sprite_index,image_index,spell_element_color(style_kind_element(kind))); // central table (style_colors, K46)
     draw_set_alpha(1);draw_set_color(c_white);
 }
 function pickup_hint_draw() {

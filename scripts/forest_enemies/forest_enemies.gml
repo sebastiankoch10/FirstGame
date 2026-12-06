@@ -48,7 +48,7 @@ function forest_enemy_step(_e,_dt,_dist) {
                 if(array_length(global.hostile_bullets)<256)array_push(global.hostile_bullets,{owner:own,x:_e.x+lengthdir_x(14,_e.forest_aim),y:_e.y-14+lengthdir_y(14,_e.forest_aim),
                     vx:lengthdir_x(d.shot,_e.forest_aim),vy:lengthdir_y(d.shot,_e.forest_aim),radius:d.radius,age:0,life:1.5,damage:_e.damage*d.hit,forest:"spit"});
                 fg_sfx("dodge");
-            } else forest_fx_add(role=="fairy" ? "leaves" : "wisp",_e.forest_zx,_e.forest_zy,.45,0,d.radius*2.2/(role=="fairy" ? 108 : 140),0,2,true);
+            } else forest_fx_add(role=="fairy" ? "leaves" : (role=="wisp_elite" ? "wisp_big" : "wisp"),_e.forest_zx,_e.forest_zy,.45,0,0,2,true); // the elite has its own larger picture (import_forest_enemies.py), nothing is scaled
         }
         _e.forest_pose=1;
         if(_e.forest_cast>=d.warn+.35){_e.forest_cast=-1;_e.forest_timer=d.gap;}
@@ -65,11 +65,12 @@ function forest_enemy_step(_e,_dt,_dist) {
     _e.forest_cast=0;_e.forest_fired=false;_e.forest_pose=0;
     return "attack";
 }
-/// Attack pictures of the enemies (effect board of Codex): spr_fx_en_<name>, three phases. _f0.._f1: frames to play.
-function forest_fx_add(_name,_x,_y,_dur,_rot=0,_scale=1,_f0=0,_f1=2,_glow=false) {
+/// Attack pictures of the enemies (effect board of Codex): spr_fx_en_<name>, three phases, always in the size of the
+/// import (user 05.12.2026: no effect is scaled). _f0.._f1: frames to play.
+function forest_fx_add(_name,_x,_y,_dur,_rot=0,_f0=0,_f1=2,_glow=false) {
     if(!variable_global_exists("forest_fx"))global.forest_fx=[];
     if(array_length(global.forest_fx)>=40)array_delete(global.forest_fx,0,1);
-    array_push(global.forest_fx,{spr:asset_get_index("spr_fx_en_"+_name),x:_x,y:_y,age:0,dur:_dur,rot:_rot,scale:_scale,f0:_f0,f1:_f1,glow:_glow});
+    array_push(global.forest_fx,{spr:asset_get_index("spr_fx_en_"+_name),x:_x,y:_y,age:0,dur:_dur,rot:_rot,f0:_f0,f1:_f1,glow:_glow});
 }
 /// Drawn with the hostile projectiles (boss_hazards_draw): ages the pictures and shows them.
 function forest_fx_draw() {
@@ -81,7 +82,7 @@ function forest_fx_draw() {
         var p=f.age/f.dur,fr=clamp(f.f0+floor(p*(f.f1-f.f0+1)),f.f0,f.f1),al=p>.7 ? (1-p)/.3 : 1;
         if(f.glow)gpu_set_blendmode(bm_add);
         var up=w3_fx_up(f.x,f.y);
-        draw_sprite_ext(f.spr,fr,round(f.x),round(f.y),f.scale,f.scale,f.rot,c_white,al);
+        draw_sprite_ext(f.spr,fr,round(f.x),round(f.y),1,1,f.rot,c_white,al);
         w3_fx_end(up);
         if(f.glow)gpu_set_blendmode(bm_normal);
     }
@@ -89,9 +90,7 @@ function forest_fx_draw() {
 }
 /// The snake's spit in flight: the first two phases of its effect, turned into its flight.
 function forest_bullet_draw(_b) {
-    var spr=asset_get_index("spr_fx_en_spit");
-    var up=w3_fx_up(_b.x,_b.y);
+    var spr=asset_get_index("spr_fx_en_spit"),up=w3_fx_up(_b.x,_b.y);
     if(sprite_exists(spr))draw_sprite_ext(spr,floor(_b.age*10) mod 2,round(_b.x),round(_b.y),1,1,point_direction(0,0,_b.vx,_b.vy),c_white,1);
-    else {draw_set_color(make_color_rgb(170,220,60));draw_circle(_b.x,_b.y,_b.radius,false);draw_set_color(c_white);}
     w3_fx_end(up);
 }

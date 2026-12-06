@@ -171,7 +171,7 @@ Rang 2 unter [[Leitbild]]. Die Technik (wie es gebaut wird) steht in [[Technisch
 2. **Ein Weltraster für Sprites.** Für jede Asset-Klasse ist die Pixeldichte festgelegt: ein Artpixel entspricht einer ganzen Zahl von Welteinheiten. Neue Assets werden für diese Dichte gezeichnet, nicht nachträglich gestreckt.
 3. **Genau zwei erlaubte Detailebenen** (Hybrid):
    - **Sprite-Raster:** Figuren, Gegner, Bosse, Umgebung, Projektile.
-   - **Feinraster:** halbe Artpixel, nur für Effektpartikel, Funken, Blitzverästelungen und Spuren. Das sorgt für mehr Detailtiefe ohne Stilbruch.
+   - ~~**Feinraster:** halbe Artpixel für Effektpartikel, Funken, Blitzverästelungen und Spuren.~~ *Ersetzt 05.12.2026 (Nutzer): Effekte und Teilchen haben dieselbe Pixelgröße wie die Figuren, ein Artpixel ist eine Welteinheit (8.3).*
    - **Weiche Lichtebene** (additives Licht, Glühen, seit 26.11. auch Bloom, Dunst und Tiefenunschärfe am Bildrand, Abschnitt 7) in Ausgabeauflösung. Sie ist kein Pixel-Art-Element und darf weich sein.
 4. **Rotation und Skalierung** von Pixel-Art nur:
    - in ganzzahligen Schritten, oder
@@ -270,7 +270,7 @@ Visuell relevante Fähigkeiten haben Phasen; siehe [[Fähigkeiten, VFX & Audio]]
   - Keine Nähte, Original-PNGs unverändert.
   - In Feuerposen bleiben Kopf und Hals unbewegt, damit Maul-Anker und Strahl übereinstimmen.
 - **Hexen, Behemoth (seit 29.11.):** Figuren von Codex in acht gezeichneten Richtungen, 1–4 Bilder je Aktion, dem Spieler zugewandt, ohne Spiegeln und ohne Rig ([[Bosse]]). Der Behemoth ist in ganzen Pixeln verdoppelt (Artpixel 2 × 2 Weltpixel), weil die Lieferung ihn kleiner zeigt als seine Spielgröße. *Bis 28.11.:* Einzelsprites mit Spiegeln und gemeinsamem Rig.
-- **Effekte der Attacken (seit 03.12.):** gemalte Bögen von Codex (keine Pixelkunst), als Kunstpixel von 2 × 2 Weltpixeln ohne Filterung gezeichnet wie der Behemoth (7.3, Q1); in jede Angriffsrichtung in der Bodenebene gedreht ([[Klassen & Startwaffen]]). Ob gemalte Effekte zum Pixelbild passen, entscheidet der Nutzer ([[DECISIONS]] 03.12.).
+- **Effekte der Attacken (seit 03.12.):** gemalte Bögen von Codex (keine Pixelkunst), ~~als Kunstpixel von 2 × 2 Weltpixeln gezeichnet~~ seit 06.12.2026 in der Pixelgröße der Figuren (1 : 1, die Größe steht im Import; 8.3); in jede Angriffsrichtung in der Bodenebene gedreht ([[Klassen & Startwaffen]]). Ob gemalte Effekte zum Pixelbild passen, entscheidet der Nutzer ([[DECISIONS]] 03.12.).
 - **Zaubereffekte:** 4-Frame-Sprite auf Wirkradius gestreckt, dazu Vektorlinien und -kreise; Partikel als Vektorformen.
 
 ## 7. Licht, Atmosphäre und Effekte: Maßstab HD-2D (Grafik-Overhaul, Auftrag 26.11.)
@@ -377,9 +377,16 @@ Ein Regelwerk für alles Sichtbare an Angriffen, Fähigkeiten und Gefahren. Es g
 - **Nähe** (vorn, zuletzt): Funken, Brocken, Splitter, Glutwind; klein, hell, schnell, mit kurzen Spuren.
 - **Nie eine flache Fläche, nie Randlinien.** Eine Trefferfläche zeigt sich durch Ebenen und Teilchen, nicht durch Umriss oder Füllung (M1, M2).
 - **Eine Darstellung je Attacke:** Zeigt ein Codex-Bogen eine Attacke, entfallen alle älteren Bilder derselben Attacke (M6).
+- **Ein Aussehen für alle Effekte (Nutzer 05.12.2026):**
+  - **Eine Pixelgröße:** Jeder Effekt hat die Pixelgröße der Figuren (ein Artpixel = eine Welteinheit), eigene wie die der Gegner und Bosse.
+  - **Formen nur von Codex:** Per Code gezeichnete Effektformen (Blöcke, Kreise, Linien als Flamme, Funke, Bolzen, Staub) und die alten gemalten Effekt-Sprites entfallen. Per Code bleibt nur, was keine Effektform ist: Warn- und Trefferflächen, Markierungen, Schatten, Balken und HUD, Licht und Glühen, Wetter, Nachbilder der Figur, Teilchen als Punkte von 1 bis 2 Pixeln.
+  - **Kein freier Maßstab:** Kein Effekt wird auf einen Radius skaliert. Eine größere Fläche füllt das Spiel mit mehreren Stücken in Originalgröße oder mit einer eigenen, größeren Zeichnung von Codex. Ringe liegen als Stücke auf dem echten Radius.
+  - **Übergang:** Fehlt eine Form, bleibt die alte Darstellung nur als benannter Eintrag der Ausnahmeliste („wartet auf Codex“ oder „Einbau offen“, `tests/tools/vfx/effect_exceptions.json`), nie als Dauerzustand. Die Skript-Prüfung `effects` meldet alles Neue außerhalb der Liste ([[Tests & QA]]).
+  - Ersetzt: Gegner-Bögen in zwei- bis dreifacher Größe (`tech_fit`), das Feinraster (4.2), gemalte Tafeln als 2 × 2-Pixel und „fehlt der Bogen, bleibt die alte Darstellung“.
 - **Statuseffekte** bleiben in der Silhouette (Glanz, Funken an der Figur), kein deckender Überzug (M19).
 
 ### 8.4 3D und Tiefe
+- **Im Raum aufgebaut (Nutzer 06.12.2026: „alle Attacken in 3D“, gewählt: Pixel-Effekte im Raum, keine 3D-Modelle):** Jeder Effekt besteht aus getrennten Stücken, die das Spiel in den Raum stellt: Das **Bodenstück** liegt flach auf dem Boden, der **Körper** (Ferne, Kern, Nähe) steht aufrecht auf seinem Fußpunkt, **Teilchen** fliegen mit echter Höhe. Die Welt verdeckt die Stücke nach Tiefe, das Weltlicht fällt auf Boden und Ferne. Echte 3D-Körper nur dort, wo ein flaches Stück nicht reicht (Bodenwelle, Strahl, Kuppel). Die Tiefe kommt aus Lage und Ebene, nie aus verschiedenen Pixelgrößen (ersetzt „ferne Ebene klein, nahe groß“ vom 02.12.). Neue Bögen von Codex liefern das Bodenstück als eigene Ebene.
 - **Höhe:** Was fliegt, hat einen weichen Bodenschatten, der mit der Höhe kleiner und blasser wird; Geschosse fliegen im Bogen und fallen (Abwurf, Scheitel, Fall), statt flach zu gleiten, wo es zur Attacke passt.
 - **Einschlag:** Krater oder Bodenmal, Staubkranz und Brocken, die hochspringen und fallen; der Krater verblasst im Nachklang.
 - **Bewegung auf den Spieler zu:** Angriffe, die auf die Kamera zulaufen (nach unten im Bild), werden etwas größer und heller, wegfliegende kleiner und dunkler.

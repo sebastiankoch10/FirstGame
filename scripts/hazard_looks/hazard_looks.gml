@@ -35,8 +35,7 @@ function hz_lob_ball(_h) {
     var g=_h.g,p=clamp(_h.age/max(.001,_h.warning),0,1),xx=lerp(_h.src_x,g.x,p),gy=lerp(_h.src_y,g.y,p),hh=sin(p*pi)*125;
     draw_set_alpha(.5);draw_set_color(c_black);draw_ellipse(xx-11,gy-4,xx+11,gy+4,false);
     var vx=_h.g.x-_h.src_x,vy=(_h.g.y-_h.src_y)-125*pi*cos(p*pi);draw_set_alpha(1);
-    if(tech_flug_draw(xx,gy-hh,1,0,point_direction(0,0,vx,vy),_h.age))return; // K46 Flug along the arc (enemy fire)
-    var fr=style_ramp(1,1);draw_set_color(fr[2]);draw_circle(xx,gy-hh,11,false);draw_set_color(fr[0]);draw_circle(xx-3,gy-hh-3,3,false);
+    tech_flug_draw(xx,gy-hh,1,0,point_direction(0,0,vx,vy),_h.age); // K46 Flug along the arc (enemy fire)
 }
 function hz_look_active(_h,_age,_col) {
     var k=_h.kind,g=_h.g;
@@ -47,13 +46,19 @@ function hz_look_active(_h,_age,_col) {
     // right (K46, second delivery; it was a row of flame caps)
     if(k=="twins_ring" && tech_sprite("ring_band","k")>=0){var gk=hz_act_fade(_age,_h.active);geo_fill(g,merge_color(vfx_palette(1)[0],c_black,.72),gk*.34);hz_act_fire_sea(g,_age,_h.active,round(g.x*.37+g.y*.71),false,false,.4); // the ground burns (it carries the sides of the ring)
         hz_band_ring(g,1,0,_age,_h.active,90,270);hz_band_ring(g,2,0,_age,_h.active,270,450);draw_set_alpha(1);return true;}
+    // the twins' ring novas: their element over the ring as before, on it the ring band of the technique book in its drawn
+    // size, fire and ice halves for the double nova (06.12.2026; it was the nova ring at twice its size in the safe middle)
+    if((k=="twins_fire_nova" || k=="twins_dual_nova") && tech_sprite("ring_band","k")>=0){
+        hz_act_auto(g,hz_element_of(k),_age,_h.active,round(g.x*.37+g.y*.71));
+        if(k=="twins_dual_nova"){hz_band_ring(g,1,1,_age,_h.active,90,270);hz_band_ring(g,2,1,_age,_h.active,270,450);}else hz_band_ring(g,1,1,_age,_h.active);
+        draw_set_alpha(1);return true;}
     // the mud wave rolls as the travelling front of the technique book (K46, second delivery; it was a flat band)
     if(k=="swamp_wave" && variable_struct_exists(_h,"wave_angle") && tech_sprite("front_seite","k")>=0){
-        tech_front_draw(g.x+lengthdir_x(g.radius*.5,_h.wave_angle),g.y+lengthdir_y(g.radius*.5,_h.wave_angle),_h.wave_angle,_h.wave_width,5,1,_age,_h.active,hz_act_fade(_age,_h.active),1,1,make_color_rgb(196,184,170));return true;} // mud: the earth ramp a step darker
+        tech_front_draw(g.x+lengthdir_x(g.radius*.5,_h.wave_angle),g.y+lengthdir_y(g.radius*.5,_h.wave_angle),_h.wave_angle,_h.wave_width,5,1,_age,_h.active,hz_act_fade(_age,_h.active),1,make_color_rgb(196,184,170));return true;} // mud: the earth ramp a step darker
     if(k=="mini_charge")return true; // the rushing body is the picture
     // the twins' fly-through lanes and their burning trails: the lane look plus a Glutwind over the whole lane (02.12.2026)
     if(string_pos("twins_strafe_",k)==1 || string_pos("twins_trail_",k)==1){bc_hazard_active_draw(_h,_age,_col);hzd_lane_wind(g,_age,_h.active,string_pos("ice",k)>0 ? 2 : 1,round(g.x*.37+g.y*.71),string_pos("twins_trail_",k)==1);return true;}
-    if(k=="mini_lob"){hz_act_auto(g,1,_age,_h.active,round(g.x*.37+g.y*.71));if(tech_sprite("einschlag","k")<0)vfx_element_burst(g.x,g.y,g.radius,clamp(_age/(_h.active+.28),0,1),1);draw_set_alpha(1);draw_set_color(c_white);return true;} // the shot bursts into fire (the impact of the technique book, hz_tech_activate)
+    if(k=="mini_lob"){hz_act_auto(g,1,_age,_h.active,round(g.x*.37+g.y*.71));draw_set_alpha(1);draw_set_color(c_white);return true;} // the shot bursts into fire (the impact of the technique book, hz_tech_activate)
     if(k=="mini_lightning") { // the bolt strikes, the ground crackles over exactly the hit circle
         hz_act_auto(g,3,_age,_h.active,round(g.x*.37+g.y*.71));
         var fade=1-clamp(_age/(_h.active+.28),0,1),lp=vfx_palette(3),bx=[g.x-6,g.x+8,g.x-7,g.x],by=[g.y-145,g.y-83,g.y-46,g.y];
@@ -74,14 +79,14 @@ function hz_look_activate(_h) {
         else light_pulse(g.x,g.y,220,style_ramp(1,1)[2],.6,.25);
         if(k=="dragon_magma")hzd_spawn(o,g.x,g.y,g.radius,_h.active,round(g.x*.37+g.y*.71)+round(g.radius)); // fire tornado (scripts/hazard_depth)
         // the impact of the technique book in the damage frame (K46 Block 4): Stufe 6, enemy fire
-        tech_fx_add("einschlag",g.x,g.y,1,1,.55,2,tech_fit("einschlag",1,g.radius),1,0,1);
+        tech_fx_add("einschlag",g.x,g.y,1,1,.55,2,tech_fill("einschlag",1,g.radius),1,0,1);
         return true;
     }
     switch(k) {
         case "mini_charge":fg_sfx("dragon_slam");return true;
         case "mini_thorns":case "env_thorns":{fg_sfx("swamp_1");repeat(fxp_n(8)){var a=vfx_random(360);fxp_add(g.x+lengthdir_x(vfx_random(g.radius),a),g.y+lengthdir_y(vfx_random(g.radius),a),lengthdir_x(40,a),-vfx_random_range(20,50),vfx_random_range(.4,.7),5,vfx_choose(3,4),FXP_PUFF,FXP_LIT,-6,2,.2,.7);}return true;}
         case "dragon_slam":{fg_sfx("dragon_slam");var so=_h.ring_origin; // Bodeneinschlag: impact of the technique book in earth with its dust ring (K46)
-            tech_fx_add("einschlag",so.x,so.y,5,1,.55,2,2,1,0,1);tech_fx_add("staubkranz",so.x,so.y,5,0,.7,2,2,1,0,1);return true;}
+            tech_fx_add("einschlag",so.x,so.y,5,1,.55,2,2,1,0,1);tech_fx_add("staubkranz",so.x,so.y,5,0,.7,2,1,1,0,1);return true;}
         case "dragon_twister":return true; // the fire whirl's own sound plays at the release
         case "dragon_vortex":fg_sfx("dragon_vortex");return true;
         case "dragon_arc":case "dragon_bite":case "dragon_tail":case "dragon_beam_line":return true; // the breath/strike light comes from the dragon's state change
@@ -89,8 +94,8 @@ function hz_look_activate(_h) {
         // fell through to the generic big flash at the mouth, radius 420 with glare, and lit the whole dragon white-yellow)
         case "dragon_beam":light_pulse(g.x+lengthdir_x(260,g.angle),g.y+lengthdir_y(260,g.angle),240,style_ramp(1,1)[2],.6,.25);return true;
         case "dragon_burn_cell":return true; // the impact before it already flashed
-        // the twins' three novas run out as the nova ring of the technique book (K46, second delivery); their light stays generic
-        case "twins_fire_nova":case "twins_ice_nova":case "twins_dual_nova":tech_fx_add("ring_nova",g.x,g.y,hz_element_of(k),1,.6,2,min(2,tech_fit("ring_nova",1,g.radius)),1,0,1);return false; // at most twice (three times was coarse)
+        // the twins' ice nova runs out as the nova ring of the technique book (K46, second delivery); its light stays generic
+        case "twins_ice_nova":tech_fx_add("ring_nova",g.x,g.y,2,1,.6,2,1,1,0,1);return false; // the nova ring in its drawn size (06.12.2026; twice until then); the two ring novas carry the ring band while they hit (hz_look_active)
         case "dragon_meteor_cell":{var vr=combat_view_rect(),vx=(vr.left+vr.right)*.5,vy=(vr.top+vr.bottom)*.5;fg_sfx("dragon_meteor");light_flash(vx,vy,420,style_ramp(1,1)[2],.7,.3,.02);fx_shock(vx,vy,260,3,.3);return true;}
         case "dragon_cone":case "dragon_fire_ring":case "dragon_meteor_ring":case "dragon_magma_cell":{
             if(k=="dragon_fire_ring" && (!variable_instance_exists(o,"enc_sfx_at") || o.enc_sfx_at!=o.v2_clock)){o.enc_sfx_at=o.v2_clock;fg_sfx("dragon_wall");} // one crackle per ring (the cue of the former labyrinth)
@@ -114,8 +119,8 @@ function hz_tech_activate(_h) {
     if(g.radius<16 || g.radius>260 || _h.active>1.2)return;
     if(instance_exists(o)){if(!variable_instance_exists(o,"tech_at") || o.tech_at!=o.v2_clock){o.tech_at=o.v2_clock;o.tech_n=0;}if(o.tech_n>=6)return;o.tech_n++;}
     var el=hz_element_of(k),row=(string_pos("mini_",k)==1 || string_pos("elite_",k)==1) ? 0 : 1;
-    tech_fx_add("einschlag",g.x,g.y,el,row,.55,2,tech_fit("einschlag",row,g.radius),1,0,1);
-    if(el==5)tech_fx_add("staubkranz",g.x,g.y,5,0,.6,2,clamp(round(g.radius*1.6/tech_width("staubkranz",0)),1,3),1,0,1);
+    tech_fx_add("einschlag",g.x,g.y,el,row,.55,2,tech_fill("einschlag",row,g.radius),1,0,1);
+    if(el==5)tech_fx_add("staubkranz",g.x,g.y,5,0,.6,2,1,1,0,1);
 }
 /// The ring band of the technique book on a ring hazard (Techniken & Farben 2.6, second delivery): the band stands on the
 /// inner edge, the wall that faces the open middle; it rises in .15 s and sinks with the hazard (hz_act_fade), leaves the
@@ -138,7 +143,7 @@ function hz_tech_pre(_h) {
     if(k!="dragon_meteor" && k!="twins_meteor" && k!="twins_ice_rain")return;
     if(_h.age<_h.warning-tech_fx_lead(.6))return;
     _h.tech_pre=true;var row=k=="dragon_meteor" ? 1 : 0;
-    tech_fx_add("fall",_h.g.x,_h.g.y,hz_element_of(k),row,.6,0,tech_fit("fall",row,_h.g.radius),1,0,1);
+    tech_fx_add("fall",_h.g.x,_h.g.y,hz_element_of(k),row,.6,0,tech_fill("fall",row,_h.g.radius),1,0,1);
 }
 /// Lasting ice and earth areas (Flaeche, Techniken & Farben 2.5): the field sheet of Codex loops at a few points inside
 /// the hit shape on a darkened ground instead of flat drawn shards; count from the area, phases offset.

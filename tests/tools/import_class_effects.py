@@ -17,8 +17,7 @@ def main():
   if not any(r['id']['name']==name for r in project['resources']):project['resources'].append({'id':{'name':name,'path':f'sprites/{name}/{name}.yy'}})
   manifest.append(dict(name=name,frames=len(paths),size=size,origin=origin))
  frames=AP.CLASS_OVERHAUL/'frames'
- for prefix,source in [('spr_class_fx','class_fx'),('spr_dragon_fx','dragon_fx')]:
-  for row in range(8):sprite(f'{prefix}_{row}',[frames/source/f'{row}-{i}.png' for i in range(8)],256,[128,128])
+ # the painted effect sheets spr_class_fx_<n> and spr_dragon_fx_<n> are gone since 06.12.2026 (effect shapes come from Codex)
  for row,action in enumerate(['wingbeat','leap','channel','summon']):sprite('spr_fg_dragonextra_'+action,[frames/'dragon_poses'/f'{row}-{i}.png' for i in range(4)],512,[256,480])
  for row,action in enumerate(['orb','implosion']):sprite('spr_mage_star_'+action,[frames/'mage_orb'/f'{row}-{i}.png' for i in range(4)],256,[128,128])
  st=loads((ROOT/'scripts/spell_v2/spell_v2.yy').read_text())

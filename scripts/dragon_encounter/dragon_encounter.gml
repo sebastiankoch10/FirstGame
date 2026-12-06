@@ -276,17 +276,13 @@ function dragon_encounter_draw(_b) {
     if(_b.boss_state=="active" && kind=="wind")dragon_wind_gust_draw(g,age);
     draw_set_alpha(1);draw_set_color(c_white);
 }
-/// Dragon effects as pixel composites on the world grid (render_pipeline) instead of the scaled painted sheet.
-/// _progress keeps its old meaning (0..1 over the 8-frame sheet: bullets loop in .125-.375, impacts run .375-1).
+/// Dragon impacts drawn by code (2 meteor, 5 magma) for circle hazards without an own look (bc_hazard_active_draw);
+/// _progress keeps its old meaning (0..1 over the former 8-frame sheet: impacts run .375-1). The painted sheet and the
+/// shots (void orb, void bolt, vortex) are gone since 06.12.2026: every shot is the Flug of the technique book.
 function dragon_fx_sprite(_row,_progress,_x,_y,_radius,_angle=0,_alpha=1) {
     switch(_row) {
         case 2:if(_progress<.35)vfx_meteor(_x,_y,_radius,_angle,_alpha);else vfx_eruption(_x,_y,_radius,clamp((_progress-.375)/.625,0,1),false,_alpha);break;
         case 5:vfx_eruption(_x,_y,_radius,clamp((_progress-.375)/.625,0,1),true,_alpha);break;
-        case 3:vfx_wind_spiral(_x,_y,_radius,_angle,_alpha);break;
-        case 4:vfx_void_orb(_x,_y,_radius,_alpha);break;
-        case 7:vfx_void_bolt(_x,_y,_radius,_angle,_alpha);break; // void volley (the concept shows violet lances, 29.11.2026)
-        case 6:vfx_vortex(_x,_y,_radius,_angle,_alpha);break;
-        default:var spr=asset_get_index("spr_dragon_fx_"+string(_row));if(sprite_exists(spr))draw_sprite_ext(spr,min(7,floor(clamp(_progress,0,.999)*8)),_x,_y,_radius*2/256,_radius*2/256,_angle,c_white,_alpha);
     }
     draw_set_alpha(1);draw_set_color(c_white);
 }
@@ -366,57 +362,6 @@ function dragon_mouth_gather(_x,_y,_p,_dir,_seed) {
     gpu_set_blendmode(bm_add);hz_soft_glow(x0,y0,10+30*_p,pal[1],.5*_p);hz_soft_glow(x0,y0,4+11*_p,pal[2],.75*_p);gpu_set_blendmode(bm_normal);
     for(var k=0;k<3;k++){var a=_dir+(k-1)*22+sin(t*17+k*2.1)*8,r1=(6+16*_p)*(.75+.25*sin(t*29+k*1.7));vfx_pixel_line(x0,y0,x0+lengthdir_x(r1,a),y0+lengthdir_y(r1,a),k==1 ? 2 : 1,k==1 ? pal[2] : pal[1],_p);}
     draw_set_alpha(1);draw_set_color(c_white);
-}
-/// Void orb: a dark halo, three spiral arms of violet light turning into a black heart, a magenta core that pulses to
-/// white and sparks circling it (layers: halo, arms, body, core, particles).
-function vfx_void_orb(_x,_y,_r,_alpha) {
-    var pal=vfx_palette(4),x0=round(_x),y0=round(_y),r=max(3,round(_r*.55)),t=current_time/1000,ph=_x*.011+_y*.019,rot=t*260+ph*40;
-    hz_soft_glow(x0,y0,r*2.4,make_color_rgb(14,4,26),.6*_alpha);
-    if(vfx_quality()>0)hz_soft_glow(x0,y0,r*3,pal[1],.34*_alpha);
-    // spiral arms: pixels on three arms that wind inwards, brighter toward the heart
-    for(var arm=0;arm<3;arm++)for(var q=0;q<7;q++) {
-        var u=q/6,rr=r*(1.75-1.15*u),aa=rot+arm*120+u*150;
-        vfx_px(x0+lengthdir_x(rr,aa)-1,y0+lengthdir_y(rr,aa)-1,u>.5 ? 3 : 2,u>.7 ? pal[2] : pal[1],(.55+.45*u)*_alpha);
-    }
-    draw_set_alpha(_alpha);draw_set_color(pal[1]);draw_circle(x0,y0,r,false);
-    draw_set_color(make_color_rgb(20,6,36));draw_circle(x0,y0,max(1,r-2),false);
-    var pulse=.5+.5*sin(t*11+ph);
-    draw_set_color(make_color_rgb(255,96,236));draw_circle(x0,y0,max(1,r*(.42+.12*pulse)),false);
-    draw_set_color(c_white);draw_circle(x0,y0,max(1,r*(.16+.1*pulse)),false);
-    for(var i=0;i<3;i++)vfx_px(x0+lengthdir_x(r+4,-rot*1.4+i*120)-1,y0+lengthdir_y(r+4,-rot*1.4+i*120)-1,2,pal[2],_alpha);
-    draw_set_alpha(1);draw_set_color(c_white);
-}
-/// Bolt of the void volley: a long violet lance along its flight with a dark sheath, a magenta core line, a white tip
-/// and torn wisps trailing off it (layers: sheath, body, core, particles).
-function vfx_void_bolt(_x,_y,_r,_dir,_alpha) {
-    var pal=vfx_palette(4),t=current_time/1000,ph=_x*.015+_y*.012,len=_r*3.4,w=max(3,_r*.5);
-    var hx=_x+lengthdir_x(_r*.7,_dir),hy=_y+lengthdir_y(_r*.7,_dir),tx=_x-lengthdir_x(len,_dir),ty=_y-lengthdir_y(len,_dir);
-    var nx=lengthdir_x(1,_dir+90),ny=lengthdir_y(1,_dir+90);
-    if(vfx_quality()>0)hz_soft_glow(round(_x),round(_y),_r*2.2,pal[1],.3*_alpha);
-    draw_set_alpha(.5*_alpha);draw_set_color(make_color_rgb(18,6,34));draw_triangle(hx,hy,_x+nx*w*1.5,_y+ny*w*1.5,tx,ty,false);draw_triangle(hx,hy,_x-nx*w*1.5,_y-ny*w*1.5,tx,ty,false);
-    draw_set_alpha(.95*_alpha);draw_set_color(pal[0]);draw_triangle(hx,hy,_x+nx*w,_y+ny*w,tx,ty,false);draw_triangle(hx,hy,_x-nx*w,_y-ny*w,tx,ty,false);
-    draw_set_color(pal[1]);draw_triangle(hx,hy,_x+nx*w*.55,_y+ny*w*.55,lerp(_x,tx,.7),lerp(_y,ty,.7),false);draw_triangle(hx,hy,_x-nx*w*.55,_y-ny*w*.55,lerp(_x,tx,.7),lerp(_y,ty,.7),false);
-    vfx_pixel_line(hx,hy,lerp(_x,tx,.45),lerp(_y,ty,.45),2,make_color_rgb(255,120,240),_alpha);
-    vfx_px(hx-1,hy-1,3,c_white,_alpha);
-    // wisps tearing off the tail
-    for(var i=0;i<5;i++) {
-        var u=frac(t*2.2+i*.21+ph),d=len*(.25+.75*u),side=sin(t*10+i*2.4+ph)*w*(.6+1.4*u);
-        vfx_px(_x-lengthdir_x(d,_dir)+nx*side,_y-lengthdir_y(d,_dir)+ny*side,2,i mod 2 ? pal[1] : pal[2],(1-u)*.9*_alpha);
-    }
-    draw_set_alpha(1);draw_set_color(c_white);
-}
-/// Fire volley bullet: a bright head with a short flame trail.
-function vfx_fire_bolt(_x,_y,_r,_dir,_alpha) {
-    vfx_fire_tongue(_x,_y,_dir+180,_r*2.2,_r*.8,current_time/1000,_alpha);
-    draw_set_alpha(_alpha);draw_set_color(make_color_rgb(255,232,140));draw_circle(round(_x),round(_y),max(2,_r*.32),false);
-}
-/// Vortex: three pixel spiral arms turning around a dark core, a dashed outer ring.
-function vfx_vortex(_x,_y,_r,_rot,_alpha) {
-    var pal=vfx_palette(4),x0=round(_x),y0=round(_y);
-    if(vfx_quality()>0)vfx_glow_disc(x0,y0,_r*.6,pal[0],.25*_alpha);
-    for(var arm=0;arm<3;arm++)for(var s=0;s<18;s++){var q=s/18,a=_rot+arm*120+q*220,d=_r*(.15+.85*q);vfx_px(x0+lengthdir_x(d,a),y0+lengthdir_y(d,a),q<.5 ? 3 : 2,q<.3 ? pal[2] : (q<.7 ? pal[1] : pal[0]),_alpha*(1-q*.5));}
-    vfx_pixel_ring(x0,y0,_r,pal[1],.7*_alpha,_rot*.5,3,1);
-    draw_set_alpha(_alpha);draw_set_color(make_color_rgb(20,8,34));draw_circle(x0,y0,max(2,_r*.12),false);
 }
 
 // ---------------- Close-range attacks (user decision 25.11.2026) ----------------

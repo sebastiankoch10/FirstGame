@@ -58,7 +58,7 @@ Hier stehen nur dauerhafte Regeln. Stand: `docs/HANDOFF.md`. Verlauf: `docs/LOG.
 - **Kompilieren:** `python tests/tools/levels/compile_check.py`. Ein erfolgreicher Build ist kein Gameplay-Nachweis.
 - **Tests immer über den Stufen-Runner:** `python tests/tools/qa.py --plan` zeigt Stufe und Suiten für den aktuellen Diff, `python tests/tools/qa.py` führt sie aus. Unveränderte Build-Eingaben nutzen das letzte PASS wieder.
   - Stufen: 1 kleiner Fix (die eine passende Suite), 2 Systemänderung (betroffene Suiten), 3 Architektur (alle Suiten), 4 Simulationen (**nur auf Auftrag**).
-  - Suiten: `regression`, `feature`, `boss`, `level`, `visual`, `world`, dazu ohne Build `docs`, `anchors`, `static`. `review` und `perf` nur auf Anlass.
+  - Suiten: `regression`, `feature`, `boss`, `level`, `visual`, `world`, dazu ohne Build `docs`, `anchors`, `static`, `effects` (Effektregeln mit Ausnahmeliste). `review` und `perf` nur auf Anlass.
 - **Ergebnisse** immer als PASS / FAIL / BLOCKED / NOT RUN. Nichts erfinden.
 - **Technische QA ist keine persönliche Freigabe.** Stufen: technisch funktionsfähig → zur Laufzeit überprüft → visuell technisch geprüft → spielerisch durch automatisierte Tests analysiert → persönlich vom Game Designer freigegeben (nur der Nutzer).
 - Alle Builds sind isolierte Kopien unter `%LOCALAPPDATA%\FirstGame-Tests\`. Lange Läufe als eigenständigen Prozess starten. Spiel starten und Testläufe sind ohne Rückfrage erlaubt.

@@ -71,10 +71,10 @@ function pv3_absorb(_pl,_dmg) {
 function pv3_aura_draw(_pl,_back) {
     if(tech_sprite("aura","k")<0 || !variable_instance_exists(_pl,"pv3") || !is_struct(_pl.pv3))return;
     var st=_pl.pv3,sb=st.burst,sl=st.life,drawn=false;
-    if(sb.max>0 && sb.cur>0){tech_aura_draw("aura",_pl.x,_pl.y,2,tech_row(spell_level(302)),.5+.4*clamp(sb.cur/sb.max,0,1),_back,0,1);drawn=true;}
-    if(sl.max>0 && sl.cur>0)tech_aura_draw("aura",_pl.x,_pl.y,7,tech_row(spell_level(303)),(drawn ? .3 : .45)+.35*clamp(sl.cur/sl.max,0,1),_back,0,1);
+    if(sb.max>0 && sb.cur>0){tech_aura_draw("aura",_pl.x,_pl.y,2,tech_row(spell_level(302)),.5+.4*clamp(sb.cur/sb.max,0,1),_back,0);drawn=true;}
+    if(sl.max>0 && sl.cur>0)tech_aura_draw("aura",_pl.x,_pl.y,7,tech_row(spell_level(303)),(drawn ? .3 : .45)+.35*clamp(sl.cur/sl.max,0,1),_back,0);
     var S=ab3_pv_state(),lb=spell_level(AB3_BULWARK);
-    if(lb>0 && is_struct(S)){var need=spell_var(AB3_BULWARK,"quick") ? .3 : ab3_pv_values(AB3_BULWARK,lb).still;if(S.still>=need)tech_aura_draw("aura",_pl.x,_pl.y,0,tech_row(lb),.55,_back,0,1);}
+    if(lb>0 && is_struct(S)){var need=spell_var(AB3_BULWARK,"quick") ? .3 : ab3_pv_values(AB3_BULWARK,lb).still;if(S.still>=need)tech_aura_draw("aura",_pl.x,_pl.y,0,tech_row(lb),.55,_back,0);}
 }
 function pv3_shield_break(_pl,_sid) {
     var lv=spell_level(_sid);if(lv<=0)return;
@@ -167,26 +167,8 @@ function pv3_draw() {
     // Frostruestung"): a clear crystal shell around the figure while it holds, plates of crystal turning on its rim,
     // glints running over it and shards circling at the feet; it fades with the charge that is left.
     // since K46 Block 2 (04.12.2026) the shells are the aura sheet of Codex (pv3_aura_draw): far half behind the figure,
-    // core and near half in front; the drawn crystal shell below stays only where the sheet is missing
+    // core and near half in front (the drawn crystal shell was removed on 06.12.2026)
     pv3_aura_draw(pl,false);
-    var sb=st.burst;
-    if(sb.max>0 && sb.cur>0 && tech_sprite("aura","k")<0) {
-        var fill=clamp(sb.cur/sb.max,0,1),pz=vfx_palette(2),fade=.4+.6*fill,bx=cx,by=round(pl.y-26),rx=19,ry=30;
-        draw_set_alpha(.09*fade);draw_set_color(pz[1]);draw_ellipse(bx-rx,by-ry,bx+rx,by+ry,false);
-        draw_set_alpha(.22*fade);draw_set_color(pz[2]);draw_ellipse(bx-rx,by-ry,bx+rx,by+ry,true);
-        for(var i=0;i<12;i++) {
-            var a=i*30+t*26,ex=bx+lengthdir_x(rx,a),ey=by+lengthdir_y(ry,a),front=lengthdir_y(1,a)>0,al=(front ? .55 : .22)*fade;
-            draw_set_alpha(al);draw_set_color(front ? pz[2] : pz[1]);
-            draw_triangle(ex,ey-4,ex-2,ey,ex+2,ey,false);draw_triangle(ex-2,ey,ex+2,ey,ex,ey+3,false);
-        }
-        var gl=frac(t*.7);vfx_px(round(bx-rx*.55+gl*rx*1.1),round(by-ry*.6+gl*ry*.4),1,c_white,.8*fade*sin(gl*pi)); // a glint runs across the shell
-        for(var i=0;i<4;i++) {
-            var a=i*90+t*70,sx=bx+lengthdir_x(rx+5,a),sy=round(pl.y-3+lengthdir_y(7,a)),front=lengthdir_y(1,a)>0;
-            draw_set_alpha((front ? .9 : .45)*fade);draw_set_color(front ? c_white : pz[2]);
-            draw_triangle(sx,sy-7,sx-2,sy-2,sx+2,sy-2,false);draw_triangle(sx-2,sy-2,sx+2,sy-2,sx,sy+1,false);
-        }
-        draw_set_alpha(1);
-    }
     // Hirschgeist and Lichtfee (and the second of each)
     pv3_stag_draw(st.stag);if(variable_struct_exists(st,"stag2"))pv3_stag_draw(st.stag2);
     pv3_fairy_draw(st.fairy,pl);if(variable_struct_exists(st,"fairy2"))pv3_fairy_draw(st.fairy2,pl);

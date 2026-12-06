@@ -9,9 +9,9 @@ of the effect, painted (not pixel art) with a far layer, a bright core, a near l
   - removes the haze some boards have instead of transparency (`key`): a black veil (hero hits 1-3, border alpha
     36-96) by tying alpha to brightness, a light one (Arkanistin hits 4-5) where a pixel is as pale as the veil;
   - scales each board to its size in the game (`size` = cell width in game px, from the reach of the hit) with a
-    premultiplied area filter, and stores it at half that size (STORE); the game draws it at exactly 2 without
-    filtering, so the painted boards stand on the pixel grid as art pixels of 2 x 2 world pixels (Visuelles Leitbild
-    7.3, Q1) and use a quarter of the texture memory;
+    premultiplied area filter and stores it at that size (STORE 1; melee hits of Held and Samurai at 85 %, SOFT): the
+    game draws every board at 1, in the pixel size of the figures (Visuelles Leitbild 8.3, user 05.12.2026; until
+    06.12.2026 stored at half size and drawn at 2);
   - writes spr_fx_atk_<class>_<key> with 24 frames (element row x 6 + moment) and its origin on the board's anchor
     (`anchor`, fractions of the cell: where the effect starts or stands).
 
@@ -42,7 +42,11 @@ sys.path.insert(0, str(ROOT / "tests" / "tools" / "levels"))
 sys.path.insert(0, str(ROOT / "tests" / "tools" / "assets"))
 
 ROWS, COLS = 4, 6
-STORE = .5                 # stored resolution relative to the drawn size (drawn at exactly 2: whole art pixels)
+STORE = 1                  # stored at the drawn size: the game draws every board at 1 (user 05.12.2026: the pixel size of the
+                           # figures, no scale in the game; until then .5, drawn at 2)
+SOFT = .85                 # melee hits of Held and Samurai are 85 % of the board size (user 04.12.2026: the weapon stays
+                           # visible); the factor lives here since 06.12.2026, the game no longer scales (ATTACK_FX_HIT_SCALE 1)
+SOFT_CLASSES = ("sword", "samurai")
 GROUND_K = .8              # vertical squash of the ground plane (the same value as ATTACK_FX_GROUND in scripts/attack_fx)
 CLASSES = {"held": "sword", "arkanistin": "mage", "waldlaeufer": "ranger", "samurai": "samurai"}
 
@@ -197,7 +201,8 @@ def build(only=None):
                 findings.append("missing board " + str(p)); continue
             a = unveil(np.array(Image.open(p).convert("RGBA")), b["key"])
             hh, ww = a.shape[:2]; ch, cw = hh / ROWS, ww / COLS
-            w = max(8, int(round(b["size"] * STORE))); hgt = max(8, int(round(b["size"] * STORE * ch / cw)))
+            size = b["size"] * STORE * (SOFT if cls in SOFT_CLASSES and key not in ("dis", "flaw") else 1)
+            w = max(8, int(round(size))); hgt = max(8, int(round(size * ch / cw)))
             ys, xs = splits(a)
             frames = []
             for r in range(ROWS):

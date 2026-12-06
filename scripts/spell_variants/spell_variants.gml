@@ -533,24 +533,20 @@ function pv3_fairy_step(_pl,_fy,_v6,_dt,_side) {
 }
 function pv3_stag_draw(_sg) {
     if(!_sg.active)return;
-    var spr=asset_get_index("spr_comp_stag"),pg=vfx_palette(6),bob=_sg.state==0 ? round(sin(_sg.age*4)*1.5) : 0;
+    var pg=vfx_palette(6);
     vfx_glow_disc(_sg.x,_sg.y-7,_sg.state==1 ? 12 : 9,pg[1],_sg.state==1 ? .28 : .16); // two thirds since 04.12.2026
-    // figure of the technique book (K46, Codex formen/hirschgeist): eight directions, walks, strikes
-    var dir=tech_form_dir(_sg,_sg.face>0 ? 0 : 180),gk=1; // "Grosser Hirsch" no longer drawn at 1.5: one pixel size (04.12.2026), its run carries the choice
-    if(tech_form_draw("hirschgeist",_sg.state==1 ? "angriff" : (_sg.fmove>0 ? "laufen" : "stehen"),_sg.x,_sg.y,dir,_sg.age,_sg.state==1 ? 1 : .92,gk))return;
-    if(spr>=0)draw_sprite_ext(spr,floor(_sg.age*(_sg.state==1 ? 14 : 7)) mod 4,round(_sg.x),round(_sg.y)+bob,_sg.face,1,0,c_white,_sg.state==1 ? .95 : .8);
-    else {vfx_px(_sg.x-4,_sg.y-12,8,pg[1],.8);vfx_px(_sg.x+_sg.face*5,_sg.y-17,4,pg[2],.9);}
+    // figure of the technique book (K46, Codex formen/hirschgeist): eight directions, walks, strikes. "Grosser Hirsch" is
+    // not drawn larger: one pixel size (04.12.2026), its run carries the choice. The older drawn stag is gone (06.12.2026).
+    tech_form_draw("hirschgeist",_sg.state==1 ? "angriff" : (_sg.fmove>0 ? "laufen" : "stehen"),_sg.x,_sg.y,tech_form_dir(_sg,_sg.face>0 ? 0 : 180),_sg.age,_sg.state==1 ? 1 : .92);
 }
 function pv3_fairy_draw(_fy,_pl) {
     if(!_fy.active)return;
-    var pf=vfx_palette(7),wing=(floor(_fy.age*14) mod 2)==0 ? 3 : 2;
+    var pf=vfx_palette(7);
     if(spell_var(306,"band")){vfx_glow_line(_fy.x,_fy.y,_pl.x,_pl.y-14,6,pf[1],.25);vfx_pixel_line(_fy.x,_fy.y,_pl.x,_pl.y-14,1,pf[2],.8);}
     vfx_glow_disc(_fy.x,_fy.y,8,pf[1],.22);
     // figure of the technique book (K46, Codex formen/lichtfee); it hovers, so its feet lie under its body
     var fz=variable_struct_exists(_fy,"zap_age") ? _fy.age-_fy.zap_age : 9;
-    if(tech_form_draw("lichtfee",fz<.25 ? "angriff" : "laufen",_fy.x,_fy.y+27,tech_form_dir(_fy,_fy.x<_pl.x ? 0 : 180),_fy.age,1,1,fz<.25 ? (fz<.12 ? 0 : 1) : -1))return;
-    vfx_px(_fy.x-1,_fy.y-1,3,pf[2],1);vfx_px(_fy.x-1-wing,_fy.y-2,2,pf[1],.85);vfx_px(_fy.x+2+wing-1,_fy.y-2,2,pf[1],.85);
-    vfx_px(_fy.x,_fy.y+3,1,pf[1],.7);
+    tech_form_draw("lichtfee",fz<.25 ? "angriff" : "laufen",_fy.x,_fy.y+27,tech_form_dir(_fy,_fy.x<_pl.x ? 0 : 180),_fy.age,1,fz<.25 ? (fz<.12 ? 0 : 1) : -1); // the fairy drawn from pixels behind it is gone (06.12.2026)
 }
 /// Shields of the choice ranks around the hero: overflow (gold) and the fairy's light shield (pale).
 function spell_variant_pv3_draw(_pl,_st) {

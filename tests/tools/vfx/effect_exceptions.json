@@ -1,0 +1,913 @@
+{
+ "_hinweis": "Ausnahmen der Effektregeln (tests/tools/vfx/effect_rules.py). status: bleibt | wartet auf Codex | Einbau offen. max: erlaubte Zeichenaufrufe der Funktion.",
+ "ui_scripts": {
+  "boss_test_mode": "Testmenü",
+  "equipment": "Ausrüstung: Gegenstände und Menü",
+  "equipment_ui": "Menü",
+  "hud": "HUD",
+  "menu_v3": "Menü",
+  "pad_input": "Zeiger",
+  "pause_tabs": "Menü",
+  "review_center": "Review-Center",
+  "run_lives": "HUD",
+  "savegame": "Abschlussbild",
+  "spell_ui_v2": "Menü",
+  "talent_tree_v4": "Talentbaum",
+  "talent_v3": "Talentfenster",
+  "talents": "Menü",
+  "test_room": "Testraum",
+  "title_menu": "Titelmenü",
+  "world_map": "Weltkarte"
+ },
+ "shapes": {
+  "ObjectPlayer/Draw_0": {
+   "max": 2,
+   "status": "bleibt",
+   "grund": "Figur und ihr Nachbild"
+  },
+  "abilities_v3.ab3_draw": {
+   "max": 1,
+   "status": "Einbau offen",
+   "grund": "seele (von Codex geliefert 06.12., Paket 2)"
+  },
+  "abilities_v3.ab3_field_draw": {
+   "max": 14,
+   "status": "Einbau offen",
+   "grund": "flaeche, einschlag, kernblitz, ring_nova, Bausteine"
+  },
+  "abilities_v3.ab3_totem_draw": {
+   "max": 7,
+   "status": "Einbau offen",
+   "grund": "kette, veraestelung, Himmelsblitz"
+  },
+  "abilities_v3.ab3_trail_draw": {
+   "max": 3,
+   "status": "Einbau offen",
+   "grund": "bodenmal, nachgluehen, glutwind, magma"
+  },
+  "abilities_v3.ab3_whirl_draw": {
+   "max": 4,
+   "status": "Einbau offen",
+   "grund": "klinge (von Codex geliefert 06.12., Paket 2)"
+  },
+  "atmos_fx.atmos_draw": {
+   "max": 5,
+   "status": "bleibt",
+   "grund": "Licht, Wetter, Nachbearbeitung"
+  },
+  "atmos_fx.atmos_flora_draw": {
+   "max": 4,
+   "status": "bleibt",
+   "grund": "Licht, Wetter, Nachbearbeitung"
+  },
+  "atmos_fx.atmos_haze_draw": {
+   "max": 2,
+   "status": "bleibt",
+   "grund": "Licht, Wetter, Nachbearbeitung"
+  },
+  "atmosphere.boss_direction_draw": {
+   "max": 2,
+   "status": "bleibt",
+   "grund": "Markierung"
+  },
+  "atmosphere.boss_large_draw": {
+   "max": 4,
+   "status": "bleibt",
+   "grund": "Schatten, Welt oder Figur"
+  },
+  "boss_combat.boss_hud_draw": {
+   "max": 15,
+   "status": "bleibt",
+   "grund": "Balken, HUD, Menü, Schrift"
+  },
+  "boss_combat.hostile_bullet_glow": {
+   "max": 3,
+   "status": "bleibt",
+   "grund": "Markierung"
+  },
+  "boss_combat.hostile_bullet_rim": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Markierung"
+  },
+  "boss_encounters_v2.bv2_actor_draw": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Schatten, Welt oder Figur"
+  },
+  "boss_encounters_v2.bv2_encounter_draw": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Schatten, Welt oder Figur"
+  },
+  "class_weapons.class_effects_draw": {
+   "max": 2,
+   "status": "Einbau offen",
+   "grund": "Auto-Hit-Tafeln des Nachtrags (von Codex geliefert 06.12., Paket 3)"
+  },
+  "class_weapons.vfx_arc_sweep": {
+   "max": 1,
+   "status": "Einbau offen",
+   "grund": "schlagbogen"
+  },
+  "class_weapons.vfx_arrow_fall": {
+   "max": 4,
+   "status": "Einbau offen",
+   "grund": "pfeil (von Codex geliefert 06.12., Paket 2)"
+  },
+  "class_weapons.vfx_arrow_hit": {
+   "max": 3,
+   "status": "Einbau offen",
+   "grund": "pfeil (von Codex geliefert 06.12., Paket 2)"
+  },
+  "class_weapons.vfx_arrow_shot": {
+   "max": 6,
+   "status": "Einbau offen",
+   "grund": "pfeil (von Codex geliefert 06.12., Paket 2)"
+  },
+  "class_weapons.vfx_class_burst": {
+   "max": 5,
+   "status": "Einbau offen",
+   "grund": "Auto-Hit-Tafeln des Nachtrags (von Codex geliefert 06.12., Paket 3)"
+  },
+  "class_weapons.vfx_magic_circle": {
+   "max": 7,
+   "status": "Einbau offen",
+   "grund": "Auto-Hit-Tafeln des Nachtrags (von Codex geliefert 06.12., Paket 3)"
+  },
+  "class_weapons.vfx_star_orb": {
+   "max": 9,
+   "status": "Einbau offen",
+   "grund": "Auto-Hit-Tafeln des Nachtrags (von Codex geliefert 06.12., Paket 3)"
+  },
+  "combat_feedback.feedback_draw": {
+   "max": 2,
+   "status": "bleibt",
+   "grund": "Balken, HUD, Menü, Schrift"
+  },
+  "combat_feedback.pickup_hint_draw": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Markierung"
+  },
+  "combat_feedback.projectile_draw": {
+   "max": 1,
+   "status": "Einbau offen",
+   "grund": "pfeil (von Codex geliefert 06.12., Paket 2)"
+  },
+  "combo_charges.combo_field_draw": {
+   "max": 42,
+   "status": "Einbau offen",
+   "grund": "flaeche, einschlag, kernblitz, ring_nova, Bausteine"
+  },
+  "combo_charges.combo_hud_draw": {
+   "max": 6,
+   "status": "bleibt",
+   "grund": "Balken, HUD, Menü, Schrift"
+  },
+  "dragon_boss.vfx_fire_strip": {
+   "max": 1,
+   "status": "Einbau offen",
+   "grund": "flammenteppich (von Codex geliefert 06.12., Paket 1)"
+  },
+  "dragon_boss.vfx_fire_tongue": {
+   "max": 3,
+   "status": "Einbau offen",
+   "grund": "flammenteppich (von Codex geliefert 06.12., Paket 1)"
+  },
+  "dragon_encounter.dragon_mouth_gather": {
+   "max": 2,
+   "status": "Einbau offen",
+   "grund": "beschwoerung"
+  },
+  "dragon_encounter.dragon_wind_gust_draw": {
+   "max": 1,
+   "status": "Einbau offen",
+   "grund": "einschlag, brockenwurf, flug, wirbel, glutwind"
+  },
+  "dragon_encounter.vfx_eruption": {
+   "max": 6,
+   "status": "Einbau offen",
+   "grund": "einschlag, brockenwurf, flug, wirbel, glutwind"
+  },
+  "dragon_encounter.vfx_meteor": {
+   "max": 3,
+   "status": "Einbau offen",
+   "grund": "meteor (von Codex geliefert 06.12., Paket 1)"
+  },
+  "dragon_encounter.vfx_wind_spiral": {
+   "max": 6,
+   "status": "Einbau offen",
+   "grund": "einschlag, brockenwurf, flug, wirbel, glutwind"
+  },
+  "dragon_ultimate.dult_arena_draw": {
+   "max": 1,
+   "status": "Einbau offen",
+   "grund": "flammenteppich (von Codex geliefert 06.12., Paket 1)"
+  },
+  "dragon_ultimate.dult_banner_one": {
+   "max": 2,
+   "status": "bleibt",
+   "grund": "Balken, HUD, Menü, Schrift"
+  },
+  "elements.element_cloud_icon": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Balken, HUD, Menü, Schrift"
+  },
+  "elements.element_clouds_draw": {
+   "max": 2,
+   "status": "bleibt",
+   "grund": "Gegenstand der Welt, kein Angriffseffekt (später Codex)"
+  },
+  "elements.element_hud_draw": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Balken, HUD, Menü, Schrift"
+  },
+  "fx_attacks.fx_attacks_draw": {
+   "max": 6,
+   "status": "bleibt",
+   "grund": "Licht, Wetter, Nachbearbeitung"
+  },
+  "fx_character.fx_dash_draw": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Figur und ihr Nachbild"
+  },
+  "fx_particles.fxp_decals_draw": {
+   "max": 1,
+   "status": "Einbau offen",
+   "grund": "bodenmal, nachgluehen, glutwind, magma"
+  },
+  "fx_particles.fxp_decals_glow": {
+   "max": 1,
+   "status": "Einbau offen",
+   "grund": "bodenmal, nachgluehen, glutwind, magma"
+  },
+  "fx_particles.fxp_draw": {
+   "max": 16,
+   "status": "Einbau offen",
+   "grund": "teilchen (Punkte von 1 bis 2 Pixeln bleiben) (von Codex geliefert 06.12., Paket 3)"
+  },
+  "gameplay.enemy_draw": {
+   "max": 10,
+   "status": "bleibt",
+   "grund": "Balken, HUD, Menü, Schrift"
+  },
+  "gameplay.player_hit_outline_draw": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Markierung"
+  },
+  "gameplay.round_menu_draw": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Balken, HUD, Menü, Schrift"
+  },
+  "gameplay_polish.chain_polyline": {
+   "max": 1,
+   "status": "Einbau offen",
+   "grund": "kette, veraestelung, Himmelsblitz"
+  },
+  "gameplay_polish.chain_visual_draw": {
+   "max": 2,
+   "status": "Einbau offen",
+   "grund": "kette, veraestelung, Himmelsblitz"
+  },
+  "gameplay_polish.draw_upgrade_orbs": {
+   "max": 4,
+   "status": "bleibt",
+   "grund": "Gegenstand der Welt, kein Angriffseffekt (später Codex)"
+  },
+  "gameplay_polish.hud_minimap": {
+   "max": 13,
+   "status": "bleibt",
+   "grund": "Balken, HUD, Menü, Schrift"
+  },
+  "gameplay_polish.player_health_draw": {
+   "max": 4,
+   "status": "bleibt",
+   "grund": "Balken, HUD, Menü, Schrift"
+  },
+  "hazard_depth.hzd_band": {
+   "max": 4,
+   "status": "Einbau offen",
+   "grund": "wirbel_gross (Bausteine des Tornados) (von Codex geliefert 06.12., Paket 1)"
+  },
+  "hazard_depth.hzd_earth_wave": {
+   "max": 9,
+   "status": "Einbau offen",
+   "grund": "welle_boden (Bodeneinschlag des Drachen)"
+  },
+  "hazard_depth.hzd_ember": {
+   "max": 2,
+   "status": "Einbau offen",
+   "grund": "wirbel_gross (Bausteine des Tornados) (von Codex geliefert 06.12., Paket 1)"
+  },
+  "hazard_depth.hzd_px": {
+   "max": 2,
+   "status": "Einbau offen",
+   "grund": "wirbel_gross (Bausteine des Tornados) (von Codex geliefert 06.12., Paket 1)"
+  },
+  "hazard_depth.hzd_seg": {
+   "max": 2,
+   "status": "Einbau offen",
+   "grund": "wirbel_gross (Bausteine des Tornados) (von Codex geliefert 06.12., Paket 1)"
+  },
+  "hazard_depth.hzd_slam_warning": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Warn- und Trefferfläche"
+  },
+  "hazard_depth.hzd_stroke": {
+   "max": 4,
+   "status": "Einbau offen",
+   "grund": "wirbel_gross (Bausteine des Tornados) (von Codex geliefert 06.12., Paket 1)"
+  },
+  "hazard_depth.hzd_tornado": {
+   "max": 1,
+   "status": "Einbau offen",
+   "grund": "wirbel_gross (Bausteine des Tornados) (von Codex geliefert 06.12., Paket 1)"
+  },
+  "hazard_fx.geo_fill_band": {
+   "max": 7,
+   "status": "bleibt",
+   "grund": "Warn- und Trefferfläche"
+  },
+  "hazard_fx.hz_crackle": {
+   "max": 1,
+   "status": "Einbau offen",
+   "grund": "kette, veraestelung, Himmelsblitz"
+  },
+  "hazard_fx.vfx_beam_fire_hd": {
+   "max": 7,
+   "status": "Einbau offen",
+   "grund": "strahl (Nutzer: Feuerstrahl „gut“)"
+  },
+  "hazard_fx.vfx_beam_orbit": {
+   "max": 2,
+   "status": "Einbau offen",
+   "grund": "strahl (Nutzer: Feuerstrahl „gut“)"
+  },
+  "hazard_fx.vfx_beam_stream": {
+   "max": 6,
+   "status": "Einbau offen",
+   "grund": "strahl (Nutzer: Feuerstrahl „gut“)"
+  },
+  "hazard_fx.vfx_charge": {
+   "max": 5,
+   "status": "Einbau offen",
+   "grund": "beschwoerung"
+  },
+  "hazard_looks.fxp_lane_licks": {
+   "max": 1,
+   "status": "Einbau offen",
+   "grund": "flammenteppich (von Codex geliefert 06.12., Paket 1)"
+  },
+  "hazard_looks.hz_act_element": {
+   "max": 2,
+   "status": "Einbau offen",
+   "grund": "kette, veraestelung, Himmelsblitz"
+  },
+  "hazard_looks.hz_act_embers": {
+   "max": 1,
+   "status": "Einbau offen",
+   "grund": "flammenteppich (von Codex geliefert 06.12., Paket 1)"
+  },
+  "hazard_looks.hz_act_eruption": {
+   "max": 2,
+   "status": "Einbau offen",
+   "grund": "feuersaeule (von Codex geliefert 06.12., Paket 1)"
+  },
+  "hazard_looks.hz_act_flame": {
+   "max": 10,
+   "status": "Einbau offen",
+   "grund": "flammenteppich (von Codex geliefert 06.12., Paket 1)"
+  },
+  "hazard_looks.hz_act_magma": {
+   "max": 2,
+   "status": "Einbau offen",
+   "grund": "bodenmal, nachgluehen, glutwind, magma"
+  },
+  "hazard_looks.hz_act_spikes": {
+   "max": 4,
+   "status": "Einbau offen",
+   "grund": "kristallsprung"
+  },
+  "hazard_looks.hz_act_spiral": {
+   "max": 1,
+   "status": "Einbau offen",
+   "grund": "flammenteppich (von Codex geliefert 06.12., Paket 1)"
+  },
+  "hazard_looks.hz_act_streaks": {
+   "max": 2,
+   "status": "Einbau offen",
+   "grund": "flammenteppich (von Codex geliefert 06.12., Paket 1)"
+  },
+  "hazard_looks.hz_act_swipe": {
+   "max": 2,
+   "status": "Einbau offen",
+   "grund": "flammenteppich (von Codex geliefert 06.12., Paket 1)"
+  },
+  "hazard_looks.hz_act_thorns": {
+   "max": 4,
+   "status": "Einbau offen",
+   "grund": "dornen (von Codex geliefert 06.12., Paket 1)"
+  },
+  "hazard_looks.hz_crack_net": {
+   "max": 3,
+   "status": "Einbau offen",
+   "grund": "bodenmal, nachgluehen, glutwind, magma"
+  },
+  "hazard_looks.hz_crack_seg": {
+   "max": 2,
+   "status": "Einbau offen",
+   "grund": "bodenmal, nachgluehen, glutwind, magma"
+  },
+  "hazard_looks.hz_fire_pillar": {
+   "max": 4,
+   "status": "Einbau offen",
+   "grund": "feuersaeule (von Codex geliefert 06.12., Paket 1)"
+  },
+  "hazard_looks.hz_glow_radial": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Licht, Wetter, Nachbearbeitung"
+  },
+  "hazard_looks.hz_lob_ball": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Schatten, Welt oder Figur"
+  },
+  "hazard_looks.hz_look_active": {
+   "max": 3,
+   "status": "Einbau offen",
+   "grund": "kette, veraestelung, Himmelsblitz"
+  },
+  "hazard_looks.hz_meteor_rock": {
+   "max": 8,
+   "status": "Einbau offen",
+   "grund": "meteor (von Codex geliefert 06.12., Paket 1)"
+  },
+  "hazard_looks.hz_pre_cast": {
+   "max": 4,
+   "status": "bleibt",
+   "grund": "Warn- und Trefferfläche"
+  },
+  "hazard_looks.hz_pre_drift": {
+   "max": 1,
+   "status": "Einbau offen",
+   "grund": "flammenteppich (von Codex geliefert 06.12., Paket 1)"
+  },
+  "hazard_looks.hz_pre_lane": {
+   "max": 1,
+   "status": "Einbau offen",
+   "grund": "flammenteppich (von Codex geliefert 06.12., Paket 1)"
+  },
+  "hazard_looks.hz_pre_meteor": {
+   "max": 1,
+   "status": "Einbau offen",
+   "grund": "meteor (von Codex geliefert 06.12., Paket 1)"
+  },
+  "hazard_looks.hz_pre_render": {
+   "max": 1,
+   "status": "Einbau offen",
+   "grund": "flammenteppich (von Codex geliefert 06.12., Paket 1)"
+  },
+  "hazard_looks.hz_pre_rush": {
+   "max": 1,
+   "status": "Einbau offen",
+   "grund": "flammenteppich (von Codex geliefert 06.12., Paket 1)"
+  },
+  "hazard_looks.hz_pre_sprout": {
+   "max": 20,
+   "status": "Einbau offen",
+   "grund": "flammenteppich (von Codex geliefert 06.12., Paket 1)"
+  },
+  "hazard_looks.hz_pre_swirl": {
+   "max": 1,
+   "status": "Einbau offen",
+   "grund": "flammenteppich (von Codex geliefert 06.12., Paket 1)"
+  },
+  "hazard_looks.hz_soft_glow": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Licht, Wetter, Nachbearbeitung"
+  },
+  "master_combat.vfx_auto_hit_draw": {
+   "max": 17,
+   "status": "Einbau offen",
+   "grund": "Auto-Hit-Tafeln des Nachtrags (von Codex geliefert 06.12., Paket 3)"
+  },
+  "master_combat.vfx_crescent": {
+   "max": 1,
+   "status": "Einbau offen",
+   "grund": "schlagbogen"
+  },
+  "master_world.master_scenery_draw": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Gegenstand der Welt, kein Angriffseffekt (später Codex)"
+  },
+  "master_world.master_shadow_draw": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Schatten, Welt oder Figur"
+  },
+  "passives_v3.pv3_draw": {
+   "max": 1,
+   "status": "Einbau offen",
+   "grund": "aura_koerper, aura_schild, Figuren"
+  },
+  "reactions.rx_fx_draw": {
+   "max": 4,
+   "status": "Einbau offen",
+   "grund": "flaeche, einschlag, kernblitz, ring_nova, Bausteine"
+  },
+  "render_fx.fx_post_world": {
+   "max": 2,
+   "status": "bleibt",
+   "grund": "Licht, Wetter, Nachbearbeitung"
+  },
+  "render_fx.fx_soft_sprite": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Licht, Wetter, Nachbearbeitung"
+  },
+  "run_pickups.run_pickup_draw": {
+   "max": 14,
+   "status": "bleibt",
+   "grund": "Gegenstand der Welt, kein Angriffseffekt (später Codex)"
+  },
+  "run_progress.run_progress_world_draw": {
+   "max": 20,
+   "status": "bleibt",
+   "grund": "Gegenstand der Welt, kein Angriffseffekt (später Codex)"
+  },
+  "spell.spell_fusion_icon": {
+   "max": 6,
+   "status": "bleibt",
+   "grund": "Balken, HUD, Menü, Schrift"
+  },
+  "spell.spell_ui_panel": {
+   "max": 3,
+   "status": "bleibt",
+   "grund": "Balken, HUD, Menü, Schrift"
+  },
+  "spell_v2.spell_fx_draw": {
+   "max": 2,
+   "status": "Einbau offen",
+   "grund": "kernblitz (weißes Kreuz der Einschläge)"
+  },
+  "spell_v2.spell_v2_draw": {
+   "max": 7,
+   "status": "Einbau offen",
+   "grund": "meteor (Fels und Streifen des Sternenfalls) (von Codex geliefert 06.12., Paket 1)"
+  },
+  "spell_variants.pv3_fairy_draw": {
+   "max": 1,
+   "status": "Einbau offen",
+   "grund": "kette (Lichtband der Fee)"
+  },
+  "spell_variants.spell_pillars_draw": {
+   "max": 5,
+   "status": "Einbau offen",
+   "grund": "kristallsprung"
+  },
+  "spell_variants.spell_variant_detail_draw": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Balken, HUD, Menü, Schrift"
+  },
+  "spell_variants.spell_variant_field_draw": {
+   "max": 13,
+   "status": "Einbau offen",
+   "grund": "flaeche, einschlag, kernblitz, ring_nova, Bausteine"
+  },
+  "spell_variants.spell_variant_pv3_draw": {
+   "max": 2,
+   "status": "Einbau offen",
+   "grund": "aura_koerper, aura_schild, Figuren"
+  },
+  "spell_vfx.spell_vfx_draw": {
+   "max": 10,
+   "status": "Einbau offen",
+   "grund": "flaeche, einschlag, kernblitz, ring_nova, Bausteine"
+  },
+  "spell_vfx.vfx_area_effect_draw": {
+   "max": 6,
+   "status": "Einbau offen",
+   "grund": "flaeche, einschlag, kernblitz, ring_nova, Bausteine"
+  },
+  "spell_vfx.vfx_ember_field_draw": {
+   "max": 2,
+   "status": "Einbau offen",
+   "grund": "bodenmal, nachgluehen, glutwind, magma"
+  },
+  "spell_vfx.vfx_glow_disc": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Licht, Wetter, Nachbearbeitung"
+  },
+  "spell_vfx.vfx_glow_line": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Licht, Wetter, Nachbearbeitung"
+  },
+  "spell_vfx.vfx_gravity_draw": {
+   "max": 1,
+   "status": "Einbau offen",
+   "grund": "wirbel_sog (Nutzer: „gut“)"
+  },
+  "spell_vfx.vfx_pillar_draw": {
+   "max": 9,
+   "status": "Einbau offen",
+   "grund": "runenmal (von Codex geliefert 06.12., Paket 1)"
+  },
+  "spell_vfx.vfx_pixel_line": {
+   "max": 4,
+   "status": "Einbau offen",
+   "grund": "Pixel-Bausteine: fallen mit ihren Nutzern"
+  },
+  "spell_vfx.vfx_pixel_ring": {
+   "max": 2,
+   "status": "Einbau offen",
+   "grund": "Pixel-Bausteine: fallen mit ihren Nutzern"
+  },
+  "spell_vfx.vfx_pixel_shard": {
+   "max": 2,
+   "status": "Einbau offen",
+   "grund": "Pixel-Bausteine: fallen mit ihren Nutzern"
+  },
+  "spell_vfx.vfx_pixel_streak": {
+   "max": 2,
+   "status": "Einbau offen",
+   "grund": "Pixel-Bausteine: fallen mit ihren Nutzern"
+  },
+  "spell_vfx.vfx_projectile_draw": {
+   "max": 1,
+   "status": "Einbau offen",
+   "grund": "flug (Nutzer: Feuerball-Flug „gut“)"
+  },
+  "spell_vfx.vfx_px": {
+   "max": 2,
+   "status": "Einbau offen",
+   "grund": "Pixel-Bausteine: fallen mit ihren Nutzern"
+  },
+  "spell_vfx.vfx_verdict_column": {
+   "max": 6,
+   "status": "Einbau offen",
+   "grund": "flaeche, einschlag, kernblitz, ring_nova, Bausteine"
+  },
+  "spell_vfx.vfx_wisp_draw": {
+   "max": 5,
+   "status": "Einbau offen",
+   "grund": "seele (von Codex geliefert 06.12., Paket 2)"
+  },
+  "spell_world_v2.miniboss_marker_draw": {
+   "max": 2,
+   "status": "bleibt",
+   "grund": "Markierung"
+  },
+  "spell_world_v2.particle_occlusion_draw": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Licht, Wetter, Nachbearbeitung"
+  },
+  "survivor_balance.elite_traits_draw": {
+   "max": 4,
+   "status": "bleibt",
+   "grund": "Markierung"
+  },
+  "weather.weather_draw": {
+   "max": 3,
+   "status": "bleibt",
+   "grund": "Licht, Wetter, Nachbearbeitung"
+  },
+  "world3d.w3_draw_instances": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Schatten, Welt oder Figur"
+  },
+  "world3d.w3_shade_build": {
+   "max": 2,
+   "status": "bleibt",
+   "grund": "Schatten, Welt oder Figur"
+  },
+  "world3d.w3_shadow_sprite": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Schatten, Welt oder Figur"
+  },
+  "world_progression.dwp_ground_draw": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Gegenstand der Welt, kein Angriffseffekt (später Codex)"
+  },
+  "world_progression.dwp_hud_draw": {
+   "max": 5,
+   "status": "bleibt",
+   "grund": "Balken, HUD, Menü, Schrift"
+  },
+  "world_progression.dwp_mist_draw": {
+   "max": 1,
+   "status": "Einbau offen",
+   "grund": "nebel_schwaden"
+  },
+  "world_progression.dwp_world_hint_draw": {
+   "max": 2,
+   "status": "bleibt",
+   "grund": "Markierung"
+  }
+ },
+ "scales": {
+  "ObjectMagnetOrb/Draw_0": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Figur, Gegenstand oder HUD"
+  },
+  "ObjectPlayer/Draw_0": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Figur, Gegenstand oder HUD"
+  },
+  "ObjectSkeletonRemains/Draw_0": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Figur, Gegenstand oder HUD"
+  },
+  "abilities_v3.ab3_pv_draw": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Nachbild der Figur (Trugbild)"
+  },
+  "arcanist_fox.fox_draw": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Figur, Gegenstand oder HUD"
+  },
+  "atmosphere.atmosphere_draw": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Schatten, Welt, Licht, Umriss"
+  },
+  "atmosphere.atmosphere_source": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Schatten, Welt, Licht, Umriss"
+  },
+  "atmosphere.boss_large_draw": {
+   "max": 2,
+   "status": "bleibt",
+   "grund": "Schatten, Welt, Licht, Umriss"
+  },
+  "attack_fx.attack_fx_draw": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Tafel in der Bodenebene (Projektion, Größe 1)"
+  },
+  "combo_charges.combo_field_draw": {
+   "max": 1,
+   "status": "Einbau offen",
+   "grund": "Bausteine"
+  },
+  "dragon_boss.dragon_draw": {
+   "max": 3,
+   "status": "bleibt",
+   "grund": "Figur, Gegenstand oder HUD"
+  },
+  "dragon_parts.dragon_parts_draw": {
+   "max": 4,
+   "status": "bleibt",
+   "grund": "Figur, Gegenstand oder HUD"
+  },
+  "elements.element_hud_draw": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Figur, Gegenstand oder HUD"
+  },
+  "fx_character.fx_char_shadow": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Schatten, Welt, Licht, Umriss"
+  },
+  "fx_character.fx_dash_draw": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Schatten, Welt, Licht, Umriss"
+  },
+  "fx_character.fx_soft_shadow": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Schatten, Welt, Licht, Umriss"
+  },
+  "fx_world.fx_sway_draw": {
+   "max": 2,
+   "status": "bleibt",
+   "grund": "Schatten, Welt, Licht, Umriss"
+  },
+  "gameplay.enemy_draw": {
+   "max": 2,
+   "status": "bleibt",
+   "grund": "Figur, Gegenstand oder HUD"
+  },
+  "master_world.master_world_ground": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Schatten, Welt, Licht, Umriss"
+  },
+  "reactions.rx_sheet_draw": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Spiegelung, Nebelbank in der Breite"
+  },
+  "render_fx.fx_post_world": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Schatten, Welt, Licht, Umriss"
+  },
+  "spell.spell_fusion_icon": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Figur, Gegenstand oder HUD"
+  },
+  "spell.spell_ui_icon": {
+   "max": 3,
+   "status": "bleibt",
+   "grund": "Figur, Gegenstand oder HUD"
+  },
+  "spell_v2.spell_fx_core_draw": {
+   "max": 1,
+   "status": "Einbau offen",
+   "grund": "wirbel_sog (Kern des Gravitationsbrunnens)"
+  },
+  "survivor_balance.elite_outline_draw": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Schatten, Welt, Licht, Umriss"
+  },
+  "technique_fx.tech_front_draw": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Spiegelung und Drehung der Bögen, Größe 1"
+  },
+  "technique_fx.tech_fx_draw": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Spiegelung und Drehung der Bögen, Größe 1"
+  },
+  "technique_fx.tech_loop_draw": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Spiegelung und Drehung der Bögen, Größe 1"
+  },
+  "w3_pixfx.w3_pix_mist": {
+   "max": 2,
+   "status": "bleibt",
+   "grund": "Spiegelung, Nebelbank in der Breite"
+  },
+  "world3d.w3_hero_behind": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Schatten, Welt, Licht, Umriss"
+  },
+  "world3d.w3_shadow_blob": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Schatten, Welt, Licht, Umriss"
+  },
+  "world3d.w3_shadow_pass": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Schatten, Welt, Licht, Umriss"
+  },
+  "world_progression.dwp_ground_draw": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Schatten, Welt, Licht, Umriss"
+  }
+ },
+ "old_sprites": {
+  "spr_fg_icebolt": {
+   "status": "bleibt",
+   "grund": "Sprite des Objekts der Klassenschüsse, wird nicht gezeichnet",
+   "wo": [
+    "ObjectLightningball/Create_0"
+   ]
+  },
+  "spr_v2_fx": {
+   "status": "Einbau offen",
+   "grund": "Kern des Gravitationsbrunnens, bis wirbel_sog eingebaut ist (Nutzer: „gut“)",
+   "wo": [
+    "spell_v2.spell_fx_core_draw"
+   ]
+  },
+  "spr_fg_firebolt": {
+   "status": "Einbau offen",
+   "grund": "Kern des Feuerballs im Flug (Nutzer: „gut“), bis flug ihn ersetzt",
+   "wo": []
+  }
+ },
+ "macros": {}
+}

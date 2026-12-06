@@ -53,7 +53,7 @@ Rang 2 unter [[Leitbild]]. Darstellungsregeln (Pixelraster, Animation): [[Visuel
 
 1. **Effekte sind zusammengesetzt**, wirken aber als **ein** Pixel-Art-Element. Bausteine (Kombination je Effekt):
    - **Kern:** animiertes Sprite auf dem Sprite-Raster;
-   - **Detail:** feine Pixelpartikel, Funken, Verästelungen auf dem Feinraster;
+   - **Detail:** feine Pixelpartikel, Funken, Verästelungen in der Pixelgröße der Figuren;
    - **Licht:** additiver Lichtpuls bzw. Glühen auf der weichen Ebene, plus Weltlicht;
    - **Spur:** dynamische Trail-Linie aus Pixelsegmenten;
    - **Einschlag:** kurzer Blitz, Ring, Bodenkontakt;
@@ -111,7 +111,7 @@ Aufbau eines Angriffs in fünf Phasen (Sammeln, Zünden, Tragen, Einschlagen, Na
 | Baustein | Umsetzung |
 |---|---|
 | Kern | dynamischer Zickzack-Pfad aus Pixelsegmenten, jede 2–3 Frames neu erzeugt, 1–2 Artpixel breit |
-| Verästelungen | 2–4 kurze Zweige auf dem Feinraster, leben jeweils 1–2 Frames |
+| Verästelungen | 2–4 kurze Zweige in der Pixelgröße der Figuren, leben jeweils 1–2 Frames |
 | Lichtimpuls | additiver Puls an Start und Ziel, 0,1 s, plus Weltlicht |
 | Partikel | 6–12 Funken (1 Artpixel) am Einschlag, fallen und verglimmen |
 | Einschlag | heller 2-Frame-Kreuzblitz, kleiner Bodenruß |
@@ -176,7 +176,7 @@ Grundregeln: [[Visuelles Leitbild & Animation]] 8. Sie gehen dieser Datei vor, w
   - additives Licht nie weiß übersättigt über dem Spieler.
 - **Feiner und leiser (Nutzer 04.12. abends, Spieltest: „die Attacken sind zu fett … dezenter“; gewählt: „Feiner und leiser“):**
   - **Keine kreisenden Ringe** um eigene Flächen: keine Zonenringe und keine im Kreis fliegenden Pixel an Bomben, Feldern, Säulen, Sog und Fusionen („komplett weghaben“).
-  - **Eine Pixelgröße:** Eigene Effekte werden nie über ihre gezeichnete Größe vergrößert. Eine große Fläche bekommt mehrere Stücke (drei oder sechs um die Mitte) statt einer vergrößerten Form; Ringe, Hüllen, Säulen und Fronten bleiben eine Form in Originalgröße.
+  - **Eine Pixelgröße:** Eigene Effekte werden nie über ihre gezeichnete Größe vergrößert (seit 05.12.2026 gilt das für alle Effekte, auch feindliche: [[Visuelles Leitbild & Animation]] 8.3). Eine große Fläche bekommt mehrere Stücke (drei oder sechs um die Mitte) statt einer vergrößerten Form; Ringe, Hüllen, Säulen und Fronten bleiben eine Form in Originalgröße.
   - **Leuchten und Licht etwa halbiert** (Leuchtscheiben und Lichtquellen eigener Angriffe, Radius vier Fünftel).
   - **Niedriger:** Wirbelsturm des Klingenwirbels und die Lichtsäule des Sonnenurteils etwa halb so hoch; Klingen des Klingenwirbels kleiner mit Spur aus einem Pixel, Frostlanze einen Pixel schmaler.
   - **Trefferflächen bleiben unverändert** (G12). Eigene Wirbel und Sog in eigenen Farben (Farbregel [[Visuelles Leitbild & Animation]] 8.2; bisher teils in der Gegnerfarbe).

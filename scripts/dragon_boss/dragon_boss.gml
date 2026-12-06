@@ -127,28 +127,6 @@ function vfx_fire_tongue(_x,_y,_ang,_len,_w,_t,_alpha) {
     draw_set_color(hot);draw_circle(round(_x),round(_y),max(1,r*.5),false);
     draw_set_alpha(1);draw_set_color(c_white);
 }
-/// Fire cone (dragon "arc"): a glowing translucent sector shows the burning area, over it nine fire tongues of the
-/// same make as the breath (yellow core, orange body, dark-red edge) fan out with their own flickering lengths.
-/// Exactly the telegraphed sector (_span = full angle).
-function vfx_fire_cone(_x,_y,_ang,_span,_r,_age,_dur) {
-    var p=clamp(_age/max(.01,_dur),0,1),front=_r*min(1,.3+p*2.6),fade=p<.7 ? 1 : 1-(p-.7)/.3,pal=vfx_palette(1);
-    if(fade<=0 || front<4)return;
-    var a0=_ang-_span*.5,n=max(8,ceil(_span*front/150)),tt=_age*12,tk=floor(tt),fr=tt-tk;
-    gpu_set_blendmode(bm_add);vfx_cone_strip(_x,_y,a0,a0+_span,0,front,n,pal[1],.16*fade);vfx_cone_strip(_x,_y,a0,a0+_span,0,front*.45,n,pal[2],.12*fade);gpu_set_blendmode(bm_normal);
-    vfx_cone_strip(_x,_y,a0,a0+_span,max(0,front-2),front,n,pal[1],.5*fade);
-    var tongues=max(5,round(_span/17));
-    for(var i=0;i<tongues;i++) {
-        var h=lerp(abs(vfx_hash(i,tk)),abs(vfx_hash(i,tk+1)),fr),a=a0+_span*(i+.5)/tongues+4*vfx_hash(i+7,tk);
-        vfx_fire_tongue(_x,_y,a,front*(.7+.3*h),min(30,front*.16),_age+i*.37,.9*fade);
-    }
-    draw_set_alpha(1);draw_set_color(c_white);
-}
-function vfx_cone_strip(_x,_y,_a0,_a1,_ri,_ro,_n,_col,_alpha) {
-    if(_alpha<=0 || _ro<=_ri)return;
-    draw_set_color(_col);draw_set_alpha(min(1,_alpha));draw_primitive_begin(pr_trianglestrip);
-    for(var i=0;i<=_n;i++){var a=lerp(_a0,_a1,i/_n);draw_vertex(round(_x+lengthdir_x(_ri,a)),round(_y+lengthdir_y(_ri,a)));draw_vertex(round(_x+lengthdir_x(_ro,a)),round(_y+lengthdir_y(_ro,a)));}
-    draw_primitive_end();
-}
 /// One flat band of the tongue: width rises from the mouth, rolls with time and narrows towards the tip.
 function vfx_fire_strip(_x,_y,_ang,_len,_w,_n,_t,_tick,_col,_alpha,_layer) {
     draw_set_color(_col);draw_set_alpha(min(1,_alpha));

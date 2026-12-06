@@ -71,11 +71,12 @@ function hzd_ground_swirl(_x,_y,_r,_age,_k,_pal,_q,_arms,_spin,_seed) {
 /// A funnel at (_x, _y) of base radius _r and height _H: four thick flame bands winding round it, embers orbiting on
 /// it on three sizes, a crown of flames and thrown sparks; it bends and sways along its height.
 /// _el >= 0 (K46 Block 4): the whirl sheet of the technique book in that element instead of the drawn bands (they
-/// read as a wire spring, Techniken & Farben 2.7); size from the radius in whole factors.
+/// read as a wire spring, Techniken & Farben 2.7), always in the size Codex drew (user 05.12.2026: nothing is scaled;
+/// the tall whirl for the large fields is ordered from Codex, wirbel_gross).
 function hzd_tornado(_x,_y,_r,_H,_age,_lift,_fade,_seed,_pal,_q,_flames=true,_el=-1) {
     if(_el>=0 && tech_sprite("wirbel","k")>=0 && _r>=24){
-        var wr=_r>=70 ? 1 : 0,wk=clamp(round(_r*1.7/tech_width("wirbel",wr)),1,3),ws=style_side();
-        tech_aura_draw("wirbel",_x,_y,_el,wr,_fade,true,ws,wk,_age+_seed*.01);tech_aura_draw("wirbel",_x,_y,_el,wr,_fade,false,ws,wk,_age+_seed*.01);
+        var wr=_r>=70 ? 1 : 0,ws=style_side();
+        tech_aura_draw("wirbel",_x,_y,_el,wr,_fade,true,ws,_age+_seed*.01);tech_aura_draw("wirbel",_x,_y,_el,wr,_fade,false,ws,_age+_seed*.01);
         return;
     }
     var x0=_x,y0=_y,r=_r,H=_H,sd=_seed,spin=_age*330,arms=4,steps=round(64*_q),bend=r*(.16+.1*_lift),bp=_age*2.3+sd,t=current_time/1000;

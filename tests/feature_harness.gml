@@ -172,8 +172,8 @@ function ft_controller_tick() {
                 if(!sprite_exists(fs) || sprite_get_number(fs)!=24 || !is_struct(ff) || ff.kind!="hit_codex" || ff.row!=2){fx_ok=false;fx_bad=string(fx_keys[fi]);}}
             ft_check(fx_ok,"every effect board of "+cls+" is a sprite of 24 frames (4 elements x 6 moments); the ice hit takes row 2"+(fx_bad!="" ? " (first fault "+fx_bad+")" : ""));
             ft_check(is_struct(auto_hit_flourish_fx(cls,2,pl.x,pl.y-16,0,60,30)) && auto_hit_flourish_fx(cls,2,pl.x,pl.y-16,0,60,30).kind=="hit_codex" && (cls=="Sword" || cls=="Samurai" || !attack_fx_has(cls,cls=="Ranger" ? 4 : 9)),"auto hits show the board of Codex; Arkanistin 9 and Waldlaeufer 4 keep their drawn look (boards without a transparent background)");
-            var gv0=matrix_transform_vertex(attack_fx_ground_matrix(100,50,0,2),10,0,0),gv90=matrix_transform_vertex(attack_fx_ground_matrix(100,50,90,2),10,0,0),gv180=matrix_transform_vertex(attack_fx_ground_matrix(100,50,180,2),10,0,0);
-            ft_check(abs(gv0[0]-120)<.01 && abs(gv0[1]-50)<.01 && abs(gv90[0]-100)<.01 && abs(gv90[1]-(50-20*ATTACK_FX_GROUND))<.01 && abs(gv180[0]-80)<.01,"a ground effect turns in the ground plane: right stays right, up is shortened by the perspective, left is left ("+string(gv90[1])+")");
+            var gv0=matrix_transform_vertex(attack_fx_ground_matrix(100,50,0),10,0,0),gv90=matrix_transform_vertex(attack_fx_ground_matrix(100,50,90),10,0,0),gv180=matrix_transform_vertex(attack_fx_ground_matrix(100,50,180),10,0,0);
+            ft_check(abs(gv0[0]-110)<.01 && abs(gv0[1]-50)<.01 && abs(gv90[0]-100)<.01 && abs(gv90[1]-(50-10*ATTACK_FX_GROUND))<.01 && abs(gv180[0]-90)<.01,"a ground effect turns in the ground plane: right stays right, up is shortened by the perspective, left is left ("+string(gv90[1])+")");
             if(!variable_global_exists("class_effects"))global.class_effects=[];
             var fxn=array_length(global.class_effects);attack_fx_discharge(pl,cls,-1,false,0,noone);attack_fx_discharge(pl,cls,2,true,0,noone);
             var fxd=array_length(global.class_effects)-fxn;global.class_effects=[];
@@ -1372,7 +1372,7 @@ function ft_controller_tick() {
                 var cf={x:e0.x,y:e0.y-10},x0=e0.x,y0=e0.y,pn=array_length(global.rx.pending);
                 e0.y=y0+30;var b0=rx_strike(e0,1,cf);e0.y=y0;
                 e0.x=x0+150;var b1=rx_strike(e0,1,cf);e0.x=x0-150;var b2=rx_strike(e0,1,cf);e0.x=x0;
-                ft_check(is_struct(b0) && b0.key=="rx_gewitterwolke_schlag" && abs(b0.turn)<1 && b1.key=="rx_blitz_3" && b1.mx==1 && b2.key=="rx_blitz_3" && b2.mx==-1 && abs(b1.turn)<6 && b1.k==1 && !b1.flip && array_length(global.rx.pending)==pn+3,
+                ft_check(is_struct(b0) && b0.key=="rx_gewitterwolke_schlag" && abs(b0.turn)<1 && b1.key=="rx_blitz_3" && b1.mx==1 && b2.key=="rx_blitz_3" && b2.mx==-1 && abs(b1.turn)<6 && !variable_struct_exists(b1,"k") && !b1.flip && array_length(global.rx.pending)==pn+3,
                     "bolts of the storm cloud: upright under the cloud, slanted and mirrored to the side, unscaled, each with its damage waiting ("+(is_struct(b1) ? b1.key+" "+string(b1.turn) : "none")+")");
                 global.tech_fx=[];array_resize(global.rx.pending,pn);
                 // a gift draws the larger form of the same reaction

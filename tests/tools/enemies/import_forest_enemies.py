@@ -51,7 +51,10 @@ BOARDS = {
 }
 ELITE = dict(box=(1290, 150, 1536, 720), height=132, name="spr_en_wispelite", lift=14)
 # effect board: 3 x 2 fields, three phases each; name -> (column, row, largest phase in game pixels)
-EFFECTS = {"slash": (0, 0, 58), "dart": (1, 0, 64), "quake": (2, 0, 84), "leaves": (0, 1, 108), "spit": (1, 1, 46), "wisp": (2, 1, 140)}
+# (column, row, size in the game). The game draws every effect at 1 (user 05.12.2026: no free scale), so the size of an
+# area effect is its hit diameter times 1.1: leaves 50 * 2.2, wisp 66 * 2.2, the elite wisp 116 * 2.2 as its own sprite.
+EFFECTS = {"slash": (0, 0, 58), "dart": (1, 0, 64), "quake": (2, 0, 84), "leaves": (0, 1, 110), "spit": (1, 1, 46), "wisp": (2, 1, 145),
+           "wisp_big": (2, 1, 255)}
 EFFECT_FILE = "attack_effects_reference.png"
 
 

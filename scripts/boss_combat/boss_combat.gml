@@ -325,7 +325,7 @@ function boss_hazards_step(_dt) {
             remove=true;
         }
         if(remove){if(spit){var splash=bv2_zone(b.owner,"swamp_spit",b.x,b.y,max(35,b.splash_radius),0,.18,b.damage,"all");splash.poison=b.poison;}
-            if(variable_struct_exists(b,"forest"))forest_fx_add("spit",b.x,b.y,.3,0,1,2,2); // the snake's spit bursts
+            if(variable_struct_exists(b,"forest"))forest_fx_add("spit",b.x,b.y,.3,0,2,2); // the snake's spit bursts
             array_delete(global.hostile_bullets,i,1);}
     }
 }
@@ -368,20 +368,12 @@ function boss_hazards_draw() {
     for(var i=0;i<array_length(global.hostile_bullets);i++) {
         var b=global.hostile_bullets[i];
         // every shot flies as the Flug of the technique book in its element (K46, Techniken & Farben 2.1; Stufe 1 for
-        // enemies); the older pictures stay only without the sheet
+        // enemies); the older pictures behind it are gone (06.12.2026)
         var ba=variable_struct_exists(b,"age") ? b.age : current_time/1000,bd=point_direction(0,0,b.vx,b.vy);
-        if(variable_struct_exists(b,"bv2_kind")){
-            var angle=bd,bel=b.bv2_kind=="twins_ice" ? 2 : (b.bv2_kind=="twins_fire" ? 1 : hz_element_of(b.bv2_kind));
-            if(tech_flug_draw(b.x,b.y,bel,0,angle,ba)){}
-            else if(b.bv2_kind=="twins_fire" || b.bv2_kind=="twins_ice")vfx_element_orb(b.x,b.y,30,angle,b.bv2_kind=="twins_ice" ? 2 : 1); // pixel orb instead of the scaled painted sprite
-            else bv2_fx(b.bv2_kind,.2+frac(b.age)*.25,b.x,b.y,30,angle);
-        }
-        else if(variable_struct_exists(b,"dragon_void")){hzd_bullet_fx(b);if(b.wind || !tech_flug_draw(b.x,b.y,4,0,bd,ba))dragon_fx_sprite(b.wind ? 3 : (b.volley ? 7 : 4),.125+frac(b.age)*.25,b.x,b.y,b.wind ? 42 : 24,bd);} // whirlwind or layered tail under the shot (scripts/hazard_depth)
+        if(variable_struct_exists(b,"bv2_kind"))tech_flug_draw(b.x,b.y,b.bv2_kind=="twins_ice" ? 2 : (b.bv2_kind=="twins_fire" ? 1 : hz_element_of(b.bv2_kind)),0,bd,ba);
+        else if(variable_struct_exists(b,"dragon_void")){hzd_bullet_fx(b);if(b.wind){vfx_wind_spiral(b.x,b.y,42,bd,1);draw_set_alpha(1);draw_set_color(c_white);}else tech_flug_draw(b.x,b.y,4,0,bd,ba);} // whirlwind or layered tail under the shot (scripts/hazard_depth)
         else if(variable_struct_exists(b,"forest"))forest_bullet_draw(b); // spit of the forest snake
-        else if(!tech_flug_draw(b.x,b.y,4,0,bd,ba)) {
-            var fr=style_ramp(4,1);draw_set_color(fr[2]); draw_circle(b.x,b.y,b.radius+2,false);
-            draw_set_color(fr[0]); draw_circle(b.x,b.y,b.radius-1,false);
-        }
+        else tech_flug_draw(b.x,b.y,4,0,bd,ba);
         hostile_bullet_rim(b);
     }
     draw_set_alpha(1); draw_set_color(c_white);

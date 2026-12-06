@@ -1,6 +1,6 @@
 ---
 tags: [system, bosse]
-updated: 2026-12-04
+updated: 2026-12-06
 ---
 # Bosse
 
@@ -61,7 +61,7 @@ updated: 2026-12-04
   - Feuer (Bogen, Ringe, Wirbel, brennende Felder): `hz_act_fire` mit verkohltem Boden, Glutbett (`hz_act_embers`), größeren Flammen in Stufen (`hz_act_flame`), Flammensaum an jeder Grenze, Strahlen aus dem Maul (`hz_act_streaks`); der Wirbel zusätzlich mit vier Flammenarmen (`hz_act_spiral`).
   - Magmaeruption und Meteor: `hz_act_magma` mit Eruption bei der Zündung (`hz_act_eruption`: weißglühender Kern, Flammenkrone, geschleuderte Brocken). Bodeneinschlag: Staubwelle mit glühenden Rissen und Flammen (`hz_act_shock_fire`).
   - Feuerstrahl: stärker wabernde Innenlagen, unregelmäßige Flammenzungen an den Kanten, vier Spiralstränge (`vfx_beam_fire_hd`, `vfx_beam_orbit` in `scripts/hazard_fx`).
-  - Geschosse (`scripts/dragon_encounter`): Windklinge mit Strömungslinien und Laub (`vfx_wind_blade`), Void-Orb mit Spiralarmen und pulsierendem Kern (`vfx_void_orb`), Void-Salve als violette Lanze (`vfx_void_bolt`, vorher ein Feuerbolzen).
+  - Geschosse (`scripts/dragon_encounter`): Windklinge mit Strömungslinien und Laub (`vfx_wind_blade`), Void-Kugel und Void-Salve fliegen seit 04.12. als `flug` des Technikbuchs; ihre älteren per Code gezeichneten Bilder (`vfx_void_orb`, `vfx_void_bolt`) sind seit 06.12. entfernt ([[Effekt-Bestand]]).
   - Warnung: dünner Wärmeschleier mit wandernden Glutflecken (`hz_pre_heat`) statt einer gleichmäßig getönten Form.
 - **Miniboss der Minute 25 im Wald:** erscheint seit 29.11. im Tempelhof, nicht mehr im Wald ([[Level & Welten]]).
 

@@ -5,7 +5,7 @@ Source: FirstGame_ArtPack/vfx/stil_2026-12/{techniken,bausteine}/<name>/<sheet>_
 cells of 512 x 512, eight time columns, three rows (Stufe 1, 6, 9; building blocks and the shell break have one row),
 one art pixel = 2 x 2 file pixels (contract in the
 folder READMEs). The tool keeps every second pixel, so one stored pixel is one art pixel (--check verifies that the
-blocks are exact); the game draws them 1:1 or at whole multiples (scripts/technique_fx, TECH_SCALE, tech_fit), one art
+blocks are exact); the game draws them 1:1, never scaled (scripts/technique_fx; a larger area takes several pieces, tech_fill), one art
 pixel = one world unit like the figures (Visuelles Leitbild 4.2), and colours the gray through the ramp of the element
 and side (sh_fx_ramp with the dark foot, scripts/style_colors). Gray 24..255 maps to shadow, body, light and core.
 

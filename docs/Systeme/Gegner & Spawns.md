@@ -1,6 +1,6 @@
 ---
 tags: [system, gegner]
-updated: 2026-12-05
+updated: 2026-12-06
 ---
 # Gegner & Spawns
 
@@ -32,7 +32,7 @@ Normale Gegner, Bevölkerungssteuerung und Tod (Elementarpartikel, Ausrüstungs-
 
 ## Sechs Waldgegner und Wellen am Tempel (seit 29.11., sechster Auftrag)
 - **Neue Figuren der Skelette:** Rollen-Sets `spr_master_skeleton_<warrior|scout|guard>_<idle|walk|attack|hurt|death>_<Richtung>` in Pixeldichte 1:1 (Krieger 92 px, Späher 76 px, Wache 110 px); `master_skeleton_prefix` nimmt sie automatisch. Zwei Laufposen, deshalb langsamerer Lauftakt.
-- **`scripts/forest_enemies`:** Waldfee, Waldschlange, Wald-Irrwisch und Elite-Irrwisch als weitere Rollen derselben Pipeline (`forest_role`). `forest_enemy_config` (Anteil, Startsekunde, Werte), `forest_enemy_roll`, `forest_enemy_setup`, `forest_enemy_step` (Angriff mit Ausholpose; die Fläche kündigt sich seit 30.11. durch Lichtpunkte in der Farbe des Gegners an, [[Telegraphs & Gefahrenflächen]]), `forest_fx_add` / `forest_fx_draw` (Angriffsbilder `spr_fx_en_*`), `forest_bullet_draw` (Giftspucke).
+- **`scripts/forest_enemies`:** Waldfee, Waldschlange, Wald-Irrwisch und Elite-Irrwisch als weitere Rollen derselben Pipeline (`forest_role`). `forest_enemy_config` (Anteil, Startsekunde, Werte), `forest_enemy_roll`, `forest_enemy_setup`, `forest_enemy_step` (Angriff mit Ausholpose; die Fläche kündigt sich seit 30.11. durch Lichtpunkte in der Farbe des Gegners an, [[Telegraphs & Gefahrenflächen]]), `forest_fx_add` / `forest_fx_draw` (Angriffsbilder `spr_fx_en_*`, seit 06.12. immer in der Größe des Imports; der Elite-Irrwisch hat sein eigenes größeres Bild `spr_fx_en_wisp_big` statt eines Faktors), `forest_bullet_draw` (Giftspucke).
   - Fee: bleibt ab 215 px stehen, Blätterwirbel (Radius 50, Warnung 0,95 s) unter dem Spieler. Schlange: beißt wie ein Skelett, spuckt aus 120–280 px. Irrwisch: Entladung um sich (Radius 66), Elite Radius 116.
   - Anteile an neuen Gegnern: Schlange 7 % ab 2:30, Fee 5 % ab 4:00, Irrwisch 5 % ab 5:30, Elite-Irrwisch 0,6 % ab 10:00. Nicht im Altmodus.
 - **Angriffsbilder der Skelette:** Hieb, Stich und Bodenstoß erscheinen beim Schlag als eigenes Bild (`master_skeleton_step`).

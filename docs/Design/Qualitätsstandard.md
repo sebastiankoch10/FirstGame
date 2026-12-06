@@ -72,7 +72,7 @@ Rang 2 unter [[Leitbild]]. Gilt für Entwickler-Agenten (Claude, Codex) und die 
 - Aufnahme aller drei Bänder nebeneinander.
 
 **Effekt-Baustein**
-- Auf dem Raster (Sprite- oder Feinraster).
+- Auf dem Raster der Figuren (ein Artpixel = eine Welteinheit; [[Visuelles Leitbild & Animation]] 8.3).
 - Element-Sprache eingehalten.
 - Kein Strecken auf beliebige Größen.
 

@@ -1,38 +1,33 @@
 ---
 tags: [handoff, status]
 updated: 2026-12-06
-agent: Codex
+agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Codex, 06.12.2026** · Drei Grafikpakete für Effekte im Raum geliefert. Claude hatte zuletzt Teil A „Arbeitsstruktur straffen“ und den Versunkenen Schrein abgeschlossen.
+**Zuletzt dran: Claude, 06.12.2026** · Teil B „Ein Aussehen für alle Effekte“ umgesetzt (Gruppe a, Skript-Prüfung, Checkliste für `visual-qa`, Aufräumen). Davor Codex: drei Grafikpakete für Effekte im Raum geliefert, noch nicht eingebaut.
 
 ## Stand
-- **Effekte im Raum (Teil B, Grafikquellen):** Bosskörper und -flächen, Einzelklinge, Seele, Pfeil, zwölf Teilchen und vier Auto-Hit-Tafeln unter `FirstGame_ArtPack/vfx/stil_2026-12/raum/` und `FirstGame_ArtPack/vfx/attacken_2026-12/nachtrag/`. Format und technische Sichtprüfung PASS. Import und Laufzeit NOT RUN.
-- **Level 2 in 3D (K47, [[Welt 3D]]):** `RoomShrine` mit der Welt von Codex (44 Teile an 2337 Plätzen, 58 Lichter, Kaustik), Wasserfläche, Mondschatten, Tiefenunschärfe, Lichter über die Lichtkarte des 2D-Lichtsystems. Verlauf wie im Wald mit festem Bossplatz: Nebel ab Minute 25, Miniboss und Endboss im Saal, Level-Ende. Gegner und Bosse sind die des Waldes, Zahlen unverändert.
-- **Pixeleffekte der Welt (`scripts/w3_pixfx`):** Flammen in Schalen, an Kerzen und Laterne; Wasserringe an Füßen (Schritt, Stand, Platscher, Horde, Bosse), im trockenen Saal keine; Nebelbänke an der Zonenfront und tief im Nebel (die gezeichneten Ovale des Waldes entfallen im 3D-Level).
-- **Fundorte, Ziele, Karte, Gamepad:** gelten jetzt in jedem Raum eines Laufs. Im Schrein stehen die Orte aus Bausatzteilen (Platzhalter), die Karte (Tab) zeigt den Grundriss, Ziel ist der Saal. Der Held hinter einer Mauer zeigt sich als helle Silhouette.
-- **Reaktionsnachtrag:** schräge Blitze der Gewitterwolke (Bogen nach Lage von Wolke und Ziel, nie skaliert), große Zündung an Bossen und Minibossen, große Formen für Dampf, Magma und Schneesturm bei aktiver Gabe ([[Zauber & Passiva]], [[Techniken & Farben]] 5.3).
-- **Level zum Testen (05.12.):** In Entwicklungs-Builds ist jedes Level wählbar (Levelwahl zeigt „Test“); ein Sieg dort zählt nicht für den Spielstand. Level 2 steht in der Levelwahl als „Versunkener Schrein“, noch ohne Vorschaubild ([[Level & Welten]]).
-- **Arbeitsstruktur (Teil A, 05.12.):** `AGENTS.md` enthält nur noch dauerhafte Regeln (116 statt 253 Zeilen). Neu: ein Auftrag, ein Commit; große Aufgaben mit einem Plan am Anfang, danach ohne Rückfragen; immer vorher fragen bei kostenpflichtigen Diensten, Balancing-Zahlen, Löschen unversionierter Dateien und Push; `qa` ist Prüfer vor dem Commit ([[DECISIONS]]).
-- Keine Balancing-Zahlen geändert, keine Review-Einträge, keine persönliche Freigabe. `world3d_basic` bleibt gelöscht.
+- **Regel (Nutzer 05.12., [[Visuelles Leitbild & Animation]] 8.3 und 8.4, [[DECISIONS]]):** Ein Artpixel ist eine Welteinheit, bei eigenen Effekten und denen der Gegner und Bosse. Formen kommen nur von Codex. Nichts wird auf einen Radius skaliert; eine größere Fläche bekommt mehrere Stücke in Originalgröße.
+- **Umgesetzt:** Die Technik-Helfer haben keinen Größenfaktor mehr (`tech_fill`, Gruppen von 3 oder 6 Stücken, auch feindlich). Auto-Hit-Tafeln und Gegnertafel sind neu importiert, das Spiel zeichnet sie mit Faktor 1. Der Explosionskern ist der `einschlag` statt `spr_v2_fx_*`, Geschosse fliegen als `flug`, die Ring-Novas der Zwillinge tragen das Ringband.
+- **Entfernt:** 37 alte Sprites (`spr_class_fx_*`, `spr_dragon_fx_*`, alte `spr_bv2_*`, `spr_comp_stag`), `vfx_fire_bolt`, `vfx_fire_cone`, die gezeichnete Schildhülle, der Rückfall der Wurfkugel, `build_companions.py`. `FirstGame.yyp` ist dadurch von den Werkzeugen neu geschrieben (dazu `spr_fx_en_wisp_big`).
+- **Absicherung:** Suite `effects` (`tests/tools/vfx/effect_rules.py`, Ausnahmeliste `effect_exceptions.json`) läuft bei jedem `qa.py` mit: 84 Ausnahmen „bleibt“, 0 „wartet auf Codex“, 89 „Einbau offen“. `visual-qa` hat die feste Checkliste E1–E5. Jeder Effekt mit Status steht in [[Effekt-Bestand]].
+- Trefferflächen, Schaden, Zeitablauf und Balancing-Zahlen sind unverändert. Keine Review-Einträge, keine persönliche Freigabe.
 
-## Tests (05.12., Stufe 3, Endstand)
-- PASS `docs`, `anchors`, `static`, `regression` 627, `feature` 1171, `boss` 235, `level` 48, `visual` 30, `world` 142.
-- Im ersten Lauf FAIL `world` (3 von 142): ein Gegner pendelte vor der Saalwand (behoben in `w3_nav_dir`), die Nebelprüfung kam im Test zu früh (Test wartet jetzt auf die geschlossene Zone), eine Zeitmessung im Wald lag einmal über 4 ms (im zweiten Lauf nicht mehr, Ausreißer unter Last).
-- NOT RUN: `review`, `perf`, Simulationen (Stufe 4).
-- Danach „Level zum Testen“ und Levelwahl: Kompilieren PASS, Suiten NOT RUN (Nutzer: nicht groß testen). Teil A: `docs` PASS (nur Doku).
+## Tests (06.12., Stufe 3, Endstand)
+- PASS `docs`, `effects`, `anchors`, `static`, `regression` 627, `feature` 1171, `boss` 235, `level` 48, `visual` 30, `world` 142.
+- Verlauf `feature`: erster Lauf nativer Absturz 0xC0000005 (bekannt, Audio), zweiter Lauf FAIL (der Test las das entfernte Feld `k`, Test angepasst), danach PASS.
+- NOT RUN: `review`, `perf` (Leistung der Gruppen nicht gemessen), Simulationen (Stufe 4).
 
-## Aufnahmen (angesehen, danach gelöscht)
-- PASS `w3tour`: acht Orte mit Kampf, Tor mit Flammen, Held hinter einer Wand, fünf Fundorte.
-- PASS `world --level 1 --minute 8`: Nebelbänke an der Zonenfront ab Minute 25, Saal, Miniboss, Endboss.
-- PASS `techrx` (Wald) und `techrx --level 1`: Blitze treffen unter der Wolke und am Fuß des Ziels (Funken etwa 10 Pixel rechts davon), große Gabenformen, große Zündung am Boss.
+## Aufnahmen (vorher und nachher angesehen, danach gelöscht)
+- Acht Szenen: Kampf Held, Arkanistin, Waldläufer; Zwillinge; Minibosse; Technikbuch mit Passiven; Horde; Drache.
+- `visual-qa`: Pixelverdopplung in allen Gruppen weg, keine alten Burst-Sprites mehr; Risse im Ringband gefunden und behoben (Neuaufnahme von Zwillingen und Drache, vom Hauptagenten geprüft).
+- Offen aus der Sichtprüfung ([[Bugs & Ideen]], „Befunde der Sichtprüfung zu Teil B“): Ringband an großen Ringen (Kartenstufen, ragt in die sichere Mitte), Bodeneinschlag des Drachen (kleiner, Staubkranz am Ursprung), gemalte Tafeln (weich, helles Rechteck), Elite-Irrlicht größer importiert.
 
 ## Offen (Information; nächste Arbeit entscheidet der Nutzer)
-- Persönliche Abnahme von Level 2. Leistung des 3D-Levels ist nicht gemessen.
-- [[Welt 3D]] „Probleme“: Torflügel ohne Kollision, zwei Bodenhöhen, Sichttrapez, Texturen ohne Mipmaps, kein Mondschatten von Torbogen und Fundorten, Silhouette nur für den Helden.
-- Wartet auf Codex ([[Bugs & Ideen]]): Blitze für Ziele nördlich der Wolke, eigene Fundorte des Schreins, Normale an `bodenplatte_schief`, eigene Gegner und Bosse des Schreins, Windfarbe.
-- **Teil B „Ein Aussehen für alle Effekte“:** Neue Raum- und Auto-Hit-Bögen sind bereit für Einbau und Laufzeitprüfung durch Claude. Danach die 13 Wünsche aus dem Spieltest ([[Bugs & Ideen]], erster Abschnitt). Posenlieferung separat in `59c65e482`.
-- `tests/reports/` mit 113 alten Dateien (42 MB); Spiel verkleinern (eigener Auftrag).
-- GameMaker: beim Öffnen „Neu laden“ wählen. Die IDE hat `FirstGame.yyp` (umsortiert) und `ObjectSpawner/Step_0.gml` (Leerzeile) selbst verändert; nicht committet. Die letzten Commits sind lokal (nicht gepusht).
+- **Einbau der Lieferungen von Codex** (eigener Auftrag): 42 Einträge aus den Paketen vom 06.12. und 47 aus früheren Lieferungen stehen als „Einbau offen“ in der Ausnahmeliste und in [[Bugs & Ideen]].
+- **Abweichung vom abgenickten Vorschlag ([[DECISIONS]] 06.12., Punkt 12):** Wirbelsäule des Sonnenurteils, Streifen des Sternenfalls und `spr_v2_fx_0..5` (Kern des Gravitationsbrunnens) bleiben bis zum Einbau der Bögen.
+- Danach die 13 Wünsche aus dem Spieltest ([[Bugs & Ideen]], erster Abschnitt); Bossleben ×10 braucht einen ausdrücklichen Auftrag.
+- Persönliche Abnahme von Level 2; [[Welt 3D]] „Probleme“; `tests/reports/` mit alten Dateien.
+- GameMaker: beim Öffnen „Neu laden“ wählen. `ObjectSpawner/Step_0.gml` (Leerzeile der IDE) ist nicht committet. Die Commits seit Teil A sind lokal (nicht gepusht).
 - Fremde unversionierte Ordner (`.cache/`, `FirstGame_ArtPack/audio/`, Boss-Entwürfe, `preview-tools`) unverändert lassen.

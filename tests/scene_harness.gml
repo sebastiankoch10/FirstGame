@@ -459,7 +459,7 @@ function sc_tech_tick(_f) {
     if(o==665 || o==674)shot(S,"Bodenwelle Eis - Gletscher",o==665 ? "Aufbau" : "Kontakt");
     if(o==690){global.tech_fx=[];if(instance_exists(global.sc_dummies[3]))rx_fire(2,4,global.sc_dummies[3],10);}
     if(o==693 || o==702)shot(S,"Nova-Ring - Erdung",o==693 ? "Kontakt" : "Nachklang");
-    if(o==720){global.tech_fx=[];tech_fx_add("ring_nova",pl.x,pl.y,1,0,.6,2,tech_fit("ring_nova",0,140),1,0,0);} // the line of Letzter Funke (Notwehr)
+    if(o==720){global.tech_fx=[];tech_fx_add("ring_nova",pl.x,pl.y,1,0,.6,2,tech_fill("ring_nova",0,140),1,0,0);} // the line of Letzter Funke (Notwehr)
     if(o==723 || o==732)shot(S,"Nova-Ring - Notwehr Letzter Funke",o==723 ? "Kontakt" : "Nachklang");
     if(o==750){global.spell_fields=[];global.tech_fx=[];spell_field_add(-4,"cx_ally",pl.x+90,pl.y+30,60,1,5,1,{style:"knight",every:.6,el:1});}
     if(o==770 || o==800)shot(S,"Beschwoerung, Form - Eisgeist (Seelenfrost)",o==770 ? "a" : "b");

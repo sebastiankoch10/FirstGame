@@ -148,24 +148,12 @@ function class_fx_burst(_x,_y,_radius,_row,_quiet=false) {
     class_fx_add("burst"+string(_row),_x,_y,0,_radius,.4);light_own(_x,_y,min(360,_radius*2),col,.55,.3);
 }
 function class_fx_board(_f) {return variable_struct_exists(_f,"board") && _f.board;}
-/// Class effect sheet rows as pixel composites (render_pipeline): 0 arcane bolt, 4 arrow, 7 dust; others keep the
-/// old sprite (no class uses them any more).
-function class_fx_sprite(_row,_progress,_x,_y,_radius,_angle=0,_alpha=1) {
-    switch(_row) {
-        case 0:vfx_arcane_bolt(_x,_y,_radius,_angle,_alpha);break;
-        case 4:vfx_arrow_shot(_x,_y,_radius,_angle,_alpha);break;
-        case 7:vfx_dust_puff(_x,_y,_radius,_progress,_alpha);break;
-        default:var spr=asset_get_index("spr_class_fx_"+string(_row));if(sprite_exists(spr))draw_sprite_ext(spr,min(7,floor(clamp(_progress,0,.999)*8)),_x,_y,_radius*2/256,_radius*2/256,_angle,c_white,_alpha);
-    }
+/// Shots of the class weapons: row 0 the bolt of the Arkanistin, the Flug of the technique book in arcane (Stufe 1,
+/// own side, in its drawn size; 06.12.2026, it was an orb drawn by code); row 4 the arrow of the Waldlaeufer, drawn
+/// by code until the arrow of Codex arrives (_radius sets its length). The painted class sheet is gone.
+function class_shot_draw(_row,_x,_y,_radius,_angle=0,_alpha=1) {
+    if(_row==0)tech_flug_draw(_x,_y,4,0,_angle,-1,_alpha,0);else vfx_arrow_shot(_x,_y,_radius,_angle,_alpha);
     draw_set_alpha(1);draw_set_color(c_white);
-}
-/// Arkanistin bolt: violet pixel orb with a light core and a short tapering trail.
-function vfx_arcane_bolt(_x,_y,_r,_dir,_alpha) {
-    var pal=vfx_palette(4),x0=round(_x),y0=round(_y),r=max(3,round(_r*.3));
-    if(vfx_quality()>0)vfx_glow_disc(x0,y0,r*2,pal[1],.22*_alpha);
-    for(var g=1;g<=4;g++)vfx_px(x0-lengthdir_x(r+g*4,_dir)-1,y0-lengthdir_y(r+g*4,_dir)-1,g<3 ? 3 : 2,g<3 ? pal[1] : pal[0],_alpha*(1-g*.18));
-    draw_set_alpha(_alpha);draw_set_color(pal[0]);draw_circle(x0,y0,r,false);draw_set_color(pal[1]);draw_circle(x0,y0,max(1,r-1),false);
-    draw_set_color(pal[2]);draw_circle(x0-1,y0-1,max(1,r*.45),false);
 }
 /// Waldlaeufer arrow in flight: shaft, steel head, green fletching, a faint streak.
 /// Baseline arrow (Phase 2B): a plain physical arrow - slim wooden shaft, small steel head, natural fletching, only a
@@ -180,11 +168,6 @@ function vfx_arrow_shot(_x,_y,_r,_dir,_alpha) {
     vfx_px(_x+lengthdir_x(3,_dir),_y+lengthdir_y(3,_dir),1,make_color_rgb(232,236,238),_alpha);
     // fletching: two short off-white/brown vanes
     for(var s=-1;s<=1;s+=2)vfx_pixel_line(tx+lengthdir_x(3,_dir),ty+lengthdir_y(3,_dir),tx+lengthdir_x(2*s,_dir+90),ty+lengthdir_y(2*s,_dir+90),1,s<0 ? make_color_rgb(222,214,196) : make_color_rgb(176,148,112),_alpha);
-}
-/// Dust puff (slam, stomp): three grey-brown pixel clouds that swell and fade.
-function vfx_dust_puff(_x,_y,_r,_p,_alpha) {
-    var k=(1-_p)*_alpha;
-    for(var i=0;i<3;i++){var a=i*120+30,d=_r*.35*_p;draw_set_alpha(k*.8);draw_set_color(i==1 ? make_color_rgb(150,128,96) : make_color_rgb(112,94,72));draw_circle(round(_x+lengthdir_x(d,a)),round(_y+lengthdir_y(d*.6,a)),max(2,_r*(.25+.35*_p)),false);}
 }
 function class_effects_draw() {
     if(!variable_global_exists("class_effects"))return;

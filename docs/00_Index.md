@@ -1,6 +1,6 @@
 ---
 tags: [index, start]
-updated: 2026-11-30
+updated: 2026-12-06
 ---
 # FirstGame – Startseite
 
@@ -60,6 +60,7 @@ Momentaufnahme des ganzen Kanons als ein Text: [[Designphilosophie_2026-11-25]] 
 - [[Rendering & Pixelraster]]
 - [[Welt 3D]] (seit 05.12.: echte 3D-Welt je Level, zuerst Level 2; im Aufbau)
 - [[Licht, Wetter & Effekte]]
+- [[Effekt-Bestand]] (seit 06.12.: woraus jeder Effekt heute besteht und was auf Codex wartet)
 - [[Telegraphs & Gefahrenflächen]]
 - [[UI, HUD & Menüs]]
 - [[Spielstände & Titelmenü]] (drei Spielstände, Kontostufe, Lauf-Ende, Titelmenü mit Ladebildschirm)

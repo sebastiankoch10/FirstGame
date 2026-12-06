@@ -292,19 +292,8 @@ function vfx_projectile_draw(_kind,_x,_y,_dir,_radius,_band,_spr,_img,_tint=c_wh
     var el=_kind=="fire" ? 1 : (_kind=="ice" ? 2 : 4),pal=vfx_palette(el),tl=18+_band*10,t=current_time/1000;
     // halo smaller since 04.12.2026 (user), the core carries the flight
     for(var g=0;g<3;g++)vfx_glow_disc(_x-lengthdir_x(tl*g/3,_dir),_y-lengthdir_y(tl*g/3,_dir),_radius*.7*(1-.28*g),pal[1],(.13+.05*_band)*(1-.3*g));
-    if(_kind=="arcane") {
-        // rune core: a pixel diamond with a light centre and motes circling it
-        var s=5+_band*2;
-        for(var r=s;r>=0;r--)vfx_pixel_line(_x-r,_y-(s-r),_x+r,_y-(s-r),1,r>s-2 ? pal[0] : pal[1],1);
-        for(var r=s-1;r>=0;r--)vfx_pixel_line(_x-r,_y+(s-r),_x+r,_y+(s-r),1,r>s-2 ? pal[0] : pal[1],1);
-        vfx_px(_x-1,_y-1,2,pal[2],1);
-        for(var m=0;m<2+_band;m++){var a=t*360+m*360/(2+_band);vfx_px(_x+lengthdir_x(s+5,a),_y+lengthdir_y(s+5,a)*.7,_band==2 ? 2 : 1,pal[2],.9);}
-        vfx_pixel_streak(_x-lengthdir_x(tl,_dir),_y-lengthdir_y(tl,_dir),_x,_y,pal[1],.7);
-    } else {
-        draw_sprite_ext(_spr,_img,round(_x),round(_y),1,1,_dir,_tint,1);
-        if(_kind=="fire")for(var f=0;f<2+_band;f++){var bk=8+f*6+3*vfx_hash(f,floor(t*20)),sd=vfx_hash(f+5,floor(t*20))*5;vfx_px(_x-lengthdir_x(bk,_dir)+lengthdir_x(sd,_dir+90),_y-lengthdir_y(bk,_dir)+lengthdir_y(sd,_dir+90)-f,f==0 ? 2 : 1,f==0 ? pal[2] : pal[1],.9);}
-        else for(var f=0;f<1+_band;f++){var bk=10+f*9,sx=_x-lengthdir_x(bk,_dir),sy=_y-lengthdir_y(bk,_dir);vfx_pixel_line(sx-lengthdir_x(3,_dir),sy-lengthdir_y(3,_dir),sx+lengthdir_x(3,_dir),sy+lengthdir_y(3,_dir),1,pal[2],.85);}
-    }
+    draw_sprite_ext(_spr,_img,round(_x),round(_y),1,1,_dir,_tint,1);
+    if(_kind=="fire")for(var f=0;f<2+_band;f++){var bk=8+f*6+3*vfx_hash(f,floor(t*20)),sd=vfx_hash(f+5,floor(t*20))*5;vfx_px(_x-lengthdir_x(bk,_dir)+lengthdir_x(sd,_dir+90),_y-lengthdir_y(bk,_dir)+lengthdir_y(sd,_dir+90)-f,f==0 ? 2 : 1,f==0 ? pal[2] : pal[1],.9);}
 }
 /// Legacy area effects from effect_add (frost nova, heal, fire explosion, boss pulse) as pixel effects:
 /// additive glow (never a dark or opaque disc), an expanding pixel ring and element details.

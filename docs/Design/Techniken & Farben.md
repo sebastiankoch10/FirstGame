@@ -1,6 +1,6 @@
 ---
 tags: [design, vfx, technikbuch, farben]
-updated: 2026-12-05
+updated: 2026-12-06
 ---
 # Techniken & Farben (Technikbuch, K46)
 
@@ -42,7 +42,7 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Phasen:** Kernblitz (zwei Bilder weiß, im Bild des Schadens) → Ausbreitung → Nachglühen und Rauch.
 - **Stufen:** 1 klein (Kernblitz, Funkenkranz) · 6 groß, dazu Krater, Brockenwurf, Druckwelle · 9 dazu Haki-Kranz.
 - **Bausteine:** Kernblitz, Funkenkranz, Krater, Staubkranz, Brockenwurf, Druckwelle, Rauch, Nachglühen.
-- **Heute:** Feuerball seit 04.12. mit dem Einschlag von Codex (Stufe nach Rang 1/6/9, Größe aus dem Trefferradius in ganzen Faktoren, seit 04.12. abends für eigene Effekte als mehrere Stücke in Originalgröße statt vergrößert, beginnt im Bild des Schadens), **brauchbar**: kompakt und bewegt, Rang 9 aber kaum von Rang 6 zu unterscheiden (Haki-Kranz als eigener Baustein noch nicht eingebaut). Meteor und Magmaeruption des Drachen tragen denselben Einschlag feindlich. Bodeneinschlag des Drachen **brauchbar** (Staubkranz lesbar, aber als dünner Ring). Die Explosion steht etwa 14 Bilder nach dem Schaden ([[Bugs & Ideen]]). Seit 04.12. (K46 Rest): Bodeneinschlag und Bebenschritt mit dem Staubkranz von Codex, Rang 9 mit Haki-Kranz; jeder kurze Kreisschlag aller Bosse zeigt den Einschlag in seinem Element (Hauptbosse Stufe 6, Minibosse und Eliten Stufe 1, höchstens sechs je Angriffsbild): Wurzeln und Stampfer des Behemoth (Erde), Pilzexplosion (Gift), Meteor- und Eisregen der Zwillinge (mit Fall), Dornen des Dornenhüters (Erde), Blitz des Runenwächters **brauchbar**.
+- **Heute:** Feuerball seit 04.12. mit dem Einschlag von Codex (Stufe nach Rang 1/6/9, nie vergrößert: eine größere Trefferfläche bekommt mehrere Stücke in Originalgröße, eigene seit 04.12., feindliche seit 06.12.; beginnt im Bild des Schadens), **brauchbar**: kompakt und bewegt, Rang 9 aber kaum von Rang 6 zu unterscheiden (Haki-Kranz als eigener Baustein noch nicht eingebaut). Meteor und Magmaeruption des Drachen tragen denselben Einschlag feindlich. Bodeneinschlag des Drachen seit 06.12. als Gruppe von vier Stücken in Originalgröße statt doppelt vergrößert: feinere Pixel, aber kleiner und halb hinter dem Drachen; der Staubkranz liegt als ein Stück am Ursprung, während die Welle schon weiter ist, und die Stücke zeigen dasselbe Bild: **überarbeiten** ([[Bugs & Ideen]]). Die Explosion steht etwa 14 Bilder nach dem Schaden ([[Bugs & Ideen]]). Seit 04.12. (K46 Rest): Bodeneinschlag und Bebenschritt mit dem Staubkranz von Codex, Rang 9 mit Haki-Kranz; jeder kurze Kreisschlag aller Bosse zeigt den Einschlag in seinem Element (Hauptbosse Stufe 6, Minibosse und Eliten Stufe 1, höchstens sechs je Angriffsbild): Wurzeln und Stampfer des Behemoth (Erde), Pilzexplosion (Gift), Meteor- und Eisregen der Zwillinge (mit Fall), Dornen des Dornenhüters (Erde), Blitz des Runenwächters **brauchbar**. Seit 06.12. zeigen eigene Explosionen der höchsten Stufe statt des gemalten Burst-Sprites den Einschlag Stufe 1 als ein Stück (etwa 110 × 75 statt 155 × 175 Pixel): Pixelgröße einheitlich, Deckung der Trefferfläche nicht bewertet.
 - **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/einschlag/README.md); seit 04.12. **im Spiel** (`scripts/technique_fx`, [[Licht, Wetter & Effekte]]); keine persönliche Freigabe.
 
 ![Codex-Referenz einschlag, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/einschlag/einschlag_kontakt.png)
@@ -99,7 +99,7 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Phasen:** Kernblitz in der Mitte → Ausbreitung → Zerfall in Teilchen.
 - **Stufen:** 1 ein Ring · 6 zweiter Ring, Splitter oder Staubkranz · 9 dazu Haki-Kranz.
 - **Bausteine:** Druckwelle, Staubkranz, Kristallsprung, Splitter, Funkenkranz.
-- **Heute (seit 04.12., zweite Lieferung im Spiel):** Frostnova als **Bodenwelle in Eis** von Codex: Kristallkämme brechen in zwei Ringen (0,55 und 0,9 des Trefferradius) aus dem Boden, der innere auf dem Treffer, der äußere 0,1 s später; Rang 6 die größere Stufe, Rang 9 mit einem Haki-Kranz; brauchbar, auf Rang 6/9 sehr dicht (Urteil des Nutzers steht aus). Gletscher als Kristallkämme im Kreis, Bebenschritt als Riss aus Erdkämmen entlang der Rolle (mit Nachbeben), brauchbar. Feuerringe des Drachen, Feuer-Eis-Ring der Zwillinge (links Feuer, rechts Eis) und Giftring der Sumpfbrut mit dem **Ringband** auf der Innenkante, fern vor nah, hinten dunkler; das Band ist eine Seitenansicht und blendet aus, wo der Ring zum Betrachter läuft, dort zeigen die Flammen am Boden den Ring: brauchbar an den Bögen oben und unten, an den Seiten Lücke (Grenze der Seitenansicht). Nova-Ring bei den Novas der Zwillinge (kompakt, höchstens doppelt), Erdung und Letzter Funke (Notwehr), brauchbar. Sumpfwelle als **wandernde Front** (Seitenansicht dreimal quer zur Bahn, Schlamm eine Stufe dunkler), brauchbar.
+- **Heute (seit 04.12., zweite Lieferung im Spiel):** Frostnova als **Bodenwelle in Eis** von Codex: Kristallkämme brechen in zwei Ringen (0,55 und 0,9 des Trefferradius) aus dem Boden, der innere auf dem Treffer, der äußere 0,1 s später; Rang 6 die größere Stufe, Rang 9 mit einem Haki-Kranz; brauchbar, auf Rang 6/9 sehr dicht (Urteil des Nutzers steht aus). Gletscher als Kristallkämme im Kreis, Bebenschritt als Riss aus Erdkämmen entlang der Rolle (mit Nachbeben), brauchbar. Feuerringe des Drachen, Feuer-Eis-Ring der Zwillinge (links Feuer, rechts Eis) und Giftring der Sumpfbrut mit dem **Ringband** auf der Innenkante, fern vor nah, hinten dunkler; das Band ist eine Seitenansicht und blendet aus, wo der Ring zum Betrachter läuft, dort zeigen die Flammen am Boden den Ring: brauchbar an den Bögen oben und unten, an den Seiten Lücke (Grenze der Seitenansicht). Nova-Ring als ein Stück in Originalgröße bei der Eis-Nova der Zwillinge, Erdung und Letzter Funke (Notwehr), brauchbar. Die beiden Ring-Novas der Zwillinge tragen seit 06.12. statt des vergrößerten Nova-Rings das Ringband auf ihrem echten Ring (Doppel-Nova links Feuer, rechts Eis): **überarbeiten** (Kartenstufen zwischen den Scheiben, die vordere Hälfte ragt in die sichere Mitte; die Risse zwischen den Scheiben sind seit 06.12. behoben, auch an den Feuerringen). Sumpfwelle als **wandernde Front** (Seitenansicht dreimal quer zur Bahn, Schlamm eine Stufe dunkler), brauchbar.
 - **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/welle_ring/README.md); Grafikquelle, kein Einbau und keine persönliche Freigabe.
 
 ![Codex-Referenz welle_ring, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/welle_ring/welle_ring_kontakt.png)
@@ -158,7 +158,7 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Phasen:** Ausholen (Pose) → Bogen im Bild des Schadens → Ausklingen der Spur.
 - **Stufen:** Bei Auto-Hits folgt die Stufe den Talentknoten (Hits 1–3, 4–6, 7–9), bei Fähigkeiten dem Rang; 6 dazu Funkenkranz oder Druckwelle, 9 dazu Haki-Kranz.
 - **Bausteine:** Funkenkranz, Druckwelle, Kernblitz, Staubkranz.
-- **Heute:** Hits des Helden seit 04.12. **viel zurückhaltender** (Nutzer: „nicht so übertrieben, man soll die Waffe sehen“): Nahkampf-Bögen von Held und Samurai mit Deckkraft 0,4 statt 0,9 und 85 % Größe (`ATTACK_FX_HIT_ALPHA`, `ATTACK_FX_HIT_SCALE`); Entladung und Makellos unverändert. Bögen von Codex seit 03.12. (`FirstGame_ArtPack/vfx/attacken_2026-12/`); sie bleiben, Codex zeichnet die Technik nur als Referenz.
+- **Heute:** Hits des Helden seit 04.12. **viel zurückhaltender** (Nutzer: „nicht so übertrieben, man soll die Waffe sehen“): Nahkampf-Bögen von Held und Samurai mit Deckkraft 0,4 statt 0,9 (`ATTACK_FX_HIT_ALPHA`) und 85 % Größe (seit 06.12. im Import `import_attack_fx.py`; alle Tafeln werden in Zeichengröße gespeichert und 1:1 gezeichnet); Entladung und Makellos unverändert. Bögen von Codex seit 03.12. (`FirstGame_ArtPack/vfx/attacken_2026-12/`); sie bleiben, Codex zeichnet die Technik nur als Referenz.
 
 ![Schlagbogen: Held mit Blitz, seit 04.12. zurückhaltend|480](Bilder/Techniken/tech_schlagbogen_held_a.webp)
 
@@ -261,7 +261,7 @@ Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Licht, Wetter & 
 - **Seltenheit** nur für Ausrüstung (`equipment_rarity_color`): Weiß `#E8ECF0` (gewöhnlich), Blau `#68A2FF` (magisch), Gelb `#F6D054` (selten), Orange `#FF8C2E` (legendär).
 
 ## 5. Attacke → Techniken
-**Soll** ist die Zusammensetzung aus diesem Buch; **heute** ist die Bewertung der Aufnahmen vom 04.12. („nicht geprüft“ = noch nicht aufgenommen). Die Rangstufen folgen 2.x; Rang 9 bringt immer den Haki-Kranz.
+**Soll** ist die Zusammensetzung aus diesem Buch; **heute** ist die Bewertung der Aufnahmen vom 04.12. („nicht geprüft“ = noch nicht aufgenommen). Die Rangstufen folgen 2.x; Rang 9 zeigt seit 05.12. die Stufe 6 (Haki ist entfernt). **Maßstab (seit 05./06.12.):** Jeder Bogen wird 1 : 1 gezeichnet, größere Flächen bekommen mehrere Stücke, alles steht im Raum ([[Visuelles Leitbild & Animation]] 8.3, 8.4); was heute noch per Code gezeichnet ist, nennt [[Effekt-Bestand]].
 
 **Zweite Lieferung (04.12.):** im Spiel, außer Klingenwirbel und der Front für den Flügelsturm (Widerspruch zur Trefferform, Entscheidung beim Nutzer). Glutspur und der vorgeschlagene Klon/Nachbild sind nicht geliefert.
 
@@ -331,6 +331,8 @@ Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Licht, Wetter & 
 | Waldläufer | Flug gerade (Pfeil mit Schweif), Durchschuss als Strahl dünn | Bögen von Codex eingebaut, Hit 4 und Entladung fehlen, nicht neu geprüft |
 | Samurai | Schlagbogen je Hit (Iai, Kreuzschnitt, Mondsichel); Phasenstoß mit Nachbild (Vorschlag) | Bögen von Codex eingebaut, Makellos fehlt, nicht neu geprüft |
 
+Seit 06.12. zeichnet das Spiel die gemalten Auto-Hit-Tafeln aller Klassen mit Faktor 1 (neu importiert, vorher doppelte Pixel), die Fläche ist unverändert. Aufgenommen und technisch geprüft: Held, Arkanistin, Waldläufer; Samurai nicht aufgenommen. Die Tafeln sind gemalt (weiche Verläufe) und zeigen bei einigen Bildern ein helles Rechteck am Zellenrand ([[Bugs & Ideen]]); ob sie als Pixelbögen neu kommen, entscheidet der Nutzer. Die fehlenden Tafeln (Arkanistin Hit 9, Waldläufer Hit 4 und Entladung, Samurai Makellos) hat Codex am 06.12. geliefert, Einbau offen.
+
 ### 5.5 Bosse
 Feindliche Attacken: Seite feindlich (Akzent im Schatten), Vorzeichen in der Trefferform ohne Marker (8.8).
 
@@ -340,7 +342,7 @@ Feindliche Attacken: Seite feindlich (Akzent im Schatten), Vorzeichen in der Tre
 | Drache | Feuerbogen | Strahl gefächert | überarbeiten |
 | Drache | Magmaeruption | Fläche (Bodenmal, Hitzeflimmern) mit Wirbel | Einschlag und Wirbel von Codex, brauchbar; Fläche alt |
 | Drache | Meteoritenregen | Fall (Schweif, Höhenschatten) → Einschlag mit Krater | Einschlag von Codex, brauchbar; Fall fehlt |
-| Drache | Bodeneinschlag | Einschlag groß (Staubkranz, Brockenwurf, Druckwelle) | brauchbar |
+| Drache | Bodeneinschlag | Einschlag groß (Staubkranz, Brockenwurf, Druckwelle) | seit 06.12. Gruppe in Originalgröße; überarbeiten (kleiner als vorher, Staubkranz am Ursprung statt an der Welle; Einbau von `druckwelle` und `brockenwurf` offen) |
 | Drache | Flügelsturm | Welle (Glutwind) mit Splittern | brauchbar; Front von Codex nicht eingebaut (einzelne Geschosse, keine Front) |
 | Drache | Feuerringe | Ring (Ringband) | Ringband von Codex (04.12.), brauchbar oben und unten, an den Seiten Lücke |
 | Drache | Void-Kugeln | Flug (Leere, Rauch) | brauchbar |
@@ -352,7 +354,7 @@ Feindliche Attacken: Seite feindlich (Akzent im Schatten), Vorzeichen in der Tre
 | Sumpfbehemoth | Giftatem · Sumpfwelle · Verfallsblüte | Strahl gefächert (Rauch) · Welle wandernd · Fläche groß mit Bodenmal | Fläche Gift brauchbar · wandernde Front von Codex (04.12.), brauchbar · Kegel blass, überarbeiten (Bodenmal fehlt) |
 | Zwillingshexen | Doppelte Salve · Feuer-Eis-Ring · Meteor- und Eisregen | Flug Salve · Welle/Ring kreisend · Fall | Flug Feuer und Eis brauchbar · Ringband Feuer und Eis (04.12.), brauchbar · Fall und Einschlag brauchbar |
 | Zwillingshexen | Verbindungsstrahl · Spiralwirbel · Kreuzstrahlen | Kette als Band · Wirbel doppelt · Strahl | Strahl wie der Feuerstrahl, brauchbar · Eisfläche und Feuerring, brauchbar · Strahl, brauchbar |
-| Zwillingshexen | Brennender Froststoß · Zonenflut · Duale Nova | Strahl mit Kristallsprung · Fläche · Welle/Ring dreistufig | Eisfläche von Codex brauchbar · Fläche Feuer und Eis brauchbar · Nova-Ring von Codex (04.12.), Flammen der Trefferfläche bleiben, brauchbar |
+| Zwillingshexen | Brennender Froststoß · Zonenflut · Duale Nova | Strahl mit Kristallsprung · Fläche · Welle/Ring dreistufig | Eisfläche von Codex brauchbar · Fläche Feuer und Eis brauchbar · seit 06.12. Ringband auf dem echten Ring (links Feuer, rechts Eis) statt des vergrößerten Nova-Rings, Eis-Nova mit dem Nova-Ring als ein Stück; Flammen der Trefferfläche bleiben; überarbeiten (Kartenstufen, Band ragt in die sichere Mitte) |
 | Minibosse | Waldwächter · Runenwächter · Dornenhüter | Flug im Bogen (Lob), Einschlag · Fläche mit Runen (Bodenmal) · Kette als Ranke, Splitter | Wurfkugel als Flug im Bogen, Einschlag Stufe 1, brauchbar · Blitz mit Einschlag, Runen fehlen · Dornen mit Einschlag Erde (seit 04.12. statt Feuer), brauchbar |
 
 ### 5.6 Gegner im Wald
@@ -364,6 +366,8 @@ Feindliche Attacken: Seite feindlich (Akzent im Schatten), Vorzeichen in der Tre
 | Waldschlange | Flug im Bogen (Gift) → Fläche klein | Spucke der Gegnertafel (`spit`); nicht neu aufgenommen |
 | Wald-Irrwisch | Aura (Leuchten), Kette kurz | Irrlicht der Gegnertafel (`wisp`); nicht neu aufgenommen |
 | Eliteformen | Aura am Körper im feindlichen Akzent | Gefahren der Eliten (Frost, Stampfen) seit 04.12. mit Einschlag Stufe 1; Körperaura von Codex seit 04.12. in der Farbe der ersten Eigenschaft, neben dem Goldumriss nicht bewertet |
+
+Seit 06.12. zeichnet das Spiel die Bilder der Gegnertafel ohne freien Faktor in der Größe des Imports (Trefferdurchmesser × 1,1); für das Elite-Irrlicht ist dasselbe Feld größer importiert (`spr_fx_en_wisp_big`, keine eigene Zeichnung, [[DECISIONS]]). In der Aufnahme geprüft: Irrlicht und Pfeil, unverändert in Größe und Lage; Blätter, Spucke und Elite-Irrlicht nicht aufgenommen.
 
 ## 6. Pflege
 - Neue Techniken und Bausteine bekommen hier einen Namen, eine Zeile und ein Beispiel; Codex und Glossar übernehmen die Namen.

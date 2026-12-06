@@ -369,7 +369,7 @@ function tv3_chip_draw(_L) {
 /// Live preview of a large node (user order 29.11.2026, review picture 2: no stand-in sprites, no invented attack). A
 /// small scene is played into its own surface at world scale with the things the game itself uses: the figure's attack
 /// sprites, the attack timelines (attack_timeline), the hit shapes (master_hit_shape), the effect functions of the
-/// class weapons (vfx_slash_draw, class_effects_draw, class_fx_sprite) and a skeleton warrior of the forest as the
+/// class weapons (vfx_slash_draw, class_effects_draw, class_shot_draw) and a skeleton warrior of the forest as the
 /// target. The hits of the node play one after the other in a loop. Before, this window drew a slime of the old
 /// prototype (spr_fg_slime_idle) and hand-made arcs, because the first version of the talent screen was built without
 /// a path to the real effects.
@@ -469,7 +469,7 @@ function tv3_preview_draw(_x,_y,_w,_h,_n,_el) {
         var rim=_el>=0 ? vfx_palette(element_vfx(_el))[1] : undefined;
         vfx_slash_draw(hx,fy,0,pv.slash.span,pv.slash.radius,clamp(pv.slash.age/max(1,pv.slash.life),0,1),pv.slash.stage,weapon_visual_tier(),rim);
     }
-    for(var i=0;i<array_length(pv.shots);i++){var sh=pv.shots[i];class_fx_sprite(sh.row,.2,sh.x,sh.y,sh.r+12,sh.dir,1);}
+    for(var i=0;i<array_length(pv.shots);i++){var sh=pv.shots[i];class_shot_draw(sh.row,sh.x,sh.y,sh.r+12,sh.dir,1);}
     surface_reset_target();
     // window: frame, the scene scaled to it, the name of the running hit
     var mv=weapon_moves(cls);

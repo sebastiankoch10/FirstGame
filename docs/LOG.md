@@ -4,6 +4,11 @@ updated: 2026-12-06
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-06 · Claude · Teil B: ein Aussehen für alle Effekte (Gruppe a, Prüfung, Aufräumen)
+- Regel im Kanon ([[Visuelles Leitbild & Animation]] 8.3/8.4, [[Leitbild]], [[Fähigkeiten, VFX & Audio]], [[Techniken & Farben]], [[DECISIONS]]): eine Pixelgröße, Formen nur von Codex, nichts auf einen Radius skaliert. Umsetzung in `scripts/technique_fx` (`tech_fill`, Gruppen statt Faktor, Ringband ohne Risse), `attack_fx`, `class_weapons`, `spell_v2`, `spell_vfx`, `hazard_looks`, `forest_enemies`, `passives_v3` und 13 weiteren Skripten; Auto-Hit- und Gegnertafeln neu importiert (Faktor 1), 37 alte Sprites und tote Funktionen entfernt, `FirstGame.yyp` neu geschrieben.
+- Neu: `tests/tools/vfx/effect_rules.py` mit `effect_exceptions.json` (Suite `effects` in `tests/tools/qa.py`), Checkliste E1–E5 in `.claude/agents/visual-qa.md` und `.codex/agents/visual-qa.toml`, [[Effekt-Bestand]], Auftrag an Codex (geliefert 06.12., Einbau offen).
+- Tests Stufe 3: PASS `docs`, `effects`, `anchors`, `static`, `regression` 627, `feature` 1171, `boss` 235, `level` 48, `visual` 30, `world` 142; `perf`, `review`, Simulationen NOT RUN. Aufnahmen vorher und nachher (acht Szenen), `visual-qa` einmal; Befunde in [[Bugs & Ideen]].
+
 ### 2026-12-06 · Codex · Effektformen im Raum
 
 - Drei Pakete unter `FirstGame_ArtPack/vfx/stil_2026-12/raum/` und `FirstGame_ArtPack/vfx/attacken_2026-12/nachtrag/`. Bossformen, Einzelklinge, Seele, Pfeil, zwölf Teilchen und vier 4×6-Auto-Hit-Tafeln.

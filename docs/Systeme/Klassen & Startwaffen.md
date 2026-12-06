@@ -1,6 +1,6 @@
 ---
 tags: [system, klassen]
-updated: 2026-12-05
+updated: 2026-12-06
 ---
 # Klassen & Startwaffen
 
@@ -14,7 +14,7 @@ Drei Klassen mit eigener automatischer Startwaffe: Held (`Sword`, bis 03.12. Sch
 - `scripts/master_combat`: Schwertkette aus 3 Hieben, läuft als Zeitachse `sword_chain` auf `sword_combo_clock` (Cursor `sword_combo_event`); die Körperpose kommt aus dem Bogen des Hits (`player_attack_frame`) oder dem Angriffsfortschritt (`ObjectPlayer` Step, [[Charaktergrafik]]). `ObjectSwordHitbox`. Talent-Hooks: Druckwelle, Rundumhieb, Sturmangriff, Heilung. Hiebe seit 25.11. als Pixel-Halbmond (`vfx_slash_draw`, `vfx_slash_strip`) statt gestreckter `spr_master_slash_*`; Seltenheit der Waffe färbt den Rand.
 - `scripts/class_weapons`:
   - Auto-Hits von Arkanistin und Waldläufer: `class_move_release` (Hit 1–9). Die festen Abfolgen von 4 bzw. 12 Schritten (Projektil → Bogen → Kreis → Sternenorb; 1,1,3,…,5,1,1,Hagel) gehörten zum Altmodus und sind seit 05.12. gelöscht.
-  - Klasseneffekte (`class_effects_*`), seit 25.11. als Pixel-Komposite: `vfx_arc_sweep` (Bogen), `vfx_magic_circle` (Kreis), `vfx_star_orb` und `vfx_class_burst` (Sternenorb, Detonation), `vfx_arrow_fall`/`vfx_arrow_hit` (Hagel). `class_fx_sprite` wird von den Klassen nicht mehr benutzt.
+  - Klasseneffekte (`class_effects_*`), seit 25.11. als Pixel-Komposite: `vfx_arc_sweep` (Bogen), `vfx_magic_circle` (Kreis), `vfx_star_orb` und `vfx_class_burst` (Sternenorb, Detonation), `vfx_arrow_fall`/`vfx_arrow_hit` (Hagel). Schüsse der Klassenwaffen über `class_shot_draw` (seit 06.12., vorher `class_fx_sprite`): der Bolzen der Arkanistin ist der `flug` des Technikbuchs in Arkan (Stufe 1), der Pfeil des Waldläufers bleibt per Code (`vfx_arrow_shot`), bis der Pfeil von Codex da ist.
   - Auto-Hit → Zeitachse über `class_move_timeline` (Stufe, Körperdauer, Auslösezeitpunkt)
 - **Auto-Hits 1–6 (seit 29.11., zweite Fassung):** Jede Klasse startet mit Hit 1; die großen Talentknoten geben Hit 2–3 und 4–6 ([[Talente]]). Namen und Kurztexte: `weapon_moves(Klasse)`.
   - Schwertmeister und Samurai: eine Kette spielt die freien Hits 1–3 (`sword_chain_limit`); mit dem zweiten Knoten spielen die folgenden Ketten 4–6 (`sword_chain_base` 3), bis Schaden sie zurücksetzt (`weapon_seq_abort` beendet die laufende Kette nach dem aktuellen Hieb). Zeitachsen `sword_chain` bzw. `samurai_chain` (`master_chain_name`).

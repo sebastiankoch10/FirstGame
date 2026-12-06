@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, assets, pipeline, struktur]
-updated: 2026-12-04
+updated: 2026-12-06
 status: verbindlich (Fachgebiet Asset-Organisation, Namen, Arbeitsablauf)
 ---
 # Assets & Pipeline
@@ -182,7 +182,7 @@ FirstGame_ArtPack/                 Name bleibt (bekannt bei Nutzer und Agenten)
 | Item-Icons je Klasse | `spr_item_icons_<figur>` | `spr_item_icons_mage` |
 | Gegner | `spr_master_skeleton_*` (Wald), `spr_lv_en_<art>_<aktion>_<richtung>` | `spr_lv_en_crawler_walk_down` |
 | Bossteile (neu, Rig) | `spr_rig_<boss>_<teil>` | `spr_rig_dragon_tail3` |
-| Bosseffekte | `spr_<boss>_fx_<n>` bzw. `spr_bv2_<familie>_fx_<n>` | `spr_bv2_fire_fx_2` |
+| Bosseffekte | keine eigenen Sprites mehr (seit 06.12.): Effektformen sind Technikbögen `spr_tech_<technik>_<f\|k\|n>` | `spr_tech_einschlag_k` |
 | VFX-Bausteine (neu) | `spr_vfx_<element>_<baustein>` | `spr_vfx_lightning_spark` |
 | UI und Icons | `icon_v2_<zauber-id>`, `spr_ui_<name>` (neu) | `icon_v2_204` |
 | Klänge | `sfx_fg_<besitzer>_<ereignis>`, `mus_fg_*`, `amb_fg_*` | `sfx_fg_dragon_tail_swing` |
@@ -258,7 +258,7 @@ Nutzerentscheidung: Die heutigen Figuren bleiben, Rüstung ist unsichtbar ([[Vis
 ### 7.5a Elementarpartikel (seit 28.11.)
 - Sprites `spr_elem_<element>` (16 px) und `spr_elem_<element>_big` (28 px), je 6 Bilder, vollständig prozedural aus `tests/tools/art/build_elements.py` (keine Quellgrafik). Reihenfolge und Namen müssen zu `element_definitions` passen.
 - Die Münzgrafik `spr_elem_pickup_mask` bleibt im Projekt, wird aber nicht mehr gezeichnet.
-- **Begleiter (seit 28.11.):** `spr_comp_stag` (Hirschgeist, 32 × 30, 4 Bilder) prozedural aus `tests/tools/art/build_companions.py`; die Lichtfee wird im Code aus Pixeln gezeichnet. Beides Zwischenlösungen bis zu gezeichneter Grafik.
+- **Begleiter:** Figuren von Codex `spr_form_<figur>_<zustand>` (seit 04.12.). Die Zwischenlösung `spr_comp_stag` und ihr Werkzeug `build_companions.py` sind seit 06.12. entfernt.
 
 ### 7.6 Minibosse (Roadmap 9)
 - **Heute:**

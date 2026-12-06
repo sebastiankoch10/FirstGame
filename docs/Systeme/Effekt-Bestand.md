@@ -1,0 +1,123 @@
+---
+tags: [system, effekte]
+updated: 2026-12-06
+---
+# Effekt-Bestand
+
+## Zweck
+Woraus jeder Effekt im Spiel heute besteht und was ihm zur Regel „Ein Aussehen für alle Effekte“ noch fehlt (Nutzer 05.12.2026, [[Visuelles Leitbild & Animation]] 8.3 und 8.4). Stand: nach der Umsetzung von Teil B am 06.12.2026. Regeln: [[Fähigkeiten, VFX & Audio]], [[Techniken & Farben]]; Systeme: [[Licht, Wetter & Effekte]], [[Zauber & Passiva]].
+
+## Dateien und Prüfung
+- **Prüfung:** `python tests/tools/vfx/effect_rules.py` (Suite `effects` in `qa.py`, [[Tests & QA]]). FAIL bei jeder per Code gezeichneten Form, jedem Sprite mit freiem Maßstab und jedem alten Effekt-Sprite außerhalb der Ausnahmeliste.
+- **Ausnahmeliste:** `tests/tools/vfx/effect_exceptions.json`, je Funktion mit Status, Grund und erlaubter Zahl von Zeichenaufrufen. `effect_rules.py --list` zeigt sie nach Status. Sie ist die genaue Liste; die Tabellen hier fassen sie nach Effekten zusammen.
+- **Helfer ohne Größe:** `scripts/technique_fx` (`tech_fx_add`, `tech_loop_draw`, `tech_aura_draw`, `tech_flug_draw`, `tech_form_draw`, `tech_band_ring`, `tech_crest_ring`, `tech_crest_line`, `tech_front_draw`), `forest_fx_add`, `attack_fx_draw`: keiner nimmt einen Größenfaktor. `tech_fill` liefert die Stückzahl einer Punktform (1, 1 + 3, 1 + 6).
+- **Auftrag an Codex:** `FirstGame_ArtPack/vfx/AUFTRAG_CODEX_EFFEKTE_RAUM_2026-12.md`. Codex hat alle drei Pakete am 06.12. geliefert (`FirstGame_ArtPack/vfx/stil_2026-12/raum/`, Tafeln unter `FirstGame_ArtPack/vfx/attacken_2026-12/nachtrag/`); importiert und eingebaut ist davon noch nichts. Offene Posten: [[Bugs & Ideen]] („Effekte, Einbau offen“).
+
+## Lesehilfe
+- **Machart:** *Codex* = Bogen, Tafel oder Figur von Codex in Originalgröße (ein Artpixel = eine Welteinheit) · *alt* = altes gemaltes Sprite · *Code* = per Code gezeichnet (Blöcke, Kreise, Linien).
+- **Stand:** *ok* = entspricht der Regel · *wartet auf Codex* = Form ist bestellt, bis dahin das bisherige Bild · *Einbau offen* = Codex hat geliefert, das Spiel zeichnet noch das alte Bild · *bleibt* = keine Effektform (Abschnitt 9).
+
+## 1. Eigene aktive Fähigkeiten
+| Effekt | Machart | Stelle | Stand |
+|---|---|---|---|
+| Einschläge (Feuerball, Bebenschritt, Seelenernte, Sonnenurteil), Staubkranz | Codex `einschlag`, `staubkranz`; größere Fläche als Gruppe von 3 oder 6 Stücken | `spell_v2 spell_fx_burst` → `technique_fx tech_fx_add` | ok |
+| Einschläge der Zauber ohne eigenen Bogen | seit 06.12. Codex `einschlag` (Stufe 1, oberstes Band) statt des gemalten Bursts; weißes Kreuz per Code | `spell_v2 spell_fx_burst`, `spell_fx_draw` | Kreuz: Einbau offen (`kernblitz`) |
+| Frostnova, Gletscher, Riss des Bebenschritts | Codex `welle_eis`, `welle_erde`, Stücke auf Kreis oder Linie | `tech_crest_ring`, `tech_crest_line` | ok |
+| Frostlanze, Seelen im Flug | Codex `flug` | `tech_flug_draw` | ok |
+| Feuerball im Flug | alt `spr_fg_firebolt` (1:1) + Code (Schweifpunkte, Halo) | `spell_vfx vfx_projectile_draw` | Einbau offen (`flug`); Nutzer: „gut“, Tausch erst mit Vergleichsaufnahme |
+| Kettenblitz, Prisma-Strahlen, Blitze von Totem und Kugelblitz | Code (Zickzacklinie), am Ziel Codex `kette` | `gameplay_polish chain_visual_draw` | Einbau offen (`kette`, `veraestelung`) |
+| Sternenfall | Codex `fall` + Code (Streifen, Sammeln, Fels) | `spell_v2 spell_v2_draw` | geliefert 06.12., Einbau offen (`meteor`) |
+| Gravitationsbrunnen | Code (Rand, Spiralpunkte, Trichter) + alt `spr_v2_fx` als Kern | `spell_vfx vfx_gravity_draw`, `spell_v2 spell_fx_core_draw` | Einbau offen (`wirbel_sog`); Nutzer: „gut“ |
+| Sonnenurteil, Donnersiegel | Codex `lichtsaeule` + Code (Sammeln, Wirbelsäule, Strahlen) | `spell_vfx vfx_pillar_draw`, `vfx_verdict_column` | Bodenmal geliefert 06.12., Einbau offen (`runenmal`); Säule Einbau offen (`strahl`) |
+| Glutfeld, Glutspur | Code | `spell_vfx vfx_ember_field_draw`, `abilities_v3 ab3_trail_draw` | Einbau offen (`bodenmal`, `nachgluehen`, `glutwind`) |
+| Klingenwirbel | Code | `abilities_v3 ab3_whirl_draw` | geliefert 06.12., Einbau offen (`klinge`) |
+| Sturmtotem | Codex-Figur + Code (Licht, Blitze) | `abilities_v3 ab3_totem_draw` | Figur ok; Blitze Einbau offen (`kette`) |
+| Irrlicht-Wächter, Seelen | Code | `spell_vfx vfx_wisp_draw`, `abilities_v3 ab3_draw` | geliefert 06.12., Einbau offen (`seele`) |
+| Wirbelsturm, Feuersturm und Blizzard der Reaktionen | Code (`hzd_tornado`, Trichter aus Bändern) | `abilities_v3 ab3_field_draw`, `reactions rx_fx_draw` | geliefert 06.12., Einbau offen (`wirbel_gross`) |
+| Wahlränge: Sturmzelle, Kugelblitz, Frost- und Lichtboden, Eissäulen | Code | `spell_variants`, `abilities_v3 ab3_field_draw` | Einbau offen (`flaeche`, `kristallsprung`, Bausteine) |
+| Ladungen (Felder der Entladungen) | Code + Reaktionsformen von Codex | `combo_charges combo_field_draw` | Einbau offen (Bausteine) |
+| Alte Flächeneffekte (Heilung, Bosspuls) | Code | `spell_vfx vfx_area_effect_draw` | Einbau offen (`ring_nova`, `druckwelle`) |
+
+## 2. Passive Fähigkeiten und Begleiter
+| Effekt | Machart | Stelle | Stand |
+|---|---|---|---|
+| Splitterschild, Lebensschild, Bollwerk | Codex `aura`, `aura_bruch` (die gezeichnete Hülle ist seit 06.12. entfernt) | `passives_v3 pv3_aura_draw` | ok |
+| Frostaura | Code (Punktring am Rand der Wirkung) | `passives_v3 pv3_draw` | Einbau offen (`aura_koerper`) |
+| Frosthauch, Dornenwall, Kriegeratem, Erneuerung, Überlauf- und Feenschild | Code | `passives_v3 pv3_draw`, `spell_variants` | Einbau offen (`aura_koerper`, `aura_schild`) |
+| Hirschgeist, Lichtfee, Moosgolem, Eisgeist, Begleiter der Entladungen | Codex-Figuren `spr_form_*`; der alte Hirsch und der Golemkörper per Code sind seit 06.12. entfernt, der Uralte Golem hat keinen Faktor 1,5 mehr | `spell_variants pv3_stag_draw`, `abilities_v3 ab3_pv_draw`, `combo_charges` | ok; größere Golemfigur als Wunsch an Codex |
+| Letzter Funke, Erdung, Verzweiflungs-Nova | Codex `ring_nova` (ein Stück) | `abilities_v3`, `reactions rx_fire` | ok |
+
+## 3. Reaktionen
+| Effekt | Machart | Stelle | Stand |
+|---|---|---|---|
+| 15 Reaktionen, Zündung, Nachtrag (168 Sprites `spr_tech_rx_*`) | Codex; große Fläche = eigene größere Zeichnung | `reactions rx_sheet_draw`, `rx_fx_draw` | ok; vier Code-Formen in `rx_fx_draw`: Einbau offen |
+
+## 4. Auto-Hits der Klassen
+| Effekt | Machart | Stelle | Stand |
+|---|---|---|---|
+| 40 Tafeln `spr_fx_atk_*` | Codex, gemalt; seit 06.12. in Zeichengröße gespeichert und 1:1 gezeichnet (die Größe steht im Import, auch die 85 % der Nahtreffer); in der Bodenebene gedreht | `attack_fx attack_fx_draw`, `tests/tools/vfx/import_attack_fx.py` | ok (keine Pixelbögen: die Schärfe zeigt die Aufnahme) |
+| Fehlende Tafeln: Arkanistin Hit 9, Waldläufer Hit 4 und Entladung, Samurai Makellos | Code | `master_combat vfx_auto_hit_draw`, `class_weapons class_effects_draw` | geliefert 06.12., Einbau offen (vier Tafeln ohne Hintergrund, `attacken_2026-12/nachtrag/`) |
+| Bolzen der Arkanistin | seit 06.12. Codex `flug` (Arkan, Stufe 1) | `class_weapons class_shot_draw` | ok |
+| Pfeil des Waldläufers, Pfeilhagel | Code | `class_weapons vfx_arrow_shot`, `vfx_arrow_fall`, `vfx_arrow_hit` | geliefert 06.12., Einbau offen (`pfeil`) |
+| Schlagspur (Sichel) | Code | `master_combat vfx_crescent`, `class_weapons vfx_arc_sweep` | Einbau offen (`schlagbogen`, erster Entwurf) |
+
+## 5. Bosse und Minibosse
+| Effekt | Machart | Stelle | Stand |
+|---|---|---|---|
+| Vorzeichen: Flammen, Glut, Risse, Sog, Lauf, Bahn, Meteorfels | Code | `hazard_looks hz_pre_*` | geliefert 06.12., Einbau offen (`flammenteppich`, `meteor`); die Warnfläche selbst bleibt |
+| Flammenteppich, Feuermeer, Feuersäule, Eruption, Spirale, Hieb | Code | `hazard_looks hz_act_*` | geliefert 06.12., Einbau offen (`flammenteppich`, `feuersaeule`) |
+| Magma, Rissnetz, Eis- und Felsspitzen, Blitzknistern | Code | `hazard_looks`, `hazard_fx hz_crackle` | Einbau offen (`bodenmal`, `kristallsprung`, `veraestelung`) |
+| Dornen | Code | `hazard_looks hz_act_thorns` | geliefert 06.12., Einbau offen (`dornen`) |
+| Dauerflächen ab 0,8 s (außer Blitz) | Codex `flaeche`, bis 8 Stücke in der Fläche | `hazard_looks hz_act_field` | ok |
+| Einschlag, Fall, Staubkranz der Gefahren | Codex; seit 06.12. in Originalgröße, größere Fläche als Gruppe (vorher Faktor 2–3) | `hazard_looks hz_look_activate`, `hz_tech_activate`, `hz_tech_pre` | ok |
+| Novas der Zwillingshexen | seit 06.12. Codex `ring_band` auf dem echten Ring (Doppel-Nova: Feuer links, Eis rechts), Eis-Nova `ring_nova` in Originalgröße | `hazard_looks hz_look_active`, `hz_look_activate` | ok (Regel erfüllt); Aussehen des Bandes an großen Ringen: überarbeiten, [[Bugs & Ideen]] |
+| Feuer-Eis-Ring, Feuerringe, Giftring | Codex `ring_band`, darunter Code (Feuermeer) | `hazard_looks hz_band_ring`, `technique_fx tech_band_ring` | Band ok; Feuermeer geliefert 06.12., Einbau offen (`flammenteppich`) |
+| Sumpfwelle | Codex `front_seite` | `hazard_looks hz_look_active` | ok |
+| Feuerstrahl, Verbindungs- und Kreuzstrahl | Code | `hazard_fx vfx_beam_*` | Einbau offen (`strahl`); Nutzer: „gut“ |
+| Feuertornado (wandernd und auf den Magmafeldern) | Codex `wirbel`, seit 06.12. immer in Originalgröße | `hazard_depth hzd_tornado` | ok; hoher Wirbel geliefert 06.12., Einbau offen (`wirbel_gross`) |
+| Erdwelle, Atemstrom, Ringfluss, Meteorschweif, Bahnwind | Code | `hazard_depth hzd_*` | Einbau offen (`glutwind`, `schweif`; `wirbel_gross` und `meteor` geliefert 06.12.) |
+| Geschosse aller Bosse | Codex `flug`; die Rückfälle (Elementkugel, Void-Kugel, Void-Lanze) sind seit 06.12. entfernt | `boss_combat boss_hazards_draw` | ok; Windgeschoss (Trichter und Spirale per Code): Einbau offen (`wirbel`) |
+| Meteor und Eruption ohne eigenes Bild | Code | `dragon_encounter dragon_fx_sprite` | geliefert 06.12., Einbau offen (`meteor`); Eruption Einbau offen (`einschlag`, `brockenwurf`) |
+| Feuerzunge des Drachen, Sammeln am Maul, Ladung | Code | `dragon_boss`, `dragon_encounter dragon_mouth_gather`, `hazard_fx vfx_charge` | geliefert 06.12., Einbau offen (`flammenteppich`); Sammeln Einbau offen (`beschwoerung`) |
+| Wurfkugel des Waldwächters | Codex `flug` | `hazard_looks` | ok |
+| Blitz des Runenwächters | Code (Linien) | `hazard_looks hz_look_active` | Einbau offen (Himmelsblitz der Reaktionen) |
+| Feuerwand der Arena | Code | `dragon_ultimate dult_arena_draw` | geliefert 06.12., Einbau offen (`flammenteppich`) |
+
+## 6. Gegner im Wald
+| Effekt | Machart | Stelle | Stand |
+|---|---|---|---|
+| Schlag, Pfeil, Beben, Spucke | Codex `spr_fx_en_slash/dart/quake/spit` | `forest_enemies forest_fx_draw` | ok |
+| Blätter der Fee, Irrlicht | Codex `spr_fx_en_leaves/wisp`; seit 06.12. in der Größe des Imports, das Elite-Irrlicht mit eigenem Bild `spr_fx_en_wisp_big` | `forest_enemies forest_enemy_step` | ok |
+| Eliten: Körperaura, Frost, Stampfen | Codex `aura_aufrecht`, `aura_niedrig`, `einschlag` | `survivor_balance`, `hazard_looks hz_tech_activate` | ok |
+
+## 7. Welt
+| Effekt | Machart | Stelle | Stand |
+|---|---|---|---|
+| Flammen, Wasserringe, Nebelbänke im 3D-Level | Codex; Nebelbänke in der Breite gestreckt | `w3_pixfx` | bleibt (Wetter) |
+| Nebelovale im Wald | Code | `world_progression dwp_mist_draw` | Einbau offen (Nebelbänke `w3_nebel`) |
+
+## 8. Alte gemalte Sprites
+| Sprites | Stand |
+|---|---|
+| `spr_class_fx_0..7`, `spr_dragon_fx_0..7`, `spr_bv2_swamp_fx_0..8`, `spr_bv2_twins_fx_0..8`, `spr_bv2_fire_projectile`, `spr_bv2_ice_projectile`, `spr_comp_stag` (37) | entfernt am 06.12. (nie gezeichnet oder nur Rückfall); die Importwerkzeuge erzeugen sie nicht mehr |
+| `spr_v2_fx_0..5` (6) | nur noch Kern des Gravitationsbrunnens; fällt mit dem Einbau von `wirbel_sog` |
+| `spr_fg_firebolt` | Kern des Feuerballs im Flug; fällt mit dem Einbau von `flug` |
+| `spr_fg_icebolt` | Sprite des Objekts der Klassenschüsse, wird nie gezeichnet |
+| Entfernte Funktionen (06.12.) | `bv2_fx`, `vfx_element_orb`, `vfx_element_burst`, `vfx_void_orb`, `vfx_void_bolt`, `vfx_vortex`, `vfx_fire_bolt`, `vfx_fire_cone`, `vfx_cone_strip`, `vfx_arcane_bolt`, `vfx_dust_puff`; `class_fx_sprite` heißt jetzt `class_shot_draw` |
+
+## 9. Keine Effektform (bleibt per Code; OK des Nutzers 06.12.)
+- **Warn- und Trefferflächen:** `geo_fill`, `geo_fill_band`, `telegraph_*`, `hz_look_warning`, `hzd_slam_warning`. Sie sind die Trefferform selbst und müssen exakt bleiben.
+- **Markierungen:** `hostile_bullet_glow/rim`, `miniboss_marker_draw`, `boss_direction_draw`, `dwp_world_hint_draw`, `pickup_hint_draw`, `player_hit_outline_draw`.
+- **Schatten:** `fx_soft_shadow`, `fx_char_shadow`, `master_shadow_draw`, `w3_shadow_*`, `hz_pre_shadow`.
+- **Balken und HUD:** Lebensbalken und Zustände in `enemy_draw`, `player_health_draw`, `boss_hud_draw`, `combo_hud_draw`, `hud_minimap`, `element_hud_draw`, Menüs (ganze Skripte unter `ui_scripts` der Ausnahmeliste).
+- **Licht:** `vfx_glow_line`, `vfx_glow_disc`, `hz_soft_glow`, `hz_glow_radial`, `fx_attacks_draw`, `atmos_*`, Hitzeflimmern.
+- **Wetter und Atmosphäre:** `weather_draw`, `atmos_draw`, `atmos_flora_draw`, Nebelbänke.
+- **Nachbilder der Figur:** `fx_dash_draw`, Nachbild des Geisterschritts (das Sprite der Figur, keine eigene Form).
+- **Teilchen als Punkte von 1 bis 2 Pixeln** (`fx_particles fxp_draw`); größere oder geformte Teilchen kommen als Teilchenbilder von Codex (`teilchen`, bestellt).
+- **Keine Angriffseffekte, später zu Codex:** Elementarwolken, Aufsammelbares (Trank, Bombe, Aufwertungskugeln), Fundorte und Ziele.
+- **Drehung und Spiegelung** eines Bogens (Flugrichtung, Bodenebene, Blickseite) sind kein Maßstab und bleiben.
+
+## Probleme
+- Die Ausnahmeliste zählt je Funktion; eine Funktion mit mehreren Effekten hat einen Status und einen Grund (den des größten Postens). Die Tabellen oben sind genauer.
+- Die Auto-Hit-Tafeln sind gemalt, keine Pixelbögen. In Originalgröße haben sie die Pixelgröße der Figuren, aber weichere Kanten als ein Pixelbogen; ob das reicht, entscheidet der Nutzer an der Aufnahme (sonst Pixelbögen von Codex).
+- Die Leistung vieler Stücke in Originalgröße (Gruppen feindlicher Einschläge, bis 128 Formen gleichzeitig) ist nicht gemessen.
