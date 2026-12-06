@@ -1,7 +1,9 @@
 /// Camera-relative bounded atmosphere, with profiles per existing level. No particle instances.
 function weather_profile(_level) {
-    // Forest values unchanged; generated worlds own their profile in level_definitions().
-    return level_def(_level).weather;
+    // Forest values unchanged; generated worlds own their profile in level_definitions(). The 2D forest (Room1) keeps its
+    // own weather while the forest levels run in 3D (weather_2d).
+    var d=level_def(_level);
+    return (room==Room1 && variable_struct_exists(d,"weather_2d")) ? d.weather_2d : d.weather;
 }
 function weather_init() {
     global.weather={clock:0,index:0,remaining:35,type:"mist",fog:0.04,rain:0,wind:0.12,sun:0.25,

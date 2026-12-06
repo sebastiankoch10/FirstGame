@@ -1,14 +1,18 @@
 /// Data-driven level definitions shared by menu, world generation, spawning, lighting, weather, audio and bosses.
-/// Index order equals global.selected_level. The forest keeps its previous room, values and spawn rules unchanged.
+/// Index order equals global.selected_level. The forest keeps its values and spawn rules unchanged.
 /// The world every campaign level is built from for now (user 30.11.2026: until the levels of the story exist, levels
 /// 2-9 are copies of the forest with their own scaling; later only enemies, bosses and scenery change).
+/// Since 06.12.2026 the forest is a 3D world (w3_key "wald", room RoomWorld3D, kit of Codex). The 2D forest (Room1) stays
+/// until the user has approved the 3D one: global.forest_2d sends a forest level there (level_room); the test suites of
+/// the 2D forest set it, the game does not. weather_2d: the weather of the 2D forest (weather_profile in Room1).
 function level_forest_base() {
     static base=
-        {id:"forest",name:"Verzauberter Wald",room_name:"Room1",preview:"spr_lv_forest_preview",
+        {id:"forest",name:"Verzauberter Wald",room_name:"RoomWorld3D",preview:"spr_lv_forest_preview",
          desc:"Daemmriger Waldruinen-Grund mit Feuerschalen, Moos und alten Mauern. Skelettkrieger, -spaeher und -wachen.",
          tagline:"Ausgewogen",palette:[make_color_rgb(42,70,72),make_color_rgb(110,92,60),make_color_rgb(170,62,48),make_color_rgb(230,160,70)],
-         hp_mult:1,damage_mult:1,music:"mus_fg_level1_main",music_late:"mus_fg_level1_phase25",ambient_loop:"",world:"master",layout:"",
-         weather:{fog:0.045,rain:1,wind:0.45,ambient:make_color_rgb(187,202,219)},ambient_min:[152,165,183],ambient_max:[210,220,235],
+         hp_mult:1,damage_mult:1,music:"mus_fg_level1_main",music_late:"mus_fg_level1_phase25",ambient_loop:"",world:"w3",w3_key:"wald",layout:"",
+         weather:{fog:0,rain:0,wind:.1,ambient:make_color_rgb(178,186,206)},
+         weather_2d:{fog:0.045,rain:1,wind:0.45,ambient:make_color_rgb(187,202,219)},ambient_min:[152,165,183],ambient_max:[210,220,235],
          leaves:[make_color_rgb(188,128,55),make_color_rgb(172,62,48)],boss_weights:{storm_warden:1,twins:1,behemoth:1},boss_order:["behemoth","twins","storm_warden"], // fixed main bosses of minute 10 / 20 / 30 (user decision 28.11., forest only)
          elements:[["fire",45],["lightning",35],["ice",20]], // dominant elements of the particles enemies leave (scripts/elements)
          // Dynamic World Progression (prototype 27.11.): three main bosses, the last one in the temple court.
@@ -43,14 +47,12 @@ function level_definitions() {
             d.index=i;d.act=act;d.stage=stage;d.hp_mult=c[i].hp;d.damage_mult=c[i].dmg;d.xp_mult=c[i].xp;d.elements=c[i].elements;
             d.label="Akt "+string(act)+" - Level "+string(stage);d.world_name=base.name; // world_name: the name of the world alone (level choice)
             if(i>0){d.id="forest_"+string(i+1);d.name=d.label+": "+base.name;d.tagline="Gegner x"+string_format(c[i].hp,0,2)+" Leben, x"+string_format(c[i].dmg,0,2)+" Schaden";}
-            // Act 1 is one way (user 06.12.2026): forest, temple, sunken temple. Levels 2 and 3 are worlds in real 3D (user
-            // 05.12.2026, scripts/world3d): they share the room RoomWorld3D and name their world with w3_key (floor plan data in
+            // Act 1 is one way (user 06.12.2026): forest, temple, sunken temple, all worlds in real 3D (user 05./06.12.2026,
+            // scripts/world3d): they share the room RoomWorld3D and name their world with w3_key (floor plan data in
             // scripts/w3_worlds). The course of the level (scripts/world_progression) runs with the boss place of the floor plan.
-            // The temple has no kit yet: it shows the grey model of its floor plan.
-            if(i==1 || i==2){d.room_name="RoomWorld3D";d.world="w3";d.preview=""; // no picture of its own yet: none instead of the forest
-                d.weather={fog:0,rain:0,wind:.1,ambient:make_color_rgb(178,186,206)};
+            if(i==1 || i==2){d.preview=""; // no picture of its own yet: none instead of the forest
                 if(i==1){d.w3_key="tempel";d.world_name="Tempel";
-                    d.desc="Tempel im Wald (Rohbau, die Grafik folgt): offene Hoefe, dachlose Hallen, im Norden die Halle des Abstiegs. Gegner des Waldes.";}
+                    d.desc="Tempel im Wald: offene Hoefe, Becken, Saeulengaenge, im Norden die Halle des Abstiegs. Gegner des Waldes.";}
                 else{d.w3_key="schrein";d.world_name="Versunkener Tempel";
                     d.desc="Versunkener Tempel: knoecheltiefes Wasser, alte Saeulen und ein trockener Saal in der Mitte. Gegner des Waldes.";}
                 d.name=d.label+": "+d.world_name;}
@@ -84,11 +86,15 @@ function level_def(_index=-1) {
     var defs=level_definitions(),i=_index<0 ? (variable_global_exists("selected_level") ? global.selected_level : 0) : _index;
     return defs[clamp(i,0,array_length(defs)-1)];
 }
-/// Room of a level; a level whose room is missing falls back to the forest instead of a broken state.
+/// Room of a level; a level whose room is missing falls back to the forest instead of a broken state. A forest level
+/// goes to the 2D forest while global.forest_2d is set (test suites of the 2D forest, until it is removed).
 function level_room(_index) {
-    var r=asset_get_index(level_def(_index).room_name);
+    var d=level_def(_index);
+    if(level_forest_2d() && variable_struct_exists(d,"w3_key") && d.w3_key=="wald")return Room1;
+    var r=asset_get_index(d.room_name);
     return room_exists(r) ? r : Room1;
 }
+function level_forest_2d() {return variable_global_exists("forest_2d") && global.forest_2d;}
 /// Enters a level. The 3D levels share one room: from one of them into the next the room starts again.
 function level_enter(_index) {var r=level_room(_index);if(room==r)room_restart();else room_goto(r);}
 /// Shared world rules (shadows, scenery collision, occlusion) apply in every authored world room.

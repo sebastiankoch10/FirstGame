@@ -1,6 +1,7 @@
 /// Scene recorder harness (prefix sc, tag SCENE), driven by tests/tools/record_scene.py.
 /// The recorder prepends the macros SC_SCENE, SC_CLASS, SC_LEVEL_INDEX, SC_SPELL, SC_SPELL_LEVEL, SC_BOSS, SC_MINUTE,
-/// SC_ABILITY (forced boss ability, -1 = rotation), SC_START, SC_FRAMES and SC_EVERY, and replaces delta_time with a fixed 60 Hz step, so every saved frame is one game frame.
+/// SC_ABILITY (forced boss ability, -1 = rotation), SC_FOREST_2D (level 0 in the 2D forest instead of the 3D one), SC_START,
+/// SC_FRAMES and SC_EVERY, and replaces delta_time with a fixed 60 Hz step, so every saved frame is one game frame.
 /// Scenes: walk, combat, spell, boss, horde (and the sheets below). This is a capture tool, not a test: it only reports how many frames it saved.
 
 // Scripted input: global.sc_move is a screen direction in degrees (-1 = stand), global.sc_press one key for one frame.
@@ -34,7 +35,7 @@ function sc_class_index() {return SC_CLASS=="Mage" ? 1 : (SC_CLASS=="Ranger" ? 2
 function sc_menu_tick() {
     if(!variable_global_exists("sc_stage")){global.sc_stage=0;global.sc_frame=0;global.sc_shot=-1;global.sc_move=-1;global.sc_press=-1;global.sc_saved=0;global.sc_dummies=[];}
     if(global.sc_stage!=0)return;
-    global.sc_stage=1;menu_mode="main";
+    global.sc_stage=1;menu_mode="main";global.forest_2d=SC_FOREST_2D; // --forest2d: the 2D forest (Room1) instead of the 3D one
     if(SC_SCENE=="boss"){boss_test_start(SC_BOSS,15,SC_CLASS,1337,SC_ABILITY,false,1,9);return;} // unlock stage 9 fixed: every ability can be filmed at the calibrated minute-15 scaling
     if(SC_SCENE=="techfoe"){boss_test_start(SC_BOSS,SC_MINUTE,SC_CLASS,1337,-1,false,1,9);return;} // K46: the main boss --boss (behemoth, twins) at --minute
     if(SC_SCENE=="dragonsheet" || SC_SCENE=="dragonfilm" || SC_SCENE=="dragonult" || SC_SCENE=="techboss"){boss_test_start("storm_warden",30,SC_CLASS,1337,-1,false,1,9);return;} // the dragon at its own minute (end boss, minute 30)

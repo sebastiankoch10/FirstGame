@@ -4,6 +4,11 @@ updated: 2026-12-06
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-06 · Claude · Wald in 3D im Spiel (Übergabe von Codex, Teil 2)
+- Level 1 (und die Waldlevel 4–9) zeigen den 3D-Wald von Codex: Boden aus fünf Materialien nach zwei Karten, Bach, sperrende Stämme, ausblendende Kronen, Außentor am Bossplatz, Verschlüsse in den Pfaden, Zufallszugang, Fundorte. Der 2D-Wald bleibt bis zur Abnahme (`global.forest_2d`), die älteren Suiten prüfen ihn weiter. Bodenatlas als Raster (höchstens 4096 Texel je Seite).
+- `scripts/level_worlds`, `weather`, `world_progression`, `world3d`, `w3_worlds` (erzeugt), `shaders/sh_w3_world`, `datafiles/world3d/wald/` (neu), `tempel/` (Atlas), `FirstGame.yyp`, `tests/tools/world3d/build_kit.py`, `write_world_data.py`, `record_scene.py`, `qa.py`, Harnesses (`world`, `scene`, `boss_v2`, `feature`, `ui_shot`, `visual`, `native_mc`, `quick_start`).
+- Stufe 3 PASS (`regression` 627, `feature` 1171 im zweiten Lauf: im ersten Build-Zeitüberschreitung bzw. Abbruch ohne Fehler; `boss` 235, `level` 46, `visual` 30, `world` 190). Aufnahmen Wald und Tempel PASS. Gestreckte Ränder der Waldböden warten auf Codex ([[Bugs & Ideen]]).
+
 ### 2026-12-06 · Codex · Waldmusik in E-Moll
 - „Mondpilzpfad“ und „Das Tor im Nebel“ als Ogg-Schleifen, Renderquelle und Instrumentenliste unter `Audio/`. Gesampelte Harfe, Klarinette, Flöte und Celli; das zweite Stück führt ab Minute 25 dasselbe Motiv weiter.
 - Audioformat, Pegel, Schleifen und 2,5-s-Überblendung PASS. Einbau und Hörabnahme NOT RUN. [[Audio]], [[Fähigkeiten, VFX & Audio]] 5 und [[DECISIONS]] aktualisiert.

@@ -1,6 +1,7 @@
 /// Native checks of the forest world progression (scripts/world_progression): open phase, start of the transition,
 /// closing forest with every way of moving (forward, back, zigzag, standing still), the mist outside the valley, way into the
-/// temple court, start of the final boss, end of the level, reproducibility and bounded cost.
+/// temple court, start of the final boss, end of the level, reproducibility and bounded cost. These cases play the 2D
+/// forest (global.forest_2d) until it is removed; "forest", "temple" and "shrine" play the three 3D levels.
 /// Injected only into the isolated copy built by tests/tools/run_native_harness.py world (prefix wp, tag WORLD).
 /// The closing runs in fast motion in most cases (global.dwp_time_scale); the mist ticks and the player's speed stay real.
 
@@ -36,13 +37,14 @@ function wp_check(_ok,_msg) {
 function wp_init() {
     if(variable_global_exists("wp_ready"))return;
     global.wp_ready=true;global.wp_checks=0;global.wp_failed=false;global.wp_failures=[];global.wp_metrics={};
-    global.wp_names=["open","forward","back","zigzag","still","seed","load","crowd","run","temple","shrine","shrineway"];global.wp_case=0;global.wp_stage=0;global.wp_frame=0;
+    global.wp_names=["open","forward","back","zigzag","still","seed","load","crowd","run","forest","temple","shrine","shrineway"];global.wp_case=0;global.wp_stage=0;global.wp_frame=0;
     global.wp_move=-1;global.wp_done=false;global.wp_court=[];
 }
 function wp_menu_tick() {
     wp_init();
     if(global.wp_done){show_debug_message("WORLD_RESULT "+json_stringify({passed:!global.wp_failed,checks:global.wp_checks,failures:global.wp_failures,metrics:global.wp_metrics}));game_end();return;}
     if(global.wp_stage!=0)return;
+    global.forest_2d=global.wp_names[global.wp_case]!="forest"; // the 2D forest (Room1) for its own cases until it is removed; "forest": level 1 in 3D
     if(global.wp_names[global.wp_case]=="run") { // test mode "Run ab Minute X": a normal forest run that starts at minute 24
         var started=run_test_start({level:0,run_minute:24,class_name:"Sword",seed:1337,build:1,run_talents:0,run_gear:0});
         wp_check(started,"the run from minute 24 starts");global.wp_stage=1;global.wp_frame=0;return;
@@ -297,6 +299,61 @@ function wp_controller_tick() {
                 }
             }
             if(f>2400){wp_check(false,"forward case timed out in phase "+s.phase);wp_next_case();}
+        } break;
+        case "forest": {
+            // Level 1 in 3D (user 06.12.2026, roadmap K48): the forest of Codex on its floor plan, one ground of five
+            // materials laid by its maps, the shallow water of the brook, crowns that fade around the hero, trunks that
+            // block, the outer gate of the temple north of the clearing. From minute 25 one way into the clearing stays
+            // open, drawn from the seed of the run; the others close out of view with the thickets of the kit.
+            if(f==4) {
+                var L=w3_level(),K=global.w3.kit;
+                wp_check(room==RoomWorld3D && w3_on() && L.key=="wald" && level_def().world_name=="Verzauberter Wald","level 1 is the forest, a 3D world in the room of the 3D levels ("+L.key+")");
+                var okk=is_struct(K) && K.n>800 && is_struct(K.ground) && K.ground.layers==4 && global.w3.ground_vb!=-1 && array_length(K.gates)==5;
+                wp_check(okk,"the kit of Codex stands at its places on one ground of five materials, with its five closures ("+(is_struct(K) ? string(K.n) : "no kit")+")");
+                var trunks=0,loose=0,fades=0,fade_hide=0;
+                if(is_struct(K))for(var q=0;q<K.n;q++){if(string_pos("_stamm",K.names[K.pp[q]])>0){trunks++;if(!w3_blocked(K.px[q],K.py[q],0))loose++;}if(K.pf[q]&2){fades++;if(K.pf[q]&1)fade_hide++;}}
+                wp_check(trunks>100 && loose==0,"every trunk blocks feet ("+string(trunks)+" trunks, "+string(loose)+" free)");
+                wp_check(fades>=130 && fade_hide==0 && global.w3.fade[3]>0,"the crowns fade around the hero and never hide a figure ("+string(fades)+")");
+                var fr=L.front,gi=is_struct(K) ? K.idx[$ "tor_aussen"] : undefined,gate_ok=false;
+                if(!is_undefined(gi))for(var q=0;q<K.n;q++)if(K.pp[q]==gi && K.px[q]>fr[0] && K.px[q]<fr[2] && K.py[q]>fr[1]-1 && K.py[q]<fr[3]+1)gate_ok=true;
+                wp_check(gate_ok && w3_blocked((fr[0]+fr[2])*.5,(fr[1]+fr[3])*.5,0),"the outer gate of the temple stands closed north of the clearing and blocks");
+                var wet=-1;if(is_struct(K) && K.wgrid!=-1)for(var i=0;i<K.wcols*K.wrows && wet<0;i++)if(buffer_peek(K.wgrid,i,buffer_u8)>0 && w3_water_round(((i mod K.wcols)+.5)*K.wcell,((i div K.wcols)+.5)*K.wcell,51))wet=i;
+                wp_check(global.w3.water>0 && wet>=0 && !w3_water_at(L.start[0],L.start[1]),"shallow water lies only in the brook of the water map; the start is dry");
+                wp_check(array_length(global.w3.lights)>=20 && array_length(global.w3.pix.flames)>=15,"the lights of the kit shine, flames burn in its bowls and lanterns ("+string(array_length(global.w3.lights))+", "+string(array_length(global.w3.pix.flames))+")");
+                wp_check(point_distance(pl.x,pl.y,L.start[0],L.start[1])<60 && !w3_blocked(pl.x,pl.y,20),"the hero starts at the start of the floor plan, on free ground ("+string(round(pl.x))+","+string(round(pl.y))+")");
+                wp_check(dwp_level_enabled() && s.built && s.fixed && s.phase=="open" && array_length(s.gates)==5 && s.gate_open<0,"the clearing before the gate is the boss place with five ways in, none chosen before minute 25");
+                var open_ok=true;for(var i=0;i<array_length(s.gates);i++)if(w3_blocked(s.gates[i].x,s.gates[i].y,10) || w3_blocked(s.gates[i].ox,s.gates[i].oy,20))open_ok=false;
+                wp_check(open_ok && array_length(global.w3.gates_shut)==0,"every way in and the ground in front of it is free");
+            }
+            if(f==5){for(var i=0;i<BOSS_SLOT_FINAL-1;i++)global.boss_spawned[i]=true;global.dwp_seed_override=wp_w3_seed(0);global.dwp_time_scale=1;dwp_debug_skip("transition");global.wp_begin_frame=f;global.wp_fo={stage:0,t:f,vis:0,shut:[false,false,false,false,false]};} // the way in from the west
+            if(f>5 && variable_global_exists("wp_fo")) {
+                var w=global.wp_fo;
+                if(w.stage<1)for(var i=0;i<array_length(s.gates);i++){if(s.gates[i].shut && !w.shut[i] && dwp_gate_visible(i))w.vis++;w.shut[i]=s.gates[i].shut;} // no way closes in view
+                if(f==20) {
+                    var o=s.gate_open,K=global.w3.kit,cl=0;
+                    wp_check(s.phase=="closing" && o>=0 && s.gates[o].side==0,"at minute 25 the mist starts and the seed of the run opens the way in from the west ("+string(o)+")");
+                    wp_check(o>=0 && string_pos(dwp_gate_name(o),s.msg)>0 && string_pos("pfad",s.msg)>0,"the message names the path of this run ("+s.msg+")");
+                    for(var j=0;j<array_length(K.gates);j++){var c=K.gates[j];if(!array_contains(global.w3.gates_shut,c[0]))continue;for(var q=0;q<K.n;q++)if(K.pp[q]==c[1] && point_distance(K.px[q],K.py[q],c[2],c[3])<1){cl++;break;}}
+                    var sealed=true;for(var i=0;i<array_length(s.gates);i++)if(i!=o && s.gates[i].shut && !w3_blocked(s.gates[i].x,s.gates[i].y,0))sealed=false;
+                    wp_check(sealed && cl==array_length(global.w3.gates_shut) && cl>=2,"each closed way in holds the thicket Codex placed for it and blocks feet ("+string(cl)+")");
+                    var rt=dwp_route(pl.x,pl.y);
+                    wp_check(!w3_blocked(rt.x,rt.y,20) && rt.len/(3*60)<DWP_CLOSE_SECONDS*.6,"the hint leads to the open way in; the walk fits into the closing time ("+string(round(rt.len))+" px)");
+                }
+                if(f>20 && w.stage==0)global.wp_move=wp_go_gate();
+                if(w.stage==0 && s.phase=="arena") {
+                    wp_check(pl.hp>=pl.max_hp-.01,"the hero walks through the forest and the open way into the clearing unhurt (frame "+string(f)+")");
+                    wp_check(w.vis==0,"no way in closed while it was in view");
+                    w.stage=1;w.t=f;global.wp_move=-1;
+                }
+                if(w.stage==1 && f==w.t+30) {
+                    var mg=world_map_goal();
+                    wp_check(dwp_complete_title()=="WALD BEZWUNGEN" && is_struct(mg) && mg.label=="Lichtung am Tempeltor","end screen and map name the forest and its clearing");
+                    global.wp_metrics.forest={arrive:w.t,gate:s.gate_open,sidesteps:variable_global_exists("wp_walk") ? global.wp_walk.sidesteps : 0};
+                    with(ObjectBossMonster)instance_destroy();
+                    wp_next_case();
+                }
+            }
+            if(f>3000){wp_check(false,"forest case timed out in phase "+s.phase);wp_next_case();}
         } break;
         case "temple": {
             // Level 2 (user 06.12.2026): the temple, a 3D world with the kit of Codex: one ground of four materials laid by

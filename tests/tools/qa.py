@@ -59,13 +59,13 @@ SUITES = {
                  covers='Warnflaechen-Geometrie, Bossmuster, Ausweich-Orakel, Kiting, Aufholattacken'),
     'level': dict(cmd=['tests/tools/run_level_smoke.py'], report='tests/reports/level-smoke-result.json',
                   inputs=['tests/tools/run_level_smoke.py', 'tests/level_harness.gml'], minutes=6, dir='level-smoke',
-                  covers='Level Wald: Menue->Welt->Gegner->Bosse->Neustart'),
+                  covers='Level Wald (3D): Menue->Welt->Gegner->Bosse->Neustart'),
     'visual': dict(cmd=['tests/tools/run_native_harness.py', 'visual'], report='tests/reports/visual-harness-result.json',
                    inputs=['tests/tools/run_native_harness.py', 'tests/visual_harness.gml'], minutes=4, dir='visual',
                    covers='Spielerfiguren: alle Zustaende in acht Richtungen, Standhoehe im Spiel, Aufnahmen aller Klassen'),
     'world': dict(cmd=['tests/tools/run_native_harness.py', 'world'], report='tests/reports/world-harness-result.json',
                   inputs=['tests/tools/run_native_harness.py', 'tests/world_harness.gml'], minutes=5, dir='world',
-                  covers='Weltverlauf: Wald (offene Phase, schliessender Wald, Nebel, Tempelhof, Endboss, Level-Ende) und die 3D-Level: Tempel (Bausatz, Becken, Verschluesse, Zufallszugang, Wechsel ins naechste Level) und Versunkener Tempel (Nebel, Zufallszugang, Saal, Miniboss, Endboss, Level-Ende)'),
+                  covers='Weltverlauf: 2D-Wald (offene Phase, schliessender Wald, Nebel, Tempelhof, Endboss, Level-Ende) und die 3D-Level: Wald (Bausatz, sperrende Staemme, Aussentor, Pfade, Level-Ende), Tempel (Bausatz, Becken, Verschluesse, Zufallszugang, Wechsel ins naechste Level) und Versunkener Tempel (Nebel, Zufallszugang, Saal, Miniboss, Endboss, Level-Ende)'),
 }
 MAINTAINED = ['regression', 'feature', 'boss', 'level', 'visual', 'world']  # 'classes' deleted 05.12.2026 (legacy mode out)
 # Fast static documentation/hygiene checks (seconds, no build, never cached): vault links, frontmatter, registry,

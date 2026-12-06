@@ -29,6 +29,7 @@ function vh_menu_tick() {
         game_end(); return;
     }
     if (global.vh_stage != 0) return;
+    global.forest_2d = true; // the 2D forest (Room1): this suite checks it until it is removed (level_room, 06.12.2026)
     menu_mode = "main"; menu_activate(0); menu_activate(global.vh_class);
     global.vh_stage = 1; global.vh_frame = 0; menu_activate(0);
 }

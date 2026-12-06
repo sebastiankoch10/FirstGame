@@ -55,20 +55,24 @@ function dwp_state() {if(!variable_global_exists("dwp") || !is_struct(global.dwp
 /// the floor plan stands from the start, dwp_prepare_fixed; nothing is built, no thicket grows, the mist alone closes
 /// the level, and from minute 25 only one gate of the boss place stays open, a different one from run to run).
 function dwp_room() {return room==Room1 || w3_on();}
-/// Words of the course per level: the forest closes toward its temple, the mist of the 3D levels drives into the boss
-/// place (temple: the hall of the descent; sunken temple: the dry hall). The words of the 3D levels end where the gate
-/// of this run is named (begin, closed; dwp_gate_name).
+/// Words of the course per level: the 2D forest closes toward its temple, the mist of the 3D levels drives into the boss
+/// place (forest: the clearing before the outer gate of the temple; temple: the hall of the descent; sunken temple: the
+/// dry hall). The words of the 3D levels end where the way in of this run is named (begin, closed; dwp_gate_name, whose
+/// last word is gate: a gate in the temples, a path in the forest).
 function dwp_text(_key) {
     static forest={begin:"Der Wald schliesst sich! Lauf zum Tempel.",mist:"Im Nebel! Zurueck auf den Weg zum Tempel.",closing:"Der Wald schliesst sich in ",goal:"zum Tempel",
         closed:"Der Wald ist verschlossen  -  in den Tempel",wake:"Der Tempel erwacht in ",stir:"Etwas regt sich im Tempelhof ...",guard:"Ein Waechter stellt sich dir in den Weg.",
-        seal:"Das Siegel bricht ...",boss:"Der Waechter des Tempels erwacht.",done:"Der Wald ist bezwungen.",title:"WALD BEZWUNGEN",place:"Tempelhof"};
+        seal:"Das Siegel bricht ...",boss:"Der Waechter des Tempels erwacht.",done:"Der Wald ist bezwungen.",title:"WALD BEZWUNGEN",place:"Tempelhof",gate:"tor"};
     static shrine={begin:"Nebel zieht ueber das Wasser! In den Saal durch das ",mist:"Im Nebel! Zurueck auf den Weg in den Saal.",closing:"Der Nebel schliesst den Tempel in ",goal:"in den Saal",
         closed:"Der Tempel liegt im Nebel",wake:"Der Saal erwacht in ",stir:"Etwas regt sich im Saal ...",guard:"Ein Waechter stellt sich dir in den Weg.",
-        seal:"Der Saal bebt ...",boss:"Der Waechter des versunkenen Tempels erwacht.",done:"Der versunkene Tempel ist bezwungen.",title:"VERSUNKENER TEMPEL BEZWUNGEN",place:"Saal"};
+        seal:"Der Saal bebt ...",boss:"Der Waechter des versunkenen Tempels erwacht.",done:"Der versunkene Tempel ist bezwungen.",title:"VERSUNKENER TEMPEL BEZWUNGEN",place:"Saal",gate:"tor"};
     static temple={begin:"Nebel zieht durch die Hoefe! Zur Halle des Abstiegs durch das ",mist:"Im Nebel! Zurueck auf den Weg zur Halle.",closing:"Der Nebel schliesst den Tempel in ",goal:"zur Halle",
         closed:"Der Tempel liegt im Nebel",wake:"Die Halle erwacht in ",stir:"Etwas regt sich in der Halle ...",guard:"Ein Waechter stellt sich dir in den Weg.",
-        seal:"Die Halle bebt ...",boss:"Der Waechter des Abstiegs erwacht.",done:"Der Tempel ist bezwungen.",title:"TEMPEL BEZWUNGEN",place:"Halle des Abstiegs"};
-    var t=w3_on() ? (w3_level().key=="tempel" ? temple : shrine) : forest;
+        seal:"Die Halle bebt ...",boss:"Der Waechter des Abstiegs erwacht.",done:"Der Tempel ist bezwungen.",title:"TEMPEL BEZWUNGEN",place:"Halle des Abstiegs",gate:"tor"};
+    static wald={begin:"Nebel zieht durch den Wald! Zur Lichtung am Tempeltor ueber den ",mist:"Im Nebel! Zurueck auf den Weg zur Lichtung.",closing:"Der Nebel schliesst den Wald in ",goal:"zur Lichtung",
+        closed:"Der Wald liegt im Nebel",wake:"Die Lichtung erwacht in ",stir:"Etwas regt sich auf der Lichtung ...",guard:"Ein Waechter stellt sich dir in den Weg.",
+        seal:"Das Tempeltor bebt ...",boss:"Der Waechter des Tempeltors erwacht.",done:"Der Wald ist bezwungen.",title:"WALD BEZWUNGEN",place:"Lichtung am Tempeltor",gate:"pfad"};
+    var key=w3_on() ? w3_level().key : "",t=key=="tempel" ? temple : (key=="wald" ? wald : (key=="" ? forest : shrine));
     return t[$ _key];
 }
 /// The forest of a normal run and the free test scene use the progression; isolated boss fights, reviews and test
@@ -269,7 +273,7 @@ function dwp_gate_name(_q) {
     var s=global.dwp,g=s.gates[_q],twin=false,word=names[g.side];
     for(var i=0;i<array_length(s.gates);i++)if(i!=_q && s.gates[i].side==g.side)twin=true;
     if(twin)word=g.side>=2 ? word+(g.x<s.cx ? "west" : "ost") : (g.y<s.cy ? "Nord" : "Sued")+string_lower(word);
-    return word+"tor";
+    return word+dwp_text("gate");
 }
 /// A gate counts as visible while its opening, with what closes it (up to 2.5 m tall), touches the view.
 function dwp_gate_visible(_q) {

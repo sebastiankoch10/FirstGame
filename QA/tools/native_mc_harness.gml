@@ -17,6 +17,7 @@ function qa_menu_tick() {
     // clocks). Keep the native room at60Hz; accelerate only by batching ticks.
     game_set_speed(60,gamespeed_fps);
     if(global.qa_mode!="fixture")draw_enable_drawevent(false);
+    global.forest_2d=true; // the simulations play the 2D forest (Room1) until it is removed (level_room, 06.12.2026)
     menu_mode="main";menu_activate(0);menu_activate(0);menu_activate(0);
 }
 function qa_key(_key) {

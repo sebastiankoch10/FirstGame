@@ -1,5 +1,6 @@
 function agent_test_step(_frame) {
     if (_frame == 2) {
+        global.forest_2d = true; // the 2D forest (Room1): this suite checks it until it is removed (level_room, 06.12.2026)
         test_check(room == RoomMenu, "startup room is RoomMenu");
         test_check(instance_exists(ObjectMainMenu), "main menu instance is active");
         test_shot("main-menu");

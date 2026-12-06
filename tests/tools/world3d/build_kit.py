@@ -29,8 +29,9 @@ the floor plan (write_world_data.py). kit.json:
   flames  flat, 4 numbers per flame point: kind (0 bowl, 1 candle, 2 lantern), x, y, height
   stone   texture of the built base (floor under the slabs, base of the hall); '' without one
   net     the pictures of the net of light under the water, a loop; empty without water
-  ground  the floor of a world without slabs: atlas of its materials (base first), map of their cover (red, green, blue:
-          layers 1-3; alpha: 1 - layer 4), size of a tile and of its gutter in texels, metres a tile repeats over
+  ground  the floor of a world without slabs: atlas of its materials (base first, in a grid of `cols` columns), map of
+          their cover (red, green, blue: layers 1-3; alpha: 1 - layer 4), size of a tile and of its gutter in texels,
+          units a tile repeats over
   water   the shallow water of a world with a water map: mask (texture over the level), grid (water_grid.bin)
   deep    water below the floor (the stair of the descent): [x0, y0, x1, y1, depth of the surface]
   holes   openings in the ground: [[x0, y0, x1, y1]]
@@ -76,9 +77,6 @@ KITS = {
                           'layers': [('bodenkarte.png', 'R', 'materialien/hallenfliesen/hallenfliesen_farbe.png'),
                                      ('bodenkarte.png', 'G', 'materialien/nassstein/nassstein_farbe.png'),
                                      ('bodenkarte.png', 'B', '../level1/materialien/waldboden_erde/waldboden_erde_farbe.png')]}},
-}
-# worlds whose kit is prepared but not in the game yet (roadmap K48): --dry reads them like KITS
-PENDING = {
     'wald': {'net': '../level2/materialien/kaustik/kaustik_*.png',
              'sites': {'ruine': 'fundort_ruine', 'altar': 'fundort_altar', 'quelle': 'fundort_quelle', 'schrein': 'fundort_schrein', 'lager': 'fundort_lager'},
              'ground': {'base': 'materialien/waldboden_erde/waldboden_erde_farbe.png',
@@ -87,6 +85,8 @@ PENDING = {
                                    ('bodenkarte.png', 'B', 'materialien/weg_platten/weg_platten_farbe.png'),
                                    ('bodenkarte_2.png', 'R', 'materialien/bosslichtung_boden/bosslichtung_boden_farbe.png')]}},
 }
+# worlds whose kit is prepared but not in the game yet: --dry reads them like KITS (none since the forest joined, 06.12.)
+PENDING: dict[str, dict] = {}
 M, MID, SIZE = 48.0, 2048.0, 4096
 WING_OPEN = 95.0
 OCCLUDER = ('struktur', 'tor', 'torfluegel', 'anbau', 'occluder', 'stamm', 'beweglich', 'insel')   # roles that can hide a figure (insel: statues, pillars, bowls)
@@ -94,7 +94,7 @@ FADE = ('krone', 'ueberhang')   # roles that fade around the hero instead (crown
 FLAME = {'licht_feuer': 0, 'licht_kerze': 1, 'licht_laterne': 2}
 LIGHT = {'licht_feuer': 0, 'licht_kerze': 1, 'licht_laterne': 2, 'licht_koralle': 3, 'licht_bluete': 4, 'licht_pflanze': 5}
 SITE_KIND = {'ruine': 'ruin', 'altar': 'altar', 'quelle': 'spring', 'schrein': 'shrine', 'lager': 'camp'}
-GROUND_TILE_M, GUTTER, WATER_CELL = 8.0, 4, 16
+GROUND_TILE_M, GUTTER, WATER_CELL, ATLAS_MAX = 8.0, 4, 16, 4096
 ISLAND_H, ISLAND_CELL, ISLAND_FREE, ISLAND_R = .45 * 48, 12.0, 52.0, 30.0   # taller blocks; grid; free middle; largest circle   # a ground material (1024 texels) repeats every 8 m (128 texels a metre)
 # what the builder knows of a delivery (--dry lists everything else): roles of the placed pieces, keys of an instance
 # and of the plan. The other plan keys repeat the floor plan and are not read here.
@@ -185,14 +185,23 @@ def has_alpha(path: Path) -> bool:
 
 def ground_files(base: Path, cfg: dict) -> tuple[dict[str, bytes], dict]:
     """Atlas of the ground materials (base first, each tile with a gutter of its own wrapped texels, so the game can
-    repeat a tile inside the atlas without seams) and the map of their cover over the level."""
+    repeat a tile inside the atlas without seams) and the map of their cover over the level. The tiles lie in a grid of
+    `cols` columns, row by row, so that no side of the atlas passes ATLAS_MAX, a texture size every GPU takes (a
+    column of five tiles was 5160 texels high, 06.12.2026)."""
     import numpy as np
     from PIL import Image
     mats = [cfg['base']] + [layer[2] for layer in cfg['layers']]
     tiles = [np.asarray(Image.open((base / m).resolve()).convert('RGB')) for m in mats]
     size = tiles[0].shape[0]
     assert all(t.shape[:2] == (size, size) for t in tiles), 'ground materials of different size'
-    atlas = np.concatenate([np.pad(t, ((GUTTER, GUTTER), (GUTTER, GUTTER), (0, 0)), mode='wrap') for t in tiles], axis=0)
+    cell = size + 2 * GUTTER
+    cols = math.ceil(math.sqrt(len(tiles)))
+    rows = math.ceil(len(tiles) / cols)
+    assert cols * cell <= ATLAS_MAX and rows * cell <= ATLAS_MAX, 'ground atlas larger than ATLAS_MAX'
+    atlas = np.zeros((rows * cell, cols * cell, 3), np.uint8)
+    for i, t in enumerate(tiles):
+        r, c = divmod(i, cols)
+        atlas[r * cell:(r + 1) * cell, c * cell:(c + 1) * cell] = np.pad(t, ((GUTTER, GUTTER), (GUTTER, GUTTER), (0, 0)), mode='wrap')
     maps: dict[str, object] = {}
     chans = []
     for name, ch, _ in cfg['layers']:
@@ -208,7 +217,7 @@ def ground_files(base: Path, cfg: dict) -> tuple[dict[str, bytes], dict]:
     gmap = np.dstack(chans[:3] + [alpha]).astype(np.uint8)
     files = {'tex_ground_atlas.png': png_bytes(Image.fromarray(atlas)), 'tex_ground_map.png': png_bytes(Image.fromarray(gmap, 'RGBA'))}
     info = {'atlas': 'tex_ground_atlas.png', 'map': 'tex_ground_map.png', 'layers': len(cfg['layers']), 'size': size, 'gutter': GUTTER,
-            'tile': round(GROUND_TILE_M * M, 2), 'w': atlas.shape[1], 'h': atlas.shape[0]}
+            'tile': round(GROUND_TILE_M * M, 2), 'w': atlas.shape[1], 'h': atlas.shape[0], 'cols': cols}
     return files, info
 
 

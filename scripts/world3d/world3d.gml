@@ -310,7 +310,9 @@ function w3_kit_load(_fmt,_white) {
         if(at!=-1 && mp!=-1) {
             var uv=sprite_get_uvs(out.spr[$ g.atlas],0),ur=uv[2]-uv[0],vr=uv[3]-uv[1];
             var mv=sprite_get_uvs(out.spr[$ g.map],0);
+            var gc=variable_struct_exists(g,"cols") ? g.cols : 1; // tiles in a grid of gc columns (build_kit.py)
             out.ground={atlas:at,map:mp,layers:g.layers,tile:g.tile,a0:uv[0]+g.gutter/g.w*ur,au:g.size/g.w*ur,a1:uv[1]+g.gutter/g.h*vr,av:g.size/g.h*vr,step:(g.size+2*g.gutter)/g.h*vr,
+                ustep:(g.size+2*g.gutter)/g.w*ur,cols:gc,
                 muv:[mv[0],mv[1],(mv[2]-mv[0])/room_width,(mv[3]-mv[1])/room_height]};
         }
     }
@@ -433,7 +435,7 @@ function w3_world_submit(_lit) {
     if(W.ground_vb!=-1) { // the ground: base material, then each layer over it by the map (the map lies in the glow stage)
         var G=K.ground;
         var mu=G.muv;shader_set_uniform_f(u.mode,1,0,1/G.tile,0);shader_set_uniform_f(u.gmap,mu[0],mu[1],mu[2],mu[3]);
-        shader_set_uniform_f(u.gatlas,G.a0,G.au,G.a1,G.av);shader_set_uniform_f(u.gatlas2,G.step,G.layers);
+        shader_set_uniform_f(u.gatlas,G.a0,G.au,G.a1,G.av);shader_set_uniform_f(u.gatlas2,G.step,G.layers,G.ustep,G.cols);
         texture_set_stage(u.glow,G.map);gpu_set_tex_repeat_ext(u.glow,false);
         vertex_submit(W.ground_vb,pr_trianglelist,G.atlas);
         shader_set_uniform_f(u.mode,0,0,0,0);texture_set_stage(u.glow,W.white);gpu_set_tex_repeat_ext(u.glow,true);

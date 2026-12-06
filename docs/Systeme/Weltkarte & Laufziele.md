@@ -33,4 +33,4 @@ Fundorte je Run (Truhen, Ruinen, Elitewächter), Nebel der Karte, optionale Ziel
 ## Bekannte Probleme
 - Alle Zahlen sind Platzhalter (29.11.). Die Ruinen sind Platzhalter aus vorhandenen Waldteilen (Nutzer 29.11.: Grafik nur als Prototyp, die endgültige entsteht mit Codex); Truhen nutzen die vorhandene Truhe, Wächter normale Elitegegner.
 - Fundorte und Ziele laufen nicht in Testkopien; die Suiten `feature` und `world` (Fall `shrine`) schalten sie für ihre Prüfungen gezielt ein.
-- 3D-Level: Die Orte sind Platzhalter aus Bausatzteilen (im Tempel ohne Bausatz unsichtbar), die Karte ein Grundriss in Flächenfarben. Fundorte, Ziele und Karte gelten in den Räumen eines Laufs (`level_actor_room`).
+- 3D-Level (seit 06.12. auch der Wald): Die Orte sind die Fundort-Entwürfe von Codex aus dem Bausatz der Welt ([[Welt 3D]]), die Karte ein Grundriss in Flächenfarben. Fundorte, Ziele und Karte gelten in den Räumen eines Laufs (`level_actor_room`).

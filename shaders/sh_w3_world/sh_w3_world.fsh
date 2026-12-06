@@ -44,13 +44,14 @@ uniform vec4 u_zone;      // mist of the closing level: centre x, y, radius of t
 uniform vec3 u_zone_col;
 uniform vec4 u_mode;      // 1: ground; 1: cut out by alpha; 1 / size of a ground tile in units; unused
 uniform vec4 u_gatlas;    // ground atlas: left u, width of a tile, top v of the first tile, height of a tile
-uniform vec2 u_gatlas2;   // v from one tile of the atlas to the next, number of layers over the base (0..4)
+uniform vec4 u_gatlas2;   // v from one row of tiles to the next, number of layers over the base (0..4), u from one column to the next, columns
 uniform vec4 u_gmap;      // map of the ground cover on the room: left u, top v, u and v per unit
 uniform vec4 u_fade;      // hero in clip space x, y; radius of the clear spot in half heights; strength (0: none)
 uniform vec2 u_screen;    // size of the picture in pixels (aspect of the clear spot)
 
 vec3 ground_tex(float i, vec2 t) {
-    return texture2D(gm_BaseTexture, vec2(u_gatlas.x + t.x * u_gatlas.y, u_gatlas.z + i * u_gatlas2.x + t.y * u_gatlas.w)).rgb;
+    float row = floor((i + 0.5) / u_gatlas2.w), col = i - row * u_gatlas2.w; // +0.5: exact on every GPU
+    return texture2D(gm_BaseTexture, vec2(u_gatlas.x + col * u_gatlas2.z + t.x * u_gatlas.y, u_gatlas.z + row * u_gatlas2.x + t.y * u_gatlas.w)).rgb;
 }
 float bayer2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
 float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
