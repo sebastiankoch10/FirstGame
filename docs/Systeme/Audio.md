@@ -1,6 +1,6 @@
 ---
 tags: [system, audio]
-updated: 2026-12-02
+updated: 2026-12-06
 ---
 # Audio
 
@@ -16,6 +16,7 @@ Musik (ein Thema mit Variante, seit 29.11.) und Soundeffekte mit zentralem Mixer
 
 - **Musik (seit 29.11., Prototypen von Codex):** `mus_fg_level1_main` (Hauptthema, Schleife 177 s) und `mus_fg_level1_phase25` (Variante, 87 s) als Ogg sind die einzige Musik; `mus_fg_menu`, `mus_fg_level` und `mus_fg_boss` sind entfernt (Nutzerentscheidung). `fg_music_set` spielt das Hauptthema im Titel und im Level und wechselt im Bosskampf nicht mehr; derselbe Titel läuft über den Wechsel Titel → Run ohne Neustart weiter. `level_music_asset` (`scripts/level_worlds`) wählt die Variante, sobald der Wald sich schließt (Minute 25), mit 2,5 s Überblendung (`fade_time`).
   - Bau: `python Audio/Sources/build_level1_music.py [--check]` aus `FirstGame_ArtPack/audio/level1_music_concept_2026-11/renders/GameMaker_Import_Review/`: Kreuzblende von 3 s zwischen Ende und Anfang für die Schleife, Pegel wie die übrige Musik, Ogg über das ffmpeg der GameMaker-Runtime.
+  - **Ersatzlieferung vom 06.12. bereit zum Einbau:** `Audio/Music/wald_2026-12/` enthält „Mondpilzpfad“ und „Das Tor im Nebel“ jeweils als Ogg-Schleife für dieselben Ressourcennamen. Reproduzierbar mit `Audio/Sources/compose_wald_music.py` und `wald_samples.json`. Klingende Prüfung im Spiel steht aus.
 
 
 ## Klänge vom 01.12.2026

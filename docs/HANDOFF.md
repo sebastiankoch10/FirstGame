@@ -5,7 +5,7 @@ agent: Codex
 ---
 # Übergabe
 
-**Zuletzt dran: Codex, 06.12.2026** · Samurai-Schritt B nach Wahl C und beide vollständigen Wächter geliefert. Zuvor hat Claude den Tempel (Level 2) mit Bausatz und Ausgestaltung eingebaut. Wald in 3D und die Spieltest-Wünsche stehen im laufenden Einbauplan.
+**Zuletzt dran: Codex, 06.12.2026** · Die neue Waldmusik besteht aus „Mondpilzpfad“ und „Das Tor im Nebel“, zwei Ogg-Schleifen in E-Moll unter `Audio/Music/wald_2026-12/`. Format, Schleifen und Überblendung PASS. Einbau und Hörabnahme NOT RUN ([[Audio]]).
 
 ## Stand
 - **Entscheidungen des Nutzers (06.12., [[Leitbild]] „Kampagne und Laufkurve“, [[Kampf & Begegnungen]] 10, [[DECISIONS]]):** Akt 1 ist ein Weg aus drei 3D-Leveln: Wald → Tempel → Versunkener Tempel. Ab Minute 25 führt jedes Level zum Übergang ins nächste; der Zugang zum Bossplatz ist je Lauf ein anderer. Der Wald wird nicht 1:1 nachgebaut.

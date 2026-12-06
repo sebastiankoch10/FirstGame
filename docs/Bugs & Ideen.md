@@ -6,6 +6,8 @@ updated: 2026-12-06
 
 Nur Notizen, **nichts davon wurde behoben**. Gefunden beim Lesen von Code und Doku (Claude, 24.–26.11.2026). Status: offen, wenn nicht anders vermerkt. Größere Arbeiten stehen geordnet in [[Roadmap & Vertical Slice]].
 
+- **Waldmusik (06.12.):** Die beiden neuen Schleifen aus `Audio/Music/wald_2026-12/` einbauen und im Kampf anhören. Zuordnung und Dauer stehen in der Liefer-README, aktueller Stand in [[Audio]].
+
 ## Spieltest des Nutzers 05.12.2026 (diktiert, gesammelt; Auftrag, Ausführung erst nach Teil A und B)
 Wortlaut sinngemäß, Lesart des Agenten in Klammern. Vor der Ausführung Kollisionen mit dem Kanon nennen ([[Progression & Builds]], [[Kampf & Begegnungen]], [[Boss-Design]]).
 1. **Talentpunkte jederzeit:** Im Lauf zu jeder Zeit skillen können; die Punkte sollen immer auf dem Konto sein, nicht erst nach dem Tod.

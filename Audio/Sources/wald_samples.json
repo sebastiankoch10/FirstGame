@@ -1,0 +1,47 @@
+{
+  "revision": "440300901dfe9275fd84e0b7763af1f8443ae62e",
+  "komponistenbibliothek": "VS Chamber Orchestra 2 Community Edition, Versilian Studios LLC",
+  "lizenz": "CC0-1.0",
+  "instrumente": {
+    "harp": [
+      "Strings/Harp/KSHarp_B1_mf.wav",
+      "Strings/Harp/KSHarp_D2_mf.wav",
+      "Strings/Harp/KSHarp_F2_mf.wav",
+      "Strings/Harp/KSHarp_A2_mf.wav",
+      "Strings/Harp/KSHarp_E3_mf.wav",
+      "Strings/Harp/KSHarp_G3_mf.wav",
+      "Strings/Harp/KSHarp_B3_mf.wav",
+      "Strings/Harp/KSHarp_D4_mf.wav",
+      "Strings/Harp/KSHarp_F4_mf.wav",
+      "Strings/Harp/KSHarp_A4_mf.wav",
+      "Strings/Harp/KSHarp_C5_mf.wav",
+      "Strings/Harp/KSHarp_E5_mf.wav"
+    ],
+    "cello": [
+      "Strings/Cello Section/susvib/susvib_C1_v1_1.wav",
+      "Strings/Cello Section/susvib/susvib_E1_v1_1.wav",
+      "Strings/Cello Section/susvib/susvib_G1_v1_1.wav",
+      "Strings/Cello Section/susvib/susvib_B1_v1_1.wav",
+      "Strings/Cello Section/susvib/susvib_D2_v1_1.wav",
+      "Strings/Cello Section/susvib/susvib_F2_v1_1.wav",
+      "Strings/Cello Section/susvib/susvib_A2_v1_1.wav",
+      "Strings/Cello Section/susvib/susvib_E3_v1_1.wav",
+      "Strings/Cello Section/susvib/susvib_G3_v1_1.wav"
+    ],
+    "clarinet": [
+      "Woodwinds/Clarinet/susLong/DCClar_susLong_D3_v1_rr1_sum.wav",
+      "Woodwinds/Clarinet/susLong/DCClar_susLong_F3_v1_rr1_sum.wav",
+      "Woodwinds/Clarinet/susLong/DCClar_susLong_A#3_v1_rr1_sum.wav",
+      "Woodwinds/Clarinet/susLong/DCClar_susLong_D4_v1_rr1_sum.wav",
+      "Woodwinds/Clarinet/susLong/DCClar_susLong_F4_v1_rr1_sum.wav",
+      "Woodwinds/Clarinet/susLong/DCClar_susLong_A#4_v1_rr1_sum.wav"
+    ],
+    "flute": [
+      "Woodwinds/Flute/susNV/LDFlute_susNV_C4_v1_1.wav",
+      "Woodwinds/Flute/susNV/LDFlute_susNV_E4_v1_1.wav",
+      "Woodwinds/Flute/susNV/LDFlute_susNV_A4_v1_1.wav",
+      "Woodwinds/Flute/susNV/LDFlute_susNV_C5_v1_1.wav",
+      "Woodwinds/Flute/susNV/LDFlute_susNV_E5_v1_1.wav"
+    ]
+  }
+}
