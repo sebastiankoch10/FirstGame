@@ -1,0 +1,71 @@
+{
+  "stadium": "Teil 1 Schritt A",
+  "format": "PNG RGBA",
+  "zelle_px": [
+    160,
+    160
+  ],
+  "ursprung_px": [
+    80,
+    145
+  ],
+  "standlinie_y_px": 144,
+  "standhoehe_px": [
+    82,
+    84
+  ],
+  "index_start": 1,
+  "richtungen": [
+    "unten",
+    "unten_links",
+    "links",
+    "oben_links",
+    "oben",
+    "oben_rechts",
+    "rechts",
+    "unten_rechts"
+  ],
+  "phasen": [
+    "ansatz",
+    "gewicht",
+    "spannung",
+    "hieb_an",
+    "hieb_aus",
+    "nachzug",
+    "sammeln",
+    "ruhe"
+  ],
+  "halten_spalte": 3,
+  "quellen": [
+    "characters/posen_nachtrag_2026-12/samurai/stehen.png",
+    "characters/posen_nachtrag_2026-12/samurai/hit1.png",
+    "characters/posen_nachtrag_2026-12/samurai/hit2.png",
+    "characters/posen_nachtrag_2026-12/samurai/hit3.png"
+  ],
+  "imagegen": {
+    "modus": "integriert",
+    "referenz": "characters/posen_nachtrag_2026-12/samurai/kontaktbogen.png",
+    "entwuerfe": {
+      "hit1": {
+        "ausgabe": "exec-c3954519-d1d4-4abc-9334-3990011fd2f4.png",
+        "prompt": "Use the provided game sprite atlas as the ORIGINAL character identity reference (the player's own asset): adult compact woman samurai, green-olive long high ponytail, dark brown and olive lamellar armor, chapped short dark-red traveling cape, bronze/dark lightly plated boots, bright hard-edged curved single nodachi. Produce a raster pixel-art ANIMATION REFERENCE on a real transparent background. 8 individual full-body key poses in strictly 4 columns by 2 rows, same side-left view (the character faces screen left), orthographic camera looks slightly downward, same consistent character costume, scale and anatomy across poses. Relative scale about 82 native art pixels tall. Equal spacing, independent sprites, generous gutters, even bottom baseline. Row-major reading order: 1 reads guard and begins to coil, 2 shift weight, 3 tension pose with both feet planted, 4 blade crossing start, 5 blade crossing end, 6 weighted suspension, 7 weight recenters, 8 returns to ready. Slice right-to-left at HIP level. Pull both hands sideways to the right hip with hips turned, plant the front boot; across two attack poses show start and end of the horizontal sweep. Drop the point during weighted follow-through. The weight is shown by the hips and knees and settling cape. Every drawing has only her single physical blade, entirely visible to the point; no effects, no slash streaks, no ghost trails, no background, no lettering, no floor or shadow. Native pixel art for a dark top-down RPG with modest color count, no antialias smoothing, handmade clusters, no photographic texture, no high-resolution illustration. Do NOT copy any external game."
+      },
+      "hit2": {
+        "ausgabe": "exec-1e492bbc-545b-400f-bb2b-67075f0fc44e.png",
+        "prompt": "Use the provided game sprite atlas as the ORIGINAL character identity reference (the player's own asset): adult compact woman samurai, green-olive long high ponytail, dark brown and olive lamellar armor, chapped short dark-red traveling cape, bronze/dark lightly plated boots, bright hard-edged curved single nodachi. Produce a raster pixel-art ANIMATION REFERENCE on a real transparent background. 8 individual full-body key poses in strictly 4 columns by 2 rows, same side-left view (the character faces screen left), orthographic camera looks slightly downward, same consistent character costume, scale and anatomy across poses. Relative scale about 82 native art pixels tall. Equal spacing, independent sprites, generous gutters, even bottom baseline. Row-major reading order: 1 reads guard and begins to coil, 2 shift weight, 3 tension pose with both feet planted, 4 blade crossing start, 5 blade crossing end, 6 weighted suspension, 7 weight recenters, 8 returns to ready. Straight thrust along facing direction from the waist. Chamber blade at the rear hip, shift the whole torso forward, drive the point out ahead in a controlled lunge, recover by pulling back and re-centering. The weight is shown by the hips and knees and settling cape. Every drawing has only her single physical blade, entirely visible to the point; no effects, no slash streaks, no ghost trails, no background, no lettering, no floor or shadow. Native pixel art for a dark top-down RPG with modest color count, no antialias smoothing, handmade clusters, no photographic texture, no high-resolution illustration. Do NOT copy any external game."
+      },
+      "hit3": {
+        "ausgabe": "exec-492c26e6-64e3-459d-b5b3-c74b99aaa239.png",
+        "prompt": "Use the provided game sprite atlas as the ORIGINAL character identity reference (the player's own asset): adult compact woman samurai, green-olive long high ponytail, dark brown and olive lamellar armor, chapped short dark-red traveling cape, bronze/dark lightly plated boots, bright hard-edged curved single nodachi. Produce a raster pixel-art ANIMATION REFERENCE on a real transparent background. 8 individual full-body key poses in strictly 4 columns by 2 rows, same side-left view (the character faces screen left), orthographic camera looks slightly downward, same consistent character costume, scale and anatomy across poses. Relative scale about 82 native art pixels tall. Equal spacing, independent sprites, generous gutters, even bottom baseline. Row-major reading order: 1 reads guard and begins to coil, 2 shift weight, 3 tension pose with both feet planted, 4 blade crossing start, 5 blade crossing end, 6 weighted suspension, 7 weight recenters, 8 returns to ready. Crouched, wider backhand from left to right with a flat hip-height sword and heavy shoulders. Coil to the left, plant, lift the heel, whip backhand across the front, then settle the hips and draw the blade back into guard. The weight is shown by the hips and knees and settling cape. Every drawing has only her single physical blade, entirely visible to the point; no effects, no slash streaks, no ghost trails, no background, no lettering, no floor or shadow. Native pixel art for a dark top-down RPG with modest color count, no antialias smoothing, handmade clusters, no photographic texture, no high-resolution illustration. Do NOT copy any external game."
+      }
+    }
+  },
+  "hinweis": "Ausgewählte passende Profilphasen der neuen Bildentwürfe; die anderen Ansichten basieren auf dem Projektbogen. Schlagbänder werden separat zusammengesetzt.",
+  "klingenpunkte": "Nicht geliefert. Die Klinge ist in Figur und Handzeichnung integriert; Griff und Spitze sollen für den Einbau aus dem Bild abgelesen werden.",
+  "pruefung": {
+    "format": "PASS",
+    "sichtpruefung": "PASS",
+    "import": "NOT RUN",
+    "laufzeit": "NOT RUN"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "stadium": "Teil 1 Schritt A",
+  "format": "PNG RGBA",
+  "artpixel_dateipixel": [
+    1,
+    1
+  ],
+  "grautreppe": [
+    24,
+    48,
+    80,
+    112,
+    152,
+    188,
+    224,
+    255
+  ],
+  "lagen": [
+    "fern",
+    "kern",
+    "nah"
+  ],
+  "profile_px": [
+    32,
+    6
+  ],
+  "verlauf_px": [
+    64,
+    6
+  ],
+  "zerfall": {
+    "masse_px": [
+      64,
+      64
+    ],
+    "graustufen": [
+      48,
+      112,
+      188,
+      255
+    ],
+    "kachelbar": true
+  },
+  "quellen": [
+    "characters/posen_nachtrag_2026-12/samurai/hit5.png",
+    "characters/posen_nachtrag_2026-12/samurai/hit6.png",
+    "characters/hits_2026-12/samurai_schwer/hit1.png"
+  ],
+  "varianten": {
+    "a": {
+      "name": "Stahlkante",
+      "form": "Eine kurze, kalte Kante mit kleiner dunkler Nachspur und einzelnen hellen Spitzen. Der Hieb zeichnet eine klare, feine Linie."
+    },
+    "b": {
+      "name": "Rissfahne",
+      "form": "Gezackter Stahl mit langer Fahne. Der hintere Teil bricht in Abschnitte und einzelne Splitter."
+    },
+    "c": {
+      "name": "Druckkamm",
+      "form": "Breiter dunkler Drucksaum mit hellen Kerben am Kopf. Die Mitte bleibt ruhig, das Gewicht kommt über den dunklen Nachzug und die Bodenwirkung."
+    }
+  },
+  "prompts": [
+    "Originale diskrete Pixelzeichnung. Querprofil vom Trefferaußenrand nach innen, Längsverlauf vom Kopf zum Schweif. Drei Charaktere durch Breite, Länge, Unterbrechungen und Nachzug."
+  ],
+  "pruefung": {
+    "format": "PASS",
+    "import": "NOT RUN",
+    "laufzeit": "NOT RUN"
+  }
+}
