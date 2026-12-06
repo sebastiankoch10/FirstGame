@@ -15,7 +15,7 @@ agent: Claude
 - **Aufträge an Codex (offen):**
   - Wald-Stilprobe unter `FirstGame_ArtPack/world3d/level1/README.md`. Eevee/Export PASS (18 Teile), Import/Laufzeit NOT RUN. Nutzer zur Lookrichtung: „Ja, in diesem Look weiterbauen“.
   - Tempel-Stilprobe unter `FirstGame_ArtPack/world3d/tempel/README.md`. Eevee/Export PASS (8 neue Teile), Import/Laufzeit NOT RUN. Der Look des Haupthofs wartet auf das Urteil des Nutzers.
-  - `FirstGame_ArtPack/vfx/AUFTRAG_CODEX_RESTPOSTEN_2026-12.md`: Figur Uralter Golem, Blitze nach Norden, Symbol der Elementarpartikel.
+  - **Restposten geliefert:** Uralter Golem, sieben Nordblitze, Elementarpartikelsymbol, fünf Schrein-Fundorte und die korrigierte schräge Bodenplatte. Quellen und Commit-IDs im [[LOG]]. Einbau/Laufzeit NOT RUN.
 - Nach jeder Stilprobe hält Codex an; **der Nutzer entscheidet über den Look**.
 - **Teil B (Effekte):** umgesetzt; Suite `effects` mit Ausnahmeliste (84 „bleibt“, 0 „wartet auf Codex“, 89 „Einbau offen“), [[Effekt-Bestand]].
 - Balancing-Zahlen unverändert. Keine Review-Einträge, keine persönliche Freigabe.

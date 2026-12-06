@@ -1,0 +1,47 @@
+{
+  "name": "fundort_lager",
+  "masse_m": [
+    3.315,
+    3.267,
+    0.5295
+  ],
+  "dreiecke": 1148,
+  "texturen": [
+    "materialien/bronze/bronze_farbe.png",
+    "materialien/fliesen/fliesen_farbe.png",
+    "materialien/kalkstein/kalkstein_farbe.png",
+    "materialien/mauerstein/mauerstein_farbe.png",
+    "materialien/teppich/teppich_farbe.png"
+  ],
+  "materialien": [
+    "fundort_bronze",
+    "fundort_fliesen",
+    "fundort_kalkstein",
+    "fundort_mauerstein",
+    "fundort_tuch"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_feuer",
+      "position_m": [
+        1.2324999570846558,
+        1.2085000276565552,
+        0.6200000047683716
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Abgelegtes Tuch und Kisten an der Rückseite. Gepäck lässt den Fußbereich frei.",
+  "stellflaeche_m": [
+    4,
+    4
+  ],
+  "freiraum": "Mitte aus südlicher Richtung frei. Kollisionsinseln erst beim Einbau festlegen."
+}

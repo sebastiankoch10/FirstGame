@@ -1,0 +1,43 @@
+{
+  "name": "fundort_ruine",
+  "masse_m": [
+    3.51,
+    3.162,
+    1.5242
+  ],
+  "dreiecke": 964,
+  "texturen": [
+    "materialien/fliesen/fliesen_farbe.png",
+    "materialien/kalkstein/kalkstein_farbe.png",
+    "materialien/mauerstein/mauerstein_farbe.png"
+  ],
+  "materialien": [
+    "fundort_fliesen",
+    "fundort_kalkstein",
+    "fundort_mauerstein"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_kerze",
+      "position_m": [
+        -1.2000000476837158,
+        0.8709999918937683,
+        1.4800000190734863
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Zwei unterschiedlich gebrochene Pfeiler mit liegendem Schlussstein.",
+  "stellflaeche_m": [
+    4,
+    4
+  ],
+  "freiraum": "Mitte aus südlicher Richtung frei. Kollisionsinseln erst beim Einbau festlegen."
+}

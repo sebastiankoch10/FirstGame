@@ -1,0 +1,45 @@
+{
+  "name": "fundort_altar",
+  "masse_m": [
+    3.13,
+    3.267,
+    1.01
+  ],
+  "dreiecke": 892,
+  "texturen": [
+    "materialien/bronze/bronze_farbe.png",
+    "materialien/fliesen/fliesen_farbe.png",
+    "materialien/kalkstein/kalkstein_farbe.png",
+    "materialien/mauerstein/mauerstein_farbe.png"
+  ],
+  "materialien": [
+    "fundort_bronze",
+    "fundort_fliesen",
+    "fundort_kalkstein",
+    "fundort_mauerstein"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_kerze",
+      "position_m": [
+        0.01500004529953003,
+        1.0184999704360962,
+        1.0800000429153442
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Flacher Prozessionsaltar mit doppelt eingefasster bronzener Schale.",
+  "stellflaeche_m": [
+    4,
+    4
+  ],
+  "freiraum": "Mitte aus südlicher Richtung frei. Kollisionsinseln erst beim Einbau festlegen."
+}

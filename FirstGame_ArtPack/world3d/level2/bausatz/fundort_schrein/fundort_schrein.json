@@ -1,0 +1,45 @@
+{
+  "name": "fundort_schrein",
+  "masse_m": [
+    3.13,
+    3.3594,
+    1.7359
+  ],
+  "dreiecke": 870,
+  "texturen": [
+    "materialien/bronze/bronze_farbe.png",
+    "materialien/fliesen/fliesen_farbe.png",
+    "materialien/kalkstein/kalkstein_farbe.png",
+    "materialien/mauerstein/mauerstein_farbe.png"
+  ],
+  "materialien": [
+    "fundort_bronze",
+    "fundort_fliesen",
+    "fundort_kalkstein",
+    "fundort_mauerstein"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_laterne",
+      "position_m": [
+        0.01500004529953003,
+        0.7222921848297119,
+        1.2899999618530273
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Eigenständiger Votivstein, klare Silhouette hinter einem freien Zugang.",
+  "stellflaeche_m": [
+    4,
+    4
+  ],
+  "freiraum": "Mitte aus südlicher Richtung frei. Kollisionsinseln erst beim Einbau festlegen."
+}

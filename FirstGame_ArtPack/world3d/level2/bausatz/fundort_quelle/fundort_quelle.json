@@ -1,0 +1,49 @@
+{
+  "name": "fundort_quelle",
+  "masse_m": [
+    3.1799,
+    3.0676,
+    0.6143
+  ],
+  "dreiecke": 1540,
+  "texturen": [
+    "materialien/bluete/bluete_farbe.png",
+    "materialien/bluete/bluete_leuchten.png",
+    "materialien/fliesen/fliesen_farbe.png",
+    "materialien/kalkstein/kalkstein_farbe.png",
+    "materialien/koralle/koralle_farbe.png",
+    "materialien/koralle/koralle_leuchten.png",
+    "materialien/mauerstein/mauerstein_farbe.png"
+  ],
+  "materialien": [
+    "fundort_bluete",
+    "fundort_fliesen",
+    "fundort_kalkstein",
+    "fundort_koralle",
+    "fundort_mauerstein"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_koralle",
+      "position_m": [
+        4.035234451293945e-05,
+        1.0982069969177246,
+        0.5199999809265137
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Seitlich geöffnete Quellfassung. Wasserfläche und Spiegelung beim Einbau ergänzen.",
+  "stellflaeche_m": [
+    4,
+    4
+  ],
+  "freiraum": "Mitte aus südlicher Richtung frei. Kollisionsinseln erst beim Einbau festlegen."
+}
