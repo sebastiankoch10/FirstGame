@@ -4,6 +4,12 @@ updated: 2026-12-06
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-06 · Claude · 3D-Welt: Namen und Werkzeuge je Welt
+- Umbenannt: Raum `RoomShrine` → `RoomWorld3D`, Skript `w3_level2` → `w3_worlds`, `datafiles/world3d/level2/` → `datafiles/world3d/schrein/` (102 Included Files, `FirstGame.yyp`); Verweise in `scripts/level_worlds`, `scripts/world3d` (`w3_kit_load` liest den Ordner über den Schlüssel), `scripts/spell_world_v2`, `scripts/w3_pixfx`, `tests/world_harness.gml`.
+- Werkzeuge: `tests/tools/world3d/build_kit.py` (bisher `build_level2_kit.py`; je Welt, `--check`, `--dry`), `setup_resources.py` (bisher `setup_level2_resources.py`), `write_world_data.py` (ohne `dir`), `build_grundriss.py --check` (auch: Datei auf der Platte aktuell), `tests/tools/assets/art_paths.py`, `tests/tools/vault_check.py` (Prüfung 7), `tests/tools/qa.py` (Regel „Welt 3D“).
+- Bausatz des Versunkenen Tempels neu gebaut: Nur `bodenplatte_schief__stein.vbuf` ändert sich (die von Codex korrigierten Normalen zweier flächenloser Dreiecke, 42 Byte, ohne sichtbare Wirkung). Nach dem Befund des Prüfers: Regel „Welt 3D“ steht im Runner vor der allgemeinen Shader-Regel; `--dry` meldet eine fehlende Platzierung und eine unbekannte Welt ohne Abbruch und vergleicht den Grundriss-Hash unabhängig vom Zeilenende. Notizen [[Welt 3D]], [[Level & Welten]], [[Tests & QA]], [[DECISIONS]], [[Bugs & Ideen]].
+- Tests: Stufe 3 PASS (`docs`, `effects`, `anchors`, `static`, `regression` 627, `feature` 1171, `boss` 235, `level` 48, `world` 170). Davor ein Lauf von `static` und `world` allein: `world` FAIL in einer Zeitmessung des Wald-Falls `load` (schlechtestes Bild 4361 µs, Grenze 4000 µs), während nebenher die beiden Prüfer rechneten; im vollen Lauf ohne Nebenlast 2117 µs. Aufnahme `w3tour` PASS, `visual-qa` ohne Befund zur Änderung. NOT RUN: `visual`, `review`, `perf`, Simulationen.
+
 ### 2026-12-06 · Claude · `randomize()` beim Spielstart
 - Das echte Projekt ruft beim Programmstart `randomize()` auf: `scripts/title_menu` (Bedingung `game_project_name=="FirstGame"`). Testkopien und Simulationen behalten die feste Zufallsfolge.
 - `scripts/world_progression` (`dwp_begin`): Das offene Tor der 3D-Level bekommt die Uhr im echten Projekt auch im Testmodus. [[DECISIONS]], [[Spielstände & Titelmenü]], [[Level & Welten]], [[Tests & QA]]; Zeile „Zufall je Spielstart“ aus [[Bugs & Ideen]] entfernt.
@@ -112,35 +118,3 @@ updated: 2026-12-06
 
 ### 2026-12-05 · Claude · Urteil zur HD-2D-Probe
 - Nutzer: Filter-Probe abgelehnt, gemeint war eine 3D-Welt; später ein Level in 3D. Eingetragen: [[DECISIONS]], [[Roadmap & Vertical Slice]] Zeile 14, [[Bugs & Ideen]], [[Rendering & Pixelraster]], HANDOFF. Code unverändert.
-
-### 2026-12-04 · Claude · HD-2D-Probe (nur Versuch, Entscheidung offen)
-- Neu: `scripts/render_hd2d`, Shader `sh_hd_ramp|dof|fog|read`, Sprites `spr_tech_klingenwirbel_f|k|n` (`import_techniques.py`); Haken in `render_pipeline`, `render_fx`, `ObjectController` Draw End, `style_colors` (`style_ramp_set`), `technique_fx`, `gameplay_polish`, `abilities_v3`, `fx_character`; Schalter in `menu_v3` (Optionen) und `test_room` (Testmenü).
-- Messung und Bilder: `tests/perf_harness.gml` (`FG_PERF_HD2D=1`), Szene `hd2d` in `tests/scene_harness.gml` und `tests/tools/record_scene.py` (Welt steht für ein Bildpaar still).
-- Doku: [[Rendering & Pixelraster]], [[Tests & QA]], [[UI, HUD & Menüs]], [[Boss-Testmodus]], [[Licht, Wetter & Effekte]], [[Roadmap & Vertical Slice]] Zeile 14, [[Bugs & Ideen]].
-
-### 2026-12-04 · Claude · Spieltest abends: 3 + 3 Plätze, zähere Horde, Begleiter, feinere Effekte, Elementfenster
-- Spiel: `spell` (3 + 3), `survivor_balance`/`gameplay`/`forest_enemies`/`boss_combat` (Tempo, Nachschub, Abstand, ×5 Leben, +6 % je Stufe), `spell_variants`/`abilities_v3`/`arcanist_fox` (`companion_spot`, Totem fest, Klingen, Wirbelsturm), `technique_fx`/`atmosphere`/`spell_vfx`/`spell_v2`/`fx_particles` u. a. (eine Pixelgröße, `light_own`, keine Ringe).
-- UI: `menu_v3` (Elementfenster, halbe Beschreibung, Anzeige, Upgrade-Pfeil), `spell_ui_v2` (Fusion, Wahlränge), `hud`, `elements`, `reactions` (`rx_owned`), `equipment_ui`, `render_pipeline`; Hirschgeist 2/3 (`import_techniques.py`).
-- Doku: Leitbild, Progression & Builds, Kampf & Begegnungen, Fähigkeiten/VFX, Techniken & Farben, Klassen, DECISIONS, acht Systemnotizen, [[Bugs & Ideen]]; LOG-Einträge vom 02.12. ins Archiv.
-- QA Stufe 3: alle Suiten PASS (feature nach Anpassung der Prüfungen auf drei Plätze).
-
-### 2026-12-04 · Claude · K46 zweite Codex-Lieferung im Spiel
-- Import: 11 Bögen und Figur Eisgeist (`tests/tools/vfx/import_techniques.py`, 116 Sprites). Neue Hilfen in `scripts/technique_fx`: `tech_band_ring`, `tech_crest_ring|line|burst`, `tech_front_draw`, Ramp für graue Figuren; `tech_anchor` als Tabelle, `tech_fx_add` mit Verzögerung.
-- Einbau: Ringband (Feuerringe, Feuer-Eis-Ring, Giftring der Sumpfbrut; `hz_band_ring` in `hazard_looks`, `boss_choreo`), Nova-Ring (Zwillinge, Erdung, Notwehr), Bodenwelle (Frostnova `spell_vfx`/`cast_spell`, Gletscher `reactions`, Bebenschritt `abilities_v3`), Front (Sumpfwelle), Schlagbögen (`master_skeleton`, Hirschgeist `spell_variants`), Körperaura (`elite_aura_draw`, `ObjectMonster` Draw), Eisgeist (`combo_charges`).
-- Nicht eingebaut (Widerspruch): Klingenwirbel, Front für den Flügelsturm. Szene `techbook` und `techfoe` erweitert (`tests/scene_harness.gml`). Doku: [[Techniken & Farben]], [[Licht, Wetter & Effekte]], [[Charaktergrafik]], [[Gegner & Spawns]], [[Telegraphs & Gefahrenflächen]], [[Tests & QA]], [[DECISIONS]], [[Bugs & Ideen]], Roadmap K46.
-- QA Stufe 3: alle Suiten PASS (regression 841, feature 1165, boss 199, level 48, classes 151, visual 30, world 100). Vier neue Nutzerwünsche (Begleiter, Totem, Feuerball, Tornado) auf Wunsch zurückgestellt, Befunde in [[Bugs & Ideen]].
-
-### 2026-12-04 · Codex · K46 zweite Grafiklieferung
-- Neue Quellen: vier Welle/Ring-Familien, kleine Skelett-/Hirschgeistbögen, Klingenwirbel, Eisgeist und Körperaura (`FirstGame_ArtPack/vfx/stil_2026-12/`); Prompts, drei Ebenen, Kontakt/WebP, Grautreppe und Raster. Kein Import oder Spielcode.
-- Offline-Werkzeuge: `prepare_technique_delivery2.py`, gezielte Erweiterungen `prepare_technique_book.py`; Soll/Quellen in [[Techniken & Farben]], Systemnotizen [[Licht, Wetter & Effekte]]/[[Charaktergrafik]], HANDOFF, DECISIONS und [[Bugs & Ideen]]. PASS: Format global37/neu8, docs, technische Sicht-/Werkzeugprüfung; Laufzeit NOT RUN.
-
-### 2026-12-04 · Claude · K46 Rest: Technikbuch auf allen Bossen, Begleitern und Rang 9
-- Neu eingebaut: Flug (`tech_flug_draw`: Frostlanze, Seelen, alle Bossgeschosse, Wurfkugel), Kette an jedem Ziel, Fläche für bleibende Bossflächen (`hz_act_field`), Einschlag für kurze Bossschläge (`hz_tech_activate`), Fall vor Meteor/Eisregen (`hz_tech_pre`), Beschwörung/Vergehen aller Begleiter (`tech_summon`), Haki-Kranz auf Rang 9 (Rampe `100+el`, `tech_anchor`), Staubkranz (`scripts/technique_fx`, `hazard_looks`, `boss_hazards_v2`, `boss_combat`, `abilities_v3`, `spell_variants`, `combo_charges`, `gameplay_polish`, `style_colors`; Import 78 Sprites).
-- Drachenkopf überstrahlt: Ursache die Zündung der drei Strahldurchgänge (allgemeiner Blitz am Maul), jetzt weicher Puls vor dem Maul (`hazard_looks`); belegt mit `dragon/shots.json` (Zustand je Bild, `tests/scene_harness.gml`, `record_scene.py`).
-- Elementfarben aus der Tabelle (`combo_charges`, `spell_variants`, `abilities_v3`, `boss_combat`, `fx_attacks`), Dornen Erde statt Feuer (`hazard_fx`). Neue Szenen `techfoe`, `techmini`; Doku: [[Techniken & Farben]], [[Licht, Wetter & Effekte]], [[Tests & QA]], DECISIONS, Bugs & Ideen, Roadmap.
-
-### 2026-12-04 · Claude · K46 Block 1–4: Technikbuch von Codex im Spiel
-- Block 1 Licht und Farben aus der Tabelle: `style_kind_element`, Treffer und Geschosse (`scripts/combat_feedback`), Kettentreffer Blitz (`gameplay_polish`, `spell_variants`), Licht von Aufladung, Strahl, Status und Void (`scripts/atmosphere`), Feuerringe mit Licht auf dem Band (`scripts/hazard_looks`, behebt den grünen Drachen), `combo_charges`, `abilities_v3`; Burst-Zeitablauf (`scripts/spell_v2`).
-- Block 2–4: neues Skript `scripts/technique_fx`, Import `tests/tools/vfx/import_techniques.py` (61 Sprites `spr_tech_*`/`spr_form_*`), dunkler Fuß im `sh_fx_ramp` (`style_ramp_begin(..., true)`). Einschlag (Feuerball, Sonnenurteil, Drache Meteor und Magma), Fall (Sternenfall), Lichtsäule (Sonnenurteil), Aura mit Bruch (`scripts/passives_v3`, `ObjectPlayer` Draw), Wirbel (`scripts/hazard_depth`), neun Figuren (`spell_variants`, `abilities_v3`, `combo_charges`); Ebenen in `ObjectController` Draw_73, Step.
-- Doku: [[Licht, Wetter & Effekte]], [[Charaktergrafik]], [[Techniken & Farben]] (Bewertungen, 12 Bilder neu), [[DECISIONS]] (4 Zeilen), [[Tests & QA]], [[Bugs & Ideen]], Roadmap K46, AGENTS.md (Werkzeug), `art_paths.py`; Szene `techbook` mit Begleitern (`tests/scene_harness.gml`).
-- Tests: `qa.py` Stufe 3 PASS (regression 841, feature 1165, boss 199, level 48, classes 151, visual 30, world 100, docs, anchors, static); IDE-Ordner für `spr_tech_*`, `spr_form_*`, `technique_fx` (`tests/tools/assets/ide_folders.py`).

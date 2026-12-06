@@ -304,7 +304,7 @@ function wp_controller_tick() {
             // the others close out of view. Then on into level 3, which runs in the same room.
             if(f==4) {
                 var L=w3_level();
-                wp_check(room==RoomShrine && w3_on() && L.key=="tempel" && level_def().world_name=="Tempel","level 2 is the temple, a 3D world in the room of the 3D levels ("+L.key+")");
+                wp_check(room==RoomWorld3D && w3_on() && L.key=="tempel" && level_def().world_name=="Tempel","level 2 is the temple, a 3D world in the room of the 3D levels ("+L.key+")");
                 wp_check(!is_struct(global.w3.kit) && global.w3.water==0,"no kit yet: the grey model of the floor plan, a dry world");
                 wp_check(point_distance(pl.x,pl.y,L.start[0],L.start[1])<60 && !w3_blocked(pl.x,pl.y,20),"the hero starts at the start of this floor plan, on free ground ("+string(round(pl.x))+","+string(round(pl.y))+")");
                 wp_check(dwp_level_enabled() && s.built && s.fixed && s.phase=="open" && array_length(s.gates)==5 && s.gate_open<0,"the hall of the descent is the boss place with five gates, none chosen before minute 25");
@@ -358,7 +358,7 @@ function wp_controller_tick() {
                     global.selected_level=2;reset_round();level_enter(2);w.stage=2;w.t=f;
                 }
                 if(w.stage==2 && f==w.t+12) {
-                    wp_check(room==RoomShrine && w3_on() && w3_level().key=="schrein" && is_struct(global.w3.kit) && global.w3.water>0,"the next level starts in the same room with the world of the sunken temple ("+w3_level().key+")");
+                    wp_check(room==RoomWorld3D && w3_on() && w3_level().key=="schrein" && is_struct(global.w3.kit) && global.w3.water>0,"the next level starts in the same room with the world of the sunken temple ("+w3_level().key+")");
                     wp_check(array_length(global.w3.gates_shut)==0 && s.phase=="open" && s.gate_open<0,"its gates are all open again ("+s.phase+")");
                     var st=w3_level().start;
                     wp_check(point_distance(pl.x,pl.y,st[0],st[1])<60,"the hero stands at the start of the sunken temple ("+string(round(pl.x))+","+string(round(pl.y))+")");
@@ -374,7 +374,7 @@ function wp_controller_tick() {
             // hall of the floor plan. Mist from the rim, one gate of the hall as this run's way in, the miniboss of
             // minute 25 and the final boss in the hall, then the end of the level.
             if(f==4) {
-                wp_check(room==RoomShrine && w3_on() && w3_level().key=="schrein" && level_def().world_name=="Versunkener Tempel","level 3 is the sunken temple, in the room of the 3D levels");
+                wp_check(room==RoomWorld3D && w3_on() && w3_level().key=="schrein" && level_def().world_name=="Versunkener Tempel","level 3 is the sunken temple, in the room of the 3D levels");
                 wp_check(dwp_level_enabled() && s.built && s.fixed && s.phase=="open","the course is ready from the start, nothing is built ("+s.phase+")");
                 var L=w3_level();
                 wp_check(s.ix0==L.arena[0] && s.iy1==L.arena[3] && array_length(s.gates)==4,"the hall of the floor plan is the boss place, with its four gates");

@@ -69,9 +69,9 @@ SUITES = {
 }
 MAINTAINED = ['regression', 'feature', 'boss', 'level', 'visual', 'world']  # 'classes' deleted 05.12.2026 (legacy mode out)
 # Fast static documentation/hygiene checks (seconds, no build, never cached): vault links, frontmatter, registry,
-# IDE folders, art paths, system-note coverage. Runs whenever anything relevant changed, also for docs-only diffs.
-SUITES['docs'] = dict(cmd=['tests/tools/vault_check.py', '--since', 'HEAD'], report=None, inputs=[], minutes=.1, always=True,
-                      covers='Vault-Links, Frontmatter, Review-Registry, IDE-Ordner, Kunstpfade, Systemnotiz-Abdeckung (ohne Build)')
+# IDE folders, art paths, system-note coverage, generated files of the 3D worlds. Runs whenever anything changed, also for docs-only diffs.
+SUITES['docs'] = dict(cmd=['tests/tools/vault_check.py', '--since', 'HEAD'], report=None, inputs=[], minutes=.3, always=True,
+                      covers='Vault-Links, Frontmatter, Review-Registry, IDE-Ordner, Kunstpfade, Systemnotiz-Abdeckung, erzeugte Dateien der 3D-Welten (ohne Build)')
 # Effect rules (user 05./06.12.2026): code-drawn effect shapes, free scales and old effect sprites outside the exception list.
 SUITES['effects'] = dict(cmd=['tests/tools/vfx/effect_rules.py'], report=None, inputs=[], minutes=.02, always=True,
                          covers='Effektregeln: per Code gezeichnete Formen, freier Massstab, alte Effekt-Sprites (ohne Build, Sekunden)')
@@ -94,6 +94,8 @@ REVIEW_TOUCH = re.compile(r'review_|round_menu_|menu_mode\s*==\s*"review"|pause_
 # (path regex, system note in docs/Systeme, suites)
 RULES = [
     (r'^scripts/(talents|equipment|spell_vfx)/', 'Talente/Ausruestung/Effekte', ['feature']),
+    # the first match wins: the 3D world stands before the general rules for shaders and rooms
+    (r'^scripts/(world3d|w3_)|^datafiles/world3d/|^rooms/RoomWorld3D/|^shaders/sh_w3_', 'Welt 3D', ['world', 'regression']),
     (r'^scripts/(render_fx|fx_particles|atmos_fx|fx_attacks|fx_character|fx_world|fx_spells|render_pipeline)/|^shaders/', 'Licht, Effekte & Rendering', ['feature', 'visual', 'regression']),
     (r'^sprites/spr_(fg_(swordsman|mage|ranger)_|item_icons_)', 'Charaktergrafik', ['visual', 'feature']),
     (r'^scripts/player_artpack/|^objects/ObjectPlayer/Draw', 'Charaktergrafik', ['visual', 'feature']),
@@ -173,7 +175,7 @@ def review_touched(since):
 
 
 def auto_tier(files, systems, gml_lines, core):
-    relevant = [p for p, _ in files if re.match(r'^(objects|scripts|rooms|sprites|sounds|tilesets|options|tests|QA/tools)/|^FirstGame\.yyp$', p)]
+    relevant = [p for p, _ in files if re.match(r'^(objects|scripts|rooms|sprites|sounds|tilesets|options|shaders|datafiles|tests|QA/tools)/|^FirstGame\.yyp$', p)]
     if not relevant:
         return 0
     if core or len(systems - {'Testcode', 'Assets/Projekt'}) >= 3:

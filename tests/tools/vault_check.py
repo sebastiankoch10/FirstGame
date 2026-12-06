@@ -10,6 +10,8 @@ Checks:
   4. review/registry.json is valid (review.py check).
   5. IDE resource tree is sorted (ide_folders.py --check: nothing to move, nothing unmatched).
   6. Source art paths only come from the table (art_paths.py --check).
+  7. 3D worlds: floor plans valid and on disk (build_grundriss.py --check), game data and kit files of the game match
+     their sources (write_world_data.py --check, build_kit.py --check).
 Warnings (never fail): changed scripts whose system notes are unchanged in the same diff.
 """
 from __future__ import annotations
@@ -67,6 +69,10 @@ def main() -> int:
     code, out = run(['tests/tools/assets/art_paths.py', '--check'])
     if code:
         fails.append('art_paths.py --check: ' + out[-300:])
+    for tool in ('build_grundriss.py', 'write_world_data.py', 'build_kit.py'):   # generated files of the 3D worlds
+        code, out = run([f'tests/tools/world3d/{tool}', '--check'])
+        if code:
+            fails.append(f'3D-Welt, {tool} --check: ' + out[-300:])
     if '--since' in sys.argv:
         ref = sys.argv[sys.argv.index('--since') + 1]
         diff = subprocess.run(['git', '-c', 'core.quotepath=false', 'diff', '--name-only', ref], cwd=ROOT, capture_output=True, text=True, encoding='utf-8').stdout.splitlines()

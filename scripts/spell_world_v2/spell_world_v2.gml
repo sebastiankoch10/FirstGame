@@ -17,7 +17,7 @@ function scenery_grid_build() {
     global.master_collision_grid=grid;global.master_collision_cols=cols;global.master_collision_grid_src=props;
 }
 function scenery_point_blocked(_x,_y,_pad=0) {
-    if(room!=Room1)return room==RoomShrine && w3_blocked(_x,_y,_pad); // 3D level: walls, pillars and rim of the floor plan
+    if(room!=Room1)return room==RoomWorld3D && w3_blocked(_x,_y,_pad); // 3D level: walls, pillars and rim of the floor plan
     if(dwp_point_blocked(_x,_y,_pad))return true; // thickets and court rim of the world progression
     if(!variable_global_exists("master_collision_props"))return false;
     var list=global.master_collision_props;
@@ -38,7 +38,7 @@ function scenery_point_blocked(_x,_y,_pad=0) {
 function scenery_resolve(_actor,_old_x,_old_y) {
     // Perf 28.11.: an actor that did not move, or whose new position is free, needs no further test (the common case:
     // one point test instead of two, none at all without movement). Same result as testing the old position first.
-    if((_actor.x==_old_x && _actor.y==_old_y) || (room!=Room1 && room!=RoomShrine))return; // level_world_room inline (perf 02.12.2026), plus the 3D level
+    if((_actor.x==_old_x && _actor.y==_old_y) || (room!=Room1 && room!=RoomWorld3D))return; // level_world_room inline (perf 02.12.2026), plus the 3D level
     if(!scenery_point_blocked(_actor.x,_actor.y-6,10))return;
     if(scenery_point_blocked(_old_x,_old_y-6,10))return;
     var next_x=_actor.x,next_y=_actor.y;_actor.x=_old_x;

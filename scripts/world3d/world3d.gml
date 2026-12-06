@@ -1,5 +1,5 @@
 /// The levels in real 3D (user 05.12.2026: the sunken temple; since 06.12.2026 every 3D world runs in the one room
-/// RoomShrine and a level names its world with w3_key; docs/Systeme/Welt 3D.md, DECISIONS 05.12. and 06.12.). Two layers:
+/// RoomWorld3D and a level names its world with w3_key; docs/Systeme/Welt 3D.md, DECISIONS 05.12. and 06.12.). Two layers:
 /// the 3D world in full output resolution (w3_present from render_present) and the pixel layer (application surface
 /// 960x540) with the same camera, a transparent background and the depth of the world geometry, so pillars and walls hide
 /// figures through the depth test. Figures stand as camera-facing billboards at their foot point (one art pixel stays
@@ -33,16 +33,16 @@ function w3_blendmode(_m) {
 }
 /// Key of the 3D world a level runs in (level_def().w3_key: "tempel", "schrein"); "" for a level without one.
 function w3_level_key(_index=-1) {var d=level_def(_index);return variable_struct_exists(d,"w3_key") ? d.w3_key : "";}
-/// Floor plan data of the world of the running level (scripts/w3_level2, generated): collision, gates, boss place,
+/// Floor plan data of the world of the running level (scripts/w3_worlds, generated): collision, gates, boss place,
 /// start. Set by w3_room_start; a caller that comes earlier gets the world of the chosen level.
 function w3_level() {
     if(is_undefined(global.w3_data))global.w3_data=w3_world_data(w3_level_key());
     return global.w3_data;
 }
 /// Is a 3D world running in this room?
-function w3_on() {return variable_global_exists("w3") && is_struct(global.w3) && global.w3.on && room==RoomShrine;}
+function w3_on() {return variable_global_exists("w3") && is_struct(global.w3) && global.w3.on && room==RoomWorld3D;}
 /// The room of the 3D levels (shadows, collision and enemies follow the forest rules there).
-function w3_level_room() {return room==RoomShrine;}
+function w3_level_room() {return room==RoomWorld3D;}
 
 /// Camera basis for a focus point on the ground: position C, right R, screen-up U, forward F.
 function w3_basis(_fx,_fy) {
@@ -215,12 +215,12 @@ function w3_free() {
     vertex_delete_buffer(W.water_vb);
     if(W.gate_vb!=-1)vertex_delete_buffer(W.gate_vb);
 }
-/// Kit and placement of Codex from the included files (tests/tools/world3d/build_level2_kit.py); undefined when they
+/// Kit and placement of Codex from the included files (tests/tools/world3d/build_kit.py); undefined when they
 /// are missing. Every piece is a set of frozen buffers (solid parts and decals); every instance of the level gets its
 /// matrix (place, rotation about the vertical, scale per axis) and a cell of the grid the view picks from (w3_visible).
 #macro W3_CELL 256
 function w3_kit_load(_fmt,_white) {
-    var dir=working_directory+"world3d/"+w3_level().dir+"/",fn=dir+"kit.json";
+    var dir=working_directory+"world3d/"+w3_level().key+"/",fn=dir+"kit.json";
     if(!file_exists(fn))return undefined;
     var b=buffer_load(fn),txt=buffer_read(b,buffer_text);buffer_delete(b);
     var k=json_parse(txt),out={pieces:[],sprites:[],tex:{},vbs:[],stone:_white,net:[],lights:[],flames:[],n:0,pm:[],pp:[],pf:[],px:[],py:[],cells:[],cols:0,rows:0,idx:{},flag:[]};

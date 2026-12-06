@@ -15,7 +15,8 @@ gates on all sides; the game opens one of them at random per run and closes the 
 
 Rules checked here (exit code 1 on a failure): the start, every spawn zone and the boss position are free; every gate
 approach is clear over 4 m width; every free cell is reachable from the start by a 2 m wide figure; with all gates but
-one closed, that one still leads from the start to the boss.
+one closed, that one still leads from the start to the boss. --check writes nothing and also fails when grundriss.json
+on disk is not the one of this plan.
 
   python tests/tools/world3d/build_grundriss.py [--world wald|tempel|schrein] [--check]
 """
@@ -262,9 +263,12 @@ class Plan:
             d.update(welt=self.key, plaetze=self.places, wege=self.ways, wasserflaechen=self.pools, **self.extra)
         return d
 
+    def json_text(self) -> str:
+        return json.dumps(self.data(), indent=1, ensure_ascii=False) + '\n'
+
     def write(self):
         self.out.mkdir(parents=True, exist_ok=True)
-        (self.out / 'grundriss.json').write_text(json.dumps(self.data(), indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
+        (self.out / 'grundriss.json').write_text(self.json_text(), encoding='utf-8')
         self.write_obj(self.out / 'grundriss.obj'); self.write_png(self.out / 'draufsicht.png')
 
 
@@ -525,6 +529,9 @@ def main():
     for k in keys:
         p = PLANS[k]()
         errs = p.check()
+        f = p.out / 'grundriss.json'   # the file the game data and Codex read must be the one of this plan
+        if '--check' in sys.argv and (not f.is_file() or f.read_text(encoding='utf-8') != p.json_text()):
+            errs.append(f'grundriss.json veraltet: python tests/tools/world3d/build_grundriss.py --world {k}')
         for e in errs: print('FAIL', k, e)
         bad += bool(errs)
         if '--check' not in sys.argv: p.write()

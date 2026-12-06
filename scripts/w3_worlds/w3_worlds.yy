@@ -1,9 +1,9 @@
 {
   "$GMScript":"v1",
-  "%Name":"w3_level2",
+  "%Name":"w3_worlds",
   "isCompatibility":false,
   "isDnD":false,
-  "name":"w3_level2",
+  "name":"w3_worlds",
   "parent":{
     "name":"Welt_und_Atmosphaere",
     "path":"folders/Skripte/Welt_und_Atmosphaere.yy",

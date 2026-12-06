@@ -1,4 +1,4 @@
-/// Pixel effects of the 3D world of level 2 (scripts/world3d): flames on the light carriers, rings on the water at the
+/// Pixel effects of the 3D worlds (scripts/world3d): flames on the light carriers, rings on the water at the
 /// feet and the banks of the mist at the edge of the closing level. The forms are the sheets of Codex (05.12.2026,
 /// FirstGame_ArtPack/vfx/stil_2026-12/welt_level2; tests/tools/vfx/import_techniques.py world_plan writes them as
 /// spr_tech_w3_<flamme|ringe|nebel>_<f|k|n>, frames row * 8 + column, one stored pixel = one world unit). This script
