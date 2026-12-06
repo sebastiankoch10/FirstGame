@@ -4,6 +4,9 @@ updated: 2026-12-06
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-06 · Codex · Elementarpartikel
+- FirstGame_ArtPack/ui/elementarpartikel · Zwei separat gezeichnete Symbolgrößen mit ruhiger Schleife. Format PASS, Einbau und Laufzeit NOT RUN.
+
 ### 2026-12-06 · Codex · Nordblitze
 - FirstGame_ArtPack/vfx/stil_2026-12/reaktionen/gewitterwolke_schlag_nord · Sieben Nordvarianten mit eigenen Wolkenpunkten. Format PASS, Einbau und Laufzeit NOT RUN.
 
