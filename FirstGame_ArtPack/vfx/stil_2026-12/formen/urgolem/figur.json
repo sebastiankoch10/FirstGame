@@ -1,0 +1,55 @@
+{
+  "name": "urgolem",
+  "cell": 240,
+  "foot": [
+    120,
+    216
+  ],
+  "directions": [
+    "unten",
+    "unten_links",
+    "links",
+    "oben_links",
+    "oben",
+    "oben_rechts",
+    "rechts",
+    "unten_rechts"
+  ],
+  "standing_height": 132,
+  "alpha": [
+    0,
+    255
+  ],
+  "palette_max": 48,
+  "states": {
+    "stehen": {
+      "datei": "urgolem_stehen.png",
+      "spalten": 1
+    },
+    "laufen": {
+      "datei": "urgolem_laufen.png",
+      "spalten": 6
+    },
+    "angriff": {
+      "datei": "urgolem_angriff.png",
+      "spalten": 2
+    },
+    "treffer": {
+      "datei": "urgolem_treffer.png",
+      "spalten": 1
+    },
+    "tod": {
+      "datei": "urgolem_tod.png",
+      "spalten": 2
+    }
+  },
+  "angriff_kontaktspalte_1basiert": 2,
+  "source_log": "bildentwuerfe.json",
+  "stehhoehen_gemessen": [
+    130,
+    134,
+    137,
+    132,
+    130
+  ]
+}
