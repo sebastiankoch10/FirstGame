@@ -4,6 +4,10 @@ updated: 2026-12-06
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-06 · Codex · Wald-Ausgestaltung (Paket 3)
+- 878 feste Platzierungen, fünf Zugangsverschlüsse, drei Geländekarten, sieben Standortbilder und Blender-Quelle unter `FirstGame_ArtPack/world3d/level1/`. Das Außentor aus dem Tempel-Bausatz bleibt als Stelle reserviert.
+- Export, Blender-Ansichten und Umwandlungsprobe PASS, Einbau/Laufzeit NOT RUN. Übergabe, Systemnotiz, Roadmap und offene Punkte aktualisiert.
+
 ### 2026-12-06 · Claude · 3D-Welt: Namen und Werkzeuge je Welt
 - Umbenannt: Raum `RoomShrine` → `RoomWorld3D`, Skript `w3_level2` → `w3_worlds`, `datafiles/world3d/level2/` → `datafiles/world3d/schrein/` (102 Included Files, `FirstGame.yyp`); Verweise in `scripts/level_worlds`, `scripts/world3d` (`w3_kit_load` liest den Ordner über den Schlüssel), `scripts/spell_world_v2`, `scripts/w3_pixfx`, `tests/world_harness.gml`.
 - Werkzeuge: `tests/tools/world3d/build_kit.py` (bisher `build_level2_kit.py`; je Welt, `--check`, `--dry`), `setup_resources.py` (bisher `setup_level2_resources.py`), `write_world_data.py` (ohne `dir`), `build_grundriss.py --check` (auch: Datei auf der Platte aktuell), `tests/tools/assets/art_paths.py`, `tests/tools/vault_check.py` (Prüfung 7), `tests/tools/qa.py` (Regel „Welt 3D“).

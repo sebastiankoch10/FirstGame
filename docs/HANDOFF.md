@@ -1,11 +1,11 @@
 ---
 tags: [handoff, status]
 updated: 2026-12-06
-agent: Claude
+agent: Codex
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 06.12.2026** · Die 3D-Welt heißt im Projekt jetzt nach der Welt statt nach der Levelnummer (Raum `RoomWorld3D`, Skript `w3_worlds`, `datafiles/world3d/schrein/`), der Bausatz-Bauer arbeitet je Welt. Am selben Tag davor: `randomize()` beim Spielstart; Levelfolge im Spiel (Wald 1, Tempel 2 als Rohbau, Versunkener Tempel 3), der Zugang zum Bossplatz wechselt in den 3D-Leveln je Lauf. Codex: Wald-Bausatz und Ausgestaltung liegen unfertig und nicht committet im Arbeitsordner.
+**Zuletzt dran: Codex, 06.12.2026** · Wald-Bausatz und Ausgestaltung über Claudes Grundriss geliefert. Claude hat zuvor die Levelfolge umgestellt, den Tempel-Rohbau eingebaut und die 3D-Werkzeuge auf Weltnamen umgestellt. Die Tempel-Stilprobe wartet auf die Stilentscheidung des Nutzers.
 
 ## Stand
 - **Entscheidungen des Nutzers (06.12., [[Leitbild]] „Kampagne und Laufkurve“, [[Kampf & Begegnungen]] 10, [[DECISIONS]]):** Akt 1 ist ein Weg aus drei 3D-Leveln: Wald → Tempel → Versunkener Tempel. Ab Minute 25 führt jedes Level zum Übergang ins nächste, und der Zugang zum Bossplatz ist je Lauf ein anderer. Der Wald wird nicht 1:1 nachgebaut („kreative Freiheit“).
@@ -14,9 +14,9 @@ agent: Claude
   - Ab Minute 25 bleibt ein Tor des Bossplatzes offen (erst die Seite, dann das Tor gewürfelt). Die anderen stehen zu, sobald sie außerhalb des Bildes liegen. Meldung, Pfeil, Entfernung und Karte führen um den Bossplatz zum offenen Tor. Der Wald ist weiter 2D und nimmt das nächstgelegene Tor.
   - Zufall: Das echte Projekt ruft beim Programmstart `randomize()` auf (Nutzer 06.12., [[DECISIONS]]). Testkopien und Simulationen behalten die feste Folge.
 - **Namen und Werkzeuge der 3D-Welt (06.12., [[DECISIONS]], [[Welt 3D]]):** Raum `RoomWorld3D` (bisher `RoomShrine`), Skript `w3_worlds` (bisher `w3_level2`), Included Files unter `datafiles/world3d/<Schlüssel>/` (im Spiel bisher nur `schrein/`, vorher `level2/`). Bausatz: `tests/tools/world3d/build_kit.py --world KEY` (`--check` prüft, `--dry` wandelt eine Lieferung nur zur Probe um); Spieldaten: `write_world_data.py`; Grundrisse: `build_grundriss.py`. Die Suite `docs` meldet FAIL, wenn eine dieser erzeugten Dateien nicht zu ihrer Quelle passt. Die Quellordner `FirstGame_ArtPack/world3d/level1/` (Wald) und `level2/` (Versunkener Tempel) heißen noch wie früher, solange Codex darin arbeitet.
-- **Bausatz des Versunkenen Tempels neu gebaut:** Nur die schiefe Bodenplatte ändert sich (von Codex korrigierte Normalen zweier flächenloser Dreiecke, ohne sichtbare Wirkung). Die Zeile „Restposten … Einbau offen“ in [[Bugs & Ideen]] ist eine nicht committete Zeile von Codex und nennt diese Normalen noch als offen.
+- **Bausatz des Versunkenen Tempels neu gebaut:** Die korrigierten OBJ-Normalen der schiefen Bodenplatte sind eingebaut (Claude, 06.12.). Die fünf gestalteten Fundorte liegen als Quellen vor.
 - **Lieferungen von Codex:**
-  - Wald: Stilprobe, Bausatz, Ausgestaltung mit `platzierung.json` und Gelände-Karten unter `FirstGame_ArtPack/world3d/level1/` (unfertig, Einbau nicht begonnen). Probelauf des Bauers auf diesem Stand (`--world wald --dry`): 52 Teile wandeln vollständig um, 878 Plätze; dem Bauer fehlen noch Regeln für die Rollen `stamm`, `krone`, `insel`, `ueberhang`, den Marker `licht_pflanze` und vier Abschnitte des Plans ([[Bugs & Ideen]] „Drei 3D-Level“ (2)). `boss_schaustueck` erwartet das Außentor aus dem Tempel-Bausatz.
+  - Wald: bestätigte Stilrichtung, 86 Bausatzteile, 878 feste Platzierungen, fünf Zugangsverschlüsse, drei Gelände-Karten und sieben Blender-Bilder unter `FirstGame_ArtPack/world3d/level1/`. Export/Format PASS, Einbau/Laufzeit NOT RUN. Der Bausatz-Bauer muss die neuen Rollen, Lichtmarker und Platzierungsabschnitte auswerten ([[Bugs & Ideen]] „Drei 3D-Level“ (2)). `boss_schaustueck` erwartet das Außentor aus dem Tempel-Bausatz.
   - Tempel-Stilprobe unter `FirstGame_ArtPack/world3d/tempel/README.md`; der Look des Haupthofs wartet auf das Urteil des Nutzers.
   - Restposten geliefert (Uralter Golem, Nordblitze, Partikelsymbol, fünf Fundorte), Einbau/Laufzeit NOT RUN ([[LOG]]).
 - **Teil B (Effekte):** umgesetzt; 89 Einträge „Einbau offen“ ([[Effekt-Bestand]]).
@@ -36,4 +36,4 @@ agent: Claude
 - Die 13 Wünsche aus dem Spieltest ([[Bugs & Ideen]], erster Abschnitt); Bossleben ×10 braucht einen ausdrücklichen Auftrag.
 - Persönliche Abnahme: Zufallszugang, Tempel-Rohbau, Versunkener Tempel; [[Welt 3D]] „Probleme“.
 - GameMaker: beim Öffnen „Neu laden“ wählen (Raum und Skript sind umbenannt). `ObjectSpawner/Step_0.gml` (Leerzeile der IDE) ist nicht committet. Die Commits seit Teil A sind lokal (nicht gepusht).
-- Fremde unversionierte Ordner (`.cache/`, `FirstGame_ArtPack/audio/`, Boss-Entwürfe, `preview-tools`) und die Wald-Lieferung von Codex unverändert lassen.
+- Fremde unversionierte Ordner (`.cache/`, `FirstGame_ArtPack/audio/`, Boss-Entwürfe, `preview-tools`) unverändert lassen.

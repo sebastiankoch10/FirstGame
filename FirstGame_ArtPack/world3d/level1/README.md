@@ -150,3 +150,25 @@ python FirstGame_ArtPack/world3d/level1/quellen/pruefen_bausatz_wald.py
 | [wurzelteppich](bausatz/wurzelteppich/wurzelteppich.json) | 3,82 × 0,96 × 0,11 | 320 | rinde_farbe | — |
 
 </details>
+
+## Paket 3 · Ausgestaltung
+
+Der Wald ist über dem [Grundriss](grundriss/grundriss.json) von Claude aufgebaut. Die 85,33 × 85,33 m große Karte enthält 878 feste Platzierungen und 74 Grundrissanker einschließlich der Torreserve. [Platzierungsdatei](platzierung.json) enthalten Meterkoordinaten, Z-Drehungen, Skalierung und für jede Stamm-Kronen-Kombination eine gemeinsame Baum-ID. Die Quellfassung des Grundrisses ist über SHA-256 im Export festgehalten. Der gepackte [Blender-Aufbau](quellen/ausgestaltung.blend) enthält die ganze Welt.
+
+| Karte | Werte |
+|---|---|
+| [Bodenkarte](bodenkarte.png) | Rot = Moos, Grün = Laub, Blau = Plattenweg, Schwarz = Erde. Die Kanalwerte geben die Deckkraft an. |
+| [Bodenkarte 2](bodenkarte_2.png) | Rot = ruhiger, dunkler Boden der Bosslichtung. Grün und Blau sind 0. |
+| [Wasserkarte](wasserkarte.png) | Weiß = flaches Wasser des Spiegelbachs, Schwarz = trocken. |
+
+Alle drei Karten sind 1024 × 1024 Pixel groß, Norden liegt oben. Der begehbare Boden liegt bei Z = 0 m. Kronen sind als ausblendbare Teile gekennzeichnet. Die fünf Zugänge zur Bosslichtung bleiben in den festen Platzierungen frei. Die Einträge in `torverschluesse` liefern Position und Drehung für den Einbau der jeweils geschlossenen Zugänge. Am Rand des Südzugangs sind die Teile höchstens 1,2 m hoch. Die Aussparung `boss_schaustueck` bei X = 0 m, Y = 35,15 m und Z = 0 m nimmt das 12 m breite Außentor aus dem Tempel-Bausatz auf. Bis zu dieser Lieferung ist dort der Anlauf aus Platten und Wurzeln zu sehen.
+
+[Mondpilzruine](ausgestaltung/pilzruine.png) · [Urbaum](ausgestaltung/urbaum.png) · [Spiegelbach](ausgestaltung/bach.png) · [Wächter](ausgestaltung/waechter.png) · [Roter Hain](ausgestaltung/roter_hain.png) · [Laternenpfad](ausgestaltung/laternenpfad.png) · [Bosslichtung, Südzugang](ausgestaltung/bosslichtung.png)
+
+```powershell
+python FirstGame_ArtPack/world3d/level1/quellen/ausgestalten_wald.py
+python FirstGame_ArtPack/world3d/level1/quellen/materialkarte_vorschau.py
+& 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe' -b --factory-startup --python-exit-code 1 -P FirstGame_ArtPack/world3d/level1/quellen/vorschau_ausgestaltung_wald.py
+```
+
+**PASS** für Grundrissabgleich, Platzierungsformat, Karten, Maße der Zugänge und Blender-Bilder. `build_kit.py --world wald --dry` konnte alle 52 fest platzierten Teile umwandeln. Der Probelauf meldet Claude die noch fehlenden Regeln für Rollen, Lichtmarker, Kronen und die zusätzlichen Platzierungsabschnitte. **NOT RUN** für Import und Laufzeit. Wasser, Licht und Kronenausblendung sind in Blender angenähert. Lesbarkeit in Bewegung, Wind und die Verdeckung von Gegnern bleiben im Spiel zu prüfen.
