@@ -1,0 +1,1667 @@
+{
+  "tor_aussen": {
+    "name": "tor_aussen",
+    "masse_m": [
+      12.0,
+      3.54,
+      6.67
+    ],
+    "dreiecke": 4802,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png",
+      "materialien/tempel_bronze/tempel_bronze_farbe.png",
+      "materialien/wein_blatt/wein_blatt_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "kalkstein_hoch",
+      "tempel_bronze",
+      "wein_blatt"
+    ],
+    "licht_marker": [
+      {
+        "art": "licht_feuer",
+        "position_m": [
+          -4.610000133514404,
+          -1.649999976158142,
+          2.559999942779541
+        ]
+      },
+      {
+        "art": "licht_feuer",
+        "position_m": [
+          4.610000133514404,
+          -1.649999976158142,
+          2.559999942779541
+        ]
+      }
+    ],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Schauseite nach Süden. Flügel sitzen getrennt am Scharnier.",
+    "lichte_breite_m": 6.84,
+    "fluegel": [
+      {
+        "teil": "tor_aussen_fluegel_w",
+        "position_m": [
+          -1.715,
+          -0.12,
+          0
+        ],
+        "drehpunkt_m": [
+          -3.414,
+          -0.12,
+          0.13
+        ]
+      },
+      {
+        "teil": "tor_aussen_fluegel_o",
+        "position_m": [
+          1.715,
+          -0.12,
+          0
+        ],
+        "drehpunkt_m": [
+          3.414,
+          -0.12,
+          0.13
+        ]
+      }
+    ]
+  },
+  "tor_aussen_fluegel_w": {
+    "name": "tor_aussen_fluegel_w",
+    "masse_m": [
+      3.43,
+      0.562,
+      5.2745
+    ],
+    "dreiecke": 2002,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/tempel_bronze/tempel_bronze_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "tempel_bronze"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Geschlossene Pose. Scharnier im Objektkoordinatensystem.",
+    "drehpunkt_lokal_m": [
+      -1.699,
+      0,
+      0.13
+    ]
+  },
+  "tor_aussen_fluegel_o": {
+    "name": "tor_aussen_fluegel_o",
+    "masse_m": [
+      3.43,
+      0.562,
+      5.2745
+    ],
+    "dreiecke": 2002,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/tempel_bronze/tempel_bronze_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "tempel_bronze"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Geschlossene Pose. Scharnier im Objektkoordinatensystem.",
+    "drehpunkt_lokal_m": [
+      1.699,
+      0,
+      0.13
+    ]
+  },
+  "verschluss_a": {
+    "name": "verschluss_a",
+    "masse_m": [
+      6.0,
+      0.5615,
+      3.241
+    ],
+    "dreiecke": 1746,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/tempel_bronze/tempel_bronze_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "tempel_bronze"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Separater Laufzeitverschluss, Öffnungsbreite entlang X."
+  },
+  "verschluss_b": {
+    "name": "verschluss_b",
+    "masse_m": [
+      6.0,
+      0.3298,
+      3.13
+    ],
+    "dreiecke": 930,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/tempel_bronze/tempel_bronze_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "tempel_bronze"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Separater Laufzeitverschluss, Öffnungsbreite entlang X."
+  },
+  "verschluss_sued": {
+    "name": "verschluss_sued",
+    "masse_m": [
+      6.0,
+      0.24,
+      1.05
+    ],
+    "dreiecke": 740,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/tempel_bronze/tempel_bronze_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "tempel_bronze"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Separater Laufzeitverschluss, Öffnungsbreite entlang X."
+  },
+  "abstieg": {
+    "name": "abstieg",
+    "masse_m": [
+      14.0,
+      7.395,
+      3.83
+    ],
+    "dreiecke": 7212,
+    "texturen": [
+      "materialien/abstieg_glimmstein/abstieg_glimmstein_farbe.png",
+      "materialien/abstieg_glimmstein/abstieg_glimmstein_leuchten.png",
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png",
+      "materialien/nassstein/nassstein_farbe.png"
+    ],
+    "materialien": [
+      "abstieg_glimmstein",
+      "kalkstein_dunkel",
+      "kalkstein_hoch",
+      "nassstein"
+    ],
+    "licht_marker": [
+      {
+        "art": "licht_koralle",
+        "position_m": [
+          -2.9200000762939453,
+          2.2074999809265137,
+          0.9800000190734863
+        ]
+      },
+      {
+        "art": "licht_koralle",
+        "position_m": [
+          2.9200000762939453,
+          2.2074999809265137,
+          0.9800000190734863
+        ]
+      }
+    ],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Mit Z = -3,48 m liegt der erste Tritt exakt bei Z = 0. Das Wasser liegt auf dem unteren Absatz.",
+    "einbau_z_m": -3.48,
+    "boden_oeffnung_m": [
+      -3.6,
+      -3.69,
+      3.6,
+      3.69
+    ],
+    "licht_vorschlag": {
+      "licht_koralle": {
+        "farbe_rgb": [
+          71,
+          194,
+          163
+        ],
+        "radius_m": 4.6
+      }
+    }
+  },
+  "abstieg_siegel": {
+    "name": "abstieg_siegel",
+    "masse_m": [
+      7.19,
+      0.919,
+      0.84
+    ],
+    "dreiecke": 972,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png",
+      "materialien/tempel_bronze/tempel_bronze_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "kalkstein_hoch",
+      "tempel_bronze"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Beweglicher Sperrriegel am Treppenkopf. Lässt den unteren Schein sichtbar."
+  },
+  "aussenmauer": {
+    "name": "aussenmauer",
+    "masse_m": [
+      5.98,
+      1.25,
+      4.0705
+    ],
+    "dreiecke": 1368,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "kalkstein_hoch"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "hofmauer": {
+    "name": "hofmauer",
+    "masse_m": [
+      3.99,
+      0.82,
+      3.0005
+    ],
+    "dreiecke": 888,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "kalkstein_hoch"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "hofmauer_bruch": {
+    "name": "hofmauer_bruch",
+    "masse_m": [
+      3.982,
+      0.71,
+      2.277
+    ],
+    "dreiecke": 636,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "kalkstein_hoch"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "bruestung": {
+    "name": "bruestung",
+    "masse_m": [
+      3.99,
+      0.78,
+      0.9805
+    ],
+    "dreiecke": 708,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "kalkstein_hoch"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "mauerecke_niedrig": {
+    "name": "mauerecke_niedrig",
+    "masse_m": [
+      2.462,
+      0.54,
+      0.841
+    ],
+    "dreiecke": 336,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "kalkstein_hoch"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "fenstermauer": {
+    "name": "fenstermauer",
+    "masse_m": [
+      4.13,
+      0.83,
+      3.5563
+    ],
+    "dreiecke": 936,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "kalkstein_hoch"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "saeule_ganz": {
+    "name": "saeule_ganz",
+    "masse_m": [
+      1.32,
+      1.32,
+      4.745
+    ],
+    "dreiecke": 888,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png",
+      "materialien/tempel_bronze/tempel_bronze_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "kalkstein_hoch",
+      "tempel_bronze"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "saeule_bruch": {
+    "name": "saeule_bruch",
+    "masse_m": [
+      1.335,
+      1.22,
+      2.1764
+    ],
+    "dreiecke": 308,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "kalkstein_hoch"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "saeule_vordergrund": {
+    "name": "saeule_vordergrund",
+    "masse_m": [
+      1.335,
+      1.22,
+      1.1995
+    ],
+    "dreiecke": 308,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "kalkstein_hoch"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "saeulentrommel": {
+    "name": "saeulentrommel",
+    "masse_m": [
+      1.3829,
+      1.12,
+      1.1029
+    ],
+    "dreiecke": 148,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "kalkstein_hoch"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "saeulengang_ecke": {
+    "name": "saeulengang_ecke",
+    "masse_m": [
+      3.14,
+      3.14,
+      3.595
+    ],
+    "dreiecke": 1020,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "kalkstein_hoch"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "saeulengang_ende": {
+    "name": "saeulengang_ende",
+    "masse_m": [
+      2.065,
+      1.32,
+      4.175
+    ],
+    "dreiecke": 996,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png",
+      "materialien/tempel_bronze/tempel_bronze_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "kalkstein_hoch",
+      "tempel_bronze"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "gebaelkrest": {
+    "name": "gebaelkrest",
+    "masse_m": [
+      2.5,
+      0.71,
+      0.53
+    ],
+    "dreiecke": 864,
+    "texturen": [
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png",
+      "materialien/tempel_bronze/tempel_bronze_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_hoch",
+      "tempel_bronze"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "hoftor": {
+    "name": "hoftor",
+    "masse_m": [
+      6.52,
+      1.2082,
+      4.235
+    ],
+    "dreiecke": 2190,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png",
+      "materialien/tempel_bronze/tempel_bronze_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "kalkstein_hoch",
+      "tempel_bronze"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Offene Laibung mit 5 m Durchgang. Bodenpunkt in der Öffnungsmitte.",
+    "lichte_breite_m": 5
+  },
+  "hallentor_rahmen": {
+    "name": "hallentor_rahmen",
+    "masse_m": [
+      7.52,
+      1.2082,
+      4.235
+    ],
+    "dreiecke": 2190,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png",
+      "materialien/tempel_bronze/tempel_bronze_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "kalkstein_hoch",
+      "tempel_bronze"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Offene Laibung mit 6 m Durchgang. Bodenpunkt in der Öffnungsmitte.",
+    "lichte_breite_m": 6
+  },
+  "hallentor_west": {
+    "name": "hallentor_west",
+    "masse_m": [
+      7.52,
+      1.0482,
+      4.0112
+    ],
+    "dreiecke": 2036,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png",
+      "materialien/tempel_bronze/tempel_bronze_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "kalkstein_hoch",
+      "tempel_bronze"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Offene Laibung mit 6 m Durchgang. Bodenpunkt in der Öffnungsmitte.",
+    "lichte_breite_m": 6
+  },
+  "hallentor_nordwest": {
+    "name": "hallentor_nordwest",
+    "masse_m": [
+      7.52,
+      1.02,
+      3.95
+    ],
+    "dreiecke": 1608,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "kalkstein_hoch"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Offene Laibung mit 6 m Durchgang. Bodenpunkt in der Öffnungsmitte.",
+    "lichte_breite_m": 6
+  },
+  "hallentor_nordost": {
+    "name": "hallentor_nordost",
+    "masse_m": [
+      7.52,
+      1.02,
+      2.72
+    ],
+    "dreiecke": 1080,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "kalkstein_hoch"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Offene Laibung mit 6 m Durchgang. Bodenpunkt in der Öffnungsmitte.",
+    "lichte_breite_m": 6
+  },
+  "bogen_ganz": {
+    "name": "bogen_ganz",
+    "masse_m": [
+      5.82,
+      1.0482,
+      4.0533
+    ],
+    "dreiecke": 2036,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png",
+      "materialien/tempel_bronze/tempel_bronze_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "kalkstein_hoch",
+      "tempel_bronze"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Offene Laibung mit 4.3 m Durchgang. Bodenpunkt in der Öffnungsmitte.",
+    "lichte_breite_m": 4.3
+  },
+  "bogen_gebrochen": {
+    "name": "bogen_gebrochen",
+    "masse_m": [
+      5.82,
+      1.02,
+      3.9901
+    ],
+    "dreiecke": 1608,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "kalkstein_hoch"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Offene Laibung mit 4.3 m Durchgang. Bodenpunkt in der Öffnungsmitte.",
+    "lichte_breite_m": 4.3
+  },
+  "feuerschale_gross": {
+    "name": "feuerschale_gross",
+    "masse_m": [
+      1.1941,
+      1.04,
+      1.14
+    ],
+    "dreiecke": 416,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png",
+      "materialien/tempel_bronze/tempel_bronze_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "kalkstein_hoch",
+      "tempel_bronze"
+    ],
+    "licht_marker": [
+      {
+        "art": "licht_feuer",
+        "position_m": [
+          0.0019311010837554932,
+          0.0,
+          1.0199999809265137
+        ]
+      }
+    ],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "fackelhalter": {
+    "name": "fackelhalter",
+    "masse_m": [
+      0.51,
+      0.675,
+      0.66
+    ],
+    "dreiecke": 340,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/tempel_bronze/tempel_bronze_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "tempel_bronze"
+    ],
+    "licht_marker": [
+      {
+        "art": "licht_feuer",
+        "position_m": [
+          0.0,
+          -0.12749996781349182,
+          0.6700000166893005
+        ]
+      }
+    ],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "kerzengruppe": {
+    "name": "kerzengruppe",
+    "masse_m": [
+      1.19,
+      1.0756,
+      0.276
+    ],
+    "dreiecke": 252,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "kalkstein_hoch"
+    ],
+    "licht_marker": [
+      {
+        "art": "licht_kerze",
+        "position_m": [
+          0.0,
+          0.022810637950897217,
+          0.2980000078678131
+        ]
+      }
+    ],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "kerzenfeld": {
+    "name": "kerzenfeld",
+    "masse_m": [
+      3.3184,
+      1.7285,
+      0.294
+    ],
+    "dreiecke": 1044,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "kalkstein_hoch"
+    ],
+    "licht_marker": [
+      {
+        "art": "licht_kerze",
+        "position_m": [
+          -1.0641837120056152,
+          -0.1507265269756317,
+          0.26499998569488525
+        ]
+      },
+      {
+        "art": "licht_kerze",
+        "position_m": [
+          -0.08418375253677368,
+          0.3492734730243683,
+          0.26499998569488525
+        ]
+      },
+      {
+        "art": "licht_kerze",
+        "position_m": [
+          0.8958162665367126,
+          -0.1507265269756317,
+          0.26499998569488525
+        ]
+      }
+    ],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "banner": {
+    "name": "banner",
+    "masse_m": [
+      1.74,
+      0.1288,
+      2.227
+    ],
+    "dreiecke": 348,
+    "texturen": [
+      "materialien/bannerstoff/bannerstoff_farbe.png",
+      "materialien/tempel_bronze/tempel_bronze_farbe.png"
+    ],
+    "materialien": [
+      "bannerstoff",
+      "tempel_bronze"
+    ],
+    "licht_marker": [],
+    "schwingt": true,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Oberer Ansatz fest, Biegegewicht am freien unteren Ende (Vertex-Rot)."
+  },
+  "wein": {
+    "name": "wein",
+    "masse_m": [
+      1.5111,
+      0.3131,
+      2.39
+    ],
+    "dreiecke": 72,
+    "texturen": [
+      "materialien/wein_blatt/wein_blatt_farbe.png"
+    ],
+    "materialien": [
+      "wein_blatt"
+    ],
+    "licht_marker": [],
+    "schwingt": true,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Oberer Ansatz fest, Biegegewicht am freien unteren Ende (Vertex-Rot)."
+  },
+  "altar": {
+    "name": "altar",
+    "masse_m": [
+      2.08,
+      1.31,
+      1.08
+    ],
+    "dreiecke": 512,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png",
+      "materialien/tempel_bronze/tempel_bronze_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "kalkstein_hoch",
+      "tempel_bronze"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "opferschale": {
+    "name": "opferschale",
+    "masse_m": [
+      0.86,
+      0.86,
+      0.27
+    ],
+    "dreiecke": 456,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/tempel_bronze/tempel_bronze_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "tempel_bronze"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "beckenrand": {
+    "name": "beckenrand",
+    "masse_m": [
+      3.0282,
+      3.0391,
+      0.34
+    ],
+    "dreiecke": 1836,
+    "texturen": [
+      "materialien/nassstein/nassstein_farbe.png"
+    ],
+    "materialien": [
+      "nassstein"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Kleine Schale. Das Wasser ist ein separates Element."
+  },
+  "wasserrinne": {
+    "name": "wasserrinne",
+    "masse_m": [
+      1.09,
+      2.05,
+      0.21
+    ],
+    "dreiecke": 648,
+    "texturen": [
+      "materialien/nassstein/nassstein_farbe.png"
+    ],
+    "materialien": [
+      "nassstein"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Wasser zwischen den beiden seitlichen Einfassungen."
+  },
+  "statue_bruch": {
+    "name": "statue_bruch",
+    "masse_m": [
+      1.31,
+      1.17,
+      1.2172
+    ],
+    "dreiecke": 226,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png",
+      "materialien/tempel_bronze/tempel_bronze_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "kalkstein_hoch",
+      "tempel_bronze"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "statue_fragment": {
+    "name": "statue_fragment",
+    "masse_m": [
+      0.7938,
+      0.8179,
+      0.5935
+    ],
+    "dreiecke": 188,
+    "texturen": [
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png",
+      "materialien/tempel_bronze/tempel_bronze_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_hoch",
+      "tempel_bronze"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "glimmbecken": {
+    "name": "glimmbecken",
+    "masse_m": [
+      1.5938,
+      1.43,
+      1.0166
+    ],
+    "dreiecke": 364,
+    "texturen": [
+      "materialien/abstieg_glimmstein/abstieg_glimmstein_farbe.png",
+      "materialien/abstieg_glimmstein/abstieg_glimmstein_leuchten.png",
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png"
+    ],
+    "materialien": [
+      "abstieg_glimmstein",
+      "kalkstein_dunkel"
+    ],
+    "licht_marker": [
+      {
+        "art": "licht_koralle",
+        "position_m": [
+          -0.006880074739456177,
+          0.0,
+          0.8100000023841858
+        ]
+      }
+    ],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Türkises Licht nur als Weltakzent.",
+    "licht_vorschlag": {
+      "licht_koralle": {
+        "farbe_rgb": [
+          69,
+          179,
+          156
+        ],
+        "radius_m": 3.6
+      }
+    }
+  },
+  "truemmer": {
+    "name": "truemmer",
+    "masse_m": [
+      1.6287,
+      1.3126,
+      0.2264
+    ],
+    "dreiecke": 864,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "kalkstein_hoch"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "fundort_ruine": {
+    "name": "fundort_ruine",
+    "masse_m": [
+      3.96,
+      3.96,
+      1.52
+    ],
+    "dreiecke": 864,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "kalkstein_hoch"
+    ],
+    "licht_marker": [
+      {
+        "art": "licht_kerze",
+        "position_m": [
+          0.0,
+          1.25,
+          0.7200000286102295
+        ]
+      }
+    ],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Stellfläche 4 × 4 m. Auftritt in der Mitte flach. Ein Licht-Marker."
+  },
+  "fundort_altar": {
+    "name": "fundort_altar",
+    "masse_m": [
+      3.96,
+      3.96,
+      1.05
+    ],
+    "dreiecke": 944,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png",
+      "materialien/tempel_bronze/tempel_bronze_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "kalkstein_hoch",
+      "tempel_bronze"
+    ],
+    "licht_marker": [
+      {
+        "art": "licht_kerze",
+        "position_m": [
+          0.0,
+          1.25,
+          1.0
+        ]
+      }
+    ],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Stellfläche 4 × 4 m. Auftritt in der Mitte flach. Ein Licht-Marker."
+  },
+  "fundort_quelle": {
+    "name": "fundort_quelle",
+    "masse_m": [
+      3.96,
+      3.96,
+      0.8371
+    ],
+    "dreiecke": 1340,
+    "texturen": [
+      "materialien/abstieg_glimmstein/abstieg_glimmstein_farbe.png",
+      "materialien/abstieg_glimmstein/abstieg_glimmstein_leuchten.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png",
+      "materialien/nassstein/nassstein_farbe.png"
+    ],
+    "materialien": [
+      "abstieg_glimmstein",
+      "kalkstein_hoch",
+      "nassstein"
+    ],
+    "licht_marker": [
+      {
+        "art": "licht_koralle",
+        "position_m": [
+          0.0,
+          1.25,
+          0.7200000286102295
+        ]
+      }
+    ],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Stellfläche 4 × 4 m. Auftritt in der Mitte flach. Ein Licht-Marker."
+  },
+  "fundort_schrein": {
+    "name": "fundort_schrein",
+    "masse_m": [
+      3.96,
+      3.96,
+      1.695
+    ],
+    "dreiecke": 882,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png",
+      "materialien/tempel_bronze/tempel_bronze_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "kalkstein_hoch",
+      "tempel_bronze"
+    ],
+    "licht_marker": [
+      {
+        "art": "licht_kerze",
+        "position_m": [
+          0.0,
+          1.25,
+          0.7200000286102295
+        ]
+      }
+    ],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Stellfläche 4 × 4 m. Auftritt in der Mitte flach. Ein Licht-Marker."
+  },
+  "fundort_lager": {
+    "name": "fundort_lager",
+    "masse_m": [
+      3.96,
+      3.96,
+      0.6175
+    ],
+    "dreiecke": 972,
+    "texturen": [
+      "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+      "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png",
+      "materialien/tempel_bronze/tempel_bronze_farbe.png"
+    ],
+    "materialien": [
+      "kalkstein_dunkel",
+      "kalkstein_hoch",
+      "tempel_bronze"
+    ],
+    "licht_marker": [
+      {
+        "art": "licht_kerze",
+        "position_m": [
+          0.0,
+          1.25,
+          0.7200000286102295
+        ]
+      }
+    ],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Stellfläche 4 × 4 m. Auftritt in der Mitte flach. Ein Licht-Marker."
+  },
+  "decal_riss": {
+    "name": "decal_riss",
+    "masse_m": [
+      2.4,
+      0.95,
+      0.0
+    ],
+    "dreiecke": 72,
+    "texturen": [
+      "materialien/decal_riss/decal_riss_farbe.png"
+    ],
+    "materialien": [
+      "decal_riss"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Liegt flach am Boden. Beim Einbau geringer Tiefenversatz."
+  },
+  "decal_moos": {
+    "name": "decal_moos",
+    "masse_m": [
+      1.43,
+      1.16,
+      0.0
+    ],
+    "dreiecke": 72,
+    "texturen": [
+      "materialien/decal_moos/decal_moos_farbe.png"
+    ],
+    "materialien": [
+      "decal_moos"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Liegt flach am Boden. Beim Einbau geringer Tiefenversatz."
+  },
+  "decal_laub": {
+    "name": "decal_laub",
+    "masse_m": [
+      1.6,
+      1.16,
+      0.0
+    ],
+    "dreiecke": 72,
+    "texturen": [
+      "materialien/decal_laub/decal_laub_farbe.png"
+    ],
+    "materialien": [
+      "decal_laub"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Liegt flach am Boden. Beim Einbau geringer Tiefenversatz."
+  },
+  "decal_wurzeln": {
+    "name": "decal_wurzeln",
+    "masse_m": [
+      2.3,
+      1.43,
+      0.0
+    ],
+    "dreiecke": 72,
+    "texturen": [
+      "materialien/decal_wurzeln/decal_wurzeln_farbe.png"
+    ],
+    "materialien": [
+      "decal_wurzeln"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Liegt flach am Boden. Beim Einbau geringer Tiefenversatz."
+  },
+  "decal_rinne": {
+    "name": "decal_rinne",
+    "masse_m": [
+      3.2,
+      0.47,
+      0.0
+    ],
+    "dreiecke": 72,
+    "texturen": [
+      "materialien/decal_rinne/decal_rinne_farbe.png"
+    ],
+    "materialien": [
+      "decal_rinne"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Liegt flach am Boden. Beim Einbau geringer Tiefenversatz."
+  },
+  "decal_russ": {
+    "name": "decal_russ",
+    "masse_m": [
+      1.56,
+      1.31,
+      0.0
+    ],
+    "dreiecke": 72,
+    "texturen": [
+      "materialien/decal_russ/decal_russ_farbe.png"
+    ],
+    "materialien": [
+      "decal_russ"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Liegt flach am Boden. Beim Einbau geringer Tiefenversatz."
+  }
+}

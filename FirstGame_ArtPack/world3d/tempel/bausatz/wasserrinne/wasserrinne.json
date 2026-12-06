@@ -1,0 +1,25 @@
+{
+  "name": "wasserrinne",
+  "masse_m": [
+    1.09,
+    2.05,
+    0.21
+  ],
+  "dreiecke": 648,
+  "texturen": [
+    "materialien/nassstein/nassstein_farbe.png"
+  ],
+  "materialien": [
+    "nassstein"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Wasser zwischen den beiden seitlichen Einfassungen."
+}

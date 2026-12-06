@@ -1,0 +1,27 @@
+{
+  "name": "opferschale",
+  "masse_m": [
+    0.86,
+    0.86,
+    0.27
+  ],
+  "dreiecke": 456,
+  "texturen": [
+    "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+    "materialien/tempel_bronze/tempel_bronze_farbe.png"
+  ],
+  "materialien": [
+    "kalkstein_dunkel",
+    "tempel_bronze"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

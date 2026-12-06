@@ -1,0 +1,27 @@
+{
+  "name": "gebaelkrest",
+  "masse_m": [
+    2.5,
+    0.71,
+    0.53
+  ],
+  "dreiecke": 864,
+  "texturen": [
+    "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png",
+    "materialien/tempel_bronze/tempel_bronze_farbe.png"
+  ],
+  "materialien": [
+    "kalkstein_hoch",
+    "tempel_bronze"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

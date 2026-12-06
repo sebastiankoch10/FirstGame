@@ -1,0 +1,25 @@
+{
+  "name": "beckenrand",
+  "masse_m": [
+    3.0282,
+    3.0391,
+    0.34
+  ],
+  "dreiecke": 1836,
+  "texturen": [
+    "materialien/nassstein/nassstein_farbe.png"
+  ],
+  "materialien": [
+    "nassstein"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Kleine Schale. Das Wasser ist ein separates Element."
+}

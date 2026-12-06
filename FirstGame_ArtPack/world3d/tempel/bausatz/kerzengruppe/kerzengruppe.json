@@ -1,0 +1,36 @@
+{
+  "name": "kerzengruppe",
+  "masse_m": [
+    1.19,
+    1.0756,
+    0.276
+  ],
+  "dreiecke": 252,
+  "texturen": [
+    "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+    "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png"
+  ],
+  "materialien": [
+    "kalkstein_dunkel",
+    "kalkstein_hoch"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_kerze",
+      "position_m": [
+        0.0,
+        0.022810637950897217,
+        0.2980000078678131
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

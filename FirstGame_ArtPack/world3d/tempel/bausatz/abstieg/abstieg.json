@@ -1,0 +1,66 @@
+{
+  "name": "abstieg",
+  "masse_m": [
+    14.0,
+    7.395,
+    3.83
+  ],
+  "dreiecke": 7212,
+  "texturen": [
+    "materialien/abstieg_glimmstein/abstieg_glimmstein_farbe.png",
+    "materialien/abstieg_glimmstein/abstieg_glimmstein_leuchten.png",
+    "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+    "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png",
+    "materialien/nassstein/nassstein_farbe.png"
+  ],
+  "materialien": [
+    "abstieg_glimmstein",
+    "kalkstein_dunkel",
+    "kalkstein_hoch",
+    "nassstein"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_koralle",
+      "position_m": [
+        -2.9200000762939453,
+        2.2074999809265137,
+        0.9800000190734863
+      ]
+    },
+    {
+      "art": "licht_koralle",
+      "position_m": [
+        2.9200000762939453,
+        2.2074999809265137,
+        0.9800000190734863
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Mit Z = -3,48 m liegt der erste Tritt exakt bei Z = 0. Das Wasser liegt auf dem unteren Absatz.",
+  "einbau_z_m": -3.48,
+  "boden_oeffnung_m": [
+    -3.6,
+    -3.69,
+    3.6,
+    3.69
+  ],
+  "licht_vorschlag": {
+    "licht_koralle": {
+      "farbe_rgb": [
+        71,
+        194,
+        163
+      ],
+      "radius_m": 4.6
+    }
+  }
+}

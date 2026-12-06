@@ -1,0 +1,36 @@
+{
+  "name": "fundort_ruine",
+  "masse_m": [
+    3.96,
+    3.96,
+    1.52
+  ],
+  "dreiecke": 864,
+  "texturen": [
+    "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+    "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png"
+  ],
+  "materialien": [
+    "kalkstein_dunkel",
+    "kalkstein_hoch"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_kerze",
+      "position_m": [
+        0.0,
+        1.25,
+        0.7200000286102295
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Stellfläche 4 × 4 m. Auftritt in der Mitte flach. Ein Licht-Marker."
+}

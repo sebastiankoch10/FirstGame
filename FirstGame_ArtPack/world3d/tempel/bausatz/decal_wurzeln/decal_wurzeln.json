@@ -1,0 +1,25 @@
+{
+  "name": "decal_wurzeln",
+  "masse_m": [
+    2.3,
+    1.43,
+    0.0
+  ],
+  "dreiecke": 72,
+  "texturen": [
+    "materialien/decal_wurzeln/decal_wurzeln_farbe.png"
+  ],
+  "materialien": [
+    "decal_wurzeln"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Liegt flach am Boden. Beim Einbau geringer Tiefenversatz."
+}

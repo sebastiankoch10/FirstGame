@@ -1,0 +1,32 @@
+{
+  "name": "tor_aussen_fluegel_w",
+  "masse_m": [
+    3.43,
+    0.562,
+    5.2745
+  ],
+  "dreiecke": 2002,
+  "texturen": [
+    "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+    "materialien/tempel_bronze/tempel_bronze_farbe.png"
+  ],
+  "materialien": [
+    "kalkstein_dunkel",
+    "tempel_bronze"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Geschlossene Pose. Scharnier im Objektkoordinatensystem.",
+  "drehpunkt_lokal_m": [
+    -1.699,
+    0,
+    0.13
+  ]
+}

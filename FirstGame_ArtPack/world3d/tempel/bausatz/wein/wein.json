@@ -1,0 +1,25 @@
+{
+  "name": "wein",
+  "masse_m": [
+    1.5111,
+    0.3131,
+    2.39
+  ],
+  "dreiecke": 72,
+  "texturen": [
+    "materialien/wein_blatt/wein_blatt_farbe.png"
+  ],
+  "materialien": [
+    "wein_blatt"
+  ],
+  "licht_marker": [],
+  "schwingt": true,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Oberer Ansatz fest, Biegegewicht am freien unteren Ende (Vertex-Rot)."
+}

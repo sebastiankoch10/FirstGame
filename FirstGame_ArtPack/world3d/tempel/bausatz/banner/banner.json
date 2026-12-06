@@ -1,0 +1,27 @@
+{
+  "name": "banner",
+  "masse_m": [
+    1.74,
+    0.1288,
+    2.227
+  ],
+  "dreiecke": 348,
+  "texturen": [
+    "materialien/bannerstoff/bannerstoff_farbe.png",
+    "materialien/tempel_bronze/tempel_bronze_farbe.png"
+  ],
+  "materialien": [
+    "bannerstoff",
+    "tempel_bronze"
+  ],
+  "licht_marker": [],
+  "schwingt": true,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Oberer Ansatz fest, Biegegewicht am freien unteren Ende (Vertex-Rot)."
+}

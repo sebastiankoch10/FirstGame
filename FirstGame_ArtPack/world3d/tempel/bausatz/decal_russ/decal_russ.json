@@ -1,0 +1,25 @@
+{
+  "name": "decal_russ",
+  "masse_m": [
+    1.56,
+    1.31,
+    0.0
+  ],
+  "dreiecke": 72,
+  "texturen": [
+    "materialien/decal_russ/decal_russ_farbe.png"
+  ],
+  "materialien": [
+    "decal_russ"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Liegt flach am Boden. Beim Einbau geringer Tiefenversatz."
+}

@@ -1,0 +1,27 @@
+{
+  "name": "saeulengang_ecke",
+  "masse_m": [
+    3.14,
+    3.14,
+    3.595
+  ],
+  "dreiecke": 1020,
+  "texturen": [
+    "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+    "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png"
+  ],
+  "materialien": [
+    "kalkstein_dunkel",
+    "kalkstein_hoch"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

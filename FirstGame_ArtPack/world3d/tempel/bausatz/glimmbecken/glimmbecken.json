@@ -1,0 +1,47 @@
+{
+  "name": "glimmbecken",
+  "masse_m": [
+    1.5938,
+    1.43,
+    1.0166
+  ],
+  "dreiecke": 364,
+  "texturen": [
+    "materialien/abstieg_glimmstein/abstieg_glimmstein_farbe.png",
+    "materialien/abstieg_glimmstein/abstieg_glimmstein_leuchten.png",
+    "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png"
+  ],
+  "materialien": [
+    "abstieg_glimmstein",
+    "kalkstein_dunkel"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_koralle",
+      "position_m": [
+        -0.006880074739456177,
+        0.0,
+        0.8100000023841858
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Türkises Licht nur als Weltakzent.",
+  "licht_vorschlag": {
+    "licht_koralle": {
+      "farbe_rgb": [
+        69,
+        179,
+        156
+      ],
+      "radius_m": 3.6
+    }
+  }
+}

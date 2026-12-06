@@ -1,0 +1,52 @@
+{
+  "name": "kerzenfeld",
+  "masse_m": [
+    3.3184,
+    1.7285,
+    0.294
+  ],
+  "dreiecke": 1044,
+  "texturen": [
+    "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+    "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png"
+  ],
+  "materialien": [
+    "kalkstein_dunkel",
+    "kalkstein_hoch"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_kerze",
+      "position_m": [
+        -1.0641837120056152,
+        -0.1507265269756317,
+        0.26499998569488525
+      ]
+    },
+    {
+      "art": "licht_kerze",
+      "position_m": [
+        -0.08418375253677368,
+        0.3492734730243683,
+        0.26499998569488525
+      ]
+    },
+    {
+      "art": "licht_kerze",
+      "position_m": [
+        0.8958162665367126,
+        -0.1507265269756317,
+        0.26499998569488525
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

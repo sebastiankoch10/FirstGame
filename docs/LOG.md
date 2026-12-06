@@ -7,6 +7,9 @@ updated: 2026-12-06
 ### 2026-12-06 · Claude · Zweiter Spieltest des Nutzers gesammelt
 - 13 diktierte Wünsche als Punkte 14 bis 26 in [[Bugs & Ideen]] (Talentfenster, Reaktionstexte, Auto-Hits und Samurai, Hit-Folge, Gegner im Versunkenen Tempel, Marker und Minimap, Bosse und Eliten). Nichts umgesetzt; der Plan mit Fragen und Kollisionen liegt beim Nutzer. Keine Tests nötig (nur Doku, `docs` PASS).
 
+### 2026-12-06 · Codex · Tempel-Bausatz (Paket 2)
+- 53 Neuteile im bestätigten Tempel-Look unter `FirstGame_ArtPack/world3d/tempel/`. Dazu das Wald-Außentor mit zwei Flügeln, der Abstieg mit beweglichem Siegel, fünf Hallenzugänge und drei Verschlussvarianten. Export und Format PASS, Einbau/Laufzeit NOT RUN.
+
 ### 2026-12-06 · Codex · Wald-Ausgestaltung (Paket 3)
 - 878 feste Platzierungen, fünf Zugangsverschlüsse, drei Geländekarten, sieben Standortbilder und Blender-Quelle unter `FirstGame_ArtPack/world3d/level1/`. Das Außentor aus dem Tempel-Bausatz bleibt als Stelle reserviert.
 - Export, Blender-Ansichten und Umwandlungsprobe PASS, Einbau/Laufzeit NOT RUN. Übergabe, Systemnotiz, Roadmap und offene Punkte aktualisiert.

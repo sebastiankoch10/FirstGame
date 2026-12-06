@@ -1,0 +1,36 @@
+{
+  "name": "fackelhalter",
+  "masse_m": [
+    0.51,
+    0.675,
+    0.66
+  ],
+  "dreiecke": 340,
+  "texturen": [
+    "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+    "materialien/tempel_bronze/tempel_bronze_farbe.png"
+  ],
+  "materialien": [
+    "kalkstein_dunkel",
+    "tempel_bronze"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_feuer",
+      "position_m": [
+        0.0,
+        -0.12749996781349182,
+        0.6700000166893005
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

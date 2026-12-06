@@ -1,0 +1,28 @@
+{
+  "name": "bogen_gebrochen",
+  "masse_m": [
+    5.82,
+    1.02,
+    3.9901
+  ],
+  "dreiecke": 1608,
+  "texturen": [
+    "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+    "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png"
+  ],
+  "materialien": [
+    "kalkstein_dunkel",
+    "kalkstein_hoch"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Offene Laibung mit 4.3 m Durchgang. Bodenpunkt in der Öffnungsmitte.",
+  "lichte_breite_m": 4.3
+}

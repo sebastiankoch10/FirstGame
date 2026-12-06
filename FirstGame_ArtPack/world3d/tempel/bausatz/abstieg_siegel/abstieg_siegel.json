@@ -1,0 +1,29 @@
+{
+  "name": "abstieg_siegel",
+  "masse_m": [
+    7.19,
+    0.919,
+    0.84
+  ],
+  "dreiecke": 972,
+  "texturen": [
+    "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+    "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png",
+    "materialien/tempel_bronze/tempel_bronze_farbe.png"
+  ],
+  "materialien": [
+    "kalkstein_dunkel",
+    "kalkstein_hoch",
+    "tempel_bronze"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Beweglicher Sperrriegel am Treppenkopf. Lässt den unteren Schein sichtbar."
+}

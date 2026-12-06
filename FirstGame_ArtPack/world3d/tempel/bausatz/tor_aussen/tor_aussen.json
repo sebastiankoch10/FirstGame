@@ -1,0 +1,77 @@
+{
+  "name": "tor_aussen",
+  "masse_m": [
+    12.0,
+    3.54,
+    6.67
+  ],
+  "dreiecke": 4802,
+  "texturen": [
+    "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+    "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png",
+    "materialien/tempel_bronze/tempel_bronze_farbe.png",
+    "materialien/wein_blatt/wein_blatt_farbe.png"
+  ],
+  "materialien": [
+    "kalkstein_dunkel",
+    "kalkstein_hoch",
+    "tempel_bronze",
+    "wein_blatt"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_feuer",
+      "position_m": [
+        -4.610000133514404,
+        -1.649999976158142,
+        2.559999942779541
+      ]
+    },
+    {
+      "art": "licht_feuer",
+      "position_m": [
+        4.610000133514404,
+        -1.649999976158142,
+        2.559999942779541
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Schauseite nach Süden. Flügel sitzen getrennt am Scharnier.",
+  "lichte_breite_m": 6.84,
+  "fluegel": [
+    {
+      "teil": "tor_aussen_fluegel_w",
+      "position_m": [
+        -1.715,
+        -0.12,
+        0
+      ],
+      "drehpunkt_m": [
+        -3.414,
+        -0.12,
+        0.13
+      ]
+    },
+    {
+      "teil": "tor_aussen_fluegel_o",
+      "position_m": [
+        1.715,
+        -0.12,
+        0
+      ],
+      "drehpunkt_m": [
+        3.414,
+        -0.12,
+        0.13
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "name": "fundort_quelle",
+  "masse_m": [
+    3.96,
+    3.96,
+    0.8371
+  ],
+  "dreiecke": 1340,
+  "texturen": [
+    "materialien/abstieg_glimmstein/abstieg_glimmstein_farbe.png",
+    "materialien/abstieg_glimmstein/abstieg_glimmstein_leuchten.png",
+    "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png",
+    "materialien/nassstein/nassstein_farbe.png"
+  ],
+  "materialien": [
+    "abstieg_glimmstein",
+    "kalkstein_hoch",
+    "nassstein"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_koralle",
+      "position_m": [
+        0.0,
+        1.25,
+        0.7200000286102295
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Stellfläche 4 × 4 m. Auftritt in der Mitte flach. Ein Licht-Marker."
+}

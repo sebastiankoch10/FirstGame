@@ -1,0 +1,28 @@
+{
+  "name": "hallentor_nordwest",
+  "masse_m": [
+    7.52,
+    1.02,
+    3.95
+  ],
+  "dreiecke": 1608,
+  "texturen": [
+    "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+    "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png"
+  ],
+  "materialien": [
+    "kalkstein_dunkel",
+    "kalkstein_hoch"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Offene Laibung mit 6 m Durchgang. Bodenpunkt in der Öffnungsmitte.",
+  "lichte_breite_m": 6
+}
