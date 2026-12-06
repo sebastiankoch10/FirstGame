@@ -1,11 +1,11 @@
 ---
 tags: [handoff, status]
 updated: 2026-12-06
-agent: Claude
+agent: Codex
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 06.12.2026** · Übergabe von Codex „alles umsetzen“, Teil 1: Der Tempel (Level 2) läuft mit Bausatz und Ausgestaltung von Codex. Teil 2 (Wald in 3D) und die Spieltest-Wünsche folgen in eigenen Commits.
+**Zuletzt dran: Codex, 06.12.2026** · Samurai-Schritt B nach Wahl C und beide vollständigen Wächter geliefert. Zuvor hat Claude den Tempel (Level 2) mit Bausatz und Ausgestaltung eingebaut. Wald in 3D und die Spieltest-Wünsche stehen im laufenden Einbauplan.
 
 ## Stand
 - **Entscheidungen des Nutzers (06.12., [[Leitbild]] „Kampagne und Laufkurve“, [[Kampf & Begegnungen]] 10, [[DECISIONS]]):** Akt 1 ist ein Weg aus drei 3D-Leveln: Wald → Tempel → Versunkener Tempel. Ab Minute 25 führt jedes Level zum Übergang ins nächste; der Zugang zum Bossplatz ist je Lauf ein anderer. Der Wald wird nicht 1:1 nachgebaut.
@@ -15,7 +15,8 @@ agent: Claude
   - Level 1 **Wald** ist noch 2D und nimmt das nächstgelegene Tor.
   - Zufall: Das echte Projekt ruft `randomize()` auf; Testkopien und Simulationen behalten die feste Folge.
 - **Werkzeuge der 3D-Welt:** `tests/tools/world3d/build_kit.py` (Tabelle `KITS`: `tempel`, `schrein`; `PENDING`: `wald`, nur `--dry`), `write_world_data.py`, `build_grundriss.py`. Die Suite `docs` meldet FAIL, wenn eine erzeugte Datei nicht zu ihrer Quelle passt.
-- **Lieferungen von Codex mit offenem Einbau:** Wald (Bausatz, 878 Plätze, Verschlüsse, Geländekarten; Außentor aus dem Tempel-Bausatz am reservierten Platz). Schwere Samurai-Hiebe (Stil c „Druckkamm“, Hits 4–9), Wächter-Stilproben, Kartenmarker ([[LOG]]). Nordblitze, Partikelsymbol. Teil B (Effekte): 89 Einträge „Einbau offen“ ([[Effekt-Bestand]]).
+- **Spieltest-Grafik von Codex, Einbau offen:** `FirstGame_ArtPack/characters/hits_2026-12/samurai_schwer/` enthält alle neun Posenbögen. Der Nutzer wählte C „Druckkamm“, Profile und Zuordnung je Hit unter `vfx/stil_2026-12/schnitt/samurai/c/`. Die Klingenpunkte müssen aus den Posen abgelesen werden. Schrein- und Waldwächter unter `enemies/waechter_2026-12/` mit je 228 Animationsbildern und Kontakt in Bild 5. Kartenmarker unter `ui/marker/`. Format und Sichtprüfung PASS, Einbau/Laufzeit NOT RUN. Siehe [[Bugs & Ideen]] 18, 22, 23, 26.
+- **Weitere Lieferungen mit offenem Einbau:** Wald (878 Plätze, Verschlüsse, Geländekarten, Außentor), Nordblitze und Partikelsymbol. Teil B (Effekte): 89 Einträge „Einbau offen“ ([[Effekt-Bestand]]).
 - **Balancing-Zahlen unverändert.** Die Urteile des Nutzers (Bosse Leben × 6, Eliten bis 20 s, Samurai 96 / 56) sind noch nicht umgesetzt.
 
 ## Nächste Teile dieses Auftrags

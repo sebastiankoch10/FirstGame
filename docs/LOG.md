@@ -4,6 +4,10 @@ updated: 2026-12-06
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-06 · Codex · Wächter für Schrein und Wald animiert
+- Nach „wächter passen“ je 228 Animationsbilder in `FirstGame_ArtPack/enemies/waechter_2026-12/`. Ruhe und Erwachen frontal, Laufen, Angriff, Treffer und Tod in acht Richtungen. Angriffskontakt Bild 5.
+- Format und Schluss-Sichtprüfung PASS. Einbau, Verhalten und Laufzeit NOT RUN. Übergabe, Lieferdaten und Vorschaubilder aktualisiert.
+
 ### 2026-12-06 · Claude · Tempel-Bausatz im Spiel (Übergabe von Codex, Teil 1)
 - Level 2 zeigt die Welt von Codex statt des Rohbaus: Boden nach Karte, Becken, ausblendende Kronen und Säulengänge, Laub ausgeschnitten, Verschlüsse in den Toren, Abstieg mit Wasser; die Fundorte von Codex in beiden 3D-Leveln (Sperrinseln aus dem Modell). Für den Wald vorbereitet: `PENDING` im Bauer, Lichtart 5, vierte Bodenschicht. [[DECISIONS]].
 - `scripts/world3d`, `w3_pixfx`, `run_progress`, `world_map`, `w3_worlds` (erzeugt), `shaders/sh_w3_world`, `sh_w3_water`, `tests/tools/world3d/build_kit.py`, `write_world_data.py`, `tests/world_harness.gml`, `tests/tools/vfx/effect_exceptions.json`, `datafiles/world3d/tempel/` (neu), `datafiles/world3d/schrein/`, `FirstGame.yyp`.
