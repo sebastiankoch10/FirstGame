@@ -1,0 +1,36 @@
+{
+  "name": "fundort_quelle",
+  "masse_m": [
+    3.614,
+    1.9122,
+    0.5534
+  ],
+  "dreiecke": 668,
+  "texturen": [
+    "materialien/pflaster/pflaster_farbe.png",
+    "materialien/ruinenstein/ruinenstein_farbe.png"
+  ],
+  "materialien": [
+    "pflaster",
+    "ruinenstein"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        -0.0005183815956115723,
+        0.36891651153564453,
+        0.9991313815116882
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "4 × 4 m Stellfläche. Freier südlicher Zugang."
+}

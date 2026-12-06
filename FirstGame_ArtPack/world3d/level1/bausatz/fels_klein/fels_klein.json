@@ -1,0 +1,25 @@
+{
+  "name": "fels_klein",
+  "masse_m": [
+    1.168,
+    0.9266,
+    0.5176
+  ],
+  "dreiecke": 160,
+  "texturen": [
+    "materialien/ruinenstein/ruinenstein_farbe.png"
+  ],
+  "materialien": [
+    "ruinenstein"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

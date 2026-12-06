@@ -1,0 +1,25 @@
+{
+  "name": "wurzelteppich",
+  "masse_m": [
+    3.8165,
+    0.9556,
+    0.11
+  ],
+  "dreiecke": 320,
+  "texturen": [
+    "materialien/rinde/rinde_farbe.png"
+  ],
+  "materialien": [
+    "rinde"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Niedrige Einfassung für Bosslichtung oder Wurzelinsel."
+}

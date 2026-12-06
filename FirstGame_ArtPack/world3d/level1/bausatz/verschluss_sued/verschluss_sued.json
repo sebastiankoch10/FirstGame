@@ -1,0 +1,27 @@
+{
+  "name": "verschluss_sued",
+  "masse_m": [
+    6.0,
+    1.28,
+    1.14
+  ],
+  "dreiecke": 1156,
+  "texturen": [
+    "materialien/rinde/rinde_farbe.png",
+    "materialien/ruinenstein/ruinenstein_farbe.png"
+  ],
+  "materialien": [
+    "rinde",
+    "ruinenstein"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Laufzeitverschluss für einen 6 m breiten Zugang, Ursprung mittig am Boden, Breite entlang X."
+}

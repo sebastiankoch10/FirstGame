@@ -1,0 +1,25 @@
+{
+  "name": "geroell",
+  "masse_m": [
+    1.2201,
+    1.2362,
+    0.1974
+  ],
+  "dreiecke": 720,
+  "texturen": [
+    "materialien/ruinenstein/ruinenstein_farbe.png"
+  ],
+  "materialien": [
+    "ruinenstein"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

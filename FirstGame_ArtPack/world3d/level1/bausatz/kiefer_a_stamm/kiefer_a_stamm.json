@@ -1,0 +1,25 @@
+{
+  "name": "kiefer_a_stamm",
+  "masse_m": [
+    2.2771,
+    1.9302,
+    4.3115
+  ],
+  "dreiecke": 452,
+  "texturen": [
+    "materialien/rinde/rinde_farbe.png"
+  ],
+  "materialien": [
+    "rinde"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

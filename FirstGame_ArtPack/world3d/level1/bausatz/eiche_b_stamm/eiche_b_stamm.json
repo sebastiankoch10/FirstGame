@@ -1,0 +1,27 @@
+{
+  "name": "eiche_b_stamm",
+  "masse_m": [
+    3.3684,
+    2.7891,
+    4.8527
+  ],
+  "dreiecke": 1268,
+  "texturen": [
+    "materialien/rinde/rinde_farbe.png",
+    "materialien/ruinenstein/ruinenstein_farbe.png"
+  ],
+  "materialien": [
+    "rinde",
+    "ruinenstein"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Gewundener Stamm mit Astgabeln. Passende Krone ist separat."
+}

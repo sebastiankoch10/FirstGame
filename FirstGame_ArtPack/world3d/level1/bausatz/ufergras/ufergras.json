@@ -1,0 +1,25 @@
+{
+  "name": "ufergras",
+  "masse_m": [
+    1.4236,
+    1.3365,
+    0.37
+  ],
+  "dreiecke": 50,
+  "texturen": [
+    "materialien/farn_blatt/farn_blatt_farbe.png"
+  ],
+  "materialien": [
+    "farn_blatt"
+  ],
+  "licht_marker": [],
+  "schwingt": true,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Schwingende Blattflächen mit hartem Alpha; keine Kollision vorgeschlagen."
+}

@@ -21,6 +21,9 @@ updated: 2026-12-06
 - Zugang je Lauf ab Minute 25 in den 3D-Leveln: `scripts/world_progression` (`dwp_gate_draw`, `dwp_gates_step`, `dwp_route`, Meldung, Pfeil, Entfernung), `scripts/world_map` (geschlossene Tore). Der 2D-Wald nimmt weiter das nächste Tor. Kanon [[Kampf & Begegnungen]] 10, [[DECISIONS]], [[Level & Welten]], [[Welt 3D]], [[Weltkarte & Laufziele]], [[Tests & QA]], Roadmap K47–K49, [[Bugs & Ideen]].
 - Tests: `tests/world_harness.gml` (neuer Fall `temple`, Fall `shrine` erweitert), Aufnahme `w3gates` (`tests/scene_harness.gml`, `tests/tools/record_scene.py`). Stufe 3 PASS: `docs`, `effects`, `anchors`, `static`, `regression` 627, `feature` 1171, `boss` 235, `level` 48, `world` 170. Prüfer `qa` und `visual-qa` gelaufen, Befunde behoben oder in [[Bugs & Ideen]].
 
+### 2026-12-06 · Codex · Wald-Bausatz (Paket 2)
+- `FirstGame_ArtPack/world3d/level1/bausatz/`, `materialien/` und `quellen/` um 68 Teile für den bestätigten Mondpilz-Look erweitert. Darunter drei Zugangsverschlüsse, eine Variante für die Südseite, und fünf Fundorte. Export, Format und Kontaktbogen PASS, Einbau/Laufzeit NOT RUN.
+
 ### 2026-12-06 · Codex · Fünf Fundorte des versunkenen Tempels
 - Neue Teile `FirstGame_ArtPack/world3d/level2/bausatz/fundort_*/` mit jeweils freier Mitte und einem Licht-Marker. Quelle und Vorschau unter `level2/nachtraege/`. OBJ/MTL und Format PASS, Import/Laufzeit NOT RUN.
 - Zugehörige Restposten: Golem `13fc59844`, Nordblitze `7c13b1bb8`, Partikelsymbol `4b056d0da`, Plattennormale `323fee9d1`.

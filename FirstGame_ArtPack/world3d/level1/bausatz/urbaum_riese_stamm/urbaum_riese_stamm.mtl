@@ -1,0 +1,32 @@
+# Blender 5.3.0 MTL File: 'None'
+# www.blender.org
+
+newmtl rinde
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../../materialien/rinde/rinde_farbe.png
+
+newmtl ruinenstein
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../../materialien/ruinenstein/ruinenstein_farbe.png
+
+newmtl strauch_blatt
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+illum 2
+map_Kd ../../materialien/strauch_blatt/strauch_blatt_farbe.png
+map_d ../../materialien/strauch_blatt/strauch_blatt_farbe.png

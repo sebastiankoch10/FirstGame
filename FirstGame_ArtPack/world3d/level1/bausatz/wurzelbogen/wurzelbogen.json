@@ -1,0 +1,25 @@
+{
+  "name": "wurzelbogen",
+  "masse_m": [
+    5.6832,
+    1.3698,
+    3.3384
+  ],
+  "dreiecke": 636,
+  "texturen": [
+    "materialien/rinde/rinde_farbe.png"
+  ],
+  "materialien": [
+    "rinde"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Natürlicher Bogen. Fußbereiche getrennt behandeln; lichte Durchfahrt ca. 5 m."
+}

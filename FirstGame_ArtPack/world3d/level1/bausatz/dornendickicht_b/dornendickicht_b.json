@@ -1,0 +1,25 @@
+{
+  "name": "dornendickicht_b",
+  "masse_m": [
+    3.0378,
+    1.2039,
+    1.8586
+  ],
+  "dreiecke": 1254,
+  "texturen": [
+    "materialien/rinde/rinde_farbe.png"
+  ],
+  "materialien": [
+    "rinde"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Bauteil für geschlossene Zugänge ab Minute 25."
+}

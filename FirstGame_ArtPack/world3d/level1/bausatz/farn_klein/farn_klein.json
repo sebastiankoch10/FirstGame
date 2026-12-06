@@ -1,0 +1,25 @@
+{
+  "name": "farn_klein",
+  "masse_m": [
+    1.3003,
+    1.1765,
+    0.77
+  ],
+  "dreiecke": 50,
+  "texturen": [
+    "materialien/farn_blatt/farn_blatt_farbe.png"
+  ],
+  "materialien": [
+    "farn_blatt"
+  ],
+  "licht_marker": [],
+  "schwingt": true,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Schwingende Blattflächen mit hartem Alpha; keine Kollision vorgeschlagen."
+}

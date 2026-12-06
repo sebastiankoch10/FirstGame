@@ -1,0 +1,25 @@
+{
+  "name": "fels_gross",
+  "masse_m": [
+    3.1218,
+    2.2174,
+    1.658
+  ],
+  "dreiecke": 160,
+  "texturen": [
+    "materialien/ruinenstein/ruinenstein_farbe.png"
+  ],
+  "materialien": [
+    "ruinenstein"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

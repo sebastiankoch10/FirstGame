@@ -1,0 +1,27 @@
+{
+  "name": "urbaum_riese_krone",
+  "masse_m": [
+    5.1313,
+    4.1653,
+    3.7035
+  ],
+  "dreiecke": 2016,
+  "texturen": [
+    "materialien/laub_urbaum/laub_urbaum_farbe.png",
+    "materialien/urbaum_blatt/urbaum_blatt_farbe.png"
+  ],
+  "materialien": [
+    "laub_urbaum",
+    "urbaum_blatt"
+  ],
+  "licht_marker": [],
+  "schwingt": true,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Geschlossene Laubpolster mit harten Blattkanten. Separat ausblendbar. Lokaler Ansatz unten; Vorschau-Offsets siehe Platzierung."
+}

@@ -1,0 +1,29 @@
+{
+  "name": "waechter_gefallen",
+  "masse_m": [
+    4.64,
+    2.5587,
+    2.066
+  ],
+  "dreiecke": 832,
+  "texturen": [
+    "materialien/bronze/bronze_farbe.png",
+    "materialien/pflaster/pflaster_farbe.png",
+    "materialien/ruinenstein/ruinenstein_farbe.png"
+  ],
+  "materialien": [
+    "bronze",
+    "pflaster",
+    "ruinenstein"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Liegendes Körperfragment des alten Torwächters."
+}

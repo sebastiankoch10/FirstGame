@@ -1,0 +1,25 @@
+{
+  "name": "saeulentrommel",
+  "masse_m": [
+    1.0155,
+    0.7399,
+    0.7214
+  ],
+  "dreiecke": 80,
+  "texturen": [
+    "materialien/ruinenstein/ruinenstein_farbe.png"
+  ],
+  "materialien": [
+    "ruinenstein"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

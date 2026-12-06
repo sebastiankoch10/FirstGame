@@ -1,0 +1,36 @@
+{
+  "name": "fundort_schrein",
+  "masse_m": [
+    2.64,
+    1.94,
+    1.675
+  ],
+  "dreiecke": 540,
+  "texturen": [
+    "materialien/pflaster/pflaster_farbe.png",
+    "materialien/ruinenstein/ruinenstein_farbe.png"
+  ],
+  "materialien": [
+    "pflaster",
+    "ruinenstein"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_feuer",
+      "position_m": [
+        0.0899999737739563,
+        0.35499995946884155,
+        0.9599999785423279
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "4 × 4 m Stellfläche. Freier südlicher Zugang."
+}

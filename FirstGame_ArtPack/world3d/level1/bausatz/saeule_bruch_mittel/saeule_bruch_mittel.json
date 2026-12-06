@@ -1,0 +1,27 @@
+{
+  "name": "saeule_bruch_mittel",
+  "masse_m": [
+    1.2,
+    1.06,
+    2.02
+  ],
+  "dreiecke": 804,
+  "texturen": [
+    "materialien/pflaster/pflaster_farbe.png",
+    "materialien/ruinenstein/ruinenstein_farbe.png"
+  ],
+  "materialien": [
+    "pflaster",
+    "ruinenstein"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

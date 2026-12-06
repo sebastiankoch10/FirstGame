@@ -1,0 +1,38 @@
+{
+  "name": "fundort_altar",
+  "masse_m": [
+    1.96,
+    1.71,
+    1.16
+  ],
+  "dreiecke": 480,
+  "texturen": [
+    "materialien/bronze/bronze_farbe.png",
+    "materialien/pflaster/pflaster_farbe.png",
+    "materialien/ruinenstein/ruinenstein_farbe.png"
+  ],
+  "materialien": [
+    "bronze",
+    "pflaster",
+    "ruinenstein"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_feuer",
+      "position_m": [
+        0.0,
+        0.4699999690055847,
+        0.8399999737739563
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "4 × 4 m Stellfläche. Freier südlicher Zugang."
+}

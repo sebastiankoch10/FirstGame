@@ -1,0 +1,25 @@
+{
+  "name": "plattenreste_c",
+  "masse_m": [
+    2.0113,
+    1.1402,
+    0.05
+  ],
+  "dreiecke": 540,
+  "texturen": [
+    "materialien/pflaster/pflaster_farbe.png"
+  ],
+  "materialien": [
+    "pflaster"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

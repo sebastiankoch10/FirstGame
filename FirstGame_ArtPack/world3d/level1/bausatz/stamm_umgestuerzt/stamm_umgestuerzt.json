@@ -1,0 +1,25 @@
+{
+  "name": "stamm_umgestuerzt",
+  "masse_m": [
+    4.5469,
+    1.7525,
+    1.1669
+  ],
+  "dreiecke": 298,
+  "texturen": [
+    "materialien/rinde/rinde_farbe.png"
+  ],
+  "materialien": [
+    "rinde"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

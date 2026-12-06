@@ -1,0 +1,25 @@
+{
+  "name": "wurzelrand_niedrig",
+  "masse_m": [
+    3.9295,
+    1.3543,
+    0.9133
+  ],
+  "dreiecke": 648,
+  "texturen": [
+    "materialien/rinde/rinde_farbe.png"
+  ],
+  "materialien": [
+    "rinde"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Niedrige Einfassung für Bosslichtung oder Wurzelinsel."
+}

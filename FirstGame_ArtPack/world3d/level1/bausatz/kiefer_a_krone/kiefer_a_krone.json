@@ -1,0 +1,27 @@
+{
+  "name": "kiefer_a_krone",
+  "masse_m": [
+    4.5289,
+    4.3146,
+    3.1902
+  ],
+  "dreiecke": 1640,
+  "texturen": [
+    "materialien/kiefer_blatt/kiefer_blatt_farbe.png",
+    "materialien/laub_kiefer/laub_kiefer_farbe.png"
+  ],
+  "materialien": [
+    "kiefer_blatt",
+    "laub_kiefer"
+  ],
+  "licht_marker": [],
+  "schwingt": true,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Separater Ursprung, Standardposition z=1,75 m."
+}

@@ -1,0 +1,1834 @@
+{
+  "eiche_b_stamm": {
+    "name": "eiche_b_stamm",
+    "masse_m": [
+      3.3684,
+      2.7891,
+      4.8527
+    ],
+    "dreiecke": 1268,
+    "texturen": [
+      "materialien/rinde/rinde_farbe.png",
+      "materialien/ruinenstein/ruinenstein_farbe.png"
+    ],
+    "materialien": [
+      "rinde",
+      "ruinenstein"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Gewundener Stamm mit Astgabeln. Passende Krone ist separat."
+  },
+  "eiche_b_krone": {
+    "name": "eiche_b_krone",
+    "masse_m": [
+      5.0263,
+      4.4419,
+      2.3583
+    ],
+    "dreiecke": 2016,
+    "texturen": [
+      "materialien/eiche_blatt/eiche_blatt_farbe.png",
+      "materialien/laub_eiche/laub_eiche_farbe.png"
+    ],
+    "materialien": [
+      "eiche_blatt",
+      "laub_eiche"
+    ],
+    "licht_marker": [],
+    "schwingt": true,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Geschlossene Laubpolster mit harten Blattkanten. Separat ausblendbar. Lokaler Ansatz unten; Vorschau-Offsets siehe Platzierung."
+  },
+  "eiche_c_stamm": {
+    "name": "eiche_c_stamm",
+    "masse_m": [
+      3.5501,
+      2.7891,
+      4.2042
+    ],
+    "dreiecke": 1268,
+    "texturen": [
+      "materialien/rinde/rinde_farbe.png",
+      "materialien/ruinenstein/ruinenstein_farbe.png"
+    ],
+    "materialien": [
+      "rinde",
+      "ruinenstein"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Gewundener Stamm mit Astgabeln. Passende Krone ist separat."
+  },
+  "eiche_c_krone": {
+    "name": "eiche_c_krone",
+    "masse_m": [
+      4.9897,
+      4.24,
+      2.055
+    ],
+    "dreiecke": 2016,
+    "texturen": [
+      "materialien/eiche_blatt/eiche_blatt_farbe.png",
+      "materialien/laub_eiche/laub_eiche_farbe.png"
+    ],
+    "materialien": [
+      "eiche_blatt",
+      "laub_eiche"
+    ],
+    "licht_marker": [],
+    "schwingt": true,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Geschlossene Laubpolster mit harten Blattkanten. Separat ausblendbar. Lokaler Ansatz unten; Vorschau-Offsets siehe Platzierung."
+  },
+  "ahorn_b_stamm": {
+    "name": "ahorn_b_stamm",
+    "masse_m": [
+      3.5092,
+      2.7891,
+      4.6599
+    ],
+    "dreiecke": 1268,
+    "texturen": [
+      "materialien/rinde/rinde_farbe.png",
+      "materialien/ruinenstein/ruinenstein_farbe.png"
+    ],
+    "materialien": [
+      "rinde",
+      "ruinenstein"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Gewundener Stamm mit Astgabeln. Passende Krone ist separat."
+  },
+  "ahorn_b_krone": {
+    "name": "ahorn_b_krone",
+    "masse_m": [
+      5.245,
+      4.241,
+      2.254
+    ],
+    "dreiecke": 2016,
+    "texturen": [
+      "materialien/ahorn_blatt/ahorn_blatt_farbe.png",
+      "materialien/laub_ahorn/laub_ahorn_farbe.png"
+    ],
+    "materialien": [
+      "ahorn_blatt",
+      "laub_ahorn"
+    ],
+    "licht_marker": [],
+    "schwingt": true,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Geschlossene Laubpolster mit harten Blattkanten. Separat ausblendbar. Lokaler Ansatz unten; Vorschau-Offsets siehe Platzierung."
+  },
+  "urbaum_b_stamm": {
+    "name": "urbaum_b_stamm",
+    "masse_m": [
+      3.8845,
+      2.7891,
+      4.6533
+    ],
+    "dreiecke": 1284,
+    "texturen": [
+      "materialien/rinde/rinde_farbe.png",
+      "materialien/ruinenstein/ruinenstein_farbe.png",
+      "materialien/strauch_blatt/strauch_blatt_farbe.png"
+    ],
+    "materialien": [
+      "rinde",
+      "ruinenstein",
+      "strauch_blatt"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Gewundener Stamm mit Astgabeln. Passende Krone ist separat."
+  },
+  "urbaum_b_krone": {
+    "name": "urbaum_b_krone",
+    "masse_m": [
+      5.3811,
+      4.2359,
+      2.2324
+    ],
+    "dreiecke": 2016,
+    "texturen": [
+      "materialien/laub_urbaum/laub_urbaum_farbe.png",
+      "materialien/urbaum_blatt/urbaum_blatt_farbe.png"
+    ],
+    "materialien": [
+      "laub_urbaum",
+      "urbaum_blatt"
+    ],
+    "licht_marker": [],
+    "schwingt": true,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Geschlossene Laubpolster mit harten Blattkanten. Separat ausblendbar. Lokaler Ansatz unten; Vorschau-Offsets siehe Platzierung."
+  },
+  "urbaum_riese_stamm": {
+    "name": "urbaum_riese_stamm",
+    "masse_m": [
+      3.9593,
+      2.7891,
+      9.3141
+    ],
+    "dreiecke": 1284,
+    "texturen": [
+      "materialien/rinde/rinde_farbe.png",
+      "materialien/ruinenstein/ruinenstein_farbe.png",
+      "materialien/strauch_blatt/strauch_blatt_farbe.png"
+    ],
+    "materialien": [
+      "rinde",
+      "ruinenstein",
+      "strauch_blatt"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Gewundener Stamm mit Astgabeln. Passende Krone ist separat."
+  },
+  "urbaum_riese_krone": {
+    "name": "urbaum_riese_krone",
+    "masse_m": [
+      5.1313,
+      4.1653,
+      3.7035
+    ],
+    "dreiecke": 2016,
+    "texturen": [
+      "materialien/laub_urbaum/laub_urbaum_farbe.png",
+      "materialien/urbaum_blatt/urbaum_blatt_farbe.png"
+    ],
+    "materialien": [
+      "laub_urbaum",
+      "urbaum_blatt"
+    ],
+    "licht_marker": [],
+    "schwingt": true,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Geschlossene Laubpolster mit harten Blattkanten. Separat ausblendbar. Lokaler Ansatz unten; Vorschau-Offsets siehe Platzierung."
+  },
+  "kiefer_a_stamm": {
+    "name": "kiefer_a_stamm",
+    "masse_m": [
+      2.2771,
+      1.9302,
+      4.3115
+    ],
+    "dreiecke": 452,
+    "texturen": [
+      "materialien/rinde/rinde_farbe.png"
+    ],
+    "materialien": [
+      "rinde"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "kiefer_a_krone": {
+    "name": "kiefer_a_krone",
+    "masse_m": [
+      4.5289,
+      4.3146,
+      3.1902
+    ],
+    "dreiecke": 1640,
+    "texturen": [
+      "materialien/kiefer_blatt/kiefer_blatt_farbe.png",
+      "materialien/laub_kiefer/laub_kiefer_farbe.png"
+    ],
+    "materialien": [
+      "kiefer_blatt",
+      "laub_kiefer"
+    ],
+    "licht_marker": [],
+    "schwingt": true,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Separater Ursprung, Standardposition z=1,75 m."
+  },
+  "kiefer_b_stamm": {
+    "name": "kiefer_b_stamm",
+    "masse_m": [
+      2.2771,
+      1.9302,
+      4.6409
+    ],
+    "dreiecke": 452,
+    "texturen": [
+      "materialien/rinde/rinde_farbe.png"
+    ],
+    "materialien": [
+      "rinde"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "kiefer_b_krone": {
+    "name": "kiefer_b_krone",
+    "masse_m": [
+      4.931,
+      4.7722,
+      3.3616
+    ],
+    "dreiecke": 1640,
+    "texturen": [
+      "materialien/kiefer_blatt/kiefer_blatt_farbe.png",
+      "materialien/laub_kiefer/laub_kiefer_farbe.png"
+    ],
+    "materialien": [
+      "kiefer_blatt",
+      "laub_kiefer"
+    ],
+    "licht_marker": [],
+    "schwingt": true,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Separater Ursprung, Standardposition z=1,75 m."
+  },
+  "laubhaufen_a": {
+    "name": "laubhaufen_a",
+    "masse_m": [
+      1.45,
+      1.16,
+      0.0
+    ],
+    "dreiecke": 50,
+    "texturen": [
+      "materialien/laub_decal/laub_decal_farbe.png"
+    ],
+    "materialien": [
+      "laub_decal"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Z=0. Beim Einbau ein kleiner polygon-offset über dem Boden."
+  },
+  "laubhaufen_b": {
+    "name": "laubhaufen_b",
+    "masse_m": [
+      2.4144,
+      2.3047,
+      0.0
+    ],
+    "dreiecke": 50,
+    "texturen": [
+      "materialien/laub_decal/laub_decal_farbe.png"
+    ],
+    "materialien": [
+      "laub_decal"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Z=0. Beim Einbau ein kleiner polygon-offset über dem Boden."
+  },
+  "laubhaufen_c": {
+    "name": "laubhaufen_c",
+    "masse_m": [
+      2.6127,
+      2.6693,
+      0.0
+    ],
+    "dreiecke": 50,
+    "texturen": [
+      "materialien/laub_decal/laub_decal_farbe.png"
+    ],
+    "materialien": [
+      "laub_decal"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Z=0. Beim Einbau ein kleiner polygon-offset über dem Boden."
+  },
+  "moosfeld_a": {
+    "name": "moosfeld_a",
+    "masse_m": [
+      1.87,
+      1.62,
+      0.0
+    ],
+    "dreiecke": 50,
+    "texturen": [
+      "materialien/decal_moos/decal_moos_farbe.png"
+    ],
+    "materialien": [
+      "decal_moos"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Z=0. Beim Einbau ein kleiner polygon-offset über dem Boden."
+  },
+  "moosfeld_b": {
+    "name": "moosfeld_b",
+    "masse_m": [
+      3.3852,
+      3.122,
+      0.0
+    ],
+    "dreiecke": 50,
+    "texturen": [
+      "materialien/decal_moos/decal_moos_farbe.png"
+    ],
+    "materialien": [
+      "decal_moos"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Z=0. Beim Einbau ein kleiner polygon-offset über dem Boden."
+  },
+  "wurzeldecal_a": {
+    "name": "wurzeldecal_a",
+    "masse_m": [
+      2.12,
+      1.32,
+      0.0
+    ],
+    "dreiecke": 50,
+    "texturen": [
+      "materialien/decal_wurzeln/decal_wurzeln_farbe.png"
+    ],
+    "materialien": [
+      "decal_wurzeln"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Z=0. Beim Einbau ein kleiner polygon-offset über dem Boden."
+  },
+  "wurzeldecal_b": {
+    "name": "wurzeldecal_b",
+    "masse_m": [
+      3.5519,
+      2.9553,
+      0.0
+    ],
+    "dreiecke": 50,
+    "texturen": [
+      "materialien/decal_wurzeln/decal_wurzeln_farbe.png"
+    ],
+    "materialien": [
+      "decal_wurzeln"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Z=0. Beim Einbau ein kleiner polygon-offset über dem Boden."
+  },
+  "erdfleck": {
+    "name": "erdfleck",
+    "masse_m": [
+      2.34,
+      1.83,
+      0.0
+    ],
+    "dreiecke": 50,
+    "texturen": [
+      "materialien/decal_erde/decal_erde_farbe.png"
+    ],
+    "materialien": [
+      "decal_erde"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Z=0. Beim Einbau ein kleiner polygon-offset über dem Boden."
+  },
+  "pfuetze": {
+    "name": "pfuetze",
+    "masse_m": [
+      2.04,
+      1.32,
+      0.0
+    ],
+    "dreiecke": 50,
+    "texturen": [
+      "materialien/decal_pfuetze/decal_pfuetze_farbe.png"
+    ],
+    "materialien": [
+      "decal_pfuetze"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Z=0. Beim Einbau ein kleiner polygon-offset über dem Boden."
+  },
+  "pilzring": {
+    "name": "pilzring",
+    "masse_m": [
+      1.48,
+      1.12,
+      0.0
+    ],
+    "dreiecke": 50,
+    "texturen": [
+      "materialien/decal_pilzring/decal_pilzring_farbe.png"
+    ],
+    "materialien": [
+      "decal_pilzring"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Z=0. Beim Einbau ein kleiner polygon-offset über dem Boden."
+  },
+  "plattenreste_a": {
+    "name": "plattenreste_a",
+    "masse_m": [
+      1.3445,
+      1.1628,
+      0.05
+    ],
+    "dreiecke": 324,
+    "texturen": [
+      "materialien/pflaster/pflaster_farbe.png"
+    ],
+    "materialien": [
+      "pflaster"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "plattenreste_b": {
+    "name": "plattenreste_b",
+    "masse_m": [
+      1.0763,
+      0.8632,
+      0.05
+    ],
+    "dreiecke": 432,
+    "texturen": [
+      "materialien/pflaster/pflaster_farbe.png"
+    ],
+    "materialien": [
+      "pflaster"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "plattenreste_c": {
+    "name": "plattenreste_c",
+    "masse_m": [
+      2.0113,
+      1.1402,
+      0.05
+    ],
+    "dreiecke": 540,
+    "texturen": [
+      "materialien/pflaster/pflaster_farbe.png"
+    ],
+    "materialien": [
+      "pflaster"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "farn_klein": {
+    "name": "farn_klein",
+    "masse_m": [
+      1.3003,
+      1.1765,
+      0.77
+    ],
+    "dreiecke": 50,
+    "texturen": [
+      "materialien/farn_blatt/farn_blatt_farbe.png"
+    ],
+    "materialien": [
+      "farn_blatt"
+    ],
+    "licht_marker": [],
+    "schwingt": true,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Schwingende Blattflächen mit hartem Alpha; keine Kollision vorgeschlagen."
+  },
+  "farn_gross": {
+    "name": "farn_gross",
+    "masse_m": [
+      2.1993,
+      1.9497,
+      1.46
+    ],
+    "dreiecke": 50,
+    "texturen": [
+      "materialien/farn_blatt/farn_blatt_farbe.png"
+    ],
+    "materialien": [
+      "farn_blatt"
+    ],
+    "licht_marker": [],
+    "schwingt": true,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Schwingende Blattflächen mit hartem Alpha; keine Kollision vorgeschlagen."
+  },
+  "blumen_b": {
+    "name": "blumen_b",
+    "masse_m": [
+      1.5899,
+      1.6753,
+      1.04
+    ],
+    "dreiecke": 50,
+    "texturen": [
+      "materialien/blumen_blatt/blumen_blatt_farbe.png"
+    ],
+    "materialien": [
+      "blumen_blatt"
+    ],
+    "licht_marker": [],
+    "schwingt": true,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Schwingende Blattflächen mit hartem Alpha; keine Kollision vorgeschlagen."
+  },
+  "strauch_b": {
+    "name": "strauch_b",
+    "masse_m": [
+      1.9526,
+      1.8921,
+      1.34
+    ],
+    "dreiecke": 50,
+    "texturen": [
+      "materialien/strauch_blatt/strauch_blatt_farbe.png"
+    ],
+    "materialien": [
+      "strauch_blatt"
+    ],
+    "licht_marker": [],
+    "schwingt": true,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Schwingende Blattflächen mit hartem Alpha; keine Kollision vorgeschlagen."
+  },
+  "busch_b": {
+    "name": "busch_b",
+    "masse_m": [
+      1.765,
+      1.7598,
+      1.17
+    ],
+    "dreiecke": 50,
+    "texturen": [
+      "materialien/busch_blatt/busch_blatt_farbe.png"
+    ],
+    "materialien": [
+      "busch_blatt"
+    ],
+    "licht_marker": [],
+    "schwingt": true,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Schwingende Blattflächen mit hartem Alpha; keine Kollision vorgeschlagen."
+  },
+  "ufergras": {
+    "name": "ufergras",
+    "masse_m": [
+      1.4236,
+      1.3365,
+      0.37
+    ],
+    "dreiecke": 50,
+    "texturen": [
+      "materialien/farn_blatt/farn_blatt_farbe.png"
+    ],
+    "materialien": [
+      "farn_blatt"
+    ],
+    "licht_marker": [],
+    "schwingt": true,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Schwingende Blattflächen mit hartem Alpha; keine Kollision vorgeschlagen."
+  },
+  "krautbueschel": {
+    "name": "krautbueschel",
+    "masse_m": [
+      1.2553,
+      1.2948,
+      0.36
+    ],
+    "dreiecke": 50,
+    "texturen": [
+      "materialien/farn_blatt/farn_blatt_farbe.png"
+    ],
+    "materialien": [
+      "farn_blatt"
+    ],
+    "licht_marker": [],
+    "schwingt": true,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Schwingende Blattflächen mit hartem Alpha; keine Kollision vorgeschlagen."
+  },
+  "mondblueten": {
+    "name": "mondblueten",
+    "masse_m": [
+      1.1403,
+      0.6448,
+      0.769
+    ],
+    "dreiecke": 1278,
+    "texturen": [
+      "materialien/pilzsaum/pilzsaum_farbe.png",
+      "materialien/pilzsaum/pilzsaum_leuchten.png",
+      "materialien/rinde/rinde_farbe.png"
+    ],
+    "materialien": [
+      "pilzsaum",
+      "rinde"
+    ],
+    "licht_marker": [
+      {
+        "art": "licht_pflanze",
+        "position_m": [
+          -0.01583540439605713,
+          0.024571755900979042,
+          0.5946345925331116
+        ]
+      }
+    ],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Kleine Blüteninseln mit Licht-Marker für den Waldrand."
+  },
+  "wurzelrand_niedrig": {
+    "name": "wurzelrand_niedrig",
+    "masse_m": [
+      3.9295,
+      1.3543,
+      0.9133
+    ],
+    "dreiecke": 648,
+    "texturen": [
+      "materialien/rinde/rinde_farbe.png"
+    ],
+    "materialien": [
+      "rinde"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Niedrige Einfassung für Bosslichtung oder Wurzelinsel."
+  },
+  "wurzelrand_hoch": {
+    "name": "wurzelrand_hoch",
+    "masse_m": [
+      3.9455,
+      1.5257,
+      1.6006
+    ],
+    "dreiecke": 648,
+    "texturen": [
+      "materialien/rinde/rinde_farbe.png"
+    ],
+    "materialien": [
+      "rinde"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Niedrige Einfassung für Bosslichtung oder Wurzelinsel."
+  },
+  "wurzelteppich": {
+    "name": "wurzelteppich",
+    "masse_m": [
+      3.8165,
+      0.9556,
+      0.11
+    ],
+    "dreiecke": 320,
+    "texturen": [
+      "materialien/rinde/rinde_farbe.png"
+    ],
+    "materialien": [
+      "rinde"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Niedrige Einfassung für Bosslichtung oder Wurzelinsel."
+  },
+  "stamm_umgestuerzt": {
+    "name": "stamm_umgestuerzt",
+    "masse_m": [
+      4.5469,
+      1.7525,
+      1.1669
+    ],
+    "dreiecke": 298,
+    "texturen": [
+      "materialien/rinde/rinde_farbe.png"
+    ],
+    "materialien": [
+      "rinde"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "wurzelbogen": {
+    "name": "wurzelbogen",
+    "masse_m": [
+      5.6832,
+      1.3698,
+      3.3384
+    ],
+    "dreiecke": 636,
+    "texturen": [
+      "materialien/rinde/rinde_farbe.png"
+    ],
+    "materialien": [
+      "rinde"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Natürlicher Bogen. Fußbereiche getrennt behandeln; lichte Durchfahrt ca. 5 m."
+  },
+  "dornendickicht_a": {
+    "name": "dornendickicht_a",
+    "masse_m": [
+      3.4141,
+      1.0285,
+      1.8775
+    ],
+    "dreiecke": 990,
+    "texturen": [
+      "materialien/rinde/rinde_farbe.png"
+    ],
+    "materialien": [
+      "rinde"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Bauteil für geschlossene Zugänge ab Minute 25."
+  },
+  "dornendickicht_b": {
+    "name": "dornendickicht_b",
+    "masse_m": [
+      3.0378,
+      1.2039,
+      1.8586
+    ],
+    "dreiecke": 1254,
+    "texturen": [
+      "materialien/rinde/rinde_farbe.png"
+    ],
+    "materialien": [
+      "rinde"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Bauteil für geschlossene Zugänge ab Minute 25."
+  },
+  "verschluss_a": {
+    "name": "verschluss_a",
+    "masse_m": [
+      6.0,
+      1.28,
+      2.73
+    ],
+    "dreiecke": 1156,
+    "texturen": [
+      "materialien/rinde/rinde_farbe.png",
+      "materialien/ruinenstein/ruinenstein_farbe.png"
+    ],
+    "materialien": [
+      "rinde",
+      "ruinenstein"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Laufzeitverschluss für einen 6 m breiten Zugang, Ursprung mittig am Boden, Breite entlang X."
+  },
+  "verschluss_b": {
+    "name": "verschluss_b",
+    "masse_m": [
+      6.0,
+      1.28,
+      2.91
+    ],
+    "dreiecke": 1156,
+    "texturen": [
+      "materialien/rinde/rinde_farbe.png",
+      "materialien/ruinenstein/ruinenstein_farbe.png"
+    ],
+    "materialien": [
+      "rinde",
+      "ruinenstein"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Laufzeitverschluss für einen 6 m breiten Zugang, Ursprung mittig am Boden, Breite entlang X."
+  },
+  "verschluss_sued": {
+    "name": "verschluss_sued",
+    "masse_m": [
+      6.0,
+      1.28,
+      1.14
+    ],
+    "dreiecke": 1156,
+    "texturen": [
+      "materialien/rinde/rinde_farbe.png",
+      "materialien/ruinenstein/ruinenstein_farbe.png"
+    ],
+    "materialien": [
+      "rinde",
+      "ruinenstein"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Laufzeitverschluss für einen 6 m breiten Zugang, Ursprung mittig am Boden, Breite entlang X."
+  },
+  "saeule_ganz": {
+    "name": "saeule_ganz",
+    "masse_m": [
+      1.2,
+      1.06,
+      3.52
+    ],
+    "dreiecke": 804,
+    "texturen": [
+      "materialien/pflaster/pflaster_farbe.png",
+      "materialien/ruinenstein/ruinenstein_farbe.png"
+    ],
+    "materialien": [
+      "pflaster",
+      "ruinenstein"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "saeule_bruch_klein": {
+    "name": "saeule_bruch_klein",
+    "masse_m": [
+      1.2,
+      1.06,
+      1.15
+    ],
+    "dreiecke": 804,
+    "texturen": [
+      "materialien/pflaster/pflaster_farbe.png",
+      "materialien/ruinenstein/ruinenstein_farbe.png"
+    ],
+    "materialien": [
+      "pflaster",
+      "ruinenstein"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "saeule_bruch_mittel": {
+    "name": "saeule_bruch_mittel",
+    "masse_m": [
+      1.2,
+      1.06,
+      2.02
+    ],
+    "dreiecke": 804,
+    "texturen": [
+      "materialien/pflaster/pflaster_farbe.png",
+      "materialien/ruinenstein/ruinenstein_farbe.png"
+    ],
+    "materialien": [
+      "pflaster",
+      "ruinenstein"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "saeulentrommel": {
+    "name": "saeulentrommel",
+    "masse_m": [
+      1.0155,
+      0.7399,
+      0.7214
+    ],
+    "dreiecke": 80,
+    "texturen": [
+      "materialien/ruinenstein/ruinenstein_farbe.png"
+    ],
+    "materialien": [
+      "ruinenstein"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "mauer_2": {
+    "name": "mauer_2",
+    "masse_m": [
+      1.995,
+      0.6215,
+      1.97
+    ],
+    "dreiecke": 1296,
+    "texturen": [
+      "materialien/ruinenstein/ruinenstein_farbe.png"
+    ],
+    "materialien": [
+      "ruinenstein"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "mauer_4": {
+    "name": "mauer_4",
+    "masse_m": [
+      3.915,
+      0.6409,
+      2.46
+    ],
+    "dreiecke": 2664,
+    "texturen": [
+      "materialien/ruinenstein/ruinenstein_farbe.png"
+    ],
+    "materialien": [
+      "ruinenstein"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "mauer_zerbrochen_a": {
+    "name": "mauer_zerbrochen_a",
+    "masse_m": [
+      3.915,
+      0.6725,
+      1.97
+    ],
+    "dreiecke": 2052,
+    "texturen": [
+      "materialien/ruinenstein/ruinenstein_farbe.png"
+    ],
+    "materialien": [
+      "ruinenstein"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "mauer_zerbrochen_b": {
+    "name": "mauer_zerbrochen_b",
+    "masse_m": [
+      2.635,
+      0.6379,
+      1.97
+    ],
+    "dreiecke": 1188,
+    "texturen": [
+      "materialien/ruinenstein/ruinenstein_farbe.png"
+    ],
+    "materialien": [
+      "ruinenstein"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "ruinenbogen": {
+    "name": "ruinenbogen",
+    "masse_m": [
+      5.99,
+      0.9,
+      4.5098
+    ],
+    "dreiecke": 1488,
+    "texturen": [
+      "materialien/pflaster/pflaster_farbe.png",
+      "materialien/ruinenstein/ruinenstein_farbe.png"
+    ],
+    "materialien": [
+      "pflaster",
+      "ruinenstein"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Durchgang in der Mitte; mögliche Blockierung je Pfeiler."
+  },
+  "ruinenbogen_zerbrochen": {
+    "name": "ruinenbogen_zerbrochen",
+    "masse_m": [
+      5.99,
+      0.9,
+      4.5064
+    ],
+    "dreiecke": 1356,
+    "texturen": [
+      "materialien/pflaster/pflaster_farbe.png",
+      "materialien/ruinenstein/ruinenstein_farbe.png"
+    ],
+    "materialien": [
+      "pflaster",
+      "ruinenstein"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Durchgang in der Mitte; mögliche Blockierung je Pfeiler."
+  },
+  "fels_gross": {
+    "name": "fels_gross",
+    "masse_m": [
+      3.1218,
+      2.2174,
+      1.658
+    ],
+    "dreiecke": 160,
+    "texturen": [
+      "materialien/ruinenstein/ruinenstein_farbe.png"
+    ],
+    "materialien": [
+      "ruinenstein"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "fels_klein": {
+    "name": "fels_klein",
+    "masse_m": [
+      1.168,
+      0.9266,
+      0.5176
+    ],
+    "dreiecke": 160,
+    "texturen": [
+      "materialien/ruinenstein/ruinenstein_farbe.png"
+    ],
+    "materialien": [
+      "ruinenstein"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "geroell": {
+    "name": "geroell",
+    "masse_m": [
+      1.2201,
+      1.2362,
+      0.1974
+    ],
+    "dreiecke": 720,
+    "texturen": [
+      "materialien/ruinenstein/ruinenstein_farbe.png"
+    ],
+    "materialien": [
+      "ruinenstein"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "stehender_stein": {
+    "name": "stehender_stein",
+    "masse_m": [
+      1.1981,
+      0.8708,
+      1.5564
+    ],
+    "dreiecke": 160,
+    "texturen": [
+      "materialien/ruinenstein/ruinenstein_farbe.png"
+    ],
+    "materialien": [
+      "ruinenstein"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "trittsteine": {
+    "name": "trittsteine",
+    "masse_m": [
+      2.38,
+      0.8876,
+      0.104
+    ],
+    "dreiecke": 540,
+    "texturen": [
+      "materialien/pflaster/pflaster_farbe.png"
+    ],
+    "materialien": [
+      "pflaster"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "waechter_gefallen": {
+    "name": "waechter_gefallen",
+    "masse_m": [
+      4.64,
+      2.5587,
+      2.066
+    ],
+    "dreiecke": 832,
+    "texturen": [
+      "materialien/bronze/bronze_farbe.png",
+      "materialien/pflaster/pflaster_farbe.png",
+      "materialien/ruinenstein/ruinenstein_farbe.png"
+    ],
+    "materialien": [
+      "bronze",
+      "pflaster",
+      "ruinenstein"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Liegendes Körperfragment des alten Torwächters."
+  },
+  "waechter_kopf": {
+    "name": "waechter_kopf",
+    "masse_m": [
+      1.2486,
+      1.1929,
+      1.2488
+    ],
+    "dreiecke": 352,
+    "texturen": [
+      "materialien/bronze/bronze_farbe.png",
+      "materialien/pflaster/pflaster_farbe.png",
+      "materialien/ruinenstein/ruinenstein_farbe.png"
+    ],
+    "materialien": [
+      "bronze",
+      "pflaster",
+      "ruinenstein"
+    ],
+    "licht_marker": [],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": ""
+  },
+  "laternenpfeiler": {
+    "name": "laternenpfeiler",
+    "masse_m": [
+      0.81,
+      0.81,
+      1.79
+    ],
+    "dreiecke": 504,
+    "texturen": [
+      "materialien/bronze/bronze_farbe.png",
+      "materialien/ruinenstein/ruinenstein_farbe.png"
+    ],
+    "materialien": [
+      "bronze",
+      "ruinenstein"
+    ],
+    "licht_marker": [
+      {
+        "art": "licht_feuer",
+        "position_m": [
+          0.0,
+          0.0,
+          1.5800000429153442
+        ]
+      }
+    ],
+    "schwingt": false,
+    "blockiert": true,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "Eigener Laternentyp für den Prozessionsweg."
+  },
+  "fundort_ruine": {
+    "name": "fundort_ruine",
+    "masse_m": [
+      2.64,
+      1.94,
+      1.61
+    ],
+    "dreiecke": 432,
+    "texturen": [
+      "materialien/pflaster/pflaster_farbe.png",
+      "materialien/ruinenstein/ruinenstein_farbe.png"
+    ],
+    "materialien": [
+      "pflaster",
+      "ruinenstein"
+    ],
+    "licht_marker": [
+      {
+        "art": "licht_feuer",
+        "position_m": [
+          0.0899999737739563,
+          0.35499995946884155,
+          0.7799999713897705
+        ]
+      }
+    ],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "4 × 4 m Stellfläche. Freier südlicher Zugang."
+  },
+  "fundort_altar": {
+    "name": "fundort_altar",
+    "masse_m": [
+      1.96,
+      1.71,
+      1.16
+    ],
+    "dreiecke": 480,
+    "texturen": [
+      "materialien/bronze/bronze_farbe.png",
+      "materialien/pflaster/pflaster_farbe.png",
+      "materialien/ruinenstein/ruinenstein_farbe.png"
+    ],
+    "materialien": [
+      "bronze",
+      "pflaster",
+      "ruinenstein"
+    ],
+    "licht_marker": [
+      {
+        "art": "licht_feuer",
+        "position_m": [
+          0.0,
+          0.4699999690055847,
+          0.8399999737739563
+        ]
+      }
+    ],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "4 × 4 m Stellfläche. Freier südlicher Zugang."
+  },
+  "fundort_quelle": {
+    "name": "fundort_quelle",
+    "masse_m": [
+      3.614,
+      1.9122,
+      0.5534
+    ],
+    "dreiecke": 668,
+    "texturen": [
+      "materialien/pflaster/pflaster_farbe.png",
+      "materialien/ruinenstein/ruinenstein_farbe.png"
+    ],
+    "materialien": [
+      "pflaster",
+      "ruinenstein"
+    ],
+    "licht_marker": [
+      {
+        "art": "licht_pflanze",
+        "position_m": [
+          -0.0005183815956115723,
+          0.36891651153564453,
+          0.9991313815116882
+        ]
+      }
+    ],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "4 × 4 m Stellfläche. Freier südlicher Zugang."
+  },
+  "fundort_schrein": {
+    "name": "fundort_schrein",
+    "masse_m": [
+      2.64,
+      1.94,
+      1.675
+    ],
+    "dreiecke": 540,
+    "texturen": [
+      "materialien/pflaster/pflaster_farbe.png",
+      "materialien/ruinenstein/ruinenstein_farbe.png"
+    ],
+    "materialien": [
+      "pflaster",
+      "ruinenstein"
+    ],
+    "licht_marker": [
+      {
+        "art": "licht_feuer",
+        "position_m": [
+          0.0899999737739563,
+          0.35499995946884155,
+          0.9599999785423279
+        ]
+      }
+    ],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "4 × 4 m Stellfläche. Freier südlicher Zugang."
+  },
+  "fundort_lager": {
+    "name": "fundort_lager",
+    "masse_m": [
+      3.13,
+      1.645,
+      0.62
+    ],
+    "dreiecke": 540,
+    "texturen": [
+      "materialien/pflaster/pflaster_farbe.png",
+      "materialien/rinde/rinde_farbe.png"
+    ],
+    "materialien": [
+      "pflaster",
+      "rinde"
+    ],
+    "licht_marker": [
+      {
+        "art": "licht_feuer",
+        "position_m": [
+          0.0350000262260437,
+          0.5024999380111694,
+          1.0199999809265137
+        ]
+      }
+    ],
+    "schwingt": false,
+    "blockiert": false,
+    "ursprung_m": [
+      0,
+      0,
+      0
+    ],
+    "achsen": "Z oben, -Y Sueden, +X Osten",
+    "hinweis": "4 × 4 m Stellfläche. Freier südlicher Zugang."
+  }
+}

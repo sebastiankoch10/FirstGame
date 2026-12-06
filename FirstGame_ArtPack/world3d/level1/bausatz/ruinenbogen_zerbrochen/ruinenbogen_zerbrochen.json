@@ -1,0 +1,27 @@
+{
+  "name": "ruinenbogen_zerbrochen",
+  "masse_m": [
+    5.99,
+    0.9,
+    4.5064
+  ],
+  "dreiecke": 1356,
+  "texturen": [
+    "materialien/pflaster/pflaster_farbe.png",
+    "materialien/ruinenstein/ruinenstein_farbe.png"
+  ],
+  "materialien": [
+    "pflaster",
+    "ruinenstein"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Durchgang in der Mitte; mögliche Blockierung je Pfeiler."
+}

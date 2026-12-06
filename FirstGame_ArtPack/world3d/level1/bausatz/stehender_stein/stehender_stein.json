@@ -1,0 +1,25 @@
+{
+  "name": "stehender_stein",
+  "masse_m": [
+    1.1981,
+    0.8708,
+    1.5564
+  ],
+  "dreiecke": 160,
+  "texturen": [
+    "materialien/ruinenstein/ruinenstein_farbe.png"
+  ],
+  "materialien": [
+    "ruinenstein"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

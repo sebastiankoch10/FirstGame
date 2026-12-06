@@ -1,0 +1,29 @@
+{
+  "name": "waechter_kopf",
+  "masse_m": [
+    1.2486,
+    1.1929,
+    1.2488
+  ],
+  "dreiecke": 352,
+  "texturen": [
+    "materialien/bronze/bronze_farbe.png",
+    "materialien/pflaster/pflaster_farbe.png",
+    "materialien/ruinenstein/ruinenstein_farbe.png"
+  ],
+  "materialien": [
+    "bronze",
+    "pflaster",
+    "ruinenstein"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

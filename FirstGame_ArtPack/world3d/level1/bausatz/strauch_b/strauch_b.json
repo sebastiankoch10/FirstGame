@@ -1,0 +1,25 @@
+{
+  "name": "strauch_b",
+  "masse_m": [
+    1.9526,
+    1.8921,
+    1.34
+  ],
+  "dreiecke": 50,
+  "texturen": [
+    "materialien/strauch_blatt/strauch_blatt_farbe.png"
+  ],
+  "materialien": [
+    "strauch_blatt"
+  ],
+  "licht_marker": [],
+  "schwingt": true,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Schwingende Blattflächen mit hartem Alpha; keine Kollision vorgeschlagen."
+}

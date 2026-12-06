@@ -1,0 +1,25 @@
+{
+  "name": "erdfleck",
+  "masse_m": [
+    2.34,
+    1.83,
+    0.0
+  ],
+  "dreiecke": 50,
+  "texturen": [
+    "materialien/decal_erde/decal_erde_farbe.png"
+  ],
+  "materialien": [
+    "decal_erde"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Z=0. Beim Einbau ein kleiner polygon-offset über dem Boden."
+}

@@ -1,0 +1,25 @@
+{
+  "name": "mauer_2",
+  "masse_m": [
+    1.995,
+    0.6215,
+    1.97
+  ],
+  "dreiecke": 1296,
+  "texturen": [
+    "materialien/ruinenstein/ruinenstein_farbe.png"
+  ],
+  "materialien": [
+    "ruinenstein"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": ""
+}

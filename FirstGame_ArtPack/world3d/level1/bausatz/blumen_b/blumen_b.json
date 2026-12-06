@@ -1,0 +1,25 @@
+{
+  "name": "blumen_b",
+  "masse_m": [
+    1.5899,
+    1.6753,
+    1.04
+  ],
+  "dreiecke": 50,
+  "texturen": [
+    "materialien/blumen_blatt/blumen_blatt_farbe.png"
+  ],
+  "materialien": [
+    "blumen_blatt"
+  ],
+  "licht_marker": [],
+  "schwingt": true,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Schwingende Blattflächen mit hartem Alpha; keine Kollision vorgeschlagen."
+}

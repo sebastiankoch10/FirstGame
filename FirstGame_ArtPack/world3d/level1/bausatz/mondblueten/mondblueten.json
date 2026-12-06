@@ -1,0 +1,37 @@
+{
+  "name": "mondblueten",
+  "masse_m": [
+    1.1403,
+    0.6448,
+    0.769
+  ],
+  "dreiecke": 1278,
+  "texturen": [
+    "materialien/pilzsaum/pilzsaum_farbe.png",
+    "materialien/pilzsaum/pilzsaum_leuchten.png",
+    "materialien/rinde/rinde_farbe.png"
+  ],
+  "materialien": [
+    "pilzsaum",
+    "rinde"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        -0.01583540439605713,
+        0.024571755900979042,
+        0.5946345925331116
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Kleine Blüteninseln mit Licht-Marker für den Waldrand."
+}

@@ -1,0 +1,27 @@
+{
+  "name": "eiche_c_krone",
+  "masse_m": [
+    4.9897,
+    4.24,
+    2.055
+  ],
+  "dreiecke": 2016,
+  "texturen": [
+    "materialien/eiche_blatt/eiche_blatt_farbe.png",
+    "materialien/laub_eiche/laub_eiche_farbe.png"
+  ],
+  "materialien": [
+    "eiche_blatt",
+    "laub_eiche"
+  ],
+  "licht_marker": [],
+  "schwingt": true,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Geschlossene Laubpolster mit harten Blattkanten. Separat ausblendbar. Lokaler Ansatz unten; Vorschau-Offsets siehe Platzierung."
+}

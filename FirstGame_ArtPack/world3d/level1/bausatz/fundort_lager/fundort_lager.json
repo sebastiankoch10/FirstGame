@@ -1,0 +1,36 @@
+{
+  "name": "fundort_lager",
+  "masse_m": [
+    3.13,
+    1.645,
+    0.62
+  ],
+  "dreiecke": 540,
+  "texturen": [
+    "materialien/pflaster/pflaster_farbe.png",
+    "materialien/rinde/rinde_farbe.png"
+  ],
+  "materialien": [
+    "pflaster",
+    "rinde"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_feuer",
+      "position_m": [
+        0.0350000262260437,
+        0.5024999380111694,
+        1.0199999809265137
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "4 × 4 m Stellfläche. Freier südlicher Zugang."
+}
