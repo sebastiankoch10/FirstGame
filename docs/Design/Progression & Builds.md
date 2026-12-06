@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, progression, talente, ausruestung]
-updated: 2026-12-05
+updated: 2026-12-06
 status: verbindlich (Fachgebiet Progression); Talent- und Ausrüstungsteil bis 24.11. unter DESIGN/TALENTS_AND_EQUIPMENT.md
 ---
 # Progression & Builds
@@ -53,7 +53,7 @@ Rang 2 unter [[Leitbild]]. Technik: [[Talente]], [[Ausrüstung]], [[Zauber & Pas
 Antworten auf die Fragen zum Gesamtplan ([[Roadmap & Vertical Slice]], „Offene Fragen“). Zahlen sind Zielwerte für das Balancing, keine Designwerte im Code. Umsetzung und Reihenfolge: Roadmap, Schritte K2–K12.
 
 **Lauf und Kampagne**
-- Drei Akte mit je drei Leveln zu 30 Minuten; passt die Kurve, können später Akt 4 und 5 folgen. Die Themen von Level 2 und 3 entstehen mit der Geschichte; zum Testen sind sie Kopien des Walds mit eigener Skalierung.
+- Drei Akte mit je drei Leveln zu 30 Minuten; passt die Kurve, können später Akt 4 und 5 folgen. Die Themen von Level 2 und 3 entstehen mit der Geschichte; zum Testen sind sie Kopien des Walds mit eigener Skalierung. Seit 06.12.2026 (Nutzer) stehen die Themen von Akt 1 fest: Wald, Tempel, Versunkener Tempel ([[Leitbild]] „Kampagne und Laufkurve“).
 - Einige Versuche je Level sind gewollt, langweilig darf es nicht werden. Spieldauer und Versuchszahl genau: offen. Beobachtung des Nutzers: Der Weg bis zu den Bossen wirkt eventuell etwas lang.
 - Jeder Lauf soll sich wie ein Roguelike neu anfühlen (zufällige Angebote, neues Spielgefühl). Heute prägen die Angebote einen Lauf noch zu wenig, und drei Plätze geben wenig Abwechslung (Lesart des Agenten); das gehört zur Überarbeitung der Fähigkeiten durch den Nutzer.
 - **Stufe im Lauf:** In Akt 1, Level 1 erreicht ein Lauf bis Minute 30 etwa Stufe 60–90 (heute rund 50). Einzelne Läufe dürfen durch Glück, gute Wahl oder starke Ausrüstung deutlich höher skalieren. Präzisiert „Level-ups weniger und größer“ vom 28.11.

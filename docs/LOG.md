@@ -4,6 +4,11 @@ updated: 2026-12-06
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-06 · Claude · Drei Level als Weg: Wald-Auftrag geändert, Auftrag Tempel neu
+- Nutzer: Wald → Tempel (neues Level 2) → Versunkener Tempel (bisher Level 2); ab Minute 25 zum Übergang ins nächste Level; Wald mit kreativer Freiheit, ohne Tempelhof. Kanon ([[Leitbild]], [[Kampf & Begegnungen]] 10, [[Visuelles Leitbild & Animation]] 4.3, [[Progression & Builds]]), [[DECISIONS]], Roadmap K48/K49, [[Welt 3D]], [[Bugs & Ideen]].
+- Geändert: `FirstGame_ArtPack/world3d/AUFTRAG_CODEX_WELT3D_LEVEL1_2026-12.md` (zweite Fassung). Neu: `FirstGame_ArtPack/world3d/AUFTRAG_CODEX_WELT3D_TEMPEL_2026-12.md`.
+- Kein Spielcode geändert, die Levelfolge im Spiel ist nicht umgestellt. Suite `docs` PASS.
+
 ### 2026-12-06 · Claude · Aufträge an Codex: Level 1 in 3D und Restposten
 - Nutzer: Level 1 wird 3D wie Level 2 und sieht aus wie der heutige Pixelwald. Kanon ([[Visuelles Leitbild & Animation]] 4.3), [[DECISIONS]], Roadmap K48, [[Welt 3D]], [[Bugs & Ideen]].
 - Neu: `FirstGame_ArtPack/world3d/AUFTRAG_CODEX_WELT3D_LEVEL1_2026-12.md`, `FirstGame_ArtPack/vfx/AUFTRAG_CODEX_RESTPOSTEN_2026-12.md`, Referenzbilder `FirstGame_ArtPack/world3d/level1/referenz/` (Aufnahme `record_scene.py world`).

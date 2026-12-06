@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, kampf, gegner, bosse, lesbarkeit]
-updated: 2026-12-05
+updated: 2026-12-06
 status: verbindlich (Fachgebiet Kampf, Begegnungen, Lesbarkeit)
 ---
 # Kampf & Begegnungen
@@ -312,6 +312,7 @@ Ein Level erzählt seinen Verlauf über die Welt: erst frei, dann gelenkt, am En
 - **Phase A, offene Welt:** freie Bewegung in alle Richtungen, keine vorgegebene Richtung, Gegner erscheinen unabhängig von der Position des Spielers.
 - **Phase B, Übergang als Zone** (Wald: ab Minute 25, sofort; Nutzerauftrag 29.11.): Die Umgebung schließt sich wie eine Zone und treibt in etwa einer Minute zu einem Ziel (Wald: Tempelruine). Was hinter dem Spieler liegt, wächst zu, sobald es aus dem Bild ist. Ein Hinweis mit Restzeit und Entfernung sowie ein Pfeil an der Figur zeigen jederzeit, wohin es geht. Der Weg wird relativ zu Position und Laufrichtung des Spielers gelegt, nie zu einer festen Weltkoordinate.
 - **Bossort:** Das Bossereignis wird zu seiner Zeit freigeschaltet (Wald: Minute 30). Der Kampf beginnt erst, wenn der Spieler den Ort betritt; es gibt keinen erzwungenen Sprint auf eine Spielminute. Nach dem Endboss endet das Level.
+- **Ziel ist der Übergang ins nächste Level (Nutzer 06.12.2026):** Phase B führt zu dem Ort, an dem das nächste Level beginnt: im Wald zum Tor des Tempels (Bossplatz ist die Lichtung davor), im Tempel zum Abstieg in den versunkenen Tempel. Der Tempelhof gehört nicht mehr zum Wald, er ist Teil von Level 2. Offen: wie der Übergang nach dem Endboss gezeigt wird (Tor öffnet sich, Abstieg wird frei).
 - **Fairness** (ergänzt 6):
   - Sichtbare Bereiche werden nie umgeschrieben: Neue Hindernisse entstehen nur außerhalb des Bildes.
   - Keine unsichtbaren Schadensquellen, keine Schadenszone ohne Vorwarnung unter dem Spieler, kein Sofort-Tod, kein verschwindender Boden.

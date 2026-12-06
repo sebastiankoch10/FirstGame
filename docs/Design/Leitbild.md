@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, leitbild]
-updated: 2026-12-05
+updated: 2026-12-06
 status: verbindlich (global, höchster Rang unter den Designdokumenten)
 ---
 # Leitbild: globale Designphilosophie
@@ -53,6 +53,7 @@ Das langfristige Ziel (Auftrag 25.11.):
 
 ### Kampagne und Laufkurve (Nutzerauftrag 29.11.2026)
 - **Kampagnenziel:** drei Akte mit je drei Leveln zu 30 Minuten (bestätigt 30.11.). Passt die Kurve, können später Akt 4 und 5 folgen. Der Wald ist der Testfall; Systeme (Leveldefinition, Weltverlauf, Gegnerdruck je Begegnung) nehmen weitere Level und Akte als Daten auf.
+- **Akt 1 als Weg (Nutzer 06.12.2026):** Level 1 Wald → Level 2 Tempel → Level 3 Versunkener Tempel (bisher Level 2, Arbeitstitel „Versunkener Schrein“). Ab Minute 25 führt der Weltverlauf jedes Levels zum Übergang ins nächste: im Wald zum Tor des Tempels, im Tempel zum Abstieg in den versunkenen Tempel ([[Kampf & Begegnungen]] 10). Alle drei Welten sind 3D ([[Visuelles Leitbild & Animation]] 4.3).
 - **Laufkurve:** Ein Run beginnt kontrolliert und spielbar. Gegnerdruck, Fähigkeiten und Effektumfang wachsen stetig und gehen gegen Ende deutlich ins Extreme. Die ersten Minuten sind nicht überladen.
 - **Kampagne als Spielstand (Nutzerentscheidung 30.11.2026; Spielstände, Lauf-Ende, Titelmenü, das Kampagnen-Gerüst aus neun skalierten Wald-Leveln, dauerhafte Ausrüstung und der größere Talentbaum umgesetzt):**
   - Jedes der neun Level ist ein eigener Lauf von 30 Minuten. Das nächste Level wird frei, wenn der Endboss des Levels besiegt ist.
