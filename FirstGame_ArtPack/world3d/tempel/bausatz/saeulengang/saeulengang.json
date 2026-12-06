@@ -1,0 +1,29 @@
+{
+  "name": "saeulengang",
+  "masse_m": [
+    6.76,
+    1.32,
+    6.2838
+  ],
+  "dreiecke": 2712,
+  "texturen": [
+    "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+    "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png",
+    "materialien/tempel_bronze/tempel_bronze_farbe.png"
+  ],
+  "materialien": [
+    "kalkstein_dunkel",
+    "kalkstein_hoch",
+    "tempel_bronze"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Lichte Weite 4,54 m am Bogen, offener Durchblick."
+}

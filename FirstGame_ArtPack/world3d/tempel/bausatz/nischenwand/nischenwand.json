@@ -1,0 +1,38 @@
+{
+  "name": "nischenwand",
+  "masse_m": [
+    4.57,
+    1.065,
+    3.51
+  ],
+  "dreiecke": 2652,
+  "texturen": [
+    "materialien/kalkstein_dunkel/kalkstein_dunkel_farbe.png",
+    "materialien/kalkstein_hoch/kalkstein_hoch_farbe.png",
+    "materialien/tempel_bronze/tempel_bronze_farbe.png"
+  ],
+  "materialien": [
+    "kalkstein_dunkel",
+    "kalkstein_hoch",
+    "tempel_bronze"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_kerze",
+      "position_m": [
+        0.0,
+        -0.18250000476837158,
+        0.9800000190734863
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Nische mit Metallplatte und Marker an der Kerzenbank."
+}

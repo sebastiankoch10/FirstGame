@@ -4,6 +4,10 @@ updated: 2026-12-06
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-06 · Codex · Tempel-Stilprobe und Wald-Stilrichtung
+- `FirstGame_ArtPack/world3d/tempel/`: Haupthof mit Bodensiegel, offenem Säulengang, zwei Feuern, Waldteilen und sechs geplanten Orten. Export und Format PASS, GameMaker-Import und Laufzeit NOT RUN.
+- Der Nutzer bestätigte die Wald-Stilrichtung. Tempel-Paket 2 wartet auf das Urteil zur eigenen Stilprobe.
+
 ### 2026-12-06 · Codex · Verzauberter Wald, Stilprobe
 - `FirstGame_ArtPack/world3d/level1/`: frei komponierte Mondpilzruine, 18 Teile, vier Bodenkacheln und zwei Eevee-Vorschauen mit und ohne ausgewählte Krone. Die README nennt sieben Schauplätze einschließlich Bosslichtung am Tempeltor.
 - Export und Format PASS. GameMaker-Import und Laufzeit NOT RUN. Paket 2 wartet auf das Urteil zur Stilprobe.

@@ -5,14 +5,14 @@ agent: Codex
 ---
 # Übergabe
 
-**Zuletzt dran: Codex, 06.12.2026** · Wald-Stilprobe mit Mondpilzen und sieben geplanten Schauplätzen geliefert. Claude hat die drei Level und ihre Übergänge im Kanon festgehalten.
+**Zuletzt dran: Codex, 06.12.2026** · Wald- und Tempel-Stilproben mit Schauplatzlisten geliefert. Die Richtung der Mondpilzruine ist vom Nutzer bestätigt.
 
 ## Stand
 - **Entscheidung des Nutzers (06.12., [[Leitbild]] „Kampagne und Laufkurve“, [[DECISIONS]]):** Akt 1 ist ein Weg aus drei 3D-Leveln: Wald → Tempel (neu) → Versunkener Tempel (bisher Level 2, „Versunkener Schrein“). Ab Minute 25 führt jedes Level zum Übergang ins nächste. Der Wald wird nicht 1:1 nachgebaut („kreative Freiheit“), er hat keinen Tempelhof mehr.
 - **Im Spiel ist dazu nichts geändert:** Der Wald ist 2D, der Versunkene Tempel ist weiter Level 2.
 - **Aufträge an Codex (offen):**
-  - Wald-Stilprobe unter `FirstGame_ArtPack/world3d/level1/README.md`. Eevee/Export PASS (18 Teile), Import/Laufzeit NOT RUN. Der Look wartet auf das Urteil des Nutzers. Den Bausatz und die Ausgestaltung erst danach beginnen.
-  - `FirstGame_ArtPack/world3d/AUFTRAG_CODEX_WELT3D_TEMPEL_2026-12.md`: neues Level 2, Lieferung nach `world3d/tempel/`.
+  - Wald-Stilprobe unter `FirstGame_ArtPack/world3d/level1/README.md`. Eevee/Export PASS (18 Teile), Import/Laufzeit NOT RUN. Nutzer zur Lookrichtung: „Ja, in diesem Look weiterbauen“.
+  - Tempel-Stilprobe unter `FirstGame_ArtPack/world3d/tempel/README.md`. Eevee/Export PASS (8 neue Teile), Import/Laufzeit NOT RUN. Der Look des Haupthofs wartet auf das Urteil des Nutzers.
   - `FirstGame_ArtPack/vfx/AUFTRAG_CODEX_RESTPOSTEN_2026-12.md`: Figur Uralter Golem, Blitze nach Norden, Symbol der Elementarpartikel.
 - Nach jeder Stilprobe hält Codex an; **der Nutzer entscheidet über den Look**.
 - **Teil B (Effekte):** umgesetzt; Suite `effects` mit Ausnahmeliste (84 „bleibt“, 0 „wartet auf Codex“, 89 „Einbau offen“), [[Effekt-Bestand]].

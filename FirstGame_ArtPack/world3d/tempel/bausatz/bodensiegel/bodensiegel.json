@@ -1,0 +1,25 @@
+{
+  "name": "bodensiegel",
+  "masse_m": [
+    6.4,
+    6.4,
+    0.0
+  ],
+  "dreiecke": 72,
+  "texturen": [
+    "materialien/siegel/siegel_farbe.png"
+  ],
+  "materialien": [
+    "siegel"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Flache und bewusst gedämpfte Einlegearbeit. Eigenes Vogel- und Tormotiv."
+}
