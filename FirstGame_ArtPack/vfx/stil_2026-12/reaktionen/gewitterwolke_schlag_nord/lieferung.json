@@ -1,0 +1,111 @@
+{
+  "name": "gewitterwolke_schlag_nord",
+  "cell": [
+    1024,
+    1024
+  ],
+  "art_pixel": 2,
+  "anchor": [
+    0.75,
+    0.19921875
+  ],
+  "columns": 8,
+  "hit_column": 3,
+  "sheets": [
+    {
+      "file": "gewitterwolke_schlag_nord_ferne.png",
+      "layer": "ferne"
+    },
+    {
+      "file": "gewitterwolke_schlag_nord_kern.png",
+      "layer": "kern"
+    },
+    {
+      "file": "gewitterwolke_schlag_nord_naehe.png",
+      "layer": "naehe"
+    }
+  ],
+  "rows": [
+    {
+      "label": "0 Grad 280 WE nord",
+      "phase": "einmal",
+      "columns": 8,
+      "neigung_grad": 0,
+      "laenge_welteinheiten": 280,
+      "wolkenkontakt": [
+        0.75,
+        0.746094
+      ]
+    },
+    {
+      "label": "20 Grad 150 WE nord",
+      "phase": "einmal",
+      "columns": 8,
+      "neigung_grad": 20,
+      "laenge_welteinheiten": 150,
+      "wolkenkontakt": [
+        0.649799,
+        0.474519
+      ]
+    },
+    {
+      "label": "20 Grad 280 WE nord",
+      "phase": "einmal",
+      "columns": 8,
+      "neigung_grad": 20,
+      "laenge_welteinheiten": 280,
+      "wolkenkontakt": [
+        0.562958,
+        0.713113
+      ]
+    },
+    {
+      "label": "40 Grad 150 WE nord",
+      "phase": "einmal",
+      "columns": 8,
+      "neigung_grad": 40,
+      "laenge_welteinheiten": 150,
+      "wolkenkontakt": [
+        0.561683,
+        0.423646
+      ]
+    },
+    {
+      "label": "40 Grad 280 WE nord",
+      "phase": "einmal",
+      "columns": 8,
+      "neigung_grad": 40,
+      "laenge_welteinheiten": 280,
+      "wolkenkontakt": [
+        0.398476,
+        0.618149
+      ]
+    },
+    {
+      "label": "60 Grad 150 WE nord",
+      "phase": "einmal",
+      "columns": 8,
+      "neigung_grad": 60,
+      "laenge_welteinheiten": 150,
+      "wolkenkontakt": [
+        0.496282,
+        0.345703
+      ]
+    },
+    {
+      "label": "60 Grad 280 WE nord",
+      "phase": "einmal",
+      "columns": 8,
+      "neigung_grad": 60,
+      "laenge_welteinheiten": 280,
+      "wolkenkontakt": [
+        0.276392,
+        0.472656
+      ]
+    }
+  ],
+  "notes": "Ansatz bezeichnet das nördliche Ziel. Wolke unterhalb davon registrieren; von dort alpha-auslaufend.",
+  "sources": {
+    "herkunft": "Von Codex gezeichnet. Südlicher Bogen als Formreferenz."
+  }
+}
