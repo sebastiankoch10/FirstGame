@@ -1,0 +1,25 @@
+{
+  "name": "busch",
+  "masse_m": [
+    2.02,
+    1.9002,
+    1.29
+  ],
+  "dreiecke": 50,
+  "texturen": [
+    "materialien/busch_blatt/busch_blatt_farbe.png"
+  ],
+  "materialien": [
+    "busch_blatt"
+  ],
+  "licht_marker": [],
+  "schwingt": true,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Schwingende Blattflächen mit hartem Alpha; keine Kollision vorgeschlagen."
+}

@@ -1,0 +1,27 @@
+{
+  "name": "ahorn_krone",
+  "masse_m": [
+    4.9897,
+    4.24,
+    2.055
+  ],
+  "dreiecke": 2016,
+  "texturen": [
+    "materialien/ahorn_blatt/ahorn_blatt_farbe.png",
+    "materialien/laub_ahorn/laub_ahorn_farbe.png"
+  ],
+  "materialien": [
+    "ahorn_blatt",
+    "laub_ahorn"
+  ],
+  "licht_marker": [],
+  "schwingt": true,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Geschlossene Laubpolster mit harten Blattkanten. Separat ausblendbar. Lokaler Ansatz unten; Vorschau-Offsets siehe Platzierung."
+}

@@ -1,0 +1,29 @@
+{
+  "name": "urbaum_stamm",
+  "masse_m": [
+    3.6205,
+    2.7891,
+    4.3611
+  ],
+  "dreiecke": 1284,
+  "texturen": [
+    "materialien/rinde/rinde_farbe.png",
+    "materialien/ruinenstein/ruinenstein_farbe.png",
+    "materialien/strauch_blatt/strauch_blatt_farbe.png"
+  ],
+  "materialien": [
+    "rinde",
+    "ruinenstein",
+    "strauch_blatt"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Gewundener Stamm mit Astgabeln. Passende Krone ist separat."
+}

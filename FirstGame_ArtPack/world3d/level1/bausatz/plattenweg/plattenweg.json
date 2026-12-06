@@ -1,0 +1,25 @@
+{
+  "name": "plattenweg",
+  "masse_m": [
+    3.2108,
+    3.0094,
+    0.0352
+  ],
+  "dreiecke": 2700,
+  "texturen": [
+    "materialien/pflaster/pflaster_farbe.png"
+  ],
+  "materialien": [
+    "pflaster"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Überreste gebrochener Platten im Erdweg, maximal 0,08 m hoch."
+}

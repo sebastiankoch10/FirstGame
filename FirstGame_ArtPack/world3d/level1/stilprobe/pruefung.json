@@ -1,0 +1,1170 @@
+{
+  "blender": "5.3.0",
+  "kamera": {
+    "fov_vertikal_grad": 28,
+    "neigung_grad": 52,
+    "abstand_m": 22.6,
+    "position_m": [
+      0.0,
+      -13.913949012756348,
+      17.809043884277344
+    ],
+    "ziel_m": [
+      0,
+      0,
+      0
+    ]
+  },
+  "figurenmass_m": 1.67,
+  "dreiecke_pro_ansicht": [
+    41783,
+    39767
+  ],
+  "teile": {
+    "eiche_stamm": {
+      "name": "eiche_stamm",
+      "masse_m": [
+        3.6865,
+        2.7891,
+        4.3879
+      ],
+      "dreiecke": 1268,
+      "texturen": [
+        "materialien/rinde/rinde_farbe.png",
+        "materialien/ruinenstein/ruinenstein_farbe.png"
+      ],
+      "materialien": [
+        "rinde",
+        "ruinenstein"
+      ],
+      "licht_marker": [],
+      "schwingt": false,
+      "blockiert": true,
+      "ursprung_m": [
+        0,
+        0,
+        0
+      ],
+      "achsen": "Z oben, -Y Sueden, +X Osten",
+      "hinweis": "Gewundener Stamm mit Astgabeln. Passende Krone ist separat."
+    },
+    "eiche_krone": {
+      "name": "eiche_krone",
+      "masse_m": [
+        5.0263,
+        4.4419,
+        2.1931
+      ],
+      "dreiecke": 2016,
+      "texturen": [
+        "materialien/eiche_blatt/eiche_blatt_farbe.png",
+        "materialien/laub_eiche/laub_eiche_farbe.png"
+      ],
+      "materialien": [
+        "eiche_blatt",
+        "laub_eiche"
+      ],
+      "licht_marker": [],
+      "schwingt": true,
+      "blockiert": false,
+      "ursprung_m": [
+        0,
+        0,
+        0
+      ],
+      "achsen": "Z oben, -Y Sueden, +X Osten",
+      "hinweis": "Geschlossene Laubpolster mit harten Blattkanten. Separat ausblendbar. Lokaler Ansatz unten; Vorschau-Offsets siehe Platzierung."
+    },
+    "ahorn_stamm": {
+      "name": "ahorn_stamm",
+      "masse_m": [
+        3.408,
+        2.7891,
+        4.2052
+      ],
+      "dreiecke": 1268,
+      "texturen": [
+        "materialien/rinde/rinde_farbe.png",
+        "materialien/ruinenstein/ruinenstein_farbe.png"
+      ],
+      "materialien": [
+        "rinde",
+        "ruinenstein"
+      ],
+      "licht_marker": [],
+      "schwingt": false,
+      "blockiert": true,
+      "ursprung_m": [
+        0,
+        0,
+        0
+      ],
+      "achsen": "Z oben, -Y Sueden, +X Osten",
+      "hinweis": "Gewundener Stamm mit Astgabeln. Passende Krone ist separat."
+    },
+    "ahorn_krone": {
+      "name": "ahorn_krone",
+      "masse_m": [
+        4.9897,
+        4.24,
+        2.055
+      ],
+      "dreiecke": 2016,
+      "texturen": [
+        "materialien/ahorn_blatt/ahorn_blatt_farbe.png",
+        "materialien/laub_ahorn/laub_ahorn_farbe.png"
+      ],
+      "materialien": [
+        "ahorn_blatt",
+        "laub_ahorn"
+      ],
+      "licht_marker": [],
+      "schwingt": true,
+      "blockiert": false,
+      "ursprung_m": [
+        0,
+        0,
+        0
+      ],
+      "achsen": "Z oben, -Y Sueden, +X Osten",
+      "hinweis": "Geschlossene Laubpolster mit harten Blattkanten. Separat ausblendbar. Lokaler Ansatz unten; Vorschau-Offsets siehe Platzierung."
+    },
+    "urbaum_stamm": {
+      "name": "urbaum_stamm",
+      "masse_m": [
+        3.6205,
+        2.7891,
+        4.3611
+      ],
+      "dreiecke": 1284,
+      "texturen": [
+        "materialien/rinde/rinde_farbe.png",
+        "materialien/ruinenstein/ruinenstein_farbe.png",
+        "materialien/strauch_blatt/strauch_blatt_farbe.png"
+      ],
+      "materialien": [
+        "rinde",
+        "ruinenstein",
+        "strauch_blatt"
+      ],
+      "licht_marker": [],
+      "schwingt": false,
+      "blockiert": true,
+      "ursprung_m": [
+        0,
+        0,
+        0
+      ],
+      "achsen": "Z oben, -Y Sueden, +X Osten",
+      "hinweis": "Gewundener Stamm mit Astgabeln. Passende Krone ist separat."
+    },
+    "urbaum_krone": {
+      "name": "urbaum_krone",
+      "masse_m": [
+        5.5018,
+        4.241,
+        2.1469
+      ],
+      "dreiecke": 2016,
+      "texturen": [
+        "materialien/laub_urbaum/laub_urbaum_farbe.png",
+        "materialien/urbaum_blatt/urbaum_blatt_farbe.png"
+      ],
+      "materialien": [
+        "laub_urbaum",
+        "urbaum_blatt"
+      ],
+      "licht_marker": [],
+      "schwingt": true,
+      "blockiert": false,
+      "ursprung_m": [
+        0,
+        0,
+        0
+      ],
+      "achsen": "Z oben, -Y Sueden, +X Osten",
+      "hinweis": "Geschlossene Laubpolster mit harten Blattkanten. Separat ausblendbar. Lokaler Ansatz unten; Vorschau-Offsets siehe Platzierung."
+    },
+    "farn": {
+      "name": "farn",
+      "masse_m": [
+        1.6783,
+        1.792,
+        1.26
+      ],
+      "dreiecke": 50,
+      "texturen": [
+        "materialien/farn_blatt/farn_blatt_farbe.png"
+      ],
+      "materialien": [
+        "farn_blatt"
+      ],
+      "licht_marker": [],
+      "schwingt": true,
+      "blockiert": false,
+      "ursprung_m": [
+        0,
+        0,
+        0
+      ],
+      "achsen": "Z oben, -Y Sueden, +X Osten",
+      "hinweis": "Schwingende Blattflächen mit hartem Alpha; keine Kollision vorgeschlagen."
+    },
+    "blumen": {
+      "name": "blumen",
+      "masse_m": [
+        1.6982,
+        1.6169,
+        1.22
+      ],
+      "dreiecke": 50,
+      "texturen": [
+        "materialien/blumen_blatt/blumen_blatt_farbe.png"
+      ],
+      "materialien": [
+        "blumen_blatt"
+      ],
+      "licht_marker": [],
+      "schwingt": true,
+      "blockiert": false,
+      "ursprung_m": [
+        0,
+        0,
+        0
+      ],
+      "achsen": "Z oben, -Y Sueden, +X Osten",
+      "hinweis": "Schwingende Blattflächen mit hartem Alpha; keine Kollision vorgeschlagen."
+    },
+    "strauch": {
+      "name": "strauch",
+      "masse_m": [
+        1.8823,
+        1.9541,
+        1.48
+      ],
+      "dreiecke": 50,
+      "texturen": [
+        "materialien/strauch_blatt/strauch_blatt_farbe.png"
+      ],
+      "materialien": [
+        "strauch_blatt"
+      ],
+      "licht_marker": [],
+      "schwingt": true,
+      "blockiert": false,
+      "ursprung_m": [
+        0,
+        0,
+        0
+      ],
+      "achsen": "Z oben, -Y Sueden, +X Osten",
+      "hinweis": "Schwingende Blattflächen mit hartem Alpha; keine Kollision vorgeschlagen."
+    },
+    "busch": {
+      "name": "busch",
+      "masse_m": [
+        2.02,
+        1.9002,
+        1.29
+      ],
+      "dreiecke": 50,
+      "texturen": [
+        "materialien/busch_blatt/busch_blatt_farbe.png"
+      ],
+      "materialien": [
+        "busch_blatt"
+      ],
+      "licht_marker": [],
+      "schwingt": true,
+      "blockiert": false,
+      "ursprung_m": [
+        0,
+        0,
+        0
+      ],
+      "achsen": "Z oben, -Y Sueden, +X Osten",
+      "hinweis": "Schwingende Blattflächen mit hartem Alpha; keine Kollision vorgeschlagen."
+    },
+    "bodenprobe": {
+      "name": "bodenprobe",
+      "masse_m": [
+        24.0,
+        14.0,
+        0.0
+      ],
+      "dreiecke": 128,
+      "texturen": [
+        "materialien/waldboden_erde/waldboden_erde_farbe.png"
+      ],
+      "materialien": [
+        "waldboden_erde"
+      ],
+      "licht_marker": [],
+      "schwingt": false,
+      "blockiert": false,
+      "ursprung_m": [
+        0,
+        0,
+        0
+      ],
+      "achsen": "Z oben, -Y Sueden, +X Osten",
+      "hinweis": "Bodenausschnitt z=0. Das Spiel legt später seine eigene Materialkarte auf."
+    },
+    "plattenweg": {
+      "name": "plattenweg",
+      "masse_m": [
+        3.2108,
+        3.0094,
+        0.0352
+      ],
+      "dreiecke": 2700,
+      "texturen": [
+        "materialien/pflaster/pflaster_farbe.png"
+      ],
+      "materialien": [
+        "pflaster"
+      ],
+      "licht_marker": [],
+      "schwingt": false,
+      "blockiert": false,
+      "ursprung_m": [
+        0,
+        0,
+        0
+      ],
+      "achsen": "Z oben, -Y Sueden, +X Osten",
+      "hinweis": "Überreste gebrochener Platten im Erdweg, maximal 0,08 m hoch."
+    },
+    "fels": {
+      "name": "fels",
+      "masse_m": [
+        1.9982,
+        1.3281,
+        1.0328
+      ],
+      "dreiecke": 160,
+      "texturen": [
+        "materialien/ruinenstein/ruinenstein_farbe.png"
+      ],
+      "materialien": [
+        "ruinenstein"
+      ],
+      "licht_marker": [],
+      "schwingt": false,
+      "blockiert": true,
+      "ursprung_m": [
+        0,
+        0,
+        0
+      ],
+      "achsen": "Z oben, -Y Sueden, +X Osten",
+      "hinweis": "Kleinere gebrochene Steininsel."
+    },
+    "baumstumpf": {
+      "name": "baumstumpf",
+      "masse_m": [
+        1.5913,
+        1.3934,
+        0.9539
+      ],
+      "dreiecke": 210,
+      "texturen": [
+        "materialien/rinde/rinde_farbe.png"
+      ],
+      "materialien": [
+        "rinde"
+      ],
+      "licht_marker": [],
+      "schwingt": false,
+      "blockiert": true,
+      "ursprung_m": [
+        0,
+        0,
+        0
+      ],
+      "achsen": "Z oben, -Y Sueden, +X Osten",
+      "hinweis": "Flacher Stumpf mit Wurzelansätzen."
+    },
+    "saeule_bruch": {
+      "name": "saeule_bruch",
+      "masse_m": [
+        1.3814,
+        1.12,
+        2.9355
+      ],
+      "dreiecke": 1412,
+      "texturen": [
+        "materialien/pflaster/pflaster_farbe.png",
+        "materialien/ruinenstein/ruinenstein_farbe.png",
+        "materialien/strauch_blatt/strauch_blatt_farbe.png"
+      ],
+      "materialien": [
+        "pflaster",
+        "ruinenstein",
+        "strauch_blatt"
+      ],
+      "licht_marker": [],
+      "schwingt": false,
+      "blockiert": true,
+      "ursprung_m": [
+        0,
+        0,
+        0
+      ],
+      "achsen": "Z oben, -Y Sueden, +X Osten",
+      "hinweis": "Drei-Meter-Bruch, umlaufendes Steinprofil und Spiralrelief."
+    },
+    "mauer_fenster": {
+      "name": "mauer_fenster",
+      "masse_m": [
+        2.8765,
+        0.855,
+        2.71
+      ],
+      "dreiecke": 1846,
+      "texturen": [
+        "materialien/pflaster/pflaster_farbe.png",
+        "materialien/ruinenstein/ruinenstein_farbe.png",
+        "materialien/strauch_blatt/strauch_blatt_farbe.png"
+      ],
+      "materialien": [
+        "pflaster",
+        "ruinenstein",
+        "strauch_blatt"
+      ],
+      "licht_marker": [],
+      "schwingt": false,
+      "blockiert": true,
+      "ursprung_m": [
+        0,
+        0,
+        0
+      ],
+      "achsen": "Z oben, -Y Sueden, +X Osten",
+      "hinweis": "Unregelmäßiger Ruinenrand mit Fensternische und rotem Wein."
+    },
+    "feuerschale": {
+      "name": "feuerschale",
+      "masse_m": [
+        1.34,
+        1.34,
+        1.77
+      ],
+      "dreiecke": 1138,
+      "texturen": [
+        "materialien/bronze/bronze_farbe.png",
+        "materialien/glut/glut_farbe.png",
+        "materialien/glut/glut_leuchten.png",
+        "materialien/ruinenstein/ruinenstein_farbe.png",
+        "materialien/schalenbronze/schalenbronze_farbe.png"
+      ],
+      "materialien": [
+        "bronze",
+        "glut",
+        "ruinenstein",
+        "schalenbronze"
+      ],
+      "licht_marker": [
+        {
+          "art": "licht_feuer",
+          "position_m": [
+            0.0,
+            0.0,
+            2.119999885559082
+          ]
+        }
+      ],
+      "schwingt": false,
+      "blockiert": true,
+      "ursprung_m": [
+        0,
+        0,
+        0
+      ],
+      "achsen": "Z oben, -Y Sueden, +X Osten",
+      "hinweis": "Wappensockel und offene Schale. Mit Pixel-Flamme etwa 2,5 m hoch."
+    },
+    "mondpilze": {
+      "name": "mondpilze",
+      "masse_m": [
+        1.9162,
+        1.2053,
+        1.3801
+      ],
+      "dreiecke": 1884,
+      "texturen": [
+        "materialien/pilzhaut/pilzhaut_farbe.png",
+        "materialien/pilzsaum/pilzsaum_farbe.png",
+        "materialien/pilzsaum/pilzsaum_leuchten.png",
+        "materialien/pilzstiel/pilzstiel_farbe.png"
+      ],
+      "materialien": [
+        "pilzhaut",
+        "pilzsaum",
+        "pilzstiel"
+      ],
+      "licht_marker": [
+        {
+          "art": "licht_pflanze",
+          "position_m": [
+            -0.06483788788318634,
+            -0.10645201802253723,
+            0.8089083433151245
+          ],
+          "farbe_srgb": [
+            0.28,
+            0.82,
+            0.67
+          ],
+          "reichweite_m": 2.5
+        }
+      ],
+      "schwingt": false,
+      "blockiert": false,
+      "ursprung_m": [
+        0,
+        0,
+        0
+      ],
+      "achsen": "Z oben, -Y Sueden, +X Osten",
+      "hinweis": "Neue Landmarke. Groesse der Pilzgruppe nur am Rand einer Freiflaeche."
+    }
+  },
+  "platzierungen": [
+    {
+      "teil": "bodenprobe",
+      "position_m": [
+        0,
+        0,
+        0
+      ],
+      "drehung_z_grad": 0,
+      "skalierung": [
+        1,
+        1,
+        1
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "plattenweg",
+      "position_m": [
+        -0.9,
+        -5.46,
+        0.006
+      ],
+      "drehung_z_grad": -30,
+      "skalierung": [
+        0.58,
+        0.58,
+        0.58
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "plattenweg",
+      "position_m": [
+        0.5,
+        -2.55,
+        0.006
+      ],
+      "drehung_z_grad": 24,
+      "skalierung": [
+        0.82,
+        0.82,
+        0.82
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "plattenweg",
+      "position_m": [
+        -0.18,
+        0.34,
+        0.006
+      ],
+      "drehung_z_grad": -19,
+      "skalierung": [
+        1,
+        1,
+        1
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "plattenweg",
+      "position_m": [
+        -1.16,
+        2.75,
+        0.006
+      ],
+      "drehung_z_grad": 19,
+      "skalierung": [
+        0.93,
+        0.93,
+        0.93
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "plattenweg",
+      "position_m": [
+        -1.85,
+        5.46,
+        0.006
+      ],
+      "drehung_z_grad": -9,
+      "skalierung": [
+        0.76,
+        0.76,
+        0.76
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "saeule_bruch",
+      "position_m": [
+        -2.75,
+        1.49,
+        0
+      ],
+      "drehung_z_grad": 7,
+      "skalierung": [
+        1,
+        1,
+        1
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "mauer_fenster",
+      "position_m": [
+        1.54,
+        3.83,
+        0
+      ],
+      "drehung_z_grad": -9,
+      "skalierung": [
+        1,
+        1,
+        1
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "feuerschale",
+      "position_m": [
+        1.67,
+        0.44,
+        0
+      ],
+      "drehung_z_grad": -7,
+      "skalierung": [
+        1,
+        1,
+        1
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "eiche_stamm",
+      "position_m": [
+        -5.4,
+        1.5,
+        0
+      ],
+      "drehung_z_grad": 13,
+      "skalierung": [
+        1,
+        1,
+        1
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "eiche_krone",
+      "position_m": [
+        -5.4,
+        1.5,
+        2.39
+      ],
+      "drehung_z_grad": 13,
+      "skalierung": [
+        1,
+        1,
+        1
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "eiche_stamm",
+      "position_m": [
+        4.45,
+        -1.14,
+        0
+      ],
+      "drehung_z_grad": -28,
+      "skalierung": [
+        1,
+        1,
+        1
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "eiche_krone",
+      "position_m": [
+        4.45,
+        -1.14,
+        2.39
+      ],
+      "drehung_z_grad": -28,
+      "skalierung": [
+        1,
+        1,
+        1
+      ],
+      "krone_aus": true
+    },
+    {
+      "teil": "ahorn_stamm",
+      "position_m": [
+        6.35,
+        2.77,
+        0
+      ],
+      "drehung_z_grad": -11,
+      "skalierung": [
+        1,
+        1,
+        1
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "ahorn_krone",
+      "position_m": [
+        6.35,
+        2.77,
+        2.31
+      ],
+      "drehung_z_grad": -11,
+      "skalierung": [
+        1,
+        1,
+        1
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "urbaum_stamm",
+      "position_m": [
+        -7.35,
+        4.49,
+        0
+      ],
+      "drehung_z_grad": 8,
+      "skalierung": [
+        1,
+        1,
+        1
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "urbaum_krone",
+      "position_m": [
+        -7.35,
+        4.49,
+        2.31
+      ],
+      "drehung_z_grad": 8,
+      "skalierung": [
+        1,
+        1,
+        1
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "eiche_stamm",
+      "position_m": [
+        -6.54,
+        -6.27,
+        0
+      ],
+      "drehung_z_grad": 115,
+      "skalierung": [
+        1,
+        1,
+        1
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "fels",
+      "position_m": [
+        -3.54,
+        -1.77,
+        0
+      ],
+      "drehung_z_grad": 2,
+      "skalierung": [
+        1,
+        1,
+        1
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "fels",
+      "position_m": [
+        3.04,
+        2.45,
+        0
+      ],
+      "drehung_z_grad": 236,
+      "skalierung": [
+        0.81,
+        0.81,
+        0.81
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "fels",
+      "position_m": [
+        -7,
+        1.8,
+        0
+      ],
+      "drehung_z_grad": 235,
+      "skalierung": [
+        0.57,
+        0.57,
+        0.57
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "fels",
+      "position_m": [
+        5.45,
+        3.9,
+        0
+      ],
+      "drehung_z_grad": 161,
+      "skalierung": [
+        0.63,
+        0.63,
+        0.63
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "fels",
+      "position_m": [
+        5,
+        -4.65,
+        0
+      ],
+      "drehung_z_grad": 247,
+      "skalierung": [
+        0.76,
+        0.76,
+        0.76
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "baumstumpf",
+      "position_m": [
+        3.42,
+        -3.3,
+        0
+      ],
+      "drehung_z_grad": 18,
+      "skalierung": [
+        1,
+        1,
+        1
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "mondpilze",
+      "position_m": [
+        -4.81,
+        -2.11,
+        0
+      ],
+      "drehung_z_grad": -8,
+      "skalierung": [
+        1,
+        1,
+        1
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "mondpilze",
+      "position_m": [
+        -4.42,
+        -0.5,
+        0
+      ],
+      "drehung_z_grad": 35,
+      "skalierung": [
+        0.55,
+        0.55,
+        0.55
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "mondpilze",
+      "position_m": [
+        3.53,
+        2.38,
+        0
+      ],
+      "drehung_z_grad": -11,
+      "skalierung": [
+        0.66,
+        0.66,
+        0.66
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "mondpilze",
+      "position_m": [
+        6.1,
+        -0.28,
+        0
+      ],
+      "drehung_z_grad": 7,
+      "skalierung": [
+        0.55,
+        0.55,
+        0.55
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "farn",
+      "position_m": [
+        -3.63,
+        -3,
+        0
+      ],
+      "drehung_z_grad": -27,
+      "skalierung": [
+        0.82,
+        0.82,
+        0.82
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "farn",
+      "position_m": [
+        2.54,
+        -1.98,
+        0
+      ],
+      "drehung_z_grad": -27,
+      "skalierung": [
+        0.83,
+        0.83,
+        0.83
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "farn",
+      "position_m": [
+        -3.99,
+        2.05,
+        0
+      ],
+      "drehung_z_grad": 1,
+      "skalierung": [
+        0.81,
+        0.81,
+        0.81
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "farn",
+      "position_m": [
+        5.2,
+        0.9,
+        0
+      ],
+      "drehung_z_grad": -54,
+      "skalierung": [
+        0.8,
+        0.8,
+        0.8
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "blumen",
+      "position_m": [
+        -3.02,
+        0.42,
+        0
+      ],
+      "drehung_z_grad": 53,
+      "skalierung": [
+        0.71,
+        0.71,
+        0.71
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "blumen",
+      "position_m": [
+        3.33,
+        -0.55,
+        0
+      ],
+      "drehung_z_grad": 64,
+      "skalierung": [
+        0.69,
+        0.69,
+        0.69
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "blumen",
+      "position_m": [
+        6.09,
+        4.47,
+        0
+      ],
+      "drehung_z_grad": 4,
+      "skalierung": [
+        0.73,
+        0.73,
+        0.73
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "strauch",
+      "position_m": [
+        -2.09,
+        1.48,
+        0
+      ],
+      "drehung_z_grad": 55,
+      "skalierung": [
+        1,
+        1,
+        1
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "strauch",
+      "position_m": [
+        2.66,
+        1.34,
+        0
+      ],
+      "drehung_z_grad": -11,
+      "skalierung": [
+        0.84,
+        0.84,
+        0.84
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "strauch",
+      "position_m": [
+        5.58,
+        2.33,
+        0
+      ],
+      "drehung_z_grad": -16,
+      "skalierung": [
+        0.81,
+        0.81,
+        0.81
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "busch",
+      "position_m": [
+        -3.46,
+        -0.04,
+        0
+      ],
+      "drehung_z_grad": 58,
+      "skalierung": [
+        0.81,
+        0.81,
+        0.81
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "busch",
+      "position_m": [
+        4.53,
+        1.55,
+        0
+      ],
+      "drehung_z_grad": 57,
+      "skalierung": [
+        1,
+        1,
+        1
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "busch",
+      "position_m": [
+        -5.64,
+        4,
+        0
+      ],
+      "drehung_z_grad": -50,
+      "skalierung": [
+        0.75,
+        0.75,
+        0.75
+      ],
+      "krone_aus": false
+    },
+    {
+      "teil": "busch",
+      "position_m": [
+        3.44,
+        -4,
+        0
+      ],
+      "drehung_z_grad": -23,
+      "skalierung": [
+        0.71,
+        0.71,
+        0.71
+      ],
+      "krone_aus": false
+    }
+  ],
+  "krone_aus_objekte": 72,
+  "format": [
+    1920,
+    1080
+  ]
+}

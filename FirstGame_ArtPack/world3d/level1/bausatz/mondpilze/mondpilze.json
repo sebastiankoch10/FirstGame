@@ -1,0 +1,45 @@
+{
+  "name": "mondpilze",
+  "masse_m": [
+    1.9162,
+    1.2053,
+    1.3801
+  ],
+  "dreiecke": 1884,
+  "texturen": [
+    "materialien/pilzhaut/pilzhaut_farbe.png",
+    "materialien/pilzsaum/pilzsaum_farbe.png",
+    "materialien/pilzsaum/pilzsaum_leuchten.png",
+    "materialien/pilzstiel/pilzstiel_farbe.png"
+  ],
+  "materialien": [
+    "pilzhaut",
+    "pilzsaum",
+    "pilzstiel"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_pflanze",
+      "position_m": [
+        -0.06483788788318634,
+        -0.10645201802253723,
+        0.8089083433151245
+      ],
+      "farbe_srgb": [
+        0.28,
+        0.82,
+        0.67
+      ],
+      "reichweite_m": 2.5
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Neue Landmarke. Groesse der Pilzgruppe nur am Rand einer Freiflaeche."
+}

@@ -1,0 +1,41 @@
+{
+  "name": "feuerschale",
+  "masse_m": [
+    1.34,
+    1.34,
+    1.77
+  ],
+  "dreiecke": 1138,
+  "texturen": [
+    "materialien/bronze/bronze_farbe.png",
+    "materialien/glut/glut_farbe.png",
+    "materialien/glut/glut_leuchten.png",
+    "materialien/ruinenstein/ruinenstein_farbe.png",
+    "materialien/schalenbronze/schalenbronze_farbe.png"
+  ],
+  "materialien": [
+    "bronze",
+    "glut",
+    "ruinenstein",
+    "schalenbronze"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_feuer",
+      "position_m": [
+        0.0,
+        0.0,
+        2.119999885559082
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Wappensockel und offene Schale. Mit Pixel-Flamme etwa 2,5 m hoch."
+}

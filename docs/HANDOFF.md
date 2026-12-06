@@ -1,17 +1,17 @@
 ---
 tags: [handoff, status]
 updated: 2026-12-06
-agent: Claude
+agent: Codex
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 06.12.2026** · Aufträge an Codex für die 3D-Welten Wald und Tempel, Entscheidungen des Nutzers im Kanon. Davor am selben Tag: Teil B „Ein Aussehen für alle Effekte“ (Commit `1c5f03ef8`).
+**Zuletzt dran: Codex, 06.12.2026** · Wald-Stilprobe mit Mondpilzen und sieben geplanten Schauplätzen geliefert. Claude hat die drei Level und ihre Übergänge im Kanon festgehalten.
 
 ## Stand
 - **Entscheidung des Nutzers (06.12., [[Leitbild]] „Kampagne und Laufkurve“, [[DECISIONS]]):** Akt 1 ist ein Weg aus drei 3D-Leveln: Wald → Tempel (neu) → Versunkener Tempel (bisher Level 2, „Versunkener Schrein“). Ab Minute 25 führt jedes Level zum Übergang ins nächste. Der Wald wird nicht 1:1 nachgebaut („kreative Freiheit“), er hat keinen Tempelhof mehr.
 - **Im Spiel ist dazu nichts geändert:** Der Wald ist 2D, der Versunkene Tempel ist weiter Level 2.
 - **Aufträge an Codex (offen):**
-  - `FirstGame_ArtPack/world3d/AUFTRAG_CODEX_WELT3D_LEVEL1_2026-12.md` (zweite Fassung): Stilprobe, Bausatz mit Schauplätzen und Bosslichtung, Ausgestaltung; Nachträge zum Schrein. **Codex arbeitet daran** (unversionierte Ordner unter `FirstGame_ArtPack/world3d/level1/`: nicht anfassen, nicht mitcommitten).
+  - Wald-Stilprobe unter `FirstGame_ArtPack/world3d/level1/README.md`. Eevee/Export PASS (18 Teile), Import/Laufzeit NOT RUN. Der Look wartet auf das Urteil des Nutzers. Den Bausatz und die Ausgestaltung erst danach beginnen.
   - `FirstGame_ArtPack/world3d/AUFTRAG_CODEX_WELT3D_TEMPEL_2026-12.md`: neues Level 2, Lieferung nach `world3d/tempel/`.
   - `FirstGame_ArtPack/vfx/AUFTRAG_CODEX_RESTPOSTEN_2026-12.md`: Figur Uralter Golem, Blitze nach Norden, Symbol der Elementarpartikel.
 - Nach jeder Stilprobe hält Codex an; **der Nutzer entscheidet über den Look**.
