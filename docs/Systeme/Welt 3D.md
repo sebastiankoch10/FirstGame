@@ -1,11 +1,11 @@
 ---
 tags: [system, darstellung, welt3d]
-updated: 2026-12-05
+updated: 2026-12-06
 ---
 # Welt 3D
 
 ## Zweck
-Die Welt eines Levels als echtes 3D, Figuren, Gegner, Bosse, Effekte und UI bleiben Pixel (Nutzer 05.12.2026). Zuerst Level 2 „Versunkener Schrein“ (Arbeitstitel), der Wald bleibt 2D. Soll: [[Visuelles Leitbild & Animation]] 4.3, Architektur: [[Technische Architektur]] R5, Entscheidung: [[DECISIONS]] 05.12.
+Die Welt eines Levels als echtes 3D, Figuren, Gegner, Bosse, Effekte und UI bleiben Pixel (Nutzer 05.12.2026). Zuerst Level 2 „Versunkener Schrein“ (Arbeitstitel). Der Wald ist noch 2D; seit 06.12. ist seine 3D-Fassung beschlossen und bei Codex bestellt, der Einbau ist nicht begonnen ([[Roadmap & Vertical Slice]] K48). Soll: [[Visuelles Leitbild & Animation]] 4.3, Architektur: [[Technische Architektur]] R5, Entscheidung: [[DECISIONS]] 05.12.
 
 ## Stand (05.12.2026)
 - **Im Spiel:** Level 2 der Kampagne ist der „Versunkene Schrein“ in 3D (Raum `RoomShrine`), mit der Welt von Codex: 44 der 65 Bausatzteile an 2337 Plätzen (`platzierung.json`), 58 Lichter, 15 Flammenpunkte, 16 Kaustikbilder. Dazu Wasserfläche, Mondschatten, Tiefenunschärfe, der Verlauf des Levels (Nebel ab Minute 25, Saal als Bossplatz) und die Pixel-Effekte von Codex (Flammen, Wasserringe, Nebelschwaden). Gegner und Bosse sind die des Waldes, die Zahlen der Kampagne unverändert. Der Wald bleibt 2D.
@@ -39,7 +39,7 @@ Die Welt eines Levels als echtes 3D, Figuren, Gegner, Bosse, Effekte und UI blei
   - Kamerabild: `blender -b -P tests/tools/world3d/preview_camera.py -- <obj> <png> [x y]`.
   - Modellwandler: `python tests/tools/world3d/convert_obj.py <obj> <ziel> [--check]` schreibt je Material einen Vertex-Puffer (36 Byte je Ecke: Position, Normale, Farbe, UV) in Spieleinheiten (oben = −z). Das Rot der Eckfarbe im OBJ ist das Biegegewicht (im Puffer das Alpha der Farbe), `map_Ke` die Leuchttextur.
   - Aufnahmen: `record_scene.py w3tour` (acht Orte mit Kampf, der Held hinter einer hohen Wand, je ein Fundort jeder Art ohne Kampf), `world --level 1 --minute N` (Verlauf im Zeitraffer), `--level 1` bei `walk|combat|spell|horde` ([[Tests & QA]]).
-- **Aufträge an Codex:** `FirstGame_ArtPack/world3d/AUFTRAG_CODEX_WELT3D_LEVEL2_2026-12.md` (Pakete 1–3, geliefert und eingebaut), `AUFTRAG_CODEX_WELT3D_PIXELEFFEKTE_2026-12.md` (Flammen, Ringe, Schwaden, geliefert und eingebaut). Lieferungen: `FirstGame_ArtPack/world3d/level2/` und `FirstGame_ArtPack/vfx/stil_2026-12/welt_level2/`.
+- **Aufträge an Codex:** `FirstGame_ArtPack/world3d/AUFTRAG_CODEX_WELT3D_LEVEL1_2026-12.md` (Level 1 „Verzauberter Wald“, 06.12., offen; dazu die Nachträge zu Level 2: Fundorte, `bodenplatte_schief`), `FirstGame_ArtPack/world3d/AUFTRAG_CODEX_WELT3D_LEVEL2_2026-12.md` (Pakete 1–3, geliefert und eingebaut), `AUFTRAG_CODEX_WELT3D_PIXELEFFEKTE_2026-12.md` (Flammen, Ringe, Schwaden, geliefert und eingebaut). Lieferungen: `FirstGame_ArtPack/world3d/level2/` und `FirstGame_ArtPack/vfx/stil_2026-12/welt_level2/`.
 - **Werkzeug:** Blender 5.3 (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`, per Skript mit `-b -P`).
 - **Referenzbilder** des Nutzers (Dragon Quest III HD-2D) nur lokal unter `FirstGame_ArtPack/reference/dragonquest/` (gitignored), nur als Inspiration.
 

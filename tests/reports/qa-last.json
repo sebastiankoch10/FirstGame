@@ -1,32 +1,14 @@
 {
- "date": "2026-12-06 07:17",
- "commit": "3bde0931e",
- "tier": 3,
+ "date": "2026-12-06 09:52",
+ "commit": "1c5f03ef8",
+ "tier": 1,
  "dirty": true,
  "results": [
   {
    "suite": "docs",
    "status": "PASS",
-   "seconds": 46,
+   "seconds": 1,
    "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-docs.log"
-  },
-  {
-   "suite": "effects",
-   "status": "PASS",
-   "seconds": 8,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-effects.log"
-  },
-  {
-   "suite": "anchors",
-   "status": "PASS",
-   "seconds": 0,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-anchors.log"
-  },
-  {
-   "suite": "static",
-   "status": "PASS",
-   "seconds": 170,
-   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-static.log"
   }
  ]
 }

@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, grafik, animation, referenz]
-updated: 2026-12-05
+updated: 2026-12-06
 status: verbindlich (Fachgebiet Art Direction, Darstellung, Animationsqualität)
 ---
 # Visuelles Leitbild & Animation
@@ -180,11 +180,12 @@ Rang 2 unter [[Leitbild]]. Die Technik (wie es gebaut wird) steht in [[Technisch
 
 ### 4.3 3D-Welt (seit 05.12.2026, Nutzer)
 
-- **Umfang:** Nur die Welt (Boden, Wände, Säulen, Dekor, Wasser, Himmel) wird 3D. Figuren, Gegner, Bosse, Effekte und UI bleiben Pixel-Art nach 4.2. Zuerst Level 2 „Versunkener Schrein“ (Arbeitstitel); der Wald bleibt vorerst 2D.
+- **Umfang:** Nur die Welt (Boden, Wände, Säulen, Dekor, Wasser, Himmel) wird 3D. Figuren, Gegner, Bosse, Effekte und UI bleiben Pixel-Art nach 4.2. Zuerst Level 2 „Versunkener Schrein“ (Arbeitstitel); ~~der Wald bleibt vorerst 2D~~ seit 06.12.2026 (Nutzer) wird auch Level 1 eine 3D-Welt (nächster Punkt).
+- **Level 1 „Verzauberter Wald“ in 3D (Nutzer 06.12.2026: „wie der versunkene Tempel; Design und alles soll so aussehen wie die jetzige Pixelgrafik“):** Der Wald bleibt derselbe Wald: Motive, Farben, Stimmung und Aufbau des heutigen Pixelwaldes, gebaut und dargestellt wie Level 2. Kein neues Level, keine neuen Motive. Maßstab für das Aussehen sind Aufnahmen des heutigen Waldes (`FirstGame_ArtPack/world3d/level1/referenz/`); der Nutzer prüft die Lesart an der Stilprobe von Codex. Der Boden ist überall eben; Kronen werden ausgeblendet, wo sie den Helden und das Kampffeld verdecken. Offen bis zum Plan: fester Tempelhof, sperrende Stämme, Verbleib des 2D-Waldes ([[Roadmap & Vertical Slice]] K48).
 - **Vorbild:** die Bilder des Nutzers aus Dragon Quest III HD-2D (überfluteter Schrein, Ruinen mit Laterne, Palasthalle), **nur als Inspiration**: keine Nachbildung von Orten, Formen, Mustern oder Texturen.
 - **Look (Nutzerwahl „wie auf den Bildern“):** echte Perspektive mit engem Blickwinkel (vertikal 28°, Neigung 52°), scharfes 3D in voller Ausgabeauflösung, Tiefenunschärfe zum oberen und unteren Bildrand, warmes Punktlicht (Feuer, Laternen, Korallen) gegen kühles Umgebungslicht, Wasser mit Spiegelung und Lichtnetz, leichter Nebel in der Tiefe.
 - **Figuren in der 3D-Welt:** aufrecht stehende Bilder (Billboards) mit Abstandsausgleich, sodass ein Artpixel überall auf dem Bild gleich groß ist (G8); Bodeneffekte und Warnflächen liegen auf dem Boden der Welt; Verdeckung durch Säulen und Wände über die Tiefe.
-- **Arbeitsteilung:** Codex modelliert und texturiert in Blender (Auftrag `FirstGame_ArtPack/world3d/AUFTRAG_CODEX_WELT3D_LEVEL2_2026-12.md`), der Nutzer nimmt die Stilprobe ab; Claude baut Renderer, Kamera, Licht, Wasser, Tiefenunschärfe, Grundriss und Einbau ([[Technische Architektur]] R5, [[Welt 3D]]).
+- **Arbeitsteilung:** Codex modelliert und texturiert in Blender (Aufträge `FirstGame_ArtPack/world3d/AUFTRAG_CODEX_WELT3D_LEVEL2_2026-12.md` und für Level 1 `AUFTRAG_CODEX_WELT3D_LEVEL1_2026-12.md`), der Nutzer nimmt die Stilprobe ab; Claude baut Renderer, Kamera, Licht, Wasser, Tiefenunschärfe, Grundriss und Einbau ([[Technische Architektur]] R5, [[Welt 3D]]).
 
 ## 5. Animationsqualität: Anforderungen (Soll)
 
