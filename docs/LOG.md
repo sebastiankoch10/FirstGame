@@ -9,6 +9,10 @@ updated: 2026-12-06
 - `scripts/world3d`, `w3_pixfx`, `run_progress`, `world_map`, `w3_worlds` (erzeugt), `shaders/sh_w3_world`, `sh_w3_water`, `tests/tools/world3d/build_kit.py`, `write_world_data.py`, `tests/world_harness.gml`, `tests/tools/vfx/effect_exceptions.json`, `datafiles/world3d/tempel/` (neu), `datafiles/world3d/schrein/`, `FirstGame.yyp`.
 - Stufe 3 PASS (`regression` 627, `feature` 1171, `boss` 235, `level` 48, `world` 173), Aufnahmen PASS; Befunde von `qa` und `visual-qa` behoben, der Rest steht in [[Bugs & Ideen]].
 
+### 2026-12-06 · Codex · Schwere Samurai-Hiebe, Schritt B
+- Nutzer wählte C „Druckkamm“. `FirstGame_ArtPack/characters/hits_2026-12/samurai_schwer/` ergänzt die Hits 4–9. Die neun speziellen Bandformen und zwei Bildfolgen liegen unter `vfx/stil_2026-12/schnitt/samurai/c/`.
+- Format PASS. Einbau, Laufzeit und Trefferabgleich NOT RUN. Siehe [[DECISIONS]].
+
 ### 2026-12-06 · Codex · Wächter-Stilproben für Schrein und Wald
 - `FirstGame_ArtPack/enemies/waechter_2026-12/` enthält je eine Ruhe- und Ausholpose, Größenvergleich, sechs Zeichenbilder und zwei Kartensymbole. Beide Wächter stehen in der Ruhepose 164 px hoch.
 - Format und Schluss-Sichtprüfung PASS, Import/Laufzeit NOT RUN. Vollständige Wächter und Samurai-Schritt B warten auf den Nutzer. Siehe [[HANDOFF]] und [[Bugs & Ideen]].

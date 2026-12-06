@@ -1,5 +1,5 @@
 {
-  "stadium": "Teil 1 Schritt A",
+  "stadium": "Teil 1 Schritte A und B",
   "format": "PNG RGBA",
   "zelle_px": [
     160,
@@ -67,5 +67,158 @@
     "sichtpruefung": "PASS",
     "import": "NOT RUN",
     "laufzeit": "NOT RUN"
+  },
+  "schritt_b": {
+    "stilwahl": {
+      "datum": "2026-12-06",
+      "antwort": "c",
+      "fassung": "Druckkamm"
+    },
+    "quellen": [
+      "characters/posen_nachtrag_2026-12/samurai/hit1.png",
+      "characters/posen_nachtrag_2026-12/samurai/hit2.png",
+      "characters/posen_nachtrag_2026-12/samurai/hit3.png",
+      "characters/posen_nachtrag_2026-12/samurai/hit4.png",
+      "characters/posen_nachtrag_2026-12/samurai/hit5.png",
+      "characters/posen_nachtrag_2026-12/samurai/hit6.png",
+      "characters/posen_nachtrag_2026-12/samurai/entladung.png",
+      "characters/hits_2026-12/samurai/hit8.png"
+    ],
+    "prompts": [
+      "Rekonstruktion der schweren Hiebe aus sauberen Posen der vorhandenen Samurai. Standmaßstab und rote Cape-Platzierung beibehalten.",
+      "Jeden Hieb in gehaltene Spannung, kurze Klingenbewegung und getragenen Nachzug gliedern. Bei Iai zuerst die geschlossene Scheide."
+    ],
+    "hits": {
+      "4": {
+        "datei": "hit4.png",
+        "spalten": 8,
+        "phasen": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            7,
+            8
+          ]
+        ],
+        "spannung_spalte": 2
+      },
+      "5": {
+        "datei": "hit5.png",
+        "spalten": 8,
+        "phasen": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            6,
+            7,
+            8
+          ]
+        ],
+        "spannung_spalte": 3
+      },
+      "6": {
+        "datei": "hit6.png",
+        "spalten": 8,
+        "phasen": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            6,
+            7,
+            8
+          ]
+        ],
+        "spannung_spalte": 3
+      },
+      "7": {
+        "datei": "hit7.png",
+        "spalten": 8,
+        "phasen": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            6,
+            7,
+            8
+          ]
+        ],
+        "spannung_spalte": 3
+      },
+      "8": {
+        "datei": "hit8.png",
+        "spalten": 8,
+        "phasen": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            7,
+            8
+          ]
+        ],
+        "spannung_spalte": 2
+      },
+      "9": {
+        "datei": "hit9.png",
+        "spalten": 8,
+        "phasen": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            6,
+            7,
+            8
+          ]
+        ],
+        "spannung_spalte": 3
+      }
+    }
   }
 }

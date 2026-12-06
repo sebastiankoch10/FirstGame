@@ -8,4 +8,6 @@ Die Vorlagen zeigen den kurzen Schnitt, den langen Durchstoß und den weiten Fä
 
 [Lieferdaten](lieferung.json)
 
-**PASS** für Raster, Grautreppe, Transparenz und wiederholbare Kanten. **NOT RUN** für Import, Laufzeit und Abgleich mit den Trefferflächen im Spiel. Die Ausarbeitung von Stich, Doppelschnitt und Welle wartet auf die Wahl.
+Der Nutzer wählte **C · Druckkamm**. Die zusätzlichen Bandformen für die Hits 4–9 stehen in [Fassung C](c/README.md).
+
+**PASS** für Raster, Grautreppe, Transparenz und wiederholbare Kanten. **NOT RUN** für Import, Laufzeit und Abgleich mit den Trefferflächen im Spiel.

@@ -86,5 +86,6 @@
     "format": "PASS",
     "import": "NOT RUN",
     "laufzeit": "NOT RUN"
-  }
+  },
+  "schritt_b": "schritt_b.json"
 }

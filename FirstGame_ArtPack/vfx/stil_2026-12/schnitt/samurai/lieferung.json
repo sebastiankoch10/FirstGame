@@ -1,5 +1,5 @@
 {
-  "stadium": "Teil 1 Schritt A",
+  "stadium": "Teil 1 Schritte A und B",
   "format": "PNG RGBA",
   "artpixel_dateipixel": [
     1,
@@ -67,5 +67,7 @@
     "format": "PASS",
     "import": "NOT RUN",
     "laufzeit": "NOT RUN"
-  }
+  },
+  "wahl": "c",
+  "schluss": "c/schritt_b.json"
 }

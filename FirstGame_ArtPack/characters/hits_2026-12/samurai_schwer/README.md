@@ -16,4 +16,19 @@ Die Änderung an den Posen trennt die gezeichnete Klinge von den Schnittbändern
 
 [Quellen und Prompts](lieferung.json)
 
-**PASS** für Zellmaß, Phasenfolge im Atlas und Alpha. **NOT RUN** für Import und Laufzeit. Die Hits 4–9 gehören zu Schritt B und warten auf die Stilentscheidung.
+## Schritt B · Druckkamm
+
+Die Wahl des Nutzers fiel am 06.12.2026 auf Fassung C. Die sechs weiteren Bögen sind im gleichen Raster geliefert. [Posentafel Hits 4–9](tafel_schritt_b.png)
+
+| Hit | Bewegung | Phasen bei doppelten Hieben |
+|---|---|---|
+| 4 · Doppelschnitt | Abwärts aus der hohen Deckung, dann aufwärts aus der tiefen Endlage. | Ausholen 1–2, abwärts 3–4, aufwärts 5–6, Nachzug 7–8. |
+| 5 · Durchstoß | Gerader Stich und langer Ausfallschritt. | |
+| 6 · Fächersturm | Weiter Rundhieb mit mitdrehenden Schultern und Umhang. | |
+| 7 · Iai | Tiefe Haltung am Griff. Die Klinge wird aus der Scheide gezogen. | |
+| 8 · Kreuzschnitt | Zwei diagonale Schnitte aus gekreuzten Ansätzen. | Ausholen 1–2, erster Schnitt 3–4, zweiter Schnitt 5–6, Nachzug 7–8. |
+| 9 · Mondsichel | Beidhändiges Ausholen über dem Kopf, breiter tiefer Bogen und Nachschwingen. | |
+
+Beim Iai ist die Klinge während des tiefen Ausholens in der Scheide. Für die freien Hiebe enthalten die Posen die gezeichnete Klinge. Die Posen sind aus passenden Quellen der vorhandenen Spielfigur neu zusammengestellt. In Schritt B fehlen die Klingenkoordinaten aus demselben Grund wie in Schritt A.
+
+**PASS** für Zellmaß, Phasenfolge im Atlas und Alpha. **NOT RUN** für Import und Laufzeit.
