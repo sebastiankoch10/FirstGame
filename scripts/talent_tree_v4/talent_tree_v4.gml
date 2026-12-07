@@ -323,7 +323,7 @@ function tte_panel_items() {
             array_push(out,{kind:"search",x:x0+8,y:yy,w:w-8,h:22});yy+=28;
             var fl=tte_filters(cl[c]),fx=x0+8;
             draw_set_font(-1);
-            for(var i=0;i<array_length(fl);i++){var cw=round(string_width(fl[i][1])*.7)+12;if(fx+cw>x0+w){fx=x0+8;yy+=20;}array_push(out,{kind:"chip",key:fl[i][0],label:fl[i][1],x:fx,y:yy,w:cw,h:17});fx+=cw+4;}
+            for(var i=0;i<array_length(fl);i++){var cw=round(ui_text_w(fl[i][1],.7))+12;if(fx+cw>x0+w){fx=x0+8;yy+=20;}array_push(out,{kind:"chip",key:fl[i][0],label:fl[i][1],x:fx,y:yy,w:cw,h:17});fx+=cw+4;}
             yy+=24;
             var nodes=tte_bar_nodes(cl[c],b),fit=floor((bottom-yy-(2-b)*26-(array_length(cl)-1-c)*30)/19);
             S.scroll=clamp(S.scroll,0,max(0,array_length(nodes)-fit));
@@ -504,7 +504,7 @@ function tte_draw() {
     if(S.drag=="")hover=tte_node_at(dr,mx,my);
     var tip=S.drag!="" ? S.drag : hover;
     if(tip!="" && variable_struct_exists(dr.nodes,tip)) {
-        var d=talent_find(tip),n=dr.nodes[$ tip],p=tte_pos(dr,tip),txt=d.name+"  ("+tip+", "+tte_size_name(n.s)+")",tw=string_width(txt)*.8+16,bx=clamp(p.x+14,C.x+4,C.x+C.w-tw-4),by=clamp(p.y-34,C.y+4,C.y+C.h-26);
+        var d=talent_find(tip),n=dr.nodes[$ tip],p=tte_pos(dr,tip),txt=d.name+"  ("+tip+", "+tte_size_name(n.s)+")",tw=ui_text_w(txt,.8)+16,bx=clamp(p.x+14,C.x+4,C.x+C.w-tw-4),by=clamp(p.y-34,C.y+4,C.y+C.h-26);
         mv3_rect(bx,by,tw,22,make_color_rgb(12,18,42),.95);mv3_line_rect(bx,by,tw,22,mv3_col("gold"));mv3_text(bx+8,by+4,txt,mv3_col("ivory"),.8);
     }
     if(S.drag!="" && S.drag_list && S.drag_moved){tt4_node_draw(mx,my,dr.nodes[$ S.drag].s,1,c_white,-1,true);}

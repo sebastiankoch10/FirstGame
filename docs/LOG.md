@@ -4,6 +4,11 @@ updated: 2026-12-07
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-07 · Claude · Menüdurchgang: eine Pixelschrift in drei Größen (Paket F)
+- Alle Menüs, Hinweise und das HUD zeichnen Pixel Operator (CC0) 1:1 statt der eingebauten Schrift in rund 30 krummen Maßstäben: klein 7 px, normal und fett 9 px, Titel 18 px; Bänder und Knöpfe fett ([[Visuelles Leitbild & Animation]] „Schrift“, [[DECISIONS]]). Raster und Kartenstil offen ([[Bugs & Ideen]] Paket F).
+- Neu: `scripts/ui_type`, `fonts/fnt_ui_*`, `tests/tools/ui/import_ui_fonts.py`, Quelle `FirstGame_ArtPack/ui/schrift/`. Geändert: Textaufrufe in 19 Skripten, Heldenkarte, Level-up-Karten, Überschrift des Titelmenüs, die Kopierlisten der Testkopien (`fonts/`), `qa.py`, `resources.py`, `usage_audit.py`, `ide_folders.py`, `art_paths.py`, `feature_harness`.
+- Stufe 3 PASS: `docs`, `effects`, `anchors`, `static`, `regression` 628, `feature` 1201, `boss` 235, `level` 46, `world` 191, `review` 23. `qa` ohne Code-Fehler, `visual-qa` zweimal; Befunde behoben oder in [[Bugs & Ideen]] (Paket F).
+
 ### 2026-12-07 · Claude · Gegner des Versunkenen Tempels: Auswahl und Auftrag an Codex (Paket E: 20)
 - Sieben eigene Figuren für den Versunkenen Tempel, je in der Rolle einer Waldfigur (Werte und Verhalten gleich, der Einbau tauscht nur die Figuren); die ungenutzten Sätze im Projekt verworfen ([[Kampf & Begegnungen]] 7, [[DECISIONS]]).
 - Neu: `FirstGame_ArtPack/enemies/AUFTRAG_CODEX_GEGNER_VERSUNKENER_TEMPEL_2026-12.md` (erst Stilprobe, dann Urteil des Nutzers). Geändert: [[Bugs & Ideen]] (20 wartet auf Codex, alte Vermerke „nur auf Wunsch“ angepasst). Kein Spielcode; `docs` PASS.

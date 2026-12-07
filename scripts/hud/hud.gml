@@ -110,7 +110,7 @@ function hud_cheat_draw() {
         draw_set_alpha(lh ? .75 : .45);draw_set_color(make_color_rgb(10,16,20));draw_rectangle(lr.x,lr.y,lr.x+lr.w,lr.y+lr.h,false);
         draw_set_alpha(1);draw_set_color(lh ? c_white : line);draw_rectangle(lr.x,lr.y,lr.x+lr.w,lr.y+lr.h,true);
         draw_triangle(ax,ay-8,ax-7,ay,ax+7,ay,false);draw_rectangle(ax-3,ay,ax+3,ay+7,false);
-        if(lh){draw_set_halign(fa_right);draw_set_valign(fa_middle);draw_text_transformed(lr.x-6,ay,"Stufenaufstieg (Test)",.8,.8,0);draw_set_halign(fa_left);draw_set_valign(fa_top);}
+        if(lh){draw_set_halign(fa_right);draw_set_valign(fa_middle);ui_text(lr.x-6,ay,"Stufenaufstieg (Test)",.8);draw_set_halign(fa_left);draw_set_valign(fa_top);}
     }
     draw_set_alpha(on ? .75 : .45);draw_set_color(make_color_rgb(10,16,20));draw_rectangle(b.x,b.y,b.x+b.w,b.y+b.h,false);
     draw_set_alpha(1);draw_set_color(on ? warm : (hot ? c_white : line));draw_rectangle(b.x,b.y,b.x+b.w,b.y+b.h,true);
@@ -119,7 +119,7 @@ function hud_cheat_draw() {
     draw_line(sx-6,sy-7,sx+6,sy-7);draw_line(sx-6,sy-7,sx-6,sy+1);draw_line(sx+6,sy-7,sx+6,sy+1);draw_line(sx-6,sy+1,sx,sy+8);draw_line(sx+6,sy+1,sx,sy+8);
     if(c.god)draw_rectangle(sx-3,sy-4,sx+3,sy+1,false);
     if(c.oneshot){draw_line(sx-9,sy+9,sx+9,sy-9);}
-    if(c.points>0){draw_set_halign(fa_right);draw_set_valign(fa_middle);draw_text_transformed(b.x-6,b.y+b.h*.5,"+"+string(c.points)+" Punkte",.8,.8,0);}
+    if(c.points>0){draw_set_halign(fa_right);draw_set_valign(fa_middle);ui_text(b.x-6,b.y+b.h*.5,"+"+string(c.points)+" Punkte",.8);}
     if(m.open) {
         draw_set_alpha(.86);draw_set_color(make_color_rgb(10,16,20));draw_rectangle(m.px,m.py,m.px+m.pw,m.py+m.ph,false);
         draw_set_alpha(1);draw_set_color(line);draw_rectangle(m.px,m.py,m.px+m.pw,m.py+m.ph,true);
@@ -129,8 +129,8 @@ function hud_cheat_draw() {
             if(rh){draw_set_alpha(.18);draw_set_color(c_white);draw_rectangle(m.px+2,r.y,m.px+m.pw-2,r.y+22,false);draw_set_alpha(1);}
             draw_set_color(v ? warm : line);draw_rectangle(m.px+10,r.y+4,m.px+24,r.y+18,true);
             if(v)draw_rectangle(m.px+13,r.y+7,m.px+21,r.y+15,false);
-            draw_set_color(v ? c_white : make_color_rgb(200,214,210));draw_text(m.px+34,r.y+12,r.label);
-            draw_set_halign(fa_right);draw_set_color(v ? warm : make_color_rgb(120,140,138));draw_text(m.px+m.pw-10,r.y+12,v ? "AN" : "AUS");draw_set_halign(fa_left);
+            draw_set_color(v ? c_white : make_color_rgb(200,214,210));ui_text(m.px+34,r.y+12,r.label);
+            draw_set_halign(fa_right);draw_set_color(v ? warm : make_color_rgb(120,140,138));ui_text(m.px+m.pw-10,r.y+12,v ? "AN" : "AUS");draw_set_halign(fa_left);
         }
     }
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_alpha(1);draw_set_color(c_white);
@@ -160,7 +160,7 @@ function hud_health_draw() {
     var xy=c.xp_y,dx=r.x0-14,dy=xy+1;
     draw_set_color(make_color_rgb(120,224,232));draw_line(dx-5,dy,dx,dy-5);draw_line(dx,dy-5,dx+5,dy);draw_line(dx+5,dy,dx,dy+5);draw_line(dx,dy+5,dx-5,dy);
     hud_line(r.x0,xy,r.x1,3,clamp(global.xp/max(1,global.xp_needed),0,1),make_color_rgb(206,120,244));
-    draw_set_font(-1);draw_set_halign(fa_left);draw_set_valign(fa_middle);draw_set_color(pale);draw_text(r.x1+10,xy+1,"Lv "+string(global.current_level));
+    draw_set_font(-1);draw_set_halign(fa_left);draw_set_valign(fa_middle);draw_set_color(pale);ui_text(r.x1+10,xy+1,"Lv "+string(global.current_level));
     run_lives_hud(r.x1+14,xy-16); // three lives (scripts/run_lives)
     // life: heart, line, numbers
     var hx=r.x0-14,hy=r.y0+3,hc=merge_color(pale,make_color_rgb(255,130,112),max(flash,low ? .5+.5*sin(current_time/110) : 0));
@@ -178,8 +178,8 @@ function hud_health_draw() {
             sy-=4;
         }
     }
-    draw_set_color(c_black);draw_set_alpha(.7);draw_text(r.x1+11,r.y0+4,string(ceil(pl.hp))+" / "+string(round(pl.max_hp)));
-    draw_set_alpha(1);draw_set_color(merge_color(c_white,make_color_rgb(255,130,112),flash));draw_text(r.x1+10,r.y0+3,string(ceil(pl.hp))+" / "+string(round(pl.max_hp)));
+    draw_set_color(c_black);draw_set_alpha(.7);ui_text(r.x1+11,r.y0+4,string(ceil(pl.hp))+" / "+string(round(pl.max_hp)));
+    draw_set_alpha(1);draw_set_color(merge_color(c_white,make_color_rgb(255,130,112),flash));ui_text(r.x1+10,r.y0+3,string(ceil(pl.hp))+" / "+string(round(pl.max_hp)));
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_alpha(1);draw_set_color(c_white);
 }
 function hud_draw() {
@@ -189,8 +189,8 @@ function hud_draw() {
     // experience and level stand beside the minimap since 29.11.2026 (hud_health_draw); the bar across the screen is gone
     draw_set_color(make_color_rgb(221,233,230));
     // round time at the very bottom below the slots (user 01.12.2026); the boss bar takes its place at the top
-    draw_set_halign(fa_center);draw_set_valign(fa_middle);draw_set_color(c_black);draw_set_alpha(.7);draw_text(w/2+1,ui.timer_y+1,format_round_time(global.round_seconds));
-    draw_set_alpha(1);draw_set_color(make_color_rgb(221,233,230));draw_text(w/2,ui.timer_y,format_round_time(global.round_seconds));draw_set_halign(fa_left);draw_set_valign(fa_top);
+    draw_set_halign(fa_center);draw_set_valign(fa_middle);draw_set_color(c_black);draw_set_alpha(.7);ui_text(w/2+1,ui.timer_y+1,format_round_time(global.round_seconds));
+    draw_set_alpha(1);draw_set_color(make_color_rgb(221,233,230));ui_text(w/2,ui.timer_y,format_round_time(global.round_seconds));draw_set_halign(fa_left);draw_set_valign(fa_top);
     var hovered=undefined;
     var slots_a=spell_slot_limit(true),slots_p=spell_slot_limit(false);
     for(var group=0;group<2;group++) for(var i=0;i<(group==0 ? slots_a : slots_p);i++) {
@@ -208,7 +208,7 @@ function hud_draw() {
             }
         }
         draw_set_color(c_white); draw_set_halign(fa_right); draw_set_valign(fa_bottom);
-        draw_text(xx+ui.size-3,yy+ui.size-1,string(entry.level));
+        ui_text(xx+ui.size-3,yy+ui.size-1,string(entry.level));
         draw_set_halign(fa_left); draw_set_valign(fa_top);
         if(point_in_rectangle(ui_mx(),ui_my(),xx,yy,xx+ui.size,yy+ui.size)) hovered=entry;
     }

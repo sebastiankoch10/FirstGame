@@ -281,9 +281,9 @@ function feedback_toast_draw() {
         if(age>3.6){array_delete(global.toasts,i,1);continue;}
     }
     for(var i=0;i<array_length(global.toasts);i++) {
-        var e=global.toasts[i],age=(current_time-e.t0)/1000,a=clamp(min(age*6,(3.6-age)*2),0,1),tw=string_width(e.text)+24,yy=y0+i*26;
+        var e=global.toasts[i],age=(current_time-e.t0)/1000,a=clamp(min(age*6,(3.6-age)*2),0,1),tw=ui_text_w(e.text)+24,yy=y0+i*26;
         draw_set_alpha(.72*a);draw_set_color(make_color_rgb(9,13,21));draw_rectangle(w/2-tw/2,yy,w/2+tw/2,yy+22,false);
-        draw_set_alpha(a);draw_set_color(e.color);draw_rectangle(w/2-tw/2,yy,w/2+tw/2,yy+22,true);draw_text(w/2,yy+3,e.text);
+        draw_set_alpha(a);draw_set_color(e.color);draw_rectangle(w/2-tw/2,yy,w/2+tw/2,yy+22,true);ui_text(w/2,yy+3,e.text);
     }
     draw_set_alpha(1);draw_set_color(c_white);draw_set_halign(fa_left);
 }

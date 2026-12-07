@@ -44,7 +44,13 @@ Rang 2 unter [[Leitbild]]. Die Technik (wie es gebaut wird) steht in [[Technisch
   - Sehr große Hauptbosse dürfen etwa ein Viertel des Bildes einnehmen.
   - Kleine Sprites werden **nicht** einfach hochskaliert (Auftrag 22.11.).
 - ~~**Bestehendes bewahren:** Das Drachenmodell und die ArtPack-Originale werden nicht verändert. Erweitert wird nur.~~ Ersetzt am 03.12.2026 (Nutzer, K46, [[Leitbild]] G14): Drache und Originale sind nicht mehr geschützt; was nicht mehr gebraucht wird, darf weg.
-- **Menüs (seit 29.11., Stil von Codex, `FirstGame_ArtPack/ui/menu_style_tests_2026-11/`):** helle Elfenbeinkarten im dunkelblauen Rahmen, blaue Auswahlflächen, zurückhaltende Goldkanten; Talentknoten als leere Orbs, Symbole erst bei Auswahl; unentdeckte Elemente farblos mit Fragezeichen. Gezeichnet im Spiel (`scripts/menu_v3`), die Bilder sind Beispiele, keine Vorlagen zum Einkleben. Hauptmenü und Level-up-Auswahl sind noch im alten Stil.
+- **Menüs (seit 29.11., Stil von Codex, `FirstGame_ArtPack/ui/menu_style_tests_2026-11/`):** helle Elfenbeinkarten im dunkelblauen Rahmen, blaue Auswahlflächen, zurückhaltende Goldkanten; Talentknoten als leere Orbs, Symbole erst bei Auswahl; unentdeckte Elemente farblos mit Fragezeichen. Gezeichnet im Spiel (`scripts/menu_v3`), die Bilder sind Beispiele, keine Vorlagen zum Einkleben. Level-up-Auswahl seit 29.11., Hauptmenü seit 30.11. im selben Stil.
+- **Schrift (Soll seit 07.12.2026, Agent nach der freien Hand des Nutzers, Paket F):** eine Pixelschrift für alle Menüs, Hinweise und das HUD, wie in den Entwürfen von Codex:
+  - drei Größen, immer 1:1 gezeichnet und nie krumm skaliert;
+  - klein (Großbuchstaben 7 px) für Hinweise, Legenden und Nebenwerte;
+  - normal (9 px), als normaler Schnitt für Fließtext und als fetter für Überschriften, Knöpfe, Reiter und wichtige Werte;
+  - Titel (18 px) für Fenstertitel und große Zahlen; das Logo als ganzes Vielfaches des Titels.
+  - Text sitzt auf ganzen Pixeln. Die Schrift ist Pixel Operator (CC0). Die Schrift in der Welt (Schadenszahlen) bleibt die eigene Weltschrift.
 - **Talentbaum-Ausnahme (Nutzerwahl 01.12.2026):** Für die Baumfläche gilt die dunkle, sternkartenartige Gestaltung mit feinen Verbindungen aus dem gewählten Konzept; der äußere Menürahmen bleibt im bestehenden Menüstil. Details und Editor-Anforderungen: [[Progression & Builds#Oberfläche]].
 
 ## 3a. Referenz Angriffsaufbau und Telegraphing (Auftrag 26.11., Phase 2A)

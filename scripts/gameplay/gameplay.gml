@@ -446,8 +446,8 @@ function round_menu_draw() {
     if(pausing) pause_tabs_draw(); // frame, title, tabs and the open tab (scripts/pause_tabs, scripts/menu_v3)
     else {
         var ui=menu_geometry(count);draw_set_color(make_color_rgb(239,211,158));draw_set_halign(fa_center);draw_set_valign(fa_top);
-        draw_text(display_get_gui_width()/2,ui.y-46,global.game_over ? (global.level_complete ? dwp_complete_title() : "GAME OVER") : "EINSTELLUNGEN");
-        if(global.game_over && global.level_complete)draw_text(display_get_gui_width()/2,ui.y-24,dwp_complete_summary());
+        ui_text(display_get_gui_width()/2,ui.y-46,global.game_over ? (global.level_complete ? dwp_complete_title() : "GAME OVER") : "EINSTELLUNGEN");
+        if(global.game_over && global.level_complete)ui_text(display_get_gui_width()/2,ui.y-24,dwp_complete_summary());
         if(global.game_over)run_end_draw(); // what the run brought in: particles into the crystals, experience, talent points
     }
     for(var i=0;i<count;i++) {
@@ -460,8 +460,8 @@ function round_menu_draw() {
         if(pausing && !review_active()) {mv3_button(r.x,r.y,r.w,r.h,pause_button_label(label),i==0 ? 2 : (sel ? 1 : 0),.95);continue;}
         spell_ui_panel(r.x,r.y,r.w,r.h,sel);
         draw_set_halign(fa_center);draw_set_valign(fa_middle);draw_set_color(c_white);
-        if(string_width(label)>r.w-18) {draw_set_valign(fa_top);draw_text_ext(r.x+r.w/2,r.y+6,label,18,r.w-18);}
-        else draw_text(r.x+r.w/2,r.y+r.h/2,label);
+        if(ui_text_w(label)>r.w-18) {draw_set_valign(fa_top);ui_text_ext(r.x+r.w/2,r.y+6,label,18,r.w-18);}
+        else ui_text(r.x+r.w/2,r.y+r.h/2,label);
     }
     draw_set_halign(fa_left);draw_set_valign(fa_top);
     if(pausing) review_pause_extra_draw();

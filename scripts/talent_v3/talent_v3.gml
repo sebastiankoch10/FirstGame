@@ -129,12 +129,12 @@ function talent_stats_draw(_L) {
 /// A small window of text (title, lines) at _x,_y: the details of a row of the talent window. Kept inside the screen.
 function tv3_panel_draw(_x,_y,_title,_lines,_left=false) {
     var sc=.8,w=300,tw=w-20,h=30;draw_set_font(-1);
-    for(var i=0;i<array_length(_lines);i++)h+=string_height_ext(_lines[i],16,tw/sc)*sc+3;h+=6;
+    for(var i=0;i<array_length(_lines);i++)h+=ui_text_ext_h(_lines[i],16,tw/sc,sc)+3;h+=6;
     var gw=display_get_gui_width(),gh=display_get_gui_height(),bx=_left ? _x-w : _x;bx=clamp(bx,6,gw-w-6);var by=clamp(_y,6,gh-h-6);
     mv3_rect(bx+2,by+3,w,h,make_color_rgb(2,4,12),.5);mv3_rect(bx,by,w,h,make_color_rgb(14,20,46),.97);mv3_line_rect(bx,by,w,h,mv3_col("gold"));
     mv3_rect(bx+1,by+1,w-2,24,make_color_rgb(8,12,30));mv3_text(bx+10,by+6,_title,mv3_col("gold_light"),.9);
     var yy=by+30;
-    for(var i=0;i<array_length(_lines);i++){draw_set_color(make_color_rgb(226,232,246));draw_set_halign(fa_left);draw_set_valign(fa_top);draw_text_ext_transformed(bx+10,yy,_lines[i],16,tw/sc,sc,sc,0);yy+=string_height_ext(_lines[i],16,tw/sc)*sc+3;}
+    for(var i=0;i<array_length(_lines);i++){draw_set_color(make_color_rgb(226,232,246));draw_set_halign(fa_left);draw_set_valign(fa_top);ui_text_ext(bx+10,yy,_lines[i],16,tw/sc,sc);yy+=ui_text_ext_h(_lines[i],16,tw/sc,sc)+3;}
 }
 function talent_map_step(_T,_mx,_my) {
     var L=talent_menu_layout(),S=tv3_state(),nodes=tv3_nodes(L),armed=global.talent_mouse_armed,click=(mouse_check_button_pressed(mb_left) || pad_pressed("click")) && armed,rclick=(mouse_check_button_pressed(mb_right) || pad_pressed("rclick")) && armed;
@@ -266,7 +266,7 @@ function talent_map_draw(_T) {
         }
     }
     matrix_set(matrix_world,m_field);
-    if(S.z>1.01){var zt="Zoom "+string(round(S.z*100))+" %   "+pad_hint("Mausrad: zoomen   Ziehen: verschieben","RT / LT: zoomen"),zw=string_width(zt)*.75+20;
+    if(S.z>1.01){var zt="Zoom "+string(round(S.z*100))+" %   "+pad_hint("Mausrad: zoomen   Ziehen: verschieben","RT / LT: zoomen"),zw=ui_text_w(zt,.75)+20;
         mv3_rect(cx-zw/2,L.fy+5,zw,19,make_color_rgb(8,12,30),.9);mv3_text(cx,L.fy+8,zt,make_color_rgb(170,184,226),.75,fa_center);} // readable over the orbs
     draw_set_circle_precision(24);matrix_set(matrix_world,old_world);gpu_set_colorwriteenable(true,true,true,true);surface_reset_target();
     gpu_set_texfilter(rs>1.001);draw_surface_ext(surf,L.fx,L.fy,1/rs,1/rs,0,c_white,1);gpu_set_texfilter(false);surface_free(surf);
@@ -291,18 +291,18 @@ function talent_bar_draw(_L) {
     // particles of every found element (the same symbols and counter text as the HUD, scripts/elements)
     var px=x0+14,py=y0+38,ps=asset_get_index("spr_ui_particle");draw_set_font(-1);
     if(sprite_exists(ps))draw_sprite(ps,floor(current_time/140) mod sprite_get_number(ps),px+8,py);
-    mv3_text(px+20,py-7,"Partikel",ink,.8);px+=20+string_width("Partikel")*.8+16;
+    mv3_text(px+20,py-7,"Partikel",ink,.8);px+=20+ui_text_w("Partikel",.8)+16;
     var any=false;
     for(var i=0;i<ELEMENT_COUNT;i++){if(!element_seen(i))continue;any=true;
         var spr=element_sprite(i,false),txt=element_hud_text(floor(element_stock(i)));
         if(spr>=0)draw_sprite(spr,floor(current_time/110) mod sprite_get_number(spr),px+8,py);else mv3_crystal(px+8,py,6,element_color(i,1));
-        mv3_text(px+19,py-7,txt,ink,.8);px+=string_width(txt)*.8+28;}
-    if(!any){mv3_text(px,py-7,"noch kein Element gefunden",soft,.8);px+=string_width("noch kein Element gefunden")*.8;}
+        mv3_text(px+19,py-7,txt,ink,.8);px+=ui_text_w(txt,.8)+28;}
+    if(!any){mv3_text(px,py-7,"noch kein Element gefunden",soft,.8);px+=ui_text_w("noch kein Element gefunden",.8);}
     // the keys right of the counters: the longest form that leaves the counters free (seven found elements leave less room)
     var hints=talent_edit_allowed() ? [pad_hint("Linksklick: erlernen   Rechtsklick: verlernen   Mausrad: zoomen   [R] alles zuruecksetzen","Stick: Talent waehlen   A: erlernen   X: verlernen   RT / LT: zoomen"),
             pad_hint("Links: erlernen  Rechts: verlernen  Rad: zoomen  R: zuruecksetzen","A: erlernen  X: verlernen  RT / LT: zoomen"),pad_hint("Links: erlernen  Rechts: verlernen","A: erlernen  X: verlernen")]
         : [pad_hint("Uebersicht - Talente verteilst du im Titelmenue   Mausrad: zoomen","Uebersicht - Talente im Titelmenue   Stick: waehlen   RT / LT: zoomen"),pad_hint("Uebersicht  Rad: zoomen","Uebersicht  RT / LT: zoomen")];
-    for(var i=0;i<array_length(hints);i++)if(x0+_L.pw-14-string_width(hints[i])*.74>=px+12){mv3_text(x0+_L.pw-14,y0+31,hints[i],soft,.74,fa_right);break;}
+    for(var i=0;i<array_length(hints);i++)if(x0+_L.pw-14-ui_text_w(hints[i],.74)>=px+12){mv3_text(x0+_L.pw-14,y0+31,hints[i],soft,.74,fa_right);break;}
 }
 /// Window of the node under the mouse or of the open ring (user 06.12.2026, play test 14): a fixed panel at the right
 /// edge of the field, its text on top and the live preview of a large node below it; it moves to the left edge when the
@@ -370,9 +370,9 @@ function tv3_info_draw(_L) {
     // height of the text; the preview below it shrinks (same aspect) when the field is too low for both
     draw_set_font(-1);
     var bw=TV3_INFO_W,tw=bw-20,hh=30+(kind!="" ? 16 : 0);
-    for(var i=0;i<array_length(lines);i++)hh+=string_height_ext(lines[i],16,tw/sc)*sc+2;
+    for(var i=0;i<array_length(lines);i++)hh+=ui_text_ext_h(lines[i],16,tw/sc,sc)+2;
     if(array_length(els)>0)hh+=22+18*array_length(els);
-    if(cost!="")hh+=20;if(act!="")hh+=string_height_ext(act,16,tw/sc)*sc+4;if(note!="")hh+=string_height_ext(note,16,tw/sc)*sc+2;if(pin_hint!="")hh+=18;hh+=6;hh=ceil(hh);
+    if(cost!="")hh+=20;if(act!="")hh+=ui_text_ext_h(act,16,tw/sc,sc)+4;if(note!="")hh+=ui_text_ext_h(note,16,tw/sc,sc)+2;if(pin_hint!="")hh+=18;hh+=6;hh=ceil(hh);
     var video=n.big && hits>0,vw=bw-20,vh=video ? round(vw*TV3_PV_H/TV3_PV_W) : 0;
     if(video && hh+vh+10>_L.fh-16){vh=max(96,floor(_L.fh-16-hh-10));vw=round(vh*TV3_PV_W/TV3_PV_H);}
     var th=hh+(video ? vh+10 : 0);
@@ -384,14 +384,14 @@ function tv3_info_draw(_L) {
     var chip_icon=tv3_icon(d);
     if(sprite_exists(chip_icon)){var ci=tt4_round_icon(chip_icon,clamp((ring && el>=0) ? tv3_icon_frame(d) : (rk<d.max ? rk : rk-1),0,sprite_get_number(chip_icon)-1)); // the look of the rank this click would give, round like the medallions
         if(ci>=0){draw_set_color(mv3_col("gold"));draw_circle(bx+14,by+13,12,false);draw_sprite_ext(ci,0,bx+14,by+13,20/sprite_get_width(ci),20/sprite_get_width(ci),0,c_white,1);}}
-    mv3_text(bx+(sprite_exists(chip_icon) ? 30 : 10),by+6,title,mv3_col("ivory"),.95);
-    if(rank_txt!="")mv3_text(bx+bw-10,by+7,rank_txt,mv3_col("gold_light"),sc,fa_right);
+    mv3_text(bx+(sprite_exists(chip_icon) ? 30 : 10),by+5,title,mv3_col("ivory"),.95);
+    if(rank_txt!="")mv3_text(bx+bw-10,by+5,rank_txt,mv3_col("gold_light"),sc,fa_right);
     var yy=by+30,mx=ui_mx(),my=ui_my(),detail="",detail_y=0;
     if(kind!=""){mv3_text(bx+10,yy,kind,make_color_rgb(150,162,196),.74);yy+=16;}
     for(var i=0;i<array_length(lines);i++) {
-        var lh=string_height_ext(lines[i],16,tw/sc)*sc+2,key=i<array_length(keys) && is_string(keys[i]) ? keys[i] : "";
+        var lh=ui_text_ext_h(lines[i],16,tw/sc,sc)+2,key=i<array_length(keys) && is_string(keys[i]) ? keys[i] : "";
         if(S.pin!="" && key!="" && point_in_rectangle(mx,my,bx,yy-1,bx+bw,yy+lh)){mv3_rect(bx+3,yy-1,bw-6,lh,mv3_col("gold_light"),.45);detail=key;detail_y=yy-1;}
-        draw_set_color(make_color_rgb(226,232,246));draw_set_halign(fa_left);draw_set_valign(fa_top);draw_text_ext_transformed(bx+10,yy,lines[i],16,tw/sc,sc,sc,0);yy+=lh;
+        draw_set_color(make_color_rgb(226,232,246));draw_set_halign(fa_left);draw_set_valign(fa_top);ui_text_ext(bx+10,yy,lines[i],16,tw/sc,sc);yy+=lh;
     }
     // elemental versions: price, own stock, what is learned or active (play test 16: the stock per element was not seen)
     if(array_length(els)>0) {
@@ -410,8 +410,8 @@ function tv3_info_draw(_L) {
         else mv3_text(bx+10,yy+5,cost,cost_col,sc);
         yy+=20;
     }
-    if(act!=""){draw_set_color(act_col);draw_set_halign(fa_left);draw_set_valign(fa_top);draw_text_ext_transformed(bx+10,yy+2,act,16,tw/sc,sc,sc,0);yy+=string_height_ext(act,16,tw/sc)*sc+4;}
-    if(note!=""){draw_set_color(mv3_col("red"));draw_set_halign(fa_left);draw_set_valign(fa_top);draw_text_ext_transformed(bx+10,yy+1,note,16,tw/sc,sc,sc,0);yy+=string_height_ext(note,16,tw/sc)*sc+2;}
+    if(act!=""){draw_set_color(act_col);draw_set_halign(fa_left);draw_set_valign(fa_top);ui_text_ext(bx+10,yy+2,act,16,tw/sc,sc);yy+=ui_text_ext_h(act,16,tw/sc,sc)+4;}
+    if(note!=""){draw_set_color(mv3_col("red"));draw_set_halign(fa_left);draw_set_valign(fa_top);ui_text_ext(bx+10,yy+1,note,16,tw/sc,sc);yy+=ui_text_ext_h(note,16,tw/sc,sc)+2;}
     if(pin_hint!="")mv3_text(bx+10,yy+1,pin_hint,make_color_rgb(150,162,196),.74);
     S.box={x:bx,y:by,w:bw,h:th};S.pv_keep={x:n.x-keep,y:n.y-keep,w:2*keep,h:2*keep};
     // details of the row under the mouse while the window is held (Doppelschnitt, Durchstoss, values ...), beside the window

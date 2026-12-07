@@ -19,7 +19,7 @@ import argparse, io, json, os, re, sys
 from collections import defaultdict
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
-TYPES = ("sprites", "objects", "rooms", "sounds", "scripts", "tilesets", "shaders")
+TYPES = ("sprites", "objects", "rooms", "sounds", "scripts", "tilesets", "shaders", "fonts")
 IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 STRING = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
 FUNC = re.compile(r"^\s*function\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(", re.M)

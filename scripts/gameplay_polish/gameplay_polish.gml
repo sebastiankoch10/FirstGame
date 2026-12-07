@@ -87,8 +87,8 @@ function player_health_draw() {
     draw_set_color(make_color_rgb(224,173,73));draw_rectangle(xx,yy,xx+60*clamp(hud_hp_trail/max_hp,0,1),yy+5,false);
     draw_set_color(make_color_rgb(213,64,82));draw_rectangle(xx,yy,xx+60*clamp(hp/max_hp,0,1),yy+5,false);
     draw_set_halign(fa_center);draw_set_valign(fa_bottom);draw_set_color(c_white);
-    draw_text(x,yy-4,string(ceil(hp))+" / "+string(max_hp));
-    if(hud_hit_flash>0) {draw_set_color(make_color_rgb(255,130,112));draw_text(x+50,yy-4,"-"+string_format(last_damage_taken,0,0));}
+    ui_text(x,yy-4,string(ceil(hp))+" / "+string(max_hp));
+    if(hud_hit_flash>0) {draw_set_color(make_color_rgb(255,130,112));ui_text(x+50,yy-4,"-"+string_format(last_damage_taken,0,0));}
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(c_white);
 }
 function format_round_time(_seconds) {

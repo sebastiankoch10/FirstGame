@@ -57,7 +57,7 @@ def prepare_copy(suite, harness, px, tag, name, extra, work=None, menu_draw_suff
     work = work or Path(os.environ['LOCALAPPDATA']) / 'FirstGame-Tests' / suite / time.strftime('%Y%m%d-%H%M%S')
     project = work / 'project'
     project.mkdir(parents=True)
-    for d in ('objects', 'scripts', 'sprites', 'sounds', 'tilesets', 'rooms', 'options', 'shaders', 'datafiles'):  # datafiles: models of the 3D level
+    for d in ('objects', 'scripts', 'sprites', 'sounds', 'tilesets', 'rooms', 'options', 'shaders', 'fonts', 'datafiles'):  # datafiles: models of the 3D level; fonts: type of the menus (07.12.2026)
         if (ROOT / d).exists():
             shutil.copytree(ROOT / d, project / d)
     yyp = loads((ROOT / 'FirstGame.yyp').read_text(encoding='utf-8'))

@@ -52,21 +52,22 @@ function mv3_ribbon(_x,_y,_w,_text,_h=24) {
     draw_triangle(_x,_y+_h/2,_x+8,_y,_x+8,_y+_h,false);draw_triangle(_x+_w,_y+_h/2,_x+_w-8,_y,_x+_w-8,_y+_h,false);
     draw_set_color(mv3_col("gold"));draw_line(_x+8,_y+1,_x+_w-8,_y+1);draw_line(_x+8,_y+_h-1,_x+_w-8,_y+_h-1);
     draw_set_halign(fa_left);draw_set_valign(fa_middle);draw_set_color(mv3_col("ivory"));
-    draw_text_transformed(_x+18,_y+_h/2+1,string_upper(_text),.95,.95,0);
+    ui_text(_x+18,_y+_h/2,string_upper(_text),1); // section headings in the bold cut
     draw_set_valign(fa_top);
 }
 /// Button / tab. _state 0 normal, 1 hover, 2 active (blue), 3 disabled.
-function mv3_button(_x,_y,_w,_h,_text,_state,_scale=1) {
+function mv3_button(_x,_y,_w,_h,_text,_state,_scale=1,_bold=true) {
     var fill=_state==2 ? mv3_col("blue") : (_state==1 ? make_color_rgb(250,243,224) : (_state==3 ? make_color_rgb(206,198,180) : mv3_col("ivory")));
     mv3_rect(_x,_y,_w,_h,fill);
     mv3_line_rect(_x,_y,_w,_h,_state==2 ? mv3_col("gold_light") : mv3_col("gold"));
     mv3_line_rect(_x+2,_y+2,_w-4,_h-4,_state==2 ? mv3_col("blue_light") : mv3_col("ivory_dark"));
     draw_set_halign(fa_center);draw_set_valign(fa_middle);
     draw_set_color(_state==2 ? c_white : (_state==3 ? mv3_col("ink_soft") : mv3_col("ink")));
-    draw_text_transformed(_x+_w/2,_y+_h/2+1,string_upper(_text),_scale,_scale,0);
+    var t=string_upper(_text),sc=_scale<.74 ? _scale : (_bold && ui_text_w(t,1)<=_w-10 ? 1 : .9); // labels in the bold cut; regular when bold does not fit (or the caller asks), small only on request
+    ui_text(_x+_w/2,_y+_h/2,t,sc);
     draw_set_halign(fa_left);draw_set_valign(fa_top);
 }
-function mv3_text(_x,_y,_text,_col,_scale=1,_halign=fa_left) {draw_set_halign(_halign);draw_set_valign(fa_top);draw_set_color(_col);draw_text_transformed(_x,_y,_text,_scale,_scale,0);draw_set_halign(fa_left);}
+function mv3_text(_x,_y,_text,_col,_scale=1,_halign=fa_left) {draw_set_halign(_halign);draw_set_valign(fa_top);draw_set_color(_col);ui_text(_x,_y,_text,_scale);draw_set_halign(fa_left);}
 function mv3_hover(_x,_y,_w,_h) {return point_in_rectangle(ui_mx(),ui_my(),_x,_y,_x+_w,_y+_h);}
 function mv3_number(_v) {
     var n=round(_v);if(n<10000)return string(n);
@@ -130,7 +131,7 @@ function mv3_hero_card(_x,_y,_w,_h) {
     var cx=_x+_w/2,pl=instance_exists(ObjectPlayer) ? ObjectPlayer : noone;
     draw_set_alpha(.18);draw_set_color(mv3_col("navy"));draw_ellipse(cx-60,_y+_h*.52-8,cx+60,_y+_h*.52+12,false);draw_set_alpha(1);
     mv3_portrait(cx,_y+_h*.52,2);
-    mv3_text(cx,_y+_h*.56,mv3_class_name(),mv3_col("ink"),1.15,fa_center);
+    mv3_text(cx,_y+_h*.56-6,mv3_class_name(),mv3_col("ink"),1.3,fa_center);
     mv3_text(cx,_y+_h*.56+26,"Stufe "+string(global.current_level),mv3_col("ink"),1,fa_center);
     draw_set_color(mv3_col("ink_soft"));draw_line(cx-70,_y+_h*.56+52,cx+70,_y+_h*.56+52);mv3_diamond(cx,_y+_h*.56+52,4,mv3_col("ink"));
     if(instance_exists(pl))mv3_text(cx,_y+_h*.56+62,string(ceil(pl.hp))+" / "+string(round(pl.max_hp))+" Leben",mv3_col("ink"),1,fa_center);
@@ -295,7 +296,7 @@ function mv3_spells_draw(_L) {
     mv3_card(S.dx,_L.ay,S.dw,_L.ah);
     mv3_element_window(S.ex,_L.ay,S.ew,_L.ah);
     var e=sel.entry;
-    if(!is_struct(e)){draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink_soft"));draw_text_ext(S.dx+24,_L.ay+40,"Dieser Platz ist noch frei. Zauber kommen ueber Stufenaufstiege und Truhen.",20,S.dw-48);mv3_element_tip(S.ex,_L.ay,S.ew,_L.ah);return;}
+    if(!is_struct(e)){draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink_soft"));ui_text_ext(S.dx+24,_L.ay+40,"Dieser Platz ist noch frei. Zauber kommen ueber Stufenaufstiege und Truhen.",20,S.dw-48);mv3_element_tip(S.ex,_L.ay,S.ew,_L.ah);return;}
     var sid=e.id,d=GetSpellData(sid),lv=clamp(e.level,1,9);
     if(sel.group==0 && spell_fused_partner(sid)>0){spell_fusion_detail_draw(sid,spell_fused_partner(sid),S.dx,_L.ay,S.dw,_L.ah);mv3_spells_fusion_tip(S,_L,rows);mv3_element_tip(S.ex,_L.ay,S.ew,_L.ah);return;} // a fusion: its own card (03.12.2026)
     mv3_rect(S.dx+20,_L.ay+18,58,58,make_color_rgb(250,244,228));mv3_line_rect(S.dx+20,_L.ay+18,58,58,mv3_col("gold"));spell_ui_icon(sid,S.dx+25,_L.ay+23,48);
@@ -307,12 +308,12 @@ function mv3_spells_draw(_L) {
     draw_set_color(mv3_col("ink_soft"));draw_line(S.dx+20,_L.ay+88,S.dx+S.dw-20,_L.ay+88);
     var tw=S.dw-40,yy=_L.ay+98,lim=_L.ay+_L.ah-92;
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink"));
-    if(is_struct(d)){draw_text_ext_transformed(S.dx+20,yy,d.desc,18,tw/.86,.86,.86,0);yy+=string_height_ext(d.desc,18,tw/.86)*.86+10;}
+    if(is_struct(d)){ui_text_ext(S.dx+20,yy,d.desc,18,tw/.86,.86);yy+=ui_text_ext_h(d.desc,18,tw/.86,.86)+10;}
     mv3_ribbon(S.dx+20,yy,min(200,tw),"Werte",22);yy+=28;
-    var vt=spell_values_text(sid,lv);draw_set_color(mv3_col("ink"));draw_text_ext_transformed(S.dx+20,yy,vt,19,tw/.84,.84,.84,0);yy+=string_height_ext(vt,19,tw/.84)*.84+10;
+    var vt=spell_values_text(sid,lv);draw_set_color(mv3_col("ink"));ui_text_ext(S.dx+20,yy,vt,19,tw/.84,.84);yy+=ui_text_ext_h(vt,19,tw/.84,.84)+10;
     // choice ranks taken in this run, with their text (04.12.2026: everything explained)
-    var vs=spell_variant_lines(sid);if(vs!="" && yy<lim-40){mv3_ribbon(S.dx+20,yy,min(200,tw),"Wahlraenge",22);yy+=28;draw_set_color(mv3_col("ink"));draw_text_ext_transformed(S.dx+20,yy,vs,19,tw/.8,.8,.8,0);yy+=string_height_ext(vs,19,tw/.8)*.8+10;}
-    if(lv<9 && yy<lim-40){mv3_ribbon(S.dx+20,yy,min(200,tw),"Naechste Stufe",22);yy+=28;draw_set_color(mv3_col("ink"));draw_text_ext_transformed(S.dx+20,yy,spell_upgrade_v2(sid,lv),19,tw/.8,.8,.8,0);}
+    var vs=spell_variant_lines(sid);if(vs!="" && yy<lim-40){mv3_ribbon(S.dx+20,yy,min(200,tw),"Wahlraenge",22);yy+=28;draw_set_color(mv3_col("ink"));ui_text_ext(S.dx+20,yy,vs,19,tw/.8,.8);yy+=ui_text_ext_h(vs,19,tw/.8,.8)+10;}
+    if(lv<9 && yy<lim-40){mv3_ribbon(S.dx+20,yy,min(200,tw),"Naechste Stufe",22);yy+=28;draw_set_color(mv3_col("ink"));ui_text_ext(S.dx+20,yy,spell_upgrade_v2(sid,lv),19,tw/.8,.8);}
     // this run: a strip at the bottom
     var stt=run_stats_get(sid),vx=S.dx+20,vy=_L.ay+_L.ah-80,vw=S.dw-40;
     mv3_rect(vx,vy,vw,64,make_color_rgb(246,240,224));mv3_line_rect(vx,vy,vw,64,mv3_col("gold"));
@@ -353,11 +354,11 @@ function mv3_element_window(_x,_y,_w,_h) {
     var yy=G.cy+G.R+44,tw=_w-40;
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink_soft"));
     var rule="Zauber hinterlassen ihr Element 4 s am Gegner. Der Abschluss deiner Auto-Hits (Hit 3, 6, 9) mit einem anderen Element zuendet die Reaktion und verbraucht den Zustand. Goldring: Element deines Auto-Hits (grosse Talentknoten). Eine Fusion loest ihr Paar selbst aus. Linie ueberfahren: Einzelheiten.";
-    draw_text_ext_transformed(_x+20,yy,rule,18,tw/.72,.72,.72,0);yy+=string_height_ext(rule,18,tw/.72)*.72+10;
-    if(array_length(O.pairs)==0){draw_set_color(mv3_col("ink_soft"));draw_text_ext_transformed(_x+20,yy,"Noch keine Reaktion moeglich.",18,tw/.8,.8,.8,0);}
+    ui_text_ext(_x+20,yy,rule,18,tw/.72,.72);yy+=ui_text_ext_h(rule,18,tw/.72,.72)+10;
+    if(array_length(O.pairs)==0){draw_set_color(mv3_col("ink_soft"));ui_text_ext(_x+20,yy,"Noch keine Reaktion moeglich.",18,tw/.8,.8);}
     for(var q=0;q<array_length(O.pairs) && yy<_y+_h-30;q++) {
         var a=O.pairs[q][0],b=O.pairs[q][1],P=rx_pair(a,b),t=element_name(a)+" + "+element_name(b)+" = "+P.name+": "+P.text;
-        draw_set_color(mv3_col("ink"));draw_text_ext_transformed(_x+20,yy,t,18,tw/.76,.76,.76,0);yy+=string_height_ext(t,18,tw/.76)*.76+6;
+        draw_set_color(mv3_col("ink"));ui_text_ext(_x+20,yy,t,18,tw/.76,.76);yy+=ui_text_ext_h(t,18,tw/.76,.76)+6;
     }
     draw_set_color(c_white);
 }
@@ -371,9 +372,9 @@ function mv3_element_tip(_x,_y,_w,_h) {
             if(rx_spell_element(e.id)==i)who+=(who=="" ? "" : ", ")+spell_title(e.id);
             var fp=g==0 ? spell_fused_partner(e.id) : -1;if(fp>0 && rx_spell_element(fp)==i)who+=(who=="" ? "" : ", ")+spell_title(fp);}
         var txt=element_name(i)+"\n"+element_role_text(i)+(who!="" ? "\nDeine Faehigkeiten: "+who : "");
-        var w=280,h=string_height_ext(txt,18,(w-20)/.85)*.85+18,mx=min(ui_mx()+16,_x+_w-w),my=min(ui_my()+12,_y+_h-h);
+        var w=280,h=ui_text_ext_h(txt,18,(w-20)/.85,.85)+18,mx=min(ui_mx()+16,_x+_w-w),my=min(ui_my()+12,_y+_h-h);
         mv3_rect(mx,my,w,h,make_color_rgb(250,244,228));mv3_line_rect(mx,my,w,h,mv3_col("gold"));
-        draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink"));draw_text_ext_transformed(mx+10,my+9,txt,18,(w-20)/.85,.85,.85,0);draw_set_color(c_white);
+        draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink"));ui_text_ext(mx+10,my+9,txt,18,(w-20)/.85,.85);draw_set_color(c_white);
         return;
     }
     var hov=mv3_element_line_at(G,rx_owned(),ui_mx(),ui_my());if(is_array(hov))mv3_pair_tip(hov[0],hov[1]);
@@ -413,20 +414,20 @@ function mv3_pair_tip(_a,_b) {
         ft=T.origin+(S.fused[0]>0 ? "" : " (Rang "+string(spell_level(fa[0]))+"/9 und "+string(spell_level(fa[1]))+"/9; beide auf Rang 9 bringen, dann kommt die Karte beim Stufenaufstieg)")+"\n"+T.rule;}
     else{fh="Fusion";ft="Zwei aktive Zauber mit "+element_name(_a)+" und "+element_name(_b)+" auf Rang 9 werden zu einer Faehigkeit"+(S.example!="" ? " (z. B. "+S.example+")" : "")+". Sie teilt sich einen Platz und loest diese Reaktion selbst aus.";}
     // measure, place, draw
-    var hw=string_height_ext(head,lh,tw/.95)*.95,h1=string_height_ext(what,lh,tw/sc)*sc,h2=string_height_ext(mine,lh,tw/sc)*sc,ti=fa[0]>0 ? 42 : 0,h3=string_height_ext(ft,lh,(tw-ti)/sc)*sc;
+    var hw=ui_text_ext_h(head,lh,tw/.95,.95),h1=ui_text_ext_h(what,lh,tw/sc,sc),h2=ui_text_ext_h(mine,lh,tw/sc,sc),ti=fa[0]>0 ? 42 : 0,h3=ui_text_ext_h(ft,lh,(tw-ti)/sc,sc);
     var h=12+hw+6+h1+10+22+h2+10+22+max(h3,ti>0 ? 36 : 0)+12;
     var gw=display_get_gui_width(),gh=display_get_gui_height(),mx=clamp(ui_mx()+16,8,gw-w-8),my=clamp(ui_my()+12,8,gh-h-8);
     if(ui_mx()+16+w>gw-8)mx=max(8,ui_mx()-w-16);
     mv3_rect(mx,my,w,h,make_color_rgb(250,244,228));mv3_line_rect(mx,my,w,h,mv3_col("gold"));
     draw_set_color(merge_color(element_color(_a,1),element_color(_b,1),.5));draw_rectangle(mx+1,my+1,mx+w-1,my+4,false);
     var yy=my+10;draw_set_halign(fa_left);draw_set_valign(fa_top);
-    draw_set_color(mv3_col("ink"));draw_text_ext_transformed(mx+12,yy,head,lh,tw/.95,.95,.95,0);yy+=hw+6;
-    draw_text_ext_transformed(mx+12,yy,what,lh,tw/sc,sc,sc,0);yy+=h1+10;
+    draw_set_color(mv3_col("ink"));ui_text_ext(mx+12,yy,head,lh,tw/.95,.95);yy+=hw+6;
+    ui_text_ext(mx+12,yy,what,lh,tw/sc,sc);yy+=h1+10;
     mv3_ribbon(mx+10,yy,min(220,tw),"Deine Kombination",20);yy+=24;
-    draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink"));draw_text_ext_transformed(mx+12,yy,mine,lh,tw/sc,sc,sc,0);yy+=h2+10;
+    draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink"));ui_text_ext(mx+12,yy,mine,lh,tw/sc,sc);yy+=h2+10;
     mv3_ribbon(mx+10,yy,min(220,tw),fh,20);yy+=24;
     if(fa[0]>0){mv3_rect(mx+12,yy,36,36,make_color_rgb(250,244,228));mv3_line_rect(mx+12,yy,36,36,mv3_col("gold"));spell_fusion_icon(fa[0],fa[1],mx+14,yy+2,32);}
-    draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(fa[0]>0 || S.example!="" ? mv3_col("ink") : mv3_col("ink_soft"));draw_text_ext_transformed(mx+12+ti,yy,ft,lh,(tw-ti)/sc,sc,sc,0);
+    draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(fa[0]>0 || S.example!="" ? mv3_col("ink") : mv3_col("ink_soft"));ui_text_ext(mx+12+ti,yy,ft,lh,(tw-ti)/sc,sc);
     draw_set_color(c_white);
 }
 function mv3_crystal(_x,_y,_r,_col) {
@@ -486,23 +487,23 @@ function mv3_options_draw(_L) {
         for(var i=0;i<array_length(list);i++) {
             var r=g==0 ? mv3_option_rect(_L,i) : mv3_cheat_rect(_L,i),hov=mv3_hover(r.x,r.y,r.w,r.h);
             mv3_rect(r.x,r.y,r.w,r.h,hov ? make_color_rgb(250,243,224) : make_color_rgb(244,236,214));mv3_line_rect(r.x,r.y,r.w,r.h,hov ? mv3_col("blue") : mv3_col("ivory_dark"));
-            mv3_text(r.x+18,r.y+11,list[i][0],mv3_col("ink"),1);
+            mv3_text(r.x+18,r.y+12,list[i][0],mv3_col("ink"),1);
             var v=string_replace(string_replace(list[i][1],": ",""),":",""),lit=g==1 && i<2 && list[i][1]=="Ein";
-            var bw=max(136,string_width(string_upper(v))*.9+24); // long values ("Vollbild im Fenstermodus") get a wider button
+            var bw=max(136,ui_text_w(string_upper(v),1)+24); // long values ("Vollbild im Fenstermodus") get a wider button
             mv3_button(r.x+r.w-14-bw,r.y+5,bw,30,v,(hov || lit) ? 2 : 0,.9);
         }
     }
     var ty=mv3_cheat_rect(_L,array_length(cr)).y+6;
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink_soft"));
-    draw_text_ext_transformed(c0.x+4,ty,"Nur zum Ausprobieren: gilt bis zum Beenden des Spiels und wird nie gespeichert. Im Spiel zeigt oben links ein Hinweis, was eingeschaltet ist.",18,c0.w/.85,.85,.85,0);
+    ui_text_ext(c0.x+4,ty,"Nur zum Ausprobieren: gilt bis zum Beenden des Spiels und wird nie gespeichert. Im Spiel zeigt oben links ein Hinweis, was eingeschaltet ist.",18,c0.w/.85,.85);
     mv3_text(r0.x+4,_L.ay+_L.ah-34,"Klick auf eine Zeile schaltet weiter.",mv3_col("ink_soft"),.85);
 }
 /// Tooltip over a fused row of the spells tab (user 03.12.2026: details on hover, without filling the screen).
 function mv3_spells_fusion_tip(_S,_L,_rows) {
     for(var k=0;k<array_length(_rows);k++){var e=_rows[k].entry;if(!is_struct(e))continue;var fp=spell_fused_partner(e.id);if(fp<=0)continue;
         var r=mv3_spell_row_rect(_S,_L,k);if(!mv3_hover(r.x,r.y,r.w,r.h))continue;
-        var T=spell_fusion_lines(e.id,fp),txt=T.origin+"\n"+T.elements+(T.reaction!="" ? "\n"+T.reaction : ""),w=300,h=string_height_ext(txt,18,(w-20)/.85)*.85+18,mx=ui_mx()+16,my=ui_my()+12;
+        var T=spell_fusion_lines(e.id,fp),txt=T.origin+"\n"+T.elements+(T.reaction!="" ? "\n"+T.reaction : ""),w=300,h=ui_text_ext_h(txt,18,(w-20)/.85,.85)+18,mx=ui_mx()+16,my=ui_my()+12;
         if(mx+w>_L.ax+_L.aw)mx=_L.ax+_L.aw-w;if(my+h>_L.ay+_L.ah)my=_L.ay+_L.ah-h;
         mv3_rect(mx,my,w,h,make_color_rgb(250,244,228));mv3_line_rect(mx,my,w,h,mv3_col("gold"));
-        draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink"));draw_text_ext_transformed(mx+10,my+9,txt,18,(w-20)/.85,.85,.85,0);draw_set_color(c_white);return;}
+        draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink"));ui_text_ext(mx+10,my+9,txt,18,(w-20)/.85,.85);draw_set_color(c_white);return;}
 }

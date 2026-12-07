@@ -317,10 +317,10 @@ function dult_banner_one(_name,_y,_sc) {
     if(!variable_global_exists(_name))return false;var B=variable_global_get(_name);if(!is_struct(B))return false;
     B.t-=delta_time/1000000;if(B.t<=0){variable_global_set(_name,undefined);return false;}
     var a=clamp(min(B.t/.4,(B.dur-B.t)/.25+.2),0,1),gw=display_get_gui_width();
-    draw_set_font(-1);var w=string_width(B.text)*_sc+48,h=round(22*_sc);
+    draw_set_font(-1);var w=ui_text_w(B.text,_sc)+48,h=round(22*_sc);
     draw_set_alpha(.78*a);draw_set_color(make_color_rgb(12,8,6));draw_rectangle(gw/2-w/2,_y,gw/2+w/2,_y+h,false);
     draw_set_alpha(a);draw_set_color(B.phase ? make_color_rgb(255,196,96) : make_color_rgb(255,226,170));draw_rectangle(gw/2-w/2,_y,gw/2+w/2,_y+h,true);
-    draw_set_halign(fa_center);draw_set_valign(fa_middle);draw_text_transformed(gw/2,_y+h/2,B.text,_sc,_sc,0);
+    draw_set_halign(fa_center);draw_set_valign(fa_middle);ui_text(gw/2,_y+h/2,B.text,_sc);
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_alpha(1);draw_set_color(c_white);
     return true;
 }

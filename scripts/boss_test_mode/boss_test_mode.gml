@@ -153,12 +153,12 @@ function boss_test_draw_gui() {
     var state=global.boss_test;draw_set_font(-1);draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(make_color_rgb(167,222,220));
     var scene=variable_struct_exists(state,"scene") && state.scene;
     var lnames=level_names();
-    if(review_active())draw_text_transformed(12,display_get_gui_height()-62,"REVIEW | "+global.review.title+" | Rev. "+string(global.review.revision)+" | Esc: pruefen und freigeben",.7,.7,0);
-    if(review_active() && global.review.note_t>0){draw_set_color(make_color_rgb(126,224,140));draw_text_transformed(12,display_get_gui_height()-82,global.review.note,.75,.75,0);draw_set_color(make_color_rgb(167,222,220));}
-    draw_text_transformed(12,display_get_gui_height()-43,scene ? "TESTSZENE | "+lnames[clamp(global.selected_level,0,array_length(lnames)-1)]+" | ab Minute "+string(state.minute)+" | Seed "+string(state.seed)
+    if(review_active())ui_text(12,display_get_gui_height()-62,"REVIEW | "+global.review.title+" | Rev. "+string(global.review.revision)+" | Esc: pruefen und freigeben",.7);
+    if(review_active() && global.review.note_t>0){draw_set_color(make_color_rgb(126,224,140));ui_text(12,display_get_gui_height()-82,global.review.note,.75);draw_set_color(make_color_rgb(167,222,220));}
+    ui_text(12,display_get_gui_height()-43,scene ? "TESTSZENE | "+lnames[clamp(global.selected_level,0,array_length(lnames)-1)]+" | ab Minute "+string(state.minute)+" | Seed "+string(state.seed)
         : "BOSSTEST | "+state.boss+" | Min "+string(state.minute)+" | Seed "+string(state.seed)+" | "+(state.ability==-1 ? "Rotation" : "Attacke "+string(state.ability))
-        +(instance_exists(global.active_boss) && bc_seq_label(global.active_boss)!="" ? " | Sequenz "+bc_seq_label(global.active_boss) : ""),.7,.7,0);
-    draw_text_transformed(12,display_get_gui_height()-24,"F1 Schutz "+(state.invulnerable ? "EIN" : "AUS")+" | F2 Heilen | F3 Phase | F4 HP25% | F5 Attacke | F6 Attacke wechseln | F7 Aufholen | F8 Talente | F9 Gegenstand | F10 Koerperboxen",.65,.65,0);
+        +(instance_exists(global.active_boss) && bc_seq_label(global.active_boss)!="" ? " | Sequenz "+bc_seq_label(global.active_boss) : ""),.7);
+    ui_text(12,display_get_gui_height()-24,"F1 Schutz "+(state.invulnerable ? "EIN" : "AUS")+" | F2 Heilen | F3 Phase | F4 HP25% | F5 Attacke | F6 Attacke wechseln | F7 Aufholen | F8 Talente | F9 Gegenstand | F10 Koerperboxen",.65);
     if(state.debug_hitboxes && instance_exists(ObjectPlayer)) {
         var camera=ObjectPlayer.camera,view_x=camera_get_view_x(camera),view_y=camera_get_view_y(camera),sx=display_get_gui_width()/camera_get_view_width(camera),sy=display_get_gui_height()/camera_get_view_height(camera);
         draw_set_color(make_color_rgb(255,111,149));
@@ -377,8 +377,8 @@ function boss_test_menu_step() {
 function boss_test_menu_draw() {
     var s=boss_test_settings(),ui=boss_test_menu_geometry(),labels=boss_test_menu_labels();
     draw_set_alpha(1);draw_set_color(make_color_rgb(10,16,22));draw_rectangle(0,0,display_get_gui_width(),display_get_gui_height(),false);
-    draw_set_font(-1);draw_set_halign(fa_center);draw_set_valign(fa_middle);draw_set_color(make_color_rgb(218,186,112));draw_text(display_get_gui_width()*.5,33,"TESTMODUS - ENTWICKLUNG");
-    draw_set_color(make_color_rgb(166,192,205));draw_text_transformed(display_get_gui_width()*.5,62,"Links / Rechts aendert Werte. Enter oder Klick bestaetigt.",.8,.8,0);
+    draw_set_font(-1);draw_set_halign(fa_center);draw_set_valign(fa_middle);draw_set_color(make_color_rgb(218,186,112));ui_text(display_get_gui_width()*.5,33,"TESTMODUS - ENTWICKLUNG");
+    draw_set_color(make_color_rgb(166,192,205));ui_text(display_get_gui_width()*.5,62,"Links / Rechts aendert Werte. Enter oder Klick bestaetigt.",.8);
     for(var i=0;i<array_length(labels);i++) {
         var yy=ui.y+i*(ui.h+ui.gap);spell_ui_panel(ui.x,yy,ui.w,ui.h,i==menu_index);
         draw_set_halign(fa_left);var go=s.mode=="scene" ? i==10 : (i==9 || i==10);
@@ -389,10 +389,10 @@ function boss_test_menu_draw() {
             draw_set_color(make_color_rgb(52,62,76));draw_rectangle(tr.x0,tr.y-2,tr.x1,tr.y+2,false);
             draw_set_color(make_color_rgb(218,186,112));draw_rectangle(tr.x0,tr.y-2,kx,tr.y+2,false);
             for(var m5=0;m5<=25;m5+=5){var tx=lerp(tr.x0,tr.x1,m5/29),boss_min=m5>0;draw_set_color(boss_min ? make_color_rgb(222,103,72) : make_color_rgb(120,134,150));draw_rectangle(tx,tr.y-7,tx+1,tr.y+7,false);
-                draw_set_halign(fa_center);draw_set_valign(fa_top);draw_set_color(make_color_rgb(120,134,150));draw_text_transformed(tx,tr.y+6,string(m5),.6,.6,0);draw_set_valign(fa_middle);draw_set_halign(fa_left);}
+                draw_set_halign(fa_center);draw_set_valign(fa_top);draw_set_color(make_color_rgb(120,134,150));ui_text(tx,tr.y+6,string(m5),.6);draw_set_valign(fa_middle);draw_set_halign(fa_left);}
             draw_set_color(c_white);draw_rectangle(kx-4,tr.y-10,kx+4,tr.y+10,false);draw_set_color(make_color_rgb(218,186,112));draw_rectangle(kx-4,tr.y-10,kx+4,tr.y+10,true);
         }draw_set_color(go ? make_color_rgb(238,207,133) : (i==0 ? make_color_rgb(167,222,220) : c_white));
-        var scale=min(.9,(ui.w-24)/max(1,string_width(labels[i])));draw_text_transformed(ui.x+12,yy+ui.h*.5,labels[i],scale,scale,0);
+        var scale=ui_text_w(labels[i],.9)<=ui.w-24 ? .9 : .7;ui_text(ui.x+12,yy+ui.h*.5,labels[i],scale);
     }
-    draw_set_color(make_color_rgb(198,155,170));draw_set_halign(fa_left);draw_text_transformed(24,display_get_gui_height()-36,s.message=="" ? (s.mode=="scene" ? "Freie Szene: ohne Bosse; im Spiel F1 Schutz, F2 Heilen, F8 Talente, F9 Gegenstand, F10 Koerperboxen." : (s.mode=="run" ? "Run ab Minute X: normaler Run ab dieser Zeit, Figur so stark wie nach X Minuten. Regler: Maus ziehen oder Links / Rechts." : "Test-Presets ersetzen nur diese Entwicklungsrunde."))+" Escape: zurueck." : s.message,.75,.75,0);draw_set_color(c_white);
+    draw_set_color(make_color_rgb(198,155,170));draw_set_halign(fa_left);ui_text(24,display_get_gui_height()-36,s.message=="" ? (s.mode=="scene" ? "Freie Szene: ohne Bosse; im Spiel F1 Schutz, F2 Heilen, F8 Talente, F9 Gegenstand, F10 Koerperboxen." : (s.mode=="run" ? "Run ab Minute X: normaler Run ab dieser Zeit, Figur so stark wie nach X Minuten. Regler: Maus ziehen oder Links / Rechts." : "Test-Presets ersetzen nur diese Entwicklungsrunde."))+" Escape: zurueck." : s.message,.75);draw_set_color(c_white);
 }

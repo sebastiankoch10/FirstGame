@@ -345,8 +345,8 @@ function spell_variant_detail_draw(_e,_x,_y,_w,_h) {
     for(var i=0;i<array_length(blocks);i++) {
         if(yy>_y+_h-50)break;
         if(blocks[i][0]!=""){mv3_ribbon(_x+20,yy,min(320,tw),blocks[i][0],22);yy+=30;}
-        draw_set_color(i==1 ? mv3_col("ink_soft") : mv3_col("ink"));draw_text_ext_transformed(_x+24,yy,blocks[i][1],19,tw/.95,.95,.95,0);
-        yy+=string_height_ext(blocks[i][1],19,tw/.95)*.95+16;
+        draw_set_color(i==1 ? mv3_col("ink_soft") : mv3_col("ink"));ui_text_ext(_x+24,yy,blocks[i][1],19,tw/.95,.95);
+        yy+=ui_text_ext_h(blocks[i][1],19,tw/.95,.95)+16;
     }
 }
 /// Line of the chosen changes of an ability for menus and tooltips ("" without any).

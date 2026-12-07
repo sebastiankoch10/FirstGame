@@ -35,7 +35,7 @@ def main():
     work = Path(os.environ['LOCALAPPDATA']) / 'FirstGame-Tests/level-smoke' / time.strftime('%Y%m%d-%H%M%S')
     project = work / 'project'
     project.mkdir(parents=True)
-    for name in ('objects', 'scripts', 'sprites', 'sounds', 'tilesets', 'rooms', 'options', 'shaders', 'datafiles'):  # datafiles: models of the 3D level
+    for name in ('objects', 'scripts', 'sprites', 'sounds', 'tilesets', 'rooms', 'options', 'shaders', 'fonts', 'datafiles'):  # datafiles: models of the 3D level; fonts: type of the menus (07.12.2026)
         if (ROOT / name).exists():
             shutil.copytree(ROOT / name, project / name)
     yyp = loads((ROOT / 'FirstGame.yyp').read_text(encoding='utf-8'))

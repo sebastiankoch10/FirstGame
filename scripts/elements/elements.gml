@@ -253,7 +253,7 @@ function element_hud_rows() {
     var s=element_state(),hc=hud_corner(),xx=hc.right,yy=hc.el_y,limit=hud_layout().x1+14,out=[];draw_set_font(-1);
     for(var i=ELEMENT_COUNT-1;i>=0;i--) {
         if(!s.seen[i])continue;
-        var w=string_width(element_hud_text(s.total[i]))+26;
+        var w=ui_text_w(element_hud_text(s.total[i]))+26;
         if(xx-w<limit && xx<hc.right){xx=hc.right;yy-=18;}
         array_push(out,{i:i,x:xx,y:yy,w:w});xx-=w;
     }
@@ -266,10 +266,10 @@ function element_hud_draw() {
     draw_set_font(-1);draw_set_valign(fa_middle);draw_set_halign(fa_right);
     for(var r=0;r<array_length(R);r++) {
         var i=R[r].i,xx=R[r].x,yy=R[r].y;
-        var txt=element_hud_text(s.total[i]),tw=string_width(txt),p=s.pulse[i],spr=element_sprite(i,false);
+        var txt=element_hud_text(s.total[i]),tw=ui_text_w(txt),p=s.pulse[i],spr=element_sprite(i,false);
         if(p>0){draw_set_alpha(.25*p);draw_set_color(element_color(i,2));draw_rectangle(xx-tw-20,yy-9,xx+2,yy+9,false);}
-        draw_set_alpha(.7);draw_set_color(c_black);draw_text(xx+1,yy+1,txt);
-        draw_set_alpha(1);draw_set_color(merge_color(make_color_rgb(221,233,230),element_color(i,2),p));draw_text(xx,yy,txt);
+        draw_set_alpha(.7);draw_set_color(c_black);ui_text(xx+1,yy+1,txt);
+        draw_set_alpha(1);draw_set_color(merge_color(make_color_rgb(221,233,230),element_color(i,2),p));ui_text(xx,yy,txt);
         // the element's symbol (the particle sprites of 28.11.2026; user 04.12.2026: "so ein Feuerding" instead of loose pixels)
         if(spr>=0){var sk=1+.3*p;draw_sprite_ext(spr,floor(current_time/110) mod sprite_get_number(spr),round(xx-tw-11),round(yy),sk,sk,0,c_white,1);}else element_cloud_icon(xx-tw-10,yy,i,1+.4*p);
     }

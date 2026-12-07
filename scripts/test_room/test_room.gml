@@ -102,8 +102,8 @@ function troom_dummy_draw(_e) {
     draw_set_color(C[5]);draw_circle(x0+w,y0-32,6,true);draw_circle(x0+w,y0-32,3,false);                    // target
     draw_set_color(C[6]);draw_line(x0-5+w,y0-26,x0-9+w,y0-20);draw_line(x0+5+w,y0-26,x0+9+w,y0-20);
     var M=troom().meter;draw_set_font(-1);draw_set_halign(fa_center);draw_set_valign(fa_bottom);
-    draw_set_color(c_black);draw_text_transformed(x0+1,y0-63,"DPS "+string(round(troom_dps())),.5,.5,0);
-    draw_set_color(make_color_rgb(255,226,150));draw_text_transformed(x0,y0-64,"DPS "+string(round(troom_dps())),.5,.5,0);
+    draw_set_color(c_black);ui_text(x0+1,y0-63,"DPS "+string(round(troom_dps())),.5);
+    draw_set_color(make_color_rgb(255,226,150));ui_text(x0,y0-64,"DPS "+string(round(troom_dps())),.5);
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(c_white);
 }
 
@@ -273,11 +273,14 @@ function troom_draw_gui() {
     var heads=[["dummy","Puppe"],["lv-1","Figur  (Stufe "+string(global.current_level)+", "+string(global.talent_points)+" Talentpunkte)"],["gear1","Ausruestung (ein Teil je Klick)"],
         ["min-5","Spielminute "+string(T.minute)+" (Staerke der Monster)"],["en:warrior","Monster rufen"],["boss:mini_sentinel","Bosse (alle Faehigkeiten)"]];
     for(var h=0;h<array_length(heads);h++)for(var i=0;i<array_length(B);i++)if(B[i].id==heads[h][0])mv3_text(B[i].x,B[i].y-22,heads[h][1],mv3_col("gold"),.9);
-    for(var i=0;i<array_length(B);i++){var b=B[i],hv=point_in_rectangle(mx,my,b.x,b.y,b.x+b.w,b.y+b.h);mv3_button(b.x,b.y,b.w,b.h,b.label,hv ? 1 : (b.on ? 2 : 0),.75);}
+    // one cut per row of a column: when one label needs the regular cut, its whole row takes it (no bold next to regular)
+    var tight={};for(var i=0;i<array_length(B);i++){var b=B[i];if(ui_text_w(string_upper(b.label),1)>b.w-10)tight[$ string(b.y)+"_"+string(b.x<330 ? 0 : (b.x<670 ? 1 : 2))]=true;}
+    for(var i=0;i<array_length(B);i++){var b=B[i],hv=point_in_rectangle(mx,my,b.x,b.y,b.x+b.w,b.y+b.h);
+        mv3_button(b.x,b.y,b.w,b.h,b.label,hv ? 1 : (b.on ? 2 : 0),.75,!variable_struct_exists(tight,string(b.y)+"_"+string(b.x<330 ? 0 : (b.x<670 ? 1 : 2))));}
     // ability rows: names and ranks
     var y1=88;
     for(var p=0;p<2;p++){var ids=troom_spell_ids(p==0);
-        for(var i=0;i<array_length(ids);i++){var lv=troom_spell_level(ids[i]);mv3_text(340,y1+3,spell_title(ids[i]),lv>0 ? c_white : make_color_rgb(150,150,160),.75);mv3_text(340+206,y1+3,string(lv),lv>0 ? mv3_col("gold_light") : make_color_rgb(120,120,130),.8,fa_center);y1+=22;}
+        for(var i=0;i<array_length(ids);i++){var lv=troom_spell_level(ids[i]);mv3_text(340,y1+2,spell_title(ids[i]),lv>0 ? c_white : make_color_rgb(150,150,160),.75);mv3_text(340+206,y1+2,string(lv),lv>0 ? mv3_col("gold_light") : make_color_rgb(120,120,130),.8,fa_center);y1+=22;}
         y1+=18;}
     mv3_text(340,y1,"Aktiv: "+string(array_length(global.active_spells))+"/"+string(spell_slot_limit(true))+"   Passiv: "+string(array_length(global.passive_spells))+"/"+string(spell_slot_limit(false)),make_color_rgb(190,190,200),.72);
     troom_note_draw(340,y1+30,312); // the answer to the last click, below the abilities (inside their column)
@@ -285,9 +288,9 @@ function troom_draw_gui() {
 /// Short answer to a click (full slots, a boss that cannot come), on a dark backing so it reads over the world.
 function troom_note_draw(_x,_y,_w) {
     var T=troom();if(T.note_t<=0)return;
-    draw_set_font(-1);var tw=(_w-16)/.85,h=string_height_ext(T.note,16,tw)*.85+8;
+    draw_set_font(-1);var tw=(_w-16)/.85,h=ui_text_ext_h(T.note,16,tw,.85)+8;
     mv3_rect(_x,_y-4,_w,h,make_color_rgb(12,10,18),.85);
-    draw_set_color(make_color_rgb(255,140,120));draw_set_halign(fa_center);draw_set_valign(fa_top);draw_text_ext_transformed(_x+_w/2,_y,T.note,16,tw,.85,.85,0);
+    draw_set_color(make_color_rgb(255,140,120));draw_set_halign(fa_center);draw_set_valign(fa_top);ui_text_ext(_x+_w/2,_y,T.note,16,tw,.85);
     draw_set_halign(fa_left);
 }
 

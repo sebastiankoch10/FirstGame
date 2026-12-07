@@ -122,10 +122,10 @@ function title_levels_draw() {
         mv3_button(r.x,r.y,r.w,r.h,"",!open ? 3 : (on ? 2 : (mv3_hover(r.x,r.y,r.w,r.h) ? 1 : 0)),1);
         var ink=on && open ? c_white : (open ? mv3_col("ink") : mv3_col("ink_soft"));
         mv3_text(r.x+16,r.y+10,"Level "+string(d.stage),ink,1.15);
-        mv3_text(r.x+r.w-14,r.y+13,done ? "Geschafft" : (open ? (i<=cleared ? "Frei" : "Test") : "Gesperrt"),done ? (on ? mv3_col("gold_light") : mv3_col("green")) : ink,.85,fa_right);
+        mv3_text(r.x+r.w-14,r.y+10,done ? "Geschafft" : (open ? (i<=cleared ? "Frei" : "Test") : "Gesperrt"),done ? (on ? mv3_col("gold_light") : mv3_col("green")) : ink,.85,fa_right);
         mv3_text(r.x+16,r.y+38,d.world_name,ink,.85);
         mv3_text(r.x+16,r.y+58,"Gegner x"+string_format(d.hp_mult,0,2)+" Leben   x"+string_format(d.damage_mult,0,2)+" Schaden",on && open ? mv3_col("gold_light") : mv3_col("ink_soft"),.75);
-        var w=d.elements;for(var e=0;e<array_length(w);e++){var ei=element_index(w[e][0]);if(ei>=0)mv3_crystal(r.x+r.w-22-e*20,r.y+62,7,element_color(ei,1));}
+        var w=d.elements;for(var e=0;e<array_length(w);e++){var ei=element_index(w[e][0]);if(ei>=0)mv3_crystal(r.x+r.w-22-e*20,r.y+66,7,element_color(ei,1));}
     }
     // details of the chosen level
     var d=level_def(clamp(menu_index,0,n-1)),px=(gw-948)/2,py=214+3*96+14,pw=948,ph=gh-py-34,spr=asset_get_index(d.preview);
@@ -134,7 +134,7 @@ function title_levels_draw() {
     if(sprite_exists(spr)){var sc=min(180/sprite_get_width(spr),(ph-24)/sprite_get_height(spr));draw_sprite_ext(spr,0,px+14+sprite_get_xoffset(spr)*sc,py+12+sprite_get_yoffset(spr)*sc,sc,sc,0,c_white,1);tx=px+14+sprite_get_width(spr)*sc+18;}
     mv3_text(tx,py+12,d.label+": "+d.world_name,mv3_col("ink"),1.1);
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink_soft"));
-    draw_text_ext_transformed(tx,py+38,campaign_unlocked(d.index) ? d.desc+" 30 Minuten, drei Hauptbosse; der Endboss oeffnet das naechste Level." : "Gesperrt: Erst den Endboss von "+level_def(d.index-1).label+" besiegen.",18,(px+pw-tx-20)/.85,.85,.85,0);
+    ui_text_ext(tx,py+38,campaign_unlocked(d.index) ? d.desc+" 30 Minuten, drei Hauptbosse; der Endboss oeffnet das naechste Level." : "Gesperrt: Erst den Endboss von "+level_def(d.index-1).label+" besiegen.",18,(px+pw-tx-20)/.85,.85);
     draw_set_alpha(1);draw_set_color(c_white);draw_set_halign(fa_left);draw_set_valign(fa_top);
 }
 function title_talents_open() {
@@ -178,7 +178,7 @@ function title_heading(_text,_y) {
     var gw=display_get_gui_width();
     mv3_text(gw/2+2,_y+2,_text,make_color_rgb(8,12,26),2.6,fa_center);
     mv3_text(gw/2,_y,_text,mv3_col("gold_light"),2.6,fa_center);
-    mv3_diamond(gw/2-string_width(_text)*1.3-26,_y+22,6,mv3_col("gold"));mv3_diamond(gw/2+string_width(_text)*1.3+26,_y+22,6,mv3_col("gold"));
+    mv3_diamond(gw/2-ui_text_w(_text,1.3)-26,_y+22,6,mv3_col("gold"));mv3_diamond(gw/2+ui_text_w(_text,1.3)+26,_y+22,6,mv3_col("gold"));
 }
 function title_draw() {
     if(menu_mode=="boss_test"){boss_test_menu_draw();return;}
@@ -191,8 +191,9 @@ function title_draw() {
     if(menu_mode=="slots"){title_slots_draw();title_note_draw();return;}
     if(menu_mode=="levels"){title_levels_draw();title_note_draw();return;}
     var labels=menu_labels(menu_mode),count=array_length(labels),wide=menu_mode=="characters" || menu_mode=="levels";
-    title_heading(menu_mode=="characters" ? "CHARAKTER" : (menu_mode=="levels" ? "LEVEL" : (menu_mode=="settings" ? "EINSTELLUNGEN" : "FIRSTGAME")),gh*.11);
     var ui=menu_geometry(count,wide),mx=ui_mx(),my=ui_my();
+    // long lists start high: the heading keeps about 20 px above the first button
+    title_heading(menu_mode=="characters" ? "CHARAKTER" : (menu_mode=="levels" ? "LEVEL" : (menu_mode=="settings" ? "EINSTELLUNGEN" : "FIRSTGAME")),min(gh*.11,ui.y-66));
     for(var i=0;i<count;i++) {
         var by=ui.y+i*62,hovered=point_in_rectangle(mx,my,ui.x,by,ui.x+ui.w,by+ui.h),text_label=labels[i];
         if(menu_mode=="settings" && i>=1 && i<=3)text_label+=fg_audio_volume_label(i);
@@ -210,7 +211,7 @@ function title_draw() {
         if(sprite_exists(portrait_sprite))draw_sprite_ext(portrait_sprite,0,cx,cy+200,2,2,0,c_white,1); // whole-number scale, every figure pixel stays a square
         mv3_ribbon(cx-cw/2+16,cy+14,cw-32,labels[clamp(menu_index,0,count-1)],26);
         draw_set_halign(fa_center);draw_set_valign(fa_top);draw_set_color(mv3_col("ink"));
-        draw_text_ext_transformed(cx,cy+226,descriptions[clamp(menu_index,0,3)],20,(cw-40)/.95,.95,.95,0);
+        ui_text_ext(cx,cy+226,descriptions[clamp(menu_index,0,3)],20,(cw-40)/.95,.95);
         draw_set_halign(fa_left);
     }
     title_note_draw();
@@ -232,7 +233,7 @@ function title_account_draw(_ui) {
     for(var i=0;i<ELEMENT_COUNT;i++) {
         if(!e.seen[i])continue;
         mv3_crystal(ex,y0+196,9,element_color(i,1));mv3_text(ex+13,y0+189,mv3_number(e.total[i]),mv3_col("ink"),.85);
-        ex+=24+string_width(mv3_number(e.total[i]))*.85+14;n++;if(ex>x0+w-60)break;
+        ex+=24+ui_text_w(mv3_number(e.total[i]),.85)+14;n++;if(ex>x0+w-60)break;
     }
     if(n==0)mv3_text(x0+22,y0+189,"Noch keine Elemente gesammelt",mv3_col("ink_soft"),.85);
 }
@@ -292,7 +293,7 @@ function title_talents_draw() {
 }
 function title_note_draw() {
     var T=title_state();if(T.note_time<=0 || T.note=="")return;
-    var gw=display_get_gui_width(),gh=display_get_gui_height(),w=string_width(T.note)+48;
+    var gw=display_get_gui_width(),gh=display_get_gui_height(),w=ui_text_w(T.note)+48;
     draw_set_alpha(min(1,T.note_time));
     mv3_rect(gw/2-w/2,gh-64,w,30,mv3_col("navy_dark"));mv3_line_rect(gw/2-w/2,gh-64,w,30,mv3_col("gold"));
     mv3_text(gw/2,gh-57,T.note,mv3_col("ivory"),1,fa_center);

@@ -40,14 +40,15 @@ function spell_detail_draw(_sid,_level,_x,_y,_width,_bottom,_offer=false) {
         if(stats.blocked>0)body+="\nVerhinderter Schaden: "+string_format(stats.blocked,0,1);
     }
     if(lv<9)body+="\n\nNAECHSTE STUFE\n"+spell_upgrade_v2(_sid,lv);else body+="\n\nMaximal ausgebaut";
-    var tw=_width-28,body_height=string_height_ext(body,18,tw),scale=min(1,(_bottom-_y-108)/max(1,body_height));
-    var height=min(_bottom-_y,108+body_height*scale);
+    var tw=_width-28,scale=ui_text_ext_h(body,18,tw/.9,.9)<=_bottom-_y-108 ? .9 : .7,body_height=ui_text_ext_h(body,18,tw/scale,scale); // two sizes of the ladder (scripts/ui_type)
+    if(108+body_height>_bottom-_y)_y=max(4,_bottom-108-body_height); // the small size is only shorter, not narrower: lift the panel
+    var height=min(_bottom-_y,108+body_height);
     spell_ui_panel(_x,_y,_width,height,false);draw_set_color(color);draw_rectangle(_x,_y,_x+_width,_y+height,true);
     if(fp>0)spell_fusion_icon(_sid,fp,_x+12,_y+12,36);else spell_ui_icon(_sid,_x+12,_y+12,36);draw_set_color(color);
-    draw_text_ext_transformed(_x+58,_y+10,title,18,(_width-70)/max(.75,scale),max(.75,scale),max(.75,scale),0);
-    draw_text_transformed(_x+58,_y+36,(fp>0 ? "FUSION" : (d.type==1 ? "AKTIV" : "PASSIV"))+" | Stufe "+string(lv)+" / 9",.82,.82,0);
+    ui_text_ext(_x+58,_y+10,title,18,_width-70,1);
+    ui_text(_x+58,_y+36,(fp>0 ? "FUSION" : (d.type==1 ? "AKTIV" : "PASSIV"))+" | Stufe "+string(lv)+" / 9",.82);
     draw_upgrade_orbs(_x+18,_y+76,lv,12,color);
-    draw_set_color(c_white);draw_text_ext_transformed(_x+14,_y+96,body,18,tw/max(.1,scale),scale,scale,0);
+    draw_set_color(c_white);ui_text_ext(_x+14,_y+96,body,18,tw/scale,scale);
     draw_set_color(c_white);draw_set_alpha(1);
 }
 /// Level-up and chest choice in the menu style of Codex (user order 29.11.2026): ivory cards in the dark blue frame,
@@ -68,17 +69,17 @@ function spell_choices_draw() {
         mv3_card(ui.x,yy,ui.w,ui.row);
         if(on){mv3_rect(ui.x+4,yy+4,ui.w-8,ui.row-8,mv3_col("blue"));mv3_line_rect(ui.x+4,yy+4,ui.w-8,ui.row-8,mv3_col("gold_light"));}
         mv3_rect(ui.x+12,yy+12,48,48,make_color_rgb(250,244,228));mv3_line_rect(ui.x+12,yy+12,48,48,mv3_col("gold"));if(e.type=="fusion")spell_fusion_icon(e.fa,e.fb,ui.x+16,yy+16,40);else spell_ui_icon(e.id,ui.x+16,yy+16,40);
-        draw_set_color(on ? c_white : mv3_col("ink"));draw_text_ext_transformed(ui.x+70,yy+9,e.name,18,(ui.w-84)/.95,.95,.95,0);
-        var kind=e.type=="active" ? "Aktiv" : (e.type=="passive" ? "Passiv" : (e.type=="fusion" ? "Fusion, ein Platz wird frei" : (e.type=="duo" ? "Gabe, einmal je Lauf, ohne Platz" : "Vollstaendig"))),badge=spell_choice_badge(e),bw=string_width(badge)*.75+14;
+        draw_set_color(on ? c_white : mv3_col("ink"));ui_text_ext(ui.x+70,yy+9,e.name,18,ui.w-84,1);
+        var kind=e.type=="active" ? "Aktiv" : (e.type=="passive" ? "Passiv" : (e.type=="fusion" ? "Fusion, ein Platz wird frei" : (e.type=="duo" ? "Gabe, einmal je Lauf, ohne Platz" : "Vollstaendig"))),badge=spell_choice_badge(e),bw=ui_text_w(badge,.75)+14;
         mv3_text(ui.x+70,yy+33,kind,on ? mv3_col("gold_light") : mv3_col("ink_soft"),.8);
         if(variable_struct_exists(e,"variant"))mv3_text(ui.x+70,yy+50,spell_title(e.id)+"  -  Rang "+string(e.rank)+", Wahl "+string_upper(e.variant),on ? mv3_col("ivory") : mv3_col("ink"),.8);
         else if(e.id>0)mv3_text(ui.x+70,yy+50,"Stufe "+string(e.level)+" -> "+string(e.level+1)+(variable_struct_exists(e,"variants") ? "  Wahlrang" : "")+(e.level+1==6 ? "  Grosser Sprung" : ""),on ? mv3_col("ivory") : mv3_col("ink"),.8);
-        mv3_rect(ui.x+ui.w-bw-12,yy+ui.row-28,bw,18,e.level>0 ? mv3_col("gold") : mv3_col("green"));mv3_text(ui.x+ui.w-bw/2-12,yy+ui.row-26,badge,e.level>0 ? mv3_col("ink") : c_white,.75,fa_center);
+        mv3_rect(ui.x+ui.w-bw-12,yy+ui.row-28,bw,18,e.level>0 ? mv3_col("gold") : mv3_col("green"));mv3_text(ui.x+ui.w-bw/2-12,yy+ui.row-27,badge,e.level>0 ? mv3_col("ink") : c_white,.75,fa_center);
     }
     mv3_card(ui.tx,ui.ty,ui.tw,ui.bottom-ui.ty);
     if(array_length(global.spell_options)>0){var e=global.spell_options[global.selected_spell_index];if(variable_struct_exists(e,"variant"))spell_variant_detail_draw(e,ui.tx,ui.ty,ui.tw,ui.bottom-ui.ty);else if(e.id>0)spell_choice_detail_draw(e.id,e.level+1,ui.tx,ui.ty,ui.tw,ui.bottom-ui.ty);
         else if(e.type=="fusion")spell_fusion_detail_draw(e.fa,e.fb,ui.tx,ui.ty,ui.tw,ui.bottom-ui.ty);
-        else if(variable_struct_exists(e,"rtext")){mv3_text(ui.tx+24,ui.ty+28,e.name,mv3_col("ink"),1.2);mv3_ribbon(ui.tx+20,ui.ty+70,min(320,ui.tw-40),"Reaktion: "+e.rname,22);draw_set_color(mv3_col("ink"));draw_text_ext_transformed(ui.tx+24,ui.ty+104,e.rtext+(e.type=="fusion" ? "\n\nBeide Zauber teilen sich einen Platz, wirken weiter wie bisher und loesen ihre Reaktion selbst aus, ohne Waffe." : "\n\nDiese Reaktion wird etwas staerker. Eine Gabe je Lauf, sie belegt keinen Platz."),19,(ui.tw-48)/.95,.95,.95,0);}
+        else if(variable_struct_exists(e,"rtext")){mv3_text(ui.tx+24,ui.ty+28,e.name,mv3_col("ink"),1.2);mv3_ribbon(ui.tx+20,ui.ty+70,min(320,ui.tw-40),"Reaktion: "+e.rname,22);draw_set_color(mv3_col("ink"));ui_text_ext(ui.tx+24,ui.ty+104,e.rtext+(e.type=="fusion" ? "\n\nBeide Zauber teilen sich einen Platz, wirken weiter wie bisher und loesen ihre Reaktion selbst aus, ohne Waffe." : "\n\nDiese Reaktion wird etwas staerker. Eine Gabe je Lauf, sie belegt keinen Platz."),19,(ui.tw-48)/.95,.95);}
         else mv3_text(ui.tx+24,ui.ty+28,e.name,mv3_col("ink"),1.2);}
     draw_set_color(c_white);draw_set_alpha(1);draw_set_halign(fa_left);draw_set_valign(fa_top);
 }
@@ -99,8 +100,8 @@ function spell_choice_detail_draw(_sid,_level,_x,_y,_w,_h) {
     for(var i=0;i<array_length(blocks);i++) {
         if(yy>_y+_h-60)break;
         if(blocks[i][0]!=""){mv3_ribbon(_x+20,yy,min(280,tw),blocks[i][0],22);yy+=30;}
-        draw_set_color(mv3_col("ink"));draw_text_ext_transformed(_x+24,yy,blocks[i][1],19,tw/.95,.95,.95,0);
-        yy+=string_height_ext(blocks[i][1],19,tw/.95)*.95+16;
+        draw_set_color(mv3_col("ink"));ui_text_ext(_x+24,yy,blocks[i][1],19,tw/.95,.95);
+        yy+=ui_text_ext_h(blocks[i][1],19,tw/.95,.95)+16;
     }
 }
 /// Card of a fusion (level-up and spells tab, user 03.12.2026): the joined icon, where it comes from (both abilities
@@ -114,7 +115,7 @@ function spell_fusion_detail_draw(_a,_b,_x,_y,_w,_h) {
         mv3_text(_x+62,yy+2,spell_title(sid),mv3_col("ink"),.9);
         if(el>=0){draw_set_color(element_color(el,1));draw_circle(_x+68,yy+22,4,false);mv3_text(_x+78,yy+15,element_name(el),mv3_col("ink_soft"),.8);}
         yy+=38;}
-    if(T.reaction!=""){mv3_ribbon(_x+20,yy+4,min(320,_w-40),"Reaktion",22);yy+=36;draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink"));draw_text_ext_transformed(_x+24,yy,T.reaction,19,tw/.95,.95,.95,0);yy+=string_height_ext(T.reaction,19,tw/.95)*.95+12;}
-    draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink_soft"));draw_text_ext_transformed(_x+24,yy,T.rule,19,tw/.9,.9,.9,0);
+    if(T.reaction!=""){mv3_ribbon(_x+20,yy+4,min(320,_w-40),"Reaktion",22);yy+=36;draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink"));ui_text_ext(_x+24,yy,T.reaction,19,tw/.95,.95);yy+=ui_text_ext_h(T.reaction,19,tw/.95,.95)+12;}
+    draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink_soft"));ui_text_ext(_x+24,yy,T.rule,19,tw/.9,.9);
     draw_set_color(c_white);
 }

@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-KINDS = ('sprites', 'objects', 'rooms', 'scripts', 'sounds', 'tilesets', 'shaders')
+KINDS = ('sprites', 'objects', 'rooms', 'scripts', 'sounds', 'tilesets', 'shaders', 'fonts')
 ORDER = ROOT / 'FirstGame.resource_order'
 
 

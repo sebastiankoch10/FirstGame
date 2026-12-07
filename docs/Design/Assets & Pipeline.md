@@ -186,6 +186,7 @@ FirstGame_ArtPack/                 Name bleibt (bekannt bei Nutzer und Agenten)
 | Bosseffekte | keine eigenen Sprites mehr (seit 06.12.): Effektformen sind Technikbögen `spr_tech_<technik>_<f\|k\|n>` | `spr_tech_einschlag_k` |
 | VFX-Bausteine (neu) | `spr_vfx_<element>_<baustein>` | `spr_vfx_lightning_spark` |
 | UI und Icons | `icon_v2_<zauber-id>`, `spr_ui_<name>` (neu) | `icon_v2_204` |
+| Schriften (seit 07.12.) | `fnt_ui_<größe>`: `small`, `body`, `bold`, `title` | `fnt_ui_body` |
 | Klänge | `sfx_fg_<besitzer>_<ereignis>`, `mus_fg_*`, `amb_fg_*` | `sfx_fg_dragon_tail_swing` |
 | Skripte | Präfix je System (`talent_`, `bv2_`, `spell_vfx_` …), siehe `AGENTS.md` | — |
 

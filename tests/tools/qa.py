@@ -36,7 +36,7 @@ LOCAL = Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'FirstGame-Test
 CACHE = LOCAL / 'qa-cache.json'
 INDEX = LOCAL / 'qa-hash-index.json'
 PY = sys.executable
-BUILD_DIRS = ('objects', 'scripts', 'rooms', 'sprites', 'sounds', 'tilesets', 'options', 'shaders', 'datafiles')
+BUILD_DIRS = ('objects', 'scripts', 'rooms', 'sprites', 'sounds', 'tilesets', 'options', 'shaders', 'fonts', 'datafiles')
 
 # name: command, report json (relative to ROOT), extra input files, typical minutes, what it covers, and dir: the folder
 # under %LOCALAPPDATA%/FirstGame-Tests the suite builds in (None: no build). tests/tools/clean_test_artifacts.py reads it.
@@ -107,6 +107,7 @@ RULES = [
     (r'^scripts/(spell|spell_v2|spell_v2_catalog|spell_choices_v2|apply_passives|cast_spell|get_spell_data|run_spell_stats|spell_autocast|spell_world_v2|spell_ui_v2)/', 'Zauber & Passiva', ['regression', 'feature']),
     (r'^scripts/(gameplay|gameplay_polish|reset_round|progression_audit|hud|combat_feedback|audio_manager|atmosphere|handle_chest_selection)/', 'Kern/UI/Ablauf', ['regression']),
     (r'^objects/(ObjectController|ObjectMainMenu|ObjectPlayer)/', 'Kern/UI/Ablauf', ['regression']),
+    (r'^fonts/|^scripts/ui_type/', 'Kern/UI/Ablauf (Schrift)', ['feature', 'level', 'regression']),  # type of every menu (07.12.2026)
     (r'^objects/', 'Objekte', ['regression']),
     (r'^scripts/', 'Sonstige Skripte', ['regression']),
     (r'^(sprites|sounds|tilesets|options)/|^FirstGame\.yyp$', 'Assets/Projekt', ['static']),
@@ -154,7 +155,7 @@ def classify(files):
             art = True
         if CORE.match(p) and n > 40:
             core = True
-        if p.endswith(('.yy', '.yyp')) or (re.match(r'^(sprites|sounds|objects|scripts|rooms|tilesets)/', p) and not (ROOT / p).exists()):
+        if p.endswith(('.yy', '.yyp')) or (re.match(r'^(sprites|sounds|objects|scripts|rooms|tilesets|fonts)/', p) and not (ROOT / p).exists()):
             res = True
         for rx, sysname, ss in RULES:
             if re.search(rx, p):
@@ -175,7 +176,7 @@ def review_touched(since):
 
 
 def auto_tier(files, systems, gml_lines, core):
-    relevant = [p for p, _ in files if re.match(r'^(objects|scripts|rooms|sprites|sounds|tilesets|options|shaders|datafiles|tests|QA/tools)/|^FirstGame\.yyp$', p)]
+    relevant = [p for p, _ in files if re.match(r'^(objects|scripts|rooms|sprites|sounds|tilesets|options|shaders|fonts|datafiles|tests|QA/tools)/|^FirstGame\.yyp$', p)]
     if not relevant:
         return 0
     if core or len(systems - {'Testcode', 'Assets/Projekt'}) >= 3:

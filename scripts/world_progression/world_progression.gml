@@ -685,8 +685,8 @@ function dwp_hud_draw() {
     if(text=="" && s.phase=="arena" && global.round_seconds<DWP_T_BOSS){var left2=ceil(DWP_T_BOSS-global.round_seconds);text=dwp_text("wake")+string(left2 div 60)+":"+(left2 mod 60<10 ? "0" : "")+string(left2 mod 60);}
     if(text=="")return;
     draw_set_halign(fa_center);draw_set_valign(fa_top);
-    draw_set_alpha(.6);draw_set_color(c_black);draw_rectangle(gw*.5-string_width(text)*.5-14,82,gw*.5+string_width(text)*.5+14,114,false);
-    draw_set_alpha(1);draw_set_color(col);draw_text(gw*.5,89,text);
+    draw_set_alpha(.6);draw_set_color(c_black);draw_rectangle(gw*.5-ui_text_w(text)*.5-14,82,gw*.5+ui_text_w(text)*.5+14,114,false);
+    draw_set_alpha(1);draw_set_color(col);ui_text(gw*.5,89,text);
     draw_set_halign(fa_left);draw_set_color(c_white);
 }
 /// Title and summary of the end screen (round_menu_draw).

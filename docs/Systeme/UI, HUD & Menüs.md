@@ -18,6 +18,7 @@ Hauptmenü, Charakter- und Levelauswahl, Pause, Level-up-Wahl, HUD, Charakterbil
 - `scripts/pause_tabs` (seit 28.11., neu gefasst 29.11. nach dem Menü von Codex): **ein Menü über Escape mit Reitern** Status, Ausrüstung, Zauber, Talente, Optionen (`PAUSE_TAB_*`, `pause_tab_get/set`, `pause_tabs_step`, `pause_tabs_draw`). Wechsel per Klick, Pfeil links / rechts.
   - Die Aktionsknöpfe (Fortsetzen, Neues Spiel, Einstellungen, Zurück zum Titel, Beenden) liegen in einer Leiste am unteren Rand; in Review-Szenarien, bei Game Over und in den Einstellungen bleibt die linke Spalte (`pause_button_rect`, `pause_button_label`).
   - Taste T öffnet das Menü im Reiter Talente, Tab die Weltkarte ([[Weltkarte & Laufziele]]).
+- `scripts/ui_type` (seit 07.12., Paket F): die Schrift aller Menüs und des HUD. `ui_text`, `ui_text_ext` zeichnen, `ui_text_w`, `ui_text_h`, `ui_text_ext_h`, `ui_text_ext_w` messen; `ui_font_for` ordnet die alte Größenangabe der Leiter zu (`fnt_ui_small`, `fnt_ui_body`, `fnt_ui_bold`, `fnt_ui_title`, Pixel Operator, `tests/tools/ui/import_ui_fonts.py`), `ui_mul_for` gibt dem Logo ein ganzes Vielfaches, `ui_top_pad` gibt von oben gesetztem Text den Abstand der alten Schrift. Jeder Text der Oberfläche geht hier durch; `draw_text` steht nur noch hier und in der Weltschrift (`world_font`, Schadenszahlen). Soll: [[Visuelles Leitbild & Animation]] „Schrift“.
 - `scripts/menu_v3` (seit 29.11.): Zeichenbausteine im Stil von Codex (`mv3_col`, `mv3_frame`, `mv3_card`, `mv3_ribbon`, `mv3_button`, `mv3_orb`, `mv3_crystal`), Rahmen und Reiterfläche (`mv3_layout`) und die Reiter:
   - Status: Heldenkarte, Laufübersicht aus `run_totals` (Gesamt-, Zauber- und Autoschaden, Monster, Auto-Hits, Heilung, erlittene Treffer; die Zauber-Auslösungen seit 06.12. nicht mehr, Nutzer) und die optionalen Ziele (`mv3_status_draw`).
   - Ausrüstung: kleines Porträt, darunter die Charakterwerte (`mv3_player_stats`), in der Mitte die Plätze, rechts der Rucksack (99 Plätze mit Scrollen, seit 03.12.); Tooltip mit Vergleich am Mauszeiger (`mv3_equipment_draw`, `scripts/equipment_ui`).
@@ -72,4 +73,5 @@ Hauptmenü, Charakter- und Levelauswahl, Pause, Level-up-Wahl, HUD, Charakterbil
 [[Spielablauf & Zustände]] · [[Talente]] · [[Ausrüstung]] · [[Zauber & Passiva]] · [[Weltkarte & Laufziele]] · [[Boss-Testmodus]]
 
 ## Bekannte Probleme
+- Die Oberfläche wird bei Fenstern über 1280 × 720 von GameMaker mit Punktabtastung gestreckt (bei 1080p um 1,5): Pixel der Schrift und der Symbole sind dann teils 1, teils 2 Bildschirmpixel breit ([[Bugs & Ideen]]).
 - Testmenü im alten Stil (Titelmenü seit 30.11., Level-up-Auswahl seit 29.11. im Menüstil); die Talentvorschau ist im Spiel gezeichnet, keine eigenen Animationen je Talent (Stand 29.11.).

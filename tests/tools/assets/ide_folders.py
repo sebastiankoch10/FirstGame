@@ -57,7 +57,7 @@ SPRITE_RULES = [
 ]
 
 SCRIPT_RULES = [
-    (r'^(gameplay|gameplay_polish|reset_round|player_artpack|apply_passives|hud|pause_tabs|menu_v3|world_map|pad_input|savegame|title_menu|run_progress|map_markers|run_pickups|run_lives|progression_audit|render_pipeline|render_fx|fx_character)$', 'Skripte/Kern_und_Spieler'),
+    (r'^(gameplay|gameplay_polish|reset_round|player_artpack|apply_passives|hud|pause_tabs|menu_v3|world_map|pad_input|savegame|title_menu|run_progress|map_markers|ui_type|run_pickups|run_lives|progression_audit|render_pipeline|render_fx|fx_character)$', 'Skripte/Kern_und_Spieler'),
     (r'^(review_center|review_registry_data|test_room)$', 'Skripte/Entwicklung_Review'),
     (r'^(hazard_fx|fx_attacks|hazard_looks|hazard_depth|dragon_ultimate)$', 'Skripte/Kampf_und_Klassen'),
     (r'^(master_combat|class_weapons|combat_feedback|attack_telegraph|attack_timeline|attack_fx|arcanist_fox|samurai_heavy|heavy_tips|foe_heavy)$', 'Skripte/Kampf_und_Klassen'),
@@ -71,8 +71,9 @@ SCRIPT_RULES = [
 ]
 
 SHADER_RULES = [(r'^sh_', 'Shader')]
+FONT_RULES = [(r'^fnt_', 'Schriftarten')]   # tests/tools/ui/import_ui_fonts.py (07.12.2026)
 
-RULES = {'sprites': SPRITE_RULES, 'scripts': SCRIPT_RULES, 'shaders': SHADER_RULES}
+RULES = {'sprites': SPRITE_RULES, 'scripts': SCRIPT_RULES, 'shaders': SHADER_RULES, 'fonts': FONT_RULES}
 # Two .yy dialects exist in the project ("parent":{"name":"x","path":"y",} and "parent": {"name": "x", "path": "y"}).
 PARENT_RE = re.compile(r'("parent":\s*\{\s*"name":\s*")([^"]*)(",\s*"path":\s*")([^"]*)("\s*,?\s*\})')
 

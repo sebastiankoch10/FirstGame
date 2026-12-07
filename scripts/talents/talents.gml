@@ -598,6 +598,6 @@ function talent_hud_draw() {
     var gh=display_get_gui_height(),pulse=.55+.45*sin(current_time/180);
     draw_set_halign(fa_left);draw_set_valign(fa_top);
     draw_set_color(merge_color(make_color_rgb(242,206,120),c_white,pulse*.3+(global.talent_flash>0 ? .3 : 0)));
-    draw_text(14,gh-28,"Talentpunkte: "+string(global.talent_points)+"  [T]");
+    ui_text(14,gh-28,"Talentpunkte: "+string(global.talent_points)+"  [T]");
     draw_set_color(c_white);
 }

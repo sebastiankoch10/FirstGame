@@ -131,7 +131,7 @@ function ft_controller_tick() {
             ft_check(element_hud_left()>hl.x1+4,"seven element counters with huge stocks stay right of the slots (left edge "+string(element_hud_left())+", slots end "+string(hl.x1)+")");
             for(var ei=0;ei<ELEMENT_COUNT;ei++){hes.seen[ei]=hes_seen[ei];hes.total[ei]=hes_total[ei];}
             draw_set_font(-1);
-            ft_check(hr.x0-34>hl.x1 && 96+string_width("Talentpunkte: 99  [T]")<hl.x0,"life display and talent hint stay clear of the slots");
+            ft_check(hr.x0-34>hl.x1 && 96+ui_text_w("Talentpunkte: 99  [T]")<hl.x0,"life display and talent hint stay clear of the slots");
             // Player figures (order 29.11., hero and Arkanistin since 03.12.): the delivered designs are the only models. Every
             // state exists in the five drawn directions with one frame count per state; the three right-hand directions are
             // mirrors. A canvas may be wider or taller than 160 for poses that reach far; the origin stays on the body axis
