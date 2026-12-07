@@ -281,7 +281,12 @@
    "grund": "Gegenstand der Welt, kein Angriffseffekt (später Codex)"
   },
   "gameplay_polish.hud_minimap": {
-   "max": 13,
+   "max": 12,
+   "status": "bleibt",
+   "grund": "Balken, HUD, Menü, Schrift"
+  },
+  "gameplay_polish.hud_minimap_fog": {
+   "max": 1,
    "status": "bleibt",
    "grund": "Balken, HUD, Menü, Schrift"
   },
@@ -494,6 +499,11 @@
    "max": 1,
    "status": "bleibt",
    "grund": "Licht, Wetter, Nachbearbeitung"
+  },
+  "map_markers.map_marker_arrow": {
+   "max": 2,
+   "status": "bleibt",
+   "grund": "Markierung"
   },
   "master_combat.vfx_auto_hit_draw": {
    "max": 17,

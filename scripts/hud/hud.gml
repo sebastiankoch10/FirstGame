@@ -10,7 +10,7 @@ function hud_step(_dt) {
     pl.hud_damage_hold=max(0,pl.hud_damage_hold-_dt);
     if(pl.hp>=pl.hud_hp_trail) pl.hud_hp_trail=pl.hp;
     else if(pl.hud_damage_hold<=0) pl.hud_hp_trail=max(pl.hp,pl.hud_hp_trail-_dt*pl.max_hp*0.65);
-    hud_cheat_step();
+    hud_cheat_step();hud_minimap_step();
 }
 function hud_radial(_x,_y,_size,_remaining) {
     var fraction=clamp(_remaining,0,1);
@@ -215,7 +215,7 @@ function hud_draw() {
     boss_hud_draw(round(w*.5-min(320,w*.36)),8,round(min(640,w*.72)));
     hud_combo_draw(ui);hud_cheat_draw();
     talent_hud_draw();element_hud_draw();hud_health_draw();
-    hud_minimap();
+    map_marker_hud_draw();hud_minimap();
     if(is_struct(hovered)) spell_tooltip(name_to_spell_id(hovered.name),hovered.level,12,94,min(420,w-24),ui.y0-12,false);
     draw_set_alpha(1); draw_set_color(c_white); draw_set_halign(fa_left); draw_set_valign(fa_top);
 }

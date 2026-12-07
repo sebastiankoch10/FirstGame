@@ -57,7 +57,7 @@ SPRITE_RULES = [
 ]
 
 SCRIPT_RULES = [
-    (r'^(gameplay|gameplay_polish|reset_round|player_artpack|apply_passives|hud|pause_tabs|menu_v3|world_map|pad_input|savegame|title_menu|run_progress|run_pickups|run_lives|progression_audit|render_pipeline|render_fx|fx_character)$', 'Skripte/Kern_und_Spieler'),
+    (r'^(gameplay|gameplay_polish|reset_round|player_artpack|apply_passives|hud|pause_tabs|menu_v3|world_map|pad_input|savegame|title_menu|run_progress|map_markers|run_pickups|run_lives|progression_audit|render_pipeline|render_fx|fx_character)$', 'Skripte/Kern_und_Spieler'),
     (r'^(review_center|review_registry_data|test_room)$', 'Skripte/Entwicklung_Review'),
     (r'^(hazard_fx|fx_attacks|hazard_looks|hazard_depth|dragon_ultimate)$', 'Skripte/Kampf_und_Klassen'),
     (r'^(master_combat|class_weapons|combat_feedback|attack_telegraph|attack_timeline|attack_fx|arcanist_fox|samurai_heavy|heavy_tips|foe_heavy)$', 'Skripte/Kampf_und_Klassen'),

@@ -354,11 +354,11 @@ function ft_controller_tick() {
             if(global.ft_frame==37)pause_tab_set(PAUSE_TAB_OPTIONS);
             if(global.ft_frame==39){global.ft_shot="pause-options-"+cls;ft_check(array_length(mv3_option_rows())==7,"options tab lists the seven settings (the HD-2D probe is gone since 05.12.2026)");} // eighth since 04.12.2026: Darstellung (HD-2D probe)
             if(global.ft_frame==41){global.ft_press_key=vk_escape;global.talent_edit_override=false;}
-            if(global.ft_frame==45){ft_check(!global.talent_menu_active && !global.game_paused,"Escape closes the menu and resumes");global.ft_press_key=vk_tab;}
+            if(global.ft_frame==45){ft_check(!global.talent_menu_active && !global.game_paused,"Escape closes the menu and resumes");global.ft_press_key=vk_tab;map_marker_add(pl.x+420,pl.y-260);map_marker_add(pl.x-500,pl.y+380);}
             if(global.ft_frame==47)ft_check(world_map_active() && global.game_paused && !global.normal_pause_active,"Tab opens the world map and pauses the run (no pause menu)");
             if(global.ft_frame==49)global.ft_shot="world-map-"+cls;
             if(global.ft_frame==51)global.ft_press_key=vk_tab;
-            if(global.ft_frame==53){ft_check(!world_map_active() && !global.game_paused,"Tab closes the world map and resumes");global.run_progress_force=false;run_progress_reset();ft_clear_ruins();global.ft_stage=30;global.ft_frame=0;}
+            if(global.ft_frame==53){ft_check(!world_map_active() && !global.game_paused,"Tab closes the world map and resumes");global.map_marker_state=undefined;global.run_progress_force=false;run_progress_reset();ft_clear_ruins();global.ft_stage=30;global.ft_frame=0;}
             break;
         case 30: // inventory: drag and drop, swap, invalid slot, cancel, right-click unequip, full backpack, Shift comparison
             var L=talent_menu_layout(),G=equipment_panel_geometry(L),f=global.ft_frame;
@@ -1514,8 +1514,43 @@ function ft_controller_tick() {
             }
             if(f==178) {
                 ft_check(instance_exists(g) && g.guardian_wake_t>=0,"a resting escort felled in one blow wakes its guardian");
-                ft_clear();with(ObjectSkeletonRemains)instance_destroy();global.foe_heavy_fx=[];global.ft_stage=13;global.ft_frame=0;
+                ft_clear();with(ObjectSkeletonRemains)instance_destroy();global.foe_heavy_fx=[];global.ft_stage=21;global.ft_frame=0;
             }
+            break;
+        }
+        case 21: { // map markers and the minimap (scripts/map_markers, user play test 22 and 23, 07.12.2026); once
+            var f=global.ft_frame;
+            if(f==1) {
+                global.map_marker_state=undefined;var M=map_markers();
+                ft_check(array_length(M)==0,"a run starts without map markers");
+                for(var i=0;i<6;i++)map_marker_add(pl.x+100*i,pl.y);
+                M=map_markers();var cols=0;for(var i=0;i<array_length(M);i++)cols|=1<<M[i].col;
+                ft_check(array_length(M)==5 && cols==31 && M[0].x==pl.x+100,"five markers at most, each in its own colour; a sixth takes the place of the oldest");
+                ft_check(map_marker_remove_near(pl.x+210,pl.y+5,20) && array_length(map_markers())==4 && !map_marker_remove_near(pl.x+210,pl.y,20),"a right click removes the marker under it, only that one");
+                // the world map: a left click on the land sets one, a right click removes it, the legend takes none
+                global.map_marker_state=undefined;
+                if(world_map_open()) {
+                    var L=world_map_layout();global.ft_mx=L.ox+L.dw/2;global.ft_my=L.oy+L.dh/2;
+                    global.ft_mouse_press=mb_left;world_map_step();var n1=array_length(map_markers());
+                    global.ft_mouse_press=mb_right;world_map_step();var n2=array_length(map_markers());
+                    global.ft_mx=L.legend.x+20;global.ft_my=L.legend.y+20;global.ft_mouse_press=mb_left;world_map_step();var n3=array_length(map_markers());
+                    global.ft_mouse_press=-1;
+                    ft_check(n1==1 && n2==0 && n3==0 && world_map_active(),"world map: a left click on the land sets a marker, a right click removes it, the legend takes none ("+string(n1)+string(n2)+string(n3)+")");
+                    world_map_close();
+                } else ft_check(false,"world map: it opens for the marker test");
+                // the minimap
+                var G=hud_minimap_geometry();global.ft_mx=G.ox+G.dw/2;global.ft_my=G.oy+G.dh/2;global.ft_mouse_press=mb_left;pl.mouse_move_armed=true;hud_minimap_step();
+                var M2=map_markers(),ok=array_length(M2)==1 && abs(M2[0].x-room_width/2)<2/G.k && abs(M2[0].y-room_height/2)<2/G.k && !pl.mouse_move_armed;
+                global.ft_mouse_press=mb_right;hud_minimap_step();global.ft_mouse_press=-1;
+                ft_check(ok && array_length(map_markers())==0,"minimap: a left click sets a marker at that place of the level (the hero does not walk there), a right click removes it");
+                // the arrow at the edge of the screen, the level the markers belong to
+                var S=map_marker_screen(),t=map_marker_edge((S.l+S.r)/2,(S.t+S.b)/2,1,0,S);
+                ft_check(abs((S.l+S.r)/2+t-S.r)<.01,"the arrow of a marker off screen sits on the edge of the free screen");
+                map_marker_add(pl.x,pl.y);global.map_marker_state.tag="elsewhere";ft_check(array_length(map_markers())==0,"markers belong to the level they were set in");
+                map_marker_add(pl.x+2400,pl.y-700);map_marker_add(pl.x+180,pl.y+60); // one off screen, one on it: for the picture of the HUD
+            }
+            if(f==4)global.ft_shot="hud-markers";
+            if(f==6){global.map_marker_state=undefined;global.ft_stage=13;global.ft_frame=0;}
             break;
         }
         case 13: // test helpers of the options tab, then the end of the run

@@ -1,6 +1,6 @@
 ---
 tags: [system, level]
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 # Level & Welten
 
@@ -40,7 +40,7 @@ Drei Welten, alle echtes 3D im Raum `RoomWorld3D` ([[Welt 3D]]): der Wald (Level
 ## Tempel ab Minute 5 (seit 29.11., sechster Auftrag)
 - `dwp_prepare()` baut den Hof bei `DWP_T_TEMPLE` (300 s) außerhalb der Sicht: Saat, Raster, Standort (meidet die Fundorte des Laufs), vier Tore (`s.gates`), `s.built`. `dwp_begin()` startet ab 25:00 nur noch das Schließen und wählt mit `dwp_gate_use` das nächste Tor.
 - `dwp_population()` liefert die Gegnerregel (`DWP_POP_CLOSING` 0,5, `DWP_POP_COURT` 0,4, `DWP_POP_FIGHT` 0,25, `DWP_WAVE_PAUSE` 6 s, `DWP_WAVE_CLEAR` 220 px); Ausführung in [[Gegner & Spawns]].
-- Die Minimap markiert den Tempel, sobald er steht; die Weltkarte zeigt ihn wie bisher über `world_map_goal`.
+- Die Minimap markiert den Tempel, sobald er steht, und zeigt seit 07.12. auch das Ziel (`world_map_goal`) wie die Weltkarte.
 
 
 ## Dünnerer Wald (seit 01.12.2026)

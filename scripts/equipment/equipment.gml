@@ -252,9 +252,10 @@ function equipment_lights(_rect) {
     if(!variable_global_exists("equipment_drops"))return;
     for(var i=0;i<array_length(global.equipment_drops);i++){var d=global.equipment_drops[i];atmosphere_source(d.x,d.y-14,95+d.item.rarity*18,equipment_rarity_color(d.item.rarity),.85,_rect);}
 }
-function equipment_minimap_draw(_x,_y,_size) {
+/// Dropped gear on the minimap: a dot in its rarity colour (_ox, _oy: corner of the level on screen, _k: its scale).
+function equipment_minimap_draw(_ox,_oy,_k) {
     if(!variable_global_exists("equipment_drops"))return;
-    for(var i=0;i<array_length(global.equipment_drops);i++){var d=global.equipment_drops[i];draw_set_color(equipment_rarity_color(d.item.rarity));draw_rectangle(_x+d.x/room_width*_size-1,_y+d.y/room_height*_size-1,_x+d.x/room_width*_size+1,_y+d.y/room_height*_size+1,false);}
+    for(var i=0;i<array_length(global.equipment_drops);i++){var d=global.equipment_drops[i],px=_ox+d.x*_k,py=_oy+d.y*_k;draw_set_color(equipment_rarity_color(d.item.rarity));draw_rectangle(px-1,py-1,px+1,py+1,false);}
 }
 
 // ---------------- Text helpers ----------------

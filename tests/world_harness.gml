@@ -310,6 +310,8 @@ function wp_controller_tick() {
                 wp_check(room==RoomWorld3D && w3_on() && L.key=="wald" && level_def().world_name=="Verzauberter Wald","level 1 is the forest, a 3D world in the room of the 3D levels ("+L.key+")");
                 var okk=is_struct(K) && K.n>800 && is_struct(K.ground) && K.ground.layers==4 && global.w3.ground_vb!=-1 && array_length(K.gates)==5;
                 wp_check(okk,"the kit of Codex stands at its places on one ground of five materials, with its five closures ("+(is_struct(K) ? string(K.n) : "no kit")+")");
+                var mq=map_marker_gui(ObjectPlayer.x,ObjectPlayer.y),mf=map_marker_gui(ObjectPlayer.x+4000,ObjectPlayer.y),MS=map_marker_screen();
+                wp_check(mq[2] && point_in_rectangle(mq[0],mq[1],MS.l,MS.t,MS.r,MS.b) && !point_in_rectangle(mf[0],mf[1],MS.l,MS.t,MS.r,MS.b),"a map marker at the hero stands on the screen of the 3D level, one far east lies off it (scripts/map_markers; "+string(round(mq[0]))+","+string(round(mq[1]))+")");
                 var trunks=0,loose=0,fades=0,fade_hide=0;
                 if(is_struct(K))for(var q=0;q<K.n;q++){if(string_pos("_stamm",K.names[K.pp[q]])>0){trunks++;if(!w3_blocked(K.px[q],K.py[q],0))loose++;}if(K.pf[q]&2){fades++;if(K.pf[q]&1)fade_hide++;}}
                 wp_check(trunks>100 && loose==0,"every trunk blocks feet ("+string(trunks)+" trunks, "+string(loose)+" free)");
