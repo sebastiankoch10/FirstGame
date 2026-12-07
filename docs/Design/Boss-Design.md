@@ -209,6 +209,35 @@ Auftrag: „nicht die Attacke an sich verändern, sondern das Drumherum … hier
 - Drache: Ob seine Attacken länger dauern, entscheidet der Agent (Nutzer 02.12.: „Drache kannst du verlängern, wenn du das für richtig hältst“).
 - **Umgesetzt 02.12. (erste Fassung):** Sumpfbehemoth und Zwillingshexen spielen einen geschriebenen Ablauf mit vier Phasen, Kombinationen, Kessel in ihren Farben und Enrage ([[Bosse]]). Glutwind über dem Durchflug der Zwillinge (Schachbrett) seit 02.12. abends. Offen: Tiefe und Glutwind der übrigen Attacken, Minibosse.
 
+## E4 – Die Hydra des Versunkenen Tempels (Nutzerauftrag 07.12.2026, geplant)
+- **Auftrag:** „einen Boss machen, ohne Codex, mach alles selbst … alle Attacken sollen in 3D sein, Abläufe wie in Final Fantasy 14 und Path of Exile 2, wenig Raum zum Bewegen … eine Hydra. Die Hälse sollen sein wie der vom Drachen.“ Plan am 07.12. vom Nutzer abgenommen: Der Agent zeichnet alles selbst, alle Attacken sind echte 3D-Körper, keine Bodenmarkierungen, Endboss des Versunkenen Tempels, erste Werte nach dem Maß des Drachen.
+- **Ort:** Endboss (Minute 30) des Versunkenen Tempels (Level 3), im trockenen Saal. Wald und Tempel behalten den Drachen (dort nur aus dem Wald übernommen, nie entschieden).
+- **Figur (Pixel-Art, G8):** Quelle ist ein eigenes Blender-Modell, gerendert in der Pixelgröße der Figuren, mit Spielpalette und Umriss. Der Körper liegt halb im Wasser am Nordrand des Saals. Die Hälse folgen der Technik des Drachen: Glieder entlang einer Kurve, Kopf mit 32 Drehstufen, geschlossen und offen, er zielt auf den Spieler und ist nur im Angriff ausgefahren. Dazu kommt echte Höhe (2–3 m) in der 3D-Welt; das Aussehen ist eigenständig. Drei Köpfe (Eis, Blitz, Dunkelheit), nach dem Abschlagen bei 70 % fünf. Eine Lebensleiste.
+- **Attacken als echte 3D-Körper (nur die Hydra):** Jede Attacke ist ein Körper in der Welt (Welle, Strahl, Geysir, Eis, Blitz, Nebel), in voller Auflösung, vom Weltlicht beleuchtet und nach Tiefe verdeckt. Das ersetzt für diesen Boss die Pixel-Effekte im Raum ([[Visuelles Leitbild & Animation]] 8.4). Keine Bodenmarkierungen (B2): Köpfe, Wasser und Element zeigen jede Attacke vorher; die Warnung ist blass, die Wirkung kräftig (B3).
+- **Arena:** Der Kampf schließt den Spieler im Saal ein (Halbmesser etwa 300–380 px, erste Werte). Ringsum steigt tiefes Wasser, die Berührung schadet. In Phase 3 schrumpft die Arena.
+- **Mechaniken (Abläufe wie FF14, Wucht wie PoE2):**
+  - **Kopfreihe:** Die Köpfe heben sich nacheinander und schlagen in derselben Reihenfolge zu.
+  - **Innen/außen:** Köpfe tauchen am Rand ab, dann rollt eine Ringwelle herein; ein Kopf steigt in der Mitte auf, dann bricht dort ein Geysir aus.
+  - **Kreuzatem:** zwei Strahlen quer durch die Arena, danach gedreht.
+  - **Schachbrett der Tiefe:** Wasser brodelt in Feldern und bricht aus, danach das Gegenmuster.
+  - **Schwerer Biss:** langes Ausholen, Stoß in einer Linie; perfektes Ausweichen mit Konter wie beim schweren Schlag der Gegner.
+  - **Nebel der Dunkelheit** in wechselnden Vierteln.
+  - **Steigende Flut** am Rand.
+- **Ablauf (geschrieben wie E2):**
+  1. Phase 1 (100–70 %): drei Köpfe.
+  2. Bei 70 %: Ein Kopf fällt, zwei wachsen nach.
+  3. Phase 2 (70–35 %): Kombinationen.
+  4. Zwischenphase „Sturmflut“: abgetaucht und unangreifbar, Wellen und Geysire.
+  5. Phase 3 (35–0 %): schrumpfende Arena, dichte Kombinationen.
+  6. Enrage nach 150 s: Die Flut füllt die Arena.
+  - Ansagen unter der Bossleiste.
+- **Technik:** gemeinsamer Bossablauf (`boss_encounter_step`); Trefferflächen über `bv2_*` mit einer Uhr je Boss (`v2_clock`); Töne vom Agenten. Leben und Schaden als erste Werte nach dem Maß des Drachen als Endboss (Bosse × 6 eingerechnet), keine bestehenden Werte geändert.
+- **Teile, je ein Commit:**
+  1. Figur: Modell, Pixel, Hälse und Köpfe; im Testraum und im Testmodus.
+  2. Arena und Mechaniken mit Effekten und Tönen.
+  3. Geschriebener Kampf, Endboss von Level 3, Boss-Suite mit Ausweich-Orakel, Aufnahme, Doku.
+- **Status: geplant.**
+
 ## F – Gezielte Zwickmühlen statt Zufallsspam, aber niemals grundsätzlich unfair
 
 - Es soll regelmäßig Positionsdruck geben (Strahl blockiert eine Seite, Bodenexplosion bedroht den Standort, ~~eine zweite Warnung markiert die nächste Gefahr~~ die Vorzeichen der nächsten Gefahr bauen sich schon auf).

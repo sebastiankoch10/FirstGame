@@ -16,6 +16,9 @@ agent: Claude
 - **Paket F:** Menüs, Hinweise und HUD in Pixel Operator (CC0), 1:1: klein 7 px, normal und fett 9 px, Titel 18 px (`scripts/ui_type`, `fonts/fnt_ui_*`, Import `tests/tools/ui/import_ui_fonts.py`, [[Visuelles Leitbild & Animation]] „Schrift“). Raster und Kartenstil der Menüs nicht angefasst.
 - **Balancing:** freigegeben und umgesetzt Samurai 96 / 56, Bosse × 6, Eliten etwa 20 s. Erste Werte des Agenten: Wächter-Abstände 90 / 100 / 110 px, Tempo 0,82, Aufstehen 0,9 s.
 
+## Nächster Auftrag: Hydra (Plan abgenommen 07.12.)
+- Eigener Boss ohne Codex, Endboss des Versunkenen Tempels; alle Attacken echte 3D-Körper, keine Bodenmarkierungen ([[Boss-Design]] E4). Drei Teile, je ein Commit, ohne Rückfragen: 1 Figur (Blender-Modell → Pixel, Hälse und Köpfe, Testraum/Testmodus), 2 Arena und Mechaniken mit Effekten und Tönen, 3 Kampfablauf, Level 3, Tests, Aufnahme. Neue Sitzung: „Hydra, Teil 1“.
+
 ## Tests (07.12., Paket F)
 - Stufe 3 PASS: `docs`, `effects`, `anchors`, `static`, `regression` 628, `feature` 1201, `boss` 235, `level` 46, `world` 191, `review` 23.
 - `qa` ohne belegbaren Code-Fehler; `visual-qa` zweimal, Befunde behoben oder in [[Bugs & Ideen]] (Paket F, 1–10).
