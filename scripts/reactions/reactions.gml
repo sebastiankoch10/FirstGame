@@ -299,15 +299,16 @@ function rx_on_death(_e) {
     if(variable_instance_exists(_e,"soulburn") && _e.soulburn){var n=spell_targets(_e.x,_e.y-10,80),J=global.rx.jumps;for(var i=0;i<min(3,array_length(n));i++)if(n[i]!=_e && array_length(J)<24)array_push(J,{x:_e.x,y:_e.y,t:n[i],tx:n[i].x,ty:n[i].y,age:0,dur:.42,dps:_e.burn_dps});}
     if(variable_instance_exists(_e,"soulfrost") && _e.soulfrost && array_length(global.spell_fields)<90)spell_field_add(-4,"cx_ally",_e.x,_e.y,60,max(4,round(ObjectPlayer.weapon.damage)),5,1,{style:"knight",every:.6,el:1});
 }
-/// Name of a reaction over the enemy. One finisher through a group sets the same reaction off on several enemies side
-/// by side: a name that already stands within 90 px and is younger than 0.4 s stands for them all (05.12.2026, the
-/// names ran into each other).
+/// Record of a reaction that went off (name, place, the two element colours) for 1.2 s, read by the tests. Since
+/// 06.12.2026 it is not drawn: no reaction shows its name as text, it is seen in its effect (user, play test 4 and 17;
+/// until then rx_draw wrote it over the enemy). One finisher through a group sets the same reaction off on several
+/// enemies side by side: a record within 90 px and younger than 0.4 s stands for them all.
 function rx_label(_x,_y,_name,_a,_b) {
     var L=global.rx.labels;for(var i=0;i<array_length(L);i++)if(L[i].name==_name+"!" && L[i].age<.4 && point_distance(L[i].x,L[i].y,_x,_y)<90)return;
     if(array_length(L)>=12)array_delete(L,0,1);
     array_push(L,{x:_x,y:_y,name:_name+"!",age:0,c1:element_color(_a,2),c2:element_color(_b,2)});
 }
-/// Names, waiting reactions (rx_ignite, rx_strike), forms on bodies, soul flames in flight and the heal of the sun fire.
+/// Records, waiting reactions (rx_ignite, rx_strike), forms on bodies, soul flames in flight and the heal of the sun fire.
 function rx_step(_dt) {
     var R=global.rx,L=R.labels;for(var i=array_length(L)-1;i>=0;i--){L[i].age+=_dt;if(L[i].age>1.2)array_delete(L,i,1);}
     for(var i=array_length(R.pending)-1;i>=0;i--){var p=R.pending[i];p.age+=_dt;if(p.age<p.due)continue;array_delete(R.pending,i,1);rx_pending_run(p);}
@@ -401,22 +402,6 @@ function rx_fx_draw(_layer) {
                 var hx=round(lerp(s.x,pl.x,p)+(q-1)*10*sin(p*pi)),hy=round(lerp(s.y,pl.y-18,p)-sin(p*pi)*(26+q*6));
                 draw_set_alpha(.6);draw_set_color(c[1]);draw_rectangle(hx-1,hy-1,hx+2,hy+2,false);draw_set_alpha(1);draw_set_color(c[0]);draw_rectangle(hx,hy,hx+1,hy+1,false);}}
         draw_set_alpha(1);draw_set_color(c_white);}
-}
-/// Names of the reactions over the enemies (two colours: the elements that met). Drawn in the readability layer with
-/// the damage numbers (ObjectController Draw End; until 05.12.2026 under the effects, the Codex forms covered them).
-function rx_draw() {
-    var L=global.rx.labels;if(array_length(L)==0)return;
-    draw_set_font(world_font());draw_set_halign(fa_center);draw_set_valign(fa_bottom);
-    // The world font has digits and capitals only (combat_feedback world_font): until 05.12.2026 only the first letter of
-    // a name showed ("D" of "Dampf!"). Capitals without "!"; the name pops in at twice its size for 0.12 s (whole
-    // factors keep the pixel grid; user 05.12.2026: the moment of the reaction must be seen), then rises and fades.
-    var w3=global.w3_fx; // 3D level: names stand upright over their place (scripts/world3d)
-    for(var i=0;i<array_length(L);i++){var l=L[i],a=clamp(1.4-l.age,0,1),yy=round(l.y-l.age*22),sc=l.age<.12 ? 2 : 1,t=string_upper(string_replace_all(l.name,"!",""));
-        if(w3)w3_up(l.x,l.y);
-        draw_set_alpha(a*.8);draw_set_color(c_black);draw_text_transformed(round(l.x)+sc,yy+sc,t,sc,sc,0);
-        draw_set_alpha(a);draw_set_color(merge_color(l.c1,l.c2,.5+.5*sin(l.age*12)));draw_text_transformed(round(l.x),yy,t,sc,sc,0);}
-    if(w3)w3_ground();
-    draw_set_font(-1);draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_alpha(1);draw_set_color(c_white);
 }
 /// Fields of the reactions (kinds "cx_steam", "cx_shard", "cx_twist", "cx_cloud"; through combo_field_step / _draw).
 function rx_field_step(_f,_dt) {

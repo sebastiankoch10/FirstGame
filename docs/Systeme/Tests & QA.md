@@ -1,6 +1,6 @@
 ---
 tags: [system, qa]
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 # Tests & QA
 
@@ -155,7 +155,7 @@ Native GameMaker-Tests in isolierten Kopien unter `%LOCALAPPDATA%\FirstGame-Test
 - Feature-Suite: großer Sprung der Zauber auf Rang 6 (seit 01.12.; Werte, späte Gruppe mit 50 Skeletten, Bossfaktor, durchdringender Feuerball), Talentklicks (links lernt, rechts verlernt, Ring erst bei vollen Rängen), Werte-Spalte und Baum teilen sich die Breite.
 - Feature-Suite seit 01.12.: schneller Anfang (Kosten, Angebote), Horde (Fußvolk, Ring, Zustrom), Fundstücke, drei Leben, Talent-Voreinstellungen, Details, Rang 9 ohne Haki (seit 05.12.: gleicher Schaden wie Rang 8, keine Haki-Funktionen), HUD-Geometrie, Talentbaum-Editor (Vorlage, Verbindungen, Speichern, Übergabe, Talente unberührt) und Sternenkarte im Feld; Boss-Suite: Boss zuerst als Ziel, Neustart im Test.
 - Welt-Suite: Fall `crowd` misst im selben Hof erst den alten Nachschub, dann die Wellenregel (Obergrenze, Abstand zur Linie zum Wächter).
-- Prüfwerkzeuge: `import_forest_enemies.py --check`, `import_icons.py --check`.
+- Prüfwerkzeuge: `import_forest_enemies.py --check`, `import_icons.py --check`, `import_ui_symbols.py --check` (UI-Symbole von Codex, seit 06.12.).
 
 ## Spielstand-Simulation (seit 30.11.)
 Zweck: Balancing über ganze Spielstände statt einzelne Runden (Vorgabe des Nutzers 30.11., [[Leitbild]] „Kampagne als Spielstand“).
@@ -181,7 +181,7 @@ Zweck: Balancing über ganze Spielstände statt einzelne Runden (Vorgabe des Nut
 
 ## Seit 03.12.2026 (Einbau der Codex-Grafiken)
 - Feature-Suite (1155 Prüfungen): Hit-Posen je Klasse (eigene Bögen, Trefferbild im Bogen, Zeitfenster der Kettenstufe), Effekt-Bögen (24 Bilder, Element-Zeile, Drehung in der Bodenebene, Entladungen), der Fuchs (Sprung in Hit 2, Schweifgeste in Hit 6). Die Figurenprüfungen von `feature`, `classes` und `visual` erlauben breitere Leinwände (Ursprung auf der Körperachse, 15 px über dem Rand) und kennen die Standhöhen Held 83–86, Arkanistin 86–93 px.
-- Seit 03.12. abends: `python tests/tools/run_native_harness.py uishot` (`tests/ui_shot_harness.gml`, Aufnahmewerkzeug, kein Test, kein Bericht in `tests/reports/`) nimmt den Talent-Reiter aller vier Klassen in vier Zuständen auf (ohne Talente, Akt 1 mit Zeiger auf dem Waffenkern, Akt 3 mit Element, Akt 3 gezoomt), mit der ersten Klasse außerdem eine Fusion (Level-up mit gewählter Fusionskarte, Zauber-Reiter mit der Fusion gewählt und mit Tooltip; seit K45) und schreibt die Knotendaten als `UISHOT_NODES` ins Protokoll. Die Bilder bleiben im Arbeitsordner unter `%LOCALAPPDATA%\FirstGame-Tests\uishot\`.
+- Seit 03.12. abends: `python tests/tools/run_native_harness.py uishot` (`tests/ui_shot_harness.gml`, Aufnahmewerkzeug, kein Test, kein Bericht in `tests/reports/`) nimmt den Talent-Reiter aller vier Klassen in fünf Zuständen auf (ohne Talente, Akt 1 mit Zeiger auf dem Waffenkern, Akt 3 mit Element, Akt 3 mit Zeiger auf dem rechtesten mittleren Knoten (seit 06.12.: Fenster am linken Rand; dazu alle Elemente mit vierstelligem Vorrat und die Tasten des Titelmenüs, die vollste Leiste), Akt 3 gezoomt), mit der ersten Klasse außerdem eine Fusion (Level-up mit gewählter Fusionskarte, Zauber-Reiter mit der Fusion gewählt und mit Tooltip; seit K45) und schreibt die Knotendaten als `UISHOT_NODES` ins Protokoll. Die Bilder bleiben im Arbeitsordner unter `%LOCALAPPDATA%\FirstGame-Tests\uishot\`.
 - `record_scene.py combat --hits 3|6|9` filmt mit freigeschalteten Hits (auch `--class Samurai`). Zwei Aufnahmen derselben Szene nicht parallel starten (gemeinsame Szenendatei), und keine Aufnahme neben `qa.py` (das Aufräumen nach einer Suite löscht die Bilder der Aufnahme). Während ein Lauf seine Projektkopie anlegt (etwa zwei Minuten am Anfang jeder Suite und jeder Aufnahme), keine Spieldateien ändern (GML, `FirstGame.yyp`, Shader, `datafiles/`, Harness): die Kopie enthielte sonst einen halben Stand. Beschriftungen der Bilder (`label`, `moment` in den Szenen) ohne Doppelpunkt: unter Windows entsteht sonst eine Datei ohne Endung, deren Bild nicht lesbar ist.
 
 ## Seit 03.12.2026 (Bot-Messung K33)

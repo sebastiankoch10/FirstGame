@@ -288,7 +288,7 @@ function ft_controller_tick() {
             if(global.ft_frame==4) {
                 // overview in a run: the click learns nothing and says where talents are spent; the further checks of the
                 // tab itself (the same code runs in the title menu) use the test switch
-                ft_check(talent_rank("g_scav")==global.ft_before && tv3_state().note!="","a click in the talent tab of a run learns nothing and names the title menu");
+                ft_check(talent_rank("g_scav")==global.ft_before && tv3_state().note!="" && tv3_state().sel=="g_scav","a click in the talent tab of a run learns nothing and names the title menu in the window of that node (until 06.12.2026 the note was never shown)");
                 global.talent_edit_override=true;
                 var L=talent_menu_layout(),node=talent_find("g_scav"),p=talent_node_pos(L,node);
                 global.ft_mx=p.x;global.ft_my=p.y;global.ft_before=talent_rank("g_scav");
@@ -314,6 +314,7 @@ function ft_controller_tick() {
             if(global.ft_frame==12) {
                 ft_check(talent_rank("g_scav")==global.ft_before,"a right click on a learned orb takes the rank back and returns the point");
                 var L2=talent_menu_layout();ft_check(L2.sw>=150 && L2.sw+12+L2.fw>=L2.aw-1 && !variable_global_exists("ft_never"),"the value column and the talent field share the whole content width ("+string(L2.sw)+" + "+string(L2.fw)+" of "+string(L2.aw)+")");
+                ft_check(L2.fy+L2.fh<L2.py && L2.py+L2.ph<=L2.ay+L2.ah && L2.ph>=50 && sprite_exists(asset_get_index("spr_ui_particle")),"the bar under the talent field has two rows (points and experience, particles with the pearl of Codex) and stays inside the card (play test 15)");
                 // zoom (user 02.12.2026): around the pointer, the map point under it stays; the map always covers the field
                 var Lz=talent_menu_layout(),pz=talent_node_pos(Lz,talent_find("g_scav")),ax=pz.x+20,ay=pz.y-10;
                 tv3_zoom_at(Lz,ax,ay,2);var Sz=tv3_state(),mz=tv3_to_map(Lz,ax,ay),sz=tv3_to_screen(Lz,pz.x,pz.y);
@@ -333,7 +334,8 @@ function ft_controller_tick() {
             if(global.ft_frame==16){ft_check(talent_rank(talent_core_id())==talent_find(talent_core_id()).max && tv3_state().radial=="","a click on a large node with a rank missing learns that rank, no element ring opens");global.ft_mouse_press=mb_left;}
             if(global.ft_frame==18){ft_check(tv3_state().radial==talent_core_id(),"one more click on the complete large node opens the element ring");global.ft_shot="talents-ring-"+cls;}
             if(global.ft_frame==19){var S=tv3_state();global.ft_press_key=vk_escape;
-                ft_check(variable_struct_exists(S,"pv_rect") && is_struct(S.pv_rect) && tv3_overlap(S.pv_rect,S.box)==0 && tv3_overlap(S.pv_rect,S.pv_keep)==0,"the live preview leaves the card and the element ring free (bug 02.12.2026)");}
+                var Lw=talent_menu_layout(),B=S.box,P=S.pv_rect,edge=is_struct(B) && (abs(B.x-(Lw.fx+8))<1 || abs(B.x+B.w-(Lw.fx+Lw.fw-8))<1);
+                ft_check(is_struct(B) && is_struct(P) && edge && tv3_overlap(B,S.pv_keep)==0 && P.x>=B.x && P.y>=B.y && P.x+P.w<=B.x+B.w && P.y+P.h<=B.y+B.h && B.y+B.h<=Lw.fy+Lw.fh,"the window of the node (text, live preview below it) stands at an edge of the field and leaves the node and its element ring free (play test 14, 06.12.2026)");}
             if(global.ft_frame==21){ft_check(tv3_state().radial=="" && global.game_paused,"Escape closes the element ring first, the menu stays open");
                 global.talent_ranks=json_parse(global.ft_saved_ranks);talent_rebuild_cache();var p=talent_node_pos(talent_menu_layout(),talent_find("g_scav"));global.ft_mx=p.x;global.ft_my=p.y;}
             if(global.ft_frame==23)global.ft_shot="talents-"+cls;

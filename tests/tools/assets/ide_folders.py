@@ -48,6 +48,7 @@ SPRITE_RULES = [
     (r'^spr_lv_af_', 'Sprites/Welt/Aschenfrost'),
     (r'^(spr_lv_forest|spr_fg_environment)', 'Sprites/Welt/Allgemein'),
     (r'^(icon_v2_|icon_fg_|icon_ab_)', 'Sprites/UI/Zauber_Icons'),
+    (r'^spr_ui_', 'Sprites/UI/Symbole'),                               # small UI symbols of Codex: tests/tools/ui/import_ui_symbols.py (06.12.2026)
     (r'^icon_tal_', 'Sprites/UI/Talent_Icons'),                       # tests/tools/ui/import_icons.py (29.11.2026)
     (r'^(spr_fg_chest|spr_fg_magnet|spr_elem_)', 'Sprites/Beute'),
 ]

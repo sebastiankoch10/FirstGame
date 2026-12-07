@@ -1,6 +1,6 @@
 ---
 tags: [system, talente]
-updated: 2026-12-03
+updated: 2026-12-07
 ---
 # Talente
 
@@ -16,7 +16,7 @@ Datengetriebene Talentbäume mit drei Knotengrößen (seit 30.11., Baum für dre
   - `talent_big_definitions` (aus den Definitionen abgeleitet), `talent_is_big`, `talent_big_for_hit(k)` (Knoten, dem Hit k gehört), `talent_core_id` (erster großer Knoten)
   - Bots: `talent_bot_invest(_mixed)` (große Knoten zuerst, dann Klassenbaum; mit `_mixed` seit 01.12. abwechselnd Klassen- und allgemeiner Baum, so die Spielstand-Simulation)
   - Testhilfe: `dev_cheat_points` in `scripts/gameplay` gibt Punkte für die laufende Sitzung und nimmt sie mit einem Respec wieder zurück (nie gespeichert).
-- `scripts/talent_v3/talent_v3.gml` (seit 29.11., Oberfläche): `talent_menu_layout`, `tv3_nodes` (legt die Orbs je Bereich in ein Raster: Tiefe nach außen, Pfade in Reihen), `tv3_node_state`, `talent_map_step`, `tv3_action`, `talent_map_draw`, `tv3_card_draw` (Detailkarte, „Braucht: …“), `tv3_preview_draw` (gezeichnete Vorschau, Schleife 2,4 s), Ring der Elemente am großen Knoten (`tv3_radial_*`). `talent_menu_step` in `talents.gml` schließt den Ring mit Esc.
+- `scripts/talent_v3/talent_v3.gml` (seit 29.11., Oberfläche): `talent_menu_layout`, `tv3_nodes` (legt die Orbs je Bereich in ein Raster: Tiefe nach außen, Pfade in Reihen), `tv3_node_state`, `talent_map_step`, `tv3_action`, `talent_map_draw`, `tv3_info_draw` (Fenster des Knotens am Feldrand, seit 06.12.), `talent_bar_draw` (Leiste unter dem Feld, seit 06.12.), `tv3_preview_draw` (Live-Vorschau), Ring der Elemente am großen Knoten (`tv3_radial_*`). `talent_menu_step` in `talents.gml` schließt den Ring mit Esc.
 - Klassenmechaniken in `scripts/master_combat` und `scripts/class_weapons`.
 - Design und vollständige Doku: [[Progression & Builds]]. Test: `tests/feature_harness.gml`.
 
@@ -31,7 +31,7 @@ Datengetriebene Talentbäume mit drei Knotengrößen (seit 30.11., Baum für dre
 - **Wirkung:** `talent_equipment_apply` ruft `weapon_element_apply`; die Mechanik steht in [[Elemente]].
 - **Bewegungstalente (seit 28.11.):** `g_leap` „Weiter Sprung“ (+6 % Sprungweite, Erholung nach Landung und Rolle 8 % kürzer, je Rang) und `g_roll` „Gewandte Rolle“ (+6 % Ausweichdistanz je Rang), beide 3 Ränge, Voraussetzung „Zweiter Atem“ 1. Gelesen in `movement_step` ([[Spieler & Bewegung]]).
 - **Elementwahl (seit 29.11.):** Ein großer Knoten mit mindestens einem Rang öffnet per Klick einen Ring mit den gefundenen Elementen; die Detailkarte zeigt Partikel und Kosten des gewählten Elements, der Knopf kauft oder wechselt. Ein Klick auf den Knoten in der Ringmitte führt zurück zu seinen Rängen. `talent_big_reached` = Rang > 0; ohne Rang wirkt eine gekaufte Version nicht (`weapon_element`).
-- **Oberfläche:** Orb mit Radius 20 statt 9, zweiter Ring, Rangpunkte und Aufschrift „Hit 2-3“ bzw. „Hit 4-6“, in der Farbe der aktiven Version. Kleine Knoten zeigen kein Symbol und keine Vorschau; ihre Karte nennt den Wert jetzt und im nächsten Rang.
+- **Oberfläche:** Orb mit Radius 20 statt 9, zweiter Ring, Rangpunkte und Aufschrift „Hit 2-3“ bzw. „Hit 4-6“, in der Farbe der aktiven Version. Kleine Knoten zeigen kein Symbol und keine Vorschau; ihr Fenster nennt den Wert jetzt und im nächsten Rang.
 
 ## Baum für drei Akte (seit 30.11., K3)
 - **Größe abgeleitet, nicht „zehnmal“:** Ein Spielstand verdient über neun Level etwa 75 Talentpunkte (Rechnung in [[DECISIONS]]); der Baum einer Klasse hält 130–133, also nie alles (Vorbild Path of Exile 2, [[Progression & Builds]]).
@@ -45,7 +45,7 @@ Datengetriebene Talentbäume mit drei Knotengrößen (seit 30.11., Baum für dre
 ## Bedienung und Vorschau (seit 29.11., sechster Auftrag)
 - `talent_refund_block_reason`, `talent_refund` (`scripts/talents`): ein Rang zurück, Punkt erstattet; verweigert, solange ein erlernter Knoten ihn braucht.
 - `talent_big_reached` gilt erst bei vollen Rängen; `weapon_element()` liest dieselbe Regel.
-- `scripts/talent_v3`: `talent_map_step` (Linksklick lernt, Rechtsklick verlernt, voller großer Knoten öffnet den Ring, neues Element braucht zwei Klicks), `tv3_chip_draw` (Infofeld am Knoten), `tv3_preview_rect` (seit 02.12.: wählt die Ecke, die Karte und Elementring frei lässt; `tv3_overlap`), `tv3_preview_step`, `tv3_preview_draw` (Live-Vorschau in eigener Surface 480 × 270). Detailkarte und Schaltfläche sind entfernt; das Feld nutzt die ganze Breite.
+- `scripts/talent_v3`: `talent_map_step` (Linksklick lernt, Rechtsklick verlernt, voller großer Knoten öffnet den Ring, neues Element braucht zwei Klicks), `tv3_info_draw` (seit 06.12. Fenster am Feldrand statt Karte am Knoten; Abschnitt „Seit 06.12.2026“), `tv3_preview_step`, `tv3_preview_draw` (Live-Vorschau in eigener Surface 480 × 270, im Fenster unter dem Text). Das Feld nutzt die ganze Breite.
 - `master_hit_shape` (`scripts/master_combat`): eine Tabelle für Reichweite, Winkel, Schaden und Welle der Auto-Hits 4–6, gelesen von Spiel und Vorschau.
 - Icons: `icon_tal_<Knoten>` mit drei Bildern (Ränge), `tv3_icon`, `tv3_icon_frame`.
 
@@ -61,6 +61,11 @@ Datengetriebene Talentbäume mit drei Knotengrößen (seit 30.11., Baum für dre
 ## Seit 02.12.2026: Zoom und Controller im Talentbaum
 - **Zoom** (Nutzer: „rein und raus scrollen für einen besseren Überblick“): Mausrad oder RT / LT um den Zeiger, vom ganzen Baum (1) bis dreifach (`TV3_ZOOM_MAX`); gezoomt verschiebt Ziehen auf einer freien Stelle (linke oder mittlere Taste) die Karte. Die Knoten bleiben in Kartenkoordinaten (`tv3_nodes`); `tv3_to_screen` / `tv3_to_map`, `tv3_zoom_at`, `tv3_zoom_clamp` (die Karte deckt das Feld immer), `tv3_zoom_reset`, `tv3_screen_node` (Infofeld und Vorschau am gezoomten Knoten). `talent_map_draw` zeichnet das Feld in eine eigene Surface in Fensterauflösung (je Bild angelegt und wieder freigegeben, Maßstab `rs`; Alphakanal bleibt deckend), damit die gezoomte Karte am Feldrand endet.
 - **Controller** (Nutzer: Talente ließen sich nicht anwählen, und der Stick bewegte die Maus): `tv3_pad_nav` springt mit linkem Stick oder Steuerkreuz zum nächsten Talent in der Richtung und setzt den Pad-Zeiger darauf; eine gezoomte Karte folgt. Der Pad-Zeiger ist vom Mauszeiger getrennt ([[UI, HUD & Menüs]], „Eingabe und Gamepad“).
+
+## Seit 06.12.2026: Fenster am Feldrand und Leiste (Spieltest 14–16)
+- **Fenster des Knotens** (`tv3_info_draw`, Breite `TV3_INFO_W` 392): steht oben am rechten Rand des Feldes, Text oben, Live-Vorschau großer Knoten darunter (schrumpft bei Platzmangel im selben Seitenverhältnis). Läge der Knoten oder sein Elementring darunter, rückt es an den linken Rand (`tv3_info_rect`, `tv3_overlap`). Inhalt: Name, Rang, Art („Großer Knoten - Auto-Hits a bis b“, „Mittlerer Knoten“), Beschreibung (große Knoten ihr `desc` ohne Kopf, `tv3_plain`; vorher fehlte sie, z. B. bei „Ladung“ und „Klingentanz“), Hits, „Braucht“, die Elementarversionen mit Preis und eigenem Vorrat (`talent_big_elements`, `element_stock`), Kosten, Handlung. Die Tasten des Elementrings stehen im Fenster (vorher eine Leiste unten im Feld, die das Fenster verdeckte). Ein hellgoldener Ring in `talent_map_draw` bindet das Fenster an seinen Knoten.
+- **Im Lauf** (`talent_edit_allowed` falsch) bietet das Fenster keinen Klick an, sondern sagt, dass Talente und Elemente im Titelmenü gewählt werden; ein Klick zeigt die Notiz im Fenster dieses Knotens (`S.sel`, `tv3_note` merkt `note_id`; vorher wurde die Notiz gesetzt, aber nie gezeigt). Die Wahl selbst funktionierte im Titelmenü; „Klick: Element wählen“ im Lauf war ein Anzeigefehler.
+- **Leiste unter dem Feld** (`talent_bar_draw`, zwei Reihen, `ph` 52): Talentpunkte, Kontostufe mit Balken und Erfahrung bis zum nächsten Talentpunkt (`savegame_progress`); Partikel je gefundenem Element hinter der Perle von Codex (`spr_ui_particle`, `tests/tools/ui/import_ui_symbols.py`) und die Tasten (die längste von bis zu drei Fassungen, die neben den Zählern Platz hat).
 
 ## Abhängigkeiten
 [[Elemente]] · [[Zauber & Passiva]] (`apply_passives`) · [[Klassen & Startwaffen]] · [[Ausrüstung]] (gemeinsamer Bildschirm) · [[UI, HUD & Menüs]] · [[Progression & Level-up]]

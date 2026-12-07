@@ -20,7 +20,7 @@ if(!w3_on())fx_post_world(); // the post chain expects an opaque world layer
 // Readability layer: never blurred, tinted or distorted (Leitbild G5, G15). Damage numbers, hints and markers, then
 // every enemy warning and danger, the next impact on top.
 if(w3_on())w3_hero_behind(); // 3D level: the hero behind a wall shows as a silhouette (scripts/world3d)
-feedback_draw();rx_draw();pickup_hint_draw();miniboss_marker_draw(); // names of the reactions with the damage numbers (scripts/reactions)
+feedback_draw();pickup_hint_draw();miniboss_marker_draw(); // no names of reactions since 06.12.2026 (user: they are seen in the effect)
 style_side_set(1); // from here every enemy warning and attack takes the enemy colours (style_colors), back to own below
 bv2_hazards_draw(1); // boss warnings (queued)
 dwp_mist_draw();boss_hazards_draw();boss_direction_draw();dwp_world_hint_draw();

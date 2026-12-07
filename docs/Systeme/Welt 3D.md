@@ -1,6 +1,6 @@
 ---
 tags: [system, darstellung, welt3d]
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 # Welt 3D
 
@@ -31,7 +31,7 @@ Die Welt eines Levels als echtes 3D, Figuren, Gegner, Bosse, Effekte und UI blei
 - **Nebel der Zone:** Die gezeichneten Ovale des Waldes (`dwp_mist_draw`) entfallen im 3D-Level; dort stehen die Nebelbänke von Codex, an der Front dicht, tief im Nebel dünner.
 - **Ablauf je Bild:** Draw Begin leert die Pixel-Ebene durchsichtig, schreibt die Tiefe der verdeckenden Teile hinein und versteckt die Weltfiguren. Im Draw-Event zeichnet der Controller Schatten, Wasserringe und Nebelbänke, dann jede Figur und jede Flamme als Bild an ihrem Fußpunkt (fern zuerst, Tiefentest gegen Wände und Säulen). In Draw End liegt alles am Boden, was nicht selbst einen Fußpunkt setzt, und wird nie verdeckt; `atmosphere_draw` beleuchtet die Pixel-Ebene und gibt die Lichtkarte an die Welt. Nach dem Bild zeichnet `w3_present` die Welt in voller Auflösung (Stein, Wasser, Tiefenunschärfe) und legt die Pixel-Ebene darüber.
 - **Einordnung der Zeichnungen:**
-  - **Aufrecht** (ein Bild am Fußpunkt, pixelgenau): Figuren und Geschosse (Instanzen), alle Bögen von Codex (`tech_fx_draw`, `tech_loop_draw`, `tech_form_draw`, Ringband, Kämme und Fronten je Stück an ihrem Platz auf dem Kreis), Reaktionsformen (`rx_sheet_draw`; Wolke und Seelenflamme über ihrem Bodenpunkt), Flammen und Nebelbänke, Schadenszahlen, Reaktionsnamen, Treffer-Funken, Miniboss-Marker, Magnet-Hinweis, Ausrüstungs-Funde, Effekte der Waldgegner, Einschlagbilder der Zauber. Codex' Bögen tragen ihre Schrägsicht schon im Bild; flach gelegt würden sie doppelt gestaucht.
+  - **Aufrecht** (ein Bild am Fußpunkt, pixelgenau): Figuren und Geschosse (Instanzen), alle Bögen von Codex (`tech_fx_draw`, `tech_loop_draw`, `tech_form_draw`, Ringband, Kämme und Fronten je Stück an ihrem Platz auf dem Kreis), Reaktionsformen (`rx_sheet_draw`; Wolke und Seelenflamme über ihrem Bodenpunkt), Flammen und Nebelbänke, Schadenszahlen, Treffer-Funken, Miniboss-Marker, Magnet-Hinweis, Ausrüstungs-Funde, Effekte der Waldgegner, Einschlagbilder der Zauber. Codex' Bögen tragen ihre Schrägsicht schon im Bild; flach gelegt würden sie doppelt gestaucht.
   - **Boden** (flach, in der Perspektive): Warnflächen und Gefahren der Bosse, Zauberfelder, Kreise und Linien, Partikel, Ketten und Strahlen zwischen zwei Punkten, Richtungspfeil zum Boss, gedrehte Bodenbilder der Auto-Hits (`attack_fx_draw`), Schatten der Figuren, Wasserringe (auf Höhe der Wasserfläche; ihr Bogen ist eine echte Draufsicht).
   - Zeichnungen im Draw-Event einer Figur bleiben in deren Bildebene (Lebensleiste, Aura, Posen-Effekte).
 - **Werkzeuge:**

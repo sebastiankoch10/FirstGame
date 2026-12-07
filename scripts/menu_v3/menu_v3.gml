@@ -148,7 +148,6 @@ function mv3_status_draw(_L) {
         ["Zauberschaden",t.spell_damage,1,make_color_rgb(76,150,230)],
         ["Autoschaden",t.auto_damage,2,make_color_rgb(150,150,160)],
         ["Monster besiegt",global.run_kills,0,make_color_rgb(70,70,90)],
-        ["Zauber-Ausloesungen",t.casts,0,make_color_rgb(140,90,200)],
         ["Auto-Hits",t.auto_hits,0,make_color_rgb(120,130,150)],
         ["Heilung",t.healing,0,make_color_rgb(70,170,90)],
         ["Erlittene Treffer",t.hits_taken,0,make_color_rgb(190,70,70)]];

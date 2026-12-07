@@ -132,10 +132,10 @@ function world_map_draw() {
     mv3_card(lx,ly,lw,lh);
     var legend=[["player","Spieler"],["goal","Ziel"],["chest","Truhe"],["ruin","Ruine (optional)"],["guard","Elite-Wache (optional)"],["fog","Unerkundetes Gebiet"]];
     for(var i=0;i<array_length(legend);i++){world_map_icon(legend[i][0],lx+24,ly+22+i*21,.8);mv3_text(lx+42,ly+14+i*21,legend[i][1],mv3_col("ink"),.82);}
-    // run statistics, bottom right (concept: stays at its place)
-    var t=run_totals(),sw=270,sh=196,sx=L.mx+L.mw-sw-12,sy=L.my+L.mh-sh-12;
+    // run statistics, bottom right (concept: stays at its place); without the count of spell casts since 06.12.2026 (user, play test 21)
+    var t=run_totals(),sw=270,sh=175,sx=L.mx+L.mw-sw-12,sy=L.my+L.mh-sh-12;
     mv3_card(sx,sy,sw,sh);mv3_ribbon(sx+10,sy+10,sw-20,"Laufstatistik",22);
-    var rows=[["Gesamtschaden",run_progress_total_damage(),0],["Zauberschaden",t.spell_damage,1],["Autoschaden",t.auto_damage,1],["Monster besiegt",global.run_kills,0],["Auto-Hits",t.auto_hits,0],["Heilung",t.healing,0],["Ausloesungen",t.casts,0]];
+    var rows=[["Gesamtschaden",run_progress_total_damage(),0],["Zauberschaden",t.spell_damage,1],["Autoschaden",t.auto_damage,1],["Monster besiegt",global.run_kills,0],["Auto-Hits",t.auto_hits,0],["Heilung",t.healing,0]];
     for(var i=0;i<array_length(rows);i++){var yy=sy+40+i*21;mv3_text(sx+16+rows[i][2]*14,yy,(rows[i][2]>0 ? "- " : "")+rows[i][0],i==0 ? mv3_col("blue") : mv3_col("ink"),.85);mv3_text(sx+sw-16,yy,mv3_number(rows[i][1]),mv3_col("ink"),.85,fa_right);}
     if(!run_progress_enabled())mv3_text(L.mx+L.mw/2,L.my+L.mh-26,"In diesem Modus gibt es keine Fundorte.",mv3_col("ink_soft"),.85,fa_center);
     draw_set_alpha(1);draw_set_color(c_white);draw_set_halign(fa_left);draw_set_valign(fa_top);

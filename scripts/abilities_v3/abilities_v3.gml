@@ -352,7 +352,7 @@ function ab3_ice_wall(_x,_y,_a) {for(var i=0;i<4;i++){var o=(i-1.5)*26;array_pus
 function ab3_draw() {
     if(!instance_exists(ObjectPlayer))return;
     var A=global.ab3,pl=ObjectPlayer;
-    ab3_trail_draw(A);ab3_totem_draw(A);ab3_whirl_draw(pl,A);combo_glow_draw(); // names of the reactions: readability layer (rx_draw)
+    ab3_trail_draw(A);ab3_totem_draw(A);ab3_whirl_draw(pl,A);combo_glow_draw();
     for(var i=0;i<array_length(A.motes);i++){var m=A.motes[i],mx=lerp(m.x,pl.x,m.t),my=lerp(m.y,pl.y-20,m.t)-sin(m.t*pi)*30;draw_set_alpha(.8);draw_set_color(style_ramp(4)[2]);draw_circle(mx,my,2,false);}
     draw_set_alpha(1);draw_set_color(c_white);
 }

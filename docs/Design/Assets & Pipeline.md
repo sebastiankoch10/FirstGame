@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, assets, pipeline, struktur]
-updated: 2026-12-06
+updated: 2026-12-07
 status: verbindlich (Fachgebiet Asset-Organisation, Namen, Arbeitsablauf)
 ---
 # Assets & Pipeline
@@ -73,6 +73,7 @@ Rang 2 unter [[Leitbild]].
 |---|---|---|
 | `enemies/forest_enemies_2026-11/` | Tafeln der sechs Waldgegner und ihrer Angriffseffekte (Kopien aus dem Codex-Bilderordner) | `tests/tools/enemies/import_forest_enemies.py` |
 | `ui/icons_2026-11/` | Icon-Tafeln für Fähigkeiten, Talente und Ausrüstung; je Eintrag drei Entwürfe zur Auswahl (Nutzer 30.11.), bis zur Wahl gilt Variante 1 | `tests/tools/ui/import_icons.py` |
+| `ui/elementarpartikel/` | Neutrale Elementperle (Codex, 06.12.), 16 und 28 px, je mit Glanzschleife aus sechs Bildern; im Spiel `spr_ui_particle` (16 px, Schleife) vor dem Partikelvorrat im Talentfenster | `tests/tools/ui/import_ui_symbols.py` |
 | `ui/menu_style_tests_2026-11/talent_tree_mix_1_3_2026-12-01.png` | Talentbaum-Entwurf: Anordnung aus 1, dunkler Hintergrund und feine Verbindungen aus 3, ausgearbeitete große Orbs aus 1; visuelle Referenz für Claude Code, nicht spielbereit | – |
 | `reference/review_2026-11-29/` | sieben Bildschirmfotos des Nutzers aus dem Spieltest (nur Referenz) | – |
 
