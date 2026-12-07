@@ -4,6 +4,10 @@ updated: 2026-12-07
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-07 · Codex · Burg Nebelgrat, Ausstattung zur Auswahl
+- Vier ImageGen-Tafeln mit 36 Gruppen für Außenhof, Wache, Wohnräume und Versorgung in `FirstGame_ArtPack/world3d/nebelgrat/auswahl/`. Richtwert 64 platzierbare Bausteine einschließlich 24 Gruppen nach Wahl des Nutzers.
+- Motive und Kürzel visuell PASS, 3D-Bau und Einbau NOT RUN. Stilrichtung B und begehbare Übergänge in [[Visuelles Leitbild & Animation]] 4.3 und [[DECISIONS]].
+
 ### 2026-12-07 · Claude · Hydra Teil 1: die Figur
 - Eigenes Blender-Modell → Pixel (Körper, 32 Kopfstufen offen und geschlossen, Leuchten), Hälse als beleuchtete Röhren mit eigenem Shader in Bändern, Farben und Umriss der Sprites; Becken am Boss-Punkt der Halle, feste Kamera, Trefferformen, gezeigter Biss ohne Treffer; Testraum und Testmodus ([[Boss-Design]] E4, [[Bosse]], [[DECISIONS]]).
 - Neu: `scripts/hydra_boss`, `scripts/hydra_data`, `shaders/sh_hydra_neck`, `spr_hydra_*`, `tests/tools/bosses/build_hydra.py`, Quelle `FirstGame_ArtPack/bosses/hydra_2026-12/`. Geändert: `boss_combat`, `boss_framework_v2`, `boss_test_mode`, `test_room`, `world3d`, `atmosphere`, `art_paths.py`, `world_harness` (Fall `hydra`), `scene_harness`, `boss_v2_harness` (Katalogtest ohne `order_only`), `effect_exceptions.json`, `ide_folders.py` (Ordner Bosse/Hydra).
