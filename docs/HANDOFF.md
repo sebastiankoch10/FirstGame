@@ -1,11 +1,11 @@
 ---
 tags: [handoff, status]
-updated: 2026-12-06
-agent: Claude
+updated: 2026-12-07
+agent: Codex
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 06.12.2026** · Teil 2 der Übergabe von Codex ist fertig: Level 1 **Wald** läuft in 3D ([[Welt 3D]], Roadmap K48). Weiter geht es mit den Spieltest-Wünschen 14–26 in Paketen.
+**Zuletzt dran: Codex, 07.12.2026** · Beide Waldmusik-Schleifen jetzt im 4/4-Takt bei 112 BPM mit Kick und Synthbass. Die vorhandenen Dateinamen bleiben die Einbauquelle ([[Audio]]). Dateiformat, Kick-Raster, Schleifen und Überblendung PASS. Wiedergabe im Spiel NOT RUN.
 
 ## Stand
 - **Entscheidungen des Nutzers (06.12., [[Leitbild]] „Kampagne und Laufkurve“, [[Kampf & Begegnungen]] 10, [[DECISIONS]]):** Akt 1 ist ein Weg aus drei 3D-Leveln: Wald → Tempel → Versunkener Tempel. Ab Minute 25 führt jedes Level zum Übergang ins nächste; der Zugang zum Bossplatz ist je Lauf ein anderer.

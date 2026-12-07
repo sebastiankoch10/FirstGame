@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, vfx, audio, faehigkeiten, progression]
-updated: 2026-12-06
+updated: 2026-12-07
 status: verbindlich (Fachgebiet Fähigkeiten-Inszenierung, Effekte, visuelle Progression, Ton)
 ---
 # Fähigkeiten, VFX & Audio
@@ -236,6 +236,7 @@ Grundregeln: [[Visuelles Leitbild & Animation]] 8. Sie gehen dieser Datei vor, w
 - Alle Klänge sind programmatisch synthetisierte Prototypen, eine Hörabnahme gab es nicht.
 - Musik für Menü, Level und Boss.
 - **Musikrichtung für den Wald (Nutzervorgabe 06.12.):** Mystisch und verwunschen in E-Moll, mit dunklem Motiv, zurückhaltender Dynamik und glaubwürdigem Instrumentenklang. Dur-Kadenzen mit fröhlicher Wirkung und heroische Fanfaren entfallen. Ab etwa Minute 25 verdichtet sich dasselbe Thema. Das Arrangement lässt den Kampfklängen Platz und eignet sich für wiederholtes Hören. Die Komposition ist eigenständig.
+  - **Rhythmus (Nutzervorgabe 07.12.):** Der Takt ist klar hörbar. Ein tiefer elektronischer Bass und eine gleichmäßige Kick ergänzen das akustische Motiv mit einem dezenten Trance-/Techno-Groove.
   - Hauptthema und Variante ab Minute 25 laufen als Schleifen. Der Transfer in die Variante erfolgt über die 2,5 s Überblendung ([[Audio]]).
   - **Im ersten Level läuft immer diese Musik, auch im Bosskampf; die frühere Menü-, Level- und Bossmusik ist entfernt (Nutzerentscheidung 29.11.).** Der Titelbildschirm spielt bis zu einem eigenen Stück das Hauptthema (Agent).
 

@@ -1,10 +1,11 @@
 ---
 tags: [decisions, architektur, design]
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
 ## Antworten des Nutzers (03.12.2026)
+- **2026-12-07 · Waldmusik, klarer Takt und Bass (Nutzer):** Verwunschenes E-Moll und die Klangrichtung der Fassung vom 06.12. bleiben. Klar hörbarer Takt und Bass mit Trance-/Techno-Einfluss ergänzen die akustischen Stimmen. Codex setzt 112 BPM, 4/4, Viertel-Kick und Achtel-Offbeat-Bass ([[Fähigkeiten, VFX & Audio]] 5).
 - **2026-12-06 · Waldmusik neu ausarbeiten (Nutzer):** Mystisch und verwunschen in E-Moll, ohne fröhliche Dur-Kadenzen oder heroische Fanfaren, mit überzeugenderen Instrumenten. Ersetzt die Richtung „abenteuerlich, warme Blechbläser“ vom 29.11. Für die neue Fassung verwendet Codex aufgenommene Instrumente. Eine elektronische Hauptfassung bleibt eine Option nach dem Hören ([[Fähigkeiten, VFX & Audio]] 5).
 - **2026-12-06 · Wald in 3D im Spiel (Agent, Übergabe von Codex „alles umsetzen“):** (a) Level 1 und die sechs weiteren Waldlevel laufen in `RoomWorld3D` mit dem Bausatz `wald`; der 2D-Wald bleibt bis zur Abnahme über `global.forest_2d` erreichbar (im Spiel aus). Die älteren Suiten, UI-Aufnahmen und Simulationen setzen den Schalter und prüfen weiter den 2D-Wald, `level` und der neue Fall `forest` der Suite `world` spielen den 3D-Wald. Verworfen: alle Suiten sofort umstellen (doppelte Arbeit an Prüfungen, die mit dem 2D-Wald entfallen). (b) Die Zugänge heißen im Wald „Pfad“, das Ziel „Lichtung am Tempeltor“ (Texte `wald` in `dwp_text`). (c) Der 3D-Wald hat vorerst kein Wetter; Regen und Nebel bleiben als `weather_2d` beim 2D-Wald, Regen über der perspektivischen Welt ist eigene Arbeit ([[Bugs & Ideen]]). (d) Der Bodenatlas liegt im Raster (Wald 3×2, Tempel 2×2), damit keine Seite über 4096 Texel wächst (vorher eine Spalte von 5160). (e) Die verschmierten Streifen an den Kachelgrenzen kommen aus den Waldtexturen selbst (gestreckte Ränder); Claude zeichnet keine eigene Fassung, sie warten auf Codex.
 - **2026-12-06 · Wächter der Kartenorte, Stil (Nutzer):** „wächter passen“ bestätigt den steinernen Torwächter des Versunkenen Tempels und den Wurzelwächter des Waldes aus den Stilproben. Beide werden in Originalpixeln etwa doppelt so hoch wie die Samurai gezeichnet ([[Visuelles Leitbild & Animation]] 5.3).

@@ -15,9 +15,10 @@ import soundfile as sf
 from scipy import fft, signal
 
 RATE = 48_000
-BPM = 75
+BPM = 112
 BEAT = 60 / BPM
-BAR = 3
+BAR = 4
+LATE_KICK_IN = 5  # after the 2.5 s crossfade, before the next downbeat
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 OUTPUT = ROOT / "Audio" / "Music" / "wald_2026-12"
@@ -36,45 +37,37 @@ HARMONY = {
     "F#ø/E": ("E2", "C3", ("E3", "C4", "F#4", "A4", "E4")),
 }
 
-# Eight-bar phrases. Each entry is (start beat, pitch, duration in beats, expression).
+# Eight-bar phrases on the sixteenth-note grid: (start, pitch, duration, expression).
 CALL = (
-    (3.40, "E4", 0.81, .78), (4.39, "F#4", .59, .66),
-    (5.05, "G4", 1.77, .87), (7.31, "B4", .62, .68),
-    (8.02, "A4", 1.36, .76), (10.02, "G4", 1.94, .72),
-    (13.11, "F#4", 1.09, .66), (15.00, "E4", 2.19, .77),
-    (18.40, "D4", .90, .64), (19.69, "E4", 2.00, .68),
+    (18, "E4", 4, .78), (23, "F#4", 3, .66), (27, "G4", 9, .87),
+    (39, "B4", 3, .68), (43, "A4", 7, .76), (53, "G4", 10, .72),
+    (70, "F#4", 6, .66), (80, "E4", 12, .77),
+    (98, "D4", 5, .64), (105, "E4", 11, .68),
 )
 ANSWER = (
-    (.72, "B3", 1.16, .69), (2.12, "D4", .62, .64),
-    (3.04, "E4", 1.86, .81), (5.51, "G4", .46, .71),
-    (6.11, "A4", 1.55, .81), (9.13, "F#4", 1.08, .68),
-    (10.44, "G4", .49, .63), (11.00, "E4", 2.62, .75),
-    (15.03, "D4", .66, .64), (15.82, "B3", 1.47, .7),
-    (18.41, "F#4", 1.28, .67), (20.09, "E4", 2.53, .78),
+    (4, "B3", 6, .69), (11, "D4", 3, .64), (16, "E4", 10, .81),
+    (29, "G4", 2, .71), (33, "A4", 8, .81), (49, "F#4", 6, .68),
+    (56, "G4", 3, .63), (59, "E4", 14, .75), (80, "D4", 4, .64),
+    (84, "B3", 8, .70), (98, "F#4", 7, .67), (107, "E4", 13, .78),
 )
 HOLLOW = (
-    (1.01, "E4", 2.35, .58), (6.60, "B4", 1.48, .57),
-    (9.23, "A4", 2.12, .65), (13.02, "G4", 2.75, .60),
-    (17.40, "F#4", .99, .53), (20.00, "E4", 2.01, .59),
+    (5, "E4", 13, .58), (35, "B4", 8, .57), (49, "A4", 11, .65),
+    (69, "G4", 15, .60), (93, "F#4", 5, .53), (107, "E4", 11, .59),
 )
 LATE_CALL = (
-    (.80, "E4", .61, .67), (1.54, "F#4", .52, .64),
-    (2.16, "G4", 1.46, .78), (5.57, "B4", .48, .66),
-    (6.12, "A4", 1.87, .78), (8.60, "G4", .65, .71),
-    (9.58, "F#4", 1.42, .69), (11.36, "E4", 2.19, .74),
-    (15.27, "D4", 1.49, .68), (17.29, "B3", .87, .65),
-    (19.00, "C4", 1.08, .67), (21.16, "E4", 1.82, .72),
+    (4, "E4", 3, .67), (8, "F#4", 3, .64), (12, "G4", 8, .78),
+    (30, "B4", 3, .66), (33, "A4", 10, .78), (46, "G4", 3, .71),
+    (51, "F#4", 8, .69), (61, "E4", 12, .74), (81, "D4", 8, .68),
+    (92, "B3", 5, .65), (101, "C4", 6, .67), (113, "E4", 10, .72),
 )
 DISTANT = (
-    (2.10, "E5", 1.57, .60), (6.11, "G5", 1.31, .56),
-    (10.08, "F#5", .83, .51), (11.01, "E5", 2.18, .58),
-    (17.08, "D5", 1.09, .49), (19.23, "E5", 1.43, .52),
+    (11, "E5", 8, .60), (33, "G5", 7, .56), (54, "F#5", 4, .51),
+    (59, "E5", 12, .58), (91, "D5", 6, .49), (103, "E5", 8, .52),
 )
 CELLO_REPLY = (
-    (.28, "E3", 2.14, .73), (3.12, "F#3", .88, .61),
-    (4.28, "G3", 2.38, .69), (7.36, "E3", 1.48, .64),
-    (10.19, "D3", 1.81, .61), (13.36, "C3", 1.67, .6),
-    (16.25, "B2", 1.62, .61), (19.11, "E3", 2.57, .67),
+    (1, "E3", 11, .73), (17, "F#3", 5, .61), (23, "G3", 13, .69),
+    (39, "E3", 8, .64), (54, "D3", 10, .61), (71, "C3", 9, .60),
+    (87, "B2", 9, .61), (102, "E3", 14, .67),
 )
 
 MAIN = (
@@ -95,11 +88,11 @@ LATE = (
 )
 
 HARPS = {
-    "open": ((.16, 0, .52), (1.53, 1, .34), (2.70, 2, .28)),
-    "theme": ((.04, 0, .60), (.78, 1, .42), (1.66, 3, .46), (2.39, 2, .38)),
-    "answer": ((.13, 1, .49), (1.09, 2, .38), (1.74, 4, .45), (2.57, 3, .32)),
-    "still": ((.52, 0, .37), (2.14, 2, .25)),
-    "late": ((.06, 0, .52), (.88, 1, .39), (1.52, 2, .44), (2.20, 1, .37), (2.72, 3, .24)),
+    "open": ((0, 0, .52), (2, 1, .34), (3.5, 2, .28)),
+    "theme": ((0, 0, .60), (1, 1, .42), (2.25, 3, .46), (3.25, 2, .38)),
+    "answer": ((.25, 1, .49), (1.5, 2, .38), (2.5, 4, .45), (3.5, 3, .32)),
+    "still": ((.75, 0, .37), (3, 2, .25)),
+    "late": ((0, 0, .52), (1.25, 1, .39), (2, 2, .44), (3, 1, .37), (3.75, 3, .24)),
 }
 PAN = {"harp": -.27, "cello": -.07, "clarinet": .15, "flute": .35}
 
@@ -173,6 +166,27 @@ def stereo(mono, pan):
     return mono[:, None] * np.array([np.cos(angle), np.sin(angle)], dtype=np.float32)
 
 
+def kick_wave():
+    time = np.arange(round(.28 * RATE), dtype=np.float32) / RATE
+    phase = 2 * np.pi * (48 * time + 2.60 * (1 - np.exp(-time / .029)))
+    body = np.sin(phase) * np.exp(-time * 13.2)
+    attack = .12 * np.sin(2 * np.pi * 1350 * time) * np.exp(-time / .007)
+    body += attack
+    envelope(body, len(body), .0015, .045)
+    return body
+
+
+def bass_wave(note, beat_length):
+    duration = beat_length * BEAT
+    time = np.arange(round(duration * RATE), dtype=np.float32) / RATE
+    phase = 2 * np.pi * hz(midi(note)) * time
+    body = np.sin(phase) + .36 * np.sin(2 * phase)
+    overtones = .24 * np.sin(3 * phase) + .18 * np.sin(4 * phase) + .11 * np.sin(5 * phase)
+    body += overtones * np.exp(-time / .15)
+    envelope(body, len(body), .017, min(.072, duration / 2))
+    return body * np.exp(-time * 2.3)
+
+
 class Mix:
     def __init__(self, bank, bars, seed):
         self.bank = bank
@@ -181,6 +195,7 @@ class Mix:
         length = round(bars * BAR * BEAT * RATE)
         self.dry = np.zeros((length, 2), dtype=np.float32)
         self.send = np.zeros_like(self.dry)
+        self.kick = stereo(kick_wave(), 0)
 
     def play(self, instrument, beat, note, duration, expression, *, pan=None):
         pitch = midi(note)
@@ -208,13 +223,46 @@ class Mix:
             env *= shape
         level = {"harp": .072, "cello": .053, "clarinet": .10, "flute": .054}[instrument]
         body *= (env * expression * level * self.rng.uniform(.93, 1.07))[:, None]
-        start = round((beat * BEAT + self.rng.uniform(-.019, .025)) * RATE)
+        start = round(beat * BEAT * RATE)
         put(self.dry, start, body)
         put(self.send, start, body * {"harp": .43, "cello": .32, "clarinet": .44, "flute": .60}[instrument])
 
     def phrase(self, bar, instrument, notes, gain=1):
         for start, note, duration, expression in notes:
-            self.play(instrument, bar * BAR + start, note, duration, expression * gain)
+            self.play(instrument, bar * BAR + start / 4, note, duration / 4, expression * gain)
+
+    def rhythm(self, bar, style, note, late):
+        soft = style == "still" or (not late and bar < 4)
+        bass_note = note[:-1] + "1"
+        for beat in range(BAR):
+            position = bar * BAR + beat
+            if late and position < LATE_KICK_IN:
+                continue
+            cue_entry = late and bar == 1
+            kick_level = .077 if soft else (.099 if late else .09)
+            if cue_entry:
+                kick_level *= .75
+            kick_level *= 1.05 if beat == 0 else .96
+            put(self.dry, round(position * BEAT * RATE), self.kick * kick_level)
+
+            pickup = late and bar % 4 == 2 and beat == 3
+            offbeat = round((position + .5) * BEAT * RATE)
+            bass = bass_wave(bass_note, .21 if pickup else .42)
+            bass_level = .061 if soft else (.104 if late else .087)
+            bass_level *= .90 if beat % 2 == 0 else 1.03
+            put(self.dry, offbeat, stereo(bass, 0) * bass_level)
+            if pickup:
+                put(self.dry, round((position + .75) * BEAT * RATE), stereo(bass, 0) * bass_level * .59)
+
+            if not soft or beat in (1, 3):
+                time = np.arange(round(.070 * RATE), dtype=np.float32) / RATE
+                noise = self.rng.standard_normal(len(time)).astype(np.float32)
+                hat = tone_filter(tone_filter(noise, 4700, "highpass"), 10500, "lowpass")
+                hat *= np.exp(-time / (.014 if beat % 2 == 0 else .022))
+                envelope(hat, len(hat), .003, .012)
+                tick = stereo(hat, -.23 if beat % 2 == 0 else .22) * (.023 if late else .017)
+                put(self.dry, offbeat, tick)
+                put(self.send, offbeat, tick * .20)
 
     def wood(self, beat, emphasis, pan):
         # A low knock with a short, band-limited impact, mixed well below the melody.
@@ -226,7 +274,7 @@ class Mix:
         tap = .78 * low + .22 * rim + .15 * air * np.exp(-t * 49)
         envelope(tap, len(t), .008, .07)
         body = stereo(tap, pan) * emphasis * .027
-        start = round((beat * BEAT + self.rng.uniform(-.014, .014)) * RATE)
+        start = round(beat * BEAT * RATE)
         put(self.dry, start, body)
         put(self.send, start, body * .8)
 
@@ -236,7 +284,7 @@ class Mix:
         n = len(self.dry)
         t = np.arange(n, dtype=np.float32) / n
         swell = .69 + .18 * np.sin(2 * np.pi * (1.5 + 3 * t)) + .10 * np.cos(2 * np.pi * 7 * t)
-        for pitch, level, pan in ((28, .010, -.02), (40, .012, .04), (47, .0036, -.32), (52, .0032, .32)):
+        for pitch, level, pan in ((28, .004, -.02), (40, .007, .04), (47, .0036, -.32), (52, .0032, .32)):
             cycles = round(hz(pitch) * n / RATE)
             modulation = .28 * np.sin(2 * np.pi * 11 * t + pitch)
             wave = np.sin(2 * np.pi * np.remainder(cycles * t, 1) + modulation)
@@ -278,32 +326,33 @@ def accompaniment(mix, score, styles, late):
             bass, upper, harp = HARMONY[chord]
             is_entry = late and bar < 2
             repose = bar >= mix.bars - 2
+            mix.rhythm(bar, style, bass, late)
             # Tie repeated bass notes so every bar does not announce itself.
             if bass != previous or bar % 2 == 0:
                 tied = measure < 7 and HARMONY[progression[measure + 1]][0] == bass and bar % 2 == 0
                 level = .66 if late else .60
-                mix.play("cello", start - .04, bass, 5.86 if tied else 2.90, level * (.74 if is_entry else 1))
+                mix.play("cello", start, bass, 7.75 if tied else 3.75, level * (.74 if is_entry else 1))
             previous = bass
             if (measure in (0, 2, 3, 5, 6) or late) and not is_entry and not repose:
-                delay = .54 if measure % 2 == 0 else .97
-                mix.play("cello", start + delay, upper, 2.19, .34 if late else .25, pan=-.29)
+                delay = .75 if measure % 2 == 0 else 1.25
+                mix.play("cello", start + delay, upper, 2.75, .34 if late else .25, pan=-.29)
             if is_entry:
-                pattern = ((1.85, 0, .26),) if bar == 1 else ()
+                pattern = ((2.5, 0, .26),) if bar == 1 else ()
             elif repose:
                 pattern = HARPS["still"]
             else:
                 pattern = HARPS[style if measure != 3 or style == "still" else "answer"]
             for offset, index, level in pattern:
-                mix.play("harp", start + offset, harp[index], 1.53 - .11 * index, level)
+                mix.play("harp", start + offset, harp[index], 2 - .25 * index, level)
             if late and 2 <= bar < mix.bars - 2:
                 if measure % 2 == 0 or block >= 2:
-                    mix.wood(start + .08, .8, -.19)
+                    mix.wood(start, .58, -.19)
                 if measure in (2, 3, 6):
-                    mix.wood(start + 1.74, .53, .29)
+                    mix.wood(start + 2.25, .48, .29)
                 if block == 2 and measure % 2:
-                    mix.wood(start + 2.55, .35, -.27)
+                    mix.wood(start + 3.5, .32, -.27)
             if not late and bar in (18, 22, 27, 35, 51, 56):
-                mix.wood(start + 1.89, .45, .27)
+                mix.wood(start + 2.5, .40, .27)
 
 
 def compose(bank, late):
@@ -363,23 +412,42 @@ def render(exe, track, title, output, target):
         result = subprocess.run([
             str(exe), "-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-i", str(raw),
             "-c:a", "libvorbis", "-q:a", "6", "-metadata", f"title={title}",
-            "-metadata", "artist=FirstGame", str(output),
+            "-metadata", "artist=FirstGame", "-metadata", f"BPM={BPM}", str(output),
         ], capture_output=True, text=True, encoding="utf-8", errors="replace")
         if result.returncode:
             raise SystemExit(result.stderr)
 
 
-def verify(path, bars):
+def verify_kicks(audio, bars, late):
+    mono = audio.mean(axis=1)
+    template = kick_wave()[:round(.085 * RATE)]
+    radius = round(.028 * RATE)
+    indices = np.arange(-radius, len(template) + radius)
+    first = LATE_KICK_IN if late else 0
+    strongest_offset = 0
+    for beat in range(first, bars * BAR):
+        sample = round(beat * BEAT * RATE)
+        window = mono[(sample + indices) % len(mono)]
+        best = int(np.argmax(signal.correlate(window, template, mode="valid")))
+        strongest_offset = max(strongest_offset, abs(best - radius))
+    assert strongest_offset < round(.012 * RATE), (late, strongest_offset)
+    print(f"PASS kick grid: {bars * BAR - first} beats, max offset {1000 * strongest_offset / RATE:.1f} ms")
+
+
+def verify(path, bars, late):
     audio, rate = sf.read(path, dtype="float32", always_2d=True)
     assert rate == RATE and audio.shape == (round(RATE * bars * BAR * BEAT), 2), path
     assert np.isfinite(audio).all(), path
     lufs, peak = levels(audio)
     assert -21 <= lufs <= -16 and peak <= -1.0, (path, lufs, peak)
-    rms_by_window = np.sqrt(np.mean(audio.reshape(-1, RATE // 5, 2) ** 2, axis=(1, 2)))
+    width = RATE // 5
+    windows = audio[:len(audio) // width * width].reshape(-1, width, 2)
+    rms_by_window = np.sqrt(np.mean(windows ** 2, axis=(1, 2)))
     assert np.min(rms_by_window) > .003, path
     seam = float(np.max(np.abs(audio[0] - audio[-1])))
     assert seam < .025, (path, seam)
     print(f"PASS {path.name}: {len(audio)/rate:.1f} s, {lufs:.1f} LUFS, {peak:.1f} dBTP, Loop-Sprung {seam:.5f}")
+    verify_kicks(audio, bars, late)
     return audio
 
 
@@ -388,12 +456,13 @@ def verify_crossfade(main, late):
     fade = np.linspace(0, 1, n, dtype=np.float32)[:, None]
     worst_peak = 0.0
     lowest_level = 1.0
-    for i in range(0, len(main), RATE // 5):
+    positions = range(0, len(main), RATE // 5)
+    for i in positions:
         clip = main[(np.arange(n) + i) % len(main)] * (1 - fade) + late[:n] * fade
         worst_peak = max(worst_peak, float(np.max(np.abs(clip))))
         lowest_level = min(lowest_level, float(np.sqrt(np.mean(clip ** 2))))
     assert worst_peak < .90 and lowest_level > .008, (worst_peak, lowest_level)
-    print(f"PASS 2,5 s Überblendung an {len(main)//(RATE//5)} Positionen: Peak {worst_peak:.3f}, niedrigster RMS {lowest_level:.3f}")
+    print(f"PASS 2.5 s crossfade at {len(positions)} positions: peak {worst_peak:.3f}, minimum RMS {lowest_level:.3f}")
 
 
 def main():
@@ -411,7 +480,7 @@ def main():
         args.output.mkdir(parents=True, exist_ok=True)
         for index, (file, title, _, target) in enumerate(tracks):
             render(args.ffmpeg, compose(bank, index == 1), title, args.output / file, target)
-    decoded = [verify(args.output / file, bars) for file, _, bars, _ in tracks]
+    decoded = [verify(args.output / file, bars, index == 1) for index, (file, _, bars, _) in enumerate(tracks)]
     verify_crossfade(*decoded)
 
 
