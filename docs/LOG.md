@@ -4,6 +4,10 @@ updated: 2026-12-07
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-07 · Codex · Hydra A mit sieben voll eingefärbten Elementköpfen
+- Variante A in Blender umgesetzt und mit je 32 offenen und geschlossenen Drehstufen pro Element exportiert. Drei Töne auf allen Schuppen, gemeinsame Leuchtbögen und alte Ansatzpunkte. Quelle in `tests/tools/bosses/build_hydra.py`, Ausgabe unter `formstudien/elementkoepfe/`.
+- Format, Paletten, Anker und Glühmasken PASS. Einbau und Laufzeit NOT RUN. [[Boss-Design]] E4 und [[DECISIONS]] aktualisiert.
+
 ### 2026-12-07 · Codex · Nebelgrat-Böden gewählt, Hydra A mit Kopffarben und Schwanzschleife
 - Nebelgrat behält E1, E2, E4, F1, G1 und G4. Hydra-Studien A–C, Wahl A, fünf Kopffarben und Schwanz in 24 Bildern, zwei Tafeln, WebP und Blender-Quelle in `FirstGame_ArtPack/bosses/hydra_2026-12/formstudien/`.
 - Auswahlabgleich, Sichtprüfung und Schwanzschleife PASS. Kopf-Ummodellierung, Bodenmaterialien und Spieleinbau NOT RUN. [[Boss-Design]] E4 und [[DECISIONS]] aktualisiert.

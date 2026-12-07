@@ -1,0 +1,9 @@
+{
+  "fire":      {"name": "Feuer",      "schuppen": ["#592B29", "#AC492E", "#E3884B"], "leuchten": "#FFD36A"},
+  "ice":       {"name": "Eis",        "schuppen": ["#244353", "#487D9B", "#90C9E0"], "leuchten": "#BFF3FF"},
+  "lightning": {"name": "Blitz",      "schuppen": ["#272E5D", "#4D59A4", "#A2ACE9"], "leuchten": "#D8ECFF"},
+  "wind":      {"name": "Wind",       "schuppen": ["#25402C", "#507947", "#9FC17F"], "leuchten": "#B8F27A"},
+  "earth":     {"name": "Erde",       "schuppen": ["#3E3029", "#77583F", "#B59B72"], "leuchten": "#D5AE65"},
+  "light":     {"name": "Licht",      "schuppen": ["#64512D", "#AC8951", "#ECD39A"], "leuchten": "#FFF0B0"},
+  "dark":      {"name": "Dunkelheit", "schuppen": ["#342540", "#634683", "#B28DC4"], "leuchten": "#E7B8FF"}
+}

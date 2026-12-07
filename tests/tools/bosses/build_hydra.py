@@ -50,6 +50,10 @@ RAMPS = {
 }
 EYE = '#fff1b0'
 INK = '#0a0c18'      # outline of sprites and necks
+# Pure green IDs separate all scaly surfaces from the horns, teeth and glow
+# in the optional art-only A-head render. The shared import keeps RAMPS.
+HEAD_A_SKIN = ('#001800', '#003000', '#006400', '#009800', '#00d000')
+HEAD_A_SEAM = ('#000c00', '#002300', '#004b00', '#007e00', '#00b400')
 
 
 def hex_rgb(h):
@@ -64,7 +68,7 @@ except ImportError:
 
 
 # ------------------------------------------------------------------------------------------------ Blender side
-def blender_main(out_dir):
+def blender_main(out_dir, form_a=False):
     import bpy
     from mathutils import Vector, Matrix, Euler
     from bpy_extras.object_utils import world_to_camera_view
@@ -152,6 +156,8 @@ def blender_main(out_dir):
             e.color = (*lin(h), 1)
         return r
 
+    ramps = RAMPS if not form_a else {**RAMPS, 'scale': HEAD_A_SKIN, 'scale_seam': HEAD_A_SEAM}
+
     def toon(name, ramp=None, seam=None, cell=0.0, bump=0.0, emit=None):
         m = bpy.data.materials.new(name)
         m.use_nodes = True
@@ -171,7 +177,7 @@ def blender_main(out_dir):
         diff.inputs[0].default_value = (1, 1, 1, 1)
         s2r = N.new('ShaderNodeShaderToRGB')
         L.new(diff.outputs[0], s2r.inputs[0])
-        base = band_ramp(N, RAMPS[ramp])
+        base = band_ramp(N, ramps[ramp])
         L.new(s2r.outputs[0], base.inputs[0])
         col = base.outputs[0]
         if cell > 0:
@@ -194,7 +200,7 @@ def blender_main(out_dir):
                 cut.operation = 'LESS_THAN'
                 cut.inputs[1].default_value = 0.045
                 L.new(vor.outputs['Distance'], cut.inputs[0])
-                dark = band_ramp(N, RAMPS[seam])
+                dark = band_ramp(N, ramps[seam])
                 L.new(s2r.outputs[0], dark.inputs[0])
                 mix = N.new('ShaderNodeMix')
                 mix.data_type = 'RGBA'
@@ -282,15 +288,20 @@ def blender_main(out_dir):
     def build_head(open_mouth):
         root = link(bpy.data.objects.new('head_root', None))
         parts = [root]
+        skull_radii = [0.25, 0.29, 0.25, 0.19, 0.155, 0.115]
+        jaw_radii = [0.17, 0.15, 0.11, 0.07]
+        if form_a:
+            skull_radii = [0.25, 0.31, 0.29, 0.235, 0.185, 0.133]
+            jaw_radii = [0.20, 0.18, 0.145, 0.09]
         sk = chain('skull', [(-0.42, 0, 0.02), (-0.18, 0, 0.10), (0.10, 0, 0.10), (0.38, 0, 0.04), (0.62, 0, -0.01), (0.84, 0, -0.04)],
-                   [0.25, 0.29, 0.25, 0.19, 0.155, 0.115], M['scale_fine'], parent=root, scale=(1, 1.3, 0.8))
+                   skull_radii, M['scale_fine'], parent=root, scale=(1, 1.3, 0.8))
         parts.append(sk)
         jaw_root = link(bpy.data.objects.new('jaw_root', None))
         jaw_root.parent = root
         jaw_root.location = (-0.22, 0, -0.08)
         parts.append(jaw_root)
         jaw = chain('jaw', [(0, 0, -0.02), (0.35, 0, -0.08), (0.66, 0, -0.08), (0.92, 0, -0.05)],
-                    [0.17, 0.15, 0.11, 0.07], M['scale_fine'], parent=jaw_root, scale=(1, 1.1, 0.62))
+                    jaw_radii, M['scale_fine'], parent=jaw_root, scale=(1, 1.1, 0.62))
         parts.append(jaw)
         if open_mouth:
             jaw_root.rotation_euler = (0, math.radians(34), 0)
@@ -303,8 +314,10 @@ def blender_main(out_dir):
                 x = 0.22 + k * 0.13
                 parts.append(cone('tu%d%d' % (side, k), (x, side * (0.10 - k * 0.008), -0.07), (x + 0.02, side * (0.10 - k * 0.008), -0.17 + k * 0.006), 0.03, M['tooth'], parent=root))
                 parts.append(cone('tl%d%d' % (side, k), (0.26 + k * 0.13, side * (0.085 - k * 0.008), -0.02), (0.27 + k * 0.13, side * (0.085 - k * 0.008), 0.07), 0.026, M['tooth'], parent=jaw_root))
-            parts.append(ball('eye%d' % side, (0.20, side * 0.20, 0.12), 0.068, M['eye'], parent=root))
-            parts.append(chain('brow%d' % side, [(0.02, side * 0.15, 0.17), (0.22, side * 0.18, 0.18), (0.38, side * 0.13, 0.12)], [0.07, 0.06, 0.025], M['scale_fine'], subdiv=1, parent=root))
+            eye_y = 0.259 if form_a else 0.20
+            brow_offset = 0.048 if form_a else 0
+            parts.append(ball('eye%d' % side, (0.20, side * eye_y, 0.12), 0.068, M['eye'], parent=root))
+            parts.append(chain('brow%d' % side, [(0.02, side * (0.15 + brow_offset), 0.17), (0.22, side * (0.18 + brow_offset), 0.18), (0.38, side * (0.13 + brow_offset), 0.12)], [0.07, 0.06, 0.025], M['scale_fine'], subdiv=1, parent=root))
             parts.append(ball('nostril%d' % side, (0.80, side * 0.075, 0.05), 0.03, M['throat'], parent=root))
             parts.append(chain('horn%d' % side, [(-0.14, side * 0.15, 0.20), (-0.42, side * 0.27, 0.36), (-0.70, side * 0.31, 0.40), (-0.90, side * 0.27, 0.31)],
                                [0.075, 0.055, 0.032, 0.008], M['bone'], parent=root))
@@ -353,6 +366,11 @@ def blender_main(out_dir):
                 for mt in mats:
                     o.data.materials.append(mt)
         data['head'][tag] = frames
+
+    if form_a:
+        (out / 'renders.json').write_text(json.dumps(data, indent=1), encoding='utf-8')
+        print('HYDRA A HEAD RENDERS DONE', out)
+        return
 
     # ================================================================ body: back, spines and a tail coil above the water
     clear_except([cam])
@@ -405,7 +423,7 @@ def blender_main(out_dir):
 
 if IN_BLENDER:
     argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-    blender_main(argv[0])
+    blender_main(argv[0], form_a='--form-a' in argv[1:])
     raise SystemExit(0)
 
 

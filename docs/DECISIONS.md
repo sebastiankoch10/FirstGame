@@ -5,6 +5,7 @@ updated: 2026-12-07
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
 ## Antworten des Nutzers (03.12.2026)
+- **2026-12-07 · Hydra A, ganze Köpfe in Elementfarben (Nutzer):** Alle Schuppen des Kopfes einschließlich der zuvor grünen Vorderseite tragen die Farbe ihres Elements. Grün bleibt bei der grünen Windpalette. Sieben Elementfassungen, drei Schuppentöne pro Kopf und eigene Leuchtmasken für Augen und Kehle. Die bisherige Reihenfolge der Kampfelemente bleibt ([[Boss-Design]] E4).
 - **2026-12-07 · Hydra A, Kopffarben und schwimmender Schwanz (Nutzer):** Formstudie A ist gewählt. Die fünf Köpfe unterscheiden sich farblich. Grün bleibt auf den vorderen Schuppen. Der Schwanz schwimmt als fortlaufende Bewegung bei allen Aktionen. Codex färbt Scheitel und Flanken unter Beibehaltung der Elementakzente an Augen und Kehle und entwirft eine Schleife über 24 Bilder ([[Boss-Design]] E4).
 - **2026-12-07 · Nebelgrat, Böden gewählt (Nutzer):** E3 (Lesart des diktierten „I3“), F2, F3, F4, G2 und G3 entfallen. E1, E2, E4, F1, G1 und G4 bleiben. D3 war bereits bei den Requisiten ausgeschlossen.
 - **2026-12-07 · Hydra ummodellieren, erst drei Formstudien (Nutzer):** Für diese Studien übernimmt Codex die vorhandene Figur als Vorlage. Gefragt ist die Überarbeitung der bestehenden Formen. Kopfzahl, Phasen, Elemente, Angriffe und Arena bleiben erhalten ([[Boss-Design]] E4).

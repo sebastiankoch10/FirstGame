@@ -1,6 +1,6 @@
 # Hydra · Drei Formstudien · 07.12.2026
 
-[Aktuelle Spielaufnahme](referenz_spiel.png) · [Vergleich A–C](vergleich.png) · [Fünf Kopffarben zu A](kopffarben_a.png)
+[Aktuelle Spielaufnahme](referenz_spiel.png) · [Vergleich A–C](vergleich.png) · [Sieben Elementköpfe zu A](elementkoepfe/alle_elemente.png)
 
 Die drei Entwürfe verwenden den breit im Wasser liegenden Rücken, die hellen Rückenstacheln, den Schwanz und die drei Hälse der bestehenden Startpose. Die Augen- und Kehlakzente zeigen dieselben drei Elemente. Die Tafel zeigt die Konturen mit einer vereinfachten Wasserlinie und einheitlichem Licht.
 
@@ -14,15 +14,9 @@ Die drei Entwürfe verwenden den breit im Wasser liegenden Rücken, die hellen R
 
 ## Kopffarben
 
-| Kopf | Farbe an Scheitel und Flanken | Element in Augen und Kehle |
-|---|---|---|
-| 1 | Eisblau | Eis |
-| 2 | Goldocker | Blitz |
-| 3 | Violett | Dunkelheit |
-| 4 | Blau­türkis | Eis |
-| 5 | Kupferrot | Blitz |
+Form A ist als Kopf mit breiterem Kiefer aus Blender gerendert. Alle Schuppen des Kopfsprites einschließlich Schnauze, Kiefer und Halsansatz tragen die jeweilige Elementfarbe. Es gibt je eine Fassung für Feuer, Eis, Blitz, Wind, Erde, Licht und Dunkelheit, jeweils in drei Schuppentönen. Grün gehört zur Windfassung. Hörner und Zähne behalten den Knochenton, Augen und Kehle ihre eigene Leuchtebene.
 
-Die Farbtafel legt den farbigen Bereich hinter der grünen Schnauze an. Vordere Schuppen und Hals behalten das vorhandene Grün. Die Hörner, Zähne und hellen Halsplatten bleiben in ihrer bisherigen Farbe. Für die neu hinzukommenden Köpfe unterscheiden sich die Kopfschuppen. Augen und Kehlen tragen weiter die Farbe ihres Elements. Beide Farbvarianten eines Elements bleiben dadurch im Kampf als dasselbe Element erkennbar.
+Die drei Startköpfe sind Eis, Blitz und Dunkelheit. Kopf 4 und 5 verwenden bei der bisherigen Phasenfolge erneut Eis und Blitz. Die [alte Teilfärbung](kopffarben_a.png) ist durch die voll eingefärbten Köpfe ersetzt. [Startköpfe](elementkoepfe/startkoepfe.png) · [Dateiformat, Maße und Einbauzuordnung](elementkoepfe/README.md)
 
 ## Schwanz
 
@@ -35,7 +29,7 @@ Der bestehende Schwanz rechts am Rücken ist als eigenes, animiertes Blender-Net
 
 Der Schwanz ist im gleichen Metermaß wie die Hydra aufgebaut. Der Wurzelpunkt in Körperkoordinaten liegt bei `(3.0, 0.6, −0.5) m`, die Wasserlinie in der Vorschau bei `Z = 0`. Atlas und Tafeln nutzen wie die Körpersprites 50 Kunstpixel pro Meter und 35° Blickneigung. Im Atlas liegt der projizierte Körperursprung bei ungefähr `(−98.5, 66.5)` px relativ zur linken oberen Zellenecke. Der Alt-Schwanz steckt in den derzeitigen Körperbildern. Beim Einbau sind die Körperbilder ohne eingebrannten Schwanz neu auszugeben. Die Schwanzphase soll an der fortlaufenden Bosszeit hängen, über Ankündigung und Wirkung von Angriffen hinweg. Position und Wassergrenze folgen Körper und Wasserhöhe im Spiel.
 
-Form- und Farbvergleich mit integriertem ImageGen aus einer bestehenden Spielaufnahme. **PASS** für Tafeln, Zählung, 24 verschiedene Renderbilder, festen Wurzelpunkt, Wasserlinie und Schleifenschluss. **NOT RUN** für die farbigen Kopfmodelle in Blender und für den Einbau im Spiel.
+Formvergleich und ältere Teilfärbung entstanden mit ImageGen aus einer bestehenden Spielaufnahme. **PASS** für die neuen Kopfbögen und Leuchtmasken, 24 verschiedene Schwanzbilder, festen Wurzelpunkt, Wasserlinie und Schleifenschluss. **NOT RUN** für Einbau und Wiedergabe im Spiel.
 
 <details>
 <summary>ImageGen-Prompt</summary>
