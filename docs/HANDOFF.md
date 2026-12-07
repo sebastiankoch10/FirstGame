@@ -5,7 +5,7 @@ agent: Codex
 ---
 # Übergabe
 
-**Zuletzt dran: Codex, 07.12.2026** · Nutzer hat 24 Requisitengruppen für Burg Nebelgrat gewählt. Die zwölf Bodenvorschläge für dieselbe Auswahlrunde liegen in `FirstGame_ArtPack/world3d/nebelgrat/auswahl/`. Hydra und die Pakete A–F stehen unten und in [[LOG]].
+**Zuletzt dran: Codex, 07.12.2026** · Nebelgrat: 24 Requisitengruppen und sechs Böden gewählt. Hydra: Form A gewählt, fünf Kopffarben und eigenständige Schwanzschleife in `FirstGame_ArtPack/bosses/hydra_2026-12/formstudien/`. Laufender Hydra-Einbau und die Pakete A–F stehen unten und in [[LOG]].
 
 ## Stand
 - **Akt 1** (Nutzer 06.12.): Wald → Tempel → Versunkener Tempel, alle drei in `RoomWorld3D` ([[Welt 3D]]). Der 2D-Wald bleibt bis zur Abnahme hinter `global.forest_2d`.
@@ -22,7 +22,8 @@ agent: Codex
 
 ## Offen (Information)
 
-- **Nebelgrat:** Auswahl der Böden durch den Nutzer. Grundriss, 3D-Bausatz, Platzierung und Einbau stehen aus. [[Visuelles Leitbild & Animation]] 4.3.
+- **Nebelgrat:** Grundriss, 3D-Bausatz, fertige Bodenmaterialien, Platzierung und Einbau stehen aus. [[Visuelles Leitbild & Animation]] 4.3.
+- **Hydra-Figur:** Farbtafel und Schwanzschleife (24 Bilder, Blender und Atlas) geliefert. Kopf-Ummodellierung zu A, Körperbilder ohne eingebrannten Schwanz und Einbau der fortlaufenden Bewegung stehen aus. [[Boss-Design]] E4.
 - **Hydra:** Held kann ins Becken laufen, Truhe kann im Becken liegen, Schadenszahlen am Körper, flaches Becken, Biss als Platzhalter ([[Bugs & Ideen]] „Hydra Teil 1“).
 - **Oberfläche:** Bei 1080p streckt GameMaker die GUI um 1,5 mit Punktabtastung ([[Bugs & Ideen]] Paket F (1)).
 - **Empfehlung Balancing (nicht geändert):** Samurai über die Zeit etwa −29 %; mit Bossen × 6 schaffte kein Bot das Levelende in 45 Minuten ([[Bugs & Ideen]] Paket C).

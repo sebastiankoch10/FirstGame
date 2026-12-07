@@ -4,6 +4,10 @@ updated: 2026-12-07
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-07 · Codex · Nebelgrat-Böden gewählt, Hydra A mit Kopffarben und Schwanzschleife
+- Nebelgrat behält E1, E2, E4, F1, G1 und G4. Hydra-Studien A–C, Wahl A, fünf Kopffarben und Schwanz in 24 Bildern, zwei Tafeln, WebP und Blender-Quelle in `FirstGame_ArtPack/bosses/hydra_2026-12/formstudien/`.
+- Auswahlabgleich, Sichtprüfung und Schwanzschleife PASS. Kopf-Ummodellierung, Bodenmaterialien und Spieleinbau NOT RUN. [[Boss-Design]] E4 und [[DECISIONS]] aktualisiert.
+
 ### 2026-12-07 · Codex · Nebelgrat, Ausstattung gewählt und Böden zur Auswahl
 - Die zwölf ausgeschlossenen Ausstattungsentwürfe und die 24 gewählten Gruppen im Auswahlkatalog erfasst. Eine Materialtafel zeigt zwölf Böden in `FirstGame_ArtPack/world3d/nebelgrat/auswahl/boeden_efg.png`.
 - Bildtafeln und Kürzel PASS. Kacheln, 3D-Bau und Einbau NOT RUN. [[Visuelles Leitbild & Animation]] 4.3, [[DECISIONS]] und HANDOFF nachgezogen.

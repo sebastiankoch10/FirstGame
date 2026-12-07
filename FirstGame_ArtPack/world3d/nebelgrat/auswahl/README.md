@@ -36,9 +36,11 @@ Gewählt sind 24 Gruppen. Die Originaltafeln bleiben als Nachschlagewerk erhalte
 | 8 | Trockengestell mit Mänteln | Bogenständer mit Truhe | Spieltisch mit Hockern | Truhe in beleuchteter Nische |
 | 9 | Regenfässer mit Rinne | Seilwinde für das Fallgatter | Waschplatz mit Stoffschirm | Fässer auf niedrigen Böcken |
 
-## Böden · Auswahl offen
+## Böden · Auswahl vom 07.12.2026
 
-[Materialtafel mit 12 Bodenvorschlägen](boeden_efg.png). Sechs Kürzel streichen, sechs Oberflächen bleiben. Je zwei pro Zeile sind ein Richtwert für die Verteilung.
+[Materialtafel mit 12 Bodenvorschlägen](boeden_efg.png).
+
+**Gewählt sind E1, E2, E4, F1, G1 und G4.** Ausgeschlossen sind E3, F2, F3, F4, G2 und G3. „I3“ aus der Antwort wird als E3 gelesen, die schmalen Schieferriegel auf der Tafel. F1 ist der einzige gewählte Innenboden.
 
 | Außenpflaster und Wehrgang | Innenräume | Naturboden und Übergänge |
 |---|---|---|
