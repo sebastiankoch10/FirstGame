@@ -92,10 +92,11 @@ function w3_zero() {
 
 /// Upright: what is drawn next stands as a camera-facing billboard with its foot at (_x,_y). No-op outside the 3D level.
 /// _z: height of the foot (up = negative) for what does not stand on the floor (a flame in its bowl, scripts/w3_pixfx).
-function w3_up(_x,_y,_cam=true,_z=undefined) {
+/// _pull: how far it moves toward the camera along its ray (same place and size in the picture, only the depth changes).
+function w3_up(_x,_y,_cam=true,_z=undefined,_pull=W3_PULL) {
     if(!global.w3_draw)return;
     var W=global.w3;W.am=1;W.ax=_x;W.ay=_y;
-    var b=W.basis,gz=is_undefined(_z) ? w3_floor_z(_x,_y) : _z,dx=_x-b.cx,dy=_y-b.cy,dz=gz-b.cz,len=sqrt(dx*dx+dy*dy+dz*dz),t=1-W3_PULL/max(W3_PULL+1,len);
+    var b=W.basis,gz=is_undefined(_z) ? w3_floor_z(_x,_y) : _z,dx=_x-b.cx,dy=_y-b.cy,dz=gz-b.cz,len=sqrt(dx*dx+dy*dy+dz*dz),t=1-_pull/max(_pull+1,len);
     var px=b.cx+dx*t,py=b.cy+dy*t,pz=b.cz+dz*t,dep=(py-b.cy)*b.fy+(pz-b.cz)*b.fz,s=dep*dtan(W3_FOV*.5)/(VIEW_H*.5);
     // input (x,y) -> foot' + s*(R*(x-_x) - U*(y-_y)); input z is dropped
     var m=array_create(16,0); // a fresh array per call: matrix_set must not see it change before the batch is drawn
@@ -748,7 +749,7 @@ function w3_lm_set(_surf,_rect) {
 /// ObjectPlayer Step: the camera follows the player; the logical 2D view (spawns, culling, targeting) becomes the
 /// bounding box of the visible ground, which in perspective is a trapezoid (wider and deeper in the north).
 function w3_camera_follow(_pl,_cam) {
-    var W=global.w3;W.fx=round(_pl.x);W.fy=round(_pl.y);W.basis=w3_basis(W.fx,W.fy);W.view=w3_view_matrix(W.fx,W.fy);
+    var W=global.w3,f=hydra_focus(_pl.x,_pl.y);W.fx=round(f[0]);W.fy=round(f[1]);W.basis=w3_basis(W.fx,W.fy);W.view=w3_view_matrix(W.fx,W.fy); // the hydra holds its arena in the picture (scripts/hydra_boss)
     var tl=w3_unproject(0,0),tr=w3_unproject(VIEW_W,0),bl=w3_unproject(0,VIEW_H),br=w3_unproject(VIEW_W,VIEW_H);
     var x0=min(tl[0],bl[0]),x1=max(tr[0],br[0]),y0=min(tl[1],tr[1]),y1=max(bl[1],br[1]);
     camera_set_view_size(_cam,round(x1-x0),round(y1-y0));camera_set_view_pos(_cam,round(x0),round(y0));
@@ -800,6 +801,7 @@ function w3_draw_instances() {
     array_sort(list,function(_a,_b){return instance_exists(_b) && instance_exists(_a) ? sign(_b.depth-_a.depth) : 0;});
     w3_shadow_pass(list);
     w3_pix_under(); // rings on the water, banks of the mist (scripts/w3_pixfx)
+    hydra_solid_draw(); // pool, necks, body and heads of the hydra write the depth before any figure (scripts/hydra_boss)
     var F=W.pix.flames,fn=array_length(F),fi=0; // flames stand between the figures north and south of them
     for(var i=0;i<array_length(list);i++) {
         var o=list[i];if(!instance_exists(o))continue;

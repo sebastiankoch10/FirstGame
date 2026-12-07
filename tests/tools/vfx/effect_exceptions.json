@@ -500,6 +500,11 @@
    "status": "bleibt",
    "grund": "Licht, Wetter, Nachbearbeitung"
   },
+  "hydra_boss.hydra_pool_draw": {
+   "max": 4,
+   "status": "bleibt",
+   "grund": "Becken der Hydra (Nutzer 07.12.: Hydra ohne Codex, der Agent zeichnet selbst); flache Ellipse bis zum Wasser der Arena in Teil 2"
+  },
   "map_markers.map_marker_arrow": {
    "max": 2,
    "status": "bleibt",

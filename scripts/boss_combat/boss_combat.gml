@@ -11,7 +11,10 @@ function boss_definitions() {
         {id:"mini_thornkeeper",name:"Dornenhueter",at:1500,main:false,tier:2,hp:8000,contact:14,bullet:10,strike:52,lob:30,species:"plant",reward:16,individual:true},
         {id:"storm_warden",name:"ASCHENFLUEGEL",at:300,main:true,tier:2,hp:9200,contact:16,bullet:12,strike:86,lob:44,species:"dragon",reward:30,individual:true},
         {id:"twins",name:"DIE ZWILLINGSHEXEN",at:300,main:true,tier:2,hp:13000,contact:0,bullet:12,strike:50,lob:35,species:"witches",reward:30,individual:true},
-        {id:"behemoth",name:"SUMPFBEHEMOTH",at:300,main:true,tier:2,hp:9200,contact:14,bullet:12,strike:55,lob:32,species:"behemoth",reward:30,individual:true}
+        {id:"behemoth",name:"SUMPFBEHEMOTH",at:300,main:true,tier:2,hp:9200,contact:14,bullet:12,strike:55,lob:32,species:"behemoth",reward:30,individual:true},
+        // the hydra of the sunken temple (07.12.2026, Boss-Design E4): first values after the dragon, no contact damage
+        // (it stays in its pool); lives only there (scripts/hydra_boss)
+        {id:"hydra",name:"DIE HYDRA",at:300,main:true,tier:2,hp:9200,contact:0,bullet:12,strike:86,lob:44,species:"hydra",reward:30,individual:true}
     ];
     return defs;
 }
@@ -83,6 +86,7 @@ function boss_spawn(_id) {
     var d=boss_definition(_id);
     if(!is_struct(d) || !instance_exists(ObjectPlayer) || instance_exists(ObjectBossMonster)) return noone;
     if(d.main && !boss_v2_available(boss_v2_definition(_id)))return noone;
+    if(d.species=="hydra" && !hydra_world_ok())return noone; // only in the sunken temple; hydra_init puts it into the pool of the hall
     var pl=ObjectPlayer,px=pl.x,py=pl.y;
     var best_x=clamp(px+280,80,room_width-80),best_y=py,best_distance=0;
     for(var i=0;i<8;i++) {

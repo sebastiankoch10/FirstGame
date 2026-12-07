@@ -1,6 +1,6 @@
 ---
 tags: [system, bosse]
-updated: 2026-12-05
+updated: 2026-12-07
 ---
 # Boss-Testmodus
 
@@ -12,6 +12,7 @@ Entwicklermenü „Testmodus“ im Hauptmenü (bis 25.11. „Boss testen“). Vi
   - **Bosskampf:** Boss oder Zufallsboss, Minute, Klasse, Build, Schwierigkeit, Einzelangriff, Seed; Direktstart „Drache / Minute 30 / alle neun“ (seit 28.11.: neun Fähigkeiten hat nur der dritte Hauptboss).
     - Die Spielminute bestimmt wie im Run die Stufe: bis Minute 19 drei, Minute 20–29 sechs, Minute 30 neun Fähigkeiten (`boss_v2_schedule_count`). Auswählbar sind auch alle drei Minibosse.
     - `boss_test_start(…, _unlock)` und das Szenario-Feld `unlock` (3, 6, 9) legen die Stufe unabhängig von der Minute fest.
+    - **Bosse mit eigener Welt (seit 07.12.):** Die Hydra (`world:"schrein"` im Katalog) startet über `boss_test_level` im Versunkenen Tempel in 3D; nach dem Spawn stellt `hydra_test_place` den Helden vor das Becken. Der Zufallsboss wählt keinen Boss mit `order_only`.
   - **Freie Szene** (seit 25.11.): Level, Spielminute (0–30), Klasse, Build (leer, ausgewogen, zufällig), ein zusätzlicher Zauber auf Stufe 1/3/5/7/9, volle Ausrüstung (magisch, selten, episch), Gegner normal oder keine. Ohne geplante Bosse. Funktionen `scene_test_start`, `scene_test_pending_start`, `scene_test_spells`.
 - Tasten im Test:
   - F1 Unverwundbarkeit, F2 Heilen, F3 Phase, F4 Boss-HP 25 %, F5 Attacke
@@ -45,7 +46,7 @@ Entwicklermenü „Testmodus“ im Hauptmenü (bis 25.11. „Boss testen“). Vi
   - Spielminute −5 / −1 / +1 / +5: Stärke der gerufenen Monster (gleiche Faktoren wie der Run).
   - Fähigkeiten: alle aktiven und passiven des Angebots mit −, + und „9“, Rang 0 entfernt; je drei Plätze wie im Spiel (seit 04.12.; 02.–04.12. vier). Ein Knopf mit drei Buchstaben (z. B. „ABA“) schaltet die Wahlränge 3/6/9 durch (`troom_variant_cycle`).
   - Monster: Skelettkrieger, -späher, -wache, Waldfee, Waldschlange, Irrwisch (auch Elite), Elite-Krieger; Anzahl in Zehnern (seit 05.12., Nutzer: 1, 10, 20 … 100; „-“ und „+“ am Feld, das Feld selbst läuft nach 100 wieder auf 1; `troom_count_step`); alle entfernen. Die Puppe zeigt Zauberzustände am ganzen Körper wie jeder Gegner (`rx_status_color`). Einen echten Stufenaufstieg mit Karten gibt der Knopf über dem Testhilfen-Knopf ([[UI, HUD & Menüs]]).
-  - Bosse: drei Minibosse, Sumpfbehemoth, Zwillingshexen, Drache (alle neun Fähigkeiten, Ultimate-Kampf); ein neuer ersetzt den alten; Boss entfernen.
+  - Bosse: drei Minibosse, Sumpfbehemoth, Zwillingshexen, Drache (alle neun Fähigkeiten, Ultimate-Kampf), Hydra (seit 07.12., nur im Versunkenen Tempel, sonst ein Hinweis); ein neuer ersetzt den alten; Boss entfernen.
 - **Dateien:** `scripts/test_room` (`troom_*`); Haken in `boss_test_mode` (Modus „room“, Neustart, Ende), `ObjectController` Step und Draw GUI, `ObjectMonster` Step und Draw, `world_progression`, `spell` (Ein-Treffer-Hilfe schont die Puppe).
 - **Tests:** Feature-Suite, 21 Prüfungen beim Schwertmeister (Aufbau, Puppe, Fähigkeiten, Stufe, Punkte, Ausrüstung, Minute, Monster, Bosse, Menü mit Klick, Ende), Bilder `world-test-room`, `test-room-hud`, `test-room-menu`.
 

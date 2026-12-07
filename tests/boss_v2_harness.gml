@@ -37,7 +37,9 @@ function bt_contact(_h) {
     ObjectPlayer.x=g.x+lengthdir_x(dist,angle);ObjectPlayer.y=g.y+lengthdir_y(dist,angle)+10;
 }
 function bt_catalog_tests() {
-    var catalog=boss_v2_catalog(),snapshots=[];bt_check(array_length(catalog)==3,"Exactly three implemented main boss definitions");
+    // bosses with order_only (the hydra, 07.12.2026) stand only in their own level and are tested there (world suite)
+    var all_defs=boss_v2_catalog(),catalog=[],snapshots=[];for(var k=0;k<array_length(all_defs);k++)if(!variable_struct_exists(all_defs[k],"order_only"))array_push(catalog,all_defs[k]);
+    bt_check(array_length(catalog)==3,"Exactly three implemented main boss definitions in the random pool");
     for(var k=0;k<array_length(catalog);k++) {
         var def=catalog[k];bt_check(array_length(def.abilities)==9 && boss_v2_available(def),def.id+" has nine real available abilities and imported actor art");
         for(var minute_index=0;minute_index<3;minute_index++) {

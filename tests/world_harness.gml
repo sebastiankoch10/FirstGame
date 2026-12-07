@@ -37,7 +37,7 @@ function wp_check(_ok,_msg) {
 function wp_init() {
     if(variable_global_exists("wp_ready"))return;
     global.wp_ready=true;global.wp_checks=0;global.wp_failed=false;global.wp_failures=[];global.wp_metrics={};
-    global.wp_names=["open","forward","back","zigzag","still","seed","load","crowd","run","forest","temple","shrine","shrineway"];global.wp_case=0;global.wp_stage=0;global.wp_frame=0;
+    global.wp_names=["open","forward","back","zigzag","still","seed","load","crowd","run","forest","temple","shrine","shrineway","hydra"];global.wp_case=0;global.wp_stage=0;global.wp_frame=0;
     global.wp_move=-1;global.wp_done=false;global.wp_court=[];
 }
 function wp_menu_tick() {
@@ -50,7 +50,7 @@ function wp_menu_tick() {
         wp_check(started,"the run from minute 24 starts");global.wp_stage=1;global.wp_frame=0;return;
     }
     menu_mode="main";menu_activate(0);menu_activate(0);
-    global.wp_stage=1;global.wp_frame=0;menu_activate(string_pos("shrine",global.wp_names[global.wp_case])==1 ? 2 : (global.wp_names[global.wp_case]=="temple" ? 1 : 0)); // "temple": level 2; "shrine...": level 3, the sunken temple (both 3D)
+    global.wp_stage=1;global.wp_frame=0;menu_activate((string_pos("shrine",global.wp_names[global.wp_case])==1 || global.wp_names[global.wp_case]=="hydra") ? 2 : (global.wp_names[global.wp_case]=="temple" ? 1 : 0)); // "temple": level 2; "shrine..." and "hydra": level 3, the sunken temple (both 3D)
 }
 /// Per-case trackers (reset when a case starts).
 function wp_track_reset() {
@@ -559,6 +559,43 @@ function wp_controller_tick() {
                     if(instance_exists(e))with(e)instance_destroy();
                     wp_next_case();
                 }
+            }
+        } break;
+        case "hydra": {
+            // The hydra of the sunken temple, part 1 (07.12.2026, scripts/hydra_boss): figure in the pool of the hall, hit
+            // shapes, the camera, the shown bite (no hit yet), never drawn at random, the death.
+            if(f==4) {
+                var b=boss_spawn("hydra"),L=w3_level(),c=hydra_config();global.wp_hy=b;
+                wp_check(instance_exists(b) && b.boss_id=="hydra" && b.v2_enabled && b.v2_kind=="hydra","the hydra spawns in the sunken temple as a main boss of its own kind");
+                if(!instance_exists(b)){wp_next_case();break;}
+                hydra_test_place(b);
+                var H=b.hyd,alive=0;for(var i=0;i<array_length(H.necks);i++)if(H.necks[i].alive)alive++;
+                wp_check(H.bx==L.boss[0] && H.by==L.boss[1] && b.x==H.bx && b.y==H.by && dwp_in_court(b.x,b.y),"its pool lies at the boss point of the hall");
+                wp_check(alive==3 && array_length(H.necks)==5 && hydra_parts_data().steps==32 && sprite_get_number(spr_hydra_head_closed)==32,"three heads to start with (five necks prepared), heads in 32 directions");
+                wp_check(b.dp.active && array_length(b.dp.shapes)==9 && combat_body_distance(b,b.dp.shapes[0][0],b.dp.shapes[0][1])==0,"heads and necks are hit shapes of the boss ("+string(array_length(b.dp.shapes))+")");
+                var ok=true;for(var i=0;i<20;i++)if(boss_v2_pick(-1)=="hydra")ok=false;
+                wp_check(ok && boss_test_level("hydra")==2 && boss_test_level("storm_warden")==-1,"the hydra is never drawn at random; the test mode takes it to level 3");
+                wp_check(pl.y>H.by+c.pool[1] && !instance_exists(ObjectMonster),"the hero stands in front of the pool");
+            }
+            if(f>4 && !instance_exists(global.wp_hy) && !variable_global_exists("wp_hy_dead")){wp_check(false,"the hydra vanished early");wp_next_case();break;}
+            if(f==100) {
+                var b=global.wp_hy,H=b.hyd,c=hydra_config(),k=H.necks[1],C=hydra_curve(k,H.fz);
+                wp_check(global.w3.fx==round(H.bx) && global.w3.fy==round(H.by+c.cam_dy),"the camera holds pool, necks and the ground in front of them ("+string(global.w3.fx)+"/"+string(global.w3.fy)+")");
+                wp_check(abs(C[9]-k.hx)<.01 && abs(C[11]-(H.fz-k.hh))<.01 && C[2]>H.fz,"each neck runs from below the water up to its head");
+                global.wp_hy_reach=0;global.wp_hy_hp=pl.hp;
+            }
+            if(f>100 && f<=420){var H=global.wp_hy.hyd;for(var i=0;i<array_length(H.necks);i++){var k=H.necks[i];if(k.alive)global.wp_hy_reach=max(global.wp_hy_reach,point_distance(k.rx,k.ry,k.hx,k.hy));}}
+            if(f==420) {
+                wp_check(global.wp_hy_reach>200,"a head stretches its neck far towards the hero ("+string(round(global.wp_hy_reach))+" px from its root)");
+                wp_check(pl.hp>=global.wp_hy_hp-.01,"the shown bite does not hurt (part 1, no attack yet)");
+                global.wp_hy.hp=0;global.wp_hy_dead=f;
+            }
+            if(variable_global_exists("wp_hy_dead") && f==global.wp_hy_dead+60)wp_check(instance_exists(global.wp_hy) && global.wp_hy.v2_dying && !global.wp_hy.dp.active,"the dying hydra is no target any more");
+            if(variable_global_exists("wp_hy_dead") && f==global.wp_hy_dead+300) {
+                wp_check(!instance_exists(global.wp_hy),"after its death it is gone");
+                wp_check(global.w3.fx==round(pl.x) && global.w3.fy==round(pl.y),"the camera is back on the hero");
+                with(ObjectChest)instance_destroy();
+                wp_next_case();
             }
         } break;
         case "back": {

@@ -34,7 +34,7 @@ function boss_test_request(_boss,_minute,_class,_seed,_ability=-1,_random_build=
     var seed=clamp(floor(abs(_seed)),1,2147483646);global.boss_test_rng=seed;
     var chosen=_boss;
     if(chosen=="random") {
-        var options=[],defs=boss_v2_catalog();for(var i=0;i<array_length(defs);i++)if(boss_v2_available(defs[i]))array_push(options,defs[i].id);
+        var options=[],defs=boss_v2_catalog();for(var i=0;i<array_length(defs);i++)if(boss_v2_available(defs[i]) && !variable_struct_exists(defs[i],"order_only"))array_push(options,defs[i].id);
         if(array_length(options)==0)return undefined;chosen=options[boss_test_rand(array_length(options))];
     }
     var definition=boss_test_definition(chosen);if(!is_struct(definition) || !definition.implemented)return undefined;
@@ -53,8 +53,17 @@ function boss_test_start(_boss="storm_warden",_minute=30,_class="Sword",_seed=13
     request.restore_character=existing ? global.boss_test.restore_character : (variable_global_exists("selected_character") ? global.selected_character : "Sword");
     request.restore_level=existing ? global.boss_test.restore_level : (variable_global_exists("selected_level") ? global.selected_level : 0);
     global.boss_test_pending=request;global.selected_character=request.class_name;global.selected_level=0;
+    var lv=boss_test_level(request.boss); // a boss of one world (the hydra) is tested in its level
+    if(lv>=0){global.selected_level=lv;global.menu_transition_lock=true;reset_round();level_enter(lv);return true;}
     if(room==Room1 && instance_exists(ObjectPlayer)) {reset_round();return boss_test_pending_start();}
     global.menu_transition_lock=true;room_goto(Room1);return true;
+}
+/// Level a boss lives in (catalog field world = w3 key of the level, the hydra since 07.12.2026); -1: any, tested in the
+/// 2D forest like before.
+function boss_test_level(_id) {
+    var d=boss_v2_definition(_id);if(!is_struct(d) || !variable_struct_exists(d,"world"))return -1;
+    for(var i=0;i<level_count();i++)if(w3_level_key(i)==d.world)return i;
+    return -1;
 }
 function boss_test_add_skill(_sid) {
     var d=GetSpellData(_sid);if(!is_struct(d) || !d.implemented)return false;
@@ -99,6 +108,7 @@ function boss_test_pending_start() {
     boss_test_apply_build(request.minute,request.random_build,request.seed);
     if(variable_struct_exists(request,"talents") && request.talents>0)talent_test_preset(request.talents);
     var boss=boss_spawn(request.boss);if(!instance_exists(boss)){boss_test_end();return false;}
+    hydra_test_place(boss); // the hero in front of the pool (no-op for other bosses)
     if(request.ability!=-1)boss_v2_force_attack(boss,request.ability);
     show_debug_message("BOSS_TEST_START "+json_stringify({boss:request.boss,minute:request.minute,seed:request.seed,class_name:request.class_name,ability:request.ability,difficulty_multiplier:request.difficulty_multiplier}));
     review_after_start(true); // review scenario overrides (no-op outside the Review Center)

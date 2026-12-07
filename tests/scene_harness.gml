@@ -136,7 +136,8 @@ function sc_drive(_t) {
     } else if(SC_SCENE=="boss" || SC_SCENE=="horde") {
         // Circle-strafe: around the boss at ~300 px, in the horde around the start point.
         var cx=global.sc_cx,cy=global.sc_cy,r=SC_SCENE=="boss" ? SC_ORBIT : 160;
-        if(SC_SCENE=="boss"){if(!instance_exists(global.active_boss))return;cx=global.active_boss.x;cy=global.active_boss.y;}
+        if(SC_SCENE=="boss"){if(!instance_exists(global.active_boss))return;cx=global.active_boss.x;cy=global.active_boss.y;
+            if(variable_instance_exists(global.active_boss,"hyd")){cy+=200;r=min(r,140);}} // the hydra: in the half circle in front of its pool
         var a=point_direction(cx,cy,pl.x,pl.y),dist=point_distance(cx,cy,pl.x,pl.y);
         global.sc_move=a+90+60*clamp((dist-r)/80,-1,1);
     }

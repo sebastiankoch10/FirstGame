@@ -209,12 +209,15 @@ Auftrag: „nicht die Attacke an sich verändern, sondern das Drumherum … hier
 - Drache: Ob seine Attacken länger dauern, entscheidet der Agent (Nutzer 02.12.: „Drache kannst du verlängern, wenn du das für richtig hältst“).
 - **Umgesetzt 02.12. (erste Fassung):** Sumpfbehemoth und Zwillingshexen spielen einen geschriebenen Ablauf mit vier Phasen, Kombinationen, Kessel in ihren Farben und Enrage ([[Bosse]]). Glutwind über dem Durchflug der Zwillinge (Schachbrett) seit 02.12. abends. Offen: Tiefe und Glutwind der übrigen Attacken, Minibosse.
 
-## E4 – Die Hydra des Versunkenen Tempels (Nutzerauftrag 07.12.2026, geplant)
+## E4 – Die Hydra des Versunkenen Tempels (Nutzerauftrag 07.12.2026, Teil 1 umgesetzt)
 - **Auftrag:** „einen Boss machen, ohne Codex, mach alles selbst … alle Attacken sollen in 3D sein, Abläufe wie in Final Fantasy 14 und Path of Exile 2, wenig Raum zum Bewegen … eine Hydra. Die Hälse sollen sein wie der vom Drachen.“ Plan am 07.12. vom Nutzer abgenommen: Der Agent zeichnet alles selbst, alle Attacken sind echte 3D-Körper, keine Bodenmarkierungen, Endboss des Versunkenen Tempels, erste Werte nach dem Maß des Drachen.
 - **Ort:** Endboss (Minute 30) des Versunkenen Tempels (Level 3), im trockenen Saal. Wald und Tempel behalten den Drachen (dort nur aus dem Wald übernommen, nie entschieden).
-- **Figur (Pixel-Art, G8):** Quelle ist ein eigenes Blender-Modell, gerendert in der Pixelgröße der Figuren, mit Spielpalette und Umriss. Der Körper liegt halb im Wasser am Nordrand des Saals. Die Hälse folgen der Technik des Drachen: Glieder entlang einer Kurve, Kopf mit 32 Drehstufen, geschlossen und offen, er zielt auf den Spieler und ist nur im Angriff ausgefahren. Dazu kommt echte Höhe (2–3 m) in der 3D-Welt; das Aussehen ist eigenständig. Drei Köpfe (Eis, Blitz, Dunkelheit), nach dem Abschlagen bei 70 % fünf. Eine Lebensleiste.
+- **Figur (Pixel-Art, G8):** Quelle ist ein eigenes Blender-Modell, gerendert in der Pixelgröße der Figuren, mit eigener Palette in Bändern und dunklem Umriss. Der Körper liegt halb in einem Becken am Boss-Punkt des Saals (Nordteil). Köpfe mit 32 Drehstufen, geschlossen und offen, mit leuchtenden Augen und Kehlen in der Farbe ihres Elements; sie sehen den Spieler an und sind nur im Angriff weit ausgefahren. Eigenständiges Aussehen.
+- **Hälse (Nutzer 07.12.: „ausfahrbarer Hals … wenn es bessere 3D-Techniken gibt, benutz das“):** Jeder Hals ist eine beleuchtete Röhre aus dem Wasser bis zum Kopf, mit echter Höhe in der Welt, in die Pixelebene gezeichnet: dieselben Lichtbänder, Farben und derselbe Umriss wie die Sprites, Schuppenplatten und ein heller Bauchstreifen. Der Hals dehnt sich wie der des Drachen (Federn zu einem Ziel, Kurve vom Wasser zum Kopf, gestreckt gerader) und verdeckt Figuren oder wird von ihnen verdeckt. Körper und Köpfe bleiben Sprites; nur die Attacken sind 3D-Körper (Nutzer 07.12.).
+- **Köpfe:** drei zu Beginn (Eis, Blitz, Dunkelheit). Bei 70 % fällt einer, zwei wachsen nach (vier); bei 35 % noch einmal (fünf). Eine Lebensleiste.
+- **Kamera (umgesetzt):** Solange die Hydra lebt, steht die Kamera fest südlich des Beckens: Becken, Körper, Hälse und der Halbkreis vor dem Becken sind immer in einem Bild. Nach dem Tod kehrt sie zum Helden zurück.
 - **Attacken als echte 3D-Körper (nur die Hydra):** Jede Attacke ist ein Körper in der Welt (Welle, Strahl, Geysir, Eis, Blitz, Nebel), in voller Auflösung, vom Weltlicht beleuchtet und nach Tiefe verdeckt. Das ersetzt für diesen Boss die Pixel-Effekte im Raum ([[Visuelles Leitbild & Animation]] 8.4). Keine Bodenmarkierungen (B2): Köpfe, Wasser und Element zeigen jede Attacke vorher; die Warnung ist blass, die Wirkung kräftig (B3).
-- **Arena:** Der Kampf schließt den Spieler im Saal ein (Halbmesser etwa 300–380 px, erste Werte). Ringsum steigt tiefes Wasser, die Berührung schadet. In Phase 3 schrumpft die Arena.
+- **Arena:** Der Kampf schließt den Spieler im Saal ein, als Halbkreis vor dem Becken (Halbmesser etwa 300–380 px, erste Werte; Teil 2). Ringsum steigt tiefes Wasser, die Berührung schadet. In Phase 3 schrumpft die Arena.
 - **Mechaniken (Abläufe wie FF14, Wucht wie PoE2):**
   - **Kopfreihe:** Die Köpfe heben sich nacheinander und schlagen in derselben Reihenfolge zu.
   - **Innen/außen:** Köpfe tauchen am Rand ab, dann rollt eine Ringwelle herein; ein Kopf steigt in der Mitte auf, dann bricht dort ein Geysir aus.
@@ -236,7 +239,7 @@ Auftrag: „nicht die Attacke an sich verändern, sondern das Drumherum … hier
   1. Figur: Modell, Pixel, Hälse und Köpfe; im Testraum und im Testmodus.
   2. Arena und Mechaniken mit Effekten und Tönen.
   3. Geschriebener Kampf, Endboss von Level 3, Boss-Suite mit Ausweich-Orakel, Aufnahme, Doku.
-- **Status: geplant.**
+- **Status:** Teil 1 umgesetzt 07.12. (Figur, Hälse, Becken, Kamera, Trefferflächen, Testraum und Testmodus; ein gezeigter Biss ohne Treffer als Platzhalter bis Teil 2), technisch geprüft, nicht abgenommen. Teile 2 und 3 geplant ([[Bosse]]).
 
 ## F – Gezielte Zwickmühlen statt Zufallsspam, aber niemals grundsätzlich unfair
 

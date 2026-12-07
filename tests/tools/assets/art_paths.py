@@ -36,6 +36,7 @@ DRAGON_BOSS = ART / 'bosses' / 'dragon_boss'                    # originals: nev
 BOSS_V2 = ART / 'bosses' / 'boss_v2'
 BOSS_DESIGNS_2026_11 = ART / 'bosses' / 'directional_2026-11'        # boss figures (Codex, 29.11.2026); bosses/import_boss_models.py
 BOSS_ATLAS_DRAFTS_2026_11 = ART / 'bosses' / 'full_action_atlas_drafts_2026-11'   # Mireheart and astral witches (Codex, 29.11.2026); bosses/import_boss_models.py
+HYDRA = ART / 'bosses' / 'hydra_2026-12'   # hydra of the sunken temple (agent, user 07.12.2026: without Codex); bosses/build_hydra.py
 # live source of the miniboss models (golem, dragon), magnet orb and coin; the knight v2 sheets inside are unused.
 # Kept whole (import_atmosphere_art.py reads it as one); the dragon_boss sources reference ../atmosphere_v2/frames.
 ATMOSPHERE_V2 = ART / 'bosses' / 'atmosphere_v2'

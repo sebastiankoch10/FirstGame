@@ -164,7 +164,9 @@ function troom_spawn(_kind,_n) {
 function troom_clear_enemies() {var T=troom();with(ObjectMonster)if(id!=T.dummy && !(variable_instance_exists(id,"boss_twin") && boss_twin))instance_destroy();}
 function troom_boss(_id) {
     troom_clear_boss();
+    if(_id=="hydra" && !hydra_world_ok()){troom_note("Die Hydra lebt im Versunkenen Tempel (Level 3)");return false;}
     var b=boss_spawn(_id);if(!instance_exists(b)){troom_note("Dieser Boss laesst sich gerade nicht rufen");return false;}
+    hydra_test_place(b); // the hero in front of the pool (no-op for other bosses)
     return true;
 }
 function troom_clear_boss() {
@@ -206,9 +208,9 @@ function troom_buttons() {
     // count in steps of ten (user 05.12.2026): 1, 10, 20 ... 100; minus and plus at both ends of the field
     add(out,"cnt-",x2,y2,26,bh,"-");add(out,"count",x2+28,y2,hw-56,bh,"Anzahl: "+string(T.count));add(out,"cnt+",x2+hw-26,y2,26,bh,"+");
     add(out,"clear",x2+hw+gap,y2,hw,bh,"Monster entfernen");y2+=bh+gap*3+18;
-    var bosses=[["mini_sentinel","Waldwaechter"],["mini_warden","Runenwaechter"],["mini_thornkeeper","Dornenhueter"],["behemoth","Sumpfbehemoth"],["twins","Zwillingshexen"],["storm_warden","Drache (Ultimate)"]];
-    for(var i=0;i<6;i++)add(out,"boss:"+bosses[i][0],x2+(i mod 2)*(hw+gap),y2+(i div 2)*(bh+gap),hw,bh,bosses[i][1]);
-    y2+=3*(bh+gap);add(out,"noboss",x2,y2,sw,bh,"Boss entfernen");
+    var bosses=[["mini_sentinel","Waldwaechter"],["mini_warden","Runenwaechter"],["mini_thornkeeper","Dornenhueter"],["behemoth","Sumpfbehemoth"],["twins","Zwillingshexen"],["storm_warden","Drache (Ultimate)"],["hydra","Hydra (Level 3)"]];
+    for(var i=0;i<7;i++)add(out,"boss:"+bosses[i][0],x2+(i mod 2)*(hw+gap),y2+(i div 2)*(bh+gap),hw,bh,bosses[i][1]);
+    y2+=3*(bh+gap);add(out,"noboss",x2+hw+gap,y2,hw,bh,"Boss entfernen");
     add(out,"close",x2,640,sw,30,pad_hint("Zurueck ins Spiel (P)","Zurueck ins Spiel (B)"));
     return out;
 }
