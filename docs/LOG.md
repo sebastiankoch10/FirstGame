@@ -4,6 +4,10 @@ updated: 2026-12-07
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-07 · Codex · Nebelgrat, Ausstattung gewählt und Böden zur Auswahl
+- Die zwölf ausgeschlossenen Ausstattungsentwürfe und die 24 gewählten Gruppen im Auswahlkatalog erfasst. Eine Materialtafel zeigt zwölf Böden in `FirstGame_ArtPack/world3d/nebelgrat/auswahl/boeden_efg.png`.
+- Bildtafeln und Kürzel PASS. Kacheln, 3D-Bau und Einbau NOT RUN. [[Visuelles Leitbild & Animation]] 4.3, [[DECISIONS]] und HANDOFF nachgezogen.
+
 ### 2026-12-07 · Codex · Burg Nebelgrat, Ausstattung zur Auswahl
 - Vier ImageGen-Tafeln mit 36 Gruppen für Außenhof, Wache, Wohnräume und Versorgung in `FirstGame_ArtPack/world3d/nebelgrat/auswahl/`. Richtwert 64 platzierbare Bausteine einschließlich 24 Gruppen nach Wahl des Nutzers.
 - Motive und Kürzel visuell PASS, 3D-Bau und Einbau NOT RUN. Stilrichtung B und begehbare Übergänge in [[Visuelles Leitbild & Animation]] 4.3 und [[DECISIONS]].

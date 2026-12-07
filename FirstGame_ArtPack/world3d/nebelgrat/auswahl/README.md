@@ -13,9 +13,16 @@ Stilrichtung B aus dem Burgvergleich vom 07.12.2026. Graublauer Schiefer, kühle
 
 Ein Bett mit Beistelltisch zählt als eine Gruppe. Im Blender-Bausatz bleiben solche Gruppen aus einzeln verschiebbaren Teilen zusammengesetzt. Möbel und Pflanzen rahmen die Laufwege. Brunnen und Glocke eignen sich als wiedererkennbare Einzelstücke. Die genaue Anzahl der Architekturteile ergibt sich aus dem Grundriss.
 
-## Auswahl
+## Ausstattung · Auswahl vom 07.12.2026
 
-Bis zu 24 Kürzel. Sechs je Tafel sind ein Richtwert für die Verteilung.
+Gewählt sind 24 Gruppen. Die Originaltafeln bleiben als Nachschlagewerk erhalten.
+
+| Tafel | Gewählt | Ausgeschlossen |
+|---|---|---|
+| A · Außenhof | A1, A3, A4, A5, A8, A9 | A2, A6, A7 |
+| B · Wache | B1, B2, B3, B4, B8, B9 | B5, B6, B7 |
+| C · Wohnräume | C1, C3, C4, C5, C7, C8 | C2, C6, C9 |
+| D · Versorgung | D1, D2, D4, D5, D6, D8 | D3, D7, D9 |
 
 | Nr. | [A · Außenhof](a_hof.png) | [B · Wache](b_wache.png) | [C · Wohnräume](c_wohnraeume.png) | [D · Versorgung](d_versorgung.png) |
 |---:|---|---|---|---|
@@ -29,9 +36,22 @@ Bis zu 24 Kürzel. Sechs je Tafel sind ein Richtwert für die Verteilung.
 | 8 | Trockengestell mit Mänteln | Bogenständer mit Truhe | Spieltisch mit Hockern | Truhe in beleuchteter Nische |
 | 9 | Regenfässer mit Rinne | Seilwinde für das Fallgatter | Waschplatz mit Stoffschirm | Fässer auf niedrigen Böcken |
 
-Die Tafeln entstanden mit dem integrierten ImageGen. Farben, Blickneigung und Gruppierung sind über die Tafeln vergleichbar.
+## Böden · Auswahl offen
 
-**PASS** für die visuelle Zuordnung der 36 Kürzel. **NOT RUN** für 3D-Modellierung, Platzierung und Laufzeit.
+[Materialtafel mit 12 Bodenvorschlägen](boeden_efg.png). Sechs Kürzel streichen, sechs Oberflächen bleiben. Je zwei pro Zeile sind ein Richtwert für die Verteilung.
+
+| Außenpflaster und Wehrgang | Innenräume | Naturboden und Übergänge |
+|---|---|---|
+| E1 Unregelmäßige Schieferplatten | F1 Quadratische Schieferfliesen | G1 Karge Grasnarbe |
+| E2 Rundes Kopfsteinpflaster | F2 Breite Eschendielen | G2 Festgetretene Erde |
+| E3 Schmale Schieferriegel | F3 Kalkstein in Rauten | G3 Feiner Schiefersplitt |
+| E4 Großformatige Steinquader | F4 Ziegel im Fischgrätmuster | G4 Freiliegender Schieferfels |
+
+Die Auswahl bestimmt Struktur und Grundfarbe der späteren Materialien. Die Kacheln werden bei der Umsetzung aus getrennten Texturen mit umlaufenden Übergängen angelegt. Eine Vorschau mit mehreren Wiederholungen und Pixelfiguren dient dann der Prüfung von Nähten und Lesbarkeit.
+
+Die Tafeln entstanden mit dem integrierten ImageGen.
+
+**PASS** für die visuelle Zuordnung der 36 Ausstattungskürzel und der 12 Bodenproben sowie für die Übernahme der Ausschlüsse. **NOT RUN** für 3D-Modellierung, fertige Texturen, Platzierung und Laufzeit.
 
 <details>
 <summary>ImageGen-Prompts</summary>
@@ -66,6 +86,32 @@ C1 two-tier wooden guard bunk with muted indigo blankets and small chest at its 
 
 ```text
 D1 two-wheeled medieval supply cart loaded with timber crates and fastenings; D2 stack of cut timber with round chopping block and short axe resting beside it; D3 sturdy provision rack with large lidded ceramic jars, wrapped parcels and stacked wooden bowls; D4 thick coils of rope hanging on timber posts with iron hooks and a small pulley; D5 low slate arch with open weathered wooden door, plain flat continuous stone threshold, and narrow wall lantern; D6 tight wedge-shaped storage nook with tiny stair section framing crates below it; D7 sacks of grain and two wicker baskets grouped over a small cloth square; D8 opened reinforced wooden chest in a small low broken slate niche with warm iron lantern at its side; D9 three muted brown wine casks laid lengthwise on low dark wood wedges, each noticeably tilted differently, with slate jar on ground.
+```
+
+**E–G · Böden**
+
+```text
+Use case: stylized-concept. A single professional landscape floor-material selection board for an original blue-gray slate fortress, Nebelgrat, in a top-down 3D action RPG. Exactly TWELVE equal swatches in a strict 4-column × 3-row grid. Each swatch is a wide rectangular sample of flat walkable ground, seen from almost straight above, aligned frontally with the crop. Texture reads across the whole rectangle from edge to edge. Emulate softly hand-painted stylized stone and timber rendered under the same gentle neutral light in all twelve swatches. Real believable structural grain and joint scale. Design differences are grain size, composition and laying pattern; each swatch has its own structure. Maintain low contrast textures that would stay behind tiny pixel figures or battle cues. All readable and distinct at a glance. No mannequins, room walls, props, platforms, chunky exposed cross-sections, rug borders, grass clumps in the center, cast shadows, or perspective variation. No texture arrives as a tilted diamond-shaped tile: all are aligned full rectangular fields. Use narrow neutral off-white separators. Each swatch has its EXACT simple code in a little off-white caption strip just below it, with no other writing or titles.
+
+Top row, outdoor built floors, left to right:
+E1 irregular polygonal large blue-grey split-slate flagstones, dark fine joints, faint moss only in some corners.
+E2 small densely packed smooth gray rounded cobblestones in scattered straight rows, weathered and subtly varied.
+E3 long NARROW dark blue-gray slate strips laid side by side and staggered in parallel rows, subdued even cleft texture.
+E4 very large pale blue-gray squared rectangular stone blocks laid in staggered bond, worn corners and broad smooth surfaces.
+
+Middle row, interior built floors, left to right:
+F1 squared dark gray slate floor tiles with an even square grid of fine joints. Simple, matte, low pattern contrast.
+F2 broad natural ash-wood planks running lengthwise with staggered ends, dusty gray wood and softened grain, no shiny varnish.
+F3 muted limestone floor: large grey-tan diamond-shaped tiles with restrained two-tone differences, smooth and weathered.
+F4 dusty brown brick floor in clear HERRINGBONE pattern, smaller modules than F1, low contrast.
+
+Bottom row, natural outdoor ground and edges, left to right:
+G1 short sparse grey-green wind-battered grass in low tiny patches over flat brown earth with hints of moss, mostly level.
+G2 hard-packed gray-brown ground of a well-trodden outdoor path with tiny occasional pale pebbles, mostly solid earth, no path lines.
+G3 crushed gray slate gravel covering the whole plane, small fine angular chips with even muted mottling, no large rocks.
+G4 flat exposed slate BEDROCK ledge with broad natural grain layers and scattered subtle lichen in fissures, one continuous surface with no masonry joints.
+
+Codes ordered exactly E1 E2 E3 E4, F1 F2 F3 F4, G1 G2 G3 G4. Distinct from a palette of recolors; a convincing game environment materials preview board.
 ```
 
 </details>
