@@ -217,6 +217,19 @@ Diese Einteilung ist eine Richtlinie, keine starre Regel. Entscheidend sind Abwe
 - **Ergänzungen, selten und andersartig:** Waldfee (hält Abstand, Blätterwirbel unter dem Spieler), Waldschlange (schnell, Biss und Giftspucke aus mittlerer Entfernung), Wald-Irrwisch (schwebt heran, entlädt sich um sich selbst; selten eine große Eliteform).
 - **Regeln:** Jeder Angriff ist angekündigt, durch die Ausholpose und bei Flächen durch Lichtpunkte in der Farbe des Gegners, die sich im Trefferkreis sammeln (seit 30.11.; vorher ein dünner Ring mit Countdown). Körperbilder enthalten keine Attackeneffekte; die Effekte sind eigene Bilder.
 
+### Gegner des Versunkenen Tempels (Nutzer 06.12.2026, Spieltest 20; Auswahl des Agenten 07.12.)
+- **Soll:** Der Versunkene Tempel hat eigene Gegner, nicht die des Waldes. Sie sind, was das Wasser aus dem Tempel gemacht hat: ertrunkene Diener und Wachen, Wesen aus Stein, Muschel und Strömung. Dunkle oder satte Körper mit klarer Silhouette, damit sie sich vom hellen, nassen Stein abheben.
+- **Je Figur eine Rolle des Waldes,** damit Verhalten und Werte gleich bleiben und der Einbau nur die Figuren je Level tauscht:
+  - Ertrunkener Diener → Skelettkrieger;
+  - Muschelläufer → Skelettspäher;
+  - Korallenwache → Skelettwache, mit dem schweren Schlag und eigener Ausholpose;
+  - Wasserspeier → Waldschlange;
+  - Laternenseele → Waldfee;
+  - Strudel → Wald-Irrwisch;
+  - Tiefenpriesterin → Eliteform des Irrwischs.
+- **Verworfen:** die ungenutzten Sätze im Projekt (Schleim, Golem, Pflanze, Eber, Fuchs). Sie haben 64 px, eine Blickrichtung und den runden Stil des ersten Prototyps; der Fuchs ist der Begleiter der Arkanistin.
+- **Ist:** Alle drei Level zeigen die Waldgegner. Auftrag an Codex: `FirstGame_ArtPack/enemies/AUFTRAG_CODEX_GEGNER_VERSUNKENER_TEMPEL_2026-12.md` (Stilprobe, dann Urteil des Nutzers, dann die Sätze); wartet auf Codex. Der Tempel (Level 2) behält die Waldgegner; eigene Gegner dort sind nicht bestellt.
+
 ### Elitegegner (Nutzerentscheidung 25.11., umgesetzt)
 - **Seltene Gegner, stärkere Eliten, erkennbare Angriffe (Nutzer 03.12.2026, Vorbild Diablo und Path of Exile; Mechanik vom Agenten, Aussehen von Codex):**
   - Eliten sind ernsthafte Gegner: ein bis zwei zugleich im Bild, ein Vielfaches des Lebens (seit 07.12. so viel, dass jede etwa 20 s lebt, Abschnitt „Werte“), eigene Leiste mit Namen. Daneben treten die übrigen Gegner zurück.

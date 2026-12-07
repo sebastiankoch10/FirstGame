@@ -4,6 +4,10 @@ updated: 2026-12-07
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-07 · Claude · Gegner des Versunkenen Tempels: Auswahl und Auftrag an Codex (Paket E: 20)
+- Sieben eigene Figuren für den Versunkenen Tempel, je in der Rolle einer Waldfigur (Werte und Verhalten gleich, der Einbau tauscht nur die Figuren); die ungenutzten Sätze im Projekt verworfen ([[Kampf & Begegnungen]] 7, [[DECISIONS]]).
+- Neu: `FirstGame_ArtPack/enemies/AUFTRAG_CODEX_GEGNER_VERSUNKENER_TEMPEL_2026-12.md` (erst Stilprobe, dann Urteil des Nutzers). Geändert: [[Bugs & Ideen]] (20 wartet auf Codex, alte Vermerke „nur auf Wunsch“ angepasst). Kein Spielcode; `docs` PASS.
+
 ### 2026-12-07 · Claude · Marker und Minimap (Paket D: 22, 23)
 - Bis zu fünf Marker je Lauf und Level in fünf Farben: Linksklick setzt, Rechtsklick entfernt, auf der Weltkarte und der Minimap; im Lauf steht der Marker an seinem Platz oder ein Pfeil zeigt vom Bildrand dorthin. Minimap als Weltkarte im Kleinen (Nebel, Orte, Ziel, Beute, Sichtfeld, Marker); ein Klick auf sie lässt den Helden nicht laufen ([[Weltkarte & Laufziele]], [[UI, HUD & Menüs]]).
 - Neu: `scripts/map_markers`, Sprites `spr_ui_marker`, `spr_ui_marker_mini`, `spr_ui_marker_set` (gefärbt beim Import, `tests/tools/ui/import_ui_symbols.py`). Geändert: `world_map`, `gameplay_polish`, `hud`, `equipment`, `ObjectPlayer/Step_0`, `tests/feature_harness.gml` (Stufe 21), `tests/world_harness.gml`, `art_paths.py`, `ide_folders.py`, `effect_exceptions.json`; Legende „Waechter“ (Nachtrag zu C).
@@ -137,13 +141,3 @@ updated: 2026-12-07
 - Nutzer: Level 1 wird 3D wie Level 2 und sieht aus wie der heutige Pixelwald. Kanon ([[Visuelles Leitbild & Animation]] 4.3), [[DECISIONS]], Roadmap K48, [[Welt 3D]], [[Bugs & Ideen]].
 - Neu: `FirstGame_ArtPack/world3d/AUFTRAG_CODEX_WELT3D_LEVEL1_2026-12.md`, `FirstGame_ArtPack/vfx/AUFTRAG_CODEX_RESTPOSTEN_2026-12.md`, Referenzbilder `FirstGame_ArtPack/world3d/level1/referenz/` (Aufnahme `record_scene.py world`).
 - Kein Spielcode geändert. Suite `docs` PASS; Einbau nicht begonnen, der Plan liegt dem Nutzer vor.
-
-### 2026-12-06 · Claude · Teil B: ein Aussehen für alle Effekte (Gruppe a, Prüfung, Aufräumen)
-- Regel im Kanon ([[Visuelles Leitbild & Animation]] 8.3/8.4, [[Leitbild]], [[Fähigkeiten, VFX & Audio]], [[Techniken & Farben]], [[DECISIONS]]): eine Pixelgröße, Formen nur von Codex, nichts auf einen Radius skaliert. Umsetzung in `scripts/technique_fx` (`tech_fill`, Gruppen statt Faktor, Ringband ohne Risse), `attack_fx`, `class_weapons`, `spell_v2`, `spell_vfx`, `hazard_looks`, `forest_enemies`, `passives_v3` und 13 weiteren Skripten; Auto-Hit- und Gegnertafeln neu importiert (Faktor 1), 37 alte Sprites und tote Funktionen entfernt, `FirstGame.yyp` neu geschrieben.
-- Neu: `tests/tools/vfx/effect_rules.py` mit `effect_exceptions.json` (Suite `effects` in `tests/tools/qa.py`), Checkliste E1–E5 in `.claude/agents/visual-qa.md` und `.codex/agents/visual-qa.toml`, [[Effekt-Bestand]], Auftrag an Codex (geliefert 06.12., Einbau offen).
-- Tests Stufe 3: PASS `docs`, `effects`, `anchors`, `static`, `regression` 627, `feature` 1171, `boss` 235, `level` 48, `visual` 30, `world` 142; `perf`, `review`, Simulationen NOT RUN. Aufnahmen vorher und nachher (acht Szenen), `visual-qa` einmal; Befunde in [[Bugs & Ideen]].
-
-### 2026-12-06 · Codex · Effektformen im Raum
-
-- Drei Pakete unter `FirstGame_ArtPack/vfx/stil_2026-12/raum/` und `FirstGame_ArtPack/vfx/attacken_2026-12/nachtrag/`. Bossformen, Einzelklinge, Seele, Pfeil, zwölf Teilchen und vier 4×6-Auto-Hit-Tafeln.
-- Format und technische Sichtprüfung PASS. GameMaker-Import und Laufzeit NOT RUN. Manifeste und Kontaktbögen stehen in der ArtPack-Übersicht.
