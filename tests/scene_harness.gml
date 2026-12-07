@@ -66,6 +66,7 @@ function sc_setup() {
     if(SC_SCENE!="boss" && SC_SCENE!="horde")with(ObjectMonster)instance_destroy();
     // combat: six approaching enemies, every third one can die (death and remains on film)
     if(SC_SCENE=="combat")for(var i=0;i<6;i++)sc_dummy(pl.x+lengthdir_x(170+(i mod 2)*60,i*60+15),pl.y+lengthdir_y(150+(i mod 2)*50,i*60+15),true,i mod 3!=0);
+    if(SC_SCENE=="guardian"){var g=run_progress_spawn_guard(pl.x+200,pl.y+60);global.sc_guard=g;pl.weapon_cooldown=99999;with(ObjectMonster)damage=0;if(instance_exists(g))g.damage=4;} // the guard place of the level, its escorts harmless
     if(SC_SCENE=="heavy"){sc_dummy(pl.x+90,pl.y,false);sc_dummy(pl.x+120,pl.y-40,false);sc_dummy(pl.x+110,pl.y+45,false);pl.weapon_seq=0;pl.weapon_cooldown=0;}
     if(SC_SCENE=="spell"){global.vfx_band_override=vfx_band(SC_SPELL_LEVEL);for(var i=0;i<3;i++)sc_dummy(pl.x+170+i*55,pl.y-50+i*50,false);}
     if(SC_SCENE=="spellsheet"){global.vfx_band_override=vfx_band(SC_SPELL_LEVEL);for(var i=0;i<3;i++)sc_dummy(pl.x+120+i*40,pl.y-30+i*30,false);} // targets inside the 560x315 crop
@@ -127,6 +128,11 @@ function sc_drive(_t) {
             if(_t<global.sc_roll_t+14)global.sc_move=180; // the roll leads away from the guard
             if(global.sc_strike>=2 && !is_struct(S))g.fh_cd=99;
         }
+    } else if(SC_SCENE=="guardian") {
+        // 0-89 the group rests; at 90 one blow on the guardian wakes the group and it rises; it walks to the hero and
+        // strikes, its heavy strike comes from 150 on; at 560 it falls (death strip)
+        var g=global.sc_guard;pl.weapon_cooldown=99999;global.sc_move=-1;
+        if(instance_exists(g)){if(_t==90)g.hp-=1;if(_t==150)g.fh_cd=1.2;if(_t==560)g.hp=0;}
     } else if(SC_SCENE=="boss" || SC_SCENE=="horde") {
         // Circle-strafe: around the boss at ~300 px, in the horde around the start point.
         var cx=global.sc_cx,cy=global.sc_cy,r=SC_SCENE=="boss" ? SC_ORBIT : 160;

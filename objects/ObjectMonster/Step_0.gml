@@ -9,7 +9,7 @@ if(instance_exists(ObjectPlayer)) {
     player_distance=point_distance(x,y,ObjectPlayer.x,ObjectPlayer.y);
     moving_to_player=true;
 }
-enemy_pursue();
+if(self.dormant || guardian_near())guardian_hold();else enemy_pursue(); // a resting guard group stands, a guardian stops before the hero (scripts/guardians)
 
 if (burn_time > 0) {
     var burn_actual=min(max(0,hp),burn_dps / room_speed);hp-=burn_actual;
@@ -32,7 +32,9 @@ if (hp <= 0) {
     if(variable_instance_exists(id,"shatter_until") && shatter_until>=global.round_seconds)spell_shatter(id); // frozen by the nova: shards (choice rank 3)
     spell_event_kill(id); // souls, poison that jumps on, the risen elite (scripts/abilities_v3)
     if(self.elite)elite_on_death(id);
-    else if(self.master_skeleton)master_skeleton_remains(id);
+    if(self.master_skeleton && (!self.elite || self.guardian_kind!=""))master_skeleton_remains(id); // a guardian falls with its death strip
+    if(self.guardian_kind!="")guardian_wake(id,false); // felled in one blow while resting: its escorts rise all the same
+    else if(self.dormant && instance_exists(guardian_of))guardian_wake(guardian_of); // a resting escort felled in one blow wakes its group
     global.run_kills++;
     fg_sfx("enemy_death");
     equipment_enemy_drop(x,y);
@@ -41,6 +43,7 @@ if (hp <= 0) {
     exit;
 }
 
+if(self.dormant){guardian_dormant_step(min(.05,max(0,delta_time/1000000)));exit;} // resting or rising (scripts/guardians)
 if(self.foe_heavy_on && foe_heavy_step(id,min(.05,max(0,delta_time/1000000))))exit; // its heavy strike (scripts/foe_heavy)
 if(self.elite && elite_step(id,min(.05,max(0,delta_time/1000000))))exit; // paused frames left above
 if(self.master_skeleton){master_skeleton_step(min(.05,max(0,delta_time/1000000)));exit;}

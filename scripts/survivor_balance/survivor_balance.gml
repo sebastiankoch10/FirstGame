@@ -131,6 +131,7 @@ function population_step(_spawner,_dt) {
     var recycled=0,ahead=[1,0,3,2][((round(ObjectPlayer.facing_direction/90) mod 4)+4) mod 4];
     for(var i=instance_number(ObjectMonster)-1;i>=0 && recycled<8;i--) {
         var e=instance_find(ObjectMonster,i);
+        if(e.dormant || e.run_guard)continue; // a guard place keeps its group (scripts/guardians)
         if(!point_in_rectangle(e.x,e.y,r.left,r.top,r.right,r.bottom)) {
             var tp=((variable_instance_exists(e,"boss_minion") && e.boss_minion)) ? undefined : population_spawn_point(ahead,random_range(.15,.85));
             if(is_struct(tp)){e.x=tp.x;e.y=tp.y;e.chase_vx=0;e.chase_vy=0;}else with(e) instance_destroy();
@@ -337,18 +338,30 @@ function horde_point_ok(_x,_y) {return _x>24 && _y>24 && _x<room_width-24 && _y<
 /// werden genauso one-shottet"; chosen: five times the life, and life that grows with the hero's level, like the bosses of
 /// Vampire Survivors). rare: forest roles (fairy, snake, wisp) x5; elites x5 on top of their old x3; all three +6 % per
 /// level above 1 (global.current_level, read when they appear).
-function tough_config() {static c={rare_hp:5,elite_hp:5,per_level:.06};return c;}
+function tough_config() {static c={rare_hp:5,per_level:.06};return c;} // elites: elite_life since 07.12.2026
 function tough_level_factor() {
     if(!variable_global_exists("current_level"))return 1;
     return 1+tough_config().per_level*max(0,global.current_level-1);
 }
 function elite_config() {
-    static c={from_seconds:120,gap_start:55,gap_end:40,two_from:900,hp_mult:3,damage_mult:1.25,scale_mult:1.2,drop_chance:.1,
+    static c={from_seconds:120,gap_start:55,gap_end:40,two_from:900,damage_mult:1.25,scale_mult:1.2,drop_chance:.1,
         leap_cooldown:5,leap_min:120,leap_max:360,leap_radius:70,leap_warning:.9,leap_damage_mult:1.6,
         toxic_radius:85,toxic_warning:.6,toxic_active:3,toxic_damage_mult:.35,
         traits:["fast","shield","caller","frost","guard"],fast_mult:1.6,shield_share:.34,call_every:6,call_n:3,call_max:12,call_range:620,
-        frost_every:.55,frost_radius:30,frost_warning:.45,frost_active:2.4,frost_damage_mult:.2,guard_radius:170,guard_factor:.5};
+        frost_every:.55,frost_radius:30,frost_warning:.45,frost_active:2.4,frost_damage_mult:.2,guard_radius:170,guard_factor:.5,
+        // life of every elite (elite_life; user 06./07.12.2026: "bis zu 20 Sekunden", "alle etwa 20 s", the curve measured):
+        // life_seconds at the reference damage per second on one elite of its minute, [minute, damage per second]: measured
+        // with bots (tests/tools/enemies/elite_life_fit.py, QA/data/elite-life-2026-12-07) and scaled to the user's damage
+        // (12.9 M by minute 13, the bots 1.31 M: x9.8); the same for every enemy kind under the elite
+        life_seconds:20,dps_curve:[[2,650],[5,770],[8,890],[11,1170],[15,1520],[20,3090],[25,4660],[30,5660]]};
     return c;
+}
+/// Life of an elite made at second _s of the run: life_seconds times the reference damage per second of its minute
+/// (elite_config().dps_curve, linear between its minutes) times the enemy life of the level. Its shield counts as life.
+function elite_life(_s) {
+    var c=elite_config(),P=c.dps_curve,m=_s/60,n=array_length(P),d=P[n-1][1];
+    if(m<=P[0][0])d=P[0][1];else for(var i=1;i<n;i++)if(m<=P[i][0]){d=lerp(P[i-1][1],P[i][1],(m-P[i-1][0])/(P[i][0]-P[i-1][0]));break;}
+    return c.life_seconds*d*(variable_global_exists("base_monster_hp_multiplier") ? global.base_monster_hp_multiplier : 1);
 }
 /// Seconds until the next elite at second _s of the run.
 function elite_gap(_s) {var c=elite_config();return lerp(c.gap_start,c.gap_end,clamp(_s/1800,0,1));}
@@ -368,10 +381,11 @@ function elite_traits_for(_n) {
 }
 /// Turns _e into an elite; _traits undefined picks them by the elite number _n, [] gives none.
 function elite_make(_e,_n,_traits) {
-    var c=elite_config();_e.elite=true;_e.max_hp*=c.hp_mult*(tough_config().elite_hp*tough_level_factor());_e.hp=_e.max_hp; // x5 and level (user 04.12.2026)_e.damage*=c.damage_mult;_e.monster_scale*=c.scale_mult;
+    var c=elite_config();_e.elite=true; // life: elite_life after the traits (07.12.2026; until then x3, x5 and level, user 04.12.2026)_e.damage*=c.damage_mult;_e.monster_scale*=c.scale_mult;
     _e.elite_ability=_n mod 2==0 ? "leap" : "toxic";
     _e.elite_timer=c.leap_cooldown*.5;_e.elite_leap=undefined;
     _e.elite_traits=is_array(_traits) ? _traits : elite_traits_for(_n);
+    _e.max_hp=elite_life(variable_global_exists("round_seconds") ? global.round_seconds : 0)/(elite_has(_e,"shield") ? 1+c.shield_share : 1);_e.hp=_e.max_hp; // every elite lives about life_seconds
     _e.elite_shield=0;_e.elite_shield_max=0;_e.elite_call_t=c.call_every*.5;_e.elite_called=0;_e.elite_frost_t=c.frost_every;
     if(elite_has(_e,"fast"))_e.base_move_speed*=c.fast_mult;
     if(elite_has(_e,"shield")){_e.elite_shield_max=_e.max_hp*c.shield_share;_e.elite_shield=_e.elite_shield_max;}

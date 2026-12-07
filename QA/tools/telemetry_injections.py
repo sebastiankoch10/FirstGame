@@ -18,6 +18,9 @@ def apply_injections(code, path):
     if p.endswith("scripts/gameplay/gameplay.gml"):
         code = _replace(code, 'function player_receive_damage(', 'function qa_original_player_receive_damage(')
         code = _replace(code, 'player_receive_damage(_pl,amount)', 'qa_receive_from(_pl,amount,"ground",qa_source_snapshot(_enemy,"contact"))')
+        # 07.12.2026: an unharmed bot (--god) still loses its flawless charges and its sequence when struck, as a player
+        # would; before, the endless flawless discharge inflated its damage (K33 note)
+        code = _replace(code, 'if(dev_cheats().god)return false; // test helper of the options tab', 'if(dev_cheats().god){if(variable_global_exists("qa_god") && global.qa_god)combo_on_hit(_pl);return false;}')
         code = _replace(code, 'function enemy_pursue() {', 'function enemy_pursue() {\n    if(variable_global_exists("qa_bench_freeze") && global.qa_bench_freeze){speed=0;hit_stun=max(0,hit_stun-1/60);stun_lockout=max(0,stun_lockout-1/60);if(slow_time>0)slow_time--;if(shock_time>0)shock_time--;return;}')
     elif p.endswith("scripts/spell/spell.gml"):
         code = _replace(code, '    run_stats_damage(_sid,hp_before-_target.hp);', '    qa_damage_out(_target,actual_damage,_source,_sid,hp_before,_target.hp,critical);\n    run_stats_damage(_sid,hp_before-_target.hp);')
@@ -44,6 +47,9 @@ def apply_injections(code, path):
         code = _replace(code, 'apply_attack_damage(e,damage,owner);', 'qa_apply_weapon_damage(e,damage,owner,combo_stage);')
     elif p.endswith("objects/ObjectMonster/Step_0.gml"):
         code = _replace(code, 'var burn_actual=min(max(0,hp),burn_dps / room_speed);hp-=burn_actual;', 'var burn_before=hp,burn_actual=min(max(0,hp),burn_dps / room_speed);hp-=burn_actual;qa_damage_out(id,burn_dps/room_speed,ObjectPlayer,variable_instance_exists(id,"burn_spell_id") ? burn_spell_id : 0,burn_before,hp,false,true);')
+    elif p.endswith("scripts/survivor_balance/survivor_balance.gml"):
+        # 07.12.2026: life and death of every elite (qa_elite_died), for the measured elite life
+        code = _replace(code, 'function elite_on_death(_e) {', 'function elite_on_death(_e) {\n    qa_elite_died(_e);')
     elif p.endswith("scripts/boss_framework_v2/boss_framework_v2.gml"):
         code = _replace(code, 'function boss_v2_note(_b,_index) {', 'function boss_v2_note(_b,_index) {\n    qa_boss_note(_b,_index);')
     elif p.endswith("scripts/boss_hazards_v2/boss_hazards_v2.gml"):

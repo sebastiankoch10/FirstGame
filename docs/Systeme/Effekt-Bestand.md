@@ -89,7 +89,7 @@ Woraus jeder Effekt im Spiel heute besteht und was ihm zur Regel „Ein Aussehen
 ## 6. Gegner im Wald
 | Effekt | Machart | Stelle | Stand |
 |---|---|---|---|
-| Schlag, Pfeil, Beben, Spucke | Codex `spr_fx_en_slash/dart/quake/spit` | `forest_enemies forest_fx_draw` | ok |
+| Schlag, Pfeil, Beben, Spucke | Codex `spr_fx_en_slash/dart/quake/spit` | `forest_enemies forest_fx_draw` | ok; `quake` falsch zugeschnitten (07.12., [[Bugs & Ideen]]) |
 | Blätter der Fee, Irrlicht | Codex `spr_fx_en_leaves/wisp`; seit 06.12. in der Größe des Imports, das Elite-Irrlicht mit eigenem Bild `spr_fx_en_wisp_big` | `forest_enemies forest_enemy_step` | ok |
 | Eliten: Körperaura, Frost, Stampfen | Codex `aura_aufrecht`, `aura_niedrig`, `einschlag` | `survivor_balance`, `hazard_looks hz_tech_activate` | ok |
 

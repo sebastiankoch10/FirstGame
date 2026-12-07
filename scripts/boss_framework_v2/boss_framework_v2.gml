@@ -70,7 +70,7 @@ function boss_v2_init(_b) {
     _b.v2_order=[1,2,3,4,5,6,7,8,9];
     if(!(variable_global_exists("boss_test") && is_struct(global.boss_test) && global.boss_test.active))
         for(var oi=8;oi>0;oi--){var oj=boss_v2_random(oi+1),ot=_b.v2_order[oi];_b.v2_order[oi]=_b.v2_order[oj];_b.v2_order[oj]=ot;}
-    _b.max_hp=d.base_hp*_b.v2_scaling.hp;_b.hp=_b.max_hp;_b.damage=0;_b.v2_clock=0;_b.v2_origin_x=_b.x;_b.v2_origin_y=_b.y;_b.v2_attack_log=[];
+    _b.max_hp=BOSS_HP_FACTOR*d.base_hp*_b.v2_scaling.hp;_b.hp=_b.max_hp;_b.damage=0;_b.v2_clock=0;_b.v2_origin_x=_b.x;_b.v2_origin_y=_b.y;_b.v2_attack_log=[];
     // state of the one encounter flow (boss_encounter_flow), the same for every kind
     _b.v2_state_age=0;_b.v2_attack_age=0;_b.v2_cycle=0;_b.v2_warning=1;_b.v2_active=0;_b.v2_move_speed=0;_b.v2_last_x=_b.x;_b.v2_last_y=_b.y;
     if(d.kind!="dragon")bv2_encounter_init(_b);

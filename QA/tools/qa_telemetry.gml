@@ -8,7 +8,22 @@ function qa_metrics_reset(_class,_seed,_persona) {
     global.qa_attack_serial=0;global.qa_out_stage=0;
 }
 function qa_metrics_enabled() {return variable_global_exists("qa_metrics") && is_struct(global.qa_metrics);}
-function qa_metrics_tick(_dt) {if(qa_metrics_enabled())global.qa_metrics.seconds+=_dt;}
+function qa_metrics_tick(_dt) {if(qa_metrics_enabled()){global.qa_metrics.seconds+=_dt;qa_elite_track();}}
+/// Elites of a run (07.12.2026, user: every elite lives about 20 s, the curve measured): the moment each was first
+/// harmed and the moment it died, with its life and shield; tests/tools/enemies/elite_life_fit.py derives the damage
+/// per second on an elite by minute from them.
+function qa_elite_track() {
+    var now=global.round_seconds,m=global.qa_metrics;if(!variable_struct_exists(m,"elites_born"))m.elites_born=0;
+    with(ObjectMonster)if(self.elite && hp>0) {
+        if(!variable_instance_exists(id,"qa_el_hit")){qa_el_hit=-1;qa_el_born=now;qa_el_life=max_hp+elite_shield_max;m.elites_born++;}
+        if(qa_el_hit<0 && (hp<max_hp || elite_shield<elite_shield_max))qa_el_hit=now;
+    }
+}
+function qa_elite_died(_e) {
+    if(!qa_metrics_enabled() || !variable_instance_exists(_e,"qa_el_hit"))return;
+    var m=global.qa_metrics;if(!variable_struct_exists(m,"elites"))m.elites=[];
+    array_push(m.elites,{born:_e.qa_el_born,hit:_e.qa_el_hit,died:global.round_seconds,life:_e.qa_el_life,guard:_e.run_guard,level:global.current_level,damage_out:m.damage_out});
+}
 function qa_stat(_sid,_stage=0) {
     var key=_sid==0 ? "weapon_"+string(_stage) : "s"+string(_sid),source_stats=global.qa_metrics.sources;
     if(!variable_struct_exists(source_stats,key))variable_struct_set(source_stats,key,{sid:_sid,stage:_stage,damage:0,attempted:0,overkill:0,

@@ -30,6 +30,7 @@ HERO_FOX_2026_12 = ART / 'characters' / 'held_fuchs_2026-12'   # hero with morni
 AUTO_HIT_POSES_2026_12 = ART / 'characters' / 'hits_2026-12'   # auto-hit poses of all classes (Codex, 03.12.2026); characters/import_codex_figures.py
 # enemies and bosses
 MASTER_WORLD = ART / 'environment' / 'master_world'                  # forest world incl. skeleton frames
+GUARDIANS = ART / 'enemies' / 'waechter_2026-12'   # guardians of the map places, forest and temples (Codex, 07.12.2026); enemies/import_guardians.py
 FOREST_ENEMIES_2026_11 = ART / 'enemies' / 'forest_enemies_2026-11'   # six forest enemies and their effects (Codex, 29.11.2026); enemies/import_forest_enemies.py
 DRAGON_BOSS = ART / 'bosses' / 'dragon_boss'                    # originals: never modify
 BOSS_V2 = ART / 'bosses' / 'boss_v2'

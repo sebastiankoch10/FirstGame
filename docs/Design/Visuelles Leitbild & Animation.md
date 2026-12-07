@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, grafik, animation, referenz]
-updated: 2026-12-06
+updated: 2026-12-07
 status: verbindlich (Fachgebiet Art Direction, Darstellung, Animationsqualität)
 ---
 # Visuelles Leitbild & Animation
@@ -228,7 +228,7 @@ Rang 2 unter [[Leitbild]]. Die Technik (wie es gebaut wird) steht in [[Technisch
 - Jeder Typ hat einen eigenen Angriffsrhythmus und eine eigene Trefferreaktion (Knochen splittern, Schleim verformt sich, Rüstung funkt).
 - **Billige Lebendigkeit:** prozedurales Wippen, Lehnen in Laufrichtung, Treffer-Wackeln. Sie gilt für alle Gegner und kostet kaum Leistung.
 
-- **Wächter der Kartenorte (Nutzer 06.12.2026):** Im Versunkenen Tempel ruht ein steinerner Torwächter mit türkisem Visier und schwerem Steinriegel. Im Wald ruht ein Wurzelwächter mit bernsteinfarbenem Brustauge und schwerem Wurzelarm. Beide stehen in der Ruhepose 164 Pixel hoch. Ein eigenes Zeichen schwebt in Ruhe über der Figur und erscheint auf der Karte. Die Silhouette und der schwere Ansatz des Angriffs bleiben in allen Blickrichtungen erkennbar.
+- **Wächter der Kartenorte (Nutzer 06.12.2026):** Im Versunkenen Tempel ruht ein steinerner Torwächter mit türkisem Visier und schwerem Steinriegel. Im Wald ruht ein Wurzelwächter mit bernsteinfarbenem Brustauge und schwerem Wurzelarm. Beide stehen in der Ruhepose 164 Pixel hoch. Ein eigenes Zeichen schwebt in Ruhe über der Figur (seit 07.12. eingebaut: sichtbar, solange der Wächter ruht, beim Aufstehen blendet es aus) und erscheint auf der Karte. Die Silhouette und der schwere Ansatz des Angriffs bleiben in allen Blickrichtungen erkennbar.
 
 ### 5.4 Bosse
 - Artikulierte Körper, Angriff durch Körpereinsatz, wahrgenommene Masse. Details und Drachen-Anforderungen: [[Boss-Design]] G2.

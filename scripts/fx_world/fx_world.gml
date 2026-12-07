@@ -57,6 +57,7 @@ function fx_death_style(_e) {
 function fx_enemy_death(_e,_shard=-1) {
     fx_world_init();var f=global.fxw;if(f.deaths>=fxp_n(9*f.crowd))return;f.deaths++;
     var ck=f.crowd,el=fx_death_element(_e),s=variable_instance_exists(_e,"monster_scale") ? _e.monster_scale : 1,fx=_e.x,fy=_e.y,cy=fy-fx_body_mid(_e);
+    if(variable_instance_exists(_e,"guardian_kind") && _e.guardian_kind!="")s=1.65; // a guardian falls with its own strip (Codex); its burst keeps a guard's size
     var de=_shard>=0 ? element_vfx(_shard) : (el==0 ? 5 : el),style=fx_death_style(_e);
     // dust ring kicked up at the feet (lit, so it takes the colour of the scene light)
     repeat(fxp_n(5*ck)){var a=vfx_random(360),sp=vfx_random_range(25,60)*s;

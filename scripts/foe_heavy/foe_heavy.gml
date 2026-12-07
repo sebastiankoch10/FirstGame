@@ -26,14 +26,14 @@ function foe_heavy_metrics() {
     return global.foe_heavy_m;
 }
 /// Height of the glint over the feet: just above the head, the classic tell of a blow. The top of the figure is measured
-/// once per sprite (first opaque row of frame 0): the imported sheets carry full-cell boxes, so sprite_get_bbox_top
-/// lies far above the head.
+/// once per sprite (first opaque row of frame 0, of frames 0-3 in an eight-frame strip, whose wind-up raises arm or
+/// shield over the head): the imported sheets carry full-cell boxes, so sprite_get_bbox_top lies far above the head.
 function foe_heavy_top(_e) {var s=_e.sprite_index;return sprite_exists(s) ? (sprite_get_yoffset(s)-foe_heavy_sprite_top(s))*_e.monster_scale/monster_art_div(_e)+3 : 30;}
 function foe_heavy_sprite_top(_s) {
     static cache={};
     var key=string(_s);if(variable_struct_exists(cache,key))return cache[$ key];
     var w=sprite_get_width(_s),h=sprite_get_height(_s),sf=surface_create(w,h),top=0,b=buffer_create(w*h*4,buffer_fixed,1);
-    surface_set_target(sf);draw_clear_alpha(c_black,0);draw_sprite(_s,0,sprite_get_xoffset(_s),sprite_get_yoffset(_s));surface_reset_target();
+    surface_set_target(sf);draw_clear_alpha(c_black,0);for(var f=0;f<(sprite_get_number(_s)>=8 ? 4 : 1);f++)draw_sprite(_s,f,sprite_get_xoffset(_s),sprite_get_yoffset(_s));surface_reset_target();
     buffer_get_surface(b,sf,0);
     for(var yy=0;yy<h;yy++){var hit=false;for(var xx=0;xx<w;xx++)if(buffer_peek(b,(yy*w+xx)*4+3,buffer_u8)>8){hit=true;break;}if(hit){top=yy;break;}}
     buffer_delete(b);surface_free(sf);cache[$ key]=top;return top;
@@ -112,13 +112,16 @@ function foe_heavy_perfect(_e,_S) {
     heavy_fx_add({kind:"glint",x:pl.x,y:pl.y,k:0,dir:_S.dir,age:0,el:0,side:0,top:30},foe_heavy_list());
     if(talent_class_key()=="Samurai")pl.heavy_counter_until=global.round_seconds+HEAVY_COUNTER_WINDOW;
 }
-/// Pose of the striking enemy: a skeleton raises its weapon (first attack pose) and strikes (second), facing the blow.
+/// Pose of the striking enemy: a skeleton raises its weapon (first attack pose) and strikes (second), facing the blow;
+/// a guardian (eight frames) winds up with frames 1-4 over the wind-up, hits with 5 and follows through with 6-8.
 function foe_heavy_pose(_e,_S) {
     if(!(variable_instance_exists(_e,"master_skeleton") && _e.master_skeleton) || _e.forest_role!="")return;
     var dn=player_visual_direction(_S.dir),spr=asset_get_index(master_skeleton_prefix(_e)+"attack_"+dn);
     if(!sprite_exists(spr))return;
     _e.sprite_index=spr;_e.image_speed=0;_e.image_xscale=1;_e.image_yscale=1;_e.skeleton_direction=dn;
-    _e.image_index=_S.stage==0 ? 0 : min(sprite_get_number(spr)-1,1);
+    var n=sprite_get_number(spr);
+    if(n>=8){_e.image_index=_S.stage==0 ? min(3,floor(_S.t/_S.C.wind*4)) : (_S.stage==1 ? 4 : min(7,5+floor(_S.t/FOE_HEAVY_RECOVER*3)));return;}
+    _e.image_index=_S.stage==0 ? 0 : min(n-1,1);
 }
 /// Body of the wind-up (ObjectMonster Draw, visual only): it draws back, trembles in the last fifth, lunges into the blow
 /// and settles; whole pixels only, never a stretched sprite (Leitbild pixel grid). Returns what foe_heavy_pose_end restores.

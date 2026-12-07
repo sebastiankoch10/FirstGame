@@ -101,7 +101,7 @@ function weapon_auto_step() {
 function player_is_protected(_pl) {
     return _pl.motion_state!=player_motion_state.grounded || _pl.dodge_timer>0;
 }
-function player_contact(_pl,_enemy) {
+function player_contact(_pl,_enemy,_reach=43) { // _reach: of a skeleton's blow (the guardians reach further)
     if (global.game_paused || !instance_exists(_enemy) || _enemy.hp<=0) return false;
     var protected_now=player_is_protected(_pl); // checked after the reach: a strike met during the roll is a perfect dodge (Geisterschritt)
     if(variable_instance_exists(_enemy,"hit_stun") && _enemy.hit_stun>0)return false;
@@ -110,7 +110,7 @@ function player_contact(_pl,_enemy) {
     if(_enemy.object_index==ObjectBossMonster) {
         var xx=clamp(_pl.x,_enemy.bbox_left,_enemy.bbox_right),yy=clamp(_pl.y-10,_enemy.bbox_top,_enemy.bbox_bottom);
         if(point_distance(_pl.x,_pl.y-10,xx,yy)>_pl.contact_radius) return false;
-    } else if (point_distance(_pl.x,_pl.y-10,_enemy.x,_enemy.y-10)>(skeleton ? 43 : _pl.contact_radius+_enemy.contact_radius)) return false;
+    } else if (point_distance(_pl.x,_pl.y-10,_enemy.x,_enemy.y-10)>(skeleton ? _reach : _pl.contact_radius+_enemy.contact_radius)) return false;
     spell_event_touch(_pl,_enemy); // Dornenwall
     if(protected_now){if(player_protected_from(_pl))spell_event_perfect_dodge(_pl);return false;}
     if(variable_instance_exists(_enemy,"contact_next") && global.round_seconds<_enemy.contact_next) return false;

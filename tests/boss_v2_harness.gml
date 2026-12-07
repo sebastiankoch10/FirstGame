@@ -61,7 +61,7 @@ function bt_catalog_tests() {
 function bt_dragon_abilities() {
     var outcomes=[];
     for(var ability=1;ability<=9;ability++) {
-        var b=bt_spawn("storm_warden"),pl=ObjectPlayer;bt_check(boss_v2_force_attack(b,ability),"Dragon accepts unlocked ability "+string(ability));var kind=b.boss_cast,c=b.enc_cfg,g=b.enc_geometry,hp0=pl.hp;
+        var b=bt_spawn("storm_warden"),pl=ObjectPlayer;if(ability==1)bt_check(BOSS_HP_FACTOR==6 && abs(b.max_hp-6*boss_v2_definition("storm_warden").base_hp*b.v2_scaling.hp)<1,"a main boss has six times its life (user 06.12.2026)");bt_check(boss_v2_force_attack(b,ability),"Dragon accepts unlocked ability "+string(ability));var kind=b.boss_cast,c=b.enc_cfg,g=b.enc_geometry,hp0=pl.hp;
         pl.x=g.x+lengthdir_x(kind=="vortex" ? 80 : 100,g.angle);pl.y=g.y+lengthdir_y(kind=="vortex" ? 80 : 100,g.angle)+10;
         if(kind=="meteor" || kind=="stomp"){pl.x=b.enc_zones[0].x;pl.y=b.enc_zones[0].y+10;}
         if(kind=="slam"){pl.x=g.x+30;pl.y=g.y+10;}
@@ -201,7 +201,7 @@ function bt_warning_fps_tests() {
 function bt_dps_window(_class,_boss,_minute,_variant=0) {
     bt_reset(_class);global.round_seconds=_minute*60;global.monster_hp_multiplier=1+_minute*.07;global.monster_damage_multiplier=1+_minute*.06;boss_test_apply_build(_minute,false,81229);
     var pl=ObjectPlayer,b=boss_spawn(_boss);b.x=pl.x+110;b.y=pl.y;b.hp=1000000;b.max_hp=1000000;if(instance_exists(b.v2_child)){b.v2_child.x=pl.x+180;b.v2_child.y=pl.y;boss_twin_status(b);}
-    var configured_hp=boss_v2_definition(_boss).base_hp*b.v2_scaling.hp,start=b.hp;global.bt_bench_freeze=true;random_set_seed(93331);
+    var configured_hp=BOSS_HP_FACTOR*boss_v2_definition(_boss).base_hp*b.v2_scaling.hp,start=b.hp;global.bt_bench_freeze=true;random_set_seed(93331);
     var seconds=_variant==0 ? 12 : 20;
     for(var frame=0;frame<seconds*60;frame++) {
         var attack_window=_variant==0 || (frame mod 600)<420;

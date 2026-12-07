@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, bosse]
-updated: 2026-12-03
+updated: 2026-12-07
 status: verbindlich (Fachgebiet Hauptbosse); bis 24.11. unter DESIGN/BOSS_DESIGN.md
 ---
 # Boss-Design: Bosskampf-Philosophie und Umsetzungsstand
@@ -298,6 +298,7 @@ Große Bosse haben Körper, deren Teile gezielt für Angriffe und Bewegungen ein
 - **Freischaltung nach Begegnung (Nutzerentscheidung 28.11., ersetzt die Staffel nach Spielminute):** erster Hauptboss eines Levels 1–3, zweiter 1–6, dritter 1–9. Früh freigeschaltete Fähigkeiten dürfen später komplexere Varianten bekommen.
 - **Zeitplan (Nutzerauftrag und -entscheidung 28.11., alle Level):** Minibosse in Minute 5, 15, 25; Hauptbosse in Minute 10, 20, 30. Die früheren Minibosse in Minute 1 und 3 und der Fünf-Minuten-Takt der Hauptbosse entfallen.
   - **Rolle, nicht Schwierigkeit:** Ein Miniboss ist nicht automatisch schwächer; der Miniboss in Minute 25 darf fordernder sein als der Hauptboss in Minute 10. Die Schwierigkeit steigt mit dem Fortschritt des Levels, durch Mechanik statt nur durch Lebenspunkte.
+  - **Kampfdauer und Leben (Nutzer 06.12.2026, umgesetzt 07.12.):** Ein Bosskampf soll 2–3 Minuten dauern (im Spieltest 25 s). Deshalb haben alle Bosse, Haupt- und Minibosse, das **6-Fache** ihres Lebens vom 06.12.; die Diener der Bosse und die normalen Gegner bleiben. Danach testet der Nutzer.
   - **Begegnung statt Koordinate:** Ein Boss wird zu seiner Zeit verfügbar; der Kampf beginnt bei der Begegnung. Niemand muss zu einer festen Position sprinten. Im Wald erscheinen die Bosse bis Minute 25 beim Spieler, der Endboss erwacht im Tempelhof ([[Kampf & Begegnungen]] 10).
 - **~~Warnungen~~ Die Vorzeichen zeigen** (seit 27.11., B2) Fläche, Zeitpunkt, die danach sicheren Flächen und die bereits vorbereitete nächste Gefahr. Sie bleiben dezent, ohne grelle Vollflächen.
 - **Überlappende Phasen** (A aktiv, B angekündigt, A endet, B aktiv) sind ausdrücklich möglich. Es dürfen nie versehentlich alle sicheren Positionen gleichzeitig verschwinden.

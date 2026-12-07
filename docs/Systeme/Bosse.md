@@ -1,6 +1,6 @@
 ---
 tags: [system, bosse]
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 # Bosse
 
@@ -19,6 +19,7 @@ updated: 2026-12-06
   - Dornenhüter (Minute 25): **Dornenfolge** (`thorns`: zwei bis drei Ausbrüche, die dem Spieler nacheinander folgen), Fächer und **Dornenkäfig** (`cage`: Ring aus sieben Ausbrüchen mit einer Lücke um den Spieler, 0,8 s später die Mitte; sicher ist innen beim Ring und draußen bei der Mitte). Zonen `mini_thorns` mit der Dornenoptik des Weltverlaufs.
   - Eigene Modelle `spr_mini_sentinel|warden|thornkeeper` (3 Posen, in Spielgröße gebacken, unskaliert gezeichnet in `boss_large_draw`), abgeleitet aus `spr_fg_boss_golem` mit `tests/tools/bosses/build_minibosses.py` (eigene Palette je Miniboss, Dornen am Dornenhüter). Zwischenlösung bis zu eigener Grafik ([[Roadmap & Vertical Slice]] 9).
   - Leben (4.400 / 5.800 / 8.000 vor Zeitskalierung) sind neue, ungetestete Designwerte; die Schadenswerte sind unverändert und folgen der Zeitskalierung.
+- **Leben × 6 (seit 07.12., Nutzer 06.12.):** `BOSS_HP_FACTOR` (6, `scripts/boss_combat`) multipliziert das Leben jedes Bosses in `boss_configure` (Minibosse) und `boss_v2_init` (Hauptbosse); Diener (`bv2_minion`) bleiben ([[Boss-Design]] H).
 
 ## Wichtige Dateien
 - `scripts/boss_combat`: Zeitplan, Belohnung (Truhe, Orb, Talentpunkt, Ausrüstung), Minibosse, `boss_world_step`.

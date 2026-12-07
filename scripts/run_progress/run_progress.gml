@@ -11,7 +11,7 @@ function run_progress_config() {
     // twelve, one in each of 4 x 3 regions of the map, of seven kinds. Ruin, altar on a clearing, spring, shrine and camp
     // are explored by standing in them (ruin_radius, ruin_seconds); the kinds are templates for further maps.
     static c={reveal:520,discover:380,margin:320,start_gap:700,gap:420,chests:2,ruins:2,guards:2,altars:2,springs:1,shrines:1,camps:2,regions:[4,3],
-        ruin_radius:95,ruin_seconds:1.5,ruin_particles:8,guard_escorts:3,guard_hp_mult:5,clearing:150,
+        ruin_radius:95,ruin_seconds:1.5,ruin_particles:8,guard_escorts:3,clearing:150,
         altar_seconds:60,altar_haste:.3,altar_move:.2,shrine_particles:16,
         goals:2,goal_xp:600,kill_goal:400,particle_goal:300}; // goal_xp: experience of the account for a goal (a run gives no talent points since 30.11.2026)
     return c;
@@ -228,11 +228,12 @@ function run_progress_step(_dt) {
         if(goal.progress>=goal.target){goal.done=true;savegame_xp_add(c.goal_xp);feedback_toast_add("Ziel erfuellt: "+goal.text+" (+"+string(c.goal_xp)+" Erfahrung)",make_color_rgb(150,226,150));fg_sfx("level_up");}
     }
 }
-/// Elite guard: a strong elite with escorts from the level's own enemy pool.
+/// Elite guard: a strong elite with escorts from the level's own enemy pool. Since 07.12.2026 the elite is the
+/// guardian of the place (scripts/guardians): no traits, no leap; the group rests until it is harmed.
 function run_progress_spawn_guard(_x,_y) {
-    var c=run_progress_config(),leader=population_spawn_enemy_base(_x,_y);
-    if(instance_exists(leader)){elite_force(leader);leader.max_hp*=c.guard_hp_mult/elite_config().hp_mult;leader.hp=leader.max_hp;leader.run_guard=true;}
-    for(var i=0;i<c.guard_escorts;i++){var a=i*360/c.guard_escorts;population_spawn_enemy_base(_x+lengthdir_x(70,a),_y+lengthdir_y(50,a));}
+    var c=run_progress_config(),leader=population_spawn_enemy_base(_x,_y,"guardian"),kind=guardian_level_kind(); // a role: never a forest special
+    if(instance_exists(leader)){elite_force(leader,[]);leader.run_guard=true;guardian_make(leader,kind);} // life of every elite (elite_life, 07.12.2026)
+    for(var i=0;i<c.guard_escorts;i++){var a=i*360/c.guard_escorts,e=population_spawn_enemy_base(_x+lengthdir_x(90,a),_y+lengthdir_y(64,a));if(instance_exists(leader) && leader.dormant)guardian_escort(e,leader);}
     return leader;
 }
 /// Reward of an explored place (01.12.2026, first values): ruin particles of all elements, altar a blessing of 60 s

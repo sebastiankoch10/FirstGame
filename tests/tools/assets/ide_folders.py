@@ -27,6 +27,8 @@ SPRITE_RULES = [
     (r'^spr_fg_ranger_', 'Sprites/Charaktere/Waldlaeufer'),
     (r'^(spr_item_icons_|spr_eq_icons|spr_eqi_)', 'Sprites/Ausruestung/Icons'),
     (r'^spr_master_skeleton_', 'Sprites/Gegner/Wald_Skelette'),
+    (r'^spr_en_guardian_', 'Sprites/Gegner/Waechter'),                # guardians of the map places: tests/tools/enemies/import_guardians.py (07.12.2026)
+    (r'^spr_ui_guardian_', 'Sprites/UI/Waechter'),                    # their sign and map symbols, same tool
     (r'^spr_en_', 'Sprites/Gegner/Wald'),                               # fairy, snake, wisp: tests/tools/enemies/import_forest_enemies.py (29.11.2026)
     (r'^spr_fx_en_', 'Sprites/Effekte/Gegner'),
     # ArtPack 0.1 monster strips still in use: boss species (boar, golem, plant, dragon) and the default look of boss
@@ -62,7 +64,7 @@ SCRIPT_RULES = [
     (r'^(spell|spell_v2|spell_v2_catalog|spell_vfx|spell_world_v2|spell_choices_v2|spell_ui_v2|cast_spell|get_spell_data|spell_autocast|run_spell_stats|handle_chest_selection|passives_v3|spell_variants|abilities_v3|combo_charges|reactions)$',
      'Skripte/Zauber'),
     (r'^(boss_|dragon_)', 'Skripte/Bosse'),
-    (r'^(master_skeleton|survivor_balance|forest_enemies)$', 'Skripte/Gegner'),
+    (r'^(master_skeleton|survivor_balance|forest_enemies|guardians)$', 'Skripte/Gegner'),
     (r'^(level_|master_world|world_progression|atmosphere|weather|atmos_fx|fx_particles|fx_world|fx_spells|style_|technique_fx|world3d|w3_)', 'Skripte/Welt_und_Atmosphaere'),
     (r'^(talents|elements|weapon_elements|equipment|equipment_ui|talent_v3|talent_tree_v4|spell_spec)$', 'Skripte/Fortschritt_und_Ausruestung'),
     (r'^audio_manager$', 'Skripte/Audio'),

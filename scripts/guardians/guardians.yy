@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"guardians",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"guardians",
+  "parent":{
+    "name":"Gegner",
+    "path":"folders/Skripte/Gegner.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

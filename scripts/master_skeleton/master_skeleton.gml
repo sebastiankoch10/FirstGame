@@ -7,6 +7,7 @@ function master_skeleton_init() {
     sprite_index=monster_visual_sprite;image_index=0;image_speed=0;image_xscale=1;
 }
 function master_skeleton_step(_dt) {
+    if(guardian_kind!=""){guardian_step(_dt);return;} // the guardian of a map place (scripts/guardians)
     var dist=instance_exists(ObjectPlayer) ? point_distance(x,y,ObjectPlayer.x,ObjectPlayer.y) : 99999;
     // forest fairy, snake and wisp (scripts/forest_enemies): only the snake also bites like a skeleton
     var special=forest_role!="",melee=!special || forest_role=="snake"; // forest_enemy_is inline (forest_role starts empty, Create)

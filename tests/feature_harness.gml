@@ -1458,7 +1458,63 @@ function ft_controller_tick() {
             if(f==40){
                 ft_check(run_stats_get(103).casts>global.ft_rx_cast,"the partner of a fusion casts on its own clock");
                 ft_w3_checks(); // the camera of the 3D level 2 (scripts/world3d)
-                ft_clear();global.active_spells=[];rx_reset();global.spell_fields=[];dev_cheats().god=false;global.ft_stage=13;global.ft_frame=0;
+                ft_clear();global.active_spells=[];rx_reset();global.spell_fields=[];dev_cheats().god=false;global.ft_stage=20;global.ft_frame=0;
+            }
+            break;
+        }
+        case 20: { // guard places (scripts/guardians), life of the bosses and elites (07.12.2026); once, not per class
+            if(global.ft_class!=0){global.ft_stage=13;global.ft_frame=0;break;}
+            var f=global.ft_frame;pl.weapon_cooldown=max(pl.weapon_cooldown,30); // the hero must not wake them by her own blows
+            if(f==1) {
+                ft_clear();global.active_spells=[];
+                var mb=boss_spawn("mini_sentinel");
+                ft_check(abs(mb.max_hp-BOSS_HP_FACTOR*4400*global.monster_hp_multiplier*tough_level_factor())<1,"a mini boss has six times its life ("+string(round(mb.max_hp))+")");
+                ft_clear();
+                ft_check(elite_config().life_seconds==20 && elite_life(1800)>elite_life(660) && elite_life(660)>elite_life(120) && abs(elite_life(2400)-elite_life(1800))<1,"elite life follows the damage per second of its minute, for 20 s");
+                var e0=population_spawn_enemy_base(pl.x+400,pl.y+200,"guardian"),e1=population_spawn_enemy_base(pl.x+440,pl.y+200,"scout");elite_make(e0,2,[]);elite_make(e1,3,["shield"]);var L=elite_life(global.round_seconds);
+                ft_check(abs(e0.max_hp-L)<1 && abs(e1.max_hp+e1.elite_shield_max-L)<1,"every elite has the same life, whatever enemy it was, its shield included ("+string(round(L))+")");
+                instance_destroy(e0);instance_destroy(e1);
+                var g=run_progress_spawn_guard(pl.x+320,pl.y);global.ft_guard=g;global.ft_guard_x=g.x;global.ft_guard_y=g.y; // far enough that it still walks at frame 170 (it stops 90 px off)
+                var esc=0,rest=0;with(ObjectMonster)if(guardian_of==g){esc++;if(self.dormant)rest++;}
+                var kind=guardian_level_kind(),nm=sprite_get_name(g.sprite_index);
+                ft_check(g.guardian_kind==kind && g.dormant && g.run_guard && elite_is(g) && array_length(g.elite_traits)==0 && g.elite_ability=="" && string_pos("spr_en_guardian_"+kind+"_idle",nm)==1,"a guard place holds a resting guardian of the level ("+kind+", "+nm+")");
+                ft_check(esc==3 && rest==3,"its three escorts rest with it ("+string(rest)+"/"+string(esc)+")");
+            }
+            var g=global.ft_guard;
+            if(f==60) {
+                ft_check(instance_exists(g) && g.dormant && g.x==global.ft_guard_x && g.y==global.ft_guard_y && g.guardian_wake_t<0,"a resting guardian stands still and does not attack");
+                with(ObjectMonster)if(guardian_of==g){hp-=1;break;} // one blow on an escort
+            }
+            if(f==64) {
+                var awake=0;with(ObjectMonster)if(guardian_of==g && !self.dormant)awake++;
+                ft_check(awake==3 && g.dormant && g.guardian_wake_t>0 && string_pos("_awaken_down",sprite_get_name(g.sprite_index))>0,"a blow on one of the group wakes all: the escorts at once, the guardian rises ("+string(awake)+")");
+            }
+            if(f==125)ft_check(!g.dormant && g.guardian_wake_t<0,"after rising the guardian is awake");
+            if(f==170) {
+                ft_check(point_distance(g.x,g.y,pl.x,pl.y)<point_distance(global.ft_guard_x,global.ft_guard_y,pl.x,pl.y)-10 && string_pos("_walk_",sprite_get_name(g.sprite_index))>0,"the awake guardian walks to the hero");
+                with(ObjectMonster)if(id!=g)instance_destroy();
+                var cr=global.enemy_cull,sd=pl.x>room_width/2 ? -1 : 1;g.x=sd>0 ? cr.right+60 : cr.left-60;g.y=pl.y; // out of sight
+                g.guardian_post={x:g.x+sd*1000,y:pl.y};global.ft_guard_x=g.guardian_post.x;g.fh_state=undefined;g.skeleton_attacking=false;
+            }
+            if(f==172) {
+                ft_check(g.dormant && g.x==global.ft_guard_x && g.guardian_wake_t<0,"a guardian left far behind stands at its post again, resting, out of sight");
+                // the plain blow, stepped here in one frame: nothing else moves either body meanwhile (passives of the
+                // earlier stages may push enemies away from the hero)
+                g.dormant=false;g.x=pl.x+40;g.y=pl.y;g.fh_cd=99;g.contact_next=0;g.hit_stun=0;g.skeleton_attacking=false;
+                pl.contact_burst_until=-1;pl.dodge_timer=0;var st=0,started=false;
+                with(g)repeat(40){guardian_step(1/60);if(skeleton_attacking)started=true;if(skeleton_strike)st++;hit_stun=0;}
+                ft_check(started && st>0 && g.contact_next>0,"its plain blow (eight frames, contact in the fifth) reaches the hero 40 px away (strike frames "+string(st)+")");
+                g.hp=0;
+            }
+            if(f==175) {
+                var rem=false;with(ObjectSkeletonRemains)if(string_pos("spr_en_guardian_",sprite_get_name(sprite_index))==1)rem=true;
+                ft_check(!instance_exists(g) && rem,"a fallen guardian plays its death strip");
+                ft_clear();with(ObjectSkeletonRemains)instance_destroy();
+                var g2=run_progress_spawn_guard(pl.x-300,pl.y);global.ft_guard=g2;with(ObjectMonster)if(guardian_of==g2){hp=0;break;} // one escort felled in one blow
+            }
+            if(f==178) {
+                ft_check(instance_exists(g) && g.guardian_wake_t>=0,"a resting escort felled in one blow wakes its guardian");
+                ft_clear();with(ObjectSkeletonRemains)instance_destroy();global.foe_heavy_fx=[];global.ft_stage=13;global.ft_frame=0;
             }
             break;
         }

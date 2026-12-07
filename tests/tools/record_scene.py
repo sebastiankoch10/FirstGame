@@ -7,6 +7,7 @@ saved frame is exactly one game frame (saving PNGs slows the game, the film does
   python tests/tools/record_scene.py spell  --spell LIGHTNING [--spell-level 1..9]
   python tests/tools/record_scene.py boss   [--boss storm_warden|twins|behemoth] [--ability N]
   python tests/tools/record_scene.py horde  [--minute 10]
+  python tests/tools/record_scene.py guardian [--level 0|1|2]   guard place: rest, waking, blows, heavy strike, fall
   python tests/tools/record_scene.py dragonsheet [--class ...]   every dragon attack in four moments (pictures in
          <work>/dragon, overview dragon_sheet_*.png) and four timed 60 s fights (damage per second, time to kill)
   python tests/tools/record_scene.py dragonfilm   films of the dragon attacks with depth effects (film_*.webp, film_sheet.png)
@@ -43,6 +44,9 @@ SCENES = {
     # heavy hits (07.12.2026): the hits of --hits on three dummies, then a skeleton guard's heavy strike twice, the second
     # one dodged at the last moment with the Samurai's counter (scripts/samurai_heavy, scripts/foe_heavy)
     'heavy': dict(start=0, frames=700, every=2, crop='480x270', scale=2.0, timeout=1600),
+    # guardian of a map place (07.12.2026, scripts/guardians): the group rests, a blow wakes it, the guardian rises, walks,
+    # strikes and strikes heavily, then falls; --level 0 the root guardian of the forest, 1 or 2 the shrine guardian
+    'guardian': dict(start=0, frames=330, every=2, crop='640x360', scale=1.5, timeout=1200),
     'spell': dict(start=0, frames=150, every=2, crop='560x315', scale=2.0),
     'boss': dict(start=90, frames=180, every=2, crop='0', scale=1.0),
     'horde': dict(start=60, frames=150, every=2, crop='0', scale=1.0),

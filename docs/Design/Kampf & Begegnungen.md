@@ -209,7 +209,7 @@ Diese Einteilung ist eine Richtlinie, keine starre Regel. Entscheidend sind Abwe
   - **Seit 04.12. abends (Nutzer, Spieltest: „Monster kommen zu langsam nach, sterben zu schnell und kommen nicht nah“; Werte vom Nutzer gewählt):**
     - Gegner 35 % schneller (alle Arten); das schnellste Fußvolk bleibt langsamer als der langsamste Held.
     - Wird das Bild leer, kommt der Nachschub sofort und kräftiger; Gegner außerhalb des Bildes laufen 1,8-fach schnell heran, Nachzügler weit draußen werden vor den Helden versetzt (in Blickrichtung). Gegner halten etwas Abstand voneinander (30 statt 24 px), damit die Horde nicht verklumpt.
-    - Seltene Gegner und Eliten haben das **Fünffache** ihres Lebens. Seltene Gegner, Eliten und Minibosse gewinnen **6 % Leben je Stufe** des Helden („Dichte + Leben nach Stufe“); Fußvolk und Hauptbosse bleiben, wie sie sind.
+    - Seltene Gegner ~~und Eliten~~ haben das **Fünffache** ihres Lebens (Eliten seit 07.12.: feste Lebensdauer, Abschnitt „Elitegegner“). Seltene Gegner ~~, Eliten~~ und Minibosse gewinnen **6 % Leben je Stufe** des Helden („Dichte + Leben nach Stufe“); Fußvolk und Hauptbosse bleiben, wie sie sind.
   - Werte: erste Werte des Agenten nach Bot-Messung; Gegnerzahl, Eliten und Gegnerstärke stellt der Agent ein (Freigabe 02.12.).
 
 ### Die sechs Waldgegner (Nutzerauftrag 29.11.2026)
@@ -219,13 +219,13 @@ Diese Einteilung ist eine Richtlinie, keine starre Regel. Entscheidend sind Abwe
 
 ### Elitegegner (Nutzerentscheidung 25.11., umgesetzt)
 - **Seltene Gegner, stärkere Eliten, erkennbare Angriffe (Nutzer 03.12.2026, Vorbild Diablo und Path of Exile; Mechanik vom Agenten, Aussehen von Codex):**
-  - Eliten sind ernsthafte Gegner: ein bis zwei zugleich im Bild, ein Vielfaches des Lebens (seit 04.12. das Fünffache davon, dazu +6 % je Stufe des Helden; Abschnitt „Normale Gegner“), eigene Leiste mit Namen. Daneben treten die übrigen Gegner zurück.
+  - Eliten sind ernsthafte Gegner: ein bis zwei zugleich im Bild, ein Vielfaches des Lebens (seit 07.12. so viel, dass jede etwa 20 s lebt, Abschnitt „Werte“), eigene Leiste mit Namen. Daneben treten die übrigen Gegner zurück.
   - Seltene Gegner tragen eine Eigenschaft mit festem, wiedererkennbarem Zeichen (Aura und Symbol): etwa explodiert beim Tod mit Ankündigung, zieht heran, Gewitter um sich, Frostspur, beschwört oder schirmt ab, rast bei Verletzung.
   - Jede Gegnerart bekommt einen erkennbaren Angriff mit sichtbarem Ausholen (springt an, stürmt, schnellt vor). Nicht ständig Geschossen ausweichen müssen; alles bleibt abwechslungsreich.
 - ~~**Auftreten:** Ab Minute 3 wird **jeder 60. neue Gegner** zur Elite (fester Zähler statt Zufall, Simulationen bleiben vergleichbar). Das gilt für alle Level.~~ **Ersetzt am 02.12. (Nutzer: mehr Eliten, die interessanter sind):** Eliten kommen im Takt, etwa alle 40–60 s ab Minute 2 (feste Uhr statt Zufall), und tragen eine Eigenschaft, ab Minute 15 zwei. Gilt für alle Level.
 - **Eigenschaften (02.12., erste Fassung des Agenten):** Schnell (läuft deutlich schneller), Schild (eine sichtbare Hülle fängt das erste Drittel des Lebens ab), Rufer (ruft in Abständen einige Skelette), Frostspur (hinterlässt verlangsamenden Boden), Wächter (nahe Gegner nehmen weniger Schaden; eine Linie zeigt, wen er schützt). Name und Zeichen über der Elite nennen die Eigenschaften. Sprungangriff und Giftfläche bleiben als Fähigkeiten.
 - **Werte (neue, ungetestete Designwerte, `elite_config` in `scripts/survivor_balance`):**
-  - 3-fache Lebenspunkte;
+  - ~~3-fache Lebenspunkte~~ **Lebensdauer (Nutzer 06./07.12.2026: „bis zu 20 Sekunden“, auf Rückfrage „alle etwa 20 s“, die Kurve gemessen):** Jede Elite, gleich welche Gegnerart darunter steckt, hat so viel Leben, dass sie beim Schaden des Nutzers etwa **20 s** lebt; ein Schild zählt mit. Bezug ist der Schaden je Sekunde an einer Elite nach Spielminute, mit Bots gemessen und auf den Schaden des Nutzers skaliert: 650 / 770 / 890 / 1.170 / 1.520 / 3.090 / 4.660 / 5.660 bei Minute 2 / 5 / 8 / 11 / 15 / 20 / 25 / 30, linear dazwischen, mal das Gegnerleben des Levels. Messung: `QA/data/elite-life-2026-12-07/`;
   - 1,25-facher Schaden;
   - 1,2-fache Größe;
   - 10 % Chance auf Ausrüstung, mindestens magisch.
@@ -241,6 +241,14 @@ Diese Einteilung ist eine Richtlinie, keine starre Regel. Entscheidend sind Abwe
   - **Perfektes Ausweichen:** Trifft der Schutz einer Rolle den Schlag, oder verlässt der Held die Fläche mit einer Rolle, die höchstens 0,3 s vor dem Ende des Schnitts begann: Der Gegner taumelt offen (1,2 s, Wächter 0,6 s), ein klarer Doppelton erklingt, die Hit-Folge bleibt, und der nächste Hieb der Samurai kommt sofort als Konter.
   - **Rüstung:** Taumeln durch Treffer unterbricht das Ausholen nicht; Einfrieren und lange Fesseln (Frostnova) brechen es ab. Nach dem Schlag steht der Gegner 0,45 s.
   - **Takt:** Im ganzen Kampf beginnt höchstens alle 3 s ein schwerer Schlag; je Gegner danach 5–7 s Pause (Wächter 5, Eliten 6, Skelettwache 7). So entsteht ein Rhythmus, kein Dauerfeuer. Alle Zahlen sind erste Werte des Agenten (`scripts/foe_heavy`).
+
+### Wächter der Kartenorte (Nutzer 06.12.2026, umgesetzt 07.12.)
+- **Auftrag:** „deutlich größer und sichtbar markiert; sie stehen still und greifen erst an, wenn man sie angreift.“ Aussehen: [[Visuelles Leitbild & Animation]] 5.3 (Figuren von Codex).
+- **Ruhe:** Die Elite eines Wachorts ist der Wächter des Levels (Wald: Wurzelwächter; Tempel und Versunkener Tempel: Schreinwächter). Er ruht mit seinen drei Begleitern am Ort, sein Zeichen schwebt über ihm. Die Gruppe geht nicht zum Helden und greift nicht an.
+- **Erwachen:** Der erste Schaden oder Zustand (Brand, Verlangsamung, Schock, Frost) an einem der Gruppe weckt alle: die Begleiter sofort, der Wächter steht 0,9 s lang auf (eigene Animation, ein Weckton), dann greift er an. Auto-Angriffe, die ihn erreichen, zählen als Angriff; wer Abstand hält, wählt den Zeitpunkt.
+- **Kampf:** keine Eigenschaften und kein Sprung; langsam (0,82); bleibt 90 px vor dem Helden stehen (sein breiter Körper und der Ausfall seines Schlags verdeckten ihn sonst); ein schlichter Schlag mit acht Bildern (Treffer im fünften, 110 px Reichweite: so weit, wie er im Bild trifft) und der schwere Schlag (Abschnitt „Elitegegner“, Wächterwerte). Leben wie jede Elite (etwa 20 s). Er fällt mit seiner Todesanimation; der Ort gibt die Truhe.
+- **Leine:** Ist der Held mehr als 900 px von seinem Ort entfernt und der Wächter außer Sicht, steht er wieder ruhend an seinem Platz, mit dem Leben, das er noch hat.
+- Alle Zahlen sind erste Werte des Agenten (`scripts/guardians`).
 
 ### Minibosse
 - **Zeitplan (seit 28.11.):** Minute 5, 15 und 25, in allen Leveln ([[Boss-Design]] H).
