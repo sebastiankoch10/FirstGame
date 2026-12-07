@@ -4,6 +4,7 @@ if(w3_on())w3_effects_begin(); // 3D level: effects lie on the ground and are ne
 fxp_draw(FXP_LIT);atmos_draw(FXP_LIT);
 tech_fx_draw("f"); // far layer of the technique sheets: takes the world light (scripts/technique_fx)
 rx_fx_draw("f"); // far layer of the reaction forms (scripts/reactions)
+heavy_draw(false); // far layer of the Samurai's heavy hits: band, rim, impact (scripts/samurai_heavy)
 if(w3_on())w3_pix_over(); // 3D level: near wisps of the mist over the figures, lit like them (scripts/w3_pixfx)
 atmosphere_draw(); // 3D level: lights the pixel layer and hands its light map to the 3D world (scripts/world3d w3_lm_set)
 if(!w3_on())atmos_haze_draw();
@@ -13,6 +14,7 @@ spell_v2_draw();pv3_draw();equipment_world_draw();particle_occlusion_draw();elem
 class_effects_draw();chain_visual_draw();
 tech_fx_draw("k");tech_fx_draw("n"); // core and near layer of the technique sheets, self-luminous
 rx_fx_draw("k");rx_fx_draw("n"); // core and near layer of the reaction forms
+heavy_draw(true); // core and near layer of the heavy hits and the element mantle, self-luminous
 style_side_set(1);fx_attacks_draw();style_side_set(0); // the dragon's beam decoration takes the enemy colours (style_colors)
 fxp_decals_glow();fxp_draw(FXP_EMIT);
 if(!w3_on())fx_post_world(); // the post chain expects an opaque world layer
@@ -28,6 +30,7 @@ dwp_mist_draw();boss_hazards_draw();boss_direction_draw();dwp_world_hint_draw();
 if(instance_exists(global.active_boss) && global.active_boss.v2_enabled)boss_encounter_draw(global.active_boss); // the body's own effects (mouth, gust, pact)
 telegraph_flush(); // enemy warnings sorted by time to impact (scripts/hazard_fx)
 bv2_hazards_draw(2); // attacks that hit now lie above every warning (Kampf & Begegnungen 8, rank 2 over rank 3)
+foe_heavy_draw(); // heavy strikes of the enemies: rim, glint, band (scripts/foe_heavy)
 hzd_draw(); // the dragon's fire tornados rise above their burning fields (scripts/hazard_depth)
 tech_fx_draw("f",1);tech_fx_draw("k",1);tech_fx_draw("n",1); // enemy techniques with the boss attacks (scripts/technique_fx)
 dult_arena_draw(); // the cauldron of the dragon's written fight (scripts/dragon_ultimate)

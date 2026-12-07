@@ -49,8 +49,8 @@ function weapon_moves(_class) {
               {name:"Sternenorb",text:"Ein Stern stuerzt auf das Ziel."},{name:"Sternenfaecher",text:"Drei Bolzen im Faecher."},{name:"Supernova",text:"Der Stern zieht Gegner an und explodiert zweimal."},
               {name:"Sternenlanze",text:"Eine Lichtsichel schneidet weit nach vorn."},{name:"Doppelnova",text:"Zwei Novae nacheinander."},{name:"Kometenfall",text:"Ein grosser Stern stuerzt auf das Ziel."}],
         Samurai:[{name:"Schnitt",text:"Ein langer Schnitt mit dem Nodachi."},{name:"Stich",text:"Ein gerader, weiter Stich nach vorn."},{name:"Faecher",text:"Ein breiter Faecher aus Schnitten."},
-                 {name:"Doppelschnitt",text:"Ein weiter, schwerer Schnitt."},{name:"Durchstoss",text:"Ein sehr langer Stich durch die Reihe."},{name:"Faechersturm",text:"Fast rundum, mit Druckwelle."},
-                 {name:"Iai",text:"Ein Schnitt aus der Scheide bis weit nach vorn."},{name:"Kreuzschnitt",text:"Zwei Schnitte als X."},{name:"Mondsichel",text:"Eine Halbmondwelle rollt vorwaerts."}],
+                 {name:"Doppelschnitt",text:"Zwei Schnitte, hin und zurueck."},{name:"Durchstoss",text:"Ein sehr langer Stich durch die Reihe."},{name:"Faechersturm",text:"Fast rundum, mit Druckwelle."},
+                 {name:"Iai",text:"Ein Schnitt aus der Scheide bis weit nach vorn."},{name:"Kreuzschnitt",text:"Zwei Schnitte als X."},{name:"Mondsichel",text:"Ein Halbmondschnitt fast rundum, mit Druckwelle."}],
         Ranger:[{name:"Pfeil",text:"Ein schneller Pfeil."},{name:"Dreierschuss",text:"Drei Pfeile im engen Faecher."},{name:"Fuenferfaecher",text:"Fuenf Pfeile im Faecher."},
                 {name:"Pfeilhagel",text:"Pfeile regnen auf das Ziel."},{name:"Siebenerfaecher",text:"Sieben Pfeile im weiten Faecher."},{name:"Sturmhagel",text:"Ein grosser Hagel mit mehr Wellen."},
                 {name:"Durchschuss",text:"Drei schwere Pfeile eng beieinander."},{name:"Neunerfaecher",text:"Neun Pfeile im Halbkreis."},{name:"Sternenpfeil",text:"Ein Pfeil zerbirst oben, Splitter regnen."}]

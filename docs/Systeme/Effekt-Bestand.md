@@ -1,6 +1,6 @@
 ---
 tags: [system, effekte]
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 # Effekt-Bestand
 
@@ -60,6 +60,9 @@ Woraus jeder Effekt im Spiel heute besteht und was ihm zur Regel „Ein Aussehen
 | Bolzen der Arkanistin | seit 06.12. Codex `flug` (Arkan, Stufe 1) | `class_weapons class_shot_draw` | ok |
 | Pfeil des Waldläufers, Pfeilhagel | Code | `class_weapons vfx_arrow_shot`, `vfx_arrow_fall`, `vfx_arrow_hit` | geliefert 06.12., Einbau offen (`pfeil`) |
 | Schlagspur (Sichel) | Code | `master_combat vfx_crescent`, `class_weapons vfx_arc_sweep` | Einbau offen (`schlagbogen`, erster Entwurf) |
+| Band „Druckkamm“ der Samurai (Hits 1–9, Wellen 6 und 9), Funkeln, Einschlag, Boden (der Rand nur beim Gegner) | Codex (Version C), vom Shader `sh_heavy_band` über die echte Trefferfläche gelegt; Sprites `spr_heavy_*` | `samurai_heavy heavy_band_draw`, `heavy_sheet_draw`; `tests/tools/vfx/import_samurai_heavy.py` | seit 07.12. eingebaut, nicht abgenommen |
+| Element-Mantel der schweren Hiebe (Feuerzungen, Reif, Blitzbögen) | Code (Mantel über der Codex-Form, Rampen der Elemente) | `samurai_heavy heavy_mantle_draw`, `heavy_frost_draw` | seit 07.12., erste Fassung des Agenten (Nutzer erlaubte eigene Formen für diesen Auftrag) |
+| Schwerer Schlag der Gegner (Band, Rand, Funkeln in Gegnerfarben) | dieselben Codex-Bilder, Seite „Gegner“ der Rampe | `foe_heavy foe_heavy_draw` | seit 07.12., nicht abgenommen |
 
 ## 5. Bosse und Minibosse
 | Effekt | Machart | Stelle | Stand |

@@ -40,6 +40,9 @@ SCENES = {
     # Captures are the 960x540 world surface (render_pipeline): close-ups are cropped and shown at 2x, nearest.
     'walk': dict(start=0, frames=140, every=2, crop='480x270', scale=2.0),
     'combat': dict(start=20, frames=150, every=2, crop='480x270', scale=2.0),
+    # heavy hits (07.12.2026): the hits of --hits on three dummies, then a skeleton guard's heavy strike twice, the second
+    # one dodged at the last moment with the Samurai's counter (scripts/samurai_heavy, scripts/foe_heavy)
+    'heavy': dict(start=0, frames=700, every=2, crop='480x270', scale=2.0, timeout=1600),
     'spell': dict(start=0, frames=150, every=2, crop='560x315', scale=2.0),
     'boss': dict(start=90, frames=180, every=2, crop='0', scale=1.0),
     'horde': dict(start=60, frames=150, every=2, crop='0', scale=1.0),

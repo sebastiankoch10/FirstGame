@@ -44,7 +44,7 @@ function sc_menu_tick() {
 // Enemy from the level's own pool that stays alive and harmless (hit reactions stay visible).
 function sc_dummy(_x,_y,_move,_tough=true) {
     var e=population_spawn_enemy_base(_x,_y);if(!instance_exists(e))return noone;
-    e.damage=0;if(_tough){e.hp=999999;e.max_hp=999999;}if(!_move)e.base_move_speed=0;
+    e.damage=0;e.foe_heavy_on=false;if(_tough){e.hp=999999;e.max_hp=999999;}if(!_move)e.base_move_speed=0; // dummies never strike heavily (scripts/foe_heavy)
     array_push(global.sc_dummies,e);return e;
 }
 function sc_setup() {
@@ -66,6 +66,7 @@ function sc_setup() {
     if(SC_SCENE!="boss" && SC_SCENE!="horde")with(ObjectMonster)instance_destroy();
     // combat: six approaching enemies, every third one can die (death and remains on film)
     if(SC_SCENE=="combat")for(var i=0;i<6;i++)sc_dummy(pl.x+lengthdir_x(170+(i mod 2)*60,i*60+15),pl.y+lengthdir_y(150+(i mod 2)*50,i*60+15),true,i mod 3!=0);
+    if(SC_SCENE=="heavy"){sc_dummy(pl.x+90,pl.y,false);sc_dummy(pl.x+120,pl.y-40,false);sc_dummy(pl.x+110,pl.y+45,false);pl.weapon_seq=0;pl.weapon_cooldown=0;}
     if(SC_SCENE=="spell"){global.vfx_band_override=vfx_band(SC_SPELL_LEVEL);for(var i=0;i<3;i++)sc_dummy(pl.x+170+i*55,pl.y-50+i*50,false);}
     if(SC_SCENE=="spellsheet"){global.vfx_band_override=vfx_band(SC_SPELL_LEVEL);for(var i=0;i<3;i++)sc_dummy(pl.x+120+i*40,pl.y-30+i*30,false);} // targets inside the 560x315 crop
     if(SC_SCENE=="techplate"){var D=sc_plate_spots();for(var i=0;i<array_length(D);i++)sc_dummy(pl.x+D[i][0],pl.y+D[i][1],false);} // far target, links of the chain; the near one is out of the flight line
@@ -109,6 +110,23 @@ function sc_drive(_t) {
         else if(_t<wait+240)global.sc_move=to_gate+180;
         else if(dwp_in_court(pl.x,pl.y)){global.round_seconds=max(global.round_seconds,DWP_T_BOSS-2);global.sc_move=point_distance(pl.x,pl.y,s.cx,s.cy)>260 ? point_direction(pl.x,pl.y,s.cx,s.cy) : -1;}
         else global.sc_move=(point_distance(pl.x,pl.y,s.out_x,s.out_y)>70 && dwp_way_progress(pl.x,pl.y)<s.path_len-40) ? to_gate : point_direction(pl.x,pl.y,s.cx,s.cy);
+    } else if(SC_SCENE=="heavy") {
+        // 0-869 the heavy hits on the dummies; when the last one has ended, a skeleton guard strikes twice: the first blow
+        // hits, the second is dodged at the last moment (roll 3 frames before the cut) and the Samurai answers with a counter
+        if(_t>=870 && !variable_global_exists("sc_guard") && !heavy_active(pl)) {
+            for(var i=0;i<array_length(global.sc_dummies);i++)if(instance_exists(global.sc_dummies[i]))instance_destroy(global.sc_dummies[i]);
+            global.sc_dummies=[];var g=sc_dummy(pl.x+62,pl.y-4,false);global.sc_roll_t=-99; // inside 85 % of its reach (78), the start condition
+            if(instance_exists(g)){g.skeleton_role="guard";g.monster_scale=1.65;g.damage=6;foe_heavy_enable(g);g.fh_cd=.2;global.sc_guard=g;}
+            pl.weapon_cooldown=99999;global.foe_heavy_m=undefined;foe_heavy_metrics();global.sc_strike=0;
+        }
+        if(variable_global_exists("sc_guard") && instance_exists(global.sc_guard)) {
+            var g=global.sc_guard,S=g.fh_state;
+            if(is_struct(S) && S.stage==0 && S.t<.05 && !variable_struct_exists(S,"sc")){S.sc=true;global.sc_strike++;}
+            if(!is_struct(S) && global.sc_strike==1){g.fh_cd=min(g.fh_cd,.3);global.foe_heavy_m.next=0;}
+            if(is_struct(S) && global.sc_strike==2 && S.stage==0 && S.t>=S.C.wind-.05 && !variable_struct_exists(S,"rolled")){S.rolled=true;global.sc_press=vk_control;global.sc_roll_t=_t;}
+            if(_t<global.sc_roll_t+14)global.sc_move=180; // the roll leads away from the guard
+            if(global.sc_strike>=2 && !is_struct(S))g.fh_cd=99;
+        }
     } else if(SC_SCENE=="boss" || SC_SCENE=="horde") {
         // Circle-strafe: around the boss at ~300 px, in the horde around the start point.
         var cx=global.sc_cx,cy=global.sc_cy,r=SC_SCENE=="boss" ? SC_ORBIT : 160;
@@ -140,7 +158,8 @@ function sc_controller_tick() {
     var t=f-21-SC_START;
     global.sc_shot=(t>=0 && t<SC_FRAMES*SC_EVERY && t mod SC_EVERY==0) ? t div SC_EVERY : -1;
     if(t>=SC_FRAMES*SC_EVERY+2) {
-        show_debug_message("SCENE_RESULT "+json_stringify({passed:global.sc_saved>0,checks:1,failures:[],metrics:{frames:global.sc_saved,scene:SC_SCENE,reactions:run_stats_get(-4).casts,seen:variable_struct_get_names(global.rx.seen)}}));
+        show_debug_message("SCENE_RESULT "+json_stringify({passed:global.sc_saved>0,checks:1,failures:[],metrics:{frames:global.sc_saved,scene:SC_SCENE,reactions:run_stats_get(-4).casts,seen:variable_struct_get_names(global.rx.seen),
+            heavy:variable_global_exists("foe_heavy_m") ? global.foe_heavy_m : 0,sword:global.sword_combo_metrics}}));
         game_end();
     }
 }

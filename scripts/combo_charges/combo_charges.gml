@@ -148,7 +148,7 @@ function combo_field_step(_f,_dt) {
             break;
         case "cx_titan": // Titanenball: a huge ball rolls in a circle around the hero
             _f.ang+=200*_dt;_f.x=pl.x+lengthdir_x(110,_f.ang);_f.y=pl.y-10+lengthdir_y(80,_f.ang);
-            var v=spell_targets(_f.x,_f.y,_f.radius);for(var i=0;i<array_length(v);i++){var e=v[i];if(variable_instance_exists(e,"titan_next") && e.titan_next>global.round_seconds)continue;e.titan_next=global.round_seconds+.4;apply_attack_damage(e,_f.damage,pl,-3);if(!boss_is_actor(e)){var a=point_direction(_f.x,_f.y,e.x,e.y);e.knock_vx=lengthdir_x(220,a);e.knock_vy=lengthdir_y(220,a);}}
+            var v=spell_targets(_f.x,_f.y,_f.radius);for(var i=0;i<array_length(v);i++){var e=v[i];if(variable_instance_exists(e,"titan_next") && e.titan_next>global.round_seconds)continue;e.titan_next=global.round_seconds+.4;apply_attack_damage(e,_f.damage,pl,-3);}
             break;
         case "cx_shatter": // Frostsphaere: what froze shatters
             if(_f.ticks==0 && _f.age>=3){_f.ticks=1;combo_area(_f.x,_f.y,_f.radius,_f.damage);spell_fx_burst(_f.x,_f.y,_f.radius,2,.5,2);fxp_impact(_f.x,_f.y,2,.8);}

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"heavy_tips",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"heavy_tips",
+  "parent":{
+    "name":"Kampf_und_Klassen",
+    "path":"folders/Skripte/Kampf_und_Klassen.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

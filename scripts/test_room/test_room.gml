@@ -153,7 +153,7 @@ function troom_spawn(_kind,_n) {
         if(!instance_exists(e))continue;
         switch(_kind) {
             case "scout":e.max_hp=50*global.monster_hp_multiplier;e.damage=8*global.monster_damage_multiplier;e.base_move_speed=1.55;e.monster_scale=1.25;e.skeleton_role="scout";break;
-            case "guard":e.max_hp=165*global.monster_hp_multiplier;e.damage=15*global.monster_damage_multiplier;e.base_move_speed=.82;e.monster_scale=1.65;e.skeleton_role="guard";break;
+            case "guard":e.max_hp=165*global.monster_hp_multiplier;e.damage=15*global.monster_damage_multiplier;e.base_move_speed=.82;e.monster_scale=1.65;e.skeleton_role="guard";foe_heavy_enable(e);break; // with its heavy strike (scripts/foe_heavy)
             case "fairy":case "snake":case "wisp":case "wisp_elite":forest_enemy_setup(e,_kind);break;
             case "elite":elite_force(e);break;
         }

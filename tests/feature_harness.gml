@@ -145,7 +145,7 @@ function ft_controller_tick() {
                     else pm_n=sprite_get_number(pm_s);
                 }
             }
-            ft_check(pm_ok && array_length(pm_acts)==((cls=="Sword" || cls=="Mage") ? 21 : 18),"figure "+pm_actor+": every state in the five drawn directions, cells of at least 160 px, origin on the body axis one row below the feet, one frame count per state"+(pm_bad!="" ? " (first fault "+pm_bad+")" : ""));
+            ft_check(pm_ok && array_length(pm_acts)==((cls=="Sword" || cls=="Mage" || cls=="Samurai") ? 21 : 18),"figure "+pm_actor+": every state in the five drawn directions, cells of at least 160 px, origin on the body axis one row below the feet, one frame count per state"+(pm_bad!="" ? " (first fault "+pm_bad+")" : ""));
             var pm_dirs=["right","up_right","up","up_left","left","down_left","down","down_right"],pm_mirror=0,pm_set={},pm_pairs=true;
             for(var pd=0;pd<8;pd++) {
                 var pa=player_visual_asset(pm_actor,"walk",pm_dirs[pd],1);
@@ -154,9 +154,9 @@ function ft_controller_tick() {
             }
             pm_pairs=player_visual_asset(pm_actor,"walk","right",1).sprite==player_visual_asset(pm_actor,"walk","left",1).sprite && player_visual_asset(pm_actor,"hurt","up_right",1).sprite==player_visual_asset(pm_actor,"hurt","up_left",1).sprite && player_visual_asset(pm_actor,"death","down_right",1).sprite==player_visual_asset(pm_actor,"death","down_left",1).sprite;
             ft_check(pm_mirror==3 && array_length(variable_struct_get_names(pm_set))==5 && pm_pairs,"eight directions from five drawn sprites, the right-hand three mirrored ("+string(pm_mirror)+" mirrored, "+string(array_length(variable_struct_get_names(pm_set)))+" sprites)");
-            // auto-hit poses (Codex 03.12.2026): hero and Arkanistin have a sheet for every hit, Samurai and Waldlaeufer for 7-9;
-            // the other hits play the attack pose of the chain stage (legacy: the stage alone decides)
-            var hp_all=pm_actor=="hero" || pm_actor=="arcanist";
+            // auto-hit poses (Codex 03.12.2026): hero and Arkanistin have a sheet for every hit, since 07.12.2026 the Samurai too
+            // (her heavy hits); the Waldlaeufer for 7-9, his other hits play the attack pose of the chain stage
+            var hp_all=pm_actor=="hero" || pm_actor=="arcanist" || pm_actor=="samurai";
             if(hp_all)ft_check(sprite_get_name(player_visual_asset(pm_actor,"attack","down",1,7).sprite)=="spr_fg_"+pm_actor+"_hit7_down" && sprite_get_name(player_visual_asset(pm_actor,"attack","down",2,0).sprite)=="spr_fg_"+pm_actor+"_hit2_down" && player_visual_asset(pm_actor,"attack","down",1,9).hit==9,"hits 1-9 of "+pm_actor+" play their own pose sheets (legacy: the stage picks hit 1-4)");
             else ft_check(sprite_get_name(player_visual_asset(pm_actor,"attack","down",1,8).sprite)=="spr_fg_"+pm_actor+"_hit8_down" && sprite_get_name(player_visual_asset(pm_actor,"attack","down",2,5).sprite)=="spr_fg_"+pm_actor+"_attack2_down" && sprite_get_name(player_visual_asset(pm_actor,"attack","down",3,0).sprite)=="spr_fg_"+pm_actor+"_attack3_down","hits 7-9 of "+pm_actor+" play their own sheets, 1-6 the attack pose of the chain stage");
             var hc_ok=true,hc_bad="";
@@ -459,8 +459,18 @@ function ft_controller_tick() {
             { // auto-hit sequence of the large nodes (order 29.11.2026, second version)
                 var pre=cls=="Mage" ? "m" : (cls=="Ranger" ? "r" : (cls=="Samurai" ? "k" : "s")),core=pre+"_core",flow=pre+"_flow",keep8=json_stringify(global.talent_ranks),seq="";
                 global.talent_ranks={};talent_rebuild_cache();pl.weapon_seq=0;
-                ft_check(weapon_hits_unlocked()==1 && weapon_seq_advance(pl)==1 && weapon_seq_advance(pl)==1,"without a large node the sequence is hit 1 only");
                 ft_check(talent_block_reason(flow)!="" && !talent_big_reached(core),"the second large node is locked, the first takes no element before it is bought");
+                if(cls=="Samurai") { // heavy hits (07.12.2026): 1 .. highest unlocked hit, then 1 again; every hit on her resets
+                    ft_check(weapon_hits_unlocked()==1 && heavy_seq_next(pl)==1 && heavy_seq_next(pl)==1,"Samurai without a large node: hit 1 only");
+                    global.talent_ranks[$ core]=2;talent_rebuild_cache();pl.weapon_seq=0;
+                    seq="";repeat(4)seq+=string(heavy_seq_next(pl));
+                    ft_check(weapon_hits_unlocked()==3 && seq=="1231","Samurai, first large node rank 2: 1-2-3, then 1 ("+seq+")");
+                    pl.weapon_seq=2;weapon_seq_break(pl);ft_check(pl.weapon_seq==0,"Samurai: damage resets the sequence even without the second large node");
+                    global.talent_ranks[$ flow]=1;talent_rebuild_cache();pl.weapon_seq=0;
+                    seq="";repeat(8)seq+=string(heavy_seq_next(pl));
+                    ft_check(weapon_hits_unlocked()==6 && seq=="12345612","Samurai, second large node: 1-6, then 1 again, no loop 4-5-6 ("+seq+")");
+                } else {
+                ft_check(weapon_hits_unlocked()==1 && weapon_seq_advance(pl)==1 && weapon_seq_advance(pl)==1,"without a large node the sequence is hit 1 only");
                 global.talent_ranks[$ core]=1;talent_rebuild_cache();pl.weapon_seq=0;
                 seq="";repeat(4)seq+=string(weapon_seq_advance(pl));
                 ft_check(weapon_hits_unlocked()==2 && seq=="1212","first large node rank 1: hits 1-2 repeat ("+seq+")");
@@ -473,18 +483,50 @@ function ft_controller_tick() {
                 ft_check(weapon_hits_unlocked()==6 && seq=="1234564564","second large node: 1-6, then 4-5-6 repeat ("+seq+")");
                 weapon_seq_break(pl);seq="";repeat(4)seq+=string(weapon_seq_advance(pl));
                 ft_check(seq=="1234","damage breaks the flow: the sequence starts again at hit 1 ("+seq+")");
+                }
                 pl.weapon_seq=5;pl.dodge_timer=0;var hp8=pl.hp;player_receive_damage(pl,3,"all");
                 ft_check(pl.hp<hp8 && pl.weapon_seq==0,"a real hit on the player resets the sequence ("+string(hp8-pl.hp)+")");
                 pl.hp=pl.max_hp;
+                var kd=ft_spawn_dummy(pl.x+40,pl.y);apply_attack_damage(kd,5,pl,0);
+                ft_check(kd.knock_vx==0 && kd.knock_vy==0 && kd.hp<kd.max_hp,"a hit of the auto attack pushes no enemy back (user 07.12.2026, all classes)");instance_destroy(kd);
                 var mvs=weapon_moves(cls);ft_check(array_length(mvs)==9 && mvs[8].name!="","the class has nine named auto hits (02.12.2026)");
-                if(cls=="Sword" || cls=="Samurai") {
+                if(cls=="Samurai") { // one heavy hit per attack (07.12.2026, scripts/samurai_heavy)
+                    var d=ft_spawn_dummy(pl.x+60,pl.y),dx0=d.x,dy0=d.y,h0=d.hp,fin0=global.sword_combo_metrics.finishers;pl.weapon_seq=0;heavy_reset(pl);
+                    with(pl){weapon_cooldown=0;heavy_auto_step(false);weapon_cooldown=99;repeat(100)heavy_auto_step(false);}
+                    ft_check(pl.weapon_seq==1 && !pl.heavy.on && d.hp<h0 && d.hit_stun>0 && d.knock_vx==0 && d.knock_vy==0 && d.x==dx0 && d.y==dy0,"Samurai hit 1 is one heavy hit: it lands, the enemy staggers in place, no knockback ("+string(h0-d.hp)+" damage)");
+                    ft_check(global.sword_combo_metrics.finishers==fin0,"hit 1 is no finisher");
+                    pl.weapon_seq=2;with(pl){weapon_cooldown=0;heavy_auto_step(false);weapon_cooldown=99;repeat(120)heavy_auto_step(false);}
+                    ft_check(pl.weapon_seq==3 && global.sword_combo_metrics.finishers==fin0+1,"hit 3 is a finisher: it calls the combo finish once");
+                    var h1=d.hp;pl.heavy_counter_until=global.round_seconds+2;
+                    with(pl){weapon_cooldown=99;heavy_auto_step(false);}
+                    var ctr=pl.heavy.on && pl.heavy.counter && pl.heavy_counter_until<0;
+                    with(pl){repeat(120)heavy_auto_step(false);}
+                    ft_check(ctr && d.hp<h1 && pl.weapon_seq==4 && global.sword_combo_metrics.finishers==fin0+2,"after a perfect dodge the next hit comes at once as a counter (in the cooldown), keeps the sequence and counts as a finisher");
+                    // an enemy's heavy strike (scripts/foe_heavy): a roll that meets the blow is a perfect dodge
+                    var g=ft_spawn_dummy(pl.x+50,pl.y);g.damage=5;foe_heavy_enable(g);g.fh_cd=0;global.foe_heavy_m=undefined;var M=foe_heavy_metrics();
+                    var hp9=pl.hp,began=foe_heavy_step(g,1/60);
+                    repeat(round(foe_heavy_config(g).wind*60)-3)foe_heavy_step(g,1/60);
+                    var wound=is_struct(g.fh_state) && g.fh_state.stage==0 && g.x==pl.x+50; // still winding up, standing
+                    pl.dodge_timer=.2;repeat(12)foe_heavy_step(g,1/60);pl.dodge_timer=0; // the roll starts in the last moment
+                    ft_check(began && wound && M.strikes==1 && M.perfect==1 && M.hits==0 && pl.hp==hp9 && g.hit_stun>=1,"a roll that meets an enemy's heavy strike is a perfect dodge: no damage, the enemy staggers ("+string(M.perfect)+" perfect)");
+                    ft_check(pl.heavy_counter_until>global.round_seconds,"the perfect dodge gives the Samurai a counter");
+                    g.fh_state=undefined;g.fh_cd=0;g.hit_stun=0;M.next=0;pl.heavy_counter_until=-10;
+                    foe_heavy_step(g,1/60);repeat(round(foe_heavy_config(g).wind*60)+12)foe_heavy_step(g,1/60);
+                    ft_check(M.strikes==2 && M.hits==1 && pl.hp<hp9 && pl.weapon_seq==0,"a heavy strike that is not dodged hits the hero and resets her sequence");
+                    g.fh_state=undefined;g.fh_cd=0;g.hit_stun=0;M.next=0;
+                    var b3=foe_heavy_step(g,1/60);repeat(10)foe_heavy_step(g,1/60);g.hit_stun=.4;foe_heavy_step(g,1/60);var armour=is_struct(g.fh_state);
+                    g.elem_frozen_until=global.round_seconds+2;foe_heavy_step(g,1/60);
+                    ft_check(b3 && armour && !is_struct(g.fh_state) && M.strikes==3 && M.hits==1,"a short stagger does not break an enemy's wind-up, a freeze does");
+                    g.elem_frozen_until=0;g.hit_stun=0;
+                    pl.hp=pl.max_hp;instance_destroy(g);global.foe_heavy_fx=[];heavy_reset(pl);
+                } else if(cls=="Sword") {
                     var d=ft_spawn_dummy(pl.x+60,pl.y);pl.weapon_seq=0;
                     with(pl){sword_combo_active=false;weapon_cooldown=0;master_sword_start(d);repeat(80){sword_combo_clock+=1;if(sword_combo_active)master_sword_step();}}
                     ft_check(pl.weapon_seq==3 && pl.sword_chain_base==0,"the first chain plays hits 1-3 ("+string(pl.weapon_seq)+")");
                     global.class_effects=[];
                     with(pl){sword_combo_active=false;weapon_cooldown=0;master_sword_start(d);repeat(80){sword_combo_clock+=1;if(sword_combo_active)master_sword_step();}}
                     var waves=0;for(var i=0;i<array_length(global.class_effects);i++)if(global.class_effects[i].kind=="sword_wave")waves++;
-                    ft_check(pl.weapon_seq==6 && pl.sword_chain_base==3 && waves==(cls=="Samurai" ? 1 : 2),"the next chain plays hits 4-6 with the pressure waves of the class ("+string(waves)+" waves)");
+                    ft_check(pl.weapon_seq==6 && pl.sword_chain_base==3 && waves==2,"the next chain plays hits 4-6 with the pressure waves of the class ("+string(waves)+" waves)");
                     weapon_seq_break(pl);
                     with(pl){sword_combo_active=false;weapon_cooldown=0;master_sword_start(d);repeat(80){sword_combo_clock+=1;if(sword_combo_active)master_sword_step();}}
                     ft_check(pl.sword_chain_base==0 && pl.weapon_seq==3,"after damage the chain starts at hit 1 again");
@@ -1234,7 +1276,10 @@ function ft_controller_tick() {
                 if(sid==121 && vf==3)with(ObjectMonster)if(max_hp<=1)apply_attack_damage(id,10,pl,0);
                 if(sid==122 && vf<40){pl.x+=6;}
                 if(sid==121 && key=="raise" && vf==6)with(ObjectMonster)if(elite_is(id)){hp=0;}
-                if(!act && vf>=6 && vf<=40 && vf mod 6==0){with(ObjectMonster)if(point_distance(x,y,pl.x,pl.y)<200){x=pl.x+20;y=pl.y;}player_receive_damage(pl,4);}
+                // passives: the enemies stand at the hero and hit her; the golem slams around itself (50 px), so for it they
+                // stand at the golem wherever its own spot is (the kinds of the spawned enemies are random, so were their paths)
+                if(!act && vf>=6 && vf<=40 && vf mod 6==0){var stx=pl.x+20,sty=pl.y;if(sid==311){var gls=ab3_pv_state().golems;if(array_length(gls)>0 && gls[0].hp>0){stx=round(gls[0].x);sty=round(gls[0].y);}}
+                    with(ObjectMonster)if(point_distance(x,y,pl.x,pl.y)<200){x=stx;y=sty;}player_receive_damage(pl,4);}
                 if(sid==307 && vf==10){pl.dodge_timer=.2;player_receive_damage(pl,6);pl.dodge_timer=0;}
                 if(sid==312 && vf==5)pl.hp=pl.max_hp*.2;
                 repeat(2)spell_v2_step(.05);

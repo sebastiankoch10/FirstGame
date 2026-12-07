@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, klassen]
-updated: 2026-12-04
+updated: 2026-12-07
 status: verbindlich (Fachgebiet Spielerklassen)
 ---
 # Klassen
@@ -113,6 +113,15 @@ Abnahme nach [[Qualitätsstandard]]:
 - **Figur:** erwachsene Schwertkämpferin mit dunkelgrünem Zopf, rotem Umhang, schlichter dunkler Kleidung und genau einem Nodachi (bestätigte Vorlage: `FirstGame_ArtPack/characters/fourth_samurai_comparison_2026-11/Samurai_B_InGame_Mockup_v5_RedCape_SingleNodachi.png`). Sie ist der **Größenmaßstab** für künftige Figuren und Bosse; der blonde Schwertmeister ist es nicht mehr.
 - **Spiel:** Nahkampf mit weiter Reichweite: langer Schnitt, schmaler weiter Stich, breiter Fächer; Hits 4–6 Doppelschnitt, Durchstoß, Fächersturm ([[Progression & Builds]]). Grundwerte der Schwertklasse (neue Zahlen nur für Reichweite und Kette, ungetestet); **Soll seit 30.11.: eigene Grundwerte** wie jede Klasse. Fehlende Bilder (Stehen, Treffer, Tod, Slide, Hechtsprung) liefert der Nutzer mit Codex.
 - **Platzhalter:** Stehen, Drehen und Treffer sind die Bereitschaftspose; Gehen ist das Laufen; Fallen und Landen sind Teile des Sprungs; Hechtsprung und Slide Teile der Rolle; Tod ist die Hocke des Sprungs. Standhöhe 82–84 px. Künstlerische Abnahme durch den Nutzer; die endgültige Grafik entsteht mit Codex.
+- **Schwere Hiebe (Nutzer 06./07.12.2026, nur die Samurai; Ausführung des Agenten, erste Werte):**
+  - Jeder Auto-Angriff ist **ein** schwerer Hieb, keine Dreierkette mehr. Abklingzeit 96 Bilder, Schaden 56 (freigegeben). Die Posen der Hits 1–9 und das Band „Druckkamm“ (Ränder, Kerben, Ausfransen) zeichnet Codex.
+  - **Hit-Folge:** 1, 2, … bis zum höchsten freigeschalteten Hit, dann wieder 1. Jeder Treffer, den sie einsteckt, setzt die Folge auf 1 zurück.
+  - **Gewicht ohne Rückstoß:** Ausholen mit gehaltener Pose (die Klinge blitzt kurz vor dem Schlag), dann ein Schlag von wenigen Bildern und Nachschwingen. Beim ersten Kontakt stehen Schlag und Gegner kurz still, die Gegner taumeln auf der Stelle ([[Kampf & Begegnungen]] 9). Kein Gegner wird weggestoßen.
+  - **Band statt Bogen:** Das Band „Druckkamm“ läuft über die echte Trefferfläche (Bogen oder Stich), mit ferner, mittlerer und naher Lage; die Wellen von Hit 6 und 9 rollen über die Reichweite hinaus. ~~Beim Ausholen zeigt der gestrichelte Rand die Reichweite.~~ Seit 07.12. (Sichtprüfung) kein Rand beim eigenen Ausholen: Der gestrichelte Rand ist die Warnung der Gegner ([[Kampf & Begegnungen]] 8, eigene Angriffe nutzen nie die Formsprache gegnerischer Warnungen).
+  - **Element als Mantel:** Ein Element des Hits liegt als Mantel über dem Band: Feuer züngelt, Eis setzt Reif (bleibt kurz am Boden liegen), Blitz schlägt kleine Bögen. Die Form bleibt dieselbe.
+  - **Ton in drei Schichten:** Zug der Klinge beim Schlag, schwerer Aufprall beim ersten Kontakt, Nachklang bei den Abschlüssen.
+  - **Schleife aus Zauber und Abschluss:** Zauber markieren Gegner; die Abschlüsse (Hit 3, 6, 9) zünden die Marken und geben eine Ladung. Hit 9 gibt dazu eine makellose Ladung; weil jeder eingesteckte Treffer die Folge auf 1 setzt, heißt Hit 9 immer „ohne Treffer bis hierher“. Beides nur mit den passenden Knoten ([[Progression & Builds]]).
+  - **Konter:** Weicht sie dem schweren Schlag eines Gegners im letzten Moment aus ([[Kampf & Begegnungen]] 7), kommt ihr nächster Hieb sofort mit verkürztem Ausholen, 1,5-fachem Schaden und als Abschluss. Die Hit-Folge bleibt dabei erhalten.
 
 ### Auto-Hits 1–9 und Entladungen aller Klassen (Nutzerauftrag 02.12.2026, Ausarbeitung des Agenten)
 Nutzer: „Für alle Auto-Hits und die großen Kombo-Dinger coole eigene Animationen, und die sollen alle so 3D aussehen, ob das ein Ball ist beim Kettenball mit Stacheln oder beim Arkanisten Orbs oder Sachen, die durchschießen, auch so kleine Tornados, nur seitlich … bei allen, auch Samurai.“ Der Agent arbeitet die Attacken aus, Codex zeichnet Posen und Effekte (Auftrag `FirstGame_ArtPack/vfx/AUFTRAG_CODEX_ATTACKEN_2026-12.md`). Mechanik und Werte setzt der Agent beim Einbau; Zahlen unten sind Richtwerte.
@@ -177,19 +186,19 @@ Nutzer: „Für alle Auto-Hits und die großen Kombo-Dinger coole eigene Animati
 - **Entladung „Pfeilregen“** auf die dichteste Gruppe. Feuer: der Boden brennt. Eis: ein Eisfeld bleibt. Blitz: die Pfeile verketten.
 - **Makellos:** ohne Element „Falke“ (Begleiter 10 s, stößt auf Ziele); Feuer „Phönix“ (fliegt 10 s Kreise und brennt alles darunter); Eis „Frostwolf“ (kämpft 10 s, Bisse verlangsamen); Blitz „Sturmadler“ (10 s Blitze aus der Luft).
 
-**Samurai (`Samurai`)** – lange Schnitte, Präzision.
+**Samurai (`Samurai`)** – lange Schnitte, Präzision. Seit 07.12.2026 ist jeder Hit ein schwerer Hieb mit eigener Pose und dem Band „Druckkamm“ (oben „Schwere Hiebe“); die Spalte „Aussehen“ beschreibt den Stand davor, die Bänder von Codex ersetzen sie.
 
 | Hit | Name | Was passiert | Aussehen |
 |---|---|---|---|
 | 1 | Schnitt | langer Schnitt | Klingenspur mit Tiefe |
 | 2 | Stich | gerader Stich | Lichtlanze |
-| 3 | Fächer | breiter Fächer | drei versetzte Bögen |
-| 4 | Doppelschnitt | zwei Schnitte | zwei Klingenspuren kreuzen sich im Raum |
+| 3 | Fächer | breiter Fächer, Abschluss | drei versetzte Bögen |
+| 4 | Doppelschnitt | zwei Schnitte, hin und zurück | zwei Klingenspuren kreuzen sich im Raum |
 | 5 | Durchstoß | sehr langer Stich | Spirale um die Lanze, Knall an der Spitze |
-| 6 | Fächersturm | fast rundum mit Welle | Krone aus fünf Klingen fliegt aus |
+| 6 | Fächersturm | Schnitt, dann eine Druckwelle, Abschluss | Krone aus fünf Klingen fliegt aus |
 | 7 | Iai | Schnitt aus der Scheide: ein Bild Stillstand, dann eine Linie bis zum Bildrand; Gegner zerfallen kurz danach | Linie mit Lichtkante, Staub in der Höhe |
 | 8 | Kreuzschnitt | zwei Schnitte als X | Klingen in zwei Höhen, Funken im Schnittpunkt |
-| 9 | Mondsichel | eine Halbmondwelle aus Licht rollt vorwärts | schräg stehende Welle mit drei Lagen, Schatten am Boden |
+| 9 | Mondsichel | Halbmondschnitt fast rundum, dann eine Druckwelle, Abschluss | schräg stehende Welle mit drei Lagen, Schatten am Boden |
 
 - **Entladung „Iai-Schnitt“** quer durchs Bild in Blickrichtung. Feuer: die Linie brennt 2 s. Eis: die Linie friert. Blitz: ein zweiter Schnitt kreuzt den ersten.
 - **Makellos:** ohne Element „Schattenklon“ (kämpft 10 s mit ihren Auto-Hits); Feuer „Flammenklon“ (wie der Schattenklon, explodiert am Ende); Eis „Zeitstillstand“ (2 s steht alles still, Bosse nicht, dann treffen alle Schnitte auf einmal); Blitz „Blitzschritt“ (sie springt durch acht Ziele und ist dabei unverwundbar).

@@ -1,6 +1,6 @@
 ---
 tags: [system, klassen]
-updated: 2026-12-06
+updated: 2026-12-07
 ---
 # Klassen & Startwaffen
 
@@ -17,10 +17,10 @@ Drei Klassen mit eigener automatischer Startwaffe: Held (`Sword`, bis 03.12. Sch
   - Klasseneffekte (`class_effects_*`), seit 25.11. als Pixel-Komposite: `vfx_arc_sweep` (Bogen), `vfx_magic_circle` (Kreis), `vfx_star_orb` und `vfx_class_burst` (Sternenorb, Detonation), `vfx_arrow_fall`/`vfx_arrow_hit` (Hagel). Schüsse der Klassenwaffen über `class_shot_draw` (seit 06.12., vorher `class_fx_sprite`): der Bolzen der Arkanistin ist der `flug` des Technikbuchs in Arkan (Stufe 1), der Pfeil des Waldläufers bleibt per Code (`vfx_arrow_shot`), bis der Pfeil von Codex da ist.
   - Auto-Hit → Zeitachse über `class_move_timeline` (Stufe, Körperdauer, Auslösezeitpunkt)
 - **Auto-Hits 1–6 (seit 29.11., zweite Fassung):** Jede Klasse startet mit Hit 1; die großen Talentknoten geben Hit 2–3 und 4–6 ([[Talente]]). Namen und Kurztexte: `weapon_moves(Klasse)`.
-  - Schwertmeister und Samurai: eine Kette spielt die freien Hits 1–3 (`sword_chain_limit`); mit dem zweiten Knoten spielen die folgenden Ketten 4–6 (`sword_chain_base` 3), bis Schaden sie zurücksetzt (`weapon_seq_abort` beendet die laufende Kette nach dem aktuellen Hieb). Zeitachsen `sword_chain` bzw. `samurai_chain` (`master_chain_name`).
+  - Schwertmeister und Samurai: eine Kette spielt die freien Hits 1–3 (`sword_chain_limit`); mit dem zweiten Knoten spielen die folgenden Ketten 4–6 (`sword_chain_base` 3), bis Schaden sie zurücksetzt (`weapon_seq_abort` beendet die laufende Kette nach dem aktuellen Hieb). Zeitachse `sword_chain`. **Samurai seit 07.12.: keine Kette mehr**, siehe unten „Schwere Hiebe“ (`samurai_chain` und `master_chain_name` sind entfernt).
   - Arkanistin und Waldläufer: je Angriff ein Hit der Folge (`class_move_timeline`, `class_move_release`); im Altmodus weiter die alten Folgen aus 4 bzw. 12 Schritten (`class_weapon_release`).
   - Anzeige der Folge über den Plätzen im HUD (`hud_combo_draw`).
-- **Samurai (seit 29.11.):** vierte Klasse, Nodachi (`weapon_definition`); seit 30.11. eigene Grundwerte (erste Werte, ungetestet): Schaden 20, Abklingzeit 48, Reichweite 136, Leben 104, Tempo 3,4 (Schwertmeister: 18 / 44 / 116 / 120 / 3,2). Ihre Bilder tragen die Hiebe schon; das Spiel zeichnet nur die breiten Hiebe zusätzlich (`hit.baked`).
+- **Samurai (seit 29.11.):** vierte Klasse, Nodachi (`weapon_definition`); seit 30.11. eigene Grundwerte (erste Werte, ungetestet; Schaden und Abklingzeit seit 07.12. 56 / 96): Schaden 20, Abklingzeit 48, Reichweite 136, Leben 104, Tempo 3,4 (Schwertmeister: 18 / 44 / 116 / 120 / 3,2). Ihre Bilder tragen die Hiebe schon; das Spiel zeichnet nur die breiten Hiebe zusätzlich (`hit.baked`).
 - **Keine Waffenstufen (seit 28.11.):** Die Karten und `weapon_upgrade_*` sind entfernt, die Waffe bleibt auf dem Grundwert ([[Progression & Builds]]). `weapon_visual_tier` (`scripts/class_weapons`) liefert fest 1 und bleibt als Haken für einen neuen Waffenfortschritt; die Stufen 2 und 3 der Hieb- und Geschossbilder sind damit derzeit nicht erreichbar.
 - Projektile laufen über `ObjectLightningball` (Stab und Pfeil).
 
@@ -48,7 +48,7 @@ Drei Klassen mit eigener automatischer Startwaffe: Held (`Sword`, bis 03.12. Sch
 - **Zahlen der Fernkampf-Hits** stehen in `weapon_move_numbers` (`scripts/class_weapons`); `class_move_release` feuert mit ihnen, das Talentfenster zeigt sie (`talent_hit_detail`).
 
 ## Seit 02.12.2026 (Nutzerauftrag): Hits 7–9
-- Mit dem vierten großen Knoten laufen die Auto-Hits bis 9 (Schleife 7-8-9). Nahkampf: `master_hit_shape` Hits 7–9 (Schwertmeister Doppelwelle, Kreuzhieb, Himmelsspalter; Samurai Iai, Kreuzschnitt, Mondsichel), Ketten 1–3, 4–6, 7–9 in `master_sword_start`. Fernkampf: `weapon_move_numbers` und `class_move_release` (Arkanistin Sternenlanze, Doppelnova, Kometenfall; Waldläufer Durchschuss, Neunerfächer, Sternenpfeil), `class_move_timeline`. Namen in `weapon_moves`, Aussehen vorerst aus den Hits 4–6 (`auto_hit_flourish_fx`). Werte erste Werte. Katalog: [[Klassen]] 3.
+- Mit dem vierten großen Knoten laufen die Auto-Hits bis 9 (Schleife 7-8-9). Nahkampf: `master_hit_shape` Hits 7–9 (Schwertmeister Doppelwelle, Kreuzhieb, Himmelsspalter; Samurai Iai, Kreuzschnitt, Mondsichel), Ketten 1–3, 4–6, 7–9 in `master_sword_start` (seit 07.12. nur noch Schwertmeister; die Samurai schlägt Einzelhiebe, `scripts/samurai_heavy`). Fernkampf: `weapon_move_numbers` und `class_move_release` (Arkanistin Sternenlanze, Doppelnova, Kometenfall; Waldläufer Durchschuss, Neunerfächer, Sternenpfeil), `class_move_timeline`. Namen in `weapon_moves`, Aussehen vorerst aus den Hits 4–6 (`auto_hit_flourish_fx`). Werte erste Werte. Katalog: [[Klassen]] 3.
 
 ## Seit 03.12.2026 (Nutzerauftrag): Effekte von Codex
 - **`scripts/attack_fx`:** die Effekt-Bögen von Codex (`FirstGame_ArtPack/vfx/attacken_2026-12/`) als Sprites `spr_fx_atk_<klasse>_<hit1–9|dis|flaw>`, je 24 Bilder (Zeile = Element neutral, Feuer, Eis, Blitz; sechs Zeitstände). `attack_fx_table` legt je Hit fest, wie der Effekt steht (`ground` am Boden in Angriffsrichtung gedreht, `side` seitlich gespiegelt und bis 35° geneigt, `round` fest am Ort), wo (`self` mit Vorversatz, `target` am Ziel) und wie lange.
@@ -59,6 +59,13 @@ Drei Klassen mit eigener automatischer Startwaffe: Held (`Sword`, bis 03.12. Sch
 
 ## Seit 03.12.2026 (K33, Bot-Messung)
 - `weapon_balance` (`scripts/gameplay`): Auto-Hit der Arkanistin 56 (vorher 46), des Waldläufers 11 (vorher 8); Grundleben (`reset_round`) Arkanistin 85, Waldläufer 95 (nicht im Altmodus). Die Fernkämpfer bestanden den Miniboss der Minute 5 in keinem Bot-Lauf (`QA/data/balance-2026-12-03/README.md`).
+
+## Seit 07.12.2026 (Nutzerauftrag): schwere Hiebe der Samurai, kein Rückstoß
+- **`scripts/samurai_heavy`:** Statt der Kette spielt jeder Auto-Angriff der Samurai einen schweren Hieb (`weapon_auto_step` → `heavy_auto_step`). `heavy_hit_table` (Posenlängen, gehaltene Pose, Schnitte, Stillstand, Taumeln je Hit), `heavy_shape` (Reichweite und Winkel über `master_hit_shape`), `heavy_seq_next` (1 bis höchster Hit, dann 1; `weapon_seq_break` setzt bei der Samurai immer auf 0), `heavy_start` / `heavy_step` / `heavy_sweep` / `heavy_strike` (Treffer, wenn der Kopf des Bands den Gegner erreicht; `global.rx_hit` für die Reaktionen; Abschluss 3/6/9 oder Konter ruft `spell_event_combo`). `weapon_balance`: Samurai 56 / 96 (freigegeben).
+- **Band „Druckkamm“:** Sprites `spr_heavy_*` von Codex (Import `tests/tools/vfx/import_samurai_heavy.py`), Shader `sh_heavy_band` (Profil- und Verlaufszeilen, Ausfransen, Ränder mit Lauftextur, Rampe des Elements). Er nimmt den Abstand eines Pixels zur Mitte aus der Eckpunkt-Position (`v_vPos` minus `u_world`), nicht aus Texturkoordinaten: Der Runner gibt Texturkoordinaten von `draw_vertex_texture` nicht unverändert weiter (gemessen 07.12.: Werte über 40 kamen im Shader nie an). Effekte in `global.heavy_fx`, gealtert von `heavy_fx_age`, gezeichnet in `ObjectController` Draw_73 (`heavy_draw(false)` ferne Lage, `heavy_draw(true)` nahe Lagen und Mantel); im 2D-Level Bodenbild und Reif unter den Figuren (`heavy_ground_draw` aus `ObjectController` Draw). Kein Rand beim eigenen Ausholen (nur Gegner). Holt ein Gegner aus (`foe_heavy_winding`), zeichnen sich die Hiebe mit 45 % Deckkraft (`global.heavy_dim`). Element als Mantel: `heavy_mantle_draw`, Reif `heavy_frost_*`.
+- **Konter:** `heavy_counter_until` (gesetzt von `foe_heavy_perfect`, [[Gegner & Spawns]]): Der nächste Hieb startet sofort, auch in der Abklingzeit, mit halbem Ausholen, ×1,5 Schaden (`HEAVY_COUNTER_MULT`) und als Abschluss.
+- **Talentfenster:** `talent_hit_detail` zeigt für die Samurai Schaden, Reichweite, Art, Welle, Abschluss und die Folge; die Vorschau (`tv3_preview_step`) spielt Band und Funkeln mit eigener Effektliste.
+- **Kein Rückstoß für alle Klassen:** `knockback` aus `combat_config`, die Stoßzeilen aus `hit_reaction` und der Stoß von `cx_titan` (`scripts/combo_charges`) sind entfernt. Schieben und Ziehen bleiben nur bei Fähigkeiten, die es im Text sagen.
 
 ## Abhängigkeiten
 [[Spieler & Bewegung]] · [[Talente]] (Klassenbäume) · [[Ausrüstung]] (Waffenschaden %) · [[Licht, Wetter & Effekte]] · [[Progression & Level-up]] (Waffenkarten)

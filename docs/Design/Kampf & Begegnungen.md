@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, kampf, gegner, bosse, lesbarkeit]
-updated: 2026-12-06
+updated: 2026-12-07
 status: verbindlich (Fachgebiet Kampf, Begegnungen, Lesbarkeit)
 ---
 # Kampf & Begegnungen
@@ -213,7 +213,7 @@ Diese Einteilung ist eine Richtlinie, keine starre Regel. Entscheidend sind Abwe
   - Werte: erste Werte des Agenten nach Bot-Messung; Gegnerzahl, Eliten und Gegnerstärke stellt der Agent ein (Freigabe 02.12.).
 
 ### Die sechs Waldgegner (Nutzerauftrag 29.11.2026)
-- **Horde:** Skelettkrieger, Skelettspäher, Skelettwache. Sie bleiben die häufigen Gegner.
+- **Horde:** Skelettkrieger, Skelettspäher, Skelettwache. Sie bleiben die häufigen Gegner. Die Skelettwache hat seit 07.12.2026 den schweren Schlag (Abschnitt „Elitegegner“).
 - **Ergänzungen, selten und andersartig:** Waldfee (hält Abstand, Blätterwirbel unter dem Spieler), Waldschlange (schnell, Biss und Giftspucke aus mittlerer Entfernung), Wald-Irrwisch (schwebt heran, entlädt sich um sich selbst; selten eine große Eliteform).
 - **Regeln:** Jeder Angriff ist angekündigt, durch die Ausholpose und bei Flächen durch Lichtpunkte in der Farbe des Gegners, die sich im Trefferkreis sammeln (seit 30.11.; vorher ein dünner Ring mit Countdown). Körperbilder enthalten keine Attackeneffekte; die Effekte sind eigene Bilder.
 
@@ -234,6 +234,13 @@ Diese Einteilung ist eine Richtlinie, keine starre Regel. Entscheidend sind Abwe
   - **Sprungangriff:** In 120–360 px Abstand wird ein Zielkreis (70 px) auf deine Position angekündigt (0,9 s). Die Elite springt im Bogen dorthin; bei der Landung entsteht eine Bodenwelle, die ein Sprung überwindet. Danach 5 s Pause.
   - **Giftfläche beim Tod:** Ein Kreis (85 px) wird 0,6 s angekündigt und bleibt 3 s giftig.
 - **Technik:** Beides läuft über das gemeinsame bv2-Gefahrensystem mit denselben Warn-, Treffer- und Pausenregeln wie bei Bossen. Uhrgeber ist der Spawner.
+- **Schwerer Schlag und Rhythmus (Nutzer 07.12.2026: „einen Schlag, den man … im letzten Moment ausweichen muss und man nur sieht, oh, okay, der macht gleich irgendwas … Nicht bei jedem Auto-Hit“; Ausführung des Agenten):**
+  - Wer: jede Elite, die Skelettwache und die Wächter der Kartenorte; nicht das Fußvolk.
+  - Ankündigung über den Körper (5.0): Der Gegner bleibt stehen, zieht zurück (ganze Pixel, nie ein gestrecktes Bild), nimmt seine Ausholpose ein (die Skelettwache hat nur zwei Angriffsbilder; eine eigene Ausholpose wartet auf Codex, [[Bugs & Ideen]]), zittert im letzten Fünftel, über dem Kopf blitzt es auf; dazu ein eigener Warnton und als „Attacke in klein“ nur der gestrichelte Rand seiner Reichweite (Bild von Codex), keine gefüllte Fläche. Ausholen 0,8 s (Elite 0,9 s, Wächter 1,0 s).
+  - Schlag: ein schneller Schnitt im Band „Druckkamm“ in Gegnerfarben; Schaden, wenn der Kopf des Bands den Helden erreicht (1,6-facher Gegnerschaden, Wächter 1,8-fach).
+  - **Perfektes Ausweichen:** Trifft der Schutz einer Rolle den Schlag, oder verlässt der Held die Fläche mit einer Rolle, die höchstens 0,3 s vor dem Ende des Schnitts begann: Der Gegner taumelt offen (1,2 s, Wächter 0,6 s), ein klarer Doppelton erklingt, die Hit-Folge bleibt, und der nächste Hieb der Samurai kommt sofort als Konter.
+  - **Rüstung:** Taumeln durch Treffer unterbricht das Ausholen nicht; Einfrieren und lange Fesseln (Frostnova) brechen es ab. Nach dem Schlag steht der Gegner 0,45 s.
+  - **Takt:** Im ganzen Kampf beginnt höchstens alle 3 s ein schwerer Schlag; je Gegner danach 5–7 s Pause (Wächter 5, Eliten 6, Skelettwache 7). So entsteht ein Rhythmus, kein Dauerfeuer. Alle Zahlen sind erste Werte des Agenten (`scripts/foe_heavy`).
 
 ### Minibosse
 - **Zeitplan (seit 28.11.):** Minute 5, 15 und 25, in allen Leveln ([[Boss-Design]] H).
@@ -282,6 +289,7 @@ Rangfolge, was bei Konflikten sichtbar bleiben muss (1 = höchste):
 - **Zeichenreihenfolge folgt der Rangfolge.** Gegnerwarnungen und Bossgefahren liegen über den eigenen Effekten.
   - Ist: `ObjectController/Draw_73` zeichnet Zauber vor den Bossgefahren. Bossgefahren liegen also schon darüber.
   - Ist seit 27.11.: Aktive Bossgefahren werden nach allen Ankündigungen gezeichnet (`bv2_hazards_draw(2)` nach `telegraph_flush`), Rang 2 liegt also über Rang 3.
+  - Ist seit 07.12.: Holt ein Gegner zum schweren Schlag aus, zeichnen sich die schweren Hiebe der Samurai mit 45 % Deckkraft; sein Rand liegt über allen eigenen Effekten und ist vom ersten Moment an deutlich.
 - **Eigene Bodeneffekte** bleiben halbtransparent und unter einer Deckkraft-Obergrenze (Richtwerte in [[Fähigkeiten, VFX & Audio]]). Sie benutzen nie die Formsprache gegnerischer Warnungen.
 - **Offen seit 03.12. (Nutzer):** Eigene und feindliche Effekte sind so nicht klar genug zu unterscheiden (Wirbel des Klingenwirbels gegen die des Drachen); gewünscht sind einheitlichere Bossattacken mit eigener Farbe je Boss und eigenständige Spielereffekte. Der Agent zeigt drei Farbkonzepte als Bild, der Nutzer wählt; bis dahin gilt:
 - **Farben haben Bedeutung.** Elementfarben gelten für Freund und Feind. Unterschieden werden beide durch die Formsprache (~~Umriss plus Rand-Countdown = Gefahr~~ seit 27.11.: Vorzeichen in der Trefferform = Gefahr) und die Intensität, nicht nur durch die Farbe.
@@ -301,8 +309,9 @@ Rangfolge, was bei Konflikten sichtbar bleiben muss (1 = höchste):
 - **Treffer sind spürbar:** Trefferreaktion des Gegners, Einschlagseffekt, Ton, Schadenszahlen.
 - **Vorschlag für physische Treffer:**
   - kurzer Trefferstopp (Hitstop) von 1–3 Frames nur für Gegner und Effekt, nie für die Spielersteuerung. Ist seit 26.11.: 2 Frames, nur das Gegnerbild bei physischen Grundwaffen-Treffern, Spielwerte unverändert ([[Gegner & Spawns]]);
-  - kleiner Rückstoß;
+  - ~~kleiner Rückstoß;~~ **Kein Rückstoß (Nutzer 07.12.2026, alle Klassen):** „nichts darf die Gegner zurückwerfen“. Getroffene Gegner taumeln auf der Stelle. Schieben oder Ziehen dürfen nur Fähigkeiten, deren Text es ausdrücklich sagt (etwa Gegenpol, Hüter, Kampfschrei, Fels, Dornenwall, die Sog-Reaktion, die Entladung mit Sog);
   - Materialklang (Knochen, Rüstung, Fleisch, Stein).
+- **Schwere Hiebe (Nutzer 06./07.12.2026, zuerst die Samurai, [[Klassen]] 3):** Gewicht durch Zeit statt durch Wegstoßen: langes Ausholen mit gehaltener Pose, ein sehr kurzer Schlag, Nachschwingen. Beim ersten Kontakt stehen Schlag, Band und getroffene Gegner 4–8 Frames still (Abschlüsse länger), die Gegner zittern stärker und taumeln 0,3–0,6 s auf der Stelle (Eliten halb so lang, Bosse nur das Zittern). Ein Aufprallton je Schnitt, nicht je getroffenem Gegner. Erste Werte des Agenten.
 - **Der Spieler** bekommt beim eigenen Treffer klares rotes Feedback. Ist: Trefferblitz und HUD.
 
 ## 10. Weltverlauf eines Levels (Dynamic World Progression, Nutzerauftrag 27.11.2026)

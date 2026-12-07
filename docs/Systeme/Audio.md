@@ -23,6 +23,9 @@ Musik (ein Thema mit Variante, seit 29.11.) und Soundeffekte mit zentralem Mixer
 - `Audio/Sources/compose_cues_2026_12.py` erzeugt deterministisch 30 Klänge im 8-Bit-Stil (Rechteck, Dreieck, gehaltenes Rauschen, grobe Stufen; WAV, Sound-Ressource, Eintrag in `Audio/manifest.json`). Neue Namen lädt `fg_audio_bank` (Liste „cues of 01.12.2026“): `ui_place` (Editor, kurz, dumpf, leise), `life_lost`, `dragon_roar`, `dragon_beam`, `dragon_volley`, `dragon_wall`. Ersetzt unter gleichem Namen: alle übrigen Drachenklänge, `mage_*`, `ranger_*`, `sword_swing`, `sword_hit`, `skill_101/103/104/113/114/118`.
 - `compose.py` und `compose_spell_v2.py` überspringen diese Namen; `compose_class_dragon.py` ist entfernt (ganz ersetzt). Stimmung des Drachen nach Ridley und den Metroids aus Super Metroid, nichts übernommen; erste Fassung, Codex kann einzelne Klänge ersetzen.
 
+## Klänge vom 07.12.2026 (schwere Hiebe und Schläge)
+- `Audio/Sources/compose_samurai_heavy.py [--check]` erzeugt mit numpy/scipy sechs Klänge in voller Auflösung statt 8-Bit (WAV, Sound-Ressource, Eintrag in `Audio/manifest.json`): `heavy_swing`, `heavy_hit`, `heavy_ring` (drei Schichten des Samurai-Hiebs), `heavy_warn`, `heavy_slam` (Gegner, Kategorie Enemies), `heavy_counter` (perfektes Ausweichen). `fg_audio_bank` lädt sie (Liste in `scripts/audio_manager`). Erste Fassung des Agenten, Hörabnahme offen ([[Fähigkeiten, VFX & Audio]] 5).
+
 ## Abhängigkeiten
 [[Level & Welten]] (Musik und Ambience je Level) · [[Speichern & Einstellungen]] · [[UI, HUD & Menüs]]
 

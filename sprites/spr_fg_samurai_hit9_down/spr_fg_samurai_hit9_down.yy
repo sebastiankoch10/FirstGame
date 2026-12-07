@@ -18,6 +18,8 @@
     {"$GMSpriteFrame":"v1","%Name":"c6c766eb-ca1a-5adf-9547-6443542f2478","name":"c6c766eb-ca1a-5adf-9547-6443542f2478","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
     {"$GMSpriteFrame":"v1","%Name":"402cbabb-aeb2-5f1b-a89b-b336abf42aa1","name":"402cbabb-aeb2-5f1b-a89b-b336abf42aa1","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
     {"$GMSpriteFrame":"v1","%Name":"9728a725-1c6b-59b6-9567-2090c08b8889","name":"9728a725-1c6b-59b6-9567-2090c08b8889","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"e55e2e5d-ff1d-56e9-aa08-21ae170b0b68","name":"e55e2e5d-ff1d-56e9-aa08-21ae170b0b68","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"6116cfd7-bf86-52ba-a94a-1fb9112757fd","name":"6116cfd7-bf86-52ba-a94a-1fb9112757fd","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
   ],
   "gridX":0,
   "gridY":0,
@@ -54,7 +56,7 @@
     },
     "eventStubScript":null,
     "eventToFunction":{},
-    "length":6.0,
+    "length":8.0,
     "lockOrigin":false,
     "moments":{
       "$KeyframeStore<MomentsEventKeyframe>":"",
@@ -93,6 +95,12 @@
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
                 "0":{"$SpriteFrameKeyframe":"","Id":{"name":"9728a725-1c6b-59b6-9567-2090c08b8889","path":"sprites/spr_fg_samurai_hit9_down/spr_fg_samurai_hit9_down.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
               },"Disabled":false,"id":"a74fda62-84fc-577c-9580-796715d3d7d0","IsCreationKey":false,"Key":5.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"e55e2e5d-ff1d-56e9-aa08-21ae170b0b68","path":"sprites/spr_fg_samurai_hit9_down/spr_fg_samurai_hit9_down.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"d5438a1a-16fe-526f-9942-4ada843a4cef","IsCreationKey":false,"Key":6.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"6116cfd7-bf86-52ba-a94a-1fb9112757fd","path":"sprites/spr_fg_samurai_hit9_down/spr_fg_samurai_hit9_down.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"85b14d04-3af2-5ed4-b139-8c81ca39c42c","IsCreationKey":false,"Key":7.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
           ],"resourceType":"KeyframeStore<SpriteFrameKeyframe>","resourceVersion":"2.0",},"modifiers":[],"name":"frames","resourceType":"GMSpriteFramesTrack","resourceVersion":"2.0","spriteId":null,"trackColour":0,"tracks":[],"traits":0,},
     ],
     "visibleRange":null,

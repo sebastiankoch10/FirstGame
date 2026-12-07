@@ -26,7 +26,7 @@ function weapon_balance(_class) {
     switch(_class) {
         case "Mage":return {damage:56,cooldown:72}; // 46 from 01.12. (fastest class from account level 7 on); 56 again since 03.12.2026: the ranged classes could not beat the miniboss of minute 5 (K33)
         case "Ranger":return {damage:11,cooldown:18}; // 8 until 03.12.2026 (K33, same reason)
-        case "Samurai":return {damage:28,cooldown:48};
+        case "Samurai":return {damage:56,cooldown:96}; // 28/48 until 07.12.2026: one auto attack is one heavy hit (user 06.12.2026, scripts/samurai_heavy)
     }
     return {damage:25,cooldown:44};
 }
@@ -53,6 +53,7 @@ function player_combat_init() {
     mouse_move_armed=false; menu_input_guard=1;
     weapon_haste=0; passive_hp_bonus=0;
     weapon_damage_mult=1;weapon_range_mult=1;extra_hp_bonus=0;weapon_seq=0;weapon_seq_abort=false;weapon_seq_broken=-10;sword_chain_base=0;sword_chain_limit=3;
+    heavy_reset(id); // the Samurai's heavy hits (scripts/samurai_heavy)
     __base_max_hp=max_hp;
     health_visible_time=0;last_damage_taken=0;
     jump_time=0;jump_second_used=false;dive_time=0;dive_start_height=0;dodge_elapsed=0;
@@ -87,6 +88,7 @@ function weapon_auto_step() {
     // jumping would beat dodging. A swing or shot already under way finishes; the next one starts after landing.
     var airborne=motion_state==player_motion_state.rising || motion_state==player_motion_state.falling;
     if(weapon.kind!="sword") {if(airborne && class_pending<=0)return;class_weapon_auto_step();return;}
+    if(talent_class_key()=="Samurai"){heavy_auto_step(airborne);return;} // one heavy hit per attack (scripts/samurai_heavy)
     if(weapon.kind=="sword") {
         if(sword_combo_active){master_sword_step();return;}
         if(weapon_cooldown>0 || airborne)return;

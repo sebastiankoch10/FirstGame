@@ -268,6 +268,11 @@ Grundregeln: [[Visuelles Leitbild & Animation]] 8. Sie gehen dieser Datei vor, w
 - **Ab Rang 6** zeigen die Fähigkeiten ihre stärkste Effektstufe (großer Sprung).
 - **Klänge im 8-Bit-Stil:** jede Attacke des Drachen ein eigener Klang und ein Schrei zu Beginn (Stimmung Ridley und Metroids aus Super Metroid, nichts übernommen), alle Angriffe des Spielers neu, ein Ton für ein verlorenes Leben, ein leiser dumpfer Klick im Talentbaum-Editor. `Audio/Sources/compose_cues_2026_12.py`.
 
+### Schwere Hiebe und schwere Schläge (Nutzerauftrag 07.12.2026; Klänge und Mantel vom Agenten, Bänder von Codex)
+- **Ton in drei Schichten statt eines 8-Bit-Klicks** (Soll 4 „Gewicht“): `heavy_swing` (Zug der Klinge, rauschend, fallend), `heavy_hit` (tiefer Schlag mit Körper und kurzem Knirschen, ein Cue je Schnitt, nicht je Gegner), `heavy_ring` (metallischer Nachklang der Abschlüsse 3, 6, 9 und der Konter). Gegner: `heavy_warn` (aufsteigendes Ziehen zu Beginn des Ausholens, Teil der Ankündigung), `heavy_slam` (dumpfer Schlag beim Schnitt). `heavy_counter` (heller Doppelton) bestätigt ein perfektes Ausweichen. Synthese mit numpy/scipy: `Audio/Sources/compose_samurai_heavy.py`; Hörabnahme offen.
+- **Element als Mantel:** Das Element ändert nicht die Form des Bands, es liegt darüber: Feuer als züngelnde Flammen an der Außenkante, Eis als Reif, der nach dem Schlag kurz am Boden liegen bleibt, Blitz als kurze Bögen zwischen Punkten der Kante. Farben aus den Rampen der Elemente ([[Techniken & Farben]]), Gegner in Gegnerfarben.
+- **Lagen:** Das Band hat eine ferne, eine mittlere und eine nahe Lage; der Mantel liegt in der nahen Lage. Die eigenen Hiebe liegen unter allen Gefahren (G5); die schweren Schläge der Gegner sind Angriffe, die jetzt treffen, und liegen über den Bosswarnungen ([[Kampf & Begegnungen]] 8).
+
 ## 6. Elementarpartikel und Zerfall (Nutzerauftrag 28.11.2026)
 
 - **Normale Gegner zerfallen beim Tod sichtbar in magische Partikel:** Fragmente, Energieentladung oder Wolke, passend zu Körperform und Identität des Gegners; nicht jeder Gegner stirbt gleich.

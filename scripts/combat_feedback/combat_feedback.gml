@@ -1,6 +1,8 @@
 /// Shared real hit feedback. Simulation values live here, never in cosmetic draw code.
 function combat_config() {
-    static cfg={monster_speed:1.08,stun:0.12,stun_lockout:0.42,knockback:145,knockback_decay:13,
+    // no base knockback since 07.12.2026 (user: nothing but an ability that says so pushes enemies); knockback_decay
+    // brakes the pushes of those abilities
+    static cfg={monster_speed:1.08,stun:0.12,stun_lockout:0.42,knockback_decay:13,
         // Faster than Ranger + Fleet Footed's normal/jump pace; pickup range stays independent.
         sword_range:116,orb_radius:18,particle_speed:420,magnet_start:1000,magnet_max:2400,magnet_acceleration:1800};
     return cfg;
@@ -53,23 +55,21 @@ function particle_cull_step() {
 function hit_reaction(_target,_source,_sid) {
     var cfg=combat_config();
     if(!variable_instance_exists(_target,"hit_stun")) {_target.hit_stun=0;_target.stun_lockout=0;_target.knock_vx=0;_target.knock_vy=0;}
-    var boss=_target.object_index==ObjectBossMonster || (variable_instance_exists(_target,"boss_twin") && _target.boss_twin),resistance=boss ? 1 : (variable_instance_exists(_target,"monster_scale") && _target.monster_scale>=1.5 ? 0.65 : 0);
+    var boss=_target.object_index==ObjectBossMonster || (variable_instance_exists(_target,"boss_twin") && _target.boss_twin);
     if(!boss && _target.stun_lockout<=0) {_target.hit_stun=cfg.stun;_target.stun_lockout=cfg.stun_lockout;}
-    var dir=instance_exists(_source) ? point_direction(_source.x,_source.y,_target.x,_target.y) : 0;
-    if(instance_exists(_source) && variable_instance_exists(_source,"projectile_speed"))dir=_source.direction;
-    _target.knock_vx=clamp(_target.knock_vx+lengthdir_x(cfg.knockback*(1-resistance),dir),-190,190);
-    _target.knock_vy=clamp(_target.knock_vy+lengthdir_y(cfg.knockback*(1-resistance),dir),-190,190);
+    // No knockback (user 07.12.2026): a hit staggers the enemy in place; only abilities whose text says so push or pull.
     // Hitstop (Kampf & Begegnungen 9): physical base-weapon hits freeze the enemy's picture for HITSTOP_FRAMES.
-    // Visual only: position, stun and knockback keep running underneath, the player is never affected.
+    // Visual only: position and stun keep running underneath, the player is never affected. The Samurai's heavy hits set
+    // their own longer hitstop with a stronger shake (scripts/samurai_heavy).
     if(!boss && _sid<=0 && (!variable_global_exists("selected_character") || global.selected_character!="Mage") &&(!variable_instance_exists(_target,"hitstop_t") || _target.hitstop_t<=-.1)) {
-        _target.hitstop_t=HITSTOP_FRAMES/60;_target.hitstop_x=_target.x;_target.hitstop_y=_target.y;_target.hitstop_img=_target.image_index;
+        _target.hitstop_t=HITSTOP_FRAMES/60;_target.hitstop_x=_target.x;_target.hitstop_y=_target.y;_target.hitstop_img=_target.image_index;_target.hitstop_amp=1;
     }
 }
 #macro HITSTOP_FRAMES 2
 /// Draw-time swap for the hitstop picture: returns the real state to restore with enemy_hitstop_end (or undefined).
 function enemy_hitstop_begin() {
     if(!variable_instance_exists(id,"hitstop_t") || hitstop_t<=0)return undefined;
-    var real_state={x:x,y:y,img:image_index},shake=(current_time div 33) mod 2==0 ? 1 : -1;
+    var real_state={x:x,y:y,img:image_index},shake=((current_time div 33) mod 2==0 ? 1 : -1)*(variable_instance_exists(id,"hitstop_amp") ? hitstop_amp : 1);
     x=hitstop_x+shake;y=hitstop_y;image_index=hitstop_img;
     return real_state;
 }

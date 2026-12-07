@@ -105,6 +105,7 @@ function population_spawn_enemy_base(_x,_y,_role="") {
     e.hp=e.max_hp;
     // fairy, snake and wisp (scripts/forest_enemies, 29.11.2026): rare, from minute 2.5 / 4 / 5.5 on
     if(_role=="" && level_actor_room()){var fr=forest_enemy_roll(elapsed);if(fr!="")forest_enemy_setup(e,fr);}
+    if(e.skeleton_role=="guard")foe_heavy_enable(e); // the guard strikes heavily (07.12.2026, scripts/foe_heavy)
     return e;
 }
 function population_step(_spawner,_dt) {
@@ -374,6 +375,7 @@ function elite_make(_e,_n,_traits) {
     _e.elite_shield=0;_e.elite_shield_max=0;_e.elite_call_t=c.call_every*.5;_e.elite_called=0;_e.elite_frost_t=c.frost_every;
     if(elite_has(_e,"fast"))_e.base_move_speed*=c.fast_mult;
     if(elite_has(_e,"shield")){_e.elite_shield_max=_e.max_hp*c.shield_share;_e.elite_shield=_e.elite_shield_max;}
+    foe_heavy_enable(_e); // every elite has the heavy strike (07.12.2026, scripts/foe_heavy)
 }
 /// Make _e an elite whatever the clock says (elite guard of the run, scripts/run_progress); _traits as in elite_make.
 function elite_force(_e,_traits=undefined) {

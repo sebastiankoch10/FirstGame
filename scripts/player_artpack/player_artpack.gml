@@ -19,21 +19,21 @@ function player_artpack_sprite(_name) {
 /// Waldlaeufer and Samurai are the figures of 29.11. (import_character_models.py, import_samurai.py). The old swordsman
 /// and mage sprites stay in the project until the user has seen the new figures.
 function player_actor(_class) {return _class=="Mage" ? "arcanist" : (_class=="Ranger" ? "ranger" : (_class=="Samurai" ? "samurai" : "hero"));}
-/// True when the figure has its own pose sheet for auto hit _k (1-9): hero and Arkanistin for every hit, Samurai and
-/// Waldlaeufer for 7-9 (their hits 1-6 play the three attack poses by chain stage, as before).
-function player_hit_has(_actor,_k) {return _k>=1 && _k<=9 && ((_actor=="hero" || _actor=="arcanist") || ((_actor=="samurai" || _actor=="ranger") && _k>=7));}
+/// True when the figure has its own pose sheet for auto hit _k (1-9): hero, Arkanistin and Samurai (her heavy hits,
+/// 07.12.2026) for every hit, Waldlaeufer for 7-9 (his hits 1-6 play the three attack poses by chain stage).
+function player_hit_has(_actor,_k) {return _k>=1 && _k<=9 && ((_actor=="hero" || _actor=="arcanist" || _actor=="samurai") || (_actor=="ranger" && _k>=7));}
 function player_actions(_actor) {
     var a=["idle","turn","walk","run","jump","fall","dive","landing","slide","dodge","hurt","death"];
-    if(_actor=="hero" || _actor=="arcanist"){for(var k=1;k<=9;k++)array_push(a,"hit"+string(k));return a;}
+    if(_actor=="hero" || _actor=="arcanist" || _actor=="samurai"){for(var k=1;k<=9;k++)array_push(a,"hit"+string(k));return a;}
     array_push(a,"attack1","attack2","attack3");
     if(_actor=="mage")array_push(a,"attack4");
-    if(_actor=="samurai" || _actor=="ranger")array_push(a,"hit7","hit8","hit9");
+    if(_actor=="ranger")array_push(a,"hit7","hit8","hit9");
     return a;
 }
 /// Frame of the blow in the pose sheet of auto hit _k (-1: no own sheet). Set by eye on the contact sheets of the import
 /// (import_codex_figures.py, `contact`; its --check compares this table).
 function player_hit_contact(_actor,_k) {
-    static t={hero:[1,2,2,2,2,3,3,3,3],arcanist:[3,3,3,3,3,4,3,3,3],samurai:[-1,-1,-1,-1,-1,-1,3,3,3],ranger:[-1,-1,-1,-1,-1,-1,4,3,4]};
+    static t={hero:[1,2,2,2,2,3,3,3,3],arcanist:[3,3,3,3,3,4,3,3,3],samurai:[3,3,3,2,3,3,3,2,3],ranger:[-1,-1,-1,-1,-1,-1,4,3,4]};
     return (variable_struct_exists(t,_actor) && _k>=1 && _k<=9) ? t[$ _actor][_k-1] : -1;
 }
 /// Frame of an _n-frame hit sheet at time _t of the stroke whose blow lands at _tc and whose pose ends at _te: the frames
@@ -54,9 +54,10 @@ function atl_stage_window(_tl,_stage) {
 /// Frame of the running auto hit of the player (call in ObjectPlayer): melee classes on the chain clock, ranged classes
 /// on attack_timer with the release time of their timeline.
 function player_attack_frame(_n,_k) {
+    if(heavy_active(id))return clamp(heavy_pose_frame(),0,_n-1); // the Samurai's heavy hit: one pose per phase of its clock
     var c=player_hit_contact(visual_actor,_k);if(c<0)c=_n div 2;
     if(variable_instance_exists(id,"sword_combo_active") && sword_combo_active) {
-        var w=atl_stage_window(atl_get(master_chain_name()),attack_stage);
+        var w=atl_stage_window(atl_get("sword_chain"),attack_stage);
         return player_hit_frame(_n,c,sword_combo_clock-1-w.tw,w.tc-w.tw,w.te-w.tw);
     }
     var rel=variable_instance_exists(id,"attack_release") ? attack_release : attack_duration*.4;
@@ -103,7 +104,7 @@ function player_initialize_artpack() {
 function player_visual_asset(_actor,_action,_direction,_stage=1,_hit=0) {
     var hk=0;
     if(_action=="attack") {
-        var k=_hit>0 ? _hit : ((_actor=="hero" || _actor=="arcanist") ? clamp(_stage,1,4) : 0);
+        var k=_hit>0 ? _hit : ((_actor=="hero" || _actor=="arcanist" || _actor=="samurai") ? clamp(_stage,1,4) : 0); // the Samurai has no chain poses since 07.12.2026
         if(player_hit_has(_actor,k)){hk=k;_action="hit"+string(k);}
         else _action="attack"+string(clamp(_stage,1,_actor=="mage" ? 4 : 3));
     }

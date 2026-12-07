@@ -415,7 +415,7 @@ function spell_variant_shield_break(_pl,_sid,_v) {
 }
 /// The hero rolls (start of the dodge, movement_step).
 function spell_event_roll(_pl) {
-    
+    foe_heavy_on_roll(_pl); // the perfect dodge of a heavy strike (scripts/foe_heavy)
     if(spell_var(304,"trail"))spell_field_add(304,"frost",_pl.x,_pl.y-6,52,0,3,2);
     ab3_on_roll(_pl); // Bebenschritt, blade veil (scripts/abilities_v3)
     if(spell_var(AB3_GHOST,"double")){var S=ab3_pv_state();if(S.roll_charge>0){S.roll_charge=0;S.roll_t=3;S.reset_pending=true;}}

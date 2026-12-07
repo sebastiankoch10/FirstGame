@@ -433,15 +433,31 @@ function tv3_info_draw(_L) {
 #macro TV3_PV_W 480
 #macro TV3_PV_H 270
 function tv3_preview_reset(_n,_el) {
-    return {node:_n.id,el:_el,idx:0,clock:0,fired:false,fx:[],shots:[],struck:0,time:current_time};
+    return {node:_n.id,el:_el,idx:0,clock:0,fired:false,fx:[],shots:[],struck:0,time:current_time,hv:[],hs:0,pend:[]};
 }
 /// One step of the preview scene (60 Hz clock like the weapons). Hero at hx, feet at fy, target at tx.
 function tv3_preview_step(_pv,_n,_dt,_hx,_fy,_tx) {
     var d=_n.d,cls=talent_class_key(),k=d.hits[_pv.idx mod array_length(d.hits)],melee=cls=="Sword" || cls=="Samurai",samurai=cls=="Samurai";
     _pv.clock+=_dt*60;_pv.struck=max(0,_pv.struck-_dt);
     var dur=30,release=10;
-    if(melee) {
-        var tl=atl_get(master_chain_name()),stage=((k-1) mod 3)+1,tw=atl_time(tl,"windup",stage),th=atl_time(tl,"hitbox_on",stage),ev=undefined;
+    if(samurai) { // her heavy hit as the game plays it (scripts/samurai_heavy): rim, glint, band, wave and impact
+        var T=heavy_hit_table(k),st=heavy_pose_starts(k),sh=heavy_shape(k),vel=heavy_ramp_el(_pv.el),t0=st[T.strokes[0].pose];
+        dur=st[8];
+        if(!_pv.fired && _pv.clock>=st[T.hold+1]-8){_pv.fired=true;heavy_fx_add({kind:"glint",x:_hx,y:_fy,k:k,dir:0,age:0,el:vel},_pv.hv);}
+        while(_pv.hs<array_length(T.strokes) && _pv.clock>=st[T.strokes[_pv.hs].pose]) {
+            var S=T.strokes[_pv.hs],p=S.pose,len=st[min(8,p+2)]-st[p];
+            if(variable_struct_exists(S,"wave"))heavy_fx_add({kind:"wave",x:_hx,y:_fy,dir:0,r0:sh.radius*.5,r1:max(sh.radius*.6,sh.wave),form:S.form,age:0,dur:25,el:vel},_pv.hv);
+            else {
+                var r=sh.radius*(variable_struct_exists(S,"inner") ? S.inner : 1);
+                heavy_fx_add({kind:"band",x:_hx,y:_fy,dir:0,span:sh.span,r:r,from:S.stab ? 0 : S.from,to:S.stab ? 0 : S.to,stab:S.stab,form:S.form,age:0,dur:max(1,len),el:vel,seed:k*131+_pv.hs*37},_pv.hv);
+                if(_tx-_hx<=r+12)array_push(_pv.pend,{t:st[p]+len*.5,dir:S.stab ? 0 : (S.to>S.from ? 90 : -90)}); // the head reaches the target
+            }
+            _pv.hs++;
+        }
+        for(var i=array_length(_pv.pend)-1;i>=0;i--)if(_pv.clock>=_pv.pend[i].t){_pv.struck=.18;heavy_fx_add({kind:"hit",x:_tx,y:_fy,dir:_pv.pend[i].dir,age:0,el:vel},_pv.hv);array_delete(_pv.pend,i,1);}
+        heavy_fx_age(_pv.hv,_dt*60,false,true);
+    } else if(melee) {
+        var tl=atl_get("sword_chain"),stage=((k-1) mod 3)+1,tw=atl_time(tl,"windup",stage),th=atl_time(tl,"hitbox_on",stage),ev=undefined;
         for(var i=0;i<array_length(tl.events);i++)if(tl.events[i].ev=="hitbox_on" && tl.events[i].stage==stage)ev=tl.events[i];
         dur=(stage<3 ? atl_time(tl,"windup",stage+1) : tl.length)-tw;release=th-tw;
         if(!_pv.fired && _pv.clock>=release) {
@@ -487,7 +503,7 @@ function tv3_preview_step(_pv,_n,_dt,_hx,_fy,_tx) {
         if(f.age>=f.duration)array_delete(_pv.fx,i,1);
     }
     // next hit when the body is done and nothing of this one is left in the air
-    if(_pv.clock>=dur+14 && array_length(_pv.shots)==0 && array_length(_pv.fx)==0){_pv.idx=(_pv.idx+1) mod array_length(d.hits);_pv.clock=0;_pv.fired=false;}
+    if(_pv.clock>=dur+14 && array_length(_pv.shots)==0 && array_length(_pv.fx)==0 && array_length(_pv.hv)==0){_pv.idx=(_pv.idx+1) mod array_length(d.hits);_pv.clock=0;_pv.fired=false;_pv.hs=0;_pv.pend=[];}
     return {k:k,dur:dur,melee:melee};
 }
 function tv3_preview_draw(_x,_y,_w,_h,_n,_el) {
@@ -516,7 +532,8 @@ function tv3_preview_draw(_x,_y,_w,_h,_n,_el) {
         var cnt=sprite_get_number(a.sprite),prog=clamp(pv.clock/max(1,info.dur),0,1),fr=busy ? clamp(floor(prog*cnt*(actor=="ranger" ? 2 : 1)),0,cnt-1) : (floor(current_time/250) mod cnt);
         if(busy && a.hit>0) { // own sheet of the hit: blow on contact, as in the game (player_attack_frame)
             var hc=player_hit_contact(actor,a.hit);if(hc<0)hc=cnt div 2;
-            if(melee){var w=atl_stage_window(atl_get(master_chain_name()),stage);fr=player_hit_frame(cnt,hc,pv.clock-1,w.tc-w.tw,w.te-w.tw);}
+            if(cls=="Samurai")fr=clamp(heavy_pose_at(heavy_pose_starts(k),pv.clock),0,cnt-1); // one pose per phase of the heavy hit
+            else if(melee){var w=atl_stage_window(atl_get("sword_chain"),stage);fr=player_hit_frame(cnt,hc,pv.clock-1,w.tc-w.tw,w.te-w.tw);}
             else fr=player_hit_frame(cnt,hc,pv.clock,atl_time(class_move_timeline(k),"release"),info.dur);
         }
         draw_sprite_ext(a.sprite,fr,hx,fy,a.mirror,1,0,c_white,1);
@@ -527,6 +544,7 @@ function tv3_preview_draw(_x,_y,_w,_h,_n,_el) {
         vfx_slash_draw(hx,fy,0,pv.slash.span,pv.slash.radius,clamp(pv.slash.age/max(1,pv.slash.life),0,1),pv.slash.stage,weapon_visual_tier(),rim);
     }
     for(var i=0;i<array_length(pv.shots);i++){var sh=pv.shots[i];class_shot_draw(sh.row,sh.x,sh.y,sh.r+12,sh.dir,1);}
+    heavy_draw_list(pv.hv,false);heavy_draw_list(pv.hv,true); // the Samurai's heavy hit: far, then core and near layer
     surface_reset_target();
     // window: frame, the scene scaled to it, the name of the running hit
     var mv=weapon_moves(cls);

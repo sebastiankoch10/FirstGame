@@ -41,6 +41,7 @@ if (hp <= 0) {
     exit;
 }
 
+if(self.foe_heavy_on && foe_heavy_step(id,min(.05,max(0,delta_time/1000000))))exit; // its heavy strike (scripts/foe_heavy)
 if(self.elite && elite_step(id,min(.05,max(0,delta_time/1000000))))exit; // paused frames left above
 if(self.master_skeleton){master_skeleton_step(min(.05,max(0,delta_time/1000000)));exit;}
 

@@ -15,10 +15,9 @@ function master_sword_start(_target) {
     master_sword_step();
 }
 /// The chain is the attack timeline "sword_chain" on the owner's clock sword_combo_clock (cursor sword_combo_event).
-/// Timeline of the melee chain of the current class.
-function master_chain_name() {return talent_class_key()=="Samurai" ? "samurai_chain" : "sword_chain";}
+/// Only the Schwertmeister plays it; the Samurai strikes heavy single hits since 07.12.2026 (scripts/samurai_heavy).
 function master_sword_step() {
-    var tl=atl_get(master_chain_name()),samurai=talent_class_key()=="Samurai";
+    var tl=atl_get("sword_chain"),samurai=false;
     while(atl_due(tl,sword_combo_event,sword_combo_clock)) {
         var ev=tl.events[sword_combo_event];sword_combo_event++;
         if(ev.ev=="end") {sword_combo_active=false;attack_timer=0;return;}

@@ -147,8 +147,13 @@ function weapon_seq_advance(_pl) {
     if(p==n)spell_event_combo(_pl); // the combo finish: Kombo-Schild and the abilities that listen to it
     return p;
 }
-/// Damage breaks the flow: with the second large node the sequence starts again at hit 1.
+/// Damage breaks the flow: with the second large node the sequence starts again at hit 1. The Samurai's sequence of
+/// heavy hits always starts again at hit 1 (user 06.12.2026, Bugs & Ideen 19; the other classes follow one by one).
 function weapon_seq_break(_pl) {
+    if(talent_class_key()=="Samurai" && variable_instance_exists(_pl,"weapon_seq") && _pl.weapon_seq>0) {
+        if(_pl.weapon_seq>3)_pl.weapon_seq_broken=global.round_seconds;
+        _pl.weapon_seq=0;return;
+    }
     if(talent_stat("weapon_flow")<=0 || !variable_instance_exists(_pl,"weapon_seq") || _pl.weapon_seq<=0)return;
     if(_pl.weapon_seq>3)_pl.weapon_seq_broken=global.round_seconds;
     _pl.weapon_seq=0;_pl.weapon_seq_abort=true;
@@ -553,15 +558,26 @@ function talent_attr_detail(_key,_d) {
 /// Details of auto hit _k: what it does, its damage, its shape and the conditions of the sequence. Melee numbers come
 /// from the chain timeline and master_hit_shape, ranged ones from weapon_move_numbers: the tables the attacks use.
 function talent_hit_detail(_k) {
-    var cls=talent_class_key(),k=clamp(_k,1,6),mv=weapon_moves(cls)[k-1],out={title:"Auto-Hit "+string(k)+": "+mv.name,lines:[mv.text]};
+    var cls=talent_class_key(),k=clamp(_k,1,cls=="Samurai" ? 9 : 6),mv=weapon_moves(cls)[k-1],out={title:"Auto-Hit "+string(k)+": "+mv.name,lines:[mv.text]};
     var pl=instance_exists(ObjectPlayer) ? ObjectPlayer : noone,base=-1;
     if(instance_exists(pl))base=(pl.weapon.damage+pl.player_power*pl.weapon.power_scale)*(variable_instance_exists(pl,"weapon_damage_mult") ? pl.weapon_damage_mult : 1);
     if(cls=="Mage" || cls=="Ranger") {
         var m=weapon_move_numbers(cls)[k-1],each=m.mult*(1+talent_stat(cls=="Mage" ? "mage_dmg_pct" : "ranger_dmg_pct"));
         array_push(out.lines,"Schaden: "+string_format(each,0,2)+" x Grundschaden"+(m.count>1 ? " je Geschoss, "+string(m.count)+" Geschosse" : "")+(m.waves>0 ? " je Welle, "+string(m.waves)+" Wellen" : "")+(base>0 ? " (= "+string(round(base*each))+")" : ""));
         if(m.radius>0)array_push(out.lines,"Flaeche: "+string(m.radius)+" px Radius");
+    } else if(cls=="Samurai") { // heavy single hits (scripts/samurai_heavy): the numbers the hit itself uses
+        var sh=heavy_shape(k,pl),T=heavy_hit_table(k),mult=sh.mult*(1+talent_stat("sword_dmg_pct")),stab=T.strokes[0].stab;
+        array_push(out.lines,"Schaden: "+string_format(mult,0,2)+" x Grundschaden"+(base>0 ? " (= "+string(round(base*mult))+")" : ""));
+        array_push(out.lines,"Reichweite "+string(round(sh.radius))+" px"+(stab ? ", gerader Stich" : ", Bogen "+string(round(sh.span*2))+" Grad"));
+        if(sh.wave>0)array_push(out.lines,"Druckwelle "+string(sh.wave)+" px mit "+string(round(sh.wave_mult*100))+"% des Hiebs");
+        array_push(out.lines,"Ein schwerer Hieb: langes Ausholen, kurzer Schlag. Getroffene Gegner taumeln.");
+        if(rx_is_finisher(k))array_push(out.lines,"Abschluss: zuendet die Markierungen deiner Zauber und laedt die Ladung.");
+        array_push(out.lines,"Folge 1 bis zum hoechsten freien Hit, dann wieder 1. Ein Treffer setzt sie auf Hit 1 zurueck.");
+        var node=talent_big_for_hit(k),el=node!="" ? talent_big_active(node) : -1;
+        if(el>=0)array_push(out.lines,element_name(el)+": "+weapon_element_def(el).desc);
+        return out;
     } else {
-        var samurai=cls=="Samurai",tl=atl_get(samurai ? "samurai_chain" : "sword_chain"),stage=k<=3 ? k : k-3,ev=undefined;
+        var samurai=false,tl=atl_get("sword_chain"),stage=k<=3 ? k : k-3,ev=undefined;
         for(var i=0;i<array_length(tl.events);i++)if(tl.events[i].ev=="hitbox_on" && tl.events[i].stage==stage)ev=tl.events[i];
         if(is_struct(ev)) {
             var r=ev.radius*(instance_exists(pl) ? pl.spell_area : 1)*(1+talent_stat("sword_reach_pct")),sh=master_hit_shape(k,samurai,r,ev.span),mult=ev.mult*sh.mult*(1+talent_stat("sword_dmg_pct"));

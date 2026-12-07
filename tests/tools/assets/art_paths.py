@@ -41,6 +41,8 @@ ATMOSPHERE_V2 = ART / 'bosses' / 'atmosphere_v2'
 # user interface
 UI_ICONS_2026_11 = ART / 'ui' / 'icons_2026-11'   # icon sheets for abilities, talents and equipment (Codex, 29.11.2026); ui/import_icons.py
 UI_PARTICLE = ART / 'ui' / 'elementarpartikel'   # neutral elemental pearl for the talent window (Codex, 06.12.2026); ui/import_ui_symbols.py
+SAMURAI_HEAVY_POSES = ART / 'characters' / 'hits_2026-12' / 'samurai_schwer'   # heavy hits 1-9 of the Samurai (Codex, 06.12.2026)
+SAMURAI_CUT = ART / 'vfx' / 'stil_2026-12' / 'schnitt' / 'samurai' / 'c'        # Druckkamm, the band of her hits; vfx/import_samurai_heavy.py
 # audio
 LEVEL1_MUSIC_2026_11 = ART / 'audio' / 'level1_music_concept_2026-11'   # level 1 music prototypes (Codex, 29.11.2026); Audio/Sources/build_level1_music.py
 # effects and environment

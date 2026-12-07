@@ -22,15 +22,15 @@ What the sheets do not keep, and what the tool does about it (check of 03.12.202
     in rows 1-3 as well. Rows 5-7 (up_right, right, down_right) are right views in every sheet, so the tool takes rows
     0, 7, 6, 5, 4 for down, down_left, left, up_left, up and mirrors 7, 6, 5. The weapon thereby keeps its side between
     two animations; the engine mirrors the left views for the right side, as for every class. The fox and the
-    hits 7-9 of the Samurai and the Waldlaeufer have true left rows and keep them (rowmap "left").
+    hits 7-9 of the Waldlaeufer have true left rows and keep them (rowmap "left").
   - Colours. One palette per figure (median cut), alpha cut at 50 %, colours snapped to it; the hits 7-9 of the
-    Samurai and the Waldlaeufer snap to the colours of their sprites in the project (`palette_from`).
-  - Smears. The hits 7-9 of the Samurai lose the slash smears painted into the poses (smear_strip.py, `strip_smears`;
-    user 03.12.2026: only Codex's effect boards show the stroke of a hit).
+    Waldlaeufer snap to the colours of his sprites in the project (`palette_from`).
+  - Smears. `strip_smears` removes slash smears painted into poses (smear_strip.py; user 03.12.2026). The Samurai's
+    hits 7-9 used it until 07.12.2026; her heavy hits 1-9 come from tests/tools/vfx/import_samurai_heavy.py.
   - Canvas. The feet stand on the foot line (one row above the origin), the body axis on the origin; the canvas grows
     for poses that reach far (a thrown chain), all frames of a sprite share it.
 
-  python tests/tools/characters/import_codex_figures.py [--only hero,arcanist,fox,samurai,ranger]   import (GameMaker closed)
+  python tests/tools/characters/import_codex_figures.py [--only hero,arcanist,fox,ranger]   import (GameMaker closed)
   python tests/tools/characters/import_codex_figures.py --sheet PNG [--states idle,run] [--dirs down,left]   contact sheet
   python tests/tools/characters/import_codex_figures.py --check    compare the project sprites with the sources
 """
@@ -115,11 +115,7 @@ FIGURES = {
         "cast": S("move", "fuchs/schweifgeste", 8, 4, range(4), rowmap="left", per_row=False),
         "hurt": S("move", "fuchs/treffer", 8, 2, (0, 1), rowmap="left", per_row=False),
     }),
-    "samurai": dict(stand=84, colours=40, palette_from="samurai", strip_smears=True, states={
-        "hit7": S("hits", "samurai/hit7", 8, 5, range(5), .97, rowmap="left", contact=3),
-        "hit8": S("hits", "samurai/hit8", 8, 6, range(6), .97, rowmap="left", contact=3),
-        "hit9": S("hits", "samurai/hit9", 8, 6, range(6), .97, rowmap="left", contact=3),
-    }),
+    # Samurai hits 7-9 came from here until 07.12.2026; her heavy hits 1-9 are tests/tools/vfx/import_samurai_heavy.py.
     "ranger": dict(stand=80, colours=24, palette_from="ranger", states={
         "hit7": S("hits", "waldlaeufer/hit7", 8, 7, range(7), rowmap="left", contact=4),
         "hit8": S("hits", "waldlaeufer/hit8", 8, 6, range(6), rowmap="left", contact=3),

@@ -4,6 +4,11 @@ updated: 2026-12-07
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-07 · Claude · Schwerer Hieb der Samurai und schwerer Schlag der Gegner (Paket B: 18, 19)
+- Samurai: ein schwerer Hieb je Auto-Angriff, Folge 1 bis höchster Hit, dann 1, ein eingesteckter Treffer setzt auf 1; Posen und Band „Druckkamm“ von Codex (Shader nimmt den Abstand aus der Eckpunkt-Position), 96 / 56, Stillstand und Taumeln, drei Tonschichten, Element-Mantel; Abschlüsse 3/6/9 und der Konter zünden Markierungen und geben Ladung, Hit 9 Makellos. Kein Rückstoß durch Treffer mehr (alle Klassen). Eliten, Skelettwachen und Wächter der Kartenorte holen zu einem schweren Schlag aus (Rand, Aufblitzen über dem Kopf, Warnton); Ausweichen im letzten Moment lässt sie taumeln und gibt den Konter. Nach `qa` und `visual-qa`: Rüstung beim Ausholen, Einfrieren bricht ab, kein eigener Rand mehr (Kollision mit [[Kampf & Begegnungen]] 8), eigene Hiebe gedämpft, solange ein Gegner ausholt.
+- Neu: `scripts/samurai_heavy`, `foe_heavy`, `heavy_tips`, `shaders/sh_heavy_band`, Sprites `spr_heavy_*`, `spr_fg_samurai_hit1–9_*`, Klänge `sfx_fg_heavy_*` (`Audio/Sources/compose_samurai_heavy.py`), `tests/tools/vfx/import_samurai_heavy.py`. Geändert: `class_weapons`, `gameplay`, `talents`, `talent_v3`, `combat_feedback`, `combo_charges`, `attack_timeline`, `master_combat`, `player_artpack`, `spell_variants`, `survivor_balance`, `boss_combat`, `audio_manager`, `test_room`, `ObjectMonster`, `ObjectController` (Draw, Draw_73), `record_scene.py` (Szene `heavy`), `effect_exceptions.json`, Harnesses `feature` und `scene`.
+- Stufe 3 PASS (`regression` 627, `feature` 1181, `boss` 235, `level` 46, `visual` 30, `world` 190). Aufnahme `heavy` PASS (zwei Schläge, ein Treffer, ein perfektes Ausweichen). Offenes in [[Bugs & Ideen]] (Paket B, Punkte 1–9).
+
 ### 2026-12-07 · Claude · Talentfenster nach dem Spieltest (Paket A: 14–17, 21)
 - Beschreibung eines Knotens im festen Fenster am Feldrand (Text oben, Video darunter, weicht nach links aus; Ring am Knoten), Text und Elementarversionen mit Vorrat für große Knoten, Hinweis im Lauf statt „Klick: Element waehlen“; Leiste mit Talentpunkten, Erfahrung bis zum nächsten Punkt und Partikeln je Element hinter der Perle von Codex. Keine Reaktionsnamen mehr, „Auslösungen“ aus beiden Laufstatistiken.
 - `scripts/talent_v3`, `reactions`, `world_map`, `menu_v3`, `abilities_v3`, `objects/ObjectController/Draw_73`, `sprites/spr_ui_particle` (neu), `tests/tools/ui/import_ui_symbols.py` (neu), `art_paths.py`, `ide_folders.py`, `tests/feature_harness.gml`, `tests/ui_shot_harness.gml`.
@@ -132,24 +137,3 @@ updated: 2026-12-07
 
 - Drei Pakete unter `FirstGame_ArtPack/vfx/stil_2026-12/raum/` und `FirstGame_ArtPack/vfx/attacken_2026-12/nachtrag/`. Bossformen, Einzelklinge, Seele, Pfeil, zwölf Teilchen und vier 4×6-Auto-Hit-Tafeln.
 - Format und technische Sichtprüfung PASS. GameMaker-Import und Laufzeit NOT RUN. Manifeste und Kontaktbögen stehen in der ArtPack-Übersicht.
-
-### 2026-12-05 · Claude · Teil A: Arbeitsstruktur gestrafft (nur Doku und Agenten-Dateien)
-- `AGENTS.md` neu gefasst (253 → 116 Zeilen, 34,6 → 16,7 KB): nur dauerhafte Regeln; neu „ein Auftrag, ein Commit“, „Plan abnicken, dann ohne Rückfragen“, „immer vorher fragen“ (mit Push), „Vor dem Commit“. `CLAUDE.md` gekürzt.
-- `.claude/agents/qa.md` und `.codex/agents/qa.toml`: Prüfer vor dem Commit statt Suiten-Starter. Doku: [[Review-Center]] (Regeln im Einzelnen), [[Tests & QA]], [[00_Index]], [[DECISIONS]], [[Bugs & Ideen]] (Spieltest-Wünsche präzisiert, Regelkarte später). docs-Suite PASS.
-
-### 2026-12-05 · Claude · Jedes Level zum Testen wählbar (Entwicklungs-Builds)
-- `scripts/level_worlds` (`campaign_unlocked` mit `boss_test_enabled`, `campaign_level_cleared`: kein Fortschritt vor dem Stand des Spielstands), `scripts/title_menu` (Levelwahl zeigt „Test“). Doku: [[Level & Welten]], [[DECISIONS]], AGENTS.md. Kompilieren PASS; Suiten NOT RUN (Nutzer: kleine Änderung, nicht groß testen).
-- Levelwahl zeigt Level 2 als „Versunkener Schrein“ statt als Wald (`world_name` in `level_definitions`, `title_levels_draw`); ohne Vorschaubild, bis es eines gibt.
-
-### 2026-12-05 · Claude · Level 2 vollständig in 3D: Welt von Codex, Pixeleffekte, Verlauf, Fundorte, Reaktionsnachtrag
-- Welt und Licht: `scripts/world3d` (Plätze je Matrix, Lichter, Mondschatten, Wegfeld, `w3_kit_add`, `w3_hero_behind`), Shader `sh_w3_world`, `sh_w3_water`, `sh_w3_post`, `datafiles/world3d/level2/` (102 Dateien), `scripts/w3_level2`; Werkzeuge `build_level2_kit.py`, `convert_obj.py`, `write_level2_data.py`, `setup_level2_resources.py`.
-- Pixeleffekte: neu `scripts/w3_pixfx` (Flammen, Wasserringe, Nebelbänke), Materialrampen `water` und `mist` in `style_colors`; `ObjectController` Draw End und Step. Verlauf: `world_progression`, `level_worlds`, `boss_combat`, `atmosphere`, `weather`, `gameplay`, `master_world`, `fx_character`, `ObjectMonster` Create.
-- Fundorte, Ziele, Karte, Gamepad im 3D-Level: `run_progress` (`run_progress_w3_build`), `world_map`, `pad_input`. Reaktionsnachtrag: `reactions` (`rx_strike` mit schrägen Bögen, große Zündung, Gabenformen), `technique_fx`, `ObjectBossMonster` Create und Draw, `import_techniques.py` (291 Sprites, 77 neu).
-- Tests: `tests/world_harness.gml` (Fall `shrine` erweitert), `tests/feature_harness.gml` (Bögen, Blitzwahl, Gabe), `tests/scene_harness.gml` und `record_scene.py` (`techrx` mit fünf neuen Blöcken, `w3tour` mit Wand und Fundorten), `qa.py`. Wegfeld der Horde: Gegner bleiben darauf, bis die Linie zum Helden frei ist (`w3_nav_dir`, `ObjectMonster` Create). QA Stufe 3: PASS docs, anchors, static, regression 627, feature 1171, boss 235, level 48, visual 30, world 142.
-- Doku: [[Welt 3D]], [[Weltkarte & Laufziele]], [[Zauber & Passiva]], [[Techniken & Farben]], [[Licht, Wetter & Effekte]], [[Level & Welten]], [[Gegner & Spawns]], [[Kampf & Begegnungen]], [[Tests & QA]], [[DECISIONS]], [[Bugs & Ideen]], Roadmap K47, AGENTS.md; ältere Einträge (03.12.) nach [[LOG_2026]].
-
-### 2026-12-05 · Codex · Reaktionsnachtrag und Pixeleffekte für Level 2
-- Acht neue Grafikordner unter `FirstGame_ArtPack/vfx/stil_2026-12/`: Wolkenblitze mit je zwei Ansätzen, Zündung in Bossgröße, drei Gabenformen sowie Flammen, Ringe und Schwaden. Format und technische Sichtprüfung PASS. Einbau und Laufzeitprüfung NOT RUN.
-
-### 2026-12-05 · Codex · K47 Bausatz und Ausgestaltung
-- 65 Bauteile, 16 Kaustikbilder, 2337 Platzierungen über 56 Ankern des bestehenden Grundrisses sowie Blender-Quellen und vier Ansichten in `FirstGame_ArtPack/world3d/level2/`. Export und Platzierung PASS. Einbau und Laufzeitprüfung NOT RUN. Siehe [[Welt 3D]].

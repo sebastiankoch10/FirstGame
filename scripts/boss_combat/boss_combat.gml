@@ -341,6 +341,7 @@ function boss_world_step(_dt) {
     dwp_step(combat_dt); // world progression of the forest (closing valley, mist, temple court)
     boss_hazards_step(combat_dt);
     bv2_hazards_step(combat_dt);
+    foe_heavy_world_step(combat_dt); // pictures of the enemies' heavy strikes (scripts/foe_heavy)
     if(instance_exists(ObjectPlayer))bv2_status_step(ObjectPlayer,combat_dt);
     if(global.boss_dev_enabled) boss_dev_controls();
 }
