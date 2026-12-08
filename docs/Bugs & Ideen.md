@@ -6,6 +6,7 @@ updated: 2026-12-08
 
 Nur Notizen, **nichts davon wurde behoben**. Gefunden beim Lesen von Code und Doku (Claude, 24.–26.11.2026). Status: offen, wenn nicht anders vermerkt. Größere Arbeiten stehen geordnet in [[Roadmap & Vertical Slice]].
 
+- **Hydra A einbauen (zurückgestellt, Nutzer 08.12.):** Codex hat am 07.12. die Form A geliefert: breiterer Kiefer, Köpfe ganz in sieben Elementfarben (je 32 Richtungen geschlossen und offen, gemeinsame Leuchtbögen, `koepfe.json`) und einen eigenen Schwanz als Schleife aus 24 Bildern. Für den Schwanz müssen die Körperbilder ohne eingebrannten Schwanz neu ausgegeben werden, die Phase folgt der Bosszeit. Ablage und Maße: `FirstGame_ArtPack/bosses/hydra_2026-12/formstudien/README.md` und `elementkoepfe/README.md`. Erst auf Auftrag des Nutzers einbauen ([[Boss-Design]] E4).
 - **Waldmusik (06.12.):** Die beiden neuen Schleifen aus `Audio/Music/wald_2026-12/` einbauen und im Kampf anhören. Zuordnung und Dauer stehen in der Liefer-README, aktueller Stand in [[Audio]].
 
 ## Spieltest des Nutzers 05.12.2026 (diktiert, gesammelt; Auftrag, Ausführung erst nach Teil A und B)

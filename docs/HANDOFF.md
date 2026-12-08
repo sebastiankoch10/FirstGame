@@ -5,7 +5,7 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 08.12.2026** · Hydra Teil 3: geschriebener Kampf, Endboss von Level 3, Arena-Regel, Boss-Suite mit Ausweich-Orakel ([[Boss-Design]] E4, [[Bosse]] „Hydra“). Damit sind alle drei Teile des Hydra-Auftrags umgesetzt. Davor Codex (07.12.): Hydra A mit sieben Elementköpfen und Schwanzschleife (ArtPack, nicht eingebaut), Nebelgrat-Auswahl.
+**Zuletzt dran: Claude, 08.12.2026** · Hydra A von Codex gesichtet. Der Nutzer stellt den Einbau zurück (Notiz in [[Bugs & Ideen]] und [[DECISIONS]]). Neuer Auftrag: Burg Nebelgrat als Level aus den Auswahltafeln. Claude baut auch die Modelle; der Plan liegt dem Nutzer vor, es gibt noch keinen Code. Davor Hydra Teil 3: geschriebener Kampf, Endboss von Level 3 ([[Boss-Design]] E4, [[Bosse]] „Hydra“).
 
 ## Stand
 - **Akt 1** (Nutzer 06.12.): Wald → Tempel → Versunkener Tempel, alle in `RoomWorld3D` ([[Welt 3D]]); der 2D-Wald bleibt bis zur Abnahme hinter `global.forest_2d`.
@@ -26,8 +26,8 @@ agent: Claude
 
 ## Offen (Information)
 - **Hydra:** [[Bugs & Ideen]] „Hydra Teil 1–3“: Kampf nicht gespielt, kleinere Sichtbefunde, Halle bleibt nach verlorenem Leben geschlossen.
-- **Hydra-Figur von Codex:** Elementköpfe und Schwanzschleife sind geliefert, ihr Einbau steht aus.
-- **Nebelgrat:** Grundriss, Bausatz, Böden und Einbau stehen aus ([[Visuelles Leitbild & Animation]] 4.3).
+- **Hydra A von Codex:** Elementköpfe und Schwanzschleife sind geliefert. Der Einbau ist auf Wunsch des Nutzers zurückgestellt (08.12.) und beginnt erst auf Auftrag.
+- **Nebelgrat:** Es gibt nur die Auswahltafeln von Codex (24 Ausstattungsgruppen, 6 Böden). Grundriss, Bausatz, Böden und Einbau macht Claude nach dem Plan ([[Visuelles Leitbild & Animation]] 4.3).
 - **Oberfläche:** GUI bei 1080p um 1,5 gestreckt (Paket F (1)).
 - **Balancing:** Empfehlungen, nicht geändert (Samurai −29 %; Bosse × 6, Paket C).
 - **Wartet auf Codex:** Gegner des Versunkenen Tempels, Ausholpose, Aufstehen der Wächter, Waldböden, Video zur Ladung.
