@@ -10,7 +10,9 @@
 ///   - an intermission at half life (Himmelsbrand): the dragon rises out of reach while the field burns, then lands;
 ///   - an enrage in the last phase: after DULT_ENRAGE seconds the cauldron closes completely (Weltenbrand);
 ///   - the name of every mechanic and phase on screen like a cast bar (dult_say).
-/// Only the dragon with all nine abilities (the end boss); off with global.dult_off. Hooks: boss_encounter_next and
+/// Only the dragon with all nine abilities (the end boss), the behemoth, the twins and the hydra (since 08.12.2026: its
+/// steps in hydra_timeline, the storm flood as lift and land, steps "heads" and "shrink" of its own, combinations cut in
+/// its wind-up); off with global.dult_off. Hooks: boss_encounter_next and
 /// boss_encounter_flow (scripts/boss_framework_v2), bc_complex (scripts/boss_choreo: form of an attack chosen by the
 /// step), apply_attack_damage (scripts/spell: out of reach while it flies), ObjectController Draw End and Draw GUI.
 #macro DULT_ENRAGE 150      // seconds of the last phase before the cauldron closes (first value)
@@ -19,9 +21,9 @@ function dult_enabled(_b) {
     if(variable_global_exists("dult_off") && global.dult_off)return false;
     if(!instance_exists(_b) || !variable_instance_exists(_b,"v2_kind") || !variable_instance_exists(_b,"v2_unlocked"))return false;
     if(_b.v2_kind=="dragon")return _b.v2_unlocked>=9;
-    return _b.v2_kind=="behemoth" || _b.v2_kind=="twins"; // written fights of the other main bosses since 02.12.2026 (Boss-Design E3)
+    return _b.v2_kind=="behemoth" || _b.v2_kind=="twins" || _b.v2_kind=="hydra"; // written fights of the other main bosses since 02.12.2026 (Boss-Design E3), the hydra since 08.12. (E4)
 }
-function dult_timeline_for(_b,_phase) {return _b.v2_kind=="dragon" ? dult_timeline(_phase) : dult_timeline_kind(_b.v2_kind,_phase);}
+function dult_timeline_for(_b,_phase) {return _b.v2_kind=="dragon" ? dult_timeline(_phase) : (_b.v2_kind=="hydra" ? hydra_timeline(_phase) : dult_timeline_kind(_b.v2_kind,_phase));}
 /// Written fights of the other main bosses (order 02.12.2026, Boss-Design E3; first version of the agent): the same
 /// steps as the dragon's. Attacks a boss has not unlocked yet are skipped (3 / 6 / 9 after its encounters); cauldrons
 /// come from 6 unlocked abilities on, the enrage only with all nine. Behemoth: 70 / 40 / 10 %; twins 75 / 50 / 25 %.
@@ -192,6 +194,8 @@ function dult_next(_b) {
     if(!dult_enabled(_b))return false;
     var U=dult_state(_b);
     if(U.phase!=_b.boss_phase){U.phase=_b.boss_phase;U.idx=0;U.looped=false;dult_arena_phase_end();}
+    var hydra=_b.v2_kind=="hydra";
+    if(hydra && !hydra_ready(_b)){boss_encounter_state(_b,"recovery",.3);return true;} // the hydra watches until the hall is closed
     if(!U.air && variable_instance_exists(_b,"dragon_melee_cd") && dragon_melee_try(_b))return true; // a bite or the tail when the player stands at its jaws, between two steps
     var T=dult_timeline_for(_b,U.phase);
     for(var guard=0;guard<16;guard++) {
@@ -201,12 +205,14 @@ function dult_next(_b) {
             case "say":dult_say(s.text,variable_struct_exists(s,"phase"));continue;
             case "arena":if(_b.v2_kind=="dragon" || _b.v2_unlocked>=6)dult_arena_start(_b,s);continue; // cauldrons from six abilities on
             case "rest":boss_encounter_state(_b,"recovery",s.t);return true;
-            case "lift":U.air=true;U.hp_lock=_b.hp;if(variable_struct_exists(s,"say"))dult_say(s.say,true);fg_sfx("dragon_roar");continue;
+            case "lift":U.air=true;U.hp_lock=_b.hp;if(variable_struct_exists(s,"say"))dult_say(s.say,true);fg_sfx(hydra ? "hydra_roar" : "dragon_roar");continue;
             case "land":U.air=false;continue;
+            case "heads":hydra_heads(_b,s.keep);if(variable_struct_exists(s,"say"))dult_say(s.say,false);boss_encounter_state(_b,"recovery",s.t);return true; // the hydra
+            case "shrink":hydra_arena_shrink(_b,s.to,s.dur);continue;
             case "attack": {
                 if(variable_struct_exists(s,"say"))dult_say(s.say,false);
                 U.form=variable_struct_exists(s,"form") ? s.form : -1;U.cut=variable_struct_exists(s,"cut") ? s.cut : -1;
-                boss_encounter_begin_key(_b,s.k);U.form=-1;
+                if(hydra)hydra_attack_begin(_b,boss_v2_key_index(_b,s.k),false,s);else boss_encounter_begin_key(_b,s.k);U.form=-1;
                 if(_b.boss_state!="windup"){U.cut=-1;continue;} // refused (locked or dying): the next step
                 return true;
             }
@@ -218,16 +224,22 @@ function dult_next(_b) {
 function dult_step(_b,_dt) {
     if(!dult_enabled(_b))return;
     var U=dult_state(_b);
-    if(U.cut>=0 && _b.boss_state=="active" && _b.v2_state_age>=U.cut){U.cut=-1;if(_b.v2_kind=="dragon")dragon_encounter_finish(_b);boss_encounter_state(_b,"recovery",.2);} // its hazards keep running
+    if(U.cut>=0 && _b.v2_kind!="hydra" && _b.boss_state=="active" && _b.v2_state_age>=U.cut){U.cut=-1;if(_b.v2_kind=="dragon")dragon_encounter_finish(_b);boss_encounter_state(_b,"recovery",.2);} // its hazards keep running
+    if(U.cut>=0 && _b.v2_kind=="hydra" && _b.boss_state=="windup" && _b.v2_attack_age>=U.cut){U.cut=-1;boss_encounter_state(_b,"recovery",.05);} // the hydra's attack runs on in its own schedule
     if(_b.boss_state!="active" && _b.boss_state!="windup")U.cut=-1;
     // intermission: out of reach high above the field
     _b.bc_lift=lerp(variable_instance_exists(_b,"bc_lift") ? _b.bc_lift : 0,U.air ? 150 : 0,clamp(_dt*2.5,0,1));
     if(U.air){_b.hp=max(_b.hp,U.hp_lock);_b.bc_far_time=0;} // out of reach, and no leap after a far player while it flies
     // the last phase has a clock: when it runs out the cauldron closes completely
-    if(_b.boss_phase>=4 && !U.air && _b.v2_unlocked>=9){U.p4_t+=_dt;if(U.p4_t>=DULT_ENRAGE && !U.enraged){U.enraged=true;dult_enrage(_b);}}
+    var clock_on=_b.v2_kind=="hydra" ? hydra_enrage_clock_on(_b) : _b.boss_phase>=4 && _b.v2_unlocked>=9; // the hydra: three phases, the clock from its shrinking arena on
+    if(clock_on && !U.air){U.p4_t+=_dt;if(U.p4_t>=DULT_ENRAGE && !U.enraged){U.enraged=true;if(_b.v2_kind=="hydra")hydra_enrage(_b);else dult_enrage(_b);}}
     dult_arena_step(_b,_dt);
 }
-function dult_untargetable(_t) {return instance_exists(_t) && variable_instance_exists(_t,"ult") && is_struct(_t.ult) && _t.ult.air;}
+function dult_untargetable(_t) {
+    if(!instance_exists(_t))return false;
+    if(variable_instance_exists(_t,"hyd") && hydra_shielded(_t))return true; // the hydra: no damage from a hero outside its arena (scripts/hydra_attacks)
+    return variable_instance_exists(_t,"ult") && is_struct(_t.ult) && _t.ult.air;
+}
 function dult_end(_b) {if(variable_global_exists("dult_cage") && is_struct(global.dult_cage) && global.dult_cage.owner==_b)global.dult_cage=undefined;}
 /// After a lost life the fight starts over (run_lives): no cauldron, the timeline from its beginning.
 function dult_reset_all() {global.dult_cage=undefined;with(ObjectBossMonster)if(variable_instance_exists(id,"ult"))ult=undefined;}

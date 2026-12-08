@@ -38,6 +38,7 @@ function sc_menu_tick() {
     global.sc_stage=1;menu_mode="main";global.forest_2d=SC_FOREST_2D; // --forest2d: the 2D forest (Room1) instead of the 3D one
     if(SC_SCENE=="boss"){boss_test_start(SC_BOSS,15,SC_CLASS,1337,SC_ABILITY,false,1,9);return;} // unlock stage 9 fixed: every ability can be filmed at the calibrated minute-15 scaling
     if(SC_SCENE=="techfoe"){boss_test_start(SC_BOSS,SC_MINUTE,SC_CLASS,1337,-1,false,1,9);return;} // K46: the main boss --boss (behemoth, twins) at --minute
+    if(SC_SCENE=="dragonult" && SC_BOSS=="hydra"){boss_test_start("hydra",30,SC_CLASS,1337,-1,false,1,9);return;} // the hydra's written fight (end boss of level 3)
     if(SC_SCENE=="dragonsheet" || SC_SCENE=="dragonfilm" || SC_SCENE=="dragonult" || SC_SCENE=="techboss"){boss_test_start("storm_warden",30,SC_CLASS,1337,-1,false,1,9);return;} // the dragon at its own minute (end boss, minute 30)
     menu_activate(0);menu_activate(sc_class_index());menu_activate(SC_LEVEL_INDEX);
 }
@@ -147,7 +148,7 @@ function sc_controller_tick() {
     global.sc_frame++;var f=global.sc_frame,pl=ObjectPlayer;global.sc_press=-1;
     pl.hp=max(pl.hp,pl.max_hp*.9);
     if(SC_SCENE=="techmini"){sc_mini_tick(f);return;}
-    if(SC_SCENE=="dragonsheet" || SC_SCENE=="dragonfilm" || SC_SCENE=="dragonult" || SC_SCENE=="techboss" || SC_SCENE=="techfoe"){if(variable_global_exists("boss_test") && is_struct(global.boss_test))global.boss_test.invulnerable=true;if(SC_SCENE=="dragonfilm")sc_film_tick(f);else if(SC_SCENE=="dragonult")sc_ult_tick(f);else sc_dragon_tick(f);return;}
+    if(SC_SCENE=="dragonsheet" || SC_SCENE=="dragonfilm" || SC_SCENE=="dragonult" || SC_SCENE=="techboss" || SC_SCENE=="techfoe"){if(variable_global_exists("boss_test") && is_struct(global.boss_test))global.boss_test.invulnerable=true;if(SC_SCENE=="dragonfilm")sc_film_tick(f);else if(SC_SCENE=="dragonult" && SC_BOSS=="hydra")sc_hult_tick(f);else if(SC_SCENE=="dragonult")sc_ult_tick(f);else sc_dragon_tick(f);return;}
     // --boss-hp: start the boss in a later phase (phase follows HP), once
     if(SC_BOSS_HP<1 && instance_exists(global.active_boss) && !variable_global_exists("sc_hp_set")){global.sc_hp_set=true;global.active_boss.hp=global.active_boss.max_hp*SC_BOSS_HP;}
     if(SC_SCENE=="boss"){if(variable_global_exists("boss_test") && is_struct(global.boss_test))global.boss_test.invulnerable=true;}
@@ -368,6 +369,30 @@ function sc_ult_tick(_f) {
     if(variable_global_exists("dult_banner") && is_struct(global.dult_banner) && global.dult_banner.text!=D.last){D.last=global.dult_banner.text;array_push(D.says,{t:round(t*10)/10,text:D.last});}
     if(((_f-D.t0) mod 15)==0){global.sc_shot=array_length(D.shots);array_push(D.shots,{i:global.sc_shot,t:round(t*10)/10,phase:b.boss_phase,say:D.last,arena:variable_global_exists("dult_cage") && is_struct(global.dult_cage)});}
     if(t>=300){D.stage=9;show_debug_message("SCENE_RESULT "+json_stringify({passed:array_length(D.shots)>0,checks:1,failures:[],metrics:{frames:array_length(D.shots),scene:SC_SCENE,shots:D.shots,says:D.says}}));game_end();}
+}
+
+// ---------------------------------------------------------------- dragonult --boss hydra (Boss-Design E4, part 3, 08.12.2026)
+// The hydra's written fight (hydra_timeline) from the start to the enrage: the figure circles in the half circle in front
+// of the pool, unhurt and without damage; the life is set to the next phase at 40 and 95 s, the enrage clock 25 s after
+// the arena begins to shrink. Pictures four times a second; every name on screen is logged.
+function sc_hult_tick(_f) {
+    var pl=ObjectPlayer,b=global.active_boss;
+    if(!variable_global_exists("sc_ut"))global.sc_ut={t0:-1,shots:[],says:[],last:"",stage:0,enr:false,shrink_t:-1};
+    var D=global.sc_ut;global.sc_shot=-1;global.sc_move=-1;
+    if(_f==20){game_set_speed(240,gamespeed_fps);global.next_levelup_time=1000000000;}
+    if(_f<150 || !instance_exists(b) || !variable_instance_exists(b,"hyd") || D.stage>=9)return;
+    var A=b.hyd.arena;
+    if(D.t0<0){D.t0=_f;pl.x=A.cx;pl.y=A.cy+150;}
+    var t=(_f-D.t0)/60;
+    pl.weapon_cooldown=99999;pl.class_pending=0;global.active_spells=[];global.spell_fields=[];global.spell_bursts=[];global.next_levelup_time=1000000000;
+    var a=point_direction(A.cx,A.cy+150,pl.x,pl.y),dist=point_distance(A.cx,A.cy+150,pl.x,pl.y);global.sc_move=a+90+60*clamp((dist-90)/80,-1,1);
+    if(t>=40 && D.stage==0){D.stage=1;b.hp=b.max_hp*.69;}
+    if(t>=95 && D.stage==1){D.stage=2;b.hp=b.max_hp*.34;}
+    if(D.stage==2 && D.shrink_t<0 && is_struct(A.shrink))D.shrink_t=t;
+    if(D.shrink_t>=0 && t>=D.shrink_t+25 && !D.enr){D.enr=true;if(variable_instance_exists(b,"ult") && is_struct(b.ult))b.ult.p4_t=DULT_ENRAGE-3;}
+    if(variable_global_exists("dult_banner") && is_struct(global.dult_banner) && global.dult_banner.text!=D.last){D.last=global.dult_banner.text;array_push(D.says,{t:round(t*10)/10,text:D.last});}
+    if(((_f-D.t0) mod 15)==0){global.sc_shot=array_length(D.shots);array_push(D.shots,{i:global.sc_shot,t:round(t*10)/10,phase:b.boss_phase,say:D.last,arena:A.on});}
+    if((D.enr && t>=D.shrink_t+42) || t>=260){D.stage=9;show_debug_message("SCENE_RESULT "+json_stringify({passed:array_length(D.shots)>0,checks:1,failures:[],metrics:{frames:array_length(D.shots),scene:SC_SCENE,shots:D.shots,says:D.says}}));game_end();}
 }
 
 // ---------------------------------------------------------------- techplate (K46, 04.12.2026)

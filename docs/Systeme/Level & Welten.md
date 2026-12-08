@@ -1,6 +1,6 @@
 ---
 tags: [system, level]
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 # Level & Welten
 
@@ -52,7 +52,7 @@ Drei Welten, alle echtes 3D im Raum `RoomWorld3D` ([[Welt 3D]]): der Wald (Level
 
 - **Pflanzen wiegen seit 27.11. pixelgenau** (`fx_sway_draw` aus `level_prop_draw` und `master_scenery_draw`): waagerechte Streifen um ganze Pixel verschoben, Fuß fest, statt das Sprite zu drehen; Schatten der Requisiten als weiches Sprite (`fx_soft_shadow`).
 
-**Seit 28.11.:** Der Wald hat feste Hauptbosse (`boss_order:["behemoth","twins","storm_warden"]` in `level_definitions`); Sumpf und Aschenfrost ziehen weiter zufällig nach `boss_weights`.
+**Seit 28.11.:** Der Wald hat feste Hauptbosse (`boss_order:["behemoth","twins","storm_warden"]` in `level_definitions`); Sumpf und Aschenfrost ziehen weiter zufällig nach `boss_weights`. Seit 08.12. überschreibt der Versunkene Tempel (Level 3) die Reihenfolge: `["behemoth","twins","hydra"]`, die Hydra ist sein Endboss ([[Bosse]] „Hydra“).
 
 **Seit 29.11.:** Auch der Laufzeitcode der entfernten Level ist gelöscht: Skript `level_world`, Objekte `ObjectLevelWorld` und `ObjectLevelProp`, die Gegnerarten (`level_enemy_*`, `lvl_*`-Variablen) und alle Aufrufstellen; `level_world_room()` ist `room==Room1`. Gegner des Walds sind die Skelette (`master_skeleton`); `enemy_motion_profile` kennt nur noch ihre drei Rollen.
 

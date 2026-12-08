@@ -12,6 +12,7 @@ saved frame is exactly one game frame (saving PNGs slows the game, the film does
          <work>/dragon, overview dragon_sheet_*.png) and four timed 60 s fights (damage per second, time to kill)
   python tests/tools/record_scene.py dragonfilm   films of the dragon attacks with depth effects (film_*.webp, film_sheet.png)
   python tests/tools/record_scene.py dragonult    the dragon's written fight in five minutes (ultimate_zeitraffer.webp, ultimate_sheet.png)
+  python tests/tools/record_scene.py dragonult --boss hydra   the hydra's written fight in about three and a half minutes (same files)
   python tests/tools/record_scene.py w3tour [--minute N] [--hits 6] [--learn FIREBALL] [--full]   sunken temple (level 3): eight places
   python tests/tools/record_scene.py w3gates [--level 0|1|2] [--ability SEED] [--full]   3D levels: the gates of the boss place after minute 25
          with a fight at each, the hero behind a wall and the places of the run, two labelled pictures per place (pictures in <work>/dragon, overview dragon_sheet_*.png)

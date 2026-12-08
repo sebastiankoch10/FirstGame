@@ -4,6 +4,11 @@ updated: 2026-12-08
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-08 · Claude · Hydra Teil 3: geschriebener Kampf, Endboss von Level 3, Ausweich-Orakel
+- Ablauf in drei Phasen mit Kopf-Fall und Nachwachsen, Kombinationen, Zwischenphase „Sturmflut“, schrumpfender Arena und Enrage „Ertrinkender Saal“ (`hydra_timeline` über `dragon_ultimate`). Arena-Regel: Der erste Treffer schließt die Halle, Treffer von außen zählen nicht, die Strömung zieht hinein. Die Hydra ist Endboss von Level 3. Köpfe unter Wasser liegen im Becken und werden an der Wasserlinie geschnitten.
+- Geändert: `hydra_attacks`, `hydra_boss`, `dragon_ultimate`, `boss_framework_v2`, `run_lives`, `level_worlds`; Tests `boss_harness` (Lauf `hydra`), `world_harness`, `scene_harness` (`dragonult --boss hydra`); `write_boss_catalog.py` (Hydra im [[Bosskatalog]]).
+- Stufe 3 PASS (boss 287 mit 52 im Lauf `hydra`; feature erst nach Neulauf, wackelnde Prüfung eingetragen). `qa` und `visual-qa`; ihre Befunde sind behoben oder eingetragen. [[Boss-Design]] E4, [[DECISIONS]], [[Bosse]], [[Level & Welten]], [[Tests & QA]], [[Spielablauf & Zustände]], [[Bugs & Ideen]], LOG archiviert.
+
 ### 2026-12-08 · Claude · Hydra Teil 2: Arena und acht Mechaniken als 3D-Körper
 - Halbkreis-Arena mit steigender Flut, acht Mechaniken (Kopfreihe, Ringwelle, Geysir, Kreuzatem, Schachbrett auf den Fliesen, Schwerer Biss, Nebel, Steigende Flut) als 3D-Körper mit eigenem Shader und 18 Tönen; Spritzer an der Wasserlinie, Ausbrüche decken ihre Trefferfläche.
 - Neu: `scripts/hydra_attacks`, `scripts/hydra_fx`, `shaders/sh_hydra_fx`, `sounds/sfx_fg_hydra_*`, `Audio/Bosses/hydra_*.wav`, `Audio/Sources/compose_hydra.py`. Geändert: `hydra_boss`, `boss_framework_v2`, `boss_hazards_v2`, `hazard_looks`, `fx_attacks`, `world3d`, `audio_manager`, `run_lives`, `sh_hydra_neck`, `tests/world_harness.gml`.
@@ -132,22 +137,3 @@ updated: 2026-12-08
 - Level 2 ist der Tempel (Rohbau aus dem Grundriss), Level 3 der Versunkene Tempel; beide im Raum `RoomShrine`, Daten je Welt: `scripts/w3_level2` (`w3_world_data`, erzeugt von `tests/tools/world3d/write_world_data.py`, bisher `write_level2_data.py`), `scripts/world3d` (`w3_level`, Tore `w3_gate_*`, trockene Welt), `scripts/level_worlds` (`w3_key`, `level_enter`), `scripts/gameplay`, `scripts/run_progress`, `scripts/w3_pixfx`, `objects/ObjectPlayer/Create_0.gml` (Start je Welt).
 - Zugang je Lauf ab Minute 25 in den 3D-Leveln: `scripts/world_progression` (`dwp_gate_draw`, `dwp_gates_step`, `dwp_route`, Meldung, Pfeil, Entfernung), `scripts/world_map` (geschlossene Tore). Der 2D-Wald nimmt weiter das nächste Tor. Kanon [[Kampf & Begegnungen]] 10, [[DECISIONS]], [[Level & Welten]], [[Welt 3D]], [[Weltkarte & Laufziele]], [[Tests & QA]], Roadmap K47–K49, [[Bugs & Ideen]].
 - Tests: `tests/world_harness.gml` (neuer Fall `temple`, Fall `shrine` erweitert), Aufnahme `w3gates` (`tests/scene_harness.gml`, `tests/tools/record_scene.py`). Stufe 3 PASS: `docs`, `effects`, `anchors`, `static`, `regression` 627, `feature` 1171, `boss` 235, `level` 48, `world` 170. Prüfer `qa` und `visual-qa` gelaufen, Befunde behoben oder in [[Bugs & Ideen]].
-
-### 2026-12-06 · Codex · Wald-Bausatz (Paket 2)
-- `FirstGame_ArtPack/world3d/level1/bausatz/`, `materialien/` und `quellen/` um 68 Teile für den bestätigten Mondpilz-Look erweitert. Darunter drei Zugangsverschlüsse, eine Variante für die Südseite, und fünf Fundorte. Export, Format und Kontaktbogen PASS, Einbau/Laufzeit NOT RUN.
-
-### 2026-12-06 · Codex · Fünf Fundorte des versunkenen Tempels
-- Neue Teile `FirstGame_ArtPack/world3d/level2/bausatz/fundort_*/` mit jeweils freier Mitte und einem Licht-Marker. Quelle und Vorschau unter `level2/nachtraege/`. OBJ/MTL und Format PASS, Import/Laufzeit NOT RUN.
-- Zugehörige Restposten: Golem `13fc59844`, Nordblitze `7c13b1bb8`, Partikelsymbol `4b056d0da`, Plattennormale `323fee9d1`.
-
-### 2026-12-06 · Codex · Schiefe Bodenplatte
-- FirstGame_ArtPack/world3d/level2/bausatz/bodenplatte_schief · Zwei Normalen im exportierten OBJ korrigiert, Geometrie und Raster gleich. Export PASS, Einbau und Laufzeit NOT RUN.
-
-### 2026-12-06 · Codex · Elementarpartikel
-- FirstGame_ArtPack/ui/elementarpartikel · Zwei separat gezeichnete Symbolgrößen mit ruhiger Schleife. Format PASS, Einbau und Laufzeit NOT RUN.
-
-### 2026-12-06 · Codex · Nordblitze
-- FirstGame_ArtPack/vfx/stil_2026-12/reaktionen/gewitterwolke_schlag_nord · Sieben Nordvarianten mit eigenen Wolkenpunkten. Format PASS, Einbau und Laufzeit NOT RUN.
-
-### 2026-12-06 · Codex · Urgolem
-- FirstGame_ArtPack/vfx/stil_2026-12/formen/urgolem · 96 Bilder in acht Richtungen, Wurfanker in Spalte 2. Format PASS, Einbau und Laufzeit NOT RUN.

@@ -512,7 +512,7 @@ function wp_controller_tick() {
                     wp_check(f-w.t>=140 && f-w.t<=220,"the final boss awakens about 2.5 s after the unlock ("+string(f-w.t)+" frames)");
                     wp_check(instance_exists(b) && variable_instance_exists(b,"dwp_final") && s.phase=="boss","the final boss started in the hall ("+s.phase+")");
                     wp_check(dwp_in_court(b.x,b.y) && !w3_blocked(b.x,b.y,60),"the final boss stands free inside the hall");
-                    wp_check(is_struct(b.boss_data) && b.boss_data.main && b.boss_id=="storm_warden","the final boss of the shrine is the dragon, as in the forest ("+b.boss_id+")");
+                    wp_check(is_struct(b.boss_data) && b.boss_data.main && b.boss_id=="hydra","the final boss of the sunken temple is the hydra (Boss-Design E4, part 3: "+b.boss_id+")");
                     b.x=s.ax0-300;w.stage=3;w.t=f;
                 }
                 if(w.stage==3 && f==w.t+3) {
@@ -585,7 +585,8 @@ function wp_controller_tick() {
             if(f==200) {
                 var H=global.wp_hy.hyd,A=H.arena;
                 wp_check(A.on && A.rise>=.99 && hydra_water_z(H)<=H.fz-13,"the hero in the half circle turns the arena on: the flood stands round it (rise "+string(A.rise)+")");
-                pl.x=A.cx+40;pl.y=A.cy+A.r+220;pl.xprevious=pl.x;pl.yprevious=pl.y;
+                // just past the wading edge: the edge holds him (far out, the current carries him in over time; boss suite)
+                pl.x=A.cx;pl.y=A.cy+A.r+hydra_config().wade+20;pl.xprevious=pl.x;pl.yprevious=pl.y;
             }
             if(f==202) {
                 var H=global.wp_hy.hyd,A=H.arena,c=hydra_config(),d=point_distance(A.cx,A.cy,pl.x,pl.y);

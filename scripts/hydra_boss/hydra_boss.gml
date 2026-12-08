@@ -45,7 +45,7 @@ function hydra_init(_b) {
     for(var i=0;i<array_length(c.roots);i++) {
         var r=c.roots[i],t=c.rest[i];
         array_push(H.necks,{rx:H.bx+r[0],ry:H.by+r[1],hx:H.bx+t[0],hy:H.by+t[1]-30,hh:t[2]-110,vx:0,vy:0,vh:0,yaw:270,vyaw:0,
-            open:false,el:max(0,element_index(c.elements[i])),elk:c.elements[i],alive:i<c.heads,act:undefined,mx:0,my:0,mh:0,fr:hydra_frame(270),wet:false});
+            open:false,el:max(0,element_index(c.elements[i])),elk:c.elements[i],alive:i<c.heads,act:undefined,mx:0,my:0,mh:0,fr:hydra_frame(270),wet:false,fall:-1,fall_at:[0,0,270],grow:-1});
     }
     hydra_arena_init(H);
     _b.v2_unlocked=array_length(hydra_abilities());_b.v2_order=[1,2,3,4,5,6,7,8,9]; // the end boss shows every attack
@@ -63,12 +63,23 @@ function hydra_step(_b,_dt) {
     H.clock+=_dt;_b.x=H.bx;_b.y=H.by; // spells that pull or push leave it in its pool
     if(dying && (is_struct(H.atk) || array_length(H.ev)>0))hydra_attack_clear(_b);
     hydra_attack_step(_b);hydra_arena_step(_b,_dt);hydra_fx_step(_b); // attacks, flood and bodies (scripts/hydra_attacks, hydra_fx)
+    // the storm flood (the written fight's lift, scripts/dragon_ultimate): every head dives, the body sinks, out of reach
+    var air=variable_instance_exists(_b,"ult") && is_struct(_b.ult) && _b.ult.air;
+    H.dive=clamp(H.dive+(air ? _dt/1.2 : -_dt/1.4),0,1);
     for(var i=0;i<n;i++) {
         var k=H.necks[i];if(!k.alive)continue;
         var r=c.rest[i],ph=H.clock+i*1.9,open=false,s=c.stiff;
         var tx=H.bx+r[0]+9*sin(ph*1.1),ty=H.by+r[1]+5*sin(ph*.8),th=r[2]+10*sin(ph*1.6);
         var yaw=instance_exists(pl) ? point_direction(k.hx,k.hy,pl.x,pl.y) : 270;
-        if(dying){th=-80;s=2.2;k.act=undefined;open=true;}
+        // under water a head goes into the pool beside its root (the resting heads hover over the arena: sinking in
+        // place would lay them on its floor)
+        var px=k.rx+(r[0]>0 ? 20 : -20),py=k.ry-14;
+        if(dying){th=-80;s=2.2;k.act=undefined;open=true;tx=px;ty=py;}
+        else if(k.fall>=0) { // a head falls (hydra_heads): the neck goes limp, the head sinks with open jaws, then it is gone
+            var fa=H.clock-k.fall,F=k.fall_at;tx=px;ty=py;th=-95;s=1.7;open=true;yaw=F[2]+40*min(1,fa);
+            if(fa>=2.2){k.alive=false;k.fall=-1;k.act=undefined;}
+        }
+        else if(air || H.clock<k.grow){th=-90;s=2.6;tx=px;ty=py;} // dived, or a new head still under water
         else if(is_struct(k.act)) {
             var p=k.act.type=="bite" ? hydra_pose_heavy(k,H.clock,pl) : hydra_pose_keys(k,H.clock,[tx,ty,th,yaw]);
             if(is_struct(p)){tx=p.x;ty=p.y;th=p.h;yaw=p.yaw;open=p.open;s=p.stiff;}
@@ -82,7 +93,7 @@ function hydra_step(_b,_dt) {
         // rotation frame with a little hysteresis: a head that turns slowly does not flick between two frames
         var st=360/hydra_parts_data().steps;if(abs(angle_difference(k.yaw,k.fr*st))>st*.7)k.fr=hydra_frame(k.yaw);
     }
-    H.frame=dying ? min(5,floor(_b.v2_state_age/c.death*6)) : (floor(H.clock*3.2) mod 4);
+    H.frame=dying ? min(5,floor(_b.v2_state_age/c.death*6)) : (H.dive>.01 ? min(5,floor(H.dive*6)) : (floor(H.clock*3.2) mod 4)); // the dive: spr_hydra_body_dive
     hydra_layout(_b);
 }
 /// Critically damped springs for the head (position, height, facing), sub-stepped so a fast strike stays stable.
@@ -185,7 +196,7 @@ function hydra_figure_draw(_b) {
     hydra_pool_draw(_b);
     // body and heads first: pixel sprites, alpha-tested so their opaque pixels write the depth. The necks are tested
     // against them: the end of a neck vanishes in its head, a neck in front of the body covers it.
-    var col=flash ? make_color_rgb(255,214,196) : c_white,bx=H.bx,by=H.by+c.body_dy,spr=_b.v2_dying ? spr_hydra_body_death : spr_hydra_body_idle;
+    var col=flash ? make_color_rgb(255,214,196) : c_white,bx=H.bx,by=H.by+c.body_dy,spr=_b.v2_dying ? spr_hydra_body_death : (H.dive>.01 ? spr_hydra_body_dive : spr_hydra_body_idle);
     gpu_set_alphatestenable(true);gpu_set_alphatestref(60);
     // what lies below the waterline: seen dimly through the water (drawn nearer the camera so the floor does not hide
     // it, no depth); the body over it is cut by the floor at the waterline
@@ -194,8 +205,9 @@ function hydra_figure_draw(_b) {
     // the body lies a step darker than the heads, low in the water behind them
     w3_up(bx,by,true,H.fz);draw_sprite_ext(spr,H.frame,bx,by,1,1,0,flash ? make_color_rgb(208,177,163) : make_color_rgb(208,214,216),1);
     for(var i=0;i<n;i++) {
-        var k=H.necks[i];if(!k.alive || k.hh<8)continue;
-        w3_up(k.hx,k.hy,true,H.fz-k.hh);draw_sprite_ext(k.open ? spr_hydra_head_open : spr_hydra_head_closed,k.fr,k.hx,k.hy,1,1,0,col,1);
+        var k=H.necks[i];if(!k.alive)continue;
+        var hs=k.open ? spr_hydra_head_open : spr_hydra_head_closed,rows=hydra_head_rows(H,k,hs);if(rows<=0)continue;
+        w3_up(k.hx,k.hy,true,H.fz-k.hh);hydra_head_sprite(hs,k,rows,col,1);
     }
     gpu_set_alphatestenable(false);
     // necks, one buffer each, the farthest first
@@ -233,6 +245,19 @@ function hydra_figure_draw(_b) {
     gpu_set_zwriteenable(false);
     w3_ground();
 }
+/// Rows of a head sprite (from its top) above the water: over the pool or the flood the waterline cuts the head, so it
+/// sinks into the water and comes up out of it; over the dry floor of the arena it stays whole. 0: under water.
+function hydra_head_rows(_H,_k,_spr) {
+    var sh=sprite_get_height(_spr),A=_H.arena;
+    if(_k.hy>=A.cy && (A.rise<=.02 || point_distance(A.cx,A.cy,_k.hx,_k.hy)<=A.r))return _k.hh>=8 ? sh : 0;
+    var a=w3_project(_k.hx,_k.hy,_H.fz-_k.hh),w=w3_project(_k.hx,_k.hy,hydra_water_z(_H));
+    return clamp(round(sprite_get_yoffset(_spr)+w[1]-a[1]),0,sh);
+}
+/// A head sprite (after w3_up at the head), whole or its upper _rows.
+function hydra_head_sprite(_spr,_k,_rows,_col,_alpha) {
+    if(_rows>=sprite_get_height(_spr)){draw_sprite_ext(_spr,_k.fr,_k.hx,_k.hy,1,1,0,_col,_alpha);return;}
+    draw_sprite_part_ext(_spr,_k.fr,0,0,sprite_get_width(_spr),_rows,_k.hx-sprite_get_xoffset(_spr),_k.hy-sprite_get_yoffset(_spr),1,1,_col,_alpha);
+}
 /// Rings on the water where the necks leave it (pixel layer). The water itself, pool and flood, is drawn with the world
 /// in full resolution (hydra_fx_surfaces).
 function hydra_pool_draw(_b) {
@@ -251,11 +276,11 @@ function hydra_glow_draw(_b) {
     var H=_b.hyd;
     gpu_set_ztestenable(true);
     for(var i=0;i<array_length(H.necks);i++) {
-        var k=H.necks[i];if(!k.alive || k.hh<8)continue;
+        var k=H.necks[i];if(!k.alive)continue;
+        var spr=k.open ? spr_hydra_glow_open : spr_hydra_glow_closed,ec=element_color(k.el,1),rows=hydra_head_rows(H,k,spr);if(rows<=0)continue;
         w3_up(k.hx,k.hy,true,H.fz-k.hh);
-        var spr=k.open ? spr_hydra_glow_open : spr_hydra_glow_closed,ec=element_color(k.el,1);
-        draw_sprite_ext(spr,k.fr,k.hx,k.hy,1,1,0,ec,.9); // eyes and throat in the colour of the element (not lit)
-        if(k.open){gpu_set_blendmode(bm_add);draw_sprite_ext(spr,k.fr,k.hx,k.hy,1,1,0,ec,.3);gpu_set_blendmode(bm_normal);} // open jaws glow
+        hydra_head_sprite(spr,k,rows,ec,.9); // eyes and throat in the colour of the element (not lit)
+        if(k.open){gpu_set_blendmode(bm_add);hydra_head_sprite(spr,k,rows,ec,.3);gpu_set_blendmode(bm_normal);} // open jaws glow
     }
     gpu_set_ztestenable(false);
     w3_ground();

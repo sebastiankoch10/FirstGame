@@ -1,6 +1,6 @@
 ---
 tags: [system, bosse, generiert]
-updated: 2026-11-30
+updated: 2026-12-08
 ---
 # Bosskatalog
 
@@ -8,8 +8,8 @@ Erzeugt aus dem Code mit `python tests/tools/write_boss_catalog.py`; nicht von H
 
 ## Gemeinsame Regeln
 - **Zeitplan (alle Level):** Minibosse in Minute 5, 15, 25; Hauptbosse in Minute 10, 20, 30. Der Kampf beginnt bei der Begegnung.
-- **Reihenfolge der Hauptbosse:** im Wald fest: Sumpfbehemoth, Die Zwillingshexen, Aschenfluegel (der Drache ist der Endboss im Tempelhof). In Sumpf und Aschenfrost-Ruinen zufällig.
-- **Fähigkeiten:** Jeder Hauptboss hat neun. Der erste Hauptboss eines Runs nutzt drei davon, der zweite sechs, der dritte alle neun; welche, zieht er je Run zufällig (Übergang seit 30.11., im Testmodus fest 1–3 bzw. 1–6).
+- **Reihenfolge der Hauptbosse:** fest in Wald und Tempel: Sumpfbehemoth, Die Zwillingshexen, Aschenfluegel; im Versunkenen Tempel: Sumpfbehemoth, Die Zwillingshexen, Die Hydra. In Sumpf und Aschenfrost-Ruinen zufällig.
+- **Fähigkeiten:** Jeder Hauptboss hat neun, die Hydra acht. Der erste Hauptboss eines Runs nutzt drei davon, der zweite sechs, der dritte alle; welche, zieht er je Run zufällig (Übergang seit 30.11., im Testmodus fest 1–3 bzw. 1–6). Drache und Hydra spielen als Endboss einen geschriebenen Kampf mit allen Fähigkeiten.
 - **Treffer:** Es gibt keine Trefferhöhen. Flächen am Boden treffen, wenn die Füße darin stehen; fliegende Geschosse treffen den sichtbaren Körper. Schutz geben nur die Ausweichrolle und der Beginn eines Slides.
 - **Warnung und Wirkung:** Warnungen sind blass, die Phase, die Schaden macht, ist kräftig und hat einen hellen Rand.
 - Alle Zahlen sind Grundwerte vor der Skalierung nach Spielzeit. Zeiten in Sekunden.
@@ -65,6 +65,23 @@ Grundleben 9.200. Im Wald: Minute 30.
 | 9 | Void-salven | `volley` | 0,65 | 1,7 | 20 |
 
 Ab Phase 3 sind die Warnungen von Feuerstrahl, Feuerbogen und Feuerschwenk 12 % kürzer. Ab Phase 2 wird die Magmaeruption zum Meteor-Schachbrett: Meteore fallen schräg auf eine Farbe des Bretts, der Einschlag trifft voll, danach brennen die Felder 0,8 s (ein Treffer alle 0,4 s mit 30 % des Einschlags); die zweite Farbe folgt 1,6 s nach dem ersten Einschlag.
+
+## Die Hydra (`hydra`)
+
+Grundleben 9.200. Nur im Versunkenen Tempel: Minute 30.
+
+| Nr. | Fähigkeit | Mechanik | Warnung | Wirkung | Grundschaden |
+|---|---|---|---|---|---|
+| 1 | Kopfreihe | `row` | 1,8 | 0,22 | 38 |
+| 2 | Ringwelle | `wave` | 1,9 | 1,15 | 42 |
+| 3 | Geysir | `geyser` | 2 | 0,45 | 42 |
+| 4 | Kreuzatem | `cross` | 1,7 | 0,8 | 36 |
+| 5 | Schachbrett der Tiefe | `checker` | 1,7 | 0,3 | 38 |
+| 6 | Schwerer Biss | `bite` | 1,45 | 0,12 | 64 |
+| 7 | Nebel der Dunkelheit | `mist` | 1,3 | 1,6 | 14 |
+| 8 | Steigende Flut | `flood` | 1,4 | 4,1 | 14 |
+
+Keine Markierungen am Boden: Jede Mechanik ist ein Körper in der Welt (Wasser, Eis, Blitz, Dunkelheit). Die Flut schadet je Berührung, der Nebel je Takt. Geschriebener Kampf (`hydra_timeline`): Phasen bei 70 und 35 %, Kombinationen, Zwischenphase „Sturmflut“, schrumpfende Arena und Enrage („Ertrinkender Saal“) nach 150 s der letzten Phase. Regeln: [[Boss-Design]] E4.
 
 ## Minibosse
 

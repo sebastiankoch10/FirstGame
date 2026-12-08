@@ -1,10 +1,11 @@
 """Bosskatalog aus dem Code erzeugen: docs/Systeme/Bosskatalog.md.
 
-Alle drei Hauptbosse stehen im selben Aufbau (Nr., Faehigkeit, Mechanik, Warnung, Wirkung, Grundschaden). Die Werte
+Alle Hauptbosse stehen im selben Aufbau (Nr., Faehigkeit, Mechanik, Warnung, Wirkung, Grundschaden). Die Werte
 kommen aus den GML-Definitionen, nichts wird von Hand gepflegt:
   - Zwillingshexen und Sumpfbehemoth: bv2_attack_profile (scripts/boss_encounters_v2)
   - Drache: dragon_encounter_config und dragon_pattern_label (scripts/dragon_encounter, scripts/dragon_boss),
     Reihenfolge der neun Faehigkeiten aus boss_v2_catalog (scripts/boss_framework_v2)
+  - Hydra: hydra_abilities (scripts/hydra_attacks), Enrage-Zeit aus DULT_ENRAGE (scripts/dragon_ultimate)
   - Minibosse und Zeitplan: scripts/boss_combat, feste Reihenfolge je Level: scripts/level_worlds
 
   python tests/tools/write_boss_catalog.py            schreibt die Notiz
@@ -55,6 +56,13 @@ def dragon() -> list[dict]:
     return out
 
 
+def hydra() -> list[dict]:
+    src = read('scripts/hydra_attacks/hydra_attacks.gml')
+    return [{'id': int(m.group(1)), 'name': m.group(2), 'mechanic': m.group(3), 'warning': num(m.group(4)), 'active': num(m.group(5)),
+             'damage': num(m.group(6))}
+            for m in re.finditer(r'\{id:(\d+),key:"\w+",name:"([^"]+)",mechanic:"(\w+)",warning:([\d.]+),active:([\d.]+),damage:([\d.]+)', src)]
+
+
 def title(name: str) -> str:
     """UI names are upper case without umlauts; show them in normal case."""
     return ' '.join(w.capitalize() for w in name.split(' '))
@@ -75,6 +83,8 @@ def build() -> str:
     times = [int(x) for x in re.search(r'global\.boss_spawn_times=\[([^\]]+)\]', combat).group(1).split(',')][:6]
     order = re.search(r'boss_order:\[([^\]]+)\]', worlds)
     fixed = re.findall(r'"(\w+)"', order.group(1)) if order else []
+    sunken = re.search(r'd\.boss_order=\[([^\]]+)\]', worlds)  # the sunken temple (level 3) overrides the order
+    fixed3 = re.findall(r'"(\w+)"', sunken.group(1)) if sunken else []
     board = dict(re.findall(r'(\w+):(\d*\.?\d+)', re.search(r'function bc_board_config\(\) \{(.*?)return cfg;', choreo, re.S).group(1)))
     today = datetime.date.today().isoformat()
     L = ['---', 'tags: [system, bosse, generiert]', 'updated: ' + today, '---', '# Bosskatalog',
@@ -83,25 +93,33 @@ def build() -> str:
          '',
          '## Gemeinsame Regeln',
          '- **Zeitplan (alle Level):** Minibosse in Minute ' + ', '.join(str(t // 60) for t in times[0::2]) + '; Hauptbosse in Minute ' + ', '.join(str(t // 60) for t in times[1::2]) + '. Der Kampf beginnt bei der Begegnung.',
-         '- **Reihenfolge der Hauptbosse:** im Wald fest: ' + ', '.join(names.get(b, b) for b in fixed) + ' (der Drache ist der Endboss im Tempelhof). In Sumpf und Aschenfrost-Ruinen zufällig.',
-         '- **Fähigkeiten:** Jeder Hauptboss hat neun. Der erste Hauptboss eines Runs nutzt drei davon, der zweite sechs, der dritte alle neun; welche, zieht er je Run zufällig (Übergang seit 30.11., im Testmodus fest 1–3 bzw. 1–6).',
+         '- **Reihenfolge der Hauptbosse:** fest in Wald und Tempel: ' + ', '.join(names.get(b, b) for b in fixed)
+         + ('; im Versunkenen Tempel: ' + ', '.join(names.get(b, b) for b in fixed3) if fixed3 else '') + '. In Sumpf und Aschenfrost-Ruinen zufällig.',
+         '- **Fähigkeiten:** Jeder Hauptboss hat neun, die Hydra acht. Der erste Hauptboss eines Runs nutzt drei davon, der zweite sechs, der dritte alle; welche, zieht er je Run zufällig (Übergang seit 30.11., im Testmodus fest 1–3 bzw. 1–6). Drache und Hydra spielen als Endboss einen geschriebenen Kampf mit allen Fähigkeiten.',
          '- **Treffer:** Es gibt keine Trefferhöhen. Flächen am Boden treffen, wenn die Füße darin stehen; fliegende Geschosse treffen den sichtbaren Körper. Schutz geben nur die Ausweichrolle und der Beginn eines Slides.',
          '- **Warnung und Wirkung:** Warnungen sind blass, die Phase, die Schaden macht, ist kräftig und hat einen hellen Rand.',
          '- Alle Zahlen sind Grundwerte vor der Skalierung nach Spielzeit. Zeiten in Sekunden.',
          '']
-    bosses = [('behemoth', profiles('swamp')), ('twins', profiles('twins')), ('storm_warden', dragon())]
+    bosses = [('behemoth', profiles('swamp')), ('twins', profiles('twins')), ('storm_warden', dragon()), ('hydra', hydra())]
     if fixed:
         bosses.sort(key=lambda b: fixed.index(b[0]) if b[0] in fixed else 9)
     for bid, entries in bosses:
         minute = times[1::2][fixed.index(bid)] // 60 if bid in fixed else None
+        where = (' Im Wald: Minute ' + str(minute) + '.') if minute else ''
+        if bid not in fixed and bid in fixed3:
+            where = ' Nur im Versunkenen Tempel: Minute ' + str(times[1::2][fixed3.index(bid)] // 60) + '.'
         L += ['## ' + names.get(bid, bid) + ' (`' + bid + '`)', '',
-              'Grundleben ' + f'{base_hp.get(bid, 0):,}'.replace(',', '.') + '.' + (' Im Wald: Minute ' + str(minute) + '.' if minute else ''), '',
+              'Grundleben ' + f'{base_hp.get(bid, 0):,}'.replace(',', '.') + '.' + where, '',
               '| Nr. | Fähigkeit | Mechanik | Warnung | Wirkung | Grundschaden |', '|---|---|---|---|---|---|']
         for d in entries:
             L.append('| %d | %s | `%s` | %s | %s | %s |' % (d['id'], d['name'], d['mechanic'], g(d['warning']), g(d['active']), g(d['damage'])))
         if bid == 'storm_warden':
             L += ['', 'Ab Phase 3 sind die Warnungen von Feuerstrahl, Feuerbogen und Feuerschwenk 12 % kürzer. Ab Phase 2 wird die Magmaeruption zum Meteor-Schachbrett: Meteore fallen schräg auf eine Farbe des Bretts, der Einschlag trifft voll, danach brennen die Felder '
                   + g(float(board['burn_time'])) + ' s (ein Treffer alle 0,4 s mit ' + g(float(board['burn_share']) * 100) + ' % des Einschlags); die zweite Farbe folgt ' + g(float(board['second_delay'])) + ' s nach dem ersten Einschlag.']
+        if bid == 'hydra':
+            L += ['', 'Keine Markierungen am Boden: Jede Mechanik ist ein Körper in der Welt (Wasser, Eis, Blitz, Dunkelheit). Die Flut schadet je Berührung, der Nebel je Takt. '
+                  'Geschriebener Kampf (`hydra_timeline`): Phasen bei 70 und 35 %, Kombinationen, Zwischenphase „Sturmflut“, schrumpfende Arena und Enrage („Ertrinkender Saal“) nach '
+                  + g(float(re.search(r'#macro DULT_ENRAGE (\d+)', read('scripts/dragon_ultimate/dragon_ultimate.gml')).group(1))) + ' s der letzten Phase. Regeln: [[Boss-Design]] E4.']
         if bid == 'twins':
             L += ['', 'Ab Phase 2 wird Fähigkeit 3 zum Durchflug: Die Hexen fliegen in ' + g(float(board['strafe_dash'])) + ' s durch Zeilen (Feuer) und Spalten (Eis) des Bretts. Jede Bahn erscheint '
                   + g(float(board['strafe_lead'])) + ' s vorher und bleibt ' + g(float(board['strafe_linger'])) + ' s liegen (' + g(float(board['strafe_share']) * 100) + ' % des Schadens je Treffer). Die vier Felder diagonal zum Startfeld des Spielers bleiben frei.']

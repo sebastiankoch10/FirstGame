@@ -54,7 +54,8 @@ function level_definitions() {
                 if(i==1){d.w3_key="tempel";d.world_name="Tempel";
                     d.desc="Tempel im Wald: offene Hoefe, Becken, Saeulengaenge, im Norden die Halle des Abstiegs. Gegner des Waldes.";}
                 else{d.w3_key="schrein";d.world_name="Versunkener Tempel";
-                    d.desc="Versunkener Tempel: knoecheltiefes Wasser, alte Saeulen und ein trockener Saal in der Mitte. Gegner des Waldes.";}
+                    d.desc="Versunkener Tempel: knoecheltiefes Wasser, alte Saeulen und ein trockener Saal in der Mitte. Gegner des Waldes.";
+                    d.boss_order=["behemoth","twins","hydra"];} // the hydra is its end boss (Boss-Design E4, part 3, 08.12.2026)
                 d.name=d.label+": "+d.world_name;}
             array_push(defs,d);
         }

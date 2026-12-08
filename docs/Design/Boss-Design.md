@@ -209,7 +209,7 @@ Auftrag: „nicht die Attacke an sich verändern, sondern das Drumherum … hier
 - Drache: Ob seine Attacken länger dauern, entscheidet der Agent (Nutzer 02.12.: „Drache kannst du verlängern, wenn du das für richtig hältst“).
 - **Umgesetzt 02.12. (erste Fassung):** Sumpfbehemoth und Zwillingshexen spielen einen geschriebenen Ablauf mit vier Phasen, Kombinationen, Kessel in ihren Farben und Enrage ([[Bosse]]). Glutwind über dem Durchflug der Zwillinge (Schachbrett) seit 02.12. abends. Offen: Tiefe und Glutwind der übrigen Attacken, Minibosse.
 
-## E4 – Die Hydra des Versunkenen Tempels (Nutzerauftrag 07.12.2026, Teile 1 und 2 umgesetzt)
+## E4 – Die Hydra des Versunkenen Tempels (Nutzerauftrag 07.12.2026, Teile 1–3 umgesetzt)
 - **Auftrag:** „einen Boss machen, ohne Codex, mach alles selbst … alle Attacken sollen in 3D sein, Abläufe wie in Final Fantasy 14 und Path of Exile 2, wenig Raum zum Bewegen … eine Hydra. Die Hälse sollen sein wie der vom Drachen.“ Plan am 07.12. vom Nutzer abgenommen: Der Agent zeichnet alles selbst, alle Attacken sind echte 3D-Körper, keine Bodenmarkierungen, Endboss des Versunkenen Tempels, erste Werte nach dem Maß des Drachen.
 - **Ort:** Endboss (Minute 30) des Versunkenen Tempels (Level 3), im trockenen Saal. Wald und Tempel behalten den Drachen (dort nur aus dem Wald übernommen, nie entschieden).
 - **Figur (Pixel-Art, G8):** Quelle ist ein eigenes Blender-Modell, gerendert in der Pixelgröße der Figuren, mit eigener Palette in Bändern und dunklem Umriss. Der Körper liegt halb in einem Becken am Boss-Punkt des Saals (Nordteil). Köpfe mit 32 Drehstufen, geschlossen und offen, mit leuchtenden Augen und Kehlen in der Farbe ihres Elements; sie sehen den Spieler an und sind nur im Angriff weit ausgefahren. Eigenständiges Aussehen.
@@ -218,7 +218,8 @@ Auftrag: „nicht die Attacke an sich verändern, sondern das Drumherum … hier
 - **Köpfe:** drei zu Beginn (Eis, Blitz, Dunkelheit). Bei 70 % fällt einer, zwei wachsen nach (vier); bei 35 % noch einmal (fünf). Eine Lebensleiste.
 - **Kamera (umgesetzt):** Solange die Hydra lebt, steht die Kamera fest südlich des Beckens: Becken, Körper, Hälse und der Halbkreis vor dem Becken sind immer in einem Bild. Nach dem Tod kehrt sie zum Helden zurück.
 - **Attacken als echte 3D-Körper (nur die Hydra):** Jede Attacke ist ein Körper in der Welt (Welle, Strahl, Geysir, Eis, Blitz, Nebel), in voller Auflösung, vom Weltlicht beleuchtet und nach Tiefe verdeckt. Das ersetzt für diesen Boss die Pixel-Effekte im Raum ([[Visuelles Leitbild & Animation]] 8.4). Keine Bodenmarkierungen (B2): Köpfe, Wasser und Element zeigen jede Attacke vorher; die Warnung ist blass, die Wirkung kräftig (B3).
-- **Arena (umgesetzt 07.12., erste Werte):** Der Kampf schließt den Spieler im Saal ein, als Halbkreis vor dem Becken (Mitte des Durchmessers 60 px südlich des Boss-Punkts, Halbmesser 320 px). Sobald der Held im Halbkreis steht, steigt ringsum in 2,2 s tiefes Wasser über den ganzen übrigen Saalboden (0,3 m, durchscheinend, Schaum am Rand); der Held watet höchstens 26 px hinein, jede 0,6 s im Wasser schadet. In Phase 3 schrumpft die Arena (Teil 3).
+- **Arena (umgesetzt 07.12., erste Werte):** Der Kampf schließt den Spieler im Saal ein, als Halbkreis vor dem Becken (Mitte des Durchmessers 60 px südlich des Boss-Punkts, Halbmesser 320 px). Sobald der Held im Halbkreis steht, steigt ringsum in 2,2 s tiefes Wasser über den ganzen übrigen Saalboden (0,3 m, durchscheinend, Schaum am Rand); der Held watet höchstens 26 px hinein, jede 0,6 s im Wasser schadet. In Phase 3 schrumpft die Arena über 150 s von 320 auf 240 px Halbmesser (Agent 08.12.).
+  - **Arena-Regel (Agent 08.12.):** Der erste Treffer auf die Hydra schließt die Halle, auch wenn der Held noch außerhalb des Halbkreises steht; Treffer von außerhalb zählen nie. Steht der Held bei geschlossener Halle außerhalb, zieht ihn die Strömung (520 px/s) in den Halbkreis. So ist der Boss nicht vom Saalrand aus ohne Gefahr zu besiegen, und kein Spieler bleibt aus Versehen draußen.
 - **Mechaniken (Abläufe wie FF14, Wucht wie PoE2):**
   - **Kopfreihe:** Die Köpfe heben sich nacheinander und schlagen in derselben Reihenfolge zu. Umgesetzt: Jeder Kopf zielt mit einem blassen Atemfaden bis auf den Boden und schlägt 0,6 s nach dem vorigen ein. In der Trefferfläche steigen vorher Funken seines Elements auf, am dichtesten auf ihrem Rand. Beim Einschlag bricht sein Element aus dem Boden: Eiskristalle bis zum Rand der Trefferfläche, ein Blitz von oben, dessen Entladung sich über den Boden bis zum Rand verzweigt, oder ein flacher Schwall der Dunkelheit mit Dornen, der die Fläche füllt.
   - **Innen/außen:** Köpfe tauchen am Rand ab, dann rollt eine Ringwelle herein; ein Kopf steigt in der Mitte auf, dann bricht dort ein Geysir aus. Umgesetzt als zwei Mechaniken: Ringwelle (die Köpfe tauchen mit einem Spritzer an der Wasserlinie ab, eine niedrige Dünung am Rand, dann rollt eine Wand aus Wasser zur Mitte und bricht vor ihr; sicher ist die Mitte) und Geysir (Blasen steigen in der Fläche, die Hälfte davon auf ihrem Rand; dann schießen Fontänen hoch; sicher ist der Rand).
@@ -235,12 +236,21 @@ Auftrag: „nicht die Attacke an sich verändern, sondern das Drumherum … hier
   5. Phase 3 (35–0 %): schrumpfende Arena, dichte Kombinationen.
   6. Enrage nach 150 s: Die Flut füllt die Arena.
   - Ansagen unter der Bossleiste.
+  - **Umgesetzt (08.12., erste Fassung des Agenten):**
+    - Phase 1: jede der acht Mechaniken einzeln, mit ihrem Namen als Ansage, zwei kurze Pausen.
+    - Bei 70 %: Der Blitzkopf in der Mitte sinkt mit offenem Maul (2,2 s), Eis und Blitz wachsen außen nach (vier Köpfe).
+    - Phase 2: Kombinationen aus einer Mechanik der Umgebung und einer der Hälse, die zweite beginnt, während die erste noch läuft: Flutreihe (Flut, dann Kopfreihe), Kreuzwelle (Ringwelle, dann Kreuzatem), Nebelbrett (Schachbrett, dann Nebel), Geysirbiss (Geysir, dann Schwerer Biss); dazwischen einzelne Bisse und Pausen.
+    - Bei 35 %: Der Eiskopf links sinkt, die Hydra taucht ab („Sturmflut“, unangreifbar): Ringwellen und kleinere Geysire genau unter dem Helden im Wechsel. Danach taucht sie mit fünf Köpfen auf.
+    - Phase 3: Die Arena schrumpft; dichte Kombinationen mit kurzen Pausen: Tiefenreihe (Geysir, Kopfreihe), Brandung (Ringwelle, Biss), Steigendes Brett (Flut, Schachbrett), Nebelgeysir (Nebel, Geysir), Flutkreuz (Flut, Kreuzatem).
+    - Enrage „Ertrinkender Saal“: 150 s nach Beginn des Schrumpfens schließt die Flut die Arena in 9 s; jede Berührung kostet 34 % des Lebens (Maß des Drachen).
+    - Ansagen: Phasentitel groß, Mechaniken und Kombinationen klein unter der Bossleiste.
+    - Auswahl der Köpfe, Kombinationen und Zeiten sind erste Werte des Agenten, nicht gespielt.
 - **Technik:** gemeinsamer Bossablauf (`boss_encounter_step`); Trefferflächen über `bv2_*` mit einer Uhr je Boss (`v2_clock`); Töne vom Agenten. Leben und Schaden als erste Werte nach dem Maß des Drachen als Endboss (Bosse × 6 eingerechnet), keine bestehenden Werte geändert.
 - **Teile, je ein Commit:**
   1. Figur: Modell, Pixel, Hälse und Köpfe; im Testraum und im Testmodus.
   2. Arena und Mechaniken mit Effekten und Tönen.
   3. Geschriebener Kampf, Endboss von Level 3, Boss-Suite mit Ausweich-Orakel, Aufnahme, Doku.
-- **Status:** Teil 1 umgesetzt 07.12. (Figur, Hälse, Becken, Kamera, Trefferflächen, Testraum und Testmodus). Teil 2 umgesetzt 07.12. (Arena mit Flut, acht Mechaniken als 3D-Körper mit eigenen Tönen; bis Teil 3 wählt der gemeinsame Bossablauf sie der Reihe nach), technisch geprüft, nicht abgenommen. Teil 3 geplant ([[Bosse]]).
+- **Status:** Teil 1 umgesetzt 07.12. (Figur, Hälse, Becken, Kamera, Trefferflächen, Testraum und Testmodus). Teil 2 umgesetzt 07.12. (Arena mit Flut, acht Mechaniken als 3D-Körper mit eigenen Tönen; bis Teil 3 wählt der gemeinsame Bossablauf sie der Reihe nach), technisch geprüft, nicht abgenommen. Teil 3 umgesetzt 08.12. (geschriebener Kampf, Endboss von Level 3, Arena-Regel, Boss-Suite mit Ausweich-Orakel), technisch geprüft, nicht abgenommen ([[Bosse]]).
 
 ## F – Gezielte Zwickmühlen statt Zufallsspam, aber niemals grundsätzlich unfair
 

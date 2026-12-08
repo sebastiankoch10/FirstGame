@@ -30,7 +30,7 @@ Zentrale Schleife und Spielzustände. Sie legt fest, was in welchem Frame läuft
 
 ## Drei Leben (seit 01.12.2026, `scripts/run_lives`)
 - `run_life_lost` (aus `player_receive_damage` beim tödlichen Treffer): Mit einem Leben übrig endet der Lauf nicht; Spielstand, Partikel und Talentpunkte werden geschrieben, die Pause öffnet sich auf dem Reiter Talente (`run_life_banner` im Kopf der Pause), `talent_edit_allowed` erlaubt das Verteilen.
-- `run_life_resume_step` (aus dem `ObjectController` Step, erster Schritt nach der Pause): volles Leben, 3 s Schutz (`guard_time`), normale Gegner im Umkreis von 300 px verschwinden ohne Beute, Geschosse und Bossgefahren enden, jeder Boss hat wieder volles Leben und beginnt in Phase 1; bei der Hydra enden auch ihre geplanten Treffer und Angriffskörper (`hydra_attack_clear`, seit 07.12.).
+- `run_life_resume_step` (aus dem `ObjectController` Step, erster Schritt nach der Pause): volles Leben, 3 s Schutz (`guard_time`), normale Gegner im Umkreis von 300 px verschwinden ohne Beute, Geschosse und Bossgefahren enden, jeder Boss hat wieder volles Leben und beginnt in Phase 1; bei der Hydra enden auch ihre geplanten Treffer und Angriffskörper, die Arena hat wieder ihre volle Größe und drei Köpfe (`hydra_reset`, seit 08.12.; die Halle bleibt geschlossen).
 - Zustand `global.run_lives`, `global.life_pending`, `global.run_deaths`; zurückgesetzt in `reset_round` (`run_lives_reset`). Nicht im Altmodus und nicht in Review-Szenarien. Anzeige: `run_lives_hud`.
 
 ## Abhängigkeiten

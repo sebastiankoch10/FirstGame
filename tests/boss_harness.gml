@@ -2,7 +2,7 @@
 /// "dodger" bot (does a reachable safe position exist?), plus a max-range kiting bot (does kiting still meet
 /// the mechanics, do catch-up moves happen?). Injected only into the copy built by run_native_harness.py boss.
 function gp_key_down(_key) {return false;}
-function gp_key_pressed(_key) {return false;}
+function gp_key_pressed(_key) {return _key==vk_control && variable_global_exists("bh_roll") && global.bh_roll;} // a real roll for the hydra's bite (bh_hydra_tick)
 function gp_mouse_down(_button) {return false;}
 function gp_mouse_pressed(_button) {return false;}
 function gp_mouse_x() {return instance_exists(ObjectPlayer) ? ObjectPlayer.x+200 : 0;}
@@ -20,7 +20,8 @@ function bh_init() {
     global.bh_ready=true;global.bh_checks=0;global.bh_failed=false;global.bh_failures=[];global.bh_metrics={};global.bh_rows=[];
     // runs: [boss, class, mode]
     global.bh_runs=[["storm_warden","Mage","units"],["storm_warden","Mage","patterns"],["twins","Mage","patterns"],["behemoth","Mage","patterns"],
-        ["storm_warden","Ranger","kite"],["twins","Ranger","kite"],["behemoth","Ranger","kite"],["storm_warden","Mage","sequences"]];
+        ["storm_warden","Ranger","kite"],["twins","Ranger","kite"],["behemoth","Ranger","kite"],["storm_warden","Mage","sequences"],
+        ["hydra","Mage","hydra"]]; // the hydra in its level (Boss-Design E4, part 3): bh_hydra_tick
     global.bh_run=0;global.bh_stage=0;global.bh_frame=0;global.bh_case=0;global.bh_done=false;global.bh_shot="";global.bh_world_shot="";
 }
 function bh_menu_tick() {
@@ -51,6 +52,7 @@ function bh_relevant(_horizon) {
         if(g.shape=="checker"){cx=room_width*.5;cy=room_height*.5;r=room_width+room_height;} // field-wide board covers the arena
         array_push(out,{h:h,cx:cx,cy:cy,r:r,horizon:_horizon});
     }
+    var hb=bh_boss();if(instance_exists(hb) && variable_instance_exists(hb,"hyd"))array_push(out,{legacy:"hydra",b:hb,horizon:_horizon}); // flood and bite (bh_hydra_unsafe)
     // Since 27.11. every boss attack is a bv2 hazard (dragon encounter and miniboss zones merged): no legacy branch.
     // Projectiles of every boss: the flight path until the horizon, with the same hit rule as boss_hazards_step
     // (point-to-segment distance <= bullet radius + player contact radius).
@@ -69,6 +71,7 @@ function bh_point_unsafe_list(_list,_px,_py) {
         var e=_list[i];
         if(variable_struct_exists(e,"legacy")) {
             if(e.legacy=="bullet"){if(boss_point_segment_distance(_px,_py-10,e.x0,e.y0,e.x1,e.y1)<=e.r)return true;}
+            if(e.legacy=="hydra" && instance_exists(e.b) && bh_hydra_unsafe(e.b,_px,_py,e.horizon))return true;
             continue;
         }
         if(point_distance(e.cx,e.cy,_px,_py-10)>e.r)continue;
@@ -76,6 +79,14 @@ function bh_point_unsafe_list(_list,_px,_py) {
         if(variable_struct_exists(h,"ring_fn")) { // band the expanding ring sweeps from now until the horizon (12 px player margin)
             var t0=max(0,h.age-h.warning),d=point_distance(h.ring_origin.x,h.ring_origin.y,_px,_py-10),r0=hz_ring_at(h,t0),r1=hz_ring_at(h,min(h.active,t0+e.horizon));
             if(d>=r0.inner-12 && d<=r1.radius+12)return true;
+            continue;
+        }
+        if(h.expand_from>=0 && h.expand_to>=0 && string_pos("hydra_",h.kind)==1) { // the hydra's closing wave: the band it sweeps from now until the horizon
+            var a=point_direction(h.g.x,h.g.y,_px,_py-10);
+            if(h.gap_width>0 && abs(angle_difference(a,h.gap_angle))<h.gap_width*.5)continue;
+            var w=variable_struct_exists(h,"ring_width") ? h.ring_width : 40,d=point_distance(h.g.x,h.g.y,_px,_py-10);
+            var ra=lerp(h.expand_from,h.expand_to,clamp((h.age-h.warning)/max(.001,h.active),0,1)),rb=lerp(h.expand_from,h.expand_to,clamp((h.age+e.horizon-h.warning)/max(.001,h.active),0,1));
+            if(d>=min(ra,rb)-w-PLAYER_BODY_R-12 && d<=max(ra,rb)+PLAYER_BODY_R+12)return true;
             continue;
         }
         if(variable_struct_exists(h,"sweep_from")) {
@@ -118,12 +129,14 @@ function bh_controller_tick() {
     if(!instance_exists(ObjectPlayer) || global.bh_stage==0)return;
     var pl=ObjectPlayer,dt=1/60,run=global.bh_runs[global.bh_run],b=bh_boss();
     global.bh_frame++;
+    if(variable_global_exists("bh_roll") && global.bh_roll && global.bh_frame>global.bh_roll_at)global.bh_roll=false; // one frame of the roll key
     if(variable_global_exists("boss_test") && is_struct(global.boss_test))global.boss_test.invulnerable=true;
     pl.hp=pl.max_hp;with(ObjectMonster)if(!variable_instance_exists(id,"boss_twin") && !variable_instance_exists(id,"boss_minion"))instance_destroy();
     if(global.bh_stage==1) { // wait until the boss of this run exists
         if(!instance_exists(b) || global.bh_frame<20)return;
         bh_check(b.boss_id==run[0],run[0]+" spawned in boss test mode");
-        bh_check(b.v2_unlocked==9,run[0]+" third encounter (minute 30) unlocks 9 abilities");
+        if(run[0]=="hydra")bh_check(b.v2_unlocked==8,"hydra shows all eight mechanics");else bh_check(b.v2_unlocked==9,run[0]+" third encounter (minute 30) unlocks 9 abilities");
+        if(run[2]=="hydra"){global.bh_stage=10;global.bh_frame=0;return;}
         if(run[2]=="units"){bh_unit_checks();bh_next_run();return;}
         // Attack anchors (Boss-Design H3, 28.11.): an attack leaves a body part and follows it, never a fixed world point.
         if(run[0]=="storm_warden" && run[2]=="patterns") {
@@ -154,6 +167,7 @@ function bh_controller_tick() {
         return;
     }
     if(!instance_exists(b)) {bh_check(false,run[0]+" boss vanished during "+run[2]);bh_next_run();return;}
+    if(global.bh_stage>=10){bh_hydra_tick(pl,b,dt);return;} // the hydra (its own run)
     if(global.bh_stage>=6){bh_sequence_tick(pl,b,dt);return;} // choreographed sequences (own HP per phase)
     b.hp=max(b.hp,b.max_hp*.3);
     if(global.bh_stage==2) { // start a forced case
@@ -225,15 +239,19 @@ function bh_controller_tick() {
 }
 /// One frame of the oracle dodger: move to the nearest point that stays safe for the next 1.3 s; count frames in which
 /// no point within reach is safe right now (unsafe_frames) and real hazard contacts.
-function bh_oracle_tick(_pl,_rec,_dt) {
+/// _sticky (the hydra): keep running to the chosen point while it stays safe; the first safe point in angular order
+/// otherwise flips between directions near the flood and the oracle stands still in a bite's line.
+function bh_oracle_tick(_pl,_rec,_dt,_sticky=false) {
     _rec.frames++;
     var spd=_pl.moveSpeed*60,best=-1,bx=_pl.x,by=_pl.y,any=false,soon=bh_relevant(1.3),now=bh_relevant(.35);
     var nb=0;for(var i=0;i<array_length(soon);i++)if(variable_struct_exists(soon[i],"legacy") && soon[i].legacy=="bullet")nb++;
     _rec.bullets=max(_rec.bullets,nb);if(nb>0)_rec.bullet_frames++; // dragon projectiles seen by the oracle
-    if(!bh_point_unsafe_list(soon,_pl.x,_pl.y)){best=0;}
+    if(!bh_point_unsafe_list(soon,_pl.x,_pl.y)){best=0;if(_sticky && variable_struct_exists(_rec,"tx"))variable_struct_remove(_rec,"tx");}
+    else if(_sticky && variable_struct_exists(_rec,"tx") && point_distance(_pl.x,_pl.y,_rec.tx,_rec.ty)>2 && !bh_point_unsafe_list(soon,_rec.tx,_rec.ty)){best=1;bx=_rec.tx;by=_rec.ty;}
     else {
         if(global.bh_case_frame<5)_rec.start_unsafe=true;
         for(var r=45;r<=450 && best<0;r+=45)for(var k=0;k<16;k++){var px=_pl.x+lengthdir_x(r,k*22.5),py=_pl.y+lengthdir_y(r,k*22.5);if(px<30 || py<30 || px>room_width-30 || py>room_height-30)continue;if(!bh_point_unsafe_list(soon,px,py)){best=r;bx=px;by=py;break;}}
+        if(_sticky && best>0){_rec.tx=bx;_rec.ty=by;}
     }
     if(bh_point_unsafe_list(now,_pl.x,_pl.y)) {
         for(var r=45;r<=315 && !any;r+=45)for(var k=0;k<16;k++)if(!bh_point_unsafe_list(now,_pl.x+lengthdir_x(r,k*22.5),_pl.y+lengthdir_y(r,k*22.5))){any=true;break;}
@@ -351,4 +369,146 @@ function bh_u_geometry_tests() {
     bh_check(!telegraph_contains(ring,0,0) && telegraph_contains(ring,90,0),"Ring actual hitbox keeps its center safe");
     bh_check(telegraph_contains(line,0,-50) && !telegraph_contains(line,11,-50),"Rotated line actual width matches drawing");
     bh_check(telegraph_contains(sector,50,0) && !telegraph_contains(sector,-50,0),"Sector actual angle matches drawing");
+}
+// ---------------------------------------------------------------- the hydra (Boss-Design E4, part 3, 08.12.2026)
+/// Its own dangers for the oracle: the flood outside the arena (the narrowest radius within the horizon: rising flood,
+/// shrinking arena; the wading strip north of the diameter is water) and the line of a heavy bite still to land.
+function bh_hydra_unsafe(_b,_px,_py,_h) {
+    var H=_b.hyd,A=H.arena,t=H.clock;
+    if(A.on && A.rise>.3) {
+        var rmin=A.r;
+        for(var s=1;s<=4;s++){var tt=t+_h*s/4,base=is_struct(A.shrink) ? lerp(A.shrink.r0,A.shrink.r1,clamp((tt-A.shrink.t0)/max(.01,A.shrink.dur),0,1)) : A.base;rmin=min(rmin,base-hydra_keys_at(A.keys,tt,0));}
+        if(_py<A.cy+6 || point_distance(A.cx,A.cy,_px,_py)>rmin-14)return true;
+    }
+    for(var i=0;i<array_length(H.necks);i++){var k=H.necks[i],a=k.act;
+        if(!k.alive || !is_struct(a) || a.type!="bite" || a.landed || a.perfect || t>a.ts+.15 || a.ts-t>_h)continue;
+        if(hydra_seg_dist(_px,_py-10,k.rx+lengthdir_x(40,a.dir),k.ry+lengthdir_y(40,a.dir),a.ex,a.ey)<=hydra_abilities()[5].radius+PLAYER_BODY_R+12)return true;}
+    return false;
+}
+/// Hits of the hydra's own dangers on the (invulnerable) oracle hero: a tick in the flood, a bite that lands on it.
+function bh_hydra_contacts(_pl,_b,_rec) {
+    var H=_b.hyd,A=H.arena,t=H.clock,c=hydra_config();
+    if(A.on && A.rise>=.6 && t>=global.bh_hy_flood_next){var dy=_pl.y-A.cy;if(dy<-4 || point_distance(A.cx,A.cy,_pl.x,_pl.y)>A.r+4){_rec.flood++;global.bh_hy_flood_next=t+c.contact_tick;}}
+    for(var i=0;i<array_length(H.necks);i++){var k=H.necks[i],a=k.act;
+        if(!k.alive || !is_struct(a) || a.type!="bite" || variable_struct_exists(a,"bh_seen") || t<a.ts+.05)continue;
+        a.bh_seen=true;
+        var sd=hydra_seg_dist(_pl.x,_pl.y-10,k.rx+lengthdir_x(40,a.dir),k.ry+lengthdir_y(40,a.dir),a.ex,a.ey);
+        if(!player_protected_from(_pl) && sd<=hydra_abilities()[5].radius+PLAYER_BODY_R*.5){_rec.bites++;
+            show_debug_message("BH_HY_BITE "+json_stringify({neck:i,hero:[round(_pl.x-A.cx),round(_pl.y-A.cy)],root:[round(k.rx-A.cx),round(k.ry-A.cy)],tip:[round(a.ex-A.cx),round(a.ey-A.cy)],seg:round(sd),arena_r:A.r,
+                lock_hero:variable_struct_exists(a,"bh_lock") ? a.bh_lock : -1,spd:_pl.moveSpeed*60}));}}
+    for(var i=0;i<array_length(H.necks);i++){var k=H.necks[i],a=k.act; // where the hero stood when the head locked its aim (diagnosis)
+        if(k.alive && is_struct(a) && a.type=="bite" && t>=a.lock && !variable_struct_exists(a,"bh_lock"))a.bh_lock=[round(_pl.x-A.cx),round(_pl.y-A.cy)];}
+}
+/// Living heads for a case: the first _n necks, at rest at once.
+function bh_hydra_set_heads(_b,_n) {
+    var H=_b.hyd,c=hydra_config();
+    for(var i=0;i<array_length(H.necks);i++){var k=H.necks[i],r=c.rest[i];k.alive=i<_n;k.fall=-1;k.grow=-1;k.act=undefined;
+        if(k.alive){k.hx=H.bx+r[0];k.hy=H.by+r[1];k.hh=r[2];k.vx=0;k.vy=0;k.vh=0;k.wet=false;}}
+}
+function bh_hydra_place(_pl,_x,_y) {_pl.x=_x;_pl.y=_y;_pl.xprevious=_x;_pl.yprevious=_y;}
+/// The hydra's run: the hall closes at a hit from outside and the flood carries the hero in; every mechanic forced with
+/// the oracle (three heads, and those with heads in front with five); the heavy bite standing and with a real roll; the
+/// written fight through its phases, the storm flood and the shrinking arena to the enrage, with the oracle.
+function bh_hydra_tick(_pl,_b,_dt) {
+    var H=_b.hyd,A=H.arena,c=hydra_config();
+    if(global.bh_stage==10) {
+        if(global.bh_frame==1) {
+            global.dult_off=true;global.boss_test.ability=-1;hydra_attack_clear(_b);global.bh_hy_flood_next=0;global.bh_hy_maxhp=_pl.max_hp;
+            // the test mode puts the hero into the arena, which closed the hall at once: open it again, hero outside
+            A.on=false;A.rise=0;bh_hydra_place(_pl,A.cx+60,A.cy+A.base+170); // in the hall, south of the arena
+            global.bh_hy_spells=global.active_spells;
+        }
+        if(global.bh_frame<30){_pl.weapon_cooldown=max(_pl.weapon_cooldown,2);_pl.class_pending=0;global.active_spells=[];global.spell_fields=[];global.spell_bursts=[];} // no hit of his own yet: any hit from outside closes the hall
+        if(global.bh_frame==30) {
+            global.active_spells=global.bh_hy_spells;
+            bh_check(!A.on && A.rise<.01,"hydra: the hall stays open while the hero stands outside the arena");
+            var hp0=_b.hp,hit=apply_attack_damage(_b,50,_pl); // a real hit of the hero (scripts/spell)
+            bh_check(!hit && _b.hp==hp0 && A.on,"hydra: a hit from outside the arena does no damage and closes the hall");
+        }
+        if(global.bh_frame==181) {
+            var d=point_distance(A.cx,A.cy,_pl.x,_pl.y);
+            bh_check(d<=A.r+c.wade+31 && A.rise>=.9,"hydra: the flood carried the hero into the arena ("+string(round(d-A.r))+" px past its edge)");
+            var hp1=_b.hp,hit=apply_attack_damage(_b,50,_pl);
+            bh_check(hit && _b.hp<hp1,"hydra: inside the arena the hero hurts the hydra");_b.hp=hp1;
+            global.bh_cases=[];for(var a=1;a<=8;a++)array_push(global.bh_cases,[a,3]);
+            var five=[1,2,4,6];for(var i=0;i<4;i++)array_push(global.bh_cases,[five[i],5]);
+            global.bh_case=0;global.bh_stage=11;
+        }
+        return;
+    }
+    if(global.bh_stage==11) { // a forced case
+        var cs=global.bh_cases[global.bh_case],ab=cs[0];
+        bh_hydra_set_heads(_b,cs[1]);var M=hydra_mid(H);bh_hydra_place(_pl,M[0],M[1]);
+        global.boss_test.ability=ab;var ok=boss_v2_force_attack(_b,ab);
+        global.bh_rec=bh_new_rec("patterns","hydra A"+string(ab)+" "+string(cs[1])+" heads");global.bh_rec.flood=0;global.bh_rec.bites=0;
+        bh_check(ok && is_struct(H.atk),global.bh_rec.label+" can be forced");
+        global.bh_case_frame=0;global.bh_stage=12;return;
+    }
+    if(global.bh_stage==12) { // the oracle dodges it for 9 s (the mechanic repeats)
+        var rec=global.bh_rec;global.bh_case_frame++;
+        bh_oracle_tick(_pl,rec,_dt,true);bh_hydra_contacts(_pl,_b,rec);
+        if(global.bh_case_frame>=540) {
+            bh_check(rec.unsafe_frames<=6,rec.label+": a safe position stays reachable (unsafe frames "+string(rec.unsafe_frames)+")");
+            bh_check(rec.contacts+rec.flood+rec.bites==0,rec.label+": the oracle dodges every hit (hazards "+string(rec.contacts)+", flood "+string(rec.flood)+", bites "+string(rec.bites)+")");
+            array_push(global.bh_rows,{label:rec.label,hazards:rec.hazards,contacts:rec.contacts,kinds:rec.contact_kinds,unsafe_frames:rec.unsafe_frames,frames:rec.frames,moved:rec.moved,flood:rec.flood,bites:rec.bites});
+            global.bh_case++;if(global.bh_case>=array_length(global.bh_cases)){global.bh_stage=13;global.bh_frame=0;global.boss_test.ability=-1;}else global.bh_stage=11;
+        }
+        return;
+    }
+    if(global.bh_stage==13) { // the heavy bite: it lands on a hero who stays; a real roll just before it is perfect
+        global.boss_test.invulnerable=false;_pl.max_hp=max(global.bh_hy_maxhp,99999);_pl.hp=_pl.max_hp;
+        if(global.bh_frame==1 || global.bh_frame==301) {
+            bh_hydra_set_heads(_b,3);hydra_attack_clear(_b);var M=hydra_mid(H);bh_hydra_place(_pl,M[0],M[1]+40);_pl.dodge_timer=0;_pl.dodge_cooldown=0;
+            hydra_attack_begin(_b,6);global.bh_hy_n=-1;for(var i=0;i<array_length(H.necks);i++)if(is_struct(H.necks[i].act) && H.necks[i].act.type=="bite")global.bh_hy_n=i;
+            global.bh_hy_p0=H.perfect_n;
+        }
+        if(global.bh_frame>301 && global.bh_hy_n>=0){var a=H.necks[global.bh_hy_n].act;if(is_struct(a) && a.type=="bite" && !variable_struct_exists(a,"bh_rolled") && H.clock>=a.ts-.08){a.bh_rolled=true;global.bh_roll=true;global.bh_roll_at=global.bh_frame;}}
+        if(global.bh_frame==121 || global.bh_frame==421) {
+            var a=global.bh_hy_n>=0 ? H.necks[global.bh_hy_n].act : undefined,rolled=global.bh_frame==421;
+            if(!rolled)bh_check(is_struct(a) && a.landed && H.perfect_n==global.bh_hy_p0,"hydra: the heavy bite lands on a hero who stays in its line");
+            else bh_check(is_struct(a) && !a.landed && H.perfect_n>global.bh_hy_p0,"hydra: a real roll just before the bite is a perfect dodge (the head lies stunned)");
+        }
+        if(global.bh_frame==480){global.boss_test.invulnerable=true;_pl.max_hp=global.bh_hy_maxhp;_pl.hp=_pl.max_hp;global.bh_stage=14;global.bh_frame=0;}
+        return;
+    }
+    if(global.bh_stage==14) { // the written fight
+        var Y=undefined;
+        if(global.bh_frame==1) {
+            global.dult_off=false;global.boss_test.ability=-1;hydra_reset(_b);bh_hydra_set_heads(_b,3);_b.ult=undefined;_b.hp=_b.max_hp*.95;_b.boss_phase=1;boss_encounter_state(_b,"recovery",.2);
+            global.dult_phase_banner=undefined;global.dult_banner=undefined;
+            var M=hydra_mid(H);bh_hydra_place(_pl,M[0],M[1]);
+            global.bh_rec=bh_new_rec("fight","hydra written fight");global.bh_rec.flood=0;global.bh_rec.bites=0;
+            global.bh_hy={titles:[],says:[],overlap:0,last:undefined,air_seen:false,shield_air:false,dive_max:0,p2:-1,p3:-1,shrink_at:-1,enrage_set:-1,heads2:"",heads3:"",unsafe_pre:0,hits_pre:0,hp_air:-1,hp_air_ok:true};
+        }
+        Y=global.bh_hy;var U=dult_state(_b),f=global.bh_frame;
+        // life: phase 1, then 2 at 26 s, then 3 at 60 s; held inside the phase against the hero's own hits
+        if(f==60*26){_b.hp=_b.max_hp*.69;Y.p2=f;}
+        if(f==60*60){_b.hp=_b.max_hp*.34;Y.p3=f;}
+        _b.hp=max(_b.hp,_b.max_hp*(Y.p3>=0 ? .05 : (Y.p2>=0 ? .40 : .75)));
+        global.bh_case_frame=f;bh_oracle_tick(_pl,global.bh_rec,_dt,true);bh_hydra_contacts(_pl,_b,global.bh_rec);
+        if(variable_global_exists("dult_phase_banner") && is_struct(global.dult_phase_banner) && !array_contains(Y.titles,global.dult_phase_banner.text)) {
+            var tt=global.dult_phase_banner.text,hs="";array_push(Y.titles,tt);for(var i=0;i<5;i++)hs+=H.necks[i].alive ? "1" : "0";
+            if(tt=="Phase 2 - Brodelnde Tiefe")Y.heads2=hs;if(tt=="Phase 3 - Hydra der Tiefe")Y.heads3=hs; // the heads when the phase begins
+        }
+        if(variable_global_exists("dult_banner") && is_struct(global.dult_banner) && !array_contains(Y.says,global.dult_banner.text))array_push(Y.says,global.dult_banner.text);
+        // combinations: an attack begins while the one before still runs
+        if(is_struct(H.atk) && H.atk!=Y.last){if(is_struct(Y.last) && Y.last.te>H.clock+.1)Y.overlap++;Y.last=H.atk;}
+        if(U.air){Y.air_seen=true;Y.dive_max=max(Y.dive_max,H.dive);if(dult_untargetable(_b))Y.shield_air=true;if(Y.hp_air<0)Y.hp_air=_b.hp;}
+        if(Y.shrink_at<0 && is_struct(A.shrink)){Y.shrink_at=f;Y.unsafe_pre=global.bh_rec.unsafe_frames;}
+        if(Y.shrink_at>=0 && f==Y.shrink_at+60*20){U.p4_t=DULT_ENRAGE-1;Y.enrage_set=f;Y.unsafe_pre=global.bh_rec.unsafe_frames;Y.hits_pre=global.bh_rec.contacts+global.bh_rec.flood+global.bh_rec.bites;}
+        if((Y.enrage_set>=0 && f==Y.enrage_set+60*12) || f>=60*170) {
+            var R=global.bh_rec;
+            bh_check(array_contains(Y.titles,"Phase 1 - Drei Haeupter") && array_contains(Y.titles,"Phase 2 - Brodelnde Tiefe") && array_contains(Y.titles,"Sturmflut") && array_contains(Y.titles,"Phase 3 - Hydra der Tiefe"),"hydra fight: phases and storm flood announced in order ("+string(Y.titles)+")");
+            bh_check(Y.heads2=="10111","hydra fight: at 70 % a head falls and two grow (alive "+Y.heads2+")");
+            bh_check(Y.air_seen && Y.shield_air && Y.dive_max>=.99,"hydra fight: in the storm flood it dives and is out of reach");
+            bh_check(Y.heads3=="11111","hydra fight: it comes up with five heads (alive "+Y.heads3+")");
+            bh_check(Y.shrink_at>=0,"hydra fight: the arena shrinks in the last phase");
+            bh_check(Y.overlap>=3,"hydra fight: combinations, the next attack begins while one still runs ("+string(Y.overlap)+")");
+            bh_check(Y.enrage_set>=0 && A.drown && A.base<=1 && array_contains(Y.titles,"Ertrinkender Saal"),"hydra fight: the enrage drowns the arena (radius "+string(round(A.base))+")");
+            bh_check(Y.unsafe_pre<=12,"hydra fight: a safe position stays reachable until the enrage (unsafe frames "+string(Y.unsafe_pre)+")");
+            global.bh_metrics[$ "hydra_fight_hits_before_enrage"]=Y.hits_pre;global.bh_metrics[$ "hydra_fight_overlaps"]=Y.overlap;global.bh_metrics[$ "hydra_fight_says"]=Y.says;
+            array_push(global.bh_rows,{label:R.label,hazards:R.hazards,contacts:R.contacts,kinds:R.contact_kinds,unsafe_frames:R.unsafe_frames,frames:R.frames,moved:R.moved,flood:R.flood,bites:R.bites});
+            global.dult_off=false;bh_next_run();
+        }
+    }
 }

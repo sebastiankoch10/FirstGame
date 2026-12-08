@@ -194,10 +194,12 @@ function boss_encounter_flow(_b,_dt) {
     if(dragon)dragon_encounter_move(_b,_dt);else if(!hydra)bv2_encounter_move(_b,_dt);
     _b.v2_move_speed=point_distance(_b.x,_b.y,_b.v2_last_x,_b.v2_last_y)/max(.001,_dt);_b.depth=-_b.y;_b.v2_last_x=_b.x;_b.v2_last_y=_b.y;
 }
-/// Phase by remaining life: the behemoth turns at 70 / 40 / 10 %, the others at 75 / 50 / 25 %.
+/// Phase by remaining life: the behemoth turns at 70 / 40 / 10 %, the hydra at 70 / 35 % (three phases, Boss-Design E4),
+/// the others at 75 / 50 / 25 %.
 function boss_encounter_phase(_b) {
     var f=_b.hp/max(1,_b.max_hp);
     if(_b.v2_kind=="behemoth")return f<=.10 ? 4 : (f<=.40 ? 3 : (f<=.70 ? 2 : 1));
+    if(_b.v2_kind=="hydra")return f<=.35 ? 3 : (f<=.70 ? 2 : 1);
     return f<=.25 ? 4 : (f<=.50 ? 3 : (f<=.75 ? 2 : 1));
 }
 /// Order of the main attacks in the current phase (abilities 1-9, authored per kind and phase), reduced to the unlocked
