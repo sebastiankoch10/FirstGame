@@ -5,7 +5,7 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 08.12.2026** · Burg Nebelgrat als Level 4 (Akt 2, Level 1), Teil 1 von 4: Grundriss, Graumodell, Taglicht, Innenräume ohne Dach, Einbau als Level 4 ([[Visuelles Leitbild & Animation]] 4.3, Roadmap K50). Ausnahme des Nutzers nur für diese Burg: Claude baut auch Modelle und Texturen. Teile 2–4 (Materialien, Bausatz, Ausgestaltung) folgen in eigenen Commits.
+**Zuletzt dran: Claude, 08.12.2026** · Burg Nebelgrat als Level 4 (Akt 2, Level 1), Teile 1–2 von 4: Grundriss, Graumodell, Taglicht, Innenräume ohne Dach, Einbau als Level 4; 36 prozedurale Materialien (`nebelgrat/quellen/materialien_nebelgrat.py`) ([[Visuelles Leitbild & Animation]] 4.3, Roadmap K50). Ausnahme des Nutzers nur für diese Burg: Claude baut auch Modelle und Texturen. Teile 3–4 (Bausatz, Ausgestaltung) folgen in eigenen Commits.
 
 ## Stand
 - **Akt 1** (Nutzer 06.12.): Wald → Tempel → Versunkener Tempel, alle in `RoomWorld3D` ([[Welt 3D]]); der 2D-Wald bleibt bis zur Abnahme hinter `global.forest_2d`.
@@ -20,7 +20,7 @@ agent: Claude
 - **NOT RUN:** `visual-qa` (das Graumodell ist Platzhalter; Sichtprüfung mit Teil 4), `perf`.
 
 ## Offen (Information)
-- **Nebelgrat:** Teile 2–4 (Materialien, Bausatz in Blender, Ausgestaltung und Einbau). Danach: eigene Gegner und Bosse für Akt 2, Musik, persönliche Abnahme.
+- **Nebelgrat:** Teile 3–4 (Bausatz in Blender, Ausgestaltung und Einbau). Danach: eigene Gegner und Bosse für Akt 2, Musik, persönliche Abnahme.
 - **Hydra:** [[Bugs & Ideen]] „Hydra Teil 1–3“: Kampf nicht gespielt, kleinere Sichtbefunde, Halle bleibt nach verlorenem Leben geschlossen.
 - **Oberfläche:** GUI bei 1080p um 1,5 gestreckt (Paket F (1)).
 - **Balancing:** Empfehlungen, nicht geändert (Samurai −29 %; Bosse × 6, Paket C).
