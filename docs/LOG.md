@@ -4,6 +4,12 @@ updated: 2026-12-08
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-08 · Claude · Burg Nebelgrat Teil 4: Ausgestaltung und Einbau
+- Burg aus dem Bausatz gesetzt: `nebelgrat/quellen/ausgestalten_nebelgrat.py` schreibt `platzierung.json` (406 Plätze: Mauern aus Modulen, Tore mit Fallgittern, Räume mit Laternen und Bannern, Ausstattung, Klippen in drei Stufen, Gras und Bodenbeläge) und die Bodenkarten; `build_kit.py --world nebelgrat` schreibt `datafiles/world3d/nebelgrat/` (266 Dateien, 17 MB).
+- Licht: warmes Grundlicht der Räume (`inner_col`, `u_inner_col` in `shaders/sh_w3_world`), Raumlicht bis an die Außenseite der Wände (`scripts/world3d`); Schieferplatten halb so groß (`materialien_nebelgrat.py`).
+- Tests: `tests/world_harness.gml` (Fall `castle`: Bausatz, Ausblenden, Lichter, Fallgitter), `tests/scene_harness.gml`, `tests/tools/record_scene.py` (`w3tour --level 3`). Stufe 3 PASS (regression 628, feature 1201, boss 287, level 46, world 230). `qa` und `visual-qa` gelaufen, Befunde behoben oder in [[Bugs & Ideen]].
+- Doku: [[Welt 3D]], [[Level & Welten]], [[Tests & QA]], [[Visuelles Leitbild & Animation]] 4.3, [[DECISIONS]], Roadmap K50.
+
 ### 2026-12-08 · Claude · Burg Nebelgrat Teil 3: Bausatz in Blender
 - 60 Teile, 15 578 Dreiecke: Mauer- und Brüstungsmodule, Pfeiler, Türbogen, Torrahmen, Fallgitter, Bergfried, Turm, Ring- und Wehrmauer, Fels, Klippe, Nebelmeer, Laternen, Banner, Bodenbeläge, alle gewählten Ausstattungsgruppen, fünf Fundorte; dazu eine Feuerschale und eine Wandlaterne. Lichtmarker heißen wie beim Tempel (`licht_feuer|kerze|laterne`).
 - Neu: `nebelgrat/quellen/build_bausatz_nebelgrat.py`, `vorschau_bausatz_nebelgrat.py`, `nebelgrat/bausatz/`. [[Welt 3D]] (Werkzeuge), [[DECISIONS]]. `build_kit.py --world nebelgrat --dry` PASS.
@@ -127,30 +133,3 @@ updated: 2026-12-08
 ### 2026-12-06 · Codex · Tempel-Ausgestaltung (Paket 3)
 - Über Claudes Grundriss 398 feste Platzierungen, zwei Gelände-Karten und sieben Ansichten in `FirstGame_ArtPack/world3d/tempel/`. Bodenöffnung, Siegelriegel, tieferes Wasser und bewegliche Zugänge in der Platzierungsdatei. Wald-Außentor mit Position und Scharnieren im Tempel-README.
 - Export, Blender-Vorschau und direkte OBJ-Umwandlung PASS. Bausatz-Probelauf FAIL, da das Werkzeug vier Waldmodelle im Tempel-Ordner sucht. Einbau/Laufzeit NOT RUN.
-
-### 2026-12-06 · Claude · Zweiter Spieltest des Nutzers gesammelt
-- 13 diktierte Wünsche als Punkte 14 bis 26 in [[Bugs & Ideen]] (Talentfenster, Reaktionstexte, Auto-Hits und Samurai, Hit-Folge, Gegner im Versunkenen Tempel, Marker und Minimap, Bosse und Eliten). Nichts umgesetzt; der Plan mit Fragen und Kollisionen liegt beim Nutzer. Keine Tests nötig (nur Doku, `docs` PASS).
-
-### 2026-12-06 · Codex · Tempel-Bausatz (Paket 2)
-- 53 Neuteile im bestätigten Tempel-Look unter `FirstGame_ArtPack/world3d/tempel/`. Dazu das Wald-Außentor mit zwei Flügeln, der Abstieg mit beweglichem Siegel, fünf Hallenzugänge und drei Verschlussvarianten. Export und Format PASS, Einbau/Laufzeit NOT RUN.
-
-### 2026-12-06 · Codex · Wald-Ausgestaltung (Paket 3)
-- 878 feste Platzierungen, fünf Zugangsverschlüsse, drei Geländekarten, sieben Standortbilder und Blender-Quelle unter `FirstGame_ArtPack/world3d/level1/`. Das Außentor aus dem Tempel-Bausatz bleibt als Stelle reserviert.
-- Export, Blender-Ansichten und Umwandlungsprobe PASS, Einbau/Laufzeit NOT RUN. Übergabe, Systemnotiz, Roadmap und offene Punkte aktualisiert.
-
-### 2026-12-06 · Claude · 3D-Welt: Namen und Werkzeuge je Welt
-- Umbenannt: Raum `RoomShrine` → `RoomWorld3D`, Skript `w3_level2` → `w3_worlds`, `datafiles/world3d/level2/` → `datafiles/world3d/schrein/` (102 Included Files, `FirstGame.yyp`); Verweise in `scripts/level_worlds`, `scripts/world3d` (`w3_kit_load` liest den Ordner über den Schlüssel), `scripts/spell_world_v2`, `scripts/w3_pixfx`, `tests/world_harness.gml`.
-- Werkzeuge: `tests/tools/world3d/build_kit.py` (bisher `build_level2_kit.py`; je Welt, `--check`, `--dry`), `setup_resources.py` (bisher `setup_level2_resources.py`), `write_world_data.py` (ohne `dir`), `build_grundriss.py --check` (auch: Datei auf der Platte aktuell), `tests/tools/assets/art_paths.py`, `tests/tools/vault_check.py` (Prüfung 7), `tests/tools/qa.py` (Regel „Welt 3D“).
-- Bausatz des Versunkenen Tempels neu gebaut: Nur `bodenplatte_schief__stein.vbuf` ändert sich (die von Codex korrigierten Normalen zweier flächenloser Dreiecke, 42 Byte, ohne sichtbare Wirkung). Nach dem Befund des Prüfers: Regel „Welt 3D“ steht im Runner vor der allgemeinen Shader-Regel; `--dry` meldet eine fehlende Platzierung und eine unbekannte Welt ohne Abbruch und vergleicht den Grundriss-Hash unabhängig vom Zeilenende. Notizen [[Welt 3D]], [[Level & Welten]], [[Tests & QA]], [[DECISIONS]], [[Bugs & Ideen]].
-- Tests: Stufe 3 PASS (`docs`, `effects`, `anchors`, `static`, `regression` 627, `feature` 1171, `boss` 235, `level` 48, `world` 170). Davor ein Lauf von `static` und `world` allein: `world` FAIL in einer Zeitmessung des Wald-Falls `load` (schlechtestes Bild 4361 µs, Grenze 4000 µs), während nebenher die beiden Prüfer rechneten; im vollen Lauf ohne Nebenlast 2117 µs. Aufnahme `w3tour` PASS, `visual-qa` ohne Befund zur Änderung. NOT RUN: `visual`, `review`, `perf`, Simulationen.
-
-### 2026-12-06 · Claude · `randomize()` beim Spielstart
-- Das echte Projekt ruft beim Programmstart `randomize()` auf: `scripts/title_menu` (Bedingung `game_project_name=="FirstGame"`). Testkopien und Simulationen behalten die feste Zufallsfolge.
-- `scripts/world_progression` (`dwp_begin`): Das offene Tor der 3D-Level bekommt die Uhr im echten Projekt auch im Testmodus. [[DECISIONS]], [[Spielstände & Titelmenü]], [[Level & Welten]], [[Tests & QA]]; Zeile „Zufall je Spielstart“ aus [[Bugs & Ideen]] entfernt.
-- Welt-Suite, Fehler im Testcode behoben (`tests/world_harness.gml`): Der erste Lauf endete mit FAIL im Fall `shrine` (der Läufer des Tests stand vor einem Fundort-Teil, Zeitgrenze). Die Fundorte des Falls kamen aus der Uhr; jetzt fester Seed `WP_PLACE_SEED`, und `wp_w3_dir` weicht nach sechs Bildern Stillstand seitlich aus. Diagnose in einer Testkopie über 300 Lagen: alter Läufer dreimal hängen geblieben, neuer keinmal.
-- Tests: Stufe 3 PASS (`docs`, `effects`, `anchors`, `static`, `regression` 627, `feature` 1171, `boss` 235, `level` 48; `world` 170 im zweiten Lauf mit dem korrigierten Testcode). Laufzeitprobe in einer Testkopie PASS: vor `randomize()` liefern zwei Starts dieselbe Zufallszahl, danach verschiedene; der Projektname der Testkopie ist `FirstGameWorld`.
-
-### 2026-12-06 · Claude · Levelfolge im Spiel, Zufallszugang zum Bossplatz
-- Level 2 ist der Tempel (Rohbau aus dem Grundriss), Level 3 der Versunkene Tempel; beide im Raum `RoomShrine`, Daten je Welt: `scripts/w3_level2` (`w3_world_data`, erzeugt von `tests/tools/world3d/write_world_data.py`, bisher `write_level2_data.py`), `scripts/world3d` (`w3_level`, Tore `w3_gate_*`, trockene Welt), `scripts/level_worlds` (`w3_key`, `level_enter`), `scripts/gameplay`, `scripts/run_progress`, `scripts/w3_pixfx`, `objects/ObjectPlayer/Create_0.gml` (Start je Welt).
-- Zugang je Lauf ab Minute 25 in den 3D-Leveln: `scripts/world_progression` (`dwp_gate_draw`, `dwp_gates_step`, `dwp_route`, Meldung, Pfeil, Entfernung), `scripts/world_map` (geschlossene Tore). Der 2D-Wald nimmt weiter das nächste Tor. Kanon [[Kampf & Begegnungen]] 10, [[DECISIONS]], [[Level & Welten]], [[Welt 3D]], [[Weltkarte & Laufziele]], [[Tests & QA]], Roadmap K47–K49, [[Bugs & Ideen]].
-- Tests: `tests/world_harness.gml` (neuer Fall `temple`, Fall `shrine` erweitert), Aufnahme `w3gates` (`tests/scene_harness.gml`, `tests/tools/record_scene.py`). Stufe 3 PASS: `docs`, `effects`, `anchors`, `static`, `regression` 627, `feature` 1171, `boss` 235, `level` 48, `world` 170. Prüfer `qa` und `visual-qa` gelaufen, Befunde behoben oder in [[Bugs & Ideen]].

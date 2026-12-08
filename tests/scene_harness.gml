@@ -200,13 +200,18 @@ function sc_w3gates_tick(_f) {
 // fight on frame 45 and one on frame 80. With --minute N from 1 on the horde of that minute runs as well, and at
 // minute 5, 10, ... the boss of that minute comes at the first place. After the eight fixed places: the hero behind a
 // tall wall in the south-east (his silhouette), then one place of the run per kind (kit pieces, scripts/run_progress).
-function sc_w3tour_spots() {return [[2048,3200,"start"],[2048,2940,"suedtor"],[2048,2330,"saal"],[1600,2560,"saal_saeule"],[3260,900,"kolonnade"],[760,3260,"bogen"],[1110,3660,"felsen"],[2048,1180,"nordtor"]];}
+/// The castle Nebelgrat (--level 3, 08.12.2026): gatehouse, castle court, the south gate and the middle of the upper
+/// court, the keep, the four rooms, the west court, the supply court, the wall walk and the east court.
+function sc_w3tour_spots() {
+    if(w3_level().key=="nebelgrat")return [[2048,3632,"torhaus"],[2144,2528,"burghof"],[2048,1664,"suedtor"],[2048,1088,"oberer_hof"],[2048,704,"bergfried"],[584,728,"schlafsaal"],[560,2288,"wachstube"],[704,1184,"westhof"],[3488,704,"lager"],[800,3296,"versorgungshof"],[3776,2288,"wehrgang"],[3488,1808,"osthof"]];
+    return [[2048,3200,"start"],[2048,2940,"suedtor"],[2048,2330,"saal"],[1600,2560,"saal_saeule"],[3260,900,"kolonnade"],[760,3260,"bogen"],[1110,3660,"felsen"],[2048,1180,"nordtor"]];
+}
 function sc_w3tour_tick(_f) {
     var S=sc_w3tour_spots(),t=_f-21,pl=ObjectPlayer;if(t<0)return;
     if(!variable_global_exists("sc_w3")){global.sc_w3={shots:[],end_:false,more:undefined};global.run_progress_force=true;}
     var D=global.sc_w3,i=t div 90,q=t mod 90;if(D.end_)return;
     if(is_undefined(D.more) && i>=array_length(S)) {
-        D.more=[[3300,2966,"hinter_mauer"]];var rp=run_progress(),seen={};
+        D.more=[w3_level().key=="nebelgrat" ? [560,1700,"hinter_mauer"] : [3300,2966,"hinter_mauer"]];var rp=run_progress(),seen={}; // the castle: north of the wall of the guard room
         for(var k=0;k<array_length(rp.pois);k++){var o=rp.pois[k];if(run_progress_explore_kind(o.kind) && !variable_struct_exists(seen,o.kind)){seen[$ o.kind]=true;array_push(D.more,[o.x,o.y+120,"ort_"+o.kind]);}}
     }
     if(!is_undefined(D.more))for(var k=0;k<array_length(D.more);k++)array_push(S,D.more[k]);

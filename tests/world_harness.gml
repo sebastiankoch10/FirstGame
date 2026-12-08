@@ -456,14 +456,25 @@ function wp_controller_tick() {
             if(f==4) {
                 var L=w3_level(),d=level_def(),W=global.w3;
                 wp_check(room==RoomWorld3D && w3_on() && L.key=="nebelgrat" && d.world_name=="Burg Nebelgrat" && d.act==2 && d.stage==1,"level 4 is the castle Nebelgrat, act 2 level 1, a 3D world in the room of the 3D levels ("+L.key+")");
-                wp_check(W.sun[2]>0 && W.sun[0]<0 && W.sun[1]<0 && W.inner[0]>0 && W.inner[1]>0 && array_length(L.rooms)==4 && W.water==0,"the castle stands dry in daylight: the sun from the south-east, four rooms without a roof that take less of it");
+                wp_check(W.sun[2]>0 && W.sun[0]<0 && W.sun[1]<0 && W.inner[0]>0 && W.inner[1]>0 && W.inner_col[0]>W.inner_col[2] && array_length(L.rooms)==4 && W.water==0,"the castle stands dry in daylight: the sun from the south-east, four rooms without a roof that take less of it and a warm glow instead");
                 var rr=L.rooms[0],bl=-1,bo=-1;
                 if(surface_exists(W.shade)){bl=color_get_blue(surface_getpixel(W.shade,(rr[0]+rr[2])*.5/W3_SHADE_CELL,(rr[1]+rr[3])*.5/W3_SHADE_CELL));bo=color_get_blue(surface_getpixel(W.shade,L.boss[0]/W3_SHADE_CELL,L.boss[1]/W3_SHADE_CELL));}
                 wp_check(bl>200 && bo>=0 && bo<20,"the shade map marks the rooms and nothing outside them ("+string(bl)+"/"+string(bo)+")");
                 wp_check(point_distance(pl.x,pl.y,L.start[0],L.start[1])<60 && !w3_blocked(pl.x,pl.y,20),"the hero starts in the gatehouse, on free ground ("+string(round(pl.x))+","+string(round(pl.y))+")");
                 var reach=0;for(var i=0;i<4;i++){var fp=wp_w3_free_in(L.rooms[i]);if(is_array(fp) && wp_w3_reach(pl.x,pl.y,fp[0],fp[1],-1))reach++;}
                 wp_check(reach==4,"every room is reachable from the start through its openings ("+string(reach)+"/4)");
-                wp_check(!is_struct(W.kit) && W.vb!=-1,"until its kit is built, the floor plan stands as the grey model");
+                // the kit Claude built and placed (FirstGame_ArtPack/world3d/nebelgrat/quellen): one ground of five
+                // materials, the two openings of the abyss, five closures; what hides a figure stands on blocked ground of
+                // the floor plan (the frames of doors and gates stand in their openings), gate frames and birches fade
+                var K=W.kit,okk=is_struct(K) && K.n>300 && is_struct(K.ground) && K.ground.layers==4 && W.ground_vb!=-1 && array_length(K.gates)==5 && array_length(K.holes)==2;
+                wp_check(okk,"the castle stands from its kit on one ground of five materials, with five closures and the two openings of the abyss ("+(is_struct(K) ? string(K.n) : "no kit")+")");
+                var fades=0,fade_hide=0,loose=0;
+                if(is_struct(K))for(var q=0;q<K.n;q++){var nm=K.names[K.pp[q]];if(K.pf[q]&2){fades++;if(K.pf[q]&1)fade_hide++;}if((K.pf[q]&1) && string_pos("tuerbogen",nm)==0 && string_pos("torpfosten",nm)==0 && string_pos("fundort_",nm)!=1 && !w3_blocked(K.px[q],K.py[q],0))loose++;} // the places of a run keep their middle free
+                wp_check(fades>=9 && fade_hide==0 && W.fade[3]>0,"gate frames and birches fade around the hero and never hide a figure ("+string(fades)+")");
+                wp_check(okk && loose==0,"everything that can hide a figure stands on blocked ground of the floor plan ("+string(loose)+" on free ground)");
+                wp_check(array_length(W.lights)>=20 && array_length(W.pix.flames)>=20,"lanterns, fire bowls, the hearth and candles shine and burn ("+string(array_length(W.lights))+", "+string(array_length(W.pix.flames))+")");
+                var sl=0;for(var i=0;i<array_length(W.lights);i++)if(W.lights[i][0]==2 && point_distance(W.lights[i][1],W.lights[i][2],L.start[0],L.start[1])<400)sl++;
+                wp_check(sl>=4,"the lanterns of the gatehouse light the start ("+string(sl)+")");
                 wp_check(dwp_level_enabled() && s.built && s.fixed && s.phase=="open" && array_length(s.gates)==5 && s.gate_open<0,"the upper court is the boss place with five gates, none chosen before minute 25");
                 var open_ok=true;for(var i=0;i<array_length(s.gates);i++)if(w3_blocked(s.gates[i].x,s.gates[i].y,10) || w3_blocked(s.gates[i].ox,s.gates[i].oy,20))open_ok=false;
                 wp_check(open_ok && array_length(W.gates_shut)==0,"every gate and the ground in front of it is free");
@@ -476,7 +487,10 @@ function wp_controller_tick() {
                     var o=s.gate_open,nshut=0,sealed=true;
                     for(var i=0;i<array_length(s.gates);i++){var g=s.gates[i];if(i==o){if(g.shut || w3_blocked(g.x,g.y,10))sealed=false;}else{if(g.shut)nshut++;if(!g.shut || !w3_blocked(g.x,g.y,0))sealed=false;}}
                     wp_check(s.phase=="closing" && o>=0 && s.gates[o].side==0 && s.seed==global.dwp_seed_override,"at minute 25 the mist starts and the seed of the run opens the west gate (gate "+string(o)+", "+dwp_gate_name(o)+")");
-                    wp_check(sealed && nshut==4 && array_length(global.w3.gates_shut)==4 && global.w3.gate_vb!=-1,"the four other gates, all out of view, are closed and block feet ("+string(nshut)+")");
+                    wp_check(sealed && nshut==4 && array_length(global.w3.gates_shut)==4,"the four other gates, all out of view, are closed and block feet ("+string(nshut)+")");
+                    var K=global.w3.kit,cl=0;
+                    for(var j=0;j<array_length(K.gates);j++){var c=K.gates[j];if(!array_contains(global.w3.gates_shut,c[0]))continue;for(var q=0;q<K.n;q++)if(K.pp[q]==c[1] && point_distance(K.px[q],K.py[q],c[2],c[3])<1){cl++;break;}}
+                    wp_check(global.w3.gate_vb==-1 && cl==4,"in each closed gate stands the portcullis of the kit placed for it, no grey block ("+string(cl)+")");
                     wp_check(wp_w3_reach(pl.x,pl.y,s.cx,s.cy,-1) && !wp_w3_reach(pl.x,pl.y,s.cx,s.cy,o),"the free ground leads into the upper court, and only through the open gate");
                     wp_check(string_pos(dwp_gate_name(o),s.msg)>0 && string_pos("Oberen Hof",s.msg)>0,"the message names the open gate and the upper court ("+s.msg+")");
                 }

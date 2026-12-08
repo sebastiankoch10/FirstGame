@@ -5,7 +5,7 @@ updated: 2026-12-08
 # Level & Welten
 
 ## Zweck
-Vier Welten, alle echtes 3D im Raum `RoomWorld3D` ([[Welt 3D]]): der Wald (Level 1, seit 06.12. mit Bausatz und Ausgestaltung von Codex; der handgebaute 2D-Wald in `Room1` bleibt bis zur Abnahme durch den Nutzer, siehe „2D-Wald“), der Tempel (Level 2, seit 06.12. mit Bausatz und Ausgestaltung von Codex) der Versunkene Tempel (Level 3; 05.–06.12. Level 2 „Versunkener Schrein“) und seit 08.12. Burg Nebelgrat (Level 4, erstes Level von Akt 2, vorerst als Graumodell aus dem Grundriss). Sumpf und Aschenfrost-Ruinen sind auf Nutzerauftrag aus dem Spiel entfernt (Räume, Layouts und 391 Sprites gelöscht; Git-Historie).
+Vier Welten, alle echtes 3D im Raum `RoomWorld3D` ([[Welt 3D]]): der Wald (Level 1, seit 06.12. mit Bausatz und Ausgestaltung von Codex; der handgebaute 2D-Wald in `Room1` bleibt bis zur Abnahme durch den Nutzer, siehe „2D-Wald“), der Tempel (Level 2, seit 06.12. mit Bausatz und Ausgestaltung von Codex) der Versunkene Tempel (Level 3; 05.–06.12. Level 2 „Versunkener Schrein“) und seit 08.12. Burg Nebelgrat (Level 4, erstes Level von Akt 2, mit Bausatz und Ausgestaltung von Claude). Sumpf und Aschenfrost-Ruinen sind auf Nutzerauftrag aus dem Spiel entfernt (Räume, Layouts und 391 Sprites gelöscht; Git-Historie).
 
 ## Wichtige Dateien
 - `scripts/level_worlds`: Leveldefinitionen (Schwierigkeit, Wetter, Musik, Boss-Gewichte), Gegnerpools.

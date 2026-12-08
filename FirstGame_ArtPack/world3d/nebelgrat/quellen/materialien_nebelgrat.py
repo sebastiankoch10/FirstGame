@@ -187,10 +187,11 @@ def grain(seed: int, amount=1.0, size=S):
 
 # ------------------------------------------------------------------ ground (8 m a tile)
 def boden_schieferplatten():
-    """E1: irregular polygonal flagstones of split slate, dark fine joints, faint moss in some corners."""
+    """E1: irregular polygonal flagstones of split slate (about 0.7 m, 08.12.: half the size of the first ones, which
+    looked twice the height of a figure), dark fine joints, faint moss in some corners."""
     rng = np.random.default_rng(81201)
-    pts = relax(rng.random((64, 2)).astype(np.float32) * S, 3)
-    idx, d1, d2 = voronoi(pts, warp=22, seed=81201)
+    pts = relax(rng.random((128, 2)).astype(np.float32) * S, 3)
+    idx, d1, d2 = voronoi(pts, warp=16, seed=81201)
     edge = d2 - d1
     n = len(pts)
     cols = tone((100, 105, 114), 6, 0, 3, n)

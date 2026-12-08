@@ -13,7 +13,8 @@ saved frame is exactly one game frame (saving PNGs slows the game, the film does
   python tests/tools/record_scene.py dragonfilm   films of the dragon attacks with depth effects (film_*.webp, film_sheet.png)
   python tests/tools/record_scene.py dragonult    the dragon's written fight in five minutes (ultimate_zeitraffer.webp, ultimate_sheet.png)
   python tests/tools/record_scene.py dragonult --boss hydra   the hydra's written fight in about three and a half minutes (same files)
-  python tests/tools/record_scene.py w3tour [--minute N] [--hits 6] [--learn FIREBALL] [--full]   sunken temple (level 3): eight places
+  python tests/tools/record_scene.py w3tour [--minute N] [--hits 6] [--learn FIREBALL] [--full] [--level 3]   sunken temple (level 3): eight
+         places; --level 3: twelve places of the castle Nebelgrat (level 4)
   python tests/tools/record_scene.py w3gates [--level 0|1|2] [--ability SEED] [--full]   3D levels: the gates of the boss place after minute 25
          with a fight at each, the hero behind a wall and the places of the run, two labelled pictures per place (pictures in <work>/dragon, overview dragon_sheet_*.png)
   Options: --start N (game frames after setup), --frames N, --every N (2 = 30 fps), --crop WxH (centred, 0 = full),
@@ -261,7 +262,7 @@ def main():
     if a.minute is None:
         a.minute = 0 if a.scene == 'w3tour' else 10
     if a.scene == 'w3tour':
-        a.level = 2  # the tour is the one of the sunken temple
+        a.level = 3 if a.level == 3 else 2  # the tour of the sunken temple, or of the castle with --level 3
     if a.level is None:
         a.level = 2 if a.scene == 'w3gates' else 0  # the gates: the sunken temple unless a level is named
     macros = {'SC_SCENE': f'"{a.scene}"', 'SC_CLASS': f'"{cls}"', 'SC_LEVEL_INDEX': a.level, 'SC_SPELL': spell_id(a.spell),

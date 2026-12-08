@@ -39,6 +39,7 @@ uniform vec2 u_part;      // 1: a decal (the alpha of its texture is its cover),
 uniform sampler2D u_shade;
 uniform vec4 u_shade_k;   // 1 / width, 1 / height of the level; share of the moonlight and of the sky light a shadow takes
 uniform vec2 u_inner;     // rooms without a roof (blue of the shade map, the castle): share of the sky light and of the sun they lose
+uniform vec3 u_inner_col; // and the warm light of their hearths and lanterns that takes part of its place (warm guard rooms, user 07.12.)
 uniform vec4 u_water;     // height of the surface over the floor, time, strength of the net of light, depth tint
 uniform vec3 u_water_col;
 uniform vec2 u_depth;     // distances that map to alpha 0 and 1
@@ -87,7 +88,7 @@ void main() {
     float sh = shm.r * up * smoothstep(-40.0, -18.0, v_w.z);
     // a room without a roof: everything in it below the top of its walls (about 3.2 m) as if under a roof
     float inn = shm.b * smoothstep(-180.0, -150.0, v_w.z);
-    vec3 light = mix(u_amb_bot, u_amb_top, up) * (1.0 - u_shade_k.w * sh) * (1.0 - u_inner.x * inn) + u_sun_col * d * (1.0 - u_shade_k.z * sh) * (1.0 - u_inner.y * inn);
+    vec3 light = mix(u_amb_bot, u_amb_top, up) * (1.0 - u_shade_k.w * sh) * (1.0 - u_inner.x * inn) + u_sun_col * d * (1.0 - u_shade_k.z * sh) * (1.0 - u_inner.y * inn) + u_inner_col * inn;
     // lights of the 2D system
     vec2 uv = (v_w.xy - u_lm_rect.xy) * u_lm_rect.zw;
     vec3 m = texture2D(u_lm, uv).rgb;

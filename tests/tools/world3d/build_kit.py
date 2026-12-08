@@ -84,6 +84,13 @@ KITS = {
                                    ('bodenkarte.png', 'G', 'materialien/waldboden_laub/waldboden_laub_farbe.png'),
                                    ('bodenkarte.png', 'B', 'materialien/weg_platten/weg_platten_farbe.png'),
                                    ('bodenkarte_2.png', 'R', 'materialien/bosslichtung_boden/bosslichtung_boden_farbe.png')]}},
+    # the castle Claude built (08.12.2026): slate slabs, cobbles on the ways, the great blocks of the upper court, tiles in
+    # the rooms, turf at the feet of walls; no water, the sites come from the placement
+    'nebelgrat': {'ground': {'base': 'materialien/boden_schieferplatten/boden_schieferplatten_farbe.png',
+                             'layers': [('bodenkarte.png', 'R', 'materialien/boden_kopfstein/boden_kopfstein_farbe.png'),
+                                        ('bodenkarte.png', 'G', 'materialien/boden_quader/boden_quader_farbe.png'),
+                                        ('bodenkarte.png', 'B', 'materialien/boden_fliesen/boden_fliesen_farbe.png'),
+                                        ('bodenkarte_2.png', 'R', 'materialien/boden_grasnarbe/boden_grasnarbe_farbe.png')]}},
 }
 # worlds whose kit is prepared but not in the game yet: --dry reads them like KITS (none since the forest joined, 06.12.)
 PENDING: dict[str, dict] = {}
