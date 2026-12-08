@@ -1,0 +1,42 @@
+{
+  "name": "laternenpfahl",
+  "masse_m": [
+    0.5,
+    1.01,
+    2.3
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 142,
+  "texturen": [
+    "materialien/eisen/eisen_farbe.png",
+    "materialien/fenster/fenster_farbe.png",
+    "materialien/fenster/fenster_leuchten.png",
+    "materialien/holz_dunkel/holz_dunkel_farbe.png",
+    "materialien/schiefer_quader/schiefer_quader_farbe.png"
+  ],
+  "materialien": [
+    "eisen",
+    "fenster",
+    "holz_dunkel",
+    "schiefer_quader"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_laterne",
+      "position_m": [
+        0.0,
+        -0.6,
+        1.82
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Laternenpfahl des Wehrgangs (2,4 m), Laterne nach Sueden."
+}

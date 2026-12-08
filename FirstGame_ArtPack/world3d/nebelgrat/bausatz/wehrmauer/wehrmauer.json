@@ -1,0 +1,28 @@
+{
+  "name": "wehrmauer",
+  "masse_m": [
+    4.0,
+    1.16,
+    1.45
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 60,
+  "texturen": [
+    "materialien/schiefer_mauer/schiefer_mauer_farbe.png",
+    "materialien/schiefer_quader/schiefer_quader_farbe.png"
+  ],
+  "materialien": [
+    "schiefer_mauer",
+    "schiefer_quader"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Bruestung des Wehrgangs ueber dem Nebeltal, 4 m, 1,45 m mit niedrigen Zinnen."
+}

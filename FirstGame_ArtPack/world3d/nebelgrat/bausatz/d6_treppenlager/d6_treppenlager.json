@@ -1,0 +1,36 @@
+{
+  "name": "d6_treppenlager",
+  "masse_m": [
+    4.85,
+    2.5,
+    2.508
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 294,
+  "texturen": [
+    "materialien/esche_bretter/esche_bretter_farbe.png",
+    "materialien/holz_dunkel/holz_dunkel_farbe.png",
+    "materialien/indigo_stoff/indigo_stoff_farbe.png",
+    "materialien/leinen/leinen_farbe.png",
+    "materialien/schiefer_mauer/schiefer_mauer_farbe.png",
+    "materialien/schiefer_quader/schiefer_quader_farbe.png"
+  ],
+  "materialien": [
+    "esche_bretter",
+    "holz_dunkel",
+    "indigo_stoff",
+    "leinen",
+    "schiefer_mauer",
+    "schiefer_quader"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "D6: kurze Steintreppe (entlang X, steigt nach +X auf 2,4 m, Wand auf +Y) mit Kisten unter dem hohen Ende (5 x 2,6 m)."
+}

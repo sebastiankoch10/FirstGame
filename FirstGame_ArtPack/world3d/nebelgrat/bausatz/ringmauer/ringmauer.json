@@ -1,0 +1,28 @@
+{
+  "name": "ringmauer",
+  "masse_m": [
+    4.0,
+    2.3,
+    6.3
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 72,
+  "texturen": [
+    "materialien/schiefer_mauer/schiefer_mauer_farbe.png",
+    "materialien/schiefer_quader/schiefer_quader_farbe.png"
+  ],
+  "materialien": [
+    "schiefer_mauer",
+    "schiefer_quader"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Hohe Ringmauer, 4 m lang (entlang X), 2 m dick, 6,3 m mit Zinnen auf der Feldseite (+Y)."
+}

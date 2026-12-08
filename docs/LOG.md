@@ -4,6 +4,10 @@ updated: 2026-12-08
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-08 · Claude · Burg Nebelgrat Teil 3: Bausatz in Blender
+- 60 Teile, 15 578 Dreiecke: Mauer- und Brüstungsmodule, Pfeiler, Türbogen, Torrahmen, Fallgitter, Bergfried, Turm, Ring- und Wehrmauer, Fels, Klippe, Nebelmeer, Laternen, Banner, Bodenbeläge, alle gewählten Ausstattungsgruppen, fünf Fundorte; dazu eine Feuerschale und eine Wandlaterne. Lichtmarker heißen wie beim Tempel (`licht_feuer|kerze|laterne`).
+- Neu: `nebelgrat/quellen/build_bausatz_nebelgrat.py`, `vorschau_bausatz_nebelgrat.py`, `nebelgrat/bausatz/`. [[Welt 3D]] (Werkzeuge), [[DECISIONS]]. `build_kit.py --world nebelgrat --dry` PASS.
+
 ### 2026-12-08 · Claude · Burg Nebelgrat Teil 2: Materialien
 - 36 Materialien der Burg prozedural (1024 Texel, nahtlos): Böden, Schiefer, Holz, Metall, Stoff mit dem Bergzeichen, Pflanzen, Glut und Fenster mit Leuchttextur, sechs Bodenbeläge mit Alpha; jedes einzeln gesichtet.
 - Neu: `FirstGame_ArtPack/world3d/nebelgrat/quellen/materialien_nebelgrat.py`, `nebelgrat/materialien/`. [[Welt 3D]] (Werkzeuge). Keine Spieldateien, keine Tests nötig.

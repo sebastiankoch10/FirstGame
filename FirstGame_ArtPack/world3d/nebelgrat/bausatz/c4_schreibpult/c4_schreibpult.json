@@ -1,0 +1,50 @@
+{
+  "name": "c4_schreibpult",
+  "masse_m": [
+    1.11,
+    1.3053,
+    1.3552
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 256,
+  "texturen": [
+    "materialien/esche_bretter/esche_bretter_farbe.png",
+    "materialien/esche_holz/esche_holz_farbe.png",
+    "materialien/fenster/fenster_farbe.png",
+    "materialien/fenster/fenster_leuchten.png",
+    "materialien/holz_dunkel/holz_dunkel_farbe.png",
+    "materialien/indigo_banner/indigo_banner_farbe.png",
+    "materialien/kerze/kerze_farbe.png",
+    "materialien/leinen/leinen_farbe.png",
+    "materialien/messing/messing_farbe.png"
+  ],
+  "materialien": [
+    "esche_bretter",
+    "esche_holz",
+    "fenster",
+    "holz_dunkel",
+    "indigo_banner",
+    "kerze",
+    "leinen",
+    "messing"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_kerze",
+      "position_m": [
+        0.42,
+        0.3,
+        1.3252
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "C4: Schreibpult mit Karte, Rollen, Kerze und Hocker (Kerzenlicht)."
+}

@@ -1,0 +1,26 @@
+{
+  "name": "decal_risse",
+  "masse_m": [
+    2.0,
+    2.0,
+    0.0
+  ],
+  "tiefster_punkt_m": 0.012,
+  "dreiecke": 2,
+  "texturen": [
+    "materialien/decal_risse/decal_risse_farbe.png"
+  ],
+  "materialien": [
+    "decal_risse"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Flacher Bodenbelag (risse), 2.0 m, wird ueber den Boden gemischt."
+}

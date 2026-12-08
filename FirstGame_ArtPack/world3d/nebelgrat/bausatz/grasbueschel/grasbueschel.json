@@ -1,0 +1,26 @@
+{
+  "name": "grasbueschel",
+  "masse_m": [
+    1.589,
+    1.5733,
+    0.5445
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 30,
+  "texturen": [
+    "materialien/gras_buschel/gras_buschel_farbe.png"
+  ],
+  "materialien": [
+    "gras_buschel"
+  ],
+  "licht_marker": [],
+  "schwingt": true,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Grasbueschel am Fuss von Mauern und Felsen (1,4 m Flaeche)."
+}

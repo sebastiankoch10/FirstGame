@@ -1,0 +1,34 @@
+{
+  "name": "fundort_ruine",
+  "masse_m": [
+    4.6335,
+    4.496,
+    2.24
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 208,
+  "texturen": [
+    "materialien/gras_buschel/gras_buschel_farbe.png",
+    "materialien/indigo_stoff/indigo_stoff_farbe.png",
+    "materialien/messing/messing_farbe.png",
+    "materialien/schiefer_mauer/schiefer_mauer_farbe.png",
+    "materialien/schiefer_quader/schiefer_quader_farbe.png"
+  ],
+  "materialien": [
+    "gras_buschel",
+    "indigo_stoff",
+    "messing",
+    "schiefer_mauer",
+    "schiefer_quader"
+  ],
+  "licht_marker": [],
+  "schwingt": true,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Fundort Ruine: eingestuerzte Mauerecke mit Truemmern; Mitte frei."
+}

@@ -1,0 +1,26 @@
+{
+  "name": "decal_laub",
+  "masse_m": [
+    2.4,
+    2.4,
+    0.0
+  ],
+  "tiefster_punkt_m": 0.012,
+  "dreiecke": 2,
+  "texturen": [
+    "materialien/decal_laub/decal_laub_farbe.png"
+  ],
+  "materialien": [
+    "decal_laub"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Flacher Bodenbelag (laub), 2.4 m, wird ueber den Boden gemischt."
+}

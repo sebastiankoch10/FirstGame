@@ -1,0 +1,48 @@
+{
+  "name": "c7_buecherregal",
+  "masse_m": [
+    2.147,
+    0.6,
+    2.2862
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 242,
+  "texturen": [
+    "materialien/buecher/buecher_farbe.png",
+    "materialien/esche_bretter/esche_bretter_farbe.png",
+    "materialien/esche_holz/esche_holz_farbe.png",
+    "materialien/fenster/fenster_farbe.png",
+    "materialien/fenster/fenster_leuchten.png",
+    "materialien/kerze/kerze_farbe.png",
+    "materialien/leinen/leinen_farbe.png",
+    "materialien/messing/messing_farbe.png"
+  ],
+  "materialien": [
+    "buecher",
+    "esche_bretter",
+    "esche_holz",
+    "fenster",
+    "kerze",
+    "leinen",
+    "messing"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_kerze",
+      "position_m": [
+        0.75,
+        -0.1,
+        1.63
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "C7: Buecherregal mit Kerze (2,2 x 0,8 m, 2,2 m); Kerzenlicht."
+}

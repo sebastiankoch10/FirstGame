@@ -1,0 +1,30 @@
+{
+  "name": "torrahmen",
+  "masse_m": [
+    9.4,
+    1.8,
+    5.068
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 672,
+  "texturen": [
+    "materialien/eisen/eisen_farbe.png",
+    "materialien/messing/messing_farbe.png",
+    "materialien/schiefer_quader/schiefer_quader_farbe.png"
+  ],
+  "materialien": [
+    "eisen",
+    "messing",
+    "schiefer_quader"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Rahmen eines Tores des Oberen Hofs (6 m), Torsturz auf 3,7 m mit hochgezogenem Fallgitter. Rolle ueberhang (blendet um den Helden aus)."
+}

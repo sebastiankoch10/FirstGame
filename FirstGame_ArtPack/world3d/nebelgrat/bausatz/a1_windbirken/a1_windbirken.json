@@ -1,0 +1,32 @@
+{
+  "name": "a1_windbirken",
+  "masse_m": [
+    4.8909,
+    2.6079,
+    4.9304
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 532,
+  "texturen": [
+    "materialien/birke_laub/birke_laub_farbe.png",
+    "materialien/birke_rinde/birke_rinde_farbe.png",
+    "materialien/gras_buschel/gras_buschel_farbe.png",
+    "materialien/schiefer_quader/schiefer_quader_farbe.png"
+  ],
+  "materialien": [
+    "birke_laub",
+    "birke_rinde",
+    "gras_buschel",
+    "schiefer_quader"
+  ],
+  "licht_marker": [],
+  "schwingt": true,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "A1: zwei windgebeugte Birken (bis 5 m) mit Schieferbrocken und Gras; Kronen schwingen."
+}

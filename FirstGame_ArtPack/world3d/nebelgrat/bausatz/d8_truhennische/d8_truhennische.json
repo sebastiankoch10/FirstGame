@@ -1,0 +1,48 @@
+{
+  "name": "d8_truhennische",
+  "masse_m": [
+    1.84,
+    1.144,
+    1.355
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 204,
+  "texturen": [
+    "materialien/eisen/eisen_farbe.png",
+    "materialien/esche_bretter/esche_bretter_farbe.png",
+    "materialien/fenster/fenster_farbe.png",
+    "materialien/fenster/fenster_leuchten.png",
+    "materialien/holz_dunkel/holz_dunkel_farbe.png",
+    "materialien/leinen/leinen_farbe.png",
+    "materialien/messing/messing_farbe.png",
+    "materialien/schiefer_mauer/schiefer_mauer_farbe.png"
+  ],
+  "materialien": [
+    "eisen",
+    "esche_bretter",
+    "fenster",
+    "holz_dunkel",
+    "leinen",
+    "messing",
+    "schiefer_mauer"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_laterne",
+      "position_m": [
+        -0.65,
+        -0.45,
+        0.185
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "D8: offene Truhe in einer niedrigen Schiefernische mit Laterne (Rueckwand +Y); Laternenlicht."
+}

@@ -1,0 +1,40 @@
+{
+  "name": "a3_ziehbrunnen",
+  "masse_m": [
+    2.85,
+    2.4029,
+    3.2771
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 468,
+  "texturen": [
+    "materialien/eisen/eisen_farbe.png",
+    "materialien/esche_bretter/esche_bretter_farbe.png",
+    "materialien/esche_holz/esche_holz_farbe.png",
+    "materialien/messing/messing_farbe.png",
+    "materialien/schiefer_dach/schiefer_dach_farbe.png",
+    "materialien/schiefer_quader/schiefer_quader_farbe.png",
+    "materialien/seil/seil_farbe.png",
+    "materialien/wasser/wasser_farbe.png"
+  ],
+  "materialien": [
+    "eisen",
+    "esche_bretter",
+    "esche_holz",
+    "messing",
+    "schiefer_dach",
+    "schiefer_quader",
+    "seil",
+    "wasser"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "A3: Ziehbrunnen aus grauem Mauerwerk mit Schieferdach, Kurbel und Eimer (Grundriss r 1,3 m, 3,2 m)."
+}

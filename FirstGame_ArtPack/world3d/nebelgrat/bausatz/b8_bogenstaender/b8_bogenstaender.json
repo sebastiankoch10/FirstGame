@@ -1,0 +1,36 @@
+{
+  "name": "b8_bogenstaender",
+  "masse_m": [
+    2.433,
+    0.905,
+    1.7096
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 616,
+  "texturen": [
+    "materialien/eisen/eisen_farbe.png",
+    "materialien/esche_bretter/esche_bretter_farbe.png",
+    "materialien/esche_holz/esche_holz_farbe.png",
+    "materialien/holz_dunkel/holz_dunkel_farbe.png",
+    "materialien/leinen/leinen_farbe.png",
+    "materialien/messing/messing_farbe.png"
+  ],
+  "materialien": [
+    "eisen",
+    "esche_bretter",
+    "esche_holz",
+    "holz_dunkel",
+    "leinen",
+    "messing"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "B8: Bogenstaender mit vier Boegen, zwei Koecher, beschlagene Truhe (2,6 x 1,2 m)."
+}

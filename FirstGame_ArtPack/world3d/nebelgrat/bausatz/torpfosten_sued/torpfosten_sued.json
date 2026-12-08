@@ -1,0 +1,28 @@
+{
+  "name": "torpfosten_sued",
+  "masse_m": [
+    8.0,
+    1.1,
+    2.28
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 252,
+  "texturen": [
+    "materialien/messing/messing_farbe.png",
+    "materialien/schiefer_quader/schiefer_quader_farbe.png"
+  ],
+  "materialien": [
+    "messing",
+    "schiefer_quader"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Pfosten des Suedtors des Oberen Hofs in der niedrigen Mauer (1,2 m), ohne Sturz."
+}

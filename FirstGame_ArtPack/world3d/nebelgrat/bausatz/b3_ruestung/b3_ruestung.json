@@ -1,0 +1,34 @@
+{
+  "name": "b3_ruestung",
+  "masse_m": [
+    1.5817,
+    0.9,
+    1.9755
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 258,
+  "texturen": [
+    "materialien/eisen/eisen_farbe.png",
+    "materialien/esche_holz/esche_holz_farbe.png",
+    "materialien/holz_dunkel/holz_dunkel_farbe.png",
+    "materialien/indigo_stoff/indigo_stoff_farbe.png",
+    "materialien/messing/messing_farbe.png"
+  ],
+  "materialien": [
+    "eisen",
+    "esche_holz",
+    "holz_dunkel",
+    "indigo_stoff",
+    "messing"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "B3: Ruestung auf dem Staender, Helm mit Busch, Deckenstapel (r 0,7 m, 1,9 m)."
+}

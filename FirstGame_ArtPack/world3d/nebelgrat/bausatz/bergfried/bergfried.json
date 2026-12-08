@@ -1,0 +1,58 @@
+{
+  "name": "bergfried",
+  "masse_m": [
+    14.4,
+    8.7,
+    11.8
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 1444,
+  "texturen": [
+    "materialien/eisen/eisen_farbe.png",
+    "materialien/esche_bretter/esche_bretter_farbe.png",
+    "materialien/fenster/fenster_farbe.png",
+    "materialien/fenster/fenster_leuchten.png",
+    "materialien/indigo_banner/indigo_banner_farbe.png",
+    "materialien/messing/messing_farbe.png",
+    "materialien/schiefer_dach/schiefer_dach_farbe.png",
+    "materialien/schiefer_mauer/schiefer_mauer_farbe.png",
+    "materialien/schiefer_quader/schiefer_quader_farbe.png"
+  ],
+  "materialien": [
+    "eisen",
+    "esche_bretter",
+    "fenster",
+    "indigo_banner",
+    "messing",
+    "schiefer_dach",
+    "schiefer_mauer",
+    "schiefer_quader"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_laterne",
+      "position_m": [
+        -3.1,
+        -4.2,
+        3.44
+      ]
+    },
+    {
+      "art": "licht_laterne",
+      "position_m": [
+        3.1,
+        -4.2,
+        3.44
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Bergfried am Nordrand des Oberen Hofs (Grundriss 14 x 7,5 m, 9 m, mit Dach 11,8 m): Schaustueck des Bossplatzes."
+}

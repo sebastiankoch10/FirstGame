@@ -1,0 +1,32 @@
+{
+  "name": "fundort_quelle",
+  "masse_m": [
+    1.8817,
+    2.259,
+    1.7
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 258,
+  "texturen": [
+    "materialien/gras_buschel/gras_buschel_farbe.png",
+    "materialien/messing/messing_farbe.png",
+    "materialien/schiefer_quader/schiefer_quader_farbe.png",
+    "materialien/wasser/wasser_farbe.png"
+  ],
+  "materialien": [
+    "gras_buschel",
+    "messing",
+    "schiefer_quader",
+    "wasser"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Fundort Quelle: Steinbecken mit Messingspeier an einem Pfeiler; Mitte frei."
+}

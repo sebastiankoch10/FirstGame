@@ -1,0 +1,28 @@
+{
+  "name": "bruestung_2m",
+  "masse_m": [
+    2.0,
+    1.16,
+    1.1
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 24,
+  "texturen": [
+    "materialien/schiefer_mauer/schiefer_mauer_farbe.png",
+    "materialien/schiefer_quader/schiefer_quader_farbe.png"
+  ],
+  "materialien": [
+    "schiefer_mauer",
+    "schiefer_quader"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Niedrige Suedwand der Raeume (Bruestung bis 1,1 m), 2 m lang."
+}

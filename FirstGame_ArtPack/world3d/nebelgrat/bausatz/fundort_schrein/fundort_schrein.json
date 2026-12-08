@@ -1,0 +1,70 @@
+{
+  "name": "fundort_schrein",
+  "masse_m": [
+    2.4,
+    0.9,
+    2.45
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 155,
+  "texturen": [
+    "materialien/fenster/fenster_farbe.png",
+    "materialien/fenster/fenster_leuchten.png",
+    "materialien/holz_dunkel/holz_dunkel_farbe.png",
+    "materialien/kerze/kerze_farbe.png",
+    "materialien/messing/messing_farbe.png",
+    "materialien/schiefer_mauer/schiefer_mauer_farbe.png",
+    "materialien/schiefer_quader/schiefer_quader_farbe.png"
+  ],
+  "materialien": [
+    "fenster",
+    "holz_dunkel",
+    "kerze",
+    "messing",
+    "schiefer_mauer",
+    "schiefer_quader"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_kerze",
+      "position_m": [
+        -0.5,
+        1.45,
+        1.11
+      ]
+    },
+    {
+      "art": "licht_kerze",
+      "position_m": [
+        -0.2,
+        1.45,
+        1.11
+      ]
+    },
+    {
+      "art": "licht_kerze",
+      "position_m": [
+        0.25,
+        1.45,
+        1.17
+      ]
+    },
+    {
+      "art": "licht_kerze",
+      "position_m": [
+        0.55,
+        1.45,
+        1.17
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Fundort Schrein: Wandschrein mit dem Bergzeichen aus Messing und Kerzen; Kerzenlicht; Mitte frei."
+}

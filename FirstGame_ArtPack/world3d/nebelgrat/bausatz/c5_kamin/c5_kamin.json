@@ -1,0 +1,52 @@
+{
+  "name": "c5_kamin",
+  "masse_m": [
+    3.4,
+    2.05,
+    2.6
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 374,
+  "texturen": [
+    "materialien/eisen/eisen_farbe.png",
+    "materialien/esche_bretter/esche_bretter_farbe.png",
+    "materialien/esche_holz/esche_holz_farbe.png",
+    "materialien/glut/glut_farbe.png",
+    "materialien/glut/glut_leuchten.png",
+    "materialien/holz_dunkel/holz_dunkel_farbe.png",
+    "materialien/indigo_banner/indigo_banner_farbe.png",
+    "materialien/messing/messing_farbe.png",
+    "materialien/schiefer_mauer/schiefer_mauer_farbe.png",
+    "materialien/schiefer_quader/schiefer_quader_farbe.png"
+  ],
+  "materialien": [
+    "eisen",
+    "esche_bretter",
+    "esche_holz",
+    "glut",
+    "holz_dunkel",
+    "indigo_banner",
+    "messing",
+    "schiefer_mauer",
+    "schiefer_quader"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_feuer",
+      "position_m": [
+        0.0,
+        0.1,
+        0.7
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "C5: Kamin mit Feuer, Banner, Besteck und Bank (3,4 x 1,6 m, 2,6 m); Feuerlicht."
+}

@@ -1,0 +1,28 @@
+{
+  "name": "fallgitter",
+  "masse_m": [
+    6.14,
+    0.14,
+    3.6
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 252,
+  "texturen": [
+    "materialien/eisen/eisen_farbe.png",
+    "materialien/holz_dunkel/holz_dunkel_farbe.png"
+  ],
+  "materialien": [
+    "eisen",
+    "holz_dunkel"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Fallgitter in einem geschlossenen Tor des Oberen Hofs (6 m x 3,6 m), Eisen und Holz."
+}

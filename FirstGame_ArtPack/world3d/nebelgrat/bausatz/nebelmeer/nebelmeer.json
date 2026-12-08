@@ -1,0 +1,26 @@
+{
+  "name": "nebelmeer",
+  "masse_m": [
+    120.0,
+    120.0,
+    5.5403
+  ],
+  "tiefster_punkt_m": -1.2194,
+  "dreiecke": 282,
+  "texturen": [
+    "materialien/nebelmeer/nebelmeer_farbe.png"
+  ],
+  "materialien": [
+    "nebelmeer"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Nebelmeer im Tal, 120 x 120 m, mit Nebelballen; die Ausgestaltung setzt es tief unter den Rand."
+}

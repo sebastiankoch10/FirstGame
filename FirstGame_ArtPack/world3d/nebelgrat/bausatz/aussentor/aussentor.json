@@ -1,0 +1,32 @@
+{
+  "name": "aussentor",
+  "masse_m": [
+    8.4,
+    1.6,
+    2.656
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 408,
+  "texturen": [
+    "materialien/eisen/eisen_farbe.png",
+    "materialien/holz_dunkel/holz_dunkel_farbe.png",
+    "materialien/messing/messing_farbe.png",
+    "materialien/schiefer_quader/schiefer_quader_farbe.png"
+  ],
+  "materialien": [
+    "eisen",
+    "holz_dunkel",
+    "messing",
+    "schiefer_quader"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Aussentor im niedrigen Suedrand: zwei Pfosten und ein niedriges Fallgitter, durchsichtig, damit es den Helden am Start nicht verdeckt."
+}

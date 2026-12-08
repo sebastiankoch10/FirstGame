@@ -1,0 +1,38 @@
+{
+  "name": "c1_etagenbett",
+  "masse_m": [
+    2.233,
+    1.533,
+    2.0139
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 370,
+  "texturen": [
+    "materialien/esche_bretter/esche_bretter_farbe.png",
+    "materialien/esche_holz/esche_holz_farbe.png",
+    "materialien/holz_dunkel/holz_dunkel_farbe.png",
+    "materialien/indigo_banner/indigo_banner_farbe.png",
+    "materialien/indigo_stoff/indigo_stoff_farbe.png",
+    "materialien/leinen/leinen_farbe.png",
+    "materialien/messing/messing_farbe.png"
+  ],
+  "materialien": [
+    "esche_bretter",
+    "esche_holz",
+    "holz_dunkel",
+    "indigo_banner",
+    "indigo_stoff",
+    "leinen",
+    "messing"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "C1: Etagenbett mit Decken, Kissen, Leiter und Truhe; lange Seite entlang X (2,4 x 1,2 m, 1,9 m)."
+}

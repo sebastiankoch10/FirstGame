@@ -1,0 +1,38 @@
+{
+  "name": "wandlaterne",
+  "masse_m": [
+    0.32,
+    0.68,
+    0.79
+  ],
+  "tiefster_punkt_m": 2.02,
+  "dreiecke": 130,
+  "texturen": [
+    "materialien/eisen/eisen_farbe.png",
+    "materialien/fenster/fenster_farbe.png",
+    "materialien/fenster/fenster_leuchten.png"
+  ],
+  "materialien": [
+    "eisen",
+    "fenster"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_laterne",
+      "position_m": [
+        0.0,
+        -0.46,
+        2.22
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Wandlaterne an einem Eisenarm (Platte an der Wand, Wand auf +Y, Laterne auf 2 m); Laternenlicht."
+}

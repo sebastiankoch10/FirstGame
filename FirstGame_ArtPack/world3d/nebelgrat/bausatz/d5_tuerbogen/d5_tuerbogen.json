@@ -1,0 +1,44 @@
+{
+  "name": "d5_tuerbogen",
+  "masse_m": [
+    6.72,
+    1.714,
+    3.4
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 530,
+  "texturen": [
+    "materialien/eisen/eisen_farbe.png",
+    "materialien/esche_bretter/esche_bretter_farbe.png",
+    "materialien/fenster/fenster_farbe.png",
+    "materialien/fenster/fenster_leuchten.png",
+    "materialien/schiefer_mauer/schiefer_mauer_farbe.png",
+    "materialien/schiefer_quader/schiefer_quader_farbe.png"
+  ],
+  "materialien": [
+    "eisen",
+    "esche_bretter",
+    "fenster",
+    "schiefer_mauer",
+    "schiefer_quader"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_laterne",
+      "position_m": [
+        2.35,
+        -0.95,
+        2.08
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "D5: Tuerbogen in einer hohen Wand (4 m Oeffnung entlang X), Tuer offen an der Wand, Schwelle, Wandlaterne."
+}

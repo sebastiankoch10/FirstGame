@@ -1,0 +1,28 @@
+{
+  "name": "wandbanner",
+  "masse_m": [
+    1.46,
+    0.1214,
+    2.26
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 62,
+  "texturen": [
+    "materialien/indigo_banner/indigo_banner_farbe.png",
+    "materialien/messing/messing_farbe.png"
+  ],
+  "materialien": [
+    "indigo_banner",
+    "messing"
+  ],
+  "licht_marker": [],
+  "schwingt": true,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Banner der Burg an einer Wand (1,1 x 2,2 m), schwingt; Rueckseite an der Wand (+Y)."
+}

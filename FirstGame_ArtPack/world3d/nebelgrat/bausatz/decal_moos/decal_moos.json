@@ -1,0 +1,26 @@
+{
+  "name": "decal_moos",
+  "masse_m": [
+    2.4,
+    2.4,
+    0.0
+  ],
+  "tiefster_punkt_m": 0.012,
+  "dreiecke": 2,
+  "texturen": [
+    "materialien/decal_moos/decal_moos_farbe.png"
+  ],
+  "materialien": [
+    "decal_moos"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Flacher Bodenbelag (moos), 2.4 m, wird ueber den Boden gemischt."
+}

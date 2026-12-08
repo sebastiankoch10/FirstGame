@@ -1,0 +1,32 @@
+{
+  "name": "a8_trockengestell",
+  "masse_m": [
+    2.6,
+    1.0111,
+    2.0232
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 268,
+  "texturen": [
+    "materialien/esche_holz/esche_holz_farbe.png",
+    "materialien/holz_dunkel/holz_dunkel_farbe.png",
+    "materialien/indigo_stoff/indigo_stoff_farbe.png",
+    "materialien/messing/messing_farbe.png"
+  ],
+  "materialien": [
+    "esche_holz",
+    "holz_dunkel",
+    "indigo_stoff",
+    "messing"
+  ],
+  "licht_marker": [],
+  "schwingt": true,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "A8: Trockengestell mit zwei indigofarbenen Umhaengen (schwingen) und Stiefeln."
+}

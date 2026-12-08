@@ -1,0 +1,26 @@
+{
+  "name": "klippe",
+  "masse_m": [
+    10.9228,
+    4.2261,
+    15.5223
+  ],
+  "tiefster_punkt_m": -15.4053,
+  "dreiecke": 72,
+  "texturen": [
+    "materialien/schiefer_fels/schiefer_fels_farbe.png"
+  ],
+  "materialien": [
+    "schiefer_fels"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": false,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Klippe unter dem Rand: Schieferplatten von 0 bis -16 m, Feldseite +Y (ins Tal), 8 m breit."
+}

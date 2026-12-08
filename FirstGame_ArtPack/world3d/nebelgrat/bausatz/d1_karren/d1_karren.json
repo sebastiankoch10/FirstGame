@@ -1,0 +1,36 @@
+{
+  "name": "d1_karren",
+  "masse_m": [
+    2.9225,
+    1.7732,
+    1.4526
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 362,
+  "texturen": [
+    "materialien/eisen/eisen_farbe.png",
+    "materialien/esche_bretter/esche_bretter_farbe.png",
+    "materialien/esche_holz/esche_holz_farbe.png",
+    "materialien/holz_dunkel/holz_dunkel_farbe.png",
+    "materialien/indigo_stoff/indigo_stoff_farbe.png",
+    "materialien/seil/seil_farbe.png"
+  ],
+  "materialien": [
+    "eisen",
+    "esche_bretter",
+    "esche_holz",
+    "holz_dunkel",
+    "indigo_stoff",
+    "seil"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "D1: zweiraedriger Karren mit Kisten (3,8 x 2,2 m); Deichsel nach -X."
+}

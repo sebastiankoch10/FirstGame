@@ -1,0 +1,63 @@
+{
+  "name": "fundort_altar",
+  "masse_m": [
+    2.6,
+    1.0,
+    2.333
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 288,
+  "texturen": [
+    "materialien/fenster/fenster_farbe.png",
+    "materialien/fenster/fenster_leuchten.png",
+    "materialien/glut/glut_farbe.png",
+    "materialien/glut/glut_leuchten.png",
+    "materialien/indigo_banner/indigo_banner_farbe.png",
+    "materialien/kerze/kerze_farbe.png",
+    "materialien/messing/messing_farbe.png",
+    "materialien/schiefer_quader/schiefer_quader_farbe.png"
+  ],
+  "materialien": [
+    "fenster",
+    "glut",
+    "indigo_banner",
+    "kerze",
+    "messing",
+    "schiefer_quader"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_feuer",
+      "position_m": [
+        0.0,
+        1.6,
+        1.3
+      ]
+    },
+    {
+      "art": "licht_kerze",
+      "position_m": [
+        -0.7,
+        1.45,
+        1.27
+      ]
+    },
+    {
+      "art": "licht_kerze",
+      "position_m": [
+        0.7,
+        1.45,
+        1.27
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Fundort Altar: Schieferaltar mit Glutschale, Kerzen und Banner; Feuer- und Kerzenlicht; Mitte frei."
+}

@@ -1,0 +1,34 @@
+{
+  "name": "turm",
+  "masse_m": [
+    3.7,
+    3.7,
+    8.23
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 276,
+  "texturen": [
+    "materialien/holz_dunkel/holz_dunkel_farbe.png",
+    "materialien/messing/messing_farbe.png",
+    "materialien/schiefer_dach/schiefer_dach_farbe.png",
+    "materialien/schiefer_mauer/schiefer_mauer_farbe.png",
+    "materialien/schiefer_quader/schiefer_quader_farbe.png"
+  ],
+  "materialien": [
+    "holz_dunkel",
+    "messing",
+    "schiefer_dach",
+    "schiefer_mauer",
+    "schiefer_quader"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Runder Torturm (r 1,5 m, Mauer 5 m, Dach bis 7,9 m)."
+}

@@ -1,0 +1,32 @@
+{
+  "name": "d4_seilrollen",
+  "masse_m": [
+    2.5,
+    0.2586,
+    2.0894
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 288,
+  "texturen": [
+    "materialien/eisen/eisen_farbe.png",
+    "materialien/esche_holz/esche_holz_farbe.png",
+    "materialien/messing/messing_farbe.png",
+    "materialien/seil/seil_farbe.png"
+  ],
+  "materialien": [
+    "eisen",
+    "esche_holz",
+    "messing",
+    "seil"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "D4: Seilgestell mit Seilrollen und Flaschenzug (2,6 x 1 m, 1,9 m)."
+}

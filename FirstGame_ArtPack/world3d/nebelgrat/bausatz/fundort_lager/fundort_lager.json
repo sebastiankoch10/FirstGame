@@ -1,0 +1,48 @@
+{
+  "name": "fundort_lager",
+  "masse_m": [
+    4.2495,
+    1.8992,
+    0.665
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 312,
+  "texturen": [
+    "materialien/esche_bretter/esche_bretter_farbe.png",
+    "materialien/esche_holz/esche_holz_farbe.png",
+    "materialien/glut/glut_farbe.png",
+    "materialien/glut/glut_leuchten.png",
+    "materialien/holz_dunkel/holz_dunkel_farbe.png",
+    "materialien/indigo_stoff/indigo_stoff_farbe.png",
+    "materialien/leinen/leinen_farbe.png",
+    "materialien/schiefer_quader/schiefer_quader_farbe.png"
+  ],
+  "materialien": [
+    "esche_bretter",
+    "esche_holz",
+    "glut",
+    "holz_dunkel",
+    "indigo_stoff",
+    "leinen",
+    "schiefer_quader"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_feuer",
+      "position_m": [
+        1.6,
+        1.3,
+        0.405
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "Fundort Lager: Schlafrolle, Feuerstelle, Kiste und Sack; Feuerlicht; Mitte frei."
+}

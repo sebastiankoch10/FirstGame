@@ -1,0 +1,40 @@
+{
+  "name": "a5_feuerkorb",
+  "masse_m": [
+    2.8326,
+    0.94,
+    1.0457
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 370,
+  "texturen": [
+    "materialien/eisen/eisen_farbe.png",
+    "materialien/glut/glut_farbe.png",
+    "materialien/glut/glut_leuchten.png",
+    "materialien/schiefer_quader/schiefer_quader_farbe.png"
+  ],
+  "materialien": [
+    "eisen",
+    "glut",
+    "schiefer_quader"
+  ],
+  "licht_marker": [
+    {
+      "art": "licht_feuer",
+      "position_m": [
+        0.0,
+        0.0,
+        0.99
+      ]
+    }
+  ],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "A5: Feuerkorb aus Schmiedeeisen mit Glut und zwei Schiefersitzen; Feuerlicht und Flamme."
+}

@@ -1,0 +1,36 @@
+{
+  "name": "a4_traenke",
+  "masse_m": [
+    3.21,
+    1.522,
+    1.516
+  ],
+  "tiefster_punkt_m": 0.0,
+  "dreiecke": 272,
+  "texturen": [
+    "materialien/eisen/eisen_farbe.png",
+    "materialien/esche_bretter/esche_bretter_farbe.png",
+    "materialien/esche_holz/esche_holz_farbe.png",
+    "materialien/messing/messing_farbe.png",
+    "materialien/schiefer_quader/schiefer_quader_farbe.png",
+    "materialien/wasser/wasser_farbe.png"
+  ],
+  "materialien": [
+    "eisen",
+    "esche_bretter",
+    "esche_holz",
+    "messing",
+    "schiefer_quader",
+    "wasser"
+  ],
+  "licht_marker": [],
+  "schwingt": false,
+  "blockiert": true,
+  "ursprung_m": [
+    0,
+    0,
+    0
+  ],
+  "achsen": "Z oben, -Y Sueden, +X Osten",
+  "hinweis": "A4: Pferdetraenke aus Schiefer mit zwei Pfosten und zwei Eimern (2,8 x 1,2 m)."
+}
