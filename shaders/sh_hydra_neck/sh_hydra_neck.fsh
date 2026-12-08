@@ -1,17 +1,19 @@
 // Necks of the hydra: the toon light of the sprites (tests/tools/bosses/build_hydra.py). The lit luminance under the two
 // suns picks one of five bands, every band has its designed colour (hydra_parts_data: ramps after the shared palette),
 // so neck, heads and body have the same colours and steps. Scales on the back as plates in rows, the belly in rings,
-// the seams one step darker. What lies below the water surface is cut off.
+// the seams one step darker. What lies below the water surface is cut off; over the dry floor of the arena that is the
+// floor (the flood stands only round it).
 varying vec3 v_n;
 varying vec4 v_col;
 varying vec2 v_uv;
-varying float v_z;
+varying vec3 v_p;
 
 uniform vec4 u_sun0;          // to the light (game axes) and strength x luminance
 uniform vec4 u_sun1;
 uniform vec4 u_edges;         // lower edges of bands 1-4
 uniform float u_amb;
-uniform float u_water;        // z of the water surface (down = positive)
+uniform vec4 u_water;         // x z of the water surface (down = positive), y z of the dry floor of the arena
+uniform vec4 u_arena;         // middle of the arena's diameter (x, y), its radius, w 1 while the flood stands
 uniform vec4 u_ink;           // rgb, a = 1 in the ink pass
 uniform vec4 u_flash;         // rgb, a = 1 while the hit tint is on
 uniform vec3 u_scale[5];
@@ -24,7 +26,8 @@ vec3 pick(vec3 c0, vec3 c1, vec3 c2, vec3 c3, vec3 c4, float b) {
 }
 
 void main() {
-    if (v_z > u_water) discard;
+    float wz = (u_arena.w > 0.5 && v_p.y >= u_arena.y && length(v_p.xy - u_arena.xy) <= u_arena.z) ? u_water.y : u_water.x;
+    if (v_p.z > wz) discard;
     if (u_ink.a > 0.5) {
         gl_FragColor = vec4(u_ink.rgb, 1.0);
         return;

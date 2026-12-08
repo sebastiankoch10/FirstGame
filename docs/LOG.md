@@ -1,8 +1,13 @@
 ---
 tags: [log]
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
+
+### 2026-12-08 · Claude · Hydra Teil 2: Arena und acht Mechaniken als 3D-Körper
+- Halbkreis-Arena mit steigender Flut, acht Mechaniken (Kopfreihe, Ringwelle, Geysir, Kreuzatem, Schachbrett auf den Fliesen, Schwerer Biss, Nebel, Steigende Flut) als 3D-Körper mit eigenem Shader und 18 Tönen; Spritzer an der Wasserlinie, Ausbrüche decken ihre Trefferfläche.
+- Neu: `scripts/hydra_attacks`, `scripts/hydra_fx`, `shaders/sh_hydra_fx`, `sounds/sfx_fg_hydra_*`, `Audio/Bosses/hydra_*.wav`, `Audio/Sources/compose_hydra.py`. Geändert: `hydra_boss`, `boss_framework_v2`, `boss_hazards_v2`, `hazard_looks`, `fx_attacks`, `world3d`, `audio_manager`, `run_lives`, `sh_hydra_neck`, `tests/world_harness.gml`.
+- Stufe 3 PASS (world 210 Prüfungen mit Fall `hydra`), Aufnahmen je Mechanik PASS; `qa` und dreimal `visual-qa`. [[Boss-Design]] E4, [[DECISIONS]], [[Bosse]], [[Bugs & Ideen]] nachgezogen.
 
 ### 2026-12-07 · Codex · Hydra A mit sieben voll eingefärbten Elementköpfen
 - Variante A in Blender umgesetzt und mit je 32 offenen und geschlossenen Drehstufen pro Element exportiert. Drei Töne auf allen Schuppen, gemeinsame Leuchtbögen und alte Ansatzpunkte. Quelle in `tests/tools/bosses/build_hydra.py`, Ausgabe unter `formstudien/elementkoepfe/`.
@@ -146,21 +151,3 @@ updated: 2026-12-07
 
 ### 2026-12-06 · Codex · Urgolem
 - FirstGame_ArtPack/vfx/stil_2026-12/formen/urgolem · 96 Bilder in acht Richtungen, Wurfanker in Spalte 2. Format PASS, Einbau und Laufzeit NOT RUN.
-
-### 2026-12-06 · Claude · Grundrisse Wald und Tempel, Zugang zum Bossplatz wechselt je Lauf
-- Nutzer: Der Zugang zum Bossplatz ist je Lauf ein anderer (jedes Level, ab Minute 25); Levelfolge im Spiel Wald 1, Tempel 2, Versunkener Tempel 3. Kanon [[Kampf & Begegnungen]] 10, [[DECISIONS]]. Im Spiel noch nicht umgesetzt (Teil 2 desselben Auftrags).
-- Ein Werkzeug für alle Grundrisse: `tests/tools/world3d/build_grundriss.py` (ersetzt `build_grundriss_level2.py`; der Grundriss des Versunkenen Tempels kommt unverändert heraus), Ordner je Welt in `tests/tools/assets/art_paths.py`. Neu: `FirstGame_ArtPack/world3d/level1/grundriss/` (74 Elemente, die sieben Schauplätze von Codex) und `tempel/grundriss/` (67 Elemente, die sechs Orte von Codex), je fünf Zugänge zum Bossplatz. Prüfung der Grundrisse PASS.
-- Aufträge an Codex ergänzt (Wald dritte, Tempel zweite Fassung): fünf verschiedene Zugänge, Verschlussteile, Regeln für Bäume. [[Welt 3D]] nachgezogen. Suite `docs` PASS.
-
-### 2026-12-06 · Codex · Tempel-Stilprobe und Wald-Stilrichtung
-- `FirstGame_ArtPack/world3d/tempel/`: Haupthof mit Bodensiegel, offenem Säulengang, zwei Feuern, Waldteilen und sechs geplanten Orten. Export und Format PASS, GameMaker-Import und Laufzeit NOT RUN.
-- Der Nutzer bestätigte die Wald-Stilrichtung. Tempel-Paket 2 wartet auf das Urteil zur eigenen Stilprobe.
-
-### 2026-12-06 · Codex · Verzauberter Wald, Stilprobe
-- `FirstGame_ArtPack/world3d/level1/`: frei komponierte Mondpilzruine, 18 Teile, vier Bodenkacheln und zwei Eevee-Vorschauen mit und ohne ausgewählte Krone. Die README nennt sieben Schauplätze einschließlich Bosslichtung am Tempeltor.
-- Export und Format PASS. GameMaker-Import und Laufzeit NOT RUN. Paket 2 wartet auf das Urteil zur Stilprobe.
-
-### 2026-12-06 · Claude · Drei Level als Weg: Wald-Auftrag geändert, Auftrag Tempel neu
-- Nutzer: Wald → Tempel (neues Level 2) → Versunkener Tempel (bisher Level 2); ab Minute 25 zum Übergang ins nächste Level; Wald mit kreativer Freiheit, ohne Tempelhof. Kanon ([[Leitbild]], [[Kampf & Begegnungen]] 10, [[Visuelles Leitbild & Animation]] 4.3, [[Progression & Builds]]), [[DECISIONS]], Roadmap K48/K49, [[Welt 3D]], [[Bugs & Ideen]].
-- Geändert: `FirstGame_ArtPack/world3d/AUFTRAG_CODEX_WELT3D_LEVEL1_2026-12.md` (zweite Fassung). Neu: `FirstGame_ArtPack/world3d/AUFTRAG_CODEX_WELT3D_TEMPEL_2026-12.md`.
-- Kein Spielcode geändert, die Levelfolge im Spiel ist nicht umgestellt. Suite `docs` PASS.

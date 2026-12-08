@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"hydra_attacks",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"hydra_attacks",
+  "parent":{
+    "name":"Bosse",
+    "path":"folders/Skripte/Bosse.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

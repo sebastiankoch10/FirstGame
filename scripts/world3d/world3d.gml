@@ -768,6 +768,7 @@ function w3_layer_begin() {
     gpu_set_ztestenable(true);gpu_set_zwriteenable(true);gpu_set_cullmode(cull_noculling);
     gpu_set_colorwriteenable(false,false,false,false);
     w3_world_submit(false);
+    hydra_fx_depth(); // the flood and the solid bodies of the hydra's attacks hide what stands behind them (scripts/hydra_fx)
     gpu_set_colorwriteenable(true,true,true,true);gpu_set_zwriteenable(false);
     W.hidden=[];
     w3_fade_point();
@@ -935,6 +936,7 @@ function w3_present(_dx,_dy,_dw,_dh) {
     if(W.water>0)vertex_submit(W.water_vb,pr_trianglelist,mk ? K.wmask : W.white);
     if(W.deep_vb!=-1){shader_set_uniform_f(u.wmask,0,0,0,0);vertex_submit(W.deep_vb,pr_trianglelist,W.white);}
     shader_reset();
+    hydra_fx_present(lt,lx,ly,lw,lh,la); // pool, flood and the 3D bodies of the hydra's attacks (scripts/hydra_fx)
     gpu_set_colorwriteenable(true,true,true,true);gpu_set_texrepeat(false);
     gpu_set_ztestenable(false);gpu_set_zwriteenable(false);
     surface_reset_target();

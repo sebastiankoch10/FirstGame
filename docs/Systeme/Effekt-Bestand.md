@@ -1,6 +1,6 @@
 ---
 tags: [system, effekte]
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 # Effekt-Bestand
 
@@ -85,6 +85,7 @@ Woraus jeder Effekt im Spiel heute besteht und was ihm zur Regel „Ein Aussehen
 | Wurfkugel des Waldwächters | Codex `flug` | `hazard_looks` | ok |
 | Blitz des Runenwächters | Code (Linien) | `hazard_looks hz_look_active` | Einbau offen (Himmelsblitz der Reaktionen) |
 | Feuerwand der Arena | Code | `dragon_ultimate dult_arena_draw` | geliefert 06.12., Einbau offen (`flammenteppich`) |
+| Hydra: Angriffskörper (Eis, Blitz, Dunkelheit, Wasser, Atemstrahl, Nebel, Flut) | Code des Agenten als 3D-Körper (Nutzer 07.12.: „ohne Codex, mach alles selbst“) | `hydra_fx`, `sh_hydra_fx` | erste Fassung 07.12., Abnahme offen |
 
 ## 6. Gegner im Wald
 | Effekt | Machart | Stelle | Stand |

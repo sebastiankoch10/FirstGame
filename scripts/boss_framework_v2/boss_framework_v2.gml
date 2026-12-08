@@ -34,8 +34,8 @@ function boss_v2_catalog() {
         {id:"twins",name:"Die Zwillingshexen",kind:"twins",base_hp:13000,implemented:true,abilities:witches,required_sprite:"spr_boss_astralfire_fly_down"},
         {id:"behemoth",name:"Sumpfbehemoth",kind:"behemoth",base_hp:9200,implemented:true,abilities:swamp,required_sprite:"spr_boss_mireheart_idle_down"},
         // the hydra (07.12.2026, Boss-Design E4, scripts/hydra_boss): end boss of the sunken temple only (world = w3 key),
-        // never drawn at random (order_only); part 1 is the figure, its attacks come with part 2
-        {id:"hydra",name:"Die Hydra",kind:"hydra",base_hp:9200,implemented:true,abilities:[],required_sprite:"spr_hydra_body_idle",order_only:true,world:"schrein"}];
+        // never drawn at random (order_only); its eight attacks since part 2 (scripts/hydra_attacks)
+        {id:"hydra",name:"Die Hydra",kind:"hydra",base_hp:9200,implemented:true,abilities:hydra_abilities(),required_sprite:"spr_hydra_body_idle",order_only:true,world:"schrein"}];
 }
 function boss_v2_definition(_id) {var defs=boss_v2_catalog();for(var i=0;i<array_length(defs);i++)if(defs[i].id==_id)return defs[i];return undefined;}
 function boss_v2_available(_d) {
@@ -135,6 +135,7 @@ function boss_v2_die(_b) {
     if(_b.v2_dying)return;
     _b.v2_dying=true;_b.v2_state_age=0;_b.boss_state="dying";_b.damage=0;dult_end(_b);
     if(_b.dragon_enabled){_b.dragon_dying=true;_b.dragon_magma=[];} // the model of parts plays its death
+    if(variable_instance_exists(_b,"hyd"))hydra_reward_spot(_b); // chest and drops on the floor of the arena, not in the pool
     boss_reward_once(_b);
 }
 function boss_v2_death_step(_b,_dt) {
@@ -223,7 +224,7 @@ function boss_v2_key_index(_b,_key) {var d=boss_v2_definition(_b.boss_id);for(va
 /// Start main attack _index (1-9).
 function boss_encounter_begin(_b,_index) {
     if(_index<1 || _index>9)return;
-    if(_b.v2_kind=="dragon")dragon_encounter_begin(_b,boss_v2_definition(_b.boss_id).abilities[_index-1].key);else if(_b.v2_kind!="hydra")bv2_encounter_attack_begin(_b,_index);
+    if(_b.v2_kind=="dragon")dragon_encounter_begin(_b,boss_v2_definition(_b.boss_id).abilities[_index-1].key);else if(_b.v2_kind=="hydra")hydra_attack_begin(_b,_index);else bv2_encounter_attack_begin(_b,_index);
 }
 function boss_encounter_begin_key(_b,_key) {boss_encounter_begin(_b,boss_v2_key_index(_b,_key));}
 /// The next attack: a forced one (test mode, review), a learnable sequence (boss_choreo; so far only the dragon has

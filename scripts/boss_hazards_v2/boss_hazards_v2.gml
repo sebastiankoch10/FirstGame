@@ -101,6 +101,7 @@ function bv2_hazards_draw(_pass=0) {
     if(!variable_global_exists("bv2_hazards"))return;
     for(var i=0;i<array_length(global.bv2_hazards);i++) {
         var h=global.bv2_hazards[i],g=h.g,col=variable_struct_exists(h,"col") ? h.col : bv2_element_color(h.kind);
+        if(string_pos("hydra_",h.kind)==1)continue; // the hydra's attacks are 3D bodies in the world (scripts/hydra_fx), no picture here
         var el=hz_element_of(h.kind);
         if(h.age<h.warning) {
             // quiet: the follow-up of an impact (burning ground, a lingering trail) needs no warning of its own;

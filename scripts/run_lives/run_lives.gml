@@ -35,6 +35,7 @@ function run_life_resume_step() {
     with(ObjectBossMonster)if(hp>0) {
         hp=max_hp;boss_phase=1;
         if(variable_instance_exists(id,"v2_enabled") && v2_enabled){bv2_clear_owner(id);enc_zones=[];dragon_magma=[];v2_cycle=0;boss_encounter_state(id,"recovery",2);}
+        if(variable_instance_exists(id,"hyd")){hydra_attack_clear(id);hyd.fx=[];} // the hydra's planned hits and bodies end too (scripts/hydra_attacks)
     }
     fx_shock(pl.x,pl.y-10,c.clear_radius,4,.5);fx_heal_motes(pl,pl.max_hp*.5);fg_sfx("heal_cast");
     feedback_toast_add("Weiter! Noch "+string(run_lives_left())+(run_lives_left()==1 ? " Leben" : " Leben"),make_color_rgb(242,206,120));

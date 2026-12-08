@@ -1,6 +1,6 @@
 ---
 tags: [system, darstellung, welt3d]
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 # Welt 3D
 
@@ -47,8 +47,8 @@ Die Welt eines Levels als echtes 3D, Figuren, Gegner, Bosse, Effekte und UI blei
 
 ## Festlegungen
 - **Maßstab:** 1 m = 48 Welteinheiten; eine Figur ist 80 Einheiten (1,67 m) hoch. Blender: Z oben, −Y = Süden = zur Kamera.
-- **Kamera:** perspektivisch, vertikal 28°, Neigung 52° unter der Waagrechten, Abstand 22,6 m (1083 Einheiten). Sichtbarer Boden etwa 286 Einheiten südlich und 426 nördlich der Figur. Solange die Hydra lebt, gleitet der Blickpunkt auf einen festen Punkt 125 Einheiten südlich ihres Beckens (`hydra_focus` in `w3_camera_follow`, [[Bosse]]).
-- **Hydra (seit 07.12.):** `w3_draw_instances` ruft nach `w3_pix_under` `hydra_solid_draw`: Becken, Körper, Köpfe und Hälse (beleuchtete Röhren mit eigenem Shader) schreiben die Tiefe der Pixel-Ebene vor allen Figuren. `w3_up` hat dafür den freien Parameter `_pull` (wie weit ein Billboard zur Kamera rückt; Standard `W3_PULL`): Der Teil des Körpers unter der Wasserlinie wird mit 160 gezeichnet, damit ihn der Boden nicht verdeckt.
+- **Kamera:** perspektivisch, vertikal 28°, Neigung 52° unter der Waagrechten, Abstand 22,6 m (1083 Einheiten). Sichtbarer Boden etwa 286 Einheiten südlich und 426 nördlich der Figur. Solange die Hydra lebt, gleitet der Blickpunkt auf einen festen Punkt 150 Einheiten südlich ihres Beckens (`hydra_focus` in `w3_camera_follow`, [[Bosse]]).
+- **Hydra (seit 07.12.):** `w3_draw_instances` ruft nach `w3_pix_under` `hydra_solid_draw`: Becken, Körper, Köpfe und Hälse (beleuchtete Röhren mit eigenem Shader) schreiben die Tiefe der Pixel-Ebene vor allen Figuren. `w3_up` hat dafür den freien Parameter `_pull` (wie weit ein Billboard zur Kamera rückt; Standard `W3_PULL`): Der Teil des Körpers unter der Wasserlinie wird mit 160 gezeichnet, damit ihn der Boden nicht verdeckt. Seit Teil 2 zwei weitere Haken: `w3_layer_begin` ruft nach `w3_world_submit(false)` `hydra_fx_depth` (Flut und feste Angriffskörper schreiben die Tiefe der Pixel-Ebene), `w3_present` ruft nach dem Wasser des Levels `hydra_fx_present` (Becken, Flut und Angriffskörper in voller Auflösung mit Mondlicht, Lichtkarte und Nebel; die Entfernung im Alphakanal bleibt die des Steins). Beide tun ohne Hydra nichts ([[Bosse]] „Hydra“).
 - **Figuren:** Billboards mit Abstandsausgleich (ein Artpixel überall gleich groß, [[Leitbild]] G8), Tiefe aus dem Fußpunkt.
 - **Modelle:** OBJ mit Texturen `_farbe`, `_leuchten`, `_normal` (etwa 96 Texel je Meter), Licht-Marker als Empties `licht_<art>`, je Teil eine `<teil>.json`.
 - **Zwei Ebenen (Agent, 05.12.):** Die 3D-Welt wird in voller Ausgabeauflösung gezeichnet (scharf, [[Visuelles Leitbild & Animation]] 4.3). Die Pixel-Ebene bleibt die bisherige Fläche von 960×540 mit derselben Kamera (View- und Projektionsmatrix), hat aber einen durchsichtigen Hintergrund und bekommt vorher die Tiefe der Weltgeometrie (Tiefen-Vordurchgang in 960×540). So verdecken Säulen und Wände die Figuren über den Tiefentest, ohne dass die Pixel-Ebene umgebaut wird; die Kanten der Verdeckung liegen im Pixelraster. `render_present` legt die Pixel-Ebene über die Welt. Bodenzeichnungen gehen durch die Perspektive auf den Boden, aufrechte Bilder über die Weltmatrix an ihren Fußpunkt (konstante Pixelgröße, mit jedem Shader).

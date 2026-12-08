@@ -1,6 +1,6 @@
 ---
 tags: [system, audio]
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 # Audio
 
@@ -25,6 +25,7 @@ Musik (ein Thema mit Variante, seit 29.11.) und Soundeffekte mit zentralem Mixer
 
 ## Klänge vom 07.12.2026 (schwere Hiebe und Schläge)
 - `Audio/Sources/compose_samurai_heavy.py [--check]` erzeugt mit numpy/scipy sechs Klänge in voller Auflösung statt 8-Bit (WAV, Sound-Ressource, Eintrag in `Audio/manifest.json`): `heavy_swing`, `heavy_hit`, `heavy_ring` (drei Schichten des Samurai-Hiebs), `heavy_warn`, `heavy_slam` (Gegner, Kategorie Enemies), `heavy_counter` (perfektes Ausweichen). `fg_audio_bank` lädt sie (Liste in `scripts/audio_manager`). Erste Fassung des Agenten, Hörabnahme offen ([[Fähigkeiten, VFX & Audio]] 5).
+- `Audio/Sources/compose_hydra.py [--check]` (07.12.) erzeugt ebenso 18 Klänge der Hydra (Kategorie Bosses, `sfx_fg_hydra_*`): `hydra_rise`, `hydra_slam`, `hydra_ice`, `hydra_bolt`, `hydra_dark`, `hydra_dive`, `hydra_swell`, `hydra_wave`, `hydra_bubble`, `hydra_geyser`, `hydra_burst`, `hydra_charge`, `hydra_beam`, `hydra_hiss`, `hydra_bite`, `hydra_roar`, `hydra_mist`, `hydra_flood`; Hilfen aus `compose_samurai_heavy.py`, Liste in `scripts/audio_manager`. Hörabnahme offen ([[Bosse]] „Hydra“).
 
 ## Abhängigkeiten
 [[Level & Welten]] (Musik und Ambience je Level) · [[Speichern & Einstellungen]] · [[UI, HUD & Menüs]]

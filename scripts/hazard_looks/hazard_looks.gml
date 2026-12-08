@@ -71,6 +71,7 @@ function hz_look_active(_h,_age,_col) {
 /// Ignition (first active frame): sounds and light of the attack. True = handled (no generic light).
 function hz_look_activate(_h) {
     var k=_h.kind,g=_h.g,o=_h.owner;
+    if(string_pos("hydra_",k)==1)return true; // the hydra's bodies, sounds and light come from its own events (scripts/hydra_attacks)
     hz_look_impact_fx(_h);
     if(variable_struct_exists(_h,"enc") && (k=="dragon_meteor" || k=="dragon_magma")) {
         // one eruption sound and one flash per attack frame; further fields of that frame only glow (several flashes at
@@ -114,7 +115,7 @@ function hz_look_activate(_h) {
 /// forest enemies (their own effect pictures). At most six impacts per boss and attack frame.
 function hz_tech_activate(_h) {
     var k=_h.kind,g=_h.g,o=_h.owner;
-    if(!is_string(k) || string_pos("dragon_",k)==1 || string_pos("env_",k)==1 || string_pos("forest_",k)==1 || k=="mini_charge" || string_pos("_nova",k)>0)return; // novas: their ring (hz_look_activate)
+    if(!is_string(k) || string_pos("dragon_",k)==1 || string_pos("hydra_",k)==1 || string_pos("env_",k)==1 || string_pos("forest_",k)==1 || k=="mini_charge" || string_pos("_nova",k)>0)return; // novas: their ring (hz_look_activate)
     if(g.shape!="circle" || variable_struct_exists(_h,"cell") || variable_struct_exists(_h,"closing") || variable_struct_exists(_h,"ring_fn") || _h.expand_from>=0)return;
     if(g.radius<16 || g.radius>260 || _h.active>1.2)return;
     if(instance_exists(o)){if(!variable_instance_exists(o,"tech_at") || o.tech_at!=o.v2_clock){o.tech_at=o.v2_clock;o.tech_n=0;}if(o.tech_n>=6)return;o.tech_n++;}

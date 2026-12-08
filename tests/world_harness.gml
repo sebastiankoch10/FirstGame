@@ -562,8 +562,10 @@ function wp_controller_tick() {
             }
         } break;
         case "hydra": {
-            // The hydra of the sunken temple, part 1 (07.12.2026, scripts/hydra_boss): figure in the pool of the hall, hit
-            // shapes, the camera, the shown bite (no hit yet), never drawn at random, the death.
+            // The hydra of the sunken temple (07.12.2026, scripts/hydra_boss, hydra_attacks, hydra_fx). Part 1: figure in the
+            // pool of the hall, hit shapes, the camera, never drawn at random, the death. Part 2: the arena (the flood rises
+            // round the half circle once the hero stands in it, the hero wades at most a step into it), the eight mechanics
+            // in the catalog, a forced attack makes its hazards, a perfect dodge of the heavy bite, the chest in the arena.
             if(f==4) {
                 var b=boss_spawn("hydra"),L=w3_level(),c=hydra_config();global.wp_hy=b;
                 wp_check(instance_exists(b) && b.boss_id=="hydra" && b.v2_enabled && b.v2_kind=="hydra","the hydra spawns in the sunken temple as a main boss of its own kind");
@@ -576,7 +578,27 @@ function wp_controller_tick() {
                 var ok=true;for(var i=0;i<20;i++)if(boss_v2_pick(-1)=="hydra")ok=false;
                 wp_check(ok && boss_test_level("hydra")==2 && boss_test_level("storm_warden")==-1,"the hydra is never drawn at random; the test mode takes it to level 3");
                 wp_check(pl.y>H.by+c.pool[1] && !instance_exists(ObjectMonster),"the hero stands in front of the pool");
+                wp_check(array_length(hydra_abilities())==8 && b.v2_unlocked==8 && array_length(boss_v2_definition("hydra").abilities)==8,"eight mechanics in the catalog of the hydra, all of them unlocked");
+                global.wp_hy_haz=0;
             }
+            if(f>4 && f<=420 && instance_exists(global.wp_hy) && variable_global_exists("bv2_hazards"))for(var i=0;i<array_length(global.bv2_hazards);i++){var h=global.bv2_hazards[i];if(h.owner==global.wp_hy.id && string_pos("hydra_",h.kind)==1){global.wp_hy_haz++;break;}}
+            if(f==200) {
+                var H=global.wp_hy.hyd,A=H.arena;
+                wp_check(A.on && A.rise>=.99 && hydra_water_z(H)<=H.fz-13,"the hero in the half circle turns the arena on: the flood stands round it (rise "+string(A.rise)+")");
+                pl.x=A.cx+40;pl.y=A.cy+A.r+220;pl.xprevious=pl.x;pl.yprevious=pl.y;
+            }
+            if(f==202) {
+                var H=global.wp_hy.hyd,A=H.arena,c=hydra_config(),d=point_distance(A.cx,A.cy,pl.x,pl.y);
+                wp_check(d<=A.r+c.wade+1,"the hero wades at most "+string(c.wade)+" px into the flood ("+string(round(d-A.r))+")");
+                var M=hydra_mid(H);pl.x=M[0];pl.y=M[1];pl.xprevious=pl.x;pl.yprevious=pl.y;
+                hydra_attack_begin(global.wp_hy,3);
+                var n=0;for(var i=0;i<array_length(global.bv2_hazards);i++){var h=global.bv2_hazards[i];if(h.owner==global.wp_hy.id && h.kind=="hydra_geyser")n++;}
+                wp_check(n>0 && is_struct(H.atk) && H.atk.key=="geyser" && array_length(H.fx)>0,"a forced geyser makes its hazard and its 3D bodies");
+            }
+            // the heavy bite: the hero dodges just before it lands, inside its line, and the bite counts as perfectly dodged;
+            // the hero stands far south, so the head must stretch
+            if(f==300){var H=global.wp_hy.hyd;pl.x=H.arena.cx;pl.y=H.arena.cy+H.arena.r*.65;pl.xprevious=pl.x;pl.yprevious=pl.y;hydra_attack_begin(global.wp_hy,6);global.wp_hy_bite=-1;for(var i=0;i<array_length(H.necks);i++){var a=H.necks[i].act;if(is_struct(a) && a.type=="bite")global.wp_hy_bite=i;}global.wp_hy_dodged=false;}
+            if(f>300 && f<420 && !global.wp_hy_dodged && global.wp_hy_bite>=0){var H=global.wp_hy.hyd,a=H.necks[global.wp_hy_bite].act;if(is_struct(a) && H.clock>=a.ts-.05){pl.dodge_timer=.12;pl.dodge_direction=270;global.wp_hy_dodged=true;}}
             if(f>4 && !instance_exists(global.wp_hy) && !variable_global_exists("wp_hy_dead")){wp_check(false,"the hydra vanished early");wp_next_case();break;}
             if(f==100) {
                 var b=global.wp_hy,H=b.hyd,c=hydra_config(),k=H.necks[1],C=hydra_curve(k,H.fz);
@@ -587,10 +609,16 @@ function wp_controller_tick() {
             if(f>100 && f<=420){var H=global.wp_hy.hyd;for(var i=0;i<array_length(H.necks);i++){var k=H.necks[i];if(k.alive)global.wp_hy_reach=max(global.wp_hy_reach,point_distance(k.rx,k.ry,k.hx,k.hy));}}
             if(f==420) {
                 wp_check(global.wp_hy_reach>200,"a head stretches its neck far towards the hero ("+string(round(global.wp_hy_reach))+" px from its root)");
-                wp_check(pl.hp>=global.wp_hy_hp-.01,"the shown bite does not hurt (part 1, no attack yet)");
-                global.wp_hy.hp=0;global.wp_hy_dead=f;
+                wp_check(global.wp_hy_haz>0,"the hydra attacks on its own and with hazards of its own kind");
+                wp_check(global.wp_hy_bite>=0 && global.wp_hy_dodged && global.wp_hy.hyd.perfect_n>0,"a dodge just before the heavy bite counts as perfect (stunned head, counter)");
+                global.wp_hy.hp=0;global.wp_hy_dead=f;pl.hp=max(pl.hp,global.wp_hy_hp);
+                var A=global.wp_hy.hyd.arena;pl.x=A.cx+170;pl.y=A.cy+60;pl.xprevious=pl.x;pl.yprevious=pl.y; // aside, so the hero does not open the chest at once
             }
-            if(variable_global_exists("wp_hy_dead") && f==global.wp_hy_dead+60)wp_check(instance_exists(global.wp_hy) && global.wp_hy.v2_dying && !global.wp_hy.dp.active,"the dying hydra is no target any more");
+            if(variable_global_exists("wp_hy_dead") && f==global.wp_hy_dead+60) {
+                wp_check(instance_exists(global.wp_hy) && global.wp_hy.v2_dying && !global.wp_hy.dp.active,"the dying hydra is no target any more");
+                var M=hydra_mid(global.wp_hy.hyd),ch=instance_nearest(M[0],M[1],ObjectChest);
+                wp_check(instance_exists(ch) && point_distance(ch.x,ch.y,M[0],M[1]+30)<2,"the chest stands in the middle of the arena, not in the pool");
+            }
             if(variable_global_exists("wp_hy_dead") && f==global.wp_hy_dead+300) {
                 wp_check(!instance_exists(global.wp_hy),"after its death it is gone");
                 wp_check(global.w3.fx==round(pl.x) && global.w3.fy==round(pl.y),"the camera is back on the hero");

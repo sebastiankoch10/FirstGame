@@ -9,7 +9,7 @@ attribute vec2 in_TextureCoord;
 varying vec3 v_n;
 varying vec4 v_col;
 varying vec2 v_uv;
-varying float v_z;
+varying vec3 v_p;
 
 uniform vec4 u_hull;
 
@@ -19,5 +19,5 @@ void main() {
     v_n = in_Normal;
     v_col = in_Colour;
     v_uv = in_TextureCoord;
-    v_z = in_Position.z;
+    v_p = in_Position;
 }

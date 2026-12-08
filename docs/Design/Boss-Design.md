@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, bosse]
-updated: 2026-12-07
+updated: 2026-12-08
 status: verbindlich (Fachgebiet Hauptbosse); bis 24.11. unter DESIGN/BOSS_DESIGN.md
 ---
 # Boss-Design: Bosskampf-Philosophie und Umsetzungsstand
@@ -209,7 +209,7 @@ Auftrag: „nicht die Attacke an sich verändern, sondern das Drumherum … hier
 - Drache: Ob seine Attacken länger dauern, entscheidet der Agent (Nutzer 02.12.: „Drache kannst du verlängern, wenn du das für richtig hältst“).
 - **Umgesetzt 02.12. (erste Fassung):** Sumpfbehemoth und Zwillingshexen spielen einen geschriebenen Ablauf mit vier Phasen, Kombinationen, Kessel in ihren Farben und Enrage ([[Bosse]]). Glutwind über dem Durchflug der Zwillinge (Schachbrett) seit 02.12. abends. Offen: Tiefe und Glutwind der übrigen Attacken, Minibosse.
 
-## E4 – Die Hydra des Versunkenen Tempels (Nutzerauftrag 07.12.2026, Teil 1 umgesetzt)
+## E4 – Die Hydra des Versunkenen Tempels (Nutzerauftrag 07.12.2026, Teile 1 und 2 umgesetzt)
 - **Auftrag:** „einen Boss machen, ohne Codex, mach alles selbst … alle Attacken sollen in 3D sein, Abläufe wie in Final Fantasy 14 und Path of Exile 2, wenig Raum zum Bewegen … eine Hydra. Die Hälse sollen sein wie der vom Drachen.“ Plan am 07.12. vom Nutzer abgenommen: Der Agent zeichnet alles selbst, alle Attacken sind echte 3D-Körper, keine Bodenmarkierungen, Endboss des Versunkenen Tempels, erste Werte nach dem Maß des Drachen.
 - **Ort:** Endboss (Minute 30) des Versunkenen Tempels (Level 3), im trockenen Saal. Wald und Tempel behalten den Drachen (dort nur aus dem Wald übernommen, nie entschieden).
 - **Figur (Pixel-Art, G8):** Quelle ist ein eigenes Blender-Modell, gerendert in der Pixelgröße der Figuren, mit eigener Palette in Bändern und dunklem Umriss. Der Körper liegt halb in einem Becken am Boss-Punkt des Saals (Nordteil). Köpfe mit 32 Drehstufen, geschlossen und offen, mit leuchtenden Augen und Kehlen in der Farbe ihres Elements; sie sehen den Spieler an und sind nur im Angriff weit ausgefahren. Eigenständiges Aussehen.
@@ -218,15 +218,15 @@ Auftrag: „nicht die Attacke an sich verändern, sondern das Drumherum … hier
 - **Köpfe:** drei zu Beginn (Eis, Blitz, Dunkelheit). Bei 70 % fällt einer, zwei wachsen nach (vier); bei 35 % noch einmal (fünf). Eine Lebensleiste.
 - **Kamera (umgesetzt):** Solange die Hydra lebt, steht die Kamera fest südlich des Beckens: Becken, Körper, Hälse und der Halbkreis vor dem Becken sind immer in einem Bild. Nach dem Tod kehrt sie zum Helden zurück.
 - **Attacken als echte 3D-Körper (nur die Hydra):** Jede Attacke ist ein Körper in der Welt (Welle, Strahl, Geysir, Eis, Blitz, Nebel), in voller Auflösung, vom Weltlicht beleuchtet und nach Tiefe verdeckt. Das ersetzt für diesen Boss die Pixel-Effekte im Raum ([[Visuelles Leitbild & Animation]] 8.4). Keine Bodenmarkierungen (B2): Köpfe, Wasser und Element zeigen jede Attacke vorher; die Warnung ist blass, die Wirkung kräftig (B3).
-- **Arena:** Der Kampf schließt den Spieler im Saal ein, als Halbkreis vor dem Becken (Halbmesser etwa 300–380 px, erste Werte; Teil 2). Ringsum steigt tiefes Wasser, die Berührung schadet. In Phase 3 schrumpft die Arena.
+- **Arena (umgesetzt 07.12., erste Werte):** Der Kampf schließt den Spieler im Saal ein, als Halbkreis vor dem Becken (Mitte des Durchmessers 60 px südlich des Boss-Punkts, Halbmesser 320 px). Sobald der Held im Halbkreis steht, steigt ringsum in 2,2 s tiefes Wasser über den ganzen übrigen Saalboden (0,3 m, durchscheinend, Schaum am Rand); der Held watet höchstens 26 px hinein, jede 0,6 s im Wasser schadet. In Phase 3 schrumpft die Arena (Teil 3).
 - **Mechaniken (Abläufe wie FF14, Wucht wie PoE2):**
-  - **Kopfreihe:** Die Köpfe heben sich nacheinander und schlagen in derselben Reihenfolge zu.
-  - **Innen/außen:** Köpfe tauchen am Rand ab, dann rollt eine Ringwelle herein; ein Kopf steigt in der Mitte auf, dann bricht dort ein Geysir aus.
-  - **Kreuzatem:** zwei Strahlen quer durch die Arena, danach gedreht.
-  - **Schachbrett der Tiefe:** Wasser brodelt in Feldern und bricht aus, danach das Gegenmuster.
-  - **Schwerer Biss:** langes Ausholen, Stoß in einer Linie; perfektes Ausweichen mit Konter wie beim schweren Schlag der Gegner.
-  - **Nebel der Dunkelheit** in wechselnden Vierteln.
-  - **Steigende Flut** am Rand.
+  - **Kopfreihe:** Die Köpfe heben sich nacheinander und schlagen in derselben Reihenfolge zu. Umgesetzt: Jeder Kopf zielt mit einem blassen Atemfaden bis auf den Boden und schlägt 0,6 s nach dem vorigen ein. In der Trefferfläche steigen vorher Funken seines Elements auf, am dichtesten auf ihrem Rand. Beim Einschlag bricht sein Element aus dem Boden: Eiskristalle bis zum Rand der Trefferfläche, ein Blitz von oben, dessen Entladung sich über den Boden bis zum Rand verzweigt, oder ein flacher Schwall der Dunkelheit mit Dornen, der die Fläche füllt.
+  - **Innen/außen:** Köpfe tauchen am Rand ab, dann rollt eine Ringwelle herein; ein Kopf steigt in der Mitte auf, dann bricht dort ein Geysir aus. Umgesetzt als zwei Mechaniken: Ringwelle (die Köpfe tauchen mit einem Spritzer an der Wasserlinie ab, eine niedrige Dünung am Rand, dann rollt eine Wand aus Wasser zur Mitte und bricht vor ihr; sicher ist die Mitte) und Geysir (Blasen steigen in der Fläche, die Hälfte davon auf ihrem Rand; dann schießen Fontänen hoch; sicher ist der Rand).
+  - **Kreuzatem:** zwei Strahlen quer durch die Arena, danach gedreht. Umgesetzt: erst ein „+“, dann ein „×“; Faden und Glut im Maul warnen, der Strahl ist ein Körper aus Licht in der Farbe des Elements. Die Köpfe des „×“ stehen am Nordrand der Arena vor dem Körper, damit der Strahl sichtbar am Maul beginnt.
+  - **Schachbrett der Tiefe:** Wasser brodelt in Feldern und bricht aus, danach das Gegenmuster. Umgesetzt: Die Felder sind die Bodenfliesen des Saals (1,96 × 1,95 m); die Fugen bilden das Brett, es wird nichts aufgemalt (Agent 08.12.). Blasen steigen dicht im Inneren der Felder; die Fugen bleiben ruhig und bilden die Grenze zum sicheren Nachbarfeld. Das Gegenmuster folgt 1,5 s später.
+  - **Schwerer Biss:** langes Ausholen, Stoß in einer Linie; perfektes Ausweichen mit Konter wie beim schweren Schlag der Gegner. Umgesetzt: 1,45 s Ausholen, der Kopf zielt zwei Drittel davon nach; nach perfektem Ausweichen liegt der Kopf 1,6 s betäubt, Konter wie beim schweren Schlag.
+  - **Nebel der Dunkelheit** in wechselnden Vierteln. Umgesetzt: drei Wellen über je zwei Viertel. Der Nebel liegt erst tief mit etwa halber Dichte, sodass das Viertel von Anfang an lesbar ist, und wird dann dicht.
+  - **Steigende Flut** am Rand. Umgesetzt: Die Flut drängt den Rand um 120 px nach innen und läuft danach wieder ab.
 - **Ablauf (geschrieben wie E2):**
   1. Phase 1 (100–70 %): drei Köpfe.
   2. Bei 70 %: Ein Kopf fällt, zwei wachsen nach.
@@ -240,7 +240,7 @@ Auftrag: „nicht die Attacke an sich verändern, sondern das Drumherum … hier
   1. Figur: Modell, Pixel, Hälse und Köpfe; im Testraum und im Testmodus.
   2. Arena und Mechaniken mit Effekten und Tönen.
   3. Geschriebener Kampf, Endboss von Level 3, Boss-Suite mit Ausweich-Orakel, Aufnahme, Doku.
-- **Status:** Teil 1 umgesetzt 07.12. (Figur, Hälse, Becken, Kamera, Trefferflächen, Testraum und Testmodus; ein gezeigter Biss ohne Treffer als Platzhalter bis Teil 2), technisch geprüft, nicht abgenommen. Teile 2 und 3 geplant ([[Bosse]]).
+- **Status:** Teil 1 umgesetzt 07.12. (Figur, Hälse, Becken, Kamera, Trefferflächen, Testraum und Testmodus). Teil 2 umgesetzt 07.12. (Arena mit Flut, acht Mechaniken als 3D-Körper mit eigenen Tönen; bis Teil 3 wählt der gemeinsame Bossablauf sie der Reihe nach), technisch geprüft, nicht abgenommen. Teil 3 geplant ([[Bosse]]).
 
 ## F – Gezielte Zwickmühlen statt Zufallsspam, aber niemals grundsätzlich unfair
 
