@@ -21,6 +21,7 @@ agent: Claude
 - **NOT RUN:** Bossaufnahme in der Burg, `perf`.
 
 ## Offen (Information)
+- **Spieltest 08.12.** (Diktat beim Spielen): [[Bugs & Ideen]] Punkte 27–37, gesammelt, nichts umgesetzt. Für die Ausführung braucht es einen Plan; dort gehören auch die Kollisionen mit [[Klassen]] (Samurai, Morgenstern) und [[Progression & Builds]] hinein.
 - **Nebelgrat:** eigene Gegner und Bosse für Akt 2, Musik, Silhouette verdeckter Gegner in 3D-Leveln (Idee), persönliche Abnahme ([[Bugs & Ideen]] „Burg Nebelgrat“).
 - **Hydra:** [[Bugs & Ideen]] „Hydra Teil 1–3“: Kampf nicht gespielt, kleinere Sichtbefunde, Halle bleibt nach verlorenem Leben geschlossen.
 - **Oberfläche:** GUI bei 1080p um 1,5 gestreckt (Paket F (1)).
