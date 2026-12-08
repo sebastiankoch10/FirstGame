@@ -345,7 +345,7 @@ function tough_level_factor() {
 }
 function elite_config() {
     static c={from_seconds:120,gap_start:55,gap_end:40,two_from:900,damage_mult:1.25,scale_mult:1.2,drop_chance:.1,
-        leap_cooldown:5,leap_min:120,leap_max:360,leap_radius:70,leap_warning:.9,leap_damage_mult:1.6,
+        leap_cooldown:5,leap_min:120,leap_max:360,leap_radius:70,leap_warning:.9,leap_windup:.5,leap_damage_mult:1.6, // leap_warning: the flight
         toxic_radius:85,toxic_warning:.6,toxic_active:3,toxic_damage_mult:.35,
         traits:["fast","shield","caller","frost","guard"],fast_mult:1.6,shield_share:.34,call_every:6,call_n:3,call_max:12,call_range:620,
         frost_every:.55,frost_radius:30,frost_warning:.45,frost_active:2.4,frost_damage_mult:.2,guard_radius:170,guard_factor:.5,
@@ -478,7 +478,8 @@ function elite_step(_e,_dt) {
     var c=elite_config(),own=elite_owner();if(!instance_exists(own) || !instance_exists(ObjectPlayer))return false;
     if(variable_instance_exists(_e,"elite_traits"))elite_traits_step(_e,_dt,own);
     if(is_struct(_e.elite_leap)) {
-        var L=_e.elite_leap;L.t+=_dt;var p=clamp(L.t/c.leap_warning,0,1);
+        var L=_e.elite_leap,was=L.t;L.t+=_dt;var p=clamp(L.t/c.leap_warning,0,1); // t below 0: the wind-up, it stands
+        if(was<0 && L.t>=0)fg_sfx("dodge"); // the jump
         _e.x=lerp(L.sx,L.tx,p);_e.y=lerp(L.sy,L.ty,p);
         if(p>=1){_e.elite_leap=undefined;_e.elite_timer=c.leap_cooldown;spell_vfx_burst(_e.x,_e.y,40,5,1);}
         return true;
@@ -487,9 +488,14 @@ function elite_step(_e,_dt) {
     _e.elite_timer-=_dt;
     var pl=ObjectPlayer,d=point_distance(_e.x,_e.y,pl.x,pl.y);
     if(_e.elite_timer<=0 && d>=c.leap_min && d<=c.leap_max && combat_target_visible(_e)) {
-        // Target is fixed when the warning appears (Kampf & Begegnungen 5.5); a jump clears the ground wave.
-        bv2_zone(own,"elite_slam",pl.x,pl.y,c.leap_radius,c.leap_warning,.2,_e.damage*c.leap_damage_mult,"ground");
-        _e.elite_leap={sx:_e.x,sy:_e.y,tx:pl.x,ty:pl.y,t:0};fg_sfx("dodge");
+        // Target is fixed when the warning appears (Kampf & Begegnungen 5.5); a jump clears the ground wave. Since
+        // 08.12.2026 (user: "deutlichere und laengere Ankuendigung, wo der hingeht") it first winds up where it stands:
+        // the glint of a heavy blow over its head, a lane from it to the landing place for the wind-up, the landing
+        // place as the full warning of the bosses for wind-up and flight together (1.4 s instead of 0.9 s).
+        bv2_zone(own,"elite_slam",pl.x,pl.y,c.leap_radius,c.leap_windup+c.leap_warning,.2,_e.damage*c.leap_damage_mult,"ground");
+        bv2_line(own,"elite_slam_path",_e.x,_e.y-6,pl.x,pl.y-6,26,c.leap_windup,0,0,"ground"); // a picture only: no active time, no damage
+        heavy_fx_add({kind:"glint",x:_e.x,y:_e.y,k:0,dir:point_direction(_e.x,_e.y,pl.x,pl.y),age:0,el:0,side:1,top:foe_heavy_top(_e)},foe_heavy_list());
+        _e.elite_leap={sx:_e.x,sy:_e.y,tx:pl.x,ty:pl.y,t:-c.leap_windup};fg_sfx("heavy_warn");
         return true;
     }
     return false;

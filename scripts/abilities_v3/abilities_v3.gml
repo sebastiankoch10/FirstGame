@@ -41,10 +41,13 @@ function ab3_cast(_spell,_target,_v) {
             for(var k=0;k<n;k++)spell_field_add(sid,"flance",pl.x,pl.y-10,14,ab3_dmg(sid,_v),2.2,2,{angle:aim+(k-(n-1)*.5)*15,dist:0,len:440,back:false,drop:0});
             fg_sfx("ice");break;}
         case AB3_TOTEM:{
-            var two=spell_var(sid,"two"),n=two ? 2 : 1;
-            // each pole where the hero stands, it never moves (user 04.12.2026); Zwei Pfaehle plants the second one where he
-            // stands 48 px further on or after 1.2 s (wait); until then both stood 42 px left and right of him
-            for(var k=0;k<n;k++){array_push(A.totems,{x:pl.x,y:pl.y+4,t:8,zap:0,arc:0,ids:[],dmg:ab3_dmg(sid,_v),wait:k==0 ? 0 : 1.2});if(k==0)tech_summon(pl.x,pl.y+4,3,tech_row(spell_level(AB3_TOTEM)));}
+            // each pole where the hero stands, it never moves (user 04.12.2026). Zwei Pfaehle (user 08.12.2026: "das 1. soll da,
+            // wo es ist, bleiben, damit man gucken kann, wie man die hinstellt"): every cast plants one pole, the older one
+            // keeps its place, the arc runs between them; a pole lives two casts long, the next cast but one ends it (the
+            // same pole time as the two poles per cast it replaces, which stood 48 px apart)
+            var two=spell_var(sid,"two");
+            if(two){var live=[];for(var k=0;k<array_length(A.totems);k++)if(A.totems[k].t>0)array_push(live,A.totems[k]);if(array_length(live)>=2)live[0].t=0;} // it vanishes on the next step
+            array_push(A.totems,{x:pl.x,y:pl.y+4,t:two ? 16 : 8,life:two ? 16 : 8,zap:0,arc:0,ids:[],dmg:ab3_dmg(sid,_v)});tech_summon(pl.x,pl.y+4,3,tech_row(spell_level(AB3_TOTEM)));
             while(array_length(A.totems)>4)array_delete(A.totems,0,1);
             fg_sfx("lightning");break;}
         default:ok=false;
@@ -214,7 +217,6 @@ function ab3_totem_step(_pl,_A,_dt) {
     var lv=max(1,spell_level(AB3_TOTEM)),fence=spell_var(AB3_TOTEM,"fence"),dome=spell_var(AB3_TOTEM,"dome"),magnet=spell_var(AB3_TOTEM,"magnet");
     for(var i=array_length(T)-1;i>=0;i--) {
         var o=T[i];
-        if(variable_struct_exists(o,"wait") && o.wait>0){o.wait-=_dt;if(o.wait<=0 || (i>0 && point_distance(T[i-1].x,T[i-1].y,_pl.x,_pl.y+4)>=48)){o.wait=0;o.x=_pl.x;o.y=_pl.y+4;tech_summon(o.x,o.y,3,tech_row(lv));}continue;}
         o.t-=_dt;o.zap-=_dt;o.arc-=_dt;
         if(o.zap<=0){o.zap=.4;var t=noone,bd=160,ox=o.x,oy=o.y;with(ObjectMonster)if(hp>0){var dd=point_distance(x,y,ox,oy);if(dd<bd){bd=dd;t=id;}}
             if(instance_exists(t)){spell_v2_hit(t,o.dmg,AB3_TOTEM,lv);o.zap_t=o.t;chain_segment_add(o.x,o.y-50,t.x,t.y-12,1);light_own(o.x,o.y-50,90,style_ramp(3)[2],.4,.15);}}
@@ -223,7 +225,7 @@ function ab3_totem_step(_pl,_A,_dt) {
             with(ObjectElementParticle){var dd=point_distance(x,y,ox,oy);if(dd<260 && dd>8){var a=point_direction(x,y,ox,oy);x+=lengthdir_x(min(dd,120*_dt),a);y+=lengthdir_y(min(dd,120*_dt),a);}}}
         if(o.arc<=0) {
             o.arc=.3;
-            if(spell_var(AB3_TOTEM,"two") || fence)for(var j=0;j<array_length(T);j++)if(j>i && !(variable_struct_exists(T[j],"wait") && T[j].wait>0)){spell_v2_line(o.x,o.y-30,T[j].x,T[j].y-30,12,max(1,round(o.dmg*.5)),AB3_TOTEM,lv);chain_segment_add(o.x,o.y-48,T[j].x,T[j].y-48,1);}
+            if(spell_var(AB3_TOTEM,"two") || fence)for(var j=0;j<array_length(T);j++)if(j>i){spell_v2_line(o.x,o.y-30,T[j].x,T[j].y-30,12,max(1,round(o.dmg*.5)),AB3_TOTEM,lv);chain_segment_add(o.x,o.y-48,T[j].x,T[j].y-48,1);}
             if(fence){spell_v2_line(o.x,o.y-30,_pl.x,_pl.y-14,12,max(1,round(o.dmg*.5)),AB3_TOTEM,lv);chain_segment_add(o.x,o.y-48,_pl.x,_pl.y-20,1);}
         }
         if(o.t<=0) {
@@ -244,12 +246,12 @@ function ab3_overload(_target,_damage) {
 function ab3_totem_draw(_A) {
     var T=_A.totems,t=current_time/1000;
     for(var i=0;i<array_length(T);i++) {
-        var o=T[i];if(variable_struct_exists(o,"wait") && o.wait>0)continue; // not planted yet
-        var k=clamp(min((8-o.t)/.2,o.t/.4),0,1);
+        var o=T[i];
+        var age=o.life-o.t,k=clamp(min(age/.2,o.t/.4),0,1); // age from its planting (a pole of Zwei Pfaehle lives 16 s)
         draw_set_alpha(.35*k);draw_set_color(make_color_rgb(10,14,24));draw_ellipse(o.x-12,o.y-4,o.x+12,o.y+4,false);
         // figure of the technique book (K46, Codex formen/sturmtotem): stands, the strike pose while it zaps
         var ze=variable_struct_exists(o,"zap_t") ? o.zap_t-o.t : 9,zp=ze<.25;
-        if(tech_form_draw("sturmtotem",zp ? "angriff" : "stehen",o.x,o.y,270,8-o.t,k,zp ? (ze<.12 ? 0 : 1) : -1)){
+        if(tech_form_draw("sturmtotem",zp ? "angriff" : "stehen",o.x,o.y,270,age,k,zp ? (ze<.12 ? 0 : 1) : -1)){
             if(spell_var(AB3_TOTEM,"dome")){draw_set_alpha(.18*k);draw_set_color(style_ramp(3)[2]);draw_ellipse(o.x-90,o.y-60,o.x+90,o.y+60,true);}
             continue;}
         draw_set_alpha(k);draw_set_color(make_color_rgb(70,50,34));draw_rectangle(o.x-3,o.y-46,o.x+3,o.y,false);

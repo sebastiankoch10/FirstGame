@@ -4,6 +4,10 @@ updated: 2026-12-08
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-08 · Claude · Spieltest 08.12., Paket A: Reaktion, Sturmtotem, Sprung der Eliten
+- Die Reaktion beendet den ganzen Zustand samt Färbung (`scripts/reactions` `rx_spend`, `rx_frozen_look`; `scripts/gameplay`). Sturmtotem „Zwei Pfähle“: ein Pfahl je Auslösen, der ältere bleibt (`scripts/abilities_v3`). Sprung der Eliten mit Ausholen, Bahn und voller Warnfläche (`scripts/survivor_balance`, `scripts/hazard_looks`).
+- Tests: `tests/feature_harness.gml` (drei neue Prüfungen). Stufe 3 PASS: regression 628, boss 287, level 46, world 230, feature 1207 (nach einer Korrektur der eigenen Totem-Prüfung). Kanon: [[Progression & Builds]], [[Kampf & Begegnungen]], [[DECISIONS]]; [[Zauber & Passiva]], [[Gegner & Spawns]].
+
 ### 2026-12-08 · Claude · Dritter Spieltest des Nutzers gesammelt
 - Diktat beim Spielen als Punkte 27–37 in [[Bugs & Ideen]]: Reaktion frisst den Zustand, Reaktionen als Schlüsselwörter, Oberfläche wie Sammelkarten, „Combo-Hit“, Fusion entschlacken, Samurai-Combo neu, Morgenstern neu, gefährlichere Gegner (mit Vorschlägen), Sturmtotem, Ansturm der Wächter. Nichts umgesetzt; Ausführung erst nach einem Plan.
 

@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, kampf, gegner, bosse, lesbarkeit]
-updated: 2026-12-07
+updated: 2026-12-08
 status: verbindlich (Fachgebiet Kampf, Begegnungen, Lesbarkeit)
 ---
 # Kampf & Begegnungen
@@ -244,7 +244,7 @@ Diese Einteilung ist eine Richtlinie, keine starre Regel. Entscheidend sind Abwe
   - 10 % Chance auf Ausrüstung, mindestens magisch.
 - **Erkennbarkeit:** goldener, pulsierender Silhouettenrand (Fog-Umriss).
 - **Fähigkeit,** abwechselnd eine von zwei:
-  - **Sprungangriff:** In 120–360 px Abstand wird ein Zielkreis (70 px) auf deine Position angekündigt (0,9 s). Die Elite springt im Bogen dorthin; bei der Landung entsteht eine Bodenwelle, die ein Sprung überwindet. Danach 5 s Pause.
+  - **Sprungangriff:** In 120–360 px Abstand wird ein Zielkreis (70 px) auf deine Position angekündigt. Die Elite springt im Bogen dorthin; bei der Landung entsteht eine Bodenwelle, die ein Sprung überwindet. Danach 5 s Pause. **Seit 08.12.2026 (Nutzer: „deutlichere und längere Ankündigung, wo der hingeht“):** Die Elite holt zuerst 0,5 s auf der Stelle aus: Über ihrem Kopf blitzt es wie vor einem schweren Schlag, und eine Bahn zeigt den Weg zur Landestelle. Die Landestelle trägt die volle Warnfläche wie bei Bossen, mit dem wachsenden Schatten darin, für Ausholen und Flug zusammen 1,4 s (vorher 0,9 s, nur der Schatten). Der Schaden bleibt.
   - **Giftfläche beim Tod:** Ein Kreis (85 px) wird 0,6 s angekündigt und bleibt 3 s giftig.
 - **Technik:** Beides läuft über das gemeinsame bv2-Gefahrensystem mit denselben Warn-, Treffer- und Pausenregeln wie bei Bossen. Uhrgeber ist der Spawner.
 - **Schwerer Schlag und Rhythmus (Nutzer 07.12.2026: „einen Schlag, den man … im letzten Moment ausweichen muss und man nur sieht, oh, okay, der macht gleich irgendwas … Nicht bei jedem Auto-Hit“; Ausführung des Agenten):**

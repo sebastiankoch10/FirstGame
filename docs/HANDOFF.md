@@ -21,7 +21,7 @@ agent: Claude
 - **NOT RUN:** Bossaufnahme in der Burg, `perf`.
 
 ## Offen (Information)
-- **Spieltest 08.12.** (Diktat beim Spielen): [[Bugs & Ideen]] Punkte 27–37, gesammelt, nichts umgesetzt. Für die Ausführung braucht es einen Plan; dort gehören auch die Kollisionen mit [[Klassen]] (Samurai, Morgenstern) und [[Progression & Builds]] hinein.
+- **Spieltest 08.12.** ([[Bugs & Ideen]] 28–35): Plan vom Nutzer abgenickt (08.12.). Paket A (Reaktion frisst den Zustand, Sturmtotem, Sprung der Eliten) fertig, Stufe 3 PASS. In Arbeit in dieser Reihenfolge: E (Gegner sperren den Weg, Taumeln nur bei schweren Treffern), B (Oberfläche Elemente/Reaktionen/Fusion, „Combo-Hit“, Symbole bei Codex bestellen), C (Samurai: drei Combos mit Ladungen, erste Werte freigegeben: Combo 1 je Hieb 1,0 s Schaden 40, Combo 2 drei Schnitte in 0,5 s je ×0,6 Kreis 120 px, Finale zwei Hiebe, 2 s Aufladen, Rundumschnitt ×4 Radius 170, 5 s Schwertkreise alle 0,5 s bis 400 px ×1,5; ein Treffer setzt nur die laufende Combo zurück, das Finale ist geschützt), D (Morgenstern: Entwurf und Auftrag an Codex, Bau nach Lieferung).
 - **Nebelgrat:** eigene Gegner und Bosse für Akt 2, Musik, Silhouette verdeckter Gegner in 3D-Leveln (Idee), persönliche Abnahme ([[Bugs & Ideen]] „Burg Nebelgrat“).
 - **Hydra:** [[Bugs & Ideen]] „Hydra Teil 1–3“: Kampf nicht gespielt, kleinere Sichtbefunde, Halle bleibt nach verlorenem Leben geschlossen.
 - **Oberfläche:** GUI bei 1080p um 1,5 gestreckt (Paket F (1)).

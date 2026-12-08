@@ -15,7 +15,7 @@ function hz_look_warning(_h,_col) {
     if(k=="env_thorns" || k=="mini_thorns"){telegraph_draw(g,_col,5,"thorns");return true;} // environment (world progression) and thorn keeper: roots creep, thorns sprout
     if(k=="forest_fairy" || k=="forest_wisp"){telegraph_draw(g,_col,k=="forest_fairy" ? 6 : 2,"flames");return true;} // forest enemies: motes of their light gather in the circle
     if(k=="mini_cast"){hz_pre_cast(_h,_col);return true;} // a bullet fan gathers at the caster, no sector on the ground
-    if(k=="elite_slam"){telegraph_draw(g,_col,5,"shadow");return true;} // the shadow of the leaping elite grows where it lands
+    if(k=="elite_slam"){telegraph_draw(g,_col,5);telegraph_draw(g,_col,5,"shadow");return true;} // the full warning, in it the shadow of the leaping elite grows (user 08.12.2026: clearer)
     if(k=="dragon_twister"){hzd_twister_warning(_h);return true;} // a small funnel forms where the tornado will rise
     if(k=="dragon_slam"){hzd_slam_warning(_h);return true;} // no circle: dust gathers at the dragon's feet (user 02.12.2026)
     // dragon (pilot): the attack is the warning - precursors instead of a marker (hz_pre_render)

@@ -124,8 +124,19 @@ function rx_weapon_hit(_t,_dmg,_src=noone) {
     if(!instance_exists(ObjectPlayer) || !instance_exists(_t))return;
     if(!variable_instance_exists(_t,"rx_el") || _t.rx_el<0 || _t.rx_until<global.round_seconds)return;
     var h=rx_hit_info(_src),we=h[1];if(!rx_is_finisher(h[0]) || we<0 || _t.rx_el==we)return;
-    var se=_t.rx_el;_t.rx_until=0;
+    var se=_t.rx_el;rx_spend(_t);
     rx_ignite(we,se,_t,_dmg);
+}
+/// The reaction eats the state (user 08.12.2026: "der Mob hat den Zustand nicht mehr", "die Faerbung soll raus"): the
+/// state of the spell and everything elemental that came with it (burn, slow, shock, freeze, also what the finishing hit
+/// itself just left: weapon_element_hit runs before rx_weapon_hit) end with the reaction, and with them every colour of
+/// the body. A frozen body thaws; the reaction itself may slow or burn again afterwards (Dampf, Feuersturm).
+function rx_spend(_t) {
+    var now=global.round_seconds;
+    if((variable_instance_exists(_t,"elem_frozen_until") && _t.elem_frozen_until>now) || _t.rx_el==1)_t.hit_stun=min(_t.hit_stun,.1);
+    _t.rx_until=0;_t.burn_time=0;_t.slow_time=0;_t.slow_factor=1;_t.shock_time=0;
+    if(variable_instance_exists(_t,"elem_frozen_until"))_t.elem_frozen_until=0;
+    if(variable_instance_exists(_t,"elem_frost"))_t.elem_frost=0;
 }
 /// A finisher (or the hit of a fusion) sets a state off (Codex 05.12.2026: "kleiner Zuendmoment am Gegner, danach die
 /// eigentliche Reaktion"). The ignition starts on the body at once; at its third column (RX_IGNITE_DUR/2) the form of
@@ -229,7 +240,11 @@ function rx_pending_run(_p) {
 /// eingefroren"): the element of the spell state, ice while it is frozen in place. -1 none. Monster fields are set
 /// in ObjectMonster Create (the draw runs for hundreds of enemies, no existence checks there).
 function rx_frozen(_e) {var now=global.round_seconds;return _e.elem_frozen_until>now || (_e.hit_stun>0 && (_e.slow_time>0 || (_e.rx_el==1 && _e.rx_until>now)));}
-function rx_status_el(_e) {return rx_frozen(_e) ? 1 : (_e.rx_until>global.round_seconds ? _e.rx_el : -1);}
+/// The look of ice on the whole body: a frozen enemy or one with the frost state while a hit holds it. A slow alone
+/// (Dampf, a lance tip, an aura) no longer paints the body as ice (user 08.12.2026); rx_frozen keeps the wider rule
+/// for what a frozen enemy may not do (foe_heavy, guardians).
+function rx_frozen_look(_e) {var now=global.round_seconds;return _e.elem_frozen_until>now || (_e.hit_stun>0 && _e.rx_el==1 && _e.rx_until>now);}
+function rx_status_el(_e) {return rx_frozen_look(_e) ? 1 : (_e.rx_until>global.round_seconds ? _e.rx_el : -1);}
 /// Brightening of the whole-body look over time: lightning twitches (on and off, steady with reduced light flashes),
 /// fire breathes, ice stands still (frozen), the others pulse softly. -1: draw the plain body this frame.
 function rx_status_pulse(_el,_phase=0) {

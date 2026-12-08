@@ -996,8 +996,15 @@ function ft_controller_tick() {
             var k_n0=instance_number(ObjectMonster),k_fr=0;elite_traits_step(el_k,.016,elite_owner());
             for(var i=0;i<array_length(global.bv2_hazards);i++)if(global.bv2_hazards[i].kind=="elite_frost")k_fr++;
             ft_check(instance_exists(elite_owner()) && instance_number(ObjectMonster)>k_n0 && k_fr>=1,"the caller calls skeletons and the frost trail leaves an announced ice patch ("+string(instance_number(ObjectMonster)-k_n0)+" called)");
+            // user 08.12.2026: the leap winds up where the elite stands (glint, a lane to the landing place, no damage of its
+            // own), the landing place carries the full warning for wind-up and flight together
+            var el_l=population_spawn_enemy_base(pl.x+200,pl.y);elite_force(el_l,[]);el_l.elite_ability="leap";el_l.elite_timer=0;
+            var lx=el_l.x,ly=el_l.y,l_go=elite_step(el_l,.016),l_zone=undefined,l_lane=false;
+            for(var i=0;i<array_length(global.bv2_hazards);i++){var h=global.bv2_hazards[i];if(h.kind=="elite_slam")l_zone=h;if(h.kind=="elite_slam_path" && h.damage==0 && h.active==0)l_lane=true;}
+            elite_step(el_l,.3);var l_stood=el_l.x==lx && el_l.y==ly;
+            ft_check(l_go && is_struct(l_zone) && abs(l_zone.warning-(ec.leap_windup+ec.leap_warning))<.001 && l_lane && l_stood,"an elite winds up before its leap: a lane to the landing place, the full warning for wind-up and flight, it stands meanwhile (user 08.12.2026)");
             with(ObjectMonster)if(!variable_instance_exists(id,"ft_old"))instance_destroy();elite_guards_refresh();
-            for(var i=array_length(global.bv2_hazards)-1;i>=0;i--)if(global.bv2_hazards[i].kind=="elite_frost")array_delete(global.bv2_hazards,i,1);
+            for(var i=array_length(global.bv2_hazards)-1;i>=0;i--)if(string_pos("elite_",global.bv2_hazards[i].kind)==1)array_delete(global.bv2_hazards,i,1);
             global.elite_next=keep_en;
             global.round_seconds=keep_rs;global.elite_counter=keep_ec;
             // three lives (user order 01.12.2026): a lethal hit with a life left pauses on the talent tab, the figure
@@ -1275,6 +1282,7 @@ function ft_controller_tick() {
                 if(vf==4 || vf==8 || vf==12 || vf==16 || vf==24 || vf==28){spell_event_combo(pl);}
                 if(sid==121 && vf==3)with(ObjectMonster)if(max_hp<=1)apply_attack_damage(id,10,pl,0);
                 if(sid==122 && vf<40){pl.x+=6;}
+                if(sid==124 && key=="two" && vf==10){pl.x+=120;global.active_spells[0].cooldown_timer=0;cast_spell(global.active_spells[0],noone);pl.x-=120;} // the second pole where the hero went, the first stays
                 if(sid==121 && key=="raise" && vf==6)with(ObjectMonster)if(elite_is(id)){hp=0;}
                 // passives: the enemies stand at the hero and hit her; the golem slams around itself (50 px), so for it they
                 // stand at the golem wherever its own spot is (the kinds of the spawned enemies are random, so were their paths)
@@ -1295,7 +1303,7 @@ function ft_controller_tick() {
                     case "fuse":case "veil":case "wall":case "circle":case "feathers":case "inferno":mk=sid==122 ? array_length(A.trail)>0 || hasf("field") : true;break;
                     case "trident":var n=0;for(var i=0;i<array_length(F);i++)if(F[i].kind=="flance")n++;if(n>=3)mk=true;break;
                     case "glacier":mk=hasf("frost") || hasf("flance");break;
-                    case "two":mk=array_length(A.totems)>=2;break;
+                    case "two":mk=array_length(A.totems)==2 && abs(A.totems[1].x-A.totems[0].x-120)<1 && A.totems[0].t>0;break; // user 08.12.2026
                     case "second":mk=sid==311 ? array_length(ab3_pv_state().golems)==2 : true;break;
                     default:mk=true;
                 }
@@ -1375,6 +1383,16 @@ function ft_controller_tick() {
                 var lab=array_length(global.rx.labels)>0 && global.rx.labels[0].name=="Ueberladung!";
                 ft_check(marked && kept && waits && formed && lab && e1.hp<h1 && e0.rx_until==0,"a spell leaves its element; hit 2 keeps it, the fire finisher (hit 3) ignites it on the body, Ueberladung starts on the ignition frame and hits on its damage frame ("+string(waits)+string(formed)+string(lab)+")");
                 ft_check(e0.rx_pop>global.round_seconds && e0.rx_pop_el==2 && rx_status_el(e0)<0,"the moment the state is used up: the body flashes in its colour, the state look ends");
+                // user 08.12.2026: the reaction eats the state, with its slow, freeze and colour; the burn the fire finisher
+                // itself left goes too. A slow alone is no ice.
+                var e3=population_spawn_enemy_base(pl.x+90,pl.y+60);e3.max_hp=50000;e3.hp=e3.max_hp;e3.damage=0;rx_reset();
+                var now3=global.round_seconds;e3.rx_el=1;e3.rx_until=now3+4;e3.slow_time=90;e3.slow_factor=.5;e3.hit_stun=1;e3.elem_frozen_until=now3+1;
+                var was_ice=rx_status_el(e3)==1;pl.weapon_element=0;pl.weapon_seq=3;apply_attack_damage(e3,5,pl,0);pl.weapon_element=keep_we;pl.weapon_seq=keep_seq;
+                var eaten=array_length(global.rx.pending)==1 && e3.slow_time==0 && e3.slow_factor==1 && e3.elem_frozen_until==0 && e3.burn_time==0 && e3.shock_time==0 && e3.hit_stun<=combat_config().stun+.001; // the freeze ends, only the stagger of the hit stays
+                ft_check(was_ice && eaten && rx_status_el(e3)<0 && element_tint(e3)==c_white,"the reaction eats the state: frost, slow, freeze and the burn of the finisher end, the body has no colour left (user 08.12.2026)");
+                var e4=population_spawn_enemy_base(pl.x+90,pl.y-60);e4.max_hp=50000;e4.hp=e4.max_hp;e4.damage=0;e4.slow_time=90;e4.slow_factor=.6;e4.hit_stun=.5;
+                ft_check(rx_status_el(e4)==-1 && rx_frozen(e4),"a slow alone does not paint the body as ice (Dampf, lance tip), it still holds a heavy attack (rx_frozen)");
+                rx_reset();instance_destroy(e3);instance_destroy(e4);
                 // without a weapon element nothing happens, also on a finisher
                 rx_reset();apply_attack_damage(e0,5,pl,103);pl.weapon_element=-1;pl.weapon_seq=6;apply_attack_damage(e0,5,pl,0);pl.weapon_element=keep_we;pl.weapon_seq=keep_seq;
                 ft_check(array_length(global.rx.labels)==0 && rx_status_el(e0)==2,"spells do not set each other off; a finisher without element leaves the state on (user 05.12.2026)");
