@@ -13,6 +13,7 @@
 //   crowns of trees and overhangs open a clear spot around the hero: a 4 x 4 pattern of holes, denser to the middle
 //   shallow water only where the water map of the kit has it (green of the shade map; everywhere without a map)
 //   mist of the closing level (scripts/world_progression): violet haze beyond the edge of the zone
+//   rooms without a roof (the castle by day, blue of the shade map) lose most of the sun and part of the sky
 //   mist with distance; alpha carries the distance to the camera for the depth of field (sh_w3_post)
 varying vec4 v_col;
 varying vec3 v_n;
@@ -37,6 +38,7 @@ uniform sampler2D u_glow; // light of its own (corals, blossoms)
 uniform vec2 u_part;      // 1: a decal (the alpha of its texture is its cover), strength of the glow texture (0: none)
 uniform sampler2D u_shade;
 uniform vec4 u_shade_k;   // 1 / width, 1 / height of the level; share of the moonlight and of the sky light a shadow takes
+uniform vec2 u_inner;     // rooms without a roof (blue of the shade map, the castle): share of the sky light and of the sun they lose
 uniform vec4 u_water;     // height of the surface over the floor, time, strength of the net of light, depth tint
 uniform vec3 u_water_col;
 uniform vec2 u_depth;     // distances that map to alpha 0 and 1
@@ -81,8 +83,11 @@ void main() {
     float d = max(0.0, dot(n, -u_sun));
     float up = clamp(0.5 - 0.5 * n.z, 0.0, 1.0);
     // moon shadow: on the floors only (the map knows no heights; tops of walls and pillars stay lit)
-    float sh = texture2D(u_shade, v_w.xy * u_shade_k.xy).r * up * smoothstep(-40.0, -18.0, v_w.z);
-    vec3 light = mix(u_amb_bot, u_amb_top, up) * (1.0 - u_shade_k.w * sh) + u_sun_col * d * (1.0 - u_shade_k.z * sh);
+    vec4 shm = texture2D(u_shade, v_w.xy * u_shade_k.xy);
+    float sh = shm.r * up * smoothstep(-40.0, -18.0, v_w.z);
+    // a room without a roof: everything in it below the top of its walls (about 3.2 m) as if under a roof
+    float inn = shm.b * smoothstep(-180.0, -150.0, v_w.z);
+    vec3 light = mix(u_amb_bot, u_amb_top, up) * (1.0 - u_shade_k.w * sh) * (1.0 - u_inner.x * inn) + u_sun_col * d * (1.0 - u_shade_k.z * sh) * (1.0 - u_inner.y * inn);
     // lights of the 2D system
     vec2 uv = (v_w.xy - u_lm_rect.xy) * u_lm_rect.zw;
     vec3 m = texture2D(u_lm, uv).rgb;
@@ -91,7 +96,7 @@ void main() {
     float side = 1.0 + clamp((n.x * gx + n.y * gy) * 28.0, -0.6, 0.9);
     vec3 src = max(m - u_lm_amb, 0.0) * 3.2 * side * step(0.000001, u_lm_rect.z);
     // water over the floor
-    float wd = clamp((v_w.z + u_water.x) / max(1.0, u_water.x), 0.0, 1.0) * texture2D(u_shade, v_w.xy * u_shade_k.xy).g;
+    float wd = clamp((v_w.z + u_water.x) / max(1.0, u_water.x), 0.0, 1.0) * shm.g;
     float t = u_water.y;
     vec2 q = v_w.xy * u_net_k.y;
     float net = mix(texture2D(u_net, q).r, texture2D(u_net2, q).r, u_net_k.x) * wd * up * u_water.z * (1.0 - 0.6 * sh);

@@ -206,8 +206,23 @@ function w3_room_start() {
         tint:make_color_rgb(178,186,206),pix:undefined,nav:undefined,blocks:[],places:false,
         // gates of the boss place the course of the level has closed (w3_gate_close): their numbers, the rectangles that
         // block feet, the grey model of a world without a kit
-        gates_shut:[],block_boxes:[],gate_vb:-1};
+        gates_shut:[],block_boxes:[],gate_vb:-1,
+        // rooms without a roof (the castle, rooms of the floor plan): share of the sky light and of the sun they lose
+        inner:[0,0]};
+    var lp=w3_light_profile(L.key); // a world with a light of its own (the castle by day) replaces the night
+    if(is_struct(lp)){var ks=variable_struct_get_names(lp);for(var i=0;i<array_length(ks);i++)global.w3[$ ks[i]]=lp[$ ks[i]];}
     w3_nav_init();w3_pix_start();
+}
+/// The light of a world that does not stand in the night of the temples and the forest (w3_room_start), or undefined.
+/// The castle Nebelgrat (style B of Codex's comparison, user 07.12.2026): cool daylight; the sun stands high in the
+/// south-east, so the shadows of walls fall to the north-west, away from the camera, and the faces the camera sees are
+/// lit; a pale blue sky from above, the valley of mist beyond the cliffs is the clear colour of the world (fog_col).
+/// The rooms without a roof lose most of the sun and half the sky (inner), so the warm lanterns and the hearth carry
+/// them; the figures keep a bright, cool ambient (tint) for readability.
+function w3_light_profile(_key) {
+    if(_key=="nebelgrat")return {sun:[-.40,-.36,.84],sun_col:[.84,.8,.72],amb_top:[.54,.6,.68],amb_bot:[.22,.23,.26],fog_col:[.72,.77,.82],fog:[1500,3600],
+        shade_k:[.9,.32],sky_col:[.62,.72,.82],tint:make_color_rgb(232,236,242),mist_col:[.44,.4,.52],inner:[.5,.85],vig:[.18,.45]};
+    return undefined;
 }
 function w3_free() {
     var W=global.w3;
@@ -669,6 +684,8 @@ function w3_shade_build() {
         }
         draw_primitive_end();
     }
+    // blue: the rooms without a roof (castle), where the light of the day is weaker (u_inner in sh_w3_world)
+    if(array_length(L.rooms)>0){gpu_set_colorwriteenable(false,false,true,false);draw_set_color(c_blue);for(var i=0;i<array_length(L.rooms);i++){var e=L.rooms[i];draw_rectangle(e[0]*k,e[1]*k,e[2]*k,e[3]*k,false);}draw_set_color(c_white);}
     gpu_set_blendmode(bm_normal);
     // green: where the water lies, from the water map of the kit (a data texture, not an effect)
     var K=W.kit;
@@ -701,7 +718,7 @@ function w3_shadow_pass(_list) {
             var ex=o.x,ey=o.y;if(!(ex>cr.left && ex<cr.right && ey>cr.top && ey<cr.bottom))continue;
             if(((ex>=a[0] && ex<=a[2] && ey>=a[1] && ey<=a[3]) ? 1 : 0)!=pass)continue;
             if((variable_instance_exists(o,"boss_twin") && o.boss_twin) || (variable_instance_exists(o,"troom_dummy") && o.troom_dummy) || (variable_instance_exists(o,"boss_minion") && o.boss_minion))continue; // they draw their own
-            var sc=o.monster_scale;draw_sprite_ext(sp,0,ex+3,ey+3,.62*sc,.23*W3_SHADOW_Y*sc,0,col,.68);
+            var sc=o.monster_scale;draw_sprite_ext(sp,0,ex+3*sign(W.sun[0]),ey+3*sign(W.sun[1]),.62*sc,.23*W3_SHADOW_Y*sc,0,col,.68); // shifted a little away from the sun, as the shade map
         }
     }
 }
@@ -709,7 +726,7 @@ function w3_shadow_pass(_list) {
 /// the 3D level flat on the floor under its point instead of in the upright picture of the figure.
 function w3_shadow_blob(_x,_y,_w,_h,_strength) {
     var W=global.w3,k=w3_keep();w3_ground(_x,_y);
-    draw_sprite_ext(W.shadow_spr,0,_x+3,_y+1,_w*2.4/64,_h*W3_SHADOW_Y*2.4/64,0,W.shadow_col,min(.8,_strength*1.7));
+    draw_sprite_ext(W.shadow_spr,0,_x+3*sign(W.sun[0]),_y+sign(W.sun[1]),_w*2.4/64,_h*W3_SHADOW_Y*2.4/64,0,W.shadow_col,min(.8,_strength*1.7));
     w3_back(k);
 }
 
@@ -863,7 +880,7 @@ function w3_present(_dx,_dy,_dw,_dh) {
             fog_col:shader_get_uniform(a,"u_fog_col"),fog:shader_get_uniform(a,"u_fog"),lm:shader_get_sampler_index(a,"u_lm"),lm_rect:shader_get_uniform(a,"u_lm_rect"),lm_amb:shader_get_uniform(a,"u_lm_amb"),
             water:shader_get_uniform(a,"u_water"),water_col:shader_get_uniform(a,"u_water_col"),depth:shader_get_uniform(a,"u_depth"),zone:shader_get_uniform(a,"u_zone"),zone_col:shader_get_uniform(a,"u_zone_col"),
             net:shader_get_sampler_index(a,"u_net"),net2:shader_get_sampler_index(a,"u_net2"),glow:shader_get_sampler_index(a,"u_glow"),part:shader_get_uniform(a,"u_part"),sway:shader_get_uniform(a,"u_sway"),net_k:shader_get_uniform(a,"u_net_k"),
-            shade:shader_get_sampler_index(a,"u_shade"),shade_k:shader_get_uniform(a,"u_shade_k"),
+            shade:shader_get_sampler_index(a,"u_shade"),shade_k:shader_get_uniform(a,"u_shade_k"),inner:shader_get_uniform(a,"u_inner"),
             mode:shader_get_uniform(a,"u_mode"),gatlas:shader_get_uniform(a,"u_gatlas"),gatlas2:shader_get_uniform(a,"u_gatlas2"),gmap:shader_get_uniform(a,"u_gmap"),fade:shader_get_uniform(a,"u_fade"),screen:shader_get_uniform(a,"u_screen"),
             wmask:shader_get_uniform(b,"u_mask"),
             wzone:shader_get_uniform(b,"u_zone"),wzone_col:shader_get_uniform(b,"u_zone_col"),
@@ -907,7 +924,7 @@ function w3_present(_dx,_dy,_dw,_dh) {
     texture_set_stage(u.glow,W.white);gpu_set_tex_filter_ext(u.glow,true);gpu_set_tex_repeat_ext(u.glow,true);
     shader_set_uniform_f(u.part,0,0);shader_set_uniform_f(u.sway,W.time,W.sway,0,0);shader_set_uniform_f(u.net_k,frac(nf),1/W.net_size);
     texture_set_stage(u.shade,surface_get_texture(W.shade));gpu_set_tex_filter_ext(u.shade,true);gpu_set_tex_repeat_ext(u.shade,false);
-    shader_set_uniform_f(u.shade_k,1/room_width,1/room_height,W.shade_k[0],W.shade_k[1]);
+    shader_set_uniform_f(u.shade_k,1/room_width,1/room_height,W.shade_k[0],W.shade_k[1]);shader_set_uniform_f(u.inner,W.inner[0],W.inner[1]);
     shader_set_uniform_f(u.water,W.water,W.time,W.nets,W.deep);
     s=W.water_col;shader_set_uniform_f(u.water_col,s[0],s[1],s[2]);
     shader_set_uniform_f(u.depth,W.depth[0],W.depth[1]);

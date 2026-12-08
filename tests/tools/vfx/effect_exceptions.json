@@ -716,9 +716,9 @@
    "grund": "Schatten, Welt oder Figur"
   },
   "world3d.w3_shade_build": {
-   "max": 2,
+   "max": 3,
    "status": "bleibt",
-   "grund": "Schatten, Welt oder Figur"
+   "grund": "Schatten, Welt oder Figur; seit 08.12. auch die Innenraeume als Blau der Schattenkarte (Datentextur, kein Effekt)"
   },
   "world3d.w3_shadow_sprite": {
    "max": 1,

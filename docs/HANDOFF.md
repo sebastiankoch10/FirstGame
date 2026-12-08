@@ -5,32 +5,26 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 08.12.2026** · Hydra A von Codex gesichtet. Der Nutzer stellt den Einbau zurück (Notiz in [[Bugs & Ideen]] und [[DECISIONS]]). Neuer Auftrag: Burg Nebelgrat als Level aus den Auswahltafeln. Claude baut auch die Modelle; der Plan liegt dem Nutzer vor, es gibt noch keinen Code. Davor Hydra Teil 3: geschriebener Kampf, Endboss von Level 3 ([[Boss-Design]] E4, [[Bosse]] „Hydra“).
+**Zuletzt dran: Claude, 08.12.2026** · Burg Nebelgrat als Level 4 (Akt 2, Level 1), Teil 1 von 4: Grundriss, Graumodell, Taglicht, Innenräume ohne Dach, Einbau als Level 4 ([[Visuelles Leitbild & Animation]] 4.3, Roadmap K50). Ausnahme des Nutzers nur für diese Burg: Claude baut auch Modelle und Texturen. Teile 2–4 (Materialien, Bausatz, Ausgestaltung) folgen in eigenen Commits.
 
 ## Stand
 - **Akt 1** (Nutzer 06.12.): Wald → Tempel → Versunkener Tempel, alle in `RoomWorld3D` ([[Welt 3D]]); der 2D-Wald bleibt bis zur Abnahme hinter `global.forest_2d`.
-- **Hydra** (eigener Boss ohne Codex, Figur als Pixel, Attacken als 3D-Körper, keine Bodenmarkierungen), seit 08.12. Endboss des Versunkenen Tempels (Minute 30).
-  - Teil 1: Figur und Hälse. Teil 2: Arena mit Flut, acht Mechaniken, 18 Töne.
-  - Teil 3 (`hydra_timeline`, gespielt von `scripts/dragon_ultimate`): Phase 1 einzeln; bei 70 % fällt ein Kopf, zwei wachsen nach; Phase 2 Kombinationen; bei 35 % „Sturmflut“ (abgetaucht, unangreifbar); Phase 3 mit fünf Köpfen, schrumpfender Arena und dichten Kombinationen; Enrage „Ertrinkender Saal“ nach 150 s.
-  - Arena-Regel: Der erste Treffer schließt die Halle, Treffer von außen zählen nicht, die Strömung zieht hinein.
-  - Start: Testmodus „Bosskampf“ → Hydra, oder Level 3 bis Minute 30.
-- **Balancing:** nichts geändert. Hydra-Werte sind erste Werte; der Enrage nutzt das Maß des Drachen (34 % je Berührung).
+- **Akt 2 beginnt mit Burg Nebelgrat** (`w3_key` `nebelgrat`, [[Level & Welten]]): Grundriss aus `build_grundriss.py --world nebelgrat` (85 m, vier Räume ohne Dach, Oberer Hof vor dem Bergfried als Bossplatz mit fünf Toren, Abgrund im Osten und Süden). Bis zum Bausatz steht das Graumodell.
+- **Licht der Burg** (`w3_light_profile`): kühles Tageslicht, Sonne aus Südost, Schatten nach Nordwest; Innenräume als Blau der Schattenkarte (`u_inner`) bekommen weniger Sonne und Himmel. Figurenschatten folgen der Sonne der Welt.
+- **Hydra** ist Endboss von Level 3 (Teile 1–3 fertig, [[Bosse]] „Hydra“). Hydra A von Codex ist geliefert, der Einbau ist zurückgestellt (Nutzer 08.12.).
+- **Balancing:** nichts geändert. Die Burg nutzt vorerst Gegner und Bosse von Akt 1 (Wächter Art „schrein“).
 
-## Tests (08.12., Hydra Teil 3)
-- **Stufe 3 PASS:** docs, effects, anchors, static, regression 628, boss 287 (davon 52 im neuen Lauf `hydra`), level 46, world 210.
-- **feature:** in der Runde einmal FAIL an einer wackelnden Prüfung (Lage der Orte mit Uhr-Seed, nicht betroffen), im Neulauf mit demselben Code PASS 1201 ([[Bugs & Ideen]]).
-- **Lauf `hydra`:** Arena-Regel über echte Treffer, jede Mechanik gegen das Ausweich-Orakel (mit drei und fünf Köpfen), Biss mit echter Rolle, der ganze Kampf bis zum Enrage ohne Treffer. Das Orakel rollt nicht.
-- **Aufnahme** `record_scene.py dragonult --boss hydra` PASS. `visual-qa`: zwei schwere Befunde (Köpfe auf dem Arenaboden; Brett verdeckt die Flutkante) und zwei mittlere (Hals über dem Körper, Nebel über dem Brett). Behoben, in einer Nachaufnahme selbst gesichtet, ohne zweite Prüfung.
-- **Prüfer `qa`:** Seine zwei Befunde sind behoben, die Testlücke ist geschlossen.
-- **NOT RUN:** `perf`, Hörabnahme, Lesbarkeit der Ansagen (Oberfläche nicht in Aufnahmen), volles Schrumpfen im Bild.
+## Tests (08.12., Nebelgrat Teil 1)
+- **Stufe 3 PASS:** docs, effects (nach Anpassung der Ausnahme `w3_shade_build`, Neulauf PASS), anchors, static, regression 628, feature 1201, boss 287, level 46, world 225 (neuer Fall `castle`: Level 4, Taglicht, Räume in der Schattenkarte, jeder Raum erreichbar, fünf Tore, Zufallszugang ab Minute 25, Weg in den Oberen Hof, Endbild).
+- **Prüfer `qa`:** drei Befunde (Doc-Kommentar, Figurenschatten gegen die Sonne, Roadmap-Stand) behoben.
+- **NOT RUN:** `visual-qa` (das Graumodell ist Platzhalter; Sichtprüfung mit Teil 4), `perf`.
 
 ## Offen (Information)
+- **Nebelgrat:** Teile 2–4 (Materialien, Bausatz in Blender, Ausgestaltung und Einbau). Danach: eigene Gegner und Bosse für Akt 2, Musik, persönliche Abnahme.
 - **Hydra:** [[Bugs & Ideen]] „Hydra Teil 1–3“: Kampf nicht gespielt, kleinere Sichtbefunde, Halle bleibt nach verlorenem Leben geschlossen.
-- **Hydra A von Codex:** Elementköpfe und Schwanzschleife sind geliefert. Der Einbau ist auf Wunsch des Nutzers zurückgestellt (08.12.) und beginnt erst auf Auftrag.
-- **Nebelgrat:** Es gibt nur die Auswahltafeln von Codex (24 Ausstattungsgruppen, 6 Böden). Grundriss, Bausatz, Böden und Einbau macht Claude nach dem Plan ([[Visuelles Leitbild & Animation]] 4.3).
 - **Oberfläche:** GUI bei 1080p um 1,5 gestreckt (Paket F (1)).
 - **Balancing:** Empfehlungen, nicht geändert (Samurai −29 %; Bosse × 6, Paket C).
 - **Wartet auf Codex:** Gegner des Versunkenen Tempels, Ausholpose, Aufstehen der Wächter, Waldböden, Video zur Ladung.
 - **Aufräumen bei geschlossener IDE:** Samurai-Sprites `attack1–3`, Tafeln `spr_fx_atk_samurai_hit1–9`.
-- **Persönliche Abnahme:** 3D-Level, Talentfenster, schwere Hiebe, Wächter, Marker und Minimap, Schrift, Hydra (Figur, Attacken, Töne, Kampf).
+- **Persönliche Abnahme:** 3D-Level, Talentfenster, schwere Hiebe, Wächter, Marker und Minimap, Schrift, Hydra, Burg Nebelgrat.
 - **GameMaker:** „Neu laden“ wählen. `ObjectSpawner/Step_0.gml` (Leerzeile der IDE) bleibt uncommittet; Commits sind lokal. Fremde unversionierte Ordner nicht anfassen.

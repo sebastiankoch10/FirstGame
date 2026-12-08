@@ -14,8 +14,9 @@ function guardian_config() {
         mask_r:26,mask_h:120,contact_r:24,sign_y:178,cull_extra:170,leash:900};
     return c;
 }
-/// Kind of guardian of the running level: the shrine guardian in the temples, the root guardian in the forest (also 2D).
-function guardian_level_kind() {var k=w3_level_key();return (k=="tempel" || k=="schrein") ? "schrein" : "wald";}
+/// Kind of guardian of the running level: the shrine guardian of stone in the temples and the castle, the root guardian in
+/// the forest (also 2D).
+function guardian_level_kind() {var k=w3_level_key();return (k=="tempel" || k=="schrein" || k=="nebelgrat") ? "schrein" : "wald";}
 /// Makes the elite _e a resting guardian of kind _kind ("wald", "schrein"). Without its figures it stays a plain elite.
 function guardian_make(_e,_kind) {
     var c=guardian_config(),pre="spr_en_guardian_"+_kind+"_",rest=asset_get_index(pre+"idle_down");

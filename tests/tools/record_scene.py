@@ -2,12 +2,12 @@
 contact sheet to %LOCALAPPDATA%/FirstGame-Tests/scene/<stamp>/. delta_time is fixed at 60 Hz in the copy, so every
 saved frame is exactly one game frame (saving PNGs slows the game, the film does not).
 
-  python tests/tools/record_scene.py walk   [--class Sword|Mage|Ranger] [--level 0|1|2] [--forest2d]
+  python tests/tools/record_scene.py walk   [--class Sword|Mage|Ranger] [--level 0|1|2|3] [--forest2d]
   python tests/tools/record_scene.py combat [--class ...] [--level ...]
   python tests/tools/record_scene.py spell  --spell LIGHTNING [--spell-level 1..9]
   python tests/tools/record_scene.py boss   [--boss storm_warden|twins|behemoth] [--ability N]
   python tests/tools/record_scene.py horde  [--minute 10]
-  python tests/tools/record_scene.py guardian [--level 0|1|2]   guard place: rest, waking, blows, heavy strike, fall
+  python tests/tools/record_scene.py guardian [--level 0|1|2|3]   guard place: rest, waking, blows, heavy strike, fall
   python tests/tools/record_scene.py dragonsheet [--class ...]   every dragon attack in four moments (pictures in
          <work>/dragon, overview dragon_sheet_*.png) and four timed 60 s fights (damage per second, time to kill)
   python tests/tools/record_scene.py dragonfilm   films of the dragon attacks with depth effects (film_*.webp, film_sheet.png)
@@ -230,7 +230,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('scene', choices=sorted(SCENES))
     ap.add_argument('--class', dest='cls', default='Sword')
-    ap.add_argument('--level', type=int, default=None, help='0 Wald (3D), 1 Tempel (3D), 2 Versunkener Tempel (3D); default 0, w3gates 2')
+    ap.add_argument('--level', type=int, default=None, help='0 Wald (3D), 1 Tempel (3D), 2 Versunkener Tempel (3D), 3 Burg Nebelgrat (3D); default 0, w3gates 2')
     ap.add_argument('--forest2d', action='store_true', help='level 0: the 2D forest (Room1), kept until the user approves the 3D one')
     ap.add_argument('--spell', default='LIGHTNING')
     ap.add_argument('--spell-level', type=int, default=9)

@@ -37,7 +37,7 @@ function wp_check(_ok,_msg) {
 function wp_init() {
     if(variable_global_exists("wp_ready"))return;
     global.wp_ready=true;global.wp_checks=0;global.wp_failed=false;global.wp_failures=[];global.wp_metrics={};
-    global.wp_names=["open","forward","back","zigzag","still","seed","load","crowd","run","forest","temple","shrine","shrineway","hydra"];global.wp_case=0;global.wp_stage=0;global.wp_frame=0;
+    global.wp_names=["open","forward","back","zigzag","still","seed","load","crowd","run","forest","temple","castle","shrine","shrineway","hydra"];global.wp_case=0;global.wp_stage=0;global.wp_frame=0;
     global.wp_move=-1;global.wp_done=false;global.wp_court=[];
 }
 function wp_menu_tick() {
@@ -50,7 +50,8 @@ function wp_menu_tick() {
         wp_check(started,"the run from minute 24 starts");global.wp_stage=1;global.wp_frame=0;return;
     }
     menu_mode="main";menu_activate(0);menu_activate(0);
-    global.wp_stage=1;global.wp_frame=0;menu_activate((string_pos("shrine",global.wp_names[global.wp_case])==1 || global.wp_names[global.wp_case]=="hydra") ? 2 : (global.wp_names[global.wp_case]=="temple" ? 1 : 0)); // "temple": level 2; "shrine..." and "hydra": level 3, the sunken temple (both 3D)
+    var nm=global.wp_names[global.wp_case];
+    global.wp_stage=1;global.wp_frame=0;menu_activate((string_pos("shrine",nm)==1 || nm=="hydra") ? 2 : (nm=="temple" ? 1 : (nm=="castle" ? 3 : 0))); // "temple": level 2; "shrine..." and "hydra": level 3, the sunken temple; "castle": level 4 (all 3D)
 }
 /// Per-case trackers (reset when a case starts).
 function wp_track_reset() {
@@ -85,6 +86,16 @@ function wp_track(_f) {
     }
     if(pl.hp<pl.max_hp*.45)pl.hp=pl.max_hp; // the bot must survive to finish the case; damage is still counted
     t.hp_prev=pl.hp;
+}
+/// Centre [x,y] of the free cell of the way field nearest to a point inside a rectangle [x0,y0,x1,y1]
+/// (a room: its centre may hold a table), undefined if the rectangle has no free cell.
+function wp_w3_free_in(_q) {
+    var N=global.w3.nav,C=W3_NAV_CELL,cx=(_q[0]+_q[2])*.5,cy=(_q[1]+_q[3])*.5,best=undefined,bd=infinity;
+    for(var r=max(0,floor(_q[1]/C));r<=min(N.rows-1,floor(_q[3]/C));r++)for(var c=max(0,floor(_q[0]/C));c<=min(N.cols-1,floor(_q[2]/C));c++) {
+        if(N.block[r*N.cols+c])continue;
+        var mx=(c+.5)*C,my=(r+.5)*C,d=point_distance(mx,my,cx,cy);if(d<bd){bd=d;best=[mx,my];}
+    }
+    return best;
 }
 /// Flood over the free cells of the way field of a 3D level from one point to another. _shut: a gate that counts as
 /// closed as well (-1: none).
@@ -437,6 +448,52 @@ function wp_controller_tick() {
                 if(w.stage==0)global.wp_tm_gate=s.gate_open;
             }
             if(f>3000){wp_check(false,"temple case timed out in phase "+s.phase);wp_next_case();}
+        } break;
+        case "castle": {
+            // Level 4 (user 08.12.2026): the castle Nebelgrat, a 3D world by day that Claude builds from the selection
+            // boards of Codex. Rooms without a roof (tall back and side walls, low south walls, several openings), the
+            // upper court before the keep as the boss place with five gates; from minute 25 one stays open.
+            if(f==4) {
+                var L=w3_level(),d=level_def(),W=global.w3;
+                wp_check(room==RoomWorld3D && w3_on() && L.key=="nebelgrat" && d.world_name=="Burg Nebelgrat" && d.act==2 && d.stage==1,"level 4 is the castle Nebelgrat, act 2 level 1, a 3D world in the room of the 3D levels ("+L.key+")");
+                wp_check(W.sun[2]>0 && W.sun[0]<0 && W.sun[1]<0 && W.inner[0]>0 && W.inner[1]>0 && array_length(L.rooms)==4 && W.water==0,"the castle stands dry in daylight: the sun from the south-east, four rooms without a roof that take less of it");
+                var rr=L.rooms[0],bl=-1,bo=-1;
+                if(surface_exists(W.shade)){bl=color_get_blue(surface_getpixel(W.shade,(rr[0]+rr[2])*.5/W3_SHADE_CELL,(rr[1]+rr[3])*.5/W3_SHADE_CELL));bo=color_get_blue(surface_getpixel(W.shade,L.boss[0]/W3_SHADE_CELL,L.boss[1]/W3_SHADE_CELL));}
+                wp_check(bl>200 && bo>=0 && bo<20,"the shade map marks the rooms and nothing outside them ("+string(bl)+"/"+string(bo)+")");
+                wp_check(point_distance(pl.x,pl.y,L.start[0],L.start[1])<60 && !w3_blocked(pl.x,pl.y,20),"the hero starts in the gatehouse, on free ground ("+string(round(pl.x))+","+string(round(pl.y))+")");
+                var reach=0;for(var i=0;i<4;i++){var fp=wp_w3_free_in(L.rooms[i]);if(is_array(fp) && wp_w3_reach(pl.x,pl.y,fp[0],fp[1],-1))reach++;}
+                wp_check(reach==4,"every room is reachable from the start through its openings ("+string(reach)+"/4)");
+                wp_check(!is_struct(W.kit) && W.vb!=-1,"until its kit is built, the floor plan stands as the grey model");
+                wp_check(dwp_level_enabled() && s.built && s.fixed && s.phase=="open" && array_length(s.gates)==5 && s.gate_open<0,"the upper court is the boss place with five gates, none chosen before minute 25");
+                var open_ok=true;for(var i=0;i<array_length(s.gates);i++)if(w3_blocked(s.gates[i].x,s.gates[i].y,10) || w3_blocked(s.gates[i].ox,s.gates[i].oy,20))open_ok=false;
+                wp_check(open_ok && array_length(W.gates_shut)==0,"every gate and the ground in front of it is free");
+            }
+            if(f==5){for(var i=0;i<BOSS_SLOT_FINAL-1;i++)global.boss_spawned[i]=true;global.dwp_seed_override=wp_w3_seed(0);global.dwp_time_scale=1;dwp_debug_skip("transition");global.wp_begin_frame=f;global.wp_ct={stage:0,t:f,vis:0,shut:[false,false,false,false,false]};} // the west gate: the way leads through the west court
+            if(f>5 && variable_global_exists("wp_ct")) {
+                var w=global.wp_ct;
+                if(w.stage<1)for(var i=0;i<array_length(s.gates);i++){if(s.gates[i].shut && !w.shut[i] && dwp_gate_visible(i))w.vis++;w.shut[i]=s.gates[i].shut;} // no gate closes in view
+                if(f==20) {
+                    var o=s.gate_open,nshut=0,sealed=true;
+                    for(var i=0;i<array_length(s.gates);i++){var g=s.gates[i];if(i==o){if(g.shut || w3_blocked(g.x,g.y,10))sealed=false;}else{if(g.shut)nshut++;if(!g.shut || !w3_blocked(g.x,g.y,0))sealed=false;}}
+                    wp_check(s.phase=="closing" && o>=0 && s.gates[o].side==0 && s.seed==global.dwp_seed_override,"at minute 25 the mist starts and the seed of the run opens the west gate (gate "+string(o)+", "+dwp_gate_name(o)+")");
+                    wp_check(sealed && nshut==4 && array_length(global.w3.gates_shut)==4 && global.w3.gate_vb!=-1,"the four other gates, all out of view, are closed and block feet ("+string(nshut)+")");
+                    wp_check(wp_w3_reach(pl.x,pl.y,s.cx,s.cy,-1) && !wp_w3_reach(pl.x,pl.y,s.cx,s.cy,o),"the free ground leads into the upper court, and only through the open gate");
+                    wp_check(string_pos(dwp_gate_name(o),s.msg)>0 && string_pos("Oberen Hof",s.msg)>0,"the message names the open gate and the upper court ("+s.msg+")");
+                }
+                if(f>20 && w.stage==0)global.wp_move=wp_go_gate();
+                if(w.stage==0 && s.phase=="arena") {
+                    wp_check(pl.hp>=pl.max_hp-.01,"the hero walks through the west court into the upper court unhurt (frame "+string(f)+")");
+                    wp_check(w.vis==0,"no gate closed while it was in view");
+                    w.stage=1;w.t=f;global.wp_move=-1;
+                }
+                if(w.stage==1 && f==w.t+30) {
+                    var mg=world_map_goal();
+                    wp_check(dwp_complete_title()=="NEBELGRAT BEZWUNGEN" && is_struct(mg) && mg.label=="Oberer Hof","end screen and map name the castle and its upper court");
+                    with(ObjectBossMonster)instance_destroy();
+                    wp_next_case();
+                }
+            }
+            if(f>3000){wp_check(false,"castle case timed out in phase "+s.phase);wp_next_case();}
         } break;
         case "shrine": {
             // The sunken temple in 3D (05.12.2026; level 3 since 06.12.): the same course with a fixed boss place, the dry

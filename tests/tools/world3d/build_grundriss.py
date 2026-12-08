@@ -18,7 +18,7 @@ approach is clear over 4 m width; every free cell is reachable from the start by
 one closed, that one still leads from the start to the boss. --check writes nothing and also fails when grundriss.json
 on disk is not the one of this plan.
 
-  python tests/tools/world3d/build_grundriss.py [--world wald|tempel|schrein] [--check]
+  python tests/tools/world3d/build_grundriss.py [--world wald|tempel|schrein|nebelgrat] [--check]
 """
 from __future__ import annotations
 
@@ -40,9 +40,10 @@ E, B = 35.0, INNER - 0.5    # band of the spawn zones along the rim
 # material of the grey model in the OBJ per element kind
 MATS = {'rand': 'rand', 'mauer': 'mauer', 'saeule': 'saeule', 'saeulenstumpf': 'saeule', 'trommel': 'saeule', 'pfeiler': 'mauer',
         'fels': 'fels', 'sockel': 'licht', 'altar': 'saal', 'baum': 'saeule', 'hain': 'fels', 'wurzel': 'mauer', 'stein': 'fels',
-        'torbau': 'saal', 'abstieg': 'saal', 'statue': 'saeule', 'laterne': 'licht', 'bruestung': 'mauer'}
+        'torbau': 'saal', 'abstieg': 'saal', 'statue': 'saeule', 'laterne': 'licht', 'bruestung': 'mauer',
+        'bergfried': 'saal', 'turm': 'mauer', 'moebel': 'holz', 'brunnen': 'saeule'}
 COLS = {'boden': (.32, .42, .46), 'saal': (.62, .58, .5), 'rand': (.25, .25, .27), 'mauer': (.55, .55, .55), 'saeule': (.7, .7, .7),
-        'fels': (.4, .38, .36), 'licht': (.85, .55, .2)}
+        'fels': (.4, .38, .36), 'licht': (.85, .55, .2), 'holz': (.5, .38, .26)}
 
 
 class Plan:
@@ -220,6 +221,11 @@ class Plan:
             d.line([P(k, -HALF), P(k, HALF)], fill=c); d.line([P(-HALF, k), P(HALF, k)], fill=c)
         for w in self.ways:
             d.line([P(*p) for p in w['punkte']], fill=(150, 140, 120, 150), width=int(w['breite'] * px))
+        for a, b, c, e in self.extra.get('abgrund', []):   # the cliff beyond the parapets (castle)
+            d.rectangle([P(a, e), P(c, b)], fill=(24, 30, 44, 255))
+        for r in self.extra.get('raeume', []):   # interiors without a roof (castle): darker floor
+            a, b, c, e = r['rechteck']; d.rectangle([P(a, e), P(c, b)], fill=(40, 44, 56, 150), outline=(230, 200, 120, 200))
+            d.text(P(a + .6, e - .6), r['name'], fill=(255, 225, 150))
         for w in self.pools:
             if 'rechteck' in w:
                 a, b, c, e = w['rechteck']; d.rectangle([P(a, e), P(c, b)], fill=(70, 150, 190, 170))
@@ -234,7 +240,8 @@ class Plan:
             cx, cy = e['mitte']
             col = {'rand': (40, 40, 44, 255), 'fels': (95, 88, 80, 255), 'sockel': (230, 150, 50, 255), 'laterne': (230, 150, 50, 255),
                    'baum': (60, 110, 70, 255), 'hain': (46, 92, 58, 255), 'torbau': (200, 170, 90, 255), 'abstieg': (60, 190, 190, 255),
-                   'statue': (190, 190, 205, 255), 'stein': (95, 88, 80, 255), 'wurzel': (120, 96, 70, 255)}.get(e['art'], (150, 150, 150, 255))
+                   'statue': (190, 190, 205, 255), 'stein': (95, 88, 80, 255), 'wurzel': (120, 96, 70, 255), 'moebel': (150, 110, 70, 255),
+                   'bergfried': (110, 120, 150, 255), 'brunnen': (120, 160, 190, 255), 'turm': (120, 124, 132, 255)}.get(e['art'], (150, 150, 150, 255))
             if e.get('niedrig') and e['art'] not in ('rand',) and self.key != 'schrein': col = tuple(min(255, c + 50) for c in col[:3]) + (255,)
             if e.get('niedrig') and self.key == 'schrein': col = (200, 200, 200, 255)
             if e['form'] == 'kreis':
@@ -520,7 +527,168 @@ def plan_tempel() -> Plan:
     return p
 
 
-PLANS = {'wald': plan_wald, 'tempel': plan_tempel, 'schrein': plan_schrein}
+# ---------------------------------------------------------------- castle Nebelgrat (level 4, user 08.12.2026)
+def plan_nebelgrat() -> Plan:
+    """Slate castle on a mountain ridge (style B of Codex's comparison, user 07./08.12.2026; Claude builds it from the
+    selection boards). North: the keep and the rock of the mountain; west: the curtain wall; east and south: the cliff
+    over a valley full of mist, with a parapet. Rooms without a roof (user 08.12.2026: a cut like a doll's house): tall
+    back and side walls, south walls no higher than 1.2 m, two or three openings of at least 4 m each, no dead ends.
+    Besides the fields of the other worlds the plan carries for the placement (ausgestalten_nebelgrat.py): raeume
+    (interiors: tiled floor, darker light), tueren (openings and their frames), ausstattung (every furnishing group with
+    the piece of the kit, its place and turn; the blocking element of the same id stands in elemente) and abgrund (the
+    cliff beyond the parapets, no ground there)."""
+    p = Plan('nebelgrat', 'nebelgrat', 'Burg Nebelgrat', wall=1.0)
+    box, circle = p.box, p.circle
+    p.bg = (78, 86, 96)
+    p.arena_name = 'bossplatz_boden'
+    rooms, doors, props = [], [], []
+
+    def prop(pid, piece, x, y, rot=0.0, r=None, size=None, h=1.2, note=''):
+        """A furnishing group: blocking as a circle (r) or an axis box (size w, d after the turn), kit piece at its middle."""
+        if r is not None:
+            circle(pid, 'moebel', x, y, r, h, note=note)
+        else:
+            w, d = size
+            box(pid, 'moebel', x - w / 2, y - d / 2, x + w / 2, y + d / 2, h, note=note)
+        props.append(dict(id=pid, teil=piece, mitte=[x, y], drehung=rot))
+
+    def room(rid, name, x0, y0, x1, y1):
+        rooms.append(dict(id=rid, name=name, rechteck=[x0, y0, x1, y1]))
+
+    def door(did, x, y, width, wall, high):
+        """An opening: wall 'x' runs east-west (opening along x), 'y' north-south; high: in a tall wall (frame with lintel)."""
+        doors.append(dict(id=did, mitte=[x, y], breite=width, wand=wall, hoch=high))
+
+    def wall_x_gaps(pid, x0, x1, y, h, gaps, low=False, note='', kind='mauer'):
+        """An east-west wall from x0 to x1 with openings [(middle, width)]."""
+        pts = [x0] + [v for m, w in sorted(gaps) for v in (m - w / 2, m + w / 2)] + [x1]
+        for k in range(0, len(pts), 2):
+            if pts[k + 1] - pts[k] > .2:
+                p.wall_x(f'{pid}_{k // 2 + 1}', pts[k], pts[k + 1], y, h, low=low, note=note, kind=kind)
+        for k, (m, w) in enumerate(sorted(gaps)):
+            door(f'{pid}_tuer_{k + 1}', m, y, w, 'x', not low)
+
+    def wall_y_gaps(pid, x, y0, y1, h, gaps, note='', kind='mauer'):
+        pts = [y0] + [v for m, w in sorted(gaps) for v in (m - w / 2, m + w / 2)] + [y1]
+        for k in range(0, len(pts), 2):
+            if pts[k + 1] - pts[k] > .2:
+                p.wall_y(f'{pid}_{k // 2 + 1}', x, pts[k], pts[k + 1], h, note=note, kind=kind)
+        for k, (m, w) in enumerate(sorted(gaps)):
+            door(f'{pid}_tuer_{k + 1}', x, m, w, 'y', True)
+
+    # rims: the rock of the mountain and the back walls in the north, the curtain wall in the west, the parapet over the
+    # cliff in the south (low: between camera and hero) and east (the wall walk looks over it into the valley); the
+    # outer wall of the store room closes the north-east corner
+    box('rand_nord', 'rand', -HALF, INNER, HALF, HALF, 7.0, note='Fels des Berges, Rueckwaende von Schlafsaal und Lager, darf hoch sein')
+    box('rand_sued', 'rand', -HALF, -HALF, HALF, -INNER, 1.1, low=True, note='Bruestung am Abgrund, hoechstens 1,2 m: liegt zwischen Kamera und Spieler; das Aussentor als Gitter')
+    box('rand_west', 'rand', -HALF, -INNER, -INNER, INNER, 6.0, note='Ringmauer mit Zinnen und Wehrgang oben')
+    box('rand_ost', 'rand', INNER, -INNER, HALF, 24.0, 1.4, note='Zinnenbruestung des Wehrgangs am Abgrund')
+    box('rand_ost_lager', 'rand', INNER, 24.0, HALF, INNER, 6.0, note='Aussenwand des Lagers')
+    # upper court before the keep (boss place): low curtain in the south, tall walls in west and east, the keep in the north
+    ym = boss_place(p, 10.0, 32.0, 17.0, 3.6, 'mauer', 'Zwingermauer bis 1,2 m: verdeckt sonst den Spieler',
+                    (7.0, 9.0), 'bergfried', 'Front des Bergfrieds: grosses Tor, Banner mit Bergzeichen, warme Fenster, Schieferdach')
+    p.arena = dict(rechteck=[-17 + .5, 10 + .5, 17 - .5, 32 - .5], boss=[0.0, 22.0], miniboss=[0.0, 16.0], bodenhoehe=0.0,
+                   hinweis='Oberer Hof vor dem Bergfried: ebener Boden aus grossen Quadern, zwei Feuerkoerbe am Tor',
+                   verschluss='Fallgatter in jedem Zugang, der geschlossen bleibt (im Sueden ein Gitter, durch das man die Figur sieht)')
+    for sx in (-1, 1):
+        circle(f'feuerschale_bergfried_{"o" if sx > 0 else "w"}', 'sockel', 4.6 * sx, 29.6, 0.5, 1.3, note='Feuerkorb auf Eisenfuss (licht_feuer)')
+    # dormitory (north-west): back wall = rim, door east into the corridor, two in the low south wall
+    room('raum_schlafsaal', 'Schlafsaal', -INNER, 24.5, -22.5, INNER)
+    wall_y_gaps('schlafsaal_ost', -22.0, 23.5, INNER, 3.4, [(32.0, 4.0)], note='Innenwand mit Balken und Wandlaterne')
+    wall_x_gaps('schlafsaal_sued', -INNER, -22.5, 24.0, 1.1, [(-33.0, 4.0), (-26.0, 4.0)], low=True, note='Bruestungswand bis 1,1 m', kind='bruestung')
+    prop('schlafsaal_kamin', 'c5_kamin', -30.5, 38.2, 0, size=(3.4, 1.6), h=2.6, note='Kamin mit Sitzbank an der Rueckwand (licht_feuer)')
+    prop('schlafsaal_regal', 'c7_buecherregal', -25.0, 38.6, 0, size=(2.2, .8), h=2.2)
+    prop('schlafsaal_bett_1', 'c1_etagenbett', -37.9, 34.6, 90, size=(1.2, 2.4), h=1.9)
+    prop('schlafsaal_bett_2', 'c1_etagenbett', -37.9, 29.4, 90, size=(1.2, 2.4), h=1.9)
+    prop('schlafsaal_tisch', 'c3_esstisch', -30.0, 31.0, 0, size=(3.4, 2.0), h=.9)
+    prop('schlafsaal_pult', 'c4_schreibpult', -24.2, 27.2, 270, size=(1.0, 1.4), h=1.3)
+    # guard room (west): tall back and side walls, door into the west court and two into the supply yard
+    room('raum_wachstube', 'Wachstube', -INNER, -7.5, -24.5, 5.5)
+    p.wall_x('wachstube_nord', -INNER, -23.5, 6.0, 3.2, note='Rueckwand mit Waffen und Wandlaternen')
+    wall_y_gaps('wachstube_ost', -24.0, -8.5, 5.5, 3.2, [(-1.0, 4.0)], note='Innenwand mit Balken')
+    wall_x_gaps('wachstube_sued', -INNER, -24.5, -8.0, 1.1, [(-33.0, 4.0), (-27.5, 4.0)], low=True, note='Bruestungswand bis 1,1 m', kind='bruestung')
+    prop('wachstube_waffenbank', 'b2_waffenbank', -34.0, 4.5, 0, size=(2.6, 1.0), h=1.0)
+    prop('wachstube_ruestung', 'b3_ruestung', -29.0, 4.7, 0, r=.6, h=1.9)
+    prop('wachstube_bogen', 'b8_bogenstaender', -38.3, 0.5, 270, size=(1.2, 2.6), h=1.9)
+    prop('wachstube_speere', 'b1_speerstaender', -38.3, -4.6, 270, size=(1.0, 2.2), h=2.2)
+    prop('wachstube_spieltisch', 'c8_spieltisch', -31.0, -1.5, 0, r=1.3, h=.8)
+    # west court between guard room and dormitory: fire basket with seats, practice dummy, birches
+    prop('feuerschale_westhof', 'a5_feuerkorb', -30.5, 14.0, 0, r=1.7, h=1.0, note='Feuerkorb mit zwei Steinsitzen (licht_feuer)')
+    prop('westhof_puppe', 'b4_uebungspuppe', -36.0, 16.4, 90, r=1.2, h=1.8)
+    prop('westhof_birken', 'a1_windbirken', -24.5, 15.0, 0, r=1.5, h=5.0)
+    # gatehouse (south, the start): side walls and two tower stumps toward the court; the outer gate lies in the rim
+    room('raum_torhaus', 'Torhaus', -6.5, -INNER, 6.5, -28.5)
+    for sx, n in ((-1, 'w'), (1, 'o')):
+        p.wall_y(f'torhaus_{n}', 7.0 * sx, -INNER, -29.5, 4.2, note='Seitenwand des Torhauses')
+        circle(f'torhaus_turm_{n}', 'turm', 7.0 * sx, -28.0, 1.5, 5.0, note='Turmstumpf mit Schieferkappe am Ausgang des Torhauses')
+    prop('torhaus_winde', 'b9_seilwinde', 4.6, -36.6, 0, size=(2.0, 1.8), h=1.4, note='Winde des Fallgatters')
+    prop('torhaus_speere', 'b1_speerstaender', -5.6, -36.0, 90, size=(1.0, 2.2), h=2.2)
+    # supply yard (south-west): cart, woodpile, side door, the stair to the wall walk with the store under it, niche
+    prop('versorgung_karren', 'd1_karren', -21.0, -19.0, 15, size=(3.8, 2.2), h=1.6)
+    prop('versorgung_holz', 'd2_holzstapel', -37.4, -13.0, 270, size=(1.6, 3.0), h=1.3)
+    prop('versorgung_treppe', 'd6_treppenlager', -37.7, -27.0, 270, size=(2.6, 5.0), h=2.4, note='Treppe zum Wehrgang der Ringmauer, darunter Kisten')
+    prop('versorgung_nische', 'd8_truhennische', -38.5, -34.5, 270, size=(1.0, 1.8), h=1.4, note='Truhe in beleuchteter Nische (licht_laterne)')
+    prop('versorgung_seile', 'd4_seilrollen', -28.0, -36.6, 0, size=(2.6, 1.0), h=1.9)
+    prop('versorgung_traenke', 'a4_traenke', -14.0, -24.0, 0, size=(2.8, 1.2), h=.9)
+    prop('versorgung_regen', 'a9_regenfaesser', -9.0, -31.0, 270, size=(1.4, 2.4), h=1.6)
+    # outer court (middle): the well, fire basket, birches, drying rack
+    prop('burghof_brunnen', 'a3_ziehbrunnen', -5.0, -12.0, 0, r=1.7, h=3.2)
+    prop('feuerschale_burghof', 'a5_feuerkorb', 9.0, -16.0, 0, r=1.7, h=1.0, note='Feuerkorb mit zwei Steinsitzen (licht_feuer)')
+    prop('burghof_birken_w', 'a1_windbirken', -13.0, 4.0, 0, r=1.5, h=5.0)
+    prop('burghof_birken_o', 'a1_windbirken', 13.0, 3.0, 180, r=1.5, h=5.0)
+    prop('burghof_gestell', 'a8_trockengestell', 12.0, -24.0, 0, size=(2.6, 1.0), h=1.9)
+    # store room (north-east): back wall = rim, door west into the corridor, two into the east court
+    room('raum_lager', 'Lager', 22.5, 24.5, INNER, INNER)
+    wall_y_gaps('lager_west', 22.0, 23.5, INNER, 3.4, [(32.0, 4.0)], note='Innenwand mit Balken')
+    wall_x_gaps('lager_sued', 22.5, INNER, 24.0, 1.1, [(27.0, 4.0), (35.0, 4.0)], low=True, note='Bruestungswand bis 1,1 m', kind='bruestung')
+    prop('lager_treppe', 'd6_treppenlager', 32.5, 37.7, 0, size=(5.0, 2.6), h=2.4, note='Treppe zum Wehrgang, darunter Kisten')
+    prop('lager_nische', 'd8_truhennische', 26.0, 38.5, 0, size=(1.8, 1.0), h=1.4, note='Truhe in beleuchteter Nische (licht_laterne)')
+    prop('lager_seile', 'd4_seilrollen', 38.3, 30.0, 270, size=(1.0, 2.6), h=1.9)
+    prop('lager_holz', 'd2_holzstapel', 24.2, 27.4, 90, size=(1.6, 3.0), h=1.3)
+    # east court and the wall walk along the cliff: practice ground, bow rack, birches, lantern posts
+    prop('osthof_puppe', 'b4_uebungspuppe', 27.0, 12.0, 270, r=1.2, h=1.8)
+    prop('osthof_bogen', 'b8_bogenstaender', 22.6, 16.5, 90, size=(1.2, 2.6), h=1.9)
+    prop('osthof_birken', 'a1_windbirken', 26.0, -6.0, 0, r=1.5, h=5.0)
+    prop('osthof_karren', 'd1_karren', 24.0, -20.0, 200, size=(3.8, 2.2), h=1.6)
+    prop('suedterrasse_birken', 'a1_windbirken', 22.0, -32.5, 90, r=1.5, h=5.0)
+    prop('suedterrasse_traenke', 'a4_traenke', -22.0, -30.5, 90, size=(1.2, 2.8), h=.9)
+    for k, y in enumerate((-27.0, -12.0, 3.0, 18.0)):
+        circle(f'wehrgang_laterne_{k + 1}', 'laterne', 38.5, y, 0.35, 2.4, note='Laternenpfahl an der Bruestung (licht_laterne)')
+    p.places = [
+        dict(id='platz_torhaus', name='Torhaus', mitte=[0.0, -33.0], radius=4.0, hinweis='Start: das Fallgatter des Aussentors hinter sich, Winde und Speere'),
+        dict(id='platz_burghof', name='Burghof', mitte=[0.0, -10.0], radius=10.0, hinweis='Ziehbrunnen, Feuerkorb, vom Wind gebeugte Birken'),
+        dict(id='platz_wachstube', name='Wachstube', mitte=[-31.5, -1.0], radius=6.0, hinweis='Waffen, Ruestung, Spieltisch, warme Laternen'),
+        dict(id='platz_westhof', name='Westhof', mitte=[-29.0, 15.0], radius=6.0, hinweis='Feuerkorb, Uebungspuppe'),
+        dict(id='platz_schlafsaal', name='Schlafsaal', mitte=[-30.5, 31.0], radius=6.0, hinweis='Etagenbetten, Esstisch, Kamin, Buecher'),
+        dict(id='platz_versorgung', name='Versorgungshof', mitte=[-24.0, -24.0], radius=8.0, hinweis='Karren, Holz, Seile, Treppe zum Wehrgang'),
+        dict(id='platz_lager', name='Lager', mitte=[30.5, 31.0], radius=6.0, hinweis='Treppe, Nische, Seile, Holz'),
+        dict(id='platz_wehrgang', name='Wehrgang', mitte=[36.0, -5.0], radius=3.0, hinweis='Zinnen ueber dem Nebeltal, Laternen'),
+        dict(id='platz_bergfried', name='Oberer Hof', mitte=[0.0, ym], radius=11.0, hinweis='Bossplatz vor dem Bergfried'),
+    ]
+    p.ways = [dict(id='torweg', breite=5.0, punkte=[[0, -39], [0, 10]]),
+              dict(id='versorgungsweg', breite=3.5, punkte=[[-7, -33], [-21, -27], [-30, -20], [-33, -10]]),
+              dict(id='westweg', breite=3.5, punkte=[[-7, -2], [-17, 2], [-24, -1]]),
+              dict(id='ostweg', breite=3.5, punkte=[[7, -2], [20, 0], [33, 0]])]
+    p.spawns = [dict(id='spawn_sw', rechteck=[-24, -38, -12, -35]), dict(id='spawn_so', rechteck=[12, -38, 26, -35]),
+                dict(id='spawn_versorgung', rechteck=[-35, -22, -30, -16]), dict(id='spawn_w', rechteck=[-38, 8, -34, 12]),
+                dict(id='spawn_nw', rechteck=[-16, 34, -9, 38]), dict(id='spawn_no', rechteck=[9, 34, 16, 38]),
+                dict(id='spawn_o', rechteck=[34, -10, 38, 0]), dict(id='spawn_ost_sued', rechteck=[34, -36, 38, -30]),
+                dict(id='spawn_ost_nord', rechteck=[34, 6, 38, 14])]
+    p.start = [0.0, -33.0]
+    p.water = dict(tiefe=0.0, flaeche='keine: die Burg ist trocken (Wasser nur in Traenke, Brunnen und Faessern als Teil der Modelle)')
+    p.extra = dict(raeume=rooms, tueren=doors, ausstattung=props,
+                   abgrund=[[INNER + 1.4, -HALF - 14, HALF + 14, 24.0], [-HALF - 14, -HALF - 14, HALF + 14, -INNER - 1.4]])
+    p.rules = ['Was den Weg versperrt, steht nur dort, wo ein Element mit blockiert=true liegt; jede Ausstattungsgruppe hat ihr Element gleicher id.',
+               'Auf begehbarer Flaeche nur Flaches (Decals, Kleinkram bis 0,4 m). Der Boden ist ueberall eben.',
+               'Raeume ohne Dach (Nutzer 08.12.2026): Rueck- und Seitenwaende hoch, Suedwaende hoechstens 1,2 m, je zwei bis drei Durchgaenge von 4 m.',
+               'Elemente mit niedrig=true liegen zwischen Kamera und Spieler und bleiben niedrig oder offen (Gitter).',
+               'Jenseits der Bruestungen im Osten und Sueden faellt der Fels in ein Nebeltal (abgrund: dort kein Boden).',
+               'Die Zugaenge des Oberen Hofs sind 6 m breit; ihre Achsen (4 m) bleiben frei.', GATE_RULE]
+    p.caption = 'Burg Nebelgrat (Level 4): Rahmen = Raeume ohne Dach, braun = Ausstattung, orange = Feuer, dunkelblau = Abgrund, rot = Spawnzone'
+    return p
+
+
+PLANS = {'wald': plan_wald, 'tempel': plan_tempel, 'schrein': plan_schrein, 'nebelgrat': plan_nebelgrat}
 
 
 def main():

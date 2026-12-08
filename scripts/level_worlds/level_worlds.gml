@@ -57,6 +57,11 @@ function level_definitions() {
                     d.desc="Versunkener Tempel: knoecheltiefes Wasser, alte Saeulen und ein trockener Saal in der Mitte. Gegner des Waldes.";
                     d.boss_order=["behemoth","twins","hydra"];} // the hydra is its end boss (Boss-Design E4, part 3, 08.12.2026)
                 d.name=d.label+": "+d.world_name;}
+            // Act 2 opens with the castle Nebelgrat (user 08.12.2026, built by Claude from the selection boards of Codex):
+            // a 3D world in the same room, by day; enemies and bosses are those of the forest for now
+            if(i==3){d.preview="";d.w3_key="nebelgrat";d.world_name="Burg Nebelgrat";
+                d.desc="Schieferburg auf dem Bergruecken: Hoefe, Wachstube, Schlafsaal und Lager, Wehrgang ueber dem Nebeltal. Gegner des Waldes.";
+                d.name=d.label+": "+d.world_name;}
             array_push(defs,d);
         }
     }

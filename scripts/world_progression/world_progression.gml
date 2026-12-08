@@ -72,7 +72,10 @@ function dwp_text(_key) {
     static wald={begin:"Nebel zieht durch den Wald! Zur Lichtung am Tempeltor ueber den ",mist:"Im Nebel! Zurueck auf den Weg zur Lichtung.",closing:"Der Nebel schliesst den Wald in ",goal:"zur Lichtung",
         closed:"Der Wald liegt im Nebel",wake:"Die Lichtung erwacht in ",stir:"Etwas regt sich auf der Lichtung ...",guard:"Ein Waechter stellt sich dir in den Weg.",
         seal:"Das Tempeltor bebt ...",boss:"Der Waechter des Tempeltors erwacht.",done:"Der Wald ist bezwungen.",title:"WALD BEZWUNGEN",place:"Lichtung am Tempeltor",gate:"pfad"};
-    var key=w3_on() ? w3_level().key : "",t=key=="tempel" ? temple : (key=="wald" ? wald : (key=="" ? forest : shrine));
+    static burg={begin:"Nebel steigt aus dem Tal! In den Oberen Hof durch das ",mist:"Im Nebel! Zurueck auf den Weg zum Oberen Hof.",closing:"Der Nebel schliesst die Burg in ",goal:"zum Oberen Hof",
+        closed:"Die Burg liegt im Nebel",wake:"Der Obere Hof erwacht in ",stir:"Etwas regt sich vor dem Bergfried ...",guard:"Ein Waechter stellt sich dir in den Weg.",
+        seal:"Das Tor des Bergfrieds bebt ...",boss:"Der Waechter von Nebelgrat erwacht.",done:"Burg Nebelgrat ist bezwungen.",title:"NEBELGRAT BEZWUNGEN",place:"Oberer Hof",gate:"tor"};
+    var key=w3_on() ? w3_level().key : "",t=key=="tempel" ? temple : (key=="wald" ? wald : (key=="nebelgrat" ? burg : (key=="" ? forest : shrine)));
     return t[$ _key];
 }
 /// The forest of a normal run and the free test scene use the progression; isolated boss fights, reviews and test

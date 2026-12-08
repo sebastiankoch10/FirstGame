@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, grafik, animation, referenz]
-updated: 2026-12-07
+updated: 2026-12-08
 status: verbindlich (Fachgebiet Art Direction, Darstellung, Animationsqualität)
 ---
 # Visuelles Leitbild & Animation
@@ -192,7 +192,12 @@ Rang 2 unter [[Leitbild]]. Die Technik (wie es gebaut wird) steht in [[Technisch
   - **Tempel:** offene Höfe und dachlose Hallen, warm, trocken und vom Wald zurückerobert. Die Stilrichtung des warm beleuchteten Haupthofs mit Vogelsiegel wurde am 06.12.2026 vom Nutzer bestätigt. Nach Norden wird es nasser. Dort liegt der Abstieg in den versunkenen Tempel (Bossarena). Dieselbe Baukunst wie die Ruinen im Wald und der versunkene Tempel.
   - **Bestätigte Stilrichtung des Waldes (Nutzer 06.12.2026):** Die Mondpilzruine aus der Stilprobe gibt die Richtung vor. Leuchtende türkise Pilze und warme Laternen fassen die dunklen Wege, mit rotgoldenen Kronen und bewachsenen Tempelruinen als Orientierungspunkten.
   - **Für alle drei gilt:** begehbarer Boden überall eben; Lesbarkeit der Pixelfiguren zuerst (ruhiger, dunkler Kampfboden, Farbe und Leuchten an Rändern und in der Höhe); kein Dach über begehbarer Fläche; Kronen werden ausgeblendet, wo sie den Helden und das Kampffeld verdecken. Offen bis zum Plan des Einbaus: sperrende Stämme, Verbleib des 2D-Waldes ([[Roadmap & Vertical Slice]] K48, K49).
-- **Weitere 3D-Welt „Burg Nebelgrat“ (Stilrichtung B, Nutzer 07.12.2026):** Eine begehbare Schieferburg am Fels mit kühlem Außenlicht und warmen Wachräumen. Innenräume, Höfe und Wehrgänge bilden eine zusammenhängende Welt. Die Durchgänge zwischen drinnen und draußen sind auf dem Laufweg in beiden Richtungen begehbar. 24 Ausstattungsgruppen und sechs Bodenmaterialien sind gewählt (siehe [[DECISIONS]]). Grundriss und Position in der Kampagne sind offen.
+- **Weitere 3D-Welt „Burg Nebelgrat“ (Stilrichtung B, Nutzer 07.12.2026):** Eine begehbare Schieferburg am Fels mit kühlem Außenlicht und warmen Wachräumen. Innenräume, Höfe und Wehrgänge bilden eine zusammenhängende Welt. Die Durchgänge zwischen drinnen und draußen sind auf dem Laufweg in beiden Richtungen begehbar. 24 Ausstattungsgruppen und sechs Bodenmaterialien sind gewählt (siehe [[DECISIONS]]).
+  - **Kampagne (Nutzer 08.12.2026):** Level 4, erstes Level von Akt 2. Ohne Stilprobe durchgebaut; der Nutzer urteilt am Ende im Spiel.
+  - **Arbeitsteilung, Ausnahme nur hier (Nutzer 08.12.2026):** Codex hat nur die Auswahltafeln geliefert. Claude baut Grundriss, Modelle, Materialien und Einbau selbst. Für alle anderen Welten gilt weiter der Punkt „Arbeitsteilung“ unten.
+  - **Grundriss (08.12.2026):** Das Torhaus mit dem Start und dem Außentor liegt im Süden. Westlich liegen Wachstube und Westhof, östlich Versorgungshof und Osthof. In der Mitte liegt der Burghof mit dem Ziehbrunnen. Im Norden liegen Schlafsaal und Lager an der Felswand, dazwischen der Obere Hof vor dem Bergfried; er ist der Bossplatz mit fünf Toren. Ein Wehrgang führt am Ostrand über dem Nebeltal entlang. Grundriss und Draufsicht: `FirstGame_ArtPack/world3d/nebelgrat/grundriss/`.
+  - **Innenräume ohne Dach, Südwände niedrig (Nutzer 08.12.2026):** Die Südwand jedes Raums ist eine Brüstung bis 1,1 m mit Durchgängen. Hohe Wände stehen nur im Norden, an den Rändern und zwischen Räumen. Innenräume bekommen gedämpftes, kühles Licht statt eines Daches.
+  - **Licht:** kühles Tageslicht mit hellem Nebel. Warmes Licht kommt nur von Feuerkörben, Kamin, Fenstern und Laternen.
 - **Vorbild:** die Bilder des Nutzers aus Dragon Quest III HD-2D (überfluteter Schrein, Ruinen mit Laterne, Palasthalle), **nur als Inspiration**: keine Nachbildung von Orten, Formen, Mustern oder Texturen.
 - **Look (Nutzerwahl „wie auf den Bildern“):** echte Perspektive mit engem Blickwinkel (vertikal 28°, Neigung 52°), scharfes 3D in voller Ausgabeauflösung, Tiefenunschärfe zum oberen und unteren Bildrand, warmes Punktlicht (Feuer, Laternen, Korallen) gegen kühles Umgebungslicht, Wasser mit Spiegelung und Lichtnetz, leichter Nebel in der Tiefe.
 - **Figuren in der 3D-Welt:** aufrecht stehende Bilder (Billboards) mit Abstandsausgleich, sodass ein Artpixel überall auf dem Bild gleich groß ist (G8); Bodeneffekte und Warnflächen liegen auf dem Boden der Welt; Verdeckung durch Säulen und Wände über die Tiefe.

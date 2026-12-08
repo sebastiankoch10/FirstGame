@@ -1,0 +1,2102 @@
+{
+ "version": 1,
+ "level": "nebelgrat",
+ "titel": "Burg Nebelgrat",
+ "einheit": "m",
+ "welteinheiten_je_m": 48,
+ "achsen": "x Ost, y Nord, z oben; Ursprung Levelmitte; im Spiel gx = 2048 + x * 48, gy = 2048 - y * 48",
+ "groesse": [
+  85.333,
+  85.333
+ ],
+ "begehbar": {
+  "rechteck": [
+   -39.0,
+   -39.0,
+   39.0,
+   39.0
+  ]
+ },
+ "wasser": {
+  "tiefe": 0.0,
+  "flaeche": "keine: die Burg ist trocken (Wasser nur in Traenke, Brunnen und Faessern als Teil der Modelle)"
+ },
+ "elemente": [
+  {
+   "id": "rand_nord",
+   "art": "rand",
+   "form": "box",
+   "mitte": [
+    0.0,
+    40.833
+   ],
+   "masse": [
+    85.333,
+    3.667
+   ],
+   "hoehe": 7.0,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Fels des Berges, Rueckwaende von Schlafsaal und Lager, darf hoch sein"
+  },
+  {
+   "id": "rand_sued",
+   "art": "rand",
+   "form": "box",
+   "mitte": [
+    0.0,
+    -40.833
+   ],
+   "masse": [
+    85.333,
+    3.667
+   ],
+   "hoehe": 1.1,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Bruestung am Abgrund, hoechstens 1,2 m: liegt zwischen Kamera und Spieler; das Aussentor als Gitter"
+  },
+  {
+   "id": "rand_west",
+   "art": "rand",
+   "form": "box",
+   "mitte": [
+    -40.833,
+    0.0
+   ],
+   "masse": [
+    3.667,
+    78.0
+   ],
+   "hoehe": 6.0,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Ringmauer mit Zinnen und Wehrgang oben"
+  },
+  {
+   "id": "rand_ost",
+   "art": "rand",
+   "form": "box",
+   "mitte": [
+    40.833,
+    -7.5
+   ],
+   "masse": [
+    3.667,
+    63.0
+   ],
+   "hoehe": 1.4,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Zinnenbruestung des Wehrgangs am Abgrund"
+  },
+  {
+   "id": "rand_ost_lager",
+   "art": "rand",
+   "form": "box",
+   "mitte": [
+    40.833,
+    31.5
+   ],
+   "masse": [
+    3.667,
+    15.0
+   ],
+   "hoehe": 6.0,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Aussenwand des Lagers"
+  },
+  {
+   "id": "boss_sued_w",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    -10.0,
+    10.0
+   ],
+   "masse": [
+    14.0,
+    1.0
+   ],
+   "hoehe": 1.2,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Zwingermauer bis 1,2 m: verdeckt sonst den Spieler"
+  },
+  {
+   "id": "boss_sued_o",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    10.0,
+    10.0
+   ],
+   "masse": [
+    14.0,
+    1.0
+   ],
+   "hoehe": 1.2,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Zwingermauer bis 1,2 m: verdeckt sonst den Spieler"
+  },
+  {
+   "id": "boss_west_s",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    -17.0,
+    14.0
+   ],
+   "masse": [
+    1.0,
+    8.0
+   ],
+   "hoehe": 3.6,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_west_n",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    -17.0,
+    28.0
+   ],
+   "masse": [
+    1.0,
+    8.0
+   ],
+   "hoehe": 3.6,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_nord_west_aussen",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    -16.0,
+    32.0
+   ],
+   "masse": [
+    2.0,
+    1.0
+   ],
+   "hoehe": 3.6,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_nord_west_innen",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    -8.0,
+    32.0
+   ],
+   "masse": [
+    2.0,
+    1.0
+   ],
+   "hoehe": 3.6,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_ost_s",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    17.0,
+    14.0
+   ],
+   "masse": [
+    1.0,
+    8.0
+   ],
+   "hoehe": 3.6,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_ost_n",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    17.0,
+    28.0
+   ],
+   "masse": [
+    1.0,
+    8.0
+   ],
+   "hoehe": 3.6,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_nord_ost_aussen",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    16.0,
+    32.0
+   ],
+   "masse": [
+    2.0,
+    1.0
+   ],
+   "hoehe": 3.6,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_nord_ost_innen",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    8.0,
+    32.0
+   ],
+   "masse": [
+    2.0,
+    1.0
+   ],
+   "hoehe": 3.6,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "boss_schaustueck",
+   "art": "bergfried",
+   "form": "box",
+   "mitte": [
+    0.0,
+    35.25
+   ],
+   "masse": [
+    14.0,
+    7.5
+   ],
+   "hoehe": 9.0,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Front des Bergfrieds: grosses Tor, Banner mit Bergzeichen, warme Fenster, Schieferdach"
+  },
+  {
+   "id": "feuerschale_bergfried_w",
+   "art": "sockel",
+   "form": "kreis",
+   "mitte": [
+    -4.6,
+    29.6
+   ],
+   "radius": 0.5,
+   "hoehe": 1.3,
+   "blockiert": true,
+   "hinweis": "Feuerkorb auf Eisenfuss (licht_feuer)"
+  },
+  {
+   "id": "feuerschale_bergfried_o",
+   "art": "sockel",
+   "form": "kreis",
+   "mitte": [
+    4.6,
+    29.6
+   ],
+   "radius": 0.5,
+   "hoehe": 1.3,
+   "blockiert": true,
+   "hinweis": "Feuerkorb auf Eisenfuss (licht_feuer)"
+  },
+  {
+   "id": "schlafsaal_ost_1",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    -22.0,
+    26.75
+   ],
+   "masse": [
+    1.0,
+    6.5
+   ],
+   "hoehe": 3.4,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Innenwand mit Balken und Wandlaterne"
+  },
+  {
+   "id": "schlafsaal_ost_2",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    -22.0,
+    36.5
+   ],
+   "masse": [
+    1.0,
+    5.0
+   ],
+   "hoehe": 3.4,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Innenwand mit Balken und Wandlaterne"
+  },
+  {
+   "id": "schlafsaal_sued_1",
+   "art": "bruestung",
+   "form": "box",
+   "mitte": [
+    -37.0,
+    24.0
+   ],
+   "masse": [
+    4.0,
+    1.0
+   ],
+   "hoehe": 1.1,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Bruestungswand bis 1,1 m"
+  },
+  {
+   "id": "schlafsaal_sued_2",
+   "art": "bruestung",
+   "form": "box",
+   "mitte": [
+    -29.5,
+    24.0
+   ],
+   "masse": [
+    3.0,
+    1.0
+   ],
+   "hoehe": 1.1,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Bruestungswand bis 1,1 m"
+  },
+  {
+   "id": "schlafsaal_sued_3",
+   "art": "bruestung",
+   "form": "box",
+   "mitte": [
+    -23.25,
+    24.0
+   ],
+   "masse": [
+    1.5,
+    1.0
+   ],
+   "hoehe": 1.1,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Bruestungswand bis 1,1 m"
+  },
+  {
+   "id": "schlafsaal_kamin",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    -30.5,
+    38.2
+   ],
+   "masse": [
+    3.4,
+    1.6
+   ],
+   "hoehe": 2.6,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Kamin mit Sitzbank an der Rueckwand (licht_feuer)"
+  },
+  {
+   "id": "schlafsaal_regal",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    -25.0,
+    38.6
+   ],
+   "masse": [
+    2.2,
+    0.8
+   ],
+   "hoehe": 2.2,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "schlafsaal_bett_1",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    -37.9,
+    34.6
+   ],
+   "masse": [
+    1.2,
+    2.4
+   ],
+   "hoehe": 1.9,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "schlafsaal_bett_2",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    -37.9,
+    29.4
+   ],
+   "masse": [
+    1.2,
+    2.4
+   ],
+   "hoehe": 1.9,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "schlafsaal_tisch",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    -30.0,
+    31.0
+   ],
+   "masse": [
+    3.4,
+    2.0
+   ],
+   "hoehe": 0.9,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "schlafsaal_pult",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    -24.2,
+    27.2
+   ],
+   "masse": [
+    1.0,
+    1.4
+   ],
+   "hoehe": 1.3,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "wachstube_nord",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    -31.25,
+    6.0
+   ],
+   "masse": [
+    15.5,
+    1.0
+   ],
+   "hoehe": 3.2,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Rueckwand mit Waffen und Wandlaternen"
+  },
+  {
+   "id": "wachstube_ost_1",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    -24.0,
+    -5.75
+   ],
+   "masse": [
+    1.0,
+    5.5
+   ],
+   "hoehe": 3.2,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Innenwand mit Balken"
+  },
+  {
+   "id": "wachstube_ost_2",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    -24.0,
+    3.25
+   ],
+   "masse": [
+    1.0,
+    4.5
+   ],
+   "hoehe": 3.2,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Innenwand mit Balken"
+  },
+  {
+   "id": "wachstube_sued_1",
+   "art": "bruestung",
+   "form": "box",
+   "mitte": [
+    -37.0,
+    -8.0
+   ],
+   "masse": [
+    4.0,
+    1.0
+   ],
+   "hoehe": 1.1,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Bruestungswand bis 1,1 m"
+  },
+  {
+   "id": "wachstube_sued_2",
+   "art": "bruestung",
+   "form": "box",
+   "mitte": [
+    -30.25,
+    -8.0
+   ],
+   "masse": [
+    1.5,
+    1.0
+   ],
+   "hoehe": 1.1,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Bruestungswand bis 1,1 m"
+  },
+  {
+   "id": "wachstube_sued_3",
+   "art": "bruestung",
+   "form": "box",
+   "mitte": [
+    -25.0,
+    -8.0
+   ],
+   "masse": [
+    1.0,
+    1.0
+   ],
+   "hoehe": 1.1,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Bruestungswand bis 1,1 m"
+  },
+  {
+   "id": "wachstube_waffenbank",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    -34.0,
+    4.5
+   ],
+   "masse": [
+    2.6,
+    1.0
+   ],
+   "hoehe": 1.0,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "wachstube_ruestung",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    -29.0,
+    4.7
+   ],
+   "radius": 0.6,
+   "hoehe": 1.9,
+   "blockiert": true
+  },
+  {
+   "id": "wachstube_bogen",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    -38.3,
+    0.5
+   ],
+   "masse": [
+    1.2,
+    2.6
+   ],
+   "hoehe": 1.9,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "wachstube_speere",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    -38.3,
+    -4.6
+   ],
+   "masse": [
+    1.0,
+    2.2
+   ],
+   "hoehe": 2.2,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "wachstube_spieltisch",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    -31.0,
+    -1.5
+   ],
+   "radius": 1.3,
+   "hoehe": 0.8,
+   "blockiert": true
+  },
+  {
+   "id": "feuerschale_westhof",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    -30.5,
+    14.0
+   ],
+   "radius": 1.7,
+   "hoehe": 1.0,
+   "blockiert": true,
+   "hinweis": "Feuerkorb mit zwei Steinsitzen (licht_feuer)"
+  },
+  {
+   "id": "westhof_puppe",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    -36.0,
+    16.4
+   ],
+   "radius": 1.2,
+   "hoehe": 1.8,
+   "blockiert": true
+  },
+  {
+   "id": "westhof_birken",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    -24.5,
+    15.0
+   ],
+   "radius": 1.5,
+   "hoehe": 5.0,
+   "blockiert": true
+  },
+  {
+   "id": "torhaus_w",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    -7.0,
+    -34.25
+   ],
+   "masse": [
+    1.0,
+    9.5
+   ],
+   "hoehe": 4.2,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Seitenwand des Torhauses"
+  },
+  {
+   "id": "torhaus_turm_w",
+   "art": "turm",
+   "form": "kreis",
+   "mitte": [
+    -7.0,
+    -28.0
+   ],
+   "radius": 1.5,
+   "hoehe": 5.0,
+   "blockiert": true,
+   "hinweis": "Turmstumpf mit Schieferkappe am Ausgang des Torhauses"
+  },
+  {
+   "id": "torhaus_o",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    7.0,
+    -34.25
+   ],
+   "masse": [
+    1.0,
+    9.5
+   ],
+   "hoehe": 4.2,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Seitenwand des Torhauses"
+  },
+  {
+   "id": "torhaus_turm_o",
+   "art": "turm",
+   "form": "kreis",
+   "mitte": [
+    7.0,
+    -28.0
+   ],
+   "radius": 1.5,
+   "hoehe": 5.0,
+   "blockiert": true,
+   "hinweis": "Turmstumpf mit Schieferkappe am Ausgang des Torhauses"
+  },
+  {
+   "id": "torhaus_winde",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    4.6,
+    -36.6
+   ],
+   "masse": [
+    2.0,
+    1.8
+   ],
+   "hoehe": 1.4,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Winde des Fallgatters"
+  },
+  {
+   "id": "torhaus_speere",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    -5.6,
+    -36.0
+   ],
+   "masse": [
+    1.0,
+    2.2
+   ],
+   "hoehe": 2.2,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "versorgung_karren",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    -21.0,
+    -19.0
+   ],
+   "masse": [
+    3.8,
+    2.2
+   ],
+   "hoehe": 1.6,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "versorgung_holz",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    -37.4,
+    -13.0
+   ],
+   "masse": [
+    1.6,
+    3.0
+   ],
+   "hoehe": 1.3,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "versorgung_treppe",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    -37.7,
+    -27.0
+   ],
+   "masse": [
+    2.6,
+    5.0
+   ],
+   "hoehe": 2.4,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Treppe zum Wehrgang der Ringmauer, darunter Kisten"
+  },
+  {
+   "id": "versorgung_nische",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    -38.5,
+    -34.5
+   ],
+   "masse": [
+    1.0,
+    1.8
+   ],
+   "hoehe": 1.4,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Truhe in beleuchteter Nische (licht_laterne)"
+  },
+  {
+   "id": "versorgung_seile",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    -28.0,
+    -36.6
+   ],
+   "masse": [
+    2.6,
+    1.0
+   ],
+   "hoehe": 1.9,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "versorgung_traenke",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    -14.0,
+    -24.0
+   ],
+   "masse": [
+    2.8,
+    1.2
+   ],
+   "hoehe": 0.9,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "versorgung_regen",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    -9.0,
+    -31.0
+   ],
+   "masse": [
+    1.4,
+    2.4
+   ],
+   "hoehe": 1.6,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "burghof_brunnen",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    -5.0,
+    -12.0
+   ],
+   "radius": 1.7,
+   "hoehe": 3.2,
+   "blockiert": true
+  },
+  {
+   "id": "feuerschale_burghof",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    9.0,
+    -16.0
+   ],
+   "radius": 1.7,
+   "hoehe": 1.0,
+   "blockiert": true,
+   "hinweis": "Feuerkorb mit zwei Steinsitzen (licht_feuer)"
+  },
+  {
+   "id": "burghof_birken_w",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    -13.0,
+    4.0
+   ],
+   "radius": 1.5,
+   "hoehe": 5.0,
+   "blockiert": true
+  },
+  {
+   "id": "burghof_birken_o",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    13.0,
+    3.0
+   ],
+   "radius": 1.5,
+   "hoehe": 5.0,
+   "blockiert": true
+  },
+  {
+   "id": "burghof_gestell",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    12.0,
+    -24.0
+   ],
+   "masse": [
+    2.6,
+    1.0
+   ],
+   "hoehe": 1.9,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "lager_west_1",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    22.0,
+    26.75
+   ],
+   "masse": [
+    1.0,
+    6.5
+   ],
+   "hoehe": 3.4,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Innenwand mit Balken"
+  },
+  {
+   "id": "lager_west_2",
+   "art": "mauer",
+   "form": "box",
+   "mitte": [
+    22.0,
+    36.5
+   ],
+   "masse": [
+    1.0,
+    5.0
+   ],
+   "hoehe": 3.4,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Innenwand mit Balken"
+  },
+  {
+   "id": "lager_sued_1",
+   "art": "bruestung",
+   "form": "box",
+   "mitte": [
+    23.75,
+    24.0
+   ],
+   "masse": [
+    2.5,
+    1.0
+   ],
+   "hoehe": 1.1,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Bruestungswand bis 1,1 m"
+  },
+  {
+   "id": "lager_sued_2",
+   "art": "bruestung",
+   "form": "box",
+   "mitte": [
+    31.0,
+    24.0
+   ],
+   "masse": [
+    4.0,
+    1.0
+   ],
+   "hoehe": 1.1,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Bruestungswand bis 1,1 m"
+  },
+  {
+   "id": "lager_sued_3",
+   "art": "bruestung",
+   "form": "box",
+   "mitte": [
+    38.0,
+    24.0
+   ],
+   "masse": [
+    2.0,
+    1.0
+   ],
+   "hoehe": 1.1,
+   "drehung": 0,
+   "blockiert": true,
+   "niedrig": true,
+   "hinweis": "Bruestungswand bis 1,1 m"
+  },
+  {
+   "id": "lager_treppe",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    32.5,
+    37.7
+   ],
+   "masse": [
+    5.0,
+    2.6
+   ],
+   "hoehe": 2.4,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Treppe zum Wehrgang, darunter Kisten"
+  },
+  {
+   "id": "lager_nische",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    26.0,
+    38.5
+   ],
+   "masse": [
+    1.8,
+    1.0
+   ],
+   "hoehe": 1.4,
+   "drehung": 0,
+   "blockiert": true,
+   "hinweis": "Truhe in beleuchteter Nische (licht_laterne)"
+  },
+  {
+   "id": "lager_seile",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    38.3,
+    30.0
+   ],
+   "masse": [
+    1.0,
+    2.6
+   ],
+   "hoehe": 1.9,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "lager_holz",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    24.2,
+    27.4
+   ],
+   "masse": [
+    1.6,
+    3.0
+   ],
+   "hoehe": 1.3,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "osthof_puppe",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    27.0,
+    12.0
+   ],
+   "radius": 1.2,
+   "hoehe": 1.8,
+   "blockiert": true
+  },
+  {
+   "id": "osthof_bogen",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    22.6,
+    16.5
+   ],
+   "masse": [
+    1.2,
+    2.6
+   ],
+   "hoehe": 1.9,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "osthof_birken",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    26.0,
+    -6.0
+   ],
+   "radius": 1.5,
+   "hoehe": 5.0,
+   "blockiert": true
+  },
+  {
+   "id": "osthof_karren",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    24.0,
+    -20.0
+   ],
+   "masse": [
+    3.8,
+    2.2
+   ],
+   "hoehe": 1.6,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "suedterrasse_birken",
+   "art": "moebel",
+   "form": "kreis",
+   "mitte": [
+    22.0,
+    -32.5
+   ],
+   "radius": 1.5,
+   "hoehe": 5.0,
+   "blockiert": true
+  },
+  {
+   "id": "suedterrasse_traenke",
+   "art": "moebel",
+   "form": "box",
+   "mitte": [
+    -22.0,
+    -30.5
+   ],
+   "masse": [
+    1.2,
+    2.8
+   ],
+   "hoehe": 0.9,
+   "drehung": 0,
+   "blockiert": true
+  },
+  {
+   "id": "wehrgang_laterne_1",
+   "art": "laterne",
+   "form": "kreis",
+   "mitte": [
+    38.5,
+    -27.0
+   ],
+   "radius": 0.35,
+   "hoehe": 2.4,
+   "blockiert": true,
+   "hinweis": "Laternenpfahl an der Bruestung (licht_laterne)"
+  },
+  {
+   "id": "wehrgang_laterne_2",
+   "art": "laterne",
+   "form": "kreis",
+   "mitte": [
+    38.5,
+    -12.0
+   ],
+   "radius": 0.35,
+   "hoehe": 2.4,
+   "blockiert": true,
+   "hinweis": "Laternenpfahl an der Bruestung (licht_laterne)"
+  },
+  {
+   "id": "wehrgang_laterne_3",
+   "art": "laterne",
+   "form": "kreis",
+   "mitte": [
+    38.5,
+    3.0
+   ],
+   "radius": 0.35,
+   "hoehe": 2.4,
+   "blockiert": true,
+   "hinweis": "Laternenpfahl an der Bruestung (licht_laterne)"
+  },
+  {
+   "id": "wehrgang_laterne_4",
+   "art": "laterne",
+   "form": "kreis",
+   "mitte": [
+    38.5,
+    18.0
+   ],
+   "radius": 0.35,
+   "hoehe": 2.4,
+   "blockiert": true,
+   "hinweis": "Laternenpfahl an der Bruestung (licht_laterne)"
+  }
+ ],
+ "tore": [
+  {
+   "id": "tor_s",
+   "mitte": [
+    0,
+    10.0
+   ],
+   "breite": 6.0,
+   "richtung": "S"
+  },
+  {
+   "id": "tor_w",
+   "mitte": [
+    -17.0,
+    21.0
+   ],
+   "breite": 6.0,
+   "richtung": "W"
+  },
+  {
+   "id": "tor_o",
+   "mitte": [
+    17.0,
+    21.0
+   ],
+   "breite": 6.0,
+   "richtung": "O"
+  },
+  {
+   "id": "tor_nw",
+   "mitte": [
+    -12,
+    32.0
+   ],
+   "breite": 6.0,
+   "richtung": "N"
+  },
+  {
+   "id": "tor_no",
+   "mitte": [
+    12,
+    32.0
+   ],
+   "breite": 6.0,
+   "richtung": "N"
+  }
+ ],
+ "bossarena": {
+  "rechteck": [
+   -16.5,
+   10.5,
+   16.5,
+   31.5
+  ],
+  "boss": [
+   0.0,
+   22.0
+  ],
+  "miniboss": [
+   0.0,
+   16.0
+  ],
+  "bodenhoehe": 0.0,
+  "hinweis": "Oberer Hof vor dem Bergfried: ebener Boden aus grossen Quadern, zwei Feuerkoerbe am Tor",
+  "verschluss": "Fallgatter in jedem Zugang, der geschlossen bleibt (im Sueden ein Gitter, durch das man die Figur sieht)"
+ },
+ "spawnzonen": [
+  {
+   "id": "spawn_sw",
+   "rechteck": [
+    -24,
+    -38,
+    -12,
+    -35
+   ]
+  },
+  {
+   "id": "spawn_so",
+   "rechteck": [
+    12,
+    -38,
+    26,
+    -35
+   ]
+  },
+  {
+   "id": "spawn_versorgung",
+   "rechteck": [
+    -35,
+    -22,
+    -30,
+    -16
+   ]
+  },
+  {
+   "id": "spawn_w",
+   "rechteck": [
+    -38,
+    8,
+    -34,
+    12
+   ]
+  },
+  {
+   "id": "spawn_nw",
+   "rechteck": [
+    -16,
+    34,
+    -9,
+    38
+   ]
+  },
+  {
+   "id": "spawn_no",
+   "rechteck": [
+    9,
+    34,
+    16,
+    38
+   ]
+  },
+  {
+   "id": "spawn_o",
+   "rechteck": [
+    34,
+    -10,
+    38,
+    0
+   ]
+  },
+  {
+   "id": "spawn_ost_sued",
+   "rechteck": [
+    34,
+    -36,
+    38,
+    -30
+   ]
+  },
+  {
+   "id": "spawn_ost_nord",
+   "rechteck": [
+    34,
+    6,
+    38,
+    14
+   ]
+  }
+ ],
+ "start": [
+  0.0,
+  -33.0
+ ],
+ "regeln": [
+  "Was den Weg versperrt, steht nur dort, wo ein Element mit blockiert=true liegt; jede Ausstattungsgruppe hat ihr Element gleicher id.",
+  "Auf begehbarer Flaeche nur Flaches (Decals, Kleinkram bis 0,4 m). Der Boden ist ueberall eben.",
+  "Raeume ohne Dach (Nutzer 08.12.2026): Rueck- und Seitenwaende hoch, Suedwaende hoechstens 1,2 m, je zwei bis drei Durchgaenge von 4 m.",
+  "Elemente mit niedrig=true liegen zwischen Kamera und Spieler und bleiben niedrig oder offen (Gitter).",
+  "Jenseits der Bruestungen im Osten und Sueden faellt der Fels in ein Nebeltal (abgrund: dort kein Boden).",
+  "Die Zugaenge des Oberen Hofs sind 6 m breit; ihre Achsen (4 m) bleiben frei.",
+  "Zufall je Lauf (Nutzer 06.12.2026): Ab Minute 25 oeffnet das Spiel einen der Zugaenge des Bossplatzes und verschliesst die anderen. Jeder Zugang braucht deshalb ein eigenes Teil, das ihn verschliesst (Feld verschluss)."
+ ],
+ "welt": "nebelgrat",
+ "plaetze": [
+  {
+   "id": "platz_torhaus",
+   "name": "Torhaus",
+   "mitte": [
+    0.0,
+    -33.0
+   ],
+   "radius": 4.0,
+   "hinweis": "Start: das Fallgatter des Aussentors hinter sich, Winde und Speere"
+  },
+  {
+   "id": "platz_burghof",
+   "name": "Burghof",
+   "mitte": [
+    0.0,
+    -10.0
+   ],
+   "radius": 10.0,
+   "hinweis": "Ziehbrunnen, Feuerkorb, vom Wind gebeugte Birken"
+  },
+  {
+   "id": "platz_wachstube",
+   "name": "Wachstube",
+   "mitte": [
+    -31.5,
+    -1.0
+   ],
+   "radius": 6.0,
+   "hinweis": "Waffen, Ruestung, Spieltisch, warme Laternen"
+  },
+  {
+   "id": "platz_westhof",
+   "name": "Westhof",
+   "mitte": [
+    -29.0,
+    15.0
+   ],
+   "radius": 6.0,
+   "hinweis": "Feuerkorb, Uebungspuppe"
+  },
+  {
+   "id": "platz_schlafsaal",
+   "name": "Schlafsaal",
+   "mitte": [
+    -30.5,
+    31.0
+   ],
+   "radius": 6.0,
+   "hinweis": "Etagenbetten, Esstisch, Kamin, Buecher"
+  },
+  {
+   "id": "platz_versorgung",
+   "name": "Versorgungshof",
+   "mitte": [
+    -24.0,
+    -24.0
+   ],
+   "radius": 8.0,
+   "hinweis": "Karren, Holz, Seile, Treppe zum Wehrgang"
+  },
+  {
+   "id": "platz_lager",
+   "name": "Lager",
+   "mitte": [
+    30.5,
+    31.0
+   ],
+   "radius": 6.0,
+   "hinweis": "Treppe, Nische, Seile, Holz"
+  },
+  {
+   "id": "platz_wehrgang",
+   "name": "Wehrgang",
+   "mitte": [
+    36.0,
+    -5.0
+   ],
+   "radius": 3.0,
+   "hinweis": "Zinnen ueber dem Nebeltal, Laternen"
+  },
+  {
+   "id": "platz_bergfried",
+   "name": "Oberer Hof",
+   "mitte": [
+    0.0,
+    21.0
+   ],
+   "radius": 11.0,
+   "hinweis": "Bossplatz vor dem Bergfried"
+  }
+ ],
+ "wege": [
+  {
+   "id": "torweg",
+   "breite": 5.0,
+   "punkte": [
+    [
+     0,
+     -39
+    ],
+    [
+     0,
+     10
+    ]
+   ]
+  },
+  {
+   "id": "versorgungsweg",
+   "breite": 3.5,
+   "punkte": [
+    [
+     -7,
+     -33
+    ],
+    [
+     -21,
+     -27
+    ],
+    [
+     -30,
+     -20
+    ],
+    [
+     -33,
+     -10
+    ]
+   ]
+  },
+  {
+   "id": "westweg",
+   "breite": 3.5,
+   "punkte": [
+    [
+     -7,
+     -2
+    ],
+    [
+     -17,
+     2
+    ],
+    [
+     -24,
+     -1
+    ]
+   ]
+  },
+  {
+   "id": "ostweg",
+   "breite": 3.5,
+   "punkte": [
+    [
+     7,
+     -2
+    ],
+    [
+     20,
+     0
+    ],
+    [
+     33,
+     0
+    ]
+   ]
+  }
+ ],
+ "wasserflaechen": [],
+ "raeume": [
+  {
+   "id": "raum_schlafsaal",
+   "name": "Schlafsaal",
+   "rechteck": [
+    -39.0,
+    24.5,
+    -22.5,
+    39.0
+   ]
+  },
+  {
+   "id": "raum_wachstube",
+   "name": "Wachstube",
+   "rechteck": [
+    -39.0,
+    -7.5,
+    -24.5,
+    5.5
+   ]
+  },
+  {
+   "id": "raum_torhaus",
+   "name": "Torhaus",
+   "rechteck": [
+    -6.5,
+    -39.0,
+    6.5,
+    -28.5
+   ]
+  },
+  {
+   "id": "raum_lager",
+   "name": "Lager",
+   "rechteck": [
+    22.5,
+    24.5,
+    39.0,
+    39.0
+   ]
+  }
+ ],
+ "tueren": [
+  {
+   "id": "schlafsaal_ost_tuer_1",
+   "mitte": [
+    -22.0,
+    32.0
+   ],
+   "breite": 4.0,
+   "wand": "y",
+   "hoch": true
+  },
+  {
+   "id": "schlafsaal_sued_tuer_1",
+   "mitte": [
+    -33.0,
+    24.0
+   ],
+   "breite": 4.0,
+   "wand": "x",
+   "hoch": false
+  },
+  {
+   "id": "schlafsaal_sued_tuer_2",
+   "mitte": [
+    -26.0,
+    24.0
+   ],
+   "breite": 4.0,
+   "wand": "x",
+   "hoch": false
+  },
+  {
+   "id": "wachstube_ost_tuer_1",
+   "mitte": [
+    -24.0,
+    -1.0
+   ],
+   "breite": 4.0,
+   "wand": "y",
+   "hoch": true
+  },
+  {
+   "id": "wachstube_sued_tuer_1",
+   "mitte": [
+    -33.0,
+    -8.0
+   ],
+   "breite": 4.0,
+   "wand": "x",
+   "hoch": false
+  },
+  {
+   "id": "wachstube_sued_tuer_2",
+   "mitte": [
+    -27.5,
+    -8.0
+   ],
+   "breite": 4.0,
+   "wand": "x",
+   "hoch": false
+  },
+  {
+   "id": "lager_west_tuer_1",
+   "mitte": [
+    22.0,
+    32.0
+   ],
+   "breite": 4.0,
+   "wand": "y",
+   "hoch": true
+  },
+  {
+   "id": "lager_sued_tuer_1",
+   "mitte": [
+    27.0,
+    24.0
+   ],
+   "breite": 4.0,
+   "wand": "x",
+   "hoch": false
+  },
+  {
+   "id": "lager_sued_tuer_2",
+   "mitte": [
+    35.0,
+    24.0
+   ],
+   "breite": 4.0,
+   "wand": "x",
+   "hoch": false
+  }
+ ],
+ "ausstattung": [
+  {
+   "id": "schlafsaal_kamin",
+   "teil": "c5_kamin",
+   "mitte": [
+    -30.5,
+    38.2
+   ],
+   "drehung": 0
+  },
+  {
+   "id": "schlafsaal_regal",
+   "teil": "c7_buecherregal",
+   "mitte": [
+    -25.0,
+    38.6
+   ],
+   "drehung": 0
+  },
+  {
+   "id": "schlafsaal_bett_1",
+   "teil": "c1_etagenbett",
+   "mitte": [
+    -37.9,
+    34.6
+   ],
+   "drehung": 90
+  },
+  {
+   "id": "schlafsaal_bett_2",
+   "teil": "c1_etagenbett",
+   "mitte": [
+    -37.9,
+    29.4
+   ],
+   "drehung": 90
+  },
+  {
+   "id": "schlafsaal_tisch",
+   "teil": "c3_esstisch",
+   "mitte": [
+    -30.0,
+    31.0
+   ],
+   "drehung": 0
+  },
+  {
+   "id": "schlafsaal_pult",
+   "teil": "c4_schreibpult",
+   "mitte": [
+    -24.2,
+    27.2
+   ],
+   "drehung": 270
+  },
+  {
+   "id": "wachstube_waffenbank",
+   "teil": "b2_waffenbank",
+   "mitte": [
+    -34.0,
+    4.5
+   ],
+   "drehung": 0
+  },
+  {
+   "id": "wachstube_ruestung",
+   "teil": "b3_ruestung",
+   "mitte": [
+    -29.0,
+    4.7
+   ],
+   "drehung": 0
+  },
+  {
+   "id": "wachstube_bogen",
+   "teil": "b8_bogenstaender",
+   "mitte": [
+    -38.3,
+    0.5
+   ],
+   "drehung": 270
+  },
+  {
+   "id": "wachstube_speere",
+   "teil": "b1_speerstaender",
+   "mitte": [
+    -38.3,
+    -4.6
+   ],
+   "drehung": 270
+  },
+  {
+   "id": "wachstube_spieltisch",
+   "teil": "c8_spieltisch",
+   "mitte": [
+    -31.0,
+    -1.5
+   ],
+   "drehung": 0
+  },
+  {
+   "id": "feuerschale_westhof",
+   "teil": "a5_feuerkorb",
+   "mitte": [
+    -30.5,
+    14.0
+   ],
+   "drehung": 0
+  },
+  {
+   "id": "westhof_puppe",
+   "teil": "b4_uebungspuppe",
+   "mitte": [
+    -36.0,
+    16.4
+   ],
+   "drehung": 90
+  },
+  {
+   "id": "westhof_birken",
+   "teil": "a1_windbirken",
+   "mitte": [
+    -24.5,
+    15.0
+   ],
+   "drehung": 0
+  },
+  {
+   "id": "torhaus_winde",
+   "teil": "b9_seilwinde",
+   "mitte": [
+    4.6,
+    -36.6
+   ],
+   "drehung": 0
+  },
+  {
+   "id": "torhaus_speere",
+   "teil": "b1_speerstaender",
+   "mitte": [
+    -5.6,
+    -36.0
+   ],
+   "drehung": 90
+  },
+  {
+   "id": "versorgung_karren",
+   "teil": "d1_karren",
+   "mitte": [
+    -21.0,
+    -19.0
+   ],
+   "drehung": 15
+  },
+  {
+   "id": "versorgung_holz",
+   "teil": "d2_holzstapel",
+   "mitte": [
+    -37.4,
+    -13.0
+   ],
+   "drehung": 270
+  },
+  {
+   "id": "versorgung_treppe",
+   "teil": "d6_treppenlager",
+   "mitte": [
+    -37.7,
+    -27.0
+   ],
+   "drehung": 270
+  },
+  {
+   "id": "versorgung_nische",
+   "teil": "d8_truhennische",
+   "mitte": [
+    -38.5,
+    -34.5
+   ],
+   "drehung": 270
+  },
+  {
+   "id": "versorgung_seile",
+   "teil": "d4_seilrollen",
+   "mitte": [
+    -28.0,
+    -36.6
+   ],
+   "drehung": 0
+  },
+  {
+   "id": "versorgung_traenke",
+   "teil": "a4_traenke",
+   "mitte": [
+    -14.0,
+    -24.0
+   ],
+   "drehung": 0
+  },
+  {
+   "id": "versorgung_regen",
+   "teil": "a9_regenfaesser",
+   "mitte": [
+    -9.0,
+    -31.0
+   ],
+   "drehung": 270
+  },
+  {
+   "id": "burghof_brunnen",
+   "teil": "a3_ziehbrunnen",
+   "mitte": [
+    -5.0,
+    -12.0
+   ],
+   "drehung": 0
+  },
+  {
+   "id": "feuerschale_burghof",
+   "teil": "a5_feuerkorb",
+   "mitte": [
+    9.0,
+    -16.0
+   ],
+   "drehung": 0
+  },
+  {
+   "id": "burghof_birken_w",
+   "teil": "a1_windbirken",
+   "mitte": [
+    -13.0,
+    4.0
+   ],
+   "drehung": 0
+  },
+  {
+   "id": "burghof_birken_o",
+   "teil": "a1_windbirken",
+   "mitte": [
+    13.0,
+    3.0
+   ],
+   "drehung": 180
+  },
+  {
+   "id": "burghof_gestell",
+   "teil": "a8_trockengestell",
+   "mitte": [
+    12.0,
+    -24.0
+   ],
+   "drehung": 0
+  },
+  {
+   "id": "lager_treppe",
+   "teil": "d6_treppenlager",
+   "mitte": [
+    32.5,
+    37.7
+   ],
+   "drehung": 0
+  },
+  {
+   "id": "lager_nische",
+   "teil": "d8_truhennische",
+   "mitte": [
+    26.0,
+    38.5
+   ],
+   "drehung": 0
+  },
+  {
+   "id": "lager_seile",
+   "teil": "d4_seilrollen",
+   "mitte": [
+    38.3,
+    30.0
+   ],
+   "drehung": 270
+  },
+  {
+   "id": "lager_holz",
+   "teil": "d2_holzstapel",
+   "mitte": [
+    24.2,
+    27.4
+   ],
+   "drehung": 90
+  },
+  {
+   "id": "osthof_puppe",
+   "teil": "b4_uebungspuppe",
+   "mitte": [
+    27.0,
+    12.0
+   ],
+   "drehung": 270
+  },
+  {
+   "id": "osthof_bogen",
+   "teil": "b8_bogenstaender",
+   "mitte": [
+    22.6,
+    16.5
+   ],
+   "drehung": 90
+  },
+  {
+   "id": "osthof_birken",
+   "teil": "a1_windbirken",
+   "mitte": [
+    26.0,
+    -6.0
+   ],
+   "drehung": 0
+  },
+  {
+   "id": "osthof_karren",
+   "teil": "d1_karren",
+   "mitte": [
+    24.0,
+    -20.0
+   ],
+   "drehung": 200
+  },
+  {
+   "id": "suedterrasse_birken",
+   "teil": "a1_windbirken",
+   "mitte": [
+    22.0,
+    -32.5
+   ],
+   "drehung": 90
+  },
+  {
+   "id": "suedterrasse_traenke",
+   "teil": "a4_traenke",
+   "mitte": [
+    -22.0,
+    -30.5
+   ],
+   "drehung": 90
+  }
+ ],
+ "abgrund": [
+  [
+   40.4,
+   -56.666666666666664,
+   56.666666666666664,
+   24.0
+  ],
+  [
+   -56.666666666666664,
+   -56.666666666666664,
+   56.666666666666664,
+   -40.4
+  ]
+ ]
+}
