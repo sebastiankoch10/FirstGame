@@ -4,6 +4,10 @@ updated: 2026-12-09
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-09 · Claude · Spieltest 09.12. abends gesammelt, Entscheidungen im Kanon
+- Punkte 39–51 in [[Bugs & Ideen]] (Gewitterwolke, Grundgeschoss, Kugelhagel, Trefferblinken und Ton, Tod ohne erkennbare Ursache, „R“ über Rare-Gegnern, Elemente, Formen und Elementkugeln, schlichte Auto-Hits, neues HUD).
+- Kanon: [[Progression & Builds]] „Formen und Elementkugeln“ und Elemente je Level, [[Kampf & Begegnungen]] 7 „Geschosse und Schussmuster“ und 9, [[Fähigkeiten, VFX & Audio]] „Auto-Hits aller Klassen schlicht“, [[Klassen]] 2 und 3, [[DECISIONS]]. Kein Code geändert; Umsetzung erst nach einem Plan.
+
 ### 2026-12-09 · Claude · Tiefe der schweren Hiebe der Samurai, Kuppel über den Beinen
 - Neues Objekt `ObjectGroundFx` (Tiefe 80000) zeichnet im 2D-Level Einschläge, Reif und das Leuchten der Ladungen unter allen Figuren; im 3D-Level zeichnet `w3_draw_instances` dasselbe nach den Schatten (`scripts/render_fx` `ground_fx_draw`, `scripts/world3d`, `objects/ObjectController`). Die Wellen verdecken keine Figur mehr: Maske aus dem Bild vor den Effekten (`scripts/samurai_heavy` `heavy_mask_take`, `shaders/sh_heavy_band`).
 - Die helle Kuppel über ihren Beinen war das Leuchten der Ladungen (in Hüfthöhe über der Figur); es liegt jetzt flach an ihren Füßen (`scripts/combo_charges`, `scripts/spell_vfx` `vfx_glow_disc`, `scripts/abilities_v3`). Ausnahmeliste der Effektregeln nachgezogen (`tests/tools/vfx/effect_exceptions.json`).

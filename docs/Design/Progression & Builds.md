@@ -16,6 +16,7 @@ Rang 2 unter [[Leitbild]]. Technik: [[Talente]], [[Ausrüstung]], [[Zauber & Pas
   - Kein Talentsystem, das alle Klassen gleich macht (Auftrag 24.11.).
 - **Fähigkeiten (seit 02.12., Abschnitt „Fähigkeiten, Wahlränge und Kombo-Ladungen“):** 12 aktive und 12 passive im Angebot, Stufe 1–9, je 3 Plätze (seit 04.12. abends, Abschnitt „Spieltest 04.12. abends“; 02.–04.12. je 4), Wahlränge auf Rang 3, 6 und 9; aktive lösen automatisch aus (Nutzerentscheidung 28.11. nach dem ersten Spieltest, „per Taste“ vom selben Tag ist zurückgenommen), siehe Abschnitt „Elementarsystem, Talentknoten und Fähigkeiten“. Die früheren 18 + 18 mit je 6 automatischen Plätzen sind abgeschaltet. Der Spieler kann einen gewünschten Build gezielt verfolgen, ohne dass jeder Run gleich verläuft (Auftrag 22.11.).
   - **Vorgesehen, aber noch nicht umgesetzt:** Rerolls und weitere Auswahlmechaniken.
+  - **Wird ersetzt (Nutzer 09.12.2026 abends):** Angebote als neutrale Formen, das Element kommt aus den Elementkugeln (Abschnitt „Formen und Elementkugeln“); bis zum Umbau gilt das Obige.
 - **Level-ups sind Ereignisse:**
   - **Ersetzt am 03.12. (Nutzer, Spieltest: in Minute 3 schon 16 Fähigkeitsränge): Nur die erste Minute ist schnell**, danach normale Kosten; Ziel etwa 6–8 Ränge in Minute 3, etwa 20 in Minute 10, alles auf 9 um Minute 25–30. Bisher:
   - ~~**Die ersten sechs kommen schnell**~~ (Nutzerauftrag 01.12.2026 nach dem ersten eigenen Spielen: „der Anfang ist langweilig“, Vorbild Vampire Survivors): zusammen 111 statt 275 Partikel, je zwei neue Fähigkeiten und ein Upgrade im Angebot. Danach geht die Kurve über sechs Stufen in die gewohnte über. Bots: Stufe 9–12 bei Minute 2 (vorher kam die sechste Stufe um Minute 4–5). Erste Werte (`progression_config`).
@@ -85,7 +86,7 @@ Antworten auf die Fragen zum Gesamtplan ([[Roadmap & Vertical Slice]], „Offene
 - Ausrüstung bleibt im Spielstand (30.11. morgens). Waffenfortschritt: ein Fund je Endboss.
 - Eine vollständig erkundete Karte gibt nichts.
 
-**Elemente:** je Akt drei Elemente, je Level höchstens zwei. Kosten der Elementarversionen entstehen aus dem Balancing.
+**Elemente:** ~~je Akt drei Elemente, je Level höchstens zwei~~ **ersetzt am 09.12.2026 (Nutzer):** Im ersten Akt erreicht man jedes Element, je Level gibt es 2–3, so dass man alles gesehen hat. Die Kugeln im HUD folgen den Elementen des Levels (Abschnitt „Formen und Elementkugeln“). Kosten der Elementarversionen entstehen aus dem Balancing.
 
 **Klassen:** Alle kommen etwa gleich schnell durch; einzelne Level oder Bosse dürfen eine Klasse bevorzugen (z. B. schwerer für Nahkampf). Jede Klasse hat eigene Grundwerte ([[Klassen]]).
 
@@ -96,6 +97,18 @@ Antworten auf die Fragen zum Gesamtplan ([[Roadmap & Vertical Slice]], „Offene
 2. **Entschieden (Nutzer 30.11.):** Kein Widerspruch: Große Knoten bringen weiter neue Auto-Hit-Stufen; die Auto-Hits machen trotzdem nur 30–40 % des Schadens.
 3. Entschieden: Auto-Hits laufen im Sprung nicht mehr weiter ([[Kampf & Begegnungen]] 2, [[Klassen]] 2).
 4. Entschieden: Die Seltenheiten heißen wie oben; ~~heute fallen Gegenstände ab Minute 0 häufig (normale Gegner 0,3 %), das wird seltener.~~ Umgesetzt 30.11.: normale Gegner 0,06 %, Seltenheit nach Level (Abschnitt „Ausrüstung“).
+
+## Formen und Elementkugeln (Nutzerauftrag 09.12.2026 abends, Soll; Umsetzung nach einem Plan)
+Nutzer (sinngemäß): Bei jedem Levelaufstieg bekommt man eine Fähigkeit zur Wahl, etwa ein Geschoss, drei Geschosse, einen Strahl, eine Beschwörung oder eine Fläche. Die Partikel sind die Erfahrung; jedes zählt zusätzlich auf ein eigenes Konto, eine Kugel seines Elements. Ist sie voll, gibt man das Element einer Fähigkeit, aktiv oder passiv, und sie wird zur Feuer-, Blitz- usw. Fassung, die wie der Archetyp des Elements handelt. Ergänzungen des Agenten vom selben Abend, vom Nutzer nicht geändert, gelten mit.
+- **Angebote sind neutrale Formen.** Das Element kommt nie aus dem Angebot, sondern aus den Kugeln. Die heutigen Zauber werden Varianten einer Form, etwa Feuerball = Geschoss + Feuer, Kettenblitz = Kette + Blitz, Frostnova = Nova + Eis. So entstehen aus etwa 10 Formen und 7 Elementen viele Fassungen, ohne jede einzeln zu entwerfen.
+- **Kugeln:** Jedes Partikel füllt die Kugel seines Elements. Eine volle Kugel leuchtet und wartet bis zum nächsten Levelaufstieg; dort folgt nach den drei Angeboten ein zweiter Schritt „Wohin geht das Element?“, die Karten zeigen vorher, was aus jeder Fähigkeit wird ([[UI, HUD & Menüs]], Stil „Sammelkarte“). Leuchten zwei, kommen beide nacheinander. Danach ist die Kugel leer und füllt sich langsamer wieder.
+- **Ziele einer Kugel:** aktive und passive Fähigkeiten und die großen Knoten der Auto-Hits ([[Talente]]). Eine Regel für alles; die Partikel als eigene Währung der großen Knoten entfallen.
+- **Zweite Kugel auf dieselbe Fähigkeit ergibt eine Fusion** (Reaktion der beiden Elemente, [[Elemente]]); höchstens zwei Elemente je Fähigkeit. Ein Element bleibt für den ganzen Lauf, ohne Umhängen.
+- **Ohne Element** sieht jede Form schon gut aus, farblos wie Stahl; Codex zeichnet je Form eine neutrale Familie, die Elemente färben und verändern sie über ihre Rampen ([[Fähigkeiten, VFX & Audio]] „Auto-Hits aller Klassen schlicht“).
+- **Tempo (Empfehlung, Zahlen gibt der Nutzer frei):** die erste Kugel nach etwa 2–3 Minuten, danach immer langsamer, etwa 6–10 Kugeln je Lauf.
+- **Anzeige:** Die Zahl der gesammelten Partikel entfällt. Das HUD zeigt nur die Kugeln der Elemente des Levels (Lesart des Agenten zu „die beiden Kugeln“: meist zwei, in einem Level mit drei Elementen drei), in der Mitte das Symbol des Elements, gefüllt wie ein Elixier, voll leuchtend. Das HUD wird dafür neu angeordnet (freie Hand des Agenten, Vorbild moderne Spiele nur für Anordnung und Technik).
+- **Bleibt:** Partikel als Erfahrung des Laufs und ihre Gutschrift am Lauf-Ende (Abschnitt „Gesamtplan“).
+- **Ersetzt:** der Vorschlag des Agenten vom selben Abend „neue Zauber nur aus den Elementen des Levels, Stufen und Fusionen immer“ (vom Nutzer angenommen, dann durch die Kugeln ersetzt) und die Elementarversionen der großen Knoten über Partikel (Abschnitt „Elementarsystem“). Was der Plan klärt: Liste der Formen, Plätze (heute 3 + 3), Wahlränge, Übergang der heutigen 12 + 12 Fähigkeiten.
 
 ## Elementarsystem, Talentknoten und Fähigkeiten (Nutzerauftrag 28.11.2026)
 

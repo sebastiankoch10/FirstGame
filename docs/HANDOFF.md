@@ -5,7 +5,7 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 09.12.2026 (abends)** · Vier Teile nach dem Spieltest: (1) Schadenszahlen stapeln sich lesbar über der Lebensleiste ([[Licht, Wetter & Effekte]]). (2) Alte Grafik der Samurai entfernt: Angriffsposen `attack1–3` und die zehn Tafeln `spr_fx_atk_samurai_*`, ihre Auto-Hits zeichnen keine Tafel mehr ([[Charaktergrafik]], [[Effekt-Bestand]]). (3) Elementfenster: Linien in beiden Elementfarben, lesbare Namen, Tipps über die volle Breite, Tipp der Fusion neben der Liste ([[UI, HUD & Menüs]]). (4) Tiefe der schweren Hiebe: Boden-Effekte liegen unter allen Figuren (`ObjectGroundFx` im 2D-Level, `w3_draw_instances` im 3D-Level), Wellen verdecken keine Figur; die helle Kuppel über ihren Beinen war das Leuchten der Ladungen und liegt jetzt flach an den Füßen ([[Klassen & Startwaffen]], [[Welt 3D]]).
+**Zuletzt dran: Claude, 09.12.2026 (abends)** · Spieltest 09.12. abends gesammelt und die Entscheidungen des Nutzers in den Kanon geschrieben (Formen und Elementkugeln, Elemente je Level, Kugelhagel, schlichte Auto-Hits, neues HUD). Davor vier Teile: (1) Schadenszahlen stapeln sich lesbar über der Lebensleiste ([[Licht, Wetter & Effekte]]). (2) Alte Grafik der Samurai entfernt: Angriffsposen `attack1–3` und die zehn Tafeln `spr_fx_atk_samurai_*`, ihre Auto-Hits zeichnen keine Tafel mehr ([[Charaktergrafik]], [[Effekt-Bestand]]). (3) Elementfenster: Linien in beiden Elementfarben, lesbare Namen, Tipps über die volle Breite, Tipp der Fusion neben der Liste ([[UI, HUD & Menüs]]). (4) Tiefe der schweren Hiebe: Boden-Effekte liegen unter allen Figuren (`ObjectGroundFx` im 2D-Level, `w3_draw_instances` im 3D-Level), Wellen verdecken keine Figur; die helle Kuppel über ihren Beinen war das Leuchten der Ladungen und liegt jetzt flach an den Füßen ([[Klassen & Startwaffen]], [[Welt 3D]]).
 
 ## Stand
 - **Akt 1** (Nutzer 06.12.): Wald → Tempel → Versunkener Tempel, alle in `RoomWorld3D` ([[Welt 3D]]); der 2D-Wald bleibt bis zur Abnahme hinter `global.forest_2d`.
@@ -21,7 +21,7 @@ agent: Claude
 - **`visual-qa`:** Namen der Elemente unlesbar, Tipp zu schmal, Leuchten über der Maske; behoben. Offen und Lesarten: [[Bugs & Ideen]] „Tiefe der schweren Hiebe, Sichtprüfung 09.12. abends“ und „Oberfläche nach Paket B, offen“.
 
 ## Als Nächstes
-- **Spieltest 09.12. abends:** Sammlung und Entscheidungen des Nutzers (Geschosschoreografien, Elemente je Level, Formen und Elementkugeln, schlichte Auto-Hits aller Klassen, neues HUD) kommen in einen eigenen Commit, danach ein Plan zum Abnicken.
+- **Spieltest 09.12. abends:** gesammelt ([[Bugs & Ideen]] 39–51), Entscheidungen im Kanon ([[DECISIONS]] 09.12. abends). Ein Plan zur Umsetzung liegt dem Nutzer zum Abnicken vor; ohne OK nichts davon bauen.
 
 ## Offen (Information)
 - **Lesart Wände:** Im 2D-Level verdecken Wände Schwertkreise und Wellen (Kanon [[Visuelles Leitbild & Animation]] 8.4); der Nutzer kann das kippen.

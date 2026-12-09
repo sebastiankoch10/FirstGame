@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, kampf, gegner, bosse, lesbarkeit]
-updated: 2026-12-08
+updated: 2026-12-09
 status: verbindlich (Fachgebiet Kampf, Begegnungen, Lesbarkeit)
 ---
 # Kampf & Begegnungen
@@ -235,7 +235,7 @@ Diese Einteilung ist eine Richtlinie, keine starre Regel. Entscheidend sind Abwe
 - **Seltene Gegner, stärkere Eliten, erkennbare Angriffe (Nutzer 03.12.2026, Vorbild Diablo und Path of Exile; Mechanik vom Agenten, Aussehen von Codex):**
   - Eliten sind ernsthafte Gegner: ein bis zwei zugleich im Bild, ein Vielfaches des Lebens (seit 07.12. so viel, dass jede etwa 20 s lebt, Abschnitt „Werte“), eigene Leiste mit Namen. Daneben treten die übrigen Gegner zurück.
   - Seltene Gegner tragen eine Eigenschaft mit festem, wiedererkennbarem Zeichen (Aura und Symbol): etwa explodiert beim Tod mit Ankündigung, zieht heran, Gewitter um sich, Frostspur, beschwört oder schirmt ab, rast bei Verletzung.
-  - Jede Gegnerart bekommt einen erkennbaren Angriff mit sichtbarem Ausholen (springt an, stürmt, schnellt vor). Nicht ständig Geschossen ausweichen müssen; alles bleibt abwechslungsreich.
+  - Jede Gegnerart bekommt einen erkennbaren Angriff mit sichtbarem Ausholen (springt an, stürmt, schnellt vor). ~~Nicht ständig Geschossen ausweichen müssen;~~ seit 09.12. Kugelhagel als Grundrichtung (Abschnitt „Geschosse und Schussmuster“); alles bleibt abwechslungsreich.
 - ~~**Auftreten:** Ab Minute 3 wird **jeder 60. neue Gegner** zur Elite (fester Zähler statt Zufall, Simulationen bleiben vergleichbar). Das gilt für alle Level.~~ **Ersetzt am 02.12. (Nutzer: mehr Eliten, die interessanter sind):** Eliten kommen im Takt, etwa alle 40–60 s ab Minute 2 (feste Uhr statt Zufall), und tragen eine Eigenschaft, ab Minute 15 zwei. Gilt für alle Level.
 - **Eigenschaften (02.12., erste Fassung des Agenten):** Schnell (läuft deutlich schneller), Schild (eine sichtbare Hülle fängt das erste Drittel des Lebens ab), Rufer (ruft in Abständen einige Skelette), Frostspur (hinterlässt verlangsamenden Boden), Wächter (nahe Gegner nehmen weniger Schaden; eine Linie zeigt, wen er schützt). Name und Zeichen über der Elite nennen die Eigenschaften. Sprungangriff und Giftfläche bleiben als Fähigkeiten.
 - **Werte (neue, ungetestete Designwerte, `elite_config` in `scripts/survivor_balance`):**
@@ -263,6 +263,13 @@ Diese Einteilung ist eine Richtlinie, keine starre Regel. Entscheidend sind Abwe
 - **Kampf:** keine Eigenschaften und kein Sprung; langsam (0,82); bleibt 90 px vor dem Helden stehen (sein breiter Körper und der Ausfall seines Schlags verdeckten ihn sonst); ein schlichter Schlag mit acht Bildern (Treffer im fünften, 110 px Reichweite: so weit, wie er im Bild trifft) und der schwere Schlag (Abschnitt „Elitegegner“, Wächterwerte). Leben wie jede Elite (etwa 20 s). Er fällt mit seiner Todesanimation; der Ort gibt die Truhe.
 - **Leine:** Ist der Held mehr als 900 px von seinem Ort entfernt und der Wächter außer Sicht, steht er wieder ruhend an seinem Platz, mit dem Leben, das er noch hat.
 - Alle Zahlen sind erste Werte des Agenten (`scripts/guardians`).
+
+### Geschosse und Schussmuster (Nutzer 09.12.2026 abends, Soll; Umsetzung nach einem Plan)
+- **Kugelhagel als Grundrichtung aller Monster** (Vorbild moderne Shoot-'em-ups, nur Technik und Bewegung): Viele Geschosse fliegen in Choreografien und bilden Muster wie ein Mandala mit kleinen Lücken, durch die man läuft; dazu Dauerfeuer und Salven. Sehr gut erkennbar. Ersetzt „Nicht ständig Geschossen ausweichen müssen“ vom 03.12. (Abschnitt „Elitegegner“).
+- **Schussmuster als Baukasten** (freie Hand des Agenten): eine Sammlung benannter Grundmuster (etwa Fächer, Ring, Spirale, Welle, Gitter, gezielte Salve, Blume), die sich kombinieren lassen und deren Werte (Anzahl, Tempo, Drehung, Lücke, Takt) je Gegner, Rare-Gegner, Elite und Boss gesetzt werden. Muster und Werte stehen in einer Liste, damit jeder Auftrag sie benennen kann.
+- **Ein Grundgeschoss für alle** (Vorbild die dunklen Geschosse des Drachen und die rot-blauen Kugeln der Hexe): vorerst schießen alle damit; Abwandlungen vor allem über die Farbe der Familie. Form von Codex. Dazu ein gemeinsamer Ton für Geschosse.
+- **Rare-Gegner** arbeiten vor allem mit Geschossen, Salven und Mustern. Über ihnen steht kein „R“.
+- **Für den Plan offen (Kollisionen, Empfehlung des Agenten):** (1) Ein Kugelhagel braucht eine kleine Trefferfläche am Helden; heute trifft ein Geschoss den sichtbaren Körper ([[Leitbild]] G4). (2) Eigene Effekte müssen leiser werden, sonst verdecken sie die Geschosse (G5). (3) Nahkampf: Die Muster brauchen Pausen und Lücken, in denen Samurai und Held an die Gegner kommen. (4) Gegnergeschosse sind nie grau oder weiß, damit man sie nicht mit eigenen Hits verwechselt (Abschnitt 8 „Farben haben Bedeutung“).
 
 ### Minibosse
 - **Zeitplan (seit 28.11.):** Minute 5, 15 und 25, in allen Leveln ([[Boss-Design]] H).
@@ -335,7 +342,7 @@ Rangfolge, was bei Konflikten sichtbar bleiben muss (1 = höchste):
   - **Taumeln nur bei schweren Treffern (Nutzer 08.12.2026, die Horde war zu harmlos):** Es taumeln nur Gegner, die ein Combo-Hit (Hit 3, 6, 9), ein schwerer Hieb der Samurai oder eine Entladung trifft. Normale Treffer, Zauber, ihre Ticks und Reaktionsfelder halten Gegner nicht mehr an; Fähigkeiten, deren Text Betäuben oder Einfrieren nennt, bleiben. Eliten taumeln durch Treffer nie (ersetzt „Eliten halb so lang“ unten). Ausnahme ist das perfekte Ausweichen vor einem schweren Schlag: Es öffnet auch Eliten und Wächter, weil es eine Belohnung für die Rolle ist und keine Reaktion auf einen Treffer. Grund: Ein taumelnder Gegner läuft nicht und berührt nicht; vorher taumelte fast jeder Gegner fast immer.
   - Materialklang (Knochen, Rüstung, Fleisch, Stein).
 - **Schwere Hiebe (Nutzer 06./07.12.2026, zuerst die Samurai, [[Klassen]] 3):** Gewicht durch Zeit statt durch Wegstoßen: langes Ausholen mit gehaltener Pose, ein sehr kurzer Schlag, Nachschwingen. Beim ersten Kontakt stehen Schlag, Band und getroffene Gegner 4–8 Frames still (Abschlüsse länger), die Gegner zittern stärker und taumeln 0,3–0,6 s auf der Stelle (~~Eliten halb so lang~~ seit 08.12. Eliten gar nicht, Bosse nur das Zittern). Ein Aufprallton je Schnitt, nicht je getroffenem Gegner. Erste Werte des Agenten.
-- **Der Spieler** bekommt beim eigenen Treffer klares rotes Feedback. Ist: Trefferblitz und HUD.
+- **Der Spieler** bekommt beim eigenen Treffer klares rotes Feedback. Ist: Trefferblitz und HUD. **Soll seit 09.12.2026 (Nutzer):** Die Figur blinkt rot, so lange wie ihre Unverwundbarkeit oder länger, dazu ein eigener Trefferton.
 
 ## 10. Weltverlauf eines Levels (Dynamic World Progression, Nutzerauftrag 27.11.2026)
 Ein Level erzählt seinen Verlauf über die Welt: erst frei, dann gelenkt, am Ende der Bosskampf an einem Ort. Prototyp ist Level 1 (Wald); seit 05.12. läuft derselbe Verlauf in den 3D-Leveln mit festem Bossort (seit 06.12.: Tempel als Level 2, Versunkener Tempel als Level 3).

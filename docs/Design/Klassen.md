@@ -44,7 +44,7 @@ Rang 2 unter [[Leitbild]]. Technischer Ist-Stand: [[Klassen & Startwaffen]], [[C
 - **Sekundärbewegung:** Haare, Kleidung, Umhang und angelegte Ausrüstung reagieren zeitversetzt auf Bewegung, Richtungswechsel, Sprung und Landung.
 - **Waffe:** Teil der Zeichnung der Figur (seit 29.11.; vorher eigene Ebene). Ein Waffengegenstand ändert das Aussehen nicht.
 - **Schatten:** ein passender Bodenschatten, der sich bei Sprunghöhe anpasst.
-- **Klassenfarbe:** eine eigene Licht- und Effektfarbe als Akzent (siehe Profile).
+- **Klassenfarbe:** ~~eine eigene Licht- und Effektfarbe als Akzent (siehe Profile)~~ seit 09.12.2026 (Nutzer) nur noch Farbe der Figur und ihres Lichts. Effekte der Auto-Hits und Fähigkeiten sind ohne Element farblos, Farbe trägt nur das Element; die Klasse erkennt man an Form und Ton ([[Fähigkeiten, VFX & Audio]] „Auto-Hits aller Klassen schlicht“).
 
 ### Ton
 - Eigene Cues je Kombostufe und Finisher, dazu Bewegungsgeräusche (Sprung, Landung, Ausweichen).
@@ -167,6 +167,7 @@ Nutzer: „Für alle Auto-Hits und die großen Kombo-Dinger coole eigene Animati
 - **Liegende Tornados:** Windwirbel laufen auch waagerecht, als Spirale um eine Flugbahn (um einen Pfeil, entlang einer Kette, als rollender Wirbel über den Boden).
 - **Lesbarkeit (G5):** eigene Effekte bleiben unter den Bossgefahren und decken keine Warnung zu; die Treffer-Pose ist klar erkennbar.
 - **Element:** Hat der große Knoten des Hits ein Element (Feuer, Eis, Blitz), trägt der Effekt dessen Farbe und dessen Zusatz (Glut, Frost, Funkenbögen), die Form bleibt.
+- **Seit 09.12.2026 (Nutzer):** Die Auto-Hits aller Klassen werden so schlicht wie die schweren Hiebe der Samurai und ohne Element farblos ([[Fähigkeiten, VFX & Audio]] „Auto-Hits aller Klassen schlicht“). Die Tabellen unten bleiben als Beschreibung, was jeder Hit tut; ihre Spalte „Aussehen“ gilt nur noch als Richtung für die Form, nicht für Fülle und Farbe.
 
 **Stand des Einbaus (03.12.2026):** Die Bögen von Codex sind im Spiel: Posen der Hits 1–9 für Held und Arkanistin, 7–9 für Waldläufer und Samurai ([[Charaktergrafik]]); Effekte aller Hits, der Entladungen und der Makellos-Formen als Bögen mit Element-Zeilen, die das Spiel in jede Angriffsrichtung dreht ([[Klassen & Startwaffen]]). Nicht eingebaut, weil der Bogen keinen transparenten Hintergrund hat oder andere Figuren zeigt: Effekte Arkanistin Hit 9, Waldläufer Hit 4 und Entladung, Samurai Makellos; Posen Arkanistin Hit 5 und 9 (Entwurf 2), die Übersichten „Entladung/Makellos“ und die Sammelübersichten Hits 1–6 von Waldläufer und Samurai. Der Fuchs hat keine eigenen Posen je Hit (Sprung und Schweifgeste vertreten sie). Die Effekte sind gemalt (keine Pixelkunst) und stehen als Kunstpixel von 2 × 2 Weltpixeln im Bild ([[Visuelles Leitbild & Animation]] 7.3).
 
