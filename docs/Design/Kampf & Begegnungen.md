@@ -309,7 +309,7 @@ Rangfolge, was bei Konflikten sichtbar bleiben muss (1 = höchste):
 3. **Angekündigte Gefahren:** ~~Warnumrisse, Countdown-Rand~~ Vorzeichen der Attacken (seit 27.11., 5.0), nächste Gefahr.
 4. **Angriffsvorbereitung von Gegnern:** Ausholen, Aufladen, Augenleuchten.
 5. **Gegnerprojektile.**
-6. **Gegner:** Silhouetten, Lebensleisten nur bei Bedarf.
+6. **Gegner:** Silhouetten, Lebensleisten nur bei Bedarf (seit 09.12.2026, Nutzer: Hat ein Gegner einmal Schaden genommen, bleibt seine Leiste dauerhaft stehen).
 7. **Eigene Fähigkeiten:** Kern und Einschlag.
 8. **Sekundäre Partikel**, Nachglühen, eigene Lichter.
 9. **Umgebung und Hintergrund.**

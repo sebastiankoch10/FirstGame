@@ -4,6 +4,9 @@ updated: 2026-12-09
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-09 · Claude · Nachtrag zum Spieltest 09.12. abends
+- Punkte 52–57 in [[Bugs & Ideen]]: Reaktionen bleiben im Baukasten, Lebensleiste der Gegner bleibt nach dem ersten Schaden, dritte Ladung der Samurai nur aus Combo-Hit 6, Gegner und Bosse (Balancing, Zahlen nach OK), Formen aus Techniken statt Sprites. Kanon: [[Progression & Builds]], [[Fähigkeiten, VFX & Audio]], [[Kampf & Begegnungen]] 8, [[Klassen]] 3. Kein Code.
+
 ### 2026-12-09 · Claude · Spieltest 09.12. abends gesammelt, Entscheidungen im Kanon
 - Punkte 39–51 in [[Bugs & Ideen]] (Gewitterwolke, Grundgeschoss, Kugelhagel, Trefferblinken und Ton, Tod ohne erkennbare Ursache, „R“ über Rare-Gegnern, Elemente, Formen und Elementkugeln, schlichte Auto-Hits, neues HUD).
 - Kanon: [[Progression & Builds]] „Formen und Elementkugeln“ und Elemente je Level, [[Kampf & Begegnungen]] 7 „Geschosse und Schussmuster“ und 9, [[Fähigkeiten, VFX & Audio]] „Auto-Hits aller Klassen schlicht“, [[Klassen]] 2 und 3, [[DECISIONS]]. Kein Code geändert; Umsetzung erst nach einem Plan.

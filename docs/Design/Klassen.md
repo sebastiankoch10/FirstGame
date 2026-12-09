@@ -137,7 +137,7 @@ Abnahme nach [[Qualitätsstandard]]:
   - **Schleife aus Zauber und Combo-Hit:** Zauber markieren Gegner; die Combo-Hits (Hit 3, 6, 9) zünden die Marken. ~~Sie geben eine Ladung, Hit 9 dazu eine makellose Ladung.~~ Seit 08.12. laden sie die Ladungen der drei Combos; makellose Ladungen hat die Samurai nicht mehr.
   - **Konter:** Weicht sie dem schweren Schlag eines Gegners im letzten Moment aus ([[Kampf & Begegnungen]] 7), kommt ihr nächster Hieb sofort mit verkürztem Ausholen, 1,5-fachem Schaden und als Combo-Hit. Die Hit-Folge bleibt dabei erhalten.
 - **Drei Combos (Nutzer 08.12.2026, Spieltest [[Bugs & Ideen]] 33; Werte freigegeben, Ausführung des Agenten):**
-  - **Combo 1 (Hits 1–3):** Schnitt, Stich, Fächer, je Hieb etwa 1 s, Schaden 40. Sie wiederholt sich. Ab dem zweiten großen Knoten gibt jeder Combo-Hit, der trifft, eine Ladung.
+  - **Combo 1 (Hits 1–3):** Schnitt, Stich, Fächer, je Hieb etwa 1 s, Schaden 40. Sie wiederholt sich. Ab dem zweiten großen Knoten gibt jeder Combo-Hit, der trifft, eine Ladung, **seit 09.12.2026 (Nutzer) höchstens bis zur zweiten:** Die dritte Ladung gibt nur der Combo-Hit 6, man arbeitet sich hoch.
   - **Combo 2 (Hits 4–6), ab zwei Ladungen** (zweiter großer Knoten „Klingentanz“): drei schnelle Schnitte rundum in 0,5 s, im Stehen und im Laufen, je ×0,6, Kreis 120 px um sie. Ihr Combo-Hit gibt eine Ladung. Ohne das Finale verbraucht das Ende von Combo 2 die Ladungen.
   - **Finale (Hits 7–9), mit drei Ladungen** (vierter großer Knoten „Finale“); es verbraucht sie. Ablauf:
     - zwei schnelle Hiebe, je ×1 (Wert des Agenten, nicht freigegeben);

@@ -21,7 +21,7 @@ agent: Claude
 - **`visual-qa`:** Namen der Elemente unlesbar, Tipp zu schmal, Leuchten über der Maske; behoben. Offen und Lesarten: [[Bugs & Ideen]] „Tiefe der schweren Hiebe, Sichtprüfung 09.12. abends“ und „Oberfläche nach Paket B, offen“.
 
 ## Als Nächstes
-- **Spieltest 09.12. abends:** gesammelt ([[Bugs & Ideen]] 39–51), Entscheidungen im Kanon ([[DECISIONS]] 09.12. abends). Ein Plan zur Umsetzung liegt dem Nutzer zum Abnicken vor; ohne OK nichts davon bauen.
+- **Spieltest 09.12. abends:** gesammelt ([[Bugs & Ideen]] 39–57, mit dem Nachtrag), Entscheidungen im Kanon ([[DECISIONS]] 09.12. abends). Ein Plan zur Umsetzung liegt dem Nutzer zum Abnicken vor; ohne OK nichts davon bauen.
 
 ## Offen (Information)
 - **Lesart Wände:** Im 2D-Level verdecken Wände Schwertkreise und Wellen (Kanon [[Visuelles Leitbild & Animation]] 8.4); der Nutzer kann das kippen.
