@@ -34,7 +34,7 @@ function movement_step(_pl,_dt,_moving,_direction,_move_amount,_jump_press,_dodg
         _pl.dodge_timer=max(0,_pl.dodge_timer-dt);_pl.dodge_elapsed+=dt;
         if(_pl.dodge_timer<=0) _pl.mobility_cooldown=max(_pl.mobility_cooldown,cfg.landing_recovery*(1-talent_stat("land_pct")));
     } else if(_pl.motion_state==player_motion_state.grounded) {
-        if(_moving) {_pl.x+=lengthdir_x(_move_amount*60*dt,_direction);_pl.y+=lengthdir_y(_move_amount*60*dt,_direction);}
+        if(_moving) {_pl.x+=lengthdir_x(_move_amount*60*dt,_direction);_pl.y+=lengthdir_y(_move_amount*60*dt,_direction);horde_block(_pl,start_x,start_y);}
     } else if(_pl.motion_state==player_motion_state.rising || _pl.motion_state==player_motion_state.falling) {
         var input_time=_pl.jump_time;
         _pl.jump_time+=dt;_pl.jump_elapsed=_pl.jump_time*60;

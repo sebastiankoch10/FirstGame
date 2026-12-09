@@ -56,14 +56,24 @@ function hit_reaction(_target,_source,_sid) {
     var cfg=combat_config();
     if(!variable_instance_exists(_target,"hit_stun")) {_target.hit_stun=0;_target.stun_lockout=0;_target.knock_vx=0;_target.knock_vy=0;}
     var boss=_target.object_index==ObjectBossMonster || (variable_instance_exists(_target,"boss_twin") && _target.boss_twin);
-    if(!boss && _target.stun_lockout<=0) {_target.hit_stun=cfg.stun;_target.stun_lockout=cfg.stun_lockout;}
-    // No knockback (user 07.12.2026): a hit staggers the enemy in place; only abilities whose text says so push or pull.
+    if(!boss && !elite_is(_target) && _target.stun_lockout<=0 && hit_is_heavy(_source,_sid)) {_target.hit_stun=cfg.stun;_target.stun_lockout=cfg.stun_lockout;}
+    // No knockback (user 07.12.2026): a heavy hit staggers the enemy in place; only abilities whose text says so push or pull.
     // Hitstop (Kampf & Begegnungen 9): physical base-weapon hits freeze the enemy's picture for HITSTOP_FRAMES.
     // Visual only: position and stun keep running underneath, the player is never affected. The Samurai's heavy hits set
     // their own longer hitstop with a stronger shake (scripts/samurai_heavy).
     if(!boss && _sid<=0 && (!variable_global_exists("selected_character") || global.selected_character!="Mage") &&(!variable_instance_exists(_target,"hitstop_t") || _target.hitstop_t<=-.1)) {
         _target.hitstop_t=HITSTOP_FRAMES/60;_target.hitstop_x=_target.x;_target.hitstop_y=_target.y;_target.hitstop_img=_target.image_index;_target.hitstop_amp=1;
     }
+}
+/// Which hits stagger (user 08.12.2026, the horde was too harmless: a staggered enemy neither walks nor touches): only
+/// heavy ones - the finishing hits of the auto hit sequence (3, 6, 9), every blow of the Samurai (each one is heavy) and
+/// the discharges (-3). Plain hits, spells, their ticks and reaction fields no longer hold an enemy; elites never
+/// stagger (hit_reaction). Abilities that stun say so and set hit_stun themselves.
+function hit_is_heavy(_source,_sid) {
+    if(_sid==-3)return true;
+    if(_sid!=0 || !instance_exists(ObjectPlayer))return false;
+    if(variable_global_exists("selected_character") && global.selected_character=="Samurai")return true;
+    return rx_is_finisher(rx_hit_info(_source)[0]);
 }
 #macro HITSTOP_FRAMES 2
 /// Draw-time swap for the hitstop picture: returns the real state to restore with enemy_hitstop_end (or undefined).

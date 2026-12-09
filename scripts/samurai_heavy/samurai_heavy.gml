@@ -158,7 +158,7 @@ function heavy_strike(_s,_e) {
     var stop=heavy_hit_table(H.k).stop+(H.counter ? 2 : 0);
     if(instance_exists(_e)) {
         // stagger in place: the enemy stops and shakes; bosses only shake (they keep their own rhythm)
-        if(!boss)_e.hit_stun=max(_e.hit_stun,(H.counter ? .8 : heavy_hit_table(H.k).stagger)*(elite_is(_e) ? .5 : 1));
+        if(!boss && !elite_is(_e))_e.hit_stun=max(_e.hit_stun,H.counter ? .8 : heavy_hit_table(H.k).stagger); // elites never stagger (user 08.12.2026; until then half as long)
         _e.hitstop_t=stop/60;_e.hitstop_x=_e.x;_e.hitstop_y=_e.y;_e.hitstop_img=_e.image_index;_e.hitstop_amp=2;
         // cut direction at the enemy: the stab's direction, the tangent of an arc in its sense of sweep
         var cd=_s.stab ? _s.dir : point_direction(_s.x,_s.y-10,_e.x,_e.y-10)+(_s.to>_s.from ? 90 : -90);

@@ -5,7 +5,7 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 08.12.2026** · Burg Nebelgrat als Level 4 (Akt 2, Level 1) fertig gebaut, Teile 1–4: Grundriss, Licht, Räume ohne Dach, Level 4; 36 prozedurale Materialien; Bausatz aus 60 Teilen in Blender; Ausgestaltung mit 406 Plätzen und Einbau ([[Visuelles Leitbild & Animation]] 4.3, Roadmap K50 **TESTED**, nicht abgenommen). Ausnahme des Nutzers nur für diese Burg: Claude baut auch Modelle und Texturen.
+**Zuletzt dran: Claude, 08.12.2026** · Spieltest 08.12., Paket E: Der Held läuft nicht mehr durch normale Gegner (Rolle, Sprung und Slide gehen hindurch, Bosse sperren nicht), Gegner bleiben an seinem Körper stehen; Taumeln nur bei schweren Treffern, Eliten durch Treffer nie ([[Kampf & Begegnungen]] 9). Davor Paket A und Burg Nebelgrat (Level 4, Roadmap K50 **TESTED**, nicht abgenommen).
 
 ## Stand
 - **Akt 1** (Nutzer 06.12.): Wald → Tempel → Versunkener Tempel, alle in `RoomWorld3D` ([[Welt 3D]]); der 2D-Wald bleibt bis zur Abnahme hinter `global.forest_2d`.
@@ -14,14 +14,15 @@ agent: Claude
 - **Hydra** ist Endboss von Level 3. Hydra A von Codex ist geliefert, der Einbau ist zurückgestellt (Nutzer 08.12.).
 - **Balancing:** nichts geändert. Die Burg nutzt vorerst Gegner und Bosse von Akt 1.
 
-## Tests (08.12., Nebelgrat Teil 4)
-- **Stufe 3 PASS:** docs, effects, anchors, static, regression 628, feature 1201, boss 287, level 46, world 230. Im ersten Lauf ist `world` an einer eigenen Prüfung gescheitert (sie verlangte noch das graue Tormodell). Die Prüfung wurde auf die Fallgitter des Bausatzes umgestellt, danach `world` PASS.
-- **Prüfer `qa`:** keine Code-Fehler; Hinweis zu Fundort-Teilen übernommen.
-- **`visual-qa`:** Befunde zu verdeckten Gegnern, Brunnen vor einem Fundort, dunklen Räumen, einem Lichtleck in Türen, Klippen und Wegkanten behoben, in einer neuen Tour selbst gesichtet (ohne zweite Prüfung). Kleinere Befunde stehen in [[Bugs & Ideen]].
-- **NOT RUN:** Bossaufnahme in der Burg, `perf`.
+## Tests (08.12., Paket E)
+- **Stufe 3 PASS** (09.12., fünfter Lauf): docs, effects, anchors, static, regression 628, feature 1219, boss 287, level 46, world 230. Davor stürzte `feature` dreimal an derselben Stelle ab (0xC0000005, älterer Laufzeitfehler, siehe [[Bugs & Ideen]] „Absturzcode“); eine überflüssige Zeile in `enemy_pursue` hat ihn ausgelöst und ist entfernt. `world` scheiterte einmal an einer Zeitmessung (4,3 statt 4 ms), danach PASS.
+- **Prüfer `qa`:** fand, dass der zweite Zwilling (technisch ein normaler Gegner) sperrte, eine schwache Prüfung des Stehenbleibens und die Ausnahme beim perfekten Ausweichen; alles behoben bzw. als Ausnahme in [[DECISIONS]] festgehalten.
+- **NOT RUN:** `perf`, Simulationen; Spielgefühl der Einkesselung nur vom Nutzer prüfbar.
 
 ## Offen (Information)
-- **Spieltest 08.12.** ([[Bugs & Ideen]] 28–35): Plan vom Nutzer abgenickt (08.12.). Paket A (Reaktion frisst den Zustand, Sturmtotem, Sprung der Eliten) fertig, Stufe 3 PASS. In Arbeit in dieser Reihenfolge: E (Gegner sperren den Weg, Taumeln nur bei schweren Treffern), B (Oberfläche Elemente/Reaktionen/Fusion, „Combo-Hit“, Symbole bei Codex bestellen), C (Samurai: drei Combos mit Ladungen, erste Werte freigegeben: Combo 1 je Hieb 1,0 s Schaden 40, Combo 2 drei Schnitte in 0,5 s je ×0,6 Kreis 120 px, Finale zwei Hiebe, 2 s Aufladen, Rundumschnitt ×4 Radius 170, 5 s Schwertkreise alle 0,5 s bis 400 px ×1,5; ein Treffer setzt nur die laufende Combo zurück, das Finale ist geschützt), D (Morgenstern: Entwurf und Auftrag an Codex, Bau nach Lieferung).
+- **Spieltest 08.12.** ([[Bugs & Ideen]] 28–35): Plan vom Nutzer abgenickt (08.12.). Fertig: A (Reaktion frisst den Zustand, Sturmtotem, Sprung der Eliten), E (Gegner sperren den Weg, Taumeln). Als Nächstes in dieser Reihenfolge: D (Morgenstern: Entwurf und Auftrag an Codex, nur Doku), B (Oberfläche Elemente/Reaktionen/Fusion, „Combo-Hit“, Symbole bei Codex bestellen), C (Samurai: drei Combos mit Ladungen, erste Werte freigegeben: Combo 1 je Hieb 1,0 s Schaden 40, Combo 2 drei Schnitte in 0,5 s je ×0,6 Kreis 120 px, Finale zwei Hiebe, 2 s Aufladen, Rundumschnitt ×4 Radius 170, 5 s Schwertkreise alle 0,5 s bis 400 px ×1,5; ein Treffer setzt nur die laufende Combo zurück, das Finale ist geschützt).
+- **Absturz 0xC0000005 der Testprogramme:** Ursache offen, nicht der Ton; kann bei jeder Codeänderung wieder auftauchen ([[Bugs & Ideen]]).
+- **Perfektes Ausweichen:** öffnet weiter auch Eliten und Wächter (Auslegung des Agenten, [[DECISIONS]] „Paket E“); der Nutzer kann das kippen.
 - **Nebelgrat:** eigene Gegner und Bosse für Akt 2, Musik, Silhouette verdeckter Gegner in 3D-Leveln (Idee), persönliche Abnahme ([[Bugs & Ideen]] „Burg Nebelgrat“).
 - **Hydra:** [[Bugs & Ideen]] „Hydra Teil 1–3“: Kampf nicht gespielt, kleinere Sichtbefunde, Halle bleibt nach verlorenem Leben geschlossen.
 - **Oberfläche:** GUI bei 1080p um 1,5 gestreckt (Paket F (1)).

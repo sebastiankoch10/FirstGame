@@ -4,6 +4,11 @@ updated: 2026-12-08
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-08 · Claude · Spieltest 08.12., Paket E: Gegner sperren den Weg, Taumeln nur bei schweren Treffern
+- Der Held läuft nicht mehr durch normale Gegner (`horde_block` in `scripts/gameplay`, aufgerufen aus `scripts/gameplay_polish`); Rolle, Sprung und Slide gehen hindurch, Bosse samt zweitem Zwilling sperren nicht. Gegner bleiben am Körper des Helden stehen (`enemy_pursue`).
+- Taumeln nur bei schweren Treffern (`hit_is_heavy` in `scripts/combat_feedback`), Eliten durch Treffer nie (`scripts/samurai_heavy`); das perfekte Ausweichen öffnet sie weiter (`scripts/foe_heavy`, nur Kommentar).
+- Tests: `tests/feature_harness.gml` (Sperren, Gleiten, Rolle, Heranlaufen mit Berührung, Taumeln); Stufe 3 PASS im fünften Lauf. Der Absturz 0xC0000005 der Testprogramme ist nicht nur ein Tonfehler (Befunde in [[Bugs & Ideen]]). Kanon: [[Kampf & Begegnungen]] 9, [[DECISIONS]]; [[Gegner & Spawns]], [[Spieler & Bewegung]], [[Bugs & Ideen]].
+
 ### 2026-12-08 · Claude · Spieltest 08.12., Paket A: Reaktion, Sturmtotem, Sprung der Eliten
 - Die Reaktion beendet den ganzen Zustand samt Färbung (`scripts/reactions` `rx_spend`, `rx_frozen_look`; `scripts/gameplay`). Sturmtotem „Zwei Pfähle“: ein Pfahl je Auslösen, der ältere bleibt (`scripts/abilities_v3`). Sprung der Eliten mit Ausholen, Bahn und voller Warnfläche (`scripts/survivor_balance`, `scripts/hazard_looks`).
 - Tests: `tests/feature_harness.gml` (drei neue Prüfungen). Stufe 3 PASS: regression 628, boss 287, level 46, world 230, feature 1207 (nach einer Korrektur der eigenen Totem-Prüfung). Kanon: [[Progression & Builds]], [[Kampf & Begegnungen]], [[DECISIONS]]; [[Zauber & Passiva]], [[Gegner & Spawns]].

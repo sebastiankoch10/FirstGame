@@ -1003,6 +1003,29 @@ function ft_controller_tick() {
             for(var i=0;i<array_length(global.bv2_hazards);i++){var h=global.bv2_hazards[i];if(h.kind=="elite_slam")l_zone=h;if(h.kind=="elite_slam_path" && h.damage==0 && h.active==0)l_lane=true;}
             elite_step(el_l,.3);var l_stood=el_l.x==lx && el_l.y==ly;
             ft_check(l_go && is_struct(l_zone) && abs(l_zone.warning-(ec.leap_windup+ec.leap_warning))<.001 && l_lane && l_stood,"an elite winds up before its leap: a lane to the landing place, the full warning for wind-up and flight, it stands meanwhile (user 08.12.2026)");
+            // user 08.12.2026: the horde blocks the way. Walking into an enemy stops at its body, sideways the hero slides
+            // along, a roll passes through; an enemy stops at his body. Only heavy hits stagger, elites never.
+            var hx0=pl.x,hy0=pl.y,eb=population_spawn_enemy_base(pl.x+30,pl.y);eb.damage=0;eb.max_hp=50000;eb.hp=50000;
+            var hR=horde_block_r(pl,eb);pl.dodge_timer=0;pl.mobility_cooldown=0;
+            repeat(20)movement_step(pl,1/60,true,0,pl.moveSpeed,false,false);
+            var h_stop=pl.x<=eb.x-hR+.5 && pl.x>hx0;
+            var hy1=pl.y;repeat(10)movement_step(pl,1/60,true,90,pl.moveSpeed,false,false);var h_slide=pl.y<hy1-5;
+            pl.x=eb.x-hR-1;pl.y=eb.y;pl.dodge_cooldown=0;pl.mobility_cooldown=0;movement_step(pl,1/60,true,0,pl.moveSpeed,false,true);
+            repeat(12)movement_step(pl,1/60,true,0,pl.moveSpeed,false,false);var h_roll=pl.x>eb.x+hR;
+            ft_check(h_stop && h_slide && h_roll,"the horde blocks the way: walking into an enemy stops at its body, sideways the hero slides along, a roll passes through (user 08.12.2026)");
+            pl.x=hx0;pl.y=hy0;pl.dodge_timer=0;pl.mobility_cooldown=0;pl.dodge_cooldown=0;
+            var ew=population_spawn_enemy_base(pl.x-hR-40,pl.y+120);ew.damage=0;ew.max_hp=50000;ew.hp=50000;ew.x=pl.x-hR-40;ew.y=pl.y;
+            var ewR=horde_block_r(pl,ew),ew0=point_distance(ew.x,ew.y,pl.x,pl.y);with(ew)repeat(120)enemy_pursue();
+            var ew1=point_distance(ew.x,ew.y,pl.x,pl.y),ew_touch=point_distance(pl.x,pl.y-10,ew.x,ew.y-10)<=pl.contact_radius+ew.contact_radius;
+            ft_check(ew0-ew1>30 && ew1>=ewR-1 && ew_touch,"an enemy walks up and stops at the hero's body: it still touches him but does not walk into him ("+string(ew0)+" -> "+string(ew1)+", stop "+string(ewR)+")");
+            var es=population_spawn_enemy_base(pl.x-220,pl.y);es.damage=0;es.max_hp=50000;es.hp=50000;
+            var kseq=pl.weapon_seq,kwe=pl.weapon_element,sam=global.selected_character=="Samurai";global.rx_hit=undefined;pl.weapon_element=-1;
+            pl.weapon_seq=1;es.stun_lockout=0;es.hit_stun=0;apply_attack_damage(es,1,pl,0);var st_plain=es.hit_stun;
+            es.stun_lockout=0;es.hit_stun=0;apply_attack_damage(es,1,pl,101);var st_spell=es.hit_stun;
+            pl.weapon_seq=3;es.stun_lockout=0;es.hit_stun=0;apply_attack_damage(es,1,pl,0);var st_fin=es.hit_stun;
+            var ee=population_spawn_enemy_base(pl.x-220,pl.y+90);elite_force(ee,[]);ee.damage=0;ee.max_hp=50000;ee.hp=50000;ee.stun_lockout=0;ee.hit_stun=0;apply_attack_damage(ee,1,pl,0);var st_el=ee.hit_stun;
+            pl.weapon_seq=kseq;pl.weapon_element=kwe;
+            ft_check((st_plain==0 || sam) && st_spell==0 && st_fin>0 && st_el==0,"only heavy hits stagger: a plain hit and a spell do not hold an enemy, a finisher does, an elite never staggers (user 08.12.2026)");
             with(ObjectMonster)if(!variable_instance_exists(id,"ft_old"))instance_destroy();elite_guards_refresh();
             for(var i=array_length(global.bv2_hazards)-1;i>=0;i--)if(string_pos("elite_",global.bv2_hazards[i].kind)==1)array_delete(global.bv2_hazards,i,1);
             global.elite_next=keep_en;

@@ -105,6 +105,7 @@ function foe_heavy_rolled_out(_pl,_e,_S) {
 function foe_heavy_on_roll(_pl) {_pl.fh_roll_t=global.round_seconds;_pl.fh_roll_x=_pl.x;_pl.fh_roll_y=_pl.y;}
 /// Reward of a perfect dodge: the enemy staggers open, a clear ping and a glint at the hero; the Samurai's next heavy hit
 /// comes at once as a counter (scripts/samurai_heavy). The sequence of hits is kept (only damage resets it).
+/// Elites stagger here too: the opening rewards the dodge, it is no hit reaction (hits never stagger elites, 08.12.2026).
 function foe_heavy_perfect(_e,_S) {
     var pl=ObjectPlayer;foe_heavy_metrics().perfect++;
     _e.hit_stun=max(_e.hit_stun,_S.C.stagger);_e.hitstop_t=.15;_e.hitstop_x=_e.x;_e.hitstop_y=_e.y;_e.hitstop_img=_e.image_index;_e.hitstop_amp=2;

@@ -101,6 +101,26 @@ function weapon_auto_step() {
 function player_is_protected(_pl) {
     return _pl.motion_state!=player_motion_state.grounded || _pl.dodge_timer>0;
 }
+/// Enemies block the way (user 08.12.2026: "Gegner sperren den Weg", the hero should get into trouble): a step on foot
+/// may not go into an enemy's body. The part of the step toward each touched enemy is taken away, so the hero slides
+/// along the horde and a ring of enemies holds him; nothing ever pushes him (he may always step away, also out of one
+/// that stands in him). Roll, jump, dive and slide pass through (movement_step calls this only for walking).
+/// Bodies: horde_block_r (the two contact radii, a little less, so a blocking enemy still touches).
+function horde_block_r(_pl,_e) {return (_pl.contact_radius+_e.contact_radius)*.9;}
+function horde_block(_pl,_sx,_sy) {
+    var mx=_pl.x-_sx,my=_pl.y-_sy;if(mx==0 && my==0)return;
+    if(!variable_global_exists("horde_block_list") || !ds_exists(global.horde_block_list,ds_type_list))global.horde_block_list=ds_list_create();
+    var L=global.horde_block_list;ds_list_clear(L);
+    collision_circle_list(_pl.x,_pl.y,48,ObjectMonster,false,true,L,false);
+    for(var pass=0;pass<2;pass++)for(var i=0;i<ds_list_size(L);i++) {
+        var e=L[| i];if(e.object_index!=ObjectMonster || e.hp<=0 || boss_is_actor(e))continue; // also hidden ones: the 3D level draws the horde as billboards; bosses (twin) never block
+        var R=horde_block_r(_pl,e),nx=_sx+mx-e.x,ny=_sy+my-e.y,d=point_distance(0,0,nx,ny);
+        if(d>=R)continue;
+        var ox=_sx-e.x,oy=_sy-e.y,od=point_distance(0,0,ox,oy);if(od<.01){ox=-mx;oy=-my;od=max(.01,point_distance(0,0,ox,oy));} // the normal from the body out to where he stood
+        ox/=od;oy/=od;var dot=mx*ox+my*oy;if(dot<0){mx-=dot*ox;my-=dot*oy;} // take away the part of the step into it
+    }
+    _pl.x=_sx+mx;_pl.y=_sy+my;
+}
 function player_contact(_pl,_enemy,_reach=43) { // _reach: of a skeleton's blow (the guardians reach further)
     if (global.game_paused || !instance_exists(_enemy) || _enemy.hp<=0) return false;
     var protected_now=player_is_protected(_pl); // checked after the reach: a strike met during the roll is a perfect dodge (Geisterschritt)
@@ -273,6 +293,10 @@ function enemy_pursue() {
     }
     // Low-pass the pursuit vector to avoid abrupt reversal/separation jitter.
     chase_vx=lerp(chase_vx,dx,0.22); chase_vy=lerp(chase_vy,dy,0.22);
+    // the hero's body blocks the horde as theirs block him (user 08.12.2026): at his body an enemy stops going further
+    // in, so they stand around him in a ring (horde_block)
+    if(object_index==ObjectMonster){var P=ObjectPlayer,ex=x-P.x,ey=y-P.y,ed=point_distance(0,0,ex,ey);
+        if(ed<horde_block_r(P,id)+2 && ed>.01){ex/=ed;ey/=ed;var dot=chase_vx*ex+chase_vy*ey;if(dot<0){chase_vx-=dot*ex;chase_vy-=dot*ey;}}}
     x=clamp(x+chase_vx,12,room_width-12); y=clamp(y+chase_vy,12,room_height-12);
     // every enemy respects the same footprints as the player
     if(object_index==ObjectMonster)scenery_resolve(id,start_x,start_y);
