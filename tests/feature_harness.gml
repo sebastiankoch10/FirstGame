@@ -1427,11 +1427,14 @@ function ft_controller_tick() {
                 var e2=population_spawn_enemy_base(pl.x-90,pl.y);e2.max_hp=50000;e2.hp=e2.max_hp;e2.damage=0;
                 var none=rx_status_el(e2);apply_attack_damage(e2,1,pl,101);var fire=rx_status_el(e2);e2.elem_frozen_until=global.round_seconds+1;var ice=rx_status_el(e2);e2.elem_frozen_until=0;
                 ft_check(none==-1 && fire==0 && ice==1 && rx_status_color(make_color_rgb(200,200,200),1)!=make_color_rgb(200,200,200),"the whole body shows the state (fire), a frozen enemy is ice (user 05.12.2026)");
-                // window of a connection line: the pair under the mouse, the hero's sources
+                // window of a connection line: the pair under the mouse; since 08.12.2026 it shows the equation and a short line
                 global.active_spells=[{id:103,name:GetSpellData(103).name,type:"active",level:4,cooldown:0,cooldown_timer:0},{id:101,name:GetSpellData(101).name,type:"active",level:2,cooldown:0,cooldown_timer:0}];
                 var G={cx:400,cy:300,R:100},pa=mv3_element_pos(G,0),pb=mv3_element_pos(G,2),hit=mv3_element_line_at(G,rx_owned(),(pa[0]+pb[0])*.5,(pa[1]+pb[1])*.5),far=mv3_element_line_at(G,rx_owned(),pa[0]+2,pa[1]);
-                var S=rx_pair_sources(0,2);
-                ft_check(is_array(hit) && hit[0]==0 && hit[1]==2 && is_undefined(far) && array_length(S.spells[0])==1 && array_length(S.spells[1])==1 && S.cand[0]==101 && S.cand[1]==103 && S.example!="","a connection line answers the mouse (not over a circle); its window knows the hero's abilities and the fusion they could become");
+                ft_check(is_array(hit) && hit[0]==0 && hit[1]==2 && is_undefined(far),"a connection line answers the mouse (not over a circle)");
+                // short lines like a collectible card (user 08.12.2026): few words, no hit numbers; the equation is as wide as its parts
+                var rx_long="",rx_n=0;for(var ra=0;ra<7;ra++)for(var rb=ra+1;rb<7;rb++){var rP=rx_pair(ra,rb);if(!is_struct(rP))continue;rx_n++;if(string_length(rP.text)>42 || string_pos("Hit",rP.text)>0)rx_long+=rP.name+" ";}
+                var eqw=mv3_rx_equation(0,1,0,0,c_black,.85,false);
+                ft_check(rx_n==15 && rx_long=="" && eqw>=32+ui_text_w("Dampf",.85),"the 15 reactions have a short line of a few words ("+rx_long+"), the equation measures both symbols and the name");
                 global.active_spells=[{id:103,name:GetSpellData(103).name,type:"active",level:1,cooldown:0,cooldown_timer:0}];
                 // test room: spawn count in steps of ten (user 05.12.2026)
                 ft_check(troom_count_step(1,2)==10 && troom_count_step(10,2)==20 && troom_count_step(100,2)==100 && troom_count_step(100,1)==1 && troom_count_step(10,-1)==1 && troom_count_step(30,-1)==20,"spawn count: 1, 10, 20 ... 100, minus back down");
@@ -1473,9 +1476,9 @@ function ft_controller_tick() {
                 global.active_spells=[{id:101,name:GetSpellData(101).name,type:"active",level:9,cooldown:0,cooldown_timer:0},{id:103,name:GetSpellData(103).name,type:"active",level:9,cooldown:0,cooldown_timer:0}];
                 var offs=rx_offers(),fus=undefined;for(var i=0;i<array_length(offs);i++)if(offs[i].type=="fusion")fus=offs[i];
                 if(is_struct(fus))rx_take(fus);
-                ft_check(is_struct(fus) && fus.rname=="Ueberladung" && array_length(global.active_spells)==1 && array_length(global.rx.fused)==1 && spell_level(103)==9,"two actives on rank 9 fuse: one place is free, the partner keeps its rank");
+                ft_check(is_struct(fus) && fus.rname=="Ueberladung" && fus.name=="Ueberladung" && array_length(global.active_spells)==1 && array_length(global.rx.fused)==1 && spell_level(103)==9,"two actives on rank 9 fuse: one place is free, the partner keeps its rank; the card offers the new ability by the name of its reaction");
                 var FL=spell_fusion_lines(101,103);
-                ft_check(spell_fused_partner(101)==103 && spell_fused_partner(103)==-1 && string_pos(spell_title(101),FL.origin)>0 && string_pos(spell_title(103),FL.origin)>0 && string_pos("Ueberladung",FL.reaction)>0 && string_pos(element_name(0),FL.elements)>0,"a fusion shows both icons and a card with origin, elements and reaction (user 03.12.2026)");
+                ft_check(spell_fused_partner(101)==103 && spell_fused_partner(103)==-1 && FL.name=="Ueberladung" && FL.text==rx_pair(0,2).text && FL.ea==0 && FL.eb==2 && string_pos(spell_title(101),FL.origin)>0 && string_pos(spell_title(103),FL.origin)>0,"a fusion is a new ability: name and short line of its reaction, its equation, the two old abilities as origin (user 08.12.2026)");
                 var found=false;repeat(20){spell_choices_v2("levelup");for(var i=0;i<array_length(global.spell_options);i++)if(global.spell_options[i].type=="fusion")found=true;global.game_paused=false;global.levelup_active=false;}
                 global.spell_options=[];
                 ft_check(!found,"a fused pair is not offered again");

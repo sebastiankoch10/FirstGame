@@ -384,7 +384,7 @@ function ab3_pv_values_text(_sid,_lv) {
     switch(_sid) {
         case 307:return "Perfektes Ausweichen: Rolle sofort bereit, Heilung "+string(v.heal);
         case 308:return "Dornen: "+string(v.damage)+" Schaden und Rueckstoss bei Beruehrung (je Gegner 1 s)";
-        case 309:return "Kombo-Abschluss: "+string_format(v.per_enemy,0,2)+" Leben je getroffenem Gegner (hoechstens "+string(v.cap)+" Gegner)";
+        case 309:return "Combo-Hit: "+string_format(v.per_enemy,0,2)+" Leben je getroffenem Gegner (hoechstens "+string(v.cap)+" Gegner)";
         case 310:return "Nach "+string_format(v.still,0,1)+" s Stillstand "+string(round(v.reduce*100))+" % weniger Schaden";
         case 311:return "Golem: "+string(v.hp)+" Leben, zieht nahe Gegner auf sich, steht nach "+string(v.respawn)+" s wieder auf";
         case 312:return "Unter "+string(round(v.below*100))+" % Leben: +"+string(round(v.speed*100))+" % Tempo, Abklingzeiten doppelt so schnell";

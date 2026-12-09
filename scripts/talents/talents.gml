@@ -119,11 +119,11 @@ function talent_definitions_more() {
             {id:p+"_edge2",tree:k.tree,area:"fight",name:k.edge,icon:"icon_v2_116",max:3,req:[[p+"_core",1]],fx:dmg1,desc:"Auto-Hits der Klasse +{"+k.dmg+"}% Schaden."},
             {id:p=="r" ? "r_weak" : p+"_crit",tree:k.tree,area:"fight",name:"Schwachstelle",icon:"icon_v2_207",max:3,req:[[p+"_edge2",1]],fx:{crit:.02},desc:"+{crit}% kritische Trefferchance."}, // Waldlaeufer: r_crit is his "Praezision", so an own id (01.12.2026; before, this node could never be learned)
                         {id:p+"_form2",tree:k.tree,area:"fight",big:true,name:"Ladung",label:"Ladung",icon:"icon_v2_109",max:2,req:[[p+"_flow",1],[p+"_edge2",2]],fx:{combo_charge:1},cost:500,hits:[],
-                desc:"Grosser Knoten (02.12.2026). Jeder Kombo-Abschluss gibt eine Ladung; drei entladen sich von selbst. Ein Treffer setzt nur die Kombo zurueck, die Ladungen bleiben. Rang 2: Entladung +50%. Das Element veraendert die Entladung."},
+                desc:"Grosser Knoten (02.12.2026). Jeder Combo-Hit gibt eine Ladung; drei entladen sich von selbst. Ein Treffer setzt nur die Combo zurueck, die Ladungen bleiben. Rang 2: Entladung +50%. Das Element veraendert die Entladung."},
             {id:p+"_far",tree:k.tree,area:"fight",name:k.far_name,icon:"icon_v2_209",max:3,req:[[p+"_form2",1]],fx:far,desc:k.far_text},
             {id:p+"_fast",tree:k.tree,area:"fight",name:"Schlagfolge",icon:"icon_v2_204",max:3,req:[[p+"_form2",1]],fx:{haste:.03},desc:"+{haste}% Angriffstempo der Startwaffe."},
-                        {id:p+"_form3",tree:k.tree,area:"fight",big:true,name:"Kombo 7-9 und Makellos",label:"Hit 7-9",icon:"icon_v2_113",max:2,req:[[p+"_form2",2],[p+"_fast",2]],fx:{weapon_nine:1},cost:500,hits:[7,8,9],
-                desc:"Grosser Knoten (02.12.2026). Auto-Hits 7 bis 9, danach Schleife 7-8-9. Jeder Hit 9 ohne Treffer gibt eine Makellos-Ladung, drei entladen sich gross. Jeder Treffer loescht sie, auch einer auf den Schild. Rang 2: Entladung +50%. Das Element bestimmt die Form der Entladung."},
+                        {id:p+"_form3",tree:k.tree,area:"fight",big:true,name:"Combo 7-9 und Makellos",label:"Hit 7-9",icon:"icon_v2_113",max:2,req:[[p+"_form2",2],[p+"_fast",2]],fx:{weapon_nine:1},cost:500,hits:[7,8,9],
+                desc:"Grosser Knoten (02.12.2026). Auto-Hits 7 bis 9, danach Schleife 7-8-9. Der Combo-Hit am Ende der Folge gibt ohne Treffer eine Makellos-Ladung, drei entladen sich gross. Jeder Treffer loescht sie, auch einer auf den Schild. Rang 2: Entladung +50%. Das Element bestimmt die Form der Entladung."},
             {id:p+"_master",tree:k.tree,area:"fight",name:"Meisterschaft",icon:"icon_v2_116",max:3,req:[[p+"_form3",1]],fx:dmg2,desc:"Auto-Hits der Klasse +{"+k.dmg+"}% Schaden."},
             {id:p+"_guard",tree:k.tree,area:"survive",name:"Kampfhaerte",icon:"icon_v2_205",max:3,req:[],fx:{max_hp:8},desc:"+{max_hp} maximales Leben."},
             {id:p+"_step",tree:k.tree,area:"move",name:"Kampfschritt",icon:"icon_v2_203",max:3,req:[],fx:{move_pct:.02},desc:"+{move_pct}% Bewegungstempo."});
@@ -571,7 +571,7 @@ function talent_hit_detail(_k) {
         array_push(out.lines,"Reichweite "+string(round(sh.radius))+" px"+(stab ? ", gerader Stich" : ", Bogen "+string(round(sh.span*2))+" Grad"));
         if(sh.wave>0)array_push(out.lines,"Druckwelle "+string(sh.wave)+" px mit "+string(round(sh.wave_mult*100))+"% des Hiebs");
         array_push(out.lines,"Ein schwerer Hieb: langes Ausholen, kurzer Schlag. Getroffene Gegner taumeln.");
-        if(rx_is_finisher(k))array_push(out.lines,"Abschluss: zuendet die Markierungen deiner Zauber und laedt die Ladung.");
+        if(rx_is_finisher(k))array_push(out.lines,"Combo-Hit: zuendet die Markierungen deiner Zauber und laedt die Ladung.");
         array_push(out.lines,"Folge 1 bis zum hoechsten freien Hit, dann wieder 1. Ein Treffer setzt sie auf Hit 1 zurueck.");
         var node=talent_big_for_hit(k),el=node!="" ? talent_big_active(node) : -1;
         if(el>=0)array_push(out.lines,element_name(el)+": "+weapon_element_def(el).desc);

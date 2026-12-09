@@ -1,6 +1,6 @@
 ---
 tags: [system, ui]
-updated: 2026-12-07
+updated: 2026-12-08
 ---
 # UI, HUD & Menüs
 
@@ -39,7 +39,7 @@ Hauptmenü, Charakter- und Levelauswahl, Pause, Level-up-Wahl, HUD, Charakterbil
   - Elementvorrat unten rechts mit den Elementzeichen (`element_hud_draw`, `spr_elem_<id>`), bewegt.
   - Hinweis über einer Fähigkeit (`spell_detail_draw` in `scripts/spell_ui_v2`): bei einer Fusion Titel „A + B“, Fusionssymbol, Elemente, Reaktion und beide Beschreibungen; darunter „GEWAEHLT“ mit den Wahlrängen (`spell_variant_lines`), bei Fusionen beider Teile.
   - Zauber-Reiter (`scripts/menu_v3`): Elementzeichen an jeder Zeile (zwei bei einer Fusion); Beschreibung in halber Breite (`mv3_spell_geometry`: `dw`, `ex`, `ew`); rechts das Elementfenster (`mv3_element_window`, `mv3_element_geo`, `mv3_element_pos`): sieben Elemente im Kreis, eigene mit Schein, Gold für Auto-Hit-Elemente, Linien aller Reaktionen (kräftig: eigene aus `rx_owned`), Regeltext und Liste; Hinweis je Element beim Überfahren (`mv3_element_tip`, Texte `element_role_text`).
-  - Verbindungslinien im Elementfenster (seit 05.12., Nutzer): Die Linie unter der Maus wird dick (`mv3_element_line_at`, 6 px, eigene Reaktionen zuerst, nie über einem Elementkreis) und öffnet `mv3_pair_tip`: was die Reaktion macht und wie sie zündet, „Deine Kombination“ (Zauber und Abschlüsse je Element, aktiv oder was fehlt; `rx_pair_sources`) und darunter die Fusion des Paars mit Icon (eigene, mögliche mit Rängen, sonst welche zwei Zauber sie ergeben).
+  - Verbindungslinien im Elementfenster (seit 05.12., Nutzer): Die Linie unter der Maus wird dick (`mv3_element_line_at`, 6 px, eigene Reaktionen zuerst, nie über einem Elementkreis) und öffnet `mv3_pair_tip`: seit 08.12. (Nutzer, Sammelkarte) nur die Gleichung `[Element] + [Element] = Reaktion` (`mv3_rx_equation`: Elementsymbole 16 px, Name der Reaktion, bis zur Lieferung der Symbole von Codex als Text) und die kurze Zeile aus `rx_pair`. Unter dem Kreis eine Regel in zwei Sätzen und die eigenen Reaktionen als Gleichungen mit kurzer Zeile.
   - Beutel der Ausrüstung: kleiner grüner Pfeil unten rechts an besseren Gegenständen (`equipment_is_upgrade`, `mv3_upgrade_arrow`).
   - Optionen: Zeile „Anzeige“ mit Fenster, Vollbild, Vollbild im Fenstermodus (`render_set_display_mode`); lange Werte bekommen einen breiteren Knopf.
 - **HUD seit 29.11.:** die drei passiven Plätze in einer Reihe über den drei aktiven, 44 px, mittig über der Erfahrungsleiste (`hud_layout`: `passive_y`, `y0`); darüber die Anzeige der Auto-Hit-Folge (`hud_combo_draw`: ein Punkt je freiem Hit, Gold in der Schleife 4-5-6, rotes Blinken nach einem Abbruch).

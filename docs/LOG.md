@@ -1,8 +1,12 @@
 ---
 tags: [log]
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
+
+### 2026-12-09 · Claude · Spieltest 08.12., Paket B: Lesbar wie eine Sammelkarte
+- Reaktionen als Gleichung mit kurzer Zeile im Elementfenster und an den Linien (`scripts/menu_v3`, `scripts/reactions`), „Combo-Hit“ in allen Texten (`scripts/talents`, `scripts/spell`, `scripts/spell_variants`, `scripts/abilities_v3`, Katalog neu erzeugt), Fusion entschlackt (`scripts/spell_ui_v2`).
+- Symbole bei Codex bestellt: `FirstGame_ArtPack/ui/AUFTRAG_CODEX_SYMBOLE_REAKTIONEN_2026-12.md`. Tests: `tests/feature_harness.gml`, `tests/tools/build_spell_v2_catalog.py`. Kanon: [[Progression & Builds]], [[DECISIONS]]; [[UI, HUD & Menüs]], [[Zauber & Passiva]], [[Bugs & Ideen]].
 
 ### 2026-12-08 · Claude · Spieltest 08.12., Paket D: Held mit Morgenstern neu entworfen
 - Entwurf in [[Klassen]] Abschnitt 3 „Held mit Morgenstern, neu“: Kugel an einer Kette mit Gewicht, bleibt liegen und wird geschleift, drei Combos mit eigenen Ladungen, Element auf Kugel und Schleifspur. Nur Doku, kein Code.

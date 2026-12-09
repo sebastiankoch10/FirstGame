@@ -29,25 +29,27 @@ function rx_spell_element(_sid) {
     }
     return -1;
 }
-/// Name and short text of the reaction of two elements (unordered); undefined for pairs without one yet.
+/// Name and short line of the reaction of two elements (unordered); undefined for pairs without one yet. The line reads
+/// like a collectible card (user 08.12.2026, Progression & Builds "Lesbar wie eine Sammelkarte"): a few words, the
+/// picture of the reaction explains the rest.
 function rx_pair(_a,_b) {
     static T=undefined;
     if(is_undefined(T)){T={};
-        T[$ "0_1"]={name:"Dampf",text:"Eine Wolke bremst und schadet einige Sekunden."};
-        T[$ "0_2"]={name:"Ueberladung",text:"Der Gegner explodiert und trifft seine Nachbarn."};
-        T[$ "1_2"]={name:"Splitter",text:"Der Gegner zerspringt, Splitter fliegen weiter."};
-        T[$ "0_3"]={name:"Feuersturm",text:"Ein Feuertornado zieht durch die Gegner."};
-        T[$ "1_3"]={name:"Blizzard",text:"Ein wandernder Schneesturm verlangsamt alles darin."};
-        T[$ "2_3"]={name:"Gewitterwolke",text:"Eine Wolke folgt dir einige Sekunden und wirft Blitze."};
-        T[$ "0_4"]={name:"Magma",text:"Der Boden wird einige Sekunden zu Lava."};
-        T[$ "1_4"]={name:"Gletscher",text:"Eisstacheln brechen im Kreis hervor und halten fest."};
-        T[$ "2_4"]={name:"Erdung",text:"Ein Entladungsring betaeubt normale Gegner kurz."};
-        T[$ "0_5"]={name:"Sonnenfeuer",text:"Der Brand heilt dich, solange er brennt."};
-        T[$ "1_5"]={name:"Prisma",text:"Lichtstrahlen brechen sich zu drei weiteren Gegnern."};
-        T[$ "2_5"]={name:"Richtspruch",text:"Ein Blitz springt auf jeden markierten Gegner im Bild."};
-        T[$ "0_6"]={name:"Seelenbrand",text:"Schwarze Flammen springen beim Tod auf Nachbarn."};
-        T[$ "1_6"]={name:"Seelenfrost",text:"Gefrorene kaempfen nach dem Tod kurz fuer dich."};
-        T[$ "2_6"]={name:"Leerenblitz",text:"Der Blitz zieht die Gegner um das Ziel zusammen."};
+        T[$ "0_1"]={name:"Dampf",text:"Wolke, bremst und schadet."};
+        T[$ "0_2"]={name:"Ueberladung",text:"Explodiert, trifft Nachbarn."};
+        T[$ "1_2"]={name:"Splitter",text:"Zerspringt, Splitter fliegen."};
+        T[$ "0_3"]={name:"Feuersturm",text:"Feuertornado zieht durch."};
+        T[$ "1_3"]={name:"Blizzard",text:"Schneesturm wandert, bremst."};
+        T[$ "2_3"]={name:"Gewitterwolke",text:"Wolke folgt dir, wirft Blitze."};
+        T[$ "0_4"]={name:"Magma",text:"Boden wird zu Lava."};
+        T[$ "1_4"]={name:"Gletscher",text:"Eisstacheln halten fest."};
+        T[$ "2_4"]={name:"Erdung",text:"Ring betaeubt kurz."};
+        T[$ "0_5"]={name:"Sonnenfeuer",text:"Brand heilt dich."};
+        T[$ "1_5"]={name:"Prisma",text:"Strahl bricht sich dreifach."};
+        T[$ "2_5"]={name:"Richtspruch",text:"Blitz auf alle Markierten."};
+        T[$ "0_6"]={name:"Seelenbrand",text:"Schwarze Flammen springen beim Tod ueber."};
+        T[$ "1_6"]={name:"Seelenfrost",text:"Gefrorene kaempfen fuer dich."};
+        T[$ "2_6"]={name:"Leerenblitz",text:"Zieht Gegner zusammen."};
     }
     var k=string(min(_a,_b))+"_"+string(max(_a,_b));return variable_struct_exists(T,k) ? T[$ k] : undefined;
 }
@@ -70,29 +72,6 @@ function rx_owned() {
     return {spell:spell,weapon:weapon,pairs:pairs};
 }
 function rx_key(_a,_b) {return string(min(_a,_b))+"_"+string(max(_a,_b));}
-/// Name of the state an element leaves on an enemy (Progression & Builds, "Zustaende").
-function rx_state_name(_el) {static N=["Brand","Frost","Schock","Aufwind","Erschuetterung","Markierung","Fluch"];return N[clamp(_el,0,6)];}
-/// What the hero brings to the reaction of _a and _b (window of a connection line, user 05.12.2026). spells[k]: titles
-/// of his abilities that leave element E[k] (fused partners included); hits[k]: his finishing hits (3, 6, 9) that carry
-/// it; how: one line on how he sets it off now ("" when he cannot); fused: [ability, partner] of his fusion of the pair;
-/// cand: two of his actives that could fuse into it; example: two abilities of the pool that would make the fusion.
-function rx_pair_sources(_a,_b) {
-    var E=[_a,_b],out={spells:[[],[]],sids:[[],[]],hits:[[],[]],how:"",fused:[-1,-1],cand:[-1,-1],example:""},lists=[global.active_spells,global.passive_spells];
-    for(var g=0;g<2;g++)for(var i=0;i<array_length(lists[g]);i++){var e=lists[g][i];if(!is_struct(e))continue;
-        var ids=[e.id],fp=g==0 ? spell_fused_partner(e.id) : -1;if(fp>0)array_push(ids,fp);
-        for(var q=0;q<array_length(ids);q++){var el=rx_spell_element(ids[q]);for(var k=0;k<2;k++)if(el==E[k]){array_push(out.spells[k],spell_title(ids[q]));array_push(out.sids[k],ids[q]);}}
-        if(fp>0){var e1=rx_spell_element(e.id),e2=rx_spell_element(fp);if((e1==_a && e2==_b) || (e1==_b && e2==_a))out.fused=[e.id,fp];}}
-    {var n=weapon_hits_unlocked();for(var k=3;k<=9;k+=3)if(n>=k){var we=rx_hit_element(k);for(var j=0;j<2;j++)if(we==E[j])array_push(out.hits[j],k);}}
-    for(var j=0;j<2 && out.how=="";j++)if(array_length(out.sids[j])>0 && array_length(out.hits[1-j])>0)
-        out.how="Aktiv: "+out.spells[j][0]+" hinterlaesst "+rx_state_name(E[j])+", dein Hit "+string(out.hits[1-j][0])+" mit "+element_name(E[1-j])+" zuendet.";
-    if(out.fused[0]<0){var A=global.active_spells,ca=-1,cb=-1;
-        for(var i=0;i<array_length(A);i++){var e=A[i];if(!is_struct(e) || variable_struct_exists(e,"fused"))continue;var el=rx_spell_element(e.id);if(el==_a && ca<0)ca=e.id;else if(el==_b && cb<0)cb=e.id;}
-        if(ca>0 && cb>0)out.cand=[ca,cb];}
-    var cat=spell_catalog(),xa="",xb="";
-    for(var i=0;i<array_length(cat);i++){var d=cat[i];if(!d.implemented || d.type!=1 || !spell_in_pool(d))continue;var el=rx_spell_element(d.id);if(el==_a && xa=="")xa=spell_title(d.id);else if(el==_b && xb=="")xb=spell_title(d.id);}
-    if(xa!="" && xb!="")out.example=xa+" + "+xb;
-    return out;
-}
 /// A spell hit leaves the state of its element (apply_attack_damage, spells only).
 function rx_mark(_t,_sid) {
     if(_sid<=0)return;
@@ -450,7 +429,7 @@ function rx_offers() {
         var a=A[i],b=A[j],ea=rx_spell_element(a.id),eb=rx_spell_element(b.id);
         if(a.level<9 || b.level<9 || ea<0 || eb<0 || ea==eb || variable_struct_exists(a,"fused") || variable_struct_exists(b,"fused"))continue;
         var P=rx_pair(ea,eb);if(!is_struct(P))continue;
-        array_push(out,{id:-5,name:"Fusion: "+spell_title(a.id)+" + "+spell_title(b.id),type:"fusion",level:9,fa:a.id,fb:b.id,rname:P.name,rtext:P.text});
+        array_push(out,{id:-5,name:P.name,type:"fusion",level:9,fa:a.id,fb:b.id,rname:P.name,rtext:P.text}); // the new ability carries the name of its reaction (user 08.12.2026)
     }
     var we=[];for(var k=0;k<3;k++){var nid=combo_prefix()+["_core","_flow","_form3"][k];if(talent_big_reached(nid)){var e=talent_big_active(nid);if(e>=0 && !array_contains(we,e))array_push(we,e);}}
     if(array_length(variable_struct_get_names(global.rx.duo))>0)return out; // one gift per run

@@ -286,7 +286,7 @@ function mv3_spells_draw(_L) {
         if(!is_struct(e)){mv3_text(r.x+40,r.y+8,"- frei -",on ? mv3_col("ivory") : mv3_col("ink_soft"),.9);continue;}
         spell_ui_icon(e.id,r.x+4,r.y+2,26);
         var fp=spell_fused_partner(e.id);
-        mv3_text(r.x+38,r.y+3,fp>0 ? spell_title(e.id)+" + "+spell_title(fp) : spell_title(e.id),on ? c_white : mv3_col("ink"),.88);
+        mv3_text(r.x+38,r.y+3,fp>0 ? spell_fusion_lines(e.id,fp).name : spell_title(e.id),on ? c_white : mv3_col("ink"),.88); // a fusion is a new ability with the name of its reaction (08.12.2026)
         // element marks at the right end (user 04.12.2026), two for a fusion
         var re=rx_spell_element(e.id),rf=fp>0 ? rx_spell_element(fp) : -1;
         if(re>=0)mv3_elem_icon(re,r.x+r.w-12-(rf>=0 ? 18 : 0),r.y+r.h*.5);if(rf>=0)mv3_elem_icon(rf,r.x+r.w-12,r.y+r.h*.5);
@@ -325,11 +325,22 @@ function mv3_spells_draw(_L) {
 }
 /// Element window of the spells tab (user 04.12.2026): the seven elements in a circle; those of the hero's abilities light
 /// up, a gold ring marks the element of an auto hit (large talent nodes). Thin lines join every pair with a reaction,
-/// strong lines the pairs he can set off now (rx_owned); below the rule and the list of his reactions with what they do.
-/// Hovering an element explains it (mv3_element_tip, drawn last so it lies on top).
+/// strong lines the pairs he can set off now (rx_owned); below the rule and his reactions as equations with their short
+/// line (user 08.12.2026: read like a collectible card). Hovering an element explains it (mv3_element_tip, drawn last so
+/// it lies on top).
 function mv3_element_geo(_x,_y,_w,_h) {var R=clamp(min(_w*.5-46,_h*.22),56,116);return {cx:_x+_w*.5,cy:_y+66+R,R:R};}
 function mv3_element_pos(_G,_i) {var a=90-_i*360/ELEMENT_COUNT;return [_G.cx+lengthdir_x(_G.R,a),_G.cy+lengthdir_y(_G.R,a)];}
 function mv3_elem_icon(_el,_x,_y,_big=false) {var s=element_sprite(_el,_big);if(s>=0)draw_sprite(s,floor(current_time/110) mod sprite_get_number(s),round(_x),round(_y));}
+/// The equation of a reaction (user 08.12.2026: "Feuer + Eis = Dampf" with the symbols): both element symbols and the
+/// name of the reaction; its own symbol comes from Codex (FirstGame_ArtPack/ui/AUFTRAG_CODEX_SYMBOLE_REAKTIONEN_2026-12.md),
+/// until then the name stands there. Top left at (_x,_y), 18 px high; returns the width (_draw false only measures).
+function mv3_rx_equation(_a,_b,_x,_y,_col,_sc=.85,_draw=true) {
+    var P=rx_pair(_a,_b),name=is_struct(P) ? P.name : "",g=5,pw=ui_text_w("+",_sc),qw=ui_text_w("=",_sc),w=16+g+pw+g+16+g+qw+g+ui_text_w(name,_sc);
+    if(!_draw)return w;
+    var xx=_x;mv3_elem_icon(_a,xx+8,_y+9);xx+=16+g;mv3_text(xx,_y+1,"+",_col,_sc);xx+=pw+g;
+    mv3_elem_icon(_b,xx+8,_y+9);xx+=16+g;mv3_text(xx,_y+1,"=",_col,_sc);xx+=qw+g;mv3_text(xx,_y+1,name,_col,_sc);
+    return w;
+}
 function mv3_element_window(_x,_y,_w,_h) {
     mv3_card(_x,_y,_w,_h);
     mv3_ribbon(_x+12,_y+14,_w-24,"Elemente und Reaktionen",24);
@@ -353,12 +364,13 @@ function mv3_element_window(_x,_y,_w,_h) {
     }
     var yy=G.cy+G.R+44,tw=_w-40;
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink_soft"));
-    var rule="Zauber hinterlassen ihr Element 4 s am Gegner. Der Abschluss deiner Auto-Hits (Hit 3, 6, 9) mit einem anderen Element zuendet die Reaktion und verbraucht den Zustand. Goldring: Element deines Auto-Hits (grosse Talentknoten). Eine Fusion loest ihr Paar selbst aus. Linie ueberfahren: Einzelheiten.";
-    ui_text_ext(_x+20,yy,rule,18,tw/.72,.72);yy+=ui_text_ext_h(rule,18,tw/.72,.72)+10;
+    var rule="Zauber hinterlassen ihr Element. Ein Combo-Hit mit einem anderen Element zuendet die Reaktion.";
+    ui_text_ext(_x+20,yy,rule,18,tw/.76,.76);yy+=ui_text_ext_h(rule,18,tw/.76,.76)+12;
     if(array_length(O.pairs)==0){draw_set_color(mv3_col("ink_soft"));ui_text_ext(_x+20,yy,"Noch keine Reaktion moeglich.",18,tw/.8,.8);}
-    for(var q=0;q<array_length(O.pairs) && yy<_y+_h-30;q++) {
-        var a=O.pairs[q][0],b=O.pairs[q][1],P=rx_pair(a,b),t=element_name(a)+" + "+element_name(b)+" = "+P.name+": "+P.text;
-        draw_set_color(mv3_col("ink"));ui_text_ext(_x+20,yy,t,18,tw/.76,.76);yy+=ui_text_ext_h(t,18,tw/.76,.76)+6;
+    for(var q=0;q<array_length(O.pairs) && yy<_y+_h-44;q++) { // each of his reactions: the equation, below its short line
+        var a=O.pairs[q][0],b=O.pairs[q][1],P=rx_pair(a,b);
+        mv3_rx_equation(a,b,_x+20,yy,mv3_col("ink"),.85);yy+=20;
+        draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink_soft"));ui_text_ext(_x+41,yy,P.text,18,(tw-21)/.74,.74);yy+=ui_text_ext_h(P.text,18,(tw-21)/.74,.74)+8;
     }
     draw_set_color(c_white);
 }
@@ -371,7 +383,7 @@ function mv3_element_tip(_x,_y,_w,_h) {
         for(var g=0;g<2;g++)for(var k=0;k<array_length(lists[g]);k++){var e=lists[g][k];if(!is_struct(e))continue;
             if(rx_spell_element(e.id)==i)who+=(who=="" ? "" : ", ")+spell_title(e.id);
             var fp=g==0 ? spell_fused_partner(e.id) : -1;if(fp>0 && rx_spell_element(fp)==i)who+=(who=="" ? "" : ", ")+spell_title(fp);}
-        var txt=element_name(i)+"\n"+element_role_text(i)+(who!="" ? "\nDeine Faehigkeiten: "+who : "");
+        var txt=element_name(i)+"\n"+element_role_text(i)+(who!="" ? "\nDeine Faehigkeiten: "+who : "")+(rx_owned().weapon[i] ? "\nGoldring: Deine Combo-Hits tragen dieses Element." : "");
         var w=280,h=ui_text_ext_h(txt,18,(w-20)/.85,.85)+18,mx=min(ui_mx()+16,_x+_w-w),my=min(ui_my()+12,_y+_h-h);
         mv3_rect(mx,my,w,h,make_color_rgb(250,244,228));mv3_line_rect(mx,my,w,h,mv3_col("gold"));
         draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink"));ui_text_ext(mx+10,my+9,txt,18,(w-20)/.85,.85);draw_set_color(c_white);
@@ -392,42 +404,16 @@ function mv3_element_line_at(_G,_O,_mx,_my) {
     }
     return best;
 }
-/// Window of a connection line (user 05.12.2026): what the reaction does and how it goes off, the hero's own
-/// combination (abilities and finishing hits per element, active or what is missing) and below the card of the fused
-/// ability of the pair: his fusion, the fusion his two abilities could become, or which two abilities make it.
+/// Window of a connection line (user 05.12.2026; since 08.12.2026 only the card: "Feuer + Eis = Dampf" and the short
+/// line, without the hero's combination and without the fusion part).
 function mv3_pair_tip(_a,_b) {
-    var P=rx_pair(_a,_b),S=rx_pair_sources(_a,_b),E=[_a,_b],w=380,tw=w-24,sc=.8,lh=18;
-    var head=element_name(_a)+" + "+element_name(_b)+": "+P.name;
-    var what=P.text+"\nAusloeser: Ein Zauber hinterlaesst "+rx_state_name(_a)+" oder "+rx_state_name(_b)+" 4 s am Gegner. Der Abschluss deiner Auto-Hits (Hit 3, 6, 9) mit dem anderen Element zuendet die Reaktion und verbraucht den Zustand.";
-    var mine="";
-    for(var k=0;k<2;k++){var parts=[];
-        for(var i=0;i<array_length(S.spells[k]);i++)array_push(parts,S.spells[k][i]+" (Zauber)");
-        for(var i=0;i<array_length(S.hits[k]);i++)array_push(parts,"Hit "+string(S.hits[k][i])+" (Abschluss)");
-        var line=element_name(E[k])+": ";if(array_length(parts)==0)line+="-";else for(var i=0;i<array_length(parts);i++)line+=(i>0 ? ", " : "")+parts[i];
-        mine+=(k>0 ? "\n" : "")+line;}
-    var how=S.how!="" ? S.how : (S.fused[0]>0 ? "Aktiv durch deine Fusion." : "Noch nicht aktiv: Dir fehlt ein Zauber des einen Elements und ein Abschluss (Hit 3, 6, 9) mit dem anderen. Auto-Hits bekommen ihr Element ueber die grossen Talentknoten.");
-    mine+="\n"+how;
-    // the fused ability of the pair
-    var fa=S.fused[0]>0 ? S.fused : S.cand,ft="",fh="";
-    if(fa[0]>0){var T=spell_fusion_lines(fa[0],fa[1]);
-        fh=S.fused[0]>0 ? "Deine Fusion" : "Fusion moeglich";
-        ft=T.origin+(S.fused[0]>0 ? "" : " (Rang "+string(spell_level(fa[0]))+"/9 und "+string(spell_level(fa[1]))+"/9; beide auf Rang 9 bringen, dann kommt die Karte beim Stufenaufstieg)")+"\n"+T.rule;}
-    else{fh="Fusion";ft="Zwei aktive Zauber mit "+element_name(_a)+" und "+element_name(_b)+" auf Rang 9 werden zu einer Faehigkeit"+(S.example!="" ? " (z. B. "+S.example+")" : "")+". Sie teilt sich einen Platz und loest diese Reaktion selbst aus.";}
-    // measure, place, draw
-    var hw=ui_text_ext_h(head,lh,tw/.95,.95),h1=ui_text_ext_h(what,lh,tw/sc,sc),h2=ui_text_ext_h(mine,lh,tw/sc,sc),ti=fa[0]>0 ? 42 : 0,h3=ui_text_ext_h(ft,lh,(tw-ti)/sc,sc);
-    var h=12+hw+6+h1+10+22+h2+10+22+max(h3,ti>0 ? 36 : 0)+12;
+    var P=rx_pair(_a,_b),sc=.8,ew=mv3_rx_equation(_a,_b,0,0,0,.95,false),tw=max(ew,min(280,ui_text_w(P.text,sc)+2)),w=tw+24,th=ui_text_ext_h(P.text,18,tw/sc,sc),h=10+20+6+th+12;
     var gw=display_get_gui_width(),gh=display_get_gui_height(),mx=clamp(ui_mx()+16,8,gw-w-8),my=clamp(ui_my()+12,8,gh-h-8);
     if(ui_mx()+16+w>gw-8)mx=max(8,ui_mx()-w-16);
     mv3_rect(mx,my,w,h,make_color_rgb(250,244,228));mv3_line_rect(mx,my,w,h,mv3_col("gold"));
     draw_set_color(merge_color(element_color(_a,1),element_color(_b,1),.5));draw_rectangle(mx+1,my+1,mx+w-1,my+4,false);
-    var yy=my+10;draw_set_halign(fa_left);draw_set_valign(fa_top);
-    draw_set_color(mv3_col("ink"));ui_text_ext(mx+12,yy,head,lh,tw/.95,.95);yy+=hw+6;
-    ui_text_ext(mx+12,yy,what,lh,tw/sc,sc);yy+=h1+10;
-    mv3_ribbon(mx+10,yy,min(220,tw),"Deine Kombination",20);yy+=24;
-    draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink"));ui_text_ext(mx+12,yy,mine,lh,tw/sc,sc);yy+=h2+10;
-    mv3_ribbon(mx+10,yy,min(220,tw),fh,20);yy+=24;
-    if(fa[0]>0){mv3_rect(mx+12,yy,36,36,make_color_rgb(250,244,228));mv3_line_rect(mx+12,yy,36,36,mv3_col("gold"));spell_fusion_icon(fa[0],fa[1],mx+14,yy+2,32);}
-    draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(fa[0]>0 || S.example!="" ? mv3_col("ink") : mv3_col("ink_soft"));ui_text_ext(mx+12+ti,yy,ft,lh,(tw-ti)/sc,sc);
+    mv3_rx_equation(_a,_b,mx+12,my+10,mv3_col("ink"),.95);
+    draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink_soft"));ui_text_ext(mx+12,my+36,P.text,18,tw/sc,sc);
     draw_set_color(c_white);
 }
 function mv3_crystal(_x,_y,_r,_col) {
@@ -498,12 +484,15 @@ function mv3_options_draw(_L) {
     ui_text_ext(c0.x+4,ty,"Nur zum Ausprobieren: gilt bis zum Beenden des Spiels und wird nie gespeichert. Im Spiel zeigt oben links ein Hinweis, was eingeschaltet ist.",18,c0.w/.85,.85);
     mv3_text(r0.x+4,_L.ay+_L.ah-34,"Klick auf eine Zeile schaltet weiter.",mv3_col("ink_soft"),.85);
 }
-/// Tooltip over a fused row of the spells tab (user 03.12.2026: details on hover, without filling the screen).
+/// Tooltip over a fused row of the spells tab (user 03.12.2026: details on hover, without filling the screen; since
+/// 08.12.2026 the card of the new ability: the equation, its short line, small the origin).
 function mv3_spells_fusion_tip(_S,_L,_rows) {
     for(var k=0;k<array_length(_rows);k++){var e=_rows[k].entry;if(!is_struct(e))continue;var fp=spell_fused_partner(e.id);if(fp<=0)continue;
         var r=mv3_spell_row_rect(_S,_L,k);if(!mv3_hover(r.x,r.y,r.w,r.h))continue;
-        var T=spell_fusion_lines(e.id,fp),txt=T.origin+"\n"+T.elements+(T.reaction!="" ? "\n"+T.reaction : ""),w=300,h=ui_text_ext_h(txt,18,(w-20)/.85,.85)+18,mx=ui_mx()+16,my=ui_my()+12;
+        var T=spell_fusion_lines(e.id,fp),w=300,tw=w-20,th=ui_text_ext_h(T.text,18,tw/.85,.85),oh=ui_text_ext_h(T.origin,18,tw/.72,.72),eq=T.ea>=0 && T.eb>=0,h=9+(eq ? 24 : 0)+th+6+oh+10,mx=ui_mx()+16,my=ui_my()+12;
         if(mx+w>_L.ax+_L.aw)mx=_L.ax+_L.aw-w;if(my+h>_L.ay+_L.ah)my=_L.ay+_L.ah-h;
         mv3_rect(mx,my,w,h,make_color_rgb(250,244,228));mv3_line_rect(mx,my,w,h,mv3_col("gold"));
-        draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink"));ui_text_ext(mx+10,my+9,txt,18,(w-20)/.85,.85);draw_set_color(c_white);return;}
+        var yy=my+9;if(eq){mv3_rx_equation(T.ea,T.eb,mx+10,yy,mv3_col("ink"),.9);yy+=24;}
+        draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink"));ui_text_ext(mx+10,yy,T.text,18,tw/.85,.85);yy+=th+6;
+        draw_set_color(mv3_col("ink_soft"));ui_text_ext(mx+10,yy,T.origin,18,tw/.72,.72);draw_set_color(c_white);return;}
 }

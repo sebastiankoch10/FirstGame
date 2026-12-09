@@ -302,7 +302,7 @@
     "implemented": true,
     "mechanic": "whirl",
     "element": 0,
-    "desc": "Drei Windklingen kreisen staendig um den Helden. Jeder Kombo-Abschluss schleudert sie kurz nach aussen.",
+    "desc": "Drei Windklingen kreisen staendig um den Helden. Jeder Combo-Hit schleudert sie kurz nach aussen.",
     "base_damage": 16,
     "scaling": {
       "power": 0.9,
@@ -649,7 +649,7 @@
     "implemented": true,
     "pool": true,
     "bonus_per_level": 1,
-    "desc": "Jeder Kombo-Abschluss heilt dich je getroffenem Gegner in der Naehe.",
+    "desc": "Jeder Combo-Hit heilt dich je getroffenem Gegner in der Naehe.",
     "mechanic": "war_breath",
     "element": 0,
     "icon_sprite_name": "icon_v2_205"

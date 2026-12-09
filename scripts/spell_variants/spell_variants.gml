@@ -35,7 +35,7 @@ function spell_variant_defs(_sid) {
                     ["rain","Kristallregen","Solange er haelt, fallen alle 2 s Splitter auf nahe Gegner.","body","Kristallkoerper","Zerbricht er, bist du 1,5 s unverwundbar."]];
         D[$ "303"]=[["quick","Schnell","Laedt nach 6 statt 10 s.","roots","Tiefe Wurzeln","Halber Schild, doppelte Heilung."],
                     ["thorns","Dornenschild","Nimmt der Schild einen Treffer, nehmen Gegner in deiner Naehe Schaden.","weaken","Schwaechung","Zerbricht er, machen nahe Gegner 3 s 30 % weniger Schaden."],
-                    ["phoenix","Phoenixschild","Zerbricht er, lodert 3 s ein Feuerkreis um dich.","combo","Kombo-Schild","Jeder Kombo-Abschluss laedt ihn sofort wieder."]];
+                    ["phoenix","Phoenixschild","Zerbricht er, lodert 3 s ein Feuerkreis um dich.","combo","Combo-Schild","Jeder Combo-Hit laedt ihn sofort wieder."]];
         D[$ "304"]=[["wide","Weite Kaelte","Groesserer Kreis.","trail","Frostfaehrte","Deine Rolle hinterlaesst ein Eisfeld."],
                     ["freeze","Einfrieren","Der Frostpuls friert normale Gegner 1 s ein.","armor","Eispanzer","Je verlangsamtem Gegner in der Naehe 2 % weniger Schaden (hoechstens 20 %)."],
                     ["storm","Schneesturm","Die Kaelte schadet laufend.","chain","Kaeltekette","Verlangsamte verlangsamen ihre Nachbarn."]];
@@ -47,8 +47,8 @@ function spell_variant_defs(_sid) {
                     ["circle","Lichtkreis","Jede Heilung hinterlaesst 3 s einen Kreis, in dem Gegner langsamer sind.","band","Sternenband","Ein Lichtstrahl zwischen ihr und dir trifft alles, was ihn kreuzt."]];
         // new abilities of 02.12.2026 (scripts/abilities_v3)
         D[$ "119"]=[["wide","Weiter Kreis","Grosser, langsamer Kreis.","tight","Enger Kreis","Dicht und schnell, fuer den Nahkampf."],
-                    ["boomerang","Bumerang","Der Kombo-Abschluss wirft die Klingen durchs halbe Bild und zurueck.","catcher","Geschossfaenger","Die Klingen zerstoeren Geschosse normaler Gegner."],
-                    ["twister","Wirbelsturm","Jeder dritte Kombo-Abschluss macht aus ihnen einen Tornado, der 3 s durch die Gegner zieht.","veil","Schleier","Bei jeder Rolle ziehen die Klingen eine Schneise hinter dir her."]];
+                    ["boomerang","Bumerang","Der Combo-Hit wirft die Klingen durchs halbe Bild und zurueck.","catcher","Geschossfaenger","Die Klingen zerstoeren Geschosse normaler Gegner."],
+                    ["twister","Wirbelsturm","Jeder dritte Combo-Hit macht aus ihnen einen Tornado, der 3 s durch die Gegner zieht.","veil","Schleier","Bei jeder Rolle ziehen die Klingen eine Schneise hinter dir her."]];
         D[$ "120"]=[["after","Nachbeben","Der Boden bricht 0,6 s spaeter ein zweites Mal.","stone","Steinhaut","Nach der Rolle 2 s 25 % weniger Schaden."],
                     ["trench","Graben","Erdstacheln stehen 3 s auf der Strecke.","crater","Einschlag","Am Ende der Rolle ein grosser Krater."],
                     ["quake","Erdbeben","Jede dritte Rolle laesst alle normalen Gegner im Bild 1 s taumeln.","fist","Golemfaust","Wo du losgerollt bist, schlaegt eine Steinfaust ein und trifft deine Verfolger."]];
@@ -66,13 +66,13 @@ function spell_variant_defs(_sid) {
                     ["column","Gewittersaeule","Der Pfahl endet mit einem grossen Einschlag.","magnet","Magnetpfahl","Zieht normale Gegner und Partikel an."]];
         D[$ "307"]=[["counter","Konter","Nach perfektem Ausweichen 2 s 30 % mehr Schaden.","image","Nachbild","Ein Nachbild bleibt 2 s stehen und zieht normale Gegner auf sich."],
                     ["rift","Zeitriss","Perfektes Ausweichen verlangsamt 1 s alle normalen Gegner und Eliten.","double","Zweite Rolle","Du kannst zweimal hintereinander rollen."],
-                    ["strike","Gegenschlag","Perfektes Ausweichen gibt eine Kombo-Ladung.","phantom","Phantom","Perfektes Ausweichen macht dich 1,5 s unverwundbar."]];
+                    ["strike","Gegenschlag","Perfektes Ausweichen gibt eine Combo-Ladung.","phantom","Phantom","Perfektes Ausweichen macht dich 1,5 s unverwundbar."]];
         D[$ "308"]=[["sharp","Spitze Dornen","Doppelter Schaden.","far","Weiter Stoss","Doppelter Rueckstoss, sie taumeln."],
                     ["vines","Ranken","Wer dich beruehrt, haengt 1,5 s fest.","poison","Gift","Gift ueber 4 s, springt beim Tod ueber."],
                     ["wave","Dornenwelle","Alle 8 s eine Dornenwelle um dich.","mirror","Spiegeldornen","Geschosse normaler Gegner, die dich treffen, fliegen als Dornen zurueck."]];
-        D[$ "309"]=[["deep","Tiefer Atem","Bis zu 12 Gegner zaehlen.","wind","Zweiter Wind","Jeder Kombo-Abschluss gibt 2 s 15 % mehr Lauftempo."],
-                    ["blood","Blutrausch","Unter 50 % Leben doppelte Heilung.","calm","Ruhiger Atem","Jeder Kombo-Abschluss macht die Rolle 0,5 s frueher bereit."],
-                    ["cry","Kampfschrei","Der Kombo-Abschluss stoesst nahe Gegner zurueck.","flawless","Makelloser Atem","Solange du Makellos-Ladungen hast, heilt jeder Abschluss doppelt."]];
+        D[$ "309"]=[["deep","Tiefer Atem","Bis zu 12 Gegner zaehlen.","wind","Zweiter Wind","Jeder Combo-Hit gibt 2 s 15 % mehr Lauftempo."],
+                    ["blood","Blutrausch","Unter 50 % Leben doppelte Heilung.","calm","Ruhiger Atem","Jeder Combo-Hit macht die Rolle 0,5 s frueher bereit."],
+                    ["cry","Kampfschrei","Der Combo-Hit stoesst nahe Gegner zurueck.","flawless","Makelloser Atem","Solange du Makellos-Ladungen hast, heilt jeder Combo-Hit doppelt."]];
         D[$ "310"]=[["quick","Schnell fest","Wirkt schon nach 0,3 s.","wander","Wanderndes Bollwerk","Die halbe Wirkung auch im Gehen."],
                     ["wall","Wall","Solange du stehst, prallen Geschosse normaler Gegner ab.","ground","Erdung","Stehen heilt laufend."],
                     ["rock","Fels","Nach 3 s Stehen stoesst eine Erdwelle alle nahen Gegner weg.","burst","Ausbruch","Laeufst du nach mindestens 1 s Stehen los, rollt eine Erdwelle in Laufrichtung."]];
@@ -81,7 +81,7 @@ function spell_variant_defs(_sid) {
                     ["ancient","Uralter Golem","Gross; Wurzeln halten Gegner um ihn fest.","throw","Felswurf","Wirft alle 5 s einen Felsen auf die dichteste Gruppe."]];
         D[$ "312"]=[["early","Frueher Alarm","Schon unter 50 % Leben.","adrenaline","Adrenalin","Beim Eintreten 1,5 s unverwundbar (hoechstens alle 30 s)."],
                     ["air","Zweite Luft","Beim Eintreten heilt dich 15 % (hoechstens alle 60 s).","frenzy","Raserei","30 % mehr Schaden."],
-                    ["spark","Letzter Funke","Beim Eintreten eine Flammenexplosion, normale Gegner fliehen 2 s.","honor","Blut und Ehre","In Notwehr gibt jeder Kombo-Abschluss zwei Ladungen."]];
+                    ["spark","Letzter Funke","Beim Eintreten eine Flammenexplosion, normale Gegner fliehen 2 s.","honor","Blut und Ehre","In Notwehr gibt jeder Combo-Hit zwei Ladungen."]];
     }
     var k=string(_sid);return variable_struct_exists(D,k) ? D[$ k] : undefined;
 }

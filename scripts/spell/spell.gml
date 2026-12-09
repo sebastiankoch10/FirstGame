@@ -218,13 +218,11 @@ function spell_fusion_icon(_a,_b,_x,_y,_size) {
         draw_set_color(element_color(els[k],1));draw_triangle(px,py-m,px-m,py,px+m,py,false);draw_triangle(px,py+m,px-m,py,px+m,py,false);}
     draw_set_color(c_white);
 }
-/// Short text of a fusion for cards and tooltips: origin, elements and the reaction it sets off.
+/// A fusion as the new ability it is (user 08.12.2026: "nach der Fusion zeigt die Karte nur die neue Faehigkeit"): the
+/// name and short line of its reaction, the elements of the equation and the two old abilities as origin.
 function spell_fusion_lines(_a,_b) {
     var ea=rx_spell_element(_a),eb=rx_spell_element(_b),P=(ea>=0 && eb>=0) ? rx_pair(ea,eb) : undefined;
-    return {origin:"Aus "+spell_title(_a)+" + "+spell_title(_b),
-            elements:"Elemente: "+(ea>=0 ? element_name(ea) : "-")+" und "+(eb>=0 ? element_name(eb) : "-"),
-            reaction:is_struct(P) ? "Reaktion: "+P.name+" - "+P.text : "",
-            rule:"Ein Platz fuer beide. Beide wirken weiter wie bisher; ihre Treffer loesen die Reaktion selbst aus, ohne Waffe."};
+    return {name:is_struct(P) ? P.name : "Fusion",text:is_struct(P) ? P.text : "",ea:ea,eb:eb,origin:"aus "+spell_title(_a)+" + "+spell_title(_b)};
 }
 function spell_ui_panel(_x,_y,_w,_h,_selected) {
     draw_set_alpha(1);
