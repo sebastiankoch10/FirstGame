@@ -76,6 +76,7 @@ Antworten auf die Fragen zum Gesamtplan ([[Roadmap & Vertical Slice]], „Offene
   - **Kleine Knoten** geben nur Werte (mehr Leben, mehr Angriffskraft …). Wege verzweigen sich und zwingen zur Wahl, z. B. links Angriffstempo, rechts Schaden.
   - **Mittlere Knoten** bringen besondere Fähigkeiten (eigene Mechanik, etwa einmal je Lauf einen tödlichen Treffer überleben).
   - **Große Knoten** sind immer Auto-Hit-basiert: neue Hit-Stufen und -Formen. Es gibt keine dritte Art großer Knoten. Je Akt kommen weitere große Knoten dazu (Zahl offen, Maßstab Path of Exile und die Skalierung über alle Level).
+  - **Präzisiert 09.12.2026 (Nutzer):** ein richtiger Baum wie in Path of Exile 2, für alle Klassen; nicht je Richtung ein Weg mit großen Knoten hintereinander. Umsetzung offen ([[Bugs & Ideen]] 38, Plan dort).
   - **Elemente** verstärken alles: Mit genug Elementarpartikeln skillt man z. B. die Feuerversion einer Attacke, die sie weiter stärkt.
 
 **Ausrüstung**
