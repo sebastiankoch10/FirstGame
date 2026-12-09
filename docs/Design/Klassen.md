@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, klassen]
-updated: 2026-12-07
+updated: 2026-12-08
 status: verbindlich (Fachgebiet Spielerklassen)
 ---
 # Klassen
@@ -67,6 +67,20 @@ Abnahme nach [[Qualitätsstandard]]:
 ### Held (`Sword`, früher Schwertmeister, Figur `swordsman`; davor „Schwertkämpfer“)
 - **Name seit 03.12.2026 (Nutzer):** „Den Schwertmeister gibt es nicht mehr, das ist jetzt der Held.“ Im Spiel heißt die Klasse „Held“; der Klassenschlüssel `Sword` bleibt. Was unten noch vom Schwertmeister spricht (Startwaffe, Aussehen, Soll vom 25.11.), ist Geschichte; es gelten der Held mit Morgenstern und seine Hits weiter unten.
 - **Wird ersetzt (Nutzer 02.12.2026):** durch einen Helden mit Morgenstern (Kugel mit Stacheln an einer Kette), neue Figur und neue Auto-Hits 1–9 („da möchte ich coole“). Der Klassenschlüssel `Sword` bleibt. Codex entwirft und zeichnet (Antwort des Nutzers auf die Rückfrage: Codex-Bilder sind besser als vom Agenten gezeichnete), Auftrag: `FirstGame_ArtPack/characters/AUFTRAG_CODEX_HELD_UND_FUCHS_2026-12.md`. Am 03.12. wählte der Nutzer Entwurf 1; Konzept- und Aktionsbögen liegen in `FirstGame_ArtPack/characters/held_fuchs_2026-12/`. **Seit 03.12. im Spiel** (Bewegung und Hits 1–9 aus den Bögen von Codex, [[Charaktergrafik]]); künstlerisch nicht abgenommen. Die alte Figur ist nicht mehr im Spiel.
+- **Held mit Morgenstern, neu (Nutzer 08.12.2026, Spieltest 34; Entwurf des Agenten, der Nutzer will ihn nicht durchsprechen):** Soll; gebaut wird nach der Lieferung von Codex (`FirstGame_ArtPack/characters/AUFTRAG_CODEX_MORGENSTERN_KETTE_2026-12.md`). Bis dahin gilt im Spiel der Stand vom 03.12.
+  - **Idee:** langsam und sehr mächtig, mit Flächenschaden. Die Kugel ist ein eigenes Ding in der Welt, an einer Kette mit Gewicht und Schwung. Der Held hält nur den Griff. Vorbild nur für Bewegung und Technik: Richter in Castlevania: Symphony of the Night.
+  - **Die Kugel liegt:** Nach einem Hieb bleibt sie, wo sie einschlug. Läuft er weiter, strafft sich die Kette, und er schleift sie hinter sich her: Sie rollt, holpert und zieht eine Spur. Steht er, liegt sie still.
+  - **Der Hieb beginnt bei der Kugel:** Er reißt an der Kette, die Kugel fliegt im Bogen um ihn herum in die dichteste Gegnergruppe in Reichweite der Kette. Alles auf dem Bogen wird mitgetroffen, am Einschlag trifft sie eine Fläche. Liegt die Kugel hinter ihm, wird der Bogen groß; wer klug steht, trifft die Horde schon auf dem Weg.
+  - **Gewicht:** längeres Ausholen als die Samurai, beim Einschlag kurzer Stillstand, Krater, Staub, Brocken. Gegner taumeln, denn jeder Hieb ist ein schwerer Treffer ([[Kampf & Begegnungen]] 9).
+  - **Element:** Die Kugel lädt sich sichtbar auf: Feuer brennt, beim Schleifen schlagen die Flammen nach hinten; Eis ist bereift; Blitz knistert und springt zum Boden. Die Schleifspur trägt das Element: Wer die Kugel durch Gegner zieht, setzt sie schwach in Brand, verlangsamt oder schockt sie. Der Einschlag trägt das Element wie jeder Auto-Hit.
+  - **Drei Combos wie bei der Samurai** (ihre neuen Combos nach dem Plan vom 08.12., [[Bugs & Ideen]] 33): Die Ladungen sind seine eigenen. Ein eingesteckter Treffer setzt nur die laufende Combo auf ihren ersten Hieb zurück; Stufe und Ladungen bleiben, das Finale ist geschützt.
+    - **Combo 1 (Hits 1–3), sammelt Ladungen:** 1 Schwung (von ihrem Platz im Bogen in die Gruppe), 2 Rückschwung (dieselbe Gruppe von der anderen Seite), 3 Überkopfschlag als Combo-Hit (beidhändig über den Kopf in die Gruppe: großer Krater, Erdwelle). Jeder volle Durchgang gibt eine Ladung.
+    - **Combo 2 (Hits 4–6), ab zwei Ladungen, Kettenwirbel:** Er wirbelt die Kugel an langer Kette um sich, im Stehen und Laufen. Drei Runden, jede weiter; alles im Kreis wird getroffen. Die dritte Runde lässt die Kugel als Combo-Hit in die dichteste Gruppe fahren. Gibt eine Ladung.
+    - **Combo 3 (Hits 7–9), mit drei Ladungen, Himmelsspalter** („overpowered“ wie das Finale der Samurai): 7 Hochwurf (die Kugel fliegt in den Himmel, ihr Schatten wächst über der dichtesten Gruppe), 8 Meteor (er reißt an der Kette, die Kugel stürzt glühend in die Gruppe: sehr großer Krater, das Element bleibt einige Sekunden als Fläche), 9 Erdspalter (er zieht die Kugel in einem ganzen Kreis durch den Krater, Erdspitzen brechen ringsum aus). Danach wieder Combo 1.
+  - **Talente:** Der Knoten „Ladung“ verstärkt sein Finale (Element, +50 %), wie bei der Samurai.
+  - **Technik (Claude):** Kette aus 8–10 Gliedern mit Verlet-Physik, Kugel mit Masse und Bodenreibung, in der Luft mit Höhe und Schatten, in 3D-Leveln auf Bodenhöhe. Codex zeichnet Figur ohne Kugel, Posen, Kugel, Kettenglied, Mantel der Elemente und Spuren.
+  - **Werte** (Schaden, Kettenlänge, Takt, Wirkung der Schleifspur) legt der Agent beim Bau vor; sie gelten erst nach Freigabe des Nutzers.
+  - **Ersetzt** (nach dem Bau): die Tabelle „Held mit Morgenstern“ der Hits 1–9 unten, die Entladung „Kettensturm“ und die Makellos-Formen des Helden.
 - **Rolle:** Nahkampf, Bewegung, kontrollierte Fläche. Robust (Ist: 120 HP, Tempo 3,2, Power 2).
 - **Startwaffe:** Kette aus drei Hieben mit festem Ablauf (`master_combat`, `ObjectSwordHitbox`). Slash-Effekte mit drei visuellen Stufen.
 - **Talentrichtung:** Druckwelle am Finale, Rundumhieb, Sturmangriff nach Ausweichrolle, Heilung beim Finale.
@@ -135,7 +149,7 @@ Nutzer: „Für alle Auto-Hits und die großen Kombo-Dinger coole eigene Animati
 
 **Stand des Einbaus (03.12.2026):** Die Bögen von Codex sind im Spiel: Posen der Hits 1–9 für Held und Arkanistin, 7–9 für Waldläufer und Samurai ([[Charaktergrafik]]); Effekte aller Hits, der Entladungen und der Makellos-Formen als Bögen mit Element-Zeilen, die das Spiel in jede Angriffsrichtung dreht ([[Klassen & Startwaffen]]). Nicht eingebaut, weil der Bogen keinen transparenten Hintergrund hat oder andere Figuren zeigt: Effekte Arkanistin Hit 9, Waldläufer Hit 4 und Entladung, Samurai Makellos; Posen Arkanistin Hit 5 und 9 (Entwurf 2), die Übersichten „Entladung/Makellos“ und die Sammelübersichten Hits 1–6 von Waldläufer und Samurai. Der Fuchs hat keine eigenen Posen je Hit (Sprung und Schweifgeste vertreten sie). Die Effekte sind gemalt (keine Pixelkunst) und stehen als Kunstpixel von 2 × 2 Weltpixeln im Bild ([[Visuelles Leitbild & Animation]] 7.3).
 
-**Held mit Morgenstern (`Sword`, ersetzt den Schwertmeister)** – schwer, Reichweite über die Kette, Einschläge im Boden.
+**Held mit Morgenstern (`Sword`, ersetzt den Schwertmeister)** – schwer, Reichweite über die Kette, Einschläge im Boden. *Ersetzt am 08.12.2026 durch „Held mit Morgenstern, neu“ (Abschnitt 3, Held); Tabelle, Entladung und Makellos unten gelten im Spiel nur noch bis zu dessen Bau.*
 
 | Hit | Name | Was passiert | Aussehen |
 |---|---|---|---|
