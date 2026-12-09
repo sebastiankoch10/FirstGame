@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, bosse]
-updated: 2026-12-08
+updated: 2026-12-09
 status: verbindlich (Fachgebiet Hauptbosse); bis 24.11. unter DESIGN/BOSS_DESIGN.md
 ---
 # Boss-Design: Bosskampf-Philosophie und Umsetzungsstand
@@ -245,7 +245,7 @@ Auftrag: „nicht die Attacke an sich verändern, sondern das Drumherum … hier
     - Enrage „Ertrinkender Saal“: 150 s nach Beginn des Schrumpfens schließt die Flut die Arena in 9 s; jede Berührung kostet 34 % des Lebens (Maß des Drachen).
     - Ansagen: Phasentitel groß, Mechaniken und Kombinationen klein unter der Bossleiste.
     - Auswahl der Köpfe, Kombinationen und Zeiten sind erste Werte des Agenten, nicht gespielt.
-- **Technik:** gemeinsamer Bossablauf (`boss_encounter_step`); Trefferflächen über `bv2_*` mit einer Uhr je Boss (`v2_clock`); Töne vom Agenten. Leben und Schaden als erste Werte nach dem Maß des Drachen als Endboss (Bosse × 6 eingerechnet), keine bestehenden Werte geändert.
+- **Technik:** gemeinsamer Bossablauf (`boss_encounter_step`); Trefferflächen über `bv2_*` mit einer Uhr je Boss (`v2_clock`); Töne vom Agenten. Leben und Schaden als erste Werte nach dem Maß des Drachen als Endboss (Bosse × 6 eingerechnet; seit 09.12.2026 Nutzer: × 0,7 davon, also × 4,2), keine bestehenden Werte geändert.
 - **Teile, je ein Commit:**
   1. Figur: Modell, Pixel, Hälse und Köpfe; im Testraum und im Testmodus.
   2. Arena und Mechaniken mit Effekten und Tönen.

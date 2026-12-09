@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, leitbild]
-updated: 2026-12-07
+updated: 2026-12-09
 status: verbindlich (global, höchster Rang unter den Designdokumenten)
 ---
 # Leitbild: globale Designphilosophie
@@ -106,7 +106,7 @@ Diese Regeln gelten für alle Klassen, Gegner, Bosse und Fähigkeiten, auch kün
 | G1 | **Ankündigung = Wahrheit.** Animation, ~~Warnfläche~~ Vorzeichen (seit 27.11., G19), Hitbox, Schadenszeitpunkt, Effekt und Ton hängen an derselben Zeitquelle (eine Uhr je Besitzer). Am Ende der Vorlaufzeit (100 %) beginnt sofort die aktive Phase. Pause hält alles gemeinsam an. | [[Kampf & Begegnungen]], [[Technische Architektur]] |
 | G2 | **Kein unvermeidbarer Schaden.** Keine zufälligen Kombinationen, die alle sicheren Positionen schließen. | [[Kampf & Begegnungen]] |
 | G3 | **Kiting bleibt legitim**, aber keine einfache Strategie neutralisiert alle Mechaniken. | [[Boss-Design]] |
-| G4 | **Treffer passen zum Bild, ohne Höhen (Nutzerentscheidung 28.11.):** Jede Attacke trifft, egal ob die Figur läuft, springt oder rutscht. Flächen am Boden treffen, wenn die Füße darin stehen; fliegende Geschosse treffen den sichtbaren Körper. Schutz geben nur wenige unverwundbare Frames der Ausweichrolle und zu Beginn eines Slides. | [[Kampf & Begegnungen]] |
+| G4 | **Treffer passen zum Bild, ohne Höhen (Nutzerentscheidung 28.11.):** Jede Attacke trifft, egal ob die Figur läuft, springt oder rutscht. Flächen am Boden treffen, wenn die Füße darin stehen; fliegende Geschosse treffen ~~den sichtbaren Körper~~ seit 09.12.2026 (Nutzer, Kugelhagel) einen kleinen Kern in der Körpermitte ([[Kampf & Begegnungen]] 7 „Geschosse und Schussmuster“). Schutz geben nur wenige unverwundbare Frames der Ausweichrolle und zu Beginn eines Slides. | [[Kampf & Begegnungen]] |
 | G5 | **Eigene Effekte verdecken nie überlebenswichtige Informationen.** Es gilt die visuelle Hierarchie. | [[Kampf & Begegnungen]] |
 | G6 | **Visuelle Intensität folgt der tatsächlichen Macht.** Hitbox und sichtbare Schadensfläche stimmen überein. | [[Fähigkeiten, VFX & Audio]] |
 | G7 | **Jede Figur ist in jeder Animation dieselbe Figur:** gleiche Proportionen, Farben und Größe in allen Richtungen. Kleidung, Haare und Umhänge reagieren auf Bewegung. Früher nur für Zaubermeisterin und Waldläufer gefordert, gilt jetzt für alle. | [[Klassen]], [[Visuelles Leitbild & Animation]] |
