@@ -55,7 +55,7 @@ Woraus jeder Effekt im Spiel heute besteht und was ihm zur Regel „Ein Aussehen
 ## 4. Auto-Hits der Klassen
 | Effekt | Machart | Stelle | Stand |
 |---|---|---|---|
-| 40 Tafeln `spr_fx_atk_*` | Codex, gemalt; seit 06.12. in Zeichengröße gespeichert und 1:1 gezeichnet (die Größe steht im Import, auch die 85 % der Nahtreffer); in der Bodenebene gedreht | `attack_fx attack_fx_draw`, `tests/tools/vfx/import_attack_fx.py` | ok (keine Pixelbögen: die Schärfe zeigt die Aufnahme) |
+| 30 Tafeln `spr_fx_atk_*` (Schwertmeister, Arkanistin, Waldläufer; die zehn der Samurai seit 09.12. entfernt) | Codex, gemalt; seit 06.12. in Zeichengröße gespeichert und 1:1 gezeichnet (die Größe steht im Import, auch die 85 % der Nahtreffer); in der Bodenebene gedreht | `attack_fx attack_fx_draw`, `tests/tools/vfx/import_attack_fx.py` | ok (keine Pixelbögen: die Schärfe zeigt die Aufnahme) |
 | Fehlende Tafeln: Arkanistin Hit 9, Waldläufer Hit 4 und Entladung (Samurai Makellos entfällt seit 08.12., Paket C) | Code | `master_combat vfx_auto_hit_draw`, `class_weapons class_effects_draw` | geliefert 06.12., Einbau offen (vier Tafeln ohne Hintergrund, `attacken_2026-12/nachtrag/`) |
 | Bolzen der Arkanistin | seit 06.12. Codex `flug` (Arkan, Stufe 1) | `class_weapons class_shot_draw` | ok |
 | Pfeil des Waldläufers, Pfeilhagel | Code | `class_weapons vfx_arrow_shot`, `vfx_arrow_fall`, `vfx_arrow_hit` | geliefert 06.12., Einbau offen (`pfeil`) |

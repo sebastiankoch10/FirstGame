@@ -20,7 +20,8 @@ squash; scripts/attack_fx), which gives every angle, not only eight; --sheet sho
 
 Not imported (findings of 03.12.2026, the boards need a transparent background or the effect alone):
   arkanistin/hit9 and waldlaeufer/hit4 (nearly opaque white background), waldlaeufer/entladung (a painted landscape),
-  samurai/makellos (the figure with a veil). These hits keep their drawn effects.
+  samurai/makellos (the figure with a veil). These hits keep their drawn effects. The Samurai boards are not imported
+  since 09.12.2026 (her heavy hits draw the band of Codex).
 
   python tests/tools/vfx/import_attack_fx.py                import (GameMaker closed)
   python tests/tools/vfx/import_attack_fx.py --sheet DIR    contact sheets per class (frames and eight directions)
@@ -79,13 +80,8 @@ BOARDS = {
         "hit8": B("waldlaeufer/hit8", 200, (.08, .5), fade=.22), "hit9": B("waldlaeufer/hit9", 220, (.5, .8)),
         "flaw": B("waldlaeufer/makellos", 230, (.5, .6)),
     },
-    "samurai": {
-        "hit1": B("samurai/hit1", 180, (.35, .55)), "hit2": B("samurai/hit2", 170, (.08, .5)),
-        "hit3": B("samurai/hit3", 170, (.3, .6)), "hit4": B("samurai/hit4", 180, (.4, .6)),
-        "hit5": B("samurai/hit5", 220, (.05, .5)), "hit6": B("samurai/hit6", 200, (.3, .6)),
-        "hit7": B("samurai/hit7", 280, (.05, .5)), "hit8": B("samurai/hit8", 190, (.45, .6)),
-        "hit9": B("samurai/hit9", 210, (.3, .65)), "dis": B("samurai/entladung", 300, (.05, .6)),
-    },
+    # no Samurai boards since 09.12.2026: her heavy hits draw the band of Codex (scripts/samurai_heavy), and she has no
+    # discharge since 08.12.2026
 }
 
 

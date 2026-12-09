@@ -47,7 +47,8 @@ ATLAS = {"run": "run_8dir_8frames.png", "jump": "jump_8dir_8frames.png", "roll":
 # state -> (atlas, poses)
 STATES = (("idle", "attack1", (0,)), ("turn", "attack1", (0,)), ("hurt", "attack1", (0,)),
           ("walk", "run", tuple(range(8))), ("run", "run", tuple(range(8))),
-          ("attack1", "attack1", tuple(range(8))), ("attack2", "attack2", tuple(range(8))), ("attack3", "attack3", tuple(range(8))),
+          # no attack1-3 states since 09.12.2026: her heavy hits play their own sheets (tests/tools/characters/import_samurai_heavy.py);
+          # the atlases attack1-3 stay the source of idle, turn, hurt and the standing height
           ("jump", "jump", (1, 2, 3, 4)), ("fall", "jump", (4, 5)), ("landing", "jump", (6, 7)),
           ("dodge", "roll", (1, 2, 2, 5, 6)), ("dive", "roll", (1, 2, 3, 4)), ("slide", "roll", (3, 4)),  # dodge: a low dash without the tumbling poses 3-4 (user order 29.11.2026: a quick phase step, no roll)
           ("death", "jump", (0, 0)))
@@ -190,7 +191,7 @@ def build():
     return plan, findings
 
 
-def sheet(plan, path, states=("idle", "run", "attack1", "attack2", "attack3", "jump", "landing", "dodge", "death")):
+def sheet(plan, path, states=("idle", "run", "jump", "landing", "dodge", "death")):
     rows = [(n, f) for n, f in plan if any(n.startswith("spr_fg_samurai_%s_" % s) for s in states)]
     width = max(len(f) for _, f in rows)
     img = Image.new("RGBA", (width * CELL, len(rows) * CELL), (58, 86, 60, 255))

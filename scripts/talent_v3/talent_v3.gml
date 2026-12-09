@@ -462,7 +462,7 @@ function tv3_preview_step(_pv,_n,_dt,_hx,_fy,_tx) {
         dur=(stage<3 ? atl_time(tl,"windup",stage+1) : tl.length)-tw;release=th-tw;
         if(!_pv.fired && _pv.clock>=release) {
             _pv.fired=true;
-            var sh=master_hit_shape(k,samurai,ev.radius,ev.span);
+            var sh=master_hit_shape(k,ev.radius,ev.span);
             _pv.slash={stage:stage,span:sh.span,radius:sh.radius,life:ev.life,age:0,baked:sh.baked || attack_fx_has(cls,k)};
             if(sh.wave>0)array_push(_pv.fx,{kind:"sword_wave",x:_hx,y:_fy-10,sx:0,sy:0,damage:0,radius:sh.wave,duration:.42,age:0,ticks:0,angle:0});
             var hf=auto_hit_flourish_fx(cls,k,_hx,_fy-16,0,sh.radius,sh.span,_tx,_fy-8,_pv.el);if(is_struct(hf))array_push(_pv.fx,hf); // own look of the hit

@@ -17,7 +17,7 @@ function master_sword_start(_target) {
 /// The chain is the attack timeline "sword_chain" on the owner's clock sword_combo_clock (cursor sword_combo_event).
 /// Only the Schwertmeister plays it; the Samurai strikes heavy single hits since 07.12.2026 (scripts/samurai_heavy).
 function master_sword_step() {
-    var tl=atl_get("sword_chain"),samurai=false;
+    var tl=atl_get("sword_chain");
     while(atl_due(tl,sword_combo_event,sword_combo_clock)) {
         var ev=tl.events[sword_combo_event];sword_combo_event++;
         if(ev.ev=="end") {sword_combo_active=false;attack_timer=0;return;}
@@ -43,7 +43,7 @@ function master_sword_step() {
             hit.damage=max(1,round(hit.damage*gear*(1+talent_stat("sword_dmg_pct"))));
             hit.hit_radius*=1+talent_stat("sword_reach_pct");
             // hits 4-6 (second large node). New, untested values; one table for the game and the talent preview.
-            var sh=master_hit_shape(k,samurai,hit.hit_radius,hit.hit_half_angle);
+            var sh=master_hit_shape(k,hit.hit_radius,hit.hit_half_angle);
             hit.hit_radius=sh.radius;hit.hit_half_angle=sh.span;hit.damage=round(hit.damage*sh.mult);hit.baked=sh.baked;
             // attacks go on in a roll or slide (user 01.12.2026, only a jump stops them); the figure then shows its roll
             // instead of the attack pose, so the engine draws the stroke that her own frames would carry
@@ -70,31 +70,21 @@ function master_sword_step() {
 /// Shape of auto hit _k (1-6) of the melee classes from the timeline values of its stage: reach, half angle, damage
 /// factor, pressure wave (radius, share of the hit damage), light and whether the figure's own frames carry the stroke
 /// (then the engine draws no slash). Read by master_sword_step and by the live preview of the talent screen.
-function master_hit_shape(_k,_samurai,_radius,_span) {
+function master_hit_shape(_k,_radius,_span) {
     var s={radius:_radius,span:_span,mult:1,wave:0,wave_mult:0,light:0,baked:false};
-    if(_samurai) { // double slash (wide), piercing thrust (very long), fan storm (nearly all around, with a wave)
-        if(_k==4){s.span=78;s.radius*=1.1;s.mult=1.5;}
-        if(_k==5){s.radius*=1.5;s.span=13;s.mult=1.5;}
-        if(_k==6){s.span=150;s.radius*=1.2;s.mult=1.4;s.wave=120;s.wave_mult=.7;s.light=250;}
-        if(_k==7){s.span=12;s.radius*=1.9;s.mult=2;}                               // Iai: a line to far away
-        if(_k==8){s.span=90;s.radius*=1.15;s.mult=1.9;s.light=220;}                // Kreuzschnitt
-        if(_k==9){s.span=160;s.radius*=1.3;s.mult=2.2;s.wave=150;s.wave_mult=.9;s.light=300;} // Mondsichel
-        s.baked=s.span<100; // her frames carry the stroke; the engine draws only the wide ones
-    } else { // sword: whirl, wave, storm finale
-        if(_k==4){s.span=180;s.radius*=1.08;s.mult=1.5;s.light=220;}
-        if(_k==5){s.mult=1.3;s.wave=95;s.wave_mult=.6;}
-        if(_k==6){s.span=180;s.radius*=1.25;s.mult=1.4;s.wave=135;s.wave_mult=.8;s.light=260;}
-        if(_k==7){s.span=120;s.mult=1.7;s.wave=110;s.wave_mult=.7;}               // Doppelwelle
-        if(_k==8){s.span=90;s.radius*=1.3;s.mult=2;s.light=230;}                   // Kreuzhieb
-        if(_k==9){s.span=40;s.radius*=1.8;s.mult=2.6;s.wave=160;s.wave_mult=1;s.light=300;} // Himmelsspalter
-    }
+    // Schwertmeister: whirl, wave, storm finale (the Samurai strikes heavy hits since 07.12.2026, scripts/samurai_heavy)
+    if(_k==4){s.span=180;s.radius*=1.08;s.mult=1.5;s.light=220;}
+    if(_k==5){s.mult=1.3;s.wave=95;s.wave_mult=.6;}
+    if(_k==6){s.span=180;s.radius*=1.25;s.mult=1.4;s.wave=135;s.wave_mult=.8;s.light=260;}
+    if(_k==7){s.span=120;s.mult=1.7;s.wave=110;s.wave_mult=.7;}               // Doppelwelle
+    if(_k==8){s.span=90;s.radius*=1.3;s.mult=2;s.light=230;}                   // Kreuzhieb
+    if(_k==9){s.span=40;s.radius*=1.8;s.mult=2.6;s.wave=160;s.wave_mult=1;s.light=300;} // Himmelsspalter
     return s;
 }
 /// Own look of every auto hit (user order 01.12.2026: "fuer alles eine eigene Animation ... beim Doppelschnitt sieht
 /// man nicht, was man Neues bekommt, beim Durchstoss auch nicht"). A visual effect on top of the figure's own frames and
-/// the slash of the hit, from the real direction, reach and half angle; no damage. Samurai: 2 a lance of light, 3 three
-/// staggered arcs, 4 two blade trails crossing (Doppelschnitt), 5 a long lance with a winding spiral and a pop at the tip
-/// (Durchstoss), 6 a crown of five blades flying out (Faechersturm). Schwertmeister: 4 a full circle, 5 a blade wave
+/// the slash of the hit, from the real direction, reach and half angle; no damage (the Samurai has her heavy hits since
+/// 07.12.2026, scripts/samurai_heavy). Schwertmeister: 4 a full circle, 5 a blade wave
 /// flying out, 6 golden rays with a circle. Arkanistin: 5 a turning glyph at the staff. Waldlaeufer: 2, 3, 5 a fan of wind
 /// at the bow (one streak per arrow), 6 arrows shot into the sky. First version of the agent until the user's designs.
 /// Since 03.12.2026 the boards of Codex (scripts/attack_fx) replace these looks wherever a board could be imported;
@@ -104,12 +94,12 @@ function auto_hit_flourish_fx(_cls,_k,_x,_y,_dir,_radius,_span,_tx=undefined,_ty
     var k=clamp(_k,1,9),kind="";
     var cf=attack_fx_make(_cls,k,_x,_y,is_undefined(_tx) ? _x+lengthdir_x(120,_dir) : _tx,is_undefined(_ty) ? _y+lengthdir_y(120,_dir) : _ty,_dir,_el);
     if(is_struct(cf))return cf;
-    if(_cls=="Samurai")kind=["","hit_lance","hit_fan","hit_cross","hit_pierce","hit_storm","hit_pierce","hit_cross","hit_storm"][k-1];
-    else if(_cls=="Sword")kind=["","","","hit_whirl","hit_wave","hit_crown","hit_wave","hit_whirl","hit_crown"][k-1];
+    if(_cls=="Samurai")return undefined; // her heavy hits draw their own band (scripts/samurai_heavy); her boards are removed
+    if(_cls=="Sword")kind=["","","","hit_whirl","hit_wave","hit_crown","hit_wave","hit_whirl","hit_crown"][k-1];
     else if(_cls=="Mage")kind=["","","","","hit_glyph","","","hit_glyph",""][k-1];
     else kind=["","hit_bowfan","hit_bowfan","","hit_bowfan","hit_skyburst","hit_bowfan","hit_bowfan","hit_skyburst"][k-1];
     if(kind=="")return undefined;
-    var dur=kind=="hit_pierce" ? .36 : (kind=="hit_cross" ? .34 : ((kind=="hit_storm" || kind=="hit_crown") ? .45 : .26));
+    var dur=kind=="hit_crown" ? .45 : .26;
     return {kind:kind,x:_x,y:_y,sx:0,sy:0,damage:0,radius:_radius,duration:dur,age:0,ticks:0,angle:_dir,span:_span,k:k};
 }
 function auto_hit_flourish(_pl,_k,_dir,_radius,_span) {
@@ -125,33 +115,6 @@ function vfx_auto_hit_draw(_f,_p) {
     var x0=_f.x,y0=_f.y,ux=lengthdir_x(1,_f.angle),uy=lengthdir_y(1,_f.angle),nx=-uy,ny=ux,fade=clamp(1-_p,0,1),t=_f.age;
     var gold=make_color_rgb(255,214,140),pale=make_color_rgb(226,240,255),crim=make_color_rgb(255,72,96),white=c_white;
     switch(_f.kind) {
-        case "hit_lance": { // Stich: a thin lance of light shooting out
-            var len=_f.radius*min(1,_p*4);
-            vfx_glow_line(x0,y0,x0+ux*len,y0+uy*len,6,pale,.35*fade);vfx_pixel_line(x0,y0,x0+ux*len,y0+uy*len,1,white,fade);
-            for(var s=-1;s<=1;s+=2){var b=len*.55;vfx_pixel_streak(x0+ux*b+nx*s*6,y0+uy*b+ny*s*6,x0+ux*(b+28)+nx*s*6,y0+uy*(b+28)+ny*s*6,pale,.6*fade);}
-        } break;
-        case "hit_fan": { // Faecher: three arcs one after the other, further out each time
-            for(var j=0;j<3;j++){var pj=clamp((_p-j*.12)/.6,0,1);if(pj<=0)continue;var r=_f.radius*(.62+.19*j),head=pj,tail=max(0,pj-.45);
-                vfx_crescent(x0,y0,_f.angle-_f.span,_f.angle+_f.span,tail,head,r,3,16,1,gold,.8*fade);vfx_crescent(x0,y0,_f.angle-_f.span,_f.angle+_f.span,tail,head,r,3,16,2,white,fade);}
-        } break;
-        case "hit_cross": { // Doppelschnitt: two blade trails crossing in front of the figure
-            var cx=x0+ux*_f.radius*.5,cy=y0+uy*_f.radius*.5,L=_f.radius*.5;
-            for(var j=0;j<2;j++){var pj=clamp((_p-j*.22)/.3,0,1);if(pj<=0)continue;var a=_f.angle+(j==0 ? 55 : -55),dx=lengthdir_x(L,a),dy=lengthdir_y(L,a),sx=cx-dx,sy=cy-dy,ex=lerp(sx,cx+dx,pj),ey=lerp(sy,cy+dy,pj),fj=clamp(1-(_p-j*.22-.3)/.35,0,1);
-                vfx_glow_line(sx,sy,ex,ey,9,crim,.35*fj);vfx_pixel_line(sx,sy,ex,ey,3,crim,.85*fj);vfx_pixel_line(sx,sy,ex,ey,1,white,fj);}
-            if(_p>.22 && _p<.6){var q=(_p-.22)/.38;for(var s=0;s<10;s++){var a=s*36+vfx_hash(s,round(x0))*20,r=6+q*30;vfx_px(round(cx+lengthdir_x(r,a)),round(cy+lengthdir_y(r,a)),q<.5 ? 2 : 1,s mod 2==0 ? white : gold,1-q);}}
-        } break;
-        case "hit_pierce": { // Durchstoss: a long lance, a spiral winding along it, a pop at the tip
-            var len=_f.radius*min(1,_p*5),tx=x0+ux*len,ty=y0+uy*len;
-            vfx_glow_line(x0,y0,tx,ty,12,pale,.3*fade);vfx_pixel_line(x0,y0,tx,ty,3,pale,.8*fade);vfx_pixel_line(x0,y0,tx,ty,1,white,fade);
-            for(var d=8;d<len;d+=4){var a=d*7-t*1100,o=lengthdir_x(6,a),front=lengthdir_y(1,a)<0;vfx_px(round(x0+ux*d+nx*o),round(y0+uy*d+ny*o),front ? 2 : 1,front ? white : make_color_rgb(140,190,255),(front ? .9 : .45)*fade);}
-            if(_p>.18){var q=clamp((_p-.18)/.5,0,1);vfx_pixel_ring(tx,ty,6+q*26,white,.9*(1-q),t*300,4,2);}
-            for(var s=0;s<4;s++){var off=(s-1.5)*7,b=len*(.25+.18*s);vfx_pixel_streak(x0+ux*b+nx*off,y0+uy*b+ny*off,x0+ux*(b+34)+nx*off,y0+uy*(b+34)+ny*off,pale,.55*fade);}
-        } break;
-        case "hit_storm": { // Faechersturm: five blades fly out over the wide fan, petals scatter
-            var r=_f.radius*(.4+.75*_p);
-            for(var j=0;j<5;j++){var a=_f.angle-_f.span+j*_f.span*.5;vfx_crescent(x0,y0,a-16,a+16,0,1,r,4,8,1,j mod 2==0 ? crim : gold,.85*fade);vfx_crescent(x0,y0,a-16,a+16,0,1,r,4,8,2,white,fade);}
-            for(var s=0;s<14;s++){var a=_f.angle-_f.span+vfx_hash(s,3)*.5*_f.span*2+_f.span,rr=r*(.6+.5*abs(vfx_hash(s,5)));vfx_px(round(x0+lengthdir_x(rr,a)),round(y0+lengthdir_y(rr,a)),2,s mod 3==0 ? crim : gold,.8*fade);}
-        } break;
         case "hit_whirl": { // Rundumhieb: the blade runs once around the figure
             var head=min(1,_p*1.6),tail=max(0,_p*1.6-.7),ro=_f.radius*.55;
             vfx_crescent(x0,y0,_f.angle,_f.angle+360,tail,head,ro,ro*.12,36,1,gold,.8*fade);vfx_crescent(x0,y0,_f.angle,_f.angle+360,tail,head,ro,ro*.12,36,2,white,fade);

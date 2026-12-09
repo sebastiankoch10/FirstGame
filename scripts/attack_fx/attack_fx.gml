@@ -35,16 +35,12 @@ function attack_fx_table() {
         Ranger_3:{spr:"hit3",mode:"ground",at:"self",off:16,dur:.36},Ranger_5:{spr:"hit5",mode:"ground",at:"self",off:16,dur:.4},
         Ranger_6:{spr:"hit6",mode:"round",at:"target",off:0,dur:.7},Ranger_7:{spr:"hit7",mode:"ground",at:"self",off:16,dur:.45},
         Ranger_8:{spr:"hit8",mode:"ground",at:"self",off:16,dur:.45},Ranger_9:{spr:"hit9",mode:"round",at:"target",off:0,dur:.7},
-        Ranger_flaw:{spr:"flaw",mode:"side",at:"self",off:30,dur:1},
-        Samurai_1:{spr:"hit1",mode:"side",at:"self",off:40,dur:.34},Samurai_2:{spr:"hit2",mode:"ground",at:"self",off:10,dur:.34},
-        Samurai_3:{spr:"hit3",mode:"side",at:"self",off:40,dur:.36},Samurai_4:{spr:"hit4",mode:"side",at:"self",off:44,dur:.38},
-        Samurai_5:{spr:"hit5",mode:"ground",at:"self",off:10,dur:.42},Samurai_6:{spr:"hit6",mode:"side",at:"self",off:40,dur:.45},
-        Samurai_7:{spr:"hit7",mode:"ground",at:"self",off:10,dur:.45},Samurai_8:{spr:"hit8",mode:"side",at:"self",off:44,dur:.42},
-        Samurai_9:{spr:"hit9",mode:"side",at:"self",off:60,dur:.5} // no discharge since 08.12.2026: her finale spends the charges
+        Ranger_flaw:{spr:"flaw",mode:"side",at:"self",off:30,dur:1}
+        // no Samurai boards since 09.12.2026: her heavy hits draw the band of Codex (scripts/samurai_heavy)
     };
     return t;
 }
-function attack_fx_class_prefix(_cls) {return _cls=="Mage" ? "mage" : (_cls=="Ranger" ? "ranger" : (_cls=="Samurai" ? "samurai" : "sword"));}
+function attack_fx_class_prefix(_cls) {return _cls=="Mage" ? "mage" : (_cls=="Ranger" ? "ranger" : "sword");}
 /// The table entry of class _cls and key _key (1-9, "dis", "flaw"), or undefined.
 function attack_fx_def(_cls,_key) {var t=attack_fx_table(),n=_cls+"_"+string(_key);return variable_struct_exists(t,n) ? t[$ n] : undefined;}
 function attack_fx_has(_cls,_key) {

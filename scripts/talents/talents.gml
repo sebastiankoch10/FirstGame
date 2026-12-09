@@ -588,10 +588,10 @@ function talent_hit_detail(_k) {
         if(el>=0)array_push(out.lines,element_name(el)+": "+weapon_element_def(el).desc);
         return out;
     } else {
-        var samurai=false,tl=atl_get("sword_chain"),stage=k<=3 ? k : k-3,ev=undefined;
+        var tl=atl_get("sword_chain"),stage=k<=3 ? k : k-3,ev=undefined;
         for(var i=0;i<array_length(tl.events);i++)if(tl.events[i].ev=="hitbox_on" && tl.events[i].stage==stage)ev=tl.events[i];
         if(is_struct(ev)) {
-            var r=ev.radius*(instance_exists(pl) ? pl.spell_area : 1)*(1+talent_stat("sword_reach_pct")),sh=master_hit_shape(k,samurai,r,ev.span),mult=ev.mult*sh.mult*(1+talent_stat("sword_dmg_pct"));
+            var r=ev.radius*(instance_exists(pl) ? pl.spell_area : 1)*(1+talent_stat("sword_reach_pct")),sh=master_hit_shape(k,r,ev.span),mult=ev.mult*sh.mult*(1+talent_stat("sword_dmg_pct"));
             array_push(out.lines,"Schaden: "+string_format(mult,0,2)+" x Grundschaden"+(base>0 ? " (= "+string(round(base*mult))+")" : ""));
             array_push(out.lines,"Reichweite "+string(round(sh.radius))+" px, Bogen "+string(round(sh.span*2))+" Grad");
             if(sh.wave>0)array_push(out.lines,"Druckwelle "+string(sh.wave)+" px mit "+string(round(sh.wave_mult*100))+"% des Hiebs");

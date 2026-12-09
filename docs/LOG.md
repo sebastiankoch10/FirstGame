@@ -4,6 +4,10 @@ updated: 2026-12-09
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-09 · Claude · Alte Grafik der Samurai entfernt
+- 25 Sprites entfernt: Angriffsposen `spr_fg_samurai_attack1–3` (5 Richtungen je Pose) und die Tafeln `spr_fx_atk_samurai_hit1–9` und `_dis`; ihre Auto-Hits zeichnen keine Tafel und keinen gezeichneten Schwung mehr, ihre schweren Hiebe zeichnen das Band (`scripts/attack_fx`, `scripts/master_combat`, `scripts/talents`, `scripts/talent_v3`, `FirstGame.yyp`).
+- Werkzeuge lesen die alten Bögen nicht mehr: `tests/tools/characters/import_samurai.py`, `tests/tools/vfx/import_attack_fx.py`. Test: `tests/feature_harness.gml`. Doku: [[Charaktergrafik]], [[Effekt-Bestand]], [[Talente]], [[Klassen & Startwaffen]], [[Techniken & Farben]], [[Bugs & Ideen]].
+
 ### 2026-12-09 · Claude · Schadenszahlen lesbar
 - Jede neue Zahl eines Gegners steht eine Zeile über der obersten im Stapel, abwechselnd leicht links und rechts, und beginnt über der Lebensleiste; ist der Stapel voll, zählt sie zur obersten derselben Quelle dazu (`scripts/combat_feedback`). Vorher las sich zweimal 22 als „222“.
 - Test: `tests/feature_harness.gml` (Stapel). Doku: [[Licht, Wetter & Effekte]], [[Bugs & Ideen]].

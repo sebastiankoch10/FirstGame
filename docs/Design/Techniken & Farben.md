@@ -158,7 +158,7 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Phasen:** Ausholen (Pose) → Bogen im Bild des Schadens → Ausklingen der Spur.
 - **Stufen:** Bei Auto-Hits folgt die Stufe den Talentknoten (Hits 1–3, 4–6, 7–9), bei Fähigkeiten dem Rang; 6 dazu Funkenkranz oder Druckwelle, 9 dazu Haki-Kranz.
 - **Bausteine:** Funkenkranz, Druckwelle, Kernblitz, Staubkranz.
-- **Heute:** Hits des Helden seit 04.12. **viel zurückhaltender** (Nutzer: „nicht so übertrieben, man soll die Waffe sehen“): Nahkampf-Bögen von Held und Samurai mit Deckkraft 0,4 statt 0,9 (`ATTACK_FX_HIT_ALPHA`) und 85 % Größe (seit 06.12. im Import `import_attack_fx.py`; alle Tafeln werden in Zeichengröße gespeichert und 1:1 gezeichnet); Entladung und Makellos unverändert. Bögen von Codex seit 03.12. (`FirstGame_ArtPack/vfx/attacken_2026-12/`); sie bleiben, Codex zeichnet die Technik nur als Referenz.
+- **Heute:** Hits des Helden seit 04.12. **viel zurückhaltender** (Nutzer: „nicht so übertrieben, man soll die Waffe sehen“): Nahkampf-Bögen des Helden mit Deckkraft 0,4 statt 0,9 (die Samurai zeigt seit 07.12. das Band, ihre Bögen sind seit 09.12. entfernt) (`ATTACK_FX_HIT_ALPHA`) und 85 % Größe (seit 06.12. im Import `import_attack_fx.py`; alle Tafeln werden in Zeichengröße gespeichert und 1:1 gezeichnet); Entladung und Makellos unverändert. Bögen von Codex seit 03.12. (`FirstGame_ArtPack/vfx/attacken_2026-12/`); sie bleiben, Codex zeichnet die Technik nur als Referenz.
 
 ![Schlagbogen: Held mit Blitz, seit 04.12. zurückhaltend|480](Bilder/Techniken/tech_schlagbogen_held_a.webp)
 
