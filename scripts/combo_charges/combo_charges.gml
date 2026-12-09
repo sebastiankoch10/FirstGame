@@ -240,10 +240,12 @@ function combo_hud_draw(_ui) {
     if(combo_has_nine()){var y2=yy-14,lost=C.lost>0 && (floor(C.lost*10) mod 2==0);for(var i=0;i<3;i++){var on=i<C.flawless,cx=x0+i*14;draw_set_color(lost ? make_color_rgb(220,60,60) : (on ? make_color_rgb(255,214,120) : make_color_rgb(80,70,50)));draw_triangle(cx,y2-5,cx+4,y2,cx,y2+5,false);draw_triangle(cx,y2-5,cx-4,y2,cx,y2+5,false);}}
     draw_set_alpha(1);draw_set_color(c_white);
 }
+/// Glow of the charges on the floor around the hero's feet, drawn under every figure (ground_fx_draw; visual-qa
+/// 09.12.2026: drawn over her at the waist, the white flash of a finish lay as a pale dome over her legs).
 function combo_glow_draw() {
     if(!instance_exists(ObjectPlayer))return;
     var C=global.combo,pl=ObjectPlayer,p=.6+.4*sin(current_time/90);
-    if(C.charge>=2)vfx_glow_disc(pl.x,pl.y-20,22,make_color_rgb(140,200,255),.25*p);
-    if(C.flawless>=2)vfx_glow_disc(pl.x,pl.y-20,28,make_color_rgb(255,214,120),.3*p);
-    if(C.flash>0)vfx_glow_disc(pl.x,pl.y-20,30,c_white,C.flash);
+    if(C.charge>=2)vfx_glow_disc(pl.x,pl.y,22,make_color_rgb(140,200,255),.25*p,true);
+    if(C.flawless>=2)vfx_glow_disc(pl.x,pl.y,28,make_color_rgb(255,214,120),.3*p,true);
+    if(C.flash>0)vfx_glow_disc(pl.x,pl.y,30,c_white,C.flash,true);
 }

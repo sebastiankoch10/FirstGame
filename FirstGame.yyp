@@ -934,6 +934,7 @@
     {"id":{"name":"ObjectController","path":"objects/ObjectController/ObjectController.yy",},},
     {"id":{"name":"ObjectElementParticle","path":"objects/ObjectElementParticle/ObjectElementParticle.yy",},},
     {"id":{"name":"ObjectFireball","path":"objects/ObjectFireball/ObjectFireball.yy",},},
+    {"id":{"name":"ObjectGroundFx","path":"objects/ObjectGroundFx/ObjectGroundFx.yy",},},
     {"id":{"name":"ObjectLightningball","path":"objects/ObjectLightningball/ObjectLightningball.yy",},},
     {"id":{"name":"ObjectMagnetOrb","path":"objects/ObjectMagnetOrb/ObjectMagnetOrb.yy",},},
     {"id":{"name":"ObjectMainMenu","path":"objects/ObjectMainMenu/ObjectMainMenu.yy",},},

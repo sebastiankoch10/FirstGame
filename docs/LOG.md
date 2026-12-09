@@ -4,6 +4,11 @@ updated: 2026-12-09
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-09 · Claude · Tiefe der schweren Hiebe der Samurai, Kuppel über den Beinen
+- Neues Objekt `ObjectGroundFx` (Tiefe 80000) zeichnet im 2D-Level Einschläge, Reif und das Leuchten der Ladungen unter allen Figuren; im 3D-Level zeichnet `w3_draw_instances` dasselbe nach den Schatten (`scripts/render_fx` `ground_fx_draw`, `scripts/world3d`, `objects/ObjectController`). Die Wellen verdecken keine Figur mehr: Maske aus dem Bild vor den Effekten (`scripts/samurai_heavy` `heavy_mask_take`, `shaders/sh_heavy_band`).
+- Die helle Kuppel über ihren Beinen war das Leuchten der Ladungen (in Hüfthöhe über der Figur); es liegt jetzt flach an ihren Füßen (`scripts/combo_charges`, `scripts/spell_vfx` `vfx_glow_disc`, `scripts/abilities_v3`). Ausnahmeliste der Effektregeln nachgezogen (`tests/tools/vfx/effect_exceptions.json`).
+- Doku: [[Klassen & Startwaffen]], [[Welt 3D]], [[DECISIONS]], [[Bugs & Ideen]].
+
 ### 2026-12-09 · Claude · Oberfläche nach Paket B: Linien, Namen, Tipps
 - Elementfenster: Linien mit dunklem Rand und Hälften in den Farben beider Elemente, Namen der Elemente auf einem eigenen Feld, der Tipp eines Paares über die volle Breite mit zweifarbigem Band; der Tipp der Fusion steht rechts neben der Liste und nicht mehr über der gewählten Zeile (`scripts/menu_v3`).
 - Test: `tests/ui_shot_harness.gml` (neue Aufnahme `spells-line-hover`). Doku: [[UI, HUD & Menüs]], [[Bugs & Ideen]].
@@ -129,44 +134,3 @@ updated: 2026-12-09
 ### 2026-12-07 · Codex · Waldmusik mit klarem Takt und Bass
 - „Mondpilzpfad“ und „Das Tor im Nebel“ auf 112 BPM im 4/4-Takt umgestellt. Die akustischen Stimmen bleiben, Kick und Synthbass ergänzen sie. Exporte in `Audio/Music/wald_2026-12/`, Quelle in `Audio/Sources/compose_wald_music.py`.
 - Dekodierung, Kick-Raster, Schleifen und Übergang PASS, Spielwiedergabe NOT RUN. [[Audio]], [[Fähigkeiten, VFX & Audio]] und [[DECISIONS]] aktualisiert.
-
-### 2026-12-06 · Claude · Wald in 3D im Spiel (Übergabe von Codex, Teil 2)
-- Level 1 (und die Waldlevel 4–9) zeigen den 3D-Wald von Codex: Boden aus fünf Materialien nach zwei Karten, Bach, sperrende Stämme, ausblendende Kronen, Außentor am Bossplatz, Verschlüsse in den Pfaden, Zufallszugang, Fundorte. Der 2D-Wald bleibt bis zur Abnahme (`global.forest_2d`), die älteren Suiten prüfen ihn weiter. Bodenatlas als Raster (höchstens 4096 Texel je Seite).
-- `scripts/level_worlds`, `weather`, `world_progression`, `world3d`, `w3_worlds` (erzeugt), `shaders/sh_w3_world`, `datafiles/world3d/wald/` (neu), `tempel/` (Atlas), `FirstGame.yyp`, `tests/tools/world3d/build_kit.py`, `write_world_data.py`, `record_scene.py`, `qa.py`, Harnesses (`world`, `scene`, `boss_v2`, `feature`, `ui_shot`, `visual`, `native_mc`, `quick_start`).
-- Stufe 3 PASS (`regression` 627, `feature` 1171 im zweiten Lauf: im ersten Build-Zeitüberschreitung bzw. Abbruch ohne Fehler; `boss` 235, `level` 46, `visual` 30, `world` 190). Aufnahmen Wald und Tempel PASS. Gestreckte Ränder der Waldböden warten auf Codex ([[Bugs & Ideen]]).
-
-### 2026-12-06 · Codex · Waldmusik in E-Moll
-- „Mondpilzpfad“ und „Das Tor im Nebel“ als Ogg-Schleifen, Renderquelle und Instrumentenliste unter `Audio/`. Gesampelte Harfe, Klarinette, Flöte und Celli; das zweite Stück führt ab Minute 25 dasselbe Motiv weiter.
-- Audioformat, Pegel, Schleifen und 2,5-s-Überblendung PASS. Einbau und Hörabnahme NOT RUN. [[Audio]], [[Fähigkeiten, VFX & Audio]] 5 und [[DECISIONS]] aktualisiert.
-
-### 2026-12-06 · Codex · Wächter für Schrein und Wald animiert
-- Nach „wächter passen“ je 228 Animationsbilder in `FirstGame_ArtPack/enemies/waechter_2026-12/`. Ruhe und Erwachen frontal, Laufen, Angriff, Treffer und Tod in acht Richtungen. Angriffskontakt Bild 5.
-- Format und Schluss-Sichtprüfung PASS. Einbau, Verhalten und Laufzeit NOT RUN. Übergabe, Lieferdaten und Vorschaubilder aktualisiert.
-
-### 2026-12-06 · Claude · Tempel-Bausatz im Spiel (Übergabe von Codex, Teil 1)
-- Level 2 zeigt die Welt von Codex statt des Rohbaus: Boden nach Karte, Becken, ausblendende Kronen und Säulengänge, Laub ausgeschnitten, Verschlüsse in den Toren, Abstieg mit Wasser; die Fundorte von Codex in beiden 3D-Leveln (Sperrinseln aus dem Modell). Für den Wald vorbereitet: `PENDING` im Bauer, Lichtart 5, vierte Bodenschicht. [[DECISIONS]].
-- `scripts/world3d`, `w3_pixfx`, `run_progress`, `world_map`, `w3_worlds` (erzeugt), `shaders/sh_w3_world`, `sh_w3_water`, `tests/tools/world3d/build_kit.py`, `write_world_data.py`, `tests/world_harness.gml`, `tests/tools/vfx/effect_exceptions.json`, `datafiles/world3d/tempel/` (neu), `datafiles/world3d/schrein/`, `FirstGame.yyp`.
-- Stufe 3 PASS (`regression` 627, `feature` 1171, `boss` 235, `level` 48, `world` 173), Aufnahmen PASS; Befunde von `qa` und `visual-qa` behoben, der Rest steht in [[Bugs & Ideen]].
-
-### 2026-12-06 · Codex · Schwere Samurai-Hiebe, Schritt B
-- Nutzer wählte C „Druckkamm“. `FirstGame_ArtPack/characters/hits_2026-12/samurai_schwer/` ergänzt die Hits 4–9. Die neun speziellen Bandformen und zwei Bildfolgen liegen unter `vfx/stil_2026-12/schnitt/samurai/c/`.
-- Format PASS. Einbau, Laufzeit und Trefferabgleich NOT RUN. Siehe [[DECISIONS]].
-
-### 2026-12-06 · Codex · Wächter-Stilproben für Schrein und Wald
-- `FirstGame_ArtPack/enemies/waechter_2026-12/` enthält je eine Ruhe- und Ausholpose, Größenvergleich, sechs Zeichenbilder und zwei Kartensymbole. Beide Wächter stehen in der Ruhepose 164 px hoch.
-- Format und Schluss-Sichtprüfung PASS, Import/Laufzeit NOT RUN. Vollständige Wächter und Samurai-Schritt B warten auf den Nutzer. Siehe [[HANDOFF]] und [[Bugs & Ideen]].
-
-### 2026-12-06 · Codex · Kartenmarker für Weltkarte und Minimap
-- `FirstGame_ArtPack/ui/marker/` enthält das 24-px-Symbol, seine eigens gezeichnete 12-px-Fassung sowie vier Setzbilder. Format PASS, Import/Laufzeit NOT RUN.
-
-### 2026-12-06 · Codex · Schwere Samurai-Hiebe, Schritt A
-- `FirstGame_ArtPack/characters/hits_2026-12/samurai_schwer/` enthält 192 Posen der Hits 1–3. Stahlkante, Rissfahne und Druckkamm mit Profilen, Verläufen, Einzelbildern und vollständigen Phasentafeln unter `vfx/stil_2026-12/schnitt/samurai/`.
-- Format PASS, Import/Laufzeit NOT RUN. Wahl der Schnittfassung und Schritt B (Hits 4–9 und zusätzliche Bandformen) warten auf den Nutzer.
-
-### 2026-12-06 · Claude · Zweiter Spieltest: Urteile des Nutzers, Auftrag an Codex
-- Urteile zum Plan in [[DECISIONS]] und an den Punkten 18, 21, 22, 24, 25, 26 in [[Bugs & Ideen]] (Bosse Leben × 6, Eliten bis 20 s, Samurai 96 / 56, Schnitt als 3D-Band, nur „Auslösungen“ aus der Statistik).
-- Neu: `FirstGame_ArtPack/AUFTRAG_CODEX_SAMURAI_WAECHTER_MARKER_2026-12.md` (schwere Hiebe der Samurai mit Bausteinen für das Band, Wächter der Kartenorte, Marker). Nichts umgesetzt, nur Doku; `docs` PASS.
-
-### 2026-12-06 · Codex · Tempel-Ausgestaltung (Paket 3)
-- Über Claudes Grundriss 398 feste Platzierungen, zwei Gelände-Karten und sieben Ansichten in `FirstGame_ArtPack/world3d/tempel/`. Bodenöffnung, Siegelriegel, tieferes Wasser und bewegliche Zugänge in der Platzierungsdatei. Wald-Außentor mit Position und Scharnieren im Tempel-README.
-- Export, Blender-Vorschau und direkte OBJ-Umwandlung PASS. Bausatz-Probelauf FAIL, da das Werkzeug vier Waldmodelle im Tempel-Ordner sucht. Einbau/Laufzeit NOT RUN.

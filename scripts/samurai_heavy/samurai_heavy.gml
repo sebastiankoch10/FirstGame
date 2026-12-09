@@ -285,35 +285,73 @@ function heavy_band_row(_f) {
     a-=_f.dur;return a<3 ? 2 : (a<7 ? 3 : (a<11 ? 4 : (a<16 ? 5 : -1)));
 }
 /// Draw pass (ObjectController Draw End): _near false the far layer before the world light, true core and near layer
-/// and the element mantle after it.
+/// and the element mantle after it. Impact marks and frost come from the ground pass (heavy_ground_draw), in the 2D level
+/// also the far layer of bands and waves; the waves leave out the figures standing on them (heavy_mask_take).
 function heavy_draw(_near) {
-    if(!variable_global_exists("heavy_fx"))return;
+    if(!variable_global_exists("heavy_fx")){heavy_mask_end();return;}
     global.heavy_dim=foe_heavy_winding() ? .45 : 1; // an enemy winds up: its warning comes first (Kampf & Begegnungen 8)
-    draw_set_alpha(global.heavy_dim);heavy_draw_list(global.heavy_fx,_near,!w3_on());draw_set_alpha(1);global.heavy_dim=1;
+    draw_set_alpha(global.heavy_dim);heavy_draw_list(global.heavy_fx,_near,true,!w3_on());draw_set_alpha(1);global.heavy_dim=1;
+    if(_near)heavy_mask_end();
 }
-/// 2D level: impact marks on the ground and frost crystals under the figures (ObjectController Draw); the 3D level draws
-/// them in its effect pass, where they lie on the floor.
+/// Part of the ground pass (ground_fx_draw): impact marks and frost under every figure; in the 2D level also the far
+/// layer of bands, pressure waves and sword circles; while a wave runs, the alpha of the world layer is cleared, every
+/// figure and plant drawn after it writes it back (heavy_mask_take).
 function heavy_ground_draw() {
-    if(w3_on() || !variable_global_exists("heavy_fx"))return;
+    if(!variable_global_exists("heavy_fx"))return;
     var L=global.heavy_fx;if(array_length(L)==0)return;
+    var w3=w3_on(),wave=false;
     global.heavy_dim=foe_heavy_winding() ? .45 : 1;draw_set_alpha(global.heavy_dim);
     for(var i=0;i<array_length(L);i++) {
         var f=L[i];
-        if(f.kind=="ground")heavy_sheet_draw("ground",f,[0,1,2],f.x,f.y,min(5,floor(f.age/4)),false);
-        else if(f.kind=="frost")heavy_frost_draw(f);
+        switch(f.kind) {
+            case "ground":heavy_sheet_draw("ground",f,[0,1,2],f.x,f.y,min(5,floor(f.age/4)),false);break;
+            case "frost":heavy_frost_draw(f);break;
+            case "band":if(!w3)heavy_band_draw(f,0);break;
+            case "wave":if(!w3)heavy_band_draw(f,0);wave=true;break;
+        }
     }
     draw_set_alpha(1);global.heavy_dim=1;
+    if(!w3 && wave && shader_is_compiled(sh_heavy_band)){heavy_mask_alpha(0);global.heavy_mask=1;}
+}
+/// ObjectController Draw End, first: copies the alpha of the world layer, 1 where a figure or plant stands (2D level,
+/// after the ground pass cleared it) or the coverage of the pixel layer (3D level: figures, their shadows, mist), for
+/// sh_heavy_band. Only while a wave or band of the hero runs.
+function heavy_mask_take() {
+    global.heavy_mask_tex=-1;
+    if(!variable_global_exists("heavy_fx") || !surface_exists(application_surface) || !shader_is_compiled(sh_heavy_band))return;
+    if(!w3_on() && (!variable_global_exists("heavy_mask") || global.heavy_mask!=1))return;
+    var any=false;for(var i=0;i<array_length(global.heavy_fx);i++){var k=global.heavy_fx[i].kind;if(k=="wave" || k=="band"){any=true;break;}}
+    if(!any)return;
+    var w=surface_get_width(application_surface),h=surface_get_height(application_surface);fx_init();var s=fx_surface("heavy_mask",w,h);if(!surface_exists(s))return;
+    var mv=matrix_get(matrix_view),mp=matrix_get(matrix_projection),mw=matrix_get(matrix_world);matrix_set(matrix_world,matrix_build_identity());
+    gpu_set_blendenable(false);surface_set_target(s);draw_surface(application_surface,0,0);surface_reset_target();gpu_set_blendenable(true);
+    matrix_set(matrix_view,mv);matrix_set(matrix_projection,mp);matrix_set(matrix_world,mw);
+    global.heavy_mask_tex=s;
+}
+/// After the luminous layers: the copy is dropped, the 2D world layer is opaque again (the post chain expects it).
+function heavy_mask_end() {
+    global.heavy_mask_tex=-1;
+    if(!variable_global_exists("heavy_mask") || global.heavy_mask!=1)return;
+    heavy_mask_alpha(1);global.heavy_mask=0;
+}
+/// Writes only the alpha of the world layer in view (2D level).
+function heavy_mask_alpha(_a) {
+    var r=combat_view_rect();
+    gpu_set_blendenable(false);gpu_set_colorwriteenable(false,false,false,true);draw_set_alpha(_a);
+    draw_rectangle(r.left-4,r.top-4,r.right+4,r.bottom+4,false);
+    draw_set_alpha(1);gpu_set_colorwriteenable(true,true,true,true);gpu_set_blendenable(true);
 }
 function heavy_dim() {return variable_global_exists("heavy_dim") ? global.heavy_dim : 1;}
-/// _skip_ground: the ground marks and frost were drawn under the figures (heavy_ground_draw).
-function heavy_draw_list(_list,_near,_skip_ground=false) {
+/// _skip_ground: the impact marks and frost came from the ground pass (heavy_ground_draw); _skip_far: there also the far
+/// layer of bands and waves (2D level).
+function heavy_draw_list(_list,_near,_skip_ground=false,_skip_far=false) {
     if(array_length(_list)==0)return;
     var L=_near ? [1,2] : [0];
     for(var i=0;i<array_length(_list);i++) {
         var f=_list[i];
         switch(f.kind) {
-            case "band":for(var l=0;l<array_length(L);l++)heavy_band_draw(f,L[l]);if(_near)heavy_mantle_draw(f);break;
-            case "wave":for(var l=0;l<array_length(L);l++)heavy_band_draw(f,L[l]);break;
+            case "band":if(_near || !_skip_far)for(var l=0;l<array_length(L);l++)heavy_band_draw(f,L[l]);if(_near)heavy_mantle_draw(f);break;
+            case "wave":if(_near || !_skip_far)for(var l=0;l<array_length(L);l++)heavy_band_draw(f,L[l]);break;
             case "rim":for(var l=0;l<array_length(L);l++)heavy_band_draw(f,L[l]);break;
             case "hit":heavy_sheet_draw("hit",f,L,f.x,f.y-12,heavy_dir_row(f.dir)*6+min(5,2+floor(f.age/4)),true);break;
             case "glint":{var tp=heavy_glint_pos(f);heavy_sheet_draw("glint",f,L,tp[0],tp[1],min(3,floor(f.age/3.5)),true,tp[2]);break;}
@@ -362,7 +400,8 @@ function heavy_band_draw(_f,_layer) {
     static U=undefined;
     if(is_undefined(U))U={geo:shader_get_uniform(sh,"u_geo"),ang:shader_get_uniform(sh,"u_ang"),sel:shader_get_uniform(sh,"u_sel"),uv:shader_get_uniform(sh,"u_uv"),
         uvz:shader_get_uniform(sh,"u_uvz"),world:shader_get_uniform(sh,"u_world"),trim:shader_get_uniform(sh,"u_trim"),decay:shader_get_sampler_index(sh,"u_decay"),
-        core:shader_get_uniform(sh,"u_core"),light:shader_get_uniform(sh,"u_light"),body:shader_get_uniform(sh,"u_body"),shadow:shader_get_uniform(sh,"u_shadow")};
+        core:shader_get_uniform(sh,"u_core"),light:shader_get_uniform(sh,"u_light"),body:shader_get_uniform(sh,"u_body"),shadow:shader_get_uniform(sh,"u_shadow"),
+        mask:shader_get_sampler_index(sh,"u_mask"),maskp:shader_get_uniform(sh,"u_maskp")};
     var cx=round(_f.x),cy=round(_f.y),h=variable_struct_exists(_f,"h") ? _f.h : HEAVY_H,row=0,mode=0,R=0,head=0,ext=0,sgn=1,form=0,tex=sprite_get_texture(spr_heavy_band,0),uv=sprite_get_uvs(spr_heavy_band,0),trim=[0,0,64,360];
     var a0=0,a1=0,r0=0,r1=0,stab_len=0;
     switch(_f.kind) {
@@ -424,6 +463,11 @@ function heavy_band_set(_sh,_U,_f,_cx,_cy,_row,_form,_layer,_mode,_R,_head,_ext,
     texture_set_stage(_U.decay,sprite_get_texture(spr_heavy_decay,0));gpu_set_tex_filter_ext(_U.decay,false);
     var r=style_ramp(max(0,_f.el),heavy_side(_f)),u=[_U.core,_U.light,_U.body,_U.shadow];
     for(var i=0;i<4;i++)shader_set_uniform_f(u[i],color_get_red(r[i])/255,color_get_green(r[i])/255,color_get_blue(r[i])/255);
+    // what stands on the floor hides the waves and the dark trail of the bands (heavy_mask_take); the bright edge and the
+    // sparks of a band stay over the bodies it cuts. Coverage over .75: a figure, not its shadow (3D .68)
+    var mk=(_f.kind=="wave" || (_f.kind=="band" && _layer==0)) && heavy_side(_f)==0 && variable_global_exists("heavy_mask_tex") && surface_exists(global.heavy_mask_tex);
+    if(mk){var ms=global.heavy_mask_tex;texture_set_stage(_U.mask,surface_get_texture(ms));gpu_set_tex_filter_ext(_U.mask,false);shader_set_uniform_f(_U.maskp,1,1/surface_get_width(ms),1/surface_get_height(ms));}
+    else shader_set_uniform_f(_U.maskp,0,0,0);
 }
 /// Ring sector between the angles _a0 and _a1 (degrees) around (_cx,_cy) from _R-_win to _R+_wout (the band: the 32
 /// columns of the profile inside the outer edge). _len: tail length (stab) or scroll of the rim tile.

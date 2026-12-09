@@ -179,3 +179,15 @@ function fx_post_world() {
     matrix_set(matrix_world,mw);
     f.metrics.shocks=array_length(f.shocks);f.metrics.ms=(get_timer()-stamp)/1000;f.metrics.active=true;
 }
+
+/// Ground pass (Visuelles Leitbild 8.4 "Zeichenreihenfolge", visual-qa 09.12.2026): what lies on the floor around the
+/// figures is drawn under every one of them, before the world light. 2D level: ObjectGroundFx Draw (depth 80000, over
+/// the floor and the flat props, under every figure and plant). 3D level: w3_draw_instances after the shadows, on the
+/// floor and, like every effect, not hidden by walls.
+function ground_fx_draw() {
+    var w3=w3_on(),fx0=global.w3_fx;
+    if(w3){global.w3_fx=true;gpu_set_ztestenable(false);w3_ground();}
+    combo_glow_draw(); // glow of the charges around the hero's feet (scripts/combo_charges), before the 2D mask clears the alpha
+    heavy_ground_draw(); // impact marks and frost of the Samurai's heavy hits, last: it clears the alpha (scripts/samurai_heavy)
+    if(w3){global.w3_fx=fx0;gpu_set_ztestenable(true);w3_ground();}
+}

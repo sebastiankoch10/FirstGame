@@ -22,6 +22,8 @@ uniform vec3 u_core;
 uniform vec3 u_light;
 uniform vec3 u_body;
 uniform vec3 u_shadow;
+uniform sampler2D u_mask; // alpha of the world layer: 1 where a figure (2D: or plant) stands (scripts/samurai_heavy heavy_mask_take)
+uniform vec3 u_maskp;     // x 1: leave those pixels out; yz 1 / size of the mask
 
 const float TAU = 6.2831853;
 
@@ -46,6 +48,7 @@ float arc_back(vec2 g) {
     return mod((u_ang.x - a) * u_ang.z, TAU);
 }
 void main() {
+    if (u_maskp.x > 0.5 && texture2D(u_mask, gl_FragCoord.xy * u_maskp.yz).a > 0.75) discard;
     vec2 g = floor(v_vPos - u_world) + 0.5;
     float grey, alpha;
     if (u_geo.y > 1.5) {

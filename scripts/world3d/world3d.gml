@@ -821,6 +821,7 @@ function w3_draw_instances() {
     array_sort(list,function(_a,_b){return instance_exists(_b) && instance_exists(_a) ? sign(_b.depth-_a.depth) : 0;});
     w3_shadow_pass(list);
     w3_pix_under(); // rings on the water, banks of the mist (scripts/w3_pixfx)
+    ground_fx_draw(); // impact marks, frost and the glow of the charges under the figures (scripts/render_fx)
     hydra_solid_draw(); // pool, necks, body and heads of the hydra write the depth before any figure (scripts/hydra_boss)
     var F=W.pix.flames,fn=array_length(F),fi=0; // flames stand between the figures north and south of them
     for(var i=0;i<array_length(list);i++) {

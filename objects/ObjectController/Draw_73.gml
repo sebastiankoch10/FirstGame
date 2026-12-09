@@ -1,6 +1,7 @@
 // World layer: lit by the world light and post-processed (render_fx). Dust, ash, smoke and ground marks are drawn
 // before the light so they take it; self-luminous effects after it.
 if(w3_on())w3_effects_begin(); // 3D level: effects lie on the ground and are never hidden by walls (scripts/world3d)
+heavy_mask_take(); // what stands on the floor now hides the Samurai's waves drawn below (scripts/samurai_heavy)
 fxp_draw(FXP_LIT);atmos_draw(FXP_LIT);
 tech_fx_draw("f"); // far layer of the technique sheets: takes the world light (scripts/technique_fx)
 rx_fx_draw("f"); // far layer of the reaction forms (scripts/reactions)

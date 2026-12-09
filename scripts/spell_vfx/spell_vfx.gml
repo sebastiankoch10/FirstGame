@@ -202,10 +202,13 @@ function vfx_glow_line(_ax,_ay,_bx,_by,_w,_col,_alpha) {
     if(_alpha<=0 || vfx_quality()==0)return;
     gpu_set_blendmode(bm_add);draw_set_color(_col);draw_set_alpha(min(1,_alpha));draw_line_width(_ax,_ay,_bx,_by,_w);gpu_set_blendmode(bm_normal);
 }
-function vfx_glow_disc(_x,_y,_r,_col,_alpha) {
+/// _flat: lies on the floor (2D level: an ellipse in the slant of the ground; 3D level: the perspective flattens it).
+function vfx_glow_disc(_x,_y,_r,_col,_alpha,_flat=false) {
     if(style_side()==0)_alpha*=.5;
     if(_alpha<=0 || vfx_quality()==0)return;
-    gpu_set_blendmode(bm_add);draw_set_color(_col);draw_set_alpha(min(1,_alpha));draw_circle(_x,_y,_r,false);gpu_set_blendmode(bm_normal);
+    gpu_set_blendmode(bm_add);draw_set_color(_col);draw_set_alpha(min(1,_alpha));
+    if(_flat && !w3_on())draw_ellipse(_x-_r,_y-_r*.72,_x+_r,_y+_r*.72,false);else draw_circle(_x,_y,_r,false);
+    gpu_set_blendmode(bm_normal);
 }
 /// Gravity Well: dashed rim on the hitbox, pixel motes spiralling inwards (void moves inwards), small core sprite.
 function vfx_gravity_draw(_f,_b,_fa) {

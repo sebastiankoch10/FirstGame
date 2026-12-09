@@ -156,7 +156,7 @@
    "grund": "pfeil (von Codex geliefert 06.12., Paket 2)"
   },
   "combo_charges.combo_field_draw": {
-   "max": 42,
+   "max": 38,
    "status": "Einbau offen",
    "grund": "flaeche, einschlag, kernblitz, ring_nova, Bausteine"
   },
@@ -501,7 +501,7 @@
    "grund": "Licht, Wetter, Nachbearbeitung"
   },
   "hydra_boss.hydra_pool_draw": {
-   "max": 4,
+   "max": 1,
    "status": "bleibt",
    "grund": "Becken der Hydra (Nutzer 07.12.: Hydra ohne Codex, der Agent zeichnet selbst); flache Ellipse bis zum Wasser der Arena in Teil 2"
   },
@@ -511,7 +511,7 @@
    "grund": "Markierung"
   },
   "master_combat.vfx_auto_hit_draw": {
-   "max": 17,
+   "max": 6,
    "status": "Einbau offen",
    "grund": "Auto-Hit-Tafeln des Nachtrags (von Codex geliefert 06.12., Paket 3)"
   },
@@ -569,6 +569,11 @@
    "max": 5,
    "status": "wartet auf Codex",
    "grund": "Element-Mantel (Feuerzungen, Reif, Blitzboegen): eigene Form des Agenten fuer den schweren Hieb der Samurai (Auftrag 07.12.2026: fehlende Formen selbst); Ersatz durch Codex offen, Bugs & Ideen Paket B (5)"
+  },
+  "samurai_heavy.heavy_mask_alpha": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "keine Form: setzt nur den Alphakanal der Ebene als Maske der Wellen der schweren Hiebe (09.12.2026)"
   },
   "spell.spell_fusion_icon": {
    "max": 6,
@@ -631,9 +636,9 @@
    "grund": "bodenmal, nachgluehen, glutwind, magma"
   },
   "spell_vfx.vfx_glow_disc": {
-   "max": 1,
+   "max": 2,
    "status": "bleibt",
-   "grund": "Licht, Wetter, Nachbearbeitung"
+   "grund": "Licht, Wetter, Nachbearbeitung; im 2D-Level als flache Ellipse am Boden (Leuchten der Ladungen, 09.12.2026)"
   },
   "spell_vfx.vfx_glow_line": {
    "max": 1,
@@ -796,11 +801,6 @@
    "max": 1,
    "status": "bleibt",
    "grund": "Tafel in der Bodenebene (Projektion, Größe 1)"
-  },
-  "combo_charges.combo_field_draw": {
-   "max": 1,
-   "status": "Einbau offen",
-   "grund": "Bausteine"
   },
   "dragon_boss.dragon_draw": {
    "max": 3,
