@@ -1,6 +1,6 @@
 ---
 tags: [system, audio]
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 # Audio
 
@@ -9,7 +9,7 @@ Musik (ein Thema mit Variante, seit 29.11.) und Soundeffekte mit zentralem Mixer
 
 ## Wichtige Dateien
 - `scripts/audio_manager`:
-  - `fg_sfx`: höchstens 16 Stimmen, 2 je Cue. Wiederholte, nicht wichtige Cues variieren die Tonhöhe um ±5 % (deterministisch, ohne Zufall).
+  - `fg_sfx`: höchstens 16 Stimmen, 2 je Cue; wichtige Cues (seit 09.12. auch `player_hit`, vorher im Gedränge oft übersprungen) laufen immer. Wiederholte, nicht wichtige Cues variieren die Tonhöhe um ±5 % (deterministisch, ohne Zufall).
   - `fg_music_set` mit Überblendung, Lautstärken, Ton im Hintergrund
   - Musikabsenkung: in der Pause auf 45 %; solange eine Bossgefahr in der Warnphase ist, weich auf 72 % (`danger_duck`), damit Warntöne herausstechen ([[Bosse]]).
 - Dateien: `sounds/` (registriert), `Audio/` (Quellen). Die Umgebungsklänge von Sumpf und Ruinen (`amb_fg_swamp`, `amb_fg_ruins`) sind seit 02.12. nicht mehr registriert; Quellen in `Audio/Ambience/`.

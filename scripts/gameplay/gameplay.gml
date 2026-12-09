@@ -137,8 +137,8 @@ function player_contact(_pl,_enemy,_reach=43) { // _reach: of a skeleton's blow 
     // Burst cap for ordinary enemies: bosses, their attacks and hazards of the world are never capped.
     var amount=_enemy.damage,capped=_enemy.object_index!=ObjectBossMonster;
     if(variable_instance_exists(_enemy,"weak_until") && _enemy.weak_until>global.round_seconds)amount*=.7; // weakened by the broken life shield
-    if(capped){amount=min(amount,contact_burst_left(_pl));if(amount<=0)return false;}
-    if(!player_receive_damage(_pl,amount)) return false;
+    if(capped){amount=min(max(amount,_pl.max_hp*hurt_config().normal),contact_burst_left(_pl));if(amount<=0)return false;}
+    if(!player_receive_damage(_pl,amount,"ground",capped ? min(hurt_config().normal,amount/max(1,_pl.max_hp)) : 0,_enemy.object_index==ObjectBossMonster ? "Boss im Nahkampf" : (elite_is(_enemy) ? "Elite im Nahkampf" : "Gegner im Nahkampf"))) return false; // armour cannot push an ordinary hit below its floor
     if(capped)_pl.contact_burst_left-=amount;
     _enemy.contact_next=global.round_seconds+loot_config().contact_interval;return true;
 }
@@ -193,7 +193,35 @@ function player_hit_outline_draw(_pl) {
     }
     draw_primitive_end();draw_set_alpha(1);draw_set_color(c_white);
 }
-function player_receive_damage(_pl,_amount,_height="ground") {
+/// How long the hero blinks red after a hit, in seconds (user 09.12.2026: "rot blinken wie in Mario"; there are no
+/// invulnerable frames after ordinary hits, so a crowd keeps him blinking while it hurts him).
+#macro PLAYER_HURT_BLINK .6
+/// Least share of the hero's maximum life a hit takes after armour and damage reduction (user 09.12.2026: one could stand
+/// in the horde from the start; "teilweise prozentual"). A floor, not a sum: early hits keep their own, higher value.
+/// Shields still absorb. Crowd: ordinary enemies together at most loot_config().contact_burst_share per window.
+function hurt_config() {static c={normal:.07,bullet:.10,heavy:.25,boss_strike:.20};return c;}
+/// Last hits on the hero for the death recap (playtest 09.12.2026: "die Ursache war nicht zu erkennen"): _src names the
+/// attack for the player; the lethal hit and the hits of the two seconds before it show after a lost life and at the end.
+function hurt_log_add(_pl,_src,_taken) {
+    if(!variable_global_exists("hurt_log") || !is_array(global.hurt_log))global.hurt_log=[];
+    array_push(global.hurt_log,{src:_src,share:_taken/max(1,_pl.max_hp),t:current_time});
+    if(array_length(global.hurt_log)>12)array_delete(global.hurt_log,0,1);
+}
+function hurt_lethal_note(_pl,_src,_taken) {
+    var n=0,sum=0,H=variable_global_exists("hurt_log") && is_array(global.hurt_log) ? global.hurt_log : [];
+    for(var i=0;i<array_length(H)-1;i++)if(current_time-H[i].t<=2000){n++;sum+=H[i].share;} // the lethal hit is the last entry
+    global.hurt_lethal={src:_src,share:_taken/max(1,_pl.max_hp),before:n,before_share:sum};
+    show_debug_message("[death] "+hurt_lethal_text()+" | "+string(debug_get_callstack(5)));
+}
+/// "Schwerer Hieb (140 % der Leben), davor 3 Treffer in 2 s (45 %)"; _short without the hits before (head of the pause);
+/// empty before the first death of the run.
+function hurt_lethal_text(_short=false) {
+    if(!variable_global_exists("hurt_lethal") || !is_struct(global.hurt_lethal))return "";
+    var L=global.hurt_lethal,t=L.src+" ("+string(round(L.share*100))+" % der Leben)";
+    if(L.before>0 && !_short)t+=", davor "+string(L.before)+" Treffer in 2 s ("+string(round(L.before_share*100))+" %)";
+    return t;
+}
+function player_receive_damage(_pl,_amount,_height="ground",_floor=0,_src="Treffer") {
     if(variable_global_exists("boss_test") && global.boss_test.active && global.boss_test.invulnerable)return false;
     if(dev_cheats().god)return false; // test helper of the options tab
     if(global.game_paused || global.game_over || !instance_exists(_pl) || _pl.hp<=0 || _amount<=0) return false;
@@ -204,18 +232,20 @@ function player_receive_damage(_pl,_amount,_height="ground") {
     if(!variable_instance_exists(_pl,"hud_hp_trail")) _pl.hud_hp_trail=_pl.hp;
     _pl.hud_hp_trail=max(_pl.hud_hp_trail,_pl.hp);
     combo_on_hit(_pl); // any hit clears the flawless charges, also one a shield takes (02.12.2026)
-    var hp_before=_pl.hp,taken=pv3_absorb(_pl,_amount*(1-_pl.damage_reduction)); // shields (passives 302 / 303) take what armour let through
-    _pl.hp=max(0,_pl.hp-taken);pv3_after_damage(_pl);if(taken>0){run_totals().hits_taken++;weapon_seq_break(_pl);} // damage ends the auto-hit flow (talents.gml)
+    var dealt=_amount*(1-_pl.damage_reduction);if(_floor>0)dealt=max(dealt,_pl.max_hp*_floor); // the floor of hurt_config
+    var hp_before=_pl.hp,taken=pv3_absorb(_pl,dealt); // shields (passives 302 / 303) take what armour let through
+    _pl.hp=max(0,_pl.hp-taken);pv3_after_damage(_pl);if(taken>0){hurt_log_add(_pl,_src,taken);run_totals().hits_taken++;weapon_seq_break(_pl);} // damage ends the auto-hit flow (talents.gml)
     if(_pl.armor_flat>0 || _pl.damage_reduction>0)fx_ward_flash(_pl);
     _pl.last_damage_taken=hp_before-_pl.hp;_pl.health_visible_time=3;
     fg_sfx("player_hit");
-    _pl.hud_damage_hold=0.25; _pl.hud_hit_flash=0.2;
+    _pl.hud_damage_hold=0.25; _pl.hud_hit_flash=0.2; _pl.hurt_blink=PLAYER_HURT_BLINK; // the figure blinks red (ObjectPlayer Draw)
     // Ordinary hits do not grant global invulnerability; attackers own their cooldown.
     // medium talent node Ueberlebenswille: once per run a lethal hit leaves 1 life and 1.5 s without damage
     if(_pl.hp<=0 && talent_stat("last_stand")>0 && !(variable_instance_exists(_pl,"last_stand_used") && _pl.last_stand_used)) {
         _pl.last_stand_used=true;_pl.hp=1;_pl.guard_time=1.5;
         feedback_toast_add("Ueberlebenswille!",make_color_rgb(242,206,120));fg_sfx("spell_upgrade");
     }
+    if(_pl.hp<=0)hurt_lethal_note(_pl,_src,taken); // death recap (run_life_banner, run_end_draw)
     if(_pl.hp<=0 && run_life_lost(_pl))return true; // three lives (scripts/run_lives): a life left, the run goes on
     if(_pl.hp<=0) {_pl.death_time=current_time;fg_audio_stop_effects(); fg_sfx("game_over"); fg_music_set("none"); element_save(); savegame_run_end("death"); global.game_over=true; global.game_paused=true; global._pause_index=0;}
     return true;
@@ -326,7 +356,7 @@ function enemy_draw(_scale,_boss) {
     if(sh)shader_reset();
     var w=_boss ? 76 : 38, h=_boss ? 8 : 5;
     var yy=y-40*_scale;
-    if(!_boss && hp<max_hp && (hurt_flash_timer>0 || damage_number_timer>0)) {
+    if(!_boss && hp<max_hp) { // once hurt, the bar stays (playtest 09.12.2026; it used to fade half a second after the last hit)
     draw_set_color(make_color_rgb(9,14,21)); draw_rectangle(x-w/2-2,yy-2,x+w/2+2,yy+h+2,false);
     draw_set_color(make_color_rgb(172,153,105)); draw_rectangle(x-w/2-2,yy-2,x+w/2+2,yy+h+2,true);
     draw_set_color(make_color_rgb(56,37,44)); draw_rectangle(x-w/2,yy,x+w/2,yy+h,false);

@@ -21,17 +21,24 @@ function combo_power(_pl,_flawless) {
     var rank=_flawless ? talent_stat("weapon_nine") : talent_stat("combo_charge");
     return max(1,round(w*(rank>=2 ? 1.5 : 1)*.6)); // *.6 since 03.12.2026: strongest single source of damage (K33)
 }
-function combo_charge_add(_pl,_n) {
+/// _third: the Combo-Hit 6 of the Samurai, the only source of her third charge (user 09.12.2026: "dass man sich
+/// hocharbeitet"; before, combo 1 and the ghost step filled the third as well).
+function combo_charge_add(_pl,_n,_third=false) {
     if(!combo_has_charge() || !instance_exists(_pl))return;
-    var C=global.combo;C.charge+=_n;C.flash=.35;fg_sfx("spell_upgrade");
-    if(talent_class_key()=="Samurai"){C.charge=min(C.charge,3);return;} // she spends them in her finale
+    var C=global.combo;
+    if(talent_class_key()=="Samurai") { // she spends them in her finale
+        var was=C.charge;C.charge=min(C.charge+_n,_third ? 3 : max(C.charge,2));
+        if(C.charge>was){C.flash=.35;fg_sfx("spell_upgrade");}
+        return;
+    }
+    C.charge+=_n;C.flash=.35;fg_sfx("spell_upgrade");
     if(C.charge>=3){C.charge=0;combo_discharge(_pl,false);}
 }
 /// The combo finish (spell_event_combo): a charge; a hit 9 while untouched, a flawless charge. The Samurai: a charge
 /// from the Combo-Hits of combos 1 and 2 (the finale spent them).
 function combo_on_finish(_pl) {
     var k=variable_instance_exists(_pl,"weapon_seq") ? _pl.weapon_seq : 0;
-    if(talent_class_key()=="Samurai"){if(combo_has_charge() && k<7)combo_charge_add(_pl,(spell_var(AB3_DESPAIR,"honor") && ab3_desperate(_pl)) ? 2 : 1);return;}
+    if(talent_class_key()=="Samurai"){if(combo_has_charge() && k<7)combo_charge_add(_pl,(spell_var(AB3_DESPAIR,"honor") && ab3_desperate(_pl)) ? 2 : 1,k==6);return;}
     if(combo_has_charge())combo_charge_add(_pl,(spell_var(AB3_DESPAIR,"honor") && ab3_desperate(_pl)) ? 2 : 1);
     if(combo_has_nine() && k>=9) {
         var C=global.combo;C.flawless++;C.flash=.35;fg_sfx("ui_click");

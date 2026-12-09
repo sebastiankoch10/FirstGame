@@ -1,7 +1,8 @@
 /// Central encounter schedule and reusable, bounded boss attack components.
 /// Life of every boss, main and mini, against the values below (user 06.12.2026: the fight lasted 25 s, aim 2-3 minutes;
-/// "Leben aller Bosse x 6"). Applied in boss_configure and boss_v2_init; the minions of a boss keep their life.
-#macro BOSS_HP_FACTOR 6
+/// "Leben aller Bosse x 6"; 09.12.2026 after playing: 30 % less, x 0.7 of it). Applied in boss_configure and
+/// boss_v2_init; the minions of a boss keep their life.
+#macro BOSS_HP_FACTOR 4.2
 function boss_definitions() {
     static defs=[
         // Minibosses of minute 5 / 15 / 25 (since 28.11.). hp are new, untested design values for these times; the damage
@@ -326,7 +327,7 @@ function boss_hazards_step(_dt) {
         if(spit){b.travelled+=point_distance(old_x,old_y,b.x,b.y);if(b.travelled>=b.range)remove=true;}
         // flying attacks hit the visible body (feet to head), not only the foot point (order 28.11.)
         if(!remove && instance_exists(pl) && player_body_hit(pl,old_x,old_y,b.x,b.y,b.radius)) {
-            var damaged=(spit || spell_bullet_intercept(b,pl)) ? false : player_receive_damage(pl,b.damage); // bulwark wall, mirror thorns
+            var damaged=(spit || spell_bullet_intercept(b,pl)) ? false : player_receive_damage(pl,b.damage,"ground",hurt_config().bullet,"Geschoss"); // bulwark wall, mirror thorns; a bullet takes at least 10 % (09.12.2026)
             if(variable_struct_exists(b,"wind") && b.wind && damaged){var px=pl.x,py=pl.y;pl.x=clamp(pl.x+b.vx*.35,16,room_width-16);pl.y=clamp(pl.y+b.vy*.35,16,room_height-16);scenery_resolve(pl,px,py);}
             if(variable_struct_exists(b,"dragon_void")){class_fx_burst(b.x,b.y,48,3);light_pulse(b.x,b.y,160,style_ramp(4,1)[1],.8,.2);}
             remove=true;

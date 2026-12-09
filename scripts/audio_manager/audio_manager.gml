@@ -64,7 +64,7 @@ function fg_sfx(_event) {
     fg_audio_prune();
     var same=0;for(var i=0;i<array_length(a.voices);i++)if(a.voices[i].event==_event)same++;
     if(same>=2){a.skipped++;return -1;}
-    var important=array_contains(["game_over","level_up","boss_spawn","boss_phase","boss_defeated","spell_select","spell_upgrade"],_event);
+    var important=array_contains(["game_over","level_up","boss_spawn","boss_phase","boss_defeated","spell_select","spell_upgrade","player_hit"],_event); // player_hit: playtest 09.12.2026, it was lost when the crowd filled every voice
     if(array_length(a.voices)>=16) {
         if(!important) {a.skipped++;return -1;}
         audio_stop_sound(a.voices[0].handle);array_delete(a.voices,0,1);

@@ -8,6 +8,8 @@
 function run_lives_config() {static c={lives:3,guard:3,clear_radius:300};return c;}
 function run_lives_active() {return !review_active();}
 function run_lives_reset() {global.run_lives=run_lives_config().lives;global.life_pending=undefined;global.run_deaths=0;}
+/// Lives lost in this run, the last one included once the run is over (death recap of the end card).
+function run_deaths_total() {return (variable_global_exists("run_deaths") ? global.run_deaths : 0)+(global.game_over && !global.level_complete ? 1 : 0);}
 function run_lives_left() {return variable_global_exists("run_lives") ? global.run_lives : run_lives_config().lives;}
 function run_life_pending() {return variable_global_exists("life_pending") && is_struct(global.life_pending);}
 /// Lethal hit (player_receive_damage): true when a life remained and the run goes on; the caller then skips the game over.
@@ -26,7 +28,7 @@ function run_life_lost(_pl) {
 /// First running step after the pause closed (ObjectController Step): the figure stands up again.
 function run_life_resume_step() {
     if(!run_life_pending() || global.game_paused || global.game_over)return;
-    global.life_pending=undefined;
+    global.life_pending=undefined;global.hurt_log=[]; // the death recap counts the hits of this life only
     if(!instance_exists(ObjectPlayer))return;
     var pl=ObjectPlayer,c=run_lives_config();
     apply_passives(pl);pl.hp=pl.max_hp;pl.hud_hp_trail=pl.hp;pl.guard_time=c.guard;
@@ -58,6 +60,7 @@ function run_life_banner(_L) {
     var p=global.life_pending;
     mv3_text(_L.fx+_L.fw/2,_L.fy+12,"LEBEN VERLOREN",make_color_rgb(255,140,120),1.45,fa_center);
     mv3_text(_L.fx+24,_L.fy+18,"Noch "+string(p.lives)+" von "+string(run_lives_config().lives)+" Leben - Talente verteilen, dann Weiter",mv3_col("ink_soft"),.8,fa_left);
+    var cause=hurt_lethal_text(true);if(cause!="")mv3_text(_L.fx+24,_L.fy+31,"Toedlich: "+cause,make_color_rgb(255,170,150),.72,fa_left); // death recap (player_receive_damage)
     mv3_text(_L.fx+_L.fw-24,_L.fy+18,"Gutgeschrieben: +"+mv3_number(p.xp)+" Erfahrung, +"+string(p.points)+" Talentpunkte",mv3_col("gold_light"),.8,fa_right);
     return true;
 }

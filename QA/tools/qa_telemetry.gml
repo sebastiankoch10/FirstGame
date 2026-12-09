@@ -102,8 +102,8 @@ function qa_source_seen(_source,_warning=-1,_threatened=false,_active=false) {
     if(_active && a.first_possible<0)a.first_possible=now-a.start;
     if(_threatened){a.threatened=true;if(a.first_exposure<0)a.first_exposure=now-a.start;}
 }
-function qa_receive_from(_pl,_amount,_height,_source) {
-    var hp0=instance_exists(_pl) ? _pl.hp : 0,result=qa_original_player_receive_damage(_pl,_amount,_height);
+function qa_receive_from(_pl,_amount,_height,_source,_floor=0,_src="Treffer") {
+    var hp0=instance_exists(_pl) ? _pl.hp : 0,result=qa_original_player_receive_damage(_pl,_amount,_height,_floor,_src);
     if(!qa_metrics_enabled() || hp0<=0)return result;
     var actual=hp0-_pl.hp,a=qa_activation(_source);
     qa_source_seen(_source,-1,true,true);
@@ -119,7 +119,9 @@ function qa_receive_from(_pl,_amount,_height,_source) {
     if(is_struct(a)){a.hits++;a.damage+=actual;a.maximum_hit=max(a.maximum_hit,actual);if(a.first_hit<0)a.first_hit=m.seconds-a.start;if(_pl.hp<=0)a.fatal_hits++;}
     qa_event("damage_in",event);return result;
 }
-function player_receive_damage(_pl,_amount,_height="ground") {return qa_receive_from(_pl,_amount,_height,{boss:"",ability:"unspecified",uid:0,kind:"unattributed"});}
+/// Instrumented calls (telemetry_injections.py): the attack snapshot first, then the production arguments unchanged.
+function qa_receive_with(_source,_pl,_amount,_height="ground",_floor=0,_src="Treffer") {return qa_receive_from(_pl,_amount,_height,_source,_floor,_src);}
+function player_receive_damage(_pl,_amount,_height="ground",_floor=0,_src="Treffer") {return qa_receive_from(_pl,_amount,_height,{boss:"",ability:"unspecified",uid:0,kind:"unattributed"},_floor,_src);}
 function qa_metrics_export() {
     if(!qa_metrics_enabled())return {};
     var result=variable_clone(global.qa_metrics),now=result.seconds;

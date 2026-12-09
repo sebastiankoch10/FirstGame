@@ -34,10 +34,12 @@ function qr_controls(){
 }
 function qr_contacts_loot(){
     bt_reset();qr_input();var pl=ObjectPlayer,e=instance_create_layer(pl.x+12,pl.y,"Instances",ObjectMonster);e.damage=8;e.skeleton_strike=true;
-    var hp0=pl.hp;bt_check(player_contact(pl,e) && pl.hp==hp0-8,"Actual skeleton strike contact deals configured damage");
+    var hit1=max(8,pl.max_hp*hurt_config().normal); // a hit takes at least 7 % of the life (09.12.2026)
+    var hp0=pl.hp;bt_check(player_contact(pl,e) && abs(pl.hp-(hp0-hit1))<.01,"Actual skeleton strike contact deals configured damage, at least the floor of an ordinary hit");
     hp0=pl.hp;bt_check(!player_contact(pl,e) && pl.hp==hp0,"Same attacker cannot bypass its contact cooldown");
     var e2=instance_create_layer(pl.x-12,pl.y,"Instances",ObjectMonster);e2.damage=6;e2.skeleton_strike=true;
-    bt_check(player_contact(pl,e2) && pl.hp==hp0-6,"Independent simultaneous attackers retain independent contact cooldowns");
+    var hit2=min(max(6,pl.max_hp*hurt_config().normal),pl.max_hp*loot_config().contact_burst_share-hit1); // the rest of the crowd window
+    bt_check(player_contact(pl,e2) && abs(pl.hp-(hp0-hit2))<.01,"Independent simultaneous attackers retain independent contact cooldowns");
     hp0=pl.hp;e.contact_next=0;e.skeleton_strike=false;bt_check(!player_contact(pl,e) && pl.hp==hp0,"Skeleton outside strike frames has harmless body contact");
     e.skeleton_strike=true;e.hit_stun=.1;bt_check(!player_contact(pl,e),"Stunned skeleton cannot contact-hit");
     var kills=global.run_kills,coins=instance_number(ObjectElementParticle);e.hp=0;global.bt_hold=false;with(e)event_perform(ev_step,0);global.bt_hold=true;

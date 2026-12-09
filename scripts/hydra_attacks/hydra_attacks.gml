@@ -77,7 +77,7 @@ function hydra_arena_step(_b,_dt) {
         A.next_hit=t+c.contact_tick;
         // the enrage drowns the arena: a touch then costs a third of the life, like the closing wall of the dragon (dult)
         var dmg=A.drown ? max(4,pl.max_hp*.34) : hydra_damage(_b,"flood");
-        if(player_receive_damage(pl,dmg,"all"))hydra_fx_splash(_b,pl.x,pl.y,8,120,5);
+        if(player_receive_damage(pl,dmg,"all",0,"Hydra"))hydra_fx_splash(_b,pl.x,pl.y,8,120,5);
     }
 }
 /// The arena shrinks to _to over _dur seconds (the last phase); from its radius now.
@@ -455,7 +455,7 @@ function hydra_event(_b,_e) {
             var AB=hydra_abilities();
             if(d<=AB[5].radius+PLAYER_BODY_R*.5) {
                 if(player_protected_from(pl)){spell_event_perfect_dodge(pl);hydra_bite_perfect(_b,_e.n);}
-                else if(player_receive_damage(pl,hydra_damage(_b,"bite"),"all"))a.landed=true;
+                else if(player_receive_damage(pl,hydra_damage(_b,"bite"),"all",0,"Biss der Hydra"))a.landed=true;
             }
             break;
         }

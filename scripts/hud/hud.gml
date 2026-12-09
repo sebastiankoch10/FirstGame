@@ -7,6 +7,7 @@ function hud_step(_dt) {
     }
     pl.health_visible_time=max(0,pl.health_visible_time-_dt);
     pl.hud_hit_flash=max(0,pl.hud_hit_flash-_dt);
+    if(variable_instance_exists(pl,"hurt_blink"))pl.hurt_blink=max(0,pl.hurt_blink-_dt);
     pl.hud_damage_hold=max(0,pl.hud_damage_hold-_dt);
     if(pl.hp>=pl.hud_hp_trail) pl.hud_hp_trail=pl.hp;
     else if(pl.hud_damage_hold<=0) pl.hud_hp_trail=max(pl.hp,pl.hud_hp_trail-_dt*pl.max_hp*0.65);

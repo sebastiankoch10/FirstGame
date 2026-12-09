@@ -46,8 +46,10 @@ function progression_cost_base(_level) {
 /// minute 5 (48 / 72 / 140 / 200); from minute 10 on the measured limit of about 250 enemies at 60 frames (perf suite,
 /// FG_PERF_HORDE) caps the doubling (240 instead of 280 at minute 10, then 250 and 260 as before). runtime_cap (at most
 /// 300) still lowers the stock on slow machines. First values.
+/// 09.12.2026 (user, playtest: too few at the start): one and a half times the stock until minute 3 (was 48, 72), the
+/// rest unchanged; the steady inflow follows the stock (horde_inflow).
 function population_profile(_seconds) {
-    static times=[0,60,180,300,600,1200,1800],counts=[48,72,140,200,240,250,260];
+    static times=[0,60,180,300,600,1200,1800],counts=[72,108,140,200,240,250,260];
     return population_profile_from(_seconds,times,counts,300);
 }
 /// The stock of 01.12.2026 for the level encounters (temple waves): those fights keep the numbers they were tuned with.
@@ -400,11 +402,6 @@ function elite_force(_e,_traits=undefined) {
 function elite_is(_e) {return variable_instance_exists(_e,"elite") && _e.elite;}
 function elite_has(_e,_trait) {return elite_is(_e) && variable_instance_exists(_e,"elite_traits") && array_contains(_e.elite_traits,_trait);}
 function elite_owner() {return instance_exists(ObjectSpawner) ? instance_find(ObjectSpawner,0) : noone;}
-/// German names of the traits (UI without umlauts).
-function elite_trait_title(_t) {
-    static N={fast:"Schnell",shield:"Schild",caller:"Rufer",frost:"Frostspur",guard:"Waechter"};
-    return variable_struct_exists(N,_t) ? N[$ _t] : _t;
-}
 /// Traits that act on their own: the caller calls skeletons, the frost trail leaves announced ice patches.
 function elite_traits_step(_e,_dt,_own) {
     var c=elite_config(),pl=ObjectPlayer;
@@ -446,7 +443,7 @@ function elite_shield_take(_t,_amount) {
 /// Trait picture over an elite: shield hull, the guard's circle and bonds, names above the head.
 function elite_traits_draw(_e) {
     if(!elite_is(_e) || !variable_instance_exists(_e,"elite_traits") || array_length(_e.elite_traits)==0)return;
-    var c=elite_config(),top=_e.y-sprite_get_height(_e.sprite_index)*_e.monster_scale/monster_art_div(_e)*.9-elite_lift(_e);
+    var c=elite_config();
     if(_e.elite_shield>0) {
         var s=_e.elite_shield/max(1,_e.elite_shield_max),r=14+10*_e.monster_scale;
         draw_set_alpha(.18+.22*s);draw_set_color(make_color_rgb(150,210,255));draw_ellipse(_e.x-r,_e.y-r*1.5,_e.x+r,_e.y+r*.35,false);
@@ -457,11 +454,8 @@ function elite_traits_draw(_e) {
         var n=0;draw_set_alpha(.35);
         with(ObjectMonster)if(n<10 && id!=_e.id && !elite_is(id) && point_distance(x,y,_e.x,_e.y)<c.guard_radius){draw_line(_e.x,_e.y-10,x,y-10);n++;}
     }
-    var label="";for(var i=0;i<array_length(_e.elite_traits);i++)label+=(i>0 ? " - " : "")+elite_trait_title(_e.elite_traits[i]);
-    draw_set_alpha(1);draw_set_font(world_font());draw_set_halign(fa_center);draw_set_valign(fa_bottom);
-    draw_set_color(c_black);draw_text(round(_e.x)+1,round(top)+1,label);
-    draw_set_color(make_color_rgb(255,214,120));draw_text(round(_e.x),round(top),label);
-    draw_set_font(-1);draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(c_white);draw_set_alpha(1);
+    // no text over the elite any more (playtest 09.12.2026: "das muss weg"); its aura names the trait by colour
+    draw_set_alpha(1);draw_set_color(c_white);
 }
 /// Body aura of an elite (Koerperaura of the technique book, second delivery): a quiet loop close to the body, the far
 /// layer behind the figure (_back), core and near layer in front of it; the low form for the snake, the upright one for

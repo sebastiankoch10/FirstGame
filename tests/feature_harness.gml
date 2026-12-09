@@ -491,6 +491,8 @@ function ft_controller_tick() {
                     combo_reset();pl.weapon_seq=3;spell_event_combo(pl);pl.weapon_seq=6;repeat(3)spell_event_combo(pl);var ch3=global.combo.charge;
                     global.spell_fields=[];pl.weapon_seq=9;spell_event_combo(pl);
                     ft_check(ch3==3 && global.combo.charge==3 && global.combo.flawless==0 && array_length(global.spell_fields)==0,"Samurai: Combo-Hits of combos 1 and 2 load up to three charges, the finale gives none, nothing discharges by itself");
+                    combo_reset();pl.weapon_seq=3;repeat(4)spell_event_combo(pl);var ch_c1=global.combo.charge;pl.weapon_seq=6;spell_event_combo(pl);
+                    ft_check(ch_c1==2 && global.combo.charge==3,"Samurai: combo 1 loads at most two charges, only Combo-Hit 6 gives the third (playtest 09.12.2026)");
                     variable_struct_remove(global.talent_ranks,pre+"_form3");talent_rebuild_cache();combo_reset();
                 } else {
                 ft_check(weapon_hits_unlocked()==1 && weapon_seq_advance(pl)==1 && weapon_seq_advance(pl)==1,"without a large node the sequence is hit 1 only");
@@ -792,13 +794,13 @@ function ft_controller_tick() {
             var crowd=[];for(var ce=0;ce<20;ce++){var en=ft_spawn_dummy(pl.x+10,pl.y);en.damage=pl.max_hp*.1;en.skeleton_strike=true;en.hit_stun=0;array_push(crowd,en);}
             var bc_hits=0;for(var ce=0;ce<20;ce++)if(player_contact(pl,crowd[ce]))bc_hits++;
             var bc_lost=pl.max_hp-pl.hp;
-            ft_check(bc_hits>=3 && bc_hits<=4 && bc_lost>0 && bc_lost<=pl.max_hp*bc_cfg.contact_burst_share+.01,"a crowd of 20 touching at once takes at most 35 % of the life ("+string(bc_hits)+" hits, "+string(bc_lost)+" of "+string(pl.max_hp)+")");
+            ft_check(bc_hits>=2 && bc_hits<=4 && bc_lost>0 && bc_lost<=pl.max_hp*bc_cfg.contact_burst_share+.01,"a crowd of 20 touching at once takes at most "+string(round(bc_cfg.contact_burst_share*1000)/10)+" % of the life per window ("+string(bc_hits)+" hits, "+string(bc_lost)+" of "+string(pl.max_hp)+")");
             global.round_seconds+=bc_cfg.contact_burst_window*.5;var bc_mid=0;for(var ce=0;ce<20;ce++)if(player_contact(pl,crowd[ce]))bc_mid++;
             ft_check(bc_mid==0,"no further touch damage inside the window");
             var bc_hp=pl.hp;player_receive_damage(pl,pl.max_hp*.2,"all");
             ft_check(pl.hp<bc_hp,"attacks and hazards are not capped");
             global.round_seconds+=bc_cfg.contact_burst_window*.6;pl.hp=pl.max_hp;var bc_next=0;for(var ce=0;ce<20;ce++)if(player_contact(pl,crowd[ce]))bc_next++;
-            ft_check(bc_next>=3 && pl.max_hp-pl.hp<=pl.max_hp*bc_cfg.contact_burst_share+.01,"the next window lets the crowd hit again ("+string(bc_next)+" hits)");
+            ft_check(bc_next>=2 && pl.max_hp-pl.hp<=pl.max_hp*bc_cfg.contact_burst_share+.01,"the next window lets the crowd hit again ("+string(bc_next)+" hits)");
             for(var ce=0;ce<20;ce++)instance_destroy(crowd[ce],false);
             global.round_seconds=bc_t;global.game_paused=bc_paused;pl.hp=pl.max_hp;pl.contact_burst_until=-1;pv3_after_damage(pl);
             ft_check(talent_find("g_leap").tree=="general" && talent_find("g_roll").req[0][0]=="g_breath","movement talents are small nodes of the general tree");
@@ -995,7 +997,7 @@ function ft_controller_tick() {
             array_sort(sw_r,true);
             ft_check(sw_made>=8 && array_length(sw_r)==sw_made && sw_r[sw_made-1]-sw_r[0]>=horde_config().swarm_depth*.8,"a swarm wave comes as a double ring outside the view ("+string(sw_made)+" enemies)");
             with(ObjectMonster)if(!variable_instance_exists(id,"ft_old"))instance_destroy();
-            ft_check(population_profile(0).minimum==48 && population_profile(300).minimum==200 && population_profile(1800).minimum==260 && population_profile_tuned(1800).minimum==150,"the open forest holds twice as many early (48 at the start, 200 at minute 5) and 260 at minute 30, the temple waves keep 150");
+            ft_check(population_profile(0).minimum==72 && population_profile(60).minimum==108 && population_profile(300).minimum==200 && population_profile(1800).minimum==260 && population_profile_tuned(1800).minimum==150,"the open forest holds many early (72 at the start since 09.12.2026, 108 at minute 1, 200 at minute 5) and 260 at minute 30, the temple waves keep 150");
             var hz_sp=instance_find(ObjectSpawner,0),hz_flow=-1;
             if(instance_exists(hz_sp)){hz_flow=0;repeat(25)hz_flow+=horde_inflow(hz_sp,{minimum:60},{alive:0},0);}
             ft_check(hz_flow>=0 && (instance_exists(ObjectBossMonster) ? hz_flow==0 : abs(hz_flow-25)<=1),"new enemies keep coming: 5 s at a stock of 60 bring "+string(hz_flow)+" (a boss fight keeps the refill only)");
@@ -1073,11 +1075,13 @@ function ft_controller_tick() {
             // three lives (user order 01.12.2026): a lethal hit with a life left pauses on the talent tab, the figure
             // stands up again on the spot with full life, close enemies are gone; with one life left a death ends the run
             var lv_ls=variable_instance_exists(pl,"last_stand_used") ? pl.last_stand_used : false;pl.last_stand_used=true;pl.guard_time=0;
-            run_lives_reset();var lv_en=population_spawn_enemy(pl.x+80,pl.y,"scout");pl.hp=5;player_receive_damage(pl,pl.max_hp*3);
+            run_lives_reset();var lv_en=population_spawn_enemy(pl.x+80,pl.y,"scout");pl.hp=5;global.hurt_log=[];global.hurt_lethal=undefined;player_receive_damage(pl,pl.max_hp*3,"ground",0,"Testhieb");
+            var lv_cause=hurt_lethal_text(); // death recap (playtest 09.12.2026)
             var lv_paused=global.game_paused && !global.game_over && run_lives_left()==2 && run_life_pending() && talent_edit_allowed() && pause_tab_get()==PAUSE_TAB_TALENTS;
             global.game_paused=false;global.normal_pause_active=false;run_life_resume_step();
             ft_check(lv_paused && pl.hp==pl.max_hp && pl.guard_time>0 && !instance_exists(lv_en) && !run_life_pending(),"a death with a life left pauses on the talent tab, then the figure stands up on the spot with full life and close enemies are gone");
             global.run_lives=1;ft_check(!run_life_lost(pl) && run_lives_left()==1,"with the last life a death ends the run");
+            ft_check(string_pos("Testhieb (",lv_cause)==1 && string_pos(" % der Leben)",lv_cause)>0,"the death recap names the lethal attack and its share of the life: "+lv_cause);
             run_lives_reset();pl.guard_time=0;pl.last_stand_used=lv_ls;pl.hp=pl.max_hp;pause_tab_set(0);
             // talent window and test presets (user order 01.12.2026)
             var tk_r=json_stringify(global.talent_ranks),tk_rm=json_stringify(global.talent_ranks_meta),tk_p=global.talent_points,tk_pm=global.talent_points_meta,tk_s=global.talent_spent,tk_sm=global.talent_spent_meta;

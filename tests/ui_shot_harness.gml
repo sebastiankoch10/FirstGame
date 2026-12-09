@@ -55,7 +55,7 @@ function us_controller_tick() {
     if(f==52){global.us_mx=-100;global.us_my=-100;var s=element_state(),k=json_parse(global.us_el_keep);s.seen=k.seen;s.total=k.total;global.talent_edit_override=false;var L=talent_menu_layout(),p=talent_node_pos(L,talent_find(talent_core_id()));tv3_zoom_at(L,p.x,p.y,2);}
     if(f==56)global.us_shot="talents-3-zoom-"+cls;
     if(global.us_class==0)us_fusion_tick(f);
-    if(f==(global.us_class==0 ? 98 : 60)){tv3_zoom_reset();global.us_stage=0;global.us_class++;if(global.us_class>=array_length(global.us_classes))global.us_done=true;round_end_to_title();}
+    if(f==(global.us_class==0 ? 112 : 60)){tv3_zoom_reset();global.us_stage=0;global.us_class++;if(global.us_class>=array_length(global.us_classes))global.us_done=true;round_end_to_title();}
 }
 /// Fusion captures (first class only): two actives on rank 9 of different elements, the level-up offers their fusion.
 function us_fusion_tick(_f) {
@@ -76,6 +76,16 @@ function us_fusion_tick(_f) {
         if(array_length(O.pairs)>0){var pa=mv3_element_pos(G,O.pairs[0][0]),pb=mv3_element_pos(G,O.pairs[0][1]);global.us_mx=(pa[0]+pb[0])*.5;global.us_my=(pa[1]+pb[1])*.5;}}
     if(_f==90)global.us_shot="spells-line-hover";
     if(_f==94){global.us_mx=-100;global.us_my=-100;talent_menu_close();}
+    // death recap (playtest 09.12.2026): a lethal hit with lives left (pause head), then with the last life (end card)
+    var pl=ObjectPlayer;
+    if(_f==96){run_lives_reset();global.hurt_log=[];global.hurt_lethal=undefined;pl.last_stand_used=true;pl.guard_time=0;
+        pl.hp=pl.max_hp;player_receive_damage(pl,pl.max_hp*.3,"all",0,"Gegner im Nahkampf");player_receive_damage(pl,pl.max_hp*.25,"all",0,"Geschoss");
+        player_receive_damage(pl,pl.max_hp*1.4,"all",0,"Bossangriff void_orb");}
+    if(_f==99)global.us_shot="life-lost";
+    if(_f==100){global.game_paused=false;global.normal_pause_active=false;run_life_resume_step();pause_tab_set(0);}
+    if(_f==102){global.run_lives=1;pl.guard_time=0;pl.hp=pl.max_hp*.2;player_receive_damage(pl,pl.max_hp*.6,"all",hurt_config().heavy,"Schwerer Hieb einer Elite");}
+    if(_f==104){if(variable_global_exists("run_summary") && is_struct(global.run_summary))global.run_summary.t=9;}
+    if(_f==108)global.us_shot="game-over";
 }
 function us_gui_capture_begin() {
     if(!variable_global_exists("us_shot") || global.us_shot=="")return;

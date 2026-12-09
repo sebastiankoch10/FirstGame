@@ -1,6 +1,6 @@
 ---
 tags: [system, ui, progression, speichern]
-updated: 2026-12-06
+updated: 2026-12-09
 ---
 # Spielstände & Titelmenü
 
@@ -16,7 +16,7 @@ Drei Spielstände mit automatischem Speichern, die Erfahrung des Spielstands (Ko
   - Laden und Wechseln: `savegame_select` (leerer Platz = neues Spiel), `savegame_peek` (Anzeige im Titel), `savegame_delete` (nur aus dem Titel nach Bestätigung), `savegame_adopt_old` (die Stände von vor den Plätzen werden einmalig Platz 1; die Originaldateien bleiben liegen).
   - Im Lauf: `savegame_xp_add` (aus `ObjectElementParticle` beim Aufsammeln), `savegame_step` (schreibt alle 20 s, wenn sich etwas geändert hat; aus `ObjectController` Step).
   - Lauf-Ende: `savegame_run_begin` (aus `reset_round`), `savegame_run_end(reason)` (Tod, Sieg, Abbruch ins Titelmenü, Neustart, Fenster zu), `savegame_flush` (Game-End-Ereignis `ObjectController/Other_3`). Ein Reset ohne Spielzeit und ohne Erfahrung zählt nicht als Lauf.
-  - Abschlussbild: `run_end_step`, `run_end_draw` (Karte über dem Game-Over-Menü: Partikel fliegen in die Kristalle, Erfahrungsleiste, gewonnene Talentpunkte; Klick überspringt). Platzhalter-Optik.
+  - Abschlussbild: `run_end_step`, `run_end_draw` (Karte über dem Game-Over-Menü: Partikel fliegen in die Kristalle, Erfahrungsleiste, gewonnene Talentpunkte, nach einem Tod seit 09.12. rechts oben der tödliche Treffer und die verlorenen Leben; Klick überspringt). Platzhalter-Optik.
   - Testhilfe: `savegame_bonus` (Testpunkte geben oder zurücknehmen, Titel-Talentbildschirm).
 - `scripts/title_menu/title_menu.gml` (läuft in `ObjectMainMenu`, Step und Draw rufen nur `title_step` / `title_draw`):
   - Modi über `menu_mode`: `splash` (Ladebildschirm, entpackt die Texturseiten zügig, mindestens 1,2 s), `slots`, `main`, `characters`, `levels`, `talents`, `settings`; Testmodus und Review-Center behalten ihre Bildschirme.

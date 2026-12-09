@@ -46,6 +46,7 @@ hp = max_hp;
 __base_moveSpeed = moveSpeed;
 __base_player_power = player_power;
 invulnerable_timer = 0;
+hurt_blink = 0; // red blink after a hit (scripts/gameplay player_receive_damage)
 damage_reduction = 0;
 image_xscale = 1;          // Richtung (rechts als Standard)
 player_scale = 1.3;

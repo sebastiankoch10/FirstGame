@@ -4,6 +4,11 @@ updated: 2026-12-09
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-09 · Claude · Spieltest 09.12. abends, Paket A (K51)
+- Rotes Blinken und wichtiger Trefferton am Helden, Lebensleiste der Gegner bleibt, keine gelbe Eigenschaftszeile über Eliten („R“), dritte Ladung der Samurai nur aus Combo-Hit 6, Untergrenzen für Gegnerschaden (7 / 10 / 25 / 20 %) und Gedränge 12,5 % je 0,5 s, Bosse × 0,7 (`BOSS_HP_FACTOR` 4,2), Start mit 72 statt 48 Gegnern. Tod in Minute 13–14: Ursache nicht gefunden, dafür eine Todesanzeige (`hurt_log_add`, `hurt_lethal_text`); die Gewitterwolke stellt der Nutzer zurück.
+- Dateien: `scripts/gameplay`, `boss_combat`, `boss_hazards_v2`, `foe_heavy`, `dragon_ultimate`, `hydra_attacks`, `world_progression`, `atmosphere`, `survivor_balance`, `combo_charges`, `audio_manager`, `hud`, `run_lives`, `savegame`, `reset_round`, `ObjectPlayer` Create/Draw, Telemetrie (`QA/tools/telemetry_injections.py`, `qa_telemetry.gml`), Harnesses; Doku: [[Kampf & Begegnungen]], [[DECISIONS]], [[Bugs & Ideen]], Roadmap K51, Systemnotizen.
+- Tests: Stufe 3 PASS (regression 628, feature 1234, boss 287, level 46, visual 30, world 230, docs, effects, anchors, static); `qa` (vier Fehler behoben), `visual-qa` (Befunde in [[Bugs & Ideen]], Korrekturen folgen im Nachtrag).
+
 ### 2026-12-09 · Claude · Nachtrag zum Spieltest 09.12. abends
 - Punkte 52–57 in [[Bugs & Ideen]]: Reaktionen bleiben im Baukasten, Lebensleiste der Gegner bleibt nach dem ersten Schaden, dritte Ladung der Samurai nur aus Combo-Hit 6, Gegner und Bosse (Balancing, Zahlen nach OK), Formen aus Techniken statt Sprites. Kanon: [[Progression & Builds]], [[Fähigkeiten, VFX & Audio]], [[Kampf & Begegnungen]] 8, [[Klassen]] 3. Kein Code.
 

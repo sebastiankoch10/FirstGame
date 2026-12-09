@@ -79,7 +79,7 @@ function foe_heavy_step(_e,_dt) {
             if(d<=C.r+PLAYER_BODY_R && rel>=lo-.02 && rel<=hi+.02) {
                 S.done=true;
                 if(player_protected_from(pl)){spell_event_perfect_dodge(pl);foe_heavy_perfect(_e,S);} // the roll's protection meets the blow
-                else if(player_receive_damage(pl,max(1,round(_e.damage*C.mult)),"all"))M.hits++;
+                else if(player_receive_damage(pl,max(1,round(_e.damage*C.mult)),"all",elite_is(_e) ? hurt_config().heavy : 0,elite_is(_e) ? "Schwerer Hieb einer Elite" : "Schwerer Hieb"))M.hits++; // an elite at least 25 % (09.12.2026)
             }
         }
         if(p>=1) {

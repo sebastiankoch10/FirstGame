@@ -1,6 +1,6 @@
 ---
 tags: [system, qa]
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 # Tests & QA
 
@@ -19,7 +19,7 @@ Native GameMaker-Tests in isolierten Kopien unter `%LOCALAPPDATA%\FirstGame-Test
 | 3 | Kerndateien oder ≥3 Systeme | alle Suiten |
 | 4 | Simulationen | nie automatisch; Befehle werden nur angezeigt |
 
-- **`anchors`** (`QA/tools/check_telemetry_anchors.py`, Sekunden, ohne Build) läuft ab Stufe 1 immer: Alle Telemetrie-Anker der Simulationen müssen zum Code passen. Seit 25.11.
+- **`anchors`** (`QA/tools/check_telemetry_anchors.py`, Sekunden, ohne Build) läuft ab Stufe 1 immer: Alle Telemetrie-Anker der Simulationen müssen zum Code passen. Seit 09.12. sitzen die Anker der Schadensaufrufe am Anfang des Aufrufs (`player_receive_damage(pl,b.damage,` usw.); `qa_receive_with` (`QA/tools/qa_telemetry.gml`) nimmt die Quelle vorweg und reicht Höhe, Untergrenze und Namen unverändert durch. Seit 25.11.
 - **`static`** (`validate_project`, 1–3 min) läuft nur bei geänderten `.yy`/`.yyp` und in Stufe 3. Jede Suite baut das Projekt ohnehin selbst, das ist der Compile-Check.
 - **Cache:** `%LOCALAPPDATA%\FirstGame-Tests\qa-cache.json`.
   - Schlüssel ist der SHA-256 aller Build-Eingaben plus Harness. Ein stat-Index hält den Hash bei etwa 1 s.

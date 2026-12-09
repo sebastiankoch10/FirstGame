@@ -17,7 +17,9 @@ def apply_injections(code, path):
     p = str(path).replace("\\", "/")
     if p.endswith("scripts/gameplay/gameplay.gml"):
         code = _replace(code, 'function player_receive_damage(', 'function qa_original_player_receive_damage(')
-        code = _replace(code, 'player_receive_damage(_pl,amount)', 'qa_receive_from(_pl,amount,"ground",qa_source_snapshot(_enemy,"contact"))')
+        code = _replace(code, 'player_receive_damage(_pl,amount,', 'qa_receive_with(qa_source_snapshot(_enemy,"contact"),_pl,amount,')
+        # 09.12.2026: the damage calls are anchored at their start; qa_receive_with takes the attack snapshot first and then
+        # the production arguments (height, floor share, name of the attack), so a new argument no longer breaks the anchor
         # 07.12.2026: an unharmed bot (--god) still loses its flawless charges and its sequence when struck, as a player
         # would; before, the endless flawless discharge inflated its damage (K33 note)
         code = _replace(code, 'if(dev_cheats().god)return false; // test helper of the options tab', 'if(dev_cheats().god){if(variable_global_exists("qa_god") && global.qa_god)combo_on_hit(_pl);return false;}')
@@ -56,9 +58,9 @@ def apply_injections(code, path):
         code = _replace(code, 'var h={owner:_b,kind:_kind,g:_g,', 'var h={owner:_b,qa_source:qa_source_snapshot(_b,_kind),kind:_kind,g:_g,')
         code = _replace(code, 'var b={owner:_b,x:_x,y:_y,', 'var b={owner:_b,qa_source:qa_source_snapshot(_b,_kind),x:_x,y:_y,')
         code = _replace(code, 'h.age=max(0,h.owner.v2_clock-h.birth_clock);h.g.elapsed=h.age;', 'h.age=max(0,h.owner.v2_clock-h.birth_clock);h.g.elapsed=h.age;\n        qa_source_seen(h.qa_source,h.warning,instance_exists(ObjectPlayer) && bv2_hazard_hit(h,ObjectPlayer),h.age>=h.warning && h.age<h.warning+h.active);')
-        code = _replace(code, 'player_receive_damage(ObjectPlayer,h.damage,h.height)', 'qa_receive_from(ObjectPlayer,h.damage,h.height,h.qa_source)')
+        code = _replace(code, 'player_receive_damage(ObjectPlayer,h.damage,', 'qa_receive_with(h.qa_source,ObjectPlayer,h.damage,')
         code = _replace(code, 'if(_h.poison>0){', 'if(_h.poison>0){_pl.qa_poison_source=variable_clone(_h.qa_source);_pl.qa_poison_source.delivery="poison";')
-        code = _replace(code, 'player_receive_damage(_pl,_pl.boss_poison_dps*.5,"all")', 'qa_receive_from(_pl,_pl.boss_poison_dps*.5,"all",variable_instance_exists(_pl,"qa_poison_source") ? _pl.qa_poison_source : {boss:"",ability:"poison",uid:0,kind:"unattributed"})')
+        code = _replace(code, 'player_receive_damage(_pl,_pl.boss_poison_dps*.5,', 'qa_receive_with(variable_instance_exists(_pl,"qa_poison_source") ? _pl.qa_poison_source : {boss:"",ability:"poison",uid:0,kind:"unattributed"},_pl,_pl.boss_poison_dps*.5,')
         code = _replace(code, 'e.boss_minion=true;e.boss_owner=_b;', 'e.boss_minion=true;e.boss_owner=_b;e.qa_source=qa_source_snapshot(_b,"brood");')
     elif p.endswith("scripts/dragon_encounter/dragon_encounter.gml"):
         code = _replace(code, 'owner:_b,x:g.x+', 'owner:_b,qa_source:qa_source_snapshot(_b,_b.boss_cast),x:g.x+')
@@ -77,7 +79,7 @@ def apply_injections(code, path):
         code = _replace(code, '_b.boss_cast=_pattern; _b.boss_state="windup";', '_b.boss_cast=_pattern; _b.boss_state="windup";qa_boss_note(_b,_pattern);')
         code = _replace(code, 'var burn_actual=min(max(0,_b.hp),_b.burn_dps*_dt);_b.hp-=burn_actual;', 'var burn_before=_b.hp,burn_actual=min(max(0,_b.hp),_b.burn_dps*_dt);_b.hp-=burn_actual;qa_damage_out(_b,_b.burn_dps*_dt,ObjectPlayer,variable_instance_exists(_b,"burn_spell_id") ? _b.burn_spell_id : 0,burn_before,_b.hp,false,true);')
         code = _replace(code, 'var b=global.hostile_bullets[i];\n        if(!instance_exists(b.owner))', 'var b=global.hostile_bullets[i];qa_source_seen(qa_struct_source(b),-1,false,true);\n        if(!instance_exists(b.owner))')
-        code = _replace(code, 'player_receive_damage(pl,b.damage)', 'qa_receive_from(pl,b.damage,"all",qa_struct_source(b))')  # no hit heights since 28.11.
+        code = _replace(code, 'player_receive_damage(pl,b.damage,', 'qa_receive_with(qa_struct_source(b),pl,b.damage,')
         code = _replace(code, 'splash.poison=b.poison;', 'splash.poison=b.poison;splash.qa_source=variable_clone(b.qa_source);')
         # 27.11.: miniboss zones and every dragon hit are bv2 hazards; the boss_hazards_v2 anchors above observe them
         code = _replace(code, 'if(_b.mini_auto_timer<=0 && instance_exists(ObjectPlayer)){boss_fan_pattern', 'if(_b.mini_auto_timer<=0 && instance_exists(ObjectPlayer)){var qa_old_attack=variable_instance_exists(_b,"qa_attack") ? _b.qa_attack : undefined;qa_boss_note(_b,"automatic_projectile",0);boss_fan_pattern')

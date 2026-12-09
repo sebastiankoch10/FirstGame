@@ -205,6 +205,8 @@ function run_end_draw() {
         if(sum.points>0){draw_set_alpha(.7+.3*sin(current_time/140));mv3_text(x0+w/2,by+22,"+"+string(sum.points)+" Talentpunkt"+(sum.points>1 ? "e" : "")+"  -  im Titelmenue unter Talente verteilen",mv3_col("blue"),1.05,fa_center);}
         else mv3_text(x0+w/2,by+22,"Naechste Kontostufe in "+mv3_number(pr.need-pr.into)+" Erfahrung",mv3_col("ink_soft"),.95,fa_center);
     }
+    // death recap: what ended the run, and how many lives it had (playtest 09.12.2026)
+    if(!sum.opened && !global.level_complete && hurt_lethal_text()!="")mv3_text(x0+w-22,y0+38,"Toedlich: "+hurt_lethal_text()+(run_lives_active() ? "  -  "+string(run_deaths_total())+" von "+string(run_lives_config().lives)+" Leben verloren" : ""),make_color_rgb(190,70,60),.8,fa_right);
     if(sum.opened && t>.6)mv3_text(x0+w-22,y0+38,"Neu frei: "+level_def(global.selected_level+1).label,mv3_col("green"),.95,fa_right);
     draw_set_alpha(1);draw_set_color(c_white);draw_set_halign(fa_left);draw_set_valign(fa_top);
 }

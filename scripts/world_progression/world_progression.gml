@@ -438,7 +438,7 @@ function dwp_mist_step(_dt) {
     s.mist_timer-=_dt;
     if(s.mist_timer>0)return;
     s.mist_timer=DWP_MIST_TICK;
-    if(player_receive_damage(pl,max(1,pl.max_hp*DWP_MIST_DAMAGE_PCT),"all")){s.mist_hits++;pl.health_visible_time=3;}
+    if(player_receive_damage(pl,max(1,pl.max_hp*DWP_MIST_DAMAGE_PCT),"all",0,"Nebel")){s.mist_hits++;pl.health_visible_time=3;}
 }
 /// Slice of the grid: block cells outside the valley (off screen only), mark overgrown ground, retire hidden thickets.
 function dwp_cells_step(_count) {

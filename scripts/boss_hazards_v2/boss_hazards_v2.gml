@@ -75,7 +75,8 @@ function bv2_hazards_step(_dt) {
                 bc_hazard_activated(h);hz_tech_activate(h); // impact of the technique book (scripts/hazard_looks)
             }
             if(instance_exists(ObjectPlayer) && (!h.hit_once || !h.hit) && h.age>=h.next_hit && bv2_hazard_hit(h,ObjectPlayer)) {
-                if(player_receive_damage(ObjectPlayer,h.damage,h.height)){h.hit=true;h.next_hit=h.age+h.interval;bv2_player_status(ObjectPlayer,h);}
+                var by_boss=instance_exists(h.owner) && h.owner.object_index==ObjectBossMonster;
+                if(player_receive_damage(ObjectPlayer,h.damage,h.height,h.kind=="elite_slam" ? hurt_config().heavy : ((h.hit_once && by_boss) ? hurt_config().boss_strike : 0),h.kind=="elite_slam" ? "Sprung einer Elite" : (by_boss ? "Bossangriff " : "Gefahrenflaeche ")+h.kind)){h.hit=true;h.next_hit=h.age+h.interval;bv2_player_status(ObjectPlayer,h);} // the leap of an elite at least 25 %, a single boss strike at least 20 % (09.12.2026)
             }
         }
         if(h.age>=h.warning+h.active+.35)array_delete(global.bv2_hazards,i,1);
@@ -85,7 +86,7 @@ function bv2_status_step(_pl,_dt) {
     if(!variable_instance_exists(_pl,"boss_root_time")){_pl.boss_root_time=0;_pl.boss_poison_time=0;_pl.boss_poison_dps=0;_pl.boss_poison_tick=0;}
     if(global.game_paused || global.game_over)return;
     _pl.boss_root_time=max(0,_pl.boss_root_time-_dt);
-    if(_pl.boss_poison_time>0){_pl.boss_poison_time=max(0,_pl.boss_poison_time-_dt);_pl.boss_poison_tick-=_dt;if(_pl.boss_poison_tick<=0){player_receive_damage(_pl,_pl.boss_poison_dps*.5,"all");_pl.boss_poison_tick=.5;}}
+    if(_pl.boss_poison_time>0){_pl.boss_poison_time=max(0,_pl.boss_poison_time-_dt);_pl.boss_poison_tick-=_dt;if(_pl.boss_poison_tick<=0){player_receive_damage(_pl,_pl.boss_poison_dps*.5,"all",0,"Gift");_pl.boss_poison_tick=.5;}}
     else {_pl.boss_poison_dps=0;_pl.boss_poison_tick=0;}
 }
 function bv2_element_color(_kind) {

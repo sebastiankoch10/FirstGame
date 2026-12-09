@@ -275,7 +275,7 @@ function dult_arena_step(_b,_dt) {
     var r=dult_arena_radius(A),pl=ObjectPlayer,d=point_distance(A.x,A.y,pl.x,pl.y),lim=max(0,r-10);
     // the wall holds the figure in; touching it burns
     if(d>lim){var f=d>0 ? lim/d : 0;pl.x=A.x+(pl.x-A.x)*f;pl.y=A.y+(pl.y-A.y)*f;
-        if(A.tick<=0){A.tick=.6;if(player_receive_damage(pl,max(4,pl.max_hp*(A.lethal ? .34 : DULT_WALL_SHARE)),"all")){fg_sfx("player_hit");fx_shock(pl.x,pl.y-10,90,2,.25);}}}
+        if(A.tick<=0){A.tick=.6;if(player_receive_damage(pl,max(4,pl.max_hp*(A.lethal ? .34 : DULT_WALL_SHARE)),"all",0,"Endangriff des Drachen")){fg_sfx("player_hit");fx_shock(pl.x,pl.y-10,90,2,.25);}}}
     // the dragon stays inside too
     var db=point_distance(A.x,A.y,_b.x,_b.y),bl=max(0,r-90);if(db>bl && db>0){_b.x=A.x+(_b.x-A.x)*bl/db;_b.y=A.y+(_b.y-A.y)*bl/db;}
 }
