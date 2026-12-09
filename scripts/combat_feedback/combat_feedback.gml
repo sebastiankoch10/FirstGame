@@ -105,9 +105,26 @@ function damage_number_add(_target,_amount,_sid,_status=false) {
     if(_status) for(var i=0;i<array_length(global.damage_labels);i++) {
         var label=global.damage_labels[i];if(label.target==_target.id && label.sid==_sid && label.status && label.age<0.45) {label.amount+=_amount;return;}
     }
+    // Readable per target (visual-qa 27.11. and 09.12.2026: numbers stacked on the health bar, and two 22 a moment apart
+    // read as "222"): a number starts just above the target's health bar; while earlier numbers of the same target are
+    // still near that start, the new one sits one line above the highest of them; once that stack is full it adds into
+    // the newest number of the same kind instead of covering more of the field.
+    var s=variable_instance_exists(_target,"monster_scale") ? _target.monster_scale : 1,y0=_target.y-max(45,40*s+6),top=y0,n=0,last=undefined;
+    for(var i=0;i<array_length(global.damage_labels);i++) {
+        var l=global.damage_labels[i];if(l.target!=_target.id || l.status)continue;
+        var ly=damage_label_y(l);if(ly<=y0-DMG_STACK-DMG_LINE)continue; // risen out of the stack
+        top=min(top,ly);n++;if(l.source_kind==source_kind)last=l;
+    }
+    var ny=n>0 ? top-DMG_LINE : y0;
+    if(ny<y0-DMG_STACK && is_struct(last)){last.amount+=_amount;return;}
     if(array_length(global.damage_labels)>=96)array_delete(global.damage_labels,0,1);
-    array_push(global.damage_labels,{target:_target.id,sid:_sid,source_kind:source_kind,status:_status,amount:_amount,x:_target.x+(array_length(global.damage_labels) mod 3-1)*7,y:_target.y-45,fy:_target.y,age:0,color:color}); // fy: the feet (3D level: the number stands over them)
+    array_push(global.damage_labels,{target:_target.id,sid:_sid,source_kind:source_kind,status:_status,amount:_amount,x:_target.x+(n mod 2==0 ? -3 : 3),y:ny,fy:_target.y,age:0,color:color}); // fy: the feet (3D level: the number stands over them)
 }
+#macro DMG_LINE 10  // height of one damage number line (pixel font 5x7 with outline, plus a gap)
+#macro DMG_STACK 30 // numbers of one target stack this far above their start; beyond, they add up
+#macro DMG_RISE 27  // pixels a damage number rises over its life
+/// Current height of a damage number (it rises over its life).
+function damage_label_y(_l) {return _l.y-_l.age*DMG_RISE;}
 function impact_add(_x,_y,_kind,_direction=0) {
     if(!variable_global_exists("impact_fx"))global.impact_fx=[];
     if(array_length(global.impact_fx)>=72)array_delete(global.impact_fx,0,1);
@@ -133,7 +150,7 @@ function feedback_draw() {
     for(var i=0;i<array_length(global.damage_labels);i++) {
         var d=global.damage_labels[i];draw_set_alpha(min(1,(0.7-d.age)*4));draw_set_color(d.color);
         if(w3)w3_up(d.x,d.fy);
-        draw_text(round(d.x),round(d.y-d.age*27),string_format(d.amount,0,d.amount<1 ? 2 : (d.status ? 1 : 0)));
+        draw_text(round(d.x),round(damage_label_y(d)),string_format(d.amount,0,d.amount<1 ? 2 : (d.status ? 1 : 0)));
     }
     if(w3)w3_ground();
     draw_set_font(-1);draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_alpha(1);draw_set_color(c_white);

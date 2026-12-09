@@ -114,6 +114,15 @@ function ft_controller_tick() {
             ft_check(!learn_spell(aw_id) && abs((aw_hp-aw_dummy.hp)-aw_plain)<=1 && !variable_global_exists("spell_awake_fx_frame") && !script_exists(asset_get_index("spell_awake")),"rank 9 has no Haki stage: the same hit deals the same damage on rank 8 and 9 ("+string(aw_plain)+" -> "+string(aw_hp-aw_dummy.hp)+")");
             var aw_p=global.passive_spells[0].id,aw_pe=spell_entry(aw_p);aw_pe.level=8;var aw_v8=json_stringify(pv3_values(aw_p,9));aw_pe.level=9;
             ft_check(json_stringify(pv3_values(aw_p,9))==aw_v8 && tech_row(9)==tech_row(6) && asset_get_index("spr_tech_haki_n")<0,"a passive on rank 9 works with its rank-9 values only; rank 9 shows the form of rank 6, no Haki ring");
+            // damage numbers stay readable (visual-qa 09.12.2026: two 22 read as "222", numbers on the health bar): two at
+            // once on one target stand a line apart above its health bar, a flurry adds up instead of covering the field
+            var dn=ft_spawn_dummy(pl.x+200,pl.y+80),dn_keep=global.damage_labels;global.damage_labels=[];
+            damage_number_add(dn,22,0);damage_number_add(dn,22,0);
+            var dn_a=global.damage_labels[0],dn_b=global.damage_labels[1],dn_gap=damage_label_y(dn_a)-damage_label_y(dn_b);
+            repeat(20)damage_number_add(dn,5,0);
+            var dn_n=array_length(global.damage_labels),dn_sum=0;for(var di=0;di<dn_n;di++)dn_sum+=global.damage_labels[di].amount;
+            ft_check(dn_gap>=DMG_LINE && dn_a.y<dn.y-40*dn.monster_scale-2 && dn_n<=1+DMG_STACK/DMG_LINE && dn_sum==144,"damage numbers on one target: two at once stand a line apart above its health bar, a flurry adds up ("+string(dn_gap)+" px, "+string(dn_n)+" numbers, sum "+string(dn_sum)+")");
+            global.damage_labels=dn_keep;instance_destroy(dn);
             // K4 (1.12.2026): with everything awakened the levels go on, without a choice
             global.game_paused=false;global.levelup_active=false;global.spell_options=[];
             var lv_a=global.current_level,nx_a=global.next_levelup_time;global.next_levelup_time=0;global.xp=global.xp_needed;

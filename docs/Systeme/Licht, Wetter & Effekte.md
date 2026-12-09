@@ -1,6 +1,6 @@
 ---
 tags: [system, effekte]
-updated: 2026-12-06
+updated: 2026-12-09
 ---
 # Licht, Wetter & Effekte
 
@@ -32,6 +32,7 @@ Verstärkbares Weltlicht, Wetter, Atmosphäre je Level, Kampf-Feedback, Zauber- 
   - Seit 25.11. zusammengesetzte Effekte je Zauber, aufgerufen aus `spell_v2_draw`: `vfx_gravity_draw`, `vfx_pillar_draw` (Donnersiegel, Sonnenurteil), `vfx_ember_field_draw`. Band über `vfx_field_band`.
   - Projektile über `vfx_projectile_draw` (aus `projectile_draw`), Flächeneffekte aus `effect_add(..., style)` über `vfx_area_effect_draw` (Stile `nova`, `heal`, `fire`, seit 04.12. `icewave`: `vfx_ice_wave_draw` zeichnet die Bodenwelle `hzd_earth_wave` aus `scripts/hazard_depth` mit Eisfarben und kleinerer Höhe; `fire` ohne Scheibe und Punktring, nur Licht und Partikel). Irrlicht `vfx_wisp_draw`, Prismensamen `vfx_seed_draw`. Hilfen `vfx_pixel_line`, `vfx_glow_line`, `vfx_glow_disc`.
 - `scripts/combat_feedback`: Schadenszahlen (seit 25.11. Pixelschrift `world_font()` aus `spr_font_world`, erzeugt mit `tests/tools/art/build_pixel_font.py`), Einschläge, Trefferreaktion.
+  - **Stapel der Schadenszahlen (seit 09.12.):** `damage_number_add` setzt jede neue Zahl eines Gegners eine Zeile (`DMG_LINE` 10 px) über die oberste, die noch im Stapel steht, abwechselnd 3 px links und rechts; der Stapel beginnt über der Lebensleiste (`monster_scale`) und ist `DMG_STACK` (30 px) hoch. Ist er voll, zählt die Zahl zur obersten derselben Quelle dazu. Die Höhe rechnet `damage_label_y` (Steigen `DMG_RISE`). Vorher lagen gleiche Zahlen auf einer Linie (zweimal 22 las sich als „222“) und über der Leiste. Prüfung: Suite `feature`.
 - Drachenfeuer als Pixel-Komposite in `scripts/dragon_boss`: `vfx_fire_tongue` (Strahl, Schwenk, auch der Feuerbogen). `vfx_fire_cone` ist seit 06.12. entfernt (ungenutzt).
 - Übrige Drachen-Effekte über `dragon_fx_sprite` (`scripts/dragon_encounter`) als Pixel-Komposite: `vfx_meteor`, `vfx_eruption` (Einschlag, Magma); dazu `vfx_wind_spiral` (Windgeschoss). Seit 06.12. entfernt: `vfx_void_orb`, `vfx_void_bolt`, `vfx_fire_bolt`, `vfx_vortex`, `vfx_fire_cone` (alle Geschosse sind der `flug` des Technikbuchs). Klassenschüsse über `class_shot_draw`: Bolzen = `flug`, Pfeil = `vfx_arrow_shot`; `vfx_arcane_bolt` und `vfx_dust_puff` sind entfernt.
 - Hexen- und Sumpf-Effekte: seit 06.12. ohne `bv2_fx`, `vfx_element_orb` und `vfx_element_burst` (entfernt; sie waren nur noch Rückfälle hinter `flug` und `einschlag`). Gemalte Effekt-Sheets gibt es nicht mehr (`spr_class_fx_*`, `spr_dragon_fx_*`, `spr_bv2_*_fx_*`, `spr_bv2_*_projectile` entfernt).
