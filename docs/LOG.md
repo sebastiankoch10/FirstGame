@@ -4,6 +4,11 @@ updated: 2026-12-09
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-09 · Claude · Spieltest 08.12., Paket C: Drei Combos der Samurai
+- Combo 1 (40 je Hieb in 1 s), Combo 2 ab zwei Ladungen (drei Schnitte rundum), Finale mit drei Ladungen (Aufladen, Rundumschnitt, 5 s Schwertkreise); Treffer setzen nur die laufende Combo zurück (`scripts/samurai_heavy`, `scripts/talents`, `scripts/combo_charges`, `scripts/gameplay`, `scripts/class_weapons`, `scripts/hud`, `scripts/talent_v3`, `scripts/attack_fx`). Entladung und Makellos der Samurai entfernt.
+- Nach visual-qa: Schwertkreise bleiben rundum voll bis zum Radius und beginnen außerhalb ihres Körpers, das Aufladen blitzt schneller und sein Licht wächst sichtbar (`scripts/samurai_heavy`).
+- Auftrag an Codex: `FirstGame_ArtPack/characters/AUFTRAG_CODEX_SAMURAI_COMBOS_2026-12.md`. Tests: `tests/feature_harness.gml` (Folge, Ladungen, Combo 2, Finale). Kanon: [[Klassen]], [[Progression & Builds]], [[DECISIONS]]; [[Klassen & Startwaffen]], [[Talente]], [[Effekt-Bestand]], [[UI, HUD & Menüs]], [[Bugs & Ideen]].
+
 ### 2026-12-09 · Claude · Spieltest 08.12., Paket B: Lesbar wie eine Sammelkarte
 - Reaktionen als Gleichung mit kurzer Zeile im Elementfenster und an den Linien (`scripts/menu_v3`, `scripts/reactions`), „Combo-Hit“ in allen Texten (`scripts/talents`, `scripts/spell`, `scripts/spell_variants`, `scripts/abilities_v3`, Katalog neu erzeugt), Fusion entschlackt (`scripts/spell_ui_v2`).
 - Symbole bei Codex bestellt: `FirstGame_ArtPack/ui/AUFTRAG_CODEX_SYMBOLE_REAKTIONEN_2026-12.md`. Tests: `tests/feature_harness.gml`, `tests/tools/build_spell_v2_catalog.py`. Kanon: [[Progression & Builds]], [[DECISIONS]]; [[UI, HUD & Menüs]], [[Zauber & Passiva]], [[Bugs & Ideen]].

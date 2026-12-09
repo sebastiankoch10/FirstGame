@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, klassen]
-updated: 2026-12-08
+updated: 2026-12-09
 status: verbindlich (Fachgebiet Spielerklassen)
 ---
 # Klassen
@@ -73,7 +73,7 @@ Abnahme nach [[Qualitätsstandard]]:
   - **Der Hieb beginnt bei der Kugel:** Er reißt an der Kette, die Kugel fliegt im Bogen um ihn herum in die dichteste Gegnergruppe in Reichweite der Kette. Alles auf dem Bogen wird mitgetroffen, am Einschlag trifft sie eine Fläche. Liegt die Kugel hinter ihm, wird der Bogen groß; wer klug steht, trifft die Horde schon auf dem Weg.
   - **Gewicht:** längeres Ausholen als die Samurai, beim Einschlag kurzer Stillstand, Krater, Staub, Brocken. Gegner taumeln, denn jeder Hieb ist ein schwerer Treffer ([[Kampf & Begegnungen]] 9).
   - **Element:** Die Kugel lädt sich sichtbar auf: Feuer brennt, beim Schleifen schlagen die Flammen nach hinten; Eis ist bereift; Blitz knistert und springt zum Boden. Die Schleifspur trägt das Element: Wer die Kugel durch Gegner zieht, setzt sie schwach in Brand, verlangsamt oder schockt sie. Der Einschlag trägt das Element wie jeder Auto-Hit.
-  - **Drei Combos wie bei der Samurai** (ihre neuen Combos nach dem Plan vom 08.12., [[Bugs & Ideen]] 33): Die Ladungen sind seine eigenen. Ein eingesteckter Treffer setzt nur die laufende Combo auf ihren ersten Hieb zurück; Stufe und Ladungen bleiben, das Finale ist geschützt.
+  - **Drei Combos wie bei der Samurai** (ihre „Drei Combos“, Abschnitt 3 Samurai): Die Ladungen sind seine eigenen. Ein eingesteckter Treffer setzt nur die laufende Combo auf ihren ersten Hieb zurück; Stufe und Ladungen bleiben, das Finale ist geschützt.
     - **Combo 1 (Hits 1–3), sammelt Ladungen:** 1 Schwung (von ihrem Platz im Bogen in die Gruppe), 2 Rückschwung (dieselbe Gruppe von der anderen Seite), 3 Überkopfschlag als Combo-Hit (beidhändig über den Kopf in die Gruppe: großer Krater, Erdwelle). Jeder volle Durchgang gibt eine Ladung.
     - **Combo 2 (Hits 4–6), ab zwei Ladungen, Kettenwirbel:** Er wirbelt die Kugel an langer Kette um sich, im Stehen und Laufen. Drei Runden, jede weiter; alles im Kreis wird getroffen. Die dritte Runde lässt die Kugel als Combo-Hit in die dichteste Gruppe fahren. Gibt eine Ladung.
     - **Combo 3 (Hits 7–9), mit drei Ladungen, Himmelsspalter** („overpowered“ wie das Finale der Samurai): 7 Hochwurf (die Kugel fliegt in den Himmel, ihr Schatten wächst über der dichtesten Gruppe), 8 Meteor (er reißt an der Kette, die Kugel stürzt glühend in die Gruppe: sehr großer Krater, das Element bleibt einige Sekunden als Fläche), 9 Erdspalter (er zieht die Kugel in einem ganzen Kreis durch den Krater, Erdspitzen brechen ringsum aus). Danach wieder Combo 1.
@@ -125,17 +125,38 @@ Abnahme nach [[Qualitätsstandard]]:
 
 ### Samurai (`Samurai`, Figur `samurai`; vierte Klasse seit 29.11.2026, Nutzerentscheidung)
 - **Figur:** erwachsene Schwertkämpferin mit dunkelgrünem Zopf, rotem Umhang, schlichter dunkler Kleidung und genau einem Nodachi (bestätigte Vorlage: `FirstGame_ArtPack/characters/fourth_samurai_comparison_2026-11/Samurai_B_InGame_Mockup_v5_RedCape_SingleNodachi.png`). Sie ist der **Größenmaßstab** für künftige Figuren und Bosse; der blonde Schwertmeister ist es nicht mehr.
-- **Spiel:** Nahkampf mit weiter Reichweite: langer Schnitt, schmaler weiter Stich, breiter Fächer; Hits 4–6 Doppelschnitt, Durchstoß, Fächersturm ([[Progression & Builds]]). Grundwerte der Schwertklasse (neue Zahlen nur für Reichweite und Kette, ungetestet); **Soll seit 30.11.: eigene Grundwerte** wie jede Klasse. Fehlende Bilder (Stehen, Treffer, Tod, Slide, Hechtsprung) liefert der Nutzer mit Codex.
+- **Spiel:** Nahkampf mit weiter Reichweite: langer Schnitt, schmaler weiter Stich, breiter Fächer; seit 08.12.2026 in drei Combos (unten „Drei Combos“, [[Progression & Builds]]). Grundwerte der Schwertklasse (neue Zahlen nur für Reichweite und Kette, ungetestet); **Soll seit 30.11.: eigene Grundwerte** wie jede Klasse. Fehlende Bilder (Stehen, Treffer, Tod, Slide, Hechtsprung) liefert der Nutzer mit Codex.
 - **Platzhalter:** Stehen, Drehen und Treffer sind die Bereitschaftspose; Gehen ist das Laufen; Fallen und Landen sind Teile des Sprungs; Hechtsprung und Slide Teile der Rolle; Tod ist die Hocke des Sprungs. Standhöhe 82–84 px. Künstlerische Abnahme durch den Nutzer; die endgültige Grafik entsteht mit Codex.
 - **Schwere Hiebe (Nutzer 06./07.12.2026, nur die Samurai; Ausführung des Agenten, erste Werte):**
-  - Jeder Auto-Angriff ist **ein** schwerer Hieb, keine Dreierkette mehr. Abklingzeit 96 Bilder, Schaden 56 (freigegeben). Die Posen der Hits 1–9 und das Band „Druckkamm“ (Ränder, Kerben, Ausfransen) zeichnet Codex.
-  - **Hit-Folge:** 1, 2, … bis zum höchsten freigeschalteten Hit, dann wieder 1. Jeder Treffer, den sie einsteckt, setzt die Folge auf 1 zurück.
+  - Jeder Auto-Angriff ist **ein** schwerer Hieb, keine Dreierkette mehr. ~~Abklingzeit 96 Bilder, Schaden 56 (freigegeben).~~ Seit 08.12.2026 Abklingzeit 60 Bilder, Schaden 40 (freigegeben, „Drei Combos“). Die Posen der Hits 1–9 und das Band „Druckkamm“ (Ränder, Kerben, Ausfransen) zeichnet Codex.
+  - ~~**Hit-Folge:** 1, 2, … bis zum höchsten freigeschalteten Hit, dann wieder 1. Jeder Treffer, den sie einsteckt, setzt die Folge auf 1 zurück.~~ Ersetzt am 08.12.2026 durch „Drei Combos“.
   - **Gewicht ohne Rückstoß:** Ausholen mit gehaltener Pose (die Klinge blitzt kurz vor dem Schlag), dann ein Schlag von wenigen Bildern und Nachschwingen. Beim ersten Kontakt stehen Schlag und Gegner kurz still, die Gegner taumeln auf der Stelle ([[Kampf & Begegnungen]] 9). Kein Gegner wird weggestoßen.
-  - **Band statt Bogen:** Das Band „Druckkamm“ läuft über die echte Trefferfläche (Bogen oder Stich), mit ferner, mittlerer und naher Lage; die Wellen von Hit 6 und 9 rollen über die Reichweite hinaus. ~~Beim Ausholen zeigt der gestrichelte Rand die Reichweite.~~ Seit 07.12. (Sichtprüfung) kein Rand beim eigenen Ausholen: Der gestrichelte Rand ist die Warnung der Gegner ([[Kampf & Begegnungen]] 8, eigene Angriffe nutzen nie die Formsprache gegnerischer Warnungen).
+  - **Band statt Bogen:** Das Band „Druckkamm“ läuft über die echte Trefferfläche (Bogen oder Stich), mit ferner, mittlerer und naher Lage; ~~die Wellen von Hit 6 und 9 rollen über die Reichweite hinaus~~ (seit 08.12. ohne Wellen; nach Hit 9 laufen die Schwertkreise). ~~Beim Ausholen zeigt der gestrichelte Rand die Reichweite.~~ Seit 07.12. (Sichtprüfung) kein Rand beim eigenen Ausholen: Der gestrichelte Rand ist die Warnung der Gegner ([[Kampf & Begegnungen]] 8, eigene Angriffe nutzen nie die Formsprache gegnerischer Warnungen).
   - **Element als Mantel:** Ein Element des Hits liegt als Mantel über dem Band: Feuer züngelt, Eis setzt Reif (bleibt kurz am Boden liegen), Blitz schlägt kleine Bögen. Die Form bleibt dieselbe.
   - **Ton in drei Schichten:** Zug der Klinge beim Schlag, schwerer Aufprall beim ersten Kontakt, Nachklang bei den Abschlüssen.
-  - **Schleife aus Zauber und Abschluss:** Zauber markieren Gegner; die Abschlüsse (Hit 3, 6, 9) zünden die Marken und geben eine Ladung. Hit 9 gibt dazu eine makellose Ladung; weil jeder eingesteckte Treffer die Folge auf 1 setzt, heißt Hit 9 immer „ohne Treffer bis hierher“. Beides nur mit den passenden Knoten ([[Progression & Builds]]).
-  - **Konter:** Weicht sie dem schweren Schlag eines Gegners im letzten Moment aus ([[Kampf & Begegnungen]] 7), kommt ihr nächster Hieb sofort mit verkürztem Ausholen, 1,5-fachem Schaden und als Abschluss. Die Hit-Folge bleibt dabei erhalten.
+  - **Schleife aus Zauber und Combo-Hit:** Zauber markieren Gegner; die Combo-Hits (Hit 3, 6, 9) zünden die Marken. ~~Sie geben eine Ladung, Hit 9 dazu eine makellose Ladung.~~ Seit 08.12. laden sie die Ladungen der drei Combos; makellose Ladungen hat die Samurai nicht mehr.
+  - **Konter:** Weicht sie dem schweren Schlag eines Gegners im letzten Moment aus ([[Kampf & Begegnungen]] 7), kommt ihr nächster Hieb sofort mit verkürztem Ausholen, 1,5-fachem Schaden und als Combo-Hit. Die Hit-Folge bleibt dabei erhalten.
+- **Drei Combos (Nutzer 08.12.2026, Spieltest [[Bugs & Ideen]] 33; Werte freigegeben, Ausführung des Agenten):**
+  - **Combo 1 (Hits 1–3):** Schnitt, Stich, Fächer, je Hieb etwa 1 s, Schaden 40. Sie wiederholt sich. Ab dem zweiten großen Knoten gibt jeder Combo-Hit, der trifft, eine Ladung.
+  - **Combo 2 (Hits 4–6), ab zwei Ladungen** (zweiter großer Knoten „Klingentanz“): drei schnelle Schnitte rundum in 0,5 s, im Stehen und im Laufen, je ×0,6, Kreis 120 px um sie. Ihr Combo-Hit gibt eine Ladung. Ohne das Finale verbraucht das Ende von Combo 2 die Ladungen.
+  - **Finale (Hits 7–9), mit drei Ladungen** (vierter großer Knoten „Finale“); es verbraucht sie. Ablauf:
+    - zwei schnelle Hiebe, je ×1 (Wert des Agenten, nicht freigegeben);
+    - 2 s Aufladen mit leuchtender Klinge;
+    - Rundumschnitt ×4, Radius 170;
+    - danach 5 s lang alle 0,5 s ein Schwertkreis von ihr aus bis 400 px, je ×1,5.
+
+    Fehlen nach Combo 2 die drei Ladungen, folgt wieder Combo 2. Nach dem Finale beginnt Combo 1.
+  - **Treffer:** Ein eingesteckter Treffer setzt nur die laufende Combo auf ihren ersten Hieb zurück. Stufe und Ladungen bleiben. Das Finale ist geschützt; der Schaden trifft sie normal.
+  - **Anzeige:** Die Ladepunkte stehen in der Auto-Hit-Leiste zwischen den Combos: zwei vor Combo 2, drei vor dem Finale ([[UI, HUD & Menüs]]).
+  - **Talente:** Die Ladungen gehören zu den Combos.
+    - Der dritte große Knoten „Ladung“ gibt den Schwertkreisen sein Element; Rang 2: Schwertkreise +50 %.
+    - Der vierte „Finale“ bringt die Hits 7–9; Rang 2: Rundumschnitt +50 %.
+    - Die Samurai hat keine Entladung und keine makellosen Ladungen mehr.
+  - **Bilder:** Bis zur Lieferung von Codex (Auftrag `FirstGame_ArtPack/characters/AUFTRAG_CODEX_SAMURAI_COMBOS_2026-12.md`) leiht das Spiel die Posen der schweren Hiebe:
+    - Hit 4: Doppelschnitt; Hit 5 und 8: Kreuzschnitt; Hit 6: Fächersturm; Hit 7: Iai; Hit 9: Mondsichel.
+    - Die Schwertkreise sind die Druckwelle von Hit 9.
+    - Das Leuchten der Klinge ist ihr Glanz mit wachsendem Licht.
+  - **Ersetzt:** die Hit-Folge „1 bis zum höchsten Hit“, Abklingzeit 96 und Schaden 56, die Entladung „Iai-Schnitt“ und die Makellos-Formen der Samurai (unten, [[DECISIONS]]).
 
 ### Auto-Hits 1–9 und Entladungen aller Klassen (Nutzerauftrag 02.12.2026, Ausarbeitung des Agenten)
 Nutzer: „Für alle Auto-Hits und die großen Kombo-Dinger coole eigene Animationen, und die sollen alle so 3D aussehen, ob das ein Ball ist beim Kettenball mit Stacheln oder beim Arkanisten Orbs oder Sachen, die durchschießen, auch so kleine Tornados, nur seitlich … bei allen, auch Samurai.“ Der Agent arbeitet die Attacken aus, Codex zeichnet Posen und Effekte (Auftrag `FirstGame_ArtPack/vfx/AUFTRAG_CODEX_ATTACKEN_2026-12.md`). Mechanik und Werte setzt der Agent beim Einbau; Zahlen unten sind Richtwerte.
@@ -200,7 +221,7 @@ Nutzer: „Für alle Auto-Hits und die großen Kombo-Dinger coole eigene Animati
 - **Entladung „Pfeilregen“** auf die dichteste Gruppe. Feuer: der Boden brennt. Eis: ein Eisfeld bleibt. Blitz: die Pfeile verketten.
 - **Makellos:** ohne Element „Falke“ (Begleiter 10 s, stößt auf Ziele); Feuer „Phönix“ (fliegt 10 s Kreise und brennt alles darunter); Eis „Frostwolf“ (kämpft 10 s, Bisse verlangsamen); Blitz „Sturmadler“ (10 s Blitze aus der Luft).
 
-**Samurai (`Samurai`)** – lange Schnitte, Präzision. Seit 07.12.2026 ist jeder Hit ein schwerer Hieb mit eigener Pose und dem Band „Druckkamm“ (oben „Schwere Hiebe“); die Spalte „Aussehen“ beschreibt den Stand davor, die Bänder von Codex ersetzen sie.
+**Samurai (`Samurai`)** – lange Schnitte, Präzision. Seit 07.12.2026 ist jeder Hit ein schwerer Hieb mit eigener Pose und dem Band „Druckkamm“ (oben „Schwere Hiebe“); die Spalte „Aussehen“ beschreibt den Stand davor, die Bänder von Codex ersetzen sie. *Seit 08.12.2026 gelten für die Hits 4–9 die drei Combos (Abschnitt 3, Samurai): 4 Wirbel, 5 Gegenwirbel, 6 Sturmwirbel, 7 Blitzhieb, 8 Kreuzhieb, 9 Mondkreis. Die Zeilen 4–9, die Entladung und Makellos unten sind ersetzt.*
 
 | Hit | Name | Was passiert | Aussehen |
 |---|---|---|---|
@@ -214,8 +235,8 @@ Nutzer: „Für alle Auto-Hits und die großen Kombo-Dinger coole eigene Animati
 | 8 | Kreuzschnitt | zwei Schnitte als X | Klingen in zwei Höhen, Funken im Schnittpunkt |
 | 9 | Mondsichel | Halbmondschnitt fast rundum, dann eine Druckwelle, Abschluss | schräg stehende Welle mit drei Lagen, Schatten am Boden |
 
-- **Entladung „Iai-Schnitt“** quer durchs Bild in Blickrichtung. Feuer: die Linie brennt 2 s. Eis: die Linie friert. Blitz: ein zweiter Schnitt kreuzt den ersten.
-- **Makellos:** ohne Element „Schattenklon“ (kämpft 10 s mit ihren Auto-Hits); Feuer „Flammenklon“ (wie der Schattenklon, explodiert am Ende); Eis „Zeitstillstand“ (2 s steht alles still, Bosse nicht, dann treffen alle Schnitte auf einmal); Blitz „Blitzschritt“ (sie springt durch acht Ziele und ist dabei unverwundbar).
+- ~~**Entladung „Iai-Schnitt“** quer durchs Bild in Blickrichtung. Feuer: die Linie brennt 2 s. Eis: die Linie friert. Blitz: ein zweiter Schnitt kreuzt den ersten.~~ Ersetzt am 08.12.2026 durch das Finale.
+- ~~**Makellos:** ohne Element „Schattenklon“ (kämpft 10 s mit ihren Auto-Hits); Feuer „Flammenklon“ (wie der Schattenklon, explodiert am Ende); Eis „Zeitstillstand“ (2 s steht alles still, Bosse nicht, dann treffen alle Schnitte auf einmal); Blitz „Blitzschritt“ (sie springt durch acht Ziele und ist dabei unverwundbar).~~ Ersetzt am 08.12.2026 durch das Finale.
 
 ### Neue Charaktermodelle (Nutzeraufträge 28. und 29.11.)
 - **Urteil des Nutzers (28.11.):** Die alten Figuren sahen schlecht aus und lagen unter dem Niveau der Gegner; sie werden komplett neu gestaltet.

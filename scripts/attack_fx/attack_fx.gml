@@ -40,7 +40,7 @@ function attack_fx_table() {
         Samurai_3:{spr:"hit3",mode:"side",at:"self",off:40,dur:.36},Samurai_4:{spr:"hit4",mode:"side",at:"self",off:44,dur:.38},
         Samurai_5:{spr:"hit5",mode:"ground",at:"self",off:10,dur:.42},Samurai_6:{spr:"hit6",mode:"side",at:"self",off:40,dur:.45},
         Samurai_7:{spr:"hit7",mode:"ground",at:"self",off:10,dur:.45},Samurai_8:{spr:"hit8",mode:"side",at:"self",off:44,dur:.42},
-        Samurai_9:{spr:"hit9",mode:"side",at:"self",off:60,dur:.5},Samurai_dis:{spr:"dis",mode:"ground",at:"self",off:10,dur:.8}
+        Samurai_9:{spr:"hit9",mode:"side",at:"self",off:60,dur:.5} // no discharge since 08.12.2026: her finale spends the charges
     };
     return t;
 }

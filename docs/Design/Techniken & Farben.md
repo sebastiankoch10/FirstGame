@@ -1,6 +1,6 @@
 ---
 tags: [design, vfx, technikbuch, farben]
-updated: 2026-12-06
+updated: 2026-12-09
 ---
 # Techniken & Farben (Technikbuch, K46)
 
@@ -329,7 +329,7 @@ Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Licht, Wetter & 
 | Held (Morgenstern) | Schlagbogen je Hit, zurückhaltend, die Waffe bleibt sichtbar; Hit 3 Einschlag mit Krater; Entladung Welle/Ring (Druckwelle); Makellos Beschwörung | Bögen von Codex, seit 04.12. Deckkraft 0,4 |
 | Arkanistin (Fuchs) | Flug je Hit (Sternenlanze, Kometenfall als Fall, Doppelnova als Ring) | Bögen von Codex eingebaut, Hit 9 fehlt, nicht neu geprüft |
 | Waldläufer | Flug gerade (Pfeil mit Schweif), Durchschuss als Strahl dünn | Bögen von Codex eingebaut, Hit 4 und Entladung fehlen, nicht neu geprüft |
-| Samurai | Schlagbogen je Hit (Iai, Kreuzschnitt, Mondsichel); Phasenstoß mit Nachbild (Vorschlag) | Bögen von Codex eingebaut, Makellos fehlt, nicht neu geprüft |
+| Samurai | Schlagbogen je Hit (Iai, Kreuzschnitt, Mondsichel); Phasenstoß mit Nachbild (Vorschlag) | Bögen von Codex eingebaut, nicht neu geprüft; Makellos entfällt seit 08.12. (drei Combos, [[Klassen]] Abschnitt 3), Posen und Effekte der Combos 2 und 3 bei Codex bestellt |
 
 Seit 06.12. zeichnet das Spiel die gemalten Auto-Hit-Tafeln aller Klassen mit Faktor 1 (neu importiert, vorher doppelte Pixel), die Fläche ist unverändert. Aufgenommen und technisch geprüft: Held, Arkanistin, Waldläufer; Samurai nicht aufgenommen. Die Tafeln sind gemalt (weiche Verläufe) und zeigen bei einigen Bildern ein helles Rechteck am Zellenrand ([[Bugs & Ideen]]); ob sie als Pixelbögen neu kommen, entscheidet der Nutzer. Die fehlenden Tafeln (Arkanistin Hit 9, Waldläufer Hit 4 und Entladung, Samurai Makellos) hat Codex am 06.12. geliefert, Einbau offen.
 

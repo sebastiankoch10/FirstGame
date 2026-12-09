@@ -1,6 +1,6 @@
 ---
 tags: [system, ui]
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 # UI, HUD & Menüs
 
@@ -33,9 +33,9 @@ Hauptmenü, Charakter- und Levelauswahl, Pause, Level-up-Wahl, HUD, Charakterbil
 
 - Einstellungen seit 26.11. mit „Lichtblitze“ (Index 6). „Zurueck“ liegt jetzt auf 7, im Pausenmenü auf 7 bzw. 8.
 
-- **Seit 02.12.:** vier aktive und vier passive Plätze (seit 04.12. drei); die Auto-Hit-Leiste hat mit dem vierten großen Knoten neun Segmente, rechts daneben drei blaue Rauten für die Ladungen und darüber drei goldene für Makellos (rot blinkend, wenn ein Treffer sie löscht), Einblendung mit dem Namen jeder Entladung; die Figur leuchtet, wenn eine Entladung nah ist. Elementzähler brechen neben den Plätzen in eine zweite Zeile um.
+- **Seit 02.12.:** vier aktive und vier passive Plätze (seit 04.12. drei); die Auto-Hit-Leiste hat mit dem vierten großen Knoten neun Segmente, rechts daneben drei blaue Rauten für die Ladungen und darüber drei goldene für Makellos (rot blinkend, wenn ein Treffer sie löscht), Einblendung mit dem Namen jeder Entladung (bei der Samurai seit 08.12. nicht mehr: keine Entladung, kein Makellos, `combo_hud_draw` zeichnet für sie nichts); die Figur leuchtet, wenn eine Entladung nah ist. Elementzähler brechen neben den Plätzen in eine zweite Zeile um.
 - **Seit 04.12. abends (Nutzer):**
-  - Auto-Hit-Leiste (`hud_combo_draw`): nur freigeschaltete Hits, gleiche Breite je Balken wie in der vollen Reihe, mittig; wächst mit jedem großen Knoten.
+  - Auto-Hit-Leiste (`hud_combo_draw`): nur freigeschaltete Hits, gleiche Breite je Balken wie in der vollen Reihe, mittig; wächst mit jedem großen Knoten. Seit 08.12. (Nutzer) bei der Samurai mit breiter Lücke zwischen den drei Combos und den Ladepunkten darin: zwei vor Combo 2, drei vor dem Finale; gefüllt sind so viele, wie sie Ladungen hat, alle hell, sobald es für die nächste Combo reicht.
   - Elementvorrat unten rechts mit den Elementzeichen (`element_hud_draw`, `spr_elem_<id>`), bewegt.
   - Hinweis über einer Fähigkeit (`spell_detail_draw` in `scripts/spell_ui_v2`): bei einer Fusion Titel „A + B“, Fusionssymbol, Elemente, Reaktion und beide Beschreibungen; darunter „GEWAEHLT“ mit den Wahlrängen (`spell_variant_lines`), bei Fusionen beider Teile.
   - Zauber-Reiter (`scripts/menu_v3`): Elementzeichen an jeder Zeile (zwei bei einer Fusion); Beschreibung in halber Breite (`mv3_spell_geometry`: `dw`, `ex`, `ew`); rechts das Elementfenster (`mv3_element_window`, `mv3_element_geo`, `mv3_element_pos`): sieben Elemente im Kreis, eigene mit Schein, Gold für Auto-Hit-Elemente, Linien aller Reaktionen (kräftig: eigene aus `rx_owned`), Regeltext und Liste; Hinweis je Element beim Überfahren (`mv3_element_tip`, Texte `element_role_text`).

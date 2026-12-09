@@ -443,7 +443,7 @@ function tv3_preview_step(_pv,_n,_dt,_hx,_fy,_tx) {
     if(samurai) { // her heavy hit as the game plays it (scripts/samurai_heavy): rim, glint, band, wave and impact
         var T=heavy_hit_table(k),st=heavy_pose_starts(k),sh=heavy_shape(k),vel=heavy_ramp_el(_pv.el),t0=st[T.strokes[0].pose];
         dur=st[8];
-        if(!_pv.fired && _pv.clock>=st[T.hold+1]-8){_pv.fired=true;heavy_fx_add({kind:"glint",x:_hx,y:_fy,k:k,dir:0,age:0,el:vel},_pv.hv);}
+        if(!_pv.fired && _pv.clock>=st[T.hold+1]-8){_pv.fired=true;heavy_fx_add({kind:"glint",x:_hx,y:_fy,k:T.sheet,dir:0,age:0,el:vel},_pv.hv);}
         while(_pv.hs<array_length(T.strokes) && _pv.clock>=st[T.strokes[_pv.hs].pose]) {
             var S=T.strokes[_pv.hs],p=S.pose,len=st[min(8,p+2)]-st[p];
             if(variable_struct_exists(S,"wave"))heavy_fx_add({kind:"wave",x:_hx,y:_fy,dir:0,r0:sh.radius*.5,r1:max(sh.radius*.6,sh.wave),form:S.form,age:0,dur:25,el:vel},_pv.hv);
@@ -526,8 +526,9 @@ function tv3_preview_draw(_x,_y,_w,_h,_n,_el) {
     var keep=variable_global_exists("class_effects") ? global.class_effects : [];
     global.class_effects=pv.fx;class_effects_draw();global.class_effects=keep;
     // the figure: the same sprite and frame rule as ObjectPlayer (Step)
-    var stage=melee ? ((k-1) mod 3)+1 : (cls=="Mage" ? (k==5 ? 1 : (k==6 ? 4 : k)) : (k==1 ? 1 : ((k==4 || k==6) ? 3 : 2)));
-    var busy=pv.clock<info.dur,a=busy ? player_visual_asset(actor,"attack","right",stage,k) : player_visual_asset(actor,"idle","right");
+    var pk=cls=="Samurai" ? heavy_hit_table(k).sheet : k; // the Samurai borrows pose sheets for combo 2 and the finale
+    var stage=melee ? ((pk-1) mod 3)+1 : (cls=="Mage" ? (k==5 ? 1 : (k==6 ? 4 : k)) : (k==1 ? 1 : ((k==4 || k==6) ? 3 : 2)));
+    var busy=pv.clock<info.dur,a=busy ? player_visual_asset(actor,"attack","right",stage,pk) : player_visual_asset(actor,"idle","right");
     if(sprite_exists(a.sprite)) {
         var cnt=sprite_get_number(a.sprite),prog=clamp(pv.clock/max(1,info.dur),0,1),fr=busy ? clamp(floor(prog*cnt*(actor=="ranger" ? 2 : 1)),0,cnt-1) : (floor(current_time/250) mod cnt);
         if(busy && a.hit>0) { // own sheet of the hit: blow on contact, as in the game (player_attack_frame)

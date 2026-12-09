@@ -1,56 +1,93 @@
-/// Heavy hits of the Samurai (user 06./07.12.2026; docs/Design/Klassen.md 3 "Samurai", Kampf & Begegnungen 9).
-/// One automatic attack is ONE heavy hit: a long wind-up whose last pose is held, a very short blow and a long
-/// follow-through (the poses of Codex, spr_fg_samurai_hit1..9). The cut is a band the game builds from the real hit
-/// area (shader sh_heavy_band, the "Druckkamm" of Codex): its outer edge is the edge of the hit, its head runs with the
-/// blade, and an enemy is struck when the head passes it. Weight: hit-stop of the blow and of the struck enemies on
+/// Heavy hits of the Samurai (user 06./07.12.2026, three combos since 08.12.2026; docs/Design/Klassen.md 3 "Samurai",
+/// Kampf & Begegnungen 9). One automatic attack is ONE heavy hit: a wind-up whose last pose is held, a very short blow
+/// and a follow-through (the poses of Codex, spr_fg_samurai_hit1..9). The cut is a band the game builds from the real
+/// hit area (shader sh_heavy_band, the "Druckkamm" of Codex): its outer edge is the edge of the hit, its head runs with
+/// the blade, and an enemy is struck when the head passes it. Weight: hit-stop of the blow and of the struck enemies on
 /// contact, enemies stagger in place (nothing knocks back since 07.12.2026), a sword sound in three layers (swing,
-/// bite, ring; Audio/Sources/compose_samurai_heavy.py). The sequence runs 1 .. highest unlocked hit, then 1 again;
-/// damage on the hero sets it back to 1 (Bugs & Ideen 19). Hits 3, 6 and 9 are finishers: when they land they set
-/// the marks of spells off (reactions), give a charge (Ladung) and hit 9 a flawless charge (Makellos). A perfect
-/// dodge of a heavy enemy strike (scripts/foe_heavy) makes the next hit a counter: it comes at once with half the
-/// wind-up and lands as a finisher, x1.5. Elements of the large nodes lie on the band as a mantle (fire tongues,
-/// frost crystals, lightning arcs), not as other sprites.
+/// bite, ring; Audio/Sources/compose_samurai_heavy.py).
+/// Three combos (user 08.12.2026, Bugs & Ideen 33): combo 1 (hits 1-3) repeats, and every Combo-Hit that lands gives a
+/// charge. With two charges and the second large node comes combo 2 (hits 4-6): three cuts all around her in half a
+/// second, also while she runs; its Combo-Hit gives a charge as well. With three charges and the fourth large node comes
+/// the finale (hits 7-9): two quick blows, two seconds of charging with a glowing blade, a cut all around her, then five
+/// seconds of sword circles around her. The finale spends the charges. Damage on the hero sets only the running combo
+/// back to its first hit; the finale is protected. Hits 3, 6 and 9 are Combo-Hits: when they land they set the marks
+/// of spells off (reactions). A perfect dodge of a heavy enemy strike (scripts/foe_heavy) makes the next hit a
+/// counter: it comes at once with half the wind-up and lands as a Combo-Hit, x1.5. Elements of the large nodes lie on
+/// the band as a mantle (fire tongues, frost crystals, lightning arcs), not as other sprites.
 #macro HEAVY_H 10         // blade height over the feet in the 2D level: the hit test measures from y-10
 #macro HEAVY_H3 14        // blade height over the floor in the 3D level (world units)
 #macro HEAVY_COUNTER_MULT 1.5   // first value (07.12.2026, agent): damage of a counter
 #macro HEAVY_COUNTER_WINDOW 2   // seconds a perfect dodge keeps the counter ready
+// the three combos (values approved by the user 08.12.2026; SAM_QUICK_MULT is the agent's first value)
+#macro SAM_C2_MULT .6     // combo 2: damage of each of the three cuts
+#macro SAM_C2_R 120       // combo 2: radius of the cuts around her
+#macro SAM_QUICK_MULT 1   // finale: damage of each of the two quick blows
+#macro SAM_FIN_MULT 4     // finale: damage of the cut all around her
+#macro SAM_FIN_R 170      // finale: its radius
+#macro SAM_FIN_CHARGE 120 // finale: frames of charging with the glowing blade (2 s)
+#macro SAM_RING_MULT 1.5  // sword circles: damage of each circle
+#macro SAM_RING_R 400     // sword circles: radius they run out to
+#macro SAM_RING_EVERY 30  // sword circles: one every half second (frames)
+#macro SAM_RING_COUNT 10  // sword circles: for five seconds
+#macro SAM_RING_DUR 36    // sword circles: frames one needs to run out
+#macro SAM_RING_CLEAR 110 // sword circles: no picture closer to her centre than this (her body, visual-qa 09.12.2026)
 
 /// The nine heavy hits. frames: length of the eight poses in 60 Hz steps (1-3 wind-up, the third held; 4-5 blow;
-/// 6-8 follow-through; the two-cut hits 4 and 8: 1-2 wind-up, 3-4 and 5-6 the cuts, 7-8 follow-through). strokes:
-/// form of the Druckkamm (import_samurai_heavy.py), arc or stab, sweep from/to in half angles, pose of the start,
-/// the wave on the ground (6, 9) and the radius share of an inner cut. stop: hit-stop frames, stagger: seconds.
+/// 6-8 follow-through; the two-cut hit 8: 1-2 wind-up, 3-4 and 5-6 the cuts, 7-8 follow-through). sheet: the pose
+/// sheet of Codex it shows (spr_fg_samurai_hit<sheet>; combo 2 and the finale borrow poses until Codex draws their
+/// own). strokes: form of the Druckkamm (import_samurai_heavy.py), arc or stab, sweep from/to in half angles (span 180
+/// from 1 to -1 is once all around), pose of the start, the radius share of an inner cut. cd: share of the weapon's
+/// cooldown before the next hit may start (0: as soon as this one ends). stop: hit-stop frames, stagger: seconds.
+/// charge: the held pose is the finale's charging.
 function heavy_hit_table(_k) {
     static T=[
-        {frames:[6,6,14,3,3,8,10,10],hold:2,strokes:[{form:0,stab:false,from:1,to:-1,pose:3}],ground:false,stop:4,stagger:.3},                        // 1 Schnitt
-        {frames:[6,6,14,3,3,8,10,10],hold:2,strokes:[{form:3,stab:true,pose:3}],ground:false,stop:4,stagger:.3},                                    // 2 Stich
-        {frames:[6,7,16,3,4,9,10,10],hold:2,strokes:[{form:0,stab:false,from:-1,to:1,pose:3}],ground:true,stop:6,stagger:.45},                     // 3 Faecher
-        {frames:[6,14,3,3,3,3,10,10],hold:1,strokes:[{form:1,stab:false,from:1,to:-1,pose:2},{form:2,stab:false,from:-1,to:1,pose:4}],ground:false,stop:4,stagger:.35}, // 4 Doppelschnitt
-        {frames:[6,6,16,3,3,8,10,10],hold:2,strokes:[{form:3,stab:true,pose:3}],ground:false,stop:5,stagger:.35},                                   // 5 Durchstoss
-        {frames:[6,7,16,3,4,9,10,10],hold:2,strokes:[{form:0,stab:false,from:-1,to:1,pose:3},{form:4,wave:true,pose:5}],ground:true,stop:7,stagger:.5}, // 6 Faechersturm
-        {frames:[8,8,18,2,3,8,10,10],hold:2,strokes:[{form:5,stab:true,pose:3}],ground:false,stop:5,stagger:.4},                                    // 7 Iai
-        {frames:[6,14,3,3,3,3,10,10],hold:1,strokes:[{form:6,stab:false,from:1,to:-1,pose:2},{form:7,stab:false,from:-1,to:1,pose:4,inner:.86}],ground:false,stop:4,stagger:.4}, // 8 Kreuzschnitt
-        {frames:[8,8,20,3,5,10,10,10],hold:2,strokes:[{form:8,stab:false,from:-1,to:1,pose:3},{form:9,wave:true,pose:5}],ground:true,stop:8,stagger:.6}   // 9 Mondsichel
+        {sheet:1,frames:[6,6,14,3,3,8,10,10],hold:2,strokes:[{form:0,stab:false,from:1,to:-1,pose:3}],ground:false,stop:4,stagger:.3,cd:1},                   // 1 Schnitt
+        {sheet:2,frames:[6,6,14,3,3,8,10,10],hold:2,strokes:[{form:3,stab:true,pose:3}],ground:false,stop:4,stagger:.3,cd:1},                               // 2 Stich
+        {sheet:3,frames:[6,7,14,3,4,8,9,9],hold:2,strokes:[{form:0,stab:false,from:-1,to:1,pose:3}],ground:true,stop:6,stagger:.45,cd:1},                   // 3 Faecher
+        {sheet:4,frames:[1,1,1,3,1,1,1,1],hold:2,strokes:[{form:1,stab:false,from:1,to:-1,pose:3}],ground:false,stop:1,stagger:.25,cd:0},                   // 4 Wirbel
+        {sheet:8,frames:[1,1,1,3,1,1,1,1],hold:2,strokes:[{form:2,stab:false,from:-1,to:1,pose:3}],ground:false,stop:1,stagger:.25,cd:0},                   // 5 Gegenwirbel
+        {sheet:6,frames:[1,1,1,3,1,1,1,1],hold:2,strokes:[{form:8,stab:false,from:1,to:-1,pose:3}],ground:true,stop:2,stagger:.35,cd:.5},                  // 6 Sturmwirbel
+        {sheet:7,frames:[2,2,4,2,2,3,3,3],hold:2,strokes:[{form:5,stab:true,pose:3}],ground:false,stop:3,stagger:.3,cd:0},                                  // 7 Blitzhieb
+        {sheet:8,frames:[2,4,2,2,2,2,3,4],hold:1,strokes:[{form:6,stab:false,from:1,to:-1,pose:2},{form:7,stab:false,from:-1,to:1,pose:4,inner:.86}],ground:false,stop:3,stagger:.3,cd:0}, // 8 Kreuzhieb
+        {sheet:9,frames:[6,6,SAM_FIN_CHARGE,3,4,10,12,12],hold:2,strokes:[{form:8,stab:false,from:-1,to:1,pose:3}],ground:true,stop:8,stagger:.6,cd:0,charge:true} // 9 Mondkreis
     ];
     return T[clamp(_k,1,9)-1];
 }
-/// Reach, half angle, damage factor and wave of heavy hit _k for the player _pl (or neutral without one). Hits 1-3 keep
-/// the shapes of the former chain stages (long slash, far thrust, wide fan), 4-9 their factors of master_hit_shape;
-/// one heavy hit is one whole hit, so 1-3 count once (factor 1) instead of the shares of a three-hit chain.
+/// Reach, half angle and damage factor of heavy hit _k for the player _pl (or neutral without one). Combo 1 keeps the
+/// shapes of the former chain stages (long slash, far thrust, wide fan); combo 2 cuts once all around her; the finale
+/// strikes twice quickly and then cuts all around her (user 08.12.2026). Area and reach talents scale them all.
 function heavy_shape(_k,_pl=noone) {
-    static base=[[136,46],[172,15],[142,84]];
-    var k=clamp(_k,1,9),b=base[(k-1) mod 3],area=instance_exists(_pl) ? _pl.spell_area : 1;
-    var s=master_hit_shape(k,true,b[0]*area*(1+talent_stat("sword_reach_pct")),b[1]);
-    if(k<=3)s.mult=1;
+    static base=[[136,46,1],[172,15,1],[142,84,1],[SAM_C2_R,180,SAM_C2_MULT],[SAM_C2_R,180,SAM_C2_MULT],[SAM_C2_R,180,SAM_C2_MULT],
+        [172,15,SAM_QUICK_MULT],[142,84,SAM_QUICK_MULT],[SAM_FIN_R,180,SAM_FIN_MULT]];
+    var k=clamp(_k,1,9),b=base[k-1],area=instance_exists(_pl) ? _pl.spell_area : 1;
+    var s={radius:b[0]*area*(1+talent_stat("sword_reach_pct")),span:b[1],mult:b[2],wave:0,wave_mult:0};
+    if(k==9 && talent_rank("k_form3")>=2)s.mult*=1.5; // rank 2 of the node "Finale": the cut all around +50%
     return s;
 }
-/// Next hit of the Samurai's sequence: 1 .. highest unlocked, then 1 again (user 06.12.2026, Bugs & Ideen 19).
+/// Damage factor and radius of the finale's sword circles (_pl or neutral): rank 2 of the node "Ladung" +50%.
+function heavy_ring_shape(_pl=noone) {
+    var area=instance_exists(_pl) ? _pl.spell_area : 1;
+    return {radius:SAM_RING_R*area*(1+talent_stat("sword_reach_pct")),mult:SAM_RING_MULT*(talent_rank("k_form2")>=2 ? 1.5 : 1)};
+}
+/// Hit that follows in the Samurai's sequence (user 08.12.2026): inside a combo its next hit; after combo 1 comes
+/// combo 2 with two charges (second large node); after combo 2 the finale with three charges (fourth large node),
+/// else combo 2 again with the fourth node or combo 1 without it; after the finale combo 1.
+function heavy_seq_peek(_pl) {
+    var n=weapon_hits_unlocked(),p=variable_instance_exists(_pl,"weapon_seq") ? _pl.weapon_seq : 0,ch=global.combo.charge;
+    if(p mod 3!=0)return p+1<=n ? p+1 : 1;
+    if(p==3 && n>=6 && ch>=2)return 4;
+    if(p==6 && n>=9)return ch>=3 ? 7 : (ch>=2 ? 4 : 1);
+    return 1;
+}
+/// Starts the next hit of the sequence. The finale spends the charges; without the fourth node leaving combo 2 does.
 function heavy_seq_next(_pl) {
-    var n=weapon_hits_unlocked(),p=variable_instance_exists(_pl,"weapon_seq") ? _pl.weapon_seq : 0;
-    p++;if(p>n)p=1;_pl.weapon_seq=p;return p;
+    var p=variable_instance_exists(_pl,"weapon_seq") ? _pl.weapon_seq : 0,k=heavy_seq_peek(_pl);
+    if(k==7 || (p==6 && k==1))global.combo.charge=0;
+    _pl.weapon_seq=k;return k;
 }
 function heavy_reset(_pl) {
-    _pl.heavy={on:false,k:0,clock:0,len:0,dir:0,stop:0,counter:false,strokes:[],starts:[0,0,0,0,0,0,0,0],frames:[],finished:false,r:0,el:-1,vel:0};
-    _pl.heavy_counter_until=-10;
+    _pl.heavy={on:false,k:0,clock:0,len:0,dir:0,stop:0,counter:false,strokes:[],starts:[0,0,0,0,0,0,0,0],frames:[],finished:false,r:0,el:-1,vel:0,base:0,glint_t:0};
+    _pl.heavy_counter_until=-10;_pl.heavy_rings=undefined;
     global.heavy_fx=[];
 }
 function heavy_active(_pl) {return instance_exists(_pl) && variable_instance_exists(_pl,"heavy") && is_struct(_pl.heavy) && _pl.heavy.on;}
@@ -62,25 +99,26 @@ function heavy_auto_step(_airborne) {
     if(!variable_instance_exists(id,"heavy") || !is_struct(heavy))heavy_reset(id);
     var H=heavy;
     heavy_fx_step(H.stop>0);
+    heavy_rings_step();
     if(H.on)heavy_step();
     var counter=heavy_counter_until>global.round_seconds;
     if(H.on && !(counter && H.clock>=heavy_blow_end(H)))return;
     if(_airborne || (weapon_cooldown>0 && !counter))return;
-    var nk=(variable_instance_exists(id,"weapon_seq") ? weapon_seq : 0)+1;if(nk>weapon_hits_unlocked())nk=1;
-    var t=combat_nearest(id,heavy_shape(nk,id).radius+8); // a far thrust starts from farther away
+    var t=combat_nearest(id,heavy_shape(heavy_seq_peek(id),id).radius+8); // a far thrust starts from farther away
     if(instance_exists(t))heavy_start(t,counter);
 }
 /// End of the last cut (clock units): after it a counter may cancel the follow-through.
 function heavy_blow_end(_H) {var e=0;for(var i=0;i<array_length(_H.strokes);i++)e=max(e,_H.strokes[i].t1);return e;}
 function heavy_start(_target,_counter) {
     var H=heavy,k=heavy_seq_next(id),T=heavy_hit_table(k),sh=heavy_shape(k,id);
-    H.on=true;H.k=k;H.clock=0;H.stop=0;H.counter=_counter;H.finished=false;H.dir=point_direction(x,y,_target.x,_target.y);
+    H.on=true;H.k=k;H.clock=0;H.glint_t=0;H.stop=0;H.counter=_counter;H.finished=false;H.dir=point_direction(x,y,_target.x,_target.y);
     H.r=sh.radius;H.el=rx_hit_element(k);H.vel=heavy_ramp_el(H.el);
     // pose starts; a counter halves the wind-up (all poses up to the held one)
     var fr=[],st=[],acc=0;for(var i=0;i<8;i++){var f=T.frames[i];if(_counter && i<=T.hold)f=max(2,ceil(f*.5));array_push(fr,f);array_push(st,acc);acc+=f;}
     H.len=acc;H.starts=st;H.frames=fr;
     var gear=variable_instance_exists(id,"weapon_damage_mult") ? weapon_damage_mult : 1;
-    var dmg=max(1,round(round(weapon.damage+player_power*weapon.power_scale)*sh.mult*gear*(1+talent_stat("sword_dmg_pct"))*(_counter ? HEAVY_COUNTER_MULT : 1)));
+    H.base=round(weapon.damage+player_power*weapon.power_scale)*gear*(1+talent_stat("sword_dmg_pct")); // the sword circles start from it
+    var dmg=max(1,round(H.base*sh.mult*(_counter ? HEAVY_COUNTER_MULT : 1)));
     var cuts=0;for(var i=0;i<array_length(T.strokes);i++)if(!variable_struct_exists(T.strokes[i],"wave"))cuts++;
     H.strokes=[];
     for(var i=0;i<array_length(T.strokes);i++) {
@@ -90,9 +128,10 @@ function heavy_start(_target,_counter) {
             dmg:w ? 0 : max(1,round(dmg/cuts)),hits:[],contact:false,started:false,done:false,x:x,y:y,dir:H.dir,
             finisher:!w && (rx_is_finisher(k) || _counter) && i==0,wave_r:sh.wave*spell_area,wave_dmg:round(dmg*sh.wave_mult)});
     }
-    weapon_cooldown=max(24,ceil(weapon.cooldown/(1+weapon_haste)));
+    // cooldown share of the hit: combo 1 the weapon's, the cuts of combo 2 and the finale follow at once
+    weapon_cooldown=T.cd<=0 ? 0 : max(round(24*T.cd),ceil(weapon.cooldown*T.cd/(1+weapon_haste)));
     if(_counter)heavy_counter_until=-10;
-    attack_stage=((k-1) mod 3)+1;attack_hit=k;attack_direction=H.dir;
+    attack_stage=((T.sheet-1) mod 3)+1;attack_hit=T.sheet;attack_direction=H.dir; // the pose sheet of Codex it borrows
     attack_duration=max(1,ceil(H.len/(1+weapon_haste)));attack_timer=attack_duration;
     global.sword_combo_metrics.chains++; // no rim of the reach: the dashed rim is the warning of the enemies (Kampf & Begegnungen 8)
 }
@@ -111,12 +150,20 @@ function heavy_step() {
     // the glint stays on her blade
     for(var i=0;i<array_length(global.heavy_fx);i++){var f=global.heavy_fx[i];if(f.kind=="glint"){f.x=x;f.y=y;}}
     // the blade flashes at the end of the held pose (glanz of Codex at the tip of the blade)
-    var gl=H.starts[heavy_hit_table(H.k).hold+1]-8;
-    if(c0<gl && H.clock>=gl)heavy_fx_add({kind:"glint",x:x,y:y,k:H.k,dir:H.dir,age:0,el:H.vel});
+    var T=heavy_hit_table(H.k),gl=H.starts[T.hold+1]-8;
+    if(c0<gl && H.clock>=gl)heavy_fx_add({kind:"glint",x:x,y:y,k:T.sheet,dir:H.dir,age:0,el:H.vel});
+    // the finale's charging (user 08.12.2026: "aufladen mit leuchtendem Schwert"): the blade flashes faster and faster
+    // and its light grows up to the light of the cut all around her (visual-qa 09.12.2026: before barely visible)
+    if(variable_struct_exists(T,"charge") && H.clock>=H.starts[T.hold] && H.clock<gl) {
+        var q=clamp((H.clock-H.starts[T.hold])/max(1,H.frames[T.hold]),0,1);
+        if(H.clock>=H.glint_t){H.glint_t=H.clock+lerp(16,5,q);heavy_fx_add({kind:"glint",x:x,y:y,k:T.sheet,dir:H.dir,age:0,el:H.vel});}
+        if(floor(c0/10)!=floor(H.clock/10))light_own(x,y-24,60+180*q,weapon_fx_color(H.el,1),.3+.8*q,.25);
+    }
     for(var i=0;i<array_length(H.strokes);i++) {
         var s=H.strokes[i];
         if(!s.started && H.clock>=s.t0) {
             s.started=true;s.x=x;s.y=y;s.dir=H.dir;
+            if(variable_struct_exists(T,"charge"))heavy_rings_begin(H); // the sword circles start with the cut all around her
             if(s.wave) {
                 var wf=class_fx_add("sword_wave",x,y-10,s.wave_dmg,s.wave_r,.42);if(is_struct(wf)){wf.el=H.el;wf.board=true;} // the damage of the wave; its picture is the band
                 heavy_fx_add({kind:"wave",x:x,y:y,dir:H.dir,r0:H.r*.5,r1:max(H.r*.6,s.wave_r),form:s.form,age:0,dur:25,el:H.vel});
@@ -134,6 +181,38 @@ function heavy_step() {
     }
     attack_direction=H.dir;attack_timer=max(1,ceil((H.len-H.clock)/dt));
     if(H.clock>=H.len){H.on=false;attack_timer=0;}
+}
+/// Sword circles of the finale (user 08.12.2026: "danach 5 s lang Schwertkreise mit ihr als Zentrum"): from a quarter
+/// second after the cut all around her, every half second a circle runs out from where she stands to the radius of
+/// heavy_ring_shape and strikes every enemy once when its front passes (a Combo-Hit for the marks of spells). They
+/// carry the element of the node "Ladung", else the finale's. Their picture is the pressure wave of Codex (form 9).
+function heavy_rings_begin(_H) {
+    var rs=heavy_ring_shape(id),el=combo_element(false);if(el<0)el=_H.el;
+    heavy_rings={t:15,left:SAM_RING_COUNT,r:rs.radius,dmg:max(1,round(_H.base*rs.mult)),el:el,vel:heavy_ramp_el(el)};
+}
+function heavy_rings_step() {
+    var R=variable_instance_exists(id,"heavy_rings") ? heavy_rings : undefined;
+    if(is_struct(R) && heavy.stop<=0) { // the hit-stop holds them like the band
+        R.t--;
+        if(R.t<=0) {
+            R.t=SAM_RING_EVERY;R.left--;fg_sfx("heavy_ring");
+            heavy_fx_add({kind:"wave",x:x,y:y,dir:attack_direction,r0:24,r1:R.r,form:9,age:0,dur:SAM_RING_DUR,el:R.vel,ring:true,dmg:R.dmg,hit_el:R.el,hits:[]});
+            if(R.left<=0)heavy_rings=undefined;
+        }
+    }
+    // the fronts strike: their radius from the age of the picture (heavy_fx_step ages it)
+    var L=global.heavy_fx,types=[ObjectMonster,ObjectBossMonster];
+    for(var i=0;i<array_length(L);i++) {
+        var f=L[i];if(f.kind!="wave" || !variable_struct_exists(f,"ring") || f.age>=f.dur)continue; // at the radius it only decays
+        var rr=lerp(f.r0,f.r1,heavy_ease(f.age/f.dur));
+        for(var t=0;t<2;t++)for(var j=0;j<instance_number(types[t]);j++) {
+            var e=instance_find(types[t],j);
+            if(e.hp<=0 || array_contains(f.hits,e.id) || combat_body_distance(e,f.x,f.y-10)>rr)continue;
+            array_push(f.hits,e.id);
+            global.rx_hit={ah_k:9,ah_el:f.hit_el};apply_attack_damage(e,f.dmg,id);global.rx_hit=undefined;
+            if(instance_exists(e) && !boss_is_actor(e) && !elite_is(e))e.hit_stun=max(e.hit_stun,.25);
+        }
+    }
 }
 /// Ease of the blow: fast out of the held pose, slower at the end (stab: the reach of the tip).
 function heavy_ease(_p) {return 1-sqr(1-clamp(_p,0,1));}
@@ -192,7 +271,7 @@ function heavy_fx_age(_list,_n,_frozen,_live) {
         var f=_list[i];
         if(_frozen && (f.kind=="band" || f.kind=="hit" || f.kind=="wave"))continue;
         var a0=f.age;f.age+=_n;
-        var life=f.kind=="band" ? f.dur+16 : (f.kind=="wave" ? f.dur : (f.kind=="hit" ? 16 : (f.kind=="glint" ? 14 : (f.kind=="ground" ? 24 : (f.kind=="frost" ? f.life : 400)))));
+        var life=f.kind=="band" ? f.dur+16 : (f.kind=="wave" ? f.dur+(variable_struct_exists(f,"ring") ? 16 : 0) :(f.kind=="hit" ? 16 : (f.kind=="glint" ? 14 : (f.kind=="ground" ? 24 : (f.kind=="frost" ? f.life : 400)))));
         if(f.kind=="rim" && (!_live || f.t>=f.t_end || (variable_struct_exists(f,"owner") && !instance_exists(f.owner))))life=0;
         if(f.kind=="band" && f.el==2 && a0<f.dur && f.age>=f.dur)array_push(seed,f); // ice: crystals stay on the path of the cut
         if(f.age>=life)array_delete(_list,i,1);
@@ -295,6 +374,15 @@ function heavy_band_draw(_f,_layer) {
             break;
         case "wave": { // the pressure wave of hits 6 and 9 runs out on the ground: two halves from the front to the back
             var p=clamp(_f.age/_f.dur,0,1);row=min(5,floor(p*6));form=_f.form;h=0;R=lerp(_f.r0,_f.r1,heavy_ease(p));head=_f.dir;ext=179.5;
+            if(variable_struct_exists(_f,"ring")) { // a sword circle (visual-qa 09.12.2026): the full head of the wave all
+                // around her, one piece without seams (a huge tail keeps the length profile at its head), full while its
+                // front strikes, decaying only at the radius; before, its back faded and it crumbled into a dotted ring
+                // like the warning of an enemy. Nothing of it closer to her than SAM_RING_CLEAR: it lies on the floor but
+                // is drawn over the figures, and its back would cross her body
+                row=_f.age<_f.dur ? 1 : heavy_band_row(_f);var win=min(34,R-SAM_RING_CLEAR);if(row<0 || win<=0)return;
+                heavy_band_mesh(sh,U,_f,cx,cy,0,row,form,_layer,0,R,head,5760,1,head-180,head+180,tex,uv,trim,0,win);
+                return;
+            }
             heavy_band_mesh(sh,U,_f,cx,cy,0,row,form,_layer,0,R,head,ext,-1,head-.5,head+180,tex,uv,trim);
             heavy_band_mesh(sh,U,_f,cx,cy,0,row,form,_layer,0,R,head,ext,1,head-180,head+.5,tex,uv,trim);
             return;

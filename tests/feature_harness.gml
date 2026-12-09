@@ -178,7 +178,7 @@ function ft_controller_tick() {
             if(!variable_global_exists("class_effects"))global.class_effects=[];
             var fxn=array_length(global.class_effects);attack_fx_discharge(pl,cls,-1,false,0,noone);attack_fx_discharge(pl,cls,2,true,0,noone);
             var fxd=array_length(global.class_effects)-fxn;global.class_effects=[];
-            ft_check(fxd==((cls=="Ranger" || cls=="Samurai") ? 1 : 2),"discharge and flawless discharge show their boards where Codex's board could be used ("+string(fxd)+")");
+            ft_check(fxd==(cls=="Samurai" ? 0 : (cls=="Ranger" ? 1 : 2)),"discharge and flawless discharge show their boards where Codex's board could be used; the Samurai has none since 08.12.2026 ("+string(fxd)+")");
             if(cls=="Mage") { // her fox: follows, leaps in hit 2, gestures in hit 6, visual only
                 with(pl){fox_init();attack_hit=2;fox_prev_timer=0;attack_timer=30;fox_step();}
                 var fox_leap=pl.fox_role=="leap" && pl.fox_state=="leap";
@@ -460,15 +460,28 @@ function ft_controller_tick() {
                 var pre=cls=="Mage" ? "m" : (cls=="Ranger" ? "r" : (cls=="Samurai" ? "k" : "s")),core=pre+"_core",flow=pre+"_flow",keep8=json_stringify(global.talent_ranks),seq="";
                 global.talent_ranks={};talent_rebuild_cache();pl.weapon_seq=0;
                 ft_check(talent_block_reason(flow)!="" && !talent_big_reached(core),"the second large node is locked, the first takes no element before it is bought");
-                if(cls=="Samurai") { // heavy hits (07.12.2026): 1 .. highest unlocked hit, then 1 again; every hit on her resets
+                if(cls=="Samurai") { // three combos (user 08.12.2026, scripts/samurai_heavy): charges lead from combo 1 to combo 2 and the finale
+                    combo_reset();
                     ft_check(weapon_hits_unlocked()==1 && heavy_seq_next(pl)==1 && heavy_seq_next(pl)==1,"Samurai without a large node: hit 1 only");
                     global.talent_ranks[$ core]=2;talent_rebuild_cache();pl.weapon_seq=0;
                     seq="";repeat(4)seq+=string(heavy_seq_next(pl));
-                    ft_check(weapon_hits_unlocked()==3 && seq=="1231","Samurai, first large node rank 2: 1-2-3, then 1 ("+seq+")");
-                    pl.weapon_seq=2;weapon_seq_break(pl);ft_check(pl.weapon_seq==0,"Samurai: damage resets the sequence even without the second large node");
-                    global.talent_ranks[$ flow]=1;talent_rebuild_cache();pl.weapon_seq=0;
-                    seq="";repeat(8)seq+=string(heavy_seq_next(pl));
-                    ft_check(weapon_hits_unlocked()==6 && seq=="12345612","Samurai, second large node: 1-6, then 1 again, no loop 4-5-6 ("+seq+")");
+                    ft_check(weapon_hits_unlocked()==3 && seq=="1231","Samurai, first large node rank 2: combo 1 repeats ("+seq+")");
+                    pl.weapon_seq=2;weapon_seq_break(pl);ft_check(pl.weapon_seq==0,"Samurai: damage sets combo 1 back to its first hit");
+                    global.talent_ranks[$ flow]=1;talent_rebuild_cache();pl.weapon_seq=0;combo_reset();
+                    seq="";repeat(3)seq+=string(heavy_seq_next(pl));var c2a=heavy_seq_peek(pl);global.combo.charge=2;
+                    repeat(4)seq+=string(heavy_seq_next(pl));
+                    ft_check(weapon_hits_unlocked()==6 && c2a==1 && seq=="1234561" && global.combo.charge==0,"Samurai, second large node: combo 2 follows combo 1 only with two charges; without the finale leaving combo 2 spends them ("+seq+")");
+                    pl.weapon_seq=5;weapon_seq_break(pl);var b5=pl.weapon_seq;pl.weapon_seq=6;weapon_seq_break(pl);
+                    ft_check(b5==3 && pl.weapon_seq==6,"Samurai: damage sets only the running combo back (hit 5 to the start of combo 2), a finished combo stays ("+string(b5)+")");
+                    global.talent_ranks[$ pre+"_form3"]=1;talent_rebuild_cache();
+                    pl.weapon_seq=6;global.combo.charge=2;var rep=heavy_seq_next(pl);
+                    pl.weapon_seq=6;global.combo.charge=3;seq="";repeat(4)seq+=string(heavy_seq_next(pl));var spent=global.combo.charge==0;
+                    pl.weapon_seq=8;weapon_seq_break(pl);
+                    ft_check(weapon_hits_unlocked()==9 && rep==4 && seq=="7891" && spent && pl.weapon_seq==8,"Samurai, fourth large node: after combo 2 the finale with three charges (it spends them, then combo 1), combo 2 again with two; damage does not break the finale ("+seq+")");
+                    combo_reset();pl.weapon_seq=3;spell_event_combo(pl);pl.weapon_seq=6;repeat(3)spell_event_combo(pl);var ch3=global.combo.charge;
+                    global.spell_fields=[];pl.weapon_seq=9;spell_event_combo(pl);
+                    ft_check(ch3==3 && global.combo.charge==3 && global.combo.flawless==0 && array_length(global.spell_fields)==0,"Samurai: Combo-Hits of combos 1 and 2 load up to three charges, the finale gives none, nothing discharges by itself");
+                    variable_struct_remove(global.talent_ranks,pre+"_form3");talent_rebuild_cache();combo_reset();
                 } else {
                 ft_check(weapon_hits_unlocked()==1 && weapon_seq_advance(pl)==1 && weapon_seq_advance(pl)==1,"without a large node the sequence is hit 1 only");
                 global.talent_ranks[$ core]=1;talent_rebuild_cache();pl.weapon_seq=0;
@@ -485,7 +498,7 @@ function ft_controller_tick() {
                 ft_check(seq=="1234","damage breaks the flow: the sequence starts again at hit 1 ("+seq+")");
                 }
                 pl.weapon_seq=5;pl.dodge_timer=0;var hp8=pl.hp;player_receive_damage(pl,3,"all");
-                ft_check(pl.hp<hp8 && pl.weapon_seq==0,"a real hit on the player resets the sequence ("+string(hp8-pl.hp)+")");
+                ft_check(pl.hp<hp8 && pl.weapon_seq==(cls=="Samurai" ? 3 : 0),"a real hit on the player resets the sequence (the Samurai: the running combo) ("+string(hp8-pl.hp)+")");
                 pl.hp=pl.max_hp;
                 var kd=ft_spawn_dummy(pl.x+40,pl.y);apply_attack_damage(kd,5,pl,0);
                 ft_check(kd.knock_vx==0 && kd.knock_vy==0 && kd.hp<kd.max_hp,"a hit of the auto attack pushes no enemy back (user 07.12.2026, all classes)");instance_destroy(kd);
@@ -495,13 +508,14 @@ function ft_controller_tick() {
                     with(pl){weapon_cooldown=0;heavy_auto_step(false);weapon_cooldown=99;repeat(100)heavy_auto_step(false);}
                     ft_check(pl.weapon_seq==1 && !pl.heavy.on && d.hp<h0 && d.hit_stun>0 && d.knock_vx==0 && d.knock_vy==0 && d.x==dx0 && d.y==dy0,"Samurai hit 1 is one heavy hit: it lands, the enemy staggers in place, no knockback ("+string(h0-d.hp)+" damage)");
                     ft_check(global.sword_combo_metrics.finishers==fin0,"hit 1 is no finisher");
+                    combo_reset();global.combo.charge=1;
                     pl.weapon_seq=2;with(pl){weapon_cooldown=0;heavy_auto_step(false);weapon_cooldown=99;repeat(120)heavy_auto_step(false);}
-                    ft_check(pl.weapon_seq==3 && global.sword_combo_metrics.finishers==fin0+1,"hit 3 is a finisher: it calls the combo finish once");
+                    ft_check(pl.weapon_seq==3 && global.sword_combo_metrics.finishers==fin0+1 && global.combo.charge==2,"hit 3 is a Combo-Hit: it calls the combo finish once and gives a charge");
                     var h1=d.hp;pl.heavy_counter_until=global.round_seconds+2;
                     with(pl){weapon_cooldown=99;heavy_auto_step(false);}
                     var ctr=pl.heavy.on && pl.heavy.counter && pl.heavy_counter_until<0;
-                    with(pl){repeat(120)heavy_auto_step(false);}
-                    ft_check(ctr && d.hp<h1 && pl.weapon_seq==4 && global.sword_combo_metrics.finishers==fin0+2,"after a perfect dodge the next hit comes at once as a counter (in the cooldown), keeps the sequence and counts as a finisher");
+                    with(pl){repeat(40){heavy_auto_step(false);weapon_cooldown=99;}} // no further hit starts
+                    ft_check(ctr && d.hp<h1 && pl.weapon_seq==4 && global.sword_combo_metrics.finishers==fin0+2,"after a perfect dodge the next hit comes at once as a counter (in the cooldown), keeps the sequence (combo 2 with two charges) and counts as a Combo-Hit");
                     // an enemy's heavy strike (scripts/foe_heavy): a roll that meets the blow is a perfect dodge
                     var g=ft_spawn_dummy(pl.x+50,pl.y);g.damage=5;foe_heavy_enable(g);g.fh_cd=0;global.foe_heavy_m=undefined;var M=foe_heavy_metrics();
                     var hp9=pl.hp,began=foe_heavy_step(g,1/60);
@@ -512,13 +526,29 @@ function ft_controller_tick() {
                     ft_check(pl.heavy_counter_until>global.round_seconds,"the perfect dodge gives the Samurai a counter");
                     g.fh_state=undefined;g.fh_cd=0;g.hit_stun=0;M.next=0;pl.heavy_counter_until=-10;
                     foe_heavy_step(g,1/60);repeat(round(foe_heavy_config(g).wind*60)+12)foe_heavy_step(g,1/60);
-                    ft_check(M.strikes==2 && M.hits==1 && pl.hp<hp9 && pl.weapon_seq==0,"a heavy strike that is not dodged hits the hero and resets her sequence");
+                    ft_check(M.strikes==2 && M.hits==1 && pl.hp<hp9 && pl.weapon_seq==3,"a heavy strike that is not dodged hits the hero and sets her running combo back");
                     g.fh_state=undefined;g.fh_cd=0;g.hit_stun=0;M.next=0;
                     var b3=foe_heavy_step(g,1/60);repeat(10)foe_heavy_step(g,1/60);g.hit_stun=.4;foe_heavy_step(g,1/60);var armour=is_struct(g.fh_state);
                     g.elem_frozen_until=global.round_seconds+2;foe_heavy_step(g,1/60);
                     ft_check(b3 && armour && !is_struct(g.fh_state) && M.strikes==3 && M.hits==1,"a short stagger does not break an enemy's wind-up, a freeze does");
                     g.elem_frozen_until=0;g.hit_stun=0;
                     pl.hp=pl.max_hp;instance_destroy(g);global.foe_heavy_fx=[];heavy_reset(pl);
+                    // combo 2 (user 08.12.2026): three cuts all around her in about half a second, also behind her
+                    var d2=ft_spawn_dummy(pl.x-50,pl.y),h2=d2.hp,hd=d.hp,c2t=-1;pl.weapon_seq=3;global.combo.charge=2;pl.heavy_counter_until=-10;
+                    with(pl){weapon_cooldown=0;for(var s=0;s<70;s++){heavy_auto_step(false);if(c2t<0 && weapon_seq==6 && !heavy.on)c2t=s;}}
+                    ft_check(c2t>0 && c2t<=40 && d2.hp<h2 && d.hp<hd && global.combo.charge==3,"Samurai combo 2: three cuts all around her in about half a second hit the enemies before and behind her, the Combo-Hit gives the third charge ("+string(c2t)+" frames)");
+                    // the finale (fourth large node): two quick blows, two seconds of charging, the cut all around her, five
+                    // seconds of sword circles out to 400 px; damage on her does not break it
+                    global.talent_ranks[$ pre+"_form3"]=1;talent_rebuild_cache();heavy_reset(pl);
+                    var d3=ft_spawn_dummy(pl.x+300,pl.y),h3=d3.hp,hb=d2.hp;
+                    with(pl){weapon_cooldown=0;repeat(70)heavy_auto_step(false);}
+                    var charging=pl.weapon_seq==9 && pl.heavy.on && pl.heavy.clock<pl.heavy.starts[3],fin_spent=global.combo.charge==0;
+                    pl.dodge_timer=0;pl.guard_time=0;player_receive_damage(pl,1);weapon_seq_break(pl);var kept=pl.weapon_seq==9 && pl.heavy.on;pl.hp=pl.max_hp;
+                    with(pl){repeat(130)heavy_auto_step(false);}
+                    var cut=d2.hp<hb && is_struct(pl.heavy_rings) && d3.hp==h3;
+                    with(pl){repeat(330){heavy_auto_step(false);weapon_cooldown=99;}}
+                    ft_check(charging && fin_spent && kept && cut && !is_struct(pl.heavy_rings) && d3.hp<h3,"Samurai finale: hits 7 and 8, then she charges (the charges are spent), a hit does not break it, the cut all around her starts the sword circles, they reach 300 px and end after five seconds");
+                    variable_struct_remove(global.talent_ranks,pre+"_form3");talent_rebuild_cache();combo_reset();heavy_reset(pl);instance_destroy(d2);instance_destroy(d3);
                 } else if(cls=="Sword") {
                     var d=ft_spawn_dummy(pl.x+60,pl.y);pl.weapon_seq=0;
                     with(pl){sword_combo_active=false;weapon_cooldown=0;master_sword_start(d);repeat(80){sword_combo_clock+=1;if(sword_combo_active)master_sword_step();}}
@@ -1365,8 +1395,8 @@ function ft_controller_tick() {
                 global.ft_cc=0;global.ft_ccf=0;global.ft_ccfail="";global.ft_ccx=pl.x;global.ft_ccy=pl.y;
             }
             if(f>=4) {
-                var c=global.ft_cc,CLS=["Sword","Mage","Ranger","Samurai"];
-                if(c>=32){ft_check(global.ft_ccfail=="","all 32 discharges (four classes, plain and three elements, charge and flawless) hit"+(global.ft_ccfail=="" ? "" : " (missing: "+global.ft_ccfail+")"));
+                var c=global.ft_cc,CLS=["Sword","Mage","Ranger"]; // the Samurai spends her charges in her finale (08.12.2026)
+                if(c>=24){ft_check(global.ft_ccfail=="","all 24 discharges (three classes, plain and three elements, charge and flawless) hit"+(global.ft_ccfail=="" ? "" : " (missing: "+global.ft_ccfail+")"));
                     ft_clear();global.spell_fields=[];combo_reset();global.talent_ranks=json_parse(global.ft_cc_keep);talent_rebuild_cache();apply_passives(pl);pl.x=global.ft_ccx;pl.y=global.ft_ccy;pl.hp=pl.max_hp;
                     global.ft_stage=19;global.ft_frame=0;break;}
                 var cls=CLS[c div 8],el=((c mod 8) div 2)-1,fl=(c mod 2)==1,vf=global.ft_ccf;

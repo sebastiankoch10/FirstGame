@@ -41,19 +41,31 @@ function hud_layout() {
 }
 /// Auto-hit sequence above the slots (user 01.12.2026: "mega cool", about twice as wide as three slots): six segments,
 /// the unlocked ones lit, the current one bright and raised; gold while 4-5-6 repeat, a red blink when damage has just
-/// broken the flow (large talent nodes, talents.gml). Locked hits stay dark outlines.
+/// broken the flow (large talent nodes, talents.gml). Locked hits stay dark outlines. The Samurai (user 08.12.2026):
+/// her charge points stand in the gaps between the combos, two before combo 2 and three before the finale, so the bar
+/// shows when the next combo comes.
 function hud_combo_draw(_ui) {
     if(!instance_exists(ObjectPlayer))return;
     var pl=ObjectPlayer,n=weapon_hits_unlocked();if(n<=1)return;
     // only the unlocked hits get a bar (user 04.12.2026: "wenn ich nur 3 Auto-Hits geskillt habe ... nicht 6 Balken"); the bars
     // keep the width they have in the full row of six (nine with the fourth large node) and the row stays centred, so it
     // grows with every node
-    var segs=n>=9 ? 9 : 6;
-    var k=variable_instance_exists(pl,"weapon_seq") ? pl.weapon_seq : 0,flow=n>=6 && k>=4,gap=4,sw=(_ui.combo_x1-_ui.combo_x0-(segs-1)*gap)/segs,yy=_ui.combo_y,hh=_ui.combo_h;
-    var shown=min(n,segs),bx=_ui.combo_x0+((segs-shown)*(sw+gap))*.5;
+    var segs=n>=9 ? 9 : 6,sam=talent_class_key()=="Samurai" && n>=6,bg=sam ? 34 : 4; // bg: gap between the combos
+    var k=variable_instance_exists(pl,"weapon_seq") ? pl.weapon_seq : 0,flow=n>=6 && k>=4,gap=4,yy=_ui.combo_y,hh=_ui.combo_h;
+    var sw=(_ui.combo_x1-_ui.combo_x0-(segs-1)*gap-(segs div 3-1)*(bg-gap))/segs;
+    var shown=min(n,segs),wide=shown*sw+(shown-1)*gap+(ceil(shown/3)-1)*(bg-gap),bx=_ui.combo_x0+(_ui.combo_x1-_ui.combo_x0-wide)*.5;
     var broken=variable_instance_exists(pl,"weapon_seq_broken") && global.round_seconds-pl.weapon_seq_broken<.8;
+    if(sam)for(var b=1;b<ceil(shown/3);b++) { // the charge points in the gap after combo b (two before combo 2, three before the finale)
+        var need=b+1,gx=bx+3*b*(sw+gap)+(b-1)*(bg-gap)-gap+bg*.5,ch=global.combo.charge,ready=ch>=need,cy=yy+hh*.5;
+        for(var j=0;j<need;j++) {
+            var cx=round(gx+(j-(need-1)*.5)*9),on=j<ch;
+            draw_set_alpha(.8);draw_set_color(make_color_rgb(8,12,20));draw_triangle(cx,cy-6,cx+5,cy,cx,cy+6,false);draw_triangle(cx,cy-6,cx-5,cy,cx,cy+6,false);draw_set_alpha(1);
+            draw_set_color(on ? (ready ? make_color_rgb(200,232,255) : make_color_rgb(140,200,255)) : make_color_rgb(60,70,90));
+            draw_triangle(cx,cy-4,cx+3,cy,cx,cy+4,false);draw_triangle(cx,cy-4,cx-3,cy,cx,cy+4,false);
+        }
+    }
     for(var i=1;i<=shown;i++) {
-        var x0=round(bx+(i-1)*(sw+gap)),x1=round(x0+sw),cur=i==k,lift=cur ? 2 : 0;
+        var x0=round(bx+(i-1)*(sw+gap)+(sam ? floor((i-1)/3)*(bg-gap) : 0)),x1=round(x0+sw),cur=i==k,lift=cur ? 2 : 0;
         draw_set_alpha(.7);draw_set_color(make_color_rgb(8,12,20));draw_rectangle(x0-1,yy-1-lift,x1+1,yy+hh+1,false);draw_set_alpha(1);
         var col=cur ? (flow ? make_color_rgb(255,214,120) : c_white) : (i<k ? make_color_rgb(150,160,176) : make_color_rgb(70,80,98));
         if(i>=4 && !cur)col=merge_color(col,make_color_rgb(190,150,80),.35); // 4-6: the second large node

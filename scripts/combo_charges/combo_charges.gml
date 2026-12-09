@@ -4,11 +4,14 @@
 /// Makellos": hits 7-9 (loop 7-8-9); every hit 9 while untouched gives a flawless charge, three discharge big; any hit
 /// (also one on a shield) clears them. The element of the node decides the discharge (B: a twist, D: the form). Pictures
 /// are first versions of the agent until Codex delivers (FirstGame_ArtPack/vfx/AUFTRAG_CODEX_ATTACKEN_2026-12.md).
+/// The Samurai (user 08.12.2026): her charges belong to her combos (scripts/samurai_heavy). Combo-Hits of combos 1 and
+/// 2 load them from the second large node on, up to three; they never discharge by themselves, her finale spends them.
+/// She has no flawless charges.
 global.combo={charge:0,flawless:0,flash:0,lost:0,thunder:0,thunder_t:0};
 function combo_reset() {global.combo={charge:0,flawless:0,flash:0,lost:0,thunder:0,thunder_t:0};}
 function combo_prefix() {var c=talent_core_id();return c=="" ? "s" : string_copy(c,1,1);}
-function combo_has_charge() {return talent_stat("combo_charge")>0;}
-function combo_has_nine() {return talent_stat("weapon_nine")>0 && talent_stat("weapon_flow")>0;}
+function combo_has_charge() {return talent_class_key()=="Samurai" ? talent_stat("weapon_flow")>0 : talent_stat("combo_charge")>0;}
+function combo_has_nine() {return talent_class_key()!="Samurai" && talent_stat("weapon_nine")>0 && talent_stat("weapon_flow")>0;}
 /// Element of the node that owns the discharge (-1 plain): "_form2" the charge, "_form3" the flawless one.
 function combo_element(_flawless) {var nid=combo_prefix()+(_flawless ? "_form3" : "_form2");return talent_big_reached(nid) ? talent_big_active(nid) : -1;}
 function combo_flawless(_pl) {return global.combo.flawless;}
@@ -21,12 +24,14 @@ function combo_power(_pl,_flawless) {
 function combo_charge_add(_pl,_n) {
     if(!combo_has_charge() || !instance_exists(_pl))return;
     var C=global.combo;C.charge+=_n;C.flash=.35;fg_sfx("spell_upgrade");
+    if(talent_class_key()=="Samurai"){C.charge=min(C.charge,3);return;} // she spends them in her finale
     if(C.charge>=3){C.charge=0;combo_discharge(_pl,false);}
 }
-/// The combo finish (spell_event_combo): a charge; a hit 9 while untouched, a flawless charge.
+/// The combo finish (spell_event_combo): a charge; a hit 9 while untouched, a flawless charge. The Samurai: a charge
+/// from the Combo-Hits of combos 1 and 2 (the finale spent them).
 function combo_on_finish(_pl) {
-    
     var k=variable_instance_exists(_pl,"weapon_seq") ? _pl.weapon_seq : 0;
+    if(talent_class_key()=="Samurai"){if(combo_has_charge() && k<7)combo_charge_add(_pl,(spell_var(AB3_DESPAIR,"honor") && ab3_desperate(_pl)) ? 2 : 1);return;}
     if(combo_has_charge())combo_charge_add(_pl,(spell_var(AB3_DESPAIR,"honor") && ab3_desperate(_pl)) ? 2 : 1);
     if(combo_has_nine() && k>=9) {
         var C=global.combo;C.flawless++;C.flash=.35;fg_sfx("ui_click");
@@ -40,7 +45,9 @@ function combo_on_hit(_pl) {
 /// Discharge: the class gives the form; for the charge (B) the element adds a twist, for the flawless one (D) the element
 /// decides the form.
 function combo_discharge(_pl,_flawless,_cls=undefined,_el=undefined) { // class and element can be given (tests)
-    var cls=is_undefined(_cls) ? talent_class_key() : _cls,el=is_undefined(_el) ? combo_element(_flawless) : _el,pw=combo_power(_pl,_flawless),x0=_pl.x,y0=_pl.y-10;
+    var cls=is_undefined(_cls) ? talent_class_key() : _cls;
+    if(cls=="Samurai")return; // her finale replaces discharge and flawless forms (user 08.12.2026, scripts/samurai_heavy)
+    var el=is_undefined(_el) ? combo_element(_flawless) : _el,pw=combo_power(_pl,_flawless),x0=_pl.x,y0=_pl.y-10;
     var dir=variable_instance_exists(_pl,"attack_direction") ? _pl.attack_direction : 0,t=combat_nearest(_pl,420);
     if(instance_exists(t))dir=point_direction(_pl.x,_pl.y-10,t.x,t.y-10);
     // a discharge with a board of Codex shows only that board (03.12.2026: old effects go where a new one overlaps): no
@@ -54,7 +61,6 @@ function combo_discharge(_pl,_flawless,_cls=undefined,_el=undefined) { // class 
             case "Sword":spell_field_add(-3,"cx_storm",x0,y0,170,round(pw*1.1),1.05,0,{el:el,board:bd});break;
             case "Mage":spell_field_add(-3,"cx_wave",x0,y0,240,round(pw*2.4),.7,4,{el:el,board:bd});break;
             case "Ranger":{var tg=instance_exists(t) ? t : _pl;spell_field_add(-3,"cx_rain",tg.x,tg.y-10,115,round(pw*.9),1.3,0,{el:el,board:bd});break;}
-            default:spell_field_add(-3,"cx_iai",x0,y0,22,round(pw*4),.8,0,{el:el,angle:dir,board:bd});break;
         }
         return;
     }
@@ -74,17 +80,13 @@ function combo_discharge(_pl,_flawless,_cls=undefined,_el=undefined) { // class 
         case "Ranger":
             spell_field_add(-3,"cx_ally",x0,y0-30,80,round(pw*(el==0 ? .8 : 1.5)),10,el==0 ? 1 : (el==1 ? 2 : (el==2 ? 3 : 0)),{style:el==0 ? "phoenix" : (el==1 ? "wolf" : (el==2 ? "eagle" : "falcon")),every:el==0 ? .25 : .6,el:el});
             break;
-        default:
-            if(el==1){var r=combat_view_rect(0),list=[];with(ObjectMonster)if(hp>0 && !boss_is_actor(id) && point_in_rectangle(x,y,r.left,r.top,r.right,r.bottom)){hit_stun=max(hit_stun,2.2);array_push(list,id);}spell_field_add(-3,"cx_stop",x0,y0,0,pw*3,2.3,2,{el:el,list:list});}
-            else if(el==2){_pl.guard_time=max(variable_instance_exists(_pl,"guard_time") ? _pl.guard_time : 0,1.2);spell_field_add(-3,"cx_dash",x0,y0,0,pw*3,1,3,{el:el,left:8});}
-            else spell_field_add(-3,"cx_ally",x0-30,y0,70,round(pw*1.4),10,el==0 ? 1 : 4,{style:"clone",every:.45,el:el,boom:el==0});
     }
 }
 function combo_discharge_name(_cls,_el,_flawless) {
-    if(!_flawless)return _cls=="Sword" ? "Kettensturm" : (_cls=="Mage" ? "Arkane Welle" : (_cls=="Ranger" ? "Pfeilregen" : "Iai-Schnitt"));
+    if(!_flawless)return _cls=="Mage" ? "Arkane Welle" : (_cls=="Ranger" ? "Pfeilregen" : "Kettensturm");
     var N={Sword:["Meteorball","Frostkoloss","Donnerkette","Titanenball"],Mage:["Drachenatem","Frostsphaere","Gewitterkrone","Sternenstrahl"],
-        Ranger:["Phoenix","Frostwolf","Sturmadler","Falke"],Samurai:["Flammenklon","Zeitstillstand","Blitzschritt","Schattenklon"]};
-    var row=variable_struct_exists(N,_cls) ? N[$ _cls] : N.Samurai;return row[_el>=0 && _el<=2 ? _el : 3];
+        Ranger:["Phoenix","Frostwolf","Sturmadler","Falke"]};
+    var row=variable_struct_exists(N,_cls) ? N[$ _cls] : N.Sword;return row[_el>=0 && _el<=2 ? _el : 3];
 }
 /// The element twist of a charge discharge at a place: fire leaves burning ground, ice freezes, lightning strikes.
 function combo_twist(_el,_x,_y,_r,_pw) {
@@ -127,14 +129,6 @@ function combo_field_step(_f,_dt) {
         case "cx_rain": // Pfeilregen: waves of arrows on the group
             if(_f.age>=_f.next && _f.ticks<6){_f.next=_f.age+.2;_f.ticks++;combo_area(_f.x,_f.y,_f.radius,_f.damage);if(_f.ticks==6)combo_twist(_f.el,_f.x,_f.y,_f.radius,_f.damage);}
             break;
-        case "cx_iai": // Iai-Schnitt: a line across the screen after a breath
-            if(_f.ticks==0 && _f.age>=.3){_f.ticks=1;var ex=_f.x+lengthdir_x(520,_f.angle),ey=_f.y+lengthdir_y(520,_f.angle);
-                var v=spell_targets((_f.x+ex)*.5,(_f.y+ey)*.5,290);for(var i=0;i<array_length(v);i++)if(boss_point_segment_distance(v[i].x,v[i].y-10,_f.x,_f.y,ex,ey)<=_f.radius+v[i].contact_radius)apply_attack_damage(v[i],_f.damage,pl,-3);
-                if(_f.el==2){_f.angle2=_f.angle+90;var cx=(_f.x+ex)*.5,cy=(_f.y+ey)*.5,ax=cx-lengthdir_x(200,_f.angle2),ay=cy-lengthdir_y(200,_f.angle2),bx=cx+lengthdir_x(200,_f.angle2),by=cy+lengthdir_y(200,_f.angle2);var w=spell_targets(cx,cy,210);for(var i=0;i<array_length(w);i++)if(boss_point_segment_distance(w[i].x,w[i].y-10,ax,ay,bx,by)<=_f.radius+w[i].contact_radius)apply_attack_damage(w[i],_f.damage*.6,pl,-3);}
-                if(_f.el==0)for(var s=0;s<6;s++)spell_field_add(-3,"cx_burn",_f.x+lengthdir_x(60+s*80,_f.angle),_f.y+lengthdir_y(60+s*80,_f.angle),34,max(1,round(_f.damage*.06)),2,1);
-                if(_f.el==1){var z=spell_targets((_f.x+ex)*.5,(_f.y+ey)*.5,290);for(var i=0;i<array_length(z);i++)if(!boss_is_actor(z[i]) && boss_point_segment_distance(z[i].x,z[i].y-10,_f.x,_f.y,ex,ey)<=40)z[i].hit_stun=max(z[i].hit_stun,1.5);}
-                fx_shock(_f.x+lengthdir_x(260,_f.angle),_f.y+lengthdir_y(260,_f.angle),90,3);}
-            break;
         case "cx_burn": // burning ground of a fire twist
             if(_f.age>=_f.next){_f.next=_f.age+.5;var v=spell_targets(_f.x,_f.y,_f.radius);for(var i=0;i<array_length(v);i++){apply_attack_damage(v[i],_f.damage,pl,-3);v[i].burn_time=max(v[i].burn_time,60);}}
             break;
@@ -165,11 +159,11 @@ function combo_field_step(_f,_dt) {
             if(_f.age>=_f.next){_f.next=_f.age+.15;var ex=_f.x+lengthdir_x(460,_f.angle),ey=_f.y+lengthdir_y(460,_f.angle),v=spell_targets((_f.x+ex)*.5,(_f.y+ey)*.5,250);
                 for(var i=0;i<array_length(v);i++)if(boss_point_segment_distance(v[i].x,v[i].y-10,_f.x,_f.y,ex,ey)<=_f.radius+v[i].contact_radius){apply_attack_damage(v[i],_f.damage,pl,-3);if(_f.el==0)v[i].burn_time=max(v[i].burn_time,60);}}
             break;}
-        case "cx_ally": { // companions and clones: walk to the nearest enemy and strike it
-            // they appear and vanish through the technique book (K46 Beschwoerung, Vergehen), clones and the knight as well
+        case "cx_ally": { // companions: walk to the nearest enemy and strike it
+            // they appear and vanish through the technique book (K46 Beschwoerung, Vergehen), the knight as well
             if(!variable_struct_exists(_f,"summoned")){_f.summoned=true;tech_summon(_f.x,_f.y,_f.element,0);}
             if(_f.age>=_f.duration-.3 && !variable_struct_exists(_f,"vanished")){_f.vanished=true;tech_summon(_f.x,_f.y,_f.element,0,true);}
-            var t=combat_nearest(pl,420),goal_x=pl.x+(_f.style=="clone" || _f.style=="golem" ? -30 : 0),goal_y=pl.y-(_f.style=="falcon" || _f.style=="eagle" || _f.style=="phoenix" ? 50 : 0);
+            var t=combat_nearest(pl,420),goal_x=pl.x+(_f.style=="golem" ? -30 : 0),goal_y=pl.y-(_f.style=="falcon" || _f.style=="eagle" || _f.style=="phoenix" ? 50 : 0);
             if(_f.style=="phoenix"){goal_x=pl.x+lengthdir_x(120,_f.age*120);goal_y=pl.y-20+lengthdir_y(80,_f.age*120);}
             else if(instance_exists(t)){goal_x=t.x;goal_y=t.y-(_f.style=="falcon" || _f.style=="eagle" ? 40 : 0);}
             var sp=(_f.style=="falcon" || _f.style=="eagle") ? 360 : 220,dd=point_distance(_f.x,_f.y,goal_x,goal_y),a=point_direction(_f.x,_f.y,goal_x,goal_y);
@@ -181,14 +175,6 @@ function combo_field_step(_f,_dt) {
             _f.strike=max(0,(variable_struct_exists(_f,"strike") ? _f.strike : 0)-_dt);
             if(_f.age>=_f.duration-.05 && variable_struct_exists(_f,"boom") && _f.boom && !variable_struct_exists(_f,"ended")){_f.ended=true;combo_area(_f.x,_f.y,120,_f.damage*3);fxp_impact(_f.x,_f.y,1,.8);fg_sfx("explosion");}
             break;}
-        case "cx_stop": // Zeitstillstand: after two seconds every frozen enemy takes all the cuts at once
-            if(_f.ticks==0 && _f.age>=2){_f.ticks=1;for(var i=0;i<array_length(_f.list);i++){var e=_f.list[i];if(instance_exists(e) && e.hp>0){apply_attack_damage(e,_f.damage,pl,-3);chain_segment_add(e.x-24,e.y-30,e.x+24,e.y+6,1);}}fx_shock(pl.x,pl.y,260,3);}
-            break;
-        case "cx_dash": // Blitzschritt: the samurai jumps through up to eight enemies
-            if(_f.left>0 && _f.age>=_f.next){_f.next=_f.age+.1;var t=combat_nearest(pl,360);
-                if(instance_exists(t)){var ox=pl.x,oy=pl.y;chain_segment_add(pl.x,pl.y-14,t.x,t.y-14,2);pl.x=t.x+lengthdir_x(16,point_direction(ox,oy,t.x,t.y));pl.y=t.y+lengthdir_y(16,point_direction(ox,oy,t.x,t.y));scenery_resolve(pl,ox,oy);apply_attack_damage(t,_f.damage,pl,-3);}
-                _f.left--;}
-            break;
         default:rx_field_step(_f,_dt); // fields of the reactions (scripts/reactions)
     }
 }
@@ -202,7 +188,6 @@ function combo_field_draw(_f,_k) {
             return true;
         case "cx_wave": var rr=_f.radius*clamp(_f.age/_f.duration,0,1);draw_set_alpha(.6*_k);draw_set_color(style_ramp(4)[1]);draw_ellipse(_f.x-rr,_f.y-rr*.55,_f.x+rr,_f.y+rr*.55,true);draw_set_alpha(.3*_k);draw_ellipse(_f.x-rr*.9,_f.y-rr*.5-8,_f.x+rr*.9,_f.y+rr*.5-8,true);return true;
         case "cx_rain": for(var i=0;i<10;i++){var a=i*36+_f.age*50,r=_f.radius*((i*7) mod 10)/10,px=_f.x+lengthdir_x(r,a),py=_f.y+lengthdir_y(r*.5,a),fall=((_f.age*3+i*.1) mod 1);draw_set_alpha(.4*_k);draw_set_color(c_black);draw_ellipse(px-3,py-1,px+3,py+1,false);draw_set_alpha(.9*_k);draw_set_color(style_ramp(0)[1]);draw_line(px-6*(1-fall),py-90*(1-fall),px,py-80*(1-fall)+10);}return true;
-        case "cx_iai": if(_f.ticks>0){var ex=_f.x+lengthdir_x(520,_f.angle),ey=_f.y+lengthdir_y(520,_f.angle),q=clamp(1-(_f.age-.3)/.5,0,1);vfx_glow_line(_f.x,_f.y,ex,ey,10,ec,.5*q*_k);vfx_pixel_line(_f.x,_f.y,ex,ey,2,c_white,q*_k);if(variable_struct_exists(_f,"angle2")){var cx=(_f.x+ex)*.5,cy=(_f.y+ey)*.5;vfx_pixel_line(cx-lengthdir_x(200,_f.angle2),cy-lengthdir_y(200,_f.angle2),cx+lengthdir_x(200,_f.angle2),cy+lengthdir_y(200,_f.angle2),2,ec,q*_k);}}else{draw_set_alpha(.5*_k);draw_set_color(c_white);draw_circle(pl.x,pl.y-14,6+_f.age*20,true);}return true;
         case "cx_burn":case "cx_meteorball":
             if(variable_struct_exists(_f,"rxf"))return true; // magma of a reaction: its form of Codex (rx_fx_draw)
             if(_f.kind=="cx_meteorball" && _f.ticks==0){var p=clamp(_f.age/.7,0,1),bx=lerp(_f.x-160,_f.x,p),by=lerp(_f.y-340,_f.y,p);draw_set_alpha(.25+.4*p);draw_set_color(c_black);draw_ellipse(_f.x-_f.radius*.4*p,_f.y-_f.radius*.15*p,_f.x+_f.radius*.4*p,_f.y+_f.radius*.15*p,false);draw_set_alpha(1);draw_set_color(style_ramp(5)[3]);draw_circle(bx,by,22,false);draw_set_color(style_ramp(1)[1]);draw_circle(bx-6,by-6,10,false);for(var s=0;s<8;s++){var a=s*45;draw_set_color(style_ramp(5)[1]);draw_triangle(bx+lengthdir_x(20,a-8),by+lengthdir_y(20,a-8),bx+lengthdir_x(20,a+8),by+lengthdir_y(20,a+8),bx+lengthdir_x(30,a),by+lengthdir_y(30,a),false);}vfx_pixel_streak(bx-80,by-160,bx,by,style_ramp(1)[2],.9);return true;}
@@ -234,7 +219,6 @@ function combo_field_draw(_f,_k) {
                     if(_f.style=="phoenix"){draw_set_alpha(.3*_k);draw_set_color(style_ramp(1)[2]);draw_ellipse(_f.x-_f.radius,_f.y+up-_f.radius*.4,_f.x+_f.radius,_f.y+up+_f.radius*.4,false);}
                     draw_set_alpha(1);return true;}}
             switch(_f.style) {
-                case "clone":draw_sprite_ext(pl.sprite_index,pl.image_index,_f.x,_f.y,pl.image_xscale*fc,pl.image_yscale,0,_f.el==0 ? make_color_rgb(255,150,80) : make_color_rgb(110,90,160),.75*_k);break;
                 case "golem":case "knight":draw_set_color(make_color_rgb(120,190,230));draw_rectangle(_f.x-12,_f.y-30+bob,_f.x+12,_f.y,false);draw_set_color(make_color_rgb(220,245,255));draw_rectangle(_f.x-12,_f.y-30+bob,_f.x-4,_f.y-6,false);draw_set_color(make_color_rgb(90,90,100));draw_circle(_f.x+16*fc,_f.y-18+bob,7,false);break;
                 case "wolf":draw_set_color(make_color_rgb(170,215,240));draw_ellipse(_f.x-14,_f.y-14+bob,_f.x+14,_f.y-2+bob,false);draw_circle(_f.x+13*fc,_f.y-14+bob,6,false);draw_set_color(c_white);draw_triangle(_f.x+11*fc,_f.y-20+bob,_f.x+15*fc,_f.y-20+bob,_f.x+13*fc,_f.y-26+bob,false);break;
                 default: { // falcon, eagle, phoenix: wings beating above the shadow
@@ -245,14 +229,12 @@ function combo_field_draw(_f,_k) {
             }
             if(variable_struct_exists(_f,"strike") && _f.strike>0){draw_set_alpha(_f.strike*4*_k);draw_set_color(ec);draw_circle(_f.x+14*fc,_f.y-12,10,true);}
             return true;}
-        case "cx_stop":if(_f.ticks==0){draw_set_alpha(.14*_k);draw_set_color(style_ramp(2)[1]);var r=combat_view_rect(0);draw_rectangle(r.left,r.top,r.right,r.bottom,false);}return true;
-        case "cx_dash":return true;
     }
     return rx_field_draw(_f,_k); // fields of the reactions (scripts/reactions)
 }
 /// The charges beside the auto-hit bar and the glow of the hero before a discharge.
 function combo_hud_draw(_ui) {
-    if(!instance_exists(ObjectPlayer))return;
+    if(!instance_exists(ObjectPlayer) || talent_class_key()=="Samurai")return; // hers stand between the combos (hud_combo_draw)
     var C=global.combo,x0=_ui.combo_x1+10,yy=_ui.combo_y+_ui.combo_h/2;
     if(combo_has_charge())for(var i=0;i<3;i++){var on=i<C.charge,cx=x0+i*14;draw_set_alpha(.8);draw_set_color(make_color_rgb(8,12,20));draw_triangle(cx,yy-7,cx+6,yy,cx,yy+7,false);draw_triangle(cx,yy-7,cx-6,yy,cx,yy+7,false);draw_set_alpha(1);draw_set_color(on ? make_color_rgb(140,200,255) : make_color_rgb(60,70,90));draw_triangle(cx,yy-5,cx+4,yy,cx,yy+5,false);draw_triangle(cx,yy-5,cx-4,yy,cx,yy+5,false);}
     if(combo_has_nine()){var y2=yy-14,lost=C.lost>0 && (floor(C.lost*10) mod 2==0);for(var i=0;i<3;i++){var on=i<C.flawless,cx=x0+i*14;draw_set_color(lost ? make_color_rgb(220,60,60) : (on ? make_color_rgb(255,214,120) : make_color_rgb(80,70,50)));draw_triangle(cx,y2-5,cx+4,y2,cx,y2+5,false);draw_triangle(cx,y2-5,cx-4,y2,cx,y2+5,false);}}

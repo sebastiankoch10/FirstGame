@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, progression, talente, ausruestung]
-updated: 2026-12-08
+updated: 2026-12-09
 status: verbindlich (Fachgebiet Progression); Talent- und Ausrüstungsteil bis 24.11. unter DESIGN/TALENTS_AND_EQUIPMENT.md
 ---
 # Progression & Builds
@@ -189,12 +189,12 @@ Zwei Aufträge am selben Tag. Der erste setzte das Menü von Codex um (`FirstGam
 | Schwertmeister | Hieb | Rückhieb | Schwerer Hieb | Rundumhieb | Wellenhieb | Sturmfinale |
 | Arkanistin | Sternenbolzen | Sternensichel | Glyphenkreis | Sternenorb | Sternenfächer | Supernova |
 | Waldläufer | Pfeil | Dreierschuss | Fünferfächer | Pfeilhagel | Siebenerfächer | Sturmhagel |
-| Samurai | Schnitt | Stich | Fächer | Doppelschnitt | Durchstoß | Fächersturm |
+| Samurai | Schnitt | Stich | Fächer | Wirbel (seit 08.12.; vorher Doppelschnitt) | Gegenwirbel (vorher Durchstoß) | Sturmwirbel (vorher Fächersturm) |
 
 Große Knoten: Klingenfolge / Klingensturm, Sternenfolge / Sternensturm, Pfeilfolge / Pfeilsturm, Schwertfolge / Klingentanz. Voraussetzungen: erster Knoten 2 Ränge des Schadensknotens der Klasse; zweiter Knoten der erste Knoten voll und 3 Ränge des Tempo- bzw. Flächenknotens.
 
 **Platzhalterwerte (neu, ungetestet, kein Balancing)**
-- Hits 4–6: Schwert Rundumhieb ×1,5, Wellenhieb ×1,3 mit Welle 60 %, Sturmfinale ×1,4 mit Welle 80 %; Arkanistin Fächer 3 × 90 %, Supernova Radius 190; Waldläufer Pfeile im Dreier 75 %, sonst 65 % je Pfeil, Sturmhagel 7 Wellen; Samurai Doppelschnitt ×1,5, Durchstoß ×1,5 mit 1,5-facher Länge, Fächersturm ×1,4 mit Welle 70 %.
+- Hits 4–6: Schwert Rundumhieb ×1,5, Wellenhieb ×1,3 mit Welle 60 %, Sturmfinale ×1,4 mit Welle 80 %; Arkanistin Fächer 3 × 90 %, Supernova Radius 190; Waldläufer Pfeile im Dreier 75 %, sonst 65 % je Pfeil, Sturmhagel 7 Wellen; ~~Samurai Doppelschnitt ×1,5, Durchstoß ×1,5 mit 1,5-facher Länge, Fächersturm ×1,4 mit Welle 70 %.~~ Samurai seit 08.12.2026: drei Schnitte rundum je ×0,6 ([[Klassen]] 3, „Drei Combos“).
 - Der Waldläufer feuert in der neuen Folge öfter Salven als in der alten Zwölferfolge; die Schleife 4-5-6 ist bei allen Klassen deutlich stärker als die Folge 1–3.
 - Samurai: Grundwerte der Schwertklasse, Reichweite 136 statt 116, Kette Schnitt 0,5 / Stich 0,7 / Fächer 0,8.
 - Ring: Wertepool Krit, Angriffstempo, Abklingzeit, Elementarbonus, Power, Bewegungstempo.
@@ -245,9 +245,16 @@ Anlass: zweiter eigener Spieltest. „Es spielt sich auf jeden Fall besser“, a
   - **Kollision „Talente, die bei 4 anfangen“ (vom Nutzer gemeldet), so aufgelöst:** Die Schleife 4-5-6 bleibt die Grundlage; mit Stufe C rückt sie auf 7-8-9. Die Platzhalter „Stufe III“ (+10 %, Hits 1–3) und „Stufe IV“ (+12 %, Hits 4–6) entfallen. Es bleiben vier große Knoten je Klasse; die Sternenkarte von Codex behält ihre Lage.
 - **Das Element bestimmt die Entladung** (Nutzer: „genial … es soll nicht einfach alles Schaden machen, nur mit einem anderen Element“): Beide neuen Knoten nehmen wie die ersten zwei ein Element an (Kauf mit Partikeln, Wechsel frei). Bei der Ladung (B) verändert das Element die Entladung; bei Makellos bestimmt es ihre Form: Begleiter, Klon, langer Strahl, Stillstand. Beispiele des Nutzers: ein kleiner Begleiter, der kurz mitkämpft; ein Klon bei der Samurai; bei der Arkanistin ein Strahl von etwa 10 s wie der Feuerstrahl des Drachen.
 - **Lesbarkeit (Nutzer: „umsetzen“):** drei Ladungspunkte an der Auto-Hit-Leiste, darüber drei goldene für Makellos; ein eigener Ton je Ladung; die Figur leuchtet, bevor sich eine Ladung entlädt. Ein Treffer, der Makellos löscht, ist hör- und sichtbar.
-- **Samurai seit 07.12.2026 (Nutzer: „Ladung und makellos. Beide baust in die eine Schleife ein, statt sie zu streichen“; ersetzt für die Samurai die Schleifen 4-5-6 und 7-8-9 und „Kombo-Abschluss = höchster Hit“):**
-  - Die Folge läuft 1 bis zum höchsten freigeschalteten Hit, dann wieder 1; jeder eingesteckte Treffer setzt auf 1 ([[Klassen]] 3, „Schwere Hiebe“).
-  - **Eine Schleife:** Zauber markieren Gegner (Reaktionen unten), die Abschlüsse Hit 3, 6 und 9 zünden die Marken mit ihrem Element und geben je eine Ladung (B). Hit 9 gibt dazu eine Makellos-Ladung (C + D); weil ein Treffer die Folge zurücksetzt, erreicht Hit 9 nur, wer seit Hit 1 nicht getroffen wurde. Ein Konter nach perfektem Ausweichen zählt als Abschluss.
+- **Samurai seit 07.12.2026 (Nutzer: „Ladung und makellos. Beide baust in die eine Schleife ein, statt sie zu streichen“; ersetzt für die Samurai die Schleifen 4-5-6 und 7-8-9 und „Kombo-Abschluss = höchster Hit“):** *Ersetzt am 08.12.2026 durch „Samurai seit 08.12.2026“ unten.*
+  - ~~Die Folge läuft 1 bis zum höchsten freigeschalteten Hit, dann wieder 1; jeder eingesteckte Treffer setzt auf 1 ([[Klassen]] 3, „Schwere Hiebe“).~~
+  - ~~**Eine Schleife:** Zauber markieren Gegner (Reaktionen unten), die Abschlüsse Hit 3, 6 und 9 zünden die Marken mit ihrem Element und geben je eine Ladung (B). Hit 9 gibt dazu eine Makellos-Ladung (C + D); weil ein Treffer die Folge zurücksetzt, erreicht Hit 9 nur, wer seit Hit 1 nicht getroffen wurde. Ein Konter nach perfektem Ausweichen zählt als Abschluss.~~
+- **Samurai seit 08.12.2026 (Nutzer, Spieltest [[Bugs & Ideen]] 33; Werte freigegeben):** Ihre Ladungen gehören zu drei Combos ([[Klassen]] 3, „Drei Combos“).
+  - Combo 1 (1–3) wiederholt sich; jeder Combo-Hit, der trifft, gibt ab dem zweiten großen Knoten eine Ladung.
+  - Mit zwei Ladungen folgt Combo 2 (4–6), ihr Combo-Hit gibt eine weitere. Mit drei Ladungen und dem vierten Knoten folgt das Finale (7–9) und verbraucht sie; sonst folgt wieder Combo 2, ohne vierten Knoten Combo 1 (die Ladungen sind dann weg).
+  - Zauber markieren Gegner, die Combo-Hits (3, 6, 9) zünden die Marken, die Schwertkreise des Finales ebenso; ein Konter nach perfektem Ausweichen zählt als Combo-Hit.
+  - Ein Treffer setzt nur die laufende Combo zurück, das Finale ist geschützt. Keine Entladung, keine Makellos-Ladungen.
+  - Knoten: „Ladung“ gibt den Schwertkreisen des Finales sein Element, Rang 2 +50 %; „Finale“ (statt „Combo 7-9 und Makellos“) bringt die Hits 7–9, Rang 2 Rundumschnitt +50 %.
+  - Die Ladepunkte stehen in der Auto-Hit-Leiste zwischen den Combos (zwei vor Combo 2, drei vor dem Finale), nicht rechts daneben.
   - Die anderen Klassen behalten die Tabelle oben, bis der Nutzer sie einzeln umstellt.
 - **Bosse:** Entladungen treffen Bosse mit vollem Schaden, weil man sie sich durch sauberes Spielen verdient (Entscheidung des Agenten). Kontrolle (Einfrieren, Stillstand, Anlocken, Verlangsamen über die bekannten Grenzen hinaus) wirkt auf Bosse nicht.
 
@@ -296,7 +303,7 @@ Schreibweise: Rang 3, 6 und 9 jeweils A oder B. „Normale Gegner“ heißt ohne
 | Schwertmeister | Doppelwelle | Kreuzhieb | Himmelsspalter (Schlag mit Erdwelle nach vorn) |
 | Arkanistin | Sternenlanze (durchbohrt) | Doppelnova | Kometenfall |
 | Waldläufer | Durchschuss (durchbohrender Pfeil) | Neunerfächer | Sternenpfeil (zerbirst in Splitter) |
-| Samurai | Iai (langer Schnitt aus der Scheide) | Kreuzschnitt | Mondsichel (Welle als Halbmond) |
+| Samurai | ~~Iai~~ Blitzhieb (seit 08.12., Finale) | ~~Kreuzschnitt~~ Kreuzhieb | ~~Mondsichel~~ Mondkreis: Aufladen, Rundumschnitt, 5 s Schwertkreise |
 
 *Entladung der Ladung (Stufe B): die Klasse gibt die Form, das Element verändert sie*
 
@@ -305,7 +312,7 @@ Schreibweise: Rang 3, 6 und 9 jeweils A oder B. „Normale Gegner“ heißt ohne
 | Schwertmeister | Klingensturm: 1 s Wirbel um dich | hinterlässt 3 s einen Brandring | friert normale Gegner 1,5 s ein | wirft sechs Blitze auf Gegner im Umkreis |
 | Arkanistin | Arkane Welle: ein Ring läuft vom Körper nach außen | der Ring brennt nach | der Ring verlangsamt, Gefrorene zerspringen | ein Kugelblitz kreist 3 s um dich |
 | Waldläufer | Pfeilregen auf die dichteste Gruppe | der Boden brennt | ein Eisfeld bleibt | die Pfeile verketten |
-| Samurai | Iai-Schnitt: nach 0,3 s eine Schnittlinie quer durchs Bild in Blickrichtung | die Linie brennt 2 s | die Linie friert | ein zweiter Schnitt kreuzt den ersten |
+| Samurai | *entfällt seit 08.12.2026: die Ladungen führen in ihre Combos, das Finale verbraucht sie ([[Klassen]] 3)* | | | |
 
 *Makellos-Entladung (Stufe C + D): das Element bestimmt die Form*
 
@@ -314,7 +321,7 @@ Schreibweise: Rang 3, 6 und 9 jeweils A oder B. „Normale Gegner“ heißt ohne
 | Schwertmeister | Klingenkaiser: sechs Geisterschwerter kreisen 8 s und stoßen auf Gegner | Flammenschwert: ein riesiges Schwert fällt vom Himmel (3D), danach 5 s Feuerkreis | Frostritter: ein Ritter aus Eis kämpft 10 s neben dir | Donnerklinge: 8 s lang ruft jeder Auto-Hit einen Blitz auf sein Ziel |
 | Arkanistin | Sternenstrahl: 6 s Strahl auf das stärkste Ziel | Drachenatem: 10 s Feuerstrahl wie der des Drachen, schwenkt durch den dichtesten Pulk | Frostsphäre: alles im großen Kreis friert 3 s ein und zerspringt dann (Bosse nicht) | Gewitterkrone: 8 s fallen Blitze nacheinander auf alles im Bild |
 | Waldläufer | Falke: Begleiter für 10 s, stößt auf Ziele | Phönix: fliegt 10 s Kreise und brennt alles darunter | Frostwolf: kämpft 10 s, jeder Biss verlangsamt | Sturmadler: 10 s Blitze aus der Luft |
-| Samurai | Schattenklon: kämpft 10 s mit deinen Auto-Hits | Flammenklon: wie der Schattenklon, explodiert am Ende | Zeitstillstand: 2 s steht alles still (Bosse nicht), dann treffen alle Schnitte auf einmal | Blitzschritt: die Samurai springt durch acht Ziele, solange unverwundbar |
+| Samurai | *entfällt seit 08.12.2026 (keine Makellos-Ladungen; [[Klassen]] 3)* | | | |
 
 Wind, Erde, Licht und Dunkelheit folgen, sobald diese Elemente Versionen bekommen.
 

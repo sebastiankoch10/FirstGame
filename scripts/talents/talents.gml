@@ -60,7 +60,7 @@ function talent_definitions() {
         {id:"k_core",tree:"Samurai",big:true,name:"Schwertfolge",icon:"icon_v2_116",col:1,row:0,max:2,req:[["k_edge",2]],fx:{weapon_hit:1},cost:500,hits:[2,3],desc:"Grosser Knoten. Jeder Rang gibt einen weiteren Auto-Hit: erst den Stich, dann den Faecher."},
         {id:"k_reach",tree:"Samurai",name:"Langer Arm",icon:"icon_v2_209",col:1,row:0,max:3,req:[],fx:{sword_reach_pct:.06},desc:"Nodachi +{sword_reach_pct}% Reichweite."},
         {id:"k_rhythm",tree:"Samurai",name:"Fliessender Schritt",icon:"icon_v2_204",col:2,row:0,max:3,req:[],fx:{haste:.04},desc:"+{haste}% Angriffstempo der Startwaffe."},
-        {id:"k_flow",tree:"Samurai",big:true,name:"Klingentanz",icon:"icon_v2_109",col:2,row:0,max:1,req:[["k_core",2],["k_rhythm",3]],fx:{weapon_flow:1},cost:500,hits:[4,5,6],desc:"Grosser Knoten. Auto-Hits 4 bis 6: Doppelschnitt, Durchstoss, Faechersturm. Ohne Schaden wiederholen sich 4-5-6. Nimmst du Schaden, beginnt die Folge wieder bei 1."},
+        {id:"k_flow",tree:"Samurai",big:true,name:"Klingentanz",icon:"icon_v2_109",col:2,row:0,max:1,req:[["k_core",2],["k_rhythm",3]],fx:{weapon_flow:1},cost:500,hits:[4,5,6],desc:"Grosser Knoten. Combo 2 (Auto-Hits 4 bis 6): drei schnelle Schnitte rundum, auch im Laufen. Jeder Combo-Hit gibt eine Ladung; mit zwei Ladungen folgt Combo 2 auf Combo 1. Ein Treffer setzt nur die laufende Combo zurueck."},
         {id:"k_stance",tree:"Samurai",name:"Ruhige Mitte",icon:"icon_v2_201",col:1,row:1,max:2,req:[["k_reach",1]],fx:{armor:.5},desc:"+{armor} flache Ruestung."}
     ];
     var more=talent_definitions_more();
@@ -113,17 +113,23 @@ function talent_definitions_more() {
         {pre:"r",tree:"Ranger",dmg:"ranger_dmg_pct",far:"range_pct",far_v:.06,far_name:"Weitschuss",far_text:"+{range_pct}% Reichweite der Startwaffe.",edge:"Jagdspitzen"},
         {pre:"k",tree:"Samurai",dmg:"sword_dmg_pct",far:"sword_reach_pct",far_v:.05,far_name:"Mondbogen",far_text:"Nodachi +{sword_reach_pct}% Reichweite.",edge:"Meisterschliff"}];
     for(var c=0;c<array_length(classes);c++) {
-        var k=classes[c],p=k.pre,dmg1={},dmg2={},far={};
+        var k=classes[c],p=k.pre,dmg1={},dmg2={},far={},sam=p=="k";
         dmg1[$ k.dmg]=.05;dmg2[$ k.dmg]=.06;far[$ k.far]=k.far_v;
+        // the Samurai's charges belong to her combos (user 08.12.2026, scripts/samurai_heavy): her third and fourth
+        // large nodes strengthen the finale instead of a discharge and the flawless charges
+        var f2_desc=sam ? "Grosser Knoten (08.12.2026). Die Schwertkreise deines Finales tragen das Element dieses Knotens. Rang 2: Schwertkreise +50%."
+            : "Grosser Knoten (02.12.2026). Jeder Combo-Hit gibt eine Ladung; drei entladen sich von selbst. Ein Treffer setzt nur die Combo zurueck, die Ladungen bleiben. Rang 2: Entladung +50%. Das Element veraendert die Entladung.";
+        var f3_desc=sam ? "Grosser Knoten (08.12.2026). Finale (Auto-Hits 7 bis 9) mit drei Ladungen: zwei schnelle Hiebe, 2 s Aufladen, ein Schnitt rundum, danach 5 s Schwertkreise um dich. Verbraucht die Ladungen; Treffer unterbrechen es nicht. Rang 2: Rundumschnitt +50%."
+            : "Grosser Knoten (02.12.2026). Auto-Hits 7 bis 9, danach Schleife 7-8-9. Der Combo-Hit am Ende der Folge gibt ohne Treffer eine Makellos-Ladung, drei entladen sich gross. Jeder Treffer loescht sie, auch einer auf den Schild. Rang 2: Entladung +50%. Das Element bestimmt die Form der Entladung.";
         array_push(out,
             {id:p+"_edge2",tree:k.tree,area:"fight",name:k.edge,icon:"icon_v2_116",max:3,req:[[p+"_core",1]],fx:dmg1,desc:"Auto-Hits der Klasse +{"+k.dmg+"}% Schaden."},
             {id:p=="r" ? "r_weak" : p+"_crit",tree:k.tree,area:"fight",name:"Schwachstelle",icon:"icon_v2_207",max:3,req:[[p+"_edge2",1]],fx:{crit:.02},desc:"+{crit}% kritische Trefferchance."}, // Waldlaeufer: r_crit is his "Praezision", so an own id (01.12.2026; before, this node could never be learned)
                         {id:p+"_form2",tree:k.tree,area:"fight",big:true,name:"Ladung",label:"Ladung",icon:"icon_v2_109",max:2,req:[[p+"_flow",1],[p+"_edge2",2]],fx:{combo_charge:1},cost:500,hits:[],
-                desc:"Grosser Knoten (02.12.2026). Jeder Combo-Hit gibt eine Ladung; drei entladen sich von selbst. Ein Treffer setzt nur die Combo zurueck, die Ladungen bleiben. Rang 2: Entladung +50%. Das Element veraendert die Entladung."},
+                desc:f2_desc},
             {id:p+"_far",tree:k.tree,area:"fight",name:k.far_name,icon:"icon_v2_209",max:3,req:[[p+"_form2",1]],fx:far,desc:k.far_text},
             {id:p+"_fast",tree:k.tree,area:"fight",name:"Schlagfolge",icon:"icon_v2_204",max:3,req:[[p+"_form2",1]],fx:{haste:.03},desc:"+{haste}% Angriffstempo der Startwaffe."},
-                        {id:p+"_form3",tree:k.tree,area:"fight",big:true,name:"Combo 7-9 und Makellos",label:"Hit 7-9",icon:"icon_v2_113",max:2,req:[[p+"_form2",2],[p+"_fast",2]],fx:{weapon_nine:1},cost:500,hits:[7,8,9],
-                desc:"Grosser Knoten (02.12.2026). Auto-Hits 7 bis 9, danach Schleife 7-8-9. Der Combo-Hit am Ende der Folge gibt ohne Treffer eine Makellos-Ladung, drei entladen sich gross. Jeder Treffer loescht sie, auch einer auf den Schild. Rang 2: Entladung +50%. Das Element bestimmt die Form der Entladung."},
+                        {id:p+"_form3",tree:k.tree,area:"fight",big:true,name:sam ? "Finale" : "Combo 7-9 und Makellos",label:sam ? "Finale" : "Hit 7-9",icon:"icon_v2_113",max:2,req:[[p+"_form2",2],[p+"_fast",2]],fx:{weapon_nine:1},cost:500,hits:[7,8,9],
+                desc:f3_desc},
             {id:p+"_master",tree:k.tree,area:"fight",name:"Meisterschaft",icon:"icon_v2_116",max:3,req:[[p+"_form3",1]],fx:dmg2,desc:"Auto-Hits der Klasse +{"+k.dmg+"}% Schaden."},
             {id:p+"_guard",tree:k.tree,area:"survive",name:"Kampfhaerte",icon:"icon_v2_205",max:3,req:[],fx:{max_hp:8},desc:"+{max_hp} maximales Leben."},
             {id:p+"_step",tree:k.tree,area:"move",name:"Kampfschritt",icon:"icon_v2_203",max:3,req:[],fx:{move_pct:.02},desc:"+{move_pct}% Bewegungstempo."});
@@ -147,12 +153,14 @@ function weapon_seq_advance(_pl) {
     if(p==n)spell_event_combo(_pl); // the combo finish: Kombo-Schild and the abilities that listen to it
     return p;
 }
-/// Damage breaks the flow: with the second large node the sequence starts again at hit 1. The Samurai's sequence of
-/// heavy hits always starts again at hit 1 (user 06.12.2026, Bugs & Ideen 19; the other classes follow one by one).
+/// Damage breaks the flow: with the second large node the sequence starts again at hit 1. The Samurai's running combo
+/// starts again at its first hit; charges and the reached combo stay, the finale (hits 7-9) is protected (user
+/// 08.12.2026; before, every hit set her back to hit 1).
 function weapon_seq_break(_pl) {
-    if(talent_class_key()=="Samurai" && variable_instance_exists(_pl,"weapon_seq") && _pl.weapon_seq>0) {
-        if(_pl.weapon_seq>3)_pl.weapon_seq_broken=global.round_seconds;
-        _pl.weapon_seq=0;return;
+    if(talent_class_key()=="Samurai") {
+        var p=variable_instance_exists(_pl,"weapon_seq") ? _pl.weapon_seq : 0;
+        if(p<=0 || p mod 3==0 || p>=7)return;
+        _pl.weapon_seq_broken=global.round_seconds;_pl.weapon_seq=p-((p-1) mod 3)-1;return;
     }
     if(talent_stat("weapon_flow")<=0 || !variable_instance_exists(_pl,"weapon_seq") || _pl.weapon_seq<=0)return;
     if(_pl.weapon_seq>3)_pl.weapon_seq_broken=global.round_seconds;
@@ -566,13 +574,16 @@ function talent_hit_detail(_k) {
         array_push(out.lines,"Schaden: "+string_format(each,0,2)+" x Grundschaden"+(m.count>1 ? " je Geschoss, "+string(m.count)+" Geschosse" : "")+(m.waves>0 ? " je Welle, "+string(m.waves)+" Wellen" : "")+(base>0 ? " (= "+string(round(base*each))+")" : ""));
         if(m.radius>0)array_push(out.lines,"Flaeche: "+string(m.radius)+" px Radius");
     } else if(cls=="Samurai") { // heavy single hits (scripts/samurai_heavy): the numbers the hit itself uses
-        var sh=heavy_shape(k,pl),T=heavy_hit_table(k),mult=sh.mult*(1+talent_stat("sword_dmg_pct")),stab=T.strokes[0].stab;
-        array_push(out.lines,"Schaden: "+string_format(mult,0,2)+" x Grundschaden"+(base>0 ? " (= "+string(round(base*mult))+")" : ""));
-        array_push(out.lines,"Reichweite "+string(round(sh.radius))+" px"+(stab ? ", gerader Stich" : ", Bogen "+string(round(sh.span*2))+" Grad"));
-        if(sh.wave>0)array_push(out.lines,"Druckwelle "+string(sh.wave)+" px mit "+string(round(sh.wave_mult*100))+"% des Hiebs");
-        array_push(out.lines,"Ein schwerer Hieb: langes Ausholen, kurzer Schlag. Getroffene Gegner taumeln.");
-        if(rx_is_finisher(k))array_push(out.lines,"Combo-Hit: zuendet die Markierungen deiner Zauber und laedt die Ladung.");
-        array_push(out.lines,"Folge 1 bis zum hoechsten freien Hit, dann wieder 1. Ein Treffer setzt sie auf Hit 1 zurueck.");
+        var sh=heavy_shape(k,pl),T=heavy_hit_table(k),mult=sh.mult*(1+talent_stat("sword_dmg_pct")),stab=T.strokes[0].stab,cuts=array_length(T.strokes);
+        array_push(out.lines,"Schaden: "+string_format(mult,0,2)+" x Grundschaden"+(cuts>1 ? " auf zwei Schnitte" : "")+(base>0 ? " (= "+string(round(base*mult))+")" : ""));
+        array_push(out.lines,"Reichweite "+string(round(sh.radius))+" px"+(stab ? ", gerader Stich" : (sh.span>=180 ? ", rundum" : ", Bogen "+string(round(sh.span*2))+" Grad")));
+        // the three combos (user 08.12.2026, scripts/samurai_heavy)
+        if(k<=3)array_push(out.lines,"Combo 1: ein schwerer Hieb, langes Ausholen, kurzer Schlag. Getroffene Gegner taumeln.");
+        else if(k<=6)array_push(out.lines,"Combo 2, ab zwei Ladungen: drei schnelle Schnitte rundum in einer halben Sekunde, auch im Laufen.");
+        else array_push(out.lines,"Finale, mit drei Ladungen (verbraucht sie): zwei schnelle Hiebe, 2 s Aufladen, ein Schnitt rundum. Treffer unterbrechen es nicht.");
+        if(k==9){var rs=heavy_ring_shape(pl),rm=rs.mult*(1+talent_stat("sword_dmg_pct"));array_push(out.lines,"Danach 5 s Schwertkreise: alle 0,5 s einer bis "+string(round(rs.radius))+" px, je "+string_format(rm,0,2)+" x Grundschaden"+(base>0 ? " (= "+string(round(base*rm))+")" : ""));}
+        if(rx_is_finisher(k))array_push(out.lines,k<9 ? "Combo-Hit: zuendet die Markierungen deiner Zauber und gibt eine Ladung." : "Combo-Hit: zuendet die Markierungen deiner Zauber, die Schwertkreise auch.");
+        array_push(out.lines,"Ein Treffer setzt nur die laufende Combo auf ihren ersten Hieb zurueck; die Ladungen bleiben.");
         var node=talent_big_for_hit(k),el=node!="" ? talent_big_active(node) : -1;
         if(el>=0)array_push(out.lines,element_name(el)+": "+weapon_element_def(el).desc);
         return out;
