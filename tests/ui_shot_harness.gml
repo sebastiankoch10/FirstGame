@@ -4,7 +4,8 @@
 /// (the window at the left edge), act 3 zoomed in. With the first class it also captures a
 /// fusion (03.12.2026): the level-up with the fusion card chosen, the spells tab with the fused row chosen, and the same
 /// row under the pointer (tooltip). A capture tool, not a test: it only reports how many pictures it took. Pictures land in
-/// the work folder of the run (uscapture-talents-<state>-<class>.png, uscapture-levelup-fusion.png, uscapture-spells-fusion*.png).
+/// the work folder of the run (uscapture-talents-<state>-<class>.png, uscapture-levelup-fusion.png, uscapture-spells-fusion*.png,
+/// uscapture-spells-line-hover.png: the pointer on an own reaction line).
 function gp_key_down(_key) {return false;}
 function gp_key_pressed(_key) {return global.us_press_key==_key;}
 function gp_mouse_down(_button) {return false;}
@@ -54,7 +55,7 @@ function us_controller_tick() {
     if(f==52){global.us_mx=-100;global.us_my=-100;var s=element_state(),k=json_parse(global.us_el_keep);s.seen=k.seen;s.total=k.total;global.talent_edit_override=false;var L=talent_menu_layout(),p=talent_node_pos(L,talent_find(talent_core_id()));tv3_zoom_at(L,p.x,p.y,2);}
     if(f==56)global.us_shot="talents-3-zoom-"+cls;
     if(global.us_class==0)us_fusion_tick(f);
-    if(f==(global.us_class==0 ? 90 : 60)){tv3_zoom_reset();global.us_stage=0;global.us_class++;if(global.us_class>=array_length(global.us_classes))global.us_done=true;round_end_to_title();}
+    if(f==(global.us_class==0 ? 98 : 60)){tv3_zoom_reset();global.us_stage=0;global.us_class++;if(global.us_class>=array_length(global.us_classes))global.us_done=true;round_end_to_title();}
 }
 /// Fusion captures (first class only): two actives on rank 9 of different elements, the level-up offers their fusion.
 function us_fusion_tick(_f) {
@@ -70,7 +71,11 @@ function us_fusion_tick(_f) {
     if(_f==78)global.us_shot="spells-fusion";
     if(_f==80){var L=mv3_layout(),r=mv3_spell_row_rect(mv3_spell_geometry(L),L,0);global.mv3_spell_sel=1;global.us_mx=r.x+r.w*.6;global.us_my=r.y+r.h/2;}
     if(_f==84)global.us_shot="spells-fusion-hover";
-    if(_f==88){global.us_mx=-100;global.us_my=-100;talent_menu_close();}
+    // the pointer on the middle of the first own reaction line (09.12.2026): its window stands in the text area
+    if(_f==86){var L=mv3_layout(),S=mv3_spell_geometry(L),G=mv3_element_geo(S.ex,L.ay,S.ew,L.ah),O=rx_owned();global.mv3_spell_sel=0;
+        if(array_length(O.pairs)>0){var pa=mv3_element_pos(G,O.pairs[0][0]),pb=mv3_element_pos(G,O.pairs[0][1]);global.us_mx=(pa[0]+pb[0])*.5;global.us_my=(pa[1]+pb[1])*.5;}}
+    if(_f==90)global.us_shot="spells-line-hover";
+    if(_f==94){global.us_mx=-100;global.us_my=-100;talent_menu_close();}
 }
 function us_gui_capture_begin() {
     if(!variable_global_exists("us_shot") || global.us_shot=="")return;

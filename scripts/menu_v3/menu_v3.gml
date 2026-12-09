@@ -348,7 +348,11 @@ function mv3_element_window(_x,_y,_w,_h) {
     for(var a=0;a<n;a++)for(var b=a+1;b<n;b++) {
         if(!is_struct(rx_pair(a,b)))continue;
         var pa=mv3_element_pos(G,a),pb=mv3_element_pos(G,b),on=mv3_pair_owned(O,a,b),hot=is_array(hov) && hov[0]==a && hov[1]==b;
-        if(on || hot){draw_set_alpha(on ? 1 : .7);draw_set_color(merge_color(element_color(a,1),element_color(b,1),.5));draw_line_width(pa[0],pa[1],pb[0],pb[1],hot ? 5 : 3);}
+        // strong line (visual-qa 09.12.2026: the mixed colour had 1.5-1.9:1 against the paper): a dark outline, each half in
+        // the colour of its own element, so it reads at any colour pair and shows which two elements meet
+        if(on || hot){var wl=hot ? 5 : 3,mx=(pa[0]+pb[0])*.5,my=(pa[1]+pb[1])*.5;draw_set_alpha(on ? 1 : .7);
+            draw_set_color(mv3_col("ink"));draw_line_width(pa[0],pa[1],pb[0],pb[1],wl+3);
+            draw_set_color(element_color(a,1));draw_line_width(pa[0],pa[1],mx,my,wl);draw_set_color(element_color(b,1));draw_line_width(mx,my,pb[0],pb[1],wl);}
         else{draw_set_alpha(.14);draw_set_color(mv3_col("ink_soft"));draw_line(pa[0],pa[1],pb[0],pb[1]);}
     }
     draw_set_alpha(1);
@@ -360,7 +364,9 @@ function mv3_element_window(_x,_y,_w,_h) {
         if(O.weapon[i]){draw_set_color(mv3_col("gold"));draw_circle(p[0],p[1],21,true);draw_circle(p[0],p[1],22,true);}
         var spr=element_sprite(i,true);
         if(spr>=0)draw_sprite_ext(spr,lit ? floor(current_time/110) mod sprite_get_number(spr) : 0,round(p[0]),round(p[1]),1,1,0,lit ? c_white : make_color_rgb(150,150,150),lit ? 1 : .45);
-        mv3_text(p[0],p[1]+24,element_name(i),lit ? mv3_col("ink") : mv3_col("ink_soft"),.7,fa_center);
+        // the name on a patch of paper: a line through it does not eat its letters (visual-qa 09.12.2026: "Eis" read "Ei")
+        var nm=element_name(i),nw=ceil(ui_text_w(nm,.7));mv3_rect(round(p[0]-nw*.5)-2,p[1]+24,nw+4,ceil(ui_text_h(nm,.7)),mv3_col("ivory"));
+        mv3_text(p[0],p[1]+24,nm,lit ? mv3_col("ink") : mv3_col("ink_soft"),.7,fa_center);
     }
     var yy=G.cy+G.R+44,tw=_w-40;
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink_soft"));
@@ -389,7 +395,7 @@ function mv3_element_tip(_x,_y,_w,_h) {
         draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink"));ui_text_ext(mx+10,my+9,txt,18,(w-20)/.85,.85);draw_set_color(c_white);
         return;
     }
-    var hov=mv3_element_line_at(G,rx_owned(),ui_mx(),ui_my());if(is_array(hov))mv3_pair_tip(hov[0],hov[1]);
+    var hov=mv3_element_line_at(G,rx_owned(),ui_mx(),ui_my());if(is_array(hov))mv3_pair_tip(hov[0],hov[1],G,_x,_w);
 }
 function mv3_pair_owned(_O,_a,_b) {for(var q=0;q<array_length(_O.pairs);q++)if(_O.pairs[q][0]==_a && _O.pairs[q][1]==_b)return true;return false;}
 /// Pair of the connection line under the mouse ([a, b] with a < b, or undefined): the nearest line within 6 px, the
@@ -405,13 +411,16 @@ function mv3_element_line_at(_G,_O,_mx,_my) {
     return best;
 }
 /// Window of a connection line (user 05.12.2026; since 08.12.2026 only the card: "Feuer + Eis = Dampf" and the short
-/// line, without the hero's combination and without the fusion part).
-function mv3_pair_tip(_a,_b) {
-    var P=rx_pair(_a,_b),sc=.8,ew=mv3_rx_equation(_a,_b,0,0,0,.95,false),tw=max(ew,min(280,ui_text_w(P.text,sc)+2)),w=tw+24,th=ui_text_ext_h(P.text,18,tw/sc,sc),h=10+20+6+th+12;
-    var gw=display_get_gui_width(),gh=display_get_gui_height(),mx=clamp(ui_mx()+16,8,gw-w-8),my=clamp(ui_my()+12,8,gh-h-8);
-    if(ui_mx()+16+w>gw-8)mx=max(8,ui_mx()-w-16);
+/// line, without the hero's combination and without the fusion part). Since 09.12.2026 (visual-qa) it sits in the text
+/// area under the circle, centred in the element window (_G its geometry, _x/_w its left edge and width), so it never
+/// covers an element node or name; it lies over the rule and the list while the mouse is on the line.
+function mv3_pair_tip(_a,_b,_G,_x,_w) {
+    // as wide as the text below the circle, so it covers that text whole (visual-qa 09.12.2026: torn words beside it)
+    var P=rx_pair(_a,_b),sc=.8,w=_w-40,tw=w-24,th=ui_text_ext_h(P.text,18,tw/sc,sc),h=10+20+6+th+12;
+    var mx=round(_x+20),my=round(_G.cy+_G.R+40);
     mv3_rect(mx,my,w,h,make_color_rgb(250,244,228));mv3_line_rect(mx,my,w,h,mv3_col("gold"));
-    draw_set_color(merge_color(element_color(_a,1),element_color(_b,1),.5));draw_rectangle(mx+1,my+1,mx+w-1,my+4,false);
+    var hw=floor(w*.5); // its band in the two colours, like the line (their mix was a muddy grey)
+    draw_set_color(element_color(_a,1));draw_rectangle(mx+1,my+1,mx+hw,my+4,false);draw_set_color(element_color(_b,1));draw_rectangle(mx+hw+1,my+1,mx+w-1,my+4,false);
     mv3_rx_equation(_a,_b,mx+12,my+10,mv3_col("ink"),.95);
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink_soft"));ui_text_ext(mx+12,my+36,P.text,18,tw/sc,sc);
     draw_set_color(c_white);
@@ -485,12 +494,14 @@ function mv3_options_draw(_L) {
     mv3_text(r0.x+4,_L.ay+_L.ah-34,"Klick auf eine Zeile schaltet weiter.",mv3_col("ink_soft"),.85);
 }
 /// Tooltip over a fused row of the spells tab (user 03.12.2026: details on hover, without filling the screen; since
-/// 08.12.2026 the card of the new ability: the equation, its short line, small the origin).
+/// 08.12.2026 the card of the new ability: the equation, its short line, small the origin). Since 09.12.2026 (visual-qa)
+/// it stands right of the list at the height of its row, so it covers no other row; none for the chosen row, whose card
+/// the detail already shows.
 function mv3_spells_fusion_tip(_S,_L,_rows) {
-    for(var k=0;k<array_length(_rows);k++){var e=_rows[k].entry;if(!is_struct(e))continue;var fp=spell_fused_partner(e.id);if(fp<=0)continue;
+    for(var k=0;k<array_length(_rows);k++){var e=_rows[k].entry;if(!is_struct(e) || k==global.mv3_spell_sel)continue;var fp=spell_fused_partner(e.id);if(fp<=0)continue;
         var r=mv3_spell_row_rect(_S,_L,k);if(!mv3_hover(r.x,r.y,r.w,r.h))continue;
-        var T=spell_fusion_lines(e.id,fp),w=300,tw=w-20,th=ui_text_ext_h(T.text,18,tw/.85,.85),oh=ui_text_ext_h(T.origin,18,tw/.72,.72),eq=T.ea>=0 && T.eb>=0,h=9+(eq ? 24 : 0)+th+6+oh+10,mx=ui_mx()+16,my=ui_my()+12;
-        if(mx+w>_L.ax+_L.aw)mx=_L.ax+_L.aw-w;if(my+h>_L.ay+_L.ah)my=_L.ay+_L.ah-h;
+        var T=spell_fusion_lines(e.id,fp),w=300,tw=w-20,th=ui_text_ext_h(T.text,18,tw/.85,.85),oh=ui_text_ext_h(T.origin,18,tw/.72,.72),eq=T.ea>=0 && T.eb>=0,h=9+(eq ? 24 : 0)+th+6+oh+10;
+        var mx=min(_S.lx+_S.lw+6,_L.ax+_L.aw-w),my=clamp(r.y-4,_L.ay,_L.ay+_L.ah-h);
         mv3_rect(mx,my,w,h,make_color_rgb(250,244,228));mv3_line_rect(mx,my,w,h,mv3_col("gold"));
         var yy=my+9;if(eq){mv3_rx_equation(T.ea,T.eb,mx+10,yy,mv3_col("ink"),.9);yy+=24;}
         draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink"));ui_text_ext(mx+10,yy,T.text,18,tw/.85,.85);yy+=th+6;
