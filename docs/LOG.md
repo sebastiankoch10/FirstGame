@@ -4,6 +4,12 @@ updated: 2026-12-10
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-10 · Claude · Elemente je Level, Eliten wieder mit Aufschlag
+- Auftrag des Nutzers: Rest des Spieltests 09.12. abends ohne Codex, gefragt wird nur bei Konzeptbildern ([[DECISIONS]] 10.12.).
+- Elemente: Wald Feuer, Blitz, Wind; Tempel Erde, Licht; Versunkener Tempel Eis, Dunkelheit (`scripts/level_worlds`, Prüfung in `tests/level_harness.gml`).
+- Eliten treffen wieder mit ×1,25 und sind ×1,2 groß (`scripts/survivor_balance` `elite_make`), Rare-Gegner des Waldes mit ihrem eigenen Schaden (`scripts/forest_enemies`).
+- Doku: [[Gegner & Spawns]], [[Level & Welten]], [[Elemente]], [[Progression & Builds]], [[Kampf & Begegnungen]] 7, [[Bugs & Ideen]].
+
 ### 2026-12-10 · Claude · 2D-Wald entfernt (Nutzer 09.12.)
 - Entfernt:
   - `Room1`, `ObjectMasterWorld`, `ObjectMasterScenery`, `ObjectGroundFx`;

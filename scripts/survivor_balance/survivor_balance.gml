@@ -383,7 +383,7 @@ function elite_traits_for(_n) {
 }
 /// Turns _e into an elite; _traits undefined picks them by the elite number _n, [] gives none.
 function elite_make(_e,_n,_traits) {
-    var c=elite_config();_e.elite=true; // life: elite_life after the traits (07.12.2026; until then x3, x5 and level, user 04.12.2026)_e.damage*=c.damage_mult;_e.monster_scale*=c.scale_mult;
+    var c=elite_config();_e.elite=true;_e.damage*=c.damage_mult;_e.monster_scale*=c.scale_mult; // life: elite_life after the traits (07.12.2026; until then x3, x5 and level, user 04.12.2026)
     _e.elite_ability=_n mod 2==0 ? "leap" : "toxic";
     _e.elite_timer=c.leap_cooldown*.5;_e.elite_leap=undefined;
     _e.elite_traits=is_array(_traits) ? _traits : elite_traits_for(_n);

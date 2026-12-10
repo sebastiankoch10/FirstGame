@@ -19,12 +19,14 @@ function level_forest_base() {
 }
 /// Campaign (user decisions 30.11.2026): three acts with three levels each, 30 minutes per level. A level is unlocked by
 /// the end boss of the level before. Per level: life and damage factor of enemies and bosses, factor of the account
-/// experience, and at most two elements (three per act). All numbers are first values for the balancing (K4).
+/// experience, and the elements of its particles: since 09.12.2026 (user) every element in the first act, two or three
+/// per level (Wald fire, lightning, wind; Tempel earth, light; Versunkener Tempel ice, dark); the acts 2 and 3 keep
+/// their two of 30.11.2026 until their own levels exist. All numbers are first values for the balancing (K4).
 function campaign_config() {
     static cfg={levels:[
-        {hp:1.00,dmg:1.00,xp:1.0,elements:[["fire",60],["lightning",40]]},
-        {hp:1.35,dmg:1.15,xp:1.3,elements:[["lightning",55],["ice",45]]},
-        {hp:1.80,dmg:1.30,xp:1.6,elements:[["ice",55],["fire",45]]},
+        {hp:1.00,dmg:1.00,xp:1.0,elements:[["fire",40],["lightning",35],["wind",25]]},
+        {hp:1.35,dmg:1.15,xp:1.3,elements:[["earth",55],["light",45]]},
+        {hp:1.80,dmg:1.30,xp:1.6,elements:[["ice",55],["dark",45]]},
         {hp:2.40,dmg:1.50,xp:2.0,elements:[["wind",60],["earth",40]]},
         {hp:3.20,dmg:1.70,xp:2.4,elements:[["earth",55],["fire",45]]},
         {hp:4.20,dmg:1.95,xp:2.9,elements:[["fire",50],["wind",50]]},

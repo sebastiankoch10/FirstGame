@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, progression, talente, ausruestung]
-updated: 2026-12-09
+updated: 2026-12-10
 status: verbindlich (Fachgebiet Progression); Talent- und Ausrüstungsteil bis 24.11. unter DESIGN/TALENTS_AND_EQUIPMENT.md
 ---
 # Progression & Builds
@@ -86,7 +86,7 @@ Antworten auf die Fragen zum Gesamtplan ([[Roadmap & Vertical Slice]], „Offene
 - Ausrüstung bleibt im Spielstand (30.11. morgens). Waffenfortschritt: ein Fund je Endboss.
 - Eine vollständig erkundete Karte gibt nichts.
 
-**Elemente:** ~~je Akt drei Elemente, je Level höchstens zwei~~ **ersetzt am 09.12.2026 (Nutzer):** Im ersten Akt erreicht man jedes Element, je Level gibt es 2–3, so dass man alles gesehen hat. Die Kugeln im HUD folgen den Elementen des Levels (Abschnitt „Formen und Elementkugeln“). Kosten der Elementarversionen entstehen aus dem Balancing.
+**Elemente:** ~~je Akt drei Elemente, je Level höchstens zwei~~ **ersetzt am 09.12.2026 (Nutzer):** Im ersten Akt erreicht man jedes Element, je Level gibt es 2–3, so dass man alles gesehen hat (umgesetzt 10.12.: Wald Feuer, Blitz, Wind; Tempel Erde, Licht; Versunkener Tempel Eis, Dunkelheit). Die Kugeln im HUD folgen den Elementen des Levels (Abschnitt „Formen und Elementkugeln“). Kosten der Elementarversionen entstehen aus dem Balancing.
 
 **Klassen:** Alle kommen etwa gleich schnell durch; einzelne Level oder Bosse dürfen eine Klasse bevorzugen (z. B. schwerer für Nahkampf). Jede Klasse hat eigene Grundwerte ([[Klassen]]).
 
@@ -104,10 +104,11 @@ Nutzer (sinngemäß): Bei jedem Levelaufstieg bekommt man eine Fähigkeit zur Wa
 - **Kugeln:** Jedes Partikel füllt die Kugel seines Elements. Eine volle Kugel leuchtet und wartet bis zum nächsten Levelaufstieg; dort folgt nach den drei Angeboten ein zweiter Schritt „Wohin geht das Element?“, die Karten zeigen vorher, was aus jeder Fähigkeit wird ([[UI, HUD & Menüs]], Stil „Sammelkarte“). Leuchten zwei, kommen beide nacheinander. Danach ist die Kugel leer und füllt sich langsamer wieder.
 - **Ziele einer Kugel:** aktive und passive Fähigkeiten und die großen Knoten der Auto-Hits ([[Talente]]). Eine Regel für alles; die Partikel als eigene Währung der großen Knoten entfallen.
 - **Zweite Kugel auf dieselbe Fähigkeit ergibt eine Fusion** (Reaktion der beiden Elemente, [[Elemente]]); höchstens zwei Elemente je Fähigkeit. Ein Element bleibt für den ganzen Lauf, ohne Umhängen.
-- **Ohne Element** sieht jede Form schon gut aus, farblos wie Stahl; Codex zeichnet je Form eine neutrale Familie, die Elemente färben und verändern sie über ihre Rampen ([[Fähigkeiten, VFX & Audio]] „Auto-Hits aller Klassen schlicht“).
+- **Formen (Nutzer 10.12.2026, Konzeptbild):** zehn aktive Formen (Geschoss, Fächer, Strahl, Kette, Nova, Regen, Fläche, Wirbel, Welle, Beschwörung) und fünf passive (Aura, Schild, Begleiter, Schritt, Wall). Die heutigen Fähigkeiten werden Fassungen davon (Feuerball = Geschoss + Feuer, Kettenblitz = Kette + Blitz, Frostnova = Nova + Eis, Frostlanze = Strahl + Eis, Sturmtotem = Beschwörung + Blitz, Frosthauch = Aura + Eis); Erneuerung, Kriegeratem und Notwehr wandern als reine Werte zu Talenten und Ausrüstung. **Technik „Kern mit Schwarm“:** ein fester heller Kern trägt die Form, ein Pixelschwarm darum zeigt das Element (Feuer steigt und flackert, Eis steht im Raster mit kaltem Hauch, Blitz springt mit Zacken).
+- **Ohne Element** sieht jede Form schon gut aus, farblos wie Stahl; ~~Codex zeichnet je Form eine neutrale Familie~~ (seit 10.12. Claude, Technik oben), die Elemente färben und verändern sie über ihre Rampen ([[Fähigkeiten, VFX & Audio]] „Auto-Hits aller Klassen schlicht“).
 - **Tempo (Nutzer 09.12., Empfehlung angenommen):** die erste Kugel nach etwa 2,5 Minuten, danach immer langsamer, etwa 8 Kugeln je Lauf; gemessen mit Bots.
 - **Mit dem Plan entschieden (Nutzer 09.12.):** Der dauerhafte Elementvorrat im Spielstand und gekaufte Elementfassungen entfallen; es gibt nur die Kugeln im Lauf. Passiva mit reinen Werten (etwa Tempo) wandern zu Talenten und Ausrüstung; passive Fähigkeiten sind Formen, die ein Element annehmen.
-- **Anzeige:** Die Zahl der gesammelten Partikel entfällt. Das HUD zeigt nur die Kugeln der Elemente des Levels (Lesart des Agenten zu „die beiden Kugeln“: meist zwei, in einem Level mit drei Elementen drei), in der Mitte das Symbol des Elements, gefüllt wie ein Elixier, voll leuchtend. Das HUD wird dafür neu angeordnet (freie Hand des Agenten, Vorbild moderne Spiele nur für Anordnung und Technik).
+- **Anzeige:** Die Zahl der gesammelten Partikel entfällt. Das HUD zeigt nur die Kugeln der Elemente des Levels (Lesart des Agenten zu „die beiden Kugeln“: meist zwei, in einem Level mit drei Elementen drei), in der Mitte das Symbol des Elements, gefüllt wie ein Elixier, voll leuchtend. Das HUD wird dafür neu angeordnet (freie Hand des Agenten, Vorbild moderne Spiele nur für Anordnung und Technik). **Gewählt am 10.12.2026 (Nutzer, Konzeptbild A):** Fähigkeiten unten in der Mitte (drei aktive, drei passive in einer Leiste, Erfahrung als dünner Balken darüber), Leben als rote Kugel links mit Leben und Stufe darüber, die Elementkugeln rechts daneben; Zeit oben in der Mitte, Karte oben rechts. Alles auf dem Raster der Welt (ein HUD-Pixel = ein Weltpixel, bei 1080p 2 × 2), Symbole in ihren 64 px.
 - **Bleibt:** Partikel als Erfahrung des Laufs und ihre Gutschrift am Lauf-Ende (Abschnitt „Gesamtplan“). **Reaktionen und das Zusammenspiel der Zauber bleiben (Nutzer, Nachtrag am selben Abend):** Was heute zwischen zwei Elementen geschieht, geschieht im Baukasten genauso, mit denselben Reaktionen ([[Elemente]], [[Zauber & Passiva]]).
 - **Ersetzt:** der Vorschlag des Agenten vom selben Abend „neue Zauber nur aus den Elementen des Levels, Stufen und Fusionen immer“ (vom Nutzer angenommen, dann durch die Kugeln ersetzt) und die Elementarversionen der großen Knoten über Partikel (Abschnitt „Elementarsystem“). Was der Plan klärt: Liste der Formen, Plätze (heute 3 + 3), Wahlränge, Übergang der heutigen 12 + 12 Fähigkeiten.
 

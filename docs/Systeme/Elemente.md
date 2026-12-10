@@ -1,6 +1,6 @@
 ---
 tags: [system, elemente, progression]
-updated: 2026-12-04
+updated: 2026-12-10
 ---
 # Elemente
 
@@ -16,7 +16,7 @@ Elementarpartikel ersetzen seit 28.11. die Münzen: Ein Partikel gibt beim Aufsa
   - Speichern: `element_save`, `element_load`, `element_persistent` (Regel wie bei den Talenten); Anzeige: `element_hud_draw` (seit 04.12. mit den Elementzeichen `spr_elem_<id>` statt der Punktwolke `element_cloud_icon`); `element_role_text` erklärt je Element Thema und Fähigkeiten (Elementfenster im Zauber-Reiter, [[UI, HUD & Menüs]]).
 - `objects/ObjectElementParticle`: bleibt technisch das Pickup (Culling, Magnet, Telemetrie unverändert). `Create_0` macht daraus einen Partikel (`element`, `elem_value`, `elem_big`, Sprite `spr_elem_<id>`); `Step_0` fliegt Boss-Partikel im Bogen aus (`burst_time`); `Collision_ObjectPlayer` bucht Erfahrung (`xp_value`) und Element.
 - `objects/ObjectMonster/Step_0`: Der Partikel entsteht vor dem Todeseffekt, damit der Körper in das Element seines Partikels zerfällt.
-- `scripts/level_worlds`: Feld `elements` je Level (Gewichte der dominanten Elemente). Wald: Feuer 45, Blitz 35, Eis 20; Sumpf: Blitz 50, Eis 30, Feuer 20; Aschenfrost: Eis 50, Feuer 40, Blitz 10.
+- `scripts/level_worlds`: Feld `elements` je Level (Gewichte der dominanten Elemente). Verteilung je Level: unten „Je Level“.
 - `scripts/weapon_elements/weapon_elements.gml`: Elementarversionen des Waffenkerns (`weapon_element_definitions`, `weapon_element`, `weapon_element_apply`, `weapon_element_hit`, `weapon_element_vfx`).
   - **Glutkern (Feuer):** +50 % Schaden, −22 % Tempo; Treffer entzünden, jeder vierte Treffer explodiert (Radius 72, 60 %), höchstens alle 0,35 s. Der Brand zählt für die Waffe, zeigt aber keine Tick-Zahlen (`burn_quiet`).
   - **Frostkern (Eis):** −10 % Schaden; Treffer unterkühlen, der dritte friert 1,2 s ein (danach 3,5 s kein erneutes Einfrieren), ein Treffer auf Gefrorene zersplittert sie mit doppeltem Schaden. Bosse werden nur leicht verlangsamt, nie eingefroren.
@@ -40,7 +40,7 @@ Elementarpartikel ersetzen seit 28.11. die Münzen: Ein Partikel gibt beim Aufsa
 - `element_cloud_merge` (erster Schritt eines Partikels): schließt sich einer Wolke desselben Elements im Umkreis von 30 px an (höchstens 40 Punkte); nicht für Bosspartikel, fliegende oder angezogene Partikel, nicht im Altmodus.
 
 ## Seit 30.11.
-- Je Level höchstens zwei Elemente, je Akt drei (`campaign_config` in `scripts/level_worlds`): Akt 1 Feuer, Blitz, Eis; Akt 2 Wind, Erde, Feuer; Akt 3 Licht, Dunkelheit, Eis (Zuordnung des Agenten, erste Fassung). Im ersten Level fallen damit nur noch Feuer und Blitz; Eis kommt ab Level 2.
+- ~~Je Level höchstens zwei Elemente, je Akt drei~~ **Seit 10.12.** (Nutzer 09.12.: im ersten Akt jedes Element, je Level 2–3; `campaign_config` in `scripts/level_worlds`): Wald Feuer 40, Blitz 35, Wind 25; Tempel Erde 55, Licht 45; Versunkener Tempel Eis 55, Dunkelheit 45 (Zuordnung des Agenten, [[DECISIONS]]). Akt 2 und 3 behalten ihre zwei vom 30.11., bis ihre Level gebaut sind.
 
 
 ## Testmodus (seit 01.12.2026)

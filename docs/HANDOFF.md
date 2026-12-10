@@ -5,34 +5,40 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 10.12.2026 (morgens)** · Nachtauftrag zum Spieltest 09.12. abends: Paket A (K51) mit Nachtrag nach der Sichtprüfung, danach der 2D-Wald entfernt (Nutzer: „die es nicht mehr geben soll“). Zwei Commits. Konzeptbilder zum Kugelhagel (K53) liegen dem Nutzer vor, gebaut ist davon nichts.
+**Zuletzt dran: Claude, 10.12.2026 (tagsüber)** · Rest des Spieltests 09.12. abends, ohne Codex (Nutzer: „kein codex, für diesen auftrag machst du das“; gefragt wird nur bei Konzeptbildern). Teil 1 ist committet: Elemente je Level und Eliten mit Aufschlag. Die Konzeptbilder zu K52–K55 hat der Nutzer entschieden, jeweils nach Empfehlung ([[DECISIONS]] 10.12.).
 
 ## Stand
-- **Welt:** Nur noch 3D. `RoomMenu` und `RoomWorld3D`; Akt 1 Wald → Tempel → Versunkener Tempel, Akt 2 Burg Nebelgrat ([[Level & Welten]], [[Welt 3D]]). Der Einzelboss-Testmodus startet im 3D-Level, alle Suiten, Aufnahmen und Simulationen nutzen den 3D-Wald.
-- **Paket A (K51):**
-  - Rotes Treffer-Blinken als Silhouette ohne weißen Blitz.
-  - Todesanzeige mit deutschen Namen (`hurt_hazard_name`); ist die Zeile zu lang, steht eine zweite Zeile darunter.
-  - Lebensleisten, dritte Ladung, Untergrenzen des Gegnerschadens, Bosse ×0,7, mehr Gegner am Start ([[Kampf & Begegnungen]]).
-- **Hydra A** von Codex ist geliefert, der Einbau bleibt zurückgestellt (Nutzer 08.12.).
-- **Balancing:** nichts geändert.
+- **Welt:** nur 3D (`RoomMenu`, `RoomWorld3D`); Akt 1 Wald → Tempel → Versunkener Tempel ([[Level & Welten]]).
+- **Elemente je Level:**
+  - Wald: Feuer, Blitz, Wind.
+  - Tempel: Erde, Licht.
+  - Versunkener Tempel: Eis, Dunkelheit.
+- **Eliten** treffen wieder mit ×1,25 und sind ×1,2 groß; die Rare-Gegner des Waldes treffen mit ihrem eigenen Schaden.
+- **Gewählt (10.12.):**
+  - K53: Grundgeschoss „Perle“, Mischung nach Rang.
+  - K52: Auto-Hits als Band wie die Samurai.
+  - K55: HUD A, Leiste mit Kugeln auf dem Raster der Welt.
+  - K54: Technik „Kern mit Schwarm“ und die Formenliste (10 aktive und 5 passive Formen).
+- **Balancing:** keine neuen Zahlen. Die Eliten nutzen die festgelegten ×1,25 und ×1,2, die seit 04.12. hinter einem Kommentar standen.
 
-## Tests (10.12.)
-- **Stufe 3 PASS:** docs, static, anchors, effects, regression 628, feature 1234, boss 287, level 46, visual 30, world 165, review 23.
-- Der Lauf in der Nacht brach ab, weil Windows um 02:00 ein Update installiert und den Rechner neu gestartet hat.
-- **Prüfer `qa`:** Doku-Lücken, Makroreste und drei verlorene Prüfungen der Welt-Suite, alles behoben.
-- **`visual-qa`:**
-  - Blinken deckungsgleich und ohne weißen Blitz; Todeszeilen lesbar und innerhalb der Karte.
-  - Die eingebackene Bodenlinie mancher Posen färbt sich beim Blinken rot. Ein Ausschnitt im Code wurde verworfen; Lösung sind Posen ohne die Linie.
-  - Ältere Befunde stehen in [[Bugs & Ideen]] „Sichtprüfung Paket A“.
-- **Simulationen** (Stufe 4) sind auf den 3D-Wald umgestellt, aber NOT RUN.
+## Tests (10.12., Teil 1)
+- **Stufe 3 PASS:** docs, static, anchors, effects, regression 628, feature 1234, boss 287, level 46, world 165.
+- **Simulationen:** NOT RUN.
 
-## Als Nächstes (wartet auf den Nutzer)
-- **K53 Kugelhagel:** drei Fassungen und ein Größenvergleich im Scratchpad der Sitzung (`k53_A/B/C.png`, `k53_groesse.png`). Das heutige Gegnergeschoss („Flug“, etwa 64 px) ist für dichte Muster zu groß. Empfehlung: Mischung nach Rang und ein kleines Grundgeschoss bei Codex. Der Code der Muster liegt vorbereitet im Scratchpad (`bullet_patterns.gml`, `b_apply.py`), eingebaut wird erst nach dem OK.
-- **Frage an den Nutzer:** Fehler bei Eliten beheben? `elite_make` wendet ×1,25 Schaden und ×1,2 Größe nicht an ([[Bugs & Ideen]]).
-- **Danach:** K52 schlichte Auto-Hits und K54 Formen, jeweils erst mit Konzeptbildern; Elemente je Level; K55 HUD.
+## Als Nächstes (Reihenfolge des Agenten)
+1. **K53 Kugelhagel:**
+   - Code liegt vorbereitet im Scratchpad (`bullet_patterns.gml`, `b_apply.py`).
+   - Neu dazu: Perle als Sprite und Feuer des Fußvolks.
+2. **K55 HUD A**, scharf bei 1080p.
+3. **K52 Auto-Hits als Band.**
+4. **K54 Formen und Elementkugeln:** der größte Teil, eigener Plan im Auftrag.
+- Die Konzeptbilder liegen im Scratchpad der Sitzung (`k52/`, `k53/`, `k54/`, `k55/`).
 
 ## Offen (Information)
-- **Ruckler:** Der Weltverlauf kostet beim Schließen der Tore auch in normaler Spielzeit etwa 21 ms in einem Bild ([[Bugs & Ideen]]).
-- **Reste des 2D-Walds** (tote Nachbearbeitung, Zweige `!w3_on()`, Blüten der Lichtungen) und Spieler im Gedränge verdeckt: [[Bugs & Ideen]].
-- **Wartet auf Codex:** Samurai-Combos, Symbole der Reaktionen, Morgenstern, Gegner des Versunkenen Tempels, Waldböden, Grundgeschoss (falls bestellt).
-- **GameMaker:** beim Öffnen „Neu laden“ wählen (`Room1`, drei Objekte, 22 Sprites entfernt). `ObjectSpawner/Step_0.gml` (Leerzeile der IDE) bleibt uncommittet; Commits sind lokal, kein Push. Fremde unversionierte Ordner nicht anfassen.
+- **Ruckler:** Das Schließen der Tore kostet etwa 21 ms in einem Bild ([[Bugs & Ideen]]).
+- **Reste des 2D-Walds; Spieler im Gedränge verdeckt:** [[Bugs & Ideen]].
+- **Wartet auf Codex** (gilt nicht für diesen Auftrag): Samurai-Combos, Symbole der Reaktionen, Morgenstern, Gegner des Versunkenen Tempels, Waldböden.
+- **GameMaker:**
+  - Beim Öffnen „Neu laden“ wählen.
+  - `ObjectSpawner/Step_0.gml` (Leerzeile der IDE) und die Sortierung der IDE in `FirstGame.yyp` bleiben uncommittet.
+  - Commits sind lokal, kein Push.
