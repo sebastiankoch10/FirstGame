@@ -10,7 +10,7 @@ Woraus jeder Effekt im Spiel heute besteht und was ihm zur Regel „Ein Aussehen
 ## Dateien und Prüfung
 - **Prüfung:** `python tests/tools/vfx/effect_rules.py` (Suite `effects` in `qa.py`, [[Tests & QA]]). FAIL bei jeder per Code gezeichneten Form, jedem Sprite mit freiem Maßstab und jedem alten Effekt-Sprite außerhalb der Ausnahmeliste.
 - **Ausnahmeliste:** `tests/tools/vfx/effect_exceptions.json`, je Funktion mit Status, Grund und erlaubter Zahl von Zeichenaufrufen. `effect_rules.py --list` zeigt sie nach Status. Sie ist die genaue Liste; die Tabellen hier fassen sie nach Effekten zusammen.
-- **Helfer ohne Größe:** `scripts/technique_fx` (`tech_fx_add`, `tech_loop_draw`, `tech_aura_draw`, `tech_flug_draw`, `tech_form_draw`, `tech_band_ring`, `tech_crest_ring`, `tech_crest_line`, `tech_front_draw`), `forest_fx_add`, `attack_fx_draw`: keiner nimmt einen Größenfaktor. `tech_fill` liefert die Stückzahl einer Punktform (1, 1 + 3, 1 + 6).
+- **Helfer ohne Größe:** `scripts/technique_fx` (`tech_fx_add`, `tech_loop_draw`, `tech_aura_draw`, `tech_flug_draw`, `tech_form_draw`, `tech_band_ring`, `tech_crest_ring`, `tech_crest_line`, `tech_front_draw`), `forest_fx_add`: keiner nimmt einen Größenfaktor. `tech_fill` liefert die Stückzahl einer Punktform (1, 1 + 3, 1 + 6).
 - **Auftrag an Codex:** `FirstGame_ArtPack/vfx/AUFTRAG_CODEX_EFFEKTE_RAUM_2026-12.md`. Codex hat alle drei Pakete am 06.12. geliefert (`FirstGame_ArtPack/vfx/stil_2026-12/raum/`, Tafeln unter `FirstGame_ArtPack/vfx/attacken_2026-12/nachtrag/`); importiert und eingebaut ist davon noch nichts. Offene Posten: [[Bugs & Ideen]] („Effekte, Einbau offen“).
 
 ## Lesehilfe
@@ -55,11 +55,9 @@ Woraus jeder Effekt im Spiel heute besteht und was ihm zur Regel „Ein Aussehen
 ## 4. Auto-Hits der Klassen
 | Effekt | Machart | Stelle | Stand |
 |---|---|---|---|
-| 30 Tafeln `spr_fx_atk_*` (Schwertmeister, Arkanistin, Waldläufer; die zehn der Samurai seit 09.12. entfernt) | Codex, gemalt; seit 06.12. in Zeichengröße gespeichert und 1:1 gezeichnet (die Größe steht im Import, auch die 85 % der Nahtreffer); in der Bodenebene gedreht | `attack_fx attack_fx_draw`, `tests/tools/vfx/import_attack_fx.py` | ok (keine Pixelbögen: die Schärfe zeigt die Aufnahme) |
-| Fehlende Tafeln: Arkanistin Hit 9, Waldläufer Hit 4 und Entladung (Samurai Makellos entfällt seit 08.12., Paket C) | Code | `master_combat vfx_auto_hit_draw`, `class_weapons class_effects_draw` | geliefert 06.12., Einbau offen (vier Tafeln ohne Hintergrund, `attacken_2026-12/nachtrag/`) |
-| Bolzen der Arkanistin | seit 06.12. Codex `flug` (Arkan, Stufe 1) | `class_weapons class_shot_draw` | ok |
-| Pfeil des Waldläufers, Pfeilhagel | Code | `class_weapons vfx_arrow_shot`, `vfx_arrow_fall`, `vfx_arrow_hit` | geliefert 06.12., Einbau offen (`pfeil`) |
-| Schlagspur (Sichel) | Code | `master_combat vfx_crescent`, `class_weapons vfx_arc_sweep` | Einbau offen (`schlagbogen`, erster Entwurf) |
+| Auto-Hits, Entladungen und Makellos-Ring von Held, Arkanistin und Waldläufer als Bänder (Bogen, Stoß, Ring, aufrecht; K52, seit 10.12.; ersetzen die 30 Tafeln `spr_fx_atk_*`, die Platzhalter `hit_*`, Schlag- und Klingenspur, Zauberkreis, Sternenorb, Detonation und Pfeilregen) | Technik der Samurai-Bänder (Codex-Datenbild `spr_heavy_band`, `sh_heavy_band`) in 5–10 px Breite, Stahl oder Rampe des Elements | `hit_bands` (`hb_*`), gezeichnet von `samurai_heavy heavy_draw` | seit 10.12., nicht abgenommen |
+| Bolzen der Arkanistin, ihr Stern im Flug (Hits 4, 6, 8, 9) | Codex `flug` (Stufe 1) in Stahl oder im Element (bis 10.12. Arkan), mit Band | `class_weapons class_shot_draw`, `class_effects_draw`, `hit_bands hb_trail_draw` | seit 10.12., nicht abgenommen |
+| Pfeil des Waldläufers (im Flug, im Regen am Kopf der fallenden Bänder) | Code, mit Band | `class_weapons vfx_arrow_shot`, `samurai_heavy heavy_band_draw` | geliefert 06.12., Einbau offen (`pfeil`) |
 | Band „Druckkamm“ der Samurai (Hits 1–9; seit 08.12. Rundumschnitte der Hits 4–6 und 9, die Welle von Hit 9 als Schwertkreise des Finales, Posen geliehen bis zur Lieferung), Funkeln, Einschlag, Boden (der Rand nur beim Gegner) | Codex (Version C), vom Shader `sh_heavy_band` über die echte Trefferfläche gelegt; Sprites `spr_heavy_*` | `samurai_heavy heavy_band_draw`, `heavy_sheet_draw`; `tests/tools/vfx/import_samurai_heavy.py` | seit 07.12. eingebaut, nicht abgenommen |
 | Element-Mantel der schweren Hiebe (Feuerzungen, Reif, Blitzbögen) | Code (Mantel über der Codex-Form, Rampen der Elemente) | `samurai_heavy heavy_mantle_draw`, `heavy_frost_draw` | seit 07.12., erste Fassung des Agenten (Nutzer erlaubte eigene Formen für diesen Auftrag) |
 | Schwerer Schlag der Gegner (Band, Rand, Funkeln in Gegnerfarben) | dieselben Codex-Bilder, Seite „Gegner“ der Rampe | `foe_heavy foe_heavy_draw` | seit 07.12., nicht abgenommen |
@@ -123,5 +121,4 @@ Woraus jeder Effekt im Spiel heute besteht und was ihm zur Regel „Ein Aussehen
 
 ## Probleme
 - Die Ausnahmeliste zählt je Funktion; eine Funktion mit mehreren Effekten hat einen Status und einen Grund (den des größten Postens). Die Tabellen oben sind genauer.
-- Die Auto-Hit-Tafeln sind gemalt, keine Pixelbögen. In Originalgröße haben sie die Pixelgröße der Figuren, aber weichere Kanten als ein Pixelbogen; ob das reicht, entscheidet der Nutzer an der Aufnahme (sonst Pixelbögen von Codex).
 - Die Leistung vieler Stücke in Originalgröße (Gruppen feindlicher Einschläge, bis 128 Formen gleichzeitig) ist nicht gemessen.

@@ -1,6 +1,7 @@
 """Remove the slash smears painted into figure frames (user 03.12.2026: the Samurai showed her painted slash under
-Codex's effect boards; "Der alte soll raus, man soll nur die neuen sehen"). The effect of a hit is drawn by its board
-(scripts/attack_fx); the figure frame keeps only the figure and its blade.
+Codex's effect boards; "Der alte soll raus, man soll nur die neuen sehen"). The effect of a hit is drawn by its band
+(scripts/hit_bands since 10.12.2026, before the boards of scripts/attack_fx); the figure frame keeps only the figure
+and its blade.
 
 How a smear differs from the blade in these sprites (both use the same two pale colours of the palette):
   - the smear is wide: it has pale pixels whose whole 3 x 3 neighbourhood is pale (the blade is about two pixels

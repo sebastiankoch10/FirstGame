@@ -88,12 +88,7 @@ function spell_vfx_step(_dt) {
                 if(f.ticks<f.count){var n=f.ticks,mx=f.x+lengthdir_x(n*32,f.angle+n*137),my=f.y+lengthdir_y(n*32,f.angle+n*137);spell_particle(mx-30+vfx_random_range(-6,6),my-130+vfx_random_range(-10,10),40,140,.25,2.5,vfx_choose(make_color_rgb(255,214,120),make_color_rgb(255,140,60)),1,0);}break;
         }
     }
-    if(emit && variable_global_exists("class_effects")) for(var i=0;i<array_length(global.class_effects);i++) {
-        var f=global.class_effects[i];
-        if(f.kind=="mage_circle"){var a=vfx_random(360);spell_particle(f.x+lengthdir_x(f.radius*.85,a),f.y+lengthdir_y(f.radius*.85,a),0,-vfx_random_range(30,70),.5,2,make_color_rgb(190,150,255),3,0);}
-        if((f.kind=="mage_star" || f.kind=="mage_star_nova") && f.age<1){var fl=clamp(f.age/.85,0,1),xx=lerp(f.sx,f.x,fl),yy=lerp(f.sy,f.y,fl)-sin(pi*fl)*180;repeat(2)spell_particle(xx+vfx_random_range(-6,6),yy+vfx_random_range(-6,6),vfx_random_range(-20,20),vfx_random_range(-20,20),.4,vfx_random_range(2,3),vfx_choose(make_color_rgb(200,160,255),make_color_rgb(255,240,200)),2,0);}
-        if(f.kind=="ranger_rain" && f.age>.35){var a=vfx_random(360),r=f.radius*sqrt(vfx_random(1));spell_particle(f.x+lengthdir_x(r,a),f.y+lengthdir_y(r,a),vfx_random_range(-20,20),-vfx_random_range(20,50),.3,2,make_color_rgb(170,240,130),0,60);}
-    }
+    // the class effects of the Arkanistin and the Waldlaeufer show only their bands since 10.12.2026 (K52, scripts/hit_bands)
     for(var i=array_length(global.spell_particles)-1;i>=0;i--) {
         var p=global.spell_particles[i];p.life-=dt;
         if(p.life<=0){array_delete(global.spell_particles,i,1);continue;}
@@ -142,10 +137,10 @@ function spell_vfx_lights(_rect) {
         }
     }
     if(variable_global_exists("class_effects")) for(var i=0;i<array_length(global.class_effects);i++) {
-        var f=global.class_effects[i];
-        if(f.kind=="mage_circle")atmosphere_source(f.x,f.y,f.radius*1.5,make_color_rgb(166,116,255),.55,_rect);
-        else if((f.kind=="mage_star" || f.kind=="mage_star_nova") && f.age<1){var fl=clamp(f.age/.85,0,1);atmosphere_source(lerp(f.sx,f.x,fl),lerp(f.sy,f.y,fl)-sin(pi*fl)*180,150,make_color_rgb(200,160,255),.9,_rect);}
-        else if(f.kind=="ranger_rain")atmosphere_source(f.x,f.y,f.radius*1.3,make_color_rgb(150,232,113),.35,_rect);
+        var f=global.class_effects[i],col=weapon_fx_color(variable_struct_exists(f,"el") ? f.el : -1,1); // steel or the element of the hit (K52)
+        if(f.kind=="mage_circle")atmosphere_source(f.x,f.y,f.radius*1.5,col,.55,_rect);
+        else if((f.kind=="mage_star" || f.kind=="mage_star_nova") && f.age<1){var fl=clamp(f.age/.85,0,1);atmosphere_source(lerp(f.sx,f.x,fl),lerp(f.sy,f.y,fl)-sin(pi*fl)*180,150,col,.9,_rect);}
+        else if(f.kind=="ranger_rain")atmosphere_source(f.x,f.y,f.radius*1.3,col,.35,_rect);
     }
 }
 

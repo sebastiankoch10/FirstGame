@@ -1,6 +1,6 @@
 ---
 tags: [system, talente]
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 # Talente
 
@@ -68,7 +68,7 @@ Datengetriebene Talentbäume mit drei Knotengrößen (seit 30.11., Baum für dre
 - **Leiste unter dem Feld** (`talent_bar_draw`, zwei Reihen, `ph` 52): Talentpunkte, Kontostufe mit Balken und Erfahrung bis zum nächsten Talentpunkt (`savegame_progress`); Partikel je gefundenem Element hinter der Perle von Codex (`spr_ui_particle`, `tests/tools/ui/import_ui_symbols.py`) und die Tasten (die längste von bis zu drei Fassungen, die neben den Zählern Platz hat).
 
 ## Seit 07.12.2026: schwere Hiebe der Samurai
-- `talent_hit_detail` zeigt für die Samurai je Hit Schaden, Reichweite, Bogen oder Stich, Welle, „schwerer Hieb“, Abschluss (3, 6, 9) und die Folge 1 bis höchster Hit; die Kette des Schwerts heißt fest `sword_chain`. Die Live-Vorschau (`tv3_preview_step`) spielt bei der Samurai Rand, Funkeln, Band und Wellen mit einer eigenen Effektliste (`pv.hv`, gezeichnet mit `heavy_draw_list`) und die Posen über `heavy_pose_at` ([[Klassen & Startwaffen]]).
+- `talent_hit_detail` zeigt für die Samurai je Hit Schaden, Reichweite, Bogen oder Stich, Welle, „schwerer Hieb“, Abschluss (3, 6, 9) und die Folge 1 bis höchster Hit; die Kette des Schwerts heißt fest `sword_chain`. Die Live-Vorschau (`tv3_preview_step`) spielt bei der Samurai Rand, Funkeln, Band und Wellen mit einer eigenen Effektliste (`pv.hv`, gezeichnet mit `heavy_draw_list`) und die Posen über `heavy_pose_at`; seit 10.12. (K52) zeigen dort auch Held, Arkanistin und Waldläuferin ihre Bänder (`hb_sword_hit`, `hb_class_hit` aus `scripts/hit_bands` in `pv.hv`, Sterne über `class_effects_draw`) ([[Klassen & Startwaffen]]).
 
 ## Abhängigkeiten
 [[Elemente]] · [[Zauber & Passiva]] (`apply_passives`) · [[Klassen & Startwaffen]] · [[Ausrüstung]] (gemeinsamer Bildschirm) · [[UI, HUD & Menüs]] · [[Progression & Level-up]]

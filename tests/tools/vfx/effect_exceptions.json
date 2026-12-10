@@ -85,45 +85,10 @@
    "status": "bleibt",
    "grund": "Schatten, Welt oder Figur"
   },
-  "class_weapons.class_effects_draw": {
-   "max": 2,
-   "status": "Einbau offen",
-   "grund": "Auto-Hit-Tafeln des Nachtrags (von Codex geliefert 06.12., Paket 3)"
-  },
-  "class_weapons.vfx_arc_sweep": {
-   "max": 1,
-   "status": "Einbau offen",
-   "grund": "schlagbogen"
-  },
-  "class_weapons.vfx_arrow_fall": {
-   "max": 4,
-   "status": "Einbau offen",
-   "grund": "pfeil (von Codex geliefert 06.12., Paket 2)"
-  },
-  "class_weapons.vfx_arrow_hit": {
-   "max": 3,
-   "status": "Einbau offen",
-   "grund": "pfeil (von Codex geliefert 06.12., Paket 2)"
-  },
   "class_weapons.vfx_arrow_shot": {
-   "max": 6,
-   "status": "Einbau offen",
-   "grund": "pfeil (von Codex geliefert 06.12., Paket 2)"
-  },
-  "class_weapons.vfx_class_burst": {
    "max": 5,
    "status": "Einbau offen",
-   "grund": "Auto-Hit-Tafeln des Nachtrags (von Codex geliefert 06.12., Paket 3)"
-  },
-  "class_weapons.vfx_magic_circle": {
-   "max": 7,
-   "status": "Einbau offen",
-   "grund": "Auto-Hit-Tafeln des Nachtrags (von Codex geliefert 06.12., Paket 3)"
-  },
-  "class_weapons.vfx_star_orb": {
-   "max": 9,
-   "status": "Einbau offen",
-   "grund": "Auto-Hit-Tafeln des Nachtrags (von Codex geliefert 06.12., Paket 3)"
+   "grund": "pfeil (von Codex geliefert 06.12., Paket 2)"
   },
   "combat_feedback.feedback_draw": {
    "max": 2,
@@ -135,13 +100,8 @@
    "status": "bleibt",
    "grund": "Markierung"
   },
-  "combat_feedback.projectile_draw": {
-   "max": 1,
-   "status": "Einbau offen",
-   "grund": "pfeil (von Codex geliefert 06.12., Paket 2)"
-  },
   "combo_charges.combo_field_draw": {
-   "max": 38,
+   "max": 33,
    "status": "Einbau offen",
    "grund": "flaeche, einschlag, kernblitz, ring_nova, Bausteine"
   },
@@ -485,16 +445,6 @@
    "status": "bleibt",
    "grund": "Markierung"
   },
-  "master_combat.vfx_auto_hit_draw": {
-   "max": 6,
-   "status": "Einbau offen",
-   "grund": "Auto-Hit-Tafeln des Nachtrags (von Codex geliefert 06.12., Paket 3)"
-  },
-  "master_combat.vfx_crescent": {
-   "max": 1,
-   "status": "Einbau offen",
-   "grund": "schlagbogen"
-  },
   "master_world.master_shadow_draw": {
    "max": 1,
    "status": "bleibt",
@@ -746,11 +696,6 @@
    "max": 2,
    "status": "bleibt",
    "grund": "Schatten, Welt, Licht, Umriss"
-  },
-  "attack_fx.attack_fx_draw": {
-   "max": 1,
-   "status": "bleibt",
-   "grund": "Tafel in der Bodenebene (Projektion, Größe 1)"
   },
   "dragon_boss.dragon_draw": {
    "max": 3,

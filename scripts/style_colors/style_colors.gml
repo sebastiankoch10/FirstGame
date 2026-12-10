@@ -43,7 +43,6 @@ function style_class_color(_cls) {
     switch(_cls){case "Mage":return make_color_rgb(176,122,255);case "Ranger":return make_color_rgb(143,208,106);case "Samurai":return make_color_rgb(108,140,255);}
     return make_color_rgb(232,184,74); // Held (Sword)
 }
-/// Element of a Codex board row: rows are neutral, fire, ice, lightning (attack_fx).
 /// Element of an effect kind (impacts, projectiles, status): fire, ice, lightning, arcane; arrows, blades and wands
 /// without an element are steel (K40: the neutral hit).
 function style_kind_element(_kind) {
@@ -58,7 +57,6 @@ function style_kind_element(_kind) {
     }
     return 0;
 }
-function style_board_element(_row) {return _row<=0 ? 0 : (_row==1 ? 1 : (_row==2 ? 2 : 3));}
 /// Recolours a painted board through the ramp of its element (gradient map on brightness, alpha kept), so one change
 /// of the colour system reaches every Codex board. Call before the draw, style_ramp_end after it.
 /// _tech (K46 Block 2): the gray technique sheets of Codex (24..255 in eight steps) take a four-step map with a dark

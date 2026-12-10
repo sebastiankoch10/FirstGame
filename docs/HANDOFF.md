@@ -5,40 +5,34 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 10.12.2026 (mittags)** · Rest des Spieltests 09.12. abends, ohne Codex (Nutzer: „kein codex, für diesen auftrag machst du das“; gefragt wird nur bei Konzeptbildern). Committet: Teil 1 (Elemente je Level, Eliten), K53 Kugelhagel, K55 HUD. Die Konzeptbilder zu K52–K55 hat der Nutzer entschieden, jeweils nach Empfehlung ([[DECISIONS]] 10.12.).
+**Zuletzt dran: Claude, 10.12.2026 (nachmittags)** · Rest des Spieltests 09.12. abends, ohne Codex (Nutzer: „kein codex, für diesen auftrag machst du das“; gefragt wird nur bei Konzeptbildern). Committet: Teil 1 (Elemente je Level, Eliten), K53 Kugelhagel, K55 HUD, K52 Auto-Hits als Band. Die Konzeptbilder zu K52–K55 hat der Nutzer nach Empfehlung entschieden ([[DECISIONS]] 10.12.).
 
 ## Stand
 - **Welt:** nur 3D (`RoomMenu`, `RoomWorld3D`); Akt 1 Wald → Tempel → Versunkener Tempel ([[Level & Welten]]).
-- **K53 Kugelhagel ([[Kugelhagel]]):** ein Grundgeschoss „Perle“ für alle, Treffer nur am Kern, 0,5 s Schutzzeit, Fußvolk nach Budget.
-- **K55 HUD nach Konzept A ([[UI, HUD & Menüs]]):**
-  - Leiste unten mittig, Lebenskugel links, Elementkugeln rechts, Zeit oben, Karte oben rechts.
-  - Gezeichnet auf dem Raster der Welt (960×540, bei 1080p 2×2 je Pixel), Symbole in 64 px. Menüs bleiben auf der GUI.
-  - Die Elementkugeln füllen sich (vorläufige Werte); ausgegeben werden sie erst mit K54.
-- **Noch offen aus der Wahl vom 10.12.:**
-  - K52: Auto-Hits als Band wie die Samurai.
-  - K54: Technik „Kern mit Schwarm“, Formenliste mit 10 aktiven und 5 passiven Formen.
-- **Balancing:** keine neuen Zahlen. Die Werte des Kugelhagels und der Kugeln sind erste Schätzungen ([[Bugs & Ideen]]).
+- **K52 Auto-Hits als Band ([[Klassen & Startwaffen]]):**
+  - Held, Arkanistin und Waldläuferin zeigen ihre Hits, Geschossschweife und Entladungen als schmale Bänder der Samurai-Technik (`scripts/hit_bands`).
+  - Farbe: Stahl ohne Element, sonst das Element des Hits. Das gilt auch für Licht und Trefferfunken.
+  - Der Stern der Arkanistin fliegt sichtbar; der Pfeilregen fällt mit einem Ring auf dem Radius der Fläche.
+  - Die 30 Tafeln von Codex (`spr_fx_atk_*`) und `scripts/attack_fx` sind entfernt.
+- **K53** Kugelhagel ([[Kugelhagel]]) und **K55** HUD ([[UI, HUD & Menüs]]) sind fertig; die Elementkugeln werden erst mit K54 ausgegeben. Balancing: keine neuen Zahlen.
 
-## Tests (10.12., K55)
-- **Stufe 3 PASS:** docs, effects, anchors, static, regression 628, feature 1271, boss 287, level 46, world 165.
-- **Prüfer:** `qa` und `visual-qa` sind gelaufen; ihre Befunde sind behoben oder offen notiert.
-- **Bilder:** Die Feature-Suite speichert das HUD auch als 1080p-Bild (`hud-*-1080.png`).
+## Tests (10.12., K52)
+- **Stufe 3 PASS:** docs, effects, anchors, static, regression 628, feature 1266, boss 287 (0xC0000005 beim Beenden, bekannt), level 46, visual 30, world 165.
+- **Aufnahmen:** PASS für Held, Arkanistin (Feuer, 10 s) und Waldläuferin (Eis).
+- **Prüfer:**
+  - `qa`: Ein Fehler (`class_fx_burst` in `boss_combat` mit alter Signatur) und zwei veraltete Notizen sind behoben.
+  - `visual-qa`: Behoben sind der fast ständige Ring, das Netz aus Regenringen sowie die lila Funken und Partikel der Arkanistin. Der Rest ist offen.
 - **Simulationen:** NOT RUN.
 
-## Als Nächstes (Reihenfolge des Agenten)
-1. **K52 Auto-Hits als Band** (Technik `heavy_band_mesh` / `sh_heavy_band` aus `scripts/samurai_heavy`; ersetzt die Bögen in `scripts/attack_fx`).
-2. **K54 Formen und Elementkugeln:** der größte Teil, eigener Plan im Auftrag.
-- Die Konzeptbilder liegen im Scratchpad der Sitzung (`k52/`, `k54/`).
+## Als Nächstes
+1. **Arkanistin-Sprites aufräumen (Hinweis des Nutzers 10.12.):** den alten, unbenutzten Satz `spr_fg_mage_*` (80 Sprites) entfernen und im Ressourcenbaum `arcanist` und `fox` trennen. Im Spiel ist nur die neue Figur zu sehen.
+2. **K54 Formen und Elementkugeln:** Technik „Kern mit Schwarm“, 10 aktive und 5 passive Formen. Das ist der größte Teil und bekommt einen eigenen Plan.
 
 ## Offen (Information)
-- **K55:**
-  - gemischte Pixelgrößen der Symbole;
-  - nicht im Bild geprüfte Zustände (volle Kugel, Schilde, lebender Boss mit Toasts);
-  - Menüs weiter ×1,5 ([[Bugs & Ideen]]).
-- **K53:** Werte ungetestet, kein eigener Geschosston, Bildzeit bei 600 Geschossen nicht gemessen.
-- **Ruckler:** Das Schließen der Tore kostet etwa 21 ms in einem Bild. Reste des 2D-Walds: [[Bugs & Ideen]].
+- **K52:** nicht abgenommen. Offen sind Bogen am Rand des Sektors, Stern (Start, Form, Höhe), Zerfall in Striche sowie Stahl und Eis nah beieinander ([[Bugs & Ideen]]).
+- **K55:** Pixelgrößen der Symbole, Menüs weiter ×1,5. **K53:** Werte ungetestet.
 - **Wartet auf Codex** (gilt nicht für diesen Auftrag): Samurai-Combos, Symbole der Reaktionen, Morgenstern, Gegner des Versunkenen Tempels, Waldböden.
 - **GameMaker:**
   - Beim Öffnen „Neu laden“ wählen.
-  - `ObjectSpawner/Step_0.gml` (Leerzeile der IDE) und die Sortierung der IDE in `FirstGame.yyp` bleiben uncommittet.
+  - `ObjectSpawner/Step_0.gml` und die Sortierung der IDE in `FirstGame.yyp` bleiben uncommittet.
   - Commits sind lokal, kein Push.

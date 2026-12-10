@@ -165,7 +165,7 @@ function heavy_step() {
             s.started=true;s.x=x;s.y=y;s.dir=H.dir;
             if(variable_struct_exists(T,"charge"))heavy_rings_begin(H); // the sword circles start with the cut all around her
             if(s.wave) {
-                var wf=class_fx_add("sword_wave",x,y-10,s.wave_dmg,s.wave_r,.42);if(is_struct(wf)){wf.el=H.el;wf.board=true;} // the damage of the wave; its picture is the band
+                var wf=class_fx_add("sword_wave",x,y-10,s.wave_dmg,s.wave_r,.42);if(is_struct(wf))wf.el=H.el; // the damage of the wave; its picture is the band
                 heavy_fx_add({kind:"wave",x:x,y:y,dir:H.dir,r0:H.r*.5,r1:max(H.r*.6,s.wave_r),form:s.form,age:0,dur:25,el:H.vel});
                 fg_sfx("heavy_ring");
             } else {
@@ -203,7 +203,7 @@ function heavy_rings_step() {
     // the fronts strike: their radius from the age of the picture (heavy_fx_step ages it)
     var L=global.heavy_fx,types=[ObjectMonster,ObjectBossMonster];
     for(var i=0;i<array_length(L);i++) {
-        var f=L[i];if(f.kind!="wave" || !variable_struct_exists(f,"ring") || f.age>=f.dur)continue; // at the radius it only decays
+        var f=L[i];if(f.kind!="wave" || !variable_struct_exists(f,"dmg") || f.age>=f.dur)continue; // at the radius it only decays; rings of scripts/hit_bands deal no damage
         var rr=lerp(f.r0,f.r1,heavy_ease(f.age/f.dur));
         for(var t=0;t<2;t++)for(var j=0;j<instance_number(types[t]);j++) {
             var e=instance_find(types[t],j);
@@ -258,7 +258,7 @@ function heavy_strike(_s,_e) {
 /// Adds an effect to the game's list (or to _list: the talent preview keeps its own).
 function heavy_fx_add(_f,_list=undefined) {
     if(is_undefined(_list)){if(!variable_global_exists("heavy_fx"))global.heavy_fx=[];_list=global.heavy_fx;}
-    if(array_length(_list)>=64)array_delete(_list,0,1);
+    if(array_length(_list)>=96)array_delete(_list,0,1); // the other classes schedule rings and falls ahead (scripts/hit_bands)
     array_push(_list,_f);return _f;
 }
 /// Ages the game's effects by one 60 Hz step; _frozen: the hit-stop holds band, wave and impact marks.
@@ -272,10 +272,11 @@ function heavy_fx_age(_list,_n,_frozen,_live) {
     for(var i=array_length(_list)-1;i>=0;i--) {
         var f=_list[i];
         if(_frozen && (f.kind=="band" || f.kind=="hit" || f.kind=="wave"))continue;
+        if(variable_struct_exists(f,"wait") && f.wait>0){f.wait-=_n;continue;} // scheduled for its moment (scripts/hit_bands)
         var a0=f.age;f.age+=_n;
         var life=f.kind=="band" ? f.dur+16 : (f.kind=="wave" ? f.dur+(variable_struct_exists(f,"ring") ? 16 : 0) :(f.kind=="hit" ? 16 : (f.kind=="glint" ? 14 : (f.kind=="ground" ? 24 : (f.kind=="frost" ? f.life : 400)))));
         if(f.kind=="rim" && (!_live || f.t>=f.t_end || (variable_struct_exists(f,"owner") && !instance_exists(f.owner))))life=0;
-        if(f.kind=="band" && f.el==2 && a0<f.dur && f.age>=f.dur)array_push(seed,f); // ice: crystals stay on the path of the cut
+        if(f.kind=="band" && f.el==2 && a0<f.dur && f.age>=f.dur && !variable_struct_exists(f,"up"))array_push(seed,f); // ice: crystals stay on the path of the cut
         if(f.age>=life)array_delete(_list,i,1);
     }
     for(var i=0;i<array_length(seed);i++)heavy_frost_seed(seed[i],_list); // after the loop: adding may drop the oldest entry
@@ -308,7 +309,7 @@ function heavy_ground_draw() {
         switch(f.kind) {
             case "ground":heavy_sheet_draw("ground",f,[0,1,2],f.x,f.y,min(5,floor(f.age/4)),false);break;
             case "frost":heavy_frost_draw(f);break;
-            case "band":if(!w3)heavy_band_draw(f,0);break;
+            case "band":if(!w3 && !variable_struct_exists(f,"up"))heavy_band_draw(f,0);break;
             case "wave":if(!w3)heavy_band_draw(f,0);wave=true;break;
         }
     }
@@ -352,7 +353,7 @@ function heavy_draw_list(_list,_near,_skip_ground=false,_skip_far=false) {
     for(var i=0;i<array_length(_list);i++) {
         var f=_list[i];
         switch(f.kind) {
-            case "band":if(_near || !_skip_far)for(var l=0;l<array_length(L);l++)heavy_band_draw(f,L[l]);if(_near)heavy_mantle_draw(f);break;
+            case "band":if(_near || !_skip_far || variable_struct_exists(f,"up"))for(var l=0;l<array_length(L);l++)heavy_band_draw(f,L[l]);if(_near)heavy_mantle_draw(f);break;
             case "wave":if(_near || !_skip_far)for(var l=0;l<array_length(L);l++)heavy_band_draw(f,L[l]);break;
             case "rim":for(var l=0;l<array_length(L);l++)heavy_band_draw(f,L[l]);break;
             case "hit":heavy_sheet_draw("hit",f,L,f.x,f.y-12,heavy_dir_row(f.dir)*6+min(5,2+floor(f.age/4)),true);break;
@@ -397,19 +398,38 @@ function heavy_plane(_x,_y,_h) {
     var g=array_create(16,0);g[0]=1;g[5]=1;g[15]=1;g[14]=w3_floor_z(_x,_y)-.6-(_h>0 ? HEAVY_H3 : 0);
     w3_camera_set();matrix_set(matrix_world,g);return 0;
 }
-function heavy_band_draw(_f,_layer) {
-    var sh=sh_heavy_band;if(!shader_is_compiled(sh) || !sprite_exists(spr_heavy_band))return;
-    static U=undefined;
+/// Uniforms of sh_heavy_band (also for the trails of scripts/hit_bands).
+function heavy_band_u() {
+    static U=undefined;var sh=sh_heavy_band;
     if(is_undefined(U))U={geo:shader_get_uniform(sh,"u_geo"),ang:shader_get_uniform(sh,"u_ang"),sel:shader_get_uniform(sh,"u_sel"),uv:shader_get_uniform(sh,"u_uv"),
         uvz:shader_get_uniform(sh,"u_uvz"),world:shader_get_uniform(sh,"u_world"),trim:shader_get_uniform(sh,"u_trim"),decay:shader_get_sampler_index(sh,"u_decay"),
         core:shader_get_uniform(sh,"u_core"),light:shader_get_uniform(sh,"u_light"),body:shader_get_uniform(sh,"u_body"),shadow:shader_get_uniform(sh,"u_shadow"),
         mask:shader_get_sampler_index(sh,"u_mask"),maskp:shader_get_uniform(sh,"u_maskp")};
+    return U;
+}
+/// One layer of a band, wave or rim. The bands of the other classes (scripts/hit_bands) carry their width (w, cpp), may
+/// wait for their moment and may stand upright (up).
+function heavy_band_draw(_f,_layer) {
+    var sh=sh_heavy_band;if(!shader_is_compiled(sh) || !sprite_exists(spr_heavy_band))return;
+    if(variable_struct_exists(_f,"wait") && _f.wait>0)return;
+    var U=heavy_band_u(),win=variable_struct_exists(_f,"w") ? _f.w+1 : 34;
     var cx=round(_f.x),cy=round(_f.y),h=variable_struct_exists(_f,"h") ? _f.h : HEAVY_H,row=0,mode=0,R=0,head=0,ext=0,sgn=1,form=0,tex=sprite_get_texture(spr_heavy_band,0),uv=sprite_get_uvs(spr_heavy_band,0),trim=[0,0,64,360];
     var a0=0,a1=0,r0=0,r1=0,stab_len=0;
     switch(_f.kind) {
         case "band":
             row=heavy_band_row(_f);if(row<0)return;form=_f.form;
             var p=heavy_ease(_f.age/_f.dur);
+            if(variable_struct_exists(_f,"up")) { // upright (scripts/hit_bands): from the origin _f.z0 over its foot point up or down
+                var L=max(1,_f.r*p),e=_f.dir,oy=cy-_f.z0,wd=ceil(_f.w*.5)+1,on=w3_fx_up(cx,cy);
+                heavy_band_set(sh,U,_f,cx,oy,row,form,_layer,1,L,e,0,1,min(L,_f.tail),tex,uv,trim);
+                draw_primitive_begin_texture(pr_trianglestrip,tex);
+                var px=lengthdir_x(1,e+90),py=lengthdir_y(1,e+90),ex=lengthdir_x(1,e),ey=lengthdir_y(1,e),pts=[[-2,-wd],[-2,wd],[L+2,-wd],[L+2,wd]];
+                for(var i=0;i<4;i++){var gx=ex*pts[i][0]+px*pts[i][1],gy=ey*pts[i][0]+py*pts[i][1];draw_vertex_texture(cx+gx,oy+gy,gx,gy);}
+                draw_primitive_end();shader_reset();
+                if(_layer==2 && _f.head=="arrow" && _f.age<_f.dur)vfx_arrow_shot(cx+ex*L,oy+ey*L,16,e,1); // the arrow it carries
+                w3_fx_end(on);
+                return;
+            }
             if(_f.stab){mode=1;R=_f.r*p;stab_len=R;head=_f.dir;}
             else {R=_f.r;sgn=_f.to>_f.from ? 1 : -1;head=_f.dir+_f.span*lerp(_f.from,_f.to,p);ext=abs(_f.to-_f.from)*_f.span*p;a0=head-sgn*(ext+1);a1=head+sgn;}
             break;
@@ -420,12 +440,12 @@ function heavy_band_draw(_f,_layer) {
                 // front strikes, decaying only at the radius; before, its back faded and it crumbled into a dotted ring
                 // like the warning of an enemy. Nothing of it closer to her than SAM_RING_CLEAR: it lies on the floor but
                 // is drawn over the figures, and its back would cross her body
-                row=_f.age<_f.dur ? 1 : heavy_band_row(_f);var win=min(34,R-SAM_RING_CLEAR);if(row<0 || win<=0)return;
+                row=_f.age<_f.dur ? 1 : heavy_band_row(_f);win=min(win,R-(variable_struct_exists(_f,"clear") ? _f.clear : SAM_RING_CLEAR));if(row<0 || win<=0)return;
                 heavy_band_mesh(sh,U,_f,cx,cy,0,row,form,_layer,0,R,head,5760,1,head-180,head+180,tex,uv,trim,0,win);
                 return;
             }
-            heavy_band_mesh(sh,U,_f,cx,cy,0,row,form,_layer,0,R,head,ext,-1,head-.5,head+180,tex,uv,trim);
-            heavy_band_mesh(sh,U,_f,cx,cy,0,row,form,_layer,0,R,head,ext,1,head-180,head+.5,tex,uv,trim);
+            heavy_band_mesh(sh,U,_f,cx,cy,0,row,form,_layer,0,R,head,ext,-1,head-.5,head+180,tex,uv,trim,0,win);
+            heavy_band_mesh(sh,U,_f,cx,cy,0,row,form,_layer,0,R,head,ext,1,head-180,head+.5,tex,uv,trim,0,win);
             return;
         }
         case "rim": { // an enemy's reach on the ground during its wind-up (rim of Codex; scripts/foe_heavy)
@@ -440,7 +460,7 @@ function heavy_band_draw(_f,_layer) {
         }
     }
     if(mode==1) {
-        var lift=heavy_plane(cx,cy,h),e=_f.dir,len=R+2,wd=33;
+        var lift=heavy_plane(cx,cy,h),e=_f.dir,len=R+2,wd=variable_struct_exists(_f,"w") ? ceil(_f.w*.5)+1 : 33;
         heavy_band_set(sh,U,_f,cx,cy-lift,row,form,_layer,mode,R,head,0,1,stab_len,tex,uv,trim);
         draw_primitive_begin_texture(pr_trianglestrip,tex);
         var px=lengthdir_x(1,e+90),py=lengthdir_y(1,e+90),ex=lengthdir_x(1,e),ey=lengthdir_y(1,e);
@@ -450,11 +470,11 @@ function heavy_band_draw(_f,_layer) {
         if(global.w3_draw)w3_ground();
         return;
     }
-    heavy_band_mesh(sh,U,_f,cx,cy,h,row,form,_layer,mode,R,head,ext,sgn,min(a0,a1),max(a0,a1),tex,uv,trim);
+    heavy_band_mesh(sh,U,_f,cx,cy,h,row,form,_layer,mode,R,head,ext,sgn,min(a0,a1),max(a0,a1),tex,uv,trim,0,win);
 }
 function heavy_band_set(_sh,_U,_f,_cx,_cy,_row,_form,_layer,_mode,_R,_head,_ext,_sgn,_len,_tex,_uv,_trim) {
     shader_set(_sh);draw_set_color(c_white); // the vertices carry the draw colour: white, the ramp colours the band
-    shader_set_uniform_f(_U.geo,_R,_mode,_len,0);
+    shader_set_uniform_f(_U.geo,_R,_mode,_len,variable_struct_exists(_f,"cpp") ? _f.cpp : 0); // narrow bands of scripts/hit_bands
     shader_set_uniform_f(_U.ang,degtorad(_head),degtorad(_ext),_sgn,degtorad(_f.dir));
     static decay=[0,0,0,49,113,189]; // decay level of the time pictures (3-5 eat the band away)
     shader_set_uniform_f(_U.sel,_row,_form,_layer,decay[clamp(_row,0,5)]/255);
@@ -467,7 +487,7 @@ function heavy_band_set(_sh,_U,_f,_cx,_cy,_row,_form,_layer,_mode,_R,_head,_ext,
     for(var i=0;i<4;i++)shader_set_uniform_f(u[i],color_get_red(r[i])/255,color_get_green(r[i])/255,color_get_blue(r[i])/255);
     // what stands on the floor hides the waves and the dark trail of the bands (heavy_mask_take); the bright edge and the
     // sparks of a band stay over the bodies it cuts. Coverage over .75: a figure, not its shadow (3D .68)
-    var mk=(_f.kind=="wave" || (_f.kind=="band" && _layer==0)) && heavy_side(_f)==0 && variable_global_exists("heavy_mask_tex") && surface_exists(global.heavy_mask_tex);
+    var mk=(_f.kind=="wave" || (_f.kind=="band" && _layer==0 && !variable_struct_exists(_f,"up"))) && heavy_side(_f)==0 && variable_global_exists("heavy_mask_tex") && surface_exists(global.heavy_mask_tex);
     if(mk){var ms=global.heavy_mask_tex;texture_set_stage(_U.mask,surface_get_texture(ms));gpu_set_tex_filter_ext(_U.mask,false);shader_set_uniform_f(_U.maskp,1,1/surface_get_width(ms),1/surface_get_height(ms));}
     else shader_set_uniform_f(_U.maskp,0,0,0);
 }
@@ -498,7 +518,7 @@ function heavy_edge_points(_f,_step) {
 }
 function heavy_hash(_a,_b) {return ((_a*73856093) ^ (_b*19349663)) & 1023;}
 function heavy_mantle_draw(_f) {
-    var row=heavy_band_row(_f);if(_f.el<1 || _f.el>3 || row<1 || row>4)return;
+    var row=heavy_band_row(_f);if(_f.el<1 || _f.el>3 || row<1 || row>4 || variable_struct_exists(_f,"up"))return;
     var r=style_ramp(_f.el,0),pts=heavy_edge_points(_f,_f.el==3 ? 10 : 6),w3=global.w3_fx,fr=floor(_f.age/2),fade=row>=4 ? .55 : 1;
     if(_f.el==3) { // lightning: a jagged arc jumps along the edge, new every two frames, sparks at the head
         draw_set_alpha(heavy_dim()*fade);

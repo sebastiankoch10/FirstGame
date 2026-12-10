@@ -162,10 +162,9 @@ function projectile_setup() {
 }
 function projectile_draw() {
     if(variable_instance_exists(id,"class_weapon_v2") && class_weapon_v2) {
-        var arrow=projectile_kind=="bolt";
-        class_shot_draw(arrow ? 4 : 0,x,y,19+class_tier*3,direction);
-        // arrows: silver streak with the upgrade tier, never an element colour (the bolt of the Arkanistin carries its own tail)
-        if(arrow && class_tier>1){draw_set_alpha(.4);draw_set_color(style_ramp(0)[1]);/* steel of the colour table (K46) */draw_line_width(x-lengthdir_x(22+class_tier*6,direction),y-lengthdir_y(22+class_tier*6,direction),x,y,2);draw_set_alpha(1);draw_set_color(c_white);}
+        var arrow=projectile_kind=="bolt",vel=variable_instance_exists(id,"shot_vel") ? shot_vel : 0;
+        // its band grows out of the bow or the staff (K52, scripts/hit_bands): steel or the element of the hit
+        class_shot_draw(arrow ? 4 : 0,x,y,19+class_tier*3,direction,1,vel,min(arrow ? HB_TRAIL_ARROW : HB_TRAIL_BOLT,point_distance(xstart,ystart,x,y)));
         return;
     }
     // the fireball (the only projectile besides the class shots)

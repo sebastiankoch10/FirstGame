@@ -42,7 +42,6 @@ SPRITE_RULES = [
     (r'^spr_bv2_(twins|fire|ice)', 'Sprites/Bosse/Zwillingshexen'),
     (r'^spr_bv2_(behemoth|swamp|brood)', 'Sprites/Bosse/Sumpfbehemoth'),
     (r'^(spr_fg_boss_|spr_mini_)', 'Sprites/Bosse/Minibosse'),
-    (r'^spr_fx_atk_', 'Sprites/Effekte/Attacken'),                    # tests/tools/vfx/import_attack_fx.py (03.12.2026)
     (r'^spr_tech_', 'Sprites/Effekte/Techniken'),                   # technique book of Codex: tests/tools/vfx/import_techniques.py (04.12.2026)
     (r'^spr_heavy_', 'Sprites/Effekte/Schwere_Hiebe'),              # Druckkamm of the Samurai: tests/tools/vfx/import_samurai_heavy.py (07.12.2026)
     (r'^spr_form_', 'Sprites/Charaktere/Begleiter'),                # companion figures of the technique book, same tool (04.12.2026)
@@ -61,7 +60,7 @@ SCRIPT_RULES = [
     (r'^(gameplay|gameplay_polish|reset_round|player_artpack|apply_passives|hud|pause_tabs|menu_v3|world_map|pad_input|savegame|title_menu|run_progress|map_markers|ui_type|run_pickups|run_lives|progression_audit|render_pipeline|render_fx|fx_character)$', 'Skripte/Kern_und_Spieler'),
     (r'^(review_center|review_registry_data|test_room)$', 'Skripte/Entwicklung_Review'),
     (r'^(hazard_fx|fx_attacks|hazard_looks|hazard_depth|dragon_ultimate)$', 'Skripte/Kampf_und_Klassen'),
-    (r'^(master_combat|class_weapons|combat_feedback|attack_telegraph|attack_timeline|attack_fx|arcanist_fox|samurai_heavy|heavy_tips|foe_heavy)$', 'Skripte/Kampf_und_Klassen'),
+    (r'^(master_combat|class_weapons|combat_feedback|attack_telegraph|attack_timeline|hit_bands|arcanist_fox|samurai_heavy|heavy_tips|foe_heavy)$', 'Skripte/Kampf_und_Klassen'),
     (r'^(spell|spell_v2|spell_v2_catalog|spell_vfx|spell_world_v2|spell_choices_v2|spell_ui_v2|cast_spell|get_spell_data|spell_autocast|run_spell_stats|handle_chest_selection|passives_v3|spell_variants|abilities_v3|combo_charges|reactions)$',
      'Skripte/Zauber'),
     (r'^(boss_|dragon_|hydra_)', 'Skripte/Bosse'),

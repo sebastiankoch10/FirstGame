@@ -11,7 +11,7 @@ atmosphere_draw(); // 3D level: lights the pixel layer and hands its light map t
 if(!w3_on())atmos_haze_draw();
 atmos_draw(FXP_EMIT);
 spell_v2_draw();pv3_draw();equipment_world_draw();element_clouds_draw();
-class_effects_draw();chain_visual_draw();
+class_effects_draw();chain_visual_draw(); // the stars of the Arkanistin in flight; the other class effects show their bands (scripts/hit_bands, heavy_draw)
 tech_fx_draw("k");tech_fx_draw("n"); // core and near layer of the technique sheets, self-luminous
 rx_fx_draw("k");rx_fx_draw("n"); // core and near layer of the reaction forms
 heavy_draw(true); // core and near layer of the heavy hits and the element mantle, self-luminous

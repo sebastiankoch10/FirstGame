@@ -16,7 +16,7 @@ function class_weapon_projectile(_pl,_dir,_damage,_ranger) {
     shot.owner=_pl;shot.direction=_dir;shot.image_angle=_dir;shot.damage=_damage;shot.spell_id=0;
     shot.projectile_kind=_ranger ? "bolt" : "wand";shot.projectile_speed=(_ranger ? 16 : 10);shot.lifetime=ceil(_pl.weapon.range*(variable_instance_exists(_pl,"weapon_range_mult") ? _pl.weapon_range_mult : 1)/shot.projectile_speed);shot.damage_radius=_ranger ? 5 : 10;
     rx_hit_stamp(shot); // the shot knows its auto hit when it lands (reactions: only finishers set states off)
-    shot.class_weapon_v2=true;shot.class_tier=weapon_visual_tier();return shot;
+    shot.class_weapon_v2=true;shot.shot_vel=heavy_ramp_el(weapon_element());shot.class_tier=weapon_visual_tier();return shot; // shot_vel: its band is steel or the element of the hit (K52)
 }
 function class_weapon_auto_step() {
     if(global.game_paused || hp<=0)return;
@@ -78,7 +78,7 @@ function class_move_timeline(_k) {
 function class_move_release(_pl,_k) {
     var mage=global.selected_character=="Mage",amount=round(_pl.weapon.damage+_pl.player_power*_pl.weapon.power_scale),tier=sword_visual_tier(global.current_level);
     amount=round(amount*(variable_instance_exists(_pl,"weapon_damage_mult") ? _pl.weapon_damage_mult : 1)*(mage ? 1+talent_stat("mage_dmg_pct") : 1+talent_stat("ranger_dmg_pct")));
-    var nm=weapon_move_numbers(mage ? "Mage" : "Ranger")[clamp(_k,1,9)-1];
+    var nm=weapon_move_numbers(mage ? "Mage" : "Ranger")[clamp(_k,1,9)-1],t2=noone;
     if(mage) {
         switch(_k) {
             case 1:class_weapon_projectile(_pl,_pl.attack_direction,amount,false);fg_sfx("mage_bolt");break;
@@ -89,7 +89,7 @@ function class_move_release(_pl,_k) {
             case 6:class_fx_add("mage_star_nova",_pl.class_target_x,_pl.class_target_y,amount*nm.mult,nm.radius*_pl.spell_area,1.55,_pl.x,_pl.y-28);fg_sfx("mage_star");break;
             // hits 7-9 (02.12.2026): lance, double nova, comet
             case 7:class_fx_add("mage_arc",_pl.x,_pl.y-10,amount*nm.mult,nm.radius*_pl.spell_area,.42,0,0,_pl.attack_direction);fg_sfx("mage_arc");break;
-            case 8:{class_fx_add("mage_star_nova",_pl.class_target_x,_pl.class_target_y,amount*nm.mult,nm.radius*_pl.spell_area,1.3,_pl.x,_pl.y-28);var t2=spell_second_target(_pl.class_target,nm.radius,420);if(instance_exists(t2))class_fx_add("mage_star_nova",t2.x,t2.y-10,amount*nm.mult,nm.radius*_pl.spell_area,1.55,_pl.x,_pl.y-28);fg_sfx("mage_star");break;}
+            case 8:{class_fx_add("mage_star_nova",_pl.class_target_x,_pl.class_target_y,amount*nm.mult,nm.radius*_pl.spell_area,1.3,_pl.x,_pl.y-28);t2=spell_second_target(_pl.class_target,nm.radius,420);if(instance_exists(t2))class_fx_add("mage_star_nova",t2.x,t2.y-10,amount*nm.mult,nm.radius*_pl.spell_area,1.55,_pl.x,_pl.y-28);fg_sfx("mage_star");break;}
             case 9:class_fx_add("mage_star",_pl.class_target_x,_pl.class_target_y,amount*nm.mult,nm.radius*_pl.spell_area,1.25,_pl.x,_pl.y-60);fg_sfx("mage_star");break;
         }
 
@@ -105,62 +105,55 @@ function class_move_release(_pl,_k) {
             fg_sfx(count>1 ? "ranger_volley" : "ranger_arrow");
         }
     }
-    // Old effects go where a new one shows the same attack (user 03.12.2026: "entferne generell alte Effekte, wenn sie mit
-    // neuen ueberlappen"): a hit with a board of Codex keeps its damage and its flying shot, but its drawn arc, circle,
-    // arrow rain, impact disc, pixel rings, particles and distortion are not drawn (class_fx_board)
-    var bd=attack_fx_has(mage ? "Mage" : "Ranger",_k);
-    if(variable_global_exists("class_effects"))for(var i=0;i<array_length(global.class_effects);i++){var ce=global.class_effects[i];if(ce.age==0 && (string_pos("mage_",ce.kind)==1 || string_pos("ranger_",ce.kind)==1) && !variable_struct_exists(ce,"board"))ce.board=bd;}
-    light_own(_pl.x,_pl.y-25,100+tier*20,mage ? make_color_rgb(155,115,255) : make_color_rgb(145,240,112),.5,.12);
-    auto_hit_flourish(_pl,_k,_pl.attack_direction,60,30); // own look of every auto hit (01.12.2026)
+    // The picture of the hit is its bands (K52, user 10.12.2026; scripts/hit_bands): arcs, rings, falls and the trails of
+    // the shots, steel or the ramp of the element of the hit's node. The class effects above only deal the damage; their
+    // lights take the same colour (el).
+    var wel=weapon_element(),vel=heavy_ramp_el(wel);
+    if(variable_global_exists("class_effects"))for(var i=0;i<array_length(global.class_effects);i++){var ce=global.class_effects[i];if(ce.age==0 && !variable_struct_exists(ce,"el"))ce.el=wel;}
+    hb_class_hit(mage,_k,_pl.x,_pl.y,_pl.attack_direction,_pl.class_target_x,_pl.class_target_y+10,nm.radius*_pl.spell_area,nm.waves,vel,undefined,instance_exists(t2) ? t2.x : undefined,instance_exists(t2) ? t2.y : undefined);
+    light_own(_pl.x,_pl.y-25,100+tier*20,weapon_fx_color(wel,1),.5,.12);
 }
 function class_effects_step(_dt) {
     if(global.game_paused || !instance_exists(ObjectPlayer) || !variable_global_exists("class_effects"))return;
     for(var i=array_length(global.class_effects)-1;i>=0;i--) {
         var f=global.class_effects[i];f.age+=_dt;
         global.rx_hit=f; // hits dealt now belong to the auto hit that made this area (rx_hit_info)
-        fx_class_effect_particles(f,_dt); // graphics overhaul (visual only)
         if(f.kind=="mage_arc" && f.age>=.09 && f.ticks==0) {
             var zone=telegraph_make("sector",f.x,f.y,f.radius,1,f.angle,120),targets=spell_targets(f.x,f.y,f.radius);
             for(var j=0;j<array_length(targets);j++)if(telegraph_contains(zone,targets[j].x,targets[j].y-10))apply_attack_damage(targets[j],f.damage,ObjectPlayer,0);
             f.ticks++;
         }
         if(f.kind=="mage_circle" && f.age>=.3 && f.ticks==0) {
-            class_weapon_area(f.x,f.y,f.radius,f.damage);f.ticks++;class_fx_burst(f.x,f.y,f.radius,2,class_fx_board(f));
+            class_weapon_area(f.x,f.y,f.radius,f.damage);f.ticks++;class_fx_burst(f);
         }
-        if(f.kind=="sword_wave" && f.age>=.06 && f.ticks==0) {class_weapon_area(f.x,f.y,f.radius,f.damage+0);f.ticks++;var fb=class_fx_board(f);light_own(f.x,f.y,f.radius*(fb ? .8 : 2),weapon_fx_color(variable_struct_exists(f,"el") ? f.el : -1,1),fb ? .35 : .7,.25);}
+        if(f.kind=="sword_wave" && f.age>=.06 && f.ticks==0) {class_weapon_area(f.x,f.y,f.radius,f.damage+0);f.ticks++;light_own(f.x,f.y,f.radius*.8,weapon_fx_color(variable_struct_exists(f,"el") ? f.el : -1,1),.35,.25);}
         if(f.kind=="mage_star_nova") {
-            if(f.age>=1 && f.ticks==0){class_weapon_area(f.x,f.y,f.radius,f.damage+0);f.ticks++;class_fx_burst(f.x,f.y,f.radius,3,class_fx_board(f));fg_sfx("mage_implosion");}
+            if(f.age>=1 && f.ticks==0){class_weapon_area(f.x,f.y,f.radius,f.damage+0);f.ticks++;class_fx_burst(f);fg_sfx("mage_implosion");}
             if(f.ticks==1 && f.age<1.32){var pulled=spell_targets(f.x,f.y,f.radius*1.4);for(var j=0;j<array_length(pulled);j++){var e=pulled[j];if(boss_is_actor(e))continue;var ox=e.x,oy=e.y,a=point_direction(e.x,e.y-10,f.x,f.y),pull=min(240*_dt,point_distance(e.x,e.y-10,f.x,f.y));e.x+=lengthdir_x(pull,a);e.y+=lengthdir_y(pull,a);scenery_resolve(e,ox,oy);}}
-            if(f.age>=1.32 && f.ticks==1){class_weapon_area(f.x,f.y,f.radius*.85,f.damage*.5);f.ticks++;class_fx_burst(f.x,f.y,f.radius*.85,3,class_fx_board(f));fg_sfx("mage_implosion");}
+            if(f.age>=1.32 && f.ticks==1){class_weapon_area(f.x,f.y,f.radius*.85,f.damage*.5);f.ticks++;class_fx_burst(f);fg_sfx("mage_implosion");}
         }
-        if(f.kind=="mage_star" && f.age>=1 && f.ticks==0) {class_weapon_area(f.x,f.y,f.radius,f.damage);f.ticks++;class_fx_burst(f.x,f.y,f.radius,3,class_fx_board(f));fg_sfx("mage_implosion");}
-        if(f.kind=="ranger_rain" && f.age>=.4+f.ticks*.16 && f.ticks<(variable_struct_exists(f,"waves") ? f.waves : 5)) {class_weapon_area(f.x,f.y,f.radius,f.damage*.55);f.ticks++;class_fx_burst(f.x,f.y,f.radius*.45,5,class_fx_board(f));}
+        if(f.kind=="mage_star" && f.age>=1 && f.ticks==0) {class_weapon_area(f.x,f.y,f.radius,f.damage);f.ticks++;class_fx_burst(f);fg_sfx("mage_implosion");}
+        if(f.kind=="ranger_rain" && f.age>=.4+f.ticks*.16 && f.ticks<(variable_struct_exists(f,"waves") ? f.waves : 5)) {class_weapon_area(f.x,f.y,f.radius,f.damage*.55);f.ticks++;class_fx_burst(f);}
         if(f.age>=f.duration)array_delete(global.class_effects,i,1);
     }
     global.rx_hit=undefined;
 }
-// light .55 instead of 1: with the overbright world light (graphics overhaul) the full pulse washed the fight out (visual-qa 27.11.)
-/// Impact burst: pixel rings and a glow disc (vfx_class_burst) and a light up to twice the radius. _quiet (a hit with a
-/// board of Codex, 03.12.2026): only a small soft light; stacked big lights formed a bright disc with a hard edge.
-function class_fx_burst(_x,_y,_radius,_row,_quiet=false) {
-    var col=_row<4 ? make_color_rgb(166,116,255) : make_color_rgb(166,235,119);
-    if(_quiet){light_own(_x,_y,min(140,_radius),col,.3,.3);return;}
-    class_fx_add("burst"+string(_row),_x,_y,0,_radius,.4);light_own(_x,_y,min(360,_radius*2),col,.55,.3);
-}
-function class_fx_board(_f) {return variable_struct_exists(_f,"board") && _f.board;}
-/// Shots of the class weapons: row 0 the bolt of the Arkanistin, the Flug of the technique book in arcane (Stufe 1,
-/// own side, in its drawn size; 06.12.2026, it was an orb drawn by code); row 4 the arrow of the Waldlaeufer, drawn
-/// by code until the arrow of Codex arrives (_radius sets its length). The painted class sheet is gone.
-function class_shot_draw(_row,_x,_y,_radius,_angle=0,_alpha=1) {
-    if(_row==0)tech_flug_draw(_x,_y,4,0,_angle,-1,_alpha,0);else vfx_arrow_shot(_x,_y,_radius,_angle,_alpha);
+/// Light of an impact of a class effect _f (its picture is a ring of scripts/hit_bands): small and soft, in steel or the
+/// colour of its element (03.12.2026: stacked big lights formed a bright disc with a hard edge).
+function class_fx_burst(_f) {light_own(_f.x,_f.y,min(140,_f.radius),weapon_fx_color(variable_struct_exists(_f,"el") ? _f.el : -1,1),.3,.3);}
+/// Shots of the class weapons: row 0 the bolt of the Arkanistin, the Flug of the technique book (Stufe 1, own side, in
+/// its drawn size; 06.12.2026, it was an orb drawn by code); row 4 the arrow of the Waldlaeufer, drawn by code until
+/// the arrow of Codex arrives (_radius sets its length). Both pull a band of _trail px (K52, scripts/hit_bands); _vel
+/// colours band and bolt: steel (0, since 10.12.2026; the bolt was arcane) or the element of the hit.
+function class_shot_draw(_row,_x,_y,_radius,_angle=0,_alpha=1,_vel=0,_trail=0) {
+    if(_trail>0)hb_trail_draw(_x,_y,_angle,_trail,_row==0 ? HB_W_BOLT : HB_W_ARROW,_vel,_alpha);
+    if(_row==0)tech_flug_draw(_x,_y,_vel,0,_angle,-1,_alpha,0);else vfx_arrow_shot(_x,_y,_radius,_angle,_alpha);
     draw_set_alpha(1);draw_set_color(c_white);
 }
-/// Waldlaeufer arrow in flight: shaft, steel head, green fletching, a faint streak.
-/// Baseline arrow (Phase 2B): a plain physical arrow - slim wooden shaft, small steel head, natural fletching, only a
-/// faint motion streak. No element colour: poison, fire or lightning looks come only from real element mechanics.
+/// Waldlaeufer arrow in flight (Phase 2B): a plain physical arrow - slim wooden shaft, small steel head, natural
+/// fletching. No element colour on the arrow itself: its band (class_shot_draw) carries the element of the hit.
 function vfx_arrow_shot(_x,_y,_r,_dir,_alpha) {
     var len=clamp(_r*.75,12,17),tx=_x-lengthdir_x(len,_dir),ty=_y-lengthdir_y(len,_dir),wood=make_color_rgb(150,112,70),light=make_color_rgb(204,170,118);
-    if(vfx_quality()>0)vfx_pixel_line(tx-lengthdir_x(10,_dir),ty-lengthdir_y(10,_dir),tx,ty,1,make_color_rgb(214,214,206),.16*_alpha); // motion streak
     vfx_pixel_line(tx,ty,_x,_y,1,wood,_alpha);
     vfx_pixel_line(tx+lengthdir_x(2,_dir),ty+lengthdir_y(2,_dir),_x-lengthdir_x(2,_dir),_y-lengthdir_y(2,_dir),1,light,.55*_alpha);
     // steel head: 3 px point with a bright tip pixel
@@ -169,119 +162,19 @@ function vfx_arrow_shot(_x,_y,_r,_dir,_alpha) {
     // fletching: two short off-white/brown vanes
     for(var s=-1;s<=1;s+=2)vfx_pixel_line(tx+lengthdir_x(3,_dir),ty+lengthdir_y(3,_dir),tx+lengthdir_x(2*s,_dir+90),ty+lengthdir_y(2*s,_dir+90),1,s<0 ? make_color_rgb(222,214,196) : make_color_rgb(176,148,112),_alpha);
 }
+/// The flying star of hits 4, 6, 8 and 9 of the Arkanistin (K52): the Flug of the technique book in steel or the element
+/// of the hit with its band behind it, on its arc from the staff to the target (the other class effects have no picture
+/// of their own, their bands come from scripts/hit_bands). In the 3D level it stands upright where its arc is drawn.
 function class_effects_draw() {
     if(!variable_global_exists("class_effects"))return;
-    var tier=weapon_visual_tier();
     for(var i=0;i<array_length(global.class_effects);i++) {
-        var f=global.class_effects[i],p=f.age/f.duration;
-        if(string_pos("burst",f.kind)==1){vfx_class_burst(f.x,f.y,f.radius,p,real(string_delete(f.kind,1,5)),tier);continue;}
-        if(f.kind=="hit_codex"){attack_fx_draw(f,p);continue;} // board of Codex (scripts/attack_fx)
-        if(string_pos("hit_",f.kind)==1){vfx_auto_hit_draw(f,p);continue;} // own look of every auto hit (master_combat)
-        if(class_fx_board(f) && f.kind!="mage_star" && f.kind!="mage_star_nova")continue; // the board of Codex is the look (03.12.2026)
-        if(f.kind=="mage_arc") {
-            vfx_arc_sweep(f.x,f.y,f.angle,60,f.radius,p,4,tier);
-        }
-        if(f.kind=="mage_circle") {
-            vfx_magic_circle(f.x,f.y,f.radius,p,f.age,tier);
-        }
-        if(f.kind=="sword_wave") {
-            var p2=clamp(f.age/f.duration,0,1),wcol=weapon_fx_color(variable_struct_exists(f,"el") ? f.el : -1,1);gpu_set_blendmode(bm_add); // steel or the hit's element (03.12.2026)
-            // loose strokes of the pressure wave instead of closed rings (29.11.2026: no shape that reads like a marker)
-            var wr_=f.radius*(.25+.75*p2);
-            for(var ws=0;ws<9;ws++){var wa=ws*40+vfx_hash(ws,round(f.x))*14+p2*30,wl=10+8*(vfx_hash(ws,7)*.5+.5);vfx_pixel_line(f.x+lengthdir_x(wr_,wa),f.y+lengthdir_y(wr_*.8,wa),f.x+lengthdir_x(wr_,wa+wl),f.y+lengthdir_y(wr_*.8,wa+wl),1,wcol,.6*(1-p2));}
-            gpu_set_blendmode(bm_normal);draw_set_alpha(1);draw_set_color(c_white);
-        }
-        if(f.kind=="mage_star" || f.kind=="mage_star_nova") {
-            var flight=clamp(f.age/.85,0,1),xx=lerp(f.sx,f.x,flight),ground_y=lerp(f.sy,f.y,flight),height=sin(pi*flight)*180;
-            // the orb grows out of the staff instead of covering the figure at launch (visual-qa 27.11.)
-            if(f.age<1){var shrink=(f.age>.85 ? 1-(f.age-.85)/.15*.7 : 1)*clamp(flight*6,.3,1);vfx_star_orb(xx,ground_y-height,(20+tier*4)*shrink,f.age);var pal=vfx_palette(4);for(var trail=1;trail<=5;trail++){var prev=max(0,flight-trail*.018),tx=lerp(f.sx,f.x,prev),ty=lerp(f.sy,f.y,prev)-sin(pi*prev)*180;vfx_px(tx-1,ty-1,trail<3 ? 3 : 2,trail<3 ? pal[1] : pal[0],1-trail*.15);}}
-        }
-        if(f.kind=="ranger_rain") {
-            if(f.age>=.25)for(var n=0;n<20+tier*4;n++) {
-                var a=n*137.5,r=f.radius*sqrt((n+.5)/(20+tier*4)),xx=f.x+lengthdir_x(r,a),yy=f.y+lengthdir_y(r,a),fall=frac(f.age*3+n*.137);
-                if(f.age>.4 && f.age<1.17)vfx_arrow_fall(xx-40*(1-fall),yy-170*(1-fall),285);
-                if(fall>.8)vfx_arrow_hit(xx,yy,(fall-.8)/.2,n);
-            }
-        }
+        var f=global.class_effects[i];if((f.kind!="mage_star" && f.kind!="mage_star_nova") || f.age>=.85)continue;
+        var q=f.age/.85,xx=lerp(f.sx,f.x,q),yy=lerp(f.sy,f.y,q)-sin(pi*q)*180,dir=point_direction(0,0,f.x-f.sx,(f.y-f.sy)-180*pi*cos(pi*q));
+        var on=w3_fx_up(xx,yy);class_shot_draw(0,xx,yy,20,dir,clamp(q*8,0,1),heavy_ramp_el(variable_struct_exists(f,"el") ? f.el : -1),min(HB_TRAIL_BOLT,f.age*240));w3_fx_end(on);
     }
-    draw_set_alpha(1);draw_set_color(c_white);
 }
-
 // ---------------- Weapon look tier ----------------
 /// Visual tier 1-3 of the class weapon (slash and projectile looks). The five weapon levels and their cards were
 /// removed on 28.11.2026 (user order: baseline for now, weapon progress gets a new design later); the tier stays as
 /// the one hook that design can use again.
 function weapon_visual_tier() {return 1;}
-// ---------------- Class weapon effects as pixel composites (render_pipeline: everything on the world grid) ----------------
-/// Arkanistin sweep: a violet crescent over the hit sector (same crescent as the sword swing, arcane palette).
-function vfx_arc_sweep(_x,_y,_dir,_half,_r,_p,_element,_tier) {
-    var pal=vfx_palette(_element),head=clamp(_p*1.6,0,1),tail=clamp(_p*1.6-.7,0,1),fade=_p<.6 ? 1 : (_p<.8 ? .7 : .4);
-    if(head-tail<.02)return;
-    var a0=_dir-_half,a1=_dir+_half,cy=_y-6,ro=_r*.55,band=ro*(.26+.03*_tier),n=max(10,ceil(_half*2*(head-tail)*ro/120)),k=.7+.1*_tier;
-    if(vfx_quality()>0){gpu_set_blendmode(bm_add);vfx_crescent(_x,cy,a0,a1,tail,head,ro,band,n,3,pal[1],.25*k*fade);gpu_set_blendmode(bm_normal);}
-    vfx_crescent(_x,cy,a0,a1,tail,head,ro,band,n,0,pal[0],.9*fade);
-    vfx_crescent(_x,cy,a0,a1,tail,head,ro,band,n,1,pal[1],.8*fade);
-    vfx_crescent(_x,cy,a0,a1,tail,head,ro,band,n,2,pal[2],fade);
-    var tick=floor(_p*30),sp=4+_tier*2;
-    for(var s=0;s<sp;s++){var q=lerp(tail,head,(s+.5)/sp),a=lerp(a0,a1,q),rr=ro+3+5*abs(vfx_hash(s,tick));vfx_px(_x+lengthdir_x(rr,a),cy+lengthdir_y(rr,a),s mod 2 ? 1 : 2,pal[2],fade);}
-    draw_set_alpha(1);draw_set_color(c_white);
-}
-/// Arkanistin circle: two pixel rings turning in opposite directions, runes (pixel diamonds) on the outer ring,
-/// a soft fill; it charges up and flashes at the end of its life.
-function vfx_magic_circle(_x,_y,_r,_p,_age,_tier) {
-    var pal=vfx_palette(4),k=_p<.85 ? 1 : 1-(_p-.85)/.15,grow=min(1,_p*4);
-    if(vfx_quality()>0)vfx_glow_disc(_x,_y,_r*grow,pal[1],.10*k);
-    vfx_pixel_ring(_x,_y,_r*grow,pal[1],.9*k,_age*40,0,2);
-    vfx_pixel_ring(_x,_y,_r*grow*.72,pal[0],.8*k,-_age*70,3,1);
-    var runes=6+_tier*2;
-    for(var i=0;i<runes;i++) {
-        var a=i*360/runes+_age*50,rx=round(_x+lengthdir_x(_r*grow*.86,a)),ry=round(_y+lengthdir_y(_r*grow*.86,a));
-        vfx_px(rx-1,ry-2,2,pal[2],k);vfx_px(rx-2,ry-1,1,pal[1],k);vfx_px(rx+1,ry-1,1,pal[1],k);vfx_px(rx-1,ry,2,pal[1],k);
-    }
-    if(_p>.8){var fl=(_p-.8)/.2;vfx_pixel_ring(_x,_y,_r*(.3+.7*fl),pal[2],1-fl,0,0,2);}
-    draw_set_alpha(1);draw_set_color(c_white);
-}
-/// Falling star of the Arkanistin: layered pixel orb with a turning sparkle cross.
-function vfx_star_orb(_x,_y,_r,_age) {
-    // Graphics overhaul (27.11.): a translucent body with structure instead of a flat opaque disc (it read as a pink
-    // blob under the brighter light): dark shell, counter-rotating pixel rims, three spiral arms into a hot core, and a
-    // pulsing star glint. Trail and sparks come from fx_class_effect_particles.
-    var pal=vfx_palette(4),x0=round(_x),y0=round(_y),r=max(2,round(_r)),t=_age;
-    if(vfx_quality()>0)vfx_glow_disc(x0,y0,r*1.7,pal[1],.07);
-    draw_set_alpha(.5);draw_set_color(pal[0]);draw_circle(x0,y0,r,false);
-    draw_set_alpha(.3);draw_set_color(pal[1]);draw_circle(x0,y0,max(1,round(r*.7)),false);
-    vfx_pixel_ring(x0,y0,r,pal[1],.95,t*140,3,1);
-    vfx_pixel_ring(x0,y0,max(2,r-3),pal[2],.65,-t*210,5,1);
-    for(var arm=0;arm<3;arm++)for(var k=0;k<6;k++){var q=k/6,a=arm*120+t*260+q*150,d=r*(.86-.7*q);vfx_px(x0+lengthdir_x(d,a),y0+lengthdir_y(d,a),k<3 ? 2 : 1,pal[2],1);}
-    draw_set_alpha(.85);draw_set_color(pal[1]);draw_circle(x0,y0,max(1,round(r*.22)),false); // core not burnt out: light violet, white only in the centre
-    draw_set_color(c_white);draw_rectangle(x0-1,y0-1,x0,y0,false);
-    var s=round(r*.8)+round(1.5*sin(t*20)); // glint inside the body (a cross beyond it read like a crosshair)
-    vfx_pixel_line(x0-s,y0,x0+s,y0,1,pal[2],.6);vfx_pixel_line(x0,y0-s,x0,y0+s,1,pal[2],.6);
-    draw_set_alpha(1);draw_set_color(c_white);
-}
-/// Class detonation (row 2: circle, row 3: star implosion): rings collapse, then a shock ring and sparks run out.
-function vfx_class_burst(_x,_y,_r,_p,_row,_tier) {
-    var pal=vfx_palette(4),k=1-_p,tick=floor(_p*30);
-    if(_row==3 && _p<.35){var q=_p/.35;vfx_pixel_ring(_x,_y,_r*(1-q),pal[1],1,q*90,0,2);vfx_pixel_ring(_x,_y,_r*(1-q)*.6,pal[2],1,-q*90,2,1);if(vfx_quality()>0)vfx_glow_disc(_x,_y,_r*.4*q,pal[2],.25);return;}
-    var q=_row==3 ? (_p-.35)/.65 : _p;
-    if(vfx_quality()>0)vfx_glow_disc(_x,_y,_r*(.3+.7*q),pal[1],.2*(1-q));
-    vfx_pixel_ring(_x,_y,_r*(.3+.7*q),pal[2],1-q,0,0,2);
-    vfx_pixel_ring(_x,_y,_r*(.2+.6*q),pal[1],.8*(1-q),q*40,4,1);
-    var sp=8+_tier*3;
-    for(var i=0;i<sp;i++){var a=i*360/sp+11*vfx_hash(i,_row),d=_r*(.25+.85*q)*(.8+.2*abs(vfx_hash(i,tick)));vfx_px(_x+lengthdir_x(d,a),_y+lengthdir_y(d,a),i mod 3 ? 1 : 2,i mod 2 ? pal[2] : pal[1],1-q);}
-    draw_set_alpha(1);draw_set_color(c_white);
-}
-/// Waldlaeufer arrow rain: one falling arrow as pixels (shaft, head, fletching) along its flight direction.
-function vfx_arrow_fall(_x,_y,_dir) {
-    var tx=_x-lengthdir_x(16,_dir),ty=_y-lengthdir_y(16,_dir);
-    vfx_pixel_line(tx,ty,_x,_y,1,make_color_rgb(214,178,120),1);
-    vfx_px(_x+lengthdir_x(1,_dir)-1,_y+lengthdir_y(1,_dir)-1,2,make_color_rgb(236,240,232),1);
-    vfx_px(tx-1,ty-1,2,make_color_rgb(222,214,196),1); // natural fletching, no element colour
-    if(vfx_quality()>0)vfx_pixel_line(tx-lengthdir_x(10,_dir),ty-lengthdir_y(10,_dir),tx,ty,1,make_color_rgb(214,214,206),.18);
-}
-/// Arrow impact: a short cross and dust pixels.
-function vfx_arrow_hit(_x,_y,_q,_seed) {
-    var pal=vfx_palette(0),k=1-_q,s=2+round(_q*3); // physical: splinters and dust
-    vfx_pixel_line(_x-s,_y,_x+s,_y,1,pal[2],k);vfx_pixel_line(_x,_y-s,_x,_y+s,1,pal[1],k);
-    for(var i=0;i<3;i++){var a=i*120+40*vfx_hash(_seed,i);vfx_px(_x+lengthdir_x(3+_q*8,a),_y+lengthdir_y(2+_q*5,a),1,make_color_rgb(150,128,96),k);}
-}

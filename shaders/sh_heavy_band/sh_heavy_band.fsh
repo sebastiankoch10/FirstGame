@@ -10,7 +10,8 @@
 varying vec2 v_vTexcoord;
 varying vec2 v_vPos;
 varying vec4 v_vColour;
-uniform vec4 u_geo;   // x outer radius (arc, rim) or head distance (stab), y mode 0 arc / 1 stab / 2 rim, z tail length (stab) or scroll (rim)
+uniform vec4 u_geo;   // x outer radius (arc, rim) or head distance (stab), y mode 0 arc / 1 stab / 2 rim, z tail length (stab) or scroll (rim),
+                      // w profile columns per world pixel (0 or 1: the full 32 px band; 4: a band of 8 px, scripts/hit_bands)
 uniform vec4 u_ang;   // x head angle (rad, GameMaker sense: counter-clockwise, y up), y tail extent (rad), z sweep sign, w direction (stab, rad)
 uniform vec4 u_sel;   // x time row 0..5, y form, z layer 0..2, w decay level (0, 49, 113, 189 / 255)
 uniform vec4 u_uv;    // uv rectangle of the data picture on its texture page
@@ -66,14 +67,14 @@ void main() {
         float col, u;
         if (u_geo.y < 0.5) {
             float r = length(g);
-            col = floor(u_geo.x - r);
+            col = floor((u_geo.x - r) * max(1.0, u_geo.w));
             float back = arc_back(g);
             if (back > u_ang.y + 0.0001) discard;
             u = back / max(0.0001, u_ang.y);
         } else {
             vec2 e = vec2(cos(u_ang.w), -sin(u_ang.w));
             float along = dot(g, e), perp = abs(g.x * e.y - g.y * e.x);
-            col = floor(perp);
+            col = floor(perp * max(1.0, u_geo.w));
             float back = u_geo.x - along;
             if (back < -0.5 || back > u_geo.z) discard;
             u = clamp(back, 0.0, u_geo.z) / max(1.0, u_geo.z);

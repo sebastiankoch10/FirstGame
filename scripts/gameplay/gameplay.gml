@@ -87,6 +87,7 @@ function weapon_auto_step() {
     // No auto hit starts in a jump (user 30.11.2026): contact of normal enemies misses a figure in the air, so endless
     // jumping would beat dodging. A swing or shot already under way finishes; the next one starts after landing.
     var airborne=motion_state==player_motion_state.rising || motion_state==player_motion_state.falling;
+    if(talent_class_key()!="Samurai")heavy_fx_step(false); // the bands of the other classes' auto hits age (scripts/hit_bands)
     if(weapon.kind!="sword") {if(airborne && class_pending<=0)return;class_weapon_auto_step();return;}
     if(talent_class_key()=="Samurai"){heavy_auto_step(airborne);return;} // one heavy hit per attack (scripts/samurai_heavy)
     if(weapon.kind=="sword") {

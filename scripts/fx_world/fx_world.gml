@@ -15,7 +15,7 @@ function fx_crowd_k() {return clamp(1.45-instance_number(ObjectMonster)/130,.35,
 /// Element of a damage source: spells carry their own, base weapons are physical (staff of the Arkanistin: arcane).
 function fx_hit_element(_sid) {
     if(_sid>0){var d=GetSpellData(_sid);return is_struct(d) ? clamp(d.element,0,7) : 0;}
-    return (variable_global_exists("selected_character") && global.selected_character=="Mage") ? 4 : 0;
+    return heavy_ramp_el(weapon_element()); // weapon hits: steel, or the element of the hit (K52; the Arkanistin was arcane before)
 }
 /// Height of the visual centre above the feet.
 function fx_body_mid(_e) {
@@ -147,58 +147,12 @@ function fx_world_lights(_rect) {
     for(var i=0;i<instance_number(ObjectMagnetOrb);i++){var o=instance_find(ObjectMagnetOrb,i);atmosphere_source(o.x,o.y-12,110,make_color_rgb(98,239,231),.65,_rect);}
 }
 // ---------------- start weapons and projectiles ----------------
-/// Per-frame trail of a projectile: fire and ice balls (fxp_trail), the staff bolt of the Arkanistin (arcane sparks),
-/// the arrow of the Waldlaeufer (a faint air streak only: base arrows stay physical, G16), other spell projectiles in
-/// their element.
+/// Per-frame trail of a projectile: fire and ice balls (fxp_trail), other spell projectiles in their element. The shots
+/// of the class weapons pull their band instead (K52, class_shot_draw; before 10.12.2026 sparks and an air streak).
 function fx_projectile_trail(_p) {
     if(!instance_exists(_p))return; // the projectile may have been destroyed earlier in its own step (end of life)
     var sid=_p.spell_id,sp=_p.projectile_speed*60;
     if(sid==SPELL.FIREBALL){fxp_trail(_p.x,_p.y,_p.direction,1,sp,1+.25*vfx_spell_band(sid));return;}
-    if(sid<=0) {
-        var wev=weapon_element_vfx();
-        if(wev>=0){fxp_trail(_p.x,_p.y,_p.direction,wev,sp,_p.projectile_kind=="bolt" ? .6 : .9);return;} // elemental weapon: the shot carries its element
-        if(_p.projectile_kind=="bolt"){if(vfx_random(1)<.45*fxp_rate())fxp_add(_p.x-lengthdir_x(12,_p.direction),_p.y-lengthdir_y(12,_p.direction),lengthdir_x(sp*.06,_p.direction+180),lengthdir_y(sp*.06,_p.direction+180),.09,0,1,FXP_STREAK,FXP_EMIT,0,4,.35,.55);return;}
-        fxp_trail(_p.x,_p.y,_p.direction,4,sp,.7);return;
-    }
+    if(sid<=0)return;
     var d=GetSpellData(sid);if(is_struct(d))fxp_trail(_p.x,_p.y,_p.direction,clamp(d.element,0,7),sp,1);
-}
-/// Sword swing: speed lines torn along the arc (tangent to the swing), the finisher adds a shock ring.
-function fx_sword_swing(_x,_y,_dir,_half,_r,_sweep,_finisher) {
-    var n=fxp_n(_finisher ? 16 : 8),turn=_sweep>=0 ? 90 : -90;
-    for(var i=0;i<n;i++){var a=_dir-_half+2*_half*(i+.5)/n,rr=_r*vfx_random_range(.6,.95),sp=vfx_random_range(220,380);
-        fxp_add(_x+lengthdir_x(rr,a),_y+lengthdir_y(rr,a),lengthdir_x(sp,a+turn),lengthdir_y(sp,a+turn),vfx_random_range(.06,.12),0,1,FXP_STREAK,FXP_EMIT,0,8,0,.85);}
-    if(_finisher)fx_shock(_x+lengthdir_x(_r*.5,_dir),_y+lengthdir_y(_r*.5,_dir),_r*.8,1.8,.25);
-}
-/// Particles of the class effects (called from class_effects_step after the age update; visual only).
-function fx_class_effect_particles(_f,_dt) {
-    var f=_f,bd=class_fx_board(f);if(bd && f.kind!="mage_star" && f.kind!="mage_star_nova")return; // under a board of Codex only the star's flight (03.12.2026)
-    switch(f.kind) {
-        case "mage_star":case "mage_star_nova":{
-            var flight=clamp(f.age/.85,0,1);
-            if(f.age<.85){var xx=lerp(f.sx,f.x,flight),yy=lerp(f.sy,f.y,flight)-sin(pi*flight)*180,dir=point_direction(0,0,f.x-f.sx,(f.y-f.sy)-180*pi*cos(pi*flight));
-                fxp_trail(xx,yy,dir,4,420,1.2);if(vfx_random(1)<.5)fxp_add(xx+vfx_random_range(-8,8),yy+vfx_random_range(-8,8),0,vfx_random_range(10,40),vfx_random_range(.3,.5),4,1,FXP_SHARD,FXP_EMIT,60,1,.1);}
-            // the ground answers before the star lands: arcane motes gather on the target spot
-            if(bd)break; // the board stands on the target spot
-            if(f.age>.55 && f.age<1)fxp_gather(f.x,f.y-4,f.radius*.6,4,.7);
-            if(f.age>=1 && !variable_struct_exists(f,"fx_boom")){f.fx_boom=1;fxp_impact(f.x,f.y-4,4,.5);}
-            if(f.kind=="mage_star_nova" && f.age>=1.32 && variable_struct_exists(f,"fx_boom") && f.fx_boom==1){f.fx_boom=2;fxp_impact(f.x,f.y-4,4,.4);}
-        }break;
-        case "mage_circle":{
-            if(f.age<.3)repeat(fxp_n(2)){var a=vfx_random(360),rr=f.radius*sqrt(vfx_random(1));fxp_add(f.x+lengthdir_x(rr,a),f.y+lengthdir_y(rr,a),0,-vfx_random_range(30,70),vfx_random_range(.3,.5),4,1,FXP_PIXEL,FXP_EMIT,-20,1,.2);}
-            if(f.age>=.3 && !variable_struct_exists(f,"fx_boom")){f.fx_boom=1;
-                repeat(fxp_n(22)){var a=vfx_random(360),sp=vfx_random_range(160,280);fxp_add(f.x+lengthdir_x(f.radius*.3,a),f.y+lengthdir_y(f.radius*.3,a),lengthdir_x(sp,a),lengthdir_y(sp,a),vfx_random_range(.12,.22),4,1,FXP_STREAK,FXP_EMIT,0,6,.05);}
-                fx_shock(f.x,f.y,f.radius*1.1,2,.3);}
-        }break;
-        case "mage_arc":{
-            if(f.age<.12)repeat(fxp_n(3)){var a=f.angle+vfx_random_range(-60,60),rr=f.radius*vfx_random_range(.45,.6),sp=vfx_random_range(160,300);fxp_add(f.x+lengthdir_x(rr,a),f.y-6+lengthdir_y(rr,a),lengthdir_x(sp,a),lengthdir_y(sp,a),vfx_random_range(.08,.15),4,1,FXP_STREAK,FXP_EMIT,0,6,.1);}
-        }break;
-        case "sword_wave":{
-            if(!variable_struct_exists(f,"fx_boom")){f.fx_boom=1;repeat(fxp_n(10)){var a=vfx_random(360);fxp_add(f.x+lengthdir_x(f.radius*.4,a),f.y+10+lengthdir_y(f.radius*.2,a),lengthdir_x(70,a),lengthdir_y(25,a)-8,vfx_random_range(.4,.7),5,4,FXP_PUFF,FXP_LIT,-6,2,.2,.7);}}
-        }break;
-        case "ranger_rain":{
-            if(f.age>.45 && f.age<1.2 && vfx_random(1)<.6){var a=vfx_random(360),rr=f.radius*sqrt(vfx_random(1)),xx=f.x+lengthdir_x(rr,a),yy=f.y+lengthdir_y(rr,a);
-                fxp_add(xx,yy,vfx_random_range(-15,15),-vfx_random_range(5,15),vfx_random_range(.35,.55),5,3,FXP_PUFF,FXP_LIT,-4,2,.2,.7);
-                repeat(fxp_n(2))fxp_add(xx,yy,vfx_random_range(-60,60),-vfx_random_range(30,80),vfx_random_range(.15,.25),0,1,FXP_PIXEL,FXP_EMIT,300,2,.2);}
-        }break;
-    }
 }

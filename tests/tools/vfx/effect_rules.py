@@ -37,8 +37,7 @@ UNIT = re.compile(r'^[+-]?1(?:\.0*)?$')
 OLD = ('spr_v2_fx', 'spr_class_fx', 'spr_dragon_fx', 'spr_bv2_swamp_fx', 'spr_bv2_twins_fx', 'spr_bv2_fire_projectile',
        'spr_bv2_ice_projectile', 'spr_fg_firebolt', 'spr_fg_icebolt', 'spr_comp_')
 # scale macros of the effect sheets (removed 06.12.2026; they fail if they come back with another value than 1)
-MACROS = {'TECH_SCALE': 'scripts/technique_fx/technique_fx.gml', 'ATTACK_FX_STORE': 'scripts/attack_fx/attack_fx.gml',
-          'ATTACK_FX_HIT_SCALE': 'scripts/attack_fx/attack_fx.gml'}
+MACROS = {'TECH_SCALE': 'scripts/technique_fx/technique_fx.gml'} # the boards of scripts/attack_fx are gone since 10.12.2026
 FUNC = re.compile(r'^function\s+([A-Za-z0-9_]+)\s*\(', re.M)
 
 

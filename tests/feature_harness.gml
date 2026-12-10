@@ -180,20 +180,24 @@ function ft_controller_tick() {
             ft_check(hc_ok,"every own hit sheet of "+pm_actor+" exists in five directions and names its contact frame inside it"+(hc_bad!="" ? " (first fault "+hc_bad+")" : ""));
             ft_check(player_hit_frame(6,3,0,10,30)==0 && player_hit_frame(6,3,9.9,10,30)==2 && player_hit_frame(6,3,10,10,30)==3 && player_hit_frame(6,3,29,10,30)==5 && player_hit_frame(4,0,0,4,16)==0,"the contact frame of a hit sheet shows exactly when the blow lands (wind-up before, follow-through after)");
             var sw=atl_stage_window(atl_get("sword_chain"),3);ft_check(sw.tw==34 && sw.tc==42 && sw.te==56,"chain stage window of the timeline: windup, blow, end ("+string(sw.tw)+"/"+string(sw.tc)+"/"+string(sw.te)+")");
-            // Codex's effect boards (scripts/attack_fx): 24 frames each, the element picks the row; two boards could not be used
-            var fx_ok=true,fx_bad="",fx_keys=[1,2,3,4,5,6,7,8,9,"dis","flaw"];
-            for(var fi=0;fi<array_length(fx_keys);fi++){var fd=attack_fx_def(cls,fx_keys[fi]);if(is_undefined(fd))continue;
-                var fs=asset_get_index("spr_fx_atk_"+attack_fx_class_prefix(cls)+"_"+fd.spr),ff=attack_fx_make(cls,fx_keys[fi],pl.x,pl.y-16,pl.x+100,pl.y,0,1);
-                if(!sprite_exists(fs) || sprite_get_number(fs)!=24 || !is_struct(ff) || ff.kind!="hit_codex" || ff.row!=2){fx_ok=false;fx_bad=string(fx_keys[fi]);}}
-            ft_check(fx_ok,"every effect board of "+cls+" is a sprite of 24 frames (4 elements x 6 moments); the ice hit takes row 2"+(fx_bad!="" ? " (first fault "+fx_bad+")" : ""));
-            if(cls=="Samurai")ft_check(is_undefined(auto_hit_flourish_fx(cls,2,pl.x,pl.y-16,0,60,30)),"the Samurai's auto hits have no board and no drawn flourish: her heavy hits draw their band (09.12.2026)");
-            else ft_check(is_struct(auto_hit_flourish_fx(cls,2,pl.x,pl.y-16,0,60,30)) && auto_hit_flourish_fx(cls,2,pl.x,pl.y-16,0,60,30).kind=="hit_codex" && (cls=="Sword" || !attack_fx_has(cls,cls=="Ranger" ? 4 : 9)),"auto hits show the board of Codex; Arkanistin 9 and Waldlaeufer 4 keep their drawn look (boards without a transparent background)");
-            var gv0=matrix_transform_vertex(attack_fx_ground_matrix(100,50,0),10,0,0),gv90=matrix_transform_vertex(attack_fx_ground_matrix(100,50,90),10,0,0),gv180=matrix_transform_vertex(attack_fx_ground_matrix(100,50,180),10,0,0);
-            ft_check(abs(gv0[0]-110)<.01 && abs(gv0[1]-50)<.01 && abs(gv90[0]-100)<.01 && abs(gv90[1]-(50-10*ATTACK_FX_GROUND))<.01 && abs(gv180[0]-90)<.01,"a ground effect turns in the ground plane: right stays right, up is shortened by the perspective, left is left ("+string(gv90[1])+")");
-            if(!variable_global_exists("class_effects"))global.class_effects=[];
-            var fxn=array_length(global.class_effects);attack_fx_discharge(pl,cls,-1,false,0,noone);attack_fx_discharge(pl,cls,2,true,0,noone);
-            var fxd=array_length(global.class_effects)-fxn;global.class_effects=[];
-            ft_check(fxd==(cls=="Samurai" ? 0 : (cls=="Ranger" ? 1 : 2)),"discharge and flawless discharge show their boards where Codex's board could be used; the Samurai has none since 08.12.2026 ("+string(fxd)+")");
+            // bands of the auto hits (K52, user 10.12.2026; scripts/hit_bands): every hit leaves its bands in their narrow width,
+            // shots none (they pull their band in flight); the boards of Codex are gone
+            if(cls!="Samurai") {
+                var hbL=[],hb_bad="",hb_want=cls=="Sword" ? [1,1,2,1,2,2,2,2,2] : (cls=="Mage" ? [0,1,2,1,0,3,1,3,1] : [0,0,0,14,0,18,0,0,22]);
+                for(var hk=1;hk<=9;hk++) {
+                    var hn0=array_length(hbL);
+                    if(cls=="Sword")hb_sword_hit(hk,100,100,0,58,116,1,master_hit_shape(hk,116,58).wave,0,hbL);
+                    else {var hm=weapon_move_numbers(cls)[hk-1];hb_class_hit(cls=="Mage",hk,100,100,0,300,100,hm.radius,hm.waves,0,hbL);}
+                    if(array_length(hbL)-hn0!=hb_want[hk-1])hb_bad+=string(hk)+":"+string(array_length(hbL)-hn0)+" ";
+                    for(var hi=hn0;hi<array_length(hbL);hi++){var hf=hbL[hi];if(hf.w<4 || hf.w>12 || hf.cpp<=1 || hf.el!=0)hb_bad+=string(hk)+"w ";}
+                }
+                ft_check(hb_bad=="" && asset_get_index("spr_fx_atk_sword_hit1")<0,"every auto hit of "+cls+" leaves its bands, 5-10 px wide and steel without an element; no board of Codex is left"+(hb_bad!="" ? " ("+hb_bad+")" : ""));
+                var wl=[];hb_ring(0,0,4,20,12,0,wl,60);repeat(60)heavy_fx_age(wl,1,false,false);var wa0=wl[0].age;heavy_fx_age(wl,1,false,false);
+                ft_check(wa0==0 && wl[0].age==1,"a band waits for the moment of its impact, then runs (ring of a star after 60 frames)");
+                if(cls=="Ranger"){var rr=weapon_move_numbers(cls)[3],rl=[],rn=0;hb_class_hit(false,4,100,100,0,300,100,rr.radius,rr.waves,0,rl);for(var ri=0;ri<array_length(rl);ri++)if(rl[ri].kind=="wave" && rl[ri].r1>=rr.radius-.5)rn++;
+                    ft_check(rn==1,"the rain shows one ring on its radius, each arrow only a small mark (visual-qa 10.12.2026: no net of circles) ("+string(rn)+")");}
+                ft_check(fx_hit_element(0)==heavy_ramp_el(weapon_element()) && (weapon_element()>=0 || fx_hit_element(0)==0),"the hit sparks of "+cls+" are steel without an element (K52: the Arkanistin no longer arcane)");
+            }
             if(cls=="Mage") { // her fox: follows, leaps in hit 2, gestures in hit 6, visual only
                 with(pl){fox_init();attack_hit=2;fox_prev_timer=0;attack_timer=30;fox_step();}
                 var fox_leap=pl.fox_role=="leap" && pl.fox_state=="leap";
@@ -583,10 +587,9 @@ function ft_controller_tick() {
                     pl.class_target_x=pl.x+200;pl.class_target_y=pl.y;pl.attack_direction=0;
                     var n0=instance_number(ObjectLightningball);class_move_release(pl,5);
                     ft_check(instance_number(ObjectLightningball)-n0==3,"hit 5 (Sternenfaecher) fires three bolts");
-                    // the last effect that is not the board of Codex (scripts/attack_fx draws on top of the hit since 03.12.2026)
-                    class_move_release(pl,6);var f6=undefined;for(var fe=array_length(global.class_effects)-1;fe>=0;fe--)if(global.class_effects[fe].kind!="hit_codex"){f6=global.class_effects[fe];break;}
+                    class_move_release(pl,6);var f6=global.class_effects[array_length(global.class_effects)-1];
                     ft_check(f6.kind=="mage_star_nova","hit 6 is the supernova");
-                    class_move_release(pl,4);for(var fe=array_length(global.class_effects)-1;fe>=0;fe--)if(global.class_effects[fe].kind!="hit_codex"){f6=global.class_effects[fe];break;}
+                    class_move_release(pl,4);f6=global.class_effects[array_length(global.class_effects)-1];
                     ft_check(f6.kind=="mage_star" && abs(f6.radius-170*pl.spell_area)<.5,"hit 4 is the star orb ("+string(f6.radius)+")");
                 } else {
                     var counts=[1,3,5,0,7,0],okc=true;pl.attack_direction=0;pl.class_target_x=pl.x+200;pl.class_target_y=pl.y;global.class_effects=[];
@@ -1461,17 +1464,19 @@ function ft_controller_tick() {
                 spell_event_combo(pl);spell_event_combo(pl);spell_event_combo(pl);var titan=false;for(var i=0;i<array_length(global.spell_fields);i++)if(global.spell_fields[i].kind=="cx_titan")titan=true;
                 ft_check(fl2==2 && fl0==0 && lost && titan,"each hit 9 without a hit gives a flawless charge, a hit clears them, three discharge big (Titanenball)");
                 combo_reset();global.combo.charge=2;global.combo.flawless=1;global.ft_shot="hud-combo-charges";
-                global.ft_cc=0;global.ft_ccf=0;global.ft_ccfail="";global.ft_ccx=pl.x;global.ft_ccy=pl.y;
+                global.ft_cc=0;global.ft_ccf=0;global.ft_ccfail="";global.ft_ccnob="";global.ft_ccx=pl.x;global.ft_ccy=pl.y;
             }
             if(f>=4) {
                 var c=global.ft_cc,CLS=["Sword","Mage","Ranger"]; // the Samurai spends her charges in her finale (08.12.2026)
                 if(c>=24){ft_check(global.ft_ccfail=="","all 24 discharges (three classes, plain and three elements, charge and flawless) hit"+(global.ft_ccfail=="" ? "" : " (missing: "+global.ft_ccfail+")"));
+                    ft_check(global.ft_ccnob=="","every discharge shows its bands (K52, scripts/hit_bands)"+(global.ft_ccnob=="" ? "" : " (none: "+global.ft_ccnob+")"));
                     ft_clear();global.spell_fields=[];combo_reset();global.talent_ranks=json_parse(global.ft_cc_keep);talent_rebuild_cache();apply_passives(pl);pl.x=global.ft_ccx;pl.y=global.ft_ccy;pl.hp=pl.max_hp;
                     global.ft_stage=19;global.ft_frame=0;break;}
                 var cls=CLS[c div 8],el=((c mod 8) div 2)-1,fl=(c mod 2)==1,vf=global.ft_ccf;
                 if(vf==0){ft_clear();global.spell_fields=[];combo_reset();pl.x=global.ft_ccx;pl.y=global.ft_ccy;pl.hp=pl.max_hp;dev_cheats().god=true;
                     for(var k=0;k<8;k++){var e=population_spawn_enemy_base(pl.x+60+(k mod 4)*30,pl.y-30+(k div 4)*60);e.max_hp=50000;e.hp=e.max_hp;e.damage=0;}
-                    combo_discharge(pl,fl,cls,el);global.ft_ccth=global.combo.thunder>0;}
+                    global.heavy_fx=[];combo_discharge(pl,fl,cls,el);global.ft_ccth=global.combo.thunder>0;
+                    if(array_length(global.heavy_fx)==0)global.ft_ccnob+=cls+(fl ? " makellos " : " ladung ")+string(el)+", ";}
                 repeat(2)spell_v2_step(.05);
                 global.ft_ccf++;
                 if(global.ft_ccf>=50){var dealt=0;with(ObjectMonster)dealt+=max_hp-hp;

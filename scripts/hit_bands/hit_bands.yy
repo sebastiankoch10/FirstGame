@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"hit_bands",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"hit_bands",
+  "parent":{
+    "name":"Kampf_und_Klassen",
+    "path":"folders/Skripte/Kampf_und_Klassen.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

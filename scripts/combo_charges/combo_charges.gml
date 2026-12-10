@@ -57,17 +57,17 @@ function combo_discharge(_pl,_flawless,_cls=undefined,_el=undefined) { // class 
     var el=is_undefined(_el) ? combo_element(_flawless) : _el,pw=combo_power(_pl,_flawless),x0=_pl.x,y0=_pl.y-10;
     var dir=variable_instance_exists(_pl,"attack_direction") ? _pl.attack_direction : 0,t=combat_nearest(_pl,420);
     if(instance_exists(t))dir=point_direction(_pl.x,_pl.y-10,t.x,t.y-10);
-    // a discharge with a board of Codex shows only that board (03.12.2026: old effects go where a new one overlaps): no
-    // distortion and no drawn storm, wave or flash line of the plain discharge; the long forms of the flawless one stay
-    var bd=attack_fx_has(cls,_flawless ? "flaw" : "dis");
-    run_stats_cast(-3);if(!bd)fx_shock(_pl.x,_pl.y,_flawless ? 200 : 120,_flawless ? 3.5 : 2.5);fg_sfx(_flawless ? "explosion" : "spell_select"); // a colourless distortion (its 4th argument was a colour until 03.12.2026: a huge strength drew a black ring)
+    // its picture is its bands (K52, scripts/hit_bands; before 10.12.2026 the boards of Codex): no distortion and no drawn
+    // storm, wave or rain of the plain discharge; the long forms of the flawless one stay
+    run_stats_cast(-3);fg_sfx(_flawless ? "explosion" : "spell_select");
     feedback_toast_add(combo_discharge_name(cls,el,_flawless),_flawless ? make_color_rgb(255,214,120) : make_color_rgb(170,210,255));
-    attack_fx_discharge(_pl,cls,el,_flawless,dir,t); // Codex's board of the discharge on top of its drawn form (scripts/attack_fx)
+    var tg=instance_exists(t) ? t : _pl;
+    hb_discharge(cls,_flawless,_pl.x,_pl.y,tg.x,tg.y,heavy_ramp_el(el));
     if(!_flawless) {
         switch(cls) {
-            case "Sword":spell_field_add(-3,"cx_storm",x0,y0,170,round(pw*1.1),1.05,0,{el:el,board:bd});break;
-            case "Mage":spell_field_add(-3,"cx_wave",x0,y0,240,round(pw*2.4),.7,4,{el:el,board:bd});break;
-            case "Ranger":{var tg=instance_exists(t) ? t : _pl;spell_field_add(-3,"cx_rain",tg.x,tg.y-10,115,round(pw*.9),1.3,0,{el:el,board:bd});break;}
+            case "Sword":spell_field_add(-3,"cx_storm",x0,y0,170,round(pw*1.1),1.05,0,{el:el});break;
+            case "Mage":spell_field_add(-3,"cx_wave",x0,y0,240,round(pw*2.4),.7,4,{el:el});break;
+            case "Ranger":spell_field_add(-3,"cx_rain",tg.x,tg.y-10,115,round(pw*.9),1.3,0,{el:el});break;
         }
         return;
     }
@@ -187,14 +187,9 @@ function combo_field_step(_f,_dt) {
 }
 function combo_field_draw(_f,_k) {
     if(string_pos("cx_",_f.kind)!=1)return false; // other fields are drawn by their own code
-    if(variable_struct_exists(_f,"board") && _f.board)return true; // a plain discharge with a board of Codex: the board is its look (03.12.2026)
     var pl=ObjectPlayer,fel=variable_struct_exists(_f,"el") ? _f.el : -1,ec=fel>=0 && fel<=2 ? spell_element_color(fel+1) : (talent_class_key()=="Mage" ? make_color_rgb(240,230,200) : weapon_fx_color(-1,2)); // element from the table (style_colors, K46); weapon classes: steel without an element (03.12.2026)
     switch(_f.kind) {
-        case "cx_storm": // three rings of wind turning at different heights, the near one brightest (3D)
-            for(var l=0;l<3;l++){var rr=_f.radius*(.55+l*.22),h=6+l*10,a0=_f.age*(700-l*120);for(var s=0;s<14;s++){var a=a0+s*25,px=_f.x+lengthdir_x(rr,a),py=_f.y-h+lengthdir_y(rr*.45,a),front=lengthdir_y(1,a)>0;draw_set_alpha((front ? .75 : .3)*_k);draw_set_color(front ? ec : merge_color(ec,c_black,.4));draw_rectangle(px,py,px+(front ? 2 : 1),py+1,false);}}
-            return true;
-        case "cx_wave": var rr=_f.radius*clamp(_f.age/_f.duration,0,1);draw_set_alpha(.6*_k);draw_set_color(style_ramp(4)[1]);draw_ellipse(_f.x-rr,_f.y-rr*.55,_f.x+rr,_f.y+rr*.55,true);draw_set_alpha(.3*_k);draw_ellipse(_f.x-rr*.9,_f.y-rr*.5-8,_f.x+rr*.9,_f.y+rr*.5-8,true);return true;
-        case "cx_rain": for(var i=0;i<10;i++){var a=i*36+_f.age*50,r=_f.radius*((i*7) mod 10)/10,px=_f.x+lengthdir_x(r,a),py=_f.y+lengthdir_y(r*.5,a),fall=((_f.age*3+i*.1) mod 1);draw_set_alpha(.4*_k);draw_set_color(c_black);draw_ellipse(px-3,py-1,px+3,py+1,false);draw_set_alpha(.9*_k);draw_set_color(style_ramp(0)[1]);draw_line(px-6*(1-fall),py-90*(1-fall),px,py-80*(1-fall)+10);}return true;
+        case "cx_storm":case "cx_wave":case "cx_rain":return true; // the plain discharges: their picture is their bands (K52, scripts/hit_bands)
         case "cx_burn":case "cx_meteorball":
             if(variable_struct_exists(_f,"rxf"))return true; // magma of a reaction: its form of Codex (rx_fx_draw)
             if(_f.kind=="cx_meteorball" && _f.ticks==0){var p=clamp(_f.age/.7,0,1),bx=lerp(_f.x-160,_f.x,p),by=lerp(_f.y-340,_f.y,p);draw_set_alpha(.25+.4*p);draw_set_color(c_black);draw_ellipse(_f.x-_f.radius*.4*p,_f.y-_f.radius*.15*p,_f.x+_f.radius*.4*p,_f.y+_f.radius*.15*p,false);draw_set_alpha(1);draw_set_color(style_ramp(5)[3]);draw_circle(bx,by,22,false);draw_set_color(style_ramp(1)[1]);draw_circle(bx-6,by-6,10,false);for(var s=0;s<8;s++){var a=s*45;draw_set_color(style_ramp(5)[1]);draw_triangle(bx+lengthdir_x(20,a-8),by+lengthdir_y(20,a-8),bx+lengthdir_x(20,a+8),by+lengthdir_y(20,a+8),bx+lengthdir_x(30,a),by+lengthdir_y(30,a),false);}vfx_pixel_streak(bx-80,by-160,bx,by,style_ramp(1)[2],.9);return true;}

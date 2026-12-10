@@ -501,14 +501,14 @@ function sc_tech_tick(_f) {
         return;
     }
     var o=t-n*blk;
-    // auto hits: the near dummy back in reach, then every new board of Codex once it is a third through
+    // auto hits: the near dummy back in reach, then every new band (K52, scripts/hit_bands) once it is half through
     if(o==0){global.spell_fields=[];global.spell_bursts=[];global.tech_fx=[];with(ObjectFireball)instance_destroy();global.vfx_band_override=-1;
         if(instance_exists(global.sc_dummies[1])){var nd=global.sc_dummies[1];nd.x=pl.x+56;nd.y=pl.y+6;nd.hp=999999;}}
     if(o==6)pl.weapon_cooldown=0;
     if(o<360) {
-        if(variable_global_exists("class_effects"))for(var i=0;i<array_length(global.class_effects);i++){var ce=global.class_effects[i];
-            if(ce.kind!="hit_codex" || variable_struct_exists(ce,"sc_seen") || ce.age/max(.01,ce.duration)<.35)continue;
-            ce.sc_seen=true;S.hits++;shot(S,"Schlagbogen - Held Hit "+string(pl.class_combo_index),"Treffer");break;}
+        if(variable_global_exists("heavy_fx"))for(var i=0;i<array_length(global.heavy_fx);i++){var ce=global.heavy_fx[i];
+            if(ce.kind!="band" || variable_struct_exists(ce,"sc_seen") || (variable_struct_exists(ce,"wait") && ce.wait>0) || ce.age<ce.dur*.5)continue;
+            ce.sc_seen=true;S.hits++;shot(S,"Band - Held Hit "+string(pl.class_combo_index),"Treffer");break;}
         return;
     }
     pl.weapon_cooldown=99999;pl.class_pending=0;
@@ -569,15 +569,15 @@ function sc_plate_tick(_f) {
         var M=e[3];for(var m=0;m<array_length(M);m++)if(q==M[m][0])shot(S,e[0],M[m][1]);
         return;
     }
-    // Schlagbogen: the near dummy back in reach, then the first board of Codex once it is a third through
+    // band of a hit (K52, scripts/hit_bands): the near dummy back in reach, then the first band in an element once it is half through
     var a=o-n*blk;
     if(a==0){S.cap=0;global.spell_fields=[];global.spell_bursts=[];global.tech_fx=[];with(ObjectFireball)instance_destroy();global.vfx_band_override=-1;
         if(array_length(global.sc_dummies)>1 && instance_exists(global.sc_dummies[1])){var nd=global.sc_dummies[1];nd.x=pl.x+56;nd.y=pl.y+6;nd.hp=999999;}}
     if(a==6)pl.weapon_cooldown=0;
-    if(S.cap>=1 || !variable_global_exists("class_effects"))return;
-    for(var i=0;i<array_length(global.class_effects);i++){var ce=global.class_effects[i];
-        if(ce.kind!="hit_codex" || ce.row<=0 || ce.age/max(.01,ce.duration)<.35)continue; // row 0: hit 1 without a node is neutral steel (K40)
-        S.cap=1;shot(S,"Schlagbogen - Auto-Hit","Treffer");break;}
+    if(S.cap>=1 || !variable_global_exists("heavy_fx"))return;
+    for(var i=0;i<array_length(global.heavy_fx);i++){var ce=global.heavy_fx[i];
+        if(ce.kind!="band" || ce.el<=0 || (variable_struct_exists(ce,"wait") && ce.wait>0) || ce.age<ce.dur*.5)continue; // steel: hit 1 without a node (K40)
+        S.cap=1;shot(S,"Band - Auto-Hit","Treffer");break;}
 }
 
 /// Active boss hazards in short form for the shot metrics (diagnosis of light and looks per picture).

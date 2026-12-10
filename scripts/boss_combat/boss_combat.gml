@@ -333,7 +333,7 @@ function boss_hazards_step(_dt) {
             var damaged=(spit || spell_bullet_intercept(b,pl)) ? false : player_receive_damage(pl,b.damage,"ground",hurt_config().bullet,"Geschoss"); // bulwark wall, mirror thorns; a bullet takes at least 10 % (09.12.2026)
             if(damaged){pl.bullet_guard_until=global.round_seconds+BP_GUARD;guard=true;}
             if(variable_struct_exists(b,"wind") && b.wind && damaged){var px=pl.x,py=pl.y;pl.x=clamp(pl.x+b.vx*.35,16,room_width-16);pl.y=clamp(pl.y+b.vy*.35,16,room_height-16);scenery_resolve(pl,px,py);}
-            if(variable_struct_exists(b,"dragon_void")){class_fx_burst(b.x,b.y,48,3);light_pulse(b.x,b.y,160,style_ramp(4,1)[1],.8,.2);}
+            if(variable_struct_exists(b,"dragon_void")){light_own(b.x,b.y,96,make_color_rgb(166,116,255),.55,.3);light_pulse(b.x,b.y,160,style_ramp(4,1)[1],.8,.2);}
             remove=true;
         }
         if(remove){if(spit){var splash=bv2_zone(b.owner,"swamp_spit",b.x,b.y,max(35,b.splash_radius),0,.18,b.damage,"all");splash.poison=b.poison;}

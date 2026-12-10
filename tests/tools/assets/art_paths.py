@@ -52,7 +52,6 @@ LEVEL1_MUSIC_2026_11 = ART / 'audio' / 'level1_music_concept_2026-11'   # level 
 # effects and environment
 SPELL_V2 = ART / 'vfx' / 'spell_v2'
 SPELL_CATALOG = SPELL_V2 / 'catalog.json'
-ATTACK_FX_2026_12 = ART / 'vfx' / 'attacken_2026-12'   # effect boards of the auto hits and discharges (Codex, 03.12.2026); vfx/import_attack_fx.py
 TECHNIQUE_BOOK_2026_12 = ART / 'vfx' / 'stil_2026-12'   # grayscale source sheets; vfx/prepare_technique_book.py, imported by vfx/import_techniques.py
 ENVIRONMENT = ART / 'environment' / 'environment'
 # 3D world (05.12.2026): Codex models in Blender, Claude lays out the floor plan; world3d/build_grundriss.py

@@ -425,8 +425,8 @@ function tv3_info_draw(_L) {
 // ---------------------------------------------------------------- live preview
 /// Live preview of a large node (user order 29.11.2026, review picture 2: no stand-in sprites, no invented attack). A
 /// small scene is played into its own surface at world scale with the things the game itself uses: the figure's attack
-/// sprites, the attack timelines (attack_timeline), the hit shapes (master_hit_shape), the effect functions of the
-/// class weapons (vfx_slash_draw, class_effects_draw, class_shot_draw) and a skeleton warrior of the forest as the
+/// sprites, the attack timelines (attack_timeline), the hit shapes (master_hit_shape), the bands of the hits (scripts/
+/// hit_bands, scripts/samurai_heavy), the shots of the class weapons (class_shot_draw) and a skeleton warrior of the forest as the
 /// target. The hits of the node play one after the other in a loop. Before, this window drew a slime of the old
 /// prototype (spr_fg_slime_idle) and hand-made arcs, because the first version of the talent screen was built without
 /// a path to the real effects.
@@ -455,7 +455,6 @@ function tv3_preview_step(_pv,_n,_dt,_hx,_fy,_tx) {
             _pv.hs++;
         }
         for(var i=array_length(_pv.pend)-1;i>=0;i--)if(_pv.clock>=_pv.pend[i].t){_pv.struck=.18;heavy_fx_add({kind:"hit",x:_tx,y:_fy,dir:_pv.pend[i].dir,age:0,el:vel},_pv.hv);array_delete(_pv.pend,i,1);}
-        heavy_fx_age(_pv.hv,_dt*60,false,true);
     } else if(melee) {
         var tl=atl_get("sword_chain"),stage=((k-1) mod 3)+1,tw=atl_time(tl,"windup",stage),th=atl_time(tl,"hitbox_on",stage),ev=undefined;
         for(var i=0;i<array_length(tl.events);i++)if(tl.events[i].ev=="hitbox_on" && tl.events[i].stage==stage)ev=tl.events[i];
@@ -463,9 +462,7 @@ function tv3_preview_step(_pv,_n,_dt,_hx,_fy,_tx) {
         if(!_pv.fired && _pv.clock>=release) {
             _pv.fired=true;
             var sh=master_hit_shape(k,ev.radius,ev.span);
-            _pv.slash={stage:stage,span:sh.span,radius:sh.radius,life:ev.life,age:0,baked:sh.baked || attack_fx_has(cls,k)};
-            if(sh.wave>0)array_push(_pv.fx,{kind:"sword_wave",x:_hx,y:_fy-10,sx:0,sy:0,damage:0,radius:sh.wave,duration:.42,age:0,ticks:0,angle:0});
-            var hf=auto_hit_flourish_fx(cls,k,_hx,_fy-16,0,sh.radius,sh.span,_tx,_fy-8,_pv.el);if(is_struct(hf))array_push(_pv.fx,hf); // own look of the hit
+            hb_sword_hit(k,_hx,_fy,0,sh.span,sh.radius,ev.sweep,sh.wave,heavy_ramp_el(_pv.el),_pv.hv); // the bands of the hit, as in the game
             if(_tx-_hx<=sh.radius+12)_pv.struck=.18;
         }
     } else {
@@ -473,32 +470,34 @@ function tv3_preview_step(_pv,_n,_dt,_hx,_fy,_tx) {
         if(!_pv.fired && _pv.clock>=release) {
             _pv.fired=true;
             if(cls=="Mage") {
-                if(k==1 || k==5)for(var i=(k==5 ? -1 : 0);i<=(k==5 ? 1 : 0);i++)array_push(_pv.shots,{x:_hx+23,y:_fy-20,dir:i*14,v:10,row:0,r:10,life:40});
+                if(k==1 || k==5)for(var i=(k==5 ? -1 : 0);i<=(k==5 ? 1 : 0);i++)array_push(_pv.shots,{x:_hx+23,y:_fy-20,sx:_hx+23,sy:_fy-20,dir:i*14,v:10,row:0,r:10,life:40});
                 if(k==2)array_push(_pv.fx,{kind:"mage_arc",x:_hx,y:_fy-10,sx:0,sy:0,damage:0,radius:155,duration:.42,age:0,ticks:0,angle:0});
                 if(k==3)array_push(_pv.fx,{kind:"mage_circle",x:_tx,y:_fy-8,sx:0,sy:0,damage:0,radius:130,duration:.65,age:0,ticks:0,angle:0});
-                if(k==4)array_push(_pv.fx,{kind:"mage_star",x:_tx,y:_fy-8,sx:_hx,sy:_fy-28,damage:0,radius:170,duration:1.25,age:0,ticks:0,angle:0});
-                if(k==6)array_push(_pv.fx,{kind:"mage_star_nova",x:_tx,y:_fy-8,sx:_hx,sy:_fy-28,damage:0,radius:190,duration:1.55,age:0,ticks:0,angle:0});
+                if(k==4)array_push(_pv.fx,{kind:"mage_star",x:_tx,y:_fy-8,sx:_hx,sy:_fy-28,damage:0,radius:170,duration:1.25,age:0,ticks:0,angle:0,el:_pv.el});
+                if(k==6)array_push(_pv.fx,{kind:"mage_star_nova",x:_tx,y:_fy-8,sx:_hx,sy:_fy-28,damage:0,radius:190,duration:1.55,age:0,ticks:0,angle:0,el:_pv.el});
             } else {
                 if(k==4 || k==6)array_push(_pv.fx,{kind:"ranger_rain",x:_tx,y:_fy-8,sx:0,sy:0,damage:0,radius:k==6 ? 150 : 125,duration:k==6 ? 1.57 : 1.25,age:0,ticks:0,angle:0,waves:k==6 ? 7 : 5});
-                else {var count=k==2 ? 3 : (k==3 ? 5 : (k==5 ? 7 : 1)),spread=k==5 ? 9 : 8;for(var i=0;i<count;i++)array_push(_pv.shots,{x:_hx+23,y:_fy-20,dir:(i-(count-1)*.5)*spread,v:16,row:4,r:5,life:30});}
+                else {var count=k==2 ? 3 : (k==3 ? 5 : (k==5 ? 7 : 1)),spread=k==5 ? 9 : 8;for(var i=0;i<count;i++)array_push(_pv.shots,{x:_hx+23,y:_fy-20,sx:_hx+23,sy:_fy-20,dir:(i-(count-1)*.5)*spread,v:16,row:4,r:5,life:30});}
             }
-            var hf=auto_hit_flourish_fx(cls,k,_hx,_fy-16,0,60,30,_tx,_fy-8,_pv.el);if(is_struct(hf))array_push(_pv.fx,hf); // own look of the hit
+            // the bands of the hit, as in the game; the class effects above only keep the times of its impacts
+            var nm=weapon_move_numbers(cls)[clamp(k,1,9)-1];
+            hb_class_hit(cls=="Mage",k,_hx,_fy,0,_tx,_fy,nm.radius,nm.waves,heavy_ramp_el(_pv.el),_pv.hv);
         }
     }
-    if(variable_struct_exists(_pv,"slash") && is_struct(_pv.slash)){_pv.slash.age+=_dt*60;if(_pv.slash.age>_pv.slash.life)_pv.slash=undefined;}
+    heavy_fx_age(_pv.hv,_dt*60,false,true);
     // projectiles fly as in the game (speed in px per 60 Hz step) and end at the target
     for(var i=array_length(_pv.shots)-1;i>=0;i--) {
         var sh2=_pv.shots[i];sh2.x+=lengthdir_x(sh2.v*_dt*60,sh2.dir);sh2.y+=lengthdir_y(sh2.v*_dt*60,sh2.dir);sh2.life-=_dt*60;
         if(sh2.x>=_tx-8 && abs(sh2.y-(_fy-20))<26){_pv.struck=.18;array_delete(_pv.shots,i,1);continue;}
         if(sh2.life<=0 || sh2.x>TV3_PV_W+20)array_delete(_pv.shots,i,1);
     }
-    // class effects age as in class_effects_step; their follow-up bursts are the same pictures
+    // class effects age as in class_effects_step: the target flinches when they strike
     for(var i=array_length(_pv.fx)-1;i>=0;i--) {
         var f=_pv.fx[i];f.age+=_dt;
-        if(f.kind=="mage_circle" && f.age>=.3 && f.ticks==0){f.ticks++;_pv.struck=.18;array_push(_pv.fx,{kind:"burst2",x:f.x,y:f.y,sx:0,sy:0,damage:0,radius:f.radius,duration:.4,age:0,ticks:0,angle:0});}
-        if((f.kind=="mage_star" || f.kind=="mage_star_nova") && f.age>=1 && f.ticks==0){f.ticks++;_pv.struck=.18;array_push(_pv.fx,{kind:"burst3",x:f.x,y:f.y,sx:0,sy:0,damage:0,radius:f.radius,duration:.4,age:0,ticks:0,angle:0});}
-        if(f.kind=="mage_star_nova" && f.age>=1.32 && f.ticks==1){f.ticks++;_pv.struck=.18;array_push(_pv.fx,{kind:"burst3",x:f.x,y:f.y,sx:0,sy:0,damage:0,radius:f.radius*.85,duration:.4,age:0,ticks:0,angle:0});}
-        if(f.kind=="ranger_rain" && f.age>=.4+f.ticks*.16 && f.ticks<f.waves){f.ticks++;_pv.struck=.12;array_push(_pv.fx,{kind:"burst5",x:f.x,y:f.y,sx:0,sy:0,damage:0,radius:f.radius*.45,duration:.4,age:0,ticks:0,angle:0});}
+        if(f.kind=="mage_circle" && f.age>=.3 && f.ticks==0){f.ticks++;_pv.struck=.18;}
+        if((f.kind=="mage_star" || f.kind=="mage_star_nova") && f.age>=1 && f.ticks==0){f.ticks++;_pv.struck=.18;}
+        if(f.kind=="mage_star_nova" && f.age>=1.32 && f.ticks==1){f.ticks++;_pv.struck=.18;}
+        if(f.kind=="ranger_rain" && f.age>=.4+f.ticks*.16 && f.ticks<f.waves){f.ticks++;_pv.struck=.12;}
         if(f.kind=="mage_arc" && f.age>=.09 && f.ticks==0){f.ticks++;if(_tx-_hx<=f.radius)_pv.struck=.18;}
         if(f.age>=f.duration)array_delete(_pv.fx,i,1);
     }
@@ -522,9 +521,6 @@ function tv3_preview_draw(_x,_y,_w,_h,_n,_el) {
     // target: a skeleton warrior of the forest, as the game draws it
     var sk=asset_get_index("spr_master_skeleton_warrior_idle_left");if(!sprite_exists(sk))sk=asset_get_index("spr_master_skeleton_idle_left");
     if(sprite_exists(sk)){var sks=sprite_get_name(sk)=="spr_master_skeleton_idle_left" ? 1.4 : 1;draw_sprite_ext(sk,floor(current_time/260) mod sprite_get_number(sk),tx+(pv.struck>0 ? 2 : 0),fy,sks,sks,0,pv.struck>0 ? make_color_rgb(255,170,160) : c_white,1);}
-    // effects behind the figure: class effects through the game's own drawing
-    var keep=variable_global_exists("class_effects") ? global.class_effects : [];
-    global.class_effects=pv.fx;class_effects_draw();global.class_effects=keep;
     // the figure: the same sprite and frame rule as ObjectPlayer (Step)
     var pk=cls=="Samurai" ? heavy_hit_table(k).sheet : k; // the Samurai borrows pose sheets for combo 2 and the finale
     var stage=melee ? ((pk-1) mod 3)+1 : (cls=="Mage" ? (k==5 ? 1 : (k==6 ? 4 : k)) : (k==1 ? 1 : ((k==4 || k==6) ? 3 : 2)));
@@ -539,13 +535,11 @@ function tv3_preview_draw(_x,_y,_w,_h,_n,_el) {
         }
         draw_sprite_ext(a.sprite,fr,hx,fy,a.mirror,1,0,c_white,1);
     }
-    // the stroke of the melee classes: the game's slash, unless the figure's frames carry it
-    if(variable_struct_exists(pv,"slash") && is_struct(pv.slash) && !pv.slash.baked) {
-        var rim=_el>=0 ? vfx_palette(element_vfx(_el))[1] : undefined;
-        vfx_slash_draw(hx,fy,0,pv.slash.span,pv.slash.radius,clamp(pv.slash.age/max(1,pv.slash.life),0,1),pv.slash.stage,weapon_visual_tier(),rim);
-    }
-    for(var i=0;i<array_length(pv.shots);i++){var sh=pv.shots[i];class_shot_draw(sh.row,sh.x,sh.y,sh.r+12,sh.dir,1);}
-    heavy_draw_list(pv.hv,false);heavy_draw_list(pv.hv,true); // the Samurai's heavy hit: far, then core and near layer
+    var keep=variable_global_exists("class_effects") ? global.class_effects : []; // the star in flight, through the game's own drawing
+    global.class_effects=pv.fx;class_effects_draw();global.class_effects=keep;
+    var pvel=heavy_ramp_el(_el);
+    for(var i=0;i<array_length(pv.shots);i++){var sh=pv.shots[i];class_shot_draw(sh.row,sh.x,sh.y,sh.r+12,sh.dir,1,pvel,min(sh.row==0 ? HB_TRAIL_BOLT : HB_TRAIL_ARROW,point_distance(sh.sx,sh.sy,sh.x,sh.y)));}
+    heavy_draw_list(pv.hv,false);heavy_draw_list(pv.hv,true); // the bands of the hit: far, then core and near layer
     surface_reset_target();
     // window: frame, the scene scaled to it, the name of the running hit
     var mv=weapon_moves(cls);

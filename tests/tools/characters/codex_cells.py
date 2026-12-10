@@ -11,7 +11,7 @@ border and neighbouring rows may touch. A pose is therefore cut as connected par
     `beside=False`, inside the main part's box; `beside=False` keeps a companion standing next to the figure out.
 
 No SciPy in this project: labelling runs over row runs with a small union-find.
-Used by import_codex_figures.py (figures, auto-hit poses) and import_attack_fx.py (effect boards).
+Used by import_codex_figures.py (figures, auto-hit poses).
 """
 from __future__ import annotations
 

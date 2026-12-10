@@ -158,7 +158,7 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Phasen:** Ausholen (Pose) → Bogen im Bild des Schadens → Ausklingen der Spur.
 - **Stufen:** Bei Auto-Hits folgt die Stufe den Talentknoten (Hits 1–3, 4–6, 7–9), bei Fähigkeiten dem Rang; 6 dazu Funkenkranz oder Druckwelle, 9 dazu Haki-Kranz.
 - **Bausteine:** Funkenkranz, Druckwelle, Kernblitz, Staubkranz.
-- **Heute:** Hits des Helden seit 04.12. **viel zurückhaltender** (Nutzer: „nicht so übertrieben, man soll die Waffe sehen“): Nahkampf-Bögen des Helden mit Deckkraft 0,4 statt 0,9 (die Samurai zeigt seit 07.12. das Band, ihre Bögen sind seit 09.12. entfernt) (`ATTACK_FX_HIT_ALPHA`) und 85 % Größe (seit 06.12. im Import `import_attack_fx.py`; alle Tafeln werden in Zeichengröße gespeichert und 1:1 gezeichnet); Entladung und Makellos unverändert. Bögen von Codex seit 03.12. (`FirstGame_ArtPack/vfx/attacken_2026-12/`); sie bleiben, Codex zeichnet die Technik nur als Referenz.
+- **Heute (seit 10.12., K52):** Die Auto-Hits, Entladungen und der Ring der Makellos-Entladung von Held, Arkanistin und Waldläufer sind Bänder in der Technik der Samurai-Hiebe, schmal (5–10 px), Stahl oder die Rampe des Elements ([[Fähigkeiten, VFX & Audio]] „Auto-Hits aller Klassen schlicht“). Die Tafeln von Codex (`FirstGame_ArtPack/vfx/attacken_2026-12/`) sind aus dem Spiel entfernt; die Quellen bleiben.
 
 ![Schlagbogen: Held mit Blitz, seit 04.12. zurückhaltend|480](Bilder/Techniken/tech_schlagbogen_held_a.webp)
 
@@ -326,12 +326,12 @@ Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Licht, Wetter & 
 ### 5.4 Auto-Hits der Klassen
 | Klasse | Soll | Heute |
 |---|---|---|
-| Held (Morgenstern) | Schlagbogen je Hit, zurückhaltend, die Waffe bleibt sichtbar; Hit 3 Einschlag mit Krater; Entladung Welle/Ring (Druckwelle); Makellos Beschwörung | Bögen von Codex, seit 04.12. Deckkraft 0,4 |
-| Arkanistin (Fuchs) | Flug je Hit (Sternenlanze, Kometenfall als Fall, Doppelnova als Ring) | Bögen von Codex eingebaut, Hit 9 fehlt, nicht neu geprüft |
-| Waldläufer | Flug gerade (Pfeil mit Schweif), Durchschuss als Strahl dünn | Bögen von Codex eingebaut, Hit 4 und Entladung fehlen, nicht neu geprüft |
-| Samurai | Schlagbogen je Hit (Iai, Kreuzschnitt, Mondsichel); Phasenstoß mit Nachbild (Vorschlag) | Bögen von Codex eingebaut, nicht neu geprüft; Makellos entfällt seit 08.12. (drei Combos, [[Klassen]] Abschnitt 3), Posen und Effekte der Combos 2 und 3 bei Codex bestellt |
+| Held (Morgenstern) | Schlagbogen je Hit, zurückhaltend, die Waffe bleibt sichtbar; Hit 3 Einschlag mit Krater; Entladung Welle/Ring (Druckwelle); Makellos Beschwörung | Bänder seit 10.12. (Bogen über den Sektor, Ring beim Einschlag von Hit 3, Druckwelle als Ring, Entladung drei Kreise); nicht abgenommen |
+| Arkanistin (Fuchs) | Flug je Hit (Sternenlanze, Kometenfall als Fall, Doppelnova als Ring) | Bänder seit 10.12. (Bolzen und Stern als `flug` in Stahl mit Band, Bogen, Säule, Ringe); nicht abgenommen |
+| Waldläufer | Flug gerade (Pfeil mit Schweif), Durchschuss als Strahl dünn | Bänder seit 10.12. (Pfeil mit Band, Regen als fallende Pfeile mit Ringen); nicht abgenommen |
+| Samurai | Schlagbogen je Hit (Iai, Kreuzschnitt, Mondsichel); Phasenstoß mit Nachbild (Vorschlag) | Band „Druckkamm“ seit 07.12. (ihre Bögen von Codex seit 09.12. entfernt); Makellos entfällt seit 08.12. (drei Combos, [[Klassen]] Abschnitt 3), Posen und Effekte der Combos 2 und 3 bei Codex bestellt |
 
-Seit 06.12. zeichnet das Spiel die gemalten Auto-Hit-Tafeln aller Klassen mit Faktor 1 (neu importiert, vorher doppelte Pixel), die Fläche ist unverändert. Aufgenommen und technisch geprüft: Held, Arkanistin, Waldläufer; Samurai nicht aufgenommen. Die Tafeln sind gemalt (weiche Verläufe) und zeigen bei einigen Bildern ein helles Rechteck am Zellenrand ([[Bugs & Ideen]]); ob sie als Pixelbögen neu kommen, entscheidet der Nutzer. Die fehlenden Tafeln (Arkanistin Hit 9, Waldläufer Hit 4 und Entladung, Samurai Makellos) hat Codex am 06.12. geliefert, Einbau offen.
+Die gemalten Auto-Hit-Tafeln von Codex (seit 03.12., ab 06.12. mit Faktor 1) sind seit 10.12. durch die Bänder ersetzt (Konzeptbild „Band wie die Samurai“, [[DECISIONS]] 10.12.); damit entfallen auch die nachgelieferten Tafeln vom 06.12. und das helle Rechteck am Zellenrand.
 
 ### 5.5 Bosse
 Feindliche Attacken: Seite feindlich (Akzent im Schatten), Vorzeichen in der Trefferform ohne Marker (8.8).
