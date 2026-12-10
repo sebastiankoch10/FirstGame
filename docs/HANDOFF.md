@@ -11,8 +11,10 @@ agent: Claude
 - **Soll:** [[Progression & Builds]] „Elementarbehältnisse, Elementarkonto und Fusion“, [[Technische Architektur]] 6 (mindestens 30 FPS), [[DECISIONS]] 10.12. abends; Wünsche im Wortlaut: [[Bugs & Ideen]] 58–67 (offen noch 62, 64–67).
 1. **K58** Fusion wieder nur aus zwei aktiven auf Rang 9, Fusionskarte wie vor K54 (alter Code: `git show cea2dae90~1:scripts/reactions/reactions.gml`, `spell_choices_v2`, `spell`, `spell_autocast`; `rx_offers`, `rx_take`, `rx_fused_step`, `spell_fused_partner`). Mit den Formen: `fm_els` muss auch den Partner in `global.rx.fused` finden; eine fusionierte Fähigkeit nimmt kein Element aus dem Ziehmenü.
 2. **K59** Ring der Elemente an fertigen großen Knoten (500 Partikel aus dem Konto, dauerhaft, umschaltbar, Vorschau; Code vor K54). Das Konto selbst gibt es seit K57.
-3. **K60** Talente jederzeit. 4. **K61** Leistung (perf-Suite, Szenario Rare-Salve, Rares etwa halb so viele Geschosse, `BP_CAP` 300, gebündelt zeichnen). 5. **K62** Designentwurf „Formen mit Identität“.
-- **Nicht jetzt:** YYC-Compiler (Nutzer: später).
+3. **K60** Talente jederzeit. 4. **K61** Leistung (perf-Suite, Szenario Rare-Salve, Rares etwa halb so viele Geschosse, `BP_CAP` 300, gebündelt zeichnen). 5. **K62** Designentwurf „Formen mit Identität“. Nicht jetzt: YYC-Compiler.
+
+## Parallel: Codex (10.12., `85dad23c4`)
+- Drachen-Effekte: 17 Tafeln A/B/C als Konzeptauswahl für echte 3D-Körper wie bei der Hydra (`FirstGame_ArtPack/bosses/dragon_3d_concepts_2026-12-10/`, Soll [[Boss-Design]] E2a). **Offen:** Auswahl des Nutzers, danach Einbau; nicht Teil von K56–K62.
 
 ## Stand
 - **K56:** Ladepunkte der Samurai von links, Partikel-Testknöpfe.
