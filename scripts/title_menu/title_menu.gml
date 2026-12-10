@@ -222,13 +222,21 @@ function title_account_draw(_ui) {
     var gw=display_get_gui_width(),s=savegame_state(),p=savegame_progress(s.xp),x0=_ui.x+_ui.w+36,w=min(330,gw-x0-40);
     if(w<220)return;
     var y0=_ui.y;
-    mv3_card(x0,y0,w,180);
-    mv3_ribbon(x0+14,y0+14,w-28,"Spielstand "+string(s.slot),26); // K54 (10.12.2026): no lasting element stock any more, the card ends after the runs
+    mv3_card(x0,y0,w,236);
+    mv3_ribbon(x0+14,y0+14,w-28,"Spielstand "+string(s.slot),26);
     mv3_text(x0+22,y0+52,"Kontostufe "+string(p.level),mv3_col("ink"),1.25);
     mv3_rect(x0+22,y0+84,w-44,10,make_color_rgb(200,192,170));mv3_rect(x0+22,y0+84,(w-44)*clamp(p.into/max(1,p.need),0,1),10,mv3_col("blue"));mv3_line_rect(x0+22,y0+84,w-44,10,mv3_col("gold"));
     mv3_text(x0+22,y0+100,mv3_number(p.into)+" / "+mv3_number(p.need)+" Erfahrung",mv3_col("ink_soft"),.85);
     mv3_text(x0+22,y0+126,"Talentpunkte gesamt: "+string(savegame_points_total()),mv3_col("ink"),1);
     mv3_text(x0+22,y0+150,"Laeufe: "+string(s.runs)+"   Spielzeit: "+savegame_time_text(s.seconds),mv3_col("ink_soft"),.9);
+    // the element account (K57, as before K54): every element with particles on it
+    var e=element_state(),ex=x0+30,n=0;
+    for(var i=0;i<ELEMENT_COUNT;i++) {
+        if(e.total[i]<=0)continue;
+        mv3_crystal(ex,y0+196,9,element_color(i,1));mv3_text(ex+13,y0+189,mv3_number(e.total[i]),mv3_col("ink"),.85);
+        ex+=24+ui_text_w(mv3_number(e.total[i]),.85)+14;n++;if(ex>x0+w-60)break;
+    }
+    if(n==0)mv3_text(x0+22,y0+189,"Noch keine Elemente gesammelt",mv3_col("ink_soft"),.85);
 }
 function title_splash_draw() {
     var gw=display_get_gui_width(),gh=display_get_gui_height(),T=title_state(),pages=texture_warmup_pages(),n=max(1,array_length(pages));

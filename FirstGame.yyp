@@ -810,6 +810,7 @@
     {"id":{"name":"dragon_parts","path":"scripts/dragon_parts/dragon_parts.yy",},},
     {"id":{"name":"dragon_parts_data","path":"scripts/dragon_parts_data/dragon_parts_data.yy",},},
     {"id":{"name":"dragon_ultimate","path":"scripts/dragon_ultimate/dragon_ultimate.yy",},},
+    {"id":{"name":"element_drag","path":"scripts/element_drag/element_drag.yy",},},
     {"id":{"name":"elements","path":"scripts/elements/elements.yy",},},
     {"id":{"name":"equipment","path":"scripts/equipment/equipment.yy",},},
     {"id":{"name":"equipment_ui","path":"scripts/equipment_ui/equipment_ui.yy",},},

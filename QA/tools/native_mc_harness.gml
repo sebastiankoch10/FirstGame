@@ -302,11 +302,14 @@ function qa_resolve_choice() {
         if(variable_struct_exists(sel,"variant")){spell_variant_set(sel.id,sel.rank,sel.variant);tag="rank"+string(sel.rank)+sel.variant;}
         if(sel.id>=0 || tag!="")array_push(global.qa_choices,{seconds:global.round_seconds,level:global.current_level,offered:offered,chosen:sel.id,pick:tag});
     }
-    // K54: after the card of a level up each full element orb goes onto one of its targets, as in the game (ObjectController Step)
-    if(global.levelup_active)repeat(ELEMENT_COUNT) {
-        var oo=element_orb_options();if(array_length(oo)==0)break;
-        var o=oo[min(array_length(oo)-1,floor(qa_bot_random()*array_length(oo)))];if(!element_orb_take(o))break;
-        array_push(global.qa_choices,{seconds:global.round_seconds,level:global.current_level,offered:[],chosen:o.id,pick:"orb"+string(o.el)+(o.pv.fusion ? "f" : "")});
+    // K57: each full element container goes onto one of the abilities that can take it, as the player does in the drag
+    // menu (scripts/element_drag); the bot does it at a level up
+    var F=element_orbs_full();
+    for(var k=0;k<array_length(F);k++) {
+        var T=[],L=edrag_layout();for(var i=0;i<array_length(L.slots);i++)if(edrag_ok(L.slots[i],F[k]))array_push(T,L.slots[i].e);
+        if(array_length(T)==0)continue;
+        var te=T[min(array_length(T)-1,floor(qa_bot_random()*array_length(T)))];if(!fm_give(te,F[k]))continue;
+        element_orb_spend(F[k]);array_push(global.qa_choices,{seconds:global.round_seconds,level:global.current_level,offered:[],chosen:te.id,pick:"el"+string(F[k])});
     }
     global.choice_open=false;global.choice_mouse_armed=false;global.chest_collected=false;global.levelup_active=false;global.game_paused=false;
     instance_activate_all();global.pause_initialized=false;global._ui_hover_index=-1;global.start_choice_pending=false;

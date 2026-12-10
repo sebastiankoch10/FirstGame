@@ -65,11 +65,9 @@ function spell_choices_draw() {
     mv3_frame(6,6,gw-12,gh-12);
     var rw=min(300,ui.w);
     var vpick=array_length(global.spell_options)>0 && variable_struct_exists(global.spell_options[0],"variant");
-    var orb=array_length(global.spell_options)>0 && global.spell_options[0].type=="orb"; // K54: where a full element orb goes
-    mv3_ribbon(ui.x+2,24,rw,orb ? "Wohin geht "+element_name(global.spell_options[0].el)+"?" : (vpick ? "Wahlrang" : (global.levelup_active ? "Stufenaufstieg" : "Truhenfund")),30);
-    mv3_text(ui.x+rw+20,30,orb ? pad_hint("Eine Elementkugel ist voll: waehle, was ihr Element fuer diesen Lauf traegt.","Kugel voll: waehle mit dem Steuerkreuz, was ihr Element traegt.")
-        : pad_hint("Waehle eine Faehigkeit mit einem frischen Mausklick.","Waehle mit dem Steuerkreuz, bestaetige mit A."),mv3_col("ivory"),.9);
-    if(global.levelup_active && !orb){var lg=level_growth_step(); // not above the orb cards (visual-qa 10.12.)
+    mv3_ribbon(ui.x+2,24,rw,vpick ? "Wahlrang" : (global.levelup_active ? "Stufenaufstieg" : "Truhenfund"),30);
+    mv3_text(ui.x+rw+20,30,pad_hint("Waehle eine Faehigkeit mit einem frischen Mausklick.","Waehle mit dem Steuerkreuz, bestaetige mit A."),mv3_col("ivory"),.9);
+    if(global.levelup_active){var lg=level_growth_step();
        mv3_text(ui.x+6,66,"Stufe "+string(global.current_level)+":  +"+string_format(lg.power,0,2)+" Power,  +"+string_format(lg.hp,0,1)+" Leben,  +"+string_format(lg.haste*100,0,1)+"% Waffentempo",mv3_col("gold_light"),.85);}
     for(var i=0;i<array_length(global.spell_options);i++) {
         var e=global.spell_options[i],yy=ui.y+i*(ui.row+ui.gap),on=i==global.selected_spell_index;
@@ -78,53 +76,27 @@ function spell_choices_draw() {
         // the icon box shrinks with lower rows (more than six cards, spell_ui_layout)
         var ib=min(48,ui.row-12),iy=yy+round((ui.row-ib)/2),low=ui.row<64;
         mv3_rect(ui.x+12,iy,ib,ib,make_color_rgb(250,244,228));mv3_line_rect(ui.x+12,iy,ib,ib,mv3_col("gold"));
-        if(e.type=="orb"){spell_orb_icon(e,ui.x+16,iy+4,ib-8);mv3_elem_icon(e.el,ui.x+12+ib-3,iy+ib-3);}else spell_ui_icon(e.id,ui.x+16,iy+4,ib-8);
-        draw_set_color(on ? c_white : mv3_col("ink"));ui_text_ext(ui.x+ib+22,yy+(low ? 5 : 9),e.type=="orb" ? e.pv.name : e.name,18,ui.w-ib-36,1);
-        var kind=e.type=="active" ? "Aktiv" : (e.type=="passive" ? "Passiv" : (e.type=="orb" ? (e.target=="node" ? "Grosser Knoten "+e.name : (e.pv.fusion ? "Fusion: " : "")+spell_title(e.id)+", Stufe "+string(e.level)) : (e.type=="duo" ? "Gabe, einmal je Lauf, ohne Platz" : "Vollstaendig")));
+        spell_ui_icon(e.id,ui.x+16,iy+4,ib-8);
+        draw_set_color(on ? c_white : mv3_col("ink"));ui_text_ext(ui.x+ib+22,yy+(low ? 5 : 9),e.name,18,ui.w-ib-36,1);
+        var kind=e.type=="active" ? "Aktiv" : (e.type=="passive" ? "Passiv" : (e.type=="duo" ? "Gabe, einmal je Lauf, ohne Platz" : "Vollstaendig"));
         var badge=spell_choice_badge(e),bw=ui_text_w(badge,.75)+14;
         // the line ends before the badge (long node names on low rows, K54)
         var kw=ui.w-bw-ib-48;if(ui_text_w(kind,.8)>kw){while(string_length(kind)>4 && ui_text_w(kind+"...",.8)>kw)kind=string_copy(kind,1,string_length(kind)-1);kind+="...";}
         mv3_text(ui.x+ib+22,yy+(low ? 27 : 33),kind,on ? mv3_col("gold_light") : mv3_col("ink_soft"),.8);
-        if(e.type=="orb" || low){}
+        if(low){}
         else if(variable_struct_exists(e,"variant"))mv3_text(ui.x+70,yy+50,spell_title(e.id)+"  -  Rang "+string(e.rank)+", Wahl "+string_upper(e.variant),on ? mv3_col("ivory") : mv3_col("ink"),.8);
         else if(e.id>0)mv3_text(ui.x+70,yy+50,"Stufe "+string(e.level)+" -> "+string(e.level+1)+(variable_struct_exists(e,"variants") ? "  Wahlrang" : "")+(e.level+1==6 ? "  Grosser Sprung" : ""),on ? mv3_col("ivory") : mv3_col("ink"),.8);
-        var bcol=e.type=="orb" ? element_color(e.el,1) : (e.level>0 ? mv3_col("gold") : mv3_col("green")),btxt=e.type=="orb" ? mv3_col("ink") : (e.level>0 ? mv3_col("ink") : c_white);
-        if(!(low && e.type!="orb"))mv3_rect(ui.x+ui.w-bw-12,yy+ui.row-(low ? 24 : 28),bw,18,bcol);
-        if(!(low && e.type!="orb"))mv3_text(ui.x+ui.w-bw/2-12,yy+ui.row-(low ? 23 : 27),badge,btxt,.75,fa_center);
+        var bcol=e.level>0 ? mv3_col("gold") : mv3_col("green"),btxt=e.level>0 ? mv3_col("ink") : c_white;
+        if(!low)mv3_rect(ui.x+ui.w-bw-12,yy+ui.row-28,bw,18,bcol);
+        if(!low)mv3_text(ui.x+ui.w-bw/2-12,yy+ui.row-27,badge,btxt,.75,fa_center);
     }
     mv3_card(ui.tx,ui.ty,ui.tw,ui.bottom-ui.ty);
-    if(array_length(global.spell_options)>0){var e=global.spell_options[global.selected_spell_index];if(e.type=="orb")spell_orb_detail_draw(e,ui.tx,ui.ty,ui.tw,ui.bottom-ui.ty);else if(variable_struct_exists(e,"variant"))spell_variant_detail_draw(e,ui.tx,ui.ty,ui.tw,ui.bottom-ui.ty);else if(e.id>0)spell_choice_detail_draw(e.id,e.level+1,ui.tx,ui.ty,ui.tw,ui.bottom-ui.ty);
+    if(array_length(global.spell_options)>0){var e=global.spell_options[global.selected_spell_index];if(variable_struct_exists(e,"variant"))spell_variant_detail_draw(e,ui.tx,ui.ty,ui.tw,ui.bottom-ui.ty);else if(e.id>0)spell_choice_detail_draw(e.id,e.level+1,ui.tx,ui.ty,ui.tw,ui.bottom-ui.ty);
         else if(variable_struct_exists(e,"rtext")){ // a gift: the equation of its reaction, the short line, what the gift does
             mv3_text(ui.tx+24,ui.ty+28,e.name,mv3_col("ink"),1.2);var ks=string_split(e.key,"_");mv3_rx_equation(real(ks[0]),real(ks[1]),ui.tx+24,ui.ty+72,mv3_col("ink"),.95);
             draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink"));ui_text_ext(ui.tx+24,ui.ty+102,e.rtext+"\n\nDiese Reaktion wird etwas staerker. Eine Gabe je Lauf, sie belegt keinen Platz.",19,(ui.tw-48)/.95,.95);}
         else mv3_text(ui.tx+24,ui.ty+28,e.name,mv3_col("ink"),1.2);}
     draw_set_color(c_white);draw_set_alpha(1);draw_set_halign(fa_left);draw_set_valign(fa_top);
-}
-/// Icon of an orb card (K54): the ability as it will be (its Fassung or the form in the element's frame), or the icon
-/// of the large node.
-function spell_orb_icon(_o,_x,_y,_size) {
-    if(_o.target=="node"){var d=talent_find(_o.node),ti=is_struct(d) ? tv3_icon(d) : -1;if(sprite_exists(ti))draw_sprite_stretched(ti,tv3_icon_frame(d),_x,_y,_size,_size);return;}
-    spell_ui_icon(_o.pv.id,_x,_y,_size,true,_o.pv.fusion ? -2 : _o.el);
-}
-/// Details of an orb card (K54): what the target becomes, the role of the element or the equation of the fusion, and
-/// that it lasts for this run.
-function spell_orb_detail_draw(_o,_x,_y,_w,_h) {
-    var el=_o.el,pv=_o.pv,tw=_w-48,yy=_y+20,ink=mv3_col("ink");
-    mv3_rect(_x+20,yy,58,58,make_color_rgb(250,244,228));mv3_line_rect(_x+20,yy,58,58,mv3_col("gold"));spell_orb_icon(_o,_x+25,yy+5,48);mv3_elem_icon(el,_x+74,yy+54);
-    mv3_text(_x+92,yy+2,pv.name,ink,1.3);
-    var sub=_o.target=="node" ? "Grosser Knoten "+_o.name : spell_title(_o.id)+"  |  Stufe "+string(_o.level)+" / 9";
-    mv3_text(_x+92,yy+34,(pv.fusion ? "Fusion  |  " : element_name(el)+"  |  ")+sub,mv3_col("ink_soft"),.9);
-    yy+=70;draw_set_color(mv3_col("ink_soft"));draw_line(_x+20,yy,_x+_w-20,yy);yy+=12;
-    var first=-1;
-    if(pv.fusion){var E=_o.target=="node" ? talent_big_els(_o.node) : fm_els(_o.id);first=array_length(E)>0 ? E[0] : -1;}
-    if(first>=0){mv3_rx_equation(first,el,_x+24,yy,ink,1);yy+=30;}
-    var body=pv.text;
-    if(pv.fusion)body+="\nJeder Treffer loest die Reaktion aus (je Gegner hoechstens alle 1,5 s).";
-    else if(_o.target=="spell" && pv.id!=_o.id)body="Wird zu "+spell_title(pv.id)+".\n"+body;
-    else body=element_role_text(el)+"\n"+body;
-    if(_o.target=="node"){var d=talent_find(_o.node),nh=is_struct(d) ? array_length(d.hits) : 0;if(nh>0)body+="\nWirkt auf die Auto-Hits "+string(d.hits[0])+" bis "+string(d.hits[nh-1])+".";}
-    body+="\n\nGilt bis zum Ende des Laufs.";
-    draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(ink);ui_text_ext(_x+24,yy,body,19,tw/.95,.95);
 }
 /// Details of one offered ability on the ivory card: what it does, its values at the offered level, what the step adds.
 function spell_choice_detail_draw(_sid,_level,_x,_y,_w,_h) {

@@ -1,8 +1,9 @@
 /// Elements (user order 28.11.2026): the elemental particles that replaced the coins. One pickup gives run experience
-/// exactly as the coin did and fills the orb of its element. Since K54 (10.12.2026) elements live in the run only: a full
-/// orb goes at a level up onto a form or a reached large talent node (element_orb_options); until then the particles
-/// were a lasting stock that bought node versions. Design: docs/Design/Progression & Builds.md, "Formen und
-/// Elementkugeln". The pickup object keeps its technical name ObjectElementParticle (culling, magnet, telemetry).
+/// exactly as the coin did and counts twice (K57, playtest 10.12.2026 evening): it fills the container of its element
+/// (run only; a full one is dragged onto one of the six abilities, scripts/element_drag) and the account of its element
+/// (lasting, in the save game; it buys the element versions of large talent nodes). Design: docs/Design/Progression &
+/// Builds.md, "Elementarbehaeltnisse, Elementarkonto und Fusion". The pickup object keeps its technical name
+/// ObjectElementParticle (culling, magnet, telemetry). Internal names: "orb" = container, "total" = account.
 /// Index order = tests/tools/art/build_elements.py (sprites spr_elem_<id>, spr_elem_<id>_big) and the reactions (rx_*).
 #macro ELEMENT_COUNT 7
 function element_definitions() {
@@ -20,6 +21,10 @@ function element_definitions() {
 }
 function element_config() {
     static cfg={
+        save_interval:20,        // seconds between two saves of the account while particles keep coming in
+        dev_stock:5000,          // test mode and review scenarios start with this much of every element (never saved)
+        level_share:.8,          // K57: share of particles in the elements of the level, the rest in the other elements
+        elite_big:3,elite_value:6, // K57: large particles of a foreign element an elite leaves (first values, untested)
         boss_big:{mini:10,main:24},   // large particles a defeated boss scatters
         boss_value:{mini:6,main:10},  // elemental value of one large particle (new, untested design values)
         hud_seconds:4            // how long a counter stays highlighted after a pickup
@@ -48,11 +53,12 @@ function element_sprite(_i,_big=false) {
         for(var k=0;k<ELEMENT_COUNT;k++){small[k]=asset_get_index("spr_elem_"+d[k].id);large[k]=asset_get_index("spr_elem_"+d[k].id+"_big");}}
     return _big ? large[clamp(_i,0,ELEMENT_COUNT-1)] : small[clamp(_i,0,ELEMENT_COUNT-1)];
 }
-/// State: total = permanent stock, run = collected in this run, seen = discovered at least once.
+/// State: total = the account (lasting), run = collected in this run, orb_* = the containers of the run, drain = seconds
+/// left of a container that empties after its element went onto an ability.
 function element_state() {
     if(!variable_global_exists("elem") || !is_struct(global.elem)) {
-        global.elem={run:array_create(ELEMENT_COUNT,0),pulse:array_create(ELEMENT_COUNT,0),orb_p:array_create(ELEMENT_COUNT,0),orb_full:array_create(ELEMENT_COUNT,false),
-            orbs_done:0,rng:90211,spawn_n:0,node_els:{}};
+        global.elem={total:array_create(ELEMENT_COUNT,0),run:array_create(ELEMENT_COUNT,0),pulse:array_create(ELEMENT_COUNT,0),orb_p:array_create(ELEMENT_COUNT,0),orb_full:array_create(ELEMENT_COUNT,false),
+            drain:array_create(ELEMENT_COUNT,0),orbs_done:0,rng:90211,spawn_n:0,node_els:{},dirty:false,save_timer:0,loaded:""};
     }
     return global.elem;
 }
@@ -62,69 +68,111 @@ function element_state() {
 /// eight per run, measured with bots in K54).
 function element_orb_config() {static c={first:60,grow:1.8};return c;} // estimate from the bot rates of 01.12. (about 300 kills a minute)
 function element_orb_need() {var c=element_orb_config();return round(c.first*power(c.grow,element_state().orbs_done));}
-function element_orb_state(_i) {var s=element_state(),i=clamp(_i,0,ELEMENT_COUNT-1);return {fill:s.orb_full[i] ? 1 : clamp(s.orb_p[i]/element_orb_need(),0,1),full:s.orb_full[i]};}
+/// Fill 0..1 and "full" of container _i; while it empties (drain) the liquid sinks from full to what it holds again.
+#macro ELEMENT_DRAIN_S .7
+function element_orb_state(_i) {
+    var s=element_state(),i=clamp(_i,0,ELEMENT_COUNT-1),f=s.orb_full[i] ? 1 : clamp(s.orb_p[i]/element_orb_need(),0,1);
+    if(!s.orb_full[i] && s.drain[i]>0){var k=s.drain[i]/ELEMENT_DRAIN_S;f=lerp(f,1,k*k);}
+    return {fill:f,full:s.orb_full[i],drain:s.drain[i]>0};
+}
 function element_orb_add(_i,_v) {
     var s=element_state(),i=clamp(_i,0,ELEMENT_COUNT-1);if(s.orb_full[i] || _v<=0)return false;
     s.orb_p[i]+=_v;if(s.orb_p[i]<element_orb_need())return false;
     s.orb_full[i]=true;s.orb_p[i]=0;s.orbs_done++;fg_sfx("ui_click");return true;
 }
-/// New run: counters, orbs and the elements of the large nodes start empty (K54: elements live in the run only).
+/// The element of full container _i went onto an ability (scripts/element_drag): it empties visibly and fills again.
+function element_orb_spend(_i) {
+    var s=element_state(),i=clamp(_i,0,ELEMENT_COUNT-1);if(!s.orb_full[i])return false;
+    s.orb_full[i]=false;s.orb_p[i]=0;s.drain[i]=ELEMENT_DRAIN_S;return true;
+}
+/// Full containers in element order.
+function element_orbs_full() {var s=element_state(),out=[];for(var i=0;i<ELEMENT_COUNT;i++)if(s.orb_full[i])array_push(out,i);return out;}
+/// New run: counters, containers and the elements of the large nodes start empty; the account stays.
 function element_reset_run() {
     var s=element_state();
-    for(var i=0;i<ELEMENT_COUNT;i++){s.run[i]=0;s.pulse[i]=0;s.orb_p[i]=0;s.orb_full[i]=false;}s.orbs_done=0;s.node_els={};
+    for(var i=0;i<ELEMENT_COUNT;i++){s.run[i]=0;s.pulse[i]=0;s.orb_p[i]=0;s.orb_full[i]=false;s.drain[i]=0;}s.orbs_done=0;s.node_els={};
+    if(variable_global_exists("edrag") && is_struct(global.edrag)){global.edrag.open=false;global.edrag.drag=false;} // a new run never starts in the drag menu
+    element_load(); // test mode and review switch to their own stock, so their particles never reach the save
     s.rng=90211+(variable_global_exists("selected_level") ? global.selected_level*7919 : 0);
 }
 function element_step(_dt) {
     var s=element_state();
-    for(var i=0;i<ELEMENT_COUNT;i++)if(s.pulse[i]>0)s.pulse[i]=max(0,s.pulse[i]-_dt/element_config().hud_seconds);
+    for(var i=0;i<ELEMENT_COUNT;i++){if(s.pulse[i]>0)s.pulse[i]=max(0,s.pulse[i]-_dt/element_config().hud_seconds);s.drain[i]=max(0,s.drain[i]-_dt);}
+    if(s.dirty){s.save_timer+=_dt;if(s.save_timer>=element_config().save_interval)element_save();}
 }
-/// Orb step (K54, Progression & Builds "Formen und Elementkugeln", 10.12.2026): after the card of a level up every full
-/// orb asks "Wohin geht das Element?", one card per target: each entry of the build that can take the element
-/// (fm_can_take: a form without element, or a second element with a reaction = fusion) and each reached large node of
-/// the class (talent_big_block_reason). There is no skip; an orb without a target stays full and waits, the next full
-/// orb is asked instead.
-function element_orb_options() {
-    var s=element_state(),out=[];
-    for(var el=0;el<ELEMENT_COUNT;el++) {
-        if(!s.orb_full[el])continue;
-        for(var g=0;g<2;g++){var L=g==0 ? global.active_spells : global.passive_spells;
-            for(var i=0;i<array_length(L);i++){var e=L[i];if(!fm_can_take(e,el))continue;
-                var pv=fm_preview(e,el);array_push(out,{type:"orb",el:el,id:e.id,target:"spell",name:pv.name,level:e.level,pv:pv});}}
-        var nodes=talent_big_definitions();
-        for(var n=0;n<array_length(nodes);n++) {
-            var d=nodes[n];if(talent_big_block_reason(d.id,el)!="")continue;
-            var E=talent_big_els(d.id),P=array_length(E)==1 ? rx_pair(E[0],el) : undefined,fu=is_struct(P);
-            var txt=fu ? P.text : (is_struct(weapon_element_def(el)) ? weapon_element_def(el).desc : fm_el_text(el,true));
-            array_push(out,{type:"orb",el:el,id:-2,target:"node",node:d.id,name:d.name,level:0,pv:{id:-2,name:fu ? P.name : d.name+" ("+element_name(el)+")",fusion:fu,text:txt}});
-        }
-        if(array_length(out)>0)return out;
-    }
-    return out;
+// ---------------- the account (lasting, K57; the same file and rules as before K54) ----------------
+/// Same rule as the talents: only the real game reads and writes the save; test mode, review and renamed builds never do.
+function element_persistent() {return talent_persistent();}
+function element_write(_s) {
+    var d=element_definitions();
+    ini_open(savegame_element_file());
+    for(var i=0;i<ELEMENT_COUNT;i++){ini_write_real("stock",d[i].id,_s.total[i]);ini_write_real("seen",d[i].id,_s.total[i]>0 ? 1 : 0);}
+    ini_close();
 }
-/// Takes orb card _o: the element goes onto its target and the orb starts empty again.
-function element_orb_take(_o) {
-    var s=element_state(),el=clamp(_o.el,0,ELEMENT_COUNT-1);if(!s.orb_full[el])return false;
-    var ok=false;
-    if(_o.target=="node")ok=talent_big_give(_o.node,el);
-    else {var e=spell_entry(_o.id);ok=is_struct(e) && fm_give(e,el);}
-    if(!ok)return false;
-    s.orb_full[el]=false;s.orb_p[el]=0;fg_sfx("spell_upgrade");
-    feedback_toast_add((_o.pv.fusion ? "Fusion: " : element_name(el)+": ")+_o.pv.name,element_color(el,1));
+/// Writes only a state that was loaded from the save (loaded=="save"): the test stock of a development session or the
+/// empty state of a renamed test build can never overwrite the real progress.
+function element_save() {
+    var s=element_state();s.save_timer=0;
+    if(!element_persistent() || s.loaded!="save")return false;
+    s.dirty=false;element_write(s);
     return true;
+}
+/// Load when the kind of session changes: "save" (real game), "dev" (test mode, review: own test stock, never saved),
+/// "none" (renamed test and simulation builds: empty, never saved). Within one kind the state simply continues.
+function element_load() {
+    var s=element_state(),d=element_definitions(),mode=element_persistent() ? "save" : (dev_session_active() ? "dev" : "none");
+    if(s.loaded==mode)return mode=="save";
+    if(s.loaded=="save" && s.dirty)element_write(s); // leaving the real game (e.g. into test mode): keep what was collected
+    for(var i=0;i<ELEMENT_COUNT;i++)s.total[i]=0;
+    s.dirty=false;s.loaded=mode;
+    if(mode=="dev"){for(var i=0;i<ELEMENT_COUNT;i++)s.total[i]=element_config().dev_stock;return false;}
+    if(mode=="none")return false;
+    ini_open(savegame_element_file());
+    for(var i=0;i<ELEMENT_COUNT;i++)s.total[i]=max(0,ini_read_real("stock",d[i].id,0));
+    ini_close();
+    return true;
+}
+/// Test modes (user order 01.12.2026): every element without limit for buying; never saved (element_persistent).
+function element_unlimited() {return dev_session_active();}
+function element_stock(_i) {if(element_unlimited())return 999999;return element_state().total[clamp(_i,0,ELEMENT_COUNT-1)];}
+/// Sum of the account over all elements (HUD next to the containers).
+function element_account_total() {var s=element_state(),n=0;for(var i=0;i<ELEMENT_COUNT;i++)n+=s.total[i];return n;}
+/// Spend from the account (element versions of large nodes).
+function element_spend(_i,_amount) {
+    var s=element_state();if(_i<0 || _i>=ELEMENT_COUNT)return false;
+    if(element_unlimited())return true;
+    if(s.total[_i]<_amount)return false;
+    s.total[_i]-=_amount;s.dirty=true;return true;
 }
 /// Dominant elements of the current level: [[id, weight], ...] in level_definitions (field elements).
 function element_level_weights() {
     var d=level_def();
     return variable_struct_exists(d,"elements") ? d.elements : [["fire",1]];
 }
-/// Element of the particle an ordinary enemy leaves. Own generator: the global random stream stays as it was.
+function element_rand() {var s=element_state();s.rng=(s.rng*16807) mod 2147483647;return s.rng/2147483647;}
+/// Elements that do not belong to the current level.
+function element_foreign() {
+    var w=element_level_weights(),out=[];
+    for(var i=0;i<ELEMENT_COUNT;i++){var own=false;for(var k=0;k<array_length(w);k++)if(element_index(w[k][0])==i)own=true;if(!own)array_push(out,i);}
+    return out;
+}
+/// Element of the particle an ordinary enemy leaves (K57): every element falls in every level, those of the level about
+/// 80 % (level_share), the others the rest. Own generator: the global random stream stays as it was.
 function element_roll() {
-    var s=element_state(),w=element_level_weights(),sum=0,n=array_length(w);
+    var w=element_level_weights(),sum=0,n=array_length(w),F=element_foreign();
+    if(array_length(F)>0 && element_rand()>=element_config().level_share)return F[min(array_length(F)-1,floor(element_rand()*array_length(F)))];
     for(var i=0;i<n;i++)sum+=w[i][1];
-    s.rng=(s.rng*16807) mod 2147483647;
-    var r=s.rng/2147483647*sum;
+    var r=element_rand()*sum;
     for(var i=0;i<n;i++){r-=w[i][1];if(r<=0)return max(0,element_index(w[i][0]));}
     return max(0,element_index(w[0][0]));
+}
+/// An elite falls (K57): a few large particles of one element that does not belong to the level, flying out.
+function element_elite_drop(_e) {
+    var F=element_foreign(),c=element_config();if(array_length(F)==0)return 0;
+    var el=F[min(array_length(F)-1,floor(element_rand()*array_length(F)))];
+    for(var i=0;i<c.elite_big;i++){var a=i*360/c.elite_big+30,d=element_drop(_e.x,_e.y-10,el,true,c.elite_value,0);
+        d.burst_time=.45;d.burst_age=0;d.burst_x0=_e.x;d.burst_y0=_e.y-10;d.burst_x1=_e.x+lengthdir_x(34,a);d.burst_y1=_e.y+lengthdir_y(22,a);}
+    return c.elite_big;
 }
 /// Elements a boss scatters when it falls (its identity; otherwise the level's elements).
 function element_boss_elements(_boss_id) {
@@ -227,9 +275,10 @@ function element_collect(_c) {
     spell_event_mote(); // Partikelheilung (choice rank of Erneuerung)
     element_gain(_c.element,_c.elem_value);
 }
-/// _v particles of element _i arrive: run counter, credit at the end of the run (run_totals) and the orb of the element.
+/// _v particles of element _i arrive: the account, the run counter, the credit at the end of the run (run_totals) and the
+/// container of the element (a full container takes nothing more; the account takes everything).
 /// Also the test buttons of the HUD (hud_test_particles, K56).
 function element_gain(_i,_v) {
     var s=element_state(),i=clamp(_i,0,ELEMENT_COUNT-1),v=max(0,_v);
-    s.run[i]+=v;s.pulse[i]=1;run_totals().particles+=v;element_orb_add(i,v);
+    s.total[i]+=v;s.dirty=true;s.run[i]+=v;s.pulse[i]=1;run_totals().particles+=v;element_orb_add(i,v);
 }

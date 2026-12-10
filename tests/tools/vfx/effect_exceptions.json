@@ -2,6 +2,7 @@
  "_hinweis": "Ausnahmen der Effektregeln (tests/tools/vfx/effect_rules.py). status: bleibt | wartet auf Codex | Einbau offen | Technik (Claude). max: erlaubte Zeichenaufrufe der Funktion.",
  "ui_scripts": {
   "boss_test_mode": "Testmenü",
+  "element_drag": "Menü: Ziehmenü der Elementarbehältnisse",
   "equipment": "Ausrüstung: Gegenstände und Menü",
   "equipment_ui": "Menü",
   "hud": "HUD",

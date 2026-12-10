@@ -282,7 +282,7 @@ function player_receive_damage(_pl,_amount,_height="ground",_floor=0,_src="Treff
     }
     if(_pl.hp<=0)hurt_lethal_note(_pl,_src,taken); // death recap (run_life_banner, run_end_draw)
     if(_pl.hp<=0 && run_life_lost(_pl))return true; // three lives (scripts/run_lives): a life left, the run goes on
-    if(_pl.hp<=0) {_pl.death_time=current_time;fg_audio_stop_effects(); fg_sfx("game_over"); fg_music_set("none"); savegame_run_end("death"); global.game_over=true; global.game_paused=true; global._pause_index=0;}
+    if(_pl.hp<=0) {_pl.death_time=current_time;fg_audio_stop_effects(); fg_sfx("game_over"); fg_music_set("none"); element_save(); savegame_run_end("death"); global.game_over=true; global.game_paused=true; global._pause_index=0;}
     return true;
 }
 function effect_add(_x,_y,_radius,_color,_life,_style="") {

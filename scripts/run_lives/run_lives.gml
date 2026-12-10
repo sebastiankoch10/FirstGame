@@ -17,7 +17,7 @@ function run_life_lost(_pl) {
     if(!run_lives_active() || run_lives_left()<=1)return false;
     global.run_lives--;global.run_deaths=(variable_global_exists("run_deaths") ? global.run_deaths : 0)+1;
     var s=savegame_state();
-    talent_account_sync();if(talent_persistent())talent_save();savegame_write();
+    element_save();talent_account_sync();if(talent_persistent())talent_save();savegame_write();
     global.life_pending={lives:global.run_lives,xp:s.run_xp,points:max(0,savegame_level_of(s.xp)-s.run_level)};
     _pl.hp=1;_pl.hud_hp_trail=1;_pl.death_time=current_time;
     fg_sfx("life_lost");fx_shock(_pl.x,_pl.y-10,180,3,.35);

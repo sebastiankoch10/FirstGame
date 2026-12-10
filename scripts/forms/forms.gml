@@ -1,9 +1,10 @@
 /// K54 forms (user 09. and 10.12.2026, docs/Design/Progression & Builds.md "Formen und Elementkugeln"): ten active and
-/// five passive neutral forms are the only offers. An element orb (scripts/elements, step of the level-up) gives a form
+/// five passive neutral forms are the only offers. A full element container (scripts/element_drag, K57) gives a form
 /// its element: with the element of its classic Fassung the form turns into that ability (Geschoss + Feuer = Feuerball,
 /// the rank stays; catalog fields form, form_el, fassung), with any other element it keeps its own engine and every hit
-/// takes the element's archetype (fm_el_hit). A second orb makes a fusion: every hit sets the reaction of the two off
-/// (rx_fused_hit). Look (user 10.12.2026, concept boards K54): technique "Kern mit Schwarm", a bright core carries the
+/// takes the element's archetype (fm_el_hit). One element per ability (K57, agent's rule in the plan of 10.12.2026
+/// evening): a new one replaces the old, the entry goes back to its form first. Before K57 a second element made a
+/// fusion (rx_fused_hit, entries with two elements). Look (user 10.12.2026, concept boards K54): technique "Kern mit Schwarm", a bright core carries the
 /// form, a pixel swarm around it shows the element (fire rises and flickers, ice stands in a grid with cold breath,
 /// lightning jumps, wind curls, earth sinks in grains, light twinkles in place, darkness is pulled in); steel without one.
 /// Values: catalog (tests/tools/build_spell_v2_catalog.py), fm_pv_values and fm_el_cfg; first values, untested.
@@ -38,32 +39,36 @@ function fm_els(_sid) {
     var d=GetSpellData(_sid);return (is_struct(d) && variable_struct_exists(d,"form_el")) ? [d.form_el] : [];
 }
 function fm_el(_sid) {var E=fm_els(_sid);return array_length(E)>0 ? E[0] : -1;}
-/// Can entry _e take element _el? At most two, never the same twice; a second one only where the two have a reaction
-/// (the fusion is that reaction). The value passives of before (301, 309, 312) have no form.
+/// Can entry _e take element _el? Every ability that comes from a form, unless it carries exactly this element already
+/// (one element per ability, K57). The value passives of before (301, 309, 312) have no form.
 function fm_can_take(_e,_el) {
-    if(!is_struct(_e) || _el<0 || _el>6)return false;
+    if(!is_struct(_e) || _el<0 || _el>6 || fm_form_of(_e.id)<=0)return false;
     var E=variable_struct_exists(_e,"els") ? _e.els : [];
-    if(array_length(E)>=2 || array_contains(E,_el))return false;
-    if(array_length(E)==1)return is_struct(rx_pair(E[0],_el));
-    return fm_form_of(_e.id)>0;
+    return !(array_length(E)==1 && E[0]==_el);
 }
-/// What entry _e becomes with element _el (card of the orb step): {id, name, fusion, text}.
+/// What entry _e becomes with element _el (preview of the drag menu): {id, name, fusion, text, old} where old is the
+/// element it carries now and loses (-1 none).
 function fm_preview(_e,_el) {
-    var E=variable_struct_exists(_e,"els") ? _e.els : [];
-    if(array_length(E)==1){var P=rx_pair(E[0],_el);return {id:_e.id,name:is_struct(P) ? P.name : spell_title(_e.id),fusion:true,text:is_struct(P) ? P.text : ""};}
-    var f=fm_fassung(fm_form_of(_e.id),_el);
-    if(f>0)return {id:f,name:spell_title(f),fusion:false,text:GetSpellData(f).desc};
-    return {id:_e.id,name:spell_title(_e.id)+" ("+element_name(_el)+")",fusion:false,text:fm_el_text(_el)};
+    var E=variable_struct_exists(_e,"els") ? _e.els : [],old=array_length(E)>0 ? E[0] : -1,form=fm_form_of(_e.id),f=fm_fassung(form,_el);
+    if(f>0)return {id:f,name:spell_title(f),fusion:false,text:GetSpellData(f).desc,old:old};
+    return {id:form,name:spell_title(form)+" ("+element_name(_el)+")",fusion:false,text:fm_el_text(_el),old:old};
 }
-/// An element orb goes to entry _e: the first element turns a form into its Fassung where one exists (the rank and the
-/// running cooldown stay), the second makes a fusion. Returns false when _e cannot take it.
+/// Sets the id of entry _e (form or Fassung) and its name; an active one takes the cooldown of the new id (the running
+/// cooldown never grows).
+function fm_entry_set(_e,_sid) {
+    var d=GetSpellData(_sid);if(!is_struct(d))return;
+    _e.id=_sid;_e.name=d.name;
+    if(d.type==1){var v=spell_values(_sid,_e.level);_e.cooldown=v.cooldown;_e.cooldown_timer=min(_e.cooldown_timer,v.cooldown);}
+}
+/// Element _el goes to entry _e (K57): an element it carries is replaced, the entry goes back to its form, then the form
+/// turns into its Fassung of the new element where one exists (the rank and the running cooldown stay). Returns false
+/// when _e cannot take it.
 function fm_give(_e,_el) {
     if(!fm_can_take(_e,_el))return false;
-    if(!variable_struct_exists(_e,"els"))_e.els=[];
     if(!variable_struct_exists(_e,"form"))_e.form=fm_form_of(_e.id);
-    array_push(_e.els,_el);
-    if(array_length(_e.els)==1){var f=fm_fassung(_e.form,_el);
-        if(f>0){var d=GetSpellData(f);_e.id=f;_e.name=d.name;if(d.type==1){var v=spell_values(f,_e.level);_e.cooldown=v.cooldown;_e.cooldown_timer=min(_e.cooldown_timer,v.cooldown);}}}
+    if(_e.id!=_e.form)fm_entry_set(_e,_e.form);
+    _e.els=[_el];
+    var f=fm_fassung(_e.form,_el);if(f>0)fm_entry_set(_e,f);
     if(instance_exists(ObjectPlayer))apply_passives(ObjectPlayer);
     return true;
 }

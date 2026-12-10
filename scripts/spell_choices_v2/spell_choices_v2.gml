@@ -43,10 +43,8 @@ function spell_choices_v2(_source) {
     for(var i=array_length(options)-1;i>0;i--){var j=spell_choice_random(i+1),temp=options[i];options[i]=options[j];options[j]=temp;}
     // complete build (every ability on rank 9): the information card
     if(array_length(options)==0)options=[{id:-1,name:"Build vollstaendig",type:"info",level:9}];
-    // K54: a full element orb with nowhere to go first (no form taken yet) waits; one that has a target comes after the card
-    if(_source=="levelup" && array_length(options)==1 && options[0].type=="info"){var oo=element_orb_options();if(array_length(oo)>0)options=oo;}
     global.spell_options=options;global.selected_spell_index=0;global.choice_open=false;global.choice_mouse_armed=false;
     global.levelup_active=_source=="levelup";global.chest_collected=_source=="chest";global.game_paused=true;
 }
 function spell_type_color(_sid) {var d=GetSpellData(_sid);return is_struct(d) && d.type==2 ? make_color_rgb(191,132,242) : make_color_rgb(87,211,242);}
-function spell_choice_badge(_option) {if(_option.type=="orb")return variable_struct_exists(_option,"pv") && _option.pv.fusion ? "FUSION" : "ELEMENT";if(_option.type=="duo")return "GABE";return _option.type=="info" ? "MAXIMUM" : (variable_struct_exists(_option,"variant") ? "WAHL" : (variable_struct_exists(_option,"variants") ? "WAHLRANG" : (_option.level>0 ? "UPGRADE" : "NEU")));}
+function spell_choice_badge(_option) {if(_option.type=="duo")return "GABE";return _option.type=="info" ? "MAXIMUM" : (variable_struct_exists(_option,"variant") ? "WAHL" : (variable_struct_exists(_option,"variants") ? "WAHLRANG" : (_option.level>0 ? "UPGRADE" : "NEU")));}

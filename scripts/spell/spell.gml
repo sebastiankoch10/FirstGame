@@ -166,10 +166,7 @@ function spell_ui_layout() {
     var w=display_get_gui_width(), h=display_get_gui_height();
     var compact=w<640;
     var cw=compact ? w-32 : min(360, w*0.38);
-    // K54 (10.12.2026): more than six cards (the orb step offers every form and reached node) get lower rows
-    var n=variable_global_exists("spell_options") && is_array(global.spell_options) ? array_length(global.spell_options) : 0;
-    var gap=n>6 ? 6 : 12,row=n>6 ? clamp(floor((h-24-96)/n)-gap,40,72) : 72;
-    return {x:16, y:96, w:cw, row:row, gap:gap, compact:compact,
+    return {x:16, y:96, w:cw, row:72, gap:12, compact:compact,
         tx:compact ? 16 : cw+32, ty:compact ? 360 : 96,
         tw:compact ? w-32 : w-cw-48, bottom:h-24};
 }

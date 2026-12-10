@@ -123,7 +123,7 @@ function hud_layout() {
     return {size:size,pitch:pitch,na:na,np:np,active_x:x0,passive_x:x0+na*pitch+split,y:yy,x0:x0,x1:x0+total,
         px0:px0,py0:py0,px1:px1,py1:HUD_H-4,xp_x0:x0-4,xp_y:yy-11,xp_x1:x0+total+4,
         combo_x0:x0+8,combo_x1:x0+total-8,combo_y:py0-8,combo_h:4,
-        gx:px0-44,gy:mid,gr:25,ox:px1+30,oy:mid,orb_r:15,opitch:38,timer_y:5};
+        gx:px0-44,gy:mid,gr:25,orb_r:10,arc_x:HUD_W-1,arc_y:HUD_H-1,arc_r:104,arc_a0:172,arc_a1:98,plate_r:62,timer_y:5};
 }
 /// Every ability place: HUD rect, list entry (undefined when empty), group (0 active, 1 passive).
 function hud_slots(_ui) {
@@ -169,38 +169,88 @@ function hud_time_draw(_ui) {
     draw_set_color(HUD_INK);ui_text(HUD_W/2+1,_ui.timer_y+1,t);draw_set_color(HUD_TEXT);ui_text(HUD_W/2,_ui.timer_y,t);
     draw_set_halign(fa_left);draw_set_color(c_white);
 }
-/// Element orbs of the level (Progression & Builds "Formen und Elementkugeln"): iron ring, glass, the element's liquid up
-/// to its fill, the symbol in the middle; a full orb has a light rim and four sparks (its soft glow: hud_orb_glow).
+/// Element containers (K57, concept B "Bogen", user 10.12.2026 evening; Progression & Builds "Elementarbehaeltnisse,
+/// Elementarkonto und Fusion"): all seven on a quarter arc around the bottom-right corner, the account total on a plate
+/// in the corner. Each container: iron ring, glass, the element's liquid up to its fill, the symbol in the middle; a full
+/// one has a light rim, four sparks and a soft glow (hud_orb_glow) and opens the drag menu on a click (scripts/element_drag).
 function hud_orbs(_ui) {
-    var W=element_level_weights(),n=array_length(W),out=[];
-    for(var i=0;i<n;i++){var el=element_index(W[i][0]);if(el<0)continue;var st=element_orb_state(el);
-        array_push(out,{el:el,x:_ui.ox+array_length(out)*_ui.opitch,y:_ui.oy,fill:st.fill,full:st.full});}
+    var out=[];
+    for(var i=0;i<ELEMENT_COUNT;i++){var st=element_orb_state(i),a=lerp(_ui.arc_a0,_ui.arc_a1,i/(ELEMENT_COUNT-1));
+        array_push(out,{el:i,x:_ui.arc_x+round(dcos(a)*_ui.arc_r),y:_ui.arc_y-round(dsin(a)*_ui.arc_r),fill:st.fill,full:st.full});}
     return out;
 }
-function hud_orbs_draw(_ui) {
-    var O=hud_orbs(_ui),r=_ui.orb_r;
-    for(var i=0;i<array_length(O);i++) {
-        var o=O[i],R=style_base(element_vfx(o.el)),cx=o.x,cy=o.y;
-        hud_disc(cx,cy,r+2,HUD_INK);hud_disc(cx,cy,r+1,o.full ? R[1] : merge_color(HUD_IRON,R[2],.4));hud_disc(cx,cy,r,merge_color(make_color_rgb(16,14,22),R[3],.4));
-        if(o.full)hud_disc(cx,cy,r,HUD_GOLD_D);
-        hud_liquid(cx,cy,r,o.full ? 1 : o.fill,R[1],R[2],R[3],o.full);
-        draw_set_alpha(.78);draw_set_color(c_white);for(var k=0;k<3;k++)draw_rectangle(cx-r+3+k,cy-r+5-k,cx-r+3+k,cy-r+5-k,false);draw_set_alpha(1);
-        var spr=element_sprite(o.el,false);
-        if(spr>=0){var f=floor(current_time/110) mod sprite_get_number(spr);
-            for(var d=0;d<4;d++)draw_sprite_ext(spr,f,cx+(d==0)-(d==1),cy+(d==2)-(d==3),1,1,0,HUD_INK,1); // ink outline
-            draw_sprite(spr,f,cx,cy);
-            if(o.full){gpu_set_blendmode_ext_sepalpha(bm_src_alpha,bm_one,bm_one,bm_inv_src_alpha);draw_sprite_ext(spr,f,cx,cy,1,1,0,c_white,.5);gpu_set_blendmode_ext_sepalpha(bm_src_alpha,bm_inv_src_alpha,bm_one,bm_inv_src_alpha);}}
-        if(o.full)for(var a=45;a<360;a+=90){var px=cx+round(dcos(a)*(r+5)),py=cy-round(dsin(a)*(r+5)),tw=.6+.4*sin(current_time/140+a);
-            draw_set_color(R[0]);draw_rectangle(px,py,px,py,false);draw_set_alpha(.63*tw);draw_set_color(R[1]);draw_rectangle(px-1,py,px+1,py,false);draw_rectangle(px,py-1,px,py+1,false);draw_set_alpha(1);}
-    }
+/// Index of the container under HUD point (_hx, _hy), or -1.
+function hud_orb_at(_ui,_hx,_hy) {
+    var O=hud_orbs(_ui);for(var i=0;i<array_length(O);i++)if(point_distance(_hx,_hy,O[i].x,O[i].y)<=_ui.orb_r+3)return O[i].el;
+    return -1;
+}
+/// Quarter disc around the corner (_cx, _cy) towards the upper left.
+function hud_qdisc(_cx,_cy,_r,_col) {
+    draw_set_color(_col);var rr=(_r+.5)*(_r+.5);
+    for(var yy=-_r;yy<=0;yy++){var hw=floor(sqrt(max(0,rr-yy*yy)));draw_rectangle(_cx-hw,_cy+yy,_cx,_cy+yy,false);}
+}
+/// One container at (_cx, _cy). _held: its element is out in the drag menu (an empty socket with a dashed rim).
+function hud_orb_draw(_el,_cx,_cy,_r,_fill,_full,_held=false) {
+    var R=style_base(element_vfx(_el)),cx=_cx,cy=_cy,r=_r;
+    hud_disc(cx,cy,r+2,HUD_INK);hud_disc(cx,cy,r+1,_full && !_held ? R[1] : merge_color(HUD_IRON,R[2],.4));hud_disc(cx,cy,r,merge_color(make_color_rgb(16,14,22),R[3],.4));
+    if(_held){draw_set_color(R[1]);for(var a=0;a<360;a+=30){var px=cx+round(dcos(a)*(r-3)),py=cy-round(dsin(a)*(r-3));draw_rectangle(px,py,px,py,false);}draw_set_color(c_white);return;}
+    if(_full)hud_disc(cx,cy,r,HUD_GOLD_D);
+    hud_liquid(cx,cy,r,_full ? 1 : _fill,R[1],R[2],R[3],_full);
+    draw_set_alpha(.78);draw_set_color(c_white);for(var k=0;k<3;k++)draw_rectangle(cx-r+3+k,cy-r+5-k,cx-r+3+k,cy-r+5-k,false);draw_set_alpha(1);
+    var spr=element_sprite(_el,false);
+    if(spr>=0){var f=floor(current_time/110) mod sprite_get_number(spr);
+        for(var d=0;d<4;d++)draw_sprite_ext(spr,f,cx+(d==0)-(d==1),cy+(d==2)-(d==3),1,1,0,HUD_INK,1); // ink outline
+        draw_sprite(spr,f,cx,cy);
+        if(_full){gpu_set_blendmode_ext_sepalpha(bm_src_alpha,bm_one,bm_one,bm_inv_src_alpha);draw_sprite_ext(spr,f,cx,cy,1,1,0,c_white,.5);gpu_set_blendmode_ext_sepalpha(bm_src_alpha,bm_inv_src_alpha,bm_one,bm_inv_src_alpha);}}
+    if(_full)for(var a=45;a<360;a+=90){var px=cx+round(dcos(a)*(r+5)),py=cy-round(dsin(a)*(r+5)),tw=.6+.4*sin(current_time/140+a);
+        draw_set_color(R[0]);draw_rectangle(px,py,px,py,false);draw_set_alpha(.63*tw);draw_set_color(R[1]);draw_rectangle(px-1,py,px+1,py,false);draw_rectangle(px,py-1,px,py+1,false);draw_set_alpha(1);}
     draw_set_color(c_white);
 }
-/// Soft light of a full orb on the screen grid (soft light is allowed, concept A), after the HUD pass.
-function hud_orb_glow(_ui) {
+/// The arc: corner plate with the account total, then the seven containers. _held: element out in the drag menu.
+function hud_orbs_draw(_ui,_held=-1) {
+    var cx=_ui.arc_x,cy=_ui.arc_y,pr=_ui.plate_r;
+    hud_qdisc(cx,cy,pr+1,HUD_INK);hud_qdisc(cx,cy,pr,HUD_IRON_L);hud_qdisc(cx,cy,pr-1,HUD_IRON);draw_set_alpha(.86);hud_qdisc(cx,cy,pr-2,HUD_GLASS);draw_set_alpha(1);
+    var n=round(element_account_total()),t=n<10000 ? string(n) : (n<1000000 ? string(n div 1000)+"k" : string_format(n/1000000,0,1)+"M"),tx=cx-8,ty=cy-36; // at most four signs inside the plate
+    draw_set_halign(fa_right);draw_set_valign(fa_top);
+    draw_set_color(HUD_INK);ui_text(tx+1,ty+1,t);draw_set_color(HUD_TEXT);ui_text(tx,ty,t);
+    draw_set_color(HUD_INK);ui_text(tx+1,cy-18,"PARTIKEL",.6);draw_set_color(make_color_rgb(150,160,176));ui_text(tx,cy-19,"PARTIKEL",.6);
+    var cw=ui_text_w(t,1),ix=tx-cw-8,iy=ty+7; // a small cloud of all elements before the number
+    for(var k=0;k<6;k++){draw_set_color(style_base(element_vfx(k))[1]);var ox=[-3,3,0,-1,2,0][k],oy=[0,-1,-3,2,2,0][k],sz=(k mod 3==0) ? 1 : 0;draw_rectangle(ix+ox,iy+oy,ix+ox+sz,iy+oy+sz,false);}
+    draw_set_halign(fa_left);draw_set_valign(fa_top);
+    var O=hud_orbs(_ui);
+    for(var i=0;i<array_length(O);i++){var o=O[i];hud_orb_draw(o.el,o.x,o.y,_ui.orb_r,o.fill,o.full,o.el==_held);}
+    var F=element_orbs_full();
+    if(_held<0 && array_length(F)>0 && pad_in_use()){var o=O[F[0]],bx=o.x-_ui.orb_r-15,by=o.y-5; // pad: X opens the drag menu
+        draw_set_color(HUD_INK);draw_rectangle(bx-1,by-1,bx+9,by+9,false);draw_set_color(make_color_rgb(80,120,220));draw_rectangle(bx,by,bx+8,by+8,false);
+        draw_set_halign(fa_center);draw_set_valign(fa_middle);draw_set_color(c_white);ui_text(bx+5,by+5,"X",.6);draw_set_halign(fa_left);draw_set_valign(fa_top);}
+    draw_set_color(c_white);
+}
+/// Soft light of a full container on the screen grid (soft light is allowed, concept A), after the HUD pass.
+function hud_orb_glow(_ui,_held=-1) {
     var O=hud_orbs(_ui),M=hud_map();gpu_set_blendmode(bm_add);
-    for(var i=0;i<array_length(O);i++){var o=O[i];if(!o.full)continue;var R=style_base(element_vfx(o.el)),gx=M.x+o.x*M.sx,gy=M.y+o.y*M.sy,p=.8+.2*sin(current_time/260);
+    for(var i=0;i<array_length(O);i++){var o=O[i];if(!o.full || o.el==_held)continue;var R=style_base(element_vfx(o.el)),gx=M.x+o.x*M.sx,gy=M.y+o.y*M.sy,p=.8+.2*sin(current_time/260);
         draw_set_color(R[1]);for(var k=0;k<4;k++){draw_set_alpha(.07*p);draw_circle(gx,gy,(_ui.orb_r+4+k*3)*M.sx,false);}}
     gpu_set_blendmode(bm_normal);draw_set_alpha(1);draw_set_color(c_white);
+}
+/// A left click here belongs to the HUD and the hero stays (ObjectPlayer): minimap, containers, test buttons.
+function hud_click_hit() {
+    var mh=hud_mouse(),mx=ui_mx(),my=ui_my();
+    if(hud_minimap_hit(mh.x,mh.y) || (level_actor_room() && hud_orb_at(hud_layout(),mh.x,mh.y)>=0))return true;
+    var m=hud_cheat_menu(),R=[m.btn];
+    if(m.open)array_push(R,{x:m.px,y:m.py,w:m.pw,h:m.ph});else{array_push(R,hud_levelup_rect());var P=hud_particle_rects();for(var i=0;i<array_length(P);i++)array_push(R,P[i]);}
+    for(var i=0;i<array_length(R);i++)if(point_in_rectangle(mx,my,R[i].x,R[i].y,R[i].x+R[i].w,R[i].y+R[i].h))return true;
+    return false;
+}
+/// Pointer over a container (HUD): its name and fill, and what a click does when it is full (GUI, after the passes).
+function hud_orb_tip(_ui) {
+    var mh=hud_mouse(),el=hud_orb_at(_ui,mh.x,mh.y);if(el<0)return;
+    var st=element_orb_state(el),M=hud_map(),O=hud_orbs(_ui),o=O[el],gx=M.x+(o.x-_ui.orb_r-6)*M.sx,gy=M.y+(o.y-_ui.orb_r-4)*M.sy;
+    var txt=element_name(el)+(st.full ? ": voll - "+pad_hint("Klick","X")+" zum Einsetzen" : ": "+string(floor(st.fill*100))+" %");
+    var w=ui_text_w(txt,.8)+12,h=20;
+    draw_set_alpha(.86);draw_set_color(make_color_rgb(10,16,20));draw_rectangle(gx-w,gy-h,gx,gy,false);draw_set_alpha(1);
+    draw_set_color(element_color(el,1));draw_rectangle(gx-w,gy-h,gx,gy,true);
+    draw_set_halign(fa_right);draw_set_valign(fa_middle);draw_set_color(c_white);ui_text(gx-6,gy-h/2,txt,.8);
+    draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(c_white);
 }
 /// A small diamond of radius _r (whole pixels), with an ink edge one pixel wider when _ink.
 function hud_diamond(_x,_y,_r,_col,_ink=true) {
@@ -353,7 +403,7 @@ function hud_draw() {
         var lv=string(s.e.level),lx=s.x+ui.size-3,ly=s.y+ui.size-1;draw_set_color(HUD_INK);for(var d=0;d<4;d++)ui_text(lx+(d==0)-(d==1),ly+(d==2)-(d==3),lv,.6);draw_set_color(c_white);ui_text(lx,ly,lv,.6);}
     draw_set_halign(fa_left);draw_set_valign(fa_top);
     hud_pass_end();
-    hud_cheat_draw();talent_hud_draw();map_marker_hud_draw();
+    hud_cheat_draw();talent_hud_draw();map_marker_hud_draw();hud_orb_tip(ui);
     if(is_struct(hovered))spell_tooltip(name_to_spell_id(hovered.name),hovered.level,12,94,min(420,w-24),M.y+ui.py0*M.sy-12,false);
     draw_set_alpha(1);draw_set_color(c_white);draw_set_halign(fa_left);draw_set_valign(fa_top);
 }

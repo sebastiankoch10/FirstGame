@@ -514,6 +514,7 @@ function elite_lift(_e) {
 }
 function elite_on_death(_e) {
     var c=elite_config(),own=elite_owner();
+    element_elite_drop(_e); // K57: large particles of an element that does not belong to the level
     if(_e.elite_ability=="toxic" && instance_exists(own)) {
         var h=bv2_zone(own,"swamp_elite_acid",_e.x,_e.y,c.toxic_radius,c.toxic_warning,c.toxic_active,_e.damage*c.toxic_damage_mult,"all");
         if(is_struct(h) && !h.expired){h.hit_once=false;h.interval=.5;}

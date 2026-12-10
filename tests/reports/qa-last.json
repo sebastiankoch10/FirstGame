@@ -1,14 +1,69 @@
 {
- "date": "2026-12-10 19:49",
- "commit": "6bd4a82b0",
+ "date": "2026-12-10 21:56",
+ "commit": "85dad23c4",
  "tier": 3,
  "dirty": true,
  "results": [
   {
    "suite": "docs",
    "status": "PASS",
-   "seconds": 84,
+   "seconds": 59,
    "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-docs.log"
+  },
+  {
+   "suite": "effects",
+   "status": "PASS",
+   "seconds": 4,
+   "log": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\qa-effects.log"
+  },
+  {
+   "suite": "anchors",
+   "status": "PASS",
+   "cached": true,
+   "checks": null,
+   "detail": "wiederverwendet vom 2026-12-10 20:38 (Eingaben unveraendert)"
+  },
+  {
+   "suite": "static",
+   "status": "PASS",
+   "cached": true,
+   "checks": null,
+   "detail": "wiederverwendet vom 2026-12-10 20:41 (Eingaben unveraendert)"
+  },
+  {
+   "suite": "regression",
+   "status": "PASS",
+   "cached": true,
+   "checks": 628.0,
+   "detail": "wiederverwendet vom 2026-12-10 20:47 (Eingaben unveraendert)"
+  },
+  {
+   "suite": "feature",
+   "status": "PASS",
+   "cached": true,
+   "checks": 1245.0,
+   "detail": "wiederverwendet vom 2026-12-10 21:55 (Eingaben unveraendert)"
+  },
+  {
+   "suite": "boss",
+   "status": "PASS",
+   "cached": true,
+   "checks": 287.0,
+   "detail": "wiederverwendet vom 2026-12-10 21:15 (Eingaben unveraendert)"
+  },
+  {
+   "suite": "level",
+   "status": "PASS",
+   "cached": true,
+   "checks": 46.0,
+   "detail": "wiederverwendet vom 2026-12-10 21:29 (Eingaben unveraendert)"
+  },
+  {
+   "suite": "world",
+   "status": "PASS",
+   "cached": true,
+   "checks": 165.0,
+   "detail": "wiederverwendet vom 2026-12-10 21:45 (Eingaben unveraendert)"
   }
  ]
 }

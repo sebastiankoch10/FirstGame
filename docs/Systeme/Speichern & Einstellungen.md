@@ -12,7 +12,7 @@ Es gibt **keinen Spielstand**. Jeder Run beginnt neu. Gespeichert wird nur wenig
 - `firstgame_settings.ini` (seit 25.11.): Effektqualität, Abschnitt `Grafik`, Schlüssel `effekte` (0 Niedrig, 1 Mittel, 2 Hoch). Menüeintrag „Effektqualitaet“ in beiden Einstellungsmenüs (`scripts/gameplay`, `ObjectMainMenu`).
   - Im selben Abschnitt `vollbild` (0/1), geschrieben von `render_set_fullscreen` und beim Start gelesen ([[Rendering & Pixelraster]]).
 - **Spielstände (seit 30.11.):** je Platz `firstgame_slot<N>.ini` (Konto), `firstgame_slot<N>_talents.ini` (Talentränge je Klasse) ([[Spielstände & Titelmenü]]). Die frühere Datei `firstgame_talents.ini` wird einmalig nach Platz 1 kopiert und bleibt liegen. Seit 10.12. (K54) wird `firstgame_slot<N>_elements.ini` nicht mehr geschrieben oder gelesen; Löschen eines Platzes entfernt eine alte Datei mit.
-- ~~`firstgame_elements.ini` (Elementarbestand, entdeckte Elemente, Versionen großer Knoten)~~ entfernt am 10.12. (K54): Elemente gelten nur im Lauf ([[Elemente]]).
+- Elementarkonto je Platz: `firstgame_slot<N>_elements.ini` (Abschnitte `stock` und `seen`; mit K54 entfernt, seit K57 am 10.12. abends wieder gelesen und geschrieben, [[Elemente]] „Konto“). Die alte Datei `firstgame_elements.ini` übernimmt `savegame_adopt_old` in Platz 1.
 - `firstgame_progression_current.json`: Messpunkte des Runs (`scripts/progression_audit`); schreibt in jedem Run.
 - `boss-dev-errors.log`: nur im Boss-Entwicklermodus.
 

@@ -136,9 +136,11 @@ function ft_controller_tick() {
             var hl=hud_layout(),hc=hud_corner(),hm=hud_map(),gw=display_get_gui_width();
             ft_check(abs((hl.x0+hl.x1)*.5-HUD_W*.5)<=1 && hl.y+hl.size<=HUD_H-12 && hl.py1<HUD_H && hl.timer_y<20 && hl.size==34,"the ability bar is centred at the bottom of the HUD grid, the round time at the top middle ("+string(hl.x0)+"-"+string(hl.x1)+" of "+string(HUD_W)+")");
             ft_check(hl.passive_x>hl.active_x+(hl.na-1)*hl.pitch+hl.size && hl.xp_y>hl.py0 && hl.xp_y+5<=hl.y && hl.combo_y+hl.combo_h<hl.py0 && abs((hl.combo_x1-hl.combo_x0)-2*(3*hl.size+2*(hl.pitch-hl.size)))<=12,"actives, a seam, passives in one bar; experience along its top, the auto-hit sequence above it, about twice as wide as three slots ("+string(hl.combo_x1-hl.combo_x0)+" px)");
-            ft_check(hl.gx+hl.gr+2<hl.px0 && hl.ox-hl.orb_r-2>hl.px1 && hl.ox+2*hl.opitch+hl.orb_r+2<hc.mx+hc.size && hl.oy+hl.orb_r+2<HUD_H && hc.mx+hc.size<=HUD_W-6 && hc.my<=6,"life globe left of the bar, three orbs right of it inside the HUD, the map top right");
+            var hO=hud_orbs(hl),hin=true,hmin=HUD_W;for(var i=0;i<array_length(hO);i++){var o=hO[i];hmin=min(hmin,o.x-hl.orb_r-2);if(o.x+hl.orb_r+2>HUD_W || o.y+hl.orb_r+2>HUD_H || o.y-hl.orb_r-2<hc.my+hc.size)hin=false;}
+            ft_check(hl.gx+hl.gr+2<hl.px0 && hmin>hl.px1 && hin && hc.mx+hc.size<=HUD_W-6 && hc.my<=6,"life globe left of the bar, the arc of containers right of it inside the HUD and below the map, the map top right");
             ft_check(abs(hud_gx(HUD_W)-hud_gx(0)-HUD_W*hm.sx)<.01 && abs(hud_gx(0)-hm.x)<.01 && hm.sx>0,"HUD pixels map onto the rect of the world (whole factors nearest, else sharp-bilinear like the world)");
-            var hO=hud_orbs(hl),hW=element_level_weights();ft_check(array_length(hO)==array_length(hW) && array_length(hO)<=3,"one orb per element of the level ("+string(array_length(hO))+")");
+            var hW=element_level_weights(),hgap=99;for(var i=1;i<array_length(hO);i++)hgap=min(hgap,point_distance(hO[i].x,hO[i].y,hO[i-1].x,hO[i-1].y));
+            ft_check(array_length(hO)==ELEMENT_COUNT && hgap>=2*hl.orb_r+2 && hud_orb_at(hl,hO[1].x,hO[1].y)==1,"all seven containers on the arc, none overlapping, the pointer finds them (K57, closest "+string(round(hgap))+")");
             // orbs fill from the particles of their element; a full orb stays full and glows (Progression & Builds, K54 spends it)
             var hes=element_state(),hel=element_index(hW[0][0]),hp0=hes.orb_p[hel],hf0=hes.orb_full[hel],hd0=hes.orbs_done,need=element_orb_need();
             hes.orb_p[hel]=0;hes.orb_full[hel]=false;element_orb_add(hel,need*.5);var half=element_orb_state(hel);element_orb_add(hel,need);var fullst=element_orb_state(hel);
@@ -612,17 +614,26 @@ function ft_controller_tick() {
             var shard=instance_find(ObjectElementParticle,0);
             ft_check(instance_number(ObjectElementParticle)==1 && instance_exists(shard) && !instance_exists(e0),"a dying enemy leaves exactly one elemental particle");
             if(instance_exists(shard)) {
-                var in_level=false;for(var i=0;i<array_length(lw);i++)if(element_index(lw[i][0])==shard.element)in_level=true;
-                ft_check(in_level && shard.sprite_index==element_sprite(shard.element,false) && shard.elem_value==1,"the particle has a dominant element of the level and that element's sprite");
+                ft_check(shard.element>=0 && shard.element<ELEMENT_COUNT && shard.sprite_index==element_sprite(shard.element,false) && shard.elem_value==1,"the particle has an element and that element's sprite");
                 var xp0=global.xp,sel=shard.element,run0=es.run[sel],orb0=es.orb_p[sel];
                 shard.x=pl.x;shard.y=pl.y;with(shard)event_perform(ev_collision,ObjectPlayer);
                 ft_check(global.xp==xp0+1,"picking it up gives run experience exactly like the coin");
                 ft_check(es.run[sel]==run0+1 && (es.orb_p[sel]==orb0+1 || es.orb_full[sel]),"and counts for its element (run counter, orb)");
                 ft_check(!instance_exists(shard),"the particle is consumed on pickup");
             }
-            var rolls=array_create(ELEMENT_COUNT,0);repeat(400)rolls[element_roll()]++;
-            var inside=0;for(var i=0;i<array_length(lw);i++)inside+=rolls[element_index(lw[i][0])];
-            ft_check(inside==400 && rolls[element_index(lw[0][0])]>rolls[element_index(lw[array_length(lw)-1][0])],"drops stay inside the level's elements; the first is the most common ("+string(rolls[0])+"/"+string(rolls[1])+"/"+string(rolls[2])+")");
+            // K57 (10.12.2026 evening): every element falls in every level, those of the level about 80 %
+            var rolls=array_create(ELEMENT_COUNT,0);repeat(1000)rolls[element_roll()]++;
+            var inside=0,kinds=0;for(var i=0;i<array_length(lw);i++)inside+=rolls[element_index(lw[i][0])];for(var i=0;i<ELEMENT_COUNT;i++)if(rolls[i]>0)kinds++;
+            ft_check(inside>=740 && inside<=860 && kinds==ELEMENT_COUNT,"about 80 % of the drops are the level's elements and every element falls ("+string(inside)+"/1000, "+string(kinds)+" kinds)");
+            // elites leave large particles of one element foreign to the level
+            ft_clear();with(ObjectElementParticle)instance_destroy();
+            var F9=element_foreign(),ee=population_spawn_enemy_base(pl.x+140,pl.y),nb=element_elite_drop(ee),ok9=true,el9=-1,n9=0;
+            with(ObjectElementParticle){n9++;if(!array_contains(F9,element) || elem_value!=element_config().elite_value)ok9=false;if(el9<0)el9=element;else if(el9!=element)ok9=false;}
+            ft_check(nb==element_config().elite_big && n9==nb && ok9,"an elite leaves "+string(nb)+" large particles of one element foreign to the level");
+            with(ObjectElementParticle)instance_destroy();ft_clear();
+            // the account: every collected particle counts for its element, the HUD shows the sum
+            var t9=es.total[2],a9=element_account_total();element_gain(2,5);
+            ft_check(es.total[2]==t9+5 && element_account_total()==a9+5,"collected particles count on the element account");
             ft_check(sprite_exists(element_sprite(3,false)) && sprite_exists(element_sprite(6,true)),"all seven elements have small and large particle sprites");
             // --- bosses dissolve into large particles of their element
             ft_clear();
@@ -648,11 +659,8 @@ function ft_controller_tick() {
             for(var i=0;i<array_length(bd.req);i++)global.talent_ranks[$ bd.req[i][0]]=bd.req[i][1];
             global.talent_ranks[$ core]=bd.max;talent_rebuild_cache();
             for(var i=0;i<ELEMENT_COUNT;i++){es.orb_full[i]=false;es.orb_p[i]=0;}
-            ft_check(array_length(element_orb_options())==0,"no full orb, no orb step");
-            es.orb_full[0]=true;
-            var oo=element_orb_options(),on=undefined;for(var i=0;i<array_length(oo);i++)if(oo[i].target=="node" && oo[i].node==core)on=oo[i];
-            ft_check(is_struct(on) && on.el==0 && on.type=="orb" && !on.pv.fusion,"a full fire orb offers the reached node as a target");
-            ft_check(is_struct(on) && element_orb_take(on) && talent_big_active(core)==0 && !es.orb_full[0] && es.orb_p[0]==0,"taking it puts fire on the node and empties the orb");
+            ft_check(array_length(element_orbs_full())==0,"no full container");
+            ft_check(talent_big_give(core,0) && talent_big_active(core)==0,"fire goes on the reached node");
             ft_check(talent_big_block_reason(core,0)!="" && !talent_big_give(core,0),"the same element twice is refused");
             var pair=-1,nopair=-1;for(var i=1;i<ELEMENT_COUNT;i++){if(pair<0 && is_struct(rx_pair(0,i)))pair=i;if(nopair<0 && !is_struct(rx_pair(0,i)))nopair=i;}
             if(nopair>0)ft_check(talent_big_block_reason(core,nopair)!="","a second element without a reaction with the first is refused ("+element_name(nopair)+")");
@@ -1567,32 +1575,36 @@ function ft_controller_tick() {
                 global.spell_fields=[];global.rx.duo[$ "0_1"]=true;rx_fire(0,1,e0,30);var gf=false;for(var i=0;i<array_length(global.spell_fields);i++){var f=global.spell_fields[i];if(variable_struct_exists(f,"rxf") && f.rxf=="dampf" && f.rxg && abs(f.radius-87.5)<.01)gf=true;}
                 variable_struct_remove(global.rx.duo,"0_1");
                 ft_check(gf,"with its gift the steam is 1.25 times as wide and carries the larger drawing");
-                // K54 (10.12.2026): a form takes the element of a full orb (Geschoss + fire = Feuerball), a second orb with a
-                // reaction fuses (Feuer + Blitz = Ueberladung); the old fusion of two actives on rank 9 is gone
+                // K57 (10.12.2026 evening): a full container goes to an ability through the drag menu: a form takes its element
+                // (Geschoss + fire = Feuerball), another element replaces it (one per ability); no fusion through a container
                 ft_clear();global.spell_fields=[];rx_reset();global.active_spells=[];global.passive_spells=[];element_reset_run();
+                global.game_paused=false;global.levelup_active=false;global.chest_collected=false;
                 learn_spell(401);var ge=spell_entry(401),es=element_state();
                 ft_check(is_struct(ge) && fm_form_of(401)==401 && array_length(fm_els(401))==0,"a form starts without an element (Geschoss)");
-                es.orb_full[0]=true;var oo=element_orb_options(),og=undefined;for(var i=0;i<array_length(oo);i++)if(oo[i].target=="spell" && oo[i].id==401)og=oo[i];
-                ft_check(is_struct(og) && og.pv.id==101 && !og.pv.fusion,"a full fire orb offers the Geschoss, which becomes the Feuerball (its Fassung)");
-                ft_check(is_struct(og) && element_orb_take(og) && spell_entry(101)==ge && ge.form==401 && fm_el(101)==0 && ge.level==1 && !es.orb_full[0],"taken: the entry is the Feuerball now, rank kept, the orb empty");
-                es.orb_full[2]=true;oo=element_orb_options();og=undefined;for(var i=0;i<array_length(oo);i++)if(oo[i].target=="spell" && oo[i].id==101)og=oo[i];
-                ft_check(is_struct(og) && og.pv.fusion && og.pv.name=="Ueberladung" && spell_choice_badge(og)=="FUSION","a lightning orb on the Feuerball is the fusion, named by its reaction");
-                ft_check(is_struct(og) && element_orb_take(og) && spell_is_fusion(101) && array_length(fm_els(101))==2,"taken: the ability carries both elements");
-                var FL=spell_fusion_lines(101);
-                ft_check(FL.name=="Ueberladung" && FL.text==rx_pair(0,2).text && FL.ea==0 && FL.eb==2 && string_pos(spell_title(101),FL.origin)>0,"the fusion card: name and short line of its reaction, its equation and the origin");
-                var e9=population_spawn_enemy_base(pl.x+80,pl.y);e9.max_hp=50000;e9.hp=e9.max_hp;apply_attack_damage(e9,20,pl,101);
-                ft_check(variable_instance_exists(e9,"rx_fuse_t") && e9.rx_fuse_t>global.round_seconds,"a hit of the fused ability sets off its reaction (at most every 1.5 s per enemy)");
-                es.orb_full[1]=true;oo=element_orb_options();var more=false;for(var i=0;i<array_length(oo);i++)if(oo[i].target=="spell" && oo[i].id==101)more=true;
-                ft_check(!more,"a fused ability takes no third element");
-                learn_spell(402);global.choice_rng=7;spell_choices_v2("levelup");var first_orb=array_length(global.spell_options)>0 && global.spell_options[0].type=="orb";
-                oo=element_orb_options();global.game_paused=false;global.levelup_active=false;global.spell_options=[];
-                ft_check(!first_orb && array_length(oo)>0 && oo[0].el==1,"a level up first offers its card; the orb step comes after it, one step per full orb");
-                es.orb_full[1]=false;es.orb_full[2]=true;global.active_spells=[];global.passive_spells=[];
-                ft_check(array_length(element_orb_options())==0 || element_orb_options()[0].target=="node","without a form in the build a full orb has no spell target and waits");
-                element_reset_run();
+                var pv=fm_preview(ge,0);
+                ft_check(pv.id==101 && pv.old==-1 && !pv.fusion,"the preview of fire on the Geschoss shows the Feuerball (its Fassung)");
+                es.orb_full[0]=true;es.orb_p[0]=0;
+                ft_check(edrag_open(0,false) && edrag_active() && global.game_paused,"a full container opens the drag menu and pauses the run");
+                var DL=edrag_layout();
+                ft_check(array_length(DL.slots)==6 && DL.slots[0].e==ge && edrag_state().sel==0,"the menu shows the six places, the Geschoss first and chosen");
+                ft_check(edrag_link(DL,0) && !edrag_active() && !global.game_paused && spell_entry(101)==ge && ge.form==401 && fm_el(101)==0 && ge.level==1 && !es.orb_full[0],
+                    "linked: the entry is the Feuerball now, rank kept, the container empty, the run goes on");
+                pv=fm_preview(ge,2);
+                ft_check(pv.old==0 && !pv.fusion,"lightning on the Feuerball shows the swap (fire is replaced)");
+                ft_check(fm_give(ge,2) && array_length(ge.els)==1 && ge.els[0]==2 && ge.form==401 && !spell_is_fusion(ge.id),"and replaces it: one element per ability, no fusion through a container");
+                ft_check(!fm_can_take(ge,2),"the same element again is refused");
+                es.orb_full[2]=true;edrag_open(2,false);DL=edrag_layout();var e5=DL.slots[5];
+                ft_check(!edrag_link(DL,5) && edrag_active() && es.orb_full[2] && !is_struct(e5.e),"an empty place takes nothing, the menu stays open");
+                edrag_close();
+                ft_check(!edrag_active() && es.orb_full[2] && !global.game_paused,"closed without a link the container stays full");
+                learn_spell(402);global.choice_rng=7;spell_choices_v2("levelup");var anyorb=false;for(var i=0;i<array_length(global.spell_options);i++)if(global.spell_options[i].type=="orb")anyorb=true;
+                ft_check(array_length(global.spell_options)>0 && !anyorb,"a level up offers cards only, even with a full container");
+                global.game_paused=false;global.levelup_active=false;global.spell_options=[];
+                global.active_spells=[];global.passive_spells=[];element_reset_run(); // the gift check below measures with an empty build
                 // duo: the same reaction hits harder
                 global.spell_options=[];ft_clear();rx_reset();var d0=population_spawn_enemy_base(pl.x+80,pl.y);d0.max_hp=50000;d0.hp=d0.max_hp;
-                rx_fire(0,2,d0,30);var plain=d0.max_hp-d0.hp;d0.hp=d0.max_hp;rx_take({type:"duo",key:"0_2"});rx_fire(0,2,d0,30);var strong=d0.max_hp-d0.hp;
+                var cc0=pl.crit_chance;pl.crit_chance=0; // a critical first hit would hide the gift (crit x1.6 against gift x1.25)
+                rx_fire(0,2,d0,30);var plain=d0.max_hp-d0.hp;d0.hp=d0.max_hp;rx_take({type:"duo",key:"0_2"});rx_fire(0,2,d0,30);var strong=d0.max_hp-d0.hp;pl.crit_chance=cc0;
                 ft_check(strong>plain*1.15 && strong<plain*1.4,"a gift makes its reaction a little stronger ("+string(round(plain))+" -> "+string(round(strong))+")");
                 var gifts=0,offs2=rx_offers();for(var i=0;i<array_length(offs2);i++)if(offs2[i].type=="duo")gifts++;
                 ft_check(gifts==0 && spell_choice_badge({type:"duo"})=="GABE","after one gift no further gift is offered (one per run, user 03.12.2026)");

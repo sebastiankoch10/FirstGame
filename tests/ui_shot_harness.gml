@@ -1,11 +1,12 @@
 /// UI capture tool (prefix us, tag UISHOT), driven by `python tests/tools/run_native_harness.py uishot`.
 /// Captures the talent tab of the pause menu for all four classes in five states: no talents, act 1 with the pointer on
 /// the weapon core (info field), act 3 with an element on the core, act 3 with the pointer on a node of the right half
-/// (the window at the left edge), act 3 zoomed in. With the first class it also captures a
-/// fusion (03.12.2026): the level-up with the fusion card chosen, the spells tab with the fused row chosen, and the same
-/// row under the pointer (tooltip). A capture tool, not a test: it only reports how many pictures it took. Pictures land in
-/// the work folder of the run (uscapture-talents-<state>-<class>.png, uscapture-levelup-orb.png, uscapture-spells-fusion*.png,
-/// uscapture-spells-line-hover.png: the pointer on an own reaction line).
+/// (the window at the left edge), act 3 zoomed in. With the first class it also captures the drag menu of the element
+/// containers (K57): ice held over the Aura (preview Frosthauch) and over the Feuerball (the swap), then the spells tab
+/// with the first row chosen and under the pointer (tooltip), the run HUD and the death recap. A capture tool, not a
+/// test: it only reports how many pictures it took. Pictures land in the work folder of the run
+/// (uscapture-talents-<state>-<class>.png, uscapture-elements-drag*.png, uscapture-spells-row*.png,
+/// uscapture-spells-line-hover.png: the pointer on an own reaction line, uscapture-hud-run*.png, ...).
 function gp_key_down(_key) {return false;}
 function gp_key_pressed(_key) {return global.us_press_key==_key;}
 function gp_mouse_down(_button) {return false;}
@@ -56,27 +57,28 @@ function us_controller_tick() {
     if(global.us_class==0)us_fusion_tick(f);
     if(f==(global.us_class==0 ? 112 : 60)){tv3_zoom_reset();global.us_stage=0;global.us_class++;if(global.us_class>=array_length(global.us_classes))global.us_done=true;round_end_to_title();}
 }
-/// Orb step and fusion captures (first class only, K54): Geschoss with fire (the Feuerball), Kette and Aura without an
-/// element; a full lightning orb asks where it goes, the Feuerball card is the fusion Ueberladung.
+/// Drag menu and spells tab captures (first class only, K57): Geschoss with fire (the Feuerball), Kette and Aura without
+/// an element; the full ice container is held over the Aura (Frosthauch), then over the Feuerball (fire is replaced).
 function us_fusion_tick(_f) {
     if(_f==60){tv3_zoom_reset();talent_menu_close();rx_reset();element_reset_run();global.us_mx=-100;global.us_my=-100;global.active_spells=[];global.passive_spells=[];
-        learn_spell(401);learn_spell(404);learn_spell(501);var e=spell_entry(401);fm_give(e,0);e.level=9;spell_entry(404).level=5;element_state().orb_full[2]=true;}
-    if(_f==62){global.spell_options=element_orb_options();global.selected_spell_index=0;global.levelup_active=true;global.game_paused=true;
-        for(var i=0;i<array_length(global.spell_options);i++)if(global.spell_options[i].pv.fusion)global.selected_spell_index=i;}
-    if(_f==66)global.us_shot="levelup-orb";
-    if(_f==70){if(array_length(global.spell_options)>0)element_orb_take(global.spell_options[global.selected_spell_index]);
-        global.levelup_active=false;global.game_paused=false;global.spell_options=[];}
+        learn_spell(401);learn_spell(404);learn_spell(501);var e=spell_entry(401);fm_give(e,0);e.level=9;spell_entry(404).level=5;}
+    if(_f==62){var s=element_state();s.orb_full[1]=true;s.orb_full[2]=false;for(var i=0;i<ELEMENT_COUNT;i++)if(i!=1)s.orb_p[i]=element_orb_need()*((i*29)%90)/100;
+        edrag_open(1,false);var q=edrag_layout().slots[3];global.us_mx=q.x+52;global.us_my=q.y+30;} // the pointer moves onto the Aura
+    if(_f==66)global.us_shot="elements-drag";
+    if(_f==67){var q=edrag_layout().slots[0];global.us_mx=q.x+48;global.us_my=q.y+34;}
+    if(_f==70)global.us_shot="elements-drag-swap";
+    if(_f==71){edrag_link(edrag_layout(),3);global.us_mx=-100;global.us_my=-100;}
     if(_f==72)talent_menu_open();
     if(_f==74){pause_tab_set(PAUSE_TAB_SPELLS);global.mv3_spell_sel=0;}
-    if(_f==78)global.us_shot="spells-fusion";
+    if(_f==78)global.us_shot="spells-row";
     if(_f==80){var L=mv3_layout(),r=mv3_spell_row_rect(mv3_spell_geometry(L),L,0);global.mv3_spell_sel=1;global.us_mx=r.x+r.w*.6;global.us_my=r.y+r.h/2;}
-    if(_f==84)global.us_shot="spells-fusion-hover";
+    if(_f==84)global.us_shot="spells-row-hover";
     // the pointer on the middle of the first own reaction line (09.12.2026): its window stands in the text area
     if(_f==86){var L=mv3_layout(),S=mv3_spell_geometry(L),G=mv3_element_geo(S.ex,L.ay,S.ew,L.ah),O=rx_owned();global.mv3_spell_sel=0;
         if(array_length(O.pairs)>0){var pa=mv3_element_pos(G,O.pairs[0][0]),pb=mv3_element_pos(G,O.pairs[0][1]);global.us_mx=(pa[0]+pb[0])*.5;global.us_my=(pa[1]+pb[1])*.5;}}
     if(_f==90)global.us_shot="spells-line-hover";
     // the run HUD over the world (base for HUD concept pictures, K57): six abilities, orbs at different fills
-    if(_f==94){global.us_mx=-100;global.us_my=-100;talent_menu_close();var upl=ObjectPlayer;learn_spell(406);learn_spell(502);learn_spell(503);var s=element_state();for(var i=0;i<ELEMENT_COUNT;i++){s.orb_full[i]=(i==1);s.orb_p[i]=element_orb_need()*((i*37)%100)/100;}
+    if(_f==94){global.us_mx=-100;global.us_my=-100;talent_menu_close();var upl=ObjectPlayer;learn_spell(406);learn_spell(502);learn_spell(503);var s=element_state();for(var i=0;i<ELEMENT_COUNT;i++){s.orb_full[i]=(i==1);s.orb_p[i]=element_orb_need()*((i*37)%100)/100;s.total[i]=[312,288,251,140,97,121,75][i];} // account 1284 like the concept
         // a few harmless enemies and particles around the hero
         for(var i=0;i<9;i++){var a=i*40+15,d=150+(i mod 3)*60,e=population_spawn_enemy_base(upl.x+lengthdir_x(d,a),upl.y+lengthdir_y(d*.7,a));if(instance_exists(e)){e.damage=0;e.base_move_speed=0;e.foe_heavy_on=false;}}
         for(var i=0;i<14;i++){var a=i*26,d=130+(i mod 4)*40;element_drop(upl.x+lengthdir_x(d,a),upl.y+lengthdir_y(d*.7,a),i mod ELEMENT_COUNT,false,1,1);}}
@@ -98,12 +100,13 @@ function us_gui_capture_begin() {
     if(!variable_global_exists("us_shot") || global.us_shot=="")return;
     global.us_surface=surface_create(display_get_gui_width(),display_get_gui_height());
     surface_set_target(global.us_surface);draw_clear_alpha(c_black,1);
-    // run HUD shots: the world under the GUI (3D level: world surface plus pixel layer, as w3_capture)
-    if(string_pos("hud",global.us_shot)==1){var gw=display_get_gui_width(),gh=display_get_gui_height();
+    // run HUD and drag menu shots: the world under the GUI (3D level: world surface plus pixel layer, as w3_capture)
+    var hud=string_pos("hud",global.us_shot)==1;
+    if(hud || string_pos("elements",global.us_shot)==1){var gw=display_get_gui_width(),gh=display_get_gui_height();
         if(w3_on() && surface_exists(global.w3.out))draw_surface_stretched(global.w3.out,0,0,gw,gh);
         gpu_set_blendmode_ext(bm_one,bm_inv_src_alpha);draw_surface_stretched(application_surface,0,0,gw,gh);gpu_set_blendmode(bm_normal);
         // the world alone (concept pictures paint over parts of the HUD), then the run HUD (drawn by ObjectOverlay in the game)
-        surface_save(global.us_surface,"uscapture-"+global.us_shot+"-world.png");hud_draw();}
+        if(hud){surface_save(global.us_surface,"uscapture-"+global.us_shot+"-world.png");hud_draw();}}
 }
 function us_gui_capture_end() {
     if(!variable_global_exists("us_shot") || global.us_shot=="" || !surface_exists(global.us_surface))return;

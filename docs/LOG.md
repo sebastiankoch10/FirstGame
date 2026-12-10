@@ -8,6 +8,11 @@ updated: 2026-12-10
 - 17 Tafeln mit je drei Entwürfen aus wiederverwendbaren Grundtechniken; Vorbereitung, Wirkung und Abklingen. Bildgenerierung: eingebautes Imagegen, vollständige Prompts bei den Tafeln im ArtPack. Auswahl und Einbau stehen aus; keine GML- oder Balancing-Änderung.
 - Dateien: `FirstGame_ArtPack/bosses/dragon_3d_concepts_2026-12-10/`, [[Boss-Design]] E2a, [[Leitbild]] G8, [[Visuelles Leitbild & Animation]] 8.4, [[DECISIONS]], [[Bugs & Ideen]], [[HANDOFF]].
 
+### 2026-12-10 · Claude · K57 Behältnisse im Bogen, Ziehmenü, 80/20, Elite-Abwurf, Konto
+- Stufenaufstieg wieder nur drei Karten (Kugelschritt, `element_orb_options`, `element_orb_take`, Kugelkarten entfernt). Bogen unten rechts mit allen sieben Behältnissen und Kontosumme (`hud_orbs*`, `hud_click_hit`); Ziehmenü über dem pausierten Spiel (neu `scripts/element_drag`, `edrag_*`), ein Element je Fähigkeit mit Tausch (`fm_give`, `fm_preview`, `fm_entry_set`).
+- Alle Elemente je Level (80/20, `element_roll`), Eliten: drei große Partikel eines fremden Elements (`element_elite_drop`). Elementarkonto im Spielstand aus K59 vorgezogen (`element_load`/`element_save`, Kontokarte im Titelmenü).
+- Dateien: `scripts/elements`, `scripts/element_drag`, `scripts/hud`, `scripts/forms`, `scripts/savegame`, `scripts/title_menu`, `scripts/spell_ui_v2`, `scripts/spell_choices_v2`, `scripts/spell`, `scripts/survivor_balance`, `scripts/gameplay`, `scripts/run_lives`, `scripts/world_progression`, `scripts/talents`, `scripts/gameplay_polish`, `ObjectController`/`ObjectPlayer` Step, Tests (`feature_harness`, `ui_shot_harness`, `QA/tools/native_mc_harness`); Doku [[Progression & Builds]], [[DECISIONS]], Roadmap, [[Bugs & Ideen]], Systemnotizen.
+
 ### 2026-12-10 · Claude · K56 Ladepunkte der Samurai, Partikel-Testknöpfe
 - Ladepunkte: ein Punkt je Ladung, von links gefüllt; vor dem Finale nur noch einer (Kollision mit „drei vor dem Finale“, [[DECISIONS]]). `hud_combo_draw`.
 - Sieben Partikel-Knöpfe unter den Testknöpfen (`hud_particle_rects`, `hud_test_particles`, je 100 Partikel wie aufgesammelt über das neue `element_gain`); Aussparung der Markierungen erweitert (`map_marker_screen`).

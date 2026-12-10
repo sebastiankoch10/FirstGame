@@ -185,10 +185,10 @@ function talent_area(_id) {
     return "fight"; // the large nodes and the weapon values that lead to them
 }
 /// Large nodes (user orders 28. and 29.11.2026): entries of talent_definitions with big:true. Ranks cost talent points
-/// and give the auto hits. Since K54 (10.12.2026) a node takes its element only for the run: a full element orb goes
-/// onto it at a level up once all its ranks are learned (scripts/elements, element_orb_options); a second orb of another
-/// element fuses with the first (every hit also ignites their reaction, rx_fused_pair). Until then an element version
-/// was bought for good with particles of its element.
+/// and give the auto hits. Since K54 (10.12.2026) a node takes its element only for the run (talent_big_give); a second
+/// element fuses with the first (every hit also ignites their reaction, rx_fused_pair). K57 took the containers off the
+/// nodes (they go onto the six abilities, scripts/element_drag); K59 brings back the element versions bought for good
+/// with particles of the account (Progression & Builds).
 function talent_big_definitions() {
     static out=undefined;
     if(is_undefined(out)){out=[];var d=talent_definitions();for(var i=0;i<array_length(d);i++)if(variable_struct_exists(d[i],"big"))array_push(out,d[i]);}
