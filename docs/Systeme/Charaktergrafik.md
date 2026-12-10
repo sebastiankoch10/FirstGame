@@ -14,6 +14,9 @@ Die vier Spielfiguren (Schwertmeister, Arkanistin, Waldläufer, seit 29.11. Samu
 - **Seit 29.11. (Nutzerauftrag):** Die Figuren sind die Entwürfe von Codex (`FirstGame_ArtPack/characters/entwuerfe_2026-11/`). Die alten Figuren (`swordsmanv3`, `magev3`, `rangerv3`), die Vorschau vom 28.11. (`*v4`, Standbild) und das Ausrüstungs-Ebenensystem sind aus dem Projekt entfernt; die Quellgrafik bleibt im ArtPack, der Code in der Git-Historie.
 - **Waffe:** Teil der Zeichnung. Ausrüstung ist an der Figur nicht zu sehen und wirkt nur über Werte ([[Visuelles Leitbild & Animation]] 5.5a).
 
+## Konzeptquellen ohne Einbau (10.12.2026)
+- `FirstGame_ArtPack/characters/alternativen_2026-12-10/`: zwölf alternative Figurenentwürfe (A/B/C je Klasse), bei der Arkanistin mit Fuchs; Galerie `index.html`, vollständiger Promptsatz `prompts.json`. Noch keine Laufzeit-Sprites oder Auswahl vor dem Run. Soll und Auswahlfolge: [[Klassen]] „Zweites wählbares Aussehen“, Darstellungsversuche: [[Visuelles Leitbild & Animation]] 2a.
+
 ## Wichtige Dateien
 - **Sprites:** `spr_fg_<actor>_<zustand>_<richtung>`
   - Actor `swordsman` (unbenutzt), `ranger` aus diesem Import; `hero`, `arcanist` mit Fuchs `fox` und `samurai` von Codex (unten). Der Actor `mage` ist seit 10.12. entfernt.

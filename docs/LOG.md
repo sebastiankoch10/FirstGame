@@ -4,6 +4,10 @@ updated: 2026-12-10
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-10 · Codex · Alternative Spielfiguren: zwölf Stilentwürfe
+- Drei eigenständige Alternativen je Klasse (Arkanistin mit Fuchs): moderne Pixel-Art, grafisch gezeichnet, malerisch-körperhaft; Größen- und Angriffsstudien, Galerie und vollständige Imagegen-Prompts im ArtPack. Konzeptwahl, Animationen und kosmetische Auswahl vor dem Run stehen aus.
+- Dateien: `FirstGame_ArtPack/characters/alternativen_2026-12-10/`, [[Klassen]], [[Visuelles Leitbild & Animation]], [[Leitbild]], [[Assets & Pipeline]], [[Charaktergrafik]], [[DECISIONS]], [[Bugs & Ideen]], [[HANDOFF]].
+
 ### 2026-12-10 · Codex · Drachen-Konzepte gewählt
 - Auswahl des Nutzers für alle 17 Tafeln in [[Boss-Design]] E2a festgehalten; Zwischenfassungen im Chat als Dubletten erklärt. Galerie und Prompts markieren die gewählten Varianten; Einbau steht aus.
 - Dateien: `docs/Design/Boss-Design.md`, `docs/DECISIONS.md`, `docs/Bugs & Ideen.md`, `docs/HANDOFF.md`, ArtPack-Galerie und `prompts.json`.
@@ -122,44 +126,4 @@ updated: 2026-12-10
 ### 2026-12-08 · Claude · Spieltest 08.12., Paket D: Held mit Morgenstern neu entworfen
 - Entwurf in [[Klassen]] Abschnitt 3 „Held mit Morgenstern, neu“: Kugel an einer Kette mit Gewicht, bleibt liegen und wird geschleift, drei Combos mit eigenen Ladungen, Element auf Kugel und Schleifspur. Nur Doku, kein Code.
 - Auftrag an Codex: `FirstGame_ArtPack/characters/AUFTRAG_CODEX_MORGENSTERN_KETTE_2026-12.md`. [[DECISIONS]] „Paket D“, [[Bugs & Ideen]] 34 (wartet auf Codex).
-
-### 2026-12-08 · Claude · Spieltest 08.12., Paket E: Gegner sperren den Weg, Taumeln nur bei schweren Treffern
-- Der Held läuft nicht mehr durch normale Gegner (`horde_block` in `scripts/gameplay`, aufgerufen aus `scripts/gameplay_polish`); Rolle, Sprung und Slide gehen hindurch, Bosse samt zweitem Zwilling sperren nicht. Gegner bleiben am Körper des Helden stehen (`enemy_pursue`).
-- Taumeln nur bei schweren Treffern (`hit_is_heavy` in `scripts/combat_feedback`), Eliten durch Treffer nie (`scripts/samurai_heavy`); das perfekte Ausweichen öffnet sie weiter (`scripts/foe_heavy`, nur Kommentar).
-- Tests: `tests/feature_harness.gml` (Sperren, Gleiten, Rolle, Heranlaufen mit Berührung, Taumeln); Stufe 3 PASS im fünften Lauf. Der Absturz 0xC0000005 der Testprogramme ist nicht nur ein Tonfehler (Befunde in [[Bugs & Ideen]]). Kanon: [[Kampf & Begegnungen]] 9, [[DECISIONS]]; [[Gegner & Spawns]], [[Spieler & Bewegung]], [[Bugs & Ideen]].
-
-### 2026-12-08 · Claude · Spieltest 08.12., Paket A: Reaktion, Sturmtotem, Sprung der Eliten
-- Die Reaktion beendet den ganzen Zustand samt Färbung (`scripts/reactions` `rx_spend`, `rx_frozen_look`; `scripts/gameplay`). Sturmtotem „Zwei Pfähle“: ein Pfahl je Auslösen, der ältere bleibt (`scripts/abilities_v3`). Sprung der Eliten mit Ausholen, Bahn und voller Warnfläche (`scripts/survivor_balance`, `scripts/hazard_looks`).
-- Tests: `tests/feature_harness.gml` (drei neue Prüfungen). Stufe 3 PASS: regression 628, boss 287, level 46, world 230, feature 1207 (nach einer Korrektur der eigenen Totem-Prüfung). Kanon: [[Progression & Builds]], [[Kampf & Begegnungen]], [[DECISIONS]]; [[Zauber & Passiva]], [[Gegner & Spawns]].
-
-### 2026-12-08 · Claude · Dritter Spieltest des Nutzers gesammelt
-- Diktat beim Spielen als Punkte 27–37 in [[Bugs & Ideen]]: Reaktion frisst den Zustand, Reaktionen als Schlüsselwörter, Oberfläche wie Sammelkarten, „Combo-Hit“, Fusion entschlacken, Samurai-Combo neu, Morgenstern neu, gefährlichere Gegner (mit Vorschlägen), Sturmtotem, Ansturm der Wächter. Nichts umgesetzt; Ausführung erst nach einem Plan.
-
-### 2026-12-08 · Claude · Burg Nebelgrat Teil 4: Ausgestaltung und Einbau
-- Burg aus dem Bausatz gesetzt: `nebelgrat/quellen/ausgestalten_nebelgrat.py` schreibt `platzierung.json` (406 Plätze: Mauern aus Modulen, Tore mit Fallgittern, Räume mit Laternen und Bannern, Ausstattung, Klippen in drei Stufen, Gras und Bodenbeläge) und die Bodenkarten; `build_kit.py --world nebelgrat` schreibt `datafiles/world3d/nebelgrat/` (266 Dateien, 17 MB).
-- Licht: warmes Grundlicht der Räume (`inner_col`, `u_inner_col` in `shaders/sh_w3_world`), Raumlicht bis an die Außenseite der Wände (`scripts/world3d`); Schieferplatten halb so groß (`materialien_nebelgrat.py`).
-- Tests: `tests/world_harness.gml` (Fall `castle`: Bausatz, Ausblenden, Lichter, Fallgitter), `tests/scene_harness.gml`, `tests/tools/record_scene.py` (`w3tour --level 3`). Stufe 3 PASS (regression 628, feature 1201, boss 287, level 46, world 230). `qa` und `visual-qa` gelaufen, Befunde behoben oder in [[Bugs & Ideen]].
-- Doku: [[Welt 3D]], [[Level & Welten]], [[Tests & QA]], [[Visuelles Leitbild & Animation]] 4.3, [[DECISIONS]], Roadmap K50.
-
-### 2026-12-08 · Claude · Burg Nebelgrat Teil 3: Bausatz in Blender
-- 60 Teile, 15 578 Dreiecke: Mauer- und Brüstungsmodule, Pfeiler, Türbogen, Torrahmen, Fallgitter, Bergfried, Turm, Ring- und Wehrmauer, Fels, Klippe, Nebelmeer, Laternen, Banner, Bodenbeläge, alle gewählten Ausstattungsgruppen, fünf Fundorte; dazu eine Feuerschale und eine Wandlaterne. Lichtmarker heißen wie beim Tempel (`licht_feuer|kerze|laterne`).
-- Neu: `nebelgrat/quellen/build_bausatz_nebelgrat.py`, `vorschau_bausatz_nebelgrat.py`, `nebelgrat/bausatz/`. [[Welt 3D]] (Werkzeuge), [[DECISIONS]]. `build_kit.py --world nebelgrat --dry` PASS.
-
-### 2026-12-08 · Claude · Burg Nebelgrat Teil 2: Materialien
-- 36 Materialien der Burg prozedural (1024 Texel, nahtlos): Böden, Schiefer, Holz, Metall, Stoff mit dem Bergzeichen, Pflanzen, Glut und Fenster mit Leuchttextur, sechs Bodenbeläge mit Alpha; jedes einzeln gesichtet.
-- Neu: `FirstGame_ArtPack/world3d/nebelgrat/quellen/materialien_nebelgrat.py`, `nebelgrat/materialien/`. [[Welt 3D]] (Werkzeuge). Keine Spieldateien, keine Tests nötig.
-
-### 2026-12-08 · Claude · Burg Nebelgrat Teil 1: Grundriss, Graumodell, Licht, Level 4
-- Burg aus den Auswahltafeln von Codex als Level 4 (Akt 2, Level 1): Grundriss mit vier Räumen ohne Dach, Oberer Hof als Bossplatz mit fünf Toren, Abgrund; Taglicht (`w3_light_profile`), Innenräume in der Schattenkarte (Blau, `u_inner`), Figurenschatten nach der Sonne.
-- Geändert: `build_grundriss.py`, `write_world_data.py`, `art_paths.py`, `w3_worlds`, `level_worlds`, `guardians`, `world_progression`, `world3d`, `sh_w3_world`, `world_harness` (Fall `castle`), `record_scene.py`, `effect_exceptions.json`; neu `FirstGame_ArtPack/world3d/nebelgrat/grundriss/`.
-- Stufe 3 PASS (world 225), `qa` mit drei behobenen Befunden. [[Visuelles Leitbild & Animation]] 4.3, [[DECISIONS]], Roadmap K50, [[Welt 3D]], [[Level & Welten]], [[Tests & QA]], [[Gegner & Spawns]].
-
-### 2026-12-08 · Claude · Hydra A gesichtet, Einbau zurückgestellt
-- Lieferung von Codex vom 07.12. vollständig: Elementköpfe in sieben Farben, Leuchtbögen, `koepfe.json`, Schwanzschleife aus 24 Bildern. Auf Wunsch des Nutzers nicht eingebaut, nur notiert.
-- Geändert: `docs/Bugs & Ideen.md`, `docs/DECISIONS.md`, `docs/Design/Boss-Design.md` (E4), `docs/HANDOFF.md`. Kein Code, keine Tests nötig.
-
-### 2026-12-08 · Claude · Hydra Teil 3: geschriebener Kampf, Endboss von Level 3, Ausweich-Orakel
-- Ablauf in drei Phasen mit Kopf-Fall und Nachwachsen, Kombinationen, Zwischenphase „Sturmflut“, schrumpfender Arena und Enrage „Ertrinkender Saal“ (`hydra_timeline` über `dragon_ultimate`). Arena-Regel: Der erste Treffer schließt die Halle, Treffer von außen zählen nicht, die Strömung zieht hinein. Die Hydra ist Endboss von Level 3. Köpfe unter Wasser liegen im Becken und werden an der Wasserlinie geschnitten.
-- Geändert: `hydra_attacks`, `hydra_boss`, `dragon_ultimate`, `boss_framework_v2`, `run_lives`, `level_worlds`; Tests `boss_harness` (Lauf `hydra`), `world_harness`, `scene_harness` (`dragonult --boss hydra`); `write_boss_catalog.py` (Hydra im [[Bosskatalog]]).
-- Stufe 3 PASS (boss 287 mit 52 im Lauf `hydra`; feature erst nach Neulauf, wackelnde Prüfung eingetragen). `qa` und `visual-qa`; ihre Befunde sind behoben oder eingetragen. [[Boss-Design]] E4, [[DECISIONS]], [[Bosse]], [[Level & Welten]], [[Tests & QA]], [[Spielablauf & Zustände]], [[Bugs & Ideen]], LOG archiviert.
 

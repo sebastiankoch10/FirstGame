@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, klassen]
-updated: 2026-12-09
+updated: 2026-12-10
 status: verbindlich (Fachgebiet Spielerklassen)
 ---
 # Klassen
@@ -61,6 +61,22 @@ Abnahme nach [[Qualitätsstandard]]:
 - Figur in acht Richtungen (fünf gezeichnet, drei gespiegelt) mit allen Zuständen, Standhöhe 80 px, ein Maßstab für alle Bilder; Import mit `import_character_models.py --check` ohne Befund.
 - Für jede Kombostufe ist die Zeitachse (Attack Timeline) mit Gameplay-, Effekt- und Ton-Ereignissen definiert.
 - Die Suiten `classes` und `visual` sind um die neue Klasse erweitert.
+
+### Zweites wählbares Aussehen (Nutzer 10.12.2026, Plan bestätigt)
+- **Soll:** Für Held, Arkanistin mit Fuchs, Waldläufer und Samurai jeweils eine zusätzliche vollständige Figur. Vor dem Run wählt der Spieler zwischen bestehender und zweiter Optik derselben Klasse. Die Wahl ist kosmetisch; Klassenlogik, Trefferformen und Balancing bleiben gleich.
+- **Zunächst Stilfindung:** Drei stark unterschiedliche Entwürfe je Klasse, insgesamt zwölf. Sie unterscheiden sich in Kleidung, Silhouette, Materialbehandlung und Darstellung; keine bloßen Umfärbungen. Der Fuchs bekommt in jeder Fassung der Arkanistin eine passende eigene Gestaltung.
+- **Auswahlfolge:** Erst Konzeptwahl des Nutzers, danach vollständige Animationen/Richtungen und die Auswahl vor dem Run. Eine Tafel ist kein fertiges Spritesheet. Die alten Figuren bleiben bis zum Einbau verfügbar.
+- **Darstellung:** A moderne Pixel-Art, B grafisch gezeichnete Sprites, C malerisch-körperhafte Sprites; B und C dürfen in diesen Stilversuchen ausdrücklich ohne Pixelraster erprobt werden ([[Visuelles Leitbild & Animation]] 2a). Noch keine globale Entscheidung für einen neuen Produktionsstil.
+- **Tafeln:** `FirstGame_ArtPack/characters/alternativen_2026-12-10/` mit Galerie und vollständigen Prompts; jede Fassung zeigt Vergrößerung, Angriffspose und Größenstudie aus erhöhter Spielperspektive. Die Größenstudie ist ein schematischer Entwurf, keine vermessene Spielaufnahme.
+
+| Klasse | A · Moderne Pixel-Art | B · Grafisch gezeichnet | C · Malerisch und körperhaft |
+|---|---|---|---|
+| Held | Sonnenwanderer | Nachtwächter | Aschenpilger |
+| Arkanistin mit Fuchs | Sternengärtnerin | Dämmerorakel | Moormystikerin |
+| Waldläufer | Falkenpfad | Dachläufer | Grenzgänger |
+| Samurai | Morgenrot | Rabenbanner | Eisenregen |
+
+- **Status:** Konzeptentwürfe zur Auswahl. Konzeptwahl, vollständige Animationen, Einbau, Auswahlmenü und Laufzeitprüfung stehen aus; keine persönliche Abnahme.
 
 ## 3. Klassenprofile (nur Besonderheiten)
 

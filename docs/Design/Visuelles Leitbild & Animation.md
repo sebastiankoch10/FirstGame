@@ -26,10 +26,10 @@ Rang 2 unter [[Leitbild]]. Die Technik (wie es gebaut wird) steht in [[Technisch
 - **Quellen:** Nur das FirstGame-ArtPack und daraus abgeleitete eigene Grafik (Auftrag 22.11.).
   - Keine alten Projektgrafiken als Ersatz, kein Mischbetrieb im aktiven Spiel.
   - Konzeptbilder sind keine fertigen Spritesheets.
-- **Stilreferenz:** Das Master-Referenzbild des Schwertkämpfers (Auftrag 22.11.) gilt für Gesamtstil, Figuren, Skelette, Slash-Effekte, Schatten, Licht und Umgebung.
+- **Aktuelle Grafikreferenzen (Nutzer 10.12.2026):** ausschließlich moderne Spiele; die bisherige Bindung an das Masterbild des Schwertkämpfers ist ersetzt (Abschnitt 2a).
   - Weitere Referenzen: Konzepttafeln in `FirstGame_ArtPack/references/` (Zaubermeisterin, Waldläufer, Drachenangriffe, Hexen, Behemoth).
 - **Stil:**
-  - hochwertige, detailreiche Fantasy-Pixel-Art im Geist klassischer SNES-Action-RPGs, modern umgesetzt;
+  - hochwertige, detailreiche Fantasy-Grafik nach zeitgenössischen Qualitätsreferenzen (Abschnitt 2a); für die Produktion gilt weiterhin das Pixelraster mit den dort genannten Ausnahmen;
   - dunkle Welt, die von Magie und Angriffen beleuchtet wird;
   - deutliche Charakter- und Objektschatten.
 - **Ein Guss:**
@@ -53,7 +53,13 @@ Rang 2 unter [[Leitbild]]. Die Technik (wie es gebaut wird) steht in [[Technisch
   - Text sitzt auf ganzen Pixeln. Die Schrift ist Pixel Operator (CC0). Die Schrift in der Welt (Schadenszahlen) bleibt die eigene Weltschrift.
 - **Talentbaum-Ausnahme (Nutzerwahl 01.12.2026):** Für die Baumfläche gilt die dunkle, sternkartenartige Gestaltung mit feinen Verbindungen aus dem gewählten Konzept; der äußere Menürahmen bleibt im bestehenden Menüstil. Details und Editor-Anforderungen: [[Progression & Builds#Oberfläche]].
 
-## 3a. Referenz Angriffsaufbau und Telegraphing (Auftrag 26.11., Phase 2A)
+## 2a. Moderne Grafikreferenzen und Stilversuche (Nutzer 10.12.2026)
+- **Referenzgrundsatz:** Neue grafische Ausarbeitung orientiert sich ausschließlich an modernen Spielen, auch bei Details, Materialflächen, Silhouetten und Schattierung. Alte Konsolenästhetik und das bisherige Masterbild sind keine verbindlichen Gestaltungsvorlagen mehr. Die historischen Analysen weiter unten dokumentieren technische Beobachtungen, keine aktuelle Grafikrichtung.
+- **Bestätigter Versuch für vier Spielfiguren:** Je drei alternative Erscheinungen: A moderne Pixel-Art, B grafisch gezeichnet, C malerisch und körperhaft. B und C sind für diese Konzepte ausdrücklich ohne Pixelraster erlaubt; die Ausnahme ersetzt keine Produktionsgrafik und entscheidet den späteren Gesamtstil noch nicht. Klassenumfang und konkrete Entwürfe: [[Klassen]] 2 „Zweites wählbares Aussehen“.
+- **Zeitgenössische technische Qualitätsreferenzen:** [Sea of Stars](https://sabotagestudio.com/presskits/sea-of-stars/) (2023: Pixelcluster und dynamisches Licht), [Hades II](https://www.supergiantgames.com/games/hades-ii/) (grafische Silhouetten und Schattenmassen), [No Rest for the Wicked](https://norestforthewicked.com/news/introducing-no-rest-for-the-wicked) (malerische Materialien und Volumen). Keine fremden Figuren oder Assets übernehmen; die FirstGame-Entwürfe sind eigenständig.
+- **Vergleichbarkeit:** Jede Tafel zeigt dieselbe alternative Figur im Stand und Angriff, vergrößert und in einer schematischen Größenstudie. Kleidung, Proportionen und Waffe müssen innerhalb einer Fassung zusammenpassen. Erst nach Nutzerwahl folgen produktionsfähige gerichtete Animationen, Import und Prüfung im Spiel.
+
+## 3a. Historische Analyse Angriffsaufbau und Telegraphing (26.11., technische Beobachtungen)
 - **Quelle:** <https://www.youtube.com/watch?v=AbYWv1KrQwg>, Sequenz 03:43–03:58, besonders 03:56 (<https://www.youtube.com/watch?v=AbYWv1KrQwg&t=223s>). Es ist der Endkampf gegen Dark Gaia in Terranigma.
 - **Zweck:** nur Aufbau, Formsprache und Timing von Angriffsankündigungen, keine Assets, Designs oder Musik.
 - **Methode (ehrlich):** wie bei 3.1 die öffentlichen Storyboard-Bilder der Zeitleiste, hier 320×180 mit nur **einem Bild je ca. 4,9 s** (0:03:36, 03:41, 03:46, 03:51, 03:56, 04:01). Kein Download. Zwischenbilder, Partikel und Timing sind damit **nicht** sichtbar.
@@ -71,7 +77,7 @@ Rang 2 unter [[Leitbild]]. Die Technik (wie es gebaut wird) steht in [[Technisch
   - *Seit 27.11. gilt [[Kampf & Begegnungen]] 5.0 (Die Attacke ist die Warnung):* Füll-Countdown und Fokus-Umriss sind als eigenständige Marker ersetzt; Sammeln, Verdichtung und Elementpartikel bleiben als Vorzeichen der Attacke selbst. Seit 30.11. für alle Gegner umgesetzt.
   - Elementpartikel innerhalb der Form.
 
-## 3. Verbindliche Bewegungsreferenz: Terranigma
+## 3. Historische Bewegungsanalyse: Terranigma (keine aktuelle Grafikreferenz)
 
 **Quelle:**
 - Video: Terranigma – Release Date Trailer, <https://www.youtube.com/watch?v=TyG0oysLGf4>, 118 s.
