@@ -4,6 +4,8 @@ updated: 2026-12-10
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
+- **2026-12-10 · Drachen-Konzepte, Nutzer:** Alle 17 Varianten gewählt; verbindliche Auswahl je Attacke in [[Boss-Design]] E2a. Wiederholte Bilder sind keine zusätzlichen Formen. Konzeptauswahl, noch kein Einbau oder Urteil im Spiel.
+
 - **2026-12-10 · Drachen-Effekte, Nutzer:** Echte 3D-Körper wie die Hydra, aus wiederverwendbaren Grundtechniken; vor Einbau je drei Entwürfe zur Auswahl. Erweitert die Hydra-Ausnahme und ersetzt für den Drachen die Pixel-Effektstücke ([[Boss-Design]] E2a).
 
 ## Antworten des Nutzers (03.12.2026)

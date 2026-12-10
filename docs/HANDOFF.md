@@ -1,11 +1,11 @@
 ---
 tags: [handoff, status]
 updated: 2026-12-10
-agent: Claude
+agent: Codex
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 10.12.2026 (abends)** · Spieltest-Plan K56–K62 läuft: K56 und K57 sind committet, als Nächstes K58.
+**Zuletzt dran: Codex, 10.12.2026** · Auswahl aller 17 Drachenkonzepte dokumentiert ([[Boss-Design]] E2a); noch nicht eingebaut. Parallel läuft Claudes K58-Umsetzung mit fremden uncommitteten Änderungen.
 
 ## Als Nächstes ([[Roadmap & Vertical Slice]] K58–K62, je ein Commit, ohne Rückfragen)
 - **Soll:** [[Progression & Builds]] „Elementarbehältnisse, Elementarkonto und Fusion“, [[Technische Architektur]] 6 (mindestens 30 FPS), [[DECISIONS]] 10.12. abends; Wünsche im Wortlaut: [[Bugs & Ideen]] 58–67 (offen noch 62, 64–67).
@@ -14,7 +14,7 @@ agent: Claude
 3. **K60** Talente jederzeit. 4. **K61** Leistung (perf-Suite, Szenario Rare-Salve, Rares etwa halb so viele Geschosse, `BP_CAP` 300, gebündelt zeichnen). 5. **K62** Designentwurf „Formen mit Identität“. Nicht jetzt: YYC-Compiler.
 
 ## Parallel: Codex (10.12., `85dad23c4`)
-- Drachen-Effekte: 17 Tafeln A/B/C als Konzeptauswahl für echte 3D-Körper wie bei der Hydra (`FirstGame_ArtPack/bosses/dragon_3d_concepts_2026-12-10/`, Soll [[Boss-Design]] E2a). **Offen:** Auswahl des Nutzers, danach Einbau; nicht Teil von K56–K62.
+- Drachen-Effekte: 17 Tafeln A/B/C als Konzeptauswahl für echte 3D-Körper wie bei der Hydra (`FirstGame_ArtPack/bosses/dragon_3d_concepts_2026-12-10/`, Soll [[Boss-Design]] E2a). **Auswahl erfolgt:** siehe [[Boss-Design]] E2a. **Offen:** Einbau und Laufzeitprüfung; nicht Teil von K56–K62. Doku-Prüfung über den Stufen-Runner, kein Gameplay-Code geändert.
 
 ## Stand
 - **K56:** Ladepunkte der Samurai von links, Partikel-Testknöpfe.

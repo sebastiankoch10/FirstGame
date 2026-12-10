@@ -205,7 +205,30 @@ Auftrag: „nicht die Attacke an sich verändern, sondern das Drumherum … hier
 ### E2a – Drachen-Effekte als echte 3D-Körper (Nutzer 10.12.2026)
 - **Soll, Plan bestätigt:** Alle Drachen-Effekte wie bei der Hydra als echte 3D-Körper mit Weltlicht und Tiefenverdeckung. Erweitert die bisherige Hydra-Ausnahme; ersetzt für den Drachen die Pflicht zu Pixel-Effektstücken.
 - **Grundtechniken zuerst (Nutzer):** Ströme mit Kern und Hülle, Wellen, Wirbel, Ausbrüche, Geschosskörper und Splitter wiederverwenden. Unterschiede entstehen durch Form, Bewegung und Zusammensetzung; keine eigene Sondertechnik je Fähigkeit.
-- **Auswahl vor Einbau:** Je drei Bildentwürfe A/B/C mit Vorbereitung, Wirkung und Abklingen für neun Hauptattacken, Biss, Schweifschlag, Kessel, geteilten Atem, Feuerringe, Meteor-Schachbrett, Himmelsbrand und Enrage. Tafeln und vollständige Prompts: `FirstGame_ArtPack/bosses/dragon_3d_concepts_2026-12-10/`. Noch keine Auswahl oder Implementierung; Schaden, Treffergeometrie, Zeiten und Ablauf bleiben erhalten. Himmelsbrand und Enrage setzen dieselben Grundtechniken zusammen.
+- **Auswahl vor Einbau:** Je drei Bildentwürfe A/B/C mit Vorbereitung, Wirkung und Abklingen für neun Hauptattacken, Biss, Schweifschlag, Kessel, geteilten Atem, Feuerringe, Meteor-Schachbrett, Himmelsbrand und Enrage. Tafeln und vollständige Prompts: `FirstGame_ArtPack/bosses/dragon_3d_concepts_2026-12-10/`. Die Konzeptauswahl steht in der folgenden Tabelle; noch nicht implementiert; Schaden, Treffergeometrie, Zeiten und Ablauf bleiben erhalten. Himmelsbrand und Enrage setzen dieselben Grundtechniken zusammen.
+
+
+**Konzeptauswahl des Nutzers (10.12.2026):** Verbindliche Grundlage für den späteren Einbau; keine Abnahme im Spiel. „Flügelspuren“ meint Flügelsturm, „Void Salben“ meint Void-Salven. Wiederholte Tafeln im Chat waren Zwischenfassungen/Korrekturen und keine zusätzlichen Formen.
+
+| Tafel | Attacke | Gewählt |
+|---|---|---|
+| 01 | Feuerstrahl | C |
+| 02 | Feuerbogen | C |
+| 03 | Magmaeruption | A |
+| 04 | Meteoritenregen | C |
+| 05 | Bodeneinschlag | C |
+| 06 | Flügelsturm | A |
+| 07 | Void-Kugeln | A |
+| 08 | Feuerwirbel | A |
+| 09 | Void-Salven | A |
+| 10 | Biss | B |
+| 11 | Schweifschlag | B |
+| 12 | Feuerkessel | C |
+| 13 | Geteilter Atem | B |
+| 14 | Feuerringe | B |
+| 15 | Meteor-Schachbrett | B |
+| 16 | Zwischenphase Himmelsbrand | C |
+| 17 | Enrage Weltenbrand | B |
 
 ## E3 – Alle Bosse als Ultimate-Kampf in 3D (Nutzerauftrag 02.12.2026)
 - Nutzer nach dem zweiten Spieltest: Der Drache ist „erstmal okay, passt halbwegs, auch mit dem 3D … dann die anderen Bosse machen“; „3D für alle Attacken und die übrigen Bosse auch“.

@@ -4,7 +4,7 @@ updated: 2026-12-10
 ---
 # Bugs & Ideen
 
-- **Drache 3D (10.12.2026):** Auswahl A/B/C je Konzepttafel und anschließender Einbau offen; Entwürfe im ArtPack `bosses/dragon_3d_concepts_2026-12-10`, Soll [[Boss-Design]] E2a.
+- **Drache 3D (10.12.2026):** Konzeptauswahl aller 17 Tafeln erfolgt ([[Boss-Design]] E2a); Einbau der gewählten 3D-Grundtechniken und Laufzeitprüfung offen. Entwürfe im ArtPack `bosses/dragon_3d_concepts_2026-12-10`.
 
 Nur Notizen, **nichts davon wurde behoben**. Gefunden beim Lesen von Code und Doku (Claude, 24.–26.11.2026). Status: offen, wenn nicht anders vermerkt. Größere Arbeiten stehen geordnet in [[Roadmap & Vertical Slice]].
 
