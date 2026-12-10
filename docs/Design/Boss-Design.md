@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, bosse]
-updated: 2026-12-09
+updated: 2026-12-10
 status: verbindlich (Fachgebiet Hauptbosse); bis 24.11. unter DESIGN/BOSS_DESIGN.md
 ---
 # Boss-Design: Bosskampf-Philosophie und Umsetzungsstand
@@ -201,6 +201,11 @@ Auftrag: „nicht die Attacke an sich verändern, sondern das Drumherum … hier
 - **Ansagen wie ein Zauberbalken:** Name jeder Mechanik und jeder Phase unter der Bossleiste.
 - Kollisionen mit älteren Festlegungen (vom Nutzer mit diesem Auftrag entschieden): „keine geschlossene Arena“ (E) gilt nicht mehr für den Kessel; „Ergänzen, nicht ersetzen“ der Sequenzen (H2) gilt nicht mehr für den Endboss.
 
+
+### E2a – Drachen-Effekte als echte 3D-Körper (Nutzer 10.12.2026)
+- **Soll, Plan bestätigt:** Alle Drachen-Effekte wie bei der Hydra als echte 3D-Körper mit Weltlicht und Tiefenverdeckung. Erweitert die bisherige Hydra-Ausnahme; ersetzt für den Drachen die Pflicht zu Pixel-Effektstücken.
+- **Grundtechniken zuerst (Nutzer):** Ströme mit Kern und Hülle, Wellen, Wirbel, Ausbrüche, Geschosskörper und Splitter wiederverwenden. Unterschiede entstehen durch Form, Bewegung und Zusammensetzung; keine eigene Sondertechnik je Fähigkeit.
+- **Auswahl vor Einbau:** Je drei Bildentwürfe A/B/C mit Vorbereitung, Wirkung und Abklingen für neun Hauptattacken, Biss, Schweifschlag, Kessel, geteilten Atem, Feuerringe, Meteor-Schachbrett, Himmelsbrand und Enrage. Tafeln und vollständige Prompts: `FirstGame_ArtPack/bosses/dragon_3d_concepts_2026-12-10/`. Noch keine Auswahl oder Implementierung; Schaden, Treffergeometrie, Zeiten und Ablauf bleiben erhalten. Himmelsbrand und Enrage setzen dieselben Grundtechniken zusammen.
 
 ## E3 – Alle Bosse als Ultimate-Kampf in 3D (Nutzerauftrag 02.12.2026)
 - Nutzer nach dem zweiten Spieltest: Der Drache ist „erstmal okay, passt halbwegs, auch mit dem 3D … dann die anderen Bosse machen“; „3D für alle Attacken und die übrigen Bosse auch“.

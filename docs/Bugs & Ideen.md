@@ -4,6 +4,8 @@ updated: 2026-12-10
 ---
 # Bugs & Ideen
 
+- **Drache 3D (10.12.2026):** Auswahl A/B/C je Konzepttafel und anschließender Einbau offen; Entwürfe im ArtPack `bosses/dragon_3d_concepts_2026-12-10`, Soll [[Boss-Design]] E2a.
+
 Nur Notizen, **nichts davon wurde behoben**. Gefunden beim Lesen von Code und Doku (Claude, 24.–26.11.2026). Status: offen, wenn nicht anders vermerkt. Größere Arbeiten stehen geordnet in [[Roadmap & Vertical Slice]].
 
 - **Hydra A einbauen (zurückgestellt, Nutzer 08.12.):** Codex hat am 07.12. die Form A geliefert: breiterer Kiefer, Köpfe ganz in sieben Elementfarben (je 32 Richtungen geschlossen und offen, gemeinsame Leuchtbögen, `koepfe.json`) und einen eigenen Schwanz als Schleife aus 24 Bildern. Für den Schwanz müssen die Körperbilder ohne eingebrannten Schwanz neu ausgegeben werden, die Phase folgt der Bosszeit. Ablage und Maße: `FirstGame_ArtPack/bosses/hydra_2026-12/formstudien/README.md` und `elementkoepfe/README.md`. Erst auf Auftrag des Nutzers einbauen ([[Boss-Design]] E4).

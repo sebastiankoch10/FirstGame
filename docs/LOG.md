@@ -4,6 +4,10 @@ updated: 2026-12-10
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-10 · Codex · Drachen-Effekte: 3D-Konzeptauswahl
+- 17 Tafeln mit je drei Entwürfen aus wiederverwendbaren Grundtechniken; Vorbereitung, Wirkung und Abklingen. Bildgenerierung: eingebautes Imagegen, vollständige Prompts bei den Tafeln im ArtPack. Auswahl und Einbau stehen aus; keine GML- oder Balancing-Änderung.
+- Dateien: `FirstGame_ArtPack/bosses/dragon_3d_concepts_2026-12-10/`, [[Boss-Design]] E2a, [[Leitbild]] G8, [[Visuelles Leitbild & Animation]] 8.4, [[DECISIONS]], [[Bugs & Ideen]], [[HANDOFF]].
+
 ### 2026-12-10 · Claude · K56 Ladepunkte der Samurai, Partikel-Testknöpfe
 - Ladepunkte: ein Punkt je Ladung, von links gefüllt; vor dem Finale nur noch einer (Kollision mit „drei vor dem Finale“, [[DECISIONS]]). `hud_combo_draw`.
 - Sieben Partikel-Knöpfe unter den Testknöpfen (`hud_particle_rects`, `hud_test_particles`, je 100 Partikel wie aufgesammelt über das neue `element_gain`); Aussparung der Markierungen erweitert (`map_marker_screen`).
