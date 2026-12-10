@@ -68,6 +68,10 @@ function style_ramp_begin(_el,_side=0,_tech=false) {
     var sh=sh_fx_ramp;
     if(!shader_is_compiled(sh))return false;
     var r=style_ramp(_el,_side);
+    // own effects grow quieter while many enemy shots fly around the hero (Leitbild G5, bullet hell 09.12.2026): core and
+    // light sink towards the body, body and shadow darken, up to a third (global.bp_quiet, scripts/bullet_patterns)
+    if(_side==0 && variable_global_exists("bp_quiet") && global.bp_quiet>.02 && !global.game_paused){var q=global.bp_quiet*.35;
+        r=[merge_color(r[0],r[2],q),merge_color(r[1],r[2],q),merge_color(r[2],c_black,q*.6),merge_color(r[3],c_black,q*.6)];}
     return style_ramp_set(sh,r,_tech);
 }
 /// Sets a ramp shader (sh_fx_ramp) with the colours _r = [core, light, body, shadow];

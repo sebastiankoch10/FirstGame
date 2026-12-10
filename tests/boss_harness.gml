@@ -55,12 +55,12 @@ function bh_relevant(_horizon) {
     var hb=bh_boss();if(instance_exists(hb) && variable_instance_exists(hb,"hyd"))array_push(out,{legacy:"hydra",b:hb,horizon:_horizon}); // flood and bite (bh_hydra_unsafe)
     // Since 27.11. every boss attack is a bv2 hazard (dragon encounter and miniboss zones merged): no legacy branch.
     // Projectiles of every boss: the flight path until the horizon, with the same hit rule as boss_hazards_step
-    // (point-to-segment distance <= bullet radius + player contact radius).
+    // (since 10.12.2026 the small core in the middle of the body: distance <= min(bullet radius,4) + PLAYER_CORE_R).
     if(variable_global_exists("hostile_bullets") && instance_exists(ObjectPlayer))for(var i=0;i<array_length(global.hostile_bullets);i++) {
         var hb=global.hostile_bullets[i];
         if(!instance_exists(hb.owner))continue;
         var t=min(_horizon,max(0,hb.life-hb.age));
-        array_push(out,{legacy:"bullet",x0:hb.x,y0:hb.y,x1:hb.x+hb.vx*t,y1:hb.y+hb.vy*t,r:hb.radius+ObjectPlayer.contact_radius});
+        array_push(out,{legacy:"bullet",x0:hb.x,y0:hb.y,x1:hb.x+hb.vx*t,y1:hb.y+hb.vy*t,r:min(hb.radius,4)+PLAYER_CORE_R});
     }
     return out;
 }
@@ -70,7 +70,7 @@ function bh_point_unsafe_list(_list,_px,_py) {
     for(var i=0;i<array_length(_list);i++) {
         var e=_list[i];
         if(variable_struct_exists(e,"legacy")) {
-            if(e.legacy=="bullet"){if(boss_point_segment_distance(_px,_py-10,e.x0,e.y0,e.x1,e.y1)<=e.r)return true;}
+            if(e.legacy=="bullet"){if(boss_point_segment_distance(_px,_py-(PLAYER_BODY_FOOT+PLAYER_BODY_TOP)*.5,e.x0,e.y0,e.x1,e.y1)<=e.r)return true;}
             if(e.legacy=="hydra" && instance_exists(e.b) && bh_hydra_unsafe(e.b,_px,_py,e.horizon))return true;
             continue;
         }

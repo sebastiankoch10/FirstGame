@@ -75,16 +75,6 @@
    "status": "bleibt",
    "grund": "Balken, HUD, Menü, Schrift"
   },
-  "boss_combat.hostile_bullet_glow": {
-   "max": 3,
-   "status": "bleibt",
-   "grund": "Markierung"
-  },
-  "boss_combat.hostile_bullet_rim": {
-   "max": 1,
-   "status": "bleibt",
-   "grund": "Markierung"
-  },
   "boss_encounters_v2.bv2_actor_draw": {
    "max": 1,
    "status": "bleibt",

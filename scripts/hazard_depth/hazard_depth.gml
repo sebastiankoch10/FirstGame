@@ -10,8 +10,8 @@
 /// Building blocks (user 02.12.2026: "diesen Effekt will ich fuer ganz viele Attacken ... anpassen mit Farbe, Muster";
 /// for now only the dragon): hzd_tornado and hzd_stream take a palette (hzd_palette: fire, wind, void, earth) and
 /// options for their pattern. Used by the magma eruption, the roaming tornados, the breath, the closing fire rings
-/// (hzd_ring_flow), the falling meteors (hzd_meteor_trail), the burning cells of the meteor board (hzd_cell_embers) and
-/// the wind and void shots (hzd_bullet_fx).
+/// (hzd_ring_flow), the falling meteors (hzd_meteor_trail) and the burning cells of the meteor board (hzd_cell_embers);
+/// the wind and void shots are the Perle of the bullet hell since 10.12.2026.
 /// Rotation and motion run on the effect's own age (a phase from current_time breaks apart after long sessions).
 #macro HZD_LIFT 1.1
 /// Colours of a building block: [deep, mid, bright].
@@ -306,15 +306,6 @@ function hzd_cell_embers(_g,_age,_active,_seed) {
         for(var i=0;i<round(10*q);i++){var h=vfx_hash(i,_seed+c*7)*.5+.5,p=frac(_age*(.7+.5*h)+h),a=h*360+_age*300+p*240,rr=cs*(.12+.22*(1-p)),px=mx+lengthdir_x(rr,a),py=my-8-70*p+lengthdir_y(rr*.4,a);
             hzd_ember(px,py,px,py+5,lengthdir_y(1,a)>0 ? 3 : 2,p<.3 ? pal[2] : pal[1],pal[0],k*sin(p*pi));}
     }
-}
-/// Shots of the wing storm and the void: wind shots turn as small whirlwinds, void orbs pull a layered tail.
-function hzd_bullet_fx(_b) {
-    hz_act_budget(0);global.hzd_mask_boss=true;
-    if(_b.wind){hzd_tornado(_b.x,_b.y+12,15,46,_b.age,0,.9,17,hzd_palette("wind"),.45,false);return;}
-    var pal=hzd_palette("void"),n=round(14*hzd_quality()),t=current_time/1000,ux=lengthdir_x(1,point_direction(0,0,_b.vx,_b.vy)),uy=lengthdir_y(1,point_direction(0,0,_b.vx,_b.vy));
-    for(var i=0;i<n;i++){var h=vfx_hash(i,17)*.5+.5,q=frac(t*(2.4+h)+h),d=6+(30+26*h)*q,side=vfx_hash(i,23)*(3+8*q);
-        var px=_b.x-ux*d-uy*side,py=_b.y-uy*d+ux*side;hzd_ember(px,py,px+ux*4,py+uy*4,h>.6 ? 3 : 2,q<.3 ? pal[2] : (q<.7 ? pal[1] : pal[0]),pal[0],(1-q)*.85);}
-    draw_set_alpha(1);draw_set_color(c_white);
 }
 /// Announcement of the slam (user 02.12.2026: "beim Erdstoss immer noch zu viel Gefahrenwarnung"): no circle on the
 /// ground; dust and pebbles gather at the dragon's feet as it rears up.

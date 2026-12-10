@@ -281,14 +281,14 @@ function bv2_encounter_release(_b) {
         if(_b.v2_attack==1 && instance_exists(_b.v2_child)) {
             var actors=[_b,_b.v2_child];
             for(var side=0;side<2;side++) {
-                var actor=actors[side],origin=bv2_twins_origin(_b,side==1),angle=point_direction(origin.x,origin.y,pl.x,pl.y-10),count=3+min(2,extra);
+                var actor=actors[side],origin=bv2_twins_origin(_b,side==1),angle=point_direction(origin.x,origin.y,pl.x,pl.y-PLAYER_CORE_H),count=3+min(2,extra);
                 for(var i=0;i<count;i++)bv2_bullet(_b,side==0 ? "twins_fire" : "twins_ice",origin.x,origin.y,angle+(i-(count-1)*.5)*14,(side==0 ? 175 : 225)*_b.v2_scaling.projectile_speed,damage,side==0 ? 12 : 9,4.5);
             }
         }
         fg_sfx("twins_"+string(_b.v2_attack));
     } else {
         if(_b.v2_attack==1) {
-            var mouth=bv2_behemoth_mouth(_b),angle=point_direction(mouth.x,mouth.y,pl.x,pl.y-10),count=1+min(2,extra);
+            var mouth=bv2_behemoth_mouth(_b),angle=point_direction(mouth.x,mouth.y,pl.x,pl.y-PLAYER_CORE_H),count=1+min(2,extra);
             for(var i=0;i<count;i++) {
                 var h=bv2_bullet(_b,"swamp_spit",mouth.x,mouth.y,angle+(i-(count-1)*.5)*17,190*_b.v2_scaling.projectile_speed,damage,16,4.5);
                 if(is_struct(h)){h.poison=2;h.splash_radius=55;}

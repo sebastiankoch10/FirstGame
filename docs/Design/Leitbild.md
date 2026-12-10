@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, leitbild]
-updated: 2026-12-09
+updated: 2026-12-10
 status: verbindlich (global, höchster Rang unter den Designdokumenten)
 ---
 # Leitbild: globale Designphilosophie
@@ -131,7 +131,7 @@ Diese Regeln gelten für alle Klassen, Gegner, Bosse und Fähigkeiten, auch kün
 | „Angriffe optisch viel zu klein, mehr visuelle Präsenz“ (Auftrag 22.11.); Zaubermeisterin „größer, eindrucksvoller“ | **Präsenz durch Klarheit, Kontrast, Timing und Ton statt Fläche.** Stufe 1 ist kompakt, aber sofort erkennbar. Die Größe wächst mit der Progression. | Auftrag 25.11. hat Vorrang. Die Erkennbarkeit aus dem 22.11. bleibt Pflicht. |
 | „Zeitweise ein Großteil des Bildschirms von Projektilen bedeckt“ (Auftrag 22.11.) | **Kurze Dichte-Spitzen erlaubt, nie dauerhaft.** Ein erreichbarer Weg bleibt immer sichtbar. | `Boss-Design` F und Auftrag 25.11. (keine Schwierigkeit aus unlesbarem Chaos) |
 | „Während Sprung und Slide unverwundbar“ (Auftrag 22.11., früh) | ~~Trefferhöhen (Boden/hoch/alle)~~, siehe nächste Zeile | Auftrag 22.11. (später) |
-| Trefferhöhen (Boden/hoch/alle; Sprung überspringt Bodenangriffe, Slide unterläuft hohe) | **Keine Höhen.** Jede Attacke trifft; nur Ausweichrolle und Slide-Beginn haben wenige unverwundbare Frames. Flächen prüfen die Füße, Geschosse den Körper (G4). | Nutzerentscheidung 28.11. nach dem ersten Spieltest |
+| Trefferhöhen (Boden/hoch/alle; Sprung überspringt Bodenangriffe, Slide unterläuft hohe) | **Keine Höhen.** Jede Attacke trifft; nur Ausweichrolle und Slide-Beginn haben wenige unverwundbare Frames. Flächen prüfen die Füße, Geschosse ~~den Körper~~ seit 09.12. den kleinen Kern in der Körpermitte (G4). | Nutzerentscheidung 28.11. nach dem ersten Spieltest |
 | Drei aktive Fähigkeiten per Taste (Entscheidung 28.11. vormittags) | **Alle drei aktiven Fähigkeiten lösen automatisch aus.** | Nutzerentscheidung 28.11. nach dem ersten Spieltest |
 | Warnfläche füllt sich vollständig radial (Auftrag 22.11., `docs/_archive/berichte/CLASS_DRAGON_REPORT.md`) | ~~**Dezente Warnung:** voller Umriss ab 0 %, Countdown am Rand, kontrollierte Intensivierung, Aufleuchten beim Einschlag.~~ *Ersetzt am 27.11. durch G19 (Die Attacke ist die Warnung).* Normale Projektile bekommen keine Bodenwarnung. | Boss-System-2.0-Auftrag („teilweise zu präsent“), Bossphilosophie 23.11., Auftrag 25.11.; Nutzerentscheidung 27.11. |
 | Drache: „sehr viele Sprites und Animationen sind ausdrücklich gewünscht“ | **Artikulierter Körper statt immer mehr Sprites.** Mehr Frames sind nur dort erwünscht, wo sie Qualität bringen. | Auftrag 25.11. |

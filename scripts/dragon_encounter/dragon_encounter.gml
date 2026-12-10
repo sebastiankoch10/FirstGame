@@ -178,7 +178,9 @@ function dragon_encounter_bullets(_b,_count,_spacing,_speed,_damage,_parallel=fa
     for(var i=0;i<_count;i++) {
         if(array_length(global.hostile_bullets)>=256)break;
         var dir=g.angle+(_parallel ? 0 : (i-(_count-1)*.5)*_spacing+shift),off=_parallel ? (i-(_count-1)*.5)*46 : 0;
-        array_push(global.hostile_bullets,{owner:_b,x:g.x+lengthdir_x(off,g.angle+90),y:g.y+lengthdir_y(off,g.angle+90),vx:lengthdir_x(_speed,dir),vy:lengthdir_y(_speed,dir),radius:13,age:0,life:4,damage:_damage,dragon_void:true,wind:_b.boss_cast=="wind",volley:_b.boss_cast=="volley"});
+        array_push(global.hostile_bullets,{owner:_b,x:g.x+lengthdir_x(off,g.angle+90),y:g.y+lengthdir_y(off,g.angle+90),vx:lengthdir_x(_speed,dir),vy:lengthdir_y(_speed,dir),radius:13,age:0,life:4,damage:_damage,dragon_void:true,wind:_b.boss_cast=="wind",volley:_b.boss_cast=="volley",
+            bp:_b.boss_cast=="wind" ? 6 : 4,px:0,py:0,curve:0,wob:0,wob_hz:0}); // the Perle of the bullet hell (10.12.2026)
+        var nb=global.hostile_bullets[array_length(global.hostile_bullets)-1];nb.px=nb.x;nb.py=nb.y;
     }
     fg_sfx(_b.boss_cast=="wind" ? "dragon_wind" : "dragon_void");
 }
@@ -229,7 +231,7 @@ function dragon_encounter_move(_b,_dt) {
                         var keep=g.angle;g.angle=keep+_b.enc_waves*13;dragon_encounter_bullets(_b,12,30,150,c.damage);g.angle=keep;
                     } else {
                         var count=(kind=="volley" ? ((_b.enc_waves mod 2)==0 ? 3 : 5) : 3)+_b.v2_scaling.projectiles;
-                        if(kind=="void" && instance_exists(ObjectPlayer))g.angle=point_direction(g.x,g.y,ObjectPlayer.x,ObjectPlayer.y-10); // aimed fans follow the player
+                        if(kind=="void" && instance_exists(ObjectPlayer))g.angle=point_direction(g.x,g.y,ObjectPlayer.x,ObjectPlayer.y-PLAYER_CORE_H); // aimed fans follow the player
                         dragon_encounter_bullets(_b,count,kind=="void" ? 18 : 13,kind=="wind" ? 170 : 220,c.damage,kind=="volley" && (_b.enc_waves mod 2)==0);
                     }
                     _b.enc_waves++;
@@ -386,7 +388,7 @@ function dragon_melee_try(_b) {
     if(_b.v2_enabled)c.damage*=_b.v2_scaling.damage;
     _b.boss_cast=kind;_b.dragon_pose_locked=false;_b.enc_cfg=c;_b.enc_hits=0;_b.enc_waves=0;_b.dragon_next_hit=0;
     _b.enc_zones=[];_b.dragon_magma=[];_b.enc_lanes=[];_b.enc_combo=undefined;_b.enc_combo_fired=false;_b.enc_sweep=undefined;
-    _b.enc_geometry=telegraph_make("sector",ox,oy,k.radius,k.warning,point_direction(ox,oy,pl.x,pl.y-10),k.span);
+    _b.enc_geometry=telegraph_make("sector",ox,oy,k.radius,k.warning,point_direction(ox,oy,pl.x,pl.y-PLAYER_CORE_H),k.span); // shots aim at the core
     var mh=bv2_sector(_b,"dragon_"+kind,ox,oy,k.radius,_b.enc_geometry.angle,k.span,k.warning,k.active,c.damage,k.height); // shared hazard (merged 27.11.)
     if(is_struct(mh)){bv2_cadence(mh,.35,false);mh.enc=true;mh.col=dragon_hazard_color(kind);}
     _b.dragon_melee_cd=m.cooldown;_b.dragon_close_t=0;

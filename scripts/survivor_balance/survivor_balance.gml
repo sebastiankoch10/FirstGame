@@ -385,6 +385,7 @@ function elite_traits_for(_n) {
 function elite_make(_e,_n,_traits) {
     var c=elite_config();_e.elite=true;_e.damage*=c.damage_mult;_e.monster_scale*=c.scale_mult; // life: elite_life after the traits (07.12.2026; until then x3, x5 and level, user 04.12.2026)
     _e.elite_ability=_n mod 2==0 ? "leap" : "toxic";
+    _e.elite_bp_n=_n;_e.elite_bp_t=2.5; // bullet hell: its patterns start with its number (elite_bp_step)
     _e.elite_timer=c.leap_cooldown*.5;_e.elite_leap=undefined;
     _e.elite_traits=is_array(_traits) ? _traits : elite_traits_for(_n);
     _e.max_hp=elite_life(variable_global_exists("round_seconds") ? global.round_seconds : 0)/(elite_has(_e,"shield") ? 1+c.shield_share : 1);_e.hp=_e.max_hp; // every elite lives about life_seconds
@@ -471,6 +472,7 @@ function elite_aura_draw(_e,_back) {
 function elite_step(_e,_dt) {
     var c=elite_config(),own=elite_owner();if(!instance_exists(own) || !instance_exists(ObjectPlayer))return false;
     if(variable_instance_exists(_e,"elite_traits"))elite_traits_step(_e,_dt,own);
+    if(!is_struct(_e.elite_leap))elite_bp_step(_e,_dt,own);
     if(is_struct(_e.elite_leap)) {
         var L=_e.elite_leap,was=L.t;L.t+=_dt;var p=clamp(L.t/c.leap_warning,0,1); // t below 0: the wind-up, it stands
         if(was<0 && L.t>=0)fg_sfx("dodge"); // the jump
@@ -493,6 +495,17 @@ function elite_step(_e,_dt) {
         return true;
     }
     return false;
+}
+/// Bullet hell (09.12.2026, Kampf & Begegnungen 7): an elite fires the patterns of the library in turn, each followed by
+/// its pause (bp_defs rest); only when the hero is in reach and in sight. Values are first design values.
+function elite_bp_step(_e,_dt,_own) {
+    if(!variable_instance_exists(_e,"elite_bp_t")){_e.elite_bp_t=2.5;_e.elite_bp_n=0;}
+    _e.elite_bp_t-=_dt;if(_e.elite_bp_t>0)return;
+    var pl=ObjectPlayer;
+    if(point_distance(_e.x,_e.y,pl.x,pl.y)>460 || !combat_target_visible(_e)){_e.elite_bp_t=.5;return;}
+    static names=["ring_double","spiral","grid","fan_wide","flower","wave"];
+    var nm=names[_e.elite_bp_n mod array_length(names)],D=bp_defs()[$ nm];_e.elite_bp_n++;
+    bp_fire(_e,_own,nm,_e.damage*.8);_e.elite_bp_t=D.waves*D.gap+D.rest;
 }
 /// Visual lift of a leaping elite (arc), used by the Draw event.
 function elite_lift(_e) {

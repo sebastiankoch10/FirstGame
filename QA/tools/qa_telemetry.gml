@@ -86,6 +86,14 @@ function qa_source_snapshot(_owner,_kind="contact") {
     }
     return {boss:"",ability:_kind,uid:0,kind:"unattributed"};
 }
+/// Source of a bullet-hell shot (10.12.2026): bosses as before, otherwise the rank of the shooter and its pattern.
+function qa_bp_source(_em) {
+    var s=variable_struct_exists(_em,"src") ? _em.src : _em.owner;
+    if(!instance_exists(s))return {boss:"",ability:"bullet",uid:0,kind:"unattributed"};
+    if(variable_instance_exists(s,"boss_id") || variable_instance_exists(s,"qa_attack") || variable_instance_exists(s,"qa_source"))return qa_source_snapshot(s,"projectile");
+    var who=variable_instance_exists(s,"forest_role") && s.forest_role!="" ? "forest_"+s.forest_role : (variable_instance_exists(s,"elite") && s.elite ? "elite" : "crowd");
+    return {boss:"",ability:who,uid:0,kind:"enemy_attack",delivery:"bullet_"+(variable_struct_exists(_em,"name") ? _em.name : "shot")};
+}
 function qa_struct_source(_s) {
     return is_struct(_s) && variable_struct_exists(_s,"qa_source") ? _s.qa_source : {boss:"",ability:"unknown",uid:0,kind:"unattributed"};
 }

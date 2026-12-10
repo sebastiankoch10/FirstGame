@@ -17,6 +17,7 @@ function ft_check(_ok,_msg) {
 function ft_init() {
     if(variable_global_exists("ft_ready"))return;
     global.ft_ready=true;global.ft_checks=0;global.ft_failed=false;global.ft_failures=[];global.ft_metrics={};
+    global.bp_crowd_off=true; // the crowd fire of the bullet hell only runs in its own check (10.12.2026)
     global.ft_classes=["Sword","Mage","Ranger","Samurai"];global.ft_class=0;global.ft_stage=0;global.ft_frame=0;
     global.ft_hold_key=-1;global.ft_press_key=-1;global.ft_mouse_press=-1;global.ft_mouse_hold=-1;global.ft_mx=-100;global.ft_my=-100;
     global.ft_shot="";global.ft_world_shot="";global.ft_done=false;
@@ -798,6 +799,59 @@ function ft_controller_tick() {
             ft_check(bc_next>=2 && pl.max_hp-pl.hp<=pl.max_hp*bc_cfg.contact_burst_share+.01,"the next window lets the crowd hit again ("+string(bc_next)+" hits)");
             for(var ce=0;ce<20;ce++)instance_destroy(crowd[ce],false);
             global.round_seconds=bc_t;global.game_paused=bc_paused;pl.hp=pl.max_hp;pl.contact_burst_until=-1;pv3_after_damage(pl);
+            // --- bullet hell (K53, 09.12.2026): library, emitters, the core of the hero, the guard after a hit, melee cuts
+            {
+                var bpk=global.game_paused,bpx=pl.x,bpy=pl.y;global.game_paused=false;global.hostile_bullets=[];bp_reset();global.bp_crowd_off=true; // the crowd fire is checked on its own below
+                var bsrc=ft_spawn_dummy(pl.x+100,pl.y);
+                bp_fire(bsrc,bsrc,"ring",10,undefined,0);bp_step(1/60);var ring_n=array_length(global.hostile_bullets);
+                global.hostile_bullets=[];bp_fire(bsrc,bsrc,"spiral",10,undefined,0);for(var s=0;s<150;s++)bp_step(1/60);var spiral_n=array_length(global.hostile_bullets);
+                global.hostile_bullets=[];bp_fire(bsrc,bsrc,"grid",10,undefined,0);bp_step(1/60);var grid_n=array_length(global.hostile_bullets);
+                ft_check(ring_n>=13 && ring_n<=15 && spiral_n==42 && grid_n==6 && array_length(bp_list())==1,"bullet patterns: a ring leaves an open lane ("+string(ring_n)+" of 16), a spiral fires 14 waves of 3 ("+string(spiral_n)+"), a grid leaves one lane ("+string(grid_n)+" of 7) and keeps its emitter for the next waves");
+                global.hostile_bullets=[];bp_reset();
+                bsrc.elite_bp_t=0;bsrc.elite_bp_n=0;bsrc.damage=10;elite_bp_step(bsrc,1/60,bsrc);
+                ft_check(array_length(bp_list())==1 && bp_list()[0].name=="ring_double" && bsrc.elite_bp_t>3,"an elite fires the first pattern of its list, then rests");
+                global.hostile_bullets=[];bp_reset();pl.hp=pl.max_hp;pl.bullet_guard_until=-1;pl.jump_height=0;
+                var bc0=player_core(pl);
+                array_push(global.hostile_bullets,{owner:bsrc,x:bc0.x-30,y:bc0.y+12,px:bc0.x-30,py:bc0.y+12,vx:600,vy:0,radius:7,age:0,life:5,damage:5,bp:4,curve:0,wob:0,wob_hz:0});
+                boss_hazards_step(.1);var core_miss=pl.bullet_guard_until<global.round_seconds; // 12 px under the core: hit the old body, misses now
+                array_push(global.hostile_bullets,{owner:bsrc,x:bc0.x-30,y:bc0.y,px:bc0.x-30,py:bc0.y,vx:600,vy:0,radius:7,age:0,life:5,damage:5,bp:4,curve:0,wob:0,wob_hz:0});
+                boss_hazards_step(.1);var core_hit=pl.bullet_guard_until>global.round_seconds;
+                array_push(global.hostile_bullets,{owner:bsrc,x:bc0.x-30,y:bc0.y,px:bc0.x-30,py:bc0.y,vx:600,vy:0,radius:7,age:0,life:5,damage:5,bp:4,curve:0,wob:0,wob_hz:0});
+                boss_hazards_step(.1);var guarded=array_length(global.hostile_bullets)==2;
+                ft_check(core_miss && core_hit && guarded,"shots hit only the small core of the hero (12 px below it is a miss), and the next shot flies through for a moment (miss "+string(core_miss)+", hit "+string(core_hit)+", through "+string(guarded)+")");
+                // in a jump the core column from the standing core up to the raised one counts (G4: jumping dodges nothing)
+                global.hostile_bullets=[];pl.bullet_guard_until=-1;pl.jump_height=40;
+                array_push(global.hostile_bullets,{owner:bsrc,x:bc0.x-30,y:bc0.y,px:bc0.x-30,py:bc0.y,vx:600,vy:0,radius:7,age:0,life:5,damage:5,bp:4,curve:0,wob:0,wob_hz:0});
+                boss_hazards_step(.1);var jump_hit=pl.bullet_guard_until>global.round_seconds;pl.bullet_guard_until=-1;
+                array_push(global.hostile_bullets,{owner:bsrc,x:bc0.x-30,y:bc0.y-60,px:bc0.x-30,py:bc0.y-60,vx:600,vy:0,radius:7,age:0,life:5,damage:5,bp:4,curve:0,wob:0,wob_hz:0});
+                boss_hazards_step(.1);var jump_over=pl.bullet_guard_until<global.round_seconds;pl.jump_height=0;pl.bullet_guard_until=-1;
+                ft_check(jump_hit && jump_over,"in a jump a shot at the standing core still hits, one 20 px above the raised core passes (hit "+string(jump_hit)+", over "+string(jump_over)+")");
+                global.hostile_bullets=[];
+                array_push(global.hostile_bullets,{owner:bsrc,x:pl.x+40,y:pl.y-10,vx:0,vy:0,radius:7,age:0,life:5,damage:5});
+                array_push(global.hostile_bullets,{owner:bsrc,x:pl.x-40,y:pl.y-10,vx:0,vy:0,radius:7,age:0,life:5,damage:5});
+                array_push(global.hostile_bullets,{owner:bsrc,x:pl.x+200,y:pl.y-10,vx:0,vy:0,radius:7,age:0,life:5,damage:5});
+                var bcut=bp_cut_arc(pl.x,pl.y-10,0,60,80);
+                ft_check(bcut==1 && array_length(global.hostile_bullets)==2,"a melee arc cuts the shots inside it only ("+string(bcut)+" cut)");
+                // a round sweep of 360 degrees cuts all around, a swept half from 0 to 180 only the shots on that side
+                global.hostile_bullets=[];
+                array_push(global.hostile_bullets,{owner:bsrc,x:pl.x+40,y:pl.y-10,vx:0,vy:0,radius:7,age:0,life:5,damage:5});
+                array_push(global.hostile_bullets,{owner:bsrc,x:pl.x-40,y:pl.y-10,vx:0,vy:0,radius:7,age:0,life:5,damage:5});
+                array_push(global.hostile_bullets,{owner:bsrc,x:pl.x,y:pl.y+30,vx:0,vy:0,radius:7,age:0,life:5,damage:5});
+                var bround=bp_cut_sector(pl.x,pl.y-10,80,-180,180);
+                array_push(global.hostile_bullets,{owner:bsrc,x:pl.x+40,y:pl.y-10,vx:0,vy:0,radius:7,age:0,life:5,damage:5});
+                array_push(global.hostile_bullets,{owner:bsrc,x:pl.x,y:pl.y-60,vx:0,vy:0,radius:7,age:0,life:5,damage:5});
+                array_push(global.hostile_bullets,{owner:bsrc,x:pl.x,y:pl.y+30,vx:0,vy:0,radius:7,age:0,life:5,damage:5});
+                var bhalf=bp_cut_sector(pl.x,pl.y-10,80,0,180);
+                ft_check(bround==3 && bhalf==2 && array_length(global.hostile_bullets)==1,"a round sweep cuts every shot around, a half sweep of 180 degrees only its side (round "+string(bround)+", half "+string(bhalf)+")");
+                // crowd fire (mix by rank, 10.12.2026): an ordinary enemy in reach fires a small fan after its charge; elites never
+                global.bp_crowd_off=false;global.hostile_bullets=[];bp_reset();
+                var cm=ft_spawn_dummy(pl.x+150,pl.y);cm.damage=10;global.bp_crowd_budget=1;bsrc.damage=0;
+                bp_crowd_step(1/60);var crowd_n=array_length(bp_list()),crowd_fan=crowd_n==1 && bp_list()[0].src==cm && bp_list()[0].name=="fan_small" && bp_list()[0].t>.3;
+                bp_reset();cm.bp_next=-1;cm.elite=true;global.bp_crowd_budget=1;bp_crowd_step(1/60);var crowd_elite=array_length(bp_list());
+                ft_check(crowd_fan && crowd_elite==0,"crowd fire: an ordinary enemy in reach fires a small fan after a charge, an elite is left to its own patterns ("+string(crowd_n)+", elite "+string(crowd_elite)+")");
+                instance_destroy(cm,false);global.bp_crowd_off=true;
+                instance_destroy(bsrc,false);global.hostile_bullets=[];bp_reset();pl.bullet_guard_until=-1;pl.hp=pl.max_hp;pl.x=bpx;pl.y=bpy;global.game_paused=bpk;
+            }
             ft_check(talent_find("g_leap").tree=="general" && talent_find("g_roll").req[0][0]=="g_breath","movement talents are small nodes of the general tree");
             // --- hit rules (order 28.11.): no hit heights; flying attacks against the visible body, ground areas against the feet
             {

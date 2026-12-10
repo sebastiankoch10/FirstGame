@@ -1,6 +1,6 @@
 ---
 tags: [system, bosse, generiert]
-updated: 2026-12-08
+updated: 2026-12-10
 ---
 # Bosskatalog
 
@@ -10,7 +10,7 @@ Erzeugt aus dem Code mit `python tests/tools/write_boss_catalog.py`; nicht von H
 - **Zeitplan (alle Level):** Minibosse in Minute 5, 15, 25; Hauptbosse in Minute 10, 20, 30. Der Kampf beginnt bei der Begegnung.
 - **Reihenfolge der Hauptbosse:** fest in Wald und Tempel: Sumpfbehemoth, Die Zwillingshexen, Aschenfluegel; im Versunkenen Tempel: Sumpfbehemoth, Die Zwillingshexen, Die Hydra. In Sumpf und Aschenfrost-Ruinen zufällig.
 - **Fähigkeiten:** Jeder Hauptboss hat neun, die Hydra acht. Der erste Hauptboss eines Runs nutzt drei davon, der zweite sechs, der dritte alle; welche, zieht er je Run zufällig (Übergang seit 30.11., im Testmodus fest 1–3 bzw. 1–6). Drache und Hydra spielen als Endboss einen geschriebenen Kampf mit allen Fähigkeiten.
-- **Treffer:** Es gibt keine Trefferhöhen. Flächen am Boden treffen, wenn die Füße darin stehen; fliegende Geschosse treffen den sichtbaren Körper. Schutz geben nur die Ausweichrolle und der Beginn eines Slides.
+- **Treffer:** Es gibt keine Trefferhöhen. Flächen am Boden treffen, wenn die Füße darin stehen; fliegende Geschosse (alle als Perle des Kugelhagels) treffen einen kleinen Kern in der Körpermitte, danach 0,5 s keine weiteren Geschosse. Schutz geben sonst nur die Ausweichrolle und der Beginn eines Slides.
 - **Warnung und Wirkung:** Warnungen sind blass, die Phase, die Schaden macht, ist kräftig und hat einen hellen Rand.
 - Alle Zahlen sind Grundwerte vor der Skalierung nach Spielzeit. Zeiten in Sekunden.
 

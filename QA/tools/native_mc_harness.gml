@@ -148,14 +148,10 @@ function qa_career_after_run(_reason) {
     if(_reason=="level_complete"){c.level++;c.attempt=0;if(c.level>=c.levels){c.finished=true;c.outcome="campaign_complete";}}
     else {c.attempt++;if(c.attempt>=c.max_attempts){c.finished=true;c.outcome="stuck_at_level_"+string(c.level+1);}}
 }
-/// Clearance between a shot's path and the player's body standing at (_px,_py): the body is the axis from the feet to
-/// the head with PLAYER_BODY_R, as in player_body_hit. <= 0 means the shot would hit. A horizontal shot therefore
-/// needs a much larger step up or down than a vertical one needs sideways, exactly as in the game.
+/// Clearance between a shot's path and the hero standing at (_px,_py), <= 0 means the shot would hit. Since 10.12.2026
+/// shots hit the small core in the middle of the body (player_core_hit); until then the axis from feet to head.
 function qa_body_clearance(_px,_py,_x0,_y0,_x1,_y1,_r) {
-    var ay0=_py-PLAYER_BODY_FOOT,ay1=_py-PLAYER_BODY_TOP,rr=_r+PLAYER_BODY_R;
-    if(_x0!=_x1 && (_x0-_px)*(_x1-_px)<=0){var yy=_y0+(_y1-_y0)*(_px-_x0)/(_x1-_x0);if(yy<=ay0 && yy>=ay1)return -rr;}
-    return min(boss_point_segment_distance(_px,ay0,_x0,_y0,_x1,_y1),boss_point_segment_distance(_px,ay1,_x0,_y0,_x1,_y1),
-        boss_point_segment_distance(_x0,_y0,_px,ay0,_px,ay1),boss_point_segment_distance(_x1,_y1,_px,ay0,_px,ay1))-rr;
+    return boss_point_segment_distance(_px,_py-PLAYER_CORE_H,_x0,_y0,_x1,_y1)-(min(_r,4)+PLAYER_CORE_R);
 }
 function qa_bot_random() {global.qa_bot_rng=(global.qa_bot_rng*48271) mod 2147483647;return global.qa_bot_rng/2147483647;}
 function qa_visible_point(_x,_y,_pad=0) {var r=combat_view_rect(-_pad);return point_in_rectangle(_x,_y,r.left,r.top,r.right,r.bottom);}
@@ -238,7 +234,7 @@ function qa_bot_step(_policy) {
                 if(candidate==0)qa_bot_plan(undefined,max(0,.20-e.skeleton_attack_time),"ground",_policy);
             }
             if(variable_instance_exists(e,"forest_role") && e.forest_role=="snake" && e.forest_cast>=0 && !e.forest_fired && e.forest_cast>=_policy.reaction-.1) {
-                var sd=forest_enemy_config().snake,reach_line=sd.shot*1.5,sx=e.x+lengthdir_x(14,e.forest_aim),sy=e.y-14+lengthdir_y(14,e.forest_aim);
+                var sd=forest_enemy_config().snake,reach_line=sd.shot*1.5,sx=e.x+lengthdir_x(14,e.forest_aim),sy=e.y-PLAYER_CORE_H+lengthdir_y(14,e.forest_aim);
                 var clear_line=qa_body_clearance(px,py,sx,sy,sx+lengthdir_x(reach_line,e.forest_aim),sy+lengthdir_y(reach_line,e.forest_aim),sd.radius);
                 candidate_score-=max(0,16-clear_line)*9*_policy.avoid;
             }

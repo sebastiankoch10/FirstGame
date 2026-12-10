@@ -29,7 +29,7 @@ function forest_enemy_setup(_e,_role) {
     // spirits discharge, the snake bursts (fx_death_style reads the species name)
     _e.monster_species=_role=="snake" ? "forest_crawler_snake" : ("forest_spirit_"+_role);
     _e.max_hp=d.hp*global.monster_hp_multiplier*(tough_config().rare_hp*tough_level_factor());_e.hp=_e.max_hp;_e.damage=d.damage*global.monster_damage_multiplier; // rare: x5 and level (user 04.12.2026)
-    _e.base_move_speed=d.spd;_e.forest_timer=d.gap*random_range(.4,1);_e.forest_cast=-1;_e.forest_fired=false;_e.forest_pose=-1;_e.forest_aim=0;_e.forest_zx=0;_e.forest_zy=0;
+    _e.base_move_speed=d.spd;_e.forest_timer=d.gap*random_range(.4,1);_e.forest_cast=-1;_e.forest_fired=false;_e.forest_pose=-1;_e.forest_aim=0;_e.forest_n=0;_e.forest_bp="";_e.forest_zx=0;_e.forest_zy=0;
     return _e;
 }
 /// Attack of a forest enemy (from master_skeleton_step). Returns the action to show, "" = the usual walk / idle.
@@ -44,11 +44,10 @@ function forest_enemy_step(_e,_dt,_dist) {
         if(_e.forest_cast<d.warn){_e.forest_pose=0;return "attack";}
         if(!_e.forest_fired) {
             _e.forest_fired=true;
-            if(role=="snake") {
-                if(array_length(global.hostile_bullets)<256)array_push(global.hostile_bullets,{owner:own,x:_e.x+lengthdir_x(14,_e.forest_aim),y:_e.y-14+lengthdir_y(14,_e.forest_aim),
-                    vx:lengthdir_x(d.shot,_e.forest_aim),vy:lengthdir_y(d.shot,_e.forest_aim),radius:d.radius,age:0,life:1.5,damage:_e.damage*d.hit,forest:"spit"});
-                fg_sfx("dodge");
-            } else forest_fx_add(role=="fairy" ? "leaves" : (role=="wisp_elite" ? "wisp_big" : "wisp"),_e.forest_zx,_e.forest_zy,.45,0,0,2,true); // the elite has its own larger picture (import_forest_enemies.py), nothing is scaled
+            // bullet hell (09.12.2026): the snake fires an aimed salvo instead of its spit, the others every second
+            // attack a pattern of the library (scripts/bullet_patterns); the shots belong to the spawner and fly on
+            if(_e.forest_bp!="")bp_fire(_e,own,_e.forest_bp,_e.damage*d.hit,undefined,0); // its cast pose is the wind-up
+            else forest_fx_add(role=="fairy" ? "leaves" : (role=="wisp_elite" ? "wisp_big" : "wisp"),_e.forest_zx,_e.forest_zy,.45,0,0,2,true); // the elite has its own larger picture (import_forest_enemies.py), nothing is scaled
         }
         _e.forest_pose=1;
         if(_e.forest_cast>=d.warn+.35){_e.forest_cast=-1;_e.forest_timer=d.gap;}
@@ -56,10 +55,13 @@ function forest_enemy_step(_e,_dt,_dist) {
     }
     _e.forest_timer-=_dt;
     if(_e.forest_timer>0 || _e.hit_stun>0 || _dist<d.cast_from || _dist>d.cast_to || !combat_target_visible(_e))return "";
-    // the target is fixed when the warning appears (Kampf & Begegnungen 5.5)
+    // an area's target is fixed when the warning appears (Kampf & Begegnungen 5.5); a pattern aims when it fires
+    // (bp_fire), forest_aim is only the line the simulation bot expects
     var zone=undefined; // plain: no flat base and no bright rim, the burst is the enemy's effect picture
-    if(role=="fairy"){_e.forest_zx=pl.x;_e.forest_zy=pl.y-10;zone=bv2_zone(own,"forest_fairy",pl.x,pl.y-10,d.radius,d.warn,.25,_e.damage*d.hit,"ground");}
-    else if(role=="snake")_e.forest_aim=point_direction(_e.x,_e.y-14,pl.x,pl.y-24);
+    _e.forest_n=(variable_instance_exists(_e,"forest_n") ? _e.forest_n : 0)+1;
+    _e.forest_bp=role=="snake" ? "salvo" : (((_e.forest_n mod 2)==0) ? (role=="fairy" ? "flower" : (role=="wisp" ? "ring" : "spiral")) : "");
+    if(_e.forest_bp!="")_e.forest_aim=point_direction(_e.x,_e.y,pl.x,pl.y); // shots fly at core height
+    else if(role=="fairy"){_e.forest_zx=pl.x;_e.forest_zy=pl.y-10;zone=bv2_zone(own,"forest_fairy",pl.x,pl.y-10,d.radius,d.warn,.25,_e.damage*d.hit,"ground");}
     else {_e.forest_zx=_e.x;_e.forest_zy=_e.y-10;zone=bv2_zone(own,"forest_wisp",_e.x,_e.y-10,d.radius,d.warn,.25,_e.damage*d.hit,"ground");}
     if(is_struct(zone))zone.plain=true;
     _e.forest_cast=0;_e.forest_fired=false;_e.forest_pose=0;
@@ -87,10 +89,4 @@ function forest_fx_draw() {
         if(f.glow)gpu_set_blendmode(bm_normal);
     }
     draw_set_alpha(1);draw_set_color(c_white);
-}
-/// The snake's spit in flight: the first two phases of its effect, turned into its flight.
-function forest_bullet_draw(_b) {
-    var spr=asset_get_index("spr_fx_en_spit"),up=w3_fx_up(_b.x,_b.y);
-    if(sprite_exists(spr))draw_sprite_ext(spr,floor(_b.age*10) mod 2,round(_b.x),round(_b.y),1,1,point_direction(0,0,_b.vx,_b.vy),c_white,1);
-    w3_fx_end(up);
 }

@@ -75,7 +75,7 @@ updated: 2026-12-10
 
 ## Seit 30.11.
 - **Zufällige Fähigkeiten je Lauf (Übergang):** `boss_v2_init` mischt `v2_order`; freigeschaltet sind die ersten `v2_unlocked` Einträge (`boss_v2_has`). Testmodus, Review-Szenarien und die Altmodus-Suiten behalten 1..9.
-- **Geschosse:** Jedes Geschoss in `global.hostile_bullets` bekommt unter seinem Bild einen leuchtenden Hof mit Schweif und darüber einen hellen Rand (`hostile_bullet_glow`, `hostile_bullet_rim` in `scripts/boss_combat`), in der Lesbarkeitsebene.
+- **Geschosse:** Seit 10.12. ist jedes Geschoss in `global.hostile_bullets` die Perle des Kugelhagels (Feld `bp` = Farbfamilie, [[Kugelhagel]]): die Fächer der Bosse (`bp_shot`), die Schüsse der Zwillinge (Feuer, Eis) und die Spucke des Sumpfbehemoth (`bv2_bullet`, Gift) und die Wind- und Void-Schüsse des Drachen (`dragon_encounter_bullets`, Wind, Dunkelheit). Alle fliegen in Kernhöhe und zielen auf den Kern (`PLAYER_CORE_H`). `bp_draw_all` zeichnet sie als Letztes im Weltpass. Entfernt: `hostile_bullet_glow`, `hostile_bullet_rim`, die Flug-Bilder je Geschoss und `hzd_bullet_fx` (Wirbel und Schweif des Drachen).
 - **Alte Hexen gelöscht:** 112 Sprites `spr_boss_fire_*` / `spr_boss_ice_*` und der Umschalter `BV2_WITCH_ASTRAL`.
 
 

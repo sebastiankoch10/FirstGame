@@ -16,7 +16,8 @@ function bv2_sector(_b,_kind,_x,_y,_radius,_angle,_span,_warning,_active,_damage
 function bv2_ring(_b,_kind,_x,_y,_outer,_inner,_warning,_active,_damage,_height="ground",_extra=undefined) {var h=bv2_hazard(_b,_kind,telegraph_make("ring",_x,_y,_outer,_warning,0,360,_outer-_inner),_active,_damage,_height,false,_extra);return h;}
 function bv2_bullet(_b,_kind,_x,_y,_angle,_speed,_damage,_radius=10,_life=5) {
     if(array_length(global.hostile_bullets)>=256)return false;
-    var b={owner:_b,x:_x,y:_y,vx:lengthdir_x(_speed,_angle),vy:lengthdir_y(_speed,_angle),radius:_radius,age:0,life:_life,damage:_damage,bv2_kind:_kind,poison:0,splash_radius:0,travelled:0,range:point_distance(_x,_y,_b.v2_target_x,_b.v2_target_y)};
+    var b={owner:_b,x:_x,y:_y,vx:lengthdir_x(_speed,_angle),vy:lengthdir_y(_speed,_angle),radius:_radius,age:0,life:_life,damage:_damage,bv2_kind:_kind,poison:0,splash_radius:0,travelled:0,range:point_distance(_x,_y,_b.v2_target_x,_b.v2_target_y),
+        bp:_kind=="twins_fire" ? 1 : (_kind=="twins_ice" ? 2 : 6),px:_x,py:_y,curve:0,wob:0,wob_hz:0}; // the Perle of the bullet hell (10.12.2026)
     array_push(global.hostile_bullets,b);return b;
 }
 /// Attack anchors (Boss-Design H3, order 28.11.): an attack that leaves a body part keeps its origin on that part while

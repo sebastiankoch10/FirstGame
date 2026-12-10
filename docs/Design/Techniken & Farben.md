@@ -1,6 +1,6 @@
 ---
 tags: [design, vfx, technikbuch, farben]
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 # Techniken & Farben (Technikbuch, K46)
 
@@ -26,7 +26,7 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Phasen:** Abwurf mit kurzem Mündungsblitz → Flug → Übergang in den Einschlag.
 - **Stufen:** 1 kompakt, kurzer Schweif · 6 größer, langer Schweif und Glutwind · 9 dazu Haki-Kranz.
 - **Bausteine:** Schweif, Glutwind, Rauch, Funkenkranz (Abwurf). **Spiel:** Höhenschatten, Bogenflug.
-- **Heute:** Feuerball **im Prinzip gut** (Nutzer 04.12.; seit 04.12. kleineres Leuchten: Halo ×0,7, Bodenlicht 85 statt 125); Void-Kugeln des Drachen **brauchbar** (lesbar, flacher Ring mit dunklem Kern); Void-Salven **brauchbar** (Kegel mit Mündungsfächer). Seit 04.12. (K46 Rest) fliegt der Bogen von Codex: Frostlanze (Eis, Stufe nach Rang) und Seelenernte (Dunkelheit) **brauchbar** (lesbar, klein); jedes feindliche Geschoss als Flug in seinem Element, Stufe 1 (Zwillinge Feuer und Eis, Spucke des Behemoth Gift, Wurfkugel des Waldwächters im Bogen, Void-Kugeln des Drachen) **brauchbar**; Schüsse der Minibosse ohne eigene Art fliegen arkan wie bisher.
+- **Heute:** Feuerball **im Prinzip gut** (Nutzer 04.12.; seit 04.12. kleineres Leuchten: Halo ×0,7, Bodenlicht 85 statt 125); Void-Kugeln des Drachen **brauchbar** (lesbar, flacher Ring mit dunklem Kern); Void-Salven **brauchbar** (Kegel mit Mündungsfächer). Seit 04.12. (K46 Rest) fliegt der Bogen von Codex: Frostlanze (Eis, Stufe nach Rang) und Seelenernte (Dunkelheit) **brauchbar** (lesbar, klein); ~~jedes feindliche Geschoss als Flug in seinem Element, Stufe 1 (Zwillinge Feuer und Eis, Spucke des Behemoth Gift, Wurfkugel des Waldwächters im Bogen, Void-Kugeln des Drachen) **brauchbar**; Schüsse der Minibosse ohne eigene Art fliegen arkan wie bisher.~~ **Seit 10.12.2026** fliegt jedes feindliche Geschoss als „Perle“ des Kugelhagels in der Farbe seiner Familie ([[Kampf & Begegnungen]] 7 „Ein Grundgeschoss für alle“); die Wurfkugel des Waldwächters fliegt weiter im Bogen (eine Gefahr am Boden, kein Geschoss).
 - **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/flug/README.md); seit 04.12. eingebaut (Spalten 2–4 als Schleife, gedreht in Flugrichtung), keine persönliche Freigabe.
 
 ![Flug: Frostlanze Rang 6, heute|480](Bilder/Techniken/tech_flug_frostlanze.webp) ![Flug feindlich: Doppelte Salve der Zwillinge, heute|480](Bilder/Techniken/tech_flug_zwillinge.webp)

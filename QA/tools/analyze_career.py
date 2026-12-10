@@ -92,6 +92,9 @@ def cause_of(r):
     kind, ability = src.get('kind'), src.get('ability', '')
     if kind == 'boss_attack': return 'Boss ' + src.get('boss', '?')
     if kind == 'enemy_contact' and ability == 'ObjectMonster': return 'Nahkampf der Horde'
+    if kind == 'enemy_attack' and str(src.get('delivery', '')).startswith('bullet'):  # bullet hell since 10.12.2026
+        return {'forest_snake': 'Salve der Waldschlange', 'forest_fairy': 'Kugelhagel der Waldfee', 'forest_wisp': 'Kugelhagel des Irrwischs',
+                'elite': 'Kugelhagel einer Elite', 'crowd': 'Kugelhagel der Horde'}.get(ability, 'Kugelhagel ' + str(ability))
     if kind == 'enemy_attack': return {'forest_snake': 'Spucke der Waldschlange', 'forest_fairy': 'Flaeche der Waldfee',
                                        'forest_wisp': 'Flaeche des Irrwischs'}.get(ability, 'Angriff ' + str(ability))
     # measurements before 30.11. (QA/data/career-2026-11-30): the forest enemies had no source of their own

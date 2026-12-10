@@ -36,4 +36,5 @@ tech_fx_draw("f",1);tech_fx_draw("k",1);tech_fx_draw("n",1); // enemy techniques
 dult_arena_draw(); // the cauldron of the dragon's written fight (scripts/dragon_ultimate)
 style_side_set(0);
 fxp_draw(FXP_TOP); // sparks and embers inside opaque danger surfaces (beams): over the surface
+bp_draw_all();bp_core_draw(); // the shots of the bullet hell over everything, then the hero's core (visual-qa 10.12.2026: own effects covered them)
 if(w3_on())w3_layer_end(); // instances visible again, matrices back to 2D (scripts/world3d)

@@ -55,7 +55,7 @@ function boss_system_reset() {
     if(is_array(lv_times))for(var i=0;i<8;i++)global.boss_spawn_times[i]=i<array_length(lv_times) ? lv_times[i] : 1000000000;
     global.boss_spawned=array_create(8,false);global.bv2_hazards=[];
     global.boss_rng=irandom(2147483645)+1;
-    global.hostile_bullets=[]; global.active_boss=noone;
+    global.hostile_bullets=[]; global.active_boss=noone;bp_reset(); // pattern emitters (scripts/bullet_patterns)
     global.boss_index=0; global.boss_exists=false;
     global.boss_victory_name=""; global.boss_victory_time=0;
     global.boss_dev_enabled=boss_dev_allowed();
@@ -173,8 +173,8 @@ function boss_fan_pattern(_boss,_angle,_count,_spacing,_speed,_damage) {
     for(var i=0;i<_count;i++) {
         if(array_length(global.hostile_bullets)>=512) break;
         var dir=_angle+(i-(_count-1)*0.5)*_spacing;
-        array_push(global.hostile_bullets,{owner:_boss,x:_boss.x,y:_boss.y-20,
-            vx:lengthdir_x(_speed,dir),vy:lengthdir_y(_speed,dir),radius:5,age:0,life:6,damage:_damage});
+        // the base shot of the bullet hell since 09.12.2026 (scripts/bullet_patterns), same paths as before
+        var b=bp_shot({owner:_boss,fam:bp_family(_boss),dmg:_damage},_boss.x,_boss.y-PLAYER_CORE_H,dir,_speed,0,0,0);if(is_struct(b))b.life=6;
     }
 }
 function boss_ring_pattern(_boss,_safe_angle) {
@@ -190,7 +190,7 @@ function boss_attack_begin(_b,_pattern) {
     if(!instance_exists(_b) || !instance_exists(ObjectPlayer)) return;
     var d=_b.boss_data,pl=ObjectPlayer;
     _b.boss_cast=_pattern; _b.boss_state="windup";
-    _b.boss_cast_angle=point_direction(_b.x,_b.y-20,pl.x,pl.y-10);
+    _b.boss_cast_angle=point_direction(_b.x,_b.y,pl.x,pl.y); // shots fly at core height (PLAYER_CORE_H)
     _b.boss_wave_left=0;
     if(_pattern=="lightning") {
         var warning=_b.boss_phase==1 ? 1.15 : 1.0;
@@ -250,7 +250,7 @@ function boss_step(_b,_dt) {
     if(boss_navigation_step(_b,_dt)) return;
     if(_b.boss_id=="mini_sentinel") {
         _b.mini_auto_timer-=_dt;
-        if(_b.mini_auto_timer<=0 && instance_exists(ObjectPlayer)){boss_fan_pattern(_b,point_direction(_b.x,_b.y-20,ObjectPlayer.x,ObjectPlayer.y-10),1,0,175,_b.boss_data.bullet*global.monster_damage_multiplier);fg_sfx("magic_projectile");_b.mini_auto_timer=1.6;}
+        if(_b.mini_auto_timer<=0 && instance_exists(ObjectPlayer)){boss_fan_pattern(_b,point_direction(_b.x,_b.y,ObjectPlayer.x,ObjectPlayer.y),1,0,175,_b.boss_data.bullet*global.monster_damage_multiplier);fg_sfx("magic_projectile");_b.mini_auto_timer=1.6;}
     }
     _b.boss_timer-=_dt;
     if(_b.mini_seq_left>0 && instance_exists(ObjectPlayer)) { // thorn keeper: the next burst of the running sequence
@@ -317,23 +317,26 @@ function boss_point_segment_distance(_px,_py,_ax,_ay,_bx,_by) {
 function boss_hazards_step(_dt) {
     if(global.game_paused || global.game_over) return;
     var pl=instance_exists(ObjectPlayer) ? ObjectPlayer : noone;
+    // after a shot hit further shots fly through for BP_GUARD seconds (bullet hell, 09.12.2026: no stacking of hits)
+    var guard=instance_exists(pl) && variable_instance_exists(pl,"bullet_guard_until") && global.round_seconds<pl.bullet_guard_until;
     for(var i=array_length(global.hostile_bullets)-1;i>=0;i--) {
         var b=global.hostile_bullets[i];
         if(!instance_exists(b.owner)) {array_delete(global.hostile_bullets,i,1); continue;}
         var old_x=b.x,old_y=b.y;
-        b.x+=b.vx*_dt; b.y+=b.vy*_dt; b.age+=_dt;
+        if(variable_struct_exists(b,"bp"))bp_move(b,_dt);else{b.x+=b.vx*_dt;b.y+=b.vy*_dt;} b.age+=_dt; // pattern shots bend and swing
         var remove=b.age>=b.life || b.x<0 || b.y<0 || b.x>room_width || b.y>room_height;
         var spit=variable_struct_exists(b,"bv2_kind") && b.bv2_kind=="swamp_spit";
         if(spit){b.travelled+=point_distance(old_x,old_y,b.x,b.y);if(b.travelled>=b.range)remove=true;}
-        // flying attacks hit the visible body (feet to head), not only the foot point (order 28.11.)
-        if(!remove && instance_exists(pl) && player_body_hit(pl,old_x,old_y,b.x,b.y,b.radius)) {
+        // flying attacks hit the small core in the middle of the body, in a jump its column (Leitbild G4, 09.12.2026;
+        // from 28.11. the body from feet to head)
+        if(!remove && instance_exists(pl) && !guard && player_core_hit(pl,old_x,old_y,b.x,b.y,b.radius)) {
             var damaged=(spit || spell_bullet_intercept(b,pl)) ? false : player_receive_damage(pl,b.damage,"ground",hurt_config().bullet,"Geschoss"); // bulwark wall, mirror thorns; a bullet takes at least 10 % (09.12.2026)
+            if(damaged){pl.bullet_guard_until=global.round_seconds+BP_GUARD;guard=true;}
             if(variable_struct_exists(b,"wind") && b.wind && damaged){var px=pl.x,py=pl.y;pl.x=clamp(pl.x+b.vx*.35,16,room_width-16);pl.y=clamp(pl.y+b.vy*.35,16,room_height-16);scenery_resolve(pl,px,py);}
             if(variable_struct_exists(b,"dragon_void")){class_fx_burst(b.x,b.y,48,3);light_pulse(b.x,b.y,160,style_ramp(4,1)[1],.8,.2);}
             remove=true;
         }
         if(remove){if(spit){var splash=bv2_zone(b.owner,"swamp_spit",b.x,b.y,max(35,b.splash_radius),0,.18,b.damage,"all");splash.poison=b.poison;}
-            if(variable_struct_exists(b,"forest"))forest_fx_add("spit",b.x,b.y,.3,0,2,2); // the snake's spit bursts
             array_delete(global.hostile_bullets,i,1);}
     }
 }
@@ -348,43 +351,18 @@ function boss_world_step(_dt) {
     if(instance_exists(b)) boss_step(b,combat_dt);
     dwp_step(combat_dt); // world progression of the 3D levels (mist, gates, boss place)
     boss_hazards_step(combat_dt);
+    bp_step(combat_dt); // emitters of the bullet patterns (scripts/bullet_patterns)
     bv2_hazards_step(combat_dt);
     foe_heavy_world_step(combat_dt); // pictures of the enemies' heavy strikes (scripts/foe_heavy)
     if(instance_exists(ObjectPlayer))bv2_status_step(ObjectPlayer,combat_dt);
     if(global.boss_dev_enabled) boss_dev_controls();
 }
-/// Shared mark of every hostile shot (user 30.11.2026: in late minutes one is hit without seeing where the shot came
-/// from). Under the picture of the shot: a glowing halo and a fading tail in one hostile colour; on top: a white-hot rim.
-/// Drawn in the readability layer, so light, weather and post effects never dim it.
-function hostile_bullet_glow(_b) {
-    var r=max(6,_b.radius),dir=point_direction(0,0,_b.vx,_b.vy),pulse=.82+.18*sin(_b.age*18);
-    gpu_set_blendmode(bm_add);draw_set_color(make_color_rgb(255,70,120));
-    if(abs(_b.vx)+abs(_b.vy)>1)for(var k=1;k<=3;k++){draw_set_alpha(.36-.09*k);draw_circle(round(_b.x-lengthdir_x(r*1.15*k,dir)),round(_b.y-lengthdir_y(r*1.15*k,dir)),r*(1.25-.2*k),false);}
-    draw_set_alpha(.26*pulse);draw_circle(round(_b.x),round(_b.y),r*2.3,false);
-    draw_set_alpha(.42*pulse);draw_circle(round(_b.x),round(_b.y),r*1.5,false);
-    gpu_set_blendmode(bm_normal);draw_set_alpha(1);draw_set_color(c_white);
-}
-function hostile_bullet_rim(_b) {
-    draw_set_alpha(.9);draw_set_color(make_color_rgb(255,240,246));draw_circle(round(_b.x),round(_b.y),max(6,_b.radius)+1,true);
-    draw_set_alpha(1);draw_set_color(c_white);
-}
-/// Shared hostile projectiles of every boss (zones and announcements are bv2 hazards since 27.11.).
+/// Attack pictures of the forest enemies; the hostile shots are drawn by bp_draw_all (scripts/bullet_patterns).
 function boss_hazards_draw() {
     forest_fx_draw(); // attack pictures of the forest enemies
     if(!variable_global_exists("hostile_bullets")) return;
-    draw_set_alpha(1);
-    for(var i=0;i<array_length(global.hostile_bullets);i++)hostile_bullet_glow(global.hostile_bullets[i]);
-    for(var i=0;i<array_length(global.hostile_bullets);i++) {
-        var b=global.hostile_bullets[i];
-        // every shot flies as the Flug of the technique book in its element (K46, Techniken & Farben 2.1; Stufe 1 for
-        // enemies); the older pictures behind it are gone (06.12.2026)
-        var ba=variable_struct_exists(b,"age") ? b.age : current_time/1000,bd=point_direction(0,0,b.vx,b.vy);
-        if(variable_struct_exists(b,"bv2_kind"))tech_flug_draw(b.x,b.y,b.bv2_kind=="twins_ice" ? 2 : (b.bv2_kind=="twins_fire" ? 1 : hz_element_of(b.bv2_kind)),0,bd,ba);
-        else if(variable_struct_exists(b,"dragon_void")){hzd_bullet_fx(b);if(b.wind){vfx_wind_spiral(b.x,b.y,42,bd,1);draw_set_alpha(1);draw_set_color(c_white);}else tech_flug_draw(b.x,b.y,4,0,bd,ba);} // whirlwind or layered tail under the shot (scripts/hazard_depth)
-        else if(variable_struct_exists(b,"forest"))forest_bullet_draw(b); // spit of the forest snake
-        else tech_flug_draw(b.x,b.y,4,0,bd,ba);
-        hostile_bullet_rim(b);
-    }
+    // every shot is the Perle of the bullet hell since 10.12.2026 (the Flug pictures, halo and rim of 30.11. and the dragon's
+    // whirlwinds and tails are gone): bp_draw_all, last in the world pass (ObjectController Draw End)
     draw_set_alpha(1); draw_set_color(c_white);
 }
 function boss_hud_draw(_x,_y,_width) {

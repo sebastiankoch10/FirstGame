@@ -1,6 +1,6 @@
 ---
 tags: [index, start]
-updated: 2026-12-06
+updated: 2026-12-10
 ---
 # FirstGame – Startseite
 
@@ -52,6 +52,7 @@ Momentaufnahme des ganzen Kanons als ein Text: [[Designphilosophie_2026-11-25]] 
 - [[Level & Welten]]
 - [[Weltkarte & Laufziele]] (Fundorte, optionale Ziele, Laufstatistik, Karte auf Tab)
 - [[Gegner & Spawns]]
+- [[Kugelhagel]] (Grundgeschoss, Schussmuster, Feuer des Fußvolks, Trefferkern)
 - [[Bosse]]
 - [[Bosskatalog]] (aus dem Code erzeugt: alle Bosse im selben Aufbau)
 - [[Boss-Testmodus]]

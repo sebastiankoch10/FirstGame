@@ -219,6 +219,8 @@ function heavy_ease(_p) {return 1-sqr(1-clamp(_p,0,1));}
 /// Strikes every enemy the head of cut _s has passed by progress _p (from the place and direction where it started).
 function heavy_sweep(_s,_p) {
     var e1=heavy_ease(_p),cx=_s.x,cy=_s.y-10,lo=min(_s.from,lerp(_s.from,_s.to,e1)),hi=max(_s.from,lerp(_s.from,_s.to,e1));
+    // the blade cuts hostile shots in the swept part of its arc, a stab along its reach (bullet hell, 09.12.2026)
+    if(_s.stab)bp_cut_arc(cx,cy,_s.dir,_s.span,_s.r*e1);else bp_cut_sector(cx,cy,_s.r,_s.dir+lo*_s.span,_s.dir+hi*_s.span);
     var types=[ObjectMonster,ObjectBossMonster];
     for(var t=0;t<2;t++)for(var j=0;j<instance_number(types[t]);j++) {
         var e=instance_find(types[t],j);

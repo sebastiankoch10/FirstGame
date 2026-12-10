@@ -2,6 +2,7 @@ if(global.game_paused) exit;
 if(!instance_exists(owner) || lifetime<=0) {instance_destroy(); exit;}
 lifetime--;
 x=owner.x; y=owner.y-10; depth=-owner.y-160; // the swing draws over enemies right in front of the player
+bp_cut_arc(x,y,direction,hit_half_angle,hit_radius); // the swing cuts hostile shots (bullet hell, 09.12.2026)
 var types=[ObjectMonster,ObjectBossMonster];
 for(var t=0;t<2;t++) for(var j=0;j<instance_number(types[t]);j++) {
     var e=instance_find(types[t],j);

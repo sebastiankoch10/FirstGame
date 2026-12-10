@@ -164,6 +164,29 @@ function player_protected_from(_pl,_height="") {
 #macro PLAYER_BODY_FOOT 10
 #macro PLAYER_BODY_TOP 58
 #macro PLAYER_BODY_R 10
+/// Small core in the middle of the hero's body (Leitbild G4, user 09.12.2026): flying shots hit only this point, plus
+/// at most 4 px of their own size; the body from feet to head (player_body_hit) is for everything else.
+#macro PLAYER_CORE_R 4
+/// Height of the core above the feet (2D convention: up is -y). Every hostile shot flies at this height (spawned
+/// PLAYER_CORE_H above its shooter's feet, aimed at the core), so in the 3D level it stands upright PLAYER_CORE_H above
+/// its ground point (b.x, b.y+PLAYER_CORE_H).
+#macro PLAYER_CORE_H 34
+function player_core(_pl) {return {x:_pl.x,y:_pl.y-PLAYER_CORE_H-(variable_instance_exists(_pl,"jump_height") ? _pl.jump_height : 0)};}
+/// Does a shot moving from (_x0,_y0) to (_x1,_y1) touch the core? In a jump the core column from the standing core up
+/// to the raised one counts (G4: jumping dodges nothing).
+function player_core_hit(_pl,_x0,_y0,_x1,_y1,_radius) {
+    var jh=variable_instance_exists(_pl,"jump_height") ? max(0,_pl.jump_height) : 0,cy=_pl.y-PLAYER_CORE_H,r=min(_radius,4)+PLAYER_CORE_R;
+    if(jh<=0)return boss_point_segment_distance(_pl.x,cy,_x0,_y0,_x1,_y1)<=r;
+    return seg_seg_distance(_x0,_y0,_x1,_y1,_pl.x,cy,_pl.x,cy-jh)<=r;
+}
+/// Shortest distance between the segments AB and CD.
+function seg_seg_distance(_ax,_ay,_bx,_by,_cx,_cy,_dx,_dy) {
+    var d1=(_bx-_ax)*(_cy-_ay)-(_by-_ay)*(_cx-_ax),d2=(_bx-_ax)*(_dy-_ay)-(_by-_ay)*(_dx-_ax);
+    var d3=(_dx-_cx)*(_ay-_cy)-(_dy-_cy)*(_ax-_cx),d4=(_dx-_cx)*(_by-_cy)-(_dy-_cy)*(_bx-_cx);
+    if(((d1>0 && d2<0) || (d1<0 && d2>0)) && ((d3>0 && d4<0) || (d3<0 && d4>0)))return 0;
+    return min(boss_point_segment_distance(_ax,_ay,_cx,_cy,_dx,_dy),boss_point_segment_distance(_bx,_by,_cx,_cy,_dx,_dy),
+        boss_point_segment_distance(_cx,_cy,_ax,_ay,_bx,_by),boss_point_segment_distance(_dx,_dy,_ax,_ay,_bx,_by));
+}
 function player_body_hit(_pl,_x0,_y0,_x1,_y1,_radius) {
     var bx=_pl.x,by0=_pl.y-PLAYER_BODY_FOOT,by1=_pl.y-PLAYER_BODY_TOP-(variable_instance_exists(_pl,"jump_height") ? _pl.jump_height : 0),rr=_radius+PLAYER_BODY_R;
     if(max(_x0,_x1)<bx-rr || min(_x0,_x1)>bx+rr || max(_y0,_y1)<by1-rr || min(_y0,_y1)>by0+rr)return false;

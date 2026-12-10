@@ -4,6 +4,12 @@ updated: 2026-12-10
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-10 · Claude · K53 Kugelhagel: ein Geschoss für alle, Muster nach Rang
+- Neues System [[Kugelhagel]] (`scripts/bullet_patterns`): Bibliothek benannter Schussmuster, Emitter mit Aufladen, Feuer des Fußvolks nach Budget; Rare-Gegner und Eliten schießen große Muster, die Schlange eine Salve statt der Spucke.
+- Jedes feindliche Geschoss ist die „Perle“ (neue Sprites `spr_fx_en_shot`, `_glow`, `spr_fx_en_core`), auch bei Zwillingen, Sumpf und Drache. Alle fliegen in Kernhöhe und treffen nur den Kern (`player_core_hit`, Sprungsäule). Danach 0,5 s Schutzzeit. Hiebe zerschneiden Geschosse, eigene Effekte werden bei dichtem Beschuss leiser.
+- Entfernt: `spr_fx_en_spit`, `forest_bullet_draw`, `hostile_bullet_glow/rim`, `hzd_bullet_fx`. Tests: feature (Muster, Kern, Sprung, Schnitte, Fußvolk), boss/regression auf den Kern umgestellt; Telemetrie und Simulationsbot auf den Kern.
+- Doku: [[Kugelhagel]], [[Kampf & Begegnungen]], [[Leitbild]], [[Techniken & Farben]], [[Bosse]], [[Bosskatalog]], [[Gegner & Spawns]], [[Spieler & Bewegung]], [[Klassen & Startwaffen]], [[Effekt-Bestand]], [[DECISIONS]], [[Bugs & Ideen]].
+
 ### 2026-12-10 · Claude · Elemente je Level, Eliten wieder mit Aufschlag
 - Auftrag des Nutzers: Rest des Spieltests 09.12. abends ohne Codex, gefragt wird nur bei Konzeptbildern ([[DECISIONS]] 10.12.).
 - Elemente: Wald Feuer, Blitz, Wind; Tempel Erde, Licht; Versunkener Tempel Eis, Dunkelheit (`scripts/level_worlds`, Prüfung in `tests/level_harness.gml`).
@@ -135,20 +141,3 @@ updated: 2026-12-10
 ### 2026-12-07 · Claude · Hydra Teil 1: die Figur
 - Eigenes Blender-Modell → Pixel (Körper, 32 Kopfstufen offen und geschlossen, Leuchten), Hälse als beleuchtete Röhren mit eigenem Shader in Bändern, Farben und Umriss der Sprites; Becken am Boss-Punkt der Halle, feste Kamera, Trefferformen, gezeigter Biss ohne Treffer; Testraum und Testmodus ([[Boss-Design]] E4, [[Bosse]], [[DECISIONS]]).
 - Neu: `scripts/hydra_boss`, `scripts/hydra_data`, `shaders/sh_hydra_neck`, `spr_hydra_*`, `tests/tools/bosses/build_hydra.py`, Quelle `FirstGame_ArtPack/bosses/hydra_2026-12/`. Geändert: `boss_combat`, `boss_framework_v2`, `boss_test_mode`, `test_room`, `world3d`, `atmosphere`, `art_paths.py`, `world_harness` (Fall `hydra`), `scene_harness`, `boss_v2_harness` (Katalogtest ohne `order_only`), `effect_exceptions.json`, `ide_folders.py` (Ordner Bosse/Hydra).
-
-### 2026-12-07 · Claude · Hydra: Plan abgenommen (noch kein Code)
-- Eigener Boss ohne Codex als Endboss des Versunkenen Tempels: Hälse nach der Technik des Drachen, alle Attacken echte 3D-Körper, enge Arena, Abläufe wie FF14 und PoE2 ([[Boss-Design]] E4, [[DECISIONS]]). Ausnahmen in [[Leitbild]] G8 und [[Visuelles Leitbild & Animation]] 8.4 vermerkt.
-
-### 2026-12-07 · Claude · Menüdurchgang: eine Pixelschrift in drei Größen (Paket F)
-- Alle Menüs, Hinweise und das HUD zeichnen Pixel Operator (CC0) 1:1 statt der eingebauten Schrift in rund 30 krummen Maßstäben: klein 7 px, normal und fett 9 px, Titel 18 px; Bänder und Knöpfe fett ([[Visuelles Leitbild & Animation]] „Schrift“, [[DECISIONS]]). Raster und Kartenstil offen ([[Bugs & Ideen]] Paket F).
-- Neu: `scripts/ui_type`, `fonts/fnt_ui_*`, `tests/tools/ui/import_ui_fonts.py`, Quelle `FirstGame_ArtPack/ui/schrift/`. Geändert: Textaufrufe in 19 Skripten, Heldenkarte, Level-up-Karten, Überschrift des Titelmenüs, die Kopierlisten der Testkopien (`fonts/`), `qa.py`, `resources.py`, `usage_audit.py`, `ide_folders.py`, `art_paths.py`, `feature_harness`.
-- Stufe 3 PASS: `docs`, `effects`, `anchors`, `static`, `regression` 628, `feature` 1201, `boss` 235, `level` 46, `world` 191, `review` 23. `qa` ohne Code-Fehler, `visual-qa` zweimal; Befunde behoben oder in [[Bugs & Ideen]] (Paket F).
-
-### 2026-12-07 · Claude · Gegner des Versunkenen Tempels: Auswahl und Auftrag an Codex (Paket E: 20)
-- Sieben eigene Figuren für den Versunkenen Tempel, je in der Rolle einer Waldfigur (Werte und Verhalten gleich, der Einbau tauscht nur die Figuren); die ungenutzten Sätze im Projekt verworfen ([[Kampf & Begegnungen]] 7, [[DECISIONS]]).
-- Neu: `FirstGame_ArtPack/enemies/AUFTRAG_CODEX_GEGNER_VERSUNKENER_TEMPEL_2026-12.md` (erst Stilprobe, dann Urteil des Nutzers). Geändert: [[Bugs & Ideen]] (20 wartet auf Codex, alte Vermerke „nur auf Wunsch“ angepasst). Kein Spielcode; `docs` PASS.
-
-### 2026-12-07 · Claude · Marker und Minimap (Paket D: 22, 23)
-- Bis zu fünf Marker je Lauf und Level in fünf Farben: Linksklick setzt, Rechtsklick entfernt, auf der Weltkarte und der Minimap; im Lauf steht der Marker an seinem Platz oder ein Pfeil zeigt vom Bildrand dorthin. Minimap als Weltkarte im Kleinen (Nebel, Orte, Ziel, Beute, Sichtfeld, Marker); ein Klick auf sie lässt den Helden nicht laufen ([[Weltkarte & Laufziele]], [[UI, HUD & Menüs]]).
-- Neu: `scripts/map_markers`, Sprites `spr_ui_marker`, `spr_ui_marker_mini`, `spr_ui_marker_set` (gefärbt beim Import, `tests/tools/ui/import_ui_symbols.py`). Geändert: `world_map`, `gameplay_polish`, `hud`, `equipment`, `ObjectPlayer/Step_0`, `tests/feature_harness.gml` (Stufe 21), `tests/world_harness.gml`, `art_paths.py`, `ide_folders.py`, `effect_exceptions.json`; Legende „Waechter“ (Nachtrag zu C).
-- Stufe 3 PASS: `docs`, `effects`, `anchors`, `static`, `regression` 628, `feature` 1201, `boss` 235; nach der Korrektur von `world_map_surface` (die Spaltenschleife der Becken überschrieb den Cache `c`, die Minimap ließ die 3D-Level abstürzen) `level` 46 und `world` 191 neu gelaufen. Befunde von `qa` und `visual-qa` behoben oder in [[Bugs & Ideen]] (Paket D, 1–5).

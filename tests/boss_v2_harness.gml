@@ -72,7 +72,7 @@ function bt_dragon_abilities() {
         var swept=kind=="beam" && variable_instance_exists(b,"enc_sweep") && is_struct(b.enc_sweep);
         if(swept){var sg=b.enc_sweep.g;pl.x=sg.x+lengthdir_x(100,b.enc_sweep.sweep_from);pl.y=sg.y+lengthdir_y(100,b.enc_sweep.sweep_from)+10;}
         boss_step(b,c.warning-.001);bv2_hazards_step(0);bt_check(pl.hp==hp0,"Dragon "+kind+" does not damage during preparation");boss_step(b,.0011);bv2_hazards_step(0); // every dragon hit runs in the shared hazards since 27.11.
-        if(array_contains(["wind","void","volley"],kind)){bt_check(array_length(global.hostile_bullets)>0,"Dragon "+kind+" releases visible actual projectiles");var bullet=global.hostile_bullets[0];pl.x=bullet.x;pl.y=bullet.y+10;boss_hazards_step(.001);}
+        if(array_contains(["wind","void","volley"],kind)){bt_check(array_length(global.hostile_bullets)>0,"Dragon "+kind+" releases visible actual projectiles");var bullet=global.hostile_bullets[0];pl.x=bullet.x;pl.y=bullet.y+(PLAYER_BODY_FOOT+PLAYER_BODY_TOP)*.5;pl.jump_height=0;pl.bullet_guard_until=-1;boss_hazards_step(.001);}
         bt_check(pl.hp<hp0,"Dragon "+kind+" causes real active HP loss");array_push(outcomes,{ability:ability,key:kind,damage:hp0-pl.hp,warning:c.warning});
     }
     global.bt_metrics.dragon_abilities=outcomes;
@@ -122,7 +122,7 @@ function bt_encounter_abilities(_id) {
         var b=bt_spawn(_id),pl=ObjectPlayer,hp0=pl.hp;bt_check(boss_v2_force_attack(b,ability),_id+" accepts ability "+string(ability));
         if((_id=="twins" && ability==1) || (_id=="behemoth" && ability==1)) {
             bt_check(array_length(global.bv2_hazards)==0,_id+" ordinary projectile has no floor warning");bt_tick(b,b.v2_warning+.001);
-            bt_check(array_length(global.hostile_bullets)>0,_id+" ordinary attack releases a real projectile");var bullet=global.hostile_bullets[0];pl.x=bullet.x;pl.y=bullet.y+10;boss_hazards_step(.001);bv2_hazards_step(.001);
+            bt_check(array_length(global.hostile_bullets)>0,_id+" ordinary attack releases a real projectile");var bullet=global.hostile_bullets[0];pl.x=bullet.x;pl.y=bullet.y+(PLAYER_BODY_FOOT+PLAYER_BODY_TOP)*.5;pl.jump_height=0;pl.bullet_guard_until=-1;boss_hazards_step(.001);bv2_hazards_step(.001);
             if(_id=="behemoth")bt_check(array_length(global.bv2_hazards)>0 && global.bv2_hazards[0].activated && pl.boss_poison_time>0,"Poison spit collision immediately activates its zero-warning splash and poison status");
         } else if(_id=="behemoth" && ability==6) {
             bt_tick(b,b.v2_warning+.001);var count=0,minion=noone;with(ObjectMonster)if(variable_instance_exists(id,"boss_minion") && boss_minion){count++;minion=id;}

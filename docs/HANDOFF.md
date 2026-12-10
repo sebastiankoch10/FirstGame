@@ -5,37 +5,34 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 10.12.2026 (tagsüber)** · Rest des Spieltests 09.12. abends, ohne Codex (Nutzer: „kein codex, für diesen auftrag machst du das“; gefragt wird nur bei Konzeptbildern). Teil 1 ist committet: Elemente je Level und Eliten mit Aufschlag. Die Konzeptbilder zu K52–K55 hat der Nutzer entschieden, jeweils nach Empfehlung ([[DECISIONS]] 10.12.).
+**Zuletzt dran: Claude, 10.12.2026 (tagsüber)** · Rest des Spieltests 09.12. abends, ohne Codex (Nutzer: „kein codex, für diesen auftrag machst du das“; gefragt wird nur bei Konzeptbildern). Committet: Teil 1 (Elemente je Level, Eliten) und K53 Kugelhagel. Die Konzeptbilder zu K52–K55 hat der Nutzer entschieden, jeweils nach Empfehlung ([[DECISIONS]] 10.12.).
 
 ## Stand
 - **Welt:** nur 3D (`RoomMenu`, `RoomWorld3D`); Akt 1 Wald → Tempel → Versunkener Tempel ([[Level & Welten]]).
-- **Elemente je Level:**
-  - Wald: Feuer, Blitz, Wind.
-  - Tempel: Erde, Licht.
-  - Versunkener Tempel: Eis, Dunkelheit.
-- **Eliten** treffen wieder mit ×1,25 und sind ×1,2 groß; die Rare-Gegner des Waldes treffen mit ihrem eigenen Schaden.
+- **K53 Kugelhagel ([[Kugelhagel]]):**
+  - Jedes feindliche Geschoss ist die „Perle“, auch bei Bossen und beim Drachen.
+  - Alle fliegen in Kernhöhe und treffen nur den Kern; im Sprung zählt die Säule. Danach gilt eine Schutzzeit von 0,5 s.
+  - Das Fußvolk feuert nach einem Budget, Eliten und Rare-Gegner schießen große Muster.
 - **Gewählt (10.12.):**
-  - K53: Grundgeschoss „Perle“, Mischung nach Rang.
   - K52: Auto-Hits als Band wie die Samurai.
   - K55: HUD A, Leiste mit Kugeln auf dem Raster der Welt.
-  - K54: Technik „Kern mit Schwarm“ und die Formenliste (10 aktive und 5 passive Formen).
-- **Balancing:** keine neuen Zahlen. Die Eliten nutzen die festgelegten ×1,25 und ×1,2, die seit 04.12. hinter einem Kommentar standen.
+  - K54: Technik „Kern mit Schwarm“, Formenliste mit 10 aktiven und 5 passiven Formen.
+- **Balancing:** keine neuen Zahlen. Die Werte des Kugelhagels sind erste Designwerte ([[Bugs & Ideen]] K53).
 
-## Tests (10.12., Teil 1)
-- **Stufe 3 PASS:** docs, static, anchors, effects, regression 628, feature 1234, boss 287, level 46, world 165.
+## Tests (10.12., K53)
+- **Stufe 3 PASS:** docs, effects, anchors, static, regression 628, feature 1262, boss 287, level 46, visual 30, world 165.
+- **Prüfer:** `qa` und `visual-qa` sind gelaufen; ihre Befunde sind behoben oder offen notiert.
 - **Simulationen:** NOT RUN.
 
 ## Als Nächstes (Reihenfolge des Agenten)
-1. **K53 Kugelhagel:**
-   - Code liegt vorbereitet im Scratchpad (`bullet_patterns.gml`, `b_apply.py`).
-   - Neu dazu: Perle als Sprite und Feuer des Fußvolks.
-2. **K55 HUD A**, scharf bei 1080p.
-3. **K52 Auto-Hits als Band.**
-4. **K54 Formen und Elementkugeln:** der größte Teil, eigener Plan im Auftrag.
+1. **K55 HUD A**, scharf bei 1080p. Die Entwürfe liegen im Scratchpad der Sitzung (`k55_*.gml`, `k55_apply.py`, `k55_tests.py`).
+2. **K52 Auto-Hits als Band** (Technik `heavy_band_mesh` / `sh_heavy_band`).
+3. **K54 Formen und Elementkugeln:** der größte Teil, eigener Plan im Auftrag.
 - Die Konzeptbilder liegen im Scratchpad der Sitzung (`k52/`, `k53/`, `k54/`, `k55/`).
 
 ## Offen (Information)
-- **Ruckler:** Das Schließen der Tore kostet etwa 21 ms in einem Bild ([[Bugs & Ideen]]).
+- **K53:** Werte ungetestet, kein eigener Geschosston, Bildzeit bei 600 Geschossen nicht gemessen, Farbnähe der Familie Arkan ([[Bugs & Ideen]]).
+- **Ruckler:** Das Schließen der Tore kostet etwa 21 ms in einem Bild.
 - **Reste des 2D-Walds; Spieler im Gedränge verdeckt:** [[Bugs & Ideen]].
 - **Wartet auf Codex** (gilt nicht für diesen Auftrag): Samurai-Combos, Symbole der Reaktionen, Morgenstern, Gegner des Versunkenen Tempels, Waldböden.
 - **GameMaker:**

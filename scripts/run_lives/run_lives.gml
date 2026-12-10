@@ -33,7 +33,7 @@ function run_life_resume_step() {
     var pl=ObjectPlayer,c=run_lives_config();
     apply_passives(pl);pl.hp=pl.max_hp;pl.hud_hp_trail=pl.hp;pl.guard_time=c.guard;
     with(ObjectMonster)if(hp>0 && !boss_is_actor(id) && !(variable_instance_exists(id,"boss_minion") && boss_minion) && point_distance(x,y,pl.x,pl.y)<c.clear_radius)instance_destroy();
-    global.hostile_bullets=[];global.bv2_hazards=[];dult_reset_all(); // the written fight of the dragon starts over
+    global.hostile_bullets=[];bp_reset();global.bv2_hazards=[];dult_reset_all(); // the written fight of the dragon starts over
     with(ObjectBossMonster)if(hp>0) {
         hp=max_hp;boss_phase=1;
         if(variable_instance_exists(id,"v2_enabled") && v2_enabled){bv2_clear_owner(id);enc_zones=[];dragon_magma=[];v2_cycle=0;boss_encounter_state(id,"recovery",2);}

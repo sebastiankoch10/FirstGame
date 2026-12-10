@@ -90,8 +90,9 @@ Woraus jeder Effekt im Spiel heute besteht und was ihm zur Regel „Ein Aussehen
 ## 6. Gegner im Wald
 | Effekt | Machart | Stelle | Stand |
 |---|---|---|---|
-| Schlag, Pfeil, Beben, Spucke | Codex `spr_fx_en_slash/dart/quake/spit` | `forest_enemies forest_fx_draw` | ok; `quake` falsch zugeschnitten (07.12., [[Bugs & Ideen]]) |
+| Schlag, Pfeil, Beben | Codex `spr_fx_en_slash/dart/quake` (die Spucke `spr_fx_en_spit` ist seit 10.12. entfernt, die Schlange schießt eine Salve des Kugelhagels) | `forest_enemies forest_fx_draw` | ok; `quake` falsch zugeschnitten (07.12., [[Bugs & Ideen]]) |
 | Blätter der Fee, Irrlicht | Codex `spr_fx_en_leaves/wisp`; seit 06.12. in der Größe des Imports, das Elite-Irrlicht mit eigenem Bild `spr_fx_en_wisp_big` | `forest_enemies forest_enemy_step` | ok |
+| Kugelhagel: Perle, Hof, Kern des Spielers | Claude 10.12. (ohne Codex, Konzept „Perle“ vom Nutzer gewählt): `spr_fx_en_shot` (4 Bilder 13×13, Graustufen für die Rampe), `spr_fx_en_shot_glow` (21×21, additiv), `spr_fx_en_core` (5×5) | `bullet_patterns bp_draw_all`, `bp_core_draw` | neu, ungeprüft im Spiel ([[Kugelhagel]]) |
 | Eliten: Körperaura, Frost, Stampfen | Codex `aura_aufrecht`, `aura_niedrig`, `einschlag` | `survivor_balance`, `hazard_looks hz_tech_activate` | ok |
 
 ## 7. Welt
@@ -110,7 +111,7 @@ Woraus jeder Effekt im Spiel heute besteht und was ihm zur Regel „Ein Aussehen
 
 ## 9. Keine Effektform (bleibt per Code; OK des Nutzers 06.12.)
 - **Warn- und Trefferflächen:** `geo_fill`, `geo_fill_band`, `telegraph_*`, `hz_look_warning`, `hzd_slam_warning`. Sie sind die Trefferform selbst und müssen exakt bleiben.
-- **Markierungen:** `hostile_bullet_glow/rim`, `miniboss_marker_draw`, `boss_direction_draw`, `dwp_world_hint_draw`, `pickup_hint_draw`, `player_hit_outline_draw`.
+- **Markierungen:** ~~`hostile_bullet_glow/rim`~~ (seit 10.12. entfernt, alle Geschosse sind Perlen), `miniboss_marker_draw`, `boss_direction_draw`, `dwp_world_hint_draw`, `pickup_hint_draw`, `player_hit_outline_draw`.
 - **Schatten:** `fx_soft_shadow`, `fx_char_shadow`, `master_shadow_draw`, `w3_shadow_*`, `hz_pre_shadow`; die Schatten- und Wasserkarte der 3D-Welt (`w3_shade_build`, Datentextur, seit 06.12.).
 - **Balken und HUD:** Lebensbalken und Zustände in `enemy_draw`, `player_health_draw`, `boss_hud_draw`, `combo_hud_draw`, `hud_minimap`, `element_hud_draw`, Menüs (ganze Skripte unter `ui_scripts` der Ausnahmeliste).
 - **Licht:** `vfx_glow_line`, `vfx_glow_disc`, `hz_soft_glow`, `hz_glow_radial`, `fx_attacks_draw`, `atmos_*`, Hitzeflimmern.
