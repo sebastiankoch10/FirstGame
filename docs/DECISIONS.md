@@ -4,6 +4,8 @@ updated: 2026-12-10
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
+- **2026-12-10 · Alternative Spielfiguren, Nutzerauswahl:** Held C (Aschenpilger), Arkanistin mit Fuchs A (Sternengärtnerin), Waldläufer C (Grenzgänger), Samurai C (Eisenregen). Die gewählte Darstellungsweise gilt auch für die späteren Animationsbögen der jeweiligen Zusatzoptik: C malerisch ohne erzwungenes Pixelraster, A moderne Pixel-Art. Keine globale Stilumstellung und keine Abnahme im Spiel ([[Klassen]] 2, [[Visuelles Leitbild & Animation]] 2a).
+
 - **2026-12-10 · Alternative Spielfiguren und Grafikrichtung, Nutzer (Plan bestätigt):** Je eine zweite vor dem Run wählbare kosmetische Optik für vier Klassen, zunächst drei stark unterschiedliche Entwürfe je Figur mit passendem Fuchs. Ausschließlich moderne Spiele als Grafikreferenzen; alte SNES-/Masterbild-Vorgaben ersetzt. Die gezeichnete und malerische Konzeptfassung dürfen ohne Pixelraster erprobt werden; erst nach Konzeptwahl folgen vollständige Animationen und Einbau ([[Klassen]] 2, [[Visuelles Leitbild & Animation]] 2a).
 
 - **2026-12-10 · Drachen-Konzepte, Nutzer:** Alle 17 Varianten gewählt; verbindliche Auswahl je Attacke in [[Boss-Design]] E2a. Wiederholte Bilder sind keine zusätzlichen Formen. Konzeptauswahl, noch kein Einbau oder Urteil im Spiel.

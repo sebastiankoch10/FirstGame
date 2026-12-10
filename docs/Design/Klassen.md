@@ -76,7 +76,8 @@ Abnahme nach [[Qualitätsstandard]]:
 | Waldläufer | Falkenpfad | Dachläufer | Grenzgänger |
 | Samurai | Morgenrot | Rabenbanner | Eisenregen |
 
-- **Status:** Konzeptentwürfe zur Auswahl. Konzeptwahl, vollständige Animationen, Einbau, Auswahlmenü und Laufzeitprüfung stehen aus; keine persönliche Abnahme.
+- **Konzeptauswahl des Nutzers (10.12.2026):** Held **C – Aschenpilger**, Arkanistin mit Fuchs **A – Sternengärtnerin**, Waldläufer **C – Grenzgänger**, Samurai **C – Eisenregen**. Die Arkanistin einschließlich Fuchs bleibt in moderner Pixel-Art; die drei anderen zusätzlichen Optiken werden malerisch-körperhaft ohne erzwungenes Pixelraster ausgearbeitet. Die Wahl gilt je Zusatzoptik, nicht als globale Umstellung sämtlicher Grafik.
+- **Status:** Alle vier Konzepte gewählt. Vollständige gerichtete Animationen, Einbau, Auswahlmenü und Laufzeitprüfung stehen aus. Konzeptwahl ist keine persönliche Abnahme im Spiel.
 
 ## 3. Klassenprofile (nur Besonderheiten)
 

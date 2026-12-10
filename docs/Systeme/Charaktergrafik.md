@@ -15,7 +15,7 @@ Die vier Spielfiguren (Schwertmeister, Arkanistin, Waldläufer, seit 29.11. Samu
 - **Waffe:** Teil der Zeichnung. Ausrüstung ist an der Figur nicht zu sehen und wirkt nur über Werte ([[Visuelles Leitbild & Animation]] 5.5a).
 
 ## Konzeptquellen ohne Einbau (10.12.2026)
-- `FirstGame_ArtPack/characters/alternativen_2026-12-10/`: zwölf alternative Figurenentwürfe (A/B/C je Klasse), bei der Arkanistin mit Fuchs; Galerie `index.html`, vollständiger Promptsatz `prompts.json`. Noch keine Laufzeit-Sprites oder Auswahl vor dem Run. Soll und Auswahlfolge: [[Klassen]] „Zweites wählbares Aussehen“, Darstellungsversuche: [[Visuelles Leitbild & Animation]] 2a.
+- `FirstGame_ArtPack/characters/alternativen_2026-12-10/`: zwölf alternative Figurenentwürfe (A/B/C je Klasse), bei der Arkanistin mit Fuchs; Galerie `index.html`, vollständiger Promptsatz `prompts.json`. Gewählt: Held C, Arkanistin mit Fuchs A, Waldläufer C, Samurai C. Noch keine neuen Laufzeit-Sprites oder Auswahl vor dem Run. Soll und Auswahlfolge: [[Klassen]] „Zweites wählbares Aussehen“, Darstellungsversuche: [[Visuelles Leitbild & Animation]] 2a.
 
 ## Wichtige Dateien
 - **Sprites:** `spr_fg_<actor>_<zustand>_<richtung>`

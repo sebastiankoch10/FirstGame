@@ -4,7 +4,7 @@ updated: 2026-12-10
 ---
 # Bugs & Ideen
 
-- **Alternative Spielfiguren (10.12.2026):** Konzeptwahl aus zwölf Entwürfen, danach vollständige gerichtete Animationen und kosmetische Auswahl vor dem Run offen ([[Klassen]] 2; Quellen `characters/alternativen_2026-12-10`).
+- **Alternative Spielfiguren (10.12.2026):** Gewählt: Held C, Arkanistin mit Fuchs A, Waldläufer C, Samurai C. Vollständige gerichtete Animationen, Einbau und kosmetische Auswahl vor dem Run offen ([[Klassen]] 2; Quellen `characters/alternativen_2026-12-10`).
 
 - **Drache 3D (10.12.2026):** Konzeptauswahl aller 17 Tafeln erfolgt ([[Boss-Design]] E2a); Einbau der gewählten 3D-Grundtechniken und Laufzeitprüfung offen. Entwürfe im ArtPack `bosses/dragon_3d_concepts_2026-12-10`.
 

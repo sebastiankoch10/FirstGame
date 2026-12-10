@@ -5,13 +5,14 @@ agent: Codex
 ---
 # Übergabe
 
-**Zuletzt dran: Codex, 10.12.2026** · Zwölf alternative Charakterentwürfe zur Auswahl. Plan bestätigt; noch kein neuer Charakter im Spiel.
+**Zuletzt dran: Codex, 10.12.2026** · Alternative Charakterkonzepte gewählt: Held C, Arkanistin mit Fuchs A, Waldläufer C, Samurai C. Noch kein neuer Charakter im Spiel.
 
 ## Aktueller Auftrag: zweite wählbare Optik je Klasse
-- Drei Entwürfe je Held, Arkanistin mit Fuchs, Waldläufer und Samurai: A moderne Pixel-Art, B grafisch gezeichnet, C malerisch-körperhaft. B/C dürfen im Stilversuch ohne Pixelraster sein.
+- Drei Entwürfe je Held, Arkanistin mit Fuchs, Waldläufer und Samurai: A moderne Pixel-Art, B grafisch gezeichnet, C malerisch-körperhaft. Gewählte C-Zusatzoptiken werden auch für die Animationen ohne erzwungenes Pixelraster ausgearbeitet; Arkanistin/Fuchs A als Pixel-Art.
 - Galerie, zwölf Tafeln und vollständige Imagegen-Prompts: `FirstGame_ArtPack/characters/alternativen_2026-12-10/`.
 - **Soll:** [[Klassen]] 2 „Zweites wählbares Aussehen“, [[Visuelles Leitbild & Animation]] 2a, [[Leitbild]] G8/G10.
-- **Offen:** Konzeptwahl des Nutzers, danach vollständige Animationen/Richtungen, Einbau und kosmetische Auswahl vor dem Run. Keine persönliche Abnahme.
+- **Auswahl:** Held C (Aschenpilger), Arkanistin mit Fuchs A (Sternengärtnerin), Waldläufer C (Grenzgänger), Samurai C (Eisenregen).
+- **Offen:** vollständige Animationen/Richtungen, Einbau und kosmetische Auswahl vor dem Run. Konzeptwahl ist keine persönliche Abnahme im Spiel.
 - Neue grafische Ausarbeitung orientiert sich ausschließlich an modernen Spielen; alte SNES-/Masterbild-Vorgaben ersetzt. Noch keine Festlegung auf einen neuen Produktionsstil.
 
 ## Parallel laufende Arbeit (fremde Änderungen)
@@ -24,6 +25,6 @@ agent: Codex
 ## Prüfung und Lieferung
 - Konzeptdateien und Dokumentation; kein GML oder Balancing geändert.
 - Laufzeit, Gameplay, Animationen und Leistung der neuen Optiken: NOT RUN.
-- Doku-Suite `python tests/tools/qa.py --suites docs`: PASS (68 s).
+- Doku-Suite `python tests/tools/qa.py --suites docs`: PASS (Auswahl-Nachtrag, 68 s).
 - Bild-/Galerieprüfung: PASS (12 PNGs, 12 Prompts, vier Klassen, lokale Links). Keine persönliche Freigabe.
 - Kein Push. GameMaker bei externen Änderungen neu laden.

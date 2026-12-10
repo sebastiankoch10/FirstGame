@@ -4,6 +4,10 @@ updated: 2026-12-10
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-10 · Codex · Alternative Spielfiguren gewählt
+- Nutzerauswahl: Held C, Arkanistin mit Fuchs A, Waldläufer C, Samurai C; verbindlich in [[Klassen]] 2. Die jeweilige Darstellung gilt für die späteren Zusatzoptiken, keine globale Stilumstellung. Galerie und Prompts markieren die Auswahl; Animationen und Einbau stehen aus.
+- Dateien: ArtPack `characters/alternativen_2026-12-10/index.html` und `prompts.json`, [[Klassen]], [[Visuelles Leitbild & Animation]], [[Leitbild]], [[Charaktergrafik]], [[DECISIONS]], [[Bugs & Ideen]], [[HANDOFF]].
+
 ### 2026-12-10 · Codex · Alternative Spielfiguren: zwölf Stilentwürfe
 - Drei eigenständige Alternativen je Klasse (Arkanistin mit Fuchs): moderne Pixel-Art, grafisch gezeichnet, malerisch-körperhaft; Größen- und Angriffsstudien, Galerie und vollständige Imagegen-Prompts im ArtPack. Konzeptwahl, Animationen und kosmetische Auswahl vor dem Run stehen aus.
 - Dateien: `FirstGame_ArtPack/characters/alternativen_2026-12-10/`, [[Klassen]], [[Visuelles Leitbild & Animation]], [[Leitbild]], [[Assets & Pipeline]], [[Charaktergrafik]], [[DECISIONS]], [[Bugs & Ideen]], [[HANDOFF]].
