@@ -1081,7 +1081,7 @@ function ft_controller_tick() {
             global.game_paused=false;global.normal_pause_active=false;run_life_resume_step();
             ft_check(lv_paused && pl.hp==pl.max_hp && pl.guard_time>0 && !instance_exists(lv_en) && !run_life_pending(),"a death with a life left pauses on the talent tab, then the figure stands up on the spot with full life and close enemies are gone");
             global.run_lives=1;ft_check(!run_life_lost(pl) && run_lives_left()==1,"with the last life a death ends the run");
-            ft_check(string_pos("Testhieb (",lv_cause)==1 && string_pos(" % der Leben)",lv_cause)>0,"the death recap names the lethal attack and its share of the life: "+lv_cause);
+            ft_check(string_pos("Testhieb (",lv_cause)==1 && string_pos(" % der Lebenspunkte)",lv_cause)>0,"the death recap names the lethal attack and its share of the life: "+lv_cause);
             run_lives_reset();pl.guard_time=0;pl.last_stand_used=lv_ls;pl.hp=pl.max_hp;pause_tab_set(0);
             // talent window and test presets (user order 01.12.2026)
             var tk_r=json_stringify(global.talent_ranks),tk_rm=json_stringify(global.talent_ranks_meta),tk_p=global.talent_points,tk_pm=global.talent_points_meta,tk_s=global.talent_spent,tk_sm=global.talent_spent_meta;

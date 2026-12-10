@@ -1,6 +1,6 @@
 ---
 tags: [system, spieler]
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 # Spieler & Bewegung
 
@@ -18,7 +18,7 @@ Steuerung, Bewegung, Sprung, Sturz, Slide und Ausweichrolle, Treffer am Spieler,
 - `scripts/gameplay`: `player_contact` mit Obergrenze für Berührungsschaden normaler Gegner (`contact_burst_left`, Werte in `loot_config`, `scripts/atmosphere`): höchstens 12,5 % des maximalen Lebens je 0,5 s (bis 09.12. 35 %); Bosse und Gefahren sind ausgenommen. Jeder Treffer eines normalen Gegners nimmt mindestens 7 % des Lebens.
 - `scripts/gameplay`:
   - `player_combat_init`
-  - `player_receive_damage(_pl,_amount,_height,_floor,_src)`: seit 09.12. mit Untergrenze `_floor` als Anteil des Lebens nach Rüstung und Schadensminderung (`hurt_config`: normal 7 %, Geschoss 10 %, schwerer Schlag oder Sprung einer Elite 25 %, Einzelschlag eines Bosses 20 %) und Namen des Angriffs `_src` für die Todesanzeige ([[Spielablauf & Zustände]]); jeder Treffer spielt `player_hit` (wichtiger Ton) und lässt die Figur 0,6 s rot blinken (`hurt_blink`, `PLAYER_HURT_BLINK`, Farbe in `ObjectPlayer` Draw, Uhr in `hud`). Seit 28.11. ohne Trefferhöhen; `player_protected_from` schützt nur während der Ausweichrolle und der ersten 0,16 s eines Slides (`slide_iframe_time`, `movement_config().slide_iframes`); `player_body_hit` ist der sichtbare Körper für fliegende Geschosse (Kapsel von den Füßen bis zum Kopf, im Sprung bis zum angehobenen Kopf). Danach Rüstung, Schadensreduktion, seit 28.11. Schilde der Passiva (`pv3_absorb`), Überlebenswille
+  - `player_receive_damage(_pl,_amount,_height,_floor,_src)`: seit 09.12. mit Untergrenze `_floor` als Anteil des Lebens nach Rüstung und Schadensminderung (`hurt_config`: normal 7 %, Geschoss 10 %, schwerer Schlag oder Sprung einer Elite 25 %, Einzelschlag eines Bosses 20 %) und Namen des Angriffs `_src` für die Todesanzeige ([[Spielablauf & Zustände]]); jeder Treffer spielt `player_hit` (wichtiger Ton) und lässt die Figur 0,6 s rot blinken (`hurt_blink`, `PLAYER_HURT_BLINK`, Uhr in `hud`; seit 10.12. als rote Silhouette über der Figur in `ObjectPlayer` Draw, der weiße Treffer-Blitz von `fx_char_begin` ruht solange). Seit 28.11. ohne Trefferhöhen; `player_protected_from` schützt nur während der Ausweichrolle und der ersten 0,16 s eines Slides (`slide_iframe_time`, `movement_config().slide_iframes`); `player_body_hit` ist der sichtbare Körper für fliegende Geschosse (Kapsel von den Füßen bis zum Kopf, im Sprung bis zum angehobenen Kopf). Danach Rüstung, Schadensreduktion, seit 28.11. Schilde der Passiva (`pv3_absorb`), Überlebenswille
   - `player_contact`
 - `scripts/player_artpack`: die Figuren von Codex (seit 29.11. die einzigen; alte Figuren und Vorschau entfernt), Sprites `spr_fg_<swordsman|mage|ranger>_<zustand>_<richtung>` in fünf gezeichneten Richtungen, die drei rechten gespiegelt (`player_visual_asset`, `player_drawn_direction`, `player_visual_direction`). Einzelheiten und Import: [[Charaktergrafik]].
   - Animation in `ObjectPlayer/Step_0`: seit 29.11. für alle Klassen gleich, also auch der Schwertmeister mit Laufanimation nach 0,45 s Bewegung und weichem Drehen durch die Richtungen; Tod mit der Todesanimation der Blickrichtung (`Draw_0`).

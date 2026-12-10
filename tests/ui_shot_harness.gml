@@ -80,10 +80,12 @@ function us_fusion_tick(_f) {
     var pl=ObjectPlayer;
     if(_f==96){run_lives_reset();global.hurt_log=[];global.hurt_lethal=undefined;pl.last_stand_used=true;pl.guard_time=0;
         pl.hp=pl.max_hp;player_receive_damage(pl,pl.max_hp*.3,"all",0,"Gegner im Nahkampf");player_receive_damage(pl,pl.max_hp*.25,"all",0,"Geschoss");
-        player_receive_damage(pl,pl.max_hp*1.4,"all",0,"Bossangriff void_orb");}
+        player_receive_damage(pl,pl.max_hp*1.4,"all",0,hurt_hazard_name({kind:"forest_fairy"},false));} // the name the game gives a hazard
     if(_f==99)global.us_shot="life-lost";
     if(_f==100){global.game_paused=false;global.normal_pause_active=false;run_life_resume_step();pause_tab_set(0);}
-    if(_f==102){global.run_lives=1;pl.guard_time=0;pl.hp=pl.max_hp*.2;player_receive_damage(pl,pl.max_hp*.6,"all",hurt_config().heavy,"Schwerer Hieb einer Elite");}
+    // the longest line (boss name, attack, hits before, lives) must fit the card (visual-qa 10.12.2026)
+    if(_f==102){global.run_lives=1;pl.guard_time=0;pl.hp=pl.max_hp;player_receive_damage(pl,pl.max_hp*.3,"all",0,"Gegner im Nahkampf");player_receive_damage(pl,pl.max_hp*.25,"all",0,"Geschoss");
+        player_receive_damage(pl,pl.max_hp*1.4,"all",hurt_config().boss_strike,"Hueter des Versunkenen Tempels: Flutwelle der sieben Koepfe");}
     if(_f==104){if(variable_global_exists("run_summary") && is_struct(global.run_summary))global.run_summary.t=9;}
     if(_f==108)global.us_shot="game-over";
 }

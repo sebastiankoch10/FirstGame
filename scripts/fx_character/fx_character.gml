@@ -41,6 +41,7 @@ function fx_char_begin(_pl,_spr,_xs) {
     // one short white flash per hit burst: a new hit (timer jumps up) starts a 0.12 s flash at most every 0.4 s; with a
     // crowd hitting continuously the old timer kept the figure nearly white (recording 27.11.)
     var flash=variable_instance_exists(_pl,"fx_flash_left") ? clamp(_pl.fx_flash_left/.12,0,1)*.55*fx_flash_k() : 0; // timer runs on the game clock (fx_flash_tick)
+    if(variable_instance_exists(_pl,"hurt_blink") && _pl.hurt_blink>0)flash=0; // the red blink shows the hit (09.12.2026)
     shader_set(sh_fx_char);
     shader_set_uniform_f(u_step,ox*tw,oy*th);
     shader_set_uniform_f(u_rim,color_get_red(key.col)/255,color_get_green(key.col)/255,color_get_blue(key.col)/255,.55*key.k);

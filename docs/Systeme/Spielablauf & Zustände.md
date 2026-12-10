@@ -1,6 +1,6 @@
 ---
 tags: [system, ablauf]
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 # Spielablauf & Zustände
 
@@ -29,7 +29,7 @@ Zentrale Schleife und Spielzustände. Sie legt fest, was in welchem Frame läuft
 
 
 ## Drei Leben (seit 01.12.2026, `scripts/run_lives`)
-- `run_life_lost` (aus `player_receive_damage` beim tödlichen Treffer): Mit einem Leben übrig endet der Lauf nicht; Spielstand, Partikel und Talentpunkte werden geschrieben, die Pause öffnet sich auf dem Reiter Talente (`run_life_banner` im Kopf der Pause), `talent_edit_allowed` erlaubt das Verteilen. **Todesanzeige (seit 09.12.):** `player_receive_damage` führt mit dem Namen des Angriffs (`_src`) die letzten Treffer (`hurt_log_add`, `global.hurt_log`), beim tödlichen merkt `hurt_lethal_note` ihn samt den Treffern der zwei Sekunden davor (`global.hurt_lethal`, dazu eine Zeile `[death]` mit Aufrufstapel in der Ausgabe); `hurt_lethal_text` steht unter dem Kopf der Pause und auf der Endkarte, dort mit den verlorenen Leben (`run_deaths_total`). `reset_round` leert beides.
+- `run_life_lost` (aus `player_receive_damage` beim tödlichen Treffer): Mit einem Leben übrig endet der Lauf nicht; Spielstand, Partikel und Talentpunkte werden geschrieben, die Pause öffnet sich auf dem Reiter Talente (`run_life_banner` im Kopf der Pause), `talent_edit_allowed` erlaubt das Verteilen. **Todesanzeige (seit 09.12.):** `player_receive_damage` führt mit dem Namen des Angriffs (`_src`) die letzten Treffer (`hurt_log_add`, `global.hurt_log`), beim tödlichen merkt `hurt_lethal_note` ihn samt den Treffern der zwei Sekunden davor (`global.hurt_lethal`, dazu eine Zeile `[death]` mit Aufrufstapel in der Ausgabe); `hurt_lethal_text` steht unter dem Kopf der Pause und auf der Endkarte, dort mit den verlorenen Leben (`run_deaths_total`) und dem Anteil an den Lebenspunkten („% der Lebenspunkte“). Gefahrenflächen nennt `hurt_hazard_name` (seit 10.12.) auf Deutsch: den Boss, beim Drachen mit dem Namen des Angriffs (`dragon_pattern_label`), Eliten, Waldfee und Irrwisch. Ist die Zeile für die Endkarte zu lang, rücken die verlorenen Leben in eine zweite Zeile, dann entfallen die Treffer davor, zuletzt nimmt sie den kleinen Schnitt der Schrift. `reset_round` leert beides.
 - `run_life_resume_step` (aus dem `ObjectController` Step, erster Schritt nach der Pause): volles Leben, 3 s Schutz (`guard_time`), normale Gegner im Umkreis von 300 px verschwinden ohne Beute, Geschosse und Bossgefahren enden, jeder Boss hat wieder volles Leben und beginnt in Phase 1; bei der Hydra enden auch ihre geplanten Treffer und Angriffskörper, die Arena hat wieder ihre volle Größe und drei Köpfe (`hydra_reset`, seit 08.12.; die Halle bleibt geschlossen).
 - Zustand `global.run_lives`, `global.life_pending`, `global.run_deaths`; zurückgesetzt in `reset_round` (`run_lives_reset`). Nicht im Altmodus und nicht in Review-Szenarien. Anzeige: `run_lives_hud`.
 

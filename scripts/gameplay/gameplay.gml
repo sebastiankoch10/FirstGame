@@ -213,11 +213,22 @@ function hurt_lethal_note(_pl,_src,_taken) {
     global.hurt_lethal={src:_src,share:_taken/max(1,_pl.max_hp),before:n,before_share:sum};
     show_debug_message("[death] "+hurt_lethal_text()+" | "+string(debug_get_callstack(5)));
 }
-/// "Schwerer Hieb (140 % der Leben), davor 3 Treffer in 2 s (45 %)"; _short without the hits before (head of the pause);
+/// Name of a hazard for the death recap: the boss and its running attack, the known enemy areas, else a plain word
+/// (the internal kind only goes to the [death] line of the output).
+function hurt_hazard_name(_h,_by_boss) {
+    if(_h.kind=="elite_slam")return "Sprung einer Elite";
+    if(_by_boss){var b=_h.owner,n=variable_instance_exists(b,"boss_data") ? b.boss_data.name : "Boss";
+        if(variable_instance_exists(b,"dragon_enabled") && b.dragon_enabled && variable_instance_exists(b,"boss_cast") && is_string(b.boss_cast)){var a=dragon_pattern_label(b.boss_cast);if(a!=b.boss_cast)return n+": "+a;}
+        return n;}
+    switch(_h.kind){case "forest_fairy":return "Waldfee";case "forest_wisp":return "Irrwisch";case "elite_frost":return "Frostspur einer Elite";}
+    if(string_pos("elite",_h.kind)==1)return "Gift einer Elite";
+    return "Gefahrenflaeche";
+}
+/// "Schwerer Hieb (140 % der Lebenspunkte), davor 3 Treffer in 2 s (45 %)"; _short without the hits before (head of the pause);
 /// empty before the first death of the run.
 function hurt_lethal_text(_short=false) {
     if(!variable_global_exists("hurt_lethal") || !is_struct(global.hurt_lethal))return "";
-    var L=global.hurt_lethal,t=L.src+" ("+string(round(L.share*100))+" % der Leben)";
+    var L=global.hurt_lethal,t=L.src+" ("+string(round(L.share*100))+" % der Lebenspunkte)";
     if(L.before>0 && !_short)t+=", davor "+string(L.before)+" Treffer in 2 s ("+string(round(L.before_share*100))+" %)";
     return t;
 }

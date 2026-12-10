@@ -76,7 +76,7 @@ function bv2_hazards_step(_dt) {
             }
             if(instance_exists(ObjectPlayer) && (!h.hit_once || !h.hit) && h.age>=h.next_hit && bv2_hazard_hit(h,ObjectPlayer)) {
                 var by_boss=instance_exists(h.owner) && h.owner.object_index==ObjectBossMonster;
-                if(player_receive_damage(ObjectPlayer,h.damage,h.height,h.kind=="elite_slam" ? hurt_config().heavy : ((h.hit_once && by_boss) ? hurt_config().boss_strike : 0),h.kind=="elite_slam" ? "Sprung einer Elite" : (by_boss ? "Bossangriff " : "Gefahrenflaeche ")+h.kind)){h.hit=true;h.next_hit=h.age+h.interval;bv2_player_status(ObjectPlayer,h);} // the leap of an elite at least 25 %, a single boss strike at least 20 % (09.12.2026)
+                if(player_receive_damage(ObjectPlayer,h.damage,h.height,h.kind=="elite_slam" ? hurt_config().heavy : ((h.hit_once && by_boss) ? hurt_config().boss_strike : 0),hurt_hazard_name(h,by_boss))){h.hit=true;h.next_hit=h.age+h.interval;bv2_player_status(ObjectPlayer,h);} // the leap of an elite at least 25 %, a single boss strike at least 20 % (09.12.2026)
             }
         }
         if(h.age>=h.warning+h.active+.35)array_delete(global.bv2_hazards,i,1);

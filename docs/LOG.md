@@ -1,8 +1,13 @@
 ---
 tags: [log]
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
+
+### 2026-12-10 · Claude · Paket A, Nachtrag nach der Sichtprüfung (K51)
+- Treffer-Blinken des Helden als rote Silhouette über der Figur (ohne den weißen Treffer-Blitz), Todesanzeige mit deutschen Namen der Gefahren und einer zweiten Zeile, wenn sie für die Endkarte zu lang ist (`hurt_hazard_name`: Boss und Angriff des Drachen, Eliten, Waldfee, Irrwisch), „% der Lebenspunkte“, dunkleres Rot der Endkarte.
+- Dateien: `scripts/fx_character`, `gameplay`, `boss_hazards_v2`, `savegame`, `objects/ObjectPlayer/Draw_0.gml`, `tests/feature_harness.gml`, `tests/ui_shot_harness.gml` (längste Todeszeile), `tests/tools/vfx/effect_exceptions.json`.
+- Tests: Stufe 3 PASS im Lauf vom 10.12. (gemeinsam mit dem Entfernen des 2D-Walds, Zahlen dort); Aufnahmen `uishot` und Horde im 3D-Wald, `visual-qa`: Blinken deckungsgleich, kein weißer Blitz, Todeszeilen lesbar; die eingebackene Bodenlinie mancher Posen färbt sich mit ([[Bugs & Ideen]]).
 
 ### 2026-12-09 · Claude · Spieltest 09.12. abends, Paket A (K51)
 - Rotes Blinken und wichtiger Trefferton am Helden, Lebensleiste der Gegner bleibt, keine gelbe Eigenschaftszeile über Eliten („R“), dritte Ladung der Samurai nur aus Combo-Hit 6, Untergrenzen für Gegnerschaden (7 / 10 / 25 / 20 %) und Gedränge 12,5 % je 0,5 s, Bosse × 0,7 (`BOSS_HP_FACTOR` 4,2), Start mit 72 statt 48 Gegnern. Tod in Minute 13–14: Ursache nicht gefunden, dafür eine Todesanzeige (`hurt_log_add`, `hurt_lethal_text`); die Gewitterwolke stellt der Nutzer zurück.
