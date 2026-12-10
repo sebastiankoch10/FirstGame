@@ -287,7 +287,7 @@ Anlass: zweiter eigener Spieltest. „Es spielt sich auf jeden Fall besser“, a
   - Zauber markieren Gegner, die Combo-Hits (3, 6, 9) zünden die Marken, die Schwertkreise des Finales ebenso; ein Konter nach perfektem Ausweichen zählt als Combo-Hit.
   - Ein Treffer setzt nur die laufende Combo zurück, das Finale ist geschützt. Keine Entladung, keine Makellos-Ladungen.
   - Knoten: „Ladung“ gibt den Schwertkreisen des Finales sein Element, Rang 2 +50 %; „Finale“ (statt „Combo 7-9 und Makellos“) bringt die Hits 7–9, Rang 2 Rundumschnitt +50 %.
-  - Die Ladepunkte stehen in der Auto-Hit-Leiste zwischen den Combos (zwei vor Combo 2, drei vor dem Finale), nicht rechts daneben.
+  - Die Ladepunkte stehen in der Auto-Hit-Leiste zwischen den Combos, nicht rechts daneben: ein Punkt je Ladung, von links gefüllt, zwei vor Combo 2 und einer vor dem Finale (seit 10.12.2026 abends, [[Klassen]]).
   - Die anderen Klassen behalten die Tabelle oben, bis der Nutzer sie einzeln umstellt.
 - **Bosse:** Entladungen treffen Bosse mit vollem Schaden, weil man sie sich durch sauberes Spielen verdient (Entscheidung des Agenten). Kontrolle (Einfrieren, Stillstand, Anlocken, Verlangsamen über die bekannten Grenzen hinaus) wirkt auf Bosse nicht.
 

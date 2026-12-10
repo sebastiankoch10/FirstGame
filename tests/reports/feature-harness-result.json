@@ -1,54 +1,61 @@
 {
-  "passed": true,
-  "checks": 1171.0,
   "failures": [],
   "metrics": {
-    "Ranger_particles_peak": 6.0,
-    "Samurai_particles_peak": 0.0,
-    "Mage_chain": {
-      "level": 45.0,
-      "kills9": 49.0,
-      "damage9": 282.0,
-      "power": 15.6,
-      "kills6": 2.0
-    },
-    "Mage_particles_peak": 0.0,
-    "Sword_particles_peak": 0.0,
-    "Sword_chain": {
-      "level": 45.0,
-      "kills9": 50.0,
-      "damage9": 248.0,
-      "power": 8.6,
-      "kills6": 0.0
-    },
-    "Ranger_chain": {
-      "level": 45.0,
-      "kills9": 50.0,
-      "damage9": 267.0,
-      "power": 12.6,
-      "kills6": 1.0
-    },
     "Samurai_chain": {
-      "level": 45.0,
+      "kills6": 2.0,
+      "kills9": 50.0,
+      "damage9": 273.0,
+      "power": 13.6,
+      "level": 45.0
+    },
+    "Samurai_particles_peak": 0.0,
+    "Sword_particles_peak": 0.0,
+    "Ranger_chain": {
+      "kills6": 0.0,
+      "kills9": 49.0,
+      "damage9": 243.0,
+      "power": 7.6,
+      "level": 45.0
+    },
+    "Ranger_particles_peak": 8.0,
+    "Sword_chain": {
+      "kills6": 0.0,
       "kills9": 50.0,
       "damage9": 248.0,
       "power": 8.6,
-      "kills6": 0.0
-    }
+      "level": 45.0
+    },
+    "Mage_chain": {
+      "kills6": 0.0,
+      "kills9": 50.0,
+      "damage9": 258.0,
+      "power": 10.6,
+      "level": 45.0
+    },
+    "Mage_particles_peak": 8.0
   },
+  "passed": true,
+  "checks": 1240.0,
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\feature\\20261206-061214",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\feature\\20261210-194236",
   "exceptions": [],
   "captures": [
     "equipment-tab-Mage.png",
     "equipment-tab-Ranger.png",
     "equipment-tab-Samurai.png",
     "equipment-tab-Sword.png",
+    "hud-abilities-Mage-1080.png",
     "hud-abilities-Mage.png",
+    "hud-abilities-Ranger-1080.png",
     "hud-abilities-Ranger.png",
+    "hud-abilities-Samurai-1080.png",
     "hud-abilities-Samurai.png",
+    "hud-abilities-Sword-1080.png",
     "hud-abilities-Sword.png",
+    "hud-combo-charges-1080.png",
     "hud-combo-charges.png",
+    "hud-markers-1080.png",
+    "hud-markers.png",
     "inventory-compare-Mage.png",
     "inventory-compare-Ranger.png",
     "inventory-compare-Samurai.png",
@@ -58,7 +65,6 @@
     "inventory-drag-Samurai.png",
     "inventory-drag-Sword.png",
     "levelup-choice-rank.png",
-    "levelup-fusion.png",
     "pause-options-Mage.png",
     "pause-options-Ranger.png",
     "pause-options-Samurai.png",
@@ -75,10 +81,6 @@
     "talents-Ranger.png",
     "talents-Samurai.png",
     "talents-Sword.png",
-    "talents-ring-Mage.png",
-    "talents-ring-Ranger.png",
-    "talents-ring-Samurai.png",
-    "talents-ring-Sword.png",
     "test-room-hud-Sword.png",
     "test-room-menu-Sword.png",
     "world-elements-Mage.png",

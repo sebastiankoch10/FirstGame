@@ -75,7 +75,12 @@ function us_fusion_tick(_f) {
     if(_f==86){var L=mv3_layout(),S=mv3_spell_geometry(L),G=mv3_element_geo(S.ex,L.ay,S.ew,L.ah),O=rx_owned();global.mv3_spell_sel=0;
         if(array_length(O.pairs)>0){var pa=mv3_element_pos(G,O.pairs[0][0]),pb=mv3_element_pos(G,O.pairs[0][1]);global.us_mx=(pa[0]+pb[0])*.5;global.us_my=(pa[1]+pb[1])*.5;}}
     if(_f==90)global.us_shot="spells-line-hover";
-    if(_f==94){global.us_mx=-100;global.us_my=-100;talent_menu_close();}
+    // the run HUD over the world (base for HUD concept pictures, K57): six abilities, orbs at different fills
+    if(_f==94){global.us_mx=-100;global.us_my=-100;talent_menu_close();var upl=ObjectPlayer;learn_spell(406);learn_spell(502);learn_spell(503);var s=element_state();for(var i=0;i<ELEMENT_COUNT;i++){s.orb_full[i]=(i==1);s.orb_p[i]=element_orb_need()*((i*37)%100)/100;}
+        // a few harmless enemies and particles around the hero
+        for(var i=0;i<9;i++){var a=i*40+15,d=150+(i mod 3)*60,e=population_spawn_enemy_base(upl.x+lengthdir_x(d,a),upl.y+lengthdir_y(d*.7,a));if(instance_exists(e)){e.damage=0;e.base_move_speed=0;e.foe_heavy_on=false;}}
+        for(var i=0;i<14;i++){var a=i*26,d=130+(i mod 4)*40;element_drop(upl.x+lengthdir_x(d,a),upl.y+lengthdir_y(d*.7,a),i mod ELEMENT_COUNT,false,1,1);}}
+    if(_f==95)global.us_shot="hud-run";
     // death recap (playtest 09.12.2026): a lethal hit with lives left (pause head), then with the last life (end card)
     var pl=ObjectPlayer;
     if(_f==96){run_lives_reset();global.hurt_log=[];global.hurt_lethal=undefined;pl.last_stand_used=true;pl.guard_time=0;
@@ -93,6 +98,12 @@ function us_gui_capture_begin() {
     if(!variable_global_exists("us_shot") || global.us_shot=="")return;
     global.us_surface=surface_create(display_get_gui_width(),display_get_gui_height());
     surface_set_target(global.us_surface);draw_clear_alpha(c_black,1);
+    // run HUD shots: the world under the GUI (3D level: world surface plus pixel layer, as w3_capture)
+    if(string_pos("hud",global.us_shot)==1){var gw=display_get_gui_width(),gh=display_get_gui_height();
+        if(w3_on() && surface_exists(global.w3.out))draw_surface_stretched(global.w3.out,0,0,gw,gh);
+        gpu_set_blendmode_ext(bm_one,bm_inv_src_alpha);draw_surface_stretched(application_surface,0,0,gw,gh);gpu_set_blendmode(bm_normal);
+        // the world alone (concept pictures paint over parts of the HUD), then the run HUD (drawn by ObjectOverlay in the game)
+        surface_save(global.us_surface,"uscapture-"+global.us_shot+"-world.png");hud_draw();}
 }
 function us_gui_capture_end() {
     if(!variable_global_exists("us_shot") || global.us_shot=="" || !surface_exists(global.us_surface))return;

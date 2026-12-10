@@ -222,9 +222,14 @@ function element_boss_burst(_b) {
     fx_boss_dissolve(_b,els);
     return n;
 }
-/// Pickup: permanent stock, run counter, first discovery.
+/// Pickup: the particle's element value goes where every particle goes (element_gain).
 function element_collect(_c) {
     spell_event_mote(); // Partikelheilung (choice rank of Erneuerung)
-    var s=element_state(),i=clamp(_c.element,0,ELEMENT_COUNT-1),v=max(0,_c.elem_value);
+    element_gain(_c.element,_c.elem_value);
+}
+/// _v particles of element _i arrive: run counter, credit at the end of the run (run_totals) and the orb of the element.
+/// Also the test buttons of the HUD (hud_test_particles, K56).
+function element_gain(_i,_v) {
+    var s=element_state(),i=clamp(_i,0,ELEMENT_COUNT-1),v=max(0,_v);
     s.run[i]+=v;s.pulse[i]=1;run_totals().particles+=v;element_orb_add(i,v);
 }

@@ -4,6 +4,12 @@ updated: 2026-12-10
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-10 · Claude · K56 Ladepunkte der Samurai, Partikel-Testknöpfe
+- Ladepunkte: ein Punkt je Ladung, von links gefüllt; vor dem Finale nur noch einer (Kollision mit „drei vor dem Finale“, [[DECISIONS]]). `hud_combo_draw`.
+- Sieben Partikel-Knöpfe unter den Testknöpfen (`hud_particle_rects`, `hud_test_particles`, je 100 Partikel wie aufgesammelt über das neue `element_gain`); Aussparung der Markierungen erweitert (`map_marker_screen`).
+- Aufnahmewerkzeug `uishot`: Lauf-HUD über der Welt (`hud-run.png`, `hud-run-world.png`) als Grundlage der Konzeptbilder für K57. Konzeptbilder K57 gezeigt, gewählt: Bogen, Ziehmenü über dem Spiel.
+- Dateien: `scripts/hud`, `scripts/elements`, `scripts/map_markers`, `tests/feature_harness.gml`, `tests/ui_shot_harness.gml`; Doku [[Klassen]], [[Progression & Builds]], [[UI, HUD & Menüs]], [[Elemente]], [[Weltkarte & Laufziele]], [[Tests & QA]], Roadmap, [[Bugs & Ideen]].
+
 ### 2026-12-10 · Claude · Spieltest 10.12. abends: gesammelt, Plan abgenickt
 - Diktat des Nutzers als Punkte 58–67 in [[Bugs & Ideen]]; Plan mit Antworten des Nutzers: Partikel, Elementarbehältnis (im Lauf) und Elementarkonto (dauerhaft) getrennt, Ziehmenü statt Kugelschritt, Stufenaufstieg und Fusion wie vor K54, alle Elemente je Level (80/20), Talente jederzeit, Pflicht 30 FPS, Formen mit Identität als Entwurf.
 - Doku: [[Progression & Builds]] (neuer Abschnitt, Ersetztes markiert), [[Technische Architektur]] 6, [[DECISIONS]], Roadmap K56–K62, [[Bugs & Ideen]], HANDOFF. Kein Code.

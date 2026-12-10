@@ -211,7 +211,8 @@ function hud_diamond(_x,_y,_r,_col,_ink=true) {
 /// as segments, the current one bright and raised; gold while 4-5-6 repeat, a red blink when damage has just broken the
 /// flow (large talent nodes, talents.gml). Only unlocked hits get a segment, at the width they have in the full row
 /// (user 04.12.2026), the row stays centred. The Samurai (user 08.12.2026): her charge points stand in the gaps between
-/// the combos, two before combo 2 and three before the finale. HUD px since K55 (10.12.2026).
+/// the combos; since K56 (playtest 10.12.2026) one point per charge, lit from the left: two before combo 2 (charges 1-2),
+/// one before the finale (charge 3). HUD px since K55 (10.12.2026).
 function hud_combo_draw(_ui) {
     if(!instance_exists(ObjectPlayer))return;
     var pl=ObjectPlayer,n=weapon_hits_unlocked();if(n<=1)return;
@@ -220,9 +221,9 @@ function hud_combo_draw(_ui) {
     var sw=(_ui.combo_x1-_ui.combo_x0-(segs-1)*gap-(segs div 3-1)*(bg-gap))/segs;
     var shown=min(n,segs),wide=shown*sw+(shown-1)*gap+(ceil(shown/3)-1)*(bg-gap),bx=_ui.combo_x0+(_ui.combo_x1-_ui.combo_x0-wide)*.5;
     var broken=variable_instance_exists(pl,"weapon_seq_broken") && global.round_seconds-pl.weapon_seq_broken<.8;
-    if(sam)for(var b=1;b<ceil(shown/3);b++) { // the charge points in the gap after combo b
-        var need=b+1,gx=bx+3*b*(sw+gap)+(b-1)*(bg-gap)-gap+bg*.5,ch=global.combo.charge,ready=ch>=need,cy=round(yy+hh*.5);
-        for(var j=0;j<need;j++){var cx=round(gx+(j-(need-1)*.5)*5),on=j<ch;
+    if(sam)for(var b=1;b<ceil(shown/3);b++) { // the charge points in the gap after combo b: charges c0+1 .. c0+cnt
+        var c0=b==1 ? 0 : 2,cnt=b==1 ? 2 : 1,need=c0+cnt,gx=bx+3*b*(sw+gap)+(b-1)*(bg-gap)-gap+bg*.5,ch=global.combo.charge,ready=ch>=need,cy=round(yy+hh*.5);
+        for(var j=0;j<cnt;j++){var cx=round(gx+(j-(cnt-1)*.5)*5),on=c0+j<ch;
             hud_diamond(cx,cy,1,on ? (ready ? make_color_rgb(200,232,255) : make_color_rgb(140,200,255)) : make_color_rgb(60,70,90));}
     }
     for(var i=1;i<=shown;i++) {
@@ -253,6 +254,19 @@ function hud_test_levelup() {
     global.xp=max(global.xp,global.xp_needed);global.next_levelup_time=min(global.next_levelup_time,global.round_seconds);
     return progression_try_level();
 }
+/// Test particles (playtest 10.12.2026, K56): a row of seven small buttons below the test buttons, one per element; a
+/// click gives HUD_TEST_PARTICLES particles of its element as if they were collected (element_gain). Hidden while the
+/// test helpers menu is open, like the test level-up.
+#macro HUD_TEST_PARTICLES 100
+function hud_particle_rects() {
+    var b=hud_corner().btn,s=round(b.h*.8),g=4,y0=b.y+b.h+6,x1=b.x+b.w,out=[];
+    for(var i=0;i<ELEMENT_COUNT;i++)array_push(out,{x:x1-(ELEMENT_COUNT-i)*s-(ELEMENT_COUNT-1-i)*g,y:y0,w:s,h:s,el:i});
+    return out;
+}
+function hud_test_particles(_el) {
+    if(global.game_paused || global.game_over || !instance_exists(ObjectPlayer))return false;
+    element_gain(_el,HUD_TEST_PARTICLES);return true;
+}
 /// Test helpers in every game mode (user order 29.11.2026): a button below the minimap opens a small menu with two
 /// switches, "Kein Schaden" and "Ein-Treffer-Kill". Both can be changed at any time during the run; no debug build and
 /// no key combination is needed. The same switches stand in the options tab of the pause menu (dev_cheats). Since K55
@@ -268,7 +282,8 @@ function hud_cheat_step() {
     if(!mouse_check_button_pressed(mb_left))return;
     var m=hud_cheat_menu(),mx=ui_mx(),my=ui_my();
     if(point_in_rectangle(mx,my,m.btn.x,m.btn.y,m.btn.x+m.btn.w,m.btn.y+m.btn.h)){global.hud_cheat_open=!global.hud_cheat_open;fg_sfx("ui_click");return;}
-    if(!m.open){var lr=hud_levelup_rect();if(point_in_rectangle(mx,my,lr.x,lr.y,lr.x+lr.w,lr.y+lr.h)){fg_sfx("ui_click");hud_test_levelup();return;}}
+    if(!m.open){var lr=hud_levelup_rect();if(point_in_rectangle(mx,my,lr.x,lr.y,lr.x+lr.w,lr.y+lr.h)){fg_sfx("ui_click");hud_test_levelup();return;}
+        var P=hud_particle_rects();for(var i=0;i<array_length(P);i++)if(point_in_rectangle(mx,my,P[i].x,P[i].y,P[i].x+P[i].w,P[i].y+P[i].h)){fg_sfx("ui_click");hud_test_particles(P[i].el);return;}}
     if(!m.open)return;
     for(var i=0;i<array_length(m.rows);i++)if(point_in_rectangle(mx,my,m.px,m.rows[i].y,m.px+m.pw,m.rows[i].y+22)){var c=dev_cheats();c[$ m.rows[i].key]=!c[$ m.rows[i].key];fg_sfx("ui_click");return;}
     if(!point_in_rectangle(mx,my,m.px,m.py,m.px+m.pw,m.py+m.ph))global.hud_cheat_open=false; // a click elsewhere closes the menu
@@ -281,7 +296,14 @@ function hud_cheat_draw() {
         draw_set_alpha(lh ? .75 : .45);draw_set_color(make_color_rgb(10,16,20));draw_rectangle(lr.x,lr.y,lr.x+lr.w,lr.y+lr.h,false);
         draw_set_alpha(1);draw_set_color(lh ? c_white : line);draw_rectangle(lr.x,lr.y,lr.x+lr.w,lr.y+lr.h,true);
         draw_triangle(ax,ay-8,ax-7,ay,ax+7,ay,false);draw_rectangle(ax-3,ay,ax+3,ay+7,false);
-        if(lh){draw_set_halign(fa_right);draw_set_valign(fa_top);ui_text(b.x+b.w,b.y+b.h+4,"Stufenaufstieg (Test)",.8);draw_set_halign(fa_left);} // below both buttons
+        // the test particles below (K56): the element's sign in a small box
+        var P=hud_particle_rects(),tip=lh ? "Stufenaufstieg (Test)" : "",ty=P[0].y+P[0].h+4;
+        for(var i=0;i<array_length(P);i++){var p=P[i],ph=point_in_rectangle(mx,my,p.x,p.y,p.x+p.w,p.y+p.h),spr=element_sprite(p.el,false);
+            draw_set_alpha(ph ? .75 : .45);draw_set_color(make_color_rgb(10,16,20));draw_rectangle(p.x,p.y,p.x+p.w,p.y+p.h,false);
+            draw_set_alpha(1);draw_set_color(ph ? c_white : merge_color(line,element_color(p.el,1),.5));draw_rectangle(p.x,p.y,p.x+p.w,p.y+p.h,true);
+            if(spr>=0)draw_sprite(spr,0,round(p.x+p.w*.5),round(p.y+p.h*.5)+1);
+            if(ph)tip="+"+string(HUD_TEST_PARTICLES)+" "+element_name(p.el)+" (Test)";}
+        if(tip!=""){draw_set_halign(fa_right);draw_set_valign(fa_top);draw_set_color(c_white);ui_text(b.x+b.w,ty,tip,.8);draw_set_halign(fa_left);} // below the buttons
     }
     draw_set_alpha(on ? .75 : .45);draw_set_color(make_color_rgb(10,16,20));draw_rectangle(b.x,b.y,b.x+b.w,b.y+b.h,false);
     draw_set_alpha(1);draw_set_color(on ? warm : (hot ? c_white : line));draw_rectangle(b.x,b.y,b.x+b.w,b.y+b.h,true);

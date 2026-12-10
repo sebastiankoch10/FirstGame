@@ -147,7 +147,7 @@ Abnahme nach [[Qualitätsstandard]]:
 
     Fehlen nach Combo 2 die drei Ladungen, folgt wieder Combo 2. Nach dem Finale beginnt Combo 1.
   - **Treffer:** Ein eingesteckter Treffer setzt nur die laufende Combo auf ihren ersten Hieb zurück. Stufe und Ladungen bleiben. Das Finale ist geschützt; der Schaden trifft sie normal.
-  - **Anzeige:** Die Ladepunkte stehen in der Auto-Hit-Leiste zwischen den Combos: zwei vor Combo 2, drei vor dem Finale ([[UI, HUD & Menüs]]).
+  - **Anzeige:** Die Ladepunkte stehen in der Auto-Hit-Leiste zwischen den Combos, ein Punkt je Ladung, von links gefüllt: zwei vor Combo 2 (Ladung 1 und 2), einer vor dem Finale (Ladung 3) ([[UI, HUD & Menüs]]). ~~drei vor dem Finale~~ ersetzt am 10.12.2026 abends (Spieltest: „einer je Ladung“; sie hat höchstens drei Ladungen).
   - **Talente:** Die Ladungen gehören zu den Combos.
     - Der dritte große Knoten „Ladung“ gibt den Schwertkreisen sein Element; Rang 2: Schwertkreise +50 %.
     - Der vierte „Finale“ bringt die Hits 7–9; Rang 2: Rundumschnitt +50 %.

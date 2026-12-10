@@ -1534,6 +1534,11 @@ function ft_controller_tick() {
                 var up=hud_test_levelup(),opened=global.levelup_active && global.game_paused && array_length(global.spell_options)>=2,lr=hud_levelup_rect(),cb=hud_corner().btn;
                 global.game_paused=false;global.levelup_active=false;global.spell_options=[];global.current_level=lv0;global.xp=xp0;global.xp_needed=need0;global.next_levelup_time=next0;
                 ft_check(up && opened && lr.x+lr.w<cb.x && lr.y==cb.y,"the button left of the test helpers gives a real level-up with cards");
+                // test particles below the test buttons (K56): one button per element, a click fills that element's orb and counts for the run
+                var PR=hud_particle_rects(),es=element_state(),p0=es.orb_p[4],f0=es.orb_full[4],r0=es.run[4],t0=run_totals().particles,o3=es.orb_p[3],od=es.orbs_done;
+                es.orb_full[4]=false;es.orb_p[4]=0;es.orbs_done=0;var gave=hud_test_particles(4),okp=es.orb_full[4] && es.run[4]==r0+HUD_TEST_PARTICLES && run_totals().particles==t0+HUD_TEST_PARTICLES && es.orb_p[3]==o3;
+                es.orb_full[4]=f0;es.orb_p[4]=p0;es.run[4]=r0;run_totals().particles=t0;es.orbs_done=od;
+                ft_check(gave && okp && array_length(PR)==ELEMENT_COUNT && PR[0].y>cb.y+cb.h && PR[ELEMENT_COUNT-1].x+PR[ELEMENT_COUNT-1].w<=cb.x+cb.w+.5,"seven test particle buttons below the test buttons; one fills its element's orb and counts for the run");
                 // all 15 pairs
                 var pairs=[[0,1],[0,2],[1,2],[0,3],[1,3],[2,3],[0,4],[1,4],[2,4],[0,5],[1,5],[2,5],[0,6],[1,6],[2,6]],ok=0;
                 rx_reset();for(var i=0;i<array_length(pairs);i++){var hb=e0.hp+e1.hp;rx_fire(pairs[i][0],pairs[i][1],e0,30);if(array_length(global.rx.labels)>=min(12,i+1))ok++;}

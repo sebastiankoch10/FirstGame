@@ -52,8 +52,8 @@ function map_marker_gui(_x,_y) {
 /// 160 px above the bottom). The hole is the corner top right with the minimap and its buttons (HUD of concept A since
 /// 10.12.2026): no marker and no arrow lies there, an arrow stops at its edge.
 function map_marker_screen() {
-    var w=display_get_gui_width(),h=display_get_gui_height(),c=hud_corner(),b=c.btn;
-    return {l:34,t:max(58,round(hud_gy(58))),r:w-40,b:h-170,hole:{x0:min(c.map ? hud_gx(c.mx) : b.x,hud_levelup_rect().x)-14,y0:0,x1:w,y1:b.y+b.h+14}};
+    var w=display_get_gui_width(),h=display_get_gui_height(),c=hud_corner(),b=c.btn,P=hud_particle_rects(),p0=P[0];
+    return {l:34,t:max(58,round(hud_gy(58))),r:w-40,b:h-170,hole:{x0:min(c.map ? hud_gx(c.mx) : b.x,hud_levelup_rect().x,p0.x)-14,y0:0,x1:w,y1:p0.y+p0.h+14}};
 }
 /// In the run (HUD, before the minimap): markers on screen at their place, an arrow at the edge for the others.
 function map_marker_hud_draw() {
