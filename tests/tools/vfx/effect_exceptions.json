@@ -145,11 +145,6 @@
    "status": "Einbau offen",
    "grund": "flaeche, einschlag, kernblitz, ring_nova, Bausteine"
   },
-  "combo_charges.combo_hud_draw": {
-   "max": 6,
-   "status": "bleibt",
-   "grund": "Balken, HUD, Menü, Schrift"
-  },
   "dragon_boss.vfx_fire_strip": {
    "max": 1,
    "status": "Einbau offen",
@@ -204,11 +199,6 @@
    "max": 2,
    "status": "bleibt",
    "grund": "Gegenstand der Welt, kein Angriffseffekt (später Codex)"
-  },
-  "elements.element_hud_draw": {
-   "max": 1,
-   "status": "bleibt",
-   "grund": "Balken, HUD, Menü, Schrift"
   },
   "fx_attacks.fx_attacks_draw": {
    "max": 6,
@@ -769,11 +759,6 @@
   },
   "dragon_parts.dragon_parts_draw": {
    "max": 4,
-   "status": "bleibt",
-   "grund": "Figur, Gegenstand oder HUD"
-  },
-  "elements.element_hud_draw": {
-   "max": 1,
    "status": "bleibt",
    "grund": "Figur, Gegenstand oder HUD"
   },

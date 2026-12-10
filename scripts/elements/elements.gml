@@ -53,9 +53,22 @@ function element_sprite(_i,_big=false) {
 function element_state() {
     if(!variable_global_exists("elem") || !is_struct(global.elem)) {
         global.elem={total:array_create(ELEMENT_COUNT,0),run:array_create(ELEMENT_COUNT,0),seen:array_create(ELEMENT_COUNT,false),
-            pulse:array_create(ELEMENT_COUNT,0),rng:90211,spawn_n:0,dirty:false,save_timer:0,loaded:"",owned:{},active:{}};
+            pulse:array_create(ELEMENT_COUNT,0),orb_p:array_create(ELEMENT_COUNT,0),orb_full:array_create(ELEMENT_COUNT,false),orbs_done:0,rng:90211,spawn_n:0,dirty:false,save_timer:0,loaded:"",owned:{},active:{}};
     }
+    if(!variable_struct_exists(global.elem,"orb_p")){global.elem.orb_p=array_create(ELEMENT_COUNT,0);global.elem.orb_full=array_create(ELEMENT_COUNT,false);global.elem.orbs_done=0;}
     return global.elem;
+}
+/// Element orbs (Progression & Builds "Formen und Elementkugeln", user 09.12.2026; shown since K55, 10.12.2026): every
+/// particle also fills the orb of its element; a full orb stays full and glows until the level-up step of K54 spends
+/// it. The need grows with every orb of the run (first design values: the first orb after about 2.5 minutes, about
+/// eight per run, measured with bots in K54).
+function element_orb_config() {static c={first:60,grow:1.8};return c;} // estimate from the bot rates of 01.12. (about 300 kills a minute)
+function element_orb_need() {var c=element_orb_config();return round(c.first*power(c.grow,element_state().orbs_done));}
+function element_orb_state(_i) {var s=element_state(),i=clamp(_i,0,ELEMENT_COUNT-1);return {fill:s.orb_full[i] ? 1 : clamp(s.orb_p[i]/element_orb_need(),0,1),full:s.orb_full[i]};}
+function element_orb_add(_i,_v) {
+    var s=element_state(),i=clamp(_i,0,ELEMENT_COUNT-1);if(s.orb_full[i] || _v<=0)return false;
+    s.orb_p[i]+=_v;if(s.orb_p[i]<element_orb_need())return false;
+    s.orb_full[i]=true;s.orb_p[i]=0;s.orbs_done++;fg_sfx("ui_click");return true;
 }
 /// Same rule as the talents: only the real game reads and writes the save; test mode, review and renamed builds never do.
 function element_persistent() {return talent_persistent();}
@@ -100,7 +113,7 @@ function element_load() {
 /// New run: the run counters start at zero, the permanent stock stays.
 function element_reset_run() {
     var s=element_state();
-    for(var i=0;i<ELEMENT_COUNT;i++){s.run[i]=0;s.pulse[i]=0;}
+    for(var i=0;i<ELEMENT_COUNT;i++){s.run[i]=0;s.pulse[i]=0;s.orb_p[i]=0;s.orb_full[i]=false;}s.orbs_done=0;
     s.rng=90211+(variable_global_exists("selected_level") ? global.selected_level*7919 : 0);
     element_load();
 }
@@ -223,7 +236,7 @@ function element_boss_burst(_b) {
 function element_collect(_c) {
     spell_event_mote(); // Partikelheilung (choice rank of Erneuerung)
     var s=element_state(),i=clamp(_c.element,0,ELEMENT_COUNT-1),v=max(0,_c.elem_value);
-    s.total[i]+=v;s.run[i]+=v;s.pulse[i]=1;s.dirty=true;run_totals().particles+=v;
+    s.total[i]+=v;s.run[i]+=v;s.pulse[i]=1;s.dirty=true;run_totals().particles+=v;element_orb_add(i,v);
     if(!s.seen[i]){s.seen[i]=true;feedback_toast_add("Neues Element entdeckt: "+element_name(i),element_color(i,1));}
 }
 /// Test modes (user order 01.12.2026): every element without limit and as found, so every elemental version can be
@@ -240,38 +253,3 @@ function element_spend(_i,_amount) {
 }
 /// Counter text of the HUD: from 10 000 on in thousands, so that seven counters never reach the ability slots.
 function element_hud_text(_n) {return _n>=10000 ? string(_n div 1000)+"k" : string(_n);}
-/// Left edge of the counter row (for the layout test).
-/// Left edge of the element counters: they wrap into a second row above before they reach the slot block
-/// (element_hud_rows, four slots since 02.12.2026).
-function element_hud_left() {
-    var R=element_hud_rows(),left=hud_corner().right;
-    for(var i=0;i<array_length(R);i++)left=min(left,R[i].x-R[i].w+8);
-    return left;
-}
-/// Places of the counters: [{i, x (right edge), y, w}]; a new row starts 18 px higher when a counter would reach the slots.
-function element_hud_rows() {
-    var s=element_state(),hc=hud_corner(),xx=hc.right,yy=hc.el_y,limit=hud_layout().x1+14,out=[];draw_set_font(-1);
-    for(var i=ELEMENT_COUNT-1;i>=0;i--) {
-        if(!s.seen[i])continue;
-        var w=ui_text_w(element_hud_text(s.total[i]))+26;
-        if(xx-w<limit && xx<hc.right){xx=hc.right;yy-=18;}
-        array_push(out,{i:i,x:xx,y:yy,w:w});xx-=w;
-    }
-    return out;
-}
-/// HUD: the stock of every discovered element, bottom right above the experience bar. A counter lights up on pickup.
-function element_hud_draw() {
-    if(global.game_paused || !instance_exists(ObjectPlayer))return;
-    var s=element_state(),R=element_hud_rows(); // below the life line, left of the minimap (draft G, 29.11.2026); second row when needed
-    draw_set_font(-1);draw_set_valign(fa_middle);draw_set_halign(fa_right);
-    for(var r=0;r<array_length(R);r++) {
-        var i=R[r].i,xx=R[r].x,yy=R[r].y;
-        var txt=element_hud_text(s.total[i]),tw=ui_text_w(txt),p=s.pulse[i],spr=element_sprite(i,false);
-        if(p>0){draw_set_alpha(.25*p);draw_set_color(element_color(i,2));draw_rectangle(xx-tw-20,yy-9,xx+2,yy+9,false);}
-        draw_set_alpha(.7);draw_set_color(c_black);ui_text(xx+1,yy+1,txt);
-        draw_set_alpha(1);draw_set_color(merge_color(make_color_rgb(221,233,230),element_color(i,2),p));ui_text(xx,yy,txt);
-        // the element's symbol (the particle sprites of 28.11.2026; user 04.12.2026: "so ein Feuerding" instead of loose pixels)
-        if(spr>=0){var sk=1+.3*p;draw_sprite_ext(spr,floor(current_time/110) mod sprite_get_number(spr),round(xx-tw-11),round(yy),sk,sk,0,c_white,1);}else element_cloud_icon(xx-tw-10,yy,i,1+.4*p);
-    }
-    draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_alpha(1);draw_set_color(c_white);
-}

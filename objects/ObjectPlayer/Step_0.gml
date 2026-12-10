@@ -8,7 +8,7 @@ var stick=pad_move(); // gamepad: left stick or d-pad, analog (scripts/pad_input
 var mxy=w3_on() ? w3_mouse() : [mouse_x,mouse_y],mx=mxy[0],my=mxy[1]; // 3D level: the ground under the cursor (scripts/world3d)
 var mouse_distance=point_distance(x,y,mx,my);
 if(!mouse_check_button(mb_left)) mouse_move_armed=true;
-if(mouse_check_button_pressed(mb_left) && hud_minimap_hit(ui_mx(),ui_my())) mouse_move_armed=false; // a click on the minimap sets a marker, the hero stays
+if(mouse_check_button_pressed(mb_left) && hud_minimap_hit(hud_mouse().x,hud_mouse().y)) mouse_move_armed=false; // a click on the minimap sets a marker, the hero stays
 var keyboard_input=input_x!=0 || input_y!=0;
 var stick_input=!keyboard_input && stick.amount>0;
 var mouse_input=!keyboard_input && !stick_input && mouse_move_armed && mouse_check_button(mb_left) && mouse_distance>12;

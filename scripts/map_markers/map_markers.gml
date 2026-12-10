@@ -49,10 +49,11 @@ function map_marker_gui(_x,_y) {
     var r=combat_view_rect();return [(_x-r.left)/max(1,r.right-r.left)*w,(_y-r.top)/max(1,r.bottom-r.top)*h,true];
 }
 /// The free part of the screen for markers and arrows: under the boss bar, over the combo bar and the slots (from
-/// 160 px above the bottom), left of the buttons over the minimap.
+/// 160 px above the bottom). The hole is the corner top right with the minimap and its buttons (HUD of concept A since
+/// 10.12.2026): no marker and no arrow lies there, an arrow stops at its edge.
 function map_marker_screen() {
-    var w=display_get_gui_width(),h=display_get_gui_height();
-    return {l:34,t:58,r:w-40,b:h-170};
+    var w=display_get_gui_width(),h=display_get_gui_height(),c=hud_corner(),b=c.btn;
+    return {l:34,t:max(58,round(hud_gy(58))),r:w-40,b:h-170,hole:{x0:min(c.map ? hud_gx(c.mx) : b.x,hud_levelup_rect().x)-14,y0:0,x1:w,y1:b.y+b.h+14}};
 }
 /// In the run (HUD, before the minimap): markers on screen at their place, an arrow at the edge for the others.
 function map_marker_hud_draw() {
@@ -61,7 +62,7 @@ function map_marker_hud_draw() {
     var S=map_marker_screen(),pl=ObjectPlayer,P=map_marker_gui(pl.x,pl.y),px=clamp(P[0],S.l+1,S.r-1),py=clamp(P[1],S.t+1,S.b-1),C=map_marker_colors();
     for(var i=0;i<array_length(M);i++) {
         var m=M[i],q=map_marker_gui(m.x,m.y);
-        if(q[2] && q[0]>=S.l && q[0]<=S.r && q[1]>=S.t && q[1]<=S.b){map_marker_draw(m,q[0],q[1]);continue;}
+        if(q[2] && q[0]>=S.l && q[0]<=S.r && q[1]>=S.t && q[1]<=S.b && !point_in_rectangle(q[0],q[1],S.hole.x0,S.hole.y0,S.hole.x1,S.hole.y1)){map_marker_draw(m,q[0],q[1]);continue;}
         // direction on screen from the hero to the marker (behind the camera: the direction on the ground)
         var a=q[2] ? point_direction(px,py,q[0],q[1]) : point_direction(pl.x,pl.y,m.x,m.y),dx=lengthdir_x(1,a),dy=lengthdir_y(1,a);
         var t=map_marker_edge(px,py,dx,dy,S);
@@ -70,10 +71,14 @@ function map_marker_hud_draw() {
     }
     draw_set_alpha(1);draw_set_color(c_white);
 }
-/// Distance from a point inside the free part S along (_dx, _dy) to its edge.
+/// Distance from a point inside the free part S along (_dx, _dy) to its edge, or to the hole when the ray meets it first.
 function map_marker_edge(_px,_py,_dx,_dy,_S) {
-    var tx=_dx>.0001 ? (_S.r-_px)/_dx : (_dx<-.0001 ? (_S.l-_px)/_dx : 99999),ty=_dy>.0001 ? (_S.b-_py)/_dy : (_dy<-.0001 ? (_S.t-_py)/_dy : 99999);
-    return max(0,min(tx,ty));
+    var tx=_dx>.0001 ? (_S.r-_px)/_dx : (_dx<-.0001 ? (_S.l-_px)/_dx : 99999),ty=_dy>.0001 ? (_S.b-_py)/_dy : (_dy<-.0001 ? (_S.t-_py)/_dy : 99999),t=max(0,min(tx,ty));
+    if(variable_struct_exists(_S,"hole")){var H=_S.hole,t0=0,t1=t,hit=true; // slab test of the ray against the hole
+        if(abs(_dx)<.0001)hit=_px>=H.x0 && _px<=H.x1;else{var ax=(H.x0-_px)/_dx,bx=(H.x1-_px)/_dx;t0=max(t0,min(ax,bx));t1=min(t1,max(ax,bx));}
+        if(abs(_dy)<.0001)hit=hit && _py>=H.y0 && _py<=H.y1;else{var ay=(H.y0-_py)/_dy,by=(H.y1-_py)/_dy;t0=max(t0,min(ay,by));t1=min(t1,max(ay,by));}
+        if(hit && t0<=t1)t=t0;}
+    return t;
 }
 /// The arrow of the way hint (dwp_world_hint_draw), its tip on the edge point: dark outline first, then the arrow in
 /// the marker's colour.

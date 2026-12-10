@@ -297,7 +297,7 @@ Vorgaben in [[Kampf & Begegnungen]] (Horde, Zielwahl, Nebel), [[Progression & Bu
 | K52 | Spieltest 09.12. abends, C: Auto-Hits aller Klassen schlicht und farblos ([[Fähigkeiten, VFX & Audio]]); Konzept gewählt 10.12.: Band wie die Samurai | **PLANNED** |
 | K53 | Spieltest 09.12. abends, B: Kugelhagel mit Grundgeschoss, Schussmustern, Trefferkern, Hieben, die Geschosse zerschneiden ([[Kampf & Begegnungen]] 7); Konzept gewählt 10.12.: Perle, Mischung nach Rang | **IMPLEMENTED** 10.12. (Bibliothek `bp_*`, Bosse, Rare-Gegner, Eliten, Fußvolk, Kern, Hiebe; erste Werte, nicht im Spiel abgenommen, [[Kugelhagel]]) |
 | K54 | Spieltest 09.12. abends, D: Formen und Elementkugeln, Formen aus Techniken, Reaktionen bleiben ([[Progression & Builds]]); vor jeder Form und Reaktion Konzeptbilder; Technik und Formenliste gewählt 10.12. | **PLANNED** |
-| K55 | Spieltest 09.12. abends, E: neues HUD mit Elementkugeln, Oberfläche bei 1080p scharf; Anordnung A gewählt 10.12. | **PLANNED** |
+| K55 | Spieltest 09.12. abends, E: neues HUD mit Elementkugeln, Oberfläche bei 1080p scharf; Anordnung A gewählt 10.12. ([[UI, HUD & Menüs]]; Menüs bleiben auf der GUI, [[Bugs & Ideen]]) | **IMPLEMENTED** 10.12. |
 | K26 | 3D-Effekte nach dem Feuertornado: Bodeneinschlag als Erdwelle, fliegender Flammenatem, Feuerwirbel Phase 1 als wandernde Tornados (`scripts/hazard_depth`) | **TESTED** 02.12. (Suiten), Filme beim Nutzer; erste Fassung, nicht abgenommen |
 
 ### Offene Fragen

@@ -260,7 +260,7 @@ function hud_minimap_hit(_x,_y) {
 /// Clicks on the minimap (hud_step): left sets a marker there, right removes the one under the pointer.
 function hud_minimap_step() {
     if(global.game_paused || !instance_exists(ObjectPlayer))return;
-    var l=mouse_check_button_pressed(mb_left),r=mouse_check_button_pressed(mb_right),mx=ui_mx(),my=ui_my();
+    var l=mouse_check_button_pressed(mb_left),r=mouse_check_button_pressed(mb_right),hm=hud_mouse(),mx=hm.x,my=hm.y; // HUD px since K55
     if((!l && !r) || !hud_minimap_hit(mx,my))return;
     var G=hud_minimap_geometry(),wx=(mx-G.ox)/G.k,wy=(my-G.oy)/G.k;
     if(l)map_marker_add(wx,wy);else map_marker_remove_near(wx,wy,8/G.k,5/G.k); // the middle of the 12 px pin
@@ -282,15 +282,15 @@ function hud_minimap_fog(_G) {
 }
 function hud_minimap() {
     if(!global.minimap_visible || !instance_exists(ObjectPlayer)) return;
-    var c=hud_corner(),size=c.size,xx=c.mx,yy=c.my,line=make_color_rgb(164,200,190),k=10,G=hud_minimap_geometry(),pl=ObjectPlayer,lvl=level_actor_room();
+    var c=hud_corner(),size=c.size,xx=c.mx,yy=c.my,line=make_color_rgb(164,200,190),k=8,G=hud_minimap_geometry(),pl=ObjectPlayer,lvl=level_actor_room();
     draw_set_alpha(0.34);draw_set_color(make_color_rgb(10,18,22));draw_rectangle(xx,yy,xx+size,yy+size,false);
     if(lvl) { // the land of the world map, the unexplored part, the found places and the goal
         var L=world_map_layout(),s=world_map_surface(L);
         if(surface_exists(s))draw_surface_ext(s,G.ox,G.oy,G.k/L.k,G.k/L.k,0,c_white,.85);
         hud_minimap_fog(G);
         var p=run_progress();
-        if(p.room==room)for(var i=0;i<array_length(p.pois);i++){var o=p.pois[i];if(o.found)world_map_icon(o.kind,G.ox+o.x*G.k,G.oy+o.y*G.k,.45);}
-        var goal=world_map_goal();if(is_struct(goal))world_map_icon("goal",G.ox+goal.x*G.k,G.oy+goal.y*G.k,.5);
+        if(p.room==room)for(var i=0;i<array_length(p.pois);i++){var o=p.pois[i];if(o.found)world_map_icon(o.kind,G.ox+o.x*G.k,G.oy+o.y*G.k,.34);}
+        var goal=world_map_goal();if(is_struct(goal))world_map_icon("goal",G.ox+goal.x*G.k,G.oy+goal.y*G.k,.38);
     }
     draw_set_alpha(1);equipment_minimap_draw(G.ox,G.oy,G.k);
     if(variable_global_exists("dwp") && is_struct(global.dwp) && variable_struct_exists(global.dwp,"built") && global.dwp.built) {
@@ -305,7 +305,7 @@ function hud_minimap() {
     draw_rectangle(G.ox+max(0,r.left)*G.k,G.oy+max(0,r.top)*G.k,G.ox+min(room_width,r.right)*G.k,G.oy+min(room_height,r.bottom)*G.k,true);
     draw_set_alpha(1);
     if(lvl){var M=map_markers();for(var i=0;i<array_length(M);i++)map_marker_draw(M[i],clamp(G.ox+M[i].x*G.k,G.x+6,G.x+G.size-6),clamp(G.oy+M[i].y*G.k,G.y+12,G.y+G.size-1),true);} // inside the frame
-    world_map_icon("player",G.ox+clamp(pl.x,0,room_width)*G.k,G.oy+clamp(pl.y,0,room_height)*G.k-3,.45); // the pin of the world map
+    world_map_icon("player",G.ox+clamp(pl.x,0,room_width)*G.k,G.oy+clamp(pl.y,0,room_height)*G.k-2,.34); // the pin of the world map
     draw_set_alpha(1);draw_set_color(c_white);
 }
 

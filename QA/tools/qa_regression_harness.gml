@@ -98,10 +98,10 @@ function qr_controller_tick(){
         apply_passives(ObjectPlayer);var b=boss_spawn("storm_warden");b.hp=b.max_hp*.7;
         display_set_gui_size(1280,720);
     }
-    if(global.qr_frame==11){var ui=hud_layout();global.qr_gui_x=ui.active_x+10;global.qr_gui_y=ui.y+10;}
+    if(global.qr_frame==11){var ui=hud_layout();global.qr_gui_x=hud_gx(ui.active_x+10);global.qr_gui_y=hud_gy(ui.y+10);} // HUD px since K55
     if(global.qr_frame==13){spell_choices_v2("levelup");global.selected_spell_index=0;}
     if(global.qr_frame==15)display_set_gui_size(800,600);
-    if(global.qr_frame==17){global.game_paused=false;global.levelup_active=false;var ui=hud_layout();global.qr_gui_x=ui.passive_x+10;global.qr_gui_y=ui.y+10;}
+    if(global.qr_frame==17){global.game_paused=false;global.levelup_active=false;var ui=hud_layout();global.qr_gui_x=hud_gx(ui.passive_x+10);global.qr_gui_y=hud_gy(ui.y+10);}
     if(global.qr_frame==20){display_set_gui_size(1280,720);bt_visual_tick(460);}
     if(global.qr_frame>=21 && global.qr_frame<=101)bt_visual_tick(440+global.qr_frame);
     if(global.qr_frame>=102){var r={passed:array_length(global.bt_failures)==0,checks:global.bt_checks,failures:global.bt_failures,metrics:global.bt_metrics,scope:"Current production functions and input-injected actual Player/Controller Steps in isolated native runner. Targeted regressions and short rendered150-enemy stress fixture; not full runs or human playtests."};show_debug_message("QA_REGRESSION_RESULT "+json_stringify(r));game_end();}

@@ -29,80 +29,238 @@ function hud_radial(_x,_y,_size,_remaining) {
     }
     draw_set_alpha(1); draw_set_color(c_white);
 }
-/// Ability slots (user order 29.11.2026): the three passives in a row above the three actives, a little larger,
-/// centred at the bottom. x0..x1 / y0..y1 is the whole block. Since 01.12.2026 (user) the round time stands below the
-/// slots at the very bottom (timer_y) and the auto-hit bar above them is about twice as wide as three slots (combo_*).
-function hud_layout() {
-    var w=display_get_gui_width(),h=display_get_gui_height();
-    var na=spell_slot_limit(true),np=spell_slot_limit(false),cols=max(na,np),gap=6,row_gap=6,size=min(44,floor((w-36)/max(8,cols*1.4)));
-    var total=cols*size+(cols-1)*gap,x0=round((w-total)/2),bottom=h-34,yy=bottom-size;
-    var three=3*size+2*gap,cw=min(w-40,2*three),py=yy-row_gap-size;
-    return {size:size,gap:gap,active_x:x0+round((cols-na)*(size+gap)/2),passive_x:x0+round((cols-np)*(size+gap)/2),y:yy,passive_y:py,
-        x0:x0,x1:x0+total,y0:py,y1:bottom,timer_y:h-17,combo_x0:round(w/2-cw/2),combo_x1:round(w/2+cw/2),combo_y:py-20,combo_h:10};
+/// HUD on the grid of the world (K55, user 10.12.2026, concept A; Technische Architektur R2): the HUD is drawn into a
+/// VIEW_W x VIEW_H surface, one HUD pixel = one world pixel, and laid over the window exactly like the world
+/// (render_present: whole factors nearest, else sharp-bilinear), so at 1080p every HUD pixel is 2 x 2 screen pixels.
+/// The ability icons are drawn afterwards at their own 64 px (32 HUD px = 64 screen px at 1080p); digits and outlines
+/// over them come in a second HUD pass. Menus, tooltips and the test helpers stay on the GUI (GUI_W x GUI_H).
+#macro HUD_W VIEW_W
+#macro HUD_H VIEW_H
+#macro HUD_INK make_color_rgb(14,12,20)
+#macro HUD_IRON make_color_rgb(52,50,62)
+#macro HUD_IRON_L make_color_rgb(96,92,110)
+#macro HUD_GLASS make_color_rgb(18,16,24)
+#macro HUD_GOLD make_color_rgb(232,184,74)
+#macro HUD_GOLD_D make_color_rgb(150,104,40)
+#macro HUD_TEXT make_color_rgb(221,233,230)
+/// HUD px -> GUI: the world's rect of the last present (render_info, window px) in GUI coordinates; s = screen px per
+/// HUD px (2 at 1080p).
+function hud_map() {
+    var R=variable_global_exists("render_info") && is_struct(global.render_info) ? global.render_info : {x:0,y:0,w:HUD_W,h:HUD_H};
+    var ww=max(1,window_get_width()),wh=max(1,window_get_height()),kx=display_get_gui_width()/ww,ky=display_get_gui_height()/wh;
+    return {x:R.x*kx,y:R.y*ky,sx:R.w/HUD_W*kx,sy:R.h/HUD_H*ky,s:R.w/HUD_W};
 }
-/// Auto-hit sequence above the slots (user 01.12.2026: "mega cool", about twice as wide as three slots): six segments,
-/// the unlocked ones lit, the current one bright and raised; gold while 4-5-6 repeat, a red blink when damage has just
-/// broken the flow (large talent nodes, talents.gml). Locked hits stay dark outlines. The Samurai (user 08.12.2026):
-/// her charge points stand in the gaps between the combos, two before combo 2 and three before the finale, so the bar
-/// shows when the next combo comes.
+function hud_gx(_x) {var M=hud_map();return M.x+_x*M.sx;}
+function hud_gy(_y) {var M=hud_map();return M.y+_y*M.sy;}
+/// The pointer (mouse or pad) in HUD px.
+function hud_mouse() {var M=hud_map();return {x:(ui_mx()-M.x)/M.sx,y:(ui_my()-M.y)/M.sy};}
+/// One HUD pass: draw in HUD px between begin and end. The surface keeps premultiplied colour over transparent black,
+/// laid on like the 3D world's pixel layer.
+function hud_pass_begin() {
+    if(!variable_global_exists("hud_surf"))global.hud_surf=-1;
+    if(!surface_exists(global.hud_surf))global.hud_surf=surface_create(HUD_W,HUD_H);
+    global.hud_mw=matrix_get(matrix_world);matrix_set(matrix_world,matrix_build_identity()); // HUD px 1:1 in the surface
+    surface_set_target(global.hud_surf);draw_clear_alpha(c_black,0);
+    gpu_set_blendmode_ext_sepalpha(bm_src_alpha,bm_inv_src_alpha,bm_one,bm_inv_src_alpha);gpu_set_texfilter(false);
+    draw_set_alpha(1);draw_set_color(c_white);draw_set_halign(fa_left);draw_set_valign(fa_top);
+}
+function hud_pass_end() {
+    gpu_set_blendmode(bm_normal);surface_reset_target();
+    var M=hud_map(),s=M.s,gw=HUD_W*M.sx,gh=HUD_H*M.sy;
+    if(abs(s-round(s))<.001 || s<1) {
+        matrix_set(matrix_world,global.hud_mw);gpu_set_texfilter(s<1);gpu_set_blendmode_ext(bm_one,bm_inv_src_alpha);draw_surface_stretched(global.hud_surf,M.x,M.y,gw,gh);
+    } else { // sharp-bilinear like the world: nearest to the next whole multiple, then one bilinear step
+        var n=ceil(s),pw=HUD_W*n,ph=HUD_H*n;
+        if(!variable_global_exists("hud_pre"))global.hud_pre=-1;
+        if(!surface_exists(global.hud_pre) || surface_get_width(global.hud_pre)!=pw || surface_get_height(global.hud_pre)!=ph){if(surface_exists(global.hud_pre))surface_free(global.hud_pre);global.hud_pre=surface_create(pw,ph);}
+        surface_set_target(global.hud_pre);gpu_set_blendenable(false);gpu_set_texfilter(false);draw_surface_ext(global.hud_surf,0,0,n,n,0,c_white,1);gpu_set_blendenable(true);surface_reset_target();
+        matrix_set(matrix_world,global.hud_mw);
+        gpu_set_texfilter(true);gpu_set_blendmode_ext(bm_one,bm_inv_src_alpha);draw_surface_stretched(global.hud_pre,M.x,M.y,gw,gh);
+    }
+    gpu_set_texfilter(false);gpu_set_blendmode(bm_normal);draw_set_alpha(1);draw_set_color(c_white);
+}
+/// Panel of concept A: ink outline, iron rim with a light top-left edge, dark glass inside.
+function hud_frame(_x,_y,_w,_h,_a=.86) {
+    draw_set_alpha(1);draw_set_color(HUD_INK);draw_rectangle(_x,_y,_x+_w-1,_y+_h-1,false);
+    draw_set_color(HUD_IRON);draw_rectangle(_x+1,_y+1,_x+_w-2,_y+_h-2,false);
+    draw_set_color(HUD_IRON_L);draw_rectangle(_x+1,_y+1,_x+_w-2,_y+1,false);draw_rectangle(_x+1,_y+1,_x+1,_y+_h-2,false);
+    draw_set_alpha(_a);draw_set_color(HUD_GLASS);draw_rectangle(_x+2,_y+2,_x+_w-3,_y+_h-3,false);draw_set_alpha(1);
+}
+/// Thin bar: ink, dark track, the filled part with a light top line and a dark bottom line, optional trail behind it.
+function hud_bar(_x,_y,_w,_h,_part,_col,_light,_dark,_trail=-1,_trail_col=c_white) {
+    draw_set_color(HUD_INK);draw_rectangle(_x,_y,_x+_w-1,_y+_h-1,false);
+    draw_set_color(make_color_rgb(30,26,38));draw_rectangle(_x+1,_y+1,_x+_w-2,_y+_h-2,false);
+    var fw=round((_w-2)*clamp(_part,0,1)),tw=round((_w-2)*clamp(_trail,0,1));
+    if(tw>fw){draw_set_color(_trail_col);draw_rectangle(_x+1+fw,_y+1,_x+tw,_y+_h-2,false);}
+    if(fw>0){draw_set_color(_col);draw_rectangle(_x+1,_y+1,_x+fw,_y+_h-2,false);
+        draw_set_color(_light);draw_rectangle(_x+1,_y+1,_x+fw,_y+1,false);if(_h>3){draw_set_color(_dark);draw_rectangle(_x+1,_y+_h-2,_x+fw,_y+_h-2,false);}}
+}
+/// A filled disc of radius _r row by row (whole pixels).
+function hud_disc(_cx,_cy,_r,_col) {
+    draw_set_color(_col);
+    var rr=(_r+.5)*(_r+.5); // +.5: round rows, no single pixel at the poles
+    for(var yy=-_r;yy<=_r;yy++){var hw=floor(sqrt(max(0,rr-yy*yy)));draw_rectangle(_cx-hw,_cy+yy,_cx+hw,_cy+yy,false);}
+}
+/// Liquid in a globe of radius _r up to _fill (0..1): a light surface line that sways, body, shadow below.
+function hud_liquid(_cx,_cy,_r,_fill,_light,_body,_shadow,_glow=false) {
+    if(_fill<=0)return;
+    var level=_cy+_r-round(2*_r*clamp(_fill,0,1)),t=current_time/1000;
+    for(var yy=max(level-1,_cy-_r);yy<=_cy+_r;yy++) {
+        var hw=floor(sqrt(max(0,(_r+.5)*(_r+.5)-(yy-_cy)*(yy-_cy)))),dep=(yy-level)/max(1,2*_r);
+        if(yy>level+1){ // below the surface: one span per row
+            draw_set_color(_glow ? (dep<.25 ? _light : (dep<.7 ? _body : _shadow)) : (dep<.55 ? _body : _shadow));
+            draw_rectangle(_cx-hw,yy,_cx+hw,yy,false);continue;}
+        for(var xx=_cx-hw;xx<=_cx+hw;xx++){var wave=round(sin((xx-_cx)*.5+t*3)*.8);if(yy<level+wave)continue;
+            draw_set_color(yy<=level+wave ? _light : _body);draw_rectangle(xx,yy,xx,yy,false);}
+    }
+}
+/// Layout of concept A in HUD px (user 10.12.2026): the abilities in one bar at the bottom middle (actives, a seam,
+/// passives), experience as a thin bar along its top, the auto-hit sequence above it; life as a red globe on the left
+/// with the lives and the level above it, the element orbs on the right; the time at the top middle, the map top right.
+function hud_layout() {
+    var na=spell_slot_limit(true),np=spell_slot_limit(false),size=34,pitch=40,split=4,total=(na+np-1)*pitch+split+size;
+    var x0=round((HUD_W-total)/2),yy=HUD_H-52,px0=x0-8,px1=x0+total+8,py0=yy-14,mid=yy+size div 2;
+    return {size:size,pitch:pitch,na:na,np:np,active_x:x0,passive_x:x0+na*pitch+split,y:yy,x0:x0,x1:x0+total,
+        px0:px0,py0:py0,px1:px1,py1:HUD_H-4,xp_x0:x0-4,xp_y:yy-11,xp_x1:x0+total+4,
+        combo_x0:x0+8,combo_x1:x0+total-8,combo_y:py0-8,combo_h:4,
+        gx:px0-44,gy:mid,gr:25,ox:px1+30,oy:mid,orb_r:15,opitch:38,timer_y:5};
+}
+/// Every ability place: HUD rect, list entry (undefined when empty), group (0 active, 1 passive).
+function hud_slots(_ui) {
+    var out=[];
+    for(var g=0;g<2;g++){var L=g==0 ? global.active_spells : global.passive_spells,n=g==0 ? _ui.na : _ui.np;
+        for(var i=0;i<n;i++)array_push(out,{x:(g==0 ? _ui.active_x : _ui.passive_x)+i*_ui.pitch,y:_ui.y,g:g,e:i<array_length(L) ? L[i] : undefined});}
+    return out;
+}
+/// Life as a red globe: the damage trail in gold behind the liquid, a pulse when low, a flash when hit; the shields of
+/// the passives as rings around it; the three lives and the level above it.
+function hud_globe_draw(_ui) {
+    var pl=ObjectPlayer,cx=_ui.gx,cy=_ui.gy,r=_ui.gr,part=clamp(pl.hp/max(1,pl.max_hp),0,1),low=part<=.3;
+    var trail=clamp((variable_instance_exists(pl,"hud_hp_trail") ? pl.hud_hp_trail : pl.hp)/max(1,pl.max_hp),0,1);
+    var flash=variable_instance_exists(pl,"hud_hit_flash") ? clamp(pl.hud_hit_flash/.2,0,1) : 0,pulse=low ? .5+.5*sin(current_time/110) : 0;
+    hud_disc(cx,cy,r+2,HUD_INK);hud_disc(cx,cy,r+1,merge_color(HUD_IRON,make_color_rgb(255,120,110),max(flash,pulse*.6)));hud_disc(cx,cy,r,make_color_rgb(16,14,22));
+    if(trail>part)hud_liquid(cx,cy,r,trail,make_color_rgb(240,206,130),make_color_rgb(224,173,73),make_color_rgb(150,104,40));
+    hud_liquid(cx,cy,r,part,make_color_rgb(255,120,110),make_color_rgb(214,58,64),make_color_rgb(120,24,36));
+    draw_set_alpha(.7);draw_set_color(c_white);for(var k=0;k<4;k++)draw_rectangle(cx-r+5+k,cy-r+8-k,cx-r+5+k,cy-r+8-k,false);draw_set_alpha(1);
+    // shields of the passives: an arc from the top, clockwise, as long as their share of the life
+    if(variable_instance_exists(pl,"pv3") && is_struct(pl.pv3)) {
+        var sh=[[pl.pv3.burst,4],[pl.pv3.life,6]];
+        for(var i=0;i<2;i++){var s=sh[i][0];if(s.max<=0)continue;var pal=vfx_palette(sh[i][1]),rr=r+4+i*2,len=360*clamp(s.max/max(1,pl.max_hp),0,1),on=len*clamp(s.cur/s.max,0,1);
+            for(var a=0;a<len;a+=180/(pi*rr)){var px=round(cx+dsin(a)*rr),py=round(cy-dcos(a)*rr);draw_set_color(a<on ? pal[1] : pal[0]);draw_set_alpha(a<on ? 1 : .5);draw_rectangle(px,py,px,py,false);}
+            draw_set_alpha(1);}
+    }
+    draw_set_halign(fa_center);draw_set_valign(fa_middle);var t=string(ceil(pl.hp));
+    draw_set_color(HUD_INK);for(var d=0;d<4;d++)ui_text(cx+(d==0)-(d==1),cy+1+(d==2)-(d==3),t);draw_set_color(merge_color(HUD_TEXT,c_white,flash));ui_text(cx,cy+1,t);
+    run_lives_hud(cx-26,cy-r-12); // three lives (scripts/run_lives)
+    draw_set_halign(fa_left);draw_set_valign(fa_top);var lv="Lv "+string(global.current_level);
+    draw_set_color(HUD_INK);ui_text(cx+5,cy-r-15,lv);draw_set_color(HUD_GOLD);ui_text(cx+4,cy-r-16,lv);
+    draw_set_color(c_white);
+}
+/// The bar of the abilities: panel, experience, slot frames and the seam between actives and passives.
+function hud_bar_draw(_ui,_slots) {
+    hud_frame(_ui.px0,_ui.py0,_ui.px1-_ui.px0,_ui.py1-_ui.py0+1,.78);
+    hud_bar(_ui.xp_x0,_ui.xp_y,_ui.xp_x1-_ui.xp_x0,5,clamp(global.xp/max(1,global.xp_needed),0,1),make_color_rgb(176,122,255),make_color_rgb(226,196,255),make_color_rgb(110,70,170));
+    for(var i=0;i<array_length(_slots);i++){var s=_slots[i];hud_frame(s.x,s.y,_ui.size,_ui.size,.92);}
+    draw_set_color(HUD_IRON_L);draw_rectangle(_ui.passive_x-6,_ui.y+2,_ui.passive_x-5,_ui.y+_ui.size-3,false);
+}
+/// Round time at the top middle.
+function hud_time_draw(_ui) {
+    var t=format_round_time(global.round_seconds);draw_set_halign(fa_center);draw_set_valign(fa_top);
+    draw_set_color(HUD_INK);ui_text(HUD_W/2+1,_ui.timer_y+1,t);draw_set_color(HUD_TEXT);ui_text(HUD_W/2,_ui.timer_y,t);
+    draw_set_halign(fa_left);draw_set_color(c_white);
+}
+/// Element orbs of the level (Progression & Builds "Formen und Elementkugeln"): iron ring, glass, the element's liquid up
+/// to its fill, the symbol in the middle; a full orb has a light rim and four sparks (its soft glow: hud_orb_glow).
+function hud_orbs(_ui) {
+    var W=element_level_weights(),n=array_length(W),out=[];
+    for(var i=0;i<n;i++){var el=element_index(W[i][0]);if(el<0)continue;var st=element_orb_state(el);
+        array_push(out,{el:el,x:_ui.ox+array_length(out)*_ui.opitch,y:_ui.oy,fill:st.fill,full:st.full});}
+    return out;
+}
+function hud_orbs_draw(_ui) {
+    var O=hud_orbs(_ui),r=_ui.orb_r;
+    for(var i=0;i<array_length(O);i++) {
+        var o=O[i],R=style_base(element_vfx(o.el)),cx=o.x,cy=o.y;
+        hud_disc(cx,cy,r+2,HUD_INK);hud_disc(cx,cy,r+1,o.full ? R[1] : merge_color(HUD_IRON,R[2],.4));hud_disc(cx,cy,r,merge_color(make_color_rgb(16,14,22),R[3],.4));
+        if(o.full)hud_disc(cx,cy,r,HUD_GOLD_D);
+        hud_liquid(cx,cy,r,o.full ? 1 : o.fill,R[1],R[2],R[3],o.full);
+        draw_set_alpha(.78);draw_set_color(c_white);for(var k=0;k<3;k++)draw_rectangle(cx-r+3+k,cy-r+5-k,cx-r+3+k,cy-r+5-k,false);draw_set_alpha(1);
+        var spr=element_sprite(o.el,false);
+        if(spr>=0){var f=floor(current_time/110) mod sprite_get_number(spr);
+            for(var d=0;d<4;d++)draw_sprite_ext(spr,f,cx+(d==0)-(d==1),cy+(d==2)-(d==3),1,1,0,HUD_INK,1); // ink outline
+            draw_sprite(spr,f,cx,cy);
+            if(o.full){gpu_set_blendmode_ext_sepalpha(bm_src_alpha,bm_one,bm_one,bm_inv_src_alpha);draw_sprite_ext(spr,f,cx,cy,1,1,0,c_white,.5);gpu_set_blendmode_ext_sepalpha(bm_src_alpha,bm_inv_src_alpha,bm_one,bm_inv_src_alpha);}}
+        if(o.full)for(var a=45;a<360;a+=90){var px=cx+round(dcos(a)*(r+5)),py=cy-round(dsin(a)*(r+5)),tw=.6+.4*sin(current_time/140+a);
+            draw_set_color(R[0]);draw_rectangle(px,py,px,py,false);draw_set_alpha(.63*tw);draw_set_color(R[1]);draw_rectangle(px-1,py,px+1,py,false);draw_rectangle(px,py-1,px,py+1,false);draw_set_alpha(1);}
+    }
+    draw_set_color(c_white);
+}
+/// Soft light of a full orb on the screen grid (soft light is allowed, concept A), after the HUD pass.
+function hud_orb_glow(_ui) {
+    var O=hud_orbs(_ui),M=hud_map();gpu_set_blendmode(bm_add);
+    for(var i=0;i<array_length(O);i++){var o=O[i];if(!o.full)continue;var R=style_base(element_vfx(o.el)),gx=M.x+o.x*M.sx,gy=M.y+o.y*M.sy,p=.8+.2*sin(current_time/260);
+        draw_set_color(R[1]);for(var k=0;k<4;k++){draw_set_alpha(.07*p);draw_circle(gx,gy,(_ui.orb_r+4+k*3)*M.sx,false);}}
+    gpu_set_blendmode(bm_normal);draw_set_alpha(1);draw_set_color(c_white);
+}
+/// A small diamond of radius _r (whole pixels), with an ink edge one pixel wider when _ink.
+function hud_diamond(_x,_y,_r,_col,_ink=true) {
+    if(_ink){draw_set_color(HUD_INK);for(var k=-_r-1;k<=_r+1;k++){var hw=_r+1-abs(k);draw_rectangle(_x-hw,_y+k,_x+hw,_y+k,false);}}
+    draw_set_color(_col);for(var k=-_r;k<=_r;k++){var hw=_r-abs(k);draw_rectangle(_x-hw,_y+k,_x+hw,_y+k,false);}
+}
+/// Auto-hit sequence above the bar (user 01.12.2026: "mega cool", about twice as wide as three slots): the unlocked hits
+/// as segments, the current one bright and raised; gold while 4-5-6 repeat, a red blink when damage has just broken the
+/// flow (large talent nodes, talents.gml). Only unlocked hits get a segment, at the width they have in the full row
+/// (user 04.12.2026), the row stays centred. The Samurai (user 08.12.2026): her charge points stand in the gaps between
+/// the combos, two before combo 2 and three before the finale. HUD px since K55 (10.12.2026).
 function hud_combo_draw(_ui) {
     if(!instance_exists(ObjectPlayer))return;
     var pl=ObjectPlayer,n=weapon_hits_unlocked();if(n<=1)return;
-    // only the unlocked hits get a bar (user 04.12.2026: "wenn ich nur 3 Auto-Hits geskillt habe ... nicht 6 Balken"); the bars
-    // keep the width they have in the full row of six (nine with the fourth large node) and the row stays centred, so it
-    // grows with every node
-    var segs=n>=9 ? 9 : 6,sam=talent_class_key()=="Samurai" && n>=6,bg=sam ? 34 : 4; // bg: gap between the combos
-    var k=variable_instance_exists(pl,"weapon_seq") ? pl.weapon_seq : 0,flow=n>=6 && k>=4,gap=4,yy=_ui.combo_y,hh=_ui.combo_h;
+    var segs=n>=9 ? 9 : 6,sam=talent_class_key()=="Samurai" && n>=6,gap=2,bg=sam ? 18 : 2; // bg: gap between the combos
+    var k=variable_instance_exists(pl,"weapon_seq") ? pl.weapon_seq : 0,flow=n>=6 && k>=4,yy=_ui.combo_y,hh=_ui.combo_h;
     var sw=(_ui.combo_x1-_ui.combo_x0-(segs-1)*gap-(segs div 3-1)*(bg-gap))/segs;
     var shown=min(n,segs),wide=shown*sw+(shown-1)*gap+(ceil(shown/3)-1)*(bg-gap),bx=_ui.combo_x0+(_ui.combo_x1-_ui.combo_x0-wide)*.5;
     var broken=variable_instance_exists(pl,"weapon_seq_broken") && global.round_seconds-pl.weapon_seq_broken<.8;
-    if(sam)for(var b=1;b<ceil(shown/3);b++) { // the charge points in the gap after combo b (two before combo 2, three before the finale)
-        var need=b+1,gx=bx+3*b*(sw+gap)+(b-1)*(bg-gap)-gap+bg*.5,ch=global.combo.charge,ready=ch>=need,cy=yy+hh*.5;
-        for(var j=0;j<need;j++) {
-            var cx=round(gx+(j-(need-1)*.5)*9),on=j<ch;
-            draw_set_alpha(.8);draw_set_color(make_color_rgb(8,12,20));draw_triangle(cx,cy-6,cx+5,cy,cx,cy+6,false);draw_triangle(cx,cy-6,cx-5,cy,cx,cy+6,false);draw_set_alpha(1);
-            draw_set_color(on ? (ready ? make_color_rgb(200,232,255) : make_color_rgb(140,200,255)) : make_color_rgb(60,70,90));
-            draw_triangle(cx,cy-4,cx+3,cy,cx,cy+4,false);draw_triangle(cx,cy-4,cx-3,cy,cx,cy+4,false);
-        }
+    if(sam)for(var b=1;b<ceil(shown/3);b++) { // the charge points in the gap after combo b
+        var need=b+1,gx=bx+3*b*(sw+gap)+(b-1)*(bg-gap)-gap+bg*.5,ch=global.combo.charge,ready=ch>=need,cy=round(yy+hh*.5);
+        for(var j=0;j<need;j++){var cx=round(gx+(j-(need-1)*.5)*5),on=j<ch;
+            hud_diamond(cx,cy,1,on ? (ready ? make_color_rgb(200,232,255) : make_color_rgb(140,200,255)) : make_color_rgb(60,70,90));}
     }
     for(var i=1;i<=shown;i++) {
-        var x0=round(bx+(i-1)*(sw+gap)+(sam ? floor((i-1)/3)*(bg-gap) : 0)),x1=round(x0+sw),cur=i==k,lift=cur ? 2 : 0;
-        draw_set_alpha(.7);draw_set_color(make_color_rgb(8,12,20));draw_rectangle(x0-1,yy-1-lift,x1+1,yy+hh+1,false);draw_set_alpha(1);
+        var x0=round(bx+(i-1)*(sw+gap)+(sam ? floor((i-1)/3)*(bg-gap) : 0)),x1=round(bx+(i-1)*(sw+gap)+(sam ? floor((i-1)/3)*(bg-gap) : 0)+sw)-1,cur=i==k,lift=cur ? 1 : 0;
+        draw_set_color(HUD_INK);draw_rectangle(x0-1,yy-1-lift,x1+1,yy+hh,false);
         var col=cur ? (flow ? make_color_rgb(255,214,120) : c_white) : (i<k ? make_color_rgb(150,160,176) : make_color_rgb(70,80,98));
         if(i>=4 && !cur)col=merge_color(col,make_color_rgb(190,150,80),.35); // 4-6: the second large node
         if(i>=7 && !cur)col=merge_color(col,make_color_rgb(255,214,120),.35); // 7-9: the fourth
         if(broken)col=merge_color(col,make_color_rgb(230,70,70),.7);
-        draw_set_color(col);draw_rectangle(x0,yy-lift,x1,yy+hh,false);
+        draw_set_color(col);draw_rectangle(x0,yy-lift,x1,yy+hh-1,false);
         if(cur){draw_set_color(merge_color(col,c_white,.6));draw_rectangle(x0,yy-lift,x1,yy-lift,false);}
     }
     combo_hud_draw(_ui); // charges and flawless charges (scripts/combo_charges)
     draw_set_color(c_white);
 }
-/// Corner block of the HUD (draft G of Codex, chosen by the user 29.11.2026): the minimap sits square in the very
-/// corner, experience and life are thin lines to its left, the element counters lie below them, the button of the test
-/// helpers above the map. One geometry for drawing, clicks and the layout test.
+/// Corner of the HUD (concept A, 10.12.2026): the minimap top right (HUD px, size 84). The button of the test helpers
+/// sits below it at the right edge, the test level-up left of that button; both are GUI rects (they open GUI menus).
 function hud_corner() {
-    var w=display_get_gui_width(),h=display_get_gui_height(),map=variable_global_exists("minimap_visible") && global.minimap_visible,size=112,mx=w-size-6,my=h-size-6;
-    var right=map ? mx-12 : w-12,bw=230,bx1=right-84;
-    return {map:map,mx:mx,my:my,size:size,right:right,bx0:bx1-bw,bx1:bx1,bw:bw,xp_y:h-82,hp_y:h-58,el_y:h-22,
-        btn:{x:w-6-26,y:(map ? my : h-6)-32,w:26,h:26}};
+    var map=variable_global_exists("minimap_visible") && global.minimap_visible,size=84,mx=HUD_W-size-6,my=6,M=hud_map(),bw=20,by=map ? my+size+6 : my;
+    return {map:map,mx:mx,my:my,size:size,btn:{x:M.x+(HUD_W-6-bw)*M.sx,y:M.y+by*M.sy,w:bw*M.sx,h:bw*M.sy}};
 }
-/// Test level-up (user 05.12.2026: "ein Ding fuer ein Level-Up ... 3 verschiedene Sachen vorgeschlagen"): a button
-/// above the test helpers fills the experience bar and runs the real level-up (progression_try_level), with its three
+/// Test level-up (user 05.12.2026: "ein Ding fuer ein Level-Up ... 3 verschiedene Sachen vorgeschlagen"): a button left
+/// of the test helpers fills the experience bar and runs the real level-up (progression_try_level), with its three
 /// cards, fusions and gifts. Every game mode, like the test helpers; never in the pause, the level-up or game over.
-function hud_levelup_rect() {var b=hud_corner().btn;return {x:b.x,y:b.y-32,w:b.w,h:b.h};}
+function hud_levelup_rect() {var b=hud_corner().btn;return {x:b.x-b.w-6,y:b.y,w:b.w,h:b.h};}
 function hud_test_levelup() {
     if(global.game_paused || global.game_over || !instance_exists(ObjectPlayer))return false;
     global.xp=max(global.xp,global.xp_needed);global.next_levelup_time=min(global.next_levelup_time,global.round_seconds);
     return progression_try_level();
 }
-/// Test helpers in every game mode (user order 29.11.2026): a button above the minimap opens a small menu with two
+/// Test helpers in every game mode (user order 29.11.2026): a button below the minimap opens a small menu with two
 /// switches, "Kein Schaden" and "Ein-Treffer-Kill". Both can be changed at any time during the run; no debug build and
-/// no key combination is needed. The same switches stand in the options tab of the pause menu (dev_cheats).
+/// no key combination is needed. The same switches stand in the options tab of the pause menu (dev_cheats). Since K55
+/// (10.12.2026) the map sits top right: the menu opens downwards.
 function hud_cheat_menu() {
-    var c=hud_corner(),b=c.btn,pw=196,ph=64;
-    return {btn:b,open:variable_global_exists("hud_cheat_open") && global.hud_cheat_open,px:b.x+b.w-pw,py:b.y-ph-6,pw:pw,ph:ph,
-        rows:[{key:"god",label:"Kein Schaden",y:b.y-ph-6+8},{key:"oneshot",label:"Ein-Treffer-Kill",y:b.y-ph-6+34}]};
+    var c=hud_corner(),b=c.btn,pw=196,ph=64,py=b.y+b.h+6;
+    return {btn:b,open:variable_global_exists("hud_cheat_open") && global.hud_cheat_open,px:b.x+b.w-pw,py:py,pw:pw,ph:ph,
+        rows:[{key:"god",label:"Kein Schaden",y:py+8},{key:"oneshot",label:"Ein-Treffer-Kill",y:py+34}]};
 }
 function hud_cheat_step() {
     if(global.game_paused || !instance_exists(ObjectPlayer))return;
@@ -118,12 +276,12 @@ function hud_cheat_step() {
 function hud_cheat_draw() {
     var m=hud_cheat_menu(),c=dev_cheats(),b=m.btn,on=c.god || c.oneshot,line=make_color_rgb(164,200,190),warm=make_color_rgb(255,170,120);
     var mx=ui_mx(),my=ui_my(),hot=point_in_rectangle(mx,my,b.x,b.y,b.x+b.w,b.y+b.h);
-    if(!m.open){ // the test level-up above it: an arrow up; its name shows on hover
+    if(!m.open){ // the test level-up left of it: an arrow up; its name shows on hover
         var lr=hud_levelup_rect(),lh=point_in_rectangle(mx,my,lr.x,lr.y,lr.x+lr.w,lr.y+lr.h),ax=lr.x+lr.w*.5,ay=lr.y+lr.h*.5;
         draw_set_alpha(lh ? .75 : .45);draw_set_color(make_color_rgb(10,16,20));draw_rectangle(lr.x,lr.y,lr.x+lr.w,lr.y+lr.h,false);
         draw_set_alpha(1);draw_set_color(lh ? c_white : line);draw_rectangle(lr.x,lr.y,lr.x+lr.w,lr.y+lr.h,true);
         draw_triangle(ax,ay-8,ax-7,ay,ax+7,ay,false);draw_rectangle(ax-3,ay,ax+3,ay+7,false);
-        if(lh){draw_set_halign(fa_right);draw_set_valign(fa_middle);ui_text(lr.x-6,ay,"Stufenaufstieg (Test)",.8);draw_set_halign(fa_left);draw_set_valign(fa_top);}
+        if(lh){draw_set_halign(fa_right);draw_set_valign(fa_top);ui_text(b.x+b.w,b.y+b.h+4,"Stufenaufstieg (Test)",.8);draw_set_halign(fa_left);} // below both buttons
     }
     draw_set_alpha(on ? .75 : .45);draw_set_color(make_color_rgb(10,16,20));draw_rectangle(b.x,b.y,b.x+b.w,b.y+b.h,false);
     draw_set_alpha(1);draw_set_color(on ? warm : (hot ? c_white : line));draw_rectangle(b.x,b.y,b.x+b.w,b.y+b.h,true);
@@ -132,7 +290,7 @@ function hud_cheat_draw() {
     draw_line(sx-6,sy-7,sx+6,sy-7);draw_line(sx-6,sy-7,sx-6,sy+1);draw_line(sx+6,sy-7,sx+6,sy+1);draw_line(sx-6,sy+1,sx,sy+8);draw_line(sx+6,sy+1,sx,sy+8);
     if(c.god)draw_rectangle(sx-3,sy-4,sx+3,sy+1,false);
     if(c.oneshot){draw_line(sx-9,sy+9,sx+9,sy-9);}
-    if(c.points>0){draw_set_halign(fa_right);draw_set_valign(fa_middle);ui_text(b.x-6,b.y+b.h*.5,"+"+string(c.points)+" Punkte",.8);}
+    if(c.points>0){draw_set_halign(fa_right);draw_set_valign(fa_middle);ui_text((m.open ? b.x : hud_levelup_rect().x)-6,b.y+b.h*.5,"+"+string(c.points)+" Punkte",.8);}
     if(m.open) {
         draw_set_alpha(.86);draw_set_color(make_color_rgb(10,16,20));draw_rectangle(m.px,m.py,m.px+m.pw,m.py+m.ph,false);
         draw_set_alpha(1);draw_set_color(line);draw_rectangle(m.px,m.py,m.px+m.pw,m.py+m.ph,true);
@@ -148,87 +306,32 @@ function hud_cheat_draw() {
     }
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_alpha(1);draw_set_color(c_white);
 }
-/// Rectangle of the permanent life line: left of the minimap (without the map at the right edge), above the element
-/// counters. The numbers stand between the line and the map.
-function hud_health_rect() {
-    var c=hud_corner(),bh=6;
-    return {x0:c.bx0,y0:c.hp_y,x1:c.bx1,y1:c.hp_y+bh,w:c.bw,h:bh};
-}
-/// Thin line with a dark track (draft G): _part filled in _col, optional paler trail behind it.
-function hud_line(_x0,_y0,_x1,_h,_part,_col,_trail=-1,_trail_col=c_white) {
-    draw_set_alpha(.55);draw_set_color(make_color_rgb(8,14,18));draw_rectangle(_x0-1,_y0-1,_x1+1,_y0+_h,false);
-    draw_set_alpha(.8);draw_set_color(make_color_rgb(56,92,92));draw_rectangle(_x0,_y0+_h-1,_x1,_y0+_h-1,false);
-    draw_set_alpha(1);
-    if(_trail>_part){draw_set_color(_trail_col);draw_rectangle(_x0,_y0,_x0+(_x1-_x0)*_trail,_y0+_h-1,false);}
-    if(_part>0){draw_set_color(_col);draw_rectangle(_x0,_y0,_x0+(_x1-_x0)*_part,_y0+_h-1,false);}
-}
-/// Life always in view (draft G): a heart, a thin red line with the damage trail, current / maximum as numbers beside
-/// it, and the two shields of the passives as hairlines above it. Above them the experience line with the level.
-function hud_health_draw() {
-    if(!instance_exists(ObjectPlayer))return;
-    var pl=ObjectPlayer,r=hud_health_rect(),c=hud_corner(),part=clamp(pl.hp/max(1,pl.max_hp),0,1),low=part<=.3;
-    var trail=clamp((variable_instance_exists(pl,"hud_hp_trail") ? pl.hud_hp_trail : pl.hp)/max(1,pl.max_hp),0,1);
-    var flash=variable_instance_exists(pl,"hud_hit_flash") ? clamp(pl.hud_hit_flash/.2,0,1) : 0,pale=make_color_rgb(226,236,232);
-    // experience: diamond, thin violet line, level
-    var xy=c.xp_y,dx=r.x0-14,dy=xy+1;
-    draw_set_color(make_color_rgb(120,224,232));draw_line(dx-5,dy,dx,dy-5);draw_line(dx,dy-5,dx+5,dy);draw_line(dx+5,dy,dx,dy+5);draw_line(dx,dy+5,dx-5,dy);
-    hud_line(r.x0,xy,r.x1,3,clamp(global.xp/max(1,global.xp_needed),0,1),make_color_rgb(206,120,244));
-    draw_set_font(-1);draw_set_halign(fa_left);draw_set_valign(fa_middle);draw_set_color(pale);ui_text(r.x1+10,xy+1,"Lv "+string(global.current_level));
-    run_lives_hud(r.x1+14,xy-16); // three lives (scripts/run_lives)
-    // life: heart, line, numbers
-    var hx=r.x0-14,hy=r.y0+3,hc=merge_color(pale,make_color_rgb(255,130,112),max(flash,low ? .5+.5*sin(current_time/110) : 0));
-    draw_set_color(hc);draw_line(hx-5,hy-2,hx-3,hy-4);draw_line(hx-3,hy-4,hx,hy-2);draw_line(hx,hy-2,hx+3,hy-4);draw_line(hx+3,hy-4,hx+5,hy-2);draw_line(hx+5,hy-2,hx,hy+4);draw_line(hx,hy+4,hx-5,hy-2);
-    var pulse=low ? .75+.25*sin(current_time/110) : 1;
-    hud_line(r.x0,r.y0,r.x1,r.h,part,merge_color(make_color_rgb(150,36,58),make_color_rgb(236,72,104),pulse),trail,make_color_rgb(224,173,73));
-    // shields of the passives: hairlines above the life line, as long as the life they are worth
-    if(variable_instance_exists(pl,"pv3") && is_struct(pl.pv3)) {
-        var sh=[[pl.pv3.burst,4],[pl.pv3.life,6]],sy=r.y0-4;
-        for(var i=0;i<2;i++) {
-            var s=sh[i][0];if(s.max<=0)continue;
-            var pal=vfx_palette(sh[i][1]),sp=clamp(s.cur/s.max,0,1),sw=min(r.w,r.w*s.max/max(1,pl.max_hp));
-            draw_set_alpha(.6);draw_set_color(pal[0]);draw_rectangle(r.x0,sy-1,r.x0+sw,sy,false);draw_set_alpha(1);
-            if(sp>0){draw_set_color(pal[1]);draw_rectangle(r.x0,sy-1,r.x0+sw*sp,sy,false);}
-            sy-=4;
-        }
-    }
-    draw_set_color(c_black);draw_set_alpha(.7);ui_text(r.x1+11,r.y0+4,string(ceil(pl.hp))+" / "+string(round(pl.max_hp)));
-    draw_set_alpha(1);draw_set_color(merge_color(c_white,make_color_rgb(255,130,112),flash));ui_text(r.x1+10,r.y0+3,string(ceil(pl.hp))+" / "+string(round(pl.max_hp)));
-    draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_alpha(1);draw_set_color(c_white);
-}
 function hud_draw() {
     if(global.game_paused || !instance_exists(ObjectPlayer)) return;
-    var pl=ObjectPlayer,ui=hud_layout(),w=display_get_gui_width();
-    draw_set_font(-1); draw_set_halign(fa_left); draw_set_valign(fa_top); draw_set_alpha(1);
-    // experience and level stand beside the minimap since 29.11.2026 (hud_health_draw); the bar across the screen is gone
-    draw_set_color(make_color_rgb(221,233,230));
-    // round time at the very bottom below the slots (user 01.12.2026); the boss bar takes its place at the top
-    draw_set_halign(fa_center);draw_set_valign(fa_middle);draw_set_color(c_black);draw_set_alpha(.7);ui_text(w/2+1,ui.timer_y+1,format_round_time(global.round_seconds));
-    draw_set_alpha(1);draw_set_color(make_color_rgb(221,233,230));ui_text(w/2,ui.timer_y,format_round_time(global.round_seconds));draw_set_halign(fa_left);draw_set_valign(fa_top);
-    var hovered=undefined;
-    var slots_a=spell_slot_limit(true),slots_p=spell_slot_limit(false);
-    for(var group=0;group<2;group++) for(var i=0;i<(group==0 ? slots_a : slots_p);i++) {
-        var list=group==0 ? global.active_spells : global.passive_spells;
-        var xx=(group==0 ? ui.active_x : ui.passive_x)+i*(ui.size+ui.gap),yy=group==0 ? ui.y : ui.passive_y;
-        spell_ui_panel(xx,yy,ui.size,ui.size,false);
-        if(i>=array_length(list)) continue;
-        var entry=list[i],sid=name_to_spell_id(entry.name);
-        spell_ui_icon(sid,xx+3,yy+3,ui.size-6);
-        if(group==0) {
-            var full_cooldown=variable_struct_exists(entry,"cooldown") ? entry.cooldown : spell_values(sid,entry.level).cooldown;
-            hud_radial(xx+3,yy+3,ui.size-6,entry.cooldown_timer/max(1,full_cooldown));
-            if(variable_struct_exists(entry,"ready_flash") && entry.ready_flash>0) {
-                draw_set_color(make_color_rgb(244,234,177)); draw_rectangle(xx-1,yy-1,xx+ui.size+1,yy+ui.size+1,true);
-            }
-        }
-        draw_set_color(c_white); draw_set_halign(fa_right); draw_set_valign(fa_bottom);
-        ui_text(xx+ui.size-3,yy+ui.size-1,string(entry.level));
-        draw_set_halign(fa_left); draw_set_valign(fa_top);
-        if(point_in_rectangle(ui_mx(),ui_my(),xx,yy,xx+ui.size,yy+ui.size)) hovered=entry;
-    }
-    boss_hud_draw(round(w*.5-min(320,w*.36)),8,round(min(640,w*.72)));
-    hud_combo_draw(ui);hud_cheat_draw();
-    talent_hud_draw();element_hud_draw();hud_health_draw();
-    map_marker_hud_draw();hud_minimap();
-    if(is_struct(hovered)) spell_tooltip(name_to_spell_id(hovered.name),hovered.level,12,94,min(420,w-24),ui.y0-12,false);
-    draw_set_alpha(1); draw_set_color(c_white); draw_set_halign(fa_left); draw_set_valign(fa_top);
+    var ui=hud_layout(),S=hud_slots(ui),M=hud_map(),w=display_get_gui_width();
+    draw_set_font(-1);draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_alpha(1);
+    // first HUD pass: everything under the icons
+    hud_pass_begin();
+    hud_bar_draw(ui,S);hud_combo_draw(ui);hud_globe_draw(ui);hud_orbs_draw(ui);hud_time_draw(ui);
+    boss_hud_draw(HUD_W/2-170,20,340);hud_minimap();
+    hud_pass_end();
+    hud_orb_glow(ui);
+    // the icons at their own 64 px, the cooldown over them (GUI)
+    var mh=hud_mouse(),hovered=undefined,big=abs(32*M.s-64)>.01;
+    for(var i=0;i<array_length(S);i++){var s=S[i];if(!is_struct(s.e))continue;
+        var sid=name_to_spell_id(s.e.name),ix=M.x+(s.x+1)*M.sx,iy=M.y+(s.y+1)*M.sy,is=32*M.sx;
+        gpu_set_texfilter(big);spell_ui_icon(sid,ix,iy,is);gpu_set_texfilter(false);
+        if(s.g==0){var full_cd=variable_struct_exists(s.e,"cooldown") ? s.e.cooldown : spell_values(sid,s.e.level).cooldown;hud_radial(ix,iy,is,s.e.cooldown_timer/max(1,full_cd));}
+        if(point_in_rectangle(mh.x,mh.y,s.x,s.y,s.x+ui.size,s.y+ui.size))hovered=s.e;}
+    // second HUD pass: levels and the flash of a ready ability over the icons
+    hud_pass_begin();
+    draw_set_halign(fa_right);draw_set_valign(fa_bottom);
+    for(var i=0;i<array_length(S);i++){var s=S[i];if(!is_struct(s.e))continue;
+        if(s.g==0 && variable_struct_exists(s.e,"ready_flash") && s.e.ready_flash>0){draw_set_color(make_color_rgb(244,234,177));draw_rectangle(s.x,s.y,s.x+ui.size-1,s.y+ui.size-1,true);}
+        var lv=string(s.e.level),lx=s.x+ui.size-3,ly=s.y+ui.size-1;draw_set_color(HUD_INK);for(var d=0;d<4;d++)ui_text(lx+(d==0)-(d==1),ly+(d==2)-(d==3),lv,.6);draw_set_color(c_white);ui_text(lx,ly,lv,.6);}
+    draw_set_halign(fa_left);draw_set_valign(fa_top);
+    hud_pass_end();
+    hud_cheat_draw();talent_hud_draw();map_marker_hud_draw();
+    if(is_struct(hovered))spell_tooltip(name_to_spell_id(hovered.name),hovered.level,12,94,min(420,w-24),M.y+ui.py0*M.sy-12,false);
+    draw_set_alpha(1);draw_set_color(c_white);draw_set_halign(fa_left);draw_set_valign(fa_top);
 }

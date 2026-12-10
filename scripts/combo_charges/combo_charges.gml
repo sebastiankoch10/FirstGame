@@ -239,12 +239,12 @@ function combo_field_draw(_f,_k) {
     }
     return rx_field_draw(_f,_k); // fields of the reactions (scripts/reactions)
 }
-/// The charges beside the auto-hit bar and the glow of the hero before a discharge.
+/// The charges beside the auto-hit bar (HUD px since K55) and the glow of the hero before a discharge.
 function combo_hud_draw(_ui) {
     if(!instance_exists(ObjectPlayer) || talent_class_key()=="Samurai")return; // hers stand between the combos (hud_combo_draw)
-    var C=global.combo,x0=_ui.combo_x1+10,yy=_ui.combo_y+_ui.combo_h/2;
-    if(combo_has_charge())for(var i=0;i<3;i++){var on=i<C.charge,cx=x0+i*14;draw_set_alpha(.8);draw_set_color(make_color_rgb(8,12,20));draw_triangle(cx,yy-7,cx+6,yy,cx,yy+7,false);draw_triangle(cx,yy-7,cx-6,yy,cx,yy+7,false);draw_set_alpha(1);draw_set_color(on ? make_color_rgb(140,200,255) : make_color_rgb(60,70,90));draw_triangle(cx,yy-5,cx+4,yy,cx,yy+5,false);draw_triangle(cx,yy-5,cx-4,yy,cx,yy+5,false);}
-    if(combo_has_nine()){var y2=yy-14,lost=C.lost>0 && (floor(C.lost*10) mod 2==0);for(var i=0;i<3;i++){var on=i<C.flawless,cx=x0+i*14;draw_set_color(lost ? make_color_rgb(220,60,60) : (on ? make_color_rgb(255,214,120) : make_color_rgb(80,70,50)));draw_triangle(cx,y2-5,cx+4,y2,cx,y2+5,false);draw_triangle(cx,y2-5,cx-4,y2,cx,y2+5,false);}}
+    var C=global.combo,x0=_ui.combo_x1-16,yy=_ui.combo_y-5; // above the right end of the row, inside the bar (visual-qa 10.12.)
+    if(combo_has_charge())for(var i=0;i<3;i++)hud_diamond(x0+i*7,yy,2,i<C.charge ? make_color_rgb(140,200,255) : make_color_rgb(60,70,90));
+    if(combo_has_nine()){var lost=C.lost>0 && (floor(C.lost*10) mod 2==0);for(var i=0;i<3;i++)hud_diamond(x0+i*7,yy-7,2,lost ? make_color_rgb(220,60,60) : (i<C.flawless ? make_color_rgb(255,214,120) : make_color_rgb(80,70,50)));}
     draw_set_alpha(1);draw_set_color(c_white);
 }
 /// Glow of the charges on the floor around the hero's feet, drawn under every figure (ground_fx_draw; visual-qa

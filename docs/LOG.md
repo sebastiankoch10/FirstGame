@@ -4,6 +4,12 @@ updated: 2026-12-10
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-10 · Claude · K55 HUD nach Konzept A auf dem Raster der Welt
+- Neues Lauf-HUD (`scripts/hud`): Leiste mit drei aktiven und drei passiven Plätzen unten mittig, Erfahrung und Auto-Hit-Folge darüber, rote Lebenskugel links mit Leben und Stufe, Elementkugeln rechts, Zeit oben mittig, Minimap oben rechts mit Testknöpfen darunter.
+- Das HUD wird in eine Fläche von 960×540 gezeichnet und wie die Welt ausgegeben (bei 1080p 2×2 je Pixel); Symbole in 64 px. Menüs bleiben auf der GUI.
+- Elementkugeln (`scripts/elements` `element_orb_*`, vorläufige Werte), Herzen (`run_lives`), Ladungen (`combo_charges`), Minimap und Marker (`gameplay_polish`, `map_markers`, Aussparung oben rechts); Elementzähler entfernt. Tests: `feature_harness`, `qa_regression_harness`.
+- Doku: [[UI, HUD & Menüs]], [[Elemente]], [[Weltkarte & Laufziele]], [[Progression & Builds]], [[Technische Architektur]], [[Tests & QA]], [[Effekt-Bestand]], [[DECISIONS]], [[Bugs & Ideen]], Roadmap.
+
 ### 2026-12-10 · Claude · K53 Kugelhagel: ein Geschoss für alle, Muster nach Rang
 - Neues System [[Kugelhagel]] (`scripts/bullet_patterns`): Bibliothek benannter Schussmuster, Emitter mit Aufladen, Feuer des Fußvolks nach Budget; Rare-Gegner und Eliten schießen große Muster, die Schlange eine Salve statt der Spucke.
 - Jedes feindliche Geschoss ist die „Perle“ (neue Sprites `spr_fx_en_shot`, `_glow`, `spr_fx_en_core`), auch bei Zwillingen, Sumpf und Drache. Alle fliegen in Kernhöhe und treffen nur den Kern (`player_core_hit`, Sprungsäule). Danach 0,5 s Schutzzeit. Hiebe zerschneiden Geschosse, eigene Effekte werden bei dichtem Beschuss leiser.

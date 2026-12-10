@@ -274,7 +274,7 @@ function feedback_toast_add(_text,_color) {
 }
 function feedback_toast_draw() {
     if(!variable_global_exists("toasts"))return;
-    var w=display_get_gui_width(),y0=58;
+    var w=display_get_gui_width(),y0=(variable_global_exists("active_boss") && instance_exists(global.active_boss)) ? max(58,round(hud_gy(58))) : 58; // below the boss bar (HUD since K55)
     draw_set_halign(fa_center);draw_set_valign(fa_top);
     for(var i=array_length(global.toasts)-1;i>=0;i--) {
         var e=global.toasts[i],age=(current_time-e.t0)/1000;

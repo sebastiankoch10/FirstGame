@@ -368,7 +368,7 @@ function boss_hazards_draw() {
 function boss_hud_draw(_x,_y,_width) {
     if(!instance_exists(global.active_boss)) {
         if(global.boss_victory_time>0) {
-            draw_set_color(make_color_rgb(232,204,133)); ui_text_ext(_x,_y,"BESIEGT: "+global.boss_victory_name,18,_width);
+            draw_set_color(make_color_rgb(232,204,133)); draw_set_halign(fa_center); ui_text_ext(_x+_width*.5,_y,"BESIEGT: "+global.boss_victory_name,18,_width); draw_set_halign(fa_left);
         }
         return;
     }

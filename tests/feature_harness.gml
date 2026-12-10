@@ -130,17 +130,22 @@ function ft_controller_tick() {
             global.current_level=lv_a;global.xp=0;global.xp_needed=progression_cost(lv_a);global.next_levelup_time=nx_a;apply_passives(pl);
             pl.crit_chance=aw_keep;instance_destroy(aw_dummy);
             global.game_paused=false;global.levelup_active=false;global.spell_options=[];global.active_spells=keep_a;global.passive_spells=keep_p;apply_passives(pl);
-            // HUD (orders 28. and 29.11.): the three passives in a row above the three actives, centred at the bottom, nothing overlaps.
-            var hl=hud_layout(),hr=hud_health_rect(),gw=display_get_gui_width(),gh=display_get_gui_height();
-            ft_check(abs((hl.x0+hl.x1)*.5-gw*.5)<=1 && hl.y1<hl.timer_y-8 && hl.timer_y>=gh-24 && hl.y1>=gh-48,"ability slots are centred at the bottom with the round time below them ("+string(hl.x0)+"-"+string(hl.x1)+" of "+string(gw)+", bottom "+string(hl.y1)+", time at "+string(hl.timer_y)+" of "+string(gh)+")");
-            ft_check(abs((hl.combo_x1-hl.combo_x0)-2*(3*hl.size+2*hl.gap))<=2 && hl.combo_y+hl.combo_h<hl.y0,"the auto-hit bar is about twice as wide as three slots and lies above them ("+string(hl.combo_x1-hl.combo_x0)+" px)");
-            ft_check(hl.passive_y+hl.size<hl.y && hl.passive_x==hl.active_x && hl.y0==hl.passive_y && hl.size>=40,"the passive row lies above the active row, slots are larger ("+string(hl.size)+" px)");
-            var hes=element_state(),hes_seen=[],hes_total=[];array_copy(hes_seen,0,hes.seen,0,ELEMENT_COUNT);array_copy(hes_total,0,hes.total,0,ELEMENT_COUNT);
-            for(var ei=0;ei<ELEMENT_COUNT;ei++){hes.seen[ei]=true;hes.total[ei]=987654;}
-            ft_check(element_hud_left()>hl.x1+4,"seven element counters with huge stocks stay right of the slots (left edge "+string(element_hud_left())+", slots end "+string(hl.x1)+")");
-            for(var ei=0;ei<ELEMENT_COUNT;ei++){hes.seen[ei]=hes_seen[ei];hes.total[ei]=hes_total[ei];}
+            // HUD (concept A, user 10.12.2026, K55): on the grid of the world; the bar of the abilities centred at the bottom,
+            // the time at the top middle, life globe left of the bar, element orbs right of it, the map top right.
+            var hl=hud_layout(),hc=hud_corner(),hm=hud_map(),gw=display_get_gui_width();
+            ft_check(abs((hl.x0+hl.x1)*.5-HUD_W*.5)<=1 && hl.y+hl.size<=HUD_H-12 && hl.py1<HUD_H && hl.timer_y<20 && hl.size==34,"the ability bar is centred at the bottom of the HUD grid, the round time at the top middle ("+string(hl.x0)+"-"+string(hl.x1)+" of "+string(HUD_W)+")");
+            ft_check(hl.passive_x>hl.active_x+(hl.na-1)*hl.pitch+hl.size && hl.xp_y>hl.py0 && hl.xp_y+5<=hl.y && hl.combo_y+hl.combo_h<hl.py0 && abs((hl.combo_x1-hl.combo_x0)-2*(3*hl.size+2*(hl.pitch-hl.size)))<=12,"actives, a seam, passives in one bar; experience along its top, the auto-hit sequence above it, about twice as wide as three slots ("+string(hl.combo_x1-hl.combo_x0)+" px)");
+            ft_check(hl.gx+hl.gr+2<hl.px0 && hl.ox-hl.orb_r-2>hl.px1 && hl.ox+2*hl.opitch+hl.orb_r+2<hc.mx+hc.size && hl.oy+hl.orb_r+2<HUD_H && hc.mx+hc.size<=HUD_W-6 && hc.my<=6,"life globe left of the bar, three orbs right of it inside the HUD, the map top right");
+            ft_check(abs(hud_gx(HUD_W)-hud_gx(0)-HUD_W*hm.sx)<.01 && abs(hud_gx(0)-hm.x)<.01 && hm.sx>0,"HUD pixels map onto the rect of the world (whole factors nearest, else sharp-bilinear like the world)");
+            var hO=hud_orbs(hl),hW=element_level_weights();ft_check(array_length(hO)==array_length(hW) && array_length(hO)<=3,"one orb per element of the level ("+string(array_length(hO))+")");
+            // orbs fill from the particles of their element; a full orb stays full and glows (Progression & Builds, K54 spends it)
+            var hes=element_state(),hel=element_index(hW[0][0]),hp0=hes.orb_p[hel],hf0=hes.orb_full[hel],hd0=hes.orbs_done,need=element_orb_need();
+            hes.orb_p[hel]=0;hes.orb_full[hel]=false;element_orb_add(hel,need*.5);var half=element_orb_state(hel);element_orb_add(hel,need);var fullst=element_orb_state(hel);
+            var more=element_orb_add(hel,need);
+            ft_check(abs(half.fill-.5)<.02 && !half.full && fullst.full && fullst.fill==1 && !more && hes.orbs_done==hd0+1 && element_orb_need()>need,"particles fill the orb of their element, a full orb stays full, the next orb needs more (need "+string(need)+")");
+            hes.orb_p[hel]=hp0;hes.orb_full[hel]=hf0;hes.orbs_done=hd0;
             draw_set_font(-1);
-            ft_check(hr.x0-34>hl.x1 && 96+ui_text_w("Talentpunkte: 99  [T]")<hl.x0,"life display and talent hint stay clear of the slots");
+            ft_check(14+ui_text_w("Talentpunkte: 99  [T]")<hud_gx(hl.gx-hl.gr-3),"the talent hint stays clear of the life globe");
             // Player figures (order 29.11., hero and Arkanistin since 03.12.): the delivered designs are the only models. Every
             // state exists in the five drawn directions with one frame count per state; the three right-hand directions are
             // mirrors. A canvas may be wider or taller than 160 for poses that reach far; the origin stays on the body axis
@@ -1536,7 +1541,7 @@ function ft_controller_tick() {
                 var lv0=global.current_level,xp0=global.xp,need0=global.xp_needed,next0=global.next_levelup_time;global.spell_options=[];
                 var up=hud_test_levelup(),opened=global.levelup_active && global.game_paused && array_length(global.spell_options)>=2,lr=hud_levelup_rect(),cb=hud_corner().btn;
                 global.game_paused=false;global.levelup_active=false;global.spell_options=[];global.current_level=lv0;global.xp=xp0;global.xp_needed=need0;global.next_levelup_time=next0;
-                ft_check(up && opened && lr.y+lr.h<cb.y && lr.x==cb.x,"the button above the test helpers gives a real level-up with cards");
+                ft_check(up && opened && lr.x+lr.w<cb.x && lr.y==cb.y,"the button left of the test helpers gives a real level-up with cards");
                 // all 15 pairs
                 var pairs=[[0,1],[0,2],[1,2],[0,3],[1,3],[2,3],[0,4],[1,4],[2,4],[0,5],[1,5],[2,5],[0,6],[1,6],[2,6]],ok=0;
                 rx_reset();for(var i=0;i<array_length(pairs);i++){var hb=e0.hp+e1.hp;rx_fire(pairs[i][0],pairs[i][1],e0,30);if(array_length(global.rx.labels)>=min(12,i+1))ok++;}
@@ -1677,13 +1682,16 @@ function ft_controller_tick() {
                     world_map_close();
                 } else ft_check(false,"world map: it opens for the marker test");
                 // the minimap
-                var G=hud_minimap_geometry();global.ft_mx=G.ox+G.dw/2;global.ft_my=G.oy+G.dh/2;global.ft_mouse_press=mb_left;pl.mouse_move_armed=true;hud_minimap_step();
+                var G=hud_minimap_geometry();global.ft_mx=hud_gx(G.ox+G.dw/2);global.ft_my=hud_gy(G.oy+G.dh/2); // the map lies on the HUD grid since K55
+                global.ft_mouse_press=mb_left;pl.mouse_move_armed=true;hud_minimap_step();
                 var M2=map_markers(),ok=array_length(M2)==1 && abs(M2[0].x-room_width/2)<2/G.k && abs(M2[0].y-room_height/2)<2/G.k && !pl.mouse_move_armed;
                 global.ft_mouse_press=mb_right;hud_minimap_step();global.ft_mouse_press=-1;
                 ft_check(ok && array_length(map_markers())==0,"minimap: a left click sets a marker at that place of the level (the hero does not walk there), a right click removes it");
                 // the arrow at the edge of the screen, the level the markers belong to
                 var S=map_marker_screen(),t=map_marker_edge((S.l+S.r)/2,(S.t+S.b)/2,1,0,S);
                 ft_check(abs((S.l+S.r)/2+t-S.r)<.01,"the arrow of a marker off screen sits on the edge of the free screen");
+                var hH=S.hole,hcx=(S.l+S.r)/2,hcy=(S.t+S.b)/2,ha=point_direction(hcx,hcy,S.r,S.t),hdx=lengthdir_x(1,ha),hdy=lengthdir_y(1,ha),ht=map_marker_edge(hcx,hcy,hdx,hdy,S);
+                ft_check(!point_in_rectangle(hcx+hdx*(ht-1),hcy+hdy*(ht-1),hH.x0,hH.y0,hH.x1,hH.y1) && ht<point_distance(hcx,hcy,S.r,S.t)-20 && hH.x0<hud_gx(hud_corner().mx),"an arrow towards the corner top right stops before the minimap and its buttons (HUD since K55)");
                 map_marker_add(pl.x,pl.y);global.map_marker_state.tag="elsewhere";ft_check(array_length(map_markers())==0,"markers belong to the level they were set in");
                 map_marker_add(pl.x+2400,pl.y-700);map_marker_add(pl.x+180,pl.y+60); // one off screen, one on it: for the picture of the HUD
             }
@@ -1706,7 +1714,7 @@ function ft_controller_tick() {
                 // HUD button of the test helpers (order 29.11.2026): a click opens the small menu, both switches work on their own
                 var cm=hud_cheat_menu(),cmap=hud_corner();
                 global.hud_cheat_open=false;global.ft_mx=cm.btn.x+cm.btn.w/2;global.ft_my=cm.btn.y+cm.btn.h/2;global.ft_mouse_press=mb_left;hud_cheat_step();
-                ft_check(global.hud_cheat_open && cm.btn.x+cm.btn.w<=display_get_gui_width() && (!cmap.map || (cm.btn.y+cm.btn.h<=cmap.my+4 && cm.btn.x>=cmap.mx)),"test helpers: the HUD button sits above the minimap and opens its menu");
+                ft_check(global.hud_cheat_open && cm.btn.x+cm.btn.w<=display_get_gui_width() && (!cmap.map || (cm.btn.y>=hud_gy(cmap.my+cmap.size) && cm.btn.x>=hud_gx(cmap.mx))) && cm.py+cm.ph<=display_get_gui_height(),"test helpers: the HUD button sits below the minimap and opens its menu");
                 cm=hud_cheat_menu();global.ft_mx=cm.px+20;global.ft_my=cm.rows[0].y+10;hud_cheat_step();
                 ft_check(dev_cheats().god && !dev_cheats().oneshot,"test helpers: Kein Schaden switches on by itself");
                 global.ft_my=cm.rows[1].y+10;hud_cheat_step();
@@ -1745,6 +1753,11 @@ function ft_gui_capture_end() {
     if(!variable_global_exists("ft_shot") || global.ft_shot=="" || !surface_exists(global.ft_surface))return;
     if(string_pos("hud-",global.ft_shot)==1)hud_draw(); // the HUD belongs to another object: draw it into the picture
     surface_reset_target();surface_save(global.ft_surface,"ftcapture-"+global.ft_shot+".png");
+    if(string_pos("hud-",global.ft_shot)==1) { // K55: the HUD as a 1080p screen shows it (GUI 1280x720 scaled by 1.5)
+        var big=surface_create(1920,1080);surface_set_target(big);draw_clear_alpha(c_black,1);
+        matrix_set(matrix_world,matrix_build(0,0,0,0,0,0,1920/display_get_gui_width(),1080/display_get_gui_height(),1));hud_draw();matrix_set(matrix_world,matrix_build_identity());
+        surface_reset_target();surface_save(big,"ftcapture-"+global.ft_shot+"-1080.png");surface_free(big);
+    }
     draw_surface(global.ft_surface,0,0);surface_free(global.ft_surface);global.ft_shot="";
 }
 function ft_world_capture() {
