@@ -26,7 +26,6 @@ function player_actions(_actor) {
     var a=["idle","turn","walk","run","jump","fall","dive","landing","slide","dodge","hurt","death"];
     if(_actor=="hero" || _actor=="arcanist" || _actor=="samurai"){for(var k=1;k<=9;k++)array_push(a,"hit"+string(k));return a;}
     array_push(a,"attack1","attack2","attack3");
-    if(_actor=="mage")array_push(a,"attack4");
     if(_actor=="ranger")array_push(a,"hit7","hit8","hit9");
     return a;
 }
@@ -106,7 +105,7 @@ function player_visual_asset(_actor,_action,_direction,_stage=1,_hit=0) {
     if(_action=="attack") {
         var k=_hit>0 ? _hit : ((_actor=="hero" || _actor=="arcanist" || _actor=="samurai") ? clamp(_stage,1,4) : 0); // the Samurai has no chain poses since 07.12.2026
         if(player_hit_has(_actor,k)){hk=k;_action="hit"+string(k);}
-        else _action="attack"+string(clamp(_stage,1,_actor=="mage" ? 4 : 3));
+        else _action="attack"+string(clamp(_stage,1,3));
     }
     var d=player_drawn_direction(_direction);
     return {sprite:player_artpack_sprite("spr_fg_"+_actor+"_"+_action+"_"+d.dir),mirror:d.mirror,size:1,hit:hk};

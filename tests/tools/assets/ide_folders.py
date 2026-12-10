@@ -21,9 +21,9 @@ ROOT = Path(__file__).resolve().parents[3]
 SPRITE_RULES = [
     (r'^spr_fg_swordsman_', 'Sprites/Charaktere/Schwertmeister'),   # tests/tools/characters/import_character_models.py
     (r'^spr_fg_hero_', 'Sprites/Charaktere/Held'),                     # tests/tools/characters/import_codex_figures.py (03.12.2026)
-    (r'^spr_fg_(arcanist|fox)_', 'Sprites/Charaktere/Arkanistin_Fuchs'),  # tests/tools/characters/import_codex_figures.py (03.12.2026)
+    (r'^spr_fg_arcanist_', 'Sprites/Charaktere/Arkanistin'),            # tests/tools/characters/import_codex_figures.py (03.12.2026)
+    (r'^spr_fg_fox_', 'Sprites/Charaktere/Arkanistin/Fuchs'),           # her fox, same importer; the old set spr_fg_mage_ is gone (10.12.2026)
     (r'^spr_fg_samurai_', 'Sprites/Charaktere/Samurai'),               # tests/tools/characters/import_samurai.py (29.11.2026)
-    (r'^spr_fg_mage_', 'Sprites/Charaktere/Arkanistin'),
     (r'^spr_fg_ranger_', 'Sprites/Charaktere/Waldlaeufer'),
     (r'^(spr_item_icons_|spr_eq_icons|spr_eqi_)', 'Sprites/Ausruestung/Icons'),
     (r'^spr_master_skeleton_', 'Sprites/Gegner/Wald_Skelette'),

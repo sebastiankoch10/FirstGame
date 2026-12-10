@@ -1,6 +1,6 @@
 ---
 tags: [system, grafik, charaktere]
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 # Charaktergrafik
 
@@ -16,8 +16,8 @@ Die vier Spielfiguren (Schwertmeister, Arkanistin, Waldläufer, seit 29.11. Samu
 
 ## Wichtige Dateien
 - **Sprites:** `spr_fg_<actor>_<zustand>_<richtung>`
-  - Actor `swordsman`, `mage`, `ranger`.
-  - 15 Zustände (Arkanistin 16 mit `attack4`): `idle`, `walk` 8, `run` 8, `turn`, `attack1`–`attack3`/`attack4`, `jump` 3, `fall` 2, `landing`, `hurt` 3, `dodge`, `dive`, `slide`, `death` 5. Bildzahlen wie bei den alten Figuren.
+  - Actor `swordsman` (unbenutzt), `ranger` aus diesem Import; `hero`, `arcanist` mit Fuchs `fox` und `samurai` von Codex (unten). Der Actor `mage` ist seit 10.12. entfernt.
+  - 15 Zustände: `idle`, `walk` 8, `run` 8, `turn`, `attack1`–`attack3`/`attack4`, `jump` 3, `fall` 2, `landing`, `hurt` 3, `dodge`, `dive`, `slide`, `death` 5. Bildzahlen wie bei den alten Figuren.
   - Gezeichnet sind die fünf Richtungen `down`, `down_left`, `left`, `up_left`, `up`; `right`, `down_right`, `up_right` werden beim Zeichnen gespiegelt.
   - Zelle 160 × 160, Ursprung 80/145, Füße auf Zeile 144, Standhöhe 80 px, 24 Farben je Klasse, harte Transparenz. 230 Sprites, 775 Bilder.
 - **Laufzeit:** `scripts/player_artpack`
@@ -51,7 +51,7 @@ Kontrolle: `--report` zeigt die Zielhöhe jedes Bildes und markiert Dichte-Fäll
 - `player_hit_outline_draw` (`scripts/gameplay`): dünne Trefferlinie um die Füße, trägt den Schildanteil.
 
 ## Seit 03.12.2026 (Nutzerauftrag 02.12.): Held, Arkanistin mit Fuchs, eigene Hit-Posen
-- **Neue Figuren von Codex** (Entwürfe gewählt vom Nutzer: Held 1, Arkanistin/Fuchs 3): `player_actor` gibt für `Sword` den Helden mit Morgenstern (`hero`), für `Mage` die Arkanistin (`arcanist`). Die alten Sprites `spr_fg_swordsman_*` und `spr_fg_mage_*` bleiben unbenutzt im Projekt, bis der Nutzer die neuen gesehen hat (Entfernen ist offen).
+- **Neue Figuren von Codex** (Entwürfe gewählt vom Nutzer: Held 1, Arkanistin/Fuchs 3): `player_actor` gibt für `Sword` den Helden mit Morgenstern (`hero`), für `Mage` die Arkanistin (`arcanist`). Die alte Arkanistin `spr_fg_mage_*` (80 Sprites) ist seit 10.12. entfernt (Hinweis des Nutzers: im Ressourcenbaum lagen alte und neue Arkanistin und der Fuchs durcheinander); die Figur liegt im Ordner `Sprites/Charaktere/Arkanistin`, der Fuchs in `Arkanistin/Fuchs`. Der alte Schwertmeister `spr_fg_swordsman_*` bleibt unbenutzt im Projekt (Entfernen offen).
 - **Hit-Posen 1–9:** `spr_fg_<actor>_hit<k>_<richtung>` für Held, Arkanistin und Samurai (alle neun; die Samurai seit 07.12. mit den Posen von Codex für ihre schweren Hiebe, ohne Kettenposen) und den Waldläufer (7–9; seine Hits 1–6 spielen die Angriffsposen der Kettenstufe wie bisher). `player_visual_asset(…, _hit)` wählt den Bogen des laufenden Hits (`attack_hit`, gesetzt in `master_sword_step` und `class_weapon_auto_step`; Altmodus: die Stufe). `player_hit_contact` nennt das Trefferbild je Bogen, `player_attack_frame` / `player_hit_frame` legen es genau auf den Treffer (Nahkampf: Kettenuhr und `atl_stage_window`; Fernkampf: Freigabezeit `attack_release`). Die Talentvorschau nutzt dieselbe Regel.
 - **Fuchs** (`scripts/arcanist_fox`): Begleiter der Arkanistin, nur Darstellung (keine Kollision, kein Schaden). Folgt ihr seitlich hinter ihr, läuft, sitzt, zuckt bei Treffern; spielt in jedem Auto-Hit mit: Hits 2 und 8 Sprung zum Ziel und zurück, Hit 3 Sprung zum Ziel und Schweifgeste dort, 6 und 9 lange, übrige kurze Schweifgeste. Sprites `spr_fg_fox_<idle|run|leap|cast|hurt>_<richtung>`, Standhöhe 40. Gezeichnet in `ObjectPlayer` `Draw_0` vor oder hinter ihr, je nach Tiefe.
   - Seit 04.12. abends mit Abstand: wechselnde Plätze 36–64 px um die Arkanistin über `companion_spot` (wie die Begleiter, [[Zauber & Passiva]]). Der Hirschgeist ist seit 04.12. zwei Drittel so groß: `import_techniques.py` verkleinert ihn beim Import (`FIGURE_SCALE`, `shrink`: Mittelung, Alphaschwelle, Rückführung auf die eigene Palette), weil ein Laufzeitmaßstab von 2/3 flimmern würde.

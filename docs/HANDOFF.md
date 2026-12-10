@@ -5,7 +5,7 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 10.12.2026 (nachmittags)** · Rest des Spieltests 09.12. abends, ohne Codex (Nutzer: „kein codex, für diesen auftrag machst du das“; gefragt wird nur bei Konzeptbildern). Committet: Teil 1 (Elemente je Level, Eliten), K53 Kugelhagel, K55 HUD, K52 Auto-Hits als Band. Die Konzeptbilder zu K52–K55 hat der Nutzer nach Empfehlung entschieden ([[DECISIONS]] 10.12.).
+**Zuletzt dran: Claude, 10.12.2026 (nachmittags)** · Rest des Spieltests 09.12. abends, ohne Codex (Nutzer: „kein codex, für diesen auftrag machst du das“; gefragt wird nur bei Konzeptbildern). Committet: Teil 1 (Elemente je Level, Eliten), K53 Kugelhagel, K55 HUD, K52 Auto-Hits als Band, danach auf Hinweis des Nutzers die alte Arkanistin entfernt (`spr_fg_mage_*`, Ordner `Arkanistin` und `Arkanistin/Fuchs` getrennt). Die Konzeptbilder zu K52–K55 hat der Nutzer nach Empfehlung entschieden ([[DECISIONS]] 10.12.).
 
 ## Stand
 - **Welt:** nur 3D (`RoomMenu`, `RoomWorld3D`); Akt 1 Wald → Tempel → Versunkener Tempel ([[Level & Welten]]).
@@ -22,15 +22,15 @@ agent: Claude
 - **Prüfer:**
   - `qa`: Ein Fehler (`class_fx_burst` in `boss_combat` mit alter Signatur) und zwei veraltete Notizen sind behoben.
   - `visual-qa`: Behoben sind der fast ständige Ring, das Netz aus Regenringen sowie die lila Funken und Partikel der Arkanistin. Der Rest ist offen.
+- **Aufräumen Arkanistin:** docs, effects, anchors, static PASS, Kompilieren PASS; die Build-Suiten sind bewusst NOT RUN, weil nur Unbenutztes entfernt wurde.
 - **Simulationen:** NOT RUN.
 
 ## Als Nächstes
-1. **Arkanistin-Sprites aufräumen (Hinweis des Nutzers 10.12.):** den alten, unbenutzten Satz `spr_fg_mage_*` (80 Sprites) entfernen und im Ressourcenbaum `arcanist` und `fox` trennen. Im Spiel ist nur die neue Figur zu sehen.
-2. **K54 Formen und Elementkugeln:** Technik „Kern mit Schwarm“, 10 aktive und 5 passive Formen. Das ist der größte Teil und bekommt einen eigenen Plan.
+1. **K54 Formen und Elementkugeln:** Technik „Kern mit Schwarm“, 10 aktive und 5 passive Formen. Das ist der größte Teil und bekommt einen eigenen Plan.
 
 ## Offen (Information)
 - **K52:** nicht abgenommen. Offen sind Bogen am Rand des Sektors, Stern (Start, Form, Höhe), Zerfall in Striche sowie Stahl und Eis nah beieinander ([[Bugs & Ideen]]).
-- **K55:** Pixelgrößen der Symbole, Menüs weiter ×1,5. **K53:** Werte ungetestet.
+- **K55:** Pixelgrößen der Symbole, Menüs weiter ×1,5. **K53:** Werte ungetestet. Der alte Schwertmeister `spr_fg_swordsman_*` (75 Sprites) ist noch unbenutzt im Projekt.
 - **Wartet auf Codex** (gilt nicht für diesen Auftrag): Samurai-Combos, Symbole der Reaktionen, Morgenstern, Gegner des Versunkenen Tempels, Waldböden.
 - **GameMaker:**
   - Beim Öffnen „Neu laden“ wählen.

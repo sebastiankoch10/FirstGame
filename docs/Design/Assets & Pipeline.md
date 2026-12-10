@@ -14,7 +14,7 @@ Rang 2 unter [[Leitbild]].
 | **Quelle** | Original, aus dem etwas erzeugt wird. Wird nie verändert. | `FirstGame_ArtPack/characters/class_overhaul/sources/*.png`, Drachen-PNGs |
 | **Referenz** | Vorbild oder Konzepttafel, wird nicht ins Spiel importiert | `FirstGame_ArtPack/references/*` |
 | **Generiert** | Von einem Werkzeug erzeugtes Zwischen- oder Endprodukt, jederzeit neu erzeugbar | `FirstGame_ArtPack/characters/character_layers/preview_*.png`, `scripts/equipment_visual_data` |
-| **GameMaker-Ressource** | registriert in `FirstGame.yyp`, liegt in `sprites/`, `sounds/`, `scripts/` usw. | `sprites/spr_fg_mage_walk_down/` |
+| **GameMaker-Ressource** | registriert in `FirstGame.yyp`, liegt in `sprites/`, `sounds/`, `scripts/` usw. | `sprites/spr_fg_arcanist_walk_down/` |
 | **Legacy** | Früherer Stand, im Spiel nicht mehr erreichbar, als Nachweis aufbewahrt | ArtPack-0.1-Helden |
 | **Temporär** | Testkopien, Builds, Logs. Gehört nicht ins Repo. | `%LOCALAPPDATA%\FirstGame-Tests\`, `output/` |
 
@@ -53,7 +53,7 @@ Rang 2 unter [[Leitbild]].
 | `spell_v2` | 102 | 96 | `import_spell_v2.py`, `build_spell_v2_catalog.py` | Quelle Zaubericons und Effekte, Katalog `catalog.json` |
 | `atmosphere_v2` (seit 26.11. unter `bosses/`) | 56 | 52 | `import_atmosphere_art.py`, `prepare_atmosphere_art.ps1` | **Quelle** der Miniboss-Modelle (`spr_fg_boss_golem`, `spr_fg_boss_dragon`), der Magnetkugel und der Münze; die Krieger-v2-Bögen darin sind ungenutzt |
 | `environment` | 21 | 17 | kein Werkzeug mehr (`finish_art_migration.py` am 28.11. entfernt) | Quelle Umgebung der frühen Migration; die Räume dazu sind gelöscht |
-| `characters/entwuerfe_2026-11` | 565 | 3 | `tests/tools/characters/import_character_models.py` | **Quelle der Spielfiguren** (Codex, 28.11.): Streifen je Klasse, Richtung und Zustand, Rohquellen in `quellen/`. Importiert seit 29.11.: 230 Sprites (fünf gezeichnete Richtungen). Nicht importiert: Ausweichstufen (`bewegungsstufen/`), Drehbogen und Einzeltafeln |
+| `characters/entwuerfe_2026-11` | 565 | 3 | `tests/tools/characters/import_character_models.py` | **Quelle der Spielfiguren** (Codex, 28.11.): Streifen je Klasse, Richtung und Zustand, Rohquellen in `quellen/`. Importiert seit 29.11.: 230 Sprites (fünf gezeichnete Richtungen); die Arkanistin daraus (80) ist seit 10.12. entfernt, sie ist die Figur von Codex (`spr_fg_arcanist_*`). Nicht importiert: Ausweichstufen (`bewegungsstufen/`), Drehbogen und Einzeltafeln |
 | `references` | 9 | 0 | — | **Referenz** (Konzepttafeln, u. a. Zaubermeisterin, Waldläufer, Drachenangriffe) |
 | `reference/octopath` (seit 26.11. abends, **nur lokal**, `.gitignore`) | 24 | 0 | — | **Fremdreferenz**: Bildschirmfotos aus Octopath Traveler als Qualitätsrichtung (seit 04.12.2026: nur Richtung, keine 1:1-Vorlage, Leitbild G10). Nie committen, nie pushen, nie ins Spiel einbinden, nichts daraus nachbauen. |
 | `heroes` | 120 | 0 | — | **Legacy** (ArtPack 0.1, Helden in 4 Richtungen) |

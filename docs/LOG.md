@@ -4,6 +4,11 @@ updated: 2026-12-10
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-10 · Claude · Alte Arkanistin entfernt, Ordner der Arkanistin und des Fuchses getrennt
+- Hinweis des Nutzers: im Ressourcenbaum lagen alte und neue Arkanistin und der Fuchs durcheinander. Im Spiel war nur die neue Figur zu sehen (`player_actor` → `arcanist`).
+- Entfernt: 80 Sprites `spr_fg_mage_*` (Mädchen mit Zopf, Import vom 29.11.), toter Zweig `mage` in `scripts/player_artpack`, Eintrag `mage` in `import_character_models.py`. Ordner: `Sprites/Charaktere/Arkanistin` (Figur) und `Arkanistin/Fuchs` (`ide_folders.py`).
+- Doku: [[Charaktergrafik]], [[Assets & Pipeline]], [[Bugs & Ideen]].
+
 ### 2026-12-10 · Claude · K52 Auto-Hits als Band wie die Samurai
 - Neues Skript `scripts/hit_bands`: Auto-Hits, Klassen-Hits, Geschossschweife und Entladungen aller Klassen sind schmale Bänder der Samurai-Technik (`sh_heavy_band`, 10 px Bogen, 6 px Ring, `cpp` Spalten je Pixel); Stahl ohne Element, sonst die Elementrampe.
 - Sterne der Arkanistin fliegen sichtbar im Bogen (`class_effects_draw`), Pfeilregen fällt als Bänder mit Pfeilspitze; nur Wellen mit `dmg` treffen. Samurai-Werkzeug erweitert (`w`, `cpp`, `wait`, stehende Bänder `up`, `clear`). Trefferfunken (`fx_hit_element`) und Lichter der Klasseneffekte (`spell_vfx`) in Waffenfarbe; nach visual-qa kürzere Druckwelle, ein Ring je Pfeilregen.

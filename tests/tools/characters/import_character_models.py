@@ -19,7 +19,7 @@ What the tool corrects (findings of 29.11.2026):
   - Hard alpha (50 %), nothing left in transparent pixels.
 The feet stay on line 144 of the 160 x 160 cell (origin 80/145, like before). Horizontal placement is Codex's.
 
-Result: spr_fg_<actor>_<state>_<direction> for actor swordsman, mage, ranger; 15 states (16 for the mage) in five
+Result: spr_fg_<actor>_<state>_<direction> for actor swordsman, ranger (mage removed 10.12.2026); 15 states in five
 directions. The evade tiers of the delivery (bewegungsstufen/) are not imported (user decision 29.11.2026: no mechanic
 yet).
 
@@ -41,7 +41,8 @@ CELL, FOOT_LINE, ORIGIN, STAND = 160, 144, (80, 145), 80
 DRAWN = ("down", "down_left", "left", "up_left", "up")
 STATES = ("idle", "walk", "run", "turn", "attack1", "attack2", "attack3", "attack4", "jump", "fall", "landing", "hurt",
           "dodge", "dive", "slide", "death")                       # row order of the storyboards
-MODELS = (("schwertmeister", "swordsman", "swordsman"), ("arkanistin", "mage", "mage"), ("waldlaeufer", "ranger", "ranger"))
+MODELS = (("schwertmeister", "swordsman", "swordsman"), ("waldlaeufer", "ranger", "ranger"))  # the Arkanistin of this delivery
+# (spr_fg_mage_*) was replaced by Codex' figure spr_fg_arcanist_* (import_codex_figures.py) and removed on 10.12.2026
 DENSITY_TOLERANCE = 0.10      # storyboard scale is used while it agrees with the pixel density within 10 %
 # Frames whose scale neither the storyboards nor the pixel density can give, set by eye (29.11.2026):
 # the ranger's back view dodge was drawn on a sheet of its own with coarser pixels; Codex fitted its frames and the
@@ -61,9 +62,7 @@ def sources(prefix, direction):
     """Storyboards of one direction: [(file stem in quellen/, states in row order)]. Every state not listed in an
     earlier entry falls to the last entry whose states are None (= all remaining states)."""
     if direction == "down":
-        death_late = prefix == "mage"                                   # the mage's death row is on the second sheet
-        return [("%s_animation_atlas_01" % prefix, _D1 + (() if death_late else ("death",))),
-                ("%s_animation_atlas_02" % prefix, _D2 + (("death",) if death_late else ()))]
+        return [("%s_animation_atlas_01" % prefix, _D1 + ("death",)), ("%s_animation_atlas_02" % prefix, _D2)]
     name = {"down_left": "downleft", "left": "left", "up_left": "upleft", "up": "up"}[direction]
     if (prefix, direction) == ("ranger", "up"):                         # back view dodge delivered separately
         return [("ranger_animation_up_dodge_atlas", ("dodge",)), ("ranger_animation_up_atlas", None)]

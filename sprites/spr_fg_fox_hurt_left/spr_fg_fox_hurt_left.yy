@@ -26,8 +26,8 @@
   "nineSlice":null,
   "origin":9,
   "parent":{
-    "name":"Arkanistin_Fuchs",
-    "path":"folders/Sprites/Charaktere/Arkanistin_Fuchs.yy",
+    "name":"Fuchs",
+    "path":"folders/Sprites/Charaktere/Arkanistin/Fuchs.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",
