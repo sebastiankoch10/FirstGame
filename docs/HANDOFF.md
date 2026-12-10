@@ -9,6 +9,7 @@ agent: Claude
 
 ## Als Nächstes: Spieltest 10.12. abends ([[Roadmap & Vertical Slice]] K56–K62, je ein Commit)
 - **Soll:** [[Progression & Builds]] „Elementarbehältnisse, Elementarkonto und Fusion“, [[Technische Architektur]] 6 (mindestens 30 FPS), [[DECISIONS]] 10.12. abends; Wünsche im Wortlaut: [[Bugs & Ideen]] 58–67.
+- **Auftrag des Nutzers (10.12. abends):** alles umsetzen, ohne Rückfragen außer bei den Konzeptbildern. **Die Konzeptbilder für K57 zuerst zeigen** (je drei Fassungen auf einer echten HUD-Aufnahme, z. B. `run_native_harness.py uishot`); der Nutzer ist ab dem Start der Sitzung etwa 4 Stunden dafür erreichbar. Während er wählt, K56 bauen.
 - **Reihenfolge:**
   1. K56 Ladepunkte der Samurai (von links, einer je Ladung; heute zählen beide Gruppen dieselbe Ladung in `hud_combo_draw`) und Partikel-Knöpfe im Testmenü.
   2. K57 Stufenaufstieg wieder drei Karten; Elementarbehältnisse im Kreis mit Ziehmenü; alle Elemente je Level (80/20), Eliten mit fremdem Element. **Vorher drei Konzeptbilder** (Kreis, Ziehmenü); gefragt wird nur dort.
