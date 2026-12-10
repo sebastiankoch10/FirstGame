@@ -55,4 +55,5 @@ function auto_spells_step() {
         var target=auto_spell_target(sid,v,pl);
         if(instance_exists(target)) cast_spell(s,target);
     }
+    if(variable_global_exists("rx") && array_length(global.rx.fused)>0)rx_fused_step(); // the partners of a fusion cast on their own clock (K58)
 }

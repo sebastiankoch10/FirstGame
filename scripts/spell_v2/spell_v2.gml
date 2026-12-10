@@ -3,6 +3,7 @@ function spell_level(_sid) {
     var d=GetSpellData(_sid);if(!is_struct(d))return 0;
     var list=d.type==SPELL_TYPE.ACTIVE ? global.active_spells : global.passive_spells;
     for(var i=0;i<array_length(list);i++)if(list[i].id==_sid)return list[i].level;
+    var fe=spell_fused_entry(_sid);if(is_struct(fe))return fe.level; // fused partner (K58, scripts/reactions)
     return 0;
 }
 function spell_build_complete() {

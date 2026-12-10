@@ -30,19 +30,21 @@ function fm_entry_init(_e) {var d=GetSpellData(_e.id);_e.form=fm_form_of(_e.id);
 function fm_entry_of_form(_form) {
     for(var g=0;g<2;g++){var L=g==0 ? global.active_spells : global.passive_spells;
         for(var i=0;i<array_length(L);i++){var e=L[i];if(e.id==_form || fm_form_of(e.id)==_form)return e;}} // also entries made without fm_entry_init (test room, tests)
+    if(variable_global_exists("rx")){var F=global.rx.fused;for(var i=0;i<array_length(F);i++){var e=F[i];if(e.id==_form || fm_form_of(e.id)==_form)return e;}} // the partner of a fusion (K58): never offered again
     return undefined;
 }
 /// Elements of ability _sid in the build (order of scripts/reactions: 0 fire ... 6 dark); a Fassung outside the build
 /// answers with its own element.
 function fm_els(_sid) {
-    var e=spell_entry(_sid);if(is_struct(e) && variable_struct_exists(e,"els"))return e.els;
+    var e=spell_entry(_sid);if(!is_struct(e))e=spell_fused_entry(_sid); // a fused partner left the lists (K58)
+    if(is_struct(e) && variable_struct_exists(e,"els"))return e.els;
     var d=GetSpellData(_sid);return (is_struct(d) && variable_struct_exists(d,"form_el")) ? [d.form_el] : [];
 }
 function fm_el(_sid) {var E=fm_els(_sid);return array_length(E)>0 ? E[0] : -1;}
 /// Can entry _e take element _el? Every ability that comes from a form, unless it carries exactly this element already
 /// (one element per ability, K57). The value passives of before (301, 309, 312) have no form.
 function fm_can_take(_e,_el) {
-    if(!is_struct(_e) || _el<0 || _el>6 || fm_form_of(_e.id)<=0)return false;
+    if(!is_struct(_e) || _el<0 || _el>6 || fm_form_of(_e.id)<=0 || variable_struct_exists(_e,"fused"))return false; // a fusion keeps its elements (K58)
     var E=variable_struct_exists(_e,"els") ? _e.els : [];
     return !(array_length(E)==1 && E[0]==_el);
 }

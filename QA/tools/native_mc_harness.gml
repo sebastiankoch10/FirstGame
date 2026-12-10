@@ -283,7 +283,7 @@ function qa_resolve_choice() {
     var opts=global.spell_options,index=0,best=-1000000;
     for(var i=0;i<array_length(opts);i++) {
         var d=opts[i].id>=0 ? GetSpellData(opts[i].id) : undefined,candidate_score=qa_bot_random()*3;
-        if(variable_struct_exists(opts[i],"type") && opts[i].type=="duo" && global.qa_persona!="beginner")candidate_score+=5; // a strong card: experienced bots take it
+        if(variable_struct_exists(opts[i],"type") && (opts[i].type=="fusion" || opts[i].type=="duo") && global.qa_persona!="beginner")candidate_score+=5; // a strong card: experienced bots take it
         if(is_struct(d) && global.qa_persona!="beginner") {
             candidate_score+=array_contains(global.qa_build,d.id) ? (spell_level(d.id)==0 ? 7.5 : 6) : 0; // the run's target build, free slots first
             candidate_score+=d.type==SPELL_TYPE.ACTIVE && array_length(global.active_spells)==0 ? 3 : 0; // an attack first
@@ -293,11 +293,11 @@ function qa_resolve_choice() {
     }
     var offered=[];for(var i=0;i<array_length(opts);i++)array_push(offered,opts[i].id);
     // the bot takes a card the way the game does (ObjectController Step, 03.12.2026): a choice rank opens its two
-    // changes (A or B by the bot's own random number), gift cards go through rx_take
+    // changes (A or B by the bot's own random number), fusion and gift cards go through rx_take
     if(array_length(opts)>0) {
         var sel=opts[index],tag="";
         if(variable_struct_exists(sel,"variants") && is_array(sel.variants) && array_length(sel.variants)>0)sel=sel.variants[qa_bot_random()<.5 ? 0 : array_length(sel.variants)-1];
-        if(variable_struct_exists(sel,"type") && sel.type=="duo"){rx_take(sel);tag=sel.type;}
+        if(variable_struct_exists(sel,"type") && (sel.type=="duo" || sel.type=="fusion")){rx_take(sel);tag=sel.type;}
         else if(sel.id>=0)learn_spell(sel.id);
         if(variable_struct_exists(sel,"variant")){spell_variant_set(sel.id,sel.rank,sel.variant);tag="rank"+string(sel.rank)+sel.variant;}
         if(sel.id>=0 || tag!="")array_push(global.qa_choices,{seconds:global.round_seconds,level:global.current_level,offered:offered,chosen:sel.id,pick:tag});

@@ -30,10 +30,11 @@ function spell_choices_v2(_source) {
         var pool=use_upgrade ? upgrades : fresh,n=spell_choice_random(array_length(pool));array_push(options,pool[n]);
         if(use_upgrade)array_delete(upgrades,n,1);else array_delete(fresh,n,1);
     }
-    // reactions (02.12.2026): a gift ("Gabe") is rare: one in eight level-ups and at most one per run (03.12.2026; one
-    // in three and any number before). The fusion card of two abilities on rank 9 is gone since K54 (a second orb).
-    var duo=rx_offers();
-    if(array_length(duo)>0 && spell_choice_random(8)==0){var pick=duo[spell_choice_random(array_length(duo))];if(array_length(options)>=3)options[2]=pick;else array_push(options,pick);}
+    // reactions (02.12.2026): a possible fusion always takes a card (K58: back as before K54); a gift ("Gabe") is rare:
+    // one in eight level-ups and at most one per run (03.12.2026; one in three and any number before)
+    var rxo=rx_offers(),fus=[],duo=[];for(var i=0;i<array_length(rxo);i++)if(rxo[i].type=="fusion")array_push(fus,rxo[i]);else array_push(duo,rxo[i]);
+    if(array_length(fus)>0){var pick=fus[spell_choice_random(array_length(fus))];if(array_length(options)>=3)options[2]=pick;else array_push(options,pick);}
+    else if(array_length(duo)>0 && spell_choice_random(8)==0){var pick=duo[spell_choice_random(array_length(duo))];if(array_length(options)>=3)options[2]=pick;else array_push(options,pick);}
     // An empty active build always has at least one actual attack to choose from.
     if(array_length(global.active_spells)==0 && array_length(options)>0) {
         var has_active=false;for(var i=0;i<array_length(options);i++)if(options[i].type=="active")has_active=true;
@@ -47,4 +48,4 @@ function spell_choices_v2(_source) {
     global.levelup_active=_source=="levelup";global.chest_collected=_source=="chest";global.game_paused=true;
 }
 function spell_type_color(_sid) {var d=GetSpellData(_sid);return is_struct(d) && d.type==2 ? make_color_rgb(191,132,242) : make_color_rgb(87,211,242);}
-function spell_choice_badge(_option) {if(_option.type=="duo")return "GABE";return _option.type=="info" ? "MAXIMUM" : (variable_struct_exists(_option,"variant") ? "WAHL" : (variable_struct_exists(_option,"variants") ? "WAHLRANG" : (_option.level>0 ? "UPGRADE" : "NEU")));}
+function spell_choice_badge(_option) {if(_option.type=="fusion")return "FUSION";if(_option.type=="duo")return "GABE";return _option.type=="info" ? "MAXIMUM" : (variable_struct_exists(_option,"variant") ? "WAHL" : (variable_struct_exists(_option,"variants") ? "WAHLRANG" : (_option.level>0 ? "UPGRADE" : "NEU")));}

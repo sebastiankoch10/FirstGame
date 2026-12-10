@@ -114,9 +114,10 @@ function edrag_preview_draw(_L,_q,_el,_drag) {
     var cw=340,ok=edrag_ok(_q,_el),ink=mv3_col("ink"),soft=mv3_col("ink_soft"),txt="",title="",sub="",old=-1,pv=undefined;
     if(ok){pv=fm_preview(_q.e,_el);title=pv.name;sub=spell_title(fm_form_of(_q.e.id))+" + "+element_name(_el);txt=pv.text;old=pv.old;}
     else if(!is_struct(_q.e)){title="Leerer Platz";txt="Hier liegt noch keine Faehigkeit.";}
+    else if(spell_is_fusion(_q.e.id)){title=spell_fusion_lines(_q.e.id).name;txt="Eine Fusion behaelt ihre beiden Elemente.";} // K58
     else {title=spell_title(_q.e.id);var E=variable_struct_exists(_q.e,"els") ? _q.e.els : [];
         txt=(array_length(E)==1 && E[0]==_el) ? "Traegt schon "+element_name(_el)+"." : "Nimmt kein Element auf.";}
-    var th=ui_text_ext_h(txt,16,cw-28,.8),ch=(ok ? 70 : 44)+th+(ok ? 30 : 12)+(old>=0 ? 16 : 0);
+    var th=ui_text_ext_h(txt,16,(cw-28)/.8,.8),ch=(ok ? 70 : 44)+th+(ok ? 30 : 12)+(old>=0 ? 16 : 0);
     var cx=clamp(_q.x+_L.s/2-cw/2,8,_L.gw-cw-8),cy=_L.py-ch-12;
     mv3_card(cx,cy,cw,ch);
     if(ok) {
@@ -124,10 +125,10 @@ function edrag_preview_draw(_L,_q,_el,_drag) {
         mv3_text(cx+138,cy+14,title,ink);mv3_text(cx+138,cy+36,sub,soft,.8);
         var ty=cy+70;
         if(old>=0){mv3_text(cx+14,ty,"Ersetzt "+element_name(old)+".",make_color_rgb(170,40,40),.8);ty+=16;} // darker than the menu red: small text on ivory
-        draw_set_color(ink);ui_text_ext(cx+14,ty,txt,16,cw-28,.8);
+        draw_set_color(ink);ui_text_ext(cx+14,ty,txt,16,(cw-28)/.8,.8);
         mv3_text(cx+14,cy+ch-22,_drag ? "Loslassen: verknuepfen" : pad_hint("Klick oder Enter: verknuepfen","A: verknuepfen"),mv3_col("blue"),.8);
     } else {
-        mv3_text(cx+14,cy+12,title,ink);draw_set_color(soft);ui_text_ext(cx+14,cy+36,txt,16,cw-28,.8);
+        mv3_text(cx+14,cy+12,title,ink);draw_set_color(is_struct(_q.e) ? make_color_rgb(170,40,40) : soft);ui_text_ext(cx+14,cy+36,txt,16,(cw-28)/.8,.8); // a refusal in the warning red, like "Ersetzt"
     }
     draw_set_color(c_white);
 }
@@ -147,13 +148,15 @@ function edrag_draw() {
     var q=L.slots[max(0,D.sel)],tx=(pad && !D.drag) ? q.x+s/2 : mx,ty=(pad && !D.drag) ? q.y-14+round(2*sin(current_time/180)) : my;
     var O=hud_orbs(ui),o=O[el];edrag_dashes(M.x+o.x*M.sx,M.y+o.y*M.sy,tx,ty,R[1]);
     for(var i=0;i<array_length(L.slots);i++){var q=L.slots[i],ok=edrag_ok(q,el),sel=i==D.sel;
-        mv3_rect(q.x-2,q.y-2,s+3,s+3,sel ? mv3_col("gold_light") : HUD_INK);
+        mv3_rect(q.x-2,q.y-2,s+3,s+3,sel ? (ok ? mv3_col("gold_light") : make_color_rgb(170,70,60)) : HUD_INK); // chosen but refused: red, not gold
         mv3_rect(q.x,q.y,s-1,s-1,sel && ok ? mv3_col("blue") : make_color_rgb(34,32,44));
-        if(is_struct(q.e)){spell_ui_icon(q.e.id,q.x+10,q.y+10,64);
-            var E=variable_struct_exists(q.e,"els") ? q.e.els : [];if(array_length(E)>0)edrag_badge(q.x+s-4,q.y+4,E[0]);
-            mv3_text(q.x+s/2,q.y+s+5,spell_title(q.e.id),mv3_col("ivory"),.7,fa_center);}
-        else mv3_text(q.x+s/2,q.y+s/2-8,"leer",make_color_rgb(126,134,158),.8,fa_center);
-        if(!ok)mv3_rect(q.x,q.y,s-1,s-1,c_black,.5);}
+        if(is_struct(q.e)){var fu=spell_is_fusion(q.e.id);
+            if(fu)spell_fusion_icon(q.e.id,q.x+10,q.y+10,64);else spell_ui_icon(q.e.id,q.x+10,q.y+10,64); // a fusion: both halves (K58)
+            if(!ok)mv3_rect(q.x,q.y,s-1,s-1,c_black,.5); // dims the icon only: the plaques stay whole (visual-qa K58)
+            if(fu){var fa=rx_spell_element(q.e.id),fb=rx_spell_element(spell_fused_partner(q.e.id));if(fa>=0)edrag_badge(q.x+s-4,q.y+4,fa);if(fb>=0)edrag_badge(q.x+s-4,q.y+26,fb);}
+            else {var E=variable_struct_exists(q.e,"els") ? q.e.els : [];if(array_length(E)>0)edrag_badge(q.x+s-4,q.y+4,E[0]);}
+            mv3_text(q.x+s/2,q.y+s+5,fu ? spell_fusion_lines(q.e.id).name : spell_title(q.e.id),mv3_col("ivory"),.7,fa_center);}
+        else {mv3_text(q.x+s/2,q.y+s/2-8,"leer",make_color_rgb(126,134,158),.8,fa_center);if(!ok)mv3_rect(q.x,q.y,s-1,s-1,c_black,.5);}}
     if(D.sel>=0)edrag_preview_draw(L,L.slots[D.sel],el,D.drag);
     edrag_token(tx,ty,el);
     var hint=pad_hint("Halten und ziehen - Rechtsklick: zuruecklegen - Esc: schliessen","Steuerkreuz: Faehigkeit - A: verknuepfen - LB/RB: Element - B: zuruecklegen");

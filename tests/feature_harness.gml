@@ -1600,7 +1600,30 @@ function ft_controller_tick() {
                 learn_spell(402);global.choice_rng=7;spell_choices_v2("levelup");var anyorb=false;for(var i=0;i<array_length(global.spell_options);i++)if(global.spell_options[i].type=="orb")anyorb=true;
                 ft_check(array_length(global.spell_options)>0 && !anyorb,"a level up offers cards only, even with a full container");
                 global.game_paused=false;global.levelup_active=false;global.spell_options=[];
-                global.active_spells=[];global.passive_spells=[];element_reset_run(); // the gift check below measures with an empty build
+                // K58 (10.12.2026 evening): the fusion as before K54, only from two actives of different elements on rank 9
+                ft_clear();global.spell_fields=[];rx_reset();global.passive_spells=[];element_reset_run();
+                global.active_spells=[{id:101,name:GetSpellData(101).name,type:"active",level:9,cooldown:0,cooldown_timer:0},{id:103,name:GetSpellData(103).name,type:"active",level:9,cooldown:0,cooldown_timer:0}];
+                var offs=rx_offers(),fus=undefined;for(var i=0;i<array_length(offs);i++)if(offs[i].type=="fusion")fus=offs[i];
+                ft_check(is_struct(fus) && fus.rname=="Ueberladung" && fus.name=="Ueberladung" && spell_choice_badge(fus)=="FUSION","two actives of different elements on rank 9 offer their fusion, by the name of its reaction");
+                if(is_struct(fus))rx_take(fus);
+                ft_check(array_length(global.active_spells)==1 && array_length(global.rx.fused)==1 && spell_level(103)==9 && fm_el(103)==2,"the fusion frees a place; the partner keeps its rank and its element");
+                var FL=spell_fusion_lines(101);
+                ft_check(spell_fused_partner(101)==103 && spell_is_fusion(101) && !spell_is_fusion(103) && FL.name=="Ueberladung" && FL.text==rx_pair(0,2).text && FL.ea==0 && FL.eb==2 && string_pos(spell_title(101),FL.origin)>0 && string_pos(spell_title(103),FL.origin)>0,
+                    "a fusion is a new ability: name and line of its reaction, its equation, the two old abilities as origin");
+                ft_check(!fm_can_take(spell_entry(101),1) && !edrag_ok({e:spell_entry(101)},1),"a fusion takes no element from a container");
+                var found=false,again=false,pf=fm_form_of(103);repeat(20){spell_choices_v2("levelup");for(var i=0;i<array_length(global.spell_options);i++){var o=global.spell_options[i];if(o.type=="fusion")found=true;if(o.id==103 || (pf>0 && o.id==pf))again=true;}global.game_paused=false;global.levelup_active=false;}
+                global.spell_options=[];
+                ft_check(!found,"a fused pair is not offered again");
+                ft_check(!again && fm_entry_of_form(pf)==spell_fused_entry(103),"the form of the partner is not offered again in the freed place ("+string(pf)+")");
+                var fz=population_spawn_enemy_base(pl.x+120,pl.y);fz.max_hp=50000;fz.hp=fz.max_hp;fz.damage=0;apply_attack_damage(fz,10,pl,103);
+                ft_check(variable_instance_exists(fz,"rx_fuse_t") && fz.rx_fuse_t>global.round_seconds,"a hit of the fused partner sets off the reaction of the pair");
+                instance_destroy(fz);
+                global.active_spells=[{id:101,name:GetSpellData(101).name,type:"active",level:9,cooldown:0,cooldown_timer:0},{id:104,name:GetSpellData(104).name,type:"active",level:9,cooldown:0,cooldown_timer:0}];rx_reset();
+                var shown=false;spell_choices_v2("levelup");for(var i=0;i<array_length(global.spell_options);i++)if(global.spell_options[i].type=="fusion")shown=true;global.game_paused=false;global.levelup_active=false;global.spell_options=[];
+                ft_check(shown,"a possible fusion is always among the cards of a level-up");
+                var g9=spell_entry(101);g9.level=8;offs=rx_offers();var low=false;for(var i=0;i<array_length(offs);i++)if(offs[i].type=="fusion")low=true;g9.level=9;
+                ft_check(!low,"below rank 9 nothing fuses");
+                global.active_spells=[];global.passive_spells=[];element_reset_run();rx_reset(); // the gift check below measures with an empty build
                 // duo: the same reaction hits harder
                 global.spell_options=[];ft_clear();rx_reset();var d0=population_spawn_enemy_base(pl.x+80,pl.y);d0.max_hp=50000;d0.hp=d0.max_hp;
                 var cc0=pl.crit_chance;pl.crit_chance=0; // a critical first hit would hide the gift (crit x1.6 against gift x1.25)
@@ -1609,7 +1632,15 @@ function ft_controller_tick() {
                 var gifts=0,offs2=rx_offers();for(var i=0;i<array_length(offs2);i++)if(offs2[i].type=="duo")gifts++;
                 ft_check(gifts==0 && spell_choice_badge({type:"duo"})=="GABE","after one gift no further gift is offered (one per run, user 03.12.2026)");
             }
+            if(f==3){ // the fused partner goes on casting (K58)
+                ft_clear();rx_reset();global.spell_fields=[];
+                global.active_spells=[{id:101,name:GetSpellData(101).name,type:"active",level:9,cooldown:0,cooldown_timer:0,fused:103}];
+                array_push(global.rx.fused,{id:103,name:GetSpellData(103).name,type:"active",level:9,cooldown:0,cooldown_timer:0});
+                for(var k=0;k<6;k++){var e=population_spawn_enemy_base(pl.x+60+k*20,pl.y);e.max_hp=50000;e.hp=e.max_hp;e.damage=0;}
+                global.ft_rx_cast=run_stats_get(103).casts;
+            }
             if(f==40){
+                ft_check(run_stats_get(103).casts>global.ft_rx_cast,"the partner of a fusion casts on its own clock");
                 ft_w3_checks(); // the camera of the 3D level 2 (scripts/world3d)
                 ft_clear();global.active_spells=[];rx_reset();global.spell_fields=[];dev_cheats().god=false;global.ft_stage=20;global.ft_frame=0;
             }

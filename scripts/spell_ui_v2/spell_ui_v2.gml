@@ -29,10 +29,10 @@ function spell_detail_draw(_sid,_level,_x,_y,_width,_bottom,_offer=false,_single
     var body=d.desc+"\n\n"+spell_values_text(_sid,lv);
     // a fusion is the new ability (user 08.12.2026): the name and short line of its reaction (the equation is drawn above
     // the body), the two old abilities only as origin; until 08.12. both names, elements and both descriptions
-    var fu=!(_offer || _single) && spell_is_fusion(_sid),title=spell_title(_sid),T=undefined;
-    if(fu){T=spell_fusion_lines(_sid);title=T.name;body=T.text+"\n"+T.origin+"\n\n"+body;} // K54: one ability with two elements
+    var fp=(_offer || _single) ? 0 : spell_fused_partner(_sid),fu=fp>0,title=spell_title(_sid),T=undefined;
+    if(fu){T=spell_fusion_lines(_sid);title=T.name;body=T.text+"\n"+T.origin;}
     // the chosen choice ranks (user 04.12.2026), of both abilities of a fusion
-    if(!_offer){var vl=spell_variant_lines(_sid);
+    if(!_offer){var vl=spell_variant_lines(_sid);if(fu){var vp=spell_variant_lines(fp);if(vl!="")vl=spell_title(_sid)+": "+string_replace_all(vl,"\n","\n"+spell_title(_sid)+": ");if(vp!="")vl+=(vl=="" ? "" : "\n")+spell_title(fp)+": "+string_replace_all(vp,"\n","\n"+spell_title(fp)+": ");}
         if(vl!="")body+="\n\nGEWAEHLT\n"+vl;}
     if(!_offer) {
         body+="\n\nAKTUELLER RUN\nGesamtschaden: "+string_format(stats.damage,0,1);
@@ -47,7 +47,7 @@ function spell_detail_draw(_sid,_level,_x,_y,_width,_bottom,_offer=false,_single
     if(top+body_height>_bottom-_y)_y=max(4,_bottom-top-body_height); // the small size is only shorter, not narrower: lift the panel
     var height=min(_bottom-_y,top+body_height);
     spell_ui_panel(_x,_y,_width,height,false);draw_set_color(color);draw_rectangle(_x,_y,_x+_width,_y+height,true);
-    spell_ui_icon(_sid,_x+12,_y+12,36,_single);draw_set_color(color);
+    if(fu)spell_fusion_icon(_sid,_x+12,_y+12,36);else spell_ui_icon(_sid,_x+12,_y+12,36,_single);draw_set_color(color);
     ui_text_ext(_x+58,_y+10,title,18,_width-70,1);
     ui_text(_x+58,_y+36,(fu ? "FUSION" : (d.type==1 ? "AKTIV" : "PASSIV"))+" | Stufe "+string(lv)+" / 9",.82);
     draw_upgrade_orbs(_x+18,_y+76,lv,12,color);
@@ -76,9 +76,9 @@ function spell_choices_draw() {
         // the icon box shrinks with lower rows (more than six cards, spell_ui_layout)
         var ib=min(48,ui.row-12),iy=yy+round((ui.row-ib)/2),low=ui.row<64;
         mv3_rect(ui.x+12,iy,ib,ib,make_color_rgb(250,244,228));mv3_line_rect(ui.x+12,iy,ib,ib,mv3_col("gold"));
-        spell_ui_icon(e.id,ui.x+16,iy+4,ib-8);
+        if(e.type=="fusion")spell_fusion_pair_icon(e.fa,e.fb,ui.x+16,iy+4,ib-8);else spell_ui_icon(e.id,ui.x+16,iy+4,ib-8);
         draw_set_color(on ? c_white : mv3_col("ink"));ui_text_ext(ui.x+ib+22,yy+(low ? 5 : 9),e.name,18,ui.w-ib-36,1);
-        var kind=e.type=="active" ? "Aktiv" : (e.type=="passive" ? "Passiv" : (e.type=="duo" ? "Gabe, einmal je Lauf, ohne Platz" : "Vollstaendig"));
+        var kind=e.type=="active" ? "Aktiv" : (e.type=="passive" ? "Passiv" : (e.type=="fusion" ? "Fusion" : (e.type=="duo" ? "Gabe, einmal je Lauf, ohne Platz" : "Vollstaendig"))); // "Fusion" only (user 08.12.2026: no explanation)
         var badge=spell_choice_badge(e),bw=ui_text_w(badge,.75)+14;
         // the line ends before the badge (long node names on low rows, K54)
         var kw=ui.w-bw-ib-48;if(ui_text_w(kind,.8)>kw){while(string_length(kind)>4 && ui_text_w(kind+"...",.8)>kw)kind=string_copy(kind,1,string_length(kind)-1);kind+="...";}
@@ -92,6 +92,7 @@ function spell_choices_draw() {
     }
     mv3_card(ui.tx,ui.ty,ui.tw,ui.bottom-ui.ty);
     if(array_length(global.spell_options)>0){var e=global.spell_options[global.selected_spell_index];if(variable_struct_exists(e,"variant"))spell_variant_detail_draw(e,ui.tx,ui.ty,ui.tw,ui.bottom-ui.ty);else if(e.id>0)spell_choice_detail_draw(e.id,e.level+1,ui.tx,ui.ty,ui.tw,ui.bottom-ui.ty);
+        else if(e.type=="fusion")spell_fusion_pair_detail_draw(e.fa,e.fb,ui.tx,ui.ty,ui.tw,ui.bottom-ui.ty);
         else if(variable_struct_exists(e,"rtext")){ // a gift: the equation of its reaction, the short line, what the gift does
             mv3_text(ui.tx+24,ui.ty+28,e.name,mv3_col("ink"),1.2);var ks=string_split(e.key,"_");mv3_rx_equation(real(ks[0]),real(ks[1]),ui.tx+24,ui.ty+72,mv3_col("ink"),.95);
             draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink"));ui_text_ext(ui.tx+24,ui.ty+102,e.rtext+"\n\nDiese Reaktion wird etwas staerker. Eine Gabe je Lauf, sie belegt keinen Platz.",19,(ui.tw-48)/.95,.95);}
@@ -119,19 +120,21 @@ function spell_choice_detail_draw(_sid,_level,_x,_y,_w,_h) {
         yy+=ui_text_ext_h(blocks[i][1],19,tw/.95,.95)+16;
     }
 }
-/// Card of a fusion (spells tab; user 03.12.2026, since 08.12.2026 the new ability: "nach der Fusion zeigt die Karte nur
-/// die neue Faehigkeit"): the icon with its two elements, the name of its reaction, the equation and its short line;
-/// below, small, the origin. Since K54 (10.12.2026) a fusion is one ability with a second element orb; pointing at the
-/// origin shows the ability's own card.
-function spell_fusion_detail_draw(_sid,_x,_y,_w,_h) {
-    var T=spell_fusion_lines(_sid),yy=_y+18,tw=_w-48,tip=false;
-    mv3_rect(_x+20,yy,58,58,make_color_rgb(250,244,228));mv3_line_rect(_x+20,yy,58,58,mv3_col("gold"));spell_fusion_icon(_sid,_x+25,yy+5,48);
-    mv3_text(_x+92,yy+2,T.name,mv3_col("ink"),1.3);mv3_text(_x+92,yy+34,"Fusion  |  Stufe "+string(max(1,spell_level(_sid)))+" / 9",mv3_col("ink_soft"),.9);yy+=78;
+/// Card of a fusion (spells tab and the fusion card of the level-up; user 03.12.2026, since 08.12.2026 the new ability:
+/// "nach der Fusion zeigt die Karte nur die neue Faehigkeit"): the joined icon, the name of its reaction, the equation and
+/// its short line; below, small, the two old abilities as origin, each shows its own card under the pointer. Back as
+/// before K54 since K58 (10.12.2026 evening).
+function spell_fusion_pair_detail_draw(_a,_b,_x,_y,_w,_h) {
+    var T=spell_fusion_pair_lines(_a,_b),yy=_y+18,tw=_w-48,tip=-1;
+    mv3_rect(_x+20,yy,58,58,make_color_rgb(250,244,228));mv3_line_rect(_x+20,yy,58,58,mv3_col("gold"));spell_fusion_pair_icon(_a,_b,_x+25,yy+5,48);
+    mv3_text(_x+92,yy+2,T.name,mv3_col("ink"),1.3);mv3_text(_x+92,yy+34,"Fusion",mv3_col("ink_soft"),.9);yy+=78;
     if(T.ea>=0 && T.eb>=0){mv3_rx_equation(T.ea,T.eb,_x+24,yy,mv3_col("ink"),1);yy+=28;}
-    if(T.text!=""){draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink"));ui_text_ext(_x+24,yy,T.text+"\nJeder Treffer loest die Reaktion aus (je Gegner hoechstens alle 1,5 s).",19,tw/.95,.95);yy+=ui_text_ext_h(T.text+"\nJeder Treffer loest die Reaktion aus (je Gegner hoechstens alle 1,5 s).",19,tw/.95,.95)+18;}
+    if(T.text!=""){draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink"));ui_text_ext(_x+24,yy,T.text,19,tw/.95,.95);yy+=ui_text_ext_h(T.text,19,tw/.95,.95)+18;}
     mv3_text(_x+24,yy,"Herkunft",mv3_col("ink_soft"),.72);yy+=20;
-    var rw=min(tw,280),hot=mv3_hover(_x+22,yy-2,rw,26);if(hot){tip=true;mv3_rect(_x+22,yy-2,rw,26,make_color_rgb(226,214,184));}
-    spell_ui_icon(_sid,_x+24,yy,22,true);mv3_text(_x+52,yy+3,T.origin,mv3_col("ink_soft"),.78);
+    for(var k=0;k<2;k++){var sid=k==0 ? _a : _b,rw=min(tw,240);
+        var hot=mv3_hover(_x+22,yy-2,rw,26);if(hot){tip=sid;mv3_rect(_x+22,yy-2,rw,26,make_color_rgb(226,214,184));}
+        spell_ui_icon(sid,_x+24,yy,22,true);mv3_text(_x+52,yy+3,spell_title(sid),mv3_col("ink_soft"),.78);yy+=28;}
     draw_set_color(c_white);
-    if(tip){var gw=display_get_gui_width(),gh=display_get_gui_height(),w=min(380,gw-16);spell_detail_draw(_sid,max(1,spell_level(_sid)),clamp(ui_mx()+16,8,gw-w-8),min(ui_my()+12,gh-120),w,gh-8,false,true);}
+    if(tip>0){var gw=display_get_gui_width(),gh=display_get_gui_height(),w=min(380,gw-16);spell_detail_draw(tip,max(1,spell_level(tip)),clamp(ui_mx()+16,8,gw-w-8),min(ui_my()+12,gh-120),w,gh-8,false,true);}
 }
+function spell_fusion_detail_draw(_sid,_x,_y,_w,_h) {spell_fusion_pair_detail_draw(_sid,spell_fused_partner(_sid),_x,_y,_w,_h);}

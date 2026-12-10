@@ -3,9 +3,10 @@
 /// the weapon core (info field), act 3 with an element on the core, act 3 with the pointer on a node of the right half
 /// (the window at the left edge), act 3 zoomed in. With the first class it also captures the drag menu of the element
 /// containers (K57): ice held over the Aura (preview Frosthauch) and over the Feuerball (the swap), then the spells tab
-/// with the first row chosen and under the pointer (tooltip), the run HUD and the death recap. A capture tool, not a
+/// with the first row chosen and under the pointer (tooltip), the fusion (K58: level-up card, spells tab, drag menu),
+/// the run HUD and the death recap. A capture tool, not a
 /// test: it only reports how many pictures it took. Pictures land in the work folder of the run
-/// (uscapture-talents-<state>-<class>.png, uscapture-elements-drag*.png, uscapture-spells-row*.png,
+/// (uscapture-talents-<state>-<class>.png, uscapture-elements-drag*.png, uscapture-spells-row*.png, uscapture-*-fusion*.png,
 /// uscapture-spells-line-hover.png: the pointer on an own reaction line, uscapture-hud-run*.png, ...).
 function gp_key_down(_key) {return false;}
 function gp_key_pressed(_key) {return global.us_press_key==_key;}
@@ -55,7 +56,7 @@ function us_controller_tick() {
     if(f==52){global.us_mx=-100;global.us_my=-100;global.talent_edit_override=false;var L=talent_menu_layout(),p=talent_node_pos(L,talent_find(talent_core_id()));tv3_zoom_at(L,p.x,p.y,2);}
     if(f==56)global.us_shot="talents-3-zoom-"+cls;
     if(global.us_class==0)us_fusion_tick(f);
-    if(f==(global.us_class==0 ? 112 : 60)){tv3_zoom_reset();global.us_stage=0;global.us_class++;if(global.us_class>=array_length(global.us_classes))global.us_done=true;round_end_to_title();}
+    if(f==(global.us_class==0 ? 136 : 60)){tv3_zoom_reset();global.us_stage=0;global.us_class++;if(global.us_class>=array_length(global.us_classes))global.us_done=true;round_end_to_title();}
 }
 /// Drag menu and spells tab captures (first class only, K57): Geschoss with fire (the Feuerball), Kette and Aura without
 /// an element; the full ice container is held over the Aura (Frosthauch), then over the Feuerball (fire is replaced).
@@ -77,24 +78,42 @@ function us_fusion_tick(_f) {
     if(_f==86){var L=mv3_layout(),S=mv3_spell_geometry(L),G=mv3_element_geo(S.ex,L.ay,S.ew,L.ah),O=rx_owned();global.mv3_spell_sel=0;
         if(array_length(O.pairs)>0){var pa=mv3_element_pos(G,O.pairs[0][0]),pb=mv3_element_pos(G,O.pairs[0][1]);global.us_mx=(pa[0]+pb[0])*.5;global.us_my=(pa[1]+pb[1])*.5;}}
     if(_f==90)global.us_shot="spells-line-hover";
+    // the fusion (K58): two actives of different elements on rank 9, the level-up offers it, the spells tab shows the
+    // new ability, the drag menu refuses it an element
+    if(_f==91){talent_menu_close();rx_reset();global.us_mx=-100;global.us_my=-100;
+        global.active_spells=[{id:101,name:GetSpellData(101).name,type:"active",level:9,cooldown:0,cooldown_timer:0},{id:103,name:GetSpellData(103).name,type:"active",level:9,cooldown:0,cooldown_timer:0},
+            {id:104,name:GetSpellData(104).name,type:"active",level:5,cooldown:0,cooldown_timer:0}];}
+    if(_f==92){spell_choices_v2("levelup");for(var i=0;i<array_length(global.spell_options);i++)if(global.spell_options[i].type=="fusion")global.selected_spell_index=i;}
+    if(_f==96)global.us_shot="levelup-fusion";
+    if(_f==97){var offs=rx_offers();for(var i=0;i<array_length(offs);i++)if(offs[i].type=="fusion"){rx_take(offs[i]);break;}
+        global.levelup_active=false;global.game_paused=false;global.spell_options=[];}
+    if(_f==98)talent_menu_open();
+    if(_f==100){pause_tab_set(PAUSE_TAB_SPELLS);global.mv3_spell_sel=0;}
+    if(_f==104)global.us_shot="spells-fusion";
+    if(_f==105){var L=mv3_layout(),r=mv3_spell_row_rect(mv3_spell_geometry(L),L,0);global.mv3_spell_sel=1;global.us_mx=r.x+r.w*.6;global.us_my=r.y+r.h/2;}
+    if(_f==108)global.us_shot="spells-fusion-hover";
+    if(_f==109){global.us_mx=-100;global.us_my=-100;talent_menu_close();}
+    if(_f==110){var s=element_state();s.orb_full[1]=true;edrag_open(1,false);var q=edrag_layout().slots[0];global.us_mx=q.x+48;global.us_my=q.y+34;}
+    if(_f==114)global.us_shot="elements-drag-fusion";
+    if(_f==115)edrag_close();
     // the run HUD over the world (base for HUD concept pictures, K57): six abilities, orbs at different fills
-    if(_f==94){global.us_mx=-100;global.us_my=-100;talent_menu_close();var upl=ObjectPlayer;learn_spell(406);learn_spell(502);learn_spell(503);var s=element_state();for(var i=0;i<ELEMENT_COUNT;i++){s.orb_full[i]=(i==1);s.orb_p[i]=element_orb_need()*((i*37)%100)/100;s.total[i]=[312,288,251,140,97,121,75][i];} // account 1284 like the concept
+    if(_f==118){global.us_mx=-100;global.us_my=-100;talent_menu_close();var upl=ObjectPlayer;learn_spell(406);learn_spell(502);learn_spell(503);var s=element_state();for(var i=0;i<ELEMENT_COUNT;i++){s.orb_full[i]=(i==1);s.orb_p[i]=element_orb_need()*((i*37)%100)/100;s.total[i]=[312,288,251,140,97,121,75][i];} // account 1284 like the concept
         // a few harmless enemies and particles around the hero
         for(var i=0;i<9;i++){var a=i*40+15,d=150+(i mod 3)*60,e=population_spawn_enemy_base(upl.x+lengthdir_x(d,a),upl.y+lengthdir_y(d*.7,a));if(instance_exists(e)){e.damage=0;e.base_move_speed=0;e.foe_heavy_on=false;}}
         for(var i=0;i<14;i++){var a=i*26,d=130+(i mod 4)*40;element_drop(upl.x+lengthdir_x(d,a),upl.y+lengthdir_y(d*.7,a),i mod ELEMENT_COUNT,false,1,1);}}
-    if(_f==95)global.us_shot="hud-run";
+    if(_f==119)global.us_shot="hud-run";
     // death recap (playtest 09.12.2026): a lethal hit with lives left (pause head), then with the last life (end card)
     var pl=ObjectPlayer;
-    if(_f==96){run_lives_reset();global.hurt_log=[];global.hurt_lethal=undefined;pl.last_stand_used=true;pl.guard_time=0;
+    if(_f==120){run_lives_reset();global.hurt_log=[];global.hurt_lethal=undefined;pl.last_stand_used=true;pl.guard_time=0;
         pl.hp=pl.max_hp;player_receive_damage(pl,pl.max_hp*.3,"all",0,"Gegner im Nahkampf");player_receive_damage(pl,pl.max_hp*.25,"all",0,"Geschoss");
         player_receive_damage(pl,pl.max_hp*1.4,"all",0,hurt_hazard_name({kind:"forest_fairy"},false));} // the name the game gives a hazard
-    if(_f==99)global.us_shot="life-lost";
-    if(_f==100){global.game_paused=false;global.normal_pause_active=false;run_life_resume_step();pause_tab_set(0);}
+    if(_f==123)global.us_shot="life-lost";
+    if(_f==124){global.game_paused=false;global.normal_pause_active=false;run_life_resume_step();pause_tab_set(0);}
     // the longest line (boss name, attack, hits before, lives) must fit the card (visual-qa 10.12.2026)
-    if(_f==102){global.run_lives=1;pl.guard_time=0;pl.hp=pl.max_hp;player_receive_damage(pl,pl.max_hp*.3,"all",0,"Gegner im Nahkampf");player_receive_damage(pl,pl.max_hp*.25,"all",0,"Geschoss");
+    if(_f==126){global.run_lives=1;pl.guard_time=0;pl.hp=pl.max_hp;player_receive_damage(pl,pl.max_hp*.3,"all",0,"Gegner im Nahkampf");player_receive_damage(pl,pl.max_hp*.25,"all",0,"Geschoss");
         player_receive_damage(pl,pl.max_hp*1.4,"all",hurt_config().boss_strike,"Hueter des Versunkenen Tempels: Flutwelle der sieben Koepfe");}
-    if(_f==104){if(variable_global_exists("run_summary") && is_struct(global.run_summary))global.run_summary.t=9;}
-    if(_f==108)global.us_shot="game-over";
+    if(_f==128){if(variable_global_exists("run_summary") && is_struct(global.run_summary))global.run_summary.t=9;}
+    if(_f==132)global.us_shot="game-over";
 }
 function us_gui_capture_begin() {
     if(!variable_global_exists("us_shot") || global.us_shot=="")return;

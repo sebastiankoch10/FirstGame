@@ -103,7 +103,7 @@ if (global.game_paused) {
                 if (is_struct(selected)) {
                     // choice rank (order 02.12.2026): the ability card opens its two changes in the same window
                     if(variable_struct_exists(selected,"variants") && is_array(selected.variants)){global.spell_options=selected.variants;global.selected_spell_index=0;global.choice_mouse_armed=false;global.choice_pad_armed=false;global.choice_open_ms=current_time;fg_sfx("spell_select");return;}
-                    if(variable_struct_exists(selected,"type") && selected.type=="duo")rx_take(selected); // reactions (scripts/reactions)
+                    if(variable_struct_exists(selected,"type") && (selected.type=="fusion" || selected.type=="duo"))rx_take(selected); // reactions (scripts/reactions)
                     else if (variable_struct_exists(selected, "id")) learn_spell(selected.id);
                     if(variable_struct_exists(selected,"variant"))spell_variant_set(selected.id,selected.rank,selected.variant);
 

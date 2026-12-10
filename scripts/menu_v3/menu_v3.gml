@@ -288,7 +288,7 @@ function mv3_spells_draw(_L) {
         var fu=spell_is_fusion(e.id);
         mv3_text(r.x+38,r.y+3,fu ? spell_fusion_lines(e.id).name : spell_title(e.id),on ? c_white : mv3_col("ink"),.88); // a fusion is a new ability with the name of its reaction (08.12.2026)
         // element marks at the right end (user 04.12.2026), two for a fusion
-        var E=fm_els(e.id),re=array_length(E)>0 ? E[0] : -1,rf=array_length(E)>1 ? E[1] : -1; // K54: the elements the orbs gave it
+        var fp=spell_fused_partner(e.id),re=rx_spell_element(e.id),rf=fp>0 ? rx_spell_element(fp) : -1; // the element a container gave it, and its fusion partner's (K58)
         if(re>=0)mv3_elem_icon(re,r.x+r.w-12-(rf>=0 ? 18 : 0),r.y+r.h*.5);if(rf>=0)mv3_elem_icon(rf,r.x+r.w-12,r.y+r.h*.5);
         for(var p=0;p<9;p++){draw_set_color(p<e.level ? (on ? mv3_col("gold_light") : mv3_col("blue")) : make_color_rgb(190,182,160));draw_circle(r.x+42+p*9,r.y+23,2.5,false);}
     }
@@ -387,7 +387,8 @@ function mv3_element_tip(_x,_y,_w,_h) {
         var p=mv3_element_pos(G,i);if(point_distance(ui_mx(),ui_my(),p[0],p[1])>20)continue;
         var who="",lists=[global.active_spells,global.passive_spells];
         for(var g=0;g<2;g++)for(var k=0;k<array_length(lists[g]);k++){var e=lists[g][k];if(!is_struct(e))continue;
-            if(array_contains(fm_els(e.id),i))who+=(who=="" ? "" : ", ")+spell_title(e.id);}
+            if(rx_spell_element(e.id)==i)who+=(who=="" ? "" : ", ")+spell_title(e.id);
+            var fp=g==0 ? spell_fused_partner(e.id) : -1;if(fp>0 && rx_spell_element(fp)==i)who+=(who=="" ? "" : ", ")+spell_title(fp);} // the partner of a fusion (K58)
         var txt=element_name(i)+"\n"+element_role_text(i)+(who!="" ? "\nDeine Faehigkeiten: "+who : "")+(rx_owned().weapon[i] ? "\nGoldring: Deine Combo-Hits tragen dieses Element." : "");
         var w=280,h=ui_text_ext_h(txt,18,(w-20)/.85,.85)+18,mx=min(ui_mx()+16,_x+_w-w),my=min(ui_my()+12,_y+_h-h);
         mv3_rect(mx,my,w,h,make_color_rgb(250,244,228));mv3_line_rect(mx,my,w,h,mv3_col("gold"));
@@ -501,7 +502,7 @@ function mv3_spells_fusion_tip(_S,_L,_rows) {
         var r=mv3_spell_row_rect(_S,_L,k);if(!mv3_hover(r.x,r.y,r.w,r.h))continue;
         var T=spell_fusion_lines(e.id),w=300,tw=w-20,th=ui_text_ext_h(T.text,18,tw/.85,.85),oh=ui_text_ext_h(T.origin,18,tw/.72,.72),eq=T.ea>=0 && T.eb>=0,h=9+(eq ? 24 : 0)+th+6+oh+10;
         var mx=min(_S.lx+_S.lw+6,_L.ax+_L.aw-w),my=clamp(r.y-4,_L.ay,_L.ay+_L.ah-h);
-        mv3_rect(mx,my,w,h,make_color_rgb(250,244,228));mv3_line_rect(mx,my,w,h,mv3_col("gold"));
+        mv3_rect(mx+3,my+3,w,h,c_black,.35);mv3_rect(mx,my,w,h,make_color_rgb(250,244,228));mv3_line_rect(mx,my,w,h,mv3_col("gold"));mv3_line_rect(mx+1,my+1,w-2,h-2,mv3_col("gold")); // shadow and a double frame: it lies over the detail card (visual-qa K58)
         var yy=my+9;if(eq){mv3_rx_equation(T.ea,T.eb,mx+10,yy,mv3_col("ink"),.9);yy+=24;}
         draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink"));ui_text_ext(mx+10,yy,T.text,18,tw/.85,.85);yy+=th+6;
         draw_set_color(mv3_col("ink_soft"));ui_text_ext(mx+10,yy,T.origin,18,tw/.72,.72);draw_set_color(c_white);return;}

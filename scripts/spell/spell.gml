@@ -198,26 +198,45 @@ function spell_icon_source(_sid,_el=-2) {
     if(!fm_is(_sid))return [spr,0];
     var el=_el==-2 ? fm_el(_sid) : _el;return [spr,clamp(el+1,0,sprite_get_number(spr)-1)];
 }
-/// An ability with two elements is a fusion (since K54 a second element orb; until then two abilities on rank 9 that
-/// shared one place).
-function spell_is_fusion(_sid) {return _sid>0 && array_length(fm_els(_sid))==2;}
-/// Icon of a fusion: the icon of the ability, a golden rim and the two element marks at the bottom (since 03.12.2026
-/// the halves of two icons with a seam; K54 has one ability with two elements).
-function spell_fusion_icon(_sid,_x,_y,_size) {
-    spell_ui_icon(_sid,_x,_y,_size,true);
-    draw_set_alpha(1);draw_set_color(make_color_rgb(255,214,120));draw_rectangle(_x,_y,_x+_size-1,_y+_size-1,true);
-    var m=max(3,round(_size*.11)),els=fm_els(_sid);
-    for(var k=0;k<2;k++){var px=k==0 ? _x+m+2 : _x+_size-m-2,py=_y+_size-m-2;
+/// Fusion (K58, as before K54; user 10.12.2026 evening: only from two actives on rank 9 whose elements have a
+/// reaction, never through a container): the second ability leaves its place and casts on beside the first
+/// (scripts/reactions rx_take, rx_fused_step). The partner fused into active ability _sid, or -1.
+function spell_fused_partner(_sid) {
+    if(!variable_global_exists("active_spells") || _sid<=0)return -1;
+    var A=global.active_spells;for(var i=0;i<array_length(A);i++)if(A[i].id==_sid && variable_struct_exists(A[i],"fused"))return A[i].fused;
+    return -1;
+}
+/// The entry of a fused partner (it left the lists, global.rx.fused), or undefined.
+function spell_fused_entry(_sid) {
+    if(!variable_global_exists("rx") || !variable_struct_exists(global.rx,"fused"))return undefined;
+    var F=global.rx.fused;for(var i=0;i<array_length(F);i++)if(F[i].id==_sid)return F[i];
+    return undefined;
+}
+function spell_is_fusion(_sid) {return spell_fused_partner(_sid)>0;}
+/// Icon of a fusion (user 03.12.2026: "beide Icons links und rechts, ein Strich in der Mitte"): the middle half of
+/// ability _a on the left, of _b on the right, a golden seam between them and the two element marks at the bottom.
+function spell_fusion_pair_icon(_a,_b,_x,_y,_size) {
+    var h=_size/2,src=[spell_icon_source(_a),spell_icon_source(_b)];
+    for(var k=0;k<2;k++){var s=src[k];if(!is_array(s))continue;
+        var sw=sprite_get_width(s[0]),sh=sprite_get_height(s[0]);
+        draw_sprite_part_ext(s[0],s[1],sw*.25,0,sw*.5,sh,_x+k*h,_y,h/(sw*.5),_size/sh,c_white,1);}
+    var cx=round(_x+h);
+    draw_set_alpha(1);draw_set_color(make_color_rgb(48,32,12));draw_rectangle(cx-2,_y,cx+1,_y+_size-1,false);
+    draw_set_color(make_color_rgb(255,214,120));draw_rectangle(cx-1,_y,cx,_y+_size-1,false);
+    var m=max(3,round(_size*.11)),els=[rx_spell_element(_a),rx_spell_element(_b)];
+    for(var k=0;k<2;k++){if(els[k]<0)continue;var px=k==0 ? _x+m+2 : _x+_size-m-2,py=_y+_size-m-2;
         draw_set_color(make_color_rgb(24,18,10));draw_triangle(px,py-m-1,px-m-1,py,px+m+1,py,false);draw_triangle(px,py+m+1,px-m-1,py,px+m+1,py,false);
         draw_set_color(element_color(els[k],1));draw_triangle(px,py-m,px-m,py,px+m,py,false);draw_triangle(px,py+m,px-m,py,px+m,py,false);}
     draw_set_color(c_white);
 }
+function spell_fusion_icon(_sid,_x,_y,_size) {spell_fusion_pair_icon(_sid,spell_fused_partner(_sid),_x,_y,_size);}
 /// A fusion as the new ability it is (user 08.12.2026: "nach der Fusion zeigt die Karte nur die neue Faehigkeit"): the
-/// name and short line of its reaction, the elements of the equation and its origin (the ability and the second element).
-function spell_fusion_lines(_sid) {
-    var E=fm_els(_sid),ea=array_length(E)>0 ? E[0] : -1,eb=array_length(E)>1 ? E[1] : -1,P=(ea>=0 && eb>=0) ? rx_pair(ea,eb) : undefined;
-    return {name:is_struct(P) ? P.name : "Fusion",text:is_struct(P) ? P.text : "",ea:ea,eb:eb,origin:"aus "+spell_title(_sid)+" + "+(eb>=0 ? element_name(eb) : "")};
+/// name and short line of its reaction, the elements of the equation and the two old abilities as origin.
+function spell_fusion_pair_lines(_a,_b) {
+    var ea=rx_spell_element(_a),eb=rx_spell_element(_b),P=(ea>=0 && eb>=0) ? rx_pair(ea,eb) : undefined;
+    return {name:is_struct(P) ? P.name : "Fusion",text:is_struct(P) ? P.text : "",ea:ea,eb:eb,a:_a,b:_b,origin:"aus "+spell_title(_a)+" + "+spell_title(_b)};
 }
+function spell_fusion_lines(_sid) {return spell_fusion_pair_lines(_sid,spell_fused_partner(_sid));}
 function spell_ui_panel(_x,_y,_w,_h,_selected) {
     draw_set_alpha(1);
     draw_set_color(make_color_rgb(16,24,34));

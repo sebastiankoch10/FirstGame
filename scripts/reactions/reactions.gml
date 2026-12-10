@@ -1,7 +1,8 @@
 /// Element reactions, fusion and duo cards (user answers 02.12.2026 evening, docs/Design/Progression & Builds.md
 /// "Elemente der Zauber, Reaktionen, Fusion, Duo-Karten"). Every spell leaves the state of its element on what it hits
-/// (since K54 the element the orbs gave it, scripts/forms); only an auto hit with the element of its large node sets the
-/// reaction of the pair off and uses the state up. A fusion (since K54: a second orb on the same ability) sets its own pair off;
+/// (since K57 the element a container gave it, scripts/forms); only an auto hit with the element of its large node sets the
+/// reaction of the pair off and uses the state up. A fusion (two actives on rank 9; K54-K57 a second orb, back since K58)
+/// shares one place and sets its own pair off;
 /// a gift ("Gabe", until 03.12.2026 "duo card"; internal type "duo") makes one reaction stronger, at most one per run. Elements: 0 fire, 1 ice, 2 lightning, 3 wind, 4 earth, 5 light, 6 dark
 /// (element_definitions). Pictures are first versions of the agent; numbers first values.
 /// Forms of Codex (delivery 05.12.2026, FirstGame_ArtPack/vfx/stil_2026-12/reaktionen): the ignition (four columns, column
@@ -9,10 +10,10 @@
 /// play their phase in and out (four columns each) in RX_HOLD_IO seconds, the loop at 10 images a second.
 #macro RX_IGNITE_DUR 0.36
 #macro RX_HOLD_IO 0.32
-global.rx={labels:[],duo:{},seen:{},pending:[],bodies:[],jumps:[],sparks:[]};
+global.rx={labels:[],duo:{},fused:[],seen:{},pending:[],bodies:[],jumps:[],sparks:[]};
 function rx_reset() {
     if(variable_global_exists("rx") && variable_struct_exists(global.rx,"bodies"))for(var i=0;i<array_length(global.rx.bodies);i++){var b=global.rx.bodies[i];if(b.back && instance_exists(b.inst))b.inst.rx_fx_n=0;}
-    global.rx={labels:[],duo:{},seen:{},pending:[],bodies:[],jumps:[],sparks:[]};
+    global.rx={labels:[],duo:{},fused:[],seen:{},pending:[],bodies:[],jumps:[],sparks:[]};
 }
 /// Name of an element in the sheets of Codex (rows of the ignition).
 function rx_el_key(_el) {static N=["feuer","eis","blitz","wind","erde","licht","dunkel"];return N[clamp(_el,0,6)];}
@@ -49,8 +50,9 @@ function rx_pair(_a,_b) {
 function rx_owned() {
     var spell=array_create(7,false),weapon=array_create(7,false),pairs=[],fus=[],lists=[global.active_spells,global.passive_spells];
     for(var g=0;g<2;g++)for(var i=0;i<array_length(lists[g]);i++){var e=lists[g][i];if(!is_struct(e))continue;
-        var E=fm_els(e.id);for(var k=0;k<array_length(E);k++)spell[E[k]]=true;
-        if(array_length(E)==2)array_push(fus,[min(E[0],E[1]),max(E[0],E[1])]);} // a fusion (second orb, K54) sets its pair off by itself
+        var el=rx_spell_element(e.id);if(el>=0)spell[el]=true;
+        var fp=g==0 ? spell_fused_partner(e.id) : -1; // a fusion (K58) sets its pair off by itself
+        if(fp>0){var ef=rx_spell_element(fp);if(ef>=0){spell[ef]=true;if(el>=0 && ef!=el)array_push(fus,[min(el,ef),max(el,ef)]);}}}
     for(var k=1;k<=9;k++){var node=talent_big_for_hit(k);if(node!="" && talent_big_reached(node)){var we=talent_big_active(node);if(we>=0 && we<7)weapon[we]=true;}}
     for(var a=0;a<7;a++)for(var b=a+1;b<7;b++) {
         if(!is_struct(rx_pair(a,b)))continue;
@@ -408,12 +410,18 @@ function rx_field_draw(_f,_k) {
     return false;
 }
 
-// ---------------- Fusion (rank 9, two actives of different elements) and duo cards ----------------
+// ---------------- Fusion (rank 9, two actives of different elements; back since K58) and duo cards ----------------
 /// Offers of the level-up that belong to reactions: a fusion when two actives of different elements stand on rank 9, a
 /// gift ("Gabe") for a reaction the build can set off (spell element A, weapon element B). Since 03.12.2026 (user: the
 /// duo cards were too strong and too many) a run gets at most one gift; after it no gift is offered any more.
 function rx_offers() {
-    var out=[]; // the fusion of two abilities on rank 9 (02.12.2026) is gone since K54: a second element orb makes it (scripts/forms)
+    var out=[],A=global.active_spells;
+    for(var i=0;i<array_length(A);i++)for(var j=i+1;j<array_length(A);j++) {
+        var a=A[i],b=A[j],ea=rx_spell_element(a.id),eb=rx_spell_element(b.id);
+        if(a.level<9 || b.level<9 || ea<0 || eb<0 || ea==eb || variable_struct_exists(a,"fused") || variable_struct_exists(b,"fused"))continue;
+        var P=rx_pair(ea,eb);if(!is_struct(P))continue;
+        array_push(out,{id:-5,name:P.name,type:"fusion",level:9,fa:a.id,fb:b.id,rname:P.name,rtext:P.text}); // the new ability carries the name of its reaction (user 08.12.2026)
+    }
     var we=[];for(var k=0;k<3;k++){var nid=combo_prefix()+["_core","_flow","_form3"][k];if(talent_big_reached(nid)){var e=talent_big_active(nid);if(e>=0 && !array_contains(we,e))array_push(we,e);}}
     if(array_length(variable_struct_get_names(global.rx.duo))>0)return out; // one gift per run
     var L=array_concat(global.active_spells,global.passive_spells);
@@ -421,13 +429,29 @@ function rx_offers() {
         if(is_struct(P) && !variable_struct_exists(global.rx.duo,key)){var dup=false;for(var q=0;q<array_length(out);q++)if(out[q].type=="duo" && out[q].key==key)dup=true;if(!dup)array_push(out,{id:-6,name:"Gabe: "+P.name,type:"duo",level:0,key:key,rname:P.name,rtext:P.text});}}}
     return out;
 }
-/// Taking a gift.
+/// Taking an offer: a gift, or the fusion: it frees the place of the second ability, which goes on casting beside the first.
 function rx_take(_o) {
     if(_o.type=="duo"){global.rx.duo[$ _o.key]=true;fg_sfx("spell_upgrade");if(variable_struct_exists(_o,"rname"))feedback_toast_add("Gabe: "+_o.rname,make_color_rgb(255,214,120));return;}
+    if(_o.type!="fusion")return;
+    var A=global.active_spells,keep=undefined,idx=-1;
+    for(var i=0;i<array_length(A);i++){if(A[i].id==_o.fa)keep=A[i];if(A[i].id==_o.fb)idx=i;}
+    if(!is_struct(keep) || idx<0)return;
+    var partner=A[idx];array_delete(A,idx,1);keep.fused=partner.id;array_push(global.rx.fused,partner);
+    fg_sfx("spell_upgrade");feedback_toast_add("Fusion: "+_o.rname,make_color_rgb(255,214,120));
 }
-/// A hit of an ability with two elements (a fusion, K54) sets their pair off at once, on each enemy at most every 1.5 s
+/// The fused partners cast on their own clocks (auto_spells_step); their hits set the pair off by themselves.
+function rx_fused_step() {
+    var F=global.rx.fused,pl=ObjectPlayer;
+    for(var i=0;i<array_length(F);i++){var s=F[i];if(s.cooldown_timer>0){s.cooldown_timer=max(0,s.cooldown_timer-1-ab3_cooldown_haste());continue;} /* Notwehr: twice as fast, as auto_spells_step */var v=spell_values(s.id,s.level);if(!is_struct(v))continue;
+        if(ab3_auto(s,s.id,v,pl))continue;var t=auto_spell_target(s.id,v,pl);if(instance_exists(t) || s.id==104)cast_spell(s,t);}
+}
+/// A hit of a fusion (either of its two abilities) sets their pair off at once, on each enemy at most every 1.5 s
 /// (apply_attack_damage). The weapon hits of a large node with two elements do the same (weapon_element_hit).
-function rx_fused_hit(_t,_sid,_dmg) {if(_sid>0)rx_fused_pair(_t,fm_els(_sid),_dmg);}
+function rx_fused_hit(_t,_sid,_dmg) {
+    if(_sid<=0 || array_length(global.rx.fused)==0)return;
+    var A=global.active_spells;
+    for(var i=0;i<array_length(A);i++)if(variable_struct_exists(A[i],"fused") && (A[i].id==_sid || A[i].fused==_sid)){rx_fused_pair(_t,[rx_spell_element(A[i].id),rx_spell_element(A[i].fused)],_dmg);return;}
+}
 function rx_fused_pair(_t,_E,_dmg) {
     if(array_length(_E)<2 || !instance_exists(_t) || !is_struct(rx_pair(_E[0],_E[1])))return;
     if(variable_instance_exists(_t,"rx_fuse_t") && _t.rx_fuse_t>global.round_seconds)return;

@@ -4,6 +4,11 @@ updated: 2026-12-10
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-10 abends · Claude · K58 Fusion wie vor K54
+- Fusion wieder nur aus zwei aktiven Fähigkeiten auf Rang 9: Fusionskarte, Icon aus zwei Hälften, Herkunft; der Partner wirkt in `global.rx.fused` weiter und kommt nicht wieder ins Angebot. Eine Fusion nimmt kein Element; das Ziehmenü zeigt sie gesperrt (auch: Plaketten nicht mehr abgedunkelt, Kartentext in voller Breite, Tooltip mit Schatten).
+- Tests: zehn Feature-Prüfungen, Aufnahmen `levelup-fusion`, `spells-fusion*`, `elements-drag-fusion`; Stufe 3 PASS, `qa` und `visual-qa` gelaufen.
+- Dateien: `scripts/{spell,spell_v2,forms,reactions,spell_autocast,spell_choices_v2,spell_ui_v2,menu_v3,element_drag}`, `ObjectController/Step_0`, `QA/tools/native_mc_harness.gml`, `tests/{feature,ui_shot}_harness.gml`, `effect_exceptions.json`, Doku.
+
 ### 2026-12-10 · Codex · Alternative Spielfiguren gewählt
 - Nutzerauswahl: Held C, Arkanistin mit Fuchs A, Waldläufer C, Samurai C; verbindlich in [[Klassen]] 2. Die jeweilige Darstellung gilt für die späteren Zusatzoptiken, keine globale Stilumstellung. Galerie und Prompts markieren die Auswahl; Animationen und Einbau stehen aus.
 - Dateien: ArtPack `characters/alternativen_2026-12-10/index.html` und `prompts.json`, [[Klassen]], [[Visuelles Leitbild & Animation]], [[Leitbild]], [[Charaktergrafik]], [[DECISIONS]], [[Bugs & Ideen]], [[HANDOFF]].

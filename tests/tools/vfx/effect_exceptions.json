@@ -506,8 +506,8 @@
    "status": "bleibt",
    "grund": "keine Form: setzt nur den Alphakanal der Ebene als Maske der Wellen der schweren Hiebe (09.12.2026)"
   },
-  "spell.spell_fusion_icon": {
-   "max": 5,
+  "spell.spell_fusion_pair_icon": {
+   "max": 6,
    "status": "bleibt",
    "grund": "Balken, HUD, Menü, Schrift"
   },
@@ -752,6 +752,11 @@
    "max": 1,
    "status": "bleibt",
    "grund": "Schatten, Welt, Licht, Umriss"
+  },
+  "spell.spell_fusion_pair_icon": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Figur, Gegenstand oder HUD"
   },
   "spell.spell_ui_icon": {
    "max": 2,
