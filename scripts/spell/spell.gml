@@ -44,7 +44,7 @@ function apply_attack_damage(_target, _amount, _source, _sid=0) {
         critical=pl.crit_chance>0 && random(1)<pl.crit_chance;if(critical)factor*=pl.crit_damage;
         if(_sid>0 && boss_is_actor(_target))factor*=spell_boss_factor(_sid)*spell_variant_boss_factor(_sid); // final ranks clear groups, bosses take the earlier damage
         // talents of acts 2 and 3: spell damage, Machtfluss (spells while life is high), Hinrichtung (normal enemies at low life)
-        if(_sid>0){factor+=talent_stat("spell_pct");if(talent_stat("flow_pct")>0 && pl.hp>=pl.max_hp*.8)factor+=talent_stat("flow_pct");}
+        if(_sid>0){factor*=fm_damage_factor(_sid);factor+=talent_stat("spell_pct");if(talent_stat("flow_pct")>0 && pl.hp>=pl.max_hp*.8)factor+=talent_stat("flow_pct");}
         if(talent_stat("execute_pct")>0 && !boss_is_actor(_target) && _target.hp<_target.max_hp*.3)factor*=1+talent_stat("execute_pct");
     }
     factor*=elite_guard_factor(_target)*spell_mark_factor(_target)*spell_player_damage_factor(); // a guarding elite halves, marks and curses raise, counter and frenzy (order 02.12.2026)
@@ -70,7 +70,7 @@ function apply_attack_damage(_target, _amount, _source, _sid=0) {
     _target.damage_number_y = -20;
 
     if(_sid==0){weapon_element_hit(_target,actual_damage);ab3_overload(_target,actual_damage);combo_thunder_hit(_target,actual_damage);rx_weapon_hit(_target,actual_damage,_source);} // reactions: the weapon sets them off
-    else if(_sid>0 && instance_exists(_target)){rx_mark(_target,_sid);rx_fused_hit(_target,_sid,actual_damage);} // the spell leaves its element; a fusion sets its pair off // element of the large talent node (scripts/weapon_elements): ignite, freeze, arc
+    else if(_sid>0 && instance_exists(_target)){rx_mark(_target,_sid);rx_fused_hit(_target,_sid,actual_damage);fm_hit(_target,_sid,actual_damage);} // the spell leaves its element; a fusion sets its pair off // element of the large talent node (scripts/weapon_elements): ignite, freeze, arc
     hit_reaction(_target,_source,_sid);
     fx_hit(_target,_source,_sid,critical); // overhaul hit sparks (visual only)
     if(hp_before>_target.hp)damage_number_add(_target,hp_before-_target.hp,_sid);
@@ -94,8 +94,8 @@ function learn_spell(_sid) {
         }
     }
     if (array_length(entries) >= spell_slot_limit(active)) return false;
-    array_push(entries, {id:_sid, name:d.name, type:active ? "active" : "passive", level:1,
-        cooldown:active ? d.cooldown : 0, cooldown_timer:0});
+    array_push(entries, fm_entry_init({id:_sid, name:d.name, type:active ? "active" : "passive", level:1,
+        cooldown:active ? d.cooldown : 0, cooldown_timer:0})); // form and elements of the entry (K54, scripts/forms)
     fg_sfx("spell_select");
     if (active) {global.active_spells=entries;}
     else global.passive_spells=entries;
@@ -166,7 +166,10 @@ function spell_ui_layout() {
     var w=display_get_gui_width(), h=display_get_gui_height();
     var compact=w<640;
     var cw=compact ? w-32 : min(360, w*0.38);
-    return {x:16, y:96, w:cw, row:72, gap:12, compact:compact,
+    // K54 (10.12.2026): more than six cards (the orb step offers every form and reached node) get lower rows
+    var n=variable_global_exists("spell_options") && is_array(global.spell_options) ? array_length(global.spell_options) : 0;
+    var gap=n>6 ? 6 : 12,row=n>6 ? clamp(floor((h-24-96)/n)-gap,40,72) : 72;
+    return {x:16, y:96, w:cw, row:row, gap:gap, compact:compact,
         tx:compact ? 16 : cw+32, ty:compact ? 360 : 96,
         tw:compact ? w-32 : w-cw-48, bottom:h-24};
 }
@@ -179,50 +182,44 @@ function spell_entry(_sid) {
 /// Frame of an icon sheet of Codex: each sheet holds three drafts the user chooses from (user 30.11.2026, they are no
 /// stages). Until a choice is recorded here, draft 1 is shown everywhere.
 function icon_variant(_spr) {return 0;}
-function spell_ui_icon(_sid,_x,_y,_size,_single=false) {
+function spell_ui_icon(_sid,_x,_y,_size,_single=false,_el=-2) {
     if(_sid==-2){var c=talent_class_key(),spr=c=="Mage" ? icon_fg_magic_arcane : (c=="Ranger" ? icon_fg_nature : icon_fg_sword);draw_sprite_stretched(spr,0,_x,_y,_size,_size);return;}
     var d=GetSpellData(_sid);
     if (!is_struct(d)) return;
     // icon sheets of Codex (29.11.2026): three drafts per ability for the user to choose from (30.11.2026); until he has
     // chosen, the first draft is the icon at every level (icon_variant)
-    var fp=_single ? -1 : spell_fused_partner(_sid);if(fp>0){spell_fusion_icon(_sid,fp,_x,_y,_size);return;} // a fusion shows both (03.12.2026); _single: its own icon
-    var ab=asset_get_index("icon_ab_"+string(_sid));
-    if(sprite_exists(ab))draw_sprite_stretched(ab,icon_variant(ab),_x,_y,_size,_size);
-    else {var spr=asset_get_index(d.icon_sprite_name);if (sprite_exists(spr)) draw_sprite_stretched(spr,0,_x,_y,_size,_size);}
+    if(!_single && _el==-2 && spell_is_fusion(_sid)){spell_fusion_icon(_sid,_x,_y,_size);return;} // a fusion shows its two elements (K54)
+    var src=spell_icon_source(_sid,_el);if(is_array(src))draw_sprite_stretched(src[0],src[1],_x,_y,_size,_size);
 }
-/// Icon sprite and frame of ability _sid: [sprite, frame], or undefined.
-function spell_icon_source(_sid) {
+/// Icon sprite and frame of ability _sid: [sprite, frame], or undefined. The icons of the forms (K54) have one frame per
+/// element (0 steel, 1-7 fire ... dark, tests/tools/art/build_form_icons.py): the element of the entry, or _el (-1 steel,
+/// -2 the entry's) for a card that shows what the form becomes.
+function spell_icon_source(_sid,_el=-2) {
     var ab=asset_get_index("icon_ab_"+string(_sid));if(sprite_exists(ab))return [ab,icon_variant(ab)];
     var d=GetSpellData(_sid);if(!is_struct(d))return undefined;
-    var spr=asset_get_index(d.icon_sprite_name);return sprite_exists(spr) ? [spr,0] : undefined;
+    var spr=asset_get_index(d.icon_sprite_name);if(!sprite_exists(spr))return undefined;
+    if(!fm_is(_sid))return [spr,0];
+    var el=_el==-2 ? fm_el(_sid) : _el;return [spr,clamp(el+1,0,sprite_get_number(spr)-1)];
 }
-/// The partner fused into active ability _sid (scripts/reactions), or -1.
-function spell_fused_partner(_sid) {
-    if(!variable_global_exists("active_spells") || _sid<=0)return -1;
-    var A=global.active_spells;for(var i=0;i<array_length(A);i++)if(A[i].id==_sid && variable_struct_exists(A[i],"fused"))return A[i].fused;
-    return -1;
-}
-/// Icon of a fusion (user 03.12.2026: "beide Icons links und rechts, ein Strich in der Mitte"): the middle half of
-/// ability _a on the left, of _b on the right, a golden seam between them and the two element marks at the bottom.
-function spell_fusion_icon(_a,_b,_x,_y,_size) {
-    var h=_size/2,src=[spell_icon_source(_a),spell_icon_source(_b)];
-    for(var k=0;k<2;k++){var s=src[k];if(!is_array(s))continue;
-        var sw=sprite_get_width(s[0]),sh=sprite_get_height(s[0]);
-        draw_sprite_part_ext(s[0],s[1],sw*.25,0,sw*.5,sh,_x+k*h,_y,h/(sw*.5),_size/sh,c_white,1);}
-    var cx=round(_x+h);
-    draw_set_alpha(1);draw_set_color(make_color_rgb(48,32,12));draw_rectangle(cx-2,_y,cx+1,_y+_size-1,false);
-    draw_set_color(make_color_rgb(255,214,120));draw_rectangle(cx-1,_y,cx,_y+_size-1,false);
-    var m=max(3,round(_size*.11)),els=[rx_spell_element(_a),rx_spell_element(_b)];
-    for(var k=0;k<2;k++){if(els[k]<0)continue;var px=k==0 ? _x+m+2 : _x+_size-m-2,py=_y+_size-m-2;
+/// An ability with two elements is a fusion (since K54 a second element orb; until then two abilities on rank 9 that
+/// shared one place).
+function spell_is_fusion(_sid) {return _sid>0 && array_length(fm_els(_sid))==2;}
+/// Icon of a fusion: the icon of the ability, a golden rim and the two element marks at the bottom (since 03.12.2026
+/// the halves of two icons with a seam; K54 has one ability with two elements).
+function spell_fusion_icon(_sid,_x,_y,_size) {
+    spell_ui_icon(_sid,_x,_y,_size,true);
+    draw_set_alpha(1);draw_set_color(make_color_rgb(255,214,120));draw_rectangle(_x,_y,_x+_size-1,_y+_size-1,true);
+    var m=max(3,round(_size*.11)),els=fm_els(_sid);
+    for(var k=0;k<2;k++){var px=k==0 ? _x+m+2 : _x+_size-m-2,py=_y+_size-m-2;
         draw_set_color(make_color_rgb(24,18,10));draw_triangle(px,py-m-1,px-m-1,py,px+m+1,py,false);draw_triangle(px,py+m+1,px-m-1,py,px+m+1,py,false);
         draw_set_color(element_color(els[k],1));draw_triangle(px,py-m,px-m,py,px+m,py,false);draw_triangle(px,py+m,px-m,py,px+m,py,false);}
     draw_set_color(c_white);
 }
 /// A fusion as the new ability it is (user 08.12.2026: "nach der Fusion zeigt die Karte nur die neue Faehigkeit"): the
-/// name and short line of its reaction, the elements of the equation and the two old abilities as origin.
-function spell_fusion_lines(_a,_b) {
-    var ea=rx_spell_element(_a),eb=rx_spell_element(_b),P=(ea>=0 && eb>=0) ? rx_pair(ea,eb) : undefined;
-    return {name:is_struct(P) ? P.name : "Fusion",text:is_struct(P) ? P.text : "",ea:ea,eb:eb,origin:"aus "+spell_title(_a)+" + "+spell_title(_b)};
+/// name and short line of its reaction, the elements of the equation and its origin (the ability and the second element).
+function spell_fusion_lines(_sid) {
+    var E=fm_els(_sid),ea=array_length(E)>0 ? E[0] : -1,eb=array_length(E)>1 ? E[1] : -1,P=(ea>=0 && eb>=0) ? rx_pair(ea,eb) : undefined;
+    return {name:is_struct(P) ? P.name : "Fusion",text:is_struct(P) ? P.text : "",ea:ea,eb:eb,origin:"aus "+spell_title(_sid)+" + "+(eb>=0 ? element_name(eb) : "")};
 }
 function spell_ui_panel(_x,_y,_w,_h,_selected) {
     draw_set_alpha(1);

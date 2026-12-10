@@ -282,7 +282,7 @@ function player_receive_damage(_pl,_amount,_height="ground",_floor=0,_src="Treff
     }
     if(_pl.hp<=0)hurt_lethal_note(_pl,_src,taken); // death recap (run_life_banner, run_end_draw)
     if(_pl.hp<=0 && run_life_lost(_pl))return true; // three lives (scripts/run_lives): a life left, the run goes on
-    if(_pl.hp<=0) {_pl.death_time=current_time;fg_audio_stop_effects(); fg_sfx("game_over"); fg_music_set("none"); element_save(); savegame_run_end("death"); global.game_over=true; global.game_paused=true; global._pause_index=0;}
+    if(_pl.hp<=0) {_pl.death_time=current_time;fg_audio_stop_effects(); fg_sfx("game_over"); fg_music_set("none"); savegame_run_end("death"); global.game_over=true; global.game_paused=true; global._pause_index=0;}
     return true;
 }
 function effect_add(_x,_y,_radius,_color,_life,_style="") {
@@ -505,7 +505,6 @@ function round_end_to_title() {
     // leaving a run counts like a death: everything collected goes to the account (user 30.11.2026, scripts/savegame)
     var left=savegame_run_end("abort");
     if(is_struct(left) && left.counts && left.xp>0)title_note("Lauf gutgeschrieben: +"+mv3_number(left.xp)+" Erfahrung"+(left.points>0 ? ", +"+string(left.points)+" Talentpunkt"+(left.points>1 ? "e" : "") : ""));
-    element_save(); // elemental stock collected in this run (real game only; test sessions never write)
     boss_test_end();review_end();
     fg_sfx("ui_back");
     instance_activate_all(); reset_round(); global.round_active=false; room_goto(RoomMenu);

@@ -179,6 +179,7 @@ function ground_fx_draw() {
     var w3=w3_on(),fx0=global.w3_fx;
     if(w3){global.w3_fx=true;gpu_set_ztestenable(false);w3_ground();}
     combo_glow_draw(); // glow of the charges around the hero's feet (scripts/combo_charges), before the 2D mask clears the alpha
+    fm_ground_draw(); // fields, rings and lines of the forms on the floor, under the figures (scripts/forms, K54)
     heavy_ground_draw(); // impact marks and frost of the Samurai's heavy hits, last: it clears the alpha (scripts/samurai_heavy)
     if(w3){global.w3_fx=fx0;gpu_set_ztestenable(true);w3_ground();}
 }

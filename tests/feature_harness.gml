@@ -31,7 +31,8 @@ function ft_menu_tick() {
     menu_mode="main";menu_activate(0);menu_activate(global.ft_class);
     global.ft_stage=1;global.ft_frame=0;menu_activate(0);
 }
-function ft_clear() {with(ObjectMonster)instance_destroy();with(ObjectBossMonster)instance_destroy();with(ObjectElementParticle)instance_destroy();with(ObjectChest)instance_destroy();with(ObjectMagnetOrb)instance_destroy();global.active_boss=noone;global.boss_exists=false;}
+function ft_clear() {with(ObjectMonster)instance_destroy();with(ObjectBossMonster)instance_destroy();with(ObjectElementParticle)instance_destroy();with(ObjectChest)instance_destroy();with(ObjectMagnetOrb)instance_destroy();global.active_boss=noone;global.boss_exists=false;var _es=element_state();for(var _i=0;_i<ELEMENT_COUNT;_i++){_es.orb_full[_i]=false;_es.orb_p[_i]=0;} // K54: no orb step opens after a test's level-up
+}
 /// A spot of the 3D level where nothing blocks within _r px, searched in rings around the start (movement tests need
 /// open ground; the floor plan has walls, pillars, trees and the pieces of the places).
 function ft_free_spot(_r) {
@@ -321,7 +322,7 @@ function ft_controller_tick() {
                     else if(nk.r>10 || variable_struct_exists(nk.d.fx,"weapon_hit"))sizes_ok=false;
                     for(var j=0;j<k;j++)if(point_distance(nk.x,nk.y,nodes[j].x,nodes[j].y)<nk.r+nodes[j].r+2)apart=false;
                 }
-                ft_check(bigs==4 && mids==4 && sizes_ok,"four large nodes (auto-hit stages), four medium nodes (one rank, a mechanic), the rest small value nodes");
+                ft_check(bigs==4 && mids==6 && sizes_ok,"four large nodes (auto-hit stages), six medium nodes (one rank, a mechanic; Kriegeratem and Notwehr since K54), the rest small value nodes");
                 ft_check(points>=120 && points<=170,"the tree of a class holds clearly more than a save game earns ("+string(points)+" points for about 75)");
                 ft_check(inside && apart && array_length(nodes)>=45,"all "+string(array_length(nodes))+" talent orbs lie inside the field and do not overlap");
             }
@@ -343,18 +344,19 @@ function ft_controller_tick() {
                 ft_check(zok && cover && abs(zmax-TV3_ZOOM_MAX)<.001 && Sz.z==1 && Sz.px==0 && Sz.py==0,"talent map zoom: around the pointer, held inside the field, from the whole tree to "+string(TV3_ZOOM_MAX)+"-fold");
                 tv3_zoom_reset();
             }
-            // the element ring of the weapon core: reached after the auto-hit path, opened with a click, closed with Escape
+            // the weapon core: a click learns its missing rank; the complete node opens nothing any more (K54, 10.12.2026:
+            // elements come from element orbs in the run, the ring that sold versions is gone)
             if(global.ft_frame==13){var pre=talent_class_key()=="Mage" ? "m" : (talent_class_key()=="Ranger" ? "r" : (talent_class_key()=="Samurai" ? "k" : "s"));global.ft_saved_ranks=json_stringify(global.talent_ranks);
                 var cdef=talent_find(pre+"_core");for(var rq=0;rq<array_length(cdef.req);rq++)global.talent_ranks[$ cdef.req[rq][0]]=cdef.req[rq][1];
                 global.talent_ranks[$ pre+"_core"]=cdef.max-1;talent_rebuild_cache();global.talent_points=max(global.talent_points,2); // one rank is missing: the click must learn it, not open the ring
                 var core=talent_core_id(),p=talent_node_pos(talent_menu_layout(),{id:core});global.ft_mx=p.x;global.ft_my=p.y;}
             if(global.ft_frame==14)global.ft_mouse_press=mb_left;
-            if(global.ft_frame==16){ft_check(talent_rank(talent_core_id())==talent_find(talent_core_id()).max && tv3_state().radial=="","a click on a large node with a rank missing learns that rank, no element ring opens");global.ft_mouse_press=mb_left;}
-            if(global.ft_frame==18){ft_check(tv3_state().radial==talent_core_id(),"one more click on the complete large node opens the element ring");global.ft_shot="talents-ring-"+cls;}
-            if(global.ft_frame==19){var S=tv3_state();global.ft_press_key=vk_escape;
+            if(global.ft_frame==16){ft_check(talent_rank(talent_core_id())==talent_find(talent_core_id()).max,"a click on a large node with a rank missing learns that rank");global.ft_mouse_press=mb_left;}
+            if(global.ft_frame==18){ft_check(talent_rank(talent_core_id())==talent_find(talent_core_id()).max && talent_big_active(talent_core_id())==-1 && global.game_paused,"one more click on the complete large node changes nothing: no element outside an orb (K54)");}
+            if(global.ft_frame==19){var S=tv3_state();
                 var Lw=talent_menu_layout(),B=S.box,P=S.pv_rect,edge=is_struct(B) && (abs(B.x-(Lw.fx+8))<1 || abs(B.x+B.w-(Lw.fx+Lw.fw-8))<1);
-                ft_check(is_struct(B) && is_struct(P) && edge && tv3_overlap(B,S.pv_keep)==0 && P.x>=B.x && P.y>=B.y && P.x+P.w<=B.x+B.w && P.y+P.h<=B.y+B.h && B.y+B.h<=Lw.fy+Lw.fh,"the window of the node (text, live preview below it) stands at an edge of the field and leaves the node and its element ring free (play test 14, 06.12.2026)");}
-            if(global.ft_frame==21){ft_check(tv3_state().radial=="" && global.game_paused,"Escape closes the element ring first, the menu stays open");
+                ft_check(is_struct(B) && is_struct(P) && edge && tv3_overlap(B,S.pv_keep)==0 && P.x>=B.x && P.y>=B.y && P.x+P.w<=B.x+B.w && P.y+P.h<=B.y+B.h && B.y+B.h<=Lw.fy+Lw.fh,"the window of the node (text, live preview below it) stands at an edge of the field and leaves the node free (play test 14, 06.12.2026)");}
+            if(global.ft_frame==21){
                 global.talent_ranks=json_parse(global.ft_saved_ranks);talent_rebuild_cache();var p=talent_node_pos(talent_menu_layout(),talent_find("g_scav"));global.ft_mx=p.x;global.ft_my=p.y;}
             if(global.ft_frame==23)global.ft_shot="talents-"+cls;
             if(global.ft_frame==25){pause_tab_set(PAUSE_TAB_EQUIPMENT);var L=talent_menu_layout(),G=equipment_panel_geometry(L),r=equipment_bag_rect(G,0);global.ft_mx=r.x+5;global.ft_my=r.y+5;
@@ -612,10 +614,10 @@ function ft_controller_tick() {
             if(instance_exists(shard)) {
                 var in_level=false;for(var i=0;i<array_length(lw);i++)if(element_index(lw[i][0])==shard.element)in_level=true;
                 ft_check(in_level && shard.sprite_index==element_sprite(shard.element,false) && shard.elem_value==1,"the particle has a dominant element of the level and that element's sprite");
-                var xp0=global.xp,sel=shard.element,st0=es.total[sel],run0=es.run[sel];
+                var xp0=global.xp,sel=shard.element,run0=es.run[sel],orb0=es.orb_p[sel];
                 shard.x=pl.x;shard.y=pl.y;with(shard)event_perform(ev_collision,ObjectPlayer);
                 ft_check(global.xp==xp0+1,"picking it up gives run experience exactly like the coin");
-                ft_check(es.total[sel]==st0+1 && es.run[sel]==run0+1 && es.seen[sel],"and counts for its element (stock, run counter, discovered)");
+                ft_check(es.run[sel]==run0+1 && (es.orb_p[sel]==orb0+1 || es.orb_full[sel]),"and counts for its element (run counter, orb)");
                 ft_check(!instance_exists(shard),"the particle is consumed on pickup");
             }
             var rolls=array_create(ELEMENT_COUNT,0);repeat(400)rolls[element_roll()]++;
@@ -631,56 +633,40 @@ function ft_controller_tick() {
                 ft_check(big==element_config().boss_big.mini && ok_el,"a fallen miniboss scatters "+string(big)+" large lightning particles (no extra experience)");
                 ft_check(flying==big,"they fly out in an arc first");
                 if(instance_exists(one)){with(one)event_perform(ev_collision,ObjectPlayer);ft_check(instance_exists(one),"a particle in flight cannot be collected yet");
-                    one.burst_age=one.burst_time;with(one)event_perform(ev_step,ev_step_normal);var st1=es.total[2];one.x=pl.x;one.y=pl.y;with(one)event_perform(ev_collision,ObjectPlayer);
-                    ft_check(es.total[2]==st1+element_config().boss_value.mini,"once landed it is worth "+string(element_config().boss_value.mini)+" of its element");}
+                    one.burst_age=one.burst_time;with(one)event_perform(ev_step,ev_step_normal);var st1=es.run[2];one.x=pl.x;one.y=pl.y;with(one)event_perform(ev_collision,ObjectPlayer);
+                    ft_check(es.run[2]==st1+element_config().boss_value.mini,"once landed it is worth "+string(element_config().boss_value.mini)+" of its element");}
             } else ft_check(false,"miniboss spawns for the burst test");
             var de=element_boss_elements("storm_warden"),te=element_boss_elements("twins");
             ft_check(array_length(de)==1 && de[0]==0 && array_length(te)==2,"dragon drops fire, the twins fire and ice");
             ft_clear();
-            // --- large node: reach, buy with particles of the element, own for ever, switch for free
+            // --- large node (K54, 10.12.2026): its element comes from a full orb in the run; a second one with a reaction fuses
             var core=talent_core_id(),bd=talent_big_find(core);
             ft_check(is_struct(bd) && bd.tree==cls,"the class has a large weapon node ("+core+")");
-            global.talent_ranks={};talent_rebuild_cache();es.owned={};es.active={};
-            for(var i=0;i<ELEMENT_COUNT;i++)es.total[i]=0;
-            ft_check(talent_big_block_reason(core,0)=="Erst alle Raenge des Knotens erlernen" && !talent_big_buy(core,0),"a large node without its ranks takes no element");
-            if(bd.max>1){global.talent_ranks[$ core]=bd.max-1;talent_rebuild_cache();ft_check(!talent_big_reached(core) && !talent_big_buy(core,0),"one rank short the node still takes no element (the ranks come first)");global.talent_ranks={};talent_rebuild_cache();}
+            global.talent_ranks={};talent_rebuild_cache();es.node_els={};
+            ft_check(talent_big_block_reason(core,0)=="Erst alle Raenge des Knotens erlernen" && !talent_big_give(core,0),"a large node without its ranks takes no element");
+            if(bd.max>1){global.talent_ranks[$ core]=bd.max-1;talent_rebuild_cache();ft_check(!talent_big_reached(core) && !talent_big_give(core,0),"one rank short the node still takes no element (the ranks come first)");global.talent_ranks={};talent_rebuild_cache();}
             for(var i=0;i<array_length(bd.req);i++)global.talent_ranks[$ bd.req[i][0]]=bd.req[i][1];
             global.talent_ranks[$ core]=bd.max;talent_rebuild_cache();
-            ft_check(talent_big_reached(core) && string_pos("Zu wenig",talent_big_block_reason(core,0))==1,"reached, but without particles the fire version stays locked");
-            es.total[1]=bd.cost*3;
-            ft_check(!talent_big_buy(core,0),"ice particles do not pay for the fire version");
-            es.total[0]=bd.cost+40;
-            ft_check(talent_big_buy(core,0) && es.total[0]==40 && talent_big_owned(core,0),"the fire version is bought with fire particles ("+string(bd.cost)+")");
-            ft_check(talent_big_active(core)==0,"the first version is active at once");
-            ft_check(talent_big_buy(core,1) && talent_big_owned(core,1) && talent_big_active(core)==0,"a second version (ice) is owned too; the active one does not change by itself");
-            var ice0=es.total[1];
-            ft_check(talent_big_set_active(core,1) && talent_big_active(core)==1 && es.total[1]==ice0 && talent_big_owned(core,0),"switching to ice is free and keeps the fire version");
-            ft_check(!talent_big_set_active(core,2) && talent_big_active(core)==1,"a version that is not owned cannot be activated");
-            var pts0=global.talent_points;global.talent_points=1;var ice1=es.total[1],small_ok=talent_invest(cls=="Sword" ? "s_edge" : (cls=="Mage" ? "m_power" : (cls=="Samurai" ? "k_edge" : "r_tips")));
-            ft_check(small_ok && es.total[1]==ice1,"small nodes cost talent points, never particles");
-            global.talent_points=pts0;
-            talent_respec();
-            ft_check(!talent_big_reached(core) && talent_big_owned(core,0) && talent_big_owned(core,1) && talent_big_active(core)==1,"after a respec the owned versions and the active one remain; the node itself needs its rank again");
-            pl.weapon_seq=1;ft_check(weapon_element()==-1,"without a rank the owned element does nothing");
-            global.talent_ranks[$ core]=bd.max;talent_rebuild_cache(); // the element mechanics below need the node
-            ft_check(!talent_big_owned(core,3) && talent_big_block_reason(core,3)=="Dieses Element hat noch keine Version","elements without a version yet cannot be bought");
-            // --- persistence of stock, owned versions and the active one
-            global.talent_persist_override=true;file_delete(savegame_element_file());
-            es.loaded="none";es.total[2]=77;es.seen[2]=true;
-            ft_check(!element_save(),"a state that was not loaded from the save is never written to it (test stock stays out of the real progress)");
-            es.loaded="save";es.dirty=true;element_save();
-            global.elem=undefined;var es2=element_state();element_load();
-            ft_check(es2.total[2]==77 && es2.total[1]==ice1 && talent_big_owned(core,0) && talent_big_owned(core,1) && talent_big_active(core)==1,"stock, owned versions and the active version survive a restart");
-            talent_big_set_active(core,-1);global.elem=undefined;element_state();element_load();
-            ft_check(talent_big_active(core)==-1 && talent_big_owned(core,1),"a switched-off node stays off after a restart");
-            // a development session after the real game: clean state with the test stock, the save is untouched
-            es=element_state();global.boss_test_pending={};
-            global.talent_persist_override=false;element_load();
-            ft_check(element_state().total[0]==element_config().dev_stock && element_state().loaded=="dev","test mode starts from its own stock, not from the save");
-            global.boss_test_pending=undefined;global.talent_persist_override=true;element_load();
-            ft_check(element_state().loaded=="save" && element_state().total[2]==77 && element_state().total[0]!=element_config().dev_stock,"back in the real game the save is read again; no test stock leaks in");
-            file_delete(savegame_element_file());global.talent_persist_override=false;
-            es=element_state();
+            for(var i=0;i<ELEMENT_COUNT;i++){es.orb_full[i]=false;es.orb_p[i]=0;}
+            ft_check(array_length(element_orb_options())==0,"no full orb, no orb step");
+            es.orb_full[0]=true;
+            var oo=element_orb_options(),on=undefined;for(var i=0;i<array_length(oo);i++)if(oo[i].target=="node" && oo[i].node==core)on=oo[i];
+            ft_check(is_struct(on) && on.el==0 && on.type=="orb" && !on.pv.fusion,"a full fire orb offers the reached node as a target");
+            ft_check(is_struct(on) && element_orb_take(on) && talent_big_active(core)==0 && !es.orb_full[0] && es.orb_p[0]==0,"taking it puts fire on the node and empties the orb");
+            ft_check(talent_big_block_reason(core,0)!="" && !talent_big_give(core,0),"the same element twice is refused");
+            var pair=-1,nopair=-1;for(var i=1;i<ELEMENT_COUNT;i++){if(pair<0 && is_struct(rx_pair(0,i)))pair=i;if(nopair<0 && !is_struct(rx_pair(0,i)))nopair=i;}
+            if(nopair>0)ft_check(talent_big_block_reason(core,nopair)!="","a second element without a reaction with the first is refused ("+element_name(nopair)+")");
+            ft_check(pair>0 && talent_big_give(core,pair) && array_length(talent_big_els(core))==2 && talent_big_active(core)==0,"a second element with a reaction fuses; the first stays the weapon version ("+element_name(max(0,pair))+")");
+            var third=-1;for(var i=0;i<ELEMENT_COUNT;i++)if(third<0 && !array_contains(talent_big_els(core),i))third=i;
+            ft_check(talent_big_block_reason(core,third)=="Traegt schon zwei Elemente","a node takes at most two elements");
+            pl.weapon_seq=1;apply_passives(pl);var fz=ft_spawn_dummy(pl.x+60,pl.y);apply_attack_damage(fz,10,pl,0);
+            ft_check(instance_exists(fz) && variable_instance_exists(fz,"rx_fuse_t") && fz.rx_fuse_t>global.round_seconds,"a weapon hit of the fused node sets off their reaction (rx_fused_pair)");
+            with(fz)instance_destroy();
+            var pts0=global.talent_points;talent_respec();
+            ft_check(!talent_big_reached(core) && weapon_element()==-1,"after a respec the node needs its ranks again, its element does nothing until then");
+            global.talent_points=pts0;global.talent_ranks[$ core]=bd.max;talent_rebuild_cache(); // the element mechanics below need the node
+            element_reset_run();es=element_state();
+            ft_check(talent_big_active(core)==-1 && array_length(talent_big_els(core))==0 && !es.orb_full[0],"a new run starts with empty nodes and orbs (elements live in the run only)");
             // --- elemental weapon cores change the automatic attack
             talent_big_set_active(core,-1);apply_passives(pl);
             var haste0=pl.weapon_haste,mult0=pl.weapon_damage_mult;
@@ -689,7 +675,7 @@ function ft_controller_tick() {
             apply_attack_damage(d1,10,pl,0);
             ft_check(d1.burn_time<=0 && d2.hp==d2.max_hp && d1.hit_stun<1,"plain weapon hits have no elemental effect");
             // fire: slow and heavy, ignites, every fourth hit explodes
-            es.owned[$ talent_big_key(core,0)]=true;talent_big_set_active(core,0);apply_passives(pl);
+            talent_big_set_active(core,0);apply_passives(pl);
             var fd=weapon_element_def(0);
             ft_check(pl.weapon_element==0 && abs(pl.weapon_haste-(haste0+fd.haste))<.0001 && abs(pl.weapon_damage_mult-mult0*(1+fd.dmg))<.0001,"fire core: slower ("+string(fd.haste)+") and heavier (x"+string(1+fd.dmg)+")");
             pl.elem_hit_count=0;d2.hp=d2.max_hp;
@@ -711,23 +697,23 @@ function ft_controller_tick() {
             var fb=boss_spawn("mini_sentinel");
             if(instance_exists(fb)){fb.hp=fb.max_hp;repeat(4)apply_attack_damage(fb,10,pl,0);ft_check(fb.slow_time>0 && fb.slow_factor>=idf.chill_boss-.001 && !variable_instance_exists(fb,"elem_frozen_until"),"ice core: a boss is only slowed slightly, never frozen");with(fb)instance_destroy();boss_cleanup(fb);}
             // lightning: every hit arcs on to two more enemies
-            es.owned[$ talent_big_key(core,2)]=true;talent_big_set_active(core,2);apply_passives(pl);
+            talent_big_set_active(core,2);apply_passives(pl);
             d1.hp=d1.max_hp;d2.hp=d2.max_hp;far.hp=far.max_hp;var d3=ft_spawn_dummy(pl.x+140,pl.y+30),d4=ft_spawn_dummy(pl.x+90,pl.y-40);
             apply_attack_damage(d1,20,pl,0);
             var arced=(d2.hp<d2.max_hp ? 1 : 0)+(d3.hp<d3.max_hp ? 1 : 0)+(d4.hp<d4.max_hp ? 1 : 0);
             ft_check(pl.weapon_element==2 && arced==2 && far.hp==far.max_hp,"lightning core: a hit arcs to exactly two nearby enemies ("+string(arced)+")");
             ft_check(d1.shock_time>0,"lightning core: targets are shocked");
-            talent_big_set_active(core,-1);es.owned={};es.active={};apply_passives(pl);ft_clear();
+            talent_big_set_active(core,-1);es.node_els={};apply_passives(pl);ft_clear();
             // --- the element belongs to the node that owns the hit: hits 1-3 the first large node, 4-6 the second
             {
                 var pre2=cls=="Mage" ? "m" : (cls=="Ranger" ? "r" : (cls=="Samurai" ? "k" : "s")),keep_ranks=json_stringify(global.talent_ranks);
                 global.talent_ranks[$ pre2+"_core"]=2;global.talent_ranks[$ pre2+"_flow"]=1;talent_rebuild_cache();
-                es.owned[$ talent_big_key(pre2+"_core",0)]=true;es.active[$ pre2+"_core"]="fire";es.owned[$ talent_big_key(pre2+"_flow",1)]=true;es.active[$ pre2+"_flow"]="ice";
+                es.node_els[$ pre2+"_core"]=[0];es.node_els[$ pre2+"_flow"]=[1];
                 pl.weapon_seq=2;var e_low=weapon_element();pl.weapon_seq=5;var e_high=weapon_element();
                 ft_check(e_low==0 && e_high==1,"fire on hits 1-3 and ice on hits 4-6 at the same time ("+string(e_low)+", "+string(e_high)+")");
                 global.talent_ranks[$ pre2+"_core"]=0;global.talent_ranks[$ pre2+"_flow"]=0;talent_rebuild_cache();pl.weapon_seq=1;
                 ft_check(weapon_element()==-1,"an element of a node without a rank does nothing");
-                es.owned={};es.active={};pl.weapon_seq=0;global.talent_ranks=json_parse(keep_ranks);talent_rebuild_cache();apply_passives(pl);
+                es.node_els={};pl.weapon_seq=0;global.talent_ranks=json_parse(keep_ranks);talent_rebuild_cache();apply_passives(pl);
             }
             // --- run totals (status page, world map)
             run_progress_reset();var tt=run_totals();
@@ -893,9 +879,9 @@ function ft_controller_tick() {
                 ft_check(sl_start>=0 && sl_frames>=8 && sl_frames<=11,"a real slide gives about "+string(round(mc2.slide_iframes*60))+" invulnerable frames (counted "+string(sl_frames)+")");
                 pl.motion_state=player_motion_state.grounded;pl.jump_height=0;pl.jump_time=0;pl.slide_iframe_time=0;pl.mobility_cooldown=0;pl.hp=pl.max_hp;
             }
-            // pictures for the visual check: all seven particles (small and large) on the ground and the stock in the HUD
-            for(var ei=0;ei<ELEMENT_COUNT;ei++){element_drop(pl.x-150+ei*50,pl.y+150,ei);element_drop(pl.x-150+ei*50,pl.y+190,ei,true,6,0);es.seen[ei]=ei<3;}
-            es.total[0]=312;es.total[1]=48;es.total[2]=1250;es.pulse[2]=1;
+            // pictures for the visual check: all seven particles (small and large) on the ground and the orbs in the HUD
+            for(var ei=0;ei<ELEMENT_COUNT;ei++){element_drop(pl.x-150+ei*50,pl.y+150,ei);element_drop(pl.x-150+ei*50,pl.y+190,ei,true,6,0);}
+            es.orb_p[0]=element_orb_need()*.4;es.orb_p[1]=element_orb_need()*.8;es.orb_full[2]=true;es.pulse[2]=1;
             global.ft_world_shot="world-elements-"+cls;
             global.ft_stage=10;global.ft_frame=0;break;
         }
@@ -907,11 +893,11 @@ function ft_controller_tick() {
             // --- pool and slots
             ft_check(!variable_global_exists("spell_legacy_mode") && spell_slot_limit(true)==3 && spell_slot_limit(false)==3,"three active and three passive slots (04.12.2026, four since 02.12.)");
             var pool_a=0,pool_p=0,cat=spell_catalog();for(var i=0;i<array_length(cat);i++)if(spell_in_pool(cat[i])){if(cat[i].type==1)pool_a++;else pool_p++;}
-            ft_check(pool_a==12 && pool_p==12 && array_length(cat)==24,"the pool offers twelve active and twelve passive abilities (02.12.2026); the former ones are gone from the catalog (05.12.2026)");
+            ft_check(pool_a==10 && pool_p==5 && array_length(cat)==39,"the pool offers the ten active and five passive forms (K54, 10.12.2026); the 24 abilities of before stay as their Fassungen");
             global.choice_rng=4711;var outside=0,seen_ids=[];
             repeat(60){spell_choices_v2("chest");for(var i=0;i<array_length(global.spell_options);i++){var oid=global.spell_options[i].id;if(oid>0){if(!spell_in_pool(GetSpellData(oid)))outside++;if(!array_contains(seen_ids,oid))array_push(seen_ids,oid);}}}
             global.game_paused=false;global.chest_collected=false;global.levelup_active=false;global.spell_options=[];
-            ft_check(outside==0 && array_length(seen_ids)==24,"60 offers contain only pool abilities, all 24 appear ("+string(array_length(seen_ids))+")");
+            ft_check(outside==0 && array_length(seen_ids)==15,"60 offers contain only forms, all 15 appear ("+string(array_length(seen_ids))+")");
             ft_check(learn_spell(101) && learn_spell(103) && learn_spell(104) && !learn_spell(113) && array_length(global.active_spells)==3,"a fourth active ability is refused (three places since 04.12.2026)");
             ft_check(spell_title(101)=="Feuerball" && spell_title(118)=="Sonnenurteil" && GetSpellData(305).name=="Hirschgeist","German display names; ids 301-306 resolve");
             global.choice_rng=99;var fresh_active=0;repeat(30){spell_choices_v2("chest");for(var i=0;i<array_length(global.spell_options);i++){var o=global.spell_options[i];if(o.type=="active" && o.level==0)fresh_active++;}}
@@ -1382,7 +1368,8 @@ function ft_controller_tick() {
         case 17: { // twelve new abilities (scripts/abilities_v3): every change of every choice rank, with its own trigger
             var f=global.ft_frame,SIDS=[119,120,121,122,123,124,307,308,309,310,311,312];
             if(f==1){
-                ft_check(array_length(troom_spell_ids(true))==12 && array_length(troom_spell_ids(false))==12,"the pool holds twelve active and twelve passive abilities (02.12.2026)");
+                var kept=true;for(var i=0;i<array_length(SIDS);i++)if(!is_struct(GetSpellData(SIDS[i])))kept=false;
+                ft_check(kept && array_length(troom_spell_ids(true))==10 && array_length(troom_spell_ids(false))==5,"the twelve abilities of 02.12.2026 stay as Fassungen; the pool and the test room hold the 10 + 5 forms (K54)");
                 global.ft_nc=0;global.ft_nf=0;global.ft_nfail="";global.ft_nmark=false;global.ft_nx=pl.x;global.ft_ny=pl.y;dev_cheats().god=false;
             }
             if(f>=2) {
@@ -1489,8 +1476,8 @@ function ft_controller_tick() {
             var f=global.ft_frame;
             if(f==1){
                 ft_clear();global.active_spells=[];global.passive_spells=[];rx_reset();global.spell_fields=[];dev_cheats().god=true;
-                var all_el=true,ids=troom_spell_ids(true);for(var i=0;i<array_length(ids);i++)if(rx_spell_element(ids[i])<0)all_el=false;
-                ft_check(all_el,"every active ability has its fixed element (02.12.2026)");
+                var all_el=true,cat=spell_catalog();for(var i=0;i<array_length(cat);i++)if(cat[i].type==1 && !fm_is(cat[i].id) && rx_spell_element(cat[i].id)<0)all_el=false;
+                ft_check(all_el && rx_spell_element(401)==-1,"every active Fassung has its fixed element (02.12.2026); a form has none until an orb gives it one (K54)");
                 // a lightning state, a fire auto hit: Ueberladung
                 var e0=population_spawn_enemy_base(pl.x+80,pl.y);e0.max_hp=50000;e0.hp=e0.max_hp;e0.damage=0;
                 var e1=population_spawn_enemy_base(pl.x+110,pl.y);e1.max_hp=50000;e1.hp=e1.max_hp;e1.damage=0;
@@ -1575,20 +1562,29 @@ function ft_controller_tick() {
                 global.spell_fields=[];global.rx.duo[$ "0_1"]=true;rx_fire(0,1,e0,30);var gf=false;for(var i=0;i<array_length(global.spell_fields);i++){var f=global.spell_fields[i];if(variable_struct_exists(f,"rxf") && f.rxf=="dampf" && f.rxg && abs(f.radius-87.5)<.01)gf=true;}
                 variable_struct_remove(global.rx.duo,"0_1");
                 ft_check(gf,"with its gift the steam is 1.25 times as wide and carries the larger drawing");
-                // fusion: two actives of different elements on rank 9
-                ft_clear();global.spell_fields=[];rx_reset();
-                global.active_spells=[{id:101,name:GetSpellData(101).name,type:"active",level:9,cooldown:0,cooldown_timer:0},{id:103,name:GetSpellData(103).name,type:"active",level:9,cooldown:0,cooldown_timer:0}];
-                var offs=rx_offers(),fus=undefined;for(var i=0;i<array_length(offs);i++)if(offs[i].type=="fusion")fus=offs[i];
-                if(is_struct(fus))rx_take(fus);
-                ft_check(is_struct(fus) && fus.rname=="Ueberladung" && fus.name=="Ueberladung" && array_length(global.active_spells)==1 && array_length(global.rx.fused)==1 && spell_level(103)==9,"two actives on rank 9 fuse: one place is free, the partner keeps its rank; the card offers the new ability by the name of its reaction");
-                var FL=spell_fusion_lines(101,103);
-                ft_check(spell_fused_partner(101)==103 && spell_fused_partner(103)==-1 && FL.name=="Ueberladung" && FL.text==rx_pair(0,2).text && FL.ea==0 && FL.eb==2 && string_pos(spell_title(101),FL.origin)>0 && string_pos(spell_title(103),FL.origin)>0,"a fusion is a new ability: name and short line of its reaction, its equation, the two old abilities as origin (user 08.12.2026)");
-                var found=false;repeat(20){spell_choices_v2("levelup");for(var i=0;i<array_length(global.spell_options);i++)if(global.spell_options[i].type=="fusion")found=true;global.game_paused=false;global.levelup_active=false;}
-                global.spell_options=[];
-                ft_check(!found,"a fused pair is not offered again");
-                global.active_spells=[{id:101,name:GetSpellData(101).name,type:"active",level:9,cooldown:0,cooldown_timer:0},{id:104,name:GetSpellData(104).name,type:"active",level:9,cooldown:0,cooldown_timer:0}];rx_reset();
-                var shown=false;spell_choices_v2("levelup");for(var i=0;i<array_length(global.spell_options);i++)if(global.spell_options[i].type=="fusion"){shown=true;global.selected_spell_index=i;}global.game_paused=false;global.levelup_active=false;
-                ft_check(shown,"a possible fusion is always among the cards of a level-up");global.ft_shot="levelup-fusion";
+                // K54 (10.12.2026): a form takes the element of a full orb (Geschoss + fire = Feuerball), a second orb with a
+                // reaction fuses (Feuer + Blitz = Ueberladung); the old fusion of two actives on rank 9 is gone
+                ft_clear();global.spell_fields=[];rx_reset();global.active_spells=[];global.passive_spells=[];element_reset_run();
+                learn_spell(401);var ge=spell_entry(401),es=element_state();
+                ft_check(is_struct(ge) && fm_form_of(401)==401 && array_length(fm_els(401))==0,"a form starts without an element (Geschoss)");
+                es.orb_full[0]=true;var oo=element_orb_options(),og=undefined;for(var i=0;i<array_length(oo);i++)if(oo[i].target=="spell" && oo[i].id==401)og=oo[i];
+                ft_check(is_struct(og) && og.pv.id==101 && !og.pv.fusion,"a full fire orb offers the Geschoss, which becomes the Feuerball (its Fassung)");
+                ft_check(is_struct(og) && element_orb_take(og) && spell_entry(101)==ge && ge.form==401 && fm_el(101)==0 && ge.level==1 && !es.orb_full[0],"taken: the entry is the Feuerball now, rank kept, the orb empty");
+                es.orb_full[2]=true;oo=element_orb_options();og=undefined;for(var i=0;i<array_length(oo);i++)if(oo[i].target=="spell" && oo[i].id==101)og=oo[i];
+                ft_check(is_struct(og) && og.pv.fusion && og.pv.name=="Ueberladung" && spell_choice_badge(og)=="FUSION","a lightning orb on the Feuerball is the fusion, named by its reaction");
+                ft_check(is_struct(og) && element_orb_take(og) && spell_is_fusion(101) && array_length(fm_els(101))==2,"taken: the ability carries both elements");
+                var FL=spell_fusion_lines(101);
+                ft_check(FL.name=="Ueberladung" && FL.text==rx_pair(0,2).text && FL.ea==0 && FL.eb==2 && string_pos(spell_title(101),FL.origin)>0,"the fusion card: name and short line of its reaction, its equation and the origin");
+                var e9=population_spawn_enemy_base(pl.x+80,pl.y);e9.max_hp=50000;e9.hp=e9.max_hp;apply_attack_damage(e9,20,pl,101);
+                ft_check(variable_instance_exists(e9,"rx_fuse_t") && e9.rx_fuse_t>global.round_seconds,"a hit of the fused ability sets off its reaction (at most every 1.5 s per enemy)");
+                es.orb_full[1]=true;oo=element_orb_options();var more=false;for(var i=0;i<array_length(oo);i++)if(oo[i].target=="spell" && oo[i].id==101)more=true;
+                ft_check(!more,"a fused ability takes no third element");
+                learn_spell(402);global.choice_rng=7;spell_choices_v2("levelup");var first_orb=array_length(global.spell_options)>0 && global.spell_options[0].type=="orb";
+                oo=element_orb_options();global.game_paused=false;global.levelup_active=false;global.spell_options=[];
+                ft_check(!first_orb && array_length(oo)>0 && oo[0].el==1,"a level up first offers its card; the orb step comes after it, one step per full orb");
+                es.orb_full[1]=false;es.orb_full[2]=true;global.active_spells=[];global.passive_spells=[];
+                ft_check(array_length(element_orb_options())==0 || element_orb_options()[0].target=="node","without a form in the build a full orb has no spell target and waits");
+                element_reset_run();
                 // duo: the same reaction hits harder
                 global.spell_options=[];ft_clear();rx_reset();var d0=population_spawn_enemy_base(pl.x+80,pl.y);d0.max_hp=50000;d0.hp=d0.max_hp;
                 rx_fire(0,2,d0,30);var plain=d0.max_hp-d0.hp;d0.hp=d0.max_hp;rx_take({type:"duo",key:"0_2"});rx_fire(0,2,d0,30);var strong=d0.max_hp-d0.hp;
@@ -1596,15 +1592,7 @@ function ft_controller_tick() {
                 var gifts=0,offs2=rx_offers();for(var i=0;i<array_length(offs2);i++)if(offs2[i].type=="duo")gifts++;
                 ft_check(gifts==0 && spell_choice_badge({type:"duo"})=="GABE","after one gift no further gift is offered (one per run, user 03.12.2026)");
             }
-            if(f==3){ // the fused partner goes on casting
-                ft_clear();rx_reset();global.spell_fields=[];
-                global.active_spells=[{id:101,name:GetSpellData(101).name,type:"active",level:9,cooldown:0,cooldown_timer:0,fused:103}];
-                array_push(global.rx.fused,{id:103,name:GetSpellData(103).name,type:"active",level:9,cooldown:0,cooldown_timer:0});
-                for(var k=0;k<6;k++){var e=population_spawn_enemy_base(pl.x+60+k*20,pl.y);e.max_hp=50000;e.hp=e.max_hp;e.damage=0;}
-                global.ft_rx_cast=run_stats_get(103).casts;
-            }
             if(f==40){
-                ft_check(run_stats_get(103).casts>global.ft_rx_cast,"the partner of a fusion casts on its own clock");
                 ft_w3_checks(); // the camera of the 3D level 2 (scripts/world3d)
                 ft_clear();global.active_spells=[];rx_reset();global.spell_fields=[];dev_cheats().god=false;global.ft_stage=20;global.ft_frame=0;
             }

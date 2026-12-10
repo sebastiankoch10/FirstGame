@@ -197,7 +197,7 @@ function wp_controller_tick() {
                 wp_check(worn==array_length(sl),"equipment that fits the minute is worn ("+string(worn)+" pieces)");
                 wp_check(s.phase=="open" && dwp_level_enabled(),"the forest is open before minute 25");
                 wp_check(abs(global.monster_hp_multiplier/global.base_monster_hp_multiplier-(1+24*.07))<.02,"enemies have the strength of minute 24 ("+string(global.monster_hp_multiplier/global.base_monster_hp_multiplier)+")");
-                wp_check(!talent_persistent() && element_state().loaded!="save","a test run never touches the real save");
+                wp_check(!talent_persistent(),"a test run never touches the real save");
             }
             if(f==6)global.round_seconds=1499.6;
             if(f==60) {

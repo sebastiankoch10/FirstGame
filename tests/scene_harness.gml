@@ -61,15 +61,16 @@ function sc_setup() {
     if(SC_HITS>=3){var hp=talent_class_key()=="Mage" ? "m" : (talent_class_key()=="Ranger" ? "r" : (talent_class_key()=="Samurai" ? "k" : "s"));
         global.talent_ranks[$ hp+"_core"]=2;if(SC_HITS>=6){global.talent_ranks[$ hp+"_flow"]=1;global.talent_ranks[$ hp+"_form2"]=2;}if(SC_HITS>=9)global.talent_ranks[$ hp+"_form3"]=2;
         talent_rebuild_cache();apply_passives(pl);}
-    if(SC_ELEMENT>=0){var core=talent_core_id();if(core!=""){element_state().owned[$ talent_big_key(core,SC_ELEMENT)]=true;talent_big_set_active(core,SC_ELEMENT);apply_passives(pl);}}
+    if(SC_ELEMENT>=0){var core=talent_core_id();if(core!=""){talent_big_set_active(core,SC_ELEMENT);apply_passives(pl);}}
     // element of the second large node (hits 4-6, --element2): every node colours its own hits (03.12.2026)
-    if(SC_ELEMENT2>=0){var flow=talent_big_for_hit(4);if(flow!="" && flow!=talent_core_id()){element_state().owned[$ talent_big_key(flow,SC_ELEMENT2)]=true;talent_big_set_active(flow,SC_ELEMENT2);apply_passives(pl);}}
+    if(SC_ELEMENT2>=0){var flow=talent_big_for_hit(4);if(flow!="" && flow!=talent_core_id()){talent_big_set_active(flow,SC_ELEMENT2);apply_passives(pl);}}
     if(SC_SCENE!="boss" && SC_SCENE!="horde")with(ObjectMonster)instance_destroy();
     // combat: six approaching enemies, every third one can die (death and remains on film)
     if(SC_SCENE=="combat")for(var i=0;i<6;i++)sc_dummy(pl.x+lengthdir_x(170+(i mod 2)*60,i*60+15),pl.y+lengthdir_y(150+(i mod 2)*50,i*60+15),true,i mod 3!=0);
     if(SC_SCENE=="guardian"){var g=run_progress_spawn_guard(pl.x+200,pl.y+60);global.sc_guard=g;pl.weapon_cooldown=99999;with(ObjectMonster)damage=0;if(instance_exists(g))g.damage=4;} // the guard place of the level, its escorts harmless
     if(SC_SCENE=="heavy"){sc_dummy(pl.x+90,pl.y,false);sc_dummy(pl.x+120,pl.y-40,false);sc_dummy(pl.x+110,pl.y+45,false);pl.weapon_seq=0;pl.weapon_cooldown=0;}
     if(SC_SCENE=="spell"){global.vfx_band_override=vfx_band(SC_SPELL_LEVEL);for(var i=0;i<3;i++)sc_dummy(pl.x+170+i*55,pl.y-50+i*50,false);}
+    if(SC_SCENE=="formsheet"){for(var i=0;i<3;i++)sc_dummy(pl.x+120+i*40,pl.y-30+i*30,false);} // K54: the forms, targets inside the crop
     if(SC_SCENE=="spellsheet"){global.vfx_band_override=vfx_band(SC_SPELL_LEVEL);for(var i=0;i<3;i++)sc_dummy(pl.x+120+i*40,pl.y-30+i*30,false);} // targets inside the 560x315 crop
     if(SC_SCENE=="techplate"){var D=sc_plate_spots();for(var i=0;i<array_length(D);i++)sc_dummy(pl.x+D[i][0],pl.y+D[i][1],false);} // far target, links of the chain; the near one is out of the flight line
     if(SC_SCENE=="techbook"){var D=sc_tech_spots();for(var i=0;i<array_length(D);i++)sc_dummy(pl.x+D[i][0],pl.y+D[i][1],false);} // far target, auto-hit target, links of the chain
@@ -101,6 +102,17 @@ function sc_drive(_t) {
         if(o==0){global.spell_fields=[];global.spell_bursts=[];global.tech_fx=[];global.spell_particles=[];with(ObjectFireball)instance_destroy();with(ObjectLightningball)instance_destroy();}
         if(o==5){var target=noone;for(var i=0;i<array_length(global.sc_dummies);i++)if(instance_exists(global.sc_dummies[i])){target=global.sc_dummies[i];break;}
             cast_spell({id:ids[k],level:SC_SPELL_LEVEL,cooldown:0,cooldown_timer:0},target);}
+    } else if(SC_SCENE=="formsheet") {
+        // K54: the 15 forms (FORM_SHEET in record_scene.py), one per 90 frames: learned alone at 0 with the element of
+        // --element (the form keeps its own look, no swap to a Fassung), actives cast at 5, Schritt rolls at 10
+        pl.weapon_cooldown=99999;pl.class_pending=0;
+        static fids=[401,402,403,404,405,406,407,408,409,410,501,502,503,504,505];
+        var k=_t div 90,o=_t mod 90;if(k>=array_length(fids))return;
+        if(o==0){global.spell_fields=[];global.spell_bursts=[];global.tech_fx=[];global.spell_particles=[];fm_reset();global.active_spells=[];global.passive_spells=[];
+            repeat(SC_SPELL_LEVEL)learn_spell(fids[k]);var fe=spell_entry(fids[k]);if(is_struct(fe) && SC_ELEMENT>=0)fe.els=[SC_ELEMENT];apply_passives(pl);}
+        var target=noone;for(var i=0;i<array_length(global.sc_dummies);i++)if(instance_exists(global.sc_dummies[i])){target=global.sc_dummies[i];break;}
+        if(o==5 && fids[k]<500)cast_spell({id:fids[k],level:SC_SPELL_LEVEL,cooldown:0,cooldown_timer:0},target);
+        if(fids[k]==504){if(o>=8 && o<40)global.sc_move=0;if(o==10)global.sc_press=vk_control;}
     } else if(SC_SCENE=="world") {
         // world progression of a 3D level in fast motion (SC_MINUTE = time factor): wait, walk back into the mist,
         // then follow the way of this run into the boss place, where the boss awakens

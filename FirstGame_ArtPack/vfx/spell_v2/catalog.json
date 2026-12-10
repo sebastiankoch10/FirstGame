@@ -35,7 +35,7 @@
     "shock_time": 24,
     "chain_base": 3,
     "chain_range": 160,
-    "pool": true,
+    "pool": false,
     "title": "Feuerball",
     "final": {
       "area": 2.6,
@@ -46,7 +46,9 @@
       "pierce": 1,
       "splash": 0,
       "spread": 0
-    }
+    },
+    "form": 401,
+    "form_el": 0
   },
   {
     "id": 103,
@@ -84,7 +86,7 @@
     "shock_time": 24,
     "chain_base": 6,
     "chain_range": 190,
-    "pool": true,
+    "pool": false,
     "title": "Kettenblitz",
     "final": {
       "area": 1,
@@ -95,7 +97,9 @@
       "pierce": 0,
       "splash": 70,
       "spread": 0
-    }
+    },
+    "form": 404,
+    "form_el": 2
   },
   {
     "id": 104,
@@ -133,7 +137,7 @@
     "shock_time": 24,
     "chain_base": 3,
     "chain_range": 160,
-    "pool": true,
+    "pool": false,
     "title": "Frostnova",
     "freeze_time": 0.8,
     "final": {
@@ -145,7 +149,9 @@
       "pierce": 0,
       "splash": 0,
       "spread": 0
-    }
+    },
+    "form": 405,
+    "form_el": 1
   },
   {
     "id": 113,
@@ -183,7 +189,7 @@
     "shock_time": 35,
     "chain_base": 3,
     "chain_range": 160,
-    "pool": true,
+    "pool": false,
     "title": "Sternenfall",
     "final": {
       "area": 1.4,
@@ -194,7 +200,9 @@
       "pierce": 0,
       "splash": 0,
       "spread": 1
-    }
+    },
+    "form": 406,
+    "form_el": 5
   },
   {
     "id": 114,
@@ -232,7 +240,7 @@
     "shock_time": 35,
     "chain_base": 3,
     "chain_range": 160,
-    "pool": true,
+    "pool": false,
     "title": "Gravitationsbrunnen",
     "final": {
       "area": 2.0,
@@ -243,7 +251,9 @@
       "pierce": 0,
       "splash": 0,
       "spread": 0
-    }
+    },
+    "form": 408,
+    "form_el": 6
   },
   {
     "id": 118,
@@ -281,7 +291,7 @@
     "shock_time": 35,
     "chain_base": 3,
     "chain_range": 160,
-    "pool": true,
+    "pool": false,
     "title": "Sonnenurteil",
     "final": {
       "area": 1.8,
@@ -292,7 +302,9 @@
       "pierce": 0,
       "splash": 0,
       "spread": 0
-    }
+    },
+    "form": 407,
+    "form_el": 5
   },
   {
     "id": 119,
@@ -330,8 +342,10 @@
     "shock_time": 35,
     "chain_base": 3,
     "chain_range": 160,
-    "pool": true,
-    "title": "Klingenwirbel"
+    "pool": false,
+    "title": "Klingenwirbel",
+    "form": 408,
+    "form_el": 3
   },
   {
     "id": 120,
@@ -369,8 +383,10 @@
     "shock_time": 35,
     "chain_base": 3,
     "chain_range": 160,
-    "pool": true,
-    "title": "Bebenschritt"
+    "pool": false,
+    "title": "Bebenschritt",
+    "form": 409,
+    "form_el": 4
   },
   {
     "id": 121,
@@ -408,8 +424,10 @@
     "shock_time": 35,
     "chain_base": 3,
     "chain_range": 160,
-    "pool": true,
-    "title": "Seelenernte"
+    "pool": false,
+    "title": "Seelenernte",
+    "form": 410,
+    "form_el": 6
   },
   {
     "id": 122,
@@ -447,8 +465,10 @@
     "shock_time": 35,
     "chain_base": 3,
     "chain_range": 160,
-    "pool": true,
-    "title": "Glutspur"
+    "pool": false,
+    "title": "Glutspur",
+    "form": 407,
+    "form_el": 0
   },
   {
     "id": 123,
@@ -486,8 +506,10 @@
     "shock_time": 35,
     "chain_base": 3,
     "chain_range": 160,
-    "pool": true,
-    "title": "Frostlanze"
+    "pool": false,
+    "title": "Frostlanze",
+    "form": 403,
+    "form_el": 1
   },
   {
     "id": 124,
@@ -525,8 +547,10 @@
     "shock_time": 35,
     "chain_base": 3,
     "chain_range": 160,
-    "pool": true,
-    "title": "Sturmtotem"
+    "pool": false,
+    "title": "Sturmtotem",
+    "form": 410,
+    "form_el": 2
   },
   {
     "id": 301,
@@ -535,7 +559,7 @@
     "type": 2,
     "max_level": 9,
     "implemented": true,
-    "pool": true,
+    "pool": false,
     "bonus_per_level": 1,
     "desc": "Heilt jede Sekunde. Wer einige Sekunden keinen Schaden nimmt, heilt deutlich schneller.",
     "mechanic": "regen",
@@ -549,12 +573,14 @@
     "type": 2,
     "max_level": 9,
     "implemented": true,
-    "pool": true,
+    "pool": false,
     "bonus_per_level": 1,
     "desc": "Ein Schild faengt Schaden ab und laedt sich ohne Treffer wieder auf. Zerbricht er, explodiert er gegen alle Gegner in der Naehe.",
     "mechanic": "shield_burst",
     "element": 0,
-    "icon_sprite_name": "icon_v2_201"
+    "icon_sprite_name": "icon_v2_201",
+    "form": 502,
+    "form_el": 1
   },
   {
     "id": 303,
@@ -563,12 +589,14 @@
     "type": 2,
     "max_level": 9,
     "implemented": true,
-    "pool": true,
+    "pool": false,
     "bonus_per_level": 1,
     "desc": "Ein zweiter, kleinerer Schild. Zerbricht er, heilt er den Helden.",
     "mechanic": "shield_heal",
     "element": 0,
-    "icon_sprite_name": "icon_v2_214"
+    "icon_sprite_name": "icon_v2_214",
+    "form": 502,
+    "form_el": 5
   },
   {
     "id": 304,
@@ -577,12 +605,14 @@
     "type": 2,
     "max_level": 9,
     "implemented": true,
-    "pool": true,
+    "pool": false,
     "bonus_per_level": 1,
     "desc": "Gegner in der Naehe werden verlangsamt. In Abstaenden stoesst ein Frostpuls normale Gegner zurueck.",
     "mechanic": "frost_aura",
     "element": 0,
-    "icon_sprite_name": "icon_v2_213"
+    "icon_sprite_name": "icon_v2_213",
+    "form": 501,
+    "form_el": 1
   },
   {
     "id": 305,
@@ -591,12 +621,14 @@
     "type": 2,
     "max_level": 9,
     "implemented": true,
-    "pool": true,
+    "pool": false,
     "bonus_per_level": 1,
     "desc": "Begleiter des Waldes: stuermt in Abstaenden durch die Gegner, verletzt und verlangsamt sie.",
     "mechanic": "companion_stag",
     "element": 0,
-    "icon_sprite_name": "icon_v2_111"
+    "icon_sprite_name": "icon_v2_111",
+    "form": 503,
+    "form_el": 3
   },
   {
     "id": 306,
@@ -605,12 +637,14 @@
     "type": 2,
     "max_level": 9,
     "implemented": true,
-    "pool": true,
+    "pool": false,
     "bonus_per_level": 1,
     "desc": "Begleiterin: heilt den verletzten Helden in Abstaenden; ist er gesund, schiesst sie auf Gegner.",
     "mechanic": "companion_fairy",
     "element": 0,
-    "icon_sprite_name": "icon_v2_106"
+    "icon_sprite_name": "icon_v2_106",
+    "form": 503,
+    "form_el": 5
   },
   {
     "id": 307,
@@ -619,12 +653,14 @@
     "type": 2,
     "max_level": 9,
     "implemented": true,
-    "pool": true,
+    "pool": false,
     "bonus_per_level": 1,
     "desc": "Rollst du durch einen Treffer (perfektes Ausweichen), ist die Rolle sofort wieder bereit und du heilst ein wenig.",
     "mechanic": "ghost_step",
     "element": 0,
-    "icon_sprite_name": "icon_v2_203"
+    "icon_sprite_name": "icon_v2_203",
+    "form": 504,
+    "form_el": 6
   },
   {
     "id": 308,
@@ -633,12 +669,14 @@
     "type": 2,
     "max_level": 9,
     "implemented": true,
-    "pool": true,
+    "pool": false,
     "bonus_per_level": 1,
     "desc": "Wer dich beruehrt, nimmt Schaden und wird zurueckgestossen (jeder Gegner hoechstens einmal je Sekunde).",
     "mechanic": "thorn_wall",
     "element": 0,
-    "icon_sprite_name": "icon_v2_217"
+    "icon_sprite_name": "icon_v2_217",
+    "form": 505,
+    "form_el": 4
   },
   {
     "id": 309,
@@ -647,7 +685,7 @@
     "type": 2,
     "max_level": 9,
     "implemented": true,
-    "pool": true,
+    "pool": false,
     "bonus_per_level": 1,
     "desc": "Jeder Combo-Hit heilt dich je getroffenem Gegner in der Naehe.",
     "mechanic": "war_breath",
@@ -661,12 +699,14 @@
     "type": 2,
     "max_level": 9,
     "implemented": true,
-    "pool": true,
+    "pool": false,
     "bonus_per_level": 1,
     "desc": "Stehst du kurz still, nimmst du weniger Schaden, bis du dich bewegst.",
     "mechanic": "bulwark",
     "element": 0,
-    "icon_sprite_name": "icon_v2_214"
+    "icon_sprite_name": "icon_v2_214",
+    "form": 502,
+    "form_el": 4
   },
   {
     "id": 311,
@@ -675,12 +715,14 @@
     "type": 2,
     "max_level": 9,
     "implemented": true,
-    "pool": true,
+    "pool": false,
     "bonus_per_level": 1,
     "desc": "Ein Golem aus Moos und Stein zieht nahe normale Gegner auf sich. Faellt er, steht er nach zwoelf Sekunden wieder auf.",
     "mechanic": "companion_golem",
     "element": 0,
-    "icon_sprite_name": "icon_v2_110"
+    "icon_sprite_name": "icon_v2_110",
+    "form": 503,
+    "form_el": 4
   },
   {
     "id": 312,
@@ -689,11 +731,651 @@
     "type": 2,
     "max_level": 9,
     "implemented": true,
-    "pool": true,
+    "pool": false,
     "bonus_per_level": 1,
     "desc": "Bei wenig Leben laeufst du schneller und deine Abklingzeiten laufen doppelt so schnell.",
     "mechanic": "last_stand",
     "element": 0,
     "icon_sprite_name": "icon_v2_218"
+  },
+  {
+    "id": 401,
+    "name": "Geschoss",
+    "title": "Geschoss",
+    "type": 1,
+    "max_level": 9,
+    "implemented": true,
+    "pool": true,
+    "mechanic": "form_geschoss",
+    "form_key": "geschoss",
+    "element": 0,
+    "desc": "Ein Geschoss fliegt zum naechsten Gegner. Ab Rang 5 zwei, ab Rang 9 drei Geschosse; ab Rang 6 fliegen sie durch normale Gegner hindurch.",
+    "base_damage": 42,
+    "scaling": {
+      "power": 2.9,
+      "level": 0.16
+    },
+    "cooldown": 180,
+    "cooldown_per_level": 0.012,
+    "projectile_speed": 9,
+    "projectile_lifetime": 60,
+    "projectile_count": 1,
+    "explosion_radius": 0,
+    "radius_per_level": 0,
+    "target_range": 480,
+    "duration": 3,
+    "base_count": 1,
+    "count_every": 4,
+    "chain_base": 3,
+    "chain_range": 160,
+    "icon_sprite_name": "icon_form_geschoss",
+    "cue": "skill_101",
+    "final": {
+      "area": 1,
+      "range": 1,
+      "damage": 1,
+      "chain": 0,
+      "hits": 0,
+      "pierce": 1,
+      "splash": 0,
+      "spread": 0
+    },
+    "fassung": [
+      101,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ]
+  },
+  {
+    "id": 402,
+    "name": "Faecher",
+    "title": "Faecher",
+    "type": 1,
+    "max_level": 9,
+    "implemented": true,
+    "pool": true,
+    "mechanic": "form_faecher",
+    "form_key": "faecher",
+    "element": 0,
+    "desc": "Vier Geschosse fliegen im Faecher auf die Gegner zu; jedes trifft den ersten auf seinem Weg. Mehr ab Rang 5 und 9; ab Rang 6 fliegen sie durch normale Gegner hindurch.",
+    "base_damage": 18,
+    "scaling": {
+      "power": 1.3,
+      "level": 0.16
+    },
+    "cooldown": 180,
+    "cooldown_per_level": 0.012,
+    "projectile_speed": 9,
+    "projectile_lifetime": 60,
+    "projectile_count": 1,
+    "explosion_radius": 0,
+    "radius_per_level": 0,
+    "target_range": 300,
+    "duration": 3,
+    "base_count": 4,
+    "count_every": 4,
+    "chain_base": 3,
+    "chain_range": 160,
+    "icon_sprite_name": "icon_form_faecher",
+    "cue": "skill_101",
+    "final": {
+      "area": 1,
+      "range": 1,
+      "damage": 1,
+      "chain": 0,
+      "hits": 0,
+      "pierce": 1,
+      "splash": 0,
+      "spread": 0
+    },
+    "fassung": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ]
+  },
+  {
+    "id": 403,
+    "name": "Strahl",
+    "title": "Strahl",
+    "type": 1,
+    "max_level": 9,
+    "implemented": true,
+    "pool": true,
+    "mechanic": "form_strahl",
+    "form_key": "strahl",
+    "element": 0,
+    "desc": "Ein Strahl trifft alles in einer Linie zum naechsten Gegner. Ab Rang 6 doppelt so breit und weiter.",
+    "base_damage": 64,
+    "scaling": {
+      "power": 2.6,
+      "level": 0.16
+    },
+    "cooldown": 150,
+    "cooldown_per_level": 0.012,
+    "projectile_speed": 9,
+    "projectile_lifetime": 60,
+    "projectile_count": 1,
+    "explosion_radius": 8,
+    "radius_per_level": 0,
+    "target_range": 420,
+    "duration": 3,
+    "base_count": 1,
+    "count_every": 4,
+    "chain_base": 3,
+    "chain_range": 160,
+    "icon_sprite_name": "icon_form_strahl",
+    "cue": "skill_101",
+    "final": {
+      "area": 2.0,
+      "range": 1.3,
+      "damage": 1,
+      "chain": 0,
+      "hits": 0,
+      "pierce": 0,
+      "splash": 0,
+      "spread": 0
+    },
+    "fassung": [
+      -1,
+      123,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ]
+  },
+  {
+    "id": 404,
+    "name": "Kette",
+    "title": "Kette",
+    "type": 1,
+    "max_level": 9,
+    "implemented": true,
+    "pool": true,
+    "mechanic": "form_kette",
+    "form_key": "kette",
+    "element": 0,
+    "desc": "Ein Treffer springt von Gegner zu Gegner, ab Rang 4 und 7 auf einen mehr. Ab Rang 6 springt er viel weiter und oefter.",
+    "base_damage": 50,
+    "scaling": {
+      "power": 3.0,
+      "level": 0.16
+    },
+    "cooldown": 210,
+    "cooldown_per_level": 0.012,
+    "projectile_speed": 9,
+    "projectile_lifetime": 60,
+    "projectile_count": 1,
+    "explosion_radius": 0,
+    "radius_per_level": 0,
+    "target_range": 420,
+    "duration": 3,
+    "base_count": 1,
+    "count_every": 4,
+    "chain_base": 3,
+    "chain_range": 170,
+    "icon_sprite_name": "icon_form_kette",
+    "cue": "skill_101",
+    "final": {
+      "area": 1,
+      "range": 1.6,
+      "damage": 1,
+      "chain": 10,
+      "hits": 0,
+      "pierce": 0,
+      "splash": 0,
+      "spread": 0
+    },
+    "fassung": [
+      -1,
+      -1,
+      103,
+      -1,
+      -1,
+      -1,
+      -1
+    ]
+  },
+  {
+    "id": 405,
+    "name": "Nova",
+    "title": "Nova",
+    "type": 1,
+    "max_level": 9,
+    "implemented": true,
+    "pool": true,
+    "mechanic": "form_nova",
+    "form_key": "nova",
+    "element": 0,
+    "desc": "Ein Ring laeuft vom Helden nach aussen und trifft jeden Gegner einmal. Ab Rang 6 erfasst er etwa das halbe Bild.",
+    "base_damage": 40,
+    "scaling": {
+      "power": 1.9,
+      "level": 0.16
+    },
+    "cooldown": 300,
+    "cooldown_per_level": 0.012,
+    "projectile_speed": 9,
+    "projectile_lifetime": 60,
+    "projectile_count": 1,
+    "explosion_radius": 140,
+    "radius_per_level": 4,
+    "target_range": 480,
+    "duration": 3,
+    "base_count": 1,
+    "count_every": 4,
+    "chain_base": 3,
+    "chain_range": 160,
+    "icon_sprite_name": "icon_form_nova",
+    "cue": "skill_101",
+    "final": {
+      "area": 1.6,
+      "range": 1,
+      "damage": 1,
+      "chain": 0,
+      "hits": 0,
+      "pierce": 0,
+      "splash": 0,
+      "spread": 0
+    },
+    "fassung": [
+      -1,
+      104,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ]
+  },
+  {
+    "id": 406,
+    "name": "Regen",
+    "title": "Regen",
+    "type": 1,
+    "max_level": 9,
+    "implemented": true,
+    "pool": true,
+    "mechanic": "form_regen",
+    "form_key": "regen",
+    "element": 0,
+    "desc": "Geschosse fallen nacheinander auf Gegner um das Ziel. Ab Rang 6 fallen viel mehr.",
+    "base_damage": 40,
+    "scaling": {
+      "power": 1.9,
+      "level": 0.16
+    },
+    "cooldown": 480,
+    "cooldown_per_level": 0.012,
+    "projectile_speed": 9,
+    "projectile_lifetime": 60,
+    "projectile_count": 1,
+    "explosion_radius": 40,
+    "radius_per_level": 1,
+    "target_range": 360,
+    "duration": 3,
+    "base_count": 3,
+    "count_every": 4,
+    "chain_base": 3,
+    "chain_range": 160,
+    "icon_sprite_name": "icon_form_regen",
+    "cue": "skill_101",
+    "final": {
+      "area": 1.3,
+      "range": 1,
+      "damage": 1,
+      "chain": 0,
+      "hits": 6,
+      "pierce": 0,
+      "splash": 0,
+      "spread": 0
+    },
+    "fassung": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      113,
+      -1
+    ]
+  },
+  {
+    "id": 407,
+    "name": "Flaeche",
+    "title": "Flaeche",
+    "type": 1,
+    "max_level": 9,
+    "implemented": true,
+    "pool": true,
+    "mechanic": "form_flaeche",
+    "form_key": "flaeche",
+    "element": 0,
+    "desc": "Eine Flaeche am Boden trifft drei Sekunden lang alle Gegner darin, jede halbe Sekunde. Ab Rang 6 fast doppelt so gross.",
+    "base_damage": 12,
+    "scaling": {
+      "power": 0.9,
+      "level": 0.16
+    },
+    "cooldown": 420,
+    "cooldown_per_level": 0.012,
+    "projectile_speed": 9,
+    "projectile_lifetime": 60,
+    "projectile_count": 1,
+    "explosion_radius": 80,
+    "radius_per_level": 2,
+    "target_range": 420,
+    "duration": 3,
+    "base_count": 1,
+    "count_every": 4,
+    "chain_base": 3,
+    "chain_range": 160,
+    "icon_sprite_name": "icon_form_flaeche",
+    "cue": "skill_101",
+    "final": {
+      "area": 1.8,
+      "range": 1,
+      "damage": 1,
+      "chain": 0,
+      "hits": 0,
+      "pierce": 0,
+      "splash": 0,
+      "spread": 0
+    },
+    "fassung": [
+      122,
+      -1,
+      -1,
+      -1,
+      -1,
+      118,
+      -1
+    ]
+  },
+  {
+    "id": 408,
+    "name": "Wirbel",
+    "title": "Wirbel",
+    "type": 1,
+    "max_level": 9,
+    "implemented": true,
+    "pool": true,
+    "mechanic": "form_wirbel",
+    "form_key": "wirbel",
+    "element": 0,
+    "desc": "Ein Wirbel dreht sich drei Sekunden lang am Ziel und trifft alle Gegner darin viermal je Sekunde. Ab Rang 6 doppelt so gross.",
+    "base_damage": 8,
+    "scaling": {
+      "power": 0.8,
+      "level": 0.16
+    },
+    "cooldown": 480,
+    "cooldown_per_level": 0.012,
+    "projectile_speed": 9,
+    "projectile_lifetime": 60,
+    "projectile_count": 1,
+    "explosion_radius": 70,
+    "radius_per_level": 2,
+    "target_range": 420,
+    "duration": 3,
+    "base_count": 1,
+    "count_every": 4,
+    "chain_base": 3,
+    "chain_range": 160,
+    "icon_sprite_name": "icon_form_wirbel",
+    "cue": "skill_101",
+    "final": {
+      "area": 2.0,
+      "range": 1,
+      "damage": 1,
+      "chain": 0,
+      "hits": 0,
+      "pierce": 0,
+      "splash": 0,
+      "spread": 0
+    },
+    "fassung": [
+      -1,
+      -1,
+      -1,
+      119,
+      -1,
+      -1,
+      114
+    ]
+  },
+  {
+    "id": 409,
+    "name": "Welle",
+    "title": "Welle",
+    "type": 1,
+    "max_level": 9,
+    "implemented": true,
+    "pool": true,
+    "mechanic": "form_welle",
+    "form_key": "welle",
+    "element": 0,
+    "desc": "Eine Welle laeuft im Bogen vom Helden auf die Gegner zu und trifft jeden einmal. Ab Rang 6 laeuft sie viel weiter.",
+    "base_damage": 50,
+    "scaling": {
+      "power": 2.0,
+      "level": 0.16
+    },
+    "cooldown": 240,
+    "cooldown_per_level": 0.012,
+    "projectile_speed": 9,
+    "projectile_lifetime": 60,
+    "projectile_count": 1,
+    "explosion_radius": 260,
+    "radius_per_level": 8,
+    "target_range": 300,
+    "duration": 3,
+    "base_count": 1,
+    "count_every": 4,
+    "chain_base": 3,
+    "chain_range": 160,
+    "icon_sprite_name": "icon_form_welle",
+    "cue": "skill_101",
+    "final": {
+      "area": 1.6,
+      "range": 1,
+      "damage": 1,
+      "chain": 0,
+      "hits": 0,
+      "pierce": 0,
+      "splash": 0,
+      "spread": 0
+    },
+    "fassung": [
+      -1,
+      -1,
+      -1,
+      -1,
+      120,
+      -1,
+      -1
+    ]
+  },
+  {
+    "id": 410,
+    "name": "Beschwoerung",
+    "title": "Beschwoerung",
+    "type": 1,
+    "max_level": 9,
+    "implemented": true,
+    "pool": true,
+    "mechanic": "form_beschwoerung",
+    "form_key": "beschwoerung",
+    "element": 0,
+    "desc": "Ein Pfahl erscheint am Helden und trifft acht Sekunden lang den naechsten Gegner in Reichweite. Ab Rang 6 zwei Gegner zugleich.",
+    "base_damage": 20,
+    "scaling": {
+      "power": 1.0,
+      "level": 0.16
+    },
+    "cooldown": 480,
+    "cooldown_per_level": 0.012,
+    "projectile_speed": 9,
+    "projectile_lifetime": 60,
+    "projectile_count": 1,
+    "explosion_radius": 200,
+    "radius_per_level": 6,
+    "target_range": 480,
+    "duration": 8,
+    "base_count": 1,
+    "count_every": 99,
+    "chain_base": 3,
+    "chain_range": 160,
+    "icon_sprite_name": "icon_form_beschwoerung",
+    "cue": "skill_101",
+    "final": {
+      "area": 1,
+      "range": 1,
+      "damage": 1,
+      "chain": 0,
+      "hits": 1,
+      "pierce": 0,
+      "splash": 0,
+      "spread": 0
+    },
+    "fassung": [
+      -1,
+      -1,
+      124,
+      -1,
+      -1,
+      -1,
+      121
+    ]
+  },
+  {
+    "id": 501,
+    "name": "Aura",
+    "title": "Aura",
+    "type": 2,
+    "max_level": 9,
+    "implemented": true,
+    "pool": true,
+    "bonus_per_level": 1,
+    "desc": "Ein Ring am Boden um den Helden trifft jede Sekunde alle Gegner darin.",
+    "mechanic": "form_aura",
+    "form_key": "aura",
+    "element": 0,
+    "icon_sprite_name": "icon_form_aura",
+    "fassung": [
+      -1,
+      304,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ]
+  },
+  {
+    "id": 502,
+    "name": "Schild",
+    "title": "Schild",
+    "type": 2,
+    "max_level": 9,
+    "implemented": true,
+    "pool": true,
+    "bonus_per_level": 1,
+    "desc": "Ein Schild faengt Schaden ab und laedt sich ohne Treffer wieder auf. Zerbricht er, verletzt er nahe Gegner.",
+    "mechanic": "form_schild",
+    "form_key": "schild",
+    "element": 0,
+    "icon_sprite_name": "icon_form_schild",
+    "fassung": [
+      -1,
+      302,
+      -1,
+      -1,
+      310,
+      303,
+      -1
+    ]
+  },
+  {
+    "id": 503,
+    "name": "Begleiter",
+    "title": "Begleiter",
+    "type": 2,
+    "max_level": 9,
+    "implemented": true,
+    "pool": true,
+    "bonus_per_level": 1,
+    "desc": "Ein Licht schwebt neben dem Helden und schiesst in Abstaenden auf den naechsten Gegner.",
+    "mechanic": "form_begleiter",
+    "form_key": "begleiter",
+    "element": 0,
+    "icon_sprite_name": "icon_form_begleiter",
+    "fassung": [
+      -1,
+      -1,
+      -1,
+      305,
+      311,
+      306,
+      -1
+    ]
+  },
+  {
+    "id": 504,
+    "name": "Schritt",
+    "title": "Schritt",
+    "type": 2,
+    "max_level": 9,
+    "implemented": true,
+    "pool": true,
+    "bonus_per_level": 1,
+    "desc": "Nach jeder Ausweichrolle trifft die Rollstrecke alle Gegner darauf.",
+    "mechanic": "form_schritt",
+    "form_key": "schritt",
+    "element": 0,
+    "icon_sprite_name": "icon_form_schritt",
+    "fassung": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      307
+    ]
+  },
+  {
+    "id": 505,
+    "name": "Wall",
+    "title": "Wall",
+    "type": 2,
+    "max_level": 9,
+    "implemented": true,
+    "pool": true,
+    "bonus_per_level": 1,
+    "desc": "Stacheln um die Fuesse: Wer dich beruehrt, nimmt Schaden und wird zurueckgestossen (jeder Gegner hoechstens einmal je Sekunde).",
+    "mechanic": "form_wall",
+    "form_key": "wall",
+    "element": 0,
+    "icon_sprite_name": "icon_form_wall",
+    "fassung": [
+      -1,
+      -1,
+      -1,
+      -1,
+      308,
+      -1,
+      -1
+    ]
   }
 ]

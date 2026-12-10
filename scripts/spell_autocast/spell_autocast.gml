@@ -17,7 +17,7 @@ function spell_cooldowns_step() {
 }
 
 function auto_spell_target(_sid,_values,_pl) {
-    var range_value=_sid==SPELL.FROST_NOVA ? _values.radius+20 : _values.range;
+    var range_value=(_sid==SPELL.FROST_NOVA || _sid==405) ? _values.radius+20 : _values.range; // the novas (Frostnova, form Nova) wait for enemies in reach
     var nearest=combat_nearest(_pl,range_value);
     if(_sid!=SPELL.FIREBALL || !instance_exists(nearest)) return nearest;
     // Rank at most twelve nearby candidates, then candidate_score their explosion neighborhoods.
@@ -55,5 +55,4 @@ function auto_spells_step() {
         var target=auto_spell_target(sid,v,pl);
         if(instance_exists(target)) cast_spell(s,target);
     }
-    if(variable_global_exists("rx") && array_length(global.rx.fused)>0)rx_fused_step(); // the partners of a fusion cast on their own clock
 }

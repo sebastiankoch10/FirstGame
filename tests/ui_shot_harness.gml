@@ -4,7 +4,7 @@
 /// (the window at the left edge), act 3 zoomed in. With the first class it also captures a
 /// fusion (03.12.2026): the level-up with the fusion card chosen, the spells tab with the fused row chosen, and the same
 /// row under the pointer (tooltip). A capture tool, not a test: it only reports how many pictures it took. Pictures land in
-/// the work folder of the run (uscapture-talents-<state>-<class>.png, uscapture-levelup-fusion.png, uscapture-spells-fusion*.png,
+/// the work folder of the run (uscapture-talents-<state>-<class>.png, uscapture-levelup-orb.png, uscapture-spells-fusion*.png,
 /// uscapture-spells-line-hover.png: the pointer on an own reaction line).
 function gp_key_down(_key) {return false;}
 function gp_key_pressed(_key) {return global.us_press_key==_key;}
@@ -44,26 +44,27 @@ function us_controller_tick() {
     if(f==28)global.us_shot="talents-0-"+cls;
     if(f==32){talent_test_preset(1);us_point_at(talent_core_id());}
     if(f==40)global.us_shot="talents-1-hover-"+cls;
-    if(f==44){talent_test_preset(3);var s=element_state(),core=talent_core_id();s.owned[$ talent_big_key(core,1)]=true;s.active[$ core]=element_definitions()[1].id;apply_passives(ObjectPlayer);global.us_mx=-100;global.us_my=-100;}
+    if(f==44){talent_test_preset(3);talent_big_set_active(talent_core_id(),1);global.us_mx=-100;global.us_my=-100;} // the element of the run (K54: from an orb)
     if(f==48)global.us_shot="talents-3-"+cls;
     // the window of a node in the right half moves to the left edge of the field (06.12.2026): the rightmost medium node;
-    // the bar at its fullest: every element found with a four-digit stock, keys of the title menu (edit mode)
+    // the keys of the title menu (edit mode)
     if(f==49){var L=talent_menu_layout(),ns=tv3_nodes(L),b=undefined;for(var i=0;i<array_length(ns);i++)if(ns[i].mid && (!is_struct(b) || ns[i].x>b.x))b=ns[i];if(is_struct(b)){global.us_mx=b.x;global.us_my=b.y;}
-        var s=element_state();global.us_el_keep=json_stringify({seen:s.seen,total:s.total});for(var e=0;e<ELEMENT_COUNT;e++){s.seen[e]=true;s.total[e]=1234+e*1111;}global.talent_edit_override=true;}
+        global.talent_edit_override=true;}
     if(f==51)global.us_shot="talents-3-right-"+cls;
-    if(f==52){global.us_mx=-100;global.us_my=-100;var s=element_state(),k=json_parse(global.us_el_keep);s.seen=k.seen;s.total=k.total;global.talent_edit_override=false;var L=talent_menu_layout(),p=talent_node_pos(L,talent_find(talent_core_id()));tv3_zoom_at(L,p.x,p.y,2);}
+    if(f==52){global.us_mx=-100;global.us_my=-100;global.talent_edit_override=false;var L=talent_menu_layout(),p=talent_node_pos(L,talent_find(talent_core_id()));tv3_zoom_at(L,p.x,p.y,2);}
     if(f==56)global.us_shot="talents-3-zoom-"+cls;
     if(global.us_class==0)us_fusion_tick(f);
     if(f==(global.us_class==0 ? 112 : 60)){tv3_zoom_reset();global.us_stage=0;global.us_class++;if(global.us_class>=array_length(global.us_classes))global.us_done=true;round_end_to_title();}
 }
-/// Fusion captures (first class only): two actives on rank 9 of different elements, the level-up offers their fusion.
+/// Orb step and fusion captures (first class only, K54): Geschoss with fire (the Feuerball), Kette and Aura without an
+/// element; a full lightning orb asks where it goes, the Feuerball card is the fusion Ueberladung.
 function us_fusion_tick(_f) {
-    if(_f==60){tv3_zoom_reset();talent_menu_close();rx_reset();global.us_mx=-100;global.us_my=-100;
-        global.active_spells=[{id:101,name:GetSpellData(101).name,type:"active",level:9,cooldown:0,cooldown_timer:0},{id:103,name:GetSpellData(103).name,type:"active",level:9,cooldown:0,cooldown_timer:0},
-            {id:104,name:GetSpellData(104).name,type:"active",level:5,cooldown:0,cooldown_timer:0}];}
-    if(_f==62){spell_choices_v2("levelup");for(var i=0;i<array_length(global.spell_options);i++)if(global.spell_options[i].type=="fusion")global.selected_spell_index=i;}
-    if(_f==66)global.us_shot="levelup-fusion";
-    if(_f==70){var offs=rx_offers();for(var i=0;i<array_length(offs);i++)if(offs[i].type=="fusion"){rx_take(offs[i]);break;}
+    if(_f==60){tv3_zoom_reset();talent_menu_close();rx_reset();element_reset_run();global.us_mx=-100;global.us_my=-100;global.active_spells=[];global.passive_spells=[];
+        learn_spell(401);learn_spell(404);learn_spell(501);var e=spell_entry(401);fm_give(e,0);e.level=9;spell_entry(404).level=5;element_state().orb_full[2]=true;}
+    if(_f==62){global.spell_options=element_orb_options();global.selected_spell_index=0;global.levelup_active=true;global.game_paused=true;
+        for(var i=0;i<array_length(global.spell_options);i++)if(global.spell_options[i].pv.fusion)global.selected_spell_index=i;}
+    if(_f==66)global.us_shot="levelup-orb";
+    if(_f==70){if(array_length(global.spell_options)>0)element_orb_take(global.spell_options[global.selected_spell_index]);
         global.levelup_active=false;global.game_paused=false;global.spell_options=[];}
     if(_f==72)talent_menu_open();
     if(_f==74){pause_tab_set(PAUSE_TAB_SPELLS);global.mv3_spell_sel=0;}

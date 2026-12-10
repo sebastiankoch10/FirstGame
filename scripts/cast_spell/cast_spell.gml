@@ -8,6 +8,7 @@ function cast_spell(_spell,_target=undefined) {
     var pl=ObjectPlayer;
     var v=spell_values(sid,_spell.level);
     if(is_undefined(_target)) _target=auto_spell_target(sid,v,pl);
+    if(fm_is(sid))return fm_cast(_spell,_target,v); // K54 forms (scripts/forms)
     if(ab3_is(sid))return ab3_cast(_spell,_target,v); // new abilities of 02.12.2026 (scripts/abilities_v3)
     if(sid!=SPELL.FROST_NOVA && !instance_exists(_target)) return false; // the nova surrounds the hero and may be cast into the open
     if(sid>=107)return spell_v2_cast(_spell,_target,v);

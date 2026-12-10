@@ -75,6 +75,49 @@ PASSIVE_V3=[
  (312,'Notwehr','last_stand','icon_v2_218','Bei wenig Leben laeufst du schneller und deine Abklingzeiten laufen doppelt so schnell.'),
 ]
 
+# K54 forms (user 09./10.12.2026, Progression & Builds "Formen und Elementkugeln"): neutral forms are the only offers; the
+# element comes from the element orbs (scripts/forms). First values, untested: damage and cooldown of the form follow the
+# ability that is its classic Fassung where one exists (Geschoss - Feuerball, Strahl - Frostlanze, Kette - Kettenblitz,
+# Nova - Frostnova, Regen - Sternenfall, Flaeche - Gravitationsbrunnen and Glutspur, Beschwoerung - Sturmtotem).
+# (id, key, title, damage, cooldown, radius, power, extra fields, description)
+FORMS_ACTIVE=[
+ (401,'geschoss','Geschoss',42,180,0,2.9,dict(target_range=480,base_count=1,count_every=4,final=dict(FINAL_NONE,pierce=1)),
+  'Ein Geschoss fliegt zum naechsten Gegner. Ab Rang 5 zwei, ab Rang 9 drei Geschosse; ab Rang 6 fliegen sie durch normale Gegner hindurch.'),
+ (402,'faecher','Faecher',18,180,0,1.3,dict(target_range=300,base_count=4,count_every=4,final=dict(FINAL_NONE,pierce=1)),
+  'Vier Geschosse fliegen im Faecher auf die Gegner zu; jedes trifft den ersten auf seinem Weg. Mehr ab Rang 5 und 9; ab Rang 6 fliegen sie durch normale Gegner hindurch.'),
+ (403,'strahl','Strahl',64,150,8,2.6,dict(target_range=420,final=dict(FINAL_NONE,area=2.0,range=1.3)),
+  'Ein Strahl trifft alles in einer Linie zum naechsten Gegner. Ab Rang 6 doppelt so breit und weiter.'),
+ (404,'kette','Kette',50,210,0,3.0,dict(chain_base=3,chain_range=170,target_range=420,final=dict(FINAL_NONE,chain=10,range=1.6)),
+  'Ein Treffer springt von Gegner zu Gegner, ab Rang 4 und 7 auf einen mehr. Ab Rang 6 springt er viel weiter und oefter.'),
+ (405,'nova','Nova',40,300,140,1.9,dict(final=dict(FINAL_NONE,area=1.6)),
+  'Ein Ring laeuft vom Helden nach aussen und trifft jeden Gegner einmal. Ab Rang 6 erfasst er etwa das halbe Bild.'),
+ (406,'regen','Regen',40,480,40,1.9,dict(target_range=360,base_count=3,count_every=4,final=dict(FINAL_NONE,hits=6,area=1.3)),
+  'Geschosse fallen nacheinander auf Gegner um das Ziel. Ab Rang 6 fallen viel mehr.'),
+ (407,'flaeche','Flaeche',12,420,80,.9,dict(duration=3,target_range=420,final=dict(FINAL_NONE,area=1.8)),
+  'Eine Flaeche am Boden trifft drei Sekunden lang alle Gegner darin, jede halbe Sekunde. Ab Rang 6 fast doppelt so gross.'),
+ (408,'wirbel','Wirbel',8,480,70,.8,dict(duration=3,target_range=420,final=dict(FINAL_NONE,area=2.0)),
+  'Ein Wirbel dreht sich drei Sekunden lang am Ziel und trifft alle Gegner darin viermal je Sekunde. Ab Rang 6 doppelt so gross.'),
+ (409,'welle','Welle',50,240,260,2.0,dict(target_range=300,final=dict(FINAL_NONE,area=1.6)),
+  'Eine Welle laeuft im Bogen vom Helden auf die Gegner zu und trifft jeden einmal. Ab Rang 6 laeuft sie viel weiter.'),
+ (410,'beschwoerung','Beschwoerung',20,480,200,1.0,dict(duration=8,base_count=1,count_every=99,final=dict(FINAL_NONE,hits=1)),
+  'Ein Pfahl erscheint am Helden und trifft acht Sekunden lang den naechsten Gegner in Reichweite. Ab Rang 6 zwei Gegner zugleich.'),
+]
+FORMS_PASSIVE=[
+ (501,'aura','Aura','Ein Ring am Boden um den Helden trifft jede Sekunde alle Gegner darin.'),
+ (502,'schild','Schild','Ein Schild faengt Schaden ab und laedt sich ohne Treffer wieder auf. Zerbricht er, verletzt er nahe Gegner.'),
+ (503,'begleiter','Begleiter','Ein Licht schwebt neben dem Helden und schiesst in Abstaenden auf den naechsten Gegner.'),
+ (504,'schritt','Schritt','Nach jeder Ausweichrolle trifft die Rollstrecke alle Gegner darauf.'),
+ (505,'wall','Wall','Stacheln um die Fuesse: Wer dich beruehrt, nimmt Schaden und wird zurueckgestossen (jeder Gegner hoechstens einmal je Sekunde).'),
+]
+# The abilities of today as Fassungen of a form (ability id: (form id, element)); elements in the order of
+# scripts/reactions: 0 fire, 1 ice, 2 lightning, 3 wind, 4 earth, 5 light, 6 dark. The user named Feuerball, Kettenblitz,
+# Frostnova, Frostlanze, Sturmtotem and Frosthauch (10.12.2026), the rest is the agent's mapping of the same day.
+FASSUNG={101:(401,0),103:(404,2),104:(405,1),123:(403,1),124:(410,2),113:(406,5),114:(408,6),119:(408,3),118:(407,5),
+ 122:(407,0),120:(409,4),121:(410,6),304:(501,1),302:(502,1),303:(502,5),310:(502,4),305:(503,3),306:(503,5),311:(503,4),
+ 307:(504,6),308:(505,4)}
+# Pure values that move to talents and equipment (Progression & Builds, decided with the plan 09.12.2026): no longer offered.
+VALUE_PASSIVES=(301,309,312)
+
 def catalog():
  out=[]
  for sid,name,mechanic,element,damage,cooldown,radius,desc in ACTIVE:
@@ -93,6 +136,19 @@ def catalog():
  for sid,name,mechanic,icon,desc in PASSIVE_V3:
   out.append(dict(id=sid,name=name,title=name,type=2,max_level=9,implemented=True,pool=True,bonus_per_level=1,desc=desc,mechanic=mechanic,element=0,
     icon_sprite_name=icon))
+ for d in out:
+  d['pool']=False if (d['id'] in FASSUNG or d['id'] in VALUE_PASSIVES) else d['pool']
+  if d['id'] in FASSUNG:d['form'],d['form_el']=FASSUNG[d['id']]
+ for fid,key,title,damage,cooldown,radius,pw,extra,desc in FORMS_ACTIVE:
+  d=dict(id=fid,name=title,title=title,type=1,max_level=9,implemented=True,pool=True,mechanic='form_'+key,form_key=key,element=0,desc=desc,
+   base_damage=damage,scaling=dict(power=pw,level=.16),cooldown=cooldown,cooldown_per_level=.012,projectile_speed=9,projectile_lifetime=60,
+   projectile_count=1,explosion_radius=radius,radius_per_level=round(radius*.03) if radius else 0,target_range=480,duration=3,base_count=1,
+   count_every=4,chain_base=3,chain_range=160,icon_sprite_name='icon_form_'+key,cue='skill_101')
+  d.update(extra);d['fassung']=[next((a for a,(f,e) in FASSUNG.items() if f==fid and e==el),-1) for el in range(7)]
+  out.append(d)
+ for fid,key,title,desc in FORMS_PASSIVE:
+  out.append(dict(id=fid,name=title,title=title,type=2,max_level=9,implemented=True,pool=True,bonus_per_level=1,desc=desc,mechanic='form_'+key,
+   form_key=key,element=0,icon_sprite_name='icon_form_'+key,fassung=[next((a for a,(f,e) in FASSUNG.items() if f==fid and e==el),-1) for el in range(7)]))
  return out
 
 def main():

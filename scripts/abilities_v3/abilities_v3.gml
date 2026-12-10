@@ -399,9 +399,9 @@ function ab3_pv_state() {
         golems:[],wind_until:0};}
     return st.ab3;
 }
-/// Under the low-life line of Notwehr.
+/// Under the low-life line of Notwehr (the passive 312 of before or, since K54, the talent node g_despair with rank 1).
 function ab3_desperate(_pl) {
-    var lv=spell_level(AB3_DESPAIR);if(lv<=0)return false;
+    var lv=max(spell_level(AB3_DESPAIR),talent_stat("despair")>0 ? 1 : 0);if(lv<=0)return false;
     return _pl.hp<_pl.max_hp*(spell_var(AB3_DESPAIR,"early") ? .5 : ab3_pv_values(AB3_DESPAIR,lv).below);
 }
 /// Speed of the hero after the abilities (talent_equipment_apply multiplies moveSpeed by it).
@@ -445,6 +445,7 @@ function spell_event_perfect_dodge(_pl) {
 }
 /// An enemy touches the hero (player_contact, before the hit): Dornenwall.
 function spell_event_touch(_pl,_e) {
+    fm_touch(_pl,_e); // form Wall (scripts/forms)
     var lv=spell_level(AB3_THORN);if(lv<=0 || boss_is_actor(_e))return;
     if(variable_instance_exists(_e,"thorn_next") && _e.thorn_next>global.round_seconds)return;
     var v=ab3_pv_values(AB3_THORN,lv);_e.thorn_next=global.round_seconds+v.every;
@@ -471,9 +472,10 @@ function spell_enemy_goal(_e) {
     for(var i=0;i<array_length(S.golems);i++){var g=S.golems[i];if(g.hp>0 && !elite_is(_e) && point_distance(_e.x,_e.y,g.x,g.y)<160)return {x:g.x,y:g.y};}
     return undefined;
 }
-/// Kriegeratem on a combo finish: heal per enemy in reach, second wind, calm breath, war cry.
+/// Kriegeratem on a combo finish: heal per enemy in reach, second wind, calm breath, war cry (the passive 309 of before
+/// or, since K54, the talent node g_warbreath with rank 1).
 function ab3_breath_combo(_pl) {
-    var lv=spell_level(AB3_BREATH);if(lv<=0)return;
+    var lv=max(spell_level(AB3_BREATH),talent_stat("war_breath")>0 ? 1 : 0);if(lv<=0)return;
     var v=ab3_pv_values(AB3_BREATH,lv),cap=spell_var(AB3_BREATH,"deep") ? 12 : v.cap,n=min(cap,array_length(spell_targets(_pl.x,_pl.y-10,120)));
     if(n>0){var h=n*v.per_enemy*((spell_var(AB3_BREATH,"blood") && _pl.hp<_pl.max_hp*.5) ? 2 : 1)*((spell_var(AB3_BREATH,"flawless") && combo_flawless(_pl)>0) ? 2 : 1);
         var b=_pl.hp;_pl.hp=min(_pl.max_hp,_pl.hp+h);run_stats_heal(AB3_BREATH,_pl.hp-b);if(_pl.hp>b)fx_heal_motes(_pl,_pl.hp-b);}

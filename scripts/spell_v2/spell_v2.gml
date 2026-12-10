@@ -3,7 +3,6 @@ function spell_level(_sid) {
     var d=GetSpellData(_sid);if(!is_struct(d))return 0;
     var list=d.type==SPELL_TYPE.ACTIVE ? global.active_spells : global.passive_spells;
     for(var i=0;i<array_length(list);i++)if(list[i].id==_sid)return list[i].level;
-    if(variable_global_exists("rx")){var F=global.rx.fused;for(var i=0;i<array_length(F);i++)if(F[i].id==_sid)return F[i].level;} // fused partner (scripts/reactions)
     return 0;
 }
 function spell_build_complete() {
@@ -213,6 +212,7 @@ function spell_v2_step(_dt) {
     ab3_step(dt); // the six new active abilities (scripts/abilities_v3)
     spell_passive_step(dt);
     pv3_step(dt); // passives since 28.11.: regeneration, shields, frost aura, companions
+    fm_step(dt); // K54 forms: shots, areas, passive forms (scripts/forms)
 }
 function spell_v2_draw() {
     for(var i=0;i<array_length(global.spell_links);i++){var link=global.spell_links[i],lk=link.life/.18,lp=vfx_palette(link.element);vfx_glow_line(link.ax,link.ay,link.bx,link.by,6,lp[1],.3*lk);vfx_pixel_line(link.ax,link.ay,link.bx,link.by,2,lp[1],lk);vfx_pixel_line(link.ax,link.ay,link.bx,link.by,1,lp[2],lk);}
@@ -238,7 +238,7 @@ function spell_v2_draw() {
             // no turning ring on own areas (user 04.12.2026)
         }
     }
-    spell_pillars_draw();ab3_draw();
+    spell_pillars_draw();ab3_draw();fm_draw(); // K54 forms in the technique "Kern mit Schwarm" (scripts/forms)
     for(var i=0;i<array_length(global.spell_bursts);i++){var e=global.spell_bursts[i];spell_fx_draw(e.x,e.y,e.radius,e.element,e.age/e.duration,vfx_band_alpha(variable_struct_exists(e,"band") ? e.band : 2));}
     draw_set_alpha(1);draw_set_color(c_white);
     spell_vfx_draw();

@@ -50,7 +50,7 @@ SPRITE_RULES = [
     (r'^spr_lv_sw_', 'Sprites/Welt/Sumpf'),
     (r'^spr_lv_af_', 'Sprites/Welt/Aschenfrost'),
     (r'^(spr_lv_forest|spr_fg_environment)', 'Sprites/Welt/Allgemein'),
-    (r'^(icon_v2_|icon_fg_|icon_ab_)', 'Sprites/UI/Zauber_Icons'),
+    (r'^(icon_v2_|icon_fg_|icon_ab_|icon_form_)', 'Sprites/UI/Zauber_Icons'),
     (r'^spr_ui_', 'Sprites/UI/Symbole'),                               # small UI symbols of Codex: tests/tools/ui/import_ui_symbols.py (06.12.2026)
     (r'^icon_tal_', 'Sprites/UI/Talent_Icons'),                       # tests/tools/ui/import_icons.py (29.11.2026)
     (r'^(spr_fg_chest|spr_fg_magnet|spr_elem_)', 'Sprites/Beute'),
@@ -61,7 +61,7 @@ SCRIPT_RULES = [
     (r'^(review_center|review_registry_data|test_room)$', 'Skripte/Entwicklung_Review'),
     (r'^(hazard_fx|fx_attacks|hazard_looks|hazard_depth|dragon_ultimate)$', 'Skripte/Kampf_und_Klassen'),
     (r'^(master_combat|class_weapons|combat_feedback|attack_telegraph|attack_timeline|hit_bands|arcanist_fox|samurai_heavy|heavy_tips|foe_heavy)$', 'Skripte/Kampf_und_Klassen'),
-    (r'^(spell|spell_v2|spell_v2_catalog|spell_vfx|spell_world_v2|spell_choices_v2|spell_ui_v2|cast_spell|get_spell_data|spell_autocast|run_spell_stats|handle_chest_selection|passives_v3|spell_variants|abilities_v3|combo_charges|reactions)$',
+    (r'^(spell|spell_v2|spell_v2_catalog|spell_vfx|spell_world_v2|spell_choices_v2|spell_ui_v2|cast_spell|get_spell_data|spell_autocast|run_spell_stats|handle_chest_selection|passives_v3|spell_variants|abilities_v3|combo_charges|reactions|forms)$',
      'Skripte/Zauber'),
     (r'^(boss_|dragon_|hydra_)', 'Skripte/Bosse'),
     (r'^(master_skeleton|survivor_balance|forest_enemies|guardians|bullet_patterns)$', 'Skripte/Gegner'),

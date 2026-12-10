@@ -283,7 +283,7 @@ function qa_resolve_choice() {
     var opts=global.spell_options,index=0,best=-1000000;
     for(var i=0;i<array_length(opts);i++) {
         var d=opts[i].id>=0 ? GetSpellData(opts[i].id) : undefined,candidate_score=qa_bot_random()*3;
-        if(variable_struct_exists(opts[i],"type") && (opts[i].type=="fusion" || opts[i].type=="duo") && global.qa_persona!="beginner")candidate_score+=5; // a strong card: experienced bots take it
+        if(variable_struct_exists(opts[i],"type") && opts[i].type=="duo" && global.qa_persona!="beginner")candidate_score+=5; // a strong card: experienced bots take it
         if(is_struct(d) && global.qa_persona!="beginner") {
             candidate_score+=array_contains(global.qa_build,d.id) ? (spell_level(d.id)==0 ? 7.5 : 6) : 0; // the run's target build, free slots first
             candidate_score+=d.type==SPELL_TYPE.ACTIVE && array_length(global.active_spells)==0 ? 3 : 0; // an attack first
@@ -293,14 +293,20 @@ function qa_resolve_choice() {
     }
     var offered=[];for(var i=0;i<array_length(opts);i++)array_push(offered,opts[i].id);
     // the bot takes a card the way the game does (ObjectController Step, 03.12.2026): a choice rank opens its two
-    // changes (A or B by the bot's own random number), fusion and duo cards go through rx_take
+    // changes (A or B by the bot's own random number), gift cards go through rx_take
     if(array_length(opts)>0) {
         var sel=opts[index],tag="";
         if(variable_struct_exists(sel,"variants") && is_array(sel.variants) && array_length(sel.variants)>0)sel=sel.variants[qa_bot_random()<.5 ? 0 : array_length(sel.variants)-1];
-        if(variable_struct_exists(sel,"type") && (sel.type=="fusion" || sel.type=="duo")){rx_take(sel);tag=sel.type;}
+        if(variable_struct_exists(sel,"type") && sel.type=="duo"){rx_take(sel);tag=sel.type;}
         else if(sel.id>=0)learn_spell(sel.id);
         if(variable_struct_exists(sel,"variant")){spell_variant_set(sel.id,sel.rank,sel.variant);tag="rank"+string(sel.rank)+sel.variant;}
         if(sel.id>=0 || tag!="")array_push(global.qa_choices,{seconds:global.round_seconds,level:global.current_level,offered:offered,chosen:sel.id,pick:tag});
+    }
+    // K54: after the card of a level up each full element orb goes onto one of its targets, as in the game (ObjectController Step)
+    if(global.levelup_active)repeat(ELEMENT_COUNT) {
+        var oo=element_orb_options();if(array_length(oo)==0)break;
+        var o=oo[min(array_length(oo)-1,floor(qa_bot_random()*array_length(oo)))];if(!element_orb_take(o))break;
+        array_push(global.qa_choices,{seconds:global.round_seconds,level:global.current_level,offered:[],chosen:o.id,pick:"orb"+string(o.el)+(o.pv.fusion ? "f" : "")});
     }
     global.choice_open=false;global.choice_mouse_armed=false;global.chest_collected=false;global.levelup_active=false;global.game_paused=false;
     instance_activate_all();global.pause_initialized=false;global._ui_hover_index=-1;global.start_choice_pending=false;
@@ -378,7 +384,7 @@ function qa_export(_complete,_reason) {
         offers_choices:global.qa_choices,boss_encounters:global.qa_bosses,run_stats:global.run_spell_stats,progression_samples:global.progression_samples,timecourse:global.qa_timecourse,
         metrics:qa_metrics_export(),state_hash:qa_state_hash(),talent_ranks:variable_global_exists("talent_ranks") ? global.talent_ranks : {},talent_earned:variable_global_exists("talent_earned") ? global.talent_earned : 0,
         equipment_found:variable_global_exists("equipment_found") ? global.equipment_found : 0,equipment_stats:variable_global_exists("equipment_cache") ? global.equipment_cache : {},batch_size:global.qa_batch,
-        lives_lost:variable_global_exists("run_deaths") ? global.run_deaths : 0,variants:variable_global_exists("spell_variant") ? global.spell_variant : {},reactions:variable_global_exists("rx") ? {duo:global.rx.duo,fused:global.rx.fused} : {},logical_hz:60,native_room_speed:room_speed,wall_seconds:(get_timer()-global.qa_run_wall)/1000000};
+        lives_lost:variable_global_exists("run_deaths") ? global.run_deaths : 0,variants:variable_global_exists("spell_variant") ? global.spell_variant : {},reactions:variable_global_exists("rx") ? {duo:global.rx.duo} : {},logical_hz:60,native_room_speed:room_speed,wall_seconds:(get_timer()-global.qa_run_wall)/1000000};
     show_debug_message("QA_MC_ROW "+json_stringify(row));
     var f=file_text_open_append(global.qa_checkpoint_file);file_text_write_string(f,json_stringify(row));file_text_writeln(f);file_text_close(f);
 }

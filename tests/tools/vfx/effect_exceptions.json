@@ -1,5 +1,5 @@
 {
- "_hinweis": "Ausnahmen der Effektregeln (tests/tools/vfx/effect_rules.py). status: bleibt | wartet auf Codex | Einbau offen. max: erlaubte Zeichenaufrufe der Funktion.",
+ "_hinweis": "Ausnahmen der Effektregeln (tests/tools/vfx/effect_rules.py). status: bleibt | wartet auf Codex | Einbau offen | Technik (Claude). max: erlaubte Zeichenaufrufe der Funktion.",
  "ui_scripts": {
   "boss_test_mode": "Testmenü",
   "equipment": "Ausrüstung: Gegenstände und Menü",
@@ -159,6 +159,16 @@
    "max": 2,
    "status": "bleibt",
    "grund": "Gegenstand der Welt, kein Angriffseffekt (später Codex)"
+  },
+  "forms.fm_glow": {
+   "max": 1,
+   "status": "Technik (Claude)",
+   "grund": "K54 Formen: weicher Schein unter Kern und Schwarm (Licht, additiv)"
+  },
+  "forms.fm_pb": {
+   "max": 1,
+   "status": "Technik (Claude)",
+   "grund": "K54 Formen „Kern mit Schwarm“: ein Stapel Weltpixel je Bild (Konzeptbilder 10.12.2026)"
   },
   "fx_attacks.fx_attacks_draw": {
    "max": 6,
@@ -496,7 +506,7 @@
    "grund": "keine Form: setzt nur den Alphakanal der Ebene als Maske der Wellen der schweren Hiebe (09.12.2026)"
   },
   "spell.spell_fusion_icon": {
-   "max": 6,
+   "max": 5,
    "status": "bleibt",
    "grund": "Balken, HUD, Menü, Schrift"
   },
@@ -649,14 +659,14 @@
    "max": 2,
    "status": "bleibt",
    "grund": "Markierung"
+  },
+  "forms.fm_q": {
+   "max": 1,
+   "status": "Technik (Claude)",
+   "grund": "K54 Formen: derselbe Stapel, in Pakete von 480 Ecken geteilt (der Runner zeichnet nur etwa 1000 Ecken je Primitiv)"
   }
  },
  "scales": {
-  "world3d.w3_shade_build": {
-   "max": 1,
-   "status": "bleibt",
-   "grund": "Wasserkarte des Bausatzes in die Schattenkarte (Datentextur, kein Effekt)"
-  },
   "ObjectMagnetOrb/Draw_0": {
    "max": 1,
    "status": "bleibt",
@@ -707,6 +717,11 @@
    "status": "bleibt",
    "grund": "Figur, Gegenstand oder HUD"
   },
+  "forms.fm_afterimages": {
+   "max": 1,
+   "status": "Technik (Claude)",
+   "grund": "K54 Schritt: Nachbilder der Figur in ihrer Größe"
+  },
   "fx_character.fx_char_shadow": {
    "max": 1,
    "status": "bleibt",
@@ -737,13 +752,8 @@
    "status": "bleibt",
    "grund": "Schatten, Welt, Licht, Umriss"
   },
-  "spell.spell_fusion_icon": {
-   "max": 1,
-   "status": "bleibt",
-   "grund": "Figur, Gegenstand oder HUD"
-  },
   "spell.spell_ui_icon": {
-   "max": 3,
+   "max": 2,
    "status": "bleibt",
    "grund": "Figur, Gegenstand oder HUD"
   },
@@ -781,6 +791,11 @@
    "max": 1,
    "status": "bleibt",
    "grund": "Schatten, Welt, Licht, Umriss"
+  },
+  "world3d.w3_shade_build": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Wasserkarte des Bausatzes in die Schattenkarte (Datentextur, kein Effekt)"
   },
   "world3d.w3_shadow_blob": {
    "max": 1,

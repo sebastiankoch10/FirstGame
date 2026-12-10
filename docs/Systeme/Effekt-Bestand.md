@@ -9,7 +9,7 @@ Woraus jeder Effekt im Spiel heute besteht und was ihm zur Regel „Ein Aussehen
 
 ## Dateien und Prüfung
 - **Prüfung:** `python tests/tools/vfx/effect_rules.py` (Suite `effects` in `qa.py`, [[Tests & QA]]). FAIL bei jeder per Code gezeichneten Form, jedem Sprite mit freiem Maßstab und jedem alten Effekt-Sprite außerhalb der Ausnahmeliste.
-- **Ausnahmeliste:** `tests/tools/vfx/effect_exceptions.json`, je Funktion mit Status, Grund und erlaubter Zahl von Zeichenaufrufen. `effect_rules.py --list` zeigt sie nach Status. Sie ist die genaue Liste; die Tabellen hier fassen sie nach Effekten zusammen.
+- **Ausnahmeliste:** `tests/tools/vfx/effect_exceptions.json`, je Funktion mit Status (`bleibt`, `wartet auf Codex`, `Einbau offen`, seit 10.12. `Technik (Claude)` für die Formen aus `scripts/forms`, [[Visuelles Leitbild & Animation]] 8.3), Grund und erlaubter Zahl von Zeichenaufrufen. `effect_rules.py --list` zeigt sie nach Status. Sie ist die genaue Liste; die Tabellen hier fassen sie nach Effekten zusammen.
 - **Helfer ohne Größe:** `scripts/technique_fx` (`tech_fx_add`, `tech_loop_draw`, `tech_aura_draw`, `tech_flug_draw`, `tech_form_draw`, `tech_band_ring`, `tech_crest_ring`, `tech_crest_line`, `tech_front_draw`), `forest_fx_add`: keiner nimmt einen Größenfaktor. `tech_fill` liefert die Stückzahl einer Punktform (1, 1 + 3, 1 + 6).
 - **Auftrag an Codex:** `FirstGame_ArtPack/vfx/AUFTRAG_CODEX_EFFEKTE_RAUM_2026-12.md`. Codex hat alle drei Pakete am 06.12. geliefert (`FirstGame_ArtPack/vfx/stil_2026-12/raum/`, Tafeln unter `FirstGame_ArtPack/vfx/attacken_2026-12/nachtrag/`); importiert und eingebaut ist davon noch nichts. Offene Posten: [[Bugs & Ideen]] („Effekte, Einbau offen“).
 

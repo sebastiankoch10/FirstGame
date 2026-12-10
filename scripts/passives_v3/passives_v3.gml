@@ -6,6 +6,7 @@
 function pv3_values(_sid,_lv) {return spell_variant_pv3(_sid,pv3_values_base(_sid,_lv));}
 function pv3_values_base(_sid,_lv) {
     if(_sid>=307 && _sid<=312)return ab3_pv_values(_sid,_lv); // new passives of 02.12.2026 (scripts/abilities_v3)
+    if(_sid>=501 && _sid<=505)return fm_pv_values(_sid,_lv); // K54 passive forms (scripts/forms)
     var lv=clamp(_lv,1,9),pw=instance_exists(ObjectPlayer) ? ObjectPlayer.player_power : 0;
     switch(_sid) {
         case 301:return {regen:.2+.2*lv,calm_seconds:4,calm_factor:3};                               // life per second; x3 after 4 s without damage
@@ -20,6 +21,7 @@ function pv3_values_base(_sid,_lv) {
 /// Readable values for cards and tooltips.
 function pv3_values_text(_sid,_lv) {
     if(_sid>=307 && _sid<=312)return ab3_pv_values_text(_sid,_lv);
+    if(_sid>=501 && _sid<=505)return fm_pv_values_text(_sid,_lv);
     var v=pv3_values(_sid,_lv);
     switch(_sid) {
         case 301:return "Heilung: "+string_format(v.regen,0,1)+" Leben / Sekunde\nNach "+string(v.calm_seconds)+" s ohne Schaden: x"+string(v.calm_factor);
@@ -63,7 +65,7 @@ function pv3_absorb(_pl,_dmg) {
         run_stats_get(ids[i]).blocked+=take;
         if(s.cur<=0)pv3_shield_break(_pl,ids[i]);
     }
-    return _dmg;
+    return fm_absorb(_pl,_dmg); // the shield of the form Schild (scripts/forms)
 }
 /// The shells around the hero from the aura sheet (K46 Block 2, Techniken & Farben 2.9): Splitterschild ice, Lebensschild
 /// light, Bollwerk steel while it holds; the stronger the charge left, the clearer the shell. _back: far half (ObjectPlayer

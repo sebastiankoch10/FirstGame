@@ -72,7 +72,7 @@ function lv_menu_tick() {
             lv_check(inv && talent_rank("g_scav")==1 && global.talent_points==savegame_points_total()-1,"talents of the save game are saved at once and loaded again; points follow the account level");
             talent_respec();savegame_delete(2);
             lv_check(!savegame_peek(2).exists && !file_exists(savegame_talent_file()),"deleting a save game removes its files");
-            global.save_persist_override=false;global.talent_persist_override=false;global.save=undefined;element_state().loaded="";element_load();talent_reset_run();
+            global.save_persist_override=false;global.talent_persist_override=false;global.save=undefined;talent_reset_run();
         }
         global.lv_menu_shot=scr=="levels" ? "menu-levels-"+string(global.lv_level) : "menu-"+scr;global.lv_menu_wait=scr=="talents" ? 7 : (scr=="splash" ? 40 : 4);global.lv_stage=10;return;
     }

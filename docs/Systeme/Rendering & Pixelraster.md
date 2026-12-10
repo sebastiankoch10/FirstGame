@@ -1,6 +1,6 @@
 ---
 tags: [system, darstellung]
-updated: 2026-12-05
+updated: 2026-12-10
 ---
 # Rendering & Pixelraster
 
@@ -33,4 +33,5 @@ Jedes Grafikpixel erscheint gleich groß: Die Welt wird in eine 960×540-Fläche
 ## Bekannte Probleme
 - Ohne kompilierte Shader entfällt die Nachbearbeitung (Meldung `FX_POST disabled`). Auf Rechnern ohne Shader-Unterstützung sieht das Spiel dann wie vor dem Overhaul aus, nur mit verstärkbarem Licht.
 - Vektorprimitive (Linien, Kreise) liegen jetzt ebenfalls im Weltraster, also gröber als vorher. Für Effekte ist das gewollt; dünne Warnlinien prüfen.
+- **Große Primitive (gemessen 10.12.):** Von einem `draw_primitive_begin` … `draw_primitive_end` zeichnet der Runner nur etwa die ersten 1000 Ecken, der Rest fehlt ohne Meldung (halbe Ringe, Flächen nur als oberste Reihe, Strahl als Stummel). Viele tausend Ecken in einem Primitiv ließen ihn außerdem beim Beenden abstürzen (29.11.). Pixelstapel deshalb in Pakete von höchstens 480 Ecken teilen wie `fm_q` (`scripts/forms`) und die Elementwolke (`scripts/elements`).
 - Schrift im Weltraum (Schadenszahlen, „MAGNET“) ist die Standardschrift im Weltraster und wirkt blockig. Besser: Pixel-Schrift oder Zahlen auf der GUI-Ebene.

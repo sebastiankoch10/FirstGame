@@ -81,6 +81,11 @@ function talent_definitions_more() {
         {id:"g_wall",tree:"general",area:"survive",name:"Bollwerk",icon:"icon_v2_214",max:3,req:[["g_hide",2]],fx:{armor:.5},desc:"+{armor} flache Ruestung."},
         {id:"g_guard",tree:"general",area:"survive",name:"Standhaft",icon:"icon_v2_201",max:3,req:[["g_wall",2]],fx:{dr:.015},desc:"{dr}% weniger Schaden."},
         {id:"g_last",tree:"general",area:"survive",mid:true,name:"Ueberlebenswille",icon:"icon_v2_215",max:1,req:[["g_guard",2]],fx:{last_stand:1},desc:"Mittlerer Knoten. Einmal je Lauf: Ein toedlicher Treffer laesst dich mit 1 Leben zurueck, danach 1,5 s unverwundbar."},
+        // K54 (10.12.2026): the value passives Kriegeratem (309) and Notwehr (312) became medium nodes with the values of
+        // their first rank (scripts/abilities_v3, ab3_breath_combo, ab3_desperate); Erneuerung (301) is the regeneration of
+        // talents and equipment. First values, untested.
+        {id:"g_warbreath",tree:"general",area:"survive",mid:true,name:"Kriegeratem",icon:"icon_v2_205",max:1,req:[["g_blood",2]],fx:{war_breath:1},desc:"Mittlerer Knoten. Jeder Kombo-Abschluss heilt 0,75 Leben je getroffenem Gegner in der Naehe (hoechstens 6)."},
+        {id:"g_despair",tree:"general",area:"survive",mid:true,name:"Notwehr",icon:"icon_v2_218",max:1,req:[["g_guard",2]],fx:{despair:1},desc:"Mittlerer Knoten. Unter 35 % Leben laeufst du 20 % schneller, und deine Abklingzeiten laufen doppelt so schnell."},
         {id:"g_heart",tree:"general",area:"survive",name:"Grosses Herz",icon:"icon_v2_205",max:3,req:[["g_mend",1]],fx:{max_hp:8},desc:"+{max_hp} maximales Leben."},
         {id:"g_blood",tree:"general",area:"survive",name:"Heilendes Blut",icon:"icon_v2_215",max:3,req:[["g_heart",2]],fx:{regen:.15},desc:"+{regen} Leben pro Sekunde."},
         {id:"g_titan",tree:"general",area:"survive",name:"Titanenkraft",icon:"icon_v2_205",max:3,req:[["g_blood",2]],fx:{max_hp:12},desc:"+{max_hp} maximales Leben."},
@@ -180,8 +185,10 @@ function talent_area(_id) {
     return "fight"; // the large nodes and the weapon values that lead to them
 }
 /// Large nodes (user orders 28. and 29.11.2026): entries of talent_definitions with big:true. Ranks cost talent points
-/// and give the auto hits; an element version is bought once with particles of its element (scripts/elements), is owned
-/// for ever and changes the hits of this node. One owned version is active, switching is free.
+/// and give the auto hits. Since K54 (10.12.2026) a node takes its element only for the run: a full element orb goes
+/// onto it at a level up once all its ranks are learned (scripts/elements, element_orb_options); a second orb of another
+/// element fuses with the first (every hit also ignites their reaction, rx_fused_pair). Until then an element version
+/// was bought for good with particles of its element.
 function talent_big_definitions() {
     static out=undefined;
     if(is_undefined(out)){out=[];var d=talent_definitions();for(var i=0;i<array_length(d);i++)if(variable_struct_exists(d[i],"big"))array_push(out,d[i]);}
@@ -199,51 +206,42 @@ function talent_big_for_hit(_k) {
 }
 /// The first large node of the current class ("" if it has none).
 function talent_core_id() {return talent_big_for_hit(1);}
-/// Elements that have versions (prototype: fire, ice, lightning).
-function talent_big_elements() {
-    static out=undefined;
-    if(is_undefined(out)){out=[];var e=element_definitions();for(var i=0;i<ELEMENT_COUNT;i++)if(e[i].ready)array_push(out,i);}
-    return out;
-}
-function talent_big_key(_id,_el) {return _id+"."+element_definitions()[clamp(_el,0,ELEMENT_COUNT-1)].id;}
-function talent_big_owned(_id,_el) {return _el>=0 && variable_struct_exists(element_state().owned,talent_big_key(_id,_el));}
-/// Reached: every rank of the node is bought in this run (user order 29.11.2026: the element choice opens only when
-/// the normal ranks are complete; before, one rank was enough). Only then the node takes an element; owned versions
-/// stay owned.
+/// Elements a node can take: all seven (K54; fire, ice and lightning have their own weapon versions, the others play
+/// the archetype of the forms, weapon_element_hit).
+function talent_big_elements() {static out=[0,1,2,3,4,5,6];return out;}
+/// Reached: every rank of the node is bought in this run (user order 29.11.2026: the element opens only when the normal
+/// ranks are complete).
 function talent_big_reached(_id) {var d=talent_find(_id);return is_struct(d) && variable_struct_exists(d,"big") && talent_rank(_id)>=d.max;}
-/// Active version: element index or -1.
-function talent_big_active(_id) {
-    var s=element_state();if(!variable_struct_exists(s.active,_id))return -1;
-    var el=element_index(s.active[$ _id]);
-    return (el>=0 && talent_big_owned(_id,el)) ? el : -1;
-}
-/// "" when the version can be bought now, otherwise a readable German reason.
+/// Elements of the node in this run (element indices, at most two; reset with every run).
+function talent_big_els(_id) {var s=element_state();return variable_struct_exists(s.node_els,_id) ? s.node_els[$ _id] : [];}
+/// Active element of the node (the first one) or -1.
+function talent_big_active(_id) {var e=talent_big_els(_id);return array_length(e)>0 ? e[0] : -1;}
+/// "" when the node can take element _el now, otherwise a readable German reason. A second element needs a reaction
+/// with the first (same rule as the forms, fm_can_take).
 function talent_big_block_reason(_id,_el) {
     var d=talent_big_find(_id);if(!is_struct(d) || _el<0 || _el>=ELEMENT_COUNT)return "Unbekannter Knoten";
     if(!talent_applies(d))return "Gehoert zu einer anderen Klasse";
     if(variable_struct_exists(d,"no_element"))return "Platzhalter: noch keine Elementarversion";
-    if(!element_definitions()[_el].ready)return "Dieses Element hat noch keine Version";
-    if(talent_big_owned(_id,_el))return "Bereits erworben";
     if(!talent_big_reached(_id))return "Erst alle Raenge des Knotens erlernen";
-    if(element_stock(_el)<d.cost)return "Zu wenig "+element_name(_el)+"-Partikel";
+    var e=talent_big_els(_id);
+    if(array_contains(e,_el))return "Traegt dieses Element schon";
+    if(array_length(e)>=2)return "Traegt schon zwei Elemente";
+    if(array_length(e)==1 && !is_struct(rx_pair(e[0],_el)))return "Keine Reaktion mit "+element_name(e[0]);
     return "";
 }
-function talent_big_buy(_id,_el) {
+/// Puts element _el onto the node for this run (from an orb). Returns false when it cannot take it.
+function talent_big_give(_id,_el) {
     if(talent_big_block_reason(_id,_el)!="")return false;
-    var d=talent_big_find(_id),s=element_state();
-    if(!element_spend(_el,d.cost))return false;
-    s.owned[$ talent_big_key(_id,_el)]=true;
-    if(talent_big_active(_id)<0)s.active[$ _id]=element_definitions()[_el].id; // the first version starts working at once
-    element_save();
+    var s=element_state(),e=talent_big_els(_id);
+    s.node_els[$ _id]=array_length(e)==0 ? [_el] : [e[0],_el];
     if(instance_exists(ObjectPlayer))apply_passives(ObjectPlayer);
     return true;
 }
-/// Switch the active version (free, immediate, nothing is lost). _el -1 switches the node off.
+/// Test and scene helper: sets the element of the node directly (-1 clears it), without the orb and without the rank rule.
 function talent_big_set_active(_id,_el) {
     var s=element_state();
-    if(_el<0){if(variable_struct_exists(s.active,_id))variable_struct_remove(s.active,_id);}
-    else {if(!talent_big_owned(_id,_el))return false;s.active[$ _id]=element_definitions()[_el].id;}
-    element_save();
+    if(_el<0){if(variable_struct_exists(s.node_els,_id))variable_struct_remove(s.node_els,_id);}
+    else s.node_els[$ _id]=[clamp(_el,0,ELEMENT_COUNT-1)];
     if(instance_exists(ObjectPlayer))apply_passives(ObjectPlayer);
     return true;
 }
@@ -464,7 +462,6 @@ function talent_menu_step() {
     }
     // Escape first puts down an item that is being dragged, a second Escape closes the menu
     if(menu && (keyboard_check_pressed(vk_escape) || pad_pressed("back")) && variable_global_exists("eq_drag") && is_struct(global.eq_drag)){equipment_drag_cancel();fg_sfx("ui_back");return true;}
-    if(menu && (keyboard_check_pressed(vk_escape) || pad_pressed("back")) && pause_tab_get()==PAUSE_TAB_TALENTS && tv3_state().radial!=""){tv3_state().radial="";fg_sfx("ui_back");return true;} // Escape closes the element ring first
     return false;
 }
 function talent_frame_panel(_x,_y,_w,_h,_accent) {
@@ -534,6 +531,7 @@ function talent_stat_labels() {
         ["dodge_cd","Rolle frueher bereit",2,"Die Ausweichrolle ist frueher wieder bereit."],["dodge_pct","Ausweichdistanz",1,"Die Rolle traegt dich weiter."],
         ["jump_pct","Sprungweite",1,"Weitere Spruenge bei gleicher Dauer."],["land_pct","Kuerzere Erholung",1,"Kuerzere Pause nach Landung und Rolle."],
         ["pickup","Sammelradius (px)",0,"Partikel und Fundstuecke kommen aus groesserer Entfernung."],["last_stand","Ueberlebenswille",3,"Einmal je Lauf rettet dich ein toedlicher Treffer mit 1 Leben."],
+        ["war_breath","Kriegeratem",3,"Kombo-Abschluesse heilen je getroffenem Gegner in der Naehe."],["despair","Notwehr",3,"Unter 35 % Leben schneller, Abklingzeiten doppelt so schnell."],
         ["weapon_hit","Auto-Hits",4,"Freigeschaltete Auto-Hits der Startwaffe."]];
     return L;
 }

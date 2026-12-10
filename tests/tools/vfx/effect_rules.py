@@ -10,7 +10,9 @@ FAIL on anything outside the exception list (tests/tools/vfx/effect_exceptions.j
 Every exception carries a status:
   "bleibt"            no effect shape (hit geometry, shadow, bar, marker, light, weather, figure, world, menu);
   "wartet auf Codex"  the shape is ordered (FirstGame_ArtPack/vfx/AUFTRAG_CODEX_EFFEKTE_RAUM_2026-12.md);
-  "Einbau offen"      Codex delivered the shape, the game still draws the old picture (docs/Bugs & Ideen.md)
+  "Einbau offen"      Codex delivered the shape, the game still draws the old picture (docs/Bugs & Ideen.md);
+  "Technik (Claude)"  a technique Claude designs and builds itself (user 09.12.2026, AGENTS.md "Arbeitsteilung mit Codex"):
+                      the forms and elements as pixel swarms, each look approved on a concept image first
 and the number of calls the function may hold. More calls than listed, or a function that is not listed, fails.
 Scripts under "ui_scripts" (menus, HUD) are skipped as a whole.
 
@@ -24,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 LIST = Path(__file__).with_name('effect_exceptions.json')
-STATUS = ('bleibt', 'wartet auf Codex', 'Einbau offen')
+STATUS = ('bleibt', 'wartet auf Codex', 'Einbau offen', 'Technik (Claude)')
 PRIM = re.compile(r'\b(?:draw_circle|draw_ellipse|draw_line|draw_line_width|draw_rectangle|draw_triangle|draw_roundrect|'
                   r'draw_primitive_begin|draw_point|draw_arrow)(?:_color|_colour|_ext)?\s*\(')
 PIXEL = re.compile(r'\b(?:vfx_px|vfx_pixel_ring|vfx_pixel_shard|vfx_pixel_streak|vfx_pixel_line|hzd_px|hzd_seg|hzd_stroke)\s*\(')

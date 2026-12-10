@@ -4,6 +4,12 @@ updated: 2026-12-10
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-10 · Claude · K54 Formen und Elementkugeln
+- Neues Skript `scripts/forms` (`fm_`): 10 aktive Formen (401–410) und 5 passive (501–505) sind die einzigen Angebote; die bisherigen Fähigkeiten sind Fassungen (Katalog `pool:false`, `form`, `form_el`). Erstes Element → Fassung oder Archetyp, zweites → Fusion (nur mit Reaktion). Technik „Kern mit Schwarm“, Bodenteile im Bodenpass unter den Figuren, Pixelpakete zu 480 Ecken; 15 Symbole `icon_form_*` (`tests/tools/art/build_form_icons.py`).
+- Elementkugeln: nach der Karte des Stufenaufstiegs je volle Kugel ein Schritt „Wohin geht X?“ (`element_orb_options`/`_take`, `ObjectController` Step, Karten in `spell_ui_v2`); Ziel Eintrag oder großer Knoten (nur im Lauf, zweites Element = Fusion bei Waffentreffern, `rx_fused_pair`). Entfernt: dauerhafter Vorrat, Elementdatei, Ring im Talentbaum, Teststock, Fusionskarte auf Rang 9. Kriegeratem und Notwehr als mittlere Talentknoten.
+- Tests und Werkzeuge: `feature_harness`, `boss_v2_harness`, `level_harness`, `world_harness`, `scene_harness` (Szene `formsheet`), `ui_shot_harness`, `record_scene.py`, `native_mc_harness`, `analyze_career.py`, Effektregeln (Status „Technik (Claude)“).
+- Doku: [[Zauber & Passiva]], [[Elemente]], [[Talente]], [[Progression & Level-up]], [[UI, HUD & Menüs]], [[Spielstände & Titelmenü]], [[Speichern & Einstellungen]], [[Rendering & Pixelraster]], [[Welt 3D]], [[Effekt-Bestand]], [[Tests & QA]], [[Progression & Builds]], [[Visuelles Leitbild & Animation]], [[DECISIONS]], [[Bugs & Ideen]], Roadmap.
+
 ### 2026-12-10 · Claude · Alte Arkanistin entfernt, Ordner der Arkanistin und des Fuchses getrennt
 - Hinweis des Nutzers: im Ressourcenbaum lagen alte und neue Arkanistin und der Fuchs durcheinander. Im Spiel war nur die neue Figur zu sehen (`player_actor` → `arcanist`).
 - Entfernt: 80 Sprites `spr_fg_mage_*` (Mädchen mit Zopf, Import vom 29.11.), toter Zweig `mage` in `scripts/player_artpack`, Eintrag `mage` in `import_character_models.py`. Ordner: `Sprites/Charaktere/Arkanistin` (Figur) und `Arkanistin/Fuchs` (`ide_folders.py`).

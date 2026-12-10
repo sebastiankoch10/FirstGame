@@ -8,10 +8,13 @@ function spell_choices_v2(_source) {
     var upgrades=[],fresh=[],catalog=spell_catalog();
     for(var i=0;i<array_length(catalog);i++) {
         var d=catalog[i];if(!d.implemented || !spell_in_pool(d))continue;
-        var lv=spell_level(d.id),list=d.type==SPELL_TYPE.ACTIVE ? global.active_spells : global.passive_spells;
+        // K54: the pool holds the neutral forms; a form that took an element may be its Fassung now (Feuerball for
+        // Geschoss): the upgrade is offered for what the entry is
+        var e=fm_entry_of_form(d.id),sid=is_struct(e) ? e.id : d.id;
+        var lv=is_struct(e) ? e.level : 0,list=d.type==SPELL_TYPE.ACTIVE ? global.active_spells : global.passive_spells;
         if(lv>=9 || (lv==0 && array_length(list)>=spell_slot_limit(d.type==SPELL_TYPE.ACTIVE)))continue;
-        var option={id:d.id,name:spell_title(d.id),type:d.type==1 ? "active" : "passive",level:lv};
-        if(spell_variant_rank(lv+1) && is_array(spell_variant_defs(d.id)))option.variants=spell_variant_options(d.id,lv+1,option.type); // choice rank (02.12.2026)
+        var option={id:sid,name:spell_title(sid),type:d.type==1 ? "active" : "passive",level:lv};
+        if(spell_variant_rank(lv+1) && is_array(spell_variant_defs(sid)))option.variants=spell_variant_options(sid,lv+1,option.type); // choice rank (02.12.2026)
         if(lv>0)array_push(upgrades,option);else array_push(fresh,option);
     }
     var options=[];
@@ -27,11 +30,10 @@ function spell_choices_v2(_source) {
         var pool=use_upgrade ? upgrades : fresh,n=spell_choice_random(array_length(pool));array_push(options,pool[n]);
         if(use_upgrade)array_delete(upgrades,n,1);else array_delete(fresh,n,1);
     }
-    // reactions (02.12.2026): a possible fusion always takes the last card; a gift ("Gabe") is rare: one in eight
-    // level-ups and at most one per run (03.12.2026; one in three and any number before)
-    var rxo=rx_offers(),fus=[],duo=[];for(var i=0;i<array_length(rxo);i++)if(rxo[i].type=="fusion")array_push(fus,rxo[i]);else array_push(duo,rxo[i]);
-    if(array_length(fus)>0){var pick=fus[spell_choice_random(array_length(fus))];if(array_length(options)>=3)options[2]=pick;else array_push(options,pick);}
-    else if(array_length(duo)>0 && spell_choice_random(8)==0){var pick=duo[spell_choice_random(array_length(duo))];if(array_length(options)>=3)options[2]=pick;else array_push(options,pick);}
+    // reactions (02.12.2026): a gift ("Gabe") is rare: one in eight level-ups and at most one per run (03.12.2026; one
+    // in three and any number before). The fusion card of two abilities on rank 9 is gone since K54 (a second orb).
+    var duo=rx_offers();
+    if(array_length(duo)>0 && spell_choice_random(8)==0){var pick=duo[spell_choice_random(array_length(duo))];if(array_length(options)>=3)options[2]=pick;else array_push(options,pick);}
     // An empty active build always has at least one actual attack to choose from.
     if(array_length(global.active_spells)==0 && array_length(options)>0) {
         var has_active=false;for(var i=0;i<array_length(options);i++)if(options[i].type=="active")has_active=true;
@@ -41,8 +43,10 @@ function spell_choices_v2(_source) {
     for(var i=array_length(options)-1;i>0;i--){var j=spell_choice_random(i+1),temp=options[i];options[i]=options[j];options[j]=temp;}
     // complete build (every ability on rank 9): the information card
     if(array_length(options)==0)options=[{id:-1,name:"Build vollstaendig",type:"info",level:9}];
+    // K54: a full element orb with nowhere to go first (no form taken yet) waits; one that has a target comes after the card
+    if(_source=="levelup" && array_length(options)==1 && options[0].type=="info"){var oo=element_orb_options();if(array_length(oo)>0)options=oo;}
     global.spell_options=options;global.selected_spell_index=0;global.choice_open=false;global.choice_mouse_armed=false;
     global.levelup_active=_source=="levelup";global.chest_collected=_source=="chest";global.game_paused=true;
 }
 function spell_type_color(_sid) {var d=GetSpellData(_sid);return is_struct(d) && d.type==2 ? make_color_rgb(191,132,242) : make_color_rgb(87,211,242);}
-function spell_choice_badge(_option) {if(_option.type=="fusion")return "FUSION";if(_option.type=="duo")return "GABE";return _option.type=="info" ? "MAXIMUM" : (variable_struct_exists(_option,"variant") ? "WAHL" : (variable_struct_exists(_option,"variants") ? "WAHLRANG" : (_option.level>0 ? "UPGRADE" : "NEU")));}
+function spell_choice_badge(_option) {if(_option.type=="orb")return variable_struct_exists(_option,"pv") && _option.pv.fusion ? "FUSION" : "ELEMENT";if(_option.type=="duo")return "GABE";return _option.type=="info" ? "MAXIMUM" : (variable_struct_exists(_option,"variant") ? "WAHL" : (variable_struct_exists(_option,"variants") ? "WAHLRANG" : (_option.level>0 ? "UPGRADE" : "NEU")));}

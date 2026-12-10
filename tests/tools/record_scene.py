@@ -56,6 +56,8 @@ SCENES = {
     'world': dict(start=0, frames=200, every=8, crop='0', scale=1.0),
     # the 12 active abilities of the pool at --spell-level in one build: 3 frames each (0.25 / 0.75 / 1.25 s after the cast)
     'spellsheet': dict(start=20, frames=36, every=30, crop='560x315', scale=1.0),
+    # K54: the ten active and five passive forms at --spell-level with element --element (-1 steel), 3 frames each
+    'formsheet': dict(start=20, frames=45, every=30, crop='560x315', scale=1.0),
     # every attack of the dragon, four moments each, then four timed fights (user 02.12.2026); the scene ends itself
     'dragonsheet': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=1500),
     # films of the reworked dragon attacks with depth effects, each from its announcement to its end (user 02.12.2026)
@@ -161,9 +163,16 @@ SPELL_SHEET = [(101, 'Feuerball'), (103, 'Kettenblitz'), (104, 'Frostnova'), (11
                (123, 'Frostlanze'), (124, 'Sturmtotem')]
 
 
-def spell_grid(frames: list[Path], out: Path, crop: str, level: int) -> str:
-    """Labelled grid for the spellsheet scene: one row per two spells, three moments each (SPELL_SHEET)."""
+# the forms in the order of the formsheet scene (K54, scripts/forms)
+FORM_SHEET = [(401, 'Geschoss'), (402, 'Faecher'), (403, 'Strahl'), (404, 'Kette'), (405, 'Nova'), (406, 'Regen'), (407, 'Flaeche'),
+              (408, 'Wirbel'), (409, 'Welle'), (410, 'Beschwoerung'), (501, 'Aura'), (502, 'Schild'), (503, 'Begleiter'), (504, 'Schritt'),
+              (505, 'Wall')]
+
+
+def spell_grid(frames: list[Path], out: Path, crop: str, level: int, sheet_list=None, name='spellsheet', tag='') -> str:
+    """Labelled grid for the spellsheet and formsheet scenes: one row per two entries, three moments each."""
     from PIL import ImageDraw
+    SPELL_SHEET = sheet_list or globals()['SPELL_SHEET']
     w, h = (int(v) for v in crop.split('x'))
     tw, th = w // 2, h // 2
     sheet = Image.new('RGB', (tw * 6, (th + 14) * ((len(SPELL_SHEET) + 1) // 2)), (20, 20, 20))
@@ -176,8 +185,8 @@ def spell_grid(frames: list[Path], out: Path, crop: str, level: int) -> str:
         x, y = ((k % 2) * 3 + m) * tw, (k // 2) * (th + 14)
         sheet.paste(im, (x, y + 14))
         if m == 0:
-            d.text((x + 3, y + 1), f'{SPELL_SHEET[k][0]} {SPELL_SHEET[k][1]} L{level}', fill=(240, 220, 150))
-    p = out / 'spellsheet.png'
+            d.text((x + 3, y + 1), f'{SPELL_SHEET[k][0]} {SPELL_SHEET[k][1]} L{level}{tag}', fill=(240, 220, 150))
+    p = out / f'{name}.png'
     sheet.save(p)
     return str(p)
 CLASSES = {'sword': 'Sword', 'schwertmeister': 'Sword', 'mage': 'Mage', 'arkanistin': 'Mage', 'ranger': 'Ranger', 'waldlaeufer': 'Ranger'}
@@ -319,6 +328,10 @@ def main():
     info = assemble(frames, work, cfg['crop'], cfg['scale'], max(1, cfg['every']), a.gif)
     if a.scene == 'spellsheet':
         info['spellsheet'] = spell_grid(frames, work, cfg['crop'], max(1, min(9, a.spell_level)))
+    if a.scene == 'formsheet':
+        els = ['Feuer', 'Eis', 'Blitz', 'Wind', 'Erde', 'Licht', 'Dunkel']
+        info['formsheet'] = spell_grid(frames, work, cfg['crop'], max(1, min(9, a.spell_level)), FORM_SHEET, 'formsheet',
+                                       ' ' + (els[a.element] if 0 <= a.element < 7 else 'Stahl'))
     for p in frames:
         p.unlink()
     info.update(scene=a.scene, macros=macros, seconds=round(time.time() - started), status='PASS', exceptions=result.get('exceptions'))

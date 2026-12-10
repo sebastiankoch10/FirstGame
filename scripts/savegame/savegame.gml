@@ -21,7 +21,6 @@ function savegame_persistent() {
 }
 function savegame_file(_slot) {return "firstgame_slot"+string(_slot)+".ini";}
 function savegame_talent_file() {return "firstgame_slot"+string(savegame_state().slot)+"_talents.ini";}
-function savegame_element_file() {return "firstgame_slot"+string(savegame_state().slot)+"_elements.ini";}
 function savegame_gear_file() {return "firstgame_slot"+string(savegame_state().slot)+"_gear_"+string_lower(talent_class_key())+".json";} // one file per class
 function savegame_blank(_slot) {
     return {slot:_slot,xp:0,runs:0,seconds:0,bonus:0,legacy:0,cleared:0,created:"",last:"",dirty:false,timer:0,
@@ -71,7 +70,6 @@ function savegame_write() {
 function savegame_select(_slot) {
     var old=savegame_state();
     if(old.dirty)savegame_write();
-    element_save();
     var s=savegame_blank(clamp(_slot,1,SAVE_SLOTS));global.save=s;
     if(savegame_persistent()) {
         if(!file_exists(savegame_file(s.slot))) {
@@ -84,11 +82,9 @@ function savegame_select(_slot) {
             ini_close();
         }
     } else s.created=savegame_stamp();
-    element_state().loaded="";element_load(); // the elemental stock of this slot
     return s;
 }
 function savegame_adopt_old(_s) {
-    if(file_exists("firstgame_elements.ini") && !file_exists(savegame_element_file()))file_copy("firstgame_elements.ini",savegame_element_file());
     if(file_exists("firstgame_talents.ini") && !file_exists(savegame_talent_file())) {
         file_copy("firstgame_talents.ini",savegame_talent_file());
         var most=0,classes=["Sword","Mage","Ranger","Samurai"];
@@ -104,7 +100,7 @@ function savegame_delete(_slot) {
     var files=[savegame_file(_slot),"firstgame_slot"+string(_slot)+"_talents.ini","firstgame_slot"+string(_slot)+"_elements.ini"];
     var gear_classes=["sword","mage","ranger","samurai"];for(var i=0;i<array_length(gear_classes);i++)array_push(files,"firstgame_slot"+string(_slot)+"_gear_"+gear_classes[i]+".json");
     for(var i=0;i<array_length(files);i++)if(file_exists(files[i]))file_delete(files[i]);
-    if(savegame_state().slot==_slot){global.save=savegame_blank(_slot);element_state().loaded="";}
+    if(savegame_state().slot==_slot)global.save=savegame_blank(_slot);
     return true;
 }
 /// Experience of a collected particle goes to the account at once (shown at the end of the run). Test mode and review
@@ -142,7 +138,7 @@ function savegame_run_end(_reason) {
         run_level:variable_global_exists("current_level") ? global.current_level : 1,xp0:s.xp-s.run_xp,xp1:s.xp,t:0,counts:s.run_counts};
     sum.points=sum.level1-sum.level0;
     if(s.run_counts){s.runs++;s.seconds+=sum.seconds;s.dirty=true;}
-    element_save();talent_account_sync();if(talent_persistent())talent_save();
+    talent_account_sync();if(talent_persistent())talent_save();
     savegame_write();
     global.run_summary=sum;
     return sum;
@@ -150,7 +146,7 @@ function savegame_run_end(_reason) {
 /// Closing the window or Alt+F4 (Game End event): the running run counts like a death, everything is written.
 function savegame_flush() {
     if(savegame_state().run_open)savegame_run_end("quit");
-    else {element_save();equipment_save();if(savegame_state().dirty)savegame_write();}
+    else {equipment_save();if(savegame_state().dirty)savegame_write();}
 }
 /// Test helper (title talent screen): extra talent points for trying builds; -1 takes all of them back again.
 function savegame_bonus(_amount) {
@@ -163,8 +159,8 @@ function savegame_time_text(_seconds) {var m=floor(_seconds/60);return m>=60 ? s
 
 // ---------------------------------------------------------------- end of a run
 /// The end screen shows what the run brought in (user 30.11.2026, model: the end of a Vampire Survivors run): the
-/// particles of the run fly into the crystals of their elements, which fill; then the experience bar of the account
-/// runs up and shows the talent points won. Placeholder look built from the menu blocks; a click skips the animation.
+/// particles of the run fill the crystals of their elements (since K54, 10.12.2026, only a statistic of the run: elements
+/// no longer stay after the run); then the experience bar of the account runs up and shows the talent points won. Placeholder look built from the menu blocks; a click skips the animation.
 function run_end_step() {
     var sum=variable_global_exists("run_summary") ? global.run_summary : undefined;if(!is_struct(sum))return;
     sum.t+=clamp(delta_time/1000000,0,.1);
