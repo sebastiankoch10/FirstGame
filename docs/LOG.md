@@ -4,6 +4,10 @@ updated: 2026-12-10
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-10 · Claude · Spieltest 10.12. abends: gesammelt, Plan abgenickt
+- Diktat des Nutzers als Punkte 58–67 in [[Bugs & Ideen]]; Plan mit Antworten des Nutzers: Partikel, Elementarbehältnis (im Lauf) und Elementarkonto (dauerhaft) getrennt, Ziehmenü statt Kugelschritt, Stufenaufstieg und Fusion wie vor K54, alle Elemente je Level (80/20), Talente jederzeit, Pflicht 30 FPS, Formen mit Identität als Entwurf.
+- Doku: [[Progression & Builds]] (neuer Abschnitt, Ersetztes markiert), [[Technische Architektur]] 6, [[DECISIONS]], Roadmap K56–K62, [[Bugs & Ideen]], HANDOFF. Kein Code.
+
 ### 2026-12-10 · Claude · K54 Formen und Elementkugeln
 - Neues Skript `scripts/forms` (`fm_`): 10 aktive Formen (401–410) und 5 passive (501–505) sind die einzigen Angebote; die bisherigen Fähigkeiten sind Fassungen (Katalog `pool:false`, `form`, `form_el`). Erstes Element → Fassung oder Archetyp, zweites → Fusion (nur mit Reaktion). Technik „Kern mit Schwarm“, Bodenteile im Bodenpass unter den Figuren, Pixelpakete zu 480 Ecken; 15 Symbole `icon_form_*` (`tests/tools/art/build_form_icons.py`).
 - Elementkugeln: nach der Karte des Stufenaufstiegs je volle Kugel ein Schritt „Wohin geht X?“ (`element_orb_options`/`_take`, `ObjectController` Step, Karten in `spell_ui_v2`); Ziel Eintrag oder großer Knoten (nur im Lauf, zweites Element = Fusion bei Waffentreffern, `rx_fused_pair`). Entfernt: dauerhafter Vorrat, Elementdatei, Ring im Talentbaum, Teststock, Fusionskarte auf Rang 9. Kriegeratem und Notwehr als mittlere Talentknoten.
@@ -140,7 +144,3 @@ updated: 2026-12-10
 - Geändert: `hydra_attacks`, `hydra_boss`, `dragon_ultimate`, `boss_framework_v2`, `run_lives`, `level_worlds`; Tests `boss_harness` (Lauf `hydra`), `world_harness`, `scene_harness` (`dragonult --boss hydra`); `write_boss_catalog.py` (Hydra im [[Bosskatalog]]).
 - Stufe 3 PASS (boss 287 mit 52 im Lauf `hydra`; feature erst nach Neulauf, wackelnde Prüfung eingetragen). `qa` und `visual-qa`; ihre Befunde sind behoben oder eingetragen. [[Boss-Design]] E4, [[DECISIONS]], [[Bosse]], [[Level & Welten]], [[Tests & QA]], [[Spielablauf & Zustände]], [[Bugs & Ideen]], LOG archiviert.
 
-### 2026-12-08 · Claude · Hydra Teil 2: Arena und acht Mechaniken als 3D-Körper
-- Halbkreis-Arena mit steigender Flut, acht Mechaniken (Kopfreihe, Ringwelle, Geysir, Kreuzatem, Schachbrett auf den Fliesen, Schwerer Biss, Nebel, Steigende Flut) als 3D-Körper mit eigenem Shader und 18 Tönen; Spritzer an der Wasserlinie, Ausbrüche decken ihre Trefferfläche.
-- Neu: `scripts/hydra_attacks`, `scripts/hydra_fx`, `shaders/sh_hydra_fx`, `sounds/sfx_fg_hydra_*`, `Audio/Bosses/hydra_*.wav`, `Audio/Sources/compose_hydra.py`. Geändert: `hydra_boss`, `boss_framework_v2`, `boss_hazards_v2`, `hazard_looks`, `fx_attacks`, `world3d`, `audio_manager`, `run_lives`, `sh_hydra_neck`, `tests/world_harness.gml`.
-- Stufe 3 PASS (world 210 Prüfungen mit Fall `hydra`), Aufnahmen je Mechanik PASS; `qa` und dreimal `visual-qa`. [[Boss-Design]] E4, [[DECISIONS]], [[Bosse]], [[Bugs & Ideen]] nachgezogen.

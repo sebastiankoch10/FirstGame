@@ -280,6 +280,7 @@ Rückfall: Sind die Shader nicht kompiliert, entfällt die Nachbearbeitung.
 | Budget | Ist | Ziel |
 |---|---|---|
 | Bildzeit bei 150 Gegnern und Bosskampf | 16,7 ms (VSync) | ≤ 12 ms CPU+GPU ohne VSync auf dem Entwicklungsrechner |
+| **Mindestbildrate (Pflicht, Nutzer 10.12.2026 abends)** | eingebrochen bei vielen Geschossen der Rares (Spieltest 10.12.) | **immer mindestens 30 FPS** (Bildzeit ≤ 33 ms), auch im schlimmsten Fall; geprüft in der perf-Suite (Szenario Rare-Salve, K61) |
 | Partikel gleichzeitig | 420 (Grenze); seit 26.11. abends zusätzlich `fx_particles` 420 / 1.000 / 1.800 (Niedrig / Mittel / Hoch) | Messung in der perf-Suite |
 | Lichtquellen | 72 | unverändert |
 | Stimmen | 16 (2 je Cue) | unverändert plus Ereignisschicht |

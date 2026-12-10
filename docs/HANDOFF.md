@@ -5,32 +5,34 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 10.12.2026 (abends)** · Rest des Spieltests 09.12. abends ohne Codex (Nutzer: „kein codex, für diesen auftrag machst du das“; gefragt nur bei Konzeptbildern). Committet: Teil 1, K53 Kugelhagel, K55 HUD, K52 Auto-Hits als Band, Aufräumen Arkanistin und als letzter Block **K54 Formen und Elementkugeln**. Damit ist der Spieltest 09.12. abends umgesetzt ([[Roadmap & Vertical Slice]] K51–K55).
+**Zuletzt dran: Claude, 10.12.2026 (abends)** · K54 Formen und Elementkugeln ist committet (Stufe 3 PASS). Danach hat der Nutzer gespielt und diktiert; der Plan dazu ist abgenickt und steht im Kanon. **Die Umsetzung läuft in einer neuen Sitzung.**
+
+## Als Nächstes: Spieltest 10.12. abends ([[Roadmap & Vertical Slice]] K56–K62, je ein Commit)
+- **Soll:** [[Progression & Builds]] „Elementarbehältnisse, Elementarkonto und Fusion“, [[Technische Architektur]] 6 (mindestens 30 FPS), [[DECISIONS]] 10.12. abends; Wünsche im Wortlaut: [[Bugs & Ideen]] 58–67.
+- **Reihenfolge:**
+  1. K56 Ladepunkte der Samurai (von links, einer je Ladung; heute zählen beide Gruppen dieselbe Ladung in `hud_combo_draw`) und Partikel-Knöpfe im Testmenü.
+  2. K57 Stufenaufstieg wieder drei Karten; Elementarbehältnisse im Kreis mit Ziehmenü; alle Elemente je Level (80/20), Eliten mit fremdem Element. **Vorher drei Konzeptbilder** (Kreis, Ziehmenü); gefragt wird nur dort.
+  3. K58 Fusion wieder nur aus zwei aktiven auf Rang 9 (Fusionskarte wie vor K54).
+  4. K59 Elementarkonto je Element und Ring an großen Knoten zurück (Code vor K54 im Git: Commit vor `cea2dae90`).
+  5. K60 Talente jederzeit.
+  6. K61 Leistung: messen (perf-Suite, Szenario Rare-Salve), Rares etwa halb so viele Geschosse, `BP_CAP` 300, gebündelt zeichnen.
+  7. K62 Designentwurf „Formen mit Identität“ (alle Formen × 7 Elemente, Fantasienamen); nur Entwurf.
+- **Nicht jetzt:** YYC-Compiler (Nutzer: später).
 
 ## Stand
 - **Welt:** nur 3D (`RoomMenu`, `RoomWorld3D`); Akt 1 Wald → Tempel → Versunkener Tempel ([[Level & Welten]]).
-- **K54 ([[Zauber & Passiva]] „Formen und Fassungen“, [[Elemente]]):**
-  - Angeboten werden nur 10 aktive und 5 passive Formen (`scripts/forms`); die bisherigen Fähigkeiten sind Fassungen.
-  - Volle Elementkugel → Schritt „Wohin geht X?“ nach der Karte des Stufenaufstiegs: auf eine Form (erstes Element: Fassung oder Archetyp, zweites: Fusion) oder auf einen großen Talentknoten (nur im Lauf).
-  - Kein dauerhafter Elementvorrat mehr; Kriegeratem und Notwehr sind mittlere Talentknoten.
-  - Technik „Kern mit Schwarm“; Bodenteile liegen im 3D-Level unter den Figuren.
-- **Balancing:** Alle Werte der Formen, Archetypen und Kugeln sind erste, ungetestete Designwerte; bestehende Zahlen unverändert.
+- **K54 im Code:**
+  - Formen als einzige Angebote, Fassungen über das erste Element.
+  - Kugelschritt nach dem Stufenaufstieg, Fusion über die zweite Kugel, Knoten nur im Lauf. Diese drei Teile ersetzt K57–K59.
+- **Balancing:** Werte der Formen und Kugeln ungetestet; bestehende Zahlen unverändert.
 
 ## Tests (10.12., K54)
-- **Stufe 3 PASS:** docs, effects, anchors, static, regression 628, feature 1239, boss 287, level 46, visual 30, world 165 (effects nach Eintrag von `forms.fm_q` in die Ausnahmeliste erneut gelaufen).
-- **Aufnahmen:** Formbögen Feuer (Stufe 6) und Stahl (Stufe 1) nach allen Korrekturen, Dunkel und Eis davor; Strahl in der Nähe, Kugelschritt (UI-Shot): PASS.
-- **Prüfer:**
-  - `qa`: 2 Testfehler (`world_harness`, `native_mc_harness`), Text für Erde auf Knoten, Rest in `savegame` und 5 veraltete Notizen: behoben.
-  - `visual-qa`: Bodenteile über Figuren, abgeschnittene Pixelstapel, Säule im Helden, Strahl zu kurz und löchrig, Wirbel als Lichtfleck, Schritt als Block, Begleiter zu klein, Stufenzeile und Textüberlauf im Kugelschritt: behoben. Rest in [[Bugs & Ideen]] (K54 (9), (10)).
-- **Simulationen:** NOT RUN (Kugeltaktung mit Bots offen).
+- **Stufe 3 PASS:** docs, effects, anchors, static, regression 628, feature 1239, boss 287, level 46, visual 30, world 165.
+- **Prüfer:** `qa` und `visual-qa`: Befunde behoben, Rest in [[Bugs & Ideen]] K54 (9), (10).
+- **Simulationen:** NOT RUN.
 
 ## Offen (Information)
-- **K54:**
-  - Werte ungetestet.
-  - Reaktionen der sechs Paare aus Wind, Erde, Licht und Dunkelheit fehlen.
-  - Fassungen noch mit alten Bildern; Klänge der Formen vorläufig.
-  - Fläche und Aura wie im Konzeptbild: Lesen sie sich wie Warnmarker? Bitte im Spiel prüfen ([[DECISIONS]] K54 (i)).
-  - Im Testraum fehlt die Elementwahl für Formen.
-- **K52, K53, K55:** nicht abgenommen, offene Punkte in [[Bugs & Ideen]]. Der alte Schwertmeister `spr_fg_swordsman_*` liegt noch unbenutzt im Projekt.
-- **Wartet auf Codex** (gilt nicht für diesen Auftrag): Samurai-Combos, Symbole der Reaktionen, Morgenstern, Gegner des Versunkenen Tempels, Waldböden.
-- **GameMaker:** Beim Öffnen „Neu laden“ wählen. `ObjectSpawner/Step_0.gml` und die Sortierung der IDE in `FirstGame.yyp` bleiben uncommittet. Commits sind lokal, kein Push.
+- **K54:** Fläche und Aura wie im Konzeptbild, laut visual-qa nah an Warnmarkern ([[DECISIONS]] K54 (i)); Fassungen mit alten Bildern, Klänge vorläufig.
+- **K52, K53, K55:** nicht abgenommen ([[Bugs & Ideen]]). Der alte Schwertmeister `spr_fg_swordsman_*` liegt noch im Projekt.
+- **Wartet auf Codex:** Samurai-Combos, Symbole der Reaktionen, Morgenstern, Gegner des Versunkenen Tempels, Waldböden.
+- **GameMaker:** Beim Öffnen „Neu laden“ wählen. `ObjectSpawner/Step_0.gml` und die IDE-Sortierung in `FirstGame.yyp` bleiben uncommittet. Kein Push.
