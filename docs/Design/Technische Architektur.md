@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, architektur, rendering, animation, performance]
-updated: 2026-12-05
+updated: 2026-12-10
 status: verbindlich als Zielarchitektur; Entscheidungen mit „Offen“ brauchen die Zustimmung des Nutzers
 ---
 # Technische Architektur
@@ -181,15 +181,14 @@ Vorhanden (`boss_choreo`). Künftig als Folge von Zeitachsen (4.1), damit Körpe
 Soll in [[Kampf & Begegnungen]] 10, Ist in [[Level & Welten]].
 - **Entscheidung: derselbe Raum mit dynamischer Schicht**, kein Raumwechsel.
   - Geprüft: `ObjectController` und `ObjectPlayer` sind nicht persistent; ein Raumwechsel mitten im Run würde Run-Zustand, Zauber, Bosse und HUD verlieren und verlangt einen eigenen Umbau.
-  - Der Tempelhof entsteht deshalb im Waldraum außerhalb des Bildes. Die Ruinen-Grafik liegt in einer eigenen Texturgruppe `Level_Ruin`, die zum Übergang geladen (`texture_prefetch`) und mit dem Run freigegeben wird (`texture_flush`).
-  - Für ein späteres Ruinen-Level ist ein eigener Raum sinnvoll (eigener Renderer und Gegnerpool); dafür braucht es persistente Run-Daten.
+  - Der Bossplatz steht deshalb im Grundriss des 3D-Levels von Anfang an (`dwp_prepare_fixed`); der je Lauf im 2D-Wald gebaute Tempelhof samt Texturgruppe `Level_Ruin` ist mit dem 2D-Wald entfernt (09.12.2026).
+  - Für ein Level in einem eigenen Raum braucht es persistente Run-Daten.
 - **Verantwortlichkeiten** (ein Skript `world_progression`, klar getrennte Funktionen statt eigener Systeme):
-  - Generator und Verlauf: Zellraster 32 × 32 (128 px), Regeln ändern sich mit Zeit und Spielerposition; der Run-Seed bleibt.
-  - Umweltgefahren: gemeinsame `bv2`-Gefahren auf der Uhr des Weltobjekts (`ObjectMasterWorld.v2_clock`), Darstellung in `hazard_looks`.
+  - Verlauf: Nebelzone in Schichten von 128 px um den Bossplatz, ein offenes Tor je Lauf aus dem Run-Seed.
   - Gegner: `population_step` unverändert (Spawns am Bildrand, blockierte Punkte werden gemieden).
   - Bossbegegnung: Zeitplan je Level in `level_definitions` (`boss_times`); der Endboss-Slot gehört dem Weltverlauf (`dwp_owns_slot`), der Zeitplan pausiert während des Übergangs (`dwp_schedule_locked`).
-- **Leistung:** Arbeit im 0,1-s-Takt über 72 Zellen, Dickicht nur in einem Ring von fünf Zellen um das Bild, dort lückenlos in jedem Takt (ein Budget ließ im Test eine blockierte Zelle ohne Dickicht ins Bild kommen); Flutfüllung alle 3 s. Gemessen 27.11.: schlimmster Schritt 2,3 ms, die Zahl der Requisiten überstieg den Ausgangsbestand von 1.087 nie.
-- **Grenze des Prototyps:** kein abschnittsweiser Generator. Der Wald bleibt ein fester Raum mit fest platzierten Requisiten; die dynamische Schicht blockiert, bekleidet und baut nur.
+- **Leistung:** Arbeit im 0,1-s-Takt (Tore, Nebel). Offen: Schließt ein Tor, baut `w3_gate_close` Puffer neu; im Zeitraffer der Tests kostete das bis 21,6 ms in einem Bild, in normaler Spielzeit etwa 21 ms (10.12., [[Bugs & Ideen]]).
+- **Grenze:** kein abschnittsweiser Generator; jedes Level ist ein fester Grundriss.
 
 ## 5. Rendering-Entscheidungen
 

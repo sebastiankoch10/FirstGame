@@ -1,4 +1,4 @@
-/// Fully articulated new skeletons. Old monster art is never resolved on the Room1 path.
+/// Fully articulated new skeletons. Old monster art is never resolved.
 function master_skeleton_init() {
     master_skeleton=true;monster_species="master_skeleton";skeleton_role="warrior";
     skeleton_clock=0;skeleton_action="idle";skeleton_direction="down";

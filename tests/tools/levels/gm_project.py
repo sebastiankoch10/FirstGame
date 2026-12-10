@@ -120,7 +120,7 @@ class Project:
 
     def object(self, name, events, persistent=False, sprite=None):
         """events: list of (eventType, eventNum) -> created as empty files if missing."""
-        data = read('objects/ObjectMasterScenery/ObjectMasterScenery.yy')
+        data = read('objects/ObjectSkeletonRemains/ObjectSkeletonRemains.yy')  # a plain object as template
         data['name'] = data['%Name'] = name
         data['spriteId'] = None if sprite is None else {'name': sprite, 'path': f'sprites/{sprite}/{sprite}.yy'}
         data['persistent'] = persistent

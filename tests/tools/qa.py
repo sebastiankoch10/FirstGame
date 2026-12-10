@@ -65,7 +65,7 @@ SUITES = {
                    covers='Spielerfiguren: alle Zustaende in acht Richtungen, Standhoehe im Spiel, Aufnahmen aller Klassen'),
     'world': dict(cmd=['tests/tools/run_native_harness.py', 'world'], report='tests/reports/world-harness-result.json',
                   inputs=['tests/tools/run_native_harness.py', 'tests/world_harness.gml'], minutes=5, dir='world',
-                  covers='Weltverlauf: 2D-Wald (offene Phase, schliessender Wald, Nebel, Tempelhof, Endboss, Level-Ende) und die 3D-Level: Wald (Bausatz, sperrende Staemme, Aussentor, Pfade, Level-Ende), Tempel (Bausatz, Becken, Verschluesse, Zufallszugang, Wechsel ins naechste Level) und Versunkener Tempel (Nebel, Zufallszugang, Saal, Miniboss, Endboss, Level-Ende)'),
+                  covers='Weltverlauf in den 3D-Leveln (der 2D-Wald ist seit 09.12.2026 entfernt): Wald (Bausatz, sperrende Staemme, Aussentor, Pfade, Level-Ende), Tempel (Bausatz, Becken, Verschluesse, Zufallszugang, Wechsel ins naechste Level) und Versunkener Tempel (Nebel, Zufallszugang, Saal, Miniboss, Endboss, Level-Ende)'),
 }
 MAINTAINED = ['regression', 'feature', 'boss', 'level', 'visual', 'world']  # 'classes' deleted 05.12.2026 (legacy mode out)
 # Fast static documentation/hygiene checks (seconds, no build, never cached): vault links, frontmatter, registry,

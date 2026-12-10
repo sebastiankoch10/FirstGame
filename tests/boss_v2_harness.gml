@@ -217,7 +217,6 @@ function bt_dps_tests() {var out=[],classes=["Sword","Mage","Ranger"],ids=["stor
 function bt_menu_tick() {
     if(!variable_global_exists("bt_started")){global.bt_started=true;global.bt_checks=0;global.bt_failures=[];global.bt_metrics={};global.bt_frame=0;global.bt_hold=true;global.bt_dt=1/60;global.bt_bench_freeze=false;global.bt_menu_stage=0;global.bt_stage=0;menu_mode="main";var labels=menu_labels("main"),ti=title_main_index("Testmodus"),ri=title_main_index("Review-Center");bt_check(labels[0]=="Spielen" && labels[ti]=="Testmodus" && string_pos("Review-Center",labels[ri])==1 && ti>0 && ri>ti,"Main menu exposes the development entries Testmodus and Review-Center");menu_activate(ti);bt_check(menu_mode=="boss_test","Boss testen opens the production development menu");return;}
     if(global.bt_menu_stage==0){global.bt_menu_stage=1;return;}
-    global.forest_2d=true; // the 2D forest (Room1): this suite checks it until it is removed (level_room, 06.12.2026)
     menu_mode="main";menu_activate(0);menu_activate(0);menu_activate(0);
 }
 function bt_controller_tick() {

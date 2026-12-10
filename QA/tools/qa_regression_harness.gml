@@ -5,6 +5,11 @@ function qr_mouse(_button){return global.qr_mouse_down;}
 function qr_mouse_pressed(_button){return global.qr_mouse_clicked;}
 function qr_gui_x(_device){return global.qr_gui_x;}
 function qr_gui_y(_device){return global.qr_gui_y;}
+/// 3D level: window position of the injected world mouse (w3_mouse unprojects it again); the camera is centred on the
+/// hero first, so the point lies in front of it.
+function qr_window_px(){if(instance_exists(ObjectPlayer))global.w3.basis=w3_basis(ObjectPlayer.x,ObjectPlayer.y);return w3_project(global.qr_mouse_x,global.qr_mouse_y);}
+function qr_window_x(){var p=qr_window_px(),ri=global.render_info;return ri.x+p[0]/VIEW_W*max(1,ri.w);}
+function qr_window_y(){var p=qr_window_px(),ri=global.render_info;return ri.y+p[1]/VIEW_H*max(1,ri.h);}
 function qr_input(){global.qr_keys=[];global.qr_pressed_keys=[];global.qr_mouse_down=false;global.qr_mouse_clicked=false;global.qr_mouse_x=2200;global.qr_mouse_y=2048;global.qr_gui_x=-100;global.qr_gui_y=-100;}
 function qr_player_tick(){global.bt_hold=false;with(ObjectPlayer)event_perform(ev_step,0);global.bt_hold=true;global.qr_pressed_keys=[];global.qr_mouse_clicked=false;}
 function qr_controls(){

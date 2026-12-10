@@ -4,6 +4,20 @@ updated: 2026-12-10
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-10 · Claude · 2D-Wald entfernt (Nutzer 09.12.)
+- Entfernt:
+  - `Room1`, `ObjectMasterWorld`, `ObjectMasterScenery`, `ObjectGroundFx`;
+  - 22 Kulissen-Sprites und die Texturgruppe `Level_Ruin`;
+  - Wetter und Blüten des 2D-Walds, Szenerieraster und Verdeckung, der je Lauf gebaute Tempelhof.
+- Der Einzelboss-Testmodus startet im 3D-Level; alle Suiten, Aufnahmen und Simulationen nutzen den 3D-Wald. [[Level & Welten]], [[DECISIONS]] 09.12.
+- Dateien:
+  - Skripte: `level_worlds`, `world_progression`, `spell_world_v2`, `run_progress`, `world_map`, `render_fx`, `atmosphere`, `atmos_fx`, `weather`, `master_world`, `master_skeleton`, `fx_world`, `boss_test_mode`;
+  - `ObjectController` Create/Draw_73;
+  - Harnesses, `QA/tools/run_qa_regression.py` (Maus im 3D-Level), `record_scene.py`, `gm_project.py`, `ide_folders.py`, `world3d/setup_resources.py`;
+  - gelöscht: `quick_start.gml`, `rebuild_master_world.py`, `forest_ruin.py`, `preview_art_rooms.ps1`;
+  - Doku.
+- Tests: Stufe 3 PASS (docs, static, anchors, effects, regression 628, feature 1234, boss 287, level 46, visual 30, world 165, review 23). Prüfer `qa`: Doku-Lücken, Makroreste und drei verlorene allgemeine Prüfungen der Welt-Suite, behoben; teuerster Schritt des Weltverlaufs jetzt Messwert (etwa 21 ms beim Schließen der Tore). Der Nachtlauf brach beim Neustart durch ein Windows-Update ab.
+
 ### 2026-12-10 · Claude · Paket A, Nachtrag nach der Sichtprüfung (K51)
 - Treffer-Blinken des Helden als rote Silhouette über der Figur (ohne den weißen Treffer-Blitz), Todesanzeige mit deutschen Namen der Gefahren und einer zweiten Zeile, wenn sie für die Endkarte zu lang ist (`hurt_hazard_name`: Boss und Angriff des Drachen, Eliten, Waldfee, Irrwisch), „% der Lebenspunkte“, dunkleres Rot der Endkarte.
 - Dateien: `scripts/fx_character`, `gameplay`, `boss_hazards_v2`, `savegame`, `objects/ObjectPlayer/Draw_0.gml`, `tests/feature_harness.gml`, `tests/ui_shot_harness.gml` (längste Todeszeile), `tests/tools/vfx/effect_exceptions.json`.
@@ -132,22 +146,3 @@ updated: 2026-12-10
 - Bis zu fünf Marker je Lauf und Level in fünf Farben: Linksklick setzt, Rechtsklick entfernt, auf der Weltkarte und der Minimap; im Lauf steht der Marker an seinem Platz oder ein Pfeil zeigt vom Bildrand dorthin. Minimap als Weltkarte im Kleinen (Nebel, Orte, Ziel, Beute, Sichtfeld, Marker); ein Klick auf sie lässt den Helden nicht laufen ([[Weltkarte & Laufziele]], [[UI, HUD & Menüs]]).
 - Neu: `scripts/map_markers`, Sprites `spr_ui_marker`, `spr_ui_marker_mini`, `spr_ui_marker_set` (gefärbt beim Import, `tests/tools/ui/import_ui_symbols.py`). Geändert: `world_map`, `gameplay_polish`, `hud`, `equipment`, `ObjectPlayer/Step_0`, `tests/feature_harness.gml` (Stufe 21), `tests/world_harness.gml`, `art_paths.py`, `ide_folders.py`, `effect_exceptions.json`; Legende „Waechter“ (Nachtrag zu C).
 - Stufe 3 PASS: `docs`, `effects`, `anchors`, `static`, `regression` 628, `feature` 1201, `boss` 235; nach der Korrektur von `world_map_surface` (die Spaltenschleife der Becken überschrieb den Cache `c`, die Minimap ließ die 3D-Level abstürzen) `level` 46 und `world` 191 neu gelaufen. Befunde von `qa` und `visual-qa` behoben oder in [[Bugs & Ideen]] (Paket D, 1–5).
-
-### 2026-12-07 · Claude · Bosse × 6, Eliten etwa 20 s, Wächter der Kartenorte (Paket C: 24–26)
-- Leben aller Bosse × 6 (`BOSS_HP_FACTOR`). Eliten leben bei der Stärke des Spielers etwa 20 s: Schadenskurve je Minute aus 8 Bot-Läufen, auf den Spieltest skaliert (`elite_life`, `QA/data/elite-life-2026-12-07/`); ersetzt × 3 / × 5 / Stufe und `guard_hp_mult`. Wächter der Kartenorte mit den Figuren von Codex: ruhende Gruppe mit Zeichen, Schaden an einem weckt alle, Aufstehen, Gehen, Schlag mit acht Bildern, schwerer Schlag, Leine, Todesstreifen, Kartenzeichen.
-- Neu: `scripts/guardians`, 74 Sprites `spr_en_guardian_*` und `spr_ui_guardian_*` (`tests/tools/enemies/import_guardians.py`), `tests/tools/enemies/elite_life_fit.py`. Geändert: `boss_combat`, `boss_framework_v2`, `survivor_balance`, `run_progress`, `gameplay` (`player_contact` mit Reichweite), `master_skeleton`, `foe_heavy`, `fx_world`, `world_map`, `ObjectMonster` (Create, Step, Draw), `QA/tools` (Telemetrie der Eliten), Harnesses `feature`, `boss_v2`, `scene`, `record_scene.py` (Szene `guardian`), `art_paths.py`, `ide_folders.py`.
-- Stufe 3 PASS (`regression` 628, `feature` 1194, `boss` 235, `level` 46, `visual` 30, `world` 190). Aufnahmen `guardian` im Wald und Tempel PASS; Befunde von `qa` und `visual-qa` behoben oder in [[Bugs & Ideen]] (Paket C, 1–7).
-
-### 2026-12-07 · Claude · Schwerer Hieb der Samurai und schwerer Schlag der Gegner (Paket B: 18, 19)
-- Samurai: ein schwerer Hieb je Auto-Angriff, Folge 1 bis höchster Hit, dann 1, ein eingesteckter Treffer setzt auf 1; Posen und Band „Druckkamm“ von Codex (Shader nimmt den Abstand aus der Eckpunkt-Position), 96 / 56, Stillstand und Taumeln, drei Tonschichten, Element-Mantel; Abschlüsse 3/6/9 und der Konter zünden Markierungen und geben Ladung, Hit 9 Makellos. Kein Rückstoß durch Treffer mehr (alle Klassen). Eliten, Skelettwachen und Wächter der Kartenorte holen zu einem schweren Schlag aus (Rand, Aufblitzen über dem Kopf, Warnton); Ausweichen im letzten Moment lässt sie taumeln und gibt den Konter. Nach `qa` und `visual-qa`: Rüstung beim Ausholen, Einfrieren bricht ab, kein eigener Rand mehr (Kollision mit [[Kampf & Begegnungen]] 8), eigene Hiebe gedämpft, solange ein Gegner ausholt.
-- Neu: `scripts/samurai_heavy`, `foe_heavy`, `heavy_tips`, `shaders/sh_heavy_band`, Sprites `spr_heavy_*`, `spr_fg_samurai_hit1–9_*`, Klänge `sfx_fg_heavy_*` (`Audio/Sources/compose_samurai_heavy.py`), `tests/tools/vfx/import_samurai_heavy.py`. Geändert: `class_weapons`, `gameplay`, `talents`, `talent_v3`, `combat_feedback`, `combo_charges`, `attack_timeline`, `master_combat`, `player_artpack`, `spell_variants`, `survivor_balance`, `boss_combat`, `audio_manager`, `test_room`, `ObjectMonster`, `ObjectController` (Draw, Draw_73), `record_scene.py` (Szene `heavy`), `effect_exceptions.json`, Harnesses `feature` und `scene`.
-- Stufe 3 PASS (`regression` 627, `feature` 1181, `boss` 235, `level` 46, `visual` 30, `world` 190). Aufnahme `heavy` PASS (zwei Schläge, ein Treffer, ein perfektes Ausweichen). Offenes in [[Bugs & Ideen]] (Paket B, Punkte 1–9).
-
-### 2026-12-07 · Claude · Talentfenster nach dem Spieltest (Paket A: 14–17, 21)
-- Beschreibung eines Knotens im festen Fenster am Feldrand (Text oben, Video darunter, weicht nach links aus; Ring am Knoten), Text und Elementarversionen mit Vorrat für große Knoten, Hinweis im Lauf statt „Klick: Element waehlen“; Leiste mit Talentpunkten, Erfahrung bis zum nächsten Punkt und Partikeln je Element hinter der Perle von Codex. Keine Reaktionsnamen mehr, „Auslösungen“ aus beiden Laufstatistiken.
-- `scripts/talent_v3`, `reactions`, `world_map`, `menu_v3`, `abilities_v3`, `objects/ObjectController/Draw_73`, `sprites/spr_ui_particle` (neu), `tests/tools/ui/import_ui_symbols.py` (neu), `art_paths.py`, `ide_folders.py`, `tests/feature_harness.gml`, `tests/ui_shot_harness.gml`.
-- Stufe 3 PASS (`regression` 627, `feature` 1175, `boss` 235, `level` 46, `visual` 30, `world` 190). `qa` und `visual-qa`: Befunde behoben, ältere in [[Bugs & Ideen]].
-
-### 2026-12-07 · Codex · Waldmusik mit klarem Takt und Bass
-- „Mondpilzpfad“ und „Das Tor im Nebel“ auf 112 BPM im 4/4-Takt umgestellt. Die akustischen Stimmen bleiben, Kick und Synthbass ergänzen sie. Exporte in `Audio/Music/wald_2026-12/`, Quelle in `Audio/Sources/compose_wald_music.py`.
-- Dekodierung, Kick-Raster, Schleifen und Übergang PASS, Spielwiedergabe NOT RUN. [[Audio]], [[Fähigkeiten, VFX & Audio]] und [[DECISIONS]] aktualisiert.

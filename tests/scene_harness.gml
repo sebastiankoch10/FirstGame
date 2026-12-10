@@ -1,6 +1,6 @@
 /// Scene recorder harness (prefix sc, tag SCENE), driven by tests/tools/record_scene.py.
 /// The recorder prepends the macros SC_SCENE, SC_CLASS, SC_LEVEL_INDEX, SC_SPELL, SC_SPELL_LEVEL, SC_BOSS, SC_MINUTE,
-/// SC_ABILITY (forced boss ability, -1 = rotation), SC_FOREST_2D (level 0 in the 2D forest instead of the 3D one), SC_START,
+/// SC_ABILITY (forced boss ability, -1 = rotation), SC_START,
 /// SC_FRAMES and SC_EVERY, and replaces delta_time with a fixed 60 Hz step, so every saved frame is one game frame.
 /// Scenes: walk, combat, spell, boss, horde (and the sheets below). This is a capture tool, not a test: it only reports how many frames it saved.
 
@@ -35,7 +35,7 @@ function sc_class_index() {return SC_CLASS=="Mage" ? 1 : (SC_CLASS=="Ranger" ? 2
 function sc_menu_tick() {
     if(!variable_global_exists("sc_stage")){global.sc_stage=0;global.sc_frame=0;global.sc_shot=-1;global.sc_move=-1;global.sc_press=-1;global.sc_saved=0;global.sc_dummies=[];}
     if(global.sc_stage!=0)return;
-    global.sc_stage=1;menu_mode="main";global.forest_2d=SC_FOREST_2D; // --forest2d: the 2D forest (Room1) instead of the 3D one
+    global.sc_stage=1;menu_mode="main";
     if(SC_SCENE=="boss"){boss_test_start(SC_BOSS,15,SC_CLASS,1337,SC_ABILITY,false,1,9);return;} // unlock stage 9 fixed: every ability can be filmed at the calibrated minute-15 scaling
     if(SC_SCENE=="techfoe"){boss_test_start(SC_BOSS,SC_MINUTE,SC_CLASS,1337,-1,false,1,9);return;} // K46: the main boss --boss (behemoth, twins) at --minute
     if(SC_SCENE=="dragonult" && SC_BOSS=="hydra"){boss_test_start("hydra",30,SC_CLASS,1337,-1,false,1,9);return;} // the hydra's written fight (end boss of level 3)
@@ -102,16 +102,16 @@ function sc_drive(_t) {
         if(o==5){var target=noone;for(var i=0;i<array_length(global.sc_dummies);i++)if(instance_exists(global.sc_dummies[i])){target=global.sc_dummies[i];break;}
             cast_spell({id:ids[k],level:SC_SPELL_LEVEL,cooldown:0,cooldown_timer:0},target);}
     } else if(SC_SCENE=="world") {
-        // world progression of the forest in fast motion (SC_MINUTE = time factor): wait, walk back into the thorns,
-        // then follow the way into the temple court, where the boss awakens
+        // world progression of a 3D level in fast motion (SC_MINUTE = time factor): wait, walk back into the mist,
+        // then follow the way of this run into the boss place, where the boss awakens
         if(_t==0){for(var i=0;i<BOSS_SLOT_FINAL;i++)global.boss_spawned[i]=true;global.round_seconds=DWP_T_TRANSITION-1;global.dwp_time_scale=SC_MINUTE;}
         var s=global.dwp;if(s.phase=="open" || s.phase=="done")return;
         var to_gate=point_direction(pl.x,pl.y,s.out_x,s.out_y);
-        var wait=SC_ABILITY>0 ? 600 : 240; // --ability 1: linger until the valley is narrow and the thorn front has passed
+        var wait=SC_ABILITY>0 ? 600 : 240; // --ability 1: linger until the mist is close
         if(_t<wait)global.sc_move=-1;
         else if(_t<wait+240)global.sc_move=to_gate+180;
         else if(dwp_in_court(pl.x,pl.y)){global.round_seconds=max(global.round_seconds,DWP_T_BOSS-2);global.sc_move=point_distance(pl.x,pl.y,s.cx,s.cy)>260 ? point_direction(pl.x,pl.y,s.cx,s.cy) : -1;}
-        else global.sc_move=(point_distance(pl.x,pl.y,s.out_x,s.out_y)>70 && dwp_way_progress(pl.x,pl.y)<s.path_len-40) ? to_gate : point_direction(pl.x,pl.y,s.cx,s.cy);
+        else {var rt=dwp_route(pl.x,pl.y);global.sc_move=point_direction(pl.x,pl.y,rt.x,rt.y);} // round the boss place to the gate of this run
     } else if(SC_SCENE=="heavy") {
         // 0-869 the heavy hits on the dummies; when the last one has ended, a skeleton guard strikes twice: the first blow
         // hits, the second is dodged at the last moment (roll 3 frames before the cut) and the Samurai answers with a counter

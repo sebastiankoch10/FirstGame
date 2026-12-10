@@ -5,7 +5,6 @@
 ///   particles             glints on lying particles, a short sparkle on pickup, a thin trail while the magnet pulls them
 ///   pickups           chest (gold motes and light), magnet orb (cyan motes and light), loot (motes in rarity colour)
 ///   fx_levelup        light ring, rising column, shock ring, short golden scene tint and an afterglow aura
-///   fx_sway_draw      wind sway of plants on the pixel grid (horizontal strips shifted by whole pixels; base fixed)
 /// Visual only: no gameplay value is read for decisions or changed. Per-frame budgets keep hordes cheap, all particle
 /// counts follow "Effektqualitaet" (fxp_n), flashes and tints follow "Lichtblitze" (fx_flash_k).
 function fx_world_init() {if(!variable_global_exists("fxw") || !is_struct(global.fxw))global.fxw={hits:0,deaths:0,pickups:0,levelup:0,crowd:1};}
@@ -147,22 +146,6 @@ function fx_world_lights(_rect) {
     for(var i=0;i<instance_number(ObjectChest);i++){var c=instance_find(ObjectChest,i);atmosphere_source(c.x,c.y-10,120,make_color_rgb(255,206,110),.7+.15*sin(current_time/300),_rect);}
     for(var i=0;i<instance_number(ObjectMagnetOrb);i++){var o=instance_find(ObjectMagnetOrb,i);atmosphere_source(o.x,o.y-12,110,make_color_rgb(98,239,231),.65,_rect);}
 }
-/// Wind sway of a plant on the pixel grid: the sprite is drawn in horizontal strips shifted by whole pixels, rows above
-/// the origin bend more the higher they are (base fixed), so no pixel is rotated or resampled. _sway_px is the shift at
-/// the top (signed). Strips are merged per offset, so a plant costs at most |_sway_px|+1 draws. Quality 0: no sway.
-function fx_sway_draw(_spr,_img,_x,_y,_xs,_ys,_sway_px,_col,_alpha) {
-    var amp=round(_sway_px);
-    if(amp==0 || vfx_quality()==0){draw_sprite_ext(_spr,_img,_x,_y,_xs,_ys,0,_col,_alpha);return;}
-    var w=sprite_get_width(_spr),h=sprite_get_height(_spr),ox=sprite_get_xoffset(_spr),oy=sprite_get_yoffset(_spr),n=abs(amp),top=0;
-    var x0=_x-ox*_xs,y0=_y-oy*_ys;
-    // offset(row) = round(amp * rel^1.6), rel = 1 at the top, 0 at the origin row; the row where the offset reaches k
-    for(var k=n;k>=0;k--) {
-        var bottom=k==0 ? h : clamp(round(oy*(1-power((k-.5)/n,1/1.6))),top,h);
-        if(bottom>top)draw_sprite_part_ext(_spr,_img,0,top,w,bottom-top,x0+sign(amp)*k,y0+top*_ys,_xs,_ys,_col,_alpha);
-        top=bottom;
-    }
-}
-
 // ---------------- start weapons and projectiles ----------------
 /// Per-frame trail of a projectile: fire and ice balls (fxp_trail), the staff bolt of the Arkanistin (arcane sparks),
 /// the arrow of the Waldlaeufer (a faint air streak only: base arrows stay physical, G16), other spell projectiles in

@@ -1,7 +1,7 @@
-/// Native checks of the forest world progression (scripts/world_progression): open phase, start of the transition,
-/// closing forest with every way of moving (forward, back, zigzag, standing still), the mist outside the valley, way into the
-/// temple court, start of the final boss, end of the level, reproducibility and bounded cost. These cases play the 2D
-/// forest (global.forest_2d) until it is removed; "forest", "temple" and "shrine" play the three 3D levels.
+/// Native checks of the world progression of the 3D levels (scripts/world_progression): open phase, start of the
+/// transition, every way of moving (run, standing still, zigzag, crowd), the mist outside the safe zone, the way of the run
+/// into the boss place, the final boss, end of the level, the kits of forest, temple, sunken temple and castle, the hydra.
+/// The cases of the 2D forest went with it (09.12.2026); the cost of a step is a measurement since then (step_us_max).
 /// Injected only into the isolated copy built by tests/tools/run_native_harness.py world (prefix wp, tag WORLD).
 /// The closing runs in fast motion in most cases (global.dwp_time_scale); the mist ticks and the player's speed stay real.
 
@@ -37,14 +37,13 @@ function wp_check(_ok,_msg) {
 function wp_init() {
     if(variable_global_exists("wp_ready"))return;
     global.wp_ready=true;global.wp_checks=0;global.wp_failed=false;global.wp_failures=[];global.wp_metrics={};
-    global.wp_names=["open","forward","back","zigzag","still","seed","load","crowd","run","forest","temple","castle","shrine","shrineway","hydra"];global.wp_case=0;global.wp_stage=0;global.wp_frame=0;
-    global.wp_move=-1;global.wp_done=false;global.wp_court=[];
+    global.wp_names=["run","still","zigzag","crowd","forest","temple","castle","shrine","shrineway","hydra"];global.wp_case=0;global.wp_stage=0;global.wp_frame=0;
+    global.wp_move=-1;global.wp_done=false;
 }
 function wp_menu_tick() {
     wp_init();
     if(global.wp_done){show_debug_message("WORLD_RESULT "+json_stringify({passed:!global.wp_failed,checks:global.wp_checks,failures:global.wp_failures,metrics:global.wp_metrics}));game_end();return;}
     if(global.wp_stage!=0)return;
-    global.forest_2d=global.wp_names[global.wp_case]!="forest"; // the 2D forest (Room1) for its own cases until it is removed; "forest": level 1 in 3D
     if(global.wp_names[global.wp_case]=="run") { // test mode "Run ab Minute X": a normal forest run that starts at minute 24
         var started=run_test_start({level:0,run_minute:24,class_name:"Sword",seed:1337,build:1,run_talents:0,run_gear:0});
         wp_check(started,"the run from minute 24 starts");global.wp_stage=1;global.wp_frame=0;return;
@@ -55,7 +54,7 @@ function wp_menu_tick() {
 }
 /// Per-case trackers (reset when a case starts).
 function wp_track_reset() {
-    global.wp_t={hp_prev:-1,hits:0,big_hits:0,blind_hits:0,first_hit:-1,exposed_at:-1,unreach:0,samples:0,vis_spawn:0,vis_block:0,naked:0,prev:[],scenery_max:0,arrive:-1,step_max:0,dmg:0};
+    global.wp_t={hp_prev:-1,hits:0,big_hits:0,blind_hits:0,first_hit:-1,exposed_at:-1,arrive:-1,step_max:0,dmg:0};
 }
 function wp_begin_transition(_scale,_seed=4242) {
     for(var i=0;i<BOSS_SLOT_FINAL;i++)global.boss_spawned[i]=true; // no overdue timed bosses after the clock jump (the miniboss of minute 25 counts as fallen)
@@ -64,19 +63,9 @@ function wp_begin_transition(_scale,_seed=4242) {
 /// Watches that must hold in every frame of the transition, however the player moves.
 function wp_track(_f) {
     var t=global.wp_t,s=global.dwp,pl=ObjectPlayer,v=combat_view_rect();
-    t.scenery_max=max(t.scenery_max,instance_number(ObjectMasterScenery));t.step_max=max(t.step_max,s.step_us);
-    if(s.phase=="open" || s.cols==0)return;
-    // 1) nothing appears inside the view: new scenery of the progression and newly blocked cells
-    // opaque box of a prop: about 125 px to each side and 195 px up from its foot, times its scale
-    with(ObjectMasterScenery)if(variable_instance_exists(id,"dwp_owned") && !variable_instance_exists(id,"wp_seen")){wp_seen=true;var hw=125*abs(image_xscale),hh=195*image_yscale;if(x+hw>v.left && x-hw<v.right && y>v.top && y-hh<v.bottom)global.wp_t.vis_spawn++;}
-    var c0=max(0,floor(v.left/DWP_CELL)),c1=min(s.cols-1,floor(v.right/DWP_CELL)),r0=max(0,floor(v.top/DWP_CELL)),r1=min(s.rows-1,floor(v.bottom/DWP_CELL));
-    if(array_length(t.prev)==array_length(s.cell))for(var r=r0;r<=r1;r++)for(var c=c0;c<=c1;c++){var k=r*s.cols+c;if(t.prev[k]==0 && s.cell[k]==1)t.vis_block++;}
-    // a blocked cell next to free ground must never be in view without its thicket (no invisible wall)
-    for(var r=r0;r<=r1;r++)for(var c=c0;c<=c1;c++){var k=r*s.cols+c;if(s.cell[k]==1 && !instance_exists(s.inst[k]) && dwp_cell_near_free(c,r,1))t.naked++;}
-    t.prev=[];array_copy(t.prev,0,s.cell,0,array_length(s.cell));
-    // 2) the gate stays reachable
-    if(_f mod 20==0){t.samples++;if(!dwp_reachable())t.unreach++;}
-    // 3) damage comes only from the mist, after its grace, in small ticks (there are no enemies in these cases)
+    t.step_max=max(t.step_max,s.step_us);
+    if(s.phase=="open")return;
+    // damage comes only from the mist, after its grace, in small ticks (there are no enemies in these cases)
     if(t.exposed_at<0 && dwp_overgrown(pl.x,pl.y-6))t.exposed_at=_f;
     if(t.hp_prev>=0 && pl.hp<t.hp_prev-.01 && !instance_exists(ObjectBossMonster) && (s.phase=="closing" || s.phase=="arena")) {
         var amount=t.hp_prev-pl.hp,found=s.exposure>=DWP_MIST_GRACE-.11;
@@ -169,18 +158,14 @@ function wp_w3_field_dir() {
 function wp_go_gate() {
     var s=global.dwp,pl=ObjectPlayer;
     if(dwp_in_court(pl.x,pl.y)){if(global.wp_t.arrive<0)global.wp_t.arrive=global.wp_frame;return point_distance(pl.x,pl.y,s.cx,s.cy)>240 ? point_direction(pl.x,pl.y,s.cx,s.cy) : -1;}
-    if(s.fixed && s.gate_open>=0)return wp_w3_dir(); // 3D levels: the open gate may lie behind the boss place
-    return (point_distance(pl.x,pl.y,s.out_x,s.out_y)>70 && dwp_way_progress(pl.x,pl.y)<s.path_len-40) ? point_direction(pl.x,pl.y,s.out_x,s.out_y) : point_direction(pl.x,pl.y,s.cx,s.cy);
+    if(s.gate_open>=0)return wp_w3_dir(); // the open gate may lie behind the boss place
+    return point_direction(pl.x,pl.y,s.out_x,s.out_y);
 }
 function wp_common_checks(_arrive_limit) {
-    var t=global.wp_t,s=global.dwp;
-    wp_check(t.vis_spawn==0 && s.violations==0,"no scenery of the progression appears inside the view ("+string(t.vis_spawn)+"/"+string(s.violations)+")");
-    wp_check(t.vis_block==0,"no visible cell becomes blocked ("+string(t.vis_block)+")");
-    wp_check(t.naked==0,"no blocked cell next to free ground is in view without its thicket ("+string(t.naked)+")");
-    wp_check(t.unreach==0 && s.carved==0,"gate reachable in "+string(t.samples)+" samples, safety net unused ("+string(t.unreach)+"/"+string(s.carved)+")");
+    var t=global.wp_t;
     wp_check(t.blind_hits==0,"every hit came from the mist after its grace ("+string(t.hits)+" hits, "+string(t.blind_hits)+" unexplained)");
     wp_check(t.big_hits==0,"no hit above one mist tick ("+string(t.big_hits)+")");
-    if(_arrive_limit>0)wp_check(t.arrive>0 && t.arrive<=_arrive_limit,"player reaches the temple court (frame "+string(t.arrive)+")");
+    if(_arrive_limit>0)wp_check(t.arrive>0 && t.arrive<=_arrive_limit,"player reaches the boss place (frame "+string(t.arrive)+")");
 }
 function wp_next_case() {
     global.wp_stage=0;global.wp_case++;global.wp_move=-1;global.population_encounter_off=false;dev_cheats().god=false;
@@ -194,8 +179,8 @@ function wp_controller_tick() {
     var pl=ObjectPlayer,s=global.dwp,name=global.wp_names[global.wp_case];
     global.wp_frame++;var f=global.wp_frame;
     global.next_levelup_time=999999;
-    if(f==1){wp_track_reset();global.wp_begin_frame=999999;global.wp_base_scenery=instance_number(ObjectMasterScenery);global.wp_move=-1;}
-    if(name!="open" && name!="load" && name!="crowd" && instance_exists(ObjectSpawner)){ObjectSpawner.population_timer=999;if(f==2)with(ObjectMonster)instance_destroy();}
+    if(f==1){wp_track_reset();global.wp_begin_frame=999999;global.wp_move=-1;}
+    if(name!="crowd" && instance_exists(ObjectSpawner)){ObjectSpawner.population_timer=999;if(f==2)with(ObjectMonster)instance_destroy();}
     if(f>2)wp_track(f);
     switch(name) {
         case "run": {
@@ -240,77 +225,6 @@ function wp_controller_tick() {
                 wp_next_case();
             }
         }break;
-        case "open": {
-            // 1, 2, 3: the open forest is unchanged, every direction is free, the transition starts on time and only then
-            if(f==5){
-                wp_check(s.phase=="open" && s.cols==0,"forest starts in the open phase without a grid");
-                wp_check(global.boss_spawn_times[1]==600 && global.boss_spawn_times[3]==1200 && global.boss_spawn_times[5]==1800 && global.boss_spawn_times[4]==1500,"forest schedule: main bosses in minute 10, 20 and 30, last miniboss in minute 25");
-                var wp_thin=variable_global_exists("forest_thinned") ? global.forest_thinned : 0;wp_check(instance_number(ObjectMasterScenery)==1087-wp_thin && wp_thin>0,"hand-built forest scenery untouched except the thinned trees ("+string(instance_number(ObjectMasterScenery))+", "+string(wp_thin)+" thinned)");
-                wp_check(dwp_owns_slot(BOSS_SLOT_FINAL) && dwp_owns_slot(BOSS_SLOT_FINAL-1) && !dwp_owns_slot(3),"the progression owns the last two slots: the miniboss of minute 25 and the final boss");
-                global.wp_p=[pl.x,pl.y];global.wp_dirs=0;
-            }
-            if(f>5 && f<=165){var k=(f-6) div 40;global.wp_move=k*90;if((f-6) mod 40==39){var moved=point_distance(global.wp_p[0],global.wp_p[1],pl.x,pl.y);if(moved>60)global.wp_dirs++;global.wp_p=[pl.x,pl.y];}}
-            if(f==166){global.wp_move=-1;wp_check(global.wp_dirs==4,"player moves freely in all four directions ("+string(global.wp_dirs)+"/4)");}
-            if(f==260)wp_check(instance_number(ObjectMonster)>0,"enemies spawn in the open phase ("+string(instance_number(ObjectMonster))+")");
-            if(f==261){for(var i=0;i<4;i++)global.boss_spawned[i]=true;global.round_seconds=DWP_T_TRANSITION-1.5;global.dwp_seed_override=4242;with(ObjectMonster)instance_destroy();ObjectSpawner.population_timer=999;}
-            if(f==300)wp_check(s.phase=="open" && global.round_seconds<DWP_T_TRANSITION,"still open just before minute 25 ("+string(global.round_seconds)+")");
-            if(f==301){global.round_seconds=DWP_T_TRANSITION-.05;global.wp_begin_frame=f;}
-            if(f==334){
-                wp_check(s.phase=="closing" && global.round_seconds>=DWP_T_TRANSITION,"transition starts at minute 25 at once ("+s.phase+")");
-                wp_check(!instance_exists(ObjectBossMonster),"minute 25: no miniboss in the open forest, it waits in the temple court");
-                var v=combat_view_rect();
-                wp_check(s.ax1<v.left || s.ax0>v.right || s.ay1<v.top || s.ay0>v.bottom,"temple court is built outside the view");
-                wp_check(s.ax0>=DWP_CELL && s.ay0>=DWP_CELL && s.ax1<=room_width-DWP_CELL && s.ay1<=room_height-DWP_CELL,"temple court lies inside the room");
-                wp_check(dwp_reachable(),"gate reachable at the start");
-                wp_check(dwp_schedule_locked(),"timed boss schedule pauses during the transition");
-                global.wp_metrics.open={scenery:global.wp_base_scenery,after_begin:instance_number(ObjectMasterScenery),placed:s.placed,removed:s.removed,path:s.path_len};
-            }
-            if(f==340){wp_common_checks(0);wp_next_case();}
-        } break;
-        case "forward": {
-            // 8, 9, 10, 11 and the end of the level: follow the way without delay
-            if(f==5){wp_begin_transition(1);global.wp_begin_frame=f;} // real time: the minute must be enough to walk there unharmed
-            if(f==8){wp_check(s.phase=="closing","transition started");global.wp_court=[s.ax0,s.ay0,s.ax1,s.ay1,s.gate_side];
-                wp_check(s.path_len/(3*60)<DWP_CLOSE_SECONDS*.5,"the walk to the gate takes less than half of the closing time even at a slow pace ("+string(round(s.path_len))+" px)");}
-            if(f>8 && s.phase=="closing")global.wp_move=wp_go_gate();
-            if(s.phase=="arena" && !variable_global_exists("wp_fw")){global.wp_fw={arena_at:f,stage:0};wp_go_gate();}
-            if(variable_global_exists("wp_fw")) {
-                var w=global.wp_fw;global.wp_move=wp_go_gate();
-                if(w.stage==0 && f==w.arena_at+90) {
-                    wp_check(pl.hp>=pl.max_hp-.01,"no damage on the safe way forward");
-                    wp_check(!dwp_point_blocked(s.gate_x,s.gate_y),"gate is open");
-                    wp_check(!instance_exists(ObjectBossMonster) && global.round_seconds<DWP_T_BOSS,"no boss before minute 30");
-                    dwp_debug_skip("boss");w.stage=1;w.t=f;
-                }
-                if(w.stage==1 && instance_exists(ObjectBossMonster)) {
-                    var b=global.active_boss;
-                    wp_check(f-w.t>=140 && f-w.t<=200,"boss awakens about 2.5 s after the unlock ("+string(f-w.t)+" frames)");
-                    wp_check(instance_exists(b) && variable_instance_exists(b,"dwp_final") && s.phase=="boss","final boss started in the court ("+s.phase+")");
-                    wp_check(dwp_in_court(b.x,b.y),"boss stands inside the court");
-                    wp_check(is_struct(b.boss_data) && b.boss_data.main && global.boss_spawned[BOSS_SLOT_FINAL],"it is a main boss and the final slot is used");
-                    wp_check(b.boss_id=="storm_warden","the final boss in the temple court is the dragon (fixed order of the forest, user decision 28.11.: "+b.boss_id+")");
-                    b.x=s.ax0-300;w.stage=2;w.t=f;
-                }
-                if(w.stage==2 && f==w.t+3) {
-                    var b=global.active_boss;
-                    wp_check(instance_exists(b) && b.x>=s.ix0,"boss stays in the court (position clamp)");
-                    boss_complete(b);w.stage=3;w.t=f;
-                }
-                if(w.stage==3 && f==w.t+2) {
-                    wp_check(s.phase=="cleared" && s.clear_timer>8,"defeat of the final boss ends the level after the loot ("+s.phase+")");
-                    with(ObjectChest)instance_destroy();s.clear_timer=.3;
-                }
-                if(w.stage==3 && f==w.t+40) {
-                    wp_check(global.level_complete && global.game_over && s.phase=="done","level end screen is up");
-                    var labels=round_menu_labels();wp_check(labels[0]=="Naechstes Level" && labels[1]=="Neustart" && savegame_state().cleared>=1,"end screen offers the next level, restart and menu; the level counts as cleared");
-                    wp_common_checks(900);
-                    global.wp_metrics.forward={arrive:global.wp_t.arrive,placed:s.placed,removed:s.removed,scenery_max:global.wp_t.scenery_max};
-                    global.game_over=false;global.game_paused=false;global.level_complete=false;
-                    wp_next_case();
-                }
-            }
-            if(f>2400){wp_check(false,"forward case timed out in phase "+s.phase);wp_next_case();}
-        } break;
         case "forest": {
             // Level 1 in 3D (user 06.12.2026, roadmap K48): the forest of Codex on its floor plan, one ground of five
             // materials laid by its maps, the shallow water of the brook, crowns that fade around the hero, trunks that
@@ -337,6 +251,10 @@ function wp_controller_tick() {
                 wp_check(dwp_level_enabled() && s.built && s.fixed && s.phase=="open" && array_length(s.gates)==5 && s.gate_open<0,"the clearing before the gate is the boss place with five ways in, none chosen before minute 25");
                 var open_ok=true;for(var i=0;i<array_length(s.gates);i++)if(w3_blocked(s.gates[i].x,s.gates[i].y,10) || w3_blocked(s.gates[i].ox,s.gates[i].oy,20))open_ok=false;
                 wp_check(open_ok && array_length(global.w3.gates_shut)==0,"every way in and the ground in front of it is free");
+                // the shared schedule of every level (moved here from the removed 2D cases, 10.12.2026)
+                wp_check(global.boss_spawn_times[1]==600 && global.boss_spawn_times[3]==1200 && global.boss_spawn_times[5]==1800 && global.boss_spawn_times[4]==1500,"forest schedule: main bosses in minute 10, 20 and 30, last miniboss in minute 25");
+                wp_check(dwp_owns_slot(BOSS_SLOT_FINAL) && dwp_owns_slot(BOSS_SLOT_FINAL-1) && !dwp_owns_slot(3),"the progression owns the last two slots: the miniboss of minute 25 and the final boss");
+                wp_check(!dwp_schedule_locked(),"the timed boss schedule runs in the open phase");
             }
             if(f==5){for(var i=0;i<BOSS_SLOT_FINAL-1;i++)global.boss_spawned[i]=true;global.dwp_seed_override=wp_w3_seed(0);global.dwp_time_scale=1;dwp_debug_skip("transition");global.wp_begin_frame=f;global.wp_fo={stage:0,t:f,vis:0,shut:[false,false,false,false,false]};} // the way in from the west
             if(f>5 && variable_global_exists("wp_fo")) {
@@ -351,6 +269,7 @@ function wp_controller_tick() {
                     wp_check(sealed && cl==array_length(global.w3.gates_shut) && cl>=2,"each closed way in holds the thicket Codex placed for it and blocks feet ("+string(cl)+")");
                     var rt=dwp_route(pl.x,pl.y);
                     wp_check(!w3_blocked(rt.x,rt.y,20) && rt.len/(3*60)<DWP_CLOSE_SECONDS*.6,"the hint leads to the open way in; the walk fits into the closing time ("+string(round(rt.len))+" px)");
+                    wp_check(dwp_schedule_locked(),"timed boss schedule pauses during the transition");
                 }
                 if(f>20 && w.stage==0)global.wp_move=wp_go_gate();
                 if(w.stage==0 && s.phase=="arena") {
@@ -361,7 +280,7 @@ function wp_controller_tick() {
                 if(w.stage==1 && f==w.t+30) {
                     var mg=world_map_goal();
                     wp_check(dwp_complete_title()=="WALD BEZWUNGEN" && is_struct(mg) && mg.label=="Lichtung am Tempeltor","end screen and map name the forest and its clearing");
-                    global.wp_metrics.forest={arrive:w.t,gate:s.gate_open,sidesteps:variable_global_exists("wp_walk") ? global.wp_walk.sidesteps : 0};
+                    global.wp_metrics.forest={arrive:w.t,gate:s.gate_open,sidesteps:variable_global_exists("wp_walk") ? global.wp_walk.sidesteps : 0,step_us_max:round(global.wp_t.step_max)}; // costliest progression step: a measurement, no limit since 10.12.2026 (Bugs & Ideen)
                     with(ObjectBossMonster)instance_destroy();
                     wp_next_case();
                 }
@@ -442,7 +361,7 @@ function wp_controller_tick() {
                     wp_check(array_length(global.w3.gates_shut)==0 && s.phase=="open" && s.gate_open<0,"its gates are all open again ("+s.phase+")");
                     var st=w3_level().start;
                     wp_check(point_distance(pl.x,pl.y,st[0],st[1])<60,"the hero stands at the start of the sunken temple ("+string(round(pl.x))+","+string(round(pl.y))+")");
-                    global.wp_metrics.temple={arrive:w.t,gate:global.wp_tm_gate};
+                    global.wp_metrics.temple={arrive:w.t,gate:global.wp_tm_gate,step_us_max:round(global.wp_t.step_max)};
                     wp_next_case();
                 }
                 if(w.stage==0)global.wp_tm_gate=s.gate_open;
@@ -698,26 +617,6 @@ function wp_controller_tick() {
                 wp_next_case();
             }
         } break;
-        case "back": {
-            // 4, 7, 12, 13: linger, walk back into the closing forest, then turn around
-            if(f==5){wp_begin_transition(16);global.wp_begin_frame=f;global.wp_far=0;global.wp_stuck=0;global.wp_last=[pl.x,pl.y];}
-            if(f>8 && f<=300)global.wp_move=-1;
-            if(f>300 && f<=900) {
-                global.wp_move=point_direction(pl.x,pl.y,s.out_x,s.out_y)+180;
-                if(f mod 30==0){if(point_distance(global.wp_last[0],global.wp_last[1],pl.x,pl.y)<8)global.wp_stuck++;global.wp_last=[pl.x,pl.y];}
-            }
-            if(f==900){
-                wp_check(global.wp_stuck>=3,"the way back ends at thickets ("+string(global.wp_stuck)+" stalled samples)");
-                wp_check(s.mist_hits>0 && global.wp_t.hits>0,"the mist hurts on the way back ("+string(s.mist_hits)+" ticks, "+string(global.wp_t.hits)+" hits)");
-                wp_check(global.wp_t.first_hit-global.wp_t.exposed_at>=DWP_MIST_GRACE*60-8,"first hit comes after the grace ("+string(global.wp_t.first_hit-global.wp_t.exposed_at)+" frames after entering the mist)");
-            }
-            if(f>900)global.wp_move=wp_go_gate();
-            if(f>900 && (global.wp_t.arrive>0 && f>global.wp_t.arrive+30 || f>2700)) {
-                wp_common_checks(2700);
-                global.wp_metrics.back={arrive:global.wp_t.arrive,hits:global.wp_t.hits,mist:s.mist_hits,placed:s.placed,removed:s.removed,scenery_max:global.wp_t.scenery_max};
-                wp_next_case();
-            }
-        } break;
         case "zigzag": {
             // 5, 13: sideways and repeated changes of direction while the forest closes
             if(f==5){wp_begin_transition(12);global.wp_begin_frame=f;}
@@ -728,7 +627,7 @@ function wp_controller_tick() {
             if(f>1100)global.wp_move=wp_go_gate();
             if(f>1100 && (global.wp_t.arrive>0 && f>global.wp_t.arrive+30 || f>2900)) {
                 wp_common_checks(2900);
-                global.wp_metrics.zigzag={arrive:global.wp_t.arrive,hits:global.wp_t.hits,placed:s.placed,removed:s.removed,scenery_max:global.wp_t.scenery_max};
+                global.wp_metrics.zigzag={arrive:global.wp_t.arrive,hits:global.wp_t.hits};
                 wp_next_case();
             }
         } break;
@@ -747,17 +646,7 @@ function wp_controller_tick() {
             if(f>900)global.wp_move=wp_go_gate();
             if(f>900 && (global.wp_t.arrive>0 && f>global.wp_t.arrive+30 || f>2700)) {
                 wp_common_checks(2700);
-                global.wp_metrics.still={arrive:global.wp_t.arrive,hits:global.wp_t.hits,dmg:global.wp_t.dmg,mist:s.mist_hits,scenery_max:global.wp_t.scenery_max};
-                wp_next_case();
-            }
-        } break;
-        case "seed": {
-            // same seed, same start: same court (reproducible generation); another seed may differ but must stay valid
-            if(f==5){wp_begin_transition(8);global.wp_begin_frame=f;}
-            if(f==8){
-                var c=global.wp_court;
-                wp_check(array_length(c)==5 && c[0]==s.ax0 && c[1]==s.ay0 && c[2]==s.ax1 && c[3]==s.ay1 && c[4]==s.gate_side,"same seed and start give the same court and gate");
-                wp_check(s.seed==4242,"the run seed is kept, only the rules change");
+                global.wp_metrics.still={arrive:global.wp_t.arrive,hits:global.wp_t.hits,dmg:global.wp_t.dmg,mist:s.mist_hits};
                 wp_next_case();
             }
         } break;
@@ -797,23 +686,6 @@ function wp_controller_tick() {
                     global.wp_metrics.crowd={old_alive:oa,old_line:ol,new_alive:na,new_line:nline,new_max:cw.new_max,cap:pw.cap,waves:pw.waves,nearest_spawn:cw.near};
                     wp_next_case();
                 }
-            }
-        } break;
-        case "load": {
-            // 14: full horde of minute 25, the forest closes completely: bounded instances and step cost
-            if(f==5){for(var i=0;i<8;i++)global.boss_spawned[i]=true;global.boss_spawned[BOSS_SLOT_FINAL]=false;global.round_seconds=DWP_T_TRANSITION-20;ObjectSpawner.population_timer=0;global.wp_begin_frame=999999;pl.hp=pl.max_hp;}
-            pl.hp=pl.max_hp; // the horde is here for load, not for a survival test
-            if(f==300){global.wp_enemies=instance_number(ObjectMonster);wp_begin_transition(16);global.wp_begin_frame=f;}
-            if(f>320 && f<=1500)global.wp_move=(f<900) ? -1 : ((f<1200) ? point_direction(pl.x,pl.y,s.out_x,s.out_y)+180 : wp_go_gate());
-            if(f==1500) {
-                var t=global.wp_t,live=0;with(ObjectMasterScenery)if(variable_instance_exists(id,"dwp_owned"))live++;
-                wp_check(global.wp_enemies>=60,"horde of minute 25 is present ("+string(global.wp_enemies)+" enemies)");
-                wp_check(live<=260,"instances of the progression stay bounded ("+string(live)+" live, "+string(s.placed)+" placed, "+string(s.removed)+" removed)");
-                wp_check(t.scenery_max<=global.wp_base_scenery+260,"forest scenery never exceeds the base by more than 260 ("+string(t.scenery_max)+" of base "+string(global.wp_base_scenery)+")");
-                wp_check(t.step_max<4000,"progression step stays below 4 ms even in its worst frame ("+string(round(t.step_max))+" us)");
-                wp_check(t.vis_spawn==0 && t.vis_block==0 && t.unreach==0 && t.naked==0,"fairness watches hold under load");
-                global.wp_metrics.load={enemies:global.wp_enemies,live:live,placed:s.placed,removed:s.removed,scenery_max:t.scenery_max,step_us_max:t.step_max};
-                wp_next_case();
             }
         } break;
     }

@@ -53,13 +53,14 @@ function boss_test_start(_boss="storm_warden",_minute=30,_class="Sword",_seed=13
     request.restore_character=existing ? global.boss_test.restore_character : (variable_global_exists("selected_character") ? global.selected_character : "Sword");
     request.restore_level=existing ? global.boss_test.restore_level : (variable_global_exists("selected_level") ? global.selected_level : 0);
     global.boss_test_pending=request;global.selected_character=request.class_name;global.selected_level=0;
-    var lv=boss_test_level(request.boss); // a boss of one world (the hydra) is tested in its level
-    if(lv>=0){global.selected_level=lv;global.menu_transition_lock=true;reset_round();level_enter(lv);return true;}
-    if(room==Room1 && instance_exists(ObjectPlayer)) {reset_round();return boss_test_pending_start();}
-    global.menu_transition_lock=true;room_goto(Room1);return true;
+    // a boss of one world (the hydra) is tested in its level, every other one in level 1 (the 2D forest is gone, 09.12.2026)
+    var lv=max(0,boss_test_level(request.boss));global.selected_level=lv;
+    // already in that level with all gates open: start at once in the same room (restart inside a test, regression)
+    if(room==RoomWorld3D && instance_exists(ObjectPlayer) && w3_on() && w3_level().key==w3_level_key(lv) && array_length(global.w3.gates_shut)==0){reset_round();return boss_test_pending_start();}
+    global.menu_transition_lock=true;reset_round();level_enter(lv);return true;
 }
-/// Level a boss lives in (catalog field world = w3 key of the level, the hydra since 07.12.2026); -1: any, tested in the
-/// 2D forest like before.
+/// Level a boss lives in (catalog field world = w3 key of the level, the hydra since 07.12.2026); -1: any, tested in
+/// level 1.
 function boss_test_level(_id) {
     var d=boss_v2_definition(_id);if(!is_struct(d) || !variable_struct_exists(d,"world"))return -1;
     for(var i=0;i<level_count();i++)if(w3_level_key(i)==d.world)return i;

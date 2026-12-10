@@ -17,7 +17,6 @@ function qa_menu_tick() {
     // clocks). Keep the native room at60Hz; accelerate only by batching ticks.
     game_set_speed(60,gamespeed_fps);
     if(global.qa_mode!="fixture")draw_enable_drawevent(false);
-    global.forest_2d=true; // the simulations play the 2D forest (Room1) until it is removed (level_room, 06.12.2026)
     menu_mode="main";menu_activate(0);menu_activate(0);menu_activate(0);
 }
 function qa_key(_key) {
@@ -30,20 +29,6 @@ function qa_key(_key) {
 function qa_key_pressed(_key) {return (_key==vk_space && global.qa_jump) || (_key==vk_control && global.qa_dodge);}
 function qa_mouse(_key){return false;}
 function qa_mouse_pressed(_key){return false;}
-function qa_world_collision_cache() {
-    // Production master_world_ground builds this same all-room physical list in
-    // Draw. Headless tests must retain that nonvisual prerequisite explicitly.
-    global.master_collision_props=[];
-    with(ObjectMasterScenery)if(master_prop>=8 && master_prop<=10)array_push(global.master_collision_props,id);
-    scenery_grid_build(); // same cell index as master_world_ground (identical results, faster queries)
-    global.qa_scenery_count=instance_number(ObjectMasterScenery);
-    if(instance_exists(ObjectMasterWorld))ObjectMasterWorld.master_cull_x=12345; // -100000 again = world progression changed the scenery
-}
-/// Production rebuilds the scenery list in master_world_ground (Draw) after the temple court or the closing forest
-/// changed the scenery. Drawing is off in the simulation, so the same trigger is checked before every tick.
-function qa_world_collision_refresh() {
-    if(instance_number(ObjectMasterScenery)!=global.qa_scenery_count || (instance_exists(ObjectMasterWorld) && ObjectMasterWorld.master_cull_x==-100000))qa_world_collision_cache();
-}
 function qa_bot_observed(_entity,_reaction) {
     if(!variable_struct_exists(_entity,"qa_bot_first_seen"))_entity.qa_bot_first_seen=global.qa_ticks;
     return (global.qa_ticks-_entity.qa_bot_first_seen)/60>=_reaction;
@@ -88,7 +73,7 @@ function qa_reset(_class,_seed,_persona) {
     with(ObjectChest)instance_destroy();with(ObjectMagnetOrb)instance_destroy();with(ObjectSkeletonRemains)instance_destroy();
     random_set_seed(_seed);global.selected_character=_class;global.selected_level=is_struct(global.qa_career) ? min(global.qa_career.level,level_count()-1) : 0;reset_round(); // a career plays the campaign levels
     var pl=ObjectPlayer;pl.x=2112;pl.y=1952;pl.pickup_prev_x=pl.x;pl.pickup_prev_y=pl.y;pl.menu_input_guard=0;pl.facing_direction=0;pl.visual_facing_angle=0;
-    pl.speed=0;pl.hspeed=0;pl.vspeed=0;camera_set_view_pos(pl.camera,pl.x-VIEW_W*.5,pl.y-VIEW_H*.5);qa_world_collision_cache();
+    pl.speed=0;pl.hspeed=0;pl.vspeed=0;camera_set_view_pos(pl.camera,pl.x-VIEW_W*.5,pl.y-VIEW_H*.5);
     with(ObjectSpawner){population_timer=0;runtime_cap=180;frame_ms=16.7;slow_seconds=0;recover_seconds=0;}
     global.qa_class=_class;global.qa_seed=_seed;global.qa_persona=_persona;global.qa_ticks=0;global.qa_choices=[];global.qa_bosses=[];global.qa_seen_boss=noone;
     global.qa_bot_rng=(_seed mod 1000000)+1;global.qa_bot_clock=0;global.qa_bot_direction=0;global.qa_xaxis=0;global.qa_yaxis=0;
@@ -206,14 +191,14 @@ function qa_bot_step(_policy) {
     if(variable_global_exists("equipment_drops"))for(var i=0;i<array_length(global.equipment_drops);i++){var drop=global.equipment_drops[i];if(!drop.blocked && qa_visible_point(drop.x,drop.y) && point_distance(pl.x,pl.y,drop.x,drop.y)<260){goal_x=drop.x;goal_y=drop.y;}}
     // Closing forest (from minute 25): the way to the temple gate comes first, the mist outside it costs life.
     // In the court the bot stays inside. It reads the same things the player sees: way, gate, court, thicket.
-    var zs=dwp_state(),zone=zs.cols>0 && (zs.phase=="closing" || zs.phase=="arena" || zs.phase=="boss" || zs.phase=="cleared"),goal_gain=.8,in_court=false;
+    var zs=dwp_state(),zone=zs.built && (zs.phase=="closing" || zs.phase=="arena" || zs.phase=="boss" || zs.phase=="cleared"),goal_gain=.8,in_court=false;
     if(zone) {
         in_court=dwp_in_court(pl.x,pl.y);
         if(global.qa_zone.closing<0)global.qa_zone.closing=global.round_seconds;
         if(in_court && global.qa_zone.arrived<0)global.qa_zone.arrived=global.round_seconds;
         if(!in_court) {
-            var far=point_distance(pl.x,pl.y,zs.out_x,zs.out_y)>70 && dwp_way_progress(pl.x,pl.y)<zs.path_len-40;
-            goal_x=far ? zs.out_x : zs.cx;goal_y=far ? zs.out_y : zs.cy;goal_gain=3;global.qa_zone.outside+=_policy.reaction;
+            var rt=dwp_route(pl.x,pl.y); // round the boss place to the gate of this run
+            goal_x=rt.x;goal_y=rt.y;goal_gain=3;global.qa_zone.outside+=_policy.reaction;
         }
     }
     var best_score=-1000000,best_angle=global.qa_bot_direction,danger_here=0;
@@ -237,7 +222,7 @@ function qa_bot_step(_policy) {
         var px=pl.x+lengthdir_x(reach,angle),py=pl.y+lengthdir_y(reach,angle);
         var candidate_score=(point_distance(pl.x,pl.y,goal_x,goal_y)-point_distance(px,py,goal_x,goal_y))*goal_gain;
         if(!is_undefined(esc_g)){candidate_score+=(telegraph_contains(esc_g,px,py-10) ? -300 : 500)*esc_u*_policy.avoid;if(abs(angle_difference(angle,global.qa_bot_direction))<1)candidate_score+=350*esc_u;} // out of the mark, and keep the way out
-        if(zone){if(dwp_point_blocked(px,py,8))candidate_score-=600;if(in_court && !dwp_in_court(px,py))candidate_score-=500;}
+        if(zone){if(scenery_point_blocked(px,py,8))candidate_score-=600;if(in_court && !dwp_in_court(px,py))candidate_score-=500;}
         if(px<35 || py<35 || px>room_width-35 || py>room_height-35)candidate_score-=800;
         for(var segment=1;segment<=4;segment++)if(scenery_point_blocked(lerp(pl.x,px,segment/4),lerp(pl.y,py,segment/4)-6,12)){candidate_score-=600;break;}
         for(var i=0;i<array_length(enemies);i++){
@@ -326,7 +311,7 @@ function qa_resolve_choice() {
     global.next_levelup_time=global.round_seconds+progression_config().min_gap;ObjectPlayer.mouse_move_armed=false;ObjectPlayer.menu_input_guard=1;apply_passives(ObjectPlayer);
 }
 function qa_world_tick() {
-    global.qa_inside_tick=true;qa_world_collision_refresh();qa_resolve_choice();
+    global.qa_inside_tick=true;qa_resolve_choice();
     if(global.game_over){global.qa_inside_tick=false;return;}
     qa_bot_step(global.qa_policy);
     with(ObjectController)qa_controller_production_step();
@@ -336,7 +321,7 @@ function qa_world_tick() {
     with(ObjectBossMonster)event_perform(ev_step,0);
     with(ObjectFireball)event_perform(ev_step,0);with(ObjectLightningball)event_perform(ev_step,0);with(ObjectSwordHitbox)event_perform(ev_step,0);
     with(ObjectElementParticle)event_perform(ev_step,0);with(ObjectChest)event_perform(ev_step,0);with(ObjectMagnetOrb)event_perform(ev_step,0);with(ObjectSkeletonRemains)event_perform(ev_step,0);
-    qa_dispatch_collisions();qa_world_collision_refresh();qa_resolve_choice();global.qa_ticks++;
+    qa_dispatch_collisions();qa_resolve_choice();global.qa_ticks++;
     if(global.qa_ticks mod 1800==0)show_debug_message("QA_HB "+string(round(global.round_seconds))+" s, stufe "+string(global.current_level)+", gegner "+string(instance_number(ObjectMonster))+", boss "+string(instance_exists(global.active_boss))); // heartbeat every 30 s of game time: where a hanging run stopped
     if(global.run_kills!=global.qa_kill_mark){global.qa_kill_mark=global.run_kills;global.qa_kill_tick=global.qa_ticks;}global.qa_min_hp=min(global.qa_min_hp,ObjectPlayer.hp);
     qa_track_boss();qa_metrics_tick(1/60);qa_sample_stage();global.qa_inside_tick=false;
@@ -397,8 +382,7 @@ function qa_export(_complete,_reason) {
         offers_choices:global.qa_choices,boss_encounters:global.qa_bosses,run_stats:global.run_spell_stats,progression_samples:global.progression_samples,timecourse:global.qa_timecourse,
         metrics:qa_metrics_export(),state_hash:qa_state_hash(),talent_ranks:variable_global_exists("talent_ranks") ? global.talent_ranks : {},talent_earned:variable_global_exists("talent_earned") ? global.talent_earned : 0,
         equipment_found:variable_global_exists("equipment_found") ? global.equipment_found : 0,equipment_stats:variable_global_exists("equipment_cache") ? global.equipment_cache : {},batch_size:global.qa_batch,
-        lives_lost:variable_global_exists("run_deaths") ? global.run_deaths : 0,variants:variable_global_exists("spell_variant") ? global.spell_variant : {},reactions:variable_global_exists("rx") ? {duo:global.rx.duo,fused:global.rx.fused} : {},logical_hz:60,native_room_speed:room_speed,
-        physical_scenery_count:array_length(global.master_collision_props),wall_seconds:(get_timer()-global.qa_run_wall)/1000000};
+        lives_lost:variable_global_exists("run_deaths") ? global.run_deaths : 0,variants:variable_global_exists("spell_variant") ? global.spell_variant : {},reactions:variable_global_exists("rx") ? {duo:global.rx.duo,fused:global.rx.fused} : {},logical_hz:60,native_room_speed:room_speed,wall_seconds:(get_timer()-global.qa_run_wall)/1000000};
     show_debug_message("QA_MC_ROW "+json_stringify(row));
     var f=file_text_open_append(global.qa_checkpoint_file);file_text_write_string(f,json_stringify(row));file_text_writeln(f);file_text_close(f);
 }
@@ -441,12 +425,10 @@ function qa_fixture_step() {
         var before=pl.hp;with(e)event_perform(ev_step,0);var contact=pl.hp<before;
         var coin=instance_create_layer(pl.x,pl.y-18,"Instances",ObjectElementParticle),xp=global.xp_earned;
         qa_dispatch_collisions();var mask_coin=global.xp_earned==xp+1;
-        var scenery_pass=false;
-        if(array_length(global.master_collision_props)>0){var prop=global.master_collision_props[0];scenery_pass=scenery_point_blocked(prop.x+(prop.master_prop==9 ? 70*prop.image_xscale : 0),prop.y-6*prop.image_yscale,0);}
+        var scenery_pass=scenery_point_blocked(-64,-64,0) && !scenery_point_blocked(pl.x,pl.y-6,0); // the 3D floor plan blocks outside its walkable square, not under the hero
         global.qa_fixture_report={contact_hp_loss:before-pl.hp,contact_pass:contact,coin_mask_pass:mask_coin,player_mask:[pl.bbox_left-pl.x,pl.bbox_top-pl.y,pl.bbox_right-pl.x,pl.bbox_bottom-pl.y],
             native_room_speed:room_speed,logical_hz:60,monster_dot_60dps_one_second:dot_loss,boss_dot_60dps_one_second:boss_dot_loss,status_frames_remaining:status_left,
-            clock_pass:room_speed==60 && abs(dot_loss-60)<.001 && abs(boss_dot_loss-60)<.001 && abs(status_left)<.001,
-            physical_scenery_count:array_length(global.master_collision_props),scenery_footprint_pass:scenery_pass};
+            clock_pass:room_speed==60 && abs(dot_loss-60)<.001 && abs(boss_dot_loss-60)<.001 && abs(status_left)<.001,scenery_footprint_pass:scenery_pass};
         global.qa_inside_tick=false;
     }
     qa_world_tick();

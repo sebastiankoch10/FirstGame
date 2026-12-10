@@ -346,7 +346,7 @@ function boss_world_step(_dt) {
     var combat_dt=min(_dt,1/15)*combat_time_scale; // Hitches cannot consume a new telegraph in one frame.
     var b=instance_exists(global.active_boss) ? global.active_boss : noone;
     if(instance_exists(b)) boss_step(b,combat_dt);
-    dwp_step(combat_dt); // world progression of the forest (closing valley, mist, temple court)
+    dwp_step(combat_dt); // world progression of the 3D levels (mist, gates, boss place)
     boss_hazards_step(combat_dt);
     bv2_hazards_step(combat_dt);
     foe_heavy_world_step(combat_dt); // pictures of the enemies' heavy strikes (scripts/foe_heavy)

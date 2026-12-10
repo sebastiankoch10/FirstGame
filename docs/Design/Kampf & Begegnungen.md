@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, kampf, gegner, bosse, lesbarkeit]
-updated: 2026-12-09
+updated: 2026-12-10
 status: verbindlich (Fachgebiet Kampf, Begegnungen, Lesbarkeit)
 ---
 # Kampf & Begegnungen
@@ -357,7 +357,7 @@ Ein Level erzählt seinen Verlauf über die Welt: erst frei, dann gelenkt, am En
   - Jeder Bossplatz der 3D-Level hat Zugänge auf allen Seiten, die verschieden aussehen. Bis Minute 25 sind alle offen.
   - Ab Minute 25 bleibt genau einer offen. Das Spiel würfelt aus dem Seed des Laufs erst die Seite, dann den Zugang dieser Seite. Hinweis und Pfeil führen dorthin.
   - Die anderen Zugänge verschließt das Spiel, sobald sie außerhalb des Bildes sind (Fairness unten: Sichtbares wird nie umgeschrieben). Wer bei 25:00 an einem anderen Zugang steht, kommt dort noch hinein.
-  - Ersetzt für die 3D-Level „der Weg führt zum nächstgelegenen Tor“. Der 2D-Wald behält bis zu seiner Ablösung das nächstgelegene Tor; sein Hof entsteht ohnehin je Lauf an anderer Stelle.
+  - Ersetzt „der Weg führt zum nächstgelegenen Tor“ (der 2D-Wald mit seinem je Lauf gebauten Hof ist seit 09.12. entfernt).
 - **Fairness** (ergänzt 6):
   - Sichtbare Bereiche werden nie umgeschrieben: Neue Hindernisse entstehen nur außerhalb des Bildes.
   - Keine unsichtbaren Schadensquellen, keine Schadenszone ohne Vorwarnung unter dem Spieler, kein Sofort-Tod, kein verschwindender Boden.
@@ -367,26 +367,20 @@ Ein Level erzählt seinen Verlauf über die Welt: erst frei, dann gelenkt, am En
 - **Bewegungsdruck:** Die Welt treibt vorwärts und nervt nicht. Druck entsteht aus Wegeführung und Zone, ergänzend aus Gegnern.
 - **Aufbau zum Endboss:** Der Miniboss vor dem Endboss wartet am Bossort und erscheint, wenn der Spieler ankommt; danach hält die Horde den Hof bis zum Endboss (Nutzerentscheidung 29.11.).
 
-**IMPLEMENTED (Ist seit 27.11., nur Wald, `scripts/world_progression`; Dateien und Funktionen in [[Level & Welten]])**
-- **Beginn (seit 29.11.):** Bei 25:00 schließt sich der Wald sofort. Läuft dann noch ein Bosskampf, wird er zuerst beendet. Der Miniboss der Minute 25 erscheint nicht mehr im Wald (ersetzt die Regel vom 28.11.).
-- **Zeit (seit 01.12.):** Das Tal um den Weg vom Spieler zum Tor schrumpft in 20 s (vorher 55 s) von 1.500 auf 250 px halbe Breite; die Front erreicht nach 4 s Vorlauf in 55 s das Tor. Der Weg ist etwa 1.850 px lang, also in gut 10 s zu laufen.
-- **Dickicht** blockiert Zellen (128 px) außerhalb des Tals, aber nur solange sie nicht im Bild sind. Das Tal ist nie schmaler als der Abstand des Spielers zum Weg minus 100 px.
-- **Nebel (seit 01.12.):** ein Kreis um den Tempelhof, der vom fernsten Rand des Walds Zelle für Zelle (128 px je Schritt) bis eine Zelle vor die Hofmauern schrumpft; der letzte Schritt fällt auf 55 s. Außerhalb liegt Nebel (dunkler Boden, treibende Schleier). Nach 1,2 s darin kostet er alle 0,5 s 3 % des maximalen Lebens (ungetestete Werte). Im Tempelhof nie.
+**IMPLEMENTED (Ist seit 27.11., seit 09.12. nur die 3D-Level, `scripts/world_progression`; Dateien und Funktionen in [[Level & Welten]])**
+- **Beginn (seit 29.11.):** Bei 25:00 schließt sich das Level sofort. Läuft dann noch ein Bosskampf, wird er zuerst beendet. Der Miniboss der Minute 25 erscheint erst im Bossplatz.
+- **Nebel (seit 01.12.):** ein Kreis um den Bossplatz, der vom fernsten Rand des Levels Schicht für Schicht (128 px je Schritt) bis vor den Platz schrumpft; der letzte Schritt fällt auf 55 s. Nach 1,2 s darin kostet er alle 0,5 s 3 % des maximalen Lebens.
+- **Endboss und Ende:** Ab Minute 30 erwacht der Endboss im Bossplatz, sobald kein Miniboss mehr lebt, und bleibt dort. 10 s nach seinem Tod folgt der Abschluss-Bildschirm des Levels.
 - **Testmodus:** „Run ab Minute X“ hat einen Direktstart „Waldwandel“ (Start 24:50).
-- **Hinweise:** oben „Der Wald schliesst sich in 0:47 - zum Tempel (58 m)“, im Nebel ein roter Bildrand mit „Im Nebel! Zurueck auf den Weg zum Tempel.“, dazu der Pfeil an der Figur.
-- **Miniboss im Hof:** 2,5 s nach dem Betreten des Hofs erscheint der Dornenhüter gegenüber dem Siegel und bleibt im Hof.
-- **Tempelhof:** 1.792 × 1.280 px mit Mauern, Säulen, Bogentor, Feuerschalen und Siegel. Er wird außerhalb des Bildes gebaut, möglichst in Laufrichtung, etwa 1.850 px entfernt. Feuerschalen am Weg und ein Pfeil an der Figur zeigen zum Tor.
-- **Endboss und Ende:** Ab Minute 30 erwacht der Endboss im Hof, sobald kein Miniboss mehr lebt, und bleibt im Hof. 10 s nach seinem Tod folgt der Abschluss-Bildschirm „Wald bezwungen“.
+- **Entfallen mit dem 2D-Wald (Nutzer 09.12.):** Tal und Dickicht, die außerhalb des Bildes Zellen sperrten, der je Lauf gebaute Tempelhof mit Siegel, Feuerschalen am Weg und die Schleier des Nebels auf dem Boden (Ist bis 09.12. in der Git-Historie).
 - **3D-Level mit festem Bossort (seit 05.12., `dwp_prepare_fixed`; Stand 06.12.):** Der Bossplatz des Grundrisses ist der Bossort von Anfang an: im Versunkenen Tempel (Level 3) der trockene Saal mit vier Toren, im Tempel (Level 2) die Halle des Abstiegs mit fünf Toren. Nichts wird gebaut, kein Dickicht wächst. Ab 25:00 schließt der Nebel vom Rand zum Bossplatz, und das Spiel würfelt den Zugang dieses Laufs (Regel oben): Die übrigen Tore schließen, sobald sie außerhalb des Bildes liegen; Meldung, Pfeil, Entfernung und Karte führen um den Bossplatz herum zum offenen Tor. Miniboss und Endboss erscheinen im Bossplatz, danach „Tempel bezwungen“ bzw. „Versunkener Tempel bezwungen“. Geprüft in der Suite `world` (Fälle `temple`, `shrine`, `shrineway`).
 
-**TESTED (29.11., Suite `world`, 93 Prüfungen PASS; Fälle: offen, vorwärts in Echtzeit, zurück, Zickzack, stehen, Seed, Last, Run ab Minute 24)**
-- In jedem Bild geprüft: kein Dickicht entsteht im Bild, keine sichtbare Zelle wird blockiert, keine blockierte Randzelle ist ohne Dickicht im Bild, das Tor ist erreichbar (Flutfüllung), jeder Treffer ist ein Nebel-Tick nach der Schonfrist.
-- Der direkte Weg zum Tempel in Echtzeit kostet kein Leben; der Miniboss erscheint im Hof, der Endboss wartet auf sein Ende.
-- Nicht automatisch geprüft: Spielgefühl und Tempo des Übergangs, der Kampf jedes einzelnen Bosses gegen die Hofmauern.
+**TESTED (Suite `world`; seit 09.12. nur 3D: Run ab Minute 24, stehen, Zickzack, Gedränge, dazu je Level Wald, Tempel, Burg, Versunkener Tempel, Hydra)**
+- In jedem Bild geprüft: jeder Treffer ist ein Nebel-Tick nach der Schonfrist, keiner größer als ein Tick. Die Fälle der 3D-Level prüfen Zugang, Schließen außerhalb des Bildes, Weg hinein ohne Schaden, Miniboss, Endboss und Level-Ende.
+- Nicht automatisch geprüft: Spielgefühl und Tempo des Übergangs.
 
 **PLANNED (nicht umgesetzt)**
 - Abschnittsweise Weltgenerierung für eine sehr große oder endlose Welt; der Wald bleibt ein fester Raum von 4.096 px.
-- Eigenständiges Ruinen-Level aus dem Bausatz und Wechsel in einen eigenen Raum.
 - Gegnerdruck als zusätzliche Lenkung; eigene Klänge und eigene Grafik für Übergang und Nebel (jetzt vorhandene Klänge, gezeichnete Schleier).
 
 ### Tempel ab Minute 5 und Gegnerdruck am Tempel (Nutzerauftrag 29.11.2026)

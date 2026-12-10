@@ -1,6 +1,6 @@
 ---
 tags: [system, bosse]
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 # Bosse
 
@@ -8,7 +8,7 @@ updated: 2026-12-09
 
 **Seit 28.11. (zweiter Auftrag, nach dem ersten Spieltest):** Übersicht aller Bosse im selben Aufbau: [[Bosskatalog]] (aus dem Code erzeugt). Im Wald feste Hauptbosse (Minute 10 Sumpfbehemoth, 20 Zwillingshexen, 30 Drache; `boss_order` in `level_definitions`, `boss_v2_pick(_slot)`); im Versunkenen Tempel seit 08.12. die Hydra statt des Drachen. Keine Trefferhöhen mehr: Flächen prüfen die Füße (`bv2_hazard_hit`), Geschosse den Körper (`player_body_hit` in `boss_hazards_step`). Nachwirkende Flächen: `bc_linger` und `bc_board_config` (`scripts/boss_choreo`); Hazard-Felder `quiet` (keine eigene Warnung) und `show_lead` (Warnung erscheint erst so lange vor dem Treffer). Drache: Meteor-Schachbrett (`dragon_meteor_cell`, `dragon_burn_cell`). Hexen: Durchflug (`twins_strafe_fire/ice`, `twins_trail_fire/ice`, Formation `strafe`, Plan in `v2_strafe`).
 **Zeitplan seit 28.11., alle Level:** Minibosse in Minute 5, 15, 25 (Waldwächter, Runenwächter, Dornenhüter); Hauptbosse in Minute 10, 20, 30 (zufällig Drache, Zwillingshexen oder Sumpfbehemoth), je 9 Fähigkeiten, freigeschaltet 3/6/9 nach Begegnung.
-**Wald:** Der dritte Hauptboss erwacht ab Minute 30 im Tempelhof des Weltverlaufs ([[Level & Welten]]): `boss_schedule_step` überspringt seinen Slot (`dwp_owns_slot`) und pausiert während des Übergangs (`dwp_schedule_locked`). Der Wald schließt sich erst, wenn der Miniboss der Minute 25 gefallen ist (`dwp_gate_ready`).
+**Weltverlauf:** Der dritte Hauptboss erwacht ab Minute 30 im Bossplatz des Levels ([[Level & Welten]]): `boss_schedule_step` überspringt seinen Slot (`dwp_owns_slot`) und pausiert während des Übergangs (`dwp_schedule_locked`). Der Wald schließt sich erst, wenn der Miniboss der Minute 25 gefallen ist (`dwp_gate_ready`).
 - **Zeitplan im Code:** `global.boss_spawn_times` hat sechs Slots (300/600/900/1200/1500/1800 s); gerade Slots sind Minibosse, ungerade Hauptbosse (`boss_slot_main`, `boss_slot_mini_id`, `BOSS_SLOT_FINAL`). Ein Level kann eigene Zeiten mitbringen (`boss_times` in `level_definitions`, derzeit keines).
 - **Freischaltung:** `boss_v2_schedule_count(Sekunden)` liest die Zeiten der Hauptboss-Slots: vor dem zweiten Hauptboss 3, vor dem dritten 6, danach 9 Fähigkeiten. `boss_v2_ability_count` nutzt das, außer der Testmodus oder ein Review-Szenario legt die Stufe fest (`global.boss_test.unlock`, [[Boss-Testmodus]]).
 - **Angriffsursprung, Tempo, Strahlendichte (28.11.):** Anker `bv2_anchor` für Drachenstrahl und Giftatem, gekürzte Vorläufe und Pausen, dichterer Feuerstrahl; Werte und Begründung in [[Boss-Design]] H3.
@@ -64,7 +64,7 @@ updated: 2026-12-09
   - Feuerstrahl: stärker wabernde Innenlagen, unregelmäßige Flammenzungen an den Kanten, vier Spiralstränge (`vfx_beam_fire_hd`, `vfx_beam_orbit` in `scripts/hazard_fx`).
   - Geschosse (`scripts/dragon_encounter`): Windklinge mit Strömungslinien und Laub (`vfx_wind_blade`), Void-Kugel und Void-Salve fliegen seit 04.12. als `flug` des Technikbuchs; ihre älteren per Code gezeichneten Bilder (`vfx_void_orb`, `vfx_void_bolt`) sind seit 06.12. entfernt ([[Effekt-Bestand]]).
   - Warnung: dünner Wärmeschleier mit wandernden Glutflecken (`hz_pre_heat`) statt einer gleichmäßig getönten Form.
-- **Miniboss der Minute 25 im Wald:** erscheint seit 29.11. im Tempelhof, nicht mehr im Wald ([[Level & Welten]]).
+- **Miniboss der Minute 25:** erscheint seit 29.11. im Bossplatz des Levels, nicht davor ([[Level & Welten]]).
 
 ## Drache: Korrekturen vom 29.11. (sechster Auftrag)
 - `dragon_face_step` (`scripts/dragon_boss`): Seite folgt dem Spieler in jedem Zustand außer Ausholen, Wirkzeit, Phasenwechsel und Sturzflug; beim Wechsel beginnt der Kopf in der Ruhelage.

@@ -10,7 +10,6 @@ show_debug_message("RUNTIME room=" + room_get_name(room) + " player_instances=" 
 
 // Hazard drawings stay visible above world sprites; GUI is drawn separately.
 depth=-10000;
-if(!instance_exists(ObjectGroundFx))instance_create_depth(0,0,80000,ObjectGroundFx); // 2D level: effects on the floor, under the figures (scripts/render_fx ground_fx_draw)
 
 
 atmosphere_init();

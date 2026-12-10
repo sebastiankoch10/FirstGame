@@ -56,6 +56,12 @@ def main():
     # the menus read their pointer through ui_mx / ui_my in pad_input since 02.12.2026 (own pointer of the pad)
     p = project/'scripts/pad_input/pad_input.gml'
     write(p, inputs(p.read_text(encoding='utf-8-sig')))
+    # every level is 3D since 09.12.2026: w3_mouse reads the cursor through the window; qr_window_x / _y project the
+    # injected world mouse (global.qr_mouse_x / _y) to the window, so the real unprojection still runs
+    p = project/'scripts/world3d/world3d.gml'
+    s = p.read_text(encoding='utf-8-sig')
+    assert s.count('window_mouse_get_x()') == 1 and s.count('window_mouse_get_y()') == 1
+    write(p, s.replace('window_mouse_get_x()', 'qr_window_x()').replace('window_mouse_get_y()', 'qr_window_y()'))
     for obj in ['ObjectPlayer','ObjectSpawner','ObjectMonster','ObjectBossMonster','ObjectFireball','ObjectLightningball','ObjectElementParticle','ObjectChest','ObjectMagnetOrb']:
         p = project/f'objects/{obj}/Step_0.gml'
         source = p.read_text(encoding='utf-8-sig')

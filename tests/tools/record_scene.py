@@ -2,7 +2,7 @@
 contact sheet to %LOCALAPPDATA%/FirstGame-Tests/scene/<stamp>/. delta_time is fixed at 60 Hz in the copy, so every
 saved frame is exactly one game frame (saving PNGs slows the game, the film does not).
 
-  python tests/tools/record_scene.py walk   [--class Sword|Mage|Ranger] [--level 0|1|2|3] [--forest2d]
+  python tests/tools/record_scene.py walk   [--class Sword|Mage|Ranger] [--level 0|1|2|3]
   python tests/tools/record_scene.py combat [--class ...] [--level ...]
   python tests/tools/record_scene.py spell  --spell LIGHTNING [--spell-level 1..9]
   python tests/tools/record_scene.py boss   [--boss storm_warden|twins|behemoth] [--ability N]
@@ -232,7 +232,6 @@ def main():
     ap.add_argument('scene', choices=sorted(SCENES))
     ap.add_argument('--class', dest='cls', default='Sword')
     ap.add_argument('--level', type=int, default=None, help='0 Wald (3D), 1 Tempel (3D), 2 Versunkener Tempel (3D), 3 Burg Nebelgrat (3D); default 0, w3gates 2')
-    ap.add_argument('--forest2d', action='store_true', help='level 0: the 2D forest (Room1), kept until the user approves the 3D one')
     ap.add_argument('--spell', default='LIGHTNING')
     ap.add_argument('--spell-level', type=int, default=9)
     ap.add_argument('--boss', default='storm_warden')
@@ -267,7 +266,7 @@ def main():
         a.level = 2 if a.scene == 'w3gates' else 0  # the gates: the sunken temple unless a level is named
     macros = {'SC_SCENE': f'"{a.scene}"', 'SC_CLASS': f'"{cls}"', 'SC_LEVEL_INDEX': a.level, 'SC_SPELL': spell_id(a.spell),
               'SC_SPELL_LEVEL': max(1, min(9, a.spell_level)), 'SC_BOSS': f'"{a.boss}"', 'SC_MINUTE': a.minute, 'SC_ABILITY': a.ability, 'SC_BOSS_HP': a.boss_hp, 'SC_ORBIT': a.orbit, 'SC_ELEMENT': a.element, 'SC_ELEMENT2': a.element2, 'SC_LEARN': spell_id(a.learn) if a.learn else 0, 'SC_PASSIVES': max(0, min(9, a.passives)), 'SC_HITS': a.hits,
-              'SC_FULL': 1 if a.full else 0, 'SC_FOREST_2D': 1 if a.forest2d else 0, 'SC_AT_X': at[0], 'SC_AT_Y': at[1], 'SC_START': cfg['start'], 'SC_FRAMES': cfg['frames'], 'SC_EVERY': max(1, cfg['every'])}
+              'SC_FULL': 1 if a.full else 0, 'SC_AT_X': at[0], 'SC_AT_Y': at[1], 'SC_START': cfg['start'], 'SC_FRAMES': cfg['frames'], 'SC_EVERY': max(1, cfg['every'])}
     base = Path(os.environ['LOCALAPPDATA']) / 'FirstGame-Tests' / 'scene'
     base.mkdir(parents=True, exist_ok=True)
     harness = base / f'_harness_{a.scene}.gml'

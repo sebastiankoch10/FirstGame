@@ -1,34 +1,38 @@
 ---
 tags: [handoff, status]
-updated: 2026-12-09
+updated: 2026-12-10
 agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 09.12.2026 (abends)** · Spieltest 09.12. abends gesammelt und die Entscheidungen des Nutzers in den Kanon geschrieben (Formen und Elementkugeln, Elemente je Level, Kugelhagel, schlichte Auto-Hits, neues HUD). Davor vier Teile: (1) Schadenszahlen stapeln sich lesbar über der Lebensleiste ([[Licht, Wetter & Effekte]]). (2) Alte Grafik der Samurai entfernt: Angriffsposen `attack1–3` und die zehn Tafeln `spr_fx_atk_samurai_*`, ihre Auto-Hits zeichnen keine Tafel mehr ([[Charaktergrafik]], [[Effekt-Bestand]]). (3) Elementfenster: Linien in beiden Elementfarben, lesbare Namen, Tipps über die volle Breite, Tipp der Fusion neben der Liste ([[UI, HUD & Menüs]]). (4) Tiefe der schweren Hiebe: Boden-Effekte liegen unter allen Figuren (`ObjectGroundFx` im 2D-Level, `w3_draw_instances` im 3D-Level), Wellen verdecken keine Figur; die helle Kuppel über ihren Beinen war das Leuchten der Ladungen und liegt jetzt flach an den Füßen ([[Klassen & Startwaffen]], [[Welt 3D]]).
+**Zuletzt dran: Claude, 10.12.2026 (morgens)** · Nachtauftrag zum Spieltest 09.12. abends: Paket A (K51) mit Nachtrag nach der Sichtprüfung, danach der 2D-Wald entfernt (Nutzer: „die es nicht mehr geben soll“). Zwei Commits. Konzeptbilder zum Kugelhagel (K53) liegen dem Nutzer vor, gebaut ist davon nichts.
 
 ## Stand
-- **Akt 1** (Nutzer 06.12.): Wald → Tempel → Versunkener Tempel, alle in `RoomWorld3D` ([[Welt 3D]]); der 2D-Wald bleibt bis zur Abnahme hinter `global.forest_2d`.
-- **Akt 2 beginnt mit Burg Nebelgrat** (`w3_key` `nebelgrat`, [[Level & Welten]]), Werkzeuge in `FirstGame_ArtPack/world3d/nebelgrat/quellen/`, danach `tests/tools/world3d/build_kit.py --world nebelgrat`.
-- **Zeichenreihenfolge im 2D-Level:** Boden 100000, flache Teile 90000, `ObjectGroundFx` 80000 (Effekte am Boden), Figuren nach `-y`, `ObjectController` -10000, Draw End für Effekte in der Welt.
-- **Hydra** ist Endboss von Level 3. Hydra A von Codex ist geliefert, der Einbau ist zurückgestellt (Nutzer 08.12.).
+- **Welt:** Nur noch 3D. `RoomMenu` und `RoomWorld3D`; Akt 1 Wald → Tempel → Versunkener Tempel, Akt 2 Burg Nebelgrat ([[Level & Welten]], [[Welt 3D]]). Der Einzelboss-Testmodus startet im 3D-Level, alle Suiten, Aufnahmen und Simulationen nutzen den 3D-Wald.
+- **Paket A (K51):**
+  - Rotes Treffer-Blinken als Silhouette ohne weißen Blitz.
+  - Todesanzeige mit deutschen Namen (`hurt_hazard_name`); ist die Zeile zu lang, steht eine zweite Zeile darunter.
+  - Lebensleisten, dritte Ladung, Untergrenzen des Gegnerschadens, Bosse ×0,7, mehr Gegner am Start ([[Kampf & Begegnungen]]).
+- **Hydra A** von Codex ist geliefert, der Einbau bleibt zurückgestellt (Nutzer 08.12.).
 - **Balancing:** nichts geändert.
 
-## Tests (09.12. abends)
-- **Stufe 3:** regression 628, feature 1229 (neu: Stapel der Schadenszahlen, Auto-Hits der Samurai ohne Tafel), boss 287, level 46, visual 30, world 230, docs, anchors, static PASS. `effects` war FAIL (zwei neue Zeichenaufrufe fehlten in der Ausnahmeliste: Maske der Wellen, flache Ellipse des Leuchtens), nachgetragen, danach PASS (ohne Build).
-- **Aufnahmen:** schwere Hiebe im 3D- und 2D-Level und `uishot` (Elementfenster) PASS.
-- **Prüfer `qa`:** ein Fehler gefunden (Suite `feature` wäre für die Samurai durchgefallen), behoben; die Maske der Wellen im 3D-Level zählt in den ersten zwei Bildern frische Bodenbilder mit ([[Bugs & Ideen]]).
-- **`visual-qa`:** Namen der Elemente unlesbar, Tipp zu schmal, Leuchten über der Maske; behoben. Offen und Lesarten: [[Bugs & Ideen]] „Tiefe der schweren Hiebe, Sichtprüfung 09.12. abends“ und „Oberfläche nach Paket B, offen“.
+## Tests (10.12.)
+- **Stufe 3 PASS:** docs, static, anchors, effects, regression 628, feature 1234, boss 287, level 46, visual 30, world 165, review 23.
+- Der Lauf in der Nacht brach ab, weil Windows um 02:00 ein Update installiert und den Rechner neu gestartet hat.
+- **Prüfer `qa`:** Doku-Lücken, Makroreste und drei verlorene Prüfungen der Welt-Suite, alles behoben.
+- **`visual-qa`:**
+  - Blinken deckungsgleich und ohne weißen Blitz; Todeszeilen lesbar und innerhalb der Karte.
+  - Die eingebackene Bodenlinie mancher Posen färbt sich beim Blinken rot. Ein Ausschnitt im Code wurde verworfen; Lösung sind Posen ohne die Linie.
+  - Ältere Befunde stehen in [[Bugs & Ideen]] „Sichtprüfung Paket A“.
+- **Simulationen** (Stufe 4) sind auf den 3D-Wald umgestellt, aber NOT RUN.
 
-## Als Nächstes
-- **Spieltest 09.12. abends:** gesammelt ([[Bugs & Ideen]] 39–57, mit dem Nachtrag), Entscheidungen im Kanon ([[DECISIONS]] 09.12. abends). Ein Plan zur Umsetzung liegt dem Nutzer zum Abnicken vor; ohne OK nichts davon bauen.
+## Als Nächstes (wartet auf den Nutzer)
+- **K53 Kugelhagel:** drei Fassungen und ein Größenvergleich im Scratchpad der Sitzung (`k53_A/B/C.png`, `k53_groesse.png`). Das heutige Gegnergeschoss („Flug“, etwa 64 px) ist für dichte Muster zu groß. Empfehlung: Mischung nach Rang und ein kleines Grundgeschoss bei Codex. Der Code der Muster liegt vorbereitet im Scratchpad (`bullet_patterns.gml`, `b_apply.py`), eingebaut wird erst nach dem OK.
+- **Frage an den Nutzer:** Fehler bei Eliten beheben? `elite_make` wendet ×1,25 Schaden und ×1,2 Größe nicht an ([[Bugs & Ideen]]).
+- **Danach:** K52 schlichte Auto-Hits und K54 Formen, jeweils erst mit Konzeptbildern; Elemente je Level; K55 HUD.
 
 ## Offen (Information)
-- **Lesart Wände:** Im 2D-Level verdecken Wände Schwertkreise und Wellen (Kanon [[Visuelles Leitbild & Animation]] 8.4); der Nutzer kann das kippen.
-- **Spieltest 08.12.** ([[Bugs & Ideen]]): 29 (Symbole) und 34 (Morgenstern) warten auf Codex; „Drei Combos der Samurai, offen“: zwei schnelle Hiebe des Finales je ×1 zur Freigabe.
-- **Absturz 0xC0000005 der Testprogramme:** Ursache offen ([[Bugs & Ideen]]).
-- **Perfektes Ausweichen** öffnet weiter Eliten und Wächter ([[DECISIONS]] „Paket E“); der Nutzer kann das kippen.
-- **Nebelgrat, Hydra, Oberfläche bei 1080p:** [[Bugs & Ideen]] „Burg Nebelgrat“, „Hydra Teil 1–3“, „Paket F“ (1).
-- **Wartet auf Codex:** Samurai-Combos (Posen, Leuchten, Schwertkreis, Ladepunkt), Symbole der Reaktionen, Fusion und Combo-Hit, Morgenstern mit Kette, Gegner des Versunkenen Tempels, Ausholpose, Aufstehen der Wächter, Waldböden, Video zur Ladung.
-- **Persönliche Abnahme:** 3D-Level, Talentfenster, schwere Hiebe, Wächter, Marker und Minimap, Schrift, Hydra, Burg Nebelgrat.
-- **GameMaker:** „Neu laden“ wählen (25 Sprites entfernt, neues Objekt `ObjectGroundFx`). `ObjectSpawner/Step_0.gml` (Leerzeile der IDE) bleibt uncommittet; Commits sind lokal. Fremde unversionierte Ordner nicht anfassen.
+- **Ruckler:** Der Weltverlauf kostet beim Schließen der Tore auch in normaler Spielzeit etwa 21 ms in einem Bild ([[Bugs & Ideen]]).
+- **Reste des 2D-Walds** (tote Nachbearbeitung, Zweige `!w3_on()`, Blüten der Lichtungen) und Spieler im Gedränge verdeckt: [[Bugs & Ideen]].
+- **Wartet auf Codex:** Samurai-Combos, Symbole der Reaktionen, Morgenstern, Gegner des Versunkenen Tempels, Waldböden, Grundgeschoss (falls bestellt).
+- **GameMaker:** beim Öffnen „Neu laden“ wählen (`Room1`, drei Objekte, 22 Sprites entfernt). `ObjectSpawner/Step_0.gml` (Leerzeile der IDE) bleibt uncommittet; Commits sind lokal, kein Push. Fremde unversionierte Ordner nicht anfassen.

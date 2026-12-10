@@ -24,7 +24,6 @@ function us_menu_tick() {
     us_init();global.us_press_key=-1;
     if(global.us_done){show_debug_message("UISHOT_RESULT "+json_stringify({passed:true,checks:global.us_count,failures:[]}));game_end();return;}
     if(global.us_stage!=0)return;
-    global.forest_2d=true; // the 2D forest (Room1): this suite checks it until it is removed (level_room, 06.12.2026)
     menu_mode="main";menu_activate(0);menu_activate(global.us_class);
     global.us_stage=1;global.us_frame=0;menu_activate(0);
 }

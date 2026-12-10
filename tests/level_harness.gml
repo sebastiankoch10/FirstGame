@@ -36,7 +36,7 @@ function lv_menu_tick() {
     }
     if(global.lv_stage==99) {
         // Returned to title: nothing from the previous world may survive the room change.
-        lv_check(instance_number(ObjectMonster)==0 && instance_number(ObjectMasterScenery)==0,"title screen holds no scenery or enemies");
+        lv_check(instance_number(ObjectMonster)==0,"title screen holds no enemies");
         global.lv_level++;global.lv_stage=0;
         if(global.lv_level>=1){global.lv_done=true;return;} // the suite plays the forest once; the further campaign levels are the same world with factors
     }
@@ -93,32 +93,6 @@ function lv_menu_tick() {
     global.lv_stage=1;global.lv_frame=0;
     menu_activate(global.lv_level);
 }
-// Reference: the full scan scenery_point_blocked used before the cell index (26.11.); results must match exactly.
-function lv_scan_blocked(_x,_y,_pad) {
-    for(var i=0;i<array_length(global.master_collision_props);i++) {
-        var p=global.master_collision_props[i],sy=p.image_yscale,sx=p.image_xscale;
-        if(abs(_y-(p.y-6*sy))>12*sy+_pad)continue;
-        if(p.master_prop==9) {if(abs(_x-(p.x-70*sx))<=20*sx+_pad || abs(_x-(p.x+70*sx))<=20*sx+_pad)return true;}
-        else if(abs(_x-p.x)<=(p.master_prop==8 ? 28 : 65)*sx+_pad)return true;
-    }
-    return false;
-}
-function lv_scenery_grid_check() {
-    var props=global.master_collision_props,pads=[0,10,12,16,24],bad=0,blocked=0,n=0;
-    lv_check(array_length(props)>0 && array_length(global.master_collision_grid)>0,"forest collision cell index is built ("+string(array_length(props))+" props)");
-    // lattice over the whole room plus a dense ring of points around every prop edge
-    for(var i=0;i<3000;i++)for(var j=0;j<array_length(pads);j++) {
-        var xx=(i*7919) mod room_width,yy=(i*104729) mod room_height,a=scenery_point_blocked(xx,yy,pads[j]),b=lv_scan_blocked(xx,yy,pads[j]);
-        n++;bad+=a!=b;blocked+=b;
-    }
-    for(var i=0;i<array_length(props);i++)for(var k=0;k<24;k++)for(var j=0;j<array_length(pads);j++) {
-        var p=props[i],xx=p.x+(k mod 6-2.5)*40*p.image_xscale,yy=p.y-6*p.image_yscale+(k div 6-1.5)*12*p.image_yscale;
-        var a=scenery_point_blocked(xx,yy,pads[j]),b=lv_scan_blocked(xx,yy,pads[j]);
-        n++;bad+=a!=b;blocked+=b;
-    }
-    lv_metric("scenery_grid_points",n);lv_metric("scenery_grid_blocked",blocked);
-    lv_check(bad==0 && blocked>100,"collision cell index matches the full scan ("+string(n)+" points, "+string(blocked)+" blocked, "+string(bad)+" differ)");
-}
 /// Coin culling (combat_feedback particle_cull_step): far coins sleep, near coins stay, activation restores every coin with
 /// its value and position. Deactivation takes effect at the end of an event, so the check spans three frames (42-44).
 function lv_coin_cull_check(_f) {
@@ -171,7 +145,6 @@ function lv_controller_tick() {
             ObjectSpawner.population_timer=999;
         }
         if(f==40)lv_capture("start-"+lv.id);
-        if(f==41 && room==Room1)lv_scenery_grid_check();
         lv_coin_cull_check(f);
         if(f==45)lv_check(surface_exists(application_surface) && surface_get_width(application_surface)==VIEW_W && surface_get_height(application_surface)==VIEW_H,"world drawn on the "+string(VIEW_W)+"x"+string(VIEW_H)+" grid (application surface "+string(surface_get_width(application_surface))+"x"+string(surface_get_height(application_surface))+")");
         if(f==74) {lv_place(2112,1952);global.lv_stage=2;global.lv_frame=0;}

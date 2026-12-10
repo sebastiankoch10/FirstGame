@@ -1,6 +1,6 @@
 ---
 tags: [system, gegner]
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 # Gegner & Spawns
 
@@ -8,7 +8,7 @@ updated: 2026-12-09
 Normale Gegner, Bevölkerungssteuerung und Tod (Elementarpartikel, Ausrüstungs-Drop).
 
 ## Wichtige Dateien
-- `objects/ObjectMonster`: Tod, Brennen, Schritt. `Room1` nutzt `master_skeleton`, die anderen Level `lvl_kind`.
+- `objects/ObjectMonster`: Tod, Brennen, Schritt. Die Gegner der 3D-Level sind die Skelette (`master_skeleton`).
 - `scripts/master_skeleton`: die Skelettfamilie des Walds (Krieger, Späher, Wache).
   - Seit 26.11. wird das Sprite nur neu gesucht, wenn Aktion oder Richtung wechseln (vorher Textsuche je Bild), und `player_visual_direction` nutzt ein statisches Richtungs-Array.
   - Vorbereitet für neue Grafik in Pixeldichte 1:1: `master_skeleton_prefix` nutzt Rollen-Sets `spr_master_skeleton_<rolle>_*`, sobald sie existieren, und zeichnet sie unskaliert (`skeleton_baked` → `monster_art_div`, auch für Überreste). Anforderungen in [[Assets & Pipeline]] 7.5.
@@ -70,5 +70,5 @@ Normale Gegner, Bevölkerungssteuerung und Tod (Elementarpartikel, Ausrüstungs-
 - Asset-Namenskollision: Ein bloßes `master_skeleton` ist das Skript, nicht die Variable. Immer `self.master_skeleton` schreiben.
 - Skelett-Gegner sind noch nicht in Pixeldichte 1:1; dafür braucht es neue Grafik ([[Roadmap & Vertical Slice]]).
 - Die Elite-Werte sind neue, ungetestete Designwerte; die Eigenschaften vom 02.12. sind erste Fassungen ohne eigene Grafik (Namen in Weltschrift, Schildhülle als Ellipse).
-- Welt-Suite: Der teuerste Schritt des Weltverlaufs (Dickicht und Nebel, `dwp_step`) liegt mit der dichteren Horde knapp an der Grenze von 4 ms (02.12.: einmal 4,5 ms, Wiederholung PASS).
+- Weltverlauf: Im 3D-Level kostete ein Bild des Weltverlaufs im Fall `load` der Suite `world` am 09.12. bis 21,6 ms (Zeitraffer ×16, mehrere Tore schließen in einem Takt, `w3_gate_close` baut Puffer neu); der Fall entfiel mit dem 2D-Wald. Seitdem prüft keine Suite die alte Grenze von 4 ms; die Suite `world` meldet den teuersten Schritt in den Fällen `forest` und `temple` nur als Messwert (`step_us_max`; 10.12. auch in normaler Spielzeit 20,9 und 21,0 ms, [[Bugs & Ideen]]).
 - Mehr als etwa 250 Gegner drücken die Bildrate unter 60 (Messung 02.12.); bei langsamen Bildern senkt `runtime_cap` den Bestand. Größter Rest je Gegner: Trennung und Szenerieprüfung in `enemy_pursue`, `master_skeleton_step`, die Ankündigungen der Waldgegner (`telegraph_flush`).

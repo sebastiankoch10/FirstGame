@@ -96,7 +96,7 @@ function atmosphere_draw() {
     ak*=LIGHT_STORE;draw_clear(make_color_rgb(color_get_red(amb)*ak,color_get_green(amb)*ak,color_get_blue(amb)*ak));
     global.light_metrics.sources=0;gpu_set_blendmode(bm_add);
     atmosphere_source(ObjectPlayer.x,ObjectPlayer.y-18,210,make_color_rgb(172,186,188),0.72,r); // a little wider and brighter since the world is darker (29.11.2026): the figure and the ground around it stay readable
-    if(room==Room1)master_scenery_lights(r);else if(w3_on())w3_lights(r); // 3D level: its fire bowls (scripts/world3d)
+    if(w3_on())w3_lights(r); // fire bowls, blossoms, corals of the 3D level (scripts/world3d)
     equipment_lights(r);spell_vfx_lights(r);fx_attacks_lights(r);fx_world_lights(r);hz_pre_lights(r);atmos_lights(r);
     for(var i=0;i<array_length(global.light_pulses);i++) {
         var p=global.light_pulses[i];atmosphere_source(p.x,p.y,p.radius,p.color,p.strength*p.life/p.total,r);

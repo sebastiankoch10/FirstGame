@@ -48,46 +48,14 @@ function run_progress_total_damage() {var t=run_totals();return t.spell_damage+t
 // ---------------------------------------------------------------- places of interest
 /// Free spot for a place: inside the room, off scenery and away from the start and from the other places.
 function run_progress_spot_free(_x,_y) {
-    if(room==Room1) {
-        if(dwp_point_blocked(_x,_y,40))return false;
-        var ok=true;
-        // trees do not count since 01.12.2026: a place clears its own glade, so the same seed finds the same spots again
-        with(ObjectMasterScenery)if(ok && master_prop>=8 && master_prop<=10 && point_distance(x,y,_x,_y)<120)ok=false;
-        return ok;
-    }
     if(w3_on()) { // 3D level: clear of walls, pillars and gates, and never in or at the hall of the bosses
         var a=w3_level().arena;
         return !w3_blocked(_x,_y,100) && !point_in_rectangle(_x,_y,a[0]-200,a[1]-200,a[2]+200,a[3]+200);
     }
     return true;
 }
-/// A ruin from the scenery kit of the level (user order 29.11.2026: own graphics, usable in every level). The level
-/// definition names the pieces in poi_kit {floor, pillar, wall, light} as frames of its scenery object; a level without
-/// a kit keeps the drawn mark of run_progress_world_draw. Built once at placement, far from the player; a piece that
-/// would stand inside other scenery is left out. The middle stays free to walk in.
 /// Places that are explored by standing in them (ruin, altar, spring, shrine, camp).
 function run_progress_explore_kind(_kind) {return _kind=="ruin" || _kind=="altar" || _kind=="spring" || _kind=="shrine" || _kind=="camp";}
-function run_progress_build_ruin(_o) {
-    var d=level_def();if(!variable_struct_exists(d,"poi_kit") || !layer_exists("MasterScenery"))return false;
-    var kit=d.poi_kit,pieces=[[kit.floor,0,8,1.1,false],[kit.floor,-58,30,.9,true],[kit.floor,52,-22,.95,false],
-        [kit.pillar,-78,-6,1.15,false],[kit.pillar,82,2,1.0,true],[kit.wall,4,-64,1.0,run_progress_rand()<.5],[kit.light,-34,-40,.9,false]];
-    // the other places of 01.12.2026 from the same kit (placeholders until the user's own designs); the trees around them
-    // give way to a clearing
-    switch(_o.kind) {
-        case "altar":pieces=[[kit.floor,0,10,1.2,false],[kit.floor,-46,26,.85,true],[kit.light,-46,-18,.9,false],[kit.light,46,-18,.9,true]];break;
-        case "spring":pieces=[[kit.floor,-62,16,.8,false],[kit.floor,64,4,.8,true],[kit.pillar,-70,-30,.8,false]];break;
-        case "shrine":pieces=[[kit.floor,0,8,1.1,false],[kit.pillar,0,-62,1.0,false],[kit.pillar,-58,30,.95,true],[kit.pillar,58,30,.95,false]];break;
-        case "camp":pieces=[[kit.floor,0,10,1.0,false],[kit.floor,44,28,.8,true],[kit.light,0,-8,1.0,false]];break;
-    }
-    if(_o.kind!="ruin"){with(ObjectMasterScenery)if(master_prop<4 && point_distance(x,y,_o.x,_o.y)<run_progress_config().clearing)instance_destroy();if(instance_exists(ObjectMasterWorld))ObjectMasterWorld.master_cull_x=-100000;} // the world renderer rebuilds its lists
-    for(var i=0;i<array_length(pieces);i++) {
-        var q=pieces[i],px=_o.x+q[1],py=_o.y+q[2];
-        if(q[0]!=kit.floor && scenery_point_blocked(px,py-6,18))continue;
-        var e=instance_create_layer(px,py,"MasterScenery",ObjectMasterScenery,{image_index:q[0],image_xscale:q[4] ? -q[3] : q[3],image_yscale:q[3]});
-        e.rp_owned=true;
-    }
-    _o.built=true;return true;
-}
 /// 3D level: a place stands as the piece Codex designed for its kind (kit.json "sites": fundort_ruine, _altar, _quelle,
 /// _schrein, _lager), with the lights and flames of its markers and its islands that block feet (the middle stays
 /// free, the hero explores it standing there). A kit without such a piece builds the place from pieces of the level
@@ -158,7 +126,6 @@ function run_progress_place() {
             var near=false;for(var j=0;j<array_length(p.pois);j++)if(point_distance(xx,yy,p.pois[j].x,p.pois[j].y)<c.gap)near=true;
             if(near || !run_progress_spot_free(xx,yy))continue;
             array_push(p.pois,{kind:kinds[k],x:round(xx),y:round(yy),found:false,done:false,t:0,inst:noone,built:false});
-            if(run_progress_explore_kind(kinds[k]))run_progress_build_ruin(p.pois[array_length(p.pois)-1]);
             break;
         }
     }

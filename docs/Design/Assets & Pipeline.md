@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, assets, pipeline, struktur]
-updated: 2026-12-07
+updated: 2026-12-10
 status: verbindlich (Fachgebiet Asset-Organisation, Namen, Arbeitsablauf)
 ---
 # Assets & Pipeline
@@ -48,7 +48,7 @@ Rang 2 unter [[Leitbild]].
 | `boss_v2` | 204 | 196 | `import_boss_v2_art.py`, Audits | Quelle der Boss-Effekte (Angriffe, Brut, Geschosse); die Körper der alten Hexen und des alten Behemoth sind seit 29.11. nicht mehr im Spiel |
 | `bosses/directional_2026-11` | 16 | 1 | `tests/tools/bosses/import_boss_models.py` | **Quelle** der Boss-Figuren (Codex, 29.11.): Feuerhexe, Eishexe, Sumpfbehemoth in acht Richtungen (184 Sprites); grüner Drache als Farbvorlage (`recolor_dragon.py`) |
 | `bosses/review_concepts_2026-11` | 6 | 0 | – | Entwurfsbögen von Codex zur Auswahl (Referenz, nicht im Spiel) |
-| `master_world` | 162 | 157 | `rebuild_master_world.py` u. a. | Quelle Wald und Skelette |
+| `master_world` | 162 | 157 | Importwerkzeuge der Skelette | Quelle Wald (2D-Wald seit 09.12. entfernt) und Skelette |
 | `level_forest` | 2 | 0 | `update_previews.py` | Generiert (Levelvorschau). `level_swamp`, `level_ashfrost` und `level_enemies` (Sumpf, Ruinen und ihre Gegner, 245 Dateien) sind am 02.12. auf Nutzerwunsch gelöscht, ebenso ihre Generatoren (Git-Historie) |
 | `spell_v2` | 102 | 96 | `import_spell_v2.py`, `build_spell_v2_catalog.py` | Quelle Zaubericons und Effekte, Katalog `catalog.json` |
 | `atmosphere_v2` (seit 26.11. unter `bosses/`) | 56 | 52 | `import_atmosphere_art.py`, `prepare_atmosphere_art.ps1` | **Quelle** der Miniboss-Modelle (`spr_fg_boss_golem`, `spr_fg_boss_dragon`), der Magnetkugel und der Münze; die Krieger-v2-Bögen darin sind ungenutzt |
@@ -117,11 +117,8 @@ Skripte/
   - `tests/tools/characters/build_attach_points.py`.
 - **IDE-Baum:** neue Skripte über `tests/tools/assets/ide_folders.py --apply` einsortiert. Das ändert nur die virtuelle Ansicht, keine Datei wird verschoben.
 
-## 3b. Ruinen-Bausatz für den Wald (27.11.2026)
-- **Werkzeug:** `python tests/tools/levels/forest_ruin.py` (`--preview` schreibt nur den Kontaktbogen `overhaul/ruin_kit.png`).
-- **Sprites (Texturgruppe `Level_Ruin`, IDE-Ordner Sprites/Welt/Wald):** `spr_dwp_thicket_0/1` (Dornendickicht, blockiert), `spr_dwp_log` (umgestürzter Stamm), `spr_dwp_roots` (Wurzelteppich, Boden), `spr_ruin_floor` (kachelbares Pflaster 512 px), `spr_ruin_seal` (Boss-Siegel, Boden).
-- **Herkunft:** abgeleitet aus dem vorhandenen Wald-Set (`spr_master_*`: Sträucher, Pflastersteine, Palette) plus pixelgezeichnete Ranken, Wurzeln und Stein. Die Quell-Sprites werden nur gelesen. Mauern, Säulen, Bogen und Feuerschalen des Hofs sind die vorhandenen Wald-Requisiten.
-- **Wiederverwendung:** Boden, Siegel, Dickicht und Stamm sind als Bausteine für ein späteres Ruinen-Level gedacht. Status: technisch und zur Laufzeit geprüft, **nicht künstlerisch abgenommen**.
+## 3b. Ruinen-Bausatz für den Wald (27.11.2026, entfernt 09.12.2026)
+- Mit dem 2D-Wald gelöscht (Nutzer 09.12.): Werkzeug `forest_ruin.py`, die sechs Sprites `spr_dwp_*` und `spr_ruin_*` mit der Texturgruppe `Level_Ruin` und die 16 Kulissen des 2D-Walds `spr_master_*` (Bäume, Sträucher, Säule, Bogen, Mauer, Feuerschale, Pflaster). `spr_master_ground` bleibt (Boden der Vorschau im Talentfenster), ebenso die Skelette `spr_master_skeleton_*`. Stand bis dahin in der Git-Historie.
 
 ## 4. Zielstruktur für Quell-Assets und Migrationsplan
 

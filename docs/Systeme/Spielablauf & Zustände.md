@@ -8,7 +8,7 @@ updated: 2026-12-10
 Zentrale Schleife und Spielzustände. Sie legt fest, was in welchem Frame läuft und wann pausiert wird.
 
 ## Wichtige Dateien
-- `rooms/RoomMenu` ist der Startraum. Danach geht es zu `Room1`, `RoomSwamp` oder `RoomAshfrost` (Reihenfolge in `FirstGame.yyp`).
+- `rooms/RoomMenu` ist der Startraum. Danach geht es in `RoomWorld3D`, den Raum aller Level (`level_room`).
 - `objects/ObjectController/Step_0.gml` steuert die Reihenfolge pro Frame:
   1. Testmodus (`boss_test_pending_start` startet Bosskampf oder „Freie Szene“, `boss_test_tick`; siehe [[Boss-Testmodus]])
   2. Charakterbildschirm (`talent_menu_step`)

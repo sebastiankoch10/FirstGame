@@ -1,6 +1,6 @@
 ---
 tags: [system, bosse]
-updated: 2026-12-07
+updated: 2026-12-10
 ---
 # Boss-Testmodus
 
@@ -12,6 +12,7 @@ Entwicklermenü „Testmodus“ im Hauptmenü (bis 25.11. „Boss testen“). Vi
   - **Bosskampf:** Boss oder Zufallsboss, Minute, Klasse, Build, Schwierigkeit, Einzelangriff, Seed; Direktstart „Drache / Minute 30 / alle neun“ (seit 28.11.: neun Fähigkeiten hat nur der dritte Hauptboss).
     - Die Spielminute bestimmt wie im Run die Stufe: bis Minute 19 drei, Minute 20–29 sechs, Minute 30 neun Fähigkeiten (`boss_v2_schedule_count`). Auswählbar sind auch alle drei Minibosse.
     - `boss_test_start(…, _unlock)` und das Szenario-Feld `unlock` (3, 6, 9) legen die Stufe unabhängig von der Minute fest.
+    - **Welt (seit 09.12. nur 3D):** Jeder Boss ohne eigene Welt startet in Level 1, dem 3D-Wald (`boss_test_level`). Läuft schon ein Lauf in derselben Welt und ist kein Tor geschlossen, beginnt der Test sofort im selben Raum (`boss_test_pending_start`, synchron); sonst über `level_enter`.
     - **Bosse mit eigener Welt (seit 07.12.):** Die Hydra (`world:"schrein"` im Katalog) startet über `boss_test_level` im Versunkenen Tempel in 3D; nach dem Spawn stellt `hydra_test_place` den Helden vor das Becken. Der Zufallsboss wählt keinen Boss mit `order_only`.
   - **Freie Szene** (seit 25.11.): Level, Spielminute (0–30), Klasse, Build (leer, ausgewogen, zufällig), ein zusätzlicher Zauber auf Stufe 1/3/5/7/9, volle Ausrüstung (magisch, selten, episch), Gegner normal oder keine. Ohne geplante Bosse. Funktionen `scene_test_start`, `scene_test_pending_start`, `scene_test_spells`.
 - Tasten im Test:

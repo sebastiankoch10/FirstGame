@@ -53,17 +53,6 @@ function world_map_surface(_L) {
     c.surf=surface_create(w,h);c.room=room;c.w=w;c.h=h;c.tag=tag;
     var k=_L.k;
     surface_set_target(c.surf);draw_clear(make_color_rgb(116,150,84));
-    if(room==Room1) {
-        // forest: soft clearings, then the trees as dark crowns and the stones as grey blocks
-        for(var i=0;i<40;i++){var px=((i*7919) mod 997)/997*w,py=((i*104729) mod 991)/991*h;draw_set_alpha(.25);draw_set_color(make_color_rgb(150,176,100));draw_circle(px,py,10+((i*31) mod 24),false);}
-        draw_set_alpha(1);
-        with(ObjectMasterScenery) {
-            var px=x*k,py=y*k;
-            if(master_prop<4){draw_set_color(make_color_rgb(42,86,48));draw_circle(px,py-2,max(2,30*image_xscale*k+2),false);draw_set_color(make_color_rgb(70,120,64));draw_circle(px-1,py-3,max(1,18*image_xscale*k+1),false);}
-            else if(master_prop>=8 && master_prop<=10){draw_set_color(make_color_rgb(128,128,120));draw_rectangle(px-3,py-3,px+3,py+1,false);}
-            else if(master_prop>=4 && master_prop<8){draw_set_color(make_color_rgb(84,130,70));draw_circle(px,py,2,false);}
-        }
-    }
     if(w3_level_room()) {
         // 3D levels: the walls, pillars and rocks of the floor plan, the boss place as its own floor. Sunken temple:
         // water over pale slabs; a world with a water map (temple): paving with its pools (water_grid.bin of the kit)

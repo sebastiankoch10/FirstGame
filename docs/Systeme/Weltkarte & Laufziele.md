@@ -1,6 +1,6 @@
 ---
 tags: [system, ui, welt, progression]
-updated: 2026-12-07
+updated: 2026-12-10
 ---
 # Weltkarte & Laufziele
 
@@ -13,7 +13,6 @@ Fundorte je Run (Truhen, Ruinen, Elitewächter), Nebel der Karte, optionale Ziel
   - Zustand je Run: `run_progress_reset` (aus `reset_round`), `run_progress`, `run_totals` (Zauber- und Autoschaden, Auto-Hits, Auslösungen, Heilung, erlittene Treffer, Partikel)
   - Zähler: `run_progress_damage` (aus `run_stats_damage`), Heilung und Auslösungen aus `scripts/run_spell_stats`, Partikel aus `element_collect`, Treffer aus `gameplay`
   - Platzierung aus einem eigenen Startwert, ohne den globalen Zufall zu berühren (`run_progress_rand`, `run_progress_place`, `run_progress_spot_free`; Raster `RP_CELL` 160 px)
-  - Ruinen (seit 29.11.): `run_progress_build_ruin` stellt beim Platzieren Kulisse aus dem Baukasten des Levels auf (`poi_kit` in `level_definitions`: Bodenplatten, zwei Säulen, Mauerstück, Feuerschale als `ObjectMasterScenery`); Teile, die in anderer Kulisse stünden, entfallen, die Mitte bleibt frei. Ohne Baukasten bleibt die gezeichnete Bodenmarke.
   - Ziele: `run_progress_pick_goals`, `run_progress_goal_value`
   - Ablauf: `run_progress_step` (aus `ObjectController` Step): Nebel lichten, Orte entdecken (Truhe legt `ObjectChest`, Wächter `run_progress_spawn_guard` über `elite_force` in `survivor_balance` und seit 07.12. `guardian_make` in `scripts/guardians` (ruhende Gruppe, [[Gegner & Spawns]]), Ruine erkunden, `run_progress_ruin_reward`), Ziele prüfen und mit `talent_grant` belohnen
   - Welt: `run_progress_world_draw` (Ruine am Boden, aus `ObjectController` Draw)

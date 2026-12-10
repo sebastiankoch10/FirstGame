@@ -5,7 +5,7 @@ Registers, idempotently:
           effects: flames, rings on the water, mist)
   shaders sh_w3_world (light of the 3D world), sh_w3_water (water surface), sh_w3_post (depth of field); their
           sources are the files in shaders/<name>
-  room    RoomWorld3D from Room1 with only ObjectController, ObjectOverlay, ObjectPlayer, ObjectSpawner; player at the start
+  room    RoomWorld3D (versioned; this tool only checks that it exists since the 2D forest Room1 is gone, 09.12.2026)
   event   Draw Begin of ObjectController (w3_layer_begin)
 
 GameMaker must be closed.  python tests/tools/world3d/setup_resources.py
@@ -28,12 +28,7 @@ def main() -> int:
         sh = ROOT / 'shaders' / name
         p.shader(name, (sh / f'{name}.vsh').read_text(encoding='utf-8'), (sh / f'{name}.fsh').read_text(encoding='utf-8'))
     if not (ROOT / 'rooms' / 'RoomWorld3D' / 'RoomWorld3D.yy').exists():
-        p.room_from('RoomWorld3D', 'Room1', ['ObjectController', 'ObjectOverlay', 'ObjectPlayer', 'ObjectSpawner'], [], order_after='Room1')
-        room = G.read('rooms/RoomWorld3D/RoomWorld3D.yy')
-        for inst in room['layers'][0]['instances']:
-            if inst['objectId']['name'] == 'ObjectPlayer':
-                inst['x'], inst['y'] = 2048.0, 3200.0     # ObjectPlayer Create moves the hero to the start of the chosen world
-        G.write('rooms/RoomWorld3D/RoomWorld3D.yy', room)
+        raise SystemExit('rooms/RoomWorld3D is missing: restore it from git (it was built from the 2D room Room1, removed 09.12.2026)')
     ctl = G.read('objects/ObjectController/ObjectController.yy')
     if not any(e['eventType'] == 8 and e['eventNum'] == 72 for e in ctl['eventList']):
         ev = dict(ctl['eventList'][0])

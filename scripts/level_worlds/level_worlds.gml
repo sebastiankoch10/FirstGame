@@ -2,9 +2,8 @@
 /// Index order equals global.selected_level. The forest keeps its values and spawn rules unchanged.
 /// The world every campaign level is built from for now (user 30.11.2026: until the levels of the story exist, levels
 /// 2-9 are copies of the forest with their own scaling; later only enemies, bosses and scenery change).
-/// Since 06.12.2026 the forest is a 3D world (w3_key "wald", room RoomWorld3D, kit of Codex). The 2D forest (Room1) stays
-/// until the user has approved the 3D one: global.forest_2d sends a forest level there (level_room); the test suites of
-/// the 2D forest set it, the game does not. weather_2d: the weather of the 2D forest (weather_profile in Room1).
+/// Since 06.12.2026 the forest is a 3D world (w3_key "wald", room RoomWorld3D, kit of Codex); the 2D forest is gone
+/// (user 09.12.2026).
 function level_forest_base() {
     static base=
         {id:"forest",name:"Verzauberter Wald",room_name:"RoomWorld3D",preview:"spr_lv_forest_preview",
@@ -12,14 +11,10 @@ function level_forest_base() {
          tagline:"Ausgewogen",palette:[make_color_rgb(42,70,72),make_color_rgb(110,92,60),make_color_rgb(170,62,48),make_color_rgb(230,160,70)],
          hp_mult:1,damage_mult:1,music:"mus_fg_level1_main",music_late:"mus_fg_level1_phase25",ambient_loop:"",world:"w3",w3_key:"wald",layout:"",
          weather:{fog:0,rain:0,wind:.1,ambient:make_color_rgb(178,186,206)},
-         weather_2d:{fog:0.045,rain:1,wind:0.45,ambient:make_color_rgb(187,202,219)},ambient_min:[152,165,183],ambient_max:[210,220,235],
-         leaves:[make_color_rgb(188,128,55),make_color_rgb(172,62,48)],boss_weights:{storm_warden:1,twins:1,behemoth:1},boss_order:["behemoth","twins","storm_warden"], // fixed main bosses of minute 10 / 20 / 30 (user decision 28.11., forest only)
+         ambient_min:[152,165,183],ambient_max:[210,220,235],boss_weights:{storm_warden:1,twins:1,behemoth:1},boss_order:["behemoth","twins","storm_warden"], // fixed main bosses of minute 10 / 20 / 30 (user decision 28.11., forest only)
          elements:[["fire",45],["lightning",35],["ice",20]], // dominant elements of the particles enemies leave (scripts/elements)
-         // Dynamic World Progression (prototype 27.11.): three main bosses, the last one in the temple court.
-         // The forest is the only level since 29.11.2026 (user order: swamp and ash-frost ruins are out of the game).
-         progression:"dwp",
-         // pieces of a ruin of the run (scripts/run_progress): frames of ObjectMasterScenery
-         poi_kit:{floor:14,pillar:8,wall:10,light:11}};
+         // World progression (scripts/world_progression): three main bosses, the last one in the boss place.
+         progression:"dwp"};
     return base;
 }
 /// Campaign (user decisions 30.11.2026): three acts with three levels each, 30 minutes per level. A level is unlocked by
@@ -92,22 +87,16 @@ function level_def(_index=-1) {
     var defs=level_definitions(),i=_index<0 ? (variable_global_exists("selected_level") ? global.selected_level : 0) : _index;
     return defs[clamp(i,0,array_length(defs)-1)];
 }
-/// Room of a level; a level whose room is missing falls back to the forest instead of a broken state. A forest level
-/// goes to the 2D forest while global.forest_2d is set (test suites of the 2D forest, until it is removed).
+/// Room of a level; a level whose room is missing falls back to the 3D room instead of a broken state.
 function level_room(_index) {
-    var d=level_def(_index);
-    if(level_forest_2d() && variable_struct_exists(d,"w3_key") && d.w3_key=="wald")return Room1;
-    var r=asset_get_index(d.room_name);
-    return room_exists(r) ? r : Room1;
+    var r=asset_get_index(level_def(_index).room_name);
+    return room_exists(r) ? r : RoomWorld3D;
 }
-function level_forest_2d() {return variable_global_exists("forest_2d") && global.forest_2d;}
 /// Enters a level. The 3D levels share one room: from one of them into the next the room starts again.
 function level_enter(_index) {var r=level_room(_index);if(room==r)room_restart();else room_goto(r);}
-/// Shared world rules (shadows, scenery collision, occlusion) apply in every authored world room.
-function level_world_room() {return room==Room1;}
-/// Rooms whose figures follow the forest rules: the skeleton cast, soft shadows under figures and bosses (forest and the
-/// 3D levels, which keep the forest enemies until their own exist).
-function level_actor_room() {return room==Room1 || room==RoomWorld3D;}
+/// Rooms whose figures follow the level rules: the skeleton cast, soft shadows under figures and bosses (the 3D levels,
+/// which keep the forest enemies until their own exist).
+function level_actor_room() {return room==RoomWorld3D;}
 /// Music of the level. Level 1 (prototypes of Codex, 29.11.2026): the main theme, and from minute 25 on (the forest
 /// closes) the variation of the same theme; fg_music_set cross-fades between them.
 function level_music_asset() {
@@ -125,7 +114,7 @@ function level_music_asset() {
 /// the wind-up pulls back from the target and the strike lunges toward it, so the body announces the attack.
 function enemy_motion_profile(_kind) {
     static p={
-        // forest skeletons (Room1, master_skeleton) by role: stiff warrior, quick forward-leaning scout, heavy guard
+        // forest skeletons (master_skeleton) by role: stiff warrior, quick forward-leaning scout, heavy guard
         forest_warrior:{rate:7,bob:1,side:0,hop:0,heavy:0,back:2,lunge:3,jerk:1},
         forest_scout:{rate:10,bob:1,side:0,hop:0,heavy:0,back:1,lunge:5,jerk:0},
         forest_guard:{rate:4.6,bob:2,side:0,hop:0,heavy:1,back:3,lunge:3,jerk:0}

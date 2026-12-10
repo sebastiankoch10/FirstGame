@@ -27,18 +27,17 @@ function ft_menu_tick() {
     global.ft_press_key=-1;global.ft_hold_key=-1;global.ft_mouse_press=-1;
     if(global.ft_done){show_debug_message("FEATURE_RESULT "+json_stringify({passed:!global.ft_failed,checks:global.ft_checks,failures:global.ft_failures,metrics:global.ft_metrics}));game_end();return;}
     if(global.ft_stage!=0)return;
-    global.forest_2d=true; // the 2D forest (Room1): this suite checks it until it is removed (level_room, 06.12.2026)
     menu_mode="main";menu_activate(0);menu_activate(global.ft_class);
     global.ft_stage=1;global.ft_frame=0;menu_activate(0);
 }
-/// Remove the ruins a place test built (scenery of scripts/run_progress) and drop them from the collision list, so the
-/// next placement starts from the plain forest.
-function ft_clear_ruins() {
-    with(ObjectMasterScenery)if(variable_instance_exists(id,"rp_owned"))instance_destroy();
-    if(instance_exists(ObjectMasterWorld))ObjectMasterWorld.master_cull_x=-100000; // the world renderer rebuilds its lists (torches, trees)
-    if(variable_global_exists("master_collision_props")){var keep=[];for(var i=0;i<array_length(global.master_collision_props);i++)if(instance_exists(global.master_collision_props[i]))array_push(keep,global.master_collision_props[i]);global.master_collision_props=keep;scenery_grid_build();}
-}
 function ft_clear() {with(ObjectMonster)instance_destroy();with(ObjectBossMonster)instance_destroy();with(ObjectElementParticle)instance_destroy();with(ObjectChest)instance_destroy();with(ObjectMagnetOrb)instance_destroy();global.active_boss=noone;global.boss_exists=false;}
+/// A spot of the 3D level where nothing blocks within _r px, searched in rings around the start (movement tests need
+/// open ground; the floor plan has walls, pillars, trees and the pieces of the places).
+function ft_free_spot(_r) {
+    var s=w3_level().start;
+    for(var d=0;d<2400;d+=48)for(var a=0;a<360;a+=30){var xx=s[0]+lengthdir_x(d,a),yy=s[1]+lengthdir_y(d,a);if(!scenery_point_blocked(xx,yy-6,_r))return [xx,yy];}
+    return [s[0],s[1]];
+}
 function ft_spawn_dummy(_x,_y) {var e=instance_create_layer(_x,_y,"Instances",ObjectMonster);e.hp=99999;e.max_hp=99999;e.damage=0;e.base_move_speed=0;return e;}
 function ft_count(_obj) {return instance_number(_obj);}
 function ft_controller_tick() {
@@ -277,8 +276,7 @@ function ft_controller_tick() {
             }
             if(global.ft_frame==24){global.ft_world_shot="world-vfx-"+cls;ft_check(array_length(global.spell_particles)>5,"active field keeps emitting ("+string(array_length(global.spell_particles))+")");}
             if(global.ft_frame==26) {
-                var sh_ok=shader_is_compiled(sh_fx_composite) && shader_is_compiled(sh_fx_blur) && shader_is_compiled(sh_fx_bright);
-                ft_check(sh_ok && global.fx.metrics.active,"post pass shaders compiled and active on the world layer ("+string_format(global.fx.metrics.ms,1,2)+" ms CPU)");
+                ft_check(w3_on() && shader_is_compiled(sh_w3_world) && shader_is_compiled(sh_w3_post),"the 3D level draws with its compiled world and post shaders");
                 ft_check(variable_global_exists("atmos") && array_length(global.atmos.motes)>0,"level atmosphere motes exist ("+string(array_length(global.atmos.motes))+")");
             }
             if(global.ft_frame<30)return;
@@ -368,7 +366,7 @@ function ft_controller_tick() {
             if(global.ft_frame==47)ft_check(world_map_active() && global.game_paused && !global.normal_pause_active,"Tab opens the world map and pauses the run (no pause menu)");
             if(global.ft_frame==49)global.ft_shot="world-map-"+cls;
             if(global.ft_frame==51)global.ft_press_key=vk_tab;
-            if(global.ft_frame==53){ft_check(!world_map_active() && !global.game_paused,"Tab closes the world map and resumes");global.map_marker_state=undefined;global.run_progress_force=false;run_progress_reset();ft_clear_ruins();global.ft_stage=30;global.ft_frame=0;}
+            if(global.ft_frame==53){ft_check(!world_map_active() && !global.game_paused,"Tab closes the world map and resumes");global.map_marker_state=undefined;global.run_progress_force=false;run_progress_reset();global.ft_stage=30;global.ft_frame=0;}
             break;
         case 30: // inventory: drag and drop, swap, invalid slot, cancel, right-click unequip, full backpack, Shift comparison
             var L=talent_menu_layout(),G=equipment_panel_geometry(L),f=global.ft_frame;
@@ -727,8 +725,7 @@ function ft_controller_tick() {
             run_stats_damage(0,40);run_stats_damage(SPELL.FIREBALL,25);run_stats_damage(0,5,false);run_stats_heal(SPELL.FIREBALL,7);run_stats_cast(SPELL.FIREBALL);
             ft_check(tt.auto_damage==45 && tt.auto_hits==1 && tt.spell_damage==25 && tt.healing==7 && tt.casts==1,"run totals split auto and spell damage, count hits, heals and triggers");
             ft_check(!run_progress_enabled(),"places and goals stay off in test builds unless a test switches them on");
-            ft_clear_ruins(); // leftovers of the world map test would shift this placement
-            global.run_progress_force=true;run_progress_reset();run_progress_place();var rp=run_progress(),ok=array_length(rp.pois)==12,far=true;
+                        global.run_progress_force=true;run_progress_reset();run_progress_place();var rp=run_progress(),ok=array_length(rp.pois)==12,far=true;
             for(var k=0;k<array_length(rp.pois);k++){if(point_distance(rp.pois[k].x,rp.pois[k].y,pl.x,pl.y)<run_progress_config().start_gap)far=false;for(var q=k+1;q<array_length(rp.pois);q++)if(point_distance(rp.pois[k].x,rp.pois[k].y,rp.pois[q].x,rp.pois[q].y)<run_progress_config().gap)far=false;}
             var rp_kinds={};for(var k=0;k<array_length(rp.pois);k++)rp_kinds[$ rp.pois[k].kind]=true;
             ft_check(ok && far && array_length(rp.goals)==2 && array_length(variable_struct_get_names(rp_kinds))==7,"twelve places of seven kinds lie all over the map, away from the start and from each other; two goals");
@@ -738,13 +735,11 @@ function ft_controller_tick() {
             ft_check(rp_both && pl.weapon_haste>rp_h0+.2 && instance_number(ObjectRunPickup)==rp_n0+2,"an altar blesses with tempo, a camp leaves a potion and a bomb");
             global.run_blessing_until=0;with(ObjectRunPickup)instance_destroy();apply_passives(pl);
             var first=json_stringify(rp.pois),seed=rp.seed;
-            ft_clear_ruins(); // the ruin of the first placement must not block the second one
-            run_progress_reset();global.run_progress.seed=seed;global.run_progress.rng=seed;run_progress_place();
+                        run_progress_reset();global.run_progress.seed=seed;global.run_progress.rng=seed;run_progress_place();
             ft_check(json_stringify(run_progress().pois)==first,"the places follow the seed of the run");
-            var ruin=undefined,rpieces=0;for(var k=0;k<array_length(run_progress().pois);k++)if(run_progress().pois[k].kind=="ruin")ruin=run_progress().pois[k];
-            if(is_struct(ruin))with(ObjectMasterScenery)if(variable_instance_exists(id,"rp_owned") && point_distance(x,y,ruin.x,ruin.y)<120)rpieces++;
-            ft_check(is_struct(ruin) && ruin.built && rpieces>=4 && !scenery_point_blocked(ruin.x,ruin.y-6,10),"the ruin is built from the scenery kit of the level and its middle stays free ("+string(rpieces)+" pieces)");
-            ft_clear_ruins();
+            var ruin=undefined;for(var k=0;k<array_length(run_progress().pois);k++)if(run_progress().pois[k].kind=="ruin")ruin=run_progress().pois[k];
+            ft_check(is_struct(ruin) && !scenery_point_blocked(ruin.x,ruin.y-6,100),"the ruin lies on free ground of the floor plan, clear of walls and pillars");
+            
             global.run_progress_force=false;run_progress_reset();ft_clear();
             // --- movement talents (order 28.11.): jump distance, landing recovery, dodge distance
             var mcfg=movement_config(),step_of=function(_pl,_jump) {
@@ -1047,6 +1042,7 @@ function ft_controller_tick() {
             ft_check(l_go && is_struct(l_zone) && abs(l_zone.warning-(ec.leap_windup+ec.leap_warning))<.001 && l_lane && l_stood,"an elite winds up before its leap: a lane to the landing place, the full warning for wind-up and flight, it stands meanwhile (user 08.12.2026)");
             // user 08.12.2026: the horde blocks the way. Walking into an enemy stops at its body, sideways the hero slides
             // along, a roll passes through; an enemy stops at his body. Only heavy hits stagger, elites never.
+            var fs=ft_free_spot(160);pl.x=fs[0];pl.y=fs[1]; // open ground of the 3D level: walls and pillars must not stop the walk
             var hx0=pl.x,hy0=pl.y,eb=population_spawn_enemy_base(pl.x+30,pl.y);eb.damage=0;eb.max_hp=50000;eb.hp=50000;
             var hR=horde_block_r(pl,eb);pl.dodge_timer=0;pl.mobility_cooldown=0;
             repeat(20)movement_step(pl,1/60,true,0,pl.moveSpeed,false,false);
@@ -1125,7 +1121,7 @@ function ft_controller_tick() {
         case 14: { // gamepad (order 30.11.2026): a fake pad through global.pad_fake, read by pad_step in the Begin Step
             if(global.ft_class!=0){global.ft_stage=13;global.ft_frame=0;break;} // device input is the same for every class
             var f=global.ft_frame,P=pad_state();
-            if(f==1){global.ft_pad_x=pl.x;global.ft_pad_y=pl.y;global.pad_fake={held:[],lx:1,ly:0,rx:0,ry:0};}
+            if(f==1){var fs=ft_free_spot(200);pl.x=fs[0];pl.y=fs[1];global.ft_pad_x=pl.x;global.ft_pad_y=pl.y;global.pad_fake={held:[],lx:1,ly:0,rx:0,ry:0};}
             if(f==14){ft_check(point_distance(pl.x,pl.y,global.ft_pad_x,global.ft_pad_y)>20 && pad_in_use() && pad_hint("k","p")=="p","pad: the left stick moves the figure and hints show pad buttons ("+string(point_distance(pl.x,pl.y,global.ft_pad_x,global.ft_pad_y))+" px)");global.pad_fake.lx=.5;}
             if(f==16){var mv=pad_move();ft_check(mv.amount>.3 && mv.amount<.7,"pad: half tilt walks slower ("+string(mv.amount)+")");global.pad_fake.lx=0;}
             if(f==18)global.pad_fake.held=["a"];

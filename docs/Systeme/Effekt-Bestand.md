@@ -1,6 +1,6 @@
 ---
 tags: [system, effekte]
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 # Effekt-Bestand
 
@@ -98,7 +98,6 @@ Woraus jeder Effekt im Spiel heute besteht und was ihm zur Regel „Ein Aussehen
 | Effekt | Machart | Stelle | Stand |
 |---|---|---|---|
 | Flammen, Wasserringe, Nebelbänke im 3D-Level | Codex; Nebelbänke in der Breite gestreckt | `w3_pixfx` | bleibt (Wetter) |
-| Nebelovale im Wald | Code | `world_progression dwp_mist_draw` | Einbau offen (Nebelbänke `w3_nebel`) |
 
 ## 8. Alte gemalte Sprites
 | Sprites | Stand |
@@ -115,7 +114,7 @@ Woraus jeder Effekt im Spiel heute besteht und was ihm zur Regel „Ein Aussehen
 - **Schatten:** `fx_soft_shadow`, `fx_char_shadow`, `master_shadow_draw`, `w3_shadow_*`, `hz_pre_shadow`; die Schatten- und Wasserkarte der 3D-Welt (`w3_shade_build`, Datentextur, seit 06.12.).
 - **Balken und HUD:** Lebensbalken und Zustände in `enemy_draw`, `player_health_draw`, `boss_hud_draw`, `combo_hud_draw`, `hud_minimap`, `element_hud_draw`, Menüs (ganze Skripte unter `ui_scripts` der Ausnahmeliste).
 - **Licht:** `vfx_glow_line`, `vfx_glow_disc`, `hz_soft_glow`, `hz_glow_radial`, `fx_attacks_draw`, `atmos_*`, Hitzeflimmern.
-- **Wetter und Atmosphäre:** `weather_draw`, `atmos_draw`, `atmos_flora_draw`, Nebelbänke.
+- **Wetter und Atmosphäre:** `atmos_draw`, Nebelbänke (Regen, Laub und Blüten des 2D-Walds sind seit 09.12. entfernt).
 - **Nachbilder der Figur:** `fx_dash_draw`, Nachbild des Geisterschritts (das Sprite der Figur, keine eigene Form).
 - **Teilchen als Punkte von 1 bis 2 Pixeln** (`fx_particles fxp_draw`); größere oder geformte Teilchen kommen als Teilchenbilder von Codex (`teilchen`, bestellt).
 - **Keine Angriffseffekte, später zu Codex:** Elementarwolken, Aufsammelbares (Trank, Bombe, Aufwertungskugeln), Fundorte und Ziele.

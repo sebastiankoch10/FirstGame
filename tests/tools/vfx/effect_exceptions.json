@@ -55,11 +55,6 @@
    "status": "bleibt",
    "grund": "Licht, Wetter, Nachbearbeitung"
   },
-  "atmos_fx.atmos_flora_draw": {
-   "max": 4,
-   "status": "bleibt",
-   "grund": "Licht, Wetter, Nachbearbeitung"
-  },
   "atmos_fx.atmos_haze_draw": {
    "max": 2,
    "status": "bleibt",
@@ -520,11 +515,6 @@
    "status": "Einbau offen",
    "grund": "schlagbogen"
   },
-  "master_world.master_scenery_draw": {
-   "max": 1,
-   "status": "bleibt",
-   "grund": "Gegenstand der Welt, kein Angriffseffekt (später Codex)"
-  },
   "master_world.master_shadow_draw": {
    "max": 1,
    "status": "bleibt",
@@ -700,20 +690,10 @@
    "status": "bleibt",
    "grund": "Markierung"
   },
-  "spell_world_v2.particle_occlusion_draw": {
-   "max": 1,
-   "status": "bleibt",
-   "grund": "Licht, Wetter, Nachbearbeitung"
-  },
   "survivor_balance.elite_traits_draw": {
    "max": 4,
    "status": "bleibt",
    "grund": "Markierung"
-  },
-  "weather.weather_draw": {
-   "max": 3,
-   "status": "bleibt",
-   "grund": "Licht, Wetter, Nachbearbeitung"
   },
   "world3d.w3_draw_instances": {
    "max": 1,
@@ -730,20 +710,10 @@
    "status": "bleibt",
    "grund": "Schatten, Welt oder Figur"
   },
-  "world_progression.dwp_ground_draw": {
-   "max": 1,
-   "status": "bleibt",
-   "grund": "Gegenstand der Welt, kein Angriffseffekt (später Codex)"
-  },
   "world_progression.dwp_hud_draw": {
    "max": 5,
    "status": "bleibt",
    "grund": "Balken, HUD, Menü, Schrift"
-  },
-  "world_progression.dwp_mist_draw": {
-   "max": 1,
-   "status": "Einbau offen",
-   "grund": "nebel_schwaden"
   },
   "world_progression.dwp_world_hint_draw": {
    "max": 2,
@@ -832,20 +802,10 @@
    "status": "bleibt",
    "grund": "Schatten, Welt, Licht, Umriss"
   },
-  "fx_world.fx_sway_draw": {
-   "max": 2,
-   "status": "bleibt",
-   "grund": "Schatten, Welt, Licht, Umriss"
-  },
   "gameplay.enemy_draw": {
    "max": 2,
    "status": "bleibt",
    "grund": "Figur, Gegenstand oder HUD"
-  },
-  "master_world.master_world_ground": {
-   "max": 1,
-   "status": "bleibt",
-   "grund": "Schatten, Welt, Licht, Umriss"
   },
   "reactions.rx_sheet_draw": {
    "max": 1,
@@ -908,11 +868,6 @@
    "grund": "Schatten, Welt, Licht, Umriss"
   },
   "world3d.w3_shadow_pass": {
-   "max": 1,
-   "status": "bleibt",
-   "grund": "Schatten, Welt, Licht, Umriss"
-  },
-  "world_progression.dwp_ground_draw": {
    "max": 1,
    "status": "bleibt",
    "grund": "Schatten, Welt, Licht, Umriss"

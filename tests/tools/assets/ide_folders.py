@@ -47,7 +47,7 @@ SPRITE_RULES = [
     (r'^spr_heavy_', 'Sprites/Effekte/Schwere_Hiebe'),              # Druckkamm of the Samurai: tests/tools/vfx/import_samurai_heavy.py (07.12.2026)
     (r'^spr_form_', 'Sprites/Charaktere/Begleiter'),                # companion figures of the technique book, same tool (04.12.2026)
     (r'^(spr_v2_fx|spr_fg_firebolt|spr_fg_icebolt)', 'Sprites/Effekte'),
-    (r'^(spr_master_|spr_dwp_|spr_ruin_)', 'Sprites/Welt/Wald'),
+    (r'^(spr_master_)', 'Sprites/Welt/Wald'),
     (r'^spr_lv_sw_', 'Sprites/Welt/Sumpf'),
     (r'^spr_lv_af_', 'Sprites/Welt/Aschenfrost'),
     (r'^(spr_lv_forest|spr_fg_environment)', 'Sprites/Welt/Allgemein'),

@@ -28,17 +28,9 @@ function fx_flash_k() {return light_flash_reduced() ? .35 : 1;}
 /// Colour grading and lens per level. lift/gain are colour tints of shadows and highlights; ambient_k scales the
 /// ambient light (the overbright light model needs a darker base so light sources can stand out).
 function fx_level_profile() {
-    // Forest (the only level). Darker and harder since 29.11.2026 (user order with the concept boards of Codex): deeper
-    // blacks, more contrast, less ambient light, a stronger glow, so boss and ability effects outshine the world. The
-    // light around the player (atmosphere_draw) keeps figures, paths and room to dodge readable. Before: lift
-    // .008/.014/.026, contrast 1.06, vig .26, bloom thr .7 gain 1.1, ambient_k .94.
-    // Brightened again the same evening (review picture 3: the world was too dark): the brightness of before with a
-    // little more contrast and the stronger glow. Darkest state: lift .003/.006/.013, contrast 1.2, vig .31, bloom thr .64 gain 1.36, ambient_k .8.
-    static forest={lift:[.008,.014,.026],gamma:[1,1,1],gain:[1.06,1.01,.90],sat:1.13,contrast:1.1,vig:.25,vig_r:.55,
-        bloom:{thr:.67,knee:.2,gain:1.24,near:.88,wide:.4},dof:{band:.33,ramp:.14,k:.55},ambient_k:.94,tint_shadow:make_color_rgb(40,62,84)};
     static neutral={lift:[0,0,0],gamma:[1,1,1],gain:[1,1,1],sat:1,contrast:1,vig:.3,vig_r:.5,
         bloom:{thr:.7,knee:.2,gain:1,near:.8,wide:.4},dof:{band:.3,ramp:.2,k:0},ambient_k:1,tint_shadow:c_black};
-    return room==Room1 ? forest : neutral;
+    return neutral; // the grade of the 2D forest went with it (09.12.2026); the 3D level grades in its own post pass
 }
 /// Soft round sprite (radial gradient) for heat masks and haze; created once.
 function fx_soft_sprite() {
@@ -181,9 +173,8 @@ function fx_post_world() {
 }
 
 /// Ground pass (Visuelles Leitbild 8.4 "Zeichenreihenfolge", visual-qa 09.12.2026): what lies on the floor around the
-/// figures is drawn under every one of them, before the world light. 2D level: ObjectGroundFx Draw (depth 80000, over
-/// the floor and the flat props, under every figure and plant). 3D level: w3_draw_instances after the shadows, on the
-/// floor and, like every effect, not hidden by walls.
+/// figures is drawn under every one of them, before the world light: w3_draw_instances after the shadows, on the floor
+/// and, like every effect, not hidden by walls.
 function ground_fx_draw() {
     var w3=w3_on(),fx0=global.w3_fx;
     if(w3){global.w3_fx=true;gpu_set_ztestenable(false);w3_ground();}
