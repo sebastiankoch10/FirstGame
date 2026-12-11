@@ -107,6 +107,27 @@ function w3_up(_x,_y,_cam=true,_z=undefined,_pull=W3_PULL) {
     if(_cam)w3_camera_set();
     matrix_set(matrix_world,m);
 }
+/// Many small billboards in one batch (K61, the shots of the Rares): w3_anchor works out once where a picture with its
+/// foot at (_ax,_ay) stands, exactly as under w3_up(_ax,_ay), and keeps it in _o (fields w3px, w3py, w3pz, w3s, no
+/// allocation); w3_anchor_quad then writes the rectangle (_x0,_y0)-(_x1,_y1) of the 2D picture there straight into the
+/// vertex buffer _vb (format w3_vformat) as two triangles, for one vertex_submit with the world matrix at identity.
+/// w3_up costs a matrix (and a break of the batch) per picture.
+function w3_vformat() {static f=undefined;if(is_undefined(f)){vertex_format_begin();vertex_format_add_position_3d();vertex_format_add_colour();vertex_format_add_texcoord();f=vertex_format_end();}return f;}
+function w3_anchor(_o,_ax,_ay) {
+    var b=global.w3.basis,dx=_ax-b.cx,dy=_ay-b.cy,dz=w3_floor_z(_ax,_ay)-b.cz,len=sqrt(dx*dx+dy*dy+dz*dz),t=1-W3_PULL/max(W3_PULL+1,len);
+    var py=b.cy+dy*t,pz=b.cz+dz*t;
+    _o.w3px=b.cx+dx*t;_o.w3py=py;_o.w3pz=pz;_o.w3s=((py-b.cy)*b.fy+(pz-b.cz)*b.fz)*dtan(W3_FOV*.5)/(VIEW_H*.5);
+}
+function w3_anchor_quad(_vb,_o,_ax,_ay,_x0,_y0,_x1,_y1,_u0,_v0,_u1,_v1,_col,_a) {
+    var b=global.w3.basis,s=_o.w3s,px=_o.w3px,py=_o.w3py,pz=_o.w3pz,sy=s*b.uy,sz=s*b.uz;
+    var xa=px+s*(_x0-_ax),xb=px+s*(_x1-_ax),ya=py-sy*(_y0-_ay),yb=py-sy*(_y1-_ay),za=pz-sz*(_y0-_ay),zb=pz-sz*(_y1-_ay);
+    vertex_position_3d(_vb,xa,ya,za);vertex_colour(_vb,_col,_a);vertex_texcoord(_vb,_u0,_v0);
+    vertex_position_3d(_vb,xb,ya,za);vertex_colour(_vb,_col,_a);vertex_texcoord(_vb,_u1,_v0);
+    vertex_position_3d(_vb,xa,yb,zb);vertex_colour(_vb,_col,_a);vertex_texcoord(_vb,_u0,_v1);
+    vertex_position_3d(_vb,xb,ya,za);vertex_colour(_vb,_col,_a);vertex_texcoord(_vb,_u1,_v0);
+    vertex_position_3d(_vb,xb,yb,zb);vertex_colour(_vb,_col,_a);vertex_texcoord(_vb,_u1,_v1);
+    vertex_position_3d(_vb,xa,yb,zb);vertex_colour(_vb,_col,_a);vertex_texcoord(_vb,_u0,_v1);
+}
 /// Ground: what is drawn next lies flat on the floor (input z dropped, a hair above it). The floor has two heights (the
 /// dry hall lies higher): with a point the drawing takes the floor under it, without one the floor under the focus of
 /// the camera (the player), where nearly every effect of a fight lies.
@@ -492,10 +513,22 @@ function w3_world_submit(_lit) {
 }
 
 /// Blocking test of the 3D level (the forest uses scenery_point_blocked): outside the walkable square, boxes, circles,
-/// then what the run added (pieces of its places, closed gates).
-function w3_blocked(_x,_y,_pad=0) {
+/// then what the run added (pieces of its places, closed gates). _scan: test every piece instead of the grid (tests
+/// compare both).
+function w3_blocked(_x,_y,_pad=0,_scan=false) {
     var L=w3_level(),w=L.walk;
     if(_x<w[0]+_pad || _y<w[1]+_pad || _x>w[2]-_pad || _y>w[3]-_pad)return true;
+    // the grid (K61): only the pieces of the point's cell, the same answer as testing all of them below
+    if(!_scan && _pad<=W3_BG_PAD && _pad>=0) {
+        var G=w3_bgrid(),gc=floor(_x/W3_BG_CELL),gr=floor(_y/W3_BG_CELL);
+        if(gc>=0 && gr>=0 && gc<G.cols && gr<G.rows) {
+            var A=G.cell[gr*G.cols+gc];if(!is_array(A))return false;
+            for(var i=0;i<array_length(A);i++){var e=A[i];
+                if(e[0]==0){if(_x>e[1]-_pad && _x<e[3]+_pad && _y>e[2]-_pad && _y<e[4]+_pad)return true;}
+                else {var rr=e[3]+_pad;if(sqr(_x-e[1])+sqr(_y-e[2])<rr*rr)return true;}}
+            return false;
+        }
+    }
     var B=L.boxes;
     for(var i=0;i<array_length(B);i++){var e=B[i];if(_x>e[0]-_pad && _x<e[2]+_pad && _y>e[1]-_pad && _y<e[3]+_pad)return true;}
     var C=L.circles;
@@ -507,6 +540,34 @@ function w3_blocked(_x,_y,_pad=0) {
         for(var i=0;i<array_length(G);i++){var e=G[i];if(_x>e[0]-_pad && _x<e[2]+_pad && _y>e[1]-_pad && _y<e[3]+_pad)return true;}
     }
     return false;
+}
+/// Spatial index of w3_blocked (K61, at least 30 fps: the horde asked it about 280 times a frame, each time testing
+/// every wall, pillar and placed piece, a third of the frame with 200 enemies). Every piece that blocks feet sits in the
+/// cells its rectangle touches, grown by W3_BG_PAD; a test with a pad up to that needs only the pieces of its cell. The
+/// walls and pillars of the level come in when the grid is built (per level and per world of a room), the pieces placed
+/// in this run (w3.blocks) and the shut gates (w3.block_boxes) as they are added (both lists only ever grow).
+#macro W3_BG_CELL 128
+#macro W3_BG_PAD 32
+function w3_bgrid() {
+    var L=w3_level(),W=(variable_global_exists("w3") && is_struct(global.w3)) ? global.w3 : undefined;
+    var G=variable_global_exists("w3_bg") ? global.w3_bg : undefined;
+    if(!is_struct(G) || G.L!=L || G.W!=W) {
+        var w=L.walk,cols=floor(max(1,w[2])/W3_BG_CELL)+1,rows=floor(max(1,w[3])/W3_BG_CELL)+1;
+        G={L:L,W:W,cols:cols,rows:rows,cell:array_create(cols*rows,0),nb:0,ng:0};global.w3_bg=G;
+        var B=L.boxes;for(var i=0;i<array_length(B);i++){var e=B[i];w3_bg_put(G,[0,e[0],e[1],e[2],e[3]],e[0],e[1],e[2],e[3]);}
+        var C=L.circles;for(var i=0;i<array_length(C);i++){var e=C[i];w3_bg_put(G,[1,e[0],e[1],e[2]],e[0]-e[2],e[1]-e[2],e[0]+e[2],e[1]+e[2]);}
+    }
+    if(!is_undefined(W)) {
+        var S=W.blocks;for(var i=G.nb;i<array_length(S);i++){var e=S[i];w3_bg_put(G,[1,e[0],e[1],e[2]],e[0]-e[2],e[1]-e[2],e[0]+e[2],e[1]+e[2]);}G.nb=array_length(S);
+        var Q=W.block_boxes;for(var i=G.ng;i<array_length(Q);i++){var e=Q[i];w3_bg_put(G,[0,e[0],e[1],e[2],e[3]],e[0],e[1],e[2],e[3]);}G.ng=array_length(Q);
+    }
+    return G;
+}
+/// Puts piece _e into every cell its rectangle (_x0,_y0)-(_x1,_y1), grown by W3_BG_PAD, touches.
+function w3_bg_put(_G,_e,_x0,_y0,_x1,_y1) {
+    var c0=max(0,floor((_x0-W3_BG_PAD)/W3_BG_CELL)),c1=min(_G.cols-1,floor((_x1+W3_BG_PAD)/W3_BG_CELL));
+    var r0=max(0,floor((_y0-W3_BG_PAD)/W3_BG_CELL)),r1=min(_G.rows-1,floor((_y1+W3_BG_PAD)/W3_BG_CELL));
+    for(var r=r0;r<=r1;r++)for(var c=c0;c<=c1;c++){var k=r*_G.cols+c;if(!is_array(_G.cell[k]))_G.cell[k]=[];array_push(_G.cell[k],_e);}
 }
 
 // ---------------- Gates of the boss place ----------------
@@ -818,7 +879,13 @@ function w3_draw_instances() {
     var W=global.w3,list=W.hidden;
     matrix_set(matrix_view,W.view);matrix_set(matrix_projection,matrix_build_identity());
     gpu_set_ztestenable(true);gpu_set_zwriteenable(false);
-    array_sort(list,function(_a,_b){return instance_exists(_b) && instance_exists(_a) ? sign(_b.depth-_a.depth) : 0;});
+    // north to south (depth -y) with the native sort of numbers (K61: the comparator function cost about 1.5 ms at 200
+    // figures): a key of the depth to 1/256 px and the place in the list, so equal depths keep the order of the list
+    var nk=array_length(list),keys=[];
+    for(var i=0;i<nk;i++){var o=list[i];if(instance_exists(o))array_push(keys,floor(-o.depth*256)*65536+i);}
+    array_sort(keys,true);
+    var sorted=array_create(array_length(keys));for(var i=0;i<array_length(keys);i++){var kk=keys[i];sorted[i]=list[kk-floor(kk/65536)*65536];}
+    W.hidden=sorted;list=sorted;
     w3_shadow_pass(list);
     w3_pix_under(); // rings on the water, banks of the mist (scripts/w3_pixfx)
     ground_fx_draw(); // impact marks, frost and the glow of the charges under the figures (scripts/render_fx)

@@ -161,6 +161,18 @@ function wp_go_gate() {
     if(s.gate_open>=0)return wp_w3_dir(); // the open gate may lie behind the boss place
     return point_direction(pl.x,pl.y,s.out_x,s.out_y);
 }
+/// K61: the grid of w3_blocked gives the same answer as testing every piece: points on a 61 px lattice over the level
+/// and just inside and outside the rim of every round piece (level, placed in the run), pads 0, 12 and 32. Mismatches.
+function wp_bgrid_same() {
+    var L=w3_level(),w=L.walk,bad=0,pads=[0,12,32],R=[];
+    for(var yy=w[1]-40;yy<=w[3]+40;yy+=61)for(var xx=w[0]-40;xx<=w[2]+40;xx+=61)for(var k=0;k<3;k++)if(w3_blocked(xx,yy,pads[k])!=w3_blocked(xx,yy,pads[k],true))bad++;
+    var C=L.circles;for(var i=0;i<array_length(C);i++)array_push(R,C[i]);
+    var S=global.w3.blocks;for(var i=0;i<array_length(S);i++)array_push(R,S[i]);
+    for(var i=0;i<array_length(R);i++)for(var k=0;k<3;k++)for(var a=0;a<360;a+=45)for(var q=-1;q<=1;q+=2){
+        var d=R[i][2]+pads[k]+q*.5,xx=R[i][0]+lengthdir_x(d,a),yy=R[i][1]+lengthdir_y(d,a);
+        if(w3_blocked(xx,yy,pads[k])!=w3_blocked(xx,yy,pads[k],true))bad++;}
+    return bad;
+}
 function wp_common_checks(_arrive_limit) {
     var t=global.wp_t;
     wp_check(t.blind_hits==0,"every hit came from the mist after its grace ("+string(t.hits)+" hits, "+string(t.blind_hits)+" unexplained)");
@@ -247,6 +259,7 @@ function wp_controller_tick() {
                 var wet=-1;if(is_struct(K) && K.wgrid!=-1)for(var i=0;i<K.wcols*K.wrows && wet<0;i++)if(buffer_peek(K.wgrid,i,buffer_u8)>0 && w3_water_round(((i mod K.wcols)+.5)*K.wcell,((i div K.wcols)+.5)*K.wcell,51))wet=i;
                 wp_check(global.w3.water>0 && wet>=0 && !w3_water_at(L.start[0],L.start[1]),"shallow water lies only in the brook of the water map; the start is dry");
                 wp_check(array_length(global.w3.lights)>=20 && array_length(global.w3.pix.flames)>=15,"the lights of the kit shine, flames burn in its bowls and lanterns ("+string(array_length(global.w3.lights))+", "+string(array_length(global.w3.pix.flames))+")");
+                var bg1=wp_bgrid_same();wp_check(bg1==0,"the grid of the blocking test answers like testing every piece (K61, "+string(bg1)+" mismatches)");
                 wp_check(point_distance(pl.x,pl.y,L.start[0],L.start[1])<60 && !w3_blocked(pl.x,pl.y,20),"the hero starts at the start of the floor plan, on free ground ("+string(round(pl.x))+","+string(round(pl.y))+")");
                 wp_check(dwp_level_enabled() && s.built && s.fixed && s.phase=="open" && array_length(s.gates)==5 && s.gate_open<0,"the clearing before the gate is the boss place with five ways in, none chosen before minute 25");
                 var open_ok=true;for(var i=0;i<array_length(s.gates);i++)if(w3_blocked(s.gates[i].x,s.gates[i].y,10) || w3_blocked(s.gates[i].ox,s.gates[i].oy,20))open_ok=false;
@@ -267,6 +280,7 @@ function wp_controller_tick() {
                     for(var j=0;j<array_length(K.gates);j++){var c=K.gates[j];if(!array_contains(global.w3.gates_shut,c[0]))continue;for(var q=0;q<K.n;q++)if(K.pp[q]==c[1] && point_distance(K.px[q],K.py[q],c[2],c[3])<1){cl++;break;}}
                     var sealed=true;for(var i=0;i<array_length(s.gates);i++)if(i!=o && s.gates[i].shut && !w3_blocked(s.gates[i].x,s.gates[i].y,0))sealed=false;
                     wp_check(sealed && cl==array_length(global.w3.gates_shut) && cl>=2,"each closed way in holds the thicket Codex placed for it and blocks feet ("+string(cl)+")");
+                    var bg2=wp_bgrid_same();wp_check(bg2==0,"the grid of the blocking test answers like testing every piece, also with the shut gates (K61, "+string(bg2)+" mismatches)");
                     var rt=dwp_route(pl.x,pl.y);
                     wp_check(!w3_blocked(rt.x,rt.y,20) && rt.len/(3*60)<DWP_CLOSE_SECONDS*.6,"the hint leads to the open way in; the walk fits into the closing time ("+string(round(rt.len))+" px)");
                     wp_check(dwp_schedule_locked(),"timed boss schedule pauses during the transition");
@@ -301,6 +315,7 @@ function wp_controller_tick() {
                 wp_check(fades>0 && fade_hide==0 && global.w3.fade[3]>0,"crowns and arcades fade around the hero and never hide a figure ("+string(fades)+")");
                 var wet=-1;if(is_struct(K) && K.wgrid!=-1)for(var i=0;i<K.wcols*K.wrows && wet<0;i++)if(buffer_peek(K.wgrid,i,buffer_u8)>0 && w3_water_round(((i mod K.wcols)+.5)*K.wcell,((i div K.wcols)+.5)*K.wcell,51))wet=i; // a splash fits in this pool
                 wp_check(global.w3.water>0 && wet>=0 && !w3_water_at(L.start[0],L.start[1]),"shallow water lies only in the pools of the water map; the start is dry");
+                var bg3=wp_bgrid_same();wp_check(bg3==0,"the grid of the blocking test answers like testing every piece (K61, "+string(bg3)+" mismatches)");
                 wp_check(point_distance(pl.x,pl.y,L.start[0],L.start[1])<60 && !w3_blocked(pl.x,pl.y,20),"the hero starts at the start of this floor plan, on free ground ("+string(round(pl.x))+","+string(round(pl.y))+")");
                 wp_check(dwp_level_enabled() && s.built && s.fixed && s.phase=="open" && array_length(s.gates)==5 && s.gate_open<0,"the hall of the descent is the boss place with five gates, none chosen before minute 25");
                 var open_ok=true;for(var i=0;i<array_length(s.gates);i++)if(w3_blocked(s.gates[i].x,s.gates[i].y,10) || w3_blocked(s.gates[i].ox,s.gates[i].oy,20))open_ok=false;
@@ -379,6 +394,7 @@ function wp_controller_tick() {
                 var rr=L.rooms[0],bl=-1,bo=-1;
                 if(surface_exists(W.shade)){bl=color_get_blue(surface_getpixel(W.shade,(rr[0]+rr[2])*.5/W3_SHADE_CELL,(rr[1]+rr[3])*.5/W3_SHADE_CELL));bo=color_get_blue(surface_getpixel(W.shade,L.boss[0]/W3_SHADE_CELL,L.boss[1]/W3_SHADE_CELL));}
                 wp_check(bl>200 && bo>=0 && bo<20,"the shade map marks the rooms and nothing outside them ("+string(bl)+"/"+string(bo)+")");
+                var bg4=wp_bgrid_same();wp_check(bg4==0,"the grid of the blocking test answers like testing every piece (K61, "+string(bg4)+" mismatches)");
                 wp_check(point_distance(pl.x,pl.y,L.start[0],L.start[1])<60 && !w3_blocked(pl.x,pl.y,20),"the hero starts in the gatehouse, on free ground ("+string(round(pl.x))+","+string(round(pl.y))+")");
                 var reach=0;for(var i=0;i<4;i++){var fp=wp_w3_free_in(L.rooms[i]);if(is_array(fp) && wp_w3_reach(pl.x,pl.y,fp[0],fp[1],-1))reach++;}
                 wp_check(reach==4,"every room is reachable from the start through its openings ("+string(reach)+"/4)");

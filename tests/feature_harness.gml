@@ -830,6 +830,10 @@ function ft_controller_tick() {
                 global.hostile_bullets=[];bp_fire(bsrc,bsrc,"spiral",10,undefined,0);for(var s=0;s<150;s++)bp_step(1/60);var spiral_n=array_length(global.hostile_bullets);
                 global.hostile_bullets=[];bp_fire(bsrc,bsrc,"grid",10,undefined,0);bp_step(1/60);var grid_n=array_length(global.hostile_bullets);
                 ft_check(ring_n>=13 && ring_n<=15 && spiral_n==42 && grid_n==6 && array_length(bp_list())==1,"bullet patterns: a ring leaves an open lane ("+string(ring_n)+" of 16), a spiral fires 14 waves of 3 ("+string(spiral_n)+"), a grid leaves one lane ("+string(grid_n)+" of 7) and keeps its emitter for the next waves");
+                // the Rares fire about half (K61): the spiral 7 waves of 3, the flower 6 a wave; the ring is not thinned
+                global.hostile_bullets=[];bp_reset();bp_fire(bsrc,bsrc,"spiral",10,bp_rare_mods("spiral"),0);for(var s=0;s<150;s++)bp_step(1/60);var rsp_n=array_length(global.hostile_bullets);
+                global.hostile_bullets=[];bp_reset();bp_fire(bsrc,bsrc,"flower",10,bp_rare_mods("flower"),0);bp_step(1/60);var rfl_n=array_length(global.hostile_bullets);
+                ft_check(rsp_n==21 && rfl_n==6 && is_undefined(bp_rare_mods("ring")) && BP_CAP==300,"the Rares fire about half the shots: spiral "+string(rsp_n)+" of 42, flower "+string(rfl_n)+" of 12 a wave, the ring whole; at most 300 shots (K61)");
                 global.hostile_bullets=[];bp_reset();
                 bsrc.elite_bp_t=0;bsrc.elite_bp_n=0;bsrc.damage=10;elite_bp_step(bsrc,1/60,bsrc);
                 ft_check(array_length(bp_list())==1 && bp_list()[0].name=="ring_double" && bsrc.elite_bp_t>3,"an elite fires the first pattern of its list, then rests");

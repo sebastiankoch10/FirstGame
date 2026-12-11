@@ -7,7 +7,7 @@
 /// 10.12.2026, bp_crowd_step); the main bosses keep their own written attacks. All numbers are first, untested design
 /// values (balancing only after the user's playtest).
 #macro BP_RADIUS 7       // radius of a shot (the Perle is 13 px; the hero is hit only within 4 px of his core)
-#macro BP_CAP 600        // shots alive at once, all shooters together
+#macro BP_CAP 300        // shots alive at once, all shooters together (600 until K61, 11.12.2026: at least 30 fps)
 #macro BP_MUZZLE 12      // a shot starts this far ahead of its shooter's middle, clear of the body (visual-qa 10.12.2026)
 #macro BP_GUARD .5       // seconds after a shot hit in which further shots fly through the hero (no stacking)
 #macro BP_QUIET_FROM 20  // shots within 400 px of the hero from which own effects grow quieter (G5)
@@ -31,6 +31,16 @@ function bp_defs() {
         flower:{shape:"flower",n:12,speed:95,waves:2,gap:.7,turn:15,curve:48,aim:false,rest:3.8}
     };
     return d;
+}
+/// The Rares of the forest fire about half the shots of the library pattern (K61, user 10.12.2026: the frame rate broke
+/// down under their salvos; the agent's recommendation accepted in the plan): the flower six instead of twelve a wave,
+/// the spiral every second wave with twice the turn (the same sweep and time). The ring keeps its sixteen, its lane
+/// must stay the one way through (with eight every gap was as wide as the lane, visual-qa 11.12.2026): the wisp fires it
+/// half as often instead (forest_enemies). The salvo of the snake keeps its three shots. Elites keep the full patterns.
+/// First values, untested.
+function bp_rare_mods(_name) {
+    static M={flower:{n:6},spiral:{waves:7,gap:.22,turn:34}};
+    return variable_struct_exists(M,_name) ? M[$ _name] : undefined;
 }
 /// Colour family of a shooter: an element ramp of the style system (never steel: enemy shots are never grey or white).
 /// Skeletons and their elites: arcane (the dark ball of the dragon); creatures of the forest: nature; wisps: lightning.
@@ -159,6 +169,7 @@ function bp_crowd_step(_dt) {
 function bp_draw_all() {
     bp_charge_draw(); // the wind-up shows even while no shot flies
     var L=global.hostile_bullets,n=array_length(L);if(n==0)return;
+    if(global.w3_fx){bp_draw_batched(L,n);return;} // the 3D level: a few batches (K61)
     var fams=[];
     gpu_set_blendmode(bm_add);
     for(var i=0;i<n;i++){var b=L[i];if(!variable_struct_exists(b,"bp"))continue;if(!array_contains(fams,b.bp))array_push(fams,b.bp);
@@ -168,6 +179,48 @@ function bp_draw_all() {
         for(var i=0;i<n;i++){var b=L[i];if(!variable_struct_exists(b,"bp") || b.bp!=fams[f])continue;
             var up=w3_fx_up(b.x,b.y+PLAYER_CORE_H);draw_sprite(spr_fx_en_shot,floor(b.age*10) mod 4,round(b.x),round(b.y));w3_fx_end(up);}
         style_ramp_end(on);}
+}
+/// The shots of the 3D level in a few draw calls (K61, at least 30 fps under the salvos of many Rares): the glows in
+/// one vertex buffer, the Perlen in one per colour family, every shot upright at its core height like w3_fx_up
+/// (w3_anchor once per shot, w3_anchor_quad per picture). The same picture and the same order as the single path above
+/// (glows, then the families as they first appear, each in the order of the list: the newest shot on top), which set
+/// two matrices per shot and so broke the batch twice per shot. Should the frames of the Perle lie on different texture
+/// pages, each family is split by frame (then overlapping shots of one family stack by frame, visual-qa 11.12.2026).
+function bp_draw_batched(_L,_n) {
+    static st=undefined;
+    if(is_undefined(st)) {
+        var inf=sprite_get_info(spr_fx_en_shot),one=true;
+        for(var f=1;f<array_length(inf.frames);f++)if(inf.frames[f].texture!=inf.frames[0].texture)one=false;
+        st={q:[],g:bp_quad_of(spr_fx_en_shot_glow,0),gvb:vertex_create_buffer(),vb:array_create(64,-1),one:one};
+        for(var f=0;f<sprite_get_number(spr_fx_en_shot);f++)array_push(st.q,bp_quad_of(spr_fx_en_shot,f));
+    }
+    var fmt=w3_vformat(),G=st.gvb,g=st.g,nq=array_length(st.q),gcol=array_create(8,-1),bucket=array_create(64,0),keys=[];
+    vertex_begin(G,fmt);
+    for(var i=0;i<_n;i++){var b=_L[i],fam=b[$ "bp"];if(is_undefined(fam))continue;fam=clamp(fam,0,7); // style_ramp clamps the same way
+        var key=st.one ? fam*8 : fam*8+(floor(b.age*10) mod nq),bx=round(b.x),by=round(b.y),ay=b.y+PLAYER_CORE_H;
+        if(!is_array(bucket[key])){bucket[key]=[];array_push(keys,key);}array_push(bucket[key],b);
+        if(gcol[fam]<0)gcol[fam]=style_ramp(fam,1)[2];
+        w3_anchor(b,b.x,ay);
+        w3_anchor_quad(G,b,b.x,ay,bx+g.x0,by+g.y0,bx+g.x1,by+g.y1,g.u0,g.v0,g.u1,g.v1,gcol[fam],.22*(.8+.2*sin(b.age*12)));}
+    vertex_end(G);
+    if(array_length(keys)==0)return true;
+    w3_camera_set();matrix_set(matrix_world,matrix_build_identity());
+    gpu_set_blendmode(bm_add);vertex_submit(G,pr_trianglelist,sprite_get_texture(spr_fx_en_shot_glow,0));gpu_set_blendmode(bm_normal);
+    if(!st.one)array_sort(keys,true); // split by frame: the families in a fixed order, each with its frames
+    for(var k=0;k<array_length(keys);k++){var key=keys[k],B=bucket[key];
+        if(st.vb[key]==-1)st.vb[key]=vertex_create_buffer();
+        var V=st.vb[key];vertex_begin(V,fmt);
+        for(var i=0;i<array_length(B);i++){var b=B[i],q=st.q[floor(b.age*10) mod nq],bx=round(b.x),by=round(b.y);
+            w3_anchor_quad(V,b,b.x,b.y+PLAYER_CORE_H,bx+q.x0,by+q.y0,bx+q.x1,by+q.y1,q.u0,q.v0,q.u1,q.v1,c_white,1);}
+        vertex_end(V);
+        var on=style_ramp_begin(key div 8,1,true);vertex_submit(V,pr_trianglelist,sprite_get_texture(spr_fx_en_shot,st.one ? 0 : key mod 8));style_ramp_end(on);}
+    w3_ground(); // the state w3_fx_end leaves
+    return true;
+}
+/// Picture rectangle of a sprite frame around its origin (trimmed on its texture page) and its texture coordinates.
+function bp_quad_of(_spr,_f) {
+    var uv=sprite_get_uvs(_spr,_f),x0=uv[4]-sprite_get_xoffset(_spr),y0=uv[5]-sprite_get_yoffset(_spr);
+    return {x0:x0,y0:y0,x1:x0+sprite_get_width(_spr)*uv[6],y1:y0+sprite_get_height(_spr)*uv[7],u0:uv[0],v0:uv[1],u1:uv[2],v1:uv[3]};
 }
 /// The wind-up of a pattern: the muzzle of the shooter glows in its family colour, brighter until the first wave.
 function bp_charge_draw() {

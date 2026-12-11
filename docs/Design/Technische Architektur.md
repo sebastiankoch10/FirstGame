@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, architektur, rendering, animation, performance]
-updated: 2026-12-10
+updated: 2026-12-11
 status: verbindlich als Zielarchitektur; Entscheidungen mit „Offen“ brauchen die Zustimmung des Nutzers
 ---
 # Technische Architektur
@@ -280,7 +280,7 @@ Rückfall: Sind die Shader nicht kompiliert, entfällt die Nachbearbeitung.
 | Budget | Ist | Ziel |
 |---|---|---|
 | Bildzeit bei 150 Gegnern und Bosskampf | 16,7 ms (VSync) | ≤ 12 ms CPU+GPU ohne VSync auf dem Entwicklungsrechner |
-| **Mindestbildrate (Pflicht, Nutzer 10.12.2026 abends)** | eingebrochen bei vielen Geschossen der Rares (Spieltest 10.12.) | **immer mindestens 30 FPS** (Bildzeit ≤ 33 ms), auch im schlimmsten Fall; geprüft in der perf-Suite (Szenario Rare-Salve, K61) |
+| **Mindestbildrate (Pflicht, Nutzer 10.12.2026 abends)** | K61 (11.12., Entwicklungsrechner, VM, Mittel / 95 % der Bilder): `horde` 26 / 32 ms (vorher 41 / 52); `rare_salvo` 33 / 43 ms (vorher 44 / 60, schlechtestes Bild 5,7 FPS); `horde_coins` 34 / 41; `twins_adds` 27 / 43; `dragon_adds` 22 / 33. Die Pflicht halten `horde` und `dragon_adds`; die perf-Suite meldet FAIL für die übrigen drei. | **immer mindestens 30 FPS** (Bildzeit ≤ 33 ms), auch im schlimmsten Fall; geprüft in der perf-Suite (Szenario Rare-Salve, K61) |
 | Partikel gleichzeitig | 420 (Grenze); seit 26.11. abends zusätzlich `fx_particles` 420 / 1.000 / 1.800 (Niedrig / Mittel / Hoch) | Messung in der perf-Suite |
 | Lichtquellen | 72 | unverändert |
 | Stimmen | 16 (2 je Cue) | unverändert plus Ereignisschicht |
@@ -289,6 +289,7 @@ Rückfall: Sind die Shader nicht kompiliert, entfällt die Nachbearbeitung.
 | Draw-Aufrufe | nicht gemessen | Messung im Vertical Slice; Ausrüstung und Effekte in eigenen Texturgruppen |
 
 - **Culling:** Effekte außerhalb des Bildes werden nicht gezeichnet. Ist: Partikel ja.
+- **Was K61 gebracht hat (11.12.):** Raster für den Kollisionstest der 3D-Welt (`w3_blocked`, vorher ein Drittel der Bildzeit bei 200 Gegnern), Sortierung der Figuren über Zahlenschlüssel, Geschosse gebündelt gezeichnet, Rares mit etwa halb so vielen Geschossen, höchstens 300 Geschosse. **Was bleibt** (gemessen mit `profile_perf.py`): Schritt der Gegner etwa 45 µs je Gegner, ihr Zeichnen in 3D und die Effektebene, verteilt auf viele kleine Posten. Größter Hebel danach ist der YYC-Compiler (GML als C++, laut Nutzer später), dann seltenere Schritte ferner Gegner; offen in [[Roadmap & Vertical Slice]] K61.
 - **Pooling** über Structs statt Instanzen für Massenobjekte.
 
 ## 7. Verträglichkeit mit GameMaker 2024

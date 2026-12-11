@@ -1,8 +1,9 @@
 // Load measurement (prefix pf, tag PERF): python tests/tools/run_native_harness.py perf
-// Real frame time (no fixed dt). Three scenarios, each 120 warm-up + 600 sampled frames with an invulnerable player:
+// Real frame time (no fixed dt). Scenarios, each 120 warm-up + 600 sampled frames with an invulnerable player:
 //   horde        forest, minute 15 build, 150 enemies
 //   twins_adds   Zwillingshexen minute 20, phase 3 rotation (overlapping mechanics), 60 enemies
 //   dragon_adds  Drache minute 20, phase 3 rotation, 60 enemies
+//   horde_coins  the horde plus 2500 coins on the ground; rare_salvo  forest minute 20, 150 enemies, about 55 of them Rares (K61)
 // Metrics per scenario: fps_real (uncapped fps from the frame's CPU work), frame time (delta_time) mean/p95/max,
 // enemies, hostile bullets, bv2 hazards, spell particles, hazard-fx particles, light sources and light pass time,
 // instances. GameMaker exposes neither draw calls nor process memory to GML: fps_real, the light pass time and the
@@ -22,7 +23,15 @@ function pf_init() {
     // horde_coins: the horde plus 2500 coins left on the ground beyond the pickup radius (about 3 minutes of ranged
     // kills from minute 10 on, bot cohorts: ~900 kills per minute; coins stay until a boss magnet collects them)
     global.pf_scn = [{name: "horde", boss: "", enemies: 150, coins: 0}, {name: "twins_adds", boss: "twins", enemies: 60, coins: 0}, {name: "dragon_adds", boss: "storm_warden", enemies: 60, coins: 0},
-        {name: "horde_coins", boss: "", enemies: 150, coins: 2500}];
+        {name: "horde_coins", boss: "", enemies: 150, coins: 2500},
+        // rare_salvo (K61, user 10.12.2026: the frame rate broke down under the shots of many Rares): the forest at minute
+        // 20 with 150 enemies; besides the Rares the spawn rolls itself (about 18 %), every fourth other one becomes a Rare
+        // too (fairy, wisp, snake, large wisp in turn): about 55 Rares, their share at about 300 enemies. Must hold at
+        // least 30 fps (Technische Architektur 6)
+        {name: "rare_salvo", boss: "", enemies: 150, coins: 0, minute: 20, rares: 4}];
+    // FG_PERF_SCN="rare_salvo,horde" measures only the named scenarios (K61)
+    var only = environment_get_variable("FG_PERF_SCN");
+    if (only != "") {var keep = [], want = string_split(only, ","); for (var i = 0; i < array_length(global.pf_scn); i++) if (array_contains(want, global.pf_scn[i].name)) array_push(keep, global.pf_scn[i]); global.pf_scn = keep;}
     // Frame pacing (order 28.11.): FG_PERF_PACING=1 replaces the load scenarios by a calm scene (minute 1, 12 enemies) measured with
     // vsync off / on, on the primary monitor and, with FG_PERF_PACING_X set, on the monitor at that desktop x position.
     // Reported per scenario: display_hz, frame_ms_std and the share of frames more than 2 ms off the 60 Hz frame time.
@@ -39,7 +48,12 @@ function pf_init() {
 function pf_menu_tick() {
     pf_init();
     if (global.pf_done) {
-        show_debug_message("PERF_RESULT " + json_stringify({passed: true, checks: array_length(global.pf_scn), failures: [], metrics: global.pf_metrics}));
+        // at least 30 fps (Technische Architektur 6, user 10.12.2026; checked since K61): 95 % of the frames of every
+        // scenario within 33.4 ms; the slowest twentieth (texture loads, deaths of many enemies at once) stays a metric
+        var fails = [];
+        for (var i = 0; i < array_length(global.pf_scn); i++) {var nm = global.pf_scn[i].name; if (!variable_struct_exists(global.pf_metrics, nm)) continue; var pm = global.pf_metrics[$ nm];
+            if (pm.frame_ms_p95 > 33.4) array_push(fails, nm + ": 95 % of the frames within " + string_format(pm.frame_ms_p95, 1, 1) + " ms, more than 33.4 ms (under 30 fps; mean " + string_format(pm.frame_ms_mean, 1, 1) + " ms)");}
+        show_debug_message("PERF_RESULT " + json_stringify({passed: array_length(fails) == 0, checks: array_length(global.pf_scn), failures: fails, metrics: global.pf_metrics}));
         game_end(); return;
     }
     if (global.pf_started) return;
@@ -72,7 +86,8 @@ function pf_controller_tick() {
     // keep the enemy count at the target (kills are replaced), spawned on a ring around the player
     if (global.pf_frame >= 30 && global.pf_frame mod 4 == 0) {
         var have = instance_number(ObjectMonster);
-        for (var k = have; k < min(s.enemies, have + 12); k++) {var a = k * 37 + global.pf_frame, d = 260 + (k mod 5) * 60; population_spawn_enemy(clamp(pl.x + lengthdir_x(d, a), 80, room_width - 80), clamp(pl.y + lengthdir_y(d, a), 80, room_height - 80));}
+        for (var k = have; k < min(s.enemies, have + 12); k++) {var a = k * 37 + global.pf_frame, d = 260 + (k mod 5) * 60, e = population_spawn_enemy(clamp(pl.x + lengthdir_x(d, a), 80, room_width - 80), clamp(pl.y + lengthdir_y(d, a), 80, room_height - 80));
+            if (variable_struct_exists(s, "rares") && instance_exists(e) && !forest_enemy_is(e) && (k mod s.rares) == 0) {global.pf_rare_k = (variable_global_exists("pf_rare_k") ? global.pf_rare_k : 0) + 1; forest_enemy_setup(e, ["fairy", "wisp", "snake", "wisp_elite"][global.pf_rare_k mod 4]);}}
     }
     if (global.pf_frame == 121) show_debug_message("PERF WINDOW " + s.name); // texture loads logged after this line fall inside the window
     if (global.pf_frame > 120 && global.pf_frame <= 720) {
@@ -80,7 +95,7 @@ function pf_controller_tick() {
         array_push(global.pf_dt, delta_time / 1000); array_push(global.pf_fps, fps_real);
         // spikes: logged with frame and counts; texture page loads (texture_debug_messages) appear just before them in the log
         if (delta_time > 50000) {acc.spikes++; show_debug_message("PERF SPIKE " + s.name + " frame " + string(global.pf_frame) + " ms " + string(delta_time / 1000) + " enemies " + string(instance_number(ObjectMonster)) + " instances " + string(instance_count));}
-        acc.enemies += instance_number(ObjectMonster); acc.bullets += array_length(global.hostile_bullets);
+        acc.enemies += instance_number(ObjectMonster); acc.bullets += array_length(global.hostile_bullets); acc.bullets_max = max(variable_struct_exists(acc, "bullets_max") ? acc.bullets_max : 0, array_length(global.hostile_bullets));
         acc.hazards += variable_global_exists("bv2_hazards") ? array_length(global.bv2_hazards) : 0;
         acc.particles += variable_global_exists("spell_particles") ? array_length(global.spell_particles) : 0;
         acc.hz += variable_global_exists("hz_last") ? global.hz_last : 0;
@@ -101,7 +116,7 @@ function pf_controller_tick() {
         global.pf_metrics[$ s.name] = {frames: n, frame_ms_mean: sum / n, frame_ms_p95: dt[floor(.95 * (array_length(dt) - 1))], frame_ms_max: dt[array_length(dt) - 1],
             fps_real_mean: fsum / n, fps_real_min: fmin, enemies: acc.enemies / n, hostile_bullets: acc.bullets / n, hazards: acc.hazards / n,
             spell_particles: acc.particles / n, hazard_particles: acc.hz / n, lights: acc.lights / n, light_pass_ms: acc.light_ms / n, instances: acc.instances / n, spikes_over_50ms: acc.spikes, active_coins: acc.coins / n,
-            fx_particles: (variable_struct_exists(acc, "fxp") ? acc.fxp : 0) / n, post_ms: (variable_struct_exists(acc, "post_ms") ? acc.post_ms : 0) / n};
+            fx_particles: (variable_struct_exists(acc, "fxp") ? acc.fxp : 0) / n, hostile_bullets_max: variable_struct_exists(acc, "bullets_max") ? acc.bullets_max : 0, post_ms: (variable_struct_exists(acc, "post_ms") ? acc.post_ms : 0) / n};
         var pmx = global.pf_metrics[$ s.name]; pmx.frame_ms_std = sqrt(pvar / max(1, array_length(dt))); pmx.frames_off_2ms = poff / max(1, array_length(dt)); pmx.display_hz = display_get_frequency();
         pmx.frame_ms_p05 = dt[floor(.05 * (array_length(dt) - 1))]; pmx.frame_ms_p50 = dt[floor(.5 * (array_length(dt) - 1))];
         show_debug_message("PERF " + s.name + " " + json_stringify(global.pf_metrics[$ s.name]));

@@ -4,6 +4,11 @@ updated: 2026-12-11
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-11 · Claude · K61 Leistung
+- Gemessen (neues perf-Szenario `rare_salvo`, Profil): die Geschosse waren nur ein kleiner Teil, ein Drittel der Bildzeit kostete der Kollisionstest der 3D-Welt. Umgesetzt: Rares mit etwa halb so vielen Geschossen, `BP_CAP` 300, Geschosse gebündelt gezeichnet (gleiches Bild), Raster für `w3_blocked`, Sortierung der Figuren über Zahlenschlüssel.
+- Ergebnis: `horde` 41 → 26 ms, `rare_salvo` 44 → 33 ms im Mittel; 30 FPS halten `horde` und `dragon_adds`, die perf-Suite prüft das jetzt und meldet FAIL für `rare_salvo`, `horde_coins`, `twins_adds`. Der Ring der Irrwische bleibt ganz und kommt halb so oft (visual-qa).
+- Dateien: `scripts/{bullet_patterns,forest_enemies,world3d}`, `tests/{perf,world,feature}_harness.gml`, Doku (älteste LOG-Einträge ins Archiv).
+
 ### 2026-12-11 · Claude · K60 Talente jederzeit
 - Talente verteilt und setzt man jetzt überall zurück, auch im Lauf über die Pause (T); Elementversionen kauft man dort ebenso. Die Übersicht ohne Skillen ist entfernt (`talent_edit_allowed`, Testschalter `talent_edit_override`). Steigt das Konto im Lauf auf, ist der Punkt sofort da (Meldung, Hinweis unten links im HUD).
 - Tests: Feature prüft Lernen im Lauf und die sofortige Gutschrift; Aufnahme `hud-run` mit Hinweis.
@@ -129,21 +134,3 @@ updated: 2026-12-11
 ### 2026-12-09 · Claude · Alte Grafik der Samurai entfernt
 - 25 Sprites entfernt: Angriffsposen `spr_fg_samurai_attack1–3` (5 Richtungen je Pose) und die Tafeln `spr_fx_atk_samurai_hit1–9` und `_dis`; ihre Auto-Hits zeichnen keine Tafel und keinen gezeichneten Schwung mehr, ihre schweren Hiebe zeichnen das Band (`scripts/attack_fx`, `scripts/master_combat`, `scripts/talents`, `scripts/talent_v3`, `FirstGame.yyp`).
 - Werkzeuge lesen die alten Bögen nicht mehr: `tests/tools/characters/import_samurai.py`, `tests/tools/vfx/import_attack_fx.py`. Test: `tests/feature_harness.gml`. Doku: [[Charaktergrafik]], [[Effekt-Bestand]], [[Talente]], [[Klassen & Startwaffen]], [[Techniken & Farben]], [[Bugs & Ideen]].
-
-### 2026-12-09 · Claude · Schadenszahlen lesbar
-- Jede neue Zahl eines Gegners steht eine Zeile über der obersten im Stapel, abwechselnd leicht links und rechts, und beginnt über der Lebensleiste; ist der Stapel voll, zählt sie zur obersten derselben Quelle dazu (`scripts/combat_feedback`). Vorher las sich zweimal 22 als „222“.
-- Test: `tests/feature_harness.gml` (Stapel). Doku: [[Licht, Wetter & Effekte]], [[Bugs & Ideen]].
-
-### 2026-12-09 · Claude · Spieltest 08.12., Paket C: Drei Combos der Samurai
-- Combo 1 (40 je Hieb in 1 s), Combo 2 ab zwei Ladungen (drei Schnitte rundum), Finale mit drei Ladungen (Aufladen, Rundumschnitt, 5 s Schwertkreise); Treffer setzen nur die laufende Combo zurück (`scripts/samurai_heavy`, `scripts/talents`, `scripts/combo_charges`, `scripts/gameplay`, `scripts/class_weapons`, `scripts/hud`, `scripts/talent_v3`, `scripts/attack_fx`). Entladung und Makellos der Samurai entfernt.
-- Nach visual-qa: Schwertkreise bleiben rundum voll bis zum Radius und beginnen außerhalb ihres Körpers, das Aufladen blitzt schneller und sein Licht wächst sichtbar (`scripts/samurai_heavy`).
-- Auftrag an Codex: `FirstGame_ArtPack/characters/AUFTRAG_CODEX_SAMURAI_COMBOS_2026-12.md`. Tests: `tests/feature_harness.gml` (Folge, Ladungen, Combo 2, Finale). Kanon: [[Klassen]], [[Progression & Builds]], [[DECISIONS]]; [[Klassen & Startwaffen]], [[Talente]], [[Effekt-Bestand]], [[UI, HUD & Menüs]], [[Bugs & Ideen]].
-
-### 2026-12-09 · Claude · Spieltest 08.12., Paket B: Lesbar wie eine Sammelkarte
-- Reaktionen als Gleichung mit kurzer Zeile im Elementfenster und an den Linien (`scripts/menu_v3`, `scripts/reactions`), „Combo-Hit“ in allen Texten (`scripts/talents`, `scripts/spell`, `scripts/spell_variants`, `scripts/abilities_v3`, Katalog neu erzeugt), Fusion entschlackt (`scripts/spell_ui_v2`).
-- Symbole bei Codex bestellt: `FirstGame_ArtPack/ui/AUFTRAG_CODEX_SYMBOLE_REAKTIONEN_2026-12.md`. Tests: `tests/feature_harness.gml`, `tests/tools/build_spell_v2_catalog.py`. Kanon: [[Progression & Builds]], [[DECISIONS]]; [[UI, HUD & Menüs]], [[Zauber & Passiva]], [[Bugs & Ideen]].
-
-### 2026-12-08 · Claude · Spieltest 08.12., Paket D: Held mit Morgenstern neu entworfen
-- Entwurf in [[Klassen]] Abschnitt 3 „Held mit Morgenstern, neu“: Kugel an einer Kette mit Gewicht, bleibt liegen und wird geschleift, drei Combos mit eigenen Ladungen, Element auf Kugel und Schleifspur. Nur Doku, kein Code.
-- Auftrag an Codex: `FirstGame_ArtPack/characters/AUFTRAG_CODEX_MORGENSTERN_KETTE_2026-12.md`. [[DECISIONS]] „Paket D“, [[Bugs & Ideen]] 34 (wartet auf Codex).
-

@@ -46,7 +46,7 @@ function forest_enemy_step(_e,_dt,_dist) {
             _e.forest_fired=true;
             // bullet hell (09.12.2026): the snake fires an aimed salvo instead of its spit, the others every second
             // attack a pattern of the library (scripts/bullet_patterns); the shots belong to the spawner and fly on
-            if(_e.forest_bp!="")bp_fire(_e,own,_e.forest_bp,_e.damage*d.hit,undefined,0); // its cast pose is the wind-up
+            if(_e.forest_bp!="")bp_fire(_e,own,_e.forest_bp,_e.damage*d.hit,bp_rare_mods(_e.forest_bp),0); // its cast pose is the wind-up; about half the shots (K61)
             else forest_fx_add(role=="fairy" ? "leaves" : (role=="wisp_elite" ? "wisp_big" : "wisp"),_e.forest_zx,_e.forest_zy,.45,0,0,2,true); // the elite has its own larger picture (import_forest_enemies.py), nothing is scaled
         }
         _e.forest_pose=1;
@@ -59,7 +59,8 @@ function forest_enemy_step(_e,_dt,_dist) {
     // (bp_fire), forest_aim is only the line the simulation bot expects
     var zone=undefined; // plain: no flat base and no bright rim, the burst is the enemy's effect picture
     _e.forest_n=(variable_instance_exists(_e,"forest_n") ? _e.forest_n : 0)+1;
-    _e.forest_bp=role=="snake" ? "salvo" : (((_e.forest_n mod 2)==0) ? (role=="fairy" ? "flower" : (role=="wisp" ? "ring" : "spiral")) : "");
+    // the wisp fires its ring every fourth attack instead of every second (K61: half the shots, the ring stays whole)
+    _e.forest_bp=role=="snake" ? "salvo" : (((_e.forest_n mod (role=="wisp" ? 4 : 2))==0) ? (role=="fairy" ? "flower" : (role=="wisp" ? "ring" : "spiral")) : "");
     if(_e.forest_bp!="")_e.forest_aim=point_direction(_e.x,_e.y,pl.x,pl.y); // shots fly at core height
     else if(role=="fairy"){_e.forest_zx=pl.x;_e.forest_zy=pl.y-10;zone=bv2_zone(own,"forest_fairy",pl.x,pl.y-10,d.radius,d.warn,.25,_e.damage*d.hit,"ground");}
     else {_e.forest_zx=_e.x;_e.forest_zy=_e.y-10;zone=bv2_zone(own,"forest_wisp",_e.x,_e.y-10,d.radius,d.warn,.25,_e.damage*d.hit,"ground");}
