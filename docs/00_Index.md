@@ -1,6 +1,6 @@
 ---
 tags: [index, start]
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 # FirstGame – Startseite
 
@@ -16,6 +16,7 @@ Die Arbeitsregeln für KI-Agenten stehen in `AGENTS.md` im Projektordner, außer
 | Hauptbosse | [[Boss-Design]] |
 | Klassen | [[Klassen]] |
 | Level-ups, Zauber, Talente, Ausrüstung | [[Progression & Builds]] |
+| Formen × Elemente: Handschriften, Fassungen mit Namen, Reaktionen (Katalog) | [[Formen & Elemente]] |
 | Art Direction, Terranigma-Referenz, Pixelraster, Animation | [[Visuelles Leitbild & Animation]] |
 | Fähigkeiten-Inszenierung, VFX, visuelle Progression, Ton | [[Fähigkeiten, VFX & Audio]] |
 | Technikbuch: Grundtechniken, Bausteine, Farben, Attacke → Techniken (Nachschlagewerk) | [[Techniken & Farben]] |

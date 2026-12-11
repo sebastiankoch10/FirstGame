@@ -4,6 +4,10 @@ updated: 2026-12-11
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-11 · Claude · K62 Formen mit Identität (Entwurf)
+- Neues Designdokument [[Formen & Elemente]]: Faden je Form, Handschrift je Element (in allen Formen gleich), 105 Fassungen mit eigenem Namen und einer Eigenheit, sechs neue Reaktionen (Sandhose, Lichtschwingen, Spuk, Bergkristall, Erdgrab, Finsternis), Kollisionen mit Empfehlung, Reihenfolge des Baus. Nichts gebaut.
+- Dateien: `docs/Design/Formen & Elemente.md` (neu), Verweise in Progression & Builds, Leitbild 8, Index, Roadmap K62, Zauber & Passiva; DECISIONS, Bugs & Ideen 64.
+
 ### 2026-12-11 · Claude · K61 Leistung
 - Gemessen (neues perf-Szenario `rare_salvo`, Profil): die Geschosse waren nur ein kleiner Teil, ein Drittel der Bildzeit kostete der Kollisionstest der 3D-Welt. Umgesetzt: Rares mit etwa halb so vielen Geschossen, `BP_CAP` 300, Geschosse gebündelt gezeichnet (gleiches Bild), Raster für `w3_blocked`, Sortierung der Figuren über Zahlenschlüssel.
 - Ergebnis: `horde` 41 → 26 ms, `rare_salvo` 44 → 33 ms im Mittel; 30 FPS halten `horde` und `dragon_adds`, die perf-Suite prüft das jetzt und meldet FAIL für `rare_salvo`, `horde_coins`, `twins_adds`. Der Ring der Irrwische bleibt ganz und kommt halb so oft (visual-qa).

@@ -5,11 +5,12 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 11.12.2026** · Spieltest-Plan K56–K62: K56 bis K61 sind committet, als Nächstes K62. Codex hat parallel die Drachen-Konzepte und die alternativen Spielfiguren festgehalten (committet, Abschnitt unten).
+**Zuletzt dran: Claude, 11.12.2026** · Spieltest-Plan K56–K62 ist fertig, alles committet. Codex hat parallel die Drachen-Konzepte und die alternativen Spielfiguren festgehalten (committet, Abschnitt unten).
 
-## Als Nächstes ([[Roadmap & Vertical Slice]] K62, ohne Rückfragen)
-- **Soll:** [[Progression & Builds]] „Elementarbehältnisse, Elementarkonto und Fusion“, [[Technische Architektur]] 6 (mindestens 30 FPS), [[DECISIONS]] 10.12. abends; Wünsche im Wortlaut: [[Bugs & Ideen]] 58–67 (offen noch 64).
-1. **K62** Designentwurf „Formen mit Identität“ ([[Bugs & Ideen]] 64: alle Formen × sieben Elemente, Fantasienamen; erst Entwurf, kein Bau). Nicht jetzt: YYC-Compiler.
+## Als Nächstes (entscheidet der Nutzer)
+- **Spieltest** von K56–K61 ([[Roadmap & Vertical Slice]]); Soll: [[Progression & Builds]] „Elementarbehältnisse, Elementarkonto und Fusion“.
+- **K62 lesen:** [[Formen & Elemente]], besonders Abschnitt 6 (Kollisionen: Hirschgeist und Moosgolem zur Beschwörung, Sturmtotem → Donnerluchs, Seelenernte → Nachtraben, Bebenschritt passiv, Licht heilt nur in schützenden Formen). Bau als eigener Auftrag, Reihenfolge dort in Abschnitt 7.
+- **Leistung:** 30 FPS fehlen in drei perf-Szenarien ([[Bugs & Ideen]] K61); nächste Hebel YYC-Compiler oder seltenere Schritte ferner Gegner.
 
 ## Parallel: Codex (10.12., committet bis `36f922102`)
 - **Alternative Spielfiguren:** zwölf Entwürfe, gewählt Held C, Arkanistin mit Fuchs A, Waldläufer C, Samurai C ([[Klassen]] 2 „Zweites wählbares Aussehen“, `FirstGame_ArtPack/characters/alternativen_2026-12-10/`). Offen: Animationen, Einbau, Auswahl vor dem Lauf; keine Abnahme im Spiel.
@@ -21,6 +22,7 @@ agent: Claude
 - **K59:** Ring der Elemente an fertigen großen Knoten: sieben Kugeln mit Symbolen, je Version 500 Partikel aus dem Konto, dauerhaft (`owned`/`active` im Spielstand), umschaltbar; nicht gefundene Elemente als „?“, Meldung „Neues Element entdeckt“.
 - **K60:** Talente jederzeit, auch im Lauf (Pause, T); steigt das Konto im Lauf auf, ist der Punkt sofort da (Meldung, Hinweis unten links). Die Übersicht ohne Skillen ist entfernt.
 - **K61:** Rares etwa halb so viele Geschosse, höchstens 300, gebündelt gezeichnet; Raster für den Kollisionstest, Sortierung der Figuren. `horde` 41 → 26 ms, `rare_salvo` 44 → 33 ms; 30 FPS halten nur `horde` und `dragon_adds` (perf-Suite FAIL, offen in [[Bugs & Ideen]] K61).
+- **K62:** Entwurf „Formen mit Identität“ in [[Formen & Elemente]]: Handschrift je Element, 105 Fassungen mit Namen, sechs neue Reaktionen; nichts gebaut.
 - **Welt:** nur 3D; Akt 1 Wald → Tempel → Versunkener Tempel ([[Level & Welten]]).
 - **Balancing:** neue Werte ungetestet (Behältnisse 60 und ×1,8, 80/20, Elite 3 × 6, Ring 500 wie vor K54); bestehende Zahlen unverändert.
 
@@ -28,6 +30,7 @@ agent: Claude
 - **Stufe 3:** docs, effects, anchors, static PASS; regression 628, feature 1303 (neu: Rare-Muster und Obergrenze), boss 287, level 46, world 169 (neu: Raster gleich voller Suche an drei Levelstarts und nach den Toren) PASS. K60 und K59 davor ebenso PASS (K59 mit zweitem Lauf, [[Bugs & Ideen]] „Wackelnde Prüfung“).
 - **perf-Suite: FAIL** (p95 über 33,4 ms in drei Szenarien): `horde` 26,3/31,6 ms (Mittel/p95) PASS, `dragon_adds` 21,6/33,1 PASS, `twins_adds` 26,9/43,5, `horde_coins` 34,2/41,5, `rare_salvo` 32,9/43,3 FAIL ([[Bugs & Ideen]] K61).
 - **Prüfer `qa`:** keine Codefehler. **`visual-qa`:** Stapelreihenfolge der gebündelten Geschosse und Lücke im ausgedünnten Ring behoben (Ring bleibt ganz, kommt halb so oft); Blitz- und Arkan-Geschosse ähnlich: [[Bugs & Ideen]] K61; Aufnahmen von Blume und Spirale NOT RUN.
+- **K62:** nur Doku, Suite docs PASS; keine Build-Suiten nötig.
 - **Simulationen:** NOT RUN. `qa.py` mit umgeleiteter Ausgabe nur mit `PYTHONIOENCODING=utf-8`.
 
 ## Offen (Information)

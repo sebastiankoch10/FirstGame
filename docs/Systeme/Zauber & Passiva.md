@@ -1,6 +1,6 @@
 ---
 tags: [system, zauber]
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 # Zauber & Passiva
 
@@ -41,7 +41,7 @@ updated: 2026-12-10
   - Einschläge über `fxp_impact` in `spell_projectile_hit` bzw. `chain_segment_add`. Im Endgame-Band kommen Farbumschlag (Feuerball) bzw. Farbversatz (Blitz) dazu.
   - Die übrigen 15 Zauber und die Passiva kommen als eigener Auftrag des Nutzers ([[Roadmap & Vertical Slice]] 16, seit 27.11.).
 
-## Formen und Fassungen (seit 10.12.2026, K54; Soll: [[Progression & Builds]] „Formen und Elementkugeln“)
+## Formen und Fassungen (seit 10.12.2026, K54; Soll: [[Progression & Builds]] „Formen und Elementkugeln“, Katalog seit 11.12. [[Formen & Elemente]])
 - **Katalog** (`tests/tools/build_spell_v2_catalog.py`, `FORMS_ACTIVE`, `FORMS_PASSIVE`, `FASSUNG`, `VALUE_PASSIVES`): aktive Formen 401–410 (Geschoss, Fächer, Strahl, Kette, Nova, Regen, Fläche, Wirbel, Welle, Beschwörung), passive 501–505 (Aura, Schild, Begleiter, Schritt, Wall), alle `pool:true`, Mechanik `form_<key>`, Feld `fassung` (je Element die ID der Fassung oder -1). Die bisherigen Fähigkeiten tragen `pool:false`, `form` und `form_el`; Erneuerung, Kriegeratem und Notwehr (301, 309, 312) sind aus dem Angebot (Kriegeratem und Notwehr seit K54 als Talentknoten, [[Talente]]). Werte der Formen: erste Werte, ungetestet.
 - **Eintrag** in `global.active_spells` / `passive_spells`: `fm_entry_init` ergänzt `form` und `els` (Elemente in der Reihenfolge der Reaktionen: 0 Feuer … 6 Dunkelheit). `fm_entry_of_form` findet den Eintrag einer Form, auch wenn er schon ihre Fassung ist; das Angebot (`spell_choices_v2`) bietet die Stufe für das an, was der Eintrag ist.
 - **Element geben (seit K57 ein Element je Fähigkeit):** `fm_can_take` (jeder Eintrag, der aus einer Form stammt, außer er trägt genau dieses Element schon), `fm_preview` (`{id, name, text, old}`: was daraus wird und welches Element verloren geht), `fm_give`: Ein vorhandenes Element wird ersetzt; der Eintrag geht zurück auf seine Form und wird zur Fassung des neuen Elements, falls es eine gibt (`fm_entry_set`; Geschoss + Feuer = Feuerball 101, Kette + Blitz = Kettenblitz 103 usw.), Rang, Wahlen und die laufende Abklingzeit bleiben; sonst behält die Form ihr Verhalten und spielt den Archetyp des Elements. Aufgerufen aus dem Ziehmenü ([[Elemente]] `scripts/element_drag`). ~~Das zweite Element ist die Fusion~~ (K54, mit K57 entfallen); eine Fusion aus zwei aktiven (K58) nimmt kein Element.

@@ -160,6 +160,7 @@ Diese Regeln gelten für alle Klassen, Gegner, Bosse und Fähigkeiten, auch kün
 | [[Boss-Design]] | Bossregeln im Detail und Umsetzungsstand je Hauptboss |
 | [[Klassen]] | Anforderungen an jede Klasse und Klassenprofile |
 | [[Progression & Builds]] | Level-ups, Zauber, Talente, Ausrüstung, Waffenentwicklung |
+| [[Formen & Elemente]] | Katalog der Fähigkeiten: Formen, Handschriften der Elemente, Fassungen, Reaktionen |
 | [[Visuelles Leitbild & Animation]] | Art Direction, moderne Grafikreferenzen, Pixelraster, Animationsanforderungen |
 | [[Fähigkeiten, VFX & Audio]] | Fähigkeiten als Ereignisse, VFX, visuelle Progression, Ton |
 | [[Technische Architektur]] | Ist-Architektur, Technikvergleich, Zielarchitektur, Budgets |
