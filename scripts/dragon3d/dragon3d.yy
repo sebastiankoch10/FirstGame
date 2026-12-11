@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"dragon3d",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"dragon3d",
+  "parent":{
+    "name":"Bosse",
+    "path":"folders/Skripte/Bosse.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

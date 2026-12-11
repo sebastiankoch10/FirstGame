@@ -338,12 +338,18 @@ function sc_dragon_tick(_f) {
 }
 
 // ---------------------------------------------------------------- dragonfilm (user 02.12.2026)
-// Films of the reworked dragon attacks (depth effects, scripts/hazard_depth): each one forced from its announcement to
+// Films of the dragon attacks as 3D bodies (scripts/dragon3d, 11.12.2026): each one forced from its announcement to
 // its end, every fourth frame (15 pictures per second), the figure standing still beside the dragon, unhurt.
+// --ability N picks one group of the plan (the parts of the build, 1-4), -1 films all.
 function sc_film_plan() {
-    // [label, ability 1-9, phase, seconds from the start of the attack]
-    static p=[["3 Schachbrett ab Phase 2",3,2,4.6],["8 Feuerringe ab Phase 2",8,2,13],["5 Bodeneinschlag",5,1,5.6],["6 Fluegelsturm",6,1,7],["7 Void-Kugeln",7,1,9],["4 Meteoritenregen",4,1,9]];
-    // earlier set (02.12.2026): magma eruption 3/1/5, arc 2/1/3, split breath 2/3/8, fire tornados 8/1/10
+    // [label, ability 1-9 (-1 the cauldron, -2 the enrage, -3 bite, -4 tail sweep, -5 Himmelsbrand: started directly), phase,
+    // seconds from the start, group]
+    static all_=[["1 Feuerstrahl",1,1,8,1],["2 Feuerbogen",2,1,3.6,1],["2 Geteilter Atem ab Phase 3",2,3,8,1],
+        ["5 Bodeneinschlag",5,1,5.6,2],["3 Magmaeruption",3,1,5,2],["8 Feuerwirbel",8,1,10,2],["8 Feuerringe ab Phase 2",8,2,13,2],["0 Feuerkessel",-1,2,5,2],["0 Enrage",-2,3,6,2],
+        ["4 Meteoritenregen",4,1,7,3],["4 Meteoritenregen ab Phase 3",4,3,8,3],["3 Schachbrett ab Phase 2",3,2,5,3],["7 Void-Kugeln",7,1,6,3],["9 Void-Salven",9,1,6,3],["6 Fluegelsturm",6,1,6,3],
+        ["0 Biss",-3,1,1.6,4],["0 Schweif",-4,1,1.8,4],["0 Himmelsbrand",-5,3,12,4]];
+    static p=undefined;
+    if(is_undefined(p)){p=[];for(var i=0;i<array_length(all_);i++)if(SC_ABILITY<=0 || all_[i][4]==SC_ABILITY)array_push(p,all_[i]);}
     return p;
 }
 function sc_film_tick(_f) {
@@ -356,13 +362,20 @@ function sc_film_tick(_f) {
     if(D.v>=array_length(P)){D.v=99;show_debug_message("SCENE_RESULT "+json_stringify({passed:array_length(D.shots)>0,checks:1,failures:[],metrics:{frames:array_length(D.shots),scene:SC_SCENE,shots:D.shots}}));game_end();return;}
     var e=P[D.v],ph=e[2];b.boss_phase=ph;b.hp=b.max_hp*[1,.7,.45,.2][ph-1];
     if(D.fa<0) {
-        if(_f-D.t0==1){bv2_clear_owner(b);global.hostile_bullets=[];global.hz_vortices=[];pl.x=clamp(b.x+300,64,room_width-64);pl.y=clamp(b.y+30,64,room_height-64);}
+        if(_f-D.t0==1){bv2_clear_owner(b);global.hostile_bullets=[];global.hz_vortices=[];global.dult_cage=undefined;pl.x=clamp(b.x+300,64,room_width-64);pl.y=clamp(b.y+30,64,room_height-64);}
+        if(_f-D.t0>=60 && e[1]==-1){dult_arena_start(b,{r:300,dur:e[3]-1.2});D.fa=_f;return;}
+        if(_f-D.t0>=60 && e[1]==-2){dult_enrage(b);D.fa=_f;return;}
+        if(_f-D.t0>=60 && (e[1]==-3 || e[1]==-4)){pl.x=clamp(b.x+b.dragon_facing*(e[1]==-3 ? 170 : -170),64,room_width-64);pl.y=clamp(b.y-20,64,room_height-64);
+            b.dragon_melee_cd=0;b.dragon_close_t=99;b.dragon_melee_n=e[1]==-3 ? 0 : 1;if(dragon_melee_try(b))D.fa=_f;else{show_debug_message("SCENE film refused "+e[0]);D.v++;D.t0=_f;}return;}
+        if(_f-D.t0>=60 && e[1]==-5){dult_state(b).air=true;dult_arena_start(b,{r:430,dur:11,to:300});global.boss_test.ability=-1;boss_v2_force_attack(b,8);D.fa=_f;return;}
         if(_f-D.t0>=60){global.boss_test.ability=-1;if(boss_v2_force_attack(b,e[1]))D.fa=_f;else{show_debug_message("SCENE film refused "+e[0]);D.v++;D.t0=_f;}}
         return;
     }
     var fr=_f-D.fa;
     if((fr mod 4)==0 && fr<e[3]*60){global.sc_shot=array_length(D.shots);array_push(D.shots,{i:global.sc_shot,label:e[0],t:round(fr/60*100)/100});}
-    if(fr>=e[3]*60){D.v++;D.t0=_f;D.fa=-1;}
+    if(e[1]==-1 || e[1]==-2){if(b.boss_state!="recovery")boss_encounter_state(b,"recovery",99);b.boss_timer=99;} // the cage alone: the dragon attacks nothing else
+    if(e[1]==-5 && fr==round(e[3]*30)){global.boss_test.ability=-1;boss_v2_force_attack(b,4);} // Himmelsbrand: the meteors after the tornados
+    if(fr>=e[3]*60){D.v++;D.t0=_f;D.fa=-1;global.dult_cage=undefined;if(e[1]==-5)dult_state(b).air=false;}
 }
 
 // ---------------------------------------------------------------- dragonult (user 02.12.2026)

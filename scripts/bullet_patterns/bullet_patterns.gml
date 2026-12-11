@@ -194,9 +194,10 @@ function bp_draw_batched(_L,_n) {
         st={q:[],g:bp_quad_of(spr_fx_en_shot_glow,0),gvb:vertex_create_buffer(),vb:array_create(64,-1),one:one};
         for(var f=0;f<sprite_get_number(spr_fx_en_shot);f++)array_push(st.q,bp_quad_of(spr_fx_en_shot,f));
     }
-    var fmt=w3_vformat(),G=st.gvb,g=st.g,nq=array_length(st.q),gcol=array_create(8,-1),bucket=array_create(64,0),keys=[];
+    var fmt=w3_vformat(),G=st.gvb,g=st.g,nq=array_length(st.q),gcol=array_create(8,-1),bucket=array_create(64,0),keys=[],d3=b3d_any();
     vertex_begin(G,fmt);
     for(var i=0;i<_n;i++){var b=_L[i],fam=b[$ "bp"];if(is_undefined(fam))continue;fam=clamp(fam,0,7); // style_ramp clamps the same way
+        if(d3 && !is_undefined(b[$ "dragon_void"]))continue; // the dragon's shots are 3D bodies (scripts/dragon3d)
         var key=st.one ? fam*8 : fam*8+(floor(b.age*10) mod nq),bx=round(b.x),by=round(b.y),ay=b.y+PLAYER_CORE_H;
         if(!is_array(bucket[key])){bucket[key]=[];array_push(keys,key);}array_push(bucket[key],b);
         if(gcol[fam]<0)gcol[fam]=style_ramp(fam,1)[2];

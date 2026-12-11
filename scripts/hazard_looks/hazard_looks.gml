@@ -12,6 +12,7 @@ function hz_ring_at(_h,_t) {return dragon_ring_geometry(_h.ring_fn,_h.ring_origi
 
 function hz_look_warning(_h,_col) {
     var k=_h.kind,g=_h.g;
+    if(dragon3d_owns(_h))return true; // the dragon's attacks as 3D bodies (scripts/dragon3d, Boss-Design E2a)
     if(k=="env_thorns" || k=="mini_thorns"){telegraph_draw(g,_col,5,"thorns");return true;} // environment (world progression) and thorn keeper: roots creep, thorns sprout
     if(k=="forest_fairy" || k=="forest_wisp"){telegraph_draw(g,_col,k=="forest_fairy" ? 6 : 2,"flames");return true;} // forest enemies: motes of their light gather in the circle
     if(k=="mini_cast"){hz_pre_cast(_h,_col);return true;} // a bullet fan gathers at the caster, no sector on the ground
@@ -39,6 +40,7 @@ function hz_lob_ball(_h) {
 }
 function hz_look_active(_h,_age,_col) {
     var k=_h.kind,g=_h.g;
+    if(dragon3d_owns(_h))return true; // drawn as 3D bodies (scripts/dragon3d)
     if(string_pos("dragon_",k)==1 && hz_dragon_active(_h,_age))return true; // the attack itself (hz_act_*)
     if(k=="env_thorns" || k=="mini_thorns"){hz_act_thorns(g,_age,_h.active,round(g.x*.37+g.y*.71));return true;}
     if(k=="forest_fairy" || k=="forest_wisp")return true; // the burst is the effect picture of the enemy (forest_fx_add)
@@ -78,6 +80,7 @@ function hz_look_activate(_h) {
         // once washed out the screen, recording 27.11.)
         if(!variable_instance_exists(o,"enc_sfx_at") || o.enc_sfx_at!=o.v2_clock){fg_sfx(k=="dragon_meteor" ? "dragon_meteor" : "dragon_magma");o.enc_sfx_at=o.v2_clock;light_flash(g.x,g.y,min(300,g.radius*1.6+40),style_ramp(1,1)[2],.7,.3,.02);}
         else light_pulse(g.x,g.y,220,style_ramp(1,1)[2],.6,.25);
+        if(dragon3d_owns(_h))return true; // a 3D body shows the eruption (scripts/dragon3d): no painted tornado or impact
         if(k=="dragon_magma")hzd_spawn(o,g.x,g.y,g.radius,_h.active,round(g.x*.37+g.y*.71)+round(g.radius)); // fire tornado (scripts/hazard_depth)
         // the impact of the technique book in the damage frame (K46 Block 4): Stufe 6, enemy fire
         tech_fx_add("einschlag",g.x,g.y,1,1,.55,2,tech_fill("einschlag",1,g.radius),1,0,1);
@@ -86,7 +89,7 @@ function hz_look_activate(_h) {
     switch(k) {
         case "mini_charge":fg_sfx("dragon_slam");return true;
         case "mini_thorns":case "env_thorns":{fg_sfx("swamp_1");repeat(fxp_n(8)){var a=vfx_random(360);fxp_add(g.x+lengthdir_x(vfx_random(g.radius),a),g.y+lengthdir_y(vfx_random(g.radius),a),lengthdir_x(40,a),-vfx_random_range(20,50),vfx_random_range(.4,.7),5,vfx_choose(3,4),FXP_PUFF,FXP_LIT,-6,2,.2,.7);}return true;}
-        case "dragon_slam":{fg_sfx("dragon_slam");var so=_h.ring_origin; // Bodeneinschlag: impact of the technique book in earth with its dust ring (K46)
+        case "dragon_slam":{fg_sfx("dragon_slam");var so=_h.ring_origin;if(dragon3d_owns(_h))return true; // Bodeneinschlag: impact of the technique book in earth with its dust ring (K46); in 3D a body (scripts/dragon3d)
             tech_fx_add("einschlag",so.x,so.y,5,1,.55,2,2,1,0,1);tech_fx_add("staubkranz",so.x,so.y,5,0,.7,2,1,1,0,1);return true;}
         case "dragon_twister":return true; // the fire whirl's own sound plays at the release
         case "dragon_vortex":fg_sfx("dragon_vortex");return true;
@@ -142,6 +145,7 @@ function hz_tech_pre(_h) {
     var k=_h.kind;
     if(_h.activated || variable_struct_exists(_h,"tech_pre") || !is_string(k))return;
     if(k!="dragon_meteor" && k!="twins_meteor" && k!="twins_ice_rain")return;
+    if(dragon3d_owns(_h))return; // the dragon's meteor falls as a 3D body (scripts/dragon3d)
     if(_h.age<_h.warning-tech_fx_lead(.6))return;
     _h.tech_pre=true;var row=k=="dragon_meteor" ? 1 : 0;
     tech_fx_add("fall",_h.g.x,_h.g.y,hz_element_of(k),row,.6,0,tech_fill("fall",row,_h.g.radius),1,0,1);
@@ -172,6 +176,10 @@ function bv2_cadence(_h,_interval,_once) {if(is_struct(_h)){_h.interval=_interva
 function hz_look_impact_fx(_h) {
     if(string_pos("dragon_",_h.kind)!=1)return;
     var k=_h.kind,g=_h.g;
+    if(dragon3d_owns(_h)){ // 3D bodies (scripts/dragon3d): no pixel particles; the shock in the air stays (render_fx)
+        if(k=="dragon_slam")fx_shock(_h.ring_origin.x,_h.ring_origin.y,330,3.5,.45);else if(k=="dragon_arc")fx_shock(g.x,g.y,60,2,.25);
+        else if(k=="dragon_bite" || k=="dragon_tail")fx_shock(g.x+lengthdir_x(g.radius*.5,g.angle),g.y+lengthdir_y(g.radius*.5,g.angle),70,2,.2);
+        return;}
     switch(k) {
         case "dragon_arc":case "dragon_cone":{
             repeat(fxp_n(k=="dragon_arc" ? 14 : 6)){var pt=geo_sample(g,vfx_random(1),vfx_random(1));fxp_add(pt.x,pt.y,vfx_random_range(-20,20),-vfx_random_range(40,110),vfx_random_range(.3,.6),1,vfx_choose(1,2),FXP_EMBER,FXP_EMIT,-60,2,0);}

@@ -1,6 +1,6 @@
 ---
 tags: [system, telegraph, vfx, bosse]
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 # Telegraphs & Gefahrenflächen
 
@@ -37,6 +37,7 @@ Ein gemeinsamer Renderer für alle gegnerischen Warnungen und Gefahrenflächen (
   - `bc_hazard_telegraph` und `bc_hazard_active_draw` (`scripts/boss_choreo`).
   - `dragon_encounter_draw`, Minibosse (`scripts/boss_combat`), Levelgefahren (`scripts/level_world`).
   - Hydra (seit 07.12.): Gefahren `hydra_*` haben kein Bild; Warnung und Wirkung sind 3D-Körper (`scripts/hydra_fx`, [[Bosse]] „Hydra“). `bv2_hazards_draw`, `hz_look_activate`, `hz_tech_activate` und `fx_fire_beams` überspringen sie. Die Ringwelle `hydra_wave` nutzt die Ringlücke (`gap_angle` 90, `gap_width` 180) und trifft so nur im südlichen Halbring, wo ihr Körper steht.
+  - Drache (seit 11.12.): In jedem 3D-Level hat jede `dragon_*`-Gefahr mit 3D-Körper (`dragon3d_owns`, Liste `dragon3d_kinds`) kein Pixelbild: `hz_look_warning` und `hz_look_active` geben sofort `true` zurück, `hz_look_impact_fx` behält nur `fx_shock`, `hz_look_activate` nur Ton und Licht, `hz_tech_pre` lässt den Fall weg ([[Bosse]] „Drache als 3D-Körper“).
 - **Anker (seit 28.11.):** `bv2_anchor(h, Instanz, Teil)` und `bv2_anchor_update` (`scripts/boss_hazards_v2`). Der Ursprung einer Gefahr folgt dem Körper: `"body"` hält den Versatz zum Besitzer, `"dragon_mouth"` setzt ihn auf das Feuermaul des aktuellen Strahlwinkels. Warnung, Bild und Treffertest lesen dieselbe Geometrie und wandern gemeinsam. Genutzt vom Drachen-Schwenkstrahl und vom Giftatem des Behemoth ([[Boss-Design]] H3).
 - **Spielerseite:** keine Warnungen und seit 28.11. keine Zielmarken am Boden ([[Kampf & Begegnungen]] 7).
 - **Licht:** `light_flash` (`scripts/atmosphere`) am Schadensereignis, siehe [[Licht, Wetter & Effekte]].

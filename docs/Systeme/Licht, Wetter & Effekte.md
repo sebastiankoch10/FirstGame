@@ -1,6 +1,6 @@
 ---
 tags: [system, effekte]
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 # Licht, Wetter & Effekte
 
@@ -22,7 +22,7 @@ Verstärkbares Weltlicht, Wetter, Atmosphäre je Level, Kampf-Feedback, Zauber- 
 - **Grafik-Overhaul (26.11. abends):**
   - `scripts/fx_particles`: gemeinsames Pixel-Partikelsystem (`fxp_add`, `fxp_step`, `fxp_draw(FXP_LIT|FXP_EMIT)`). Pool 420 / 1.000 / 1.800, Farbverläufe `fxp_ramp`, Formen Pixel, Speed-Line, Splitter, Glut, Rauch, Kernblitz. Bausteine `fxp_impact`, `fxp_trail`, `fxp_aura`, `fxp_gather`, `fxp_flame_line`; Bodenmale `fxp_decal`, `fxp_decals_glow`.
   - `scripts/atmos_fx`: Schwebeteilchen je Level (`atmos_profile`, `atmos_step`, `atmos_draw`), Lichtstrahlen (`atmos_shafts`, Lichtfleck über `atmos_lights`, Dunst über `atmos_haze_draw`), Glühwürmchen mit eigenem kleinen Licht.
-  - `scripts/fx_attacks`: Angriffsdekor auf der Weltebene unter der Gefahrenfläche (`fx_fire_beams`, `fx_attacks_step`, `fx_attacks_draw`, `fx_attacks_lights`). Bisher nur der Drachen-Feueratem.
+  - `scripts/fx_attacks`: Angriffsdekor auf der Weltebene unter der Gefahrenfläche (`fx_fire_beams`, `fx_attacks_step`, `fx_attacks_draw`, `fx_attacks_lights`). Bisher nur der Drachen-Feueratem; im 3D-Level zeichnet es für den Drachen seit 11.12. nur noch Licht (`fx_attacks_lights`), Ladung, Strahl und Flammen sind dort 3D-Körper ([[Bosse]] „Drache als 3D-Körper“).
   - `scripts/fx_world` (seit 27.11.): Welt-Feedback auf den Pixelpartikeln. `fx_hit` (aus `apply_attack_damage`; Waffentreffer seit 10.12. in Stahl oder dem Element des Hits, `fx_hit_element`), `fx_enemy_death` (aus `ObjectMonster` Step, Aussehen nach Status: Glut, Splitter, Funken), Münzen (`fx_pickup_glint` zentral aus `fx_world_step`, `fx_pickup_trail`, `fx_pickup_burst`), Pickups (Truhe, Magnetkugel, Beute; Licht über `fx_world_lights`), `fx_levelup` (aus `progression_try_level`, spielt nach der Wahl), Startwaffen (`fx_projectile_trail`, `fx_sword_swing`, `fx_class_effect_particles`). Budgets je Bild, Gedränge-Entlastung `fx_crowd_k` ab etwa 60 Gegnern.
   - Partikelfarben seit 27.11. aus Tabellen (`fxp_lut`, 32 Stufen je Element) statt Mischung je Partikel und Bild.
   - Nachbearbeitung und Ebenen: [[Rendering & Pixelraster]] (`scripts/render_fx`).
@@ -33,7 +33,7 @@ Verstärkbares Weltlicht, Wetter, Atmosphäre je Level, Kampf-Feedback, Zauber- 
   - Projektile über `vfx_projectile_draw` (aus `projectile_draw`), Flächeneffekte aus `effect_add(..., style)` über `vfx_area_effect_draw` (Stile `nova`, `heal`, `fire`, seit 04.12. `icewave`: `vfx_ice_wave_draw` zeichnet die Bodenwelle `hzd_earth_wave` aus `scripts/hazard_depth` mit Eisfarben und kleinerer Höhe; `fire` ohne Scheibe und Punktring, nur Licht und Partikel). Irrlicht `vfx_wisp_draw`, Prismensamen `vfx_seed_draw`. Hilfen `vfx_pixel_line`, `vfx_glow_line`, `vfx_glow_disc`.
 - `scripts/combat_feedback`: Schadenszahlen (seit 25.11. Pixelschrift `world_font()` aus `spr_font_world`, erzeugt mit `tests/tools/art/build_pixel_font.py`), Einschläge, Trefferreaktion.
   - **Stapel der Schadenszahlen (seit 09.12.):** `damage_number_add` setzt jede neue Zahl eines Gegners eine Zeile (`DMG_LINE` 10 px) über die oberste, die noch im Stapel steht, abwechselnd 3 px links und rechts; der Stapel beginnt über der Lebensleiste (`monster_scale`) und ist `DMG_STACK` (30 px) hoch. Ist er voll, zählt die Zahl zur obersten derselben Quelle dazu. Die Höhe rechnet `damage_label_y` (Steigen `DMG_RISE`). Vorher lagen gleiche Zahlen auf einer Linie (zweimal 22 las sich als „222“) und über der Leiste. Prüfung: Suite `feature`.
-- Drachenfeuer als Pixel-Komposite in `scripts/dragon_boss`: `vfx_fire_tongue` (Strahl, Schwenk, auch der Feuerbogen). `vfx_fire_cone` ist seit 06.12. entfernt (ungenutzt).
+- Seit 11.12. im 3D-Level nicht mehr gezeichnet (Drache als 3D-Körper, [[Bosse]]), da die Welt nur 3D ist praktisch ungenutzt: Drachenfeuer als Pixel-Komposite in `scripts/dragon_boss`: `vfx_fire_tongue` (Strahl, Schwenk, auch der Feuerbogen). `vfx_fire_cone` ist seit 06.12. entfernt (ungenutzt).
 - Übrige Drachen-Effekte über `dragon_fx_sprite` (`scripts/dragon_encounter`) als Pixel-Komposite: `vfx_meteor`, `vfx_eruption` (Einschlag, Magma); dazu `vfx_wind_spiral` (Windgeschoss). Seit 06.12. entfernt: `vfx_void_orb`, `vfx_void_bolt`, `vfx_fire_bolt`, `vfx_vortex`, `vfx_fire_cone` (alle Geschosse sind der `flug` des Technikbuchs). Klassenschüsse über `class_shot_draw`: Bolzen = `flug`, Pfeil = `vfx_arrow_shot`; `vfx_arcane_bolt` und `vfx_dust_puff` sind entfernt.
 - Hexen- und Sumpf-Effekte: seit 06.12. ohne `bv2_fx`, `vfx_element_orb` und `vfx_element_burst` (entfernt; sie waren nur noch Rückfälle hinter `flug` und `einschlag`). Gemalte Effekt-Sheets gibt es nicht mehr (`spr_class_fx_*`, `spr_dragon_fx_*`, `spr_bv2_*_fx_*`, `spr_bv2_*_projectile` entfernt).
 - `vfx_pixel_line` zeichnet seit 25.11. ein einzelnes Linien-Primitiv (im Weltraster pixelgenau).

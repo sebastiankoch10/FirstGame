@@ -6,20 +6,21 @@
 /// surface is opaque (beams), the particles inside it use FXP_TOP: over the surface, under every warning.
 /// Showcase (Schritt 3 of the overhaul): the dragon's fire breath, straight and swept.
 
-/// Active fire beams this frame: {x,y,angle,len,width,age,active,swept}. Straight dragon beam (dragon_encounter) and
+/// Active fire beams this frame: {x,y,angle,len,width,age,active,swept,dragon}; dragon: drawn as a 3D body in a 3D level
+/// (scripts/dragon3d), so only its light stays here. Straight dragon beam (dragon_encounter) and
 /// swept beams (bv2 line hazards of a fire kind).
 function fx_fire_beams() {
     var out=[];
     var b=variable_global_exists("active_boss") ? global.active_boss : noone;
     if(instance_exists(b) && b.dragon_enabled && !b.dragon_dying && b.boss_state=="active" && variable_instance_exists(b,"enc_sweep")) {
         var swept=is_struct(b.enc_sweep);
-        if((b.boss_cast=="beam" && !swept) || b.boss_cast=="sweep"){var g=dragon_attack_geometry(b);array_push(out,{x:g.x,y:g.y,angle:b.dragon_angle,len:g.length,width:g.width,age:b.v2_state_age,active:b.enc_cfg.active,swept:false});}
+        if((b.boss_cast=="beam" && !swept) || b.boss_cast=="sweep"){var g=dragon_attack_geometry(b);array_push(out,{x:g.x,y:g.y,angle:b.dragon_angle,len:g.length,width:g.width,age:b.v2_state_age,active:b.enc_cfg.active,swept:false,dragon:true});}
     }
     if(variable_global_exists("bv2_hazards"))for(var i=0;i<array_length(global.bv2_hazards);i++) {
         var h=global.bv2_hazards[i],g=h.g;
         if(g.shape!="line" || h.age<h.warning || hz_element_of(h.kind)!=1 || h.active<.35 || string_pos("hydra_",h.kind)==1)continue;
         var age=h.age-h.warning;if(age>h.active)continue;
-        array_push(out,{x:g.x,y:g.y,angle:g.angle,len:g.radius,width:g.width,age:age,active:h.active,swept:variable_struct_exists(h,"sweep_from")});
+        array_push(out,{x:g.x,y:g.y,angle:g.angle,len:g.radius,width:g.width,age:age,active:h.active,swept:variable_struct_exists(h,"sweep_from"),dragon:dragon3d_owns(h)});
     }
     return out;
 }
@@ -45,7 +46,7 @@ function fx_hazard_flames_step(_dt) {
     if(!variable_global_exists("bv2_hazards"))return;
     var budget=fxp_n(48);
     for(var i=0;i<array_length(global.bv2_hazards) && budget>0;i++) {
-        var h=global.bv2_hazards[i];if(h.age<h.warning || h.age>=h.warning+h.active)continue;
+        var h=global.bv2_hazards[i];if(h.age<h.warning || h.age>=h.warning+h.active || dragon3d_owns(h))continue; // 3D: scripts/dragon3d
         // the slam's dust wave leaves lit dust behind its front (the wave itself is hzd_earth_wave in scripts/hazard_depth)
         if(h.kind=="dragon_slam" && variable_struct_exists(h,"ring_fn")){var ring=hz_ring_at(h,h.age-h.warning);repeat(min(budget,fxp_n(5))){var a=vfx_random(360),rr=ring.radius-vfx_random(12);fxp_add(ring.x+lengthdir_x(rr,a),ring.y+lengthdir_y(rr,a),lengthdir_x(50,a),lengthdir_y(30,a)-8,vfx_random_range(.5,.9),5,vfx_choose(4,5,6),FXP_PUFF,FXP_LIT,-6,1.5,.1,.75);budget--;}continue;}
         // every active surface of every boss throws up particles of its element (order 28.11.: the phase that hurts is
@@ -60,14 +61,15 @@ function fx_hazard_flames_step(_dt) {
 function fx_attacks_step(_dt) {
     if(_dt<=0)return;
     fx_hazard_flames_step(_dt);
-    var c=fx_dragon_charge();
-    if(is_struct(c)) {
+    var c=fx_dragon_charge(),d3=w3_on(); // 3D level: the dragon's charge and beam are bodies (scripts/dragon3d)
+    if(is_struct(c) && !d3) {
         fxp_gather(c.x,c.y,70+60*c.p,c.el,.35+.65*c.p);
         if(c.p>.3 && c.el==1)fxp_aura(c.bx,c.by-c.size*.35,c.size*.32,1,.5*c.p);
     }
     var beams=fx_fire_beams();
     for(var i=0;i<array_length(beams);i++) {
-        var q=beams[i],len=fx_beam_visible_len(q.x,q.y,q.angle,q.len),fade=clamp((q.active-q.age)/.25,0,1);
+        var q=beams[i];if(q.dragon && d3)continue;
+        var len=fx_beam_visible_len(q.x,q.y,q.angle,q.len),fade=clamp((q.active-q.age)/.25,0,1);
         fxp_flame_line(q.x,q.y,q.angle,len,q.width*.8,fade,FXP_TOP);
         // ignition: shock ring at the mouth, short warm scene shift, a burst of sparks
         if(q.age<_dt*1.5){fx_shock(q.x,q.y,90,3,.3);fx_scene_tint(style_ramp(1,1)[1],.1,.4);fx_aberration(1.5,.16);fxp_impact(q.x,q.y,1,.6,1);}
@@ -82,8 +84,8 @@ function fx_attacks_step(_dt) {
 }
 /// World-layer drawing (Draw End, before fx_post_world): glow sources and heat for charges and beams.
 function fx_attacks_draw() {
-    var t=current_time/1000,c=fx_dragon_charge();
-    if(is_struct(c)) {
+    var t=current_time/1000,c=fx_dragon_charge(),d3=w3_on(); // 3D level: the dragon's charge and beam are bodies
+    if(is_struct(c) && !d3) {
         var r=3+9*c.p+sin(t*26)*c.p,pal=vfx_palette(c.el);
         draw_set_alpha(.5*c.p);draw_set_color(pal[1]);draw_circle(round(c.x),round(c.y),round(r*1.8),false);
         draw_set_alpha(c.p);draw_set_color(pal[2]);draw_circle(round(c.x),round(c.y),round(r),false);
@@ -92,7 +94,8 @@ function fx_attacks_draw() {
     }
     var beams=fx_fire_beams();
     for(var i=0;i<array_length(beams);i++) {
-        var q=beams[i],len=fx_beam_visible_len(q.x,q.y,q.angle,q.len),fade=clamp((q.active-q.age)/.25,0,1),ux=lengthdir_x(1,q.angle),uy=lengthdir_y(1,q.angle);
+        var q=beams[i];if(q.dragon && d3)continue;
+        var len=fx_beam_visible_len(q.x,q.y,q.angle,q.len),fade=clamp((q.active-q.age)/.25,0,1),ux=lengthdir_x(1,q.angle),uy=lengthdir_y(1,q.angle);
         var ex=q.x+ux*len,ey=q.y+uy*len,pal=vfx_palette(1),fl=.85+.15*sin(t*31+i);
         // bright core inside the beam: the glow pass (bloom) turns it into the halo of the fire
         draw_set_alpha(.9*fade);draw_set_color(pal[1]);draw_line_width(round(q.x),round(q.y),round(ex),round(ey),max(2,round(q.width*.42*fl)));

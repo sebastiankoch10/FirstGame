@@ -240,7 +240,7 @@ function dragon_encounter_move(_b,_dt) {
             // the beam: the head follows the pass that is burning now
             if(kind=="beam" && variable_instance_exists(_b,"enc_sweeps"))for(var si=0;si<array_length(_b.enc_sweeps);si++){var sw=_b.enc_sweeps[si];if(is_struct(sw) && !sw.expired && sw.age>=sw.warning && sw.age<=sw.warning+sw.active)_b.enc_sweep=sw;}
             // the split breath streams out of the mouth while its cones burn (picture 5: "aus dem Drachen raussprudeln")
-            if(kind=="arc" && variable_instance_exists(_b,"enc_stream") && is_array(_b.enc_stream)) {
+            if(kind=="arc" && !w3_on() && variable_instance_exists(_b,"enc_stream") && is_array(_b.enc_stream)) { // 3D: scripts/dragon3d
                 var mo=dragon_mouth(_b,false),since=_b.v2_state_age+c.warning;
                 for(var si=0;si<array_length(_b.enc_stream);si++){var st=_b.enc_stream[si];if(since>=st.t && since<st.t+2)for(var ai=0;ai<array_length(st.angles);ai++)fxp_flame_line(mo.x,mo.y,st.angles[ai],520,60,1.4,FXP_TOP);}
             }
@@ -274,8 +274,8 @@ function dragon_encounter_draw(_b) {
     // Warning and active surfaces of every dragon attack are drawn by bv2_hazards_draw (scripts/hazard_looks) since the
     // merge of 27.11.; here only what belongs to the dragon's body: energy gathering at the mouth and the wind gust.
     var kind=_b.boss_cast,g=_b.enc_geometry,c=_b.enc_cfg,age=_b.v2_state_age;
-    if(_b.boss_state=="windup" && (kind=="beam" || kind=="arc" || kind=="sweep")){var m=dragon_mouth(_b,false);dragon_mouth_gather(m.x,m.y,clamp(age/max(.1,c.warning),0,1),g.angle,11);}
-    if(_b.boss_state=="active" && kind=="wind")dragon_wind_gust_draw(g,age);
+    if(_b.boss_state=="windup" && !w3_on() && (kind=="beam" || kind=="arc" || kind=="sweep")){var m=dragon_mouth(_b,false);dragon_mouth_gather(m.x,m.y,clamp(age/max(.1,c.warning),0,1),g.angle,11);}
+    if(_b.boss_state=="active" && kind=="wind" && !w3_on())dragon_wind_gust_draw(g,age); // 3D: scripts/dragon3d
     draw_set_alpha(1);draw_set_color(c_white);
 }
 /// Dragon impacts drawn by code (2 meteor, 5 magma) for circle hazards without an own look (bc_hazard_active_draw);

@@ -4,6 +4,11 @@ updated: 2026-12-11
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-11 · Claude · Drache als 3D-Körper (Konzepte von Codex eingebaut)
+- Alle 17 Attacken des Drachen sind in jedem 3D-Level 3D-Körper nach der Konzeptauswahl ([[Boss-Design]] E2a): gemeinsame Schicht `scripts/boss3d` mit Shader `sh_boss3d` (die Hydra nutzt ihre Netze mit), Körper in `scripts/dragon3d`. Vorläufer über die ganze Warnzeit, Abklingen zu Glut, der Held bleibt sichtbar. Die alten Bilder sind im 3D-Level abgeschaltet; ihr Code wird im nächsten Commit gelöscht.
+- Tests: Stufe 3 PASS (docs, effects, anchors, static; regression 628, feature 1303, boss 287 mit Ausweich-Orakel, level 46, visual 30, world 169); perf `dragon_adds` 18,5/23,5 ms (Mittel/p95) PASS; Aufnahme `dragonfilm` (18 Einträge) PASS; Befunde von `qa` und `visual-qa` behoben (Reste alter Bilder, Flackern der Geschosse, Lücke vor dem Abklingen, Trefferflächen im Vorläufer, Zellen des Schachbretts).
+- Dateien: `scripts/boss3d`, `scripts/dragon3d`, `shaders/sh_boss3d` (neu); `hydra_fx`, `world3d`, `hazard_looks`, `fx_attacks`, `dragon_encounter`, `dragon_ultimate`, `bullet_patterns`, `fx_world`, `tests/scene_harness.gml`, `tests/tools/assets/ide_folders.py`, `FirstGame.yyp`; Doku Boss-Design, Bosse, Licht/Wetter/Effekte, Welt 3D, Telegraphs, Kugelhagel, Effekt-Bestand, Tests & QA, DECISIONS, Bugs & Ideen.
+
 ### 2026-12-11 · Claude · K62 Formen mit Identität (Entwurf)
 - Neues Designdokument [[Formen & Elemente]]: Faden je Form, Handschrift je Element (in allen Formen gleich), 105 Fassungen mit eigenem Namen und einer Eigenheit, sechs neue Reaktionen (Sandhose, Lichtschwingen, Spuk, Bergkristall, Erdgrab, Finsternis), Kollisionen mit Empfehlung, Reihenfolge des Baus. Nichts gebaut.
 - Dateien: `docs/Design/Formen & Elemente.md` (neu), Verweise in Progression & Builds, Leitbild 8, Index, Roadmap K62, Zauber & Passiva; DECISIONS, Bugs & Ideen 64.

@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, bosse]
-updated: 2026-12-10
+updated: 2026-12-11
 status: verbindlich (Fachgebiet Hauptbosse); bis 24.11. unter DESIGN/BOSS_DESIGN.md
 ---
 # Boss-Design: Bosskampf-Philosophie und Umsetzungsstand
@@ -205,10 +205,14 @@ Auftrag: „nicht die Attacke an sich verändern, sondern das Drumherum … hier
 ### E2a – Drachen-Effekte als echte 3D-Körper (Nutzer 10.12.2026)
 - **Soll, Plan bestätigt:** Alle Drachen-Effekte wie bei der Hydra als echte 3D-Körper mit Weltlicht und Tiefenverdeckung. Erweitert die bisherige Hydra-Ausnahme; ersetzt für den Drachen die Pflicht zu Pixel-Effektstücken.
 - **Grundtechniken zuerst (Nutzer):** Ströme mit Kern und Hülle, Wellen, Wirbel, Ausbrüche, Geschosskörper und Splitter wiederverwenden. Unterschiede entstehen durch Form, Bewegung und Zusammensetzung; keine eigene Sondertechnik je Fähigkeit.
-- **Auswahl vor Einbau:** Je drei Bildentwürfe A/B/C mit Vorbereitung, Wirkung und Abklingen für neun Hauptattacken, Biss, Schweifschlag, Kessel, geteilten Atem, Feuerringe, Meteor-Schachbrett, Himmelsbrand und Enrage. Tafeln und vollständige Prompts: `FirstGame_ArtPack/bosses/dragon_3d_concepts_2026-12-10/`. Die Konzeptauswahl steht in der folgenden Tabelle; noch nicht implementiert; Schaden, Treffergeometrie, Zeiten und Ablauf bleiben erhalten. Himmelsbrand und Enrage setzen dieselben Grundtechniken zusammen.
+- **Auswahl vor Einbau:** Je drei Bildentwürfe A/B/C mit Vorbereitung, Wirkung und Abklingen für neun Hauptattacken, Biss, Schweifschlag, Kessel, geteilten Atem, Feuerringe, Meteor-Schachbrett, Himmelsbrand und Enrage. Tafeln und vollständige Prompts: `FirstGame_ArtPack/bosses/dragon_3d_concepts_2026-12-10/`. Die Konzeptauswahl steht in der folgenden Tabelle; Schaden, Treffergeometrie, Zeiten und Ablauf bleiben erhalten. Himmelsbrand und Enrage setzen dieselben Grundtechniken zusammen.
+- **Umgesetzt 11.12.2026 (erste Fassung, Nutzerauftrag „binde diese ein und ersetze die Alten damit“):** Alle 17 Attacken sind in jedem 3D-Level 3D-Körper ([[Bosse]] „Drache als 3D-Körper“). Jeder Körper wird in jedem Bild aus der laufenden Gefahr, dem Geschoss oder dem Kessel gelesen; was brennt, ist, was man sieht. Je Attacke drei Stufen wie auf den Tafeln: ein blasser Vorläufer aus derselben Materie über die ganze Warnzeit, der die Trefferfläche zeigt (keine Bodenmarke), der kräftige Körper, ein schnelles Abklingen zu Glut und Rauch nach dem Treffer. Der Held bleibt in jedem Körper sichtbar (Feuer, Rauch und Luft dünnen um ihn aus). Die alten Pixelbilder des Drachen sind ersetzt.
+  - **Entscheidungen des Nutzers im Plan (11.12.):** Void-Kugeln, Void-Salven und Flügelsturm sind 3D-Körper mit stark leuchtender Hülle, ihre Trefferkreise bleiben. Brennender Boden besteht aus niedrigen 3D-Flammen, dicht am Rand und spärlich innen, beim Abklingen glühende Glutreste; nichts ist flach gemalt. Die offenen Pixel-Lieferungen von Codex für den Drachen (Meteor, Flammenteppich, Sammeln am Maul) entfallen für ihn.
+  - **Lesart der Tafeln (vom Agenten festgelegt, Tafeln sind schematisch):** Der Biss trifft in der Mitte seines Sektors; der Schweif fegt den Fächer von der Seite des Schweifs aus; Himmelsbrand ist keine eigene Form, sondern lässt alle Körper des Feldes brodeln und pulsieren, solange der Drache fliegt; der Flügelsturm ist je Böe ein gewölbter Luftkörper mit Staub, zwischen den Böen bleiben Lücken.
+  - **Stand:** technisch geprüft und aufgenommen, künstlerisch nicht abgenommen.
 
 
-**Konzeptauswahl des Nutzers (10.12.2026):** Verbindliche Grundlage für den späteren Einbau; keine Abnahme im Spiel. „Flügelspuren“ meint Flügelsturm, „Void Salben“ meint Void-Salven. Wiederholte Tafeln im Chat waren Zwischenfassungen/Korrekturen und keine zusätzlichen Formen.
+**Konzeptauswahl des Nutzers (10.12.2026):** Verbindliche Grundlage des Einbaus (11.12.); keine Abnahme im Spiel. „Flügelspuren“ meint Flügelsturm, „Void Salben“ meint Void-Salven. Wiederholte Tafeln im Chat waren Zwischenfassungen/Korrekturen und keine zusätzlichen Formen.
 
 | Tafel | Attacke | Gewählt |
 |---|---|---|

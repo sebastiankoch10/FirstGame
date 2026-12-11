@@ -33,6 +33,7 @@ Gegner schießen mit einem gemeinsamen Grundgeschoss benannte Schussmuster: Elit
 - **Ton:** ein gemeinsamer Ton höchstens alle 0,12 s (`bp_sound`, vorläufig `dragon_void`).
 - **Bild:**
   - `bp_draw_all` zeichnet erst alle Leuchten (additiv), dann die Geschosse Familie für Familie durch die Rampe. In der 3D-Welt seit K61 gebündelt (`bp_draw_batched`): ein Vertex-Buffer für die Leuchten, einer je Familie (die vier Bilder der Perle liegen auf einer Texturseite, `sprite_get_info`; sonst je Familie und Bild), jedes Geschoss mit `w3_anchor`/`w3_anchor_quad` an derselben Stelle wie unter `w3_fx_up` (vorher zwei Matrizen je Geschoss). Reihenfolge wie vorher: die Familien nach ihrem ersten Auftreten, darin die neueste Perle oben. Bildvergleich derselben Szene mit beiden Pfaden: 12.833 gegen 12.832 violette Pixel, 1,7 % davon abweichend (Überlappung mit dem Rauschen der Figuren).
+  - Die Geschosse des Drachen (`dragon_void`) überspringt `bp_draw_batched` seit 11.12., solange er 3D-Körper zeichnet (`b3d_any`): Void-Kugel, Void-Salve und Böe des Flügelsturms sind dann Körper in `scripts/dragon3d` ([[Bosse]] „Drache als 3D-Körper“); ihr Trefferkreis (13) bleibt.
   - Im 3D-Level steht jedes Geschoss aufrecht `PLAYER_CORE_H` über seinem Bodenpunkt (`w3_fx_up(x, y+PLAYER_CORE_H)`), das Aufladen auf dem Körper des Schützen, der Kern auf dem Helden.
   - Der Kern atmet in vier Bildern; das Geschoss dreht sich nicht.
 
