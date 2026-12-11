@@ -4,11 +4,11 @@
 /// - a left click on a node that can be learned learns it at once, a right click on a learned node takes one rank
 ///   back (talent_invest, talent_refund); there is no button;
 /// - name, effect, rank and cost stand in a fixed window at the edge of the field (tv3_info_draw, since 06.12.2026);
-/// - large nodes take their element only in the run, from a full element orb at a level up (K54, 10.12.2026; until then
-///   an element ring here sold lasting versions for particles); the window names the element of the running run;
-/// - while a large node is under the mouse, a live preview plays its auto hits with the game's own figure, timelines
-///   and effect functions (tv3_preview_draw).
-/// Logic stays in scripts/talents (talent_invest, talent_refund, talent_respec).
+/// - a large node whose ranks are complete opens its element ring with one more click (unfound elements: a neutral
+///   "?" crystal); an owned element is switched with a click, a new one needs a second click to confirm its price;
+/// - while a large node is under the mouse or its ring is open, a live preview plays its auto hits with the game's own
+///   figure, timelines and effect functions (tv3_preview_draw).
+/// Logic stays in scripts/talents (talent_invest, talent_refund, talent_big_buy, talent_big_set_active, talent_respec).
 
 /// Shared layout of the talent and the equipment tab.
 function talent_menu_layout(_local=false) {
@@ -20,7 +20,7 @@ function talent_menu_layout(_local=false) {
         sx:L.ax,sw:sw,fx:L.ax+sw+12,fy:L.ay,fw:L.aw-sw-12,fh:L.ah-60,cx:L.ax+fw+12,cw:L.aw-fw-12,px:L.ax+sw+12,py:L.ay+L.ah-52,pw:L.aw-sw-12,ph:52}; // bar of two rows (06.12.2026): points and experience, particles and keys
 }
 function tv3_state() {
-    if(!variable_global_exists("tv3"))global.tv3={focus:"",sel:"",note:"",note_time:0,pv:undefined,surf:-1,pin:"",rows:[],box:undefined,
+    if(!variable_global_exists("tv3"))global.tv3={focus:"",sel:"",radial:"",el:-1,hover_el:-2,confirm:-1,note:"",note_time:0,pv:undefined,surf:-1,pin:"",rows:[],box:undefined,
         z:1,px:0,py:0,drag:false,dragged:false,drag_x:0,drag_y:0,drag_px:0,drag_py:0,pad_node:"",pad_t:0,pad_hold:false};
     return global.tv3;
 }
@@ -94,6 +94,12 @@ function tv3_node_state(_n) {
 /// Icon of a node: the sheet of Codex (icon_tal_<id>, three drafts to choose from, scripts/spell icon_variant) or the older single icon.
 function tv3_icon(_d) {var t=asset_get_index("icon_tal_"+_d.id);return sprite_exists(t) ? t : asset_get_index(_d.icon);}
 function tv3_icon_frame(_d) {return icon_variant(tv3_icon(_d));}
+function tv3_radial_pos(_n,_k,_count) {var a=90+_k*360/_count;return {x:_n.x+lengthdir_x(54,a),y:_n.y+lengthdir_y(54,a)};} // clear of the ornate ring (03.12.2026: 46 -> 54)
+/// Versions listed by name in the window of node _n: the owned and the found ones (tv3_info_draw).
+function tv3_versions_found(_n,_els) {var c=0;for(var k=0;k<array_length(_els);k++)if(talent_big_owned(_n.id,_els[k]) || element_seen(_els[k]))c++;return c;}
+/// Elements of the ring: all seven have a version since K54; an unfound one shows a grey "?" (until K54 three elements
+/// and one "?" for the rest).
+function tv3_radial_elements() {return talent_big_elements();}
 function tv3_find(_L,_id) {var n=tv3_nodes(_L);for(var i=0;i<array_length(n);i++)if(n[i].id==_id)return n[i];return undefined;}
 /// Shared area of two rectangles {x,y,w,h}.
 function tv3_overlap(_a,_b) {return max(0,min(_a.x+_a.w,_b.x+_b.w)-max(_a.x,_b.x))*max(0,min(_a.y+_a.h,_b.y+_b.h)-max(_a.y,_b.y));}
@@ -138,11 +144,11 @@ function talent_map_step(_T,_mx,_my) {
     S.note_time=max(0,S.note_time-delta_time/1000000);
     var dt=clamp(delta_time/1000000,0,.1);
     // pad: jump from orb to orb with the left stick or the d-pad; the pad's pointer then rests on the orb
-    if(pad_in_use()){pad_snap_claim();tv3_pad_nav(L,nodes);_mx=ui_mx();_my=ui_my();}
+    if(pad_in_use()){pad_snap_claim();if(S.radial=="")tv3_pad_nav(L,nodes);_mx=ui_mx();_my=ui_my();}
     // zoom around the pointer (mouse wheel, RT / LT) and moving the zoomed map by dragging an empty spot
     tv3_zoom_clamp(L);
     var inside=point_in_rectangle(_mx,_my,L.fx,L.fy,L.fx+L.fw,L.fy+L.fh);
-    {
+    if(S.radial=="") {
         if(inside && mouse_wheel_up())tv3_zoom_at(L,_mx,_my,S.z*1.25);
         if(inside && mouse_wheel_down())tv3_zoom_at(L,_mx,_my,S.z/1.25);
         var zin=pad_held("zoom_in"),zout=pad_held("zoom_out");
@@ -152,9 +158,9 @@ function talent_map_step(_T,_mx,_my) {
         if(!mouse_check_button(mb_left) && !mouse_check_button(mb_middle))S.drag=false;
         else {var ddx=_mx-S.drag_x,ddy=_my-S.drag_y;if(!S.dragged && point_distance(0,0,ddx,ddy)>4)S.dragged=true;if(S.dragged){S.px=S.drag_px+ddx;S.py=S.drag_py+ddy;tv3_zoom_clamp(L);}}
     }
-    // hit tests of the orbs run in map space
+    // hit tests of orbs and the element ring run in map space
     var mp=inside ? tv3_to_map(L,_mx,_my) : {x:-100000,y:-100000},fmx=mp.x,fmy=mp.y;
-    if(!S.drag && S.z>1.001 && inside && (mouse_check_button_pressed(mb_left) || mouse_check_button_pressed(mb_middle))) {
+    if(!S.drag && S.z>1.001 && inside && S.radial=="" && (mouse_check_button_pressed(mb_left) || mouse_check_button_pressed(mb_middle))) {
         var on=false;for(var i=0;i<array_length(nodes);i++)if(point_distance(fmx,fmy,nodes[i].x,nodes[i].y)<=nodes[i].r+5)on=true;
         if(!on){S.drag=true;S.dragged=false;S.drag_x=_mx;S.drag_y=_my;S.drag_px=S.px;S.drag_py=S.py;}
     }
@@ -163,12 +169,12 @@ function talent_map_step(_T,_mx,_my) {
     if(click && point_in_rectangle(_mx,_my,tg.x,tg.y,tg.x+tg.w,tg.y+tg.h)){global.talent_stats_open=!talent_stats_open();global.talent_mouse_armed=false;fg_sfx("ui_click");return;}
     // Shift holds the window of a node (user order 01.12.2026): it stays when the mouse leaves the node, the mouse can
     // enter it and its rows open their details; nothing is learned meanwhile
-    if(!keyboard_check(vk_shift))S.pin="";
+    if(!keyboard_check(vk_shift) || S.radial!="")S.pin="";
     else if(S.pin=="" && S.focus!="")S.pin=S.focus;
     if(S.pin!=""){S.focus=S.pin;return;}
     // in a run the tab is an overview (user 30.11.2026): talents are spent in the title menu between runs
     if(!talent_edit_allowed()) {
-        S.focus="";
+        S.focus="";S.hover_el=-2;S.radial="";
         for(var i=0;i<array_length(nodes);i++)if(point_distance(fmx,fmy,nodes[i].x,nodes[i].y)<=nodes[i].r+5)S.focus=nodes[i].id;
         // the note stands in the window of the clicked node (S.sel; until 06.12.2026 it was set but never shown)
         if(click || rclick || keyboard_check_pressed(ord("R"))){global.talent_mouse_armed=false;S.sel=S.focus;tv3_note("Talente verteilst du im Titelmenue zwischen den Laeufen");fg_sfx("ui_back");}
@@ -176,7 +182,24 @@ function talent_map_step(_T,_mx,_my) {
     }
     if(talent_dev_buttons() && click)for(var i=0;i<3;i++){var dr=talent_dev_rect(L,i);if(point_in_rectangle(_mx,_my,dr.x,dr.y,dr.x+dr.w,dr.y+dr.h)){global.talent_mouse_armed=false;fg_sfx("ui_click");talent_test_points([10,100,-1][i]);return;}}
     if(keyboard_check_pressed(ord("R"))){if(talent_respec()){fg_sfx("spell_upgrade");feedback_toast_add("Talente zurueckgesetzt - Punkte erstattet",make_color_rgb(242,206,120));}}
-    S.focus="";
+    S.focus="";S.hover_el=-2;
+    if(S.radial!="") {
+        var n=tv3_find(L,S.radial);if(!is_struct(n) || !talent_big_reached(n.id)){S.radial="";S.confirm=-1;return;}
+        var els=tv3_radial_elements(),hit=false;S.focus=S.radial;
+        for(var k=0;k<array_length(els);k++) {
+            var p=tv3_radial_pos(n,k,array_length(els));if(point_distance(fmx,fmy,p.x,p.y)>17)continue;
+            var el=els[k];S.hover_el=el;hit=true;
+            if(!click || el<0 || !element_seen(el))continue;
+            S.el=el;
+            if(talent_big_owned(n.id,el)){talent_big_set_active(n.id,talent_big_active(n.id)==el ? -1 : el);S.confirm=-1;fg_sfx("ui_click");}
+            else if(talent_big_block_reason(n.id,el)!=""){tv3_note(talent_big_block_reason(n.id,el));S.confirm=-1;fg_sfx("ui_back");}
+            else if(S.confirm==el){if(talent_big_buy(n.id,el)){fg_sfx("spell_upgrade");feedback_toast_add(n.d.name+": "+element_name(el)+" erlernt",element_color(el,1));}S.confirm=-1;}
+            else {S.confirm=el;fg_sfx("ui_click");} // first click shows the price, the second one pays it
+            global.talent_mouse_armed=false;
+        }
+        if(keyboard_check_pressed(vk_escape) || pad_pressed("back") || rclick || (click && !hit)){S.radial="";S.confirm=-1;fg_sfx("ui_back");global.talent_mouse_armed=false;}
+        return;
+    }
     for(var i=0;i<array_length(nodes);i++)if(point_distance(fmx,fmy,nodes[i].x,nodes[i].y)<=nodes[i].r+5)S.focus=nodes[i].id;
     if(S.focus=="" || (!click && !rclick))return;
     var n=tv3_find(L,S.focus);S.sel=S.focus;global.talent_mouse_armed=false;
@@ -185,6 +208,8 @@ function talent_map_step(_T,_mx,_my) {
         if(why=="" && talent_refund(n.id))fg_sfx("ui_back");else {tv3_note(why);fg_sfx("ui_back");}
         return;
     }
+    // a large node with all its ranks opens the element ring with this further click
+    if(n.big && talent_big_reached(n.id) && !variable_struct_exists(n.d,"no_element")){S.radial=n.id;S.el=-1;S.confirm=-1;fg_sfx("ui_click");return;}
     var block=talent_block_reason(n.id);
     if(block=="" && talent_invest(n.id))fg_sfx("spell_upgrade");else {tv3_note(block);fg_sfx("ui_back");}
 }
@@ -223,8 +248,34 @@ function talent_map_draw(_T) {
         if(n.big)mv3_text(n.x,py+(n.d.max>1 ? 5 : -4),(variable_struct_exists(n.d,"label") ? n.d.label : "Hit "+string(n.d.hits[0])+"-"+string(n.d.hits[array_length(n.d.hits)-1])),st>=1 ? mv3_col("gold_light") : make_color_rgb(120,126,150),.7,fa_center);
     }
     // the node of the window (06.12.2026): the window stands at the edge of the field, a light gold ring ties it to its node
-    var wid=S.focus,wn=wid!="" ? tv3_find(L,wid) : undefined;
+    var wid=S.radial!="" ? S.radial : S.focus,wn=wid!="" && S.radial=="" ? tv3_find(L,wid) : undefined;
     if(is_struct(wn)){var wr=wn.r+(wn.size==TT4_BIG ? 13 : (wn.size>TT4_SMALL ? 6 : 4));draw_set_color(mv3_col("gold_light"));draw_circle(wn.x,wn.y,wr,true);draw_circle(wn.x,wn.y,wr+1,true);}
+    if(S.radial!="") {
+        var n=tv3_find(L,S.radial);
+        if(is_struct(n)) {
+            matrix_set(matrix_world,m_field);
+            draw_set_alpha(.62);draw_set_color(make_color_rgb(8,12,26));draw_rectangle(L.fx+4,L.fy+4,L.fx+L.fw-4,L.fy+L.fh-4,false);draw_set_alpha(1);
+            matrix_set(matrix_world,m_map);
+            var els=tv3_radial_elements(),act_el=talent_big_active(n.id);
+            // the spokes first, from the rim of the node: they must not cross its picture (visual-qa K59)
+            draw_set_color(mv3_col("gold"));for(var k=0;k<array_length(els);k++){var p=tv3_radial_pos(n,k,array_length(els)),a=point_direction(n.x,n.y,p.x,p.y);draw_line_width(n.x+lengthdir_x(26,a),n.y+lengthdir_y(26,a),p.x,p.y,2);}
+            tt4_node_draw(n.x,n.y,TT4_BIG,tv3_node_state(n),act_el>=0 ? element_color(act_el,1) : c_white,tv3_icon(n.d),true,tv3_icon_frame(n.d));
+            draw_set_circle_precision(48);
+            for(var k=0;k<array_length(els);k++) {
+                var p=tv3_radial_pos(n,k,array_length(els)),el=els[k],seen=el>=0 && element_seen(el),spr=seen ? element_sprite(el,false) : -1;
+                mv3_orb(p.x,p.y,15,seen ? 3 : 0,seen ? element_color(el,1) : c_white,-1,S.el==el || S.hover_el==el);
+                if(!seen){mv3_crystal(p.x,p.y,8,make_color_rgb(150,150,158));mv3_text(p.x,p.y-8,"?",c_white,1.1,fa_center);} // unknown: a neutral crystal, no colour
+                else {
+                    if(spr>=0)draw_sprite(spr,0,p.x,p.y);else mv3_crystal(p.x,p.y,8,merge_color(element_color(el,1),c_white,.4)); // the sign of the element, as in the bar (visual-qa K59)
+                    // owned: a 2 px light gold ring; the active one also a white outer ring (visual-qa K59: owned and active were hard to see)
+                    if(talent_big_owned(n.id,el)){draw_set_color(mv3_col("gold_light"));draw_circle(p.x,p.y,18,true);draw_circle(p.x,p.y,19,true);
+                        if(act_el==el){draw_set_color(c_white);draw_circle(p.x,p.y,21,true);}}
+                }
+            }
+            draw_set_circle_precision(S.z*rs>1.6 ? 48 : 24); // back to the map's own
+            // the keys of the ring stand in the window of the node (tv3_info_draw)
+        }
+    }
     matrix_set(matrix_world,m_field);
     if(S.z>1.01){var zt="Zoom "+string(round(S.z*100))+" %   "+pad_hint("Mausrad: zoomen   Ziehen: verschieben","RT / LT: zoomen"),zw=ui_text_w(zt,.75)+20;
         mv3_rect(cx-zw/2,L.fy+5,zw,19,make_color_rgb(8,12,30),.9);mv3_text(cx,L.fy+8,zt,make_color_rgb(170,184,226),.75,fa_center);} // readable over the orbs
@@ -234,8 +285,8 @@ function talent_map_draw(_T) {
     talent_bar_draw(L);
 }
 /// Bar under the talent field (user 05./06.12.2026, play test 2 and 15): first row the talent points and the experience
-/// of the account up to the next point (one point per account level, scripts/savegame), second row the keys
-/// of the tab (until K54, 10.12.2026, also the lasting particle stock of every element).
+/// of the account up to the next point (one point per account level, scripts/savegame), second row the elemental
+/// particles of every found element behind the pearl of Codex (spr_ui_particle) and the keys of the tab.
 function talent_bar_draw(_L) {
     var x0=_L.px,y0=_L.py,ink=mv3_col("ink"),soft=make_color_rgb(70,76,98); // darker than ink_soft: small text on ivory (visual QA 06.12.2026)
     mv3_rect(x0,y0,_L.pw,_L.ph,mv3_col("ivory"));mv3_line_rect(x0,y0,_L.pw,_L.ph,mv3_col("gold"));
@@ -248,18 +299,27 @@ function talent_bar_draw(_L) {
     mv3_text(bx-8,y0+5,"Stufe "+string(g.level),ink,.9,fa_right);
     mv3_rect(bx,y0+9,bw,8,make_color_rgb(200,192,170));mv3_rect(bx,y0+9,round(bw*fill),8,mv3_col("blue"));mv3_line_rect(bx,y0+9,bw,8,mv3_col("gold"));
     mv3_text(bx+bw+8,y0+7,mv3_number(g.into)+" / "+mv3_number(g.need)+" EP - noch "+mv3_number(max(0,g.need-g.into))+" bis zum naechsten Talentpunkt",soft,.76);
-    var px=x0+14;
-    // the keys in the second row: the longest form that fits
+    // particles of every found element (the same symbols and counter text as the HUD, scripts/elements)
+    var px=x0+14,py=y0+38,ps=asset_get_index("spr_ui_particle");draw_set_font(-1);
+    if(sprite_exists(ps))draw_sprite(ps,floor(current_time/140) mod sprite_get_number(ps),px+8,py);
+    mv3_text(px+20,py-7,"Partikel",ink,.8);px+=20+ui_text_w("Partikel",.8)+16;
+    var any=false;
+    for(var i=0;i<ELEMENT_COUNT;i++){if(!element_seen(i))continue;any=true;
+        var spr=element_sprite(i,false),txt=element_hud_text(floor(element_stock(i)));
+        if(spr>=0)draw_sprite(spr,floor(current_time/110) mod sprite_get_number(spr),px+8,py);else mv3_crystal(px+8,py,6,element_color(i,1));
+        mv3_text(px+19,py-7,txt,ink,.8);px+=ui_text_w(txt,.8)+28;}
+    if(!any){mv3_text(px,py-7,"noch kein Element gefunden",soft,.8);px+=ui_text_w("noch kein Element gefunden",.8);}
+    // the keys right of the counters: the longest form that leaves the counters free (seven found elements leave less room)
     var hints=talent_edit_allowed() ? [pad_hint("Linksklick: erlernen   Rechtsklick: verlernen   Mausrad: zoomen   [R] alles zuruecksetzen","Stick: Talent waehlen   A: erlernen   X: verlernen   RT / LT: zoomen"),
             pad_hint("Links: erlernen  Rechts: verlernen  Rad: zoomen  R: zuruecksetzen","A: erlernen  X: verlernen  RT / LT: zoomen"),pad_hint("Links: erlernen  Rechts: verlernen","A: erlernen  X: verlernen")]
         : [pad_hint("Uebersicht - Talente verteilst du im Titelmenue   Mausrad: zoomen","Uebersicht - Talente im Titelmenue   Stick: waehlen   RT / LT: zoomen"),pad_hint("Uebersicht  Rad: zoomen","Uebersicht  RT / LT: zoomen")];
     for(var i=0;i<array_length(hints);i++)if(x0+_L.pw-14-ui_text_w(hints[i],.74)>=px+12){mv3_text(x0+_L.pw-14,y0+31,hints[i],soft,.74,fa_right);break;}
 }
-/// Window of the node under the mouse (user 06.12.2026, play test 14): a fixed panel at the right
+/// Window of the node under the mouse or of the open ring (user 06.12.2026, play test 14): a fixed panel at the right
 /// edge of the field, its text on top and the live preview of a large node below it; it moves to the left edge when the
-/// node would lie under it. Until 06.12.2026 a card stood at the node and the preview in a free corner.
+/// node or its ring would lie under it. Until 06.12.2026 a card stood at the node and the preview in a free corner.
 /// Text: name, rank, kind, what the node does (large nodes: their description, then their hits), requirements, the
-/// element of the run (large nodes), the cost or the reason a click is refused. In a run the tab is an
+/// elemental versions with price and own stock, the cost or the reason a click is refused. In a run the tab is an
 /// overview: the window says where talents and elements are chosen instead of offering a click (play test 16).
 #macro TV3_INFO_W 392
 /// Description of a node without the "Grosser Knoten (date)." / "Mittlerer Knoten." head of its data (the kind has its own line).
@@ -275,35 +335,45 @@ function tv3_info_rect(_L,_n,_h,_keep) {
     return tv3_overlap(l,k)<cr ? l : r;
 }
 function tv3_info_draw(_L) {
-    var S=tv3_state(),nid=S.focus;
+    var S=tv3_state(),nid=S.radial!="" ? S.radial : S.focus;
     if(nid==""){if(is_struct(S.pv))S.pv=undefined;return;}
     var n=tv3_find(_L,nid);if(!is_struct(n))return;
     n=tv3_screen_node(_L,n); // the node as it is shown (zoomed and moved): the window keeps it free
-    var d=n.d,rk=talent_rank(n.id),edit=talent_edit_allowed();
-    var title=d.name,kind="",lines=[],keys=[],cost="",cost_col=make_color_rgb(226,232,246),act="",act_col=mv3_col("green");
+    var d=n.d,rk=talent_rank(n.id),ring=n.big && S.radial==n.id,el=ring ? (S.hover_el>=0 ? S.hover_el : S.el) : -1,el_seen=el>=0 && element_seen(el),edit=talent_edit_allowed();
+    var title=d.name,kind="",lines=[],keys=[],cost="",cost_col=make_color_rgb(226,232,246),cost_el=-1,act="",act_col=make_color_rgb(86,186,110),els=[]; // lighter than the menu green: small text on the dark window
     var hits=n.big ? array_length(d.hits) : 0,versions=n.big && !variable_struct_exists(d,"no_element");
     if(n.big)kind="Grosser Knoten"+(hits>1 ? " - Auto-Hits "+string(d.hits[0])+" bis "+string(d.hits[hits-1]) : (hits==1 ? " - Auto-Hit "+string(d.hits[0]) : ""));
     else if(n.mid)kind="Mittlerer Knoten";
-    if(n.big) {
+    if(ring && el>=0) {
+        title=el_seen ? d.name+": "+element_name(el) : "Unbekanntes Element";
+        if(!el_seen)array_push(lines,"Dieses Element ist noch nicht gefunden.");
+        else {
+            array_push(lines,weapon_element_text(el)); // wind, earth, light, dark: the archetype of the forms
+            array_push(lines,hits>0 ? "Wirkt auf die Auto-Hits "+string(d.hits[0])+" bis "+string(d.hits[hits-1])+"." : "Wirkt auf die Entladung."); // the charge node has no hits of its own
+            if(talent_big_owned(n.id,el)){cost=talent_big_active(n.id)==el ? "Aktiv - Klick schaltet aus" : "Erlernt - Klick aktiviert";cost_col=mv3_col("green");}
+            else {var have=floor(element_stock(el));cost=string(d.cost)+" "+element_name(el)+"-Partikel  (du hast "+string(have)+")"+(S.confirm==el ? "  -  nochmal klicken" : "");cost_col=have>=d.cost ? make_color_rgb(226,232,246) : make_color_rgb(255,120,110);cost_el=el;}
+        }
+    } else if(n.big) {
         array_push(lines,tv3_plain(d.desc)); // what the node does (play test 16: "Ladung" and "Klingentanz" showed only their hits)
         var mv=weapon_moves(talent_class_key());
         for(var k=0;k<hits;k++){var hk=d.hits[k],have=d.max>1 ? rk>k : rk>0;array_push(lines,(have ? "[x] " : "[ ] ")+"Auto-Hit "+string(hk)+": "+mv[hk-1].name);keys[array_length(lines)-1]="hit:"+string(hk);}
-        // K54 (10.12.2026): an element comes onto the node in the run, from a full element orb at a level up
-        if(versions){var ne=talent_big_els(n.id),nt="";for(var k=0;k<array_length(ne);k++)nt+=(k>0 ? " + " : "")+element_name(ne[k]);
-            array_push(lines,nt!="" ? "Element in diesem Lauf: "+nt+(array_length(ne)>1 ? " (Fusion)" : "") : "Element: im Lauf aus einer vollen Elementkugel beim Stufenaufstieg, wenn alle Raenge erlernt sind.");}
+        if(versions)els=talent_big_elements();
+        if(rk>=d.max && versions && edit && !ring)act="Klick: Element waehlen";
     } else {
         var fk=variable_struct_get_names(d.fx),fkey=array_length(fk)>0 ? "fx:"+fk[0] : "";
         if(rk>0){array_push(lines,"Jetzt: "+tv3_plain(talent_effect_text(d,rk)));keys[array_length(lines)-1]=fkey;}
         if(rk<d.max){array_push(lines,(rk>0 ? "Naechster Rang: " : "")+tv3_plain(talent_effect_text(d,rk+1)));keys[array_length(lines)-1]=fkey;}
     }
-    {
+    if(!(ring && el>=0)) {
         var need="";for(var k=0;k<array_length(d.req);k++){var rq=talent_find(d.req[k][0]);if(is_struct(rq) && talent_rank(rq.id)<d.req[k][1])need+=(need=="" ? "" : ", ")+rq.name+(d.req[k][1]>1 ? " (Rang "+string(d.req[k][1])+")" : "");}
         if(need!="")array_push(lines,"Braucht: "+need);
         if(rk<d.max){cost="Kosten: 1 Talentpunkt";cost_col=(global.talent_points>0 && need=="") ? make_color_rgb(226,232,246) : make_color_rgb(255,120,110);}
         else if(!n.big){cost="Voll ausgebaut";cost_col=mv3_col("green");}
     }
+    // the keys of the open ring stand in the window, also while an element is shown (until 06.12.2026 a bar in the field that the window covered)
+    if(ring && edit)act=pad_hint("Klick: Element waehlen   Esc, Rechtsklick oder daneben klicken: schliessen","A: Element waehlen   B, X oder A daneben: schliessen");
     // in a run nothing is learned or chosen here (user 30.11.2026): said in the window, not offered as a click
-    if(!edit){act="Im Lauf nur zum Ansehen: Talente verteilst du im Titelmenue zwischen den Laeufen.";act_col=make_color_rgb(150,162,196);}
+    if(!edit){act="Im Lauf nur zum Ansehen: Talente und Elemente waehlst du im Titelmenue zwischen den Laeufen.";act_col=make_color_rgb(150,162,196);}
     var rank_txt=d.max>1 ? "Rang "+string(rk)+" / "+string(d.max) : (rk>0 ? "Erlernt" : "");
     var note=S.note_time>0 && variable_struct_exists(S,"note_id") && S.note_id==n.id ? S.note : "",sc=.82,any_key=false;
     for(var i=0;i<array_length(keys);i++)if(is_string(keys[i]) && keys[i]!="")any_key=true;
@@ -312,16 +382,18 @@ function tv3_info_draw(_L) {
     draw_set_font(-1);
     var bw=TV3_INFO_W,tw=bw-20,hh=30+(kind!="" ? 16 : 0);
     for(var i=0;i<array_length(lines);i++)hh+=ui_text_ext_h(lines[i],16,tw/sc,sc)+2;
+    if(array_length(els)>0){var vf=tv3_versions_found(n,els);hh+=22+18*(ceil(vf/2)+(vf<array_length(els) ? 1 : 0));} // found ones in two columns, the rest in one line (K59: seven elements)
     if(cost!="")hh+=20;if(act!="")hh+=ui_text_ext_h(act,16,tw/sc,sc)+4;if(note!="")hh+=ui_text_ext_h(note,16,tw/sc,sc)+2;if(pin_hint!="")hh+=18;hh+=6;hh=ceil(hh);
     var video=n.big && hits>0,vw=bw-20,vh=video ? round(vw*TV3_PV_H/TV3_PV_W) : 0;
     if(video && hh+vh+10>_L.fh-16){vh=max(96,floor(_L.fh-16-hh-10));vw=round(vh*TV3_PV_W/TV3_PV_H);}
     var th=hh+(video ? vh+10 : 0);
-    var keep=n.r+16,R=tv3_info_rect(_L,n,th,keep),bx=R.x,by=R.y;
+    // the element ring reaches 54 + 18 map pixels from the orb (tv3_radial_pos, outline of an owned element)
+    var keep=ring ? 74*S.z : n.r+16,R=tv3_info_rect(_L,n,th,keep),bx=R.x,by=R.y;
     mv3_rect(bx+2,by+3,bw,th,make_color_rgb(2,4,12),.5);
     mv3_rect(bx,by,bw,th,make_color_rgb(14,20,46));mv3_line_rect(bx,by,bw,th,mv3_col("gold"));
     mv3_rect(bx+1,by+1,bw-2,24,make_color_rgb(8,12,30));
     var chip_icon=tv3_icon(d);
-    if(sprite_exists(chip_icon)){var ci=tt4_round_icon(chip_icon,clamp(rk<d.max ? rk : rk-1,0,sprite_get_number(chip_icon)-1)); // the look of the rank this click would give, round like the medallions
+    if(sprite_exists(chip_icon)){var ci=tt4_round_icon(chip_icon,clamp((ring && el>=0) ? tv3_icon_frame(d) : (rk<d.max ? rk : rk-1),0,sprite_get_number(chip_icon)-1)); // the look of the rank this click would give, round like the medallions
         if(ci>=0){draw_set_color(mv3_col("gold"));draw_circle(bx+14,by+13,12,false);draw_sprite_ext(ci,0,bx+14,by+13,20/sprite_get_width(ci),20/sprite_get_width(ci),0,c_white,1);}}
     mv3_text(bx+(sprite_exists(chip_icon) ? 30 : 10),by+5,title,mv3_col("ivory"),.95);
     if(rank_txt!="")mv3_text(bx+bw-10,by+5,rank_txt,mv3_col("gold_light"),sc,fa_right);
@@ -332,9 +404,27 @@ function tv3_info_draw(_L) {
         if(S.pin!="" && key!="" && point_in_rectangle(mx,my,bx,yy-1,bx+bw,yy+lh)){mv3_rect(bx+3,yy-1,bw-6,lh,mv3_col("gold_light"),.45);detail=key;detail_y=yy-1;}
         draw_set_color(make_color_rgb(226,232,246));draw_set_halign(fa_left);draw_set_valign(fa_top);ui_text_ext(bx+10,yy,lines[i],16,tw/sc,sc);yy+=lh;
     }
+    // elemental versions: price, own stock, what is learned or active (play test 16: the stock per element was not seen)
+    if(array_length(els)>0) {
+        draw_set_color(mv3_col("gold"));draw_line(bx+8,yy+3,bx+bw-8,yy+3);
+        mv3_text(bx+10,yy+6,"Elementarversionen: je "+string(d.cost)+" Partikel",mv3_col("gold_light"),.78);yy+=22;
+        // K59: seven elements; the found ones in two columns (owned: "aktiv"/"erlernt", else the own stock, red below the
+        // price), the unfound ones in one line
+        var cw2=floor((bw-20)/2),ci=0,unseen=0,grey=make_color_rgb(150,162,196);
+        for(var k=0;k<array_length(els);k++){var e=els[k],own=talent_big_owned(n.id,e);if(!own && !element_seen(e)){unseen++;continue;}
+            var cx=bx+10+ci*cw2,spr=element_sprite(e,false),txt,col;
+            if(own){txt=talent_big_active(n.id)==e ? "aktiv" : "erlernt";col=mv3_col("green");}
+            else {var have=floor(element_stock(e));txt=element_hud_text(have);col=have>=d.cost ? make_color_rgb(226,232,246) : make_color_rgb(255,120,110);}
+            if(spr>=0)draw_sprite(spr,0,cx+8,yy+8);else mv3_crystal(cx+8,yy+8,6,element_color(e,1));
+            mv3_text(cx+22,yy+1,element_name(e),make_color_rgb(226,232,246),.8);mv3_text(cx+cw2-8,yy+1,txt,col,.8,fa_right);
+            ci++;if(ci==2){ci=0;yy+=18;}}
+        if(ci>0)yy+=18;
+        if(unseen>0){mv3_crystal(bx+18,yy+8,6,make_color_rgb(150,150,158));mv3_text(bx+32,yy+1,string(unseen)+(unseen==1 ? " Element" : " Elemente")+" noch nicht gefunden",grey,.8);yy+=18;}
+    }
     if(cost!="") {
         draw_set_color(mv3_col("gold"));draw_line(bx+8,yy+2,bx+bw-8,yy+2);
-        mv3_text(bx+10,yy+5,cost,cost_col,sc);
+        if(cost_el>=0){var cs=element_sprite(cost_el,false);if(cs>=0)draw_sprite(cs,0,bx+16,yy+12);else mv3_crystal(bx+16,yy+12,6,element_color(cost_el,1));mv3_text(bx+28,yy+5,cost,cost_col,sc);} // the price shows the kind of particle
+        else mv3_text(bx+10,yy+5,cost,cost_col,sc);
         yy+=20;
     }
     if(act!=""){draw_set_color(act_col);draw_set_halign(fa_left);draw_set_valign(fa_top);ui_text_ext(bx+10,yy+2,act,16,tw/sc,sc);yy+=ui_text_ext_h(act,16,tw/sc,sc)+4;}
@@ -344,7 +434,7 @@ function tv3_info_draw(_L) {
     // details of the row under the mouse while the window is held (Doppelschnitt, Durchstoss, values ...), beside the window
     if(detail!=""){var dt=talent_attr_detail(detail,d),right=bx<_L.fx+_L.fw/2;tv3_panel_draw(right ? bx+bw+8 : bx-8,detail_y,dt.title,dt.lines,!right);}
     // live preview of the auto hits of a large node, under the text
-    if(video){var pr={x:bx+(bw-vw)/2,y:by+hh,w:vw,h:vh};S.pv_rect=pr;tv3_preview_draw(pr.x,pr.y,pr.w,pr.h,n,talent_big_active(n.id));}
+    if(video){var pr={x:bx+(bw-vw)/2,y:by+hh,w:vw,h:vh};S.pv_rect=pr;tv3_preview_draw(pr.x,pr.y,pr.w,pr.h,n,(ring && el>=0 && el_seen) ? el : talent_big_active(n.id));}
     else if(is_struct(S.pv))S.pv=undefined;
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_alpha(1);draw_set_color(c_white);
 }

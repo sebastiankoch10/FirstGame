@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, progression, talente, ausruestung]
-updated: 2026-12-10
+updated: 2026-12-11
 status: verbindlich (Fachgebiet Progression); Talent- und Ausrüstungsteil bis 24.11. unter DESIGN/TALENTS_AND_EQUIPMENT.md
 ---
 # Progression & Builds
@@ -112,6 +112,7 @@ Nach dem Spieltest am 10.12. abends (Plan abgenickt am selben Abend, Umsetzung [
 - **Konzeptbilder gewählt (Nutzer 10.12.2026 abends):** Kreis „B Bogen“: die sieben Behältnisse auf einem Viertelbogen um die Ecke unten rechts, in der Ecke eine Platte mit der Gesamtzahl des Kontos. Ziehmenü „B Über dem Spiel“: das Spiel bleibt abgedunkelt sichtbar, die sechs Plätze wachsen unten in der Mitte, die Vorschau steht als Karte über der Fähigkeit und zeigt beim Tausch das ersetzte Element; das gehaltene Behältnis bleibt im Bogen als leere Fassung, eine gestrichelte Linie führt zum Element am Zeiger. Rechtsklick, Esc oder B schließen, das Behältnis bleibt voll. Pad: X öffnet, Steuerkreuz wählt, A verknüpft, LB/RB wechseln das Element ([[DECISIONS]] K57).
 - **Umgesetzt am 10.12.2026 abends (K57, Stand siehe [[Roadmap & Vertical Slice]]):** Stufenaufstieg mit drei Karten, Bogen und Ziehmenü, ein Element je Fähigkeit mit Tausch, alle Elemente je Level (80/20), Eliten mit fremdem Element (erste Werte: drei große Partikel zu je 6), Elementarkonto im Spielstand (aus K59 vorgezogen, weil der Bogen die Summe zeigt). Ist: [[Elemente]], [[UI, HUD & Menüs]], [[Progression & Level-up]].
 - **Umgesetzt am 10.12.2026 abends (K58, technisch geprüft, nicht abgenommen):** Fusion wie vor K54 aus zwei aktiven Fähigkeiten auf Rang 9 mit Fusionskarte, Icon aus zwei Hälften und Herkunft. Festlegung des Agenten ([[DECISIONS]]): Eine Fusion behält ihre beiden Elemente und nimmt kein Element aus einem Behältnis; das Ziehmenü zeigt sie mit beiden Elementzeichen und sagt das. Ist: [[Zauber & Passiva]].
+- **Umgesetzt am 11.12.2026 (K59, technisch geprüft, nicht abgenommen):** Ring der Elemente an fertigen großen Knoten wie vor K54, bezahlt aus dem Elementarkonto (500 Partikel je Version, dauerhaft, frei umschaltbar, Vorschau). Festlegung des Agenten ([[DECISIONS]]): Der Ring zeigt alle sieben Elemente, weil seit K54 jedes eine Wirkung auf den Auto-Hits hat (Wind, Erde, Licht, Dunkelheit den Archetyp der Formen); vor K54 waren es drei. Bis K60 kauft man nur im Titelmenü. Ist: [[Talente]].
 - **Formen mit Identität (Richtung, ausarbeiten):** Das Baukastenprinzip bleibt. Jede heutige Form bekommt eine Fantasie mit eigenem Namen, und jedes Element macht aus ihr eine eigene Fähigkeit mit eigenem Verhalten (Beispiel Beschwörung: Feuer ein kleiner Phönix, Erde ein Steingolem). Alle Formen, nicht nur die Beschwörung; die Breite bleibt (alle Formen × sieben Elemente). Jedes Element hat eine Identität, die in allen Formen gleich wirkt. Fehlende Reaktionen (Paare aus Wind, Erde, Licht und Dunkelheit) gehören dazu. Zuerst ein Designentwurf (K62), gebaut wird später; Figuren und Tiere zeichnet Codex.
 
 ## Formen und Elementkugeln (Nutzerauftrag 09.12.2026 abends, Soll; Umsetzung nach einem Plan)

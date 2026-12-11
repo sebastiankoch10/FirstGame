@@ -347,10 +347,7 @@ def main():
     for r in rows:
         rx = r.get('reactions') or {}
         if rx: nrx += 1
-        for f in rx.get('fused') or []: fus[json.dumps(f, sort_keys=True)[:80]] += 1  # before K54
-        for e in (r.get('active') or []) + (r.get('passive') or []):  # since K54 (10.12.2026): an entry with two elements is a fusion
-            els = e.get('els') or [] if isinstance(e, dict) else []
-            if len(els) >= 2: fus['%s %s' % (title.get(int(e.get('id', 0)), e.get('id')), '+'.join(str(x) for x in els))] += 1
+        for f in rx.get('fused') or []: fus[json.dumps(f, sort_keys=True)[:80]] += 1  # the fused partners (K58 as before K54)
         for k in (rx.get('duo') or {}): duo[k] += 1
     out += ['Laeufe mit Angaben: %d; Fusionen: %s; Duo-Karten: %s' % (nrx, ', '.join('%s %d' % kv for kv in sorted(fus.items(), key=lambda x: -x[1])) or 'keine',
             ', '.join('%s %d' % kv for kv in sorted(duo.items(), key=lambda x: -x[1])) or 'keine'), '']

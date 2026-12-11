@@ -446,7 +446,7 @@ function rx_fused_step() {
         if(ab3_auto(s,s.id,v,pl))continue;var t=auto_spell_target(s.id,v,pl);if(instance_exists(t) || s.id==104)cast_spell(s,t);}
 }
 /// A hit of a fusion (either of its two abilities) sets their pair off at once, on each enemy at most every 1.5 s
-/// (apply_attack_damage). The weapon hits of a large node with two elements do the same (weapon_element_hit).
+/// (apply_attack_damage). From K54 to K58 the weapon hits of a large node with two elements did the same.
 function rx_fused_hit(_t,_sid,_dmg) {
     if(_sid<=0 || array_length(global.rx.fused)==0)return;
     var A=global.active_spells;

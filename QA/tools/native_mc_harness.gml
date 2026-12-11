@@ -387,7 +387,7 @@ function qa_export(_complete,_reason) {
         offers_choices:global.qa_choices,boss_encounters:global.qa_bosses,run_stats:global.run_spell_stats,progression_samples:global.progression_samples,timecourse:global.qa_timecourse,
         metrics:qa_metrics_export(),state_hash:qa_state_hash(),talent_ranks:variable_global_exists("talent_ranks") ? global.talent_ranks : {},talent_earned:variable_global_exists("talent_earned") ? global.talent_earned : 0,
         equipment_found:variable_global_exists("equipment_found") ? global.equipment_found : 0,equipment_stats:variable_global_exists("equipment_cache") ? global.equipment_cache : {},batch_size:global.qa_batch,
-        lives_lost:variable_global_exists("run_deaths") ? global.run_deaths : 0,variants:variable_global_exists("spell_variant") ? global.spell_variant : {},reactions:variable_global_exists("rx") ? {duo:global.rx.duo} : {},logical_hz:60,native_room_speed:room_speed,wall_seconds:(get_timer()-global.qa_run_wall)/1000000};
+        lives_lost:variable_global_exists("run_deaths") ? global.run_deaths : 0,variants:variable_global_exists("spell_variant") ? global.spell_variant : {},reactions:variable_global_exists("rx") ? {duo:global.rx.duo,fused:global.rx.fused} : {},logical_hz:60,native_room_speed:room_speed,wall_seconds:(get_timer()-global.qa_run_wall)/1000000};
     show_debug_message("QA_MC_ROW "+json_stringify(row));
     var f=file_text_open_append(global.qa_checkpoint_file);file_text_write_string(f,json_stringify(row));file_text_writeln(f);file_text_close(f);
 }

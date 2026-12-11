@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, roadmap, vertical-slice]
-updated: 2026-12-10
+updated: 2026-12-11
 status: verbindlich als Reihenfolge; einzelne Schritte brauchen die markierten Nutzerentscheidungen
 ---
 # Roadmap & Vertical Slice
@@ -301,7 +301,7 @@ Vorgaben in [[Kampf & Begegnungen]] (Horde, Zielwahl, Nebel), [[Progression & Bu
 | K56 | Spieltest 10.12. abends: Ladepunkte der Samurai füllen sich von links, einer je Ladung (vor dem Finale nur noch einer, [[DECISIONS]]); Testmenü mit sieben Knöpfen für je 100 Partikel eines Elements | **IMPLEMENTED** (technisch geprüft, nicht abgenommen) |
 | K57 | Spieltest 10.12. abends: Stufenaufstieg wieder nur drei Karten; Elementarbehältnisse aller sieben Elemente im Kreis unten rechts mit Gesamtzahl, voll leuchtend, Klick öffnet das Ziehmenü (Pause, Vorschau beim Halten, ein Element je Fähigkeit, ersetzbar); alle Elemente in jedem Level (80/20), Eliten mit fremdem Element; vorher drei Konzeptbilder ([[Progression & Builds]] „Elementarbehältnisse, Elementarkonto und Fusion“; gewählt: Kreis „B Bogen“, Ziehmenü „B Über dem Spiel“). Das Elementarkonto im Spielstand ist aus K59 vorgezogen | **IMPLEMENTED** (technisch geprüft, nicht abgenommen) |
 | K58 | Spieltest 10.12. abends: Fusion wieder nur aus zwei aktiven Fähigkeiten auf Rang 9, keine Fusion durch Behältnisse; eine Fusion nimmt kein Element ([[Zauber & Passiva]]) | **IMPLEMENTED** 10.12. abends (Stufe 3, nicht abgenommen) |
-| K59 | Spieltest 10.12. abends: Ring der Elemente an fertigen großen Knoten zurück, bezahlt aus dem Elementarkonto (das Konto selbst kam mit K57) (500 Partikel je Version, dauerhaft, umschaltbar, Vorschau) | **PLANNED** |
+| K59 | Spieltest 10.12. abends: Ring der Elemente an fertigen großen Knoten zurück, bezahlt aus dem Elementarkonto (das Konto selbst kam mit K57) (500 Partikel je Version, dauerhaft, umschaltbar, Vorschau) | **IMPLEMENTED** 11.12. (Stufe 3, nicht abgenommen; alle sieben Elemente, [[Talente]]) |
 | K60 | Spieltest 10.12. abends: Talente jederzeit verteilen und zurücksetzen, auch im Lauf | **PLANNED** |
 | K61 | Spieltest 10.12. abends: Pflicht mindestens 30 FPS ([[Technische Architektur]] 6): Rare-Salve messen (perf-Suite, neues Szenario), Rares mit etwa halb so vielen Geschossen, Obergrenze 300, Geschosse gebündelt zeichnen | **PLANNED** |
 | K62 | Spieltest 10.12. abends: Designentwurf „Formen mit Identität“ für alle Formen × sieben Elemente mit Fantasienamen, Element-Identitäten und den fehlenden Reaktionen; Bau später, Figuren von Codex | **PLANNED** |

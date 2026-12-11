@@ -1,7 +1,7 @@
 /// UI capture tool (prefix us, tag UISHOT), driven by `python tests/tools/run_native_harness.py uishot`.
 /// Captures the talent tab of the pause menu for all four classes in five states: no talents, act 1 with the pointer on
 /// the weapon core (info field), act 3 with an element on the core, act 3 with the pointer on a node of the right half
-/// (the window at the left edge), act 3 zoomed in. With the first class it also captures the drag menu of the element
+/// (the window at the left edge), act 3 zoomed in, the element ring of the core (K59). With the first class it also captures the drag menu of the element
 /// containers (K57): ice held over the Aura (preview Frosthauch) and over the Feuerball (the swap), then the spells tab
 /// with the first row chosen and under the pointer (tooltip), the fusion (K58: level-up card, spells tab, drag menu),
 /// the run HUD and the death recap. A capture tool, not a
@@ -46,15 +46,22 @@ function us_controller_tick() {
     if(f==28)global.us_shot="talents-0-"+cls;
     if(f==32){talent_test_preset(1);us_point_at(talent_core_id());}
     if(f==40)global.us_shot="talents-1-hover-"+cls;
-    if(f==44){talent_test_preset(3);talent_big_set_active(talent_core_id(),1);global.us_mx=-100;global.us_my=-100;} // the element of the run (K54: from an orb)
+    if(f==44){talent_test_preset(3);var core=talent_core_id();element_state().owned[$ talent_big_key(core,1)]=true;talent_big_set_active(core,1);global.us_mx=-100;global.us_my=-100;} // an owned version (K59)
     if(f==48)global.us_shot="talents-3-"+cls;
     // the window of a node in the right half moves to the left edge of the field (06.12.2026): the rightmost medium node;
-    // the keys of the title menu (edit mode)
+    // the bar at its fullest: every element found with a four-digit stock (K59 as before K54), keys of the title menu (edit mode)
     if(f==49){var L=talent_menu_layout(),ns=tv3_nodes(L),b=undefined;for(var i=0;i<array_length(ns);i++)if(ns[i].mid && (!is_struct(b) || ns[i].x>b.x))b=ns[i];if(is_struct(b)){global.us_mx=b.x;global.us_my=b.y;}
-        global.talent_edit_override=true;}
+        var s=element_state();global.us_el_keep=json_stringify({seen:s.seen,total:s.total});for(var e=0;e<ELEMENT_COUNT;e++){s.seen[e]=true;s.total[e]=1234+e*1111;}global.talent_edit_override=true;}
     if(f==51)global.us_shot="talents-3-right-"+cls;
-    if(f==52){global.us_mx=-100;global.us_my=-100;global.talent_edit_override=false;var L=talent_menu_layout(),p=talent_node_pos(L,talent_find(talent_core_id()));tv3_zoom_at(L,p.x,p.y,2);}
+    if(f==52){global.us_mx=-100;global.us_my=-100;var s=element_state(),k=json_parse(global.us_el_keep);s.seen=k.seen;s.total=k.total;global.talent_edit_override=false;var L=talent_menu_layout(),p=talent_node_pos(L,talent_find(talent_core_id()));tv3_zoom_at(L,p.x,p.y,2);}
     if(f==56)global.us_shot="talents-3-zoom-"+cls;
+    // the element ring of the weapon core (K59): all seven elements, the window shows wind (archetype of the forms) and its price
+    // (edit mode, as in the title menu until K60; every element found with a four-digit stock)
+    if(f==57){tv3_zoom_reset();var S=tv3_state();S.radial=talent_core_id();S.el=3;S.confirm=-1;global.us_mx=-100;global.us_my=-100;global.talent_edit_override=true;
+        var s=element_state();global.us_el_keep=json_stringify({seen:s.seen,total:s.total,owned:s.owned,active:s.active});for(var e=0;e<ELEMENT_COUNT;e++){s.seen[e]=true;s.total[e]=1234+e*1111;}
+        s.seen[6]=false;s.owned[$ talent_big_key(S.radial,0)]=true;s.active[$ S.radial]="fire";} // fire active, ice owned, darkness not found yet ("?")
+    if(f==59)global.us_shot="talents-ring-"+cls;
+    if(f==60){tv3_state().radial="";global.talent_edit_override=false;var s=element_state(),k=json_parse(global.us_el_keep);s.seen=k.seen;s.total=k.total;s.owned=k.owned;s.active=k.active;}
     if(global.us_class==0)us_fusion_tick(f);
     if(f==(global.us_class==0 ? 136 : 60)){tv3_zoom_reset();global.us_stage=0;global.us_class++;if(global.us_class>=array_length(global.us_classes))global.us_done=true;round_end_to_title();}
 }

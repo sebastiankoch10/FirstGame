@@ -1,6 +1,6 @@
 ---
 tags: [system, ui, progression, speichern]
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 # Spielstände & Titelmenü
 
@@ -11,7 +11,7 @@ Drei Spielstände mit automatischem Speichern, die Erfahrung des Spielstands (Ko
 - `scripts/savegame/savegame.gml`:
   - Regeln: `savegame_config` (Erfahrung je Kontostufe: 1500 + 400 je weitere Stufe, Speichertakt 20 s; erste Werte), `SAVE_SLOTS` 3.
   - Zustand `global.save` (`savegame_state`): Platz, Erfahrung, Läufe, Spielzeit, Testpunkte (`bonus`), übernommene Altpunkte (`legacy`), offener Lauf.
-  - Dateien je Platz im Speicherordner des Spiels: `firstgame_slot<N>.ini` (Konto), `firstgame_slot<N>_talents.ini`, `firstgame_slot<N>_elements.ini` (Elementarkonto; mit K54 entfallen, seit K57 wieder: `element_load` beim Wählen des Platzes, `element_save` am Lauf-Ende, beim Tod, beim Sieg und in `savegame_flush`, [[Elemente]]), `firstgame_slot<N>_gear_<klasse>.json` (Ausrüstung je Klasse, [[Ausrüstung]]) (`savegame_file`, `savegame_talent_file`, `savegame_element_file`, `savegame_gear_file`).
+  - Dateien je Platz im Speicherordner des Spiels: `firstgame_slot<N>.ini` (Konto), `firstgame_slot<N>_talents.ini`, `firstgame_slot<N>_elements.ini` (Elementarkonto, seit K59 auch die gekauften Versionen der großen Knoten; mit K54 entfallen, seit K57 wieder: `element_load` beim Wählen des Platzes, `element_save` am Lauf-Ende, beim Tod, beim Sieg und in `savegame_flush`, [[Elemente]]), `firstgame_slot<N>_gear_<klasse>.json` (Ausrüstung je Klasse, [[Ausrüstung]]) (`savegame_file`, `savegame_talent_file`, `savegame_element_file`, `savegame_gear_file`).
   - Stufe und Punkte: `savegame_level_total`, `savegame_level_of`, `savegame_progress`, `savegame_points_total`.
   - Laden und Wechseln: `savegame_select` (leerer Platz = neues Spiel), `savegame_peek` (Anzeige im Titel), `savegame_delete` (nur aus dem Titel nach Bestätigung), `savegame_adopt_old` (die Stände von vor den Plätzen werden einmalig Platz 1; die Originaldateien bleiben liegen).
   - Im Lauf: `savegame_xp_add` (aus `ObjectElementParticle` beim Aufsammeln), `savegame_step` (schreibt alle 20 s, wenn sich etwas geändert hat; aus `ObjectController` Step).

@@ -61,9 +61,9 @@ function sc_setup() {
     if(SC_HITS>=3){var hp=talent_class_key()=="Mage" ? "m" : (talent_class_key()=="Ranger" ? "r" : (talent_class_key()=="Samurai" ? "k" : "s"));
         global.talent_ranks[$ hp+"_core"]=2;if(SC_HITS>=6){global.talent_ranks[$ hp+"_flow"]=1;global.talent_ranks[$ hp+"_form2"]=2;}if(SC_HITS>=9)global.talent_ranks[$ hp+"_form3"]=2;
         talent_rebuild_cache();apply_passives(pl);}
-    if(SC_ELEMENT>=0){var core=talent_core_id();if(core!=""){talent_big_set_active(core,SC_ELEMENT);apply_passives(pl);}}
+    if(SC_ELEMENT>=0){var core=talent_core_id();if(core!=""){element_state().owned[$ talent_big_key(core,SC_ELEMENT)]=true;talent_big_set_active(core,SC_ELEMENT);apply_passives(pl);}}
     // element of the second large node (hits 4-6, --element2): every node colours its own hits (03.12.2026)
-    if(SC_ELEMENT2>=0){var flow=talent_big_for_hit(4);if(flow!="" && flow!=talent_core_id()){talent_big_set_active(flow,SC_ELEMENT2);apply_passives(pl);}}
+    if(SC_ELEMENT2>=0){var flow=talent_big_for_hit(4);if(flow!="" && flow!=talent_core_id()){element_state().owned[$ talent_big_key(flow,SC_ELEMENT2)]=true;talent_big_set_active(flow,SC_ELEMENT2);apply_passives(pl);}}
     if(SC_SCENE!="boss" && SC_SCENE!="horde")with(ObjectMonster)instance_destroy();
     // combat: six approaching enemies, every third one can die (death and remains on film)
     if(SC_SCENE=="combat")for(var i=0;i<6;i++)sc_dummy(pl.x+lengthdir_x(170+(i mod 2)*60,i*60+15),pl.y+lengthdir_y(150+(i mod 2)*50,i*60+15),true,i mod 3!=0);

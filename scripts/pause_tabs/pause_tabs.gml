@@ -16,7 +16,7 @@ function pause_tab_set(_i) {
     var was=pause_tab_get();global.pause_tab=clamp(_i,0,array_length(pause_tab_names())-1);
     if(was!=global.pause_tab) {
         equipment_drag_cancel();global.talent_mouse_armed=false;global.talent_hover="";global.equipment_hover=-1;
-        var S=tv3_state();S.focus="";fg_sfx("ui_click");
+        var S=tv3_state();S.radial="";S.focus="";fg_sfx("ui_click");
     }
 }
 /// Tab bar and content area (kept as a struct with the former field names for the callers).
@@ -30,7 +30,7 @@ function pause_tabs_step() {
     var T=pause_tabs_layout(),mx=ui_mx(),my=ui_my(),n=array_length(pause_tab_names()),tab=pause_tab_get();
     if(!variable_global_exists("talent_mouse_armed"))global.talent_mouse_armed=false;
     if(!mouse_check_button(mb_left) && !mouse_check_button(mb_right) && !pad_held("click") && !pad_held("rclick"))global.talent_mouse_armed=true;
-    {
+    if(tv3_state().radial=="") {
         if(keyboard_check_pressed(vk_right) || pad_pressed("right") || pad_pressed("tab_next"))pause_tab_set((tab+1) mod n);
         if(keyboard_check_pressed(vk_left) || pad_pressed("left") || pad_pressed("tab_prev"))pause_tab_set((tab+n-1) mod n);
     }

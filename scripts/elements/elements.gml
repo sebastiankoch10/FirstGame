@@ -53,12 +53,14 @@ function element_sprite(_i,_big=false) {
         for(var k=0;k<ELEMENT_COUNT;k++){small[k]=asset_get_index("spr_elem_"+d[k].id);large[k]=asset_get_index("spr_elem_"+d[k].id+"_big");}}
     return _big ? large[clamp(_i,0,ELEMENT_COUNT-1)] : small[clamp(_i,0,ELEMENT_COUNT-1)];
 }
-/// State: total = the account (lasting), run = collected in this run, orb_* = the containers of the run, drain = seconds
-/// left of a container that empties after its element went onto an ability.
+/// State: total = the account (lasting), seen = elements found once (lasting), owned/active = the element versions of
+/// the large nodes bought from the account and the one each node plays (lasting, K59 as before K54; keys
+/// "<node>.<element id>"), run = collected in this run, orb_* = the containers of the run, drain = seconds left of a
+/// container that empties after its element went onto an ability.
 function element_state() {
     if(!variable_global_exists("elem") || !is_struct(global.elem)) {
-        global.elem={total:array_create(ELEMENT_COUNT,0),run:array_create(ELEMENT_COUNT,0),pulse:array_create(ELEMENT_COUNT,0),orb_p:array_create(ELEMENT_COUNT,0),orb_full:array_create(ELEMENT_COUNT,false),
-            drain:array_create(ELEMENT_COUNT,0),orbs_done:0,rng:90211,spawn_n:0,node_els:{},dirty:false,save_timer:0,loaded:""};
+        global.elem={total:array_create(ELEMENT_COUNT,0),seen:array_create(ELEMENT_COUNT,false),owned:{},active:{},run:array_create(ELEMENT_COUNT,0),pulse:array_create(ELEMENT_COUNT,0),orb_p:array_create(ELEMENT_COUNT,0),orb_full:array_create(ELEMENT_COUNT,false),
+            drain:array_create(ELEMENT_COUNT,0),orbs_done:0,rng:90211,spawn_n:0,dirty:false,save_timer:0,loaded:""};
     }
     return global.elem;
 }
@@ -87,10 +89,10 @@ function element_orb_spend(_i) {
 }
 /// Full containers in element order.
 function element_orbs_full() {var s=element_state(),out=[];for(var i=0;i<ELEMENT_COUNT;i++)if(s.orb_full[i])array_push(out,i);return out;}
-/// New run: counters, containers and the elements of the large nodes start empty; the account stays.
+/// New run: counters and containers start empty; the account and the versions of the large nodes stay.
 function element_reset_run() {
     var s=element_state();
-    for(var i=0;i<ELEMENT_COUNT;i++){s.run[i]=0;s.pulse[i]=0;s.orb_p[i]=0;s.orb_full[i]=false;s.drain[i]=0;}s.orbs_done=0;s.node_els={};
+    for(var i=0;i<ELEMENT_COUNT;i++){s.run[i]=0;s.pulse[i]=0;s.orb_p[i]=0;s.orb_full[i]=false;s.drain[i]=0;}s.orbs_done=0;
     if(variable_global_exists("edrag") && is_struct(global.edrag)){global.edrag.open=false;global.edrag.drag=false;} // a new run never starts in the drag menu
     element_load(); // test mode and review switch to their own stock, so their particles never reach the save
     s.rng=90211+(variable_global_exists("selected_level") ? global.selected_level*7919 : 0);
@@ -100,13 +102,17 @@ function element_step(_dt) {
     for(var i=0;i<ELEMENT_COUNT;i++){if(s.pulse[i]>0)s.pulse[i]=max(0,s.pulse[i]-_dt/element_config().hud_seconds);s.drain[i]=max(0,s.drain[i]-_dt);}
     if(s.dirty){s.save_timer+=_dt;if(s.save_timer>=element_config().save_interval)element_save();}
 }
-// ---------------- the account (lasting, K57; the same file and rules as before K54) ----------------
+// ---------------- the account (lasting, K57; the same file and rules as before K54; versions of the nodes since K59) ----------------
 /// Same rule as the talents: only the real game reads and writes the save; test mode, review and renamed builds never do.
 function element_persistent() {return talent_persistent();}
 function element_write(_s) {
     var d=element_definitions();
     ini_open(savegame_element_file());
-    for(var i=0;i<ELEMENT_COUNT;i++){ini_write_real("stock",d[i].id,_s.total[i]);ini_write_real("seen",d[i].id,_s.total[i]>0 ? 1 : 0);}
+    for(var i=0;i<ELEMENT_COUNT;i++){ini_write_real("stock",d[i].id,_s.total[i]);ini_write_real("seen",d[i].id,_s.seen[i] ? 1 : 0);}
+    var keys=variable_struct_get_names(_s.owned);
+    for(var k=0;k<array_length(keys);k++)ini_write_real("owned",keys[k],1);
+    var nodes=talent_big_definitions();
+    for(var k=0;k<array_length(nodes);k++)ini_write_string("active",nodes[k].id,variable_struct_exists(_s.active,nodes[k].id) ? _s.active[$ nodes[k].id] : "");
     ini_close();
 }
 /// Writes only a state that was loaded from the save (loaded=="save"): the test stock of a development session or the
@@ -123,17 +129,26 @@ function element_load() {
     var s=element_state(),d=element_definitions(),mode=element_persistent() ? "save" : (dev_session_active() ? "dev" : "none");
     if(s.loaded==mode)return mode=="save";
     if(s.loaded=="save" && s.dirty)element_write(s); // leaving the real game (e.g. into test mode): keep what was collected
-    for(var i=0;i<ELEMENT_COUNT;i++)s.total[i]=0;
-    s.dirty=false;s.loaded=mode;
-    if(mode=="dev"){for(var i=0;i<ELEMENT_COUNT;i++)s.total[i]=element_config().dev_stock;return false;}
+    for(var i=0;i<ELEMENT_COUNT;i++){s.total[i]=0;s.seen[i]=false;}
+    s.owned={};s.active={};s.dirty=false;s.loaded=mode;
+    if(mode=="dev"){for(var i=0;i<ELEMENT_COUNT;i++){s.total[i]=element_config().dev_stock;s.seen[i]=true;}return false;}
     if(mode=="none")return false;
     ini_open(savegame_element_file());
-    for(var i=0;i<ELEMENT_COUNT;i++)s.total[i]=max(0,ini_read_real("stock",d[i].id,0));
+    for(var i=0;i<ELEMENT_COUNT;i++){s.total[i]=max(0,ini_read_real("stock",d[i].id,0));s.seen[i]=ini_read_real("seen",d[i].id,0)>0 || s.total[i]>0;}
+    var nodes=talent_big_definitions();
+    for(var n=0;n<array_length(nodes);n++) {
+        for(var i=0;i<ELEMENT_COUNT;i++){var key=nodes[n].id+"."+d[i].id;if(ini_read_real("owned",key,0)>0)s.owned[$ key]=true;}
+        var act=ini_read_string("active",nodes[n].id,"");if(act!="" && variable_struct_exists(s.owned,nodes[n].id+"."+act))s.active[$ nodes[n].id]=act;
+    }
     ini_close();
     return true;
 }
 /// Test modes (user order 01.12.2026): every element without limit for buying; never saved (element_persistent).
 function element_unlimited() {return dev_session_active();}
+/// Found once (the ring of a large node shows unfound elements as a neutral "?"); test sessions know all.
+function element_seen(_i) {return element_unlimited() || element_state().seen[clamp(_i,0,ELEMENT_COUNT-1)];}
+/// Counter text of the talent tab: from 10 000 on in thousands.
+function element_hud_text(_n) {return _n>=10000 ? string(_n div 1000)+"k" : string(_n);}
 function element_stock(_i) {if(element_unlimited())return 999999;return element_state().total[clamp(_i,0,ELEMENT_COUNT-1)];}
 /// Sum of the account over all elements (HUD next to the containers).
 function element_account_total() {var s=element_state(),n=0;for(var i=0;i<ELEMENT_COUNT;i++)n+=s.total[i];return n;}
@@ -281,4 +296,5 @@ function element_collect(_c) {
 function element_gain(_i,_v) {
     var s=element_state(),i=clamp(_i,0,ELEMENT_COUNT-1),v=max(0,_v);
     s.total[i]+=v;s.dirty=true;s.run[i]+=v;s.pulse[i]=1;run_totals().particles+=v;element_orb_add(i,v);
+    if(v>0 && !s.seen[i]){s.seen[i]=true;feedback_toast_add("Neues Element entdeckt: "+element_name(i),element_color(i,1));} // as before K54
 }

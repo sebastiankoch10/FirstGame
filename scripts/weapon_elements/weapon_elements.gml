@@ -1,6 +1,6 @@
-/// Elemental versions of the large talent nodes (user orders 28. and 29.11.2026; since K54, 10.12.2026, the element comes
-/// from an element orb and lasts one run). The first element of the node changes how the automatic weapon attack plays,
-/// not only its colour (wind, earth, light and dark play the archetypes of the forms, fm_el_hit):
+/// Elemental versions of the large talent nodes (user orders 28. and 29.11.2026; bought for good from the element account,
+/// K59 as before K54; K54-K58 an element orb for one run). The active version changes how the automatic weapon attack
+/// plays, not only its colour (wind, earth, light and dark play the archetypes of the forms, fm_el_hit):
 ///   fire      slow and heavy - big single hits, ignites, every fourth hit explodes
 ///   ice       control - chills, the third hit freezes, a hit on a frozen enemy shatters it
 ///   lightning chains - every hit arcs on to further enemies
@@ -19,6 +19,8 @@ function weapon_element_definitions() {
     return defs;
 }
 function weapon_element_def(_el) {var d=weapon_element_definitions();for(var i=0;i<array_length(d);i++)if(d[i].el==_el)return d[i];return undefined;}
+/// What version _el does on the auto hits: the own weapon version (fire, ice, lightning) or the archetype of the forms.
+function weapon_element_text(_el) {var d=weapon_element_def(_el);return is_struct(d) ? d.desc : fm_el_text(_el,true);}
 /// Active element of the auto hit that is playing (-1 = plain): the active version of the large node that owns this hit
 /// (hits 1-3 the first node, 4-6 the second). A node whose ranks are not complete has no element (29.11.2026).
 function weapon_element() {
@@ -51,9 +53,6 @@ function weapon_element_hit(_t,_dmg) {
     if(variable_global_exists("weapon_elem_proc") && global.weapon_elem_proc)return;
     if(!instance_exists(ObjectPlayer) || !instance_exists(_t))return;
     var pl=ObjectPlayer;if(!variable_instance_exists(pl,"weapon_element") || pl.weapon_element<0)return;
-    var node=talent_big_for_hit(variable_instance_exists(pl,"weapon_seq") ? max(1,pl.weapon_seq) : 1);
-    if(node!=""){global.weapon_elem_proc=true;rx_fused_pair(_t,talent_big_els(node),_dmg);global.weapon_elem_proc=false;} // second element on the node: fusion (K54)
-    if(!instance_exists(_t))return;
     if(pl.weapon_element>=3){fm_el_hit(_t,_dmg,pl.weapon_element,0);return;} // wind, earth, light, dark: the archetype of the forms (K54, scripts/forms)
     var d=weapon_element_def(pl.weapon_element);if(!is_struct(d))return;
     var actor=boss_is_actor(_t),now=global.round_seconds;

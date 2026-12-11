@@ -1,8 +1,14 @@
 ---
 tags: [log]
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
+
+### 2026-12-11 · Claude · K59 Ring der Elemente
+- Fertige große Knoten bekommen wieder ihren Ring: sieben Kugeln mit den Element-Symbolen, eine Version kostet 500 Partikel aus dem Elementarkonto, bleibt dauerhaft und ist umschaltbar (Code von vor K54 zurück; `node_els`, `talent_big_give` und die Knoten-Fusion entfallen). Erworbene Versionen tragen einen Goldring, die aktive dazu einen weißen; noch nicht gefundene Elemente stehen als „?“. Das Konto merkt sich gefundene Elemente, der erste Partikel meldet „Neues Element entdeckt“.
+- Auch: Absturz bei Trefferdetails der Versionen ab Element 3 behoben (`weapon_element_text`); K58-Nachtrag: Bot-Zusammenfassung zählt `fused` wieder, `analyze_career` ohne K54-Zählung.
+- Tests: Ring-, Kauf-, Umschalt- und Speicherprüfungen in `feature_harness`, Aufnahmen `talents-ring-*`; Stufe 3 PASS, `qa` und `visual-qa` gelaufen.
+- Dateien: `scripts/{elements,talents,talent_v3,weapon_elements,pause_tabs,title_menu,reactions}`, `tests/{feature,scene,ui_shot}_harness.gml`, `QA/tools/{native_mc_harness.gml,analyze_career.py}`, Doku.
 
 ### 2026-12-10 abends · Claude · K58 Fusion wie vor K54
 - Fusion wieder nur aus zwei aktiven Fähigkeiten auf Rang 9: Fusionskarte, Icon aus zwei Hälften, Herkunft; der Partner wirkt in `global.rx.fused` weiter und kommt nicht wieder ins Angebot. Eine Fusion nimmt kein Element; das Ziehmenü zeigt sie gesperrt (auch: Plaketten nicht mehr abgedunkelt, Kartentext in voller Breite, Tooltip mit Schatten).

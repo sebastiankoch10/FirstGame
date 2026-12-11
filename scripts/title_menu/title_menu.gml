@@ -139,7 +139,7 @@ function title_levels_draw() {
 }
 function title_talents_open() {
     menu_mode="talents";global.talent_mouse_armed=false;
-    var S=tv3_state();S.focus="";S.sel="";
+    var S=tv3_state();S.radial="";S.focus="";S.sel="";
     talent_reset_run(); // loads the talents of the chosen class from the save game
 }
 function title_talents_class(_class) {
@@ -151,8 +151,8 @@ function title_talents_step() {
     var T=pause_tabs_layout(),mx=ui_mx(),my=ui_my(),classes=title_classes(),nc=array_length(classes);
     if(!variable_global_exists("talent_mouse_armed"))global.talent_mouse_armed=false;
     if(!mouse_check_button(mb_left) && !mouse_check_button(mb_right) && !pad_held("click") && !pad_held("rclick"))global.talent_mouse_armed=true;
-    var click=mouse_check_button_pressed(mb_left) || pad_pressed("click");
-    {
+    var click=mouse_check_button_pressed(mb_left) || pad_pressed("click"),ring=tv3_state().radial!=""; // the open element ring takes Escape and clicks (K59)
+    if(!ring) {
         if(keyboard_check_pressed(vk_escape) || pad_pressed("back")){title_talents_close();return;}
         var ci=title_class_index();
         if(pad_pressed("tab_next")){title_talents_class(classes[(ci+1) mod nc]);return;}

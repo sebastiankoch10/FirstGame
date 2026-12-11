@@ -346,19 +346,18 @@ function ft_controller_tick() {
                 ft_check(zok && cover && abs(zmax-TV3_ZOOM_MAX)<.001 && Sz.z==1 && Sz.px==0 && Sz.py==0,"talent map zoom: around the pointer, held inside the field, from the whole tree to "+string(TV3_ZOOM_MAX)+"-fold");
                 tv3_zoom_reset();
             }
-            // the weapon core: a click learns its missing rank; the complete node opens nothing any more (K54, 10.12.2026:
-            // elements come from element orbs in the run, the ring that sold versions is gone)
+            // the element ring of the weapon core (back since K59): reached after the auto-hit path, opened with a click, closed with Escape
             if(global.ft_frame==13){var pre=talent_class_key()=="Mage" ? "m" : (talent_class_key()=="Ranger" ? "r" : (talent_class_key()=="Samurai" ? "k" : "s"));global.ft_saved_ranks=json_stringify(global.talent_ranks);
                 var cdef=talent_find(pre+"_core");for(var rq=0;rq<array_length(cdef.req);rq++)global.talent_ranks[$ cdef.req[rq][0]]=cdef.req[rq][1];
                 global.talent_ranks[$ pre+"_core"]=cdef.max-1;talent_rebuild_cache();global.talent_points=max(global.talent_points,2); // one rank is missing: the click must learn it, not open the ring
                 var core=talent_core_id(),p=talent_node_pos(talent_menu_layout(),{id:core});global.ft_mx=p.x;global.ft_my=p.y;}
             if(global.ft_frame==14)global.ft_mouse_press=mb_left;
-            if(global.ft_frame==16){ft_check(talent_rank(talent_core_id())==talent_find(talent_core_id()).max,"a click on a large node with a rank missing learns that rank");global.ft_mouse_press=mb_left;}
-            if(global.ft_frame==18){ft_check(talent_rank(talent_core_id())==talent_find(talent_core_id()).max && talent_big_active(talent_core_id())==-1 && global.game_paused,"one more click on the complete large node changes nothing: no element outside an orb (K54)");}
-            if(global.ft_frame==19){var S=tv3_state();
+            if(global.ft_frame==16){ft_check(talent_rank(talent_core_id())==talent_find(talent_core_id()).max && tv3_state().radial=="","a click on a large node with a rank missing learns that rank, no element ring opens");global.ft_mouse_press=mb_left;}
+            if(global.ft_frame==18){ft_check(tv3_state().radial==talent_core_id(),"one more click on the complete large node opens the element ring");global.ft_shot="talents-ring-"+cls;}
+            if(global.ft_frame==19){var S=tv3_state();global.ft_press_key=vk_escape;
                 var Lw=talent_menu_layout(),B=S.box,P=S.pv_rect,edge=is_struct(B) && (abs(B.x-(Lw.fx+8))<1 || abs(B.x+B.w-(Lw.fx+Lw.fw-8))<1);
-                ft_check(is_struct(B) && is_struct(P) && edge && tv3_overlap(B,S.pv_keep)==0 && P.x>=B.x && P.y>=B.y && P.x+P.w<=B.x+B.w && P.y+P.h<=B.y+B.h && B.y+B.h<=Lw.fy+Lw.fh,"the window of the node (text, live preview below it) stands at an edge of the field and leaves the node free (play test 14, 06.12.2026)");}
-            if(global.ft_frame==21){
+                ft_check(is_struct(B) && is_struct(P) && edge && tv3_overlap(B,S.pv_keep)==0 && P.x>=B.x && P.y>=B.y && P.x+P.w<=B.x+B.w && P.y+P.h<=B.y+B.h && B.y+B.h<=Lw.fy+Lw.fh,"the window of the node (text, live preview below it) stands at an edge of the field and leaves the node and its element ring free (play test 14, 06.12.2026)");}
+            if(global.ft_frame==21){ft_check(tv3_state().radial=="" && global.game_paused,"Escape closes the element ring first, the menu stays open");
                 global.talent_ranks=json_parse(global.ft_saved_ranks);talent_rebuild_cache();var p=talent_node_pos(talent_menu_layout(),talent_find("g_scav"));global.ft_mx=p.x;global.ft_my=p.y;}
             if(global.ft_frame==23)global.ft_shot="talents-"+cls;
             if(global.ft_frame==25){pause_tab_set(PAUSE_TAB_EQUIPMENT);var L=talent_menu_layout(),G=equipment_panel_geometry(L),r=equipment_bag_rect(G,0);global.ft_mx=r.x+5;global.ft_my=r.y+5;
@@ -650,31 +649,55 @@ function ft_controller_tick() {
             var de=element_boss_elements("storm_warden"),te=element_boss_elements("twins");
             ft_check(array_length(de)==1 && de[0]==0 && array_length(te)==2,"dragon drops fire, the twins fire and ice");
             ft_clear();
-            // --- large node (K54, 10.12.2026): its element comes from a full orb in the run; a second one with a reaction fuses
+            // --- large node: reach, buy with particles of the element, own for ever, switch for free (back since K59)
             var core=talent_core_id(),bd=talent_big_find(core);
             ft_check(is_struct(bd) && bd.tree==cls,"the class has a large weapon node ("+core+")");
-            global.talent_ranks={};talent_rebuild_cache();es.node_els={};
-            ft_check(talent_big_block_reason(core,0)=="Erst alle Raenge des Knotens erlernen" && !talent_big_give(core,0),"a large node without its ranks takes no element");
-            if(bd.max>1){global.talent_ranks[$ core]=bd.max-1;talent_rebuild_cache();ft_check(!talent_big_reached(core) && !talent_big_give(core,0),"one rank short the node still takes no element (the ranks come first)");global.talent_ranks={};talent_rebuild_cache();}
+            global.talent_ranks={};talent_rebuild_cache();es.owned={};es.active={};
+            for(var i=0;i<ELEMENT_COUNT;i++)es.total[i]=0;
+            ft_check(talent_big_block_reason(core,0)=="Erst alle Raenge des Knotens erlernen" && !talent_big_buy(core,0),"a large node without its ranks takes no element");
+            if(bd.max>1){global.talent_ranks[$ core]=bd.max-1;talent_rebuild_cache();ft_check(!talent_big_reached(core) && !talent_big_buy(core,0),"one rank short the node still takes no element (the ranks come first)");global.talent_ranks={};talent_rebuild_cache();}
             for(var i=0;i<array_length(bd.req);i++)global.talent_ranks[$ bd.req[i][0]]=bd.req[i][1];
             global.talent_ranks[$ core]=bd.max;talent_rebuild_cache();
-            for(var i=0;i<ELEMENT_COUNT;i++){es.orb_full[i]=false;es.orb_p[i]=0;}
-            ft_check(array_length(element_orbs_full())==0,"no full container");
-            ft_check(talent_big_give(core,0) && talent_big_active(core)==0,"fire goes on the reached node");
-            ft_check(talent_big_block_reason(core,0)!="" && !talent_big_give(core,0),"the same element twice is refused");
-            var pair=-1,nopair=-1;for(var i=1;i<ELEMENT_COUNT;i++){if(pair<0 && is_struct(rx_pair(0,i)))pair=i;if(nopair<0 && !is_struct(rx_pair(0,i)))nopair=i;}
-            if(nopair>0)ft_check(talent_big_block_reason(core,nopair)!="","a second element without a reaction with the first is refused ("+element_name(nopair)+")");
-            ft_check(pair>0 && talent_big_give(core,pair) && array_length(talent_big_els(core))==2 && talent_big_active(core)==0,"a second element with a reaction fuses; the first stays the weapon version ("+element_name(max(0,pair))+")");
-            var third=-1;for(var i=0;i<ELEMENT_COUNT;i++)if(third<0 && !array_contains(talent_big_els(core),i))third=i;
-            ft_check(talent_big_block_reason(core,third)=="Traegt schon zwei Elemente","a node takes at most two elements");
-            pl.weapon_seq=1;apply_passives(pl);var fz=ft_spawn_dummy(pl.x+60,pl.y);apply_attack_damage(fz,10,pl,0);
-            ft_check(instance_exists(fz) && variable_instance_exists(fz,"rx_fuse_t") && fz.rx_fuse_t>global.round_seconds,"a weapon hit of the fused node sets off their reaction (rx_fused_pair)");
-            with(fz)instance_destroy();
-            var pts0=global.talent_points;talent_respec();
-            ft_check(!talent_big_reached(core) && weapon_element()==-1,"after a respec the node needs its ranks again, its element does nothing until then");
-            global.talent_points=pts0;global.talent_ranks[$ core]=bd.max;talent_rebuild_cache(); // the element mechanics below need the node
+            ft_check(talent_big_reached(core) && string_pos("Zu wenig",talent_big_block_reason(core,0))==1,"reached, but without particles the fire version stays locked");
+            es.total[1]=bd.cost*3;
+            ft_check(!talent_big_buy(core,0),"ice particles do not pay for the fire version");
+            es.total[0]=bd.cost+40;
+            ft_check(talent_big_buy(core,0) && es.total[0]==40 && talent_big_owned(core,0),"the fire version is bought with fire particles ("+string(bd.cost)+")");
+            ft_check(talent_big_active(core)==0,"the first version is active at once");
+            ft_check(talent_big_buy(core,1) && talent_big_owned(core,1) && talent_big_active(core)==0,"a second version (ice) is owned too; the active one does not change by itself");
+            var ice0=es.total[1];
+            ft_check(talent_big_set_active(core,1) && talent_big_active(core)==1 && es.total[1]==ice0 && talent_big_owned(core,0),"switching to ice is free and keeps the fire version");
+            ft_check(!talent_big_set_active(core,2) && talent_big_active(core)==1,"a version that is not owned cannot be activated");
+            var pts0=global.talent_points;global.talent_points=1;var ice1=es.total[1],small_ok=talent_invest(cls=="Sword" ? "s_edge" : (cls=="Mage" ? "m_power" : (cls=="Samurai" ? "k_edge" : "r_tips")));
+            ft_check(small_ok && es.total[1]==ice1,"small nodes cost talent points, never particles");
+            global.talent_points=pts0;
+            talent_respec();
+            ft_check(!talent_big_reached(core) && talent_big_owned(core,0) && talent_big_owned(core,1) && talent_big_active(core)==1,"after a respec the owned versions and the active one remain; the node itself needs its rank again");
+            pl.weapon_seq=1;ft_check(weapon_element()==-1,"without a rank the owned element does nothing");
+            global.talent_ranks[$ core]=bd.max;talent_rebuild_cache(); // the element mechanics below need the node
+            es.total[3]=bd.cost;ft_check(talent_big_buy(core,3) && talent_big_owned(core,3) && talent_big_active(core)==1 && es.total[3]==0,"wind has a version too (since K54 all seven elements; it plays the archetype of the forms)");
+            ft_check(talent_big_block_reason(core,3)=="Bereits erworben" && !talent_big_buy(core,3),"an owned version is not bought twice");
+            talent_big_set_active(core,3);var hd=talent_hit_detail(1),hl=hd.lines[array_length(hd.lines)-1];talent_big_set_active(core,1);
+            ft_check(string_pos(element_name(3)+": ",hl)==1 && string_pos(fm_el_text(3,true),hl)>0,"the hit details name the wind version by its archetype ("+hl+")");
             element_reset_run();es=element_state();
-            ft_check(talent_big_active(core)==-1 && array_length(talent_big_els(core))==0 && !es.orb_full[0],"a new run starts with empty nodes and orbs (elements live in the run only)");
+            ft_check(talent_big_active(core)==1 && talent_big_owned(core,0) && talent_big_owned(core,3),"a new run keeps the bought versions and the active one (they live in the account)");
+            // --- persistence of stock, owned versions and the active one
+            global.talent_persist_override=true;file_delete(savegame_element_file());
+            es.loaded="none";es.total[2]=77;es.seen[2]=true;
+            ft_check(!element_save(),"a state that was not loaded from the save is never written to it (test stock stays out of the real progress)");
+            es.loaded="save";es.dirty=true;element_save();
+            global.elem=undefined;var es2=element_state();element_load();
+            ft_check(es2.total[2]==77 && es2.total[1]==ice1 && talent_big_owned(core,0) && talent_big_owned(core,1) && talent_big_active(core)==1,"stock, owned versions and the active version survive a restart");
+            talent_big_set_active(core,-1);global.elem=undefined;element_state();element_load();
+            ft_check(talent_big_active(core)==-1 && talent_big_owned(core,1),"a switched-off node stays off after a restart");
+            // a development session after the real game: clean state with the test stock, the save is untouched
+            es=element_state();global.boss_test_pending={};
+            global.talent_persist_override=false;element_load();
+            ft_check(element_state().total[0]==element_config().dev_stock && element_state().loaded=="dev","test mode starts from its own stock, not from the save");
+            global.boss_test_pending=undefined;global.talent_persist_override=true;element_load();
+            ft_check(element_state().loaded=="save" && element_state().total[2]==77 && element_state().total[0]!=element_config().dev_stock,"back in the real game the save is read again; no test stock leaks in");
+            file_delete(savegame_element_file());global.talent_persist_override=false;
+            es=element_state();
             // --- elemental weapon cores change the automatic attack
             talent_big_set_active(core,-1);apply_passives(pl);
             var haste0=pl.weapon_haste,mult0=pl.weapon_damage_mult;
@@ -683,7 +706,7 @@ function ft_controller_tick() {
             apply_attack_damage(d1,10,pl,0);
             ft_check(d1.burn_time<=0 && d2.hp==d2.max_hp && d1.hit_stun<1,"plain weapon hits have no elemental effect");
             // fire: slow and heavy, ignites, every fourth hit explodes
-            talent_big_set_active(core,0);apply_passives(pl);
+            es.owned[$ talent_big_key(core,0)]=true;talent_big_set_active(core,0);apply_passives(pl);
             var fd=weapon_element_def(0);
             ft_check(pl.weapon_element==0 && abs(pl.weapon_haste-(haste0+fd.haste))<.0001 && abs(pl.weapon_damage_mult-mult0*(1+fd.dmg))<.0001,"fire core: slower ("+string(fd.haste)+") and heavier (x"+string(1+fd.dmg)+")");
             pl.elem_hit_count=0;d2.hp=d2.max_hp;
@@ -705,23 +728,23 @@ function ft_controller_tick() {
             var fb=boss_spawn("mini_sentinel");
             if(instance_exists(fb)){fb.hp=fb.max_hp;repeat(4)apply_attack_damage(fb,10,pl,0);ft_check(fb.slow_time>0 && fb.slow_factor>=idf.chill_boss-.001 && !variable_instance_exists(fb,"elem_frozen_until"),"ice core: a boss is only slowed slightly, never frozen");with(fb)instance_destroy();boss_cleanup(fb);}
             // lightning: every hit arcs on to two more enemies
-            talent_big_set_active(core,2);apply_passives(pl);
+            es.owned[$ talent_big_key(core,2)]=true;talent_big_set_active(core,2);apply_passives(pl);
             d1.hp=d1.max_hp;d2.hp=d2.max_hp;far.hp=far.max_hp;var d3=ft_spawn_dummy(pl.x+140,pl.y+30),d4=ft_spawn_dummy(pl.x+90,pl.y-40);
             apply_attack_damage(d1,20,pl,0);
             var arced=(d2.hp<d2.max_hp ? 1 : 0)+(d3.hp<d3.max_hp ? 1 : 0)+(d4.hp<d4.max_hp ? 1 : 0);
             ft_check(pl.weapon_element==2 && arced==2 && far.hp==far.max_hp,"lightning core: a hit arcs to exactly two nearby enemies ("+string(arced)+")");
             ft_check(d1.shock_time>0,"lightning core: targets are shocked");
-            talent_big_set_active(core,-1);es.node_els={};apply_passives(pl);ft_clear();
+            talent_big_set_active(core,-1);es.owned={};es.active={};apply_passives(pl);ft_clear();
             // --- the element belongs to the node that owns the hit: hits 1-3 the first large node, 4-6 the second
             {
                 var pre2=cls=="Mage" ? "m" : (cls=="Ranger" ? "r" : (cls=="Samurai" ? "k" : "s")),keep_ranks=json_stringify(global.talent_ranks);
                 global.talent_ranks[$ pre2+"_core"]=2;global.talent_ranks[$ pre2+"_flow"]=1;talent_rebuild_cache();
-                es.node_els[$ pre2+"_core"]=[0];es.node_els[$ pre2+"_flow"]=[1];
+                es.owned[$ talent_big_key(pre2+"_core",0)]=true;es.active[$ pre2+"_core"]="fire";es.owned[$ talent_big_key(pre2+"_flow",1)]=true;es.active[$ pre2+"_flow"]="ice";
                 pl.weapon_seq=2;var e_low=weapon_element();pl.weapon_seq=5;var e_high=weapon_element();
                 ft_check(e_low==0 && e_high==1,"fire on hits 1-3 and ice on hits 4-6 at the same time ("+string(e_low)+", "+string(e_high)+")");
                 global.talent_ranks[$ pre2+"_core"]=0;global.talent_ranks[$ pre2+"_flow"]=0;talent_rebuild_cache();pl.weapon_seq=1;
                 ft_check(weapon_element()==-1,"an element of a node without a rank does nothing");
-                es.node_els={};pl.weapon_seq=0;global.talent_ranks=json_parse(keep_ranks);talent_rebuild_cache();apply_passives(pl);
+                es.owned={};es.active={};pl.weapon_seq=0;global.talent_ranks=json_parse(keep_ranks);talent_rebuild_cache();apply_passives(pl);
             }
             // --- run totals (status page, world map)
             run_progress_reset();var tt=run_totals();

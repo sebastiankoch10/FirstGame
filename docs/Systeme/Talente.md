@@ -1,6 +1,6 @@
 ---
 tags: [system, talente]
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 # Talente
 
@@ -26,8 +26,8 @@ Datengetriebene Talentbäume mit drei Knotengrößen (seit 30.11., Baum für dre
 - **Zwei Knotengrößen:** kleine Knoten (`talent_definitions`, kosten Talentpunkte) und große Knoten (`talent_big_definitions`). Ein großer Knoten kann jedes Element annehmen; je Klasse gibt es zuerst einen, den Waffenkern (`s_core` Elementarklinge, `m_core` Elementarstab, `r_core` Elementarsehne; `talent_core_id`).
 - **Erreichen, erwerben, wechseln:**
   - ~~erreicht ist ein Knoten, wenn seine Voraussetzung erfüllt ist oder schon eine Version erworben wurde~~ seit 29.11. erst bei vollen Rängen (`talent_big_reached`);
-  - ~~eine Version kostet 500 Partikel ihres Elements und bleibt für immer~~ **seit K54 (10.12.):** ein Element nur im Lauf; ~~aus einer vollen Elementkugel beim Stufenaufstieg (`element_orb_options`)~~ seit K57 (10.12. abends) gehen die Behältnisse nur auf die sechs Fähigkeiten ([[Elemente]]), im Spiel bekommt ein großer Knoten bis K59 (Versionen aus dem Konto) kein Element; `talent_big_block_reason` (Ränge voll, kein Platzhalter, höchstens zwei Elemente, das zweite nur mit Reaktion), `talent_big_give`, `talent_big_els` (Zustand `node_els` in `element_state`, leer zu Beginn jedes Laufs);
-  - `talent_big_active` liefert das erste Element (es wählt die Waffenversion); ein zweites ist die Fusion: jeder Waffentreffer zündet zusätzlich die Reaktion des Paars (`rx_fused_pair` in `weapon_element_hit`). `talent_big_set_active` setzt das Element direkt (nur Tests und Szenen, −1 leert den Knoten).
+  - eine Version kostet `cost` (500) Partikel ihres Elements aus dem Elementarkonto und bleibt für immer (`talent_big_buy`, `talent_big_owned`, Schlüssel `talent_big_key`, Zustand `owned`/`active` in `element_state`); die erste erworbene wird sofort aktiv, wechseln ist frei (`talent_big_set_active`, −1 schaltet aus). `talent_big_block_reason`: Ränge voll, kein Platzhalter, nicht schon erworben, genug Partikel. **Seit K59 (11.12.) wieder wie vor K54**, jetzt für alle sieben Elemente (`talent_big_elements`; Wind, Erde, Licht und Dunkelheit spielen auf den Auto-Hits den Archetyp der Formen, `fm_el_hit`). K54–K58 bekam ein Knoten sein Element nur im Lauf aus einer Kugel, ein zweites war eine Fusion; das ist entfernt;
+  - `talent_big_active` liefert die aktive Version (sie wählt die Waffenversion, `weapon_element`).
 - **Wirkung:** `talent_equipment_apply` ruft `weapon_element_apply`; die Mechanik steht in [[Elemente]].
 - **Bewegungstalente (seit 28.11.):** `g_leap` „Weiter Sprung“ (+6 % Sprungweite, Erholung nach Landung und Rolle 8 % kürzer, je Rang) und `g_roll` „Gewandte Rolle“ (+6 % Ausweichdistanz je Rang), beide 3 Ränge, Voraussetzung „Zweiter Atem“ 1. Gelesen in `movement_step` ([[Spieler & Bewegung]]).
 - ~~**Elementwahl (seit 29.11.):** Ring mit den gefundenen Elementen am vollen großen Knoten~~ **entfernt mit K54 (10.12.):** der Ring, die Preise und der Vorrat je Element in Fenster und Leiste. Das Fenster eines großen Knotens nennt das Element des laufenden Laufs oder, dass es aus einer Elementkugel kommt.
@@ -46,7 +46,7 @@ Datengetriebene Talentbäume mit drei Knotengrößen (seit 30.11., Baum für dre
 ## Bedienung und Vorschau (seit 29.11., sechster Auftrag)
 - `talent_refund_block_reason`, `talent_refund` (`scripts/talents`): ein Rang zurück, Punkt erstattet; verweigert, solange ein erlernter Knoten ihn braucht.
 - `talent_big_reached` gilt erst bei vollen Rängen; `weapon_element()` liest dieselbe Regel.
-- `scripts/talent_v3`: `talent_map_step` (Linksklick lernt, Rechtsklick verlernt; seit K54 kein Elementring mehr), `tv3_info_draw` (seit 06.12. Fenster am Feldrand statt Karte am Knoten; Abschnitt „Seit 06.12.2026“), `tv3_preview_step`, `tv3_preview_draw` (Live-Vorschau in eigener Surface 480 × 270, im Fenster unter dem Text). Das Feld nutzt die ganze Breite.
+- `scripts/talent_v3`: `talent_map_step` (Linksklick lernt, Rechtsklick verlernt; ein weiterer Klick auf einen fertigen großen Knoten öffnet den Ring der Elemente, `tv3_radial_elements`/`tv3_radial_pos`: Klick auf ein erworbenes schaltet, ein neues braucht einen zweiten Klick für den Preis; Esc schließt zuerst den Ring; mit K54 entfernt, seit K59 zurück), `tv3_info_draw` (seit 06.12. Fenster am Feldrand statt Karte am Knoten; Abschnitt „Seit 06.12.2026“), `tv3_preview_step`, `tv3_preview_draw` (Live-Vorschau in eigener Surface 480 × 270, im Fenster unter dem Text). Das Feld nutzt die ganze Breite.
 - `master_hit_shape` (`scripts/master_combat`): eine Tabelle für Reichweite, Winkel, Schaden und Welle der Auto-Hits 4–6, gelesen von Spiel und Vorschau; seit 09.12. nur noch für den Schwertmeister (die Samurai nimmt `heavy_shape`, `scripts/samurai_heavy`).
 - Icons: `icon_tal_<Knoten>` mit drei Bildern (Ränge), `tv3_icon`, `tv3_icon_frame`.
 

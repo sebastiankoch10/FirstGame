@@ -1,6 +1,6 @@
 ---
 tags: [system, ui]
-updated: 2026-12-10
+updated: 2026-12-11
 ---
 # UI, HUD & Menüs
 
@@ -24,7 +24,7 @@ Hauptmenü, Charakter- und Levelauswahl, Pause, Level-up-Wahl, HUD, Charakterbil
   - Ausrüstung: kleines Porträt, darunter die Charakterwerte (`mv3_player_stats`), in der Mitte die Plätze, rechts der Rucksack (99 Plätze mit Scrollen, seit 03.12.); Tooltip mit Vergleich am Mauszeiger (`mv3_equipment_draw`, `scripts/equipment_ui`).
   - Zauber: drei aktive und drei passive Plätze, Beschreibung, Werte, nächste Stufe und die Zahlen des Laufs (`mv3_spells_step`, `mv3_spells_draw`; ohne Elemente, [[Zauber & Passiva]]).
   - Optionen: links die Einstellungen (`mv3_options_step`, `mv3_options_draw`), rechts die **Testhilfen** (`mv3_cheat_rows`, `mv3_cheat_rect`): unverwundbar, jeder Treffer tötet. Testpunkte stehen seit 01.12. in der Werte-Spalte des Talentfensters ([[Talente]]). Zustand in `dev_cheats()` (`scripts/gameplay`), nur für die Sitzung; `hud_cheat_draw` zeigt oben links, was an ist.
-- `scripts/talent_v3` (seit 29.11.): Reiter Talente, ein Feld aus Orbs in vier Bereichen um den Helden, seit 06.12. ein festes Fenster am Feldrand (Text, darunter die Vorschau) und eine Leiste mit Punkten und Erfahrung ([[Talente]]); seit 10.12. (K54) ohne Partikel und ohne Ring der Elemente, das Fenster nennt das Element des Knotens in diesem Lauf. Seit 02.12. zoombar (Mausrad oder RT / LT um den Zeiger, bis dreifach; gezoomt verschiebt Ziehen auf einer freien Stelle die Karte).
+- `scripts/talent_v3` (seit 29.11.): Reiter Talente, ein Feld aus Orbs in vier Bereichen um den Helden, seit 06.12. ein festes Fenster am Feldrand (Text, darunter die Vorschau) und eine Leiste mit Punkten und Erfahrung ([[Talente]]); K54–K58 ohne Partikel und ohne Ring der Elemente; seit K59 wieder mit dem Vorrat je gefundenem Element in der Leiste und dem Ring an fertigen großen Knoten (alle sieben Elemente, Fenster mit Wirkung, Preis und Vorschau der Version). Seit 02.12. zoombar (Mausrad oder RT / LT um den Zeiger, bis dreifach; gezoomt verschiebt Ziehen auf einer freien Stelle die Karte).
 - `scripts/spell_ui_v2`: Level-up-Karten und Tooltips (das Pausen-Inventar ist seit 29.11. durch den Reiter Status ersetzt).
 - Weitere Bildschirme: die Levelvorschau in `scripts/level_worlds`, die Weltkarte in `scripts/world_map`. Objekt: `ObjectOverlay`.
 - **Charakterauswahl:** rechts die Figur der Klasse in doppelter Größe (ganzzahlig, damit jeder Figurenpixel quadratisch bleibt). Der Knopf „Modell: Alt / Neu“ ist am 29.11. mit den alten Figuren entfallen.
