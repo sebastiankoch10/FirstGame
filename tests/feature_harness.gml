@@ -66,9 +66,8 @@ function ft_controller_tick() {
             var sv=savegame_state();
             ft_check(sv.run_open && sv.xp==0 && savegame_points_total()==0,"a test run starts with an empty account in memory");
             ft_check(savegame_level_of(savegame_level_total(1)-1)==0 && savegame_level_of(savegame_level_total(1))==1 && savegame_level_of(savegame_level_total(3))==3 && savegame_level_total(2)>2*savegame_level_total(1),"account levels follow the experience curve and cost more each time");
-            savegame_xp_add(savegame_level_total(3));talent_account_sync();
-            ft_check(savegame_level()==3 && global.talent_points==3 && global.talent_points_meta==3,"experience raises the account: three levels give three talent points");
-            ft_check(!talent_edit_allowed(),"in a run talents cannot be spent (the tab is an overview)");
+            global.talent_flash=0;savegame_xp_add(savegame_level_total(3)); // no talent_account_sync: the points arrive at once (K60)
+            ft_check(savegame_level()==3 && global.talent_points==3 && global.talent_points_meta==3 && global.talent_flash>0,"experience raises the account: three levels give three talent points at once, also in a run (K60)");
             var own=cls=="Sword" ? "s_edge" : (cls=="Mage" ? "m_power" : (cls=="Samurai" ? "k_edge" : "r_tips")),foreign=cls=="Sword" ? "m_power" : "s_edge";
             var gated=talent_core_id(); // the first large node: needs two ranks of the class value before it
             ft_check(talent_block_reason(foreign)!="" && !talent_invest(foreign),"other class talent "+foreign+" is rejected");
@@ -295,7 +294,7 @@ function ft_controller_tick() {
             if(global.ft_frame<30)return;
             ft_clear();global.ft_stage=6;global.ft_frame=0;break;
         case 6: // T opens the pause menu on the talent tab: buy a node with the mouse, drag the map, switch the tabs, capture them
-            talent_grant(2);global.talent_edit_override=false;
+            talent_grant(2);
             global.ft_press_key=ord("T");
             global.ft_stage=7;global.ft_frame=0;break;
         case 7:
@@ -307,10 +306,9 @@ function ft_controller_tick() {
             }
             if(global.ft_frame==3){var L0=talent_menu_layout(),p0=talent_node_pos(L0,talent_find("g_scav"));global.ft_mx=p0.x;global.ft_my=p0.y;global.ft_before=talent_rank("g_scav");global.ft_mouse_press=mb_left;}
             if(global.ft_frame==4) {
-                // overview in a run: the click learns nothing and says where talents are spent; the further checks of the
-                // tab itself (the same code runs in the title menu) use the test switch
-                ft_check(talent_rank("g_scav")==global.ft_before && tv3_state().note!="" && tv3_state().sel=="g_scav","a click in the talent tab of a run learns nothing and names the title menu in the window of that node (until 06.12.2026 the note was never shown)");
-                global.talent_edit_override=true;
+                // talents are spent at any time, also in a run (K60; until then the tab of a run was an overview)
+                ft_check(talent_rank("g_scav")==global.ft_before+1,"a click in the talent tab of a run learns the talent (K60)");
+                talent_refund("g_scav");
                 var L=talent_menu_layout(),node=talent_find("g_scav"),p=talent_node_pos(L,node);
                 global.ft_mx=p.x;global.ft_my=p.y;global.ft_before=talent_rank("g_scav");
                 // every node of the class lies inside the field (no dragging any more)
@@ -374,7 +372,7 @@ function ft_controller_tick() {
             if(global.ft_frame==35)global.ft_shot="pause-spells-"+cls;
             if(global.ft_frame==37)pause_tab_set(PAUSE_TAB_OPTIONS);
             if(global.ft_frame==39){global.ft_shot="pause-options-"+cls;ft_check(array_length(mv3_option_rows())==7,"options tab lists the seven settings (the HD-2D probe is gone since 05.12.2026)");} // eighth since 04.12.2026: Darstellung (HD-2D probe)
-            if(global.ft_frame==41){global.ft_press_key=vk_escape;global.talent_edit_override=false;}
+            if(global.ft_frame==41)global.ft_press_key=vk_escape;
             if(global.ft_frame==45){ft_check(!global.talent_menu_active && !global.game_paused,"Escape closes the menu and resumes");global.ft_press_key=vk_tab;map_marker_add(pl.x+420,pl.y-260);map_marker_add(pl.x-500,pl.y+380);}
             if(global.ft_frame==47)ft_check(world_map_active() && global.game_paused && !global.normal_pause_active,"Tab opens the world map and pauses the run (no pause menu)");
             if(global.ft_frame==49)global.ft_shot="world-map-"+cls;
@@ -1152,7 +1150,7 @@ function ft_controller_tick() {
             var lv_ls=variable_instance_exists(pl,"last_stand_used") ? pl.last_stand_used : false;pl.last_stand_used=true;pl.guard_time=0;
             run_lives_reset();var lv_en=population_spawn_enemy(pl.x+80,pl.y,"scout");pl.hp=5;global.hurt_log=[];global.hurt_lethal=undefined;player_receive_damage(pl,pl.max_hp*3,"ground",0,"Testhieb");
             var lv_cause=hurt_lethal_text(); // death recap (playtest 09.12.2026)
-            var lv_paused=global.game_paused && !global.game_over && run_lives_left()==2 && run_life_pending() && talent_edit_allowed() && pause_tab_get()==PAUSE_TAB_TALENTS;
+            var lv_paused=global.game_paused && !global.game_over && run_lives_left()==2 && run_life_pending() && pause_tab_get()==PAUSE_TAB_TALENTS;
             global.game_paused=false;global.normal_pause_active=false;run_life_resume_step();
             ft_check(lv_paused && pl.hp==pl.max_hp && pl.guard_time>0 && !instance_exists(lv_en) && !run_life_pending(),"a death with a life left pauses on the talent tab, then the figure stands up on the spot with full life and close enemies are gone");
             global.run_lives=1;ft_check(!run_life_lost(pl) && run_lives_left()==1,"with the last life a death ends the run");
@@ -1207,7 +1205,7 @@ function ft_controller_tick() {
             if(f==21){ft_check(pl.motion_state!=player_motion_state.grounded,"pad: A jumps");global.pad_fake.held=[];}
             if(f==110)global.pad_fake.held=["b"];
             if(f==112){ft_check(pl.dodge_timer>0,"pad: B dodges");global.pad_fake.held=[];}
-            if(f==130){talent_grant(1);global.pad_fake.held=["y"];global.talent_edit_override=true;} // the tab of a run is an overview; the click path itself is the same as in the title menu
+            if(f==130){talent_grant(1);global.pad_fake.held=["y"];}
             if(f==132){ft_check(global.game_paused && pause_tab_get()==PAUSE_TAB_TALENTS,"pad: Y opens the talent tab");global.pad_fake.held=[];
                 // the pad has its own pointer (user 02.12.2026): it rests on an orb while the mouse pointer is far away
                 var tp=talent_node_pos(talent_menu_layout(),talent_find("g_scav"));pad_pointer_set(tp.x,tp.y);tv3_state().pad_node="g_scav";global.ft_mx=-100;global.ft_my=-100;global.ft_pad_rank=talent_rank("g_scav");}
@@ -1224,7 +1222,7 @@ function ft_controller_tick() {
                 global.pad_fake.held=[];global.ft_pad_rank=talent_rank(S.pad_node);global.ft_pad_block=talent_block_reason(S.pad_node);}
             if(f==178)global.pad_fake.held=["a"];
             if(f==180){var S=tv3_state();ft_check(global.ft_pad_block!="" || talent_rank(S.pad_node)==global.ft_pad_rank+1,"pad: A learns the selected orb on the zoomed map ("+(global.ft_pad_block!="" ? "blocked: "+global.ft_pad_block : "learned")+")");global.pad_fake.held=[];
-                if(talent_rank(S.pad_node)>global.ft_pad_rank)talent_refund(S.pad_node);tv3_zoom_reset();global.talent_edit_override=false;
+                if(talent_rank(S.pad_node)>global.ft_pad_rank)talent_refund(S.pad_node);tv3_zoom_reset();
                 global.ft_pad_cx=P.cursor_x;global.ft_pad_px=pl.x;global.pad_fake.rx=P.cursor_x<display_get_gui_width()/2 ? 1 : -1;}
             if(f==190){ft_check(abs(P.cursor_x-global.ft_pad_cx)>40 && pl.x==global.ft_pad_px,"pad: the right stick moves the pad's pointer freely, not the figure ("+string(P.cursor_x-global.ft_pad_cx)+" px)");
                 global.pad_fake.rx=0;global.ft_pad_tab=pause_tab_get();global.pad_fake.held=["rb"];}

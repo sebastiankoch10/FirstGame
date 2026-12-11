@@ -4,6 +4,11 @@ updated: 2026-12-11
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-11 · Claude · K60 Talente jederzeit
+- Talente verteilt und setzt man jetzt überall zurück, auch im Lauf über die Pause (T); Elementversionen kauft man dort ebenso. Die Übersicht ohne Skillen ist entfernt (`talent_edit_allowed`, Testschalter `talent_edit_override`). Steigt das Konto im Lauf auf, ist der Punkt sofort da (Meldung, Hinweis unten links im HUD).
+- Tests: Feature prüft Lernen im Lauf und die sofortige Gutschrift; Aufnahme `hud-run` mit Hinweis.
+- Dateien: `scripts/{talents,talent_v3,savegame,pause_tabs,title_menu}`, `tests/{feature,level,ui_shot}_harness.gml`, Doku (auch [[Leitbild]]).
+
 ### 2026-12-11 · Claude · K59 Ring der Elemente
 - Fertige große Knoten bekommen wieder ihren Ring: sieben Kugeln mit den Element-Symbolen, eine Version kostet 500 Partikel aus dem Elementarkonto, bleibt dauerhaft und ist umschaltbar (Code von vor K54 zurück; `node_els`, `talent_big_give` und die Knoten-Fusion entfallen). Erworbene Versionen tragen einen Goldring, die aktive dazu einen weißen; noch nicht gefundene Elemente stehen als „?“. Das Konto merkt sich gefundene Elemente, der erste Partikel meldet „Neues Element entdeckt“.
 - Auch: Absturz bei Trefferdetails der Versionen ab Element 3 behoben (`weapon_element_text`); K58-Nachtrag: Bot-Zusammenfassung zählt `fused` wieder, `analyze_career` ohne K54-Zählung.

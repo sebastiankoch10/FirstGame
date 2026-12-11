@@ -108,7 +108,7 @@ function tv3_overlap(_a,_b) {return max(0,min(_a.x+_a.w,_b.x+_b.w)-max(_a.x,_b.x
 function tv3_note(_text) {var S=tv3_state();S.note=_text;S.note_time=2.2;S.note_id=S.sel;}
 /// Values beside the talent field (user order 01.12.2026, like the equipment tab): in a run the live values of the
 /// figure, below them what the learned talents add together. Development builds: the test-point buttons at the bottom.
-function talent_dev_buttons() {return boss_test_enabled() && talent_edit_allowed();}
+function talent_dev_buttons() {return boss_test_enabled();}
 function talent_dev_rect(_L,_i) {return {x:_L.sx+12,y:_L.ay+_L.ah-104+_i*32,w:_L.sw-24,h:26};}
 function talent_stats_open() {return !variable_global_exists("talent_stats_open") || global.talent_stats_open;}
 function talent_stats_toggle_rect(_L) {return talent_stats_open() ? {x:_L.sx+_L.sw-24,y:_L.ay+12,w:18,h:24} : {x:_L.sx+2,y:_L.ay+12,w:18,h:24};}
@@ -172,14 +172,6 @@ function talent_map_step(_T,_mx,_my) {
     if(!keyboard_check(vk_shift) || S.radial!="")S.pin="";
     else if(S.pin=="" && S.focus!="")S.pin=S.focus;
     if(S.pin!=""){S.focus=S.pin;return;}
-    // in a run the tab is an overview (user 30.11.2026): talents are spent in the title menu between runs
-    if(!talent_edit_allowed()) {
-        S.focus="";S.hover_el=-2;S.radial="";
-        for(var i=0;i<array_length(nodes);i++)if(point_distance(fmx,fmy,nodes[i].x,nodes[i].y)<=nodes[i].r+5)S.focus=nodes[i].id;
-        // the note stands in the window of the clicked node (S.sel; until 06.12.2026 it was set but never shown)
-        if(click || rclick || keyboard_check_pressed(ord("R"))){global.talent_mouse_armed=false;S.sel=S.focus;tv3_note("Talente verteilst du im Titelmenue zwischen den Laeufen");fg_sfx("ui_back");}
-        return;
-    }
     if(talent_dev_buttons() && click)for(var i=0;i<3;i++){var dr=talent_dev_rect(L,i);if(point_in_rectangle(_mx,_my,dr.x,dr.y,dr.x+dr.w,dr.y+dr.h)){global.talent_mouse_armed=false;fg_sfx("ui_click");talent_test_points([10,100,-1][i]);return;}}
     if(keyboard_check_pressed(ord("R"))){if(talent_respec()){fg_sfx("spell_upgrade");feedback_toast_add("Talente zurueckgesetzt - Punkte erstattet",make_color_rgb(242,206,120));}}
     S.focus="";S.hover_el=-2;
@@ -310,9 +302,8 @@ function talent_bar_draw(_L) {
         mv3_text(px+19,py-7,txt,ink,.8);px+=ui_text_w(txt,.8)+28;}
     if(!any){mv3_text(px,py-7,"noch kein Element gefunden",soft,.8);px+=ui_text_w("noch kein Element gefunden",.8);}
     // the keys right of the counters: the longest form that leaves the counters free (seven found elements leave less room)
-    var hints=talent_edit_allowed() ? [pad_hint("Linksklick: erlernen   Rechtsklick: verlernen   Mausrad: zoomen   [R] alles zuruecksetzen","Stick: Talent waehlen   A: erlernen   X: verlernen   RT / LT: zoomen"),
-            pad_hint("Links: erlernen  Rechts: verlernen  Rad: zoomen  R: zuruecksetzen","A: erlernen  X: verlernen  RT / LT: zoomen"),pad_hint("Links: erlernen  Rechts: verlernen","A: erlernen  X: verlernen")]
-        : [pad_hint("Uebersicht - Talente verteilst du im Titelmenue   Mausrad: zoomen","Uebersicht - Talente im Titelmenue   Stick: waehlen   RT / LT: zoomen"),pad_hint("Uebersicht  Rad: zoomen","Uebersicht  RT / LT: zoomen")];
+    var hints=[pad_hint("Linksklick: erlernen   Rechtsklick: verlernen   Mausrad: zoomen   [R] alles zuruecksetzen","Stick: Talent waehlen   A: erlernen   X: verlernen   RT / LT: zoomen"),
+            pad_hint("Links: erlernen  Rechts: verlernen  Rad: zoomen  R: zuruecksetzen","A: erlernen  X: verlernen  RT / LT: zoomen"),pad_hint("Links: erlernen  Rechts: verlernen","A: erlernen  X: verlernen")];
     for(var i=0;i<array_length(hints);i++)if(x0+_L.pw-14-ui_text_w(hints[i],.74)>=px+12){mv3_text(x0+_L.pw-14,y0+31,hints[i],soft,.74,fa_right);break;}
 }
 /// Window of the node under the mouse or of the open ring (user 06.12.2026, play test 14): a fixed panel at the right
@@ -339,7 +330,7 @@ function tv3_info_draw(_L) {
     if(nid==""){if(is_struct(S.pv))S.pv=undefined;return;}
     var n=tv3_find(_L,nid);if(!is_struct(n))return;
     n=tv3_screen_node(_L,n); // the node as it is shown (zoomed and moved): the window keeps it free
-    var d=n.d,rk=talent_rank(n.id),ring=n.big && S.radial==n.id,el=ring ? (S.hover_el>=0 ? S.hover_el : S.el) : -1,el_seen=el>=0 && element_seen(el),edit=talent_edit_allowed();
+    var d=n.d,rk=talent_rank(n.id),ring=n.big && S.radial==n.id,el=ring ? (S.hover_el>=0 ? S.hover_el : S.el) : -1,el_seen=el>=0 && element_seen(el);
     var title=d.name,kind="",lines=[],keys=[],cost="",cost_col=make_color_rgb(226,232,246),cost_el=-1,act="",act_col=make_color_rgb(86,186,110),els=[]; // lighter than the menu green: small text on the dark window
     var hits=n.big ? array_length(d.hits) : 0,versions=n.big && !variable_struct_exists(d,"no_element");
     if(n.big)kind="Grosser Knoten"+(hits>1 ? " - Auto-Hits "+string(d.hits[0])+" bis "+string(d.hits[hits-1]) : (hits==1 ? " - Auto-Hit "+string(d.hits[0]) : ""));
@@ -358,7 +349,7 @@ function tv3_info_draw(_L) {
         var mv=weapon_moves(talent_class_key());
         for(var k=0;k<hits;k++){var hk=d.hits[k],have=d.max>1 ? rk>k : rk>0;array_push(lines,(have ? "[x] " : "[ ] ")+"Auto-Hit "+string(hk)+": "+mv[hk-1].name);keys[array_length(lines)-1]="hit:"+string(hk);}
         if(versions)els=talent_big_elements();
-        if(rk>=d.max && versions && edit && !ring)act="Klick: Element waehlen";
+        if(rk>=d.max && versions && !ring)act="Klick: Element waehlen";
     } else {
         var fk=variable_struct_get_names(d.fx),fkey=array_length(fk)>0 ? "fx:"+fk[0] : "";
         if(rk>0){array_push(lines,"Jetzt: "+tv3_plain(talent_effect_text(d,rk)));keys[array_length(lines)-1]=fkey;}
@@ -371,9 +362,7 @@ function tv3_info_draw(_L) {
         else if(!n.big){cost="Voll ausgebaut";cost_col=mv3_col("green");}
     }
     // the keys of the open ring stand in the window, also while an element is shown (until 06.12.2026 a bar in the field that the window covered)
-    if(ring && edit)act=pad_hint("Klick: Element waehlen   Esc, Rechtsklick oder daneben klicken: schliessen","A: Element waehlen   B, X oder A daneben: schliessen");
-    // in a run nothing is learned or chosen here (user 30.11.2026): said in the window, not offered as a click
-    if(!edit){act="Im Lauf nur zum Ansehen: Talente und Elemente waehlst du im Titelmenue zwischen den Laeufen.";act_col=make_color_rgb(150,162,196);}
+    if(ring)act=pad_hint("Klick: Element waehlen   Esc, Rechtsklick oder daneben klicken: schliessen","A: Element waehlen   B, X oder A daneben: schliessen");
     var rank_txt=d.max>1 ? "Rang "+string(rk)+" / "+string(d.max) : (rk>0 ? "Erlernt" : "");
     var note=S.note_time>0 && variable_struct_exists(S,"note_id") && S.note_id==n.id ? S.note : "",sc=.82,any_key=false;
     for(var i=0;i<array_length(keys);i++)if(is_string(keys[i]) && keys[i]!="")any_key=true;

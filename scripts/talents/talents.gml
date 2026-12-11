@@ -269,16 +269,6 @@ function talent_persistent() {
 /// level points only last for the current run. Investing uses meta points first, so progress is kept.
 /// talent_ranks = effective ranks (meta + run); talent_ranks_meta = the permanent part that is saved.
 function talent_rank_meta(_id) {return variable_global_exists("talent_ranks_meta") && variable_struct_exists(global.talent_ranks_meta,_id) ? global.talent_ranks_meta[$ _id] : 0;}
-/// Respec: all spent points of the current class (general + class tree) come back, ranks reset.
-/// Talents are spent between runs in the title menu (user 30.11.2026); in a run the talent tab is an overview. Test
-/// mode and review scenarios set their builds up inside the run; tests that drive the
-/// tab in a run set global.talent_edit_override.
-function talent_edit_allowed() {
-    if(variable_global_exists("talent_edit_override") && global.talent_edit_override)return true;
-    if(dev_session_active())return true;
-    if(run_life_pending())return true; // after a lost life talents are spent in the pause (scripts/run_lives)
-    return !(variable_global_exists("round_active") && global.round_active);
-}
 /// Points of the account for the class in play (since 30.11.2026): one per account level (scripts/savegame) minus what
 /// this class has spent. Points granted inside a session (tests, test helpers) stay on top.
 function talent_account_sync() {
@@ -287,6 +277,9 @@ function talent_account_sync() {
     global.talent_points_meta=max(0,savegame_points_total()-global.talent_spent_meta);
     global.talent_points=global.talent_points_meta+extra;
 }
+/// Respec: all spent points of the current class (general + class tree) come back, ranks reset.
+/// Talents are spent and reset at any time, in the title menu and in a run through the pause (user 10.12.2026,
+/// K60; until then the tab of a run was an overview).
 function talent_respec() {
     if(global.talent_spent<=0)return false;
     global.talent_points+=global.talent_spent;global.talent_points_meta+=global.talent_spent_meta;
@@ -608,10 +601,13 @@ function talent_hit_detail(_k) {
 }
 /// HUD hint while talent points are unspent.
 function talent_hud_draw() {
-    if(!variable_global_exists("talent_points") || global.talent_points<=0 || !talent_edit_allowed())return; // in a run talents cannot be spent
+    if(!variable_global_exists("talent_points") || global.talent_points<=0)return;
     var gh=display_get_gui_height(),pulse=.55+.45*sin(current_time/180);
+    var txt="Talentpunkte: "+string(global.talent_points)+"  [T]";
     draw_set_halign(fa_left);draw_set_valign(fa_top);
+    // since K60 the hint stands over the world during play: a dark outline like the life number keeps it readable on light ground
+    draw_set_color(HUD_INK);for(var d=0;d<4;d++)ui_text(14+(d==0)-(d==1),gh-28+(d==2)-(d==3),txt);
     draw_set_color(merge_color(make_color_rgb(242,206,120),c_white,pulse*.3+(global.talent_flash>0 ? .3 : 0)));
-    ui_text(14,gh-28,"Talentpunkte: "+string(global.talent_points)+"  [T]");
+    ui_text(14,gh-28,txt);
     draw_set_color(c_white);
 }

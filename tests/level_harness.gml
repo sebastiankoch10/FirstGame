@@ -48,7 +48,7 @@ function lv_menu_tick() {
         if(screens[global.lv_menu_k]=="talents") {
             if(global.lv_menu_wait==5){var tp=talent_node_pos(talent_menu_layout(),talent_find("g_scav"));global.lv_gx=tp.x;global.lv_gy=tp.y;global.lv_talent_rank=talent_rank("g_scav");talent_grant(1);}
             if(global.lv_menu_wait==4)global.lv_mouse_press=mb_left;
-            if(global.lv_menu_wait==2){lv_check(talent_edit_allowed() && talent_rank("g_scav")==global.lv_talent_rank+1,"title talent screen: a click on an orb learns the talent");global.lv_gx=-100;global.lv_gy=-100;}
+            if(global.lv_menu_wait==2){lv_check(talent_rank("g_scav")==global.lv_talent_rank+1,"title talent screen: a click on an orb learns the talent");global.lv_gx=-100;global.lv_gy=-100;}
         }
         if(global.lv_menu_wait>0)return;
         global.lv_stage=0;

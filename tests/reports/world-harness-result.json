@@ -7,7 +7,7 @@
       "arrive": 1009.0,
       "sidesteps": 0.0,
       "gate": 1.0,
-      "step_us_max": 18898.0
+      "step_us_max": 21235.0
     },
     "crowd": {
       "waves": 1.0,
@@ -39,7 +39,7 @@
     "temple": {
       "arrive": 1538.0,
       "gate": 3.0,
-      "step_us_max": 20309.0
+      "step_us_max": 21109.0
     },
     "still": {
       "arrive": 1888.0,
@@ -49,7 +49,7 @@
     }
   },
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261211-064007",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261211-074533",
   "exceptions": [],
   "captures": [],
   "test_type": "native Windows VM, injected input; not manual play"

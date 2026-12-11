@@ -56,11 +56,11 @@
     "seq_P3_5_seconds": 25.05,
     "seq_P3_6_seconds": 23.366666666666667,
     "seq_P3_7_seconds": 23.0,
-    "seq_natural_sequences": 1.0,
     "seq_P4_8_seconds": 31.716666666666665,
-    "seq_natural_regular": 1.0,
     "seq_P4_9_seconds": 28.916666666666668,
-    "seq_P4_10_seconds": 28.95
+    "seq_P4_10_seconds": 28.95,
+    "seq_natural_sequences": 1.0,
+    "seq_natural_regular": 1.0
   },
   "passed": true,
   "checks": 287.0,
@@ -1229,7 +1229,7 @@
   ],
   "failures": [],
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\boss\\20261211-005257",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\boss\\20261211-071930",
   "exceptions": [],
   "captures": [
     "behemoth-A2-P3.png",

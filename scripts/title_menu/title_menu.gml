@@ -289,7 +289,7 @@ function title_talents_draw() {
         mv3_button(r.x,r.y,r.w,r.h,i==nc ? "Zurueck" : names[i],i==ci ? 2 : (mv3_hover(r.x,r.y,r.w,r.h) ? 1 : 0),1);
     }
     talent_map_draw(pause_tabs_layout());
-    mv3_text(L.fx+26,L.bar_y+9,"Talente verteilst du hier, zwischen den Laeufen. Shift haelt das Fenster eines Knotens fest.",mv3_col("ivory"),.85);
+    mv3_text(L.fx+26,L.bar_y+9,"Talente verteilst du hier oder im Lauf in der Pause (T). Shift haelt das Fenster eines Knotens fest.",mv3_col("ivory"),.85);
     draw_set_alpha(1);draw_set_color(c_white);draw_set_halign(fa_left);draw_set_valign(fa_top);
 }
 function title_note_draw() {

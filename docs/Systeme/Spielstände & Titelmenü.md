@@ -24,7 +24,7 @@ Drei Spielstände mit automatischem Speichern, die Erfahrung des Spielstands (Ko
   - Zufall je Programmstart (seit 06.12.2026, [[DECISIONS]]): Beim Laden des Skripts ruft das echte Projekt `randomize()` auf (`game_project_name=="FirstGame"`). Testkopien und Simulationen heißen anders und behalten die feste Zufallsfolge von GameMaker.
   - Talente im Titel: `title_talents_open/class/close/step/draw` nutzen `talent_map_step` / `talent_map_draw` aus `scripts/talent_v3`; Reiter je Klasse. Testpunkte stehen seit 01.12. in der Werte-Spalte des Talentfensters (`talent_test_points`, Entwicklungs-Builds).
   - Talentbaum-Entwurf (seit 01.12., Entwicklungs-Builds): Eintrag „Talentbaum-Entwurf“, `menu_mode` `talent_editor`, `tte_step` / `tte_draw` aus `scripts/talent_tree_v4` ([[Talente]]).
-- Talente ([[Talente]]): `talent_account_sync` (freie Punkte = Punkte des Kontos − Ausgegebenes der Klasse), `talent_edit_allowed` (im Lauf nur Übersicht; Testmodus, Review, nach einem verlorenen Leben (`run_life_pending`) und `global.talent_edit_override` dürfen), `talent_on_level` / `talent_on_boss_defeated` geben nur noch im Altmodus Punkte.
+- Talente ([[Talente]]): `talent_account_sync` (freie Punkte = Punkte des Kontos − Ausgegebenes der Klasse), Talente verteilt man überall (seit K60, 11.12.; vorher sperrte `talent_edit_allowed` den Lauf); `savegame_xp_add` gleicht beim Stufenaufstieg des Kontos sofort ab und meldet „Kontostufe N: +1 Talentpunkt [T]“, `talent_on_level` / `talent_on_boss_defeated` geben nur noch im Altmodus Punkte.
 - Hauptliste: `menu_labels("main")` und `menu_activate` in `scripts/gameplay` (Eintrag 0 „Spielen“, die übrigen über die Beschriftung).
 
 ## Verhalten

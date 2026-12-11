@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, leitbild]
-updated: 2026-12-10
+updated: 2026-12-11
 status: verbindlich (global, höchster Rang unter den Designdokumenten)
 ---
 # Leitbild: globale Designphilosophie
@@ -48,7 +48,7 @@ Das langfristige Ziel (Auftrag 25.11.):
 
 - **Entschieden (Nutzer, 25.11.): beides.**
   - Das Run-Format bleibt (30 Minuten, automatische Angriffe).
-  - **Dazu kommt Fortschritt zwischen den Runs:** Talentpunkte kommen aus der Erfahrung des Spielstands und gelten für alle Klassen; jede Klasse verteilt sie in ihrem eigenen Baum, nur im Titelmenü, und kann ihn dort jederzeit zurücksetzen (seit 30.11.; vorher Punkte je Klasse aus den Läufen). Ausrüstung bleibt je Spielstand und Klasse. Details: [[Progression & Builds]].
+  - **Dazu kommt Fortschritt zwischen den Runs:** Talentpunkte kommen aus der Erfahrung des Spielstands und gelten für alle Klassen; jede Klasse verteilt sie in ihrem eigenen Baum und kann ihn jederzeit zurücksetzen, im Titelmenü und seit 10.12. (Nutzer) auch mitten im Lauf über die Pause; ein Punkt ist sofort da, wenn das Konto eine Stufe aufsteigt (seit 30.11. Punkte aus dem Spielstand; vorher je Klasse aus den Läufen). Ausrüstung bleibt je Spielstand und Klasse. Details: [[Progression & Builds]].
   - ~~Manuelles Zielen ist weiterhin nicht vorgesehen.~~ **Ersetzt am 28.11. (Nutzerentscheidung):** Die Klassenwaffe (Auto-Hit) greift weiter automatisch an. ~~Die drei aktiven Fähigkeiten löst der Spieler per Taste aus~~ **Nach dem ersten Spieltest am selben Tag zurückgenommen (Nutzerentscheidung):** Auch die drei aktiven Fähigkeiten lösen automatisch aus, kein Tastendruck; Ziel ist der nächste Gegner ([[Progression & Builds]], Abschnitt „Elementarsystem“).
 
 ### Kampagne und Laufkurve (Nutzerauftrag 29.11.2026)
@@ -62,7 +62,7 @@ Das langfristige Ziel (Auftrag 25.11.):
   - **Große Stärkesprünge** kommen aus den Auto-Hit-Stufen der großen Talentknoten, nicht aus kleinen Werten. Dafür kommen je Akt weitere große Knoten dazu ([[Progression & Builds]]). ~~Auto-Hits machen dabei nur 30–40 % des Schadens, den Großteil die Zauber; große Knoten bringen trotzdem neue Hit-Stufen (Nutzer 30.11.; [[Progression & Builds]], „Gesamtplan“).~~ Ersetzt am 02.12.: kein fester Anteil; Auto-Hits sind das Können, Zauber der Build (Abschnitt 2).
   - **Roguelike-Gefühl (30.11. abends):** Jeder Lauf soll sich durch zufällige Angebote neu anfühlen. Einige Versuche je Level sind gewollt, langweilig darf es nicht werden.
   - **Spielstände (30.11. abends):** automatisches Speichern ohne Speichern-Knopf, auch Alt+F4 verliert nichts; mehrere Spielstände (1, 2, 3).
-  - **Lauf-Ende:** Sieg, Tod und Abbruch (auch Alt+F4 oder zurück ins Titelmenü) zählen gleich: Alle gesammelten Elementarpartikel werden am Ende gutgeschrieben, nichts ist umsonst. Talente verteilt man nur im Titelmenü ([[Progression & Builds]]).
+  - **Lauf-Ende:** Sieg, Tod und Abbruch (auch Alt+F4 oder zurück ins Titelmenü) zählen gleich: Alle gesammelten Elementarpartikel werden am Ende gutgeschrieben, nichts ist umsonst. Talente verteilt man jederzeit, auch im Lauf ([[Progression & Builds]]; bis 10.12. nur im Titelmenü).
   - **Spielstart:** Beim Start zeigt ein kurzer Vorspann bzw. Ladebildschirm („FirstGame“), während das Spiel lädt; so wirkt der Start nicht langsam und der erste Lauf ruckelt nicht (Nutzer 30.11.).
   - **Klassen:** Alle Klassen kommen etwa gleich schnell durch; einzelne Level oder Bosse dürfen eine Klasse bevorzugen.
   - Maßstab ist das Spielgefühl des Walds vom 30.11. (Nutzer: „fühlt sich gut an“). Es wird auf die übrigen Level übertragen; die Zahlen dafür entstehen aus Simulationen ganzer Spielstände, nicht aus Schätzungen ([[Tests & QA]]).

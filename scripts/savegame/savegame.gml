@@ -113,7 +113,11 @@ function savegame_xp_add(_xp) {
     if(_xp<=0 || dev_session_active())return;
     var s=savegame_state();if(!s.run_open)return;
     var gain=_xp*level_def().xp_mult; // later levels of the campaign give more experience (campaign_config)
-    s.xp+=gain;s.run_xp+=gain;s.dirty=true;
+    var n0=savegame_level_of(s.xp);s.xp+=gain;s.run_xp+=gain;s.dirty=true;
+    // a new account level is a talent point at once: talents are spent at any time, also in a run (K60)
+    var n1=savegame_level_of(s.xp);if(n1<=n0)return;
+    talent_account_sync();global.talent_flash=3;fg_sfx("spell_upgrade");
+    feedback_toast_add("Kontostufe "+string(n1)+": +"+string(n1-n0)+" Talentpunkt"+(n1-n0>1 ? "e" : "")+"  [T]",make_color_rgb(242,206,120));
 }
 function savegame_step(_dt) {
     var s=savegame_state();if(!s.dirty)return;
