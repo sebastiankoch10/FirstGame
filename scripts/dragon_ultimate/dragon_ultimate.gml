@@ -298,7 +298,7 @@ function dult_arena_draw() {
     draw_set_color(make_color_rgb(10,4,2));draw_primitive_begin(pr_trianglestrip);
     for(var i=0;i<=48;i++){var a=i*7.5;draw_vertex_colour(A.x+lengthdir_x(r+18,a),A.y+lengthdir_y(r+18,a),make_color_rgb(10,4,2),.38*rise);draw_vertex_colour(A.x+lengthdir_x(r+1600,a),A.y+lengthdir_y(r+1600,a),make_color_rgb(10,4,2),.5*rise);}
     draw_primitive_end();draw_set_alpha(1);
-    if(kind=="dragon" && w3_on() && dragon3d_owner()==A.owner){draw_set_color(c_white);return;} // the dragon's wall is a 3D body (scripts/dragon3d)
+    if(kind=="dragon"){draw_set_color(c_white);return;} // the dragon's wall is a 3D body (scripts/dragon3d)
     gpu_set_blendmode(bm_add);for(var i=0;i<16;i++){var a=i*22.5;hz_soft_glow(A.x+lengthdir_x(r,a),A.y+lengthdir_y(r,a)-10,46,pal[1],.16*rise);}gpu_set_blendmode(bm_normal);
     var n=round(clamp(r*2*pi/9,30,300)*q);
     for(var pass=0;pass<2;pass++) {

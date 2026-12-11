@@ -1,8 +1,13 @@
 ---
 tags: [log]
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
+
+### 2026-12-12 · Claude · Drache: alter 2D-Code gelöscht
+- Zweiter Teil des Auftrags: alle Pixelbilder des Drachen, die seit 11.12. abgeschaltet waren, sind gelöscht (Flächen und Warnungen in `hazard_looks`, Tiefenbilder in `hazard_depth` samt `hzd_draw`, `dragon_encounter_draw` und die Bilder in `dragon_encounter`, `vfx_fire_tongue`/`vfx_fire_strip`, Drachenzweige in `boss_choreo`, `fx_attacks`, `fx_world`, Kennung `dragon` der Geometrie); Liste in [[Bosse]] „Drache als 3D-Körper“. Spielverhalten unverändert.
+- Tests: Kompilieren PASS; docs, effects, anchors, static PASS (Aufräumen, Build-Suiten nicht erneut). Prüfer `qa`: zwei Doku-Zeilen, eine übrige Kennung und ein toter Staubzweig in `fx_attacks` nachgezogen.
+- Dateien: `scripts/hazard_depth`, `hazard_looks`, `boss_choreo`, `boss_framework_v2`, `boss_hazards_v2`, `hazard_fx`, `dragon_encounter`, `dragon_boss`, `fx_world`, `fx_attacks`, `dragon_ultimate`, `objects/ObjectController/Draw_73.gml`, `tests/scene_harness.gml`, `tests/tools/vfx/effect_exceptions.json`; Doku Bosse, Telegraphs, Licht/Wetter/Effekte, Effekt-Bestand, Boss-Design, Fähigkeiten/VFX.
 
 ### 2026-12-11 · Claude · Drache als 3D-Körper (Konzepte von Codex eingebaut)
 - Alle 17 Attacken des Drachen sind in jedem 3D-Level 3D-Körper nach der Konzeptauswahl ([[Boss-Design]] E2a): gemeinsame Schicht `scripts/boss3d` mit Shader `sh_boss3d` (die Hydra nutzt ihre Netze mit), Körper in `scripts/dragon3d`. Vorläufer über die ganze Warnzeit, Abklingen zu Glut, der Held bleibt sichtbar. Die alten Bilder sind im 3D-Level abgeschaltet; ihr Code wird im nächsten Commit gelöscht.

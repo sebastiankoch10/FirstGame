@@ -106,41 +106,6 @@
    "status": "Einbau offen",
    "grund": "flaeche, einschlag, kernblitz, ring_nova, Bausteine"
   },
-  "dragon_boss.vfx_fire_strip": {
-   "max": 1,
-   "status": "Einbau offen",
-   "grund": "flammenteppich (von Codex geliefert 06.12., Paket 1)"
-  },
-  "dragon_boss.vfx_fire_tongue": {
-   "max": 3,
-   "status": "Einbau offen",
-   "grund": "flammenteppich (von Codex geliefert 06.12., Paket 1)"
-  },
-  "dragon_encounter.dragon_mouth_gather": {
-   "max": 2,
-   "status": "Einbau offen",
-   "grund": "beschwoerung"
-  },
-  "dragon_encounter.dragon_wind_gust_draw": {
-   "max": 1,
-   "status": "Einbau offen",
-   "grund": "einschlag, brockenwurf, flug, wirbel, glutwind"
-  },
-  "dragon_encounter.vfx_eruption": {
-   "max": 6,
-   "status": "Einbau offen",
-   "grund": "einschlag, brockenwurf, flug, wirbel, glutwind"
-  },
-  "dragon_encounter.vfx_meteor": {
-   "max": 3,
-   "status": "Einbau offen",
-   "grund": "meteor (von Codex geliefert 06.12., Paket 1)"
-  },
-  "dragon_encounter.vfx_wind_spiral": {
-   "max": 6,
-   "status": "Einbau offen",
-   "grund": "einschlag, brockenwurf, flug, wirbel, glutwind"
-  },
   "dragon_ultimate.dult_arena_draw": {
    "max": 1,
    "status": "Einbau offen",
@@ -266,11 +231,6 @@
    "status": "Einbau offen",
    "grund": "wirbel_gross (Bausteine des Tornados) (von Codex geliefert 06.12., Paket 1)"
   },
-  "hazard_depth.hzd_slam_warning": {
-   "max": 1,
-   "status": "bleibt",
-   "grund": "Warn- und Trefferfläche"
-  },
   "hazard_depth.hzd_stroke": {
    "max": 4,
    "status": "Einbau offen",
@@ -326,37 +286,17 @@
    "status": "Einbau offen",
    "grund": "flammenteppich (von Codex geliefert 06.12., Paket 1)"
   },
-  "hazard_looks.hz_act_eruption": {
-   "max": 2,
-   "status": "Einbau offen",
-   "grund": "feuersaeule (von Codex geliefert 06.12., Paket 1)"
-  },
   "hazard_looks.hz_act_flame": {
    "max": 10,
    "status": "Einbau offen",
    "grund": "flammenteppich (von Codex geliefert 06.12., Paket 1)"
-  },
-  "hazard_looks.hz_act_magma": {
-   "max": 2,
-   "status": "Einbau offen",
-   "grund": "bodenmal, nachgluehen, glutwind, magma"
   },
   "hazard_looks.hz_act_spikes": {
    "max": 4,
    "status": "Einbau offen",
    "grund": "kristallsprung"
   },
-  "hazard_looks.hz_act_spiral": {
-   "max": 1,
-   "status": "Einbau offen",
-   "grund": "flammenteppich (von Codex geliefert 06.12., Paket 1)"
-  },
   "hazard_looks.hz_act_streaks": {
-   "max": 2,
-   "status": "Einbau offen",
-   "grund": "flammenteppich (von Codex geliefert 06.12., Paket 1)"
-  },
-  "hazard_looks.hz_act_swipe": {
    "max": 2,
    "status": "Einbau offen",
    "grund": "flammenteppich (von Codex geliefert 06.12., Paket 1)"
@@ -396,11 +336,6 @@
    "status": "Einbau offen",
    "grund": "kette, veraestelung, Himmelsblitz"
   },
-  "hazard_looks.hz_meteor_rock": {
-   "max": 8,
-   "status": "Einbau offen",
-   "grund": "meteor (von Codex geliefert 06.12., Paket 1)"
-  },
   "hazard_looks.hz_pre_cast": {
    "max": 4,
    "status": "bleibt",
@@ -415,11 +350,6 @@
    "max": 1,
    "status": "Einbau offen",
    "grund": "flammenteppich (von Codex geliefert 06.12., Paket 1)"
-  },
-  "hazard_looks.hz_pre_meteor": {
-   "max": 1,
-   "status": "Einbau offen",
-   "grund": "meteor (von Codex geliefert 06.12., Paket 1)"
   },
   "hazard_looks.hz_pre_render": {
    "max": 1,

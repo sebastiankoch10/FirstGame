@@ -106,40 +106,6 @@ function dragon_draw(_b) {
     else draw_sprite_ext(a.sprite,a.frame,_b.x,_b.y-lift,sx*_b.dragon_facing,sy,0,col,alpha);
     _b.dragon_anim=a.action;_b.dragon_frame=a.frame;draw_set_color(c_white);draw_set_alpha(1);
 }
-/// Fire tongue: dark-red edge, orange body, yellow core and a white-hot centre line as flat bands whose width
-/// breathes along the length (rolling flame), edge licks and embers from a deterministic hash, a muzzle burst at the
-/// origin. Width follows the hitbox width (_w), so what burns is what you see.
-function vfx_fire_tongue(_x,_y,_ang,_len,_w,_t,_alpha) {
-    if(_alpha<=0 || _len<4)return;
-    var n=max(6,ceil(_len/6)),tick=floor(_t*24),pal=vfx_palette(1),core=make_color_rgb(255,232,140),hot=make_color_rgb(255,250,226);
-    var bands=[[1,pal[0],.95],[.78,pal[1],1],[.42,core,1],[.14,hot,1]];
-    if(vfx_quality()>0){gpu_set_blendmode(bm_add);vfx_fire_strip(_x,_y,_ang,_len,_w*1.45,n,_t,tick,pal[1],.16*_alpha,0);gpu_set_blendmode(bm_normal);}
-    for(var b=0;b<4;b++)vfx_fire_strip(_x,_y,_ang,_len,max(b==3 ? 2 : 3,_w*bands[b][0]),n,_t,tick,bands[b][1],bands[b][2]*_alpha,b);
-    // embers drifting off the edges
-    var cnt=vfx_quality()==0 ? 6 : 14;
-    for(var e=0;e<cnt;e++) {
-        var q=frac(e*.618+_t*.9),d=_len*q,side=(e mod 2) ? 1 : -1,off=_w*.5*(.7+.6*abs(vfx_hash(e,tick div 3)))+q*10;
-        vfx_px(_x+lengthdir_x(d,_ang)+lengthdir_x(off*side,_ang+90),_y+lengthdir_y(d,_ang)+lengthdir_y(off*side,_ang+90),e mod 3==0 ? 2 : 1,e mod 2 ? core : pal[1],_alpha*(1-q));
-    }
-    // muzzle burst
-    var r=_w*.32+2*sin(_t*30);
-    draw_set_alpha(_alpha);draw_set_color(core);draw_circle(round(_x),round(_y),max(2,r),false);
-    draw_set_color(hot);draw_circle(round(_x),round(_y),max(1,r*.5),false);
-    draw_set_alpha(1);draw_set_color(c_white);
-}
-/// One flat band of the tongue: width rises from the mouth, rolls with time and narrows towards the tip.
-function vfx_fire_strip(_x,_y,_ang,_len,_w,_n,_t,_tick,_col,_alpha,_layer) {
-    draw_set_color(_col);draw_set_alpha(min(1,_alpha));
-    draw_primitive_begin(pr_trianglestrip);
-    for(var i=0;i<=_n;i++) {
-        var u=i/_n,d=_len*u,prof=min(1,.35+u*2.6)*(1-.4*max(0,u-.7)/.3);
-        var roll=1+.14*sin(d*.045-_t*13+_layer)+.07*vfx_hash(i,_tick+_layer*7),hw=max(1,_w*.5*prof*roll);
-        var cx=_x+lengthdir_x(d,_ang),cy=_y+lengthdir_y(d,_ang);
-        draw_vertex(round(cx+lengthdir_x(hw,_ang+90)),round(cy+lengthdir_y(hw,_ang+90)));
-        draw_vertex(round(cx-lengthdir_x(hw,_ang+90)),round(cy-lengthdir_y(hw,_ang+90)));
-    }
-    draw_primitive_end();
-}
 /// Editable mouth anchors from source pose annotations and import transform.
 function dragon_art_anchor(_action,_frame) {
  static data={charge:[[160, -342.18], [170, -312.18]],breath_up:[[190, -362.18]],breath:[[200, -292.18], [225, -252.18]],breath_down:[[210, -230.8]]};

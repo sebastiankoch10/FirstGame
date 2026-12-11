@@ -247,6 +247,6 @@ function boss_encounter_next(_b,_dt) {
     }
     bc_seq_regular(_b);
 }
-/// What belongs to the body of the running encounter and is no hazard (bv2_hazards_draw draws every hazard): energy at
-/// the dragon's mouth and its wind gust, the pact line of the twins.
-function boss_encounter_draw(_b) {if(_b.v2_kind=="dragon")dragon_encounter_draw(_b);else if(_b.v2_kind=="hydra")hydra_glow_draw(_b);else bv2_encounter_draw(_b);}
+/// What belongs to the body of the running encounter and is no hazard (bv2_hazards_draw draws every hazard): the pact
+/// line of the twins, the glow of the hydra. The dragon draws all of it as 3D bodies (scripts/dragon3d).
+function boss_encounter_draw(_b) {if(_b.v2_kind=="dragon")return;if(_b.v2_kind=="hydra")hydra_glow_draw(_b);else bv2_encounter_draw(_b);}

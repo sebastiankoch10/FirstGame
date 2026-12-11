@@ -17,13 +17,6 @@ function hz_look_warning(_h,_col) {
     if(k=="forest_fairy" || k=="forest_wisp"){telegraph_draw(g,_col,k=="forest_fairy" ? 6 : 2,"flames");return true;} // forest enemies: motes of their light gather in the circle
     if(k=="mini_cast"){hz_pre_cast(_h,_col);return true;} // a bullet fan gathers at the caster, no sector on the ground
     if(k=="elite_slam"){telegraph_draw(g,_col,5);telegraph_draw(g,_col,5,"shadow");return true;} // the full warning, in it the shadow of the leaping elite grows (user 08.12.2026: clearer)
-    if(k=="dragon_twister"){hzd_twister_warning(_h);return true;} // a small funnel forms where the tornado will rise
-    if(k=="dragon_slam"){hzd_slam_warning(_h);return true;} // no circle: dust gathers at the dragon's feet (user 02.12.2026)
-    // dragon (pilot): the attack is the warning - precursors instead of a marker (hz_pre_render)
-    if(string_pos("dragon_",k)==1){var look=hz_dragon_look(_h);if(look!=""){
-        var w=g;if(variable_struct_exists(_h,"warn_g")){w=_h.warn_g;w.elapsed=_h.age;w.duration=_h.warning;w.height=_h.height;}
-        var ex=variable_struct_exists(_h,"sweep_from") ? {from:_h.sweep_from,to:_h.sweep_to} : undefined;
-        telegraph_draw(w,_col,1,look,ex);return true;}}
     if(variable_struct_exists(_h,"warn_g")){var w=_h.warn_g;w.elapsed=_h.age;w.duration=_h.warning;telegraph_draw(w,_col,hz_element_of(k));return true;}
     if(k=="mini_lob") {
         telegraph_draw(g,_col,1,"shadow"); // the shadow of the lobbed shot grows on its landing circle
@@ -41,7 +34,6 @@ function hz_lob_ball(_h) {
 function hz_look_active(_h,_age,_col) {
     var k=_h.kind,g=_h.g;
     if(dragon3d_owns(_h))return true; // drawn as 3D bodies (scripts/dragon3d)
-    if(string_pos("dragon_",k)==1 && hz_dragon_active(_h,_age))return true; // the attack itself (hz_act_*)
     if(k=="env_thorns" || k=="mini_thorns"){hz_act_thorns(g,_age,_h.active,round(g.x*.37+g.y*.71));return true;}
     if(k=="forest_fairy" || k=="forest_wisp")return true; // the burst is the effect picture of the enemy (forest_fx_add)
     // the twins' fire-and-ice ring: darkened ground under the band of the technique book, fire on the left half, ice on the
@@ -80,17 +72,12 @@ function hz_look_activate(_h) {
         // once washed out the screen, recording 27.11.)
         if(!variable_instance_exists(o,"enc_sfx_at") || o.enc_sfx_at!=o.v2_clock){fg_sfx(k=="dragon_meteor" ? "dragon_meteor" : "dragon_magma");o.enc_sfx_at=o.v2_clock;light_flash(g.x,g.y,min(300,g.radius*1.6+40),style_ramp(1,1)[2],.7,.3,.02);}
         else light_pulse(g.x,g.y,220,style_ramp(1,1)[2],.6,.25);
-        if(dragon3d_owns(_h))return true; // a 3D body shows the eruption (scripts/dragon3d): no painted tornado or impact
-        if(k=="dragon_magma")hzd_spawn(o,g.x,g.y,g.radius,_h.active,round(g.x*.37+g.y*.71)+round(g.radius)); // fire tornado (scripts/hazard_depth)
-        // the impact of the technique book in the damage frame (K46 Block 4): Stufe 6, enemy fire
-        tech_fx_add("einschlag",g.x,g.y,1,1,.55,2,tech_fill("einschlag",1,g.radius),1,0,1);
-        return true;
+        return true; // a 3D body shows the eruption (scripts/dragon3d)
     }
     switch(k) {
         case "mini_charge":fg_sfx("dragon_slam");return true;
         case "mini_thorns":case "env_thorns":{fg_sfx("swamp_1");repeat(fxp_n(8)){var a=vfx_random(360);fxp_add(g.x+lengthdir_x(vfx_random(g.radius),a),g.y+lengthdir_y(vfx_random(g.radius),a),lengthdir_x(40,a),-vfx_random_range(20,50),vfx_random_range(.4,.7),5,vfx_choose(3,4),FXP_PUFF,FXP_LIT,-6,2,.2,.7);}return true;}
-        case "dragon_slam":{fg_sfx("dragon_slam");var so=_h.ring_origin;if(dragon3d_owns(_h))return true; // Bodeneinschlag: impact of the technique book in earth with its dust ring (K46); in 3D a body (scripts/dragon3d)
-            tech_fx_add("einschlag",so.x,so.y,5,1,.55,2,2,1,0,1);tech_fx_add("staubkranz",so.x,so.y,5,0,.7,2,1,1,0,1);return true;}
+        case "dragon_slam":fg_sfx("dragon_slam");return true; // Bodeneinschlag: the wave is a 3D body (scripts/dragon3d)
         case "dragon_twister":return true; // the fire whirl's own sound plays at the release
         case "dragon_vortex":fg_sfx("dragon_vortex");return true;
         case "dragon_arc":case "dragon_bite":case "dragon_tail":case "dragon_beam_line":return true; // the breath/strike light comes from the dragon's state change
@@ -101,7 +88,7 @@ function hz_look_activate(_h) {
         // the twins' ice nova runs out as the nova ring of the technique book (K46, second delivery); its light stays generic
         case "twins_ice_nova":tech_fx_add("ring_nova",g.x,g.y,2,1,.6,2,1,1,0,1);return false; // the nova ring in its drawn size (06.12.2026; twice until then); the two ring novas carry the ring band while they hit (hz_look_active)
         case "dragon_meteor_cell":{var vr=combat_view_rect(),vx=(vr.left+vr.right)*.5,vy=(vr.top+vr.bottom)*.5;fg_sfx("dragon_meteor");light_flash(vx,vy,420,style_ramp(1,1)[2],.7,.3,.02);fx_shock(vx,vy,260,3,.3);return true;}
-        case "dragon_cone":case "dragon_fire_ring":case "dragon_meteor_ring":case "dragon_magma_cell":{
+        case "dragon_cone":case "dragon_fire_ring":case "dragon_meteor_ring":{
             if(k=="dragon_fire_ring" && (!variable_instance_exists(o,"enc_sfx_at") || o.enc_sfx_at!=o.v2_clock)){o.enc_sfx_at=o.v2_clock;fg_sfx("dragon_wall");} // one crackle per ring (the cue of the former labyrinth)
             // one soft light per attack frame: three cones igniting together flashed the screen white (visual-qa 27.11.)
             if(!variable_instance_exists(o,"enc_light_at") || o.enc_light_at!=o.v2_clock){o.enc_light_at=o.v2_clock;var cx=g.x,cy=g.y;if(g.shape=="sector"){cx+=lengthdir_x(min(g.radius,500)*.4,g.angle);cy+=lengthdir_y(min(g.radius,500)*.4,g.angle);}light_pulse(cx,cy,320,style_ramp(1,1)[2],.8,.3);}
@@ -138,16 +125,15 @@ function hz_band_ring(_g,_el,_row,_age,_active,_a0=0,_a1=360) {
     tech_band_ring("ring_band",_g.x,_g.y,r0+min(18,bw*.3),_el,_row,_age,k,1,b0,b1);
     return true;
 }
-/// Falling bodies (Fall, Techniken & Farben 2.4): meteors of the dragon and the twins, the ice rain, start the fall of the
-/// technique book so its damage column meets the impact (the warning pictures are off since 03.12.2026, the fall shows
-/// what comes from above).
+/// Falling bodies (Fall, Techniken & Farben 2.4): meteors of the twins and the ice rain start the fall of the technique
+/// book so its damage column meets the impact (the warning pictures are off since 03.12.2026, the fall shows what comes
+/// from above). The dragon's meteor falls as a 3D body (scripts/dragon3d).
 function hz_tech_pre(_h) {
     var k=_h.kind;
     if(_h.activated || variable_struct_exists(_h,"tech_pre") || !is_string(k))return;
-    if(k!="dragon_meteor" && k!="twins_meteor" && k!="twins_ice_rain")return;
-    if(dragon3d_owns(_h))return; // the dragon's meteor falls as a 3D body (scripts/dragon3d)
+    if(k!="twins_meteor" && k!="twins_ice_rain")return;
     if(_h.age<_h.warning-tech_fx_lead(.6))return;
-    _h.tech_pre=true;var row=k=="dragon_meteor" ? 1 : 0;
+    _h.tech_pre=true;var row=0;
     tech_fx_add("fall",_h.g.x,_h.g.y,hz_element_of(k),row,.6,0,tech_fill("fall",row,_h.g.radius),1,0,1);
 }
 /// Lasting ice and earth areas (Flaeche, Techniken & Farben 2.5): the field sheet of Codex loops at a few points inside
@@ -171,33 +157,11 @@ function bv2_clear_enc(_b) {
 /// Hit cadence of a hazard: _interval seconds between hits while active, or once.
 function bv2_cadence(_h,_interval,_once) {if(is_struct(_h)){_h.interval=_interval;_h.hit_once=_once;}return _h;}
 
-/// Impact particles of the dragon's attacks on ignition (HD-2D attack structure: core, sparks, shock ring, dust).
-/// Visual only; budgets follow "Effektqualitaet" (fxp_n). Cells of a field-wide board burst in at most 8 visible cells.
+/// Shock in the air when an attack of the dragon ignites (render_fx); its bodies are 3D (scripts/dragon3d), no particles.
 function hz_look_impact_fx(_h) {
-    if(string_pos("dragon_",_h.kind)!=1)return;
     var k=_h.kind,g=_h.g;
-    if(dragon3d_owns(_h)){ // 3D bodies (scripts/dragon3d): no pixel particles; the shock in the air stays (render_fx)
-        if(k=="dragon_slam")fx_shock(_h.ring_origin.x,_h.ring_origin.y,330,3.5,.45);else if(k=="dragon_arc")fx_shock(g.x,g.y,60,2,.25);
-        else if(k=="dragon_bite" || k=="dragon_tail")fx_shock(g.x+lengthdir_x(g.radius*.5,g.angle),g.y+lengthdir_y(g.radius*.5,g.angle),70,2,.2);
-        return;}
-    switch(k) {
-        case "dragon_arc":case "dragon_cone":{
-            repeat(fxp_n(k=="dragon_arc" ? 14 : 6)){var pt=geo_sample(g,vfx_random(1),vfx_random(1));fxp_add(pt.x,pt.y,vfx_random_range(-20,20),-vfx_random_range(40,110),vfx_random_range(.3,.6),1,vfx_choose(1,2),FXP_EMBER,FXP_EMIT,-60,2,0);}
-            fx_shock(g.x,g.y,60,2,.25);
-        }break;
-        case "dragon_magma":case "dragon_meteor":fxp_impact(g.x,g.y,1,k=="dragon_meteor" ? .6 : .5,1);break;
-        case "dragon_magma_cell":case "dragon_meteor_cell":{var cells=geo_checker_cells(g),c=g.radius;for(var i=0;i<min(k=="dragon_meteor_cell" ? 14 : 8,array_length(cells));i++){var j=k=="dragon_meteor_cell" ? i : floor(vfx_random(array_length(cells)));fxp_impact(cells[j][0]+c*.5,cells[j][1]+c*.5,1,k=="dragon_meteor_cell" ? .5 : .3,1);}}break;
-        case "dragon_slam":{
-            var o=_h.ring_origin;fx_shock(o.x,o.y,330,3.5,.45);
-            repeat(fxp_n(16)){var a=vfx_random(360);fxp_add(o.x+lengthdir_x(40,a),o.y+lengthdir_y(20,a),lengthdir_x(160,a),lengthdir_y(70,a)-10,vfx_random_range(.5,.9),5,vfx_choose(4,5,6),FXP_PUFF,FXP_LIT,-8,1.8,.2,.8);}
-        }break;
-        case "dragon_vortex":{var o=_h.ring_origin;repeat(fxp_n(18)){var a=vfx_random(360),r=vfx_random_range(100,300);fxp_add(o.x+lengthdir_x(r,a),o.y+lengthdir_y(r,a),lengthdir_x(120,a+90),lengthdir_y(120,a+90),vfx_random_range(.3,.6),1,1,FXP_EMBER,FXP_EMIT,-30,1.5,0);}}break;
-        case "dragon_bite":case "dragon_tail":{
-            repeat(fxp_n(8)){var pt=geo_sample(g,vfx_random(1),vfx_random(1));fxp_add(pt.x,pt.y,vfx_random_range(-30,30),-vfx_random_range(10,30),vfx_random_range(.4,.7),5,vfx_choose(3,4),FXP_PUFF,FXP_LIT,-6,2,.2,.7);}
-            fx_shock(g.x+lengthdir_x(g.radius*.5,g.angle),g.y+lengthdir_y(g.radius*.5,g.angle),70,2,.2);
-        }break;
-        case "dragon_fire_ring":case "dragon_meteor_ring":{repeat(fxp_n(10)){var pt=geo_sample(g,vfx_random(1),vfx_random(1));fxp_add(pt.x,pt.y,0,-vfx_random_range(40,90),vfx_random_range(.3,.5),1,1,FXP_EMBER,FXP_EMIT,-50,2,0);}}break;
-    }
+    if(k=="dragon_slam")fx_shock(_h.ring_origin.x,_h.ring_origin.y,330,3.5,.45);else if(k=="dragon_arc")fx_shock(g.x,g.y,60,2,.25);
+    else if(k=="dragon_bite" || k=="dragon_tail")fx_shock(g.x+lengthdir_x(g.radius*.5,g.angle),g.y+lengthdir_y(g.radius*.5,g.angle),70,2,.2);
 }
 
 // ---------------- "Die Attacke ist die Warnung" (Leitbild G19, Kampf & Begegnungen 5.0, Boss-Design B2) ----------------
@@ -210,16 +174,16 @@ function hz_look_impact_fx(_h) {
 ///     dimmed; the glow comes from the world light (hz_pre_lights, post-processed);
 ///   - height reads from the elements: ground attacks stay flat (cracks, low flames, dust), "all" attacks rise above figure
 ///     height (tall flames, falling rock), "high" attacks float at body height (embers in the air).
-/// Pilot: the dragon (hz_dragon_look). Since 30.11.2026 every enemy attack is announced this way (hz_auto_look); the
-/// marker renderer is gone.
+/// Every enemy attack is announced this way since 30.11.2026 (hz_auto_look); the marker renderer is gone. The dragon was the
+/// pilot; its precursors are 3D bodies since 11.12.2026 (scripts/dragon3d), hz_dragon_look only names its light.
 
-/// Look of a dragon hazard kind ("" = the precursor of its element and shape, hz_auto_look).
+/// Look of a dragon hazard kind for its light on the world (hz_pre_lights).
 function hz_dragon_look(_h) {
     switch(_h.kind) {
         case "dragon_arc":case "dragon_cone":case "dragon_fire_ring":return "flames";
         case "dragon_meteor_ring":return _h.g.shape=="ring" ? "flames" : "meteor";
         case "dragon_beam":case "dragon_beam_line":return "lane";
-        case "dragon_magma":case "dragon_magma_cell":return "magma";
+        case "dragon_magma":return "magma";
         case "dragon_meteor_cell":return "meteorfield"; // board of meteors (order 28.11.); its burning follow-up dragon_burn_cell is quiet
         case "dragon_meteor":return "meteor";
         case "dragon_slam":return "quake";
@@ -383,18 +347,6 @@ function fxp_lane_licks(_g,_len,_q,_k,_t,_seed,_el=1) {
     for(var i=0;i<n;i++){var h1=vfx_hash(i,_seed+41)*.5+.5,h2=vfx_hash(i,_seed+43)*.5+.5,d=h1*reach,o=(h2-.5)*2*hw,fl=round(2+4*_q*(.6+.4*sin(_t*20+i)));
         var px=_g.x+ux*d+nx*o,py=_g.y+uy*d+ny*o;draw_set_alpha(_k*(.5+.5*_q));draw_set_color(h2>.5 ? pal[1] : pal[2]);draw_rectangle(round(px),round(py)-fl,round(px),round(py),false);}
 }
-/// Meteor: the penumbra of its shadow is the exact hit circle from the start (faint), the umbra grows to it by the impact,
-/// heat glints line the rim, the rock falls in.
-function hz_pre_meteor(_g,_p,_k,_seed,_t,_later) {
-    _k=max(_k,.75); // a later meteor stays readable on dark ground (visual-qa 27.11.)
-    geo_fill(_g,c_black,_k*(.30+.08*_p));
-    geo_fill_band(_g,0,max(1,_g.radius*_p),c_black,_k*(.15+.25*_p));
-    var mp=vfx_palette(1);gpu_set_blendmode(bm_add);geo_fill(_g,mp[0],_k*(.05+.10*_p));gpu_set_blendmode(bm_normal); // the rock's glow on the ground
-    if(_p>.35){var pal=vfx_palette(1),n=round(8+22*_p),q=(_p-.35)/.65;
-        for(var i=0;i<n;i++){var pt=geo_sample(_g,vfx_hash(i,_seed+71)*.5+.5,vfx_hash(i,_seed+73)*.5+.5),fl=.6+.4*sin(_t*21+i*1.7);
-            draw_set_alpha(_k*q*fl);draw_set_color(i mod 3==0 ? pal[2] : pal[1]);draw_point(round(pt.x),round(pt.y));}}
-    hz_meteor_rock(_g,_p,_t,_seed);
-}
 /// Heat of the attack on the ground over exactly its hit area: a flickering glow that deepens toward the trigger (no
 /// outline, no filling countdown). With the elements on top it carries the form; recording 27.11.: elements alone were
 /// too faint to read the safe area at play size.
@@ -461,12 +413,9 @@ function hz_pre_render(_g,_col,_el,_later,_look,_x) {
     var p=clamp(_g.elapsed/max(.001,_g.duration),0,1),t=current_time/1000,k=(_later ? .4 : 1)*HZ_PRE_K,seed=round(_g.x*.37+_g.y*.71)+round(_g.radius);
     global.hz_pre_later=_later;
     var tall=variable_struct_exists(_g,"height") && _g.height=="all",ground=variable_struct_exists(_g,"height") && _g.height=="ground";
-    var hel=(_look=="magma" || _el<1) ? 1 : _el; // fire for the dragon's looks; the others carry the element of their attack
-    // the dragon announces through its own animation only (user 01.12.2026, picture 3: "diese Gefahrenmarkierung komplett
-    // raus"): no glow, no tint and no crack net over its areas; embers, bubbles, rocks and shadows stay
-    var drg=variable_struct_exists(_g,"dragon");
-    if(!drg && (_look=="flames" || _look=="magma" || _look=="swirl" || _look=="lane" || _look=="frost" || _look=="sparks" || _look=="ooze"))hz_pre_heat(_g,hel,p,k,t,seed);
-    if(_look=="dust" && !drg){var dp=vfx_palette(5);geo_fill(_g,merge_color(dp[0],dp[1],.5),k*(.12+.12*p));}
+    var hel=_el<1 ? 1 : _el; // every attack carries the element of its attack
+    if(_look=="flames" || _look=="swirl" || _look=="lane" || _look=="frost" || _look=="sparks" || _look=="ooze")hz_pre_heat(_g,hel,p,k,t,seed);
+    if(_look=="dust"){var dp=vfx_palette(5);geo_fill(_g,merge_color(dp[0],dp[1],.5),k*(.12+.12*p));}
     // environment thorns are independent bursts: never dimmed as "later" (their warning must read from the start)
     if(_look=="thorns"){k=1;global.hz_pre_later=false;var tp=vfx_palette(5);
         geo_fill_band(_g,_g.radius*.6,_g.radius,make_color_rgb(26,17,13),.34+.22*p);          // dark broken rim: reads on bright paving
@@ -480,20 +429,7 @@ function hz_pre_render(_g,_col,_el,_later,_look,_x) {
         case "ooze":hz_pre_field(_g,"blob",6,p,k,seed,t,false,300,10);break;
         case "rush":hz_pre_rush(_g,p,k,seed,t);break;
         case "shadow":hz_pre_shadow(_g,p,k);hz_pre_field(_g,"dust",5,p,max(k,.75),seed,t,false,520,10);break;
-        case "magma":if(!drg)hz_crack_net(_g,p,k,seed,false);hz_pre_field(_g,"bubble",1,p,k,seed,t,false,900,0);if(drg)hz_pre_core_flames(_g,p,k,t,seed);break;
-        case "meteorfield":{
-            // a meteor falls diagonally onto every dangerous cell in view: rows alternate between the upper left and the
-            // upper right. Its shadow grows in the cell, the rock arrives exactly when the cell ignites.
-            if(!drg){var mp=vfx_palette(1);geo_fill(_g,merge_color(mp[1],make_color_rgb(190,170,150),.5),max(k,.55)*(.13+.1*p));} // one pale warm tint (not for the dragon since 01.12.2026: shadows and rocks announce)
-            var cells=geo_checker_cells(_g),cs=_g.radius,fall=clamp((p-.3)/.7,0,1);
-            for(var i=0;i<array_length(cells);i++) {
-                var mx=cells[i][0]+cs*.5,my=cells[i][1]+cs*.5,row=floor((cells[i][1]-_g.y)/cs),side=(((row mod 2)+2) mod 2)==0 ? -1 : 1;
-                draw_set_color(c_black);draw_set_alpha((_later ? .12 : .2)+.3*fall);draw_ellipse(mx-6-cs*.26*fall,my-3-cs*.14*fall,mx+6+cs*.26*fall,my+3+cs*.14*fall,false);
-                if(!_later && fall>0)hz_meteor_rock({x:mx,y:my,radius:cs*.4,dragon:true},fall,t,seed+i*13,side*250,-310,true);
-            }
-        }break;
-        case "meteor":hz_pre_meteor(_g,p,k,seed,t,_later);break;
-        case "quake":if(!drg){var dp=vfx_palette(5);geo_fill(_g,merge_color(dp[0],dp[1],.5),k*(.12+.10*p));hz_crack_net(_g,p,k,seed,false,true);}hz_pre_field(_g,"pebble",5,p,k,seed,t,false,700,12);break;
+        case "quake":{var dp=vfx_palette(5);geo_fill(_g,merge_color(dp[0],dp[1],.5),k*(.12+.10*p));hz_crack_net(_g,p,k,seed,false,true);}hz_pre_field(_g,"pebble",5,p,k,seed,t,false,700,12);break;
         case "swirl":hz_pre_swirl(_g,p,k,seed,t,hel);break;
         case "dust":hz_pre_field(_g,"dust",5,p,k,seed,t,tall,240,10);break;
         case "lane":hz_pre_lane(_g,p,k,seed,t,hel);break;
@@ -621,42 +557,6 @@ function hz_act_streaks(_g,_vg,_k,_t,_seed,_pal) {
         vfx_pixel_line(lerp(ax,bx,.4),lerp(ay,by,.4),bx,by,1,_pal[2],_k*.9*sin(q*pi));
     }
 }
-/// Fire vortex: four arms of flame wind through the ring band and turn with the fire; embers are drawn inwards.
-function hz_act_spiral(_ring,_age,_active,_seed) {
-    var k=hz_act_fade(_age,_active);if(k<=0)return;
-    var pal=vfx_palette(1),t=current_time/1000,r0=geo_inner(_ring)+6,r1=_ring.radius-6,v=combat_view_rect();if(r1<=r0)return;
-    var arms=4,steps=hz_act_budget(11),rot=t*150+_seed;
-    for(var arm=0;arm<arms;arm++)for(var q=0;q<steps;q++) {
-        var u=q/max(1,steps-1),rr=lerp(r1,r0,u),aa=rot+arm*360/arms+u*110,px=_ring.x+lengthdir_x(rr,aa),py=_ring.y+lengthdir_y(rr,aa);
-        if(px<v.left-12 || px>v.right+12 || py<v.top-12 || py>v.bottom+24)continue;
-        hz_act_flame(px,py,(.75+.75*sin(u*pi))*(.85+.15*sin(t*17+q)),k,pal,u>.35 && u<.65,t,u+arm*.3);
-    }
-    for(var i=0;i<hz_act_budget(26);i++) {
-        var h=vfx_hash(i,_seed+81)*.5+.5,u=frac(t*(.7+.6*h)+h),rr=lerp(r1,r0,u),aa=rot*1.3+h*360+u*200;
-        vfx_px(_ring.x+lengthdir_x(rr,aa),_ring.y+lengthdir_y(rr,aa),h>.6 ? 2 : 1,h>.5 ? pal[2] : pal[1],k*sin(u*pi));
-    }
-    draw_set_alpha(1);draw_set_color(c_white);
-}
-/// Eruption at the ignition of molten ground (magma eruption, meteor impact): a white-hot heart, a crown of tall flames
-/// in the middle of the area and glowing rocks thrown out in arcs; over after about half a second.
-function hz_act_eruption(_g,_age,_k,_t,_seed,_pal,_meteor) {
-    var dur=_meteor ? .5 : .6;if(_age>=dur)return;
-    var q=_age/dur,r=_g.radius,cx=_g.x,cy=_g.y;
-    if(_g.shape=="sector"){var arc=geo_arc(_g);cx=_g.x+lengthdir_x(r*.55,arc[0]+arc[1]*.5);cy=_g.y+lengthdir_y(r*.55,arc[0]+arc[1]*.5);r*=.5;}
-    gpu_set_blendmode(bm_add);hz_soft_glow(cx,cy-6,r*(.5+.5*q),_pal[1],_k*.5*(1-q));hz_soft_glow(cx,cy-6,r*.3,c_white,_k*.55*(1-q)*(1-q));gpu_set_blendmode(bm_normal);
-    var n=hz_act_budget(_meteor ? 7 : 11);
-    for(var i=0;i<n;i++) {
-        var h=vfx_hash(i,_seed+91)*.5+.5,a=i*360/n+h*30,d=r*(.08+.3*h)*(.4+.6*q);
-        hz_act_flame(cx+lengthdir_x(d,a),cy+lengthdir_y(d*.6,a),(1-q)*(1.1+1.3*h),_k,_pal,q<.3,_t,h);
-    }
-    var m=hz_act_budget(_meteor ? 8 : 12);
-    for(var i=0;i<m;i++) {
-        var h=vfx_hash(i,_seed+95)*.5+.5,a=i*360/m+h*40,d=r*(.15+.75*q)*(.6+.4*h),lift=sin(pi*q)*r*(.35+.4*h),x0=round(cx+lengthdir_x(d,a)),y0=round(cy+lengthdir_y(d*.6,a)-lift);
-        draw_set_alpha(_k*(1-q*.6));draw_set_color(make_color_rgb(54,32,26));draw_rectangle(x0-1,y0-1,x0+2,y0+2,false);
-        draw_set_color(h>.5 ? _pal[2] : _pal[1]);draw_rectangle(x0,y0,x0+1,y0+1,false);
-    }
-    draw_set_alpha(1);draw_set_color(c_white);
-}
 
 /// Burning ground over the exact hit shape: scorched red ground, uneven glow, a living carpet of flames that sprout,
 /// peak and die, a smaller flame fringe at the edge; breath fans glow brighter toward the mouth.
@@ -706,48 +606,10 @@ function hz_crack_net(_g,_p,_k,_seed,_hot,_dark=false) {
                 x0=x1;y0=y1;}}
     }
 }
-/// Molten ground (magma eruption, meteor crater): a hot burst, then dark crust split by glowing cracks (the same network
-/// that cracked during the warning), lava bubbles, eruption flames in the first moments; it cools while active.
-function hz_act_magma(_g,_age,_active,_seed,_meteor) {
-    var k=hz_act_fade(_age,_active);if(k<=0)return;
-    var pal=vfx_palette(1),t=current_time/1000,v=combat_view_rect(),vg=hz_vis_g(_g),area=geo_area(vg),heat=clamp(1-_age/(_active+.3),0,1),ign=clamp(1-_age/(_meteor ? .16 : .12),0,1);
-    if(_age>_active){geo_fill(_g,make_color_rgb(52,48,46),k*.5);return;} // cooled: grey, no glow (3a: what is safe looks safe)
-    geo_fill(_g,make_color_rgb(24,10,8),k*.58);
-    gpu_set_blendmode(bm_add);
-    geo_fill(_g,pal[0],k*(.06+.10*heat)*(.9+.1*sin(t*8+_seed)));
-    if(ign>0){geo_fill(_g,pal[1],ign*.12);if(!geo_is_checker(_g))hz_glow_radial(_g,pal[2],ign*.3,ign*.03,_g.radius);}
-    gpu_set_blendmode(bm_normal);
-    hz_crack_net(_g,1,k*(.55+.45*heat),_seed,true);
-    var n=hz_act_budget(clamp(round(area/700),5,120));
-    for(var i=0;i<n;i++) {
-        var pt=geo_sample(vg,vfx_hash(i,_seed+41)*.5+.5,vfx_hash(i,_seed+43)*.5+.5);
-        if(pt.x<v.left-8 || pt.x>v.right+8 || pt.y<v.top-4 || pt.y>v.bottom+22)continue;
-        var h=vfx_hash(i,_seed+47)*.5+.5,q=frac(t*(.9+h)+h),x0=round(pt.x),y0=round(pt.y);
-        if(_age<.4 && h>.4){hz_act_flame(pt.x,pt.y,(1-_age/.4)*(.55+.45*h),k,pal,_age<.1,t,h);continue;}
-        var s=q<.6 ? 2 : 3;draw_set_alpha(k*(.45+.55*heat)*(q<.85 ? 1 : (1-q)/.15));draw_set_color(pal[0]);draw_rectangle(x0-1,y0-1,x0+s-1,y0+s-1,false);draw_set_color(q<.4 ? pal[2] : pal[1]);draw_rectangle(x0,y0,x0+s-2,y0+s-2,false);
-    }
-    if(!geo_is_checker(_g))hz_act_eruption(_g,_age,k,t,_seed,pal,_meteor);
-    draw_set_alpha(1);draw_set_color(c_white);
-}
-/// Bite and tail strike: curved swipe trails (warm dust tones, unlike the player's white sword arcs) sweep through the
-/// exact sector (bite: from both sides, closing like jaws; tail: one sweep across), kicked-up dust settles over it.
-function hz_act_swipe(_g,_age,_tail,_seed) {
-    if(_age>.4)return;
-    var pal=vfx_palette(0),dust=vfx_palette(5),q=clamp(_age/.1,0,1),k=_age<.12 ? 1 : clamp(1-(_age-.12)/.28,0,1),a0=_g.angle-_g.span*.5,sp=_g.span;
-    geo_fill(_g,merge_color(dust[0],dust[1],.4),.34*k);
-    var rows=_tail ? [.62,.8,.95] : [.7,.9],sweeps=_tail ? 1 : 2;
-    for(var j=0;j<array_length(rows);j++)for(var s=0;s<sweeps;s++) {
-        var rr=_g.radius*rows[j],w=_tail ? 7-j : 6,head=_tail ? q : (s==0 ? .5*q : 1-.5*q),dir=s==0 ? 1 : -1,tl=clamp(head-dir*.35,0,1);
-        for(var i=0;i<10;i++){var u0=lerp(tl,head,i/10),u1=lerp(tl,head,(i+1)/10),fr=(i+1)/10,aa=a0+sp*u0,bb=a0+sp*u1,ax=_g.x+lengthdir_x(rr,aa),ay=_g.y+lengthdir_y(rr,aa),bx=_g.x+lengthdir_x(rr,bb),by=_g.y+lengthdir_y(rr,bb);
-            vfx_pixel_line(ax,ay,bx,by,max(1,round(w*fr))+2,dust[0],k*(.3+.6*fr));
-            vfx_pixel_line(ax,ay,bx,by,max(1,round(w*fr)),fr>.8 ? pal[2] : pal[1],k*(.35+.65*fr));}
-    }
-    draw_set_alpha(1);draw_set_color(c_white);
-}
 /// The dragon's burning ground since 01.12.2026 (user, pictures 2 and 4: "ein Meer aus Flammen", "viel mehr brennen",
 /// "Saeulen, die hochschiessen, mit verschiedenen Ebenen von sich drehenden Pixeln, maechtig und voluminoes"): the carpet
 /// of hz_act_fire (_base), a second, denser layer of taller flames over the whole hit shape and fire pillars that shoot
-/// up at changing places inside it. Only the dragon; the other bosses keep hz_act_fire.
+/// up at changing places inside it. The twins' fire-and-ice ring; the other bosses keep hz_act_fire.
 function hz_act_fire_sea(_g,_age,_active,_seed,_src,_base=true,_dens=1) {
     if(_base)hz_act_fire(_g,_age,_active,_seed,_src,1,_dens);
     var k=hz_act_fade(_age,_active);if(k<=0)return;
@@ -783,57 +645,6 @@ function hz_fire_pillar(_x,_y,_q,_k,_t,_h,_pal) {
     }
     hz_act_flame(x0,y0-hgt,.8*_q,_k,_pal,true,_t,_h);
     draw_set_alpha(1);
-}
-/// The dragon's announcement of molten ground (picture 3: no marked circle any more): a cluster of small flames grows in
-/// the middle of the coming eruption and embers start to rise; the area itself carries no colour and no cracks.
-function hz_pre_core_flames(_g,_p,_k,_t,_seed) {
-    hz_act_budget(0); // makes sure the figure rects of this frame exist (hz_act_flame skips them)
-    var pal=vfx_palette(1),n=3+round(6*_p);
-    for(var i=0;i<n;i++){var h=vfx_hash(i,_seed+151)*.5+.5,a=i*137.5+_t*20,d=_g.radius*.18*h;hz_act_flame(_g.x+lengthdir_x(d,a),_g.y+lengthdir_y(d*.6,a),(.25+.9*_p)*(.6+.4*h),max(.5,_k),pal,false,_t,h);}
-}
-/// Active look of a dragon hazard; false = generic renderer.
-function hz_dragon_active(_h,_age) {
-    var k=_h.kind,g=_h.g,seed=round(g.x*.37+g.y*.71)+round(g.radius);
-    switch(k) {
-        // a sea of flames with pillars on every burning surface of the dragon (01.12.2026)
-        case "dragon_arc":case "dragon_cone":hz_act_fire_sea(g,_age,_h.active,seed,true,true,.2);hzd_breath(g,_age,_h.active,seed);return true; // the ground burns, the breath flies over it (02.12.2026)
-        case "dragon_twister":hzd_twister_active(_h,_age);return true; // roaming fire tornado (fire whirl, phase 1)
-        // fire races round the ring (02.12.2026); the ring band of the technique book stands on its inner edge (K46, second delivery)
-        case "dragon_fire_ring":if(tech_sprite("ring_band","k")>=0){hz_act_fire_sea(g,_age,_h.active,seed,false,false,.45);hz_band_ring(g,1,1,_age,_h.active);return true;} // with the band: flames on the ground (they carry the sides), no caps
-            hz_act_fire_sea(g,_age,_h.active,seed,false,true,.5);hzd_ring_flow(_h,g,_age,_h.active,seed);return true;
-        case "dragon_meteor_ring":if(g.shape=="ring")hz_act_fire_sea(g,_age,_h.active,seed,false);else{hz_act_magma(g,_age,_h.active,seed,true);hz_act_fire_sea(g,_age,_h.active,seed,false,false);}return true;
-        case "dragon_magma":hz_act_magma(g,_age,_h.active,seed,false);hz_act_fire_sea(g,_age,_h.active,seed,false,false,hzd_ground_density());return true; // the fire tornado rises from it (scripts/hazard_depth)
-        case "dragon_magma_cell":hz_act_magma(g,_age,_h.active,seed,false);hz_act_fire_sea(g,_age,_h.active,seed,false,false);return true;
-        case "dragon_meteor_cell":hz_act_magma(g,_age,_h.active,seed,true);return true;  // impact crater in every cell
-        case "dragon_burn_cell":hz_act_fire_sea(g,_age,_h.active,seed,false);hzd_cell_embers(g,_age,_h.active,seed);return true; // the cells keep burning, embers rise
-        case "dragon_meteor":hz_act_magma(g,_age,_h.active,seed,true);hz_act_fire_sea(g,_age,_h.active,seed,false,false);return true;
-        case "dragon_slam":case "dragon_vortex":{
-            if(_age>_h.active)return true;
-            var o=_h.ring_origin,ring=hz_ring_at(_h,_age),sd=round(o.x*.37+o.y*.71); // the hit test reads the same ring
-            // the slam is its dust wave only: the flat disc over the whole reach went with the markers (user 01.12.2026,
-            // picture 3; it was still on the dragon test pictures of 02.12.2026)
-            if(k=="dragon_slam")hzd_earth_wave(ring,_age,_h.active,sd); // a wave of earth with height (02.12.2026, scripts/hazard_depth)
-            else {hz_act_fire_sea(ring,_age,_h.active,sd,false);hz_act_spiral(ring,_age,_h.active,sd);}
-            return true;
-        }
-        case "dragon_bite":case "dragon_tail":hz_act_swipe(g,_age,k=="dragon_tail",seed);return true;
-    }
-    return false;
-}
-/// The falling meteor: a dark rock with glowing cracks inside a hot glow, a tapered flame trail back along its path.
-function hz_meteor_rock(_g,_p,_t,_seed,_dx=-50,_dy=-300,_lite=false) {
-    // _dx,_dy: where the rock starts relative to its impact point (default: steep from the upper left)
-    var dl=max(1,point_distance(0,0,_dx,_dy)),pal=vfx_palette(1),rx=_g.x+_dx*(1-_p),ry=_g.y+_dy*(1-_p),ux=-_dx/dl,uy=-_dy/dl,s=round(6+5*_p),len=22+22*_p;
-    if(variable_struct_exists(_g,"dragon"))hzd_meteor_trail(rx,ry,ux,uy,_seed); // the dragon's meteors pull a layered tail (02.12.2026)
-    gpu_set_blendmode(bm_add);hz_soft_glow(rx,ry,s*3.2,pal[0],.55);if(!_lite)hz_soft_glow(rx,ry,s*1.8,pal[1],.35);gpu_set_blendmode(bm_normal);
-    var lay=[[s*2.6,pal[0],.8],[s*1.8,pal[1],.9],[max(2,s*.9),pal[2],1]];
-    // _lite (boards: a rock per cell): two layers with three segments instead of three with five
-    for(var L=_lite ? 1 : 0;L<3;L++)for(var i=0;i<5;i+=(_lite ? 2 : 1)){var d0=len*i/5,d1=len*min(5,i+(_lite ? 2 : 1))/5,w=max(1,round(lay[L][0]*(1-i/6)*(.85+.15*sin(_t*30+i+L))));
-        vfx_pixel_line(rx-ux*d0,ry-uy*d0,rx-ux*d1,ry-uy*d1,w,lay[L][1],lay[L][2]*(1-i*.15));}
-    var x0=round(rx),y0=round(ry);
-    draw_set_alpha(1);draw_set_color(make_color_rgb(54,34,28));draw_circle(x0,y0,s,false);draw_circle(x0+1,y0-1,s-1,false);
-    draw_set_color(make_color_rgb(96,64,50));draw_circle(x0-round(s*.3),y0-round(s*.3),max(1,round(s*.5)),false);
-    draw_set_color(pal[1]);draw_rectangle(x0+1,y0-1,x0+3,y0,false);draw_rectangle(x0-3,y0+2,x0-2,y0+3,false);draw_set_color(pal[2]);draw_point(x0+2,y0);draw_point(x0-1,y0+1);
 }
 
 /// Screen rectangle of the dragon's body (per frame): ground elements there would lie on the body, so they are skipped

@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, bosse]
-updated: 2026-12-11
+updated: 2026-12-12
 status: verbindlich (Fachgebiet Hauptbosse); bis 24.11. unter DESIGN/BOSS_DESIGN.md
 ---
 # Boss-Design: Bosskampf-Philosophie und Umsetzungsstand
@@ -94,7 +94,7 @@ Regeln:
   - Wirbel und schließende Feuerringe: Glut kreist im Ring, die Öffnung bleibt leer.
   - Leere, Wind, Salve: Energie ihres Elements sammelt sich am Maul; die Projektile ziehen Spuren (keine Bodenwarnung, Grundsatz D).
   - Biss und Schweif: Staubschleier über dem Trefferkeil, Staub wirbelt darin auf, dazu die Ausholbewegung.
-- **Drache, aktive Attacke** (`hz_dragon_active`, seit 27.11.):
+- **Drache, aktive Attacke** (27.11. bis 11.12. als Pixelbild `hz_dragon_active`, seit 12.12. gelöscht; seit 11.12. 3D-Körper nach E2a):
   - Feuerfächer, lange Kegel, Feuerringe, Wirbel: brennender Boden mit Flammenteppich und Flammensaum; der Fächer glüht zum Maul hin heller.
   - Stampfen, Magma-Schachbrett, Meteor: dunkle Kruste, die entlang des Rissnetzes aus der Ankündigung aufbricht und glüht; Lavablasen, Ausbruchsflammen; beim Meteor ein heißer Einschlagkern. Die Fläche kühlt ab, solange sie aktiv ist.
   - Bodenschlag: wandernde Staubwand im Trefferband, Staub bleibt hinter der Front zurück.

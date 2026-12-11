@@ -134,12 +134,7 @@ function bc_hazard_telegraph(_h,_col) {
 /// Active look for pattern cells and long beams. Returns true if drawn.
 function bc_hazard_active_draw(_h,_age,_col) {
     var g=_h.g,k=clamp((_h.active+.25-_age)*3,0,1);
-    if(string_pos("dragon_",_h.kind)==1 && g.shape=="circle"){hz_act_auto(g,string_pos("void",_h.kind)>0 ? 4 : 1,_age,_h.active,round(g.x),false);dragon_fx_sprite(string_pos("meteor",_h.kind)>0 ? 2 : 5,.375+clamp(_age/.65,0,.624),g.x,g.y,g.radius);draw_set_alpha(1);return true;}
     if(variable_struct_exists(_h,"cell")){hz_act_auto(g,hz_element_of(_h.kind),_age,_h.active,round(g.x+g.y));return true;}
-    if(g.shape=="line" && string_pos("dragon_beam",_h.kind)==1) {
-        // The hitbox stays 2600 px; the flame art is only stretched up to the visible screen edge (same look as the original beam).
-        vfx_beam_stream(g,1,_age,_h.active,7);return true; // coherent fire stream over the 2600 px hit line (drawn to the view edge)
-    }
     if(variable_struct_exists(_h,"closing")){hz_act_auto(g,hz_element_of(_h.kind),_age,_h.active,3);if(_h.kind=="swamp_closing")hz_band_ring(g,6,0,_age,_h.active);return true;} // the brood's poison wall: ring band (K46)
     return false;
 }

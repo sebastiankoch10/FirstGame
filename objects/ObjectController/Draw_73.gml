@@ -31,7 +31,6 @@ if(instance_exists(global.active_boss) && global.active_boss.v2_enabled)boss_enc
 telegraph_flush(); // enemy warnings sorted by time to impact (scripts/hazard_fx)
 bv2_hazards_draw(2); // attacks that hit now lie above every warning (Kampf & Begegnungen 8, rank 2 over rank 3)
 foe_heavy_draw(); // heavy strikes of the enemies: rim, glint, band (scripts/foe_heavy)
-hzd_draw(); // the dragon's fire tornados rise above their burning fields (scripts/hazard_depth)
 tech_fx_draw("f",1);tech_fx_draw("k",1);tech_fx_draw("n",1); // enemy techniques with the boss attacks (scripts/technique_fx)
 dult_arena_draw(); // the cauldron of the dragon's written fight (scripts/dragon_ultimate)
 style_side_set(0);

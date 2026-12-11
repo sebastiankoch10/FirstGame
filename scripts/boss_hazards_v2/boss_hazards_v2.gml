@@ -3,7 +3,6 @@
 /// _height: since 28.11. only a hint for the look of the effect (flat or tall); it no longer decides who is hit.
 function bv2_hazard(_b,_kind,_g,_active,_damage,_height,_once,_extra) {
     _g.height=_height; // the renderer shows how the hazard is solved (ground: jump or dodge, high: slide or dodge, all: dodge only)
-    if(instance_exists(_b) && variable_instance_exists(_b,"dragon_enabled") && _b.dragon_enabled)_g.dragon=true; // the dragon's own looks (hazard_looks, 01.12.2026)
     if(!variable_global_exists("bv2_hazards"))global.bv2_hazards=[];
     if(array_length(global.bv2_hazards)>=128)return {owner:_b,kind:_kind,g:_g,expired:true};
     var h={owner:_b,kind:_kind,g:_g,age:0,warning:_g.duration,active:_active,damage:_damage,height:_height,hit_once:_once,hit:false,next_hit:0,interval:.45,

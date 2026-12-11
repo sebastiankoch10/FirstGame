@@ -1,6 +1,6 @@
 ---
 tags: [system, effekte]
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 # Effekt-Bestand
 
@@ -78,8 +78,7 @@ Woraus jeder Effekt im Spiel heute besteht und was ihm zur Regel „Ein Aussehen
 | Feuertornado (wandernd und auf den Magmafeldern) | Codex `wirbel`, seit 06.12. immer in Originalgröße | `hazard_depth hzd_tornado` | ok; hoher Wirbel geliefert 06.12., Einbau offen (`wirbel_gross`) |
 | Erdwelle, Atemstrom, Ringfluss, Meteorschweif, Bahnwind | Code | `hazard_depth hzd_*` | Einbau offen (`glutwind`, `schweif`; `wirbel_gross` und `meteor` geliefert 06.12.) |
 | Geschosse aller Bosse | Codex `flug`; die Rückfälle (Elementkugel, Void-Kugel, Void-Lanze) sind seit 06.12. entfernt | `boss_combat boss_hazards_draw` | ok; Windgeschoss (Trichter und Spirale per Code): Einbau offen (`wirbel`) |
-| Meteor und Eruption ohne eigenes Bild | Code | `dragon_encounter dragon_fx_sprite` | geliefert 06.12., Einbau offen (`meteor`); Eruption Einbau offen (`einschlag`, `brockenwurf`) |
-| Feuerzunge des Drachen, Sammeln am Maul, Ladung | Code | `dragon_boss`, `dragon_encounter dragon_mouth_gather`, `hazard_fx vfx_charge` | geliefert 06.12., Einbau offen (`flammenteppich`); Sammeln Einbau offen (`beschwoerung`) |
+| Ladung | Code | `hazard_fx vfx_charge` | Feuerzunge und Sammeln am Maul des Drachen seit 12.12. gelöscht (3D-Körper, [[Bosse]]) |
 | Wurfkugel des Waldwächters | Codex `flug` | `hazard_looks` | ok |
 | Blitz des Runenwächters | Code (Linien) | `hazard_looks hz_look_active` | Einbau offen (Himmelsblitz der Reaktionen) |
 | Feuerwand der Arena | Code | `dragon_ultimate dult_arena_draw` | geliefert 06.12., Einbau offen (`flammenteppich`) |
@@ -109,7 +108,7 @@ Woraus jeder Effekt im Spiel heute besteht und was ihm zur Regel „Ein Aussehen
 | Entfernte Funktionen (06.12.) | `bv2_fx`, `vfx_element_orb`, `vfx_element_burst`, `vfx_void_orb`, `vfx_void_bolt`, `vfx_vortex`, `vfx_fire_bolt`, `vfx_fire_cone`, `vfx_cone_strip`, `vfx_arcane_bolt`, `vfx_dust_puff`; `class_fx_sprite` heißt jetzt `class_shot_draw` |
 
 ## 9. Keine Effektform (bleibt per Code; OK des Nutzers 06.12.)
-- **Warn- und Trefferflächen:** `geo_fill`, `geo_fill_band`, `telegraph_*`, `hz_look_warning`, `hzd_slam_warning`. Sie sind die Trefferform selbst und müssen exakt bleiben.
+- **Warn- und Trefferflächen:** `geo_fill`, `geo_fill_band`, `telegraph_*`, `hz_look_warning`. Sie sind die Trefferform selbst und müssen exakt bleiben.
 - **Markierungen:** ~~`hostile_bullet_glow/rim`~~ (seit 10.12. entfernt, alle Geschosse sind Perlen), `miniboss_marker_draw`, `boss_direction_draw`, `dwp_world_hint_draw`, `pickup_hint_draw`, `player_hit_outline_draw`.
 - **Schatten:** `fx_soft_shadow`, `fx_char_shadow`, `master_shadow_draw`, `w3_shadow_*`, `hz_pre_shadow`; die Schatten- und Wasserkarte der 3D-Welt (`w3_shade_build`, Datentextur, seit 06.12.).
 - **Balken und HUD:** Lebensbalken und Zustände in `enemy_draw`, `player_health_draw`, `boss_hud_draw`, `combo_hud_draw`, `hud_minimap`, `hud_orbs_draw`, Menüs (ganze Skripte unter `ui_scripts` der Ausnahmeliste).

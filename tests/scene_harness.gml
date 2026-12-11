@@ -362,7 +362,7 @@ function sc_film_tick(_f) {
     if(D.v>=array_length(P)){D.v=99;show_debug_message("SCENE_RESULT "+json_stringify({passed:array_length(D.shots)>0,checks:1,failures:[],metrics:{frames:array_length(D.shots),scene:SC_SCENE,shots:D.shots}}));game_end();return;}
     var e=P[D.v],ph=e[2];b.boss_phase=ph;b.hp=b.max_hp*[1,.7,.45,.2][ph-1];
     if(D.fa<0) {
-        if(_f-D.t0==1){bv2_clear_owner(b);global.hostile_bullets=[];global.hz_vortices=[];global.dult_cage=undefined;pl.x=clamp(b.x+300,64,room_width-64);pl.y=clamp(b.y+30,64,room_height-64);}
+        if(_f-D.t0==1){bv2_clear_owner(b);global.hostile_bullets=[];global.dult_cage=undefined;pl.x=clamp(b.x+300,64,room_width-64);pl.y=clamp(b.y+30,64,room_height-64);}
         if(_f-D.t0>=60 && e[1]==-1){dult_arena_start(b,{r:300,dur:e[3]-1.2});D.fa=_f;return;}
         if(_f-D.t0>=60 && e[1]==-2){dult_enrage(b);D.fa=_f;return;}
         if(_f-D.t0>=60 && (e[1]==-3 || e[1]==-4)){pl.x=clamp(b.x+b.dragon_facing*(e[1]==-3 ? 170 : -170),64,room_width-64);pl.y=clamp(b.y-20,64,room_height-64);
