@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, progression, talente, ausruestung]
-updated: 2026-12-11
+updated: 2026-12-12
 status: verbindlich (Fachgebiet Progression); Talent- und Ausrüstungsteil bis 24.11. unter DESIGN/TALENTS_AND_EQUIPMENT.md
 ---
 # Progression & Builds
@@ -114,7 +114,7 @@ Nach dem Spieltest am 10.12. abends (Plan abgenickt am selben Abend, Umsetzung [
 - **Umgesetzt am 10.12.2026 abends (K58, technisch geprüft, nicht abgenommen):** Fusion wie vor K54 aus zwei aktiven Fähigkeiten auf Rang 9 mit Fusionskarte, Icon aus zwei Hälften und Herkunft. Festlegung des Agenten ([[DECISIONS]]): Eine Fusion behält ihre beiden Elemente und nimmt kein Element aus einem Behältnis; das Ziehmenü zeigt sie mit beiden Elementzeichen und sagt das. Ist: [[Zauber & Passiva]].
 - **Umgesetzt am 11.12.2026 (K59, technisch geprüft, nicht abgenommen):** Ring der Elemente an fertigen großen Knoten wie vor K54, bezahlt aus dem Elementarkonto (500 Partikel je Version, dauerhaft, frei umschaltbar, Vorschau). Festlegung des Agenten ([[DECISIONS]]): Der Ring zeigt alle sieben Elemente, weil seit K54 jedes eine Wirkung auf den Auto-Hits hat (Wind, Erde, Licht, Dunkelheit den Archetyp der Formen); vor K54 waren es drei. Seit K60 kauft man Versionen auch im Lauf. Ist: [[Talente]].
 - **Umgesetzt am 11.12.2026 (K60, technisch geprüft, nicht abgenommen):** Talente verteilt und setzt man jederzeit zurück, auch im Lauf über die Pause (T); Elementversionen kauft man dort ebenso. Festlegung des Agenten ([[DECISIONS]]): Steigt das Konto im Lauf eine Stufe auf, ist der Talentpunkt sofort da (Meldung „Kontostufe N: +1 Talentpunkt [T]“, Hinweis unten links im HUD); die Übersicht ohne Skillen ist ganz entfernt. Ist: [[Talente]].
-- **Formen mit Identität (Entwurf des Agenten 11.12.2026, K62, nicht gebaut):** Das Baukastenprinzip bleibt; jede Form hat einen Faden, jedes Element eine Handschrift, die in allen Formen gleich wirkt, jede der 105 Fassungen einen eigenen Namen und eine Eigenheit; dazu die sechs fehlenden Reaktionen. Katalog, Kollisionen und Reihenfolge des Baus: [[Formen & Elemente]]. Figuren und Tiere zeichnet Codex.
+- **Formen mit Identität (K62; Entwurf des Agenten 11.12.2026, Grundsatz des Nutzers 12.12.2026; nicht gebaut):** Das Baukastenprinzip bleibt. Jede Kombination aus Form und Element wird eine eigenständige Fähigkeit mit eigenem Namen: Das Element behält sein Thema, tut aber in jeder Form etwas deutlich anderes; auch die Form ohne Element bekommt einen Fantasienamen. Je Fähigkeit drei Vorschläge als Konzeptbild, der Nutzer wählt; dazu die sechs fehlenden Reaktionen. Grundsatz, Vorschläge, Kollisionen und Reihenfolge des Baus: [[Formen & Elemente]]. Figuren und Tiere zeichnet Codex.
 
 ## Formen und Elementkugeln (Nutzerauftrag 09.12.2026 abends, Soll; Umsetzung nach einem Plan)
 **Teilweise ersetzt am 10.12.2026 abends** (Abschnitt oben): Kugelschritt im Stufenaufstieg, Kugeln auf große Knoten, Fusion durch die zweite Kugel, „nur die Kugeln der Elemente des Levels“ und der Wegfall des dauerhaften Vorrats gelten nicht mehr.

@@ -4,6 +4,8 @@ updated: 2026-12-12
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
+- **2026-12-12 · Fähigkeiten K62, Grundsatz des Nutzers:** Jede Kombination aus Form und Element wird eine eigenständige Fähigkeit: Das Element behält sein Thema, tut aber in jeder Form etwas deutlich anderes als die anderen Elemente (Kette + Blitz ist der Kettenblitz, Kette + Feuer kein „Feuerblitz“); auch die Form ohne Element bekommt einen Fantasienamen. **Ersetzt** „Form = Faden, Element = Handschrift, genau eine Eigenheit“ (Entwurf 11.12.); die Tabellen der aktiven Formen sind durch je drei Vorschläge mit Konzeptbild ersetzt ([[Formen & Elemente]] 1 und 3). Entscheidungen des Agenten dabei: Neun Vorschläge heißen anders als zuerst gezeichnet, weil die Namen im Spiel vergeben sind (u. a. Hirschgeist → Windhund, Kreuzhieb → Klingenkreuz, Kugelblitz → Funkenball); der Hirschgeist bleibt Begleiter; Sturmtotem, Seelenernte und Bebenschritt stehen als „bleibt wie heute“ mit zur Wahl. Grund: Der Nutzer will keine Fähigkeit, die nur das Element einer anderen austauscht.
+
 - **2026-12-12 · Fähigkeiten K62, Nutzer:** Als nächster großer Auftrag wird jede Form × jedes Element eine eigene Fähigkeit; je noch nicht gebauter Kombination drei Konzeptbilder, der Nutzer wählt eins ([[Formen & Elemente]] 7). Grund: der Entwurf vom 11.12. war als eigener Auftrag markiert und blieb deshalb ungebaut.
 
 - **2026-12-12 · Ordnung im Code, Nutzer:** Kein Umbau der Ordnerstruktur (GameMaker legt Skripte fest flach ab, die IDE-Ordner gibt es schon; auf die Laufzeit hat die Ordnung keinen Einfluss). Später nur tote Funktionen und Ressourcen entfernen ([[Bugs & Ideen]]).

@@ -1,6 +1,6 @@
 ---
 tags: [system, zauber]
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 # Zauber & Passiva
 
@@ -49,6 +49,7 @@ updated: 2026-12-11
 - **Wirken:** `cast_spell` ruft für Formen `fm_cast` (je Form ein Fall), `spell_v2_step` ruft `fm_step`, `apply_attack_damage` ruft `fm_hit`. Passive Formen: `fm_pv_values` und `fm_values_text` (über `pv3_values`), `fm_pv_step`, `fm_absorb` (Schild über `pv3_absorb`), `fm_on_roll` (Schritt, `spell_event_roll`), `fm_touch` (Wall, `spell_event_touch`).
 - **Zeichnen (Technik „Kern mit Schwarm“, Konzeptbilder 10.12.):** `fm_draw` aus `spell_v2_draw` (aufrechte Teile nach dem Licht), `fm_ground_draw` aus dem Bodenpass `ground_fx_draw` (`scripts/render_fx`, 3D-Level: Flächen, Ringe, Strahl, Kette, Welle, Wirbel und ihr Schwarm unter allen Figuren und Balken, visual-qa 10.12.; ohne 3D zeichnet `fm_draw` alles), `fm_back_draw` hinter der Figur (`ObjectPlayer` `Draw_0`): Weltpixel in Paketen von höchstens 480 Ecken (`fm_pb`, `fm_q`, `fm_pe`; [[Rendering & Pixelraster]]), Kern hell, Schwarm in der Rampe des Elements (`fm_sp`, `fm_swarm`), ohne Element Stahl. Ausnahmen der Effektregeln mit Status „Technik (Claude)“ ([[Tests & QA]]).
 - **Symbole:** `icon_form_<key>` (15 Sprites, 64 px, acht Bilder: Stahl, dann Feuer bis Dunkelheit; `tests/tools/art/build_form_icons.py`, Stil A wie die bisherigen Symbole). `spell_icon_source` wählt das Bild des Elements des Eintrags.
+- **Konzeptbögen (12.12., nur Planung, nichts davon läuft im Spiel):** `tests/tools/art/ability_concepts/` zeichnet je Form einen Bogen mit drei Vorschlägen je Element und die Auswahlseite `auswahl.html` nach `FirstGame_ArtPack/vfx/faehigkeiten_konzepte_2026-12/` (`art_paths.ABILITY_CONCEPTS_2026_12`). Aufruf im Ordner: `python build.py [form …] [--out ORDNER]`; die Auswahlseite entsteht nur beim vollen Lauf. `kit.py` Zeichenbaukasten (Figuren, Elementteile, Tierskizzen), `board.py` Bogen und Verzeichnis, `page.py` Auswahlseite, `f_<form>.py` die Szenen mit Namen und Texten. Soll: [[Formen & Elemente]] 3.
 - **Tests:** Feature-Suite Stufe 19 (seit K57: Form ohne Element, Vorschau, Ziehmenü öffnet und pausiert, sechs Plätze, Verknüpfen macht das Geschoss zum Feuerball und leert das Behältnis, Tausch mit Vorschau, dasselbe Element abgelehnt, leerer Platz nimmt nichts, Schließen lässt das Behältnis voll, Stufenaufstieg nur Karten) und Stufe 12 (80/20, Elite-Abwurf, Konto, Element auf einem großen Knoten).
 
 ## Pool, Plätze, Tasten und neue Passiva (seit 28.11.)

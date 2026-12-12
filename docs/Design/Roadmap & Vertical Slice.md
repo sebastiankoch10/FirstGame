@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, roadmap, vertical-slice]
-updated: 2026-12-11
+updated: 2026-12-12
 status: verbindlich als Reihenfolge; einzelne Schritte brauchen die markierten Nutzerentscheidungen
 ---
 # Roadmap & Vertical Slice
@@ -304,7 +304,7 @@ Vorgaben in [[Kampf & Begegnungen]] (Horde, Zielwahl, Nebel), [[Progression & Bu
 | K59 | Spieltest 10.12. abends: Ring der Elemente an fertigen großen Knoten zurück, bezahlt aus dem Elementarkonto (das Konto selbst kam mit K57) (500 Partikel je Version, dauerhaft, umschaltbar, Vorschau) | **IMPLEMENTED** 11.12. (Stufe 3, nicht abgenommen; alle sieben Elemente, [[Talente]]) |
 | K60 | Spieltest 10.12. abends: Talente jederzeit verteilen und zurücksetzen, auch im Lauf | **IMPLEMENTED 11.12.** (technisch geprüft, nicht abgenommen; Punkte kommen bei jedem Stufenaufstieg des Kontos sofort) |
 | K61 | Spieltest 10.12. abends: Pflicht mindestens 30 FPS ([[Technische Architektur]] 6): Rare-Salve messen (perf-Suite, neues Szenario), Rares mit etwa halb so vielen Geschossen, Obergrenze 300, Geschosse gebündelt zeichnen | **IMPLEMENTED 11.12.**, Ziel **nicht** erreicht: alle Maßnahmen umgesetzt, dazu Raster für `w3_blocked` und Sortierung der Figuren; `horde` und `dragon_adds` halten 30 FPS, `rare_salvo`, `horde_coins` und `twins_adds` noch nicht (perf-Suite FAIL, Zahlen in [[Technische Architektur]] 6). Nächster Hebel: YYC oder seltenere Schritte ferner Gegner, eigener Auftrag. |
-| K62 | Spieltest 10.12. abends: Designentwurf „Formen mit Identität“ für alle Formen × sieben Elemente mit Fantasienamen, Element-Identitäten und den fehlenden Reaktionen; Bau später, Figuren von Codex | **DONE 11.12.** Entwurf in [[Formen & Elemente]]: Handschriften der sieben Elemente, 105 Fassungen mit Namen, sechs neue Reaktionen, Kollisionen mit Empfehlung; Bau offen ([[Bugs & Ideen]] 64) |
+| K62 | Spieltest 10.12. abends: Designentwurf „Formen mit Identität“ für alle Formen × sieben Elemente mit Fantasienamen, Element-Identitäten und den fehlenden Reaktionen; Bau später, Figuren von Codex | **DONE 11.12.** Entwurf in [[Formen & Elemente]]: Handschriften der sieben Elemente, 105 Fassungen mit Namen, sechs neue Reaktionen, Kollisionen mit Empfehlung. **12.12.:** neuer Grundsatz des Nutzers (jede Kombination eine eigenständige Fähigkeit); Konzeptbögen der zehn aktiven Formen mit je drei Vorschlägen liegen vor, Auswahl des Nutzers offen; Bau offen ([[Bugs & Ideen]] 64) |
 | K26 | 3D-Effekte nach dem Feuertornado: Bodeneinschlag als Erdwelle, fliegender Flammenatem, Feuerwirbel Phase 1 als wandernde Tornados (`scripts/hazard_depth`) | **TESTED** 02.12. (Suiten), Filme beim Nutzer; erste Fassung, nicht abgenommen |
 
 ### Offene Fragen

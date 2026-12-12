@@ -4,6 +4,12 @@ updated: 2026-12-12
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-12 · Claude · K62: Konzeptbögen der zehn aktiven Formen, drei Vorschläge je Fähigkeit
+- Auftrag des Nutzers: zu allem drei Konzeptbilder, zuerst die Grundformen; jede Form und jede Kombination mit einem Element wird eine eigenständige Fähigkeit mit Fantasienamen, die Elemente behalten ihr Thema, unterscheiden sich aber stark (kein „Feuerblitz“ als Kopie des Kettenblitzes). Neuer Grundsatz in [[Formen & Elemente]] 1, ersetzt „Faden und Handschrift“ ([[DECISIONS]]).
+- Zehn Bögen (Geschoss bis Beschwörung): 71 Zeilen mit je drei Vorschlägen A, B, C (213 Vorschläge mit Namen und Beschreibung), neun gebaute Fähigkeiten zum Vergleich; Sturmtotem, Seelenernte und Bebenschritt als „bleibt wie heute“ mit zur Wahl. Auswahlseite `auswahl.html` zum Anklicken. Neun Namen umbenannt, weil sie im Spiel vergeben sind. Nichts gebaut, kein GML geändert.
+- Tests: docs PASS; Build-Suiten nicht nötig (nur Werkzeug, Bilder, Doku). Offen: Auswahl des Nutzers, passive Formen.
+- Dateien: `tests/tools/art/ability_concepts/` (neu: `kit.py`, `board.py`, `page.py`, `build.py`, zehn `f_<form>.py`), `tests/tools/assets/art_paths.py`, `FirstGame_ArtPack/vfx/faehigkeiten_konzepte_2026-12/`; Doku Formen & Elemente, Progression & Builds, Roadmap, Assets & Pipeline, Zauber & Passiva, Bugs & Ideen, DECISIONS.
+
 ### 2026-12-12 · Claude · Drache 3D: offene Optikpunkte behoben, harte Kante der Welt
 - Auftrag „Bearbeite alle offenen Punkte“ (Liste aus [[Bugs & Ideen]] „Drache 3D“): feines Ballnetz für Feuerball, Einschlag und Wolken; Staub- und Rauchwände fransen oben aus; Ringbänder 2 Einheiten über dem Boden mit Glutbett (vorher z-Fighting); Kessel aus vier geflochtenen Feuerbändern; Front des Feuerbogens als überrollende Wand; brennender Boden aus schmalen, einzeln flackernden Zungen, Felder des Schachbretts gefüllt (ohne Reihen); Pole der feinen Kugel seitlich; Felsen größer und glühender; Flügelsturm mit leuchtenden Windsträhnen. Landung und Himmelsbrand im Flug aufgenommen.
 - Harte Helligkeitskante der Welt: Ursache war die Grundfläche des südlichen Randblocks im Mondschatten über offenem Boden; der Mondschatten entsteht jetzt nur aus den abgewandten Kanten. Ein weicher Streifen jenseits des Südrands bleibt offen ([[Bugs & Ideen]]).
@@ -129,20 +135,3 @@ updated: 2026-12-12
 - Treffer-Blinken des Helden als rote Silhouette über der Figur (ohne den weißen Treffer-Blitz), Todesanzeige mit deutschen Namen der Gefahren und einer zweiten Zeile, wenn sie für die Endkarte zu lang ist (`hurt_hazard_name`: Boss und Angriff des Drachen, Eliten, Waldfee, Irrwisch), „% der Lebenspunkte“, dunkleres Rot der Endkarte.
 - Dateien: `scripts/fx_character`, `gameplay`, `boss_hazards_v2`, `savegame`, `objects/ObjectPlayer/Draw_0.gml`, `tests/feature_harness.gml`, `tests/ui_shot_harness.gml` (längste Todeszeile), `tests/tools/vfx/effect_exceptions.json`.
 - Tests: Stufe 3 PASS im Lauf vom 10.12. (gemeinsam mit dem Entfernen des 2D-Walds, Zahlen dort); Aufnahmen `uishot` und Horde im 3D-Wald, `visual-qa`: Blinken deckungsgleich, kein weißer Blitz, Todeszeilen lesbar; die eingebackene Bodenlinie mancher Posen färbt sich mit ([[Bugs & Ideen]]).
-
-### 2026-12-09 · Claude · Spieltest 09.12. abends, Paket A (K51)
-- Rotes Blinken und wichtiger Trefferton am Helden, Lebensleiste der Gegner bleibt, keine gelbe Eigenschaftszeile über Eliten („R“), dritte Ladung der Samurai nur aus Combo-Hit 6, Untergrenzen für Gegnerschaden (7 / 10 / 25 / 20 %) und Gedränge 12,5 % je 0,5 s, Bosse × 0,7 (`BOSS_HP_FACTOR` 4,2), Start mit 72 statt 48 Gegnern. Tod in Minute 13–14: Ursache nicht gefunden, dafür eine Todesanzeige (`hurt_log_add`, `hurt_lethal_text`); die Gewitterwolke stellt der Nutzer zurück.
-- Dateien: `scripts/gameplay`, `boss_combat`, `boss_hazards_v2`, `foe_heavy`, `dragon_ultimate`, `hydra_attacks`, `world_progression`, `atmosphere`, `survivor_balance`, `combo_charges`, `audio_manager`, `hud`, `run_lives`, `savegame`, `reset_round`, `ObjectPlayer` Create/Draw, Telemetrie (`QA/tools/telemetry_injections.py`, `qa_telemetry.gml`), Harnesses; Doku: [[Kampf & Begegnungen]], [[DECISIONS]], [[Bugs & Ideen]], Roadmap K51, Systemnotizen.
-- Tests: Stufe 3 PASS (regression 628, feature 1234, boss 287, level 46, visual 30, world 230, docs, effects, anchors, static); `qa` (vier Fehler behoben), `visual-qa` (Befunde in [[Bugs & Ideen]], Korrekturen folgen im Nachtrag).
-
-### 2026-12-09 · Claude · Nachtrag zum Spieltest 09.12. abends
-- Punkte 52–57 in [[Bugs & Ideen]]: Reaktionen bleiben im Baukasten, Lebensleiste der Gegner bleibt nach dem ersten Schaden, dritte Ladung der Samurai nur aus Combo-Hit 6, Gegner und Bosse (Balancing, Zahlen nach OK), Formen aus Techniken statt Sprites. Kanon: [[Progression & Builds]], [[Fähigkeiten, VFX & Audio]], [[Kampf & Begegnungen]] 8, [[Klassen]] 3. Kein Code.
-
-### 2026-12-09 · Claude · Spieltest 09.12. abends gesammelt, Entscheidungen im Kanon
-- Punkte 39–51 in [[Bugs & Ideen]] (Gewitterwolke, Grundgeschoss, Kugelhagel, Trefferblinken und Ton, Tod ohne erkennbare Ursache, „R“ über Rare-Gegnern, Elemente, Formen und Elementkugeln, schlichte Auto-Hits, neues HUD).
-- Kanon: [[Progression & Builds]] „Formen und Elementkugeln“ und Elemente je Level, [[Kampf & Begegnungen]] 7 „Geschosse und Schussmuster“ und 9, [[Fähigkeiten, VFX & Audio]] „Auto-Hits aller Klassen schlicht“, [[Klassen]] 2 und 3, [[DECISIONS]]. Kein Code geändert; Umsetzung erst nach einem Plan.
-
-### 2026-12-09 · Claude · Tiefe der schweren Hiebe der Samurai, Kuppel über den Beinen
-- Neues Objekt `ObjectGroundFx` (Tiefe 80000) zeichnet im 2D-Level Einschläge, Reif und das Leuchten der Ladungen unter allen Figuren; im 3D-Level zeichnet `w3_draw_instances` dasselbe nach den Schatten (`scripts/render_fx` `ground_fx_draw`, `scripts/world3d`, `objects/ObjectController`). Die Wellen verdecken keine Figur mehr: Maske aus dem Bild vor den Effekten (`scripts/samurai_heavy` `heavy_mask_take`, `shaders/sh_heavy_band`).
-- Die helle Kuppel über ihren Beinen war das Leuchten der Ladungen (in Hüfthöhe über der Figur); es liegt jetzt flach an ihren Füßen (`scripts/combo_charges`, `scripts/spell_vfx` `vfx_glow_disc`, `scripts/abilities_v3`). Ausnahmeliste der Effektregeln nachgezogen (`tests/tools/vfx/effect_exceptions.json`).
-- Doku: [[Klassen & Startwaffen]], [[Welt 3D]], [[DECISIONS]], [[Bugs & Ideen]].

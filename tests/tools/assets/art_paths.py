@@ -53,6 +53,7 @@ LEVEL1_MUSIC_2026_11 = ART / 'audio' / 'level1_music_concept_2026-11'   # level 
 SPELL_V2 = ART / 'vfx' / 'spell_v2'
 SPELL_CATALOG = SPELL_V2 / 'catalog.json'
 TECHNIQUE_BOOK_2026_12 = ART / 'vfx' / 'stil_2026-12'   # grayscale source sheets; vfx/prepare_technique_book.py, imported by vfx/import_techniques.py
+ABILITY_CONCEPTS_2026_12 = ART / 'vfx' / 'faehigkeiten_konzepte_2026-12'   # concept boards of the forms, three ideas per ability (agent, user 12.12.2026); art/ability_concepts/build.py
 ENVIRONMENT = ART / 'environment' / 'environment'
 # 3D world (05.12.2026): Codex models in Blender, Claude lays out the floor plan; world3d/build_grundriss.py
 WORLD3D = ART / 'world3d'
