@@ -7,6 +7,7 @@ updated: 2026-12-12
 ### 2026-12-12 · Claude · K62: Auswahl des Nutzers eingetragen, Bauplan vorgelegt
 - Der Nutzer hat 101 von 102 Zeilen gewählt (offen: Strahl + Blitz). Die Tabellen in [[Formen & Elemente]] 3 und 4 zeigen je Zeile nur noch die gewählte Fähigkeit mit Beschreibung und Stand; Abschnitt 6 nennt die Folgen (Glutspur, Sturmtotem, Seelenernte, Bebenschritt werden ersetzt), Abschnitt 7 den Bauplan (OK offen).
 - Auf Wunsch des Nutzers: Fläche + Feuer neu entworfen (Flächenbrand, Bogen 07) und der Sandwurm macht Schaden rundum (Bogen 10).
+- Nachtrag am selben Tag: Der Nutzer hat den Bauplan freigegeben („ok außer bei 5“: keine Zeile „Form · Element“ auf der Karte) und will die 13 Figuren vom Agenten, nicht von Codex. Strahl + Blitz ist C Blitzschneise nach Empfehlung. Eingetragen in [[Formen & Elemente]] 7 und [[DECISIONS]].
 - Tests: docs PASS. Nichts gebaut, kein GML geändert.
 - Dateien: `tests/tools/art/ability_concepts/` (neu `choice.py`; `f_flaeche.py`, `f_beschwoerung.py`), `FirstGame_ArtPack/vfx/faehigkeiten_konzepte_2026-12/` (Bögen 07 und 10, `auswahl.html`); Doku Formen & Elemente, Progression & Builds, Roadmap, Zauber & Passiva, Bugs & Ideen, DECISIONS.
 

@@ -5,7 +5,7 @@ Rows that only have a built ability need no entry. NOTES holds what the user add
 CHOICE = {
     'geschoss':     dict(steel='B', ice='C', bolt='B', wind='A', earth='C', light='B', dark='B'),
     'faecher':      dict(steel='A', fire='B', ice='A', bolt='B', wind='A', earth='A', light='C', dark='A'),
-    'strahl':       dict(steel='A', fire='A', bolt=None, wind='C', earth='B', light='C', dark='C'),
+    'strahl':       dict(steel='A', fire='A', bolt='C', wind='C', earth='B', light='C', dark='C'),
     'kette':        dict(steel='A', fire='A', ice='B', wind='B', earth='A', light='A', dark='A'),
     'nova':         dict(steel='A', fire='C', bolt='B', wind='C', earth='C', light='A', dark='C'),
     'regen':        dict(steel='A', fire='B', ice='A', bolt='C', wind='C', earth='C', dark='C'),
@@ -22,6 +22,7 @@ CHOICE = {
 NOTES = {
     ('flaeche', 'fire'): 'Nutzer 12.12.: etwas anderes als die Glutspur, der Agent entscheidet.',
     ('beschwoerung', 'earth'): 'Nutzer 12.12.: soll Schaden machen, nicht nur einen Gegner auffressen.',
+    ('strahl', 'bolt'): 'vom Nutzer nicht gewählt; C nach Empfehlung des Agenten (Plan-OK 12.12.), bis zum Paket Strahl änderbar.',
 }
 
 
