@@ -1,8 +1,12 @@
 ---
 tags: [decisions, architektur, design]
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
+
+- **2026-12-12 · Fähigkeiten K62, Nutzer:** Als nächster großer Auftrag wird jede Form × jedes Element eine eigene Fähigkeit; je noch nicht gebauter Kombination drei Konzeptbilder, der Nutzer wählt eins ([[Formen & Elemente]] 7). Grund: der Entwurf vom 11.12. war als eigener Auftrag markiert und blieb deshalb ungebaut.
+
+- **2026-12-12 · Ordnung im Code, Nutzer:** Kein Umbau der Ordnerstruktur (GameMaker legt Skripte fest flach ab, die IDE-Ordner gibt es schon; auf die Laufzeit hat die Ordnung keinen Einfluss). Später nur tote Funktionen und Ressourcen entfernen ([[Bugs & Ideen]]).
 
 - **2026-12-10 · Alternative Spielfiguren, Nutzerauswahl:** Held C (Aschenpilger), Arkanistin mit Fuchs A (Sternengärtnerin), Waldläufer C (Grenzgänger), Samurai C (Eisenregen). Die gewählte Darstellungsweise gilt auch für die späteren Animationsbögen der jeweiligen Zusatzoptik: C malerisch ohne erzwungenes Pixelraster, A moderne Pixel-Art. Keine globale Stilumstellung und keine Abnahme im Spiel ([[Klassen]] 2, [[Visuelles Leitbild & Animation]] 2a).
 

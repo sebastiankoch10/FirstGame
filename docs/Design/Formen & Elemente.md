@@ -1,6 +1,6 @@
 ---
 tags: [design, formen, elemente, faehigkeiten, reaktionen]
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 # Formen & Elemente
 
@@ -241,6 +241,7 @@ Die 15 bestehenden Reaktionen bleiben, wie sie sind. Bosse und Minibosse: Reakti
 
 ## 7. Bau (später, eigener Auftrag)
 Empfohlene Reihenfolge, jeder Schritt mit Konzeptbildern vor dem Bau (AGENTS.md „Ausnahme Techniken“); Figuren und Tiere zeichnet Codex.
+**Auswahl (Nutzer 12.12.2026):** Jede Kombination aus Form und Element wird eine eigene, echte Fähigkeit (die Form ist nicht nur ein Name). Für jede noch nicht gebaute Kombination zeigt der Agent **drei Konzeptbilder**, der Nutzer wählt eins; erst dann wird sie gebaut. Empfehlung des Agenten: eine Tafel je Form mit allen ihren Elementen, Auswahl per Buchstabe.
 1. **Die sechs Reaktionen**: schließen die Lücke seit K59; laufen durch die bestehende Reaktionskette (`scripts/reactions`).
 2. **Handschriften der Elemente** als gemeinsame Schicht (`fm_el_hit`): Licht-Nachschlag, Fluch mit Lebensentzug, Wind durch Gegner, Erde mit Vorwarnung. Wirkt sofort auf alle Formen ohne eigene Fassung.
 3. **Fläche, Nova, Beschwörung** (vom Nutzer genannt): je sieben Fassungen mit ihrer Eigenheit.
