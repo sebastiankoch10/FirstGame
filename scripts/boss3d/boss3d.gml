@@ -12,9 +12,9 @@ function b3d_kit() {
     if(is_struct(K))return K;
     vertex_format_begin();vertex_format_add_position_3d();vertex_format_add_normal();vertex_format_add_colour();vertex_format_add_texcoord();
     var f=vertex_format_end(),s=sh_boss3d;
-    K={fmt:f,column:b3d_column_mesh(f,16),tube:b3d_tube_mesh(f,10,10),stream:b3d_tube_mesh(f,28,12),spike:b3d_spike_mesh(f),ball:b3d_ball_mesh(f),fan:b3d_fan_mesh(f),
+    K={fmt:f,column:b3d_column_mesh(f,16),tube:b3d_tube_mesh(f,10,10),stream:b3d_tube_mesh(f,28,12),spike:b3d_spike_mesh(f),ball:b3d_ball_mesh(f),ball_hi:b3d_ball_mesh(f,14,24,true),fan:b3d_fan_mesh(f),
         cyl:b3d_cyl_mesh(f,40,6,0),funnel:b3d_cyl_mesh(f,28,10,1),wind_a:b3d_cyl_mesh(f,40,6,2),wind_b:b3d_cyl_mesh(f,40,6,3),cone:b3d_cone_mesh(f),patch:b3d_patch_mesh(f),patch_sq:b3d_patch_mesh(f,true),
-        arcs:{},sectors:{},bands:{},ramp:undefined,band_in:0,time:0,turb:1,pulse:1,
+        braid:b3d_braid_mesh(f,.2),braid_core:b3d_braid_mesh(f,.09),arcs:{},curls:{},sectors:{},bands:{},ramp:undefined,band_in:0,band_curl:0,time:0,turb:1,pulse:1,
         u:{cam:shader_get_uniform(s,"u_cam"),sun:shader_get_uniform(s,"u_sun"),sun_col:shader_get_uniform(s,"u_sun_col"),amb:shader_get_uniform(s,"u_amb"),
             fog_col:shader_get_uniform(s,"u_fog_col"),fog:shader_get_uniform(s,"u_fog"),lm:shader_get_sampler_index(s,"u_lm"),lm_rect:shader_get_uniform(s,"u_lm_rect"),
             lm_amb:shader_get_uniform(s,"u_lm_amb"),mode:shader_get_uniform(s,"u_mode"),roil:shader_get_uniform(s,"u_roil"),col:shader_get_uniform(s,"u_col"),glow:shader_get_uniform(s,"u_glow"),
@@ -65,10 +65,15 @@ function b3d_spike_mesh(_f) {
     }
     vertex_end(vb);vertex_freeze(vb);return vb;
 }
-/// Ball of radius 1; texture v = height (0 at the bottom, 1 at the top), u = round.
-function b3d_ball_mesh(_f) {
-    var la=6,lo=10,vb=vertex_create_buffer(),P=[];vertex_begin(vb,_f);
-    for(var i=0;i<=la;i++){var tt=i/la*pi,row=[];for(var j=0;j<=lo;j++){var ph=j/lo*2*pi,bx=sin(tt)*cos(ph),by=sin(tt)*sin(ph),bz=cos(tt);array_push(row,[bx,by,bz,bx,by,bz,j/lo,.5-.5*bz,1]);}array_push(P,row);}
+/// Ball of radius 1; texture v = height (0 at the bottom, 1 at the top), u = round. The coarse one for small bodies
+/// (embers, clods, shots), ball_hi for big ones (a burst of fire, a cloud of dust: no facets on the silhouette).
+/// _side: the poles lie east and west instead of up and down; the streaks of the shader run round the poles and meet
+/// there, which the camera from above saw as the point of a tent on top of a big ball (visual-qa 12.12.).
+function b3d_ball_mesh(_f,_la=6,_lo=10,_side=false) {
+    var la=_la,lo=_lo,vb=vertex_create_buffer(),P=[];vertex_begin(vb,_f);
+    for(var i=0;i<=la;i++){var tt=i/la*pi,row=[];for(var j=0;j<=lo;j++){var ph=j/lo*2*pi,bx=sin(tt)*cos(ph),by=sin(tt)*sin(ph),bz=cos(tt);
+        if(_side){var t0=bx;bx=bz;bz=-t0;} // turn the pole axis from z to x (a proper rotation round y)
+        array_push(row,[bx,by,bz,bx,by,bz,j/lo,.5-.5*bz,1]);}array_push(P,row);}
     for(var i=0;i<la;i++)for(var j=0;j<lo;j++)b3d_quad(vb,P[i][j],P[i][j+1],P[i+1][j+1],P[i+1][j]);
     vertex_end(vb);vertex_freeze(vb);return vb;
 }
@@ -91,22 +96,41 @@ function b3d_cyl_mesh(_f,_S,_H,_twist) {
     for(var k=0;k<_H;k++)for(var j=0;j<_S;j++)b3d_quad(vb,R[k][j],R[k][j+1],R[k+1][j+1],R[k+1][j]);
     vertex_end(vb);vertex_freeze(vb);return vb;
 }
-/// Field of low flames: 22 tongues round the rim of the unit disc and 9 inside, each narrowing to its tip, of different
-/// heights (up to 1, up is -z). Texture v = height share (the streaks rise), u differs per tongue (its own noise). One
-/// draw call for a burning area; the world matrix scales the disc (radius) and the height on their own.
+/// Field of low flames: 30 thin tongues round the rim of the unit disc and 10 inside (a square field: 40 along its
+/// edges and 36 spread evenly but without a grid inside, so a burning cell reads as a whole square), each shaped like a flame (widest low, a long point), of very different heights (up to 1, up is -z).
+/// Texture v = height share (the streaks rise and the tip licks out, _fade < 0 in b3d_put); the integer part of u is
+/// the tongue's number: with _inner -1 the vertex shader lets every tongue flicker and sway on its own (user 11.12.2026:
+/// low 3D flames; visual-qa 11.12.: not eggs). One draw call for a burning area; the world matrix scales the disc
+/// (radius) and the height on their own.
 function b3d_patch_mesh(_f,_square=false) {
     var vb=vertex_create_buffer(),T=[],S=6,H=4;vertex_begin(vb,_f);
-    if(_square) { // a square field (the cells of a board): tongues along its four edges, a few inside
-        for(var i=0;i<28;i++){var t=(i+.5+.35*vfx_hash(i,3))/28*4,sd=floor(t),u=frac(t)*2-1,e=.9+.05*vfx_hash(i,5),Q=[[u,-e],[e,u],[-u,e],[-e,-u]],P=Q[sd mod 4];array_push(T,[P[0],P[1],.08,.6+.4*abs(vfx_hash(i,7))]);}
-        for(var i=0;i<9;i++)array_push(T,[((i mod 3)-1)*.5+.12*vfx_hash(i,9),(floor(i/3)-1)*.5+.12*vfx_hash(i,13),.07,.4+.35*abs(vfx_hash(i,11))]);
+    if(_square) { // a square field (the cells of a board): tongues along its four edges and spread over the inside
+        // denser than a round field: a burning cell must read as a whole square (the danger of the board); the inside
+        // follows the R2 sequence (even cover, no rows: visual-qa 12.12. read a grid as a bed of nails)
+        for(var i=0;i<40;i++){var t=(i+.5+.35*vfx_hash(i,3))/40*4,sd=floor(t),u=frac(t)*2-1,e=.9+.05*vfx_hash(i,5),Q=[[u,-e],[e,u],[-u,e],[-e,-u]],P=Q[sd mod 4];array_push(T,[P[0],P[1],.06,.45+.55*power(abs(vfx_hash(i,7)),.7)]);}
+        for(var i=0;i<36;i++)array_push(T,[(frac(.5+i*.7548777)*2-1)*.8,(frac(.5+i*.5698403)*2-1)*.8,.055,.4+.6*power(abs(vfx_hash(i,11)),.7)]);
     } else {
-    for(var i=0;i<22;i++){var a=(i+.5*vfx_hash(i,3))/22*2*pi,r=.9+.08*vfx_hash(i,5);array_push(T,[cos(a)*r,sin(a)*r,.085,.6+.4*abs(vfx_hash(i,7))]);}
-    for(var i=0;i<9;i++){var a=i*2.39996+.4,r=.72*sqrt((i+.6)/9);array_push(T,[cos(a)*r,sin(a)*r,.07,.4+.35*abs(vfx_hash(i,11))]);}
+    for(var i=0;i<30;i++){var a=(i+.5*vfx_hash(i,3))/30*2*pi,r=.9+.08*vfx_hash(i,5);array_push(T,[cos(a)*r,sin(a)*r,.055,.35+.65*power(abs(vfx_hash(i,7)),.7)]);}
+    for(var i=0;i<10;i++){var a=i*2.39996+.4,r=.72*sqrt((i+.6)/10);array_push(T,[cos(a)*r,sin(a)*r,.05,.3+.45*abs(vfx_hash(i,11))]);}
     }
     for(var t=0;t<array_length(T);t++) {
         var e=T[t],R=[];
-        for(var k=0;k<=H;k++){var h=k/H,rad=e[2]*power(1-h,.75)+.004,row=[];for(var j=0;j<=S;j++){var a=j/S*2*pi,c=cos(a),s=sin(a);array_push(row,[e[0]+c*rad,e[1]+s*rad,-h*e[3],c,s,-.35,j/S+t*.37,h,1]);}array_push(R,row);}
+        for(var k=0;k<=H;k++){var h=k/H,rad=e[2]*power(1-h,1.2)*(1+1.2*h)+.003,row=[];for(var j=0;j<=S;j++){var a=j/S*2*pi,c=cos(a),s=sin(a);array_push(row,[e[0]+c*rad,e[1]+s*rad,-h*e[3],c,s,-.35,t+.01+.98*j/S,h,1]);}array_push(R,row);}
         for(var k=0;k<H;k++)for(var j=0;j<S;j++)b3d_quad(vb,R[k][j],R[k][j+1],R[k+1][j+1],R[k+1][j]);
+    }
+    vertex_end(vb);vertex_freeze(vb);return vb;
+}
+/// A wall of streams twined into each other round the unit circle (the cauldron, board 12 C): ribbons of height share
+/// _hw run round the ring and wave up and down (9 waves), each shifted by a quarter, and lean in and out with their
+/// wave, so they cross over and under like the strands of a braid. Texture u = along the ribbon (the streaks stream
+/// round), v = across it; both edges fade. Up is -z, height 1, radius 1.
+function b3d_braid_mesh(_f,_hw) {
+    var vb=vertex_create_buffer(),S=180,N=4,M=9,V=[0,.5,1],A=[0,1,0];vertex_begin(vb,_f);
+    for(var st=0;st<N;st++) {
+        var R=[];
+        for(var i=0;i<3;i++){var row=[];for(var j=0;j<=S;j++){var th=j/S*2*pi,ph=M*th+st*pi*.5,hc=.5+(.5-_hw)*.92*sin(ph),rr=1+.035*cos(ph),z=-(hc+(V[i]-.5)*2*_hw),c=cos(th),s=sin(th);
+            array_push(row,[c*rr,s*rr,z,c,s,0,j/S*12+st*.31,V[i],A[i]]);}array_push(R,row);}
+        for(var i=0;i<2;i++)for(var j=0;j<S;j++)b3d_quad(vb,R[i][j],R[i][j+1],R[i+1][j+1],R[i+1][j]);
     }
     vertex_end(vb);vertex_freeze(vb);return vb;
 }
@@ -128,6 +152,19 @@ function b3d_arc(_K,_span) {
     for(var k=0;k<=H;k++){var h=k/H,row=[];for(var j=0;j<=S;j++){var q=j/S,a=degtorad(-_span*.5+_span*q),c=cos(a),s=sin(a),fa=_span>=359 ? 1 : clamp(min(q,1-q)/.05,0,1);array_push(row,[c,s,-h,c,s,0,q,h,fa]);}array_push(R,row);}
     for(var k=0;k<H;k++)for(var j=0;j<S;j++)b3d_quad(vb,R[k][j],R[k][j+1],R[k+1][j+1],R[k+1][j]);
     vertex_end(vb);vertex_freeze(vb);_K.arcs[$ key]=vb;return vb;
+}
+/// The front of the fire arc (board 02 C): a wall on an arc of _span degrees round +x (radius 1, height 1, up -z) that
+/// rolls over outward like a breaking wave: the lean is given in b3d_put (_curl, in units of the radius) and bent in by
+/// the vertex shader (out along the profile, folding back at the crest), so it stays the same for every radius. Both ends
+/// fade. Texture u = along the arc, v = up the profile (the streaks roll up and over). Cached per span.
+function b3d_curl(_K,_span) {
+    var key=string(round(_span));if(variable_struct_exists(_K.curls,key))return _K.curls[$ key];
+    static Q=[[0,0],[.08,.3],[.3,.58],[.62,.8],[.85,.95],[.95,1.04],[.82,1.08]]; // [lean share, height]: the normals follow it
+    var S=max(6,round(_span/5)),H=array_length(Q),vb=vertex_create_buffer(),R=[];vertex_begin(vb,_K.fmt);
+    for(var k=0;k<H;k++){var a0=Q[max(0,k-1)],a1=Q[min(H-1,k+1)],nr=a1[1]-a0[1],nz=-(a1[0]-a0[0])*.6,l=max(.001,sqrt(nr*nr+nz*nz)),row=[];nr/=l;nz/=l;
+        for(var j=0;j<=S;j++){var q=j/S,a=degtorad(-_span*.5+_span*q),c=cos(a),s=sin(a),fa=clamp(min(q,1-q)/.07,0,1);array_push(row,[c,s,-Q[k][1],c*nr,s*nr,-nz,q,k/(H-1),fa]);}array_push(R,row);}
+    for(var k=0;k<H-1;k++)for(var j=0;j<S;j++)b3d_quad(vb,R[k][j],R[k][j+1],R[k+1][j+1],R[k+1][j]);
+    vertex_end(vb);vertex_freeze(vb);_K.curls[$ key]=vb;return vb;
 }
 /// Flat sector sheet of _span degrees round +x, radius 1, lying on z 0 (normal up); texture u = radius (flow outward),
 /// v = across; alpha fades at the apex and the sides. Cached per span.
@@ -185,12 +222,15 @@ function b3d_ramp(_K,_r) {
     shader_set_uniform_f(u.r3,colour_get_red(_r[3])/255,colour_get_green(_r[3])/255,colour_get_blue(_r[3])/255);
 }
 /// One unit mesh with its matrix and look. mode (sh_boss3d) 0 solid, 1 stream, 2 smoke, 3 air, 4 crust; _a alpha;
-/// _heat heat of a stream or density of smoke; _soft softness of the silhouette; _fade share of a tube's end that fades;
+/// _heat heat of a stream or density of smoke; _soft softness of the silhouette; _fade share of a tube's end that fades
+/// (negative: share of a wall's or a tongue's height that fades at its top; streams and smoke);
 /// _flow of the streaks (0 along u, 1 up v, 2 up in the world); _roil (world units) and _roll (speed of bulges along u);
-/// _inner the inner ratio of a ring band (b3d_band; 0 for every other mesh).
-function b3d_put(_K,_vb,_m,_mode,_col,_a,_heat=1,_soft=.35,_fade=0,_flow=0,_roil=0,_roll=0,_seed=0,_glow=c_black,_gs=0,_sc=1,_inner=0) {
+/// _inner the inner ratio of a ring band (b3d_band; 0 for every other mesh; -1 a field of flames, b3d_patch_mesh:
+/// every tongue flickers and sways on its own); _curl the outward lean of a rolling wall (b3d_curl), in units of the
+/// radius.
+function b3d_put(_K,_vb,_m,_mode,_col,_a,_heat=1,_soft=.35,_fade=0,_flow=0,_roil=0,_roll=0,_seed=0,_glow=c_black,_gs=0,_sc=1,_inner=0,_curl=0) {
     var u=_K.u;matrix_set(matrix_world,_m);
-    if(_inner!=_K.band_in){_K.band_in=_inner;shader_set_uniform_f(u.band,_inner,0,0,0);}
+    if(_inner!=_K.band_in || _curl!=_K.band_curl){_K.band_in=_inner;_K.band_curl=_curl;shader_set_uniform_f(u.band,_inner,_curl,0,0);}
     shader_set_uniform_f(u.mode,_mode,_K.time,_flow,_seed);shader_set_uniform_f(u.roil,_K.time,_roil*_K.turb,_seed,_roll); // turb, pulse: a boss lets all its bodies boil (the dragon's Himmelsbrand)
     shader_set_uniform_f(u.col,colour_get_red(_col)/255,colour_get_green(_col)/255,colour_get_blue(_col)/255,_a);
     shader_set_uniform_f(u.glow,colour_get_red(_glow)/255,colour_get_green(_glow)/255,colour_get_blue(_glow)/255,_gs);
@@ -204,7 +244,7 @@ function b3d_any() {return w3_on() && dragon3d_owner()!=noone;}
 function b3d_depth() {
     if(!b3d_any())return;
     var K=b3d_kit();K.ramp=undefined;
-    shader_set(sh_boss3d);K.band_in=0;shader_set_uniform_f(K.u.band,0,0,0,0);shader_set_uniform_f(K.u.hero,0,0,0,0);
+    shader_set(sh_boss3d);K.band_in=0;K.band_curl=0;shader_set_uniform_f(K.u.band,0,0,0,0);shader_set_uniform_f(K.u.hero,0,0,0,0);
     dragon3d_draw(K,0);
     shader_reset();matrix_set(matrix_world,matrix_build_identity());
 }
@@ -214,7 +254,7 @@ function b3d_present(_lt,_lx,_ly,_lw,_lh,_la) {
     if(!b3d_any())return;
     var K=b3d_kit(),u=K.u,W=global.w3,s;K.ramp=undefined;
     dragon3d_frame(); // advances the clock of the bodies, notices finished attacks (their decay)
-    shader_set(sh_boss3d);K.band_in=0;shader_set_uniform_f(u.band,0,0,0,0);
+    shader_set(sh_boss3d);K.band_in=0;K.band_curl=0;shader_set_uniform_f(u.band,0,0,0,0);
     shader_set_uniform_f(u.cam,W.basis.cx,W.basis.cy,W.basis.cz);
     if(instance_exists(ObjectPlayer)){var pl=ObjectPlayer,H=b3d_fig(pl.x,pl.y,pl.x,pl.y-PLAYER_CORE_H);shader_set_uniform_f(u.hero,H[0],H[1],H[2],44);}else shader_set_uniform_f(u.hero,0,0,0,0);
     s=W.sun;shader_set_uniform_f(u.sun,s[0],s[1],s[2]);

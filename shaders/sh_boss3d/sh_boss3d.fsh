@@ -9,7 +9,7 @@
 //   3 air     a body of wind: nearly clear, its rim and streaks catch the light
 //   4 crust   magma and glowing rock: dark lit crust, cracks in the ramp's hot colours
 // u_shape: x share of a tube's length that fades out at its end (negative: share of a wall's height that fades at its
-// top), y heat (stream) or density (smoke), z softness of the
+// top; streams and smoke), y heat (stream) or density (smoke), z softness of the
 // silhouette, w scale of the streaks (along texture u: a long wall or ring band needs more of them). Two-sided: a normal that faces away is turned to the eye.
 varying vec3 v_w;
 varying vec3 v_n;
@@ -85,6 +85,8 @@ void main() {
         // u_glow: flow 0 lights the whole body (dust in the night), flow 1 only its dense spots (embers in smoke)
         c = base * (light * 0.9 + 0.06) + u_glow.rgb * u_glow.a * (u_mode.z > 0.5 ? smoothstep(0.55, 0.9, m) : 1.0);
         a *= smoothstep(0.3 - 0.25 * u_shape.y, 0.8 - 0.3 * u_shape.y, m) * edge;
+        if (u_shape.x > 0.0) a *= smoothstep(1.0, 1.0 - u_shape.x, v_uv.x);       // a tube of smoke thins at its end
+        else if (u_shape.x < 0.0) a *= smoothstep(1.0, 1.0 + u_shape.x, v_uv.y);  // a wall of dust frays at its top (no hard rim)
     } else if (mode < 3.5) {
         vec2 q = vec2(v_uv.x * 8.0 * sc - t * 4.5 + seed, v_uv.y * 3.0);
         float s = vnoise(q) * 0.7 + vnoise(q * 2.4) * 0.3;

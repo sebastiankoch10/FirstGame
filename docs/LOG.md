@@ -4,6 +4,12 @@ updated: 2026-12-12
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-12 · Claude · Drache 3D: offene Optikpunkte behoben, harte Kante der Welt
+- Auftrag „Bearbeite alle offenen Punkte“ (Liste aus [[Bugs & Ideen]] „Drache 3D“): feines Ballnetz für Feuerball, Einschlag und Wolken; Staub- und Rauchwände fransen oben aus; Ringbänder 2 Einheiten über dem Boden mit Glutbett (vorher z-Fighting); Kessel aus vier geflochtenen Feuerbändern; Front des Feuerbogens als überrollende Wand; brennender Boden aus schmalen, einzeln flackernden Zungen, Felder des Schachbretts gefüllt (ohne Reihen); Pole der feinen Kugel seitlich; Felsen größer und glühender; Flügelsturm mit leuchtenden Windsträhnen. Landung und Himmelsbrand im Flug aufgenommen.
+- Harte Helligkeitskante der Welt: Ursache war die Grundfläche des südlichen Randblocks im Mondschatten über offenem Boden; der Mondschatten entsteht jetzt nur aus den abgewandten Kanten. Ein weicher Streifen jenseits des Südrands bleibt offen ([[Bugs & Ideen]]).
+- Tests: Stufe 3 PASS (regression 628, feature 1303, boss 287, level 46, visual 30, world 169; docs, effects, anchors, static); Aufnahmen `dragonfilm` PASS; Prüfer `qa` und `visual-qa` (Befunde behoben oder in [[Bugs & Ideen]]).
+- Dateien: `scripts/boss3d`, `scripts/dragon3d`, `shaders/sh_boss3d` (vsh, fsh), `scripts/world3d` (`w3_shade_build`), `tests/scene_harness.gml`; Doku Bosse, Welt 3D, Tests & QA, Bugs & Ideen.
+
 ### 2026-12-12 · Claude · Drache: alter 2D-Code gelöscht
 - Zweiter Teil des Auftrags: alle Pixelbilder des Drachen, die seit 11.12. abgeschaltet waren, sind gelöscht (Flächen und Warnungen in `hazard_looks`, Tiefenbilder in `hazard_depth` samt `hzd_draw`, `dragon_encounter_draw` und die Bilder in `dragon_encounter`, `vfx_fire_tongue`/`vfx_fire_strip`, Drachenzweige in `boss_choreo`, `fx_attacks`, `fx_world`, Kennung `dragon` der Geometrie); Liste in [[Bosse]] „Drache als 3D-Körper“. Spielverhalten unverändert.
 - Tests: Kompilieren PASS; docs, effects, anchors, static PASS (Aufräumen, Build-Suiten nicht erneut). Prüfer `qa`: zwei Doku-Zeilen, eine übrige Kennung und ein toter Staubzweig in `fx_attacks` nachgezogen.
@@ -140,11 +146,3 @@ updated: 2026-12-12
 - Neues Objekt `ObjectGroundFx` (Tiefe 80000) zeichnet im 2D-Level Einschläge, Reif und das Leuchten der Ladungen unter allen Figuren; im 3D-Level zeichnet `w3_draw_instances` dasselbe nach den Schatten (`scripts/render_fx` `ground_fx_draw`, `scripts/world3d`, `objects/ObjectController`). Die Wellen verdecken keine Figur mehr: Maske aus dem Bild vor den Effekten (`scripts/samurai_heavy` `heavy_mask_take`, `shaders/sh_heavy_band`).
 - Die helle Kuppel über ihren Beinen war das Leuchten der Ladungen (in Hüfthöhe über der Figur); es liegt jetzt flach an ihren Füßen (`scripts/combo_charges`, `scripts/spell_vfx` `vfx_glow_disc`, `scripts/abilities_v3`). Ausnahmeliste der Effektregeln nachgezogen (`tests/tools/vfx/effect_exceptions.json`).
 - Doku: [[Klassen & Startwaffen]], [[Welt 3D]], [[DECISIONS]], [[Bugs & Ideen]].
-
-### 2026-12-09 · Claude · Oberfläche nach Paket B: Linien, Namen, Tipps
-- Elementfenster: Linien mit dunklem Rand und Hälften in den Farben beider Elemente, Namen der Elemente auf einem eigenen Feld, der Tipp eines Paares über die volle Breite mit zweifarbigem Band; der Tipp der Fusion steht rechts neben der Liste und nicht mehr über der gewählten Zeile (`scripts/menu_v3`).
-- Test: `tests/ui_shot_harness.gml` (neue Aufnahme `spells-line-hover`). Doku: [[UI, HUD & Menüs]], [[Bugs & Ideen]].
-
-### 2026-12-09 · Claude · Alte Grafik der Samurai entfernt
-- 25 Sprites entfernt: Angriffsposen `spr_fg_samurai_attack1–3` (5 Richtungen je Pose) und die Tafeln `spr_fx_atk_samurai_hit1–9` und `_dis`; ihre Auto-Hits zeichnen keine Tafel und keinen gezeichneten Schwung mehr, ihre schweren Hiebe zeichnen das Band (`scripts/attack_fx`, `scripts/master_combat`, `scripts/talents`, `scripts/talent_v3`, `FirstGame.yyp`).
-- Werkzeuge lesen die alten Bögen nicht mehr: `tests/tools/characters/import_samurai.py`, `tests/tools/vfx/import_attack_fx.py`. Test: `tests/feature_harness.gml`. Doku: [[Charaktergrafik]], [[Effekt-Bestand]], [[Talente]], [[Klassen & Startwaffen]], [[Techniken & Farben]], [[Bugs & Ideen]].

@@ -47,6 +47,9 @@ function dragon3d_ramps() {
     if(is_undefined(R)){var f=style_ramp(1,0);R={fire:f,sheath:[f[1],f[2],f[3],make_color_rgb(42,16,10)],pale:[f[1],f[2],merge_color(f[3],make_color_rgb(70,52,44),.4),make_color_rgb(40,30,28)],
         smoke:make_color_rgb(62,54,50),ember:f[1],dust:make_color_rgb(150,128,98),dust_lit:make_color_rgb(96,84,68),earth:make_color_rgb(104,78,54),earth_dark:make_color_rgb(66,50,36),
         crust:make_color_rgb(58,40,34),air:make_color_rgb(200,242,236),air_hi:make_color_rgb(130,225,211)};
+        // bands lying on the floor (rings, whirls): their coolest parts are ember red, not black (visual-qa 11.12.: black bars)
+        R.bed=[f[1],f[2],f[3],make_color_rgb(124,36,14)];R.pale_bed=[f[1],f[2],merge_color(f[3],make_color_rgb(70,52,44),.4),make_color_rgb(112,72,54)];
+        R.wind=[make_color_rgb(240,255,252),R.air,R.air_hi,make_color_rgb(34,92,96)];
         var v=style_ramp(4,1);R.void=v;R.void_sheath=[v[1],v[2],v[3],make_color_rgb(20,8,30)];R.void_core=make_color_rgb(26,12,40);}
     return R;
 }
@@ -87,6 +90,8 @@ function dragon3d_body(_K,_pass,_b,_h,_q) {
 
 // ---------------- Helpers ----------------
 function dragon3d_ease(_x) {var k=clamp(_x,0,1);return k*k*(3-2*k);}
+/// The ball mesh for a body of radius _r: big ones (bursts, clouds) take the fine one, so their outline shows no facets.
+function dragon3d_ball(_K,_r) {return _r>11 ? _K.ball_hi : _K.ball;}
 /// The mouth of the dragon in the world: the origin of a breath on the dragon's picture (b3d_fig).
 function dragon3d_mouth_at(_b,_x,_y) {return b3d_fig(_b.x,_b.y,_x,_y);}
 /// Point of a breath at distance _d along its line on the floor (origin _gx,_gy, angle _ang): it leaves the mouth _P0
@@ -128,14 +133,14 @@ function dragon3d_beam(_K,_pass,_b,_h,_q) {
     // thickenings rolling forward from the mouth
     var nb=max(3,floor(len/150)),c=dcos(g.angle),s=-dsin(g.angle);
     for(var j=0;j<nb;j++){var ph=frac(_K.time*.85+j/nb),d=ph*len,p=dragon3d_path(P0,g.x,g.y,g.angle,d,hb),rr=w*(.36+.14*abs(vfx_hash(j,seed)))*kin*min(1,ph*6)*(1-ph*.25);
-        b3d_put(_K,_K.ball,b3d_m(p[0],p[1],p[2],c*rr*1.5,s*rr*1.5,0,-s*rr,c*rr,0,0,0,rr*.8),1,c_white,.95,1.1,.45,0,0,3,0,seed+j*11);}
-    b3d_put(_K,_K.ball,b3d_m(P0[0],P0[1],P0[2],w*.34*kin,0,0,0,w*.34*kin,0,0,0,w*.34*kin),1,c_white,1,1.2,.4,0,0,3,0,seed+5); // muzzle
+        b3d_put(_K,dragon3d_ball(_K,rr),b3d_m(p[0],p[1],p[2],c*rr*1.5,s*rr*1.5,0,-s*rr,c*rr,0,0,0,rr*.8),1,c_white,.95,1.1,.45,0,0,3,0,seed+j*11);}
+    b3d_put(_K,dragon3d_ball(_K,w*.34),b3d_m(P0[0],P0[1],P0[2],w*.34*kin,0,0,0,w*.34*kin,0,0,0,w*.34*kin),1,c_white,1,1.2,.4,0,0,3,0,seed+5); // muzzle
 }
 
 // ---------------- Fire arc (board 02, variant C: a dense stream low over the floor, its front curls up) ----------------
-/// Precursor: a pale, low tongue of fire creeps from the mouth into the fan, its front reaches the rim as the warning
-/// ends. Hit: the stream shoots out to the rim within a moment, a dense low sheet of fire with a curling wall at its
-/// front. Collapse: the front sinks, the sheet turns to smoke.
+/// Precursor: a soft fan of smoke lit from inside fills the fan, low pale tongues at its rim. Hit: the stream shoots out
+/// to the rim within a moment, a dense low sheet of fire with a wall at its front that rolls over outward. Collapse: the
+/// front sinks, the sheet turns to smoke.
 function dragon3d_arc(_K,_pass,_b,_h,_q) {
     if(_pass==0 || _pass==1)return;
     var g=_h.g,R=dragon3d_ramps(),fz=w3_floor_z(g.x,g.y),a=_h.age-_h.warning,seed=round(g.x*.23+g.y*.41) mod 97,sec=b3d_sector(_K,g.span);
@@ -159,13 +164,14 @@ function dragon3d_arc(_K,_pass,_b,_h,_q) {
     } else if(_q<0 && a>=0) {
         b3d_ramp(_K,R.fire);b3d_put(_K,sec,b3d_flat(g.x,g.y,fz-6,rf*.96,g.angle),1,c_white,.7*al,heat,.3,0,0,4,0,seed+3);
     }
-    // the front: tongues along the rim of the fan lean outward and curl up
-    var nf=max(9,round(g.span/7));
+    // the front: one wall of fire along the rim of the fan that rolls over outward like a breaking wave (b3d_curl; the
+    // crest leans out by half its height), its streaks roll up and over; it sinks while the sheet dies down
     if(_pass==3 || (_pass==2 && _q<0)) {
-        b3d_ramp(_K,_pass==3 ? R.fire : R.sheath);
-        for(var j=0;j<nf;j++){var ang=g.angle-g.span*.5+g.span*(j+.5)/nf+vfx_hash(j,seed)*4,rj=rf*(1-.06*abs(vfx_hash(j,seed+8))),px=g.x+lengthdir_x(rj,ang),py=g.y+lengthdir_y(rj,ang),hh=(10+30*abs(vfx_hash(j,seed+4)))*hi*(1+.22*sin(_K.time*9+j*1.7));
-            if(hh<3)continue;var rr=(6+6*abs(vfx_hash(j,seed+6)))*(_pass==2 ? 1.5 : 1),lx=lengthdir_x(.35,ang),ly=lengthdir_y(.35,ang);
-            b3d_put(_K,_K.column,b3d_m(px,py,w3_floor_z(px,py)-1,rr,0,0,0,rr,0,-lx*hh,-ly*hh,hh),1,c_white,_pass==2 ? .7*al : .8*al,_pass==2 ? .7 : heat,.4,0,1,4,0,seed+j*5);}
+        var hh=(_q>=0 ? 44*(1-_q) : 44)*(.55+.45*hi)*(1+.08*sin(_K.time*9+seed)),cu=b3d_curl(_K,g.span),sc=dragon3d_sc(2*pi*rf*g.span/360,8);
+        if(hh>=3) {
+            if(_pass==2){b3d_ramp(_K,R.sheath);b3d_put(_K,cu,b3d_up(g.x,g.y,fz+1,rf*.985,rf*.985,hh*1.12,g.angle),1,c_white,.85*al,.8,.35,-.3,1,5,0,seed,c_black,0,sc,0,hh*.6/max(1,rf));}
+            else {b3d_ramp(_K,R.fire);b3d_put(_K,cu,b3d_up(g.x,g.y,fz+1,rf*.97,rf*.97,hh*.9,g.angle),1,c_white,.9*al,heat,.35,-.4,1,4,0,seed+3,c_black,0,sc,0,hh*.5/max(1,rf));}
+        }
     }
 }
 
@@ -216,13 +222,14 @@ function dragon3d_mouth(_K,_pass,_b) {
 
 // ---------------- Shared pieces: burning ground, embers, the earth wave ----------------
 /// Low flames on a burning area (user 11.12.2026: low 3D flames, dense on the rim and sparse inside, nothing painted
-/// flat): one field of tongues (b3d_patch_mesh) as a dark sheath and a hot core. _k strength 0..1 (height and heat sink
+/// flat): one field of thin tongues (b3d_patch_mesh) as a dark sheath and a hot core; every tongue flickers and sways on
+/// its own and its tip licks out (the vertex shader, _inner -1). _k strength 0..1 (height and heat sink
 /// with it while it dies down), _hgt height of the tallest tongue.
 function dragon3d_flames(_K,_pass,_x,_y,_r,_hgt,_k,_seed,_hot=1,_sq=false) {
     if(_k<=.02 || _r<4 || (_pass!=2 && _pass!=3))return;
     var R=dragon3d_ramps(),z=w3_floor_z(_x,_y)+1,rot=_sq ? 0 : _seed*47,P=_sq ? _K.patch_sq : _K.patch;
-    if(_pass==2){b3d_ramp(_K,R.sheath);b3d_put(_K,P,b3d_up(_x,_y,z,_r*(_sq ? 1 : 1.04),_r*(_sq ? 1 : 1.04),_hgt*(.35+.65*_k)*1.2,rot),1,c_white,.75*min(1,_k*1.5),.75*_k+.1,.5,0,1,3,0,_seed);}
-    else {b3d_ramp(_K,R.fire);b3d_put(_K,P,b3d_up(_x,_y,z,_r,_r,_hgt*(.3+.7*_k),rot),1,c_white,min(1,_k*1.6)*_hot,(1.05*_k+.12)*_hot,.4,0,1,2,0,_seed+3);}
+    if(_pass==2){b3d_ramp(_K,R.sheath);b3d_put(_K,P,b3d_up(_x,_y,z,_r*(_sq ? 1 : 1.04),_r*(_sq ? 1 : 1.04),_hgt*(.35+.65*_k)*1.25,rot),1,c_white,.8*min(1,_k*1.5),.8*_k+.12,.45,-.45,1,1,0,_seed,c_black,0,1,-1);}
+    else {b3d_ramp(_K,R.fire);b3d_put(_K,P,b3d_up(_x,_y,z,_r,_r,_hgt*(.3+.7*_k)*1.1,rot),1,c_white,min(1,_k*1.6)*_hot,(.92*_k+.1)*_hot,.4,-.6,1,1,0,_seed,c_black,0,1,-1);}
 }
 /// Glowing embers rising from a dying area (pass 3).
 function dragon3d_embers(_K,_pass,_x,_y,_r,_k,_seed,_n) {
@@ -241,8 +248,8 @@ function dragon3d_earth_wave(_K,_pass,_x,_y,_rc,_hk,_al,_q,_seed,_n) {
     var R=dragon3d_ramps(),fz=w3_floor_z(_x,_y),sink=max(0,_q);
     if(_pass==2) {
         if(_al<=.01)return;
-        b3d_put(_K,_K.cyl,b3d_up(_x,_y,fz+1,_rc,_rc,(38+30*sink)*_hk,_seed*13),2,R.dust,.95*_al,.85,.25,0,0,5,0,_seed,R.dust_lit,1);
-        b3d_put(_K,_K.cyl,b3d_up(_x,_y,fz+1,_rc+16,_rc+16,(20+26*sink)*_hk,_seed*7),2,R.dust,.55*_al,.5,.25,0,0,6,0,_seed+5,R.dust_lit,.8);
+        b3d_put(_K,_K.cyl,b3d_up(_x,_y,fz+1,_rc,_rc,(38+30*sink)*_hk,_seed*13),2,R.dust,.95*_al,.85,.25,-.5,0,5,0,_seed,R.dust_lit,1);
+        b3d_put(_K,_K.cyl,b3d_up(_x,_y,fz+1,_rc+16,_rc+16,(20+26*sink)*_hk,_seed*7),2,R.dust,.55*_al,.5,.25,-.6,0,6,0,_seed+5,R.dust_lit,.8);
         return;
     }
     if(_pass>1)return;
@@ -263,7 +270,7 @@ function dragon3d_slam(_K,_pass,_b,_h,_q) {
     if(a<0){var pr=clamp(_h.age/max(.1,_h.warning),0,1);if(pr>0)dragon3d_earth_wave(_K,_pass,o.x,o.y,26+22*pr,.25+.35*pr,.3+.4*pr,-1,sd,6);return;}
     var ring=hz_ring_at(_h,a),k=clamp((_h.active-a)/.12,0,1);
     dragon3d_earth_wave(_K,_pass,o.x,o.y,ring.radius-14,1,k,-1,sd,16);
-    if(_pass==2 && a<.3){var p=a/.3,rr=30+60*p;b3d_put(_K,_K.ball,b3d_m(o.x,o.y,w3_floor_z(o.x,o.y)-rr*.3,rr,0,0,0,rr,0,0,0,rr*.55),2,dragon3d_ramps().dust,.9*(1-p),.85,.5,0,0,6,0,sd,dragon3d_ramps().dust_lit,1);}
+    if(_pass==2 && a<.3){var p=a/.3,rr=30+60*p;b3d_put(_K,_K.ball_hi,b3d_m(o.x,o.y,w3_floor_z(o.x,o.y)-rr*.3,rr,0,0,0,rr,0,0,0,rr*.55),2,dragon3d_ramps().dust,.9*(1-p),.85,.5,0,0,6,0,sd,dragon3d_ramps().dust_lit,1);}
 }
 /// The dragon's dive onto the hero (catch-up, scripts/boss_choreo): dust gathers where it will land; on landing the
 /// pressure wave runs out over the landing circle.
@@ -282,12 +289,12 @@ function dragon3d_fire_ring(_K,_pass,_b,_h,_q) {
     if(_pass<2)return;
     var g=_h.g,R=dragon3d_ramps(),a=_h.age-_h.warning,sd=(round(_h.birth_clock*17)+round(_h.gap_angle)) mod 97,span=360-_h.gap_width,rot=_h.gap_angle+180;
     var ro=g.radius,ri=geo_inner(g),mid=(ro+ri)*.5,fz=w3_floor_z(g.x,g.y),hw=26+max(8,ro-ri)*.35,arc=b3d_arc(_K,span),sc=dragon3d_sc(2*pi*mid*span/360,9);
-    if(_q>=0){if(_pass==2)b3d_put(_K,arc,b3d_up(g.x,g.y,fz+1,mid,mid,hw*(1+.6*_q),rot),2,R.smoke,.5*(1-_q),.5,.25,0,0,6,0,sd);return;}
-    if(a<0){var pr=clamp(_h.age/max(.1,_h.warning),0,1);if(_pass!=2)return;b3d_ramp(_K,R.pale);
+    if(_q>=0){if(_pass==2)b3d_put(_K,arc,b3d_up(g.x,g.y,fz+1,mid,mid,hw*(1+.6*_q),rot),2,R.smoke,.5*(1-_q),.5,.25,-.6,0,6,0,sd);return;}
+    if(a<0){var pr=clamp(_h.age/max(.1,_h.warning),0,1);if(_pass!=2)return;b3d_ramp(_K,R.pale_bed);
         dragon3d_ring_pre(_K,g.x,g.y,fz,ro,ri,span,rot,pr,sd,sc);return;}
     var k=clamp(a/.1,0,1)*clamp((_h.active-a)/.2,0,1);if(k<=0)return;
-    if(_pass==2){b3d_ramp(_K,R.sheath);
-        b3d_put(_K,b3d_band(_K,span),b3d_up(g.x,g.y,fz,ro,ro,1,rot),1,c_white,.8*k,.8,.3,0,0,0,0,sd,c_black,0,dragon3d_sc(2*pi*ro/4,9),ri/max(1,ro));
+    dragon3d_band(_K,_pass,g.x,g.y,fz,ro,ri,span,rot,k,sd,dragon3d_sc(2*pi*ro/4,9));
+    if(_pass==2){b3d_ramp(_K,R.sheath); // the walls glow as hulls (dragon3d_band leaves its bed ramp set)
         b3d_put(_K,arc,b3d_up(g.x,g.y,fz+1,ro-3,ro-3,hw*k,rot),1,c_white,.85*k,.85,.25,-.5,0,5,0,sd+1,c_black,0,sc);
         b3d_put(_K,arc,b3d_up(g.x,g.y,fz+1,ri+3,ri+3,hw*.7*k,rot),1,c_white,.8*k,.8,.25,-.5,0,4,0,sd+2,c_black,0,sc);
         return;}
@@ -299,12 +306,12 @@ function dragon3d_vortex(_K,_pass,_b,_h,_q) {
     if(_pass<2)return;
     var o=_h.ring_origin,R=dragon3d_ramps(),a=_h.age-_h.warning,sd=round(o.x*.37+o.y*.71) mod 97,fz=w3_floor_z(o.x,o.y),rot=-_K.time*40;
     var ring=hz_ring_at(_h,clamp(a,0,_h.active)),ro=ring.radius,ri=ring.inner,mid=(ro+ri)*.5,sc=dragon3d_sc(2*pi*mid,9);
-    if(_q>=0){if(_pass==2)b3d_put(_K,_K.wind_a,b3d_up(o.x,o.y,fz+1,mid,mid,30+30*_q,rot),2,R.smoke,.5*(1-_q),.5,.25,0,0,6,0,sd);return;}
-    if(a<0){var pr=clamp(_h.age/max(.1,_h.warning),0,1);if(_pass!=2)return;b3d_ramp(_K,R.pale);
+    if(_q>=0){if(_pass==2)b3d_put(_K,_K.wind_a,b3d_up(o.x,o.y,fz+1,mid,mid,30+30*_q,rot),2,R.smoke,.5*(1-_q),.5,.25,-.6,0,6,0,sd);return;}
+    if(a<0){var pr=clamp(_h.age/max(.1,_h.warning),0,1);if(_pass!=2)return;b3d_ramp(_K,R.pale_bed);
         b3d_put(_K,_K.wind_a,b3d_up(o.x,o.y,fz+1,mid,mid,6+14*pr,rot),1,c_white,.3+.4*pr,.6,.25,0,0,2,0,sd,c_black,0,sc);return;}
     var k=clamp(a/.08,0,1)*clamp((_h.active-a)/.15,0,1);if(k<=0)return;
-    if(_pass==2){b3d_ramp(_K,R.sheath);b3d_put(_K,b3d_band(_K,360),b3d_up(o.x,o.y,fz,ro,ro,1,rot),1,c_white,.8*k,.85,.3,0,0,0,0,sd,c_black,0,dragon3d_sc(2*pi*ro/4,9),ri/max(1,ro));
-        b3d_put(_K,_K.wind_a,b3d_up(o.x,o.y,fz+1,ro-3,ro-3,34*k,rot),1,c_white,.85*k,.85,.25,-.5,0,5,0,sd+1,c_black,0,sc);return;}
+    dragon3d_band(_K,_pass,o.x,o.y,fz,ro,ri,360,rot,k,sd,dragon3d_sc(2*pi*ro/4,9));
+    if(_pass==2){b3d_ramp(_K,R.sheath);b3d_put(_K,_K.wind_a,b3d_up(o.x,o.y,fz+1,ro-3,ro-3,34*k,rot),1,c_white,.85*k,.85,.25,-.5,0,5,0,sd+1,c_black,0,sc);return;}
     b3d_ramp(_K,R.fire);b3d_put(_K,_K.wind_b,b3d_up(o.x,o.y,fz+1,mid,mid,28*k,rot*1.3),1,c_white,.85*k,1.05,.25,-.45,0,4,0,sd+2,c_black,0,sc);
 }
 
@@ -317,7 +324,7 @@ function dragon3d_magma(_K,_pass,_b,_h,_q) {
     if(_q>=0){var fall=clamp(1-_q*3,0,1);hj=fall*fall;kj=fall;hot=1-_q;pool=1;}
     else if(a<0){var pr=clamp(_h.age/max(.1,_h.warning),0,1),pj=clamp(1-(-a)/min(1.2,_h.warning),0,1);hj=.12*pj;kj=.5*pj;hot=.15+.35*pr;pool=pr;}
     else {hj=dragon3d_ease(a/.08);kj=1;hot=1;pool=1;}
-    if(_pass==1){var rr=r*(.55+.4*pool);b3d_ramp(_K,R.fire);b3d_put(_K,_K.ball,b3d_m(g.x,g.y,fz+2,rr,0,0,0,rr,0,0,0,3+4*pool),4,R.crust,1,hot,.35,0,0,0,0,sd);} // the pool of crust
+    if(_pass==1){var rr=r*(.55+.4*pool);b3d_ramp(_K,R.fire);b3d_put(_K,_K.ball_hi,b3d_m(g.x,g.y,fz+2,rr,0,0,0,rr,0,0,0,3+4*pool),4,R.crust,1,hot,.35,0,0,0,0,sd);} // the pool of crust
     if(_pass<=1 && a>=0) { // lumps of crust thrown out of the jets (solid: depth and lit)
         var tt=_q>=0 ? _h.active+_q*1.6 : a;b3d_ramp(_K,R.fire);
         for(var j=0;j<6;j++){var ang=j*60+sd*11,v=70+50*abs(vfx_hash(j,sd+5)),vz=260+90*abs(vfx_hash(j,sd+6)),px=g.x+lengthdir_x(v*tt,ang),py=g.y+lengthdir_y(v*tt,ang),z=-vz*tt+600*tt*tt;
@@ -332,7 +339,7 @@ function dragon3d_magma(_K,_pass,_b,_h,_q) {
             else b3d_put(_K,_K.column,b3d_up(px,py,w3_floor_z(px,py)+1,rr,rr,hh,0),1,c_white,.75*kj,.9*kj,.3,0,1,3,0,sd+j*3);}
     }
     if(a>=0 || _q>=0)dragon3d_flames(_K,_pass,g.x,g.y,r*.9,26,_q>=0 ? .9*max(0,1-_q*3) : .9,sd);
-    if(_q>=0){dragon3d_embers(_K,_pass,g.x,g.y,r*.8,1-_q,sd,7);if(_pass==2)b3d_put(_K,_K.column,b3d_up(g.x,g.y,fz,r*.45*(1+_q),r*.45*(1+_q),150+90*_q,0),2,R.smoke,.45*(1-_q),.6,.5,0,0,6,0,sd);}
+    if(_q>=0){dragon3d_embers(_K,_pass,g.x,g.y,r*.8,1-_q,sd,7);if(_pass==2)b3d_put(_K,_K.column,b3d_up(g.x,g.y,fz,r*.45*(1+_q),r*.45*(1+_q),150+90*_q,0),2,R.smoke,.45*(1-_q),.6,.5,-.5,0,6,0,sd);}
 }
 
 // ---------------- Fire whirl (board 08, variant A: a coherent spiral funnel) ----------------
@@ -342,13 +349,14 @@ function dragon3d_magma(_K,_pass,_b,_h,_q) {
 function dragon3d_twister(_K,_pass,_b,_h,_q) {
     if(_pass<2)return;
     var g=_h.g,R=dragon3d_ramps(),a=_h.age-_h.warning,sd=(round(_h.birth_clock*13)+round(g.radius)) mod 97,fz=w3_floor_z(g.x,g.y),rt=g.radius*1.35,H=230,rot=-_K.time*300-sd*20;
-    if(_q>=0){if(_pass==2)b3d_put(_K,_K.funnel,b3d_up(g.x,g.y,fz-40*_q,rt*(1+.3*_q),rt*(1+.3*_q),H*(1+.2*_q),rot),2,R.smoke,.5*(1-_q),.5,.3,0,0,7,0,sd);return;}
+    if(_q>=0){if(_pass==2)b3d_put(_K,_K.funnel,b3d_up(g.x,g.y,fz-40*_q,rt*(1+.3*_q),rt*(1+.3*_q),H*(1+.2*_q),rot),2,R.smoke,.5*(1-_q),.5,.3,-.5,0,7,0,sd);return;}
     if(a<0){if(_pass!=2)return;var p=clamp(_h.age/max(.1,_h.warning),0,1);b3d_ramp(_K,R.pale);
         b3d_put(_K,_K.funnel,b3d_up(g.x,g.y,fz+1,rt*(.35+.65*p),rt*(.35+.65*p),H*(.15+.85*p*p),rot),1,c_white,.25+.45*p,.55+.25*p,.3,-.4,0,3,0,sd);return;}
     var k=clamp(a/.15,0,1)*clamp((_h.active-a)/.2,0,1);if(k<=0)return;
     if(_pass==2){b3d_ramp(_K,R.sheath);
         b3d_put(_K,_K.funnel,b3d_up(g.x,g.y,fz+1,rt,rt,H,rot),1,c_white,.85*k,.85,.3,-.4,0,5,0,sd);
-        b3d_put(_K,b3d_band(_K,360),b3d_up(g.x,g.y,fz,g.radius*1.05,g.radius*1.05,1,rot),1,c_white,.8*k,.85,.3,0,0,0,0,sd,c_black,0,.6,.3);return;}
+        dragon3d_band(_K,_pass,g.x,g.y,fz,g.radius*1.05,g.radius*.32,360,rot,k,sd,.6);return;}
+    dragon3d_band(_K,_pass,g.x,g.y,fz,g.radius*1.05,g.radius*.32,360,rot,k,sd,.6);
     b3d_ramp(_K,R.fire);
     b3d_put(_K,_K.funnel,b3d_up(g.x,g.y,fz+1,rt*.6,rt*.6,H*.93,rot*1.25),1,c_white,.85*k,1.05,.3,-.4,0,3,0,sd+3);
     for(var j=0;j<6;j++){var p=frac(_K.time*.7+j/6),ang=-_K.time*400+j*60,rr=rt*(.16+.84*power(p,1.35))*1.02,px=g.x+lengthdir_x(rr,ang),py=g.y+lengthdir_y(rr,ang);
@@ -356,19 +364,19 @@ function dragon3d_twister(_K,_pass,_b,_h,_q) {
 }
 
 // ---------------- The cauldron (board 12, variant C) and the enrage (board 17, variant B) ----------------
-/// The wall of the cauldron (global.dult_cage, scripts/dragon_ultimate) at its radius: streams of fire twined into each
-/// other rise all round, a closed wall; it rises and sinks with the cage (dult_arena_rise). The enrage (lethal): a wall
+/// The wall of the cauldron (global.dult_cage, scripts/dragon_ultimate) at its radius: four ribbons of fire braided into
+/// each other run all round over a low glow, a closed wall; it rises and sinks with the cage (dult_arena_rise). The enrage (lethal): a wall
 /// of upright streams that pushes inward until it closes, tongues on its inner side lean into the middle.
 function dragon3d_cage(_K,_pass,_b,_A) {
     if(_pass<2)return;
     var rise=dult_arena_rise(_A),r=dult_arena_radius(_A);if(rise<=0 || r<6)return;
     var R=dragon3d_ramps(),fz=w3_floor_z(_A.x,_A.y),sd=_A.seed mod 97,sc=dragon3d_sc(2*pi*r,7);
-    if(!_A.lethal) {
-        var H=120*rise;
+    if(!_A.lethal) { // four ribbons of fire braided round the ring (b3d_braid_mesh), they stream round and the braid turns
+        var H=130*rise,rot=_K.time*7,sb=clamp(2*pi*r/2200,.3,2);
         if(_pass==2){b3d_ramp(_K,R.sheath);
-            b3d_put(_K,_K.wind_a,b3d_up(_A.x,_A.y,fz+1,r+5,r+5,H,0),1,c_white,.9,.85,.2,-.55,1,6,0,sd,c_black,0,sc);
-            b3d_put(_K,_K.wind_b,b3d_up(_A.x,_A.y,fz+1,r-5,r-5,H*.9,0),1,c_white,.85,.85,.2,-.55,1,6,0,sd+5,c_black,0,sc);return;}
-        b3d_ramp(_K,R.fire);b3d_put(_K,_K.wind_a,b3d_up(_A.x,_A.y,fz+1,r,r,H*.8,0),1,c_white,.85,1.05,.2,-.5,1,4,0,sd+9,c_black,0,sc);
+            b3d_put(_K,_K.cyl,b3d_up(_A.x,_A.y,fz+1,r,r,H*.55,0),1,c_white,.45,.6,.2,-.7,1,4,0,sd+5,c_black,0,sc); // a low glow behind: the wall stays closed
+            b3d_put(_K,_K.braid,b3d_up(_A.x,_A.y,fz+1,r,r,H,rot),1,c_white,.95,.85,.3,0,0,4,0,sd,c_black,0,sb);return;}
+        b3d_ramp(_K,R.fire);b3d_put(_K,_K.braid_core,b3d_up(_A.x,_A.y,fz+1,r,r,H,rot),1,c_white,.95,1.1,.3,0,0,3,0,sd+9,c_black,0,sb);
         return;
     }
     var H=150*rise;
@@ -385,9 +393,9 @@ function dragon3d_cage(_K,_pass,_b,_A) {
 /// rock per cell), a thinner stream.
 function dragon3d_meteor_fall(_K,_pass,_x,_y,_p,_seed,_lite) {
     if(_p<=0 || _p>1)return;
-    var R=dragon3d_ramps(),H=520,ox=-.32*H,oy=-.1*H,px=_x+ox*(1-_p),py=_y+oy*(1-_p),pz=w3_floor_z(_x,_y)-H*(1-_p)-6,rk=(_lite ? 6 : 8)*(.6+.4*_p),L=(_lite ? 80 : 120)*(.5+.5*_p),dl=sqrt(ox*ox+oy*oy+H*H);
+    var R=dragon3d_ramps(),H=520,ox=-.32*H,oy=-.1*H,px=_x+ox*(1-_p),py=_y+oy*(1-_p),pz=w3_floor_z(_x,_y)-H*(1-_p)-6,rk=(_lite ? 8 : 9)*(.65+.35*_p),L=(_lite ? 100 : 120)*(.5+.5*_p),dl=sqrt(ox*ox+oy*oy+H*H);
     var tx=px+ox/dl*L,ty=py+oy/dl*L,tz=pz-H/dl*L;
-    if(_pass<=1){b3d_ramp(_K,R.fire);b3d_put(_K,_K.ball,b3d_m(px,py,pz,rk,0,0,0,rk,0,0,0,rk),4,R.crust,1,.5+.5*_p,.35,0,0,0,0,_seed,R.fire[1],.9);return;}
+    if(_pass<=1){b3d_ramp(_K,R.fire);b3d_put(_K,_K.ball,b3d_m(px,py,pz,rk,0,0,0,rk,0,0,0,rk),4,R.crust,1,.6+.4*_p,.35,0,0,0,0,_seed,R.fire[1],1.2);return;}
     if(_pass==2){b3d_ramp(_K,_p<.5 ? R.pale : R.sheath);b3d_put(_K,_K.stream,b3d_seg(px,py,pz,tx,ty,tz,rk*1.7),1,c_white,.85,.8,.5,.55,0,2,10,_seed);return;}
     b3d_ramp(_K,_p<.5 ? R.pale : R.fire);
     b3d_put(_K,_K.stream,b3d_seg(px,py,pz,tx,ty,tz,rk*.9),1,c_white,1,.7+.45*_p,.4,.5,0,1,14,_seed+3);
@@ -398,22 +406,22 @@ function dragon3d_meteor_fall(_K,_pass,_x,_y,_p,_seed,_lite) {
 function dragon3d_meteor_hit(_K,_pass,_x,_y,_r,_a,_seed,_lite) {
     var R=dragon3d_ramps(),fz=w3_floor_z(_x,_y),e=dragon3d_ease(_a/.15),fade=clamp(1-_a/.45,0,1);
     if(_pass<=1){if(_a>.6)return;b3d_ramp(_K,R.fire);
-        for(var j=0;j<(_lite ? 4 : 6);j++){var ang=j*360/(_lite ? 4 : 6)+_seed*13,v=90+60*abs(vfx_hash(j,_seed+5)),vz=220+80*abs(vfx_hash(j,_seed+6)),px=_x+lengthdir_x(v*_a,ang),py=_y+lengthdir_y(v*_a,ang),z=-vz*_a+700*_a*_a;
-            if(z>0)continue;var rr=2.5+2*abs(vfx_hash(j,_seed+7)),c=dcos(_a*500+j*60),s=dsin(_a*500+j*60);
+        for(var j=0;j<(_lite ? 5 : 6);j++){var ang=j*360/(_lite ? 5 : 6)+_seed*13,v=90+60*abs(vfx_hash(j,_seed+5)),vz=220+80*abs(vfx_hash(j,_seed+6)),px=_x+lengthdir_x(v*_a,ang),py=_y+lengthdir_y(v*_a,ang),z=-vz*_a+700*_a*_a;
+            if(z>0)continue;var rr=(_lite ? 3.5 : 2.5)+2.5*abs(vfx_hash(j,_seed+7)),c=dcos(_a*500+j*60),s=dsin(_a*500+j*60);
             b3d_put(_K,_K.spike,b3d_m(px,py,fz+z,c*rr,s*rr,0,-s*rr,c*rr,0,s*rr*.5,0,rr*1.6),4,R.crust,1,1-_a,.35,0,0,0,0,_seed+j);}
         return;}
     if(fade<=0)return;
     var rb=_r*(.3+.7*e);
-    if(_pass==2){b3d_ramp(_K,R.sheath);b3d_put(_K,_K.ball,b3d_m(_x,_y,fz-rb*.25,rb*1.1,0,0,0,rb*1.1,0,0,0,rb*.7),1,c_white,.85*fade,.85,.5,0,0,6,0,_seed);
-        if(!_lite)b3d_put(_K,_K.cyl,b3d_up(_x,_y,fz+1,_r*(.4+.9*e),_r*(.4+.9*e),18*fade,0),2,R.dust,.75*fade,.75,.25,0,0,4,0,_seed,R.dust_lit,.9);return;}
-    b3d_ramp(_K,R.fire);b3d_put(_K,_K.ball,b3d_m(_x,_y,fz-rb*.2,rb*.8,0,0,0,rb*.8,0,0,0,rb*.55),1,c_white,fade,1.2,.45,0,0,4,0,_seed+3);
+    if(_pass==2){b3d_ramp(_K,R.sheath);b3d_put(_K,dragon3d_ball(_K,rb),b3d_m(_x,_y,fz-rb*.25,rb*1.1,0,0,0,rb*1.1,0,0,0,rb*.7),1,c_white,.85*fade,.85,.9,0,0,6,0,_seed);
+        if(!_lite)b3d_put(_K,_K.cyl,b3d_up(_x,_y,fz+1,_r*(.4+.9*e),_r*(.4+.9*e),18*fade,0),2,R.dust,.75*fade,.75,.35,-.7,0,4,0,_seed,R.dust_lit,.9);return;}
+    b3d_ramp(_K,R.fire);b3d_put(_K,dragon3d_ball(_K,rb),b3d_m(_x,_y,fz-rb*.2,rb*.8,0,0,0,rb*.8,0,0,0,rb*.55),1,c_white,fade,1.2,.75,0,0,4,0,_seed+3);
 }
 /// One meteor of the rain (also the marching line bursts): it falls in the last 0.9 s of its warning and strikes with the
 /// hit; the spot then burns low and dies down with embers (its collapse).
 function dragon3d_meteor(_K,_pass,_b,_h,_q) {
     var g=_h.g,a=_h.age-_h.warning,sd=round(g.x*.37+g.y*.71) mod 97;
     if(_q>=0){dragon3d_flames(_K,_pass,g.x,g.y,g.radius*.7,22,.85*max(0,1-_q*3),sd);dragon3d_embers(_K,_pass,g.x,g.y,g.radius*.6,1-_q,sd,5);
-        if(_pass==1){var R=dragon3d_ramps();b3d_ramp(_K,R.fire);b3d_put(_K,_K.ball,b3d_m(g.x,g.y,w3_floor_z(g.x,g.y)+2,g.radius*.45,0,0,0,g.radius*.45,0,0,0,4),4,R.crust,1,.8*(1-_q),.35,0,0,0,0,sd);}
+        if(_pass==1){var R=dragon3d_ramps();b3d_ramp(_K,R.fire);b3d_put(_K,_K.ball_hi,b3d_m(g.x,g.y,w3_floor_z(g.x,g.y)+2,g.radius*.45,0,0,0,g.radius*.45,0,0,0,4),4,R.crust,1,.8*(1-_q),.35,0,0,0,0,sd);}
         return;}
     if(a<0){dragon3d_meteor_fall(_K,_pass,g.x,g.y,_h.age/max(.1,_h.warning),sd,false);return;}
     dragon3d_meteor_hit(_K,_pass,g.x,g.y,g.radius,a,sd,false);
@@ -427,25 +435,35 @@ function dragon3d_meteor_ring(_K,_pass,_b,_h,_q) {
     if(_pass<2)return;
     var R=dragon3d_ramps(),a=_h.age-_h.warning,sd=round(g.x*.37+g.y*.71+g.radius) mod 97,ro=g.radius,ri=geo_inner(g),mid=(ro+ri)*.5,fz=w3_floor_z(g.x,g.y),sc=dragon3d_sc(2*pi*mid,9);
     if(_q>=0){dragon3d_ring_band(_K,_pass,g.x,g.y,fz,ro,ri,360,0,R.smoke,.5*(1-_q),20*(1+_q),sd,2);return;}
-    if(a<0){var pr=clamp(_h.age/max(.1,_h.warning),0,1);if(_pass!=2)return;b3d_ramp(_K,R.pale);
+    if(a<0){var pr=clamp(_h.age/max(.1,_h.warning),0,1);if(_pass!=2)return;b3d_ramp(_K,R.pale_bed);
         dragon3d_ring_pre(_K,g.x,g.y,fz,ro,ri,360,0,pr,sd,sc);return;}
     var k=clamp(a/.08,0,1)*clamp((_h.active-a)/.15,0,1);if(k<=0)return;
-    if(_pass==2){b3d_ramp(_K,R.sheath);b3d_put(_K,b3d_band(_K,360),b3d_up(g.x,g.y,fz,ro,ro,1,0),1,c_white,.85*k,.85,.3,0,0,0,0,sd,c_black,0,dragon3d_sc(2*pi*ro/4,9),ri/max(1,ro));
+    dragon3d_band(_K,_pass,g.x,g.y,fz,ro,ri,360,0,k,sd,dragon3d_sc(2*pi*ro/4,9));
+    if(_pass==2){b3d_ramp(_K,R.sheath);
         b3d_put(_K,_K.cyl,b3d_up(g.x,g.y,fz+1,ro-3,ro-3,30*k,0),1,c_white,.85*k,.85,.25,0,0,5,0,sd+1,c_black,0,sc);
         b3d_put(_K,_K.cyl,b3d_up(g.x,g.y,fz+1,ri+3,ri+3,24*k,0),1,c_white,.8*k,.8,.25,0,0,4,0,sd+2,c_black,0,sc);return;}
     b3d_ramp(_K,R.fire);b3d_put(_K,_K.cyl,b3d_up(g.x,g.y,fz+1,mid,mid,26*k,0),1,c_white,k,1.1,.25,0,0,4,0,sd+3,c_black,0,sc);
 }
+/// The burning band of a ring on the floor (b3d_band; ring of the hit test from _ri to _ro, opening as the arc _span
+/// round _rot): pass 2 a bed of fire whose coolest parts glow ember red, pass 3 a faint added glow with other gaps, so
+/// the band reads as burning ground without dark holes. Lifted 2 units off the floor: lying in it, the floor won the
+/// depth test line by line (visual-qa 11.12.: black bars across the band). Leaves the ramp of its pass set.
+function dragon3d_band(_K,_pass,_x,_y,_fz,_ro,_ri,_span,_rot,_a,_sd,_sc) {
+    if(_a<=.01)return;var R=dragon3d_ramps(),bd=b3d_band(_K,_span),m=b3d_up(_x,_y,_fz-2,_ro,_ro,1,_rot),inn=_ri/max(1,_ro);
+    if(_pass==2){b3d_ramp(_K,R.bed);b3d_put(_K,bd,m,1,c_white,.85*_a,1.25,.3,0,0,0,0,_sd,c_black,0,_sc,inn);}
+    else if(_pass==3){b3d_ramp(_K,R.fire);b3d_put(_K,bd,m,1,c_white,.35*_a,.75,.3,0,0,0,0,_sd+4,c_black,0,_sc,inn);}
+}
 /// Precursor of a band of fire (pass 2, pale ramp set): the band itself faint and low, its two edges a little higher.
 function dragon3d_ring_pre(_K,_x,_y,_fz,_ro,_ri,_span,_rot,_pr,_sd,_sc) {
     var arc=b3d_arc(_K,_span);
-    b3d_put(_K,b3d_band(_K,_span),b3d_up(_x,_y,_fz,_ro,_ro,1,_rot),1,c_white,.18+.27*_pr,.5,.3,0,0,0,0,_sd,c_black,0,dragon3d_sc(2*pi*_ro/4,9),_ri/max(1,_ro));
+    b3d_put(_K,b3d_band(_K,_span),b3d_up(_x,_y,_fz-2,_ro,_ro,1,_rot),1,c_white,.18+.27*_pr,.5,.3,0,0,0,0,_sd,c_black,0,dragon3d_sc(2*pi*_ro/4,9),_ri/max(1,_ro));
     b3d_put(_K,arc,b3d_up(_x,_y,_fz+1,_ro-2,_ro-2,3+9*_pr,_rot),1,c_white,.3+.35*_pr,.55,.25,0,0,2,0,_sd+1,c_black,0,_sc);
     b3d_put(_K,arc,b3d_up(_x,_y,_fz+1,_ri+2,_ri+2,3+7*_pr,_rot),1,c_white,.3+.35*_pr,.55,.25,0,0,2,0,_sd+2,c_black,0,_sc);
 }
 /// Smoke of a ring band dying down (pass 2).
 function dragon3d_ring_band(_K,_pass,_x,_y,_fz,_ro,_ri,_span,_rot,_col,_a,_hgt,_seed,_mode) {
     if(_pass!=2 || _a<=.01)return;
-    b3d_put(_K,_K.cyl,b3d_up(_x,_y,_fz+1,(_ro+_ri)*.5,(_ro+_ri)*.5,_hgt,_rot),_mode,_col,_a,.5,.25,0,0,6,0,_seed);
+    b3d_put(_K,_K.cyl,b3d_up(_x,_y,_fz+1,(_ro+_ri)*.5,(_ro+_ri)*.5,_hgt,_rot),_mode,_col,_a,.5,.25,-.6,0,6,0,_seed);
 }
 
 // ---------------- Meteor board (board 15, variant B: splintering meteors, dense streaming flames on alternating cells) ----------------
@@ -463,7 +481,7 @@ function dragon3d_burn_cell(_K,_pass,_b,_h,_q) {
     var g=_h.g,cells=geo_checker_cells(g),c=g.radius,a=_h.age-_h.warning,k;
     if(_q>=0)k=.8*(1-_q);else if(a<0)return;else k=clamp(a/.1,0,1);
     for(var i=0;i<array_length(cells);i++){var cx=cells[i][0]+c*.5,cy=cells[i][1]+c*.5,sd=round(cx*.37+cy*.71) mod 97;
-        dragon3d_flames(_K,_pass,cx,cy,c*.5,30,k,sd,.6,true);
+        dragon3d_flames(_K,_pass,cx,cy,c*.5,30,k,sd,.75,true); // hotter than .6: the slim tongues lost their dark core (visual-qa 12.12.)
         if(_q>=0)dragon3d_embers(_K,_pass,cx,cy,c*.4,1-_q,sd,3);}
 }
 
@@ -478,17 +496,22 @@ function dragon3d_shots(_K,_pass,_b) {
 function dragon3d_shot(_K,_pass,_s) {
     if(is_undefined(_s[$ "d3_seed"])){var D=dragon3d_state();D.sid=(D.sid+37) mod 97;_s.d3_seed=D.sid;} // fixed for its flight
     var P=b3d_fig(_s.x,_s.y+PLAYER_CORE_H,_s.x,_s.y),sp=max(1,point_distance(0,0,_s.vx,_s.vy)),ux=_s.vx/sp,uy=_s.vy/sp,R=dragon3d_ramps(),k=clamp(_s.age/.08,0,1),sd=_s.d3_seed;
-    if(_s.wind) { // the wing storm: an arched body of clear air bulging forward, dust dragged behind; gaps between the gusts
+    if(_s.wind) { // the wing storm: an arched body of clear air bulging forward with bright streaks of wind that light
+        // themselves (so it reads at night too), dust dragged behind; gaps between the gusts
         if(_pass<2)return;
-        var cx=P[0]-ux*26,cy=P[1]-uy*26;
-        b3d_put(_K,b3d_arc(_K,110),b3d_m(cx,cy,P[2]+10,ux*32,uy*32,0,-uy*32,ux*32,0,0,0,24),3,R.air,(_pass==2 ? 1 : .45)*k,1,.3,.25,0,2,0,sd,R.air_hi,_pass==2 ? 1.2 : .8,1.4);
-        if(_pass==2)b3d_put(_K,_K.ball,b3d_m(P[0]-ux*6,P[1]-uy*6,P[2]+4,13,0,0,0,13,0,0,0,7),2,R.dust,.35*k,.6,.6,0,0,3,0,sd,R.dust_lit,.8);
+        var cx=P[0]-ux*26,cy=P[1]-uy*26,vx=-uy,vy=ux;
+        b3d_put(_K,b3d_arc(_K,110),b3d_m(cx,cy,P[2]+10,ux*34,uy*34,0,-uy*34,ux*34,0,0,0,26),3,R.air,(_pass==2 ? 1 : .7)*k,1,.3,.25,0,2,0,sd,R.air_hi,_pass==2 ? 1.5 : 1.3,1.4);
+        if(_pass==2){b3d_put(_K,_K.ball,b3d_m(P[0]-ux*6,P[1]-uy*6,P[2]+4,13,0,0,0,13,0,0,0,7),2,R.dust,.45*k,.6,.6,0,0,3,0,sd,R.dust_lit,.9);return;}
+        b3d_ramp(_K,R.wind); // the leading edge and three streaks drawn out behind it
+        b3d_put(_K,b3d_arc(_K,100),b3d_m(cx,cy,P[2]+6,ux*33,uy*33,0,-uy*33,ux*33,0,0,0,9),1,c_white,.8*k,.85,.35,-.5,0,1.5,0,sd+3,c_black,0,1.2);
+        for(var j=-1;j<=1;j++){var ox=P[0]+vx*j*15-ux*4*abs(j),oy=P[1]+vy*j*15-uy*4*abs(j);
+            b3d_put(_K,_K.stream,b3d_seg(ox,oy,P[2]+2+3*j,ox-ux*58+vx*j*8,oy-uy*58+vy*j*8,P[2]+4+3*j,2.6,2.2),1,c_white,.85*k,.9,.4,.7,0,1,0,sd+5+j);}
         return;
     }
     if(_s.volley) { // a salvo: a compact ball with a short sheath streaming behind it
         if(_pass==1){b3d_put(_K,_K.ball,b3d_m(P[0],P[1],P[2],5.5,0,0,0,5.5,0,0,0,5.5),0,R.void_core,1,1,.35,0,0,0,0,0,R.void[1],.9);return;}
         var tx=P[0]-ux*30,ty=P[1]-uy*30,rh=_pass==2 ? 11 : 12.5;b3d_ramp(_K,_pass==2 ? R.void_sheath : R.void);
-        b3d_put(_K,_K.ball,b3d_m(P[0],P[1],P[2],rh,0,0,0,rh,0,0,0,rh),1,c_white,(_pass==2 ? .8 : .45)*k,_pass==2 ? .8 : .7,.55,0,0,2,0,sd+3);
+        b3d_put(_K,_K.ball_hi,b3d_m(P[0],P[1],P[2],rh,0,0,0,rh,0,0,0,rh),1,c_white,(_pass==2 ? .8 : .45)*k,_pass==2 ? .8 : .7,.55,0,0,2,0,sd+3);
         b3d_put(_K,_K.stream,b3d_seg(P[0]-ux*6,P[1]-uy*6,P[2],tx,ty,P[2],_pass==2 ? 7 : 3.5),1,c_white,(_pass==2 ? .75 : .9)*k,_pass==2 ? .75 : 1,.45,.7,0,1.5,0,sd);
         return;
     }
@@ -496,7 +519,7 @@ function dragon3d_shot(_K,_pass,_s) {
     if(_pass==1){b3d_put(_K,_K.ball,b3d_m(P[0],P[1],P[2],6.5,0,0,0,6.5,0,0,0,6.5),0,R.void_core,1,1,.35,0,0,0,0,0,R.void[1],1);return;}
     var rot=_K.time*240+sd*20,c=dcos(rot),s=dsin(rot);b3d_ramp(_K,_pass==2 ? R.void_sheath : R.void);
     var rr=_pass==2 ? 13 : 15;
-    b3d_put(_K,_K.ball,b3d_m(P[0],P[1],P[2],c*rr,s*rr,0,-s*rr,c*rr,0,0,0,rr),1,c_white,(_pass==2 ? .85 : .5)*k,_pass==2 ? .85 : .7,.55,0,0,2,0,sd);
+    b3d_put(_K,_K.ball_hi,b3d_m(P[0],P[1],P[2],c*rr,s*rr,0,-s*rr,c*rr,0,0,0,rr),1,c_white,(_pass==2 ? .85 : .5)*k,_pass==2 ? .85 : .7,.55,0,0,2,0,sd);
 }
 
 // ---------------- Bite (board 10, variant B: a compact dust burst at the real impact point) ----------------
@@ -508,7 +531,7 @@ function dragon3d_bite(_K,_pass,_b,_h,_q) {
     if(a<0){var pr=clamp(_h.age/max(.1,_h.warning),0,1);dragon3d_earth_wave(_K,_pass,px,py,10+16*pr,.2+.3*pr,.2+.4*pr,-1,sd,4);return;}
     var e=dragon3d_ease(a/.12);
     dragon3d_earth_wave(_K,_pass,px,py,max(6,g.radius*.38*e),.8,1,-1,sd,8);
-    if(_pass==2){var rr=24+44*e;b3d_put(_K,_K.ball,b3d_m(px,py,w3_floor_z(px,py)-rr*.35,rr,0,0,0,rr,0,0,0,rr*.7),2,R.dust,.95*(1-.4*a/_h.active),.9,.5,0,0,5,0,sd,R.dust_lit,1);}
+    if(_pass==2){var rr=24+44*e;b3d_put(_K,_K.ball_hi,b3d_m(px,py,w3_floor_z(px,py)-rr*.35,rr,0,0,0,rr,0,0,0,rr*.7),2,R.dust,.95*(1-.4*a/_h.active),.9,.5,0,0,5,0,sd,R.dust_lit,1);}
 }
 
 // ---------------- Tail sweep (board 11, variant B: a body of dust dragged along the ground) ----------------
@@ -520,12 +543,12 @@ function dragon3d_tail(_K,_pass,_b,_h,_q) {
     var g=_h.g,a=_h.age-_h.warning,R=dragon3d_ramps(),sd=round(g.x*.37+g.y*.71) mod 97,sg=_b.dragon_facing>=0 ? 1 : -1,a0=g.angle-sg*g.span*.5,fz=w3_floor_z(g.x,g.y);
     var p=_q>=0 ? 1 : clamp(a/max(.05,_h.active*.45),0,1),fade=_q>=0 ? 1-_q : 1,n=9;
     if(a<0 && _q<0){var pr=clamp(_h.age/max(.1,_h.warning),0,1),px=g.x+lengthdir_x(g.radius*.7,a0),py=g.y+lengthdir_y(g.radius*.7,a0),rr=12+20*pr;
-        b3d_put(_K,_K.ball,b3d_m(px,py,fz-rr*.3,rr,0,0,0,rr,0,0,0,rr*.6),2,R.dust,.3+.4*pr,.7,.5,0,0,4,0,sd,R.dust_lit,.8);return;}
+        b3d_put(_K,_K.ball_hi,b3d_m(px,py,fz-rr*.3,rr,0,0,0,rr,0,0,0,rr*.6),2,R.dust,.3+.4*pr,.7,.5,0,0,4,0,sd,R.dust_lit,.8);return;}
     // the swept arc stays dusty: puffs from the start to the tip, the older ones thinner
     for(var j=0;j<n;j++){var q=j/(n-1)*p,ang=a0+sg*g.span*q,d=g.radius*(.62+.12*vfx_hash(j,sd)),px=g.x+lengthdir_x(d,ang),py=g.y+lengthdir_y(d,ang),rr=22+12*abs(vfx_hash(j,sd+1));
-        b3d_put(_K,_K.ball,b3d_m(px,py,fz-rr*.3,rr*1.3,0,0,0,rr,0,0,0,rr*.6),2,R.dust,.8*fade*(.5+.5*q/max(.01,p)),.75,.5,0,0,5,0,sd+j,R.dust_lit,1);}
+        b3d_put(_K,_K.ball_hi,b3d_m(px,py,fz-rr*.3,rr*1.3,0,0,0,rr,0,0,0,rr*.6),2,R.dust,.8*fade*(.5+.5*q/max(.01,p)),.75,.5,0,0,5,0,sd+j,R.dust_lit,1);}
     if(_q>=0)return;
     // the body at the tip, stretched along its way
     var at=a0+sg*g.span*p,tx=g.x+lengthdir_x(g.radius*.72,at),ty=g.y+lengthdir_y(g.radius*.72,at),c=dcos(at+90*sg),s=-dsin(at+90*sg);
-    b3d_put(_K,_K.ball,b3d_m(tx,ty,fz-9,c*30,s*30,0,-s*16,c*16,0,0,0,16),2,R.dust,.95,.9,.5,0,0,6,0,sd+9,R.dust_lit,1);
+    b3d_put(_K,_K.ball_hi,b3d_m(tx,ty,fz-9,c*30,s*30,0,-s*16,c*16,0,0,0,16),2,R.dust,.95,.9,.5,0,0,6,0,sd+9,R.dust_lit,1);
 }

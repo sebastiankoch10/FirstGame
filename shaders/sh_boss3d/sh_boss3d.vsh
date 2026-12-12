@@ -16,12 +16,20 @@ varying vec4 v_clip;
 varying vec4 v_hero;
 
 uniform vec4 u_roil;   // x time, y roil (world units), z seed, w speed of the roll along u (0: plain boil)
-uniform vec4 u_band;   // x > 0: a ring band (b3d_band), its inner edge (texture v 0) pulled in to this share of the radius
+uniform vec4 u_band;   // x > 0: a ring band (b3d_band), its inner edge (texture v 0) pulled in to this share of the radius;
+                       // x < 0: a field of flames (b3d_patch_mesh), every tongue (integer part of texture u) flickers and sways;
+                       // y > 0: a rolling wall (b3d_curl) leans out by this share of its radius up its profile (texture v)
 uniform vec4 u_hero;   // the hero's core (world) and the radius kept clear round it on screen (world units); w 0: off
 
 void main() {
     vec3 p = in_Position;
     if (u_band.x > 0.0) p.xy *= mix(u_band.x, 1.0, in_TextureCoord.y);
+    else if (u_band.x < 0.0) {
+        float id = floor(in_TextureCoord.x), h = in_TextureCoord.y, t = u_roil.x, ph = fract(sin(id * 12.9898 + u_roil.z) * 43758.5453);
+        p.z *= 0.68 + 0.32 * sin(t * (5.0 + 4.0 * ph) + id * 2.3) * (0.6 + 0.4 * sin(t * 2.1 + id));   // each tongue licks up and sinks
+        p.xy += vec2(sin(t * 3.1 + id * 1.7), cos(t * 2.7 + id * 2.9)) * 0.045 * h * h;               // and its tip sways
+    }
+    if (u_band.y > 0.0) {float v = in_TextureCoord.y; p.xy *= 1.0 + u_band.y * (smoothstep(0.0, 0.85, v) - 0.3 * smoothstep(0.8, 1.0, v));}
     vec4 w = gm_Matrices[MATRIX_WORLD] * vec4(p, 1.0);
     vec3 n = normalize((gm_Matrices[MATRIX_WORLD] * vec4(in_Normal, 0.0)).xyz + vec3(0.0, 0.0, 1e-4));
     if (u_roil.y > 0.0) {

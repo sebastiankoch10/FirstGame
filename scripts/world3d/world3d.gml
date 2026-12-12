@@ -717,7 +717,10 @@ function w3_nav_dir(_e,_dir) {
 // Moon shadows of walls, pillars and rocks as a map seen from above (1 texel = W3_SHADE_CELL units), built once and
 // again when the surface is lost: every box and circle of the floor plan throws its outline along the moonlight onto
 // the floor behind it (strong at the foot, weaker at the far end, soft edge; crossing shadows do not add up). The world
-// shader takes the moonlight away there, so fire and spells still light a shadow (sh_w3_world).
+// shader takes the moonlight away there, so fire and spells still light a shadow (sh_w3_world). Only the ground swept
+// by the edges that face away from the moon is shaded, not the footprint itself: under a wall it is hidden anyway, and
+// where the kit shows open ground instead of the box of the floor plan (the low south rim of the forest) the footprint
+// was a hard dark strip on that ground (visual-qa 11.12.2026).
 #macro W3_SHADE_CELL 4
 #macro W3_SHADOW_Y 1.45    // flat ground shadows are this much deeper than in 2D: the camera flattens them itself (0.79)
 function w3_shade_build() {
@@ -729,20 +732,24 @@ function w3_shade_build() {
     for(var i=0;i<array_length(L.boxes);i++) {
         var e=L.boxes[i],cx=(e[0]+e[2])*.5,cy=(e[1]+e[3])*.5,he=e[4]+w3_floor_z(cx+ox*e[4],cy+oy*e[4])-w3_floor_z(cx,cy); // height over the floor the shadow falls on
         if(he<=2)continue;
-        var dx=ox*he,dy=oy*he,ax=dx>=0 ? e[0] : e[2],bx=dx>=0 ? e[2] : e[0],ay=dy>=0 ? e[1] : e[3],by=dy>=0 ? e[3] : e[1];
-        draw_primitive_begin(pr_trianglefan);
-        draw_vertex_color(ax*k,ay*k,cn,1);draw_vertex_color(bx*k,ay*k,cn,1);draw_vertex_color((bx+dx)*k,(ay+dy)*k,cf,1);
-        draw_vertex_color((bx+dx)*k,(by+dy)*k,cf,1);draw_vertex_color((ax+dx)*k,(by+dy)*k,cf,1);draw_vertex_color(ax*k,by*k,cn,1);
+        var dx=ox*he,dy=oy*he,ax=dx>=0 ? e[0] : e[2],bx=dx>=0 ? e[2] : e[0],ay=dy>=0 ? e[1] : e[3],by=dy>=0 ? e[3] : e[1]; // bx, by: the edges facing away
+        draw_primitive_begin(pr_trianglelist);
+        var Q=[[bx,ay,bx,by],[ax,by,bx,by]]; // each far edge swept along the light: a quad from the edge (strong) to its shadow end (weaker)
+        for(var q=0;q<2;q++){var p0x=Q[q][0],p0y=Q[q][1],p1x=Q[q][2],p1y=Q[q][3];
+            draw_vertex_color(p0x*k,p0y*k,cn,1);draw_vertex_color(p1x*k,p1y*k,cn,1);draw_vertex_color((p1x+dx)*k,(p1y+dy)*k,cf,1);
+            draw_vertex_color(p0x*k,p0y*k,cn,1);draw_vertex_color((p1x+dx)*k,(p1y+dy)*k,cf,1);draw_vertex_color((p0x+dx)*k,(p0y+dy)*k,cf,1);}
         draw_primitive_end();
     }
     for(var i=0;i<array_length(L.circles);i++) {
         var e=L.circles[i],he=e[3]+w3_floor_z(e[0]+ox*e[3],e[1]+oy*e[3])-w3_floor_z(e[0],e[1]);
         if(he<=2)continue;
         var dx=ox*he,dy=oy*he,n=20;
-        draw_primitive_begin(pr_trianglefan);draw_vertex_color(e[0]*k,e[1]*k,cn,1);
-        for(var j=0;j<=n;j++) {
-            var an=j/n*2*pi,c=cos(an),sn=sin(an),out=c*dx+sn*dy>=0; // the half of the rim that looks along the light lies at the far end
-            draw_vertex_color((e[0]+c*e[2]+(out ? dx : 0))*k,(e[1]+sn*e[2]+(out ? dy : 0))*k,out ? cf : cn,1);
+        draw_primitive_begin(pr_trianglelist);
+        for(var j=0;j<n;j++) { // the half of the rim that looks along the light, each piece swept to the far end
+            var a0=j/n*2*pi,a1=(j+1)/n*2*pi;if(cos((a0+a1)*.5)*dx+sin((a0+a1)*.5)*dy<0)continue;
+            var x0=e[0]+cos(a0)*e[2],y0=e[1]+sin(a0)*e[2],x1=e[0]+cos(a1)*e[2],y1=e[1]+sin(a1)*e[2];
+            draw_vertex_color(x0*k,y0*k,cn,1);draw_vertex_color(x1*k,y1*k,cn,1);draw_vertex_color((x1+dx)*k,(y1+dy)*k,cf,1);
+            draw_vertex_color(x0*k,y0*k,cn,1);draw_vertex_color((x1+dx)*k,(y1+dy)*k,cf,1);draw_vertex_color((x0+dx)*k,(y0+dy)*k,cf,1);
         }
         draw_primitive_end();
     }
