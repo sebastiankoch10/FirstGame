@@ -4,6 +4,12 @@ updated: 2026-12-12
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-12 · Claude · K62: Auswahl des Nutzers eingetragen, Bauplan vorgelegt
+- Der Nutzer hat 101 von 102 Zeilen gewählt (offen: Strahl + Blitz). Die Tabellen in [[Formen & Elemente]] 3 und 4 zeigen je Zeile nur noch die gewählte Fähigkeit mit Beschreibung und Stand; Abschnitt 6 nennt die Folgen (Glutspur, Sturmtotem, Seelenernte, Bebenschritt werden ersetzt), Abschnitt 7 den Bauplan (OK offen).
+- Auf Wunsch des Nutzers: Fläche + Feuer neu entworfen (Flächenbrand, Bogen 07) und der Sandwurm macht Schaden rundum (Bogen 10).
+- Tests: docs PASS. Nichts gebaut, kein GML geändert.
+- Dateien: `tests/tools/art/ability_concepts/` (neu `choice.py`; `f_flaeche.py`, `f_beschwoerung.py`), `FirstGame_ArtPack/vfx/faehigkeiten_konzepte_2026-12/` (Bögen 07 und 10, `auswahl.html`); Doku Formen & Elemente, Progression & Builds, Roadmap, Zauber & Passiva, Bugs & Ideen, DECISIONS.
+
 ### 2026-12-12 · Claude · K62: Konzeptbögen der fünf passiven Formen
 - Zweiter Teil desselben Auftrags: Aura, Schild, Begleiter, Schritt und Wall mit je drei Vorschlägen je Element (31 Zeilen, 93 Vorschläge), neun gebaute Fähigkeiten zum Vergleich; der Bebenschritt steht auch beim Schritt zur Wahl. Zusammen 15 Bögen, 102 Zeilen, 306 Vorschläge; `auswahl.html` deckt alle ab. Drei weitere Namen umbenannt (Komet, Rückenwind, Sturmauge sind vergeben).
 - Tests: docs PASS. Nichts gebaut, kein GML geändert.

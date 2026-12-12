@@ -5,20 +5,21 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 12.12.2026** · Auftrag „Fähigkeiten: zu allem drei Konzeptbilder, zuerst die Grundformen“ (K62). Alle 15 Formen (zehn aktive, fünf passive) liegen als Konzeptbögen vor. **Nichts davon ist gebaut.**
+**Zuletzt dran: Claude, 12.12.2026** · K62 „Fähigkeiten“: Der Nutzer hat aus den Konzeptbögen gewählt; die Auswahl ist eingetragen, der Bauplan ist vorgelegt. **Nichts davon ist gebaut.**
 
 ## Als Nächstes (entscheidet der Nutzer)
-- **Auswahl treffen:** `FirstGame_ArtPack/vfx/faehigkeiten_konzepte_2026-12/auswahl.html` im Browser öffnen, je Zeile A, B oder C anklicken (oder „keiner“ mit Anmerkung), „Auswahl kopieren“, Text in den Chat einfügen. 102 Zeilen; die Bögen `01_geschoss.png` bis `15_wall.png` zeigen dasselbe als Bild.
-- **Danach Bau** der gewählten Fähigkeiten ([[Formen & Elemente]] 7); Werte und Balancing nur mit Auftrag.
-- **Code aufräumen (später, Nutzer 12.12.):** nur tote Funktionen und Ressourcen entfernen; nach dem Bau von K62.
+- **OK zum Bauplan** ([[Formen & Elemente]] 7, neun Vorschläge) und **Strahl + Blitz wählen** (A Donnerlanze, B Lichtbogen, C Blitzschneise; Empfehlung C). Danach Bau in einer neuen Sitzung, ein Paket je Form, zuerst Fläche und Nova.
+- **Erster Schritt des Baus:** Auftrag an Codex für 13 Figuren schreiben (Beschwörung und Begleiter), damit Codex parallel zeichnen kann.
+- **Code aufräumen (später, Nutzer 12.12.):** nur tote Funktionen und Ressourcen; nach dem Bau von K62.
 - **Drache im Spiel ansehen** (17 Attacken als 3D-Körper, nicht abgenommen) und **Spieltest** K56–K61.
 
 ## Stand
-- **Grundsatz K62 (Nutzer 12.12.):** Jede Form und jede Kombination aus Form und Element ist eine eigenständige Fähigkeit mit Fantasienamen. Das Element behält sein Thema, tut aber in jeder Form etwas deutlich anderes (Kette + Blitz ist der Kettenblitz, Kette + Feuer kein „Feuerblitz“). Ersetzt „Faden und Handschrift“ vom 11.12. ([[Formen & Elemente]] 1, [[DECISIONS]]).
-- **Konzeptbögen:** je Form ein Bogen, je Element drei Vorschläge A, B, C mit Namen und Beschreibung (306 Vorschläge). 18 gebaute Fähigkeiten stehen zum Vergleich dabei (aktiv u. a. Feuerball, Kettenblitz, Frostnova; passiv u. a. Frosthauch, Bollwerk, Hirschgeist, Lichtfee, Geisterschritt, Dornenwall). Sturmtotem, Seelenernte und Bebenschritt stehen als „bleibt wie heute“ mit zur Wahl.
-- **Werkzeug:** `tests/tools/art/ability_concepts/` (`python build.py` im Ordner; [[Zauber & Passiva]] „Konzeptbögen“). Die Tiere der Beschwörung sind nur Skizzen; die Figuren zeichnet Codex nach der Auswahl.
-- **Namen:** alle 306 gegen die Namen im Spiel geprüft; zwölf umbenannt (u. a. Hirschgeist → Windhund). Der Hirschgeist bleibt Begleiter.
-- **Spiel unverändert:** kein GML, keine Werte geändert. Stand des Spiels wie am 12.12. vormittags (Drache 3D, K57–K61).
+- **Auswahl (Nutzer 12.12.):** 120 Fähigkeiten (15 Formen × ohne Element und sieben Elemente). 17 gebaute bleiben, 102 sind neu gewählt, eine Zeile ist offen. Tabellen mit Namen und Beschreibung: [[Formen & Elemente]] 3 und 4; maschinenlesbar `tests/tools/art/ability_concepts/choice.py`.
+- **Ersetzt werden beim Bau:** Glutspur → Flächenbrand, Sturmtotem → Donnerluchs, Seelenernte → Nachtraben, Bebenschritt entfällt ganz (Welle + Erde = Lawine, Schritt + Erde = Felskugel). Hirschgeist, Moosgolem und Lichtfee bleiben Begleiter.
+- **Zusätze des Nutzers:** Fläche + Feuer „etwas anderes als Glutspur, du entscheidest“: Entwurf **Flächenbrand** (wer im Feuer stirbt, lässt ein neues, kleineres Feuer zurück; Bild auf Bogen 07, Begründung in [[DECISIONS]]). **Sandwurm** macht Schaden rundum (Bogen 10 angepasst).
+- **Bauplan, Kernpunkte:** ein Paket je Form mit eigenem Commit; das gewählte Bild ist die Vorlage; erste Werte im Rahmen der Form von heute; jede Fähigkeit setzt den Zustand ihres Elements, die gemeinsamen Zusatzwirkungen (`fm_el_hit`) entfallen für neue Fähigkeiten; zunächst keine Wahlränge; je Form ein Skript `scripts/form_<key>`; die vier ersetzten Fähigkeiten werden gelöscht.
+- **Grundsatz K62:** Jede Form und jede Kombination ist eine eigenständige Fähigkeit mit Fantasienamen; das Element behält sein Thema, tut aber in jeder Form etwas deutlich anderes ([[Formen & Elemente]] 1).
+- **Spiel unverändert:** kein GML, keine Werte geändert (Drache 3D, K57–K61 wie am 12.12. vormittags).
 
 ## Tests (12.12.)
 - **Dieser Auftrag:** docs PASS. Build-Suiten NOT RUN (nur Werkzeug, Bilder, Doku).
@@ -26,8 +27,8 @@ agent: Claude
 - **perf, Simulationen:** NOT RUN.
 
 ## Offen (Information)
-- **K62:** Auswahl des Nutzers; ob eine gemeinsame Elementschicht (`fm_el_hit`) bleibt; die sechs fehlenden Reaktionen ([[Bugs & Ideen]] 64).
+- **K62:** OK zum Plan, Strahl + Blitz, die sechs fehlenden Reaktionen (nicht Teil des Baus), Wahlränge der neuen Fähigkeiten ([[Bugs & Ideen]] 64).
 - **Drache 3D:** nicht abgenommen; Befunde der `visual-qa` vom 12.12. in [[Bugs & Ideen]].
 - **Welt 3D:** weicher dunkler Streifen jenseits des Südrands, Ursache offen.
-- **Wartet auf Codex:** Samurai-Combos, Symbole der Reaktionen, Morgenstern, Gegner des Versunkenen Tempels, Waldböden; Tiere von K62 nach der Auswahl.
+- **Wartet auf Codex:** 13 Figuren von K62 (Auftrag noch nicht geschrieben), Samurai-Combos, Symbole der Reaktionen, Morgenstern, Gegner des Versunkenen Tempels, Waldböden.
 - **GameMaker:** Beim Öffnen „Neu laden“ wählen. `ObjectSpawner/Step_0.gml` und die IDE-Sortierung in `FirstGame.yyp` bleiben uncommittet. Kein Push.

@@ -4,12 +4,12 @@ updated: 2026-12-12
 ---
 # Formen & Elemente
 
-**Designentwurf vom 11.12.2026 (K62, Agent), noch nicht gebaut und nicht abgenommen.** **Seit 12.12.2026 (Nutzer)** gilt ein schärferer Grundsatz (Abschnitt 1, erster Punkt), und alle 15 Formen liegen als Konzeptbögen mit je drei Vorschlägen vor (Abschnitte 3 und 4); die Auswahl des Nutzers ist offen. Auftrag: [[Bugs & Ideen]] 64 (Nutzer, 10.12.2026 abends): „Das Baukastenprinzip bleibt. Aber ‚Fläche‘, ‚Nova‘, ‚Beschwörung‘ sollen echte Fähigkeiten sein; Beispiel Beschwörung: ein Tier (Hirsch, Hase …), je Element ein anderes mit eigenem Verhalten (Feuer kleiner Phönix, Erde Steingolem). Heute gibt es keinen roten Faden … Es fehlen auch Kombinationen.“ Die Regeln des Baukastens (Angebote, Behältnisse, Fusion) stehen in [[Progression & Builds]] „Elementarbehältnisse, Elementarkonto und Fusion“; dieses Dokument ist der Katalog dazu: was jede Form und jedes Element ist und was aus jedem Paar wird. Ist heute: [[Zauber & Passiva]] „Formen und Fassungen“, [[Elemente]].
+**Designentwurf vom 11.12.2026 (K62, Agent), noch nicht gebaut und nicht abgenommen.** **Seit 12.12.2026 (Nutzer)** gilt ein schärferer Grundsatz (Abschnitt 1, erster Punkt), alle 15 Formen liegen als Konzeptbögen mit je drei Vorschlägen vor, und **der Nutzer hat am 12.12. gewählt** (Abschnitte 3 und 4: 119 von 120 Fähigkeiten stehen fest, Strahl + Blitz ist offen). Gebaut ist davon nichts Neues; der Bauplan (Abschnitt 7) wartet auf das OK des Nutzers. Auftrag: [[Bugs & Ideen]] 64 (Nutzer, 10.12.2026 abends): „Das Baukastenprinzip bleibt. Aber ‚Fläche‘, ‚Nova‘, ‚Beschwörung‘ sollen echte Fähigkeiten sein; Beispiel Beschwörung: ein Tier (Hirsch, Hase …), je Element ein anderes mit eigenem Verhalten (Feuer kleiner Phönix, Erde Steingolem). Heute gibt es keinen roten Faden … Es fehlen auch Kombinationen.“ Die Regeln des Baukastens (Angebote, Behältnisse, Fusion) stehen in [[Progression & Builds]] „Elementarbehältnisse, Elementarkonto und Fusion“; dieses Dokument ist der Katalog dazu: was jede Form und jedes Element ist und was aus jedem Paar wird. Ist heute: [[Zauber & Passiva]] „Formen und Fassungen“, [[Elemente]].
 
 ## 1. Grundsätze
 - **Form = Idee, Element = Thema; jede Kombination ist eine eigenständige Fähigkeit (Nutzer 12.12.2026).** Die Form gibt nur die Idee vor (Kette: etwas verbindet mehrere Gegner; Regen: etwas kommt von oben). Das Element behält sein Thema (Abschnitt 2), macht aus der Idee aber in jeder Form etwas deutlich anderes als die übrigen Elemente. Maßstab des Nutzers: Kette + Blitz ist der klassische Kettenblitz; Kette + Feuer ist kein „Feuerblitz“, der dasselbe tut, sondern nutzt nur die Idee der Kette (etwa eine Zündschnur, die am Boden von Gegner zu Gegner kriecht). Keine Fähigkeit heißt oder wirkt wie „Form + Element“. Ersetzt „Form = Faden, Element = Handschrift, genau eine Eigenheit“ vom 11.12. ([[DECISIONS]]).
 - **Das Thema bleibt erkennbar.** Wer weiß, wofür Erde steht (schwer, kündigt sich an, bleibt als Hindernis), erkennt eine Erdfähigkeit an Bild und Wirkung, auch wenn ihre Fähigkeiten ganz Verschiedenes tun. Der rote Faden ist das Thema des Elements, nicht mehr dieselbe Regel in jeder Form.
-- **Namen:** Jede Fassung hat einen eigenen Namen. Er trägt die Wurzel des Elements (Glut/Flammen, Frost/Eis, Donner/Funken, Wind/Sturm/Böen, Stein/Fels/Erd, Sonne/Stern/Licht, Schatten/Nacht/Seele) und ein Bild der Form. Seit 12.12. hat auch die Form ohne Element einen eigenen Fantasienamen (Geschoss ohne Element etwa „Wurfklinge“); wie das Wort der Form als Baustein im Stufenaufstieg sichtbar bleibt, ist offen bis zum Bau. Im Spiel ohne Umlaute (Geröllwurf → Geroellwurf). Alle Namen sind gegen die Namen im Projekt geprüft (Bosse, Gegner, Talente, Klassen, Effekte, Reaktionen).
+- **Namen:** Jede Fassung hat einen eigenen Namen. Er trägt die Wurzel des Elements (Glut/Flammen, Frost/Eis, Donner/Funken, Wind/Sturm/Böen, Stein/Fels/Erd, Sonne/Stern/Licht, Schatten/Nacht/Seele) und ein Bild der Form. Seit 12.12. hat auch die Form ohne Element einen eigenen Fantasienamen (Geschoss ohne Element: „Spürklinge“); wie das Wort der Form als Baustein im Stufenaufstieg sichtbar bleibt, steht als Vorschlag im Bauplan (Abschnitt 7, Punkt 6). Im Spiel ohne Umlaute (Geröllwurf → Geroellwurf). Alle Namen sind gegen die Namen im Projekt geprüft (Bosse, Gegner, Talente, Klassen, Effekte, Reaktionen).
 - **Ohne Element** bleibt jede Form eine gute, schlichte Fähigkeit in Stahl ([[Progression & Builds]] „Formen und Elementkugeln“).
 - **Lesbarkeit:** Das Element zeigt sich an Farbe und Bewegung des Schwarms (Technik „Kern mit Schwarm“), die Form an der Silhouette des Kerns ([[Fähigkeiten, VFX & Audio]] „Formen aus Techniken“, [[Techniken & Farben]]).
 - **Werte** (Schaden, Abklingzeit, Größe, Dauer) entstehen beim Bau und nur mit Auftrag; dieser Entwurf legt Verhalten fest, keine Zahlen. Ränge: Die Form bestimmt, wie sie wächst (mehr Geschosse, größere Fläche); die 21 bestehenden Fassungen behalten ihre Wahlränge aus [[Progression & Builds]] „Fähigkeiten, Wahlränge und Kombo-Ladungen“, soweit dieser Entwurf sie nicht ändert (Abschnitt 6).
@@ -30,206 +30,206 @@ Seit 12.12.2026 beschreibt die Spalte „Handschrift“ das **Thema** des Elemen
 
 **Zusammenspiel ohne Reaktion:** Die Handschriften greifen ineinander, ohne eigene Regel: Wind schiebt Gegner in Feuer- und Eisflächen, Eis hält sie für Erde und Licht fest, Blitz und Dunkelheit tragen Treffer in die Breite. Das soll so bleiben; neue Sonderregeln zwischen Fassungen entstehen nicht.
 
-## 3. Aktive Formen (zehn): drei Vorschläge je Fähigkeit (12.12.2026, Auswahl des Nutzers offen)
-Je Zeile drei Vorschläge A, B, C; der Nutzer wählt einen, danach steht hier nur noch die gewählte Fassung mit Beschreibung. Bild und Beschreibung jedes Vorschlags: Bögen `01_geschoss.png` bis `10_beschwoerung.png` und die Auswahlseite `auswahl.html` (alle 15 Formen) in `FirstGame_ArtPack/vfx/faehigkeiten_konzepte_2026-12/` (erzeugt von `tests/tools/art/ability_concepts/build.py`, Texte in `f_<form>.py`). „gebaut“: Die Fähigkeit gibt es schon und bleibt; „heute“: Es gibt eine Fassung, über die die Auswahl mitentscheidet (Abschnitt 6). Die Tiere der Beschwörung sind auf den Bögen nur Skizzen. Ersetzt die Tabellen vom 11.12. (eine Fassung je Element); viele davon stehen als Vorschlag A weiter zur Wahl.
+## 3. Aktive Formen (zehn): die gewählten Fähigkeiten (Auswahl des Nutzers 12.12.2026)
+Je Zeile eine Fähigkeit. **gebaut, bleibt:** Es gibt sie im Spiel, sie bleibt, wie sie ist. **neu (A/B/C):** vom Nutzer aus drei Vorschlägen gewählt, noch nicht gebaut; der Buchstabe nennt das Bild auf dem Bogen, das als Vorlage für Aussehen und Ablauf gilt. **ersetzt …:** Die genannte Fähigkeit von heute fällt beim Bau weg (Abschnitt 6). Die Beschreibungen sind die der Bögen `01_geschoss.png` bis `10_beschwoerung.png` in `FirstGame_ArtPack/vfx/faehigkeiten_konzepte_2026-12/`; die Auswahl selbst steht maschinenlesbar in `tests/tools/art/ability_concepts/choice.py`. Die nicht gewählten Vorschläge stehen nur noch auf den Bögen und in `f_<form>.py`; sie sind kein Soll. Die Tiere der Beschwörung sind auf den Bögen nur Skizzen (Figuren zeichnet Codex).
 
 ### Geschoss: der gezielte Wurf (Bogen 01)
 Ein einzelnes Ding fliegt auf ein Ziel.
-| Element | A | B | C |
+| Element | Fähigkeit | Was sie tut | Stand |
 |---|---|---|---|
-| ohne | Wurfklinge | Spürklinge | Kehrklinge |
-| Feuer | Feuerball (gebaut) | | |
-| Eis | Eiszapfen | Frostherz | Eisblume |
-| Blitz | Funkenball | Donnerkeil | Knisterladung |
-| Wind | Rammwind | Windfänger | Nadelböe |
-| Erde | Findling | Wühldorn | Walzstein |
-| Licht | Sternschnuppe | Pilgerlicht | Lichtsplitter |
-| Dunkelheit | Nachtfalter | Seelenfresser | Schattenhaken |
+| ohne | **Spürklinge** | Die Klinge sucht sich den stärksten Gegner im Bild und fliegt in Kurven an den kleinen vorbei. Für Eliten und Bosse. | neu (B) |
+| Feuer | **Feuerball** | Fliegt schwer in die dichteste Gruppe und platzt dort; die Glut brennt kurz am Boden. | gebaut, bleibt |
+| Eis | **Eisblume** | Das Geschoss schlägt am Ziel ein und wächst dort zu einer Eisblume. Sie bleibt stehen, bremst alle in ihrer Nähe und zerspringt, wenn ein Gegner hineinläuft. | neu (C) |
+| Blitz | **Donnerkeil** | Kein Flug: Ein einzelner Blitz fährt sofort aus dem Himmel in den stärksten Gegner und betäubt ihn. Ein Schuss, ein harter Treffer. | neu (B) |
+| Wind | **Rammwind** | Ein Luftstoß packt den ersten Gegner und schleudert ihn nach hinten durch die Horde. Der Gegner selbst wird zum Geschoss. | neu (A) |
+| Erde | **Walzstein** | Eine Steinkugel rollt langsam geradeaus und walzt alles nieder, was im Weg steht. Am Ende bleibt sie als Fels liegen. | neu (C) |
+| Licht | **Pilgerlicht** | Das Licht fliegt zum Gegner, trifft ihn und kehrt als heilender Funke zu dir zurück. | neu (B) |
+| Dunkelheit | **Seelenfresser** | Ein Schattenmaul frisst sich durch eine Reihe von Gegnern. Mit jedem Gefressenen wird es größer, und du bekommst etwas Leben. | neu (B) |
 
 ### Fächer: die Salve (Bogen 02)
 Viele kleine Dinge breiten sich im Bogen vor dir aus.
-| Element | A | B | C |
+| Element | Fähigkeit | Was sie tut | Stand |
 |---|---|---|---|
-| ohne | Klingenfächer | Splitterbolzen | Zwillingsfächer |
-| Feuer | Glutsaat | Glutodem | Feuerwerk |
-| Eis | Kristallfächer | Winteratem | Zackenwall |
-| Blitz | Gabelblitz | Blitzschere | Funkennetz |
-| Wind | Schwalbenflug | Sturmfächer | Federwirbel |
-| Erde | Geröllwurf | Dornenfächer | Sandschleier |
-| Licht | Strahlenfächer | Glanzschwingen | Sternensaat |
-| Dunkelheit | Nachtkrallen | Fledermausschwarm | Totengriff |
+| ohne | **Klingenfächer** | Du wirfst fünf Messer im Fächer. Jedes trifft den ersten Gegner auf seiner Bahn. Mit höherem Rang werden es mehr. | neu (A) |
+| Feuer | **Glutodem** | Kein Geschoss: Ein Kegel aus Feuer faucht einen Atemzug lang aus deiner Hand. Was im Kegel steht, brennt lichterloh. | neu (B) |
+| Eis | **Kristallfächer** | Eine kurze, breite Salve aus Kristallen. Wer nah steht, bekommt mehrere ab und friert sofort ein; weiter hinten werden sie nur langsam. | neu (A) |
+| Blitz | **Blitzschere** | Zwei Blitzstrahlen stehen weit auseinander und klappen dann wie eine Schere zusammen. Alles dazwischen wird erfasst. | neu (B) |
+| Wind | **Schwalbenflug** | Viele schnelle Windschwalben. Sie fliegen durch alle Gegner hindurch und drücken jeden ein Stück zurück. | neu (A) |
+| Erde | **Geröllwurf** | Drei schwere Brocken statt vieler kleiner. Sie schlagen auf und rollen dann weiter durch die Horde; wen sie treffen, der taumelt. | neu (A) |
+| Licht | **Sternensaat** | Lichtkörner fallen im Bogen zu Boden und bleiben als kleine Sterne liegen. Tritt ein Gegner auf einen, fährt eine Lichtsäule aus ihm hoch. | neu (C) |
+| Dunkelheit | **Nachtkrallen** | Drei Schattenkrallen reißen dicht vor dir durch die Gegner. Jeder Riss nimmt ihnen Leben und gibt es dir. | neu (A) |
 
 ### Strahl: die Linie (Bogen 03)
 Eine gerade Linie trifft alles, was auf ihr steht.
-| Element | A | B | C |
+| Element | Fähigkeit | Was sie tut | Stand |
 |---|---|---|---|
-| ohne | Stahllanze | Sägeblatt | Klingenkreuz |
-| Feuer | Flammenpeitsche | Schmelzstrahl | Brandschneise |
-| Eis | Frostlanze (gebaut) | | |
-| Blitz | Donnerlanze | Lichtbogen | Blitzschneise |
-| Wind | Windgasse | Sturmkanal | Schnittwind |
-| Erde | Felsgrat | Erdspalte | Fallmauer |
-| Licht | Sonnenspeer | Himmelsschneise | Spiegelstrahl |
-| Dunkelheit | Seelenfaden | Nachtriss | Schnitter |
+| ohne | **Stahllanze** | Eine Lanze aus Stahl stößt in einem Augenblick durch die ganze Linie und trifft jeden darauf. | neu (A) |
+| Feuer | **Flammenpeitsche** | Eine Peitsche aus Feuer schlägt über die Linie. Wo sie den Boden trifft, bleibt ein brennender Streifen liegen. | neu (A) |
+| Eis | **Frostlanze** | Eine Eislanze durchbohrt die Linie. Verlangsamte und Gefrorene nehmen doppelten Schaden. | gebaut, bleibt |
+| Blitz | *Donnerlanze / Lichtbogen / Blitzschneise* | Drei Vorschläge A, B, C auf dem Bogen; der Nutzer hat noch nicht gewählt. | **offen** |
+| Wind | **Schnittwind** | Zehn dünne Windschnitte jagen dicht hintereinander über die Linie: viele kleine, schnelle Treffer statt eines großen. | neu (C) |
+| Erde | **Erdspalte** | Der Boden reißt entlang der Linie auf. Normale Gegner stürzen hinein; dann schließt sich die Spalte mit einem schweren Schlag. | neu (B) |
+| Licht | **Spiegelstrahl** | Der Strahl wird am Bildrand gespiegelt und kommt in neuem Winkel zurück, zweimal. So zieht er im Zickzack durch die ganze Horde. | neu (C) |
+| Dunkelheit | **Schnitter** | Eine Sense fährt über die Linie. Schwache normale Gegner sterben sofort, die anderen sind verflucht. Jede Seele heilt dich. | neu (C) |
 
 ### Kette: der Sprung (Bogen 04)
 Etwas verbindet mehrere Gegner oder springt von einem zum nächsten.
-| Element | A | B | C |
+| Element | Fähigkeit | Was sie tut | Stand |
 |---|---|---|---|
-| ohne | Sprungklinge | Kettensichel | Pendelklinge |
-| Feuer | Lunte | Lauffeuer | Feuerseil |
-| Eis | Eisfessel | Kältebrücke | Scherbenlauf |
-| Blitz | Kettenblitz (gebaut) | | |
-| Wind | Sturmleine | Böenwurf | Windknoten |
-| Erde | Prellstein | Erdader | Klotzkette |
-| Licht | Sternzeichen | Gnadenkette | Strahlenbaum |
-| Dunkelheit | Schicksalsband | Seuche | Aderlass |
+| ohne | **Sprungklinge** | Eine Klinge fliegt zum nächsten Gegner und prallt von Gegner zu Gegner weiter. Mit höherem Rang springt sie öfter. | neu (A) |
+| Feuer | **Lunte** | Eine Zündschnur kriecht am Boden von Gegner zu Gegner. Ist sie am Ende, gehen alle Verbundenen nacheinander in die Luft. | neu (A) |
+| Eis | **Kältebrücke** | Der Frost wächst als Kamm aus Kristallen von Gegner zu Gegner. Der Kamm bleibt als Eiswand stehen und sperrt die Horde aus. | neu (B) |
+| Blitz | **Kettenblitz** | Der Klassiker: Ein Blitz springt sofort und weit von Gegner zu Gegner, viele Sprünge. | gebaut, bleibt |
+| Wind | **Böenwurf** | Eine Böe wirft den ersten Gegner gegen den zweiten, der fliegt gegen den dritten: Die Gegner treffen sich gegenseitig wie Kegel. | neu (B) |
+| Erde | **Prellstein** | Ein Fels prallt schwer von Gegner zu Gegner und wird mit jedem Aufprall größer. Der letzte Einschlag erschüttert alles ringsum. | neu (A) |
+| Licht | **Sternzeichen** | Lichtlinien verbinden die Getroffenen zu einem Sternzeichen. Dann leuchtet die ganze Fläche zwischen ihnen auf und trifft alles darin. | neu (A) |
+| Dunkelheit | **Schicksalsband** | Ein dunkles Band verbindet die Seelen von fünf Gegnern. Was einen von ihnen trifft, trifft die anderen mit. | neu (A) |
 
 ### Nova: der Ausbruch (Bogen 05)
 Ein Ring breitet sich vom Helden nach allen Seiten aus.
-| Element | A | B | C |
+| Element | Fähigkeit | Was sie tut | Stand |
 |---|---|---|---|
-| ohne | Klingenkranz | Doppelschlag | Echoring |
-| Feuer | Flammenring | Weißglut | Feuerrad |
-| Eis | Frostnova (gebaut) | | |
-| Blitz | Donnerschlag | Blitzkäfig | Funkenecho |
-| Wind | Sturmstoß | Atemzug | Karussell |
-| Erde | Erdstoß | Steinkreis | Dreibeben |
-| Licht | Strahlenkranz | Blendung | Sonnenzeiger |
-| Dunkelheit | Schwarze Sonne | Geisterruf | Seelensog |
+| ohne | **Klingenkranz** | Ein Kranz aus Klingen fährt von dir nach außen und trifft jeden Gegner einmal. Schlicht und verlässlich. | neu (A) |
+| Feuer | **Feuerrad** | Statt eines Rings schießen acht Flammenzungen aus dir heraus und drehen sich wie die Speichen eines Rades einmal um dich. | neu (C) |
+| Eis | **Frostnova** | Eine Bodenwelle aus Eis läuft nach außen, Kristalle springen auf, normale Gegner frieren kurz ein. | gebaut, bleibt |
+| Blitz | **Blitzkäfig** | Ein Ring aus Blitzen bleibt drei Sekunden in festem Abstand um dich stehen und wandert mit dir. Wer hindurch will, wird getroffen und betäubt. | neu (B) |
+| Wind | **Karussell** | Ein Ring aus Wind packt die Gegner und trägt sie im Kreis um dich herum. Am Ende fliegen sie in alle Richtungen davon. | neu (C) |
+| Erde | **Dreibeben** | Drei Ringe nacheinander, jeder weiter außen und schwerer als der davor. Der Boden zeigt vorher, wo der nächste aufbricht. | neu (C) |
+| Licht | **Strahlenkranz** | Ein Lichtring markiert alles, was er überläuft. Dann fallen die Lichtschläge reihum im Kreis, einer nach dem anderen. | neu (A) |
+| Dunkelheit | **Seelensog** | Der Ring nimmt jedem Gegner ein Stück Leben. Als kleine Seelenlichter fliegt es zu dir zurück und heilt dich. | neu (C) |
 
 ### Regen: vom Himmel (Bogen 06)
 Dinge fallen vom Himmel auf ein Gebiet.
-| Element | A | B | C |
+| Element | Fähigkeit | Was sie tut | Stand |
 |---|---|---|---|
-| ohne | Klingenregen | Fallbeil | Eisenvorhang |
-| Feuer | Glutregen | Feuerstern | Ascheregen |
-| Eis | Hagelschlag | Gletscherfall | Schneetreiben |
-| Blitz | Gewitter | Blitzrute | Sturmwolke |
-| Wind | Fallwind | Himmelsgriff | Schrägregen |
-| Erde | Steinschlag | Menhir | Geröllhalde |
-| Licht | Sternenfall (gebaut) | | |
-| Dunkelheit | Schwarzer Regen | Schattennägel | Neumond |
+| ohne | **Klingenregen** | Klingen fallen nacheinander auf die Gegner um das Ziel. Jede trifft einen Gegner; mit höherem Rang fallen mehr. | neu (A) |
+| Feuer | **Feuerstern** | Ein einziger großer Meteor. Sein Schatten wächst lange als Warnung, dann schlägt er ein: eine riesige Explosion, und der Krater brennt. | neu (B) |
+| Eis | **Hagelschlag** | Sehr viele kleine Hagelkörner. Wo sie liegen bleiben, wird der Boden glatt: Gegner rutschen und kommen kaum voran. | neu (A) |
+| Blitz | **Sturmwolke** | Die Wolke hängt nicht über dem Gegner, sondern über dir, und zieht mit dir mit. Wer dir zu nahe kommt, bekommt einen Blitz ab. | neu (C) |
+| Wind | **Schrägregen** | Windsicheln segeln schräg vom Himmel, setzen auf und gleiten dann flach weiter durch die Horde. Jede trifft alles auf ihrer Bahn. | neu (C) |
+| Erde | **Geröllhalde** | Die Felsen fallen an einem Rand des Gebiets und rollen dann als Lawine quer hindurch. Wer im Weg steht, wird überrollt. | neu (C) |
+| Licht | **Sternenfall** | Lichtsäulen zeigen, wo es einschlägt; dann fallen die Sterne auf die Gegner um das Ziel. | gebaut, bleibt |
+| Dunkelheit | **Neumond** | Ein schwarzer Mond senkt sich langsam über das Gebiet. Je tiefer er sinkt, desto stärker zieht er die Gegner unter sich; dann schlägt er auf. | neu (C) |
 
 ### Fläche: der Boden wird zur Waffe (Bogen 07)
 Ein Stück Boden wird zur Waffe und trifft alles, was darauf steht.
-| Element | A | B | C |
+| Element | Fähigkeit | Was sie tut | Stand |
 |---|---|---|---|
-| ohne | Dornenfeld | Schlagfallen | Wanderfeld |
-| Feuer | Glutspur (gebaut) | | |
-| Eis | Eisspiegel | Kristallgarten | Winterkreis |
-| Blitz | Spannungsfeld | Gewittergitter | Ladefeld |
-| Wind | Böenfeld | Windkäfig | Windstraße |
-| Erde | Treibsand | Stachelacker | Schollenbruch |
-| Licht | Sonnenurteil (gebaut) | | |
-| Dunkelheit | Schattenpfuhl | Schattenteich | Abgrund |
+| ohne | **Dornenfeld** | Stahlspitzen stoßen in einem Kreis immer wieder aus dem Boden. Wer darin steht, wird jede halbe Sekunde getroffen. | neu (A) |
+| Feuer | **Flächenbrand** | Ein Feuer brennt am Ziel. Jeder Gegner, der darin stirbt, lässt ein neues, kleineres Feuer zurück: In einer dichten Horde frisst sich der Brand von selbst immer weiter. | neu (A), ersetzt Glutspur · Nutzer 12.12.: etwas anderes als die Glutspur, der Agent entscheidet. |
+| Eis | **Winterkreis** | Der Frost beginnt am Rand und wandert nach innen. Wer am Ende noch im Kreis steht, ist eingefroren. Die Gegner haben nur kurz Zeit zu fliehen. | neu (C) |
+| Blitz | **Spannungsfeld** | Der Boden steht unter Strom. Zwischen allen Gegnern im Feld springen Funken hin und her: je mehr darin stehen, desto mehr Treffer für jeden. | neu (A) |
+| Wind | **Windkäfig** | Eine Mauer aus kreisendem Wind umschließt die Fläche. Wer drin ist, kommt nicht mehr heraus; wer draußen ist, kommt nicht hinein. | neu (B) |
+| Erde | **Treibsand** | Der Boden wird zu Treibsand. Gegner sinken ein und kommen kaum voran; am Ende schließt sich der Sand mit einem schweren Schlag. | neu (A) |
+| Licht | **Sonnenurteil** | Nach kurzer Ladung schlägt eine Lichtsäule ein und brennt als Fläche nach. Wer darin steht, ist markiert. | gebaut, bleibt |
+| Dunkelheit | **Abgrund** | Ein Loch im Boden verschlingt schwache normale Gegner. Mit jedem, den es schluckt, wird es größer. | neu (C) |
 
 ### Wirbel: der Strudel (Bogen 08)
 Etwas dreht sich und trifft dabei viele Male.
-| Element | A | B | C |
+| Element | Fähigkeit | Was sie tut | Stand |
 |---|---|---|---|
-| ohne | Klingenkreisel | Wanderkreisel | Bola |
-| Feuer | Flammenstrudel | Feuerteufel | Glutrad |
-| Eis | Eisstrudel | Splitterrose | Eiskreisel |
-| Blitz | Gewitterkern | Dynamo | Funkenmühle |
-| Wind | Klingenwirbel (gebaut) | | |
-| Erde | Mahlstein | Erdbohrer | Felsenmonde |
-| Licht | Sonnenrad | Sternenreigen | Gnadenspirale |
-| Dunkelheit | Gravitationsbrunnen (gebaut) | | |
+| ohne | **Klingenkreisel** | Ein Kreisel aus Klingen tanzt einige Sekunden am Ziel und trifft alles, was ihm nahe kommt, viele Male. | neu (A) |
+| Feuer | **Feuerteufel** | Eine schmale Feuersäule wandert von selbst kreuz und quer durch die Horde und zieht eine brennende Spur hinter sich her. | neu (B) |
+| Eis | **Splitterrose** | Eine Kristallrose dreht sich am Ziel und schießt bei jeder Umdrehung Splitter in Spiralarmen hinaus, weit über die Rose hinaus. | neu (B) |
+| Blitz | **Dynamo** | Zwei Pole kreisen um dich, und zwischen ihnen steht ein Balken aus Blitz, der mitten durch dich hindurch geht. Er fegt wie ein Propeller über alles in deiner Nähe. | neu (B) |
+| Wind | **Klingenwirbel** | Der Wind trägt den Wirbel mit dir: Klingen kreisen um den Helden, der Kombo-Abschluss schleudert sie hinaus. | gebaut, bleibt |
+| Erde | **Felsenmonde** | Drei Felsen kreisen nicht um dich, sondern um den stärksten Gegner. Sie hämmern auf ihn ein und zermahlen alles, was in seiner Nähe steht. | neu (C) |
+| Licht | **Sternenreigen** | Fünf Sterne kreisen hoch über der Gruppe. Einer nach dem anderen löst sich aus dem Reigen und stößt auf einen Gegner hinab. | neu (B) |
+| Dunkelheit | **Gravitationsbrunnen** | Ein Sog zieht die Gegner am Ziel zusammen; am Ende eine Druckwelle. | gebaut, bleibt |
 
 ### Welle: die Front (Bogen 09)
 Eine Front läuft vom Helden weg und überrollt alles auf ihrem Weg.
-| Element | A | B | C |
+| Element | Fähigkeit | Was sie tut | Stand |
 |---|---|---|---|
-| ohne | Klingenwoge | Doppelwoge | Sichelmond |
-| Feuer | Flammenwoge | Steppenbrand | Feuerschwingen |
-| Eis | Raureif | Eiswalze | Erstarrte Woge |
-| Blitz | Wetterfront | Donnerschritt | Zangenschlag |
-| Wind | Orkan | Sichelsturm | Mitreißer |
-| Erde (heute Bebenschritt) | Erdwoge | Lawine | Wanderdüne |
-| Licht | Morgenröte | Gnadenwoge | Lichtvorhang |
-| Dunkelheit | Schattenflut | Geisterritt | Nachtschleier |
+| ohne | **Doppelwoge** | Zwei Fronten dicht hintereinander. Was die erste übrig lässt, erwischt die zweite. | neu (B) |
+| Feuer | **Flammenwoge** | Eine langsame Wand aus Feuer rollt vor. Hinter ihr glimmt der Boden und verbrennt jeden, der nachrückt. | neu (A) |
+| Eis | **Erstarrte Woge** | Eine Welle bäumt sich auf und gefriert mitten im Sturz. Wer von ihr erfasst wurde, steckt im Eis fest, bis sie zerbricht. | neu (C) |
+| Blitz | **Donnerschritt** | Die Front rückt in vier Sprüngen vor. Bei jedem Sprung schlägt eine Reihe Blitze senkrecht ein, immer ein Stück weiter vorn. | neu (B) |
+| Wind | **Mitreißer** | Die Welle hebt die Gegner hoch und trägt sie mit sich fort. Am Ende ihrer Bahn lässt sie alle auf einen Haufen fallen. | neu (C) |
+| Erde | **Lawine** | Eine Front aus rollenden Felsen. Sie wird breiter, je weiter sie rollt, und walzt alles nieder; die Felsen bleiben am Ende liegen. | neu (B), ersetzt Bebenschritt |
+| Licht | **Gnadenwoge** | Die Welle läuft als Schaden hinaus und kommt als Heilung zurück. Je mehr Gegner sie getroffen hat, desto mehr bringt sie dir mit. | neu (B) |
+| Dunkelheit | **Geisterritt** | Eine Reihe von Schattenkriegern stürmt als Front voran. Jeder rennt, bis er einen Gegner trifft, schlägt zu und vergeht. | neu (B) |
 
 ### Beschwörung: ein Wesen an deiner Seite (Bogen 10)
 Ein Wesen erscheint und kämpft einige Sekunden an deiner Seite, dann vergeht es. Je Element ein anderes Tier mit eigenem Verhalten.
-| Element | A | B | C |
+| Element | Fähigkeit | Was sie tut | Stand |
 |---|---|---|---|
-| ohne | Wächterpfahl | Klingengeist | Eisenwächter |
-| Feuer | Glutphönix | Lavakröte | Glutwespen |
-| Eis | Schneeeule | Frostbär | Winterwölfe |
-| Blitz (heute Sturmtotem) | Donnerluchs | Sturmaal | Donnerwidder |
-| Wind | Windhund | Sturmfalke | Wildpferde |
-| Erde | Steingolem | Felsenschildkröte | Sandwurm |
-| Licht | Sonnenlöwe | Lichtkranich | Himmelswal |
-| Dunkelheit (heute Seelenernte) | Nachtraben | Schattenpanther | Grabspinne |
+| ohne | **Eisenwächter** | Eine leere Rüstung stellt sich der Horde in den Weg. Die Gegner greifen sie an statt dich, und sie teilt schwere Hiebe aus. | neu (C) |
+| Feuer | **Lavakröte** | Eine Kröte aus Lava hockt bei dir und spuckt im hohen Bogen Lavapfützen in die Horde. Jede Pfütze brennt eine Weile weiter. | neu (B) |
+| Eis | **Winterwölfe** | Drei Wölfe aus Frost hetzen gemeinsam einen Gegner, den stärksten zuerst. Sie verbeißen sich in ihm und halten ihn fest, bis er erfriert. | neu (C) |
+| Blitz | **Donnerluchs** | Ein Luchs aus Blitz springt in Zacken von Gegner zu Gegner. Jeder Sprung ist ein Blitzschlag, und er ist nie zweimal am selben Ort. | neu (A), ersetzt Sturmtotem |
+| Wind | **Sturmfalke** | Ein Falke kreist hoch über dem Feld. Dann stößt er auf den stärksten Gegner herab, reißt ihn in die Luft und lässt ihn fallen. | neu (B) |
+| Erde | **Sandwurm** | Ein Wurm bricht unter den Gegnern aus dem Boden. Der Ausbruch trifft alle ringsum schwer und wirft sie zurück; einen normalen Gegner verschlingt er dabei. Dann taucht er ab und bricht woanders wieder hervor. | neu (C) · Nutzer 12.12.: soll Schaden machen, nicht nur einen Gegner auffressen. |
+| Licht | **Lichtkranich** | Ein Kranich aus Licht tanzt neben dir. Sein Tanz heilt dich in einem Kreis, und seine Federn fliegen zu den Gegnern und markieren sie. | neu (B) |
+| Dunkelheit | **Nachtraben** | Ein Schwarm Raben jagt die Gegner, verflucht sie und nimmt ihnen Leben. Jeder verflucht Getötete wird selbst ein Rabe mehr im Schwarm. | neu (A), ersetzt Seelenernte |
 
-## 4. Passive Formen (fünf): drei Vorschläge je Fähigkeit (12.12.2026, Auswahl des Nutzers offen)
-Wie Abschnitt 3; Bögen `11_aura.png` bis `15_wall.png` im selben Ordner. Die Tiere der Begleiter sind auf den Bögen nur Skizzen. Abgrenzung: Der Begleiter ist klein, dauerhaft und unterstützt, die Beschwörung ist groß, kurz und tut eine starke Sache (Abstand und eigener Weg nach [[Progression & Builds]] „Begleiter mit Abstand“). Ersetzt die Tabellen vom 11.12.; viele davon stehen als Vorschlag A weiter zur Wahl.
+## 4. Passive Formen (fünf): die gewählten Fähigkeiten (Auswahl des Nutzers 12.12.2026)
+Wie Abschnitt 3; Bögen `11_aura.png` bis `15_wall.png` im selben Ordner. Abgrenzung: Der Begleiter ist klein, dauerhaft und unterstützt, die Beschwörung ist groß, kurz und tut eine starke Sache (Abstand und eigener Weg nach [[Progression & Builds]] „Begleiter mit Abstand“).
 
 ### Aura: der Kreis (Bogen 11)
 Etwas umgibt dich ständig und wirkt von selbst auf alle, die dir nahe kommen. Du löst nichts aus.
-| Element | A | B | C |
+| Element | Fähigkeit | Was sie tut | Stand |
 |---|---|---|---|
-| ohne | Stahlkreis | Herzschlag | Schraubstock |
-| Feuer | Flammenmantel | Funkenflug | Hitzestau |
-| Eis | Frosthauch (gebaut) | | |
-| Blitz | Elmsfeuer | Statik | Störfeld |
-| Wind | Windmantel | Windstille | Windspiel |
-| Erde | Erdpuls | Erdenschwere | Grenzsteine |
-| Licht | Heiligenschein | Himmelsauge | Gnadenkreis |
-| Dunkelheit | Seelenzehrer | Totenkranz | Grauen |
+| ohne | **Stahlkreis** | Wie heute: Ein Ring am Boden um dich trifft jede Sekunde alle Gegner darin. | neu (A) |
+| Feuer | **Funkenflug** | Von dir springen ständig Funken ab. Wo sie landen, brennt der Boden kurz: Du ziehst kleine Brandherde hinter dir her. | neu (B) |
+| Eis | **Frosthauch** | Kälte bremst alle in deinem Kreis; ein Frostpuls stößt sie zurück. | gebaut, bleibt |
+| Blitz | **Elmsfeuer** | Um dich knistert es. Immer wieder springt ein Funke auf einen Gegner in deiner Nähe und von dort zum nächsten. | neu (A) |
+| Wind | **Windspiel** | Drei kleine Wirbel kreisen um dich. Wer in einen gerät, wird ein Stück im Kreis mitgetragen und woanders fallen gelassen. | neu (C) |
+| Erde | **Grenzsteine** | Vier Steine stehen im Kreis um dich und wandern mit dir. Sie versperren den Weg, und wer gegen sie gedrückt wird, taumelt. | neu (C) |
+| Licht | **Himmelsauge** | Ein Auge aus Licht schwebt über dir und blickt auf den stärksten Gegner in der Nähe. Sein Blick brennt, solange der Gegner in deinem Kreis bleibt. | neu (B) |
+| Dunkelheit | **Totenkranz** | Wer in deinem Kreis stirbt, lässt seine Seele bei dir. Die Seelen kreisen um dich, und jede macht den Kreis stärker. | neu (B) |
 
 ### Schild: die Hülle (Bogen 12)
 Eine Hülle fängt Schaden für dich ab und lädt sich wieder auf. Was sie dabei tut und was geschieht, wenn sie bricht, macht den Unterschied.
-| Element | A | B | C |
+| Element | Fähigkeit | Was sie tut | Stand |
 |---|---|---|---|
-| ohne | Eisenhülle | Parade | Wächterschilde |
-| Feuer | Flammenschild | Glutpanzer | Aschemantel |
-| Eis | Splitterschild (gebaut) | | |
-| Blitz | Blitzableiter | Ladeschild | Funkenkleid |
-| Wind | Wirbelschild | Federkleid | Gegenwind |
-| Erde | Bollwerk (gebaut) | | |
-| Licht | Lebensschild (gebaut) | | |
-| Dunkelheit | Fluchspiegel | Seelenpanzer | Schattenzwilling |
+| ohne | **Eisenhülle** | Wie heute: Der Schild fängt Schaden ab und lädt sich ohne Treffer wieder auf. Zerbricht er, verletzt er nahe Gegner. | neu (A) |
+| Feuer | **Flammenschild** | Wer den Schild trifft, fängt Feuer. Zerbricht er, explodiert er und zündet alle ringsum. | neu (A) |
+| Eis | **Splitterschild** | Zerbricht der Schild, explodiert er in Eissplitter. | gebaut, bleibt |
+| Blitz | **Blitzableiter** | Jeder abgefangene Treffer springt als Blitz zum Angreifer zurück und von ihm weiter zu den Nächsten. | neu (A) |
+| Wind | **Gegenwind** | Der Schild steht nur vor dir, als Wand aus Wind. Geschosse von vorn fliegen zum Absender zurück. | neu (C) |
+| Erde | **Bollwerk** | Stehst du still, wird die Hülle zu Fels und du nimmst weniger Schaden. | gebaut, bleibt |
+| Licht | **Lebensschild** | Zerbricht der Schild, heilt er dich. | gebaut, bleibt |
+| Dunkelheit | **Schattenzwilling** | Zerbricht der Schild, tritt ein Schatten aus dir heraus. Die Gegner greifen ihn an, während du entkommst. | neu (C) |
 
 ### Begleiter: kleine Gefährten (Bogen 13)
 Ein kleiner Gefährte ist immer bei dir und handelt von selbst. Er ist klein, bleibt den ganzen Run und unterstützt dich (die Beschwörung dagegen ist groß und kurz).
-| Element | A | B | C |
+| Element | Fähigkeit | Was sie tut | Stand |
 |---|---|---|---|
-| ohne | Wachfunke | Stahlfalke | Eisenhund |
-| Feuer | Glutsalamander | Glutmotte | Kohlenkobold |
-| Eis | Schneehermelin | Eisvogel | Frostschnecke |
-| Blitz | Funkenkäfer | Blitzwiesel | Springfunke |
-| Wind | Hirschgeist (gebaut) | | |
-| Erde | Moosgolem (gebaut) | | |
-| Licht | Lichtfee (gebaut) | | |
-| Dunkelheit | Schattenkatze | Seelenlaterne | Schattenegel |
+| ohne | **Eisenhund** | Ein eiserner Hund läuft neben dir. Er fällt den Gegner an, der dir am nächsten kommt, und hält ihn fest. | neu (C) |
+| Feuer | **Glutmotte** | Eine Motte aus Glut setzt sich auf einen Gegner und macht ihn zur Fackel: Er brennt und steckt jeden an, den er berührt. | neu (B) |
+| Eis | **Schneehermelin** | Es huscht zu den Gegnern und beißt. Jeder Biss macht langsamer, der dritte friert ein. | neu (A) |
+| Blitz | **Blitzwiesel** | Man sieht es nicht, bis es zuschlägt: Es erscheint bei dem Gegner, der dich gerade getroffen hat, und betäubt ihn. | neu (B) |
+| Wind | **Hirschgeist** | Wandert um dich und stürmt in Abständen durch die Gegner. | gebaut, bleibt |
+| Erde | **Moosgolem** | Zieht nahe Gegner auf sich. Fällt er, steht er nach einiger Zeit wieder auf. | gebaut, bleibt |
+| Licht | **Lichtfee** | Heilt dich in Abständen. Bist du gesund, schießt sie auf Gegner. | gebaut, bleibt |
+| Dunkelheit | **Schattenkatze** | Sie schleicht um dich und springt Gegner an. Jeder Sprung verflucht den Gegner und gibt dir etwas Leben. | neu (A) |
 
 ### Schritt: die Rolle (Bogen 14)
 Deine Ausweichrolle bewirkt etwas. Sie bleibt die Rolle, aber jedes Element macht aus ihr ein anderes Werkzeug.
-| Element | A | B | C |
+| Element | Fähigkeit | Was sie tut | Stand |
 |---|---|---|---|
-| ohne | Klingenrolle | Riposte | Zweisprung |
-| Feuer | Glutsprung | Zeitzünder | Glutrolle |
-| Eis | Eisbahn | Frostbild | Eisriegel |
-| Blitz | Kurzschluss | Stolperdraht | Ladungsdieb |
-| Wind | Fahrtwind | Luftsprung | Windschleppe |
-| Erde (heute Bebenschritt) | Erdtaucher | Prellbock | Felskugel |
-| Licht | Lichtecho | Dreigestirn | Schutzengel |
-| Dunkelheit | Geisterschritt (gebaut) | | |
+| ohne | **Riposte** | Rollst du knapp an einem Angriff vorbei, ist dein nächster Schlag viel stärker. | neu (B) |
+| Feuer | **Glutrolle** | Du rollst als Feuerball. Jeder, durch den du rollst, fängt Feuer, und hinter dir bleibt eine kurze Flammenspur. | neu (C) |
+| Eis | **Frostbild** | Wo die Rolle beginnt, bleibt ein Abbild von dir aus Eis stehen. Die Gegner schlagen darauf ein; zerbricht es, friert es alle ringsum ein. | neu (B) |
+| Blitz | **Kurzschluss** | Die Rolle wird ein Blitzsprung: Du bist sofort am Ziel, und die Strecke entlädt sich in alle, die an ihr stehen. | neu (A) |
+| Wind | **Luftsprung** | Die Rolle wird ein hoher Sprung über die Gegner hinweg. Wo du landest, fegt ein Windstoß alle weg. | neu (B) |
+| Erde | **Felskugel** | Du rollst als schwere Felskugel. Wen du triffst, der wird umgeworfen und taumelt. | neu (C), ersetzt Bebenschritt |
+| Licht | **Dreigestirn** | Jede Rolle hinterlässt einen Stern am Boden. Drei Sterne verbinden sich zu einem Dreieck, und alles darin wird von oben getroffen. | neu (B) |
+| Dunkelheit | **Geisterschritt** | Rollst du durch einen Treffer, ist die Rolle sofort wieder bereit und du heilst. | gebaut, bleibt |
 
 ### Wall: die Haut (Bogen 15)
 Wer dich berührt oder trifft, bereut es. Die Form schützt nicht, sie zahlt heim.
-| Element | A | B | C |
+| Element | Fähigkeit | Was sie tut | Stand |
 |---|---|---|---|
-| ohne | Stachelkranz | Vergeltung | Rammsporn |
-| Feuer | Feuerhaut | Stichflamme | Glühhaut |
-| Eis | Eiskruste | Eisigel | Glatteis |
-| Blitz | Hochspannung | Schrecksekunde | Racheblitz |
-| Wind | Sturmwand | Windschleuder | Hebewind |
-| Erde | Dornenwall (gebaut) | | |
-| Licht | Blendlicht | Sühne | Gleißen |
-| Dunkelheit | Schattendornen | Geteiltes Leid | Seelenpfand |
+| ohne | **Vergeltung** | Jede Berührung lädt eine Klinge. Nach fünf Berührungen wirbeln alle fünf einmal um dich und treffen jeden in der Nähe. | neu (B) |
+| Feuer | **Stichflamme** | Wer dich trifft, bekommt eine Stichflamme zurück. Sie fährt durch ihn hindurch und trifft auch alle, die hinter ihm stehen. | neu (B) |
+| Eis | **Eisigel** | Bei jeder Berührung schießen Eisnadeln von dir nach allen Seiten. | neu (B) |
+| Blitz | **Racheblitz** | Wer dich trifft, wird sofort von einem Blitz aus dem Himmel getroffen, egal wie weit weg er steht. Das trifft auch Schützen. | neu (C) |
+| Wind | **Hebewind** | Wer dich berührt, wird hochgehoben und hängt einige Sekunden hilflos in der Luft. | neu (C) |
+| Erde | **Dornenwall** | Dornen verletzen jeden, der dich berührt, und stoßen ihn zurück. | gebaut, bleibt |
+| Licht | **Sühne** | Wer dich trifft, trägt ein Mal. Stirbt er, bekommst du das Leben zurück, das er dir genommen hat. | neu (B) |
+| Dunkelheit | **Seelenpfand** | Wer dich berührt, verliert ein Stück seiner Seele an dich. Sie kreist um dich und fängt den nächsten Treffer ab. | neu (C) |
 
 ## 5. Reaktionen: alle 21 Paare
 Regel und Zündung wie bisher ([[Progression & Builds]] „Elemente der Zauber, Reaktionen, Fusion“): Der Abschlusstreffer eines großen Knotens zündet auf einem Gegner mit dem Zustand eines anderen Elements die Reaktion. **Seit K59 tragen große Knoten alle sieben Elemente**; die sechs Paare ohne Reaktion sind damit heute eine Lücke im Spiel (der Abschluss trifft, aber nichts geschieht). Die Rollen der Elemente (Abschnitt 2, letzte Spalte) gelten auch hier: Wind trägt das andere Element als Sturm, Erde macht den Boden zur Waffe, Licht richtet, Dunkelheit nimmt. Jede Reaktion hat eine eigene Wirkungsart, keine zwei gleichen.
@@ -247,22 +247,29 @@ Die 15 bestehenden Reaktionen bleiben, wie sie sind. Bosse und Minibosse: Reakti
 
 **Fusion:** unverändert (zwei aktive Fähigkeiten auf Rang 9, beide Techniken in einer Attacke, Treffer zünden die Reaktion). Mit 21 Reaktionen kann jedes Paar verschiedener Elemente fusionieren; zwei Fassungen desselben Elements nicht. Eigene Namen für Fusionen gibt es nicht (bei 45 Formpaaren mal 21 Reaktionen nicht pflegbar); die Karte zeigt die beiden Namen und die Gleichung der Reaktion.
 
-## 6. Kollisionen mit Bestehendem (Empfehlung des Agenten)
-- **Stand 12.12.2026:** Die folgenden Empfehlungen stammen vom 11.12. Über Sturmtotem, Seelenernte und Bebenschritt entscheidet jetzt die Auswahl auf den Bögen (dort steht „bleibt wie heute“ neben drei Vorschlägen; der Bebenschritt steht bei der Welle und beim Schritt). Der Hirschgeist bleibt Begleiter: Sein Name und seine Rolle sind vergeben, die Beschwörung mit Wind bekommt andere Tiere. Der Moosgolem wird nur dann zur Beschwörung, wenn der Nutzer den Steingolem wählt.
-- **Beschwörung und Begleiter überschneiden sich** (beides Tiere, beides handelt von selbst). Schärfung: Beschwörung ist groß, kurz und tut eine starke Sache; Begleiter ist klein, dauerhaft und unterstützt. Daraus folgt: **Hirschgeist** (Sturmlauf) und **Moosgolem** (zieht Gegner auf sich) wechseln von Begleiter zur Beschwörung (Wind und Erde, der Moosgolem als Vorlage des Steingolems); ihre Wahlränge werden beim Bau neu gefasst. Die beiden Beispiele des Nutzers (Hirsch, Steingolem) landen so genau in der Beschwörung, der Hase als Windhase im Begleiter.
-- **Sturmtotem** (Nutzer 10.12., Beschwörung + Blitz) widerspricht „je Element ein Tier“ (Wunsch 64, später am selben Tag): Der Pfahl bleibt als Form ohne Element, Blitz weckt in ihm den Donnerluchs. Die Wahlränge des Totems („Zwei Pfähle“, „Überladung“) gehen beim Bau im Luchs auf oder entfallen.
-- **Seelenernte** (Beschwörung + Dunkelheit, Zuordnung des Agenten) wird zu den Nachtraben; ihre Mechanik (Getötete werden zu Seelen, der Schwarm jagt das stärkste Ziel) lebt darin weiter.
-- **Phönix des Waldläufers** (Kombo-Ladung Feuer: großer Phönix, 10 s Kreise) gegen den Glutphönix: anderes Verhalten (ein Sturzflug, Wiedergeburt) und klein; Codex zeichnet ihn klar unterscheidbar.
-- **Licht heilt heute bei jedem Treffer** (`fm_el_hit`, 4 %); im Soll nur in schützenden Formen, sonst Nachschlag (Abschnitt 2). Beim Bau ändern, nicht vorher.
-- **Bebenschritt** (heute Welle + Erde, Zuordnung des Agenten) tut genau, was die Form Schritt tut (die Rolle bricht den Boden auf): Er wechselt zu Schritt + Erde, die Welle + Erde heißt Erdwoge. Damit wird er passiv; seine Wahlränge ziehen mit.
-- **Glutspur** und **Klingenwirbel** passen nicht wörtlich zu ihrer Form (Spur statt Fläche am Ziel, Kreis um den Helden statt am Ziel); sie bleiben als Eigenheit ihrer Fassung.
+## 6. Folgen der Auswahl für Bestehendes (12.12.2026)
+Maßgeblich ist die Auswahl des Nutzers. Sie ersetzt die Empfehlungen des Agenten vom 11.12. (Hirschgeist und Moosgolem zur Beschwörung, der Pfahl als Form ohne Element, Bebenschritt als Schritt + Erde, „Erdwoge“).
+- **Vier gebaute Fähigkeiten werden ersetzt** und fallen beim Bau ihrer Nachfolger samt Wahlrängen weg: **Glutspur** → Flächenbrand (Fläche + Feuer; Nutzer: „irgendwas anderes als Glutspur, du entscheidest“; Entwurf des Agenten, Bild auf Bogen 07), **Sturmtotem** → Donnerluchs (Beschwörung + Blitz), **Seelenernte** → Nachtraben (Beschwörung + Dunkelheit), **Bebenschritt** → entfällt ganz (Welle + Erde wird die Lawine, Schritt + Erde die Felskugel).
+- **17 gebaute Fähigkeiten bleiben, wie sie sind:** Feuerball, Frostlanze, Kettenblitz, Frostnova, Sternenfall, Sonnenurteil, Klingenwirbel, Gravitationsbrunnen, Frosthauch, Splitterschild, Bollwerk, Lebensschild, Hirschgeist, Moosgolem, Lichtfee, Geisterschritt, Dornenwall.
+- **Hirschgeist, Moosgolem und Lichtfee bleiben Begleiter.** Die Beschwörung bekommt eigene Wesen (ohne Element der Eisenwächter, eine leere Rüstung). Die Schärfung gilt weiter: Beschwörung groß, kurz, eine starke Sache; Begleiter klein, dauerhaft, unterstützend.
+- **Sandwurm** (Beschwörung + Erde): Zusatz des Nutzers „und Schaden machen, nicht nur einen auffressen“. Der Ausbruch trifft jetzt alle ringsum; Text und Bild auf Bogen 10 sind angepasst.
+- **Klingenwirbel** passt nicht wörtlich zu seiner Form (Kreis um den Helden statt am Ziel); er bleibt als Eigenheit seiner Fassung.
+- **Gemeinsame Wirkung der Elemente heute** (`fm_el_hit`: Licht heilt 4 % bei jedem Treffer, Erde ×1,2, Wind stößt, Blitz springt, Eis friert jeden dritten Treffer ein): Mit eigenständigen Fähigkeiten trägt jede Fähigkeit ihre Wirkung selbst. Was aus der gemeinsamen Schicht wird, ist eine Frage des Bauplans (Abschnitt 7, Punkt 4).
 
-## 7. Bau (später, eigener Auftrag)
-Empfohlene Reihenfolge, jeder Schritt mit Konzeptbildern vor dem Bau (AGENTS.md „Ausnahme Techniken“); Figuren und Tiere zeichnet Codex.
-**Auswahl (Nutzer 12.12.2026):** Für jede noch nicht gebaute Kombination zeigt der Agent **drei Konzeptbilder**, der Nutzer wählt eins; erst dann wird sie gebaut. Stand: Alle 15 Formen liegen vor (Abschnitte 3 und 4, 102 Zeilen zur Auswahl, 18 gebaute Fähigkeiten zum Vergleich). Gewählt wird je Zeile ein Buchstabe, am einfachsten auf der Auswahlseite `auswahl.html` (anklicken, Text kopieren, in den Chat einfügen).
-1. **Die sechs Reaktionen**: schließen die Lücke seit K59; laufen durch die bestehende Reaktionskette (`scripts/reactions`).
-2. **Handschriften der Elemente** als gemeinsame Schicht (`fm_el_hit`): Licht-Nachschlag, Fluch mit Lebensentzug, Wind durch Gegner, Erde mit Vorwarnung. Wirkt sofort auf alle Formen ohne eigene Fassung. Offen seit 12.12.: Ob eine gemeinsame Schicht bleibt, entscheidet sich nach der Auswahl; eigenständige Fähigkeiten brauchen sie weniger.
-3. **Fläche, Nova, Beschwörung** (vom Nutzer genannt): die gewählten Fassungen.
-4. **Die übrigen Formen** in der Reihenfolge, in der Spieler sie wählen (Bot-Daten).
+## 7. Bau: Plan des Agenten (vorgelegt 12.12.2026, OK des Nutzers offen)
+**Umfang:** 103 neue Fähigkeiten (72 aktive, 31 passive), darunter die 15 Formen ohne Element, die heute namenlos sind. 17 bleiben, 4 fallen weg (Abschnitt 6). Offen ist eine Zeile: **Strahl + Blitz** (Donnerlanze, Lichtbogen oder Blitzschneise; Empfehlung des Agenten: C Blitzschneise, weil A fast dasselbe tut wie die Stahllanze und B die vierte Blitzfähigkeit wäre, die am Helden hängt).
 
-**Für Codex** (wenn gebaut wird): Tiere der Beschwörung: erst nach der Auswahl des Nutzers (Vorschläge in Abschnitt 3; die Bögen zeigen nur Skizzen). Begleiter: ebenfalls erst nach der Auswahl (Abschnitt 4); Hirschgeist, Moosgolem und Lichtfee gibt es. Symbole der sechs neuen Wirkungsarten (Abschnitt 5) zum Vokabular der Symbole ([[Progression & Builds]] „Symbole“).
+**Vorschläge des Agenten (gelten erst mit dem OK des Nutzers):**
+1. **Ein Paket je Form,** jedes mit eigenem Commit, Tests, Prüfern (`qa`, `visual-qa` mit Aufnahme) und Doku; nach jedem Paket kann der Nutzer die Form im Testraum ansehen. Reihenfolge: Fläche, Nova (vom Nutzer genannt), Geschoss, Fächer, Strahl, Kette, Regen, Wirbel, Welle, dann Aura, Schild, Schritt, Wall. Beschwörung (ebenfalls vom Nutzer genannt) und Begleiter folgen, sobald die Figuren von Codex da sind.
+2. **Vorlage ist das gewählte Bild:** Es gilt als OK für Aussehen und Ablauf (AGENTS.md „Ausnahme Techniken“); neue Konzeptbilder nur, wo der Bau davon abweichen muss. Technik „Kern mit Schwarm“ wie bei den Formen heute, Element an der Farbe erkennbar.
+3. **Werte:** Jede neue Fähigkeit bekommt erste Werte im Rahmen ihrer Form von heute (Schaden je Sekunde, Abklingzeit, Größe, Dauer aus `FORMS_ACTIVE` / `FORMS_PASSIVE`), verteilt nach ihrem Ablauf, markiert als „erste Werte, ungetestet“. Die 17 bleibenden Fähigkeiten und alle übrigen Zahlen bleiben unberührt. Abgleich später über Bot-Simulationen (eigener Auftrag).
+4. **Elemente:** Jede Fähigkeit setzt den Zustand ihres Elements (Brand, Frost, Schock, …), damit Reaktionen, Fusion und Elementarkonto weiterlaufen. Die gemeinsamen Zusatzwirkungen von heute (Abschnitt 6, letzter Punkt) entfallen für die neuen Fähigkeiten: Sie tun, was ihre Beschreibung sagt, nicht mehr und nicht weniger (Heilung also nur dort, wo sie steht). Für Waffenelemente bleibt die Schicht.
+5. **Keine Wahlränge zunächst:** Die neuen Fähigkeiten steigen wie die Formen heute über die Ränge (mehr, größer, öfter). Eigene Wahlränge 3, 6, 9 je Fähigkeit wären über 300 weitere Entwürfe; sie kommen als eigener Auftrag, wenn die Fähigkeiten gespielt sind.
+6. **Karte und Name:** Groß der Fantasiename (im Spiel ohne Umlaute), klein darunter Form und Element als Baustein („Kette · Feuer“), damit der Baukasten lesbar bleibt.
+7. **Ersetztes entfernen:** Glutspur, Sturmtotem, Seelenernte und Bebenschritt werden im Paket ihres Nachfolgers gelöscht (Code, Wahlränge, Katalog, Tests; Grafiken nur, wenn nichts anderes sie nutzt).
+8. **Aufbau im Code:** `scripts/forms` bleibt das Gerüst (Eintrag, Element geben, gemeinsames Zeichnen); je Form ein eigenes Skript `scripts/form_<key>` mit einem Fall je Element statt einer Datei mit über hundert Fällen. Namen und Texte aller Fähigkeiten kommen in den Katalog (`tests/tools/build_spell_v2_catalog.py`), nicht in den Code.
+9. **Ton:** vorhandene Töne der Elemente und Formen; neue Töne sind ein eigener Auftrag.
+
+**Nicht Teil dieses Baus:** die sechs fehlenden Reaktionen (Abschnitt 5; brauchen eigene Konzeptbilder), eigene Wahlränge, Balancing über Simulationen, Aufräumen des übrigen Codes ([[Bugs & Ideen]]).
+
+**Für Codex (13 Figuren, Auftrag schreibt der Agent als ersten Schritt des Baus):** Beschwörung: Eisenwächter (leere Rüstung), Lavakröte, Winterwölfe, Donnerluchs, Sturmfalke, Sandwurm, Lichtkranich, Nachtraben. Begleiter: Eisenhund, Glutmotte, Schneehermelin, Blitzwiesel, Schattenkatze. Hirschgeist, Moosgolem und Lichtfee gibt es. Dazu weiter offen: Symbole der sechs neuen Wirkungsarten (Abschnitt 5) zum Vokabular der Symbole ([[Progression & Builds]] „Symbole“).

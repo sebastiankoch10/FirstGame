@@ -177,12 +177,18 @@ def _(s):
     s.arrow(Scene.bez((222, 84), (206, 30), (150, 34), 10) + [(112, 44)], WHITE, .7); s.foe(228, 96)
 
 
-@opt('beschwoerung', 'earth', 'C', 'Sandwurm', 'Ein Wurm bricht unter den Gegnern aus dem Boden, verschlingt einen normalen Gegner und taucht wieder ab. Kurz darauf kommt er woanders hoch.')
+@opt('beschwoerung', 'earth', 'C', 'Sandwurm', 'Ein Wurm bricht unter den Gegnern aus dem Boden. Der Ausbruch trifft alle ringsum schwer und wirft sie zurück; einen normalen Gegner verschlingt er dabei. Dann taucht er ab und bricht woanders wieder hervor.')
 def _(s):
     s.hero(*HERO); w = (128, 104); n = (196, 88)
+    s.ring(w[0], w[1], 40, RAMP['earth'][1], .8, 2, .6); s.ring(w[0], w[1], 31, RAMP['earth'][2], .5, 1, .6)
+    for ang in (15, 80, 140, 205, 265, 325):
+        p = (w[0] + math.cos(math.radians(ang)) * 20, w[1] + math.sin(math.radians(ang)) * 12); q = (w[0] + math.cos(math.radians(ang)) * 37, w[1] + math.sin(math.radians(ang)) * 22)
+        s.crack([p, mid(p, q, .5 + .1 * (ang % 3)), q], 'earth', 1)
     s.disc(w[0], w[1], 20, RAMP['earth'][3], .9, .6); s.disc(w[0], w[1], 16, RAMP['earth'][2], .9, .6); s.spray(w[0], w[1] - 6, 22, 10, 24, 'earth', add=False, tones=(1, 2, 3), big=.6)
     s.beast(WORM, w[0], w[1] + 2, 'earth', sh=False, glow=.2); s.sunk(w[0], w[1] - 34, 4)
-    s.foes([(100, 92), (156, 116)], 'z'); s.dash(wavy((w[0] + 12, w[1] + 4), (n[0] - 12, n[1] + 2), 4, 2, 20), RAMP['earth'][1], .8)
+    for f, ang in (((82, 98), 185), ((172, 122), 25), ((170, 80), -25), ((104, 126), 150)):
+        s.foe(f[0], f[1], 'z'); s.knock(f[0], f[1], ang); s.spark(f[0] - math.cos(math.radians(ang)) * 6, f[1] - 6, 'earth', 3)
+    s.dash(wavy((w[0] + 12, w[1] + 4), (n[0] - 12, n[1] + 2), 4, 2, 20), RAMP['earth'][1], .8)
     s.ring(n[0], n[1], 16, RAMP['earth'][1], .7, 1, .6); s.foes([(n[0] - 4, n[1] - 2), (n[0] + 12, n[1] + 6), (212, 60)]); s.num(w[0] + 20, w[1] - 30, 1); s.num(n[0] + 22, n[1] - 16, 2)
 
 

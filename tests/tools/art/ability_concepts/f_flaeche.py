@@ -38,11 +38,23 @@ def _(s):
 
 
 # ---------------- Feuer (gebaut) ----------------
-@built('flaeche', 'fire', 'Glutspur', 'Die Fläche folgt dir: Wo du gehst, brennt der Boden hinter dir.', 'Gibt es schon. Bleibt, wie sie ist; keine Auswahl nötig. (Eine Spur statt einer Fläche am Ziel: Das ist ihre Eigenheit.)')
+@built('flaeche', 'fire', 'Glutspur', 'Die Fläche folgt dir: Wo du gehst, brennt der Boden hinter dir.', 'Wird ersetzt (Wunsch vom 12.12.: etwas anderes als die Glutspur). Darunter der Entwurf dafür.')
 def _(s):
     path = Scene.bez((50, 120), (120, 40), (196, 96), 12)
     for p in path[:-1]: s.fire_ground(p[0], p[1], 9, n=2)
     s.hero(path[-1][0] + 8, path[-1][1]); s.foes([(110, 80), (150, 70)], 'b')
+
+
+@opt('flaeche', 'fire', 'A', 'Flächenbrand', 'Ein Feuer brennt am Ziel. Jeder Gegner, der darin stirbt, lässt ein neues, kleineres Feuer zurück: In einer dichten Horde frisst sich der Brand von selbst immer weiter.')
+def _(s):
+    s.hero(*HERO); a = (106, 94); kids = [((154, 72), 17), ((152, 118), 15)]; far = [((198, 60), 11), ((196, 112), 11)]
+    s.fire_ground(a[0], a[1], 28, n=18)
+    for p, r in kids + far: s.fire_ground(p[0], p[1], r)
+    for (p, _), (q, _) in zip(kids, far):
+        s.arrow(seg(mid(a, p, .52), mid(a, p, .74), 6), RAMP['fire'][0], .9, 3); s.arrow(seg(mid(p, q, .4), mid(p, q, .72), 6), RAMP['fire'][0], .9, 3)
+    for p, _ in kids + far: s.foe(p[0], p[1] + 2, 'd')
+    s.foes([(96, 88), (118, 102), (110, 80), (166, 80), (164, 124), (206, 66)], 'b'); s.foes([(222, 88), (226, 124), (220, 36), (178, 98)])
+    s.num(a[0] - 26, a[1] - 26, 1); s.num(kids[0][0][0] - 4, kids[0][0][1] - 26, 2); s.num(far[0][0][0] + 16, far[0][0][1] - 20, 3)
 
 
 # ---------------- Eis ----------------
