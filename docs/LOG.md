@@ -4,6 +4,11 @@ updated: 2026-12-12
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-12 · Claude · K62: Konzeptbögen der fünf passiven Formen
+- Zweiter Teil desselben Auftrags: Aura, Schild, Begleiter, Schritt und Wall mit je drei Vorschlägen je Element (31 Zeilen, 93 Vorschläge), neun gebaute Fähigkeiten zum Vergleich; der Bebenschritt steht auch beim Schritt zur Wahl. Zusammen 15 Bögen, 102 Zeilen, 306 Vorschläge; `auswahl.html` deckt alle ab. Drei weitere Namen umbenannt (Komet, Rückenwind, Sturmauge sind vergeben).
+- Tests: docs PASS. Nichts gebaut, kein GML geändert.
+- Dateien: `tests/tools/art/ability_concepts/` (`kit.py` Begleiterskizzen und Helfer, `build.py`, neu `f_aura.py`, `f_schild.py`, `f_begleiter.py`, `f_schritt.py`, `f_wall.py`), `FirstGame_ArtPack/vfx/faehigkeiten_konzepte_2026-12/` (Bögen 11–15, `auswahl.html`); Doku Formen & Elemente 4, Roadmap, Assets & Pipeline, Bugs & Ideen, DECISIONS.
+
 ### 2026-12-12 · Claude · K62: Konzeptbögen der zehn aktiven Formen, drei Vorschläge je Fähigkeit
 - Auftrag des Nutzers: zu allem drei Konzeptbilder, zuerst die Grundformen; jede Form und jede Kombination mit einem Element wird eine eigenständige Fähigkeit mit Fantasienamen, die Elemente behalten ihr Thema, unterscheiden sich aber stark (kein „Feuerblitz“ als Kopie des Kettenblitzes). Neuer Grundsatz in [[Formen & Elemente]] 1, ersetzt „Faden und Handschrift“ ([[DECISIONS]]).
 - Zehn Bögen (Geschoss bis Beschwörung): 71 Zeilen mit je drei Vorschlägen A, B, C (213 Vorschläge mit Namen und Beschreibung), neun gebaute Fähigkeiten zum Vergleich; Sturmtotem, Seelenernte und Bebenschritt als „bleibt wie heute“ mit zur Wahl. Auswahlseite `auswahl.html` zum Anklicken. Neun Namen umbenannt, weil sie im Spiel vergeben sind. Nichts gebaut, kein GML geändert.

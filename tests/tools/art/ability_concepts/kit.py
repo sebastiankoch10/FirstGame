@@ -558,3 +558,57 @@ def beast(s, rows, x, y, ramp='steel', flip=False, a=1., glow=.5, sh=True, air=0
 
 
 Scene.beast = beast
+
+
+# ---------- passive forms: small companions and helpers around the hero ----------
+LIZARD = _pad(["........33", "4.33333322e1", ".4322222233", "..3.3..3.3"])
+WEASEL = _pad(["..........33", "43.......32e1", ".433333332233", "..3222222223", "..3.3....3.3"])
+SNAIL = _pad(["....333....1.1", "..3322233..3.3", ".322122223.333", ".3212212232e23", "433333333322223"])
+BEETLE = _pad(["1.....1", ".3.333.3", "..32223", "332212233", "..32223", ".3.333.3"])
+CAT = _pad(["4.........3.3", "4........32223", ".4.......32e21", ".4333333332233", "..3222222223", "..3.3....3.3"])
+IMP = _pad(["3.....3", ".33333", ".3e3e3", ".32223", "33222233", ".32223", ".3...3"])
+RED = C(255, 100, 100)
+
+
+def cast(s, groups, hero=None, **kw):
+    """Foes (lists of points with one state each) and the hero in depth order."""
+    L = sorted([(p, st) for pts, st in groups for p in pts], key=lambda q: q[0][1]); done = hero is None
+    for p, st in L:
+        if not done and p[1] > hero[1]: s.hero(*hero, **kw); done = True
+        s.foe(p[0], p[1], st)
+    if not done: s.hero(*hero, **kw)
+
+
+def bubble(s, x, y, r=14, ramp='steel', a=1., a0=0, a1=360):
+    """Shield around the hero: an upright oval."""
+    R = RAMP[ramp]; cy = y - 8
+    s.disc(x, cy, r, R[2], .16 * a, 1.1, True); s.ring(x, cy, r, R[3], .7 * a, 3, 1.1, True, a0, a1); s.ring(x, cy, r, R[1], a, 1, 1.1, False, a0, a1)
+    s.ring(x, cy, r - 2, R[0], .9 * a, 1, 1.1, False, 200, 290); s.glow(x, cy, r * 1.6, R[2], .35 * a)
+
+
+def shieldlet(s, x, y, ramp='steel', k=1.):
+    R = RAMP[ramp]; P = [(x - 4 * k, y - 5 * k), (x + 4 * k, y - 5 * k), (x + 4 * k, y + 1 * k), (x, y + 6 * k), (x - 4 * k, y + 1 * k)]
+    s.poly(P, R[2]); s.line(P + [P[0]], INK, .9); s.line([(x - 2 * k, y - 3 * k), (x - 2 * k, y + 1 * k)], R[0]); s.glow(x, y, 9 * k, R[2], .3)
+
+
+def roll(s, a, b, h=10, ghost=True, hero=True):
+    """Dodge roll from a to b: a faint hero where it began, a dashed hop, the hero where it ended."""
+    if ghost: s.sprite(HERO, a[0] + 1, a[1], a=.3, tint=WHITE, tk=.5)
+    s.dash(Scene.lob(up(a, 6), up(b, 6), h, 14), WHITE, .7)
+    if hero: s.hero(*b)
+
+
+def statue(s, x, y, ramp, a=.9):
+    """The hero as a figure of an element (an image left behind, a double)."""
+    s.shadow(x, y, 9); s.sprite(HERO, x + 1, y, a=a, tint=RAMP[ramp][1], tk=.8); s.glow(x, y - 8, 14, RAMP[ramp][2], .5)
+
+
+def hit(s, x, y):
+    """An enemy blow landing here."""
+    s.line([(x - 4, y - 4), (x + 4, y + 4)], RED, 1, 2); s.line([(x - 4, y + 4), (x + 4, y - 4)], RED, 1, 2); s.glow(x, y, 8, C(255, 60, 60), .5)
+
+
+def shot(s, p0, p1, t=.7):
+    """An enemy projectile on its way from p0 to p1; returns where it is."""
+    pts = seg(p0, p1, 12); k = int(round(12 * t)); s.dash(pts[:k + 1], RED, .7, 2, 2); q = pts[k]
+    s.disc(q[0], q[1], 2.2, RED, 1, 1); s.glow(q[0], q[1], 6, C(255, 60, 60), .6); return q

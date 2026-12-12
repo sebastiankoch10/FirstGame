@@ -4,7 +4,7 @@ updated: 2026-12-12
 ---
 # Formen & Elemente
 
-**Designentwurf vom 11.12.2026 (K62, Agent), noch nicht gebaut und nicht abgenommen.** **Seit 12.12.2026 (Nutzer)** gilt ein schärferer Grundsatz (Abschnitt 1, erster Punkt), und die zehn aktiven Formen liegen als Konzeptbögen mit je drei Vorschlägen vor (Abschnitt 3); die Auswahl des Nutzers ist offen. Die passiven Formen (Abschnitt 4) stehen noch auf dem Stand vom 11.12. Auftrag: [[Bugs & Ideen]] 64 (Nutzer, 10.12.2026 abends): „Das Baukastenprinzip bleibt. Aber ‚Fläche‘, ‚Nova‘, ‚Beschwörung‘ sollen echte Fähigkeiten sein; Beispiel Beschwörung: ein Tier (Hirsch, Hase …), je Element ein anderes mit eigenem Verhalten (Feuer kleiner Phönix, Erde Steingolem). Heute gibt es keinen roten Faden … Es fehlen auch Kombinationen.“ Die Regeln des Baukastens (Angebote, Behältnisse, Fusion) stehen in [[Progression & Builds]] „Elementarbehältnisse, Elementarkonto und Fusion“; dieses Dokument ist der Katalog dazu: was jede Form und jedes Element ist und was aus jedem Paar wird. Ist heute: [[Zauber & Passiva]] „Formen und Fassungen“, [[Elemente]].
+**Designentwurf vom 11.12.2026 (K62, Agent), noch nicht gebaut und nicht abgenommen.** **Seit 12.12.2026 (Nutzer)** gilt ein schärferer Grundsatz (Abschnitt 1, erster Punkt), und alle 15 Formen liegen als Konzeptbögen mit je drei Vorschlägen vor (Abschnitte 3 und 4); die Auswahl des Nutzers ist offen. Auftrag: [[Bugs & Ideen]] 64 (Nutzer, 10.12.2026 abends): „Das Baukastenprinzip bleibt. Aber ‚Fläche‘, ‚Nova‘, ‚Beschwörung‘ sollen echte Fähigkeiten sein; Beispiel Beschwörung: ein Tier (Hirsch, Hase …), je Element ein anderes mit eigenem Verhalten (Feuer kleiner Phönix, Erde Steingolem). Heute gibt es keinen roten Faden … Es fehlen auch Kombinationen.“ Die Regeln des Baukastens (Angebote, Behältnisse, Fusion) stehen in [[Progression & Builds]] „Elementarbehältnisse, Elementarkonto und Fusion“; dieses Dokument ist der Katalog dazu: was jede Form und jedes Element ist und was aus jedem Paar wird. Ist heute: [[Zauber & Passiva]] „Formen und Fassungen“, [[Elemente]].
 
 ## 1. Grundsätze
 - **Form = Idee, Element = Thema; jede Kombination ist eine eigenständige Fähigkeit (Nutzer 12.12.2026).** Die Form gibt nur die Idee vor (Kette: etwas verbindet mehrere Gegner; Regen: etwas kommt von oben). Das Element behält sein Thema (Abschnitt 2), macht aus der Idee aber in jeder Form etwas deutlich anderes als die übrigen Elemente. Maßstab des Nutzers: Kette + Blitz ist der klassische Kettenblitz; Kette + Feuer ist kein „Feuerblitz“, der dasselbe tut, sondern nutzt nur die Idee der Kette (etwa eine Zündschnur, die am Boden von Gegner zu Gegner kriecht). Keine Fähigkeit heißt oder wirkt wie „Form + Element“. Ersetzt „Form = Faden, Element = Handschrift, genau eine Eigenheit“ vom 11.12. ([[DECISIONS]]).
@@ -31,7 +31,7 @@ Seit 12.12.2026 beschreibt die Spalte „Handschrift“ das **Thema** des Elemen
 **Zusammenspiel ohne Reaktion:** Die Handschriften greifen ineinander, ohne eigene Regel: Wind schiebt Gegner in Feuer- und Eisflächen, Eis hält sie für Erde und Licht fest, Blitz und Dunkelheit tragen Treffer in die Breite. Das soll so bleiben; neue Sonderregeln zwischen Fassungen entstehen nicht.
 
 ## 3. Aktive Formen (zehn): drei Vorschläge je Fähigkeit (12.12.2026, Auswahl des Nutzers offen)
-Je Zeile drei Vorschläge A, B, C; der Nutzer wählt einen, danach steht hier nur noch die gewählte Fassung mit Beschreibung. Bild und Beschreibung jedes Vorschlags: Bögen `01_geschoss.png` bis `10_beschwoerung.png` und die Auswahlseite `auswahl.html` in `FirstGame_ArtPack/vfx/faehigkeiten_konzepte_2026-12/` (erzeugt von `tests/tools/art/ability_concepts/build.py`, Texte in `f_<form>.py`). „gebaut“: Die Fähigkeit gibt es schon und bleibt; „heute“: Es gibt eine Fassung, über die die Auswahl mitentscheidet (Abschnitt 6). Die Tiere der Beschwörung sind auf den Bögen nur Skizzen. Ersetzt die Tabellen vom 11.12. (eine Fassung je Element); viele davon stehen als Vorschlag A weiter zur Wahl.
+Je Zeile drei Vorschläge A, B, C; der Nutzer wählt einen, danach steht hier nur noch die gewählte Fassung mit Beschreibung. Bild und Beschreibung jedes Vorschlags: Bögen `01_geschoss.png` bis `10_beschwoerung.png` und die Auswahlseite `auswahl.html` (alle 15 Formen) in `FirstGame_ArtPack/vfx/faehigkeiten_konzepte_2026-12/` (erzeugt von `tests/tools/art/ability_concepts/build.py`, Texte in `f_<form>.py`). „gebaut“: Die Fähigkeit gibt es schon und bleibt; „heute“: Es gibt eine Fassung, über die die Auswahl mitentscheidet (Abschnitt 6). Die Tiere der Beschwörung sind auf den Bögen nur Skizzen. Ersetzt die Tabellen vom 11.12. (eine Fassung je Element); viele davon stehen als Vorschlag A weiter zur Wahl.
 
 ### Geschoss: der gezielte Wurf (Bogen 01)
 Ein einzelnes Ding fliegt auf ein Ziel.
@@ -163,67 +163,73 @@ Ein Wesen erscheint und kämpft einige Sekunden an deiner Seite, dann vergeht es
 | Licht | Sonnenlöwe | Lichtkranich | Himmelswal |
 | Dunkelheit (heute Seelenernte) | Nachtraben | Schattenpanther | Grabspinne |
 
-## 4. Passive Formen (fünf)
+## 4. Passive Formen (fünf): drei Vorschläge je Fähigkeit (12.12.2026, Auswahl des Nutzers offen)
+Wie Abschnitt 3; Bögen `11_aura.png` bis `15_wall.png` im selben Ordner. Die Tiere der Begleiter sind auf den Bögen nur Skizzen. Abgrenzung: Der Begleiter ist klein, dauerhaft und unterstützt, die Beschwörung ist groß, kurz und tut eine starke Sache (Abstand und eigener Weg nach [[Progression & Builds]] „Begleiter mit Abstand“). Ersetzt die Tabellen vom 11.12.; viele davon stehen als Vorschlag A weiter zur Wahl.
 
-### Aura: der Kreis
-Ein Ring um den Helden trifft jede Sekunde alle darin.
-| Element | Name | Was sie tut |
-|---|---|---|
-| Feuer | Flammenmantel | Flammen lecken nach außen und zünden alles im Ring |
-| Eis | Frosthauch (heute) | Kälte bremst; ein Frostpuls stößt zurück |
-| Blitz | Elmsfeuer | Entladungen knistern um dich und springen auf Gegner im Ring |
-| Wind | Windmantel | drückt Gegner, die in den Ring kommen, wieder hinaus |
-| Erde | Erdpuls | jede Sekunde ein schwerer Stoß aus dem Boden, alle im Ring taumeln |
-| Licht | Heiligenschein | markiert alles im Ring; für jeden Nachschlag heilst du ein wenig |
-| Dunkelheit | Seelenzehrer | zehrt an allen im Ring und gibt dir das Leben |
+### Aura: der Kreis (Bogen 11)
+Etwas umgibt dich ständig und wirkt von selbst auf alle, die dir nahe kommen. Du löst nichts aus.
+| Element | A | B | C |
+|---|---|---|---|
+| ohne | Stahlkreis | Herzschlag | Schraubstock |
+| Feuer | Flammenmantel | Funkenflug | Hitzestau |
+| Eis | Frosthauch (gebaut) | | |
+| Blitz | Elmsfeuer | Statik | Störfeld |
+| Wind | Windmantel | Windstille | Windspiel |
+| Erde | Erdpuls | Erdenschwere | Grenzsteine |
+| Licht | Heiligenschein | Himmelsauge | Gnadenkreis |
+| Dunkelheit | Seelenzehrer | Totenkranz | Grauen |
 
-### Schild: die Hülle
-Fängt Schaden ab, lädt sich wieder auf; zerbricht er, wirkt er.
-| Element | Name | Was sie tut |
-|---|---|---|
-| Feuer | Flammenschild | wer ihn trifft, brennt; zerbricht er, explodiert er |
-| Eis | Splitterschild (heute) | zerbricht er, explodiert er in Eissplitter |
-| Blitz | Blitzableiter | jeder abgefangene Treffer springt als Blitz zum Angreifer und weiter |
-| Wind | Wirbelschild | lenkt einen Teil der Geschosse ab und stößt nahe Gegner weg |
-| Erde | Bollwerk (heute) | stehst du still, wird die Hülle zu Fels und du nimmst weniger Schaden |
-| Licht | Lebensschild (heute) | zerbricht er, heilt er dich |
-| Dunkelheit | Seelenpanzer | was er abfängt, wird zum Fluch auf den Angreifer; zerbricht er, nimmt er allen nahen Gegnern Leben |
+### Schild: die Hülle (Bogen 12)
+Eine Hülle fängt Schaden für dich ab und lädt sich wieder auf. Was sie dabei tut und was geschieht, wenn sie bricht, macht den Unterschied.
+| Element | A | B | C |
+|---|---|---|---|
+| ohne | Eisenhülle | Parade | Wächterschilde |
+| Feuer | Flammenschild | Glutpanzer | Aschemantel |
+| Eis | Splitterschild (gebaut) | | |
+| Blitz | Blitzableiter | Ladeschild | Funkenkleid |
+| Wind | Wirbelschild | Federkleid | Gegenwind |
+| Erde | Bollwerk (gebaut) | | |
+| Licht | Lebensschild (gebaut) | | |
+| Dunkelheit | Fluchspiegel | Seelenpanzer | Schattenzwilling |
 
-### Begleiter: kleine Gefährten
-Ein kleines Tier ist immer an deiner Seite und handelt in Abständen (Abgrenzung zur Beschwörung: klein, dauerhaft, unterstützt; Abstand und eigener Weg nach [[Progression & Builds]] „Begleiter mit Abstand“). Ohne Element ein schwebendes Licht.
-| Element | Name | Was sie tut |
-|---|---|---|
-| Feuer | Glutsalamander | läuft mit und spuckt Glut, die kurz am Boden brennt |
-| Eis | Schneehermelin | huscht zu Gegnern und beißt; jeder Biss kühlt, der dritte friert |
-| Blitz | Funkenkäfer | schwebt über dir; seine Funken springen von Gegner zu Gegner |
-| Wind | Windhase | schlägt Haken um dich; jeder Sprung ist eine Böe, die Gegner wegstößt |
-| Erde | Steinigel | rollt sich ein und prallt schwer in den nächsten Gegner, dann rollt er zurück |
-| Licht | Lichtfee (heute) | heilt in Abständen; bei vollem Leben schießt sie |
-| Dunkelheit | Schattenkatze | schleicht und springt Gegner an; jeder Sprung verflucht und gibt dir etwas Leben |
+### Begleiter: kleine Gefährten (Bogen 13)
+Ein kleiner Gefährte ist immer bei dir und handelt von selbst. Er ist klein, bleibt den ganzen Run und unterstützt dich (die Beschwörung dagegen ist groß und kurz).
+| Element | A | B | C |
+|---|---|---|---|
+| ohne | Wachfunke | Stahlfalke | Eisenhund |
+| Feuer | Glutsalamander | Glutmotte | Kohlenkobold |
+| Eis | Schneehermelin | Eisvogel | Frostschnecke |
+| Blitz | Funkenkäfer | Blitzwiesel | Springfunke |
+| Wind | Hirschgeist (gebaut) | | |
+| Erde | Moosgolem (gebaut) | | |
+| Licht | Lichtfee (gebaut) | | |
+| Dunkelheit | Schattenkatze | Seelenlaterne | Schattenegel |
 
-### Schritt: die Rolle
-Nach jeder Ausweichrolle.
-| Element | Name | Was sie tut |
-|---|---|---|
-| Feuer | Glutsprung | am Ende der Rolle platzt eine Glutwolke |
-| Eis | Eisbahn | die Rolle lässt eine Eisbahn; Gegner darauf rutschen und frieren |
-| Blitz | Kurzschluss | die Rolle wird ein Blitzsprung; die Strecke entlädt sich und springt auf Nahe |
-| Wind | Rückenwind | nach der Rolle bist du kurz schneller, die Strecke schiebt Gegner auseinander |
-| Erde | Bebenschritt (heute) | der Boden bricht auf der Rollstrecke auf; alles darauf taumelt (bisher Welle, Abschnitt 6) |
-| Licht | Lichtecho | ein Nachbild aus Licht bleibt stehen und markiert, wer es berührt; du heilst ein wenig |
-| Dunkelheit | Geisterschritt (heute) | rollst du durch einen Treffer, ist die Rolle sofort wieder bereit und du heilst |
+### Schritt: die Rolle (Bogen 14)
+Deine Ausweichrolle bewirkt etwas. Sie bleibt die Rolle, aber jedes Element macht aus ihr ein anderes Werkzeug.
+| Element | A | B | C |
+|---|---|---|---|
+| ohne | Klingenrolle | Riposte | Zweisprung |
+| Feuer | Glutsprung | Zeitzünder | Glutrolle |
+| Eis | Eisbahn | Frostbild | Eisriegel |
+| Blitz | Kurzschluss | Stolperdraht | Ladungsdieb |
+| Wind | Fahrtwind | Luftsprung | Windschleppe |
+| Erde (heute Bebenschritt) | Erdtaucher | Prellbock | Felskugel |
+| Licht | Lichtecho | Dreigestirn | Schutzengel |
+| Dunkelheit | Geisterschritt (gebaut) | | |
 
-### Wall: die Haut
-Wer dich berührt, bereut es.
-| Element | Name | Was sie tut |
-|---|---|---|
-| Feuer | Feuerhaut | wer dich berührt, brennt lange |
-| Eis | Eiskruste | wer dich berührt, wird langsam; beim dritten Mal friert er |
-| Blitz | Hochspannung | die Berührung entlädt sich und springt auf Nachbarn |
-| Wind | Sturmwand | stößt jeden, der dich berührt, weit weg |
-| Erde | Dornenwall (heute) | Dornen verletzen und stoßen zurück |
-| Licht | Blendlicht | wer dich berührt, ist geblendet (markiert) und bekommt den Nachschlag |
-| Dunkelheit | Schattendornen | Dornen verfluchen und geben dir das Leben des Angreifers |
+### Wall: die Haut (Bogen 15)
+Wer dich berührt oder trifft, bereut es. Die Form schützt nicht, sie zahlt heim.
+| Element | A | B | C |
+|---|---|---|---|
+| ohne | Stachelkranz | Vergeltung | Rammsporn |
+| Feuer | Feuerhaut | Stichflamme | Glühhaut |
+| Eis | Eiskruste | Eisigel | Glatteis |
+| Blitz | Hochspannung | Schrecksekunde | Racheblitz |
+| Wind | Sturmwand | Windschleuder | Hebewind |
+| Erde | Dornenwall (gebaut) | | |
+| Licht | Blendlicht | Sühne | Gleißen |
+| Dunkelheit | Schattendornen | Geteiltes Leid | Seelenpfand |
 
 ## 5. Reaktionen: alle 21 Paare
 Regel und Zündung wie bisher ([[Progression & Builds]] „Elemente der Zauber, Reaktionen, Fusion“): Der Abschlusstreffer eines großen Knotens zündet auf einem Gegner mit dem Zustand eines anderen Elements die Reaktion. **Seit K59 tragen große Knoten alle sieben Elemente**; die sechs Paare ohne Reaktion sind damit heute eine Lücke im Spiel (der Abschluss trifft, aber nichts geschieht). Die Rollen der Elemente (Abschnitt 2, letzte Spalte) gelten auch hier: Wind trägt das andere Element als Sturm, Erde macht den Boden zur Waffe, Licht richtet, Dunkelheit nimmt. Jede Reaktion hat eine eigene Wirkungsart, keine zwei gleichen.
@@ -242,7 +248,7 @@ Die 15 bestehenden Reaktionen bleiben, wie sie sind. Bosse und Minibosse: Reakti
 **Fusion:** unverändert (zwei aktive Fähigkeiten auf Rang 9, beide Techniken in einer Attacke, Treffer zünden die Reaktion). Mit 21 Reaktionen kann jedes Paar verschiedener Elemente fusionieren; zwei Fassungen desselben Elements nicht. Eigene Namen für Fusionen gibt es nicht (bei 45 Formpaaren mal 21 Reaktionen nicht pflegbar); die Karte zeigt die beiden Namen und die Gleichung der Reaktion.
 
 ## 6. Kollisionen mit Bestehendem (Empfehlung des Agenten)
-- **Stand 12.12.2026:** Die folgenden Empfehlungen stammen vom 11.12. Über Sturmtotem, Seelenernte und Bebenschritt entscheidet jetzt die Auswahl auf den Bögen (dort steht „bleibt wie heute“ neben drei Vorschlägen). Der Hirschgeist bleibt Begleiter: Sein Name und seine Rolle sind vergeben, die Beschwörung mit Wind bekommt andere Tiere. Der Moosgolem wird nur dann zur Beschwörung, wenn der Nutzer den Steingolem wählt.
+- **Stand 12.12.2026:** Die folgenden Empfehlungen stammen vom 11.12. Über Sturmtotem, Seelenernte und Bebenschritt entscheidet jetzt die Auswahl auf den Bögen (dort steht „bleibt wie heute“ neben drei Vorschlägen; der Bebenschritt steht bei der Welle und beim Schritt). Der Hirschgeist bleibt Begleiter: Sein Name und seine Rolle sind vergeben, die Beschwörung mit Wind bekommt andere Tiere. Der Moosgolem wird nur dann zur Beschwörung, wenn der Nutzer den Steingolem wählt.
 - **Beschwörung und Begleiter überschneiden sich** (beides Tiere, beides handelt von selbst). Schärfung: Beschwörung ist groß, kurz und tut eine starke Sache; Begleiter ist klein, dauerhaft und unterstützt. Daraus folgt: **Hirschgeist** (Sturmlauf) und **Moosgolem** (zieht Gegner auf sich) wechseln von Begleiter zur Beschwörung (Wind und Erde, der Moosgolem als Vorlage des Steingolems); ihre Wahlränge werden beim Bau neu gefasst. Die beiden Beispiele des Nutzers (Hirsch, Steingolem) landen so genau in der Beschwörung, der Hase als Windhase im Begleiter.
 - **Sturmtotem** (Nutzer 10.12., Beschwörung + Blitz) widerspricht „je Element ein Tier“ (Wunsch 64, später am selben Tag): Der Pfahl bleibt als Form ohne Element, Blitz weckt in ihm den Donnerluchs. Die Wahlränge des Totems („Zwei Pfähle“, „Überladung“) gehen beim Bau im Luchs auf oder entfallen.
 - **Seelenernte** (Beschwörung + Dunkelheit, Zuordnung des Agenten) wird zu den Nachtraben; ihre Mechanik (Getötete werden zu Seelen, der Schwarm jagt das stärkste Ziel) lebt darin weiter.
@@ -253,10 +259,10 @@ Die 15 bestehenden Reaktionen bleiben, wie sie sind. Bosse und Minibosse: Reakti
 
 ## 7. Bau (später, eigener Auftrag)
 Empfohlene Reihenfolge, jeder Schritt mit Konzeptbildern vor dem Bau (AGENTS.md „Ausnahme Techniken“); Figuren und Tiere zeichnet Codex.
-**Auswahl (Nutzer 12.12.2026):** Für jede noch nicht gebaute Kombination zeigt der Agent **drei Konzeptbilder**, der Nutzer wählt eins; erst dann wird sie gebaut. Stand: Die zehn aktiven Formen liegen vor (Abschnitt 3, 71 Zeilen zur Auswahl); die fünf passiven Formen folgen. Gewählt wird je Zeile ein Buchstabe, am einfachsten auf der Auswahlseite `auswahl.html` (anklicken, Text kopieren, in den Chat einfügen).
+**Auswahl (Nutzer 12.12.2026):** Für jede noch nicht gebaute Kombination zeigt der Agent **drei Konzeptbilder**, der Nutzer wählt eins; erst dann wird sie gebaut. Stand: Alle 15 Formen liegen vor (Abschnitte 3 und 4, 102 Zeilen zur Auswahl, 18 gebaute Fähigkeiten zum Vergleich). Gewählt wird je Zeile ein Buchstabe, am einfachsten auf der Auswahlseite `auswahl.html` (anklicken, Text kopieren, in den Chat einfügen).
 1. **Die sechs Reaktionen**: schließen die Lücke seit K59; laufen durch die bestehende Reaktionskette (`scripts/reactions`).
 2. **Handschriften der Elemente** als gemeinsame Schicht (`fm_el_hit`): Licht-Nachschlag, Fluch mit Lebensentzug, Wind durch Gegner, Erde mit Vorwarnung. Wirkt sofort auf alle Formen ohne eigene Fassung. Offen seit 12.12.: Ob eine gemeinsame Schicht bleibt, entscheidet sich nach der Auswahl; eigenständige Fähigkeiten brauchen sie weniger.
 3. **Fläche, Nova, Beschwörung** (vom Nutzer genannt): die gewählten Fassungen.
 4. **Die übrigen Formen** in der Reihenfolge, in der Spieler sie wählen (Bot-Daten).
 
-**Für Codex** (wenn gebaut wird): Tiere der Beschwörung: erst nach der Auswahl des Nutzers (Vorschläge in Abschnitt 3; die Bögen zeigen nur Skizzen). Begleiter: Glutsalamander, Schneehermelin, Funkenkäfer, Windhase, Steinigel, Schattenkatze; Lichtfee gibt es. Symbole der sechs neuen Wirkungsarten (Abschnitt 5) zum Vokabular der Symbole ([[Progression & Builds]] „Symbole“).
+**Für Codex** (wenn gebaut wird): Tiere der Beschwörung: erst nach der Auswahl des Nutzers (Vorschläge in Abschnitt 3; die Bögen zeigen nur Skizzen). Begleiter: ebenfalls erst nach der Auswahl (Abschnitt 4); Hirschgeist, Moosgolem und Lichtfee gibt es. Symbole der sechs neuen Wirkungsarten (Abschnitt 5) zum Vokabular der Symbole ([[Progression & Builds]] „Symbole“).
