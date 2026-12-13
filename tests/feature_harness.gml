@@ -1766,7 +1766,8 @@ function ft_controller_tick() {
             if(global.ft_frame==7)ft_kette_checks(pl);
             if(global.ft_frame==8)ft_regen_checks(pl);
             if(global.ft_frame==9)ft_wirbel_checks(pl);
-            if(global.ft_frame==10){ft_welle_checks(pl);global.ft_stage=13;global.ft_frame=0;}
+            if(global.ft_frame==10)ft_welle_checks(pl);
+            if(global.ft_frame==11){ft_aura_checks(pl);global.ft_stage=13;global.ft_frame=0;}
             break;
         case 13: // test helpers of the options tab, then the end of the run
             if(global.ft_frame==1) {
@@ -2552,5 +2553,70 @@ function ft_welle_checks(_pl) {
     fm_reset();global.active_spells=[];repeat(9)learn_spell(409);en=spell_entry(409);fm_give(en,6);en.cooldown_timer=0;_pl.crit_chance=0;cast_spell(en,a);
     F=fm_state().fx;
     ft_check(gone && array_length(F)>0 && array_length(F[array_length(F)-1].riders)==C.ride_n+C.ride_more,"Geisterritt: they are gone after their run; from rank 6 eight of them storm");
+    ft_clear();fm_reset();global.active_spells=keep_a;global.passive_spells=keep_p;_pl.crit_chance=keep_c;global.round_seconds=keep_t;_pl.hp=keep_hp;_pl.x=keep_x;_pl.y=keep_y;apply_passives(_pl);
+}
+/// K62, passive forms: the hero carries form _form with element _el (-1 none) at rank _lv and no other passive.
+function ft_own_carry(_form,_el,_lv=1) {
+    fm_reset();global.passive_spells=[];repeat(_lv)learn_spell(_form);var en=spell_entry(_form);if(_el>=0)fm_give(en,_el);
+    ObjectPlayer.crit_chance=0; // learning applies the passives again: the hero's chance for a critical hit is back
+    return en;
+}
+/// K62, form Aura (scripts/form_aura): catalogue and card, then what each of the seven abilities does.
+function ft_aura_checks(_pl) {
+    var keep_x=_pl.x,keep_y=_pl.y,lane=ft_free_lane(200,90);_pl.x=lane[0];_pl.y=lane[1]; // open ground round the hero for what carries and pushes
+    var keep_a=global.active_spells,keep_p=global.passive_spells,keep_c=_pl.crit_chance,keep_t=global.round_seconds,keep_hp=_pl.hp,hx=_pl.x,hy=_pl.y,C=fm_aura_cfg();
+    _pl.crit_chance=0;global.active_spells=[];
+    var FA=[700,304,702,703,704,705,706],okf=true;for(var i=0;i<7;i++)if(fm_fassung(501,i)!=FA[i])okf=false;
+    var ic=spell_icon_source(704),vt=spell_values_text(704,1),v1=fm_pv_values(501,1),R=v1.radius;
+    ft_check(okf && fm_own(700) && fm_own(706) && !fm_own(501) && !fm_own(304) && GetSpellData(703).type==2 && spell_title(501)=="Stahlkreis" && spell_title(705)=="Himmelsauge" && is_array(ic) && ic[1]==5
+        && string_pos("Steine",vt)>0 && string_pos("Brandherd",spell_values_text(700,1))>0 && string_pos("Seele",spell_values_text(706,1))>0 && pv3_values(704,3).radius==fm_pv_values(501,3).radius && fm_pv_values(501,9).radius>R,
+        "Aura: every element has an ability of its own, with its icon and its numbers; Eis stays the Frosthauch");
+    // --- Stahlkreis
+    ft_clear();var a=ft_spawn_dummy(hx+40,hy),z=ft_spawn_dummy(hx+R+120,hy);
+    var en=ft_own_carry(501,-1);ft_own_run(1.1);var la=99999-a.hp;ft_own_run(1);
+    ft_check(en.id==501 && la>0 && abs((99999-a.hp)-2*la)<.01 && z.hp==99999 && a.rx_el==-1 && fm_au_state().mode==-1,
+        "Stahlkreis: once a second everyone in the ring is struck, nobody outside ("+string(la)+")");
+    // --- Funkenflug
+    ft_clear();a=ft_spawn_dummy(hx+50,hy);z=ft_spawn_dummy(hx+R+120,hy);
+    en=ft_own_carry(501,0);ft_own_run(.65);var U=fm_au_state(),fly=en.id==700 && array_length(U.sparks)==1 && array_length(U.fires)==0 && a.hp==99999;ft_own_run(.45);
+    ft_check(fly && array_length(U.fires)>=1 && abs((99999-a.hp)-la*C.fire_part)<=.51 && a.burn_time>0 && a.rx_el==0 && z.hp==99999,
+        "Funkenflug: a spark flies to an enemy near the hero; where it lands the ground burns and sets him on fire ("+string(99999-a.hp)+" of "+string(la)+", "+string([fly,array_length(U.fires),a.burn_time,a.rx_el])+")");
+    ft_own_run(4);var cap=array_length(U.fires)>=2 && array_length(U.fires)<=C.fire_max && z.hp==99999;global.passive_spells=[];ft_own_run(.1);
+    ft_check(cap && fm_au_state().mode==-9 && array_length(fm_au_state().fires)==0,"Funkenflug: the fires go out after their time; without the aura nothing is left");
+    // --- Elmsfeuer
+    ft_clear();a=ft_spawn_dummy(hx+40,hy);var b=ft_spawn_dummy(hx+130,hy),c=ft_spawn_dummy(hx+220,hy),d=ft_spawn_dummy(hx+310,hy);z=ft_spawn_dummy(hx,hy+R+200);
+    en=ft_own_carry(501,2);ft_own_run(1.1);
+    ft_check(en.id==702 && abs((99999-a.hp)-la*C.elm_part)<=.51 && abs((99999-a.hp)-(99999-b.hp))<.01 && abs((99999-b.hp)-(99999-c.hp))<.01 && d.hp==99999 && z.hp==99999 && a.shock_time>0 && c.rx_el==2,
+        "Elmsfeuer: a spark jumps to an enemy in the circle and on to two more, also beyond the circle ("+string([la,99999-a.hp,99999-b.hp,99999-c.hp,99999-d.hp,99999-z.hp,a.shock_time,c.rx_el])+")");
+    ft_clear();a=ft_spawn_dummy(hx+40,hy);b=ft_spawn_dummy(hx+130,hy);c=ft_spawn_dummy(hx+220,hy);d=ft_spawn_dummy(hx+310,hy);z=ft_spawn_dummy(hx+R+60,hy+140);
+    en=ft_own_carry(501,2,4);ft_own_run(1.1);var four=d.hp<99999;a.x=hx+R+300;b.x=hx+R+390;c.x=hx+R+480;d.x=hx+R+570;var hz=z.hp,ha=a.hp;ft_own_run(2.2);
+    ft_check(four && z.hp==hz && a.hp==ha,"Elmsfeuer: from rank 4 on it reaches a fourth enemy; with nobody in the circle it waits");
+    // --- Windspiel
+    ft_clear();a=ft_spawn_dummy(hx+R*C.wind_orbit,hy);z=ft_spawn_dummy(hx+R+160,hy);
+    en=ft_own_carry(501,3);ft_own_run(.3);var up=en.id==703 && a.fm_lift>0 && abs((99999-a.hp)-la*C.wind_part)<=.51;ft_own_run(.7);
+    var down=a.fm_lift==0 && point_distance(a.x,a.y,hx+R*C.wind_orbit,hy)>30 && abs(point_distance(a.x,a.y,hx,hy)-R*C.wind_orbit)<6 && a.hit_stun>=C.wind_stun,h1=a.hp;ft_own_run(1.4);
+    ft_check(up && down && a.hp==h1 && a.rx_el==3 && z.hp==99999,"Windspiel: a whirl strikes an enemy, carries it along the circle and drops it elsewhere; it is not taken again at once ("+string(99999-h1)+")");
+    // --- Grenzsteine
+    var sx=hx+lengthdir_x(R*C.stone_orbit,45),sy=hy+lengthdir_y(R*C.stone_orbit,45);
+    ft_clear();a=ft_spawn_dummy(sx+3,sy);z=ft_spawn_dummy(hx+R+160,hy+100);
+    en=ft_own_carry(501,4);ft_own_run(.1);var out=en.id==704 && point_distance(a.x,a.y,sx,sy)>=C.stone_r+7 && abs((99999-a.hp)-la*C.stone_part)<=.51 && a.hit_stun>=C.stone_stun,h2=a.hp;ft_own_run(.5);
+    var once=a.hp==h2,ax=a.x;repeat(10){_pl.x+=4;ft_own_run(.05);}
+    ft_check(out && once && a.x>ax+30 && z.hp==99999 && a.rx_el==4,"Grenzsteine: a stone pushes an enemy out of its place, strikes it once a second and makes it stagger; the stones walk with the hero ("+string([la,99999-h2,out,once,a.x-ax,a.hit_stun,point_distance(a.x,a.y,sx,sy)])+")");
+    _pl.x=hx;
+    // --- Himmelsauge
+    ft_clear();a=ft_spawn_dummy(hx+40,hy);b=ft_spawn_dummy(hx-40,hy);b.hp=199999;b.max_hp=199999;z=ft_spawn_dummy(hx+R+120,hy);z.hp=299999;z.max_hp=299999;
+    en=ft_own_carry(501,5);ft_own_run(.3);var one=en.id==705 && abs((199999-b.hp)-la*C.eye_part)<=.51 && a.hp==99999;ft_own_run(1);var n5=(199999-b.hp)/(la*C.eye_part);
+    b.x=hx+R+300;ft_own_run(.35);U=fm_au_state();
+    ft_check(one && n5>=4 && n5<=6 && a.hp<99999 && instance_exists(U.eye) && U.eye.id==a.id && z.hp==299999 && b.rx_el==5,
+        "Himmelsauge: the eye burns the strongest enemy in the circle four times a second and turns to the next when that one leaves ("+string(n5)+" hits, "+string([la,one,99999-a.hp,instance_exists(U.eye),b.rx_el])+")");
+    // --- Totenkranz
+    ft_clear();a=ft_spawn_dummy(hx+40,hy);z=ft_spawn_dummy(hx+R+120,hy);
+    en=ft_own_carry(501,6);ft_own_run(1.1);var weak=en.id==706 && abs((99999-a.hp)-la*C.soul_base)<=.51;
+    for(var i=0;i<3;i++){var w=ft_spawn_dummy(hx-30+i*10,hy+20);fm_on_death(w);instance_destroy(w);}
+    fm_on_death(z);U=fm_au_state();var three=array_length(U.souls)==3,h3=a.hp;ft_own_run(1);
+    ft_check(weak && three && abs((h3-a.hp)-la*(C.soul_base+3*C.soul_part))<=.51 && z.hp==99999 && a.rx_el==6,
+        "Totenkranz: who dies in the circle leaves a soul, nobody outside; every soul makes the strike stronger ("+string([la,h3-a.hp,weak,three,array_length(U.souls)])+")");
+    for(var i=0;i<10;i++)fm_on_death(a);var full=array_length(U.souls)==C.soul_max;global.round_seconds+=C.soul_s+1;ft_own_run(.1);
+    ft_check(full && array_length(U.souls)==0,"Totenkranz: at most eight souls, and each fades after its time");
     ft_clear();fm_reset();global.active_spells=keep_a;global.passive_spells=keep_p;_pl.crit_chance=keep_c;global.round_seconds=keep_t;_pl.hp=keep_hp;_pl.x=keep_x;_pl.y=keep_y;apply_passives(_pl);
 }

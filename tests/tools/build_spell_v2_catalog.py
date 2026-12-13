@@ -112,6 +112,7 @@ FASSUNG={101:(401,0),103:(404,2),104:(405,1),123:(403,1),113:(406,5),114:(408,6)
 # and Sturmtotem (124) are gone: Beschwoerung + Dunkelheit are the Nachtraben, Beschwoerung + Blitz is the Donnerluchs.
 # Bebenschritt (120) is gone: Welle + Erde is the Lawine.
 OWN_FORM={
+ 501:dict(title='Stahlkreis',desc='Ein Ring am Boden um dich trifft jede Sekunde alle Gegner darin. Mit dem Rang wird er groesser und trifft haerter.'),
  409:dict(title='Doppelwoge',desc='Zwei Wogen laufen dicht hintereinander von dir weg. Was die erste uebrig laesst, erwischt die zweite. Mit dem Rang treffen sie haerter, ab Rang 6 laufen sie viel weiter.'),
  408:dict(title='Klingenkreisel',desc='Ein Kreisel aus Klingen tanzt am Ziel, wandert zum naechsten Gegner und trifft alle in seinem Kreis immer wieder. Mit dem Rang trifft er haerter, ab Rang 6 ist sein Kreis doppelt so weit.'),
  406:dict(title='Klingenregen',desc='Klingen fallen nacheinander vom Himmel, jede auf einen Gegner um das Ziel. Jede trifft nur diesen einen, dafuer hart. Mit dem Rang fallen mehr, ab Rang 6 viel mehr.'),
@@ -124,6 +125,12 @@ OWN_FORM={
  407:dict(title='Dornenfeld',desc='Stahlspitzen stossen drei Sekunden lang in einem Kreis aus dem Boden und treffen jede halbe Sekunde alle Gegner darin. Ab Rang 6 fast doppelt so gross.'),
 }
 OWN={
+ (501,0):dict(title='Funkenflug',desc='Von dir springen staendig Funken ab. Wo sie landen, brennt der Boden kurz: Wer dort steht, wird getroffen und faengt Feuer. Du ziehst kleine Brandherde hinter dir her. Mit dem Rang fliegen sie weiter und brennen haerter.'),
+ (501,2):dict(title='Elmsfeuer',desc='Um dich knistert es. Jede Sekunde springt ein Funke auf einen Gegner in deinem Kreis und von dort zu den naechsten. Mit dem Rang trifft er haerter, ab Rang 4 einen Gegner mehr, ab Rang 8 noch einen.'),
+ (501,3):dict(title='Windspiel',desc='Drei kleine Wirbel kreisen um dich. Wer in einen geraet, wird getroffen, ein Stueck im Kreis mitgetragen und woanders fallen gelassen. Bosse werden nur getroffen. Mit dem Rang kreisen sie weiter aussen und treffen haerter.'),
+ (501,4):dict(title='Grenzsteine',desc='Vier Steine stehen im Kreis um dich und wandern mit dir. Normale Gegner kommen nicht durch sie hindurch, und wer gegen einen gedrueckt wird, wird getroffen und taumelt. Mit dem Rang stehen sie weiter aussen und treffen haerter.'),
+ (501,5):dict(title='Himmelsauge',desc='Ein Auge aus Licht schwebt ueber dir und blickt auf den staerksten Gegner in deinem Kreis. Sein Blick brennt, solange der Gegner im Kreis bleibt. Mit dem Rang sieht es weiter und brennt haerter.'),
+ (501,6):dict(title='Totenkranz',desc='Dein Kreis trifft jede Sekunde alle Gegner darin, anfangs schwach. Wer in deinem Kreis stirbt, laesst seine Seele bei dir: Bis zu acht Seelen kreisen um dich, und jede macht den Kreis staerker. Eine Seele bleibt zwoelf Sekunden.'),
  (409,0):dict(title='Flammenwoge',desc='Eine langsame Wand aus Feuer rollt vor und entzuendet jeden, den sie erreicht. Hinter ihr glimmt der Boden und verbrennt alle, die nachruecken. Mit dem Rang trifft sie haerter, ab Rang 6 rollt sie viel weiter.'),
  (409,1):dict(title='Erstarrte Woge',desc='Die Welle baeumt sich auf und gefriert mitten im Sturz. Normale Gegner, die sie erfasst hat, stecken zwei Sekunden im Eis fest; wenn es zerbricht, trifft es sie noch einmal. Mit dem Rang trifft sie haerter, ab Rang 6 laeuft sie viel weiter.'),
  (409,2):dict(title='Donnerschritt',desc='Die Front rueckt in vier Spruengen vor. Bei jedem Sprung schlaegt eine Reihe Blitze ein, immer ein Stueck weiter vorn; normale Gegner zucken kurz. Mit dem Rang trifft sie haerter, ab Rang 6 springt sie viel weiter.'),

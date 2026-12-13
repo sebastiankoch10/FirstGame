@@ -5,25 +5,24 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 13.12.2026** · K62 „Fähigkeiten“: **Pakete Fläche, Nova, Beschwörung, Geschoss, Fächer, Strahl, Kette, Regen, Wirbel und Welle sind gebaut** (10 von 15). Nicht abgenommen, erste Werte ungetestet. Der Bau läuft in derselben Sitzung weiter.
+**Zuletzt dran: Claude, 13.12.2026** · K62 „Fähigkeiten“: **Pakete Fläche, Nova, Beschwörung, Geschoss, Fächer, Strahl, Kette, Regen, Wirbel, Welle und Aura sind gebaut** (11 von 15). Nicht abgenommen, erste Werte ungetestet. Der Bau läuft in derselben Sitzung weiter.
 
 ## Als Nächstes
-- **Paket Aura**, danach Schild, Begleiter, Schritt, Wall. Regeln: [[Formen & Elemente]] 7. Ohne Rückfragen, je Paket ein Commit mit Tests, `qa`, Aufnahme und Doku.
+- **Paket Schild**, danach Begleiter, Schritt, Wall. Regeln: [[Formen & Elemente]] 7. Ohne Rückfragen, je Paket ein Commit mit Tests, `qa`, Aufnahme und Doku.
 - **Weniger Verbrauch (Nutzer 13.12.):** kein `visual-qa` mehr für K62, `qa` einmal je Paket auf dem günstigeren Modell; Schritte bündeln, wenige Bilder ansehen ([[DECISIONS]]).
 - **Muster für jedes Paket:** `scripts/form_nova` (Werte, Wurf, Schritt, Text, Bild), die Einträge `OWN` in `tests/tools/build_spell_v2_catalog.py`, Feature-Suite Stufe 22, Aufnahme `record_scene.py ownsheet --ability <Form> --spell-level 1` und `9`. Beschrieben in [[Zauber & Passiva]] „Eigene Fähigkeiten der Formen“.
-- **Im Spiel ansehen (neu):** Welle (Doppelwoge, Flammenwoge, Erstarrte Woge, Donnerschritt, Mitreißer, Lawine, Gnadenwoge, Geisterritt).
+- **Im Spiel ansehen (neu):** Aura (Stahlkreis, Funkenflug, Elmsfeuer, Windspiel, Grenzsteine, Himmelsauge, Totenkranz).
 - **Code aufräumen (später, Nutzer 12.12.):** nur tote Funktionen und Ressourcen; nach dem Bau von K62.
 
 ## Stand
-- **Welle:** acht eigene Fähigkeiten (Doppelwoge 409 ohne Element, 680–686 je Element).
-- **Gelöscht:** Bebenschritt 120 samt Wahlrängen und Tests (ersetzt durch die Lawine). Der Riss des Bollwerks und der Fels des Moosgolems bleiben und zählen jetzt unter ihrer eigenen Fähigkeit.
-- **Halb fertig, nicht im Repo:** Aura, Schild, Begleiter, Schritt, Wall sind in der zweiten Arbeitskopie fertig gebaut und geprüft; kein weiterer Entwurf. Die zweite Arbeitskopie (`%LOCALAPPDATA%\FirstGame-Worktree`) wird am Ende des Baus entfernt.
+- **Aura:** sieben eigene Fähigkeiten (Stahlkreis 501 ohne Element, 700, 702–706; Eis bleibt der Frosthauch 304). Passive Formen werden getragen, nicht gewirkt; `fm_pv_on` liefert, welche der Held trägt.
+- **Halb fertig, nicht im Repo:** Schild, Begleiter, Schritt, Wall sind in der zweiten Arbeitskopie fertig gebaut und geprüft; kein weiterer Entwurf. Die zweite Arbeitskopie (`%LOCALAPPDATA%\FirstGame-Worktree`) wird am Ende des Baus entfernt.
 - **Noch zu ersetzen:** nichts mehr; der Bebenschritt ist mit dem Paket Welle entfallen.
 
 ## Tests (13.12.)
-- **Stufe 3 (Endstand aller 15 Pakete, ein Lauf):** docs, effects, anchors, static PASS; regression 628, feature 1492 (davon 14 neue zu Welle), boss 287, level 46, world 169, visual 30 PASS.
-- **Dieser Zwischenstand (Paket Welle):** im Projektordner Kompilieren PASS und `docs`; in der zweiten Arbeitskopie feature PASS (1445 Prüfungen), effects und anchors PASS, dazu die Aufnahme. Stufe 3 für den Zwischenstand: NOT RUN; nach zwei unerwarteten Neustarts des PCs gibt es einen einzigen Gesamtlauf über den Endstand in einer sauberen Kopie neben dem Projekt ([[DECISIONS]] 13.12.).
-- **Aufnahme** `ownsheet --ability 409` Rang 1: PASS, keine Ausnahmen; vom Agenten angesehen. Rang 9: NOT RUN. `qa` einmal (günstigeres Modell): kein Fehler im Code; ein veralteter Kommentar, berichtigt.
+- **Stufe 3 (Endstand aller 15 Pakete, ein Lauf):** docs, effects, anchors, static PASS; regression 628, feature 1492 (davon 11 neue zu Aura), boss 287, level 46, world 169, visual 30 PASS.
+- **Dieser Zwischenstand (Paket Aura):** im Projektordner Kompilieren PASS und `docs`; in der zweiten Arbeitskopie feature PASS (1456 Prüfungen), effects und anchors PASS, dazu die Aufnahme. Stufe 3 für den Zwischenstand: NOT RUN; nach zwei unerwarteten Neustarts des PCs gibt es einen einzigen Gesamtlauf über den Endstand in einer sauberen Kopie neben dem Projekt ([[DECISIONS]] 13.12.).
+- **Aufnahme** `ownsheet --ability 501` Rang 1: PASS, keine Ausnahmen; vom Agenten angesehen. Rang 9: NOT RUN. `qa` einmal (günstigeres Modell): kein Befund im Code.
 - **perf, Simulationen:** NOT RUN. `visual-qa`: nicht gelaufen (Entscheidung des Nutzers 13.12.); die Bilder hat nur der Agent angesehen.
 
 ## Offen (Information)

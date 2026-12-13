@@ -16,7 +16,7 @@
 
 // ---------------- data ----------------
 function fm_reset() {
-    global.fm={fx:[],shots:[],souls:[],lures:[],proc:false,arc_t:-1,light_t:-9,light_sum:0,seed:0,aura_t:0,stepn:0,
+    global.fm={fx:[],shots:[],souls:[],lures:[],proc:false,arc_t:-1,light_t:-9,light_sum:0,seed:0,stepn:0,
         shield:{cur:0,max:0,calm:99,flash:0,fill:0},wisp:{x:0,y:0,t:0,on:false},roll:{x:0,y:0,on:false}};
 }
 function fm_state() {if(!variable_global_exists("fm") || !is_struct(global.fm))fm_reset();return global.fm;}
@@ -135,6 +135,7 @@ function fm_el_hit(_t,_dmg,_el,_sid) {
 function fm_on_death(_e) {
     fm_flaeche_death(_e); // Flaechenbrand: who dies in the fire leaves a new one (scripts/form_flaeche)
     fm_wesen_death(_e); // Nachtraben: a cursed enemy that dies becomes a raven (scripts/form_beschwoerung)
+    fm_aura_death(_e); // Totenkranz: who dies in the circle leaves its soul (scripts/form_aura)
     fm_strahl_death(_e); // Schnitter: who dies under its curse gives up a soul (scripts/form_strahl)
     if(!variable_instance_exists(_e,"fm_soul_until") || _e.fm_soul_until<global.round_seconds)return;
     var S=fm_state(),C=fm_el_cfg();if(array_length(S.souls)>=24)return;
@@ -199,7 +200,19 @@ function fm_cast(_spell,_target,_v) {
 }
 
 // ---------------- passive forms ----------------
+/// What the hero carries from passive form _form: [mode, id, rank] with mode -1 for the form itself or the element of
+/// its ability of its own (K62); undefined when he has none or carries a Fassung of before (scripts/passives_v3,
+/// scripts/abilities_v3).
+function fm_pv_on(_form) {
+    if(!variable_global_exists("passive_spells"))return undefined;
+    var L=global.passive_spells;
+    for(var i=0;i<array_length(L);i++){var e=L[i];
+        if(e.id==_form)return [-1,_form,e.level];
+        if(fm_own(e.id) && fm_form_of(e.id)==_form)return [GetSpellData(e.id).form_el,e.id,e.level];}
+    return undefined;
+}
 function fm_pv_values(_sid,_lv) {
+    if(fm_own(_sid))_sid=fm_form_of(_sid); // an ability of its own carries the values of its form (K62)
     var lv=clamp(_lv,1,9),pw=instance_exists(ObjectPlayer) ? ObjectPlayer.player_power : 0;
     switch(_sid) {
         case 501:return {radius:70+5*lv,every:1,damage:round(3+2*lv+pw*.4)};
@@ -210,10 +223,17 @@ function fm_pv_values(_sid,_lv) {
     }
     return {};
 }
+/// Lines of the passive forms that are built as abilities of their own (scripts/form_<key>, K62); "" for the others.
+function fm_pv_key_text(_sid,_lv) {
+    switch(fm_key(_sid)) {
+        case "aura":return fm_aura_text(_sid,_lv);
+    }
+    return "";
+}
 function fm_pv_values_text(_sid,_lv) {
+    var own=fm_pv_key_text(_sid,_lv);if(own!="")return own;
     var v=fm_pv_values(_sid,_lv);
     switch(_sid) {
-        case 501:return "Radius: "+string(v.radius)+"\nJede Sekunde "+string(v.damage)+" Schaden an allen Gegnern darin";
         case 502:return "Schild: "+string(v.capacity)+" Schaden\nAufladung nach "+string(v.recharge)+" s ohne Treffer\nZerbricht er: "+string(v.damage)+" Schaden (Radius "+string(v.radius)+")";
         case 503:return "Schuss alle "+string_format(v.every,0,2)+" s: "+string(v.damage)+" Schaden\nReichweite "+string(v.range);
         case 504:return "Nach jeder Rolle: "+string(v.damage)+" Schaden an allen Gegnern auf der Rollstrecke";
@@ -270,8 +290,7 @@ function fm_touch(_pl,_e) {
 }
 function fm_pv_step(_pl,_dt) {
     var S=fm_state(),now=global.round_seconds;
-    // Aura: a ring on the ground hits once a second
-    var la=fm_pv_level(501);if(la>0){var va=fm_pv_values(501,la);S.aura_t+=_dt;if(S.aura_t>=va.every){S.aura_t=0;if(spell_v2_area(_pl.x,_pl.y-10,va.radius,va.damage,501,la)>0)run_stats_cast(501);}}
+    fm_aura_step(_pl,_dt); // Aura: the Stahlkreis and six abilities of their own (scripts/form_aura)
     // Schild: fills again after some seconds without a hit
     var ls=fm_pv_level(502),sh=S.shield;sh.flash=max(0,sh.flash-_dt);
     if(ls>0){var vs=fm_pv_values(502,ls);if(vs.capacity>sh.max)sh.cur+=vs.capacity-sh.max;sh.max=vs.capacity;sh.calm+=_dt;if(sh.calm>=vs.recharge)sh.cur=min(sh.max,sh.cur+sh.max*_dt);sh.cur=min(sh.cur,sh.max);}
@@ -481,10 +500,7 @@ function fm_afterimages(_f,_t,_w3,_L=2) {
 /// Passive forms round the hero. _back: the far half behind the figure (ObjectPlayer Draw), else the rest after the light.
 function fm_pv_draw(_pl,_t,_w3,_back,_L=2) {
     var S=fm_state(),k=fm_hero_k(),hx=_pl.x,hy=_pl.y,g=_L!=1,up=_L!=0;
-    // Aura: a ring on the ground on the real radius, dashed and turning, the swarm inside
-    var la=fm_pv_level(501);if(la>0 && !_back && g){var va=fm_pv_values(501,la),el=fm_el(501),R=fm_ramp(el),P=[],ph=floor(_t*10);
-        if(_w3)w3_ground();for(var i=0;i<70;i++){var ang=fm_h(i,77)*360+_t*20,rr=va.radius*(.35+.65*fm_h(i+70,77));array_push(P,hx+lengthdir_x(rr,ang),hy+lengthdir_y(rr,ang)-fm_h(i+140,77)*8);}
-        var pulse=1-clamp(S.aura_t/.25,0,1);fm_pb();fm_ring(hx,hy,va.radius,R[0],.75+.25*pulse,0,360,5,ph);fm_ring(hx,hy,va.radius+1,R[2],.5,0,360,4,ph);fm_swarm(P,hx,hy,el,_t,.8,77);fm_pe();}
+    fm_aura_draw(_pl,_t,_w3,_back,_L); // Aura (scripts/form_aura)
     // Schild: an upright shell round the body, front bright, far half faint behind the figure
     var sh=S.shield;if(sh.max>0 && sh.cur>0 && up){var el=fm_el(502),R=fm_ramp(el),rx=26*k,ry=42*k,cy=hy-34*k,q=.45+.55*clamp(sh.cur/sh.max,0,1)+sh.flash;
         if(_w3)w3_up(hx,hy);fm_pb();var n=ceil(2*pi*ry);

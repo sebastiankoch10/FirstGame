@@ -4,6 +4,11 @@ updated: 2026-12-13
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-13 · Claude · K62 Paket Aura: sechs eigene Fähigkeiten und der Stahlkreis
+- Aura hat je Element eine eigene Fähigkeit: Stahlkreis (ohne), Funkenflug, Elmsfeuer, Windspiel, Grenzsteine, Himmelsauge, Totenkranz; Eis bleibt der Frosthauch. Eigene IDs 700, 702–706, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
+- Neu `scripts/form_aura`; `forms` (`fm_pv_on`, `fm_pv_key_text`), `passives_v3` (eigene IDs der passiven Formen), Aufnahme trägt passive Formen statt sie zu wirken (`scene_harness`), Katalogwerkzeug, Feature-Suite (`ft_aura_checks`), Aufnahme `ownsheet --ability 501`.
+- Tests: siehe [[HANDOFF]].
+
 ### 2026-12-13 · Claude · K62 Paket Welle: acht eigene Fähigkeiten, Bebenschritt gelöscht
 - Welle hat je Element eine eigene Fähigkeit: Doppelwoge (ohne), Flammenwoge, Erstarrte Woge, Donnerschritt, Mitreißer, Lawine, Gnadenwoge, Geisterritt. Eigene IDs 680–686, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
 - Gelöscht: Bebenschritt 120 samt Wahlrängen, Tests und Aufnahmen (`abilities_v3`, `spell_v2`, `spell_variants`, `elements`, Katalogwerkzeug, `record_scene.py`, drei Harnesses); Riss des Bollwerks und Felswurf des Moosgolems bleiben.

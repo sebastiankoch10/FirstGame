@@ -227,14 +227,18 @@ Wie Abschnitt 3; Bögen `11_aura.png` bis `15_wall.png` im selben Ordner. Abgren
 Etwas umgibt dich ständig und wirkt von selbst auf alle, die dir nahe kommen. Du löst nichts aus.
 | Element | Fähigkeit | Was sie tut | Stand |
 |---|---|---|---|
-| ohne | **Stahlkreis** | Wie heute: Ein Ring am Boden um dich trifft jede Sekunde alle Gegner darin. | neu (A) |
-| Feuer | **Funkenflug** | Von dir springen ständig Funken ab. Wo sie landen, brennt der Boden kurz: Du ziehst kleine Brandherde hinter dir her. | neu (B) |
+| ohne | **Stahlkreis** | Wie heute: Ein Ring am Boden um dich trifft jede Sekunde alle Gegner darin. | gebaut 13.12. (A) |
+| Feuer | **Funkenflug** | Von dir springen ständig Funken ab. Wo sie landen, brennt der Boden kurz: Du ziehst kleine Brandherde hinter dir her. | gebaut 13.12. (B) |
 | Eis | **Frosthauch** | Kälte bremst alle in deinem Kreis; ein Frostpuls stößt sie zurück. | gebaut, bleibt |
-| Blitz | **Elmsfeuer** | Um dich knistert es. Immer wieder springt ein Funke auf einen Gegner in deiner Nähe und von dort zum nächsten. | neu (A) |
-| Wind | **Windspiel** | Drei kleine Wirbel kreisen um dich. Wer in einen gerät, wird ein Stück im Kreis mitgetragen und woanders fallen gelassen. | neu (C) |
-| Erde | **Grenzsteine** | Vier Steine stehen im Kreis um dich und wandern mit dir. Sie versperren den Weg, und wer gegen sie gedrückt wird, taumelt. | neu (C) |
-| Licht | **Himmelsauge** | Ein Auge aus Licht schwebt über dir und blickt auf den stärksten Gegner in der Nähe. Sein Blick brennt, solange der Gegner in deinem Kreis bleibt. | neu (B) |
-| Dunkelheit | **Totenkranz** | Wer in deinem Kreis stirbt, lässt seine Seele bei dir. Die Seelen kreisen um dich, und jede macht den Kreis stärker. | neu (B) |
+| Blitz | **Elmsfeuer** | Um dich knistert es. Immer wieder springt ein Funke auf einen Gegner in deiner Nähe und von dort zum nächsten. | gebaut 13.12. (A) |
+| Wind | **Windspiel** | Drei kleine Wirbel kreisen um dich. Wer in einen gerät, wird ein Stück im Kreis mitgetragen und woanders fallen gelassen. | gebaut 13.12. (C) |
+| Erde | **Grenzsteine** | Vier Steine stehen im Kreis um dich und wandern mit dir. Sie versperren den Weg, und wer gegen sie gedrückt wird, taumelt. | gebaut 13.12. (C) |
+| Licht | **Himmelsauge** | Ein Auge aus Licht schwebt über dir und blickt auf den stärksten Gegner in der Nähe. Sein Blick brennt, solange der Gegner in deinem Kreis bleibt. | gebaut 13.12. (B) |
+| Dunkelheit | **Totenkranz** | Wer in deinem Kreis stirbt, lässt seine Seele bei dir. Die Seelen kreisen um dich, und jede macht den Kreis stärker. | gebaut 13.12. (B) |
+
+**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
+- **Rahmen der Form:** der Kreis um den Helden (mit dem Rang größer) und der Schaden D, den der Stahlkreis jede Sekunde an alle darin austeilt; die anderen geben etwa gleich viel auf ihre Art aus.
+- **Grenzen:** Bosse werden nie getragen, aufgehalten oder zum Taumeln gebracht. Das Windspiel trägt denselben Gegner frühestens nach 2,5 Sekunden wieder, die Grenzsteine treffen ihn höchstens einmal je Sekunde. Der Totenkranz trägt höchstens acht Seelen, jede bleibt zwölf Sekunden.
 
 ### Schild: die Hülle (Bogen 12)
 Eine Hülle fängt Schaden für dich ab und lädt sich wieder auf. Was sie dabei tut und was geschieht, wenn sie bricht, macht den Unterschied.

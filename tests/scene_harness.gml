@@ -52,6 +52,11 @@ function sc_dummy(_x,_y,_move,_tough=true) {
 function sc_own_dummies(_form,_el) {
     var hx=global.sc_cx,hy=global.sc_cy,pl=ObjectPlayer;pl.hp=pl.max_hp;
     switch(_form) {
+        case 501: // Aura: enemies that walk to the hero from all sides; a strong one for the eye, weak ones that die for the wreath
+            for(var i=0;i<7;i++){var px=hx+lengthdir_x(70+(i mod 3)*26,i*51+15),py=hy+lengthdir_y(60+(i mod 3)*22,i*51+15);sc_dummy(px,py,true);}
+            var strong=sc_dummy(hx+52,hy-30,false);if(instance_exists(strong)){strong.sc_pin=[hx+52,hy-30];strong.hp=1999999;strong.max_hp=1999999;}
+            if(_el==6)for(var i=0;i<4;i++){var wk=sc_dummy(hx+lengthdir_x(40,i*90+30),hy+lengthdir_y(34,i*90+30),false,false);if(instance_exists(wk)){wk.max_hp=4;wk.hp=4;}}
+            break;
         case 409: // Welle: a group spread through the arc ahead of the hero; the Mitreisser carries them, so they are not pinned there
             {var Q=[[70,0],[110,-40],[120,36],[160,-10],[175,60],[190,-70],[225,20],[240,-40]];
             for(var i=0;i<8;i++){var px=hx+Q[i][0],py=hy+Q[i][1],e=sc_dummy(px,py,false);
@@ -188,7 +193,8 @@ function sc_drive(_t) {
             for(var i=0;i<6;i++)sc_dummy(gx+lengthdir_x(46,i*60+20),gy+lengthdir_y(46,i*60+20),mv);
             sc_dummy(gx+150,gy-40,true);sc_dummy(gx+140,gy+50,true); // two that arrive from outside
             if(el==0 || el==6)for(var i=0;i<3;i++){var wk=sc_dummy(gx+lengthdir_x(el==0 ? 62 : 24,i*120+80),gy+lengthdir_y(el==0 ? 62 : 24,i*120+80),false,false);if(instance_exists(wk)){wk.max_hp=el==0 ? 10 : 18;wk.hp=wk.max_hp;}}}} // the fire fells them at once, the pit swallows them
-        if(o==5 && array_length(global.sc_dummies)>0 && instance_exists(global.sc_dummies[0]))cast_spell({id:oid[k],level:SC_SPELL_LEVEL,cooldown:0,cooldown_timer:0},global.sc_dummies[0]);
+        if(o==5 && form>=500){var pd=GetSpellData(oid[k]);global.passive_spells=[fm_entry_init({id:oid[k],name:pd.name,type:"passive",level:SC_SPELL_LEVEL,cooldown:0,cooldown_timer:0})];apply_passives(pl);} // a passive form is carried, not cast
+        else if(o==5 && array_length(global.sc_dummies)>0 && instance_exists(global.sc_dummies[0]))cast_spell({id:oid[k],level:SC_SPELL_LEVEL,cooldown:0,cooldown_timer:0},global.sc_dummies[0]);
         // pinned dummies stay where they stand; one that an ability pushed away stays at its new place
         with(ObjectMonster)if(variable_instance_exists(id,"sc_pin")){if(variable_instance_exists(id,"knock_vx") && (knock_vx!=0 || knock_vy!=0)){sc_pin[0]=x;sc_pin[1]=y;}else {x=sc_pin[0];y=sc_pin[1];}}
     } else if(SC_SCENE=="world") {
