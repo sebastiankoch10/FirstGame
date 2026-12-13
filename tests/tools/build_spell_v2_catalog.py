@@ -114,6 +114,7 @@ FASSUNG={101:(401,0),103:(404,2),104:(405,1),123:(403,1),113:(406,5),114:(408,6)
 # untested) and have no choice ranks. Glutspur (122) is gone: Flaeche + Feuer is the Flaechenbrand. Seelenernte (121)
 # and Sturmtotem (124) are gone: Beschwoerung + Dunkelheit are the Nachtraben, Beschwoerung + Blitz is the Donnerluchs.
 OWN_FORM={
+ 403:dict(title='Stahllanze',desc='Eine Lanze aus Stahl stoesst in einem Augenblick durch die ganze Linie und trifft jeden darauf. Ab Rang 6 doppelt so breit und weiter.'),
  402:dict(title='Klingenfaecher',desc='Vier Messer fliegen im Faecher; jedes trifft den ersten Gegner auf seiner Bahn. Ab Rang 5 fuenf, ab Rang 9 sechs Messer; ab Rang 6 fliegen sie durch normale Gegner hindurch.'),
  401:dict(title='Spuerklinge',desc='Eine Klinge sucht sich den staerksten Gegner in Reichweite und fliegt in Kurven an den kleinen vorbei. Ab Rang 5 zwei, ab Rang 9 drei Klingen; ab Rang 6 fliegt jede danach weiter zum naechsten Starken.'),
  405:dict(title='Klingenkranz',desc='Ein Kranz aus Klingen faehrt vom Helden nach aussen und trifft jeden Gegner einmal. Ab Rang 6 erfasst er etwa das halbe Bild.'),
@@ -121,6 +122,12 @@ OWN_FORM={
  407:dict(title='Dornenfeld',desc='Stahlspitzen stossen drei Sekunden lang in einem Kreis aus dem Boden und treffen jede halbe Sekunde alle Gegner darin. Ab Rang 6 fast doppelt so gross.'),
 }
 OWN={
+ (403,0):dict(title='Flammenpeitsche',desc='Eine Peitsche aus Feuer schlaegt ueber die Linie. Wo sie den Boden trifft, bleibt drei Sekunden ein brennender Streifen liegen, der alle darauf immer wieder trifft und entzuendet. Ab Rang 6 doppelt so breit und weiter.'),
+ (403,2):dict(title='Blitzschneise',desc='Erst eine duenne Linie weit ueber das Bild als Vorwarnung, eine Sekunde spaeter ein gewaltiger Schlag entlang dieser Linie, der normale Gegner betaeubt. Ab Rang 6 doppelt so breit und weiter.'),
+ (403,3):dict(title='Schnittwind',desc='Zehn duenne Windschnitte jagen dicht hintereinander ueber die Linie: viele kleine, schnelle Treffer statt eines grossen, und jeder schiebt die Gegner ein Stueck zurueck. Ab Rang 6 doppelt so breit und weiter.'),
+ (403,4):dict(title='Erdspalte',desc='Der Boden reisst entlang der Linie auf. Normale Gegner stuerzen hinein und sitzen fest; dann schliesst sich die Spalte mit einem schweren Schlag. Ab Rang 6 doppelt so breit und weiter.'),
+ (403,5):dict(title='Spiegelstrahl',desc='Der Strahl wird am Bildrand gespiegelt und kommt in neuem Winkel zurueck, zweimal. So zieht er im Zickzack durch die Horde. Ab Rang 6 doppelt so breit und ein drittes Mal gespiegelt.'),
+ (403,6):dict(title='Schnitter',desc='Eine Sense faehrt ueber die Linie. Schwache normale Gegner sterben sofort, die anderen sind vier Sekunden verflucht. Jede Seele, die sie in dieser Zeit lassen, heilt den Helden. Ab Rang 6 doppelt so breit und weiter.'),
  (402,0):dict(title='Glutodem',desc='Kein Geschoss: Ein Kegel aus Feuer faucht einen Atemzug lang aus der Hand des Helden. Wer im Kegel steht, wird immer wieder getroffen und brennt. Ab Rang 5 und 9 wird der Kegel breiter; ab Rang 6 reicht er weiter.'),
  (402,1):dict(title='Kristallfaecher',desc='Eine kurze, breite Salve aus Kristallen. Wer nah steht, bekommt mehrere ab und friert beim dritten Treffer ein; weiter hinten bremst ein einzelner Kristall nur. Ab Rang 5 und 9 ein Kristall mehr; ab Rang 6 fliegen sie durch normale Gegner hindurch.'),
  (402,2):dict(title='Blitzschere',desc='Zwei Blitze stehen weit auseinander und klappen dann wie eine Schere zusammen. Jeder trifft, wen er ueberstreicht; wo sie zuschnappen, sind normale Gegner kurz betaeubt. Ab Rang 5 und 9 treffen die Klingen haerter; ab Rang 6 oeffnet sich die Schere noch einmal.'),

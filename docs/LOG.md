@@ -4,6 +4,11 @@ updated: 2026-12-13
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-13 · Claude · K62 Paket Strahl: sieben eigene Fähigkeiten
+- Strahl hat je Element eine eigene Fähigkeit: Stahllanze (ohne), Flammenpeitsche, Blitzschneise, Schnittwind, Erdspalte, Spiegelstrahl, Schnitter; Eis bleibt die Frostlanze. Eigene IDs 620, 622–626, Rahmen der Form, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
+- Neu `scripts/form_strahl`; `forms` (Wurf, Bild, Text der Form), Katalogwerkzeug, Feature-Suite (`ft_strahl_checks`), Aufnahme `ownsheet --ability 403`.
+- Tests: siehe [[HANDOFF]].
+
 ### 2026-12-13 · Claude · K62 Paket Fächer: acht eigene Fähigkeiten
 - Fächer hat je Element eine eigene Fähigkeit: Klingenfächer (ohne), Glutodem, Kristallfächer, Blitzschere, Schwalbenflug, Geröllwurf, Sternensaat, Nachtkrallen. Eigene IDs 610–616, Rahmen der Form, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
 - Neu `scripts/form_faecher`; `forms` (Wurf, Schritt, Bild, Text der Form), Katalogwerkzeug, Feature-Suite (`ft_faecher_checks`), Aufnahme `ownsheet --ability 402`.

@@ -135,6 +135,7 @@ function fm_el_hit(_t,_dmg,_el,_sid) {
 function fm_on_death(_e) {
     fm_flaeche_death(_e); // Flaechenbrand: who dies in the fire leaves a new one (scripts/form_flaeche)
     fm_wesen_death(_e); // Nachtraben: a cursed enemy that dies becomes a raven (scripts/form_beschwoerung)
+    fm_strahl_death(_e); // Schnitter: who dies under its curse gives up a soul (scripts/form_strahl)
     if(!variable_instance_exists(_e,"fm_soul_until") || _e.fm_soul_until<global.round_seconds)return;
     var S=fm_state(),C=fm_el_cfg();if(array_length(S.souls)>=24)return;
     var best=noone,bd=C.soul_range,ex=_e.x,ey=_e.y,me=_e.id;
@@ -183,9 +184,7 @@ function fm_cast(_spell,_target,_v) {
     switch(k) {
         case "geschoss":cue=fm_geschoss_cast(sid,el,ox,oy,aim,_target,_v,lv);break; // seven abilities of their own (scripts/form_geschoss)
         case "faecher":cue=fm_faecher_cast(sid,el,ox,oy,aim,_target,_v,lv);break; // eight abilities of their own (scripts/form_faecher)
-        case "strahl":{
-            var len=_v.range*(share>0 ? d.final.range : 1),w=max(4,_v.radius),ex=ox+lengthdir_x(len,aim),ey=oy+lengthdir_y(len,aim);
-            spell_v2_line(ox,oy-10,ex,ey-10,w,dmg,sid,lv);fm_fx_add({kind:"strahl",x:ox,y:oy-10,bx:ex,by:ey-10,w:w,dur:.45,el:el});cue="magic_hit";break;}
+        case "strahl":{var len=_v.range*(share>0 ? d.final.range : 1);cue=fm_strahl_cast(sid,el,ox,oy,aim,_v,lv,len,max(4,_v.radius));break;} // seven abilities of their own (scripts/form_strahl)
         case "kette":{
             var n=d.chain_base+floor((lv-1)/3)+round(d.final.chain*share),cur=_target,P=[[ox,oy-12]],taken=[];
             repeat(n+1){if(!instance_exists(cur))break;var cx=cur.x,cy=cur.y;array_push(taken,cur.id);array_push(P,[cx,cy-12]);spell_v2_hit(cur,dmg,sid,lv);
@@ -243,6 +242,7 @@ function fm_key_text(_k,_sid,_v) {
         case "nova":return fm_nova_text(_sid,_v);
         case "geschoss":return fm_geschoss_text(_sid,_v);
         case "faecher":return fm_faecher_text(_sid,_v);
+        case "strahl":return fm_strahl_text(_sid,_v);
         case "beschwoerung":return fm_wesen_text(_sid,_v);
     }
     return "";
@@ -322,6 +322,7 @@ function fm_fx_step(_f,_dt) {
         case "nova":fm_nova_step(_f,_dt);break;
         case "geschoss":fm_geschoss_step(_f,_dt);break;
         case "faecher":fm_faecher_step(_f,_dt);break;
+        case "strahl":fm_strahl_step(_f,_dt);break;
         case "regen":for(var i=0;i<array_length(_f.drops);i++){var dp=_f.drops[i];if(!dp.done && _f.age>=dp.at){dp.done=true;spell_v2_area(dp.x,dp.y-10,_f.r,_f.dmg,_f.sid,_f.lv);light_own(dp.x,dp.y,_f.r*1.6,fm_col(_f.el,1),.7,.2);}}break;
         case "flaeche":fm_flaeche_step(_f,_dt);break;
         case "wirbel":
@@ -458,20 +459,16 @@ function fm_fx_draw(_f,_t,_w3,_L=2) {
     if(_f.kind=="nova"){fm_nova_draw(_f,_t,_w3,_L);return;}
     if(_f.kind=="geschoss"){fm_geschoss_draw(_f,_t,_w3,_L);return;}
     if(_f.kind=="faecher"){fm_faecher_draw(_f,_t,_w3,_L);return;}
+    if(_f.kind=="strahl"){fm_strahl_draw(_f,_t,_w3,_L);return;}
     if(_f.kind=="wesen"){fm_wesen_draw(_f,_t,_w3,_L);return;}
     var R=fm_ramp(_f.el),P=[],sd=_f.seed,a=fm_fade(_f),g=_L!=1,up=_L!=0;
-    var gk=_f.kind=="arc" || _f.kind=="strahl" || _f.kind=="kette" || _f.kind=="wirbel" || _f.kind=="welle" || _f.kind=="burst";
+    var gk=_f.kind=="arc" || _f.kind=="kette" || _f.kind=="wirbel" || _f.kind=="welle" || _f.kind=="burst";
     if(gk ? !g : (_f.kind=="spark" && !up))return; // whole ground kinds / the upright sparks; regen and schritt split below
     switch(_f.kind) {
         case "spark":{var u=_f.age/_f.dur;for(var i=0;i<10;i++){var ang=fm_h(i,sd)*360,r=2+u*(5+fm_h(i+3,sd)*6);array_push(P,_f.x+lengthdir_x(r,ang),_f.y+lengthdir_y(r,ang));}
             fm_pb();fm_swarm(P,_f.x,_f.y,_f.el,_t,1-u,sd,0);if(u<.4)fm_dot(_f.x,_f.y,R,1,1-u*2);fm_pe();break;}
         case "arc":{var u=_f.age/_f.dur;fm_pb();var m=5,lx=_f.x,ly=_f.y-12,tz=floor(_t*20);
             for(var s=1;s<=m;s++){var jx=lerp(_f.x,_f.bx,s/m)+(s<m ? (fm_h(s,sd+tz)-.5)*8 : 0),jy=lerp(_f.y-12,_f.by-12,s/m)+(s<m ? (fm_h(s+5,sd+tz)-.5)*8 : 0);fm_bold(lx,ly,jx,jy,R,0,1-u);lx=jx;ly=jy;}fm_pe();break;}
-        case "strahl":{
-            var len=point_distance(_f.x,_f.y,_f.bx,_f.by),n=min(140,floor(len*.45)),dx=(_f.bx-_f.x)/max(1,len),dy=(_f.by-_f.y)/max(1,len),w=max(1,round(_f.w/8)),u=_f.age/_f.dur;
-            for(var i=0;i<n;i++){var tt=fm_h(i,sd),s=(fm_h(i+200,sd)<.5 ? -1 : 1)*(w+2+abs(fm_h(i+400,sd)-.5)*6);array_push(P,_f.x+dx*len*tt-dy*s,_f.y+dy*len*tt+dx*s);}
-            var la=u<.4 ? 1 : clamp((1-u)/.6,0,1);fm_glow(_f.x,_f.y,10,R[1],.55*la);fm_glow(_f.bx,_f.by,8,R[2],.4*la);
-            fm_pb();fm_bold(_f.x,_f.y,_f.bx,_f.by,R,w,la);fm_swarm(P,(_f.x+_f.bx)/2,(_f.y+_f.by)/2,_f.el,_t,la,sd);fm_dot(_f.x,_f.y,R,2,la);fm_pe();break;}
         case "kette":{
             var Q=_f.pts,u=clamp((_f.dur-_f.age)/.2,0,1);fm_pb();
             for(var k=0;k<array_length(Q)-1;k++){if(_f.age<k*.04)break;var ax=Q[k][0],ay=Q[k][1],bx=Q[k+1][0],by=Q[k+1][1];fm_bold(ax,ay,bx,by,R,0,u);

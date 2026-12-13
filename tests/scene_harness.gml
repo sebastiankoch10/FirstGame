@@ -52,6 +52,14 @@ function sc_dummy(_x,_y,_move,_tough=true) {
 function sc_own_dummies(_form,_el) {
     var hx=global.sc_cx,hy=global.sc_cy,pl=ObjectPlayer;pl.hp=pl.max_hp;
     switch(_form) {
+        case 403: // Strahl: a row along the line, two beside it, four around (the mirrored beam), two weak ones for the scythe
+            for(var i=0;i<6;i++){var px=hx+70+i*42,py=hy+((i mod 3)-1)*5,free=_el==4,e=sc_dummy(px,py,false);
+                if(instance_exists(e)){if(!free)e.sc_pin=[px,py];if(_el==6 && (i==2 || i==4)){e.max_hp=20;e.hp=20;}}} // the rift draws them in; the scythe fells the weak
+            for(var i=0;i<2;i++){var px=hx+150+i*120,py=hy-70+i*140,e=sc_dummy(px,py,false);if(instance_exists(e))e.sc_pin=[px,py];}
+            var Q=[[-150,-100],[200,120],[-220,90],[100,-130]];
+            for(var i=0;i<4;i++){var e=sc_dummy(hx+Q[i][0],hy+Q[i][1],false);if(instance_exists(e))e.sc_pin=[hx+Q[i][0],hy+Q[i][1]];}
+            if(_el==6)pl.hp=max(1,pl.max_hp*.5); // the souls have something to heal
+            break;
         case 402: // Faecher: a group close in front of the hero (claws, crystals, cone), a row farther off (knives, swallows, rocks, scissors), two that walk in (stars)
             for(var i=0;i<3;i++){var px=hx+46+i*6,py=hy-26+i*26,e=sc_dummy(px,py,false);if(instance_exists(e))e.sc_pin=[px,py];}
             for(var i=0;i<5;i++){var ang=-36+i*18,px=hx+lengthdir_x(120+(i mod 2)*24,ang),py=hy+lengthdir_y(120+(i mod 2)*24,ang),e=sc_dummy(px,py,false);if(instance_exists(e))e.sc_pin=[px,py];}

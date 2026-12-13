@@ -74,14 +74,19 @@ Viele kleine Dinge breiten sich im Bogen vor dir aus.
 Eine gerade Linie trifft alles, was auf ihr steht.
 | Element | Fähigkeit | Was sie tut | Stand |
 |---|---|---|---|
-| ohne | **Stahllanze** | Eine Lanze aus Stahl stößt in einem Augenblick durch die ganze Linie und trifft jeden darauf. | neu (A) |
-| Feuer | **Flammenpeitsche** | Eine Peitsche aus Feuer schlägt über die Linie. Wo sie den Boden trifft, bleibt ein brennender Streifen liegen. | neu (A) |
+| ohne | **Stahllanze** | Eine Lanze aus Stahl stößt in einem Augenblick durch die ganze Linie und trifft jeden darauf. | gebaut 13.12. (A) |
+| Feuer | **Flammenpeitsche** | Eine Peitsche aus Feuer schlägt über die Linie. Wo sie den Boden trifft, bleibt ein brennender Streifen liegen. | gebaut 13.12. (A) |
 | Eis | **Frostlanze** | Eine Eislanze durchbohrt die Linie. Verlangsamte und Gefrorene nehmen doppelten Schaden. | gebaut, bleibt |
 | Blitz | **Blitzschneise** | Erst eine dünne Linie über das ganze Bild als Vorwarnung, eine Sekunde später ein gewaltiger Schlag entlang dieser Linie. | neu (C) · vom Nutzer nicht gewählt; C nach Empfehlung des Agenten (Plan-OK 12.12.), bis zum Paket Strahl änderbar. |
-| Wind | **Schnittwind** | Zehn dünne Windschnitte jagen dicht hintereinander über die Linie: viele kleine, schnelle Treffer statt eines großen. | neu (C) |
-| Erde | **Erdspalte** | Der Boden reißt entlang der Linie auf. Normale Gegner stürzen hinein; dann schließt sich die Spalte mit einem schweren Schlag. | neu (B) |
-| Licht | **Spiegelstrahl** | Der Strahl wird am Bildrand gespiegelt und kommt in neuem Winkel zurück, zweimal. So zieht er im Zickzack durch die ganze Horde. | neu (C) |
-| Dunkelheit | **Schnitter** | Eine Sense fährt über die Linie. Schwache normale Gegner sterben sofort, die anderen sind verflucht. Jede Seele heilt dich. | neu (C) |
+| Wind | **Schnittwind** | Zehn dünne Windschnitte jagen dicht hintereinander über die Linie: viele kleine, schnelle Treffer statt eines großen. | gebaut 13.12. (C) |
+| Erde | **Erdspalte** | Der Boden reißt entlang der Linie auf. Normale Gegner stürzen hinein; dann schließt sich die Spalte mit einem schweren Schlag. | gebaut 13.12. (B) |
+| Licht | **Spiegelstrahl** | Der Strahl wird am Bildrand gespiegelt und kommt in neuem Winkel zurück, zweimal. So zieht er im Zickzack durch die ganze Horde. | gebaut 13.12. (C) |
+| Dunkelheit | **Schnitter** | Eine Sense fährt über die Linie. Schwache normale Gegner sterben sofort, die anderen sind verflucht. Jede Seele heilt dich. | gebaut 13.12. (C) |
+
+**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
+- **Rahmen der Form:** einmal der Schaden der Form an jeden auf der Linie; ab Rang 6 ist die Linie doppelt so breit und länger. Jede Fähigkeit verteilt ihn nach ihrem Ablauf (ein Stoß, ein Hieb mit brennendem Streifen, ein später schwerer Schlag, zehn kleine Schnitte, Sturz und Schluss der Spalte, drei gespiegelte Stücke, Schnitt mit Seelen).
+- **Grenzen:** Bosse werden nie geschoben, betäubt, festgehalten oder geerntet. Der Schnitter tötet nur schwache normale Gegner sofort (bis zum Doppelten des Schadens der Form an Leben), alle anderen verflucht er; je Auslösen heilen höchstens acht Seelen. In die Erdspalte fallen nur normale Gegner.
+- **Spiegelstrahl:** wird am Rand des Bildes gespiegelt (ein Rahmen von 300 mal 165 px um den Helden), zweimal, ab Rang 6 dreimal.
 
 ### Kette: der Sprung (Bogen 04)
 Etwas verbindet mehrere Gegner oder springt von einem zum nächsten.

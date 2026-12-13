@@ -1764,7 +1764,8 @@ function ft_controller_tick() {
             if(global.ft_frame==2)ft_nova_checks(pl);
             if(global.ft_frame==3)ft_wesen_checks(pl);
             if(global.ft_frame==4)ft_geschoss_checks(pl);
-            if(global.ft_frame==5){ft_faecher_checks(pl);global.ft_stage=13;global.ft_frame=0;}
+            if(global.ft_frame==5)ft_faecher_checks(pl);
+            if(global.ft_frame==6){ft_strahl_checks(pl);global.ft_stage=13;global.ft_frame=0;}
             break;
         case 13: // test helpers of the options tab, then the end of the run
             if(global.ft_frame==1) {
@@ -2240,5 +2241,65 @@ function ft_faecher_checks(_pl) {
     ft_check(f.mode==6 && r1>0 && abs(99999-a.hp-r1*3)<.01 && b.hp==99999 && c.hp==99999 && a.rx_el==6 && _pl.hp>h0 && _pl.hp<=h0+C.claw_heal_cap+.001,
         "Nachtkrallen: three rips close in front of the hero; each takes life and gives him a little ("+string(99999-a.hp)+", "+string(_pl.hp-h0)+")");
     ft_own_run(.3);
+    ft_clear();fm_reset();global.active_spells=keep_a;global.passive_spells=keep_p;_pl.crit_chance=keep_c;global.round_seconds=keep_t;_pl.hp=keep_hp;_pl.x=keep_x;_pl.y=keep_y;apply_passives(_pl);
+}
+/// K62, form Strahl (scripts/form_strahl): catalogue and card, then what each of the seven abilities does.
+function ft_strahl_checks(_pl) {
+    var keep_x=_pl.x,keep_y=_pl.y,lane=ft_free_lane(340,56);_pl.x=lane[0];_pl.y=lane[1]; // open ground for what pushes, rolls and carries
+    var keep_a=global.active_spells,keep_p=global.passive_spells,keep_c=_pl.crit_chance,keep_t=global.round_seconds,keep_hp=_pl.hp,hx=_pl.x,hy=_pl.y,C=fm_strahl_cfg();
+    _pl.crit_chance=0;
+    var FA=[620,123,622,623,624,625,626],okf=true;for(var i=0;i<7;i++)if(fm_fassung(403,i)!=FA[i])okf=false;
+    var ic=spell_icon_source(622),vt=spell_values_text(624,1);
+    ft_check(okf && fm_own(620) && fm_own(626) && !fm_own(403) && !fm_own(123) && spell_title(403)=="Stahllanze" && spell_title(625)=="Spiegelstrahl" && is_array(ic) && ic[1]==3 && string_pos("Spalte",vt)>0,
+        "Strahl: every element has an ability of its own, with its icon and its numbers; Eis stays the Frostlanze");
+    // --- Stahllanze
+    ft_clear();var a=ft_spawn_dummy(hx+100,hy),b=ft_spawn_dummy(hx+380,hy),c=ft_spawn_dummy(hx+100,hy+60);
+    var f=ft_own_cast(403,-1,a);
+    ft_check(is_struct(f) && f.mode==-1 && a.hp<99999 && 99999-a.hp==99999-b.hp && c.hp==99999 && a.rx_el==-1,
+        "Stahllanze: the lance strikes everyone on the whole line at once, nobody beside it ("+string(99999-a.hp)+")");
+    ft_own_run(.6);var gone=array_length(fm_state().fx)==0;
+    // --- Flammenpeitsche
+    ft_clear();a=ft_spawn_dummy(hx+100,hy);b=ft_spawn_dummy(hx+380,hy);c=ft_spawn_dummy(hx+100,hy+60);
+    f=ft_own_cast(403,0,a);ft_own_run(.3);var d1=99999-a.hp,lash=d1>0 && 99999-b.hp==d1 && f.st==1;ft_own_run(1.1);
+    ft_check(gone && f.mode==0 && lash && 99999-a.hp>d1 && a.burn_time>0 && a.rx_el==0 && c.hp==99999,
+        "Flammenpeitsche: the lash strikes the line once; then the strip burns and strikes who stands on it again and again ("+string(d1)+", "+string(99999-a.hp)+")");
+    ft_own_run(C.whip_s);var ha=a.hp;ft_own_run(.6);
+    ft_check(a.hp==ha && array_length(fm_state().fx)==0,"Flammenpeitsche: after three seconds the strip is burnt out");
+    // --- Blitzschneise
+    ft_clear();a=ft_spawn_dummy(hx+100,hy);b=ft_spawn_dummy(hx+560,hy);c=ft_spawn_dummy(hx+100,hy+60);
+    f=ft_own_cast(403,2,a);ft_own_run(C.gash_wait-.1);var waits=f.mode==2 && f.st==0 && a.hp==99999 && b.hp==99999;ft_own_run(.2);
+    ft_check(waits && f.st==1 && a.hp<99999 && b.hp<99999 && a.hit_stun>=C.gash_stun && a.shock_time>0 && c.hp==99999 && a.rx_el==2,
+        "Blitzschneise: the thin line waits a second, then the strike falls far along it and stuns ("+string(99999-a.hp)+")");
+    ft_own_run(.5);
+    // --- Schnittwind
+    ft_clear();a=ft_spawn_dummy(hx+200,hy);c=ft_spawn_dummy(hx+200,hy+60);a.knock_vx=0;
+    f=ft_own_cast(403,3,a);ft_own_run(.1);d1=99999-a.hp;ft_own_run(1.2);
+    ft_check(f.mode==3 && d1>0 && abs(99999-a.hp-d1*C.cut_n)<.01 && a.knock_vx>0 && c.hp==99999 && a.rx_el==3 && array_length(fm_state().fx)==0,
+        "Schnittwind: ten cuts race along the line, each a small hit that pushes ("+string(d1)+", "+string(99999-a.hp)+")");
+    // --- Erdspalte
+    ft_clear();var t0=ft_spawn_dummy(hx+300,hy);a=ft_spawn_dummy(hx+150,hy+7);c=ft_spawn_dummy(hx+150,hy+70);a.hit_stun=0;
+    f=ft_own_cast(403,4,t0);ft_own_run(.4);d1=99999-a.hp;var fell=d1>0 && array_length(f.held)==2 && a.hit_stun>0;ft_own_run(.6);var drawn=abs(a.y-hy)<1.5;ft_own_run(.4);
+    ft_check(f.mode==4 && fell && drawn && f.st==1 && 99999-a.hp>d1*3 && c.hp==99999 && a.rx_el==4,
+        "Erdspalte: who stands on the line falls in, is held and drawn to the middle; then the rift closes with a heavy blow ("+string(d1)+", "+string(99999-a.hp)+")");
+    ft_own_run(.5);
+    // --- Spiegelstrahl
+    ft_clear();a=ft_spawn_dummy(hx+120,hy-40);b=ft_spawn_dummy(hx-250,hy+140);
+    f=ft_own_cast(403,5,a);var S1=f.segs[1];b.x=(S1[0]+S1[2])*.5;b.y=(S1[1]+S1[3])*.5;var S0=f.segs[0],edge=abs(abs(S0[2]-hx)-C.mir_w)<1 || abs(abs(S0[3]-hy)-C.mir_h)<1;ft_own_run(.5);
+    ft_check(f.mode==5 && array_length(f.segs)==C.mir_n && edge && a.hp<99999 && b.hp<99999 && a.rx_el==5,
+        "Spiegelstrahl: the beam runs to the edge of the picture and comes back at a new angle; every piece strikes who stands on it ("+string(99999-a.hp)+", "+string(99999-b.hp)+")");
+    ft_clear();a=ft_spawn_dummy(hx+120,hy-40);fm_reset();global.active_spells=[];repeat(6)learn_spell(403);var en=spell_entry(403);fm_give(en,5);en.cooldown_timer=0;_pl.crit_chance=0;cast_spell(en,a);
+    var F=fm_state().fx;
+    ft_check(array_length(F)==1 && array_length(F[0].segs)==C.mir_n+C.mir_more,"Spiegelstrahl: from rank 6 it is mirrored once more");
+    ft_own_run(1);
+    // --- Schnitter
+    ft_clear();a=ft_spawn_dummy(hx+100,hy);var wk=ft_spawn_dummy(hx+200,hy);wk.hp=20;wk.max_hp=20;c=ft_spawn_dummy(hx+100,hy+60);_pl.hp=max(1,_pl.max_hp*.5);var h0=_pl.hp;
+    f=ft_own_cast(403,6,a);ft_own_run(.3);
+    var reaped=f.mode==6 && wk.hp<=0 && a.hp<99999 && a.hp>0 && a.fm_reap_until>global.round_seconds && array_length(f.cursed)==1 && c.hp==99999 && a.rx_el==6;
+    spell_event_kill(wk);instance_destroy(wk);var souls=0;F=fm_state().fx;for(var i=0;i<array_length(F);i++)if(F[i].mode==60)souls++;
+    ft_own_run(1.5);
+    ft_check(reaped && souls==1 && _pl.hp>h0 && _pl.hp<=h0+C.reap_heal+.001,
+        "Schnitter: weak normal enemies die at once, the others are cursed; the soul of the dead flies to the hero and heals him ("+string(99999-a.hp)+", "+string(_pl.hp-h0)+")");
+    ft_own_run(C.reap_curse_s);
+    ft_check(array_length(fm_state().fx)==0,"Schnitter: the curse ends after its time");
     ft_clear();fm_reset();global.active_spells=keep_a;global.passive_spells=keep_p;_pl.crit_chance=keep_c;global.round_seconds=keep_t;_pl.hp=keep_hp;_pl.x=keep_x;_pl.y=keep_y;apply_passives(_pl);
 }
