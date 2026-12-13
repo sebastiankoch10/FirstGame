@@ -41,11 +41,6 @@
    "status": "Einbau offen",
    "grund": "kette, veraestelung, Himmelsblitz"
   },
-  "abilities_v3.ab3_trail_draw": {
-   "max": 3,
-   "status": "Einbau offen",
-   "grund": "bodenmal, nachgluehen, glutwind, magma"
-  },
   "abilities_v3.ab3_whirl_draw": {
    "max": 4,
    "status": "Einbau offen",

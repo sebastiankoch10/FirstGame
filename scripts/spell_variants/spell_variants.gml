@@ -55,9 +55,6 @@ function spell_variant_defs(_sid) {
         D[$ "121"]=[["hunger","Hunger","Schon bei 8 Seelen.","thread","Lebensfaden","Jede Seele heilt ein wenig."],
                     ["three","Drei Schwaerme","Der Schwarm teilt sich auf drei Ziele.","shield","Seelenschild","Jede Seele gibt einen Punkt Schild (hoechstens 30)."],
                     ["curse","Fluchkreis","Wo der Schwarm einschlaegt, nehmen Gegner 5 s 20 % mehr Schaden.","raise","Totenruf","Eine getoetete Elite kaempft 8 s als Geist fuer dich."]];
-        D[$ "122"]=[["fuse","Zuendschnur","Die Spur explodiert, wenn sie erlischt.","veil","Hitzeschleier","Auf deiner eigenen Spur bist du 15 % schneller."],
-                    ["wall","Flammenwand","Die Spur steigt als Feuerwand auf, Gegner darin werden langsam.","circle","Feuerkreis","Schliesst du mit der Spur einen Kreis, brennt die ganze Flaeche darin."],
-                    ["feathers","Phoenixfedern","Aus der Spur steigen Feuervoegel auf nahe Gegner.","inferno","Inferno","Nach 4 s Laufen ohne Halt entzuendet sich die ganze Spur auf einmal."]];
         D[$ "123"]=[["tip","Frostspitze","Jeder Getroffene ist danach verlangsamt.","return","Rueckkehr","Die Lanze fliegt zu dir zurueck und trifft erneut."],
                     ["glacier","Gletscher","Die Lanze laesst eine Eisspur zurueck, die verlangsamt.","trident","Dreizack","Drei Lanzen im Faecher."],
                     ["shatter","Zersplittern","Wen sie toetet, zerspringt in Splitter, die weiterfliegen.","wall","Eiswand","Die Lanze bleibt am Ende 4 s als Eiswand stehen."]];

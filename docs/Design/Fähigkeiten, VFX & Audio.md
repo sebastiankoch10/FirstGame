@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, vfx, audio, faehigkeiten, progression]
-updated: 2026-12-12
+updated: 2026-12-13
 status: verbindlich (Fachgebiet Fähigkeiten-Inszenierung, Effekte, visuelle Progression, Ton)
 ---
 # Fähigkeiten, VFX & Audio
@@ -173,11 +173,11 @@ Grundregeln: [[Visuelles Leitbild & Animation]] 8. Sie gehen dieser Datei vor, w
 - **Kompaktheit ohne Balancing-Änderung (G12):** Radien und Werte bleiben unverändert. Gestaltet werden Füllung, Deckkraft, Rand, Partikelzahl und Licht.
   - Eine große Fläche auf Stufe 1 bekommt z. B. einen feinen Rand und eine schwache Füllung statt einer leuchtenden Vollfläche.
 - **Obergrenzen eigener Effekte** (Richtwerte, Vorschlag):
-  - Deckkraft von Bodenflächen ≤ 0,35;
+  - Deckkraft von Bodenflächen ≤ 0,35 (Ausnahme seit 13.12.2026: Treibsand und Abgrund nach ihrem gewählten Konzeptbild, [[DECISIONS]]);
   - Kernsprites voll deckend nur im Kern;
   - additives Licht nie weiß übersättigt über dem Spieler.
 - **Feiner und leiser (Nutzer 04.12. abends, Spieltest: „die Attacken sind zu fett … dezenter“; gewählt: „Feiner und leiser“):**
-  - **Keine kreisenden Ringe** um eigene Flächen: keine Zonenringe und keine im Kreis fliegenden Pixel an Bomben, Feldern, Säulen, Sog und Fusionen („komplett weghaben“).
+  - **Keine kreisenden Ringe** um eigene Flächen: keine Zonenringe und keine im Kreis fliegenden Pixel an Bomben, Feldern, Säulen, Sog und Fusionen („komplett weghaben“). *Ausnahme seit 13.12.2026: eigene Fähigkeiten der Formen (K62), wo ihr gewähltes Konzeptbild Rand oder kreisende Bänder zeigt, z. B. der Windkäfig ([[DECISIONS]]).*
   - **Eine Pixelgröße:** Eigene Effekte werden nie über ihre gezeichnete Größe vergrößert (seit 05.12.2026 gilt das für alle Effekte, auch feindliche: [[Visuelles Leitbild & Animation]] 8.3). Eine große Fläche bekommt mehrere Stücke (drei oder sechs um die Mitte) statt einer vergrößerten Form; Ringe, Hüllen, Säulen und Fronten bleiben eine Form in Originalgröße.
   - **Leuchten und Licht etwa halbiert** (Leuchtscheiben und Lichtquellen eigener Angriffe, Radius vier Fünftel).
   - **Niedriger:** Wirbelsturm des Klingenwirbels und die Lichtsäule des Sonnenurteils etwa halb so hoch; Klingen des Klingenwirbels kleiner mit Spur aus einem Pixel, Frostlanze einen Pixel schmaler.

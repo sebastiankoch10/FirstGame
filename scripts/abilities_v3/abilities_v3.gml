@@ -1,20 +1,20 @@
-/// Six new active abilities (user order 02.12.2026: "simpel, aber trotzdem viel Kontext ... viel machen, aber simpel
+/// New active abilities (user order 02.12.2026: "simpel, aber trotzdem viel Kontext ... viel machen, aber simpel
 /// bleiben"), ids 119-124, catalog in tests/tools/build_spell_v2_catalog.py, design and choice ranks in
 /// docs/Design/Progression & Builds.md. Each one answers something the game does anyway: Klingenwirbel the combo finish,
-/// Bebenschritt the roll, Seelenernte the kills, Glutspur the walking, Frostlanze the strongest enemy and the cold of
+/// Bebenschritt the roll, Seelenernte the kills, Frostlanze the strongest enemy and the cold of
 /// other abilities, Sturmtotem the place where the hero stands. Pictures with height like the dragon's attacks
 /// (shadow on the ground, a body with height, a lit top). Rank 6 brings +40 % damage against normal enemies besides its
 /// change (bosses take the damage without it, spell_variant_boss_factor). First values, untested.
+/// Glutspur (122) is gone since 12.12.2026 (K62): Flaeche + Feuer is the Flaechenbrand (scripts/form_flaeche).
 #macro AB3_WHIRL 119
 #macro AB3_QUAKE 120
 #macro AB3_SOULS 121
-#macro AB3_TRAIL 122
 #macro AB3_LANCE 123
 #macro AB3_TOTEM 124
 global.ab3_goal_on=false; // enemies look for another goal than the hero (after-image, golem, flight; enemy_pursue)
-global.ab3={souls:0,combos:0,throw_t:0,trail:[],trail_x:0,trail_y:0,trail_on:false,walk_t:0,still_t:0,feather_t:0,circle_t:0,rolls:0,totems:[],motes:[],whirl_t:0,whirl_ang:0,roll_x:0,roll_y:0,roll_pending:false,veil_pending:false,tick:0};
-function ab3_reset() {global.ab3={souls:0,combos:0,throw_t:0,trail:[],trail_x:0,trail_y:0,trail_on:false,walk_t:0,still_t:0,feather_t:0,circle_t:0,rolls:0,totems:[],motes:[],whirl_t:0,whirl_ang:0,roll_x:0,roll_y:0,roll_pending:false,veil_pending:false,tick:0};}
-function ab3_is(_sid) {return _sid>=119 && _sid<=124;}
+global.ab3={souls:0,combos:0,throw_t:0,rolls:0,totems:[],motes:[],whirl_t:0,whirl_ang:0,roll_x:0,roll_y:0,roll_pending:false,veil_pending:false,tick:0};
+function ab3_reset() {global.ab3={souls:0,combos:0,throw_t:0,rolls:0,totems:[],motes:[],whirl_t:0,whirl_ang:0,roll_x:0,roll_y:0,roll_pending:false,veil_pending:false,tick:0};}
+function ab3_is(_sid) {return _sid>=119 && _sid<=124 && _sid!=122;} // 122 was the Glutspur (gone since K62)
 /// Damage of a cast against normal enemies: rank 6 adds 40 % (the big step of the new abilities).
 function ab3_dmg(_sid,_v) {return max(1,round(_v.damage*(spell_level(_sid)>=6 ? 1.7 : 1)));} // 1.4 until 03.12.2026: the new actives fell behind the old ones from rank 6 on (K33)
 function ab3_values(_sid) {var lv=spell_level(_sid);return lv>0 ? spell_values(_sid,lv) : undefined;}
@@ -24,7 +24,7 @@ function ab3_auto(_s,_sid,_v,_pl) {
     if(!ab3_is(_sid))return false;
     switch(_sid) {
         case AB3_WHIRL:cast_spell(_s,noone);return true; // the blades turn all the time; each cast renews them
-        case AB3_QUAKE:case AB3_SOULS:case AB3_TRAIL:return true; // roll, kills and walking
+        case AB3_QUAKE:case AB3_SOULS:return true; // roll and kills
         case AB3_LANCE:var t=spell_strongest(_pl,_v.range);if(!instance_exists(t))t=combat_nearest(_pl,_v.range);if(instance_exists(t))cast_spell(_s,t);return true;
         case AB3_TOTEM:if(instance_exists(combat_nearest(_pl,300)))cast_spell(_s,noone);return true;
     }
@@ -59,7 +59,7 @@ function ab3_cast(_spell,_target,_v) {
 /// Every simulation step (from spell_v2_step).
 function ab3_step(_dt) {
     var pl=ObjectPlayer,A=global.ab3;A.tick++;combo_step(_dt);rx_step(_dt);
-    ab3_whirl_step(pl,A,_dt);ab3_trail_step(pl,A,_dt);ab3_totem_step(pl,A,_dt);ab3_roll_end(pl,A);
+    ab3_whirl_step(pl,A,_dt);ab3_totem_step(pl,A,_dt);ab3_roll_end(pl,A);
     for(var i=array_length(A.motes)-1;i>=0;i--){var m=A.motes[i];m.t+=_dt*2.2;if(m.t>=1)array_delete(A.motes,i,1);}
 }
 
@@ -162,53 +162,6 @@ function ab3_swarm(_pl) {
     array_sort(list,function(_a,_b){return _b.w-_a.w;});
     for(var i=0;i<min(n,array_length(list));i++)spell_field_add(AB3_SOULS,"souls",_pl.x,_pl.y-20,50,max(1,round(ab3_dmg(AB3_SOULS,v)*(n>1 ? .5 : 1))),3,4,{target:list[i].e,arrived:false});
     run_stats_cast(AB3_SOULS);fg_sfx("magic_hit");
-}
-
-// ---------------- Glutspur (122): while the hero walks the ground burns behind him ----------------
-function ab3_trail_step(_pl,_A,_dt) {
-    var lv=spell_level(AB3_TRAIL);if(lv<=0){_A.trail=[];return;}
-    var v=spell_values(AB3_TRAIL,lv),dmg=ab3_dmg(AB3_TRAIL,v),life=spell_var(AB3_TRAIL,"wall") ? 3 : 2;
-    if(!_A.trail_on){_A.trail_on=true;_A.trail_x=_pl.x;_A.trail_y=_pl.y;}
-    var moved=point_distance(_A.trail_x,_A.trail_y,_pl.x,_pl.y);
-    if(moved>=18) {
-        _A.trail_x=_pl.x;_A.trail_y=_pl.y;_A.still_t=0;
-        array_push(_A.trail,{x:_pl.x,y:_pl.y,t:0,life:life});if(array_length(_A.trail)>40)array_delete(_A.trail,0,1);
-        // Feuerkreis (choice rank 6): crossing the own trail lights the ground inside the loop
-        if(spell_var(AB3_TRAIL,"circle") && _A.circle_t<=0)for(var i=0;i<array_length(_A.trail)-8;i++){var p=_A.trail[i];if(p.t>=1 && point_distance(p.x,p.y,_pl.x,_pl.y)<30){
-            var cx=0,cy=0,n=0;for(var j=i;j<array_length(_A.trail);j++){cx+=_A.trail[j].x;cy+=_A.trail[j].y;n++;}cx/=n;cy/=n;
-            var rr=0;for(var j=i;j<array_length(_A.trail);j++)rr+=point_distance(cx,cy,_A.trail[j].x,_A.trail[j].y);rr=max(40,rr/n);
-            spell_field_add(AB3_TRAIL,"field",cx,cy-6,rr,max(1,round(dmg*.8)),2,1);_A.circle_t=3;fg_sfx("explosion");break;}}
-    } else _A.still_t+=_dt;
-    _A.circle_t=max(0,_A.circle_t-_dt);
-    if(_A.still_t<.3)_A.walk_t+=_dt;else _A.walk_t=0;
-    // Inferno (choice rank 9): after 4 s of walking the whole trail goes up at once
-    var inferno=spell_var(AB3_TRAIL,"inferno") && _A.walk_t>=4;if(inferno)_A.walk_t=0;
-    var tick=(_A.tick mod 15)==0; // four times a second
-    for(var i=array_length(_A.trail)-1;i>=0;i--) {
-        var p=_A.trail[i];p.t+=_dt;
-        if(tick){var T=spell_targets(p.x,p.y-6,24);for(var k=0;k<array_length(T);k++){spell_v2_hit(T[k],dmg,AB3_TRAIL,lv);if(spell_var(AB3_TRAIL,"wall") && !boss_is_actor(T[k])){T[k].slow_time=max(T[k].slow_time,20);T[k].slow_factor=min(T[k].slow_factor,.5);}}}
-        if(p.t>=p.life || inferno) {
-            if(spell_var(AB3_TRAIL,"fuse") || inferno){spell_v2_area(p.x,p.y-6,40,round(dmg*1.5),AB3_TRAIL,lv);spell_fx_burst(p.x,p.y-6,40,1,.3,1);}
-            array_delete(_A.trail,i,1);
-        }
-    }
-    // Phoenixfedern (choice rank 9): fire birds rise from the trail to nearby enemies
-    if(spell_var(AB3_TRAIL,"feathers") && array_length(_A.trail)>0){_A.feather_t-=_dt;if(_A.feather_t<=0){_A.feather_t=.6;var p=_A.trail[(_A.tick div 7) mod array_length(_A.trail)],t=combat_nearest(_pl,300);if(instance_exists(t)){spell_v2_hit(t,dmg*2,AB3_TRAIL,lv);spell_link(p.x,p.y-12,t.x,t.y-12,1);spell_fx_burst(t.x,t.y-12,26,1,.3,1);}}}
-}
-/// Heat veil: on the own trail the hero walks 15 % faster (spell_move_factor).
-function ab3_on_trail(_pl) {
-    if(!spell_var(AB3_TRAIL,"veil"))return false;
-    var T=global.ab3.trail;for(var i=0;i<array_length(T);i++)if(point_distance(T[i].x,T[i].y,_pl.x,_pl.y)<20)return true;
-    return false;
-}
-function ab3_trail_draw(_A) {
-    var T=_A.trail,wall=spell_var(AB3_TRAIL,"wall"),pal=vfx_palette(1),ts=current_time/1000;
-    for(var i=0;i<array_length(T);i++) {
-        var p=T[i],k=clamp(min(p.t/.15,(p.life-p.t)/.4),0,1),h=wall ? 26 : 12;
-        draw_set_alpha(.28*k);draw_set_color(make_color_rgb(40,12,4));draw_ellipse(p.x-14,p.y-6,p.x+14,p.y+4,false); // scorched ground
-        for(var f=0;f<3;f++){var fx=p.x-8+f*8,fl=h*(.6+.4*sin(ts*9+i+f*2));draw_set_alpha(.75*k);draw_set_color(pal[1]);draw_triangle(fx-4,p.y,fx+4,p.y,fx,p.y-fl,false);draw_set_alpha(.9*k);draw_set_color(pal[2]);draw_triangle(fx-2,p.y,fx+2,p.y,fx,p.y-fl*.55,false);}
-    }
-    draw_set_alpha(1);
 }
 
 // ---------------- Sturmtotem (124): a thunder pole where the hero stood ----------------
@@ -350,11 +303,11 @@ function ab3_field_draw(_f,_k) {
 }
 /// An ice wall across the end of the frost lance: four pillars for four seconds.
 function ab3_ice_wall(_x,_y,_a) {for(var i=0;i<4;i++){var o=(i-1.5)*26;array_push(global.spell_pillars,{x:_x+lengthdir_x(o,_a+90),y:_y+lengthdir_y(o,_a+90),t:4});}}
-/// World pictures of the new abilities that are no field (blades, trail, totems, soul motes).
+/// World pictures of the new abilities that are no field (blades, totems, soul motes).
 function ab3_draw() {
     if(!instance_exists(ObjectPlayer))return;
     var A=global.ab3,pl=ObjectPlayer;
-    ab3_trail_draw(A);ab3_totem_draw(A);ab3_whirl_draw(pl,A); // the glow of the charges lies on the floor (ground_fx_draw)
+    ab3_totem_draw(A);ab3_whirl_draw(pl,A); // the glow of the charges lies on the floor (ground_fx_draw)
     for(var i=0;i<array_length(A.motes);i++){var m=A.motes[i],mx=lerp(m.x,pl.x,m.t),my=lerp(m.y,pl.y-20,m.t)-sin(m.t*pi)*30;draw_set_alpha(.8);draw_set_color(style_ramp(4)[2]);draw_circle(mx,my,2,false);}
     draw_set_alpha(1);draw_set_color(c_white);
 }
@@ -408,7 +361,6 @@ function ab3_desperate(_pl) {
 function spell_move_factor(_pl) {
     
     var k=1,S=ab3_pv_state();
-    if(ab3_on_trail(_pl))k*=1.15;                                         // Glutspur: heat veil
     if(is_struct(S) && S.wind_until>global.round_seconds)k*=1.15;          // Kriegeratem: second wind
     if(ab3_desperate(_pl))k*=1.2;                                          // Notwehr
     return k;

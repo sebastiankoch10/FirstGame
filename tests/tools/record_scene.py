@@ -58,6 +58,10 @@ SCENES = {
     'spellsheet': dict(start=20, frames=36, every=30, crop='560x315', scale=1.0),
     # K54: the ten active and five passive forms at --spell-level with element --element (-1 steel), 3 frames each
     'formsheet': dict(start=20, frames=45, every=30, crop='560x315', scale=1.0),
+    # K62: the abilities of their own of one form (--ability = id of the form, default 407 Flaeche) at --spell-level: the
+    # form without an element, then one per element; four moments each (0.18 / 1.25 / 2.32 / 3.38 s after the cast, so
+    # the half second hits are met at different moments)
+    'ownsheet': dict(start=16, frames=28, every=64, crop='640x360', scale=1.0, timeout=1500),
     # every attack of the dragon, four moments each, then four timed fights (user 02.12.2026); the scene ends itself
     'dragonsheet': dict(start=0, frames=60, every=1, crop='0', scale=1.0, timeout=1500),
     # films of the reworked dragon attacks with depth effects, each from its announcement to its end (user 02.12.2026)
@@ -159,7 +163,7 @@ def ult_film(frames: list[Path], out: Path, shots: list[dict]) -> dict:
 
 # the active abilities of the pool in the order of the spellsheet scene (sc_drive in tests/scene_harness.gml)
 SPELL_SHEET = [(101, 'Feuerball'), (103, 'Kettenblitz'), (104, 'Frostnova'), (113, 'Sternenfall'), (114, 'Gravitationsbrunnen'),
-               (118, 'Sonnenurteil'), (119, 'Klingenwirbel'), (120, 'Bebenschritt'), (121, 'Seelenernte'), (122, 'Glutspur'),
+               (118, 'Sonnenurteil'), (119, 'Klingenwirbel'), (120, 'Bebenschritt'), (121, 'Seelenernte'),
                (123, 'Frostlanze'), (124, 'Sturmtotem')]
 
 
@@ -169,20 +173,31 @@ FORM_SHEET = [(401, 'Geschoss'), (402, 'Faecher'), (403, 'Strahl'), (404, 'Kette
               (505, 'Wall')]
 
 
-def spell_grid(frames: list[Path], out: Path, crop: str, level: int, sheet_list=None, name='spellsheet', tag='') -> str:
-    """Labelled grid for the spellsheet and formsheet scenes: one row per two entries, three moments each."""
+def own_sheet(form: int) -> list:
+    """The form and its own abilities (K62) in the order of the ownsheet scene: [(id, title), ...] from the catalogue."""
+    sys.path.insert(0, str(ROOT / 'tests' / 'tools' / 'assets'))
+    import art_paths  # the one table of art paths
+    cat = json.loads(art_paths.SPELL_CATALOG.read_text(encoding='utf-8'))
+    cat = cat if isinstance(cat, list) else cat.get('spells', cat.get('definitions'))
+    by = {e['id']: e for e in cat}
+    ids = [form] + [f for f in by[form].get('fassung', []) if f > 0 and by.get(f, {}).get('own')]
+    return [(i, by[i].get('title', by[i]['name'])) for i in ids]
+
+
+def spell_grid(frames: list[Path], out: Path, crop: str, level: int, sheet_list=None, name='spellsheet', tag='', per=3, cols=2, shrink=2) -> str:
+    """Labelled grid for the spellsheet, formsheet and ownsheet scenes: `cols` entries per row, `per` moments each."""
     from PIL import ImageDraw
     SPELL_SHEET = sheet_list or globals()['SPELL_SHEET']
     w, h = (int(v) for v in crop.split('x'))
-    tw, th = w // 2, h // 2
-    sheet = Image.new('RGB', (tw * 6, (th + 14) * ((len(SPELL_SHEET) + 1) // 2)), (20, 20, 20))
+    tw, th = w // shrink, h // shrink
+    sheet = Image.new('RGB', (tw * per * cols, (th + 14) * ((len(SPELL_SHEET) + cols - 1) // cols)), (20, 20, 20))
     d = ImageDraw.Draw(sheet)
-    for i, p in enumerate(frames[:3 * len(SPELL_SHEET)]):
+    for i, p in enumerate(frames[:per * len(SPELL_SHEET)]):
         im = Image.open(p).convert('RGB')
         x0, y0 = max(0, (im.width - w) // 2), max(0, (im.height - h) // 2)
         im = im.crop((x0, y0, x0 + w, y0 + h)).resize((tw, th), Image.NEAREST)
-        k, m = i // 3, i % 3
-        x, y = ((k % 2) * 3 + m) * tw, (k // 2) * (th + 14)
+        k, m = i // per, i % per
+        x, y = ((k % cols) * per + m) * tw, (k // cols) * (th + 14)
         sheet.paste(im, (x, y + 14))
         if m == 0:
             d.text((x + 3, y + 1), f'{SPELL_SHEET[k][0]} {SPELL_SHEET[k][1]} L{level}{tag}', fill=(240, 220, 150))
@@ -332,6 +347,9 @@ def main():
         els = ['Feuer', 'Eis', 'Blitz', 'Wind', 'Erde', 'Licht', 'Dunkel']
         info['formsheet'] = spell_grid(frames, work, cfg['crop'], max(1, min(9, a.spell_level)), FORM_SHEET, 'formsheet',
                                        ' ' + (els[a.element] if 0 <= a.element < 7 else 'Stahl'))
+    if a.scene == 'ownsheet':
+        form = a.ability if a.ability > 0 else 407
+        info['ownsheet'] = spell_grid(frames, work, cfg['crop'], max(1, min(9, a.spell_level)), own_sheet(form), 'ownsheet', per=4, cols=1, shrink=1)
     for p in frames:
         p.unlink()
     info.update(scene=a.scene, macros=macros, seconds=round(time.time() - started), status='PASS', exceptions=result.get('exceptions'))

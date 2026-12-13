@@ -28,11 +28,12 @@ if(variable_instance_exists(id,"troom_dummy") && troom_dummy){troom_dummy_step(m
 if (hp <= 0) {
     // Explicit self: the bare name resolves to the master_skeleton script asset (always truthy).
     var shard=instance_create_layer(x, y, "Instances", ObjectElementParticle); // elemental particle: experience and element
-    fx_enemy_death(id,shard.element); // the body dissolves into the element of its particle (visual only)
+    var swallowed=variable_instance_exists(id,"fm_swallowed") && fm_swallowed; // the Abgrund took it: no burst, no body (scripts/form_flaeche)
+    if(!swallowed)fx_enemy_death(id,shard.element); // the body dissolves into the element of its particle (visual only)
     if(variable_instance_exists(id,"shatter_until") && shatter_until>=global.round_seconds)spell_shatter(id); // frozen by the nova: shards (choice rank 3)
     spell_event_kill(id); // souls, poison that jumps on, the risen elite (scripts/abilities_v3)
     if(self.elite)elite_on_death(id);
-    if(self.master_skeleton && (!self.elite || self.guardian_kind!=""))master_skeleton_remains(id); // a guardian falls with its death strip
+    if(self.master_skeleton && (!self.elite || self.guardian_kind!="") && !swallowed)master_skeleton_remains(id); // a guardian falls with its death strip
     if(self.guardian_kind!="")guardian_wake(id,false); // felled in one blow while resting: its escorts rise all the same
     else if(self.dormant && instance_exists(guardian_of))guardian_wake(guardian_of); // a resting escort felled in one blow wakes its group
     global.run_kills++;

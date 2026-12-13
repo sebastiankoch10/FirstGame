@@ -1,6 +1,6 @@
 ---
 tags: [design, vfx, technikbuch, farben]
-updated: 2026-12-10
+updated: 2026-12-12
 ---
 # Techniken & Farben (Technikbuch, K46)
 
@@ -210,7 +210,7 @@ Wiederverwendbare Teile, die in mehreren Grundtechniken vorkommen. Codex zeichne
 | Glutwind | Strom wehender Teilchen, der mit der Bewegung zieht | Flug (Stufe 6), Fläche, Wirbel | Feueratem des Drachen |
 | Spiralstrang | Strang, der sich um einen Kern windet (hinten und vorn getrennt) | Strahl, Wirbel | fehlt (Feuerstrahl ohne Stränge) |
 | Lichtsäule | senkrechter Lichtstrahl mit Kern | Fall, Beschwörung | Sonnenurteil (Bogen von Codex, seit 04.12.) |
-| Bodenmal | Brand-, Frost- oder Giftmal, das verblasst | Einschlag, Strahl, Fläche, Beschwörung | Glutspur |
+| Bodenmal | Brand-, Frost- oder Giftmal, das verblasst | Einschlag, Strahl, Fläche, Beschwörung | Glutfeld |
 | Verästelung | Zickzack-Kern mit kurzen Zweigen | Kette | Kettenblitz (dünn, überarbeiten) |
 | Kristallsprung | Kristalle brechen starr auf und kippen | Welle, Aura | Frostnova (Scheibe, überarbeiten) |
 | Rauch | dunkler, langsamer Dunst, der aufsteigt und vergeht | Einschlag, Flug, Wirbel, Beschwörung | kein eigener Baustein |
@@ -263,7 +263,7 @@ Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Licht, Wetter & 
 ## 5. Attacke → Techniken
 **Soll** ist die Zusammensetzung aus diesem Buch; **heute** ist die Bewertung der Aufnahmen vom 04.12. („nicht geprüft“ = noch nicht aufgenommen). Die Rangstufen folgen 2.x; Rang 9 zeigt seit 05.12. die Stufe 6 (Haki ist entfernt). **Maßstab (seit 05./06.12.):** Jeder Bogen wird 1 : 1 gezeichnet, größere Flächen bekommen mehrere Stücke, alles steht im Raum ([[Visuelles Leitbild & Animation]] 8.3, 8.4); was heute noch per Code gezeichnet ist, nennt [[Effekt-Bestand]].
 
-**Zweite Lieferung (04.12.):** im Spiel, außer Klingenwirbel und der Front für den Flügelsturm (Widerspruch zur Trefferform, Entscheidung beim Nutzer). Glutspur und der vorgeschlagene Klon/Nachbild sind nicht geliefert.
+**Zweite Lieferung (04.12.):** im Spiel, außer Klingenwirbel und der Front für den Flügelsturm (Widerspruch zur Trefferform, Entscheidung beim Nutzer). Der vorgeschlagene Klon/Nachbild ist nicht geliefert (die Glutspur gibt es seit 12.12. nicht mehr).
 
 ### 5.1 Aktive Fähigkeiten (12)
 | Fähigkeit | Element | Soll | Heute |
@@ -277,7 +277,6 @@ Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Licht, Wetter & 
 | Klingenwirbel | Wind | Aura (kreisende Klingen als Schlagbögen); Abschluss Flug | Quelle `klingenwirbel` nicht eingebaut (zwei/vier Klingen gegen drei im Spiel, Widerspruch); bisherige Zeichnung |
 | Bebenschritt | Erde | Welle (Bodenriss) mit Brockenwurf und Staubkranz | Faust: Fall und Einschlag mit Staubkranz von Codex, brauchbar; Riss als Bodenwelle Erde von Codex (04.12.), brauchbar |
 | Seelenernte | Dunkelheit | Beschwörung (Seelen) → Flug im Schwarm → Einschlag klein | Flug und kleiner Einschlag von Codex, brauchbar |
-| Glutspur | Feuer | Fläche als Spur (Bodenmal, Glutwind, Nachglühen) | nicht geprüft |
 | Frostlanze | Eis | Flug gerade (Schweif) → Einschlag klein mit Kristallsprung | Flug von Codex, brauchbar (klein); Kristallsprung fehlt |
 | Sturmtotem | Blitz | Beschwörung (Totem) → Kette zu den Zielen | Figur von Codex, brauchbar; Erscheinen und Vergehen mit Beschwörung (04.12.) |
 

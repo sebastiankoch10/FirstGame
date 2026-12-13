@@ -1,15 +1,15 @@
 {
+  "passed": true,
+  "checks": 30.0,
+  "failures": [],
   "metrics": {
     "samurai_cells": 88.0,
     "hero_cells": 88.0,
     "arcanist_cells": 88.0,
     "ranger_cells": 88.0
   },
-  "passed": true,
-  "checks": 30.0,
-  "failures": [],
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\visual\\20261212-183419",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\visual\\20261213-013509",
   "exceptions": [],
   "captures": [
     "Mage-figure.png",

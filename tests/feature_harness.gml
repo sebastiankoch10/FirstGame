@@ -926,7 +926,7 @@ function ft_controller_tick() {
             // --- pool and slots
             ft_check(!variable_global_exists("spell_legacy_mode") && spell_slot_limit(true)==3 && spell_slot_limit(false)==3,"three active and three passive slots (04.12.2026, four since 02.12.)");
             var pool_a=0,pool_p=0,cat=spell_catalog();for(var i=0;i<array_length(cat);i++)if(spell_in_pool(cat[i])){if(cat[i].type==1)pool_a++;else pool_p++;}
-            ft_check(pool_a==10 && pool_p==5 && array_length(cat)==39,"the pool offers the ten active and five passive forms (K54, 10.12.2026); the 24 abilities of before stay as their Fassungen");
+            ft_check(pool_a==10 && pool_p==5 && array_length(cat)==44,"the pool offers the ten active and five passive forms (K54, 10.12.2026); 23 abilities of before stay as their Fassungen, six own abilities of the Flaeche (K62)");
             global.choice_rng=4711;var outside=0,seen_ids=[];
             repeat(60){spell_choices_v2("chest");for(var i=0;i<array_length(global.spell_options);i++){var oid=global.spell_options[i].id;if(oid>0){if(!spell_in_pool(GetSpellData(oid)))outside++;if(!array_contains(seen_ids,oid))array_push(seen_ids,oid);}}}
             global.game_paused=false;global.chest_collected=false;global.levelup_active=false;global.spell_options=[];
@@ -1398,16 +1398,16 @@ function ft_controller_tick() {
             }
             break;
         }
-        case 17: { // twelve new abilities (scripts/abilities_v3): every change of every choice rank, with its own trigger
-            var f=global.ft_frame,SIDS=[119,120,121,122,123,124,307,308,309,310,311,312];
+        case 17: { // eleven new abilities (scripts/abilities_v3; Glutspur 122 is gone since K62): every change of every choice rank, with its own trigger
+            var f=global.ft_frame,SIDS=[119,120,121,123,124,307,308,309,310,311,312];
             if(f==1){
                 var kept=true;for(var i=0;i<array_length(SIDS);i++)if(!is_struct(GetSpellData(SIDS[i])))kept=false;
-                ft_check(kept && array_length(troom_spell_ids(true))==10 && array_length(troom_spell_ids(false))==5,"the twelve abilities of 02.12.2026 stay as Fassungen; the pool and the test room hold the 10 + 5 forms (K54)");
+                ft_check(kept && array_length(troom_spell_ids(true))==10 && array_length(troom_spell_ids(false))==5,"eleven abilities of 02.12.2026 stay as Fassungen; the pool and the test room hold the 10 + 5 forms (K54)");
                 global.ft_nc=0;global.ft_nf=0;global.ft_nfail="";global.ft_nmark=false;global.ft_nx=pl.x;global.ft_ny=pl.y;dev_cheats().god=false;
             }
             if(f>=2) {
                 var c=global.ft_nc;
-                if(c>=72){ft_check(global.ft_nfail=="","new abilities: all 72 changes work with their trigger and leave their trace"+(global.ft_nfail=="" ? "" : " (missing: "+global.ft_nfail+")"));
+                if(c>=66){ft_check(global.ft_nfail=="","new abilities: all 66 changes work with their trigger and leave their trace"+(global.ft_nfail=="" ? "" : " (missing: "+global.ft_nfail+")"));
                     ft_clear();global.active_spells=[];global.passive_spells=[];spell_variant_reset();ab3_reset();global.spell_fields=[];global.spell_pillars=[];pl.x=global.ft_nx;pl.y=global.ft_ny;pl.hp=pl.max_hp;dev_cheats().god=false;
                     global.ft_stage=18;global.ft_frame=0;break;}
                 var sid=SIDS[c div 6],rank=3*((c mod 6) div 2+1),ab=(c mod 2)==0 ? "a" : "b",vf=global.ft_nf,act=sid<300;
@@ -1426,7 +1426,6 @@ function ft_controller_tick() {
                 if(sid==119)global.ab3.whirl_t=max(global.ab3.whirl_t,2); // the blades keep turning through the combo finishes
                 if(vf==4 || vf==8 || vf==12 || vf==16 || vf==24 || vf==28){spell_event_combo(pl);}
                 if(sid==121 && vf==3)with(ObjectMonster)if(max_hp<=1)apply_attack_damage(id,10,pl,0);
-                if(sid==122 && vf<40){pl.x+=6;}
                 if(sid==124 && key=="two" && vf==10){pl.x+=120;global.active_spells[0].cooldown_timer=0;cast_spell(global.active_spells[0],noone);pl.x-=120;} // the second pole where the hero went, the first stays
                 if(sid==121 && key=="raise" && vf==6)with(ObjectMonster)if(elite_is(id)){hp=0;}
                 // passives: the enemies stand at the hero and hit her; the golem slams around itself (50 px), so for it they
@@ -1445,7 +1444,6 @@ function ft_controller_tick() {
                     case "three":case "hunger":case "thread":case "shield":mk=hasf("souls") || A.souls>0;break;
                     case "curse":mk=hasf("cursering") || hasf("souls");break;
                     case "raise":mk=hasf("summon");break;
-                    case "fuse":case "veil":case "wall":case "circle":case "feathers":case "inferno":mk=sid==122 ? array_length(A.trail)>0 || hasf("field") : true;break;
                     case "trident":var n=0;for(var i=0;i<array_length(F);i++)if(F[i].kind=="flance")n++;if(n>=3)mk=true;break;
                     case "glacier":mk=hasf("frost") || hasf("flance");break;
                     case "two":mk=array_length(A.totems)==2 && abs(A.totems[1].x-A.totems[0].x-120)<1 && A.totems[0].t>0;break; // user 08.12.2026
@@ -1667,8 +1665,11 @@ function ft_controller_tick() {
             if(f==40){
                 ft_check(run_stats_get(103).casts>global.ft_rx_cast,"the partner of a fusion casts on its own clock");
                 ft_w3_checks(); // the camera of the 3D level 2 (scripts/world3d)
-                ft_clear();global.active_spells=[];rx_reset();global.spell_fields=[];dev_cheats().god=false;global.ft_stage=20;global.ft_frame=0;
+                ft_clear();global.active_spells=[];rx_reset();global.spell_fields=[];pl.weapon_cooldown=max(pl.weapon_cooldown,90); // no new blow of the hero
             }
+            // the guard place comes a second later: a blow the hero had already wound up was released into the next stage and
+            // felled two resting escorts (it showed when the abilities stage became shorter, K62)
+            if(f==100){dev_cheats().god=false;global.ft_stage=20;global.ft_frame=0;}
             break;
         }
         case 20: { // guard places (scripts/guardians), life of the bosses and elites (07.12.2026); once, not per class
@@ -1691,7 +1692,7 @@ function ft_controller_tick() {
             }
             var g=global.ft_guard;
             if(f==60) {
-                ft_check(instance_exists(g) && g.dormant && g.x==global.ft_guard_x && g.y==global.ft_guard_y && g.guardian_wake_t<0,"a resting guardian stands still and does not attack");
+                ft_check(instance_exists(g) && g.dormant && g.x==global.ft_guard_x && g.y==global.ft_guard_y && g.guardian_wake_t<0,"a resting guardian stands still and does not attack ("+(instance_exists(g) ? string(g.dormant)+" "+string(g.guardian_wake_t)+" "+string(g.x-global.ft_guard_x)+" "+string(g.y-global.ft_guard_y)+" hp "+string(g.hp-g.rest_hp)+" stun "+string(g.hit_stun)+" slow "+string(g.slow_time)+" shock "+string(g.shock_time)+" burn "+string(g.burn_time) : "gone")+")");
                 with(ObjectMonster)if(guardian_of==g){hp-=1;break;} // one blow on an escort
             }
             if(f==64) {
@@ -1762,9 +1763,12 @@ function ft_controller_tick() {
                 map_marker_add(pl.x+2400,pl.y-700);map_marker_add(pl.x+180,pl.y+60); // one off screen, one on it: for the picture of the HUD
             }
             if(f==4)global.ft_shot="hud-markers";
-            if(f==6){global.map_marker_state=undefined;global.ft_stage=13;global.ft_frame=0;}
+            if(f==6){global.map_marker_state=undefined;global.ft_stage=22;global.ft_frame=0;}
             break;
         }
+        case 22: // K62, the abilities of their own of the form Flaeche (scripts/form_flaeche); once
+            if(global.ft_frame==1){ft_flaeche_checks(pl);global.ft_stage=13;global.ft_frame=0;}
+            break;
         case 13: // test helpers of the options tab, then the end of the run
             if(global.ft_frame==1) {
                 var ch=dev_cheats();
@@ -1868,4 +1872,80 @@ function ft_w3_checks() {
     ft_check(bmi[2]==bm_one && bmi[3]==bm_inv_src_alpha,"w3: normal blending keeps coverage in alpha while the pixel layer is drawn ("+string(bmi)+")");
     ft_check(bmo[0]==bm_src_alpha && bmo[1]==bm_inv_src_alpha && bmo[2]!=bm_one,"w3: outside the pixel layer blending is GameMaker's own ("+string(bmo)+")");
     global.w3=keep;
+}
+/// K62, package Flaeche (scripts/form_flaeche): the seven abilities of the form, each with what its text promises. The
+/// simulation is stepped by hand (fm_step); the steps of the enemies do not run in between, so a death is reported the
+/// way their step reports it (spell_event_kill).
+function ft_flaeche_checks(_pl) {
+    var keep_a=global.active_spells,keep_p=global.passive_spells,keep_c=_pl.crit_chance,keep_t=global.round_seconds,s=ft_free_spot(220),sx=s[0],sy=s[1];
+    _pl.crit_chance=0;
+    var cast=function(_el,_t){ // a fresh Flaeche of element _el (-1 the Dornenfeld) at enemy _t; returns its effect
+        fm_reset();global.active_spells=[];learn_spell(407);var en=spell_entry(407);if(_el>=0)fm_give(en,_el);en.cooldown_timer=0;
+        ObjectPlayer.crit_chance=0; // learning applies the passives again: the hero's chance for a critical hit is back
+        return cast_spell(en,_t) ? fm_state().fx[0] : undefined;};
+    var run=function(_sec){ObjectPlayer.crit_chance=0;repeat(round(_sec/.05)){global.round_seconds+=.05;fm_step(.05);}};
+    // --- catalogue, entry, card
+    var FA=[660,661,662,663,664,118,666],okf=true;for(var i=0;i<7;i++)if(fm_fassung(407,i)!=FA[i])okf=false;
+    ft_check(okf && fm_own(660) && fm_own(666) && !fm_own(407) && !fm_own(118) && is_undefined(GetSpellData(122)) && is_undefined(GetSpellData(665)) && spell_title(407)=="Dornenfeld" && spell_title(663)=="Windkaefig",
+        "Flaeche: every element has an ability of its own (Sonnenurteil stays for light), Glutspur is gone");
+    ft_clear();fm_reset();global.active_spells=[];global.passive_spells=[];
+    learn_spell(407);learn_spell(407);var e=spell_entry(407),pv=fm_preview(e,1);
+    ft_check(is_struct(e) && pv.id==661 && pv.name=="Winterkreis" && fm_give(e,0) && e.id==660 && e.name==GetSpellData(660).name && e.level==2 && fm_el(660)==0 && spell_entry(660)==e && fm_give(e,1) && e.id==661 && fm_el(661)==1,
+        "Flaeche: an element turns the Dornenfeld into its ability (rank kept), another element into the next one");
+    var saw=false,again=false;global.choice_rng=11;
+    repeat(40){spell_choices_v2("levelup");for(var i=0;i<array_length(global.spell_options);i++){var o=global.spell_options[i];if(o.id==661)saw=true;if(o.id==407)again=true;}global.game_paused=false;global.levelup_active=false;}
+    global.spell_options=[];
+    ft_check(saw && !again && learn_spell(661) && e.level==3,"Flaeche: a level up offers the next rank of the ability the entry has become, never the form again");
+    var ic0=spell_icon_source(407,-1),ic1=spell_icon_source(662),vt=spell_values_text(662,1);
+    ft_check(is_array(ic0) && is_array(ic1) && ic0[1]==0 && ic1[1]==3 && string_pos("Wirkdauer",vt)>0 && string_pos("Element ",vt)==0,"Flaeche: an own ability shows the icon of its element and its own numbers, not the shared element line");
+    // --- Dornenfeld
+    ft_clear();var a=ft_spawn_dummy(sx,sy),b=ft_spawn_dummy(sx+50,sy),c=ft_spawn_dummy(sx+200,sy),f=cast(-1,a);
+    run(.15);var d1=99999-a.hp;run(3.2);
+    ft_check(is_struct(f) && f.mode==-1 && d1>0 && 99999-a.hp==6*d1 && b.hp==a.hp && c.hp==99999 && array_length(fm_state().fx)==0 && a.rx_el==-1,
+        "Dornenfeld: six hits in three seconds for everyone inside, none outside, no element ("+string(d1)+", "+string(99999-a.hp)+")");
+    // --- Flaechenbrand
+    ft_clear();a=ft_spawn_dummy(sx,sy);f=cast(0,a);var r0=f.r,w=ft_spawn_dummy(sx+round(r0*.8),sy);w.hp=1;w.max_hp=1;b=ft_spawn_dummy(w.x,sy);run(.15);
+    ft_check(f.mode==0 && w.hp<=0 && a.burn_time>0 && a.burn_spell_id==660 && a.rx_el==0,"Flaechenbrand: the fire hits, sets its enemies alight and marks them with fire");
+    var wx=w.x;spell_event_kill(w);instance_destroy(w);var F=fm_state().fx;
+    ft_check(array_length(F)==2 && F[1].gen==1 && abs(F[1].r-r0*.7)<.01 && F[1].x==wx,"Flaechenbrand: who dies in the fire leaves a new, smaller fire at that place");
+    var hits=0,last=b.hp;repeat(40){global.round_seconds+=.05;fm_step(.05);if(b.hp<last){hits++;last=b.hp;}} // b stands in both fires
+    ft_check(hits>=3 && hits<=4,"Flaechenbrand: overlapping fires burn as one, one hit per half second ("+string(hits)+" in two seconds)");
+    var w2=ft_spawn_dummy(sx+r0+14,sy);spell_event_kill(w2);instance_destroy(w2); // inside the new fire only
+    var w3=ft_spawn_dummy(sx+r0*1.5+14,sy);spell_event_kill(w3);instance_destroy(w3); // inside the third fire only
+    F=fm_state().fx;
+    ft_check(array_length(F)==3 && F[2].gen==2 && abs(F[2].r-r0*.49)<.01,"Flaechenbrand: a new fire spreads once more, then the blaze ends ("+string(array_length(F))+" fires)");
+    ft_clear();a=ft_spawn_dummy(sx,sy);f=cast(0,a);run(.1);
+    for(var i=0;i<12;i++){var wk=ft_spawn_dummy(sx+lengthdir_x(f.r*.9,i*30),sy+lengthdir_y(f.r*.9,i*30));spell_event_kill(wk);instance_destroy(wk);}
+    ft_check(f.kids==8 && array_length(fm_state().fx)==9,"Flaechenbrand: at most eight new fires per cast ("+string(f.kids)+")");
+    // --- Winterkreis
+    ft_clear();a=ft_spawn_dummy(sx,sy);b=ft_spawn_dummy(sx+70,sy);f=cast(1,a);run(.7);var bh=99999-b.hp;
+    ft_check(f.mode==1 && bh>0 && b.slow_time>0 && b.slow_factor==.6 && a.hp==99999 && b.rx_el==1,"Winterkreis: the frost comes from the rim: the outer enemy is hit and slowed, the one in the middle not yet");
+    run(f.hold-.7+.1);
+    ft_check(f.done && a.hp<99999 && a.elem_frozen_until>global.round_seconds+1.5 && a.hit_stun>=1.9 && a.elem_freeze_lock>a.elem_frozen_until && 99999-b.hp>bh*4,
+        "Winterkreis: as the circle closes everyone inside is hit hard and frozen ("+string(bh)+", "+string(99999-b.hp)+")");
+    // --- Spannungsfeld
+    ft_clear();a=ft_spawn_dummy(sx,sy);f=cast(2,a);run(.15);var one=99999-a.hp;
+    ft_clear();var Q=[];for(var i=0;i<6;i++)array_push(Q,ft_spawn_dummy(sx+lengthdir_x(40,i*60),sy+lengthdir_y(40,i*60)));f=cast(2,Q[0]);run(.15);var six=99999-Q[0].hp;
+    ft_check(f.mode==2 && one>0 && six>=one*4 && six<=one*5+2 && 99999-Q[4].hp==six && Q[3].shock_time>0 && array_length(f.arcs)==6 && Q[1].rx_el==2,
+        "Spannungsfeld: the more enemies stand in it, the more damage for each, up to five times ("+string(one)+" alone, "+string(six)+" among six; "+string(99999-Q[4].hp)+" shock "+string(Q[3].shock_time)+" arcs "+string(array_length(f.arcs))+" el "+string(Q[1].rx_el)+")");
+    // --- Windkaefig
+    ft_clear();a=ft_spawn_dummy(sx,sy);b=ft_spawn_dummy(sx+130,sy);f=cast(3,a);var rr=f.r;run(.05);
+    a.x=sx+rr+5;b.x=sx+rr-30;var ah=a.hp;run(.05);
+    ft_check(f.mode==3 && abs(a.x-(sx+rr-8))<.01 && abs(b.x-(sx+rr+8))<.01,"Windkaefig: who was inside cannot leave, who was outside cannot enter ("+string(a.x-sx)+", "+string(b.x-sx)+")");
+    var c2=ft_spawn_dummy(sx+20,sy);run(.5);
+    ft_check(a.hp<ah && b.hp<99999 && c2.hp==99999 && a.rx_el==3,"Windkaefig: who touches the wall is hit, who stays away from it is not");
+    run(f.dur);a.x=sx+rr+40;run(.1);
+    ft_check(array_length(fm_state().fx)==0 && abs(a.x-(sx+rr+40))<.01,"Windkaefig: when the wind is gone the way is free again");
+    // --- Treibsand
+    ft_clear();a=ft_spawn_dummy(sx+30,sy);b=ft_spawn_dummy(sx+220,sy);f=cast(4,a);run(.05);a.x+=10;b.x+=10;run(.05);
+    ft_check(f.mode==4 && abs(a.x-(sx+33))<.01 && abs(b.x-(sx+230))<.01 && a.slow_time<=0 && array_length(f.sunk)==1,"Treibsand: who stands in the sand keeps a third of every step, without the mark of frost ("+string(a.x-sx)+")");
+    run(2.5);var mid=a.hp;run(f.hold-2.6+.1);
+    ft_check(mid==99999 && f.done && a.hp<99999 && a.hit_stun>=.5 && a.rx_el==4 && b.hp==99999,"Treibsand: no damage while it holds, then the sand closes with one heavy blow that staggers ("+string(99999-a.hp)+")");
+    // --- Abgrund
+    ft_clear();a=ft_spawn_dummy(sx,sy);f=cast(6,a);var weak=f.dmg*1.5;w=ft_spawn_dummy(sx+30,sy);w.hp=weak;w.max_hp=weak;
+    var el=ft_spawn_dummy(sx-30,sy);elite_force(el,[]);el.max_hp=99999;el.hp=weak;
+    run(.5);
+    ft_check(f.mode==6 && abs(f.r0*.6+6-f.r)<.01 && f.eaten==1 && w.hp<=0 && el.hp>0 && el.x==sx-30 && a.hp<99999 && !variable_instance_exists(a,"fm_pit") && a.rx_el==6,
+        "Abgrund: a weak normal enemy is swallowed and the pit grows; an elite and a strong enemy only take its damage ("+string(f.eaten)+", "+string(f.r)+")");
+    ft_clear();fm_reset();global.active_spells=keep_a;global.passive_spells=keep_p;_pl.crit_chance=keep_c;global.round_seconds=keep_t;apply_passives(_pl);
 }

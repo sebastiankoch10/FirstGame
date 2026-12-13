@@ -190,11 +190,13 @@ function spell_ui_icon(_sid,_x,_y,_size,_single=false,_el=-2) {
 }
 /// Icon sprite and frame of ability _sid: [sprite, frame], or undefined. The icons of the forms (K54) have one frame per
 /// element (0 steel, 1-7 fire ... dark, tests/tools/art/build_form_icons.py): the element of the entry, or _el (-1 steel,
-/// -2 the entry's) for a card that shows what the form becomes.
+/// -2 the entry's) for a card that shows what the form becomes. An own ability of a form (K62) names its frame in the
+/// catalog (icon_frame).
 function spell_icon_source(_sid,_el=-2) {
     var ab=asset_get_index("icon_ab_"+string(_sid));if(sprite_exists(ab))return [ab,icon_variant(ab)];
     var d=GetSpellData(_sid);if(!is_struct(d))return undefined;
     var spr=asset_get_index(d.icon_sprite_name);if(!sprite_exists(spr))return undefined;
+    if(variable_struct_exists(d,"icon_frame"))return [spr,clamp(d.icon_frame,0,sprite_get_number(spr)-1)];
     if(!fm_is(_sid))return [spr,0];
     var el=_el==-2 ? fm_el(_sid) : _el;return [spr,clamp(el+1,0,sprite_get_number(spr)-1)];
 }

@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, grafik, animation, referenz]
-updated: 2026-12-10
+updated: 2026-12-13
 status: verbindlich (Fachgebiet Art Direction, Darstellung, Animationsqualität)
 ---
 # Visuelles Leitbild & Animation
@@ -400,7 +400,7 @@ Ein Regelwerk für alles Sichtbare an Angriffen, Fähigkeiten und Gefahren. Es g
 - **Ferne** (hinten, zuerst gezeichnet): weiches Licht auf dem Boden, Dunst, Schatten, Bodenmal; klein in der Deckkraft, langsam.
 - **Kern** (Mitte): die Form der Attacke (Geschoss, Bogen, Säule, Welle) mit Kern, Licht und Körper der Rampe; gezeichnet von Codex.
 - **Nähe** (vorn, zuletzt): Funken, Brocken, Splitter, Glutwind; klein, hell, schnell, mit kurzen Spuren.
-- **Nie eine flache Fläche, nie Randlinien.** Eine Trefferfläche zeigt sich durch Ebenen und Teilchen, nicht durch Umriss oder Füllung (M1, M2).
+- **Nie eine flache Fläche, nie Randlinien.** Eine Trefferfläche zeigt sich durch Ebenen und Teilchen, nicht durch Umriss oder Füllung (M1, M2). *Ausnahme seit 13.12.2026: Die eigenen Fähigkeiten der Formen (K62) zeigen Rand und Füllung, wo ihr gewähltes Konzeptbild sie zeigt ([[Formen & Elemente]] 7, [[DECISIONS]]).*
 - **Eine Darstellung je Attacke:** Zeigt ein Codex-Bogen eine Attacke, entfallen alle älteren Bilder derselben Attacke (M6).
 - **Ein Aussehen für alle Effekte (Nutzer 05.12.2026):**
   - **Eine Pixelgröße:** Jeder Effekt hat die Pixelgröße der Figuren (ein Artpixel = eine Welteinheit), eigene wie die der Gegner und Bosse.

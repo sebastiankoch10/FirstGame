@@ -61,7 +61,7 @@ SCRIPT_RULES = [
     (r'^(review_center|review_registry_data|test_room)$', 'Skripte/Entwicklung_Review'),
     (r'^(hazard_fx|fx_attacks|hazard_looks|hazard_depth|dragon_ultimate)$', 'Skripte/Kampf_und_Klassen'),
     (r'^(master_combat|class_weapons|combat_feedback|attack_telegraph|attack_timeline|hit_bands|arcanist_fox|samurai_heavy|heavy_tips|foe_heavy)$', 'Skripte/Kampf_und_Klassen'),
-    (r'^(spell|spell_v2|spell_v2_catalog|spell_vfx|spell_world_v2|spell_choices_v2|spell_ui_v2|cast_spell|get_spell_data|spell_autocast|run_spell_stats|handle_chest_selection|passives_v3|spell_variants|abilities_v3|combo_charges|reactions|forms)$',
+    (r'^(spell|spell_v2|spell_v2_catalog|spell_vfx|spell_world_v2|spell_choices_v2|spell_ui_v2|cast_spell|get_spell_data|spell_autocast|run_spell_stats|handle_chest_selection|passives_v3|spell_variants|abilities_v3|combo_charges|reactions|forms|form_\w+)$',
      'Skripte/Zauber'),
     (r'^(boss_|boss3d$|dragon_|dragon3d$|hydra_)', 'Skripte/Bosse'),
     (r'^(master_skeleton|survivor_balance|forest_enemies|guardians|bullet_patterns)$', 'Skripte/Gegner'),

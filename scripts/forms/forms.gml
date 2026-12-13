@@ -8,16 +8,21 @@
 /// form, a pixel swarm around it shows the element (fire rises and flickers, ice stands in a grid with cold breath,
 /// lightning jumps, wind curls, earth sinks in grains, light twinkles in place, darkness is pulled in); steel without one.
 /// Values: catalog (tests/tools/build_spell_v2_catalog.py), fm_pv_values and fm_el_cfg; first values, untested.
+/// K62 (user 12.12.2026, docs/Design/Formen & Elemente.md): every form and every pair of form and element becomes an
+/// ability of its own with its own name and behaviour, built form by form in scripts/form_<key> (ids 600-799, catalog
+/// field own; fm_own). An own ability does what its text says: the shared element extras (fm_el_hit) are not added.
 #macro FM_FX_MAX 72
 #macro FM_SHOTS_MAX 48
 
 // ---------------- data ----------------
 function fm_reset() {
-    global.fm={fx:[],shots:[],souls:[],proc:false,arc_t:-1,light_t:-9,light_sum:0,seed:0,aura_t:0,
+    global.fm={fx:[],shots:[],souls:[],proc:false,arc_t:-1,light_t:-9,light_sum:0,seed:0,aura_t:0,stepn:0,
         shield:{cur:0,max:0,calm:99,flash:0,fill:0},wisp:{x:0,y:0,t:0,on:false},roll:{x:0,y:0,on:false}};
 }
 function fm_state() {if(!variable_global_exists("fm") || !is_struct(global.fm))fm_reset();return global.fm;}
 function fm_is(_sid) {return (_sid>=401 && _sid<=410) || (_sid>=501 && _sid<=505);}
+/// An own ability of a form (K62): its behaviour lives in scripts/form_<key>, the shared element extras do not apply.
+function fm_own(_sid) {var d=GetSpellData(_sid);return is_struct(d) && variable_struct_exists(d,"own") && d.own;}
 function fm_key(_sid) {var d=GetSpellData(_sid);return (is_struct(d) && variable_struct_exists(d,"form_key")) ? d.form_key : "";}
 /// The form an ability belongs to: itself for a form, the form of a classic Fassung, -1 for the rest.
 function fm_form_of(_sid) {if(fm_is(_sid))return _sid;var d=GetSpellData(_sid);return (is_struct(d) && variable_struct_exists(d,"form")) ? d.form : -1;}
@@ -128,6 +133,7 @@ function fm_el_hit(_t,_dmg,_el,_sid) {
 }
 /// An enemy died (rx_on_death): a soul of darkness on it jumps to the nearest other enemy.
 function fm_on_death(_e) {
+    fm_flaeche_death(_e); // Flaechenbrand: who dies in the fire leaves a new one (scripts/form_flaeche)
     if(!variable_instance_exists(_e,"fm_soul_until") || _e.fm_soul_until<global.round_seconds)return;
     var S=fm_state(),C=fm_el_cfg();if(array_length(S.souls)>=24)return;
     var best=noone,bd=C.soul_range,ex=_e.x,ey=_e.y,me=_e.id;
@@ -178,7 +184,7 @@ function fm_cast(_spell,_target,_v) {
                 if(i>=array_length(L)){px+=lengthdir_x(30+20*(i mod 3),i*137);py+=lengthdir_y(30+20*(i mod 3),i*137);}
                 array_push(D,{x:px,y:py,at:.3+i*.15,done:false});}
             fm_fx_add({kind:"regen",x:tx,y:ty,drops:D,r:_v.radius,dmg:dmg,sid:sid,lv:lv,dur:.3+n*.15+.45,el:el});cue="skill_113";break;}
-        case "flaeche":fm_fx_add({kind:"flaeche",x:tx,y:ty,r:_v.radius,dmg:dmg,sid:sid,lv:lv,tick:.5,next:.1,dur:_v.duration,el:el});cue="magic_hit";break;
+        case "flaeche":cue=fm_flaeche_cast(sid,el,tx,ty,_v,lv);break; // seven abilities of their own (scripts/form_flaeche)
         case "wirbel":fm_fx_add({kind:"wirbel",x:tx,y:ty,r:_v.radius,dmg:dmg,sid:sid,lv:lv,tick:.25,next:.1,dur:_v.duration,el:el});cue="skill_114";break;
         case "welle":fm_fx_add({kind:"welle",x:ox,y:oy,dir:aim,r:_v.radius,span:50,dmg:dmg,sid:sid,lv:lv,hit:[],dur:.55,el:el});cue="nova_cast";break;
         case "beschwoerung":fm_fx_add({kind:"pillar",x:ox+(lengthdir_x(1,aim)>=0 ? -22 : 22),y:oy-4,r:_v.radius,n:_v.stages,dmg:dmg,sid:sid,lv:lv,tick:.6,next:.3,zaps:[],dur:_v.duration,el:el});cue="magic_hit";break;
@@ -214,8 +220,10 @@ function fm_pv_values_text(_sid,_lv) {
 function fm_pv_level(_sid) {return spell_level(_sid);}
 /// Lines of a form for cards and tooltips (spell_values_text): counts of the active forms and the element it carries.
 function fm_values_text(_sid,_v) {
+    if(fm_own(_sid))return fm_key(_sid)=="flaeche" ? fm_flaeche_text(_sid,_v) : ""; // own abilities name their own numbers (scripts/form_<key>)
     if(!fm_is(_sid))return "";
     var d=GetSpellData(_sid),k=fm_key(_sid),out="",lv=_v.level,el=fm_el(_sid);
+    if(k=="flaeche" && el<0)return fm_flaeche_text(_sid,_v);
     if(k=="geschoss" || k=="faecher")out+="\nGeschosse: "+string(_v.stages);
     else if(k=="regen")out+="\nEinschlaege: "+string(_v.stages);
     else if(k=="kette")out+="\nSpruenge: "+string(d.chain_base+floor((lv-1)/3)+round(d.final.chain*spell_final_share(d,lv)))+" | Sprungweite: "+string(round(_v.chain_range));
@@ -267,7 +275,7 @@ function fm_pv_step(_pl,_dt) {
 // ---------------- step ----------------
 function fm_step(_dt) {
     var S=fm_state();if(!instance_exists(ObjectPlayer))return;
-    var pl=ObjectPlayer;
+    var pl=ObjectPlayer;S.stepn++; // counts the steps, so effects can tell "the step before" (Treibsand)
     for(var i=array_length(S.fx)-1;i>=0;i--){var f=S.fx[i];f.age+=_dt;fm_fx_step(f,_dt);if(f.age>=f.dur)array_delete(S.fx,i,1);}
     for(var i=array_length(S.shots)-1;i>=0;i--){var s=S.shots[i],stp=s.spd*_dt*60;s.x+=lengthdir_x(stp,s.dir);s.y+=lengthdir_y(stp,s.dir);s.left-=stp;
         var E=spell_targets(s.x,s.y-10,10),hit=noone;
@@ -287,7 +295,8 @@ function fm_fx_step(_f,_dt) {
             for(var i=0;i<array_length(T);i++)if(!array_contains(_f.hit,T[i].id)){array_push(_f.hit,T[i].id);spell_v2_hit(T[i],_f.dmg,_f.sid,_f.lv);}
             if(_f.age<.32)light_own(_f.x,_f.y,cr+30,fm_col(_f.el,1),.5,.12);break;}
         case "regen":for(var i=0;i<array_length(_f.drops);i++){var dp=_f.drops[i];if(!dp.done && _f.age>=dp.at){dp.done=true;spell_v2_area(dp.x,dp.y-10,_f.r,_f.dmg,_f.sid,_f.lv);light_own(dp.x,dp.y,_f.r*1.6,fm_col(_f.el,1),.7,.2);}}break;
-        case "flaeche":case "wirbel":
+        case "flaeche":fm_flaeche_step(_f,_dt);break;
+        case "wirbel":
             _f.next-=_dt;if(_f.next<=0 && _f.age<_f.dur-.1){_f.next+=_f.tick;spell_v2_area(_f.x,_f.y-10,_f.r,_f.dmg,_f.sid,_f.lv);}
             light_own(_f.x,_f.y,_f.r*1.3,fm_col(_f.el,1),.35,.12);break;
         case "welle":{var cr=16+(_f.r-16)*min(1,_f.age/.45),T=spell_targets(_f.x,_f.y-10,cr+14);
@@ -324,6 +333,15 @@ function fm_q(_x,_y,_c,_a) {
     draw_vertex_colour(x0,y0,_c,_a);draw_vertex_colour(x0+1,y0,_c,_a);draw_vertex_colour(x0,y0+1,_c,_a);
     draw_vertex_colour(x0+1,y0,_c,_a);draw_vertex_colour(x0+1,y0+1,_c,_a);draw_vertex_colour(x0,y0+1,_c,_a);
 }
+/// A horizontal run of pixels from _x0 to _x1 (both drawn) in row _y as one quad, and a filled disc of such runs: for
+/// whole areas (a pit, a sheet of ice), where single pixels would be tens of thousands of vertices. Inside fm_pb/fm_pe.
+function fm_run(_x0,_x1,_y,_c,_a) {
+    if(_x1<_x0)return;if(global.fm_nv>=480){fm_pe();fm_pb();}
+    global.fm_nv+=6;var x0=floor(_x0),x1=floor(_x1)+1,y0=floor(_y);
+    draw_vertex_colour(x0,y0,_c,_a);draw_vertex_colour(x1,y0,_c,_a);draw_vertex_colour(x0,y0+1,_c,_a);
+    draw_vertex_colour(x1,y0,_c,_a);draw_vertex_colour(x1,y0+1,_c,_a);draw_vertex_colour(x0,y0+1,_c,_a);
+}
+function fm_disc(_cx,_cy,_r,_c,_a) {for(var yy=-floor(_r);yy<=floor(_r);yy++){var w=floor(sqrt(max(0,_r*_r-yy*yy)));fm_run(_cx-w,_cx+w,_cy+yy,_c,_a);}}
 function fm_line(_x0,_y0,_x1,_y1,_c,_a) {var n=max(1,ceil(max(abs(_x1-_x0),abs(_y1-_y0))));for(var i=0;i<=n;i++)fm_q(lerp(_x0,_x1,i/n),lerp(_y0,_y1,i/n),_c,_a);}
 /// A core line: shadow below, body at the rim, light and core in the middle (_w pixels to each side). The width runs
 /// along a pixel axis (vertical for flat lines, horizontal for steep ones): a normal at a slant left holes in the core.
@@ -406,8 +424,9 @@ function fm_shot_draw(_x,_y,_dir,_len,_el,_core,_t,_seed) {
     fm_pb();fm_bold(_x+bx*_len*.7,_y+by*_len*.7,_x+bx*2,_y+by*2,R,0,.75);fm_swarm(P,_x,_y,_el,_t,1,_seed,0);fm_dot(_x,_y,R,_core);fm_pe();
 }
 function fm_fx_draw(_f,_t,_w3,_L=2) {
+    if(_f.kind=="flaeche"){fm_flaeche_draw(_f,_t,_w3,_L);return;} // ground and upright parts of its own (scripts/form_flaeche)
     var R=fm_ramp(_f.el),P=[],sd=_f.seed,a=fm_fade(_f),g=_L!=1,up=_L!=0;
-    var gk=_f.kind=="arc" || _f.kind=="strahl" || _f.kind=="kette" || _f.kind=="nova" || _f.kind=="flaeche" || _f.kind=="wirbel" || _f.kind=="welle" || _f.kind=="burst";
+    var gk=_f.kind=="arc" || _f.kind=="strahl" || _f.kind=="kette" || _f.kind=="nova" || _f.kind=="wirbel" || _f.kind=="welle" || _f.kind=="burst";
     if(gk ? !g : (_f.kind=="spark" && !up))return; // whole ground kinds / the upright sparks; regen, pillar and schritt split below
     switch(_f.kind) {
         case "spark":{var u=_f.age/_f.dur;for(var i=0;i<10;i++){var ang=fm_h(i,sd)*360,r=2+u*(5+fm_h(i+3,sd)*6);array_push(P,_f.x+lengthdir_x(r,ang),_f.y+lengthdir_y(r,ang));}
@@ -436,12 +455,6 @@ function fm_fx_draw(_f,_t,_w3,_L=2) {
                     for(var s=0;s<20;s++){var ang=fm_h(s+i*30,sd)*360,r2=rr*(.3+.7*fm_h(s+i*30+5,sd));array_push(Q,dp.x+lengthdir_x(r2,ang),dp.y-10+lengthdir_y(r2,ang));}
                     fm_pb();fm_ring(dp.x,dp.y-10,rr,R[0],1-u);fm_ring(dp.x,dp.y-10,rr+1,R[2],.7*(1-u));fm_swarm(Q,dp.x,dp.y-10,_f.el,_t,1-u,sd+i);fm_pe();}}
             if(_w3)w3_ground();break;}
-        case "flaeche":{
-            var cx=_f.x,cy=_f.y-10,r=_f.r;fm_pb();
-            for(var yy=-r;yy<=r;yy+=2)for(var xx=-r;xx<=r;xx+=2)if(((xx+yy) div 2) mod 3==0 && xx*xx+yy*yy<r*r*.95)fm_q(cx+xx,cy+yy,R[2],.38*a);
-            fm_ring(cx,cy,r,R[0],a);fm_ring(cx,cy,r+1,R[2],a);
-            for(var i=0;i<80;i++){var ang=fm_h(i,sd)*360,rr=r*sqrt(fm_h(i+80,sd))*.9;array_push(P,cx+lengthdir_x(rr,ang),cy+lengthdir_y(rr,ang)-fm_h(i+160,sd)*6);}
-            fm_swarm(P,cx,cy,_f.el,_t,.85*a,sd);fm_pe();break;}
         case "wirbel":{
             var cx=_f.x,cy=_f.y-10,r=_f.r,rot=_f.age*200;fm_glow(cx,cy,r*.2,R[1],.22*a);fm_pb();
             for(var arm=0;arm<3;arm++)for(var i=0;i<110;i++){var u=i/110,ang=arm*120+u*240+rot,rr=4+u*(r-4),tone=u<.45 ? 0 : (u<.8 ? 1 : 2);fm_q(cx+lengthdir_x(rr,ang),cy+lengthdir_y(rr,ang),R[tone],(1-u*.5)*a);}

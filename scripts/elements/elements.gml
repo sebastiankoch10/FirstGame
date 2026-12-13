@@ -35,7 +35,7 @@ function element_index(_id) {var d=element_definitions();for(var i=0;i<ELEMENT_C
 /// What an element does, for the element window of the spells tab (user 04.12.2026: "das einem erklaert, was jedes Element
 /// macht"). The themes of the abilities that carry it (rx_spell_element).
 function element_role_text(_i) {
-    static T=["Brennt und explodiert: Schaden ueber Zeit und in der Flaeche (Feuerball, Glutspur).",
+    static T=["Brennt und explodiert: Schaden ueber Zeit und in der Flaeche (Feuerball, Flaechenbrand).",
         "Verlangsamt und friert ein: haelt Gegner auf Abstand (Frostnova, Frostlanze, Frosthauch).",
         "Springt von Ziel zu Ziel: trifft viele schnell hintereinander (Kettenblitz, Sturmtotem).",
         "Schneidet und wirbelt: Klingen ziehen durch die Gegner (Klingenwirbel).",

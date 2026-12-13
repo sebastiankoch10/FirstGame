@@ -14,7 +14,6 @@ ACTIVE=[
  (119,'Blade Whirl','whirl',0,16,60,0,'Klingenwirbel.'),
  (120,'Quake Step','quake',5,38,90,0,'Bebenschritt.'),
  (121,'Soul Harvest','souls',4,120,60,0,'Seelenernte.'),
- (122,'Ember Trail','trail',1,6,60,0,'Glutspur.'),
  (123,'Frost Lance','flance',0,70,150,0,'Frostlanze.'),
  (124,'Storm Totem','totem',3,26,480,0,'Sturmtotem.'),
 ]
@@ -49,8 +48,6 @@ POOL_ACTIVE={
   desc='Nach einer Ausweichrolle bricht der Boden auf der Rollstrecke auf; normale Gegner darauf taumeln. Hoechstens alle 1,5 s.'),
  121:dict(icon_sprite_name='icon_v2_117',title='Seelenernte',base_damage=120,cooldown=60,power=3.0,
   desc='Getoetete Gegner geben Seelen. Bei zwoelf fliegt ein Seelenschwarm auf das staerkste Ziel, Eliten und Bosse zuerst.'),
- 122:dict(icon_sprite_name='icon_v2_107',title='Glutspur',base_damage=6,cooldown=60,power=.45,
-  desc='Solange du laeufst, brennt der Boden hinter dir zwei Sekunden lang.'),
  123:dict(icon_sprite_name='icon_v2_108',title='Frostlanze',base_damage=70,cooldown=150,power=2.6,target_range=420,
   desc='Eine Eislanze durchbohrt alles in einer Linie zum staerksten Gegner. Verlangsamte und gefrorene Gegner nehmen doppelten Schaden.'),
  124:dict(icon_sprite_name='icon_v2_112',title='Sturmtotem',base_damage=26,cooldown=480,power=1.2,
@@ -78,7 +75,7 @@ PASSIVE_V3=[
 # K54 forms (user 09./10.12.2026, Progression & Builds "Formen und Elementkugeln"): neutral forms are the only offers; the
 # element comes from the element orbs (scripts/forms). First values, untested: damage and cooldown of the form follow the
 # ability that is its classic Fassung where one exists (Geschoss - Feuerball, Strahl - Frostlanze, Kette - Kettenblitz,
-# Nova - Frostnova, Regen - Sternenfall, Flaeche - Gravitationsbrunnen and Glutspur, Beschwoerung - Sturmtotem).
+# Nova - Frostnova, Regen - Sternenfall, Flaeche - Gravitationsbrunnen, Beschwoerung - Sturmtotem).
 # (id, key, title, damage, cooldown, radius, power, extra fields, description)
 FORMS_ACTIVE=[
  (401,'geschoss','Geschoss',42,180,0,2.9,dict(target_range=480,base_count=1,count_every=4,final=dict(FINAL_NONE,pierce=1)),
@@ -113,8 +110,26 @@ FORMS_PASSIVE=[
 # scripts/reactions: 0 fire, 1 ice, 2 lightning, 3 wind, 4 earth, 5 light, 6 dark. The user named Feuerball, Kettenblitz,
 # Frostnova, Frostlanze, Sturmtotem and Frosthauch (10.12.2026), the rest is the agent's mapping of the same day.
 FASSUNG={101:(401,0),103:(404,2),104:(405,1),123:(403,1),124:(410,2),113:(406,5),114:(408,6),119:(408,3),118:(407,5),
- 122:(407,0),120:(409,4),121:(410,6),304:(501,1),302:(502,1),303:(502,5),310:(502,4),305:(503,3),306:(503,5),311:(503,4),
+ 120:(409,4),121:(410,6),304:(501,1),302:(502,1),303:(502,5),310:(502,4),305:(503,3),306:(503,5),311:(503,4),
  307:(504,6),308:(505,4)}
+# K62 (user choice 12.12.2026, docs/Design/Formen & Elemente.md 3, 4 and 7): every form and every pair of form and element
+# is an ability of its own with its own name. OWN_FORM renames the form without an element (the catalog name stays the
+# internal key). OWN lists the abilities built in scripts/form_<key>: (form id, element 0 fire ... 6 dark) -> title,
+# description and the fields that differ from the form. Their ids: 600 + (form - 401) * 10 + element for the active
+# forms, 700 + (form - 501) * 10 + element for the passive ones. They carry the values of their form (first values,
+# untested) and have no choice ranks. Glutspur (122) is gone: Flaeche + Feuer is the Flaechenbrand.
+OWN_FORM={
+ 407:dict(title='Dornenfeld',desc='Stahlspitzen stossen drei Sekunden lang in einem Kreis aus dem Boden und treffen jede halbe Sekunde alle Gegner darin. Ab Rang 6 fast doppelt so gross.'),
+}
+OWN={
+ (407,0):dict(title='Flaechenbrand',desc='Ein Feuer brennt am Ziel und entzuendet alle Gegner darin. Jeder Gegner, der darin stirbt, laesst ein neues, kleineres Feuer zurueck. Ab Rang 6 fast doppelt so gross.'),
+ (407,1):dict(title='Winterkreis',desc='Der Frost wandert vom Rand eines Kreises nach innen und bremst, wen er erreicht. Wer am Ende noch im Kreis steht, wird schwer getroffen und eingefroren. Ab Rang 6 fast doppelt so gross.'),
+ (407,2):dict(title='Spannungsfeld',desc='Der Boden steht unter Strom. Zwischen allen Gegnern im Feld springen Funken: je mehr darin stehen, desto mehr Schaden fuer jeden. Ab Rang 6 fast doppelt so gross.'),
+ (407,3):dict(title='Windkaefig',desc='Eine Mauer aus kreisendem Wind umschliesst die Flaeche. Normale Gegner kommen weder heraus noch hinein, und wer die Mauer beruehrt, wird getroffen. Ab Rang 6 fast doppelt so gross.'),
+ (407,4):dict(title='Treibsand',desc='Der Boden wird zu Treibsand: Gegner sinken ein und kommen kaum voran. Am Ende schliesst sich der Sand mit einem schweren Schlag. Ab Rang 6 fast doppelt so gross.'),
+ (407,6):dict(title='Abgrund',desc='Ein Loch im Boden schadet allen darin und verschlingt schwache normale Gegner. Mit jedem, den es schluckt, wird es groesser. Ab Rang 6 fast doppelt so gross.'),
+}
+def own_id(form,el):return (600 if form<500 else 700)+(form-(401 if form<500 else 501))*10+el
 # Pure values that move to talents and equipment (Progression & Builds, decided with the plan 09.12.2026): no longer offered.
 VALUE_PASSIVES=(301,309,312)
 
@@ -149,6 +164,13 @@ def catalog():
  for fid,key,title,desc in FORMS_PASSIVE:
   out.append(dict(id=fid,name=title,title=title,type=2,max_level=9,implemented=True,pool=True,bonus_per_level=1,desc=desc,mechanic='form_'+key,
    form_key=key,element=0,icon_sprite_name='icon_form_'+key,fassung=[next((a for a,(f,e) in FASSUNG.items() if f==fid and e==el),-1) for el in range(7)]))
+ forms={d['id']:d for d in out if 'form_key' in d}
+ for (fid,el),o in OWN.items():
+  assert forms[fid]['fassung'][el]==-1,(fid,el)
+  d=dict(forms[fid]);d.update(o);d.update(id=own_id(fid,el),name=o['title'],pool=False,form=fid,form_el=el,own=True,icon_frame=el+1);d.pop('fassung')
+  out.append(d);forms[fid]['fassung'][el]=d['id']
+ for fid,o in OWN_FORM.items():forms[fid].update(o)
+ assert len({d['name'] for d in out})==len(out) and len({d['id'] for d in out})==len(out)
  return out
 
 def main():

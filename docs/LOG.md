@@ -1,8 +1,15 @@
 ---
 tags: [log]
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
+
+### 2026-12-13 · Claude · K62 Paket Fläche: sieben eigene Fähigkeiten, Glutspur gelöscht
+- Fläche hat je Element eine eigene Fähigkeit: Dornenfeld (ohne), Flächenbrand, Winterkreis, Spannungsfeld, Windkäfig, Treibsand, Abgrund; Sonnenurteil bleibt für Licht. Eigene IDs 660–666, Rahmen der Form, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]] „Formen und Fassungen“, Festlegungen in [[Formen & Elemente]] und [[DECISIONS]].
+- Glutspur 122 gelöscht (Code, Wahlränge, Balancefaktor, Katalog, Tests, Symbol `icon_v2_107`). Neue Aufnahme `record_scene.py ownsheet`, Feature-Suite Stufe 22.
+- Kollision beim Bau: Die gewählten Bilder zeigen Rand und gefüllten Boden, ältere Regeln verbieten beides; entschieden für die Bilder, nur für diese Fähigkeiten ([[DECISIONS]] 13.12.).
+- Tests: Stufe 3 am 13.12.: docs, effects, anchors, static PASS; regression 628, feature 1322, boss 287, level 46, world 169, visual 30 PASS. Aufnahmen `ownsheet` Rang 1 und Rang 9 PASS. Prüfer: `qa` einmal (ein Befund am Code: der Windkäfig traf die zweite Zwillingshexe nie, behoben; drei Stellen der Doku, behoben), `visual-qa` mit den Aufnahmen beider Ränge (Befunde umgesetzt oder in [[Bugs & Ideen]] 64); den dritten Durchgang der Bilder hat nur der Agent angesehen.
+- Dateien: neu `scripts/form_flaeche`; `scripts/forms`, `cast_spell`, `spell`, `get_spell_data`, `spell_v2`, `spell_v2_catalog`, `abilities_v3`, `spell_variants`, `elements`, `objects/ObjectMonster/Step_0.gml`, `FirstGame.yyp`; `tests/tools/build_spell_v2_catalog.py`, `record_scene.py`, `assets/ide_folders.py`, `tests/feature_harness.gml`, `boss_v2_harness.gml`, `scene_harness.gml`, `tests/tools/vfx/effect_exceptions.json`; entfernt `sprites/icon_v2_107`; Doku.
 
 ### 2026-12-12 · Claude · K62: Auswahl des Nutzers eingetragen, Bauplan vorgelegt
 - Der Nutzer hat 101 von 102 Zeilen gewählt (offen: Strahl + Blitz). Die Tabellen in [[Formen & Elemente]] 3 und 4 zeigen je Zeile nur noch die gewählte Fähigkeit mit Beschreibung und Stand; Abschnitt 6 nennt die Folgen (Glutspur, Sturmtotem, Seelenernte, Bebenschritt werden ersetzt), Abschnitt 7 den Bauplan (OK offen).
@@ -128,22 +135,3 @@ updated: 2026-12-12
 - Elemente: Wald Feuer, Blitz, Wind; Tempel Erde, Licht; Versunkener Tempel Eis, Dunkelheit (`scripts/level_worlds`, Prüfung in `tests/level_harness.gml`).
 - Eliten treffen wieder mit ×1,25 und sind ×1,2 groß (`scripts/survivor_balance` `elite_make`), Rare-Gegner des Waldes mit ihrem eigenen Schaden (`scripts/forest_enemies`).
 - Doku: [[Gegner & Spawns]], [[Level & Welten]], [[Elemente]], [[Progression & Builds]], [[Kampf & Begegnungen]] 7, [[Bugs & Ideen]].
-
-### 2026-12-10 · Claude · 2D-Wald entfernt (Nutzer 09.12.)
-- Entfernt:
-  - `Room1`, `ObjectMasterWorld`, `ObjectMasterScenery`, `ObjectGroundFx`;
-  - 22 Kulissen-Sprites und die Texturgruppe `Level_Ruin`;
-  - Wetter und Blüten des 2D-Walds, Szenerieraster und Verdeckung, der je Lauf gebaute Tempelhof.
-- Der Einzelboss-Testmodus startet im 3D-Level; alle Suiten, Aufnahmen und Simulationen nutzen den 3D-Wald. [[Level & Welten]], [[DECISIONS]] 09.12.
-- Dateien:
-  - Skripte: `level_worlds`, `world_progression`, `spell_world_v2`, `run_progress`, `world_map`, `render_fx`, `atmosphere`, `atmos_fx`, `weather`, `master_world`, `master_skeleton`, `fx_world`, `boss_test_mode`;
-  - `ObjectController` Create/Draw_73;
-  - Harnesses, `QA/tools/run_qa_regression.py` (Maus im 3D-Level), `record_scene.py`, `gm_project.py`, `ide_folders.py`, `world3d/setup_resources.py`;
-  - gelöscht: `quick_start.gml`, `rebuild_master_world.py`, `forest_ruin.py`, `preview_art_rooms.ps1`;
-  - Doku.
-- Tests: Stufe 3 PASS (docs, static, anchors, effects, regression 628, feature 1234, boss 287, level 46, visual 30, world 165, review 23). Prüfer `qa`: Doku-Lücken, Makroreste und drei verlorene allgemeine Prüfungen der Welt-Suite, behoben; teuerster Schritt des Weltverlaufs jetzt Messwert (etwa 21 ms beim Schließen der Tore). Der Nachtlauf brach beim Neustart durch ein Windows-Update ab.
-
-### 2026-12-10 · Claude · Paket A, Nachtrag nach der Sichtprüfung (K51)
-- Treffer-Blinken des Helden als rote Silhouette über der Figur (ohne den weißen Treffer-Blitz), Todesanzeige mit deutschen Namen der Gefahren und einer zweiten Zeile, wenn sie für die Endkarte zu lang ist (`hurt_hazard_name`: Boss und Angriff des Drachen, Eliten, Waldfee, Irrwisch), „% der Lebenspunkte“, dunkleres Rot der Endkarte.
-- Dateien: `scripts/fx_character`, `gameplay`, `boss_hazards_v2`, `savegame`, `objects/ObjectPlayer/Draw_0.gml`, `tests/feature_harness.gml`, `tests/ui_shot_harness.gml` (längste Todeszeile), `tests/tools/vfx/effect_exceptions.json`.
-- Tests: Stufe 3 PASS im Lauf vom 10.12. (gemeinsam mit dem Entfernen des 2D-Walds, Zahlen dort); Aufnahmen `uishot` und Horde im 3D-Wald, `visual-qa`: Blinken deckungsgleich, kein weißer Blitz, Todeszeilen lesbar; die eingebackene Bodenlinie mancher Posen färbt sich mit ([[Bugs & Ideen]]).

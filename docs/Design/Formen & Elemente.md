@@ -1,10 +1,10 @@
 ---
 tags: [design, formen, elemente, faehigkeiten, reaktionen]
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Formen & Elemente
 
-**Designentwurf vom 11.12.2026 (K62, Agent), noch nicht gebaut und nicht abgenommen.** **Seit 12.12.2026 (Nutzer)** gilt ein schärferer Grundsatz (Abschnitt 1, erster Punkt), alle 15 Formen liegen als Konzeptbögen mit je drei Vorschlägen vor, und **der Nutzer hat am 12.12. gewählt** (Abschnitte 3 und 4: alle 120 Fähigkeiten stehen fest, Strahl + Blitz nach Empfehlung des Agenten). Gebaut ist davon nichts Neues; der Bauplan (Abschnitt 7) ist seit 12.12. freigegeben, die Figuren zeichnet der Agent. Auftrag: [[Bugs & Ideen]] 64 (Nutzer, 10.12.2026 abends): „Das Baukastenprinzip bleibt. Aber ‚Fläche‘, ‚Nova‘, ‚Beschwörung‘ sollen echte Fähigkeiten sein; Beispiel Beschwörung: ein Tier (Hirsch, Hase …), je Element ein anderes mit eigenem Verhalten (Feuer kleiner Phönix, Erde Steingolem). Heute gibt es keinen roten Faden … Es fehlen auch Kombinationen.“ Die Regeln des Baukastens (Angebote, Behältnisse, Fusion) stehen in [[Progression & Builds]] „Elementarbehältnisse, Elementarkonto und Fusion“; dieses Dokument ist der Katalog dazu: was jede Form und jedes Element ist und was aus jedem Paar wird. Ist heute: [[Zauber & Passiva]] „Formen und Fassungen“, [[Elemente]].
+**Designentwurf vom 11.12.2026 (K62, Agent), nicht abgenommen; gebaut ist bisher das Paket Fläche (12.12.).** **Seit 12.12.2026 (Nutzer)** gilt ein schärferer Grundsatz (Abschnitt 1, erster Punkt), alle 15 Formen liegen als Konzeptbögen mit je drei Vorschlägen vor, und **der Nutzer hat am 12.12. gewählt** (Abschnitte 3 und 4: alle 120 Fähigkeiten stehen fest, Strahl + Blitz nach Empfehlung des Agenten). Der Bauplan (Abschnitt 7) ist seit 12.12. freigegeben, der Stand des Baus steht dort, die Figuren zeichnet der Agent. Auftrag: [[Bugs & Ideen]] 64 (Nutzer, 10.12.2026 abends): „Das Baukastenprinzip bleibt. Aber ‚Fläche‘, ‚Nova‘, ‚Beschwörung‘ sollen echte Fähigkeiten sein; Beispiel Beschwörung: ein Tier (Hirsch, Hase …), je Element ein anderes mit eigenem Verhalten (Feuer kleiner Phönix, Erde Steingolem). Heute gibt es keinen roten Faden … Es fehlen auch Kombinationen.“ Die Regeln des Baukastens (Angebote, Behältnisse, Fusion) stehen in [[Progression & Builds]] „Elementarbehältnisse, Elementarkonto und Fusion“; dieses Dokument ist der Katalog dazu: was jede Form und jedes Element ist und was aus jedem Paar wird. Ist heute: [[Zauber & Passiva]] „Formen und Fassungen“, [[Elemente]].
 
 ## 1. Grundsätze
 - **Form = Idee, Element = Thema; jede Kombination ist eine eigenständige Fähigkeit (Nutzer 12.12.2026).** Die Form gibt nur die Idee vor (Kette: etwas verbindet mehrere Gegner; Regen: etwas kommt von oben). Das Element behält sein Thema (Abschnitt 2), macht aus der Idee aber in jeder Form etwas deutlich anderes als die übrigen Elemente. Maßstab des Nutzers: Kette + Blitz ist der klassische Kettenblitz; Kette + Feuer ist kein „Feuerblitz“, der dasselbe tut, sondern nutzt nur die Idee der Kette (etwa eine Zündschnur, die am Boden von Gegner zu Gegner kriecht). Keine Fähigkeit heißt oder wirkt wie „Form + Element“. Ersetzt „Form = Faden, Element = Handschrift, genau eine Eigenheit“ vom 11.12. ([[DECISIONS]]).
@@ -115,14 +115,25 @@ Dinge fallen vom Himmel auf ein Gebiet.
 Ein Stück Boden wird zur Waffe und trifft alles, was darauf steht.
 | Element | Fähigkeit | Was sie tut | Stand |
 |---|---|---|---|
-| ohne | **Dornenfeld** | Stahlspitzen stoßen in einem Kreis immer wieder aus dem Boden. Wer darin steht, wird jede halbe Sekunde getroffen. | neu (A) |
-| Feuer | **Flächenbrand** | Ein Feuer brennt am Ziel. Jeder Gegner, der darin stirbt, lässt ein neues, kleineres Feuer zurück: In einer dichten Horde frisst sich der Brand von selbst immer weiter. | neu (A), ersetzt Glutspur · Nutzer 12.12.: etwas anderes als die Glutspur, der Agent entscheidet. |
-| Eis | **Winterkreis** | Der Frost beginnt am Rand und wandert nach innen. Wer am Ende noch im Kreis steht, ist eingefroren. Die Gegner haben nur kurz Zeit zu fliehen. | neu (C) |
-| Blitz | **Spannungsfeld** | Der Boden steht unter Strom. Zwischen allen Gegnern im Feld springen Funken hin und her: je mehr darin stehen, desto mehr Treffer für jeden. | neu (A) |
-| Wind | **Windkäfig** | Eine Mauer aus kreisendem Wind umschließt die Fläche. Wer drin ist, kommt nicht mehr heraus; wer draußen ist, kommt nicht hinein. | neu (B) |
-| Erde | **Treibsand** | Der Boden wird zu Treibsand. Gegner sinken ein und kommen kaum voran; am Ende schließt sich der Sand mit einem schweren Schlag. | neu (A) |
+| ohne | **Dornenfeld** | Stahlspitzen stoßen in einem Kreis immer wieder aus dem Boden. Wer darin steht, wird jede halbe Sekunde getroffen. | gebaut 12.12. (A) |
+| Feuer | **Flächenbrand** | Ein Feuer brennt am Ziel. Jeder Gegner, der darin stirbt, lässt ein neues, kleineres Feuer zurück: In einer dichten Horde frisst sich der Brand von selbst immer weiter. | gebaut 12.12. (A), ersetzt die Glutspur · Nutzer 12.12.: etwas anderes als die Glutspur, der Agent entscheidet. |
+| Eis | **Winterkreis** | Der Frost beginnt am Rand und wandert nach innen. Wer am Ende noch im Kreis steht, ist eingefroren. Die Gegner haben nur kurz Zeit zu fliehen. | gebaut 12.12. (C) |
+| Blitz | **Spannungsfeld** | Der Boden steht unter Strom. Zwischen allen Gegnern im Feld springen Funken hin und her: je mehr darin stehen, desto mehr Treffer für jeden. | gebaut 12.12. (A) |
+| Wind | **Windkäfig** | Eine Mauer aus kreisendem Wind umschließt die Fläche. Wer drin ist, kommt nicht mehr heraus; wer draußen ist, kommt nicht hinein. | gebaut 12.12. (B) |
+| Erde | **Treibsand** | Der Boden wird zu Treibsand. Gegner sinken ein und kommen kaum voran; am Ende schließt sich der Sand mit einem schweren Schlag. | gebaut 12.12. (A) |
 | Licht | **Sonnenurteil** | Nach kurzer Ladung schlägt eine Lichtsäule ein und brennt als Fläche nach. Wer darin steht, ist markiert. | gebaut, bleibt |
-| Dunkelheit | **Abgrund** | Ein Loch im Boden verschlingt schwache normale Gegner. Mit jedem, den es schluckt, wird es größer. | neu (C) |
+| Dunkelheit | **Abgrund** | Ein Loch im Boden verschlingt schwache normale Gegner. Mit jedem, den es schluckt, wird es größer. | gebaut 12.12. (C) |
+
+**Beim Bau festgelegt (12.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
+- Alle sieben teilen den Rahmen der Form von heute (Schaden je halbe Sekunde, Größe, Dauer, Abklingzeit) und geben ihn verschieden aus: Wer festhält oder am Ende hart trifft, trifft unterwegs schwächer oder gar nicht.
+- **Flächenbrand:** Neue Feuer sind kleiner; der Brand springt höchstens zweimal weiter und legt je Wurf höchstens acht neue Feuer. Überlappende Feuer brennen wie eines (kein doppelter Schaden).
+- **Winterkreis:** Der Frost trifft und bremst nur dort, wo er schon liegt; der Schluss trifft schwer und friert normale Gegner ein.
+- **Spannungsfeld:** Gezählt werden höchstens fünf Gegner im Feld; ein einzelner Gegner bekommt wenig Schaden.
+- **Windkäfig:** Die Mauer trifft, wer sie berührt; in der Mitte der Fläche geschieht nichts.
+- **Treibsand:** Im Sand kein Schaden, Gegner behalten knapp ein Drittel ihres Tempos; der Schlag am Ende lässt sie taumeln.
+- **Abgrund:** Er beginnt kleiner als die anderen Flächen, schadet allen darin und verschlingt nur normale Gegner mit wenig Leben; er wächst bis über die Größe der Form.
+- **Bosse** werden nie festgehalten, eingefroren, verschlungen oder ins Taumeln gebracht; Eliten werden nicht verschlungen. Schaden nehmen sie wie alle.
+- **Bild:** Vorlage ist das gewählte Bild, auch wo es einen festen Rand und gefüllten Boden zeigt. Das geht für diese Fähigkeiten den älteren Regeln „nie Randlinien“ und „keine kreisenden Ringe um eigene Flächen“ vor ([[DECISIONS]] 13.12.). Der Rand ist nie gestrichelt; der Flächenbrand hat keinen. Wen der Abgrund verschlingt, der hinterlässt weder Körper noch Todeseffekt.
 
 ### Wirbel: der Strudel (Bogen 08)
 Etwas dreht sich und trifft dabei viele Male.
@@ -249,7 +260,7 @@ Die 15 bestehenden Reaktionen bleiben, wie sie sind. Bosse und Minibosse: Reakti
 
 ## 6. Folgen der Auswahl für Bestehendes (12.12.2026)
 Maßgeblich ist die Auswahl des Nutzers. Sie ersetzt die Empfehlungen des Agenten vom 11.12. (Hirschgeist und Moosgolem zur Beschwörung, der Pfahl als Form ohne Element, Bebenschritt als Schritt + Erde, „Erdwoge“).
-- **Vier gebaute Fähigkeiten werden ersetzt** und fallen beim Bau ihrer Nachfolger samt Wahlrängen weg: **Glutspur** → Flächenbrand (Fläche + Feuer; Nutzer: „irgendwas anderes als Glutspur, du entscheidest“; Entwurf des Agenten, Bild auf Bogen 07), **Sturmtotem** → Donnerluchs (Beschwörung + Blitz), **Seelenernte** → Nachtraben (Beschwörung + Dunkelheit), **Bebenschritt** → entfällt ganz (Welle + Erde wird die Lawine, Schritt + Erde die Felskugel).
+- **Vier gebaute Fähigkeiten werden ersetzt** und fallen beim Bau ihrer Nachfolger samt Wahlrängen weg: **Glutspur** → Flächenbrand (Fläche + Feuer; Nutzer: „irgendwas anderes als Glutspur, du entscheidest“; Entwurf des Agenten, Bild auf Bogen 07; **seit 12.12. gebaut, die Glutspur ist gelöscht**), **Sturmtotem** → Donnerluchs (Beschwörung + Blitz), **Seelenernte** → Nachtraben (Beschwörung + Dunkelheit), **Bebenschritt** → entfällt ganz (Welle + Erde wird die Lawine, Schritt + Erde die Felskugel).
 - **17 gebaute Fähigkeiten bleiben, wie sie sind:** Feuerball, Frostlanze, Kettenblitz, Frostnova, Sternenfall, Sonnenurteil, Klingenwirbel, Gravitationsbrunnen, Frosthauch, Splitterschild, Bollwerk, Lebensschild, Hirschgeist, Moosgolem, Lichtfee, Geisterschritt, Dornenwall.
 - **Hirschgeist, Moosgolem und Lichtfee bleiben Begleiter.** Die Beschwörung bekommt eigene Wesen (ohne Element der Eisenwächter, eine leere Rüstung). Die Schärfung gilt weiter: Beschwörung groß, kurz, eine starke Sache; Begleiter klein, dauerhaft, unterstützend.
 - **Sandwurm** (Beschwörung + Erde): Zusatz des Nutzers „und Schaden machen, nicht nur einen auffressen“. Der Ausbruch trifft jetzt alle ringsum; Text und Bild auf Bogen 10 sind angepasst.
@@ -269,6 +280,8 @@ Maßgeblich ist die Auswahl des Nutzers. Sie ersetzt die Empfehlungen des Agente
 7. **Ersetztes entfernen:** Glutspur, Sturmtotem, Seelenernte und Bebenschritt werden im Paket ihres Nachfolgers gelöscht (Code, Wahlränge, Katalog, Tests; Grafiken nur, wenn nichts anderes sie nutzt).
 8. **Aufbau im Code:** `scripts/forms` bleibt das Gerüst (Eintrag, Element geben, gemeinsames Zeichnen); je Form ein eigenes Skript `scripts/form_<key>` mit einem Fall je Element statt einer Datei mit über hundert Fällen. Namen und Texte aller Fähigkeiten kommen in den Katalog (`tests/tools/build_spell_v2_catalog.py`), nicht in den Code.
 9. **Ton:** vorhandene Töne der Elemente und Formen; neue Töne sind ein eigener Auftrag.
+
+**Stand des Baus:** Paket **Fläche** gebaut am 12.12.2026 (7 der 103 neuen Fähigkeiten; technisch geprüft, nicht abgenommen). Als Nächstes Nova, dann Beschwörung.
 
 **Strahl + Blitz:** Der Nutzer hat keinen Buchstaben genannt und den Plan samt Empfehlung freigegeben; gebaut wird **C Blitzschneise** (A tut fast dasselbe wie die Stahllanze, B wäre die vierte Blitzfähigkeit, die am Helden hängt). Bis zum Paket Strahl änderbar.
 

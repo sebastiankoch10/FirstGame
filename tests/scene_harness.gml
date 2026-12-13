@@ -95,9 +95,9 @@ function sc_drive(_t) {
     } else if(SC_SCENE=="spell") {
         pl.weapon_cooldown=99999;pl.class_pending=0;sc_cast(_t);
     } else if(SC_SCENE=="spellsheet") {
-        // the 12 active abilities of the pool (SPELL_SHEET in record_scene.py) at SC_SPELL_LEVEL, one per 90 frames: cleared at 0, cast at 5
+        // the 11 active abilities of before (SPELL_SHEET in record_scene.py) at SC_SPELL_LEVEL, one per 90 frames: cleared at 0, cast at 5
         pl.weapon_cooldown=99999;pl.class_pending=0;
-        static ids=[101,103,104,113,114,118,119,120,121,122,123,124];
+        static ids=[101,103,104,113,114,118,119,120,121,123,124];
         var k=_t div 90,o=_t mod 90;if(k>=array_length(ids))return;
         if(o==0){global.spell_fields=[];global.spell_bursts=[];global.tech_fx=[];global.spell_particles=[];with(ObjectFireball)instance_destroy();with(ObjectLightningball)instance_destroy();}
         if(o==5){var target=noone;for(var i=0;i<array_length(global.sc_dummies);i++)if(instance_exists(global.sc_dummies[i])){target=global.sc_dummies[i];break;}
@@ -113,6 +113,20 @@ function sc_drive(_t) {
         var target=noone;for(var i=0;i<array_length(global.sc_dummies);i++)if(instance_exists(global.sc_dummies[i])){target=global.sc_dummies[i];break;}
         if(o==5 && fids[k]<500)cast_spell({id:fids[k],level:SC_SPELL_LEVEL,cooldown:0,cooldown_timer:0},target);
         if(fids[k]==504){if(o>=8 && o<40)global.sc_move=0;if(o==10)global.sc_press=vk_control;}
+    } else if(SC_SCENE=="ownsheet") {
+        // K62: the abilities of their own of one form (--ability = id of the form, default 407 Flaeche): the form without an
+        // element, then one per element. Four moments each, SC_EVERY frames apart: enemies fresh at 0 (a group that walks
+        // to the hero, three weak ones for the fire and the pit), cast at 5
+        pl.weapon_cooldown=99999;pl.class_pending=0;
+        var form=SC_ABILITY>0 ? SC_ABILITY : 407,oid=[form];for(var i=0;i<7;i++){var fs=fm_fassung(form,i);if(fs>0 && fm_own(fs))array_push(oid,fs);}
+        var per=SC_EVERY*4,k=_t div per,o=_t mod per;if(k>=array_length(oid))return;
+        if(o==0){global.spell_fields=[];global.spell_bursts=[];global.tech_fx=[];global.spell_particles=[];fm_reset();global.active_spells=[];global.passive_spells=[];
+            with(ObjectMonster)instance_destroy();with(ObjectElementParticle)instance_destroy();global.sc_dummies=[];
+            var gx=global.sc_cx+150,gy=global.sc_cy,el=fm_own(oid[k]) ? GetSpellData(oid[k]).form_el : -1,mv=el==1 || el==3 || el==4 || el==6;sc_dummy(gx,gy,mv && el!=1); // frost, cage, sand and pit show on enemies that walk; one stays for the frost to close on
+            for(var i=0;i<6;i++)sc_dummy(gx+lengthdir_x(46,i*60+20),gy+lengthdir_y(46,i*60+20),mv);
+            sc_dummy(gx+150,gy-40,true);sc_dummy(gx+140,gy+50,true); // two that arrive from outside
+            if(el==0 || el==6)for(var i=0;i<3;i++){var wk=sc_dummy(gx+lengthdir_x(el==0 ? 62 : 24,i*120+80),gy+lengthdir_y(el==0 ? 62 : 24,i*120+80),false,false);if(instance_exists(wk)){wk.max_hp=el==0 ? 10 : 18;wk.hp=wk.max_hp;}}} // the fire fells them at once, the pit swallows them
+        if(o==5 && array_length(global.sc_dummies)>0 && instance_exists(global.sc_dummies[0]))cast_spell({id:oid[k],level:SC_SPELL_LEVEL,cooldown:0,cooldown_timer:0},global.sc_dummies[0]);
     } else if(SC_SCENE=="world") {
         // world progression of a 3D level in fast motion (SC_MINUTE = time factor): wait, walk back into the mist,
         // then follow the way of this run into the boss place, where the boss awakens

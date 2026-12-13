@@ -1,23 +1,8 @@
 {
+  "passed": true,
+  "checks": 169.0,
   "failures": [],
   "metrics": {
-    "temple": {
-      "arrive": 1538.0,
-      "gate": 3.0,
-      "step_us_max": 22385.0
-    },
-    "still": {
-      "arrive": 1888.0,
-      "hits": 46.0,
-      "mist": 46.0,
-      "dmg": 165.59999999999977
-    },
-    "forest": {
-      "sidesteps": 0.0,
-      "arrive": 1009.0,
-      "gate": 1.0,
-      "step_us_max": 22983.0
-    },
     "shrine": {
       "sidesteps": 0.0,
       "arrive": 648.0,
@@ -28,28 +13,43 @@
       ]
     },
     "zigzag": {
-      "arrive": 2093.0,
-      "hits": 52.0
+      "hits": 52.0,
+      "arrive": 2093.0
     },
     "shrineway": {
       "frames": 241.0,
       "builds": 2.0
     },
+    "still": {
+      "hits": 46.0,
+      "dmg": 165.59999999999977,
+      "arrive": 1888.0,
+      "mist": 46.0
+    },
+    "temple": {
+      "step_us_max": 20159.0,
+      "arrive": 1538.0,
+      "gate": 3.0
+    },
+    "forest": {
+      "step_us_max": 20608.0,
+      "sidesteps": 0.0,
+      "arrive": 1009.0,
+      "gate": 1.0
+    },
     "crowd": {
+      "cap": 33.0,
+      "old_alive": 211.0566037735849,
+      "waves": 1.0,
+      "old_line": 193.9245283018868,
       "nearest_spawn": 322.0431823730469,
       "new_alive": 32.66942148760331,
       "new_line": 25.371900826446282,
-      "new_max": 33.0,
-      "waves": 1.0,
-      "old_alive": 211.0566037735849,
-      "cap": 33.0,
-      "old_line": 193.9245283018868
+      "new_max": 33.0
     }
   },
-  "passed": true,
-  "checks": 169.0,
   "exit_code": 0,
-  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261212-183734",
+  "logs": "C:\\Users\\sebas\\AppData\\Local\\FirstGame-Tests\\world\\20261213-012317",
   "exceptions": [],
   "captures": [],
   "test_type": "native Windows VM, injected input; not manual play"
