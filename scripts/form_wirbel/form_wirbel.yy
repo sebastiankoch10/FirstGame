@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"form_wirbel",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"form_wirbel",
+  "parent":{
+    "name":"Zauber",
+    "path":"folders/Skripte/Zauber.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

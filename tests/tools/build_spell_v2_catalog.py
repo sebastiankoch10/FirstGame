@@ -114,6 +114,7 @@ FASSUNG={101:(401,0),103:(404,2),104:(405,1),123:(403,1),113:(406,5),114:(408,6)
 # untested) and have no choice ranks. Glutspur (122) is gone: Flaeche + Feuer is the Flaechenbrand. Seelenernte (121)
 # and Sturmtotem (124) are gone: Beschwoerung + Dunkelheit are the Nachtraben, Beschwoerung + Blitz is the Donnerluchs.
 OWN_FORM={
+ 408:dict(title='Klingenkreisel',desc='Ein Kreisel aus Klingen tanzt am Ziel, wandert zum naechsten Gegner und trifft alle in seinem Kreis immer wieder. Mit dem Rang trifft er haerter, ab Rang 6 ist sein Kreis doppelt so weit.'),
  406:dict(title='Klingenregen',desc='Klingen fallen nacheinander vom Himmel, jede auf einen Gegner um das Ziel. Jede trifft nur diesen einen, dafuer hart. Mit dem Rang fallen mehr, ab Rang 6 viel mehr.'),
  404:dict(title='Sprungklinge',desc='Eine Klinge fliegt zum naechsten Gegner und springt von dort weiter von Gegner zu Gegner. Jeder Treffer zaehlt voll. Mit dem Rang springt sie oefter, ab Rang 6 viel oefter und weiter.'),
  403:dict(title='Stahllanze',desc='Eine Lanze aus Stahl stoesst in einem Augenblick durch die ganze Linie und trifft jeden darauf. Ab Rang 6 doppelt so breit und weiter.'),
@@ -124,6 +125,11 @@ OWN_FORM={
  407:dict(title='Dornenfeld',desc='Stahlspitzen stossen drei Sekunden lang in einem Kreis aus dem Boden und treffen jede halbe Sekunde alle Gegner darin. Ab Rang 6 fast doppelt so gross.'),
 }
 OWN={
+ (408,0):dict(title='Feuerteufel',desc='Eine schmale, hohe Feuersaeule wandert von selbst von Gegner zu Gegner. Wen sie beruehrt, den trifft und entzuendet sie; hinter ihr brennt ihre Spur noch zwei Sekunden weiter. Mit dem Rang trifft sie haerter, ab Rang 6 ist sie breiter.'),
+ (408,1):dict(title='Splitterrose',desc='Eine Rose aus Eis dreht sich am Ziel. Bei jeder Umdrehung trifft sie alle bei sich und schiesst fuenf Splitter in gebogenen Bahnen weit ueber sich hinaus. Jeder Getroffene wird langsamer. Mit dem Rang trifft sie haerter, ab Rang 6 fliegen die Splitter weiter.'),
+ (408,2):dict(title='Dynamo',desc='Zwei Pole kreisen um dich. Zwischen ihnen steht ein Balken aus Blitz, der mitten durch dich geht und sich wie ein Propeller dreht. Wen er ueberstreicht, der wird getroffen und zuckt kurz. Er zieht mit dir mit. Mit dem Rang trifft er haerter, ab Rang 6 ist der Balken doppelt so lang.'),
+ (408,4):dict(title='Felsenmonde',desc='Drei Felsen umkreisen den staerksten Gegner am Ziel und haemmern auf ihn ein. Wer nah bei ihm steht, wird mit zermahlen. Stirbt er, fliegen sie zum naechsten Staerksten. Mit dem Rang treffen sie haerter, ab Rang 6 mahlen sie doppelt so weit.'),
+ (408,5):dict(title='Sternenreigen',desc='Fuenf Sterne kreisen hoch ueber der Gruppe. Einer nach dem anderen stuerzt herab, jeder auf einen Gegner, den noch kein Stern getroffen hat. Mit dem Rang treffen sie haerter, ab Rang 6 schlagen sie doppelt so weit ein.'),
  (406,0):dict(title='Feuerstern',desc='Ein einziger grosser Meteor. Sein Schatten waechst gut eine Sekunde als Warnung, dann schlaegt er ein: eine riesige Explosion, und der Krater brennt drei Sekunden weiter. Mit dem Rang trifft er haerter, ab Rang 6 viel haerter und weiter.'),
  (406,1):dict(title='Hagelschlag',desc='Sehr viele kleine Hagelkoerner fallen auf das Gebiet. Wo sie liegen bleiben, wird der Boden glatt: Gegner rutschen und kommen kaum voran. Mit dem Rang fallen mehr, ab Rang 6 viel mehr auf groesserer Flaeche.'),
  (406,2):dict(title='Sturmwolke',desc='Die Wolke haengt sechs Sekunden ueber dir und zieht mit dir mit. Wer dir zu nahe kommt, bekommt einen Blitz ab und zuckt kurz. Mit dem Rang hat sie mehr Blitze, ab Rang 6 viel mehr und einen groesseren Kreis.'),

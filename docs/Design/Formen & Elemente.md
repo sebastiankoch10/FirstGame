@@ -170,14 +170,18 @@ Ein Stück Boden wird zur Waffe und trifft alles, was darauf steht.
 Etwas dreht sich und trifft dabei viele Male.
 | Element | Fähigkeit | Was sie tut | Stand |
 |---|---|---|---|
-| ohne | **Klingenkreisel** | Ein Kreisel aus Klingen tanzt einige Sekunden am Ziel und trifft alles, was ihm nahe kommt, viele Male. | neu (A) |
-| Feuer | **Feuerteufel** | Eine schmale Feuersäule wandert von selbst kreuz und quer durch die Horde und zieht eine brennende Spur hinter sich her. | neu (B) |
-| Eis | **Splitterrose** | Eine Kristallrose dreht sich am Ziel und schießt bei jeder Umdrehung Splitter in Spiralarmen hinaus, weit über die Rose hinaus. | neu (B) |
-| Blitz | **Dynamo** | Zwei Pole kreisen um dich, und zwischen ihnen steht ein Balken aus Blitz, der mitten durch dich hindurch geht. Er fegt wie ein Propeller über alles in deiner Nähe. | neu (B) |
+| ohne | **Klingenkreisel** | Ein Kreisel aus Klingen tanzt einige Sekunden am Ziel und trifft alles, was ihm nahe kommt, viele Male. | gebaut 13.12. (A) |
+| Feuer | **Feuerteufel** | Eine schmale Feuersäule wandert von selbst kreuz und quer durch die Horde und zieht eine brennende Spur hinter sich her. | gebaut 13.12. (B) |
+| Eis | **Splitterrose** | Eine Kristallrose dreht sich am Ziel und schießt bei jeder Umdrehung Splitter in Spiralarmen hinaus, weit über die Rose hinaus. | gebaut 13.12. (B) |
+| Blitz | **Dynamo** | Zwei Pole kreisen um dich, und zwischen ihnen steht ein Balken aus Blitz, der mitten durch dich hindurch geht. Er fegt wie ein Propeller über alles in deiner Nähe. | gebaut 13.12. (B) |
 | Wind | **Klingenwirbel** | Der Wind trägt den Wirbel mit dir: Klingen kreisen um den Helden, der Kombo-Abschluss schleudert sie hinaus. | gebaut, bleibt |
-| Erde | **Felsenmonde** | Drei Felsen kreisen nicht um dich, sondern um den stärksten Gegner. Sie hämmern auf ihn ein und zermahlen alles, was in seiner Nähe steht. | neu (C) |
-| Licht | **Sternenreigen** | Fünf Sterne kreisen hoch über der Gruppe. Einer nach dem anderen löst sich aus dem Reigen und stößt auf einen Gegner hinab. | neu (B) |
+| Erde | **Felsenmonde** | Drei Felsen kreisen nicht um dich, sondern um den stärksten Gegner. Sie hämmern auf ihn ein und zermahlen alles, was in seiner Nähe steht. | gebaut 13.12. (C) |
+| Licht | **Sternenreigen** | Fünf Sterne kreisen hoch über der Gruppe. Einer nach dem anderen löst sich aus dem Reigen und stößt auf einen Gegner hinab. | gebaut 13.12. (B) |
 | Dunkelheit | **Gravitationsbrunnen** | Ein Sog zieht die Gegner am Ziel zusammen; am Ende eine Druckwelle. | gebaut, bleibt |
+
+**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
+- **Rahmen der Form:** für die Wirkdauer alle 0,25 Sekunden der Schaden D der Form an alle im Kreis (ab Rang 6 ist der Kreis doppelt so weit). Jede Fähigkeit gibt das anders aus: der Kreisel und der Feuerteufel wandern, die Splitterrose schießt über sich hinaus, der Dynamo dreht sich um den Helden, die Felsenmonde hängen am Stärksten, der Sternenreigen stürzt Stern für Stern herab.
+- **Grenzen:** Bosse werden nie zum Taumeln gebracht. Der Dynamo trifft denselben Gegner frühestens nach einer halben Sekunde wieder. Jeder Stern des Sternenreigens sucht einen Gegner, den noch keiner getroffen hat.
 
 ### Welle: die Front (Bogen 09)
 Eine Front läuft vom Helden weg und überrollt alles auf ihrem Weg.
@@ -308,7 +312,7 @@ Maßgeblich ist die Auswahl des Nutzers. Sie ersetzt die Empfehlungen des Agente
 **Umfang:** 103 neue Fähigkeiten (72 aktive, 31 passive), darunter die 15 Formen ohne Element, die heute namenlos sind. 17 bleiben, 4 fallen weg (Abschnitt 6). Der Bau läuft Paket für Paket, ein Paket je Form. **Nutzer 13.12.2026:** alle Pakete nacheinander in einer Sitzung, ohne Rückfragen und ohne Halt an den Paketgrenzen (ersetzt „in eigenen Sitzungen“ und den Halt für Konzeptbilder der Figuren, unten).
 
 **Regeln des Baus:**
-1. **Ein Paket je Form,** jedes mit eigenem Commit, Tests, dem Prüfer `qa`, einer Aufnahme und Doku (seit 13.12. ohne `visual-qa`: der Agent sieht die Aufnahme selbst an; die Stufe-3-Läufe der Pakete laufen nebeneinander in sauberen Kopien des jeweiligen Stands, [[DECISIONS]]); nach jedem Paket kann der Nutzer die Form im Testraum ansehen. Reihenfolge: Fläche, Nova, Beschwörung (diese drei hat der Nutzer genannt), Geschoss, Fächer, Strahl, Kette, Regen, Wirbel, Welle, dann Aura, Schild, Begleiter, Schritt, Wall.
+1. **Ein Paket je Form,** jedes mit eigenem Commit, Tests, dem Prüfer `qa`, einer Aufnahme und Doku (seit 13.12. ohne `visual-qa`: der Agent sieht die Aufnahme selbst an; die Stufe-3-Läufe laufen in sauberen Kopien neben dem Projekt: bis Paket Wirbel je Paket, ab Welle ein Lauf über den Endstand, [[DECISIONS]]); nach jedem Paket kann der Nutzer die Form im Testraum ansehen. Reihenfolge: Fläche, Nova, Beschwörung (diese drei hat der Nutzer genannt), Geschoss, Fächer, Strahl, Kette, Regen, Wirbel, Welle, dann Aura, Schild, Begleiter, Schritt, Wall.
 2. **Vorlage ist das gewählte Bild:** Es gilt als OK für Aussehen und Ablauf (AGENTS.md „Ausnahme Techniken“); neue Konzeptbilder nur, wo der Bau davon abweichen muss, und für die Figuren (unten). Technik „Kern mit Schwarm“ wie bei den Formen heute, Element an der Farbe erkennbar.
 3. **Werte:** Jede neue Fähigkeit bekommt erste Werte im Rahmen ihrer Form von heute (Schaden je Sekunde, Abklingzeit, Größe, Dauer aus `FORMS_ACTIVE` / `FORMS_PASSIVE`), verteilt nach ihrem Ablauf, markiert als „erste Werte, ungetestet“. Die 17 bleibenden Fähigkeiten und alle übrigen Zahlen bleiben unberührt. Abgleich später über Bot-Simulationen (eigener Auftrag).
 4. **Elemente:** Jede Fähigkeit setzt den Zustand ihres Elements (Brand, Frost, Schock, …), damit Reaktionen, Fusion und Elementarkonto weiterlaufen. Die gemeinsamen Zusatzwirkungen von heute (Abschnitt 6, letzter Punkt) entfallen für die neuen Fähigkeiten: Sie tun, was ihre Beschreibung sagt, nicht mehr und nicht weniger (Heilung also nur dort, wo sie steht). Für Waffenelemente bleibt die Schicht.

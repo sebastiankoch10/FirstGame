@@ -1767,7 +1767,8 @@ function ft_controller_tick() {
             if(global.ft_frame==5)ft_faecher_checks(pl);
             if(global.ft_frame==6)ft_strahl_checks(pl);
             if(global.ft_frame==7)ft_kette_checks(pl);
-            if(global.ft_frame==8){ft_regen_checks(pl);global.ft_stage=13;global.ft_frame=0;}
+            if(global.ft_frame==8)ft_regen_checks(pl);
+            if(global.ft_frame==9){ft_wirbel_checks(pl);global.ft_stage=13;global.ft_frame=0;}
             break;
         case 13: // test helpers of the options tab, then the end of the run
             if(global.ft_frame==1) {
@@ -2429,4 +2430,60 @@ function ft_regen_checks(_pl) {
     ft_own_run(.8);
     ft_check(array_length(fm_state().fx)==0,"Neumond: it is gone after its impact");
     ft_clear();fm_reset();global.active_spells=keep_a;global.passive_spells=keep_p;_pl.crit_chance=keep_c;global.round_seconds=keep_t;_pl.hp=keep_hp;_pl.x=keep_x;_pl.y=keep_y;apply_passives(_pl);
+}
+/// K62, form Wirbel (scripts/form_wirbel): catalogue and card, then what each of the six abilities does.
+function ft_wirbel_checks(_pl) {
+    var keep_a=global.active_spells,keep_p=global.passive_spells,keep_c=_pl.crit_chance,keep_t=global.round_seconds,keep_hp=_pl.hp,hx=_pl.x,hy=_pl.y,C=fm_wirbel_cfg();
+    _pl.crit_chance=0;
+    var FA=[670,671,672,119,674,675,114],okf=true;for(var i=0;i<7;i++)if(fm_fassung(408,i)!=FA[i])okf=false;
+    var ic=spell_icon_source(674),vt=spell_values_text(675,1);
+    ft_check(okf && fm_own(670) && fm_own(675) && !fm_own(408) && !fm_own(119) && !fm_own(114) && spell_title(408)=="Klingenkreisel" && spell_title(672)=="Dynamo" && is_array(ic) && ic[1]==5 && string_pos("Sterne",vt)>0,
+        "Wirbel: five elements have an ability of their own, with its icon and its numbers; Wind stays the Klingenwirbel, Dunkelheit the Gravitationsbrunnen");
+    // --- Klingenkreisel
+    ft_clear();var a=ft_spawn_dummy(hx+150,hy),b=ft_spawn_dummy(hx+190,hy),z=ft_spawn_dummy(hx+150,hy+250);
+    var f=ft_own_cast(408,-1,a),r1=f.r,spins=is_struct(f) && f.mode==-1 && abs(f.x-a.x)<1 && a.hp==99999;ft_own_run(1);var da=99999-a.hp;
+    ft_check(spins && da>0 && abs(da-(99999-b.hp))<.01 && z.hp==99999 && a.rx_el==-1,
+        "Klingenkreisel: the top turns at the target and strikes everyone in its circle again and again ("+string(da)+")");
+    a.x=hx+500;var ha=a.hp;ft_own_run(1);var drift=abs(f.x-b.x)<5 && a.hp==ha && 99999-b.hp>da+.01;ft_own_run(1.6);var gone=array_length(fm_state().fx)==0;
+    fm_reset();global.active_spells=[];repeat(9)learn_spell(408);var en=spell_entry(408);en.cooldown_timer=0;_pl.crit_chance=0;cast_spell(en,b);
+    var F=fm_state().fx,wide=array_length(F)>0 && F[array_length(F)-1].r>r1*1.9;
+    ft_check(drift && gone && wide,"Klingenkreisel: it drifts to the nearest enemy; it is gone after its time; from rank 6 its circle is twice as wide ("+string(drift)+string(gone)+string(wide)+")");
+    // --- Feuerteufel
+    ft_clear();a=ft_spawn_dummy(hx+150,hy);b=ft_spawn_dummy(hx+230,hy);z=ft_spawn_dummy(hx+150,hy+300);
+    f=ft_own_cast(408,0,a);ft_own_run(.2);var d1=99999-a.hp,at_a=f.mode==0 && d1>0 && b.hp==99999 && a.burn_time>0;ft_own_run(.6);
+    ft_check(at_a && b.hp<99999 && f.x>hx+190 && array_length(f.trail)>0 && z.hp==99999 && a.rx_el==0,
+        "Feuerteufel: the column strikes and sets alight who it touches, then wanders on to the next enemy and drags a trail ("+string(d1)+")");
+    ft_own_run(2.3);var over=f.st==1,hb=b.hp;ha=a.hp;ft_own_run(.6);var smoulder=over && (a.hp<ha || b.hp<hb);ft_own_run(2.2);
+    ft_check(smoulder && array_length(fm_state().fx)==0,"Feuerteufel: its trail burns on after the column is gone and strikes who stands on it; then it is burnt out");
+    // --- Splitterrose
+    ft_clear();a=ft_spawn_dummy(hx+150,hy);b=ft_spawn_dummy(hx+230,hy);z=ft_spawn_dummy(hx+150,hy+260);
+    f=ft_own_cast(408,1,a);ft_own_run(.1);var calm=f.mode==1 && a.hp==99999;ft_own_run(.45);d1=99999-a.hp;var db=99999-b.hp;
+    ft_check(calm && d1>0 && db>0 && abs(db/d1-C.rose_part/C.rose_near_part)<.02 && b.slow_time>0 && b.slow_factor<=C.rose_chill && a.slow_time>0 && z.hp==99999 && a.rx_el==1,
+        "Splitterrose: with every turn it strikes who stands at it and shoots splinters far beyond itself; who they pass is struck and slowed ("+string(d1)+", "+string(db)+")");
+    ft_own_run(2.6);var turns=f.turns==4 && abs((99999-a.hp)-4*d1)<.01;ft_own_run(1.2);
+    ft_check(turns && array_length(fm_state().fx)==0,"Splitterrose: four turns in its time ("+string(f.turns)+"), then it is gone with its last splinter");
+    // --- Dynamo
+    ft_clear();a=ft_spawn_dummy(hx+50,hy);b=ft_spawn_dummy(hx,hy-50);z=ft_spawn_dummy(hx+250,hy);
+    f=ft_own_cast(408,2,a);ft_own_run(.45);d1=99999-a.hp;
+    ft_check(f.mode==2 && d1>0 && abs((99999-b.hp)-d1)<.01 && a.hit_stun>=C.dyn_stun && a.shock_time>0 && z.hp==99999 && f.x==_pl.x && a.rx_el==2,
+        "Dynamo: the bar of lightning goes through the hero and sweeps round; everyone it passes is struck and twitches ("+string(d1)+", "+string(99999-b.hp)+")");
+    ft_own_run(.4);var again=99999-a.hp>d1+.01;ha=a.hp;_pl.x=hx+200;ft_own_run(.8);
+    var with_hero=f.x==_pl.x && z.hp<99999 && a.hp==ha;_pl.x=hx;ft_own_run(1.8);
+    ft_check(again && with_hero && array_length(fm_state().fx)==0,"Dynamo: the same enemy is struck again when the bar comes round; it goes with the hero and is gone after its time");
+    // --- Felsenmonde
+    ft_clear();a=ft_spawn_dummy(hx+100,hy);var s=ft_spawn_dummy(hx+200,hy);s.hp=500000;s.max_hp=500000;b=ft_spawn_dummy(hx+230,hy);z=ft_spawn_dummy(hx+200,hy+250);
+    f=ft_own_cast(408,4,a);ft_own_run(1);var ds=500000-s.hp;db=99999-b.hp;
+    ft_check(f.mode==4 && instance_exists(f.e) && f.e.id==s.id && ds>0 && db>0 && abs(db/ds-C.moon_near_part/C.moon_part)<.02 && a.hp==99999 && z.hp==99999 && s.rx_el==4,
+        "Felsenmonde: the rocks circle the strongest enemy round the target, hammer on it and grind who stands near it ("+string(ds)+", "+string(db)+")");
+    spell_event_kill(s);instance_destroy(s);ft_own_run(.8);var moved=instance_exists(f.e) && f.e.id==a.id && a.hp<99999 && abs(f.x-a.x)<2;ft_own_run(1.6);
+    ft_check(moved && array_length(fm_state().fx)==0,"Felsenmonde: when their enemy dies they fly to the next strongest; they are gone after their time");
+    // --- Sternenreigen
+    ft_clear();a=ft_spawn_dummy(hx+150,hy);b=ft_spawn_dummy(hx+230,hy);z=ft_spawn_dummy(hx+150,hy+250);
+    f=ft_own_cast(408,5,a);ft_own_run(.4);var round0=f.mode==5 && array_length(f.stars)==C.reel_n && a.hp==99999;ft_own_run(.55);d1=99999-a.hp;var one=d1>0 && b.hp==99999;ft_own_run(.6);
+    ft_check(round0 && one && abs((99999-b.hp)-d1)<.01 && abs((99999-a.hp)-d1)<.01 && z.hp==99999 && a.rx_el==5,
+        "Sternenreigen: the stars circle first; then one after the other stoops, each on an enemy no star has struck yet ("+string(d1)+")");
+    ft_own_run(2.3);
+    ft_check(abs((99999-a.hp)-3*d1)<.01 && abs((99999-b.hp)-2*d1)<.01 && array_length(fm_state().fx)==0,
+        "Sternenreigen: five stars in all; when everyone was struck once the round starts anew; it is gone after the last one ("+string(99999-a.hp)+", "+string(99999-b.hp)+")");
+    ft_clear();fm_reset();global.active_spells=keep_a;global.passive_spells=keep_p;_pl.crit_chance=keep_c;global.round_seconds=keep_t;_pl.hp=keep_hp;_pl.x=hx;_pl.y=hy;apply_passives(_pl);
 }

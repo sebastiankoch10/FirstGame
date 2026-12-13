@@ -52,6 +52,12 @@ function sc_dummy(_x,_y,_move,_tough=true) {
 function sc_own_dummies(_form,_el) {
     var hx=global.sc_cx,hy=global.sc_cy,pl=ObjectPlayer;pl.hp=pl.max_hp;
     switch(_form) {
+        case 408: // Wirbel: a group round the place it turns at (wider for the devil that wanders and the rose that shoots far); for the Dynamo they stand round the hero, for the Felsenmonde one of them is the strongest
+            {var Q=[[0,0],[36,-20],[-30,24],[50,32],[-46,-30],[8,50],[84,-4],[-78,10]],wd=(_el==0 || _el==1) ? 1.4 : 1;
+            for(var i=0;i<8;i++){var px=_el==2 ? hx+lengthdir_x(40+(i mod 3)*16,i*45+10) : hx+150+Q[i][0]*wd,py=_el==2 ? hy+lengthdir_y(30+(i mod 3)*12,i*45+10) : hy+Q[i][1]*wd,e=sc_dummy(px,py,false);
+                if(!instance_exists(e))continue;
+                e.sc_pin=[px,py];if(_el==4 && i==1){e.hp=1999999;e.max_hp=1999999;}}}
+            break;
         case 406: // Regen: a group round the place the rain falls on; for the storm cloud they stand round the hero instead
             {var Q=[[0,0],[34,-22],[-30,26],[52,30],[-44,-34],[10,52],[78,-6],[-80,8]],free=_el==1 || _el==3 || _el==4 || _el==6; // they slip on the hail, are pushed by sickles and rocks, drawn in by the moon
             for(var i=0;i<8;i++){var px=_el==2 ? hx+lengthdir_x(62+(i mod 3)*14,i*45+10) : hx+170+Q[i][0],py=_el==2 ? hy+lengthdir_y(46+(i mod 3)*10,i*45+10) : hy+Q[i][1],e=sc_dummy(px,py,false);

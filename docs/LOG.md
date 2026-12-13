@@ -4,6 +4,11 @@ updated: 2026-12-13
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-13 · Claude · K62 Paket Wirbel: sechs eigene Fähigkeiten
+- Wirbel hat eigene Fähigkeiten: Klingenkreisel (ohne), Feuerteufel, Splitterrose, Dynamo, Felsenmonde, Sternenreigen; Wind bleibt der Klingenwirbel, Dunkelheit der Gravitationsbrunnen. Eigene IDs 670–672, 674, 675, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
+- Neu `scripts/form_wirbel`; `forms` (Wurf, Schritt, Bild, Text der Form), Katalogwerkzeug, Feature-Suite (`ft_wirbel_checks`), Aufnahme `ownsheet --ability 408`.
+- Tests: siehe [[HANDOFF]].
+
 ### 2026-12-13 · Claude · K62 Paket Regen: sieben eigene Fähigkeiten
 - Regen hat je Element eine eigene Fähigkeit: Klingenregen (ohne), Feuerstern, Hagelschlag, Sturmwolke, Schrägregen, Geröllhalde, Neumond; Licht bleibt der Sternenfall. Eigene IDs 650–654, 656, Rahmen der Form, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
 - Neu `scripts/form_regen`; `forms` (Wurf, Schritt, Bild, Text der Form), Katalogwerkzeug, Feature-Suite (`ft_regen_checks`), Aufnahme `ownsheet --ability 406`.
