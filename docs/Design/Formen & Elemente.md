@@ -278,14 +278,18 @@ Ein kleiner Gefährte ist immer bei dir und handelt von selbst. Er ist klein, bl
 Deine Ausweichrolle bewirkt etwas. Sie bleibt die Rolle, aber jedes Element macht aus ihr ein anderes Werkzeug.
 | Element | Fähigkeit | Was sie tut | Stand |
 |---|---|---|---|
-| ohne | **Riposte** | Rollst du knapp an einem Angriff vorbei, ist dein nächster Schlag viel stärker. | neu (B) |
-| Feuer | **Glutrolle** | Du rollst als Feuerball. Jeder, durch den du rollst, fängt Feuer, und hinter dir bleibt eine kurze Flammenspur. | neu (C) |
-| Eis | **Frostbild** | Wo die Rolle beginnt, bleibt ein Abbild von dir aus Eis stehen. Die Gegner schlagen darauf ein; zerbricht es, friert es alle ringsum ein. | neu (B) |
-| Blitz | **Kurzschluss** | Die Rolle wird ein Blitzsprung: Du bist sofort am Ziel, und die Strecke entlädt sich in alle, die an ihr stehen. | neu (A) |
-| Wind | **Luftsprung** | Die Rolle wird ein hoher Sprung über die Gegner hinweg. Wo du landest, fegt ein Windstoß alle weg. | neu (B) |
-| Erde | **Felskugel** | Du rollst als schwere Felskugel. Wen du triffst, der wird umgeworfen und taumelt. | neu (C), ersetzt Bebenschritt |
-| Licht | **Dreigestirn** | Jede Rolle hinterlässt einen Stern am Boden. Drei Sterne verbinden sich zu einem Dreieck, und alles darin wird von oben getroffen. | neu (B) |
+| ohne | **Riposte** | Rollst du knapp an einem Angriff vorbei, ist dein nächster Schlag viel stärker. | gebaut 13.12. (B) |
+| Feuer | **Glutrolle** | Du rollst als Feuerball. Jeder, durch den du rollst, fängt Feuer, und hinter dir bleibt eine kurze Flammenspur. | gebaut 13.12. (C) |
+| Eis | **Frostbild** | Wo die Rolle beginnt, bleibt ein Abbild von dir aus Eis stehen. Die Gegner schlagen darauf ein; zerbricht es, friert es alle ringsum ein. | gebaut 13.12. (B) |
+| Blitz | **Kurzschluss** | Die Rolle wird ein Blitzsprung: Du bist sofort am Ziel, und die Strecke entlädt sich in alle, die an ihr stehen. | gebaut 13.12. (A) |
+| Wind | **Luftsprung** | Die Rolle wird ein hoher Sprung über die Gegner hinweg. Wo du landest, fegt ein Windstoß alle weg. | gebaut 13.12. (B) |
+| Erde | **Felskugel** | Du rollst als schwere Felskugel. Wen du triffst, der wird umgeworfen und taumelt. | gebaut 13.12. (C), ersetzt Bebenschritt |
+| Licht | **Dreigestirn** | Jede Rolle hinterlässt einen Stern am Boden. Drei Sterne verbinden sich zu einem Dreieck, und alles darin wird von oben getroffen. | gebaut 13.12. (B) |
 | Dunkelheit | **Geisterschritt** | Rollst du durch einen Treffer, ist die Rolle sofort wieder bereit und du heilst. | gebaut, bleibt |
+
+**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
+- **Rahmen der Form:** Jede Fähigkeit hängt an der Ausweichrolle des Helden und gibt den Schaden D der Form anders aus. Die Rolle selbst (Dauer, Abklingzeit, Schutz) bleibt, außer wo die Fähigkeit sie ausdrücklich ändert: Der Kurzschluss bringt den Helden sofort ans Ende der Rolle (der Schutz dauert so lange wie sonst), der Luftsprung macht aus ihr einen Sprung von 0,34 s statt 0,16 s, in dem der Held geschützt bleibt.
+- **Grenzen:** Bosse werden nie weggeworfen, gelockt oder eingefroren. Die Riposte verstärkt nur den nächsten Waffenhieb (alle Gegner, die dieser eine Hieb trifft), keine Fähigkeiten; ungenutzt verfällt sie nach vier Sekunden. Beim Dreigestirn verblasst ein Stern nach zehn Sekunden oder wenn er weiter als 420 px vom neuen Stern liegt.
 
 ### Wall: die Haut (Bogen 15)
 Wer dich berührt oder trifft, bereut es. Die Form schützt nicht, sie zahlt heim.

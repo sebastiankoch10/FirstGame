@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"form_schritt",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"form_schritt",
+  "parent":{
+    "name":"Zauber",
+    "path":"folders/Skripte/Zauber.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

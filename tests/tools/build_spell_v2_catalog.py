@@ -112,6 +112,7 @@ FASSUNG={101:(401,0),103:(404,2),104:(405,1),123:(403,1),113:(406,5),114:(408,6)
 # and Sturmtotem (124) are gone: Beschwoerung + Dunkelheit are the Nachtraben, Beschwoerung + Blitz is the Donnerluchs.
 # Bebenschritt (120) is gone: Welle + Erde is the Lawine.
 OWN_FORM={
+ 504:dict(title='Riposte',desc='Rollst du knapp an einem Angriff vorbei, ist dein naechster Waffenhieb viel staerker. Er trifft alle, die dieser eine Hieb erwischt. Mit dem Rang wird er noch staerker.'),
  503:dict(title='Eisenhund',desc='Ein eiserner Hund laeuft neben dir. Er faellt den Gegner an, der dir am naechsten kommt, beisst zu und haelt ihn fest. Bosse haelt er nicht. Mit dem Rang beisst er haerter und ruht kuerzer.'),
  502:dict(title='Eisenhuelle',desc='Eine Huelle aus Stahl faengt Schaden ab und laedt sich ohne Treffer wieder auf. Zerbricht sie, trifft sie alle Gegner um dich. Mit dem Rang haelt sie mehr aus und trifft haerter.'),
  501:dict(title='Stahlkreis',desc='Ein Ring am Boden um dich trifft jede Sekunde alle Gegner darin. Mit dem Rang wird er groesser und trifft haerter.'),
@@ -127,6 +128,12 @@ OWN_FORM={
  407:dict(title='Dornenfeld',desc='Stahlspitzen stossen drei Sekunden lang in einem Kreis aus dem Boden und treffen jede halbe Sekunde alle Gegner darin. Ab Rang 6 fast doppelt so gross.'),
 }
 OWN={
+ (504,0):dict(title='Glutrolle',desc='Du rollst als Feuerball. Jeder, durch den du rollst, wird getroffen und faengt Feuer, und hinter dir bleibt kurz eine Flammenspur. Mit dem Rang trifft und brennt sie haerter.'),
+ (504,1):dict(title='Frostbild',desc='Wo die Rolle beginnt, bleibt ein Abbild von dir aus Eis stehen. Normale Gegner schlagen darauf ein; zerbricht es oder ist seine Zeit um, trifft es alle ringsum und friert sie ein. Mit dem Rang trifft es haerter.'),
+ (504,2):dict(title='Kurzschluss',desc='Die Rolle wird ein Blitzsprung: Du bist sofort am Ziel, und die Strecke entlaedt sich in alle, die an ihr stehen. Sie zucken kurz. Mit dem Rang trifft die Entladung haerter.'),
+ (504,3):dict(title='Luftsprung',desc='Die Rolle wird ein hoher, weiter Sprung ueber die Gegner hinweg. Wo du landest, trifft ein Windstoss alle ringsum und fegt normale Gegner weg. Mit dem Rang trifft er haerter.'),
+ (504,4):dict(title='Felskugel',desc='Du rollst als schwere Felskugel. Wen du triffst, der wird getroffen, zur Seite geworfen und taumelt eine Sekunde. Bosse werden nur getroffen. Mit dem Rang trifft sie haerter.'),
+ (504,5):dict(title='Dreigestirn',desc='Jede Rolle hinterlaesst einen Stern am Boden. Drei Sterne verbinden sich zu einem Dreieck, und alles darin wird von oben getroffen. Ein Stern bleibt zehn Sekunden. Mit dem Rang trifft das Licht haerter.'),
  (503,0):dict(title='Glutmotte',desc='Eine Motte aus Glut setzt sich auf einen Gegner und macht ihn zur Fackel: Er brennt, und jeder, der ihn beruehrt, faengt auch Feuer. Nach vier Sekunden sucht sie sich den naechsten. Mit dem Rang brennt die Fackel haerter.'),
  (503,1):dict(title='Schneehermelin',desc='Es huscht zu den Gegnern und beisst. Jeder Biss macht langsamer, der dritte friert den Gegner ein. Bosse werden nur gebissen. Mit dem Rang beisst es haerter und oefter.'),
  (503,2):dict(title='Blitzwiesel',desc='Man sieht es nicht, bis es zuschlaegt: Es erscheint bei dem Gegner, der dich gerade getroffen hat, auch bei Schuetzen in der Ferne, schlaegt zu und betaeubt ihn. Mit dem Rang schlaegt es haerter und oefter zu.'),

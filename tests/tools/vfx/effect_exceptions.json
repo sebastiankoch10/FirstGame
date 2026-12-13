@@ -643,6 +643,11 @@
    "status": "Technik (Claude)",
    "grund": "K62 Schattenzwilling: Abbild der Figur in ihrer Größe"
   },
+  "form_schritt.fm_schritt_draw": {
+   "max": 1,
+   "status": "Technik (Claude)",
+   "grund": "K62 Frostbild: Abbild der Figur in ihrer Größe"
+  },
   "forms.fm_afterimages": {
    "max": 1,
    "status": "Technik (Claude)",

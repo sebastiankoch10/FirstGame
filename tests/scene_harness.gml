@@ -52,6 +52,9 @@ function sc_dummy(_x,_y,_move,_tough=true) {
 function sc_own_dummies(_form,_el) {
     var hx=global.sc_cx,hy=global.sc_cy,pl=ObjectPlayer;pl.hp=pl.max_hp;
     switch(_form) {
+        case 504: // Schritt: enemies round the hero, in the way of his three rolls; for the Frostbild they walk (the image lures them)
+            for(var i=0;i<8;i++){var px=hx+lengthdir_x(46+(i mod 2)*30,i*45+10),py=hy+lengthdir_y(40+(i mod 2)*24,i*45+10);sc_dummy(px,py,_el==1);}
+            break;
         case 503: // Begleiter: enemies that walk to the hero from two sides; for the Blitzwiesel they strike him
             for(var i=0;i<6;i++){var px=hx+lengthdir_x(96+(i mod 3)*24,i*60+20),py=hy+lengthdir_y(70+(i mod 3)*18,i*60+20),e=sc_dummy(px,py,true);if(instance_exists(e) && _el==2)e.damage=3;}
             break;
@@ -201,6 +204,9 @@ function sc_drive(_t) {
             if(el==0 || el==6)for(var i=0;i<3;i++){var wk=sc_dummy(gx+lengthdir_x(el==0 ? 62 : 24,i*120+80),gy+lengthdir_y(el==0 ? 62 : 24,i*120+80),false,false);if(instance_exists(wk)){wk.max_hp=el==0 ? 10 : 18;wk.hp=wk.max_hp;}}}} // the fire fells them at once, the pit swallows them
         if(o==5 && form>=500){var pd=GetSpellData(oid[k]);global.passive_spells=[fm_entry_init({id:oid[k],name:pd.name,type:"passive",level:SC_SPELL_LEVEL,cooldown:0,cooldown_timer:0})];apply_passives(pl);} // a passive form is carried, not cast
         else if(o==5 && array_length(global.sc_dummies)>0 && instance_exists(global.sc_dummies[0]))cast_spell({id:oid[k],level:SC_SPELL_LEVEL,cooldown:0,cooldown_timer:0},global.sc_dummies[0]);
+        if(form==504){var rn=o div 32,ro=o mod 32; // Schritt: three rolls, each in another direction (three stars make a triangle); a roll through a blow arms the Riposte
+            if(rn<3 && ro>=8 && ro<16)global.sc_move=rn*120;if(rn<3 && ro==10){pl.dodge_cooldown=0;global.sc_press=vk_control;}
+            if(o==14 && !fm_own(oid[k]))spell_event_perfect_dodge(pl);}
         // pinned dummies stay where they stand; one that an ability pushed away stays at its new place
         with(ObjectMonster)if(variable_instance_exists(id,"sc_pin")){if(variable_instance_exists(id,"knock_vx") && (knock_vx!=0 || knock_vy!=0)){sc_pin[0]=x;sc_pin[1]=y;}else {x=sc_pin[0];y=sc_pin[1];}}
     } else if(SC_SCENE=="world") {

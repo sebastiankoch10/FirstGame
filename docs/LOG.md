@@ -4,6 +4,11 @@ updated: 2026-12-13
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-13 · Claude · K62 Paket Schritt: sieben eigene Fähigkeiten auf der Rolle
+- Schritt hat je Element eine eigene Fähigkeit: Riposte (ohne), Glutrolle, Frostbild, Kurzschluss, Luftsprung, Felskugel, Dreigestirn; Dunkelheit bleibt der Geisterschritt. Eigene IDs 730–735, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
+- Neu `scripts/form_schritt`; `forms`, `abilities_v3` (knappes Ausweichen), `spell` (Faktor der Riposte auf den Waffenhieb), Katalogwerkzeug, Feature-Suite (`ft_schritt_checks`), Aufnahme `ownsheet --ability 504`.
+- Tests: siehe [[HANDOFF]].
+
 ### 2026-12-13 · Claude · K62 Paket Begleiter: fünf eigene Tiere
 - Begleiter hat eigene Fähigkeiten: Eisenhund (ohne), Glutmotte, Schneehermelin, Blitzwiesel, Schattenkatze; Wind, Erde und Licht bleiben Hirschgeist, Moosgolem und Lichtfee. Eigene IDs 720–722, 726, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
 - Neu `scripts/form_begleiter`, fünf Figuren in `tests/tools/art/wesen/figs.py` (`scripts/wesen_figuren` neu erzeugt); `forms`, Katalogwerkzeug, Feature-Suite (`ft_begleiter_checks`), Aufnahme `ownsheet --ability 503`.

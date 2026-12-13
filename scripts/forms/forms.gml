@@ -17,7 +17,7 @@
 // ---------------- data ----------------
 function fm_reset() {
     global.fm={fx:[],shots:[],souls:[],lures:[],proc:false,arc_t:-1,light_t:-9,light_sum:0,seed:0,stepn:0,
-        shield:{cur:0,max:0,calm:99,flash:0,fill:0,el:-1,twin:undefined,zaps:[]},hit_by:noone,hit_by_t:-9,roll:{x:0,y:0,on:false}};
+        shield:{cur:0,max:0,calm:99,flash:0,fill:0,el:-1,twin:undefined,zaps:[]},hit_by:noone,hit_by_t:-9};
 }
 function fm_state() {if(!variable_global_exists("fm") || !is_struct(global.fm))fm_reset();return global.fm;}
 function fm_is(_sid) {return (_sid>=401 && _sid<=410) || (_sid>=501 && _sid<=505);}
@@ -229,6 +229,7 @@ function fm_pv_key_text(_sid,_lv) {
         case "aura":return fm_aura_text(_sid,_lv);
         case "schild":return fm_schild_text(_sid,_lv);
         case "begleiter":return fm_begleiter_text(_sid,_lv);
+        case "schritt":return fm_schritt_text(_sid,_lv);
     }
     return "";
 }
@@ -236,7 +237,6 @@ function fm_pv_values_text(_sid,_lv) {
     var own=fm_pv_key_text(_sid,_lv);if(own!="")return own;
     var v=fm_pv_values(_sid,_lv);
     switch(_sid) {
-        case 504:return "Nach jeder Rolle: "+string(v.damage)+" Schaden an allen Gegnern auf der Rollstrecke";
         case 505:return "Beruehrung: "+string(v.damage)+" Schaden und Rueckstoss (je Gegner 1 s)";
     }
     return "";
@@ -276,8 +276,8 @@ function fm_hit_by(_e) {var S=fm_state();S.hit_by=_e;S.hit_by_t=global.round_sec
 function fm_hitter() {var S=fm_state(),e=S.hit_by;return (S.hit_by_t==global.round_seconds && instance_exists(e) && variable_instance_exists(e,"hp") && variable_instance_exists(e,"contact_radius")) ? e : noone;} // only an enemy: the owner of a bullet may be a spawner
 /// Shield of the form (pv3_absorb, after the shields of the Fassungen). Returns what is left.
 function fm_absorb(_pl,_dmg) {fm_begleiter_hurt(_pl);return fm_schild_absorb(_pl,_dmg);} // the Eisenhuelle and four abilities of their own (scripts/form_schild)
-/// The hero rolls (spell_event_roll) and the roll ends (fm_step): the path of the roll hits.
-function fm_on_roll(_pl) {if(fm_pv_level(504)>0){var R=fm_state().roll;R.x=_pl.x;R.y=_pl.y;R.on=true;}}
+/// The hero rolls (spell_event_roll): the Riposte and six abilities of their own (scripts/form_schritt).
+function fm_on_roll(_pl) {fm_schritt_roll(_pl);}
 /// An enemy touches the hero (spell_event_touch): the spikes of the wall.
 function fm_touch(_pl,_e) {
     var lv=fm_pv_level(505);if(lv<=0 || boss_is_actor(_e))return;
@@ -291,12 +291,7 @@ function fm_pv_step(_pl,_dt) {
     fm_aura_step(_pl,_dt); // Aura: the Stahlkreis and six abilities of their own (scripts/form_aura)
     fm_schild_step(_pl,_dt); // Schild (scripts/form_schild)
     fm_begleiter_step(_pl,_dt); // Begleiter: the Eisenhund and four companions of their own (scripts/form_begleiter)
-    // Schritt: when the roll is over, its path hits
-    var R=S.roll;
-    if(R.on && !(variable_instance_exists(_pl,"dodge_timer") && _pl.dodge_timer>0)){R.on=false;var lr=fm_pv_level(504);
-        if(lr>0){var vr=fm_pv_values(504,lr),ex=_pl.x,ey=_pl.y;
-            if(point_distance(R.x,R.y,ex,ey)>=12){spell_v2_line(R.x,R.y-10,ex,ey-10,vr.width,vr.damage,504,lr);run_stats_cast(504);
-                fm_fx_add({kind:"schritt",x:R.x,y:R.y,bx:ex,by:ey,dur:.6,el:fm_el(504),spr:variable_instance_exists(_pl,"fx_draw") && is_struct(_pl.fx_draw) ? _pl.fx_draw : undefined});}}}
+    fm_schritt_step(_pl,_dt); // Schritt (scripts/form_schritt)
 }
 
 // ---------------- step ----------------
@@ -493,6 +488,7 @@ function fm_pv_draw(_pl,_t,_w3,_back,_L=2) {
     fm_aura_draw(_pl,_t,_w3,_back,_L); // Aura (scripts/form_aura)
     fm_schild_draw(_pl,_t,_w3,_back,_L); // Schild (scripts/form_schild)
     fm_begleiter_draw(_pl,_t,_w3,_back,_L); // Begleiter (scripts/form_begleiter)
+    fm_schritt_draw(_pl,_t,_w3,_back,_L); // Schritt (scripts/form_schritt)
     // Wall: spikes standing on a ring round the feet; the far ones behind the figure
     var lw=fm_pv_level(505);if(lw>0){var el=fm_el(505),R=fm_ramp(el),rr=40*k;
         if(!_back && g){if(_w3)w3_ground();fm_pb();fm_ring(hx,hy,rr,R[2],.35);fm_pe();}

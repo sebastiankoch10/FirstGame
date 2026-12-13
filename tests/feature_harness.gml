@@ -1769,7 +1769,8 @@ function ft_controller_tick() {
             if(global.ft_frame==10)ft_welle_checks(pl);
             if(global.ft_frame==11)ft_aura_checks(pl);
             if(global.ft_frame==12)ft_schild_checks(pl);
-            if(global.ft_frame==13){ft_begleiter_checks(pl);global.ft_stage=13;global.ft_frame=0;}
+            if(global.ft_frame==13)ft_begleiter_checks(pl);
+            if(global.ft_frame==14){ft_schritt_checks(pl);global.ft_stage=13;global.ft_frame=0;}
             break;
         case 13: // test helpers of the options tab, then the end of the run
             if(global.ft_frame==1) {
@@ -2712,4 +2713,78 @@ function ft_begleiter_checks(_pl) {
     global.passive_spells=[];ft_own_run(.1);
     ft_check(fm_bg_state().mode==-9,"Begleiter: without the passive the companion is gone");
     ft_clear();fm_reset();global.active_spells=keep_a;global.passive_spells=keep_p;_pl.crit_chance=keep_c;global.round_seconds=keep_t;_pl.hp=keep_hp;_pl.facing_direction=keep_f;_pl.x=keep_x;_pl.y=keep_y;apply_passives(_pl);
+}
+/// K62, tests: the hero's roll begins (the Schritt hears it), runs _n steps of 8 pixels to the right and ends.
+function ft_roll(_pl,_n=10) {
+    _pl.dodge_direction=0;_pl.dodge_timer=.16;fm_on_roll(_pl);
+    repeat(_n){if(_pl.dodge_timer<=.001)break;_pl.x+=8;ft_own_run(.05);}
+    _pl.dodge_timer=0;ft_own_run(.05);
+}
+/// K62, form Schritt (scripts/form_schritt): catalogue and card, then what each of the seven abilities does.
+function ft_schritt_checks(_pl) {
+    var keep_x=_pl.x,keep_y=_pl.y,lane=ft_free_lane(260,130);_pl.x=lane[0];_pl.y=lane[1]; // open ground for the rolls
+    var keep_a=global.active_spells,keep_p=global.passive_spells,keep_c=_pl.crit_chance,keep_t=global.round_seconds,keep_hp=_pl.hp,keep_d=_pl.dodge_timer,keep_i=_pl.slide_iframe_time,hx=_pl.x,hy=_pl.y,C=fm_schritt_cfg();
+    _pl.crit_chance=0;global.active_spells=[];_pl.jump_height=0;
+    var FA=[730,731,732,733,734,735,307],okf=true;for(var i=0;i<7;i++)if(fm_fassung(504,i)!=FA[i])okf=false;
+    var ic=spell_icon_source(734),D=fm_pv_values(504,1).damage;
+    ft_check(okf && fm_own(730) && fm_own(735) && !fm_own(504) && !fm_own(307) && GetSpellData(732).type==2 && spell_title(504)=="Riposte" && spell_title(735)=="Dreigestirn" && is_array(ic) && ic[1]==5
+        && string_pos("Waffenhieb",spell_values_text(504,1))>0 && string_pos("Dreieck",spell_values_text(735,1))>0 && string_pos("Flammenspur",spell_values_text(730,1))>0,
+        "Schritt: every element has an ability of its own, with its icon and its numbers; Dunkelheit stays the Geisterschritt");
+    // --- Riposte
+    ft_clear();var a=ft_spawn_dummy(hx+40,hy),z=ft_spawn_dummy(hx+40,hy+120);
+    ft_own_carry(504,-1);ft_own_run(.05);var U=fm_sr_state(),k0=fm_schritt_factor(0,_pl);
+    spell_event_perfect_dodge(_pl);var kk=C.rip_k+C.rip_k_lv,armed=U.rip>global.round_seconds && fm_schritt_factor(101,_pl)==1;
+    apply_attack_damage(a,10,_pl,0);var d1=99999-a.hp,same=fm_schritt_factor(0,_pl)==kk;ft_own_run(.3);apply_attack_damage(z,10,_pl,0);
+    spell_event_perfect_dodge(_pl);ft_own_run(C.rip_s+.2);
+    ft_check(k0==1 && armed && d1>=round(10*kk)-1 && same && 99999-z.hp<d1 && U.rip==0 && fm_schritt_factor(0,_pl)==1,
+        "Riposte: after a roll through a blow the next weapon blow is far stronger, for everyone this one blow strikes; then it is spent, and unused it is forgotten ("+string(d1)+", "+string(99999-z.hp)+")");
+    // --- Glutrolle
+    ft_clear();a=ft_spawn_dummy(hx+40,hy);z=ft_spawn_dummy(hx+40,hy+120);
+    ft_own_carry(504,0);ft_roll(_pl);U=fm_sr_state();d1=99999-a.hp;var trail=array_length(U.trail);ft_own_run(.6);
+    ft_check(U.mode==0 && d1>0 && a.burn_time>0 && trail>=4 && 99999-a.hp>d1 && z.hp==99999 && a.rx_el==0,
+        "Glutrolle: who the hero rolls through is struck and burns; the flames behind him strike on ("+string(d1)+", "+string(99999-a.hp)+")");
+    ft_own_run(C.glut_trail_s+.2);
+    ft_check(array_length(U.trail)==0,"Glutrolle: the trail of flames is gone after a moment");
+    _pl.x=hx;
+    // --- Frostbild
+    ft_clear();a=ft_spawn_dummy(hx-20,hy);var b=ft_spawn_dummy(hx+40,hy+30);z=ft_spawn_dummy(hx+40,hy+190);
+    ft_own_carry(504,1);ft_roll(_pl);U=fm_sr_state();
+    var img=is_struct(U.img) && U.img.x==hx && array_length(fm_state().lures)>0 && a.hp==99999;ft_own_run(C.frost_break+.1);
+    ft_check(U.mode==1 && img && !is_struct(U.img) && a.hp<99999 && b.hp<99999 && a.hit_stun>=C.frost_freeze_s-.01 && a.elem_frozen_until>global.round_seconds && z.hp==99999 && a.rx_el==1,
+        "Frostbild: an image of ice stays where the roll began and lures; struck at, it breaks: everyone round it is struck and frozen ("+string(99999-a.hp)+")");
+    _pl.x=hx;
+    // --- Kurzschluss
+    ft_clear();a=ft_spawn_dummy(hx+40,hy+10);z=ft_spawn_dummy(hx+40,hy+120);
+    ft_own_carry(504,2);_pl.slide_iframe_time=0;_pl.dodge_direction=0;_pl.dodge_timer=.16;fm_on_roll(_pl);U=fm_sr_state();
+    var jump=_pl.x-hx,there=jump>=60 && _pl.dodge_timer<.01 && _pl.slide_iframe_time>=.15 && a.hp==99999;_pl.dodge_timer=0;ft_own_run(.05);
+    ft_check(U.mode==2 && there && a.hp<99999 && a.shock_time>0 && z.hp==99999 && a.rx_el==2,
+        "Kurzschluss: the hero is at the end of his roll at once and stays protected; the way discharges into who stands at it ("+string(round(jump))+" px, "+string(99999-a.hp)+")");
+    _pl.x=hx;_pl.slide_iframe_time=0;
+    // --- Luftsprung
+    ft_clear();a=ft_spawn_dummy(hx+110,hy+10);z=ft_spawn_dummy(hx+80,hy+190);
+    ft_own_carry(504,3);_pl.dodge_direction=0;_pl.dodge_timer=.16;fm_on_roll(_pl);U=fm_sr_state();
+    var longer=abs(_pl.dodge_timer-C.luft_s)<.001;_pl.dodge_timer=C.luft_s*.5;_pl.x=hx+40;ft_own_run(.05);var high=_pl.jump_height>C.luft_h*.8 && a.hp==99999;
+    _pl.x=hx+80;_pl.dodge_timer=0;ft_own_run(.05);
+    ft_check(U.mode==3 && longer && high && _pl.jump_height==0 && a.hp<99999 && a.knock_vx>0 && z.hp==99999 && a.rx_el==3,
+        "Luftsprung: the roll is a long, high leap; where the hero lands, a gust strikes everyone round him and sweeps them away ("+string(99999-a.hp)+")");
+    _pl.x=hx;
+    // --- Felskugel
+    ft_clear();a=ft_spawn_dummy(hx+40,hy+8);z=ft_spawn_dummy(hx+40,hy+120);
+    ft_own_carry(504,4);ft_roll(_pl);U=fm_sr_state();d1=99999-a.hp;
+    ft_check(U.mode==4 && abs(d1-D*C.fels_part)<=1 && a.hit_stun>=C.fels_stun-.01 && a.knock_vx>0 && a.knock_vy>0 && z.hp==99999 && a.rx_el==4,
+        "Felskugel: who the boulder meets is struck once, thrown aside and staggers ("+string(d1)+")");
+    _pl.x=hx;
+    // --- Dreigestirn
+    ft_clear();a=ft_spawn_dummy(hx+60,hy+35);z=ft_spawn_dummy(hx+60,hy-70);
+    ft_own_carry(504,5);U=fm_sr_state();
+    _pl.dodge_timer=.16;fm_on_roll(_pl);_pl.dodge_timer=0;ft_own_run(.05);_pl.x=hx+120;_pl.dodge_timer=.16;fm_on_roll(_pl);_pl.dodge_timer=0;ft_own_run(.05);
+    var two=array_length(U.stars)==2 && !is_struct(U.tri) && a.hp==99999;_pl.x=hx+60;_pl.y=hy+100;_pl.dodge_timer=.16;fm_on_roll(_pl);_pl.dodge_timer=0;ft_own_run(.05);
+    var closed=is_struct(U.tri) && array_length(U.stars)==0 && a.hp==99999;ft_own_run(C.stern_wait+.1);
+    ft_check(U.mode==5 && two && closed && abs((99999-a.hp)-D*C.stern_part)<=1 && z.hp==99999 && a.rx_el==5,
+        "Dreigestirn: every roll leaves a star; the third closes the triangle, and everything in it is struck from above ("+string(99999-a.hp)+")");
+    ft_own_run(.6);_pl.x=hx;_pl.y=hy;
+    ft_check(!is_struct(U.tri) && array_length(U.stars)==0,"Dreigestirn: the triangle is gone after its strike");
+    global.passive_spells=[];ft_own_run(.1);
+    ft_check(fm_sr_state().mode==-9,"Schritt: without the passive the roll is a roll again");
+    ft_clear();fm_reset();global.active_spells=keep_a;global.passive_spells=keep_p;_pl.crit_chance=keep_c;global.round_seconds=keep_t;_pl.hp=keep_hp;_pl.dodge_timer=keep_d;_pl.slide_iframe_time=keep_i;_pl.jump_height=0;_pl.x=keep_x;_pl.y=keep_y;apply_passives(_pl);
 }

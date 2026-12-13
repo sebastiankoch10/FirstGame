@@ -260,6 +260,7 @@ function ab3_damage_taken(_pl) {
 }
 /// A hit met the roll's protection (player_receive_damage, player_contact): a perfect dodge.
 function spell_event_perfect_dodge(_pl) {
+    fm_schritt_perfect(_pl); // Riposte (scripts/form_schritt)
     var lv=spell_level(AB3_GHOST);if(lv<=0)return;
     var S=ab3_pv_state();if(global.round_seconds<S.dodge_t)return;S.dodge_t=global.round_seconds+.5;
     var v=ab3_pv_values(AB3_GHOST,lv);

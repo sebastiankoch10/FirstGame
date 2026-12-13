@@ -47,7 +47,7 @@ function apply_attack_damage(_target, _amount, _source, _sid=0) {
         if(_sid>0){factor*=fm_damage_factor(_sid);factor+=talent_stat("spell_pct");if(talent_stat("flow_pct")>0 && pl.hp>=pl.max_hp*.8)factor+=talent_stat("flow_pct");}
         if(talent_stat("execute_pct")>0 && !boss_is_actor(_target) && _target.hp<_target.max_hp*.3)factor*=1+talent_stat("execute_pct");
     }
-    factor*=elite_guard_factor(_target)*spell_mark_factor(_target)*spell_player_damage_factor(); // a guarding elite halves, marks and curses raise, counter and frenzy (order 02.12.2026)
+    factor*=elite_guard_factor(_target)*spell_mark_factor(_target)*spell_player_damage_factor()*fm_schritt_factor(_sid,_source); // a guarding elite halves, marks and curses raise, counter and frenzy (order 02.12.2026); the Riposte's blow (scripts/form_schritt)
     var actual_damage = round(max(1, _amount*factor));
     actual_damage=elite_shield_take(_target,actual_damage); // the shield trait of an elite takes the first third
     if(dev_cheats().oneshot && !variable_instance_exists(_target,"troom_dummy"))actual_damage=max(actual_damage,ceil(_target.hp)); // test helper of the options tab: every hit kills (not the training dummy)
