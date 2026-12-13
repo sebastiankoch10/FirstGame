@@ -17,7 +17,7 @@
 // ---------------- data ----------------
 function fm_reset() {
     global.fm={fx:[],shots:[],souls:[],lures:[],proc:false,arc_t:-1,light_t:-9,light_sum:0,seed:0,stepn:0,
-        shield:{cur:0,max:0,calm:99,flash:0,fill:0,el:-1,twin:undefined,zaps:[]},hit_by:noone,hit_by_t:-9,wisp:{x:0,y:0,t:0,on:false},roll:{x:0,y:0,on:false}};
+        shield:{cur:0,max:0,calm:99,flash:0,fill:0,el:-1,twin:undefined,zaps:[]},hit_by:noone,hit_by_t:-9,roll:{x:0,y:0,on:false}};
 }
 function fm_state() {if(!variable_global_exists("fm") || !is_struct(global.fm))fm_reset();return global.fm;}
 function fm_is(_sid) {return (_sid>=401 && _sid<=410) || (_sid>=501 && _sid<=505);}
@@ -228,6 +228,7 @@ function fm_pv_key_text(_sid,_lv) {
     switch(fm_key(_sid)) {
         case "aura":return fm_aura_text(_sid,_lv);
         case "schild":return fm_schild_text(_sid,_lv);
+        case "begleiter":return fm_begleiter_text(_sid,_lv);
     }
     return "";
 }
@@ -235,7 +236,6 @@ function fm_pv_values_text(_sid,_lv) {
     var own=fm_pv_key_text(_sid,_lv);if(own!="")return own;
     var v=fm_pv_values(_sid,_lv);
     switch(_sid) {
-        case 503:return "Schuss alle "+string_format(v.every,0,2)+" s: "+string(v.damage)+" Schaden\nReichweite "+string(v.range);
         case 504:return "Nach jeder Rolle: "+string(v.damage)+" Schaden an allen Gegnern auf der Rollstrecke";
         case 505:return "Beruehrung: "+string(v.damage)+" Schaden und Rueckstoss (je Gegner 1 s)";
     }
@@ -275,7 +275,7 @@ function fm_values_text(_sid,_v) {
 function fm_hit_by(_e) {var S=fm_state();S.hit_by=_e;S.hit_by_t=global.round_seconds;}
 function fm_hitter() {var S=fm_state(),e=S.hit_by;return (S.hit_by_t==global.round_seconds && instance_exists(e) && variable_instance_exists(e,"hp") && variable_instance_exists(e,"contact_radius")) ? e : noone;} // only an enemy: the owner of a bullet may be a spawner
 /// Shield of the form (pv3_absorb, after the shields of the Fassungen). Returns what is left.
-function fm_absorb(_pl,_dmg) {return fm_schild_absorb(_pl,_dmg);} // the Eisenhuelle and four abilities of their own (scripts/form_schild)
+function fm_absorb(_pl,_dmg) {fm_begleiter_hurt(_pl);return fm_schild_absorb(_pl,_dmg);} // the Eisenhuelle and four abilities of their own (scripts/form_schild)
 /// The hero rolls (spell_event_roll) and the roll ends (fm_step): the path of the roll hits.
 function fm_on_roll(_pl) {if(fm_pv_level(504)>0){var R=fm_state().roll;R.x=_pl.x;R.y=_pl.y;R.on=true;}}
 /// An enemy touches the hero (spell_event_touch): the spikes of the wall.
@@ -290,12 +290,7 @@ function fm_pv_step(_pl,_dt) {
     var S=fm_state(),now=global.round_seconds;
     fm_aura_step(_pl,_dt); // Aura: the Stahlkreis and six abilities of their own (scripts/form_aura)
     fm_schild_step(_pl,_dt); // Schild (scripts/form_schild)
-    // Begleiter: a light beside the hero shoots at the nearest enemy
-    var lb=fm_pv_level(503),W=S.wisp;
-    if(lb>0){var vb=fm_pv_values(503,lb),s=fm_hero_k(),gx=_pl.x+22*s,gy=_pl.y+4;
-        if(!W.on){W.x=gx;W.y=gy;W.on=true;}W.x=lerp(W.x,gx,min(1,_dt*4));W.y=lerp(W.y,gy,min(1,_dt*4));W.t+=_dt;
-        if(W.t>=vb.every){var tg=combat_nearest(_pl,vb.range);if(instance_exists(tg)){W.t=0;fm_shot(503,W.x,W.y-26*s,point_direction(W.x,W.y,tg.x,tg.y),vb.range+60,vb.damage,false,lb,1);run_stats_cast(503);}}}
-    else W.on=false;
+    fm_begleiter_step(_pl,_dt); // Begleiter: the Eisenhund and four companions of their own (scripts/form_begleiter)
     // Schritt: when the roll is over, its path hits
     var R=S.roll;
     if(R.on && !(variable_instance_exists(_pl,"dodge_timer") && _pl.dodge_timer>0)){R.on=false;var lr=fm_pv_level(504);
@@ -497,13 +492,7 @@ function fm_pv_draw(_pl,_t,_w3,_back,_L=2) {
     var S=fm_state(),k=fm_hero_k(),hx=_pl.x,hy=_pl.y,g=_L!=1,up=_L!=0;
     fm_aura_draw(_pl,_t,_w3,_back,_L); // Aura (scripts/form_aura)
     fm_schild_draw(_pl,_t,_w3,_back,_L); // Schild (scripts/form_schild)
-    // Begleiter: a glowing light beside the hero with a short tail
-    var W=S.wisp;if(W.on && fm_pv_level(503)>0 && !_back){var el=fm_el(503),R=fm_ramp(el),wy=W.y-36*k+sin(_t*2.4)*3,P=[];
-        if(g){if(_w3)w3_ground();fm_pb();fm_ring(W.x,W.y,6,R[3],.5);fm_ring(W.x,W.y,7,R[2],.4);fm_pe();}
-        if(up){if(_w3)w3_up(W.x,W.y);fm_glow(W.x,wy,15,R[1],.5);
-        for(var i=0;i<36;i++){var ang=fm_h(i,33)*360+_t*60,rr=6+fm_h(i+36,33)*7;array_push(P,W.x+lengthdir_x(rr,ang),wy+lengthdir_y(rr,ang));}
-        for(var i=0;i<16;i++){var u=power(fm_h(i+60,33),1.5);array_push(P,W.x-6-u*14,wy+4+u*8+(fm_h(i+80,33)-.5)*2);}
-        fm_pb();fm_swarm(P,W.x,wy,el,_t,.85,33);fm_dot(W.x,wy,R,4);fm_q(W.x-2,wy-1,make_colour_rgb(30,30,40),1);fm_q(W.x+2,wy-1,make_colour_rgb(30,30,40),1);fm_pe();if(_w3)w3_ground();}}
+    fm_begleiter_draw(_pl,_t,_w3,_back,_L); // Begleiter (scripts/form_begleiter)
     // Wall: spikes standing on a ring round the feet; the far ones behind the figure
     var lw=fm_pv_level(505);if(lw>0){var el=fm_el(505),R=fm_ramp(el),rr=40*k;
         if(!_back && g){if(_w3)w3_ground();fm_pb();fm_ring(hx,hy,rr,R[2],.35);fm_pe();}

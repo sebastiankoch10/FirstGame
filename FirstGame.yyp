@@ -836,6 +836,7 @@
     {"id":{"name":"form_welle","path":"scripts/form_welle/form_welle.yy",},},
     {"id":{"name":"form_aura","path":"scripts/form_aura/form_aura.yy",},},
     {"id":{"name":"form_schild","path":"scripts/form_schild/form_schild.yy",},},
+    {"id":{"name":"form_begleiter","path":"scripts/form_begleiter/form_begleiter.yy",},},
     {"id":{"name":"forms","path":"scripts/forms/forms.yy",},},
     {"id":{"name":"fx_attacks","path":"scripts/fx_attacks/fx_attacks.yy",},},
     {"id":{"name":"fx_character","path":"scripts/fx_character/fx_character.yy",},},

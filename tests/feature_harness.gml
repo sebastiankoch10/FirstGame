@@ -1768,7 +1768,8 @@ function ft_controller_tick() {
             if(global.ft_frame==9)ft_wirbel_checks(pl);
             if(global.ft_frame==10)ft_welle_checks(pl);
             if(global.ft_frame==11)ft_aura_checks(pl);
-            if(global.ft_frame==12){ft_schild_checks(pl);global.ft_stage=13;global.ft_frame=0;}
+            if(global.ft_frame==12)ft_schild_checks(pl);
+            if(global.ft_frame==13){ft_begleiter_checks(pl);global.ft_stage=13;global.ft_frame=0;}
             break;
         case 13: // test helpers of the options tab, then the end of the run
             if(global.ft_frame==1) {
@@ -2664,5 +2665,51 @@ function ft_schild_checks(_pl) {
     en=ft_own_carry(502,6);ft_own_run(.1);sh=fm_state().shield;fm_absorb(_pl,99);var tw=is_struct(sh.twin) && sh.twin.x==hx;ft_own_run(.1);
     var lure=fm_lure_on() && is_struct(fm_lure_goal(a));ft_own_run(C.twin_s+.2);
     ft_check(en.id==716 && tw && lure && abs((99999-a.hp)-lb*C.twin_part)<=.51 && !is_struct(sh.twin) && !fm_lure_on(),"Schattenzwilling: when the shell breaks a shadow stays and draws the enemies to it for four seconds");
+    ft_clear();fm_reset();global.active_spells=keep_a;global.passive_spells=keep_p;_pl.crit_chance=keep_c;global.round_seconds=keep_t;_pl.hp=keep_hp;_pl.facing_direction=keep_f;_pl.x=keep_x;_pl.y=keep_y;apply_passives(_pl);
+}
+/// K62, form Begleiter (scripts/form_begleiter): catalogue and card, then what each of the five companions does.
+function ft_begleiter_checks(_pl) {
+    var keep_x=_pl.x,keep_y=_pl.y,lane=ft_free_lane(260,90);_pl.x=lane[0];_pl.y=lane[1]; // open ground for the companions to run on
+    var keep_a=global.active_spells,keep_p=global.passive_spells,keep_c=_pl.crit_chance,keep_t=global.round_seconds,keep_hp=_pl.hp,keep_f=_pl.facing_direction,hx=_pl.x,hy=_pl.y,C=fm_begleiter_cfg();
+    _pl.crit_chance=0;global.active_spells=[];_pl.facing_direction=0;
+    var FA=[720,721,722,305,311,306,726],okf=true;for(var i=0;i<7;i++)if(fm_fassung(503,i)!=FA[i])okf=false;
+    var ic=spell_icon_source(722),vt=spell_values_text(720,1);
+    ft_check(okf && fm_own(720) && fm_own(726) && !fm_own(503) && !fm_own(305) && GetSpellData(721).type==2 && spell_title(503)=="Eisenhund" && spell_title(726)=="Schattenkatze" && is_array(ic) && ic[1]==3
+        && string_pos("brennt",vt)>0 && string_pos("friert",spell_values_text(721,1))>0 && string_pos("fest",spell_values_text(503,1))>0 && wesen_h("hund")>0 && wesen_h("katze")>0,
+        "Begleiter: five companions of their own, each with its icon, its numbers and its figure; Wind, Erde and Licht stay Hirschgeist, Moosgolem and Lichtfee");
+    // --- Eisenhund
+    ft_clear();var a=ft_spawn_dummy(hx+80,hy),z=ft_spawn_dummy(hx+400,hy);
+    ft_own_carry(503,-1);ft_own_run(1);var B=fm_bg_state(),d1=99999-a.hp;
+    var bit=B.mode==-1 && B.st==2 && d1>0 && a.hit_stun>=C.hund_hold-.01 && z.hp==99999;ft_own_run(C.hund_hold+.2);
+    ft_check(bit && B.st==0 && B.cd>0 && 99999-a.hp>d1 && a.rx_el==-1,
+        "Eisenhund: it runs at the enemy nearest to the hero, bites and holds it fast; the held enemy is bitten on, then the dog rests ("+string(d1)+", "+string(99999-a.hp)+")");
+    // --- Glutmotte
+    ft_clear();a=ft_spawn_dummy(hx+120,hy);var b=ft_spawn_dummy(hx+142,hy+6);z=ft_spawn_dummy(hx+120,hy+200);
+    ft_own_carry(503,0);ft_own_run(2.2);B=fm_bg_state();
+    ft_check(B.mode==0 && B.st==2 && a.hp<99999 && a.burn_time>0 && a.burn_spell_id==720 && b.burn_time>0 && b.hp==99999 && z.burn_time<=0 && z.hp==99999 && a.rx_el==0,
+        "Glutmotte: it sits on an enemy and makes it a torch: struck again and again and burning; who touches the torch burns too ("+string(99999-a.hp)+")");
+    ft_own_run(C.motte_s-.5);
+    ft_check(B.st==0 && B.cd>0,"Glutmotte: after four seconds it leaves its torch and looks for the next");
+    // --- Schneehermelin
+    ft_clear();a=ft_spawn_dummy(hx+100,hy);z=ft_spawn_dummy(hx+400,hy);
+    ft_own_carry(503,1);ft_own_run(1);B=fm_bg_state();d1=99999-a.hp;
+    var one=B.mode==1 && d1>0 && a.slow_time>0 && a.slow_factor<=C.herm_slow && a.fm_herm_n==1 && !(variable_instance_exists(a,"elem_frozen_until") && a.elem_frozen_until>global.round_seconds);
+    ft_own_run(4);
+    ft_check(one && abs((99999-a.hp)-3*d1)<.01 && variable_instance_exists(a,"elem_frozen_until") && a.elem_frozen_until>global.round_seconds && a.hit_stun>=C.herm_freeze_s-.01 && a.fm_herm_n==0 && z.hp==99999 && a.rx_el==1,
+        "Schneehermelin: it darts to the nearest enemy and bites; every bite slows, the third freezes ("+string(d1)+", "+string(99999-a.hp)+")");
+    // --- Blitzwiesel
+    ft_clear();a=ft_spawn_dummy(hx+300,hy);z=ft_spawn_dummy(hx+60,hy);
+    ft_own_carry(503,2);ft_own_run(.6);B=fm_bg_state();var idle=B.mode==2 && a.hp==99999 && z.hp==99999;
+    fm_hit_by(a);fm_absorb(_pl,1);d1=99999-a.hp;var st1=a.hit_stun>=C.wiesel_stun-.01 && a.shock_time>0 && B.show>0;
+    fm_hit_by(a);fm_absorb(_pl,1);var once=99999-a.hp==d1;ft_own_run(fm_pv_values(503,1).every+.1);fm_absorb(_pl,1);var none=z.hp==99999;fm_hit_by(z);fm_absorb(_pl,1);
+    ft_check(idle && d1>0 && st1 && once && none && 99999-a.hp==d1 && z.hp<99999 && a.rx_el==2,
+        "Blitzwiesel: unseen until the hero is struck; then it strikes and stuns who struck him, however far away, and only once in a while ("+string(d1)+")");
+    // --- Schattenkatze
+    ft_clear();a=ft_spawn_dummy(hx+100,hy);z=ft_spawn_dummy(hx+400,hy);
+    ft_own_carry(503,6);_pl.hp=max(1,_pl.max_hp-30);var h0=_pl.hp;ft_own_run(1.2);B=fm_bg_state();
+    ft_check(B.mode==6 && a.hp<99999 && variable_instance_exists(a,"curse_until") && a.curse_until>global.round_seconds && _pl.hp>h0 && z.hp==99999 && a.rx_el==6,
+        "Schattenkatze: it prowls round the hero and leaps at the nearest enemy: struck and cursed, and the hero gets a little life ("+string(99999-a.hp)+", +"+string(_pl.hp-h0)+")");
+    global.passive_spells=[];ft_own_run(.1);
+    ft_check(fm_bg_state().mode==-9,"Begleiter: without the passive the companion is gone");
     ft_clear();fm_reset();global.active_spells=keep_a;global.passive_spells=keep_p;_pl.crit_chance=keep_c;global.round_seconds=keep_t;_pl.hp=keep_hp;_pl.facing_direction=keep_f;_pl.x=keep_x;_pl.y=keep_y;apply_passives(_pl);
 }

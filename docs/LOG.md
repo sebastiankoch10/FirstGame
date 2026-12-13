@@ -4,6 +4,11 @@ updated: 2026-12-13
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-13 · Claude · K62 Paket Begleiter: fünf eigene Tiere
+- Begleiter hat eigene Fähigkeiten: Eisenhund (ohne), Glutmotte, Schneehermelin, Blitzwiesel, Schattenkatze; Wind, Erde und Licht bleiben Hirschgeist, Moosgolem und Lichtfee. Eigene IDs 720–722, 726, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
+- Neu `scripts/form_begleiter`, fünf Figuren in `tests/tools/art/wesen/figs.py` (`scripts/wesen_figuren` neu erzeugt); `forms`, Katalogwerkzeug, Feature-Suite (`ft_begleiter_checks`), Aufnahme `ownsheet --ability 503`.
+- Tests: siehe [[HANDOFF]].
+
 ### 2026-12-13 · Claude · K62 Paket Schild: vier eigene Fähigkeiten und die Eisenhülle
 - Schild hat eigene Fähigkeiten: Eisenhülle (ohne), Flammenschild, Blitzableiter, Gegenwind, Schattenzwilling; Eis, Erde und Licht bleiben Splitterschild, Bollwerk und Lebensschild. Eigene IDs 710, 712, 713, 716, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
 - Neu `scripts/form_schild`; `forms` (Hülle, Absender eines Treffers `fm_hit_by`), `gameplay`, `foe_heavy`, `abilities_v3` (je eine Zeile für den Absender), Katalogwerkzeug, Feature-Suite (`ft_schild_checks`), Aufnahme `ownsheet --ability 502`.

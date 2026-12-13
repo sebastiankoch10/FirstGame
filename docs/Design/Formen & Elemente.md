@@ -261,14 +261,18 @@ Eine Hülle fängt Schaden für dich ab und lädt sich wieder auf. Was sie dabei
 Ein kleiner Gefährte ist immer bei dir und handelt von selbst. Er ist klein, bleibt den ganzen Run und unterstützt dich (die Beschwörung dagegen ist groß und kurz).
 | Element | Fähigkeit | Was sie tut | Stand |
 |---|---|---|---|
-| ohne | **Eisenhund** | Ein eiserner Hund läuft neben dir. Er fällt den Gegner an, der dir am nächsten kommt, und hält ihn fest. | neu (C) |
-| Feuer | **Glutmotte** | Eine Motte aus Glut setzt sich auf einen Gegner und macht ihn zur Fackel: Er brennt und steckt jeden an, den er berührt. | neu (B) |
-| Eis | **Schneehermelin** | Es huscht zu den Gegnern und beißt. Jeder Biss macht langsamer, der dritte friert ein. | neu (A) |
-| Blitz | **Blitzwiesel** | Man sieht es nicht, bis es zuschlägt: Es erscheint bei dem Gegner, der dich gerade getroffen hat, und betäubt ihn. | neu (B) |
+| ohne | **Eisenhund** | Ein eiserner Hund läuft neben dir. Er fällt den Gegner an, der dir am nächsten kommt, und hält ihn fest. | gebaut 13.12. (C) |
+| Feuer | **Glutmotte** | Eine Motte aus Glut setzt sich auf einen Gegner und macht ihn zur Fackel: Er brennt und steckt jeden an, den er berührt. | gebaut 13.12. (B) |
+| Eis | **Schneehermelin** | Es huscht zu den Gegnern und beißt. Jeder Biss macht langsamer, der dritte friert ein. | gebaut 13.12. (A) |
+| Blitz | **Blitzwiesel** | Man sieht es nicht, bis es zuschlägt: Es erscheint bei dem Gegner, der dich gerade getroffen hat, und betäubt ihn. | gebaut 13.12. (B) |
 | Wind | **Hirschgeist** | Wandert um dich und stürmt in Abständen durch die Gegner. | gebaut, bleibt |
 | Erde | **Moosgolem** | Zieht nahe Gegner auf sich. Fällt er, steht er nach einiger Zeit wieder auf. | gebaut, bleibt |
 | Licht | **Lichtfee** | Heilt dich in Abständen. Bist du gesund, schießt sie auf Gegner. | gebaut, bleibt |
-| Dunkelheit | **Schattenkatze** | Sie schleicht um dich und springt Gegner an. Jeder Sprung verflucht den Gegner und gibt dir etwas Leben. | neu (A) |
+| Dunkelheit | **Schattenkatze** | Sie schleicht um dich und springt Gegner an. Jeder Sprung verflucht den Gegner und gibt dir etwas Leben. | gebaut 13.12. (A) |
+
+**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
+- **Rahmen der Form:** Der Begleiter handelt alle paar Sekunden (mit dem Rang öfter) und trifft mit dem Schaden D der Form. Jede Fähigkeit ist ein eigenes Tier mit eigener Figur (Tonkarten des Agenten, `tests/tools/art/wesen`), das Spiel färbt sie in der Farbe des Elements.
+- **Grenzen:** Bosse werden nie festgehalten, gebremst, eingefroren oder betäubt. Der Eisenhund entfernt sich höchstens 260 px vom Helden. Das Blitzwiesel schlägt nur zu, wenn der Treffer einen Absender hat (Berührung, schwerer Hieb, Geschoss).
 
 ### Schritt: die Rolle (Bogen 14)
 Deine Ausweichrolle bewirkt etwas. Sie bleibt die Rolle, aber jedes Element macht aus ihr ein anderes Werkzeug.

@@ -52,6 +52,9 @@ function sc_dummy(_x,_y,_move,_tough=true) {
 function sc_own_dummies(_form,_el) {
     var hx=global.sc_cx,hy=global.sc_cy,pl=ObjectPlayer;pl.hp=pl.max_hp;
     switch(_form) {
+        case 503: // Begleiter: enemies that walk to the hero from two sides; for the Blitzwiesel they strike him
+            for(var i=0;i<6;i++){var px=hx+lengthdir_x(96+(i mod 3)*24,i*60+20),py=hy+lengthdir_y(70+(i mod 3)*18,i*60+20),e=sc_dummy(px,py,true);if(instance_exists(e) && _el==2)e.damage=3;}
+            break;
         case 502: // Schild: enemies that walk to the hero and strike, so the shell takes hits and breaks; two that shoot nothing but stand in front
             for(var i=0;i<6;i++){var px=hx+lengthdir_x(54+(i mod 2)*20,i*60+10),py=hy+lengthdir_y(46+(i mod 2)*16,i*60+10),e=sc_dummy(px,py,true);if(instance_exists(e))e.damage=3;}
             break;

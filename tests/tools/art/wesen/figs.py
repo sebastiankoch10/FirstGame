@@ -143,6 +143,64 @@ def raven(wing):
     f.mark("w", (S(20), S(7)), (S(20) + 1, S(7)))
     return f
 
+def hound(pose):
+    # Begleiter: an iron dog, stocky and square, so it never reads as one of the winter wolves. 0, 1 run, 2 bite
+    f = Fig(36, 23)
+    f.rect(8, 7, 23, 15).ell(9, 11, 5, 5).ell(23, 10, 5, 5)
+    f.poly((24, 4), (30, 3), (35, 6), (35, 9), (29, 11), (24, 12)).poly((25, 4), (25, 0), (28, 3)).poly((6, 9), (2, 3), (5, 2), (9, 7))
+    if pose == 2: f.poly((28, 11), (34, 12), (33, 14), (27, 13)).holepoly((29, 10), (35, 10), (33, 12))
+    else: f.rect(29, 10, 34, 11)
+    if pose == 1: f.limb((24, 14), (30, 21), w=3).limb((21, 15), (18, 21), w=3).limb((10, 14), (4, 20), w=3).limb((13, 15), (16, 21), w=3)
+    else: f.limb((24, 14), (25, 21), w=3).limb((20, 15), (20, 21), w=3).limb((9, 14), (8, 21), w=3).limb((13, 15), (13, 21), w=3)
+    f.mark("e", (31, 6)).mark("3", (23, 5), (23, 6), (23, 7), (23, 8), (23, 9), (23, 10), (23, 11), (23, 12))
+    f.mark("0", (11, 9), (15, 9), (19, 9), (11, 13), (15, 13), (19, 13))
+    return f
+def moth(flap):
+    # Begleiter: a moth of embers seen from above, the wings up or spread
+    f = Fig(22, 16)
+    f.ell(11, 9, 1, 5)
+    if flap == 0: f.poly((10, 8), (2, 0), (0, 6), (5, 10)).poly((12, 8), (20, 0), (22, 6), (17, 10)).poly((10, 10), (5, 15), (9, 13)).poly((12, 10), (17, 15), (13, 13))
+    else: f.poly((10, 8), (1, 5), (0, 10), (6, 12)).poly((12, 8), (21, 5), (22, 10), (16, 12)).poly((10, 11), (6, 14), (10, 13)).poly((12, 11), (16, 14), (12, 13))
+    f.mark("0", (11, 6), (11, 7), (11, 8), (11, 9)).mark("3", (9, 2), (13, 2), (8, 1), (14, 1))
+    f.mark("0", (4, 5 if flap == 0 else 8), (18, 5 if flap == 0 else 8))
+    return f
+def stoat(pose):
+    # Begleiter: a snow stoat, long and thin with a dark tail tip. 0 stretched, 1 arched in the bound
+    f = Fig(34, 15)
+    if pose == 0:
+        f.poly((5, 8), (9, 5), (21, 5), (26, 6), (26, 10), (9, 11)).ell(27, 6, 3, 3).poly((29, 5), (33, 7), (29, 8)).poly((25, 3), (26, 0), (28, 3))
+        f.bar((5, 8), (1, 6), w=2).limb((23, 10), (28, 13), w=2).limb((20, 10), (24, 14), w=2).limb((9, 10), (4, 13), w=2).limb((11, 10), (7, 14), w=2)
+        f.mark("e", (28, 5), (0, 5), (1, 5), (0, 6), (1, 6))
+    else:
+        f.poly((6, 10), (10, 4), (17, 2), (23, 4), (26, 7), (25, 11), (18, 8), (11, 11)).ell(27, 8, 3, 3).poly((29, 7), (33, 9), (29, 10)).poly((25, 5), (26, 2), (28, 5))
+        f.bar((6, 10), (2, 12), w=2).limb((23, 10), (22, 14), w=2).limb((20, 9), (18, 14), w=2).limb((11, 10), (13, 14), w=2).limb((9, 10), (10, 14), w=2)
+        f.mark("e", (28, 7), (1, 12), (2, 12), (1, 13), (2, 13))
+    return f
+def weasel(pose):
+    # Begleiter: the lightning weasel strikes from above, all corners, the tail a zigzag. 0 strike, 1 landed
+    f = Fig(36, 20)
+    if pose == 0:
+        f.poly((7, 3), (13, 2), (23, 8), (28, 10), (27, 15), (20, 13), (10, 8)).ell(29, 13, 3, 3).poly((31, 12), (35, 16), (30, 16)).poly((26, 9), (29, 6), (30, 10))
+        f.bar((8, 4), (3, 7), (6, 9), (0, 14), w=2).limb((25, 14), (31, 19), w=2).limb((22, 13), (26, 19), w=2).limb((11, 6), (5, 2), w=2)
+        f.mark("e", (30, 12)).mark("0", (14, 5), (17, 7), (20, 9), (23, 11))
+    else:
+        f.poly((7, 10), (12, 8), (23, 8), (28, 10), (27, 14), (9, 14)).ell(29, 10, 3, 3).poly((31, 9), (35, 12), (31, 13)).poly((27, 7), (29, 3), (31, 7))
+        f.bar((7, 10), (3, 6), (6, 5), (1, 0), w=2).limb((25, 13), (27, 19), w=2).limb((22, 14), (21, 19), w=2).limb((10, 13), (8, 19), w=2).limb((13, 14), (14, 19), w=2)
+        f.mark("e", (30, 9)).mark("0", (13, 10), (17, 10), (21, 10))
+    return f
+def cat(pose):
+    # Begleiter: a shadow cat, dark with a light rim like the ravens; slim, a long tail, no ruff (the lynx has one). 0 prowl, 1 leap
+    f = Fig(36, 23); f.night = True
+    if pose == 0:
+        f.poly((7, 12), (12, 9), (23, 9), (27, 11), (26, 16), (8, 16)).ell(28, 9, 3, 3).poly((26, 7), (26, 2), (28, 6)).poly((29, 6), (31, 2), (31, 8))
+        f.bar((7, 12), (3, 9), (3, 3), (6, 1), w=2).bar((24, 15), (25, 21), w=2).bar((20, 15), (19, 21), w=2).bar((10, 15), (9, 21), w=2).bar((14, 15), (15, 21), w=2)
+        f.mark("w", (29, 9))
+    else:
+        f.poly((6, 11), (12, 7), (23, 6), (28, 8), (27, 12), (9, 14)).ell(29, 6, 3, 3).poly((27, 4), (27, 0), (29, 3)).poly((30, 3), (32, 0), (32, 5))
+        f.bar((6, 11), (2, 13), (0, 18), w=2).bar((26, 11), (34, 14), w=2).bar((23, 12), (31, 18), w=2).bar((10, 13), (3, 17), w=2).bar((13, 13), (7, 20), w=2)
+        f.mark("w", (30, 6))
+    return f
+
 # name -> (element of the ramp: -1 steel, 0 fire ... 6 dark, [frames])
 FIGS = {
     "waechter": (-1, [guard(0), guard(1)]),
@@ -153,9 +211,15 @@ FIGS = {
     "wurm": (4, [worm(0), worm(1)]),
     "kranich": (5, [crane(0), crane(1)]),
     "rabe": (6, [raven(0), raven(1)]),
+    "hund": (-1, [hound(0), hound(1), hound(2)]),
+    "motte": (0, [moth(0), moth(1)]),
+    "hermelin": (1, [stoat(0), stoat(1)]),
+    "wiesel": (2, [weasel(0), weasel(1)]),
+    "katze": (6, [cat(0), cat(1)]),
 }
 # x of the feet in the map: the middle of the body (the game mirrors the figure round it)
-ORIGIN = {"waechter": 17, "kroete": 17, "wolf": 18, "luchs": 20, "falke": 24, "wurm": 26, "kranich": 21, "rabe": 18}
+ORIGIN = {"waechter": 17, "kroete": 17, "wolf": 18, "luchs": 20, "falke": 24, "wurm": 26, "kranich": 21, "rabe": 18,
+          "hund": 16, "motte": 11, "hermelin": 16, "wiesel": 18, "katze": 17}
 RAMPS = {  # scripts/style_colors, own side: the light tone leans to the own accent (200,255,246) by .3
     -1: [(255, 255, 255), (230, 233, 238), (174, 182, 194), (94, 102, 114)],
     0: [(255, 246, 216), (255, 211, 106), (255, 138, 42), (184, 52, 26)],
