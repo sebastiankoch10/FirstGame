@@ -4,6 +4,11 @@ updated: 2026-12-13
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-13 · Claude · K62 Paket Fächer: acht eigene Fähigkeiten
+- Fächer hat je Element eine eigene Fähigkeit: Klingenfächer (ohne), Glutodem, Kristallfächer, Blitzschere, Schwalbenflug, Geröllwurf, Sternensaat, Nachtkrallen. Eigene IDs 610–616, Rahmen der Form, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
+- Neu `scripts/form_faecher`; `forms` (Wurf, Schritt, Bild, Text der Form), Katalogwerkzeug, Feature-Suite (`ft_faecher_checks`), Aufnahme `ownsheet --ability 402`.
+- Tests: siehe [[HANDOFF]].
+
 ### 2026-12-13 · Claude · K62 Paket Geschoss: sieben eigene Fähigkeiten
 - Geschoss hat je Element eine eigene Fähigkeit: Spürklinge (ohne), Eisblume, Donnerkeil, Rammwind, Walzstein, Pilgerlicht, Seelenfresser; Feuer bleibt der Feuerball. Eigene IDs 601–606, Rahmen der Form, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
 - Neu `scripts/form_geschoss`; `forms` (Wurf, Schritt, Bild, Text der Form), Katalogwerkzeug, Feature-Suite (`ft_geschoss_checks`, `ft_free_lane`), Aufnahme `ownsheet --ability 401`.

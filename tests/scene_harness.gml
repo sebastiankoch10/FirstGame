@@ -52,6 +52,12 @@ function sc_dummy(_x,_y,_move,_tough=true) {
 function sc_own_dummies(_form,_el) {
     var hx=global.sc_cx,hy=global.sc_cy,pl=ObjectPlayer;pl.hp=pl.max_hp;
     switch(_form) {
+        case 402: // Faecher: a group close in front of the hero (claws, crystals, cone), a row farther off (knives, swallows, rocks, scissors), two that walk in (stars)
+            for(var i=0;i<3;i++){var px=hx+46+i*6,py=hy-26+i*26,e=sc_dummy(px,py,false);if(instance_exists(e))e.sc_pin=[px,py];}
+            for(var i=0;i<5;i++){var ang=-36+i*18,px=hx+lengthdir_x(120+(i mod 2)*24,ang),py=hy+lengthdir_y(120+(i mod 2)*24,ang),e=sc_dummy(px,py,false);if(instance_exists(e))e.sc_pin=[px,py];}
+            for(var i=0;i<2;i++)sc_dummy(hx+250+i*20,hy-50+i*100,true);
+            if(_el==6)pl.hp=max(1,pl.max_hp*.5); // the claws have something to heal
+            break;
         case 401: // Geschoss: a row ahead of the hero (stone, maw, gust), a strong one apart (blade, bolt), three that walk in
             for(var i=0;i<5;i++){var px=hx+90+i*40,py=hy+(i mod 2)*8,free=_el==1 || (_el==3 && i==0),e=sc_dummy(px,py,free);
                 if(instance_exists(e) && !free)e.sc_pin=[px,py];} // the first one is free for the gust to throw; the flower needs enemies that walk

@@ -114,12 +114,20 @@ FASSUNG={101:(401,0),103:(404,2),104:(405,1),123:(403,1),113:(406,5),114:(408,6)
 # untested) and have no choice ranks. Glutspur (122) is gone: Flaeche + Feuer is the Flaechenbrand. Seelenernte (121)
 # and Sturmtotem (124) are gone: Beschwoerung + Dunkelheit are the Nachtraben, Beschwoerung + Blitz is the Donnerluchs.
 OWN_FORM={
+ 402:dict(title='Klingenfaecher',desc='Vier Messer fliegen im Faecher; jedes trifft den ersten Gegner auf seiner Bahn. Ab Rang 5 fuenf, ab Rang 9 sechs Messer; ab Rang 6 fliegen sie durch normale Gegner hindurch.'),
  401:dict(title='Spuerklinge',desc='Eine Klinge sucht sich den staerksten Gegner in Reichweite und fliegt in Kurven an den kleinen vorbei. Ab Rang 5 zwei, ab Rang 9 drei Klingen; ab Rang 6 fliegt jede danach weiter zum naechsten Starken.'),
  405:dict(title='Klingenkranz',desc='Ein Kranz aus Klingen faehrt vom Helden nach aussen und trifft jeden Gegner einmal. Ab Rang 6 erfasst er etwa das halbe Bild.'),
  410:dict(title='Eisenwaechter',desc='Eine leere Ruestung stellt sich der Horde in den Weg. Normale Gegner in ihrer Naehe greifen sie an statt dich, und sie teilt schwere Hiebe aus. Ab Rang 6 erscheinen zwei.'),
  407:dict(title='Dornenfeld',desc='Stahlspitzen stossen drei Sekunden lang in einem Kreis aus dem Boden und treffen jede halbe Sekunde alle Gegner darin. Ab Rang 6 fast doppelt so gross.'),
 }
 OWN={
+ (402,0):dict(title='Glutodem',desc='Kein Geschoss: Ein Kegel aus Feuer faucht einen Atemzug lang aus der Hand des Helden. Wer im Kegel steht, wird immer wieder getroffen und brennt. Ab Rang 5 und 9 wird der Kegel breiter; ab Rang 6 reicht er weiter.'),
+ (402,1):dict(title='Kristallfaecher',desc='Eine kurze, breite Salve aus Kristallen. Wer nah steht, bekommt mehrere ab und friert beim dritten Treffer ein; weiter hinten bremst ein einzelner Kristall nur. Ab Rang 5 und 9 ein Kristall mehr; ab Rang 6 fliegen sie durch normale Gegner hindurch.'),
+ (402,2):dict(title='Blitzschere',desc='Zwei Blitze stehen weit auseinander und klappen dann wie eine Schere zusammen. Jeder trifft, wen er ueberstreicht; wo sie zuschnappen, sind normale Gegner kurz betaeubt. Ab Rang 5 und 9 treffen die Klingen haerter; ab Rang 6 oeffnet sich die Schere noch einmal.'),
+ (402,3):dict(title='Schwalbenflug',desc='Viele schnelle Windschwalben fliegen durch alle Gegner hindurch und druecken jeden ein Stueck zurueck. Ab Rang 5 und 9 eine Schwalbe mehr; ab Rang 6 kehren sie um und fliegen noch einmal hindurch.'),
+ (402,4):dict(title='Geroellwurf',desc='Drei schwere Brocken statt vieler kleiner Geschosse. Sie schlagen hart auf und rollen dann weiter durch die Horde; wen sie ueberrollen, der taumelt. Ab Rang 5 und 9 treffen sie haerter; ab Rang 6 rollen sie weiter und sind groesser.'),
+ (402,5):dict(title='Sternensaat',desc='Lichtkoerner fallen im Bogen zu Boden und bleiben sechs Sekunden als kleine Sterne liegen. Tritt ein Gegner auf einen, faehrt eine Lichtsaeule aus ihm hoch und trifft alle ringsum. Ab Rang 5 und 9 ein Stern mehr; ab Rang 6 zuendet jeder Stern zweimal.'),
+ (402,6):dict(title='Nachtkrallen',desc='Drei Schattenkrallen reissen dicht vor dem Helden durch die Gegner. Jeder Riss nimmt ihnen Leben und gibt dem Helden etwas davon. Ab Rang 5 und 9 reissen sie tiefer; ab Rang 6 reichen sie weiter.'),
  (401,1):dict(title='Eisblume',desc='Das Geschoss schlaegt am Ziel ein und waechst dort zu einer Eisblume. Sie bleibt sechs Sekunden stehen und bremst alle in ihrer Naehe. Laeuft ein Gegner hinein, zerspringt sie und friert die Gegner ringsum ein. Ab Rang 5 zwei, ab Rang 9 drei Blumen; ab Rang 6 zerspringt sie weiter.'),
  (401,2):dict(title='Donnerkeil',desc='Kein Flug: Ein einzelner Blitz faehrt sofort aus dem Himmel in den staerksten Gegner und betaeubt ihn. Ab Rang 5 trifft er doppelt, ab Rang 9 dreifach so hart; ab Rang 6 erwischt er auch, wer direkt daneben steht.'),
  (401,3):dict(title='Rammwind',desc='Ein Luftstoss packt den ersten Gegner und schleudert ihn nach hinten durch die Horde. Wen er dabei trifft, der nimmt Schaden und wird zur Seite gestossen. Ab Rang 5 zwei, ab Rang 9 drei Stoesse; ab Rang 6 fliegt der Gepackte weiter.'),

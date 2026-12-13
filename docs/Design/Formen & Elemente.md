@@ -56,14 +56,19 @@ Ein einzelnes Ding fliegt auf ein Ziel.
 Viele kleine Dinge breiten sich im Bogen vor dir aus.
 | Element | Fähigkeit | Was sie tut | Stand |
 |---|---|---|---|
-| ohne | **Klingenfächer** | Du wirfst fünf Messer im Fächer. Jedes trifft den ersten Gegner auf seiner Bahn. Mit höherem Rang werden es mehr. | neu (A) |
-| Feuer | **Glutodem** | Kein Geschoss: Ein Kegel aus Feuer faucht einen Atemzug lang aus deiner Hand. Was im Kegel steht, brennt lichterloh. | neu (B) |
-| Eis | **Kristallfächer** | Eine kurze, breite Salve aus Kristallen. Wer nah steht, bekommt mehrere ab und friert sofort ein; weiter hinten werden sie nur langsam. | neu (A) |
-| Blitz | **Blitzschere** | Zwei Blitzstrahlen stehen weit auseinander und klappen dann wie eine Schere zusammen. Alles dazwischen wird erfasst. | neu (B) |
-| Wind | **Schwalbenflug** | Viele schnelle Windschwalben. Sie fliegen durch alle Gegner hindurch und drücken jeden ein Stück zurück. | neu (A) |
-| Erde | **Geröllwurf** | Drei schwere Brocken statt vieler kleiner. Sie schlagen auf und rollen dann weiter durch die Horde; wen sie treffen, der taumelt. | neu (A) |
-| Licht | **Sternensaat** | Lichtkörner fallen im Bogen zu Boden und bleiben als kleine Sterne liegen. Tritt ein Gegner auf einen, fährt eine Lichtsäule aus ihm hoch. | neu (C) |
-| Dunkelheit | **Nachtkrallen** | Drei Schattenkrallen reißen dicht vor dir durch die Gegner. Jeder Riss nimmt ihnen Leben und gibt es dir. | neu (A) |
+| ohne | **Klingenfächer** | Du wirfst fünf Messer im Fächer. Jedes trifft den ersten Gegner auf seiner Bahn. Mit höherem Rang werden es mehr. | gebaut 13.12. (A) |
+| Feuer | **Glutodem** | Kein Geschoss: Ein Kegel aus Feuer faucht einen Atemzug lang aus deiner Hand. Was im Kegel steht, brennt lichterloh. | gebaut 13.12. (B) |
+| Eis | **Kristallfächer** | Eine kurze, breite Salve aus Kristallen. Wer nah steht, bekommt mehrere ab und friert sofort ein; weiter hinten werden sie nur langsam. | gebaut 13.12. (A) |
+| Blitz | **Blitzschere** | Zwei Blitzstrahlen stehen weit auseinander und klappen dann wie eine Schere zusammen. Alles dazwischen wird erfasst. | gebaut 13.12. (B) |
+| Wind | **Schwalbenflug** | Viele schnelle Windschwalben. Sie fliegen durch alle Gegner hindurch und drücken jeden ein Stück zurück. | gebaut 13.12. (A) |
+| Erde | **Geröllwurf** | Drei schwere Brocken statt vieler kleiner. Sie schlagen auf und rollen dann weiter durch die Horde; wen sie treffen, der taumelt. | gebaut 13.12. (A) |
+| Licht | **Sternensaat** | Lichtkörner fallen im Bogen zu Boden und bleiben als kleine Sterne liegen. Tritt ein Gegner auf einen, fährt eine Lichtsäule aus ihm hoch. | gebaut 13.12. (C) |
+| Dunkelheit | **Nachtkrallen** | Drei Schattenkrallen reißen dicht vor dir durch die Gegner. Jeder Riss nimmt ihnen Leben und gibt es dir. | gebaut 13.12. (A) |
+
+**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
+- **Rahmen der Form:** der Schaden der Form je Schuss, vier Schüsse, ab Rang 5 und ab Rang 9 je einer mehr. **Abweichung vom Text der Tabelle:** Der Klingenfächer wirft auf Rang 1 vier Messer statt fünf, weil der Rahmen der Form vier Schüsse vorgibt und kein Wert der Form geändert wird.
+- **Mehr Schüsse** geben jeder Fähigkeit das Passende: mehr Messer, Kristalle, Schwalben und Sterne; ein breiterer Kegel des Glutodems; schwerere Schläge von Blitzschere, Geröllwurf und Nachtkrallen. **„Durchschlag“ ab Rang 6:** Messer und Kristalle fliegen durch normale Gegner, der Kegel reicht weiter, die Schere öffnet sich noch einmal, die Schwalben kehren um, die Felsen rollen weiter und sind größer, jeder Stern steigt zweimal auf, die Krallen reichen weiter.
+- **Grenzen:** Bosse werden nie gestoßen, betäubt, eingefroren oder zum Taumeln gebracht. Die Nachtkrallen heilen je Auslösen höchstens 1,5 Leben.
 
 ### Strahl: die Linie (Bogen 03)
 Eine gerade Linie trifft alles, was auf ihr steht.
@@ -289,7 +294,7 @@ Maßgeblich ist die Auswahl des Nutzers. Sie ersetzt die Empfehlungen des Agente
 **Umfang:** 103 neue Fähigkeiten (72 aktive, 31 passive), darunter die 15 Formen ohne Element, die heute namenlos sind. 17 bleiben, 4 fallen weg (Abschnitt 6). Der Bau läuft Paket für Paket, ein Paket je Form. **Nutzer 13.12.2026:** alle Pakete nacheinander in einer Sitzung, ohne Rückfragen und ohne Halt an den Paketgrenzen (ersetzt „in eigenen Sitzungen“ und den Halt für Konzeptbilder der Figuren, unten).
 
 **Regeln des Baus:**
-1. **Ein Paket je Form,** jedes mit eigenem Commit, Tests, dem Prüfer `qa`, einer Aufnahme und Doku (seit 13.12. ohne `visual-qa`: der Agent sieht die Aufnahme selbst an, [[DECISIONS]]); nach jedem Paket kann der Nutzer die Form im Testraum ansehen. Reihenfolge: Fläche, Nova, Beschwörung (diese drei hat der Nutzer genannt), Geschoss, Fächer, Strahl, Kette, Regen, Wirbel, Welle, dann Aura, Schild, Begleiter, Schritt, Wall.
+1. **Ein Paket je Form,** jedes mit eigenem Commit, Tests, dem Prüfer `qa`, einer Aufnahme und Doku (seit 13.12. ohne `visual-qa`: der Agent sieht die Aufnahme selbst an; die Stufe-3-Läufe der Pakete laufen nebeneinander in sauberen Kopien des jeweiligen Stands, [[DECISIONS]]); nach jedem Paket kann der Nutzer die Form im Testraum ansehen. Reihenfolge: Fläche, Nova, Beschwörung (diese drei hat der Nutzer genannt), Geschoss, Fächer, Strahl, Kette, Regen, Wirbel, Welle, dann Aura, Schild, Begleiter, Schritt, Wall.
 2. **Vorlage ist das gewählte Bild:** Es gilt als OK für Aussehen und Ablauf (AGENTS.md „Ausnahme Techniken“); neue Konzeptbilder nur, wo der Bau davon abweichen muss, und für die Figuren (unten). Technik „Kern mit Schwarm“ wie bei den Formen heute, Element an der Farbe erkennbar.
 3. **Werte:** Jede neue Fähigkeit bekommt erste Werte im Rahmen ihrer Form von heute (Schaden je Sekunde, Abklingzeit, Größe, Dauer aus `FORMS_ACTIVE` / `FORMS_PASSIVE`), verteilt nach ihrem Ablauf, markiert als „erste Werte, ungetestet“. Die 17 bleibenden Fähigkeiten und alle übrigen Zahlen bleiben unberührt. Abgleich später über Bot-Simulationen (eigener Auftrag).
 4. **Elemente:** Jede Fähigkeit setzt den Zustand ihres Elements (Brand, Frost, Schock, …), damit Reaktionen, Fusion und Elementarkonto weiterlaufen. Die gemeinsamen Zusatzwirkungen von heute (Abschnitt 6, letzter Punkt) entfallen für die neuen Fähigkeiten: Sie tun, was ihre Beschreibung sagt, nicht mehr und nicht weniger (Heilung also nur dort, wo sie steht). Für Waffenelemente bleibt die Schicht.

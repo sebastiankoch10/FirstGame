@@ -1763,7 +1763,8 @@ function ft_controller_tick() {
             if(global.ft_frame==1)ft_flaeche_checks(pl);
             if(global.ft_frame==2)ft_nova_checks(pl);
             if(global.ft_frame==3)ft_wesen_checks(pl);
-            if(global.ft_frame==4){ft_geschoss_checks(pl);global.ft_stage=13;global.ft_frame=0;}
+            if(global.ft_frame==4)ft_geschoss_checks(pl);
+            if(global.ft_frame==5){ft_faecher_checks(pl);global.ft_stage=13;global.ft_frame=0;}
             break;
         case 13: // test helpers of the options tab, then the end of the run
             if(global.ft_frame==1) {
@@ -2161,5 +2162,83 @@ function ft_geschoss_checks(_pl) {
     ft_clear();a=ft_spawn_dummy(hx+150,hy);fm_reset();global.active_spells=[];repeat(5)learn_spell(401);en=spell_entry(401);fm_give(en,6);en.cooldown_timer=0;_pl.crit_chance=0;cast_spell(en,a);
     var F=fm_state().fx;
     ft_check(gone && array_length(F)==2 && F[0].dir!=F[1].dir,"Seelenfresser: it ends after its way; from rank 5 two maws fly side by side");
+    ft_clear();fm_reset();global.active_spells=keep_a;global.passive_spells=keep_p;_pl.crit_chance=keep_c;global.round_seconds=keep_t;_pl.hp=keep_hp;_pl.x=keep_x;_pl.y=keep_y;apply_passives(_pl);
+}
+/// K62, form Faecher (scripts/form_faecher): catalogue and card, then what each of the eight abilities does.
+function ft_faecher_checks(_pl) {
+    var keep_x=_pl.x,keep_y=_pl.y,lane=ft_free_lane(340,56);_pl.x=lane[0];_pl.y=lane[1]; // open ground for what pushes, rolls and carries
+    var keep_a=global.active_spells,keep_p=global.passive_spells,keep_c=_pl.crit_chance,keep_t=global.round_seconds,keep_hp=_pl.hp,hx=_pl.x,hy=_pl.y,C=fm_faecher_cfg();
+    _pl.crit_chance=0;
+    var FA=[610,611,612,613,614,615,616],okf=true;for(var i=0;i<7;i++)if(fm_fassung(402,i)!=FA[i])okf=false;
+    var ic=spell_icon_source(612),vt=spell_values_text(614,1);
+    ft_check(okf && fm_own(610) && fm_own(616) && !fm_own(402) && spell_title(402)=="Klingenfaecher" && spell_title(613)=="Schwalbenflug" && is_array(ic) && ic[1]==3 && string_pos("Brocken",vt)>0,
+        "Faecher: every element has an ability of its own, with its icon and its numbers");
+    // --- Klingenfaecher
+    ft_clear();var a=ft_spawn_dummy(hx+60,hy),b=ft_spawn_dummy(hx+140,hy),c=ft_spawn_dummy(hx+lengthdir_x(100,30),hy+lengthdir_y(100,30));
+    var f=ft_own_cast(402,-1,a);var n1=is_struct(f) ? array_length(f.shots) : 0;ft_own_run(1.1);
+    ft_check(is_struct(f) && f.mode==-1 && n1==4 && a.hp<99999 && c.hp<99999 && b.hp==99999 && a.rx_el==-1 && array_length(fm_state().fx)==0,
+        "Klingenfaecher: four knives in a fan, each strikes the first enemy on its way and ends there ("+string(99999-a.hp)+", "+string(99999-c.hp)+")");
+    ft_clear();a=ft_spawn_dummy(hx+60,hy);b=ft_spawn_dummy(hx+140,hy);
+    fm_reset();global.active_spells=[];repeat(6)learn_spell(402);var en=spell_entry(402);en.cooldown_timer=0;_pl.crit_chance=0;cast_spell(en,a);
+    var F=fm_state().fx,n2=array_length(F)>0 ? array_length(F[0].shots) : 0;ft_own_run(1.1);
+    ft_check(n2==5 && a.hp<99999 && b.hp<99999,"Klingenfaecher: five knives from rank 5; from rank 6 they fly through normal enemies ("+string(n2)+", "+string(99999-b.hp)+")");
+    // --- Glutodem
+    ft_clear();a=ft_spawn_dummy(hx+100,hy);b=ft_spawn_dummy(hx-100,hy);c=ft_spawn_dummy(hx,hy+100);
+    f=ft_own_cast(402,0,a);ft_own_run(.2);var d1=99999-a.hp;ft_own_run(.9);
+    ft_check(f.mode==0 && d1>0 && 99999-a.hp>=d1*3 && a.burn_time>0 && a.rx_el==0 && b.hp==99999 && c.hp==99999,
+        "Glutodem: the cone of fire strikes all in it again and again and sets them on fire; nobody beside or behind it ("+string(d1)+", "+string(99999-a.hp)+")");
+    var ha=a.hp;ft_own_run(.4);
+    ft_check(a.hp==ha && array_length(fm_state().fx)==0,"Glutodem: after its breath the cone is gone");
+    // --- Kristallfaecher
+    ft_clear();var far=ft_spawn_dummy(hx+280,hy);a=ft_spawn_dummy(hx+24,hy);
+    f=ft_own_cast(402,1,far);var n3=array_length(f.shots);ft_own_run(.5);
+    var near_ok=n3==4+C.cry_more && a.elem_frozen_until>global.round_seconds && a.rx_el==1 && far.hp==99999;
+    ft_clear();far=ft_spawn_dummy(hx+280,hy);b=ft_spawn_dummy(hx+lengthdir_x(100,10),hy+lengthdir_y(100,10));
+    f=ft_own_cast(402,1,far);ft_own_run(.5);
+    ft_check(f.mode==1 && near_ok && b.hp<99999 && b.slow_time>0 && b.slow_factor<=C.cry_chill && !(b.elem_frozen_until>global.round_seconds),
+        "Kristallfaecher: who stands near takes several crystals and freezes; farther off one crystal only slows ("+string(n3)+", "+string(99999-b.hp)+")");
+    // --- Blitzschere
+    ft_clear();a=ft_spawn_dummy(hx+120,hy);b=ft_spawn_dummy(hx+lengthdir_x(120,30),hy+lengthdir_y(120,30));c=ft_spawn_dummy(hx+lengthdir_x(120,80),hy+lengthdir_y(120,80));
+    f=ft_own_cast(402,2,a);ft_own_run(.1);var open=a.hp==99999 && b.hp==99999;ft_own_run(.5);
+    ft_check(f.mode==2 && open && f.snapped && a.hp<99999 && 99999-a.hp==99999-b.hp && c.hp==99999 && a.hit_stun>=C.shear_stun && a.shock_time>0 && a.rx_el==2,
+        "Blitzschere: the bolts stand open, then close: each strikes whom it sweeps over once; where they meet the enemy is stunned; nobody outside ("+string(99999-a.hp)+")");
+    ft_clear();a=ft_spawn_dummy(hx+120,hy);b=ft_spawn_dummy(hx+lengthdir_x(120,30),hy+lengthdir_y(120,30));
+    fm_reset();global.active_spells=[];repeat(6)learn_spell(402);en=spell_entry(402);fm_give(en,2);en.cooldown_timer=0;_pl.crit_chance=0;cast_spell(en,a);
+    ft_own_run(C.shear_wait+C.shear_close+.02);var dm=99999-b.hp;ft_own_run(C.shear_close+.4);
+    ft_check(dm>0 && 99999-b.hp>dm && 99999-b.hp<dm*2 && array_length(fm_state().fx)==0,"Blitzschere: from rank 6 the scissors open again and strike a second time, weaker ("+string(dm)+", "+string(99999-b.hp)+")");
+    // --- Schwalbenflug
+    ft_clear();a=ft_spawn_dummy(hx+80,hy);b=ft_spawn_dummy(hx+150,hy);a.knock_vx=0;
+    f=ft_own_cast(402,3,a);var n4=array_length(f.shots);ft_own_run(1.1);
+    ft_check(f.mode==3 && n4==4+C.swal_more && a.hp<99999 && b.hp<99999 && a.knock_vx>0 && a.rx_el==3 && array_length(fm_state().fx)==0,
+        "Schwalbenflug: many swallows fly through all enemies and push each one back ("+string(n4)+", "+string(99999-a.hp)+", "+string(99999-b.hp)+")");
+    ft_clear();a=ft_spawn_dummy(hx+80,hy);
+    fm_reset();global.active_spells=[];repeat(6)learn_spell(402);en=spell_entry(402);fm_give(en,3);en.cooldown_timer=0;_pl.crit_chance=0;cast_spell(en,a);
+    F=fm_state().fx;var rg=F[0].range;ft_own_run(rg/C.swal_speed-.05);var d2=99999-a.hp;ft_own_run(rg/C.swal_speed+.4);
+    ft_check(d2>0 && 99999-a.hp>d2,"Schwalbenflug: from rank 6 the swallows turn round and fly through once more ("+string(d2)+", "+string(99999-a.hp)+")");
+    // --- Geroellwurf
+    ft_clear();a=ft_spawn_dummy(hx+115,hy);b=ft_spawn_dummy(hx+200,hy);c=ft_spawn_dummy(hx-90,hy);
+    f=ft_own_cast(402,4,a);ft_own_run(.3);var air=a.hp==99999 && array_length(f.rocks)==3;ft_own_run(.3);var landed=a.hp<99999 && b.hp==99999;ft_own_run(.8);
+    ft_check(f.mode==4 && air && landed && b.hp<99999 && 99999-b.hp<99999-a.hp && b.hit_stun>=C.rock_stun && c.hp==99999 && a.rx_el==4,
+        "Geroellwurf: three rocks fly, land hard and roll on; who they roll over is struck less and staggers ("+string(99999-a.hp)+", "+string(99999-b.hp)+")");
+    ft_own_run(1.5);
+    ft_check(array_length(fm_state().fx)==0,"Geroellwurf: the rocks break at the end of their way");
+    // --- Sternensaat
+    ft_clear();far=ft_spawn_dummy(hx+280,hy);b=ft_spawn_dummy(hx-200,hy);
+    f=ft_own_cast(402,5,far);ft_own_run(1);var lies=f.mode==5 && array_length(f.stars)==4 && f.stars[0].st==1 && far.hp==99999 && b.hp==99999;
+    b.x=f.stars[0].x;b.y=f.stars[0].y;ft_own_run(.1);
+    ft_check(lies && b.hp<99999 && b.rx_el==5 && f.stars[0].st==3 && f.stars[1].st==1,
+        "Sternensaat: the stars lie and wait; an enemy that steps on one makes a pillar of light rise, the star is spent ("+string(99999-b.hp)+")");
+    var hb=b.hp;ft_own_run(C.star_s+1);
+    ft_check(b.hp==hb && array_length(fm_state().fx)==0,"Sternensaat: a spent star does not rise again; after their time all stars go out");
+    ft_clear();far=ft_spawn_dummy(hx+280,hy);b=ft_spawn_dummy(hx-200,hy);
+    fm_reset();global.active_spells=[];repeat(6)learn_spell(402);en=spell_entry(402);fm_give(en,5);en.cooldown_timer=0;_pl.crit_chance=0;cast_spell(en,far);
+    f=fm_state().fx[0];ft_own_run(1);b.x=f.stars[0].x;b.y=f.stars[0].y;ft_own_run(.1);var d3=99999-b.hp;ft_own_run(C.star_again+.2);
+    ft_check(array_length(f.stars)==5 && d3>0 && abs(99999-b.hp-d3*2)<.01,"Sternensaat: five stars from rank 5; from rank 6 every star rises twice ("+string(d3)+", "+string(99999-b.hp)+")");
+    // --- Nachtkrallen
+    ft_clear();a=ft_spawn_dummy(hx+50,hy);b=ft_spawn_dummy(hx+130,hy);c=ft_spawn_dummy(hx-50,hy);_pl.hp=max(1,_pl.max_hp*.5);var h0=_pl.hp;
+    f=ft_own_cast(402,6,a);ft_own_run(.05);var r1=99999-a.hp;ft_own_run(.5);
+    ft_check(f.mode==6 && r1>0 && abs(99999-a.hp-r1*3)<.01 && b.hp==99999 && c.hp==99999 && a.rx_el==6 && _pl.hp>h0 && _pl.hp<=h0+C.claw_heal_cap+.001,
+        "Nachtkrallen: three rips close in front of the hero; each takes life and gives him a little ("+string(99999-a.hp)+", "+string(_pl.hp-h0)+")");
+    ft_own_run(.3);
     ft_clear();fm_reset();global.active_spells=keep_a;global.passive_spells=keep_p;_pl.crit_chance=keep_c;global.round_seconds=keep_t;_pl.hp=keep_hp;_pl.x=keep_x;_pl.y=keep_y;apply_passives(_pl);
 }
