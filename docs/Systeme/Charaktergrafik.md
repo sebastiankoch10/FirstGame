@@ -1,6 +1,6 @@
 ---
 tags: [system, grafik, charaktere]
-updated: 2026-12-10
+updated: 2026-12-13
 ---
 # Charaktergrafik
 
@@ -16,6 +16,11 @@ Die vier Spielfiguren (Schwertmeister, Arkanistin, Waldläufer, seit 29.11. Samu
 
 ## Konzeptquellen ohne Einbau (10.12.2026)
 - `FirstGame_ArtPack/characters/alternativen_2026-12-10/`: zwölf alternative Figurenentwürfe (A/B/C je Klasse), bei der Arkanistin mit Fuchs; Galerie `index.html`, vollständiger Promptsatz `prompts.json`. Gewählt: Held C, Arkanistin mit Fuchs A, Waldläufer C, Samurai C. Noch keine neuen Laufzeit-Sprites oder Auswahl vor dem Run. Soll und Auswahlfolge: [[Klassen]] „Zweites wählbares Aussehen“, Darstellungsversuche: [[Visuelles Leitbild & Animation]] 2a.
+
+## Alternative Figuren – Animationslieferung (13.12.2026)
+- `FirstGame_ArtPack/characters/alternativen_animation_2026-12-13/`: Körperfolgen der gewählten Zusatzoptiken, Fuchs und Morgensternteile; Quellen, RGBA-Einzelbilder, Liefermanifest, animierte Exportvorschau und Prüffilme. Vertrag und Grenzen im dortigen `README.md`; keine GameMaker-Ressourcen importiert.
+- `tests/tools/characters/alternate_delivery.py`: Quellaudit, technischer Zuschnitt, Export und `--check-export`; `--prepare --preview` erzeugt Körper-PNGs/Prüffilme, `--weapons` die Waffenteile. Quellpfade: `CHARACTER_ALTERNATES_DESIGNS` und `CHARACTER_ALTERNATES_ANIMATION` in `tests/tools/assets/art_paths.py`. Das Bildwerkzeug zeichnet Posen; der Export erzeugt keine Bewegungsposen.
+- C bewahrt malerische RGBA-Farben; Arkanistin/Fuchs A erhalten eine Palette je Figur und harte Transparenz. Tatsächliche Zuschnitte verwenden, keinen alten Raster-/48-Farben-Importer darüberlaufen lassen. Ursprung, Maßstab, Phasen und unvermessene Griffanker sind ausdrücklich als Kalibrierungsdaten bzw. offen ausgewiesen. Soll: [[Klassen]] 2, Stilausnahme: [[Visuelles Leitbild & Animation]] 2a.
 
 ## Wichtige Dateien
 - **Sprites:** `spr_fg_<actor>_<zustand>_<richtung>`

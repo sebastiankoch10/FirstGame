@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, klassen]
-updated: 2026-12-10
+updated: 2026-12-13
 status: verbindlich (Fachgebiet Spielerklassen)
 ---
 # Klassen
@@ -77,7 +77,8 @@ Abnahme nach [[Qualitätsstandard]]:
 | Samurai | Morgenrot | Rabenbanner | Eisenregen |
 
 - **Konzeptauswahl des Nutzers (10.12.2026):** Held **C – Aschenpilger**, Arkanistin mit Fuchs **A – Sternengärtnerin**, Waldläufer **C – Grenzgänger**, Samurai **C – Eisenregen**. Die Arkanistin einschließlich Fuchs bleibt in moderner Pixel-Art; die drei anderen zusätzlichen Optiken werden malerisch-körperhaft ohne erzwungenes Pixelraster ausgearbeitet. Die Wahl gilt je Zusatzoptik, nicht als globale Umstellung sämtlicher Grafik.
-- **Status:** Alle vier Konzepte gewählt. Vollständige gerichtete Animationen, Einbau, Auswahlmenü und Laufzeitprüfung stehen aus. Konzeptwahl ist keine persönliche Abnahme im Spiel.
+- **Produktion beauftragt und Plan bestätigt (Nutzer 13.12.2026):** Alle notwendigen gerichteten Körperanimationen einschließlich Fuchs und separater Morgensternteile als Lieferung für Claude Code; keine Änderung von Klassenlogik, Trefferformen oder Balancing. Umfang und Übergabe: [[Charaktergrafik]].
+- **Status:** Quellen und technische Einzelbildexporte in `characters/alternativen_animation_2026-12-13`; Einzelbefunde und Kalibrierungssperren im dortigen Liefermanifest. Einbau, kosmetische Auswahl vor dem Run, Laufzeitprüfung und persönliche Abnahme stehen aus.
 
 ## 3. Klassenprofile (nur Besonderheiten)
 

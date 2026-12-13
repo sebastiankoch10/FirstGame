@@ -28,6 +28,8 @@ CHARACTER_DESIGNS_2026_11 = ART / 'characters' / 'entwuerfe_2026-11'   # player 
 SAMURAI_DRAFTS_2026_11 = ART / 'characters' / 'samurai_animation_drafts_2026-11'   # fourth class (Codex, 29.11.2026); characters/import_samurai.py
 HERO_FOX_2026_12 = ART / 'characters' / 'held_fuchs_2026-12'   # hero with morning star, Arkanistin, fox (Codex, 03.12.2026); characters/import_codex_figures.py
 AUTO_HIT_POSES_2026_12 = ART / 'characters' / 'hits_2026-12'   # auto-hit poses of all classes (Codex, 03.12.2026); characters/import_codex_figures.py
+CHARACTER_ALTERNATES_DESIGNS = ART / 'characters' / 'alternativen_2026-12-10'  # chosen alternate appearances
+CHARACTER_ALTERNATES_ANIMATION = ART / 'characters' / 'alternativen_animation_2026-12-13'  # directed animation delivery, not imported
 # enemies and bosses
 MASTER_WORLD = ART / 'environment' / 'master_world'                  # forest world incl. skeleton frames
 GUARDIANS = ART / 'enemies' / 'waechter_2026-12'   # guardians of the map places, forest and temples (Codex, 07.12.2026); enemies/import_guardians.py
