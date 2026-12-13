@@ -112,6 +112,7 @@ FASSUNG={101:(401,0),103:(404,2),104:(405,1),123:(403,1),113:(406,5),114:(408,6)
 # and Sturmtotem (124) are gone: Beschwoerung + Dunkelheit are the Nachtraben, Beschwoerung + Blitz is the Donnerluchs.
 # Bebenschritt (120) is gone: Welle + Erde is the Lawine.
 OWN_FORM={
+ 502:dict(title='Eisenhuelle',desc='Eine Huelle aus Stahl faengt Schaden ab und laedt sich ohne Treffer wieder auf. Zerbricht sie, trifft sie alle Gegner um dich. Mit dem Rang haelt sie mehr aus und trifft haerter.'),
  501:dict(title='Stahlkreis',desc='Ein Ring am Boden um dich trifft jede Sekunde alle Gegner darin. Mit dem Rang wird er groesser und trifft haerter.'),
  409:dict(title='Doppelwoge',desc='Zwei Wogen laufen dicht hintereinander von dir weg. Was die erste uebrig laesst, erwischt die zweite. Mit dem Rang treffen sie haerter, ab Rang 6 laufen sie viel weiter.'),
  408:dict(title='Klingenkreisel',desc='Ein Kreisel aus Klingen tanzt am Ziel, wandert zum naechsten Gegner und trifft alle in seinem Kreis immer wieder. Mit dem Rang trifft er haerter, ab Rang 6 ist sein Kreis doppelt so weit.'),
@@ -125,6 +126,10 @@ OWN_FORM={
  407:dict(title='Dornenfeld',desc='Stahlspitzen stossen drei Sekunden lang in einem Kreis aus dem Boden und treffen jede halbe Sekunde alle Gegner darin. Ab Rang 6 fast doppelt so gross.'),
 }
 OWN={
+ (502,0):dict(title='Flammenschild',desc='Wer deinen Schild trifft, faengt Feuer und brennt drei Sekunden. Zerbricht der Schild, explodiert er: Alle Gegner um dich werden getroffen und brennen. Mit dem Rang haelt er mehr aus und brennt haerter.'),
+ (502,2):dict(title='Blitzableiter',desc='Jeder Treffer, den der Schild abfaengt, springt als Blitz auf den Angreifer zurueck und von dort auf zwei weitere Gegner. Zerbricht der Schild, zucken alle Gegner um dich. Mit dem Rang haelt er mehr aus und die Blitze treffen haerter.'),
+ (502,3):dict(title='Gegenwind',desc='Eine Wand aus Wind steht vor dir, nicht hinter dir. Sie faengt Schaden von vorn ab, und Geschosse normaler Gegner fliegen von ihr zurueck zum Schuetzen. Zerbricht sie, wirft ein Windstoss alle Gegner um dich zurueck. Mit dem Rang haelt sie mehr aus.'),
+ (502,6):dict(title='Schattenzwilling',desc='Zerbricht dein Schild, tritt dein Schatten aus dir heraus und bleibt vier Sekunden an der Stelle stehen. Normale Gegner in der Naehe greifen ihn an statt dich. Mit dem Rang haelt der Schild mehr aus und trifft beim Zerbrechen haerter.'),
  (501,0):dict(title='Funkenflug',desc='Von dir springen staendig Funken ab. Wo sie landen, brennt der Boden kurz: Wer dort steht, wird getroffen und faengt Feuer. Du ziehst kleine Brandherde hinter dir her. Mit dem Rang fliegen sie weiter und brennen haerter.'),
  (501,2):dict(title='Elmsfeuer',desc='Um dich knistert es. Jede Sekunde springt ein Funke auf einen Gegner in deinem Kreis und von dort zu den naechsten. Mit dem Rang trifft er haerter, ab Rang 4 einen Gegner mehr, ab Rang 8 noch einen.'),
  (501,3):dict(title='Windspiel',desc='Drei kleine Wirbel kreisen um dich. Wer in einen geraet, wird getroffen, ein Stueck im Kreis mitgetragen und woanders fallen gelassen. Bosse werden nur getroffen. Mit dem Rang kreisen sie weiter aussen und treffen haerter.'),

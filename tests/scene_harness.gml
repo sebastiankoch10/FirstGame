@@ -52,6 +52,9 @@ function sc_dummy(_x,_y,_move,_tough=true) {
 function sc_own_dummies(_form,_el) {
     var hx=global.sc_cx,hy=global.sc_cy,pl=ObjectPlayer;pl.hp=pl.max_hp;
     switch(_form) {
+        case 502: // Schild: enemies that walk to the hero and strike, so the shell takes hits and breaks; two that shoot nothing but stand in front
+            for(var i=0;i<6;i++){var px=hx+lengthdir_x(54+(i mod 2)*20,i*60+10),py=hy+lengthdir_y(46+(i mod 2)*16,i*60+10),e=sc_dummy(px,py,true);if(instance_exists(e))e.damage=3;}
+            break;
         case 501: // Aura: enemies that walk to the hero from all sides; a strong one for the eye, weak ones that die for the wreath
             for(var i=0;i<7;i++){var px=hx+lengthdir_x(70+(i mod 3)*26,i*51+15),py=hy+lengthdir_y(60+(i mod 3)*22,i*51+15);sc_dummy(px,py,true);}
             var strong=sc_dummy(hx+52,hy-30,false);if(instance_exists(strong)){strong.sc_pin=[hx+52,hy-30];strong.hp=1999999;strong.max_hp=1999999;}

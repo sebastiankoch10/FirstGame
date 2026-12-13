@@ -638,6 +638,11 @@
    "status": "bleibt",
    "grund": "Figur, Gegenstand oder HUD"
   },
+  "form_schild.fm_schild_draw": {
+   "max": 1,
+   "status": "Technik (Claude)",
+   "grund": "K62 Schattenzwilling: Abbild der Figur in ihrer Größe"
+  },
   "forms.fm_afterimages": {
    "max": 1,
    "status": "Technik (Claude)",

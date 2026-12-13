@@ -139,6 +139,7 @@ function player_contact(_pl,_enemy,_reach=43) { // _reach: of a skeleton's blow 
     var amount=_enemy.damage,capped=_enemy.object_index!=ObjectBossMonster;
     if(variable_instance_exists(_enemy,"weak_until") && _enemy.weak_until>global.round_seconds)amount*=.7; // weakened by the broken life shield
     if(capped){amount=min(max(amount,_pl.max_hp*hurt_config().normal),contact_burst_left(_pl));if(amount<=0)return false;}
+    fm_hit_by(_enemy); // the shield abilities answer who strikes (scripts/form_schild)
     if(!player_receive_damage(_pl,amount,"ground",capped ? min(hurt_config().normal,amount/max(1,_pl.max_hp)) : 0,_enemy.object_index==ObjectBossMonster ? "Boss im Nahkampf" : (elite_is(_enemy) ? "Elite im Nahkampf" : "Gegner im Nahkampf"))) return false; // armour cannot push an ordinary hit below its floor
     if(capped)_pl.contact_burst_left-=amount;
     _enemy.contact_next=global.round_seconds+loot_config().contact_interval;return true;

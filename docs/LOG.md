@@ -4,6 +4,11 @@ updated: 2026-12-13
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-13 · Claude · K62 Paket Schild: vier eigene Fähigkeiten und die Eisenhülle
+- Schild hat eigene Fähigkeiten: Eisenhülle (ohne), Flammenschild, Blitzableiter, Gegenwind, Schattenzwilling; Eis, Erde und Licht bleiben Splitterschild, Bollwerk und Lebensschild. Eigene IDs 710, 712, 713, 716, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
+- Neu `scripts/form_schild`; `forms` (Hülle, Absender eines Treffers `fm_hit_by`), `gameplay`, `foe_heavy`, `abilities_v3` (je eine Zeile für den Absender), Katalogwerkzeug, Feature-Suite (`ft_schild_checks`), Aufnahme `ownsheet --ability 502`.
+- Tests: siehe [[HANDOFF]].
+
 ### 2026-12-13 · Claude · K62 Paket Aura: sechs eigene Fähigkeiten und der Stahlkreis
 - Aura hat je Element eine eigene Fähigkeit: Stahlkreis (ohne), Funkenflug, Elmsfeuer, Windspiel, Grenzsteine, Himmelsauge, Totenkranz; Eis bleibt der Frosthauch. Eigene IDs 700, 702–706, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
 - Neu `scripts/form_aura`; `forms` (`fm_pv_on`, `fm_pv_key_text`), `passives_v3` (eigene IDs der passiven Formen), Aufnahme trägt passive Formen statt sie zu wirken (`scene_harness`), Katalogwerkzeug, Feature-Suite (`ft_aura_checks`), Aufnahme `ownsheet --ability 501`.

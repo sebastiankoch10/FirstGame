@@ -287,6 +287,7 @@ function spell_event_touch(_pl,_e) {
 /// A shot of a normal enemy reaches the hero (boss_hazards_step): stopped by the bulwark, thrown back by mirror thorns.
 function spell_bullet_intercept(_b,_pl) {
     if(!instance_exists(_b.owner) || _b.owner.object_index==ObjectBossMonster)return false;
+    fm_hit_by(_b.owner);if(fm_schild_bullet(_b,_pl))return true; // Gegenwind sends a shot from the front back (scripts/form_schild)
     var S=ab3_pv_state();
     if(spell_var(AB3_BULWARK,"wall") && is_struct(S) && S.still>=.3){spell_fx_burst(_b.x,_b.y,16,5,.2,0);return true;}
     if(spell_var(AB3_THORN,"mirror")){var t=combat_nearest(_pl,260);if(instance_exists(t) && !boss_is_actor(t)){apply_attack_damage(t,_b.damage*3,_pl,AB3_THORN);spell_link(_pl.x,_pl.y-14,t.x,t.y-12,6);}return false;}

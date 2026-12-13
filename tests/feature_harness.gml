@@ -1767,7 +1767,8 @@ function ft_controller_tick() {
             if(global.ft_frame==8)ft_regen_checks(pl);
             if(global.ft_frame==9)ft_wirbel_checks(pl);
             if(global.ft_frame==10)ft_welle_checks(pl);
-            if(global.ft_frame==11){ft_aura_checks(pl);global.ft_stage=13;global.ft_frame=0;}
+            if(global.ft_frame==11)ft_aura_checks(pl);
+            if(global.ft_frame==12){ft_schild_checks(pl);global.ft_stage=13;global.ft_frame=0;}
             break;
         case 13: // test helpers of the options tab, then the end of the run
             if(global.ft_frame==1) {
@@ -2619,4 +2620,49 @@ function ft_aura_checks(_pl) {
     for(var i=0;i<10;i++)fm_on_death(a);var full=array_length(U.souls)==C.soul_max;global.round_seconds+=C.soul_s+1;ft_own_run(.1);
     ft_check(full && array_length(U.souls)==0,"Totenkranz: at most eight souls, and each fades after its time");
     ft_clear();fm_reset();global.active_spells=keep_a;global.passive_spells=keep_p;_pl.crit_chance=keep_c;global.round_seconds=keep_t;_pl.hp=keep_hp;_pl.x=keep_x;_pl.y=keep_y;apply_passives(_pl);
+}
+/// K62, form Schild (scripts/form_schild): catalogue and card, then what each of the five abilities does.
+function ft_schild_checks(_pl) {
+    var keep_x=_pl.x,keep_y=_pl.y,lane=ft_free_lane(200,90);_pl.x=lane[0];_pl.y=lane[1];
+    var keep_a=global.active_spells,keep_p=global.passive_spells,keep_c=_pl.crit_chance,keep_t=global.round_seconds,keep_hp=_pl.hp,keep_f=_pl.facing_direction,hx=_pl.x,hy=_pl.y,C=fm_schild_cfg();
+    _pl.crit_chance=0;global.active_spells=[];
+    var FA=[710,302,712,713,310,303,716],okf=true;for(var i=0;i<7;i++)if(fm_fassung(502,i)!=FA[i])okf=false;
+    var ic=spell_icon_source(713),v1=fm_pv_values(502,1),cap=v1.capacity;
+    ft_check(okf && fm_own(710) && fm_own(716) && !fm_own(502) && !fm_own(302) && spell_title(502)=="Eisenhuelle" && spell_title(712)=="Blitzableiter" && is_array(ic) && ic[1]==4
+        && string_pos("Geschosse",spell_values_text(713,1))>0 && string_pos("Schatten",spell_values_text(716,1))>0 && pv3_values(710,3).capacity==fm_pv_values(502,3).capacity,
+        "Schild: fire, lightning, wind and darkness have an ability of their own, with icon and numbers; three Fassungen stay");
+    // --- Eisenhuelle
+    ft_clear();var a=ft_spawn_dummy(hx+50,hy),z=ft_spawn_dummy(hx+v1.radius+140,hy);
+    var en=ft_own_carry(502,-1);ft_own_run(.1);var sh=fm_state().shield,full=sh.cur==cap && sh.max==cap;
+    var r1=fm_absorb(_pl,5),part=r1==0 && sh.cur==cap-5 && a.hp==99999,r2=fm_absorb(_pl,cap),lb=99999-a.hp;
+    ft_check(en.id==502 && full && part && r2==5 && sh.cur==0 && lb>0 && z.hp==99999,"Eisenhuelle: the shell takes hits until it is empty; when it breaks it strikes everyone near ("+string(lb)+")");
+    ft_own_run(v1.recharge+1.3);
+    ft_check(sh.cur==sh.max && sh.max==cap,"Eisenhuelle: after seven seconds without a hit it is full again");
+    // --- Flammenschild
+    ft_clear();a=ft_spawn_dummy(hx+50,hy);var b=ft_spawn_dummy(hx-50,hy);z=ft_spawn_dummy(hx+v1.radius+140,hy);
+    en=ft_own_carry(502,0);ft_own_run(.1);sh=fm_state().shield;fm_hit_by(a);fm_absorb(_pl,3);
+    var lit=en.id==710 && abs((99999-a.hp)-lb*C.fire_part)<=.51 && a.burn_time>0 && b.hp==99999 && a.rx_el==0,ha=a.hp;fm_hit_by(a);fm_absorb(_pl,99);
+    ft_check(lit && abs((ha-a.hp)-lb*(1+C.fire_part))<=1.01 && abs((99999-b.hp)-lb)<.01 && b.burn_time>0 && z.hp==99999,"Flammenschild: who strikes the shell catches fire; when it breaks it sets everyone near on fire ("+string([lb,lit,ha-a.hp,99999-b.hp,b.burn_time,99999-z.hp])+")");
+    // --- Blitzableiter
+    ft_clear();a=ft_spawn_dummy(hx+60,hy);b=ft_spawn_dummy(hx+150,hy);var c=ft_spawn_dummy(hx+240,hy),d=ft_spawn_dummy(hx+330,hy);
+    en=ft_own_carry(502,2);ft_own_run(.1);sh=fm_state().shield;fm_hit_by(a);fm_absorb(_pl,3);
+    var back=en.id==712 && abs((99999-a.hp)-lb*C.rod_part)<=.51 && abs((99999-a.hp)-(99999-c.hp))<.01 && b.hp<99999 && d.hp==99999 && a.shock_time>0 && array_length(sh.zaps)==3 && c.rx_el==2;
+    ha=a.hp;ft_own_run(.1);fm_absorb(_pl,3);
+    ft_check(back && a.hp<ha,"Blitzableiter: every hit the shell takes jumps back as a bolt to the attacker and two more; without an attacker to the nearest enemy");
+    // --- Gegenwind
+    ft_clear();a=ft_spawn_dummy(hx+50,hy);b=ft_spawn_dummy(hx-50,hy);
+    en=ft_own_carry(502,3);ft_own_run(.1);sh=fm_state().shield;_pl.facing_direction=0;
+    fm_hit_by(b);var rb=fm_absorb(_pl,4),behind=rb==4 && sh.cur==cap;fm_hit_by(a);var rf=fm_absorb(_pl,4);
+    var bf={x:hx+30,y:hy-10,vx:-200,vy:0,damage:5,owner:a},bb={x:hx-30,y:hy-10,vx:200,vy:0,damage:5,owner:b};
+    var sent=fm_schild_bullet(bf,_pl),kept=!fm_schild_bullet(bb,_pl),shots=array_length(fm_state().shots);ft_own_run(.4);
+    ft_check(en.id==713 && behind && rf==0 && sent && kept && shots==1 && abs((99999-a.hp)-lb*C.wind_back)<=.51 && b.hp==99999,
+        "Gegenwind: the wall takes what comes from the front, not from behind; a shot from the front flies back to its owner");
+    ha=a.hp;fm_hit_by(a);fm_absorb(_pl,99);
+    ft_check(abs((ha-a.hp)-lb*C.wind_gust)<=.51 && a.knock_vx>0 && b.knock_vx<0 && a.rx_el==3,"Gegenwind: when it breaks a gust strikes everyone near and pushes them away");
+    // --- Schattenzwilling
+    ft_clear();a=ft_spawn_dummy(hx+50,hy);
+    en=ft_own_carry(502,6);ft_own_run(.1);sh=fm_state().shield;fm_absorb(_pl,99);var tw=is_struct(sh.twin) && sh.twin.x==hx;ft_own_run(.1);
+    var lure=fm_lure_on() && is_struct(fm_lure_goal(a));ft_own_run(C.twin_s+.2);
+    ft_check(en.id==716 && tw && lure && abs((99999-a.hp)-lb*C.twin_part)<=.51 && !is_struct(sh.twin) && !fm_lure_on(),"Schattenzwilling: when the shell breaks a shadow stays and draws the enemies to it for four seconds");
+    ft_clear();fm_reset();global.active_spells=keep_a;global.passive_spells=keep_p;_pl.crit_chance=keep_c;global.round_seconds=keep_t;_pl.hp=keep_hp;_pl.facing_direction=keep_f;_pl.x=keep_x;_pl.y=keep_y;apply_passives(_pl);
 }

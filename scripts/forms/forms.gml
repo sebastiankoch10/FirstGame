@@ -17,7 +17,7 @@
 // ---------------- data ----------------
 function fm_reset() {
     global.fm={fx:[],shots:[],souls:[],lures:[],proc:false,arc_t:-1,light_t:-9,light_sum:0,seed:0,stepn:0,
-        shield:{cur:0,max:0,calm:99,flash:0,fill:0},wisp:{x:0,y:0,t:0,on:false},roll:{x:0,y:0,on:false}};
+        shield:{cur:0,max:0,calm:99,flash:0,fill:0,el:-1,twin:undefined,zaps:[]},hit_by:noone,hit_by_t:-9,wisp:{x:0,y:0,t:0,on:false},roll:{x:0,y:0,on:false}};
 }
 function fm_state() {if(!variable_global_exists("fm") || !is_struct(global.fm))fm_reset();return global.fm;}
 function fm_is(_sid) {return (_sid>=401 && _sid<=410) || (_sid>=501 && _sid<=505);}
@@ -227,6 +227,7 @@ function fm_pv_values(_sid,_lv) {
 function fm_pv_key_text(_sid,_lv) {
     switch(fm_key(_sid)) {
         case "aura":return fm_aura_text(_sid,_lv);
+        case "schild":return fm_schild_text(_sid,_lv);
     }
     return "";
 }
@@ -234,7 +235,6 @@ function fm_pv_values_text(_sid,_lv) {
     var own=fm_pv_key_text(_sid,_lv);if(own!="")return own;
     var v=fm_pv_values(_sid,_lv);
     switch(_sid) {
-        case 502:return "Schild: "+string(v.capacity)+" Schaden\nAufladung nach "+string(v.recharge)+" s ohne Treffer\nZerbricht er: "+string(v.damage)+" Schaden (Radius "+string(v.radius)+")";
         case 503:return "Schuss alle "+string_format(v.every,0,2)+" s: "+string(v.damage)+" Schaden\nReichweite "+string(v.range);
         case 504:return "Nach jeder Rolle: "+string(v.damage)+" Schaden an allen Gegnern auf der Rollstrecke";
         case 505:return "Beruehrung: "+string(v.damage)+" Schaden und Rueckstoss (je Gegner 1 s)";
@@ -270,14 +270,12 @@ function fm_values_text(_sid,_v) {
     else out+="\nOhne Element: farblos wie Stahl. Eine volle Elementkugel gibt ihr eines.";
     return out;
 }
+/// Who strikes the hero in this very moment (contact, heavy strike, shot): the shield answers its attacker
+/// (scripts/form_schild). fm_hitter: that enemy, or noone when the blow has no sender.
+function fm_hit_by(_e) {var S=fm_state();S.hit_by=_e;S.hit_by_t=global.round_seconds;}
+function fm_hitter() {var S=fm_state(),e=S.hit_by;return (S.hit_by_t==global.round_seconds && instance_exists(e) && variable_instance_exists(e,"hp") && variable_instance_exists(e,"contact_radius")) ? e : noone;} // only an enemy: the owner of a bullet may be a spawner
 /// Shield of the form (pv3_absorb, after the shields of the Fassungen). Returns what is left.
-function fm_absorb(_pl,_dmg) {
-    var S=fm_state(),sh=S.shield;sh.calm=0;if(_dmg<=0 || sh.cur<=0)return _dmg;
-    var take=min(sh.cur,_dmg);sh.cur-=take;_dmg-=take;sh.flash=.25;run_stats_get(502).blocked+=take;
-    if(sh.cur<=0){var lv=fm_pv_level(502);if(lv>0){var v=fm_pv_values(502,lv);spell_v2_area(_pl.x,_pl.y-10,v.radius,v.damage,502,lv);
-        fm_fx_add({kind:"burst",x:_pl.x,y:_pl.y-10,r:v.radius,dur:.4,el:fm_el(502)});fg_sfx("explosion");run_stats_cast(502);}}
-    return _dmg;
-}
+function fm_absorb(_pl,_dmg) {return fm_schild_absorb(_pl,_dmg);} // the Eisenhuelle and four abilities of their own (scripts/form_schild)
 /// The hero rolls (spell_event_roll) and the roll ends (fm_step): the path of the roll hits.
 function fm_on_roll(_pl) {if(fm_pv_level(504)>0){var R=fm_state().roll;R.x=_pl.x;R.y=_pl.y;R.on=true;}}
 /// An enemy touches the hero (spell_event_touch): the spikes of the wall.
@@ -291,10 +289,7 @@ function fm_touch(_pl,_e) {
 function fm_pv_step(_pl,_dt) {
     var S=fm_state(),now=global.round_seconds;
     fm_aura_step(_pl,_dt); // Aura: the Stahlkreis and six abilities of their own (scripts/form_aura)
-    // Schild: fills again after some seconds without a hit
-    var ls=fm_pv_level(502),sh=S.shield;sh.flash=max(0,sh.flash-_dt);
-    if(ls>0){var vs=fm_pv_values(502,ls);if(vs.capacity>sh.max)sh.cur+=vs.capacity-sh.max;sh.max=vs.capacity;sh.calm+=_dt;if(sh.calm>=vs.recharge)sh.cur=min(sh.max,sh.cur+sh.max*_dt);sh.cur=min(sh.cur,sh.max);}
-    else {sh.cur=0;sh.max=0;}
+    fm_schild_step(_pl,_dt); // Schild (scripts/form_schild)
     // Begleiter: a light beside the hero shoots at the nearest enemy
     var lb=fm_pv_level(503),W=S.wisp;
     if(lb>0){var vb=fm_pv_values(503,lb),s=fm_hero_k(),gx=_pl.x+22*s,gy=_pl.y+4;
@@ -501,13 +496,7 @@ function fm_afterimages(_f,_t,_w3,_L=2) {
 function fm_pv_draw(_pl,_t,_w3,_back,_L=2) {
     var S=fm_state(),k=fm_hero_k(),hx=_pl.x,hy=_pl.y,g=_L!=1,up=_L!=0;
     fm_aura_draw(_pl,_t,_w3,_back,_L); // Aura (scripts/form_aura)
-    // Schild: an upright shell round the body, front bright, far half faint behind the figure
-    var sh=S.shield;if(sh.max>0 && sh.cur>0 && up){var el=fm_el(502),R=fm_ramp(el),rx=26*k,ry=42*k,cy=hy-34*k,q=.45+.55*clamp(sh.cur/sh.max,0,1)+sh.flash;
-        if(_w3)w3_up(hx,hy);fm_pb();var n=ceil(2*pi*ry);
-        for(var i=0;i<n;i++){var ang=i/n*360,front=lengthdir_y(1,ang)<.2;if(front==_back)continue;var px=hx+lengthdir_x(rx,ang),py=cy-lengthdir_y(ry,ang);
-            fm_q(px,py,front ? R[0] : R[2],(front ? .9 : .45)*q);fm_q(px+sign(px-hx),py,front ? R[1] : R[3],(front ? .7 : .35)*q);}
-        if(!_back){var P=[];for(var i=0;i<60;i++){var ang=fm_h(i,55)*360,rr=1+(fm_h(i+60,55)-.5)*.08;array_push(P,hx+lengthdir_x(rx*rr,ang),cy-lengthdir_y(ry*rr,ang));}fm_swarm(P,hx,cy,el,_t,.85*q,55,0);}
-        fm_pe();if(_w3)w3_ground();}
+    fm_schild_draw(_pl,_t,_w3,_back,_L); // Schild (scripts/form_schild)
     // Begleiter: a glowing light beside the hero with a short tail
     var W=S.wisp;if(W.on && fm_pv_level(503)>0 && !_back){var el=fm_el(503),R=fm_ramp(el),wy=W.y-36*k+sin(_t*2.4)*3,P=[];
         if(g){if(_w3)w3_ground();fm_pb();fm_ring(W.x,W.y,6,R[3],.5);fm_ring(W.x,W.y,7,R[2],.4);fm_pe();}

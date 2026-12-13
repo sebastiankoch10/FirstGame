@@ -244,14 +244,18 @@ Etwas umgibt dich ständig und wirkt von selbst auf alle, die dir nahe kommen. D
 Eine Hülle fängt Schaden für dich ab und lädt sich wieder auf. Was sie dabei tut und was geschieht, wenn sie bricht, macht den Unterschied.
 | Element | Fähigkeit | Was sie tut | Stand |
 |---|---|---|---|
-| ohne | **Eisenhülle** | Wie heute: Der Schild fängt Schaden ab und lädt sich ohne Treffer wieder auf. Zerbricht er, verletzt er nahe Gegner. | neu (A) |
-| Feuer | **Flammenschild** | Wer den Schild trifft, fängt Feuer. Zerbricht er, explodiert er und zündet alle ringsum. | neu (A) |
+| ohne | **Eisenhülle** | Wie heute: Der Schild fängt Schaden ab und lädt sich ohne Treffer wieder auf. Zerbricht er, verletzt er nahe Gegner. | gebaut 13.12. (A) |
+| Feuer | **Flammenschild** | Wer den Schild trifft, fängt Feuer. Zerbricht er, explodiert er und zündet alle ringsum. | gebaut 13.12. (A) |
 | Eis | **Splitterschild** | Zerbricht der Schild, explodiert er in Eissplitter. | gebaut, bleibt |
-| Blitz | **Blitzableiter** | Jeder abgefangene Treffer springt als Blitz zum Angreifer zurück und von ihm weiter zu den Nächsten. | neu (A) |
-| Wind | **Gegenwind** | Der Schild steht nur vor dir, als Wand aus Wind. Geschosse von vorn fliegen zum Absender zurück. | neu (C) |
+| Blitz | **Blitzableiter** | Jeder abgefangene Treffer springt als Blitz zum Angreifer zurück und von ihm weiter zu den Nächsten. | gebaut 13.12. (A) |
+| Wind | **Gegenwind** | Der Schild steht nur vor dir, als Wand aus Wind. Geschosse von vorn fliegen zum Absender zurück. | gebaut 13.12. (C) |
 | Erde | **Bollwerk** | Stehst du still, wird die Hülle zu Fels und du nimmst weniger Schaden. | gebaut, bleibt |
 | Licht | **Lebensschild** | Zerbricht der Schild, heilt er dich. | gebaut, bleibt |
-| Dunkelheit | **Schattenzwilling** | Zerbricht der Schild, tritt ein Schatten aus dir heraus. Die Gegner greifen ihn an, während du entkommst. | neu (C) |
+| Dunkelheit | **Schattenzwilling** | Zerbricht der Schild, tritt ein Schatten aus dir heraus. Die Gegner greifen ihn an, während du entkommst. | gebaut 13.12. (C) |
+
+**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
+- **Rahmen der Form:** Die Hülle fängt Schaden ab (mit dem Rang mehr), lädt sich nach sieben Sekunden ohne Treffer wieder auf und trifft beim Zerbrechen alle im Radius 100 mit dem Schaden D der Form. Jede Fähigkeit nutzt dieselbe Hülle anders.
+- **Grenzen:** Bosse werden nie zurückgeworfen oder gelockt. Der Gegenwind schützt nur nach vorn (100° zu jeder Seite der Blickrichtung) und wirft nur Geschosse normaler Gegner zurück. Wer zuschlägt, wissen die Fähigkeiten bei Berührung, schwerem Hieb und Geschoss; Gefahren ohne Absender lösen keine Antwort aus.
 
 ### Begleiter: kleine Gefährten (Bogen 13)
 Ein kleiner Gefährte ist immer bei dir und handelt von selbst. Er ist klein, bleibt den ganzen Run und unterstützt dich (die Beschwörung dagegen ist groß und kurz).
