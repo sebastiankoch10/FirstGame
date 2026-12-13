@@ -112,6 +112,7 @@ FASSUNG={101:(401,0),103:(404,2),104:(405,1),123:(403,1),113:(406,5),114:(408,6)
 # and Sturmtotem (124) are gone: Beschwoerung + Dunkelheit are the Nachtraben, Beschwoerung + Blitz is the Donnerluchs.
 # Bebenschritt (120) is gone: Welle + Erde is the Lawine.
 OWN_FORM={
+ 505:dict(title='Vergeltung',desc='Jede Beruehrung eines Gegners laedt eine Klinge. Nach fuenf Beruehrungen wirbeln alle fuenf einmal um dich und treffen jeden in der Naehe. Mit dem Rang treffen sie haerter.'),
  504:dict(title='Riposte',desc='Rollst du knapp an einem Angriff vorbei, ist dein naechster Waffenhieb viel staerker. Er trifft alle, die dieser eine Hieb erwischt. Mit dem Rang wird er noch staerker.'),
  503:dict(title='Eisenhund',desc='Ein eiserner Hund laeuft neben dir. Er faellt den Gegner an, der dir am naechsten kommt, beisst zu und haelt ihn fest. Bosse haelt er nicht. Mit dem Rang beisst er haerter und ruht kuerzer.'),
  502:dict(title='Eisenhuelle',desc='Eine Huelle aus Stahl faengt Schaden ab und laedt sich ohne Treffer wieder auf. Zerbricht sie, trifft sie alle Gegner um dich. Mit dem Rang haelt sie mehr aus und trifft haerter.'),
@@ -128,6 +129,12 @@ OWN_FORM={
  407:dict(title='Dornenfeld',desc='Stahlspitzen stossen drei Sekunden lang in einem Kreis aus dem Boden und treffen jede halbe Sekunde alle Gegner darin. Ab Rang 6 fast doppelt so gross.'),
 }
 OWN={
+ (505,0):dict(title='Stichflamme',desc='Wer dich trifft, bekommt eine Stichflamme zurueck. Sie faehrt durch ihn hindurch und trifft auch alle, die hinter ihm stehen; alle Getroffenen brennen. Mit dem Rang trifft sie haerter.'),
+ (505,1):dict(title='Eisigel',desc='Bei jeder Beruehrung schiessen Eisnadeln von dir nach allen Seiten. Jede trifft den ersten Gegner auf ihrem Weg und macht ihn langsamer. Mit dem Rang treffen sie haerter.'),
+ (505,2):dict(title='Racheblitz',desc='Wer dich trifft, wird sofort von einem Blitz aus dem Himmel getroffen, egal wie weit weg er steht. Das trifft auch Schuetzen. Er zuckt und taumelt kurz. Mit dem Rang trifft der Blitz haerter.'),
+ (505,3):dict(title='Hebewind',desc='Wer dich beruehrt, wird getroffen, hochgehoben und haengt zwei Sekunden hilflos in der Luft. Bosse werden nur getroffen. Mit dem Rang trifft der Wind haerter.'),
+ (505,5):dict(title='Suehne',desc='Wer dich trifft, wird selbst getroffen und traegt ein Mal. Stirbt er, bekommst du das Leben zurueck, das er dir genommen hat. Mit dem Rang trifft das Mal haerter.'),
+ (505,6):dict(title='Seelenpfand',desc='Wer dich beruehrt, wird getroffen und verliert ein Stueck seiner Seele an dich. Bis zu zwei Seelen kreisen um dich, und jede faengt den naechsten Treffer ganz ab. Mit dem Rang trifft die Beruehrung haerter.'),
  (504,0):dict(title='Glutrolle',desc='Du rollst als Feuerball. Jeder, durch den du rollst, wird getroffen und faengt Feuer, und hinter dir bleibt kurz eine Flammenspur. Mit dem Rang trifft und brennt sie haerter.'),
  (504,1):dict(title='Frostbild',desc='Wo die Rolle beginnt, bleibt ein Abbild von dir aus Eis stehen. Normale Gegner schlagen darauf ein; zerbricht es oder ist seine Zeit um, trifft es alle ringsum und friert sie ein. Mit dem Rang trifft es haerter.'),
  (504,2):dict(title='Kurzschluss',desc='Die Rolle wird ein Blitzsprung: Du bist sofort am Ziel, und die Strecke entlaedt sich in alle, die an ihr stehen. Sie zucken kurz. Mit dem Rang trifft die Entladung haerter.'),

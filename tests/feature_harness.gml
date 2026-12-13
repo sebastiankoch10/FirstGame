@@ -1770,7 +1770,8 @@ function ft_controller_tick() {
             if(global.ft_frame==11)ft_aura_checks(pl);
             if(global.ft_frame==12)ft_schild_checks(pl);
             if(global.ft_frame==13)ft_begleiter_checks(pl);
-            if(global.ft_frame==14){ft_schritt_checks(pl);global.ft_stage=13;global.ft_frame=0;}
+            if(global.ft_frame==14)ft_schritt_checks(pl);
+            if(global.ft_frame==15){ft_wall_checks(pl);global.ft_stage=13;global.ft_frame=0;}
             break;
         case 13: // test helpers of the options tab, then the end of the run
             if(global.ft_frame==1) {
@@ -2787,4 +2788,63 @@ function ft_schritt_checks(_pl) {
     global.passive_spells=[];ft_own_run(.1);
     ft_check(fm_sr_state().mode==-9,"Schritt: without the passive the roll is a roll again");
     ft_clear();fm_reset();global.active_spells=keep_a;global.passive_spells=keep_p;_pl.crit_chance=keep_c;global.round_seconds=keep_t;_pl.hp=keep_hp;_pl.dodge_timer=keep_d;_pl.slide_iframe_time=keep_i;_pl.jump_height=0;_pl.x=keep_x;_pl.y=keep_y;apply_passives(_pl);
+}
+/// K62, form Wall (scripts/form_wall): catalogue and card, then what each of the seven abilities does.
+function ft_wall_checks(_pl) {
+    var keep_x=_pl.x,keep_y=_pl.y,lane=ft_free_lane(260,90);_pl.x=lane[0];_pl.y=lane[1];
+    var keep_a=global.active_spells,keep_p=global.passive_spells,keep_c=_pl.crit_chance,keep_t=global.round_seconds,keep_hp=_pl.hp,hx=_pl.x,hy=_pl.y,C=fm_wall_cfg();
+    _pl.crit_chance=0;global.active_spells=[];
+    var FA=[740,741,742,743,308,745,746],okf=true;for(var i=0;i<7;i++)if(fm_fassung(505,i)!=FA[i])okf=false;
+    var ic=spell_icon_source(743),D=fm_pv_values(505,1).damage,ev=fm_pv_values(505,1).every;
+    ft_check(okf && fm_own(740) && fm_own(746) && !fm_own(505) && !fm_own(308) && GetSpellData(742).type==2 && spell_title(505)=="Vergeltung" && spell_title(746)=="Seelenpfand" && is_array(ic) && ic[1]==4
+        && string_pos("Klinge",spell_values_text(505,1))>0 && string_pos("Eisnadeln",spell_values_text(741,1))>0 && string_pos("Seelen",spell_values_text(746,1))>0,
+        "Wall: every element has an ability of its own, with its icon and its numbers; Erde stays the Dornenwall");
+    // --- Vergeltung
+    ft_clear();var a=ft_spawn_dummy(hx+20,hy),b=ft_spawn_dummy(hx+60,hy),z=ft_spawn_dummy(hx+300,hy);
+    ft_own_carry(505,-1);ft_own_run(.05);var U=fm_wl_state();
+    fm_touch(_pl,a);fm_touch(_pl,a);var one=U.blades==1;repeat(3){global.round_seconds+=ev+.1;fm_touch(_pl,a);}
+    var four=U.blades==4 && a.hp==99999;global.round_seconds+=ev+.1;fm_touch(_pl,a);
+    ft_check(U.mode==-1 && one && four && U.blades==0 && U.whirl>0 && abs((99999-a.hp)-D*C.ven_part)<=1 && b.hp==a.hp && z.hp==99999 && a.rx_el==-1,
+        "Vergeltung: every touch loads a blade, the same enemy only once in a while; the fifth lets them whirl and strikes everyone near ("+string(99999-a.hp)+")");
+    // --- Stichflamme
+    ft_clear();a=ft_spawn_dummy(hx+60,hy);b=ft_spawn_dummy(hx+120,hy);var c=ft_spawn_dummy(hx+60,hy+70);z=ft_spawn_dummy(hx+300,hy);
+    ft_own_carry(505,0);ft_own_run(.05);U=fm_wl_state();fm_touch(_pl,a);var quiet=a.hp==99999;
+    fm_hit_by(a);fm_absorb(_pl,3);var d1=99999-a.hp;fm_hit_by(a);fm_absorb(_pl,3);
+    ft_check(U.mode==0 && quiet && d1>0 && 99999-a.hp==d1 && 99999-b.hp==d1 && a.burn_time>0 && b.burn_time>0 && c.hp==99999 && z.hp==99999 && array_length(U.jets)==1 && a.rx_el==0,
+        "Stichflamme: who strikes the hero gets a jet of fire back; it goes through him and strikes who stands behind him, nobody beside ("+string(d1)+")");
+    // --- Eisigel
+    ft_clear();a=ft_spawn_dummy(hx+50,hy);b=ft_spawn_dummy(hx-50,hy);z=ft_spawn_dummy(hx+300,hy);
+    ft_own_carry(505,1);ft_own_run(.05);U=fm_wl_state();fm_touch(_pl,a);var shot=array_length(U.needles)==C.igel_n && a.hp==99999;fm_touch(_pl,b);var lock=array_length(U.needles)==C.igel_n;
+    ft_own_run(.6);
+    ft_check(U.mode==1 && shot && lock && a.hp<99999 && b.hp==a.hp && a.slow_time>0 && a.slow_factor<=C.igel_slow && z.hp==99999 && array_length(U.needles)==0 && a.rx_el==1,
+        "Eisigel: a touch sends needles of ice to all sides; each strikes and slows the first enemy in its way ("+string(99999-a.hp)+")");
+    // --- Racheblitz
+    ft_clear();a=ft_spawn_dummy(hx+400,hy);b=ft_spawn_dummy(hx+50,hy);z=ft_spawn_dummy(hx+50,hy+70);
+    ft_own_carry(505,2);ft_own_run(.05);U=fm_wl_state();
+    fm_hit_by(a);fm_absorb(_pl,3);d1=99999-a.hp;fm_hit_by(a);fm_absorb(_pl,3);var once=99999-a.hp==d1;fm_hit_by(b);fm_absorb(_pl,3);
+    ft_check(U.mode==2 && d1>0 && once && a.shock_time>0 && a.hit_stun>=C.rache_stun-.01 && 99999-b.hp==d1 && z.hp==99999 && a.rx_el==2,
+        "Racheblitz: who strikes the hero is struck by a bolt at once, however far away; the same enemy only once in a while ("+string(d1)+")");
+    // --- Hebewind
+    ft_clear();a=ft_spawn_dummy(hx+20,hy);z=ft_spawn_dummy(hx+300,hy);
+    ft_own_carry(505,3);ft_own_run(.05);U=fm_wl_state();fm_touch(_pl,a);d1=99999-a.hp;var held=a.hit_stun>=C.hebe_s-.01 && array_length(U.lifted)==1;
+    ft_own_run(.5);fm_touch(_pl,a);var up=a.fm_lift>C.hebe_h*.8 && 99999-a.hp==d1;ft_own_run(C.hebe_s);
+    ft_check(U.mode==3 && d1>0 && held && up && a.fm_lift==0 && array_length(U.lifted)==0 && z.hp==99999 && a.rx_el==3,
+        "Hebewind: who touches the hero is struck, lifted and hangs in the air for two seconds; then it comes down ("+string(d1)+")");
+    // --- Suehne
+    ft_clear();a=ft_spawn_dummy(hx+30,hy);b=ft_spawn_dummy(hx+60,hy);
+    ft_own_carry(505,5);ft_own_run(.05);U=fm_wl_state();_pl.hp=max(1,_pl.max_hp-40);var h0=_pl.hp;
+    fm_hit_by(a);var left=fm_absorb(_pl,12);fm_hit_by(a);fm_absorb(_pl,5);d1=99999-a.hp;var marked=left==12 && a.fm_suehne==17 && d1>0 && a.rx_el==5;
+    b.hp=0;fm_on_death(b);ft_own_run(.05);var none=_pl.hp==h0;a.hp=0;fm_on_death(a);ft_own_run(.05); // the life comes back in the next step
+    ft_check(U.mode==5 && marked && none && _pl.hp==h0+17 && array_length(U.motes)==1,
+        "Suehne: who strikes the hero carries a mark; when he dies, the hero gets back the life he took, from nobody else ("+string(d1)+", +"+string(_pl.hp-h0)+")");
+    // --- Seelenpfand
+    ft_clear();a=ft_spawn_dummy(hx+20,hy);b=ft_spawn_dummy(hx+30,hy+10);
+    ft_own_carry(505,6);ft_own_run(.05);U=fm_wl_state();
+    fm_touch(_pl,a);fm_touch(_pl,b);var soul=U.souls==1 && a.hp<99999 && b.hp<99999;var l0=fm_absorb(_pl,9),l1=fm_absorb(_pl,9);
+    var caught=l0==0 && l1==9 && U.souls==0;repeat(3){global.round_seconds+=C.pfand_every+.1;fm_touch(_pl,a);}
+    ft_check(U.mode==6 && soul && caught && U.souls==C.pfand_max && a.rx_el==6,
+        "Seelenpfand: who touches the hero is struck and loses a piece of its soul; a soul catches the next blow whole; at most two circle ("+string(99999-a.hp)+")");
+    global.passive_spells=[];ft_own_run(.1);
+    ft_check(fm_wl_state().mode==-9,"Wall: without the passive nothing answers");
+    ft_clear();fm_reset();global.active_spells=keep_a;global.passive_spells=keep_p;_pl.crit_chance=keep_c;global.round_seconds=keep_t;_pl.hp=keep_hp;_pl.x=keep_x;_pl.y=keep_y;apply_passives(_pl);
 }

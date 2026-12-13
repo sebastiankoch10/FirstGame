@@ -4,6 +4,11 @@ updated: 2026-12-13
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-13 · Claude · K62 Paket Wall: sieben eigene Fähigkeiten
+- Wall hat je Element eine eigene Fähigkeit: Vergeltung (ohne), Stichflamme, Eisigel, Racheblitz, Hebewind, Sühne, Seelenpfand; Erde bleibt der Dornenwall. Eigene IDs 740–743, 745, 746, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
+- Neu `scripts/form_wall`; `forms`, Katalogwerkzeug, Feature-Suite (`ft_wall_checks`), Aufnahme `ownsheet --ability 505`.
+- Tests: siehe [[HANDOFF]].
+
 ### 2026-12-13 · Claude · K62 Paket Schritt: sieben eigene Fähigkeiten auf der Rolle
 - Schritt hat je Element eine eigene Fähigkeit: Riposte (ohne), Glutrolle, Frostbild, Kurzschluss, Luftsprung, Felskugel, Dreigestirn; Dunkelheit bleibt der Geisterschritt. Eigene IDs 730–735, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
 - Neu `scripts/form_schritt`; `forms`, `abilities_v3` (knappes Ausweichen), `spell` (Faktor der Riposte auf den Waffenhieb), Katalogwerkzeug, Feature-Suite (`ft_schritt_checks`), Aufnahme `ownsheet --ability 504`.

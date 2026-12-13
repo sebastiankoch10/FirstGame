@@ -295,14 +295,18 @@ Deine Ausweichrolle bewirkt etwas. Sie bleibt die Rolle, aber jedes Element mach
 Wer dich berührt oder trifft, bereut es. Die Form schützt nicht, sie zahlt heim.
 | Element | Fähigkeit | Was sie tut | Stand |
 |---|---|---|---|
-| ohne | **Vergeltung** | Jede Berührung lädt eine Klinge. Nach fünf Berührungen wirbeln alle fünf einmal um dich und treffen jeden in der Nähe. | neu (B) |
-| Feuer | **Stichflamme** | Wer dich trifft, bekommt eine Stichflamme zurück. Sie fährt durch ihn hindurch und trifft auch alle, die hinter ihm stehen. | neu (B) |
-| Eis | **Eisigel** | Bei jeder Berührung schießen Eisnadeln von dir nach allen Seiten. | neu (B) |
-| Blitz | **Racheblitz** | Wer dich trifft, wird sofort von einem Blitz aus dem Himmel getroffen, egal wie weit weg er steht. Das trifft auch Schützen. | neu (C) |
-| Wind | **Hebewind** | Wer dich berührt, wird hochgehoben und hängt einige Sekunden hilflos in der Luft. | neu (C) |
+| ohne | **Vergeltung** | Jede Berührung lädt eine Klinge. Nach fünf Berührungen wirbeln alle fünf einmal um dich und treffen jeden in der Nähe. | gebaut 13.12. (B) |
+| Feuer | **Stichflamme** | Wer dich trifft, bekommt eine Stichflamme zurück. Sie fährt durch ihn hindurch und trifft auch alle, die hinter ihm stehen. | gebaut 13.12. (B) |
+| Eis | **Eisigel** | Bei jeder Berührung schießen Eisnadeln von dir nach allen Seiten. | gebaut 13.12. (B) |
+| Blitz | **Racheblitz** | Wer dich trifft, wird sofort von einem Blitz aus dem Himmel getroffen, egal wie weit weg er steht. Das trifft auch Schützen. | gebaut 13.12. (C) |
+| Wind | **Hebewind** | Wer dich berührt, wird hochgehoben und hängt einige Sekunden hilflos in der Luft. | gebaut 13.12. (C) |
 | Erde | **Dornenwall** | Dornen verletzen jeden, der dich berührt, und stoßen ihn zurück. | gebaut, bleibt |
-| Licht | **Sühne** | Wer dich trifft, trägt ein Mal. Stirbt er, bekommst du das Leben zurück, das er dir genommen hat. | neu (B) |
-| Dunkelheit | **Seelenpfand** | Wer dich berührt, verliert ein Stück seiner Seele an dich. Sie kreist um dich und fängt den nächsten Treffer ab. | neu (C) |
+| Licht | **Sühne** | Wer dich trifft, trägt ein Mal. Stirbt er, bekommst du das Leben zurück, das er dir genommen hat. | gebaut 13.12. (B) |
+| Dunkelheit | **Seelenpfand** | Wer dich berührt, verliert ein Stück seiner Seele an dich. Sie kreist um dich und fängt den nächsten Treffer ab. | gebaut 13.12. (C) |
+
+**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
+- **Rahmen der Form:** Der Wall antwortet mit dem Schaden D der Form, wenn ein Gegner den Helden berührt oder trifft; derselbe Gegner löst ihn frühestens nach einer Sekunde wieder aus. „Berührt“ heißt Kontakt, „trifft“ heißt ein Treffer mit Absender (Berührung mit Schaden, schwerer Hieb, Geschoss).
+- **Grenzen:** Bosse werden nie hochgehoben oder gebremst. Die Stichflamme zündet höchstens alle 0,5 s, der Eisigel höchstens alle 0,8 s. Das Seelenpfand trägt höchstens zwei Seelen und gewinnt höchstens alle drei Sekunden eine; eine Seele fängt einen Treffer ganz ab, egal wie stark.
 
 ## 5. Reaktionen: alle 21 Paare
 Regel und Zündung wie bisher ([[Progression & Builds]] „Elemente der Zauber, Reaktionen, Fusion“): Der Abschlusstreffer eines großen Knotens zündet auf einem Gegner mit dem Zustand eines anderen Elements die Reaktion. **Seit K59 tragen große Knoten alle sieben Elemente**; die sechs Paare ohne Reaktion sind damit heute eine Lücke im Spiel (der Abschluss trifft, aber nichts geschieht). Die Rollen der Elemente (Abschnitt 2, letzte Spalte) gelten auch hier: Wind trägt das andere Element als Sturm, Erde macht den Boden zur Waffe, Licht richtet, Dunkelheit nimmt. Jede Reaktion hat eine eigene Wirkungsart, keine zwei gleichen.

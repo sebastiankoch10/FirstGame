@@ -52,6 +52,9 @@ function sc_dummy(_x,_y,_move,_tough=true) {
 function sc_own_dummies(_form,_el) {
     var hx=global.sc_cx,hy=global.sc_cy,pl=ObjectPlayer;pl.hp=pl.max_hp;
     switch(_form) {
+        case 505: // Wall: enemies that walk to the hero, touch and strike him
+            for(var i=0;i<7;i++){var px=hx+lengthdir_x(58+(i mod 3)*18,i*51+15),py=hy+lengthdir_y(48+(i mod 3)*14,i*51+15),e=sc_dummy(px,py,true);if(instance_exists(e))e.damage=3;}
+            break;
         case 504: // Schritt: enemies round the hero, in the way of his three rolls; for the Frostbild they walk (the image lures them)
             for(var i=0;i<8;i++){var px=hx+lengthdir_x(46+(i mod 2)*30,i*45+10),py=hy+lengthdir_y(40+(i mod 2)*24,i*45+10);sc_dummy(px,py,_el==1);}
             break;

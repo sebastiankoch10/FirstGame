@@ -136,6 +136,7 @@ function fm_on_death(_e) {
     fm_flaeche_death(_e); // Flaechenbrand: who dies in the fire leaves a new one (scripts/form_flaeche)
     fm_wesen_death(_e); // Nachtraben: a cursed enemy that dies becomes a raven (scripts/form_beschwoerung)
     fm_aura_death(_e); // Totenkranz: who dies in the circle leaves its soul (scripts/form_aura)
+    fm_wall_death(_e); // Suehne: who dies under its mark gives the hero his life back (scripts/form_wall)
     fm_strahl_death(_e); // Schnitter: who dies under its curse gives up a soul (scripts/form_strahl)
     if(!variable_instance_exists(_e,"fm_soul_until") || _e.fm_soul_until<global.round_seconds)return;
     var S=fm_state(),C=fm_el_cfg();if(array_length(S.souls)>=24)return;
@@ -230,15 +231,12 @@ function fm_pv_key_text(_sid,_lv) {
         case "schild":return fm_schild_text(_sid,_lv);
         case "begleiter":return fm_begleiter_text(_sid,_lv);
         case "schritt":return fm_schritt_text(_sid,_lv);
+        case "wall":return fm_wall_text(_sid,_lv);
     }
     return "";
 }
 function fm_pv_values_text(_sid,_lv) {
     var own=fm_pv_key_text(_sid,_lv);if(own!="")return own;
-    var v=fm_pv_values(_sid,_lv);
-    switch(_sid) {
-        case 505:return "Beruehrung: "+string(v.damage)+" Schaden und Rueckstoss (je Gegner 1 s)";
-    }
     return "";
 }
 function fm_pv_level(_sid) {return spell_level(_sid);}
@@ -275,23 +273,18 @@ function fm_values_text(_sid,_v) {
 function fm_hit_by(_e) {var S=fm_state();S.hit_by=_e;S.hit_by_t=global.round_seconds;}
 function fm_hitter() {var S=fm_state(),e=S.hit_by;return (S.hit_by_t==global.round_seconds && instance_exists(e) && variable_instance_exists(e,"hp") && variable_instance_exists(e,"contact_radius")) ? e : noone;} // only an enemy: the owner of a bullet may be a spawner
 /// Shield of the form (pv3_absorb, after the shields of the Fassungen). Returns what is left.
-function fm_absorb(_pl,_dmg) {fm_begleiter_hurt(_pl);return fm_schild_absorb(_pl,_dmg);} // the Eisenhuelle and four abilities of their own (scripts/form_schild)
+function fm_absorb(_pl,_dmg) {fm_begleiter_hurt(_pl);return fm_wall_hurt(_pl,fm_schild_absorb(_pl,_dmg));} // the Eisenhuelle and four abilities of their own (scripts/form_schild)
 /// The hero rolls (spell_event_roll): the Riposte and six abilities of their own (scripts/form_schritt).
 function fm_on_roll(_pl) {fm_schritt_roll(_pl);}
-/// An enemy touches the hero (spell_event_touch): the spikes of the wall.
-function fm_touch(_pl,_e) {
-    var lv=fm_pv_level(505);if(lv<=0 || boss_is_actor(_e))return;
-    if(variable_instance_exists(_e,"fm_wall_next") && _e.fm_wall_next>global.round_seconds)return;
-    var v=fm_pv_values(505,lv);_e.fm_wall_next=global.round_seconds+v.every;
-    apply_attack_damage(_e,v.damage,_pl,505);
-    if(instance_exists(_e) && fm_el(505)!=3){var a=point_direction(_pl.x,_pl.y,_e.x,_e.y);_e.knock_vx=lengthdir_x(v.push,a);_e.knock_vy=lengthdir_y(v.push,a);}
-}
+/// An enemy touches the hero (spell_event_touch): the Vergeltung and six abilities of their own (scripts/form_wall).
+function fm_touch(_pl,_e) {fm_wall_touch(_pl,_e);}
 function fm_pv_step(_pl,_dt) {
     var S=fm_state(),now=global.round_seconds;
     fm_aura_step(_pl,_dt); // Aura: the Stahlkreis and six abilities of their own (scripts/form_aura)
     fm_schild_step(_pl,_dt); // Schild (scripts/form_schild)
     fm_begleiter_step(_pl,_dt); // Begleiter: the Eisenhund and four companions of their own (scripts/form_begleiter)
     fm_schritt_step(_pl,_dt); // Schritt (scripts/form_schritt)
+    fm_wall_step(_pl,_dt); // Wall (scripts/form_wall)
 }
 
 // ---------------- step ----------------
@@ -489,16 +482,7 @@ function fm_pv_draw(_pl,_t,_w3,_back,_L=2) {
     fm_schild_draw(_pl,_t,_w3,_back,_L); // Schild (scripts/form_schild)
     fm_begleiter_draw(_pl,_t,_w3,_back,_L); // Begleiter (scripts/form_begleiter)
     fm_schritt_draw(_pl,_t,_w3,_back,_L); // Schritt (scripts/form_schritt)
-    // Wall: spikes standing on a ring round the feet; the far ones behind the figure
-    var lw=fm_pv_level(505);if(lw>0){var el=fm_el(505),R=fm_ramp(el),rr=40*k;
-        if(!_back && g){if(_w3)w3_ground();fm_pb();fm_ring(hx,hy,rr,R[2],.35);fm_pe();}
-        for(var s=0;s<14 && up;s++){var ang=s/14*360+12,sx=hx+lengthdir_x(rr,ang),sy=hy+lengthdir_y(rr,ang);if((sy<hy)!=_back)continue;
-            var h=11+(s mod 3)*3,al=_back ? .6 : 1;if(_w3)w3_up(sx,sy);fm_pb();
-            for(var yy=0;yy<h;yy++){var w=max(0,floor(2.6*(1-yy/h)));for(var o=-w;o<=w;o++)fm_q(sx+o,sy-yy,(o==0 && yy>h*.4) ? R[0] : ((abs(o)<w || w==0) ? R[1] : R[2]),al);}
-            fm_q(sx-3,sy+1,R[3],.5*al);fm_q(sx+3,sy+1,R[3],.5*al);
-            if(!_back){var P=[];for(var i=0;i<4;i++)array_push(P,sx+(fm_h(i+s*4,91)-.5)*4,sy-fm_h(i+s*4+2,91)*h);fm_swarm(P,sx,sy-h*.5,el,_t,.8,91+s);}
-            fm_pe();}
-        if(_w3)w3_ground();}
+    fm_wall_draw(_pl,_t,_w3,_back,_L); // Wall (scripts/form_wall)
 }
 /// Far halves of the passive forms behind the figure (ObjectPlayer Draw, before the figure).
 function fm_back_draw(_pl) {if(!variable_global_exists("fm"))return;var w3=w3_on();fm_pv_draw(_pl,current_time/1000,w3,true);if(w3)w3_ground();}
