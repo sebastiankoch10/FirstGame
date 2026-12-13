@@ -77,7 +77,7 @@ Eine gerade Linie trifft alles, was auf ihr steht.
 | ohne | **Stahllanze** | Eine Lanze aus Stahl stößt in einem Augenblick durch die ganze Linie und trifft jeden darauf. | gebaut 13.12. (A) |
 | Feuer | **Flammenpeitsche** | Eine Peitsche aus Feuer schlägt über die Linie. Wo sie den Boden trifft, bleibt ein brennender Streifen liegen. | gebaut 13.12. (A) |
 | Eis | **Frostlanze** | Eine Eislanze durchbohrt die Linie. Verlangsamte und Gefrorene nehmen doppelten Schaden. | gebaut, bleibt |
-| Blitz | **Blitzschneise** | Erst eine dünne Linie über das ganze Bild als Vorwarnung, eine Sekunde später ein gewaltiger Schlag entlang dieser Linie. | neu (C) · vom Nutzer nicht gewählt; C nach Empfehlung des Agenten (Plan-OK 12.12.), bis zum Paket Strahl änderbar. |
+| Blitz | **Blitzschneise** | Erst eine dünne Linie über das ganze Bild als Vorwarnung, eine Sekunde später ein gewaltiger Schlag entlang dieser Linie. | gebaut 13.12. (C) · vom Nutzer nicht gewählt; C nach Empfehlung des Agenten (Plan-OK 12.12.). |
 | Wind | **Schnittwind** | Zehn dünne Windschnitte jagen dicht hintereinander über die Linie: viele kleine, schnelle Treffer statt eines großen. | gebaut 13.12. (C) |
 | Erde | **Erdspalte** | Der Boden reißt entlang der Linie auf. Normale Gegner stürzen hinein; dann schließt sich die Spalte mit einem schweren Schlag. | gebaut 13.12. (B) |
 | Licht | **Spiegelstrahl** | Der Strahl wird am Bildrand gespiegelt und kommt in neuem Winkel zurück, zweimal. So zieht er im Zickzack durch die ganze Horde. | gebaut 13.12. (C) |
