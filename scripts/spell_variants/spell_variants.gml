@@ -49,9 +49,6 @@ function spell_variant_defs(_sid) {
         D[$ "119"]=[["wide","Weiter Kreis","Grosser, langsamer Kreis.","tight","Enger Kreis","Dicht und schnell, fuer den Nahkampf."],
                     ["boomerang","Bumerang","Der Combo-Hit wirft die Klingen durchs halbe Bild und zurueck.","catcher","Geschossfaenger","Die Klingen zerstoeren Geschosse normaler Gegner."],
                     ["twister","Wirbelsturm","Jeder dritte Combo-Hit macht aus ihnen einen Tornado, der 3 s durch die Gegner zieht.","veil","Schleier","Bei jeder Rolle ziehen die Klingen eine Schneise hinter dir her."]];
-        D[$ "120"]=[["after","Nachbeben","Der Boden bricht 0,6 s spaeter ein zweites Mal.","stone","Steinhaut","Nach der Rolle 2 s 25 % weniger Schaden."],
-                    ["trench","Graben","Erdstacheln stehen 3 s auf der Strecke.","crater","Einschlag","Am Ende der Rolle ein grosser Krater."],
-                    ["quake","Erdbeben","Jede dritte Rolle laesst alle normalen Gegner im Bild 1 s taumeln.","fist","Golemfaust","Wo du losgerollt bist, schlaegt eine Steinfaust ein und trifft deine Verfolger."]];
         D[$ "123"]=[["tip","Frostspitze","Jeder Getroffene ist danach verlangsamt.","return","Rueckkehr","Die Lanze fliegt zu dir zurueck und trifft erneut."],
                     ["glacier","Gletscher","Die Lanze laesst eine Eisspur zurueck, die verlangsamt.","trident","Dreizack","Drei Lanzen im Faecher."],
                     ["shatter","Zersplittern","Wen sie toetet, zerspringt in Splitter, die weiterfliegen.","wall","Eiswand","Die Lanze bleibt am Ende 4 s als Eiswand stehen."]];
@@ -407,7 +404,7 @@ function spell_variant_shield_break(_pl,_sid,_v) {
 function spell_event_roll(_pl) {
     foe_heavy_on_roll(_pl); // the perfect dodge of a heavy strike (scripts/foe_heavy)
     if(spell_var(304,"trail"))spell_field_add(304,"frost",_pl.x,_pl.y-6,52,0,3,2);
-    ab3_on_roll(_pl); // Bebenschritt, blade veil (scripts/abilities_v3)
+    ab3_on_roll(_pl); // blade veil (scripts/abilities_v3)
     fm_on_roll(_pl); // form Schritt (scripts/forms)
     if(spell_var(AB3_GHOST,"double")){var S=ab3_pv_state();if(S.roll_charge>0){S.roll_charge=0;S.roll_t=3;S.reset_pending=true;}}
 }

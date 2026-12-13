@@ -1,19 +1,19 @@
 /// New active abilities (user order 02.12.2026: "simpel, aber trotzdem viel Kontext ... viel machen, aber simpel
-/// bleiben"), ids 119, 120 and 123, catalog in tests/tools/build_spell_v2_catalog.py, design and choice ranks in
+/// bleiben"), ids 119 and 123, catalog in tests/tools/build_spell_v2_catalog.py, design and choice ranks in
 /// docs/Design/Progression & Builds.md. Each one answers something the game does anyway: Klingenwirbel the combo finish,
-/// Bebenschritt the roll, Frostlanze the strongest enemy and the cold of other abilities. Pictures with height like the dragon's attacks
+/// Frostlanze the strongest enemy and the cold of other abilities. Pictures with height like the dragon's attacks
 /// (shadow on the ground, a body with height, a lit top). Rank 6 brings +40 % damage against normal enemies besides its
 /// change (bosses take the damage without it, spell_variant_boss_factor). First values, untested.
 /// Glutspur (122) is gone since 12.12.2026 (K62): Flaeche + Feuer is the Flaechenbrand (scripts/form_flaeche).
 /// Seelenernte (121) and Sturmtotem (124) are gone since 13.12.2026 (K62): Beschwoerung + Dunkelheit are the
 /// Nachtraben, Beschwoerung + Blitz is the Donnerluchs (scripts/form_beschwoerung).
+/// Bebenschritt (120) is gone since 13.12.2026 (K62): Welle + Erde is the Lawine (scripts/form_welle).
 #macro AB3_WHIRL 119
-#macro AB3_QUAKE 120
 #macro AB3_LANCE 123
 global.ab3_goal_on=false; // enemies look for another goal than the hero (after-image, golem, flight; enemy_pursue)
-global.ab3={combos:0,throw_t:0,rolls:0,whirl_t:0,whirl_ang:0,roll_x:0,roll_y:0,roll_pending:false,veil_pending:false,tick:0};
-function ab3_reset() {global.ab3={combos:0,throw_t:0,rolls:0,whirl_t:0,whirl_ang:0,roll_x:0,roll_y:0,roll_pending:false,veil_pending:false,tick:0};}
-function ab3_is(_sid) {return _sid==119 || _sid==120 || _sid==123;} // 121, 122 and 124 are gone since K62
+global.ab3={combos:0,throw_t:0,whirl_t:0,whirl_ang:0,roll_x:0,roll_y:0,veil_pending:false,tick:0};
+function ab3_reset() {global.ab3={combos:0,throw_t:0,whirl_t:0,whirl_ang:0,roll_x:0,roll_y:0,veil_pending:false,tick:0};}
+function ab3_is(_sid) {return _sid==119 || _sid==123;} // 120, 121, 122 and 124 are gone since K62
 /// Damage of a cast against normal enemies: rank 6 adds 40 % (the big step of the new abilities).
 function ab3_dmg(_sid,_v) {return max(1,round(_v.damage*(spell_level(_sid)>=6 ? 1.7 : 1)));} // 1.4 until 03.12.2026: the new actives fell behind the old ones from rank 6 on (K33)
 function ab3_values(_sid) {var lv=spell_level(_sid);return lv>0 ? spell_values(_sid,lv) : undefined;}
@@ -23,7 +23,6 @@ function ab3_auto(_s,_sid,_v,_pl) {
     if(!ab3_is(_sid))return false;
     switch(_sid) {
         case AB3_WHIRL:cast_spell(_s,noone);return true; // the blades turn all the time; each cast renews them
-        case AB3_QUAKE:return true; // the roll
         case AB3_LANCE:var t=spell_strongest(_pl,_v.range);if(!instance_exists(t))t=combat_nearest(_pl,_v.range);if(instance_exists(t))cast_spell(_s,t);return true;
     }
     return true;
@@ -94,33 +93,16 @@ function ab3_whirl_draw(_pl,_A) {
     draw_set_alpha(1);
 }
 
-// ---------------- Bebenschritt (120): the ground breaks along the roll ----------------
-/// Start of a roll (spell_event_roll): Bebenschritt, the blade veil and the double roll remember where it began.
+// ---------------- The roll: the blade veil of the Klingenwirbel ----------------
+/// Start of a roll (spell_event_roll): the blade veil remembers where it began.
 function ab3_on_roll(_pl) {
     var A=global.ab3;A.roll_x=_pl.x;A.roll_y=_pl.y;
-    var e=ab3_entry(AB3_QUAKE);if(is_struct(e) && e.cooldown_timer<=0)A.roll_pending=true;
     if(spell_var(AB3_WHIRL,"veil") && A.whirl_t>0)A.veil_pending=true;
 }
-/// End of the roll: the quake line, the trench or crater, the golem's fist, every third roll the big quake.
+/// End of the roll: the blade veil cuts along the way.
 function ab3_roll_end(_pl,_A) {
-    if(!(_A.roll_pending || _A.veil_pending) || (variable_instance_exists(_pl,"dodge_timer") && _pl.dodge_timer>0))return;
+    if(!_A.veil_pending || (variable_instance_exists(_pl,"dodge_timer") && _pl.dodge_timer>0))return;
     if(_A.veil_pending){_A.veil_pending=false;var vw=ab3_values(AB3_WHIRL);if(is_struct(vw)){spell_v2_line(_A.roll_x,_A.roll_y-10,_pl.x,_pl.y-10,22,ab3_dmg(AB3_WHIRL,vw),AB3_WHIRL,spell_level(AB3_WHIRL));spell_link(_A.roll_x,_A.roll_y-10,_pl.x,_pl.y-10,0);}}
-    if(!_A.roll_pending)return;
-    _A.roll_pending=false;
-    var e=ab3_entry(AB3_QUAKE),v=ab3_values(AB3_QUAKE);if(!is_struct(e) || !is_struct(v))return;
-    var dmg=ab3_dmg(AB3_QUAKE,v),lv=spell_level(AB3_QUAKE),sx=_A.roll_x,sy=_A.roll_y,ex=_pl.x,ey=_pl.y;
-    if(point_distance(sx,sy,ex,ey)<20){var fd=variable_instance_exists(_pl,"facing_direction") ? _pl.facing_direction : 0;ex=sx+lengthdir_x(90,fd);ey=sy+lengthdir_y(90,fd);}
-    spell_field_add(AB3_QUAKE,"quake",sx,sy,24,dmg,spell_var(AB3_QUAKE,"trench") ? 3 : .9,5,{ex:ex,ey:ey,after:spell_var(AB3_QUAKE,"after"),trench:spell_var(AB3_QUAKE,"trench")});
-    if(spell_var(AB3_QUAKE,"stone"))_pl.stone_until=global.round_seconds+2;
-    if(spell_var(AB3_QUAKE,"crater")){spell_v2_area(ex,ey-10,110,round(dmg*1.5),AB3_QUAKE,lv);var cv=spell_targets(ex,ey-10,110);for(var i=0;i<array_length(cv);i++)if(!boss_is_actor(cv[i]))cv[i].hit_stun=max(cv[i].hit_stun,.6);spell_fx_burst(ex,ey-10,110,5,.45,2);fxp_impact(ex,ey-10,5,.6);}
-    if(spell_var(AB3_QUAKE,"fist"))spell_field_add(AB3_QUAKE,"fist",sx,sy-10,70,dmg*2,.9,5);
-    _A.rolls++;
-    if(spell_var(AB3_QUAKE,"quake") && _A.rolls mod 3==0) {
-        var r=combat_view_rect(0),q=round(dmg*.5),pl0=_pl;
-        with(ObjectMonster)if(hp>0 && point_in_rectangle(x,y,r.left,r.top,r.right,r.bottom)){hit_stun=max(hit_stun,1);apply_attack_damage(id,q,pl0,AB3_QUAKE);}
-        fx_shock(_pl.x,_pl.y,220,3);
-    }
-    run_stats_cast(AB3_QUAKE);fg_sfx("explosion");e.cooldown_timer=e.cooldown;
 }
 
 // ---------------- Kills ----------------
@@ -150,17 +132,16 @@ function ab3_field_step(_f,_dt) {
                     if(spell_var(AB3_LANCE,"shatter")){e.shatter_until=global.round_seconds+.5;e.shatter_dmg=max(1,round(_f.damage*.6));e.shatter_sid=AB3_LANCE;}
                     impact_add(e.x,e.y-12,"ice");}}
             break;}
-        case "quake": { // Bebenschritt: the line breaks open (once; the trench keeps hurting; an aftershock 0.6 s later)
-            var hit=(_f.ticks==0 && _f.age>=.05) || (_f.after && _f.ticks==1 && _f.age>=.65) || (_f.trench && _f.age>=_f.next+.5 && _f.ticks>=1);
-            if(hit){_f.next=_f.age;_f.ticks++;var dm=_f.ticks==1 ? _f.damage : round(_f.damage*.4);
-                spell_v2_line(_f.x,_f.y-6,_f.ex,_f.ey-6,_f.radius,dm,AB3_QUAKE,_f.level);
+        case "quake": { // the crack of the Bollwerk burst (AB3_BULWARK): the line breaks open once
+            if(_f.ticks==0 && _f.age>=.05){_f.ticks=1;
+                spell_v2_line(_f.x,_f.y-6,_f.ex,_f.ey-6,_f.radius,_f.damage,_f.sid,_f.level);
                 var T=spell_targets((_f.x+_f.ex)*.5,(_f.y+_f.ey)*.5,point_distance(_f.x,_f.y,_f.ex,_f.ey)*.5+30);
                 for(var i=0;i<array_length(T);i++)if(!boss_is_actor(T[i]) && boss_point_segment_distance(T[i].x,T[i].y,_f.x,_f.y,_f.ex,_f.ey)<_f.radius+12)T[i].hit_stun=max(T[i].hit_stun,.4);
                 fxp_impact(_f.ex,_f.ey-6,5,.3);}
             break;}
-        case "fist": // the stone fist falls where the roll began
+        case "fist": // the rock of the Moosgolem falls on its target (AB3_GOLEM, "throw")
             if(_f.ticks==0 && _f.age>=.5-tech_fx_lead(.6) && !variable_struct_exists(_f,"pre")){_f.pre=true;tech_fx_add("fall",_f.x,_f.y,5,tech_row(_f.level),.6,0,1);} // K46 Fall, damage column on the hit
-            if(_f.ticks==0 && _f.age>=.5){_f.ticks=1;spell_v2_area(_f.x,_f.y,_f.radius,_f.damage,AB3_QUAKE,_f.level);spell_fx_burst(_f.x,_f.y,_f.radius,5,.4,2,"einschlag",tech_row(_f.level));
+            if(_f.ticks==0 && _f.age>=.5){_f.ticks=1;spell_v2_area(_f.x,_f.y,_f.radius,_f.damage,_f.sid,_f.level);spell_fx_burst(_f.x,_f.y,_f.radius,5,.4,2,"einschlag",tech_row(_f.level));
                 tech_fx_add("staubkranz",_f.x,_f.y,5,0,.6,2,1);fxp_impact(_f.x,_f.y,5,.6);fg_sfx("explosion");}
             break;
         case "twister": { // the blade tornado wanders through the enemies
@@ -181,19 +162,15 @@ function ab3_field_draw(_f,_k) {
             vfx_pixel_line(tx,ty-6,_f.x,_f.y-6,3,ir[1],_k);vfx_pixel_line(tx,ty-7,_f.x,_f.y-7,1,ir[0],_k);
             draw_set_alpha(_k);draw_set_color(ir[0]);draw_triangle(_f.x+lengthdir_x(8,a),_f.y-6+lengthdir_y(8,a),_f.x+lengthdir_x(3,a+90),_f.y-6+lengthdir_y(3,a+90),_f.x+lengthdir_x(3,a-90),_f.y-6+lengthdir_y(3,a-90),false);
             return true;}
-        case "quake": { // the crack with rocks rising out of it (spikes stand while the trench lasts)
-            // K46 second delivery: crests of earth break out along the line as the crack runs (and again with the aftershock);
-            // the trench keeps its standing rocks after them
+        case "quake": { // the crack of the Bollwerk burst: crests of earth break out along the line (K46 second delivery)
             // full opacity like every one-shot technique (the rank picks the row; the field's rank alpha made them read as dust)
-            if(tech_sprite("welle_erde","k")>=0){var qr=tech_row(_f.level);tech_crest_line("welle_erde",_f.x,_f.y,_f.ex,_f.ey,5,qr,_f.age,.5,1,0);
-                if(_f.after)tech_crest_line("welle_erde",_f.x,_f.y,_f.ex,_f.ey,5,0,_f.age-.62,.45,.85,0);
-                if(!_f.trench || _f.age<.5)return true;}
+            if(tech_sprite("welle_erde","k")>=0){tech_crest_line("welle_erde",_f.x,_f.y,_f.ex,_f.ey,5,tech_row(_f.level),_f.age,.5,1,0);return true;}
             var len=point_distance(_f.x,_f.y,_f.ex,_f.ey),a=point_direction(_f.x,_f.y,_f.ex,_f.ey),n=max(3,round(len/16)),pal=hzd_palette("earth");
-            for(var i=0;i<=n;i++){var u=i/n,px=lerp(_f.x,_f.ex,u),py=lerp(_f.y,_f.ey,u),up=clamp((_f.age-u*.12)/.12,0,1)*(_f.trench ? 1 : clamp((_f.duration-_f.age)/.4,0,1)),h=round((_f.trench ? 16 : 10)*up*(.7+.3*sin(i*2.3)));
+            for(var i=0;i<=n;i++){var u=i/n,px=lerp(_f.x,_f.ex,u),py=lerp(_f.y,_f.ey,u),up=clamp((_f.age-u*.12)/.12,0,1)*clamp((_f.duration-_f.age)/.4,0,1),h=round(10*up*(.7+.3*sin(i*2.3)));
                 draw_set_alpha(.5*_k);draw_set_color(make_color_rgb(30,22,14));draw_line_width(px-lengthdir_x(6,a),py-lengthdir_y(6,a),px+lengthdir_x(6,a),py+lengthdir_y(6,a),3);
                 if(h>0){draw_set_alpha(_k);draw_set_color(pal[1]);draw_triangle(px-5,py,px+5,py,px+(i mod 2==0 ? -1 : 1),py-h,false);draw_set_color(pal[2]);draw_triangle(px-2,py,px+1,py,px,py-h,false);}}
             return true;}
-        case "fist": { // a stone fist falls from above, its shadow grows
+        case "fist": { // the rock of the Moosgolem falls from above, its shadow grows
             var p=clamp(_f.age/.5,0,1),fy=lerp(_f.y-260,_f.y-10,p*p),pal=hzd_palette("earth");
             draw_set_alpha(.25+.35*p);draw_set_color(make_color_rgb(20,14,8));draw_ellipse(_f.x-_f.radius*p,_f.y+6-_f.radius*.35*p,_f.x+_f.radius*p,_f.y+6+_f.radius*.35*p,false);
             if(_f.ticks==0 && tech_sprite("fall","k")<0){draw_set_alpha(1);draw_set_color(pal[0]);draw_rectangle(_f.x-16,fy-24,_f.x+16,fy+6,false);draw_set_color(pal[1]);draw_rectangle(_f.x-14,fy-22,_f.x+6,fy+4,false);draw_set_color(pal[2]);draw_rectangle(_f.x-14,fy-22,_f.x-8,fy-14,false);}
@@ -276,7 +253,6 @@ function spell_player_damage_factor() {
 /// Damage the hero takes after the new abilities (spell_variant_damage_taken).
 function ab3_damage_taken(_pl) {
     var k=1,S=ab3_pv_state();
-    if(variable_instance_exists(_pl,"stone_until") && _pl.stone_until>global.round_seconds)k*=.75; // Bebenschritt: stone skin
     var lb=spell_level(AB3_BULWARK);
     if(lb>0 && is_struct(S)){var v=ab3_pv_values(AB3_BULWARK,lb),need=spell_var(AB3_BULWARK,"quick") ? .3 : v.still;
         if(S.still>=need)k*=1-v.reduce;else if(spell_var(AB3_BULWARK,"wander"))k*=1-v.reduce*.5;}
@@ -345,7 +321,7 @@ function ab3_pv_step(_pl,_dt) {
     // Bollwerk: standing still
     var lb=spell_level(AB3_BULWARK),was=S.still;
     if(moved){
-        if(lb>0 && spell_var(AB3_BULWARK,"burst") && was>=1){var fd=point_direction(0,0,_pl.x-_pl.xprevious,_pl.y-_pl.yprevious);spell_field_add(AB3_BULWARK,"quake",_pl.x,_pl.y,26,round(12+6*lb+_pl.player_power),.9,5,{ex:_pl.x+lengthdir_x(160,fd),ey:_pl.y+lengthdir_y(160,fd),after:false,trench:false});}
+        if(lb>0 && spell_var(AB3_BULWARK,"burst") && was>=1){var fd=point_direction(0,0,_pl.x-_pl.xprevious,_pl.y-_pl.yprevious);spell_field_add(AB3_BULWARK,"quake",_pl.x,_pl.y,26,round(12+6*lb+_pl.player_power),.9,5,{ex:_pl.x+lengthdir_x(160,fd),ey:_pl.y+lengthdir_y(160,fd)});}
         S.still=0;S.rock_done=false;}
     else S.still+=_dt;
     if(lb>0) {

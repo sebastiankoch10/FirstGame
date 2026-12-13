@@ -52,6 +52,11 @@ function sc_dummy(_x,_y,_move,_tough=true) {
 function sc_own_dummies(_form,_el) {
     var hx=global.sc_cx,hy=global.sc_cy,pl=ObjectPlayer;pl.hp=pl.max_hp;
     switch(_form) {
+        case 409: // Welle: a group spread through the arc ahead of the hero; the Mitreisser carries them, so they are not pinned there
+            {var Q=[[70,0],[110,-40],[120,36],[160,-10],[175,60],[190,-70],[225,20],[240,-40]];
+            for(var i=0;i<8;i++){var px=hx+Q[i][0],py=hy+Q[i][1],e=sc_dummy(px,py,false);
+                if(instance_exists(e) && _el!=3)e.sc_pin=[px,py];}}
+            break;
         case 408: // Wirbel: a group round the place it turns at (wider for the devil that wanders and the rose that shoots far); for the Dynamo they stand round the hero, for the Felsenmonde one of them is the strongest
             {var Q=[[0,0],[36,-20],[-30,24],[50,32],[-46,-30],[8,50],[84,-4],[-78,10]],wd=(_el==0 || _el==1) ? 1.4 : 1;
             for(var i=0;i<8;i++){var px=_el==2 ? hx+lengthdir_x(40+(i mod 3)*16,i*45+10) : hx+150+Q[i][0]*wd,py=_el==2 ? hy+lengthdir_y(30+(i mod 3)*12,i*45+10) : hy+Q[i][1]*wd,e=sc_dummy(px,py,false);
@@ -151,9 +156,9 @@ function sc_drive(_t) {
     } else if(SC_SCENE=="spell") {
         pl.weapon_cooldown=99999;pl.class_pending=0;sc_cast(_t);
     } else if(SC_SCENE=="spellsheet") {
-        // the 9 active abilities of before (SPELL_SHEET in record_scene.py) at SC_SPELL_LEVEL, one per 90 frames: cleared at 0, cast at 5
+        // the 8 active abilities of before (SPELL_SHEET in record_scene.py) at SC_SPELL_LEVEL, one per 90 frames: cleared at 0, cast at 5
         pl.weapon_cooldown=99999;pl.class_pending=0;
-        static ids=[101,103,104,113,114,118,119,120,123];
+        static ids=[101,103,104,113,114,118,119,123];
         var k=_t div 90,o=_t mod 90;if(k>=array_length(ids))return;
         if(o==0){global.spell_fields=[];global.spell_bursts=[];global.tech_fx=[];global.spell_particles=[];with(ObjectFireball)instance_destroy();with(ObjectLightningball)instance_destroy();}
         if(o==5){var target=noone;for(var i=0;i<array_length(global.sc_dummies);i++)if(instance_exists(global.sc_dummies[i])){target=global.sc_dummies[i];break;}
@@ -621,18 +626,17 @@ function sc_tech_tick(_f) {
     if(o==436)shot(S,"Beschwoerung - Erscheinen der Begleiter","0,1 s");
     if(o==470 || o==500)shot(S,"Beschwoerung - Begleiter der Entladungen",o==470 ? "a" : "b");
     if(o==540)shot(S,"Vergehen - Begleiter der Entladungen","Ende");
-    // the stone fist of Bebenschritt (Fall, Einschlag, Staubkranz)
-    if(o==560)spell_field_add(AB3_QUAKE,"fist",pl.x+90,pl.y+20,70,1,.9,5);
-    if(o==584)shot(S,"Fall - Bebenschritt Faust","Fall");
-    if(o==594)shot(S,"Einschlag, Staubkranz - Bebenschritt Faust","Einschlag");
-    // second delivery of Codex (K46, 04.12.2026): the crack of Bebenschritt, Gletscher and Erdung, the nova ring of Notwehr,
+    // the rock of the Moosgolem (Fall, Einschlag, Staubkranz)
+    if(o==560)spell_field_add(AB3_GOLEM,"fist",pl.x+90,pl.y+20,70,1,.9,5);
+    if(o==584)shot(S,"Fall - Fels des Moosgolems","Fall");
+    if(o==594)shot(S,"Einschlag, Staubkranz - Fels des Moosgolems","Einschlag");
+    // second delivery of Codex (K46, 04.12.2026): the crack of the Bollwerk burst, Gletscher and Erdung, the nova ring of Notwehr,
     // the Eisgeist of Seelenfrost, the small slash of the skeletons and the body aura of the elites
     if(o==600){global.spell_fields=[];global.tech_fx=[];
-        spell_field_add(AB3_QUAKE,"quake",pl.x-150,pl.y+80,24,1,.9,5,{ex:pl.x+120,ey:pl.y+80,after:true,trench:false});
-        spell_field_add(AB3_QUAKE,"quake",pl.x+170,pl.y-90,24,1,.9,5,{ex:pl.x+230,ey:pl.y+70,after:false,trench:false});}
-    if(o==606)shot(S,"Bodenwelle Erde - Bebenschritt Riss","Aufbau");
-    if(o==614)shot(S,"Bodenwelle Erde - Bebenschritt Riss","Kontakt");
-    if(o==642)shot(S,"Bodenwelle Erde - Bebenschritt Riss","Nachbeben");
+        spell_field_add(AB3_BULWARK,"quake",pl.x-150,pl.y+80,24,1,.9,5,{ex:pl.x+120,ey:pl.y+80});
+        spell_field_add(AB3_BULWARK,"quake",pl.x+170,pl.y-90,24,1,.9,5,{ex:pl.x+230,ey:pl.y+70});}
+    if(o==606)shot(S,"Bodenwelle Erde - Riss des Bollwerks","Aufbau");
+    if(o==614)shot(S,"Bodenwelle Erde - Riss des Bollwerks","Kontakt");
     if(o==660){global.spell_fields=[];global.tech_fx=[];if(instance_exists(global.sc_dummies[0]))rx_fire(1,4,global.sc_dummies[0],10);}
     if(o==665 || o==674)shot(S,"Bodenwelle Eis - Gletscher",o==665 ? "Aufbau" : "Kontakt");
     if(o==690){global.tech_fx=[];if(instance_exists(global.sc_dummies[3]))rx_fire(2,4,global.sc_dummies[3],10);}

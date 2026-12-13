@@ -926,7 +926,7 @@ function ft_controller_tick() {
             // --- pool and slots
             ft_check(!variable_global_exists("spell_legacy_mode") && spell_slot_limit(true)==3 && spell_slot_limit(false)==3,"three active and three passive slots (04.12.2026, four since 02.12.)");
             var pool_a=0,pool_p=0,own_n=0,cat=spell_catalog();for(var i=0;i<array_length(cat);i++){if(fm_own(cat[i].id))own_n++;if(spell_in_pool(cat[i])){if(cat[i].type==1)pool_a++;else pool_p++;}}
-            ft_check(pool_a==10 && pool_p==5 && array_length(cat)==36+own_n && own_n>=12,"the pool offers the ten active and five passive forms (K54, 10.12.2026); 21 abilities of before stay as their Fassungen, the rest are abilities of their own (K62, "+string(own_n)+")");
+            ft_check(pool_a==10 && pool_p==5 && array_length(cat)==35+own_n && own_n>=12,"the pool offers the ten active and five passive forms (K54, 10.12.2026); 21 abilities of before stay as their Fassungen, the rest are abilities of their own (K62, "+string(own_n)+")");
             global.choice_rng=4711;var outside=0,seen_ids=[];
             repeat(60){spell_choices_v2("chest");for(var i=0;i<array_length(global.spell_options);i++){var oid=global.spell_options[i].id;if(oid>0){if(!spell_in_pool(GetSpellData(oid)))outside++;if(!array_contains(seen_ids,oid))array_push(seen_ids,oid);}}}
             global.game_paused=false;global.chest_collected=false;global.levelup_active=false;global.spell_options=[];
@@ -1398,16 +1398,16 @@ function ft_controller_tick() {
             }
             break;
         }
-        case 17: { // nine abilities of 02.12.2026 (scripts/abilities_v3; Glutspur 122, Seelenernte 121 and Sturmtotem 124 are gone since K62): every change of every choice rank, with its own trigger
-            var f=global.ft_frame,SIDS=[119,120,123,307,308,309,310,311,312];
+        case 17: { // eight abilities of 02.12.2026 (scripts/abilities_v3; Bebenschritt 120, Seelenernte 121, Glutspur 122 and Sturmtotem 124 are gone since K62): every change of every choice rank, with its own trigger
+            var f=global.ft_frame,SIDS=[119,123,307,308,309,310,311,312];
             if(f==1){
                 var kept=true;for(var i=0;i<array_length(SIDS);i++)if(!is_struct(GetSpellData(SIDS[i])))kept=false;
-                ft_check(kept && array_length(troom_spell_ids(true))==10 && array_length(troom_spell_ids(false))==5,"nine abilities of 02.12.2026 stay as Fassungen; the pool and the test room hold the 10 + 5 forms (K54)");
+                ft_check(kept && array_length(troom_spell_ids(true))==10 && array_length(troom_spell_ids(false))==5,"eight abilities of 02.12.2026 stay as Fassungen; the pool and the test room hold the 10 + 5 forms (K54)");
                 global.ft_nc=0;global.ft_nf=0;global.ft_nfail="";global.ft_nmark=false;global.ft_nx=pl.x;global.ft_ny=pl.y;dev_cheats().god=false;
             }
             if(f>=2) {
                 var c=global.ft_nc;
-                if(c>=54){ft_check(global.ft_nfail=="","new abilities: all 54 changes work with their trigger and leave their trace"+(global.ft_nfail=="" ? "" : " (missing: "+global.ft_nfail+")"));
+                if(c>=48){ft_check(global.ft_nfail=="","new abilities: all 48 changes work with their trigger and leave their trace"+(global.ft_nfail=="" ? "" : " (missing: "+global.ft_nfail+")"));
                     ft_clear();global.active_spells=[];global.passive_spells=[];spell_variant_reset();ab3_reset();global.spell_fields=[];global.spell_pillars=[];pl.x=global.ft_nx;pl.y=global.ft_ny;pl.hp=pl.max_hp;dev_cheats().god=false;
                     global.ft_stage=18;global.ft_frame=0;break;}
                 var sid=SIDS[c div 6],rank=3*((c mod 6) div 2+1),ab=(c mod 2)==0 ? "a" : "b",vf=global.ft_nf,act=sid<300;
@@ -1435,9 +1435,6 @@ function ft_controller_tick() {
                 var F=global.spell_fields,A=global.ab3,mk=false,hasf=function(_kind){for(var i=0;i<array_length(global.spell_fields);i++)if(global.spell_fields[i].kind==_kind)return true;return false;};
                 switch(key) {
                     case "twister":mk=hasf("twister");break;
-                    case "trench":case "after":case "stone":mk=hasf("quake") || (variable_instance_exists(pl,"stone_until") && pl.stone_until>global.round_seconds);break;
-                    case "crater":case "quake":mk=A.rolls>0;break;
-                    case "fist":mk=hasf("fist");break;
                     case "trident":var n=0;for(var i=0;i<array_length(F);i++)if(F[i].kind=="flance")n++;if(n>=3)mk=true;break;
                     case "glacier":mk=hasf("frost") || hasf("flance");break;
                     case "second":mk=sid==311 ? array_length(ab3_pv_state().golems)==2 : true;break;
@@ -1768,7 +1765,8 @@ function ft_controller_tick() {
             if(global.ft_frame==6)ft_strahl_checks(pl);
             if(global.ft_frame==7)ft_kette_checks(pl);
             if(global.ft_frame==8)ft_regen_checks(pl);
-            if(global.ft_frame==9){ft_wirbel_checks(pl);global.ft_stage=13;global.ft_frame=0;}
+            if(global.ft_frame==9)ft_wirbel_checks(pl);
+            if(global.ft_frame==10){ft_welle_checks(pl);global.ft_stage=13;global.ft_frame=0;}
             break;
         case 13: // test helpers of the options tab, then the end of the run
             if(global.ft_frame==1) {
@@ -2486,4 +2484,73 @@ function ft_wirbel_checks(_pl) {
     ft_check(abs((99999-a.hp)-3*d1)<.01 && abs((99999-b.hp)-2*d1)<.01 && array_length(fm_state().fx)==0,
         "Sternenreigen: five stars in all; when everyone was struck once the round starts anew; it is gone after the last one ("+string(99999-a.hp)+", "+string(99999-b.hp)+")");
     ft_clear();fm_reset();global.active_spells=keep_a;global.passive_spells=keep_p;_pl.crit_chance=keep_c;global.round_seconds=keep_t;_pl.hp=keep_hp;_pl.x=hx;_pl.y=hy;apply_passives(_pl);
+}
+/// K62, form Welle (scripts/form_welle): catalogue and card, then what each of the eight abilities does.
+function ft_welle_checks(_pl) {
+    var keep_x=_pl.x,keep_y=_pl.y,lane=ft_free_lane(340,56);_pl.x=lane[0];_pl.y=lane[1]; // open ground for what pushes, rolls and carries
+    var keep_a=global.active_spells,keep_p=global.passive_spells,keep_c=_pl.crit_chance,keep_t=global.round_seconds,keep_hp=_pl.hp,hx=_pl.x,hy=_pl.y,C=fm_welle_cfg();
+    _pl.crit_chance=0;
+    var FA=[680,681,682,683,684,685,686],okf=true;for(var i=0;i<7;i++)if(fm_fassung(409,i)!=FA[i])okf=false;
+    var ic=spell_icon_source(683),vt=spell_values_text(686,1);
+    ft_check(okf && fm_own(680) && fm_own(686) && !fm_own(409) && spell_title(409)=="Doppelwoge" && spell_title(684)=="Lawine" && is_array(ic) && ic[1]==4 && string_pos("Krieger",vt)>0,
+        "Welle: every element has an ability of its own, with its icon and its numbers; the Lawine has taken the place of the Bebenschritt");
+    // --- Doppelwoge
+    ft_clear();var a=ft_spawn_dummy(hx+100,hy),b=ft_spawn_dummy(hx+200,hy+60),z=ft_spawn_dummy(hx-100,hy),w=ft_spawn_dummy(hx+100,hy+200);
+    var f=ft_own_cast(409,-1,a),r1=f.r,two=is_struct(f) && f.mode==-1 && a.hp==99999;ft_own_run(.2);var d1=99999-a.hp,first=d1>0 && b.hp==99999;ft_own_run(.5);
+    ft_check(two && first && abs((99999-a.hp)-2*d1)<.01 && abs((99999-b.hp)-2*d1)<.01 && z.hp==99999 && w.hp==99999 && a.rx_el==-1,
+        "Doppelwoge: two fronts run out one behind the other; each strikes everyone in the arc once, nobody behind the hero or beside the arc ("+string(d1)+", "+string(99999-a.hp)+")");
+    ft_own_run(.4);var gone=array_length(fm_state().fx)==0;
+    fm_reset();global.active_spells=[];repeat(9)learn_spell(409);var en=spell_entry(409);en.cooldown_timer=0;_pl.crit_chance=0;cast_spell(en,a);
+    var F=fm_state().fx,far=array_length(F)>0 && F[array_length(F)-1].r>r1*1.5;
+    ft_check(gone && far,"Doppelwoge: it is gone after its run; from rank 6 it runs much farther");
+    // --- Flammenwoge
+    ft_clear();a=ft_spawn_dummy(hx+60,hy);b=ft_spawn_dummy(hx+200,hy);z=ft_spawn_dummy(hx-100,hy);
+    f=ft_own_cast(409,0,a);ft_own_run(.8);d1=99999-a.hp;var wall=f.mode==0 && d1>0 && b.hp==99999 && a.burn_time>0;ft_own_run(1.2);
+    ft_check(wall && 99999-a.hp>d1+.01 && b.hp<99999 && z.hp==99999 && a.rx_el==0,
+        "Flammenwoge: the wall rolls slowly and sets alight who it reaches; the ground behind it glows on and burns who stays there ("+string(d1)+", "+string(99999-a.hp)+")");
+    var still=array_length(fm_state().fx)==1;ft_own_run(f.r/C.fire_speed+C.fire_glow_s+.4-2);
+    ft_check(still && array_length(fm_state().fx)==0,"Flammenwoge: the glow is burnt out some seconds after the wall");
+    // --- Erstarrte Woge
+    ft_clear();a=ft_spawn_dummy(hx+100,hy);z=ft_spawn_dummy(hx-100,hy);
+    f=ft_own_cast(409,1,a);ft_own_run(.5);d1=99999-a.hp;
+    var held=f.mode==1 && f.st==1 && d1>0 && array_length(f.caught)==1 && a.elem_frozen_until>global.round_seconds+1 && a.hit_stun>=C.ice_s;ft_own_run(2.1);
+    ft_check(held && f.st==2 && abs((99999-a.hp)-d1*(1+C.ice_break/C.ice_part))<.01 && z.hp==99999 && a.rx_el==1,
+        "Erstarrte Woge: the wave strikes and freezes who it reaches; when the ice breaks it strikes them once more ("+string(d1)+", "+string(99999-a.hp)+")");
+    ft_own_run(.6);gone=array_length(fm_state().fx)==0;f=ft_own_cast(409,1,a);ft_own_run(.5);
+    ft_check(gone && array_length(f.caught)==0 && a.hp<99999-d1*2,"Erstarrte Woge: who was frozen a moment ago is struck by the next wave, not frozen again");
+    // --- Donnerschritt
+    ft_clear();fm_reset();a=ft_spawn_dummy(hx+40,hy);b=ft_spawn_dummy(hx+230,hy);z=ft_spawn_dummy(hx-100,hy);
+    f=ft_own_cast(409,2,a);ft_own_run(.15);d1=99999-a.hp;var jump1=f.mode==2 && f.k==1 && d1>0 && b.hp==99999 && a.hit_stun>=C.step_stun && a.shock_time>0;ft_own_run(.9);
+    ft_check(jump1 && f.k==C.step_n && abs((99999-b.hp)-d1)<.01 && abs((99999-a.hp)-d1)<.01 && z.hp==99999 && a.rx_el==2,
+        "Donnerschritt: the front advances in four jumps; at each a row of bolts strikes who stands in that band, everyone once ("+string(d1)+")");
+    ft_own_run(.5);gone=array_length(fm_state().fx)==0;
+    // --- Mitreisser
+    ft_clear();var c=ft_spawn_dummy(hx+160,hy);a=ft_spawn_dummy(hx+80,hy-30);b=ft_spawn_dummy(hx+120,hy+40);z=ft_spawn_dummy(hx-100,hy);
+    f=ft_own_cast(409,3,c);ft_own_run(.3);var lifted=f.mode==3 && a.hp<99999 && point_distance(hx,hy,a.x,a.y)>100 && a.fm_lift>0;ft_own_run(.6);
+    ft_check(gone && lifted && point_distance(a.x,a.y,hx+f.r,hy)<20 && point_distance(b.x,b.y,hx+f.r,hy)<20 && point_distance(c.x,c.y,hx+f.r,hy)<20 && a.fm_lift==0 && abs((99999-a.hp)-(99999-b.hp))<.01 && a.hit_stun>=C.gust_stun && z.hp==99999 && z.x==hx-100 && a.rx_el==3,
+        "Mitreisser: the wave lifts the enemies and carries them along; at the end of its way they all fall on one heap and are struck once more ("+string(99999-a.hp)+", "+string(round(a.x-hx))+")");
+    ft_own_run(.5);gone=array_length(fm_state().fx)==0;
+    // --- Lawine
+    ft_clear();a=ft_spawn_dummy(hx+200,hy);var n=ft_spawn_dummy(hx+40,hy+30);w=ft_spawn_dummy(hx+200,hy+150);z=ft_spawn_dummy(hx-100,hy);
+    f=ft_own_cast(409,4,a);ft_own_run(f.r/C.rock_speed+.1);d1=99999-a.hp;
+    ft_check(gone && f.mode==4 && f.st==1 && d1>0 && abs((99999-w.hp)-d1)<.01 && n.hp==99999 && a.hit_stun>=C.rock_stun && a.knock_vx>0 && z.hp==99999 && a.rx_el==4,
+        "Lawine: the rocks roll out and the front widens: who stands wide at its end is rolled over, who stands beside its narrow start is not ("+string(d1)+")");
+    var r=ft_spawn_dummy(hx+f.r-2,hy);ft_own_run(.3);var rubble=r.slow_time>0 && r.slow_factor<=C.rock_slow && r.hp==99999;ft_own_run(C.rock_s+.4);
+    ft_check(rubble && array_length(fm_state().fx)==0,"Lawine: the rocks stay lying as rubble and slow who climbs over them; after three seconds they are gone");
+    // --- Gnadenwoge
+    ft_clear();a=ft_spawn_dummy(hx+100,hy);b=ft_spawn_dummy(hx+200,hy);z=ft_spawn_dummy(hx-100,hy);
+    f=ft_own_cast(409,5,a);_pl.hp=max(1,_pl.max_hp-3);var hp0=_pl.hp;ft_own_run(.5);d1=99999-a.hp;var out=f.mode==5 && f.st==1 && f.n==2 && d1>0 && abs((99999-b.hp)-d1)<.01 && _pl.hp==hp0;ft_own_run(.7);
+    ft_check(out && f.st==2 && abs(_pl.hp-min(_pl.max_hp,hp0+2*C.grace_heal))<.001 && z.hp==99999 && a.rx_el==5,
+        "Gnadenwoge: it runs out as damage and comes home as healing, more for every enemy it struck ("+string(d1)+", healed "+string(_pl.hp-hp0)+")");
+    ft_own_run(.5);gone=array_length(fm_state().fx)==0;
+    // --- Geisterritt
+    ft_clear();a=ft_spawn_dummy(hx+120,hy);b=ft_spawn_dummy(hx+200,hy);c=ft_spawn_dummy(hx+150,hy+2*C.ride_gap);z=ft_spawn_dummy(hx+150,hy+150);
+    f=ft_own_cast(409,6,a);var row=f.mode==6 && array_length(f.riders)==C.ride_n;ft_own_run(1);d1=99999-a.hp;
+    ft_check(gone && row && d1>0 && abs((99999-c.hp)-d1)<.01 && b.hp==99999 && z.hp==99999 && a.rx_el==6,
+        "Geisterritt: the warriors storm ahead side by side; each strikes the first enemy in its lane and fades, who stands behind that one is spared ("+string(d1)+")");
+    ft_own_run(.5);gone=array_length(fm_state().fx)==0;
+    fm_reset();global.active_spells=[];repeat(9)learn_spell(409);en=spell_entry(409);fm_give(en,6);en.cooldown_timer=0;_pl.crit_chance=0;cast_spell(en,a);
+    F=fm_state().fx;
+    ft_check(gone && array_length(F)>0 && array_length(F[array_length(F)-1].riders)==C.ride_n+C.ride_more,"Geisterritt: they are gone after their run; from rank 6 eight of them storm");
+    ft_clear();fm_reset();global.active_spells=keep_a;global.passive_spells=keep_p;_pl.crit_chance=keep_c;global.round_seconds=keep_t;_pl.hp=keep_hp;_pl.x=keep_x;_pl.y=keep_y;apply_passives(_pl);
 }

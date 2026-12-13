@@ -187,14 +187,19 @@ Etwas dreht sich und trifft dabei viele Male.
 Eine Front läuft vom Helden weg und überrollt alles auf ihrem Weg.
 | Element | Fähigkeit | Was sie tut | Stand |
 |---|---|---|---|
-| ohne | **Doppelwoge** | Zwei Fronten dicht hintereinander. Was die erste übrig lässt, erwischt die zweite. | neu (B) |
-| Feuer | **Flammenwoge** | Eine langsame Wand aus Feuer rollt vor. Hinter ihr glimmt der Boden und verbrennt jeden, der nachrückt. | neu (A) |
-| Eis | **Erstarrte Woge** | Eine Welle bäumt sich auf und gefriert mitten im Sturz. Wer von ihr erfasst wurde, steckt im Eis fest, bis sie zerbricht. | neu (C) |
-| Blitz | **Donnerschritt** | Die Front rückt in vier Sprüngen vor. Bei jedem Sprung schlägt eine Reihe Blitze senkrecht ein, immer ein Stück weiter vorn. | neu (B) |
-| Wind | **Mitreißer** | Die Welle hebt die Gegner hoch und trägt sie mit sich fort. Am Ende ihrer Bahn lässt sie alle auf einen Haufen fallen. | neu (C) |
-| Erde | **Lawine** | Eine Front aus rollenden Felsen. Sie wird breiter, je weiter sie rollt, und walzt alles nieder; die Felsen bleiben am Ende liegen. | neu (B), ersetzt Bebenschritt |
-| Licht | **Gnadenwoge** | Die Welle läuft als Schaden hinaus und kommt als Heilung zurück. Je mehr Gegner sie getroffen hat, desto mehr bringt sie dir mit. | neu (B) |
-| Dunkelheit | **Geisterritt** | Eine Reihe von Schattenkriegern stürmt als Front voran. Jeder rennt, bis er einen Gegner trifft, schlägt zu und vergeht. | neu (B) |
+| ohne | **Doppelwoge** | Zwei Fronten dicht hintereinander. Was die erste übrig lässt, erwischt die zweite. | gebaut 13.12. (B) |
+| Feuer | **Flammenwoge** | Eine langsame Wand aus Feuer rollt vor. Hinter ihr glimmt der Boden und verbrennt jeden, der nachrückt. | gebaut 13.12. (A) |
+| Eis | **Erstarrte Woge** | Eine Welle bäumt sich auf und gefriert mitten im Sturz. Wer von ihr erfasst wurde, steckt im Eis fest, bis sie zerbricht. | gebaut 13.12. (C) |
+| Blitz | **Donnerschritt** | Die Front rückt in vier Sprüngen vor. Bei jedem Sprung schlägt eine Reihe Blitze senkrecht ein, immer ein Stück weiter vorn. | gebaut 13.12. (B) |
+| Wind | **Mitreißer** | Die Welle hebt die Gegner hoch und trägt sie mit sich fort. Am Ende ihrer Bahn lässt sie alle auf einen Haufen fallen. | gebaut 13.12. (C) |
+| Erde | **Lawine** | Eine Front aus rollenden Felsen. Sie wird breiter, je weiter sie rollt, und walzt alles nieder; die Felsen bleiben am Ende liegen. | gebaut 13.12. (B), ersetzt Bebenschritt |
+| Licht | **Gnadenwoge** | Die Welle läuft als Schaden hinaus und kommt als Heilung zurück. Je mehr Gegner sie getroffen hat, desto mehr bringt sie dir mit. | gebaut 13.12. (B) |
+| Dunkelheit | **Geisterritt** | Eine Reihe von Schattenkriegern stürmt als Front voran. Jeder rennt, bis er einen Gegner trifft, schlägt zu und vergeht. | gebaut 13.12. (B) |
+
+**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
+- **Rahmen der Form:** einmal der Schaden D der Form an alle, die die Front erreicht (Bogen von 100°, so weit wie die Reichweite der Form). Jede Fähigkeit gibt das anders aus: zwei Wogen, eine langsame Feuerwand mit Glut dahinter, vier Sprünge mit Blitzreihen, eine Front aus Felsen, eine Reihe Schattenkrieger.
+- **Grenzen:** Bosse werden nie eingefroren, getragen, zum Taumeln gebracht oder geschoben. Wer in der Erstarrten Woge festsaß, ist danach sechs Sekunden eisfest. Die Gnadenwoge heilt je getroffenem Gegner 0,2 Leben, höchstens 2 je Woge.
+- **Bebenschritt gelöscht:** Die Lawine ersetzt ihn. Der Riss des Bollwerks und der Felswurf des Moosgolems, die seine Technik mitbenutzten, bleiben und zählen jetzt unter ihrer eigenen Fähigkeit.
 
 ### Beschwörung: ein Wesen an deiner Seite (Bogen 10)
 Ein Wesen erscheint und kämpft einige Sekunden an deiner Seite, dann vergeht es. Je Element ein anderes Tier mit eigenem Verhalten.
@@ -301,7 +306,7 @@ Die 15 bestehenden Reaktionen bleiben, wie sie sind. Bosse und Minibosse: Reakti
 
 ## 6. Folgen der Auswahl für Bestehendes (12.12.2026)
 Maßgeblich ist die Auswahl des Nutzers. Sie ersetzt die Empfehlungen des Agenten vom 11.12. (Hirschgeist und Moosgolem zur Beschwörung, der Pfahl als Form ohne Element, Bebenschritt als Schritt + Erde, „Erdwoge“).
-- **Vier gebaute Fähigkeiten werden ersetzt** und fallen beim Bau ihrer Nachfolger samt Wahlrängen weg: **Glutspur** → Flächenbrand (Fläche + Feuer; Nutzer: „irgendwas anderes als Glutspur, du entscheidest“; Entwurf des Agenten, Bild auf Bogen 07; **seit 12.12. gebaut, die Glutspur ist gelöscht**), **Sturmtotem** → Donnerluchs (Beschwörung + Blitz), **Seelenernte** → Nachtraben (Beschwörung + Dunkelheit), **Bebenschritt** → entfällt ganz (Welle + Erde wird die Lawine, Schritt + Erde die Felskugel).
+- **Vier gebaute Fähigkeiten werden ersetzt** und fallen beim Bau ihrer Nachfolger samt Wahlrängen weg: **Glutspur** → Flächenbrand (Fläche + Feuer; Nutzer: „irgendwas anderes als Glutspur, du entscheidest“; Entwurf des Agenten, Bild auf Bogen 07; **seit 12.12. gebaut, die Glutspur ist gelöscht**), **Sturmtotem** → Donnerluchs (Beschwörung + Blitz), **Seelenernte** → Nachtraben (Beschwörung + Dunkelheit), **Bebenschritt** → entfällt ganz (Welle + Erde wird die Lawine, Schritt + Erde die Felskugel; **seit 13.12. gelöscht**).
 - **17 gebaute Fähigkeiten bleiben, wie sie sind:** Feuerball, Frostlanze, Kettenblitz, Frostnova, Sternenfall, Sonnenurteil, Klingenwirbel, Gravitationsbrunnen, Frosthauch, Splitterschild, Bollwerk, Lebensschild, Hirschgeist, Moosgolem, Lichtfee, Geisterschritt, Dornenwall.
 - **Hirschgeist, Moosgolem und Lichtfee bleiben Begleiter.** Die Beschwörung bekommt eigene Wesen (ohne Element der Eisenwächter, eine leere Rüstung). Die Schärfung gilt weiter: Beschwörung groß, kurz, eine starke Sache; Begleiter klein, dauerhaft, unterstützend.
 - **Sandwurm** (Beschwörung + Erde): Zusatz des Nutzers „und Schaden machen, nicht nur einen auffressen“. Der Ausbruch trifft jetzt alle ringsum; Text und Bild auf Bogen 10 sind angepasst.

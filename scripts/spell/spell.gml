@@ -7,7 +7,7 @@ enum SPELL_TYPE {
 }
 
 enum SPELL {
-    // Active (pool since 02.12.2026: these six and AB3_* 119, 120, 123 in scripts/abilities_v3)
+    // Active (pool since 02.12.2026: these six and AB3_* 119 and 123 in scripts/abilities_v3; 120 is gone since K62)
     FIREBALL=101,LIGHTNING=103,FROST_NOVA=104,STARFALL=113,GRAVITY=114,VERDICT=118,
     // Passive since 28.11. (scripts/passives_v3): healing, shields, control, companions; 307-312 as PV3_* there
     RENEWAL=301,BURST_SHIELD=302,LIFE_SHIELD=303,FROST_AURA=304,STAG=305,FAIRY=306

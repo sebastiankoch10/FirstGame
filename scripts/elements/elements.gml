@@ -39,7 +39,7 @@ function element_role_text(_i) {
         "Verlangsamt und friert ein: haelt Gegner auf Abstand (Frostnova, Frostlanze, Frosthauch).",
         "Springt von Ziel zu Ziel: trifft viele schnell hintereinander (Kettenblitz, Donnerluchs).",
         "Schneidet und wirbelt: Klingen ziehen durch die Gegner (Klingenwirbel).",
-        "Bricht den Boden auf: schwere Treffer, haelt fest (Bebenschritt).",
+        "Bricht den Boden auf: schwere Treffer, haelt fest (Lawine).",
         "Richtet von oben und schuetzt: Saeulen, Sterne und Heilung (Sternenfall, Sonnenurteil, Lichtfee).",
         "Zieht zusammen und frisst Seelen: Sog und Seelen der Toten (Gravitationsbrunnen, Nachtraben)."];
     return T[clamp(_i,0,6)];

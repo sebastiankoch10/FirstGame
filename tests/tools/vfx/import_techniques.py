@@ -46,7 +46,7 @@ LAYERS = {"f": "ferne", "k": "kern", "n": "naehe"}
 
 # key: (folder under the book, sheet prefix). Users in scripts/technique_fx (tech_fx_table).
 USED = {
-    "einschlag": ("techniken/einschlag", "einschlag"),      # impacts: Feuerball, Sonnenurteil, Bebenschritt, boss strikes, dragon meteor and magma
+    "einschlag": ("techniken/einschlag", "einschlag"),      # impacts: Feuerball, Sonnenurteil, boss strikes, dragon meteor and magma
     "fall": ("techniken/fall", "fall"),                     # falling bodies: Sternenfall, the dragon's meteors
     "aura": ("techniken/aura_schild", "aura_schild"),       # shells: Splitterschild, Lebensschild, Bollwerk
     "aura_bruch": ("techniken/aura_schild", "aura_schild_bruch"),
@@ -57,10 +57,10 @@ USED = {
     "flaeche": ("techniken/flaeche", "flaeche"),            # lasting ice and earth areas of the bosses (hz_act_spikes)
     "beschwoerung": ("techniken/beschwoerung", "beschwoerung"),  # companions, totems and clones appear
     "vergehen": ("techniken/beschwoerung", "beschwoerung_vergehen"),  # ... and vanish
-    "staubkranz": ("bausteine/staubkranz", "staubkranz"),   # earth impacts: Bebenschritt, the dragon's slam, boss stomps
+    "staubkranz": ("bausteine/staubkranz", "staubkranz"),   # earth impacts: the dragon's slam, boss stomps
     # second delivery (04.12.2026): one sprite set per variant file (the combined sheets of a folder hold the same drawings)
     "ring_band": ("techniken/ring_band", "ring_band"),      # band laid round a ring (tech_band_ring): the dragon's fire rings, the twins' ring, the brood's poison ring
-    "welle_erde": ("techniken/welle_boden", "welle_boden_erde"),  # crests of earth (tech_crest_draw): Bebenschritt's crack
+    "welle_erde": ("techniken/welle_boden", "welle_boden_erde"),  # crests of earth (tech_crest_draw): the crack of the Bollwerk burst
     "welle_eis": ("techniken/welle_boden", "welle_boden_eis"),    # crests of ice: Frostnova, Gletscher
     "ring_nova": ("techniken/ring_nova", "ring_nova"),      # nova rings: the twins' novas, Notwehr (Letzter Funke), Erdung
     "front_seite": ("techniken/welle_front", "welle_front_seitlich"),  # the travelling front (tech_front_draw): Sumpfwelle

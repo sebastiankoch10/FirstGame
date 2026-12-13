@@ -4,6 +4,12 @@ updated: 2026-12-13
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-13 · Claude · K62 Paket Welle: acht eigene Fähigkeiten, Bebenschritt gelöscht
+- Welle hat je Element eine eigene Fähigkeit: Doppelwoge (ohne), Flammenwoge, Erstarrte Woge, Donnerschritt, Mitreißer, Lawine, Gnadenwoge, Geisterritt. Eigene IDs 680–686, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
+- Gelöscht: Bebenschritt 120 samt Wahlrängen, Tests und Aufnahmen (`abilities_v3`, `spell_v2`, `spell_variants`, `elements`, Katalogwerkzeug, `record_scene.py`, drei Harnesses); Riss des Bollwerks und Felswurf des Moosgolems bleiben.
+- Neu `scripts/form_welle`; `forms`, Katalogwerkzeug, Feature-Suite (`ft_welle_checks`), Aufnahme `ownsheet --ability 409`.
+- Tests: siehe [[HANDOFF]].
+
 ### 2026-12-13 · Claude · K62 Paket Wirbel: sechs eigene Fähigkeiten
 - Wirbel hat eigene Fähigkeiten: Klingenkreisel (ohne), Feuerteufel, Splitterrose, Dynamo, Felsenmonde, Sternenreigen; Wind bleibt der Klingenwirbel, Dunkelheit der Gravitationsbrunnen. Eigene IDs 670–672, 674, 675, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
 - Neu `scripts/form_wirbel`; `forms` (Wurf, Schritt, Bild, Text der Form), Katalogwerkzeug, Feature-Suite (`ft_wirbel_checks`), Aufnahme `ownsheet --ability 408`.
@@ -111,35 +117,3 @@ updated: 2026-12-13
 - Auch: Absturz bei Trefferdetails der Versionen ab Element 3 behoben (`weapon_element_text`); K58-Nachtrag: Bot-Zusammenfassung zählt `fused` wieder, `analyze_career` ohne K54-Zählung.
 - Tests: Ring-, Kauf-, Umschalt- und Speicherprüfungen in `feature_harness`, Aufnahmen `talents-ring-*`; Stufe 3 PASS, `qa` und `visual-qa` gelaufen.
 - Dateien: `scripts/{elements,talents,talent_v3,weapon_elements,pause_tabs,title_menu,reactions}`, `tests/{feature,scene,ui_shot}_harness.gml`, `QA/tools/{native_mc_harness.gml,analyze_career.py}`, Doku.
-
-### 2026-12-10 abends · Claude · K58 Fusion wie vor K54
-- Fusion wieder nur aus zwei aktiven Fähigkeiten auf Rang 9: Fusionskarte, Icon aus zwei Hälften, Herkunft; der Partner wirkt in `global.rx.fused` weiter und kommt nicht wieder ins Angebot. Eine Fusion nimmt kein Element; das Ziehmenü zeigt sie gesperrt (auch: Plaketten nicht mehr abgedunkelt, Kartentext in voller Breite, Tooltip mit Schatten).
-- Tests: zehn Feature-Prüfungen, Aufnahmen `levelup-fusion`, `spells-fusion*`, `elements-drag-fusion`; Stufe 3 PASS, `qa` und `visual-qa` gelaufen.
-- Dateien: `scripts/{spell,spell_v2,forms,reactions,spell_autocast,spell_choices_v2,spell_ui_v2,menu_v3,element_drag}`, `ObjectController/Step_0`, `QA/tools/native_mc_harness.gml`, `tests/{feature,ui_shot}_harness.gml`, `effect_exceptions.json`, Doku.
-
-### 2026-12-10 · Codex · Alternative Spielfiguren gewählt
-- Nutzerauswahl: Held C, Arkanistin mit Fuchs A, Waldläufer C, Samurai C; verbindlich in [[Klassen]] 2. Die jeweilige Darstellung gilt für die späteren Zusatzoptiken, keine globale Stilumstellung. Galerie und Prompts markieren die Auswahl; Animationen und Einbau stehen aus.
-- Dateien: ArtPack `characters/alternativen_2026-12-10/index.html` und `prompts.json`, [[Klassen]], [[Visuelles Leitbild & Animation]], [[Leitbild]], [[Charaktergrafik]], [[DECISIONS]], [[Bugs & Ideen]], [[HANDOFF]].
-
-### 2026-12-10 · Codex · Alternative Spielfiguren: zwölf Stilentwürfe
-- Drei eigenständige Alternativen je Klasse (Arkanistin mit Fuchs): moderne Pixel-Art, grafisch gezeichnet, malerisch-körperhaft; Größen- und Angriffsstudien, Galerie und vollständige Imagegen-Prompts im ArtPack. Konzeptwahl, Animationen und kosmetische Auswahl vor dem Run stehen aus.
-- Dateien: `FirstGame_ArtPack/characters/alternativen_2026-12-10/`, [[Klassen]], [[Visuelles Leitbild & Animation]], [[Leitbild]], [[Assets & Pipeline]], [[Charaktergrafik]], [[DECISIONS]], [[Bugs & Ideen]], [[HANDOFF]].
-
-### 2026-12-10 · Codex · Drachen-Konzepte gewählt
-- Auswahl des Nutzers für alle 17 Tafeln in [[Boss-Design]] E2a festgehalten; Zwischenfassungen im Chat als Dubletten erklärt. Galerie und Prompts markieren die gewählten Varianten; Einbau steht aus.
-- Dateien: `docs/Design/Boss-Design.md`, `docs/DECISIONS.md`, `docs/Bugs & Ideen.md`, `docs/HANDOFF.md`, ArtPack-Galerie und `prompts.json`.
-
-### 2026-12-10 · Codex · Drachen-Effekte: 3D-Konzeptauswahl
-- 17 Tafeln mit je drei Entwürfen aus wiederverwendbaren Grundtechniken; Vorbereitung, Wirkung und Abklingen. Bildgenerierung: eingebautes Imagegen, vollständige Prompts bei den Tafeln im ArtPack. Auswahl und Einbau stehen aus; keine GML- oder Balancing-Änderung.
-- Dateien: `FirstGame_ArtPack/bosses/dragon_3d_concepts_2026-12-10/`, [[Boss-Design]] E2a, [[Leitbild]] G8, [[Visuelles Leitbild & Animation]] 8.4, [[DECISIONS]], [[Bugs & Ideen]], [[HANDOFF]].
-
-### 2026-12-10 · Claude · K57 Behältnisse im Bogen, Ziehmenü, 80/20, Elite-Abwurf, Konto
-- Stufenaufstieg wieder nur drei Karten (Kugelschritt, `element_orb_options`, `element_orb_take`, Kugelkarten entfernt). Bogen unten rechts mit allen sieben Behältnissen und Kontosumme (`hud_orbs*`, `hud_click_hit`); Ziehmenü über dem pausierten Spiel (neu `scripts/element_drag`, `edrag_*`), ein Element je Fähigkeit mit Tausch (`fm_give`, `fm_preview`, `fm_entry_set`).
-- Alle Elemente je Level (80/20, `element_roll`), Eliten: drei große Partikel eines fremden Elements (`element_elite_drop`). Elementarkonto im Spielstand aus K59 vorgezogen (`element_load`/`element_save`, Kontokarte im Titelmenü).
-- Dateien: `scripts/elements`, `scripts/element_drag`, `scripts/hud`, `scripts/forms`, `scripts/savegame`, `scripts/title_menu`, `scripts/spell_ui_v2`, `scripts/spell_choices_v2`, `scripts/spell`, `scripts/survivor_balance`, `scripts/gameplay`, `scripts/run_lives`, `scripts/world_progression`, `scripts/talents`, `scripts/gameplay_polish`, `ObjectController`/`ObjectPlayer` Step, Tests (`feature_harness`, `ui_shot_harness`, `QA/tools/native_mc_harness`); Doku [[Progression & Builds]], [[DECISIONS]], Roadmap, [[Bugs & Ideen]], Systemnotizen.
-
-### 2026-12-10 · Claude · K56 Ladepunkte der Samurai, Partikel-Testknöpfe
-- Ladepunkte: ein Punkt je Ladung, von links gefüllt; vor dem Finale nur noch einer (Kollision mit „drei vor dem Finale“, [[DECISIONS]]). `hud_combo_draw`.
-- Sieben Partikel-Knöpfe unter den Testknöpfen (`hud_particle_rects`, `hud_test_particles`, je 100 Partikel wie aufgesammelt über das neue `element_gain`); Aussparung der Markierungen erweitert (`map_marker_screen`).
-- Aufnahmewerkzeug `uishot`: Lauf-HUD über der Welt (`hud-run.png`, `hud-run-world.png`) als Grundlage der Konzeptbilder für K57. Konzeptbilder K57 gezeigt, gewählt: Bogen, Ziehmenü über dem Spiel.
-- Dateien: `scripts/hud`, `scripts/elements`, `scripts/map_markers`, `tests/feature_harness.gml`, `tests/ui_shot_harness.gml`; Doku [[Klassen]], [[Progression & Builds]], [[UI, HUD & Menüs]], [[Elemente]], [[Weltkarte & Laufziele]], [[Tests & QA]], Roadmap, [[Bugs & Ideen]].

@@ -190,7 +190,7 @@ function fm_cast(_spell,_target,_v) {
         case "regen":cue=fm_regen_cast(sid,el,ox,oy,tx,ty,aim,_v,lv);break; // seven abilities of their own (scripts/form_regen)
         case "flaeche":cue=fm_flaeche_cast(sid,el,tx,ty,_v,lv);break; // seven abilities of their own (scripts/form_flaeche)
         case "wirbel":cue=fm_wirbel_cast(sid,el,ox,oy,tx,ty,_target,_v,lv);break; // six abilities of their own (scripts/form_wirbel)
-        case "welle":fm_fx_add({kind:"welle",x:ox,y:oy,dir:aim,r:_v.radius,span:50,dmg:dmg,sid:sid,lv:lv,hit:[],dur:.55,el:el});cue="nova_cast";break;
+        case "welle":cue=fm_welle_cast(sid,el,ox,oy,aim,_v,lv);break; // eight abilities of their own (scripts/form_welle)
         case "beschwoerung":cue=fm_wesen_cast(sid,el,ox,oy,aim,_v,lv);break; // eight creatures of their own (scripts/form_beschwoerung)
         default:return false;
     }
@@ -234,6 +234,7 @@ function fm_key_text(_k,_sid,_v) {
         case "kette":return fm_kette_text(_sid,_v);
         case "regen":return fm_regen_text(_sid,_v);
         case "wirbel":return fm_wirbel_text(_sid,_v);
+        case "welle":return fm_welle_text(_sid,_v);
         case "beschwoerung":return fm_wesen_text(_sid,_v);
     }
     return "";
@@ -316,11 +317,8 @@ function fm_fx_step(_f,_dt) {
         case "kette":fm_kette_step(_f,_dt);break;
         case "regen":fm_regen_step(_f,_dt);break;
         case "wirbel":fm_wirbel_step(_f,_dt);break;
+        case "welle":fm_welle_step(_f,_dt);break;
         case "flaeche":fm_flaeche_step(_f,_dt);break;
-        case "welle":{var cr=16+(_f.r-16)*min(1,_f.age/.45),T=spell_targets(_f.x,_f.y-10,cr+14);
-            for(var i=0;i<array_length(T);i++){var e=T[i];if(array_contains(_f.hit,e.id))continue;
-                if(abs(point_distance(_f.x,_f.y,e.x,e.y)-cr)<=18 && abs(angle_difference(point_direction(_f.x,_f.y,e.x,e.y),_f.dir))<=_f.span){array_push(_f.hit,e.id);spell_v2_hit(e,_f.dmg,_f.sid,_f.lv);}}
-            break;}
         case "wesen":fm_wesen_step(_f,_dt);break;
     }
 }
@@ -452,21 +450,16 @@ function fm_fx_draw(_f,_t,_w3,_L=2) {
     if(_f.kind=="kette"){fm_kette_draw(_f,_t,_w3,_L);return;}
     if(_f.kind=="regen"){fm_regen_draw(_f,_t,_w3,_L);return;}
     if(_f.kind=="wirbel"){fm_wirbel_draw(_f,_t,_w3,_L);return;}
+    if(_f.kind=="welle"){fm_welle_draw(_f,_t,_w3,_L);return;}
     if(_f.kind=="wesen"){fm_wesen_draw(_f,_t,_w3,_L);return;}
     var R=fm_ramp(_f.el),P=[],sd=_f.seed,a=fm_fade(_f),g=_L!=1,up=_L!=0;
-    var gk=_f.kind=="arc" || _f.kind=="welle" || _f.kind=="burst";
+    var gk=_f.kind=="arc" || _f.kind=="burst";
     if(gk ? !g : (_f.kind=="spark" && !up))return; // whole ground kinds / the upright sparks; regen and schritt split below
     switch(_f.kind) {
         case "spark":{var u=_f.age/_f.dur;for(var i=0;i<10;i++){var ang=fm_h(i,sd)*360,r=2+u*(5+fm_h(i+3,sd)*6);array_push(P,_f.x+lengthdir_x(r,ang),_f.y+lengthdir_y(r,ang));}
             fm_pb();fm_swarm(P,_f.x,_f.y,_f.el,_t,1-u,sd,0);if(u<.4)fm_dot(_f.x,_f.y,R,1,1-u*2);fm_pe();break;}
         case "arc":{var u=_f.age/_f.dur;fm_pb();var m=5,lx=_f.x,ly=_f.y-12,tz=floor(_t*20);
             for(var s=1;s<=m;s++){var jx=lerp(_f.x,_f.bx,s/m)+(s<m ? (fm_h(s,sd+tz)-.5)*8 : 0),jy=lerp(_f.y-12,_f.by-12,s/m)+(s<m ? (fm_h(s+5,sd+tz)-.5)*8 : 0);fm_bold(lx,ly,jx,jy,R,0,1-u);lx=jx;ly=jy;}fm_pe();break;}
-        case "welle":{
-            var cr=16+(_f.r-16)*min(1,_f.age/.45),u=clamp((_f.dur-_f.age)/.15,0,1),a0=_f.dir-_f.span,a1=_f.dir+_f.span,cx=_f.x,cy=_f.y-10;fm_pb();
-            fm_ring(cx,cy,cr+1,R[1],.9*u,a0,a1);fm_ring(cx,cy,cr,R[0],u,a0,a1);fm_ring(cx,cy,cr-1,R[0],u,a0,a1);fm_ring(cx,cy,cr-2,R[1],u,a0,a1);fm_ring(cx,cy,cr-4,R[2],.8*u,a0,a1);
-            fm_ring(cx,cy,cr-8,R[2],.35*u,a0,a1,3,0);fm_ring(cx,cy,cr-13,R[3],.2*u,a0,a1,2,1);
-            for(var i=0;i<80;i++){var ang=lerp(a0,a1,fm_h(i,sd)),rr=cr-2-abs(fm_h(i+80,sd)-.5)*10;array_push(P,cx+lengthdir_x(rr,ang),cy+lengthdir_y(rr,ang));}
-            fm_swarm(P,cx+lengthdir_x(cr,_f.dir),cy+lengthdir_y(cr,_f.dir),_f.el,_t,u,sd);fm_pe();break;}
         case "burst":{var u=_f.age/_f.dur,cr=_f.r*(.3+.7*min(1,u/.5));for(var i=0;i<60;i++){var ang=fm_h(i,sd)*360,rr=cr*(.6+.4*fm_h(i+60,sd));array_push(P,_f.x+lengthdir_x(rr,ang),_f.y+lengthdir_y(rr,ang));}
             fm_pb();fm_ring(_f.x,_f.y,cr,R[0],1-u);fm_ring(_f.x,_f.y,cr+1,R[2],.7*(1-u));fm_swarm(P,_f.x,_f.y,_f.el,_t,1-u,sd);fm_pe();break;}
         case "schritt":fm_afterimages(_f,_t,_w3,_L);break;

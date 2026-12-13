@@ -12,7 +12,6 @@ ACTIVE=[
  (118,'Solar Verdict','verdict',7,84,780,230,'Ein langsam aufladender Sonnenstrahl entfesselt eine besonders starke Flaechenexplosion.'),
  # new abilities of 02.12.2026 (scripts/abilities_v3); elements: 0 is used where the base hit must not slow or burn by itself
  (119,'Blade Whirl','whirl',0,16,60,0,'Klingenwirbel.'),
- (120,'Quake Step','quake',5,38,90,0,'Bebenschritt.'),
  (123,'Frost Lance','flance',0,70,150,0,'Frostlanze.'),
 ]
 # Pool since 28.11.2026 (user decisions), 12 + 12 since 02.12.2026, three slots each since 04.12.2026. The former 18 active
@@ -42,8 +41,6 @@ POOL_ACTIVE={
  # new 02.12.2026 (user: "simpel, aber viel Kontext"); first values, untested; rank 6 adds 40 % against normal enemies (ab3_dmg)
  119:dict(icon_sprite_name='icon_v2_109',title='Klingenwirbel',base_damage=16,cooldown=60,power=.9,
   desc='Drei Windklingen kreisen staendig um den Helden. Jeder Combo-Hit schleudert sie kurz nach aussen.'),
- 120:dict(icon_sprite_name='icon_v2_110',title='Bebenschritt',base_damage=38,cooldown=90,power=1.6,
-  desc='Nach einer Ausweichrolle bricht der Boden auf der Rollstrecke auf; normale Gegner darauf taumeln. Hoechstens alle 1,5 s.'),
  123:dict(icon_sprite_name='icon_v2_108',title='Frostlanze',base_damage=70,cooldown=150,power=2.6,target_range=420,
   desc='Eine Eislanze durchbohrt alles in einer Linie zum staerksten Gegner. Verlangsamte und gefrorene Gegner nehmen doppelten Schaden.'),
  118:dict(title='Sonnenurteil',base_damage=165,cooldown=960,power=2.0,final=dict(FINAL_NONE,area=1.8),
@@ -104,7 +101,7 @@ FORMS_PASSIVE=[
 # scripts/reactions: 0 fire, 1 ice, 2 lightning, 3 wind, 4 earth, 5 light, 6 dark. The user named Feuerball, Kettenblitz,
 # Frostnova, Frostlanze, Sturmtotem and Frosthauch (10.12.2026), the rest is the agent's mapping of the same day.
 FASSUNG={101:(401,0),103:(404,2),104:(405,1),123:(403,1),113:(406,5),114:(408,6),119:(408,3),118:(407,5),
- 120:(409,4),304:(501,1),302:(502,1),303:(502,5),310:(502,4),305:(503,3),306:(503,5),311:(503,4),
+ 304:(501,1),302:(502,1),303:(502,5),310:(502,4),305:(503,3),306:(503,5),311:(503,4),
  307:(504,6),308:(505,4)}
 # K62 (user choice 12.12.2026, docs/Design/Formen & Elemente.md 3, 4 and 7): every form and every pair of form and element
 # is an ability of its own with its own name. OWN_FORM renames the form without an element (the catalog name stays the
@@ -113,7 +110,9 @@ FASSUNG={101:(401,0),103:(404,2),104:(405,1),123:(403,1),113:(406,5),114:(408,6)
 # forms, 700 + (form - 501) * 10 + element for the passive ones. They carry the values of their form (first values,
 # untested) and have no choice ranks. Glutspur (122) is gone: Flaeche + Feuer is the Flaechenbrand. Seelenernte (121)
 # and Sturmtotem (124) are gone: Beschwoerung + Dunkelheit are the Nachtraben, Beschwoerung + Blitz is the Donnerluchs.
+# Bebenschritt (120) is gone: Welle + Erde is the Lawine.
 OWN_FORM={
+ 409:dict(title='Doppelwoge',desc='Zwei Wogen laufen dicht hintereinander von dir weg. Was die erste uebrig laesst, erwischt die zweite. Mit dem Rang treffen sie haerter, ab Rang 6 laufen sie viel weiter.'),
  408:dict(title='Klingenkreisel',desc='Ein Kreisel aus Klingen tanzt am Ziel, wandert zum naechsten Gegner und trifft alle in seinem Kreis immer wieder. Mit dem Rang trifft er haerter, ab Rang 6 ist sein Kreis doppelt so weit.'),
  406:dict(title='Klingenregen',desc='Klingen fallen nacheinander vom Himmel, jede auf einen Gegner um das Ziel. Jede trifft nur diesen einen, dafuer hart. Mit dem Rang fallen mehr, ab Rang 6 viel mehr.'),
  404:dict(title='Sprungklinge',desc='Eine Klinge fliegt zum naechsten Gegner und springt von dort weiter von Gegner zu Gegner. Jeder Treffer zaehlt voll. Mit dem Rang springt sie oefter, ab Rang 6 viel oefter und weiter.'),
@@ -125,6 +124,13 @@ OWN_FORM={
  407:dict(title='Dornenfeld',desc='Stahlspitzen stossen drei Sekunden lang in einem Kreis aus dem Boden und treffen jede halbe Sekunde alle Gegner darin. Ab Rang 6 fast doppelt so gross.'),
 }
 OWN={
+ (409,0):dict(title='Flammenwoge',desc='Eine langsame Wand aus Feuer rollt vor und entzuendet jeden, den sie erreicht. Hinter ihr glimmt der Boden und verbrennt alle, die nachruecken. Mit dem Rang trifft sie haerter, ab Rang 6 rollt sie viel weiter.'),
+ (409,1):dict(title='Erstarrte Woge',desc='Die Welle baeumt sich auf und gefriert mitten im Sturz. Normale Gegner, die sie erfasst hat, stecken zwei Sekunden im Eis fest; wenn es zerbricht, trifft es sie noch einmal. Mit dem Rang trifft sie haerter, ab Rang 6 laeuft sie viel weiter.'),
+ (409,2):dict(title='Donnerschritt',desc='Die Front rueckt in vier Spruengen vor. Bei jedem Sprung schlaegt eine Reihe Blitze ein, immer ein Stueck weiter vorn; normale Gegner zucken kurz. Mit dem Rang trifft sie haerter, ab Rang 6 springt sie viel weiter.'),
+ (409,3):dict(title='Mitreisser',desc='Die Welle hebt normale Gegner hoch und traegt sie mit sich fort. Am Ende ihrer Bahn laesst sie alle auf einen Haufen fallen; der Sturz trifft sie noch einmal. Mit dem Rang trifft sie haerter, ab Rang 6 traegt sie viel weiter.'),
+ (409,4):dict(title='Lawine',desc='Eine Front aus rollenden Felsen. Sie wird breiter, je weiter sie rollt, und laesst jeden taumeln, den sie ueberrollt. Die Felsen bleiben drei Sekunden als Geroell liegen und bremsen. Mit dem Rang trifft sie haerter, ab Rang 6 rollt sie viel weiter.'),
+ (409,5):dict(title='Gnadenwoge',desc='Die Welle laeuft als Schaden hinaus und kommt als Heilung zu dir zurueck. Je mehr Gegner sie getroffen hat, desto mehr Leben bringt sie mit. Mit dem Rang trifft sie haerter, ab Rang 6 laeuft sie viel weiter.'),
+ (409,6):dict(title='Geisterritt',desc='Fuenf Schattenkrieger stuermen nebeneinander voran. Jeder rennt, bis er einen Gegner trifft, schlaegt hart zu und vergeht. Mit dem Rang treffen sie haerter, ab Rang 6 stuermen acht und viel weiter.'),
  (408,0):dict(title='Feuerteufel',desc='Eine schmale, hohe Feuersaeule wandert von selbst von Gegner zu Gegner. Wen sie beruehrt, den trifft und entzuendet sie; hinter ihr brennt ihre Spur noch zwei Sekunden weiter. Mit dem Rang trifft sie haerter, ab Rang 6 ist sie breiter.'),
  (408,1):dict(title='Splitterrose',desc='Eine Rose aus Eis dreht sich am Ziel. Bei jeder Umdrehung trifft sie alle bei sich und schiesst fuenf Splitter in gebogenen Bahnen weit ueber sich hinaus. Jeder Getroffene wird langsamer. Mit dem Rang trifft sie haerter, ab Rang 6 fliegen die Splitter weiter.'),
  (408,2):dict(title='Dynamo',desc='Zwei Pole kreisen um dich. Zwischen ihnen steht ein Balken aus Blitz, der mitten durch dich geht und sich wie ein Propeller dreht. Wen er ueberstreicht, der wird getroffen und zuckt kurz. Er zieht mit dir mit. Mit dem Rang trifft er haerter, ab Rang 6 ist der Balken doppelt so lang.'),

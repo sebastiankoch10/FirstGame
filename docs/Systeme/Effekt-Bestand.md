@@ -20,9 +20,9 @@ Woraus jeder Effekt im Spiel heute besteht und was ihm zur Regel „Ein Aussehen
 ## 1. Eigene aktive Fähigkeiten
 | Effekt | Machart | Stelle | Stand |
 |---|---|---|---|
-| Einschläge (Feuerball, Bebenschritt, Sonnenurteil), Staubkranz | Codex `einschlag`, `staubkranz`; größere Fläche als Gruppe von 3 oder 6 Stücken | `spell_v2 spell_fx_burst` → `technique_fx tech_fx_add` | ok |
+| Einschläge (Feuerball, Sonnenurteil), Staubkranz | Codex `einschlag`, `staubkranz`; größere Fläche als Gruppe von 3 oder 6 Stücken | `spell_v2 spell_fx_burst` → `technique_fx tech_fx_add` | ok |
 | Einschläge der Zauber ohne eigenen Bogen | seit 06.12. Codex `einschlag` (Stufe 1, oberstes Band) statt des gemalten Bursts; weißes Kreuz per Code | `spell_v2 spell_fx_burst`, `spell_fx_draw` | Kreuz: Einbau offen (`kernblitz`) |
-| Frostnova, Gletscher, Riss des Bebenschritts | Codex `welle_eis`, `welle_erde`, Stücke auf Kreis oder Linie | `tech_crest_ring`, `tech_crest_line` | ok |
+| Frostnova, Gletscher, Riss des Bollwerks | Codex `welle_eis`, `welle_erde`, Stücke auf Kreis oder Linie | `tech_crest_ring`, `tech_crest_line` | ok |
 | Frostlanze, Seelen im Flug | Codex `flug` | `tech_flug_draw` | ok |
 | Feuerball im Flug | alt `spr_fg_firebolt` (1:1) + Code (Schweifpunkte, Halo) | `spell_vfx vfx_projectile_draw` | Einbau offen (`flug`); Nutzer: „gut“, Tausch erst mit Vergleichsaufnahme |
 | Kettenblitz, Prisma-Strahlen, Blitze des Kugelblitzes | Code (Zickzacklinie), am Ziel Codex `kette` | `gameplay_polish chain_visual_draw` | Einbau offen (`kette`, `veraestelung`) |
@@ -39,6 +39,7 @@ Woraus jeder Effekt im Spiel heute besteht und was ihm zur Regel „Ein Aussehen
 | Kette (K62, seit 13.12.): Sprungklinge, Lunte, Kältebrücke, Böenwurf, Prellstein, Sternzeichen, Schicksalsband | Code: Technik „Kern mit Schwarm“ nach Bogen `04_kette.png` | `form_kette fm_kette_draw` (Zeichenhelfer `fm_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
 | Regen (K62, seit 13.12.): Klingenregen, Feuerstern, Hagelschlag, Sturmwolke, Schrägregen, Geröllhalde, Neumond | Code: Technik „Kern mit Schwarm“ nach Bogen `06_regen.png` | `form_regen fm_regen_draw` (Zeichenhelfer `fm_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
 | Wirbel (K62, seit 13.12.): Klingenkreisel, Feuerteufel, Splitterrose, Dynamo, Felsenmonde, Sternenreigen | Code: Technik „Kern mit Schwarm“ nach Bogen `08_wirbel.png` | `form_wirbel fm_wirbel_draw` (Zeichenhelfer `fm_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
+| Welle (K62, seit 13.12.): Doppelwoge, Flammenwoge, Erstarrte Woge, Donnerschritt, Mitreißer, Lawine, Gnadenwoge, Geisterritt | Code: Technik „Kern mit Schwarm“ nach Bogen `09_welle.png` | `form_welle fm_welle_draw` (Zeichenhelfer `fm_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
 | Klingenwirbel | Code | `abilities_v3 ab3_whirl_draw` | geliefert 06.12., Einbau offen (`klinge`) |
 | Irrlicht-Wächter, Seelen | Code | `spell_vfx vfx_wisp_draw`, `abilities_v3 ab3_draw` | geliefert 06.12., Einbau offen (`seele`) |
 | Wirbelsturm, Feuersturm und Blizzard der Reaktionen | Code (`hzd_tornado`, Trichter aus Bändern) | `abilities_v3 ab3_field_draw`, `reactions rx_fx_draw` | geliefert 06.12., Einbau offen (`wirbel_gross`) |

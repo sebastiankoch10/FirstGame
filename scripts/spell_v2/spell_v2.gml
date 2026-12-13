@@ -51,10 +51,10 @@ function spell_v2_values(_sid,_level) {
 /// Share (0 or 1) of the big step a pool spell has at level _lv: none up to rank 5, all of it from rank 6 on (user order
 /// 01.12.2026; before: a third each at ranks 7, 8, 9).
 /// Damage factor of one ability after the bot measurement of 03.12.2026 (K33, QA/data/balance-2026-12-03): the four
-/// strongest old abilities 30-50 % above the field, Glutspur (gone since 12.12.2026, K62) and Bebenschritt far below it. 1 = catalog value.
+/// strongest old abilities 30-50 % above the field, Glutspur and Bebenschritt (both gone since K62) far below it. 1 = catalog value.
 function spell_balance_factor(_sid) {
     
-    switch(_sid){case 101:case 113:case 114:case 118:return .8;case 120:return 2;}
+    switch(_sid){case 101:case 113:case 114:case 118:return .8;}
     return 1;
 }
 function spell_final_share(_d,_lv) {
