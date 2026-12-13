@@ -92,14 +92,19 @@ Eine gerade Linie trifft alles, was auf ihr steht.
 Etwas verbindet mehrere Gegner oder springt von einem zum nächsten.
 | Element | Fähigkeit | Was sie tut | Stand |
 |---|---|---|---|
-| ohne | **Sprungklinge** | Eine Klinge fliegt zum nächsten Gegner und prallt von Gegner zu Gegner weiter. Mit höherem Rang springt sie öfter. | neu (A) |
-| Feuer | **Lunte** | Eine Zündschnur kriecht am Boden von Gegner zu Gegner. Ist sie am Ende, gehen alle Verbundenen nacheinander in die Luft. | neu (A) |
-| Eis | **Kältebrücke** | Der Frost wächst als Kamm aus Kristallen von Gegner zu Gegner. Der Kamm bleibt als Eiswand stehen und sperrt die Horde aus. | neu (B) |
+| ohne | **Sprungklinge** | Eine Klinge fliegt zum nächsten Gegner und prallt von Gegner zu Gegner weiter. Mit höherem Rang springt sie öfter. | gebaut 13.12. (A) |
+| Feuer | **Lunte** | Eine Zündschnur kriecht am Boden von Gegner zu Gegner. Ist sie am Ende, gehen alle Verbundenen nacheinander in die Luft. | gebaut 13.12. (A) |
+| Eis | **Kältebrücke** | Der Frost wächst als Kamm aus Kristallen von Gegner zu Gegner. Der Kamm bleibt als Eiswand stehen und sperrt die Horde aus. | gebaut 13.12. (B) |
 | Blitz | **Kettenblitz** | Der Klassiker: Ein Blitz springt sofort und weit von Gegner zu Gegner, viele Sprünge. | gebaut, bleibt |
-| Wind | **Böenwurf** | Eine Böe wirft den ersten Gegner gegen den zweiten, der fliegt gegen den dritten: Die Gegner treffen sich gegenseitig wie Kegel. | neu (B) |
-| Erde | **Prellstein** | Ein Fels prallt schwer von Gegner zu Gegner und wird mit jedem Aufprall größer. Der letzte Einschlag erschüttert alles ringsum. | neu (A) |
-| Licht | **Sternzeichen** | Lichtlinien verbinden die Getroffenen zu einem Sternzeichen. Dann leuchtet die ganze Fläche zwischen ihnen auf und trifft alles darin. | neu (A) |
-| Dunkelheit | **Schicksalsband** | Ein dunkles Band verbindet die Seelen von fünf Gegnern. Was einen von ihnen trifft, trifft die anderen mit. | neu (A) |
+| Wind | **Böenwurf** | Eine Böe wirft den ersten Gegner gegen den zweiten, der fliegt gegen den dritten: Die Gegner treffen sich gegenseitig wie Kegel. | gebaut 13.12. (B) |
+| Erde | **Prellstein** | Ein Fels prallt schwer von Gegner zu Gegner und wird mit jedem Aufprall größer. Der letzte Einschlag erschüttert alles ringsum. | gebaut 13.12. (A) |
+| Licht | **Sternzeichen** | Lichtlinien verbinden die Getroffenen zu einem Sternzeichen. Dann leuchtet die ganze Fläche zwischen ihnen auf und trifft alles darin. | gebaut 13.12. (A) |
+| Dunkelheit | **Schicksalsband** | Ein dunkles Band verbindet die Seelen von fünf Gegnern. Was einen von ihnen trifft, trifft die anderen mit. | gebaut 13.12. (A) |
+
+**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
+- **Rahmen der Form:** der Schaden der Form an den ersten Gegner und an jeden weiteren der Kette; drei Sprünge, ab Rang 4 und 7 je einer mehr, ab Rang 6 viel mehr und weiter.
+- **Grenzen:** Bosse werden nie geworfen, gestoßen oder zum Taumeln gebracht. Die Kältebrücke verbindet höchstens neun Gegner (acht Wände). Das Schicksalsband bindet mindestens fünf Gegner für fünf Sekunden; von jedem Treffer auf einen von ihnen gehen 60 % auf die anderen über, gleichmäßig verteilt (nicht 60 % auf jeden).
+- **Innerhalb des Rahmens gehalten:** Böenwurf, Prellstein und Sternzeichen treffen je Gegner schwächer als die Sprungklinge, weil sie stoßen, wachsen oder zusätzlich das Feld zwischen den Getroffenen treffen.
 
 ### Nova: der Ausbruch (Bogen 05)
 Ein Ring breitet sich vom Helden nach allen Seiten aus.

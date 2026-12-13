@@ -1765,7 +1765,8 @@ function ft_controller_tick() {
             if(global.ft_frame==3)ft_wesen_checks(pl);
             if(global.ft_frame==4)ft_geschoss_checks(pl);
             if(global.ft_frame==5)ft_faecher_checks(pl);
-            if(global.ft_frame==6){ft_strahl_checks(pl);global.ft_stage=13;global.ft_frame=0;}
+            if(global.ft_frame==6)ft_strahl_checks(pl);
+            if(global.ft_frame==7){ft_kette_checks(pl);global.ft_stage=13;global.ft_frame=0;}
             break;
         case 13: // test helpers of the options tab, then the end of the run
             if(global.ft_frame==1) {
@@ -2301,5 +2302,68 @@ function ft_strahl_checks(_pl) {
         "Schnitter: weak normal enemies die at once, the others are cursed; the soul of the dead flies to the hero and heals him ("+string(99999-a.hp)+", "+string(_pl.hp-h0)+")");
     ft_own_run(C.reap_curse_s);
     ft_check(array_length(fm_state().fx)==0,"Schnitter: the curse ends after its time");
+    ft_clear();fm_reset();global.active_spells=keep_a;global.passive_spells=keep_p;_pl.crit_chance=keep_c;global.round_seconds=keep_t;_pl.hp=keep_hp;_pl.x=keep_x;_pl.y=keep_y;apply_passives(_pl);
+}
+/// K62, form Kette (scripts/form_kette): catalogue and card, then what each of the seven abilities does.
+function ft_kette_checks(_pl) {
+    var keep_x=_pl.x,keep_y=_pl.y,lane=ft_free_lane(340,56);_pl.x=lane[0];_pl.y=lane[1]; // open ground for what pushes, rolls and carries
+    var keep_a=global.active_spells,keep_p=global.passive_spells,keep_c=_pl.crit_chance,keep_t=global.round_seconds,keep_hp=_pl.hp,hx=_pl.x,hy=_pl.y,C=fm_kette_cfg();
+    _pl.crit_chance=0;
+    var FA=[630,631,103,633,634,635,636],okf=true;for(var i=0;i<7;i++)if(fm_fassung(404,i)!=FA[i])okf=false;
+    var ic=spell_icon_source(634),vt=spell_values_text(634,1);
+    ft_check(okf && fm_own(630) && fm_own(636) && !fm_own(404) && !fm_own(103) && spell_title(404)=="Sprungklinge" && spell_title(635)=="Sternzeichen" && is_array(ic) && ic[1]==5 && string_pos("Aufprall",vt)>0,
+        "Kette: every element has an ability of its own, with its icon and its numbers; Blitz stays the Kettenblitz");
+    // --- Sprungklinge
+    ft_clear();var a=ft_spawn_dummy(hx+100,hy),b=ft_spawn_dummy(hx+200,hy),c=ft_spawn_dummy(hx+300,hy),d=ft_spawn_dummy(hx+400,hy),e=ft_spawn_dummy(hx+500,hy),z=ft_spawn_dummy(hx+100,hy+250);
+    var f=ft_own_cast(404,-1,a),none=is_struct(f) && f.mode==-1 && a.hp==99999;ft_own_run(.25);var first=a.hp<99999 && b.hp==99999;ft_own_run(1);
+    ft_check(none && first && abs((99999-a.hp)-(99999-d.hp))<.01 && abs((99999-b.hp)-(99999-c.hp))<.01 && b.hp<99999 && e.hp==99999 && z.hp==99999 && a.rx_el==-1,
+        "Sprungklinge: the blade flies to the first enemy and bounces on to three more; each is struck alike, nobody else ("+string(99999-a.hp)+")");
+    ft_own_run(.5);var gone=array_length(fm_state().fx)==0;
+    fm_reset();global.active_spells=[];repeat(6)learn_spell(404);var en=spell_entry(404);en.cooldown_timer=0;_pl.crit_chance=0;cast_spell(en,a);
+    var F=fm_state().fx,more=array_length(F)>0 && F[array_length(F)-1].left>5;
+    ft_check(gone && more,"Sprungklinge: it is gone after its last hit; from rank 6 on it bounces far more often");
+    // --- Lunte
+    ft_clear();a=ft_spawn_dummy(hx+100,hy);b=ft_spawn_dummy(hx+200,hy);c=ft_spawn_dummy(hx+300,hy);d=ft_spawn_dummy(hx+400,hy);var s=ft_spawn_dummy(hx+400,hy+30);z=ft_spawn_dummy(hx+100,hy+250);
+    f=ft_own_cast(404,0,a);ft_own_run(1);var creep=f.mode==0 && f.st==0 && a.hp==99999 && array_length(f.linked)>=2;ft_own_run(1.6);
+    ft_check(creep && a.hp<99999 && abs((99999-a.hp)-(99999-d.hp))<.01 && abs((99999-b.hp)-(99999-c.hp))<.01 && abs((99999-s.hp)/(99999-d.hp)-C.fuse_splash/C.fuse_part)<.02 && a.burn_time>0 && s.burn_time>0 && z.hp==99999 && a.rx_el==0,
+        "Lunte: the fuse creeps from enemy to enemy and strikes nobody; at its end all it linked go up, those beside them take a part, and all burn ("+string(99999-a.hp)+", "+string(99999-s.hp)+")");
+    ft_own_run(.6);gone=array_length(fm_state().fx)==0;
+    // --- Kaeltebruecke
+    ft_clear();a=ft_spawn_dummy(hx+100,hy);b=ft_spawn_dummy(hx+200,hy);c=ft_spawn_dummy(hx+300,hy);d=ft_spawn_dummy(hx+400,hy);z=ft_spawn_dummy(hx+100,hy+250);
+    f=ft_own_cast(404,1,a);ft_own_run(1.3);
+    var grown=f.mode==1 && f.st==1 && array_length(f.walls)==3 && a.hp<99999 && abs((99999-a.hp)-(99999-d.hp))<.01 && a.slow_time>0 && a.slow_factor<=C.ice_chill && z.hp==99999 && a.rx_el==1;
+    var w=ft_spawn_dummy(hx+250,hy+4),q=ft_spawn_dummy(hx+250,hy+90);ft_own_run(.1);
+    ft_check(gone && grown && w.hp==99999 && abs(w.knock_vy)>1 && w.slow_time>0 && q.knock_vy==0 && q.slow_time<=0,
+        "Kaeltebruecke: the frost strikes and slows each enemy of its chain; between them a wall of ice stands that pushes back who touches it, without striking ("+string(99999-a.hp)+")");
+    ft_own_run(C.ice_wall_s+.6);
+    ft_check(array_length(fm_state().fx)==0,"Kaeltebruecke: the wall is gone after its time");
+    // --- Boeenwurf
+    ft_clear();a=ft_spawn_dummy(hx+100,hy);b=ft_spawn_dummy(hx+200,hy);c=ft_spawn_dummy(hx+300,hy);d=ft_spawn_dummy(hx+400,hy);z=ft_spawn_dummy(hx+100,hy+250);
+    f=ft_own_cast(404,3,a);ft_own_run(.3);var one=99999-a.hp,thrown=f.mode==3 && one>0 && b.hp==99999;ft_own_run(1.5);
+    ft_check(thrown && a.x>hx+150 && b.x>hx+250 && c.x>hx+350 && d.x>=hx+400 && abs((99999-a.hp)-2*one)<.01 && abs((99999-d.hp)-2*one)<.01 && abs((99999-b.hp)-(99999-c.hp))<.01 && z.hp==99999 && a.rx_el==3,
+        "Boeenwurf: the gust strikes the first enemy and throws it at the second, that one at the third; everyone is struck as the gust reaches him and as he lands ("+string(one)+", "+string(99999-a.hp)+")");
+    ft_own_run(.5);gone=array_length(fm_state().fx)==0;
+    // --- Prellstein
+    ft_clear();a=ft_spawn_dummy(hx+100,hy);b=ft_spawn_dummy(hx+200,hy);c=ft_spawn_dummy(hx+300,hy);d=ft_spawn_dummy(hx+400,hy);s=ft_spawn_dummy(hx+400,hy+40);z=ft_spawn_dummy(hx+100,hy+250);
+    f=ft_own_cast(404,4,a);ft_own_run(1.7);var ra=99999-a.hp;
+    ft_check(gone && f.mode==4 && f.hops==4 && ra>0 && abs((99999-b.hp)/ra-(C.rock_part+C.rock_grow)/C.rock_part)<.02 && abs((99999-c.hp)/ra-(C.rock_part+C.rock_grow*2)/C.rock_part)<.02 && abs((99999-s.hp)/ra-C.rock_end_part/C.rock_part)<.02 && d.hit_stun>=C.rock_stun && z.hp==99999 && a.rx_el==4,
+        "Prellstein: the rock strikes harder with every bounce; its last impact strikes and staggers all round it ("+string(ra)+", "+string(99999-b.hp)+", "+string(99999-s.hp)+")");
+    ft_own_run(.6);gone=array_length(fm_state().fx)==0;
+    // --- Sternzeichen
+    ft_clear();a=ft_spawn_dummy(hx+100,hy);b=ft_spawn_dummy(hx+220,hy);c=ft_spawn_dummy(hx+220,hy+120);d=ft_spawn_dummy(hx+100,hy+120);z=ft_spawn_dummy(hx+100,hy+330);
+    f=ft_own_cast(404,5,a);var guard=0;while(f.st==0 && guard<60){ft_own_run(.05);guard++;}
+    var star=99999-a.hp,whole=f.mode==5 && f.st==1 && star>0 && abs((99999-d.hp)-star)<.01 && array_length(f.hull)==4;
+    var m=ft_spawn_dummy(hx+160,hy+60),o=ft_spawn_dummy(hx+310,hy+60);ft_own_run(.5);
+    ft_check(gone && whole && f.st==2 && m.hp<99999 && o.hp==99999 && z.hp==99999 && abs((99999-a.hp)/(99999-m.hp)-(C.sign_part+C.sign_field)/C.sign_field)<.02 && a.rx_el==5,
+        "Sternzeichen: the lines link the struck into a sign; then the field between them flares and strikes all in it, nobody outside ("+string(star)+", "+string(99999-m.hp)+")");
+    ft_own_run(.7);gone=array_length(fm_state().fx)==0;
+    // --- Schicksalsband
+    ft_clear();a=ft_spawn_dummy(hx+100,hy);b=ft_spawn_dummy(hx+180,hy);c=ft_spawn_dummy(hx+260,hy);d=ft_spawn_dummy(hx+340,hy);e=ft_spawn_dummy(hx+420,hy);z=ft_spawn_dummy(hx+100,hy+250);
+    f=ft_own_cast(404,6,a);var tied=is_struct(f) && f.mode==6 && array_length(f.links)==5 && a.hp<99999 && abs((99999-a.hp)-(99999-e.hp))<.01 && z.hp==99999 && a.rx_el==6;
+    ft_own_run(.1);var ha=a.hp,hb=b.hp,he=e.hp;a.hp-=100;ft_own_run(.05);var lb=hb-b.hp,le=he-e.hp,a1=a.hp;ft_own_run(.3);
+    ft_check(gone && tied && lb>0 && abs(lb-le)<.01 && lb<100 && a1==ha-100 && a.hp==a1 && abs((hb-b.hp)-lb)<.01 && z.hp==99999,
+        "Schicksalsband: what one of the linked loses, the others lose in part, once and not back and forth ("+string(lb)+" of 100)");
+    ft_own_run(C.band_s+.5);var hb2=b.hp;a.hp-=100;ft_own_run(.1);
+    ft_check(array_length(fm_state().fx)==0 && b.hp==hb2,"Schicksalsband: the band ends after its time");
     ft_clear();fm_reset();global.active_spells=keep_a;global.passive_spells=keep_p;_pl.crit_chance=keep_c;global.round_seconds=keep_t;_pl.hp=keep_hp;_pl.x=keep_x;_pl.y=keep_y;apply_passives(_pl);
 }

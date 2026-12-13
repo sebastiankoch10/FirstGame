@@ -114,6 +114,7 @@ FASSUNG={101:(401,0),103:(404,2),104:(405,1),123:(403,1),113:(406,5),114:(408,6)
 # untested) and have no choice ranks. Glutspur (122) is gone: Flaeche + Feuer is the Flaechenbrand. Seelenernte (121)
 # and Sturmtotem (124) are gone: Beschwoerung + Dunkelheit are the Nachtraben, Beschwoerung + Blitz is the Donnerluchs.
 OWN_FORM={
+ 404:dict(title='Sprungklinge',desc='Eine Klinge fliegt zum naechsten Gegner und springt von dort weiter von Gegner zu Gegner. Jeder Treffer zaehlt voll. Mit dem Rang springt sie oefter, ab Rang 6 viel oefter und weiter.'),
  403:dict(title='Stahllanze',desc='Eine Lanze aus Stahl stoesst in einem Augenblick durch die ganze Linie und trifft jeden darauf. Ab Rang 6 doppelt so breit und weiter.'),
  402:dict(title='Klingenfaecher',desc='Vier Messer fliegen im Faecher; jedes trifft den ersten Gegner auf seiner Bahn. Ab Rang 5 fuenf, ab Rang 9 sechs Messer; ab Rang 6 fliegen sie durch normale Gegner hindurch.'),
  401:dict(title='Spuerklinge',desc='Eine Klinge sucht sich den staerksten Gegner in Reichweite und fliegt in Kurven an den kleinen vorbei. Ab Rang 5 zwei, ab Rang 9 drei Klingen; ab Rang 6 fliegt jede danach weiter zum naechsten Starken.'),
@@ -122,6 +123,12 @@ OWN_FORM={
  407:dict(title='Dornenfeld',desc='Stahlspitzen stossen drei Sekunden lang in einem Kreis aus dem Boden und treffen jede halbe Sekunde alle Gegner darin. Ab Rang 6 fast doppelt so gross.'),
 }
 OWN={
+ (404,0):dict(title='Lunte',desc='Eine Zuendschnur kriecht am Boden von Gegner zu Gegner. Ist sie am Ende, explodieren alle Verbundenen nacheinander; wer daneben steht, wird mitgetroffen, und alle brennen. Mit dem Rang verbindet sie mehr Gegner, ab Rang 6 viel mehr.'),
+ (404,1):dict(title='Kaeltebruecke',desc='Frost waechst als Kamm aus Kristallen von Gegner zu Gegner und trifft und bremst jeden. Der Kamm bleibt vier Sekunden als Eiswand stehen: normale Gegner prallen daran ab. Mit dem Rang waechst er weiter, ab Rang 6 viel weiter.'),
+ (404,3):dict(title='Boeenwurf',desc='Eine Boe wirft den ersten Gegner gegen den zweiten, der fliegt gegen den dritten: Kegeln mit der Horde. Jeder Aufprall trifft beide. Bosse werden nur getroffen, nicht geworfen. Mit dem Rang fliegen mehr, ab Rang 6 viel mehr.'),
+ (404,4):dict(title='Prellstein',desc='Ein Fels prallt schwer von Gegner zu Gegner und wird mit jedem Aufprall groesser und staerker. Sein letzter Einschlag erschuettert alle ringsum. Mit dem Rang prallt er oefter, ab Rang 6 viel oefter.'),
+ (404,5):dict(title='Sternzeichen',desc='Lichtlinien verbinden die Getroffenen zu einem Sternbild. Dann leuchtet die ganze Flaeche dazwischen auf und trifft alle darin. Mit dem Rang bekommt das Bild mehr Sterne, ab Rang 6 viel mehr.'),
+ (404,6):dict(title='Schicksalsband',desc='Ein dunkles Band verbindet fuenf Sekunden lang die Seelen von fuenf Gegnern: Was einen von ihnen trifft, trifft zum Teil auch die anderen. Ab Rang 6 bindet es viel mehr Gegner.'),
  (403,0):dict(title='Flammenpeitsche',desc='Eine Peitsche aus Feuer schlaegt ueber die Linie. Wo sie den Boden trifft, bleibt drei Sekunden ein brennender Streifen liegen, der alle darauf immer wieder trifft und entzuendet. Ab Rang 6 doppelt so breit und weiter.'),
  (403,2):dict(title='Blitzschneise',desc='Erst eine duenne Linie weit ueber das Bild als Vorwarnung, eine Sekunde spaeter ein gewaltiger Schlag entlang dieser Linie, der normale Gegner betaeubt. Ab Rang 6 doppelt so breit und weiter.'),
  (403,3):dict(title='Schnittwind',desc='Zehn duenne Windschnitte jagen dicht hintereinander ueber die Linie: viele kleine, schnelle Treffer statt eines grossen, und jeder schiebt die Gegner ein Stueck zurueck. Ab Rang 6 doppelt so breit und weiter.'),

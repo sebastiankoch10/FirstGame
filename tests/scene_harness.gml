@@ -52,6 +52,10 @@ function sc_dummy(_x,_y,_move,_tough=true) {
 function sc_own_dummies(_form,_el) {
     var hx=global.sc_cx,hy=global.sc_cy,pl=ObjectPlayer;pl.hp=pl.max_hp;
     switch(_form) {
+        case 404: // Kette: a loose zigzag the chain can wander along, two more for the higher ranks, one far behind the hero
+            {var Q=[[90,0],[160,50],[235,-10],[290,60],[240,-100],[150,-90],[-110,30]];
+            for(var i=0;i<7;i++){var e=sc_dummy(hx+Q[i][0],hy+Q[i][1],false);if(instance_exists(e) && _el!=3)e.sc_pin=[hx+Q[i][0],hy+Q[i][1]];}} // the gust throws them: no pin
+            break;
         case 403: // Strahl: a row along the line, two beside it, four around (the mirrored beam), two weak ones for the scythe
             for(var i=0;i<6;i++){var px=hx+70+i*42,py=hy+((i mod 3)-1)*5,free=_el==4,e=sc_dummy(px,py,false);
                 if(instance_exists(e)){if(!free)e.sc_pin=[px,py];if(_el==6 && (i==2 || i==4)){e.max_hp=20;e.hp=20;}}} // the rift draws them in; the scythe fells the weak
