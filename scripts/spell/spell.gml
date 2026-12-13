@@ -7,7 +7,7 @@ enum SPELL_TYPE {
 }
 
 enum SPELL {
-    // Active (pool since 02.12.2026: these six and AB3_* 119-124 in scripts/abilities_v3)
+    // Active (pool since 02.12.2026: these six and AB3_* 119, 120, 123 in scripts/abilities_v3)
     FIREBALL=101,LIGHTNING=103,FROST_NOVA=104,STARFALL=113,GRAVITY=114,VERDICT=118,
     // Passive since 28.11. (scripts/passives_v3): healing, shields, control, companions; 307-312 as PV3_* there
     RENEWAL=301,BURST_SHIELD=302,LIFE_SHIELD=303,FROST_AURA=304,STAG=305,FAIRY=306
@@ -69,7 +69,7 @@ function apply_attack_damage(_target, _amount, _source, _sid=0) {
     _target.damage_number_timer = 30;
     _target.damage_number_y = -20;
 
-    if(_sid==0){weapon_element_hit(_target,actual_damage);ab3_overload(_target,actual_damage);combo_thunder_hit(_target,actual_damage);rx_weapon_hit(_target,actual_damage,_source);} // reactions: the weapon sets them off
+    if(_sid==0){weapon_element_hit(_target,actual_damage);combo_thunder_hit(_target,actual_damage);rx_weapon_hit(_target,actual_damage,_source);} // reactions: the weapon sets them off
     else if(_sid>0 && instance_exists(_target)){rx_mark(_target,_sid);rx_fused_hit(_target,_sid,actual_damage);fm_hit(_target,_sid,actual_damage);} // the spell leaves its element; a fusion sets its pair off // element of the large talent node (scripts/weapon_elements): ignite, freeze, arc
     hit_reaction(_target,_source,_sid);
     fx_hit(_target,_source,_sid,critical); // overhaul hit sparks (visual only)

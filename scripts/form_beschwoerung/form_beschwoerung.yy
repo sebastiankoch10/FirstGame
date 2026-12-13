@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"form_beschwoerung",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"form_beschwoerung",
+  "parent":{
+    "name":"Zauber",
+    "path":"folders/Skripte/Zauber.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

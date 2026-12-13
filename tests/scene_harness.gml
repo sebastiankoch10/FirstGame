@@ -58,6 +58,13 @@ function sc_own_dummies(_form,_el) {
             for(var i=0;i<4;i++)sc_dummy(hx+lengthdir_x(210,i*90+40),hy+lengthdir_y(150,i*90+40),true);
             if(_el==6)pl.hp=max(1,pl.max_hp*.5); // the souls have something to heal
             break;
+        case 410: // Beschwoerung: a dense group that stands, a strong one apart, weak ones for the worm and the ravens, three that walk in
+            for(var i=0;i<5;i++){var px=hx+120+lengthdir_x(22,i*72),py=hy+lengthdir_y(22,i*72),e=sc_dummy(px,py,false);if(instance_exists(e))e.sc_pin=[px,py];}
+            var big=sc_dummy(hx-110,hy-30,false);if(instance_exists(big)){big.sc_pin=[hx-110,hy-30];big.hp=1999999;big.max_hp=1999999;}
+            if(_el==4 || _el==6)for(var i=0;i<3;i++){var wk=sc_dummy(hx+120+lengthdir_x(40,i*120+40),hy+lengthdir_y(40,i*120+40),false,false);if(instance_exists(wk)){wk.max_hp=_el==4 ? 90 : 12;wk.hp=wk.max_hp;}}
+            for(var i=0;i<3;i++)sc_dummy(hx+lengthdir_x(230,i*120+20),hy+lengthdir_y(160,i*120+20),true);
+            if(_el==5)pl.hp=max(1,pl.max_hp*.5); // the crane has something to heal
+            break;
     }
 }
 function sc_setup() {
@@ -107,9 +114,9 @@ function sc_drive(_t) {
     } else if(SC_SCENE=="spell") {
         pl.weapon_cooldown=99999;pl.class_pending=0;sc_cast(_t);
     } else if(SC_SCENE=="spellsheet") {
-        // the 11 active abilities of before (SPELL_SHEET in record_scene.py) at SC_SPELL_LEVEL, one per 90 frames: cleared at 0, cast at 5
+        // the 9 active abilities of before (SPELL_SHEET in record_scene.py) at SC_SPELL_LEVEL, one per 90 frames: cleared at 0, cast at 5
         pl.weapon_cooldown=99999;pl.class_pending=0;
-        static ids=[101,103,104,113,114,118,119,120,121,123,124];
+        static ids=[101,103,104,113,114,118,119,120,123];
         var k=_t div 90,o=_t mod 90;if(k>=array_length(ids))return;
         if(o==0){global.spell_fields=[];global.spell_bursts=[];global.tech_fx=[];global.spell_particles=[];with(ObjectFireball)instance_destroy();with(ObjectLightningball)instance_destroy();}
         if(o==5){var target=noone;for(var i=0;i<array_length(global.sc_dummies);i++)if(instance_exists(global.sc_dummies[i])){target=global.sc_dummies[i];break;}
@@ -570,17 +577,14 @@ function sc_tech_tick(_f) {
     }
     pl.weapon_cooldown=99999;pl.class_pending=0;
     if(o==380 || o==420)shot(S,"Aura-Schild, Beschwoerung - Splitterschild, Hirschgeist, Lichtfee",o==380 ? "a" : "b");
-    // figures of the technique book (K46): the companions of the discharges (no damage, no strikes) and the storm totem
+    // figures of the technique book (K46): the companions of the discharges (no damage, no strikes)
     if(o==430){var xs=[-170,-100,100,170,0],ys=[50,70,70,50,-110],st=["golem","wolf","phoenix","eagle","falcon"],el=[1,1,0,2,-1];
-        for(var i=0;i<5;i++)spell_field_add(-3,"cx_ally",pl.x+xs[i],pl.y+ys[i],80,0,2,1,{style:st[i],every:99,el:el[i]});
-        if(instance_exists(global.sc_dummies[0]))cast_spell({id:124,level:6,cooldown:0,cooldown_timer:0},noone);}
+        for(var i=0;i<5;i++)spell_field_add(-3,"cx_ally",pl.x+xs[i],pl.y+ys[i],80,0,2,1,{style:st[i],every:99,el:el[i]});}
     if(o==436)shot(S,"Beschwoerung - Erscheinen der Begleiter","0,1 s");
-    if(o==470 || o==500)shot(S,"Beschwoerung - Begleiter der Entladungen, Sturmtotem",o==470 ? "a" : "b");
+    if(o==470 || o==500)shot(S,"Beschwoerung - Begleiter der Entladungen",o==470 ? "a" : "b");
     if(o==540)shot(S,"Vergehen - Begleiter der Entladungen","Ende");
-    // Seelenernte (Flug in arcane to the far dummy) and the stone fist of Bebenschritt (Fall, Einschlag, Staubkranz)
-    if(o==560 && instance_exists(global.sc_dummies[0])){var d0=global.sc_dummies[0];spell_field_add(AB3_SOULS,"souls",pl.x,pl.y-20,50,1,3,4,{target:d0,arrived:false});
-        spell_field_add(AB3_QUAKE,"fist",pl.x+90,pl.y+20,70,1,.9,5);}
-    if(o==572)shot(S,"Flug - Seelenernte","Flug");
+    // the stone fist of Bebenschritt (Fall, Einschlag, Staubkranz)
+    if(o==560)spell_field_add(AB3_QUAKE,"fist",pl.x+90,pl.y+20,70,1,.9,5);
     if(o==584)shot(S,"Fall - Bebenschritt Faust","Fall");
     if(o==594)shot(S,"Einschlag, Staubkranz - Bebenschritt Faust","Einschlag");
     // second delivery of Codex (K46, 04.12.2026): the crack of Bebenschritt, Gletscher and Erdung, the nova ring of Notwehr,

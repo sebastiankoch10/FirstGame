@@ -926,7 +926,7 @@ function ft_controller_tick() {
             // --- pool and slots
             ft_check(!variable_global_exists("spell_legacy_mode") && spell_slot_limit(true)==3 && spell_slot_limit(false)==3,"three active and three passive slots (04.12.2026, four since 02.12.)");
             var pool_a=0,pool_p=0,own_n=0,cat=spell_catalog();for(var i=0;i<array_length(cat);i++){if(fm_own(cat[i].id))own_n++;if(spell_in_pool(cat[i])){if(cat[i].type==1)pool_a++;else pool_p++;}}
-            ft_check(pool_a==10 && pool_p==5 && array_length(cat)==38+own_n && own_n>=12,"the pool offers the ten active and five passive forms (K54, 10.12.2026); 23 abilities of before stay as their Fassungen, the rest are abilities of their own (K62, "+string(own_n)+")");
+            ft_check(pool_a==10 && pool_p==5 && array_length(cat)==36+own_n && own_n>=12,"the pool offers the ten active and five passive forms (K54, 10.12.2026); 21 abilities of before stay as their Fassungen, the rest are abilities of their own (K62, "+string(own_n)+")");
             global.choice_rng=4711;var outside=0,seen_ids=[];
             repeat(60){spell_choices_v2("chest");for(var i=0;i<array_length(global.spell_options);i++){var oid=global.spell_options[i].id;if(oid>0){if(!spell_in_pool(GetSpellData(oid)))outside++;if(!array_contains(seen_ids,oid))array_push(seen_ids,oid);}}}
             global.game_paused=false;global.chest_collected=false;global.levelup_active=false;global.spell_options=[];
@@ -1398,16 +1398,16 @@ function ft_controller_tick() {
             }
             break;
         }
-        case 17: { // eleven new abilities (scripts/abilities_v3; Glutspur 122 is gone since K62): every change of every choice rank, with its own trigger
-            var f=global.ft_frame,SIDS=[119,120,121,123,124,307,308,309,310,311,312];
+        case 17: { // nine abilities of 02.12.2026 (scripts/abilities_v3; Glutspur 122, Seelenernte 121 and Sturmtotem 124 are gone since K62): every change of every choice rank, with its own trigger
+            var f=global.ft_frame,SIDS=[119,120,123,307,308,309,310,311,312];
             if(f==1){
                 var kept=true;for(var i=0;i<array_length(SIDS);i++)if(!is_struct(GetSpellData(SIDS[i])))kept=false;
-                ft_check(kept && array_length(troom_spell_ids(true))==10 && array_length(troom_spell_ids(false))==5,"eleven abilities of 02.12.2026 stay as Fassungen; the pool and the test room hold the 10 + 5 forms (K54)");
+                ft_check(kept && array_length(troom_spell_ids(true))==10 && array_length(troom_spell_ids(false))==5,"nine abilities of 02.12.2026 stay as Fassungen; the pool and the test room hold the 10 + 5 forms (K54)");
                 global.ft_nc=0;global.ft_nf=0;global.ft_nfail="";global.ft_nmark=false;global.ft_nx=pl.x;global.ft_ny=pl.y;dev_cheats().god=false;
             }
             if(f>=2) {
                 var c=global.ft_nc;
-                if(c>=66){ft_check(global.ft_nfail=="","new abilities: all 66 changes work with their trigger and leave their trace"+(global.ft_nfail=="" ? "" : " (missing: "+global.ft_nfail+")"));
+                if(c>=54){ft_check(global.ft_nfail=="","new abilities: all 54 changes work with their trigger and leave their trace"+(global.ft_nfail=="" ? "" : " (missing: "+global.ft_nfail+")"));
                     ft_clear();global.active_spells=[];global.passive_spells=[];spell_variant_reset();ab3_reset();global.spell_fields=[];global.spell_pillars=[];pl.x=global.ft_nx;pl.y=global.ft_ny;pl.hp=pl.max_hp;dev_cheats().god=false;
                     global.ft_stage=18;global.ft_frame=0;break;}
                 var sid=SIDS[c div 6],rank=3*((c mod 6) div 2+1),ab=(c mod 2)==0 ? "a" : "b",vf=global.ft_nf,act=sid<300;
@@ -1416,8 +1416,8 @@ function ft_controller_tick() {
                     ft_clear();global.spell_fields=[];global.spell_pillars=[];spell_variant_reset();ab3_reset();pl.x=global.ft_nx;pl.y=global.ft_ny;pl.hp=pl.max_hp;pl.dodge_timer=0;pl.dodge_cooldown=0;
                     var d=GetSpellData(sid),e0={id:sid,name:d.name,type:act ? "active" : "passive",level:rank,cooldown:0,cooldown_timer:0};
                     global.active_spells=act ? [e0] : [];global.passive_spells=act ? [] : [e0];spell_variant_set(sid,rank,ab);apply_passives(pl);global.ft_nmark=false;
-                    // a ring of sturdy enemies to the right and around; Seelenernte gets weak ones that die
-                    for(var k=0;k<10;k++){var e=population_spawn_enemy_base(pl.x+40+(k mod 5)*22,pl.y-40+(k div 5)*60);e.max_hp=(sid==121 && k<9) ? 1 : 50000;e.hp=e.max_hp;e.damage=1;}
+                    // a ring of sturdy enemies to the right and around
+                    for(var k=0;k<10;k++){var e=population_spawn_enemy_base(pl.x+40+(k mod 5)*22,pl.y-40+(k div 5)*60);e.max_hp=50000;e.hp=e.max_hp;e.damage=1;}
                     var el=population_spawn_enemy_base(pl.x+120,pl.y);elite_force(el,[]);el.max_hp=50000;el.hp=el.max_hp;el.damage=1;
                     if(act){var tg=combat_nearest(pl,600);cast_spell(global.active_spells[0],instance_exists(tg) ? tg : noone);}
                 }
@@ -1425,9 +1425,6 @@ function ft_controller_tick() {
                 if(vf==2 || vf==20){spell_event_roll(pl);pl.dodge_timer=0;}
                 if(sid==119)global.ab3.whirl_t=max(global.ab3.whirl_t,2); // the blades keep turning through the combo finishes
                 if(vf==4 || vf==8 || vf==12 || vf==16 || vf==24 || vf==28){spell_event_combo(pl);}
-                if(sid==121 && vf==3)with(ObjectMonster)if(max_hp<=1)apply_attack_damage(id,10,pl,0);
-                if(sid==124 && key=="two" && vf==10){pl.x+=120;global.active_spells[0].cooldown_timer=0;cast_spell(global.active_spells[0],noone);pl.x-=120;} // the second pole where the hero went, the first stays
-                if(sid==121 && key=="raise" && vf==6)with(ObjectMonster)if(elite_is(id)){hp=0;}
                 // passives: the enemies stand at the hero and hit her; the golem slams around itself (50 px), so for it they
                 // stand at the golem wherever its own spot is (the kinds of the spawned enemies are random, so were their paths)
                 if(!act && vf>=6 && vf<=40 && vf mod 6==0){var stx=pl.x+20,sty=pl.y;if(sid==311){var gls=ab3_pv_state().golems;if(array_length(gls)>0 && gls[0].hp>0){stx=round(gls[0].x);sty=round(gls[0].y);}}
@@ -1441,12 +1438,8 @@ function ft_controller_tick() {
                     case "trench":case "after":case "stone":mk=hasf("quake") || (variable_instance_exists(pl,"stone_until") && pl.stone_until>global.round_seconds);break;
                     case "crater":case "quake":mk=A.rolls>0;break;
                     case "fist":mk=hasf("fist");break;
-                    case "three":case "hunger":case "thread":case "shield":mk=hasf("souls") || A.souls>0;break;
-                    case "curse":mk=hasf("cursering") || hasf("souls");break;
-                    case "raise":mk=hasf("summon");break;
                     case "trident":var n=0;for(var i=0;i<array_length(F);i++)if(F[i].kind=="flance")n++;if(n>=3)mk=true;break;
                     case "glacier":mk=hasf("frost") || hasf("flance");break;
-                    case "two":mk=array_length(A.totems)==2 && abs(A.totems[1].x-A.totems[0].x-120)<1 && A.totems[0].t>0;break; // user 08.12.2026
                     case "second":mk=sid==311 ? array_length(ab3_pv_state().golems)==2 : true;break;
                     default:mk=true;
                 }
@@ -1768,7 +1761,8 @@ function ft_controller_tick() {
         }
         case 22: // K62, the abilities of their own of the forms (scripts/form_<key>), one form per frame; once
             if(global.ft_frame==1)ft_flaeche_checks(pl);
-            if(global.ft_frame==2){ft_nova_checks(pl);global.ft_stage=13;global.ft_frame=0;}
+            if(global.ft_frame==2)ft_nova_checks(pl);
+            if(global.ft_frame==3){ft_wesen_checks(pl);global.ft_stage=13;global.ft_frame=0;}
             break;
         case 13: // test helpers of the options tab, then the end of the run
             if(global.ft_frame==1) {
@@ -2012,4 +2006,81 @@ function ft_nova_checks(_pl) {
     ft_own_run(1.7);
     ft_check(f.mode==6 && took && abs(_pl.hp-(h0+2*C.soul_heal))<.01 && array_length(fm_state().fx)==0,"Seelensog: the ring takes life from everyone, the soul lights fly back and heal the hero ("+string(ds)+", "+string(_pl.hp-h0)+")");
     ft_clear();fm_reset();global.active_spells=keep_a;global.passive_spells=keep_p;_pl.crit_chance=keep_c;global.round_seconds=keep_t;_pl.hp=keep_hp;apply_passives(_pl);
+}
+/// K62, form Beschwoerung (scripts/form_beschwoerung): catalogue and card, then what each of the eight creatures does.
+function ft_wesen_checks(_pl) {
+    var keep_a=global.active_spells,keep_p=global.passive_spells,keep_c=_pl.crit_chance,keep_t=global.round_seconds,keep_hp=_pl.hp,hx=_pl.x,hy=_pl.y,C=fm_wesen_cfg();
+    _pl.crit_chance=0;
+    var okf=true;for(var i=0;i<7;i++)if(fm_fassung(410,i)!=690+i)okf=false;
+    var ic=spell_icon_source(692),vt=spell_values_text(694,1);
+    ft_check(okf && fm_own(690) && fm_own(696) && !fm_own(410) && is_undefined(GetSpellData(124)) && is_undefined(GetSpellData(121)) && spell_title(410)=="Eisenwaechter" && spell_title(692)=="Donnerluchs"
+        && is_array(ic) && ic[1]==3 && string_pos("Ausbruch",vt)>0,
+        "Beschwoerung: every element has a creature of its own, with its icon and its numbers; Sturmtotem and Seelenernte are gone");
+    var M=wesen_maps(),names=["waechter","kroete","wolf","luchs","falke","wurm","kranich","rabe"],okm=true;
+    for(var i=0;i<array_length(names);i++){var fg=M[$ names[i]];if(!is_struct(fg) || array_length(fg.frames)<2 || array_length(wesen_runs(names[i],0))<10)okm=false;}
+    ft_check(okm,"Beschwoerung: the eight figures have their tone maps with at least two frames each");
+    // --- Eisenwaechter
+    ft_clear();var a=ft_spawn_dummy(hx+60,hy),b=ft_spawn_dummy(hx+150,hy),c=ft_spawn_dummy(hx+400,hy),el=ft_spawn_dummy(hx+150,hy+20);elite_force(el,[]);
+    var f=ft_own_cast(410,-1,a);ft_own_run(.05);
+    var gb=spell_enemy_goal(b),gc=spell_enemy_goal(c),ge=spell_enemy_goal(el);
+    ft_check(is_struct(f) && f.mode==-1 && abs(f.x-(hx+C.guard_ahead))<.01 && fm_lure_on() && is_struct(gb) && gb.x==f.x && is_undefined(gc) && is_undefined(ge),
+        "Eisenwaechter: stands ahead of the hero; normal enemies near it go for it, far ones and elites do not");
+    var hits=0,last=a.hp;repeat(66){ft_own_run(.05);if(a.hp<last){hits++;last=a.hp;}}
+    ft_check(hits>=2 && hits<=3 && b.hp==99999 && a.rx_el==-1,"Eisenwaechter: a heavy blow every 1.2 seconds to everyone in its reach, no element ("+string(hits)+" blows, "+string(99999-a.hp)+")");
+    ft_own_run(5.5);
+    ft_check(array_length(fm_state().fx)==0 && !fm_lure_on(),"Eisenwaechter: it goes after its time and lures no more");
+    // --- Lavakroete
+    ft_clear();a=ft_spawn_dummy(hx+150,hy);ft_spawn_dummy(hx+170,hy);ft_spawn_dummy(hx+150,hy+20);b=ft_spawn_dummy(hx-150,hy);
+    f=ft_own_cast(410,0,a);ft_own_run(.6);var fly=array_length(f.blobs)==1 && a.hp==99999;ft_own_run(.55);
+    ft_check(f.mode==0 && fly && array_length(f.puds)==1 && a.hp<99999 && a.burn_time>0 && a.burn_spell_id==690 && a.rx_el==0 && b.hp==99999,
+        "Lavakroete: it spits into the densest group; the puddle harms and ignites who stands in it ("+string(99999-a.hp)+")");
+    _pl.x+=260;ft_own_run(.5);var near=point_distance(f.x,f.y,_pl.x,_pl.y)<50;_pl.x=hx;ft_own_run(12);
+    ft_check(near && array_length(fm_state().fx)==0,"Lavakroete: it hops after the hero; it and its puddles end");
+    // --- Winterwoelfe
+    ft_clear();a=ft_spawn_dummy(hx+70,hy+40);b=ft_spawn_dummy(hx+80,hy);b.hp=500000;b.max_hp=500000;
+    f=ft_own_cast(410,1,a);ft_own_run(.3);var first=f.tgt==b.id;ft_own_run(.6);var held=b.hit_stun>0 && b.hp<500000;ft_own_run(1.6);
+    ft_check(f.mode==1 && array_length(f.wolves)==C.wolf_n && first && held && b.elem_frozen_until>global.round_seconds-.5 && b.rx_el==1 && a.hp==99999,
+        "Winterwoelfe: the pack hunts the strongest enemy, holds it and freezes it after some bites ("+string(500000-b.hp)+")");
+    b.hp=1;ft_own_run(.7);var dead=b.hp<=0;ft_own_run(.6);
+    ft_check(dead && f.tgt==a.id,"Winterwoelfe: when the prey is dead the pack takes the next one");
+    // --- Donnerluchs
+    ft_clear();a=ft_spawn_dummy(hx+60,hy);b=ft_spawn_dummy(hx+120,hy+40);c=ft_spawn_dummy(hx+60,hy+90);
+    f=ft_own_cast(410,2,a);var E=[a,b,c],H=[99999,99999,99999],seq=[],twice=false;
+    repeat(140){ft_own_run(.05);for(var i=0;i<3;i++)if(E[i].hp<H[i]){H[i]=E[i].hp;if(array_length(seq)>0 && seq[array_length(seq)-1]==i)twice=true;array_push(seq,i);}}
+    ft_check(f.mode==2 && array_length(seq)>=11 && array_length(seq)<=13 && !twice && a.hp<99999 && b.hp<99999 && c.hp<99999 && a.shock_time>0 && a.rx_el==2,
+        "Donnerluchs: a jump every 0.6 seconds, each one a hit, never the same enemy twice in a row ("+string(array_length(seq))+" jumps)");
+    ft_clear();a=ft_spawn_dummy(hx+60,hy);f=ft_own_cast(410,2,a);ft_own_run(.5);var p1x=f.x,p1y=f.y;ft_own_run(.6);
+    ft_check(99999-a.hp>0 && (f.x!=p1x || f.y!=p1y) && f.jumps==2,"Donnerluchs: with one enemy alone it still lands at another place every time");
+    // --- Sturmfalke
+    ft_clear();a=ft_spawn_dummy(hx+90,hy);a.hp=200000;a.max_hp=200000;b=ft_spawn_dummy(hx+112,hy);c=ft_spawn_dummy(hx+400,hy);
+    f=ft_own_cast(410,3,a);ft_own_run(1.3);var d1=200000-a.hp,up=a.fm_lift>0 && a.hit_stun>0 && b.hp==99999;ft_own_run(.7);
+    ft_check(f.mode==3 && d1>0 && up && a.fm_lift==0 && 200000-a.hp>d1 && b.hp<99999 && c.hp==99999 && a.rx_el==3,
+        "Sturmfalke: it stoops on the strongest enemy, carries it up and lets it fall; the fall harms it and who stands beside ("+string(d1)+", "+string(200000-a.hp)+")");
+    // --- Sandwurm
+    ft_clear();a=ft_spawn_dummy(hx+100,hy);b=ft_spawn_dummy(hx+115,hy+10);var w=ft_spawn_dummy(hx+105,hy-12);el=ft_spawn_dummy(hx+90,hy+12);elite_force(el,[]);
+    f=ft_own_cast(410,4,a);w.hp=f.dmg*C.worm_part+2;w.max_hp=w.hp;el.max_hp=99999;el.hp=f.dmg*C.worm_part+2;
+    ft_own_run(.6);var warn=f.st==1 && a.hp==99999;ft_own_run(.3);
+    ft_check(f.mode==4 && warn && a.hp<99999 && b.hp<99999 && a.hit_stun>=.3 && (a.knock_vx!=0 || a.knock_vy!=0) && a.rx_el==4 && w.hp<=0 && variable_instance_exists(w,"fm_swallowed") && el.hp>0,
+        "Sandwurm: the ground warns, then the burst hits all round it and throws them back; one weak normal enemy is swallowed, an elite is not ("+string(99999-a.hp)+")");
+    var h1=a.hp;ft_own_run(2);
+    ft_check(a.hp<h1,"Sandwurm: it dives and bursts out again");
+    // --- Lichtkranich
+    ft_clear();a=ft_spawn_dummy(hx+100,hy);b=ft_spawn_dummy(hx-220,hy);_pl.hp=max(1,_pl.max_hp*.5);var h0=_pl.hp; // the crane stands 44 px beside the hero, away from the aim: a is the nearer one
+    f=ft_own_cast(410,5,a);ft_own_run(.8);var one=a.hp<99999 && b.hp==99999 && array_length(f.marks)==1 && a.rx_el==5;ft_own_run(.9);
+    ft_check(f.mode==5 && one && b.hp<99999 && _pl.hp>h0 && _pl.hp<=h0+1.5,
+        "Lichtkranich: its circle heals the hero; a feather harms and marks the nearest enemy, the next one flies to one without the mark ("+string(_pl.hp-h0)+")");
+    _pl.x+=300;var h2=_pl.hp;ft_own_run(.5);var out=_pl.hp==h2;_pl.x=hx;
+    ft_check(out,"Lichtkranich: outside its circle the hero is not healed");
+    // --- Nachtraben
+    ft_clear();a=ft_spawn_dummy(hx+80,hy);w=ft_spawn_dummy(hx+80,hy+50);f=ft_own_cast(410,6,a);ft_own_run(1.2);
+    var both=a.hp<99999 && w.hp<99999 && a.rx_el==6 && w.fm_raven_until>global.round_seconds;
+    w.hp=1;apply_attack_damage(w,50,_pl,-4);spell_event_kill(w);instance_destroy(w); // the death as ObjectMonster Step handles it
+    ft_check(f.mode==6 && both && array_length(f.birds)==C.raven_n+1,"Nachtraben: the flock spreads over the enemies, pecks and curses; a cursed enemy that dies becomes one more raven ("+string(array_length(f.birds))+")");
+    while(array_length(f.birds)<f.cap)array_push(f.birds,fm_ws_bird(hx,hy,array_length(f.birds),9));
+    ft_own_run(.7);var cur=a.fm_raven_until>global.round_seconds;a.hp=1;apply_attack_damage(a,50,_pl,-4);spell_event_kill(a);instance_destroy(a);
+    ft_check(cur && array_length(f.birds)==f.cap,"Nachtraben: the flock grows to eight ravens at most");
+    // --- rank 6: two creatures
+    ft_clear();a=ft_spawn_dummy(hx+60,hy);fm_reset();global.active_spells=[];repeat(6)learn_spell(410);var en=spell_entry(410);en.cooldown_timer=0;_pl.crit_chance=0;cast_spell(en,a);
+    ft_check(array_length(fm_state().fx)==2 && fm_state().fx[1].idx==1,"Beschwoerung: from rank 6 two creatures appear");
+    ft_clear();fm_reset();global.active_spells=keep_a;global.passive_spells=keep_p;_pl.crit_chance=keep_c;global.round_seconds=keep_t;_pl.hp=keep_hp;_pl.x=hx;_pl.y=hy;apply_passives(_pl);
 }

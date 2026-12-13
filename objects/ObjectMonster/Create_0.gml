@@ -35,4 +35,5 @@ hit_stun=0;stun_lockout=0;knock_vx=0;knock_vy=0;
 foe_heavy_on=false;fh_state=undefined;fh_cd=0; // heavy strike of elites, guards and guardians (scripts/foe_heavy)
 dormant=false;guardian_kind="";guardian_of=noone;guardian_wake_t=-1;rest_hp=0;run_guard=false;cull_extra=0; // guard places: resting group and its guardian (scripts/guardians)
 rx_el=-1;rx_until=0;elem_frozen_until=0;rx_pop=0;rx_pop_el=-1;frz_img=-1;rx_fx_n=0; // spell state, freeze and the moment a finisher uses it up (scripts/reactions, enemy_draw)
+fm_lift=0;fm_lift_until=0; // height the Sturmfalke carries it at, and until when (scripts/form_beschwoerung; Draw)
 if(self.master_skeleton)master_skeleton_init();

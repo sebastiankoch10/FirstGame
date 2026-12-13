@@ -20,20 +20,20 @@ Woraus jeder Effekt im Spiel heute besteht und was ihm zur Regel „Ein Aussehen
 ## 1. Eigene aktive Fähigkeiten
 | Effekt | Machart | Stelle | Stand |
 |---|---|---|---|
-| Einschläge (Feuerball, Bebenschritt, Seelenernte, Sonnenurteil), Staubkranz | Codex `einschlag`, `staubkranz`; größere Fläche als Gruppe von 3 oder 6 Stücken | `spell_v2 spell_fx_burst` → `technique_fx tech_fx_add` | ok |
+| Einschläge (Feuerball, Bebenschritt, Sonnenurteil), Staubkranz | Codex `einschlag`, `staubkranz`; größere Fläche als Gruppe von 3 oder 6 Stücken | `spell_v2 spell_fx_burst` → `technique_fx tech_fx_add` | ok |
 | Einschläge der Zauber ohne eigenen Bogen | seit 06.12. Codex `einschlag` (Stufe 1, oberstes Band) statt des gemalten Bursts; weißes Kreuz per Code | `spell_v2 spell_fx_burst`, `spell_fx_draw` | Kreuz: Einbau offen (`kernblitz`) |
 | Frostnova, Gletscher, Riss des Bebenschritts | Codex `welle_eis`, `welle_erde`, Stücke auf Kreis oder Linie | `tech_crest_ring`, `tech_crest_line` | ok |
 | Frostlanze, Seelen im Flug | Codex `flug` | `tech_flug_draw` | ok |
 | Feuerball im Flug | alt `spr_fg_firebolt` (1:1) + Code (Schweifpunkte, Halo) | `spell_vfx vfx_projectile_draw` | Einbau offen (`flug`); Nutzer: „gut“, Tausch erst mit Vergleichsaufnahme |
-| Kettenblitz, Prisma-Strahlen, Blitze von Totem und Kugelblitz | Code (Zickzacklinie), am Ziel Codex `kette` | `gameplay_polish chain_visual_draw` | Einbau offen (`kette`, `veraestelung`) |
+| Kettenblitz, Prisma-Strahlen, Blitze des Kugelblitzes | Code (Zickzacklinie), am Ziel Codex `kette` | `gameplay_polish chain_visual_draw` | Einbau offen (`kette`, `veraestelung`) |
 | Sternenfall | Codex `fall` + Code (Streifen, Sammeln, Fels) | `spell_v2 spell_v2_draw` | geliefert 06.12., Einbau offen (`meteor`) |
 | Gravitationsbrunnen | Code (Rand, Spiralpunkte, Trichter) + alt `spr_v2_fx` als Kern | `spell_vfx vfx_gravity_draw`, `spell_v2 spell_fx_core_draw` | Einbau offen (`wirbel_sog`); Nutzer: „gut“ |
 | Sonnenurteil, Donnersiegel | Codex `lichtsaeule` + Code (Sammeln, Wirbelsäule, Strahlen) | `spell_vfx vfx_pillar_draw`, `vfx_verdict_column` | Bodenmal geliefert 06.12., Einbau offen (`runenmal`); Säule Einbau offen (`strahl`) |
 | Glutfeld | Code | `spell_vfx vfx_ember_field_draw` | Einbau offen (`bodenmal`, `nachgluehen`, `glutwind`) |
 | Fläche (K62, seit 12.12.): Dornenfeld, Flächenbrand, Winterkreis, Spannungsfeld, Windkäfig, Treibsand, Abgrund | Code, Technik „Kern mit Schwarm“ des Agenten nach Bogen `07_flaeche.png` | `form_flaeche fm_flaeche_draw` (nur Zeichenhelfer `fm_*` aus `scripts/forms`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
 | Nova (K62, seit 13.12.): Klingenkranz, Feuerrad, Blitzkäfig, Karussell, Dreibeben, Strahlenkranz, Seelensog | Code, Technik „Kern mit Schwarm“ des Agenten nach Bogen `05_nova.png` | `form_nova fm_nova_draw` (Zeichenhelfer `fm_*` und `fm_nv_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
+| Beschwörung (K62, seit 13.12.): Eisenwächter, Lavakröte, Winterwölfe, Donnerluchs, Sturmfalke, Sandwurm, Lichtkranich, Nachtraben | Code: Figuren des Agenten als Tonkarten (`wesen_figuren`), Technik „Kern mit Schwarm“ nach Bogen `10_beschwoerung.png` | `form_beschwoerung fm_wesen_draw`, `wesen wesen_figure` (Zeichenhelfer `fm_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
 | Klingenwirbel | Code | `abilities_v3 ab3_whirl_draw` | geliefert 06.12., Einbau offen (`klinge`) |
-| Sturmtotem | Codex-Figur + Code (Licht, Blitze) | `abilities_v3 ab3_totem_draw` | Figur ok; Blitze Einbau offen (`kette`) |
 | Irrlicht-Wächter, Seelen | Code | `spell_vfx vfx_wisp_draw`, `abilities_v3 ab3_draw` | geliefert 06.12., Einbau offen (`seele`) |
 | Wirbelsturm, Feuersturm und Blizzard der Reaktionen | Code (`hzd_tornado`, Trichter aus Bändern) | `abilities_v3 ab3_field_draw`, `reactions rx_fx_draw` | geliefert 06.12., Einbau offen (`wirbel_gross`) |
 | Wahlränge: Sturmzelle, Kugelblitz, Frost- und Lichtboden, Eissäulen | Code | `spell_variants`, `abilities_v3 ab3_field_draw` | Einbau offen (`flaeche`, `kristallsprung`, Bausteine) |

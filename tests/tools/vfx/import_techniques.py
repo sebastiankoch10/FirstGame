@@ -52,7 +52,7 @@ USED = {
     "aura_bruch": ("techniken/aura_schild", "aura_schild_bruch"),
     "lichtsaeule": ("bausteine/lichtsaeule", "lichtsaeule"),  # Sonnenurteil
     "wirbel": ("techniken/wirbel", "wirbel"),               # the dragon's fire tornados (hzd_tornado)
-    "flug": ("techniken/flug", "flug"),                     # projectiles: Frostlanze, Seelenernte, every enemy shot
+    "flug": ("techniken/flug", "flug"),                     # projectiles: Frostlanze, every enemy shot
     "kette": ("techniken/kette", "kette"),                  # Kettenblitz rank 6: the crackle at each target
     "flaeche": ("techniken/flaeche", "flaeche"),            # lasting ice and earth areas of the bosses (hz_act_spikes)
     "beschwoerung": ("techniken/beschwoerung", "beschwoerung"),  # companions, totems and clones appear
@@ -74,7 +74,7 @@ USED = {
 
 
 # figures of the technique book drawn by the game (key: folder name). Users: scripts/technique_fx (tech_form_draw).
-FIGURES = ["hirschgeist", "lichtfee", "moosgolem", "sturmtotem", "eisgolem", "frostwolf", "phoenix", "sturmadler", "falke", "eisgeist"]
+FIGURES = ["hirschgeist", "lichtfee", "moosgolem", "eisgolem", "frostwolf", "phoenix", "sturmadler", "falke", "eisgeist"]
 STATES = ["stehen", "laufen", "angriff", "treffer", "tod"]
 FCELL = 160
 # Figures shown smaller than drawn (user 04.12.2026: the Hirschgeist at two thirds, "nur halb so klein oder 2/3"). The

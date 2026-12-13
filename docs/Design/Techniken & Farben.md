@@ -1,6 +1,6 @@
 ---
 tags: [design, vfx, technikbuch, farben]
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Techniken & Farben (Technikbuch, K46)
 
@@ -26,7 +26,7 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 - **Phasen:** Abwurf mit kurzem Mündungsblitz → Flug → Übergang in den Einschlag.
 - **Stufen:** 1 kompakt, kurzer Schweif · 6 größer, langer Schweif und Glutwind · 9 dazu Haki-Kranz.
 - **Bausteine:** Schweif, Glutwind, Rauch, Funkenkranz (Abwurf). **Spiel:** Höhenschatten, Bogenflug.
-- **Heute:** Feuerball **im Prinzip gut** (Nutzer 04.12.; seit 04.12. kleineres Leuchten: Halo ×0,7, Bodenlicht 85 statt 125); Void-Kugeln des Drachen **brauchbar** (lesbar, flacher Ring mit dunklem Kern); Void-Salven **brauchbar** (Kegel mit Mündungsfächer). Seit 04.12. (K46 Rest) fliegt der Bogen von Codex: Frostlanze (Eis, Stufe nach Rang) und Seelenernte (Dunkelheit) **brauchbar** (lesbar, klein); ~~jedes feindliche Geschoss als Flug in seinem Element, Stufe 1 (Zwillinge Feuer und Eis, Spucke des Behemoth Gift, Wurfkugel des Waldwächters im Bogen, Void-Kugeln des Drachen) **brauchbar**; Schüsse der Minibosse ohne eigene Art fliegen arkan wie bisher.~~ **Seit 10.12.2026** fliegt jedes feindliche Geschoss als „Perle“ des Kugelhagels in der Farbe seiner Familie ([[Kampf & Begegnungen]] 7 „Ein Grundgeschoss für alle“); die Wurfkugel des Waldwächters fliegt weiter im Bogen (eine Gefahr am Boden, kein Geschoss).
+- **Heute:** Feuerball **im Prinzip gut** (Nutzer 04.12.; seit 04.12. kleineres Leuchten: Halo ×0,7, Bodenlicht 85 statt 125); Void-Kugeln des Drachen **brauchbar** (lesbar, flacher Ring mit dunklem Kern); Void-Salven **brauchbar** (Kegel mit Mündungsfächer). Seit 04.12. (K46 Rest) fliegt der Bogen von Codex: Frostlanze (Eis, Stufe nach Rang) **brauchbar** (lesbar, klein; die Seelenernte ist seit 13.12. gelöscht); ~~jedes feindliche Geschoss als Flug in seinem Element, Stufe 1 (Zwillinge Feuer und Eis, Spucke des Behemoth Gift, Wurfkugel des Waldwächters im Bogen, Void-Kugeln des Drachen) **brauchbar**; Schüsse der Minibosse ohne eigene Art fliegen arkan wie bisher.~~ **Seit 10.12.2026** fliegt jedes feindliche Geschoss als „Perle“ des Kugelhagels in der Farbe seiner Familie ([[Kampf & Begegnungen]] 7 „Ein Grundgeschoss für alle“); die Wurfkugel des Waldwächters fliegt weiter im Bogen (eine Gefahr am Boden, kein Geschoss).
 - **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/flug/README.md); seit 04.12. eingebaut (Spalten 2–4 als Schleife, gedreht in Flugrichtung), keine persönliche Freigabe.
 
 ![Flug: Frostlanze Rang 6, heute|480](Bilder/Techniken/tech_flug_frostlanze.webp) ![Flug feindlich: Doppelte Salve der Zwillinge, heute|480](Bilder/Techniken/tech_flug_zwillinge.webp)
@@ -171,19 +171,19 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 ![Schlagbogen klein: Skelette, Körperaura der Eliten, heute|480](Bilder/Techniken/tech_schlag_skelette.webp)
 
 ### 2.11 Beschwörung
-- **Was:** Erscheinen und Vergehen von Begleitern, Totems und Klonen.
+- **Was:** Erscheinen und Vergehen von Begleitern und Klonen.
 - **Ebenen:** Ferne Bodenmal · Kern Lichtsäule oder Formwerdung · Nähe Funken, Blätter, Sternstaub.
 - **Phasen:** Ruf (Bodenmal) → Erscheinen → Dasein (Figur) → Vergehen in Teilchen.
 - **Stufen:** 1 kleine Lichtsäule · 6 dazu Funkenkranz und Rauch · 9 dazu Haki-Kranz.
 - **Bausteine:** Lichtsäule, Bodenmal, Funkenkranz, Rauch, Nachglühen.
-- **Heute:** seit 04.12. die Figuren von Codex in acht Richtungen (Stehen, Laufen, Angriff): Hirschgeist, Lichtfee, Moosgolem, Sturmtotem und die Begleiter der Entladungen (Eisgolem, Frostwolf, Phönix, Sturmadler, Falke), **brauchbar**; die Lichtfee bleibt klein. Seit 04.12. (K46 Rest) erscheinen alle Begleiter mit dem Bogen `beschwoerung` und gehen mit `vergehen` (Hirschgeist, Lichtfee, Totem, Moosgolem nach Rang; Begleiter der Entladungen Stufe 1) **brauchbar**; Ritter und Klon haben noch keine Figur.
+- **Heute:** seit 04.12. die Figuren von Codex in acht Richtungen (Stehen, Laufen, Angriff): Hirschgeist, Lichtfee, Moosgolem und die Begleiter der Entladungen (Eisgolem, Frostwolf, Phönix, Sturmadler, Falke), **brauchbar**; die Lichtfee bleibt klein. Seit 04.12. (K46 Rest) erscheinen alle Begleiter mit dem Bogen `beschwoerung` und gehen mit `vergehen` (Hirschgeist, Lichtfee, Moosgolem nach Rang; Begleiter der Entladungen Stufe 1) **brauchbar**; Ritter und Klon haben noch keine Figur.
 - **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/beschwoerung/README.md); seit 04.12. eingebaut (Erscheinen und Vergehen), keine persönliche Freigabe.
 
 ![Beschwörung: Erscheinen der Begleiter, heute|480](Bilder/Techniken/tech_beschwoerung_erscheinen.webp)
 
 ![Codex-Referenz beschwoerung, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/beschwoerung/beschwoerung_kontakt.png)
 
-![Aura und Beschwörung: Splitterschild, Hirschgeist, Lichtfee, heute|480](Bilder/Techniken/tech_aura_beschwoerung.webp) ![Beschwörung: Begleiter der Entladungen und Sturmtotem, heute|480](Bilder/Techniken/tech_beschwoerung_begleiter.webp)
+![Aura und Beschwörung: Splitterschild, Hirschgeist, Lichtfee, heute|480](Bilder/Techniken/tech_aura_beschwoerung.webp) ![Beschwörung: Begleiter der Entladungen und Sturmtotem, Stand 04.12. (das Sturmtotem ist seit 13.12. gelöscht)|480](Bilder/Techniken/tech_beschwoerung_begleiter.webp)
 
 - **Eisgeist für Seelenfrost (zweite Lieferung, 04.12.):** [Neutrale Figur](../../FirstGame_ArtPack/vfx/stil_2026-12/formen/eisgeist/README.md) mit acht Richtungen und Stehen/Laufen/Angriff/Treffer/Tod; seit 04.12. **im Spiel** statt des Rechtecks, 1:1 (84 px wie die Samurai) über die Eis-Rampe mit dunklem Fuß; im Bild klein und blass, weil die Begleiter der Reaktionen mit der Rangdeckkraft gezeichnet werden (nicht bewertet).
 
@@ -276,9 +276,7 @@ Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Licht, Wetter & 
 | Sonnenurteil | Licht | Fall als Lichtsäule → Einschlag (Kernblitz, Bodenmal) | Lichtsäule und Einschlag von Codex, brauchbar (Bodenmal fehlt) |
 | Klingenwirbel | Wind | Aura (kreisende Klingen als Schlagbögen); Abschluss Flug | Quelle `klingenwirbel` nicht eingebaut (zwei/vier Klingen gegen drei im Spiel, Widerspruch); bisherige Zeichnung |
 | Bebenschritt | Erde | Welle (Bodenriss) mit Brockenwurf und Staubkranz | Faust: Fall und Einschlag mit Staubkranz von Codex, brauchbar; Riss als Bodenwelle Erde von Codex (04.12.), brauchbar |
-| Seelenernte | Dunkelheit | Beschwörung (Seelen) → Flug im Schwarm → Einschlag klein | Flug und kleiner Einschlag von Codex, brauchbar |
 | Frostlanze | Eis | Flug gerade (Schweif) → Einschlag klein mit Kristallsprung | Flug von Codex, brauchbar (klein); Kristallsprung fehlt |
-| Sturmtotem | Blitz | Beschwörung (Totem) → Kette zu den Zielen | Figur von Codex, brauchbar; Erscheinen und Vergehen mit Beschwörung (04.12.) |
 
 ### 5.2 Passive Fähigkeiten (12)
 | Fähigkeit | Soll | Heute |

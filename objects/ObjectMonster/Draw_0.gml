@@ -8,7 +8,8 @@ if(variable_instance_exists(id,"boss_minion") && boss_minion){master_shadow_draw
 var hs=(variable_instance_exists(id,"hitstop_t") && hitstop_t>0) ? enemy_hitstop_begin() : undefined;
 var fhp=(self.foe_heavy_on && is_struct(fh_state)) ? foe_heavy_pose_begin() : undefined; // the body of its heavy strike (scripts/foe_heavy)
 // a guardian of a map place (scripts/guardians): no body aura (made for the small bodies), its sign over the head
-if(self.elite){var elite_ly=elite_lift(id),aura=self.guardian_kind=="";y-=elite_ly;if(aura)elite_aura_draw(id,true);elite_outline_draw(id,monster_scale);enemy_draw(monster_scale,false);if(aura)elite_aura_draw(id,false);y+=elite_ly;elite_traits_draw(id);if(!aura)guardian_sign_draw(id);}
+if(self.elite){var elite_ly=elite_lift(id)+((fm_lift>0 && global.round_seconds<fm_lift_until) ? fm_lift : 0),aura=self.guardian_kind=="";y-=elite_ly;if(aura)elite_aura_draw(id,true);elite_outline_draw(id,monster_scale);enemy_draw(monster_scale,false);if(aura)elite_aura_draw(id,false);y+=elite_ly;elite_traits_draw(id);if(!aura)guardian_sign_draw(id);}
+else if(fm_lift>0 && global.round_seconds<fm_lift_until){y-=fm_lift;enemy_draw(monster_scale,false);y+=fm_lift;} // carried by the Sturmfalke (scripts/form_beschwoerung)
 else enemy_draw(monster_scale,false);
 if(is_struct(fhp))foe_heavy_pose_end(fhp);
 if(is_struct(hs))enemy_hitstop_end(hs);

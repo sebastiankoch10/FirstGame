@@ -13,9 +13,7 @@ ACTIVE=[
  # new abilities of 02.12.2026 (scripts/abilities_v3); elements: 0 is used where the base hit must not slow or burn by itself
  (119,'Blade Whirl','whirl',0,16,60,0,'Klingenwirbel.'),
  (120,'Quake Step','quake',5,38,90,0,'Bebenschritt.'),
- (121,'Soul Harvest','souls',4,120,60,0,'Seelenernte.'),
  (123,'Frost Lance','flance',0,70,150,0,'Frostlanze.'),
- (124,'Storm Totem','totem',3,26,480,0,'Sturmtotem.'),
 ]
 # Pool since 28.11.2026 (user decisions), 12 + 12 since 02.12.2026, three slots each since 04.12.2026. The former 18 active
 # and 18 stat passives (102, 105-112, 115-117, 201-218) and their legacy mode are gone since 05.12.2026 (user: "Altmodus
@@ -46,12 +44,8 @@ POOL_ACTIVE={
   desc='Drei Windklingen kreisen staendig um den Helden. Jeder Combo-Hit schleudert sie kurz nach aussen.'),
  120:dict(icon_sprite_name='icon_v2_110',title='Bebenschritt',base_damage=38,cooldown=90,power=1.6,
   desc='Nach einer Ausweichrolle bricht der Boden auf der Rollstrecke auf; normale Gegner darauf taumeln. Hoechstens alle 1,5 s.'),
- 121:dict(icon_sprite_name='icon_v2_117',title='Seelenernte',base_damage=120,cooldown=60,power=3.0,
-  desc='Getoetete Gegner geben Seelen. Bei zwoelf fliegt ein Seelenschwarm auf das staerkste Ziel, Eliten und Bosse zuerst.'),
  123:dict(icon_sprite_name='icon_v2_108',title='Frostlanze',base_damage=70,cooldown=150,power=2.6,target_range=420,
   desc='Eine Eislanze durchbohrt alles in einer Linie zum staerksten Gegner. Verlangsamte und gefrorene Gegner nehmen doppelten Schaden.'),
- 124:dict(icon_sprite_name='icon_v2_112',title='Sturmtotem',base_damage=26,cooldown=480,power=1.2,
-  desc='Setzt einen Donnerpfahl an deine Stelle, der acht Sekunden lang nahe Gegner trifft.'),
  118:dict(title='Sonnenurteil',base_damage=165,cooldown=960,power=2.0,final=dict(FINAL_NONE,area=1.8),
   desc='Ein langsam aufladender, wirbelnder Sonnenstrahl entfesselt eine besonders starke Flaechenexplosion. Ab Rang 6 fast doppelt so gross.'),
 }
@@ -75,7 +69,7 @@ PASSIVE_V3=[
 # K54 forms (user 09./10.12.2026, Progression & Builds "Formen und Elementkugeln"): neutral forms are the only offers; the
 # element comes from the element orbs (scripts/forms). First values, untested: damage and cooldown of the form follow the
 # ability that is its classic Fassung where one exists (Geschoss - Feuerball, Strahl - Frostlanze, Kette - Kettenblitz,
-# Nova - Frostnova, Regen - Sternenfall, Flaeche - Gravitationsbrunnen, Beschwoerung - Sturmtotem).
+# Nova - Frostnova, Regen - Sternenfall, Flaeche - Gravitationsbrunnen, Beschwoerung - the former Sturmtotem).
 # (id, key, title, damage, cooldown, radius, power, extra fields, description)
 FORMS_ACTIVE=[
  (401,'geschoss','Geschoss',42,180,0,2.9,dict(target_range=480,base_count=1,count_every=4,final=dict(FINAL_NONE,pierce=1)),
@@ -109,17 +103,19 @@ FORMS_PASSIVE=[
 # The abilities of today as Fassungen of a form (ability id: (form id, element)); elements in the order of
 # scripts/reactions: 0 fire, 1 ice, 2 lightning, 3 wind, 4 earth, 5 light, 6 dark. The user named Feuerball, Kettenblitz,
 # Frostnova, Frostlanze, Sturmtotem and Frosthauch (10.12.2026), the rest is the agent's mapping of the same day.
-FASSUNG={101:(401,0),103:(404,2),104:(405,1),123:(403,1),124:(410,2),113:(406,5),114:(408,6),119:(408,3),118:(407,5),
- 120:(409,4),121:(410,6),304:(501,1),302:(502,1),303:(502,5),310:(502,4),305:(503,3),306:(503,5),311:(503,4),
+FASSUNG={101:(401,0),103:(404,2),104:(405,1),123:(403,1),113:(406,5),114:(408,6),119:(408,3),118:(407,5),
+ 120:(409,4),304:(501,1),302:(502,1),303:(502,5),310:(502,4),305:(503,3),306:(503,5),311:(503,4),
  307:(504,6),308:(505,4)}
 # K62 (user choice 12.12.2026, docs/Design/Formen & Elemente.md 3, 4 and 7): every form and every pair of form and element
 # is an ability of its own with its own name. OWN_FORM renames the form without an element (the catalog name stays the
 # internal key). OWN lists the abilities built in scripts/form_<key>: (form id, element 0 fire ... 6 dark) -> title,
 # description and the fields that differ from the form. Their ids: 600 + (form - 401) * 10 + element for the active
 # forms, 700 + (form - 501) * 10 + element for the passive ones. They carry the values of their form (first values,
-# untested) and have no choice ranks. Glutspur (122) is gone: Flaeche + Feuer is the Flaechenbrand.
+# untested) and have no choice ranks. Glutspur (122) is gone: Flaeche + Feuer is the Flaechenbrand. Seelenernte (121)
+# and Sturmtotem (124) are gone: Beschwoerung + Dunkelheit are the Nachtraben, Beschwoerung + Blitz is the Donnerluchs.
 OWN_FORM={
  405:dict(title='Klingenkranz',desc='Ein Kranz aus Klingen faehrt vom Helden nach aussen und trifft jeden Gegner einmal. Ab Rang 6 erfasst er etwa das halbe Bild.'),
+ 410:dict(title='Eisenwaechter',desc='Eine leere Ruestung stellt sich der Horde in den Weg. Normale Gegner in ihrer Naehe greifen sie an statt dich, und sie teilt schwere Hiebe aus. Ab Rang 6 erscheinen zwei.'),
  407:dict(title='Dornenfeld',desc='Stahlspitzen stossen drei Sekunden lang in einem Kreis aus dem Boden und treffen jede halbe Sekunde alle Gegner darin. Ab Rang 6 fast doppelt so gross.'),
 }
 OWN={
@@ -135,6 +131,13 @@ OWN={
  (407,3):dict(title='Windkaefig',desc='Eine Mauer aus kreisendem Wind umschliesst die Flaeche. Normale Gegner kommen weder heraus noch hinein, und wer die Mauer beruehrt, wird getroffen. Ab Rang 6 fast doppelt so gross.'),
  (407,4):dict(title='Treibsand',desc='Der Boden wird zu Treibsand: Gegner sinken ein und kommen kaum voran. Am Ende schliesst sich der Sand mit einem schweren Schlag. Ab Rang 6 fast doppelt so gross.'),
  (407,6):dict(title='Abgrund',desc='Ein Loch im Boden schadet allen darin und verschlingt schwache normale Gegner. Mit jedem, den es schluckt, wird es groesser. Ab Rang 6 fast doppelt so gross.'),
+ (410,0):dict(title='Lavakroete',desc='Eine Kroete aus Lava hockt bei dir und spuckt im hohen Bogen Lavapfuetzen in die dichteste Gruppe. Jede Pfuetze brennt eine Weile weiter. Ab Rang 6 erscheinen zwei.'),
+ (410,1):dict(title='Winterwoelfe',desc='Drei Woelfe aus Frost hetzen gemeinsam einen Gegner, den staerksten zuerst. Sie verbeissen sich in ihm und halten ihn fest, bis er einfriert. Ab Rang 6 jagen zwei Rudel.'),
+ (410,2):dict(title='Donnerluchs',desc='Ein Luchs aus Blitz springt in Zacken von Gegner zu Gegner. Jeder Sprung ist ein Blitzschlag, und er trifft nie zweimal hintereinander denselben. Ab Rang 6 erscheinen zwei.'),
+ (410,3):dict(title='Sturmfalke',desc='Ein Falke kreist hoch ueber dir. Dann stoesst er auf den staerksten Gegner herab, reisst ihn in die Luft und laesst ihn fallen. Ab Rang 6 kreisen zwei.'),
+ (410,4):dict(title='Sandwurm',desc='Ein Wurm bricht unter der dichtesten Gruppe aus dem Boden. Der Ausbruch trifft alle ringsum schwer und wirft sie zurueck; einen schwachen normalen Gegner verschlingt er dabei. Dann taucht er ab und bricht woanders hervor. Ab Rang 6 graben zwei.'),
+ (410,5):dict(title='Lichtkranich',desc='Ein Kranich aus Licht tanzt neben dir. Sein Tanz heilt dich, solange du in seinem Kreis stehst, und seine Federn fliegen zu den Gegnern und markieren sie. Ab Rang 6 tanzen zwei.'),
+ (410,6):dict(title='Nachtraben',desc='Ein Schwarm Raben jagt die Gegner, verflucht sie und nimmt ihnen Leben. Jeder verflucht Getoetete wird selbst ein Rabe mehr im Schwarm. Ab Rang 6 fliegen zwei Schwaerme.'),
 }
 def own_id(form,el):return (600 if form<500 else 700)+(form-(401 if form<500 else 501))*10+el
 # Pure values that move to talents and equipment (Progression & Builds, decided with the plan 09.12.2026): no longer offered.

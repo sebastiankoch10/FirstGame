@@ -36,11 +36,6 @@
    "status": "Einbau offen",
    "grund": "flaeche, einschlag, kernblitz, ring_nova, Bausteine"
   },
-  "abilities_v3.ab3_totem_draw": {
-   "max": 7,
-   "status": "Einbau offen",
-   "grund": "kette, veraestelung, Himmelsblitz"
-  },
   "abilities_v3.ab3_whirl_draw": {
    "max": 4,
    "status": "Einbau offen",

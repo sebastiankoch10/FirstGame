@@ -37,11 +37,11 @@ function element_index(_id) {var d=element_definitions();for(var i=0;i<ELEMENT_C
 function element_role_text(_i) {
     static T=["Brennt und explodiert: Schaden ueber Zeit und in der Flaeche (Feuerball, Flaechenbrand).",
         "Verlangsamt und friert ein: haelt Gegner auf Abstand (Frostnova, Frostlanze, Frosthauch).",
-        "Springt von Ziel zu Ziel: trifft viele schnell hintereinander (Kettenblitz, Sturmtotem).",
+        "Springt von Ziel zu Ziel: trifft viele schnell hintereinander (Kettenblitz, Donnerluchs).",
         "Schneidet und wirbelt: Klingen ziehen durch die Gegner (Klingenwirbel).",
         "Bricht den Boden auf: schwere Treffer, haelt fest (Bebenschritt).",
         "Richtet von oben und schuetzt: Saeulen, Sterne und Heilung (Sternenfall, Sonnenurteil, Lichtfee).",
-        "Zieht zusammen und frisst Seelen: Sog und Seelen der Toten (Gravitationsbrunnen, Seelenernte)."];
+        "Zieht zusammen und frisst Seelen: Sog und Seelen der Toten (Gravitationsbrunnen, Nachtraben)."];
     return T[clamp(_i,0,6)];
 }
 function element_name(_i) {return element_definitions()[clamp(_i,0,ELEMENT_COUNT-1)].name;}

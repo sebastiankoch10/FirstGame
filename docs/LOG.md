@@ -4,6 +4,12 @@ updated: 2026-12-13
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-13 · Claude · K62 Paket Beschwörung: acht Wesen, Sturmtotem und Seelenernte gelöscht
+- Beschwörung hat je Element ein eigenes Wesen: Eisenwächter (ohne), Lavakröte, Winterwölfe, Donnerluchs, Sturmfalke, Sandwurm, Lichtkranich, Nachtraben. Eigene IDs 690–696, Rahmen der Form, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
+- Neu `scripts/form_beschwoerung`, `scripts/wesen`, `scripts/wesen_figuren` (Tonkarten, erzeugt von `tests/tools/art/wesen/build.py` aus `figs.py`); `forms`, Lockruf des Wächters (`fm_lure_goal`), `ObjectMonster` Create/Draw (`fm_lift`), Katalogwerkzeug, Feature-Suite (`ft_wesen_checks`, Stufe 17 ohne die gelöschten), Aufnahme `ownsheet --ability 410`.
+- Gelöscht: Sturmtotem 124, Seelenernte 121 (`abilities_v3`, `spell_variants`, `elements`, `spell_v2`), Sprites `icon_v2_112`, `icon_v2_117`, `spr_form_sturmtotem_*`. Werkzeug: `FG_TEST_COPY` für Tests aus einer zweiten Arbeitskopie; `collect_captures` (`tests/tools/run_native_harness.py`) stürzte neben einem zweiten Lauf ab und verschob die versionierten QA-Bilder der zweiten Arbeitskopie, beides behoben.
+- Tests: siehe [[HANDOFF]].
+
 ### 2026-12-13 · Claude · K62 Paket Nova: sieben eigene Fähigkeiten
 - Nova hat je Element eine eigene Fähigkeit: Klingenkranz (ohne), Feuerrad, Blitzkäfig, Sturmkarussell, Dreibeben, Strahlenkranz, Seelenring; Frostnova bleibt für Eis. Eigene IDs 640, 642–646, Rahmen der Form, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
 - Neu `scripts/form_nova`; `forms` (Bodenpixel im 3D-Bodengang 1,5 × 2, `fm_head_y` für Zeichen über dem Kopf), Katalogwerkzeug, Feature-Suite Stufe 22 (`ft_nova_checks`), Aufnahme `ownsheet` (Bildzahl folgt der Zahl der Fähigkeiten). Werkzeuge: Projektkopie der Tests über `copy_tree` (robocopy, unter einer Minute), eigene Harness-Datei je Aufnahme.
@@ -107,42 +113,3 @@ updated: 2026-12-13
 - Sieben Partikel-Knöpfe unter den Testknöpfen (`hud_particle_rects`, `hud_test_particles`, je 100 Partikel wie aufgesammelt über das neue `element_gain`); Aussparung der Markierungen erweitert (`map_marker_screen`).
 - Aufnahmewerkzeug `uishot`: Lauf-HUD über der Welt (`hud-run.png`, `hud-run-world.png`) als Grundlage der Konzeptbilder für K57. Konzeptbilder K57 gezeigt, gewählt: Bogen, Ziehmenü über dem Spiel.
 - Dateien: `scripts/hud`, `scripts/elements`, `scripts/map_markers`, `tests/feature_harness.gml`, `tests/ui_shot_harness.gml`; Doku [[Klassen]], [[Progression & Builds]], [[UI, HUD & Menüs]], [[Elemente]], [[Weltkarte & Laufziele]], [[Tests & QA]], Roadmap, [[Bugs & Ideen]].
-
-### 2026-12-10 · Claude · Spieltest 10.12. abends: gesammelt, Plan abgenickt
-- Diktat des Nutzers als Punkte 58–67 in [[Bugs & Ideen]]; Plan mit Antworten des Nutzers: Partikel, Elementarbehältnis (im Lauf) und Elementarkonto (dauerhaft) getrennt, Ziehmenü statt Kugelschritt, Stufenaufstieg und Fusion wie vor K54, alle Elemente je Level (80/20), Talente jederzeit, Pflicht 30 FPS, Formen mit Identität als Entwurf.
-- Doku: [[Progression & Builds]] (neuer Abschnitt, Ersetztes markiert), [[Technische Architektur]] 6, [[DECISIONS]], Roadmap K56–K62, [[Bugs & Ideen]], HANDOFF. Kein Code.
-
-### 2026-12-10 · Claude · K54 Formen und Elementkugeln
-- Neues Skript `scripts/forms` (`fm_`): 10 aktive Formen (401–410) und 5 passive (501–505) sind die einzigen Angebote; die bisherigen Fähigkeiten sind Fassungen (Katalog `pool:false`, `form`, `form_el`). Erstes Element → Fassung oder Archetyp, zweites → Fusion (nur mit Reaktion). Technik „Kern mit Schwarm“, Bodenteile im Bodenpass unter den Figuren, Pixelpakete zu 480 Ecken; 15 Symbole `icon_form_*` (`tests/tools/art/build_form_icons.py`).
-- Elementkugeln: nach der Karte des Stufenaufstiegs je volle Kugel ein Schritt „Wohin geht X?“ (`element_orb_options`/`_take`, `ObjectController` Step, Karten in `spell_ui_v2`); Ziel Eintrag oder großer Knoten (nur im Lauf, zweites Element = Fusion bei Waffentreffern, `rx_fused_pair`). Entfernt: dauerhafter Vorrat, Elementdatei, Ring im Talentbaum, Teststock, Fusionskarte auf Rang 9. Kriegeratem und Notwehr als mittlere Talentknoten.
-- Tests und Werkzeuge: `feature_harness`, `boss_v2_harness`, `level_harness`, `world_harness`, `scene_harness` (Szene `formsheet`), `ui_shot_harness`, `record_scene.py`, `native_mc_harness`, `analyze_career.py`, Effektregeln (Status „Technik (Claude)“).
-- Doku: [[Zauber & Passiva]], [[Elemente]], [[Talente]], [[Progression & Level-up]], [[UI, HUD & Menüs]], [[Spielstände & Titelmenü]], [[Speichern & Einstellungen]], [[Rendering & Pixelraster]], [[Welt 3D]], [[Effekt-Bestand]], [[Tests & QA]], [[Progression & Builds]], [[Visuelles Leitbild & Animation]], [[DECISIONS]], [[Bugs & Ideen]], Roadmap.
-
-### 2026-12-10 · Claude · Alte Arkanistin entfernt, Ordner der Arkanistin und des Fuchses getrennt
-- Hinweis des Nutzers: im Ressourcenbaum lagen alte und neue Arkanistin und der Fuchs durcheinander. Im Spiel war nur die neue Figur zu sehen (`player_actor` → `arcanist`).
-- Entfernt: 80 Sprites `spr_fg_mage_*` (Mädchen mit Zopf, Import vom 29.11.), toter Zweig `mage` in `scripts/player_artpack`, Eintrag `mage` in `import_character_models.py`. Ordner: `Sprites/Charaktere/Arkanistin` (Figur) und `Arkanistin/Fuchs` (`ide_folders.py`).
-- Doku: [[Charaktergrafik]], [[Assets & Pipeline]], [[Bugs & Ideen]].
-
-### 2026-12-10 · Claude · K52 Auto-Hits als Band wie die Samurai
-- Neues Skript `scripts/hit_bands`: Auto-Hits, Klassen-Hits, Geschossschweife und Entladungen aller Klassen sind schmale Bänder der Samurai-Technik (`sh_heavy_band`, 10 px Bogen, 6 px Ring, `cpp` Spalten je Pixel); Stahl ohne Element, sonst die Elementrampe.
-- Sterne der Arkanistin fliegen sichtbar im Bogen (`class_effects_draw`), Pfeilregen fällt als Bänder mit Pfeilspitze; nur Wellen mit `dmg` treffen. Samurai-Werkzeug erweitert (`w`, `cpp`, `wait`, stehende Bänder `up`, `clear`). Trefferfunken (`fx_hit_element`) und Lichter der Klasseneffekte (`spell_vfx`) in Waffenfarbe; nach visual-qa kürzere Druckwelle, ein Ring je Pfeilregen.
-- Entfernt: `scripts/attack_fx`, 30 Sprites `spr_fx_atk_*`, `import_attack_fx.py`, `fx_sword_swing`, `fx_class_effect_particles`, `style_board_element`, die Ordnergruppe „Attacken“.
-- Doku: [[Klassen & Startwaffen]], [[Effekt-Bestand]], [[Licht, Wetter & Effekte]], [[Welt 3D]], [[Techniken & Farben]], [[Tests & QA]], [[DECISIONS]], [[Bugs & Ideen]], Roadmap.
-
-### 2026-12-10 · Claude · K55 HUD nach Konzept A auf dem Raster der Welt
-- Neues Lauf-HUD (`scripts/hud`): Leiste mit drei aktiven und drei passiven Plätzen unten mittig, Erfahrung und Auto-Hit-Folge darüber, rote Lebenskugel links mit Leben und Stufe, Elementkugeln rechts, Zeit oben mittig, Minimap oben rechts mit Testknöpfen darunter.
-- Das HUD wird in eine Fläche von 960×540 gezeichnet und wie die Welt ausgegeben (bei 1080p 2×2 je Pixel); Symbole in 64 px. Menüs bleiben auf der GUI.
-- Elementkugeln (`scripts/elements` `element_orb_*`, vorläufige Werte), Herzen (`run_lives`), Ladungen (`combo_charges`), Minimap und Marker (`gameplay_polish`, `map_markers`, Aussparung oben rechts); Elementzähler entfernt. Tests: `feature_harness`, `qa_regression_harness`.
-- Doku: [[UI, HUD & Menüs]], [[Elemente]], [[Weltkarte & Laufziele]], [[Progression & Builds]], [[Technische Architektur]], [[Tests & QA]], [[Effekt-Bestand]], [[DECISIONS]], [[Bugs & Ideen]], Roadmap.
-
-### 2026-12-10 · Claude · K53 Kugelhagel: ein Geschoss für alle, Muster nach Rang
-- Neues System [[Kugelhagel]] (`scripts/bullet_patterns`): Bibliothek benannter Schussmuster, Emitter mit Aufladen, Feuer des Fußvolks nach Budget; Rare-Gegner und Eliten schießen große Muster, die Schlange eine Salve statt der Spucke.
-- Jedes feindliche Geschoss ist die „Perle“ (neue Sprites `spr_fx_en_shot`, `_glow`, `spr_fx_en_core`), auch bei Zwillingen, Sumpf und Drache. Alle fliegen in Kernhöhe und treffen nur den Kern (`player_core_hit`, Sprungsäule). Danach 0,5 s Schutzzeit. Hiebe zerschneiden Geschosse, eigene Effekte werden bei dichtem Beschuss leiser.
-- Entfernt: `spr_fx_en_spit`, `forest_bullet_draw`, `hostile_bullet_glow/rim`, `hzd_bullet_fx`. Tests: feature (Muster, Kern, Sprung, Schnitte, Fußvolk), boss/regression auf den Kern umgestellt; Telemetrie und Simulationsbot auf den Kern.
-- Doku: [[Kugelhagel]], [[Kampf & Begegnungen]], [[Leitbild]], [[Techniken & Farben]], [[Bosse]], [[Bosskatalog]], [[Gegner & Spawns]], [[Spieler & Bewegung]], [[Klassen & Startwaffen]], [[Effekt-Bestand]], [[DECISIONS]], [[Bugs & Ideen]].
-
-### 2026-12-10 · Claude · Elemente je Level, Eliten wieder mit Aufschlag
-- Auftrag des Nutzers: Rest des Spieltests 09.12. abends ohne Codex, gefragt wird nur bei Konzeptbildern ([[DECISIONS]] 10.12.).
-- Elemente: Wald Feuer, Blitz, Wind; Tempel Erde, Licht; Versunkener Tempel Eis, Dunkelheit (`scripts/level_worlds`, Prüfung in `tests/level_harness.gml`).
-- Eliten treffen wieder mit ×1,25 und sind ×1,2 groß (`scripts/survivor_balance` `elite_make`), Rare-Gegner des Waldes mit ihrem eigenen Schaden (`scripts/forest_enemies`).
-- Doku: [[Gegner & Spawns]], [[Level & Welten]], [[Elemente]], [[Progression & Builds]], [[Kampf & Begegnungen]] 7, [[Bugs & Ideen]].

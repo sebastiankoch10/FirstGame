@@ -136,12 +136,27 @@ def parse_result(texts, tag):
     return result, exc, fails
 
 
+# FG_TEST_COPY=2: a second working copy of the project (git worktree) runs its suites beside the first. Its test game
+# gets its own name, so its own save folder, and each side collects only its own pictures (13.12.2026).
+COPY_SUFFIX = ('_copy' + os.environ['FG_TEST_COPY']) if os.environ.get('FG_TEST_COPY') else ''
+
+
 def collect_captures(work, px, started):
     for save in Path(os.environ['LOCALAPPDATA']).glob('FirstGame*'):
+        if (not save.name.endswith(COPY_SUFFIX)) if COPY_SUFFIX else bool(re.search(r'_copy\w+$', save.name)):
+            continue
+        if save.name == 'FirstGame-Worktree':  # a second working copy of the project is no save folder
+            continue
         if save.is_dir() and save != work:
-            for c in save.rglob(f'{px}capture-*.png'):
-                if c.stat().st_mtime >= started:
-                    shutil.move(c, work / c.name.removeprefix(f'{px}capture-'))  # move: no copies pile up in the save folder
+            for base, _dirs, names in os.walk(save):  # os.walk skips folders another run removes meanwhile
+                for n in names:
+                    if not (n.startswith(f'{px}capture-') and n.endswith('.png')):
+                        continue
+                    try:
+                        if (Path(base) / n).stat().st_mtime >= started:
+                            shutil.move(Path(base) / n, work / n.removeprefix(f'{px}capture-'))  # move: no copies pile up in the save folder
+                    except OSError:
+                        pass  # gone meanwhile
 
 
 def cleanup(work):
@@ -152,6 +167,7 @@ def cleanup(work):
 def main():
     suite = sys.argv[1] if len(sys.argv) > 1 else 'feature'
     harness, px, tag, name, timeout = SUITES[suite]
+    name += COPY_SUFFIX
     extra = list(EXTRA_REPLACEMENTS) + ([(r'\bdelta_time\b', '16667')] if suite in FIXED_DT_SUITES else [])
     work, project = prepare_copy(suite, harness, px, tag, name, extra)
     exe = build_copy(suite, work, project, name)

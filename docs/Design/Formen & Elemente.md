@@ -171,14 +171,20 @@ Eine Front läuft vom Helden weg und überrollt alles auf ihrem Weg.
 Ein Wesen erscheint und kämpft einige Sekunden an deiner Seite, dann vergeht es. Je Element ein anderes Tier mit eigenem Verhalten.
 | Element | Fähigkeit | Was sie tut | Stand |
 |---|---|---|---|
-| ohne | **Eisenwächter** | Eine leere Rüstung stellt sich der Horde in den Weg. Die Gegner greifen sie an statt dich, und sie teilt schwere Hiebe aus. | neu (C) |
-| Feuer | **Lavakröte** | Eine Kröte aus Lava hockt bei dir und spuckt im hohen Bogen Lavapfützen in die Horde. Jede Pfütze brennt eine Weile weiter. | neu (B) |
-| Eis | **Winterwölfe** | Drei Wölfe aus Frost hetzen gemeinsam einen Gegner, den stärksten zuerst. Sie verbeißen sich in ihm und halten ihn fest, bis er erfriert. | neu (C) |
-| Blitz | **Donnerluchs** | Ein Luchs aus Blitz springt in Zacken von Gegner zu Gegner. Jeder Sprung ist ein Blitzschlag, und er ist nie zweimal am selben Ort. | neu (A), ersetzt Sturmtotem |
-| Wind | **Sturmfalke** | Ein Falke kreist hoch über dem Feld. Dann stößt er auf den stärksten Gegner herab, reißt ihn in die Luft und lässt ihn fallen. | neu (B) |
-| Erde | **Sandwurm** | Ein Wurm bricht unter den Gegnern aus dem Boden. Der Ausbruch trifft alle ringsum schwer und wirft sie zurück; einen normalen Gegner verschlingt er dabei. Dann taucht er ab und bricht woanders wieder hervor. | neu (C) · Nutzer 12.12.: soll Schaden machen, nicht nur einen Gegner auffressen. |
-| Licht | **Lichtkranich** | Ein Kranich aus Licht tanzt neben dir. Sein Tanz heilt dich in einem Kreis, und seine Federn fliegen zu den Gegnern und markieren sie. | neu (B) |
-| Dunkelheit | **Nachtraben** | Ein Schwarm Raben jagt die Gegner, verflucht sie und nimmt ihnen Leben. Jeder verflucht Getötete wird selbst ein Rabe mehr im Schwarm. | neu (A), ersetzt Seelenernte |
+| ohne | **Eisenwächter** | Eine leere Rüstung stellt sich der Horde in den Weg. Die Gegner greifen sie an statt dich, und sie teilt schwere Hiebe aus. | gebaut 13.12. (C) |
+| Feuer | **Lavakröte** | Eine Kröte aus Lava hockt bei dir und spuckt im hohen Bogen Lavapfützen in die Horde. Jede Pfütze brennt eine Weile weiter. | gebaut 13.12. (B) |
+| Eis | **Winterwölfe** | Drei Wölfe aus Frost hetzen gemeinsam einen Gegner, den stärksten zuerst. Sie verbeißen sich in ihm und halten ihn fest, bis er erfriert. | gebaut 13.12. (C) |
+| Blitz | **Donnerluchs** | Ein Luchs aus Blitz springt in Zacken von Gegner zu Gegner. Jeder Sprung ist ein Blitzschlag, und er ist nie zweimal am selben Ort. | gebaut 13.12. (A), ersetzt das Sturmtotem (gelöscht) |
+| Wind | **Sturmfalke** | Ein Falke kreist hoch über dem Feld. Dann stößt er auf den stärksten Gegner herab, reißt ihn in die Luft und lässt ihn fallen. | gebaut 13.12. (B) |
+| Erde | **Sandwurm** | Ein Wurm bricht unter den Gegnern aus dem Boden. Der Ausbruch trifft alle ringsum schwer und wirft sie zurück; einen normalen Gegner verschlingt er dabei. Dann taucht er ab und bricht woanders wieder hervor. | gebaut 13.12. (C) · Nutzer 12.12.: soll Schaden machen, nicht nur einen Gegner auffressen. |
+| Licht | **Lichtkranich** | Ein Kranich aus Licht tanzt neben dir. Sein Tanz heilt dich in einem Kreis, und seine Federn fliegen zu den Gegnern und markieren sie. | gebaut 13.12. (B) |
+| Dunkelheit | **Nachtraben** | Ein Schwarm Raben jagt die Gegner, verflucht sie und nimmt ihnen Leben. Jeder verflucht Getötete wird selbst ein Rabe mehr im Schwarm. | gebaut 13.12. (A), ersetzt die Seelenernte (gelöscht) |
+
+**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
+- **Rahmen der Form:** Ein Wesen bleibt acht Sekunden und gibt den Schaden der Form etwa alle 0,6 Sekunden aus, jedes auf seine Art. Ab Rang 6 erscheinen zwei.
+- **Figuren:** Der Agent zeichnet sie als Tonkarten (`tests/tools/art/wesen/figs.py`), das Spiel färbt sie mit den Farben des Elements; je Figur zwei Bilder (Falke drei), keine acht Richtungen. Nach der Bildprüfung sind der Sandwurm 1,6-fach, der Kranich 1,4-fach und die Raben 1,5-fach so groß wie im ersten Entwurf; die Raben sind dunkel mit hellem Rand, damit sie vor violett gefärbten Gegnern zu sehen sind, und picken auf Kopfhöhe.
+- **Grenzen:** Bosse werden nie gelockt, gehalten, eingefroren, gehoben, geworfen oder verschlungen. Der Eisenwächter lockt normale Gegner im Umkreis von 130 px, Elite nicht. Der Sandwurm verschlingt je Ausbruch höchstens einen schwachen normalen Gegner. Die Nachtraben wachsen auf höchstens acht Raben.
+- **Ersetzt und gelöscht:** Sturmtotem 124 und Seelenernte 121 samt Wahlrängen, Katalog, Tests und Grafik (`icon_v2_112`, `icon_v2_117`, `spr_form_sturmtotem_*`).
 
 ## 4. Passive Formen (fünf): die gewählten Fähigkeiten (Auswahl des Nutzers 12.12.2026)
 Wie Abschnitt 3; Bögen `11_aura.png` bis `15_wall.png` im selben Ordner. Abgrenzung: Der Begleiter ist klein, dauerhaft und unterstützt, die Beschwörung ist groß, kurz und tut eine starke Sache (Abstand und eigener Weg nach [[Progression & Builds]] „Begleiter mit Abstand“).

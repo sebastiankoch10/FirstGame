@@ -52,15 +52,9 @@ function spell_variant_defs(_sid) {
         D[$ "120"]=[["after","Nachbeben","Der Boden bricht 0,6 s spaeter ein zweites Mal.","stone","Steinhaut","Nach der Rolle 2 s 25 % weniger Schaden."],
                     ["trench","Graben","Erdstacheln stehen 3 s auf der Strecke.","crater","Einschlag","Am Ende der Rolle ein grosser Krater."],
                     ["quake","Erdbeben","Jede dritte Rolle laesst alle normalen Gegner im Bild 1 s taumeln.","fist","Golemfaust","Wo du losgerollt bist, schlaegt eine Steinfaust ein und trifft deine Verfolger."]];
-        D[$ "121"]=[["hunger","Hunger","Schon bei 8 Seelen.","thread","Lebensfaden","Jede Seele heilt ein wenig."],
-                    ["three","Drei Schwaerme","Der Schwarm teilt sich auf drei Ziele.","shield","Seelenschild","Jede Seele gibt einen Punkt Schild (hoechstens 30)."],
-                    ["curse","Fluchkreis","Wo der Schwarm einschlaegt, nehmen Gegner 5 s 20 % mehr Schaden.","raise","Totenruf","Eine getoetete Elite kaempft 8 s als Geist fuer dich."]];
         D[$ "123"]=[["tip","Frostspitze","Jeder Getroffene ist danach verlangsamt.","return","Rueckkehr","Die Lanze fliegt zu dir zurueck und trifft erneut."],
                     ["glacier","Gletscher","Die Lanze laesst eine Eisspur zurueck, die verlangsamt.","trident","Dreizack","Drei Lanzen im Faecher."],
                     ["shatter","Zersplittern","Wen sie toetet, zerspringt in Splitter, die weiterfliegen.","wall","Eiswand","Die Lanze bleibt am Ende 4 s als Eiswand stehen."]];
-        D[$ "124"]=[["two","Zwei Pfaehle","Zwei gleichzeitig, zwischen ihnen ein Blitzbogen.","overload","Ueberladung","Nahe am Pfahl springen deine Auto-Hits auf ein zweites Ziel."],
-                    ["fence","Blitzzaun","Boegen zwischen allen Pfaehlen und dir.","dome","Donnerkuppel","Wer in die Kuppel um den Pfahl laeuft, ist 1 s gelaehmt."],
-                    ["column","Gewittersaeule","Der Pfahl endet mit einem grossen Einschlag.","magnet","Magnetpfahl","Zieht normale Gegner und Partikel an."]];
         D[$ "307"]=[["counter","Konter","Nach perfektem Ausweichen 2 s 30 % mehr Schaden.","image","Nachbild","Ein Nachbild bleibt 2 s stehen und zieht normale Gegner auf sich."],
                     ["rift","Zeitriss","Perfektes Ausweichen verlangsamt 1 s alle normalen Gegner und Eliten.","double","Zweite Rolle","Du kannst zweimal hintereinander rollen."],
                     ["strike","Gegenschlag","Perfektes Ausweichen gibt eine Combo-Ladung.","phantom","Phantom","Perfektes Ausweichen macht dich 1,5 s unverwundbar."]];
@@ -388,7 +382,6 @@ function spell_variant_absorb(_pl,_dmg) {
     var st=pv3_state(_pl);
     if(variable_struct_exists(st,"over") && st.over>0 && _dmg>0){var take=min(st.over,_dmg);st.over-=take;_dmg-=take;run_stats_get(301).blocked+=take;st.flash=.25;}
     if(variable_struct_exists(st,"fshield") && st.fshield>0 && _dmg>0){var take=min(st.fshield,_dmg);st.fshield-=take;_dmg-=take;run_stats_get(306).blocked+=take;st.flash=.25;}
-    if(variable_struct_exists(st,"soul") && st.soul>0 && _dmg>0){var take=min(st.soul,_dmg);st.soul-=take;_dmg-=take;run_stats_get(121).blocked+=take;st.flash=.25;}
     return _dmg;
 }
 /// Thorn shield: the life shield answers a hit it takes with thorns around the hero.

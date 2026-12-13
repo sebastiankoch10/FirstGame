@@ -163,8 +163,7 @@ def ult_film(frames: list[Path], out: Path, shots: list[dict]) -> dict:
 
 # the active abilities of the pool in the order of the spellsheet scene (sc_drive in tests/scene_harness.gml)
 SPELL_SHEET = [(101, 'Feuerball'), (103, 'Kettenblitz'), (104, 'Frostnova'), (113, 'Sternenfall'), (114, 'Gravitationsbrunnen'),
-               (118, 'Sonnenurteil'), (119, 'Klingenwirbel'), (120, 'Bebenschritt'), (121, 'Seelenernte'),
-               (123, 'Frostlanze'), (124, 'Sturmtotem')]
+               (118, 'Sonnenurteil'), (119, 'Klingenwirbel'), (120, 'Bebenschritt'), (123, 'Frostlanze')]
 
 
 # the forms in the order of the formsheet scene (K54, scripts/forms)

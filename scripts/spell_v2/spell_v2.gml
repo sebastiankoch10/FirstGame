@@ -204,7 +204,7 @@ function spell_v2_step(_dt) {
                 // Sonnenurteil: light streams down the vortex column like the fire of the dragon's beam (visual only)
                 if(f.ticks>0 && (f.age<.72+.75 || variable_struct_exists(f,"wander")))fxp_flame_line(f.x,f.y-280,270,280,10+f.radius*.03,.8*clamp(1-(f.age-.72)/.75,0,1),FXP_EMIT,f.element);
                 break;
-            case "cell":case "orb":case "frost":case "holy":case "vines":case "lightcircle":case "flance":case "quake":case "fist":case "souls":case "twister":case "cursering":spell_variant_field_step(f,dt);break;
+            case "cell":case "orb":case "frost":case "holy":case "vines":case "lightcircle":case "flance":case "quake":case "fist":case "twister":spell_variant_field_step(f,dt);break;
             default:if(string_pos("cx_",f.kind)==1)spell_variant_field_step(f,dt);break; // discharges (scripts/combo_charges) // choice ranks (scripts/spell_variants)
         }
         if(f.age>=f.duration)array_delete(global.spell_fields,i,1);

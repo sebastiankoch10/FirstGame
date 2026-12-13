@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"wesen_figuren",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"wesen_figuren",
+  "parent":{
+    "name":"Zauber",
+    "path":"folders/Skripte/Zauber.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

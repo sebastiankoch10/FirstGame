@@ -173,7 +173,7 @@ function bt_passive_tests() {
     repeat(40){spell_choices_v2("chest");for(var i=0;i<array_length(global.spell_options);i++){var d=GetSpellData(global.spell_options[i].id);seen++;if(!is_struct(d) || !spell_in_pool(d))ok=false;}global.game_paused=false;global.levelup_active=false;}
     bt_check(ok && seen>0,"Offers hold only abilities of the pool ("+string(seen)+" cards)");
     var cat=spell_catalog(),act=0,pas=0,pa=0,pp=0;for(var i=0;i<array_length(cat);i++){if(fm_own(cat[i].id))continue;if(cat[i].type==1)act++;else pas++;if(spell_in_pool(cat[i])){if(cat[i].type==1)pa++;else pp++;}}
-    bt_check(act==21 && pas==17 && pa==10 && pp==5 && is_undefined(GetSpellData(102)) && is_undefined(GetSpellData(201)) && is_undefined(GetSpellData(122)),"Catalog holds the 10 + 5 forms of the pool (K54), 11 + 12 abilities of before as their Fassungen, and none of the older ones; the abilities of their own (K62) are not counted here");
+    bt_check(act==19 && pas==17 && pa==10 && pp==5 && is_undefined(GetSpellData(102)) && is_undefined(GetSpellData(201)) && is_undefined(GetSpellData(122)) && is_undefined(GetSpellData(121)) && is_undefined(GetSpellData(124)),"Catalog holds the 10 + 5 forms of the pool (K54), 9 + 12 abilities of before as their Fassungen, and none of the older ones; the abilities of their own (K62) are not counted here");
 }
 function bt_testmode_tests() {
     bt_reset();var first=boss_test_request("random",15,"random",775331),second=boss_test_request("random",15,"random",775331);bt_check(json_stringify(first)==json_stringify(second),"Same test seed resolves the same random boss and class");

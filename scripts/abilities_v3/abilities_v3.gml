@@ -1,20 +1,19 @@
 /// New active abilities (user order 02.12.2026: "simpel, aber trotzdem viel Kontext ... viel machen, aber simpel
-/// bleiben"), ids 119-124, catalog in tests/tools/build_spell_v2_catalog.py, design and choice ranks in
+/// bleiben"), ids 119, 120 and 123, catalog in tests/tools/build_spell_v2_catalog.py, design and choice ranks in
 /// docs/Design/Progression & Builds.md. Each one answers something the game does anyway: Klingenwirbel the combo finish,
-/// Bebenschritt the roll, Seelenernte the kills, Frostlanze the strongest enemy and the cold of
-/// other abilities, Sturmtotem the place where the hero stands. Pictures with height like the dragon's attacks
+/// Bebenschritt the roll, Frostlanze the strongest enemy and the cold of other abilities. Pictures with height like the dragon's attacks
 /// (shadow on the ground, a body with height, a lit top). Rank 6 brings +40 % damage against normal enemies besides its
 /// change (bosses take the damage without it, spell_variant_boss_factor). First values, untested.
 /// Glutspur (122) is gone since 12.12.2026 (K62): Flaeche + Feuer is the Flaechenbrand (scripts/form_flaeche).
+/// Seelenernte (121) and Sturmtotem (124) are gone since 13.12.2026 (K62): Beschwoerung + Dunkelheit are the
+/// Nachtraben, Beschwoerung + Blitz is the Donnerluchs (scripts/form_beschwoerung).
 #macro AB3_WHIRL 119
 #macro AB3_QUAKE 120
-#macro AB3_SOULS 121
 #macro AB3_LANCE 123
-#macro AB3_TOTEM 124
 global.ab3_goal_on=false; // enemies look for another goal than the hero (after-image, golem, flight; enemy_pursue)
-global.ab3={souls:0,combos:0,throw_t:0,rolls:0,totems:[],motes:[],whirl_t:0,whirl_ang:0,roll_x:0,roll_y:0,roll_pending:false,veil_pending:false,tick:0};
-function ab3_reset() {global.ab3={souls:0,combos:0,throw_t:0,rolls:0,totems:[],motes:[],whirl_t:0,whirl_ang:0,roll_x:0,roll_y:0,roll_pending:false,veil_pending:false,tick:0};}
-function ab3_is(_sid) {return _sid>=119 && _sid<=124 && _sid!=122;} // 122 was the Glutspur (gone since K62)
+global.ab3={combos:0,throw_t:0,rolls:0,whirl_t:0,whirl_ang:0,roll_x:0,roll_y:0,roll_pending:false,veil_pending:false,tick:0};
+function ab3_reset() {global.ab3={combos:0,throw_t:0,rolls:0,whirl_t:0,whirl_ang:0,roll_x:0,roll_y:0,roll_pending:false,veil_pending:false,tick:0};}
+function ab3_is(_sid) {return _sid==119 || _sid==120 || _sid==123;} // 121, 122 and 124 are gone since K62
 /// Damage of a cast against normal enemies: rank 6 adds 40 % (the big step of the new abilities).
 function ab3_dmg(_sid,_v) {return max(1,round(_v.damage*(spell_level(_sid)>=6 ? 1.7 : 1)));} // 1.4 until 03.12.2026: the new actives fell behind the old ones from rank 6 on (K33)
 function ab3_values(_sid) {var lv=spell_level(_sid);return lv>0 ? spell_values(_sid,lv) : undefined;}
@@ -24,9 +23,8 @@ function ab3_auto(_s,_sid,_v,_pl) {
     if(!ab3_is(_sid))return false;
     switch(_sid) {
         case AB3_WHIRL:cast_spell(_s,noone);return true; // the blades turn all the time; each cast renews them
-        case AB3_QUAKE:case AB3_SOULS:return true; // roll and kills
+        case AB3_QUAKE:return true; // the roll
         case AB3_LANCE:var t=spell_strongest(_pl,_v.range);if(!instance_exists(t))t=combat_nearest(_pl,_v.range);if(instance_exists(t))cast_spell(_s,t);return true;
-        case AB3_TOTEM:if(instance_exists(combat_nearest(_pl,300)))cast_spell(_s,noone);return true;
     }
     return true;
 }
@@ -40,16 +38,6 @@ function ab3_cast(_spell,_target,_v) {
             var aim=point_direction(pl.x,pl.y-10,_target.x,_target.y-10),n=spell_var(sid,"trident") ? 3 : 1;
             for(var k=0;k<n;k++)spell_field_add(sid,"flance",pl.x,pl.y-10,14,ab3_dmg(sid,_v),2.2,2,{angle:aim+(k-(n-1)*.5)*15,dist:0,len:440,back:false,drop:0});
             fg_sfx("ice");break;}
-        case AB3_TOTEM:{
-            // each pole where the hero stands, it never moves (user 04.12.2026). Zwei Pfaehle (user 08.12.2026: "das 1. soll da,
-            // wo es ist, bleiben, damit man gucken kann, wie man die hinstellt"): every cast plants one pole, the older one
-            // keeps its place, the arc runs between them; a pole lives two casts long, the next cast but one ends it (the
-            // same pole time as the two poles per cast it replaces, which stood 48 px apart)
-            var two=spell_var(sid,"two");
-            if(two){var live=[];for(var k=0;k<array_length(A.totems);k++)if(A.totems[k].t>0)array_push(live,A.totems[k]);if(array_length(live)>=2)live[0].t=0;} // it vanishes on the next step
-            array_push(A.totems,{x:pl.x,y:pl.y+4,t:two ? 16 : 8,life:two ? 16 : 8,zap:0,arc:0,ids:[],dmg:ab3_dmg(sid,_v)});tech_summon(pl.x,pl.y+4,3,tech_row(spell_level(AB3_TOTEM)));
-            while(array_length(A.totems)>4)array_delete(A.totems,0,1);
-            fg_sfx("lightning");break;}
         default:ok=false;
     }
     if(!ok)return false;
@@ -59,8 +47,7 @@ function ab3_cast(_spell,_target,_v) {
 /// Every simulation step (from spell_v2_step).
 function ab3_step(_dt) {
     var pl=ObjectPlayer,A=global.ab3;A.tick++;combo_step(_dt);rx_step(_dt);
-    ab3_whirl_step(pl,A,_dt);ab3_totem_step(pl,A,_dt);ab3_roll_end(pl,A);
-    for(var i=array_length(A.motes)-1;i>=0;i--){var m=A.motes[i];m.t+=_dt*2.2;if(m.t>=1)array_delete(A.motes,i,1);}
+    ab3_whirl_step(pl,A,_dt);ab3_roll_end(pl,A);
 }
 
 // ---------------- Klingenwirbel (119): three wind blades turn around the hero; a combo finish flings them out ----------------
@@ -136,85 +123,13 @@ function ab3_roll_end(_pl,_A) {
     run_stats_cast(AB3_QUAKE);fg_sfx("explosion");e.cooldown_timer=e.cooldown;
 }
 
-// ---------------- Seelenernte (121): kills give souls; a swarm hunts the strongest enemy ----------------
-/// A normal enemy or an elite died (ObjectMonster Step): souls, poison that jumps on, the risen elite.
+// ---------------- Kills ----------------
+/// A normal enemy or an elite died (ObjectMonster Step): reactions, poison that jumps on.
 function spell_event_kill(_e) {
-    
     rx_on_death(_e); // soul burn, soul frost (scripts/reactions)
-    var A=global.ab3;
-    if(spell_level(AB3_SOULS)>0) {
-        A.souls++;array_push(A.motes,{x:_e.x,y:_e.y-12,t:0});if(array_length(A.motes)>24)array_delete(A.motes,0,1);
-        if(spell_var(AB3_SOULS,"thread") && instance_exists(ObjectPlayer)){var pl=ObjectPlayer,b=pl.hp;pl.hp=min(pl.max_hp,pl.hp+.5);run_stats_heal(AB3_SOULS,pl.hp-b);}
-        if(spell_var(AB3_SOULS,"shield") && instance_exists(ObjectPlayer)){var st=pv3_state(ObjectPlayer);if(!variable_struct_exists(st,"soul"))st.soul=0;st.soul=min(30,st.soul+1);}
-        if(A.souls>=(spell_var(AB3_SOULS,"hunger") ? 8 : 12)){A.souls=0;ab3_swarm(ObjectPlayer);}
-        if(spell_var(AB3_SOULS,"raise") && elite_is(_e)){var v=ab3_values(AB3_SOULS);spell_field_add(AB3_SOULS,"summon",_e.x,_e.y-20,300,max(1,round(ab3_dmg(AB3_SOULS,v)*.25)),8,4,{servant:true});}
-    }
     if(variable_instance_exists(_e,"poison_t") && _e.poison_t>global.round_seconds) { // Dornenwall: the poison jumps on
         var n=spell_targets(_e.x,_e.y-10,70);for(var i=0;i<min(3,array_length(n));i++)if(n[i]!=_e && !boss_is_actor(n[i])){n[i].poison_t=global.round_seconds+4;n[i].burn_time=max(n[i].burn_time,240);n[i].burn_dps=max(n[i].burn_dps,_e.burn_dps);n[i].burn_spell_id=308;}
     }
-}
-function ab3_swarm(_pl) {
-    if(!instance_exists(_pl))return;
-    var v=ab3_values(AB3_SOULS);if(!is_struct(v))return;
-    var targets=[],n=spell_var(AB3_SOULS,"three") ? 3 : 1,list=[];
-    with(ObjectBossMonster)if(hp>0)array_push(list,{e:id,w:1000000000});
-    with(ObjectMonster)if(hp>0 && point_distance(x,y,_pl.x,_pl.y)<520)array_push(list,{e:id,w:max_hp*(elite_is(id) ? 10 : 1)});
-    array_sort(list,function(_a,_b){return _b.w-_a.w;});
-    for(var i=0;i<min(n,array_length(list));i++)spell_field_add(AB3_SOULS,"souls",_pl.x,_pl.y-20,50,max(1,round(ab3_dmg(AB3_SOULS,v)*(n>1 ? .5 : 1))),3,4,{target:list[i].e,arrived:false});
-    run_stats_cast(AB3_SOULS);fg_sfx("magic_hit");
-}
-
-// ---------------- Sturmtotem (124): a thunder pole where the hero stood ----------------
-function ab3_totem_step(_pl,_A,_dt) {
-    var T=_A.totems;if(array_length(T)==0)return;
-    var lv=max(1,spell_level(AB3_TOTEM)),fence=spell_var(AB3_TOTEM,"fence"),dome=spell_var(AB3_TOTEM,"dome"),magnet=spell_var(AB3_TOTEM,"magnet");
-    for(var i=array_length(T)-1;i>=0;i--) {
-        var o=T[i];
-        o.t-=_dt;o.zap-=_dt;o.arc-=_dt;
-        if(o.zap<=0){o.zap=.4;var t=noone,bd=160,ox=o.x,oy=o.y;with(ObjectMonster)if(hp>0){var dd=point_distance(x,y,ox,oy);if(dd<bd){bd=dd;t=id;}}
-            if(instance_exists(t)){spell_v2_hit(t,o.dmg,AB3_TOTEM,lv);o.zap_t=o.t;chain_segment_add(o.x,o.y-50,t.x,t.y-12,1);light_own(o.x,o.y-50,90,style_ramp(3)[2],.4,.15);}}
-        if(dome){var ox=o.x,oy=o.y,ids=o.ids;with(ObjectMonster)if(hp>0 && !boss_is_actor(id) && !array_contains(ids,id) && point_distance(x,y,ox,oy)<90){array_push(ids,id);hit_stun=max(hit_stun,1);}}
-        if(magnet){var ox=o.x,oy=o.y;with(ObjectMonster)if(hp>0 && !boss_is_actor(id)){var dd=point_distance(x,y,ox,oy);if(dd<220 && dd>30){var a=point_direction(x,y,ox,oy);x+=lengthdir_x(60*_dt,a);y+=lengthdir_y(60*_dt,a);}}
-            with(ObjectElementParticle){var dd=point_distance(x,y,ox,oy);if(dd<260 && dd>8){var a=point_direction(x,y,ox,oy);x+=lengthdir_x(min(dd,120*_dt),a);y+=lengthdir_y(min(dd,120*_dt),a);}}}
-        if(o.arc<=0) {
-            o.arc=.3;
-            if(spell_var(AB3_TOTEM,"two") || fence)for(var j=0;j<array_length(T);j++)if(j>i){spell_v2_line(o.x,o.y-30,T[j].x,T[j].y-30,12,max(1,round(o.dmg*.5)),AB3_TOTEM,lv);chain_segment_add(o.x,o.y-48,T[j].x,T[j].y-48,1);}
-            if(fence){spell_v2_line(o.x,o.y-30,_pl.x,_pl.y-14,12,max(1,round(o.dmg*.5)),AB3_TOTEM,lv);chain_segment_add(o.x,o.y-48,_pl.x,_pl.y-20,1);}
-        }
-        if(o.t<=0) {
-            tech_summon(o.x,o.y,3,tech_row(lv),true); // the totem vanishes (K46 Vergehen)
-            if(spell_var(AB3_TOTEM,"column")){spell_v2_area(o.x,o.y-10,140,o.dmg*3,AB3_TOTEM,lv);chain_segment_add(o.x-30,o.y-280,o.x,o.y-10,2,true);chain_segment_add(o.x+20,o.y-260,o.x,o.y-10,2,true);spell_fx_burst(o.x,o.y-10,140,3,.45,2);spell_impact_light(o.x,o.y-10,140,3,2,true);fg_sfx("lightning");}
-            array_delete(T,i,1);
-        }
-    }
-}
-/// Überladung (choice rank 3): auto hits near a totem jump to a second enemy (apply_attack_damage, weapon hits).
-function ab3_overload(_target,_damage) {
-    if(!spell_var(AB3_TOTEM,"overload") || array_length(global.ab3.totems)==0 || !instance_exists(ObjectPlayer))return;
-    var pl=ObjectPlayer,near=false;for(var i=0;i<array_length(global.ab3.totems);i++)if(point_distance(global.ab3.totems[i].x,global.ab3.totems[i].y,pl.x,pl.y)<160)near=true;
-    if(!near)return;
-    var n=spell_targets(_target.x,_target.y-10,120);
-    for(var i=0;i<array_length(n);i++)if(n[i]!=_target){apply_attack_damage(n[i],_damage*.5,pl,AB3_TOTEM);chain_segment_add(_target.x,_target.y-12,n[i].x,n[i].y-12,1);break;}
-}
-function ab3_totem_draw(_A) {
-    var T=_A.totems,t=current_time/1000;
-    for(var i=0;i<array_length(T);i++) {
-        var o=T[i];
-        var age=o.life-o.t,k=clamp(min(age/.2,o.t/.4),0,1); // age from its planting (a pole of Zwei Pfaehle lives 16 s)
-        draw_set_alpha(.35*k);draw_set_color(make_color_rgb(10,14,24));draw_ellipse(o.x-12,o.y-4,o.x+12,o.y+4,false);
-        // figure of the technique book (K46, Codex formen/sturmtotem): stands, the strike pose while it zaps
-        var ze=variable_struct_exists(o,"zap_t") ? o.zap_t-o.t : 9,zp=ze<.25;
-        if(tech_form_draw("sturmtotem",zp ? "angriff" : "stehen",o.x,o.y,270,age,k,zp ? (ze<.12 ? 0 : 1) : -1)){
-            if(spell_var(AB3_TOTEM,"dome")){draw_set_alpha(.18*k);draw_set_color(style_ramp(3)[2]);draw_ellipse(o.x-90,o.y-60,o.x+90,o.y+60,true);}
-            continue;}
-        draw_set_alpha(k);draw_set_color(make_color_rgb(70,50,34));draw_rectangle(o.x-3,o.y-46,o.x+3,o.y,false);
-        draw_set_color(make_color_rgb(120,90,60));draw_rectangle(o.x-3,o.y-46,o.x-1,o.y,false);
-        draw_set_color(make_color_rgb(60,90,140));draw_rectangle(o.x-6,o.y-40,o.x+6,o.y-36,false);
-        var gl=.6+.4*sin(t*14+i);vfx_glow_disc(o.x,o.y-52,10,make_color_rgb(130,190,255),.35*gl*k);
-        draw_set_color(make_color_rgb(225,245,255));draw_circle(o.x,o.y-52,4,false);
-        if(spell_var(AB3_TOTEM,"dome")){draw_set_alpha(.18*k);draw_set_color(style_ramp(3)[1]);draw_ellipse(o.x-90,o.y-60,o.x+90,o.y+60,true);}
-    }
-    draw_set_alpha(1);draw_set_color(c_white);
 }
 
 // ---------------- Field kinds of the new abilities (from spell_variant_field_step / _draw) ----------------
@@ -248,20 +163,11 @@ function ab3_field_step(_f,_dt) {
             if(_f.ticks==0 && _f.age>=.5){_f.ticks=1;spell_v2_area(_f.x,_f.y,_f.radius,_f.damage,AB3_QUAKE,_f.level);spell_fx_burst(_f.x,_f.y,_f.radius,5,.4,2,"einschlag",tech_row(_f.level));
                 tech_fx_add("staubkranz",_f.x,_f.y,5,0,.6,2,1);fxp_impact(_f.x,_f.y,5,.6);fg_sfx("explosion");}
             break;
-        case "souls": { // the swarm flies to its target and strikes
-            var t=_f.target;if(!instance_exists(t) || t.hp<=0){var n=combat_nearest(pl,520);if(instance_exists(n))_f.target=n;else{_f.age=_f.duration;break;}t=_f.target;}
-            var tx=t.x,ty=t.y-14,dd=point_distance(_f.x,_f.y,tx,ty),a=point_direction(_f.x,_f.y,tx,ty),sp=420*_dt;
-            _f.x+=lengthdir_x(min(dd,sp),a);_f.y+=lengthdir_y(min(dd,sp),a);
-            if(dd<=sp+4){spell_v2_area(tx,ty,_f.radius,_f.damage,AB3_SOULS,_f.level);spell_fx_burst(tx,ty,_f.radius+10,4,.45,2,"einschlag",tech_row(_f.level),1);light_own(tx,ty,140,style_ramp(4)[2],.6,.25);
-                if(spell_var(AB3_SOULS,"curse")){var C=spell_targets(tx,ty,90);for(var i=0;i<array_length(C);i++)C[i].curse_until=global.round_seconds+5;spell_field_add(AB3_SOULS,"cursering",tx,ty+10,90,0,5,4);}
-                _f.age=_f.duration;}
-            break;}
         case "twister": { // the blade tornado wanders through the enemies
             var t=combat_nearest(pl,420);if(instance_exists(t))_f.angle=point_direction(_f.x,_f.y,t.x,t.y);
             _f.x+=lengthdir_x(90*_dt,_f.angle);_f.y+=lengthdir_y(90*_dt,_f.angle);
             if(_f.age>=_f.next){_f.next=_f.age+.25;var T=spell_targets(_f.x,_f.y-10,_f.radius);for(var i=0;i<array_length(T);i++){spell_v2_hit(T[i],_f.damage,AB3_WHIRL,_f.level);if(!boss_is_actor(T[i])){var a=point_direction(_f.x,_f.y,T[i].x,T[i].y)+90;T[i].x+=lengthdir_x(6,a);T[i].y+=lengthdir_y(6,a);}}}
             break;}
-        case "cursering":break;
         default:combo_field_step(_f,_dt); // discharges (scripts/combo_charges)
     }
 }
@@ -292,23 +198,17 @@ function ab3_field_draw(_f,_k) {
             draw_set_alpha(.25+.35*p);draw_set_color(make_color_rgb(20,14,8));draw_ellipse(_f.x-_f.radius*p,_f.y+6-_f.radius*.35*p,_f.x+_f.radius*p,_f.y+6+_f.radius*.35*p,false);
             if(_f.ticks==0 && tech_sprite("fall","k")<0){draw_set_alpha(1);draw_set_color(pal[0]);draw_rectangle(_f.x-16,fy-24,_f.x+16,fy+6,false);draw_set_color(pal[1]);draw_rectangle(_f.x-14,fy-22,_f.x+6,fy+4,false);draw_set_color(pal[2]);draw_rectangle(_f.x-14,fy-22,_f.x-8,fy-14,false);}
             return true;}
-        case "souls": { // a swarm of dark souls with pale cores
-            if(tech_flug_draw(_f.x,_f.y,4,tech_row(_f.level),tech_form_dir(_f,0),_f.age,_k,0))return true; // K46 Flug along its flight
-            for(var i=0;i<7;i++){var a=_f.age*500+i*51,sx=_f.x+lengthdir_x(8+i,a),sy=_f.y+lengthdir_y(6+i*.6,a);var ar=style_ramp(4);draw_set_alpha(.8*_k);draw_set_color(ar[3]);draw_circle(sx,sy,3,false);draw_set_color(ar[0]);draw_rectangle(sx,sy,sx+1,sy+1,false);}
-            return true;}
         case "twister":hzd_tornado(_f.x,_f.y,_f.radius*.8,68,_f.age,0,_k,_f.x*.3,hzd_palette("wind"),hzd_quality(),false);return true; // lower and slimmer since 04.12.2026 (the hit radius stays)
-        case "cursering":draw_set_alpha(.25*_k);draw_set_color(style_ramp(4)[3]);draw_ellipse(_f.x-_f.radius,_f.y-_f.radius*.6,_f.x+_f.radius,_f.y+_f.radius*.6,false);return true; // no turning ring on own areas (user 04.12.2026)
     }
     return combo_field_draw(_f,_k); // discharges (scripts/combo_charges)
 }
 /// An ice wall across the end of the frost lance: four pillars for four seconds.
 function ab3_ice_wall(_x,_y,_a) {for(var i=0;i<4;i++){var o=(i-1.5)*26;array_push(global.spell_pillars,{x:_x+lengthdir_x(o,_a+90),y:_y+lengthdir_y(o,_a+90),t:4});}}
-/// World pictures of the new abilities that are no field (blades, totems, soul motes).
+/// World pictures of the new abilities that are no field (the blades).
 function ab3_draw() {
     if(!instance_exists(ObjectPlayer))return;
     var A=global.ab3,pl=ObjectPlayer;
-    ab3_totem_draw(A);ab3_whirl_draw(pl,A); // the glow of the charges lies on the floor (ground_fx_draw)
-    for(var i=0;i<array_length(A.motes);i++){var m=A.motes[i],mx=lerp(m.x,pl.x,m.t),my=lerp(m.y,pl.y-20,m.t)-sin(m.t*pi)*30;draw_set_alpha(.8);draw_set_color(style_ramp(4)[2]);draw_circle(mx,my,2,false);}
+    ab3_whirl_draw(pl,A); // the glow of the charges lies on the floor (ground_fx_draw)
     draw_set_alpha(1);draw_set_color(c_white);
 }
 
@@ -419,6 +319,7 @@ function spell_bullet_intercept(_b,_pl) {
 /// Where an enemy walks to (enemy_pursue): the hero, his after-image, a taunting golem, or away (Notwehr's last spark).
 function spell_enemy_goal(_e) {
     var S=ab3_pv_state();if(!is_struct(S))return undefined;
+    if(!elite_is(_e) && !boss_is_actor(_e)){var lg=fm_lure_goal(_e);if(is_struct(lg))return lg;} // Eisenwaechter (scripts/form_beschwoerung)
     if(S.flee_until>global.round_seconds && !boss_is_actor(_e) && point_distance(_e.x,_e.y,ObjectPlayer.x,ObjectPlayer.y)<260)return {x:_e.x*2-ObjectPlayer.x,y:_e.y*2-ObjectPlayer.y};
     if(S.decoy.t>0 && !elite_is(_e) && point_distance(_e.x,_e.y,S.decoy.x,S.decoy.y)<250)return {x:S.decoy.x,y:S.decoy.y};
     for(var i=0;i<array_length(S.golems);i++){var g=S.golems[i];if(g.hp>0 && !elite_is(_e) && point_distance(_e.x,_e.y,g.x,g.y)<160)return {x:g.x,y:g.y};}
@@ -467,7 +368,7 @@ function ab3_pv_step(_pl,_dt) {
     }
     S.low=low;
     ab3_golem_step(_pl,S,_dt);
-    global.ab3_goal_on=S.flee_until>global.round_seconds || S.decoy.t>0 || array_length(S.golems)>0;
+    global.ab3_goal_on=S.flee_until>global.round_seconds || S.decoy.t>0 || array_length(S.golems)>0 || fm_lure_on();
 }
 /// Notwehr: cooldowns run twice as fast (spell_cooldowns_step asks for the extra frames).
 function ab3_cooldown_haste() {return (instance_exists(ObjectPlayer) && ab3_desperate(ObjectPlayer)) ? 1 : 0;}
