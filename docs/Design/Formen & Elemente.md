@@ -129,14 +129,18 @@ Ein Ring breitet sich vom Helden nach allen Seiten aus.
 Dinge fallen vom Himmel auf ein Gebiet.
 | Element | Fähigkeit | Was sie tut | Stand |
 |---|---|---|---|
-| ohne | **Klingenregen** | Klingen fallen nacheinander auf die Gegner um das Ziel. Jede trifft einen Gegner; mit höherem Rang fallen mehr. | neu (A) |
-| Feuer | **Feuerstern** | Ein einziger großer Meteor. Sein Schatten wächst lange als Warnung, dann schlägt er ein: eine riesige Explosion, und der Krater brennt. | neu (B) |
-| Eis | **Hagelschlag** | Sehr viele kleine Hagelkörner. Wo sie liegen bleiben, wird der Boden glatt: Gegner rutschen und kommen kaum voran. | neu (A) |
-| Blitz | **Sturmwolke** | Die Wolke hängt nicht über dem Gegner, sondern über dir, und zieht mit dir mit. Wer dir zu nahe kommt, bekommt einen Blitz ab. | neu (C) |
-| Wind | **Schrägregen** | Windsicheln segeln schräg vom Himmel, setzen auf und gleiten dann flach weiter durch die Horde. Jede trifft alles auf ihrer Bahn. | neu (C) |
-| Erde | **Geröllhalde** | Die Felsen fallen an einem Rand des Gebiets und rollen dann als Lawine quer hindurch. Wer im Weg steht, wird überrollt. | neu (C) |
+| ohne | **Klingenregen** | Klingen fallen nacheinander auf die Gegner um das Ziel. Jede trifft einen Gegner; mit höherem Rang fallen mehr. | gebaut 13.12. (A) |
+| Feuer | **Feuerstern** | Ein einziger großer Meteor. Sein Schatten wächst lange als Warnung, dann schlägt er ein: eine riesige Explosion, und der Krater brennt. | gebaut 13.12. (B) |
+| Eis | **Hagelschlag** | Sehr viele kleine Hagelkörner. Wo sie liegen bleiben, wird der Boden glatt: Gegner rutschen und kommen kaum voran. | gebaut 13.12. (A) |
+| Blitz | **Sturmwolke** | Die Wolke hängt nicht über dem Gegner, sondern über dir, und zieht mit dir mit. Wer dir zu nahe kommt, bekommt einen Blitz ab. | gebaut 13.12. (C) |
+| Wind | **Schrägregen** | Windsicheln segeln schräg vom Himmel, setzen auf und gleiten dann flach weiter durch die Horde. Jede trifft alles auf ihrer Bahn. | gebaut 13.12. (C) |
+| Erde | **Geröllhalde** | Die Felsen fallen an einem Rand des Gebiets und rollen dann als Lawine quer hindurch. Wer im Weg steht, wird überrollt. | gebaut 13.12. (C) |
 | Licht | **Sternenfall** | Lichtsäulen zeigen, wo es einschlägt; dann fallen die Sterne auf die Gegner um das Ziel. | gebaut, bleibt |
-| Dunkelheit | **Neumond** | Ein schwarzer Mond senkt sich langsam über das Gebiet. Je tiefer er sinkt, desto stärker zieht er die Gegner unter sich; dann schlägt er auf. | neu (C) |
+| Dunkelheit | **Neumond** | Ein schwarzer Mond senkt sich langsam über das Gebiet. Je tiefer er sinkt, desto stärker zieht er die Gegner unter sich; dann schlägt er auf. | gebaut 13.12. (C) |
+
+**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
+- **Rahmen der Form:** N Einschläge (drei auf Rang 1, mit dem Rang mehr, ab Rang 6 viel mehr und weiter), jeder trifft mit dem Schaden der Form. Jede Fähigkeit gibt ihn anders aus: Feuerstern und Neumond legen alle Einschläge in einen einzigen Schlag, Hagelschlag und Sturmwolke teilen jeden in mehrere kleine.
+- **Grenzen:** Bosse werden nie angezogen, geschoben oder zum Taumeln gebracht. Die Sturmwolke trifft denselben Gegner frühestens nach einer Sekunde wieder. Der Feuerstern warnt 1,2 Sekunden mit seinem Schatten.
 
 ### Fläche: der Boden wird zur Waffe (Bogen 07)
 Ein Stück Boden wird zur Waffe und trifft alles, was darauf steht.

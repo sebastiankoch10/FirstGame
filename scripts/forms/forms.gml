@@ -187,13 +187,7 @@ function fm_cast(_spell,_target,_v) {
         case "strahl":{var len=_v.range*(share>0 ? d.final.range : 1);cue=fm_strahl_cast(sid,el,ox,oy,aim,_v,lv,len,max(4,_v.radius));break;} // seven abilities of their own (scripts/form_strahl)
         case "kette":cue=fm_kette_cast(sid,el,ox,oy,_target,_v,lv,d.chain_base+floor((lv-1)/3)+round(d.final.chain*share));break; // seven abilities of their own (scripts/form_kette)
         case "nova":cue=fm_nova_cast(sid,el,ox,oy,aim,_v,lv);break; // seven abilities of their own (scripts/form_nova)
-        case "regen":{
-            var n=_v.stages,D=[],L=spell_targets(tx,ty-10,140);
-            for(var i=0;i<n;i++){var px=tx,py=ty;
-                if(array_length(L)>0){var e=L[(i*7+3) mod array_length(L)];if(instance_exists(e)){px=e.x;py=e.y;}}
-                if(i>=array_length(L)){px+=lengthdir_x(30+20*(i mod 3),i*137);py+=lengthdir_y(30+20*(i mod 3),i*137);}
-                array_push(D,{x:px,y:py,at:.3+i*.15,done:false});}
-            fm_fx_add({kind:"regen",x:tx,y:ty,drops:D,r:_v.radius,dmg:dmg,sid:sid,lv:lv,dur:.3+n*.15+.45,el:el});cue="skill_113";break;}
+        case "regen":cue=fm_regen_cast(sid,el,ox,oy,tx,ty,aim,_v,lv);break; // seven abilities of their own (scripts/form_regen)
         case "flaeche":cue=fm_flaeche_cast(sid,el,tx,ty,_v,lv);break; // seven abilities of their own (scripts/form_flaeche)
         case "wirbel":fm_fx_add({kind:"wirbel",x:tx,y:ty,r:_v.radius,dmg:dmg,sid:sid,lv:lv,tick:.25,next:.1,dur:_v.duration,el:el});cue="skill_114";break;
         case "welle":fm_fx_add({kind:"welle",x:ox,y:oy,dir:aim,r:_v.radius,span:50,dmg:dmg,sid:sid,lv:lv,hit:[],dur:.55,el:el});cue="nova_cast";break;
@@ -238,6 +232,7 @@ function fm_key_text(_k,_sid,_v) {
         case "faecher":return fm_faecher_text(_sid,_v);
         case "strahl":return fm_strahl_text(_sid,_v);
         case "kette":return fm_kette_text(_sid,_v);
+        case "regen":return fm_regen_text(_sid,_v);
         case "beschwoerung":return fm_wesen_text(_sid,_v);
     }
     return "";
@@ -247,8 +242,7 @@ function fm_values_text(_sid,_v) {
     if(!fm_is(_sid))return "";
     var d=GetSpellData(_sid),k=fm_key(_sid),out="",lv=_v.level,el=fm_el(_sid);
     if(el<0){var own=fm_key_text(k,_sid,_v);if(own!="")return own;} // the form without an element is an ability of its own too
-    if(k=="regen")out+="\nEinschlaege: "+string(_v.stages);
-    else if(k=="kette")out+="\nSpruenge: "+string(d.chain_base+floor((lv-1)/3)+round(d.final.chain*spell_final_share(d,lv)))+" | Sprungweite: "+string(round(_v.chain_range));
+    if(k=="kette")out+="\nSpruenge: "+string(d.chain_base+floor((lv-1)/3)+round(d.final.chain*spell_final_share(d,lv)))+" | Sprungweite: "+string(round(_v.chain_range));
     else if(k=="flaeche" || k=="wirbel" || k=="beschwoerung")out+="\nWirkdauer: "+string_format(_v.duration,0,1)+" Sekunden";
     if(el>=0)out+="\nElement "+element_name(el)+": "+fm_el_text(el);
     else out+="\nOhne Element: farblos wie Stahl. Eine volle Elementkugel gibt ihr eines.";
@@ -319,7 +313,7 @@ function fm_fx_step(_f,_dt) {
         case "faecher":fm_faecher_step(_f,_dt);break;
         case "strahl":fm_strahl_step(_f,_dt);break;
         case "kette":fm_kette_step(_f,_dt);break;
-        case "regen":for(var i=0;i<array_length(_f.drops);i++){var dp=_f.drops[i];if(!dp.done && _f.age>=dp.at){dp.done=true;spell_v2_area(dp.x,dp.y-10,_f.r,_f.dmg,_f.sid,_f.lv);light_own(dp.x,dp.y,_f.r*1.6,fm_col(_f.el,1),.7,.2);}}break;
+        case "regen":fm_regen_step(_f,_dt);break;
         case "flaeche":fm_flaeche_step(_f,_dt);break;
         case "wirbel":
             _f.next-=_dt;if(_f.next<=0 && _f.age<_f.dur-.1){_f.next+=_f.tick;spell_v2_area(_f.x,_f.y-10,_f.r,_f.dmg,_f.sid,_f.lv);}
@@ -457,6 +451,7 @@ function fm_fx_draw(_f,_t,_w3,_L=2) {
     if(_f.kind=="faecher"){fm_faecher_draw(_f,_t,_w3,_L);return;}
     if(_f.kind=="strahl"){fm_strahl_draw(_f,_t,_w3,_L);return;}
     if(_f.kind=="kette"){fm_kette_draw(_f,_t,_w3,_L);return;}
+    if(_f.kind=="regen"){fm_regen_draw(_f,_t,_w3,_L);return;}
     if(_f.kind=="wesen"){fm_wesen_draw(_f,_t,_w3,_L);return;}
     var R=fm_ramp(_f.el),P=[],sd=_f.seed,a=fm_fade(_f),g=_L!=1,up=_L!=0;
     var gk=_f.kind=="arc" || _f.kind=="wirbel" || _f.kind=="welle" || _f.kind=="burst";
@@ -466,14 +461,6 @@ function fm_fx_draw(_f,_t,_w3,_L=2) {
             fm_pb();fm_swarm(P,_f.x,_f.y,_f.el,_t,1-u,sd,0);if(u<.4)fm_dot(_f.x,_f.y,R,1,1-u*2);fm_pe();break;}
         case "arc":{var u=_f.age/_f.dur;fm_pb();var m=5,lx=_f.x,ly=_f.y-12,tz=floor(_t*20);
             for(var s=1;s<=m;s++){var jx=lerp(_f.x,_f.bx,s/m)+(s<m ? (fm_h(s,sd+tz)-.5)*8 : 0),jy=lerp(_f.y-12,_f.by-12,s/m)+(s<m ? (fm_h(s+5,sd+tz)-.5)*8 : 0);fm_bold(lx,ly,jx,jy,R,0,1-u);lx=jx;ly=jy;}fm_pe();break;}
-        case "regen":{
-            for(var i=0;i<array_length(_f.drops);i++){var dp=_f.drops[i],p=(_f.age-(dp.at-.3))/.3;
-                if(p>=0 && p<1){if(!up)continue;if(_w3)w3_up(dp.x,dp.y);var hy=dp.y-10-(1-p)*120,Q=[];for(var s=0;s<8;s++)array_push(Q,dp.x+(fm_h(s+i*9,sd)-.5)*4,hy-fm_h(s+i*9+4,sd)*22);
-                    fm_pb();fm_bold(dp.x,hy-24,dp.x,hy,R,0,.85);fm_swarm(Q,dp.x,hy,_f.el,_t,1,sd+i,0);fm_dot(dp.x,hy,R,1);fm_pe();}
-                else if(p>=1 && p<2.2 && g){if(_w3)w3_ground();var u=(p-1)/1.2,rr=_f.r*min(1,.4+u*1.6),Q=[];
-                    for(var s=0;s<20;s++){var ang=fm_h(s+i*30,sd)*360,r2=rr*(.3+.7*fm_h(s+i*30+5,sd));array_push(Q,dp.x+lengthdir_x(r2,ang),dp.y-10+lengthdir_y(r2,ang));}
-                    fm_pb();fm_ring(dp.x,dp.y-10,rr,R[0],1-u);fm_ring(dp.x,dp.y-10,rr+1,R[2],.7*(1-u));fm_swarm(Q,dp.x,dp.y-10,_f.el,_t,1-u,sd+i);fm_pe();}}
-            if(_w3)w3_ground();break;}
         case "wirbel":{
             var cx=_f.x,cy=_f.y-10,r=_f.r,rot=_f.age*200;fm_glow(cx,cy,r*.2,R[1],.22*a);fm_pb();
             for(var arm=0;arm<3;arm++)for(var i=0;i<110;i++){var u=i/110,ang=arm*120+u*240+rot,rr=4+u*(r-4),tone=u<.45 ? 0 : (u<.8 ? 1 : 2);fm_q(cx+lengthdir_x(rr,ang),cy+lengthdir_y(rr,ang),R[tone],(1-u*.5)*a);}

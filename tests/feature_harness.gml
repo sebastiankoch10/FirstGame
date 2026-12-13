@@ -1766,7 +1766,8 @@ function ft_controller_tick() {
             if(global.ft_frame==4)ft_geschoss_checks(pl);
             if(global.ft_frame==5)ft_faecher_checks(pl);
             if(global.ft_frame==6)ft_strahl_checks(pl);
-            if(global.ft_frame==7){ft_kette_checks(pl);global.ft_stage=13;global.ft_frame=0;}
+            if(global.ft_frame==7)ft_kette_checks(pl);
+            if(global.ft_frame==8){ft_regen_checks(pl);global.ft_stage=13;global.ft_frame=0;}
             break;
         case 13: // test helpers of the options tab, then the end of the run
             if(global.ft_frame==1) {
@@ -2365,5 +2366,67 @@ function ft_kette_checks(_pl) {
         "Schicksalsband: what one of the linked loses, the others lose in part, once and not back and forth ("+string(lb)+" of 100)");
     ft_own_run(C.band_s+.5);var hb2=b.hp;a.hp-=100;ft_own_run(.1);
     ft_check(array_length(fm_state().fx)==0 && b.hp==hb2,"Schicksalsband: the band ends after its time");
+    ft_clear();fm_reset();global.active_spells=keep_a;global.passive_spells=keep_p;_pl.crit_chance=keep_c;global.round_seconds=keep_t;_pl.hp=keep_hp;_pl.x=keep_x;_pl.y=keep_y;apply_passives(_pl);
+}
+/// K62, form Regen (scripts/form_regen): catalogue and card, then what each of the seven abilities does.
+function ft_regen_checks(_pl) {
+    var keep_x=_pl.x,keep_y=_pl.y,lane=ft_free_lane(340,56);_pl.x=lane[0];_pl.y=lane[1]; // open ground for what pushes, rolls and carries
+    var keep_a=global.active_spells,keep_p=global.passive_spells,keep_c=_pl.crit_chance,keep_t=global.round_seconds,keep_hp=_pl.hp,hx=_pl.x,hy=_pl.y,C=fm_regen_cfg();
+    _pl.crit_chance=0;
+    var FA=[650,651,652,653,654,113,656],okf=true;for(var i=0;i<7;i++)if(fm_fassung(406,i)!=FA[i])okf=false;
+    var ic=spell_icon_source(654),vt=spell_values_text(650,1);
+    ft_check(okf && fm_own(650) && fm_own(656) && !fm_own(406) && !fm_own(113) && spell_title(406)=="Klingenregen" && spell_title(656)=="Neumond" && is_array(ic) && ic[1]==5 && string_pos("Krater",vt)>0,
+        "Regen: every element has an ability of its own, with its icon and its numbers; Licht stays the Sternenfall");
+    // --- Klingenregen
+    ft_clear();var a=ft_spawn_dummy(hx+150,hy),b=ft_spawn_dummy(hx+200,hy),z=ft_spawn_dummy(hx+150,hy+250);
+    var f=ft_own_cast(406,-1,a),none=is_struct(f) && f.mode==-1 && array_length(f.drops)==3 && a.hp==99999;ft_own_run(1);
+    ft_check(none && b.hp<99999 && abs((99999-a.hp)-2*(99999-b.hp))<.01 && z.hp==99999 && a.rx_el==-1,
+        "Klingenregen: three blades fall one after the other, each on one enemy round the target ("+string(99999-a.hp)+", "+string(99999-b.hp)+")");
+    ft_own_run(.7);var gone=array_length(fm_state().fx)==0;
+    fm_reset();global.active_spells=[];repeat(9)learn_spell(406);var en=spell_entry(406);en.cooldown_timer=0;_pl.crit_chance=0;cast_spell(en,a);
+    var F=fm_state().fx,more=array_length(F)>0 && array_length(F[array_length(F)-1].drops)>=9;
+    ft_check(gone && more,"Klingenregen: it is gone after its last blade; on high ranks far more blades fall");
+    // --- Feuerstern
+    ft_clear();a=ft_spawn_dummy(hx+150,hy);b=ft_spawn_dummy(hx+220,hy);z=ft_spawn_dummy(hx+150,hy+250);
+    f=ft_own_cast(406,0,a);ft_own_run(1);var warn=f.mode==0 && f.st==0 && a.hp==99999;ft_own_run(.3);var blast=99999-a.hp;
+    var struck=f.st==1 && blast>0 && abs((99999-b.hp)-blast)<.01 && z.hp==99999 && a.burn_time>0 && a.rx_el==0;ft_own_run(1.2);
+    ft_check(warn && struck && 99999-a.hp>blast+.01,
+        "Feuerstern: the shadow warns for more than a second; then one blast strikes everyone in the wide circle, and the crater burns on ("+string(blast)+", "+string(99999-a.hp)+")");
+    ft_own_run(C.star_burn_s);var ha=a.hp;ft_own_run(.6);
+    ft_check(a.hp==ha && array_length(fm_state().fx)==0,"Feuerstern: the crater is burnt out after three seconds");
+    // --- Hagelschlag
+    ft_clear();a=ft_spawn_dummy(hx+150,hy);z=ft_spawn_dummy(hx+150,hy+250);
+    f=ft_own_cast(406,1,a);ft_own_run(3);
+    ft_check(f.mode==1 && array_length(f.drops)==3*C.hail_per && a.hp<99999 && a.slow_time>0 && a.slow_factor<=C.hail_slow && (a.knock_vx!=0 || a.knock_vy!=0) && z.hp==99999 && z.slow_time<=0 && a.rx_el==1,
+        "Hagelschlag: many small stones fall on the place and strike who stands there; the ground is slick: slowed hard and slipping ("+string(99999-a.hp)+")");
+    ft_own_run(C.hail_ice_s+.6);
+    ft_check(array_length(fm_state().fx)==0,"Hagelschlag: the ice is gone after its time");
+    // --- Sturmwolke
+    ft_clear();a=ft_spawn_dummy(hx+60,hy);z=ft_spawn_dummy(hx+250,hy);
+    f=ft_own_cast(406,2,a);ft_own_run(.5);var d1=99999-a.hp,one=f.mode==2 && d1>0 && a.hit_stun>=C.cloud_stun && a.shock_time>0;ft_own_run(1);
+    var two=abs((99999-a.hp)-2*d1)<.01 && z.hp==99999;ha=a.hp;_pl.x=hx+90+f.R;ft_own_run(1.2); // the first enemy is out of the circle now, the far one in it
+    ft_check(one && two && f.x==_pl.x && a.hp==ha && z.hp<99999 && a.rx_el==2,
+        "Sturmwolke: the cloud hangs over the hero and goes with him; who is near gets a bolt, the same enemy again only after a moment ("+string(d1)+")");
+    _pl.x=hx;ft_own_run(C.cloud_s);
+    ft_check(array_length(fm_state().fx)==0,"Sturmwolke: the cloud is gone after six seconds");
+    // --- Schraegregen
+    ft_clear();a=ft_spawn_dummy(hx+150,hy);b=ft_spawn_dummy(hx+250,hy);var s=ft_spawn_dummy(hx+300,hy+62),c=ft_spawn_dummy(hx+250,hy-60);z=ft_spawn_dummy(hx+150,hy-250);
+    f=ft_own_cast(406,3,a);var air=f.mode==3 && array_length(f.drops)==3 && a.hp==99999;ft_own_run(1.3);var sh=99999-s.hp,da=99999-a.hp;
+    ft_check(air && sh>0 && (abs(da-sh)<.01 || abs(da-2*sh)<.01) && b.hp<99999 && c.hp==99999 && z.hp==99999 && s.knock_vx>0 && a.rx_el==3,
+        "Schraegregen: the sickles touch down before the target and glide on; each strikes everyone on its line, nobody beside it ("+string(sh)+", "+string(da)+")");
+    ft_own_run(.5);gone=array_length(fm_state().fx)==0;
+    // --- Geroellhalde
+    ft_clear();a=ft_spawn_dummy(hx+200,hy);var e=ft_spawn_dummy(hx+112,hy-14);z=ft_spawn_dummy(hx+200,hy-250);
+    f=ft_own_cast(406,4,a);ft_own_run(1.6);var roll=99999-a.hp;
+    ft_check(gone && f.mode==4 && roll>0 && abs((99999-e.hp)-f.dmg*C.scree_part)<=1 && abs(roll-f.dmg*C.scree_roll_part)<=1 && a.hit_stun>=C.scree_stun && a.knock_vx>0 && z.hp==99999 && a.rx_el==4,
+        "Geroellhalde: the rocks fall at the near rim and strike who stands there; then they roll across the place and roll over the rest ("+string(99999-e.hp)+", "+string(roll)+")");
+    ft_own_run(1.2);gone=array_length(fm_state().fx)==0;
+    // --- Neumond
+    ft_clear();a=ft_spawn_dummy(hx+200,hy);b=ft_spawn_dummy(hx+300,hy);z=ft_spawn_dummy(hx+200,hy+250);
+    f=ft_own_cast(406,6,a);ft_own_run(1);var drawn=f.mode==6 && b.x<hx+299 && a.hp==99999 && b.hp==99999;ft_own_run(1.4);
+    ft_check(gone && drawn && a.hp<99999 && abs((99999-a.hp)-(99999-b.hp))<.01 && z.hp==99999 && z.y==hy+250 && a.rx_el==6,
+        "Neumond: the sinking moon draws the enemies under it, then it strikes everyone there at once ("+string(99999-a.hp)+", drawn to "+string(round(b.x-hx))+")");
+    ft_own_run(.8);
+    ft_check(array_length(fm_state().fx)==0,"Neumond: it is gone after its impact");
     ft_clear();fm_reset();global.active_spells=keep_a;global.passive_spells=keep_p;_pl.crit_chance=keep_c;global.round_seconds=keep_t;_pl.hp=keep_hp;_pl.x=keep_x;_pl.y=keep_y;apply_passives(_pl);
 }

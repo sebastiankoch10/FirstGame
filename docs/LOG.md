@@ -4,6 +4,11 @@ updated: 2026-12-13
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-13 · Claude · K62 Paket Regen: sieben eigene Fähigkeiten
+- Regen hat je Element eine eigene Fähigkeit: Klingenregen (ohne), Feuerstern, Hagelschlag, Sturmwolke, Schrägregen, Geröllhalde, Neumond; Licht bleibt der Sternenfall. Eigene IDs 650–654, 656, Rahmen der Form, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
+- Neu `scripts/form_regen`; `forms` (Wurf, Schritt, Bild, Text der Form), Katalogwerkzeug, Feature-Suite (`ft_regen_checks`), Aufnahme `ownsheet --ability 406`.
+- Tests: siehe [[HANDOFF]].
+
 ### 2026-12-13 · Claude · K62 Paket Kette: sieben eigene Fähigkeiten
 - Kette hat je Element eine eigene Fähigkeit: Sprungklinge (ohne), Lunte, Kältebrücke, Böenwurf, Prellstein, Sternzeichen, Schicksalsband; Blitz bleibt der Kettenblitz. Eigene IDs 630, 631, 633–636, Rahmen der Form, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
 - Neu `scripts/form_kette`; `forms` (Wurf, Bild, Text der Form), Katalogwerkzeug, Feature-Suite (`ft_kette_checks`), Aufnahme `ownsheet --ability 404`.

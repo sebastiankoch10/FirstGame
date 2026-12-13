@@ -52,6 +52,11 @@ function sc_dummy(_x,_y,_move,_tough=true) {
 function sc_own_dummies(_form,_el) {
     var hx=global.sc_cx,hy=global.sc_cy,pl=ObjectPlayer;pl.hp=pl.max_hp;
     switch(_form) {
+        case 406: // Regen: a group round the place the rain falls on; for the storm cloud they stand round the hero instead
+            {var Q=[[0,0],[34,-22],[-30,26],[52,30],[-44,-34],[10,52],[78,-6],[-80,8]],free=_el==1 || _el==3 || _el==4 || _el==6; // they slip on the hail, are pushed by sickles and rocks, drawn in by the moon
+            for(var i=0;i<8;i++){var px=_el==2 ? hx+lengthdir_x(62+(i mod 3)*14,i*45+10) : hx+170+Q[i][0],py=_el==2 ? hy+lengthdir_y(46+(i mod 3)*10,i*45+10) : hy+Q[i][1],e=sc_dummy(px,py,false);
+                if(instance_exists(e) && !free)e.sc_pin=[px,py];}}
+            break;
         case 404: // Kette: a loose zigzag the chain can wander along, two more for the higher ranks, one far behind the hero
             {var Q=[[90,0],[160,50],[235,-10],[290,60],[240,-100],[150,-90],[-110,30]];
             for(var i=0;i<7;i++){var e=sc_dummy(hx+Q[i][0],hy+Q[i][1],false);if(instance_exists(e) && _el!=3)e.sc_pin=[hx+Q[i][0],hy+Q[i][1]];}} // the gust throws them: no pin
