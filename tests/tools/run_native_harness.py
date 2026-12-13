@@ -26,7 +26,7 @@ from gms_helpers.gamemaker_machine_lock import gamemaker_machine_operation  # no
 from gms_helpers.gm_json import dumps, loads  # noqa: E402
 from gms_helpers.runner import GameMakerRunner  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_copy import CREATE_PREFIX, exception_handler, exit_verdict, rewrite_inputs  # noqa: E402
+from test_copy import CREATE_PREFIX, copy_tree, exception_handler, exit_verdict, rewrite_inputs  # noqa: E402
 
 SUITES = {
     'feature': ('tests/feature_harness.gml', 'ft', 'FEATURE', 'FirstGameFeatureSmoke', 900),
@@ -59,7 +59,7 @@ def prepare_copy(suite, harness, px, tag, name, extra, work=None, menu_draw_suff
     project.mkdir(parents=True)
     for d in ('objects', 'scripts', 'sprites', 'sounds', 'tilesets', 'rooms', 'options', 'shaders', 'fonts', 'datafiles'):  # datafiles: models of the 3D level; fonts: type of the menus (07.12.2026)
         if (ROOT / d).exists():
-            shutil.copytree(ROOT / d, project / d)
+            copy_tree(ROOT / d, project / d)
     yyp = loads((ROOT / 'FirstGame.yyp').read_text(encoding='utf-8'))
     yyp['name'] = yyp['%Name'] = name
     write(project / f'{name}.yyp', dumps(yyp))

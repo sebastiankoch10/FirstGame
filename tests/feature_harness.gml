@@ -925,8 +925,8 @@ function ft_controller_tick() {
             global.talent_ranks={};talent_rebuild_cache();pl.hp=pl.max_hp;
             // --- pool and slots
             ft_check(!variable_global_exists("spell_legacy_mode") && spell_slot_limit(true)==3 && spell_slot_limit(false)==3,"three active and three passive slots (04.12.2026, four since 02.12.)");
-            var pool_a=0,pool_p=0,cat=spell_catalog();for(var i=0;i<array_length(cat);i++)if(spell_in_pool(cat[i])){if(cat[i].type==1)pool_a++;else pool_p++;}
-            ft_check(pool_a==10 && pool_p==5 && array_length(cat)==44,"the pool offers the ten active and five passive forms (K54, 10.12.2026); 23 abilities of before stay as their Fassungen, six own abilities of the Flaeche (K62)");
+            var pool_a=0,pool_p=0,own_n=0,cat=spell_catalog();for(var i=0;i<array_length(cat);i++){if(fm_own(cat[i].id))own_n++;if(spell_in_pool(cat[i])){if(cat[i].type==1)pool_a++;else pool_p++;}}
+            ft_check(pool_a==10 && pool_p==5 && array_length(cat)==38+own_n && own_n>=12,"the pool offers the ten active and five passive forms (K54, 10.12.2026); 23 abilities of before stay as their Fassungen, the rest are abilities of their own (K62, "+string(own_n)+")");
             global.choice_rng=4711;var outside=0,seen_ids=[];
             repeat(60){spell_choices_v2("chest");for(var i=0;i<array_length(global.spell_options);i++){var oid=global.spell_options[i].id;if(oid>0){if(!spell_in_pool(GetSpellData(oid)))outside++;if(!array_contains(seen_ids,oid))array_push(seen_ids,oid);}}}
             global.game_paused=false;global.chest_collected=false;global.levelup_active=false;global.spell_options=[];
@@ -1766,8 +1766,9 @@ function ft_controller_tick() {
             if(f==6){global.map_marker_state=undefined;global.ft_stage=22;global.ft_frame=0;}
             break;
         }
-        case 22: // K62, the abilities of their own of the form Flaeche (scripts/form_flaeche); once
-            if(global.ft_frame==1){ft_flaeche_checks(pl);global.ft_stage=13;global.ft_frame=0;}
+        case 22: // K62, the abilities of their own of the forms (scripts/form_<key>), one form per frame; once
+            if(global.ft_frame==1)ft_flaeche_checks(pl);
+            if(global.ft_frame==2){ft_nova_checks(pl);global.ft_stage=13;global.ft_frame=0;}
             break;
         case 13: // test helpers of the options tab, then the end of the run
             if(global.ft_frame==1) {
@@ -1948,4 +1949,67 @@ function ft_flaeche_checks(_pl) {
     ft_check(f.mode==6 && abs(f.r0*.6+6-f.r)<.01 && f.eaten==1 && w.hp<=0 && el.hp>0 && el.x==sx-30 && a.hp<99999 && !variable_instance_exists(a,"fm_pit") && a.rx_el==6,
         "Abgrund: a weak normal enemy is swallowed and the pit grows; an elite and a strong enemy only take its damage ("+string(f.eaten)+", "+string(f.r)+")");
     ft_clear();fm_reset();global.active_spells=keep_a;global.passive_spells=keep_p;_pl.crit_chance=keep_c;global.round_seconds=keep_t;apply_passives(_pl);
+}
+/// K62 test helpers of the abilities of their own: a fresh entry of form _form with element _el (-1 none), cast at _t;
+/// returns its newest effect. ft_own_run steps the forms by hand (the steps of the enemies do not run in between).
+function ft_own_cast(_form,_el,_t) {
+    fm_reset();global.active_spells=[];learn_spell(_form);var en=spell_entry(_form);if(_el>=0)fm_give(en,_el);en.cooldown_timer=0;
+    ObjectPlayer.crit_chance=0; // learning applies the passives again: the hero's chance for a critical hit is back
+    if(!cast_spell(en,_t))return undefined;
+    var F=fm_state().fx;return array_length(F)>0 ? F[array_length(F)-1] : undefined;
+}
+function ft_own_run(_sec) {ObjectPlayer.crit_chance=0;repeat(round(_sec/.05)){global.round_seconds+=.05;fm_step(.05);}}
+/// K62, form Nova (scripts/form_nova): catalogue and card, then what each of the seven abilities does.
+function ft_nova_checks(_pl) {
+    var keep_a=global.active_spells,keep_p=global.passive_spells,keep_c=_pl.crit_chance,keep_t=global.round_seconds,keep_hp=_pl.hp,hx=_pl.x,hy=_pl.y,C=fm_nova_cfg();
+    _pl.crit_chance=0;
+    var FA=[640,104,642,643,644,645,646],okf=true;for(var i=0;i<7;i++)if(fm_fassung(405,i)!=FA[i])okf=false;
+    var ic=spell_icon_source(642),vt=spell_values_text(644,1);
+    ft_check(okf && fm_own(640) && fm_own(646) && !fm_own(405) && !fm_own(104) && spell_title(405)=="Klingenkranz" && spell_title(643)=="Karussell" && is_array(ic) && ic[1]==3 && string_pos("Drei Ringe",vt)>0,
+        "Nova: every element has an ability of its own (Frostnova stays for ice), with its icon and its numbers");
+    // --- Klingenkranz
+    ft_clear();var a=ft_spawn_dummy(hx+60,hy),b=ft_spawn_dummy(hx+400,hy),f=ft_own_cast(405,-1,a);
+    ft_own_run(.6);var d1=99999-a.hp;
+    ft_check(is_struct(f) && f.mode==-1 && d1>0 && b.hp==99999 && a.rx_el==-1 && array_length(fm_state().fx)==0,"Klingenkranz: the ring hits everyone in the circle once, no element ("+string(d1)+")");
+    // --- Feuerrad
+    ft_clear();a=ft_spawn_dummy(hx+70,hy);b=ft_spawn_dummy(hx+400,hy);f=ft_own_cast(405,0,a);
+    var hits=0,last=a.hp;repeat(round((C.wheel_turn+.3)/.05)){ft_own_run(.05);if(a.hp<last){hits++;last=a.hp;}}
+    ft_check(f.mode==0 && hits>=7 && hits<=9 && a.burn_time>0 && a.burn_spell_id==640 && a.rx_el==0 && b.hp==99999 && array_length(fm_state().fx)==0,
+        "Feuerrad: the eight spokes sweep an enemy one after the other, each one hits and burns ("+string(hits)+" hits, "+string(99999-a.hp)+")");
+    // --- Blitzkaefig
+    ft_clear();a=ft_spawn_dummy(hx+10,hy);f=ft_own_cast(405,2,a);b=ft_spawn_dummy(hx+f.cr,hy);var c=ft_spawn_dummy(hx+f.cr+60,hy);ft_own_run(.05);var b0=b.hp==99999;ft_own_run(.3);var bh=99999-b.hp;
+    ft_check(f.mode==2 && abs(f.cr-f.r*C.cage_r)<.01 && b0 && bh>0 && b.hit_stun>=C.cage_stun && b.knock_vx>0 && b.shock_time>0 && c.hp==99999 && b.rx_el==2
+        && a.hp<99999 && abs(point_distance(hx,hy,a.x,a.y)-f.cr)<1,
+        "Blitzkaefig: the ring runs out and sweeps who stood inside along; who touches it is hit, stunned and thrown outward; outside nothing happens ("+string(bh)+", "+string(a.x-hx)+")");
+    b.knock_vx=0;ft_own_run(.6);var same=99999-b.hp==bh && b.knock_vx>0;ft_own_run(.3);
+    ft_check(same && 99999-b.hp==2*bh,"Blitzkaefig: the ring throws an enemy back at every touch but hits it again only after a while ("+string(99999-b.hp)+")");
+    _pl.x+=40;ft_own_run(.05);var moved=f.x==_pl.x;_pl.x=hx;ft_own_run(C.cage_s);
+    ft_check(moved && array_length(fm_state().fx)==0,"Blitzkaefig: the ring walks with the hero and ends after three seconds");
+    // --- Karussell
+    ft_clear();a=ft_spawn_dummy(hx+100,hy);b=ft_spawn_dummy(hx+400,hy);f=ft_own_cast(405,3,a);ft_own_run(.4);var g1=99999-a.hp;
+    ft_check(f.mode==3 && g1>0 && array_length(f.held)==1 && a.hit_stun>0 && b.hp==99999 && a.rx_el==3,"Karussell: the ring hits and grabs the enemies it passes ("+string(g1)+")");
+    ft_own_run(.6);var da=point_distance(hx,hy,a.x,a.y),aa=point_direction(hx,hy,a.x,a.y);
+    ft_check(abs(da-f.cr)<6 && abs(angle_difference(aa,0))>60,"Karussell: the grabbed ride on its ring round the hero ("+string(da)+", "+string(aa)+")");
+    ft_own_run(f.dur-1+.1);
+    ft_check(99999-a.hp>g1*2 && point_distance(0,0,a.knock_vx,a.knock_vy)>C.car_throw-1 && array_length(fm_state().fx)==0,"Karussell: at the end they are hit again and fly away ("+string(99999-a.hp)+")");
+    // --- Dreibeben
+    ft_clear();a=ft_spawn_dummy(hx+10,hy);f=ft_own_cast(405,4,a);var rq=f.r;a.x=hx+rq*.3;b=ft_spawn_dummy(hx+rq*.6,hy);c=ft_spawn_dummy(hx+rq,hy);var far=ft_spawn_dummy(hx+rq*1.2+40,hy);
+    ft_own_run(.4);var q1=99999-a.hp,ok1=q1>0 && b.hp==99999 && c.hp==99999;
+    ft_own_run(.5);var q2=99999-b.hp,ok2=q2>q1 && c.hp==99999 && 99999-a.hp==q1;
+    ft_own_run(.5);var q3=99999-c.hp;
+    ft_check(f.mode==4 && ok1 && ok2 && q3>q2 && c.hit_stun>=C.quake_stagger && far.hp==99999 && 99999-b.hp==q2 && c.rx_el==4,
+        "Dreibeben: three bands break one after the other, each farther out and heavier; the third staggers ("+string(q1)+", "+string(q2)+", "+string(q3)+")");
+    // --- Strahlenkranz
+    ft_clear();a=ft_spawn_dummy(hx+60,hy);b=ft_spawn_dummy(hx-60,hy);c=ft_spawn_dummy(hx+60,hy+24);f=ft_own_cast(405,5,a);ft_own_run(.4);
+    var marked=array_length(f.marks)==3 && a.hp==99999 && b.hp==99999;
+    ft_own_run(.3);var first=a.hp<99999 && b.hp==99999;
+    ft_own_run(.8);var sa=99999-a.hp,sb=99999-b.hp,sn=99999-c.hp;
+    ft_check(f.mode==5 && marked && first && sb>0 && sa>sb && sn==sa && a.rx_el==5 && array_length(fm_state().fx)==0,
+        "Strahlenkranz: the ring only marks; then the strikes fall in turn and reach a little round their target ("+string(sb)+" alone, "+string(sa)+" side by side)");
+    // --- Seelensog
+    ft_clear();a=ft_spawn_dummy(hx+60,hy);b=ft_spawn_dummy(hx-60,hy);f=ft_own_cast(405,6,a);_pl.hp=max(1,_pl.max_hp-5);var h0=_pl.hp;ft_own_run(.2);var ds=99999-a.hp;
+    var took=ds>0 && 99999-b.hp==ds && array_length(f.souls)==2 && a.rx_el==6;
+    ft_own_run(1.7);
+    ft_check(f.mode==6 && took && abs(_pl.hp-(h0+2*C.soul_heal))<.01 && array_length(fm_state().fx)==0,"Seelensog: the ring takes life from everyone, the soul lights fly back and heal the hero ("+string(ds)+", "+string(_pl.hp-h0)+")");
+    ft_clear();fm_reset();global.active_spells=keep_a;global.passive_spells=keep_p;_pl.crit_chance=keep_c;global.round_seconds=keep_t;_pl.hp=keep_hp;apply_passives(_pl);
 }

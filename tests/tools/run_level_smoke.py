@@ -21,7 +21,7 @@ from gms_helpers.gamemaker_machine_lock import gamemaker_machine_operation  # no
 from gms_helpers.gm_json import dumps, loads  # noqa: E402
 from gms_helpers.runner import GameMakerRunner  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_copy import CREATE_PREFIX, exception_handler, exit_verdict, rewrite_inputs  # noqa: E402
+from test_copy import CREATE_PREFIX, copy_tree, exception_handler, exit_verdict, rewrite_inputs  # noqa: E402
 
 NAME = 'FirstGameLevelSmoke'
 
@@ -37,7 +37,7 @@ def main():
     project.mkdir(parents=True)
     for name in ('objects', 'scripts', 'sprites', 'sounds', 'tilesets', 'rooms', 'options', 'shaders', 'fonts', 'datafiles'):  # datafiles: models of the 3D level; fonts: type of the menus (07.12.2026)
         if (ROOT / name).exists():
-            shutil.copytree(ROOT / name, project / name)
+            copy_tree(ROOT / name, project / name)
     yyp = loads((ROOT / 'FirstGame.yyp').read_text(encoding='utf-8'))
     yyp['name'] = yyp['%Name'] = NAME
     write(project / f'{NAME}.yyp', dumps(yyp))

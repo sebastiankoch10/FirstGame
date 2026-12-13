@@ -1,6 +1,6 @@
 ---
 tags: [system, effekte]
-updated: 2026-12-12
+updated: 2026-12-13
 ---
 # Effekt-Bestand
 
@@ -31,6 +31,7 @@ Woraus jeder Effekt im Spiel heute besteht und was ihm zur Regel „Ein Aussehen
 | Sonnenurteil, Donnersiegel | Codex `lichtsaeule` + Code (Sammeln, Wirbelsäule, Strahlen) | `spell_vfx vfx_pillar_draw`, `vfx_verdict_column` | Bodenmal geliefert 06.12., Einbau offen (`runenmal`); Säule Einbau offen (`strahl`) |
 | Glutfeld | Code | `spell_vfx vfx_ember_field_draw` | Einbau offen (`bodenmal`, `nachgluehen`, `glutwind`) |
 | Fläche (K62, seit 12.12.): Dornenfeld, Flächenbrand, Winterkreis, Spannungsfeld, Windkäfig, Treibsand, Abgrund | Code, Technik „Kern mit Schwarm“ des Agenten nach Bogen `07_flaeche.png` | `form_flaeche fm_flaeche_draw` (nur Zeichenhelfer `fm_*` aus `scripts/forms`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
+| Nova (K62, seit 13.12.): Klingenkranz, Feuerrad, Blitzkäfig, Karussell, Dreibeben, Strahlenkranz, Seelensog | Code, Technik „Kern mit Schwarm“ des Agenten nach Bogen `05_nova.png` | `form_nova fm_nova_draw` (Zeichenhelfer `fm_*` und `fm_nv_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
 | Klingenwirbel | Code | `abilities_v3 ab3_whirl_draw` | geliefert 06.12., Einbau offen (`klinge`) |
 | Sturmtotem | Codex-Figur + Code (Licht, Blitze) | `abilities_v3 ab3_totem_draw` | Figur ok; Blitze Einbau offen (`kette`) |
 | Irrlicht-Wächter, Seelen | Code | `spell_vfx vfx_wisp_draw`, `abilities_v3 ab3_draw` | geliefert 06.12., Einbau offen (`seele`) |

@@ -119,9 +119,16 @@ FASSUNG={101:(401,0),103:(404,2),104:(405,1),123:(403,1),124:(410,2),113:(406,5)
 # forms, 700 + (form - 501) * 10 + element for the passive ones. They carry the values of their form (first values,
 # untested) and have no choice ranks. Glutspur (122) is gone: Flaeche + Feuer is the Flaechenbrand.
 OWN_FORM={
+ 405:dict(title='Klingenkranz',desc='Ein Kranz aus Klingen faehrt vom Helden nach aussen und trifft jeden Gegner einmal. Ab Rang 6 erfasst er etwa das halbe Bild.'),
  407:dict(title='Dornenfeld',desc='Stahlspitzen stossen drei Sekunden lang in einem Kreis aus dem Boden und treffen jede halbe Sekunde alle Gegner darin. Ab Rang 6 fast doppelt so gross.'),
 }
 OWN={
+ (405,0):dict(title='Feuerrad',desc='Acht Flammenzungen schiessen aus dem Helden und drehen sich wie die Speichen eines Rades einmal um ihn. Jede Speiche trifft und entzuendet, wen sie ueberstreicht. Ab Rang 6 viel laenger.'),
+ (405,2):dict(title='Blitzkaefig',desc='Ein Ring aus Blitzen faehrt vom Helden nach aussen und schiebt die Gegner vor sich her. Dann bleibt er drei Sekunden in festem Abstand stehen und wandert mit dem Helden. Wer ihn beruehrt, wird getroffen, betaeubt und zurueckgeworfen. Ab Rang 6 viel weiter.'),
+ (405,3):dict(title='Karussell',desc='Ein Ring aus Wind packt die Gegner und traegt sie im Kreis um den Helden. Nach zwei Sekunden fliegen sie in alle Richtungen davon. Ab Rang 6 erfasst er etwa das halbe Bild.'),
+ (405,4):dict(title='Dreibeben',desc='Drei Ringe brechen nacheinander auf, jeder weiter aussen und schwerer als der davor; der dritte laesst taumeln. Der Boden zeigt vorher, wo der naechste aufbricht. Ab Rang 6 viel weiter.'),
+ (405,5):dict(title='Strahlenkranz',desc='Ein Lichtring markiert alles, was er ueberlaeuft. Dann fallen die Lichtschlaege reihum im Kreis, einer nach dem anderen. Ab Rang 6 erfasst er etwa das halbe Bild.'),
+ (405,6):dict(title='Seelensog',desc='Der Ring nimmt jedem Gegner ein Stueck Leben. Als kleine Seelenlichter fliegt es zum Helden zurueck und heilt ihn. Ab Rang 6 erfasst er etwa das halbe Bild.'),
  (407,0):dict(title='Flaechenbrand',desc='Ein Feuer brennt am Ziel und entzuendet alle Gegner darin. Jeder Gegner, der darin stirbt, laesst ein neues, kleineres Feuer zurueck. Ab Rang 6 fast doppelt so gross.'),
  (407,1):dict(title='Winterkreis',desc='Der Frost wandert vom Rand eines Kreises nach innen und bremst, wen er erreicht. Wer am Ende noch im Kreis steht, wird schwer getroffen und eingefroren. Ab Rang 6 fast doppelt so gross.'),
  (407,2):dict(title='Spannungsfeld',desc='Der Boden steht unter Strom. Zwischen allen Gegnern im Feld springen Funken: je mehr darin stehen, desto mehr Schaden fuer jeden. Ab Rang 6 fast doppelt so gross.'),

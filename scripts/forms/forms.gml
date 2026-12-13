@@ -176,7 +176,7 @@ function fm_cast(_spell,_target,_v) {
                 with(ObjectMonster)if(hp>0 && !array_contains(taken,id)){var dd=point_distance(x,y,cx,cy);if(dd<bd){bd=dd;best=id;}}
                 cur=best;}
             fm_fx_add({kind:"kette",x:ox,y:oy-12,pts:P,dur:.45,el:el});cue="arcane_hit";break;}
-        case "nova":fm_fx_add({kind:"nova",x:ox,y:oy-10,r:_v.radius,dmg:dmg,sid:sid,lv:lv,hit:[],dur:.5,el:el});cue="nova_cast";break;
+        case "nova":cue=fm_nova_cast(sid,el,ox,oy,aim,_v,lv);break; // seven abilities of their own (scripts/form_nova)
         case "regen":{
             var n=_v.stages,D=[],L=spell_targets(tx,ty-10,140);
             for(var i=0;i<n;i++){var px=tx,py=ty;
@@ -219,11 +219,19 @@ function fm_pv_values_text(_sid,_lv) {
 }
 function fm_pv_level(_sid) {return spell_level(_sid);}
 /// Lines of a form for cards and tooltips (spell_values_text): counts of the active forms and the element it carries.
+/// Numbers of the forms that are built as abilities of their own (scripts/form_<key>, K62); "" for the others.
+function fm_key_text(_k,_sid,_v) {
+    switch(_k) {
+        case "flaeche":return fm_flaeche_text(_sid,_v);
+        case "nova":return fm_nova_text(_sid,_v);
+    }
+    return "";
+}
 function fm_values_text(_sid,_v) {
-    if(fm_own(_sid))return fm_key(_sid)=="flaeche" ? fm_flaeche_text(_sid,_v) : ""; // own abilities name their own numbers (scripts/form_<key>)
+    if(fm_own(_sid))return fm_key_text(fm_key(_sid),_sid,_v); // own abilities name their own numbers
     if(!fm_is(_sid))return "";
     var d=GetSpellData(_sid),k=fm_key(_sid),out="",lv=_v.level,el=fm_el(_sid);
-    if(k=="flaeche" && el<0)return fm_flaeche_text(_sid,_v);
+    if(el<0){var own=fm_key_text(k,_sid,_v);if(own!="")return own;} // the form without an element is an ability of its own too
     if(k=="geschoss" || k=="faecher")out+="\nGeschosse: "+string(_v.stages);
     else if(k=="regen")out+="\nEinschlaege: "+string(_v.stages);
     else if(k=="kette")out+="\nSpruenge: "+string(d.chain_base+floor((lv-1)/3)+round(d.final.chain*spell_final_share(d,lv)))+" | Sprungweite: "+string(round(_v.chain_range));
@@ -291,9 +299,7 @@ function fm_step(_dt) {
 }
 function fm_fx_step(_f,_dt) {
     switch(_f.kind) {
-        case "nova":{var cr=_f.r*min(1,_f.age/.32),T=spell_targets(_f.x,_f.y,cr);
-            for(var i=0;i<array_length(T);i++)if(!array_contains(_f.hit,T[i].id)){array_push(_f.hit,T[i].id);spell_v2_hit(T[i],_f.dmg,_f.sid,_f.lv);}
-            if(_f.age<.32)light_own(_f.x,_f.y,cr+30,fm_col(_f.el,1),.5,.12);break;}
+        case "nova":fm_nova_step(_f,_dt);break;
         case "regen":for(var i=0;i<array_length(_f.drops);i++){var dp=_f.drops[i];if(!dp.done && _f.age>=dp.at){dp.done=true;spell_v2_area(dp.x,dp.y-10,_f.r,_f.dmg,_f.sid,_f.lv);light_own(dp.x,dp.y,_f.r*1.6,fm_col(_f.el,1),.7,.2);}}break;
         case "flaeche":fm_flaeche_step(_f,_dt);break;
         case "wirbel":
@@ -324,14 +330,23 @@ function fm_h(_i,_s) {return frac(abs(sin(_i*12.9898+_s*78.233))*43758.5453);}
 /// One list of 1 x 1 pixels in world units (art pixel = world unit, Visuelles Leitbild 8.3) per call; fm_q adds one.
 /// The list is cut into small batches: the runner drops the vertices past about 1000 of one primitive (half rings and
 /// fields, 10.12.2026), and primitives of many thousand vertices crashed it on exit (scripts/elements, 29.11.2026).
-function fm_pb() {global.fm_nv=0;draw_primitive_begin(pr_trianglelist);}
+function fm_pb() {global.fm_nv=0;if(!variable_global_exists("fm_tall"))global.fm_tall=false;draw_primitive_begin(pr_trianglelist);}
 function fm_pe() {draw_primitive_end();}
 function fm_q(_x,_y,_c,_a) {
     if(global.fm_nv>=480){draw_primitive_end();draw_primitive_begin(pr_trianglelist);global.fm_nv=0;}
     global.fm_nv+=6;
-    var x0=floor(_x),y0=floor(_y);
-    draw_vertex_colour(x0,y0,_c,_a);draw_vertex_colour(x0+1,y0,_c,_a);draw_vertex_colour(x0,y0+1,_c,_a);
-    draw_vertex_colour(x0+1,y0,_c,_a);draw_vertex_colour(x0+1,y0+1,_c,_a);draw_vertex_colour(x0,y0+1,_c,_a);
+    // flat on the ground of the 3D world a single pixel is drawn one and a half wide and two tall: seen at a slant and
+    // from afar, lines of one pixel broke up into dashes, and dashes are the warning of the enemies (picture check 13.12.2026)
+    var x0=floor(_x),y0=floor(_y),x1=x0+(global.fm_tall ? 1.5 : 1),y1=y0+(global.fm_tall ? 2 : 1);
+    draw_vertex_colour(x0,y0,_c,_a);draw_vertex_colour(x1,y0,_c,_a);draw_vertex_colour(x0,y1,_c,_a);
+    draw_vertex_colour(x1,y0,_c,_a);draw_vertex_colour(x1,y1,_c,_a);draw_vertex_colour(x0,y1,_c,_a);
+}
+/// Height for a sign over an enemy's head: above its picture (enemy_draw: the sprite stands on its origin, scaled by the
+/// body scale; baked skeletons carry the scale in the picture) and clear of its life bar, which hangs 40 px times the
+/// body scale over the feet, across the chest of a tall body.
+function fm_head_y(_e) {
+    var ms=variable_instance_exists(_e,"monster_scale") ? _e.monster_scale : 1,art=(variable_instance_exists(_e,"skeleton_baked") && _e.skeleton_baked) ? ms : 1;
+    return _e.y-max(40*ms+11,sprite_get_yoffset(_e.sprite_index)*ms/art*abs(_e.image_yscale)+7);
 }
 /// A horizontal run of pixels from _x0 to _x1 (both drawn) in row _y as one quad, and a filled disc of such runs: for
 /// whole areas (a pit, a sheet of ice), where single pixels would be tens of thousands of vertices. Inside fm_pb/fm_pe.
@@ -410,10 +425,10 @@ function fm_draw() {
 /// swarms on them lie under every figure and its bar; they take the light of the place like the other ground marks.
 function fm_ground_draw() {
     if(!variable_global_exists("fm") || !instance_exists(ObjectPlayer) || !w3_on())return;
-    var S=fm_state(),t=current_time/1000;w3_ground();
+    var S=fm_state(),t=current_time/1000;w3_ground();global.fm_tall=true;
     for(var i=0;i<array_length(S.fx);i++)fm_fx_draw(S.fx[i],t,true,0);
     fm_pv_draw(ObjectPlayer,t,true,false,0);
-    w3_ground();draw_set_alpha(1);draw_set_colour(c_white);
+    global.fm_tall=false;w3_ground();draw_set_alpha(1);draw_set_colour(c_white);
 }
 /// A flying core with its tail (shots, souls): in the upright frame of the shot (3D), head at (_x,_y).
 function fm_shot_draw(_x,_y,_dir,_len,_el,_core,_t,_seed) {
@@ -425,8 +440,9 @@ function fm_shot_draw(_x,_y,_dir,_len,_el,_core,_t,_seed) {
 }
 function fm_fx_draw(_f,_t,_w3,_L=2) {
     if(_f.kind=="flaeche"){fm_flaeche_draw(_f,_t,_w3,_L);return;} // ground and upright parts of its own (scripts/form_flaeche)
+    if(_f.kind=="nova"){fm_nova_draw(_f,_t,_w3,_L);return;}
     var R=fm_ramp(_f.el),P=[],sd=_f.seed,a=fm_fade(_f),g=_L!=1,up=_L!=0;
-    var gk=_f.kind=="arc" || _f.kind=="strahl" || _f.kind=="kette" || _f.kind=="nova" || _f.kind=="wirbel" || _f.kind=="welle" || _f.kind=="burst";
+    var gk=_f.kind=="arc" || _f.kind=="strahl" || _f.kind=="kette" || _f.kind=="wirbel" || _f.kind=="welle" || _f.kind=="burst";
     if(gk ? !g : (_f.kind=="spark" && !up))return; // whole ground kinds / the upright sparks; regen, pillar and schritt split below
     switch(_f.kind) {
         case "spark":{var u=_f.age/_f.dur;for(var i=0;i<10;i++){var ang=fm_h(i,sd)*360,r=2+u*(5+fm_h(i+3,sd)*6);array_push(P,_f.x+lengthdir_x(r,ang),_f.y+lengthdir_y(r,ang));}
@@ -443,10 +459,6 @@ function fm_fx_draw(_f,_t,_w3,_L=2) {
             for(var k=0;k<array_length(Q)-1;k++){if(_f.age<k*.04)break;var ax=Q[k][0],ay=Q[k][1],bx=Q[k+1][0],by=Q[k+1][1];fm_bold(ax,ay,bx,by,R,0,u);
                 for(var i=0;i<12;i++){var tt=fm_h(i+k*20,sd);array_push(P,lerp(ax,bx,tt)+(fm_h(i+k*20+7,sd)-.5)*4,lerp(ay,by,tt)+(fm_h(i+k*20+11,sd)-.5)*4);}}
             fm_swarm(P,_f.x,_f.y,_f.el,_t,u,sd);for(var k=1;k<array_length(Q);k++)if(_f.age>=(k-1)*.04)fm_dot(Q[k][0],Q[k][1],R,1,u);fm_pe();break;}
-        case "nova":{
-            var cr=_f.r*min(1,_f.age/.32),u=clamp((_f.dur-_f.age)/.2,0,1);
-            for(var i=0;i<90;i++){var ang=fm_h(i,sd)*360,rr=max(0,cr-abs(fm_h(i+90,sd)-.5)*12-2);array_push(P,_f.x+lengthdir_x(rr,ang),_f.y+lengthdir_y(rr,ang));}
-            fm_pb();fm_ring(_f.x,_f.y,cr-1,R[2],u);fm_ring(_f.x,_f.y,cr,R[0],u);fm_ring(_f.x,_f.y,cr+1,R[1],u);fm_swarm(P,_f.x,_f.y,_f.el,_t,u,sd);fm_pe();break;}
         case "regen":{
             for(var i=0;i<array_length(_f.drops);i++){var dp=_f.drops[i],p=(_f.age-(dp.at-.3))/.3;
                 if(p>=0 && p<1){if(!up)continue;if(_w3)w3_up(dp.x,dp.y);var hy=dp.y-10-(1-p)*120,Q=[];for(var s=0;s<8;s++)array_push(Q,dp.x+(fm_h(s+i*9,sd)-.5)*4,hy-fm_h(s+i*9+4,sd)*22);

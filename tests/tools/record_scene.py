@@ -280,6 +280,8 @@ def main():
     for k in ('start', 'frames', 'every', 'crop', 'scale'):
         if getattr(a, k) is not None:
             cfg[k] = getattr(a, k)
+    if a.scene == 'ownsheet' and a.frames is None:
+        cfg['frames'] = 4 * len(own_sheet(a.ability if a.ability > 0 else 407))  # four moments each; a form has seven or eight abilities of its own
     cls = CLASSES.get(a.cls.lower(), a.cls)
     at = [int(v) for v in a.at.split(',')] if a.at else [-1, -1]
     if a.minute is None:
@@ -293,7 +295,7 @@ def main():
               'SC_FULL': 1 if a.full else 0, 'SC_AT_X': at[0], 'SC_AT_Y': at[1], 'SC_START': cfg['start'], 'SC_FRAMES': cfg['frames'], 'SC_EVERY': max(1, cfg['every'])}
     base = Path(os.environ['LOCALAPPDATA']) / 'FirstGame-Tests' / 'scene'
     base.mkdir(parents=True, exist_ok=True)
-    harness = base / f'_harness_{a.scene}.gml'
+    harness = base / f'_harness_{a.scene}_{os.getpid()}.gml'  # per process: two recordings at once (two working copies) shared one file and mixed their macros
     harness.write_text(''.join(f'#macro {k} {v}\n' for k, v in macros.items()) +
                        (ROOT / 'tests/scene_harness.gml').read_text(encoding='utf-8-sig'), encoding='utf-8')
     total = 21 + cfg['start'] + cfg['frames'] * max(1, cfg['every'])

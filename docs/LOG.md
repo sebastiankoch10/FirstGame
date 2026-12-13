@@ -4,6 +4,12 @@ updated: 2026-12-13
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-13 · Claude · K62 Paket Nova: sieben eigene Fähigkeiten
+- Nova hat je Element eine eigene Fähigkeit: Klingenkranz (ohne), Feuerrad, Blitzkäfig, Sturmkarussell, Dreibeben, Strahlenkranz, Seelenring; Frostnova bleibt für Eis. Eigene IDs 640, 642–646, Rahmen der Form, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
+- Neu `scripts/form_nova`; `forms` (Bodenpixel im 3D-Bodengang 1,5 × 2, `fm_head_y` für Zeichen über dem Kopf), Katalogwerkzeug, Feature-Suite Stufe 22 (`ft_nova_checks`), Aufnahme `ownsheet` (Bildzahl folgt der Zahl der Fähigkeiten). Werkzeuge: Projektkopie der Tests über `copy_tree` (robocopy, unter einer Minute), eigene Harness-Datei je Aufnahme.
+- Stufe 3: docs, effects, anchors, static PASS; regression 628, feature 1334, boss 287, level 46, world 169, visual 30 PASS. `qa` und `visual-qa` je einmal; Befunde behoben oder in [[Bugs & Ideen]] 64.
+- Ab dem nächsten Paket ohne `visual-qa` und mit `qa` auf dem günstigeren Modell (Nutzer 13.12., Verbrauch; [[DECISIONS]]).
+
 ### 2026-12-13 · Codex · Alternative Figuren: vollständige Spritequellen und technischer Export
 - C/A/C/C mit Fuchs: 106 Figurenfolgen, fünf Ansichten/acht Phasen; 4.250 Einzelbilder samt separater Morgensternteile. Gegenphasen, volle Drehungen, Zielrichtungen und Matten nach technischer Sichtprüfung nachgezeichnet; keine alten Standbilder als Ersatz.
 - Neu `characters/alternativen_animation_2026-12-13` und `tests/tools/characters/alternate_delivery.py`; `assets/art_paths.py`, Klassen, Pipeline, Charaktergrafik und Übergabe nachgezogen. Kein GameMaker-Einbau, kein Balancing geändert.

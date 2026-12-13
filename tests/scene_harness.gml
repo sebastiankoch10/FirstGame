@@ -48,6 +48,18 @@ function sc_dummy(_x,_y,_move,_tough=true) {
     e.damage=0;e.foe_heavy_on=false;if(_tough){e.hp=999999;e.max_hp=999999;}if(!_move)e.base_move_speed=0; // dummies never strike heavily (scripts/foe_heavy)
     array_push(global.sc_dummies,e);return e;
 }
+/// Enemies for the ownsheet scene of form _form with element _el (K62); the Flaeche has its own group in the scene.
+function sc_own_dummies(_form,_el) {
+    var hx=global.sc_cx,hy=global.sc_cy,pl=ObjectPlayer;pl.hp=pl.max_hp;
+    switch(_form) {
+        case 405: // Nova: cast round the hero; eight stand round him, four walk in from outside (cage and carousel: all walk)
+            for(var i=0;i<8;i++){var px=hx+lengthdir_x(104,i*45+10),py=hy+lengthdir_y(80,i*45+10),e=sc_dummy(px,py,_el==2 || _el==3);
+                if(instance_exists(e) && !(_el==2 || _el==3))e.sc_pin=[px,py];} // the level's own enemies walk on their own: these stay where they stand
+            for(var i=0;i<4;i++)sc_dummy(hx+lengthdir_x(210,i*90+40),hy+lengthdir_y(150,i*90+40),true);
+            if(_el==6)pl.hp=max(1,pl.max_hp*.5); // the souls have something to heal
+            break;
+    }
+}
 function sc_setup() {
     var pl=ObjectPlayer;
     if(SC_AT_X>=0){pl.x=SC_AT_X;pl.y=SC_AT_Y;} // --at X,Y: the scene plays at this place of the level (3D level: pillars, gates, hall)
@@ -122,11 +134,13 @@ function sc_drive(_t) {
         var per=SC_EVERY*4,k=_t div per,o=_t mod per;if(k>=array_length(oid))return;
         if(o==0){global.spell_fields=[];global.spell_bursts=[];global.tech_fx=[];global.spell_particles=[];fm_reset();global.active_spells=[];global.passive_spells=[];
             with(ObjectMonster)instance_destroy();with(ObjectElementParticle)instance_destroy();global.sc_dummies=[];
-            var gx=global.sc_cx+150,gy=global.sc_cy,el=fm_own(oid[k]) ? GetSpellData(oid[k]).form_el : -1,mv=el==1 || el==3 || el==4 || el==6;sc_dummy(gx,gy,mv && el!=1); // frost, cage, sand and pit show on enemies that walk; one stays for the frost to close on
+            var gx=global.sc_cx+150,gy=global.sc_cy,el=fm_own(oid[k]) ? GetSpellData(oid[k]).form_el : -1,mv=el==1 || el==3 || el==4 || el==6;
+            if(form!=407)sc_own_dummies(form,el);else {sc_dummy(gx,gy,mv && el!=1); // frost, cage, sand and pit show on enemies that walk; one stays for the frost to close on
             for(var i=0;i<6;i++)sc_dummy(gx+lengthdir_x(46,i*60+20),gy+lengthdir_y(46,i*60+20),mv);
             sc_dummy(gx+150,gy-40,true);sc_dummy(gx+140,gy+50,true); // two that arrive from outside
-            if(el==0 || el==6)for(var i=0;i<3;i++){var wk=sc_dummy(gx+lengthdir_x(el==0 ? 62 : 24,i*120+80),gy+lengthdir_y(el==0 ? 62 : 24,i*120+80),false,false);if(instance_exists(wk)){wk.max_hp=el==0 ? 10 : 18;wk.hp=wk.max_hp;}}} // the fire fells them at once, the pit swallows them
+            if(el==0 || el==6)for(var i=0;i<3;i++){var wk=sc_dummy(gx+lengthdir_x(el==0 ? 62 : 24,i*120+80),gy+lengthdir_y(el==0 ? 62 : 24,i*120+80),false,false);if(instance_exists(wk)){wk.max_hp=el==0 ? 10 : 18;wk.hp=wk.max_hp;}}}} // the fire fells them at once, the pit swallows them
         if(o==5 && array_length(global.sc_dummies)>0 && instance_exists(global.sc_dummies[0]))cast_spell({id:oid[k],level:SC_SPELL_LEVEL,cooldown:0,cooldown_timer:0},global.sc_dummies[0]);
+        with(ObjectMonster)if(variable_instance_exists(id,"sc_pin")){x=sc_pin[0];y=sc_pin[1];}
     } else if(SC_SCENE=="world") {
         // world progression of a 3D level in fast motion (SC_MINUTE = time factor): wait, walk back into the mist,
         // then follow the way of this run into the boss place, where the boss awakens

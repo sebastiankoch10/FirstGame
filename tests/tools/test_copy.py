@@ -13,6 +13,21 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
+import subprocess
+
+
+def copy_tree(src, dst):
+    """Copy one folder of the project into a test copy. On Windows robocopy does it with 16 threads: the 19 700 small
+    files took about five minutes with shutil.copytree and take well under one this way (measured 13.12.2026). robocopy
+    reports success with an exit code below 8; anything else falls back to the plain copy."""
+    if os.name == 'nt' and shutil.which('robocopy'):
+        r = subprocess.run(['robocopy', str(src), str(dst), '/E', '/MT:16', '/R:1', '/W:1', '/NFL', '/NDL', '/NJH', '/NJS', '/NP'],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if r.returncode < 8:
+            return
+        shutil.rmtree(dst, ignore_errors=True)
+    shutil.copytree(src, dst)
 
 CREATE_PREFIX = 'global.pad_off=true;global.master_volume=0;global.music_volume=0;global.effects_volume=0;'
 if os.environ.get('FG_TEST_SHOW') != '1':

@@ -4,7 +4,7 @@ updated: 2026-12-13
 ---
 # Formen & Elemente
 
-**Designentwurf vom 11.12.2026 (K62, Agent), nicht abgenommen; gebaut ist bisher das Paket Fläche (12.12.).** **Seit 12.12.2026 (Nutzer)** gilt ein schärferer Grundsatz (Abschnitt 1, erster Punkt), alle 15 Formen liegen als Konzeptbögen mit je drei Vorschlägen vor, und **der Nutzer hat am 12.12. gewählt** (Abschnitte 3 und 4: alle 120 Fähigkeiten stehen fest, Strahl + Blitz nach Empfehlung des Agenten). Der Bauplan (Abschnitt 7) ist seit 12.12. freigegeben, der Stand des Baus steht dort, die Figuren zeichnet der Agent. Auftrag: [[Bugs & Ideen]] 64 (Nutzer, 10.12.2026 abends): „Das Baukastenprinzip bleibt. Aber ‚Fläche‘, ‚Nova‘, ‚Beschwörung‘ sollen echte Fähigkeiten sein; Beispiel Beschwörung: ein Tier (Hirsch, Hase …), je Element ein anderes mit eigenem Verhalten (Feuer kleiner Phönix, Erde Steingolem). Heute gibt es keinen roten Faden … Es fehlen auch Kombinationen.“ Die Regeln des Baukastens (Angebote, Behältnisse, Fusion) stehen in [[Progression & Builds]] „Elementarbehältnisse, Elementarkonto und Fusion“; dieses Dokument ist der Katalog dazu: was jede Form und jedes Element ist und was aus jedem Paar wird. Ist heute: [[Zauber & Passiva]] „Formen und Fassungen“, [[Elemente]].
+**Designentwurf vom 11.12.2026 (K62, Agent), nicht abgenommen; gebaut sind bisher die Pakete Fläche (12.12.) und Nova (13.12.).** **Seit 12.12.2026 (Nutzer)** gilt ein schärferer Grundsatz (Abschnitt 1, erster Punkt), alle 15 Formen liegen als Konzeptbögen mit je drei Vorschlägen vor, und **der Nutzer hat am 12.12. gewählt** (Abschnitte 3 und 4: alle 120 Fähigkeiten stehen fest, Strahl + Blitz nach Empfehlung des Agenten). Der Bauplan (Abschnitt 7) ist seit 12.12. freigegeben, der Stand des Baus steht dort, die Figuren zeichnet der Agent. Auftrag: [[Bugs & Ideen]] 64 (Nutzer, 10.12.2026 abends): „Das Baukastenprinzip bleibt. Aber ‚Fläche‘, ‚Nova‘, ‚Beschwörung‘ sollen echte Fähigkeiten sein; Beispiel Beschwörung: ein Tier (Hirsch, Hase …), je Element ein anderes mit eigenem Verhalten (Feuer kleiner Phönix, Erde Steingolem). Heute gibt es keinen roten Faden … Es fehlen auch Kombinationen.“ Die Regeln des Baukastens (Angebote, Behältnisse, Fusion) stehen in [[Progression & Builds]] „Elementarbehältnisse, Elementarkonto und Fusion“; dieses Dokument ist der Katalog dazu: was jede Form und jedes Element ist und was aus jedem Paar wird. Ist heute: [[Zauber & Passiva]] „Formen und Fassungen“, [[Elemente]].
 
 ## 1. Grundsätze
 - **Form = Idee, Element = Thema; jede Kombination ist eine eigenständige Fähigkeit (Nutzer 12.12.2026).** Die Form gibt nur die Idee vor (Kette: etwas verbindet mehrere Gegner; Regen: etwas kommt von oben). Das Element behält sein Thema (Abschnitt 2), macht aus der Idee aber in jeder Form etwas deutlich anderes als die übrigen Elemente. Maßstab des Nutzers: Kette + Blitz ist der klassische Kettenblitz; Kette + Feuer ist kein „Feuerblitz“, der dasselbe tut, sondern nutzt nur die Idee der Kette (etwa eine Zündschnur, die am Boden von Gegner zu Gegner kriecht). Keine Fähigkeit heißt oder wirkt wie „Form + Element“. Ersetzt „Form = Faden, Element = Handschrift, genau eine Eigenheit“ vom 11.12. ([[DECISIONS]]).
@@ -89,14 +89,20 @@ Etwas verbindet mehrere Gegner oder springt von einem zum nächsten.
 Ein Ring breitet sich vom Helden nach allen Seiten aus.
 | Element | Fähigkeit | Was sie tut | Stand |
 |---|---|---|---|
-| ohne | **Klingenkranz** | Ein Kranz aus Klingen fährt von dir nach außen und trifft jeden Gegner einmal. Schlicht und verlässlich. | neu (A) |
-| Feuer | **Feuerrad** | Statt eines Rings schießen acht Flammenzungen aus dir heraus und drehen sich wie die Speichen eines Rades einmal um dich. | neu (C) |
+| ohne | **Klingenkranz** | Ein Kranz aus Klingen fährt von dir nach außen und trifft jeden Gegner einmal. Schlicht und verlässlich. | gebaut 13.12. (A) |
+| Feuer | **Feuerrad** | Statt eines Rings schießen acht Flammenzungen aus dir heraus und drehen sich wie die Speichen eines Rades einmal um dich. | gebaut 13.12. (C) |
 | Eis | **Frostnova** | Eine Bodenwelle aus Eis läuft nach außen, Kristalle springen auf, normale Gegner frieren kurz ein. | gebaut, bleibt |
-| Blitz | **Blitzkäfig** | Ein Ring aus Blitzen bleibt drei Sekunden in festem Abstand um dich stehen und wandert mit dir. Wer hindurch will, wird getroffen und betäubt. | neu (B) |
-| Wind | **Karussell** | Ein Ring aus Wind packt die Gegner und trägt sie im Kreis um dich herum. Am Ende fliegen sie in alle Richtungen davon. | neu (C) |
-| Erde | **Dreibeben** | Drei Ringe nacheinander, jeder weiter außen und schwerer als der davor. Der Boden zeigt vorher, wo der nächste aufbricht. | neu (C) |
-| Licht | **Strahlenkranz** | Ein Lichtring markiert alles, was er überläuft. Dann fallen die Lichtschläge reihum im Kreis, einer nach dem anderen. | neu (A) |
-| Dunkelheit | **Seelensog** | Der Ring nimmt jedem Gegner ein Stück Leben. Als kleine Seelenlichter fliegt es zu dir zurück und heilt dich. | neu (C) |
+| Blitz | **Blitzkäfig** | Ein Ring aus Blitzen fährt von dir nach außen und schiebt die Gegner vor sich her. Dann bleibt er drei Sekunden in festem Abstand um dich stehen und wandert mit dir. Wer hindurch will, wird getroffen und betäubt. | gebaut 13.12. (B) |
+| Wind | **Karussell** | Ein Ring aus Wind packt die Gegner und trägt sie im Kreis um dich herum. Am Ende fliegen sie in alle Richtungen davon. | gebaut 13.12. (C) |
+| Erde | **Dreibeben** | Drei Ringe nacheinander, jeder weiter außen und schwerer als der davor. Der Boden zeigt vorher, wo der nächste aufbricht. | gebaut 13.12. (C) |
+| Licht | **Strahlenkranz** | Ein Lichtring markiert alles, was er überläuft. Dann fallen die Lichtschläge reihum im Kreis, einer nach dem anderen. | gebaut 13.12. (A) |
+| Dunkelheit | **Seelensog** | Der Ring nimmt jedem Gegner ein Stück Leben. Als kleine Seelenlichter fliegt es zu dir zurück und heilt dich. | gebaut 13.12. (C) |
+
+**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
+- **Rahmen der Form:** einmal der Schaden der Form an jeden im Kreis. Jede Fähigkeit verteilt ihn nach ihrem Ablauf (viele kleine Treffer, drei gestaffelte, ein Treffer mit Nachwirkung).
+- **Der Blitzkäfig fegt das Innere leer:** Der Ring läuft erst vom Helden bis auf seinen Abstand hinaus und nimmt normale Gegner mit. Stünde er sofort draußen, blieben die Gegner, die schon am Helden sind, unberührt bei ihm; dann wäre es kein Käfig. Der stehende Ring hält normale Gegner draußen: Jede Berührung wirft sie zurück, der Treffer mit Betäubung kommt in Abständen. Bosse gehen hindurch und nehmen nur den Treffer.
+- **Grenzen:** Bosse werden nie getragen, geschoben, betäubt oder ins Taumeln gebracht, der Schaden trifft sie. Das Karussell trägt höchstens 14 Gegner, der Strahlenkranz markiert höchstens 40, der Seelensog bringt höchstens 10 Seelenlichter zurück.
+- **Feuerrad, Blitzkäfig und Karussell wandern mit dem Helden,** Dreibeben bleibt am Ort des Wurfs (seine Warnlinien sollen stimmen).
 
 ### Regen: vom Himmel (Bogen 06)
 Dinge fallen vom Himmel auf ein Gebiet.
@@ -133,7 +139,7 @@ Ein Stück Boden wird zur Waffe und trifft alles, was darauf steht.
 - **Treibsand:** Im Sand kein Schaden, Gegner behalten knapp ein Drittel ihres Tempos; der Schlag am Ende lässt sie taumeln.
 - **Abgrund:** Er beginnt kleiner als die anderen Flächen, schadet allen darin und verschlingt nur normale Gegner mit wenig Leben; er wächst bis über die Größe der Form.
 - **Bosse** werden nie festgehalten, eingefroren, verschlungen oder ins Taumeln gebracht; Eliten werden nicht verschlungen. Schaden nehmen sie wie alle.
-- **Bild:** Vorlage ist das gewählte Bild, auch wo es einen festen Rand und gefüllten Boden zeigt. Das geht für diese Fähigkeiten den älteren Regeln „nie Randlinien“ und „keine kreisenden Ringe um eigene Flächen“ vor ([[DECISIONS]] 13.12.). Der Rand ist nie gestrichelt; der Flächenbrand hat keinen. Wen der Abgrund verschlingt, der hinterlässt weder Körper noch Todeseffekt.
+- **Bild:** Vorlage ist das gewählte Bild, auch wo es einen festen Rand und gefüllten Boden zeigt. Das geht für diese Fähigkeiten den älteren Regeln „nie Randlinien“ und „keine kreisenden Ringe um eigene Flächen“ vor ([[DECISIONS]] 13.12.). Der Rand ist nie gestrichelt; der Flächenbrand hat keinen. Damit dünne Bodenlinien in der 3D-Welt nicht zu Strichen zerfallen, zeichnen alle Formen ihre Bodenpixel dort etwas größer (13.12.). Wen der Abgrund verschlingt, der hinterlässt weder Körper noch Todeseffekt.
 
 ### Wirbel: der Strudel (Bogen 08)
 Etwas dreht sich und trifft dabei viele Male.
@@ -268,10 +274,10 @@ Maßgeblich ist die Auswahl des Nutzers. Sie ersetzt die Empfehlungen des Agente
 - **Gemeinsame Wirkung der Elemente heute** (`fm_el_hit`: Licht heilt 4 % bei jedem Treffer, Erde ×1,2, Wind stößt, Blitz springt, Eis friert jeden dritten Treffer ein): Mit eigenständigen Fähigkeiten trägt jede Fähigkeit ihre Wirkung selbst. Was aus der gemeinsamen Schicht wird, ist eine Frage des Bauplans (Abschnitt 7, Punkt 4).
 
 ## 7. Bau: Plan (vom Nutzer am 12.12.2026 freigegeben, außer Punkt 6)
-**Umfang:** 103 neue Fähigkeiten (72 aktive, 31 passive), darunter die 15 Formen ohne Element, die heute namenlos sind. 17 bleiben, 4 fallen weg (Abschnitt 6). Der Bau läuft in eigenen Sitzungen, ein Paket je Form.
+**Umfang:** 103 neue Fähigkeiten (72 aktive, 31 passive), darunter die 15 Formen ohne Element, die heute namenlos sind. 17 bleiben, 4 fallen weg (Abschnitt 6). Der Bau läuft Paket für Paket, ein Paket je Form. **Nutzer 13.12.2026:** alle Pakete nacheinander in einer Sitzung, ohne Rückfragen und ohne Halt an den Paketgrenzen (ersetzt „in eigenen Sitzungen“ und den Halt für Konzeptbilder der Figuren, unten).
 
 **Regeln des Baus:**
-1. **Ein Paket je Form,** jedes mit eigenem Commit, Tests, Prüfern (`qa`, `visual-qa` mit Aufnahme) und Doku; nach jedem Paket kann der Nutzer die Form im Testraum ansehen. Reihenfolge: Fläche, Nova, Beschwörung (diese drei hat der Nutzer genannt), Geschoss, Fächer, Strahl, Kette, Regen, Wirbel, Welle, dann Aura, Schild, Begleiter, Schritt, Wall.
+1. **Ein Paket je Form,** jedes mit eigenem Commit, Tests, dem Prüfer `qa`, einer Aufnahme und Doku (seit 13.12. ohne `visual-qa`: der Agent sieht die Aufnahme selbst an, [[DECISIONS]]); nach jedem Paket kann der Nutzer die Form im Testraum ansehen. Reihenfolge: Fläche, Nova, Beschwörung (diese drei hat der Nutzer genannt), Geschoss, Fächer, Strahl, Kette, Regen, Wirbel, Welle, dann Aura, Schild, Begleiter, Schritt, Wall.
 2. **Vorlage ist das gewählte Bild:** Es gilt als OK für Aussehen und Ablauf (AGENTS.md „Ausnahme Techniken“); neue Konzeptbilder nur, wo der Bau davon abweichen muss, und für die Figuren (unten). Technik „Kern mit Schwarm“ wie bei den Formen heute, Element an der Farbe erkennbar.
 3. **Werte:** Jede neue Fähigkeit bekommt erste Werte im Rahmen ihrer Form von heute (Schaden je Sekunde, Abklingzeit, Größe, Dauer aus `FORMS_ACTIVE` / `FORMS_PASSIVE`), verteilt nach ihrem Ablauf, markiert als „erste Werte, ungetestet“. Die 17 bleibenden Fähigkeiten und alle übrigen Zahlen bleiben unberührt. Abgleich später über Bot-Simulationen (eigener Auftrag).
 4. **Elemente:** Jede Fähigkeit setzt den Zustand ihres Elements (Brand, Frost, Schock, …), damit Reaktionen, Fusion und Elementarkonto weiterlaufen. Die gemeinsamen Zusatzwirkungen von heute (Abschnitt 6, letzter Punkt) entfallen für die neuen Fähigkeiten: Sie tun, was ihre Beschreibung sagt, nicht mehr und nicht weniger (Heilung also nur dort, wo sie steht). Für Waffenelemente bleibt die Schicht.
@@ -281,12 +287,12 @@ Maßgeblich ist die Auswahl des Nutzers. Sie ersetzt die Empfehlungen des Agente
 8. **Aufbau im Code:** `scripts/forms` bleibt das Gerüst (Eintrag, Element geben, gemeinsames Zeichnen); je Form ein eigenes Skript `scripts/form_<key>` mit einem Fall je Element statt einer Datei mit über hundert Fällen. Namen und Texte aller Fähigkeiten kommen in den Katalog (`tests/tools/build_spell_v2_catalog.py`), nicht in den Code.
 9. **Ton:** vorhandene Töne der Elemente und Formen; neue Töne sind ein eigener Auftrag.
 
-**Stand des Baus:** Paket **Fläche** gebaut am 12.12.2026 (7 der 103 neuen Fähigkeiten; technisch geprüft, nicht abgenommen). Als Nächstes Nova, dann Beschwörung.
+**Stand des Baus:** Paket **Fläche** gebaut am 12.12.2026, Paket **Nova** am 13.12.2026 (zusammen 14 der 103 neuen Fähigkeiten; technisch geprüft, nicht abgenommen). Als Nächstes Beschwörung.
 
 **Strahl + Blitz:** Der Nutzer hat keinen Buchstaben genannt und den Plan samt Empfehlung freigegeben; gebaut wird **C Blitzschneise** (A tut fast dasselbe wie die Stahllanze, B wäre die vierte Blitzfähigkeit, die am Helden hängt). Bis zum Paket Strahl änderbar.
 
 **Figuren zeichnet der Agent (Nutzer 12.12.2026: „ich will das von dir, codex soll nichts machen“).** Für K62 bekommt Codex keinen Auftrag; das ist eine Ausnahme von der Arbeitsteilung in AGENTS.md für diesen Auftrag (Lesart des Agenten: gilt für die Figuren von K62, nicht als allgemeine Regel). 13 Figuren: Beschwörung: Eisenwächter (leere Rüstung), Lavakröte, Winterwölfe, Donnerluchs, Sturmfalke, Sandwurm, Lichtkranich, Nachtraben. Begleiter: Eisenhund, Glutmotte, Schneehermelin, Blitzwiesel, Schattenkatze. Hirschgeist, Moosgolem und Lichtfee gibt es (Figuren von Codex, 04.12.).
-- **Erst Konzeptbilder:** Vor dem Paket Beschwörung und vor dem Paket Begleiter zeigt der Agent jede Figur in Spielgröße neben dem Helden und baut nach dem OK des Nutzers.
+- **Konzeptbilder der Figuren entfallen (Nutzer 13.12.2026):** Der Agent zeichnet und baut die Figuren ohne vorheriges OK; der Nutzer sieht sie im Spiel. Ersetzt die Regel vom 12.12. („erst Konzeptbilder, Bau nach dem OK“).
 - **Format wie die vorhandenen Figuren,** damit Einbau und Zeichnen gleich bleiben (`spr_form_<figur>_<zustand>`, acht Richtungen, `tech_form_draw`, Erscheinen und Vergehen über die Technik Beschwörung; [[Techniken & Farben]] 2.11).
 - **Abstand zu vorhandenen Figuren (Kollision, beim Bau zu beachten):** Der Waldläufer hat als Makellos-Formen schon einen Frostwolf und einen Falken ([[Klassen]] 3). Die Winterwölfe (ein Rudel aus drei kleineren Wölfen) und der Sturmfalke (Windfarben, reißt den Gegner hoch) bekommen eigene, klar unterscheidbare Figuren, statt die vorhandenen zu teilen: Zwei verschiedene Fähigkeiten sollen nicht dasselbe Tier zeigen. Der Eisenwächter muss sich vom Eisgeist (Ritter aus Eis) abheben, Schneehermelin und Blitzwiesel voneinander, alle Begleiter vom Fuchs der Arkanistin.
 

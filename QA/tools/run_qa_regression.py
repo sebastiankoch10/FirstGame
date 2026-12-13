@@ -8,7 +8,7 @@ from gms_helpers.gm_json import loads, dumps
 from gms_helpers.runner import GameMakerRunner
 from gms_helpers.gamemaker_machine_lock import gamemaker_machine_operation
 sys.path.insert(0, str(ROOT / 'tests' / 'tools'))
-from test_copy import CREATE_PREFIX, exception_handler, exit_verdict, rewrite_inputs
+from test_copy import CREATE_PREFIX, copy_tree, exception_handler, exit_verdict, rewrite_inputs
 
 def write(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -26,7 +26,7 @@ def main():
     project.mkdir(parents=True)
     for name in ('objects','scripts','sprites','sounds','tilesets','rooms','options','shaders','fonts','datafiles'):  # datafiles: models of the 3D level; fonts: type of the menus (07.12.2026)
         if (ROOT/name).exists():
-            shutil.copytree(ROOT/name, project/name)
+            copy_tree(ROOT/name, project/name)
     yyp = loads((ROOT/'FirstGame.yyp').read_text(encoding='utf-8'))
     yyp['name'] = yyp['%Name'] = 'FirstGameQARegression'
     write(project/'FirstGameQARegression.yyp', dumps(yyp))
