@@ -1762,7 +1762,8 @@ function ft_controller_tick() {
         case 22: // K62, the abilities of their own of the forms (scripts/form_<key>), one form per frame; once
             if(global.ft_frame==1)ft_flaeche_checks(pl);
             if(global.ft_frame==2)ft_nova_checks(pl);
-            if(global.ft_frame==3){ft_wesen_checks(pl);global.ft_stage=13;global.ft_frame=0;}
+            if(global.ft_frame==3)ft_wesen_checks(pl);
+            if(global.ft_frame==4){ft_geschoss_checks(pl);global.ft_stage=13;global.ft_frame=0;}
             break;
         case 13: // test helpers of the options tab, then the end of the run
             if(global.ft_frame==1) {
@@ -1952,6 +1953,15 @@ function ft_own_cast(_form,_el,_t) {
     if(!cast_spell(en,_t))return undefined;
     var F=fm_state().fx;return array_length(F)>0 ? F[array_length(F)-1] : undefined;
 }
+/// A spot of the 3D level with a free lane of _len px to the right of it (_pad px to both sides), searched in rings
+/// round the start: checks that push, roll or carry things need open ground (the floor plan has walls and pillars).
+function ft_free_lane(_len,_pad) {
+    var s=w3_level().start;
+    for(var d=0;d<2400;d+=48)for(var a=0;a<360;a+=30){var xx=s[0]+lengthdir_x(d,a),yy=s[1]+lengthdir_y(d,a),ok=true;
+        for(var k=-16;k<=_len;k+=16)if(scenery_point_blocked(xx+k,yy-6,_pad)){ok=false;break;}
+        if(ok)return [xx,yy];}
+    return [s[0],s[1]];
+}
 function ft_own_run(_sec) {ObjectPlayer.crit_chance=0;repeat(round(_sec/.05)){global.round_seconds+=.05;fm_step(.05);}}
 /// K62, form Nova (scripts/form_nova): catalogue and card, then what each of the seven abilities does.
 function ft_nova_checks(_pl) {
@@ -2083,4 +2093,73 @@ function ft_wesen_checks(_pl) {
     ft_clear();a=ft_spawn_dummy(hx+60,hy);fm_reset();global.active_spells=[];repeat(6)learn_spell(410);var en=spell_entry(410);en.cooldown_timer=0;_pl.crit_chance=0;cast_spell(en,a);
     ft_check(array_length(fm_state().fx)==2 && fm_state().fx[1].idx==1,"Beschwoerung: from rank 6 two creatures appear");
     ft_clear();fm_reset();global.active_spells=keep_a;global.passive_spells=keep_p;_pl.crit_chance=keep_c;global.round_seconds=keep_t;_pl.hp=keep_hp;_pl.x=hx;_pl.y=hy;apply_passives(_pl);
+}
+/// K62, form Geschoss (scripts/form_geschoss): catalogue and card, then what each of the seven abilities does.
+function ft_geschoss_checks(_pl) {
+    var keep_x=_pl.x,keep_y=_pl.y,lane=ft_free_lane(340,56);_pl.x=lane[0];_pl.y=lane[1]; // open ground for what pushes, rolls and carries
+    var keep_a=global.active_spells,keep_p=global.passive_spells,keep_c=_pl.crit_chance,keep_t=global.round_seconds,keep_hp=_pl.hp,hx=_pl.x,hy=_pl.y,C=fm_geschoss_cfg();
+    _pl.crit_chance=0;
+    var FA=[101,601,602,603,604,605,606],okf=true;for(var i=0;i<7;i++)if(fm_fassung(401,i)!=FA[i])okf=false;
+    var ic=spell_icon_source(602),vt=spell_values_text(604,1);
+    ft_check(okf && fm_own(601) && fm_own(606) && !fm_own(401) && !fm_own(101) && spell_title(401)=="Spuerklinge" && spell_title(603)=="Rammwind" && is_array(ic) && ic[1]==3 && string_pos("Fels",vt)>0,
+        "Geschoss: every element has an ability of its own, with its icon and its numbers; Feuer stays the Feuerball");
+    // --- Spuerklinge
+    ft_clear();var a=ft_spawn_dummy(hx+80,hy),b=ft_spawn_dummy(hx+200,hy),c=ft_spawn_dummy(hx+140,hy+4);b.hp=500000;b.max_hp=500000;
+    var f=ft_own_cast(401,-1,a);ft_own_run(1.5);
+    ft_check(is_struct(f) && f.mode==-1 && b.hp<500000 && a.hp==99999 && c.hp==99999 && b.rx_el==-1,
+        "Spuerklinge: the blade seeks the strongest enemy and strikes it alone, whoever was aimed at ("+string(500000-b.hp)+")");
+    ft_own_run(2);
+    ft_clear();a=ft_spawn_dummy(hx+80,hy);b=ft_spawn_dummy(hx+200,hy);b.hp=500000;b.max_hp=500000;
+    fm_reset();global.active_spells=[];repeat(6)learn_spell(401);var en=spell_entry(401);en.cooldown_timer=0;_pl.crit_chance=0;cast_spell(en,a);
+    var nb=array_length(fm_state().fx);ft_own_run(3);
+    ft_check(nb==2 && b.hp<500000 && a.hp<99999 && array_length(fm_state().fx)==0,"Spuerklinge: two blades from rank 5; from rank 6 each flies on to the next strongest ("+string(nb)+", "+string(99999-a.hp)+")");
+    // --- Eisblume
+    ft_clear();a=ft_spawn_dummy(hx+150,hy);b=ft_spawn_dummy(hx+190,hy);c=ft_spawn_dummy(hx+400,hy);
+    f=ft_own_cast(401,1,a);ft_own_run(.45);var planted=f.mode==1 && f.st==1 && a.hp<99999 && b.hp==99999;
+    a.x=hx+260;var ha=a.hp;ft_own_run(.8);
+    ft_check(planted && f.st==1 && b.slow_time>0 && b.slow_factor<=C.bloom_chill && b.hp==99999 && a.rx_el==1,
+        "Eisblume: the shot strikes and grows into a flower that stays and slows who is near it ("+string(99999-a.hp)+")");
+    b.x=f.x+4;ft_own_run(.1);
+    ft_check(f.st==2 && b.hp<99999 && b.elem_frozen_until>global.round_seconds && a.hp==ha && c.hp==99999,"Eisblume: it bursts when an enemy walks into it: those round it are hit and frozen ("+string(99999-b.hp)+")");
+    ft_own_run(.6);var gone=array_length(fm_state().fx)==0;
+    ft_clear();a=ft_spawn_dummy(hx+150,hy);f=ft_own_cast(401,1,a);ft_own_run(.45);a.x=hx+300;ha=a.hp;ft_own_run(C.bloom_s+1.2);
+    ft_check(gone && a.hp==ha && array_length(fm_state().fx)==0,"Eisblume: with nobody walking in it melts after its time");
+    // --- Donnerkeil
+    ft_clear();a=ft_spawn_dummy(hx+60,hy);b=ft_spawn_dummy(hx+220,hy);b.hp=500000;b.max_hp=500000;c=ft_spawn_dummy(hx+240,hy);
+    f=ft_own_cast(401,2,a);ft_own_run(.05);var held=b.hp==500000;ft_own_run(.15);var d1=500000-b.hp;
+    ft_check(f.mode==2 && held && d1>0 && b.hit_stun>=C.keil_stun && b.shock_time>0 && a.hp==99999 && c.hp==99999 && b.rx_el==2,
+        "Donnerkeil: one bolt falls on the strongest enemy at once and stuns it; nobody else is hit ("+string(d1)+")");
+    ft_own_run(.6);
+    ft_clear();a=ft_spawn_dummy(hx+60,hy);b=ft_spawn_dummy(hx+220,hy);b.hp=500000;b.max_hp=500000;c=ft_spawn_dummy(hx+240,hy);
+    fm_reset();global.active_spells=[];repeat(9)learn_spell(401);en=spell_entry(401);fm_give(en,2);en.cooldown_timer=0;_pl.crit_chance=0;cast_spell(en,a);
+    nb=array_length(fm_state().fx);ft_own_run(.3);
+    ft_check(nb==1 && 500000-b.hp>d1*2 && c.hp<99999 && 500000-b.hp>99999-c.hp,"Donnerkeil: at rank 9 it is still one bolt, three times as heavy; from rank 6 it strikes those beside too ("+string(500000-b.hp)+", "+string(99999-c.hp)+")");
+    // --- Rammwind
+    ft_clear();a=ft_spawn_dummy(hx+80,hy);b=ft_spawn_dummy(hx+170,hy+6);c=ft_spawn_dummy(hx+80,hy+120);
+    f=ft_own_cast(401,3,a);ft_own_run(.25);var grabbed=f.mode==3 && f.st==1 && a.hp<99999 && a.x>hx+80;ha=a.hp;ft_own_run(.8);
+    ft_check(grabbed && abs(a.x-(hx+80+C.ram_dist))<2 && a.hp<ha && b.hp<99999 && (b.knock_vx!=0 || b.knock_vy!=0) && c.hp==99999 && a.rx_el==3,
+        "Rammwind: the gust grabs the first enemy and hurls it on; it strikes and pushes aside who is in its way and lands hard ("+string(a.x-hx)+", "+string(99999-b.hp)+")");
+    ft_own_run(.6);gone=array_length(fm_state().fx)==0;
+    // --- Walzstein
+    ft_clear();a=ft_spawn_dummy(hx+70,hy);b=ft_spawn_dummy(hx+200,hy+8);c=ft_spawn_dummy(hx+70,hy+90);
+    f=ft_own_cast(401,4,a);ft_own_run(.6);var first=f.mode==4 && a.hp<99999 && b.hp==99999 && a.hit_stun>=C.roll_stun;ha=a.hp;ft_own_run(2.2);
+    ft_check(gone && first && a.hp==ha && b.hp<99999 && c.hp==99999 && f.st==1 && abs(point_distance(f.sx,f.sy,f.x,f.y)-C.roll_dist)<1 && a.rx_el==4,
+        "Walzstein: the stone rolls slowly straight on and hits everyone in its way once; then it lies as a rock ("+string(99999-a.hp)+")");
+    var d=ft_spawn_dummy(f.x+4,f.y);ft_own_run(.1);var pushed=d.knock_vx!=0 && d.hp==99999;ft_own_run(C.roll_rock_s+.6);
+    ft_check(pushed && array_length(fm_state().fx)==0,"Walzstein: the rock pushes normal enemies off it and crumbles after four seconds");
+    // --- Pilgerlicht
+    ft_clear();a=ft_spawn_dummy(hx+150,hy);_pl.hp=max(1,_pl.max_hp*.5);var h0=_pl.hp;
+    f=ft_own_cast(401,5,a);ft_own_run(.45);var struck=f.mode==5 && a.hp<99999 && f.st==1 && _pl.hp==h0;ft_own_run(.9);
+    ft_check(struck && abs(_pl.hp-(h0+C.pil_heal))<.01 && a.rx_el==5 && array_length(fm_state().fx)==0,
+        "Pilgerlicht: the light strikes its target and comes back to the hero as a spark that heals him ("+string(_pl.hp-h0)+")");
+    // --- Seelenfresser
+    ft_clear();a=ft_spawn_dummy(hx+60,hy);b=ft_spawn_dummy(hx+110,hy);var w=ft_spawn_dummy(hx+160,hy);w.hp=1;w.max_hp=1;c=ft_spawn_dummy(hx+60,hy+90);_pl.hp=max(1,_pl.max_hp*.5);h0=_pl.hp;
+    f=ft_own_cast(401,6,a);ft_own_run(1.2);var da=99999-a.hp,db=99999-b.hp;
+    ft_check(f.mode==6 && da>0 && db>da && f.bites==3 && w.hp<=0 && variable_instance_exists(w,"fm_swallowed") && c.hp==99999 && abs(_pl.hp-(h0+3*C.maw_heal))<.01 && a.rx_el==6,
+        "Seelenfresser: the maw bites everyone in its row once; every bite makes it stronger and gives the hero some life; a weak enemy is eaten ("+string(da)+", "+string(db)+", "+string(_pl.hp-h0)+")");
+    ft_own_run(1.6);gone=array_length(fm_state().fx)==0;
+    ft_clear();a=ft_spawn_dummy(hx+150,hy);fm_reset();global.active_spells=[];repeat(5)learn_spell(401);en=spell_entry(401);fm_give(en,6);en.cooldown_timer=0;_pl.crit_chance=0;cast_spell(en,a);
+    var F=fm_state().fx;
+    ft_check(gone && array_length(F)==2 && F[0].dir!=F[1].dir,"Seelenfresser: it ends after its way; from rank 5 two maws fly side by side");
+    ft_clear();fm_reset();global.active_spells=keep_a;global.passive_spells=keep_p;_pl.crit_chance=keep_c;global.round_seconds=keep_t;_pl.hp=keep_hp;_pl.x=keep_x;_pl.y=keep_y;apply_passives(_pl);
 }

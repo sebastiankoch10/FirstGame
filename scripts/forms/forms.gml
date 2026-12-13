@@ -181,7 +181,7 @@ function fm_cast(_spell,_target,_v) {
     var ox=pl.x,oy=pl.y,tx=instance_exists(_target) ? _target.x : ox,ty=instance_exists(_target) ? _target.y : oy,aim=point_direction(ox,oy,tx,ty);
     var share=spell_final_share(d,lv),cue="magic_projectile";
     switch(k) {
-        case "geschoss":{var T=fm_targets_near(ox,oy,_v.range,_v.stages,_target);for(var i=0;i<array_length(T);i++)fm_shot(sid,ox,oy,point_direction(ox,oy,T[i].x,T[i].y),_v.range,dmg,_v.pierce,lv,2);break;}
+        case "geschoss":cue=fm_geschoss_cast(sid,el,ox,oy,aim,_target,_v,lv);break; // seven abilities of their own (scripts/form_geschoss)
         case "faecher":{var n=max(2,_v.stages);for(var i=0;i<n;i++)fm_shot(sid,ox,oy,aim+(i-(n-1)*.5)*60/(n-1),_v.range,dmg,_v.pierce,lv,1);break;}
         case "strahl":{
             var len=_v.range*(share>0 ? d.final.range : 1),w=max(4,_v.radius),ex=ox+lengthdir_x(len,aim),ey=oy+lengthdir_y(len,aim);
@@ -241,6 +241,7 @@ function fm_key_text(_k,_sid,_v) {
     switch(_k) {
         case "flaeche":return fm_flaeche_text(_sid,_v);
         case "nova":return fm_nova_text(_sid,_v);
+        case "geschoss":return fm_geschoss_text(_sid,_v);
         case "beschwoerung":return fm_wesen_text(_sid,_v);
     }
     return "";
@@ -250,7 +251,7 @@ function fm_values_text(_sid,_v) {
     if(!fm_is(_sid))return "";
     var d=GetSpellData(_sid),k=fm_key(_sid),out="",lv=_v.level,el=fm_el(_sid);
     if(el<0){var own=fm_key_text(k,_sid,_v);if(own!="")return own;} // the form without an element is an ability of its own too
-    if(k=="geschoss" || k=="faecher")out+="\nGeschosse: "+string(_v.stages);
+    if(k=="faecher")out+="\nGeschosse: "+string(_v.stages);
     else if(k=="regen")out+="\nEinschlaege: "+string(_v.stages);
     else if(k=="kette")out+="\nSpruenge: "+string(d.chain_base+floor((lv-1)/3)+round(d.final.chain*spell_final_share(d,lv)))+" | Sprungweite: "+string(round(_v.chain_range));
     else if(k=="flaeche" || k=="wirbel" || k=="beschwoerung")out+="\nWirkdauer: "+string_format(_v.duration,0,1)+" Sekunden";
@@ -319,6 +320,7 @@ function fm_step(_dt) {
 function fm_fx_step(_f,_dt) {
     switch(_f.kind) {
         case "nova":fm_nova_step(_f,_dt);break;
+        case "geschoss":fm_geschoss_step(_f,_dt);break;
         case "regen":for(var i=0;i<array_length(_f.drops);i++){var dp=_f.drops[i];if(!dp.done && _f.age>=dp.at){dp.done=true;spell_v2_area(dp.x,dp.y-10,_f.r,_f.dmg,_f.sid,_f.lv);light_own(dp.x,dp.y,_f.r*1.6,fm_col(_f.el,1),.7,.2);}}break;
         case "flaeche":fm_flaeche_step(_f,_dt);break;
         case "wirbel":
@@ -453,6 +455,7 @@ function fm_shot_draw(_x,_y,_dir,_len,_el,_core,_t,_seed) {
 function fm_fx_draw(_f,_t,_w3,_L=2) {
     if(_f.kind=="flaeche"){fm_flaeche_draw(_f,_t,_w3,_L);return;} // ground and upright parts of its own (scripts/form_flaeche)
     if(_f.kind=="nova"){fm_nova_draw(_f,_t,_w3,_L);return;}
+    if(_f.kind=="geschoss"){fm_geschoss_draw(_f,_t,_w3,_L);return;}
     if(_f.kind=="wesen"){fm_wesen_draw(_f,_t,_w3,_L);return;}
     var R=fm_ramp(_f.el),P=[],sd=_f.seed,a=fm_fade(_f),g=_L!=1,up=_L!=0;
     var gk=_f.kind=="arc" || _f.kind=="strahl" || _f.kind=="kette" || _f.kind=="wirbel" || _f.kind=="welle" || _f.kind=="burst";

@@ -114,11 +114,18 @@ FASSUNG={101:(401,0),103:(404,2),104:(405,1),123:(403,1),113:(406,5),114:(408,6)
 # untested) and have no choice ranks. Glutspur (122) is gone: Flaeche + Feuer is the Flaechenbrand. Seelenernte (121)
 # and Sturmtotem (124) are gone: Beschwoerung + Dunkelheit are the Nachtraben, Beschwoerung + Blitz is the Donnerluchs.
 OWN_FORM={
+ 401:dict(title='Spuerklinge',desc='Eine Klinge sucht sich den staerksten Gegner in Reichweite und fliegt in Kurven an den kleinen vorbei. Ab Rang 5 zwei, ab Rang 9 drei Klingen; ab Rang 6 fliegt jede danach weiter zum naechsten Starken.'),
  405:dict(title='Klingenkranz',desc='Ein Kranz aus Klingen faehrt vom Helden nach aussen und trifft jeden Gegner einmal. Ab Rang 6 erfasst er etwa das halbe Bild.'),
  410:dict(title='Eisenwaechter',desc='Eine leere Ruestung stellt sich der Horde in den Weg. Normale Gegner in ihrer Naehe greifen sie an statt dich, und sie teilt schwere Hiebe aus. Ab Rang 6 erscheinen zwei.'),
  407:dict(title='Dornenfeld',desc='Stahlspitzen stossen drei Sekunden lang in einem Kreis aus dem Boden und treffen jede halbe Sekunde alle Gegner darin. Ab Rang 6 fast doppelt so gross.'),
 }
 OWN={
+ (401,1):dict(title='Eisblume',desc='Das Geschoss schlaegt am Ziel ein und waechst dort zu einer Eisblume. Sie bleibt sechs Sekunden stehen und bremst alle in ihrer Naehe. Laeuft ein Gegner hinein, zerspringt sie und friert die Gegner ringsum ein. Ab Rang 5 zwei, ab Rang 9 drei Blumen; ab Rang 6 zerspringt sie weiter.'),
+ (401,2):dict(title='Donnerkeil',desc='Kein Flug: Ein einzelner Blitz faehrt sofort aus dem Himmel in den staerksten Gegner und betaeubt ihn. Ab Rang 5 trifft er doppelt, ab Rang 9 dreifach so hart; ab Rang 6 erwischt er auch, wer direkt daneben steht.'),
+ (401,3):dict(title='Rammwind',desc='Ein Luftstoss packt den ersten Gegner und schleudert ihn nach hinten durch die Horde. Wen er dabei trifft, der nimmt Schaden und wird zur Seite gestossen. Ab Rang 5 zwei, ab Rang 9 drei Stoesse; ab Rang 6 fliegt der Gepackte weiter.'),
+ (401,4):dict(title='Walzstein',desc='Eine Steinkugel rollt langsam geradeaus und walzt alles nieder, was im Weg steht. Am Ende bleibt sie vier Sekunden als Fels liegen und versperrt den Weg. Ab Rang 5 zwei, ab Rang 9 drei Kugeln; ab Rang 6 sind sie groesser.'),
+ (401,5):dict(title='Pilgerlicht',desc='Das Licht fliegt zum Gegner, trifft ihn und kehrt als heilender Funke zum Helden zurueck. Ab Rang 5 zwei, ab Rang 9 drei Lichter; ab Rang 6 trifft der Funke auch auf dem Rueckweg.'),
+ (401,6):dict(title='Seelenfresser',desc='Ein Schattenmaul frisst sich durch eine Reihe von Gegnern. Mit jedem Biss wird es groesser und staerker, und der Held bekommt etwas Leben. Ab Rang 5 zwei, ab Rang 9 drei Maeuler; ab Rang 6 wachsen sie weiter.'),
  (405,0):dict(title='Feuerrad',desc='Acht Flammenzungen schiessen aus dem Helden und drehen sich wie die Speichen eines Rades einmal um ihn. Jede Speiche trifft und entzuendet, wen sie ueberstreicht. Ab Rang 6 viel laenger.'),
  (405,2):dict(title='Blitzkaefig',desc='Ein Ring aus Blitzen faehrt vom Helden nach aussen und schiebt die Gegner vor sich her. Dann bleibt er drei Sekunden in festem Abstand stehen und wandert mit dem Helden. Wer ihn beruehrt, wird getroffen, betaeubt und zurueckgeworfen. Ab Rang 6 viel weiter.'),
  (405,3):dict(title='Karussell',desc='Ein Ring aus Wind packt die Gegner und traegt sie im Kreis um den Helden. Nach zwei Sekunden fliegen sie in alle Richtungen davon. Ab Rang 6 erfasst er etwa das halbe Bild.'),

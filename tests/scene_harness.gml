@@ -52,6 +52,14 @@ function sc_dummy(_x,_y,_move,_tough=true) {
 function sc_own_dummies(_form,_el) {
     var hx=global.sc_cx,hy=global.sc_cy,pl=ObjectPlayer;pl.hp=pl.max_hp;
     switch(_form) {
+        case 401: // Geschoss: a row ahead of the hero (stone, maw, gust), a strong one apart (blade, bolt), three that walk in
+            for(var i=0;i<5;i++){var px=hx+90+i*40,py=hy+(i mod 2)*8,free=_el==1 || (_el==3 && i==0),e=sc_dummy(px,py,free);
+                if(instance_exists(e) && !free)e.sc_pin=[px,py];} // the first one is free for the gust to throw; the flower needs enemies that walk
+            var strong=sc_dummy(hx+150,hy-80,false);if(instance_exists(strong)){strong.sc_pin=[hx+150,hy-80];strong.hp=1999999;strong.max_hp=1999999;}
+            if(_el==6)for(var i=0;i<2;i++){var wk=sc_dummy(hx+110+i*80,hy+4,false,false);if(instance_exists(wk)){wk.sc_pin=[hx+110+i*80,hy+4];wk.max_hp=12;wk.hp=12;}}
+            for(var i=0;i<3;i++)sc_dummy(hx+300+i*20,hy-60+i*60,true);
+            if(_el==5 || _el==6)pl.hp=max(1,pl.max_hp*.5); // the spark and the maw have something to heal
+            break;
         case 405: // Nova: cast round the hero; eight stand round him, four walk in from outside (cage and carousel: all walk)
             for(var i=0;i<8;i++){var px=hx+lengthdir_x(104,i*45+10),py=hy+lengthdir_y(80,i*45+10),e=sc_dummy(px,py,_el==2 || _el==3);
                 if(instance_exists(e) && !(_el==2 || _el==3))e.sc_pin=[px,py];} // the level's own enemies walk on their own: these stay where they stand
@@ -147,7 +155,8 @@ function sc_drive(_t) {
             sc_dummy(gx+150,gy-40,true);sc_dummy(gx+140,gy+50,true); // two that arrive from outside
             if(el==0 || el==6)for(var i=0;i<3;i++){var wk=sc_dummy(gx+lengthdir_x(el==0 ? 62 : 24,i*120+80),gy+lengthdir_y(el==0 ? 62 : 24,i*120+80),false,false);if(instance_exists(wk)){wk.max_hp=el==0 ? 10 : 18;wk.hp=wk.max_hp;}}}} // the fire fells them at once, the pit swallows them
         if(o==5 && array_length(global.sc_dummies)>0 && instance_exists(global.sc_dummies[0]))cast_spell({id:oid[k],level:SC_SPELL_LEVEL,cooldown:0,cooldown_timer:0},global.sc_dummies[0]);
-        with(ObjectMonster)if(variable_instance_exists(id,"sc_pin")){x=sc_pin[0];y=sc_pin[1];}
+        // pinned dummies stay where they stand; one that an ability pushed away stays at its new place
+        with(ObjectMonster)if(variable_instance_exists(id,"sc_pin")){if(variable_instance_exists(id,"knock_vx") && (knock_vx!=0 || knock_vy!=0)){sc_pin[0]=x;sc_pin[1]=y;}else {x=sc_pin[0];y=sc_pin[1];}}
     } else if(SC_SCENE=="world") {
         // world progression of a 3D level in fast motion (SC_MINUTE = time factor): wait, walk back into the mist,
         // then follow the way of this run into the boss place, where the boss awakens

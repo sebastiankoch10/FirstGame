@@ -37,14 +37,20 @@ Je Zeile eine Fähigkeit. **gebaut, bleibt:** Es gibt sie im Spiel, sie bleibt, 
 Ein einzelnes Ding fliegt auf ein Ziel.
 | Element | Fähigkeit | Was sie tut | Stand |
 |---|---|---|---|
-| ohne | **Spürklinge** | Die Klinge sucht sich den stärksten Gegner im Bild und fliegt in Kurven an den kleinen vorbei. Für Eliten und Bosse. | neu (B) |
+| ohne | **Spürklinge** | Die Klinge sucht sich den stärksten Gegner im Bild und fliegt in Kurven an den kleinen vorbei. Für Eliten und Bosse. | gebaut 13.12. (B) |
 | Feuer | **Feuerball** | Fliegt schwer in die dichteste Gruppe und platzt dort; die Glut brennt kurz am Boden. | gebaut, bleibt |
-| Eis | **Eisblume** | Das Geschoss schlägt am Ziel ein und wächst dort zu einer Eisblume. Sie bleibt stehen, bremst alle in ihrer Nähe und zerspringt, wenn ein Gegner hineinläuft. | neu (C) |
-| Blitz | **Donnerkeil** | Kein Flug: Ein einzelner Blitz fährt sofort aus dem Himmel in den stärksten Gegner und betäubt ihn. Ein Schuss, ein harter Treffer. | neu (B) |
-| Wind | **Rammwind** | Ein Luftstoß packt den ersten Gegner und schleudert ihn nach hinten durch die Horde. Der Gegner selbst wird zum Geschoss. | neu (A) |
-| Erde | **Walzstein** | Eine Steinkugel rollt langsam geradeaus und walzt alles nieder, was im Weg steht. Am Ende bleibt sie als Fels liegen. | neu (C) |
-| Licht | **Pilgerlicht** | Das Licht fliegt zum Gegner, trifft ihn und kehrt als heilender Funke zu dir zurück. | neu (B) |
-| Dunkelheit | **Seelenfresser** | Ein Schattenmaul frisst sich durch eine Reihe von Gegnern. Mit jedem Gefressenen wird es größer, und du bekommst etwas Leben. | neu (B) |
+| Eis | **Eisblume** | Das Geschoss schlägt am Ziel ein und wächst dort zu einer Eisblume. Sie bleibt stehen, bremst alle in ihrer Nähe und zerspringt, wenn ein Gegner hineinläuft. | gebaut 13.12. (C) |
+| Blitz | **Donnerkeil** | Kein Flug: Ein einzelner Blitz fährt sofort aus dem Himmel in den stärksten Gegner und betäubt ihn. Ein Schuss, ein harter Treffer. | gebaut 13.12. (B) |
+| Wind | **Rammwind** | Ein Luftstoß packt den ersten Gegner und schleudert ihn nach hinten durch die Horde. Der Gegner selbst wird zum Geschoss. | gebaut 13.12. (A) |
+| Erde | **Walzstein** | Eine Steinkugel rollt langsam geradeaus und walzt alles nieder, was im Weg steht. Am Ende bleibt sie als Fels liegen. | gebaut 13.12. (C) |
+| Licht | **Pilgerlicht** | Das Licht fliegt zum Gegner, trifft ihn und kehrt als heilender Funke zu dir zurück. | gebaut 13.12. (B) |
+| Dunkelheit | **Seelenfresser** | Ein Schattenmaul frisst sich durch eine Reihe von Gegnern. Mit jedem Gefressenen wird es größer, und du bekommst etwas Leben. | gebaut 13.12. (B) |
+
+**Beim Bau festgelegt (13.12.2026, erste Werte, ungetestet; Zahlen und Ist: [[Zauber & Passiva]] „Eigene Fähigkeiten der Formen“):**
+- **Rahmen der Form:** der Schaden der Form je Schuss; ab Rang 5 und ab Rang 9 je ein Schuss mehr. „Durchschlag“ ab Rang 6 gibt jeder Fähigkeit, was zu ihr passt: Die Spürklinge fliegt zu einem zweiten Gegner weiter, die Eisblume zerspringt weiter, der Donnerkeil trifft auch die Umstehenden, der geschleuderte Gegner fliegt weiter, der Walzstein ist größer, der Funke des Pilgerlichts trifft auf dem Rückweg, der Seelenfresser darf weiter wachsen.
+- **Donnerkeil:** bleibt immer ein einziger Blitz; mehr Schüsse machen ihn schwerer statt zahlreicher.
+- **Grenzen:** Bosse werden nie geschleudert, betäubt, eingefroren oder gefressen, nur getroffen. Der Rammwind packt den ersten normalen Gegner; an Wänden und Säulen endet der Flug früher. Der Seelenfresser beißt höchstens achtmal (ab Rang 6 zwölfmal).
+- **Bild des Seelenfressers:** zwei Kiefer mit Fangzähnen, hinten verbunden, kein runder Körper und kein Auge. Die erste Fassung (Kugel mit Keilmaul) sah in der Aufnahme einer bekannten Spielfigur zu ähnlich und ist ersetzt.
 
 ### Fächer: die Salve (Bogen 02)
 Viele kleine Dinge breiten sich im Bogen vor dir aus.

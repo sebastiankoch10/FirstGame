@@ -4,6 +4,11 @@ updated: 2026-12-13
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-13 · Claude · K62 Paket Geschoss: sieben eigene Fähigkeiten
+- Geschoss hat je Element eine eigene Fähigkeit: Spürklinge (ohne), Eisblume, Donnerkeil, Rammwind, Walzstein, Pilgerlicht, Seelenfresser; Feuer bleibt der Feuerball. Eigene IDs 601–606, Rahmen der Form, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
+- Neu `scripts/form_geschoss`; `forms` (Wurf, Schritt, Bild, Text der Form), Katalogwerkzeug, Feature-Suite (`ft_geschoss_checks`, `ft_free_lane`), Aufnahme `ownsheet --ability 401`.
+- Tests: siehe [[HANDOFF]].
+
 ### 2026-12-13 · Claude · K62 Paket Beschwörung: acht Wesen, Sturmtotem und Seelenernte gelöscht
 - Beschwörung hat je Element ein eigenes Wesen: Eisenwächter (ohne), Lavakröte, Winterwölfe, Donnerluchs, Sturmfalke, Sandwurm, Lichtkranich, Nachtraben. Eigene IDs 690–696, Rahmen der Form, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
 - Neu `scripts/form_beschwoerung`, `scripts/wesen`, `scripts/wesen_figuren` (Tonkarten, erzeugt von `tests/tools/art/wesen/build.py` aus `figs.py`); `forms`, Lockruf des Wächters (`fm_lure_goal`), `ObjectMonster` Create/Draw (`fm_lift`), Katalogwerkzeug, Feature-Suite (`ft_wesen_checks`, Stufe 17 ohne die gelöschten), Aufnahme `ownsheet --ability 410`.
