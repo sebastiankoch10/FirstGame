@@ -4,6 +4,10 @@ updated: 2026-12-14
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-14 · Claude · K66 Probelevel: Plan freigegeben, Auftrag an Codex
+- Probe in einer eigenen Fassung des Tempels mit den drei gemalten Spielfiguren, je drei aktiven und passiven Fähigkeiten, einem neuen Hordenmonster und drei Bossen aus K64. Soll des neuen Standards in Visuelles Leitbild 4.4; Auftrag an Codex geschrieben.
+- Dateien: `FirstGame_ArtPack/AUFTRAG_CODEX_PROBELEVEL_TEMPEL_2026-12.md`, `docs/Design/Visuelles Leitbild & Animation.md`, `docs/Design/Roadmap & Vertical Slice.md`, `docs/DECISIONS.md`, `docs/Bugs & Ideen.md`, `docs/HANDOFF.md`, `docs/LOG.md`.
+
 ### 2026-12-14 · Claude · Neuer Grafikstandard: Wahl des Nutzers, Probelevel K66
 - Nach dem Schärfe-Vergleich wählt der Nutzer den gemalten Standard in Bildschirmauflösung für alles, zuerst erprobt in einem neuen Level. K65 ruht und geht darin auf. Der Plan für K66 folgt in einer neuen Sitzung.
 - Dateien: `docs/Design/Leitbild.md` (G8), `docs/DECISIONS.md`, `docs/Design/Roadmap & Vertical Slice.md` (K65, K66), `docs/LOG.md`.

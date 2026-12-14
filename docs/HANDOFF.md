@@ -18,7 +18,7 @@ agent: Claude
 - [[Boss-Design#02 · Die Seidenkönigin – Bauplan vom 14.12.2026|Bauplan]] für den ersten der fünf gewählten Bosse vorgelegt ([[Roadmap & Vertical Slice]] K64). Vor dem Bau steht das OK für den Plan samt Einsatzort und Startwerten aus. Noch nichts implementiert.
 
 ## Als Nächstes
-- **Neue Optiken der Spielfiguren einbauen (Nutzer 14.12., K65):** Plan vorgelegt, wartet auf das OK und die Antworten; Kern in [[Roadmap & Vertical Slice]] K65. Bau danach in einer neuen Sitzung.
+- **Probelevel im neuen Standard (Nutzer 14.12., K66):** Plan freigegeben, Bau in einer neuen Sitzung („K66 bauen“). Soll in [[Visuelles Leitbild & Animation]] 4.4; Codex hat den Auftrag `FirstGame_ArtPack/AUFTRAG_CODEX_PROBELEVEL_TEMPEL_2026-12.md`. K65 ruht und geht darin auf.
 - **Hörabnahme K63** durch den Nutzer (Hörseite oder im Spiel). Was nicht passt, mit Namen nennen; Aufnahmen tauschen geht in `Audio/Sources/recorded_picks.py`, dann `build_recorded_sfx.py build <baustein>`.
 - **Abnahme K62** im Spiel: alle 15 Formen im Testraum.
 - **Code aufräumen** (später, Nutzer 12.12.): nur tote Funktionen und Ressourcen; ein eigener Auftrag.

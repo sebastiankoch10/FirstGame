@@ -209,6 +209,26 @@ Rang 2 unter [[Leitbild]]. Die Technik (wie es gebaut wird) steht in [[Technisch
 - **Figuren in der 3D-Welt:** aufrecht stehende Bilder (Billboards) mit Abstandsausgleich, sodass ein Artpixel überall auf dem Bild gleich groß ist (G8); Bodeneffekte und Warnflächen liegen auf dem Boden der Welt; Verdeckung durch Säulen und Wände über die Tiefe.
 - **Arbeitsteilung:** Codex modelliert und texturiert in Blender (Aufträge `FirstGame_ArtPack/world3d/AUFTRAG_CODEX_WELT3D_LEVEL2_2026-12.md` für den Wald `AUFTRAG_CODEX_WELT3D_LEVEL1_2026-12.md`, für den Tempel `AUFTRAG_CODEX_WELT3D_TEMPEL_2026-12.md`), der Nutzer nimmt die Stilprobe ab; Claude baut Renderer, Kamera, Licht, Wasser, Tiefenunschärfe, Grundriss und Einbau ([[Technische Architektur]] R5, [[Welt 3D]]).
 
+### 4.4 Neuer Standard im Probelevel „Tempel (Probe)“ (Nutzer 14.12.2026)
+
+Gilt nur im Probelevel ([[Roadmap & Vertical Slice]] K66); alle übrigen Level folgen weiter 4.2 und 4.3. Überzeugt die Probe den Nutzer, ersetzt dieser Abschnitt 4.2 für das ganze Spiel ([[Leitbild]] G8).
+- **Kein Pixelraster.** Figuren, Gegner, Bosse, Effekte und Kleinteile sind gemalt, malerisch-körperhaft wie die Zusatzoptiken C vom 13.12. RGBA mit weichen Kanten, keine Palettenreduktion, keine harte Transparenz.
+- **Ein Maßstab für alles: 2 Bildpixel je Spieleinheit** (`native_to_world` 0,5). Auf Full HD erscheint jedes Bild 1:1. Auf 1440p und 4K wird es weich hochgerechnet (1,33- bzw. 2-fach). Die Figuren vom 13.12. liegen mit 2,09 bis 2,19 Bildpixeln je Einheit nah daran und werden beim Einbau leicht verkleinert.
+- **Darstellung:** Eine eigene Zeichenebene in Bildschirmauflösung mit weicher Filterung und Mipmaps ersetzt im Probelevel die 960×540-Fläche. Die 3D-Welt bleibt unverändert. Billboards behalten den Abstandsausgleich (4.3), jetzt in Bildpixeln statt Artpixeln.
+- **Keine Mischung:** Im Probelevel erscheint keine Pixel-Art. Was dort nicht im neuen Standard vorliegt, ist dort nicht erhältlich.
+- **Inhalt der Probe:**
+  - Welt: der Tempel (Level 2).
+  - Spielfiguren: Held, Waldläufer und Samurai in den Optiken C mit ihren Startwaffen. Der Morgenstern ist vorerst nur Aussehen.
+  - Fähigkeiten: drei aktive und drei passive, im Bau ausgewählt.
+  - Gegner: ein neues Hordenmonster und die Bosse Seidenkönigin, Glasheilige und Aschebraut mit ihrer Spiellogik aus K64.
+  - Kleinteile: Truhen, Erfahrung, Münzen und Aufnahmen; dazu Schatten, Lebensbalken und Schadenszahlen.
+  - Menüs und Anzeigen bleiben in der Probe unverändert; über sie entscheidet der Nutzer danach.
+- **Effekte** bleiben aus Stücken im Raum mit den Ebenen fern, Kern und nah gebaut (8.3, 8.4), nur ohne Raster.
+- **Licht:** Die Bilder tragen weiches Oberlicht ohne harte farbige Lichtkanten und ohne gemalten Bodenschatten. Licht, Schatten und Farbstimmung legt das Spiel darüber.
+- **Arbeitsteilung:**
+  - Codex zeichnet Monster, Bosse, deren Angriffsformen und die Kleinteile (Auftrag `FirstGame_ArtPack/AUFTRAG_CODEX_PROBELEVEL_TEMPEL_2026-12.md`).
+  - Claude baut Zeichenebene, Licht, Farben, Ebenen, Einbau und die Techniken der Fähigkeiten (Ausnahme vom 09.12.). Die Konzeptbilder für alle Fähigkeiten der Probe legt Claude einmal gesammelt vor.
+
 ## 5. Animationsqualität: Anforderungen (Soll)
 
 ### 5.1 Grundprinzipien (gelten für alles, was sich bewegt)
