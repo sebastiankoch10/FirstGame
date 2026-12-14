@@ -51,8 +51,13 @@ else {
     $enc=$Data.encounters[$Actor]
     New-Phases 360 278 1 'bildfolge' {
         param($i,$row,$pos,$top)
-        $g.TranslateTransform($pos,225)
-        $g.ScaleTransform(.49,.49)
+        if($Actor -eq 'court_glass'){
+            $g.TranslateTransform($pos,210)
+            $g.ScaleTransform(.39,.39)
+        }else{
+            $g.TranslateTransform($pos,225)
+            $g.ScaleTransform(.49,.49)
+        }
         foreach($p in $enc.preview[$i]){
             Add-Phase $Jobs[$p[0]].frames_data[$p[1]] $p[2] $p[3] $p[4] $p[5]
         }

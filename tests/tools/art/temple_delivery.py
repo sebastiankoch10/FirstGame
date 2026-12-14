@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "assets"))
 import art_paths as AP
 
 ROOT = AP.PROBE_TEMPEL
-ORDER = ["laubpavian","court_silk"]
+ORDER = ["laubpavian","court_silk","court_glass"]
 MOTIONS = ["idle","walk","attack","hurt","death"]
 DIRS = ["down","down_left","left","up_left","up"]
 MIRROR = {"down_right":"down_left","right":"left","up_right":"up_left"}

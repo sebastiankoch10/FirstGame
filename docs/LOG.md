@@ -4,6 +4,10 @@ updated: 2026-12-14
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-14 · Codex · K66 · Glasheilige
+- Die Glasheilige hebt die Arme, zeigt zur Seite und öffnet die Hände. Der Heiligenschein dreht sich hinter dem Kopf. Fünf Glasspitzen auf jeder Seite bilden den Fächer. Lieferung 4 in `FirstGame_ArtPack/probe_tempel_2026-12/`.
+- `tests/tools/art/temple_*`, [[Tests & QA]], [[HANDOFF]], [[Bugs & Ideen]].
+
 ### 2026-12-14 · Codex · K66 · Seidenkönigin
 - Die Seidenkönigin webt mit beiden Händen und streckt beim Auslösen die Arme nach vorne. Acht Beine bestehen aus jeweils zwei beweglichen Segmenten. Lieferung 3 in `FirstGame_ArtPack/probe_tempel_2026-12/`.
 - `tests/tools/art/temple_*`, [[Tests & QA]], [[HANDOFF]], [[Bugs & Ideen]].

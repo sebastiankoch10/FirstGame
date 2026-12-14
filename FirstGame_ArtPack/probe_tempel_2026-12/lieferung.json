@@ -1,7 +1,7 @@
 {
   "schema": "firstgame.temple.1",
   "date": "2026-12-14",
-  "step": 3,
+  "step": 4,
   "native_to_world": 0.5,
   "origin_units": "Bildpixel ab linker oberer Ecke, Bezugspunkt der Standpose oder Objektmitte",
   "frame_numbering": "zero_based",
@@ -644,6 +644,79 @@
           2,
           27,
           71
+        ]
+      }
+    },
+    "court_glass": {
+      "name": "Glasheilige",
+      "canvas": [
+        292,
+        324
+      ],
+      "origin": [
+        146,
+        324
+      ],
+      "pixel_art": false,
+      "native_to_world": 0.5,
+      "origin_reference": "Verdoppelter K64-Ursprung · Unterkante der Standpose",
+      "origin_measured": true,
+      "scale_source": 0.7673860911270983,
+      "origin_evidence": {
+        "file": "frames/court_glass/poses/none/00.png",
+        "ink": [
+          68,
+          8,
+          224,
+          323
+        ]
+      }
+    },
+    "court_glass_parts": {
+      "name": "Glasheilige · Teile",
+      "canvas": [
+        236,
+        240
+      ],
+      "origin": [
+        118,
+        120
+      ],
+      "pixel_art": false,
+      "native_to_world": 0.5,
+      "origin_reference": "Verdoppelter K64-Ursprung · Drehpunkt",
+      "origin_measured": true,
+      "origin_evidence": {
+        "file": "frames/court_glass_parts/pieces/none/00.png",
+        "ink": [
+          5,
+          2,
+          231,
+          239
+        ]
+      }
+    },
+    "court_glass_fx": {
+      "name": "Glasheilige · Effekte",
+      "canvas": [
+        52,
+        60
+      ],
+      "origin": [
+        26,
+        30
+      ],
+      "pixel_art": false,
+      "native_to_world": 0.5,
+      "origin_reference": "Verdoppelter K64-Ursprung · Drehpunkt",
+      "origin_measured": true,
+      "origin_evidence": {
+        "file": "frames/court_glass_fx/far/none/00.png",
+        "ink": [
+          5,
+          7,
+          48,
+          53
         ]
       }
     }
@@ -13169,6 +13242,1294 @@
           ]
         }
       ]
+    },
+    {
+      "actor": "court_glass",
+      "action": "poses",
+      "id": "court_glass/poses",
+      "directions": [
+        "none"
+      ],
+      "frames": 4,
+      "loop": false,
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/court_glass/poses/none/00.png",
+          "source_file": "quellen/court_glass.png",
+          "source_rect": [
+            131,
+            9,
+            203,
+            410
+          ],
+          "anchors": {
+            "pivot": [
+              146,
+              324
+            ],
+            "halo": [
+              146,
+              60
+            ],
+            "fan": [
+              146,
+              148
+            ],
+            "core": [
+              143,
+              147
+            ],
+            "top": [
+              139,
+              8
+            ],
+            "bottom": [
+              142,
+              322
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_glass",
+            "index": 0,
+            "file": "sprites/spr_boss_court_glass/3da8c3f4-af45-5901-83f4-fc7f5b3b9562.png",
+            "ink": [
+              58,
+              0,
+              232,
+              322
+            ]
+          },
+          "ink": [
+            68,
+            8,
+            224,
+            323
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/court_glass/poses/none/01.png",
+          "source_file": "quellen/court_glass.png",
+          "source_rect": [
+            515,
+            11,
+            297,
+            410
+          ],
+          "anchors": {
+            "pivot": [
+              146,
+              324
+            ],
+            "halo": [
+              146,
+              60
+            ],
+            "fan": [
+              146,
+              148
+            ],
+            "core": [
+              147,
+              134
+            ],
+            "top": [
+              144,
+              8
+            ],
+            "bottom": [
+              150,
+              321
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_glass",
+            "index": 1,
+            "file": "sprites/spr_boss_court_glass/41727bbe-d1cd-532c-840e-2adb331e8e14.png",
+            "ink": [
+              26,
+              0,
+              264,
+              322
+            ]
+          },
+          "ink": [
+            32,
+            8,
+            260,
+            323
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/court_glass/poses/none/02.png",
+          "source_file": "quellen/court_glass.png",
+          "source_rect": [
+            977,
+            12,
+            289,
+            408
+          ],
+          "anchors": {
+            "pivot": [
+              146,
+              324
+            ],
+            "halo": [
+              146,
+              60
+            ],
+            "fan": [
+              146,
+              148
+            ],
+            "core": [
+              122,
+              140
+            ],
+            "top": [
+              122,
+              11
+            ],
+            "bottom": [
+              128,
+              322
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_glass",
+            "index": 2,
+            "file": "sprites/spr_boss_court_glass/6f10f0bc-6c5b-5ed0-9e98-0780222c7a3a.png",
+            "ink": [
+              34,
+              0,
+              258,
+              322
+            ]
+          },
+          "ink": [
+            35,
+            10,
+            257,
+            323
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/court_glass/poses/none/03.png",
+          "source_file": "quellen/court_glass.png",
+          "source_rect": [
+            1376,
+            13,
+            336,
+            406
+          ],
+          "anchors": {
+            "pivot": [
+              146,
+              324
+            ],
+            "halo": [
+              146,
+              60
+            ],
+            "fan": [
+              146,
+              148
+            ],
+            "core": [
+              150,
+              145
+            ],
+            "top": [
+              141,
+              12
+            ],
+            "bottom": [
+              153,
+              321
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_glass",
+            "index": 3,
+            "file": "sprites/spr_boss_court_glass/ab6d8325-066e-5aa1-9872-f974df01b5bf.png",
+            "ink": [
+              0,
+              0,
+              290,
+              322
+            ]
+          },
+          "ink": [
+            17,
+            11,
+            275,
+            323
+          ]
+        }
+      ]
+    },
+    {
+      "actor": "court_glass",
+      "action": "between",
+      "id": "court_glass/between",
+      "directions": [
+        "none"
+      ],
+      "frames": 4,
+      "loop": false,
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/court_glass/between/none/00.png",
+          "source_file": "quellen/court_glass.png",
+          "source_rect": [
+            111,
+            451,
+            248,
+            417
+          ],
+          "anchors": {
+            "pivot": [
+              146,
+              324
+            ],
+            "halo": [
+              146,
+              60
+            ],
+            "fan": [
+              146,
+              148
+            ],
+            "core": [
+              141,
+              141
+            ],
+            "top": [
+              135,
+              4
+            ],
+            "bottom": [
+              139,
+              322
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_glass",
+            "index": 0,
+            "file": "sprites/spr_boss_court_glass/3da8c3f4-af45-5901-83f4-fc7f5b3b9562.png",
+            "ink": [
+              58,
+              0,
+              232,
+              322
+            ]
+          },
+          "insert": {
+            "after": 0,
+            "before": 1
+          },
+          "ink": [
+            51,
+            3,
+            241,
+            323
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/court_glass/between/none/01.png",
+          "source_file": "quellen/court_glass.png",
+          "source_rect": [
+            553,
+            452,
+            264,
+            417
+          ],
+          "anchors": {
+            "pivot": [
+              146,
+              324
+            ],
+            "halo": [
+              146,
+              60
+            ],
+            "fan": [
+              146,
+              148
+            ],
+            "core": [
+              128,
+              136
+            ],
+            "top": [
+              121,
+              3
+            ],
+            "bottom": [
+              134,
+              321
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_glass",
+            "index": 1,
+            "file": "sprites/spr_boss_court_glass/41727bbe-d1cd-532c-840e-2adb331e8e14.png",
+            "ink": [
+              26,
+              0,
+              264,
+              322
+            ]
+          },
+          "insert": {
+            "after": 1,
+            "before": 2
+          },
+          "ink": [
+            45,
+            3,
+            248,
+            323
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/court_glass/between/none/02.png",
+          "source_file": "quellen/court_glass.png",
+          "source_rect": [
+            967,
+            452,
+            303,
+            416
+          ],
+          "anchors": {
+            "pivot": [
+              146,
+              324
+            ],
+            "halo": [
+              146,
+              60
+            ],
+            "fan": [
+              146,
+              148
+            ],
+            "core": [
+              133,
+              138
+            ],
+            "top": [
+              128,
+              4
+            ],
+            "bottom": [
+              140,
+              322
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_glass",
+            "index": 2,
+            "file": "sprites/spr_boss_court_glass/6f10f0bc-6c5b-5ed0-9e98-0780222c7a3a.png",
+            "ink": [
+              34,
+              0,
+              258,
+              322
+            ]
+          },
+          "insert": {
+            "after": 2,
+            "before": 3
+          },
+          "ink": [
+            30,
+            4,
+            263,
+            323
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/court_glass/between/none/03.png",
+          "source_file": "quellen/court_glass.png",
+          "source_rect": [
+            1415,
+            452,
+            268,
+            417
+          ],
+          "anchors": {
+            "pivot": [
+              146,
+              324
+            ],
+            "halo": [
+              146,
+              60
+            ],
+            "fan": [
+              146,
+              148
+            ],
+            "core": [
+              145,
+              145
+            ],
+            "top": [
+              138,
+              3
+            ],
+            "bottom": [
+              150,
+              322
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_glass",
+            "index": 3,
+            "file": "sprites/spr_boss_court_glass/ab6d8325-066e-5aa1-9872-f974df01b5bf.png",
+            "ink": [
+              0,
+              0,
+              290,
+              322
+            ]
+          },
+          "insert": {
+            "after": 3,
+            "before": 0
+          },
+          "ink": [
+            43,
+            3,
+            249,
+            323
+          ]
+        }
+      ]
+    },
+    {
+      "actor": "court_glass_parts",
+      "action": "pieces",
+      "id": "court_glass_parts/pieces",
+      "directions": [
+        "none"
+      ],
+      "frames": 4,
+      "loop": false,
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/court_glass_parts/pieces/none/00.png",
+          "source_file": "quellen/court_glass_parts.png",
+          "source_rect": [
+            19,
+            103,
+            343,
+            359
+          ],
+          "anchors": {
+            "pivot": [
+              118,
+              120
+            ],
+            "core": [
+              98,
+              101
+            ],
+            "top": [
+              118,
+              2
+            ],
+            "bottom": [
+              118,
+              238
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_glass_parts",
+            "index": 0,
+            "file": "sprites/spr_boss_court_glass_parts/ae8f3159-6f30-5f4e-8acf-01c9b7aabb1e.png",
+            "ink": [
+              0,
+              0,
+              236,
+              240
+            ]
+          },
+          "ink": [
+            5,
+            2,
+            231,
+            239
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/court_glass_parts/pieces/none/01.png",
+          "source_file": "quellen/court_glass_parts.png",
+          "source_rect": [
+            389,
+            74,
+            157,
+            399
+          ],
+          "anchors": {
+            "pivot": [
+              118,
+              120
+            ],
+            "core": [
+              118,
+              105
+            ],
+            "top": [
+              118,
+              47
+            ],
+            "bottom": [
+              118,
+              191
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_glass_parts",
+            "index": 1,
+            "file": "sprites/spr_boss_court_glass_parts/7e560944-047b-50e4-9eda-c5bed74c4796.png",
+            "ink": [
+              88,
+              46,
+              148,
+              192
+            ]
+          },
+          "ink": [
+            90,
+            47,
+            147,
+            193
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/court_glass_parts/pieces/none/02.png",
+          "source_file": "quellen/court_glass_parts.png",
+          "source_rect": [
+            578,
+            105,
+            336,
+            349
+          ],
+          "anchors": {
+            "pivot": [
+              118,
+              120
+            ],
+            "core": [
+              118,
+              120
+            ],
+            "top": [
+              118,
+              67
+            ],
+            "bottom": [
+              118,
+              172
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_glass_parts",
+            "index": 2,
+            "file": "sprites/spr_boss_court_glass_parts/a454fd2a-041c-5854-8fb1-a2491d6f3c72.png",
+            "ink": [
+              64,
+              68,
+              170,
+              172
+            ]
+          },
+          "ink": [
+            67,
+            67,
+            169,
+            173
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/court_glass_parts/pieces/none/03.png",
+          "source_file": "quellen/court_glass_parts.png",
+          "source_rect": [
+            939,
+            100,
+            198,
+            346
+          ],
+          "anchors": {
+            "pivot": [
+              118,
+              120
+            ],
+            "core": [
+              117,
+              114
+            ],
+            "top": [
+              117,
+              73
+            ],
+            "bottom": [
+              117,
+              166
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_glass_parts",
+            "index": 3,
+            "file": "sprites/spr_boss_court_glass_parts/8cf0c818-5bd6-5a42-b53c-715d8c0afb3d.png",
+            "ink": [
+              90,
+              72,
+              144,
+              166
+            ]
+          },
+          "ink": [
+            91,
+            73,
+            145,
+            167
+          ]
+        }
+      ]
+    },
+    {
+      "actor": "court_glass_fx",
+      "action": "far",
+      "id": "court_glass_fx/far",
+      "directions": [
+        "none"
+      ],
+      "frames": 4,
+      "loop": false,
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/court_glass_fx/far/none/00.png",
+          "source_file": "quellen/court_glass_parts.png",
+          "source_rect": [
+            32,
+            541,
+            302,
+            324
+          ],
+          "anchors": {
+            "pivot": [
+              26,
+              30
+            ],
+            "core": [
+              22,
+              25
+            ],
+            "top": [
+              27,
+              8
+            ],
+            "bottom": [
+              27,
+              51
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_glass_fx",
+            "index": 0,
+            "file": "sprites/spr_boss_court_glass_fx/e7d39cd5-dc79-5e61-a6ff-1b52bdc4cd96.png",
+            "ink": [
+              2,
+              6,
+              48,
+              52
+            ]
+          },
+          "overlay": "far",
+          "ink": [
+            5,
+            7,
+            48,
+            53
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/court_glass_fx/far/none/01.png",
+          "source_file": "quellen/court_glass_parts.png",
+          "source_rect": [
+            393,
+            516,
+            142,
+            361
+          ],
+          "anchors": {
+            "pivot": [
+              26,
+              30
+            ],
+            "core": [
+              26,
+              24
+            ],
+            "top": [
+              25,
+              3
+            ],
+            "bottom": [
+              25,
+              56
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_glass_fx",
+            "index": 1,
+            "file": "sprites/spr_boss_court_glass_fx/2c7a8091-9d3f-5f4b-b14b-983a3e12f2ac.png",
+            "ink": [
+              14,
+              2,
+              38,
+              58
+            ]
+          },
+          "overlay": "far",
+          "ink": [
+            15,
+            2,
+            37,
+            58
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/court_glass_fx/far/none/02.png",
+          "source_file": "quellen/court_glass_parts.png",
+          "source_rect": [
+            600,
+            549,
+            293,
+            317
+          ],
+          "anchors": {
+            "pivot": [
+              26,
+              30
+            ],
+            "core": [
+              26,
+              29
+            ],
+            "top": [
+              27,
+              8
+            ],
+            "bottom": [
+              26,
+              51
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_glass_fx",
+            "index": 2,
+            "file": "sprites/spr_boss_court_glass_fx/4574a47c-be46-5fea-874a-9ef5cf979e08.png",
+            "ink": [
+              4,
+              10,
+              48,
+              50
+            ]
+          },
+          "overlay": "far",
+          "ink": [
+            6,
+            8,
+            47,
+            52
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/court_glass_fx/far/none/03.png",
+          "source_file": "quellen/court_glass_parts.png",
+          "source_rect": [
+            951,
+            530,
+            172,
+            333
+          ],
+          "anchors": {
+            "pivot": [
+              26,
+              30
+            ],
+            "core": [
+              25,
+              27
+            ],
+            "top": [
+              25,
+              12
+            ],
+            "bottom": [
+              26,
+              47
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_glass_fx",
+            "index": 3,
+            "file": "sprites/spr_boss_court_glass_fx/2fa54633-54e5-5a28-8b4b-91639d9c6334.png",
+            "ink": [
+              14,
+              10,
+              38,
+              48
+            ]
+          },
+          "overlay": "far",
+          "ink": [
+            16,
+            11,
+            36,
+            49
+          ]
+        }
+      ]
+    },
+    {
+      "actor": "court_glass_fx",
+      "action": "core",
+      "id": "court_glass_fx/core",
+      "directions": [
+        "none"
+      ],
+      "frames": 4,
+      "loop": false,
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/court_glass_fx/core/none/00.png",
+          "source_file": "quellen/court_glass_parts.png",
+          "source_rect": [
+            19,
+            103,
+            343,
+            359
+          ],
+          "anchors": {
+            "pivot": [
+              26,
+              30
+            ],
+            "core": [
+              20,
+              28
+            ],
+            "top": [
+              25,
+              8
+            ],
+            "bottom": [
+              26,
+              51
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_glass_fx",
+            "index": 0,
+            "file": "sprites/spr_boss_court_glass_fx/e7d39cd5-dc79-5e61-a6ff-1b52bdc4cd96.png",
+            "ink": [
+              2,
+              6,
+              48,
+              52
+            ]
+          },
+          "ink": [
+            4,
+            7,
+            48,
+            53
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/court_glass_fx/core/none/01.png",
+          "source_file": "quellen/court_glass_parts.png",
+          "source_rect": [
+            389,
+            74,
+            157,
+            399
+          ],
+          "anchors": {
+            "pivot": [
+              26,
+              30
+            ],
+            "core": [
+              26,
+              24
+            ],
+            "top": [
+              25,
+              3
+            ],
+            "bottom": [
+              25,
+              55
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_glass_fx",
+            "index": 1,
+            "file": "sprites/spr_boss_court_glass_fx/2c7a8091-9d3f-5f4b-b14b-983a3e12f2ac.png",
+            "ink": [
+              14,
+              2,
+              38,
+              58
+            ]
+          },
+          "ink": [
+            15,
+            2,
+            37,
+            58
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/court_glass_fx/core/none/02.png",
+          "source_file": "quellen/court_glass_parts.png",
+          "source_rect": [
+            578,
+            105,
+            336,
+            349
+          ],
+          "anchors": {
+            "pivot": [
+              26,
+              30
+            ],
+            "core": [
+              26,
+              30
+            ],
+            "top": [
+              26,
+              8
+            ],
+            "bottom": [
+              25,
+              50
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_glass_fx",
+            "index": 2,
+            "file": "sprites/spr_boss_court_glass_fx/4574a47c-be46-5fea-874a-9ef5cf979e08.png",
+            "ink": [
+              4,
+              10,
+              48,
+              50
+            ]
+          },
+          "ink": [
+            5,
+            8,
+            47,
+            52
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/court_glass_fx/core/none/03.png",
+          "source_file": "quellen/court_glass_parts.png",
+          "source_rect": [
+            939,
+            100,
+            198,
+            346
+          ],
+          "anchors": {
+            "pivot": [
+              26,
+              30
+            ],
+            "core": [
+              25,
+              27
+            ],
+            "top": [
+              25,
+              11
+            ],
+            "bottom": [
+              25,
+              47
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_glass_fx",
+            "index": 3,
+            "file": "sprites/spr_boss_court_glass_fx/2fa54633-54e5-5a28-8b4b-91639d9c6334.png",
+            "ink": [
+              14,
+              10,
+              38,
+              48
+            ]
+          },
+          "ink": [
+            15,
+            11,
+            37,
+            49
+          ]
+        }
+      ]
+    },
+    {
+      "actor": "court_glass_fx",
+      "action": "near",
+      "id": "court_glass_fx/near",
+      "directions": [
+        "none"
+      ],
+      "frames": 4,
+      "loop": false,
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/court_glass_fx/near/none/00.png",
+          "source_file": "quellen/court_glass_parts.png",
+          "source_rect": [
+            92,
+            1014,
+            170,
+            169
+          ],
+          "anchors": {
+            "pivot": [
+              26,
+              30
+            ],
+            "core": [
+              19,
+              22
+            ],
+            "top": [
+              24,
+              7
+            ],
+            "bottom": [
+              32,
+              51
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_glass_fx",
+            "index": 0,
+            "file": "sprites/spr_boss_court_glass_fx/e7d39cd5-dc79-5e61-a6ff-1b52bdc4cd96.png",
+            "ink": [
+              2,
+              6,
+              48,
+              52
+            ]
+          },
+          "overlay": "near",
+          "ink": [
+            3,
+            7,
+            49,
+            53
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/court_glass_fx/near/none/01.png",
+          "source_file": "quellen/court_glass_parts.png",
+          "source_rect": [
+            412,
+            986,
+            97,
+            238
+          ],
+          "anchors": {
+            "pivot": [
+              26,
+              30
+            ],
+            "core": [
+              24,
+              28
+            ],
+            "top": [
+              37,
+              2
+            ],
+            "bottom": [
+              24,
+              56
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_glass_fx",
+            "index": 1,
+            "file": "sprites/spr_boss_court_glass_fx/2c7a8091-9d3f-5f4b-b14b-983a3e12f2ac.png",
+            "ink": [
+              14,
+              2,
+              38,
+              58
+            ]
+          },
+          "overlay": "near",
+          "ink": [
+            15,
+            2,
+            38,
+            58
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/court_glass_fx/near/none/02.png",
+          "source_file": "quellen/court_glass_parts.png",
+          "source_rect": [
+            666,
+            1008,
+            166,
+            181
+          ],
+          "anchors": {
+            "pivot": [
+              26,
+              30
+            ],
+            "core": [
+              23,
+              23
+            ],
+            "top": [
+              24,
+              8
+            ],
+            "bottom": [
+              40,
+              51
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_glass_fx",
+            "index": 2,
+            "file": "sprites/spr_boss_court_glass_fx/4574a47c-be46-5fea-874a-9ef5cf979e08.png",
+            "ink": [
+              4,
+              10,
+              48,
+              50
+            ]
+          },
+          "overlay": "near",
+          "ink": [
+            6,
+            8,
+            46,
+            52
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/court_glass_fx/near/none/03.png",
+          "source_file": "quellen/court_glass_parts.png",
+          "source_rect": [
+            974,
+            1009,
+            129,
+            161
+          ],
+          "anchors": {
+            "pivot": [
+              26,
+              30
+            ],
+            "core": [
+              21,
+              28
+            ],
+            "top": [
+              25,
+              11
+            ],
+            "bottom": [
+              27,
+              47
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_glass_fx",
+            "index": 3,
+            "file": "sprites/spr_boss_court_glass_fx/2fa54633-54e5-5a28-8b4b-91639d9c6334.png",
+            "ink": [
+              14,
+              10,
+              38,
+              48
+            ]
+          },
+          "overlay": "near",
+          "ink": [
+            11,
+            11,
+            41,
+            49
+          ]
+        }
+      ]
     }
   ],
   "concepts": {
@@ -13183,7 +14544,9 @@
   },
   "matte": {
     "quellen/court_silk.png": 135,
-    "quellen/court_silk_parts.png": 151
+    "quellen/court_silk_parts.png": 151,
+    "quellen/court_glass.png": 72,
+    "quellen/court_glass_parts.png": 62
   },
   "encounters": {
     "court_silk": {
@@ -14389,6 +15752,897 @@
           "contact_checked": true
         },
         "silk_crown": {
+          "windup": 1,
+          "contact": 6,
+          "recovery": 7,
+          "contact_checked": true
+        }
+      },
+      "contact_reference": "Auslösung der aktiven Pose. Weitere Kontakte folgen den einzelnen Gefahren des Spiels."
+    },
+    "court_glass": {
+      "phase_order": [
+        [
+          "poses",
+          0
+        ],
+        [
+          "between",
+          0
+        ],
+        [
+          "poses",
+          1
+        ],
+        [
+          "between",
+          1
+        ],
+        [
+          "poses",
+          2
+        ],
+        [
+          "between",
+          2
+        ],
+        [
+          "poses",
+          3
+        ],
+        [
+          "between",
+          3
+        ]
+      ],
+      "preview": [
+        [
+          [
+            "court_glass_parts/pieces",
+            0,
+            0,
+            -264,
+            0.0,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            -160,
+            -296,
+            127.0,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            -233,
+            -250,
+            107.58,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            -200,
+            -165,
+            86.94,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            -220,
+            -71,
+            64.45,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            -129,
+            -24,
+            40.34,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            160,
+            -296,
+            -127.0,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            233,
+            -250,
+            -107.58,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            200,
+            -165,
+            -86.94,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            220,
+            -71,
+            -64.45,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            129,
+            -24,
+            -40.34,
+            1
+          ],
+          [
+            "court_glass/poses",
+            0,
+            0,
+            0,
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            "court_glass_parts/pieces",
+            0,
+            0,
+            -264,
+            -4.5,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            -160,
+            -310,
+            130.05,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            -237,
+            -263,
+            110.26,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            -208,
+            -172,
+            88.89,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            -230,
+            -72,
+            65.66,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            -137,
+            -19,
+            41.14,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            160,
+            -310,
+            -130.05,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            237,
+            -263,
+            -110.26,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            208,
+            -172,
+            -88.89,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            230,
+            -72,
+            -65.66,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            137,
+            -19,
+            -41.14,
+            1
+          ],
+          [
+            "court_glass/between",
+            0,
+            0,
+            0,
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            "court_glass_parts/pieces",
+            0,
+            0,
+            -264,
+            -9.0,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            -159,
+            -329,
+            133.98,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            -243,
+            -282,
+            113.63,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            -221,
+            -182,
+            91.48,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            -245,
+            -75,
+            67.6,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            -150,
+            -14,
+            42.87,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            159,
+            -329,
+            -133.98,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            243,
+            -282,
+            -113.63,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            221,
+            -182,
+            -91.48,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            245,
+            -75,
+            -67.6,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            150,
+            -14,
+            -42.87,
+            1
+          ],
+          [
+            "court_glass/poses",
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            "court_glass_parts/pieces",
+            0,
+            0,
+            -264,
+            -13.5,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            -157,
+            -353,
+            138.36,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            -249,
+            -305,
+            117.32,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            -236,
+            -194,
+            94.4,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            -264,
+            -80,
+            70.03,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            -168,
+            -10,
+            45.33,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            157,
+            -353,
+            -138.36,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            249,
+            -305,
+            -117.32,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            236,
+            -194,
+            -94.4,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            264,
+            -80,
+            -70.03,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            168,
+            -10,
+            -45.33,
+            1
+          ],
+          [
+            "court_glass/between",
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            "court_glass_parts/pieces",
+            0,
+            0,
+            -264,
+            -18.0,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            -154,
+            -372,
+            141.85,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            -254,
+            -323,
+            120.05,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            -247,
+            -204,
+            96.43,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            -278,
+            -84,
+            71.77,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            -183,
+            -7,
+            47.31,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            154,
+            -372,
+            -141.85,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            254,
+            -323,
+            -120.05,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            247,
+            -204,
+            -96.43,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            278,
+            -84,
+            -71.77,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            183,
+            -7,
+            -47.31,
+            1
+          ],
+          [
+            "court_glass/poses",
+            2,
+            0,
+            0,
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            "court_glass_parts/pieces",
+            0,
+            0,
+            -264,
+            -22.5,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            -148,
+            -397,
+            146.16,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            -259,
+            -348,
+            123.57,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            -263,
+            -220,
+            99.4,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            -299,
+            -94,
+            74.66,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            -206,
+            -7,
+            50.64,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            148,
+            -397,
+            -146.16,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            259,
+            -348,
+            -123.57,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            263,
+            -220,
+            -99.4,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            299,
+            -94,
+            -74.66,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            206,
+            -7,
+            -50.64,
+            1
+          ],
+          [
+            "court_glass/between",
+            2,
+            0,
+            0,
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            "court_glass_parts/pieces",
+            0,
+            0,
+            -264,
+            -27.0,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            -151,
+            -307,
+            130.95,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            -233,
+            -250,
+            107.63,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            -199,
+            -152,
+            83.07,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            -208,
+            -48,
+            58.47,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            -115,
+            -12,
+            35.07,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            151,
+            -307,
+            -130.95,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            233,
+            -250,
+            -107.63,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            199,
+            -152,
+            -83.07,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            208,
+            -48,
+            -58.47,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            115,
+            -12,
+            -35.07,
+            1
+          ],
+          [
+            "court_glass/poses",
+            3,
+            0,
+            0,
+            0,
+            1
+          ]
+        ],
+        [
+          [
+            "court_glass_parts/pieces",
+            0,
+            0,
+            -264,
+            -31.5,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            -152,
+            -306,
+            130.62,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            -234,
+            -246,
+            106.66,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            -198,
+            -148,
+            81.93,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            -206,
+            -46,
+            57.7,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            -115,
+            -12,
+            35.02,
+            -1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            152,
+            -306,
+            -130.62,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            234,
+            -246,
+            -106.66,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            198,
+            -148,
+            -81.93,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            3,
+            206,
+            -46,
+            -57.7,
+            1
+          ],
+          [
+            "court_glass_parts/pieces",
+            1,
+            115,
+            -12,
+            -35.02,
+            1
+          ],
+          [
+            "court_glass/between",
+            3,
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      ],
+      "preview_ms": 135,
+      "pieces": [
+        "Heiligenschein",
+        "Glasfeder",
+        "Fensterrose",
+        "Splitter"
+      ],
+      "layers": [
+        "far",
+        "core",
+        "near"
+      ],
+      "attacks": {
+        "glass_prism": {
+          "windup": 1,
+          "contact": 6,
+          "recovery": 7,
+          "contact_checked": true
+        },
+        "glass_wing": {
+          "windup": 1,
+          "contact": 6,
+          "recovery": 7,
+          "contact_checked": true
+        },
+        "glass_rose": {
+          "windup": 1,
+          "contact": 6,
+          "recovery": 7,
+          "contact_checked": true
+        },
+        "glass_split": {
+          "windup": 1,
+          "contact": 6,
+          "recovery": 7,
+          "contact_checked": true
+        },
+        "glass_rain": {
+          "windup": 1,
+          "contact": 6,
+          "recovery": 7,
+          "contact_checked": true
+        },
+        "glass_mirror": {
+          "windup": 1,
+          "contact": 6,
+          "recovery": 7,
+          "contact_checked": true
+        },
+        "glass_halo": {
+          "windup": 1,
+          "contact": 6,
+          "recovery": 7,
+          "contact_checked": true
+        },
+        "glass_gate": {
+          "windup": 1,
+          "contact": 6,
+          "recovery": 7,
+          "contact_checked": true
+        },
+        "glass_dawn": {
           "windup": 1,
           "contact": 6,
           "recovery": 7,

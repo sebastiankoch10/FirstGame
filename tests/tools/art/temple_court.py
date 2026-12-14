@@ -10,6 +10,7 @@ from PIL import Image
 import temple_delivery as t
 
 BOSSES = {
+    "court_glass": ("Glasheilige", ["Heiligenschein","Glasfeder","Fensterrose","Splitter"]),
     "court_silk": ("Seidenkönigin", ["Unterschenkel","Oberschenkel","Kokon","Seidenperle"]),
 }
 LAYERS = {"poses":"", "between":"", "pieces":"_parts", "far":"_fx", "core":"_fx", "near":"_fx"}
@@ -44,6 +45,8 @@ def links(key, origin):
     if key=="court_silk":
         return {f"leg_{side}_{k}":[x+s*(48-8*k), y-114+8*k]
                 for side,s in (("l",-1),("r",1)) for k in range(4)}
+    if key=="court_glass":
+        return {"halo":[x,y-264],"fan":[x,y-176]}
     raise ValueError(key)
 
 
@@ -68,6 +71,14 @@ def previews(key):
                     put("pieces",0,bx+side*(94*sin(radians(b))-14),by+94*cos(radians(b))+2,-side*b,side)
         if key=="court_silk":
             legs([0,1])
+        if key=="court_glass":
+            wind = [0,.12,.3,.52,.7,.95,0,0][i]
+            put("pieces",0,0,-264,-i*4.5)
+            for s in (-1,1):
+                for j in range(5):
+                    a = 37-j*22+sin(u*2.3+j*.7)*4+wind*16
+                    dist = 200+(j%2)*44+wind*70
+                    put("pieces",3 if j%2 else 1,s*dist*cos(radians(a)),-176-dist*sin(radians(a)),-s*(90+a),s)
         put("between" if i%2 else "poses",phase)
         if key=="court_silk":
             legs([2,3])
@@ -76,6 +87,8 @@ def previews(key):
 
 # Source gutters and lower alpha cutoffs, independent of destination sizes.
 GRIDS = {
+    "court_glass": (([0,438,890,1325,1774],[0,437,887],72),
+                    ([0,375,561,926,1182],[0,492,933,1330],62)),
     "court_silk": (([0,440,876,1330,1774],[0,437,887],135),
                    ([0,304,555,851,1179],[0,529,958,1334],151)),
 }

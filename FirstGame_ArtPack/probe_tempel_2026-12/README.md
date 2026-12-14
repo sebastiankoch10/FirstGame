@@ -49,3 +49,11 @@ Die Seidenkönigin webt mit beiden Händen und streckt beim Auslösen die Arme n
 - Die Quellbögen werden vor dem Verkleinern mit einer durchgängigen Alphakurve vom Restschleier befreit. `matte` enthält den unteren Grenzwert je Bogen. Der Export übernimmt die Farbe ohne Palettenreduktion.
 
 **Formatprüfer PASS** für insgesamt 390 Bilder in 51 Folgen. Für `court_silk` sind vier Hauptposen, vier Übergänge, vier Teile und zwölf Effektbilder enthalten. Geprüft sind die Zuordnung aller 24 Bilder, Leinwände, Drehpunkte, Anker und neun Auslösefolgen. Neu packen mit `python tests/tools/art/temple_actors.py court_silk`.
+
+## Lieferung 4 · Glasheilige
+
+[Posenfolge](quellen/court_glass_bildfolge.png) · [Effektstücke](quellen/court_glass_ebenen.png)
+
+Die Glasheilige hebt die Arme, zeigt zur Seite und öffnet die Hände. Der Heiligenschein dreht sich hinter dem Kopf. Fünf Glasspitzen auf jeder Seite bilden den Fächer. Drehpunkt, Fächer, Fensterrose und Glassplitter in der Posen- und Ebenenfolge geprüft.
+
+**Formatprüfer PASS** für insgesamt 414 Bilder in 57 Folgen. Für `court_glass` sind vier Hauptposen, vier Übergänge, vier Teile und zwölf Effektbilder enthalten. Geprüft sind die Zuordnung aller 24 Bilder, Leinwände, Drehpunkte, Anker und neun Auslösefolgen. Neu packen mit `python tests/tools/art/temple_actors.py court_glass`.

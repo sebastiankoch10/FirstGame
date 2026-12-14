@@ -76,10 +76,11 @@ for(const [key,e] of Object.entries(data.encounters||{}).reverse()){
   section.innerHTML='<h2>'+data.actors[key].name+'</h2><p>Vier Hauptposen und vier Zwischenbilder. Die Effektmuster zeigen jeweils ein Stück in drei Ebenen.</p><div id="'+key+'"></div><div class="grid" id="'+key+'_layers"></div>';
   get('court').append(section);
   const phase=()=> (Math.floor(ms/e.preview_ms)+steps)%8;
-  const node=card(key,'Bewegungsstudie','',720,556,(ctx,x)=>{
+  const wide=key==='court_glass';
+  const node=card(key,'Bewegungsstudie','',wide?920:720,wide?684:556,(ctx,x)=>{
     const i=phase();
     for(const [id,index,dx,dy,angle,face] of e.preview[i]){
-      ctx.save();ctx.translate(x+dx,450+dy);ctx.rotate(angle*Math.PI/180);
+      ctx.save();ctx.translate(x+dx,(wide?530:450)+dy);ctx.rotate(angle*Math.PI/180);
       paint(ctx,jobs[id].frames_data[index],0,0,face<0);ctx.restore();
     }
     const label=node.lastChild.lastChild;
