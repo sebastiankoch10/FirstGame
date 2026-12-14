@@ -7,6 +7,10 @@ updated: 2026-12-14
 ## Zweck
 Native GameMaker-Tests in isolierten Kopien unter `%LOCALAPPDATA%\FirstGame-Tests\`, dazu Bot-Simulationen. Ergebnisse immer als PASS / FAIL / BLOCKED / NOT RUN.
 
+## Grafiklieferung für Tempel (Probe) · K66
+
+`python tests/tools/art/temple_delivery.py --check-export` prüft die eigenständige Lieferung vor dem Einbau. Der Prüfer vergleicht Sollmatrix und vorhandene Dateien, kontrolliert RGBA, Maßstab, Anker und gemessene Ursprünge. Bei Angriffen prüft er zusätzlich die Reihenfolge der Trefferangaben. `--prepare` packt die gemalten Kleinteile über `temple_pack.ps1` und erzeugt aus `temple_preview.html` die lokale Vorschau. Pfade und Inhalte in [[Assets & Pipeline]] 2.7.
+
 ## Einstieg: Stufen-Runner `tests/tools/qa.py`
 - **Aufruf:** `--plan` zeigt Stufe und Suiten für den aktuellen Diff (`git diff HEAD` plus neue Dateien); ohne Option wird ausgeführt. Optionen: `--since <rev>`, `--tier N`, `--suites a,b`, `--force`.
 - **Stufen:**

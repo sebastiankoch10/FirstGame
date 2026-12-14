@@ -1,0 +1,11 @@
+{
+  "tool": "image_gen",
+  "file": "quellen/fundstuecke.png",
+  "prompt": "Paint an original production sheet of NINE separate small loot objects for this fantasy action RPG in a square EXACTLY THREE COLUMNS and THREE ROWS equally spaced on a transparent background. Reference 1 is the in-game hero for painting style, material finish, light and camera only. Reference 2 and 3 are the old treasure chest and magnetic orb to repaint in the hero's realistic miniature gouache style. No characters. Maintain recognizable outlines but smooth painterly curves and fine, tactile volume. Each item occupies 72 percent of its cell and is fully isolated with clean transparent margins. \nTop row left to right: CLOSED squat arched-lid treasure chest, warm reddish dark oak, thick antique gold fittings, ring latch, three quarter front view matching the chest reference; SAME CHEST fully OPEN in identical perspective, raised lid, gold pieces inside; a single round blue glass magnet orb with a silver horseshoe magnet clearly inset as in the reference, teal edge highlights.\nMiddle row: a small ruby-red round glass healing potion bottle with tiny cork and ivory plus emblem; a dark blue-black spherical iron fantasy pickup with a short curving unlit tan wick on the upper right; a single embossed golden coin seen from the front with a leaf relief in its center.\nBottom row: a single golden four-point glint, an isolated small ivory luminous pearl of light softly translucent around its edge, a small orange three-pronged burning spark. \nSoft overhead light, richly modeled brushwork, warm gold trim. Designed for distinct silhouettes at tiny sizes. No labels, grid, extra ornaments, pixel art, pixel edges, matte fringe, background, ground planes, floor or cast shadows.",
+  "transparent_background": true,
+  "referenced_image_paths": [
+    "FirstGame_ArtPack/characters/alternativen_animation_2026-12-13/frames/hero/idle/down/00.png",
+    "sprites/spr_fg_chest/d56890ed-ed29-50b3-b42f-d95e4af80945.png",
+    "sprites/spr_fg_magnet_orb/c6aa3aec-1515-5225-8888-f5e683e14dae.png"
+  ]
+}

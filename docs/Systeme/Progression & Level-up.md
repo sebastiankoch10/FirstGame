@@ -1,18 +1,20 @@
 ---
 tags: [system, progression]
-updated: 2026-12-10
+updated: 2026-12-14
 ---
 # Progression & Level-up
 
 ## Zweck
 Erfahrung über Elementarpartikel (bis 27.11. Münzen), Levelaufstieg, Zauberwahl, Truhen, Magnet-Orb.
 
+Die zusätzliche Grafiklieferung für [[Assets & Pipeline#2.7 Tempel (Probe) · K66 (14.12.2026)|Tempel (Probe)]] unterscheidet die sichtbaren Elementwolken von der alten Münzmaske. Der Einbau steht aus.
+
 ## Wichtige Dateien
 - `scripts/spell_v2`: `progression_try_level` (zwischen zwei Stufen mindestens 6 s). Seit 01.12. (K4) gehen die Stufen nach vollem, erwachtem Build weiter, dann ohne Wahl und nur mit dem Stufenwachstum (`level_growth`); Talentpunkte kommen nur vom Kontolevel ([[Spielstände & Titelmenü]]); `talent_on_level` und der Altmodus sind seit 05.12. gelöscht.
 - XP-Kurve über `progression_cost`. Details in `docs/_archive/berichte/QA_PROJECT_INVENTORY.md`.
 - **Seit 28.11. ist die Münze ein Elementarpartikel** ([[Elemente]]): gleiche Erfahrung; sie füllt das Elementarbehältnis ihres Elements und seit K57 (10.12. abends) wieder das dauerhafte Elementarkonto. Objekt, Culling und Magnet sind unverändert.
 - **Stufenaufstieg seit K57 (10.12. abends) wieder nur drei Karten:** Der Kugelschritt von K54 ist entfernt; volle Behältnisse setzt der Spieler jederzeit über das Ziehmenü ein (`scripts/element_drag`, [[Elemente]]).
-- Objekte: `objects/ObjectElementParticle` (Elementarpartikel, technischer Name unverändert), `ObjectMagnetOrb` (nur von Bossen), `ObjectChest` (Bossbelohnung, löst eine Zauberwahl aus).
+- Objekte: `objects/ObjectElementParticle` (Elementarpartikel, technischer Name unverändert), `ObjectMagnetOrb` (Bossbelohnung oder Fundstück über `run_pickup_spawn`), `ObjectChest` (Bossbelohnung, löst eine Zauberwahl aus).
   - **Münz-Culling** (seit 26.11., `particle_cull_step` in `scripts/combat_feedback`, Aufruf in `ObjectController/Step_0`): Münzen verfallen nie und haben keine Obergrenze. Alle 10 Bilder werden Münzen außerhalb von Bildausschnitt plus Rand (mindestens 260 px, mindestens der Sammelradius) deaktiviert und im Ausschnitt wieder aktiviert. Wert, Position und Anzahl bleiben gleich; `magnet_collect` und `reset_round` aktivieren zuerst alle Münzen. Gemessen mit 2.500 liegenden Münzen: 56,7 → 66,7 FPS unbegrenzt. Wichtig für neuen Code: `instance_number(ObjectElementParticle)` und `with(ObjectElementParticle)` sehen nur aktive Münzen; wer alle braucht, ruft vorher `instance_activate_object(ObjectElementParticle)` auf.
 - `scripts/handle_chest_selection` leitet an `spell_choices_v2` weiter.
 - **Seit 27.11.:** Münzen außerhalb des Aufsammelquadrats verlassen ihren Step sofort (gleiches Verhalten, weniger Rechenzeit); Glitzern, Magnetspur, Aufsammelfunken und der Level-up-Effekt kommen aus `scripts/fx_world` ([[Licht, Wetter & Effekte]]).

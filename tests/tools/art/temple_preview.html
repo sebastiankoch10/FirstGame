@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tempel · Grafikprobe</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#131918;color:#eee9dd;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1180px;padding:38px 5vw 64px;margin:auto}header,.bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+h1,h2{font:normal clamp(30px,5vw,55px)/1.2 Georgia,serif;margin:6px 0 16px}h2{font-size:28px;margin-top:38px}
+small,.eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size:11px;color:#dab27b}
+button,select{background:#242d2b;border:1px solid #495851;border-radius:6px;padding:9px 13px;color:inherit;font:inherit;cursor:pointer}
+button:hover,select:hover,button[aria-pressed=true]{border-color:#d7ac72;color:#ffd9a8}button:focus-visible,select:focus-visible{outline:2px solid #ffd9a8}
+.bar{margin:22px 0 15px;border-top:1px solid #404841;padding-top:18px}nav{display:flex;gap:7px;flex-wrap:wrap}p{color:#b4bfba;max-width:78ch;margin:8px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));gap:12px}
+article{min-width:0;border:1px solid #37413c;border-radius:10px;overflow:hidden;background:#1a2220}
+figure{margin:0;background:radial-gradient(ellipse at 50% 35%,#55554a,#343d38);display:grid;place-items:center;min-height:145px;overflow:hidden}
+.light figure{background:radial-gradient(ellipse at 45% 28%,#ded2bb,#958970)}
+.ink figure{background:#101618}figcaption{padding:10px 12px;color:#ede9d9}figcaption span{display:block;color:#9daaa4;font-size:12px}
+canvas{display:block;max-width:100%;height:auto}#sheet{border-radius:8px;display:block;width:100%;margin-top:16px}
+#cast figure{min-height:280px}#cast nav{margin:12px 0}#cast article{margin-top:20px}
+footer{padding:24px 0;color:#9daaa4;font-size:13px}a{color:#eec58a}
+@media(max-width:500px){main{padding:20px 14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main>
+<header><div><div class="eyebrow">FirstGame &nbsp; / &nbsp; K66</div><h1>Tempel <em>·</em> Grafikprobe</h1></div><small id="count"></small></header>
+<p>Gemalte Einzelbilder für den Tempel. Bei 1× entspricht ein Bildpixel einem CSS-Pixel. Zwei Bildpixel ergeben eine Spieleinheit.</p>
+<div class="bar"><nav><button id="play">Pause</button><button id="step">Einzelbild +</button><select id="zoom" aria-label="Ansichtsgröße"><option value="1">1× Original</option><option value="2">2× Ansicht</option><option value="4">4× Details</option></select></nav>
+<nav aria-label="Hintergrund"><button data-bg="" aria-pressed="true">Stein</button><button data-bg="light">Kalk</button><button data-bg="ink">Dunkel</button></nav></div>
+<section id="cast"></section>
+<h2>Fundstücke</h2><div class="grid" id="items"></div>
+<h2>Elemente und Erfahrung</h2>
+<p>Die Schleifen zeigen den kleinen Fund mit fünf und den großen mit vierzehn Lichtpunkten. Die Bewegung beim Einsammeln steuert später das Spiel. Der weiße XP-Fund und die Münze sind Reservebilder.</p>
+<div class="bar"><nav id="sizes"><button data-size="small">Klein</button><button data-size="big" aria-pressed="true">Groß</button><button data-size="point_2">Einzelpunkt</button></nav></div>
+<div class="grid" id="clouds"></div>
+<h2>Bewohner des Tempels</h2>
+<p>01 &nbsp; Scherbenwächter &nbsp; · &nbsp; 02 &nbsp; Laubpavian &nbsp; · &nbsp; 03 &nbsp; Sonnenskarabäus</p>
+<a href="entwuerfe/monster_entwuerfe.png"><img id="sheet" alt="Drei Monsterentwürfe mit Vorder-, Seiten- und Rückansicht sowie Angriff" src="entwuerfe/monster_entwuerfe.png"></a>
+<footer><a href="lieferung.json">Lieferdaten</a> &nbsp; · &nbsp; <a href="quellen/kleinteile_bildfolge.png">Bildfolgen der Fundstücke</a> &nbsp; · &nbsp; <a href="README.md">Hinweise zum Einbau</a></footer>
+</main>
+<script>
+const data=/*DATA*/, get=id=>document.getElementById(id), images={}, jobs={}, draw=[];
+let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches, ms=0, steps=0, last=performance.now(), size='big', zoom=1;
+get('play').textContent=playing?'Pause':'Abspielen';
+for(const j of data.jobs){
+  jobs[j.id]=j;
+  for(const f of j.frames_data){const img=new Image();img.src=f.file;images[f.file]=img;}
+}
+get('count').textContent=Object.keys(images).length+' Bilder  /  Lieferung '+data.step;
+function card(section,title,hint,width,height,render){
+  const node=document.createElement('article');
+  node.innerHTML='<figure><canvas width="'+width+'" height="'+height+'"></canvas></figure><figcaption></figcaption>';
+  const cap=node.lastChild;cap.textContent=title;
+  const line=document.createElement('span');line.textContent=hint;cap.append(line);
+  get(section).append(node);const canvas=node.querySelector('canvas'), ctx=canvas.getContext('2d');
+  draw.push(()=>{ctx.clearRect(0,0,width,height);render(ctx,width/2,height/2);});
+  return node;
+}
+function cell(j,dir='none',speed=0){
+  const frames=j.frames_data.filter(f=>f.direction===dir);
+  return frames[(Math.floor(ms/(speed||j.frame_ms||110))+steps)%frames.length];
+}
+function paint(ctx,f,x,y,flip=false){
+  const actor=data.actors[f.file.split('/')[1]], img=images[f.file];
+  if(!img.complete||!img.naturalWidth)return;
+  ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.scale(flip?-1:1,1);
+  ctx.drawImage(img,-actor.origin[0],-actor.origin[1]);ctx.restore();
+}
+for(const [id,title,hint] of [
+ ['chest/closed','Truhe','Geschlossen'],['chest/open','Truhe','Offen · Zusatz'],['magnet/idle','Magnetkugel','Schwebend'],
+ ['heal/idle','Heiltrank','Heilung'],['bomb/idle','Fundbombe','Mit Glut'],['coin/idle','Münze','Reserve'],
+ ['shine/loop','Lichtreflex','8 Bilder'],['fuse/loop','Glut','8 Bilder']]){
+   const j=jobs[id], a=j.actor, actor=data.actors[a];
+   card('items',title,hint,Math.max(46,actor.canvas[0]),Math.max(46,actor.canvas[1]),(ctx,x,y)=>{
+     const time=ms+steps*90;
+     if(a==='chest')y=104;
+     if(['heal','bomb','magnet'].includes(a))y+=Math.round(4*Math.sin(time/(a==='magnet'?220:260)));
+     const f=cell(j);paint(ctx,f,x,y);
+     for(const key of ['shine','fuse']){
+       if(!f.anchors[key]||(key==='shine' && !steps && ms%2160>=720))continue;
+       const pos=f.anchors[key];
+       paint(ctx,cell(jobs[key+'/loop']),x+pos[0]-actor.origin[0],y+pos[1]-actor.origin[1]);
+     }
+   });
+}
+for(const a of data.inventory.elements.colors.concat('xp')){
+  card('clouds',data.actors[a].name,a==='xp'?'Reserve':'Element',56,56,(ctx,x,y)=>paint(ctx,cell(jobs[a+'/'+size]),x,y));
+}
+function select(button,attr){
+  for(const b of document.querySelectorAll('['+attr+']'))b.setAttribute('aria-pressed',b===button);
+}
+document.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{document.body.className=b.dataset.bg;select(b,'data-bg')});
+document.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{size=b.dataset.size;select(b,'data-size')});
+get('zoom').onchange=()=>{
+  zoom=Number(get('zoom').value);
+  for(const c of document.querySelectorAll('canvas'))c.style.width=(c.width*zoom)+'px';
+  for(const g of document.querySelectorAll('.grid'))g.style.gridTemplateColumns='repeat(auto-fit,minmax(min('+Math.max(158,128*zoom)+'px,100%),1fr))';
+};
+get('play').onclick=()=>{playing=!playing;if(playing){ms+=steps*90;steps=0}get('play').textContent=playing?'Pause':'Abspielen'};
+get('step').onclick=()=>{if(playing)get('play').click();steps++;};
+function tick(now){if(playing)ms+=Math.min(100,now-last);last=now;draw.forEach(fn=>fn());requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+</script>
+</html>

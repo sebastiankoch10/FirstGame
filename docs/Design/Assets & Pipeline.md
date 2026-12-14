@@ -91,6 +91,10 @@ Die Tafeln sind Entwürfe; der Import ist ein Prototyp (eine Pose je Aktion und 
 
 Die Vorlagen zu 02, 04, 14, 07 und 11 stehen in [[Boss-Design]]. Je Vorlage zwei transparente 2×2-Bögen mit dem eingebauten Imagegen-Werkzeug. Der erste zeigt vier Körperposen, der zweite die separat bewegten Teile. Die Quellen liegen in `FirstGame_ArtPack/bosses/court_2026-12/` (`art_paths.BOSS_COURT`). Die Bildaufträge mit Verweisen auf die Vorlagen stehen in `prompts.json`. `python tests/tools/bosses/import_court.py` liest die Bögen in Zeilenfolge und erzeugt die Sprites für Körper, Teile und Effekte im Spielraster sowie die Ressourcen der drei Skripte. Die Figur wird im Spiel aus diesen Teilen zusammengesetzt ([[Bosse]]).
 
+### 2.7 Tempel (Probe) · K66 (14.12.2026)
+
+Die zusätzliche Lieferung folgt [[Visuelles Leitbild & Animation]] 4.4. `art_paths.PROBE_TEMPEL` verweist auf `FirstGame_ArtPack/probe_tempel_2026-12/`. Die [Lieferbeschreibung](../../FirstGame_ArtPack/probe_tempel_2026-12/README.md) beschreibt Weltmaße und Anker, die [Vorschau](../../FirstGame_ArtPack/probe_tempel_2026-12/vorschau.html) spielt die Folgen lokal ab. Originalbögen aus Imagegen und Prompts liegen in `quellen/`. Der Prüfer ist in [[Tests & QA]] beschrieben. Die Übergabe enthält keine GameMaker-Ressourcen.
+
 ## 3. Umgesetzt am 25.11.2026: IDE-Ressourcenbaum nach Kategorien
 
 **Vorher:** 1.108 Sprites lagen flach im IDE-Ordner „FirstGame_ArtPack“, 54 in „Boss_System_2“, dazu leere Altordner (Adventurer, Monster, Coin …). Alle 44 Skripte lagen flach in „Skripte“.

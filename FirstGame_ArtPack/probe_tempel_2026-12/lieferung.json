@@ -1,0 +1,5090 @@
+{
+  "schema": "firstgame.temple.1",
+  "date": "2026-12-14",
+  "step": 1,
+  "native_to_world": 0.5,
+  "origin_units": "Bildpixel ab linker oberer Ecke, Bezugspunkt der Standpose oder Objektmitte",
+  "frame_numbering": "zero_based",
+  "inventory": {
+    "chest": {
+      "name": "Truhe",
+      "game": "ObjectChest · spr_fg_chest",
+      "source_size": [
+        64,
+        64
+      ],
+      "source_origin": [
+        32,
+        52
+      ],
+      "visible_size": [
+        43,
+        36
+      ],
+      "states": [
+        "closed"
+      ],
+      "note": "Fundort, Wächter oder Boss. Bei Berührung sofort Auswahl und Entfernen. Offener Deckel und Glanz als zusätzliche Ansichten.",
+      "placement": "Unterkante der Truhe zwei Einheiten über der Instanz. Für den Öffnungswechsel beide Bilder am selben Punkt verankern."
+    },
+    "magnet": {
+      "name": "Magnetkugel",
+      "game": "ObjectMagnetOrb · spr_fg_magnet_orb",
+      "source_size": [
+        40,
+        40
+      ],
+      "source_origin": [
+        20,
+        20
+      ],
+      "visible_size": [
+        39.6,
+        39.6
+      ],
+      "states": [
+        "idle",
+        "collected"
+      ],
+      "preview_y": [
+        0,
+        -3,
+        -4,
+        -3,
+        0,
+        3,
+        4,
+        3
+      ],
+      "note": "36 sichtbare Einheiten × 1,1. Der Maßstab ist im Export enthalten. Aufnahme zieht Partikel an und entfernt die Kugel.",
+      "placement": "Mitte bei y − 12 + sin(current_time / 220) × 2."
+    },
+    "heal": {
+      "name": "Heiltrank",
+      "game": "ObjectRunPickup · heal",
+      "visible_size": [
+        14,
+        19
+      ],
+      "states": [
+        "idle",
+        "taken"
+      ],
+      "note": "Roter Trank, heller Einsatz. Aufnahme entfernt ihn.",
+      "preview_y": [
+        0,
+        -3,
+        -4,
+        -3,
+        0,
+        3,
+        4,
+        3
+      ],
+      "placement": "Zeichenmitte y − 10 + round(sin(current_time / 260 + x × 0,05) × 2)."
+    },
+    "bomb": {
+      "name": "Fundbombe",
+      "game": "ObjectRunPickup · bomb",
+      "visible_size": [
+        14,
+        19
+      ],
+      "states": [
+        "idle",
+        "fuse",
+        "taken"
+      ],
+      "note": "Körper und Docht auf einem Bild. Spitze über Anker fuse. Der bisherige Punkt wechselt alle 70 ms zwischen Gelb, Orange und Weiß.",
+      "placement": "Wie Trank. Für das Funkeln die drei bisherigen Farbtakte beibehalten, bei Bedarf frames [1, 5, 3] verwenden.",
+      "preview_y": [
+        0,
+        -3,
+        -4,
+        -3,
+        0,
+        3,
+        4,
+        3
+      ]
+    },
+    "coin": {
+      "name": "Münze",
+      "game": "spr_elem_pickup_mask",
+      "source_size": [
+        32,
+        32
+      ],
+      "source_origin": [
+        16,
+        16
+      ],
+      "visible_size": [
+        22,
+        22
+      ],
+      "states": [
+        "mask"
+      ],
+      "note": "Seit 28.11. kein eigenständiger Münzfund. Die frühere Münze dient als unsichtbare Maske. Zusätzliches Motiv für die Lieferung."
+    },
+    "xp": {
+      "name": "Erfahrung",
+      "game": "ObjectElementParticle · xp_value",
+      "states": [
+        "small",
+        "big",
+        "merge",
+        "pull",
+        "burst"
+      ],
+      "note": "XP und Element sind ein Fund. Die neutralen weißen Punkte sind eine Reserve. Für den Tempel die Elementfarbe benutzen, keine zweite XP-Darstellung."
+    },
+    "elements": {
+      "name": "Elementaufnahmen",
+      "game": "element_particle_setup · element_clouds_draw",
+      "states": [
+        "small",
+        "big",
+        "merge",
+        "pull",
+        "burst"
+      ],
+      "colors": [
+        "fire",
+        "ice",
+        "lightning",
+        "wind",
+        "earth",
+        "light",
+        "dark"
+      ],
+      "source_sprites": [
+        "spr_elem_<id>",
+        "spr_elem_<id>_big"
+      ],
+      "source_sizes": [
+        [
+          16,
+          16
+        ],
+        [
+          28,
+          28
+        ]
+      ],
+      "note": "Je 6 historische Symbolbilder, sprite_index unsichtbar, image_speed 0. Tatsächlich kreisen 5 bzw. 14 Punkte um y − 6. Einzelpunkte für dynamische Bewegung und zwei Beispielschleifen je Farbe.",
+      "radius": "4 + sqrt(n) × 2,2",
+      "point_sizes": [
+        1,
+        2
+      ],
+      "merge_limit": 40,
+      "motion": "Beim Zusammenführen kurz bis Faktor 1,5 aufweiten. Beim Anziehen laufen die Punkte einzeln zum Spieler. Ab zehn Punkten setzt das Spiel ein weiches Licht. Positionen und Leuchten im Spiel belassen."
+    }
+  },
+  "actors": {
+    "chest": {
+      "name": "Tempeltruhe",
+      "canvas": [
+        128,
+        128
+      ],
+      "origin": [
+        64,
+        104
+      ],
+      "pixel_art": false,
+      "native_to_world": 0.5,
+      "origin_reference": "Fußkante der geschlossenen Truhe",
+      "origin_measured": true,
+      "origin_evidence": {
+        "file": "frames/chest/closed/none/00.png",
+        "ink": [
+          21,
+          32,
+          107,
+          104
+        ]
+      }
+    },
+    "magnet": {
+      "name": "Magnetkugel",
+      "canvas": [
+        88,
+        88
+      ],
+      "origin": [
+        44,
+        44
+      ],
+      "pixel_art": false,
+      "native_to_world": 0.5,
+      "origin_reference": "Kugelmitte",
+      "origin_measured": true,
+      "origin_evidence": {
+        "file": "frames/magnet/idle/none/00.png",
+        "ink": [
+          5,
+          4,
+          84,
+          84
+        ]
+      }
+    },
+    "heal": {
+      "name": "Heiltrank",
+      "canvas": [
+        40,
+        48
+      ],
+      "origin": [
+        20,
+        27
+      ],
+      "pixel_art": false,
+      "native_to_world": 0.5,
+      "origin_reference": "Mitte am Flaschenkörper",
+      "origin_measured": true,
+      "origin_evidence": {
+        "file": "frames/heal/idle/none/00.png",
+        "ink": [
+          6,
+          6,
+          34,
+          44
+        ]
+      }
+    },
+    "bomb": {
+      "name": "Fundbombe",
+      "canvas": [
+        48,
+        56
+      ],
+      "origin": [
+        24,
+        32
+      ],
+      "pixel_art": false,
+      "native_to_world": 0.5,
+      "origin_reference": "Mitte am Körper",
+      "origin_measured": true,
+      "origin_evidence": {
+        "file": "frames/bomb/idle/none/00.png",
+        "ink": [
+          10,
+          11,
+          38,
+          47
+        ]
+      }
+    },
+    "coin": {
+      "name": "Goldmünze",
+      "canvas": [
+        64,
+        64
+      ],
+      "origin": [
+        32,
+        32
+      ],
+      "pixel_art": false,
+      "native_to_world": 0.5,
+      "origin_reference": "Münzmitte",
+      "origin_measured": true,
+      "origin_evidence": {
+        "file": "frames/coin/idle/none/00.png",
+        "ink": [
+          10,
+          10,
+          54,
+          54
+        ]
+      }
+    },
+    "shine": {
+      "name": "Lichtreflex",
+      "canvas": [
+        32,
+        32
+      ],
+      "origin": [
+        16,
+        16
+      ],
+      "pixel_art": false,
+      "native_to_world": 0.5,
+      "origin_reference": "Lichtkern",
+      "origin_measured": true,
+      "origin_evidence": {
+        "file": "frames/shine/loop/none/00.png",
+        "ink": [
+          15,
+          15,
+          17,
+          17
+        ]
+      }
+    },
+    "fuse": {
+      "name": "Glut",
+      "canvas": [
+        32,
+        32
+      ],
+      "origin": [
+        16,
+        16
+      ],
+      "pixel_art": false,
+      "native_to_world": 0.5,
+      "origin_reference": "Lichtkern",
+      "origin_measured": true,
+      "origin_evidence": {
+        "file": "frames/fuse/loop/none/00.png",
+        "ink": [
+          14,
+          12,
+          18,
+          17
+        ]
+      }
+    },
+    "fire": {
+      "name": "Feuer",
+      "canvas": [
+        56,
+        56
+      ],
+      "origin": [
+        28,
+        28
+      ],
+      "pixel_art": false,
+      "native_to_world": 0.5,
+      "origin_reference": "Wolkenmitte, versetzt um −6 Spieleinheiten",
+      "origin_measured": true,
+      "origin_evidence": {
+        "file": "frames/fire/point_1/none/00.png",
+        "ink": [
+          27,
+          27,
+          29,
+          29
+        ]
+      }
+    },
+    "ice": {
+      "name": "Eis",
+      "canvas": [
+        56,
+        56
+      ],
+      "origin": [
+        28,
+        28
+      ],
+      "pixel_art": false,
+      "native_to_world": 0.5,
+      "origin_reference": "Wolkenmitte, versetzt um −6 Spieleinheiten",
+      "origin_measured": true,
+      "origin_evidence": {
+        "file": "frames/ice/point_1/none/00.png",
+        "ink": [
+          27,
+          27,
+          29,
+          29
+        ]
+      }
+    },
+    "lightning": {
+      "name": "Blitz",
+      "canvas": [
+        56,
+        56
+      ],
+      "origin": [
+        28,
+        28
+      ],
+      "pixel_art": false,
+      "native_to_world": 0.5,
+      "origin_reference": "Wolkenmitte, versetzt um −6 Spieleinheiten",
+      "origin_measured": true,
+      "origin_evidence": {
+        "file": "frames/lightning/point_1/none/00.png",
+        "ink": [
+          27,
+          27,
+          29,
+          29
+        ]
+      }
+    },
+    "wind": {
+      "name": "Wind",
+      "canvas": [
+        56,
+        56
+      ],
+      "origin": [
+        28,
+        28
+      ],
+      "pixel_art": false,
+      "native_to_world": 0.5,
+      "origin_reference": "Wolkenmitte, versetzt um −6 Spieleinheiten",
+      "origin_measured": true,
+      "origin_evidence": {
+        "file": "frames/wind/point_1/none/00.png",
+        "ink": [
+          27,
+          27,
+          29,
+          29
+        ]
+      }
+    },
+    "earth": {
+      "name": "Erde",
+      "canvas": [
+        56,
+        56
+      ],
+      "origin": [
+        28,
+        28
+      ],
+      "pixel_art": false,
+      "native_to_world": 0.5,
+      "origin_reference": "Wolkenmitte, versetzt um −6 Spieleinheiten",
+      "origin_measured": true,
+      "origin_evidence": {
+        "file": "frames/earth/point_1/none/00.png",
+        "ink": [
+          27,
+          27,
+          29,
+          29
+        ]
+      }
+    },
+    "light": {
+      "name": "Licht",
+      "canvas": [
+        56,
+        56
+      ],
+      "origin": [
+        28,
+        28
+      ],
+      "pixel_art": false,
+      "native_to_world": 0.5,
+      "origin_reference": "Wolkenmitte, versetzt um −6 Spieleinheiten",
+      "origin_measured": true,
+      "origin_evidence": {
+        "file": "frames/light/point_1/none/00.png",
+        "ink": [
+          27,
+          27,
+          29,
+          29
+        ]
+      }
+    },
+    "dark": {
+      "name": "Dunkelheit",
+      "canvas": [
+        56,
+        56
+      ],
+      "origin": [
+        28,
+        28
+      ],
+      "pixel_art": false,
+      "native_to_world": 0.5,
+      "origin_reference": "Wolkenmitte, versetzt um −6 Spieleinheiten",
+      "origin_measured": true,
+      "origin_evidence": {
+        "file": "frames/dark/point_1/none/00.png",
+        "ink": [
+          27,
+          27,
+          29,
+          29
+        ]
+      }
+    },
+    "xp": {
+      "name": "Erfahrung",
+      "canvas": [
+        56,
+        56
+      ],
+      "origin": [
+        28,
+        28
+      ],
+      "pixel_art": false,
+      "native_to_world": 0.5,
+      "origin_reference": "Wolkenmitte, versetzt um −6 Spieleinheiten",
+      "origin_measured": true,
+      "origin_evidence": {
+        "file": "frames/xp/point_1/none/00.png",
+        "ink": [
+          27,
+          27,
+          29,
+          29
+        ]
+      }
+    }
+  },
+  "jobs": [
+    {
+      "id": "chest/closed",
+      "actor": "chest",
+      "action": "closed",
+      "frames": 1,
+      "loop": false,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/chest/closed/none/00.png",
+          "anchors": {
+            "shine": [
+              95,
+              49
+            ]
+          },
+          "source_file": "quellen/fundstuecke.png",
+          "source_rect": [
+            52,
+            90,
+            348,
+            300
+          ],
+          "ink": [
+            21,
+            32,
+            107,
+            104
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chest/open",
+      "actor": "chest",
+      "action": "open",
+      "frames": 1,
+      "loop": false,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/chest/open/none/00.png",
+          "anchors": {
+            "shine": [
+              81,
+              67
+            ]
+          },
+          "source_file": "quellen/fundstuecke.png",
+          "source_rect": [
+            454,
+            46,
+            348,
+            350
+          ],
+          "ink": [
+            22,
+            19,
+            106,
+            104
+          ]
+        }
+      ],
+      "optional": true
+    },
+    {
+      "id": "magnet/idle",
+      "actor": "magnet",
+      "action": "idle",
+      "frames": 1,
+      "loop": false,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/magnet/idle/none/00.png",
+          "anchors": {
+            "shine": [
+              24,
+              21
+            ]
+          },
+          "source_file": "quellen/fundstuecke.png",
+          "source_rect": [
+            879,
+            84,
+            300,
+            304
+          ],
+          "ink": [
+            5,
+            4,
+            84,
+            84
+          ]
+        }
+      ]
+    },
+    {
+      "id": "heal/idle",
+      "actor": "heal",
+      "action": "idle",
+      "frames": 1,
+      "loop": false,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/heal/idle/none/00.png",
+          "anchors": {
+            "shine": [
+              13,
+              22
+            ]
+          },
+          "source_file": "quellen/fundstuecke.png",
+          "source_rect": [
+            112,
+            454,
+            252,
+            348
+          ],
+          "ink": [
+            6,
+            6,
+            34,
+            44
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bomb/idle",
+      "actor": "bomb",
+      "action": "idle",
+      "frames": 1,
+      "loop": false,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/bomb/idle/none/00.png",
+          "anchors": {
+            "fuse": [
+              37,
+              12
+            ]
+          },
+          "source_file": "quellen/fundstuecke.png",
+          "source_rect": [
+            480,
+            441,
+            304,
+            356
+          ],
+          "ink": [
+            10,
+            11,
+            38,
+            47
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coin/idle",
+      "actor": "coin",
+      "action": "idle",
+      "frames": 1,
+      "loop": false,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/coin/idle/none/00.png",
+          "anchors": {
+            "shine": [
+              22,
+              16
+            ]
+          },
+          "source_file": "quellen/fundstuecke.png",
+          "source_rect": [
+            874,
+            463,
+            308,
+            328
+          ],
+          "ink": [
+            10,
+            10,
+            54,
+            54
+          ]
+        }
+      ],
+      "optional": true
+    },
+    {
+      "id": "shine/loop",
+      "actor": "shine",
+      "action": "loop",
+      "frames": 8,
+      "loop": true,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/shine/loop/none/00.png",
+          "anchors": {
+            "core": [
+              16,
+              16
+            ]
+          },
+          "source_file": "quellen/funkeln.png",
+          "source_rect": [
+            2,
+            7,
+            310,
+            306
+          ],
+          "ink": [
+            15,
+            15,
+            17,
+            17
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/shine/loop/none/01.png",
+          "anchors": {
+            "core": [
+              16,
+              16
+            ]
+          },
+          "source_file": "quellen/funkeln.png",
+          "source_rect": [
+            316,
+            7,
+            310,
+            306
+          ],
+          "ink": [
+            12,
+            12,
+            21,
+            20
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/shine/loop/none/02.png",
+          "anchors": {
+            "core": [
+              16,
+              16
+            ]
+          },
+          "source_file": "quellen/funkeln.png",
+          "source_rect": [
+            629,
+            7,
+            310,
+            306
+          ],
+          "ink": [
+            8,
+            8,
+            24,
+            24
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/shine/loop/none/03.png",
+          "anchors": {
+            "core": [
+              16,
+              16
+            ]
+          },
+          "source_file": "quellen/funkeln.png",
+          "source_rect": [
+            943,
+            7,
+            310,
+            306
+          ],
+          "ink": [
+            5,
+            6,
+            27,
+            27
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 4,
+          "file": "frames/shine/loop/none/04.png",
+          "anchors": {
+            "core": [
+              16,
+              16
+            ]
+          },
+          "source_file": "quellen/funkeln.png",
+          "source_rect": [
+            2,
+            319,
+            310,
+            306
+          ],
+          "ink": [
+            9,
+            9,
+            23,
+            23
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 5,
+          "file": "frames/shine/loop/none/05.png",
+          "anchors": {
+            "core": [
+              16,
+              16
+            ]
+          },
+          "source_file": "quellen/funkeln.png",
+          "source_rect": [
+            316,
+            319,
+            310,
+            306
+          ],
+          "ink": [
+            12,
+            12,
+            21,
+            20
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 6,
+          "file": "frames/shine/loop/none/06.png",
+          "anchors": {
+            "core": [
+              16,
+              16
+            ]
+          },
+          "source_file": "quellen/funkeln.png",
+          "source_rect": [
+            629,
+            319,
+            310,
+            306
+          ],
+          "ink": [
+            14,
+            13,
+            18,
+            18
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 7,
+          "file": "frames/shine/loop/none/07.png",
+          "anchors": {
+            "core": [
+              16,
+              16
+            ]
+          },
+          "source_file": "quellen/funkeln.png",
+          "source_rect": [
+            943,
+            319,
+            310,
+            306
+          ],
+          "ink": [
+            15,
+            15,
+            17,
+            17
+          ]
+        }
+      ],
+      "frame_ms": 90
+    },
+    {
+      "id": "fuse/loop",
+      "actor": "fuse",
+      "action": "loop",
+      "frames": 8,
+      "loop": true,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/fuse/loop/none/00.png",
+          "anchors": {
+            "core": [
+              16,
+              16
+            ]
+          },
+          "source_file": "quellen/funkeln.png",
+          "source_rect": [
+            0,
+            627,
+            313,
+            313
+          ],
+          "ink": [
+            14,
+            12,
+            18,
+            17
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/fuse/loop/none/01.png",
+          "anchors": {
+            "core": [
+              16,
+              16
+            ]
+          },
+          "source_file": "quellen/funkeln.png",
+          "source_rect": [
+            314,
+            627,
+            313,
+            313
+          ],
+          "ink": [
+            12,
+            12,
+            19,
+            19
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/fuse/loop/none/02.png",
+          "anchors": {
+            "core": [
+              16,
+              16
+            ]
+          },
+          "source_file": "quellen/funkeln.png",
+          "source_rect": [
+            627,
+            627,
+            313,
+            313
+          ],
+          "ink": [
+            12,
+            10,
+            19,
+            19
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/fuse/loop/none/03.png",
+          "anchors": {
+            "core": [
+              16,
+              16
+            ]
+          },
+          "source_file": "quellen/funkeln.png",
+          "source_rect": [
+            940,
+            627,
+            313,
+            313
+          ],
+          "ink": [
+            13,
+            9,
+            21,
+            19
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 4,
+          "file": "frames/fuse/loop/none/04.png",
+          "anchors": {
+            "core": [
+              16,
+              16
+            ]
+          },
+          "source_file": "quellen/funkeln.png",
+          "source_rect": [
+            0,
+            940,
+            313,
+            313
+          ],
+          "ink": [
+            14,
+            11,
+            21,
+            19
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 5,
+          "file": "frames/fuse/loop/none/05.png",
+          "anchors": {
+            "core": [
+              16,
+              16
+            ]
+          },
+          "source_file": "quellen/funkeln.png",
+          "source_rect": [
+            314,
+            940,
+            313,
+            313
+          ],
+          "ink": [
+            13,
+            11,
+            19,
+            18
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 6,
+          "file": "frames/fuse/loop/none/06.png",
+          "anchors": {
+            "core": [
+              16,
+              16
+            ]
+          },
+          "source_file": "quellen/funkeln.png",
+          "source_rect": [
+            627,
+            940,
+            313,
+            313
+          ],
+          "ink": [
+            14,
+            13,
+            19,
+            18
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 7,
+          "file": "frames/fuse/loop/none/07.png",
+          "anchors": {
+            "core": [
+              16,
+              16
+            ]
+          },
+          "source_file": "quellen/funkeln.png",
+          "source_rect": [
+            940,
+            940,
+            313,
+            313
+          ],
+          "ink": [
+            15,
+            13,
+            19,
+            18
+          ]
+        }
+      ],
+      "frame_ms": 70
+    },
+    {
+      "id": "fire/point_1",
+      "actor": "fire",
+      "action": "point_1",
+      "frames": 1,
+      "loop": false,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/fire/point_1/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            27,
+            27,
+            29,
+            29
+          ]
+        }
+      ],
+      "optional": false
+    },
+    {
+      "id": "fire/point_2",
+      "actor": "fire",
+      "action": "point_2",
+      "frames": 1,
+      "loop": false,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/fire/point_2/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            26,
+            26,
+            30,
+            30
+          ]
+        }
+      ],
+      "optional": false
+    },
+    {
+      "id": "fire/small",
+      "actor": "fire",
+      "action": "small",
+      "frames": 8,
+      "loop": true,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/fire/small/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            17,
+            16,
+            38,
+            35
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/fire/small/none/01.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            15,
+            18,
+            36,
+            34
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/fire/small/none/02.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            11,
+            21,
+            30,
+            36
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/fire/small/none/03.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            15,
+            19,
+            35,
+            36
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 4,
+          "file": "frames/fire/small/none/04.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            18,
+            21,
+            39,
+            40
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 5,
+          "file": "frames/fire/small/none/05.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            20,
+            22,
+            41,
+            38
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 6,
+          "file": "frames/fire/small/none/06.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            26,
+            20,
+            45,
+            35
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 7,
+          "file": "frames/fire/small/none/07.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            21,
+            20,
+            41,
+            37
+          ]
+        }
+      ],
+      "frame_ms": 160,
+      "preview_loop": true,
+      "optional": false
+    },
+    {
+      "id": "fire/big",
+      "actor": "fire",
+      "action": "big",
+      "frames": 8,
+      "loop": true,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/fire/big/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            6,
+            12,
+            45,
+            38
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/fire/big/none/01.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            6,
+            15,
+            48,
+            38
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/fire/big/none/02.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            5,
+            12,
+            39,
+            42
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/fire/big/none/03.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            10,
+            12,
+            39,
+            43
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 4,
+          "file": "frames/fire/big/none/04.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            11,
+            18,
+            50,
+            44
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 5,
+          "file": "frames/fire/big/none/05.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            8,
+            18,
+            50,
+            41
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 6,
+          "file": "frames/fire/big/none/06.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            17,
+            14,
+            51,
+            44
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 7,
+          "file": "frames/fire/big/none/07.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            17,
+            13,
+            46,
+            44
+          ]
+        }
+      ],
+      "frame_ms": 160,
+      "preview_loop": true,
+      "optional": false
+    },
+    {
+      "id": "ice/point_1",
+      "actor": "ice",
+      "action": "point_1",
+      "frames": 1,
+      "loop": false,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/ice/point_1/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            27,
+            27,
+            29,
+            29
+          ]
+        }
+      ],
+      "optional": false
+    },
+    {
+      "id": "ice/point_2",
+      "actor": "ice",
+      "action": "point_2",
+      "frames": 1,
+      "loop": false,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/ice/point_2/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            26,
+            26,
+            30,
+            30
+          ]
+        }
+      ],
+      "optional": false
+    },
+    {
+      "id": "ice/small",
+      "actor": "ice",
+      "action": "small",
+      "frames": 8,
+      "loop": true,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/ice/small/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            17,
+            16,
+            38,
+            35
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/ice/small/none/01.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            15,
+            18,
+            36,
+            34
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/ice/small/none/02.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            11,
+            21,
+            30,
+            36
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/ice/small/none/03.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            15,
+            19,
+            35,
+            36
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 4,
+          "file": "frames/ice/small/none/04.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            18,
+            21,
+            39,
+            40
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 5,
+          "file": "frames/ice/small/none/05.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            20,
+            22,
+            41,
+            38
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 6,
+          "file": "frames/ice/small/none/06.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            26,
+            20,
+            45,
+            35
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 7,
+          "file": "frames/ice/small/none/07.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            21,
+            20,
+            41,
+            37
+          ]
+        }
+      ],
+      "frame_ms": 160,
+      "preview_loop": true,
+      "optional": false
+    },
+    {
+      "id": "ice/big",
+      "actor": "ice",
+      "action": "big",
+      "frames": 8,
+      "loop": true,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/ice/big/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            6,
+            12,
+            45,
+            38
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/ice/big/none/01.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            6,
+            15,
+            48,
+            38
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/ice/big/none/02.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            5,
+            12,
+            39,
+            42
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/ice/big/none/03.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            10,
+            12,
+            39,
+            43
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 4,
+          "file": "frames/ice/big/none/04.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            11,
+            18,
+            50,
+            44
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 5,
+          "file": "frames/ice/big/none/05.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            8,
+            18,
+            50,
+            41
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 6,
+          "file": "frames/ice/big/none/06.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            17,
+            14,
+            51,
+            44
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 7,
+          "file": "frames/ice/big/none/07.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            17,
+            13,
+            46,
+            44
+          ]
+        }
+      ],
+      "frame_ms": 160,
+      "preview_loop": true,
+      "optional": false
+    },
+    {
+      "id": "lightning/point_1",
+      "actor": "lightning",
+      "action": "point_1",
+      "frames": 1,
+      "loop": false,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/lightning/point_1/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            27,
+            27,
+            29,
+            29
+          ]
+        }
+      ],
+      "optional": false
+    },
+    {
+      "id": "lightning/point_2",
+      "actor": "lightning",
+      "action": "point_2",
+      "frames": 1,
+      "loop": false,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/lightning/point_2/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            26,
+            26,
+            30,
+            30
+          ]
+        }
+      ],
+      "optional": false
+    },
+    {
+      "id": "lightning/small",
+      "actor": "lightning",
+      "action": "small",
+      "frames": 8,
+      "loop": true,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/lightning/small/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            17,
+            16,
+            38,
+            35
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/lightning/small/none/01.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            15,
+            18,
+            36,
+            34
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/lightning/small/none/02.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            11,
+            21,
+            30,
+            36
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/lightning/small/none/03.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            15,
+            19,
+            35,
+            36
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 4,
+          "file": "frames/lightning/small/none/04.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            18,
+            21,
+            39,
+            40
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 5,
+          "file": "frames/lightning/small/none/05.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            20,
+            22,
+            41,
+            38
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 6,
+          "file": "frames/lightning/small/none/06.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            26,
+            20,
+            45,
+            35
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 7,
+          "file": "frames/lightning/small/none/07.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            21,
+            20,
+            41,
+            37
+          ]
+        }
+      ],
+      "frame_ms": 160,
+      "preview_loop": true,
+      "optional": false
+    },
+    {
+      "id": "lightning/big",
+      "actor": "lightning",
+      "action": "big",
+      "frames": 8,
+      "loop": true,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/lightning/big/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            6,
+            12,
+            45,
+            38
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/lightning/big/none/01.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            6,
+            15,
+            48,
+            38
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/lightning/big/none/02.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            5,
+            12,
+            39,
+            42
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/lightning/big/none/03.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            10,
+            12,
+            39,
+            43
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 4,
+          "file": "frames/lightning/big/none/04.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            11,
+            18,
+            50,
+            44
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 5,
+          "file": "frames/lightning/big/none/05.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            8,
+            18,
+            50,
+            41
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 6,
+          "file": "frames/lightning/big/none/06.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            17,
+            14,
+            51,
+            44
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 7,
+          "file": "frames/lightning/big/none/07.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            17,
+            13,
+            46,
+            44
+          ]
+        }
+      ],
+      "frame_ms": 160,
+      "preview_loop": true,
+      "optional": false
+    },
+    {
+      "id": "wind/point_1",
+      "actor": "wind",
+      "action": "point_1",
+      "frames": 1,
+      "loop": false,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/wind/point_1/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            27,
+            27,
+            29,
+            29
+          ]
+        }
+      ],
+      "optional": false
+    },
+    {
+      "id": "wind/point_2",
+      "actor": "wind",
+      "action": "point_2",
+      "frames": 1,
+      "loop": false,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/wind/point_2/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            26,
+            26,
+            30,
+            30
+          ]
+        }
+      ],
+      "optional": false
+    },
+    {
+      "id": "wind/small",
+      "actor": "wind",
+      "action": "small",
+      "frames": 8,
+      "loop": true,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/wind/small/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            17,
+            16,
+            38,
+            35
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/wind/small/none/01.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            15,
+            18,
+            36,
+            34
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/wind/small/none/02.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            11,
+            21,
+            30,
+            36
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/wind/small/none/03.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            15,
+            19,
+            35,
+            36
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 4,
+          "file": "frames/wind/small/none/04.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            18,
+            21,
+            39,
+            40
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 5,
+          "file": "frames/wind/small/none/05.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            20,
+            22,
+            41,
+            38
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 6,
+          "file": "frames/wind/small/none/06.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            26,
+            20,
+            45,
+            35
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 7,
+          "file": "frames/wind/small/none/07.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            21,
+            20,
+            41,
+            37
+          ]
+        }
+      ],
+      "frame_ms": 160,
+      "preview_loop": true,
+      "optional": false
+    },
+    {
+      "id": "wind/big",
+      "actor": "wind",
+      "action": "big",
+      "frames": 8,
+      "loop": true,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/wind/big/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            6,
+            12,
+            45,
+            38
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/wind/big/none/01.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            6,
+            15,
+            48,
+            38
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/wind/big/none/02.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            5,
+            12,
+            39,
+            42
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/wind/big/none/03.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            10,
+            12,
+            39,
+            43
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 4,
+          "file": "frames/wind/big/none/04.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            11,
+            18,
+            50,
+            44
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 5,
+          "file": "frames/wind/big/none/05.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            8,
+            18,
+            50,
+            41
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 6,
+          "file": "frames/wind/big/none/06.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            17,
+            14,
+            51,
+            44
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 7,
+          "file": "frames/wind/big/none/07.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            79,
+            288,
+            288
+          ],
+          "ink": [
+            17,
+            13,
+            46,
+            44
+          ]
+        }
+      ],
+      "frame_ms": 160,
+      "preview_loop": true,
+      "optional": false
+    },
+    {
+      "id": "earth/point_1",
+      "actor": "earth",
+      "action": "point_1",
+      "frames": 1,
+      "loop": false,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/earth/point_1/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            27,
+            27,
+            29,
+            29
+          ]
+        }
+      ],
+      "optional": false
+    },
+    {
+      "id": "earth/point_2",
+      "actor": "earth",
+      "action": "point_2",
+      "frames": 1,
+      "loop": false,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/earth/point_2/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            26,
+            26,
+            30,
+            30
+          ]
+        }
+      ],
+      "optional": false
+    },
+    {
+      "id": "earth/small",
+      "actor": "earth",
+      "action": "small",
+      "frames": 8,
+      "loop": true,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/earth/small/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            17,
+            16,
+            38,
+            35
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/earth/small/none/01.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            15,
+            18,
+            36,
+            34
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/earth/small/none/02.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            11,
+            21,
+            30,
+            36
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/earth/small/none/03.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            15,
+            19,
+            35,
+            36
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 4,
+          "file": "frames/earth/small/none/04.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            18,
+            21,
+            39,
+            40
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 5,
+          "file": "frames/earth/small/none/05.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            20,
+            22,
+            41,
+            38
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 6,
+          "file": "frames/earth/small/none/06.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            26,
+            20,
+            45,
+            35
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 7,
+          "file": "frames/earth/small/none/07.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            21,
+            20,
+            41,
+            37
+          ]
+        }
+      ],
+      "frame_ms": 160,
+      "preview_loop": true,
+      "optional": false
+    },
+    {
+      "id": "earth/big",
+      "actor": "earth",
+      "action": "big",
+      "frames": 8,
+      "loop": true,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/earth/big/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            6,
+            12,
+            45,
+            38
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/earth/big/none/01.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            6,
+            15,
+            48,
+            38
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/earth/big/none/02.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            5,
+            12,
+            39,
+            42
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/earth/big/none/03.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            10,
+            12,
+            39,
+            43
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 4,
+          "file": "frames/earth/big/none/04.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            11,
+            18,
+            50,
+            44
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 5,
+          "file": "frames/earth/big/none/05.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            8,
+            18,
+            50,
+            41
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 6,
+          "file": "frames/earth/big/none/06.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            17,
+            14,
+            51,
+            44
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 7,
+          "file": "frames/earth/big/none/07.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            87,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            17,
+            13,
+            46,
+            44
+          ]
+        }
+      ],
+      "frame_ms": 160,
+      "preview_loop": true,
+      "optional": false
+    },
+    {
+      "id": "light/point_1",
+      "actor": "light",
+      "action": "point_1",
+      "frames": 1,
+      "loop": false,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/light/point_1/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            27,
+            27,
+            29,
+            29
+          ]
+        }
+      ],
+      "optional": false
+    },
+    {
+      "id": "light/point_2",
+      "actor": "light",
+      "action": "point_2",
+      "frames": 1,
+      "loop": false,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/light/point_2/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            26,
+            26,
+            30,
+            30
+          ]
+        }
+      ],
+      "optional": false
+    },
+    {
+      "id": "light/small",
+      "actor": "light",
+      "action": "small",
+      "frames": 8,
+      "loop": true,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/light/small/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            17,
+            16,
+            38,
+            35
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/light/small/none/01.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            15,
+            18,
+            36,
+            34
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/light/small/none/02.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            11,
+            21,
+            30,
+            36
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/light/small/none/03.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            15,
+            19,
+            35,
+            36
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 4,
+          "file": "frames/light/small/none/04.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            18,
+            21,
+            39,
+            40
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 5,
+          "file": "frames/light/small/none/05.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            20,
+            22,
+            41,
+            38
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 6,
+          "file": "frames/light/small/none/06.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            26,
+            20,
+            45,
+            35
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 7,
+          "file": "frames/light/small/none/07.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            21,
+            20,
+            41,
+            37
+          ]
+        }
+      ],
+      "frame_ms": 160,
+      "preview_loop": true,
+      "optional": false
+    },
+    {
+      "id": "light/big",
+      "actor": "light",
+      "action": "big",
+      "frames": 8,
+      "loop": true,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/light/big/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            6,
+            12,
+            45,
+            38
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/light/big/none/01.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            6,
+            15,
+            48,
+            38
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/light/big/none/02.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            5,
+            12,
+            39,
+            42
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/light/big/none/03.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            10,
+            12,
+            39,
+            43
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 4,
+          "file": "frames/light/big/none/04.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            11,
+            18,
+            50,
+            44
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 5,
+          "file": "frames/light/big/none/05.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            8,
+            18,
+            50,
+            41
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 6,
+          "file": "frames/light/big/none/06.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            17,
+            14,
+            51,
+            44
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 7,
+          "file": "frames/light/big/none/07.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            525,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            17,
+            13,
+            46,
+            44
+          ]
+        }
+      ],
+      "frame_ms": 160,
+      "preview_loop": true,
+      "optional": false
+    },
+    {
+      "id": "dark/point_1",
+      "actor": "dark",
+      "action": "point_1",
+      "frames": 1,
+      "loop": false,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/dark/point_1/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            27,
+            27,
+            29,
+            29
+          ]
+        }
+      ],
+      "optional": false
+    },
+    {
+      "id": "dark/point_2",
+      "actor": "dark",
+      "action": "point_2",
+      "frames": 1,
+      "loop": false,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/dark/point_2/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            26,
+            26,
+            30,
+            30
+          ]
+        }
+      ],
+      "optional": false
+    },
+    {
+      "id": "dark/small",
+      "actor": "dark",
+      "action": "small",
+      "frames": 8,
+      "loop": true,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/dark/small/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            17,
+            16,
+            38,
+            35
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/dark/small/none/01.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            15,
+            18,
+            36,
+            34
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/dark/small/none/02.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            11,
+            21,
+            30,
+            36
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/dark/small/none/03.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            15,
+            19,
+            35,
+            36
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 4,
+          "file": "frames/dark/small/none/04.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            18,
+            21,
+            39,
+            40
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 5,
+          "file": "frames/dark/small/none/05.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            20,
+            22,
+            41,
+            38
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 6,
+          "file": "frames/dark/small/none/06.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            26,
+            20,
+            45,
+            35
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 7,
+          "file": "frames/dark/small/none/07.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            21,
+            20,
+            41,
+            37
+          ]
+        }
+      ],
+      "frame_ms": 160,
+      "preview_loop": true,
+      "optional": false
+    },
+    {
+      "id": "dark/big",
+      "actor": "dark",
+      "action": "big",
+      "frames": 8,
+      "loop": true,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/dark/big/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            6,
+            12,
+            45,
+            38
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/dark/big/none/01.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            6,
+            15,
+            48,
+            38
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/dark/big/none/02.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            5,
+            12,
+            39,
+            42
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/dark/big/none/03.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            10,
+            12,
+            39,
+            43
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 4,
+          "file": "frames/dark/big/none/04.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            11,
+            18,
+            50,
+            44
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 5,
+          "file": "frames/dark/big/none/05.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            8,
+            18,
+            50,
+            41
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 6,
+          "file": "frames/dark/big/none/06.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            17,
+            14,
+            51,
+            44
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 7,
+          "file": "frames/dark/big/none/07.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            961,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            17,
+            13,
+            46,
+            44
+          ]
+        }
+      ],
+      "frame_ms": 160,
+      "preview_loop": true,
+      "optional": false
+    },
+    {
+      "id": "xp/point_1",
+      "actor": "xp",
+      "action": "point_1",
+      "frames": 1,
+      "loop": false,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/xp/point_1/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            27,
+            27,
+            29,
+            29
+          ]
+        }
+      ],
+      "optional": true
+    },
+    {
+      "id": "xp/point_2",
+      "actor": "xp",
+      "action": "point_2",
+      "frames": 1,
+      "loop": false,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/xp/point_2/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            26,
+            26,
+            30,
+            30
+          ]
+        }
+      ],
+      "optional": true
+    },
+    {
+      "id": "xp/small",
+      "actor": "xp",
+      "action": "small",
+      "frames": 8,
+      "loop": true,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/xp/small/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            17,
+            16,
+            38,
+            35
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/xp/small/none/01.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            15,
+            18,
+            36,
+            34
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/xp/small/none/02.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            11,
+            21,
+            30,
+            36
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/xp/small/none/03.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            15,
+            19,
+            35,
+            36
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 4,
+          "file": "frames/xp/small/none/04.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            18,
+            21,
+            39,
+            40
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 5,
+          "file": "frames/xp/small/none/05.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            20,
+            22,
+            41,
+            38
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 6,
+          "file": "frames/xp/small/none/06.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            26,
+            20,
+            45,
+            35
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 7,
+          "file": "frames/xp/small/none/07.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            21,
+            20,
+            41,
+            37
+          ]
+        }
+      ],
+      "frame_ms": 160,
+      "preview_loop": true,
+      "optional": true
+    },
+    {
+      "id": "xp/big",
+      "actor": "xp",
+      "action": "big",
+      "frames": 8,
+      "loop": true,
+      "directions": [
+        "none"
+      ],
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/xp/big/none/00.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            6,
+            12,
+            45,
+            38
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/xp/big/none/01.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            6,
+            15,
+            48,
+            38
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/xp/big/none/02.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            5,
+            12,
+            39,
+            42
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/xp/big/none/03.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            10,
+            12,
+            39,
+            43
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 4,
+          "file": "frames/xp/big/none/04.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            11,
+            18,
+            50,
+            44
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 5,
+          "file": "frames/xp/big/none/05.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            8,
+            18,
+            50,
+            41
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 6,
+          "file": "frames/xp/big/none/06.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            17,
+            14,
+            51,
+            44
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 7,
+          "file": "frames/xp/big/none/07.png",
+          "anchors": {
+            "core": [
+              28,
+              28
+            ]
+          },
+          "source_file": "quellen/lichtkerne.png",
+          "source_rect": [
+            1397,
+            518,
+            288,
+            288
+          ],
+          "ink": [
+            17,
+            13,
+            46,
+            44
+          ]
+        }
+      ],
+      "frame_ms": 160,
+      "preview_loop": true,
+      "optional": true
+    }
+  ],
+  "concepts": {
+    "file": "entwuerfe/monster_entwuerfe.png",
+    "choices": [
+      "Scherbenwächter",
+      "Laubpavian",
+      "Sonnenskarabäus"
+    ]
+  }
+}

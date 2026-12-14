@@ -4,6 +4,10 @@ updated: 2026-12-14
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-14 · Codex · K66 · Kleinteile und Monsterbogen
+- Gemalte Fundstücke, Elementlichter, achtphasige Reflexe, Glut und drei Monsterentwürfe. Lieferung 1 unter `FirstGame_ArtPack/probe_tempel_2026-12/`, Anleitung in [[Assets & Pipeline]].
+- `tests/tools/assets/art_paths.py`, `tests/tools/art/temple_*`, [[Tests & QA]], [[Progression & Level-up]], [[Bugs & Ideen]], [[HANDOFF]]. Einträge vom 12.12. in [[LOG_2026]] verschoben.
+
 ### 2026-12-14 · Codex · K64 · Fünf neue Endbosse
 - Seidenkönigin, Glasheilige, Grabastronom, Aschebraut und Maskenprozession in Kampagne und Bosstest. Angriffe und Phasen in [[Bosskatalog]] und [[Boss-Design]], Prüfstand in [[HANDOFF]].
 - Spiel und Grafik in `scripts/boss_court*`, Bossablauf, Gefahren, Level, Testmenüs, Atmosphäre, `fx_attacks`, `FirstGame.yyp`, `sprites/spr_boss_court_*`, `FirstGame_ArtPack/bosses/court_2026-12/`. Werkzeuge in `tests/tools`, Tests in `boss_harness.gml` und `world_harness.gml`. Design, Systeme, Entscheidungen, offene Punkte und Übergabe nachgeführt. Einträge vom 11.12. in [[LOG_2026]] verschoben.
@@ -128,32 +132,3 @@ updated: 2026-12-14
 - Kollision beim Bau: Die gewählten Bilder zeigen Rand und gefüllten Boden, ältere Regeln verbieten beides; entschieden für die Bilder, nur für diese Fähigkeiten ([[DECISIONS]] 13.12.).
 - Tests: Stufe 3 am 13.12.: docs, effects, anchors, static PASS; regression 628, feature 1322, boss 287, level 46, world 169, visual 30 PASS. Aufnahmen `ownsheet` Rang 1 und Rang 9 PASS. Prüfer: `qa` einmal (ein Befund am Code: der Windkäfig traf die zweite Zwillingshexe nie, behoben; drei Stellen der Doku, behoben), `visual-qa` mit den Aufnahmen beider Ränge (Befunde umgesetzt oder in [[Bugs & Ideen]] 64); den dritten Durchgang der Bilder hat nur der Agent angesehen.
 - Dateien: neu `scripts/form_flaeche`; `scripts/forms`, `cast_spell`, `spell`, `get_spell_data`, `spell_v2`, `spell_v2_catalog`, `abilities_v3`, `spell_variants`, `elements`, `objects/ObjectMonster/Step_0.gml`, `FirstGame.yyp`; `tests/tools/build_spell_v2_catalog.py`, `record_scene.py`, `assets/ide_folders.py`, `tests/feature_harness.gml`, `boss_v2_harness.gml`, `scene_harness.gml`, `tests/tools/vfx/effect_exceptions.json`; entfernt `sprites/icon_v2_107`; Doku.
-
-### 2026-12-12 · Claude · K62: Auswahl des Nutzers eingetragen, Bauplan vorgelegt
-- Der Nutzer hat 101 von 102 Zeilen gewählt (offen: Strahl + Blitz). Die Tabellen in [[Formen & Elemente]] 3 und 4 zeigen je Zeile nur noch die gewählte Fähigkeit mit Beschreibung und Stand; Abschnitt 6 nennt die Folgen (Glutspur, Sturmtotem, Seelenernte, Bebenschritt werden ersetzt), Abschnitt 7 den Bauplan (OK offen).
-- Auf Wunsch des Nutzers: Fläche + Feuer neu entworfen (Flächenbrand, Bogen 07) und der Sandwurm macht Schaden rundum (Bogen 10).
-- Nachtrag am selben Tag: Der Nutzer hat den Bauplan freigegeben („ok außer bei 5“: keine Zeile „Form · Element“ auf der Karte) und will die 13 Figuren vom Agenten, nicht von Codex. Strahl + Blitz ist C Blitzschneise nach Empfehlung. Eingetragen in [[Formen & Elemente]] 7 und [[DECISIONS]].
-- Tests: docs PASS. Nichts gebaut, kein GML geändert.
-- Dateien: `tests/tools/art/ability_concepts/` (neu `choice.py`; `f_flaeche.py`, `f_beschwoerung.py`), `FirstGame_ArtPack/vfx/faehigkeiten_konzepte_2026-12/` (Bögen 07 und 10, `auswahl.html`); Doku Formen & Elemente, Progression & Builds, Roadmap, Zauber & Passiva, Bugs & Ideen, DECISIONS.
-
-### 2026-12-12 · Claude · K62: Konzeptbögen der fünf passiven Formen
-- Zweiter Teil desselben Auftrags: Aura, Schild, Begleiter, Schritt und Wall mit je drei Vorschlägen je Element (31 Zeilen, 93 Vorschläge), neun gebaute Fähigkeiten zum Vergleich; der Bebenschritt steht auch beim Schritt zur Wahl. Zusammen 15 Bögen, 102 Zeilen, 306 Vorschläge; `auswahl.html` deckt alle ab. Drei weitere Namen umbenannt (Komet, Rückenwind, Sturmauge sind vergeben).
-- Tests: docs PASS. Nichts gebaut, kein GML geändert.
-- Dateien: `tests/tools/art/ability_concepts/` (`kit.py` Begleiterskizzen und Helfer, `build.py`, neu `f_aura.py`, `f_schild.py`, `f_begleiter.py`, `f_schritt.py`, `f_wall.py`), `FirstGame_ArtPack/vfx/faehigkeiten_konzepte_2026-12/` (Bögen 11–15, `auswahl.html`); Doku Formen & Elemente 4, Roadmap, Assets & Pipeline, Bugs & Ideen, DECISIONS.
-
-### 2026-12-12 · Claude · K62: Konzeptbögen der zehn aktiven Formen, drei Vorschläge je Fähigkeit
-- Auftrag des Nutzers: zu allem drei Konzeptbilder, zuerst die Grundformen; jede Form und jede Kombination mit einem Element wird eine eigenständige Fähigkeit mit Fantasienamen, die Elemente behalten ihr Thema, unterscheiden sich aber stark (kein „Feuerblitz“ als Kopie des Kettenblitzes). Neuer Grundsatz in [[Formen & Elemente]] 1, ersetzt „Faden und Handschrift“ ([[DECISIONS]]).
-- Zehn Bögen (Geschoss bis Beschwörung): 71 Zeilen mit je drei Vorschlägen A, B, C (213 Vorschläge mit Namen und Beschreibung), neun gebaute Fähigkeiten zum Vergleich; Sturmtotem, Seelenernte und Bebenschritt als „bleibt wie heute“ mit zur Wahl. Auswahlseite `auswahl.html` zum Anklicken. Neun Namen umbenannt, weil sie im Spiel vergeben sind. Nichts gebaut, kein GML geändert.
-- Tests: docs PASS; Build-Suiten nicht nötig (nur Werkzeug, Bilder, Doku). Offen: Auswahl des Nutzers, passive Formen.
-- Dateien: `tests/tools/art/ability_concepts/` (neu: `kit.py`, `board.py`, `page.py`, `build.py`, zehn `f_<form>.py`), `tests/tools/assets/art_paths.py`, `FirstGame_ArtPack/vfx/faehigkeiten_konzepte_2026-12/`; Doku Formen & Elemente, Progression & Builds, Roadmap, Assets & Pipeline, Zauber & Passiva, Bugs & Ideen, DECISIONS.
-
-### 2026-12-12 · Claude · Drache 3D: offene Optikpunkte behoben, harte Kante der Welt
-- Auftrag „Bearbeite alle offenen Punkte“ (Liste aus [[Bugs & Ideen]] „Drache 3D“): feines Ballnetz für Feuerball, Einschlag und Wolken; Staub- und Rauchwände fransen oben aus; Ringbänder 2 Einheiten über dem Boden mit Glutbett (vorher z-Fighting); Kessel aus vier geflochtenen Feuerbändern; Front des Feuerbogens als überrollende Wand; brennender Boden aus schmalen, einzeln flackernden Zungen, Felder des Schachbretts gefüllt (ohne Reihen); Pole der feinen Kugel seitlich; Felsen größer und glühender; Flügelsturm mit leuchtenden Windsträhnen. Landung und Himmelsbrand im Flug aufgenommen.
-- Harte Helligkeitskante der Welt: Ursache war die Grundfläche des südlichen Randblocks im Mondschatten über offenem Boden; der Mondschatten entsteht jetzt nur aus den abgewandten Kanten. Ein weicher Streifen jenseits des Südrands bleibt offen ([[Bugs & Ideen]]).
-- Tests: Stufe 3 PASS (regression 628, feature 1303, boss 287, level 46, visual 30, world 169; docs, effects, anchors, static); Aufnahmen `dragonfilm` PASS; Prüfer `qa` und `visual-qa` (Befunde behoben oder in [[Bugs & Ideen]]).
-- Dateien: `scripts/boss3d`, `scripts/dragon3d`, `shaders/sh_boss3d` (vsh, fsh), `scripts/world3d` (`w3_shade_build`), `tests/scene_harness.gml`; Doku Bosse, Welt 3D, Tests & QA, Bugs & Ideen.
-
-### 2026-12-12 · Claude · Drache: alter 2D-Code gelöscht
-- Zweiter Teil des Auftrags: alle Pixelbilder des Drachen, die seit 11.12. abgeschaltet waren, sind gelöscht (Flächen und Warnungen in `hazard_looks`, Tiefenbilder in `hazard_depth` samt `hzd_draw`, `dragon_encounter_draw` und die Bilder in `dragon_encounter`, `vfx_fire_tongue`/`vfx_fire_strip`, Drachenzweige in `boss_choreo`, `fx_attacks`, `fx_world`, Kennung `dragon` der Geometrie); Liste in [[Bosse]] „Drache als 3D-Körper“. Spielverhalten unverändert.
-- Tests: Kompilieren PASS; docs, effects, anchors, static PASS (Aufräumen, Build-Suiten nicht erneut). Prüfer `qa`: zwei Doku-Zeilen, eine übrige Kennung und ein toter Staubzweig in `fx_attacks` nachgezogen.
-- Dateien: `scripts/hazard_depth`, `hazard_looks`, `boss_choreo`, `boss_framework_v2`, `boss_hazards_v2`, `hazard_fx`, `dragon_encounter`, `dragon_boss`, `fx_world`, `fx_attacks`, `dragon_ultimate`, `objects/ObjectController/Draw_73.gml`, `tests/scene_harness.gml`, `tests/tools/vfx/effect_exceptions.json`; Doku Bosse, Telegraphs, Licht/Wetter/Effekte, Effekt-Bestand, Boss-Design, Fähigkeiten/VFX.
