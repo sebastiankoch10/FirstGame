@@ -1,6 +1,6 @@
 ---
 tags: [system, grafik, charaktere]
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Charaktergrafik
 
@@ -24,6 +24,28 @@ Die vier Spielfiguren (Schwertmeister, Arkanistin, Waldläufer, seit 29.11. Samu
 - `tests/tools/characters/alternate_delivery.py`: Quellaudit, technischer Zuschnitt, Export und `--check-export`; `--prepare --preview` erzeugt Körper-PNGs/Prüffilme, `--weapons` die Waffenteile. Quellpfade: `CHARACTER_ALTERNATES_DESIGNS` und `CHARACTER_ALTERNATES_ANIMATION` in `tests/tools/assets/art_paths.py`. Das Bildwerkzeug zeichnet Posen; der Export erzeugt keine Bewegungsposen.
 - C bewahrt malerische RGBA-Farben; Arkanistin/Fuchs A erhalten eine Palette je Figur und harte Transparenz. Tatsächliche Zuschnitte verwenden, keinen alten Raster-/48-Farben-Importer darüberlaufen lassen. Ursprung, Maßstab, Phasen und unvermessene Griffanker sind ausdrücklich als Kalibrierungsdaten bzw. offen ausgewiesen. Soll: [[Klassen]] 2, Stilausnahme: [[Visuelles Leitbild & Animation]] 2a.
 
+## Neue Optiken im Spiel (K65, 14.12.2026)
+Nutzer: alle neuen Optiken in jedem Level, je Klasse neben der bisherigen wählbar, nie im alten Pixelraster. Soll: [[Visuelles Leitbild & Animation]] 4.4.
+- **Import:** `python tests/tools/characters/import_alternates.py [--check | --measure PNG]`.
+  - Erzeugt `spr_alt_<actor>_<aktion>_<richtung>`: fünf gezeichnete Richtungen mit je 8 Bildern; Actor `hero`, `ranger`, `samurai`, `arcanist`, `fox`.
+  - Die gemalten Optiken C werden einmal auf 2 Bildpixel je Spieleinheit gebracht (Held 0,957, Waldläufer 0,914, Samurai 0,936). Ihre Farbe wird in den durchsichtigen Rand gezogen, damit die Filterung keine dunkle Kante zeigt.
+  - Texturgruppen `Figur_Alt_Held`, `_Waldlaeufer`, `_Samurai` mit Mipmaps und `Figur_Alt_Arkanistin`. Arkanistin A und Fuchs bleiben 1:1.
+  - Morgensternteile `spr_alt_flail_ball` (8 Rollbilder), `_link_flat`, `_link_edge`.
+  - Erzeugtes Skript `scripts/alt_figures`: `alt_grip(aktion, richtung, bild)` liefert den Griffring des Helden als x, y und „gesehen“. In 428 von 800 Bildern ist er gemessen; sonst wird er geschätzt, läuft mit dem Körper mit und liegt am Körper. `alt_contact(actor, aktion)` liefert das Trefferbild (3, laut den Phasen der Lieferung).
+- **Laufzeit:** `scripts/player_looks`.
+  - Die Wahl je Klasse steht in `firstgame_settings.ini` `[Figuren]` (1 neu, 0 bisherig); voreingestellt ist die neue Optik.
+  - `player_alt_asset`: jede Klasse hat eigene Hits 1–9. Der Held dreht sich bei Hit 4–6 im Wirbel (`wirbel_run` beim Laufen). Die Samurai schlägt Hit 4–6 im Lauf mit `_run` und lädt in der Haltepose des Finales mit `charge`.
+  - `player_body_draw` zeichnet den Körper; `player_portrait` liefert das Menübild.
+  - `player_initialize_artpack` prüft alle Sprites der Optik und lädt ihre Texturgruppe vor.
+- **Scharf statt Raster:** Held, Waldläufer und Samurai C zeichnet die scharfe Zeichenebene in Ausgabeauflösung ([[Rendering & Pixelraster]]). Arkanistin A und Fuchs zeichnet die Pixelebene.
+- **Morgenstern** (`scripts/alt_flail`):
+  - Kette aus 5 Gliedern zu je 6 Einheiten und eine Kugel am Griffring, mit Schwerkraft und Bodenreibung (nur Darstellung).
+  - Bei Hit 1–3 und 7–9 zieht der Schlag die Kugel von hinter der Schulter durch die Angriffsrichtung; beim Trefferbild ist sie am Boden. Jeder neue Hit schwingt von der anderen Seite. Im Wirbel kreist sie auf Hüfthöhe.
+  - Teile nördlich der Figur liegen hinter ihr. Ist der Griffring in der Pose verdeckt, beginnt die Kette hinter dem Körper.
+- **Fuchs A** (`fox_alt_pose` in `scripts/arcanist_fox`): eigene Pose zu jedem Hit über die ganze Rolle. Nach 2,5 s Stehen setzt er sich. Sonst gilt das Bild des bisherigen Zustands, auf 8 Bilder gestreckt.
+- **Auswahl:** Auf der Karte der Charakterauswahl wechseln Links/Rechts (A/D, Steuerkreuz) oder ein Klick auf die Zeile „Optik“ die Optik der markierten Klasse. Das Talentmenü zeigt die gewählte Optik.
+- **Tests:** Suite `visual`. Sie prüft alle Aktionen der neuen Optik in fünf Richtungen mit 8 Bildern, die Wahl von Hit 5 im Laufen und die scharfe Ebene in Ausgabebreite. Ihr Weltbild enthält die scharfe Ebene.
+
 ## Wichtige Dateien
 - **Sprites:** `spr_fg_<actor>_<zustand>_<richtung>`
   - Actor `swordsman` (unbenutzt), `ranger` aus diesem Import; `hero`, `arcanist` mit Fuchs `fox` und `samurai` von Codex (unten). Der Actor `mage` ist seit 10.12. entfernt.
@@ -33,7 +55,7 @@ Die vier Spielfiguren (Schwertmeister, Arkanistin, Waldläufer, seit 29.11. Samu
 - **Laufzeit:** `scripts/player_artpack`
   - `player_actor(class)`, `player_actions(actor)`, `player_drawn_direction(dir)` (Richtung und Spiegelung), `player_visual_asset(actor, aktion, richtung, stufe)`, `player_visual_direction(winkel)`.
   - `player_motion_life`: Streckung beim Absprung, Stauchung bei der Landung, Neigung in die Bewegung (nur Darstellung).
-- **Zeichenstellen:** `objects/ObjectPlayer/Draw_0` (Spielfigur, Tod mit der Todesanimation), `objects/ObjectMainMenu/Draw_64` (Figur in der Charakterauswahl, Maßstab 2).
+- **Zeichenstellen:** `objects/ObjectPlayer/Draw_0` (Spielfigur über `player_body_draw`, Tod mit der Todesanimation; gemalte Optiken in `scripts/fine_layer`), `title_draw` in `scripts/title_menu` (Figur in der Charakterauswahl in der gewählten Optik).
 - **Item-Icons:** `spr_item_icons_<actor>` (20 Bilder, Bild = Slot·4 + Stufe; 2026-11 aus den Ausrüstungsteilen der alten Figuren gerendert), `equipment_item_icon` und `equipment_item_tier` in `scripts/equipment`.
 - **Import:** `python tests/tools/characters/import_character_models.py [--check] [--report] [--sheet PNG]`.
 - **Tests:** Suite `visual` (`tests/visual_harness.gml`: alle Zustände in acht Richtungen, Standhöhe im Spiel gemessen, Kontaktbogen), Suite `feature` (Sprites, Spiegelung, Angriffsstufen), Suite `classes` (Ursprünge).

@@ -25,7 +25,7 @@ global.w3_nav_on=false; // true while the way field of the horde exists (w3_nav_
 global.w3_data=undefined; // floor plan data of the world of the running level (w3_level)
 
 function w3_blendmode(_m) {
-    if(global.w3_draw) {
+    if(global.w3_draw || global.fine_pass) { // the sharp layer of the painted figures, also outside 3D (scripts/fine_layer)
         if(_m==bm_normal){gpu_set_blendmode_ext_sepalpha(bm_src_alpha,bm_inv_src_alpha,bm_one,bm_inv_src_alpha);return;}
         if(_m==bm_add){gpu_set_blendmode_ext_sepalpha(bm_src_alpha,bm_one,bm_zero,bm_one);return;}
     }
@@ -929,9 +929,9 @@ function w3_effects_begin() {
 }
 /// Readability layer (ObjectController Draw End, after the light, Leitbild G5): the part of the hero that a wall hides
 /// shows as a flat, bright silhouette. Only the depth test is turned around, so nothing is drawn where the figure is
-/// in plain view; the light does not dim it.
+/// in plain view; the light does not dim it. A painted look draws its silhouette in the sharp layer (fine_behind).
 function w3_hero_behind() {
-    with(ObjectPlayer)if(variable_instance_exists(id,"fx_draw") && is_struct(fx_draw) && sprite_exists(fx_draw.spr)) {
+    with(ObjectPlayer)if(!(variable_instance_exists(id,"visual_fine") && visual_fine) && variable_instance_exists(id,"fx_draw") && is_struct(fx_draw) && sprite_exists(fx_draw.spr)) {
         gpu_set_ztestenable(true);gpu_set_zfunc(cmpfunc_greater);gpu_set_fog(true,make_color_rgb(150,230,240),0,0);
         w3_up(x,y);draw_sprite_ext(fx_draw.spr,fx_draw.frame,fx_draw.x,fx_draw.y,fx_draw.xs,fx_draw.ys,0,c_white,.62);
         gpu_set_fog(false,c_white,0,0);gpu_set_zfunc(cmpfunc_lessequal);gpu_set_ztestenable(false);
@@ -1064,6 +1064,7 @@ function w3_capture(_file,_full=false) {
     if(surface_exists(W.out))draw_surface_stretched(W.out,0,0,w,h);
     gpu_set_blendmode_ext(bm_one,bm_inv_src_alpha);gpu_set_texfilter(false);
     draw_surface_stretched(application_surface,0,0,w,h);
+    fine_present(0,0,w,h); // the painted figure of the sharp layer (scripts/fine_layer)
     gpu_set_blendmode(bm_normal);surface_reset_target();
     surface_save(s,_file);surface_free(s);
 }

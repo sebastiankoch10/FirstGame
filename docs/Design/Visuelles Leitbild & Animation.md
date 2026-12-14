@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, grafik, animation, referenz]
-updated: 2026-12-13
+updated: 2026-12-14
 status: verbindlich (Fachgebiet Art Direction, Darstellung, Animationsqualität)
 ---
 # Visuelles Leitbild & Animation
@@ -211,10 +211,16 @@ Rang 2 unter [[Leitbild]]. Die Technik (wie es gebaut wird) steht in [[Technisch
 
 ### 4.4 Neuer Standard im Probelevel „Tempel (Probe)“ (Nutzer 14.12.2026)
 
-Gilt nur im Probelevel ([[Roadmap & Vertical Slice]] K66); alle übrigen Level folgen weiter 4.2 und 4.3. Überzeugt die Probe den Nutzer, ersetzt dieser Abschnitt 4.2 für das ganze Spiel ([[Leitbild]] G8).
+Gilt im Probelevel ([[Roadmap & Vertical Slice]] K66); alle übrigen Level folgen weiter 4.2 und 4.3, mit einer Ausnahme: den neuen Optiken der Spielfiguren (unten). Überzeugt die Probe den Nutzer, ersetzt dieser Abschnitt 4.2 für das ganze Spiel ([[Leitbild]] G8).
+
+**Neue Optiken der Spielfiguren in jedem Level (Nutzer 14.12.2026):** Die Optiken vom 13.12. (Held, Waldläufer und Samurai C, Arkanistin A mit Fuchs) sind in jedem Level spielbar und je Klasse in der Charakterauswahl neben der bisherigen wählbar. Voreingestellt ist die neue Optik.
+- Die gemalten Optiken C werden nie in das 960×540-Raster verkleinert. Eine scharfe Zeichenebene zeichnet sie in Bildschirmauflösung über das Spielbild, mit demselben Licht. Wände und Säulen verdecken sie wie bisher, dahinter zeigt sich die helle Silhouette.
+- Bis zur Umstellung des ganzen Spiels liegt die eigene Figur damit immer vor Gegnern und Effekten der Pixelebene. Neben ihr stehen in den übrigen Leveln weiter Pixelgegner. Das ist bis zur Umstellung bewusst so.
+- Arkanistin A und ihr Fuchs sind Pixel-Art und bleiben im Raster wie die bisherigen Figuren.
+- Der Morgenstern des Helden C ist nur Aussehen: Kette und Kugel werden im Spiel simuliert, Treffer, Reichweite und Takt bleiben die bisherigen.
 - **Kein Pixelraster.** Figuren, Gegner, Bosse, Effekte und Kleinteile sind gemalt, malerisch-körperhaft wie die Zusatzoptiken C vom 13.12. RGBA mit weichen Kanten, keine Palettenreduktion, keine harte Transparenz.
 - **Ein Maßstab für alles: 2 Bildpixel je Spieleinheit** (`native_to_world` 0,5). Auf Full HD erscheint jedes Bild 1:1. Auf 1440p und 4K wird es weich hochgerechnet (1,33- bzw. 2-fach). Die Figuren vom 13.12. liegen mit 2,09 bis 2,19 Bildpixeln je Einheit nah daran und werden beim Einbau leicht verkleinert.
-- **Darstellung:** Eine eigene Zeichenebene in Bildschirmauflösung mit weicher Filterung und Mipmaps ersetzt im Probelevel die 960×540-Fläche. Die 3D-Welt bleibt unverändert. Billboards behalten den Abstandsausgleich (4.3), jetzt in Bildpixeln statt Artpixeln.
+- **Darstellung:** Eine eigene Zeichenebene in Bildschirmauflösung mit weicher Filterung und Mipmaps ersetzt im Probelevel die 960×540-Fläche. Für die Spielfiguren gibt es sie seit dem 14.12. schon in jedem Level ([[Rendering & Pixelraster]]). Die 3D-Welt bleibt unverändert. Billboards behalten den Abstandsausgleich (4.3), jetzt in Bildpixeln statt Artpixeln.
 - **Keine Mischung:** Im Probelevel erscheint keine Pixel-Art. Was dort nicht im neuen Standard vorliegt, ist dort nicht erhältlich.
 - **Inhalt der Probe:**
   - Welt: der Tempel (Level 2).

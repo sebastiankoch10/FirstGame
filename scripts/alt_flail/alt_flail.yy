@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"alt_flail",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"alt_flail",
+  "parent":{
+    "name":"Kern_und_Spieler",
+    "path":"folders/Skripte/Kern_und_Spieler.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

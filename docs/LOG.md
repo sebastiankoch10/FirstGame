@@ -4,6 +4,16 @@ updated: 2026-12-14
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-14 · Claude · K65 · Neue Figuren in jedem Level
+- Die gemalten Aussehen C erscheinen in jedem Level und sind je Klasse wählbar; das neue ist voreingestellt. Sie liegen auf einer eigenen scharfen Ebene (`fine_layer`), nicht im 960×540-Raster. Der Morgenstern pendelt an einer Kette (`alt_flail`).
+- Importiert hat `tests/tools/characters/import_alternates.py` 533 Sprites `spr_alt_*` und `scripts/alt_figures`.
+- Geänderte Dateien:
+  - neu: `scripts/player_looks`, `fine_layer`, `alt_flail`;
+  - geändert: `render_pipeline`, `world3d`, `player_artpack`, `fx_character`, `abilities_v3`, `arcanist_fox`, `menu_v3`, `title_menu`, `ObjectPlayer`, `ObjectController/Draw_73`, `tests/visual_harness.gml`;
+  - Doku: [[Leitbild]] G8, [[Visuelles Leitbild & Animation]] 4.4, [[Charaktergrafik]], [[Rendering & Pixelraster]], [[Welt 3D]], [[Spieler & Bewegung]], [[Spielstände & Titelmenü]].
+- Aufnahmen außerhalb der 3D-Welt (`scene_harness`, `boss_harness`) speichern die scharfe Figur jetzt mit (`fine_capture`). Die Effektregeln führen die neuen Figurfunktionen als Ausnahme „bleibt“.
+- Tests Stufe 3 PASS: regression 628, feature 1492, boss 423, level 46, visual 41 und world 175 Prüfungen, docs, static, anchors; effects PASS nach den neuen Ausnahmen. Kampfaufnahme PASS, `visual-qa` ohne harten Befund (Punkt 6 in [[Bugs & Ideen]]).
+
 ### 2026-12-14 · Claude · Waldmusik von Codex eingebaut
 - `mus_fg_level1_main` ist jetzt „Mondpilzpfad“ (137,1 s) und `mus_fg_level1_phase25` „Das Tor im Nebel“ (68,6 s), unverändert aus `Audio/Music/wald_2026-12/`. Die Dauer steht in der `.yy`.
 - Die Prototypen vom 29.11. und das Werkzeug `Audio/Sources/build_level1_music.py` sind entfernt, ebenso der Pfad in `art_paths.py`. Hörprobe offen.

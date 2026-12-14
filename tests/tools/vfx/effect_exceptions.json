@@ -26,13 +26,8 @@
    "status": "bleibt",
    "grund": "Figur und ihr Nachbild"
   },
-  "abilities_v3.ab3_draw": {
-   "max": 1,
-   "status": "Einbau offen",
-   "grund": "seele (von Codex geliefert 06.12., Paket 2)"
-  },
   "abilities_v3.ab3_field_draw": {
-   "max": 14,
+   "max": 11,
    "status": "Einbau offen",
    "grund": "flaeche, einschlag, kernblitz, ring_nova, Bausteine"
   },
@@ -116,6 +111,11 @@
    "status": "bleibt",
    "grund": "Gegenstand der Welt, kein Angriffseffekt (später Codex)"
   },
+  "fine_layer.fine_light": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Licht der Welt auf der gemalten Figur (K65)"
+  },
   "forms.fm_glow": {
    "max": 1,
    "status": "Technik (Claude)",
@@ -126,8 +126,13 @@
    "status": "Technik (Claude)",
    "grund": "K54 Formen „Kern mit Schwarm“: ein Stapel Weltpixel je Bild (Konzeptbilder 10.12.2026)"
   },
+  "forms.fm_q": {
+   "max": 1,
+   "status": "Technik (Claude)",
+   "grund": "K54 Formen: derselbe Stapel, in Pakete von 480 Ecken geteilt (der Runner zeichnet nur etwa 1000 Ecken je Primitiv)"
+  },
   "fx_attacks.fx_attacks_draw": {
-   "max": 6,
+   "max": 3,
    "status": "bleibt",
    "grund": "Licht, Wetter, Nachbearbeitung"
   },
@@ -337,11 +342,6 @@
    "grund": "flammenteppich (von Codex geliefert 06.12., Paket 1)"
   },
   "hazard_looks.hz_pre_lane": {
-   "max": 1,
-   "status": "Einbau offen",
-   "grund": "flammenteppich (von Codex geliefert 06.12., Paket 1)"
-  },
-  "hazard_looks.hz_pre_render": {
    "max": 1,
    "status": "Einbau offen",
    "grund": "flammenteppich (von Codex geliefert 06.12., Paket 1)"
@@ -580,11 +580,6 @@
    "max": 2,
    "status": "bleibt",
    "grund": "Markierung"
-  },
-  "forms.fm_q": {
-   "max": 1,
-   "status": "Technik (Claude)",
-   "grund": "K54 Formen: derselbe Stapel, in Pakete von 480 Ecken geteilt (der Runner zeichnet nur etwa 1000 Ecken je Primitiv)"
   }
  },
  "scales": {
@@ -592,11 +587,6 @@
    "max": 1,
    "status": "bleibt",
    "grund": "Figur, Gegenstand oder HUD"
-  },
-  "ObjectPlayer/Draw_0": {
-   "max": 2,
-   "status": "bleibt",
-   "grund": "Figur und ihr rotes Treffer-Blinken als flache Silhouette (09.12.2026)"
   },
   "ObjectSkeletonRemains/Draw_0": {
    "max": 1,
@@ -607,6 +597,11 @@
    "max": 1,
    "status": "bleibt",
    "grund": "Nachbild der Figur (Trugbild)"
+  },
+  "alt_flail.alt_flail_draw": {
+   "max": 2,
+   "status": "bleibt",
+   "grund": "Figur: Kette und Kugel des Morgensterns im Maßstab der gemalten Figur (K65)"
   },
   "arcanist_fox.fox_draw": {
    "max": 1,
@@ -637,6 +632,16 @@
    "max": 4,
    "status": "bleibt",
    "grund": "Figur, Gegenstand oder HUD"
+  },
+  "fine_layer.fine_behind": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Figur: Umriss hinter Wänden (K65)"
+  },
+  "fine_layer.fine_decoy_draw": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Figur: Nachbild des Geisterschritts (K65)"
   },
   "form_schild.fm_schild_draw": {
    "max": 1,
@@ -672,6 +677,11 @@
    "max": 2,
    "status": "bleibt",
    "grund": "Figur, Gegenstand oder HUD"
+  },
+  "player_looks.player_body_draw": {
+   "max": 2,
+   "status": "bleibt",
+   "grund": "Figur im Maßstab ihres Aussehens (K65)"
   },
   "reactions.rx_sheet_draw": {
    "max": 1,

@@ -1,6 +1,6 @@
 ---
 tags: [system, darstellung]
-updated: 2026-12-10
+updated: 2026-12-14
 ---
 # Rendering & Pixelraster
 
@@ -16,6 +16,11 @@ Jedes Grafikpixel erscheint gleich groß: Die Welt wird in eine 960×540-Fläche
   - `render_window_default`, `render_set_fullscreen` (speichert `[Grafik] vollbild` in `firstgame_settings.ini`).
   - `global.render_info`: Skalierung, Modus und Zielrechteck der letzten Ausgabe.
   - **3D-Level (seit 05.12., [[Welt 3D]]):** zwei Ebenen. `render_present` ruft zuerst `w3_present` (die 3D-Welt in voller Ausgabeauflösung) und legt dann die App-Surface mit Figuren und Effekten darüber (960×540, durchsichtiger Hintergrund, vormultipliziert `bm_one, bm_inv_src_alpha`). Die Pixelebene bleibt im Raster; die Welt ist bewusst feiner.
+- **Scharfe Zeichenebene (seit 14.12., K65, `scripts/fine_layer`):** Die gemalten Optiken der Spielfiguren ([[Charaktergrafik]]) kommen nie in die 960×540-Fläche.
+  - `fine_draw` (ObjectController Draw End, direkt nach `atmosphere_draw`) zeichnet Nachbilder, Morgenstern und Körper in eine Fläche in Ausgabegröße (höchstens 3840 breit, `render_out_rect`).
+  - Kamera, Tiefe von Wänden und Säulen (wie `w3_layer_begin`) und Lichtkarte sind dieselben wie in der Pixelebene. Danach folgt die helle Silhouette hinter Wänden (`fine_behind`).
+  - `fine_present` legt die Fläche in `render_present` und `w3_capture` vormultipliziert über die Pixelebene. Außerhalb der 3D-Welt speichert `fine_capture` beide Ebenen für Aufnahmen (`scene_harness`, `boss_harness`). Die Figur liegt damit immer vor Gegnern und Effekten der Pixelebene.
+  - In der Pixelebene bleibt von ihr nur, was um sie liegt: Schatten, Ring, Hüllen, Fuchs und Lebensbalken. `global.fine_pass` lässt `w3_blendmode` die Deckung im Alpha behalten.
 - Objekt `ObjectRender` (persistent): Create, Raumstart, Post-Draw. Das Hauptmenü legt es an.
 - `objects/ObjectPlayer/Step_0.gml`: Kamera auf ganzen Weltpixeln.
 - **Seit 26.11. abends** `scripts/render_fx` mit den Shadern `sh_fx_bright`, `sh_fx_blur` und `sh_fx_composite`. Details: [[Technische Architektur]] R4.

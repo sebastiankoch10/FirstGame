@@ -1,6 +1,6 @@
 ---
 tags: [system, spieler]
-updated: 2026-12-10
+updated: 2026-12-14
 ---
 # Spieler & Bewegung
 
@@ -23,6 +23,7 @@ Steuerung, Bewegung, Sprung, Sturz, Slide und Ausweichrolle, Treffer am Spieler,
   - `player_contact`
 - `scripts/player_artpack`: die Figuren von Codex (seit 29.11. die einzigen; alte Figuren und Vorschau entfernt), Sprites `spr_fg_<swordsman|mage|ranger>_<zustand>_<richtung>` in fünf gezeichneten Richtungen, die drei rechten gespiegelt (`player_visual_asset`, `player_drawn_direction`, `player_visual_direction`). Einzelheiten und Import: [[Charaktergrafik]].
   - Animation in `ObjectPlayer/Step_0`: seit 29.11. für alle Klassen gleich, also auch der Schwertmeister mit Laufanimation nach 0,45 s Bewegung und weichem Drehen durch die Richtungen; Tod mit der Todesanimation der Blickrichtung (`Draw_0`).
+  - Seit 14.12. (K65): Den Körper zeichnet `player_body_draw` ([[Charaktergrafik]], neue Optiken); `Draw_0` ruft ihn für Pixel-Optiken, die scharfe Zeichenebene für gemalte.
 - `scripts/spell_world_v2`: `scenery_resolve` und `scenery_point_blocked` (Kollision mit der Szenerie).
   - Seit 09.12. nur noch das 3D-Level: `scenery_point_blocked` fragt `w3_blocked` (Rand, Mauern, Säulen, Stämme, Teile der Fundorte; [[Welt 3D]]); Zellindex und Requisitenliste des 2D-Walds sind entfernt.
 

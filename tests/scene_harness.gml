@@ -28,7 +28,7 @@ function sc_world_capture() {
     if(!variable_global_exists("sc_shot") || global.sc_shot<0)return; // the video saves world and GUI together
     if(global.sc_saved==0)show_debug_message("SCENE app surface "+string(surface_get_width(application_surface))+"x"+string(surface_get_height(application_surface))+" window "+string(window_get_width())+"x"+string(window_get_height())+" view port "+string(view_wport[0])+"x"+string(view_hport[0])+" room "+room_get_name(room));
     var fn="sccapture-"+string_replace_all(string_format(global.sc_shot,4,0)," ","0")+".png";
-    if(w3_on())w3_capture(fn,SC_FULL);else surface_save(application_surface,fn); // 3D level: world plus pixel layer (scripts/world3d)
+    if(w3_on())w3_capture(fn,SC_FULL);else fine_capture(fn); // 3D level: world plus pixel layer (scripts/world3d); always with the sharp layer
     global.sc_saved++;global.sc_shot=-1;
 }
 function sc_class_index() {return SC_CLASS=="Mage" ? 1 : (SC_CLASS=="Ranger" ? 2 : (SC_CLASS=="Samurai" ? 3 : 0));}

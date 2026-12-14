@@ -382,7 +382,7 @@ function ab3_pv_draw(_pl) {
     // figure of the technique book (K46, Codex formen/moosgolem) in its drawn size: the Uralter Golem is not drawn at 1.5
     // any more (one pixel size, user 05.12.2026; a larger figure is asked from Codex), the body drawn by code is gone
     for(var i=0;i<array_length(S.golems);i++){var g=S.golems[i];if(g.hp>0)tech_form_draw("moosgolem",g.fmove>0 ? "laufen" : "stehen",g.x,g.y,tech_form_dir(g,270),g.age);}
-    if(S.decoy.t>0){draw_set_alpha(.35*clamp(S.decoy.t/.4,0,1));draw_sprite_ext(_pl.sprite_index,_pl.image_index,S.decoy.x,S.decoy.y,_pl.image_xscale,_pl.image_yscale,0,make_color_rgb(170,200,255),.35*clamp(S.decoy.t/.4,0,1));}
+    if(S.decoy.t>0 && !(variable_instance_exists(_pl,"visual_fine") && _pl.visual_fine)){draw_set_alpha(.35*clamp(S.decoy.t/.4,0,1));draw_sprite_ext(_pl.sprite_index,_pl.image_index,S.decoy.x,S.decoy.y,_pl.image_xscale,_pl.image_yscale,0,make_color_rgb(170,200,255),.35*clamp(S.decoy.t/.4,0,1));}
     draw_set_alpha(1);draw_set_color(c_white);
 }
 

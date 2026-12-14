@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"player_looks",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"player_looks",
+  "parent":{
+    "name":"Kern_und_Spieler",
+    "path":"folders/Skripte/Kern_und_Spieler.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

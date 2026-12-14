@@ -1,26 +1,36 @@
 ---
 tags: [handoff, status]
 updated: 2026-12-14
-agent: Codex
+agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Codex, 14.12.2026** · K66, Tempel (Probe), Grafiklieferung 5 von 5.
+**Zuletzt dran: Claude, 14.12.2026** · K65, neue Figuren in jedem Level. Danach folgt K66, der Einbau des Tempels (Probe).
 
 ## Stand
-- Die Aschebraut dreht sich aus der Arabeske über die Pirouette in die offene Haltung. Ein Schleierteil schwingt hinter der Figur und drei Glutrosen kreisen davor. [Vorschau](../FirstGame_ArtPack/probe_tempel_2026-12/vorschau.html) und [Lieferdaten](../FirstGame_ArtPack/probe_tempel_2026-12/lieferung.json). Siehe [[Assets & Pipeline]] 2.7 und [[Tests & QA]].
-- Alle fünf Grafiklieferungen sind abgelegt. Für den Einbau sind Kleinteile, der Laubpavian (Entwurf 02), Seidenkönigin, Glasheilige und Aschebraut bereit. Claude übernimmt den Einbau in die Probe. Plan in [[Roadmap & Vertical Slice]] K66. Keine Änderung am Spiel und kein Import durch Codex.
+- **K65 (Claude):** Die gemalten Aussehen C erscheinen in jedem Level. Je Klasse ist das Aussehen wählbar, das neue ist voreingestellt ([[Spielstände & Titelmenü]]). Gemalte Figuren laufen auf einer eigenen scharfen Ebene in Ausgabeauflösung, nie im alten 960×540-Raster ([[Rendering & Pixelraster]], [[Charaktergrafik]]). Arkanistin A und Fuchs bleiben Pixelbilder im Raster. Der Morgenstern hängt mit Kettenphysik an der Hand (reines Aussehen). Import: `tests/tools/characters/import_alternates.py` mit 533 Sprites.
+- **Waldmusik (Claude):** „Mondpilzpfad“, ab Minute 25 „Das Tor im Nebel“. Die Hörprobe steht aus; die Musik ist rund 5 dB leiser als vorher ([[Audio]]).
+- **K66 (Codex):** Alle fünf Grafiklieferungen für den Tempel liegen bereit. Kleinteile, Laubpavian (Entwurf 02), Seidenkönigin, Glasheilige und Aschebraut sind in der [Vorschau](../FirstGame_ArtPack/probe_tempel_2026-12/vorschau.html) und den [Lieferdaten](../FirstGame_ArtPack/probe_tempel_2026-12/lieferung.json) zu finden. Claude baut ein. Plan: [[Roadmap & Vertical Slice]] K66.
 
-- **Claude, 14.12.:** Die Waldmusik von Codex („Mondpilzpfad“, ab Minute 25 „Das Tor im Nebel“) ersetzt die alte Musik. Die Hörprobe im Spiel steht aus; die Musik ist rund 5 dB leiser als vorher ([[Audio]]).
-
-## Übergabe für den Einbau
-- `FirstGame_ArtPack/probe_tempel_2026-12/README.md` erläutert die Zuordnung. Maßstab 0,5. Monster mit fünf gezeichneten Richtungen, rechte Seite spiegeln, Schlagkontakt in Bild 04. Je Boss vier Hauptposen, vier Übergänge, vier Teile und vier Effektstücke mit je drei Ebenen. `replaces` verweist auf K64, `insert` kennzeichnet Übergänge. Zeiten und Trefferflächen bleiben beim Spiel.
-- `python tests/tools/art/temple_delivery.py --check-export` prüft die komplette Lieferung. Die Aufnahmen der Posen und Ebenen liegen in `quellen/`.
+## Übergabe für den Einbau (K66)
+- `FirstGame_ArtPack/probe_tempel_2026-12/README.md` erläutert die Zuordnung:
+  - Maßstab 0,5.
+  - Monster haben fünf gezeichnete Richtungen; die rechte Seite wird gespiegelt. Der Schlagkontakt liegt in Bild 04.
+  - Jeder Boss hat vier Hauptposen, vier Übergänge, vier Teile und vier Effektstücke mit je drei Ebenen.
+  - Zeiten und Trefferflächen bleiben beim Spiel.
+- Die Lieferung prüft `python tests/tools/art/temple_delivery.py --check-export`.
 
 ## Prüfstand
-- Formatprüfung PASS für Schritt 5 mit 438 RGBA-Bildern in 63 Folgen. Drehung, Schleier, Rosen und Flammen in der Posen- und Ebenenfolge geprüft. Persönliche Abnahme offen.
-- Spieltests für diese reine Grafiklieferung NOT RUN. Die fünf K64-Bosse sind im bisherigen Standard eingebaut. Zuletzt Stufe 3 PASS nach Wiederholung des Feature-Tests ([[Bugs & Ideen]]).
+- **K65:**
+  - Kompilieren PASS. `visual` PASS mit 41 Prüfungen.
+  - Kampfaufnahme mit dem Schwertkämpfer PASS: 150 Bilder, 5 Ketten.
+  - Prüfer `qa`: keine belegbaren Fehler.
+  - Stufe 3 PASS (alle Suiten).
+  - `visual-qa`: kein harter Befund. Zwei unklare Punkte zu Schatten und Licht stehen in [[Bugs & Ideen]].
+  - Persönliche Abnahme offen.
+- **K66-Lieferung:** Formatprüfung PASS mit 438 RGBA-Bildern in 63 Folgen. Spieltests NOT RUN.
 
 ## Offen (Information)
-- Der Rechner startete unter paralleler Testlast zweimal unerwartet neu. Testläufe einzeln.
-- Fremde Änderungen an Projektdatei, Spawner, Berichten und dem Einbau der Spielfiguren bleiben erhalten. Kein Push.
+- K65: die Punkte (1) bis (6) in [[Bugs & Ideen]]. Den Morgenstern als eigene Spielweise gibt es noch nicht (Punkt 34).
+- Der Rechner startete unter paralleler Testlast zweimal neu. Testläufe nur einzeln.
+- Fremde Änderungen an Projektdatei (IDE-Sortierung), Spawner, Berichten und `QA/data` bleiben erhalten. Kein Push.

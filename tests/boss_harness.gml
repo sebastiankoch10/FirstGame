@@ -422,7 +422,7 @@ function bh_world_capture() {
     if(!variable_global_exists("bh_world_shot") || global.bh_world_shot=="")return;
     if(surface_exists(application_surface)){
         var file="bhcapture-"+global.bh_world_shot+".png";
-        if(w3_on())w3_capture(file);else surface_save(application_surface,file);
+        if(w3_on())w3_capture(file);else fine_capture(file);
     }
     global.bh_world_shot="";
 }

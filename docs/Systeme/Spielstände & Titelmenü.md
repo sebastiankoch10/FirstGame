@@ -1,6 +1,6 @@
 ---
 tags: [system, ui, progression, speichern]
-updated: 2026-12-11
+updated: 2026-12-14
 ---
 # Spielstände & Titelmenü
 
@@ -20,6 +20,7 @@ Drei Spielstände mit automatischem Speichern, die Erfahrung des Spielstands (Ko
   - Testhilfe: `savegame_bonus` (Testpunkte geben oder zurücknehmen, Titel-Talentbildschirm).
 - `scripts/title_menu/title_menu.gml` (läuft in `ObjectMainMenu`, Step und Draw rufen nur `title_step` / `title_draw`):
   - Modi über `menu_mode`: `splash` (Ladebildschirm, entpackt die Texturseiten zügig, mindestens 1,2 s), `slots`, `main`, `characters`, `levels`, `talents`, `settings`; Testmodus und Review-Center behalten ihre Bildschirme. Die Kontokarte im Hauptmenü (`title_account_draw`, seit K57 wieder 236 hoch) zeigt unter Stufe und Erfahrung die Kristalle der Elemente mit Bestand auf dem Elementarkonto, sonst „Noch keine Elemente gesammelt“.
+  - Charakterkarte (seit 14.12., K65): Links/Rechts oder ein Klick auf die Zeile „Optik“ wechselt die Optik der markierten Klasse (`title_look_rect`, `player_look_set`); das Bild zeigt die gewählte Optik ([[Charaktergrafik]]).
   - `title_start_mode` (Splash einmal je Programmstart im echten Spiel), `title_main_index` (Eintrag über den Anfang seiner Beschriftung finden), `title_note` (kurze Meldung, z. B. „Lauf gutgeschrieben“).
   - Zufall je Programmstart (seit 06.12.2026, [[DECISIONS]]): Beim Laden des Skripts ruft das echte Projekt `randomize()` auf (`game_project_name=="FirstGame"`). Testkopien und Simulationen heißen anders und behalten die feste Zufallsfolge von GameMaker.
   - Talente im Titel: `title_talents_open/class/close/step/draw` nutzen `talent_map_step` / `talent_map_draw` aus `scripts/talent_v3`; Reiter je Klasse. Testpunkte stehen seit 01.12. in der Werte-Spalte des Talentfensters (`talent_test_points`, Entwicklungs-Builds).

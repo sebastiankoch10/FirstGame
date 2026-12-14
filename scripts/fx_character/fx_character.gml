@@ -29,8 +29,9 @@ function fx_char_key() {
     var l2=max(.001,point_distance(0,0,dx,dy));
     return {col:col,k:max(.28,k),dx:dx/l2,dy:dy/l2};
 }
-/// Shader around the figure's draw (ObjectPlayer Draw). Returns true if set; pair with fx_char_end.
-function fx_char_begin(_pl,_spr,_xs) {
+/// Shader around the figure's draw (ObjectPlayer Draw). Returns true if set; pair with fx_char_end. _k: texels per
+/// world unit of the sprite (2 for the painted looks, so the rim keeps its width in the world).
+function fx_char_begin(_pl,_spr,_xs,_k=1) {
     if(vfx_quality()==0 || !shader_is_compiled(sh_fx_char) || !sprite_exists(_spr))return false;
     static u_step=shader_get_uniform(sh_fx_char,"u_step");
     static u_rim=shader_get_uniform(sh_fx_char,"u_rim");
@@ -38,6 +39,7 @@ function fx_char_begin(_pl,_spr,_xs) {
     var key=fx_char_key(),tex=sprite_get_texture(_spr,0),tw=texture_get_texel_width(tex),th=texture_get_texel_height(tex);
     var ox=clamp(round(key.dx*1.3),-1,1)*sign(_xs==0 ? 1 : _xs),oy=clamp(round(key.dy*1.3),-1,1);
     if(ox==0 && oy==0)oy=-1;
+    ox*=_k;oy*=_k;
     // one short white flash per hit burst: a new hit (timer jumps up) starts a 0.12 s flash at most every 0.4 s; with a
     // crowd hitting continuously the old timer kept the figure nearly white (recording 27.11.)
     var flash=variable_instance_exists(_pl,"fx_flash_left") ? clamp(_pl.fx_flash_left/.12,0,1)*.55*fx_flash_k() : 0; // timer runs on the game clock (fx_flash_tick)
@@ -105,11 +107,12 @@ function fx_dash_step(_pl,_dt,_dodge) {
         array_push(g,{x:_pl.x,y:_pl.y-_pl.jump_height,spr:d.spr,frame:d.frame,xs:d.xs,ys:d.ys,life:FX_DASH_LIFE});
     }
 }
-/// Drawn in the Draw event of the player, before the figure itself.
-function fx_dash_draw(_pl) {
+/// Drawn in the Draw event of the player, before the figure itself. _part: 0 everything, 1 only the speed lines, 2 only
+/// the afterimages (a painted look draws them in the sharp layer, scripts/fine_layer).
+function fx_dash_draw(_pl,_part=0) {
     if(!variable_instance_exists(_pl,"fx_dash"))return;
     var g=_pl.fx_dash,f=_pl.fx_dash_from,tint=make_color_rgb(150,205,255);
-    if(f.t>0) {
+    if(f.t>0 && _part!=2) {
         // speed lines from the start of the dash to the figure: thin, at fixed body heights, each a little shorter
         var k=clamp(f.t/FX_DASH_LIFE,0,1),hs=[-12,-25,-37,-49,-60],len=point_distance(f.x,f.y,_pl.x,_pl.y);
         if(len>6)for(var i=0;i<5;i++) {
@@ -118,7 +121,7 @@ function fx_dash_draw(_pl) {
             vfx_pixel_line(sx,sy,ex,ey,1,i mod 2==0 ? c_white : tint,(i mod 2==0 ? .7 : .55)*k);
         }
     }
-    if(array_length(g)>0) {
+    if(array_length(g)>0 && _part!=1) {
         gpu_set_fog(true,tint,0,0); // everything drawn now takes the one flat colour
         for(var i=0;i<array_length(g);i++) {
             var a=g[i],k=clamp(a.life/FX_DASH_LIFE,0,1);

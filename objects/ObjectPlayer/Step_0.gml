@@ -65,13 +65,18 @@ if(visual_action=="idle" || visual_action=="walk" || visual_action=="run") {
 
 var visual_direction = player_visual_direction(visual_direction_angle);
 
-var visual_name = "spr_fg_" + visual_actor + "_" + visual_action + "_" + visual_direction;
+// New looks (scripts/player_looks): the hero's spin and the Samurai's cuts 4-6 have a running variant, the Samurai's
+// finale a charging loop in its held pose
+var visual_moving=visual_alt && has_input,visual_charge=false;
+if(visual_alt && visual_actor=="samurai" && visual_action=="attack" && heavy_active(id)){var vt=heavy_hit_table(heavy.k);visual_charge=variable_struct_exists(vt,"charge") && heavy.clock>=heavy.starts[vt.hold] && heavy.clock<heavy.starts[vt.hold+1];}
+var visual_name = visual_prefix + visual_actor + "_" + visual_action + "_" + visual_direction;
 var visual_key = visual_name;
-if (visual_action == "attack") visual_key += "_" + string(attack_stage) + "_" + string(attack_hit);
+if (visual_action == "attack") visual_key += "_" + string(attack_stage) + "_" + string(attack_hit) + (visual_moving ? "_m" : "") + (visual_charge ? "_c" : "");
 
 if (visual_animation_key != visual_key) {
-    var visual_asset=player_visual_asset(visual_actor,visual_action,visual_direction,attack_stage,attack_hit);
+    var visual_asset=player_visual_asset(visual_actor,visual_action,visual_direction,attack_stage,attack_hit,visual_alt,visual_moving,visual_charge);
     visual_sprite_index=visual_asset.sprite; visual_mirror=visual_asset.mirror; visual_size=visual_asset.size; visual_hit=visual_asset.hit;
+    visual_alt_action=visual_asset.action; visual_alt_dir=visual_asset.dir;
     visual_animation_key = visual_key;
     visual_frame_index = 0;
 }
@@ -88,7 +93,8 @@ if (sprite_exists(visual_sprite_index)) {
 
     if (visual_action == "attack") {
         var attack_progress = 1 - clamp(attack_timer / max(1,attack_duration), 0, 1);
-        if(visual_hit>0)visual_frame_index=player_attack_frame(visual_frame_count,visual_hit); // own sheet of the hit: blow on contact
+        if(visual_charge)visual_frame_index=(visual_frame_index+10/max(1,room_speed)) mod visual_frame_count; // the Samurai charges her blade: a loop
+        else if(visual_hit>0)visual_frame_index=player_attack_frame(visual_frame_count,visual_hit); // own sheet of the hit: blow on contact
         else {
             visual_frame_index = clamp(floor(attack_progress * visual_frame_count), 0, visual_frame_count - 1);
             if(visual_actor=="ranger")visual_frame_index=clamp(floor(attack_progress*visual_frame_count*2),0,visual_frame_count-1);
@@ -110,6 +116,7 @@ if (sprite_exists(visual_sprite_index)) {
     visual_animation_key = visual_key;
 }
 if(visual_actor=="arcanist")fox_step(); // her fox follows and takes part in the auto hits (scripts/arcanist_fox)
+if(visual_alt && visual_actor=="hero")alt_flail_step(); // chain and ball of the hero's new look (scripts/alt_flail)
 
 var camera_x = clamp(x - VIEW_W / 2, 0, max(0, room_width - VIEW_W));
 var camera_y = clamp(y - VIEW_H / 2, 0, max(0, room_height - VIEW_H));

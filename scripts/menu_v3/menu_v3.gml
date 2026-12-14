@@ -122,8 +122,8 @@ function pause_button_label(_label) {
 // ---------------------------------------------------------------- character card (status, spells)
 function mv3_portrait(_cx,_feet,_scale) {
     if(!instance_exists(ObjectPlayer))return;
-    var spr=asset_get_index("spr_fg_"+player_actor(talent_class_key())+"_idle_down");
-    if(sprite_exists(spr))draw_sprite_ext(spr,0,round(_cx),round(_feet),_scale,_scale,0,c_white,1);
+    var pt=player_portrait(talent_class_key()); // the look chosen for the class (scripts/player_looks)
+    if(sprite_exists(pt.spr)){gpu_set_texfilter(pt.smooth);draw_sprite_ext(pt.spr,0,round(_cx),round(_feet),_scale*pt.k,_scale*pt.k,0,c_white,1);gpu_set_texfilter(false);}
 }
 function mv3_class_name() {return review_class_name(talent_class_key());}
 function mv3_hero_card(_x,_y,_w,_h) {

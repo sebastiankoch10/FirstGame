@@ -48,6 +48,13 @@ function title_step() {
     for(var i=0;i<count;i++)if(point_in_rectangle(mx,my,ui.x,ui.y+i*62,ui.x+ui.w,ui.y+i*62+ui.h))hover=i;
     if(hover>=0 && (ui_pointer_moved() || mouse_check_button_pressed(mb_left)))menu_index=hover; // a resting pointer does not undo the arrow keys / d-pad
     fg_audio_hover(previous_menu_index,menu_index);
+    // character card: left/right or a click on the line of the look switches the look of the marked class (scripts/player_looks)
+    if(menu_mode=="characters") {
+        var lr=title_look_rect(ui),side=keyboard_check_pressed(vk_left) || keyboard_check_pressed(vk_right) || keyboard_check_pressed(ord("A")) || keyboard_check_pressed(ord("D")) || pad_pressed("left") || pad_pressed("right");
+        if(side || (mouse_check_button_pressed(mb_left) && point_in_rectangle(mx,my,lr[0],lr[1],lr[2],lr[3]))) {
+            var lc=title_classes()[clamp(menu_index,0,3)];player_look_set(lc,!player_look_alt(lc));fg_sfx("ui_click");
+        }
+    }
     if(menu_mode!="main" && (keyboard_check_pressed(vk_escape) || pad_pressed("back"))) {
         fg_sfx("ui_back");
         menu_mode=menu_mode=="levels" ? "characters" : "main";
@@ -205,17 +212,25 @@ function title_draw() {
     if(menu_mode=="main")title_account_draw(ui);
     else if(menu_mode=="characters") {
         var descriptions=["Ausgeglichen - hohes Leben - Schwert","Sternenstab - maechtige Viererkombo","Waldbogen - schnelle Salven und Pfeilhagel","Nodachi - Schnitt, Stich und Faecher mit weiter Reichweite"];
-        var cx=round(gw*.74),cw=min(360,gw*.36),cy=ui.y;
-        mv3_card(cx-cw/2,cy,cw,300);
-        var portrait_sprite=asset_get_index("spr_fg_"+player_actor(title_classes()[clamp(menu_index,0,3)])+"_idle_down");
-        if(sprite_exists(portrait_sprite))draw_sprite_ext(portrait_sprite,0,cx,cy+200,2,2,0,c_white,1); // whole-number scale, every figure pixel stays a square
+        var cx=round(gw*.74),cw=min(360,gw*.36),cy=ui.y,cls=title_classes()[clamp(menu_index,0,3)];
+        mv3_card(cx-cw/2,cy,cw,340);
+        // the chosen look: a pixel figure at a whole-number scale (every figure pixel stays a square), a painted one smooth
+        var pt=player_portrait(cls);
+        if(sprite_exists(pt.spr)){gpu_set_texfilter(pt.smooth);draw_sprite_ext(pt.spr,0,cx,cy+200,2*pt.k,2*pt.k,0,c_white,1);gpu_set_texfilter(false);}
         mv3_ribbon(cx-cw/2+16,cy+14,cw-32,labels[clamp(menu_index,0,count-1)],26);
         draw_set_halign(fa_center);draw_set_valign(fa_top);draw_set_color(mv3_col("ink"));
         ui_text_ext(cx,cy+226,descriptions[clamp(menu_index,0,3)],20,(cw-40)/.95,.95);
+        var lr=title_look_rect(ui),lh=point_in_rectangle(mx,my,lr[0],lr[1],lr[2],lr[3]);
+        mv3_text(cx,lr[1]+4,"<  Optik: "+player_look_label(cls,player_look_alt(cls))+"  >",mv3_col(lh ? "gold" : "ink_soft"),.95,fa_center);
         draw_set_halign(fa_left);
     }
     title_note_draw();
     draw_set_alpha(1);draw_set_color(c_white);draw_set_halign(fa_left);draw_set_valign(fa_top);
+}
+/// Line of the look on the character card (title_draw): click area [x0, y0, x1, y1] in GUI pixels.
+function title_look_rect(_ui) {
+    var gw=display_get_gui_width(),cx=round(gw*.74),cw=min(360,gw*.36);
+    return [cx-cw/2+16,_ui.y+298,cx+cw/2-16,_ui.y+330];
 }
 /// The account next to the main list: save game, level, experience bar, free talent points, elemental stock.
 function title_account_draw(_ui) {

@@ -47,7 +47,13 @@ function render_room_start() {
         surface_resize(application_surface,VIEW_W,VIEW_H);
     display_set_gui_size(GUI_W,GUI_H);
 }
-/// Post-Draw: application surface -> window (letterboxed, centred).
+/// The picture in the window: the world view scaled to fit, letterboxed and centred ({x, y, w, h, s}).
+function render_out_rect() {
+    var ww=max(1,window_get_width()),wh=max(1,window_get_height()),s=min(ww/VIEW_W,wh/VIEW_H),dw=round(VIEW_W*s),dh=round(VIEW_H*s);
+    return {x:(ww-dw) div 2,y:(wh-dh) div 2,w:dw,h:dh,s:s};
+}
+/// Post-Draw: application surface -> window (letterboxed, centred); the sharp layer of the painted figures over it
+/// (scripts/fine_layer).
 function render_present() {
     if(!surface_exists(application_surface))return;
     // GameMaker resizes the application surface to the window when the window size changes after the room started
@@ -55,8 +61,7 @@ function render_present() {
     // (found 27.11. in scene recordings). Restore the world grid; the new size applies from the next frame.
     if(surface_get_width(application_surface)!=VIEW_W || surface_get_height(application_surface)!=VIEW_H)surface_resize(application_surface,VIEW_W,VIEW_H);
     var sw=surface_get_width(application_surface),sh=surface_get_height(application_surface);
-    var ww=max(1,window_get_width()),wh=max(1,window_get_height());
-    var s=min(ww/sw,wh/sh),dw=round(sw*s),dh=round(sh*s),dx=(ww-dw) div 2,dy=(wh-dh) div 2,whole=abs(s-round(s))<.001;
+    var o=render_out_rect(),s=o.s,dw=o.w,dh=o.h,dx=o.x,dy=o.y,whole=abs(s-round(s))<.001;
     // 3D level (scripts/world3d): the world in full output resolution first, the pixel layer over it; its colours were
     // drawn over transparent black, so it is laid on premultiplied
     var w3=w3_on();
@@ -78,6 +83,7 @@ function render_present() {
         if(w3){gpu_set_blendenable(true);gpu_set_blendmode_ext(bm_one,bm_inv_src_alpha);}
         gpu_set_texfilter(true);draw_surface_stretched(global.render_pre,dx,dy,dw,dh);
     }
+    fine_present(dx,dy,dw,dh);
     gpu_set_texfilter(false);gpu_set_blendenable(true);gpu_set_blendmode(bm_normal);
     global.render_info={scale:s,mode:whole ? "ganzzahlig" : (s<1 ? "verkleinert" : "sharp-bilinear"),x:dx,y:dy,w:dw,h:dh};
 }

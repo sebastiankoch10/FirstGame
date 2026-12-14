@@ -35,7 +35,7 @@ function vh_menu_tick() {
 /// The live figure and the eight directions of every state (five drawn sprites, three mirrored).
 function vh_api_checks(_actor) {
     var pl = ObjectPlayer;
-    vh_check(pl.visual_actor == _actor && string_pos("spr_fg_" + _actor + "_", sprite_get_name(pl.visual_sprite_index)) == 1, "live player sprite is the class figure (" + sprite_get_name(pl.visual_sprite_index) + ")");
+    vh_check(pl.visual_actor == _actor && string_pos(pl.visual_prefix + _actor + "_", sprite_get_name(pl.visual_sprite_index)) == 1, "live player sprite is the class figure in its chosen look (" + sprite_get_name(pl.visual_sprite_index) + ")");
     var dirs = ["right", "up_right", "up", "up_left", "left", "down_left", "down", "down_right"], acts = player_actions(_actor), ok = true, mirrored = 0;
     for (var a = 0; a < array_length(acts); a++) for (var d = 0; d < 8; d++) {
         var v = player_visual_asset(_actor, acts[a], dirs[d]);
@@ -43,6 +43,19 @@ function vh_api_checks(_actor) {
         if (v.mirror < 0) mirrored++;
     }
     vh_check(ok && mirrored == 3 * array_length(acts), "all " + string(array_length(acts)) + " states resolve in eight directions with the origin on the body axis below the feet, three mirrored");
+    // the new look (K65, scripts/player_looks): every action in the five drawn directions with eight frames, the
+    // painted ones drawn by the sharp layer at the resolution of the output, never into the pixel grid
+    var aa = player_alt_actions(_actor), drawn = ["down", "down_left", "left", "up_left", "up"], ok_alt = true;
+    if (_actor == "arcanist") {var fa = fox_alt_actions(); for (var a = 0; a < array_length(fa); a++) array_push(aa, "fox:" + fa[a]);}
+    for (var a = 0; a < array_length(aa); a++) for (var d = 0; d < 5; d++) {
+        var nm = string_pos("fox:", aa[a]) == 1 ? "spr_alt_fox_" + string_delete(aa[a], 1, 4) : "spr_alt_" + _actor + "_" + aa[a];
+        var sp = asset_get_index(nm + "_" + drawn[d]);
+        if (!sprite_exists(sp) || sprite_get_number(sp) != 8) {ok_alt = false; global.vh_metrics[$ "alt_missing_" + _actor] = nm + "_" + drawn[d];}
+    }
+    vh_check(ok_alt, "new look of " + _actor + ": all " + string(array_length(aa)) + " actions in the five drawn directions with eight frames");
+    var hv = player_visual_asset(_actor, "attack", "down", 1, 5, true, true);
+    vh_check(sprite_get_name(hv.sprite) == (_actor == "hero" ? "spr_alt_hero_wirbel_run_down" : (_actor == "samurai" ? "spr_alt_samurai_hit5_run_down" : "spr_alt_" + _actor + "_hit5_down")) && hv.size == (player_look_fine(_actor, true) ? ALT_SCALE : 1), "new look: hit 5 while moving picks its own sheet and scale");
+    if (pl.visual_fine) vh_check(fine_state().ready && fine_state().room == room && surface_exists(fine_state().surf) && surface_get_width(fine_state().surf) == min(FINE_MAX_W, render_out_rect().w), "painted look is drawn by the sharp layer at the width of the output (" + string(surface_get_width(fine_state().surf)) + " px)");
     vh_check(weapon_definition(global.selected_character).kind != "" && pl.weapon_cooldown >= 0, "start weapon mechanics independent of the figure");
     if (_actor == "hero") { // hitstop (combat_feedback): physical base-weapon hits freeze the enemy picture, visual only
         var e = instance_create_layer(pl.x + 60, pl.y, "Instances", ObjectMonster), keep = global.selected_character, ok_pic = false, ok_back = false;
@@ -133,7 +146,7 @@ function vh_controller_tick() {
 }
 function vh_world_capture() {
     if (!variable_global_exists("vh_ready")) return;
-    if (global.vh_world_shot != "" && surface_exists(application_surface)) {surface_save(application_surface, "vhcapture-" + global.vh_world_shot + ".png"); global.vh_world_shot = "";}
+    if (global.vh_world_shot != "" && surface_exists(application_surface)) {if (w3_on()) w3_capture("vhcapture-" + global.vh_world_shot + ".png", true); else surface_save(application_surface, "vhcapture-" + global.vh_world_shot + ".png"); global.vh_world_shot = "";} // 3D level: world, pixel layer and the sharp layer of a painted figure
     if (global.vh_render) {
         global.vh_render = false;
         vh_render_checks(global.vh_actors[global.vh_class], global.vh_classes[global.vh_class]);

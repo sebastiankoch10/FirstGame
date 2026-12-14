@@ -54,7 +54,7 @@ function atl_stage_window(_tl,_stage) {
 /// on attack_timer with the release time of their timeline.
 function player_attack_frame(_n,_k) {
     if(heavy_active(id))return clamp(heavy_pose_frame(),0,_n-1); // the Samurai's heavy hit: one pose per phase of its clock
-    var c=player_hit_contact(visual_actor,_k);if(c<0)c=_n div 2;
+    var c=visual_alt ? alt_contact(visual_actor,visual_alt_action) : player_hit_contact(visual_actor,_k);if(c<0)c=_n div 2; // new looks: measured by their importer (scripts/alt_figures)
     if(variable_instance_exists(id,"sword_combo_active") && sword_combo_active) {
         var w=atl_stage_window(atl_get("sword_chain"),attack_stage);
         return player_hit_frame(_n,c,sword_combo_clock-1-w.tw,w.tc-w.tw,w.te-w.tw);
@@ -72,35 +72,45 @@ function player_drawn_direction(_direction) {
     return {dir:_direction,mirror:1};
 }
 
-/// Call in the player instance, both on Create and round reset.
+/// Call in the player instance, both on Create and round reset. The look chosen for the class (scripts/player_looks):
+/// a new look sets the prefix spr_alt_, its texture group is loaded now, a painted one is drawn by the sharp layer.
 function player_initialize_artpack() {
     visual_actor = player_actor(global.selected_character);
-    var _actions=player_actions(visual_actor),_directions=["down","down_left","left","up_left","up"];
+    visual_alt=player_look_alt(global.selected_character) && sprite_exists(asset_get_index("spr_alt_"+visual_actor+"_idle_down"));
+    visual_fine=player_look_fine(visual_actor,visual_alt);visual_prefix=visual_alt ? "spr_alt_" : "spr_fg_";visual_alt_action="idle";visual_alt_dir="down";
+    var _actions=visual_alt ? player_alt_actions(visual_actor) : player_actions(visual_actor),_directions=["down","down_left","left","up_left","up"];
     for (var _a = 0; _a < array_length(_actions); _a++) {
         for (var _d = 0; _d < array_length(_directions); _d++) {
-            player_artpack_sprite("spr_fg_" + visual_actor + "_" + _actions[_a] + "_" + _directions[_d]);
+            player_artpack_sprite(visual_prefix + visual_actor + "_" + _actions[_a] + "_" + _directions[_d]);
         }
+    }
+    if(visual_alt) {
+        if(visual_actor=="arcanist"){var _fa=fox_alt_actions();for(var _a=0;_a<array_length(_fa);_a++)for(var _d=0;_d<array_length(_directions);_d++)player_artpack_sprite("spr_alt_fox_"+_fa[_a]+"_"+_directions[_d]);}
+        texture_prefetch(player_look_group(visual_actor));
     }
 
     // Stable collision mask; attack poses and class changes cannot resize it.
     mask_index = combat_mask();
     collision_half_width = 11;
     collision_half_height = 12;
-    visual_animation_key = "spr_fg_" + visual_actor + "_idle_down";
+    visual_animation_key = visual_prefix + visual_actor + "_idle_down";
     visual_sprite_index = player_artpack_sprite(visual_animation_key);
-    visual_mirror=1; visual_size=1;
+    visual_mirror=1; visual_size=visual_fine ? ALT_SCALE : 1;
     visual_frame_index = 0;
     visual_land_timer=0;
     visual_facing_angle=facing_direction;visual_move_time=0;
     sprite_index = visual_sprite_index;
     image_index = 0;
     image_speed = 0;
+    flail=undefined; // the hero's new look hangs chain and ball from the grip in its first step (scripts/alt_flail)
 }
 
 /// Select authored pose sequences; visual scale never changes the physical mask.
 /// _hit: the auto hit 1-9 that plays (0 = unknown: the chain stage decides). A figure with its own sheet for
-/// that hit plays it (field hit > 0); the others play the attack pose of the chain stage.
-function player_visual_asset(_actor,_action,_direction,_stage=1,_hit=0) {
+/// that hit plays it (field hit > 0); the others play the attack pose of the chain stage. _alt: the new look of the
+/// class (player_alt_asset, with _moving and _charge for its running and charging variants).
+function player_visual_asset(_actor,_action,_direction,_stage=1,_hit=0,_alt=false,_moving=false,_charge=false) {
+    if(_alt)return player_alt_asset(_actor,_action,_direction,_stage,_hit,_moving,_charge);
     var hk=0;
     if(_action=="attack") {
         var k=_hit>0 ? _hit : ((_actor=="hero" || _actor=="arcanist" || _actor=="samurai") ? clamp(_stage,1,4) : 0); // the Samurai has no chain poses since 07.12.2026
@@ -108,7 +118,7 @@ function player_visual_asset(_actor,_action,_direction,_stage=1,_hit=0) {
         else _action="attack"+string(clamp(_stage,1,3));
     }
     var d=player_drawn_direction(_direction);
-    return {sprite:player_artpack_sprite("spr_fg_"+_actor+"_"+_action+"_"+d.dir),mirror:d.mirror,size:1,hit:hk};
+    return {sprite:player_artpack_sprite("spr_fg_"+_actor+"_"+_action+"_"+d.dir),mirror:d.mirror,size:1,hit:hk,action:_action,dir:d.dir};
 }
 
 /// GameMaker angles increase counter-clockwise; each octant has its own authored view.
