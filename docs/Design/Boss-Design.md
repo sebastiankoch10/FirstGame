@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, bosse]
-updated: 2026-12-12
+updated: 2026-12-14
 status: verbindlich (Fachgebiet Hauptbosse); bis 24.11. unter DESIGN/BOSS_DESIGN.md
 ---
 # Boss-Design: Bosskampf-Philosophie und Umsetzungsstand
@@ -31,6 +31,40 @@ Alle 15 Konzeptbilder bleiben als Ideen erhalten: `FirstGame_ArtPack/bosses/sele
 | 13 | Die Perlenmutter | Riesige Muschel auf Spinnenbeinen; rollende Perlen werden zu Splitterfächern zerdrückt. | Reserve |
 | 14 | Der Grabastronom | Skelett im zerbrochenen Himmelsglobus; Steinmonde auf geneigten Umlaufbahnen werden ausgeschleudert. | 3. |
 | 15 | Der Wachskönig | Thronender Wachsherrscher mit brennenden Armen; Wachsströme erstarren zu Hindernissen und schmelzen wieder. | Reserve |
+
+### 02 · Die Seidenkönigin – Bauplan vom 14.12.2026
+
+**Vorschlag zur Entscheidung, noch nicht gebaut.** [Bild 02](../../FirstGame_ArtPack/bosses/selection_concepts_2026-12-14/exec-331defa4-e29e-4211-9dee-1b371bed6c5b.png) ist die Vorlage. Die Königin soll ab Minute 30 die Halle des Abstiegs im Tempel bewachen. Level 2 erbt dort bisher den Drachen aus dem Wald (E4). Hier kommen alle neun Fähigkeiten zum Einsatz. Als erste Werte schlage ich die bisherigen Endbosswerte an diesem Platz vor, mit der vorhandenen Skalierung für Level 2. Beides steht unter dem Vorbehalt der Zustimmung des Nutzers.
+
+**Der entscheidende Moment.** Vor dir zieht sich eine Seidenbahn straff. Du stellst dich vor den Faden, bis die Königin die Beine anlegt und sich auf deinen Standort festlegt. Du trittst zur Seite. Beim Aufprall zerreißt sie die Seide, die Enden schnellen auseinander. Durch die Bresche gelangst du an ihre ungeschützte Flanke, während sie ihre Beine aus dem Stein zieht. Wer den Sprung anders lenkt, kann den längeren Weg durch eine bereits offene Lücke nehmen. Beides gelingt durch Bewegung allein.
+
+**Bild und Klang.** Bleicher Oberkörper mit schmaler Spitzenkrone, dunkelvioletter Hinterleib unter dem langen Schleier, acht einzeln geführte Beine mit elfenbeinfarbenen Gelenken. Beim Ausholen stemmen sich die Stützbeine in den Boden, der Rumpf kippt und der Schleier folgt verzögert. Die Königin zupft mit den Fingern am Netz. Vier Kokons sitzen an den vier inneren Säulen der Halle. Sie sind keine zusätzlichen Ziele für automatische Angriffe. Der Held kann lose Seide durchqueren. Die Fäden hängen erst in Schlaufen, zittern beim Spannen mit einem steigenden Knarren und schneiden ab dem hörbaren Schnappen als straffes helles Bündel. Nach dem Riss fallen die Enden schlaff herab. Form und Bewegung müssen auch ohne Ton und bei einer Königin außerhalb des Bildes genügen.
+
+| Nr. | Angriff | Was man sieht und wie man ausweicht |
+|---|---|---|
+| 1 | Fadenschnitt | Zwei Kokons neigen sich zueinander. Den durchhängenden Faden vor dem Spannen überqueren oder auf der eigenen Seite bleiben. |
+| 2 | Doppelstich | Das linke und dann das rechte Vorderbein heben sich. Seitlich am ersten Stich vorbeilaufen und in die frei gewordene Stelle zurücktreten. |
+| 3 | Kronensprung | Die Königin zieht sich an einem Bündel zusammen. Wo die Fäden am Boden zusammenlaufen, landet sie nach dem Absprung. Die Landung reißt ein Stück jeder berührten Bahn auf. |
+| 4 | Perlenfächer | Von ihren gespreizten Fingern lösen sich versetzt zwei Fächer aus Seidenperlen. Die Lücken zwischen den fliegenden Perlen wechseln. |
+| 5 | Webstuhl | Parallele Fäden spannen sich der Reihe nach. Hinter dem ersten Erschlaffen die Gasse wechseln. Ein Durchgang bleibt frei. |
+| 6 | Rückstich | Die Königin heftet einen Faden am Boden fest und läuft einen Bogen. Sobald sie die Hand schließt, zieht sie sich geradlinig zum Anker zurück. Die Sehne des Bogens verlassen. |
+| 7 | Pendelkokon | Ein eingewickelter Ballen schwingt vom Säulenkokon herab. Am Umkehrpunkt vorbeiziehen, bevor er zurückpendelt. |
+| 8 | Schleiersaum | Der Hinterleib dreht sich ein. Die Königin fegt den ausgefächerten Schleier um sich. Der schmale Bereich unter dem angehobenen Ansatz und der Raum jenseits der Spitze bleiben frei. |
+| 9 | Kronennetz | Die vier Kokons ziehen nacheinander versetzte Bahnen über die Halle. Die sichtbare Öffnung wechselt die Seite. Ein Kronensprung eröffnet zusätzlich den direkten Weg. |
+
+**Geschriebener Kampf.** Die Phasen nutzen die üblichen Lebensschwellen der Hauptbosse. Die Reihenfolge wiederholt sich innerhalb einer Phase. Die Zahlen beziehen sich auf die Tabelle.
+
+1. **Der erste Faden** führt 1 → 2 → 3 ein. Der erste Sprung zerreißt eine Bahn vor den Augen des Spielers. Danach bleibt die Königin kurz in Reichweite.
+2. **Am Webstuhl** verbindet 4 → 5 → 3 → Pause → 6. Das erste Netz hat einen breiten Durchgang. Beim Sprung kann der Spieler selbst eine Abkürzung schaffen.
+3. **Unter dem Schleier** beginnt mit einer kurzen Zwischenphase. Die Königin hängt am Mittelfaden, zwei Pendelkokons schwingen nacheinander aus. Nach der Landung folgen 7 → 1 → 8 → Pause → 6. Alte Bahnen lösen sich vor dem Wechsel auf.
+4. **Die Krone reißt** zeigt 9 zunächst allein, dann 9 mit 3 → Erholung → 4 mit 5. Nach der üblichen Schlussfrist zieht die Königin die äußeren Fäden nach innen. Der Weg durch die letzte Lücke bleibt erreichbar.
+
+**Einbau und Prüfung** nach [[Kampf & Begegnungen]] 6, [[Qualitätsstandard]] und Abschnitt I.
+
+- Zuerst Körper, Gang und die Folge 1 → 3 im [[Boss-Testmodus]] prüfen. Die Kampfkamera folgt dem Helden. Der lokale Seidenzug gehört zur sichtbaren Handlung der Königin und bleibt bei abgeschalteten Bodenwarnungen lesbar (G19 im [[Leitbild]]). Pixelgrafik in räumlichen Schichten nach G8, einzelne Geräusche aus den Aufnahmen nach [[Fähigkeiten, VFX & Audio]].
+- Dann alle neun Angriffe und Phasen über den gemeinsamen Bossablauf einbauen. Die bisherige Standardprüfung ordnet neue Arten leicht dem Sumpfbehemoth zu. Eigene Grafiken, Klänge und Angriffsfolge prüfen. Die vier Anker aus der Hallengeometrie erst nach der endgültigen Platzierung des Bosses bestimmen.
+- Ein Riss teilt die aktive Bahn in zwei Stücke. Bild und Treffer verwenden dieselben Endpunkte und dieselbe Bossuhr, auch beim Aufprall, beim Pausieren und beim Phasenwechsel. Kein Treffer im Riss oder unter schlaffer Seide. Vor einem Seitenwechsel muss die langsamste Klasse den Weg trotz Säulen, Nebel und Horde schaffen, auch ohne gelungenen Ködersprung.
+- Einzelangriffe, Kombinationen, beide Laufrichtungen, Fernkampf und den Kampf ab allen fünf Zugängen prüfen. Für den Kampagneneinbau zusätzlich Bossfolge, Beute, Sieg und Freischaltung von Level 3 testen. Den Wald und den Versunkenen Tempel als Gegenprobe nutzen. Laufzeitaufnahmen mit aktiven Spielerfähigkeiten auf Verdeckung und Lesbarkeit prüfen.
 
 ## Leitbild
 

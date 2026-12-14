@@ -7,8 +7,8 @@ agent: Codex
 
 **Zuletzt dran: Codex, 14.12.2026** · K62 „Fähigkeiten“: **Pakete Fläche, Nova, Beschwörung, Geschoss, Fächer, Strahl, Kette, Regen, Wirbel, Welle, Aura, Schild, Begleiter, Schritt und Wall sind gebaut** (15 von 15). Nicht abgenommen, erste Werte ungetestet. Der Bau von K62 ist damit abgeschlossen.
 
-## Bosskonzepte: Auswahl gespeichert
-- Alle 15 Ideen und die gewählten fünf stehen in [[Boss-Design]]: Reihenfolge 02 → 04 → 14 → 07 → 11. Als Nächstes eigener Bauplan zur Seidenkönigin; noch nichts implementiert. Tests: NOT RUN (Dokumentation).
+## Boss 02 · Die Seidenkönigin
+- [[Boss-Design#02 · Die Seidenkönigin – Bauplan vom 14.12.2026|Bauplan]] für den ersten der fünf gewählten Bosse vorgelegt ([[Roadmap & Vertical Slice]] K64). Vor dem Bau steht das OK für den Plan samt Einsatzort und Startwerten aus. Noch nichts implementiert.
 
 ## Als Nächstes
 - **Klänge neu aus echten Aufnahmen (Nutzer 14.12., K63):** Plan vorgelegt, wartet auf das OK und die Antworten des Nutzers; Kern in [[Roadmap & Vertical Slice]] K63. Bau danach in einer neuen Sitzung, in einem Zug.
