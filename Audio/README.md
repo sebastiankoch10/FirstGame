@@ -34,6 +34,6 @@ GameMaker muss beim Bauen geschlossen sein oder danach „Neu laden“ wählen.
 
 ## Musik
 
-- Im Spiel laufen nur `mus_fg_level1_main` und `mus_fg_level1_phase25` (`Sources/build_level1_music.py`); die Ersatzlieferung liegt in `Music/wald_2026-12/` (`Sources/compose_wald_music.py`).
+- Im Spiel laufen nur `mus_fg_level1_main` und `mus_fg_level1_phase25`, seit 14.12.2026 die Waldmusik von Codex aus `Music/wald_2026-12/` (`Sources/compose_wald_music.py`), unverändert übernommen.
 - `Sources/compose.py`, `import_sounds.py`, die Partituren `*.score.json`, `manifest.json` und `Music/menu|level|boss.wav` gehören zur Musik vom November, die seit 29.11.2026 keine Ressource mehr ist.
 - `Ambience/` enthält die Umgebungsklänge von Sumpf und Ruinen, seit 02.12.2026 nicht registriert.

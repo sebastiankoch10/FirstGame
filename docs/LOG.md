@@ -4,6 +4,11 @@ updated: 2026-12-14
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-14 · Claude · Waldmusik von Codex eingebaut
+- `mus_fg_level1_main` ist jetzt „Mondpilzpfad“ (137,1 s) und `mus_fg_level1_phase25` „Das Tor im Nebel“ (68,6 s), unverändert aus `Audio/Music/wald_2026-12/`. Die Dauer steht in der `.yy`.
+- Die Prototypen vom 29.11. und das Werkzeug `Audio/Sources/build_level1_music.py` sind entfernt, ebenso der Pfad in `art_paths.py`. Hörprobe offen.
+- `sounds/mus_fg_level1_*`, `Audio/README.md`, [[Audio]], [[DECISIONS]], [[Bugs & Ideen]], [[HANDOFF]].
+
 ### 2026-12-14 · Codex · K66 · Glasheilige
 - Die Glasheilige hebt die Arme, zeigt zur Seite und öffnet die Hände. Der Heiligenschein dreht sich hinter dem Kopf. Fünf Glasspitzen auf jeder Seite bilden den Fächer. Lieferung 4 in `FirstGame_ArtPack/probe_tempel_2026-12/`.
 - `tests/tools/art/temple_*`, [[Tests & QA]], [[HANDOFF]], [[Bugs & Ideen]].

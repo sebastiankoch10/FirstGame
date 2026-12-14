@@ -10,7 +10,7 @@
   "compression":3,
   "compressionQuality":6,
   "conversionMode":0,
-  "duration":87.0,
+  "duration":68.5714,
   "exportDir":"",
   "name":"mus_fg_level1_phase25",
   "parent":{

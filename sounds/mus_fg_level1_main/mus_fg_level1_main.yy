@@ -10,7 +10,7 @@
   "compression":3,
   "compressionQuality":6,
   "conversionMode":0,
-  "duration":177.0,
+  "duration":137.1429,
   "exportDir":"",
   "name":"mus_fg_level1_main",
   "parent":{

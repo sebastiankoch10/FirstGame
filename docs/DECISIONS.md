@@ -4,6 +4,7 @@ updated: 2026-12-14
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
+- **2026-12-14 · Waldmusik von Codex eingebaut (Nutzer, Pegel: Agent):** „Mondpilzpfad“ und „Das Tor im Nebel“ ersetzen die Prototypen vom 29.11. unter denselben Ressourcennamen. Die Prototypen und ihr Bauwerkzeug entfallen. Den Pegel von Codex (−19/−18 LUFS, rund 5 dB leiser als bisher) übernimmt der Agent unverändert: Das ist ein üblicher Pegel für Spielmusik, und die Klänge aus echten Aufnahmen (K63) bleiben darüber gut hörbar. Erneutes Kodieren hätte die Qualität verschlechtert. Ob der Pegel passt, entscheidet die Hörprobe des Nutzers ([[Audio]]).
 - **2026-12-14 · K66 · Hordenmonster.** Nutzerwahl 02 aus dem Dreierbogen. Der Laubpavian kommt als Nahkämpfer in die Tempelprobe ([[Assets & Pipeline]] 2.7).
 
 - **2026-12-14 · K66 Probelevel, Plan freigegeben (Nutzer):** Die Probe läuft in einer eigenen Fassung des Tempels (Level 2) statt in einem neuen Level, weil die 3D-Welten schon gemalt und in voller Auflösung gezeichnet sind; nur Figuren, Gegner, Effekte und Kleinteile wechseln. Inhalt: die drei Optiken C mit Startwaffen, je drei aktive und passive Fähigkeiten, ein neues Hordenmonster, Seidenkönigin, Glasheilige und Aschebraut mit der Spiellogik aus K64. Ein Maßstab für alles: 2 Bildpixel je Spieleinheit (Full HD 1:1). Menüs, Arkanistin und Fuchs sowie der Sichtbereich folgen nach der Probe. Soll in [[Visuelles Leitbild & Animation]] 4.4, Auftrag an Codex `FirstGame_ArtPack/AUFTRAG_CODEX_PROBELEVEL_TEMPEL_2026-12.md`.

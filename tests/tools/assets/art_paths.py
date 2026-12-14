@@ -51,8 +51,6 @@ UI_MARKER = ART / 'ui' / 'marker'   # map marker in a grey ramp, 24 and 12 px, f
 UI_FONT = ART / 'ui' / 'schrift'   # Pixel Operator (CC0), the type of the menus and the HUD (07.12.2026); ui/import_ui_fonts.py
 SAMURAI_HEAVY_POSES = ART / 'characters' / 'hits_2026-12' / 'samurai_schwer'   # heavy hits 1-9 of the Samurai (Codex, 06.12.2026)
 SAMURAI_CUT = ART / 'vfx' / 'stil_2026-12' / 'schnitt' / 'samurai' / 'c'        # Druckkamm, the band of her hits; vfx/import_samurai_heavy.py
-# audio
-LEVEL1_MUSIC_2026_11 = ART / 'audio' / 'level1_music_concept_2026-11'   # level 1 music prototypes (Codex, 29.11.2026); Audio/Sources/build_level1_music.py
 # effects and environment
 SPELL_V2 = ART / 'vfx' / 'spell_v2'
 SPELL_CATALOG = SPELL_V2 / 'catalog.json'
