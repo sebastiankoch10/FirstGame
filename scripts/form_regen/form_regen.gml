@@ -75,7 +75,7 @@ function fm_rg_blades(_f,_dt,_C) {
             if(!instance_exists(d.e) || d.e.hp<=0){var T=spell_targets(_f.x,_f.y-10,_C.blade_reach);d.e=array_length(T)>0 ? T[i mod array_length(T)] : noone;}}
         if(instance_exists(d.e) && d.e.hp>0){d.x=d.e.x;d.y=d.e.y;}
         if(_f.t<d.at+_C.blade_fall)continue;
-        d.st=2;d.land=_f.t;array_push(_f.pops,{x:d.x,y:d.y,age:0});fg_sfx("magic_hit");
+        d.st=2;d.land=_f.t;array_push(_f.pops,{x:d.x,y:d.y,age:0});fg_sfx("e_wind_hit");
         if(instance_exists(d.e) && d.e.hp>0)spell_v2_hit(d.e,max(1,_f.dmg*_C.blade_part),_f.sid,_f.lv);}
 }
 function fm_rg_burn(_e,_dmg,_f,_C) {
@@ -85,7 +85,7 @@ function fm_rg_burn(_e,_dmg,_f,_C) {
 /// impacts of the form at once; the crater burns on (st 1) and strikes who stands in it again and again.
 function fm_rg_star(_f,_dt,_C) {
     if(_f.st==0){if(_f.t<_C.star_wait)return;
-        _f.st=1;_f.pulse=0;fg_sfx("explosion");light_own(_f.x,_f.y,_f.R*2.2,fm_col(0,1),1,.3);
+        _f.st=1;_f.pulse=0;fg_sfx("e_fire_big");light_own(_f.x,_f.y,_f.R*2.2,fm_col(0,1),1,.3);
         var T=spell_targets(_f.x,_f.y-10,_f.R);for(var i=0;i<array_length(T);i++)fm_rg_burn(T[i],_f.dmg*_f.n*_C.star_part,_f,_C);
         return;}
     if(_f.st!=1)return;
@@ -129,7 +129,7 @@ function fm_rg_cloud(_f,_dt,_C,_pl) {
         var dd=point_distance(e.x,e.y,_f.x,_f.y);if(dd<bd){bd=dd;best=e;}}
     if(!instance_exists(best)){_f.next=0;return;}
     _f.next=_f.gap;_f.left--;_f.pulse=0;array_push(_f.lock,[best.id,_f.t+_C.cloud_lock]);array_push(_f.bolts,{x:best.x,y:best.y,age:0,s:_f.left});
-    fg_sfx("lightning");light_own(best.x,best.y,70,fm_col(2,1),.8,.15);
+    fg_sfx("e_bolt_big");light_own(best.x,best.y,70,fm_col(2,1),.8,.15);
     if(spell_v2_hit(best,max(1,_f.dmg*_C.cloud_part),_f.sid,_f.lv) && instance_exists(best) && best.hp>0 && !boss_is_actor(best)){best.hit_stun=max(best.hit_stun,_C.cloud_stun);best.shock_time=max(best.shock_time,round(_C.cloud_stun*room_speed));}
 }
 /// Schraegregen: every sickle sails down to its place (st 0), then glides flat along its line (st 1) and strikes
@@ -155,7 +155,7 @@ function fm_rg_scree(_f,_dt,_C) {
     var live=false;
     for(var i=0;i<array_length(_f.drops);i++){var d=_f.drops[i];if(d.st==2)continue;
         live=true;if(_f.t<d.at+_C.scree_fall)continue;
-        if(d.st==0){d.st=1;array_push(_f.pops,{x:d.x,y:d.y,age:0});fg_sfx("magic_hit");
+        if(d.st==0){d.st=1;array_push(_f.pops,{x:d.x,y:d.y,age:0});fg_sfx("e_earth_hit");
             var T0=spell_targets(d.x,d.y-10,_C.scree_r);for(var k=0;k<array_length(T0);k++){array_push(d.hit,T0[k].id);fm_rg_crush(T0[k],_f.dmg*_C.scree_part,_f,_C);}} // who it fell on is not rolled over as well
         var stp=min(_C.scree_speed*_dt,_f.len-d.way),nx=d.x+lengthdir_x(stp,_f.dir),ny=d.y+lengthdir_y(stp,_f.dir),T=fm_st_seg(d.x,d.y,nx,ny,_C.scree_w);
         for(var k=0;k<array_length(T);k++){var e=T[k];if(array_contains(d.hit,e.id))continue;
@@ -168,7 +168,7 @@ function fm_rg_scree(_f,_dt,_C) {
 function fm_rg_moon(_f,_dt,_C) {
     if(_f.st!=0)return;
     var u=clamp(_f.t/_C.moon_s,0,1);
-    if(u>=1){_f.st=1;_f.pulse=0;_f.dur=min(_f.dur,_f.age+.5);fg_sfx("heavy_ring");light_own(_f.x,_f.y,_f.R*2,fm_col(6,1),.8,.25);
+    if(u>=1){_f.st=1;_f.pulse=0;_f.dur=min(_f.dur,_f.age+.5);fg_sfx("e_dark_big");light_own(_f.x,_f.y,_f.R*2,fm_col(6,1),.8,.25);
         var T0=spell_targets(_f.x,_f.y-10,_f.R);for(var i=0;i<array_length(T0);i++)spell_v2_hit(T0[i],max(1,_f.dmg*_f.n*_C.moon_part),_f.sid,_f.lv);
         return;}
     var pull=lerp(_C.moon_pull0,_C.moon_pull1,u*u)*_dt,T=spell_targets(_f.x,_f.y-10,_f.pull);

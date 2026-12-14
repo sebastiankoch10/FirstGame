@@ -1,0 +1,111 @@
+# K63 (14.12.2026): which recording makes which sound. One entry per cue of the game (see recorded_slots.py for what
+# each must sound like). All sources are files of the Sonniss GDC Game Audio Bundles (Audio/Sources/sonniss.py);
+# "lib" and "file" are parts of the library folder and of the file name as the bundle names them.
+#   len: longest cut in seconds; lvl: loudness of the loudest 300 ms in dBFS (RMS); n: variants kept;
+#   src: (lib, file, takes) - takes: k = the k strongest takes of the file, or a list of take numbers (0 = first)
+#   mix: "take" (one take per variant, default) or "window" (one cut from the first take on, several hits in it)
+L_UI, L_SOFT, L_MID, L_HIT, L_BIG = -24, -21, -18, -16, -15
+# Gaps (14.12.2026, user answer 4: a gap keeps the old sound, no stand-in): no recording of a lynx, crane, toad, stoat or
+# weasel in the bundles; Donnerluchs, Lichtkranich, Lavakroete, Schneehermelin and Blitzwiesel have no voice of their own.
+PICKS = {
+    # weapons
+    "w_sword_swing": dict(len=.4, lvl=L_MID, n=3, src=[("Weapon Swings", "NormalSwings39", 1), ("Weapon Swings", "HighSwings15", 1), ("Punch and Combat", "whoosh_weapon_knife_swing_04", 1)]),
+    "w_sword_hit": dict(len=.45, lvl=L_HIT, n=3, src=[("Soundopolis - Blades", "Knife_Sword_Hit_Multiple", [0]), ("Melee Weapons Sound Effects Pack 1", "Sword Slash Impact V2", 1), ("Soundopolis - Blades", "Knife_Sword_Hit_Multiple", [2])]),
+    "w_heavy_swing": dict(len=.6, lvl=L_MID, n=3, src=[("Weapon Swings", "LowSwings31", 1), ("Weapon Swings", "DesignedSwings12", 1), ("Melee Weapons Sound Effects Pack 1", "Swing 3 Large", 1)]),
+    "w_heavy_hit": dict(len=.6, lvl=L_HIT, n=3, src=[("Justsoundeffects - Melee Weapons", "Two-Handed Axe Flesh Hit", 2), ("Gorification", "flesh and bone crunch - hard - 5", 1)]),
+    "w_heavy_ring": dict(len=1.3, lvl=L_SOFT, n=2, src=[("Transition Movement Pack 002", "Sword Ring Scrape Gleam 02", 1), ("Soundopolis - Blades", "Knife_Sword_Shing", 1)]),
+    "w_mage_bolt": dict(len=.6, lvl=L_MID, n=3, src=[("Magic Spells, Buffs and Attacks", "Arcane_Spell_Doppler_Shift_03", 1), ("Spells Magic 1", "CastShort_Push14", 1), ("Whoosh And Push", "Spell_Whoosh_19", 1)]),
+    "w_mage_hit": dict(len=.6, lvl=L_HIT, n=2, src=[("Spells Magic 1", "Impact_Creation20", 1), ("Air Magic 1", "Impact_Air24", 1)]),
+    "w_mage_nova": dict(len=1.3, lvl=L_BIG, n=2, src=[("Magic Sound FX Pack 1", "Magic_Explosion_Short19", 1), ("Whoosh And Push", "Cinematic_Whoosh_Hit_8", 1)]),
+    "w_bow_shot": dict(len=.6, lvl=L_MID, n=3, src=[("Nocked", "Vaeyanbow", 1), ("Nocked", "Pinakabow", 1), ("Super Heroes Sound Design", "Bow and Arrow shoot 2", 1)]),
+    "w_arrow_hit": dict(len=.4, lvl=L_HIT, n=3, src=[("SmartSoundFX", "BOW Arrow Hit 05", 1), ("Bullet Bys", "Hit_Body_Flesh_25", 1), ("Wood Impacts and Debris", "Impacts Soft - Short, Crack", 1)]),
+    "w_arrow_rain": dict(len=1.4, lvl=L_MID, n=1, src=[("PARTICLES", "WHOOSH_Arrow 01", 1)]),
+    "w_crossbow": dict(len=.5, lvl=L_MID, n=1, src=[("Nocked", "crossbow1,carbonbolt", 1)]),
+    # elements
+    "e_steel_cast": dict(len=.45, lvl=L_MID, n=2, src=[("Gorification", "metal knife swing - 17", 1), ("Gorification", "metal knife swing - 4", 1)]),
+    "e_steel_hit": dict(len=.45, lvl=L_HIT, n=3, src=[("SmartSoundFX", "SWORD Hit Metal 02", 1), ("Dark Materials", "stab_medium_10", 1), ("Soundopolis - Blades", "Knife_Sword_Hit_Multiple", [1])]),
+    "e_steel_big": dict(len=1.2, lvl=L_BIG, n=2, src=[("Medieval Armor and Impacts", "Plate_Impact_Hard_02", 1), ("Medieval Armor and Impacts", "Chainmail_Impact_Hard_03", 1)]),
+    "e_fire_cast": dict(len=.8, lvl=L_MID, n=3, src=[("Designed Fire", "Swooshes - Burst, evolving 34", 1), ("Whooshes And Transitions", "torch_whoosh_20", 1), ("Magic Spells, Buffs and Attacks", "Fire_Spell_Dragon_Trap_03", 1)]),
+    "e_fire_hit": dict(len=.6, lvl=L_HIT, n=2, src=[("Designed Fire", "Impacts - Large, ignition 03", 1), ("Magic Elements vol.2", "CHEMICAL ACID Sizzle, Burn, Short 02", 1)]),
+    "e_fire_big": dict(len=1.5, lvl=L_BIG, n=3, src=[("Explosion Sound Pack", "explosion_large_no_tail_03", 1), ("Explosion SFX Pack", "Medium Realistic Explosion 15", 1), ("War Zone", "explosion-whooshe-003", 1)]),
+    "e_ice_cast": dict(len=.8, lvl=L_MID, n=3, src=[("Ice & Frost Magic 1", "CastShort_Ice_General24", 1), ("Magic Elements vol.1", "MAGIC ICE Whoosh", 1), ("Magic Spells, Buffs and Attacks", "Ice_Spell_Ice_Spell_Buff_Positive_02", 1)]),
+    "e_ice_hit": dict(len=.5, lvl=L_HIT, n=3, src=[("Ice & Frost Magic 1", "Impact_Ice13", 1), ("Stuart Duffield - Ice SFX", "Ice_smash_light_02", 1), ("Icy Snow 2 HD", "Ice_Impact_Debris_Heavy_Single", 1)]),
+    "e_ice_big": dict(len=1.4, lvl=L_BIG, n=2, src=[("Glacier Ice", "Iceberg,Designed,Impact,Crack,Shatter,Huge_08", 1), ("Shards Broken Glass", "Lots of Large Shards", 1)]),
+    "e_bolt_cast": dict(len=.7, lvl=L_MID, n=3, src=[("Electricity Magic 1", "CastShort_Electricity_General08", 1), ("Magic and Spell Sounds", "electric_surge_blast_04", 1), ("Magic Sound FX Pack 2", "ElectricitySpells_Spell2-002", 1)]),
+    "e_bolt_hit": dict(len=.5, lvl=L_HIT, n=3, src=[("Electricity Magic 1", "Impact_Electricity25", 1), ("High Voltage Electricity", "High Voltage Electric Arcs 2", 2)]),
+    "e_bolt_big": dict(len=1.8, lvl=L_BIG, n=3, src=[("Thunder", "thunder_mountainous_big_crack_02", 1), ("Thunder", "thunder_strike_03", 1), ("Essentials 01 Thunder", "Extremely-Close_03", 1)]),
+    "e_wind_cast": dict(len=.7, lvl=L_MID, n=3, src=[("Air Magic 1", "CastShort_Air_Whistling04", 1), ("Distinct Whooshes", "Airy-Whoosh Wind Gust 11", 1), ("Airy Whooshes", "Airy,Full,Forceful,Soft", 1)]),
+    "e_wind_hit": dict(len=.5, lvl=L_HIT, n=2, src=[("Air Magic 1", "Impact_Air24", 1), ("Organic Whooshes", "Glove,Airy,Breathy,Punchy", 1)]),
+    "e_wind_big": dict(len=1.5, lvl=L_BIG, n=2, src=[("Magic Elements vol.1", "MAGIC AIR Large Whoosh", 1), ("Howling Winds - Interior", "Howl,Forceful,Tonal,Vocal,Gust", 1)]),
+    "e_earth_cast": dict(len=.7, lvl=L_MID, n=2, src=[("Designed Rocks", "ELEM027 - Texture - Granular 3", 1), ("Designed Rocks", "RAW08", 1)]),
+    "e_earth_hit": dict(len=.5, lvl=L_HIT, n=3, src=[("Rocky Impacts", "Source_92", 1), ("Rocky Impacts", "Source_53", 1), ("Stone Impact", "stone_impact_015", 1)]),
+    "e_earth_big": dict(len=1.5, lvl=L_BIG, n=3, src=[("Rocky Impacts", "Designed_7", 1), ("Rocky Impacts", "Designed_19", 1), ("Magic Elements vol.1", "GROUND IMPACT Large, Falling Rocks", 1)]),
+    "e_light_cast": dict(len=.9, lvl=L_MID, n=3, src=[("Dreamcatcher", "Enchanting_Bells_4", 2), ("Magic Sound FX Pack 1", "Magic_Transformation03", 1)]),
+    "e_light_hit": dict(len=.6, lvl=L_HIT, n=2, src=[("Spells Magic 1", "Impact_Creation20", 1), ("ACTIVATION UI", "Bell_10_b", 1)]),
+    "e_light_big": dict(len=1.8, lvl=L_BIG, n=2, src=[("Cinematic Transitions for Editors Volume 2", "TheGong", 1), ("Cinematic Metal Impacts", "anvil_impact_005", 1)]),
+    "e_dark_cast": dict(len=.9, lvl=L_MID, n=3, src=[("Ghost Whoosh", "Ghost_Whoosh_Male_03", 1), ("Druid Magic", "Dark Spell Dark Energy Attack", 1), ("Magic Spells, Buffs and Attacks", "Dark_Spell_Life_Tap_03", 1)]),
+    "e_dark_hit": dict(len=.6, lvl=L_HIT, n=3, src=[("Impacts, Hits & Whooshes", "IMPACT DARK Epic Punch_01", 1), ("Glitchedtones - Impact", "Dark Bass 05", 1), ("House of Horrors", "Scary ghost impact effect", 1)]),
+    "e_dark_big": dict(len=1.8, lvl=L_BIG, n=2, src=[("Conspiracy Theory", "Low Boom 3", 1), ("Dark Materials", "Hammer Impact, huge", 1)]),
+    # forms (body under the element, quieter)
+    "f_geschoss": dict(len=.45, lvl=L_SOFT, n=2, src=[("Hits Whoosh", "Fast Action Swish_HW 05", 1), ("Whooshes Impacts and Transitio", "Whoosh_Fast_02", 1)]),
+    "f_faecher": dict(len=.7, lvl=L_SOFT, n=1, mix="window", src=[("Swipes And Whooshes", "tshirt fast and short swings", [0])]),
+    "f_strahl": dict(len=.9, lvl=L_SOFT, n=2, src=[("Cinematic Swoosh", "glow_med_L_to_R_002", 1), ("ARTA Cinematic", "WHSH_Whoosh_Chef Audio", 1)]),
+    "f_nova": dict(len=1.0, lvl=L_SOFT, n=2, src=[("Cinematic Trailer Sound Effects", "whoosh-impact-005", 1), ("Cinematic Trailer Sound Effects", "whoosh-impact-012", 1)]),
+    "f_regen": dict(len=1.0, lvl=L_SOFT, n=2, src=[("Cinematic Swoosh", "whistle_med_R_to_L_001", 1), ("Cinematic Swoosh", "pang_short_R_to_L_003", 1)]),
+    "f_flaeche": dict(len=1.0, lvl=L_SOFT, n=2, src=[("Airy Whooshes", "Shudder,Very Slow,Aftershock", 1), ("SMOOTH Light Touch", "Swell_01", 1)]),
+    "f_wirbel": dict(len=.8, lvl=L_SOFT, n=3, src=[("Just Whoosh 3 _", "Swoosh_Rope_Whip_075", 1), ("Hits Whoosh", "Action Swirl Whoosh_HW 04", 1), ("Speakerbox - Melee", "ROPE WHOOSH Fast Light 01", 1)]),
+    "f_welle": dict(len=1.1, lvl=L_SOFT, n=2, src=[("Eclectic Whooshes 2", "Airy,Hollow,Thick,Waver,Medium", 1), ("Transition Whooshes Vol. 1", "WHSH_Whoosh Low 07", 1)]),
+    "f_beschwoerung": dict(len=1.4, lvl=L_MID, n=2, src=[("Speakerbox - Sorcery", "MAGIC BLACK Summon Necromancer", 1), ("Magic and Spell Sounds", "casting_charge_matter_grow_04", 1)]),
+    "f_schild": dict(len=.6, lvl=L_HIT, n=3, src=[("Justsoundeffects - Melee Weapons", "Metal Shield Block Hits", 2), ("Medieval Armor and Impacts", "Weapon_Impact_Parry_01", 1)]),
+    "f_schritt": dict(len=.4, lvl=L_SOFT, n=2, src=[("Just Whoosh 3 _", "Whoosh_Cloth_Leather_Fight_174", 1), ("Organic Whooshes", "Fabric,Strap,Zip,High,Stagger,Pushy", 1)]),
+    # creatures
+    "b_dog": dict(len=.8, lvl=L_MID, n=2, src=[("Dogs - game ready", "Dog_big_close_barking_3-011", 1), ("Barking Dog", "t2_Ext_Field_Bark_Many", 1)]),
+    "b_wolf": dict(len=1.1, lvl=L_MID, n=1, src=[("European mountain forest animals", "Wolves_fight_autumn", [1.9])]),  # real wolves; a float is a start in seconds
+    "b_cat": dict(len=1.0, lvl=L_MID, n=2, src=[("Cat - Meow Library", "Fiona 31 meow", 1), ("Cat - Meow Library", "blue meow 14", 1)]),
+    "b_raven": dict(len=1.0, lvl=L_MID, n=2, src=[("Ravens and Robins", "Medlock Ravens 3", [0.17, 4.77])]),
+    "b_falcon": dict(len=1.0, lvl=L_MID, n=3, src=[("Predatory Birds", "PRB216 Saker Falcon", [0.06, 1.73, 5.48])]),
+    "b_moth": dict(len=.8, lvl=L_SOFT, n=2, src=[("Polystyrene Destruction", "Insect,Wing,Flapping", 1), ("Mutant Insects", "Wings Sweetner-E_Idle_03", 1)]),
+    "b_golem": dict(len=.9, lvl=L_HIT, n=2, src=[("Eiravaein Sound - Gravitas", "stomp,large", 1), ("Robotic Creatures", "Heavy Mechanical Footsteps 03", 1)]),
+    "b_worm": dict(len=1.6, lvl=L_MID, n=2, src=[("Alien Tripod", "earthquake_rumble_large_005", 1), ("Cave Creature", "creature_texture_mud_006", 1)]),
+    # player, run, enemies
+    "player_hit": dict(len=.4, lvl=L_HIT, n=3, src=[("Hand-to-Hand Combat", "Deep Punch 02", 1), ("Punch Sound Pack", "punch_general_body_impact_03", 1), ("Punch and Combat", "punch_grit_wet_impact_05", 1)]),
+    "enemy_death": dict(len=.7, lvl=L_MID, n=3, src=[("Bodyfall", "Concrete_Generic_Feet_Mid_Mono_Med_Impact_02", 1), ("Hand-to-Hand Combat", "Body Slam Floor 08", 1), ("SmartSoundFX", "ARMOR Body Drop Chain Leather Short 02", 1)]),
+    "heal_cast": dict(len=1.3, lvl=L_SOFT, n=2, src=[("Magic Spells, Buffs and Attacks", "Ice_Spell_Ice_Spell_Buff_Positive_02", 1), ("Dreamcatcher", "Harp_Glissando_10b", 1)]),
+    "life_lost": dict(len=2.2, lvl=L_BIG, n=1, src=[("Haunted Metal Vol.1", "Haunted Metal Vol 1_60", 1)]),
+    "game_over": dict(len=3.0, lvl=L_BIG, n=1, src=[("Low Frequency Elements", "Trailer Hit Cavernous 10", 1)]),
+    "level_up": dict(len=1.8, lvl=L_MID, n=2, src=[("Dreamcatcher", "Harp_Glissando_10b", 1), ("Dreamcatcher", "Enchanting_Bells_4", 1)]),
+    "spell_select": dict(len=.9, lvl=L_SOFT, n=2, src=[("ACTIVATION UI", "Bell_10_b", 1), ("Scoba Ui Essentials", "BALAFON - NOTIF OCT UP", 1)]),
+    "spell_upgrade": dict(len=1.2, lvl=L_SOFT, n=2, src=[("Magic and Spell Sounds", "casting_charge_matter_grow_04", 1), ("Magic Spells, Buffs and Attacks", "Arcane_Spell_Doppler_Shift_03", 1)]),
+    "pickup": dict(len=.45, lvl=L_SOFT, n=3, src=[("COINAGE", "Coin_Wood_Table_Singles_Drop_Spin_Takes_5", 2), ("Essential Sounds Vol.01 Coins", "handling_coins_7", 1)]),
+    "chest_open": dict(len=1.5, lvl=L_MID, n=1, src=[("Locks & Keys", "Lock03_outdoor_opening_solid03", 1)]),
+    "boss_spawn": dict(len=2.5, lvl=L_BIG, n=1, src=[("Screams & Shouts 2 - Monsters", "Monster_Roar_Growl_009", 1)]),
+    "boss_phase": dict(len=2.0, lvl=L_BIG, n=1, src=[("Modern Cinematic Impact", "impact_boom_003", 1)]),
+    "boss_defeated": dict(len=3.0, lvl=L_BIG, n=1, src=[("Troll Monster Vocalizations", "troll_monster_death_01", 1)]),
+    "heavy_warn": dict(len=.9, lvl=L_MID, n=1, src=[("SmartSoundFX - Monsters", "BEAST 01 Attack 08", 1)]),
+    "heavy_slam": dict(len=1.2, lvl=L_BIG, n=2, src=[("Forest Creature", "creature_wood_attack_impact_dust_006", 1), ("Baxter Audio - IMPACT", "10 Hit Deep Thud", 1)]),
+    "heavy_counter": dict(len=.9, lvl=L_MID, n=1, src=[("Gorification", "large metal knife ring - 8", 1)]),
+    # interface
+    "ui_hover": dict(len=.12, lvl=L_UI - 4, n=1, src=[("UI - Mechanical", "UI_Mechanical_Move_40", 1)]),
+    "ui_click": dict(len=.3, lvl=L_UI, n=1, src=[("UI - Mechanical", "UI_Mechanical_Confirm_04_FX", 1)]),
+    "ui_back": dict(len=.35, lvl=L_UI, n=1, src=[("Qantum UI", "SlideMetal_02_CLOSED", 1)]),
+    "ui_place": dict(len=.3, lvl=L_UI, n=2, src=[("Board Games", "medium_wooden_pieces_on_cardboard_7", 2)]),
+    "game_start": dict(len=2.5, lvl=L_MID, n=1, src=[("Cinematic Transitions for Editors Volume 2", "TheGong", 1)]),
+    "character_select": dict(len=1.3, lvl=L_MID, n=1, src=[("Speakerbox - Hero", "SWORD Unsheathe", 1)]),
+    # dragon
+    "dragon_roar": dict(len=2.6, lvl=L_BIG, n=2, src=[("Hollywood Dragons", "Dragon Roaring 4", 1), ("CREATURES ZONE", "Creature_Dragon_Roar_01", 1)]),
+    "dragon_fire": dict(len=1.8, lvl=L_BIG, n=2, src=[("Magic Spells, Buffs and Attacks", "Fire_Spell_Dragon_Trap_03", 1), ("Designed Fire", "Winds - Binaural, swoosh, waves 02", 1)]),
+    "dragon_wing": dict(len=1.0, lvl=L_MID, n=1, src=[("Just Whoosh 3 _", "Whoosh_Cloth_Leather_Fight_174", 1)]),
+    # hydra
+    "hydra_water": dict(len=1.6, lvl=L_BIG, n=3, src=[("The Black Sea", "Large Wave Splash on Rocks 21", 1), ("Druid Magic", "Water Spell Splash Attack Medium 2", 1), ("Magic Sound FX Pack 2", "WaterExplosions_Explosion2-004", 1)]),
+    "hydra_hiss": dict(len=1.3, lvl=L_MID, n=2, src=[("RDGSFX002 - Creatures", "Creature Hiss 4", 1), ("Gamemaster Audio - Animal Sounds", "snake_hiss_03", 1)]),
+    "hydra_roar": dict(len=2.2, lvl=L_BIG, n=2, src=[("RDGSFX002 - Creatures", "Creature Roar 13", 1), ("Dark Creature Sounds", "Dinosaur Growl 3", 1)]),
+    "hydra_geyser": dict(len=2.0, lvl=L_BIG, n=1, src=[("Water Magic 1", "CastLong_Water_General05", 1)]),
+    "hydra_bubble": dict(len=1.0, lvl=L_SOFT, n=2, src=[("Hydrology Bubbles and Splashes", "water_bubble_19", 1), ("Bubbles Water & Aquariums", "LIQUID BUBBLE Sequence, Medium Force, 04", 1)]),
+    # swamp behemoth
+    "swamp_roar": dict(len=1.8, lvl=L_BIG, n=1, src=[("6Monsters", "Behemoth_Talk_04", 1)]),
+    "swamp_spit": dict(len=.6, lvl=L_MID, n=2, src=[("Borax Experiment", "Slime,Various09", 1), ("Crab - Creature", "organic_texture_attack_impact_009", 1)]),
+    "swamp_mud": dict(len=1.0, lvl=L_MID, n=2, src=[("Hydrology Bubbles and Splashes", "mud_splat_heavy_03", 1), ("Cave Creature", "creature_texture_mud_006", 1)]),
+    "swamp_roots": dict(len=1.2, lvl=L_MID, n=2, src=[("You Me & Debris", "wood_breaking_cracking_snapping", 1), ("Foley Elements Foliage", "tree_bark_rotten_rip_03", 1)]),
+    "swamp_spores": dict(len=.5, lvl=L_SOFT, n=2, src=[("Pops Sound Pack 01", "Pop 31", 1), ("Pops Sound Pack 01", "Pop 41", 1)]),
+    "swamp_breath": dict(len=1.8, lvl=L_MID, n=1, src=[("Variety 1 Sound Effects", "Breaths,Male,Exhale,Ghost,Evil,Hostile,Snarl", 1)]),
+}

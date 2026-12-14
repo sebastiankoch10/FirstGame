@@ -56,7 +56,7 @@ function fm_bg_hound(_B,_pl,_dt,_C,_v,_A,_gx,_gy) {
         case 1:{var tg=_B.tg,sx=tg.x>=_B.x ? -1 : 1;_B.mv=true;
             if(point_distance(_B.x,_B.y,_pl.x,_pl.y)>_C.hund_leash){_B.st=0;_B.tg=noone;_B.cd=.5;break;} // never far from its master
             if(!fm_bg_go(_B,tg.x+sx*14,tg.y+1,_C.hund_speed,_dt))break;
-            _B.face=-sx;run_stats_cast(_A[1]);fg_sfx("magic_hit");
+            _B.face=-sx;run_stats_cast(_A[1]);fg_sfx("b_dog");
             var held=spell_v2_hit(tg,max(1,D*_C.hund_part),_A[1],_A[2]) && instance_exists(tg) && tg.hp>0 && !boss_is_actor(tg);
             if(held){_B.st=2;_B.hold=_C.hund_hold;_B.tick=_C.hund_tick;tg.hit_stun=max(tg.hit_stun,_C.hund_hold);}
             else {_B.st=0;_B.tg=noone;_B.cd=_v.every*_C.hund_rest;}
@@ -83,7 +83,7 @@ function fm_bg_moth(_B,_pl,_dt,_C,_v,_A,_gx,_gy) {
             break;
         case 1:{var tg=_B.tg;_B.hz=lerp(_B.hz,34,min(1,_dt*6));
             if(point_distance(tg.x,tg.y,_pl.x,_pl.y)>_C.motte_range*1.6){_B.st=0;_B.tg=noone;_B.cd=.5;break;}
-            if(fm_bg_go(_B,tg.x,tg.y+1,_C.motte_speed,_dt)){_B.st=2;_B.hold=_C.motte_s;_B.tick=0;run_stats_cast(_A[1]);fg_sfx("fireball");}
+            if(fm_bg_go(_B,tg.x,tg.y+1,_C.motte_speed,_dt)){_B.st=2;_B.hold=_C.motte_s;_B.tick=0;run_stats_cast(_A[1]);fg_sfx("b_moth+e_fire_cast");}
             break;}
         case 2:{var tg=_B.tg;_B.x=tg.x;_B.y=tg.y+1;_B.hz=lerp(_B.hz,34,min(1,_dt*6));_B.hold-=_dt;_B.tick-=_dt;
             if(_B.tick<=0){_B.tick=_C.motte_tick;
@@ -103,13 +103,13 @@ function fm_bg_stoat(_B,_pl,_dt,_C,_v,_A,_gx,_gy) {
         return;}
     var tg=_B.tg,sx=tg.x>=_B.x ? -1 : 1;_B.mv=true;
     if(!fm_bg_go(_B,tg.x+sx*12,tg.y+1,_C.herm_speed,_dt))return;
-    _B.face=-sx;_B.st=0;_B.tg=noone;_B.cd=_v.every;_B.show=.2;run_stats_cast(_A[1]);fg_sfx("magic_hit");
+    _B.face=-sx;_B.st=0;_B.tg=noone;_B.cd=_v.every;_B.show=.2;run_stats_cast(_A[1]);fg_sfx("e_ice_cast");
     if(!spell_v2_hit(tg,max(1,D*_C.herm_part),_A[1],_A[2]) || !instance_exists(tg) || tg.hp<=0 || boss_is_actor(tg))return;
     tg.slow_factor=min(tg.slow_time>0 ? tg.slow_factor : 1,_C.herm_slow);tg.slow_time=max(tg.slow_time,round(_C.herm_slow_s*room_speed));
     if(!variable_instance_exists(tg,"fm_herm_t") || tg.fm_herm_t<now)tg.fm_herm_n=0; // its bites are forgotten after some seconds
     tg.fm_herm_n++;tg.fm_herm_t=now+_C.herm_keep;
     if(tg.fm_herm_n>=_C.herm_bites && !(variable_instance_exists(tg,"elem_freeze_lock") && tg.elem_freeze_lock>now)){tg.fm_herm_n=0;
-        tg.elem_frozen_until=now+_C.herm_freeze_s;tg.elem_freeze_lock=now+_C.herm_lock;tg.hit_stun=max(tg.hit_stun,_C.herm_freeze_s);fg_sfx("ice");}
+        tg.elem_frozen_until=now+_C.herm_freeze_s;tg.elem_freeze_lock=now+_C.herm_lock;tg.hit_stun=max(tg.hit_stun,_C.herm_freeze_s);fg_sfx("e_ice_hit");}
 }
 /// Schattenkatze: it prowls round the hero (st 0) and leaps at the nearest enemy (st 1): struck and cursed (a cursed
 /// enemy takes more damage, spell_mark_factor), and every leap gives the hero a little life.
@@ -122,7 +122,7 @@ function fm_bg_cat(_B,_pl,_dt,_C,_v,_A) {
     var tg=_B.tg,d0=max(1,point_distance(_B.sx,_B.sy,tg.x,tg.y)),p=1-clamp(point_distance(_B.x,_B.y,tg.x,tg.y)/d0,0,1);
     _B.hz=4*18*p*(1-p); // the leap
     if(!fm_bg_go(_B,tg.x,tg.y+1,_C.katze_speed,_dt))return;
-    _B.st=0;_B.tg=noone;_B.cd=_v.every*_C.katze_every;_B.hz=0;_B.show=.25;run_stats_cast(_A[1]);fg_sfx("magic_hit");
+    _B.st=0;_B.tg=noone;_B.cd=_v.every*_C.katze_every;_B.hz=0;_B.show=.25;run_stats_cast(_A[1]);fg_sfx("b_cat+e_dark_hit");
     if(!spell_v2_hit(tg,max(1,D*_C.katze_part),_A[1],_A[2]))return;
     if(instance_exists(tg) && tg.hp>0 && !boss_is_actor(tg))tg.curse_until=max(variable_instance_exists(tg,"curse_until") ? tg.curse_until : 0,now+_C.katze_curse_s);
     var b=_pl.hp;_pl.hp=min(_pl.max_hp,_pl.hp+max(1,round(_pl.max_hp*_C.katze_heal)));run_stats_heal(_A[1],_pl.hp-b);
@@ -134,7 +134,7 @@ function fm_begleiter_hurt(_pl) {
     var B=fm_bg_state(),C=fm_begleiter_cfg(),by=fm_hitter();
     if(B.mode!=2 || B.cd>0 || !instance_exists(by) || by.hp<=0 || point_distance(by.x,by.y,_pl.x,_pl.y)>C.wiesel_reach)return;
     var v=fm_pv_values(503,A[2]),sx=by.x>=_pl.x ? -1 : 1;
-    B.zx=by.x+sx*12;B.zy=by.y+1;B.face=-sx;B.show=C.wiesel_show;B.cd=v.every;run_stats_cast(A[1]);fg_sfx("lightning");light_own(by.x,by.y,70,fm_col(2,1),.8,.15);
+    B.zx=by.x+sx*12;B.zy=by.y+1;B.face=-sx;B.show=C.wiesel_show;B.cd=v.every;run_stats_cast(A[1]);fg_sfx("e_bolt_hit");light_own(by.x,by.y,70,fm_col(2,1),.8,.15);
     if(spell_v2_hit(by,max(1,v.damage*C.wiesel_part),A[1],A[2]) && instance_exists(by) && by.hp>0){
         by.shock_time=max(by.shock_time,round(C.wiesel_stun*room_speed));if(!boss_is_actor(by))by.hit_stun=max(by.hit_stun,C.wiesel_stun);}
 }

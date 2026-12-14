@@ -102,7 +102,7 @@ function fm_wb_rose(_f,_dt,_C) {
     _f.rot+=360/_C.rose_turn*_dt;
     _f.turn-=_dt;if(_f.turn>0)return;
     var base=_f.rot0+_f.turns*_C.rose_step; // every turn the arms stand a little further round: no place stays spared
-    _f.turn+=_C.rose_turn;_f.turns++;_f.pulse=0;fg_sfx("ice");
+    _f.turn+=_C.rose_turn;_f.turns++;_f.pulse=0;fg_sfx("e_ice_hit");
     var rim=_f.r*_C.rose_near,skip=[],T0=spell_targets(_f.x,_f.y-10,rim);
     for(var i=0;i<array_length(T0);i++){var e0=T0[i];array_push(skip,e0.id); // who stands at the rose takes its turn, not every splinter as well
         if(spell_v2_hit(e0,max(1,_f.dmg*_C.rose_near_part),_f.sid,_f.lv) && instance_exists(e0) && e0.hp>0)fm_wb_chill(e0,_C);}
@@ -144,7 +144,7 @@ function fm_wb_reel(_f,_dt,_C) {
         live=true;
         if(s.st==0){s.x=_f.x+lengthdir_x(_C.reel_orbit,s.a+_f.rot);s.y=_f.y+lengthdir_y(_C.reel_orbit*.5,s.a+_f.rot);continue;}
         s.t+=_dt;if(s.t<_C.reel_fall)continue;
-        s.st=2;s.land=_f.t;_f.pulse=0;array_push(_f.pops,{x:s.gx,y:s.gy,age:0});fg_sfx("magic_hit");light_own(s.gx,s.gy,_f.r,fm_col(5,1),.8,.2);
+        s.st=2;s.land=_f.t;_f.pulse=0;array_push(_f.pops,{x:s.gx,y:s.gy,age:0});fg_sfx("e_light_hit");light_own(s.gx,s.gy,_f.r,fm_col(5,1),.8,.2);
         spell_v2_area(s.gx,s.gy-10,_f.r*_C.reel_r,max(1,_f.dmg*_C.reel_part),_f.sid,_f.lv);}
     if(!live){if(_f.st==0){_f.st=1;_f.dur=min(_f.dur,_f.age+.4);}return;}
     if(_f.k>=array_length(_f.stars))return;

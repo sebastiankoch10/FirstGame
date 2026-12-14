@@ -126,7 +126,7 @@ function fm_fc_shear(_f,_dt,_C,_pl) {
     var u=clamp((_f.t-_C.shear_wait)/_C.shear_close,0,2),back=u>1,ang=_C.shear_open*(back ? (_f.pierce ? u-1 : 0) : 1-u);
     if(_f.t<_C.shear_wait){_f.pa=ang;return;}
     var T=spell_targets(_f.x,_f.y-10,_f.len);
-    if(!_f.snapped && u>=1){_f.snapped=true;_f.pulse=0;fg_sfx("lightning");light_own(_f.x+lengthdir_x(_f.len*.5,_f.aim),_f.y+lengthdir_y(_f.len*.5,_f.aim),_f.len,fm_col(2,1),.9,.2);
+    if(!_f.snapped && u>=1){_f.snapped=true;_f.pulse=0;fg_sfx("e_bolt_hit");light_own(_f.x+lengthdir_x(_f.len*.5,_f.aim),_f.y+lengthdir_y(_f.len*.5,_f.aim),_f.len,fm_col(2,1),.9,.2);
         fm_fc_shear_sweep(_f,_C,T,0,_f.pa,1);
         for(var i=0;i<array_length(T);i++){var e=T[i];if(!instance_exists(e) || e.hp<=0 || boss_is_actor(e) || !fm_fc_in_cone(e,_f.x,_f.y,_f.aim,_C.shear_snap))continue;
             e.hit_stun=max(e.hit_stun,_C.shear_stun);e.shock_time=max(e.shock_time,round(_C.shear_stun*room_speed));}
@@ -157,7 +157,7 @@ function fm_fc_rocks(_f,_dt,_C) {
         switch(q.st) {
             case 0:{if(q.t<0)break;var u=min(1,q.t/_C.rock_fly);q.x=lerp(q.sx,q.lx,u);q.y=lerp(q.sy,q.ly,u);q.h=sin(u*pi)*46;
                 if(u<1)break;
-                q.st=1;q.t=0;q.h=0;_f.pulse=0;fg_sfx("heavy_ring");light_own(q.x,q.y,80,fm_col(4,1),.5,.15);
+                q.st=1;q.t=0;q.h=0;_f.pulse=0;fg_sfx("e_earth_hit");light_own(q.x,q.y,80,fm_col(4,1),.5,.15);
                 var T=spell_targets(q.x,q.y-10,_C.rock_r);for(var j=0;j<array_length(T);j++){array_push(q.hit,T[j].id);fm_fc_stagger(T[j],max(1,_f.dmg),_f,_C);}
                 break;}
             case 1:{var stp=min(q.left,_C.rock_roll_speed*_dt);q.x+=lengthdir_x(stp,q.dir);q.y+=lengthdir_y(stp,q.dir);q.left-=stp;q.spin+=stp/q.r;
@@ -178,7 +178,7 @@ function fm_fc_stars(_f,_dt,_C) {
                 if(array_length(spell_targets(q.x,q.y-10,_C.star_step))==0)break;
                 var T=spell_targets(q.x,q.y-10,_C.star_r);for(var j=0;j<array_length(T);j++)spell_v2_hit(T[j],max(1,_f.dmg*_C.star_part),_f.sid,_f.lv);
                 q.pt=0;q.uses--;q.st=q.uses>0 ? 2 : 3;q.t=0;light_own(q.x,q.y,110,fm_col(5,1),.8,.2);
-                if(_f.pulse>.08)fg_sfx("skill_113");_f.pulse=0;break;}
+                if(_f.pulse>.08)fg_sfx("e_light_hit");_f.pulse=0;break;}
             case 2:if(q.t>=_C.star_again){q.st=1;q.t=0;}break;
         }}
 }

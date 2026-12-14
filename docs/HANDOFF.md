@@ -1,37 +1,37 @@
 ---
 tags: [handoff, status]
 updated: 2026-12-14
-agent: Codex
+agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Codex, 14.12.2026** · K62 „Fähigkeiten“: **Pakete Fläche, Nova, Beschwörung, Geschoss, Fächer, Strahl, Kette, Regen, Wirbel, Welle, Aura, Schild, Begleiter, Schritt und Wall sind gebaut** (15 von 15). Nicht abgenommen, erste Werte ungetestet. Der Bau von K62 ist damit abgeschlossen.
+**Zuletzt dran: Claude, 14.12.2026** · K63 „Klänge aus echten Aufnahmen“ ist **gebaut, nicht abgenommen**: Alle Effekte sind echte Aufnahmen aus den Sonniss GDC Bundles, die alten 8-Bit-Klänge sind entfernt. Die Hörabnahme macht der Nutzer.
 
-## Boss 02 · Die Seidenkönigin
-- [[Boss-Design#02 · Die Seidenkönigin – Bauplan vom 14.12.2026|Bauplan]] für den ersten der fünf gewählten Bosse vorgelegt ([[Roadmap & Vertical Slice]] K64). Vor dem Bau steht das OK für den Plan samt Einsatzort und Startwerten aus. Noch nichts implementiert.
+## Stand K63
+- **186 Klänge in 91 Bausteinen** mit je 1–3 Varianten, geschnitten und gepegelt: Waffen, Elemente (Auslöser, Treffer, groß), Formkörper, Tiere, Lauf, Oberfläche, Drache, Hydra, Sumpf. Quellenbuch: `Audio/Recorded/sources.json`.
+- **Im Spiel** (`scripts/audio_manager`): Eine Formfähigkeit spielt den Körper der Form und ihr Element zusammen (`fg_form_cue`). Treffer klingen nach ihrem Element, Wesen mit ihrer Tierstimme. Die alten Cue-Namen bleiben und zeigen über `fg_audio_cues` auf die Bausteine.
+- **Entfernt:** 115 `sfx_fg_*`, ihre WAVs in `Audio/` und sechs `compose_*`-Skripte. Die Musik ist unverändert.
+- **Hörseite:** `python Audio/Sources/listen_page.py` → `%LOCALAPPDATA%\FirstGame-Tests\hoerprobe\index.html` (alt gegen neu, Quellen je Datei; nur lokal, Lizenz).
+- **GameMaker** war beim Bau offen: Beim Wechsel ins Fenster „Neu laden“ wählen.
+
+## Bosskonzepte (Codex 14.12.)
+- Auswahl 02 → 04 → 14 → 07 → 11 in [[Boss-Design]]. Als Nächstes ein eigener Bauplan zur Seidenkönigin; nichts implementiert.
 
 ## Als Nächstes
-- **Klänge neu aus echten Aufnahmen (Nutzer 14.12., K63):** Plan vorgelegt, wartet auf das OK und die Antworten des Nutzers; Kern in [[Roadmap & Vertical Slice]] K63. Bau danach in einer neuen Sitzung, in einem Zug.
-- **Abnahme im Spiel durch den Nutzer:** alle 15 Formen im Testraum ansehen; zuletzt neu: Wall (Vergeltung, Stichflamme, Eisigel, Racheblitz, Hebewind, Sühne, Seelenpfand). Weiteres ist nicht beauftragt.
-- **Code aufräumen (später, Nutzer 12.12.):** nur tote Funktionen und Ressourcen; eigener Auftrag.
-- **Prüfer:** für K62 lief seit dem 13.12. kein `visual-qa`, `qa` einmal je Paket auf dem günstigeren Modell (Nutzer 13.12.). Außerhalb von K62 gilt AGENTS.md unverändert.
+- **Hörabnahme K63** durch den Nutzer (Hörseite oder im Spiel). Was nicht passt, mit Namen nennen; Aufnahmen tauschen geht in `Audio/Sources/recorded_picks.py`, dann `build_recorded_sfx.py build <baustein>`.
+- **Abnahme K62** im Spiel: alle 15 Formen im Testraum.
+- **Code aufräumen** (später, Nutzer 12.12.): nur tote Funktionen und Ressourcen; ein eigener Auftrag.
 
-## Stand
-- **Wall:** sieben eigene Fähigkeiten (Vergeltung 505 ohne Element, 740–743, 745, 746; Erde bleibt der Dornenwall 308). Berühren und Treffen sind getrennt: vier antworten auf Kontakt, drei auf Treffer mit Absender.
-- **Halb fertig:** nichts. Die Arbeitskopien neben dem Projekt sind entfernt.
-- **Noch zu ersetzen:** nichts mehr; der Bebenschritt ist mit dem Paket Welle entfallen.
-
-## Tests (13.12.)
-- **Stufe 3:** docs, effects, anchors, static PASS; regression 628, feature 1492 (davon 9 neue zu Wall), boss 287, level 46, world 169, visual 30 PASS.
-- **Wo gelaufen:** Stufe 3 in einer sauberen Kopie genau dieses Stands neben dem Projekt; es ist zugleich der eine Gesamtlauf über den Endstand aller 15 Pakete ([[DECISIONS]] 13.12.). Im Projektordner selbst Kompilieren PASS und `docs`; ein Gesamtlauf im Projektordner: NOT RUN (durch diesen Lauf ersetzt). Die Pakete Welle bis Schritt haben keinen eigenen Stufe-3-Lauf je Zwischenstand.
-- **Aufnahme** `ownsheet --ability 505` Rang 1: PASS, keine Ausnahmen; vom Agenten angesehen. Rang 9: NOT RUN. `qa` einmal (günstigeres Modell): zwei Befunde (die Stichflamme erreichte ferne Schützen nicht; die Heilung der Sühne konnte verpuffen), behoben.
-- **perf, Simulationen:** NOT RUN. `visual-qa`: nicht gelaufen (Entscheidung des Nutzers 13.12.); die Bilder hat nur der Agent angesehen.
+## Tests (14.12.)
+- **Stufe 3 im Projektordner:** docs, effects, anchors und static PASS; regression 628, feature 1492, boss 287, level 46, visual 30 und world 169 PASS; GESAMT PASS. Danach wurden nur Doku-Dateien geändert; `docs` lief dafür noch einmal.
+- **Werkzeuge:** Kompilieren PASS. `build_recorded_sfx.py check` PASS: jede Wahl ist aufgelöst, jeder Klang existiert, kein Cue des Codes bleibt stumm. Alle Spitzen liegen bei höchstens −1 dBFS.
+- **`qa`** lief einmal auf dem günstigeren Modell: keine Befunde. **`visual-qa`:** nicht nötig, nichts Sichtbares geändert.
+- **Hörtest:** NOT RUN. Der Agent kann nicht hören.
 
 ## Offen (Information)
-- **Gebaute Pakete ([[Bugs & Ideen]] 64):** erste Werte ungetestet; aufrechte Teile liegen immer über Figuren und Lebensbalken; ab Rang 6 sind Felder und Kreise sehr groß; Leistung vieler Effekte nicht gemessen.
-- **K62 quer über alle Pakete ([[Bugs & Ideen]] 64, Punkt 21):** Aufnahmen auf Rang 9 fehlen ab Geschoss; Felsenmonde und die Ringe des Walls sind im Gedränge schwer zu lesen; Eliten taumeln durch Felskugel und Ähnliches; der Wall antwortet auch während einer geschützten Rolle.
-- **Rechner:** der PC startete am 13.12. zweimal unter Testlast unerwartet neu, Ursache offen ([[Bugs & Ideen]]). **Zwei wackelnde Kartenprüfungen** (nicht aus K62) stehen ebenfalls dort.
-- **K62 allgemein:** die sechs fehlenden Reaktionen und eigene Wahlränge sind nicht Teil des Baus; Karte: nur der Name.
-- **Drache 3D:** nicht abgenommen. **Welt 3D:** weicher dunkler Streifen jenseits des Südrands.
-- **Wartet auf Codex (nicht K62):** Samurai-Combos, Symbole der Reaktionen, Morgenstern, Gegner des Versunkenen Tempels, Waldböden.
-- **GameMaker:** Beim Öffnen „Neu laden“ wählen. `ObjectSpawner/Step_0.gml` und die IDE-Sortierung in `FirstGame.yyp` bleiben uncommittet. Kein Push.
+- **K63** ([[Bugs & Ideen]]): Für Luchs, Kranich, Kröte, Hermelin und Wiesel gibt es keine Aufnahme; sie klingen ohne Tierstimme. Die Katze kann nur miauen, nicht fauchen. Kurze harte Schläge bleiben bis 7 dB unter ihrem Pegelziel. Der Morgenstern fehlt als Waffe. Die alten Musikquellen sind seit 29.11. ohne Ressource.
+- **K62** ([[Bugs & Ideen]] 64): Die ersten Werte sind ungetestet, Aufnahmen auf Rang 9 fehlen ab Geschoss, manches ist im Gedränge schwer zu lesen. Die sechs fehlenden Reaktionen gehören nicht zum Bau.
+- **Rechner:** zwei unerwartete Neustarts unter Testlast am 13.12., Ursache offen. Es läuft immer nur ein Testjob.
+- **Wartet auf Codex:** Samurai-Combos, Symbole der Reaktionen, Morgenstern, Gegner des Versunkenen Tempels, Waldböden.
+- **3D:** Drache 3D nicht abgenommen; in der Welt 3D liegt ein weicher dunkler Streifen jenseits des Südrands.
+- **Nicht committet:** `ObjectSpawner/Step_0.gml` und die IDE-Sortierung in `FirstGame.yyp` bleiben so. Kein Push.

@@ -87,7 +87,7 @@ function fm_st_whip(_f,_dt,_C) {
 /// wide line is hit hard, normal enemies are stunned.
 function fm_st_gash(_f,_dt,_C) {
     if(_f.st!=0 || _f.t<_C.gash_wait)return;
-    _f.st=1;_f.pulse=0;fg_sfx("lightning");light_own((_f.x+_f.bx)*.5,(_f.y+_f.by)*.5,_f.len*.6,fm_col(2,1),1,.25);
+    _f.st=1;_f.pulse=0;fg_sfx("e_bolt_big");light_own((_f.x+_f.bx)*.5,(_f.y+_f.by)*.5,_f.len*.6,fm_col(2,1),1,.25);
     var T=fm_st_seg(_f.x,_f.y,_f.bx,_f.by,_f.w*_C.gash_w);
     for(var i=0;i<array_length(T);i++){var e=T[i];
         if(spell_v2_hit(e,max(1,_f.dmg*_C.gash_part),_f.sid,_f.lv) && instance_exists(e) && e.hp>0 && !boss_is_actor(e)){e.hit_stun=max(e.hit_stun,_C.gash_stun);e.shock_time=max(e.shock_time,round(_C.gash_stun*room_speed));}}
@@ -109,7 +109,7 @@ function fm_st_cuts(_f,_dt,_C) {
 function fm_st_rift(_f,_dt,_C) {
     if(_f.st!=0)return;
     var front=_f.len*min(1,_f.t/_C.rift_open),ww=_f.w+_C.rift_w,T=fm_st_seg(_f.x,_f.y,_f.bx,_f.by,ww),dx=lengthdir_x(1,_f.aim),dy=lengthdir_y(1,_f.aim);
-    if(_f.t>=_C.rift_s){_f.st=1;_f.pulse=0;fg_sfx("heavy_ring");light_own((_f.x+_f.bx)*.5,(_f.y+_f.by)*.5,_f.len*.5,fm_col(4,1),.7,.2);
+    if(_f.t>=_C.rift_s){_f.st=1;_f.pulse=0;fg_sfx("e_earth_big");light_own((_f.x+_f.bx)*.5,(_f.y+_f.by)*.5,_f.len*.5,fm_col(4,1),.7,.2);
         var done=[];
         for(var i=0;i<array_length(T);i++){array_push(done,T[i].id);spell_v2_hit(T[i],max(1,_f.dmg*_C.rift_part),_f.sid,_f.lv);}
         for(var i=0;i<array_length(_f.held);i++){var e=_f.held[i];if(instance_exists(e) && e.hp>0 && !array_contains(done,e.id))spell_v2_hit(e,max(1,_f.dmg*_C.rift_part),_f.sid,_f.lv);}

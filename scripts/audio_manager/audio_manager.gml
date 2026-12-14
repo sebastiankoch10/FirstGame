@@ -1,24 +1,69 @@
 /// Persistent audio state, owned sound handles, bounded effects and short music crossfades.
-function fg_audio_bank() {
-    static bank={magic_hit:sfx_fg_magic_hit,ice_hit:sfx_fg_ice_hit,arcane_hit:sfx_fg_arcane_hit,nova_cast:sfx_fg_nova_cast,heal_cast:sfx_fg_heal_cast,shock_hit:sfx_fg_shock_hit,ui_hover:sfx_fg_ui_hover,ui_click:sfx_fg_ui_click,ui_back:sfx_fg_ui_back,
-        character_select:sfx_fg_character_select,game_start:sfx_fg_game_start,
-        sword_swing:sfx_fg_sword_swing,sword_hit:sfx_fg_sword_hit,crossbow:sfx_fg_crossbow,arrow_hit:sfx_fg_arrow_hit,
-        magic_projectile:sfx_fg_magic_projectile,fireball:sfx_fg_fireball,explosion:sfx_fg_explosion,
-        lightning:sfx_fg_lightning,ice:sfx_fg_ice,player_hit:sfx_fg_player_hit,enemy_death:sfx_fg_enemy_death,
-        pickup:sfx_fg_coin,level_up:sfx_fg_level_up,spell_select:sfx_fg_spell_select,spell_upgrade:sfx_fg_spell_upgrade,
-        jump:sfx_fg_jump,dodge:sfx_fg_dodge,slide:sfx_fg_slide,game_over:sfx_fg_game_over,
-        boss_spawn:sfx_fg_boss_spawn,boss_phase:sfx_fg_boss_phase,boss_defeated:sfx_fg_boss_defeated};
-    static v2_loaded=false;
-    if(!v2_loaded){for(var sid=101;sid<=118;sid++)variable_struct_set(bank,"skill_"+string(sid),asset_get_index("sfx_fg_skill_"+string(sid)));v2_loaded=true;}
-    static classes_loaded=false;
-    static bosses_loaded=false;
-    static cues_loaded=false; // cues of 01.12.2026 (Audio/Sources/compose_cues_2026_12.py)
-    // and the heavy hits of 07.12.2026 (Audio/Sources/compose_samurai_heavy.py), the hydra of 07.12.2026 (compose_hydra.py)
-    if(!cues_loaded){var cn=["ui_place","life_lost","dragon_roar","dragon_beam","dragon_volley","dragon_wall","heavy_swing","heavy_hit","heavy_ring","heavy_warn","heavy_slam","heavy_counter",
-        "hydra_rise","hydra_slam","hydra_ice","hydra_bolt","hydra_dark","hydra_dive","hydra_swell","hydra_wave","hydra_bubble","hydra_geyser","hydra_burst","hydra_charge","hydra_beam","hydra_hiss","hydra_bite","hydra_roar","hydra_mist","hydra_flood"];for(var i=0;i<array_length(cn);i++){var snd=asset_get_index("sfx_fg_"+cn[i]);if(snd>=0)variable_struct_set(bank,cn[i],snd);}cues_loaded=true;}
-    if(!bosses_loaded){for(var family=0;family<2;family++)for(var i=1;i<=9;i++){var cue=(family==0 ? "twins_" : "swamp_")+string(i);variable_struct_set(bank,cue,asset_get_index("sfx_fg_"+cue));}bosses_loaded=true;}
-    if(!classes_loaded){var names=["mage_bolt","mage_arc","mage_circle","mage_star","mage_implosion","ranger_arrow","ranger_volley","ranger_rain","dragon_fire","dragon_charge","dragon_meteor","dragon_slam","dragon_wind","dragon_void","dragon_magma","dragon_vortex"];for(var i=0;i<array_length(names);i++)variable_struct_set(bank,names[i],asset_get_index("sfx_fg_"+names[i]));classes_loaded=true;}
-    return bank;
+/// K63 (user 14.12.2026): every effect is a real recording (Sonniss GDC bundles, provenance per file in
+/// Audio/Recorded/sources.json, built by Audio/Sources/build_recorded_sfx.py). A slot is one recorded sound with up to
+/// four variants sfx_rec_<slot>_<n>; a cue names one slot or several joined by "+", which sound together (form body and
+/// element, weapon and impact). fg_audio_cues() keeps the old cue names of the call sites working.
+function fg_audio_cues() {
+    static c={
+        // hero: weapons and hits
+        sword_swing:"w_sword_swing",sword_hit:"w_sword_hit",heavy_swing:"w_heavy_swing",heavy_hit:"w_heavy_hit",heavy_ring:"w_heavy_ring",
+        mage_bolt:"w_mage_bolt",mage_arc:"w_mage_bolt+e_light_cast",mage_circle:"w_mage_nova",mage_star:"e_light_cast",mage_implosion:"w_mage_nova+e_dark_hit",
+        ranger_arrow:"w_bow_shot",ranger_volley:"w_bow_shot+w_arrow_rain",ranger_rain:"w_arrow_rain",crossbow:"w_crossbow",arrow_hit:"w_arrow_hit",
+        magic_hit:"w_mage_hit",arcane_hit:"w_mage_hit",magic_projectile:"e_dark_cast",
+        // elements under their old names
+        fireball:"e_fire_cast",explosion:"e_fire_big",ice:"e_ice_cast",ice_hit:"e_ice_hit",lightning:"e_bolt_hit",shock_hit:"e_bolt_hit",nova_cast:"f_nova",
+        // classic abilities (catalog field cue)
+        skill_101:"f_geschoss+e_fire_cast",skill_103:"e_bolt_cast+e_bolt_hit",skill_104:"f_nova+e_ice_big",skill_113:"e_light_cast+e_earth_hit",
+        skill_114:"e_dark_big",skill_118:"e_light_big",skill_119:"f_wirbel+e_steel_cast",skill_123:"e_ice_cast+f_strahl",
+        // hero movement, run and interface
+        jump:"f_schritt",dodge:"f_schritt",slide:"f_schritt",heal_cast:"heal_cast",player_hit:"player_hit",life_lost:"life_lost",game_over:"game_over",
+        enemy_death:"enemy_death",pickup:"pickup",chest_open:"chest_open+pickup",level_up:"level_up",spell_select:"spell_select",spell_upgrade:"spell_upgrade",
+        ui_hover:"ui_hover",ui_click:"ui_click",ui_back:"ui_back",ui_place:"ui_place",character_select:"character_select",game_start:"game_start",
+        // enemies and bosses
+        heavy_warn:"heavy_warn",heavy_slam:"heavy_slam",heavy_counter:"heavy_counter",boss_spawn:"boss_spawn",boss_phase:"boss_phase",boss_defeated:"boss_defeated",
+        dragon_roar:"dragon_roar",dragon_fire:"dragon_fire",dragon_beam:"dragon_fire+e_fire_cast",dragon_volley:"e_fire_cast",dragon_wall:"e_fire_big",
+        dragon_charge:"dragon_wing",dragon_wind:"dragon_wing+e_wind_cast",dragon_meteor:"e_fire_big",dragon_slam:"e_earth_big",dragon_void:"e_dark_big",
+        dragon_magma:"e_earth_hit+e_fire_hit",dragon_vortex:"e_wind_big",
+        hydra_rise:"hydra_water",hydra_slam:"hydra_water+e_earth_hit",hydra_ice:"e_ice_big",hydra_bolt:"e_bolt_big",hydra_dark:"e_dark_big",hydra_dive:"hydra_water",
+        hydra_swell:"hydra_bubble",hydra_wave:"hydra_water",hydra_bubble:"hydra_bubble",hydra_geyser:"hydra_geyser",hydra_burst:"hydra_water",hydra_charge:"hydra_roar",
+        hydra_beam:"hydra_geyser",hydra_hiss:"hydra_hiss",hydra_bite:"hydra_hiss+w_heavy_hit",hydra_roar:"hydra_roar",hydra_mist:"e_wind_cast",hydra_flood:"hydra_water",
+        // Zwillingshexen (fire and ice): dual_salvo, element_ring, paired_rain, moving_link, counter_spirals, cross_beams, burning_frost, paired_flood, three_stage_nova
+        twins_1:"e_fire_cast+e_ice_cast",twins_2:"f_nova+e_ice_cast",twins_3:"f_regen+e_fire_cast",twins_4:"f_strahl+e_light_cast",twins_5:"f_wirbel+e_fire_cast",
+        twins_6:"f_strahl+e_ice_cast",twins_7:"e_fire_big+e_ice_hit",twins_8:"f_welle+e_fire_cast",twins_9:"e_fire_big+e_ice_big",
+        // Sumpfbehemoth: poison_spit, acid_pools, grasping_roots, growing_mushrooms, ground_shockwave, bounded_brood, poison_breath, travelling_mud_wave, decay_bloom
+        swamp_1:"swamp_spit",swamp_2:"swamp_mud",swamp_3:"swamp_roots",swamp_4:"swamp_spores",swamp_5:"e_earth_big",swamp_6:"swamp_roar",swamp_7:"swamp_breath",
+        swamp_8:"swamp_mud+f_welle",swamp_9:"swamp_spores+e_dark_big"};
+    return c;
+}
+/// The variants of slot _slot (sound assets), empty when none is imported.
+function fg_rec_slot(_slot) {
+    static cache={};
+    if(variable_struct_exists(cache,_slot))return cache[$ _slot];
+    var v=[];for(var i=1;i<=4;i++){var s=asset_get_index("sfx_rec_"+_slot+"_"+string(i));if(s<0 || !audio_exists(s))break;array_push(v,s);}
+    cache[$ _slot]=v;return v;
+}
+/// The layers of cue _event: an array with one array of variants per slot (empty: the cue stays silent).
+function fg_audio_bank() {static bank={};return bank;}
+function fg_cue_layers(_event) {
+    var bank=fg_audio_bank();
+    if(variable_struct_exists(bank,_event))return bank[$ _event];
+    var C=fg_audio_cues(),spec=variable_struct_exists(C,_event) ? C[$ _event] : _event,parts=string_split(spec,"+"),L=[];
+    for(var i=0;i<array_length(parts);i++){var v=fg_rec_slot(parts[i]);if(array_length(v)>0)array_push(L,v);}
+    bank[$ _event]=L;return L;
+}
+/// The cast sound of a form ability (K63): the body of the form and the cast of its element sound together; without an
+/// element steel. Creatures of Beschwoerung speak with their own voice. _cue "" (the cast chose silence) stays silent.
+function fg_form_cue(_k,_el,_sid,_cue="x") {
+    if(_cue=="")return "";
+    static voice={s410:"b_golem",s691:"b_wolf",s693:"b_falcon",s694:"b_worm",s696:"b_raven"}; // no recording of a toad, lynx or crane (gaps, K63)
+    var body=_k=="kette" ? "f_geschoss" : "f_"+_k,key="s"+string(_sid);
+    if(variable_struct_exists(voice,key))return body+"+"+voice[$ key];
+    return body+"+"+fg_el_slot(_el,"cast");
+}
+/// Slot of element _el (0 fire ... 6 dark, else steel) in phase _phase: "cast", "hit" or "big".
+function fg_el_slot(_el,_phase) {
+    static E=["fire","ice","bolt","wind","earth","light","dark"];
+    return "e_"+((_el>=0 && _el<7) ? E[_el] : "steel")+"_"+_phase;
 }
 function fg_audio_init() {
     if(variable_global_exists("fg_audio")) return;
@@ -35,8 +80,8 @@ function fg_audio_init() {
     global.effects_volume=clamp(ini_read_real("Audio","effects",global.effects_volume),0,1);
     ini_close();
     global.fg_audio={context:"",asset:-1,current:-1,retiring:-1,fade:1,retire_level:0,
-        voices:[],last_sfx:{},requests:{},played:{},music_starts:0,skipped:0};
-    audio_channel_num(24);
+        voices:[],last_sfx:{},requests:{},played:{},music_starts:0,skipped:0,group:0};
+    audio_channel_num(32); // K63: a cue may play two or three layers
     fg_audio_apply_focus(window_has_focus());
 }
 function fg_audio_prune() {
@@ -51,8 +96,8 @@ function fg_audio_stop_effects() {
 }
 function fg_sfx(_event) {
     fg_audio_init();
-    var a=global.fg_audio,bank=fg_audio_bank();
-    if(!variable_struct_exists(bank,_event)) return -1;
+    var a=global.fg_audio,L=fg_cue_layers(_event);
+    if(array_length(L)==0) return -1;
     var requests=variable_struct_exists(a.requests,_event) ? variable_struct_get(a.requests,_event) : 0;
     variable_struct_set(a.requests,_event,requests+1);
     var interval=70;
@@ -62,20 +107,27 @@ function fg_sfx(_event) {
     var last=variable_struct_exists(a.last_sfx,_event) ? variable_struct_get(a.last_sfx,_event) : -10000;
     if(current_time-last<interval) {a.skipped++;return -1;}
     fg_audio_prune();
-    var same=0;for(var i=0;i<array_length(a.voices);i++)if(a.voices[i].event==_event)same++;
+    // one cue counts once, however many layers it plays
+    var mains=0,same=0;for(var i=0;i<array_length(a.voices);i++)if(a.voices[i].main){mains++;if(a.voices[i].event==_event)same++;}
     if(same>=2){a.skipped++;return -1;}
     var important=array_contains(["game_over","level_up","boss_spawn","boss_phase","boss_defeated","spell_select","spell_upgrade","player_hit"],_event); // player_hit: playtest 09.12.2026, it was lost when the crowd filled every voice
-    if(array_length(a.voices)>=16) {
+    if(mains>=16) {
         if(!important) {a.skipped++;return -1;}
-        audio_stop_sound(a.voices[0].handle);array_delete(a.voices,0,1);
+        var g=a.voices[0].group;for(var i=array_length(a.voices)-1;i>=0;i--)if(a.voices[i].group==g){audio_stop_sound(a.voices[i].handle);array_delete(a.voices,i,1);}
     }
-    var handle=audio_play_sound(variable_struct_get(bank,_event),important ? 30 : 10,false);
+    // Layers share the level (two layers about -1.5 dB each); the variant follows the request count, so repeats differ.
+    var gain=important ? 0.8 : 0.55,n=array_length(L),lg=min(1,1.2/sqrt(n)),handle=-1;
+    a.group++;
+    for(var j=0;j<n;j++){
+        var V=L[j],h=audio_play_sound(V[requests mod array_length(V)],important ? 30 : 10,false);
+        if(h<0) continue;
+        audio_sound_gain(h,gain*lg*clamp(global.effects_volume,0,1),0);
+        // Repeated cues vary slightly in pitch (+-5 %) so rapid fire does not sound mechanical. Deterministic, no RNG.
+        if(!important)audio_sound_pitch(h,1+((requests mod 5)-2)*.025);
+        array_push(a.voices,{handle:h,gain:gain*lg,event:_event,main:handle<0,group:a.group});
+        if(handle<0)handle=h;
+    }
     if(handle<0) return -1;
-    var gain=important ? 0.8 : 0.55;
-    audio_sound_gain(handle,gain*clamp(global.effects_volume,0,1),0);
-    // Repeated cues vary slightly in pitch (+-5 %) so rapid fire does not sound mechanical. Deterministic, no RNG.
-    if(!important)audio_sound_pitch(handle,1+((requests mod 5)-2)*.025);
-    array_push(a.voices,{handle:handle,gain:gain,event:_event});
     variable_struct_set(a.last_sfx,_event,current_time);
     var played=variable_struct_exists(a.played,_event) ? variable_struct_get(a.played,_event) : 0;
     variable_struct_set(a.played,_event,played+1);

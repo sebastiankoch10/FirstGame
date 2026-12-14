@@ -1,4 +1,6 @@
 ﻿"""Original FirstGame compositions and SFX; deterministic local synthesis, no sampled music.
+Superseded: the music since 29.11.2026 (no game resource), the SFX since 14.12.2026 by recorded sounds (K63,
+build_recorded_sfx.py). Do not import its output again (import_sounds.py would bring back the old sfx_fg_* sounds).
 Requires the locally installed NumPy. Run: python Audio/Sources/compose.py
 These are layered chiptune prototypes, not a sampled SNES orchestra or mastered soundtrack.
 """

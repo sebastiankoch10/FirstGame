@@ -97,7 +97,7 @@ function fm_gs_bloom(_f,_dt,_C) {
             if(dd>stp+8){_f.x+=lengthdir_x(stp,_f.dir);_f.y+=lengthdir_y(stp,_f.dir);break;}
             _f.x=_f.gx;_f.y=_f.gy;_f.st=1;_f.t=0;_f.pulse=0;_f.dur=_f.age+_C.bloom_s+.6;
             if(instance_exists(tg))spell_v2_hit(tg,max(1,_f.dmg*_C.bloom_hit),_f.sid,_f.lv);
-            fg_sfx("ice");light_own(_f.x,_f.y,90,fm_col(1,1),.6,.2);break;}
+            fg_sfx("e_ice_hit");light_own(_f.x,_f.y,90,fm_col(1,1),.6,.2);break;}
         case 1:{_f.t+=_dt;_f.next-=_dt;
             if(_f.next<=0){_f.next=.2;var T=spell_targets(_f.x,_f.y-10,_C.bloom_slow_r);for(var i=0;i<array_length(T);i++)fm_gs_chill(T[i],_C);}
             if(_f.t<_C.bloom_grow)break;
@@ -108,7 +108,7 @@ function fm_gs_bloom(_f,_dt,_C) {
                 if(!spell_v2_hit(e,max(1,_f.dmg*_C.bloom_part),_f.sid,_f.lv) || !instance_exists(e) || e.hp<=0 || boss_is_actor(e))continue;
                 if(variable_instance_exists(e,"elem_freeze_lock") && now<e.elem_freeze_lock)continue;
                 e.elem_frozen_until=now+_C.bloom_freeze_s;e.elem_freeze_lock=now+_C.bloom_lock;e.hit_stun=max(e.hit_stun,_C.bloom_freeze_s);}
-            _f.st=2;_f.t=0;_f.br=br;_f.pulse=0;_f.dur=_f.age+.45;fg_sfx("ice");light_own(_f.x,_f.y,br*1.6,fm_col(1,1),.8,.2);break;}
+            _f.st=2;_f.t=0;_f.br=br;_f.pulse=0;_f.dur=_f.age+.45;fg_sfx("e_ice_big");light_own(_f.x,_f.y,br*1.6,fm_col(1,1),.8,.2);break;}
         default:_f.t+=_dt;break;
     }
 }
@@ -153,7 +153,7 @@ function fm_gs_ram(_f,_dt,_C) {
                     o.knock_vx=lengthdir_x(_C.ram_push,_f.dir+sd);o.knock_vy=lengthdir_y(_C.ram_push,_f.dir+sd);o.hit_stun=max(o.hit_stun,.2);}}
             if(halt || _f.left<=0){_f.st=2;_f.pulse=0;_f.px=e.x;_f.py=e.y;_f.dur=_f.age+.35;
                 if(spell_v2_hit(e,max(1,_f.dmg*_C.ram_last),_f.sid,_f.lv) && instance_exists(e))e.hit_stun=max(e.hit_stun,.4);
-                fg_sfx("heavy_ring");}
+                fg_sfx("e_wind_hit");}
             break;}
     }
 }
@@ -169,7 +169,7 @@ function fm_gs_roll(_f,_dt,_C) {
                 if(spell_v2_hit(e,max(1,_f.dmg*_C.roll_part),_f.sid,_f.lv) && instance_exists(e) && e.hp>0 && !boss_is_actor(e)){
                     var sd=angle_difference(point_direction(_f.sx,_f.sy,e.x,e.y),_f.dir)>=0 ? 90 : -90;
                     e.knock_vx=lengthdir_x(_C.roll_push,_f.dir+sd);e.knock_vy=lengthdir_y(_C.roll_push,_f.dir+sd);e.hit_stun=max(e.hit_stun,_C.roll_stun);}}
-            if(_f.left<=0){_f.st=1;_f.t=0;_f.dur=_f.age+_C.roll_rock_s+.4;fg_sfx("heavy_ring");}
+            if(_f.left<=0){_f.st=1;_f.t=0;_f.dur=_f.age+_C.roll_rock_s+.4;fg_sfx("e_earth_hit");}
             break;}
         case 1:{_f.t+=_dt;
             if(_f.t>=_C.roll_rock_s){_f.st=2;_f.t=0;break;}

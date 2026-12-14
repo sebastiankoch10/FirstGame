@@ -226,8 +226,8 @@ function bt_controller_tick() {
 }
 function bt_audio_tick(_f) {
     if(_f<20 || _f>139 || ((_f-20) mod 7)!=0)return;
-    var index=(_f-20) div 7;if(index>=18)return;var cue=(index<9 ? "twins_" : "swamp_")+string((index mod 9)+1),asset=asset_get_index("sfx_fg_"+cue);
-    bt_check(audio_exists(asset),"Actual imported Boss2 cue "+cue+" exists");fg_audio_stop_effects();variable_struct_set(global.fg_audio.last_sfx,cue,-10000);var handle=fg_sfx(cue);bt_check(handle>=0,"Native audio engine creates a real voice for "+cue);array_push(global.bt_metrics.audio,{cue:cue,created:handle>=0,frame:_f});
+    var index=(_f-20) div 7;if(index>=18)return;var cue=(index<9 ? "twins_" : "swamp_")+string((index mod 9)+1);
+    bt_check(array_length(fg_cue_layers(cue))>0,"Actual recorded Boss2 cue "+cue+" exists");fg_audio_stop_effects();variable_struct_set(global.fg_audio.last_sfx,cue,-10000);var handle=fg_sfx(cue);bt_check(handle>=0,"Native audio engine creates a real voice for "+cue);array_push(global.bt_metrics.audio,{cue:cue,created:handle>=0,frame:_f});
 }
 function bt_visual_tick(_f) {
     var scenes=[{at:10,id:"twins",ability:1},{at:70,id:"twins",ability:4},{at:130,id:"twins",ability:9},{at:190,id:"behemoth",ability:3},{at:250,id:"behemoth",ability:6},{at:310,id:"behemoth",ability:9},{at:370,id:"storm_warden",ability:1}];

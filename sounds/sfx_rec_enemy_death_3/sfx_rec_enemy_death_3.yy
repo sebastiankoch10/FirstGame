@@ -1,0 +1,26 @@
+{
+  "$GMSound":"v2",
+  "%Name":"sfx_rec_enemy_death_3",
+  "audioGroupId":{
+    "name":"audiogroup_default",
+    "path":"audiogroups/audiogroup_default",
+  },
+  "bitDepth":1,
+  "channelFormat":0,
+  "compression":0,
+  "compressionQuality":4,
+  "conversionMode":0,
+  "duration":0.554,
+  "exportDir":"",
+  "name":"sfx_rec_enemy_death_3",
+  "parent":{
+    "name":"Recorded",
+    "path":"folders/Audio/Recorded.yy",
+  },
+  "preload":true,
+  "resourceType":"GMSound",
+  "resourceVersion":"2.0",
+  "sampleRate":44100,
+  "soundFile":"sfx_rec_enemy_death_3.wav",
+  "volume":1.0,
+}

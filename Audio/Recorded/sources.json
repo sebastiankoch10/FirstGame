@@ -1,0 +1,2234 @@
+{
+ "sfx_rec_b_cat_1": {
+  "cue": "b_cat",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part12of14.zip",
+  "file": "Soundholder - Cat - Meow Library/animals cat Fiona 31 meow mono 192kHz.wav",
+  "take": 0,
+  "cut": [
+   0.016,
+   1.016
+  ],
+  "seconds": 1.0,
+  "sha256": "0e7a6a2bdee756da8f9cfef573151834ddd040d7afff26e04f18c0c62e6c14c1"
+ },
+ "sfx_rec_b_cat_2": {
+  "cue": "b_cat",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part12of14.zip",
+  "file": "Soundholder - Cat - Meow Library/animals cat blue meow 14 mono 96kHz.wav",
+  "take": 0,
+  "cut": [
+   0.306,
+   1.16
+  ],
+  "seconds": 0.854,
+  "sha256": "11a33d688d6297d5c6797a406ba0c22899a5a92c559b0e07e7a2829520d69a6f"
+ },
+ "sfx_rec_b_dog_1": {
+  "cue": "b_dog",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%201of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 1of8/Bart Kamski - Dogs - game ready/Dog_big_close_barking_3-011.wav",
+  "take": 0,
+  "cut": [
+   0.046,
+   0.846
+  ],
+  "seconds": 0.8,
+  "sha256": "b8c150867e81f90c6d6311cda35ea3ff36a327c9d3a9c82b55db49cf27dcef4d"
+ },
+ "sfx_rec_b_dog_2": {
+  "cue": "b_dog",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%203of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 3of8/Pole Position - Barking Dog/Dog_German_Shepherd_t2_Ext_Field_Bark_Many_TImes_Start_and_Stop_DPA4060.wav",
+  "take": 18,
+  "cut": [
+   18.866,
+   19.05
+  ],
+  "seconds": 0.184,
+  "sha256": "87ded4bbceed5a670767684a2626c64110eaf4c2cb88fcc7e99c9a2c0436f0ad"
+ },
+ "sfx_rec_b_falcon_1": {
+  "cue": "b_falcon",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%206of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 6of8/Soundmind - Predatory Birds/PRB216 Saker Falcon (Tosia) - Call, Squawk Screech Scream Cry, High Nervous - 8060 MF.wav",
+  "take": 5,
+  "cut": [
+   0.056,
+   1.056
+  ],
+  "seconds": 1.0,
+  "sha256": "a69ba2d315672286eda7152640f85424bdf3351fa1b0c34d6b3cb59a1c5fa303"
+ },
+ "sfx_rec_b_falcon_2": {
+  "cue": "b_falcon",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%206of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 6of8/Soundmind - Predatory Birds/PRB216 Saker Falcon (Tosia) - Call, Squawk Screech Scream Cry, High Nervous - 8060 MF.wav",
+  "take": 5,
+  "cut": [
+   1.726,
+   2.726
+  ],
+  "seconds": 1.0,
+  "sha256": "bd62ff21919db8b611cba3c4ee382e9b8b7f07eca35987d52d467299e9be8347"
+ },
+ "sfx_rec_b_falcon_3": {
+  "cue": "b_falcon",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%206of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 6of8/Soundmind - Predatory Birds/PRB216 Saker Falcon (Tosia) - Call, Squawk Screech Scream Cry, High Nervous - 8060 MF.wav",
+  "take": 5,
+  "cut": [
+   5.476,
+   6.476
+  ],
+  "seconds": 1.0,
+  "sha256": "561205009cefbe07613492cc2374a45f53becd1bca6ae4f08e70c7a477aac539"
+ },
+ "sfx_rec_b_golem_1": {
+  "cue": "b_golem",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%203of9.zip",
+  "file": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 3of9/Eiravaein Sound - Gravitas/Gravitas,bridge,stomp,large,arched,wood,metal,heavyiron,deepstream,greenway,strong,resonant,loose,XY.wav",
+  "take": 0,
+  "cut": [
+   0.0,
+   0.9
+  ],
+  "seconds": 0.9,
+  "sha256": "dd16361319f9e5ee5580acb8f38f2516ff33b30d40381ca7b4bb8078da800c4a"
+ },
+ "sfx_rec_b_golem_2": {
+  "cue": "b_golem",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2024-GameAudioBundle1of9.zip",
+  "file": "DavidDumais - Robotic Creatures Sound FX/CREAMisc_Heavy Mechanical Footsteps 03_DDUMAIS_MCSFX.wav",
+  "take": 2,
+  "cut": [
+   3.356,
+   4.24
+  ],
+  "seconds": 0.884,
+  "sha256": "ff983967a2e4853bf87bdde6e238355df8ac302617a83a61bc6e7581052835da"
+ },
+ "sfx_rec_b_moth_1": {
+  "cue": "b_moth",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part12of14.zip",
+  "file": "Submerged Tapes - Polystyrene Destruction/PD32,Polystyrene,Designed,Alien,Bug,Insect,Wing,Flapping,Squeaky,Weird.wav",
+  "take": 0,
+  "cut": [
+   0.176,
+   0.976
+  ],
+  "seconds": 0.8,
+  "sha256": "f793a6a03cec2ce1aae4d1cbf90fb8a0333496208f587703cbfc96f2fea55ab3"
+ },
+ "sfx_rec_b_moth_2": {
+  "cue": "b_moth",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part9of14.zip",
+  "file": "Red Libraries - Mutant Insects (FLYING)/RL_Mutant_Insects_Unknown_Wings Sweetner-E_Idle_03.wav",
+  "take": 0,
+  "cut": [
+   0.006,
+   0.806
+  ],
+  "seconds": 0.8,
+  "sha256": "07b657c335014f682b0fff6e3e61b356b9958b6e657ff8ae9f19924273192273"
+ },
+ "sfx_rec_b_raven_1": {
+  "cue": "b_raven",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%202of8.zip",
+  "file": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 2of8/Discover Oregon - Ravens and Robins/Ravens 2015 Medlock Ravens 3.WAV",
+  "take": 1,
+  "cut": [
+   0.166,
+   1.166
+  ],
+  "seconds": 1.0,
+  "sha256": "fab53657233be0c4c56e1d17a9e540cc9686af8150625bdfa8050e16163e84cf"
+ },
+ "sfx_rec_b_raven_2": {
+  "cue": "b_raven",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%202of8.zip",
+  "file": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 2of8/Discover Oregon - Ravens and Robins/Ravens 2015 Medlock Ravens 3.WAV",
+  "take": 1,
+  "cut": [
+   4.766,
+   5.766
+  ],
+  "seconds": 1.0,
+  "sha256": "235e4b20830fb43946cb40f5444253509935ac269da34f4caeb5dc0a9e2d4327"
+ },
+ "sfx_rec_b_wolf_1": {
+  "cue": "b_wolf",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part4of14.zip",
+  "file": "Ivo Vicic - European mountain forest animals and soundscapes/155 Wolves_fight_autumn.WAV",
+  "take": 2,
+  "cut": [
+   1.896,
+   2.996
+  ],
+  "seconds": 1.1,
+  "sha256": "b08556d44a0ab8cc2c8c5248e90ad784face8cfba36d7d93edbebd4efed7b1bb"
+ },
+ "sfx_rec_b_worm_1": {
+  "cue": "b_worm",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2024-GameAudioBundle1of9.zip",
+  "file": "BluezoneCorp - Alien Tripod/Bluezone_BC0292_alien_tripod_debris_rock_collapse_earthquake_rumble_large_005.wav",
+  "take": 0,
+  "cut": [
+   0.066,
+   1.666
+  ],
+  "seconds": 1.6,
+  "sha256": "276f912b5e229b228cf26a3d0f46c824c029230812ead185bbfd4303463f527c"
+ },
+ "sfx_rec_b_worm_2": {
+  "cue": "b_worm",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part2of14.zip",
+  "file": "Bluezone - Cave Creature Sound Effects/Bluezone_BC0272_creature_texture_mud_006.wav",
+  "take": 1,
+  "cut": [
+   0.326,
+   1.7
+  ],
+  "seconds": 1.374,
+  "sha256": "083a251dc38c7de20bbc20bc60d22b32b38aaf85bbda7fc8b0d79f78a0c4d8fa"
+ },
+ "sfx_rec_boss_defeated_1": {
+  "cue": "boss_defeated",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%204of9.zip",
+  "file": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 4of9/Gamemaster Audio - Troll Monster Vocalizations/troll_monster_death_01.wav",
+  "take": 0,
+  "cut": [
+   0.0,
+   2.13
+  ],
+  "seconds": 2.13,
+  "sha256": "12c695411bc4a5e982322f6ffa28d2ef14c92960e56e3688377aa8f1959dbb06"
+ },
+ "sfx_rec_boss_phase_1": {
+  "cue": "boss_phase",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2024-GameAudioBundle1of9.zip",
+  "file": "BluezoneCorp - Modern Cinematic Impact/Bluezone_BC0294_modern_cinematic_impact_boom_003.wav",
+  "take": 0,
+  "cut": [
+   0.0,
+   2.0
+  ],
+  "seconds": 2.0,
+  "sha256": "fd6cdb6587aa913fb1886e728034851d4a13bdd0b6bfdfe27a3e07629ac029e7"
+ },
+ "sfx_rec_boss_spawn_1": {
+  "cue": "boss_spawn",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2016/Sonniss.com%20-%20GDC%202016-%20Game%20Audio%20Bundle%20Part%205of6.zip",
+  "file": "SoundBits -  Screams & Shouts 2 - Monsters/Monster_Roar_Growl_009.wav",
+  "take": 0,
+  "cut": [
+   0.026,
+   2.526
+  ],
+  "seconds": 2.5,
+  "sha256": "b30a197fb98bab56334fe4ca7bdacf3e9849f434c254889c9147f512f1d56021"
+ },
+ "sfx_rec_character_select_1": {
+  "cue": "character_select",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%205of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 5of8/Rock The Speakerbox - Hero/HERO - DESIGNED - SWORD Unsheathe.wav",
+  "take": 1,
+  "cut": [
+   3.816,
+   5.116
+  ],
+  "seconds": 1.3,
+  "sha256": "49b492215c47088dcdd64d4e2380b23c68d4f3d0d3b472f7eb6fd7b43d618c9f"
+ },
+ "sfx_rec_chest_open_1": {
+  "cue": "chest_open",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%201of9.zip",
+  "file": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 1of9/Alexander Ahura - Locks & Keys/Lock03_outdoor_opening_solid03.wav",
+  "take": 2,
+  "cut": [
+   3.896,
+   4.28
+  ],
+  "seconds": 0.384,
+  "sha256": "faa313db62397ecd642471185744f5d1ff1ead5fb40c01e9dd16375d1830b6af"
+ },
+ "sfx_rec_dragon_fire_1": {
+  "cue": "dragon_fire",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%205of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 5of8/Sound Spark LLC – Magic Spells, Buffs and Attacks/Fire_Spell_Dragon_Trap_03.wav",
+  "take": 0,
+  "cut": [
+   0.116,
+   1.916
+  ],
+  "seconds": 1.8,
+  "sha256": "923ab611a1e29c8144a0e67c05bcfe5ece4fa15b4150be64e59b52a67f1a2d04"
+ },
+ "sfx_rec_dragon_fire_2": {
+  "cue": "dragon_fire",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%203of8.zip",
+  "file": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 3of8/Gregor Quendel – Designed Fire/Designed Fire - Winds - Binaural, swoosh, waves 02.wav",
+  "take": 0,
+  "cut": [
+   0.146,
+   1.946
+  ],
+  "seconds": 1.8,
+  "sha256": "6fbc2ecd55889db389bb507b3ad2a4e4e4ff3350a2909f3ef83cb6ea443a1653"
+ },
+ "sfx_rec_dragon_roar_1": {
+  "cue": "dragon_roar",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss/sonniss.zip",
+  "file": "Varazuvi - Hollywood Dragons/Dragon Roaring 4.wav",
+  "take": 0,
+  "cut": [
+   0.216,
+   2.816
+  ],
+  "seconds": 2.6,
+  "sha256": "fdca46e7f3e9d8e997ea0aa20e0dfb2191f5eca5688b74865e58b17c55c6efc6"
+ },
+ "sfx_rec_dragon_roar_2": {
+  "cue": "dragon_roar",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%205of9.zip",
+  "file": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 5of9/MatiasMacSD - CREATURES ZONE/Creature_Dragon_Roar_01.wav",
+  "take": 0,
+  "cut": [
+   0.006,
+   2.31
+  ],
+  "seconds": 2.304,
+  "sha256": "1e1724e56642d960a87abeb108b773f9bc9ce9369e95fb8acfd222aef4bd2aec"
+ },
+ "sfx_rec_dragon_wing_1": {
+  "cue": "dragon_wing",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2016/Sonniss.com%20-%20GDC%202016-%20Game%20Audio%20Bundle%20Part%205of6.zip",
+  "file": "SoundBits -  Just Whoosh 3 _ Whoosh Essentials/Whoosh_Cloth_Leather_Fight_174.wav",
+  "take": 0,
+  "cut": [
+   0.136,
+   0.6
+  ],
+  "seconds": 0.464,
+  "sha256": "b170ed48dc785b02cc4cac8ffcf7af863e17f40baa9c9b4b0673388bb7bb2f26"
+ },
+ "sfx_rec_e_bolt_big_1": {
+  "cue": "e_bolt_big",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%205of8.zip",
+  "file": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 5of8/Soundrangers – Thunder/thunder_mountainous_big_crack_02.wav",
+  "take": 0,
+  "cut": [
+   0.046,
+   1.846
+  ],
+  "seconds": 1.8,
+  "sha256": "2d8661f04b3f52147c69b12215c6b35b66cdd9eae60f66c8a1c8f0b962304888"
+ },
+ "sfx_rec_e_bolt_big_2": {
+  "cue": "e_bolt_big",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%205of8.zip",
+  "file": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 5of8/Soundrangers – Thunder/thunder_strike_03.wav",
+  "take": 0,
+  "cut": [
+   0.266,
+   2.066
+  ],
+  "seconds": 1.8,
+  "sha256": "c6594509a2de26f232411dc06bec21d0b193f52d14170c35d1b5df69cd272f0f"
+ },
+ "sfx_rec_e_bolt_big_3": {
+  "cue": "e_bolt_big",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2023-GameAudioBundle2of14.zip",
+  "file": "InspectorJ - Essentials 01 Thunder/THUN_InsJ_Thunder_Extremely-Close_03.wav",
+  "take": 0,
+  "cut": [
+   1.206,
+   3.006
+  ],
+  "seconds": 1.8,
+  "sha256": "a447ddacac794e78158f60f859fcb4af1c1b0835587360b312ebca99cc4cd999"
+ },
+ "sfx_rec_e_bolt_cast_1": {
+  "cue": "e_bolt_cast",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part3of14.zip",
+  "file": "David Dumais Audio - Electricity Magic 1/Magic_Spells_CastShort_Electricity_General08.wav",
+  "take": 0,
+  "cut": [
+   0.026,
+   0.726
+  ],
+  "seconds": 0.7,
+  "sha256": "a6f08dd90a9aaa4470e3ba5cf6b83208e2e697cf3e273a0ec76066ee7c62bb3d"
+ },
+ "sfx_rec_e_bolt_cast_2": {
+  "cue": "e_bolt_cast",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%203of8.zip",
+  "file": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 3of8/Gamemaster Audio - Magic and Spell Sounds/electric_surge_blast_04.wav",
+  "take": 0,
+  "cut": [
+   0.0,
+   0.7
+  ],
+  "seconds": 0.7,
+  "sha256": "a55a18d0a58a24ba4e93c1aec58285f272169dd00081a591e16b9bcc58223879"
+ },
+ "sfx_rec_e_bolt_cast_3": {
+  "cue": "e_bolt_cast",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2023-GameAudioBundle2of14.zip",
+  "file": "David Dumais Audio - Magic Sound FX Pack 2/MagicPack2_ElectricitySpells_Spell2-002.wav",
+  "take": 0,
+  "cut": [
+   0.106,
+   0.806
+  ],
+  "seconds": 0.7,
+  "sha256": "7b0eec49af5ccbf2b64735e4440973a38d2c1af4cf9c13d2362f77e6d5dec66b"
+ },
+ "sfx_rec_e_bolt_hit_1": {
+  "cue": "e_bolt_hit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part3of14.zip",
+  "file": "David Dumais Audio - Electricity Magic 1/Magic_Spells_Impact_Electricity25.wav",
+  "take": 0,
+  "cut": [
+   0.006,
+   0.506
+  ],
+  "seconds": 0.5,
+  "sha256": "b82beedc90a791ec47360acc2ec2aad8ecd8de9ef55d2fec52291ea28ef9eed2"
+ },
+ "sfx_rec_e_bolt_hit_2": {
+  "cue": "e_bolt_hit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%203of8.zip",
+  "file": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 3of8/Hear and Now Sound - High Voltage Electricity - The Essential Collection/High Voltage Electric Arcs 2.wav",
+  "take": 0,
+  "cut": [
+   0.006,
+   0.506
+  ],
+  "seconds": 0.5,
+  "sha256": "1162f5bb6cb42c4da60fb3f93ad790102c30cc2a4be384f7a526a0007c3168d1"
+ },
+ "sfx_rec_e_dark_big_1": {
+  "cue": "e_dark_big",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part1of14.zip",
+  "file": "344 Audio - Conspiracy Theory/Low Boom 3.wav",
+  "take": 0,
+  "cut": [
+   0.0,
+   1.8
+  ],
+  "seconds": 1.8,
+  "sha256": "3007452f0c9b07773e29637cacfbd090f39e4213ca311a9dd54c86df32466ce7"
+ },
+ "sfx_rec_e_dark_big_2": {
+  "cue": "e_dark_big",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2016/Sonniss.com%20-%20GDC%202016-%20Game%20Audio%20Bundle%20Part%202of6.zip",
+  "file": "Game Audio Factory - GAFSFX01 - Dark Materials/GAF SFX01 - HORROR - Hammer Impact, huge.wav",
+  "take": 2,
+  "cut": [
+   3.666,
+   3.88
+  ],
+  "seconds": 0.214,
+  "sha256": "65c6c5a9d9c546b34995557925250fc7e4c8b1701941d9059b696b126f3fc665"
+ },
+ "sfx_rec_e_dark_cast_1": {
+  "cue": "e_dark_cast",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part4of14.zip",
+  "file": "Fox Audio Post-Production - Ghost Whoosh – Male&Female/SFX_Ghost_Whoosh_Male_03.wav",
+  "take": 0,
+  "cut": [
+   0.106,
+   1.006
+  ],
+  "seconds": 0.9,
+  "sha256": "354fecf4bc736dd55262a48ecde97ca70bef621b02c6ba6b434035f26b14c15d"
+ },
+ "sfx_rec_e_dark_cast_2": {
+  "cue": "e_dark_cast",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2023-GameAudioBundle8of14.zip",
+  "file": "Rogue Waves - Druid Magic/MAGEvil_Dark Spell Dark Energy Attack_RogueWaves_DruidMagic.wav",
+  "take": 0,
+  "cut": [
+   0.056,
+   0.956
+  ],
+  "seconds": 0.9,
+  "sha256": "ca27b4e813afe476c9b7a9be5e32b1b47524b9efda9bad8fd70e8b53184959c3"
+ },
+ "sfx_rec_e_dark_cast_3": {
+  "cue": "e_dark_cast",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%205of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 5of8/Sound Spark LLC – Magic Spells, Buffs and Attacks/Dark_Spell_Life_Tap_03.wav",
+  "take": 0,
+  "cut": [
+   0.0,
+   0.9
+  ],
+  "seconds": 0.9,
+  "sha256": "66564e62ce6a56ad8f654d1534765bc729649da7b24d72200102d297bcd3a047"
+ },
+ "sfx_rec_e_dark_hit_1": {
+  "cue": "e_dark_hit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part9of14.zip",
+  "file": "SmartSoundFX - Impacts, Hits & Whooshes/IMPACT DARK Epic Punch_01.wav",
+  "take": 0,
+  "cut": [
+   0.196,
+   0.796
+  ],
+  "seconds": 0.6,
+  "sha256": "f53f1b9535e0d1fb962c7ef846b6de9f75216236fab76fa2429d12bf4bd9f1a8"
+ },
+ "sfx_rec_e_dark_hit_2": {
+  "cue": "e_dark_hit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%203of8.zip",
+  "file": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 3of8/Glitchedtones - Impact/Impact - Dark Bass 05.wav",
+  "take": 0,
+  "cut": [
+   0.0,
+   0.6
+  ],
+  "seconds": 0.6,
+  "sha256": "dacb72cd5177c246179d508b5c608f3e855b664571bfb301978a51cbb34d680e"
+ },
+ "sfx_rec_e_dark_hit_3": {
+  "cue": "e_dark_hit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part3of14.zip",
+  "file": "DsoundE - House of Horrors - Complete Pack/Scary ghost impact effect.wav",
+  "take": 0,
+  "cut": [
+   0.446,
+   1.046
+  ],
+  "seconds": 0.6,
+  "sha256": "d448142f670ef89603f30b6b8faa2a41c1f117d3b0a0118bd268bba0dfac5429"
+ },
+ "sfx_rec_e_earth_big_1": {
+  "cue": "e_earth_big",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part5of14.zip",
+  "file": "PMSFX - Rocky Impacts/PM_RI_Designed_7 Rocks Impact Hit Big LFE Heavy Designed.wav",
+  "take": 0,
+  "cut": [
+   0.0,
+   1.24
+  ],
+  "seconds": 1.24,
+  "sha256": "a3382ee6f47c64eb234e812f2a2b2024861589c78860947d0239d82c973ec2b2"
+ },
+ "sfx_rec_e_earth_big_2": {
+  "cue": "e_earth_big",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part5of14.zip",
+  "file": "PMSFX - Rocky Impacts/PM_RI_Designed_19 Rocks Impact Hit Big LFE Heavy Designed.wav",
+  "take": 0,
+  "cut": [
+   0.0,
+   0.98
+  ],
+  "seconds": 0.98,
+  "sha256": "4fd3a7e52cb4a6d92670cf2b02c54911600837ddee433fa81741b79858c6ac64"
+ },
+ "sfx_rec_e_earth_big_3": {
+  "cue": "e_earth_big",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%201of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 1of8/Articulated Sounds - Magic Elements vol.1/GROUND IMPACT Large, Falling Rocks, Various 04.wav",
+  "take": 0,
+  "cut": [
+   0.046,
+   1.546
+  ],
+  "seconds": 1.5,
+  "sha256": "dcbcca326bdc240b5eb876dccaeaa3a9d86126a0562e49cc01b15461101cde76"
+ },
+ "sfx_rec_e_earth_cast_1": {
+  "cue": "e_earth_cast",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%203of8.zip",
+  "file": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 3of8/Gregor Quendel - Designed Rocks/Designed Rocks - ELEM027 - Texture - Granular 3.wav",
+  "take": 0,
+  "cut": [
+   0.096,
+   0.796
+  ],
+  "seconds": 0.7,
+  "sha256": "bbba7091ca54e215ba602c8cfc2787038c139f566a44f7d8c9002c09efd88a6a"
+ },
+ "sfx_rec_e_earth_cast_2": {
+  "cue": "e_earth_cast",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%203of8.zip",
+  "file": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 3of8/Gregor Quendel - Designed Rocks/Designed Rocks - RAW08.wav",
+  "take": 0,
+  "cut": [
+   0.106,
+   0.806
+  ],
+  "seconds": 0.7,
+  "sha256": "8ef7d1e99cb5f238208b340c29845812336b5329cbbbf811350f706594578459"
+ },
+ "sfx_rec_e_earth_hit_1": {
+  "cue": "e_earth_hit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part5of14.zip",
+  "file": "PMSFX - Rocky Impacts/PM_RI_Source_92 Rocks Impact Hit Single Stone.wav",
+  "take": 0,
+  "cut": [
+   0.006,
+   0.506
+  ],
+  "seconds": 0.5,
+  "sha256": "980cdb9fac7185858cdfdfefe05c7046a59f96d7ef4a643c7d15a9b71e8d375c"
+ },
+ "sfx_rec_e_earth_hit_2": {
+  "cue": "e_earth_hit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part5of14.zip",
+  "file": "PMSFX - Rocky Impacts/PM_RI_Source_53 Rocks Impact Hit Single Stone.wav",
+  "take": 0,
+  "cut": [
+   0.006,
+   0.506
+  ],
+  "seconds": 0.5,
+  "sha256": "f49a98a8b7b796fb716964ec702034594db4c49e06e611dcafd1d45282e35e04"
+ },
+ "sfx_rec_e_earth_hit_3": {
+  "cue": "e_earth_hit",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2024-GameAudioBundle1of9.zip",
+  "file": "BluezoneCorp - Stone Impact/Bluezone_BC0297_stone_impact_015.wav",
+  "take": 0,
+  "cut": [
+   0.0,
+   0.5
+  ],
+  "seconds": 0.5,
+  "sha256": "44a9867bab0e6b039d6fd0c8f0d9ef56ce1707d7575ba88f29fe0663c187983b"
+ },
+ "sfx_rec_e_fire_big_1": {
+  "cue": "e_fire_big",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%204of9.zip",
+  "file": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 4of9/Gamemaster Audio -  Explosion Sound Pack/explosion_large_no_tail_03.wav",
+  "take": 0,
+  "cut": [
+   0.0,
+   0.93
+  ],
+  "seconds": 0.93,
+  "sha256": "fed8fcaade6d2ecab2b36c3332c4c068e496365ab31b72bc8637b49aca0ad4da"
+ },
+ "sfx_rec_e_fire_big_2": {
+  "cue": "e_fire_big",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2024-GameAudioBundle1of9.zip",
+  "file": "DavidDumais - Explosion SFX Pack/EXPLReal_Medium Realistic Explosion 15_DDUMAIS_NONE.wav",
+  "take": 0,
+  "cut": [
+   0.006,
+   1.506
+  ],
+  "seconds": 1.5,
+  "sha256": "4267d49c47d7d4682d311c3cf3ffdd70b326d97d85433c6623399920e81f2a0e"
+ },
+ "sfx_rec_e_fire_big_3": {
+  "cue": "e_fire_big",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%201of9.zip",
+  "file": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 1of9/Bluezone Corporation - War Zone (Designed Explosions)/Bluezone-BC0214-explosion-whooshe-003.wav",
+  "take": 0,
+  "cut": [
+   0.196,
+   1.696
+  ],
+  "seconds": 1.5,
+  "sha256": "0fd5b3d954cbf118b2bd2e6c066557ca4b4fb52e54c21fcbc4dc7ead2b9655ce"
+ },
+ "sfx_rec_e_fire_cast_1": {
+  "cue": "e_fire_cast",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%203of8.zip",
+  "file": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 3of8/Gregor Quendel – Designed Fire/Designed Fire - Swooshes - Burst, evolving 34.wav",
+  "take": 0,
+  "cut": [
+   1.696,
+   2.496
+  ],
+  "seconds": 0.8,
+  "sha256": "af2eaa892686261292a464ad0b3df40131cb75ad7c2fa05fcc3a6edc27b3fc41"
+ },
+ "sfx_rec_e_fire_cast_2": {
+  "cue": "e_fire_cast",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%205of8.zip",
+  "file": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 5of8/Soundrangers - Whooshes And Transitions/torch_whoosh_20.wav",
+  "take": 0,
+  "cut": [
+   0.126,
+   0.926
+  ],
+  "seconds": 0.8,
+  "sha256": "9576ab3a759d8bf3ffcf88174bd02900d16514420ee19913fd57817eff31fe1e"
+ },
+ "sfx_rec_e_fire_cast_3": {
+  "cue": "e_fire_cast",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%205of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 5of8/Sound Spark LLC – Magic Spells, Buffs and Attacks/Fire_Spell_Dragon_Trap_03.wav",
+  "take": 0,
+  "cut": [
+   0.116,
+   0.916
+  ],
+  "seconds": 0.8,
+  "sha256": "8d99150a0c96bd3fe7ce85fbb48a8bbf1bffa89617c22932c4cb7575edb5b232"
+ },
+ "sfx_rec_e_fire_hit_1": {
+  "cue": "e_fire_hit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%203of8.zip",
+  "file": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 3of8/Gregor Quendel – Designed Fire/Designed Fire - Impacts - Large, ignition 03.wav",
+  "take": 0,
+  "cut": [
+   0.016,
+   0.616
+  ],
+  "seconds": 0.6,
+  "sha256": "c50fd76cd0c12aadfdc968bbbc75a6183842dbf9531e9f55dbbd6417216be0b6"
+ },
+ "sfx_rec_e_fire_hit_2": {
+  "cue": "e_fire_hit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part1of14.zip",
+  "file": "Articulated Sounds - Magic Elements vol.2/CHEMICAL ACID Sizzle, Burn, Short 02.wav",
+  "take": 0,
+  "cut": [
+   0.036,
+   0.636
+  ],
+  "seconds": 0.6,
+  "sha256": "8fa8b9cfff41ce667e59d239aa9705fdbeeae7c9c9b5f77ccc0e35dd45b9cd03"
+ },
+ "sfx_rec_e_ice_big_1": {
+  "cue": "e_ice_big",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%205of9.zip",
+  "file": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 5of9/Mattia Cellotto - Glacier Ice/Iceberg,Designed,Impact,Crack,Shatter,Huge_08.wav",
+  "take": 1,
+  "cut": [
+   2.886,
+   4.286
+  ],
+  "seconds": 1.4,
+  "sha256": "602e30a6d746f0bd3c437a57c8bc19b40f4b169acdcd7920315b04432d6d6744"
+ },
+ "sfx_rec_e_ice_big_2": {
+  "cue": "e_ice_big",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%202of9.zip",
+  "file": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 2of9/Chris Skyes - Shards Broken Glass/Glass,Shards,Smash,Medium Impact,Lots of Large Shards.wav",
+  "take": 0,
+  "cut": [
+   0.006,
+   0.72
+  ],
+  "seconds": 0.714,
+  "sha256": "d491541614fcfd18909d3cd4202157bafb6785294a259d937f8e44e87809301c"
+ },
+ "sfx_rec_e_ice_cast_1": {
+  "cue": "e_ice_cast",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part3of14.zip",
+  "file": "David Dumais Audio - Ice & Frost Magic 1/Magic_Spells_CastShort_Ice_General24.wav",
+  "take": 0,
+  "cut": [
+   0.036,
+   0.836
+  ],
+  "seconds": 0.8,
+  "sha256": "6e564877e981528868b0e20d04c43bccf0c0fcc3b692c1bbeb8b96144584ec01"
+ },
+ "sfx_rec_e_ice_cast_2": {
+  "cue": "e_ice_cast",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%201of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 1of8/Articulated Sounds - Magic Elements vol.1/MAGIC ICE Whoosh, Ice Bloc, Debris 01.wav",
+  "take": 0,
+  "cut": [
+   0.116,
+   0.916
+  ],
+  "seconds": 0.8,
+  "sha256": "2a5dcc9536a953c297028285db3709308f03548a241a57c25dabfc4c16e9f864"
+ },
+ "sfx_rec_e_ice_cast_3": {
+  "cue": "e_ice_cast",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%205of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 5of8/Sound Spark LLC – Magic Spells, Buffs and Attacks/Ice_Spell_Ice_Spell_Buff_Positive_02.wav",
+  "take": 0,
+  "cut": [
+   0.0,
+   0.8
+  ],
+  "seconds": 0.8,
+  "sha256": "37624493ec7e36f550393ca1b1b5a929c2f76af6a3fc2b231172801b2fec1fda"
+ },
+ "sfx_rec_e_ice_hit_1": {
+  "cue": "e_ice_hit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part3of14.zip",
+  "file": "David Dumais Audio - Ice & Frost Magic 1/Magic_Spells_Impact_Ice13.wav",
+  "take": 0,
+  "cut": [
+   0.006,
+   0.506
+  ],
+  "seconds": 0.5,
+  "sha256": "77b01eaa37bc51e26fb035e8c3c25c07c766967cc15645f633c772272f0c6f1a"
+ },
+ "sfx_rec_e_ice_hit_2": {
+  "cue": "e_ice_hit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2016/Sonniss.com%20-%20GDC%202016-%20Game%20Audio%20Bundle%20Part%206of6.zip",
+  "file": "Stuart Duffield - Ice SFX/Ice_smash_light_02.wav",
+  "take": 0,
+  "cut": [
+   0.006,
+   0.506
+  ],
+  "seconds": 0.5,
+  "sha256": "87e13405589dfd0ea8088105c5f71ede0b9e65294bd382d8830bd968f7ec0f08"
+ },
+ "sfx_rec_e_ice_hit_3": {
+  "cue": "e_ice_hit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%206of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 6of8/Soundopolis - Icy Snow 2 HD/Ice_Impact_Debris_Heavy_Single_Fienup_015_SIS2.wav",
+  "take": 0,
+  "cut": [
+   0.176,
+   0.676
+  ],
+  "seconds": 0.5,
+  "sha256": "5dca6bc9856a6402337845abb66fa3189a8835eb926c92adaf06f554e0a57b09"
+ },
+ "sfx_rec_e_light_big_1": {
+  "cue": "e_light_big",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2024-GameAudioBundle2of9.zip",
+  "file": "Orbital Emitter - Cinematic Transitions for Editors Volume 2/80,TheGong.wav",
+  "take": 0,
+  "cut": [
+   0.116,
+   1.916
+  ],
+  "seconds": 1.8,
+  "sha256": "91e4ad43520727244da5184715e2cdbf98f37d0074d6f9adefa949d1d8e7fd7e"
+ },
+ "sfx_rec_e_light_big_2": {
+  "cue": "e_light_big",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part2of14.zip",
+  "file": "Bluezone - Cinematic Metal Impacts/Bluezone_BC0258_cinematic_metal_anvil_impact_005.wav",
+  "take": 0,
+  "cut": [
+   0.0,
+   1.8
+  ],
+  "seconds": 1.8,
+  "sha256": "84ceab18df17bc1c329990dfcdfc29ece12b0b90f1e4b6d2f003397f2abfe91c"
+ },
+ "sfx_rec_e_light_cast_1": {
+  "cue": "e_light_cast",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2023-GameAudioBundle2of14.zip",
+  "file": "CB Sound Design - Dreamcatcher - The Sound of Dreams & Magic/Enchanting_Bells_4.wav",
+  "take": 0,
+  "cut": [
+   0.806,
+   1.706
+  ],
+  "seconds": 0.9,
+  "sha256": "200bc0eabb4d50e3854dd91c0f1377c77798db67a20d032b7f8a7cfceb966d3c"
+ },
+ "sfx_rec_e_light_cast_2": {
+  "cue": "e_light_cast",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part3of14.zip",
+  "file": "David Dumais Audio - Magic Sound FX Pack 1/Magic_Transformation03.wav",
+  "take": 0,
+  "cut": [
+   0.086,
+   0.986
+  ],
+  "seconds": 0.9,
+  "sha256": "76027e6702a7cddab4f0e3128f91f2d1c238c37f529f7f15e1c449e4c277f9a1"
+ },
+ "sfx_rec_e_light_hit_1": {
+  "cue": "e_light_hit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part3of14.zip",
+  "file": "David Dumais Audio - Spells Magic 1/Magic_Spells_Impact_Creation20.wav",
+  "take": 0,
+  "cut": [
+   0.046,
+   0.646
+  ],
+  "seconds": 0.6,
+  "sha256": "70e925f185dee8cb1bf2c0f6f1c36266cccf3292369196b068511cab8e8eb665"
+ },
+ "sfx_rec_e_light_hit_2": {
+  "cue": "e_light_hit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%202of8.zip",
+  "file": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 2of8/CB_Sounddesign – ACTIVATION UI & HUD Sound Effects Library/Bell_10_b.wav",
+  "take": 0,
+  "cut": [
+   0.0,
+   0.6
+  ],
+  "seconds": 0.6,
+  "sha256": "f0b2e2f1dd9f6290e04d36c92b11bdc2b5d96e8870170a02f54fef150eed6778"
+ },
+ "sfx_rec_e_steel_big_1": {
+  "cue": "e_steel_big",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%203of9.zip",
+  "file": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 3of9/Double Trouble Audio - Medieval Armor and Impacts/Plate_Impact_Hard_02.wav",
+  "take": 0,
+  "cut": [
+   0.026,
+   0.41
+  ],
+  "seconds": 0.384,
+  "sha256": "c4803c83c5be21a69dbe660ae238c109c898f9620d0869ae49fc717b0170d49a"
+ },
+ "sfx_rec_e_steel_big_2": {
+  "cue": "e_steel_big",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%203of9.zip",
+  "file": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 3of9/Double Trouble Audio - Medieval Armor and Impacts/Chainmail_Impact_Hard_03.wav",
+  "take": 0,
+  "cut": [
+   0.016,
+   0.42
+  ],
+  "seconds": 0.404,
+  "sha256": "93defb1bb612811cb61f5864191146acd2b780c8cea46f7e8135f37abd0ae151"
+ },
+ "sfx_rec_e_steel_cast_1": {
+  "cue": "e_steel_cast",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss/sonniss.zip",
+  "file": "Timothy McHugh - Gorification [HD]/gore - metal knife swing - 17.wav",
+  "take": 0,
+  "cut": [
+   0.076,
+   0.22
+  ],
+  "seconds": 0.144,
+  "sha256": "f732812ebe14dc68a9e63062a23864b844347dca4530d165244a6b1a55625af1"
+ },
+ "sfx_rec_e_steel_cast_2": {
+  "cue": "e_steel_cast",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss/sonniss.zip",
+  "file": "Timothy McHugh - Gorification [HD]/gore - metal knife swing - 4.wav",
+  "take": 0,
+  "cut": [
+   0.206,
+   0.35
+  ],
+  "seconds": 0.144,
+  "sha256": "b0e9fd07c69103ff034f7e5e1c22ec3663fb66ed41ea1d18af90554dec8e2f6f"
+ },
+ "sfx_rec_e_steel_hit_1": {
+  "cue": "e_steel_hit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part9of14.zip",
+  "file": "SmartSoundFX – Medieval/SWORD Hit Metal 02.wav",
+  "take": 0,
+  "cut": [
+   0.106,
+   0.556
+  ],
+  "seconds": 0.45,
+  "sha256": "b9d85a4a091c1a2db40cfc8eae2c09ebc271315a37188fec0caf2c90825dd67c"
+ },
+ "sfx_rec_e_steel_hit_2": {
+  "cue": "e_steel_hit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2016/Sonniss.com%20-%20GDC%202016-%20Game%20Audio%20Bundle%20Part%202of6.zip",
+  "file": "Game Audio Factory - GAFSFX01 - Dark Materials/GAF SFX01 - HORROR - DESIGNED - stab_medium_10.wav",
+  "take": 0,
+  "cut": [
+   0.016,
+   0.36
+  ],
+  "seconds": 0.344,
+  "sha256": "f502ba5af297acbe3688369885457821d52d22818c3d6fc7a4c4895622eaef3a"
+ },
+ "sfx_rec_e_steel_hit_3": {
+  "cue": "e_steel_hit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss/sonniss.zip",
+  "file": "Soundopolis - Blades/Knife_Sword_Hit_Multiple_Fienup_003.wav",
+  "take": 1,
+  "cut": [
+   0.306,
+   0.53
+  ],
+  "seconds": 0.224,
+  "sha256": "97fa9f0d7dfe509ac9f74c6ec7bdccf131df04ffd90aaf66d6159649e4e27b38"
+ },
+ "sfx_rec_e_wind_big_1": {
+  "cue": "e_wind_big",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%201of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 1of8/Articulated Sounds - Magic Elements vol.1/MAGIC AIR Large Whoosh, Swirl, Wind Gust, Foliage 01.wav",
+  "take": 0,
+  "cut": [
+   0.306,
+   1.58
+  ],
+  "seconds": 1.274,
+  "sha256": "8a1644be193eab6d52f3e48d32da01d19fa894022907e966b33fdeb6f28bcaaa"
+ },
+ "sfx_rec_e_wind_big_2": {
+  "cue": "e_wind_big",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2016/Sonniss.com%20-%20GDC%202016-%20Game%20Audio%20Bundle%20Part%202of6.zip",
+  "file": "Hzandbits - Howling Winds - Interior/Wind,Int,Howl,Forceful,Tonal,Vocal,Gust.wav",
+  "take": 0,
+  "cut": [
+   0.166,
+   1.666
+  ],
+  "seconds": 1.5,
+  "sha256": "f448b0ecc6ac6214c9b9f3fe2ca07c17671f62c3440a7f5a8cfbd1bb3288eae7"
+ },
+ "sfx_rec_e_wind_cast_1": {
+  "cue": "e_wind_cast",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part3of14.zip",
+  "file": "David Dumais Audio - Air Magic 1/Magic_Spells_CastShort_Air_Whistling04.wav",
+  "take": 0,
+  "cut": [
+   0.066,
+   0.766
+  ],
+  "seconds": 0.7,
+  "sha256": "b0679e4ea29129cfccc691acc7ab4a3ea8a73893c1a6e190ed25711d780ea21d"
+ },
+ "sfx_rec_e_wind_cast_2": {
+  "cue": "e_wind_cast",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2024-GameAudioBundle6of9.zip",
+  "file": "Rescopic Sound - Distinct Whooshes/WHSH_Airy-Whoosh Wind Gust 11_RSCPC_DW.wav",
+  "take": 0,
+  "cut": [
+   0.426,
+   1.126
+  ],
+  "seconds": 0.7,
+  "sha256": "e20e37f73e388540dcb0dc9deb7c4979d1c394b5143dff6c3a99f5ae6e0d8d7c"
+ },
+ "sfx_rec_e_wind_cast_3": {
+  "cue": "e_wind_cast",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%201of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 1of8/Airborne Sound - Airy Whooshes/Whoosh,Sound Design,Airy,Full,Forceful,Soft.wav",
+  "take": 0,
+  "cut": [
+   0.246,
+   0.58
+  ],
+  "seconds": 0.334,
+  "sha256": "58bce7d5e65d9365612948d6767cc6404f7baf600e133d0f528339626875b2a4"
+ },
+ "sfx_rec_e_wind_hit_1": {
+  "cue": "e_wind_hit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part3of14.zip",
+  "file": "David Dumais Audio - Air Magic 1/Magic_Spells_Impact_Air24.wav",
+  "take": 0,
+  "cut": [
+   0.006,
+   0.506
+  ],
+  "seconds": 0.5,
+  "sha256": "0e5d15031c7e8eba24aa7e291b6095e32097b9a65869f9fe1a93aba5390de5e0"
+ },
+ "sfx_rec_e_wind_hit_2": {
+  "cue": "e_wind_hit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%201of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 1of8/Airborne Sound - Organic Whooshes/Whoosh,Organic,Fabric,Glove,Airy,Breathy,Punchy.wav",
+  "take": 0,
+  "cut": [
+   0.036,
+   0.29
+  ],
+  "seconds": 0.254,
+  "sha256": "5bec74653ccc285e42071a66c6b68c5e0ad2730653280f9cf3111e1167c22872"
+ },
+ "sfx_rec_enemy_death_1": {
+  "cue": "enemy_death",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%205of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 5of8/Red Libraries - Bodyfall/RL_bodyfall_Concrete_Generic_Feet_Mid_Mono_Med_Impact_02.wav",
+  "take": 0,
+  "cut": [
+   0.096,
+   0.79
+  ],
+  "seconds": 0.694,
+  "sha256": "d0c82a29ffcbcca2305aa8f37c566862bc588b6957d652db37693b276a6f5c35"
+ },
+ "sfx_rec_enemy_death_2": {
+  "cue": "enemy_death",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%206of8.zip",
+  "file": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 6of8/The Chris Alan - Hand-to-Hand Combat - Body Hits & Vocal Excursions/Hand-to-Hand Combat - Body Hits - Body Slam Floor 08.wav",
+  "take": 0,
+  "cut": [
+   0.006,
+   0.33
+  ],
+  "seconds": 0.324,
+  "sha256": "56270024d7c3c641d0f2a8d41fa25e1e75d7d4f55fc844b267f0114e126cbc1a"
+ },
+ "sfx_rec_enemy_death_3": {
+  "cue": "enemy_death",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part9of14.zip",
+  "file": "SmartSoundFX – Medieval/ARMOR Body Drop Chain Leather Short 02.wav",
+  "take": 0,
+  "cut": [
+   0.596,
+   1.15
+  ],
+  "seconds": 0.554,
+  "sha256": "f5fb28699232c0ab20cb05b4ff829a4645de70a95be6f33d5661382fbadbc8ef"
+ },
+ "sfx_rec_f_beschwoerung_1": {
+  "cue": "f_beschwoerung",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%205of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 5of8/Rock The Speakerbox - Sorcery/SORCERY - DESIGNED - MAGIC BLACK Summon Necromancer.wav",
+  "take": 0,
+  "cut": [
+   0.006,
+   1.406
+  ],
+  "seconds": 1.4,
+  "sha256": "f99710531ca816f40bc5a31290d708f884c610fdc4a9d41c87fbad30a16b490d"
+ },
+ "sfx_rec_f_beschwoerung_2": {
+  "cue": "f_beschwoerung",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%203of8.zip",
+  "file": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 3of8/Gamemaster Audio - Magic and Spell Sounds/casting_charge_matter_grow_04.wav",
+  "take": 0,
+  "cut": [
+   0.066,
+   1.16
+  ],
+  "seconds": 1.094,
+  "sha256": "994fd8ba44b3f872e88483f531e1446055d903234fe63867030c2dafcc9a8e95"
+ },
+ "sfx_rec_f_faecher_1": {
+  "cue": "f_faecher",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%206of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 6of8/Soundholder - Swipes And Whooshes/swipes and whooshes tshirt fast and short swings stereo ORTF 8040.wav",
+  "take": 0,
+  "cut": [
+   0.346,
+   1.046
+  ],
+  "seconds": 0.7,
+  "sha256": "db1b70a79d8d1b06f81c595f303ffa0943850d4d04b34872b059704bd56cd0cc"
+ },
+ "sfx_rec_f_flaeche_1": {
+  "cue": "f_flaeche",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%201of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 1of8/Airborne Sound - Airy Whooshes/Whoosh,Sound Design,Airy,Full,Soft,Shudder,Very Slow,Aftershock.wav",
+  "take": 0,
+  "cut": [
+   1.706,
+   2.706
+  ],
+  "seconds": 1.0,
+  "sha256": "b415baf78a346327c89898789eff23967628b34837c365b7f6fe453b62fcae36"
+ },
+ "sfx_rec_f_flaeche_2": {
+  "cue": "f_flaeche",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part12of14.zip",
+  "file": "SoundFxwizard - SMOOTH Light Touch Production Elemetns/Swell_01.wav",
+  "take": 0,
+  "cut": [
+   0.256,
+   1.256
+  ],
+  "seconds": 1.0,
+  "sha256": "ee8d99c55a7d6e786d1f590d22ada530a9051e7eedbd740823a6e0893bc235bd"
+ },
+ "sfx_rec_f_geschoss_1": {
+  "cue": "f_geschoss",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss/sonniss.zip",
+  "file": "Mechanical Wave - Hits Whoosh/Fast Action Swish_HW 05.wav",
+  "take": 4,
+  "cut": [
+   2.046,
+   2.24
+  ],
+  "seconds": 0.194,
+  "sha256": "bd9eee12d1a300b74dc99714d6a731fba02578fcfd44d9a7b3d0ba487c5717ca"
+ },
+ "sfx_rec_f_geschoss_2": {
+  "cue": "f_geschoss",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part12of14.zip",
+  "file": "Sound Spark LLC - Whooshes Impacts and Transitions/Whoosh_Fast_02.wav",
+  "take": 0,
+  "cut": [
+   0.096,
+   0.546
+  ],
+  "seconds": 0.45,
+  "sha256": "32070fc3b69e6d2aa2a313efccc75fa5146c0ccf72ae6290fbd5ae9aa94e9eba"
+ },
+ "sfx_rec_f_nova_1": {
+  "cue": "f_nova",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%201of9.zip",
+  "file": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 1of9/Bluezone Corporation - Cinematic Trailer Sound Effects/Bluezone-BC0226-whoosh-impact-005.wav",
+  "take": 0,
+  "cut": [
+   0.886,
+   1.886
+  ],
+  "seconds": 1.0,
+  "sha256": "27397cd5d6f3271ab55244a1a07e4b936ae5aff526c012fa385c78cd5abb15e5"
+ },
+ "sfx_rec_f_nova_2": {
+  "cue": "f_nova",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%201of9.zip",
+  "file": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 1of9/Bluezone Corporation - Cinematic Trailer Sound Effects/Bluezone-BC0226-whoosh-impact-012.wav",
+  "take": 0,
+  "cut": [
+   0.776,
+   1.776
+  ],
+  "seconds": 1.0,
+  "sha256": "3021e2c1113d248b2e89074fff694b75508e07c1bb2afc046d26b740f61e04dc"
+ },
+ "sfx_rec_f_regen_1": {
+  "cue": "f_regen",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2016/Sonniss.com%20-%20GDC%202016-%20Game%20Audio%20Bundle%20Part%201of6.zip",
+  "file": "3maze -  Cinematic Swoosh/whistle_med_R_to_L_001.wav",
+  "take": 0,
+  "cut": [
+   0.246,
+   1.246
+  ],
+  "seconds": 1.0,
+  "sha256": "57c5e1684dfb1731fd944864ef31ed5e3c9441878a3f39b327d7c9f9aa5d7696"
+ },
+ "sfx_rec_f_regen_2": {
+  "cue": "f_regen",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2016/Sonniss.com%20-%20GDC%202016-%20Game%20Audio%20Bundle%20Part%201of6.zip",
+  "file": "3maze -  Cinematic Swoosh/pang_short_R_to_L_003.wav",
+  "take": 0,
+  "cut": [
+   0.246,
+   1.246
+  ],
+  "seconds": 1.0,
+  "sha256": "4746ca5733d5ac79139174563859423bfa8961a7781a5d058d7d0caa87fc70a6"
+ },
+ "sfx_rec_f_schild_1": {
+  "cue": "f_schild",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2024-GameAudioBundle2of9.zip",
+  "file": "Justsoundeffects - Melee Weapons/WEAPArmr_Metal Shield Block Hits_JSE_MW.wav",
+  "take": 1,
+  "cut": [
+   2.426,
+   3.026
+  ],
+  "seconds": 0.6,
+  "sha256": "fce57cd651b7151067effcf94e4c20d92d7c0094c0622741c657e9a24f921c3d"
+ },
+ "sfx_rec_f_schild_2": {
+  "cue": "f_schild",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2024-GameAudioBundle2of9.zip",
+  "file": "Justsoundeffects - Melee Weapons/WEAPArmr_Metal Shield Block Hits_JSE_MW.wav",
+  "take": 3,
+  "cut": [
+   7.276,
+   7.876
+  ],
+  "seconds": 0.6,
+  "sha256": "5ab439e885a932ab25abf810da3b7b7d182e71d93cdbea2562c92f3558d86f65"
+ },
+ "sfx_rec_f_schild_3": {
+  "cue": "f_schild",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%203of9.zip",
+  "file": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 3of9/Double Trouble Audio - Medieval Armor and Impacts/Weapon_Impact_Parry_01.wav",
+  "take": 0,
+  "cut": [
+   0.016,
+   0.616
+  ],
+  "seconds": 0.6,
+  "sha256": "8055eea42cafe61531f4e398652dbd78ef05f1f9eb9f8ef08509b1f0dee39c43"
+ },
+ "sfx_rec_f_schritt_1": {
+  "cue": "f_schritt",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2016/Sonniss.com%20-%20GDC%202016-%20Game%20Audio%20Bundle%20Part%205of6.zip",
+  "file": "SoundBits -  Just Whoosh 3 _ Whoosh Essentials/Whoosh_Cloth_Leather_Fight_174.wav",
+  "take": 0,
+  "cut": [
+   0.136,
+   0.536
+  ],
+  "seconds": 0.4,
+  "sha256": "9338dfd503d0ca4f474e6b931053f894531ce538f07a4df0e911dc7bc2cd7bdd"
+ },
+ "sfx_rec_f_schritt_2": {
+  "cue": "f_schritt",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%201of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 1of8/Airborne Sound - Organic Whooshes/Whoosh,Organic,Fabric,Strap,Zip,High,Stagger,Pushy.wav",
+  "take": 0,
+  "cut": [
+   0.146,
+   0.51
+  ],
+  "seconds": 0.364,
+  "sha256": "a22fa02e5df7204f0715245dfdf899da00938bad68ce599d37751054c97c296a"
+ },
+ "sfx_rec_f_strahl_1": {
+  "cue": "f_strahl",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2016/Sonniss.com%20-%20GDC%202016-%20Game%20Audio%20Bundle%20Part%201of6.zip",
+  "file": "3maze -  Cinematic Swoosh/glow_med_L_to_R_002.wav",
+  "take": 0,
+  "cut": [
+   0.226,
+   1.126
+  ],
+  "seconds": 0.9,
+  "sha256": "18f6f3abc19780c7e034ff6da430f471d187c6faf47f59a867e0cf51b55ce3fe"
+ },
+ "sfx_rec_f_strahl_2": {
+  "cue": "f_strahl",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2023-GameAudioBundle3of14.zip",
+  "file": "Marek Klemczak - ARTA Cinematic Sound FX Pack/WHSH_Whoosh_Chef Audio_Cinematic Sound FX_03.wav",
+  "take": 0,
+  "cut": [
+   0.106,
+   1.006
+  ],
+  "seconds": 0.9,
+  "sha256": "b00dbae333482d169571d44c0b7963d8602906efbb996aeaf7b0049698ead0e1"
+ },
+ "sfx_rec_f_welle_1": {
+  "cue": "f_welle",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%201of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 1of8/Airborne Sound - Eclectic Whooshes 2/Whoosh,Sound Design,Airy,Hollow,Thick,Waver,Medium.wav",
+  "take": 0,
+  "cut": [
+   0.066,
+   1.166
+  ],
+  "seconds": 1.1,
+  "sha256": "2b665795756a2fed5f4f888400e0423063e4652cba707725fc1f0a5c046e2c3e"
+ },
+ "sfx_rec_f_welle_2": {
+  "cue": "f_welle",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2023-GameAudioBundle3of14.zip",
+  "file": "Justsoundeffects - Transition Whooshes Vol. 1/WHSH_Whoosh Low 07_JSE_TW1.wav",
+  "take": 1,
+  "cut": [
+   7.086,
+   8.186
+  ],
+  "seconds": 1.1,
+  "sha256": "f9ebfcbff6aaf0ef2ab5fccd5bfe324969656efcb2a76b7725d35a729320eb3c"
+ },
+ "sfx_rec_f_wirbel_1": {
+  "cue": "f_wirbel",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2016/Sonniss.com%20-%20GDC%202016-%20Game%20Audio%20Bundle%20Part%205of6.zip",
+  "file": "SoundBits -  Just Whoosh 3 _ Whoosh Essentials/Swoosh_Rope_Whip_075.wav",
+  "take": 0,
+  "cut": [
+   0.096,
+   0.42
+  ],
+  "seconds": 0.324,
+  "sha256": "b846c77553a6b2dda6cd0418770977906c6137c1378d3cd2e8f335fb016d3ffb"
+ },
+ "sfx_rec_f_wirbel_2": {
+  "cue": "f_wirbel",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss/sonniss.zip",
+  "file": "Mechanical Wave - Hits Whoosh/Action Swirl Whoosh_HW 04.wav",
+  "take": 0,
+  "cut": [
+   0.106,
+   0.906
+  ],
+  "seconds": 0.8,
+  "sha256": "dc35047a910c490798c9c6cd33ff0c5fa5ab37fbb3057c610fa8670bc67c784e"
+ },
+ "sfx_rec_f_wirbel_3": {
+  "cue": "f_wirbel",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%205of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 5of8/Rock The Speakerbox - Melee/MELEE - CK - ROPE WHOOSH Fast Light 01.wav",
+  "take": 5,
+  "cut": [
+   7.536,
+   7.76
+  ],
+  "seconds": 0.224,
+  "sha256": "4488a6e6c406fd3e422f53ea7bf484b842ef7b62dfbe1d23fcf5979d59d13c3e"
+ },
+ "sfx_rec_game_over_1": {
+  "cue": "game_over",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%201of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 1of8/344 Audio - Low Frequency Elements/Trailer Hit Cavernous 10 Filtered, Low End.wav",
+  "take": 0,
+  "cut": [
+   0.076,
+   3.076
+  ],
+  "seconds": 3.0,
+  "sha256": "05fe99eccfe0b656842249dff31eded42ab2c016f99cc4ba491b3a5bdad1e4c0"
+ },
+ "sfx_rec_game_start_1": {
+  "cue": "game_start",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2024-GameAudioBundle2of9.zip",
+  "file": "Orbital Emitter - Cinematic Transitions for Editors Volume 2/80,TheGong.wav",
+  "take": 0,
+  "cut": [
+   0.116,
+   2.616
+  ],
+  "seconds": 2.5,
+  "sha256": "1459eff7eeef21665301f28ee0851669fa8f0f4d2922e2ee971f1e0166f1e43c"
+ },
+ "sfx_rec_heal_cast_1": {
+  "cue": "heal_cast",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%205of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 5of8/Sound Spark LLC – Magic Spells, Buffs and Attacks/Ice_Spell_Ice_Spell_Buff_Positive_02.wav",
+  "take": 0,
+  "cut": [
+   0.0,
+   1.12
+  ],
+  "seconds": 1.12,
+  "sha256": "fc378d1004bb69b98a1f50024c67f01b6909eb962b6724b7f567aa6512614156"
+ },
+ "sfx_rec_heal_cast_2": {
+  "cue": "heal_cast",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2023-GameAudioBundle2of14.zip",
+  "file": "CB Sound Design - Dreamcatcher - The Sound of Dreams & Magic/Harp_Glissando_10b.wav",
+  "take": 0,
+  "cut": [
+   0.0,
+   1.3
+  ],
+  "seconds": 1.3,
+  "sha256": "f0f0938bf5c8cb7b57174daef9cd9ea621398bcd58efbcdaabce436352811eb6"
+ },
+ "sfx_rec_heavy_counter_1": {
+  "cue": "heavy_counter",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss/sonniss.zip",
+  "file": "Timothy McHugh - Gorification [HD]/gore - large metal knife ring - 8.wav",
+  "take": 0,
+  "cut": [
+   0.156,
+   1.056
+  ],
+  "seconds": 0.9,
+  "sha256": "94118ac8691b075042ca5f2009d4f804baecd776031869d590ec17dd8ecb2f92"
+ },
+ "sfx_rec_heavy_slam_1": {
+  "cue": "heavy_slam",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part2of14.zip",
+  "file": "Bluezone - Forest Creature Sound Effects/Bluezone_BC0269_creature_wood_attack_impact_dust_006.wav",
+  "take": 0,
+  "cut": [
+   0.0,
+   1.05
+  ],
+  "seconds": 1.05,
+  "sha256": "7d343884b6caa7e109eac96a194ac6ae50ce0a416ca95794e7ef55f379af4677"
+ },
+ "sfx_rec_heavy_slam_2": {
+  "cue": "heavy_slam",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%201of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 1of8/Baxter Audio - IMPACT/10 Hit Deep Thud.wav",
+  "take": 0,
+  "cut": [
+   0.056,
+   1.256
+  ],
+  "seconds": 1.2,
+  "sha256": "9e6d7c6a5e66319e852ddb1bc884c7bfb2f5089b260919849abe25ee924d0583"
+ },
+ "sfx_rec_heavy_warn_1": {
+  "cue": "heavy_warn",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part10of14.zip",
+  "file": "SmartSoundFX - Monsters/BEAST 01 Attack 08.wav",
+  "take": 0,
+  "cut": [
+   0.106,
+   1.006
+  ],
+  "seconds": 0.9,
+  "sha256": "0324879f07ccd636bbcac5470710041957a43651c14100d0c51d12d7c65477f9"
+ },
+ "sfx_rec_hydra_bubble_1": {
+  "cue": "hydra_bubble",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%205of8.zip",
+  "file": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 5of8/Soundrangers - Hydrology Bubbles and Splashes/water_bubble_19.wav",
+  "take": 0,
+  "cut": [
+   0.0,
+   0.82
+  ],
+  "seconds": 0.82,
+  "sha256": "311a401720e0599cca981365734ed7383ab78da6db80503a17826dce07fb8321"
+ },
+ "sfx_rec_hydra_bubble_2": {
+  "cue": "hydra_bubble",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part1of14.zip",
+  "file": "Articulated Sounds - Bubbles Water & Aquariums/LIQUID BUBBLE Sequence, Medium Force, 04.wav",
+  "take": 0,
+  "cut": [
+   0.076,
+   1.076
+  ],
+  "seconds": 1.0,
+  "sha256": "f1fedc50bed26934b6684d7dc12bfb6372adc9917d5c72d72d669ac604e7e113"
+ },
+ "sfx_rec_hydra_geyser_1": {
+  "cue": "hydra_geyser",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part3of14.zip",
+  "file": "David Dumais Audio - Water Magic 1/Magic_Spells_CastLong_Water_General05.wav",
+  "take": 0,
+  "cut": [
+   0.066,
+   2.066
+  ],
+  "seconds": 2.0,
+  "sha256": "08514dfd854f3f25c12869de350520be8a4cffd08c4d68a0dd51de46f7aac5b1"
+ },
+ "sfx_rec_hydra_hiss_1": {
+  "cue": "hydra_hiss",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss/sonniss.zip",
+  "file": "RDGSFX002 - Creatures/Creature Hiss 4.M.wav",
+  "take": 0,
+  "cut": [
+   0.326,
+   1.61
+  ],
+  "seconds": 1.284,
+  "sha256": "c5f6c169685e22506e52dfa975be1d29724c57964b8ea3bfadb29b0ba8e94f83"
+ },
+ "sfx_rec_hydra_hiss_2": {
+  "cue": "hydra_hiss",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%203of8.zip",
+  "file": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 3of8/Gamemaster Audio - Animal Sounds/snake_hiss_03.wav",
+  "take": 0,
+  "cut": [
+   0.306,
+   1.53
+  ],
+  "seconds": 1.224,
+  "sha256": "c3a33faa80d48c3b2cfc79400886e2b291f3abf60ea430a26b904be5dee37acc"
+ },
+ "sfx_rec_hydra_roar_1": {
+  "cue": "hydra_roar",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss/sonniss.zip",
+  "file": "RDGSFX002 - Creatures/Creature Roar 13.M.wav",
+  "take": 0,
+  "cut": [
+   0.276,
+   2.476
+  ],
+  "seconds": 2.2,
+  "sha256": "8bf18a27ba5e88ef40d9160e71c30c2f75747747f419aa448be3c9a293077e22"
+ },
+ "sfx_rec_hydra_roar_2": {
+  "cue": "hydra_roar",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part2of14.zip",
+  "file": "Audiomeals - Dark Creature Sounds/Dinosaur Growl 3_Mono.wav",
+  "take": 0,
+  "cut": [
+   0.086,
+   2.286
+  ],
+  "seconds": 2.2,
+  "sha256": "5ef1c2243df041c60bead92b7f9f244247a9ede73cb6e965248a4fadba7b7aca"
+ },
+ "sfx_rec_hydra_water_1": {
+  "cue": "hydra_water",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%202of9.zip",
+  "file": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 2of9/Chris Skyes - The Black Sea/SFX Large Wave Splash on Rocks 21.wav",
+  "take": 0,
+  "cut": [
+   0.196,
+   1.796
+  ],
+  "seconds": 1.6,
+  "sha256": "ba067263520ae75dba088f60b8d18b5d921d803c003c629ee59c4e81c83481c6"
+ },
+ "sfx_rec_hydra_water_2": {
+  "cue": "hydra_water",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2023-GameAudioBundle8of14.zip",
+  "file": "Rogue Waves - Druid Magic/MAGElem_Water Spell Splash Attack Medium 2_RogueWaves_DruidMagic.wav",
+  "take": 0,
+  "cut": [
+   0.696,
+   2.296
+  ],
+  "seconds": 1.6,
+  "sha256": "6c153689ec486b5431b4f1486b72e4d9e6c498c84ff6fe53c793b012b579ca39"
+ },
+ "sfx_rec_hydra_water_3": {
+  "cue": "hydra_water",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2023-GameAudioBundle2of14.zip",
+  "file": "David Dumais Audio - Magic Sound FX Pack 2/MagicPack2_WaterExplosions_Explosion2-004.wav",
+  "take": 0,
+  "cut": [
+   0.006,
+   1.606
+  ],
+  "seconds": 1.6,
+  "sha256": "96902e63d6156860dfec994170003725a7bc8d236a2644d2986e050c46263d5c"
+ },
+ "sfx_rec_level_up_1": {
+  "cue": "level_up",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2023-GameAudioBundle2of14.zip",
+  "file": "CB Sound Design - Dreamcatcher - The Sound of Dreams & Magic/Harp_Glissando_10b.wav",
+  "take": 0,
+  "cut": [
+   0.0,
+   1.8
+  ],
+  "seconds": 1.8,
+  "sha256": "eafd585b5b64f2842917e24d21de4de91a1e2b7be68d01779261a6ecd8e49e38"
+ },
+ "sfx_rec_level_up_2": {
+  "cue": "level_up",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2023-GameAudioBundle2of14.zip",
+  "file": "CB Sound Design - Dreamcatcher - The Sound of Dreams & Magic/Enchanting_Bells_4.wav",
+  "take": 0,
+  "cut": [
+   0.806,
+   2.606
+  ],
+  "seconds": 1.8,
+  "sha256": "a452c82f324b863438f82f824e33d005887119d1bc38d734b532a16c6e6cc3a2"
+ },
+ "sfx_rec_life_lost_1": {
+  "cue": "life_lost",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2024-GameAudioBundle2of9.zip",
+  "file": "Jake Fielding - Haunted Metal Vol.1 - Cinematic Hits & Impacts/DSGNBoom_Cinematic Metallic Hit, Boom, Trailer, Sub_JF_Haunted Metal Vol 1_60.wav",
+  "take": 0,
+  "cut": [
+   0.016,
+   2.216
+  ],
+  "seconds": 2.2,
+  "sha256": "8151eb2dd960a1cb417064112db5adc08366f8e6c9963321838f2f6cd84a118c"
+ },
+ "sfx_rec_pickup_1": {
+  "cue": "pickup",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%203of8.zip",
+  "file": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 3of8/Effectsworks - COINAGE/Coin_Wood_Table_Singles_Drop_Spin_Takes_5.wav",
+  "take": 4,
+  "cut": [
+   7.436,
+   7.886
+  ],
+  "seconds": 0.45,
+  "sha256": "cac1c2d81aef2bce9ed1a17626326e98d2a53e107742a45d5822c13cfb6bcf6b"
+ },
+ "sfx_rec_pickup_2": {
+  "cue": "pickup",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%203of8.zip",
+  "file": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 3of8/Effectsworks - COINAGE/Coin_Wood_Table_Singles_Drop_Spin_Takes_5.wav",
+  "take": 2,
+  "cut": [
+   2.946,
+   3.396
+  ],
+  "seconds": 0.45,
+  "sha256": "b69d7021500ca9519e7ec8e06ec9ba65b100086bae1d9267f89a0a574066d50f"
+ },
+ "sfx_rec_pickup_3": {
+  "cue": "pickup",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2023-GameAudioBundle2of14.zip",
+  "file": "CB Sound Design - Essential Sounds Vol.01 Coins/handling_coins_7.wav",
+  "take": 0,
+  "cut": [
+   0.026,
+   0.37
+  ],
+  "seconds": 0.344,
+  "sha256": "0d8dae9ef99da9874db3c1fe054cdf69acb649af972c39b09953c9988c6ca278"
+ },
+ "sfx_rec_player_hit_1": {
+  "cue": "player_hit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%206of8.zip",
+  "file": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 6of8/The Chris Alan - Hand-to-Hand Combat - Body Hits & Vocal Excursions/Hand-to-Hand Combat - Body Hits - Deep Punch 02.wav",
+  "take": 0,
+  "cut": [
+   0.006,
+   0.16
+  ],
+  "seconds": 0.154,
+  "sha256": "4a9600609bd52d91d59dff466df1d4843ae9df8a45821a47c3c6c1739f9e7aba"
+ },
+ "sfx_rec_player_hit_2": {
+  "cue": "player_hit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%204of9.zip",
+  "file": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 4of9/Gamemaster Audio -  Punch Sound Pack/punch_general_body_impact_03.wav",
+  "take": 0,
+  "cut": [
+   0.0,
+   0.23
+  ],
+  "seconds": 0.23,
+  "sha256": "7613dded77fd212a82f70cd44992eab0b992033c408d4e0fb3d3fda84a649f29"
+ },
+ "sfx_rec_player_hit_3": {
+  "cue": "player_hit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%203of8.zip",
+  "file": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 3of8/Gamemaster Audio - Punch and Combat Sounds/punch_grit_wet_impact_05.wav",
+  "take": 0,
+  "cut": [
+   0.0,
+   0.27
+  ],
+  "seconds": 0.27,
+  "sha256": "5e3d5202818c1f5a14c20bc05a449af98ee173d3b42b4fc9d34300814892bd04"
+ },
+ "sfx_rec_spell_select_1": {
+  "cue": "spell_select",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%202of8.zip",
+  "file": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 2of8/CB_Sounddesign – ACTIVATION UI & HUD Sound Effects Library/Bell_10_b.wav",
+  "take": 0,
+  "cut": [
+   0.0,
+   0.9
+  ],
+  "seconds": 0.9,
+  "sha256": "d5560ee0d80445d8a695dccc68b6647f242e6852d74bfdfabe682d647df80485"
+ },
+ "sfx_rec_spell_select_2": {
+  "cue": "spell_select",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part9of14.zip",
+  "file": "Scoba Sounds – Scoba Ui Essentials/BALAFON - NOTIF OCT UP.wav",
+  "take": 0,
+  "cut": [
+   0.236,
+   1.136
+  ],
+  "seconds": 0.9,
+  "sha256": "984322326c231e5c8709a8a64d65dfe178b579166d7f659849ae17490edc2144"
+ },
+ "sfx_rec_spell_upgrade_1": {
+  "cue": "spell_upgrade",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%203of8.zip",
+  "file": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 3of8/Gamemaster Audio - Magic and Spell Sounds/casting_charge_matter_grow_04.wav",
+  "take": 0,
+  "cut": [
+   0.066,
+   1.16
+  ],
+  "seconds": 1.094,
+  "sha256": "bc9e71396a23b09c439aa7ec906b6455ba9c105a9b79902c7cbec368b40386cc"
+ },
+ "sfx_rec_spell_upgrade_2": {
+  "cue": "spell_upgrade",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%205of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 5of8/Sound Spark LLC – Magic Spells, Buffs and Attacks/Arcane_Spell_Doppler_Shift_03.wav",
+  "take": 0,
+  "cut": [
+   0.046,
+   0.86
+  ],
+  "seconds": 0.814,
+  "sha256": "920cf7aef2fa0d342c0ce5fb89de915bf867e92b5bf818407e8fd75dab61745d"
+ },
+ "sfx_rec_swamp_breath_1": {
+  "cue": "swamp_breath",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%201of8.zip",
+  "file": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 1of8/Airborne Sound - Variety 1 Sound Effects/Breaths,Male,Exhale,Ghost,Evil,Hostile,Snarl,1.wav",
+  "take": 0,
+  "cut": [
+   0.166,
+   1.966
+  ],
+  "seconds": 1.8,
+  "sha256": "c83a18fd61cdac230c84bf9cf2b954e71c41346f9d1d3712d8eb1b1e7867c1b6"
+ },
+ "sfx_rec_swamp_mud_1": {
+  "cue": "swamp_mud",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%205of8.zip",
+  "file": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 5of8/Soundrangers - Hydrology Bubbles and Splashes/mud_splat_heavy_03.wav",
+  "take": 0,
+  "cut": [
+   0.006,
+   0.78
+  ],
+  "seconds": 0.774,
+  "sha256": "e0ef1b0cb4f6dcd151a0d66c3b9a056f7c11c0e3f06fea7749658a7c6d1ec2ab"
+ },
+ "sfx_rec_swamp_mud_2": {
+  "cue": "swamp_mud",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part2of14.zip",
+  "file": "Bluezone - Cave Creature Sound Effects/Bluezone_BC0272_creature_texture_mud_006.wav",
+  "take": 1,
+  "cut": [
+   0.326,
+   1.326
+  ],
+  "seconds": 1.0,
+  "sha256": "98e5aa59babab297b5328a98b07d7aeada93556046065c8cca0ceb953186bec5"
+ },
+ "sfx_rec_swamp_roar_1": {
+  "cue": "swamp_roar",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%204of8.zip",
+  "file": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 4of8/Lukas Tvrdon - 6Monsters/6Monsters_Behemoth_Talk_04.wav",
+  "take": 0,
+  "cut": [
+   0.016,
+   1.816
+  ],
+  "seconds": 1.8,
+  "sha256": "cd7e29a10512cbb928b6711955f94c7bb953164b36ff268cf9fc5ab0f5026521"
+ },
+ "sfx_rec_swamp_roots_1": {
+  "cue": "swamp_roots",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%202of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 2of8/Matt Script - You Me & Debris/wood_breaking_cracking_snapping_breaking_peeling_bones_break_snap_crack_13.wav",
+  "take": 0,
+  "cut": [
+   0.026,
+   1.226
+  ],
+  "seconds": 1.2,
+  "sha256": "1db7df31b8f6d825b1f65a3c693027d70fbb04cbe759cbdf5331b60dde56565f"
+ },
+ "sfx_rec_swamp_roots_2": {
+  "cue": "swamp_roots",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%205of8.zip",
+  "file": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 5of8/Soundrangers - Foley Elements Foliage/tree_bark_rotten_rip_03.wav",
+  "take": 0,
+  "cut": [
+   0.016,
+   1.216
+  ],
+  "seconds": 1.2,
+  "sha256": "f601d8f5ee269dfb20c8aa85eeb186325bfd342a150091bda87741177f163e1b"
+ },
+ "sfx_rec_swamp_spit_1": {
+  "cue": "swamp_spit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss/sonniss.zip",
+  "file": "Mattia Cellotto - The Borax Experiment/Jelly,Movement,Gore,Liquid,Splat,Impact,Slime,Various09.wav",
+  "take": 0,
+  "cut": [
+   0.026,
+   0.45
+  ],
+  "seconds": 0.424,
+  "sha256": "a3b9db2ef51c421648b14b1262a9869ec49d84ea0bc7739167c18ccbfb7d5625"
+ },
+ "sfx_rec_swamp_spit_2": {
+  "cue": "swamp_spit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part2of14.zip",
+  "file": "Bluezone - Crab - Creature/Bluezone_BC0263_creature_crab_organic_texture_attack_impact_009.wav",
+  "take": 0,
+  "cut": [
+   0.0,
+   0.4
+  ],
+  "seconds": 0.4,
+  "sha256": "2cfcd6f885aad6cb7c761d391ceea5cc01fe78f2471f704f1a5a5dec31a0c93f"
+ },
+ "sfx_rec_swamp_spores_1": {
+  "cue": "swamp_spores",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss/sonniss.zip",
+  "file": "Membrans - Pops Sound Pack 01/Pop 31.wav",
+  "take": 0,
+  "cut": [
+   0.0,
+   0.11
+  ],
+  "seconds": 0.11,
+  "sha256": "3c2332dcb1670d6b235bd586b8e38e1d793eceb2b9988b95387a60e64dbb087b"
+ },
+ "sfx_rec_swamp_spores_2": {
+  "cue": "swamp_spores",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss/sonniss.zip",
+  "file": "Membrans - Pops Sound Pack 01/Pop 41.wav",
+  "take": 0,
+  "cut": [
+   0.0,
+   0.1
+  ],
+  "seconds": 0.1,
+  "sha256": "220914de5fb42f4f13caac8148efed08eb5b3a5c5537a20973558c71230bab1f"
+ },
+ "sfx_rec_ui_back_1": {
+  "cue": "ui_back",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2024-GameAudioBundle1of9.zip",
+  "file": "Doex Studio - Qantum UI/UI_Window_MEDIUM_SlideMetal_02_CLOSED.wav",
+  "take": 0,
+  "cut": [
+   0.456,
+   0.806
+  ],
+  "seconds": 0.35,
+  "sha256": "07fa78a94f979f2c81174d684a7223f50bc3e6cf7982d6daa754ba71817a683e"
+ },
+ "sfx_rec_ui_click_1": {
+  "cue": "ui_click",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%202of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 2of8/InspectorJ - UI - Mechanical/UI_Mechanical_Confirm_04_FX.wav",
+  "take": 0,
+  "cut": [
+   0.146,
+   0.446
+  ],
+  "seconds": 0.3,
+  "sha256": "d6f8ea4a3b24a6ee27b5469124c05ae444fd496db463718924169085475ae1e1"
+ },
+ "sfx_rec_ui_hover_1": {
+  "cue": "ui_hover",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%202of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 2of8/InspectorJ - UI - Mechanical/UI_Mechanical_Move_40.wav",
+  "take": 0,
+  "cut": [
+   0.0,
+   0.12
+  ],
+  "seconds": 0.12,
+  "sha256": "6852c3483f2afa64f3449da80267e923fd7a721438c06843c66d3c7938a465e7"
+ },
+ "sfx_rec_ui_place_1": {
+  "cue": "ui_place",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2023-GameAudioBundle2of14.zip",
+  "file": "CB Sound Design - Board Games – Gamedesigners Audio Toolkit 01/medium_wooden_pieces_on_cardboard_7.wav",
+  "take": 0,
+  "cut": [
+   0.026,
+   0.326
+  ],
+  "seconds": 0.3,
+  "sha256": "c78cc4d8ae740d031e833e9a859233efe428347e146f38159e73620f2024401f"
+ },
+ "sfx_rec_w_arrow_hit_1": {
+  "cue": "w_arrow_hit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part9of14.zip",
+  "file": "SmartSoundFX – Medieval/BOW Arrow Hit 05.wav",
+  "take": 0,
+  "cut": [
+   0.126,
+   0.526
+  ],
+  "seconds": 0.4,
+  "sha256": "c8dd6e852fd50e63ea53af88967ae3ef53ad96f5521b02214ec95758ac497392"
+ },
+ "sfx_rec_w_arrow_hit_2": {
+  "cue": "w_arrow_hit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part5of14.zip",
+  "file": "PMSFX - Bullet Bys &Impacts/PM_BBI_Bullet_Impact_Hit_Body_Flesh_25.wav",
+  "take": 0,
+  "cut": [
+   0.156,
+   0.49
+  ],
+  "seconds": 0.334,
+  "sha256": "9af26a17985a02a56afec1c5ed76573200d6b0e1d6b33f375ed1f9edb5d31274"
+ },
+ "sfx_rec_w_arrow_hit_3": {
+  "cue": "w_arrow_hit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2017/Sonniss.com%20-%20GDC%202017%20-%20Game%20Audio%20Bundle%20Part%203of9.zip",
+  "file": "Sonniss.com - GDC 2017 - Game Audio Bundle Part 3of9/Double Trouble Audio - Wood Impacts and Debris/Impacts Soft - Short, Crack.wav",
+  "take": 0,
+  "cut": [
+   0.006,
+   0.3
+  ],
+  "seconds": 0.294,
+  "sha256": "5c6652458eb845c8e45b4e3d98f6f98b17a1a3d2df2dac92654f18367fc2d3d2"
+ },
+ "sfx_rec_w_arrow_rain_1": {
+  "cue": "w_arrow_rain",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part12of14.zip",
+  "file": "SoundFxwizard - PARTICLES An Organic & Granular Journey/PARTICLES_WHOOSH_Arrow 01.wav",
+  "take": 0,
+  "cut": [
+   0.206,
+   0.86
+  ],
+  "seconds": 0.654,
+  "sha256": "a14109eda95df5ddf0ea29c57d15e01498c2ca303675b4e32f492c97611ee7e3"
+ },
+ "sfx_rec_w_bow_shot_1": {
+  "cue": "w_bow_shot",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%202of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 2of8/Eiravaein Works - Nocked/Nocked,archery,firing,loose,Vaeyanbow,midflight,wide,mythic,sleek,swirl,rattle,alt14.wav",
+  "take": 0,
+  "cut": [
+   0.146,
+   0.63
+  ],
+  "seconds": 0.484,
+  "sha256": "484dbc6fbcbf106e9db44fefe1de82ba22c8838d7f2c1f17debb8d2ed56fa620"
+ },
+ "sfx_rec_w_bow_shot_2": {
+  "cue": "w_bow_shot",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%202of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 2of8/Eiravaein Works - Nocked/Nocked,archery,firing,loose,Pinakabow,mythic,midflight,wide,hum,sizzle,energy,alt8.wav",
+  "take": 0,
+  "cut": [
+   0.276,
+   0.67
+  ],
+  "seconds": 0.394,
+  "sha256": "6370607446efb299d4f3b6dccde84826342346c4a5f3cfd4d328c17e6c50c568"
+ },
+ "sfx_rec_w_bow_shot_3": {
+  "cue": "w_bow_shot",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%207of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 7of8/2496SoundEffects - Super Heroes Sound Design/Hawk's Arrow Flies Bow and Arrow shoot 2.wav",
+  "take": 0,
+  "cut": [
+   0.136,
+   0.736
+  ],
+  "seconds": 0.6,
+  "sha256": "4d2e447f9d4756875e617b9b02ac3b952579e7f8ce5a658182d9a79c7ba1f296"
+ },
+ "sfx_rec_w_crossbow_1": {
+  "cue": "w_crossbow",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%202of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 2of8/Eiravaein Works - Nocked/Nocked,archery,firing,loose,crossbow1,carbonbolt,atbow,snap,buzz,airy,bright,alt.wav",
+  "take": 0,
+  "cut": [
+   0.096,
+   0.23
+  ],
+  "seconds": 0.134,
+  "sha256": "0fdb7ca43e215da08f29ecfa0faa04735f9698e29d226cdaa67abf3f8caaee44"
+ },
+ "sfx_rec_w_heavy_hit_1": {
+  "cue": "w_heavy_hit",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2024-GameAudioBundle2of9.zip",
+  "file": "Justsoundeffects - Melee Weapons/WEAPAxe_Long Two-Handed Axe Flesh Hit_JSE_MW.wav",
+  "take": 1,
+  "cut": [
+   2.446,
+   3.046
+  ],
+  "seconds": 0.6,
+  "sha256": "483058fc79d059e641de132758325abeee819d4a2eebaf0e51a2da7d3deec8f2"
+ },
+ "sfx_rec_w_heavy_hit_2": {
+  "cue": "w_heavy_hit",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2024-GameAudioBundle2of9.zip",
+  "file": "Justsoundeffects - Melee Weapons/WEAPAxe_Long Two-Handed Axe Flesh Hit_JSE_MW.wav",
+  "take": 4,
+  "cut": [
+   9.646,
+   10.23
+  ],
+  "seconds": 0.584,
+  "sha256": "368c1b121a23be6936dc324cacfd6726bceee07dbdec7b23c6edf6a14008f395"
+ },
+ "sfx_rec_w_heavy_hit_3": {
+  "cue": "w_heavy_hit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss/sonniss.zip",
+  "file": "Timothy McHugh - Gorification [HD]/gore - flesh and bone crunch - hard - 5.wav",
+  "take": 0,
+  "cut": [
+   0.086,
+   0.64
+  ],
+  "seconds": 0.554,
+  "sha256": "af70a81c46b1b406410437c6d4b02e835ba160f934fa5d1277774764001a1376"
+ },
+ "sfx_rec_w_heavy_ring_1": {
+  "cue": "w_heavy_ring",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%202of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 2of8/L.A. Sounds - Transition Movement Pack 002/Sword Ring Scrape Gleam 02.wav",
+  "take": 0,
+  "cut": [
+   0.006,
+   1.306
+  ],
+  "seconds": 1.3,
+  "sha256": "6872039ee3fd742f6122575e47af978be3bd3e29408899a5c29181781722c41d"
+ },
+ "sfx_rec_w_heavy_ring_2": {
+  "cue": "w_heavy_ring",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss/sonniss.zip",
+  "file": "Soundopolis - Blades/Knife_Sword_Shing_Fienup_001.wav",
+  "take": 0,
+  "cut": [
+   0.056,
+   0.64
+  ],
+  "seconds": 0.584,
+  "sha256": "df639fce9321c426463abcd3da680356d00649abab7770988d5bc53f7c3c4a05"
+ },
+ "sfx_rec_w_heavy_swing_1": {
+  "cue": "w_heavy_swing",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part3of14.zip",
+  "file": "David Dumais Audio - Weapon Sounds - Weapon Swings/MeleeSwingsPack_96khz_Stereo_LowSwings31.wav",
+  "take": 0,
+  "cut": [
+   0.096,
+   0.696
+  ],
+  "seconds": 0.6,
+  "sha256": "07ea50b35b79db7b595d2da3e2bf7d604275e0521590a2b357a97aa29645f069"
+ },
+ "sfx_rec_w_heavy_swing_2": {
+  "cue": "w_heavy_swing",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part3of14.zip",
+  "file": "David Dumais Audio - Weapon Sounds - Weapon Swings/MeleeSwingsPack_96khz_Mono_DesignedSwings12.wav",
+  "take": 0,
+  "cut": [
+   0.006,
+   0.606
+  ],
+  "seconds": 0.6,
+  "sha256": "84d6e6cc6a1dd31edcbb615be734144ed9df5b232584fa0d62c44e4df5fe1224"
+ },
+ "sfx_rec_w_heavy_swing_3": {
+  "cue": "w_heavy_swing",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2023-GameAudioBundle2of14.zip",
+  "file": "David Dumais Audio - Melee Weapons Sound Effects Pack 1/SWSH_Swing 3 Large 03_DDUMAIS_NONE.wav",
+  "take": 0,
+  "cut": [
+   0.096,
+   0.48
+  ],
+  "seconds": 0.384,
+  "sha256": "53b1fb2d7063910d0af7dfe0cd740f4d8031ebc2d7dfb6a286d1c65d5492e1f7"
+ },
+ "sfx_rec_w_mage_bolt_1": {
+  "cue": "w_mage_bolt",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2019/Sonniss.com%20-%20GDC%202019%20-%20Game%20Audio%20Bundle%20Part%205of8.zip",
+  "file": "Sonniss.com - GDC 2019 - Game Audio Bundle Part 5of8/Sound Spark LLC – Magic Spells, Buffs and Attacks/Arcane_Spell_Doppler_Shift_03.wav",
+  "take": 0,
+  "cut": [
+   0.046,
+   0.646
+  ],
+  "seconds": 0.6,
+  "sha256": "17f4528bdfe3849f19fb46f772fc518c110eae57a3b1cdc713a18d948a49a274"
+ },
+ "sfx_rec_w_mage_bolt_2": {
+  "cue": "w_mage_bolt",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part3of14.zip",
+  "file": "David Dumais Audio - Spells Magic 1/Magic_Spells_CastShort_Push14.wav",
+  "take": 0,
+  "cut": [
+   0.036,
+   0.636
+  ],
+  "seconds": 0.6,
+  "sha256": "869eb7c9e53e622aa06e9a27d203ea9ddcfa1c7daaffd56dfbbe3c1bfad2af20"
+ },
+ "sfx_rec_w_mage_bolt_3": {
+  "cue": "w_mage_bolt",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2023-GameAudioBundle2of14.zip",
+  "file": "CB Sound Design - Whoosh And Push/W_a_P_Spell_Whoosh_19.wav",
+  "take": 0,
+  "cut": [
+   0.206,
+   0.806
+  ],
+  "seconds": 0.6,
+  "sha256": "fdfdada8f10987fea9ebf4e14dee883cf978483a870ddcdf94530a4e171cf23b"
+ },
+ "sfx_rec_w_mage_hit_1": {
+  "cue": "w_mage_hit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part3of14.zip",
+  "file": "David Dumais Audio - Spells Magic 1/Magic_Spells_Impact_Creation20.wav",
+  "take": 0,
+  "cut": [
+   0.046,
+   0.646
+  ],
+  "seconds": 0.6,
+  "sha256": "70e925f185dee8cb1bf2c0f6f1c36266cccf3292369196b068511cab8e8eb665"
+ },
+ "sfx_rec_w_mage_hit_2": {
+  "cue": "w_mage_hit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part3of14.zip",
+  "file": "David Dumais Audio - Air Magic 1/Magic_Spells_Impact_Air24.wav",
+  "take": 0,
+  "cut": [
+   0.006,
+   0.606
+  ],
+  "seconds": 0.6,
+  "sha256": "8d68b9fe16c862f2adf40f812dacb87ccd5ca48ce0db868440de973708410e12"
+ },
+ "sfx_rec_w_mage_nova_1": {
+  "cue": "w_mage_nova",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part3of14.zip",
+  "file": "David Dumais Audio - Magic Sound FX Pack 1/Magic_Explosion_Short19.wav",
+  "take": 0,
+  "cut": [
+   0.0,
+   0.94
+  ],
+  "seconds": 0.94,
+  "sha256": "b45009b204313b48ab26cdfdb01a00932f0278df2b34c115a5da76dd03b3ca61"
+ },
+ "sfx_rec_w_mage_nova_2": {
+  "cue": "w_mage_nova",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2023-GameAudioBundle2of14.zip",
+  "file": "CB Sound Design - Whoosh And Push/W_a_P_Cinematic_Whoosh_Hit_8.wav",
+  "take": 0,
+  "cut": [
+   1.866,
+   3.166
+  ],
+  "seconds": 1.3,
+  "sha256": "59aa2c5a74c52c4add57f03272d0721bcad2c3e77eea6a8de5bc2ef88711ce1f"
+ },
+ "sfx_rec_w_sword_hit_1": {
+  "cue": "w_sword_hit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss/sonniss.zip",
+  "file": "Soundopolis - Blades/Knife_Sword_Hit_Multiple_Fienup_003.wav",
+  "take": 0,
+  "cut": [
+   0.0,
+   0.22
+  ],
+  "seconds": 0.22,
+  "sha256": "c1502cdfca75c591bbabb4913aa7a4e1572d10bd563ad7c7a09056321f620097"
+ },
+ "sfx_rec_w_sword_hit_2": {
+  "cue": "w_sword_hit",
+  "part": "https://downloads.sonniss.com/Sonniss.com-GDC2023-GameAudioBundle2of14.zip",
+  "file": "David Dumais Audio - Melee Weapons Sound Effects Pack 1/SWSH_Sword Slash Impact V2 Assorted 18_DDUMAIS_NONE.wav",
+  "take": 0,
+  "cut": [
+   0.026,
+   0.476
+  ],
+  "seconds": 0.45,
+  "sha256": "a28cf0dc897a5b2033c27eb735fd748cd9acb77bc84972ebd14ddc33585c335d"
+ },
+ "sfx_rec_w_sword_hit_3": {
+  "cue": "w_sword_hit",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss/sonniss.zip",
+  "file": "Soundopolis - Blades/Knife_Sword_Hit_Multiple_Fienup_003.wav",
+  "take": 2,
+  "cut": [
+   0.726,
+   0.93
+  ],
+  "seconds": 0.204,
+  "sha256": "21fa6ce654014ad385bf4104af895f3300adca6d6bf54af0b96237a0ecf3feb3"
+ },
+ "sfx_rec_w_sword_swing_1": {
+  "cue": "w_sword_swing",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part3of14.zip",
+  "file": "David Dumais Audio - Weapon Sounds - Weapon Swings/MeleeSwingsPack_96khz_Stereo_NormalSwings39.wav",
+  "take": 0,
+  "cut": [
+   0.076,
+   0.476
+  ],
+  "seconds": 0.4,
+  "sha256": "a2426eeb98eb606ae2d25dd4d583ca3a9fd7b711ecb206bdffad46de067f9fee"
+ },
+ "sfx_rec_w_sword_swing_2": {
+  "cue": "w_sword_swing",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2020/Sonniss.com%20-%20GDC%202020%20-%20Game%20Audio%20Bundle%20Part3of14.zip",
+  "file": "David Dumais Audio - Weapon Sounds - Weapon Swings/MeleeSwingsPack_96khz_Stereo_HighSwings15.wav",
+  "take": 0,
+  "cut": [
+   0.026,
+   0.35
+  ],
+  "seconds": 0.324,
+  "sha256": "5b5da5bc96e64b07105fdcc84c7ebbc3b91b08e6826dfe4daa74f6aa65b1805f"
+ },
+ "sfx_rec_w_sword_swing_3": {
+  "cue": "w_sword_swing",
+  "part": "https://ftpmirror.your.org/pub/misc/sonniss2018/Sonniss.com%20-%20GDC%202018%20-%20Game%20Audio%20Bundle%20Part%203of8.zip",
+  "file": "Sonniss.com - GDC 2018 - Game Audio Bundle Part 3of8/Gamemaster Audio - Punch and Combat Sounds/whoosh_weapon_knife_swing_04.wav",
+  "take": 0,
+  "cut": [
+   0.006,
+   0.24
+  ],
+  "seconds": 0.234,
+  "sha256": "ff066faf142f0333ae0c1b2f5684cbe0d808780106837d2ec66960696be254d9"
+ }
+}

@@ -1,4 +1,5 @@
-"""Sequential native asset importer of the boss v2 brood sprite and sounds. The painted attack effects and projectiles
+"""Sequential native asset importer of the boss v2 brood sprite (its sounds are recorded since 14.12.2026, K63:
+Audio/Sources/build_recorded_sfx.py). The painted attack effects and projectiles
 (spr_bv2_<family>_fx_<n>, spr_bv2_<fire|ice>_projectile) are gone since 06.12.2026: effect shapes come from Codex
 (tests/tools/vfx/import_techniques.py).
 The witch and behemoth bodies it once made are replaced since 29.11.2026 by tests/tools/bosses/import_boss_models.py."""
@@ -10,8 +11,6 @@ ROOT=Path(__file__).resolve().parents[2]
 import sys as _sys_ap; _sys_ap.path.insert(0, str(ROOT / 'tests' / 'tools' / 'assets')); import art_paths as AP  # noqa: E402
 def main():
  project=loads((ROOT/'FirstGame.yyp').read_text(encoding='utf-8'));template=loads((ROOT/'sprites/spr_elem_pickup_mask/spr_elem_pickup_mask.yy').read_text());manifest=[]
- for family in ['twins','swamp']:
-  for i in range(1,10):assert (ROOT/f'sounds/sfx_fg_{family}_{i}/sfx_fg_{family}_{i}.yy').is_file(),'Run compose_boss_v2.py first'
  folder_path='folders/Sprites/Boss_System_2.yy'
  if not any(f['folderPath']==folder_path for f in project['Folders']):
   f=copy.deepcopy(project['Folders'][0]);f.update(name='Boss_System_2',folderPath=folder_path);f['%Name']='Boss_System_2';project['Folders'].append(f)
@@ -29,9 +28,5 @@ def main():
   manifest.append(dict(name=name,frames=len(paths),canvas=size,origin=origin))
  def row(source,index,columns=range(4)):return [frames/source/f'{index}-{i}.png' for i in columns]
  sprite('spr_bv2_brood',row('brood',0),96,[48,88])
- for family in ['twins','swamp']:
-  for i in range(1,10):
-   name=f'sfx_fg_{family}_{i}';assert (ROOT/f'sounds/{name}/{name}.yy').is_file(),name
-   if not any(r['id']['name']==name for r in project['resources']):project['resources'].append({'id':{'name':name,'path':f'sounds/{name}/{name}.yy'}})
- project['resources'].sort(key=lambda r:r['id']['name'].lower());(ROOT/'FirstGame.yyp').write_text(dumps(project),encoding='utf-8');(frames.parent/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf-8');print('Imported',len(manifest),'actual new boss sprites /',sum(r['frames'] for r in manifest),'frames and 18 boss cues')
+ project['resources'].sort(key=lambda r:r['id']['name'].lower());(ROOT/'FirstGame.yyp').write_text(dumps(project),encoding='utf-8');(frames.parent/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf-8');print('Imported',len(manifest),'actual new boss sprites /',sum(r['frames'] for r in manifest),'frames')
 if __name__=='__main__':main()

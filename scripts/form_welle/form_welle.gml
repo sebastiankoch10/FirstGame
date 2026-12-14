@@ -112,10 +112,10 @@ function fm_wl_ice(_f,_dt,_C) {
             if(boss_is_actor(e)){e.slow_factor=min(e.slow_time>0 ? e.slow_factor : 1,_C.ice_chill_boss);e.slow_time=max(e.slow_time,round(_C.ice_chill_s*room_speed));continue;}
             if(variable_instance_exists(e,"elem_freeze_lock") && now<e.elem_freeze_lock)continue; // it was frozen a moment ago
             var hold=_C.ice_s+(_f.r-_f.rw)/(_f.r/_C.run_s);e.elem_frozen_until=now+hold;e.elem_freeze_lock=now+_C.ice_lock;e.hit_stun=max(e.hit_stun,hold);array_push(_f.caught,e);}
-        if(_f.rw>=_f.r){_f.st=1;_f.t=0;fg_sfx("ice");}
+        if(_f.rw>=_f.r){_f.st=1;_f.t=0;fg_sfx("e_ice_hit");}
         return;}
     if(_f.st!=1 || _f.t<_C.ice_s)return;
-    _f.st=2;_f.pulse=0;_f.dur=_f.age+.4;fg_sfx("magic_hit");
+    _f.st=2;_f.pulse=0;_f.dur=_f.age+.4;fg_sfx("e_ice_big");
     for(var i=0;i<array_length(_f.caught);i++){var c=_f.caught[i];if(!instance_exists(c) || c.hp<=0)continue;
         array_push(_f.pops,{x:c.x,y:c.y,age:0});spell_v2_hit(c,max(1,_f.dmg*_C.ice_break),_f.sid,_f.lv);}
 }
@@ -127,7 +127,7 @@ function fm_wl_thunder(_f,_dt,_C) {
     _f.next-=_dt;if(_f.next>0)return;
     _f.next+=_C.step_gap;var r0=_f.r*_f.k/_C.step_n;_f.k++;var r1=_f.r*_f.k/_C.step_n,row={r:(r0+r1)*.5,age:0,pts:[]},n=3+_f.k;_f.rw=r1;_f.pulse=0;
     for(var j=0;j<n;j++){var ang=_f.dir+(j/(n-1)-.5)*2*_f.span*.86;array_push(row.pts,[_f.x+lengthdir_x(row.r,ang),_f.y+lengthdir_y(row.r,ang)]);}
-    array_push(_f.rows,row);fg_sfx("lightning");light_own(_f.x+lengthdir_x(row.r,_f.dir),_f.y+lengthdir_y(row.r,_f.dir),_f.r*.5,fm_col(2,1),.8,.2);
+    array_push(_f.rows,row);fg_sfx("e_bolt_big");light_own(_f.x+lengthdir_x(row.r,_f.dir),_f.y+lengthdir_y(row.r,_f.dir),_f.r*.5,fm_col(2,1),.8,.2);
     var T=fm_wl_new(_f,r0,r1,_f.span,_f.hit);
     for(var i=0;i<array_length(T);i++){var e=T[i];
         if(spell_v2_hit(e,max(1,_f.dmg*_C.step_part),_f.sid,_f.lv) && instance_exists(e) && e.hp>0 && !boss_is_actor(e)){e.hit_stun=max(e.hit_stun,_C.step_stun);e.shock_time=max(e.shock_time,round(_C.step_stun*room_speed));}}
@@ -151,7 +151,7 @@ function fm_wl_gust(_f,_dt,_C) {
         if(nx<12 || ny<12 || nx>room_width-12 || ny>room_height-12 || scenery_point_blocked(nx,ny,4)){c.on=false;fm_wl_drop(_f,c.e,_C);continue;} // a wall: it falls here
         c.e.x=nx;c.e.y=ny;c.e.hit_stun=max(c.e.hit_stun,.15);c.e.fm_lift=4+_C.gust_lift*sin(p*pi);c.e.fm_lift_until=now+.2;}
     if(_f.rw<_f.r)return;
-    _f.st=1;_f.dur=_f.age+.4;fg_sfx("heavy_ring");var k=0; // the end of its way: all fall on one heap
+    _f.st=1;_f.dur=_f.age+.4;fg_sfx("e_wind_big");var k=0; // the end of its way: all fall on one heap
     for(var i=0;i<array_length(_f.carried);i++){var c2=_f.carried[i];if(!c2.on || !instance_exists(c2.e))continue;
         var px=_f.hx+lengthdir_x(k==0 ? 0 : _C.gust_heap,k*67),py=_f.hy+lengthdir_y(k==0 ? 0 : _C.gust_heap*.6,k*67);k++;
         if(!scenery_point_blocked(px,py,4)){c2.e.x=px;c2.e.y=py;}
@@ -166,7 +166,7 @@ function fm_wl_rocks(_f,_dt,_C) {
         for(var i=0;i<array_length(T);i++){var e=T[i];_f.pulse=0;
             if(spell_v2_hit(e,max(1,_f.dmg*_C.rock_part),_f.sid,_f.lv) && instance_exists(e) && e.hp>0 && !boss_is_actor(e)){
                 var a=point_direction(_f.x,_f.y,e.x,e.y);e.hit_stun=max(e.hit_stun,_C.rock_stun);e.knock_vx=lengthdir_x(_C.rock_push,a);e.knock_vy=lengthdir_y(_C.rock_push,a);}}
-        if(_f.rw>=_f.r){_f.st=1;_f.t=0;fg_sfx("heavy_ring");}
+        if(_f.rw>=_f.r){_f.st=1;_f.t=0;fg_sfx("e_earth_big");}
         return;}
     if(_f.t>=_C.rock_s)return;
     _f.next-=_dt;if(_f.next>0)return;
@@ -183,7 +183,7 @@ function fm_wl_grace(_f,_dt,_C,_pl) {
     if(_f.st!=1 || _f.n==0)return;
     _f.rw=_f.r*(1-clamp(_f.t/_C.grace_back_s,0,1));
     if(_f.t<_C.grace_back_s)return;
-    _f.st=2;_f.pulse=0;_f.dur=_f.age+.3;var b=_pl.hp;_pl.hp=min(_pl.max_hp,_pl.hp+min(_C.grace_cap,_C.grace_heal*_f.n));run_stats_heal(_f.sid,_pl.hp-b);if(_pl.hp>b)fx_heal_motes(_pl,_pl.hp-b);fg_sfx("skill_113");
+    _f.st=2;_f.pulse=0;_f.dur=_f.age+.3;var b=_pl.hp;_pl.hp=min(_pl.max_hp,_pl.hp+min(_C.grace_cap,_C.grace_heal*_f.n));run_stats_heal(_f.sid,_pl.hp-b);if(_pl.hp>b)fx_heal_motes(_pl,_pl.hp-b);fg_sfx("e_light_big");
 }
 /// Geisterritt: every warrior runs straight on in its lane (st 0) until it meets an enemy no other of them has
 /// struck; it strikes (st 1) and fades. At the end of the way or at a wall it fades without a blow (st 2).
@@ -195,7 +195,7 @@ function fm_wl_ride(_f,_dt,_C) {
         for(var k=0;k<array_length(T);k++){var e=T[k];if(array_contains(_f.hit,e.id))continue;
             var dd=point_distance(q.x,q.y,e.x,e.y);if(dd<bd){bd=dd;prey=e;}}
         if(instance_exists(prey)){array_push(_f.hit,prey.id);q.st=1;q.t=0;q.x=nx;q.y=ny;_f.pulse=0;array_push(_f.pops,{x:prey.x,y:prey.y,age:0});
-            spell_v2_hit(prey,max(1,_f.dmg*_C.ride_part),_f.sid,_f.lv);fg_sfx("magic_hit");continue;}
+            spell_v2_hit(prey,max(1,_f.dmg*_C.ride_part),_f.sid,_f.lv);fg_sfx("e_dark_hit");continue;}
         q.x=nx;q.y=ny;q.way+=stp;
         if(q.way>=_f.r || scenery_point_blocked(nx,ny,4)){q.st=2;q.t=0;}}
     if(!live && _f.st==0){_f.st=1;_f.dur=min(_f.dur,_f.age+.35);}

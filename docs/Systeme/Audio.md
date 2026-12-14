@@ -1,6 +1,6 @@
 ---
 tags: [system, audio]
-updated: 2026-12-09
+updated: 2026-12-14
 ---
 # Audio
 
@@ -9,7 +9,10 @@ Musik (ein Thema mit Variante, seit 29.11.) und Soundeffekte mit zentralem Mixer
 
 ## Wichtige Dateien
 - `scripts/audio_manager`:
-  - `fg_sfx`: höchstens 16 Stimmen, 2 je Cue; wichtige Cues (seit 09.12. auch `player_hit`, vorher im Gedränge oft übersprungen) laufen immer. Wiederholte, nicht wichtige Cues variieren die Tonhöhe um ±5 % (deterministisch, ohne Zufall).
+  - `fg_sfx`: höchstens 16 Cues gleichzeitig, 2 je Cue; wichtige Cues (seit 09.12. auch `player_hit`, vorher im Gedränge oft übersprungen) laufen immer. Wiederholte, nicht wichtige Cues variieren die Tonhöhe um ±5 % (deterministisch, ohne Zufall).
+  - **Schichten (seit 14.12., K63):** Ein Cue nennt einen Baustein oder mehrere mit „+“ (`f_nova+e_fire_cast`); alle erklingen zusammen, jede Schicht mit `min(1, 1,2/√Schichten)`. Die Variante folgt der Zahl der Anfragen, Wiederholungen klingen also verschieden. 32 Audiokanäle.
+  - `fg_audio_cues`: alte Cue-Namen der Aufrufstellen → Bausteine. `fg_rec_slot`: Varianten eines Bausteins (`sfx_rec_<baustein>_<n>`). `fg_cue_layers`: Schichten eines Cues, einmal aufgelöst und zwischengespeichert. Ein Cue ohne Baustein bleibt still.
+  - `fg_form_cue(k, el, sid, cue)`: Auslöser einer Formfähigkeit (`forms.gml`) = Körper der Form + Element (`fg_el_slot`, ohne Element Stahl); Wesen der Beschwörung sprechen mit eigener Stimme. Die Treffer und Auslöser in den Formskripten (`scripts/form_*`) nennen ihren Elementbaustein direkt.
   - `fg_music_set` mit Überblendung, Lautstärken, Ton im Hintergrund
   - Musikabsenkung: in der Pause auf 45 %; solange eine Bossgefahr in der Warnphase ist, weich auf 72 % (`danger_duck`), damit Warntöne herausstechen ([[Bosse]]).
 - Dateien: `sounds/` (registriert), `Audio/` (Quellen). Die Umgebungsklänge von Sumpf und Ruinen (`amb_fg_swamp`, `amb_fg_ruins`) sind seit 02.12. nicht mehr registriert; Quellen in `Audio/Ambience/`.
@@ -19,17 +22,20 @@ Musik (ein Thema mit Variante, seit 29.11.) und Soundeffekte mit zentralem Mixer
   - **Ersatzlieferung, Revision vom 07.12., bereit zum Einbau:** `Audio/Music/wald_2026-12/` enthält „Mondpilzpfad“ (137,1429 s) und „Das Tor im Nebel“ (68,5714 s) als Ogg-Schleifen bei 112 BPM im 4/4-Takt für dieselben Ressourcennamen. Kick und Synthbass der späten Fassung setzen nach der 2,5-s-Überblendung ein. Reproduzierbar mit `Audio/Sources/compose_wald_music.py` und `wald_samples.json`. Klingende Prüfung im Spiel steht aus.
 
 
-## Klänge vom 01.12.2026
-- `Audio/Sources/compose_cues_2026_12.py` erzeugt deterministisch 30 Klänge im 8-Bit-Stil (Rechteck, Dreieck, gehaltenes Rauschen, grobe Stufen; WAV, Sound-Ressource, Eintrag in `Audio/manifest.json`). Neue Namen lädt `fg_audio_bank` (Liste „cues of 01.12.2026“): `ui_place` (Editor, kurz, dumpf, leise), `life_lost`, `dragon_roar`, `dragon_beam`, `dragon_volley`, `dragon_wall`. Ersetzt unter gleichem Namen: alle übrigen Drachenklänge, `mage_*`, `ranger_*`, `sword_swing`, `sword_hit`, `skill_101/103/104/113/114/118`.
-- `compose.py` und `compose_spell_v2.py` überspringen diese Namen; `compose_class_dragon.py` ist entfernt (ganz ersetzt). Stimmung des Drachen nach Ridley und den Metroids aus Super Metroid, nichts übernommen; erste Fassung, Codex kann einzelne Klänge ersetzen.
-
-## Klänge vom 07.12.2026 (schwere Hiebe und Schläge)
-- `Audio/Sources/compose_samurai_heavy.py [--check]` erzeugt mit numpy/scipy sechs Klänge in voller Auflösung statt 8-Bit (WAV, Sound-Ressource, Eintrag in `Audio/manifest.json`): `heavy_swing`, `heavy_hit`, `heavy_ring` (drei Schichten des Samurai-Hiebs), `heavy_warn`, `heavy_slam` (Gegner, Kategorie Enemies), `heavy_counter` (perfektes Ausweichen). `fg_audio_bank` lädt sie (Liste in `scripts/audio_manager`). Erste Fassung des Agenten, Hörabnahme offen ([[Fähigkeiten, VFX & Audio]] 5).
-- `Audio/Sources/compose_hydra.py [--check]` (07.12.) erzeugt ebenso 18 Klänge der Hydra (Kategorie Bosses, `sfx_fg_hydra_*`): `hydra_rise`, `hydra_slam`, `hydra_ice`, `hydra_bolt`, `hydra_dark`, `hydra_dive`, `hydra_swell`, `hydra_wave`, `hydra_bubble`, `hydra_geyser`, `hydra_burst`, `hydra_charge`, `hydra_beam`, `hydra_hiss`, `hydra_bite`, `hydra_roar`, `hydra_mist`, `hydra_flood`; Hilfen aus `compose_samurai_heavy.py`, Liste in `scripts/audio_manager`. Hörabnahme offen ([[Bosse]] „Hydra“).
+## Klänge aus echten Aufnahmen (K63, 14.12.2026)
+- **Quelle:** Sonniss GDC Game Audio Bundles 2015–2024 (lizenzfrei, ohne Namensnennung; nicht als Einzeldateien öffentlich weitergeben, nicht für KI-Training). Kein Klang stammt aus einem anderen Spiel.
+- **Werkzeuge** (`Audio/Sources/`, Ablauf in `Audio/README.md`):
+  - `sonniss.py`: Verzeichnis aller 7366 Dateien der 69 Teile, lädt einzelne Dateien per Bereichsanfrage, Zwischenspeicher außerhalb von Git.
+  - `recorded_slots.py` (was ein Baustein darstellen soll), `recorded_picks.py` (gewählte Aufnahmen, Takes, Länge, Pegel).
+  - `build_recorded_sfx.py analyze|build|prune|check`: findet die Einzelschläge, schneidet, pegelt und registriert `sfx_rec_*` (IDE-Ordner Audio/Recorded); `check` meldet auch jeden Cue des Codes, der stumm bliebe.
+  - `listen_page.py`: Hörseite alt gegen neu unter `%LOCALAPPDATA%\FirstGame-Tests\hoerprobe\`.
+- **Quellenbuch:** `Audio/Recorded/sources.json`, je Datei Teil der Sammlung, Originaldatei, Take, Ausschnitt, Prüfsumme.
+- **Bausteine (91, zusammen 186 Klänge, 1–3 Varianten):** Waffen `w_*`, Elemente `e_<steel|fire|ice|bolt|wind|earth|light|dark>_<cast|hit|big>`, Formen `f_*`, Tiere `b_*`, Lauf und Oberfläche, Drache, Hydra, Sumpf.
+- **Ersetzt:** die berechneten Klänge `sfx_fg_*` vom 22.11., 01.12. (8-Bit) und 07.12. samt ihren Skripten (`compose_cues_2026_12.py`, `compose_samurai_heavy.py`, `compose_hydra.py`, `compose_boss_v2.py`, `compose_combat_cues.py`, `compose_spell_v2.py`) und Quell-WAVs. `compose.py` bleibt nur als Quelle der alten Musik.
 
 ## Abhängigkeiten
 [[Level & Welten]] (Musik und Ambience je Level) · [[Speichern & Einstellungen]] · [[UI, HUD & Menüs]]
 
 ## Bekannte Probleme
-- Die Klänge sind programmatisch synthetisierte Prototypen; kein Hörtest.
+- Die Klänge aus echten Aufnahmen hat der Agent nicht gehört; die Hörabnahme durch den Nutzer steht aus ([[Bugs & Ideen]]).
 - Lautstärken (Gesamt, Musik, Effekte) werden seit 26.11. in `firstgame_audio.ini` gespeichert und beim Start geladen (`fg_audio_init`, `fg_audio_cycle_volume`).

@@ -103,7 +103,7 @@ function fm_kt_fuse(_f,_dt,_C) {
     var e=_f.linked[_f.k],px=_f.pts[_f.k+1][0],py=_f.pts[_f.k+1][1],me=noone;_f.k++;
     if(instance_exists(e) && e.hp>0){px=e.x;py=e.y;me=e.id;fm_kt_burn(e,_f.dmg*_C.fuse_part,_f,_C);}
     var T=spell_targets(px,py-10,_C.fuse_r);for(var i=0;i<array_length(T);i++)if(T[i].id!=me)fm_kt_burn(T[i],_f.dmg*_C.fuse_splash,_f,_C);
-    array_push(_f.pops,{x:px,y:py,age:0});_f.pulse=0;fg_sfx("explosion");light_own(px,py,_C.fuse_r*3,fm_col(0,1),.8,.2);
+    array_push(_f.pops,{x:px,y:py,age:0});_f.pulse=0;fg_sfx("e_fire_big");light_own(px,py,_C.fuse_r*3,fm_col(0,1),.8,.2);
     if(_f.k>=array_length(_f.linked))fm_kt_end(_f,.45);
 }
 function fm_kt_burn(_e,_dmg,_f,_C) {
@@ -172,7 +172,7 @@ function fm_kt_rock(_f,_dt,_C) {
     if(u<1)return;
     _f.h=0;array_push(_f.taken,tg.id);array_push(_f.pts,[tg.x,tg.y]);array_push(_f.pops,{x:tg.x,y:tg.y,age:0});_f.pulse=0;_f.left--;
     spell_v2_hit(tg,max(1,_f.dmg*(_C.rock_part+_C.rock_grow*_f.hops)),_f.sid,_f.lv);
-    _f.hops++;_f.r=_C.rock_r0+_C.rock_r_grow*_f.hops;fg_sfx("magic_hit");
+    _f.hops++;_f.r=_C.rock_r0+_C.rock_r_grow*_f.hops;fg_sfx("e_earth_hit");
     _f.tgt=_f.left>0 ? fm_kt_next(_f.x,_f.y,_f.range,_f.taken) : noone;
     if(!instance_exists(_f.tgt)){fm_kt_rock_end(_f,_C);return;}
     _f.fx0=_f.x;_f.fy0=_f.y;_f.ft=0;
@@ -180,7 +180,7 @@ function fm_kt_rock(_f,_dt,_C) {
 function fm_kt_rock_end(_f,_C) {
     _f.ex=_f.x;_f.ey=_f.y;_f.st=1;_f.pulse=0;_f.dur=_f.age+.5;
     if(_f.hops==0)return; // it never struck: no quake
-    fg_sfx("heavy_ring");light_own(_f.x,_f.y,_C.rock_end_r*2,fm_col(4,1),.7,.2);
+    fg_sfx("e_earth_big");light_own(_f.x,_f.y,_C.rock_end_r*2,fm_col(4,1),.7,.2);
     var T=spell_targets(_f.x,_f.y-10,_C.rock_end_r);
     for(var i=0;i<array_length(T);i++){var e=T[i];if(spell_v2_hit(e,max(1,_f.dmg*_C.rock_end_part),_f.sid,_f.lv) && instance_exists(e) && e.hp>0 && !boss_is_actor(e))e.hit_stun=max(e.hit_stun,_C.rock_stun);}
 }
@@ -218,7 +218,7 @@ function fm_kt_sign(_f,_dt,_C) {
         array_push(_f.pts,[e.x,e.y]);array_push(_f.pops,{x:e.x,y:e.y,age:0});_f.k++;_f.pulse=0;
         spell_v2_hit(e,max(1,_f.dmg*_C.sign_part),_f.sid,_f.lv);return;}
     if(_f.st!=1 || _f.t<_C.sign_wait)return;
-    _f.st=2;_f.pulse=0;_f.dur=_f.age+.5;fg_sfx("skill_113");
+    _f.st=2;_f.pulse=0;_f.dur=_f.age+.5;fg_sfx("e_light_big");
     var cx=0,cy=0,n=array_length(_f.hull),far=0;for(var i=0;i<n;i++){cx+=_f.hull[i][0]/n;cy+=_f.hull[i][1]/n;}
     for(var i=0;i<n;i++)far=max(far,point_distance(cx,cy,_f.hull[i][0],_f.hull[i][1]));
     _f.cx=cx;_f.cy=cy;light_own(cx,cy,far+90,fm_col(5,1),.9,.25);

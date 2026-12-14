@@ -45,7 +45,7 @@ function boss_v2_available(_d) {
     if(_d.kind=="twins" && !sprite_exists(asset_get_index("spr_boss_astralice_fly_down")))return false;
     if(_d.kind!="dragon"){
         var family=_d.kind=="twins" ? "twins" : "swamp";
-        for(var i=0;i<9;i++)if(!audio_exists(asset_get_index("sfx_fg_"+family+"_"+string(i+1))))return false;
+        for(var i=0;i<9;i++)if(array_length(fg_cue_layers(family+"_"+string(i+1)))==0)return false; // recorded cues (K63, scripts/audio_manager)
         var actions=_d.kind=="twins" ? ["fly","fast","charge","cast","hurt","phase","death"] : ["idle","walk","spore_charge","spore","slam_charge","slam","hurt","phase","death"];
         var families=_d.kind=="twins" ? ["astralfire","astralice"] : ["mireheart"],dirs=["down","down_left","left","up_left","up","up_right","right","down_right"];
         for(var j=0;j<array_length(families);j++)for(var k=0;k<array_length(actions);k++)for(var d=0;d<8;d++)if(!sprite_exists(asset_get_index("spr_boss_"+families[j]+"_"+actions[k]+"_"+dirs[d])))return false;

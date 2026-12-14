@@ -88,7 +88,7 @@ function fm_nova_step(_f,_dt) {
                     for(var i=0;i<array_length(T);i++)spell_v2_hit(T[i],_f.dmg*C.car_part,_f.sid,_f.lv);
                     for(var i=0;i<array_length(_f.held);i++){var h=_f.held[i];if(!instance_exists(h.e) || h.e.hp<=0)continue;
                         h.e.knock_vx=lengthdir_x(C.car_throw,h.a);h.e.knock_vy=lengthdir_y(C.car_throw,h.a);h.e.hit_stun=max(h.e.hit_stun,.3);}
-                    _f.held=[];fg_sfx("nova_cast");}}
+                    _f.held=[];fg_sfx("e_wind_big");}}
             break;}
         case 4:{ // Dreibeben: three bands break one after the other, from the middle outward
             while(_f.stage<3 && _f.age>=C.quake_at[_f.stage]){var k=_f.stage,r0=k==0 ? 0 : _f.r*C.quake_r[k-1],r1=_f.r*C.quake_r[k];_f.stage++;_f.pulse=0;
@@ -96,7 +96,7 @@ function fm_nova_step(_f,_dt) {
                 for(var i=0;i<array_length(T);i++){var e=T[i],dd=point_distance(e.x,e.y,fx0,fy0);
                     if(dd<r0 || (k<2 && dd>=r1))continue; // its feet stand in this band (the last band reaches as far as its body)
                     if(spell_v2_hit(e,_f.dmg*C.quake_part[k],_f.sid,_f.lv) && instance_exists(e) && k==2 && !boss_is_actor(e))e.hit_stun=max(e.hit_stun,C.quake_stagger);}
-                if(k>0)fg_sfx("heavy_ring");}
+                if(k>0)fg_sfx("e_earth_big");}
             break;}
         case 5:{ // Strahlenkranz: the ring marks, then the strikes fall in turn, beginning in the direction of the aim
             var cr=_f.r*min(1,_f.age/C.grow);

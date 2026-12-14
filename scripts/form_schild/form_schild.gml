@@ -63,7 +63,7 @@ function fm_sc_break(_pl,_A,_C,_v) {
     if(_A[0]==6) { // the shadow steps out of the hero and stays where the shell broke
         var Dr=(variable_instance_exists(_pl,"fx_draw") && is_struct(_pl.fx_draw)) ? _pl.fx_draw : undefined;
         sh.twin={x:_pl.x,y:_pl.y,left:_C.twin_s,spr:is_struct(Dr) ? {spr:Dr.spr,frame:Dr.frame,xs:Dr.xs,ys:Dr.ys} : undefined};}
-    fm_fx_add({kind:"burst",x:x0,y:y0,r:r,dur:.4,el:_A[0]});fg_sfx("explosion");run_stats_cast(_A[1]);
+    fm_fx_add({kind:"burst",x:x0,y:y0,r:r,dur:.4,el:_A[0]});fg_sfx("f_schild+"+fg_el_slot(_A[0],"big"));run_stats_cast(_A[1]);
 }
 /// A shot of a normal enemy reaches the hero (spell_bullet_intercept): the Gegenwind sends it back to its owner when
 /// it comes from the front and the wall still stands. True: the shot is gone.

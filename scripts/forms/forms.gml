@@ -196,7 +196,7 @@ function fm_cast(_spell,_target,_v) {
         case "beschwoerung":cue=fm_wesen_cast(sid,el,ox,oy,aim,_v,lv);break; // eight creatures of their own (scripts/form_beschwoerung)
         default:return false;
     }
-    run_stats_cast(sid);fg_sfx(cue);_spell.cooldown=_v.cooldown;_spell.cooldown_timer=_v.cooldown;
+    run_stats_cast(sid);fg_sfx(fg_form_cue(k,el,sid,cue));_spell.cooldown=_v.cooldown;_spell.cooldown_timer=_v.cooldown;
     return true;
 }
 

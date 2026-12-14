@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, vfx, audio, faehigkeiten, progression]
-updated: 2026-12-13
+updated: 2026-12-14
 status: verbindlich (Fachgebiet Fähigkeiten-Inszenierung, Effekte, visuelle Progression, Ton)
 ---
 # Fähigkeiten, VFX & Audio
@@ -235,7 +235,7 @@ Grundregeln: [[Visuelles Leitbild & Animation]] 8. Sie gehen dieser Datei vor, w
   - Seit 25.11. kommt eine deterministische Tonhöhen-Variation ±5 % für wiederholte Cues dazu.
   - Seit 25.11. senkt sich die Musik weich auf 72 %, solange eine Bossgefahr in ihrer Warnphase ist (`fg_audio_tick`).
   - Damit sind Drosselung, Priorität, Variation und Musikabsenkung vorhanden. Es fehlen noch Band-Varianten der Klänge und eine Hörabnahme.
-- Alle Klänge sind programmatisch synthetisierte Prototypen, eine Hörabnahme gab es nicht.
+- **Seit 14.12.2026 (K63) sind alle Effekte echte Aufnahmen** (Sonniss GDC Bundles, Quelle je Datei, [[Audio]]); die berechneten 8-Bit-Klänge sind ersetzt. Eine Hörabnahme durch den Nutzer steht aus.
 - Musik für Menü, Level und Boss.
 - **Musikrichtung für den Wald (Nutzervorgabe 06.12.):** Mystisch und verwunschen in E-Moll, mit dunklem Motiv, zurückhaltender Dynamik und glaubwürdigem Instrumentenklang. Dur-Kadenzen mit fröhlicher Wirkung und heroische Fanfaren entfallen. Ab etwa Minute 25 verdichtet sich dasselbe Thema. Das Arrangement lässt den Kampfklängen Platz und eignet sich für wiederholtes Hören. Die Komposition ist eigenständig.
   - **Rhythmus (Nutzervorgabe 07.12.):** Der Takt ist klar hörbar. Ein tiefer elektronischer Bass und eine gleichmäßige Kick ergänzen das akustische Motiv mit einem dezenten Trance-/Techno-Groove.
@@ -258,6 +258,10 @@ Grundregeln: [[Visuelles Leitbild & Animation]] 8. Sie gehen dieser Datei vor, w
    - Gleichzeitige gleiche Ereignisse (z. B. 5 Pfeile, 3 Magmafelder) lösen **einen** Cue aus. Ist: bei Magma schon so.
 6. **Fortschritt hörbar:** Endgame-Varianten bekommen zusätzliche Schichten statt nur mehr Lautstärke.
 7. **Hörabnahme** durch den Nutzer ist Teil der Abnahme ([[Qualitätsstandard]]).
+8. **Echte Aufnahmen mit belegter Quelle (Nutzer 14.12.2026, K63):** Jeder Klang ist eine echte Aufnahme, deren Name sagt, was sie ist (Schwert, Blitz, Feuerstoß, Krähe …); Bibliothek, Originaldatei und Lizenz stehen im Quellenbuch. Keine berechneten 8-Bit-Klänge mehr. Die Richtung darf modern und dunkel sein (wie Dark Souls oder Elden Ring), Klänge aus diesen oder anderen Spielen werden nie verwendet.
+   - **Schichten:** Eine Attacke klingt nach Waffe oder Form, Element und Einschlag. Der Auslöser einer Formfähigkeit spielt Körper der Form und Element zusammen (ohne Element Stahl); Treffer klingen nach ihrem Element (`hit`, groß `big`). Wesen sprechen mit eigener Tierstimme.
+   - **Varianten:** 2–3 je Baustein, kurz geschnitten und gleich laut gepegelt; Bosse und große Schläge lauter als Oberfläche.
+   - **Lücken** behalten eine nahe Aufnahme und stehen in [[Bugs & Ideen]], bis eine bessere gefunden ist.
 
 ### Musik: Bestand geprüft (29.11.2026)
 - Vorhanden und unverändert: Hauptthema und Variante ab Minute 25 als Schleifen (Prototypen von Codex), Überblendung, getrennte Lautstärken, Schutz vor doppelter Musik, Hover-Ton nur bei Auswahlwechsel.
@@ -268,10 +272,10 @@ Grundregeln: [[Visuelles Leitbild & Animation]] 8. Sie gehen dieser Datei vor, w
 - **Sonnenurteil als Wirbel** wie der Feuerstrahl des Drachen: Lichtsäule mit Kern, sich windende Stränge, ein Strom aus Pixeln, Funkenring am Boden.
 - **Splitterschild als Barriere** um die Figur (wie eine Frostrüstung): durchscheinende Kristallhülle, die mit der Ladung verblasst.
 - **Ab Rang 6** zeigen die Fähigkeiten ihre stärkste Effektstufe (großer Sprung).
-- **Klänge im 8-Bit-Stil:** jede Attacke des Drachen ein eigener Klang und ein Schrei zu Beginn (Stimmung Ridley und Metroids aus Super Metroid, nichts übernommen), alle Angriffe des Spielers neu, ein Ton für ein verlorenes Leben, ein leiser dumpfer Klick im Talentbaum-Editor. `Audio/Sources/compose_cues_2026_12.py`.
+- **Klänge im 8-Bit-Stil (ersetzt 14.12.2026 durch echte Aufnahmen, Soll 8):** jede Attacke des Drachen ein eigener Klang und ein Schrei zu Beginn (Stimmung Ridley und Metroids aus Super Metroid, nichts übernommen), alle Angriffe des Spielers neu, ein Ton für ein verlorenes Leben, ein leiser dumpfer Klick im Talentbaum-Editor. `Audio/Sources/compose_cues_2026_12.py`.
 
 ### Schwere Hiebe und schwere Schläge (Nutzerauftrag 07.12.2026; Klänge und Mantel vom Agenten, Bänder von Codex)
-- **Ton in drei Schichten statt eines 8-Bit-Klicks** (Soll 4 „Gewicht“): `heavy_swing` (Zug der Klinge, rauschend, fallend), `heavy_hit` (tiefer Schlag mit Körper und kurzem Knirschen, ein Cue je Schnitt, nicht je Gegner), `heavy_ring` (metallischer Nachklang der Abschlüsse 3, 6, 9 und der Konter). Gegner: `heavy_warn` (aufsteigendes Ziehen zu Beginn des Ausholens, Teil der Ankündigung), `heavy_slam` (dumpfer Schlag beim Schnitt). `heavy_counter` (heller Doppelton) bestätigt ein perfektes Ausweichen. Synthese mit numpy/scipy: `Audio/Sources/compose_samurai_heavy.py`; Hörabnahme offen.
+- **Ton in drei Schichten statt eines 8-Bit-Klicks** (Soll 4 „Gewicht“; seit 14.12.2026 echte Aufnahmen, Soll 8): `heavy_swing` (Zug der Klinge, rauschend, fallend), `heavy_hit` (tiefer Schlag mit Körper und kurzem Knirschen, ein Cue je Schnitt, nicht je Gegner), `heavy_ring` (metallischer Nachklang der Abschlüsse 3, 6, 9 und der Konter). Gegner: `heavy_warn` (aufsteigendes Ziehen zu Beginn des Ausholens, Teil der Ankündigung), `heavy_slam` (dumpfer Schlag beim Schnitt). `heavy_counter` (heller Doppelton) bestätigt ein perfektes Ausweichen. Synthese mit numpy/scipy: `Audio/Sources/compose_samurai_heavy.py`; Hörabnahme offen.
 - **Element als Mantel:** Das Element ändert nicht die Form des Bands, es liegt darüber: Feuer als züngelnde Flammen an der Außenkante, Eis als Reif, der nach dem Schlag kurz am Boden liegen bleibt, Blitz als kurze Bögen zwischen Punkten der Kante. Farben aus den Rampen der Elemente ([[Techniken & Farben]]), Gegner in Gegnerfarben.
 - **Lagen:** Das Band hat eine ferne, eine mittlere und eine nahe Lage; der Mantel liegt in der nahen Lage. Die eigenen Hiebe liegen unter allen Gefahren (G5); die schweren Schläge der Gegner sind Angriffe, die jetzt treffen, und liegen über den Bosswarnungen ([[Kampf & Begegnungen]] 8).
 

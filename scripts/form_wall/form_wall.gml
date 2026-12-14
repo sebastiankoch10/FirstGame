@@ -30,24 +30,24 @@ function fm_wall_touch(_pl,_e) {
     var U=fm_wl_state(),C=fm_wall_cfg(),v=fm_pv_values(505,A[2]),D=v.damage,now=global.round_seconds;
     if(m==1) { // Eisigel: needles of ice in all directions, whoever touched
         if(now<U.lock)return;
-        U.lock=now+C.igel_every;run_stats_cast(A[1]);fg_sfx("ice");
+        U.lock=now+C.igel_every;run_stats_cast(A[1]);fg_sfx("e_ice_hit");
         for(var i=0;i<C.igel_n;i++)array_push(U.needles,{x:_pl.x,y:_pl.y,dir:i*360/C.igel_n,way:0,dmg:D*C.igel_part,sid:A[1],lv:A[2]});
         return;}
     if(variable_instance_exists(_e,"fm_wall_next") && _e.fm_wall_next>now)return;
     _e.fm_wall_next=now+v.every;
     switch(m) {
         case 3: // Hebewind: lifted and hanging helpless in the air
-            _e.fm_wall_next=now+C.hebe_lock;run_stats_cast(A[1]);fg_sfx("nova_cast");
+            _e.fm_wall_next=now+C.hebe_lock;run_stats_cast(A[1]);fg_sfx("e_wind_big");
             if(spell_v2_hit(_e,max(1,D*C.hebe_part),A[1],A[2]) && instance_exists(_e) && _e.hp>0 && !boss_is_actor(_e) && _e.object_index==ObjectMonster){
                 _e.hit_stun=max(_e.hit_stun,C.hebe_s);array_push(U.lifted,{e:_e,t:0});}
             break;
         case 6: // Seelenpfand: a piece of its soul stays with the hero
             run_stats_cast(A[1]);
-            if(spell_v2_hit(_e,max(1,D*C.pfand_part),A[1],A[2]) && U.souls<C.pfand_max && now>=U.soul_t){U.souls++;U.soul_t=now+C.pfand_every;U.flash=.3;fg_sfx("magic_hit");}
+            if(spell_v2_hit(_e,max(1,D*C.pfand_part),A[1],A[2]) && U.souls<C.pfand_max && now>=U.soul_t){U.souls++;U.soul_t=now+C.pfand_every;U.flash=.3;fg_sfx("e_dark_hit");}
             break;
         default: // Vergeltung: every touch loads a blade; the fifth lets them all whirl once
-            U.blades++;fg_sfx("magic_hit");
-            if(U.blades>=C.ven_n){U.blades=0;U.whirl=C.ven_s;spell_v2_area(_pl.x,_pl.y-10,C.ven_r,max(1,D*C.ven_part),A[1],A[2]);run_stats_cast(A[1]);fg_sfx("heavy_ring");}
+            U.blades++;fg_sfx("e_steel_hit");
+            if(U.blades>=C.ven_n){U.blades=0;U.whirl=C.ven_s;spell_v2_area(_pl.x,_pl.y-10,C.ven_r,max(1,D*C.ven_part),A[1],A[2]);run_stats_cast(A[1]);fg_sfx("e_steel_big");}
     }
 }
 /// The hero is struck (fm_absorb, after the shell): _left is what the blow still takes. Returns what is left of it.
@@ -60,22 +60,22 @@ function fm_wall_hurt(_pl,_left) {
             U.lock=now+C.stich_every;var dir=point_direction(_pl.x,_pl.y,by.x,by.y),len=max(C.stich_len,point_distance(_pl.x,_pl.y,by.x,by.y)+40),bx=_pl.x+lengthdir_x(len,dir),by2=_pl.y+lengthdir_y(len,dir),T=fm_st_seg(_pl.x,_pl.y,bx,by2,C.stich_w); // always through who struck
             for(var i=0;i<array_length(T);i++){var e=T[i];
                 if(spell_v2_hit(e,max(1,D*C.stich_part),A[1],A[2]) && instance_exists(e) && e.hp>0){e.burn_time=max(e.burn_time,round(C.stich_burn_s*room_speed));e.burn_dps=max(e.burn_dps,D*C.stich_burn_part);e.burn_spell_id=A[1];e.burn_quiet=true;}}
-            array_push(U.jets,{x:_pl.x,y:_pl.y,dir:dir,len:len,age:0,seed:floor(now*100) mod 997});run_stats_cast(A[1]);fg_sfx("fireball");
+            array_push(U.jets,{x:_pl.x,y:_pl.y,dir:dir,len:len,age:0,seed:floor(now*100) mod 997});run_stats_cast(A[1]);fg_sfx("e_fire_cast");
             break;
         case 2: // Racheblitz: a bolt from the sky on who struck, however far away
             if(!ok || (variable_instance_exists(by,"fm_wall_next") && by.fm_wall_next>now))break;
-            by.fm_wall_next=now+v.every;array_push(U.bolts,{x:by.x,y:by.y,age:0,seed:floor(now*100) mod 997});run_stats_cast(A[1]);fg_sfx("lightning");light_own(by.x,by.y,70,fm_col(2,1),.8,.15);
+            by.fm_wall_next=now+v.every;array_push(U.bolts,{x:by.x,y:by.y,age:0,seed:floor(now*100) mod 997});run_stats_cast(A[1]);fg_sfx("e_bolt_big");light_own(by.x,by.y,70,fm_col(2,1),.8,.15);
             if(spell_v2_hit(by,max(1,D*C.rache_part),A[1],A[2]) && instance_exists(by) && by.hp>0){by.shock_time=max(by.shock_time,round(C.rache_shock*room_speed));if(!boss_is_actor(by))by.hit_stun=max(by.hit_stun,C.rache_stun);}
             break;
         case 5: // Suehne: who struck carries a mark that remembers the life he took
             if(!ok)break;
             if(!variable_instance_exists(by,"fm_suehne_until") || by.fm_suehne_until<now)by.fm_suehne=0;
             by.fm_suehne+=max(0,_left);by.fm_suehne_until=now+C.suehne_s;by.fm_suehne_sid=A[1];
-            if(!(variable_instance_exists(by,"fm_wall_next") && by.fm_wall_next>now)){by.fm_wall_next=now+v.every;spell_v2_hit(by,max(1,D*C.suehne_part),A[1],A[2]);run_stats_cast(A[1]);fg_sfx("magic_hit");}
+            if(!(variable_instance_exists(by,"fm_wall_next") && by.fm_wall_next>now)){by.fm_wall_next=now+v.every;spell_v2_hit(by,max(1,D*C.suehne_part),A[1],A[2]);run_stats_cast(A[1]);fg_sfx("e_light_hit");}
             break;
         case 6: // Seelenpfand: a soul catches the blow
             if(_left<=0 || U.souls<=0)break;
-            U.souls--;U.flash=.3;run_stats_get(A[1]).blocked+=_left;fg_sfx("spell_upgrade");
+            U.souls--;U.flash=.3;run_stats_get(A[1]).blocked+=_left;fg_sfx("e_dark_hit");
             return 0;
     }
     return _left;
@@ -85,7 +85,7 @@ function fm_wall_hurt(_pl,_left) {
 function fm_wall_death(_e) {
     if(!variable_instance_exists(_e,"fm_suehne_until") || _e.fm_suehne_until<global.round_seconds || _e.fm_suehne<=0 || !instance_exists(ObjectPlayer))return;
     var U=fm_wl_state();U.heal+=_e.fm_suehne;U.heal_sid=_e.fm_suehne_sid;_e.fm_suehne=0;
-    if(array_length(U.motes)<12)array_push(U.motes,{x:_e.x,y:_e.y,age:0});fg_sfx("spell_upgrade");
+    if(array_length(U.motes)<12)array_push(U.motes,{x:_e.x,y:_e.y,age:0});fg_sfx("e_dark_cast");
 }
 /// Every step (fm_pv_step): needles fly, the lifted hang, what flashed fades.
 function fm_wall_step(_pl,_dt) {

@@ -8,6 +8,10 @@ updated: 2026-12-14
 - Bild 02, neun Angriffe und vier Phasen für den Tempel vorgeschlagen. Beim Kronensprung kann die Königin selbst einen Durchgang ins Netz reißen. Die Entscheidung über den Einbau steht aus.
 - Dateien: `docs/Design/Boss-Design.md`, `docs/Design/Roadmap & Vertical Slice.md` (K64), `docs/HANDOFF.md`, `docs/LOG.md`.
 
+### 2026-12-14 · Claude · K63 Klänge aus echten Aufnahmen gebaut
+- 186 Klänge in 91 Bausteinen aus den Sonniss GDC Bundles (einzeln geladen, Quellenbuch); Formfähigkeiten klingen nach Form und Element, Treffer nach Element, Wesen mit Tierstimme; 115 alte 8-Bit-Klänge, ihre WAVs und sechs Skripte entfernt. Stufe 3 GESAMT PASS; Hörabnahme offen.
+- Dateien: `scripts/audio_manager`, `scripts/forms`, `scripts/form_*` (13), `scripts/boss_framework_v2`, `scripts/samurai_heavy` (Kommentar), `tests/boss_v2_harness.gml`, `tests/tools/audit_boss_v2_assets.py`, `tests/tools/import_boss_v2_art.py`, `Audio/Sources/{sonniss,recorded_slots,recorded_picks,build_recorded_sfx,listen_page}.py`, `Audio/Recorded/sources.json`, `Audio/README.md`, `Audio/manifest.json`, `sounds/sfx_rec_*` (neu), `sounds/sfx_fg_*` (entfernt), `FirstGame.yyp`, Doku (Audio, Bosse, Fähigkeiten VFX & Audio, Boss-Design, Roadmap, DECISIONS, Bugs & Ideen, HANDOFF).
+
 ### 2026-12-14 · Codex · Bossauswahl und Ideensammlung
 - Alle 15 Ideen in [[Boss-Design]] erhalten; Auswahl und Reihenfolge 02 → 04 → 14 → 07 → 11 festgehalten. Kein Bau begonnen.
 - Dateien: `docs/Design/Boss-Design.md`, `docs/DECISIONS.md`, `docs/HANDOFF.md`, `docs/LOG.md`.

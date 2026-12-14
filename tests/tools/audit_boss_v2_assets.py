@@ -1,5 +1,6 @@
 """Boss v2 asset audit: every sprite of the manifest is registered and a valid PNG of the declared size, the reference
-images exist, and the twins/swamp sound cues are registered. (Byte preservation: see audit_visual_preservation.py.)"""
+images exist. The twins/swamp sound cues are recorded sounds since 14.12.2026 (K63, scripts/audio_manager fg_audio_cues,
+checked by tests/boss_v2_harness.gml). (Byte preservation: see audit_visual_preservation.py.)"""
 from pathlib import Path
 import hashlib,json,struct,sys
 sys.path.insert(0,str(Path.home()/'AppData/Local/pipx/pipx/venvs/gms-mcp/Lib/site-packages'))
@@ -25,10 +26,7 @@ def main():
     target=ROOT/'sprites'/path.relative_to(prior);preserved+=1
     if not target.is_file() or path.read_bytes()!=target.read_bytes():mismatches.append(str(target.relative_to(ROOT)))
  refs={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in (AP.REFERENCES).glob('ChatGPT-Bild*23_00_*.png')}
- cues=[f'sfx_fg_{family}_{i}' for family in ['twins','swamp'] for i in range(1,10)]
- for cue in cues:
-  if cue not in registered or not (ROOT/f'sounds/{cue}/{cue}.wav').is_file():errors.append('Missing cue '+cue)
- report=dict(passed=not errors and not mismatches,status='PASS' if not errors and not mismatches else 'FAIL',new_sprites=len(manifest),new_native_frames=frames,new_cues=len(cues),preserved_hero_dragon_files=preserved,preservation_mismatches=mismatches,errors=errors,reference_sha256=refs)
+ report=dict(passed=not errors and not mismatches,status='PASS' if not errors and not mismatches else 'FAIL',new_sprites=len(manifest),new_native_frames=frames,preserved_hero_dragon_files=preserved,preservation_mismatches=mismatches,errors=errors,reference_sha256=refs)
  (ROOT/'tests/reports/boss-v2-assets.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8');print(json.dumps(report,ensure_ascii=False))
  if not report['passed']:raise SystemExit(1)
 if __name__=='__main__':main()

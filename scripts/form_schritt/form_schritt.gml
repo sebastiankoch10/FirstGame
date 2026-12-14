@@ -29,7 +29,7 @@ function fm_schritt_roll(_pl) {
     switch(A[0]) {
         case 1:fm_sr_image(_pl,U,C,v,A);break;  // Frostbild: an image of ice stays where the roll begins
         case 2:fm_sr_blink(_pl,U);break;        // Kurzschluss: at once at the end of the roll
-        case 3:_pl.dodge_timer=max(_pl.dodge_timer,C.luft_s);U.len=_pl.dodge_timer;fg_sfx("nova_cast");break; // Luftsprung: a long, high leap
+        case 3:_pl.dodge_timer=max(_pl.dodge_timer,C.luft_s);U.len=_pl.dodge_timer;fg_sfx("f_schritt+e_wind_cast");break; // Luftsprung: a long, high leap
         case 5:fm_sr_star(_pl,U,C,v,A);break;   // Dreigestirn: a star where the roll begins
     }
 }
@@ -40,14 +40,14 @@ function fm_sr_blink(_pl,_U) {
     while(way+6<=dist && !scenery_point_blocked(_pl.x+dx*(way+6),_pl.y+dy*(way+6)-6,10) && !scenery_point_blocked(_pl.x+dx*(way+6+ahead),_pl.y+dy*(way+6+ahead)-6,10))way+=6;
     _pl.x+=dx*way;_pl.y+=dy*way;
     _pl.slide_iframe_time=max(variable_instance_exists(_pl,"slide_iframe_time") ? _pl.slide_iframe_time : 0,_pl.dodge_timer);_pl.dodge_timer=.0001;
-    fg_sfx("lightning");
+    fg_sfx("e_bolt_cast");
 }
 /// Frostbild: only one image stands; an older one breaks at once.
 function fm_sr_image(_pl,_U,_C,_v,_A) {
     if(is_struct(_U.img))fm_sr_shatter(_U,_C);
     _U.img={x:_pl.x,y:_pl.y,left:_C.frost_s,worn:0,dmg:_v.damage,sid:_A[1],lv:_A[2],seed:floor(global.round_seconds*100) mod 997,
         spr:(variable_instance_exists(_pl,"fx_draw") && is_struct(_pl.fx_draw)) ? _pl.fx_draw : undefined};
-    fg_sfx("ice");
+    fg_sfx("e_ice_cast");
 }
 /// The image lures normal enemies (fm_lure_goal); who strikes at it wears it down. It breaks when it is worn or its
 /// time is over: everyone round it is struck, normal enemies freeze.
@@ -63,13 +63,13 @@ function fm_sr_shatter(_U,_C) {
     for(var i=0;i<array_length(T);i++){var e=T[i];
         if(!spell_v2_hit(e,max(1,I.dmg*_C.frost_part),I.sid,I.lv) || !instance_exists(e) || e.hp<=0 || boss_is_actor(e))continue;
         if(!(variable_instance_exists(e,"elem_freeze_lock") && e.elem_freeze_lock>now)){e.elem_frozen_until=now+_C.frost_freeze_s;e.elem_freeze_lock=now+_C.frost_lock;e.hit_stun=max(e.hit_stun,_C.frost_freeze_s);}}
-    fm_fx_add({kind:"burst",x:I.x,y:I.y-10,r:_C.frost_r,dur:.4,el:1});fg_sfx("ice");run_stats_cast(I.sid);
+    fm_fx_add({kind:"burst",x:I.x,y:I.y-10,r:_C.frost_r,dur:.4,el:1});fg_sfx("e_ice_hit");run_stats_cast(I.sid);
 }
 /// Dreigestirn: every roll leaves a star. Stars far from the new one fade; the third closes the triangle.
 function fm_sr_star(_pl,_U,_C,_v,_A) {
     if(is_struct(_U.tri))return; // a triangle is closing: no new star yet
     for(var i=array_length(_U.stars)-1;i>=0;i--)if(point_distance(_U.stars[i].x,_U.stars[i].y,_pl.x,_pl.y)>_C.stern_far)array_delete(_U.stars,i,1);
-    array_push(_U.stars,{x:_pl.x,y:_pl.y,left:_C.stern_s});fg_sfx("magic_hit");
+    array_push(_U.stars,{x:_pl.x,y:_pl.y,left:_C.stern_s});fg_sfx("e_light_cast");
     if(array_length(_U.stars)<3)return;
     var s=_U.stars;_U.tri={ax:s[0].x,ay:s[0].y,bx:s[1].x,by:s[1].y,cx:s[2].x,cy:s[2].y,t:0,done:false,dmg:_v.damage,sid:_A[1],lv:_A[2]};_U.stars=[];
 }
@@ -85,7 +85,7 @@ function fm_sr_stars_step(_U,_dt,_C) {
             if(point_in_triangle(e.x,e.y,Q.ax,Q.ay,Q.bx,Q.by,Q.cx,Q.cy) || boss_point_segment_distance(e.x,e.y,Q.ax,Q.ay,Q.bx,Q.by)<=rim
                 || boss_point_segment_distance(e.x,e.y,Q.bx,Q.by,Q.cx,Q.cy)<=rim || boss_point_segment_distance(e.x,e.y,Q.cx,Q.cy,Q.ax,Q.ay)<=rim)
                 spell_v2_hit(e,max(1,Q.dmg*_C.stern_part),Q.sid,Q.lv);}
-        fg_sfx("skill_113");light_own(mx,my,rr,fm_col(5,1),.8,.25);run_stats_cast(Q.sid);}
+        fg_sfx("e_light_hit");light_own(mx,my,rr,fm_col(5,1),.8,.25);run_stats_cast(Q.sid);}
     if(Q.t>=_C.stern_wait+.5)_U.tri=undefined;
 }
 /// Glutrolle: the flames the roll left burn on for a moment and strike who stands in them.
@@ -140,7 +140,7 @@ function fm_schritt_step(_pl,_dt) {
             for(var i=0;i<array_length(T);i++){var e=T[i];
                 if(!spell_v2_hit(e,max(1,D*C.luft_part),A[1],A[2]) || !instance_exists(e) || e.hp<=0 || boss_is_actor(e))continue;
                 var a=point_direction(_pl.x,_pl.y,e.x,e.y);e.knock_vx=lengthdir_x(C.luft_push,a);e.knock_vy=lengthdir_y(C.luft_push,a);}
-            fg_sfx("nova_cast");if(array_length(T)>0)run_stats_cast(A[1]);
+            fg_sfx("e_wind_big");if(array_length(T)>0)run_stats_cast(A[1]);
             break;}
     }
 }

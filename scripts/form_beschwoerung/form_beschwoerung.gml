@@ -69,7 +69,7 @@ function fm_wesen_step(_f,_dt) {
 function fm_ws_guard(_f,_dt,_C,_alive) {
     if(_alive)array_push(fm_state().lures,{x:_f.x,y:_f.y,r:_C.guard_lure});
     if(_f.swing>=0){_f.swing+=_dt;
-        if(!_f.struck && _f.swing>=_C.guard_wind){_f.struck=true;_f.pulse=0;spell_v2_area(_f.x,_f.y-10,_C.guard_reach,_f.dmg*_C.guard_part,_f.sid,_f.lv);fg_sfx("heavy_ring");light_own(_f.x,_f.y,_C.guard_reach*1.4,fm_col(_f.el,1),.6,.15);}
+        if(!_f.struck && _f.swing>=_C.guard_wind){_f.struck=true;_f.pulse=0;spell_v2_area(_f.x,_f.y-10,_C.guard_reach,_f.dmg*_C.guard_part,_f.sid,_f.lv);fg_sfx("w_heavy_hit");light_own(_f.x,_f.y,_C.guard_reach*1.4,fm_col(_f.el,1),.6,.15);}
         if(_f.swing>=_C.guard_wind+.3)_f.swing=-1;
         return;}
     _f.next-=_dt;if(_f.next>0 || !_alive)return;
@@ -91,10 +91,10 @@ function fm_ws_toad(_f,_dt,_C,_pl,_alive) {
         _f.hop=0;_f.x0=_f.x;_f.y0=_f.y;_f.x1=_pl.x+lengthdir_x(34,ba);_f.y1=_pl.y+lengthdir_y(22,ba);_f.face=_f.x1>=_f.x ? 1 : -1;}
     _f.next-=_dt;
     if(_f.next<=0 && _alive && _f.hop<0){var e=fm_dense(_f.x,_f.y,_C.toad_range,_C.toad_r+10,_f.idx);
-        if(instance_exists(e)){_f.next=_C.toad_every;_f.pulse=0;_f.face=e.x>=_f.x ? 1 : -1;array_push(_f.blobs,{x0:_f.x+_f.face*15,y0:_f.y,x1:e.x,y1:e.y,age:0});fg_sfx("fireball");}
+        if(instance_exists(e)){_f.next=_C.toad_every;_f.pulse=0;_f.face=e.x>=_f.x ? 1 : -1;array_push(_f.blobs,{x0:_f.x+_f.face*15,y0:_f.y,x1:e.x,y1:e.y,age:0});fg_sfx("e_fire_cast");}
         else _f.next=.3;}
     for(var i=array_length(_f.blobs)-1;i>=0;i--){var b=_f.blobs[i];b.age+=_dt;
-        if(b.age>=_C.toad_fly){array_delete(_f.blobs,i,1);array_push(_f.puds,{x:b.x1,y:b.y1,age:0,next:0,seed:_f.seed+_f.age});light_own(b.x1,b.y1,_C.toad_r*2,fm_col(0,1),.7,.2);fg_sfx("magic_hit");}}
+        if(b.age>=_C.toad_fly){array_delete(_f.blobs,i,1);array_push(_f.puds,{x:b.x1,y:b.y1,age:0,next:0,seed:_f.seed+_f.age});light_own(b.x1,b.y1,_C.toad_r*2,fm_col(0,1),.7,.2);fg_sfx("e_fire_hit");}}
     for(var i=array_length(_f.puds)-1;i>=0;i--){var p=_f.puds[i];p.age+=_dt;p.next-=_dt;
         if(p.age>=_C.toad_s){array_delete(_f.puds,i,1);continue;}
         if(p.next<=0){p.next+=_C.toad_tick;var T=spell_targets(p.x,p.y-10,_C.toad_r);
@@ -123,7 +123,7 @@ function fm_ws_wolves(_f,_dt,_C,_pl,_alive) {
         if(spell_v2_hit(tg,max(1,_f.dmg*_C.wolf_part),_f.sid,_f.lv))_f.bites++;
         if(!instance_exists(tg) || tg.hp<=0){has=false;_f.tgt=noone;_f.bites=0;continue;}
         if(_f.bites>=_C.wolf_bites && !boss_is_actor(tg) && !(variable_instance_exists(tg,"elem_freeze_lock") && now<tg.elem_freeze_lock)){
-            _f.bites=0;_f.pulse=0;tg.elem_frozen_until=now+_C.wolf_freeze_s;tg.elem_freeze_lock=now+_C.wolf_lock;tg.hit_stun=max(tg.hit_stun,_C.wolf_freeze_s);fg_sfx("ice");}}
+            _f.bites=0;_f.pulse=0;tg.elem_frozen_until=now+_C.wolf_freeze_s;tg.elem_freeze_lock=now+_C.wolf_lock;tg.hit_stun=max(tg.hit_stun,_C.wolf_freeze_s);fg_sfx("b_wolf+e_ice_hit");}}
     if(has && on>=2 && !boss_is_actor(tg) && !(variable_instance_exists(tg,"elem_freeze_lock") && now<tg.elem_freeze_lock))tg.hit_stun=max(tg.hit_stun,.12);
 }
 /// Donnerluchs: every jump lands at another enemy in reach of the lynx (never the one before, the last three only if
@@ -144,7 +144,7 @@ function fm_ws_lynx(_f,_dt,_C,_pl,_alive) {
     else {var la=point_direction(ox,oy,best.x,best.y)+(fm_h(_f.jumps,_f.seed)-.5)*140;_f.x=best.x+lengthdir_x(17,la);_f.y=best.y+lengthdir_y(10,la)+2;
         array_push(_f.last,best.id);if(array_length(_f.last)>3)array_delete(_f.last,0,1);
         if(spell_v2_hit(best,_f.dmg*_C.lynx_part,_f.sid,_f.lv) && instance_exists(best))best.shock_time=max(best.shock_time,round(_C.lynx_shock*room_speed));
-        light_own(_f.x,_f.y,90,fm_col(2,1),.7,.15);fg_sfx("lightning");}
+        light_own(_f.x,_f.y,90,fm_col(2,1),.7,.15);fg_sfx("e_bolt_hit");}
     _f.jumps++;_f.land=0;_f.pulse=0;if(abs(_f.x-ox)>2)_f.face=_f.x>=ox ? 1 : -1;
     array_push(_f.bolts,{x0:ox,y0:oy,x1:_f.x,y1:_f.y,age:0,sd:_f.jumps});
 }
@@ -158,7 +158,7 @@ function fm_ws_falcon(_f,_dt,_C,_pl,_alive) {
             if(du>=1){_f.drop=undefined;d.e.fm_lift=0;var ex=d.e.x,ey=d.e.y,me=d.e.id;_f.pulse=0;_f.px=ex;_f.py=ey;_f.pk=1;
                 spell_v2_hit(d.e,_f.dmg*_C.falcon_fall,_f.sid,_f.lv);
                 var T=spell_targets(ex,ey-10,_C.falcon_r);for(var i=0;i<array_length(T);i++)if(T[i].id!=me)spell_v2_hit(T[i],max(1,_f.dmg*_C.falcon_splash),_f.sid,_f.lv);
-                fg_sfx("heavy_ring");}}}
+                fg_sfx("e_wind_hit");}}}
     var cx=_pl.x,cy=_pl.y-6;
     switch(_f.st) {
         case 0:{
@@ -166,7 +166,7 @@ function fm_ws_falcon(_f,_dt,_C,_pl,_alive) {
             _f.x=lerp(_f.x,gx,k);_f.y=lerp(_f.y,gy,k);_f.fz=lerp(_f.fz,_C.falcon_alt,k);_f.face=lengthdir_x(1,_f.ang+90)>=0 ? 1 : -1;
             _f.next-=_dt;
             if(_f.next<=0 && _alive){var L=fm_strong(cx,cy,_f.r);
-                if(array_length(L)>0){_f.prey=L[min(_f.idx,array_length(L)-1)][1];_f.st=1;_f.t=0;_f.sx=_f.x;_f.sy=_f.y;_f.next=_C.falcon_every;fg_sfx("nova_cast");}else _f.next=.3;}
+                if(array_length(L)>0){_f.prey=L[min(_f.idx,array_length(L)-1)][1];_f.st=1;_f.t=0;_f.sx=_f.x;_f.sy=_f.y;_f.next=_C.falcon_every;fg_sfx("b_falcon+e_wind_cast");}else _f.next=.3;}
             break;}
         case 1:{
             if(!instance_exists(_f.prey) || _f.prey.hp<=0){_f.st=0;_f.prey=noone;_f.next=min(_f.next,.4);break;}
@@ -211,7 +211,7 @@ function fm_ws_worm_burst(_f,_C,_pl) {
         e.knock_vx=lengthdir_x(_C.worm_push,a);e.knock_vy=lengthdir_y(_C.worm_push,a);e.hit_stun=max(e.hit_stun,.3);
         if(e.hp<=weak && dd<ed && !elite_is(e) && !(variable_instance_exists(e,"troom_dummy") && e.troom_dummy)){ed=dd;eat=e;}}
     if(instance_exists(eat) && apply_attack_damage(eat,eat.hp*4+1,_pl,_f.sid) && eat.hp<=0){eat.fm_swallowed=true;_f.ate=0;} // swallowed: no body stays behind (ObjectMonster Step)
-    light_own(tx,ty,_C.worm_r*1.6,fm_col(4,1),.5,.2);fg_sfx("heavy_ring");
+    light_own(tx,ty,_C.worm_r*1.6,fm_col(4,1),.5,.2);fg_sfx("b_worm+e_earth_big");
 }
 /// Lichtkranich: walks slowly after the hero and dances beside him. Its circle heals the hero while he stands in it;
 /// a feather flies to the nearest enemy that does not carry the light yet, harms it and marks it.

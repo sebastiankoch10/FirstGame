@@ -68,7 +68,7 @@ function fm_flaeche_step(_f,_dt) {
                     fm_fl_chill(e,C);
                     if(boss_is_actor(e) || (variable_instance_exists(e,"elem_freeze_lock") && now<e.elem_freeze_lock))continue;
                     e.elem_frozen_until=now+C.ice_freeze_s;e.elem_freeze_lock=now+C.ice_lock;e.hit_stun=max(e.hit_stun,C.ice_freeze_s);}
-                fg_sfx("ice_hit");light_own(fx0,fy0,rr*1.5,fm_col(1,1),.9,.3);}
+                fg_sfx("e_ice_hit");light_own(fx0,fy0,rr*1.5,fm_col(1,1),.9,.3);}
             else light_own(fx0,fy0,rr*1.3,fm_col(1,1),.3,.12);
             break;}
         case 2: // Spannungsfeld: one hit for each, as strong as the number of enemies in the field
@@ -115,7 +115,7 @@ function fm_flaeche_step(_f,_dt) {
             if(_f.age>=_f.hold){_f.done=true;_f.pulse=0;_f.sunk=[]; // the sand closes
                 var T=spell_targets(cx,cy,rr);
                 for(var i=0;i<array_length(T);i++){var e=T[i];if(spell_v2_hit(e,_f.dmg*C.sand_final,_f.sid,_f.lv) && instance_exists(e) && !boss_is_actor(e))e.hit_stun=max(e.hit_stun,C.sand_stagger);}
-                fg_sfx("heavy_slam");light_own(fx0,fy0,rr*1.4,fm_col(4,1),.8,.25);}
+                fg_sfx("e_earth_big");light_own(fx0,fy0,rr*1.4,fm_col(4,1),.8,.25);}
             else light_own(fx0,fy0,rr*1.3,fm_col(4,1),.25,.12);
             break;}
         case 6:{ // Abgrund: no light of its own

@@ -4,7 +4,7 @@
 /// hit area (shader sh_heavy_band, the "Druckkamm" of Codex): its outer edge is the edge of the hit, its head runs with
 /// the blade, and an enemy is struck when the head passes it. Weight: hit-stop of the blow and of the struck enemies on
 /// contact, enemies stagger in place (nothing knocks back since 07.12.2026), a sword sound in three layers (swing,
-/// bite, ring; Audio/Sources/compose_samurai_heavy.py).
+/// bite, ring; recorded since 14.12.2026, K63: Audio/Sources/recorded_picks.py w_heavy_*).
 /// Three combos (user 08.12.2026, Bugs & Ideen 33): combo 1 (hits 1-3) repeats, and every Combo-Hit that lands gives a
 /// charge. With two charges and the second large node comes combo 2 (hits 4-6): three cuts all around her in half a
 /// second, also while she runs; its Combo-Hit gives a charge as well. With three charges and the fourth large node comes
