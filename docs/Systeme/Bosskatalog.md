@@ -1,6 +1,6 @@
 ---
 tags: [system, bosse, generiert]
-updated: 2026-12-10
+updated: 2026-12-14
 ---
 # Bosskatalog
 
@@ -8,7 +8,7 @@ Erzeugt aus dem Code mit `python tests/tools/write_boss_catalog.py`; nicht von H
 
 ## Gemeinsame Regeln
 - **Zeitplan (alle Level):** Minibosse in Minute 5, 15, 25; Hauptbosse in Minute 10, 20, 30. Der Kampf beginnt bei der Begegnung.
-- **Reihenfolge der Hauptbosse:** fest in Wald und Tempel: Sumpfbehemoth, Die Zwillingshexen, Aschenfluegel; im Versunkenen Tempel: Sumpfbehemoth, Die Zwillingshexen, Die Hydra. In Sumpf und Aschenfrost-Ruinen zufällig.
+- Die ersten beiden Hauptbosse sind Sumpfbehemoth und Die Zwillingshexen. In Minute 30 folgt Die Seidenkoenigin (Level 2), Die Glasheilige (Level 4), Der Grabastronom (Level 5), Die Aschebraut (Level 6), Die Maskenprozession (Level 7), Die Hydra (Level 3) oder Aschenfluegel (übrige Level).
 - **Fähigkeiten:** Jeder Hauptboss hat neun, die Hydra acht. Der erste Hauptboss eines Runs nutzt drei davon, der zweite sechs, der dritte alle; welche, zieht er je Run zufällig (Übergang seit 30.11., im Testmodus fest 1–3 bzw. 1–6). Drache und Hydra spielen als Endboss einen geschriebenen Kampf mit allen Fähigkeiten.
 - **Treffer:** Es gibt keine Trefferhöhen. Flächen am Boden treffen, wenn die Füße darin stehen; fliegende Geschosse (alle als Perle des Kugelhagels) treffen einen kleinen Kern in der Körpermitte, danach 0,5 s keine weiteren Geschosse. Schutz geben sonst nur die Ausweichrolle und der Beginn eines Slides.
 - **Warnung und Wirkung:** Warnungen sind blass, die Phase, die Schaden macht, ist kräftig und hat einen hellen Rand.
@@ -82,6 +82,86 @@ Grundleben 9.200. Nur im Versunkenen Tempel: Minute 30.
 | 8 | Steigende Flut | `flood` | 1,4 | 4,1 | 14 |
 
 Keine Markierungen am Boden: Jede Mechanik ist ein Körper in der Welt (Wasser, Eis, Blitz, Dunkelheit). Die Flut schadet je Berührung, der Nebel je Takt. Geschriebener Kampf (`hydra_timeline`): Phasen bei 70 und 35 %, Kombinationen, Zwischenphase „Sturmflut“, schrumpfende Arena und Enrage („Ertrinkender Saal“) nach 150 s der letzten Phase. Regeln: [[Boss-Design]] E4.
+
+## Die Seidenkoenigin (`silk`)
+
+Grundleben 9.200. Level 2 in Minute 30. Die Wirkung bezeichnet die aktive Körperphase. Einzelne Bahnen können länger bestehen.
+
+| Nr. | Fähigkeit | Mechanik | Warnung | Wirkung | Grundschaden |
+|---|---|---|---|---|---|
+| 1 | Fadenschnitt | `silk_cut` | 1,25 | 1,3 | 36 |
+| 2 | Doppelstich | `silk_fang` | 1,05 | 1,1 | 32 |
+| 3 | Kronensprung | `silk_jump` | 1,55 | 0,65 | 42 |
+| 4 | Perlenfaecher | `silk_pearl` | 1,1 | 1,25 | 20 |
+| 5 | Webstuhl | `silk_loom` | 1,4 | 1,75 | 36 |
+| 6 | Rueckstich | `silk_back` | 1,55 | 0,55 | 32 |
+| 7 | Pendelkokon | `silk_swing` | 1,25 | 2,4 | 64 |
+| 8 | Schleiersaum | `silk_veil` | 1,4 | 1,65 | 32 |
+| 9 | Kronennetz | `silk_crown` | 1,55 | 3,8 | 36 |
+
+## Die Glasheilige (`glass`)
+
+Grundleben 9.200. Level 4 in Minute 30. Die Wirkung bezeichnet die aktive Körperphase. Einzelne Bahnen können länger bestehen.
+
+| Nr. | Fähigkeit | Mechanik | Warnung | Wirkung | Grundschaden |
+|---|---|---|---|---|---|
+| 1 | Prisma | `glass_prism` | 1,3 | 0,55 | 36 |
+| 2 | Fluegelschlag | `glass_wing` | 1,1 | 1,3 | 20 |
+| 3 | Fensterrose | `glass_rose` | 1,5 | 1,7 | 32 |
+| 4 | Brechung | `glass_split` | 1,2 | 1,5 | 36 |
+| 5 | Scherbenfall | `glass_rain` | 1,35 | 1,9 | 38 |
+| 6 | Spiegelgang | `glass_mirror` | 1,5 | 2 | 36 |
+| 7 | Sonnenkranz | `glass_halo` | 1,25 | 2,2 | 32 |
+| 8 | Bleifenster | `glass_gate` | 1,4 | 1,9 | 32 |
+| 9 | Morgenlicht | `glass_dawn` | 1,6 | 3 | 36 |
+
+## Der Grabastronom (`grave`)
+
+Grundleben 9.200. Level 5 in Minute 30. Die Wirkung bezeichnet die aktive Körperphase. Einzelne Bahnen können länger bestehen.
+
+| Nr. | Fähigkeit | Mechanik | Warnung | Wirkung | Grundschaden |
+|---|---|---|---|---|---|
+| 1 | Steinmond | `grave_moon` | 1,35 | 3,4 | 64 |
+| 2 | Steinschleuder | `grave_sling` | 1,2 | 1,8 | 38 |
+| 3 | Sternenstaub | `grave_star` | 1,1 | 1,2 | 20 |
+| 4 | Polachse | `grave_axis` | 1,4 | 2,3 | 36 |
+| 5 | Mondkrater | `grave_crater` | 1,5 | 1,65 | 42 |
+| 6 | Doppelgestirn | `grave_twin` | 1,4 | 3,8 | 64 |
+| 7 | Finsternis | `grave_eclipse` | 1,55 | 2,1 | 24 |
+| 8 | Kometenschweif | `grave_tail` | 1,4 | 2,6 | 38 |
+| 9 | Himmelssturz | `grave_fall` | 1,6 | 3,8 | 42 |
+
+## Die Aschebraut (`ash`)
+
+Grundleben 9.200. Level 6 in Minute 30. Die Wirkung bezeichnet die aktive Körperphase. Einzelne Bahnen können länger bestehen.
+
+| Nr. | Fähigkeit | Mechanik | Warnung | Wirkung | Grundschaden |
+|---|---|---|---|---|---|
+| 1 | Erster Schritt | `ash_step` | 1,3 | 1,3 | 32 |
+| 2 | Pirouette | `ash_turn` | 1,3 | 1,7 | 32 |
+| 3 | Rosenwurf | `ash_bloom` | 1,1 | 1,2 | 20 |
+| 4 | Schleppe | `ash_train` | 1,5 | 2 | 36 |
+| 5 | Walzerschritt | `ash_waltz` | 1,4 | 2,4 | 32 |
+| 6 | Kohleregen | `ash_coal` | 1,4 | 2,2 | 38 |
+| 7 | Glutkuss | `ash_kiss` | 1,25 | 2,1 | 24 |
+| 8 | Flammenband | `ash_ribbon` | 1,5 | 2,8 | 32 |
+| 9 | Letzter Schwur | `ash_vow` | 1,7 | 3,8 | 42 |
+
+## Die Maskenprozession (`masks`)
+
+Grundleben 9.200. Level 7 in Minute 30. Die Wirkung bezeichnet die aktive Körperphase. Einzelne Bahnen können länger bestehen.
+
+| Nr. | Fähigkeit | Mechanik | Warnung | Wirkung | Grundschaden |
+|---|---|---|---|---|---|
+| 1 | Trauerzug | `masks_tear` | 1,4 | 1,8 | 38 |
+| 2 | Goldurteil | `masks_gold` | 1,25 | 0,9 | 36 |
+| 3 | Klageschrei | `masks_cry` | 1,35 | 1,8 | 32 |
+| 4 | Totenlied | `masks_dirge` | 1,1 | 1,25 | 20 |
+| 5 | Thronsaal | `masks_court` | 1,45 | 2,3 | 36 |
+| 6 | Echo | `masks_echo` | 1,45 | 2,4 | 24 |
+| 7 | Klageband | `masks_chain` | 1,45 | 2 | 32 |
+| 8 | Richterspruch | `masks_law` | 1,5 | 2,4 | 64 |
+| 9 | Dreiklang | `masks_three` | 1,6 | 4,2 | 32 |
 
 ## Minibosse
 

@@ -59,6 +59,9 @@ function level_definitions() {
             if(i==3){d.preview="";d.w3_key="nebelgrat";d.world_name="Burg Nebelgrat";
                 d.desc="Schieferburg auf dem Bergruecken: Hoefe, Wachstube, Schlafsaal und Lager, Wehrgang ueber dem Nebeltal. Gegner des Waldes.";
                 d.name=d.label+": "+d.world_name;}
+            // The five new final encounters keep the two earlier slots and the level's existing multipliers.
+            var finale=court_for_level(i);
+            if(finale!="")d.boss_order=[base.boss_order[0],base.boss_order[1],finale];
             array_push(defs,d);
         }
     }

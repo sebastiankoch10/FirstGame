@@ -12,7 +12,7 @@ status: verbindlich (Fachgebiet Hauptbosse); bis 24.11. unter DESIGN/BOSS_DESIGN
 ## Neue Bossideen und Auswahl (Nutzer, 14.12.2026)
 
 Alle 15 Konzeptbilder bleiben als Ideen erhalten: `FirstGame_ArtPack/bosses/selection_concepts_2026-12-14/` (Nummer und Name stehen im Bild).
-**Für die spätere Erstellung ausgewählt, nacheinander in dieser Reihenfolge: 02 → 04 → 14 → 07 → 11.** Die Auswahl ist keine künstlerische Abnahme im Spiel. Noch keine Umsetzung; vor dem Bau je Boss den konkreten Plan vorlegen. Levelzuordnung, neun Fähigkeiten, Rotation, Produktionsgrafik und Ton bleiben für diese Planung offen. Die übrigen zehn sind unverbindliche Reserveideen.
+**Am 14.12.2026 beauftragt** in der Reihenfolge 02 → 04 → 14 → 07 → 11. Der Nutzer überträgt den Bau aller fünf an Codex ohne weitere Freigaberunden. Die übrigen zehn bleiben Reserveideen. Für die fünf gelten die Phasen und die gemeinsame Uhr aus E3. Jede Begegnung hat einen eigenen Ablauf. [[Bosskatalog]] enthält die Angriffsnamen und Werte.
 
 | Nr. | Bossidee | Gestalt und Kernmechanik | Auswahl |
 |---|---|---|---|
@@ -34,7 +34,7 @@ Alle 15 Konzeptbilder bleiben als Ideen erhalten: `FirstGame_ArtPack/bosses/sele
 
 ### 02 · Die Seidenkönigin – Bauplan vom 14.12.2026
 
-**Vorschlag zur Entscheidung, noch nicht gebaut.** [Bild 02](../../FirstGame_ArtPack/bosses/selection_concepts_2026-12-14/exec-331defa4-e29e-4211-9dee-1b371bed6c5b.png) ist die Vorlage. Die Königin soll ab Minute 30 die Halle des Abstiegs im Tempel bewachen. Level 2 erbt dort bisher den Drachen aus dem Wald (E4). Hier kommen alle neun Fähigkeiten zum Einsatz. Als erste Werte schlage ich die bisherigen Endbosswerte an diesem Platz vor, mit der vorhandenen Skalierung für Level 2. Beides steht unter dem Vorbehalt der Zustimmung des Nutzers.
+[Bild 02](../../FirstGame_ArtPack/bosses/selection_concepts_2026-12-14/exec-331defa4-e29e-4211-9dee-1b371bed6c5b.png) ist die Vorlage. Die Königin bewacht ab Minute 30 die Halle des Abstiegs im Tempel (Level 2). Die fünf übernehmen die Grundlebenspunkte des bisherigen Endbosses und je Mechanik ein bestehendes Schadensprofil. Die jeweilige Levelskalierung gilt weiter.
 
 **Der entscheidende Moment.** Vor dir zieht sich eine Seidenbahn straff. Du stellst dich vor den Faden, bis die Königin die Beine anlegt und sich auf deinen Standort festlegt. Du trittst zur Seite. Beim Aufprall zerreißt sie die Seide, die Enden schnellen auseinander. Durch die Bresche gelangst du an ihre ungeschützte Flanke, während sie ihre Beine aus dem Stein zieht. Wer den Sprung anders lenkt, kann den längeren Weg durch eine bereits offene Lücke nehmen. Beides gelingt durch Bewegung allein.
 
@@ -65,6 +65,15 @@ Alle 15 Konzeptbilder bleiben als Ideen erhalten: `FirstGame_ArtPack/bosses/sele
 - Dann alle neun Angriffe und Phasen über den gemeinsamen Bossablauf einbauen. Die bisherige Standardprüfung ordnet neue Arten leicht dem Sumpfbehemoth zu. Eigene Grafiken, Klänge und Angriffsfolge prüfen. Die vier Anker aus der Hallengeometrie erst nach der endgültigen Platzierung des Bosses bestimmen.
 - Ein Riss teilt die aktive Bahn in zwei Stücke. Bild und Treffer verwenden dieselben Endpunkte und dieselbe Bossuhr, auch beim Aufprall, beim Pausieren und beim Phasenwechsel. Kein Treffer im Riss oder unter schlaffer Seide. Vor einem Seitenwechsel muss die langsamste Klasse den Weg trotz Säulen, Nebel und Horde schaffen, auch ohne gelungenen Ködersprung.
 - Einzelangriffe, Kombinationen, beide Laufrichtungen, Fernkampf und den Kampf ab allen fünf Zugängen prüfen. Für den Kampagneneinbau zusätzlich Bossfolge, Beute, Sieg und Freischaltung von Level 3 testen. Den Wald und den Versunkenen Tempel als Gegenprobe nutzen. Laufzeitaufnahmen mit aktiven Spielerfähigkeiten auf Verdeckung und Lesbarkeit prüfen.
+
+### 04, 14, 07 und 11 · Weitere Endkämpfe (14.12.2026)
+
+Die Folge nutzt die nächsten vier Endbossplätze, die bisher den Walddrachen wiederholen. Die Zählung folgt den Kampagnenleveln. Die Waldkarte der Level 5 bis 7 ist vorläufig.
+
+- **[04 · Glasheilige](../../FirstGame_ArtPack/bosses/selection_concepts_2026-12-14/exec-a108291d-ab22-47eb-9be7-e32c1621b9ff.png), Level 4, Burg Nebelgrat.** Flügel aus farbigem Glas fächern sich auf. In der Fensterrose ist die Mitte frei, in Spiegelgang kreuzen sich die Bahnen. Im Morgenlicht wechseln senkrechte und waagerechte Bahnen. Früh auf die nächste Lücke zubewegen.
+- **[14 · Grabastronom](../../FirstGame_ArtPack/bosses/selection_concepts_2026-12-14/exec-79825bf0-ffa3-419f-bce6-2e362d14fbde.png), Level 5.** Steinmonde auf unterschiedlich geneigten Bahnen umgehen, die Drehung der Polachse mitlaufen und die Lücke in der Finsternis nutzen. Beim Himmelssturz lösen sich die Monde aus der Bahn und fliegen zum vorher festgelegten Ziel.
+- **[07 · Aschebraut](../../FirstGame_ArtPack/bosses/selection_concepts_2026-12-14/exec-23f295b8-1eba-49bc-9a70-2d6f473d0718.png), Level 6.** Die Braut tanzt vom einzelnen Schritt über den Dreiertakt bis zum letzten Schwur. Die graue Spur ihrer Schritte kann man noch queren. Dann zündet sie in der Reihenfolge des Tanzes. An Hindernissen endet die Spur mit dem Schritt.
+- **[11 · Maskenprozession](../../FirstGame_ArtPack/bosses/selection_concepts_2026-12-14/exec-6a0fda30-1048-4114-9d52-a748fa3a5639.png), Level 7.** Die drei Masken führen abwechselnd den leeren Mantel. Trauer ruft fallende Tränen, das goldene Urteil gerade Strahlen und die Klage Wellen mit einer offenen Seite. Der Dreiklang verbindet alle drei in derselben Reihenfolge.
 
 ## Leitbild
 
@@ -300,7 +309,7 @@ Auftrag: „nicht die Attacke an sich verändern, sondern das Drumherum … hier
 
 ## E4 – Die Hydra des Versunkenen Tempels (Nutzerauftrag 07.12.2026, Teile 1–3 umgesetzt)
 - **Auftrag:** „einen Boss machen, ohne Codex, mach alles selbst … alle Attacken sollen in 3D sein, Abläufe wie in Final Fantasy 14 und Path of Exile 2, wenig Raum zum Bewegen … eine Hydra. Die Hälse sollen sein wie der vom Drachen.“ Plan am 07.12. vom Nutzer abgenommen: Der Agent zeichnet alles selbst, alle Attacken sind echte 3D-Körper, keine Bodenmarkierungen, Endboss des Versunkenen Tempels, erste Werte nach dem Maß des Drachen.
-- **Ort:** Endboss (Minute 30) des Versunkenen Tempels (Level 3), im trockenen Saal. Wald und Tempel behalten den Drachen (dort nur aus dem Wald übernommen, nie entschieden).
+- **Ort:** Endboss (Minute 30) des Versunkenen Tempels (Level 3), im trockenen Saal. Im Wald bleibt der Drache. Der Tempel bekommt die Seidenkönigin (K64, 14.12.2026).
 - **Figur (Pixel-Art, G8):** Quelle ist ein eigenes Blender-Modell, gerendert in der Pixelgröße der Figuren, mit eigener Palette in Bändern und dunklem Umriss. Der Körper liegt halb in einem Becken am Boss-Punkt des Saals (Nordteil). Köpfe mit 32 Drehstufen, geschlossen und offen, mit leuchtenden Augen und Kehlen in der Farbe ihres Elements; sie sehen den Spieler an und sind nur im Angriff weit ausgefahren. Eigenständiges Aussehen.
   - **Ummodellierung (Nutzer 07.12.2026):** Variante A mit breiterem Kiefer ist gewählt. Die Köpfe liegen in den sieben Elementfarben vor. Die Elementfarbe umfasst sämtliche Kopfschuppen einschließlich Schnauze und Kiefer. Grün gehört zur Windfassung. Augen und Kehlen werden unabhängig davon nach Element beleuchtet. Der vorhandene Schwanz schwimmt in einer fortlaufenden Schleife am Körper, auch während Ankündigung und Wirkung von Angriffen. Anschlusspunkte, Kopfzahl und Elemente der Phasen, Arena und Angriffe sind Vorgaben für die Überarbeitung. **Einbau zurückgestellt (Nutzer 08.12.2026):** Die Lieferung bleibt bis zu einem eigenen Auftrag im ArtPack ([[Bugs & Ideen]] „Hydra A einbauen“).
 - **Hälse (Nutzer 07.12.: „ausfahrbarer Hals … wenn es bessere 3D-Techniken gibt, benutz das“):** Jeder Hals ist eine beleuchtete Röhre aus dem Wasser bis zum Kopf, mit echter Höhe in der Welt, in die Pixelebene gezeichnet: dieselben Lichtbänder, Farben und derselbe Umriss wie die Sprites, Schuppenplatten und ein heller Bauchstreifen. Der Hals dehnt sich wie der des Drachen (Federn zu einem Ziel, Kurve vom Wasser zum Kopf, gestreckt gerader) und verdeckt Figuren oder wird von ihnen verdeckt. Körper und Köpfe bleiben Sprites; nur die Attacken sind 3D-Körper (Nutzer 07.12.).

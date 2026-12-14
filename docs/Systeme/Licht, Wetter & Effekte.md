@@ -1,6 +1,6 @@
 ---
 tags: [system, effekte]
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Licht, Wetter & Effekte
 
@@ -22,6 +22,7 @@ Verstärkbares Weltlicht, Wetter, Atmosphäre je Level, Kampf-Feedback, Zauber- 
 - **Grafik-Overhaul (26.11. abends):**
   - `scripts/fx_particles`: gemeinsames Pixel-Partikelsystem (`fxp_add`, `fxp_step`, `fxp_draw(FXP_LIT|FXP_EMIT)`). Pool 420 / 1.000 / 1.800, Farbverläufe `fxp_ramp`, Formen Pixel, Speed-Line, Splitter, Glut, Rauch, Kernblitz. Bausteine `fxp_impact`, `fxp_trail`, `fxp_aura`, `fxp_gather`, `fxp_flame_line`; Bodenmale `fxp_decal`, `fxp_decals_glow`.
   - `scripts/atmos_fx`: Schwebeteilchen je Level (`atmos_profile`, `atmos_step`, `atmos_draw`), Lichtstrahlen (`atmos_shafts`, Lichtfleck über `atmos_lights`, Dunst über `atmos_haze_draw`), Glühwürmchen mit eigenem kleinen Licht.
+  - Die Bahnen der fünf Endbosse von K64 haben ihr eigenes Bild ([[Bosse]]). `fx_fire_beams` lässt sie seit 14.12. aus.
   - `scripts/fx_attacks`: Angriffsdekor auf der Weltebene unter der Gefahrenfläche (`fx_fire_beams`, `fx_attacks_step`, `fx_attacks_draw`, `fx_attacks_lights`). Bisher nur der Drachen-Feueratem; im 3D-Level zeichnet es für den Drachen seit 11.12. nur noch Licht (`fx_attacks_lights`), Ladung, Strahl und Flammen sind dort 3D-Körper ([[Bosse]] „Drache als 3D-Körper“).
   - `scripts/fx_world` (seit 27.11.): Welt-Feedback auf den Pixelpartikeln. `fx_hit` (aus `apply_attack_damage`; Waffentreffer seit 10.12. in Stahl oder dem Element des Hits, `fx_hit_element`), `fx_enemy_death` (aus `ObjectMonster` Step, Aussehen nach Status: Glut, Splitter, Funken), Münzen (`fx_pickup_glint` zentral aus `fx_world_step`, `fx_pickup_trail`, `fx_pickup_burst`), Pickups (Truhe, Magnetkugel, Beute; Licht über `fx_world_lights`), `fx_levelup` (aus `progression_try_level`, spielt nach der Wahl), Startwaffen (`fx_projectile_trail`, `fx_sword_swing`, `fx_class_effect_particles`). Budgets je Bild, Gedränge-Entlastung `fx_crowd_k` ab etwa 60 Gegnern.
   - Partikelfarben seit 27.11. aus Tabellen (`fxp_lut`, 32 Stufen je Element) statt Mischung je Partikel und Bild.

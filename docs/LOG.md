@@ -4,6 +4,10 @@ updated: 2026-12-14
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-14 · Codex · K64 · Fünf neue Endbosse
+- Seidenkönigin, Glasheilige, Grabastronom, Aschebraut und Maskenprozession in Kampagne und Bosstest. Angriffe und Phasen in [[Bosskatalog]] und [[Boss-Design]], Prüfstand in [[HANDOFF]].
+- Spiel und Grafik in `scripts/boss_court*`, Bossablauf, Gefahren, Level, Testmenüs, Atmosphäre, `fx_attacks`, `FirstGame.yyp`, `sprites/spr_boss_court_*`, `FirstGame_ArtPack/bosses/court_2026-12/`. Werkzeuge in `tests/tools`, Tests in `boss_harness.gml` und `world_harness.gml`. Design, Systeme, Entscheidungen, offene Punkte und Übergabe nachgeführt. Einträge vom 11.12. in [[LOG_2026]] verschoben.
+
 ### 2026-12-14 · Claude · K66 Probelevel: Plan freigegeben, Auftrag an Codex
 - Probe in einer eigenen Fassung des Tempels mit den drei gemalten Spielfiguren, je drei aktiven und passiven Fähigkeiten, einem neuen Hordenmonster und drei Bossen aus K64. Soll des neuen Standards in Visuelles Leitbild 4.4; Auftrag an Codex geschrieben.
 - Dateien: `FirstGame_ArtPack/AUFTRAG_CODEX_PROBELEVEL_TEMPEL_2026-12.md`, `docs/Design/Visuelles Leitbild & Animation.md`, `docs/Design/Roadmap & Vertical Slice.md`, `docs/DECISIONS.md`, `docs/Bugs & Ideen.md`, `docs/HANDOFF.md`, `docs/LOG.md`.
@@ -153,28 +157,3 @@ updated: 2026-12-14
 - Zweiter Teil des Auftrags: alle Pixelbilder des Drachen, die seit 11.12. abgeschaltet waren, sind gelöscht (Flächen und Warnungen in `hazard_looks`, Tiefenbilder in `hazard_depth` samt `hzd_draw`, `dragon_encounter_draw` und die Bilder in `dragon_encounter`, `vfx_fire_tongue`/`vfx_fire_strip`, Drachenzweige in `boss_choreo`, `fx_attacks`, `fx_world`, Kennung `dragon` der Geometrie); Liste in [[Bosse]] „Drache als 3D-Körper“. Spielverhalten unverändert.
 - Tests: Kompilieren PASS; docs, effects, anchors, static PASS (Aufräumen, Build-Suiten nicht erneut). Prüfer `qa`: zwei Doku-Zeilen, eine übrige Kennung und ein toter Staubzweig in `fx_attacks` nachgezogen.
 - Dateien: `scripts/hazard_depth`, `hazard_looks`, `boss_choreo`, `boss_framework_v2`, `boss_hazards_v2`, `hazard_fx`, `dragon_encounter`, `dragon_boss`, `fx_world`, `fx_attacks`, `dragon_ultimate`, `objects/ObjectController/Draw_73.gml`, `tests/scene_harness.gml`, `tests/tools/vfx/effect_exceptions.json`; Doku Bosse, Telegraphs, Licht/Wetter/Effekte, Effekt-Bestand, Boss-Design, Fähigkeiten/VFX.
-
-### 2026-12-11 · Claude · Drache als 3D-Körper (Konzepte von Codex eingebaut)
-- Alle 17 Attacken des Drachen sind in jedem 3D-Level 3D-Körper nach der Konzeptauswahl ([[Boss-Design]] E2a): gemeinsame Schicht `scripts/boss3d` mit Shader `sh_boss3d` (die Hydra nutzt ihre Netze mit), Körper in `scripts/dragon3d`. Vorläufer über die ganze Warnzeit, Abklingen zu Glut, der Held bleibt sichtbar. Die alten Bilder sind im 3D-Level abgeschaltet; ihr Code wird im nächsten Commit gelöscht.
-- Tests: Stufe 3 PASS (docs, effects, anchors, static; regression 628, feature 1303, boss 287 mit Ausweich-Orakel, level 46, visual 30, world 169); perf `dragon_adds` 18,5/23,5 ms (Mittel/p95) PASS; Aufnahme `dragonfilm` (18 Einträge) PASS; Befunde von `qa` und `visual-qa` behoben (Reste alter Bilder, Flackern der Geschosse, Lücke vor dem Abklingen, Trefferflächen im Vorläufer, Zellen des Schachbretts).
-- Dateien: `scripts/boss3d`, `scripts/dragon3d`, `shaders/sh_boss3d` (neu); `hydra_fx`, `world3d`, `hazard_looks`, `fx_attacks`, `dragon_encounter`, `dragon_ultimate`, `bullet_patterns`, `fx_world`, `tests/scene_harness.gml`, `tests/tools/assets/ide_folders.py`, `FirstGame.yyp`; Doku Boss-Design, Bosse, Licht/Wetter/Effekte, Welt 3D, Telegraphs, Kugelhagel, Effekt-Bestand, Tests & QA, DECISIONS, Bugs & Ideen.
-
-### 2026-12-11 · Claude · K62 Formen mit Identität (Entwurf)
-- Neues Designdokument [[Formen & Elemente]]: Faden je Form, Handschrift je Element (in allen Formen gleich), 105 Fassungen mit eigenem Namen und einer Eigenheit, sechs neue Reaktionen (Sandhose, Lichtschwingen, Spuk, Bergkristall, Erdgrab, Finsternis), Kollisionen mit Empfehlung, Reihenfolge des Baus. Nichts gebaut.
-- Dateien: `docs/Design/Formen & Elemente.md` (neu), Verweise in Progression & Builds, Leitbild 8, Index, Roadmap K62, Zauber & Passiva; DECISIONS, Bugs & Ideen 64.
-
-### 2026-12-11 · Claude · K61 Leistung
-- Gemessen (neues perf-Szenario `rare_salvo`, Profil): die Geschosse waren nur ein kleiner Teil, ein Drittel der Bildzeit kostete der Kollisionstest der 3D-Welt. Umgesetzt: Rares mit etwa halb so vielen Geschossen, `BP_CAP` 300, Geschosse gebündelt gezeichnet (gleiches Bild), Raster für `w3_blocked`, Sortierung der Figuren über Zahlenschlüssel.
-- Ergebnis: `horde` 41 → 26 ms, `rare_salvo` 44 → 33 ms im Mittel; 30 FPS halten `horde` und `dragon_adds`, die perf-Suite prüft das jetzt und meldet FAIL für `rare_salvo`, `horde_coins`, `twins_adds`. Der Ring der Irrwische bleibt ganz und kommt halb so oft (visual-qa).
-- Dateien: `scripts/{bullet_patterns,forest_enemies,world3d}`, `tests/{perf,world,feature}_harness.gml`, Doku (älteste LOG-Einträge ins Archiv).
-
-### 2026-12-11 · Claude · K60 Talente jederzeit
-- Talente verteilt und setzt man jetzt überall zurück, auch im Lauf über die Pause (T); Elementversionen kauft man dort ebenso. Die Übersicht ohne Skillen ist entfernt (`talent_edit_allowed`, Testschalter `talent_edit_override`). Steigt das Konto im Lauf auf, ist der Punkt sofort da (Meldung, Hinweis unten links im HUD).
-- Tests: Feature prüft Lernen im Lauf und die sofortige Gutschrift; Aufnahme `hud-run` mit Hinweis.
-- Dateien: `scripts/{talents,talent_v3,savegame,pause_tabs,title_menu}`, `tests/{feature,level,ui_shot}_harness.gml`, Doku (auch [[Leitbild]]).
-
-### 2026-12-11 · Claude · K59 Ring der Elemente
-- Fertige große Knoten bekommen wieder ihren Ring: sieben Kugeln mit den Element-Symbolen, eine Version kostet 500 Partikel aus dem Elementarkonto, bleibt dauerhaft und ist umschaltbar (Code von vor K54 zurück; `node_els`, `talent_big_give` und die Knoten-Fusion entfallen). Erworbene Versionen tragen einen Goldring, die aktive dazu einen weißen; noch nicht gefundene Elemente stehen als „?“. Das Konto merkt sich gefundene Elemente, der erste Partikel meldet „Neues Element entdeckt“.
-- Auch: Absturz bei Trefferdetails der Versionen ab Element 3 behoben (`weapon_element_text`); K58-Nachtrag: Bot-Zusammenfassung zählt `fused` wieder, `analyze_career` ohne K54-Zählung.
-- Tests: Ring-, Kauf-, Umschalt- und Speicherprüfungen in `feature_harness`, Aufnahmen `talents-ring-*`; Stufe 3 PASS, `qa` und `visual-qa` gelaufen.
-- Dateien: `scripts/{elements,talents,talent_v3,weapon_elements,pause_tabs,title_menu,reactions}`, `tests/{feature,scene,ui_shot}_harness.gml`, `QA/tools/{native_mc_harness.gml,analyze_career.py}`, Doku.

@@ -234,6 +234,7 @@ function combat_body_distance(_target,_x,_y) {
     return max(0,point_distance(_x,_y,_target.x,_target.y-10)-_target.contact_radius);
 }
 function boss_large_draw() {
+    if(variable_instance_exists(id,"court")){court_draw_actor(id);return;}
     if(variable_instance_exists(id,"hyd"))return; // the hydra is drawn before every figure (hydra_solid_draw)
     if(dragon_enabled) {var os=style_side_set(1);dragon_draw(id);style_side_set(os);return;} // enemy colours (style_colors)
     if(variable_instance_exists(id,"v2_enabled") && v2_enabled){bv2_actor_draw(id,false);return;}

@@ -17,6 +17,16 @@ function boss_definitions() {
         // (it stays in its pool); lives only there (scripts/hydra_boss)
         {id:"hydra",name:"DIE HYDRA",at:300,main:true,tier:2,hp:9200,contact:0,bullet:12,strike:86,lob:44,species:"hydra",reward:30,individual:true}
     ];
+    static roster_added=false;
+    if(!roster_added) {
+        roster_added=true;
+        var roster=court_roster();
+        for(var i=0;i<array_length(roster);i++){
+            var entry=variable_clone(defs[3]); // inherit the end boss combat values and reward
+            entry.id=roster[i].id;entry.species=entry.id;entry.name=string_upper(roster[i].name);
+            array_push(defs,entry);
+        }
+    }
     return defs;
 }
 #macro BOSS_SLOT_FINAL 5

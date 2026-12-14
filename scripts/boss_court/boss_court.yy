@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"boss_court",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"boss_court",
+  "parent":{
+    "name":"Bosse",
+    "path":"folders/Skripte/Bosse.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

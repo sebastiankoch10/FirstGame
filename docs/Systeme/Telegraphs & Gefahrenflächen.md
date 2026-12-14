@@ -1,13 +1,13 @@
 ---
 tags: [system, telegraph, vfx, bosse]
-updated: 2026-12-12
+updated: 2026-12-14
 ---
 # Telegraphs & Gefahrenflächen
 
 ## Zweck
 Ein gemeinsamer Renderer für alle gegnerischen Warnungen und Gefahrenflächen (Bosse, Minibosse, Eliten, Waldgegner, Levelgefahren), seit 26.11. (Phase 2A/2B). **Seit 30.11. ohne Gefahrenmarkierungen:** Jede Attacke kündigt sich mit ihren eigenen Elementen in klein an und zeigt ihre Fläche durch ihr eigenes Bild; Geometrie, Uhr und Treffertest sind unverändert. Regeln (Soll): [[Kampf & Begegnungen]] 5.0, [[Boss-Design]] B2, Leitbild G15 und G19.
 
-- **Seit 03.12. spätabends ausgeschaltet (Test des Nutzers, [[Leitbild]] G19):** `global.hazard_warnings_shown` (Vorgabe false, gesetzt in `scripts/hazard_fx`): `bv2_hazards_draw` zeichnet in der Vorlaufzeit nichts (nur das fliegende Geschoss `hz_lob_ball`), `telegraph_flush` leert die Warteschlange ohne zu zeichnen. Timing und Treffertest unverändert. `tests/class_dragon_harness.gml` schaltet die Warnungen für ihre Pixelprüfung ein.
+- **Seit 03.12. spätabends ausgeschaltet (Test des Nutzers, [[Leitbild]] G19):** `global.hazard_warnings_shown` (Vorgabe false, gesetzt in `scripts/hazard_fx`): `bv2_hazards_draw` überspringt die allgemeinen Warnungen, das fliegende Geschoss `hz_lob_ball` und die sich aufbauenden Angriffe von K64 bleiben sichtbar, `telegraph_flush` leert die Warteschlange ohne zu zeichnen. Timing und Treffertest unverändert. `tests/class_dragon_harness.gml` schaltet die Warnungen für ihre Pixelprüfung ein.
 
 ## Wichtige Dateien
 - `scripts/attack_telegraph`: Geometrie `telegraph_make` und Treffertest `telegraph_contains` (Kreis, Ring mit Lücke, Kegel, Linie bzw. Rechteck, Schachbrett `checker`). Gezeichnet wird hier nichts mehr.
@@ -36,6 +36,7 @@ Ein gemeinsamer Renderer für alle gegnerischen Warnungen und Gefahrenflächen (
   - `bv2_hazards_draw` (`scripts/boss_hazards_v2`).
   - `bc_hazard_telegraph` und `bc_hazard_active_draw` (`scripts/boss_choreo`).
   - Minibosse (`scripts/boss_combat`), Levelgefahren (`scripts/level_world`); der Drache seit 11.12. über `dragon3d_draw` (`scripts/dragon3d`).
+  - K64 (14.12.) verwendet die sichtbaren Teile des Angriffs auch während des Ansetzens. `court_draw_hazard` liest dafür dieselbe Geometrie wie `bv2_hazard_hit`, einschließlich geteilter Fäden und wandernder Zentren. Die allgemeinen Bodenmarkierungen bleiben aus.
   - Hydra (seit 07.12.): Gefahren `hydra_*` haben kein Bild; Warnung und Wirkung sind 3D-Körper (`scripts/hydra_fx`, [[Bosse]] „Hydra“). `bv2_hazards_draw`, `hz_look_activate`, `hz_tech_activate` und `fx_fire_beams` überspringen sie. Die Ringwelle `hydra_wave` nutzt die Ringlücke (`gap_angle` 90, `gap_width` 180) und trifft so nur im südlichen Halbring, wo ihr Körper steht.
   - Drache (seit 11.12.): In jedem 3D-Level hat jede `dragon_*`-Gefahr mit 3D-Körper (`dragon3d_owns`, Liste `dragon3d_kinds`) kein Pixelbild: `hz_look_warning` und `hz_look_active` geben sofort `true` zurück, `hz_look_activate` gibt nur Ton und Licht, `hz_look_impact_fx` nur `fx_shock`. Der alte 2D-Code ist seit 12.12. gelöscht ([[Bosse]] „Drache als 3D-Körper“).
 - **Anker (seit 28.11.):** `bv2_anchor(h, Instanz, Teil)` und `bv2_anchor_update` (`scripts/boss_hazards_v2`). Der Ursprung einer Gefahr folgt dem Körper: `"body"` hält den Versatz zum Besitzer, `"dragon_mouth"` setzt ihn auf das Feuermaul des aktuellen Strahlwinkels. Warnung, Bild und Treffertest lesen dieselbe Geometrie und wandern gemeinsam. Genutzt vom Drachen-Schwenkstrahl und vom Giftatem des Behemoth ([[Boss-Design]] H3).

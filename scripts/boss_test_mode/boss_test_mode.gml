@@ -62,6 +62,7 @@ function boss_test_start(_boss="storm_warden",_minute=30,_class="Sword",_seed=13
 /// Level a boss lives in (catalog field world = w3 key of the level, the hydra since 07.12.2026); -1: any, tested in
 /// level 1.
 function boss_test_level(_id) {
+    var roster=court_roster();for(var n=0;n<array_length(roster);n++)if(roster[n].id==_id)return roster[n].court_level;
     var d=boss_v2_definition(_id);if(!is_struct(d) || !variable_struct_exists(d,"world"))return -1;
     for(var i=0;i<level_count();i++)if(w3_level_key(i)==d.world)return i;
     return -1;
@@ -110,6 +111,7 @@ function boss_test_pending_start() {
     if(variable_struct_exists(request,"talents") && request.talents>0)talent_test_preset(request.talents);
     var boss=boss_spawn(request.boss);if(!instance_exists(boss)){boss_test_end();return false;}
     hydra_test_place(boss); // the hero in front of the pool (no-op for other bosses)
+    if(variable_instance_exists(boss,"court"))court_test_place(boss);
     if(request.ability!=-1)boss_v2_force_attack(boss,request.ability);
     show_debug_message("BOSS_TEST_START "+json_stringify({boss:request.boss,minute:request.minute,seed:request.seed,class_name:request.class_name,ability:request.ability,difficulty_multiplier:request.difficulty_multiplier}));
     review_after_start(true); // review scenario overrides (no-op outside the Review Center)

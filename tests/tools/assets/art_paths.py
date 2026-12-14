@@ -36,6 +36,7 @@ GUARDIANS = ART / 'enemies' / 'waechter_2026-12'   # guardians of the map places
 FOREST_ENEMIES_2026_11 = ART / 'enemies' / 'forest_enemies_2026-11'   # six forest enemies and their effects (Codex, 29.11.2026); enemies/import_forest_enemies.py
 DRAGON_BOSS = ART / 'bosses' / 'dragon_boss'                    # originals: never modify
 BOSS_V2 = ART / 'bosses' / 'boss_v2'
+BOSS_COURT = ART / 'bosses' / 'court_2026-12'
 BOSS_DESIGNS_2026_11 = ART / 'bosses' / 'directional_2026-11'        # boss figures (Codex, 29.11.2026); bosses/import_boss_models.py
 BOSS_ATLAS_DRAFTS_2026_11 = ART / 'bosses' / 'full_action_atlas_drafts_2026-11'   # Mireheart and astral witches (Codex, 29.11.2026); bosses/import_boss_models.py
 HYDRA = ART / 'bosses' / 'hydra_2026-12'   # hydra of the sunken temple (agent, user 07.12.2026: without Codex); bosses/build_hydra.py

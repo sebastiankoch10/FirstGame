@@ -1,6 +1,6 @@
 ---
 tags: [system, qa]
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Tests & QA
 
@@ -47,6 +47,8 @@ Native GameMaker-Tests in isolierten Kopien unter `%LOCALAPPDATA%\FirstGame-Test
 - **Regression** baut seit 30.11. in `%LOCALAPPDATA%\FirstGame-Tests\regression\<Zeit>\` wie alle anderen Suiten, nicht mehr in `QA/logs/` im Projekt.
 - `run_native_harness.py`: `EXTRA_REPLACEMENTS` für zusätzliche Code-Ersetzungen in der Testkopie; Captures werden verschoben statt kopiert.
 - **Feste Bildzeit für `boss`** (`FIXED_DT_SUITES`, seit 25.11.): `delta_time` ist in der Testkopie 16667 µs. Grund: Der Orakel-Bot rechnet mit 1/60 s, die Bosse mit der echten Bildzeit; Bildraten-Schwankungen verschoben die Kennzahl „Muster erzwingen Umpositionierung“ (10/9/8 von 17).
+
+- **Boss-Suite K64 (14.12.).** `bh_court_tick` prüft die Levelzuordnung im direkten Bosstest, die Bresche zwischen zwei noch treffenden Fadenenden, die Auslösung aller 45 Einzelangriffe mit Ausweich-Orakel und die vier Phasen beim Kreisen in beiden Richtungen. Beim Sieg prüft die Suite die einmalige Belohnung und das Ende der Gefahren. Vor- und Trefferbilder der Einzelangriffe stehen als `court-<id>-<nr>-windup.png` bzw. `-hit.png` im Laufordner. Die Folge `court-<id>-final-*.png` zeigt den neunten Angriff auf dem 3D-Boden. In der Welt-Suite prüft `wp_finale` nach dem Weg durch das Tor auch den Auftritt und Sieg in Tempel und Burg.
 
 ## QA-Agent: Überprüfung 2026-11-24 (Claude)
 **Vorher**

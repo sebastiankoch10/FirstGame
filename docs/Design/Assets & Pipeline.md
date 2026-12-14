@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, assets, pipeline, struktur]
-updated: 2026-12-13
+updated: 2026-12-14
 status: verbindlich (Fachgebiet Asset-Organisation, Namen, Arbeitsablauf)
 ---
 # Assets & Pipeline
@@ -86,6 +86,10 @@ Die Tafeln sind Entwürfe; der Import ist ein Prototyp (eine Pose je Aktion und 
 - Tatsächliche Silhouettenzuschnitte statt eines angenommenen Rasters; neue Geh-/Laufquellen dürfen je Blickrichtung aus einem eigenen Achtbildstreifen bestehen. Ein gemeinsamer Auflösungsfaktor pro Streifen, niemals je Pose. Kalibrierung getrennt erzeugter Streifen vor dem Einbau prüfen.
 - Die gewählten C-Optiken bleiben malerisch mit RGBA-Kanten; die alte Farbquantisierung der Pixel-Figuren gilt dafür nicht. Arkanistin/Fuchs A bleiben Pixel-Art. Keine globale Stilumstellung. [[Visuelles Leitbild & Animation]] 2a
 - Ein Formatcheck bestätigt keine Handanker, Bodenprojektionen, Trefferbilder oder Laufzeitübergänge; diese erhalten eigene Prüfbefunde. Keine alten Posen als Ersatz für fehlende Zeichnungen ausgeben.
+
+### 2.6 Fünf Endbosse (K64, 14.12.2026)
+
+Die Vorlagen zu 02, 04, 14, 07 und 11 stehen in [[Boss-Design]]. Je Vorlage zwei transparente 2×2-Bögen mit dem eingebauten Imagegen-Werkzeug. Der erste zeigt vier Körperposen, der zweite die separat bewegten Teile. Die Quellen liegen in `FirstGame_ArtPack/bosses/court_2026-12/` (`art_paths.BOSS_COURT`). Die Bildaufträge mit Verweisen auf die Vorlagen stehen in `prompts.json`. `python tests/tools/bosses/import_court.py` liest die Bögen in Zeilenfolge und erzeugt die Sprites für Körper, Teile und Effekte im Spielraster sowie die Ressourcen der drei Skripte. Die Figur wird im Spiel aus diesen Teilen zusammengesetzt ([[Bosse]]).
 
 ## 3. Umgesetzt am 25.11.2026: IDE-Ressourcenbaum nach Kategorien
 

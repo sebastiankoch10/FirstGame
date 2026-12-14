@@ -25,6 +25,11 @@ SPRITE_RULES = [
     (r'^spr_fg_fox_', 'Sprites/Charaktere/Arkanistin/Fuchs'),           # her fox, same importer; the old set spr_fg_mage_ is gone (10.12.2026)
     (r'^spr_fg_samurai_', 'Sprites/Charaktere/Samurai'),               # tests/tools/characters/import_samurai.py (29.11.2026)
     (r'^spr_fg_ranger_', 'Sprites/Charaktere/Waldlaeufer'),
+    (r'^spr_alt_(hero|flail)_', 'Sprites/Charaktere/Held/Neue_Optik'),   # tests/tools/characters/import_alternates.py (K65, 14.12.2026)
+    (r'^spr_alt_arcanist_', 'Sprites/Charaktere/Arkanistin/Neue_Optik'),
+    (r'^spr_alt_fox_', 'Sprites/Charaktere/Arkanistin/Fuchs/Neue_Optik'),
+    (r'^spr_alt_samurai_', 'Sprites/Charaktere/Samurai/Neue_Optik'),
+    (r'^spr_alt_ranger_', 'Sprites/Charaktere/Waldlaeufer/Neue_Optik'),
     (r'^(spr_item_icons_|spr_eq_icons|spr_eqi_)', 'Sprites/Ausruestung/Icons'),
     (r'^spr_master_skeleton_', 'Sprites/Gegner/Wald_Skelette'),
     (r'^spr_en_guardian_', 'Sprites/Gegner/Waechter'),                # guardians of the map places: tests/tools/enemies/import_guardians.py (07.12.2026)
@@ -37,6 +42,7 @@ SPRITE_RULES = [
     (r'^(spr_fg_dragonboss|spr_fg_dragonextra|spr_fg_boss_dragon|spr_drg_)', 'Sprites/Bosse/Drache'),
     (r'^spr_boss_(fire|ice|astralfire|astralice)_', 'Sprites/Bosse/Zwillingshexen'),        # bosses/import_boss_models.py (29.11.2026)
     (r'^spr_boss_mireheart_', 'Sprites/Bosse/Sumpfbehemoth'),            # the toad-like Mireheart, the behemoth's figure since 29.11.2026
+    (r'^spr_boss_court_', 'Sprites/Bosse'),
     (r'^spr_hydra_', 'Sprites/Bosse/Hydra'),                         # tests/tools/bosses/build_hydra.py (07.12.2026)
     (r'^spr_font_', 'Sprites/UI/Schrift'),
     (r'^spr_bv2_(twins|fire|ice)', 'Sprites/Bosse/Zwillingshexen'),
@@ -58,6 +64,7 @@ SPRITE_RULES = [
 
 SCRIPT_RULES = [
     (r'^(gameplay|gameplay_polish|reset_round|player_artpack|apply_passives|hud|pause_tabs|menu_v3|world_map|pad_input|savegame|title_menu|run_progress|map_markers|ui_type|run_pickups|run_lives|progression_audit|render_pipeline|render_fx|fx_character)$', 'Skripte/Kern_und_Spieler'),
+    (r'^(player_looks|fine_layer|alt_figures|alt_flail)$', 'Skripte/Kern_und_Spieler'),   # new looks of the figures and their sharp layer (K65)
     (r'^(review_center|review_registry_data|test_room)$', 'Skripte/Entwicklung_Review'),
     (r'^(hazard_fx|fx_attacks|hazard_looks|hazard_depth|dragon_ultimate)$', 'Skripte/Kampf_und_Klassen'),
     (r'^(master_combat|class_weapons|combat_feedback|attack_telegraph|attack_timeline|hit_bands|arcanist_fox|samurai_heavy|heavy_tips|foe_heavy)$', 'Skripte/Kampf_und_Klassen'),

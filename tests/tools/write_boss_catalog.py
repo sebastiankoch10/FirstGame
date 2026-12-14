@@ -63,6 +63,19 @@ def hydra() -> list[dict]:
             for m in re.finditer(r'\{id:(\d+),key:"\w+",name:"([^"]+)",mechanic:"(\w+)",warning:([\d.]+),active:([\d.]+),damage:([\d.]+)', src)]
 
 
+def court():
+    src = read('scripts/boss_court/boss_court.gml')
+    damage = {d['mechanic']: d['damage'] for d in dragon()}
+    for key, name, level, rows in re.findall(r'court_def\("(\w+)","([^"]+)",(\d+),\d+,\d+,\d+,\[(.*?)\n        \],', src, re.S):
+        attacks = []
+        for mech, label, lead, active, basis in re.findall(r'\["(\w+)","([^"]+)",([\d.]+),([\d.]+),"(\w+)",', rows):
+            attacks.append(dict(id=len(attacks)+1, name=label, mechanic=mech, warning=num(lead),
+                                active=num(active), damage=damage[basis]))
+        if len(attacks) != 9:
+            raise ValueError(f'{name} hat {len(attacks)} statt neun Angriffe')
+        yield key, name, int(level) + 1, attacks
+
+
 def title(name: str) -> str:
     """UI names are upper case without umlauts; show them in normal case."""
     return ' '.join(w.capitalize() for w in name.split(' '))
@@ -86,6 +99,12 @@ def build() -> str:
     sunken = re.search(r'd\.boss_order=\[([^\]]+)\]', worlds)  # the sunken temple (level 3) overrides the order
     fixed3 = re.findall(r'"(\w+)"', sunken.group(1)) if sunken else []
     board = dict(re.findall(r'(\w+):(\d*\.?\d+)', re.search(r'function bc_board_config\(\) \{(.*?)return cfg;', choreo, re.S).group(1)))
+    finals = list(court())
+    if len(finals) != 5:
+        raise ValueError('Die fünf Endbosse aus K64 fehlen im Katalog')
+    for key, name, level, attacks in finals:
+        names[key] = name
+        base_hp[key] = base_hp['storm_warden']
     today = datetime.date.today().isoformat()
     L = ['---', 'tags: [system, bosse, generiert]', 'updated: ' + today, '---', '# Bosskatalog',
          '',
@@ -93,19 +112,24 @@ def build() -> str:
          '',
          '## Gemeinsame Regeln',
          '- **Zeitplan (alle Level):** Minibosse in Minute ' + ', '.join(str(t // 60) for t in times[0::2]) + '; Hauptbosse in Minute ' + ', '.join(str(t // 60) for t in times[1::2]) + '. Der Kampf beginnt bei der Begegnung.',
-         '- **Reihenfolge der Hauptbosse:** fest in Wald und Tempel: ' + ', '.join(names.get(b, b) for b in fixed)
-         + ('; im Versunkenen Tempel: ' + ', '.join(names.get(b, b) for b in fixed3) if fixed3 else '') + '. In Sumpf und Aschenfrost-Ruinen zufällig.',
+         '- Die ersten beiden Hauptbosse sind ' + ' und '.join(names[b] for b in fixed[:2]) + '. In Minute 30 folgt '
+         + ', '.join(f'{name} (Level {level})' for _, name, level, _ in finals)
+         + f', {names[fixed3[2]]} (Level 3) oder {names[fixed[2]]} (übrige Level).',
          '- **Fähigkeiten:** Jeder Hauptboss hat neun, die Hydra acht. Der erste Hauptboss eines Runs nutzt drei davon, der zweite sechs, der dritte alle; welche, zieht er je Run zufällig (Übergang seit 30.11., im Testmodus fest 1–3 bzw. 1–6). Drache und Hydra spielen als Endboss einen geschriebenen Kampf mit allen Fähigkeiten.',
          '- **Treffer:** Es gibt keine Trefferhöhen. Flächen am Boden treffen, wenn die Füße darin stehen; fliegende Geschosse (alle als Perle des Kugelhagels) treffen einen kleinen Kern in der Körpermitte, danach 0,5 s keine weiteren Geschosse. Schutz geben sonst nur die Ausweichrolle und der Beginn eines Slides.',
          '- **Warnung und Wirkung:** Warnungen sind blass, die Phase, die Schaden macht, ist kräftig und hat einen hellen Rand.',
          '- Alle Zahlen sind Grundwerte vor der Skalierung nach Spielzeit. Zeiten in Sekunden.',
          '']
     bosses = [('behemoth', profiles('swamp')), ('twins', profiles('twins')), ('storm_warden', dragon()), ('hydra', hydra())]
+    bosses.extend((key, rows) for key, _, _, rows in finals)
     if fixed:
         bosses.sort(key=lambda b: fixed.index(b[0]) if b[0] in fixed else 9)
     for bid, entries in bosses:
         minute = times[1::2][fixed.index(bid)] // 60 if bid in fixed else None
         where = (' Im Wald: Minute ' + str(minute) + '.') if minute else ''
+        for key, _, level, _ in finals:
+            if key == bid:
+                where = f' Level {level} in Minute 30. Die Wirkung bezeichnet die aktive Körperphase. Einzelne Bahnen können länger bestehen.'
         if bid not in fixed and bid in fixed3:
             where = ' Nur im Versunkenen Tempel: Minute ' + str(times[1::2][fixed3.index(bid)] // 60) + '.'
         L += ['## ' + names.get(bid, bid) + ' (`' + bid + '`)', '',

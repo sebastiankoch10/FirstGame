@@ -18,7 +18,7 @@ function fx_fire_beams() {
     }
     if(variable_global_exists("bv2_hazards"))for(var i=0;i<array_length(global.bv2_hazards);i++) {
         var h=global.bv2_hazards[i],g=h.g;
-        if(g.shape!="line" || h.age<h.warning || hz_element_of(h.kind)!=1 || h.active<.35 || string_pos("hydra_",h.kind)==1)continue;
+        if(g.shape!="line" || h.age<h.warning || variable_struct_exists(h,"court_fx") || hz_element_of(h.kind)!=1 || h.active<.35 || string_pos("hydra_",h.kind)==1)continue;
         var age=h.age-h.warning;if(age>h.active)continue;
         array_push(out,{x:g.x,y:g.y,angle:g.angle,len:g.radius,width:g.width,age:age,active:h.active,swept:variable_struct_exists(h,"sweep_from"),dragon:string_pos("dragon_",h.kind)==1});
     }

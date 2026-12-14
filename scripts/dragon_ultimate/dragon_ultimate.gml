@@ -20,10 +20,14 @@
 function dult_enabled(_b) {
     if(variable_global_exists("dult_off") && global.dult_off)return false;
     if(!instance_exists(_b) || !variable_instance_exists(_b,"v2_kind") || !variable_instance_exists(_b,"v2_unlocked"))return false;
+    if(variable_instance_exists(_b,"court"))return _b.v2_unlocked>=9;
     if(_b.v2_kind=="dragon")return _b.v2_unlocked>=9;
     return _b.v2_kind=="behemoth" || _b.v2_kind=="twins" || _b.v2_kind=="hydra"; // written fights of the other main bosses since 02.12.2026 (Boss-Design E3), the hydra since 08.12. (E4)
 }
-function dult_timeline_for(_b,_phase) {return _b.v2_kind=="dragon" ? dult_timeline(_phase) : (_b.v2_kind=="hydra" ? hydra_timeline(_phase) : dult_timeline_kind(_b.v2_kind,_phase));}
+function dult_timeline_for(_b,_phase) {
+    if(variable_instance_exists(_b,"court"))return _b.court.def.phases[_phase-1];
+    return _b.v2_kind=="dragon" ? dult_timeline(_phase) : (_b.v2_kind=="hydra" ? hydra_timeline(_phase) : dult_timeline_kind(_b.v2_kind,_phase));
+}
 /// Written fights of the other main bosses (order 02.12.2026, Boss-Design E3; first version of the agent): the same
 /// steps as the dragon's. Attacks a boss has not unlocked yet are skipped (3 / 6 / 9 after its encounters); cauldrons
 /// come from 6 unlocked abilities on, the enrage only with all nine. Behemoth: 70 / 40 / 10 %; twins 75 / 50 / 25 %.
@@ -232,7 +236,7 @@ function dult_step(_b,_dt) {
     if(U.air){_b.hp=max(_b.hp,U.hp_lock);_b.bc_far_time=0;} // out of reach, and no leap after a far player while it flies
     // the last phase has a clock: when it runs out the cauldron closes completely
     var clock_on=_b.v2_kind=="hydra" ? hydra_enrage_clock_on(_b) : _b.boss_phase>=4 && _b.v2_unlocked>=9; // the hydra: three phases, the clock from its shrinking arena on
-    if(clock_on && !U.air){U.p4_t+=_dt;if(U.p4_t>=DULT_ENRAGE && !U.enraged){U.enraged=true;if(_b.v2_kind=="hydra")hydra_enrage(_b);else dult_enrage(_b);}}
+    if(clock_on && !U.air){U.p4_t+=_dt;if(U.p4_t>=DULT_ENRAGE && !U.enraged){U.enraged=true;if(variable_instance_exists(_b,"court"))court_enrage(_b);else if(_b.v2_kind=="hydra")hydra_enrage(_b);else dult_enrage(_b);}}
     dult_arena_step(_b,_dt);
 }
 function dult_untargetable(_t) {

@@ -185,6 +185,16 @@ function wp_next_case() {
     global.dwp_time_scale=1;
     round_end_to_title();
 }
+/// Exercise the real hall spawn and victory callback after reaching the gate.
+function wp_finale(_id){
+    dwp_debug_skip("boss");
+    var ok=dwp_spawn_boss(),b=global.active_boss,s=global.dwp;
+    wp_check(ok && instance_exists(b) && b.boss_id==_id && s.phase=="boss" && b.v2_unlocked==9,_id+" spawns as the finale in the campaign");
+    if(!ok || !instance_exists(b))return;
+    wp_check(dwp_in_court(b.x,b.y) && !w3_blocked(b.x,b.y,b.body_radius),_id+" starts on free ground in the hall");
+    boss_v2_die(b);
+    wp_check(s.phase=="cleared" && s.clear_timer>0 && instance_exists(b.reward_chest),_id+" clears the level and drops a chest");
+}
 function wp_controller_tick() {
     wp_init();
     if(!instance_exists(ObjectPlayer) || global.wp_stage==0)return;
@@ -367,6 +377,7 @@ function wp_controller_tick() {
                 if(w.stage==1 && f==w.t+30) {
                     var mg=world_map_goal();
                     wp_check(dwp_complete_title()=="TEMPEL BEZWUNGEN" && is_struct(mg) && mg.label=="Halle des Abstiegs","end screen and map name the temple and its hall");
+                    wp_finale("silk");
                     // on into level 3 as the end screen does it: both worlds share the room, it starts again with the other world
                     with(ObjectBossMonster)instance_destroy();
                     global.selected_level=2;reset_round();level_enter(2);w.stage=2;w.t=f;
@@ -438,6 +449,7 @@ function wp_controller_tick() {
                 if(w.stage==1 && f==w.t+30) {
                     var mg=world_map_goal();
                     wp_check(dwp_complete_title()=="NEBELGRAT BEZWUNGEN" && is_struct(mg) && mg.label=="Oberer Hof","end screen and map name the castle and its upper court");
+                    wp_finale("glass");
                     with(ObjectBossMonster)instance_destroy();
                     wp_next_case();
                 }

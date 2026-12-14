@@ -209,8 +209,10 @@ function troom_buttons() {
     add(out,"cnt-",x2,y2,26,bh,"-");add(out,"count",x2+28,y2,hw-56,bh,"Anzahl: "+string(T.count));add(out,"cnt+",x2+hw-26,y2,26,bh,"+");
     add(out,"clear",x2+hw+gap,y2,hw,bh,"Monster entfernen");y2+=bh+gap*3+18;
     var bosses=[["mini_sentinel","Waldwaechter"],["mini_warden","Runenwaechter"],["mini_thornkeeper","Dornenhueter"],["behemoth","Sumpfbehemoth"],["twins","Zwillingshexen"],["storm_warden","Drache (Ultimate)"],["hydra","Hydra (Level 3)"]];
-    for(var i=0;i<7;i++)add(out,"boss:"+bosses[i][0],x2+(i mod 2)*(hw+gap),y2+(i div 2)*(bh+gap),hw,bh,bosses[i][1]);
-    y2+=3*(bh+gap);add(out,"noboss",x2+hw+gap,y2,hw,bh,"Boss entfernen");
+    var roster=court_roster();
+    for(var i=0;i<array_length(roster);i++)array_push(bosses,[roster[i].id,roster[i].name]);
+    for(var i=0;i<array_length(bosses);i++)add(out,"boss:"+bosses[i][0],x2+(i mod 2)*(hw+gap),y2+(i div 2)*(bh+gap),hw,bh,bosses[i][1]);
+    y2+=ceil(array_length(bosses)/2)*(bh+gap);add(out,"noboss",x2,y2,sw,bh,"Boss entfernen");
     add(out,"close",x2,640,sw,30,pad_hint("Zurueck ins Spiel (P)","Zurueck ins Spiel (B)"));
     return out;
 }

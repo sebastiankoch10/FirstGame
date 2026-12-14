@@ -22,6 +22,8 @@ function bh_init() {
     global.bh_runs=[["storm_warden","Mage","units"],["storm_warden","Mage","patterns"],["twins","Mage","patterns"],["behemoth","Mage","patterns"],
         ["storm_warden","Ranger","kite"],["twins","Ranger","kite"],["behemoth","Ranger","kite"],["storm_warden","Mage","sequences"],
         ["hydra","Mage","hydra"]]; // the hydra in its level (Boss-Design E4, part 3): bh_hydra_tick
+    var roster=court_roster();
+    for(var i=0;i<array_length(roster);i++)array_insert(global.bh_runs,i,[roster[i].id,"Mage","court"]);
     global.bh_run=0;global.bh_stage=0;global.bh_frame=0;global.bh_case=0;global.bh_done=false;global.bh_shot="";global.bh_world_shot="";
 }
 function bh_menu_tick() {
@@ -30,7 +32,8 @@ function bh_menu_tick() {
     if(global.bh_stage!=0)return;
     var r=global.bh_runs[global.bh_run];
     global.bh_stage=1;global.bh_frame=0;global.bh_case=0;
-    boss_test_start(r[0],30,r[1],4242+global.bh_run,-1,false,1); // third main boss of a level (minute 30): the only encounter with all nine abilities since 28.11.
+    var seed=4242+global.bh_run-(r[2]=="court" ? 0 : array_length(court_roster()));
+    boss_test_start(r[0],30,r[1],seed,-1,false,1);
 }
 function bh_boss() {return instance_exists(global.active_boss) ? global.active_boss : noone;}
 function bh_center(_b) {
@@ -132,6 +135,11 @@ function bh_controller_tick() {
     if(variable_global_exists("bh_roll") && global.bh_roll && global.bh_frame>global.bh_roll_at)global.bh_roll=false; // one frame of the roll key
     if(variable_global_exists("boss_test") && is_struct(global.boss_test))global.boss_test.invulnerable=true;
     pl.hp=pl.max_hp;with(ObjectMonster)if(!variable_instance_exists(id,"boss_twin") && !variable_instance_exists(id,"boss_minion"))instance_destroy();
+    if(run[2]=="court"){
+        if(instance_exists(b))bh_court_tick(b,pl,dt);
+        else if(global.bh_frame>120){bh_check(false,run[0]+" missing in court test");bh_next_run();}
+        return;
+    }
     if(global.bh_stage==1) { // wait until the boss of this run exists
         if(!instance_exists(b) || global.bh_frame<20)return;
         bh_check(b.boss_id==run[0],run[0]+" spawned in boss test mode");
@@ -339,11 +347,83 @@ function bh_next_run() {
     if(global.bh_run>=array_length(global.bh_runs))global.bh_done=true;
     round_end_to_title();
 }
+/// All five finals enter through the production menu, in their own campaign level.
+function bh_court_tick(_b,_pl,_dt){
+    var f=global.bh_frame,C=_b.court,tag=_b.boss_id;
+    if(global.bh_stage==1){
+        if(f<21)return;
+        bh_check(boss_v2_pick(BOSS_SLOT_FINAL)==tag && level_def().index==C.def.court_level,tag+" requested level and scheduled finale");
+        bh_check(_b.v2_unlocked==9 && dult_enabled(_b),tag+" all nine attacks and written phases");
+        if(tag=="silk"){
+            var h=court_thread(_b,_pl.x-250,_pl.y-10,_pl.x+250,_pl.y-10,1,6);
+            court_tear(_b,_pl.x,_pl.y-10);
+            var left_hit=false,right_hit=false,center_hit=false;
+            for(var j=0;j<array_length(global.bv2_hazards);j++){
+                var cut=global.bv2_hazards[j];if(cut.owner!=_b)continue;
+                center_hit=center_hit || bv2_hazard_hit(cut,_pl);
+                left_hit=left_hit || bv2_hazard_hit(cut,{x:_pl.x-160,y:_pl.y});
+                right_hit=right_hit || bv2_hazard_hit(cut,{x:_pl.x+160,y:_pl.y});
+            }
+            bh_check(!center_hit && left_hit && right_hit,"silk: the gap is safe and the threads on both sides still hit");
+        }
+        global.bh_stage=20;global.bh_case=0;global.bh_case_frame=0;
+        global.bh_rec=bh_new_rec("patterns",tag);
+    }
+    var n=global.bh_case+1;
+    if(n<=9){
+        _b.hp=_b.max_hp;
+        if(global.bh_case_frame==0){
+            court_test_place(_b,n mod 2 ? 1 : -1);global.hostile_bullets=[];global.bh_seen=false;
+            bh_check(boss_v2_force_attack(_b,n) && _b.boss_state=="windup",tag+" enabled cast "+string(n));
+        }
+        global.bh_case_frame++;
+        bh_oracle_tick(_pl,global.bh_rec,_dt,true);
+        var age=_b.v2_clock-C.start;
+        if(array_length(global.hostile_bullets)>0)global.bh_seen=true;
+        for(var j=0;j<array_length(global.bv2_hazards);j++){
+            var h=global.bv2_hazards[j];if(h.owner==_b && h.activated && h.damage>0)global.bh_seen=true;
+        }
+        if(global.bh_case_frame==round(C.warn*60)-14 || global.bh_case_frame==round(C.warn*60)+13)
+            global.bh_world_shot="court-"+tag+"-"+string(n)+(age<C.warn ? "-windup" : "-hit");
+        else if(n==9 && global.bh_case_frame mod 18==0)
+            global.bh_world_shot="court-"+tag+"-final-"+string(1000+global.bh_case_frame);
+        if(age>C.warn+_b.v2_active+.18){
+            bh_check(global.bh_seen && !w3_blocked(_b.x,_b.y,1),tag+" attack "+string(n)+" releases and stays on walkable ground");
+            global.bh_case++;global.bh_case_frame=0;
+        }
+        return;
+    }
+    if(n==10){
+        bh_check(global.bh_rec.unsafe_frames==0,tag+" oracle always finds an exit");
+        bv2_clear_owner(_b);global.hostile_bullets=[];_b.ult=undefined;
+        global.bh_case++;global.bh_frame=0;boss_encounter_state(_b,"recovery",0);
+        return;
+    }
+    var phase=1+floor((f-1)/600);
+    if(phase<=4){
+        var turn_sign=phase mod 2 ? 1 : -1;
+        _b.hp=_b.max_hp*(1-(phase-1)*.25-.03);
+        bh_move_toward(_pl,_b.x+lengthdir_x(510,turn_sign*f*.8),_b.y+lengthdir_y(400,turn_sign*f*.8),_pl.moveSpeed*60,_dt);
+        if(f mod 600==0)bh_check(dult_state(_b).phase==phase && _b.boss_phase==phase,tag+" timeline at phase "+string(phase));
+        return;
+    }
+    var before=global.run_boss_kills;
+    _b.hp=0;boss_v2_die(_b);
+    bh_check(_b.boss_completed && !boss_reward_once(_b) && global.run_boss_kills==before+1 && instance_exists(_b.reward_chest) && global.boss_victory_name==string_upper(C.def.name),tag+" one victory and chest");
+    var clean=true;
+    for(var j=0;j<array_length(global.bv2_hazards);j++)if(global.bv2_hazards[j].owner==_b)clean=false;
+    for(var j=0;j<array_length(global.hostile_bullets);j++)if(global.hostile_bullets[j].owner==_b)clean=false;
+    bh_check(clean && !instance_exists(global.active_boss),tag+" clears hazards, bullets and active boss");
+    bh_next_run();
+}
 function bh_gui_capture_begin() {}
 function bh_gui_capture_end() {}
 function bh_world_capture() {
     if(!variable_global_exists("bh_world_shot") || global.bh_world_shot=="")return;
-    if(surface_exists(application_surface))surface_save(application_surface,"bhcapture-"+global.bh_world_shot+".png");
+    if(surface_exists(application_surface)){
+        var file="bhcapture-"+global.bh_world_shot+".png";
+        if(w3_on())w3_capture(file);else surface_save(application_surface,file);
+    }
     global.bh_world_shot="";
 }
 // ---- Unit checks taken over from the deleted classes suite (05.12.2026, user: "Altmodus komplett raus"): warning

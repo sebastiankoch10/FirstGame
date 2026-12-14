@@ -30,18 +30,22 @@ function boss_v2_catalog() {
     var dragon_keys=["beam","arc","stomp","meteor","slam","wind","void","vortex","volley"],dragon=[];
     for(var i=0;i<9;i++){var c=dragon_encounter_config(dragon_keys[i]);array_push(dragon,{id:i+1,key:dragon_keys[i],name:dragon_pattern_label(dragon_keys[i]),mechanic:dragon_keys[i],warning:c.warning,active:c.active,damage:c.damage,radius:c.radius,implemented:true});}
     var witches=[],swamp=[];for(var i=1;i<=9;i++){array_push(witches,bv2_attack_profile("twins",i));array_push(swamp,bv2_attack_profile("behemoth",i));}
-    return [{id:"storm_warden",name:"Aschenfluegel",kind:"dragon",base_hp:9200,implemented:true,abilities:dragon,required_sprite:"spr_fg_dragonboss_idle"},
+    var defs=[{id:"storm_warden",name:"Aschenfluegel",kind:"dragon",base_hp:9200,implemented:true,abilities:dragon,required_sprite:"spr_fg_dragonboss_idle"},
         {id:"twins",name:"Die Zwillingshexen",kind:"twins",base_hp:13000,implemented:true,abilities:witches,required_sprite:"spr_boss_astralfire_fly_down"},
         {id:"behemoth",name:"Sumpfbehemoth",kind:"behemoth",base_hp:9200,implemented:true,abilities:swamp,required_sprite:"spr_boss_mireheart_idle_down"},
         // the hydra (07.12.2026, Boss-Design E4, scripts/hydra_boss): end boss of the sunken temple only (world = w3 key),
         // never drawn at random (order_only); its eight attacks since part 2 (scripts/hydra_attacks)
         {id:"hydra",name:"Die Hydra",kind:"hydra",base_hp:9200,implemented:true,abilities:hydra_abilities(),required_sprite:"spr_hydra_body_idle",order_only:true,world:"schrein"}];
+    var roster=court_roster();
+    for(var n=0;n<array_length(roster);n++)array_push(defs,roster[n]);
+    return defs;
 }
 function boss_v2_definition(_id) {var defs=boss_v2_catalog();for(var i=0;i<array_length(defs);i++)if(defs[i].id==_id)return defs[i];return undefined;}
 function boss_v2_available(_d) {
     if(is_struct(_d) && _d.kind=="hydra")return _d.implemented && sprite_exists(asset_get_index(_d.required_sprite)); // the figure (part 1); its world decides boss_spawn
     if(!is_struct(_d) || !_d.implemented || array_length(_d.abilities)!=9 || !sprite_exists(asset_get_index(_d.required_sprite)))return false;
     for(var i=0;i<9;i++)if(!_d.abilities[i].implemented)return false;
+    if(variable_struct_exists(_d,"court_level"))return court_assets_ready(_d);
     if(_d.kind=="twins" && !sprite_exists(asset_get_index("spr_boss_astralice_fly_down")))return false;
     if(_d.kind!="dragon"){
         var family=_d.kind=="twins" ? "twins" : "swamp";
@@ -77,13 +81,14 @@ function boss_v2_init(_b) {
     _b.max_hp=BOSS_HP_FACTOR*d.base_hp*_b.v2_scaling.hp;_b.hp=_b.max_hp;_b.damage=0;_b.v2_clock=0;_b.v2_origin_x=_b.x;_b.v2_origin_y=_b.y;_b.v2_attack_log=[];
     // state of the one encounter flow (boss_encounter_flow), the same for every kind
     _b.v2_state_age=0;_b.v2_attack_age=0;_b.v2_cycle=0;_b.v2_warning=1;_b.v2_active=0;_b.v2_move_speed=0;_b.v2_last_x=_b.x;_b.v2_last_y=_b.y;
-    if(d.kind=="hydra")hydra_init(_b);else if(d.kind!="dragon")bv2_encounter_init(_b);
+    if(variable_struct_exists(d,"court_level"))court_init(_b,d);else if(d.kind=="hydra")hydra_init(_b);else if(d.kind!="dragon")bv2_encounter_init(_b);
 }
 function boss_v2_force_attack(_b,_ability) {
     if(!instance_exists(_b) || !_b.v2_enabled)return false;
     var defs=boss_v2_definition(_b.boss_id),idx=-1;
     for(var i=0;i<array_length(defs.abilities);i++)if(defs.abilities[i].id==_ability || defs.abilities[i].key==_ability)idx=i+1;
     if(!boss_v2_has(_b,idx))return false;
+    if(variable_instance_exists(_b,"court"))_b.court.flights=[];
     bv2_clear_owner(_b);_b.enc_zones=[];_b.dragon_magma=[];
     boss_encounter_begin(_b,idx);
     return true;
@@ -164,13 +169,14 @@ function boss_encounter_timing(_b) {
     return {settle:.65,transition:1.1,rest:max(.65,1.05/max(1,_b.v2_scaling.speed))};
 }
 function boss_encounter_flow(_b,_dt) {
-    var dragon=_b.v2_kind=="dragon",hydra=_b.v2_kind=="hydra",was_teleport=_b.teleport_warning>0; // the hydra stays in its pool: no move, no teleport, no catch-up
+    var dragon=_b.v2_kind=="dragon",custom=_b.v2_kind=="hydra" || variable_instance_exists(_b,"court"),was_teleport=_b.teleport_warning>0;
     _b.v2_clock+=_dt; // the one clock of this boss: drives every bv2 hazard of the encounter (warning, hit, expiry)
     _b.v2_state_age+=_dt;
     dult_step(_b,_dt); // combinations, cauldron, flight and enrage of the written fights (dragon, behemoth, twins; scripts/dragon_ultimate)
-    if(dragon)dragon_encounter_tick(_b,_dt);else if(!hydra)bv2_encounter_tick(_b,_dt);
-    if(!hydra && boss_navigation_step(_b,_dt)){if(dragon)dragon_encounter_break(_b);else bv2_encounter_break(_b,was_teleport);return;}
-    if(!hydra && bc_catchup_step(_b,_b.v2_kind,_dt)){_b.v2_move_speed=0;return;} // rare announced move towards a far-away player
+    if(variable_instance_exists(_b,"court"))court_step(_b,_dt);
+    if(dragon)dragon_encounter_tick(_b,_dt);else if(!custom)bv2_encounter_tick(_b,_dt);
+    if(!custom && boss_navigation_step(_b,_dt)){if(dragon)dragon_encounter_break(_b);else bv2_encounter_break(_b,was_teleport);return;}
+    if(!custom && bc_catchup_step(_b,_b.v2_kind,_dt)){_b.v2_move_speed=0;return;}
     _b.boss_timer=max(0,_b.boss_timer-_dt);
     if(_b.boss_state=="windup" || _b.boss_state=="active")_b.v2_attack_age+=_dt;
     if(_b.boss_state=="windup") {
@@ -178,7 +184,7 @@ function boss_encounter_flow(_b,_dt) {
         if(_b.v2_attack_age>=_b.v2_warning) {
             var overflow=max(0,_b.v2_attack_age-_b.v2_warning);
             boss_encounter_state(_b,"active",max(0,_b.v2_active-overflow));_b.v2_state_age=overflow;
-            if(dragon)dragon_encounter_release(_b);else if(!hydra)bv2_encounter_release(_b);
+            if(dragon)dragon_encounter_release(_b);else if(!custom)bv2_encounter_release(_b);
         }
     } else if(_b.boss_timer<=0) {
         var tm=boss_encounter_timing(_b);
@@ -191,7 +197,7 @@ function boss_encounter_flow(_b,_dt) {
             else boss_encounter_next(_b,_dt);
         }
     }
-    if(dragon)dragon_encounter_move(_b,_dt);else if(!hydra)bv2_encounter_move(_b,_dt);
+    if(dragon)dragon_encounter_move(_b,_dt);else if(!custom)bv2_encounter_move(_b,_dt);
     _b.v2_move_speed=point_distance(_b.x,_b.y,_b.v2_last_x,_b.v2_last_y)/max(.001,_dt);_b.depth=-_b.y;_b.v2_last_x=_b.x;_b.v2_last_y=_b.y;
 }
 /// Phase by remaining life: the behemoth turns at 70 / 40 / 10 %, the hydra at 70 / 35 % (three phases, Boss-Design E4),
@@ -226,6 +232,7 @@ function boss_v2_key_index(_b,_key) {var d=boss_v2_definition(_b.boss_id);for(va
 /// Start main attack _index (1-9).
 function boss_encounter_begin(_b,_index) {
     if(_index<1 || _index>9)return;
+    if(variable_instance_exists(_b,"court")){court_begin(_b,_index);return;}
     if(_b.v2_kind=="dragon")dragon_encounter_begin(_b,boss_v2_definition(_b.boss_id).abilities[_index-1].key);else if(_b.v2_kind=="hydra")hydra_attack_begin(_b,_index);else bv2_encounter_attack_begin(_b,_index);
 }
 function boss_encounter_begin_key(_b,_key) {boss_encounter_begin(_b,boss_v2_key_index(_b,_key));}
@@ -235,6 +242,7 @@ function boss_encounter_next(_b,_dt) {
     if(variable_global_exists("boss_test") && is_struct(global.boss_test) && global.boss_test.active && global.boss_test.ability!=-1 && boss_v2_force_attack(_b,global.boss_test.ability))return;
     var dragon=_b.v2_kind=="dragon";
     if(dult_next(_b))return; // written fights: the end boss dragon, the behemoth and the twins (scripts/dragon_ultimate)
+    if(variable_instance_exists(_b,"court")){boss_encounter_begin(_b,_b.v2_order[_b.v2_cycle mod _b.v2_unlocked]);_b.v2_cycle++;return;}
     if(bc_seq_decide(_b,_b.v2_kind,boss_encounter_begin_key,_dt))return;
     if(!(dragon && dragon_melee_try(_b))) {
         var rotation=boss_encounter_rotation(_b);
@@ -249,4 +257,4 @@ function boss_encounter_next(_b,_dt) {
 }
 /// What belongs to the body of the running encounter and is no hazard (bv2_hazards_draw draws every hazard): the pact
 /// line of the twins, the glow of the hydra. The dragon draws all of it as 3D bodies (scripts/dragon3d).
-function boss_encounter_draw(_b) {if(_b.v2_kind=="dragon")return;if(_b.v2_kind=="hydra")hydra_glow_draw(_b);else bv2_encounter_draw(_b);}
+function boss_encounter_draw(_b) {if(_b.v2_kind=="dragon")return;if(variable_instance_exists(_b,"court"))court_draw_anchors(_b);else if(_b.v2_kind=="hydra")hydra_glow_draw(_b);else bv2_encounter_draw(_b);}
