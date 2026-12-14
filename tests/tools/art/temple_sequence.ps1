@@ -47,3 +47,23 @@ if($Actor -eq 'laubpavian'){
         Add-Phase $Jobs["$Actor/attack"].frames_data[($row*8+$i)] $pos ($top+166)
     }
 }
+else {
+    $enc=$Data.encounters[$Actor]
+    New-Phases 360 278 1 'bildfolge' {
+        param($i,$row,$pos,$top)
+        $g.TranslateTransform($pos,225)
+        $g.ScaleTransform(.49,.49)
+        foreach($p in $enc.preview[$i]){
+            Add-Phase $Jobs[$p[0]].frames_data[$p[1]] $p[2] $p[3] $p[4] $p[5]
+        }
+        $g.ResetTransform()
+    }
+    New-Phases 132 124 4 'ebenen' {
+        param($i,$row,$pos,$top)
+        foreach($layer in $enc.layers){
+            $sign=if($layer -eq 'far'){-1}elseif($layer -eq 'near'){1}else{0}
+            $delta=$sign*9*[Math]::Sin($i*[Math]::PI/4)
+            Add-Phase $Jobs["${Actor}_fx/$layer"].frames_data[$row] ($pos+$delta) ($top+62-$delta) (2*$delta)
+        }
+    }
+}

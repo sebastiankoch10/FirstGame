@@ -70,6 +70,9 @@ def prepare(key):
     d["jobs"] = [j for j in d["jobs"] if not j["actor"].startswith(key)]
     if key == "laubpavian":
         baboon(d)
+    else:
+        import temple_court
+        temple_court.create(d,key,frame)
     try:
         t.save(d)
         t.pack()
@@ -81,6 +84,8 @@ def prepare(key):
             if actor.startswith(key):
                 still = next(j for j in d["jobs"] if j["actor"] == actor)["frames_data"][0]
                 info["origin_evidence"] = dict(file=still["file"], ink=still["ink"])
+        if key!="laubpavian":
+            temple_court.measure(d,key)
         t.save(d)
         t.build_preview(d)
     except BaseException:

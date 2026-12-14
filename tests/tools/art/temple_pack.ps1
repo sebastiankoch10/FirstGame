@@ -8,7 +8,25 @@ Add-Type -AssemblyName System.Drawing
 $Data = Get-Content -Raw -Encoding utf8 -LiteralPath (Join-Path $Base 'lieferung.json') | ConvertFrom-Json -AsHashtable
 $Cache=@{}
 function Read-AtlasBitmap([string]$Name){
-    if(!$Cache.ContainsKey($Name)){$Cache[$Name]=[Bitmap]::new((Join-Path $Base $Name))}
+    if(!$Cache.ContainsKey($Name)){
+        $src=[Bitmap]::new((Join-Path $Base $Name))
+        # Remove the residual transparent matte in the atlas before sampling. Preserve continuous edge coverage.
+        if($Data.matte -and $Data.matte.ContainsKey($Name)){
+            $low=$Data.matte[$Name]
+            $attrs=[ImageAttributes]::new()
+            $map=[ColorMatrix]::new()
+            $map.Matrix33=255/(250-$low)
+            $map.Matrix43=-$low/(250-$low)
+            $attrs.SetColorMatrix($map)
+            $clean=[Bitmap]::new($src.Width,$src.Height,[PixelFormat]::Format32bppArgb)
+            $gr=[Graphics]::FromImage($clean)
+            $gr.CompositingMode=[CompositingMode]::SourceCopy
+            $gr.DrawImage($src,[Rectangle]::new(0,0,$src.Width,$src.Height),0,0,$src.Width,$src.Height,[GraphicsUnit]::Pixel,$attrs)
+            $gr.Dispose();$attrs.Dispose();$src.Dispose()
+            $src=$clean
+        }
+        $Cache[$Name]=$src
+    }
     return $Cache[$Name]
 }
 function New-AtlasCanvas([int]$W,[int]$H) {

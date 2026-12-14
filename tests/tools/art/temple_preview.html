@@ -26,6 +26,7 @@ footer{padding:24px 0;color:#9daaa4;font-size:13px}a{color:#eec58a}
 <p>Gemalte Einzelbilder für den Tempel. Bei 1× entspricht ein Bildpixel einem CSS-Pixel. Zwei Bildpixel ergeben eine Spieleinheit.</p>
 <div class="bar"><nav><button id="play">Pause</button><button id="step">Einzelbild +</button><select id="zoom" aria-label="Ansichtsgröße"><option value="1">1× Original</option><option value="2">2× Ansicht</option><option value="4">4× Details</option></select></nav>
 <nav aria-label="Hintergrund"><button data-bg="" aria-pressed="true">Stein</button><button data-bg="light">Kalk</button><button data-bg="ink">Dunkel</button></nav></div>
+<section id="court"></section>
 <section id="cast">
 <h2>02 &nbsp; Laubpavian</h2>
 <div class="bar"><select id="dir" aria-label="Blickrichtung">
@@ -69,6 +70,30 @@ function paint(ctx,f,x,y,flip=false){
   if(!img.complete||!img.naturalWidth)return;
   ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.scale(flip?-1:1,1);
   ctx.drawImage(img,-actor.origin[0],-actor.origin[1]);ctx.restore();
+}
+for(const [key,e] of Object.entries(data.encounters||{}).reverse()){
+  const section=document.createElement('section');
+  section.innerHTML='<h2>'+data.actors[key].name+'</h2><p>Vier Hauptposen und vier Zwischenbilder. Die Effektmuster zeigen jeweils ein Stück in drei Ebenen.</p><div id="'+key+'"></div><div class="grid" id="'+key+'_layers"></div>';
+  get('court').append(section);
+  const phase=()=> (Math.floor(ms/e.preview_ms)+steps)%8;
+  const node=card(key,'Bewegungsstudie','',720,556,(ctx,x)=>{
+    const i=phase();
+    for(const [id,index,dx,dy,angle,face] of e.preview[i]){
+      ctx.save();ctx.translate(x+dx,450+dy);ctx.rotate(angle*Math.PI/180);
+      paint(ctx,jobs[id].frames_data[index],0,0,face<0);ctx.restore();
+    }
+    const label=node.lastChild.lastChild;
+    if(label)label.textContent='0'+i+' · '+(i===6?'Auslösung':i===7?'Erholung':i===0?'Stand':'Ausholen')+' · '+(i%2?'Zwischenbild':'Hauptpose');
+  });
+  for(const [k,name] of e.pieces.entries()){
+    card(key+'_layers',name,'Fern · Kern · Nah',132,124,(ctx,x,y)=>{
+      for(const [z,layer] of e.layers.entries()){
+        const delta=(z-1)*9*Math.sin(phase()*Math.PI/4);
+        ctx.save();ctx.translate(x+delta,y-delta);ctx.rotate(delta*Math.PI/90);
+        paint(ctx,jobs[key+'_fx/'+layer].frames_data[k],0,0);ctx.restore();
+      }
+    });
+  }
 }
 const beast=data.actors.laubpavian;
 if(!beast)get('cast').hidden=true;

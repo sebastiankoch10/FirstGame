@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "assets"))
 import art_paths as AP
 
 ROOT = AP.PROBE_TEMPEL
-ORDER = ["laubpavian"]
+ORDER = ["laubpavian","court_silk"]
 MOTIONS = ["idle","walk","attack","hurt","death"]
 DIRS = ["down","down_left","left","up_left","up"]
 MIRROR = {"down_right":"down_left","right":"left","up_right":"up_left"}
@@ -184,6 +184,9 @@ def check(d):
         matrix.update({("laubpavian",k):(DIRS,8) for k in MOTIONS})
         expect(d["concepts"].get("selected")=="02","Monsterwahl")
         expect(d["actors"]["laubpavian"].get("mirror")==MIRROR,"Spiegelrichtungen")
+    if d["step"]>=3:
+        import temple_court
+        temple_court.validate(d,matrix,expect)
     expect(set(INVENTORY)<=set(d.get("inventory",{})),"Bestandsliste")
     expect((ROOT/d["concepts"]["file"]).is_file(),"Entwurfsbogen")
     preview=ROOT/"vorschau.html"

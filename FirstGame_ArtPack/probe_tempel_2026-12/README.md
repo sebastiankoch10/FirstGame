@@ -33,3 +33,19 @@ Der Schalter `--prepare` packt die gemalten Bögen der ersten Teillieferung neu 
 - Leinwand 208 × 184, Standpunkt (104, 166). Die Standhöhe liegt bei rund 56 Spieleinheiten. Alle fünf Bögen haben denselben Verkleinerungsfaktor. Die rechte Seite um den Standpunkt spiegeln, auch beim Handanker. Der Körper hat keine separat anzusetzenden Teile.
 - Beim Schlag gehen beide Hände bis Bild 03 hoch. In 04 setzt der Pavian die Hände auf, in 05 bleibt er tief, ab 06 richtet er sich wieder auf. `anchors.contact` kennzeichnet die Kontaktstelle am Motiv. Das ist keine Festlegung der Trefferfläche.
 - **Formatprüfer PASS** für 366 Bilder in 45 Folgen einschließlich 200 neuer Bilder. Fußkante, Standhöhe, Messwerte, Drehrichtungen, weiche Kanten und fünf Kontaktbilder geprüft. Neu packen mit `python tests/tools/art/temple_actors.py laubpavian` (zusätzlich NumPy und SciPy).
+
+## Lieferung 3 · Seidenkönigin
+
+[Posenfolge](quellen/court_silk_bildfolge.png) · [Effektstücke](quellen/court_silk_ebenen.png)
+
+Die Seidenkönigin webt mit beiden Händen und streckt beim Auslösen die Arme nach vorne. Acht Beine bestehen aus jeweils zwei beweglichen Segmenten. Vorder- und Hinterbeine, Kokon und Seidenperle in der Posen- und Ebenenfolge geprüft.
+
+### Einbau aller gemalten Bosse
+
+- Die Sprite-Namen und Indizes der bestehenden Fassung stehen mit PNG und verdoppelten sichtbaren Grenzen in `replaces`. Die Leinwände und Ursprünge aller drei Sprite-Typen sind exakt verdoppelt. `poses`, `pieces` und `core` ersetzen die je vier Unterbilder in derselben Reihenfolge. Der Körper hat je Boss einen gemeinsamen Maßstab. Abweichende Silhouetten beim Ausholen bleiben erhalten.
+- `between` ergänzt je ein Bild nach jeder Hauptpose. `insert` nennt die beiden Nachbarn, auch beim Rückweg von 3 nach 0. `encounters` führt pro Angriff die Phasen der Vorschau mit Zählung ab 0. Bild 01 beginnt das Ausholen, 06 löst aus und 07 führt zurück. Der Zeitpunkt einzelner Treffer, Mehrfachtreffer und Flugzeiten ergibt sich weiterhin aus dem Spiel. Die Vorschau zeigt eine Posenstudie, keine Simulation der Angriffe.
+- `pivot` ist der Drehpunkt aus K64. Die weiteren Bezugspunkte am Motiv sind an den exportierten Alphadaten vermessen. Die Ansätze beweglicher Teile am Körper sind die verdoppelten lokalen Koordinaten von `court_draw_actor` und `court_legs`. Den Versatz des schwebenden Körpers zum Boden wie bisher im Spiel anwenden.
+- Jedes Effektstück hat drei getrennte Ebenen mit demselben Ursprung. `far` hinter dem Kern bewegt sich langsamer, `near` davor schneller. In Spielgröße wiederholen. Materialfarbe der Stücke, Gefahrenfarbe, Licht, Spur und Warnflächen wie in K64 behandeln. Die Spielwelt bestimmt die Tiefe. Die lokale Vorschau trennt die Ebenen zur Kontrolle über eine kurze Pendelbewegung.
+- Die Quellbögen werden vor dem Verkleinern mit einer durchgängigen Alphakurve vom Restschleier befreit. `matte` enthält den unteren Grenzwert je Bogen. Der Export übernimmt die Farbe ohne Palettenreduktion.
+
+**Formatprüfer PASS** für insgesamt 390 Bilder in 51 Folgen. Für `court_silk` sind vier Hauptposen, vier Übergänge, vier Teile und zwölf Effektbilder enthalten. Geprüft sind die Zuordnung aller 24 Bilder, Leinwände, Drehpunkte, Anker und neun Auslösefolgen. Neu packen mit `python tests/tools/art/temple_actors.py court_silk`.

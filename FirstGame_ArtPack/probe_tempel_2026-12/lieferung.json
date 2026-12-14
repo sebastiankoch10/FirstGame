@@ -1,7 +1,7 @@
 {
   "schema": "firstgame.temple.1",
   "date": "2026-12-14",
-  "step": 2,
+  "step": 3,
   "native_to_world": 0.5,
   "origin_units": "Bildpixel ab linker oberer Ecke, Bezugspunkt der Standpose oder Objektmitte",
   "frame_numbering": "zero_based",
@@ -571,6 +571,79 @@
           51,
           154,
           167
+        ]
+      }
+    },
+    "court_silk": {
+      "name": "Seidenkönigin",
+      "canvas": [
+        336,
+        276
+      ],
+      "origin": [
+        168,
+        276
+      ],
+      "pixel_art": false,
+      "native_to_world": 0.5,
+      "origin_reference": "Verdoppelter K64-Ursprung · Unterkante der Standpose",
+      "origin_measured": true,
+      "scale_source": 0.6956521739130435,
+      "origin_evidence": {
+        "file": "frames/court_silk/poses/none/00.png",
+        "ink": [
+          44,
+          10,
+          292,
+          275
+        ]
+      }
+    },
+    "court_silk_parts": {
+      "name": "Seidenkönigin · Teile",
+      "canvas": [
+        76,
+        220
+      ],
+      "origin": [
+        38,
+        110
+      ],
+      "pixel_art": false,
+      "native_to_world": 0.5,
+      "origin_reference": "Verdoppelter K64-Ursprung · Drehpunkt",
+      "origin_measured": true,
+      "origin_evidence": {
+        "file": "frames/court_silk_parts/pieces/none/00.png",
+        "ink": [
+          5,
+          2,
+          71,
+          219
+        ]
+      }
+    },
+    "court_silk_fx": {
+      "name": "Seidenkönigin · Effekte",
+      "canvas": [
+        32,
+        72
+      ],
+      "origin": [
+        16,
+        36
+      ],
+      "pixel_art": false,
+      "native_to_world": 0.5,
+      "origin_reference": "Verdoppelter K64-Ursprung · Drehpunkt",
+      "origin_measured": true,
+      "origin_evidence": {
+        "file": "frames/court_silk_fx/far/none/00.png",
+        "ink": [
+          5,
+          2,
+          27,
+          71
         ]
       }
     }
@@ -11616,6 +11689,1486 @@
           ]
         }
       ]
+    },
+    {
+      "actor": "court_silk",
+      "action": "poses",
+      "id": "court_silk/poses",
+      "directions": [
+        "none"
+      ],
+      "frames": 4,
+      "loop": false,
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/court_silk/poses/none/00.png",
+          "source_file": "quellen/court_silk.png",
+          "source_rect": [
+            22,
+            21,
+            356,
+            381
+          ],
+          "anchors": {
+            "pivot": [
+              168,
+              276
+            ],
+            "leg_l_0": [
+              120,
+              162
+            ],
+            "leg_l_1": [
+              128,
+              170
+            ],
+            "leg_l_2": [
+              136,
+              178
+            ],
+            "leg_l_3": [
+              144,
+              186
+            ],
+            "leg_r_0": [
+              216,
+              162
+            ],
+            "leg_r_1": [
+              208,
+              170
+            ],
+            "leg_r_2": [
+              200,
+              178
+            ],
+            "leg_r_3": [
+              192,
+              186
+            ],
+            "core": [
+              162,
+              148
+            ],
+            "top": [
+              187,
+              11
+            ],
+            "bottom": [
+              160,
+              274
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_silk",
+            "index": 0,
+            "file": "sprites/spr_boss_court_silk/553edbe7-fe01-50ba-9ce7-7537bad2a628.png",
+            "ink": [
+              42,
+              0,
+              294,
+              274
+            ]
+          },
+          "ink": [
+            44,
+            10,
+            292,
+            275
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/court_silk/poses/none/01.png",
+          "source_file": "quellen/court_silk.png",
+          "source_rect": [
+            466,
+            22,
+            391,
+            379
+          ],
+          "anchors": {
+            "pivot": [
+              168,
+              276
+            ],
+            "leg_l_0": [
+              120,
+              162
+            ],
+            "leg_l_1": [
+              128,
+              170
+            ],
+            "leg_l_2": [
+              136,
+              178
+            ],
+            "leg_l_3": [
+              144,
+              186
+            ],
+            "leg_r_0": [
+              216,
+              162
+            ],
+            "leg_r_1": [
+              208,
+              170
+            ],
+            "leg_r_2": [
+              200,
+              178
+            ],
+            "leg_r_3": [
+              192,
+              186
+            ],
+            "core": [
+              151,
+              144
+            ],
+            "top": [
+              175,
+              12
+            ],
+            "bottom": [
+              146,
+              273
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_silk",
+            "index": 1,
+            "file": "sprites/spr_boss_court_silk/3b9fe64e-fe35-520a-8aa3-9c8cf961e9fa.png",
+            "ink": [
+              24,
+              0,
+              312,
+              274
+            ]
+          },
+          "ink": [
+            32,
+            11,
+            304,
+            275
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/court_silk/poses/none/02.png",
+          "source_file": "quellen/court_silk.png",
+          "source_rect": [
+            895,
+            28,
+            403,
+            379
+          ],
+          "anchors": {
+            "pivot": [
+              168,
+              276
+            ],
+            "leg_l_0": [
+              120,
+              162
+            ],
+            "leg_l_1": [
+              128,
+              170
+            ],
+            "leg_l_2": [
+              136,
+              178
+            ],
+            "leg_l_3": [
+              144,
+              186
+            ],
+            "leg_r_0": [
+              216,
+              162
+            ],
+            "leg_r_1": [
+              208,
+              170
+            ],
+            "leg_r_2": [
+              200,
+              178
+            ],
+            "leg_r_3": [
+              192,
+              186
+            ],
+            "core": [
+              150,
+              144
+            ],
+            "top": [
+              295,
+              11
+            ],
+            "bottom": [
+              142,
+              273
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_silk",
+            "index": 2,
+            "file": "sprites/spr_boss_court_silk/2e7edb7f-81e1-52d3-a70e-d1c1d1959784.png",
+            "ink": [
+              34,
+              0,
+              302,
+              274
+            ]
+          },
+          "ink": [
+            28,
+            11,
+            308,
+            275
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/court_silk/poses/none/03.png",
+          "source_file": "quellen/court_silk.png",
+          "source_rect": [
+            1349,
+            63,
+            423,
+            330
+          ],
+          "anchors": {
+            "pivot": [
+              168,
+              276
+            ],
+            "leg_l_0": [
+              120,
+              162
+            ],
+            "leg_l_1": [
+              128,
+              170
+            ],
+            "leg_l_2": [
+              136,
+              178
+            ],
+            "leg_l_3": [
+              144,
+              186
+            ],
+            "leg_r_0": [
+              216,
+              162
+            ],
+            "leg_r_1": [
+              208,
+              170
+            ],
+            "leg_r_2": [
+              200,
+              178
+            ],
+            "leg_r_3": [
+              192,
+              186
+            ],
+            "core": [
+              145,
+              150
+            ],
+            "top": [
+              222,
+              46
+            ],
+            "bottom": [
+              112,
+              273
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_silk",
+            "index": 3,
+            "file": "sprites/spr_boss_court_silk/5b892cac-cd41-50b5-a588-aa2f1a166031.png",
+            "ink": [
+              0,
+              0,
+              336,
+              274
+            ]
+          },
+          "ink": [
+            21,
+            45,
+            315,
+            275
+          ]
+        }
+      ]
+    },
+    {
+      "actor": "court_silk",
+      "action": "between",
+      "id": "court_silk/between",
+      "directions": [
+        "none"
+      ],
+      "frames": 4,
+      "loop": false,
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/court_silk/between/none/00.png",
+          "source_file": "quellen/court_silk.png",
+          "source_rect": [
+            17,
+            465,
+            395,
+            389
+          ],
+          "anchors": {
+            "pivot": [
+              168,
+              276
+            ],
+            "leg_l_0": [
+              120,
+              162
+            ],
+            "leg_l_1": [
+              128,
+              170
+            ],
+            "leg_l_2": [
+              136,
+              178
+            ],
+            "leg_l_3": [
+              144,
+              186
+            ],
+            "leg_r_0": [
+              216,
+              162
+            ],
+            "leg_r_1": [
+              208,
+              170
+            ],
+            "leg_r_2": [
+              200,
+              178
+            ],
+            "leg_r_3": [
+              192,
+              186
+            ],
+            "core": [
+              153,
+              140
+            ],
+            "top": [
+              178,
+              5
+            ],
+            "bottom": [
+              138,
+              273
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_silk",
+            "index": 0,
+            "file": "sprites/spr_boss_court_silk/553edbe7-fe01-50ba-9ce7-7537bad2a628.png",
+            "ink": [
+              42,
+              0,
+              294,
+              274
+            ]
+          },
+          "insert": {
+            "after": 0,
+            "before": 1
+          },
+          "ink": [
+            31,
+            4,
+            306,
+            275
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/court_silk/between/none/01.png",
+          "source_file": "quellen/court_silk.png",
+          "source_rect": [
+            461,
+            462,
+            362,
+            391
+          ],
+          "anchors": {
+            "pivot": [
+              168,
+              276
+            ],
+            "leg_l_0": [
+              120,
+              162
+            ],
+            "leg_l_1": [
+              128,
+              170
+            ],
+            "leg_l_2": [
+              136,
+              178
+            ],
+            "leg_l_3": [
+              144,
+              186
+            ],
+            "leg_r_0": [
+              216,
+              162
+            ],
+            "leg_r_1": [
+              208,
+              170
+            ],
+            "leg_r_2": [
+              200,
+              178
+            ],
+            "leg_r_3": [
+              192,
+              186
+            ],
+            "core": [
+              163,
+              139
+            ],
+            "top": [
+              186,
+              5
+            ],
+            "bottom": [
+              156,
+              274
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_silk",
+            "index": 1,
+            "file": "sprites/spr_boss_court_silk/3b9fe64e-fe35-520a-8aa3-9c8cf961e9fa.png",
+            "ink": [
+              24,
+              0,
+              312,
+              274
+            ]
+          },
+          "insert": {
+            "after": 1,
+            "before": 2
+          },
+          "ink": [
+            42,
+            3,
+            294,
+            275
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/court_silk/between/none/02.png",
+          "source_file": "quellen/court_silk.png",
+          "source_rect": [
+            894,
+            467,
+            416,
+            378
+          ],
+          "anchors": {
+            "pivot": [
+              168,
+              276
+            ],
+            "leg_l_0": [
+              120,
+              162
+            ],
+            "leg_l_1": [
+              128,
+              170
+            ],
+            "leg_l_2": [
+              136,
+              178
+            ],
+            "leg_l_3": [
+              144,
+              186
+            ],
+            "leg_r_0": [
+              216,
+              162
+            ],
+            "leg_r_1": [
+              208,
+              170
+            ],
+            "leg_r_2": [
+              200,
+              178
+            ],
+            "leg_r_3": [
+              192,
+              186
+            ],
+            "core": [
+              149,
+              144
+            ],
+            "top": [
+              175,
+              13
+            ],
+            "bottom": [
+              139,
+              273
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_silk",
+            "index": 2,
+            "file": "sprites/spr_boss_court_silk/2e7edb7f-81e1-52d3-a70e-d1c1d1959784.png",
+            "ink": [
+              34,
+              0,
+              302,
+              274
+            ]
+          },
+          "insert": {
+            "after": 2,
+            "before": 3
+          },
+          "ink": [
+            24,
+            12,
+            313,
+            275
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/court_silk/between/none/03.png",
+          "source_file": "quellen/court_silk.png",
+          "source_rect": [
+            1344,
+            464,
+            394,
+            388
+          ],
+          "anchors": {
+            "pivot": [
+              168,
+              276
+            ],
+            "leg_l_0": [
+              120,
+              162
+            ],
+            "leg_l_1": [
+              128,
+              170
+            ],
+            "leg_l_2": [
+              136,
+              178
+            ],
+            "leg_l_3": [
+              144,
+              186
+            ],
+            "leg_r_0": [
+              216,
+              162
+            ],
+            "leg_r_1": [
+              208,
+              170
+            ],
+            "leg_r_2": [
+              200,
+              178
+            ],
+            "leg_r_3": [
+              192,
+              186
+            ],
+            "core": [
+              154,
+              143
+            ],
+            "top": [
+              177,
+              6
+            ],
+            "bottom": [
+              143,
+              273
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_silk",
+            "index": 3,
+            "file": "sprites/spr_boss_court_silk/5b892cac-cd41-50b5-a588-aa2f1a166031.png",
+            "ink": [
+              0,
+              0,
+              336,
+              274
+            ]
+          },
+          "insert": {
+            "after": 3,
+            "before": 0
+          },
+          "ink": [
+            31,
+            5,
+            305,
+            275
+          ]
+        }
+      ]
+    },
+    {
+      "actor": "court_silk_parts",
+      "action": "pieces",
+      "id": "court_silk_parts/pieces",
+      "directions": [
+        "none"
+      ],
+      "frames": 4,
+      "loop": false,
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/court_silk_parts/pieces/none/00.png",
+          "source_file": "quellen/court_silk_parts.png",
+          "source_rect": [
+            109,
+            35,
+            139,
+            460
+          ],
+          "anchors": {
+            "pivot": [
+              38,
+              110
+            ],
+            "core": [
+              31,
+              82
+            ],
+            "top": [
+              42,
+              2
+            ],
+            "bottom": [
+              38,
+              217
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_silk_parts",
+            "index": 0,
+            "file": "sprites/spr_boss_court_silk_parts/48c373f5-eb27-5aa2-be27-5bb543ec3ae4.png",
+            "ink": [
+              6,
+              0,
+              68,
+              218
+            ]
+          },
+          "ink": [
+            5,
+            2,
+            71,
+            219
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/court_silk_parts/pieces/none/01.png",
+          "source_file": "quellen/court_silk_parts.png",
+          "source_rect": [
+            387,
+            33,
+            120,
+            455
+          ],
+          "anchors": {
+            "pivot": [
+              38,
+              110
+            ],
+            "core": [
+              38,
+              108
+            ],
+            "top": [
+              42,
+              36
+            ],
+            "bottom": [
+              38,
+              182
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_silk_parts",
+            "index": 1,
+            "file": "sprites/spr_boss_court_silk_parts/d394ae50-bd59-58a7-9fd8-b85a6973c66b.png",
+            "ink": [
+              16,
+              36,
+              58,
+              184
+            ]
+          },
+          "ink": [
+            19,
+            36,
+            58,
+            184
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/court_silk_parts/pieces/none/02.png",
+          "source_file": "quellen/court_silk_parts.png",
+          "source_rect": [
+            617,
+            35,
+            207,
+            459
+          ],
+          "anchors": {
+            "pivot": [
+              38,
+              110
+            ],
+            "core": [
+              38,
+              112
+            ],
+            "top": [
+              38,
+              34
+            ],
+            "bottom": [
+              38,
+              185
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_silk_parts",
+            "index": 2,
+            "file": "sprites/spr_boss_court_silk_parts/2906e957-50dd-5255-a258-ab0be9d3f1b7.png",
+            "ink": [
+              0,
+              34,
+              74,
+              186
+            ]
+          },
+          "ink": [
+            4,
+            34,
+            73,
+            186
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/court_silk_parts/pieces/none/03.png",
+          "source_file": "quellen/court_silk_parts.png",
+          "source_rect": [
+            878,
+            123,
+            282,
+            293
+          ],
+          "anchors": {
+            "pivot": [
+              38,
+              110
+            ],
+            "core": [
+              38,
+              110
+            ],
+            "top": [
+              40,
+              86
+            ],
+            "bottom": [
+              37,
+              133
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_silk_parts",
+            "index": 3,
+            "file": "sprites/spr_boss_court_silk_parts/36482652-568f-5e61-b9ba-63d922160c56.png",
+            "ink": [
+              14,
+              86,
+              60,
+              134
+            ]
+          },
+          "ink": [
+            15,
+            86,
+            61,
+            134
+          ]
+        }
+      ]
+    },
+    {
+      "actor": "court_silk_fx",
+      "action": "far",
+      "id": "court_silk_fx/far",
+      "directions": [
+        "none"
+      ],
+      "frames": 4,
+      "loop": false,
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/court_silk_fx/far/none/00.png",
+          "source_file": "quellen/court_silk_parts.png",
+          "source_rect": [
+            110,
+            562,
+            111,
+            346
+          ],
+          "anchors": {
+            "pivot": [
+              16,
+              36
+            ],
+            "core": [
+              13,
+              26
+            ],
+            "top": [
+              15,
+              2
+            ],
+            "bottom": [
+              15,
+              68
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_silk_fx",
+            "index": 0,
+            "file": "sprites/spr_boss_court_silk_fx/d689fc99-d7b9-51e3-bc71-031c844a936a.png",
+            "ink": [
+              6,
+              0,
+              26,
+              70
+            ]
+          },
+          "overlay": "far",
+          "ink": [
+            5,
+            2,
+            27,
+            71
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/court_silk_fx/far/none/01.png",
+          "source_file": "quellen/court_silk_parts.png",
+          "source_rect": [
+            387,
+            565,
+            99,
+            345
+          ],
+          "anchors": {
+            "pivot": [
+              16,
+              36
+            ],
+            "core": [
+              15,
+              33
+            ],
+            "top": [
+              16,
+              15
+            ],
+            "bottom": [
+              15,
+              56
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_silk_fx",
+            "index": 1,
+            "file": "sprites/spr_boss_court_silk_fx/b11b9a98-cf30-5054-852c-f0d0213bcda8.png",
+            "ink": [
+              10,
+              14,
+              22,
+              56
+            ]
+          },
+          "overlay": "far",
+          "ink": [
+            10,
+            15,
+            22,
+            57
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/court_silk_fx/far/none/02.png",
+          "source_file": "quellen/court_silk_parts.png",
+          "source_rect": [
+            629,
+            560,
+            167,
+            351
+          ],
+          "anchors": {
+            "pivot": [
+              16,
+              36
+            ],
+            "core": [
+              15,
+              36
+            ],
+            "top": [
+              17,
+              17
+            ],
+            "bottom": [
+              16,
+              54
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_silk_fx",
+            "index": 2,
+            "file": "sprites/spr_boss_court_silk_fx/b123bb62-5e5b-5fa1-b5ce-48247fb3a58d.png",
+            "ink": [
+              6,
+              16,
+              26,
+              56
+            ]
+          },
+          "overlay": "far",
+          "ink": [
+            7,
+            16,
+            26,
+            56
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/court_silk_fx/far/none/03.png",
+          "source_file": "quellen/court_silk_parts.png",
+          "source_rect": [
+            914,
+            633,
+            218,
+            216
+          ],
+          "anchors": {
+            "pivot": [
+              16,
+              36
+            ],
+            "core": [
+              16,
+              36
+            ],
+            "top": [
+              19,
+              22
+            ],
+            "bottom": [
+              19,
+              50
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_silk_fx",
+            "index": 3,
+            "file": "sprites/spr_boss_court_silk_fx/0c30f4f3-5167-54d8-934d-d30f18c01979.png",
+            "ink": [
+              0,
+              20,
+              30,
+              52
+            ]
+          },
+          "overlay": "far",
+          "ink": [
+            2,
+            22,
+            31,
+            51
+          ]
+        }
+      ]
+    },
+    {
+      "actor": "court_silk_fx",
+      "action": "core",
+      "id": "court_silk_fx/core",
+      "directions": [
+        "none"
+      ],
+      "frames": 4,
+      "loop": false,
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/court_silk_fx/core/none/00.png",
+          "source_file": "quellen/court_silk_parts.png",
+          "source_rect": [
+            109,
+            35,
+            139,
+            460
+          ],
+          "anchors": {
+            "pivot": [
+              16,
+              36
+            ],
+            "core": [
+              14,
+              27
+            ],
+            "top": [
+              17,
+              2
+            ],
+            "bottom": [
+              15,
+              69
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_silk_fx",
+            "index": 0,
+            "file": "sprites/spr_boss_court_silk_fx/d689fc99-d7b9-51e3-bc71-031c844a936a.png",
+            "ink": [
+              6,
+              0,
+              26,
+              70
+            ]
+          },
+          "ink": [
+            6,
+            2,
+            27,
+            71
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/court_silk_fx/core/none/01.png",
+          "source_file": "quellen/court_silk_parts.png",
+          "source_rect": [
+            387,
+            33,
+            120,
+            455
+          ],
+          "anchors": {
+            "pivot": [
+              16,
+              36
+            ],
+            "core": [
+              16,
+              35
+            ],
+            "top": [
+              17,
+              15
+            ],
+            "bottom": [
+              16,
+              56
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_silk_fx",
+            "index": 1,
+            "file": "sprites/spr_boss_court_silk_fx/b11b9a98-cf30-5054-852c-f0d0213bcda8.png",
+            "ink": [
+              10,
+              14,
+              22,
+              56
+            ]
+          },
+          "ink": [
+            11,
+            15,
+            22,
+            57
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/court_silk_fx/core/none/02.png",
+          "source_file": "quellen/court_silk_parts.png",
+          "source_rect": [
+            617,
+            35,
+            207,
+            459
+          ],
+          "anchors": {
+            "pivot": [
+              16,
+              36
+            ],
+            "core": [
+              16,
+              36
+            ],
+            "top": [
+              15,
+              17
+            ],
+            "bottom": [
+              15,
+              54
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_silk_fx",
+            "index": 2,
+            "file": "sprites/spr_boss_court_silk_fx/b123bb62-5e5b-5fa1-b5ce-48247fb3a58d.png",
+            "ink": [
+              6,
+              16,
+              26,
+              56
+            ]
+          },
+          "ink": [
+            7,
+            16,
+            25,
+            56
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/court_silk_fx/core/none/03.png",
+          "source_file": "quellen/court_silk_parts.png",
+          "source_rect": [
+            878,
+            123,
+            282,
+            293
+          ],
+          "anchors": {
+            "pivot": [
+              16,
+              36
+            ],
+            "core": [
+              16,
+              36
+            ],
+            "top": [
+              18,
+              21
+            ],
+            "bottom": [
+              15,
+              50
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_silk_fx",
+            "index": 3,
+            "file": "sprites/spr_boss_court_silk_fx/0c30f4f3-5167-54d8-934d-d30f18c01979.png",
+            "ink": [
+              0,
+              20,
+              30,
+              52
+            ]
+          },
+          "ink": [
+            2,
+            21,
+            31,
+            51
+          ]
+        }
+      ]
+    },
+    {
+      "actor": "court_silk_fx",
+      "action": "near",
+      "id": "court_silk_fx/near",
+      "directions": [
+        "none"
+      ],
+      "frames": 4,
+      "loop": false,
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/court_silk_fx/near/none/00.png",
+          "source_file": "quellen/court_silk_parts.png",
+          "source_rect": [
+            110,
+            1017,
+            112,
+            214
+          ],
+          "anchors": {
+            "pivot": [
+              16,
+              36
+            ],
+            "core": [
+              10,
+              26
+            ],
+            "top": [
+              21,
+              10
+            ],
+            "bottom": [
+              15,
+              61
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_silk_fx",
+            "index": 0,
+            "file": "sprites/spr_boss_court_silk_fx/d689fc99-d7b9-51e3-bc71-031c844a936a.png",
+            "ink": [
+              6,
+              0,
+              26,
+              70
+            ]
+          },
+          "overlay": "near",
+          "ink": [
+            2,
+            9,
+            31,
+            63
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/court_silk_fx/near/none/01.png",
+          "source_file": "quellen/court_silk_parts.png",
+          "source_rect": [
+            387,
+            1017,
+            99,
+            211
+          ],
+          "anchors": {
+            "pivot": [
+              16,
+              36
+            ],
+            "core": [
+              13,
+              27
+            ],
+            "top": [
+              16,
+              15
+            ],
+            "bottom": [
+              14,
+              55
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_silk_fx",
+            "index": 1,
+            "file": "sprites/spr_boss_court_silk_fx/b11b9a98-cf30-5054-852c-f0d0213bcda8.png",
+            "ink": [
+              10,
+              14,
+              22,
+              56
+            ]
+          },
+          "overlay": "near",
+          "ink": [
+            6,
+            15,
+            26,
+            57
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/court_silk_fx/near/none/02.png",
+          "source_file": "quellen/court_silk_parts.png",
+          "source_rect": [
+            651,
+            1014,
+            116,
+            221
+          ],
+          "anchors": {
+            "pivot": [
+              16,
+              36
+            ],
+            "core": [
+              16,
+              26
+            ],
+            "top": [
+              22,
+              17
+            ],
+            "bottom": [
+              16,
+              54
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_silk_fx",
+            "index": 2,
+            "file": "sprites/spr_boss_court_silk_fx/b123bb62-5e5b-5fa1-b5ce-48247fb3a58d.png",
+            "ink": [
+              6,
+              16,
+              26,
+              56
+            ]
+          },
+          "overlay": "near",
+          "ink": [
+            6,
+            16,
+            27,
+            56
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/court_silk_fx/near/none/03.png",
+          "source_file": "quellen/court_silk_parts.png",
+          "source_rect": [
+            924,
+            1039,
+            158,
+            182
+          ],
+          "anchors": {
+            "pivot": [
+              16,
+              36
+            ],
+            "core": [
+              19,
+              37
+            ],
+            "top": [
+              14,
+              20
+            ],
+            "bottom": [
+              14,
+              49
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_silk_fx",
+            "index": 3,
+            "file": "sprites/spr_boss_court_silk_fx/0c30f4f3-5167-54d8-934d-d30f18c01979.png",
+            "ink": [
+              0,
+              20,
+              30,
+              52
+            ]
+          },
+          "overlay": "near",
+          "ink": [
+            2,
+            20,
+            30,
+            52
+          ]
+        }
+      ]
     }
   ],
   "concepts": {
@@ -11627,5 +13180,1222 @@
     ],
     "selected": "02",
     "selected_name": "Laubpavian"
+  },
+  "matte": {
+    "quellen/court_silk.png": 135,
+    "quellen/court_silk_parts.png": 151
+  },
+  "encounters": {
+    "court_silk": {
+      "phase_order": [
+        [
+          "poses",
+          0
+        ],
+        [
+          "between",
+          0
+        ],
+        [
+          "poses",
+          1
+        ],
+        [
+          "between",
+          1
+        ],
+        [
+          "poses",
+          2
+        ],
+        [
+          "between",
+          2
+        ],
+        [
+          "poses",
+          3
+        ],
+        [
+          "between",
+          3
+        ]
+      ],
+      "preview": [
+        [
+          [
+            "court_silk_parts/pieces",
+            1,
+            -96,
+            -157,
+            132.0,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -197,
+            -132,
+            46.0,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            -99,
+            -131,
+            113.18,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -195,
+            -76,
+            33.09,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            96,
+            -157,
+            -132.0,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            197,
+            -132,
+            -46.0,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            99,
+            -131,
+            -113.18,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            195,
+            -76,
+            -33.09,
+            1
+          ],
+          [
+            "court_silk/poses",
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            -86,
+            -133,
+            123.27,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -154,
+            -77,
+            18.18,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            -61,
+            -143,
+            145.2,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -92,
+            -99,
+            5.18,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            86,
+            -133,
+            -123.27,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            154,
+            -77,
+            -18.18,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            61,
+            -143,
+            -145.2,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            92,
+            -99,
+            -5.18,
+            1
+          ]
+        ],
+        [
+          [
+            "court_silk_parts/pieces",
+            1,
+            -95,
+            -158,
+            132.99,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -196,
+            -135,
+            46.92,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            -99,
+            -131,
+            113.37,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -195,
+            -76,
+            33.27,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            95,
+            -158,
+            -132.99,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            196,
+            -135,
+            -46.92,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            99,
+            -131,
+            -113.37,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            195,
+            -76,
+            -33.27,
+            1
+          ],
+          [
+            "court_silk/between",
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            -82,
+            -138,
+            128.79,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -155,
+            -90,
+            23.3,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            -56,
+            -146,
+            150.46,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -90,
+            -107,
+            10.07,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            82,
+            -138,
+            -128.79,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            155,
+            -90,
+            -23.3,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            56,
+            -146,
+            -150.46,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            90,
+            -107,
+            -10.07,
+            1
+          ]
+        ],
+        [
+          [
+            "court_silk_parts/pieces",
+            1,
+            -95,
+            -158,
+            133.4,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -196,
+            -136,
+            47.3,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            -99,
+            -131,
+            112.76,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -195,
+            -74,
+            32.7,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            95,
+            -158,
+            -133.4,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            196,
+            -136,
+            -47.3,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            99,
+            -131,
+            -112.76,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            195,
+            -74,
+            -32.7,
+            1
+          ],
+          [
+            "court_silk/poses",
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            -78,
+            -142,
+            134.02,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -154,
+            -102,
+            28.16,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            -50,
+            -149,
+            156.21,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -87,
+            -115,
+            15.41,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            78,
+            -142,
+            -134.02,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            154,
+            -102,
+            -28.16,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            50,
+            -149,
+            -156.21,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            87,
+            -115,
+            -15.41,
+            1
+          ]
+        ],
+        [
+          [
+            "court_silk_parts/pieces",
+            1,
+            -95,
+            -158,
+            132.99,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -196,
+            -135,
+            46.92,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            -99,
+            -130,
+            111.7,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -194,
+            -71,
+            31.72,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            95,
+            -158,
+            -132.99,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            196,
+            -135,
+            -46.92,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            99,
+            -130,
+            -111.7,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            194,
+            -71,
+            -31.72,
+            1
+          ],
+          [
+            "court_silk/between",
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            -83,
+            -137,
+            126.99,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -155,
+            -86,
+            21.63,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            -56,
+            -146,
+            150.18,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -90,
+            -106,
+            9.81,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            83,
+            -137,
+            -126.99,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            155,
+            -86,
+            -21.63,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            56,
+            -146,
+            -150.18,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            90,
+            -106,
+            -9.81,
+            1
+          ]
+        ],
+        [
+          [
+            "court_silk_parts/pieces",
+            1,
+            -96,
+            -157,
+            132.0,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -197,
+            -132,
+            46.0,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            -100,
+            -129,
+            110.82,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -194,
+            -69,
+            30.91,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            96,
+            -157,
+            -132.0,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            197,
+            -132,
+            -46.0,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            100,
+            -129,
+            -110.82,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            194,
+            -69,
+            -30.91,
+            1
+          ],
+          [
+            "court_silk/poses",
+            2,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            -87,
+            -131,
+            120.73,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -154,
+            -71,
+            15.82,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            -61,
+            -142,
+            144.8,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -92,
+            -99,
+            4.81,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            87,
+            -131,
+            -120.73,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            154,
+            -71,
+            -15.82,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            61,
+            -142,
+            -144.8,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            92,
+            -99,
+            -4.81,
+            1
+          ]
+        ],
+        [
+          [
+            "court_silk_parts/pieces",
+            1,
+            -96,
+            -156,
+            131.01,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -197,
+            -130,
+            45.08,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            -100,
+            -129,
+            110.63,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -194,
+            -68,
+            30.73,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            96,
+            -156,
+            -131.01,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            197,
+            -130,
+            -45.08,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            100,
+            -129,
+            -110.63,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            194,
+            -68,
+            -30.73,
+            1
+          ],
+          [
+            "court_silk/between",
+            2,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            -87,
+            -131,
+            121.51,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -154,
+            -73,
+            16.54,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            -60,
+            -143,
+            145.84,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -91,
+            -100,
+            5.78,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            87,
+            -131,
+            -121.51,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            154,
+            -73,
+            -16.54,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            60,
+            -143,
+            -145.84,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            91,
+            -100,
+            -5.78,
+            1
+          ]
+        ],
+        [
+          [
+            "court_silk_parts/pieces",
+            1,
+            -97,
+            -156,
+            130.6,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -197,
+            -128,
+            44.7,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            -100,
+            -129,
+            111.24,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -194,
+            -70,
+            31.29,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            97,
+            -156,
+            -130.6,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            197,
+            -128,
+            -44.7,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            100,
+            -129,
+            -111.24,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            194,
+            -70,
+            -31.29,
+            1
+          ],
+          [
+            "court_silk/poses",
+            3,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            -86,
+            -132,
+            122.58,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -154,
+            -75,
+            17.54,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            -59,
+            -143,
+            146.39,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -91,
+            -101,
+            6.29,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            86,
+            -132,
+            -122.58,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            154,
+            -75,
+            -17.54,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            59,
+            -143,
+            -146.39,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            91,
+            -101,
+            -6.29,
+            1
+          ]
+        ],
+        [
+          [
+            "court_silk_parts/pieces",
+            1,
+            -96,
+            -156,
+            131.01,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -197,
+            -130,
+            45.08,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            -99,
+            -130,
+            112.29,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -195,
+            -73,
+            32.27,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            96,
+            -156,
+            -131.01,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            197,
+            -130,
+            -45.08,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            99,
+            -130,
+            -112.29,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            195,
+            -73,
+            -32.27,
+            1
+          ],
+          [
+            "court_silk/between",
+            3,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            -85,
+            -133,
+            123.31,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -154,
+            -77,
+            18.22,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            -60,
+            -143,
+            146.12,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            -91,
+            -101,
+            6.04,
+            -1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            85,
+            -133,
+            -123.31,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            154,
+            -77,
+            -18.22,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            1,
+            60,
+            -143,
+            -146.12,
+            1
+          ],
+          [
+            "court_silk_parts/pieces",
+            0,
+            91,
+            -101,
+            -6.04,
+            1
+          ]
+        ]
+      ],
+      "preview_ms": 135,
+      "pieces": [
+        "Unterschenkel",
+        "Oberschenkel",
+        "Kokon",
+        "Seidenperle"
+      ],
+      "layers": [
+        "far",
+        "core",
+        "near"
+      ],
+      "attacks": {
+        "silk_cut": {
+          "windup": 1,
+          "contact": 6,
+          "recovery": 7,
+          "contact_checked": true
+        },
+        "silk_fang": {
+          "windup": 1,
+          "contact": 6,
+          "recovery": 7,
+          "contact_checked": true
+        },
+        "silk_jump": {
+          "windup": 1,
+          "contact": 6,
+          "recovery": 7,
+          "contact_checked": true
+        },
+        "silk_pearl": {
+          "windup": 1,
+          "contact": 6,
+          "recovery": 7,
+          "contact_checked": true
+        },
+        "silk_loom": {
+          "windup": 1,
+          "contact": 6,
+          "recovery": 7,
+          "contact_checked": true
+        },
+        "silk_back": {
+          "windup": 1,
+          "contact": 6,
+          "recovery": 7,
+          "contact_checked": true
+        },
+        "silk_swing": {
+          "windup": 1,
+          "contact": 6,
+          "recovery": 7,
+          "contact_checked": true
+        },
+        "silk_veil": {
+          "windup": 1,
+          "contact": 6,
+          "recovery": 7,
+          "contact_checked": true
+        },
+        "silk_crown": {
+          "windup": 1,
+          "contact": 6,
+          "recovery": 7,
+          "contact_checked": true
+        }
+      },
+      "contact_reference": "Auslösung der aktiven Pose. Weitere Kontakte folgen den einzelnen Gefahren des Spiels."
+    }
   }
 }
