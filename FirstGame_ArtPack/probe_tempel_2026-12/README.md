@@ -1,5 +1,9 @@
 # Tempel (Probe) · K66
 
+[Animierte Gesamtvorschau](vorschau.html) · [Lieferdaten](lieferung.json)
+
+**Formatprüfer PASS** für alle fünf Lieferungen. 438 RGBA-Bilder in 63 Folgen, davon 166 Kleinteilbilder, 200 Bewegungsbilder des Laubpavians und je 24 Bilder für Seidenkönigin, Glasheilige und Aschebraut. Die gemeinsamen Einbauhinweise stehen unter Lieferung 3. Im Spiel steht der Test nach dem Einbau noch aus.
+
 ## Lieferung 1 · Fundstücke und Monsterentwürfe
 
 [Animierte Vorschau öffnen](vorschau.html) · [Drei Entwürfe vergleichen](entwuerfe/monster_entwuerfe.png) · [Lieferdaten](lieferung.json) · [Bildfolge](quellen/kleinteile_bildfolge.png)
@@ -57,3 +61,11 @@ Die Seidenkönigin webt mit beiden Händen und streckt beim Auslösen die Arme n
 Die Glasheilige hebt die Arme, zeigt zur Seite und öffnet die Hände. Der Heiligenschein dreht sich hinter dem Kopf. Fünf Glasspitzen auf jeder Seite bilden den Fächer. Drehpunkt, Fächer, Fensterrose und Glassplitter in der Posen- und Ebenenfolge geprüft.
 
 **Formatprüfer PASS** für insgesamt 414 Bilder in 57 Folgen. Für `court_glass` sind vier Hauptposen, vier Übergänge, vier Teile und zwölf Effektbilder enthalten. Geprüft sind die Zuordnung aller 24 Bilder, Leinwände, Drehpunkte, Anker und neun Auslösefolgen. Neu packen mit `python tests/tools/art/temple_actors.py court_glass`.
+
+## Lieferung 5 · Aschebraut
+
+[Posenfolge](quellen/court_ash_bildfolge.png) · [Effektstücke](quellen/court_ash_ebenen.png)
+
+Die Aschebraut dreht sich aus der Arabeske über die Pirouette in die offene Haltung. Ein Schleierteil schwingt hinter der Figur und drei Glutrosen kreisen davor. Drehung, Schleier, Rosen und Flammen in der Posen- und Ebenenfolge geprüft.
+
+**Formatprüfer PASS** für insgesamt 438 Bilder in 63 Folgen. Für `court_ash` sind vier Hauptposen, vier Übergänge, vier Teile und zwölf Effektbilder enthalten. Geprüft sind die Zuordnung aller 24 Bilder, Leinwände, Drehpunkte, Anker und neun Auslösefolgen. Neu packen mit `python tests/tools/art/temple_actors.py court_ash`. Bei der laufenden Tanzbewegung bleibt der eigene Posenwechsel der Aschebraut in K64 maßgeblich.

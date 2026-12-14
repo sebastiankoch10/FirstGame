@@ -10,6 +10,7 @@ from PIL import Image
 import temple_delivery as t
 
 BOSSES = {
+    "court_ash": ("Aschebraut", ["Schleier","Flamme","Glutrose","Komet"]),
     "court_glass": ("Glasheilige", ["Heiligenschein","Glasfeder","Fensterrose","Splitter"]),
     "court_silk": ("Seidenkönigin", ["Unterschenkel","Oberschenkel","Kokon","Seidenperle"]),
 }
@@ -47,6 +48,8 @@ def links(key, origin):
                 for side,s in (("l",-1),("r",1)) for k in range(4)}
     if key=="court_glass":
         return {"halo":[x,y-264],"fan":[x,y-176]}
+    if key=="court_ash":
+        return {"veil":[x-108,y-212],"roses":[x,y-106]}
     raise ValueError(key)
 
 
@@ -79,14 +82,23 @@ def previews(key):
                     a = 37-j*22+sin(u*2.3+j*.7)*4+wind*16
                     dist = 200+(j%2)*44+wind*70
                     put("pieces",3 if j%2 else 1,s*dist*cos(radians(a)),-176-dist*sin(radians(a)),-s*(90+a),s)
+        if key=="court_ash":
+            sway = sin(u*4.4)*14
+            put("pieces",0,-108,-212+sway,47+sway)
         put("between" if i%2 else "poses",phase)
         if key=="court_silk":
             legs([2,3])
+        if key=="court_ash":
+            for j in range(3):
+                a = u*112+120*j
+                put("pieces",2,150*cos(radians(a)),-106-48*sin(radians(a)),-a)
         seq.append(out)
     return seq
 
 # Source gutters and lower alpha cutoffs, independent of destination sizes.
 GRIDS = {
+    "court_ash": (([0,451,898,1320,1774],[0,437,887],68),
+                  ([0,283,531,863,1145],[0,548,946,1374],69)),
     "court_glass": (([0,438,890,1325,1774],[0,437,887],72),
                     ([0,375,561,926,1182],[0,492,933,1330],62)),
     "court_silk": (([0,440,876,1330,1774],[0,437,887],135),

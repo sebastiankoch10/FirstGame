@@ -1,7 +1,7 @@
 {
   "schema": "firstgame.temple.1",
   "date": "2026-12-14",
-  "step": 4,
+  "step": 5,
   "native_to_world": 0.5,
   "origin_units": "Bildpixel ab linker oberer Ecke, Bezugspunkt der Standpose oder Objektmitte",
   "frame_numbering": "zero_based",
@@ -717,6 +717,79 @@
           7,
           48,
           53
+        ]
+      }
+    },
+    "court_ash": {
+      "name": "Aschebraut",
+      "canvas": [
+        336,
+        308
+      ],
+      "origin": [
+        168,
+        308
+      ],
+      "pixel_art": false,
+      "native_to_world": 0.5,
+      "origin_reference": "Verdoppelter K64-Ursprung · Unterkante der Standpose",
+      "origin_measured": true,
+      "scale_source": 0.781491002570694,
+      "origin_evidence": {
+        "file": "frames/court_ash/poses/none/00.png",
+        "ink": [
+          38,
+          12,
+          299,
+          307
+        ]
+      }
+    },
+    "court_ash_parts": {
+      "name": "Aschebraut · Teile",
+      "canvas": [
+        128,
+        196
+      ],
+      "origin": [
+        64,
+        98
+      ],
+      "pixel_art": false,
+      "native_to_world": 0.5,
+      "origin_reference": "Verdoppelter K64-Ursprung · Drehpunkt",
+      "origin_measured": true,
+      "origin_evidence": {
+        "file": "frames/court_ash_parts/pieces/none/00.png",
+        "ink": [
+          14,
+          2,
+          115,
+          195
+        ]
+      }
+    },
+    "court_ash_fx": {
+      "name": "Aschebraut · Effekte",
+      "canvas": [
+        44,
+        64
+      ],
+      "origin": [
+        22,
+        32
+      ],
+      "pixel_art": false,
+      "native_to_world": 0.5,
+      "origin_reference": "Verdoppelter K64-Ursprung · Drehpunkt",
+      "origin_measured": true,
+      "origin_evidence": {
+        "file": "frames/court_ash_fx/far/none/00.png",
+        "ink": [
+          2,
+          4,
+          43,
+          60
         ]
       }
     }
@@ -14530,6 +14603,1294 @@
           ]
         }
       ]
+    },
+    {
+      "actor": "court_ash",
+      "action": "poses",
+      "id": "court_ash/poses",
+      "directions": [
+        "none"
+      ],
+      "frames": 4,
+      "loop": false,
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/court_ash/poses/none/00.png",
+          "source_file": "quellen/court_ash.png",
+          "source_rect": [
+            51,
+            29,
+            334,
+            377
+          ],
+          "anchors": {
+            "pivot": [
+              168,
+              308
+            ],
+            "veil": [
+              60,
+              96
+            ],
+            "roses": [
+              168,
+              202
+            ],
+            "core": [
+              174,
+              158
+            ],
+            "top": [
+              194,
+              12
+            ],
+            "bottom": [
+              203,
+              306
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_ash",
+            "index": 0,
+            "file": "sprites/spr_boss_court_ash/b934f2d2-d0cc-5fd0-a9e6-d74db456c87c.png",
+            "ink": [
+              26,
+              0,
+              308,
+              308
+            ]
+          },
+          "ink": [
+            38,
+            12,
+            299,
+            307
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/court_ash/poses/none/01.png",
+          "source_file": "quellen/court_ash.png",
+          "source_rect": [
+            491,
+            37,
+            382,
+            369
+          ],
+          "anchors": {
+            "pivot": [
+              168,
+              308
+            ],
+            "veil": [
+              60,
+              96
+            ],
+            "roses": [
+              168,
+              202
+            ],
+            "core": [
+              167,
+              133
+            ],
+            "top": [
+              208,
+              19
+            ],
+            "bottom": [
+              207,
+              306
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_ash",
+            "index": 1,
+            "file": "sprites/spr_boss_court_ash/a4a80be6-8243-5001-b514-53675f5917b7.png",
+            "ink": [
+              0,
+              0,
+              334,
+              308
+            ]
+          },
+          "ink": [
+            19,
+            19,
+            318,
+            307
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/court_ash/poses/none/02.png",
+          "source_file": "quellen/court_ash.png",
+          "source_rect": [
+            934,
+            29,
+            343,
+            379
+          ],
+          "anchors": {
+            "pivot": [
+              168,
+              308
+            ],
+            "veil": [
+              60,
+              96
+            ],
+            "roses": [
+              168,
+              202
+            ],
+            "core": [
+              166,
+              151
+            ],
+            "top": [
+              196,
+              11
+            ],
+            "bottom": [
+              181,
+              306
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_ash",
+            "index": 2,
+            "file": "sprites/spr_boss_court_ash/38af02df-b2a1-55ab-8278-6c26778d38cd.png",
+            "ink": [
+              28,
+              0,
+              306,
+              308
+            ]
+          },
+          "ink": [
+            34,
+            11,
+            302,
+            307
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/court_ash/poses/none/03.png",
+          "source_file": "quellen/court_ash.png",
+          "source_rect": [
+            1361,
+            37,
+            337,
+            372
+          ],
+          "anchors": {
+            "pivot": [
+              168,
+              308
+            ],
+            "veil": [
+              60,
+              96
+            ],
+            "roses": [
+              168,
+              202
+            ],
+            "core": [
+              170,
+              166
+            ],
+            "top": [
+              292,
+              16
+            ],
+            "bottom": [
+              248,
+              306
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_ash",
+            "index": 3,
+            "file": "sprites/spr_boss_court_ash/8a4eca27-5367-589e-a1f5-d9998b12265b.png",
+            "ink": [
+              20,
+              0,
+              316,
+              308
+            ]
+          },
+          "ink": [
+            37,
+            16,
+            300,
+            307
+          ]
+        }
+      ]
+    },
+    {
+      "actor": "court_ash",
+      "action": "between",
+      "id": "court_ash/between",
+      "directions": [
+        "none"
+      ],
+      "frames": 4,
+      "loop": false,
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/court_ash/between/none/00.png",
+          "source_file": "quellen/court_ash.png",
+          "source_rect": [
+            52,
+            481,
+            363,
+            372
+          ],
+          "anchors": {
+            "pivot": [
+              168,
+              308
+            ],
+            "veil": [
+              60,
+              96
+            ],
+            "roses": [
+              168,
+              202
+            ],
+            "core": [
+              160,
+              139
+            ],
+            "top": [
+              189,
+              16
+            ],
+            "bottom": [
+              183,
+              306
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_ash",
+            "index": 0,
+            "file": "sprites/spr_boss_court_ash/b934f2d2-d0cc-5fd0-a9e6-d74db456c87c.png",
+            "ink": [
+              26,
+              0,
+              308,
+              308
+            ]
+          },
+          "insert": {
+            "after": 0,
+            "before": 1
+          },
+          "ink": [
+            26,
+            16,
+            310,
+            307
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/court_ash/between/none/01.png",
+          "source_file": "quellen/court_ash.png",
+          "source_rect": [
+            489,
+            481,
+            373,
+            372
+          ],
+          "anchors": {
+            "pivot": [
+              168,
+              308
+            ],
+            "veil": [
+              60,
+              96
+            ],
+            "roses": [
+              168,
+              202
+            ],
+            "core": [
+              162,
+              138
+            ],
+            "top": [
+              188,
+              16
+            ],
+            "bottom": [
+              185,
+              306
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_ash",
+            "index": 1,
+            "file": "sprites/spr_boss_court_ash/a4a80be6-8243-5001-b514-53675f5917b7.png",
+            "ink": [
+              0,
+              0,
+              334,
+              308
+            ]
+          },
+          "insert": {
+            "after": 1,
+            "before": 2
+          },
+          "ink": [
+            23,
+            16,
+            314,
+            307
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/court_ash/between/none/02.png",
+          "source_file": "quellen/court_ash.png",
+          "source_rect": [
+            925,
+            464,
+            359,
+            389
+          ],
+          "anchors": {
+            "pivot": [
+              168,
+              308
+            ],
+            "veil": [
+              60,
+              96
+            ],
+            "roses": [
+              168,
+              202
+            ],
+            "core": [
+              165,
+              150
+            ],
+            "top": [
+              187,
+              3
+            ],
+            "bottom": [
+              189,
+              301
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_ash",
+            "index": 2,
+            "file": "sprites/spr_boss_court_ash/38af02df-b2a1-55ab-8278-6c26778d38cd.png",
+            "ink": [
+              28,
+              0,
+              306,
+              308
+            ]
+          },
+          "insert": {
+            "after": 2,
+            "before": 3
+          },
+          "ink": [
+            28,
+            3,
+            309,
+            307
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/court_ash/between/none/03.png",
+          "source_file": "quellen/court_ash.png",
+          "source_rect": [
+            1363,
+            483,
+            353,
+            372
+          ],
+          "anchors": {
+            "pivot": [
+              168,
+              308
+            ],
+            "veil": [
+              60,
+              96
+            ],
+            "roses": [
+              168,
+              202
+            ],
+            "core": [
+              164,
+              160
+            ],
+            "top": [
+              179,
+              16
+            ],
+            "bottom": [
+              219,
+              306
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_ash",
+            "index": 3,
+            "file": "sprites/spr_boss_court_ash/8a4eca27-5367-589e-a1f5-d9998b12265b.png",
+            "ink": [
+              20,
+              0,
+              316,
+              308
+            ]
+          },
+          "insert": {
+            "after": 3,
+            "before": 0
+          },
+          "ink": [
+            30,
+            16,
+            306,
+            307
+          ]
+        }
+      ]
+    },
+    {
+      "actor": "court_ash_parts",
+      "action": "pieces",
+      "id": "court_ash_parts/pieces",
+      "directions": [
+        "none"
+      ],
+      "frames": 4,
+      "loop": false,
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/court_ash_parts/pieces/none/00.png",
+          "source_file": "quellen/court_ash_parts.png",
+          "source_rect": [
+            43,
+            69,
+            229,
+            437
+          ],
+          "anchors": {
+            "pivot": [
+              64,
+              98
+            ],
+            "core": [
+              64,
+              89
+            ],
+            "top": [
+              99,
+              2
+            ],
+            "bottom": [
+              93,
+              194
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_ash_parts",
+            "index": 0,
+            "file": "sprites/spr_boss_court_ash_parts/f02e85b5-5c4c-53e4-8243-f6fce3b15847.png",
+            "ink": [
+              0,
+              0,
+              128,
+              196
+            ]
+          },
+          "ink": [
+            14,
+            2,
+            115,
+            195
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/court_ash_parts/pieces/none/01.png",
+          "source_file": "quellen/court_ash_parts.png",
+          "source_rect": [
+            295,
+            66,
+            236,
+            437
+          ],
+          "anchors": {
+            "pivot": [
+              64,
+              98
+            ],
+            "core": [
+              65,
+              101
+            ],
+            "top": [
+              60,
+              43
+            ],
+            "bottom": [
+              62,
+              152
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_ash_parts",
+            "index": 1,
+            "file": "sprites/spr_boss_court_ash_parts/2c3cb90b-660c-5118-8cfe-82e12bc830e8.png",
+            "ink": [
+              26,
+              42,
+              100,
+              154
+            ]
+          },
+          "ink": [
+            34,
+            42,
+            94,
+            154
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/court_ash_parts/pieces/none/02.png",
+          "source_file": "quellen/court_ash_parts.png",
+          "source_rect": [
+            531,
+            143,
+            325,
+            297
+          ],
+          "anchors": {
+            "pivot": [
+              64,
+              98
+            ],
+            "core": [
+              65,
+              96
+            ],
+            "top": [
+              71,
+              69
+            ],
+            "bottom": [
+              41,
+              125
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_ash_parts",
+            "index": 2,
+            "file": "sprites/spr_boss_court_ash_parts/6ec733da-350e-5658-bece-d76739c877f6.png",
+            "ink": [
+              32,
+              68,
+              96,
+              126
+            ]
+          },
+          "ink": [
+            32,
+            69,
+            96,
+            127
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/court_ash_parts/pieces/none/03.png",
+          "source_file": "quellen/court_ash_parts.png",
+          "source_rect": [
+            872,
+            98,
+            229,
+            371
+          ],
+          "anchors": {
+            "pivot": [
+              64,
+              98
+            ],
+            "core": [
+              58,
+              104
+            ],
+            "top": [
+              84,
+              60
+            ],
+            "bottom": [
+              46,
+              135
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_ash_parts",
+            "index": 3,
+            "file": "sprites/spr_boss_court_ash_parts/2fd1287f-e1f7-5714-90e3-f9089ad99dbf.png",
+            "ink": [
+              38,
+              60,
+              88,
+              136
+            ]
+          },
+          "ink": [
+            41,
+            60,
+            88,
+            136
+          ]
+        }
+      ]
+    },
+    {
+      "actor": "court_ash_fx",
+      "action": "far",
+      "id": "court_ash_fx/far",
+      "directions": [
+        "none"
+      ],
+      "frames": 4,
+      "loop": false,
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/court_ash_fx/far/none/00.png",
+          "source_file": "quellen/court_ash_parts.png",
+          "source_rect": [
+            50,
+            596,
+            204,
+            277
+          ],
+          "anchors": {
+            "pivot": [
+              22,
+              32
+            ],
+            "core": [
+              22,
+              26
+            ],
+            "top": [
+              36,
+              4
+            ],
+            "bottom": [
+              22,
+              58
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_ash_fx",
+            "index": 0,
+            "file": "sprites/spr_boss_court_ash_fx/67188649-824f-536c-87dc-5d73168ca7ca.png",
+            "ink": [
+              2,
+              0,
+              42,
+              60
+            ]
+          },
+          "overlay": "far",
+          "ink": [
+            2,
+            4,
+            43,
+            60
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/court_ash_fx/far/none/01.png",
+          "source_file": "quellen/court_ash_parts.png",
+          "source_rect": [
+            343,
+            588,
+            168,
+            282
+          ],
+          "anchors": {
+            "pivot": [
+              22,
+              32
+            ],
+            "core": [
+              20,
+              32
+            ],
+            "top": [
+              23,
+              3
+            ],
+            "bottom": [
+              24,
+              59
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_ash_fx",
+            "index": 1,
+            "file": "sprites/spr_boss_court_ash_fx/3ec17256-efe2-5f0d-b1f5-ec40a5b594f0.png",
+            "ink": [
+              2,
+              2,
+              40,
+              60
+            ]
+          },
+          "overlay": "far",
+          "ink": [
+            5,
+            3,
+            40,
+            61
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/court_ash_fx/far/none/02.png",
+          "source_file": "quellen/court_ash_parts.png",
+          "source_rect": [
+            588,
+            632,
+            218,
+            209
+          ],
+          "anchors": {
+            "pivot": [
+              22,
+              32
+            ],
+            "core": [
+              22,
+              30
+            ],
+            "top": [
+              30,
+              13
+            ],
+            "bottom": [
+              2,
+              50
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_ash_fx",
+            "index": 2,
+            "file": "sprites/spr_boss_court_ash_fx/63afbbca-189f-5f40-bc8f-ceae2884a1bc.png",
+            "ink": [
+              0,
+              12,
+              42,
+              48
+            ]
+          },
+          "overlay": "far",
+          "ink": [
+            2,
+            13,
+            43,
+            52
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/court_ash_fx/far/none/03.png",
+          "source_file": "quellen/court_ash_parts.png",
+          "source_rect": [
+            881,
+            592,
+            188,
+            279
+          ],
+          "anchors": {
+            "pivot": [
+              22,
+              32
+            ],
+            "core": [
+              19,
+              36
+            ],
+            "top": [
+              32,
+              14
+            ],
+            "bottom": [
+              11,
+              49
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_ash_fx",
+            "index": 3,
+            "file": "sprites/spr_boss_court_ash_fx/df3b1233-3045-58ff-821e-ad3c83f15a43.png",
+            "ink": [
+              10,
+              14,
+              32,
+              50
+            ]
+          },
+          "overlay": "far",
+          "ink": [
+            10,
+            14,
+            34,
+            50
+          ]
+        }
+      ]
+    },
+    {
+      "actor": "court_ash_fx",
+      "action": "core",
+      "id": "court_ash_fx/core",
+      "directions": [
+        "none"
+      ],
+      "frames": 4,
+      "loop": false,
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/court_ash_fx/core/none/00.png",
+          "source_file": "quellen/court_ash_parts.png",
+          "source_rect": [
+            43,
+            69,
+            229,
+            437
+          ],
+          "anchors": {
+            "pivot": [
+              22,
+              32
+            ],
+            "core": [
+              22,
+              29
+            ],
+            "top": [
+              32,
+              2
+            ],
+            "bottom": [
+              32,
+              60
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_ash_fx",
+            "index": 0,
+            "file": "sprites/spr_boss_court_ash_fx/67188649-824f-536c-87dc-5d73168ca7ca.png",
+            "ink": [
+              2,
+              0,
+              42,
+              60
+            ]
+          },
+          "ink": [
+            7,
+            2,
+            38,
+            62
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/court_ash_fx/core/none/01.png",
+          "source_file": "quellen/court_ash_parts.png",
+          "source_rect": [
+            295,
+            66,
+            236,
+            437
+          ],
+          "anchors": {
+            "pivot": [
+              22,
+              32
+            ],
+            "core": [
+              23,
+              33
+            ],
+            "top": [
+              21,
+              4
+            ],
+            "bottom": [
+              22,
+              59
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_ash_fx",
+            "index": 1,
+            "file": "sprites/spr_boss_court_ash_fx/3ec17256-efe2-5f0d-b1f5-ec40a5b594f0.png",
+            "ink": [
+              2,
+              2,
+              40,
+              60
+            ]
+          },
+          "ink": [
+            7,
+            3,
+            38,
+            61
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/court_ash_fx/core/none/02.png",
+          "source_file": "quellen/court_ash_parts.png",
+          "source_rect": [
+            531,
+            143,
+            325,
+            297
+          ],
+          "anchors": {
+            "pivot": [
+              22,
+              32
+            ],
+            "core": [
+              23,
+              31
+            ],
+            "top": [
+              26,
+              14
+            ],
+            "bottom": [
+              7,
+              49
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_ash_fx",
+            "index": 2,
+            "file": "sprites/spr_boss_court_ash_fx/63afbbca-189f-5f40-bc8f-ceae2884a1bc.png",
+            "ink": [
+              0,
+              12,
+              42,
+              48
+            ]
+          },
+          "ink": [
+            2,
+            14,
+            43,
+            51
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/court_ash_fx/core/none/03.png",
+          "source_file": "quellen/court_ash_parts.png",
+          "source_rect": [
+            872,
+            98,
+            229,
+            371
+          ],
+          "anchors": {
+            "pivot": [
+              22,
+              32
+            ],
+            "core": [
+              19,
+              35
+            ],
+            "top": [
+              30,
+              14
+            ],
+            "bottom": [
+              13,
+              49
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_ash_fx",
+            "index": 3,
+            "file": "sprites/spr_boss_court_ash_fx/df3b1233-3045-58ff-821e-ad3c83f15a43.png",
+            "ink": [
+              10,
+              14,
+              32,
+              50
+            ]
+          },
+          "ink": [
+            11,
+            14,
+            33,
+            50
+          ]
+        }
+      ]
+    },
+    {
+      "actor": "court_ash_fx",
+      "action": "near",
+      "id": "court_ash_fx/near",
+      "directions": [
+        "none"
+      ],
+      "frames": 4,
+      "loop": false,
+      "frames_data": [
+        {
+          "direction": "none",
+          "index": 0,
+          "file": "frames/court_ash_fx/near/none/00.png",
+          "source_file": "quellen/court_ash_parts.png",
+          "source_rect": [
+            107,
+            1019,
+            107,
+            208
+          ],
+          "anchors": {
+            "pivot": [
+              22,
+              32
+            ],
+            "core": [
+              21,
+              31
+            ],
+            "top": [
+              27,
+              3
+            ],
+            "bottom": [
+              25,
+              60
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_ash_fx",
+            "index": 0,
+            "file": "sprites/spr_boss_court_ash_fx/67188649-824f-536c-87dc-5d73168ca7ca.png",
+            "ink": [
+              2,
+              0,
+              42,
+              60
+            ]
+          },
+          "overlay": "near",
+          "ink": [
+            7,
+            2,
+            38,
+            62
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 1,
+          "file": "frames/court_ash_fx/near/none/01.png",
+          "source_file": "quellen/court_ash_parts.png",
+          "source_rect": [
+            372,
+            1014,
+            107,
+            217
+          ],
+          "anchors": {
+            "pivot": [
+              22,
+              32
+            ],
+            "core": [
+              24,
+              32
+            ],
+            "top": [
+              31,
+              4
+            ],
+            "bottom": [
+              24,
+              59
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_ash_fx",
+            "index": 1,
+            "file": "sprites/spr_boss_court_ash_fx/3ec17256-efe2-5f0d-b1f5-ec40a5b594f0.png",
+            "ink": [
+              2,
+              2,
+              40,
+              60
+            ]
+          },
+          "overlay": "near",
+          "ink": [
+            8,
+            3,
+            37,
+            61
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 2,
+          "file": "frames/court_ash_fx/near/none/02.png",
+          "source_file": "quellen/court_ash_parts.png",
+          "source_rect": [
+            628,
+            1048,
+            151,
+            163
+          ],
+          "anchors": {
+            "pivot": [
+              22,
+              32
+            ],
+            "core": [
+              24,
+              22
+            ],
+            "top": [
+              29,
+              11
+            ],
+            "bottom": [
+              31,
+              52
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_ash_fx",
+            "index": 2,
+            "file": "sprites/spr_boss_court_ash_fx/63afbbca-189f-5f40-bc8f-ceae2884a1bc.png",
+            "ink": [
+              0,
+              12,
+              42,
+              48
+            ]
+          },
+          "overlay": "near",
+          "ink": [
+            3,
+            11,
+            42,
+            53
+          ]
+        },
+        {
+          "direction": "none",
+          "index": 3,
+          "file": "frames/court_ash_fx/near/none/03.png",
+          "source_file": "quellen/court_ash_parts.png",
+          "source_rect": [
+            919,
+            1032,
+            136,
+            183
+          ],
+          "anchors": {
+            "pivot": [
+              22,
+              32
+            ],
+            "core": [
+              21,
+              35
+            ],
+            "top": [
+              33,
+              14
+            ],
+            "bottom": [
+              9,
+              48
+            ]
+          },
+          "replaces": {
+            "sprite": "spr_boss_court_ash_fx",
+            "index": 3,
+            "file": "sprites/spr_boss_court_ash_fx/df3b1233-3045-58ff-821e-ad3c83f15a43.png",
+            "ink": [
+              10,
+              14,
+              32,
+              50
+            ]
+          },
+          "overlay": "near",
+          "ink": [
+            9,
+            14,
+            36,
+            50
+          ]
+        }
+      ]
     }
   ],
   "concepts": {
@@ -14546,7 +15907,9 @@
     "quellen/court_silk.png": 135,
     "quellen/court_silk_parts.png": 151,
     "quellen/court_glass.png": 72,
-    "quellen/court_glass_parts.png": 62
+    "quellen/court_glass_parts.png": 62,
+    "quellen/court_ash.png": 68,
+    "quellen/court_ash_parts.png": 69
   },
   "encounters": {
     "court_silk": {
@@ -16643,6 +18006,449 @@
           "contact_checked": true
         },
         "glass_dawn": {
+          "windup": 1,
+          "contact": 6,
+          "recovery": 7,
+          "contact_checked": true
+        }
+      },
+      "contact_reference": "Auslösung der aktiven Pose. Weitere Kontakte folgen den einzelnen Gefahren des Spiels."
+    },
+    "court_ash": {
+      "phase_order": [
+        [
+          "poses",
+          0
+        ],
+        [
+          "between",
+          0
+        ],
+        [
+          "poses",
+          1
+        ],
+        [
+          "between",
+          1
+        ],
+        [
+          "poses",
+          2
+        ],
+        [
+          "between",
+          2
+        ],
+        [
+          "poses",
+          3
+        ],
+        [
+          "between",
+          3
+        ]
+      ],
+      "preview": [
+        [
+          [
+            "court_ash_parts/pieces",
+            0,
+            -108,
+            -212,
+            47.0,
+            1
+          ],
+          [
+            "court_ash/poses",
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            "court_ash_parts/pieces",
+            2,
+            150,
+            -106,
+            -0.0,
+            1
+          ],
+          [
+            "court_ash_parts/pieces",
+            2,
+            -75,
+            -148,
+            -120.0,
+            1
+          ],
+          [
+            "court_ash_parts/pieces",
+            2,
+            -75,
+            -64,
+            -240.0,
+            1
+          ]
+        ],
+        [
+          [
+            "court_ash_parts/pieces",
+            0,
+            -108,
+            -205,
+            54.32,
+            1
+          ],
+          [
+            "court_ash/between",
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            "court_ash_parts/pieces",
+            2,
+            146,
+            -118,
+            -14.0,
+            1
+          ],
+          [
+            "court_ash_parts/pieces",
+            2,
+            -104,
+            -141,
+            -134.0,
+            1
+          ],
+          [
+            "court_ash_parts/pieces",
+            2,
+            -41,
+            -60,
+            -254.0,
+            1
+          ]
+        ],
+        [
+          [
+            "court_ash_parts/pieces",
+            0,
+            -108,
+            -200,
+            59.48,
+            1
+          ],
+          [
+            "court_ash/poses",
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            "court_ash_parts/pieces",
+            2,
+            132,
+            -129,
+            -28.0,
+            1
+          ],
+          [
+            "court_ash_parts/pieces",
+            2,
+            -127,
+            -131,
+            -148.0,
+            1
+          ],
+          [
+            "court_ash_parts/pieces",
+            2,
+            -5,
+            -58,
+            -268.0,
+            1
+          ]
+        ],
+        [
+          [
+            "court_ash_parts/pieces",
+            0,
+            -108,
+            -198,
+            60.96,
+            1
+          ],
+          [
+            "court_ash/between",
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            "court_ash_parts/pieces",
+            2,
+            111,
+            -138,
+            -42.0,
+            1
+          ],
+          [
+            "court_ash_parts/pieces",
+            2,
+            -143,
+            -121,
+            -162.0,
+            1
+          ],
+          [
+            "court_ash_parts/pieces",
+            2,
+            31,
+            -59,
+            -282.0,
+            1
+          ]
+        ],
+        [
+          [
+            "court_ash_parts/pieces",
+            0,
+            -108,
+            -201,
+            58.32,
+            1
+          ],
+          [
+            "court_ash/poses",
+            2,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            "court_ash_parts/pieces",
+            2,
+            84,
+            -146,
+            -56.0,
+            1
+          ],
+          [
+            "court_ash_parts/pieces",
+            2,
+            -150,
+            -109,
+            -176.0,
+            1
+          ],
+          [
+            "court_ash_parts/pieces",
+            2,
+            66,
+            -63,
+            -296.0,
+            1
+          ]
+        ],
+        [
+          [
+            "court_ash_parts/pieces",
+            0,
+            -108,
+            -207,
+            52.34,
+            1
+          ],
+          [
+            "court_ash/between",
+            2,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            "court_ash_parts/pieces",
+            2,
+            51,
+            -151,
+            -70.0,
+            1
+          ],
+          [
+            "court_ash_parts/pieces",
+            2,
+            -148,
+            -98,
+            -190.0,
+            1
+          ],
+          [
+            "court_ash_parts/pieces",
+            2,
+            96,
+            -69,
+            -310.0,
+            1
+          ]
+        ],
+        [
+          [
+            "court_ash_parts/pieces",
+            0,
+            -108,
+            -214,
+            44.79,
+            1
+          ],
+          [
+            "court_ash/poses",
+            3,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            "court_ash_parts/pieces",
+            2,
+            16,
+            -154,
+            -84.0,
+            1
+          ],
+          [
+            "court_ash_parts/pieces",
+            2,
+            -137,
+            -86,
+            -204.0,
+            1
+          ],
+          [
+            "court_ash_parts/pieces",
+            2,
+            121,
+            -78,
+            -324.0,
+            1
+          ]
+        ],
+        [
+          [
+            "court_ash_parts/pieces",
+            0,
+            -108,
+            -221,
+            37.89,
+            1
+          ],
+          [
+            "court_ash/between",
+            3,
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            "court_ash_parts/pieces",
+            2,
+            -21,
+            -154,
+            -98.0,
+            1
+          ],
+          [
+            "court_ash_parts/pieces",
+            2,
+            -118,
+            -76,
+            -218.0,
+            1
+          ],
+          [
+            "court_ash_parts/pieces",
+            2,
+            139,
+            -88,
+            -338.0,
+            1
+          ]
+        ]
+      ],
+      "preview_ms": 135,
+      "pieces": [
+        "Schleier",
+        "Flamme",
+        "Glutrose",
+        "Komet"
+      ],
+      "layers": [
+        "far",
+        "core",
+        "near"
+      ],
+      "attacks": {
+        "ash_step": {
+          "windup": 1,
+          "contact": 6,
+          "recovery": 7,
+          "contact_checked": true
+        },
+        "ash_turn": {
+          "windup": 1,
+          "contact": 6,
+          "recovery": 7,
+          "contact_checked": true
+        },
+        "ash_bloom": {
+          "windup": 1,
+          "contact": 6,
+          "recovery": 7,
+          "contact_checked": true
+        },
+        "ash_train": {
+          "windup": 1,
+          "contact": 6,
+          "recovery": 7,
+          "contact_checked": true
+        },
+        "ash_waltz": {
+          "windup": 1,
+          "contact": 6,
+          "recovery": 7,
+          "contact_checked": true
+        },
+        "ash_coal": {
+          "windup": 1,
+          "contact": 6,
+          "recovery": 7,
+          "contact_checked": true
+        },
+        "ash_kiss": {
+          "windup": 1,
+          "contact": 6,
+          "recovery": 7,
+          "contact_checked": true
+        },
+        "ash_ribbon": {
+          "windup": 1,
+          "contact": 6,
+          "recovery": 7,
+          "contact_checked": true
+        },
+        "ash_vow": {
           "windup": 1,
           "contact": 6,
           "recovery": 7,

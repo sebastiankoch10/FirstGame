@@ -9,6 +9,10 @@ updated: 2026-12-14
 - Die Prototypen vom 29.11. und das Werkzeug `Audio/Sources/build_level1_music.py` sind entfernt, ebenso der Pfad in `art_paths.py`. Hörprobe offen.
 - `sounds/mus_fg_level1_*`, `Audio/README.md`, [[Audio]], [[DECISIONS]], [[Bugs & Ideen]], [[HANDOFF]].
 
+### 2026-12-14 · Codex · K66 · Aschebraut
+- Die Aschebraut dreht sich aus der Arabeske über die Pirouette in die offene Haltung. Ein Schleierteil schwingt hinter der Figur und drei Glutrosen kreisen davor. Lieferung 5 in `FirstGame_ArtPack/probe_tempel_2026-12/`.
+- `tests/tools/art/temple_*`, [[Tests & QA]], [[HANDOFF]], [[Bugs & Ideen]].
+
 ### 2026-12-14 · Codex · K66 · Glasheilige
 - Die Glasheilige hebt die Arme, zeigt zur Seite und öffnet die Hände. Der Heiligenschein dreht sich hinter dem Kopf. Fünf Glasspitzen auf jeder Seite bilden den Fächer. Lieferung 4 in `FirstGame_ArtPack/probe_tempel_2026-12/`.
 - `tests/tools/art/temple_*`, [[Tests & QA]], [[HANDOFF]], [[Bugs & Ideen]].
