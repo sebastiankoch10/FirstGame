@@ -4,6 +4,10 @@ updated: 2026-12-14
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-14 · Claude · K67 · Stilentscheidung nach der Probe, Plan
+- Nach dem Spielen der Probe wählt der Nutzer die Machart der Arkanistin A (Pixel-Art) für das ganze Spiel. Übernommen werden die neuen Gegner und Bosse der Probe.
+- Doku: [[Leitbild]] G8, [[Visuelles Leitbild & Animation]] 4.4 und neu 4.5, [[Roadmap & Vertical Slice]] K66 und K67 (Plan), [[DECISIONS]], [[Bugs & Ideen]] K66 (1), HANDOFF.
+
 ### 2026-12-14 · Claude · K66 · Tempel (Probe) eingebaut
 - Neues Probelevel (Index 9, Klon von Level 2) im neuen Grafikstandard: Welt in 1920×1080, alles gefiltert, gemalte Lieferung von Codex im Maßstab 0,5. Es gibt dort den Laubpavian, die drei Hofbosse mit gemalten Posen und Effekten, sechs Fähigkeiten als weiche Punkte und weiche Schadenszahlen. Die Arkanistin, Elemente, Waldrollen, Wächter und Ausrüstung am Boden sind dort aus.
 - Geänderte Dateien:
