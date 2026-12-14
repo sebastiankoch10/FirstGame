@@ -1,13 +1,14 @@
 ---
 tags: [handoff, status]
-updated: 2026-12-13
+updated: 2026-12-14
 agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 13.12.2026** · K62 „Fähigkeiten“: **Pakete Fläche, Nova, Beschwörung, Geschoss, Fächer, Strahl, Kette, Regen, Wirbel, Welle, Aura, Schild, Begleiter, Schritt und Wall sind gebaut** (15 von 15). Nicht abgenommen, erste Werte ungetestet. Der Bau von K62 ist damit abgeschlossen.
+**Zuletzt dran: Claude, 14.12.2026** · K62 „Fähigkeiten“: **Pakete Fläche, Nova, Beschwörung, Geschoss, Fächer, Strahl, Kette, Regen, Wirbel, Welle, Aura, Schild, Begleiter, Schritt und Wall sind gebaut** (15 von 15). Nicht abgenommen, erste Werte ungetestet. Der Bau von K62 ist damit abgeschlossen.
 
 ## Als Nächstes
+- **Klänge neu aus echten Aufnahmen (Nutzer 14.12., K63):** Plan vorgelegt, wartet auf das OK und die Antworten des Nutzers; Kern in [[Roadmap & Vertical Slice]] K63. Bau danach in einer neuen Sitzung, in einem Zug.
 - **Abnahme im Spiel durch den Nutzer:** alle 15 Formen im Testraum ansehen; zuletzt neu: Wall (Vergeltung, Stichflamme, Eisigel, Racheblitz, Hebewind, Sühne, Seelenpfand). Weiteres ist nicht beauftragt.
 - **Code aufräumen (später, Nutzer 12.12.):** nur tote Funktionen und Ressourcen; eigener Auftrag.
 - **Prüfer:** für K62 lief seit dem 13.12. kein `visual-qa`, `qa` einmal je Paket auf dem günstigeren Modell (Nutzer 13.12.). Außerhalb von K62 gilt AGENTS.md unverändert.

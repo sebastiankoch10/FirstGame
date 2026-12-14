@@ -1,8 +1,12 @@
 ---
 tags: [log]
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
+
+### 2026-12-14 · Claude · K63 Klänge aus echten Aufnahmen: Auftrag und Plan eingetragen
+- Auftrag des Nutzers vom 14.12. und der vorgelegte Plan stehen in [[Roadmap & Vertical Slice]] K63; nichts gebaut, nichts heruntergeladen. Dazu der Nachtrag Blitzschneise (Tabelle in [[Formen & Elemente]]).
+- Dateien: `docs/Design/Roadmap & Vertical Slice.md`, `docs/HANDOFF.md`, `docs/LOG.md`.
 
 ### 2026-12-13 · Claude · K62 Paket Wall: sieben eigene Fähigkeiten
 - Wall hat je Element eine eigene Fähigkeit: Vergeltung (ohne), Stichflamme, Eisigel, Racheblitz, Hebewind, Sühne, Seelenpfand; Erde bleibt der Dornenwall. Eigene IDs 740–743, 745, 746, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
