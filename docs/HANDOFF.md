@@ -5,10 +5,10 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 14.12.2026** · K66: Der Tempel (Probe) ist eingebaut und ausgewertet. Als Nächstes kommt K67; der Plan wartet auf das OK. Kein Push.
+**Zuletzt dran: Claude, 14.12.2026** · K66: Der Tempel (Probe) ist eingebaut und ausgewertet. K67 ist bestätigt, der Auftrag an Codex liegt vor (`FirstGame_ArtPack/AUFTRAG_CODEX_PIXEL_UMSTELLUNG_2026-12.md`); der Einbau wartet auf Codex. Kein Push.
 
 ## Stand
-- **Entscheidung nach der Probe (Nutzer 14.12. abends):** Das ganze Spiel bekommt die Machart der Arkanistin A: Pixel-Art mit fester Palette je Figur und harten Kanten, in ihrer Pixelgröße. Der gemalte Stil wird nicht übernommen, die neuen Gegner und Bosse schon. Soll: [[Visuelles Leitbild & Animation]] 4.5. Plan mit Fragen: [[Roadmap & Vertical Slice]] K67. Codex setzt die gemalten Bilder um, Claude baut danach ein und räumt die Probe ab.
+- **Entscheidung nach der Probe (Nutzer 14.12. abends):** Das ganze Spiel bekommt die Machart der Arkanistin A: Pixel-Art mit fester Palette je Figur und harten Kanten, in ihrer Pixelgröße. Der gemalte Stil wird nicht übernommen, die neuen Gegner und Bosse schon. Soll: [[Visuelles Leitbild & Animation]] 4.5. Plan bestätigt, alle Empfehlungen angenommen: [[Roadmap & Vertical Slice]] K67. Codex setzt die gemalten Bilder um, Claude baut danach ein und räumt die Probe ab.
 - **K66 (Claude):** Das neue Probelevel „Tempel (Probe)“ steht als vierte Spalte im Kampagnenmenü. Es hat den Level-Index 9 und ist ein Klon von Level 2 mit gleichen Werten. Soll: [[Roadmap & Vertical Slice]] K66 und [[Visuelles Leitbild & Animation]] 4.4. Ist: [[Level & Welten]] „Tempel (Probe) · K66“.
   - Die Welt wird in 1920×1080 gezeichnet und überall gefiltert. Die gemalten Bilder von Codex erscheinen im Maßstab 0,5 ([[Rendering & Pixelraster]]). Die scharfe Ebene aus K65 ist in der Probe aus.
   - Gegner ist nur der Laubpavian mit acht Bildern Schlag. Bosse: Seidenkönigin, Glasheilige und Aschebraut mit gemalten Posen, Übergängen, Teilen und Effekten in drei Ebenen ([[Bosse]]).
