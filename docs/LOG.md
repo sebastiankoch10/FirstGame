@@ -4,6 +4,10 @@ updated: 2026-12-14
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-14 · Claude · Neuer Grafikstandard: Wahl des Nutzers, Probelevel K66
+- Nach dem Schärfe-Vergleich wählt der Nutzer den gemalten Standard in Bildschirmauflösung für alles, zuerst erprobt in einem neuen Level. K65 ruht und geht darin auf. Der Plan für K66 folgt in einer neuen Sitzung.
+- Dateien: `docs/Design/Leitbild.md` (G8), `docs/DECISIONS.md`, `docs/Design/Roadmap & Vertical Slice.md` (K65, K66), `docs/LOG.md`.
+
 ### 2026-12-14 · Claude · Prüfer nur auf dem günstigen Modell, K65 Antworten
 - Nutzer: kein Prüfer läuft mehr auf einem teuren Modell; `model: sonnet` fest in beiden Claude-Prüfern, Regel in AGENTS.md. K65: Optiken zusätzlich wählbar; Schärfe und Morgenstern noch offen (Vergleichsbild gezeigt).
 - Dateien: `AGENTS.md`, `.claude/agents/qa.md`, `.claude/agents/visual-qa.md`, `docs/Design/Roadmap & Vertical Slice.md`, `docs/LOG.md`.
