@@ -33,6 +33,8 @@ Drei Spielstände mit automatischem Speichern, die Erfahrung des Spielstands (Ko
 - **Konto:** Die Erfahrung gilt für alle Klassen; jede Klasse gibt die Punkte in ihrem eigenen Baum aus.
 - **Testkopien, Testmodus, Review:** kein Lesen oder Schreiben von Dateien. Umbenannte Testkopien beginnen jeden Lauf mit leerem Konto im Speicher (reproduzierbar); Testmodus und Review lassen das Konto unberührt.
 
+- **Levelwahl mit Probe (K66, 14.12.2026):** Rechts neben Akt 3 steht eine vierte Spalte „Probe“ mit „Tempel (Probe)“. Sie ist immer frei und zählt nicht zur Kampagne. Mit der Arkanistin weist die Wahl einen Hinweis ab (`probe_class_ok`). Die Detailkarte ist so breit wie alle vier Spalten.
+
 ## Abhängigkeiten
 [[Talente]] · [[Elemente]] · [[UI, HUD & Menüs]] · [[Spielablauf & Zustände]] · [[Tests & QA]]
 

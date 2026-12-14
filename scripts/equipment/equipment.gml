@@ -199,6 +199,7 @@ function equipment_receive(_item) {
     return true;
 }
 function equipment_drop(_x,_y,_item) {
+    if(probe_on())return; // the items on the floor are pixel art: none in the probe level (scripts/probe_level)
     var cfg=equipment_config();
     if(array_length(global.equipment_drops)>=cfg.max_world_drops)array_delete(global.equipment_drops,0,1);
     array_push(global.equipment_drops,{x:clamp(_x,24,room_width-24),y:clamp(_y,24,room_height-24),item:_item,age:0,blocked:false});

@@ -24,7 +24,9 @@ function player_look_label(_class,_alt) {
     return "Aschenpilger";
 }
 /// True for the painted looks, which the sharp layer draws at the resolution of the output.
-function player_look_fine(_actor,_alt) {return _alt && (_actor=="hero" || _actor=="ranger" || _actor=="samurai");}
+function player_look_painted(_actor) {return _actor=="hero" || _actor=="ranger" || _actor=="samurai";}
+/// The painted look goes to the sharp layer; in the probe level the world layer itself is drawn at full size.
+function player_look_fine(_actor,_alt) {return _alt && player_look_painted(_actor) && !probe_on();}
 /// Texture group of a new look (prefetched at the start of a run).
 function player_look_group(_actor) {
     switch(_actor){case "ranger":return "Figur_Alt_Waldlaeufer";case "samurai":return "Figur_Alt_Samurai";case "arcanist":return "Figur_Alt_Arkanistin";}
@@ -55,7 +57,7 @@ function player_alt_asset(_actor,_action,_direction,_stage=1,_hit=0,_moving=fals
         else if(_actor=="samurai" && _moving && k>=4 && k<=6)_action+="_run";
     }
     var d=player_drawn_direction(_direction);
-    return {sprite:player_artpack_sprite("spr_alt_"+_actor+"_"+_action+"_"+d.dir),mirror:d.mirror,size:player_look_fine(_actor,true) ? ALT_SCALE : 1,hit:hk,action:_action,dir:d.dir};
+    return {sprite:player_artpack_sprite("spr_alt_"+_actor+"_"+_action+"_"+d.dir),mirror:d.mirror,size:player_look_painted(_actor) ? ALT_SCALE : 1,hit:hk,action:_action,dir:d.dir};
 }
 /// Portrait of a class in its chosen look for the menus: sprite, scale factor against the classic figure, smooth.
 function player_portrait(_class) {
@@ -81,7 +83,7 @@ function player_body_draw() {
     if(!sprite_exists(spr)){show_error("ObjectPlayer has no valid ArtPack draw sprite",true);return;}
     var life=player_motion_life();
     // Graphics overhaul: rim light in the colour of the strongest light and a white hit flash (fx_character)
-    var fx_on=fx_char_begin(id,spr,xs,visual_fine ? 1/ALT_SCALE : 1);
+    var fx_on=fx_char_begin(id,spr,xs,visual_size<1 ? 1/visual_size : 1);
     // the Samurai phases through her dodge: the figure turns pale while the afterimages trail her (user order 29.11.2026: a quick phase step instead of a roll)
     var pa=(visual_actor=="samurai" && dodge_timer>0 && hp>0) ? .68 : 1;
     draw_sprite_ext(spr,fr,x,y-jump_height,xs*life.sx,ys*life.sy,life.rot,c_white,pa);

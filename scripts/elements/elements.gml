@@ -237,7 +237,8 @@ function element_clouds_draw() {
     gpu_set_blendmode(bm_add);
     // soft halo of the larger clouds
     with(ObjectElementParticle)if(cloud_n>=10 && x>r.left && x<r.right && y>r.top && y<r.bottom)hz_soft_glow(x,y-6,cloud_r*2.2,cloud_c1,.16+.2*cloud_pulse);
-    draw_primitive_begin(pr_trianglelist);
+    var soft=probe_on(); // the probe level: the painted light points of Codex (scripts/probe_level), no grid
+    if(!soft)draw_primitive_begin(pr_trianglelist);
     with(ObjectElementParticle) {
         if(x<r.left || x>r.right || y<r.top || y>r.bottom)continue;
         cloud_pulse=max(0,cloud_pulse-.04);
@@ -248,16 +249,17 @@ function element_clouds_draw() {
             var qx=x+lengthdir_x(rr,h1*360+t*turn),qy=y-6+lengthdir_y(rr*.7,h1*360+t*turn);
             if(pull>0){var lead=clamp(pull*1.7-k/n,0,1);lead=lead*lead*.9;qx=lerp(qx,px,lead);qy=lerp(qy,py,lead);}
             var sz=(k mod 3==0) ? 2 : 1,col=(k mod 4==0) ? cloud_c2 : cloud_c1;
+            if(soft){probe_point_draw(qx+sz*.5,qy+sz*.5,(k mod 4==0) ? 7 : element,sz==2);continue;}
             qx=round(qx);qy=round(qy);
             draw_vertex_colour(qx,qy,col,1);draw_vertex_colour(qx+sz,qy,col,1);draw_vertex_colour(qx,qy+sz,col,1);
             draw_vertex_colour(qx+sz,qy,col,1);draw_vertex_colour(qx+sz,qy+sz,col,1);draw_vertex_colour(qx,qy+sz,col,1);
         }
         // small batches: one primitive with many thousand vertices made the runner crash on exit (regression and world
         // suites, 29.11.2026: all checks passed, then an access violation while the process shut down)
-        batch+=n*6;if(batch>=480){draw_primitive_end();draw_primitive_begin(pr_trianglelist);batch=0;}
+        if(!soft){batch+=n*6;if(batch>=480){draw_primitive_end();draw_primitive_begin(pr_trianglelist);batch=0;}}
         budget-=n;if(budget<=0)break;
     }
-    draw_primitive_end();
+    if(!soft)draw_primitive_end();
     gpu_set_blendmode(bm_normal);draw_set_alpha(1);draw_set_color(c_white);
 }
 /// Small cloud as the sign of an element in the HUD (five points in its colours, no symbol).

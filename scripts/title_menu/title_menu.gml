@@ -100,20 +100,21 @@ function title_slots_step() {
         menu_mode="main";menu_index=0;
     }
 }
-/// Level choice: three acts side by side, three levels each. A level opens with the end boss of the level before.
+/// Level choice: three acts side by side, three levels each, and the probe level in a fourth column (K66). A level
+/// opens with the end boss of the level before; the probe is always open.
 function title_level_rect(_i) {
-    var gw=display_get_gui_width(),cw=300,gap=24,x0=(gw-(cw*3+gap*2))/2;
-    return {x:x0+(_i div 3)*(cw+gap),y:214+(_i mod 3)*96,w:cw,h:82};
+    var gw=display_get_gui_width(),cols=level_count()>9 ? 4 : 3,cw=cols>3 ? 280 : 300,gap=cols>3 ? 20 : 24,x0=(gw-(cw*cols+gap*(cols-1)))/2;
+    return {x:x0+min(_i div 3,cols-1)*(cw+gap),y:214+(_i>=9 ? 0 : _i mod 3)*96,w:cw,h:82};
 }
 function title_levels_step() {
     var n=level_count(),mx=ui_mx(),my=ui_my(),click=mouse_check_button_pressed(mb_left) || pad_pressed("click"),hover=-1,previous=menu_index;
     menu_index=clamp(menu_index,0,n-1);
-    var act=menu_index div 3,st=menu_index mod 3;
-    if(keyboard_check_pressed(vk_up) || keyboard_check_pressed(ord("W")) || pad_pressed("up"))st=(st+2) mod 3;
-    if(keyboard_check_pressed(vk_down) || keyboard_check_pressed(ord("S")) || pad_pressed("down"))st=(st+1) mod 3;
-    if(keyboard_check_pressed(vk_left) || keyboard_check_pressed(ord("A")) || pad_pressed("left"))act=(act+2) mod 3;
-    if(keyboard_check_pressed(vk_right) || keyboard_check_pressed(ord("D")) || pad_pressed("right"))act=(act+1) mod 3;
-    menu_index=clamp(act*3+st,0,n-1);
+    var cols=n>9 ? 4 : 3,act=min(menu_index div 3,cols-1),st=act==3 ? 0 : menu_index mod 3;
+    if(act<3 && (keyboard_check_pressed(vk_up) || keyboard_check_pressed(ord("W")) || pad_pressed("up")))st=(st+2) mod 3;
+    if(act<3 && (keyboard_check_pressed(vk_down) || keyboard_check_pressed(ord("S")) || pad_pressed("down")))st=(st+1) mod 3;
+    if(keyboard_check_pressed(vk_left) || keyboard_check_pressed(ord("A")) || pad_pressed("left"))act=(act+cols-1) mod cols;
+    if(keyboard_check_pressed(vk_right) || keyboard_check_pressed(ord("D")) || pad_pressed("right"))act=(act+1) mod cols;
+    menu_index=clamp(act==3 ? 9 : act*3+st,0,n-1);
     for(var i=0;i<n;i++){var r=title_level_rect(i);if(point_in_rectangle(mx,my,r.x,r.y,r.x+r.w,r.y+r.h))hover=i;}
     if(hover>=0 && (ui_pointer_moved() || click))menu_index=hover;
     fg_audio_hover(previous,menu_index);
@@ -123,25 +124,27 @@ function title_levels_step() {
 function title_levels_draw() {
     var gw=display_get_gui_width(),gh=display_get_gui_height(),n=level_count(),cleared=savegame_state().cleared;
     title_heading("LEVEL",gh*.11);
-    for(var a=0;a<3;a++){var r0=title_level_rect(a*3);mv3_ribbon(r0.x,r0.y-36,r0.w,"Akt "+string(a+1),26);}
+    for(var a=0;a<min(4,ceil(n/3));a++){var r0=title_level_rect(a*3);mv3_ribbon(r0.x,r0.y-36,r0.w,a<3 ? "Akt "+string(a+1) : "Probe",26);}
     for(var i=0;i<n;i++) {
-        var r=title_level_rect(i),d=level_def(i),open=campaign_unlocked(i),done=i<cleared,on=i==menu_index;
+        var r=title_level_rect(i),d=level_def(i),open=campaign_unlocked(i),probe=level_is_probe(i),done=!probe && i<cleared,on=i==menu_index;
         mv3_button(r.x,r.y,r.w,r.h,"",!open ? 3 : (on ? 2 : (mv3_hover(r.x,r.y,r.w,r.h) ? 1 : 0)),1);
         var ink=on && open ? c_white : (open ? mv3_col("ink") : mv3_col("ink_soft"));
-        mv3_text(r.x+16,r.y+10,"Level "+string(d.stage),ink,1.15);
-        mv3_text(r.x+r.w-14,r.y+10,done ? "Geschafft" : (open ? (i<=cleared ? "Frei" : "Test") : "Gesperrt"),done ? (on ? mv3_col("gold_light") : mv3_col("green")) : ink,.85,fa_right);
+        mv3_text(r.x+16,r.y+10,probe ? "Neuer Standard" : "Level "+string(d.stage),ink,1.15);
+        mv3_text(r.x+r.w-14,r.y+10,done ? "Geschafft" : (open ? ((probe || i<=cleared) ? "Frei" : "Test") : "Gesperrt"),done ? (on ? mv3_col("gold_light") : mv3_col("green")) : ink,.85,fa_right);
         mv3_text(r.x+16,r.y+38,d.world_name,ink,.85);
         mv3_text(r.x+16,r.y+58,"Gegner x"+string_format(d.hp_mult,0,2)+" Leben   x"+string_format(d.damage_mult,0,2)+" Schaden",on && open ? mv3_col("gold_light") : mv3_col("ink_soft"),.75);
         var w=d.elements;for(var e=0;e<array_length(w);e++){var ei=element_index(w[e][0]);if(ei>=0)mv3_crystal(r.x+r.w-22-e*20,r.y+66,7,element_color(ei,1));}
     }
     // details of the chosen level
-    var d=level_def(clamp(menu_index,0,n-1)),px=(gw-948)/2,py=214+3*96+14,pw=948,ph=gh-py-34,spr=asset_get_index(d.preview);
+    var c0=title_level_rect(0),c1=title_level_rect(n-1),d=level_def(clamp(menu_index,0,n-1)),px=c0.x,py=214+3*96+14,pw=c1.x+c1.w-c0.x,ph=gh-py-34,spr=asset_get_index(d.preview);
     mv3_card(px,py,pw,ph);
     var tx=px+20;
     if(sprite_exists(spr)){var sc=min(180/sprite_get_width(spr),(ph-24)/sprite_get_height(spr));draw_sprite_ext(spr,0,px+14+sprite_get_xoffset(spr)*sc,py+12+sprite_get_yoffset(spr)*sc,sc,sc,0,c_white,1);tx=px+14+sprite_get_width(spr)*sc+18;}
     mv3_text(tx,py+12,d.label+": "+d.world_name,mv3_col("ink"),1.1);
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink_soft"));
-    ui_text_ext(tx,py+38,campaign_unlocked(d.index) ? d.desc+" 30 Minuten, drei Hauptbosse; der Endboss oeffnet das naechste Level." : "Gesperrt: Erst den Endboss von "+level_def(d.index-1).label+" besiegen.",18,(px+pw-tx-20)/.85,.85);
+    var txt=level_is_probe(d.index) ? d.desc+" 30 Minuten, Gegner wie in Level 2; keine Wertung fuer die Kampagne."+(probe_class_ok(global.selected_character) ? "" : " Die Arkanistin hat noch kein Aussehen im neuen Standard.")
+        : (campaign_unlocked(d.index) ? d.desc+" 30 Minuten, drei Hauptbosse; der Endboss oeffnet das naechste Level." : "Gesperrt: Erst den Endboss von "+level_def(d.index-1).label+" besiegen.");
+    ui_text_ext(tx,py+38,txt,18,(px+pw-tx-20)/.85,.85);
     draw_set_alpha(1);draw_set_color(c_white);draw_set_halign(fa_left);draw_set_valign(fa_top);
 }
 function title_talents_open() {

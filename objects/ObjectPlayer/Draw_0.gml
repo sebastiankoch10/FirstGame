@@ -41,7 +41,13 @@ if (jump_height > 0 && !level_actor_room()) {
 // pixel grid (scripts/fine_layer): here only what lies around them.
 var fox_front=visual_actor=="arcanist" && fox_in_front();
 if(visual_actor=="arcanist" && !fox_front)fox_draw(); // her fox behind her (scripts/arcanist_fox)
-if(!visual_fine)player_body_draw();
+if(!visual_fine) {
+    // the probe level draws the painted look here, in the world layer at full size (scripts/probe_level)
+    var painted=visual_size<1;
+    if(painted){fine_decoy_draw(id);w3_up(x,y);if(visual_actor=="hero")alt_flail_draw(false);}
+    player_body_draw();
+    if(painted && visual_actor=="hero")alt_flail_draw(true);
+}
 if(fox_front)fox_draw(); // the fox in front of her
 
 player_health_draw();

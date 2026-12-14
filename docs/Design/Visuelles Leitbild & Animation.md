@@ -225,15 +225,16 @@ Gilt im Probelevel ([[Roadmap & Vertical Slice]] K66); alle übrigen Level folge
 - **Inhalt der Probe:**
   - Welt: der Tempel (Level 2).
   - Spielfiguren: Held, Waldläufer und Samurai in den Optiken C mit ihren Startwaffen. Der Morgenstern ist vorerst nur Aussehen.
-  - Fähigkeiten: drei aktive und drei passive, im Bau ausgewählt.
+  - Fähigkeiten: drei aktive und drei passive, im Bau ausgewählt (14.12.): Geschoss, Strahl und Nova, Aura, Schild und Wall. Alle sind neutral und nur aus der Schwarmtechnik gebaut, die hier weiche Punkte zeichnet. Ohne Element gibt es keine Reaktionen, denn deren Bilder sind Pixel-Art.
   - Gegner: ein neues Hordenmonster und die Bosse Seidenkönigin, Glasheilige und Aschebraut mit ihrer Spiellogik aus K64.
-  - Kleinteile: Truhen, Erfahrung, Münzen und Aufnahmen; dazu Schatten, Lebensbalken und Schadenszahlen.
+  - Kleinteile: Truhen, Erfahrung, Münzen und Aufnahmen; dazu Schatten, Lebensbalken und Schadenszahlen. Münzen fallen im Spiel derzeit nicht. Die Schadenszahlen nutzen eine glatte Schrift.
   - Menüs und Anzeigen bleiben in der Probe unverändert; über sie entscheidet der Nutzer danach.
 - **Effekte** bleiben aus Stücken im Raum mit den Ebenen fern, Kern und nah gebaut (8.3, 8.4), nur ohne Raster.
 - **Licht:** Die Bilder tragen weiches Oberlicht ohne harte farbige Lichtkanten und ohne gemalten Bodenschatten. Licht, Schatten und Farbstimmung legt das Spiel darüber.
 - **Arbeitsteilung:**
   - Codex zeichnet Monster, Bosse, deren Angriffsformen und die Kleinteile (Auftrag `FirstGame_ArtPack/AUFTRAG_CODEX_PROBELEVEL_TEMPEL_2026-12.md`).
-  - Claude baut Zeichenebene, Licht, Farben, Ebenen, Einbau und die Techniken der Fähigkeiten (Ausnahme vom 09.12.). Die Konzeptbilder für alle Fähigkeiten der Probe legt Claude einmal gesammelt vor.
+  - **Präzisierung 14.12.2026 (Nutzer):** Boss-Attacken sind immer 3D, nicht gemalt ([[Boss-Design]] E3). Die gemalten Effektstücke der Lieferung bleiben am Bosskörper. Die Pixel-Gefahren aus Code bleiben bis zur 3D-Fassung unverändert.
+  - Claude baut Zeichenebene, Licht, Farben, Ebenen, Einbau und die Techniken der Fähigkeiten (Ausnahme vom 09.12.). ~~Die Konzeptbilder für alle Fähigkeiten der Probe legt Claude einmal gesammelt vor.~~ Ersetzt am 14.12.: Der Nutzer wollte alles sofort umgesetzt haben; die Probe selbst dient zur Abnahme ([[DECISIONS]]).
 
 ## 5. Animationsqualität: Anforderungen (Soll)
 

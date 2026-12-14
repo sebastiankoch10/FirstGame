@@ -45,16 +45,16 @@ function boss_test_request(_boss,_minute,_class,_seed,_ability=-1,_random_build=
     return {boss:chosen,minute:minute,class_name:actor,seed:seed,ability:_ability,random_build:_random_build,difficulty_multiplier:clamp(_difficulty,.5,2),unlock:_unlock>0 ? clamp(_unlock,3,9) : 0};
 }
 /// _talents: talent preset of the test (0 none, 1-3 the points at the end of act 1-3, 4 every node; talent_test_preset).
-function boss_test_start(_boss="storm_warden",_minute=30,_class="Sword",_seed=1337,_ability=-1,_random_build=false,_difficulty=1,_unlock=0,_talents=0) {
+function boss_test_start(_boss="storm_warden",_minute=30,_class="Sword",_seed=1337,_ability=-1,_random_build=false,_difficulty=1,_unlock=0,_talents=0,_level=-1) {
     if(!boss_test_enabled())return false;
     var request=boss_test_request(_boss,_minute,_class,_seed,_ability,_random_build,_difficulty,_unlock);if(!is_struct(request))return false;
-    global.test_restart_request={kind:"boss",args:[request.boss,request.minute,request.class_name,request.seed,_ability,_random_build,_difficulty,_unlock,_talents]};request.talents=_talents;
+    global.test_restart_request={kind:"boss",args:[request.boss,request.minute,request.class_name,request.seed,_ability,_random_build,_difficulty,_unlock,_talents,_level]};request.talents=_talents;
     var existing=variable_global_exists("boss_test") && is_struct(global.boss_test) && global.boss_test.active;
     request.restore_character=existing ? global.boss_test.restore_character : (variable_global_exists("selected_character") ? global.selected_character : "Sword");
     request.restore_level=existing ? global.boss_test.restore_level : (variable_global_exists("selected_level") ? global.selected_level : 0);
     global.boss_test_pending=request;global.selected_character=request.class_name;global.selected_level=0;
     // a boss of one world (the hydra) is tested in its level, every other one in level 1 (the 2D forest is gone, 09.12.2026)
-    var lv=max(0,boss_test_level(request.boss));global.selected_level=lv;
+    var lv=_level>=0 ? _level : max(0,boss_test_level(request.boss));global.selected_level=lv; // _level: e.g. the probe level (K66)
     // already in that level with all gates open: start at once in the same room (restart inside a test, regression)
     if(room==RoomWorld3D && instance_exists(ObjectPlayer) && w3_on() && w3_level().key==w3_level_key(lv) && array_length(global.w3.gates_shut)==0){reset_round();return boss_test_pending_start();}
     global.menu_transition_lock=true;reset_round();level_enter(lv);return true;
@@ -124,7 +124,7 @@ function test_restart() {
     if(!variable_global_exists("boss_test") || !is_struct(global.boss_test) || !global.boss_test.active)return false;
     if(!variable_global_exists("test_restart_request") || !is_struct(global.test_restart_request))return false;
     var r=global.test_restart_request;global.game_over=false;global.game_paused=false;global.normal_pause_active=false;global.pause_initialized=false;
-    if(r.kind=="boss")return boss_test_start(r.args[0],r.args[1],r.args[2],r.args[3],r.args[4],r.args[5],r.args[6],r.args[7],r.args[8]);
+    if(r.kind=="boss")return boss_test_start(r.args[0],r.args[1],r.args[2],r.args[3],r.args[4],r.args[5],r.args[6],r.args[7],r.args[8],array_length(r.args)>9 ? r.args[9] : -1);
     if(r.kind=="run")return run_test_start(json_parse(json_stringify(r.s)),variable_struct_exists(r,"lead") ? r.lead : 0);
     if(r.kind=="scene")return scene_test_start(json_parse(json_stringify(r.s)));
     if(r.kind=="room")return troom_start(json_parse(json_stringify(r.s)));
@@ -298,7 +298,7 @@ function run_test_gear(_minute) {return _minute<6 ? 0 : (_minute<14 ? 1 : (_minu
 /// _lead: seconds before the start minute (the direct start of the change of the forest begins at 24:50).
 function run_test_start(_s,_lead=0) {
     if(!boss_test_enabled())return false;
-    var actor=_s.class_name;if(actor=="random"){var classes=["Sword","Mage","Ranger"];actor=classes[irandom(2)];}
+    var actor=_s.class_name;if(actor=="random"){var classes=["Sword","Mage","Ranger"];actor=classes[irandom(2)];}actor=probe_test_class(_s.level,actor);
     var existing=variable_global_exists("boss_test") && is_struct(global.boss_test) && global.boss_test.active;
     test_restart_remember("run",_s,actor);global.test_restart_request.lead=_lead;
     global.boss_test_pending={scene:true,run:true,level:_s.level,minute:clamp(_s.run_minute,0,29),class_name:actor,seed:_s.seed,build:_s.build==2 ? 2 : 1,
@@ -331,7 +331,7 @@ function run_test_apply(_r) {
 /// Free scene (development): any level, minute, class, build, one extra spell at a chosen level, a full equipment set.
 function scene_test_start(_s) {
     if(!boss_test_enabled())return false;
-    var actor=_s.class_name;if(actor=="random"){var classes=["Sword","Mage","Ranger"];actor=classes[irandom(2)];}
+    var actor=_s.class_name;if(actor=="random"){var classes=["Sword","Mage","Ranger"];actor=classes[irandom(2)];}actor=probe_test_class(_s.level,actor);
     var existing=variable_global_exists("boss_test") && is_struct(global.boss_test) && global.boss_test.active;
     var spells=scene_test_spells();test_restart_remember("scene",_s,actor);
     global.boss_test_pending={scene:true,level:_s.level,minute:_s.scene_minute,class_name:actor,seed:_s.seed,build:_s.build,

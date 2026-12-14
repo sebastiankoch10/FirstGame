@@ -72,6 +72,7 @@ function run_pickup_take(_kind,_pl) {
 /// Placeholder look until the user designs the pickups: a red potion and a dark bomb with a burning fuse, both on a
 /// soft pulsing glow so they stand out on the forest floor. Whole pixels.
 function run_pickup_draw(_p) {
+    if(probe_on()){probe_run_pickup_draw(_p);return;} // painted potion and bomb of the probe level (scripts/probe_level)
     var xx=round(_p.x),gy=round(_p.y),yy=gy-10+round(sin(current_time/260+_p.x*.05)*2),pulse=.5+.5*sin(current_time/180),heal=_p.pickup_kind=="heal";
     draw_set_alpha(.35);draw_set_color(c_black);draw_ellipse(xx-8,gy-3,xx+8,gy+2,false);
     gpu_set_blendmode(bm_add);draw_set_alpha(.16+.14*pulse);draw_set_color(heal ? make_color_rgb(255,96,120) : make_color_rgb(255,170,64));

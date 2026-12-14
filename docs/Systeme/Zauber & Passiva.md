@@ -1,6 +1,6 @@
 ---
 tags: [system, zauber]
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 # Zauber & Passiva
 
@@ -179,6 +179,7 @@ updated: 2026-12-13
 - **Tests:** Feature-Suite Stufe 19 (seit K57: Form ohne Element, Vorschau, Ziehmenü öffnet und pausiert, sechs Plätze, Verknüpfen macht das Geschoss zum Feuerball und leert das Behältnis, Tausch mit Vorschau, dasselbe Element abgelehnt, leerer Platz nimmt nichts, Schließen lässt das Behältnis voll, Stufenaufstieg nur Karten) und Stufe 12 (80/20, Elite-Abwurf, Konto, Element auf einem großen Knoten).
 
 ## Pool, Plätze, Tasten und neue Passiva (seit 28.11.)
+- **Tempel (Probe) · K66 (14.12.2026):** `spell_in_pool` bietet in der Probe nur `probe_pool` an: Geschoss, Strahl, Nova, Aura, Schild und Wall. Ihre Schwärme zeichnen dort weiche Punkte statt Rasterquadraten (`fm_pb`, `fm_q`, `fm_run` → `probe_*`). Siehe [[Level & Welten]] „Tempel (Probe)“.
 - **Pool und Plätze** (`scripts/spell`): `ACTIVE_SLOTS` und `PASSIVE_SLOTS` (je 3), `spell_slot_limit`, `spell_in_pool` (Katalogfeld `pool`), `spell_title` (deutscher Anzeigename, Katalogfeld `title`; `name` bleibt der interne Schlüssel). `spell_choices_v2` bietet nur Pool-Fähigkeiten an.
   - Aktiv: Feuerball 101, Kettenblitz 103, Frostnova 104 (friert normale Gegner 0,8 s ein), Sternenfall 113, Gravitationsbrunnen 114, Sonnenurteil 118. Längere Abklingzeiten und mehr Wirkung je Einsatz (Werte in `tests/tools/build_spell_v2_catalog.py`, `POOL_ACTIVE`).
   - Passiv (IDs 301–306, `scripts/passives_v3`): Erneuerung, Splitterschild, Lebensschild, Frosthauch, Hirschgeist, Lichtfee.

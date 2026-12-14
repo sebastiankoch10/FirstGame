@@ -19,7 +19,8 @@ enum SPELL {
 /// abilities (three slots) are offered (12 + 12 since 02.12.2026, three slots each since 04.12.2026). The former 18 + 18
 /// and their legacy mode are gone since 05.12.2026 (user: "Altmodus komplett raus").
 function spell_slot_limit(_active) {return (_active ? ACTIVE_SLOTS : PASSIVE_SLOTS);}
-function spell_in_pool(_d) {return (variable_struct_exists(_d,"pool") && _d.pool);}
+/// The probe level (K66) offers only its six abilities in the new standard (scripts/probe_level probe_pool).
+function spell_in_pool(_d) {return (variable_struct_exists(_d,"pool") && _d.pool) && (!probe_on() || array_contains(probe_pool(),_d.id));}
 /// German display name (the catalog name stays the internal key).
 function spell_title(_sid) {var d=GetSpellData(_sid);return is_struct(d) ? ((variable_struct_exists(d,"title")) ? d.title : d.name) : "";}
 

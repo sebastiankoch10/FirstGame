@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"probe_art",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"probe_art",
+  "parent":{
+    "name":"Kern_und_Spieler",
+    "path":"folders/Skripte/Kern_und_Spieler.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -379,7 +379,7 @@ function enemy_draw(_scale,_boss) {
         if(ss>=0)draw_sprite_ext(ss,0,round(x-3),round(y+2),.525*_scale,.1875*_scale,0,global.enemy_shadow_col,.468);else fx_soft_shadow(x-3,y+2,14*_scale,5*_scale,.36);
     }
     if(ENEMY_MOTION_ENABLED)enemy_motion_offset();else{motion_dx=0;motion_dy=0;} // species movement identity (level_worlds), allocation-free
-    var art=skeleton_baked ? monster_scale : 1,st=burn_time>0 || slow_time>0 || shock_time>0; // monster_art_div inline; tint only with a status
+    var art=art_px>0 ? art_px : (skeleton_baked ? monster_scale : 1),st=burn_time>0 || slow_time>0 || shock_time>0; // monster_art_div inline; tint only with a status
     // Whole-body state (user 05.12.2026: "komplett blau ... dass ich sehe, der Mob ist eingefroren"): a spell state colours
     // the whole body in its element, frozen enemies are ice and hold their frame; the finishing hit that uses the state
     // up flashes it white and swells the body for 0.22 s (scripts/reactions rx_trigger_fx). Fields: ObjectMonster Create.
@@ -449,6 +449,7 @@ function menu_activate(_choice) {
         menu_mode="levels"; menu_index=global.selected_level;
     } else if (menu_mode=="levels") {
         if(!campaign_unlocked(clamp(_choice,0,level_count()-1))){fg_sfx("ui_back");title_note("Erst den Endboss von "+level_def(clamp(_choice,0,level_count()-1)-1).label+" besiegen");return;}
+        if(level_is_probe(clamp(_choice,0,level_count()-1)) && !probe_class_ok(global.selected_character)){fg_sfx("ui_back");title_note("Die Probe gibt es noch nicht fuer die Arkanistin");return;}
         global.selected_level=clamp(_choice,0,level_count()-1);
         pending_new_game=false;
         reset_round();

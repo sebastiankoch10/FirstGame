@@ -19,7 +19,7 @@ function master_skeleton_step(_dt) {
         skeleton_attack_time+=_dt;skeleton_strike=skeleton_attack_time>=.20 && skeleton_attack_time<.36;
         action="attack";
         // the stroke as its own picture (effect board of Codex): slash, dart or ground quake in front of the figure
-        if(skeleton_strike && !struck_before && !special && instance_exists(ObjectPlayer)) {
+        if(skeleton_strike && !struck_before && !special && art_px<=0 && instance_exists(ObjectPlayer)) { // the Laubpavian strikes in its own picture
             var sa=point_direction(x,y,ObjectPlayer.x,ObjectPlayer.y);
             // warrior and guard: the small slash of the technique book in steel (K46, second delivery), the guard a size
             // larger and still with its blow into the ground; the scout keeps its dart
@@ -47,13 +47,13 @@ function master_skeleton_step(_dt) {
     if(special && forest_role=="wisp_elite"){var es=asset_get_index("spr_en_wispelite");if(sprite_exists(es))sprite_index=es;} // one pose
     var count=sprite_get_number(sprite_index);
     image_xscale=1;image_yscale=1;image_speed=0;
-    if(action=="attack")image_index=min(count-1,(special && forest_pose>=0) ? forest_pose : (skeleton_attack_time<.20 ? 0 : 1));
+    if(action=="attack")image_index=min(count-1,(special && forest_pose>=0) ? forest_pose : (count>=8 ? probe_attack_frame(skeleton_attack_time) : (skeleton_attack_time<.20 ? 0 : 1)));
     else if(action=="hurt")image_index=min(count-1,floor(skeleton_clock*20));
     else {
         // walk cycle speed follows the role (visual only): the scout's legs move faster, the guard's slower
         var walk_rate=skeleton_role=="scout" ? 13 : (skeleton_role=="guard" ? 7.5 : 10);
         if(count<=2)walk_rate*=.45; // the new figures have two walk poses: a slower beat reads as steps, not as flicker
-        image_index=floor(skeleton_clock*(action=="walk" ? walk_rate : 3)) mod count;
+        image_index=floor(skeleton_clock*(action=="walk" ? walk_rate : (count>=8 ? 8 : 3))) mod count; // painted idle loops of eight
     }
 }
 /// Sprite prefix of a forest skeleton. Prepared for new art in pixel density 1:1 (docs/Design/Assets & Pipeline.md,
@@ -61,6 +61,8 @@ function master_skeleton_step(_dt) {
 /// on-screen size), it is used and drawn unscaled (skeleton_baked -> monster_art_div). Without it nothing changes.
 function master_skeleton_prefix(_e) {
     if(!variable_instance_exists(_e,"skeleton_prefix")) {
+        // the probe level (scripts/probe_level): the Laubpavian of Codex in every role, painted at the size of a warrior
+        if(probe_on()){_e.skeleton_baked=true;_e.art_px=PROBE_ART;_e.skeleton_prefix="spr_probe_baboon_";return _e.skeleton_prefix;}
         var role_prefix=forest_enemy_is(_e) ? "spr_en_"+(_e.forest_role=="wisp_elite" ? "wisp" : _e.forest_role)+"_" : "spr_master_skeleton_"+_e.skeleton_role+"_";
         _e.skeleton_baked=sprite_exists(asset_get_index(role_prefix+"idle_down"));
         _e.skeleton_prefix=_e.skeleton_baked ? role_prefix : "spr_master_skeleton_";

@@ -16,7 +16,7 @@ function troom() {return global.test_room;}
 /// From the test menu: a free scene in the forest at the chosen minute, empty build, no enemies, then the set-up.
 function troom_start(_s) {
     if(!boss_test_enabled())return false;
-    var actor=_s.class_name;if(actor=="random"){var classes=["Sword","Mage","Ranger","Samurai"];actor=classes[irandom(3)];}
+    var actor=_s.class_name;if(actor=="random"){var classes=["Sword","Mage","Ranger","Samurai"];actor=classes[irandom(3)];}actor=probe_test_class(_s.level,actor);
     var existing=variable_global_exists("boss_test") && is_struct(global.boss_test) && global.boss_test.active;
     var again=json_parse(json_stringify(_s));again.class_name=actor;global.test_restart_request={kind:"room",s:again};
     global.boss_test_pending={scene:true,room:true,level:_s.level,minute:_s.room_minute,class_name:actor,seed:_s.seed,build:0,spell:-1,spell_level:1,gear:0,enemies:1,talents:0,

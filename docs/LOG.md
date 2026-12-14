@@ -4,6 +4,15 @@ updated: 2026-12-14
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-14 · Claude · K66 · Tempel (Probe) eingebaut
+- Neues Probelevel (Index 9, Klon von Level 2) im neuen Grafikstandard: Welt in 1920×1080, alles gefiltert, gemalte Lieferung von Codex im Maßstab 0,5. Es gibt dort den Laubpavian, die drei Hofbosse mit gemalten Posen und Effekten, sechs Fähigkeiten als weiche Punkte und weiche Schadenszahlen. Die Arkanistin, Elemente, Waldrollen, Wächter und Ausrüstung am Boden sind dort aus.
+- Geänderte Dateien:
+  - neu: `scripts/probe_level`, `scripts/probe_art`, 58 `spr_probe_*`, `tests/tools/art/import_probe_temple.py`;
+  - geändert: `render_pipeline`, `render_fx`, `world3d`, `level_worlds`, `gameplay`, `title_menu`, `master_skeleton`, `forms`, `boss_court`, `boss_court_draw`, `player_looks`, `player_artpack`, `combat_feedback`, `spell`, `element_drag`, `boss_test_mode`, `test_room` und weitere Einhängepunkte (Liste in [[Level & Welten]]);
+  - Tests und Werkzeuge: `level_harness`, `scene_harness`, `perf_harness` (`FG_PERF_LEVEL`), `ide_folders.py`, `effect_exceptions.json`.
+- Tests: Stufe 3 PASS (regression 628, feature 1492, boss 423, level 46, visual 41, world 175 Prüfungen), Leistung in der Probe PASS (p95 höchstens 31,9 ms), Aufnahmen PASS, `qa` ohne Befund. Die Funde von `visual-qa` stehen in [[Bugs & Ideen]] K66.
+- Nutzerentscheidung: Boss-Attacken sind immer 3D ([[Boss-Design]] E3). Die Pixel-Gefahren der Hofbosse bleiben bis dahin unverändert.
+
 ### 2026-12-14 · Claude · K65 · Neue Figuren in jedem Level
 - Die gemalten Aussehen C erscheinen in jedem Level und sind je Klasse wählbar; das neue ist voreingestellt. Sie liegen auf einer eigenen scharfen Ebene (`fine_layer`), nicht im 960×540-Raster. Der Morgenstern pendelt an einer Kette (`alt_flail`).
 - Importiert hat `tests/tools/characters/import_alternates.py` 533 Sprites `spr_alt_*` und `scripts/alt_figures`.

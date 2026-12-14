@@ -16,7 +16,7 @@ monster_visual_sprite = player_artpack_sprite(self.master_skeleton ? "spr_master
 sprite_index = monster_visual_sprite;
 separation_phase = irandom(3);sep_x=0;sep_y=0; // staggered separation (enemy_pursue)
 elite=false; // elite_make sets it (scripts/survivor_balance)
-skeleton_baked=false;forest_role=""; // set later by master_skeleton_prefix and the forest roles; read every frame
+skeleton_baked=false;forest_role="";art_px=0; // set later by master_skeleton_prefix and the forest roles; read every frame (art_px: painted art of the probe level)
 hurt_flash_timer = 0;
 damage_number = 0;
 damage_number_timer = 0;

@@ -21,6 +21,12 @@ updated: 2026-12-14
   - Leben (4.400 / 5.800 / 8.000 vor Zeitskalierung) sind neue, ungetestete Designwerte; die Schadenswerte sind unverändert und folgen der Zeitskalierung.
 - **Leben × 4,2 (seit 09.12., Nutzer: × 6 vom 07.12. mal 0,7):** `BOSS_HP_FACTOR` (4,2, `scripts/boss_combat`) multipliziert das Leben jedes Bosses in `boss_configure` (Minibosse) und `boss_v2_init` (Hauptbosse); Diener (`bv2_minion`) bleiben ([[Boss-Design]] H).
 
+- **Tempel (Probe) · K66 (seit 14.12.2026):** Seidenkönigin, Glasheilige und Aschebraut kämpfen mit der Spiellogik aus K64. In der Probe zeigen sie die gemalten Posen von Codex:
+  - `court_init` übernimmt `probe_court_sprites`.
+  - `court_sprite` zeichnet in halber Größe ohne Raster.
+  - Zwischen zwei Hauptposen erscheint 0,09 s lang der gemalte Übergang (`probe_court_frame`); beim Tanz der Aschebraut wechseln Pose und Übergang.
+  - Die Effektstücke liegen in drei Ebenen: fern, Kern und nah (`probe_court_fx`).
+
 ## Wichtige Dateien
 - `scripts/boss_combat`: Zeitplan, Belohnung (Truhe, Orb, Talentpunkt, Ausrüstung), Minibosse, `boss_world_step`.
 - `scripts/boss_framework_v2`: Katalog, Freischaltung beim Spawn, Skalierung, Zufallsauswahl (`boss_v2_pick`).

@@ -1,6 +1,6 @@
 ---
 tags: [system, gegner]
-updated: 2026-12-10
+updated: 2026-12-14
 ---
 # Gegner & Spawns
 
@@ -63,6 +63,9 @@ Normale Gegner, Bevölkerungssteuerung und Tod (Elementarpartikel, Ausrüstungs-
 - **Ruhe und Erwachen:** `dormant` (Felder in `ObjectMonster` Create): statt `enemy_pursue` hält `guardian_hold` den Körper; `guardian_dormant_step` (nach der Todesprüfung, vor `foe_heavy_step`) prüft Schaden (`hp<rest_hp`) und Zustände und weckt mit `guardian_wake` die Gruppe (Begleiter sofort, der Wächter spielt 0,9 s `awaken`, Ton `boss_phase`). Wach läuft `guardian_step` (aus `master_skeleton_step`): Laufen 6 Bilder/s, schlichter Schlag ab 100 px (acht Bilder in 0,9 s, Treffer im fünften, `player_contact(…, 110)`); näher als 90 px hält `guardian_near` ihn an (statt `enemy_pursue`), Trefferpose nur außerhalb des Schlags; im Schlag hebt er das Taumeln auf (Treffer halten ihn nicht auf). Stirbt ein ruhender Wächter oder Begleiter mit einem Schlag, wacht die Gruppe trotzdem. Leine: Held über 900 px vom Ort und Wächter außer Sicht → ruhend zurück an `guardian_post`, ohne Brand, Verlangsamung, Schock und Frost (sonst weckten sie ihn sofort wieder).
 - **Bild:** Draw zeichnet Wächter ohne Körperaura, mit Goldrand; `guardian_sign_draw` setzt das Zeichen von Codex über den Kopf, solange er ruht, und blendet es beim Aufstehen aus. `cull_extra` hält den hohen Körper am unteren Bildrand sichtbar. Tod: Todesstreifen über `master_skeleton_remains`. Die Verlagerung der Horde (`population_step`) überspringt ruhende Gruppen und Wächter. Weltkarte: `spr_ui_guardian_map16_<Art>` ([[Weltkarte & Laufziele]]).
 - **Import:** `tests/tools/enemies/import_guardians.py` (Quelle `art_paths.GUARDIANS`, `--check` prüft nur), 74 Sprites. Werte in `guardian_config` (erste Werte).
+
+## Tempel (Probe) · K66 (seit 14.12.2026)
+In der Probe ist der gemalte Laubpavian von Codex jede Rolle. Waldrollen, Wächter, Ausrüstung am Boden und Elite-Auren sind dort aus. Die Fundstücke sind gemalt. Siehe [[Level & Welten]] „Tempel (Probe)“.
 
 ## Abhängigkeiten
 [[Level & Welten]] · [[Progression & Level-up]] · [[Ausrüstung]] · [[Bosse]] (Brut, Zwillings-Akteur)

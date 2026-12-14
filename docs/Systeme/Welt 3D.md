@@ -47,6 +47,8 @@ Die Welt eines Levels als echtes 3D, Figuren, Gegner, Bosse, Effekte und UI blei
 - **Werkzeug:** Blender 5.3 (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`, per Skript mit `-b -P`).
 - **Referenzbilder** des Nutzers (Dragon Quest III HD-2D) nur lokal unter `FirstGame_ArtPack/reference/dragonquest/` (gitignored), nur als Inspiration.
 
+- **Probe (K66, 14.12.2026):** `w3_layer_begin` und `w3_layer_end` setzen die Filterung. In der Probe ist sie über `probe_texfilter` immer an. `w3_draw_instances` zeichnet dort die gemalte Truhe (`probe_chest_draw`). `w3_capture` filtert in der Probe die große Zeichenebene.
+
 ## Festlegungen
 - **Maßstab:** 1 m = 48 Welteinheiten; eine Figur ist 80 Einheiten (1,67 m) hoch. Blender: Z oben, −Y = Süden = zur Kamera.
 - **Kamera:** perspektivisch, vertikal 28°, Neigung 52° unter der Waagrechten, Abstand 22,6 m (1083 Einheiten). Sichtbarer Boden etwa 286 Einheiten südlich und 426 nördlich der Figur. Solange die Hydra lebt, gleitet der Blickpunkt auf einen festen Punkt 150 Einheiten südlich ihres Beckens (`hydra_focus` in `w3_camera_follow`, [[Bosse]]).

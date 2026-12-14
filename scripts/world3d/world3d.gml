@@ -849,6 +849,7 @@ function w3_camera_follow(_pl,_cam) {
 function w3_layer_begin() {
     var W=global.w3;
     global.w3_draw=true;W.frame++;
+    gpu_set_texfilter(false); // the probe level filters every world drawing (scripts/probe_level), the pixel levels never
     gpu_set_blendmode_ext_sepalpha(bm_src_alpha,bm_inv_src_alpha,bm_one,bm_inv_src_alpha); // true coverage in alpha (w3_blendmode)
     draw_clear_alpha(c_black,0);draw_clear_depth(1);
     matrix_set(matrix_view,W.view);matrix_set(matrix_projection,matrix_build_identity());matrix_set(matrix_world,matrix_build_identity());
@@ -904,7 +905,8 @@ function w3_draw_instances() {
         while(fi<fn && F[fi].y<=o.y){w3_pix_flame(F[fi]);fi++;}
         with(o) {
             w3_up(x,y);
-            if(object_index==ObjectChest || object_index==ObjectElementParticle){if(sprite_index>=0)draw_self();}
+            if(object_index==ObjectChest && probe_on())probe_chest_draw(id); // the painted chest (scripts/probe_level)
+            else if(object_index==ObjectChest || object_index==ObjectElementParticle){if(sprite_index>=0)draw_self();}
             else event_perform(ev_draw,0);
         }
     }
@@ -942,7 +944,7 @@ function w3_hero_behind() {
 function w3_layer_end() {
     var W=global.w3,list=W.hidden;
     for(var i=0;i<array_length(list);i++)if(instance_exists(list[i]))list[i].visible=true;
-    W.hidden=[];global.w3_draw=false;global.w3_fx=false;
+    W.hidden=[];global.w3_draw=false;global.w3_fx=false;gpu_set_texfilter(false);
     gpu_set_blendmode_ext(bm_src_alpha,bm_inv_src_alpha);
     matrix_set(matrix_world,matrix_build_identity());
 }
@@ -1062,7 +1064,7 @@ function w3_capture(_file,_full=false) {
     surface_set_target(s);draw_clear(c_black);
     gpu_set_texfilter(true);
     if(surface_exists(W.out))draw_surface_stretched(W.out,0,0,w,h);
-    gpu_set_blendmode_ext(bm_one,bm_inv_src_alpha);gpu_set_texfilter(false);
+    gpu_set_blendmode_ext(bm_one,bm_inv_src_alpha);gpu_set_texfilter(probe_on());
     draw_surface_stretched(application_surface,0,0,w,h);
     fine_present(0,0,w,h); // the painted figure of the sharp layer (scripts/fine_layer)
     gpu_set_blendmode(bm_normal);surface_reset_target();

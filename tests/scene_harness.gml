@@ -36,7 +36,7 @@ function sc_menu_tick() {
     if(!variable_global_exists("sc_stage")){global.sc_stage=0;global.sc_frame=0;global.sc_shot=-1;global.sc_move=-1;global.sc_press=-1;global.sc_saved=0;global.sc_dummies=[];}
     if(global.sc_stage!=0)return;
     global.sc_stage=1;menu_mode="main";
-    if(SC_SCENE=="boss"){boss_test_start(SC_BOSS,15,SC_CLASS,1337,SC_ABILITY,false,1,9);return;} // unlock stage 9 fixed: every ability can be filmed at the calibrated minute-15 scaling
+    if(SC_SCENE=="boss"){boss_test_start(SC_BOSS,15,SC_CLASS,1337,SC_ABILITY,false,1,9,0,SC_LEVEL_INDEX==PROBE_LEVEL ? PROBE_LEVEL : -1);return;} // --level 9: in the probe level (K66) // unlock stage 9 fixed: every ability can be filmed at the calibrated minute-15 scaling
     if(SC_SCENE=="techfoe"){boss_test_start(SC_BOSS,SC_MINUTE,SC_CLASS,1337,-1,false,1,9);return;} // K46: the main boss --boss (behemoth, twins) at --minute
     if(SC_SCENE=="dragonult" && SC_BOSS=="hydra"){boss_test_start("hydra",30,SC_CLASS,1337,-1,false,1,9);return;} // the hydra's written fight (end boss of level 3)
     if(SC_SCENE=="dragonsheet" || SC_SCENE=="dragonfilm" || SC_SCENE=="dragonult" || SC_SCENE=="techboss"){boss_test_start("storm_warden",30,SC_CLASS,1337,-1,false,1,9);return;} // the dragon at its own minute (end boss, minute 30)

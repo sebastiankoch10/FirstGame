@@ -1,5 +1,10 @@
 /// Pixel parts are baked at native size. The two sides use the same anchored joints.
 function court_sprite(_spr,_frame,_x,_y,_rot,_alpha,_side=1,_color=c_white){
+    if(probe_on()) { // the painted poses, parts and three-layer pieces of the probe level at half size, off the grid
+        if(sprite_get_number(_spr)==12)probe_court_fx(_spr,_frame,_x,_y,_rot,_alpha,_side,_color);
+        else draw_sprite_ext(_spr,_frame,_x,_y,_side*PROBE_K,PROBE_K,_rot,_color,_alpha);
+        return;
+    }
     if(_side<0)draw_sprite_ext(_spr,_frame,round(_x),round(_y),-1,1,_rot,_color,_alpha);
     else draw_sprite_ext(_spr,_frame,round(_x),round(_y),1,1,_rot,_color,_alpha);
 }
@@ -70,7 +75,7 @@ function court_draw_actor(_b){
             court_sprite(C.parts,j,mx,my,-dx*17+sin(t*3)*6,alpha);
         }
     }
-    court_sprite(C.body,pose,xx,yy,roll,alpha,C.face,_b.hurt_flash_timer>0 ? make_color_rgb(255,172,168) : c_white);
+    court_sprite(C.body,probe_on() ? probe_court_frame(C,pose,t,(kind=="ash" && C.run) ? (t-C.start)*14 : -1) : pose,xx,yy,roll,alpha,C.face,_b.hurt_flash_timer>0 ? make_color_rgb(255,172,168) : c_white);
     if(kind=="silk")court_legs(_b,false,xx,yy,pose,alpha);
     if(kind=="ash")for(var i=0;i<3;i++){
         var a=t*112+i*120;

@@ -19,6 +19,7 @@ function guardian_config() {
 function guardian_level_kind() {var k=w3_level_key();return (k=="tempel" || k=="schrein" || k=="nebelgrat") ? "schrein" : "wald";}
 /// Makes the elite _e a resting guardian of kind _kind ("wald", "schrein"). Without its figures it stays a plain elite.
 function guardian_make(_e,_kind) {
+    if(probe_on())return false; // no pixel guardians in the probe level (scripts/probe_level)
     var c=guardian_config(),pre="spr_en_guardian_"+_kind+"_",rest=asset_get_index(pre+"idle_down");
     if(!instance_exists(_e) || !sprite_exists(rest))return false;
     _e.guardian_kind=_kind;_e.skeleton_role="guardian";_e.forest_role="";

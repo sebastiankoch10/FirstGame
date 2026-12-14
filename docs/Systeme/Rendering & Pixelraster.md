@@ -30,6 +30,8 @@ Jedes Grafikpixel erscheint gleich groß: Die Welt wird in eine 960×540-Fläche
   - Qualität über `fx_quality_flags` (ab 110 Gegnern ohne Tiefenunschärfe und weites Glühen), Lichtblitze über `fx_flash_k`; Messwert `global.fx.metrics`.
 - **HD-2D-Probe (04.–05.12.):** vom Nutzer abgelehnt und am 05.12. ausgebaut (`scripts/render_hd2d`, Shader `sh_hd_*`, Schalter in Optionen und Testraum, Aufnahme `hd2d`, Perf-Modus `FG_PERF_HD2D`; Code in der Git-Historie, Commit `4d36bfc4b`). Nachfolger ist die echte 3D-Welt ab Level 2 ([[Welt 3D]]).
 
+- **Tempel (Probe) · K66:** Ohne Pixelraster. Die Anwendungsfläche ist 1920×1080 groß und wird weich auf das Fenster gelegt. Jede Weltzeichnung wird gefiltert. Ausführlich in [[Level & Welten]] „Tempel (Probe)“.
+
 ## Abhängigkeiten
 [[Licht, Wetter & Effekte]] (Lichtfläche bleibt eigene, gefilterte Fläche) · [[UI, HUD & Menüs]] (GUI-Raum 1280×720) · [[Speichern & Einstellungen]] · [[Tests & QA]] (Aufnahmen sind 960×540)
 

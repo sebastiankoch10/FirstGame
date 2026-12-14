@@ -42,9 +42,11 @@ function render_set_display_mode(_m) {
 function render_set_fullscreen(_on) {render_set_display_mode(_on ? 1 : 0);}
 function render_room_start() {
     // One view per room, its port is exactly the application surface (no implicit scaling by GameMaker).
-    if(view_enabled){view_xport[0]=0;view_yport[0]=0;view_wport[0]=VIEW_W;view_hport[0]=VIEW_H;}
-    if(surface_exists(application_surface) && (surface_get_width(application_surface)!=VIEW_W || surface_get_height(application_surface)!=VIEW_H))
-        surface_resize(application_surface,VIEW_W,VIEW_H);
+    // the probe level draws its world layer at twice the size, without the pixel grid (scripts/probe_level)
+    var aw=probe_app_w(),ah=probe_app_h();
+    if(view_enabled){view_xport[0]=0;view_yport[0]=0;view_wport[0]=aw;view_hport[0]=ah;}
+    if(surface_exists(application_surface) && (surface_get_width(application_surface)!=aw || surface_get_height(application_surface)!=ah))
+        surface_resize(application_surface,aw,ah);
     display_set_gui_size(GUI_W,GUI_H);
 }
 /// The picture in the window: the world view scaled to fit, letterboxed and centred ({x, y, w, h, s}).
@@ -59,7 +61,8 @@ function render_present() {
     // GameMaker resizes the application surface to the window when the window size changes after the room started
     // (window_set_size, fullscreen toggle): the world was then drawn 4:3-stretched into 1280x720 until the next room
     // (found 27.11. in scene recordings). Restore the world grid; the new size applies from the next frame.
-    if(surface_get_width(application_surface)!=VIEW_W || surface_get_height(application_surface)!=VIEW_H)surface_resize(application_surface,VIEW_W,VIEW_H);
+    var aw=probe_app_w(),ah=probe_app_h();
+    if(surface_get_width(application_surface)!=aw || surface_get_height(application_surface)!=ah)surface_resize(application_surface,aw,ah);
     var sw=surface_get_width(application_surface),sh=surface_get_height(application_surface);
     var o=render_out_rect(),s=o.s,dw=o.w,dh=o.h,dx=o.x,dy=o.y,whole=abs(s-round(s))<.001;
     // 3D level (scripts/world3d): the world in full output resolution first, the pixel layer over it; its colours were
@@ -69,7 +72,10 @@ function render_present() {
     if(w3)w3_present(dx,dy,dw,dh);
     gpu_set_texfilter(false);
     if(w3)gpu_set_blendmode_ext(bm_one,bm_inv_src_alpha);else gpu_set_blendenable(false);
-    if(whole || s<1) {
+    if(probe_on()) { // the probe level: no grid, 1:1 on Full HD, softly scaled on any other output
+        gpu_set_texfilter(dw!=sw || dh!=sh);
+        draw_surface_stretched(application_surface,dx,dy,dw,dh);
+    } else if(whole || s<1) {
         if(s<1)gpu_set_texfilter(true);
         draw_surface_stretched(application_surface,dx,dy,dw,dh);
     } else {
