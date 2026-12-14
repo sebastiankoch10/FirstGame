@@ -69,6 +69,7 @@ Hier stehen nur dauerhafte Regeln. Stand: `docs/HANDOFF.md`. Verlauf: `docs/LOG.
 - **Selbst prüfen (immer):** Passt der Diff zum Auftrag? Sind Balancing-Zahlen unberührt? Ist die Doku nachgezogen? Sind die passenden Tests gelaufen?
 - **Prüfer `qa` (nur bei größeren GML-Änderungen):** ab etwa 150 geänderten GML-Zeilen oder bei Kerndateien (`gameplay`, `spell`, `class_weapons`, `boss_hazards_v2`, `world3d`) einmal vor dem Commit. Er beantwortet dieselben vier Fragen unabhängig und sieht den Code auf niedriger Stufe durch (nur belegbare Fehler). Kein eigener Code-Review daneben; höhere Stufen nur auf Wunsch des Nutzers. Nie bei Doku, Werkzeugen oder Assets.
 - **`visual-qa`:** nur wenn sich Sichtbares geändert hat, mit einer Aufnahme.
+- **Modell (Nutzer 14.12.2026):** Prüfer laufen nie auf einem teuren Modell. Bei Claude steht das günstigere Modell fest in `.claude/agents/*.md` (`model: sonnet`); Codex startet seine Prüfer ebenfalls mit einem günstigen Modell.
 - Dateien: `.claude/agents/qa.md`, `.claude/agents/visual-qa.md` und mit gleichem Inhalt `.codex/agents/*.toml`. Wer eine ändert, zieht das Gegenstück nach.
 
 ## Review-Center

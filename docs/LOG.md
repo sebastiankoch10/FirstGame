@@ -4,6 +4,10 @@ updated: 2026-12-14
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-14 · Claude · Prüfer nur auf dem günstigen Modell, K65 Antworten
+- Nutzer: kein Prüfer läuft mehr auf einem teuren Modell; `model: sonnet` fest in beiden Claude-Prüfern, Regel in AGENTS.md. K65: Optiken zusätzlich wählbar; Schärfe und Morgenstern noch offen (Vergleichsbild gezeigt).
+- Dateien: `AGENTS.md`, `.claude/agents/qa.md`, `.claude/agents/visual-qa.md`, `docs/Design/Roadmap & Vertical Slice.md`, `docs/LOG.md`.
+
 ### 2026-12-14 · Claude · K65 neue Optiken der Spielfiguren: Plan
 - Auftrag des Nutzers und Plan für den Einbau der Lieferung vom 13.12. (4250 Bilder) als K65 eingetragen; wartet auf das OK. Übergabe: Abschnitt der Seidenkönigin wiederhergestellt (vom K63-Commit versehentlich mit älterem Stand überschrieben).
 - Dateien: `docs/Design/Roadmap & Vertical Slice.md`, `docs/HANDOFF.md`, `docs/LOG.md`.
