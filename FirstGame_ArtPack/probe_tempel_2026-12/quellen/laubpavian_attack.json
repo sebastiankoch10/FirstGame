@@ -1,0 +1,9 @@
+{
+  "tool": "image_gen",
+  "file": "quellen/laubpavian_attack.png",
+  "prompt": "Paint a replacement animation sheet for this original Leaf Baboon game character in the same style, proportions, copper leaves, gold cuffs and pose grid as the input. Preserve the 8 columns and 5 rows. Each row moves left-to-right in time; change the poses to a new celebratory motion. Eight-pose ritual drumming gesture performed by the solitary forest creature in each row. Begin in a low crouch. Frames 2 and 3 gradually lift both open hands. Fourth pose reaches the highest point of the stretch with the hands above the head. Fifth pose both palms touch the ground ahead of the feet, knuckles down as if drumming the earth, back bent low. Sixth stays low, seven pushes up, eight back to start. Show clear high versus low posture. Only the single animal doing its rhythmic dance. All poses stay in the middle of their own cell, including the high stretch. Every silhouette fully visible within transparent gutters. Row 1 down, row 2 down-left, row 3 left profile, row 4 up-left, row 5 directly from the back facing up. All 40 cels. Uniform apparent scale. Transparent RGBA, no extra objects, text, gridlines, shadows, effects, or scenic elements.",
+  "transparent_background": true,
+  "referenced_image_paths": [
+    "FirstGame_ArtPack/probe_tempel_2026-12/quellen/laubpavian_idle.png"
+  ]
+}

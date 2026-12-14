@@ -4,6 +4,10 @@ updated: 2026-12-14
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-14 · Codex · K66 · Laubpavian
+- Gewählt ist 02 Laubpavian. Kleinteile und alle 200 Monsterbilder liegen vor. Lieferung 2 in `FirstGame_ArtPack/probe_tempel_2026-12/`.
+- `tests/tools/art/temple_*`, [[Tests & QA]], [[HANDOFF]], [[Bugs & Ideen]], [[Assets & Pipeline]], [[DECISIONS]].
+
 ### 2026-12-14 · Codex · K66 · Kleinteile und Monsterbogen
 - Gemalte Fundstücke, Elementlichter, achtphasige Reflexe, Glut und drei Monsterentwürfe. Lieferung 1 unter `FirstGame_ArtPack/probe_tempel_2026-12/`, Anleitung in [[Assets & Pipeline]].
 - `tests/tools/assets/art_paths.py`, `tests/tools/art/temple_*`, [[Tests & QA]], [[Progression & Level-up]], [[Bugs & Ideen]], [[HANDOFF]]. Einträge vom 12.12. in [[LOG_2026]] verschoben.

@@ -26,7 +26,12 @@ footer{padding:24px 0;color:#9daaa4;font-size:13px}a{color:#eec58a}
 <p>Gemalte Einzelbilder für den Tempel. Bei 1× entspricht ein Bildpixel einem CSS-Pixel. Zwei Bildpixel ergeben eine Spieleinheit.</p>
 <div class="bar"><nav><button id="play">Pause</button><button id="step">Einzelbild +</button><select id="zoom" aria-label="Ansichtsgröße"><option value="1">1× Original</option><option value="2">2× Ansicht</option><option value="4">4× Details</option></select></nav>
 <nav aria-label="Hintergrund"><button data-bg="" aria-pressed="true">Stein</button><button data-bg="light">Kalk</button><button data-bg="ink">Dunkel</button></nav></div>
-<section id="cast"></section>
+<section id="cast">
+<h2>02 &nbsp; Laubpavian</h2>
+<div class="bar"><select id="dir" aria-label="Blickrichtung">
+<option value="down">Unten</option><option value="down_left">Unten links</option><option value="left">Links</option><option value="up_left">Oben links</option><option value="up">Oben</option><option value="up_right">Oben rechts ↔</option><option value="right">Rechts ↔</option><option value="down_right">Unten rechts ↔</option>
+</select><span id="phase"></span><a href="quellen/laubpavian_bildfolge.png">Bewegungsstudie</a></div>
+<div class="grid" id="motions"></div></section>
 <h2>Fundstücke</h2><div class="grid" id="items"></div>
 <h2>Elemente und Erfahrung</h2>
 <p>Die Schleifen zeigen den kleinen Fund mit fünf und den großen mit vierzehn Lichtpunkten. Die Bewegung beim Einsammeln steuert später das Spiel. Der weiße XP-Fund und die Münze sind Reservebilder.</p>
@@ -64,6 +69,16 @@ function paint(ctx,f,x,y,flip=false){
   if(!img.complete||!img.naturalWidth)return;
   ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.scale(flip?-1:1,1);
   ctx.drawImage(img,-actor.origin[0],-actor.origin[1]);ctx.restore();
+}
+const beast=data.actors.laubpavian;
+if(!beast)get('cast').hidden=true;
+else for(const [a,title] of Object.entries({idle:'Stand',walk:'Gang',attack:'Schlag',hurt:'Zurückweichen',death:'Fallen'})){
+  const j=jobs['laubpavian/'+a];
+  card('motions',title,'8 Bilder · '+j.frame_ms+' ms',...beast.canvas,(ctx,x)=>{
+    const dir=get('dir').value||'down',mirror=beast.mirror[dir],f=cell(j,mirror||dir);
+    paint(ctx,f,x,beast.origin[1],!!mirror);
+    if(a==='attack')get('phase').textContent='Schlag · 0'+f.index+' · '+(f.index<j.contact?'Ausholen':f.index===j.contact?'Kontakt':f.index<j.recovery?'Nachschwingen':'Aufrichten');
+  });
 }
 for(const [id,title,hint] of [
  ['chest/closed','Truhe','Geschlossen'],['chest/open','Truhe','Offen · Zusatz'],['magnet/idle','Magnetkugel','Schwebend'],

@@ -13,6 +13,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "assets"))
 import art_paths as AP
 
 ROOT = AP.PROBE_TEMPEL
+ORDER = ["laubpavian"]
+MOTIONS = ["idle","walk","attack","hurt","death"]
+DIRS = ["down","down_left","left","up_left","up"]
+MIRROR = {"down_right":"down_left","right":"left","up_right":"up_left"}
 MANIFEST = ROOT / "lieferung.json"
 PACK = Path(__file__).with_name("temple_pack.ps1")
 ELEMENTS = ("fire", "ice", "lightning", "wind", "earth", "light", "dark", "xp")
@@ -175,6 +179,11 @@ def check(d):
     matrix={(k,s):(["none"],1) for k,v in STATIC.items() for s in v}
     matrix.update({(k,"loop"):(["none"],8) for k in FX})
     matrix.update({(k,s):(["none"],1 if s.startswith("point") else 8) for k in ELEMENTS for s in ["small","big","point_1","point_2"]})
+    expect(1<=d["step"]<=len(ORDER)+1,"Lieferstufe")
+    if d["step"]>=2:
+        matrix.update({("laubpavian",k):(DIRS,8) for k in MOTIONS})
+        expect(d["concepts"].get("selected")=="02","Monsterwahl")
+        expect(d["actors"]["laubpavian"].get("mirror")==MIRROR,"Spiegelrichtungen")
     expect(set(INVENTORY)<=set(d.get("inventory",{})),"Bestandsliste")
     expect((ROOT/d["concepts"]["file"]).is_file(),"Entwurfsbogen")
     preview=ROOT/"vorschau.html"
@@ -191,6 +200,11 @@ def check(d):
         ref=spec.get("origin_evidence",{})
         path=ROOT/ref.get("file","")
         expect(path.is_file() and ref.get("ink")==ink(path),actor+" Ursprungsbeleg")
+        if actor=="laubpavian" and ref.get("ink"):
+            with Image.open(path) as still:
+                solid=still.getchannel("A").point(lambda x: x if x>=128 else 0).getbbox()
+                expect(solid and spec["origin"][1]==solid[3],"Standpunkt")
+            expect(abs(ref["ink"][3]-ref["ink"][1]-112)<=6,"Standhöhe")
         if actor=="chest" and ref.get("ink"):
             expect(spec["origin"][1]==ref["ink"][3],actor+" Fußkante")
     for key,(directions,n) in matrix.items():
@@ -217,9 +231,17 @@ def check(d):
                 expected.add(rel)
                 expect(f["file"]==rel and path.is_file(),rel+" fehlt")
                 required={"fuse"} if actor=="bomb" else ({"shine"} if actor in STATIC else {"core"})
+                if actor=="laubpavian":
+                    required.add("ground")
+                    if action=="attack" and i==job["contact"]:
+                        required.add("contact")
                 anchors=f.get("anchors",{})
                 expect(required<=set(anchors) and all(coord(pt) for pt in anchors.values()),rel+" Anker")
-                expect((ROOT/f["source_file"]).is_file(),rel+" Quelle")
+                src=ROOT/f["source_file"]
+                expect(src.is_file(),rel+" Quelle")
+                if actor=="laubpavian":
+                    expect(src.with_suffix(".json").is_file(),rel+" Bildauftrag")
+                    expect(anchors.get("ground")==spec["origin"],rel+" Bodenkontakt")
                 if not path.is_file():
                     continue
                 with Image.open(path) as im:
@@ -227,6 +249,9 @@ def check(d):
                     if im.mode!="RGBA":
                         continue
                     a=im.getchannel("A")
+                    if "contact" in anchors:
+                        x,y=anchors["contact"]
+                        expect(0<=x<w and 0<=y<h and a.getpixel((x,y))>=128,rel+" Handkontakt")
                     lo,hi=a.getextrema()
                     expect(lo==0 and hi>=32 and any(a.histogram()[1:255]),rel+" Alpha")
                     b=ink(path)

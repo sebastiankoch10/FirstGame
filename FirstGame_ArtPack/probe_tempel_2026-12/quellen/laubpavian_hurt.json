@@ -1,0 +1,10 @@
+{
+  "tool": "image_gen",
+  "file": "quellen/laubpavian_hurt.png",
+  "prompt": "Paint a production transparent RGBA videogame animation sprite atlas. 8 columns x 5 rows as in image 2. 40 separate full-body drawings with transparent space on all sides. Repeat the directions of image 2 exactly: row 1 front, 2 front left, 3 profile left, 4 rear left, 5 back. Replace the idle motion with recoil animation. Never turn mid-row. Only the LEAF BABOON, design 02 from the middle row of the first reference, throughout. Match his shaggy mane of copper-red leaves, charcoal fur, strong long ape arms, gold cuffs, pale ivory carved baboon face, no tail, no weapons. Exactly one identical model moving in every cel. Polished hand-painted sculptural miniature, like the reference for a slightly elevated top-down dark-fantasy RPG, soft overhead natural light, refined brushwork with soft alpha edges. Eight sequential frames of a short stagger when struck. Start alert, wince sharply and twist shoulders back, rear up with face recoiling, throw forearms away from the torso, drop into recovery, catch balance on hands then return to neutral. Leaves follow through. Keep feet down. No injuries or effects. Every figure isolated by SIGNIFICANT transparent gutters on all sides. Consistent anatomical scale. Align the feet to a common baseline in each row. Leave plenty of room around each silhouette, no touching, no cropping. No background, no ground or shadow, no fx, no swishes, no text, no numbers, no labels, no grid lines, no borders, no scenery, no pixelation. Do not include any other design from the reference sheet.",
+  "transparent_background": true,
+  "referenced_image_paths": [
+    "FirstGame_ArtPack/probe_tempel_2026-12/entwuerfe/monster_entwuerfe.png",
+    "FirstGame_ArtPack/probe_tempel_2026-12/quellen/laubpavian_idle.png"
+  ]
+}
