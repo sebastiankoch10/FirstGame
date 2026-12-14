@@ -14,10 +14,11 @@ agent: Claude
 - **Hörseite:** `python Audio/Sources/listen_page.py` → `%LOCALAPPDATA%\FirstGame-Tests\hoerprobe\index.html` (alt gegen neu, Quellen je Datei; nur lokal, Lizenz).
 - **GameMaker** war beim Bau offen: Beim Wechsel ins Fenster „Neu laden“ wählen.
 
-## Bosskonzepte (Codex 14.12.)
-- Auswahl 02 → 04 → 14 → 07 → 11 in [[Boss-Design]]. Als Nächstes ein eigener Bauplan zur Seidenkönigin; nichts implementiert.
+## Boss 02 · Die Seidenkönigin (Codex 14.12.)
+- [[Boss-Design#02 · Die Seidenkönigin – Bauplan vom 14.12.2026|Bauplan]] für den ersten der fünf gewählten Bosse vorgelegt ([[Roadmap & Vertical Slice]] K64). Vor dem Bau steht das OK für den Plan samt Einsatzort und Startwerten aus. Noch nichts implementiert.
 
 ## Als Nächstes
+- **Neue Optiken der Spielfiguren einbauen (Nutzer 14.12., K65):** Plan vorgelegt, wartet auf das OK und die Antworten; Kern in [[Roadmap & Vertical Slice]] K65. Bau danach in einer neuen Sitzung.
 - **Hörabnahme K63** durch den Nutzer (Hörseite oder im Spiel). Was nicht passt, mit Namen nennen; Aufnahmen tauschen geht in `Audio/Sources/recorded_picks.py`, dann `build_recorded_sfx.py build <baustein>`.
 - **Abnahme K62** im Spiel: alle 15 Formen im Testraum.
 - **Code aufräumen** (später, Nutzer 12.12.): nur tote Funktionen und Ressourcen; ein eigener Auftrag.
