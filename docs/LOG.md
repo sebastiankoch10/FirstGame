@@ -4,6 +4,10 @@ updated: 2026-12-14
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-14 · Codex · Bossauswahl und Ideensammlung
+- Alle 15 Ideen in [[Boss-Design]] erhalten; Auswahl und Reihenfolge 02 → 04 → 14 → 07 → 11 festgehalten. Kein Bau begonnen.
+- Dateien: `docs/Design/Boss-Design.md`, `docs/DECISIONS.md`, `docs/HANDOFF.md`, `docs/LOG.md`.
+
 ### 2026-12-14 · Codex · 15 Bosskonzepte zur Auswahl
 - 15 einzelne, nummerierte Konzeptbilder mit dem eingebauten Imagegen-Werkzeug erzeugt; noch keine Auswahl und kein Einbau.
 - Dateien: `FirstGame_ArtPack/bosses/selection_concepts_2026-12-14/*.png`, `docs/HANDOFF.md`, `docs/LOG.md`. Tests: NOT RUN (reine Konzeptauswahl).

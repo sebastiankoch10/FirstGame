@@ -9,6 +9,29 @@ status: verbindlich (Fachgebiet Hauptbosse); bis 24.11. unter DESIGN/BOSS_DESIGN
 
 **Geltung:** Für Bossarbeit ist dieses Dokument maßgeblich (Rang 2 unter [[Leitbild]]). Die allgemeinen Kampf-, Warn- und Fairnessregeln für alle Gegner stehen in [[Kampf & Begegnungen]]. Hier stehen nur die Besonderheiten der Hauptbosse.
 
+## Neue Bossideen und Auswahl (Nutzer, 14.12.2026)
+
+Alle 15 Konzeptbilder bleiben als Ideen erhalten: `FirstGame_ArtPack/bosses/selection_concepts_2026-12-14/` (Nummer und Name stehen im Bild).
+**Für die spätere Erstellung ausgewählt, nacheinander in dieser Reihenfolge: 02 → 04 → 14 → 07 → 11.** Die Auswahl ist keine künstlerische Abnahme im Spiel. Noch keine Umsetzung; vor dem Bau je Boss den konkreten Plan vorlegen. Levelzuordnung, neun Fähigkeiten, Rotation, Produktionsgrafik und Ton bleiben für diese Planung offen. Die übrigen zehn sind unverbindliche Reserveideen.
+
+| Nr. | Bossidee | Gestalt und Kernmechanik | Auswahl |
+|---|---|---|---|
+| 01 | Der Glockenträger | Gebeugter Riese mit gesprungener Glocke; rhythmische Schallwellen und Klöppelschläge. | Reserve |
+| 02 | Die Seidenkönigin | Bleiche Spinne mit Seidenschleier; Fäden zwischen Kokons ziehen sich zu schneidenden Bahnen straff. | 1. |
+| 03 | Der Kettenrichter | Gepanzerter Henker mit zwei Weihrauchgewichten; Würfe, Rückzüge und kreisende Ketten. | Reserve |
+| 04 | Die Glasheilige | Schwebende Gestalt aus Tempelglas; Körpersegmente bilden Strahlenfächer mit wandernden Lücken. | 2. |
+| 05 | Der Gezeitenritter | Muschelverkrusteter Ritter mit Ankerlanze; Wasserfronten und Rückströmungen. | Reserve |
+| 06 | Der Tausendfüßler unter dem Altar | Knochenplatten und goldene Opfermasken; der gewundene Körper bildet vorübergehende Gassen. | Reserve |
+| 07 | Die Aschebraut | Verkohlte Tänzerin mit glimmendem Schleier; gelegte Aschespuren entzünden sich später. | 4. |
+| 08 | Der Dornenhirsch | Gewaltiger Hirsch mit Schwertern im Geweih; Dornen wachsen, Anstürme öffnen Schneisen. | Reserve |
+| 09 | Der Münzverschlinger | Tempeldämon mit Ofenmaul; glühende Münzscheiben fliegen aus und kehren zurück. | Reserve |
+| 10 | Der Sturmrochen | Bodennah schwebender Rochen; Gleitangriffe und Blitze zwischen herabhängenden Fäden. | Reserve |
+| 11 | Die Maskenprozession | Drei Totenmasken tragen einen leeren Herrschermantel; wechselnde Führung verzahnt drei Angriffsweisen. | 5. |
+| 12 | Der Scherenschmied | Rußiger Koloss mit Klingenarmen; eingestochener Drehpunkt, Schwenk und Scherenschluss. | Reserve |
+| 13 | Die Perlenmutter | Riesige Muschel auf Spinnenbeinen; rollende Perlen werden zu Splitterfächern zerdrückt. | Reserve |
+| 14 | Der Grabastronom | Skelett im zerbrochenen Himmelsglobus; Steinmonde auf geneigten Umlaufbahnen werden ausgeschleudert. | 3. |
+| 15 | Der Wachskönig | Thronender Wachsherrscher mit brennenden Armen; Wachsströme erstarren zu Hindernissen und schmelzen wieder. | Reserve |
+
 ## Leitbild
 
 FirstGame ist ein Survivors-Spiel mit anspruchsvollen, mechanisch durchdachten Action-RPG-Bosskämpfen. Bezugspunkt ist die **spielerische Struktur** anspruchsvoller Final-Fantasy-XIV-Begegnungen, nicht deren Effekte. Seit 27.11. zählt auch ihr **Flair** dazu, besonders das der Ultimate-Kämpfe: Die Attacke kündigt sich selbst an (B2). Die Schwierigkeit entsteht aus Bewegung, räumlichem Denken, Timing und erlernbaren Mustern. Sie entsteht nicht aus hohen Schadenswerten, Zufallsspam oder künstlich begrenzter Spielerreichweite.
