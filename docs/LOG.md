@@ -4,6 +4,10 @@ updated: 2026-12-14
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-14 · Codex · 15 Bosskonzepte zur Auswahl
+- 15 einzelne, nummerierte Konzeptbilder mit dem eingebauten Imagegen-Werkzeug erzeugt; noch keine Auswahl und kein Einbau.
+- Dateien: `FirstGame_ArtPack/bosses/selection_concepts_2026-12-14/*.png`, `docs/HANDOFF.md`, `docs/LOG.md`. Tests: NOT RUN (reine Konzeptauswahl).
+
 ### 2026-12-14 · Claude · K63 Klänge aus echten Aufnahmen: Auftrag und Plan eingetragen
 - Auftrag des Nutzers vom 14.12. und der vorgelegte Plan stehen in [[Roadmap & Vertical Slice]] K63; nichts gebaut, nichts heruntergeladen. Dazu der Nachtrag Blitzschneise (Tabelle in [[Formen & Elemente]]).
 - Dateien: `docs/Design/Roadmap & Vertical Slice.md`, `docs/HANDOFF.md`, `docs/LOG.md`.

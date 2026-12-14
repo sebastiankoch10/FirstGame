@@ -5,7 +5,10 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 14.12.2026** · K62 „Fähigkeiten“: **Pakete Fläche, Nova, Beschwörung, Geschoss, Fächer, Strahl, Kette, Regen, Wirbel, Welle, Aura, Schild, Begleiter, Schritt und Wall sind gebaut** (15 von 15). Nicht abgenommen, erste Werte ungetestet. Der Bau von K62 ist damit abgeschlossen.
+**Zuletzt dran: Codex, 14.12.2026** · K62 „Fähigkeiten“: **Pakete Fläche, Nova, Beschwörung, Geschoss, Fächer, Strahl, Kette, Regen, Wirbel, Welle, Aura, Schild, Begleiter, Schritt und Wall sind gebaut** (15 von 15). Nicht abgenommen, erste Werte ungetestet. Der Bau von K62 ist damit abgeschlossen.
+
+## Bosskonzepte zur Auswahl
+- 15 nummerierte Einzelbilder: `FirstGame_ArtPack/bosses/selection_concepts_2026-12-14/`. Nutzer wählt fünf; keine Auswahl oder Umsetzung beschlossen. Tests: NOT RUN (Konzepte).
 
 ## Als Nächstes
 - **Klänge neu aus echten Aufnahmen (Nutzer 14.12., K63):** Plan vorgelegt, wartet auf das OK und die Antworten des Nutzers; Kern in [[Roadmap & Vertical Slice]] K63. Bau danach in einer neuen Sitzung, in einem Zug.
