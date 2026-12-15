@@ -7,7 +7,7 @@ updated: 2026-12-15
 ### 2026-12-15 · Claude · Talentnetz (Teil 3 des Auftrags)
 - Der Talentbaum ist je Klasse ein Netz wie in Path of Exile 2: ein Punkt je Knoten, lernbar neben einem erlernten Knoten, große Knoten in fester Reihenfolge, einmalige Erstattung alter Spielstände. Lage und Linien erzeugt `tests/tools/ui/talent_net.py`.
 - Geändert: `talents`, `talent_v3`, `talent_tree_v4`, `talent_net_data` (neu, erzeugt), `review_center`, `feature_harness`, `level_harness`, `ui_shot_harness`, `native_mc_harness`, `vault_check.py`, `ide_folders.py`; Doku: Talente, Progression & Builds, UI, Review-Center, Tests & QA, Roadmap K69, DECISIONS, Bugs & Ideen.
-- Tests (saubere Kopie ohne fremde Änderungen): NOCH OFFEN.
+- Tests (saubere Kopie ohne fremde Änderungen): Kompilieren und Stufe 2 PASS: docs, effects, anchors, static, regression 628, feature 1508, level 46, review 23; boss, visual, world NOT RUN (nicht im Stufe-2-Plan der Änderung).
 
 ### 2026-12-15 · Claude · K67 Nachtrag · Gemalte Fundstücke in jedem Level
 - Truhe, Magnetkugel, Trank und Bombe sind gemalt, mit Glanz oder Lunte. Die Elementwolken zeigen gemalte Lichtpunkte, jeder vierte weiß. Acht Sprites `spr_probe_*` sind zurück, die Anker stehen im generierten Skript `painted_anchors`.
