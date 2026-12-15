@@ -5,9 +5,10 @@ agent: Codex
 ---
 # Übergabe
 
-**Zuletzt dran: Codex, 15.12.2026** · K67, Präzisierung nach der Tempelprobe.
+**Zuletzt dran: Codex, 15.12.2026** · K67, Ausrüstung aus dem Auftrag genommen.
 
 ## Stand
+- Die Ausrüstung in K67 unverändert lassen. Ihre Neugestaltung folgt separat. Die übrigen Fundstücke gehören weiterhin zur Umstellung.
 - Nutzerwunsch laut [[Leitbild]] G8 und [[Visuelles Leitbild & Animation]] 4.5. Die vorhandenen Sprites bleiben. Bildschirmauflösung wie in der Tempelprobe für das gesamte Spiel. Die Neuzeichnung ist aufgehoben. Kein OK für den Probebogen und keine weitere Grafiklieferung erforderlich.
 - Letzte Änderung nur an der Dokumentation. Keine Änderung an Spiel, Projektdatei, Bildern oder Balancing. Der Probebogen wurde nie importiert.
 - Die fünf gewählten Bosse aus K64 und die wählbaren Optiken aus K65 sind eingebaut. K66 zeigt im Tempel den Laubpavian, drei Hofbosse, Kleinteile und sechs Fähigkeiten. Der Stand der Ebenen ist in [[Rendering & Pixelraster]] und [[Level & Welten]] beschrieben.

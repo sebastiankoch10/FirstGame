@@ -4,6 +4,9 @@ updated: 2026-12-15
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-15 · Codex · K67 · Ausrüstung ausgeklammert
+- Abgrenzung für die separate Neugestaltung in [[Visuelles Leitbild & Animation]], [[Roadmap & Vertical Slice]], [[DECISIONS]] und [[HANDOFF]] festgehalten.
+
 ### 2026-12-15 · Codex · K67 · Bildschirmauflösung mit bestehenden Sprites
 - Nutzerpräzisierung in [[Leitbild]], [[Visuelles Leitbild & Animation]], [[Technische Architektur]], [[Qualitätsstandard]], [[Roadmap & Vertical Slice]] und [[DECISIONS]]. Stand in [[Charaktergrafik]], [[Bugs & Ideen]] und [[HANDOFF]].
 - `FirstGame_ArtPack/AUFTRAG_CODEX_PIXEL_UMSTELLUNG_2026-12.md` und `pixel_umstellung_2026-12/README.md` als überholt gekennzeichnet. Keine Änderung am Spiel.

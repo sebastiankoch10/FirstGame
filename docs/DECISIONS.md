@@ -4,6 +4,8 @@ updated: 2026-12-15
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
+- **2026-12-15 · K67 · Ausrüstung ausgenommen (Nutzer).** Die Ausrüstung bleibt bei der Umstellung auf Bildschirmauflösung unverändert, weil sie separat neu gestaltet wird ([[Visuelles Leitbild & Animation]] 4.5).
+
 - **2026-12-15 · K67 · Bildschirmauflösung mit vorhandenen Sprites (Nutzer).** Übernommen wird die Darstellung der Tempelprobe. Die Sprites gefallen bereits. Die Umzeichnung in die Machart der Arkanistin A und die Freigaberunde für den Probebogen entfallen ([[Leitbild]] G8, [[Visuelles Leitbild & Animation]] 4.5).
 
 - **Ersetzt am 15.12.2026 · 2026-12-14 · Stil für das ganze Spiel: Machart der Arkanistin A (Nutzer):** Nach dem Spielen der Probe wählt der Nutzer Pixel-Art wie die Arkanistin A (feste Palette je Figur, harte Kanten, ihre Pixelgröße) statt des gemalten Stils ohne Raster. Das ersetzt den Standard „Kein Pixelraster“ aus [[Visuelles Leitbild & Animation]] 4.4 überall außer im Probelevel bis zu dessen Abbau. Neu: 4.5, Plan K67.
