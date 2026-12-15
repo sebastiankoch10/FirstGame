@@ -330,12 +330,11 @@ function fm_h(_i,_s) {return frac(abs(sin(_i*12.9898+_s*78.233))*43758.5453);}
 /// One list of 1 x 1 pixels in world units (art pixel = world unit, Visuelles Leitbild 8.3) per call; fm_q adds one.
 /// The list is cut into small batches: the runner drops the vertices past about 1000 of one primitive (half rings and
 /// fields, 10.12.2026), and primitives of many thousand vertices crashed it on exit (scripts/elements, 29.11.2026).
-function fm_pb() {global.fm_nv=0;if(!variable_global_exists("fm_tall"))global.fm_tall=false;global.fm_soft=probe_on();if(global.fm_soft)probe_pb();else draw_primitive_begin(pr_trianglelist);}
+function fm_pb() {global.fm_nv=0;if(!variable_global_exists("fm_tall"))global.fm_tall=false;draw_primitive_begin(pr_trianglelist);}
 function fm_pe() {draw_primitive_end();}
 function fm_q(_x,_y,_c,_a) {
-    if(global.fm_nv>=480){draw_primitive_end();if(global.fm_soft)probe_pb();else draw_primitive_begin(pr_trianglelist);global.fm_nv=0;}
+    if(global.fm_nv>=480){draw_primitive_end();draw_primitive_begin(pr_trianglelist);global.fm_nv=0;}
     global.fm_nv+=6;
-    if(global.fm_soft){probe_q(_x,_y,_c,_a);return;} // the probe level: a soft dot at the exact place (scripts/probe_level)
     // flat on the ground of the 3D world a single pixel is drawn one and a half wide and two tall: seen at a slant and
     // from afar, lines of one pixel broke up into dashes, and dashes are the warning of the enemies (picture check 13.12.2026)
     var x0=floor(_x),y0=floor(_y),x1=x0+(global.fm_tall ? 1.5 : 1),y1=y0+(global.fm_tall ? 2 : 1);
@@ -354,7 +353,6 @@ function fm_head_y(_e) {
 function fm_run(_x0,_x1,_y,_c,_a) {
     if(_x1<_x0)return;if(global.fm_nv>=480){fm_pe();fm_pb();}
     global.fm_nv+=6;var x0=floor(_x0),x1=floor(_x1)+1,y0=floor(_y);
-    if(global.fm_soft){probe_run(x0,x1,y0,y0+1,_c,_a);return;}
     draw_vertex_colour(x0,y0,_c,_a);draw_vertex_colour(x1,y0,_c,_a);draw_vertex_colour(x0,y0+1,_c,_a);
     draw_vertex_colour(x1,y0,_c,_a);draw_vertex_colour(x1,y0+1,_c,_a);draw_vertex_colour(x0,y0+1,_c,_a);
 }

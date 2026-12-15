@@ -104,7 +104,7 @@ function court_init(_b,_d){
         face:1,lead:1,last_lead:1,start:0,walk:0,hop:0,accent:0,anchors:[],flights:[],path:[],run:false,rage:false,
         drop:false,opening:true,spin:0,phase:1,cast:0,far:0,
         dmg:_d.abilities[0].damage*_b.v2_scaling.damage,warn:_d.abilities[0].warning,cue:_d.abilities[0].cue};
-    var P=probe_court_sprites(_d.id);if(is_struct(P)){_b.court.body=P.body;_b.court.parts=P.parts;_b.court.fx=P.fx;_b.court.painted=true;} // painted pictures of the probe delivery (K67)
+    var P=court_paint_sprites(_d.id);if(is_struct(P)){_b.court.body=P.body;_b.court.parts=P.parts;_b.court.fx=P.fx;_b.court.painted=true;} // painted pictures of the temple delivery (scripts/painted_art)
     _b.v2_attack=0;_b.v2_profile=_d.abilities[0];
     _b.visual_height=_d.tall;_b.body_radius=_d.rad;_b.contact_radius=_d.rad;
     _b.mask_index=boss_body_mask(_b.body_radius,_b.visual_height);

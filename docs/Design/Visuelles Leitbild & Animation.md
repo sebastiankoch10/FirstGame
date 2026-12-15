@@ -213,7 +213,7 @@ Dieser Abschnitt dokumentiert die bisherige Darstellung der Kampagne. Als Ziel f
 
 ### 4.4 Neuer Standard im Probelevel „Tempel (Probe)“ (Nutzer 14.12.2026)
 
-Die folgende Beschreibung gilt für den Versuch vom 14.12.2026 in „Tempel (Probe)“ ([[Roadmap & Vertical Slice]] K66). Welche Teile davon in das ganze Spiel kommen, regelt Abschnitt 4.5.
+Die folgende Beschreibung gilt für den Versuch vom 14.12.2026 in „Tempel (Probe)“ ([[Roadmap & Vertical Slice]] K66). Welche Teile davon in das ganze Spiel kommen, regelt Abschnitt 4.5. Das Probelevel selbst ist am 15.12.2026 abgebaut (K67).
 
 **Neue Optiken der Spielfiguren in jedem Level (Nutzer 14.12.2026):** Die Optiken vom 13.12. (Held, Waldläufer und Samurai C, Arkanistin A mit Fuchs) sind in jedem Level spielbar und je Klasse in der Charakterauswahl neben der bisherigen wählbar. Voreingestellt ist die neue Optik.
 - Die gemalten Optiken C werden nie in das 960×540-Raster verkleinert. Eine scharfe Zeichenebene zeichnet sie in Bildschirmauflösung über das Spielbild, mit demselben Licht. Wände und Säulen verdecken sie wie bisher, dahinter zeigt sich die helle Silhouette.
@@ -248,7 +248,7 @@ Die folgende Beschreibung gilt für den Versuch vom 14.12.2026 in „Tempel (Pro
 - **Festgelegt am 15.12.2026 (Nutzer: „ok“ zum Plan):**
   - **Zeichenfläche 1920×1080** in jedem Level, auf 1440p und 4K hochgerechnet. Das 960×540-Raster, das Einrasten auf ganze Weltpixel und die scharfe Zusatzebene aus K65 entfallen.
   - **Pixel-Sprites bleiben knackig:** ungefiltert, in ganzzahliger Vergrößerung, die Pixel sind sichtbar. Gemalte Bilder (Optiken C, Inhalte der Probe) werden weich gefiltert.
-  - **Zauberpartikel bleiben Pixelquadrate** in Weltgröße; die weichen Punkte gibt es nur in der Probe bis zu ihrem Abbau.
+  - **Zauberpartikel bleiben Pixelquadrate** in Weltgröße; die weichen Punkte der Probe sind mit ihr entfernt.
   - Schadenszahlen nutzen die glatte Schrift der Probe (bisher blockig im Weltraster).
 - **Stand und Umsetzung.** [[Rendering & Pixelraster]], [[Roadmap & Vertical Slice]] K67.
 

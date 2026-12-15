@@ -1,6 +1,6 @@
 ---
 tags: [system, elemente, progression]
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 # Elemente
 
@@ -44,8 +44,6 @@ Elementarpartikel ersetzen seit 28.11. die Münzen: Ein Partikel gibt beim Aufsa
 ## Seit 30.11.
 - ~~Je Level höchstens zwei Elemente, je Akt drei~~ **Seit 10.12.** (Nutzer 09.12.: im ersten Akt jedes Element, je Level 2–3; `campaign_config` in `scripts/level_worlds`): Wald Feuer 40, Blitz 35, Wind 25; Tempel Erde 55, Licht 45; Versunkener Tempel Eis 55, Dunkelheit 45 (Zuordnung des Agenten, [[DECISIONS]]). Akt 2 und 3 behalten ihre zwei vom 30.11., bis ihre Level gebaut sind.
 
-
-- **Tempel (Probe) · K66 (14.12.2026):** Die Wolken zeigen dort die gemalten Lichtpunkte von Codex. Jeder vierte Punkt ist weiß wie Erfahrung. Das Elementarbehältnis lässt sich in der Probe nicht öffnen (`edrag_can_open`), die Formen bleiben neutral.
 
 ## Abhängigkeiten
 [[Talente]] (große Knoten) · [[Zauber & Passiva]] (Formen, `scripts/forms`) · [[Progression & Level-up]] (Erfahrung, Magnet, Culling) · [[Klassen & Startwaffen]] (Auto-Hit) · [[Gegner & Spawns]] · [[Bosse]] · [[Level & Welten]] · [[Licht, Wetter & Effekte]] · [[UI, HUD & Menüs]]

@@ -30,7 +30,7 @@ SPRITE_RULES = [
     (r'^spr_alt_fox_', 'Sprites/Charaktere/Arkanistin/Fuchs/Neue_Optik'),
     (r'^spr_alt_samurai_', 'Sprites/Charaktere/Samurai/Neue_Optik'),
     (r'^spr_alt_ranger_', 'Sprites/Charaktere/Waldlaeufer/Neue_Optik'),
-    (r'^spr_probe_', 'Sprites/Probe_Tempel'),                          # tests/tools/art/import_probe_temple.py (K66, 14.12.2026)
+    (r'^spr_probe_', 'Sprites/Probe_Tempel'),                          # tests/tools/art/import_temple_art.py (K66, 14.12.2026)
     (r'^(spr_item_icons_|spr_eq_icons|spr_eqi_)', 'Sprites/Ausruestung/Icons'),
     (r'^spr_master_skeleton_', 'Sprites/Gegner/Wald_Skelette'),
     (r'^spr_en_guardian_', 'Sprites/Gegner/Waechter'),                # guardians of the map places: tests/tools/enemies/import_guardians.py (07.12.2026)
@@ -66,7 +66,7 @@ SPRITE_RULES = [
 SCRIPT_RULES = [
     (r'^(gameplay|gameplay_polish|reset_round|player_artpack|apply_passives|hud|pause_tabs|menu_v3|world_map|pad_input|savegame|title_menu|run_progress|map_markers|ui_type|run_pickups|run_lives|progression_audit|render_pipeline|render_fx|fx_character)$', 'Skripte/Kern_und_Spieler'),
     (r'^(player_looks|fine_layer|alt_figures|alt_flail)$', 'Skripte/Kern_und_Spieler'),   # new looks of the figures and their sharp layer (K65)
-    (r'^(probe_level|probe_art)$', 'Skripte/Kern_und_Spieler'),   # the probe level in the new standard (K66)
+    (r'^painted_art$', 'Skripte/Kern_und_Spieler'),   # painted art in the game (K67)
     (r'^(review_center|review_registry_data|test_room)$', 'Skripte/Entwicklung_Review'),
     (r'^(hazard_fx|fx_attacks|hazard_looks|hazard_depth|dragon_ultimate)$', 'Skripte/Kampf_und_Klassen'),
     (r'^(master_combat|class_weapons|combat_feedback|attack_telegraph|attack_timeline|hit_bands|arcanist_fox|samurai_heavy|heavy_tips|foe_heavy)$', 'Skripte/Kampf_und_Klassen'),

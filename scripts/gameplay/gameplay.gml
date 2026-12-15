@@ -456,7 +456,6 @@ function menu_activate(_choice) {
         menu_mode="levels"; menu_index=global.selected_level;
     } else if (menu_mode=="levels") {
         if(!campaign_unlocked(clamp(_choice,0,level_count()-1))){fg_sfx("ui_back");title_note("Erst den Endboss von "+level_def(clamp(_choice,0,level_count()-1)-1).label+" besiegen");return;}
-        if(level_is_probe(clamp(_choice,0,level_count()-1)) && !probe_class_ok(global.selected_character)){fg_sfx("ui_back");title_note("Die Probe gibt es noch nicht fuer die Arkanistin");return;}
         global.selected_level=clamp(_choice,0,level_count()-1);
         pending_new_game=false;
         reset_round();

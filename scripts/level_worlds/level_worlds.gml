@@ -64,37 +64,28 @@ function level_definitions() {
             if(finale!="")d.boss_order=[base.boss_order[0],base.boss_order[1],finale];
             array_push(defs,d);
         }
-        // The probe level (K66, user 14.12.2026): the temple of level 2 in the new standard, outside the campaign; its
-        // factors are those of level 2, its three bosses the court bosses painted for it (scripts/probe_level)
-        var p=variable_clone(defs[1]);
-        p.index=PROBE_LEVEL;p.id="probe_tempel";p.probe=true;p.act=4;p.stage=1;p.label="Probe";p.world_name="Tempel (Probe)";
-        p.name="Probe: Tempel";p.boss_order=["silk","glass","ash"];
-        p.desc="Der Tempel im neuen Grafikstandard: gemalte Figuren ohne Pixelraster, der Laubpavian als Horde, Seidenkoenigin, Glasheilige und Aschebraut als Bosse.";
-        array_push(defs,p);
     }
     return defs;
 }
 /// A level can be chosen when the end boss of the level before has fallen in this save game. Test builds, test mode
 /// and review scenarios may enter every level; so does a development build (test tools on, user order 05.12.2026).
 function campaign_unlocked(_index) {
-    if(_index<=0 || level_is_probe(_index) || game_project_name!="FirstGame" || dev_session_active() || boss_test_enabled())return true;
+    if(_index<=0 || game_project_name!="FirstGame" || dev_session_active() || boss_test_enabled())return true;
     return _index<=savegame_state().cleared;
 }
 /// The end boss of the current level fell: the next level opens (called once from the level's end).
 function campaign_level_cleared() {
     if(dev_session_active())return false;
     var s=savegame_state(),lv=variable_global_exists("selected_level") ? global.selected_level : 0;
-    if(lv>=campaign_level_count() || lv+1<=s.cleared)return false; // the probe level moves no campaign
+    if(lv+1<=s.cleared)return false;
     if(lv>s.cleared && game_project_name=="FirstGame")return false; // entered ahead of the campaign (development build): the save game does not move
     s.cleared=lv+1;s.dirty=true;
-    return lv+1<campaign_level_count();
+    return lv+1<level_count();
 }
 /// After a won level the end screen offers the next one.
 function campaign_next_available() {
-    return variable_global_exists("level_complete") && global.level_complete && !review_active() && global.selected_level+1<campaign_level_count() && campaign_unlocked(global.selected_level+1);
+    return variable_global_exists("level_complete") && global.level_complete && !review_active() && global.selected_level+1<level_count() && campaign_unlocked(global.selected_level+1);
 }
-/// The levels of the campaign (the probe level comes after them, outside of it).
-function campaign_level_count() {return array_length(campaign_config().levels);}
 function level_count() {return array_length(level_definitions());}
 function level_names() {var names=[];for(var i=0;i<level_count();i++)array_push(names,level_def(i).name);return names;}
 function level_def(_index=-1) {
@@ -164,7 +155,7 @@ function enemy_motion_offset() {
     if(motion_forest && skeleton_action=="hurt"){var hk=clamp(1-skeleton_clock*5,0,1);motion_dx=-face*round(3*hk)+((floor(skeleton_clock*30) mod 2==0) ? 1 : -1)*(hk>0 ? 1 : 0);motion_dy=-round(hk);}
 }
 /// Painted horde of the running level (level_def().horde_art, a sprite prefix like spr_probe_baboon_), "" for the
-/// skeletons: the temple of level 2 has the Laubpavian of the probe delivery (K67, Visuelles Leitbild 4.5).
+/// skeletons: the temple of level 2 has the Laubpavian of the temple delivery of Codex (K67, scripts/painted_art).
 function level_horde_art() {
     if(room!=RoomWorld3D || !variable_global_exists("selected_level"))return "";
     var d=level_def(global.selected_level);

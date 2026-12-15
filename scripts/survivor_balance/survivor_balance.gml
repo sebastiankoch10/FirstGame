@@ -463,7 +463,6 @@ function elite_traits_draw(_e) {
 /// the rest. Colour of its first trait on the enemy side (frost ice, shield steel, fast lightning, caller arcane, guard
 /// earth), Stufe 6 with two traits. No Haki and no flash (Codex README); phases offset per elite.
 function elite_aura_draw(_e,_back) {
-    if(probe_on())return; // pixel sheets of the technique book: off in the probe level (scripts/probe_level)
     if(tech_sprite("aura_aufrecht","f")<0 && tech_sprite("aura_aufrecht","k")<0)return;
     var tr=variable_instance_exists(_e,"elite_traits") && is_array(_e.elite_traits) ? _e.elite_traits : [],t0=array_length(tr)>0 ? tr[0] : "";
     var el=t0=="frost" ? 2 : (t0=="shield" ? 0 : (t0=="fast" ? 3 : (t0=="caller" ? 4 : 5))),low=variable_instance_exists(_e,"forest_role") && _e.forest_role=="snake";

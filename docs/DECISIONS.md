@@ -4,6 +4,8 @@ updated: 2026-12-15
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
+- **2026-12-15 · K67 Teil 3 · Abbau der Probe (Agent):** Übernommen werden nur der Laubpavian, die drei Hofbosse und die glatte Schrift. Die gemalte Truhe, Magnetkugel, Trank, Bombe und die Lichtpunkte entfallen mit der Probe. Grund: [[Visuelles Leitbild & Animation]] 4.5 hält die vorhandenen Sprites, und der Plan nannte nur Horde und Hofbosse. Die Sprites behalten ihre Namen `spr_probe_*`, damit Import und Code nicht ohne Gewinn umbenannt werden. Erhalten bleiben das Level als Wert von `boss_test_start` und `FG_PERF_LEVEL`, weil sie für jedes Level taugen.
+
 - **2026-12-15 · Neue Fähigkeitsbilder (Nutzer).** Codex entwirft pro Fähigkeit einen markanten Kampfmoment in Ausgaben zu etwa 20. Das ersetzt beim Aussehen der 120 Fähigkeiten die Dreierwahl aus K62 und die alleinige Gestaltung durch Claude vom 09.12. Die Lunte soll durch die Wucht der Explosionen erkennbar sein. Änderungswünsche kommen mit der nächsten Ausgabe. Ablauf und Werte bleiben in dieser Bildserie unangetastet ([[Formen & Elemente]] 1, [[Fähigkeiten, VFX & Audio]]).
 
 - **2026-12-15 · K67 · Plan zur Bildschirmauflösung (Nutzer „ok“, Empfehlungen des Agenten):** Zeichenfläche 1920×1080 in jedem Level, denn sie ist in der Probe gemessen und bleibt bei der Leistung beherrschbar; 4K wird hochgerechnet. Pixel-Sprites bleiben knackig, weil Filtern sie unscharf macht und die Arkanistin so gefiel. Zauberpartikel bleiben Pixelquadrate passend zu den Pixel-Sprites. Danach wird das Probelevel gelöscht ([[Visuelles Leitbild & Animation]] 4.5, [[Roadmap & Vertical Slice]] K67).

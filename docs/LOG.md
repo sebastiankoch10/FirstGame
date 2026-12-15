@@ -4,6 +4,11 @@ updated: 2026-12-15
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-15 · Claude · K67 Teil 3 · Probelevel abgebaut
+- „Tempel (Probe)“ ist entfernt (Level 10, Spalte der Levelwahl, `probe_on`, Fähigkeitenpool, weiche Schwarmpunkte, gemalte Fundstücke, Sperren). Was im Spiel bleibt, liegt in `scripts/painted_art` (vorher `probe_level`). Gelöscht sind `scripts/probe_art` und acht Sprites `spr_probe_*`; der Importer heißt `import_temple_art.py`.
+- Geändert: `level_worlds`, `title_menu`, `spell`, `forms`, `elements`, `element_drag`, `forest_enemies`, `guardians`, `equipment`, `survivor_balance`, `run_pickups`, `world3d`, `gameplay`, `player_artpack`, `boss_test_mode`, `boss_court`, `boss_court_draw`, `master_skeleton`, `combat_feedback`, `render_fx`, `ObjectMagnetOrb`, `ObjectMonster`, Tests (`level_harness`, `scene_harness`, `perf_harness`, `test_room`), `ide_folders.py`, `effect_exceptions.json`; 15 Notizen.
+- Tests: Stufe 3 PASS; Prüfer `qa` und `visual-qa` ohne Fehler. Leistung: `horde` PASS im Wald und im Tempel, `rare_salvo` FAIL in beiden (schon vor K67). Mipmaps je Zeichnung umzuschalten bremste den Tempel auf Sekunden je Bild; die Änderung ist zurückgenommen ([[Rendering & Pixelraster]]).
+
 ### 2026-12-15 · Claude · K67 Teil 2 · Laubpavian und gemalte Hofbosse im Spiel
 - Der Laubpavian ist die Horde des Tempels (Level 2, `horde_art`, `level_horde_art`). Seidenkönigin, Glasheilige und Aschebraut zeigen in jedem Kampf ihre gemalten Bilder (`court_painted`).
 - Geändert: `level_worlds`, `master_skeleton`, `gameplay` (`enemy_draw`), `boss_court`, `boss_court_draw`, `probe_level`. Doku: [[Gegner & Spawns]], [[Bosse]].

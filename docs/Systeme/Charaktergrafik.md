@@ -50,8 +50,6 @@ Nutzer: alle neuen Optiken in jedem Level, je Klasse neben der bisherigen wählb
 - **Auswahl:** Auf der Karte der Charakterauswahl wechseln Links/Rechts (A/D, Steuerkreuz) oder ein Klick auf die Zeile „Optik“ die Optik der markierten Klasse. Das Talentmenü zeigt die gewählte Optik.
 - **Tests:** Suite `visual`. Sie prüft alle Aktionen der neuen Optik in fünf Richtungen mit 8 Bildern, die Wahl von Hit 5 im Laufen und die Zeichnung in der Fläche von 1920×1080 in halber Größe (K67).
 
-- **In der Probe (K66, 14.12.2026):** Die gemalten Optiken sind dort Pflicht (`player_initialize_artpack`). Sie liegen nicht in der scharfen Ebene: `player_look_fine` ist in der Probe falsch, `player_look_painted` setzt die Größe 0,5. `ObjectPlayer` Draw zeichnet Körper, Morgenstern und Trugbild selbst in die große Zeichenebene.
-
 ## Wichtige Dateien
 - **Sprites:** `spr_fg_<actor>_<zustand>_<richtung>`
   - Actor `swordsman` (unbenutzt), `ranger` aus diesem Import; `hero`, `arcanist` mit Fuchs `fox` und `samurai` von Codex (unten). Der Actor `mage` ist seit 10.12. entfernt.

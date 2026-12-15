@@ -1,6 +1,6 @@
 ---
 tags: [system, level]
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 # Level & Welten
 
@@ -32,22 +32,13 @@ Vier Welten, alle echtes 3D im Raum `RoomWorld3D` ([[Welt 3D]]): der Wald (Level
 
 - **Elemente je Level (seit 28.11.):** Feld `elements` in `level_definitions` gewichtet, welche Elementarpartikel Gegner hinterlassen ([[Elemente]]).
 
-## Tempel (Probe) · K66 (seit 14.12.2026)
-Soll: [[Visuelles Leitbild & Animation]] 4.4, Plan [[Roadmap & Vertical Slice]] K66. Skript `probe_level`.
-- **Eintrag:** Level 10 in `level_definitions` (Index `PROBE_LEVEL` 9, `probe:true`), eine Kopie von Level 2: Tempel, Faktoren, Elemente Erde und Licht. Hauptbosse `boss_order` Seidenkönigin, Glasheilige, Aschebraut. Die Kampagne zählt weiter neun Level (`campaign_level_count`). Die Probe ist immer offen und schaltet nichts frei. In der Levelwahl steht sie in einer vierten Spalte „Probe“ ([[Spielstände & Titelmenü]]), im Testmodus über die Levelwahl.
-- **Darstellung:** `probe_on()` gilt in `RoomWorld3D` mit gewählter Probe. Die Zeichenebene der Welt ist dort 1920×1080 groß statt 960×540 (`render_room_start`, `render_present`, `fx_post_world`). Jede Weltzeichnung wird gefiltert (Makro `gpu_set_texfilter` → `probe_texfilter`, wie `w3_blendmode`). Die gemalten Bilder erscheinen im Maßstab `PROBE_K` 0,5, auf Full HD also 1:1. Die scharfe Ebene aus K65 ist in der Probe aus: Die Spielfigur zeichnet sich dort selbst in die große Ebene ([[Rendering & Pixelraster]]).
-- **Inhalt aus der Lieferung von Codex** (`tests/tools/art/import_probe_temple.py`, Sprites `spr_probe_*` in der Texturgruppe `Probe_Tempel`):
-  - Laubpavian in allen Rollen (`master_skeleton_prefix`, `art_px` 2,8, Schlag in acht Bildern über `probe_attack_frame`, Kontakt in Bild 4).
-  - Truhe, Magnetkugel, Trank und Bombe mit Reflex und Glut, Lichtpunkte der Elementwolken.
-  - Seidenkönigin, Glasheilige und Aschebraut: Posen mit Übergängen, Teile, Effektstücke in drei Ebenen (`probe_court_*`).
-- **Aus in der Probe:**
-  - Waldrollen, Wächter, Ausrüstung am Boden, Elite-Auren, die Schlagbilder der Skelette.
-  - Das Elementarbehältnis, damit gibt es keine Reaktionen.
-  - Die Arkanistin ist nicht wählbar.
-- **Fähigkeiten:** Der Pool ist auf `probe_pool` begrenzt: Geschoss, Strahl, Nova, Aura, Schild und Wall ([[Zauber & Passiva]]). Ihre Schwärme zeichnen weiche Punkte (`probe_pb`, `probe_q`, `probe_run`) statt Rasterquadrate.
-- **Schadenszahlen:** `world_text` mit der glatten Schrift `spr_probe_font` (Aileron, CC0).
+## Gemalte Inhalte im Tempel · K67 (seit 15.12.2026)
+- **Horde:** `level_def().horde_art` nennt für Level 2 das Sprite-Präfix des Laubpavians (`spr_probe_baboon_`), `level_horde_art()` gibt es nur in `RoomWorld3D` zurück ([[Gegner & Spawns]]).
+- **Hofbosse:** Seidenkönigin, Glasheilige und Aschebraut zeigen in jedem Kampf ihre gemalten Bilder ([[Bosse]]).
+- **Code:** `scripts/painted_art` (Maßstab `PAINT_K` 0,5, Größe `BABOON_ART` 2,8, Übergang `COURT_BETWEEN`). Import: `tests/tools/art/import_temple_art.py` ([[Tests & QA]]).
 
 ## Aufgeräumt
+- **15.12. (K67 Teil 3):** Das Probelevel „Tempel (Probe)“ aus K66 ist abgebaut: Level 10, die vierte Spalte der Levelwahl, `probe_on`, der begrenzte Fähigkeitenpool, die weichen Schwarmpunkte, die gemalte Truhe, Magnetkugel, Trank und Bombe, die Lichtpunkte der Elementwolken und die Sperren für Arkanistin, Elemente, Wächter und Ausrüstung. Code in Git `5f84f676b`. Die Quellen der nicht übernommenen Bilder liegen weiter in `FirstGame_ArtPack/probe_tempel_2026-12/`.
 - **02.12.:** Die Erzeugungswerkzeuge der entfernten Level (`build_level.py`, `swamp*.py`, `ashfrost*.py`, `worldgen.py`, `props_common.py`, `build_enemies.py`, `enemies.py`) und die ungenutzten Umgebungsklänge `amb_fg_swamp`, `amb_fg_ruins` sind gelöscht (Git-Historie; die Klangquellen liegen weiter in `Audio/Ambience/`). Die Layout-Skripte waren schon am 29.11. entfernt. Auf Nutzerwunsch sind am 02.12. auch die erzeugten Grafiken gelöscht (`FirstGame_ArtPack/environment/level_swamp`, `level_ashfrost`, `enemies/level_enemies`, 245 Dateien).
 - **09.12.:** der 2D-Wald (oben „2D-Wald entfernt“).
 

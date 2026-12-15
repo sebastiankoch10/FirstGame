@@ -76,7 +76,7 @@ function player_drawn_direction(_direction) {
 /// a new look sets the prefix spr_alt_, its texture group is loaded now, a painted one is drawn by the sharp layer.
 function player_initialize_artpack() {
     visual_actor = player_actor(global.selected_character);
-    visual_alt=(player_look_alt(global.selected_character) || probe_on()) && sprite_exists(asset_get_index("spr_alt_"+visual_actor+"_idle_down"));
+    visual_alt=player_look_alt(global.selected_character) && sprite_exists(asset_get_index("spr_alt_"+visual_actor+"_idle_down"));
     visual_prefix=visual_alt ? "spr_alt_" : "spr_fg_";visual_alt_action="idle";visual_alt_dir="down";
     var _actions=visual_alt ? player_alt_actions(visual_actor) : player_actions(visual_actor),_directions=["down","down_left","left","up_left","up"];
     for (var _a = 0; _a < array_length(_actions); _a++) {

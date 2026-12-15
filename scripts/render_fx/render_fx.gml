@@ -108,7 +108,7 @@ function fx_post_world() {
     var mv=matrix_get(matrix_view),mp=matrix_get(matrix_projection),mw=matrix_get(matrix_world);
     matrix_set(matrix_world,matrix_build_identity());
     gpu_set_blendenable(false);gpu_set_texfilter(false);draw_set_alpha(1);draw_set_color(c_white);
-    var world=fx_surface("world",surface_get_width(application_surface),surface_get_height(application_surface));fx_pass(world,application_surface); // full size (the probe level draws at 2x)
+    var world=fx_surface("world",surface_get_width(application_surface),surface_get_height(application_surface));fx_pass(world,application_surface); // full size of the drawing surface (APP_W x APP_H)
     var black=fx_surface("black",4,4);surface_set_target(black);draw_clear(c_black);surface_reset_target();
     var bloom1=black,bloom2=black,soft=black,heat=black;
     gpu_set_texfilter(true);

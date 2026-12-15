@@ -80,7 +80,7 @@ function lv_menu_tick() {
     // campaign (30.11.2026): nine levels in three acts, for now the forest with rising factors and two elements each
     var lv4=level_def(4),lv0=level_def(0),two=true;for(var ci=0;ci<level_count();ci++)if(array_length(level_def(ci).elements)>3)two=false;
     var act1=[];for(var ci=0;ci<3;ci++)for(var ce=0;ce<array_length(level_def(ci).elements);ce++)if(!array_contains(act1,level_def(ci).elements[ce][0]))array_push(act1,level_def(ci).elements[ce][0]);
-    lv_check(campaign_level_count()==9 && level_count()==10 && level_is_probe(9) && array_length(menu_labels("levels"))==10 && lv4.act==2 && lv4.stage==2 && lv4.hp_mult>lv0.hp_mult && lv4.damage_mult>lv0.damage_mult && lv4.xp_mult>lv0.xp_mult && lv0.hp_mult==1 && two && array_length(act1)==7,"nine campaign levels in three acts with rising factors, at most three elements each, all seven in the first act (09.12.2026), the probe level after them (K66)");
+    lv_check(level_count()==9 && array_length(menu_labels("levels"))==9 && lv4.act==2 && lv4.stage==2 && lv4.hp_mult>lv0.hp_mult && lv4.damage_mult>lv0.damage_mult && lv4.xp_mult>lv0.xp_mult && lv0.hp_mult==1 && two && array_length(act1)==7,"nine campaign levels in three acts with rising factors, at most three elements each, all seven in the first act (09.12.2026)");
     lv_check(campaign_unlocked(0) && campaign_unlocked(8),"test copies may enter every level");
     var sc=savegame_state(),keep_c=sc.cleared;sc.cleared=0;global.selected_level=0;
     lv_check(campaign_level_cleared() && sc.cleared==1 && !campaign_level_cleared(),"the end boss of a level opens the next one, once");

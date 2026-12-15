@@ -19,7 +19,6 @@ function forest_enemy_config() {
 function forest_enemy_is(_e) {return variable_instance_exists(_e,"forest_role") && _e.forest_role!="";}
 /// Role for a new spawn ("" = a skeleton).
 function forest_enemy_roll(_elapsed) {
-    if(probe_on())return ""; // the probe level has only the Laubpavian (scripts/probe_level)
     var c=forest_enemy_config(),names=["wisp_elite","fairy","wisp","snake"],r=random(100),acc=0;
     for(var i=0;i<4;i++){var d=c[$ names[i]];if(_elapsed<d.from)continue;acc+=d.share;if(r<acc)return names[i];}
     return "";

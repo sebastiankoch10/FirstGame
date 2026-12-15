@@ -1,6 +1,6 @@
 ---
 tags: [system, ausruestung]
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 # Ausrüstung
 
@@ -32,8 +32,6 @@ Start ohne Ausrüstung. Gegenstände fallen, werden durch Darüberlaufen aufgeno
 - **Gegenstandsstufe:** `equipment_item_level` = 1 + 4 je Kampagnen-Level + 1 je 7,5 Minuten des Laufs.
 - **Waffe im Auto-Hit:** Der Waffenwert `weapon_pct` geht in `weapon_damage_mult` (`talent_equipment_apply`) und damit in den Schaden jedes Auto-Hits.
 - **Dauerhaft:** Angelegtes und Rucksack liegen je Spielstand und Klasse in `firstgame_slot<N>_gear_<klasse>.json` (`equipment_save`, `equipment_load`, `equipment_snapshot`; Datei `savegame_gear_file`, als JSON-Text, weil eine INI die Daten nicht fasst). Geschrieben mit dem Spielstand (`savegame_write`, `savegame_flush`), geladen in `equipment_reset_run`; `savegame_delete` löscht die Dateien mit. Testkopien, Testmodus und Review speichern nichts (`equipment_persistent`).
-
-- **Tempel (Probe) · K66 (14.12.2026):** `equipment_drop` legt in der Probe nichts ab, weil die Gegenstände am Boden Pixelbilder sind.
 
 ## Abhängigkeiten
 [[Talente]] (gemeinsamer Bildschirm, `talent_equipment_apply`) · [[Bosse]] (ein Fund je Boss) · [[Gegner & Spawns]] (0,06 %) · [[Spielstände & Titelmenü]] (Speicherort) · [[Level & Welten]] (Kampagnen-Level) · [[Licht, Wetter & Effekte]] · [[Charaktergrafik]]

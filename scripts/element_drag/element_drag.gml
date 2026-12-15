@@ -13,7 +13,7 @@ function edrag_state() {
 function edrag_active() {return variable_global_exists("edrag") && is_struct(global.edrag) && global.edrag.open;}
 function edrag_can_open() {
     return !global.game_over && global.round_active && !global.game_paused && !global.levelup_active && !global.chest_collected
-        && level_actor_room() && instance_exists(ObjectPlayer) && !probe_on(); // the probe level keeps the forms neutral (scripts/probe_level)
+        && level_actor_room() && instance_exists(ObjectPlayer);
 }
 /// The six places at GUI size: {x, y, g (0 active, 1 passive), e (entry or undefined)} and the panel around them.
 function edrag_layout() {

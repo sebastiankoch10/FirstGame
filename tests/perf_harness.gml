@@ -71,9 +71,9 @@ function pf_menu_tick() {
     global.pf_acc = {enemies: 0, bullets: 0, hazards: 0, particles: 0, hz: 0, lights: 0, light_ms: 0, instances: 0, n: 0, spikes: 0, coins: 0};
     texture_debug_messages(true);
     if (variable_struct_exists(s, "vsync")) {display_reset(0, s.vsync); if (s.wx != "") window_set_position(real(s.wx), 80);}
-    // FG_PERF_LEVEL (K66): the level of the scene scenarios, e.g. 9 for the probe level (drawn at 1920x1080, without the Arkanistin)
+    // FG_PERF_LEVEL (K66): the level of the scene scenarios, e.g. 1 for the temple with the Laubpavian
     var plv = environment_get_variable("FG_PERF_LEVEL"), lvl = plv != "" ? real(plv) : 0;
-    if (s.boss == "") scene_test_start({level: lvl, scene_minute: variable_struct_exists(s, "minute") ? s.minute : 15, class_name: lvl == PROBE_LEVEL ? "Sword" : "Mage", seed: 1337, build: 1, spell: 0, spell_level: 9, gear: 2, enemies: 0});
+    if (s.boss == "") scene_test_start({level: lvl, scene_minute: variable_struct_exists(s, "minute") ? s.minute : 15, class_name: "Mage", seed: 1337, build: 1, spell: 0, spell_level: 9, gear: 2, enemies: 0});
     else boss_test_start(s.boss, 20, "Mage", 1337, -1, false, 1);
 }
 function pf_controller_tick() {

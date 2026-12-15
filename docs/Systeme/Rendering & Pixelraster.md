@@ -27,7 +27,7 @@ updated: 2026-12-15
   - Qualität über `fx_quality_flags` (ab 110 Gegnern ohne Tiefenunschärfe und weites Glühen), Lichtblitze über `fx_flash_k`; Messwert `global.fx.metrics`.
 - **HD-2D-Probe (04.–05.12.):** vom Nutzer abgelehnt und am 05.12. ausgebaut (`scripts/render_hd2d`, Shader `sh_hd_*`, Schalter in Optionen und Testraum, Aufnahme `hd2d`, Perf-Modus `FG_PERF_HD2D`; Code in der Git-Historie, Commit `4d36bfc4b`). Nachfolger ist die echte 3D-Welt ab Level 2 ([[Welt 3D]]).
 
-- **Tempel (Probe) · K66:** Ohne Pixelraster, jede Weltzeichnung gefiltert (`probe_texfilter`). Ausführlich in [[Level & Welten]] „Tempel (Probe)“. Die Fläche von 1920×1080 gilt seit K67 überall.
+- **Tempel (Probe) · K66 (14.12.2026):** Versuch ohne Pixelraster, jede Weltzeichnung gefiltert. Seine Fläche von 1920×1080 gilt seit K67 überall; die Probe selbst ist am 15.12. abgebaut ([[Level & Welten]] „Aufgeräumt“).
 
 ## Abhängigkeiten
 [[Licht, Wetter & Effekte]] (Lichtfläche bleibt eigene, gefilterte Fläche) · [[UI, HUD & Menüs]] (GUI-Raum 1280×720) · [[Speichern & Einstellungen]] · [[Tests & QA]] (Aufnahmen sind 1920×1080)
@@ -35,6 +35,7 @@ updated: 2026-12-15
 - **Seit 27.11.:** `render_present` setzt die Bildfläche jedes Bild auf 960×540 zurück, falls GameMaker sie nach einer Fenstergrößen-Änderung im laufenden Raum ans Fenster angepasst hat (gefunden in Recorder-Aufnahmen: Welt 4:3 gestreckt in 1280×720). Die Level-Suite prüft das Raster in allen drei Leveln.
 
 ## Bekannte Probleme
+- **Mipmaps nie je Zeichnung umschalten (gemessen 15.12., K67):** Ein zusätzliches `gpu_set_tex_mip_enable(mip_off)` für die Paviane innerhalb von `paint_begin` ließ den Runner die Texturseite der Gruppe `Probe_Tempel` bei jeder Zeichnung neu entpacken und verwerfen (rund 1500 Mal, Bilder von 3 bis 11 s). Mipmaps schaltet nur `paint_begin`/`paint_end`. Nach Änderungen an Filter oder Texturen im Leistungslog die Zeilen `Texture flushed` zählen (normal rund 30).
 - Ohne kompilierte Shader entfällt die Nachbearbeitung (Meldung `FX_POST disabled`). Auf Rechnern ohne Shader-Unterstützung sieht das Spiel dann wie vor dem Overhaul aus, nur mit verstärkbarem Licht.
 - Vektorprimitive (Linien, Kreise) sind seit K67 doppelt so fein wie die Pixel der Sprites; dünne Linien wirken dadurch zarter. Im Spiel prüfen.
 - **Große Primitive (gemessen 10.12.):** Von einem `draw_primitive_begin` … `draw_primitive_end` zeichnet der Runner nur etwa die ersten 1000 Ecken, der Rest fehlt ohne Meldung (halbe Ringe, Flächen nur als oberste Reihe, Strahl als Stummel). Viele tausend Ecken in einem Primitiv ließen ihn außerdem beim Beenden abstürzen (29.11.). Pixelstapel deshalb in Pakete von höchstens 480 Ecken teilen wie `fm_q` (`scripts/forms`) und die Elementwolke (`scripts/elements`).

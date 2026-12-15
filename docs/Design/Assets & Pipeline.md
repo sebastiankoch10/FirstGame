@@ -96,6 +96,8 @@ Die Vorlagen zu 02, 04, 14, 07 und 11 stehen in [[Boss-Design]]. Je Vorlage zwei
 
 Die zusätzliche Lieferung folgt [[Visuelles Leitbild & Animation]] 4.4. `art_paths.PROBE_TEMPEL` verweist auf `FirstGame_ArtPack/probe_tempel_2026-12/`. Die [Lieferbeschreibung](../../FirstGame_ArtPack/probe_tempel_2026-12/README.md) beschreibt Weltmaße und Anker, die [Vorschau](../../FirstGame_ArtPack/probe_tempel_2026-12/vorschau.html) spielt die Folgen lokal ab. Originalbögen aus Imagegen und Prompts liegen in `quellen/`. Der Prüfer ist in [[Tests & QA]] beschrieben. Die Übergabe enthält keine GameMaker-Ressourcen.
 
+**Im Spiel seit 15.12.2026 (K67):** der Laubpavian als Horde des Tempels, die drei Hofbosse und die Schrift der Schadenszahlen, importiert mit `tests/tools/art/import_temple_art.py`. Truhe, Magnetkugel, Trank, Bombe und Lichtpunkte sind nicht übernommen; die Fundstücke behalten ihre bisherigen Sprites ([[Visuelles Leitbild & Animation]] 4.5).
+
 Der Nutzer hat am 14.12.2026 Entwurf 02, den Laubpavian, für die Horde gewählt. Fünf Richtungen des symmetrischen Körpers sind gezeichnet. Die drei rechten Ansichten werden als Ganzes um den Fußpunkt gespiegelt.
 
 ## 3. Umgesetzt am 25.11.2026: IDE-Ressourcenbaum nach Kategorien

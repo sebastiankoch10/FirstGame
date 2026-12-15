@@ -1,9 +1,9 @@
 {
   "$GMScript":"v1",
-  "%Name":"probe_level",
+  "%Name":"painted_art",
   "isCompatibility":false,
   "isDnD":false,
-  "name":"probe_level",
+  "name":"painted_art",
   "parent":{
     "name":"Kern_und_Spieler",
     "path":"folders/Skripte/Kern_und_Spieler.yy",

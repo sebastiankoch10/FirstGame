@@ -21,11 +21,11 @@ updated: 2026-12-15
   - Leben (4.400 / 5.800 / 8.000 vor Zeitskalierung) sind neue, ungetestete Designwerte; die Schadenswerte sind unverändert und folgen der Zeitskalierung.
 - **Leben × 4,2 (seit 09.12., Nutzer: × 6 vom 07.12. mal 0,7):** `BOSS_HP_FACTOR` (4,2, `scripts/boss_combat`) multipliziert das Leben jedes Bosses in `boss_configure` (Minibosse) und `boss_v2_init` (Hauptbosse); Diener (`bv2_minion`) bleiben ([[Boss-Design]] H).
 
-- **Gemalte Bilder (K66, seit 15.12.2026 in jedem Kampf, K67):** Seidenkönigin, Glasheilige und Aschebraut kämpfen mit der Spiellogik aus K64 und zeigen überall die gemalten Posen von Codex aus der Probe-Lieferung:
-  - `court_init` übernimmt `probe_court_sprites` und setzt `court.painted`.
+- **Gemalte Bilder (K66, seit 15.12.2026 in jedem Kampf, K67):** Seidenkönigin, Glasheilige und Aschebraut kämpfen mit der Spiellogik aus K64 und zeigen überall die gemalten Posen von Codex aus der Lieferung für die Probe (Code in `scripts/painted_art`):
+  - `court_init` übernimmt `court_paint_sprites` und setzt `court.painted`.
   - `court_sprite` zeichnet gemalte Bilder (`court_painted`) in halber Größe und gefiltert (`paint_begin`). Ihre Angriffe bleiben Pixel, bis die 3D-Fassung kommt ([[Boss-Design]] E3).
-  - Zwischen zwei Hauptposen erscheint 0,09 s lang der gemalte Übergang (`probe_court_frame`); beim Tanz der Aschebraut wechseln Pose und Übergang.
-  - Die Effektstücke liegen in drei Ebenen: fern, Kern und nah (`probe_court_fx`).
+  - Zwischen zwei Hauptposen erscheint 0,09 s lang der gemalte Übergang (`court_paint_frame`); beim Tanz der Aschebraut wechseln Pose und Übergang.
+  - Die Effektstücke liegen in drei Ebenen: fern, Kern und nah (`court_paint_fx`).
 
 ## Wichtige Dateien
 - `scripts/boss_combat`: Zeitplan, Belohnung (Truhe, Orb, Talentpunkt, Ausrüstung), Minibosse, `boss_world_step`.

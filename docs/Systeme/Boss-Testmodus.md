@@ -1,6 +1,6 @@
 ---
 tags: [system, bosse]
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 # Boss-Testmodus
 
@@ -52,7 +52,7 @@ Entwicklermenü „Testmodus“ im Hauptmenü (bis 25.11. „Boss testen“). Vi
 - **Dateien:** `scripts/test_room` (`troom_*`); Haken in `boss_test_mode` (Modus „room“, Neustart, Ende), `ObjectController` Step und Draw GUI, `ObjectMonster` Step und Draw, `world_progression`, `spell` (Ein-Treffer-Hilfe schont die Puppe).
 - **Tests:** Feature-Suite, 21 Prüfungen beim Schwertmeister (Aufbau, Puppe, Fähigkeiten, Stufe, Punkte, Ausrüstung, Minute, Monster, Bosse, Menü mit Klick, Ende), Bilder `world-test-room`, `test-room-hud`, `test-room-menu`.
 
-- **Probe (K66, 14.12.2026):** `boss_test_start` nimmt ein Level als letzten Wert (`_level`), der Neustart gibt es weiter. Die Szenenaufnahme `record_scene.py boss --boss silk --level 9` zeigt einen Hofboss in der Probe. Freie Szene, Run und Testraum führen die Probe in ihrer Levelwahl; mit der Arkanistin (auch per Zufall) startet dort der Schwertkämpfer (`probe_test_class`).
+- **Level des Kampfs (seit K66, 14.12.2026):** `boss_test_start` nimmt ein Level als letzten Wert (`_level`), der Neustart gibt es weiter. Die Szenenaufnahme `record_scene.py boss --boss X --level n` zeigt den Boss mit n > 0 in Level n, sonst in seinem eigenen Level (`boss_test_level`).
 
 ## Abhängigkeiten
 [[Bosse]] · [[Talente]] · [[Ausrüstung]] · [[Zauber & Passiva]] · [[UI, HUD & Menüs]]

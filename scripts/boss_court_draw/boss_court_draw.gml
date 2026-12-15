@@ -9,8 +9,8 @@ function court_painted(_spr) {
 function court_sprite(_spr,_frame,_x,_y,_rot,_alpha,_side=1,_color=c_white){
     if(court_painted(_spr)) { // the painted poses, parts and three-layer pieces (K66 delivery) at half size, filtered
         paint_begin();
-        if(sprite_get_number(_spr)==12)probe_court_fx(_spr,_frame,_x,_y,_rot,_alpha,_side,_color);
-        else draw_sprite_ext(_spr,_frame,_x,_y,_side*PROBE_K,PROBE_K,_rot,_color,_alpha);
+        if(sprite_get_number(_spr)==12)court_paint_fx(_spr,_frame,_x,_y,_rot,_alpha,_side,_color);
+        else draw_sprite_ext(_spr,_frame,_x,_y,_side*PAINT_K,PAINT_K,_rot,_color,_alpha);
         paint_end();
         return;
     }
@@ -84,7 +84,7 @@ function court_draw_actor(_b){
             court_sprite(C.parts,j,mx,my,-dx*17+sin(t*3)*6,alpha);
         }
     }
-    court_sprite(C.body,variable_struct_exists(C,"painted") ? probe_court_frame(C,pose,t,(kind=="ash" && C.run) ? (t-C.start)*14 : -1) : pose,xx,yy,roll,alpha,C.face,_b.hurt_flash_timer>0 ? make_color_rgb(255,172,168) : c_white);
+    court_sprite(C.body,variable_struct_exists(C,"painted") ? court_paint_frame(C,pose,t,(kind=="ash" && C.run) ? (t-C.start)*14 : -1) : pose,xx,yy,roll,alpha,C.face,_b.hurt_flash_timer>0 ? make_color_rgb(255,172,168) : c_white);
     if(kind=="silk")court_legs(_b,false,xx,yy,pose,alpha);
     if(kind=="ash")for(var i=0;i<3;i++){
         var a=t*112+i*120;

@@ -65,10 +65,7 @@ Normale Gegner, Bevölkerungssteuerung und Tod (Elementarpartikel, Ausrüstungs-
 - **Import:** `tests/tools/enemies/import_guardians.py` (Quelle `art_paths.GUARDIANS`, `--check` prüft nur), 74 Sprites. Werte in `guardian_config` (erste Werte).
 
 ## Laubpavian im Tempel · K67 (seit 15.12.2026)
-Im Tempel (Level 2) ist der gemalte Laubpavian von Codex die Horde: `level_def().horde_art` nennt sein Sprite-Präfix, `master_skeleton_prefix` nimmt es über `level_horde_art` für jede Skelettrolle (nicht für Waldrollen), in Kriegergröße (`art_px`), gefiltert in `enemy_draw`. Sein Schlag hat acht Bilder (`probe_attack_frame`).
-
-## Tempel (Probe) · K66 (seit 14.12.2026)
-In der Probe ist der gemalte Laubpavian von Codex jede Rolle. Waldrollen, Wächter, Ausrüstung am Boden und Elite-Auren sind dort aus. Die Fundstücke sind gemalt. Siehe [[Level & Welten]] „Tempel (Probe)“.
+Im Tempel (Level 2) ist der gemalte Laubpavian von Codex die Horde: `level_def().horde_art` nennt sein Sprite-Präfix, `master_skeleton_prefix` nimmt es über `level_horde_art` für jede Skelettrolle (nicht für Waldrollen), in Kriegergröße (`art_px`), gefiltert in `enemy_draw`. Sein Schlag hat acht Bilder (`baboon_attack_frame` in `scripts/painted_art`).
 
 ## Abhängigkeiten
 [[Level & Welten]] · [[Progression & Level-up]] · [[Ausrüstung]] · [[Bosse]] (Brut, Zwillings-Akteur)

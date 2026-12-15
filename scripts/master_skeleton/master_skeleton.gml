@@ -47,7 +47,7 @@ function master_skeleton_step(_dt) {
     if(special && forest_role=="wisp_elite"){var es=asset_get_index("spr_en_wispelite");if(sprite_exists(es))sprite_index=es;} // one pose
     var count=sprite_get_number(sprite_index);
     image_xscale=1;image_yscale=1;image_speed=0;
-    if(action=="attack")image_index=min(count-1,(special && forest_pose>=0) ? forest_pose : (count>=8 ? probe_attack_frame(skeleton_attack_time) : (skeleton_attack_time<.20 ? 0 : 1)));
+    if(action=="attack")image_index=min(count-1,(special && forest_pose>=0) ? forest_pose : (count>=8 ? baboon_attack_frame(skeleton_attack_time) : (skeleton_attack_time<.20 ? 0 : 1)));
     else if(action=="hurt")image_index=min(count-1,floor(skeleton_clock*20));
     else {
         // walk cycle speed follows the role (visual only): the scout's legs move faster, the guard's slower
@@ -63,7 +63,7 @@ function master_skeleton_prefix(_e) {
     if(!variable_instance_exists(_e,"skeleton_prefix")) {
         // a painted horde (level_horde_art: the Laubpavian in the temple) in every skeleton role, at the size of a warrior
         var ha=level_horde_art();
-        if(ha!="" && !forest_enemy_is(_e)){_e.skeleton_baked=true;_e.art_px=PROBE_ART;_e.skeleton_prefix=ha;return ha;}
+        if(ha!="" && !forest_enemy_is(_e)){_e.skeleton_baked=true;_e.art_px=BABOON_ART;_e.skeleton_prefix=ha;return ha;}
         var role_prefix=forest_enemy_is(_e) ? "spr_en_"+(_e.forest_role=="wisp_elite" ? "wisp" : _e.forest_role)+"_" : "spr_master_skeleton_"+_e.skeleton_role+"_";
         _e.skeleton_baked=sprite_exists(asset_get_index(role_prefix+"idle_down"));
         _e.skeleton_prefix=_e.skeleton_baked ? role_prefix : "spr_master_skeleton_";

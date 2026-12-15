@@ -111,11 +111,6 @@
    "status": "bleibt",
    "grund": "Gegenstand der Welt, kein Angriffseffekt (später Codex)"
   },
-  "fine_layer.fine_light": {
-   "max": 1,
-   "status": "bleibt",
-   "grund": "Licht der Welt auf der gemalten Figur (K65)"
-  },
   "forms.fm_glow": {
    "max": 1,
    "status": "Technik (Claude)",
@@ -638,16 +633,6 @@
    "status": "bleibt",
    "grund": "Figur, Gegenstand oder HUD"
   },
-  "fine_layer.fine_behind": {
-   "max": 1,
-   "status": "bleibt",
-   "grund": "Figur: Umriss hinter Wänden (K65)"
-  },
-  "fine_layer.fine_decoy_draw": {
-   "max": 1,
-   "status": "bleibt",
-   "grund": "Figur: Nachbild des Geisterschritts (K65)"
-  },
   "form_schild.fm_schild_draw": {
    "max": 1,
    "status": "Technik (Claude)",
@@ -683,35 +668,20 @@
    "status": "bleibt",
    "grund": "Figur, Gegenstand oder HUD"
   },
+  "painted_art.court_paint_fx": {
+   "max": 3,
+   "status": "bleibt",
+   "grund": "Gemalte Effektstücke der Hofbosse in den Ebenen fern, Kern und nah im Maßstab 0,5 (K66, im Spiel seit K67)"
+  },
   "player_looks.player_body_draw": {
    "max": 2,
    "status": "bleibt",
    "grund": "Figur im Maßstab ihres Aussehens (K65)"
   },
-  "probe_level.probe_chest_draw": {
-   "max": 2,
-   "status": "bleibt",
-   "grund": "Probe (K66): gemalte Truhe und Lichtreflex von Codex im Maßstab 0,5"
-  },
-  "probe_level.probe_court_fx": {
-   "max": 3,
-   "status": "bleibt",
-   "grund": "Probe (K66): Effektstücke von Codex in den Ebenen fern, Kern und nah im Maßstab 0,5"
-  },
-  "probe_level.probe_magnet_draw": {
-   "max": 2,
-   "status": "bleibt",
-   "grund": "Probe (K66): gemalte Magnetkugel und Lichtreflex von Codex im Maßstab 0,5"
-  },
-  "probe_level.probe_point_draw": {
+  "player_looks.player_decoy_draw": {
    "max": 1,
    "status": "bleibt",
-   "grund": "Probe (K66): gemalte Lichtpunkte von Codex im Maßstab 0,5"
-  },
-  "probe_level.probe_run_pickup_draw": {
-   "max": 3,
-   "status": "bleibt",
-   "grund": "Probe (K66): Leuchten, gemalter Trank oder Bombe mit Glut von Codex im Maßstab 0,5"
+   "grund": "Nachbild der gemalten Figur im Maßstab ihres Aussehens (K65, seit K67 in player_looks)"
   },
   "reactions.rx_sheet_draw": {
    "max": 1,
