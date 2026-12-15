@@ -61,8 +61,9 @@ function master_skeleton_step(_dt) {
 /// on-screen size), it is used and drawn unscaled (skeleton_baked -> monster_art_div). Without it nothing changes.
 function master_skeleton_prefix(_e) {
     if(!variable_instance_exists(_e,"skeleton_prefix")) {
-        // the probe level (scripts/probe_level): the Laubpavian of Codex in every role, painted at the size of a warrior
-        if(probe_on()){_e.skeleton_baked=true;_e.art_px=PROBE_ART;_e.skeleton_prefix="spr_probe_baboon_";return _e.skeleton_prefix;}
+        // a painted horde (level_horde_art: the Laubpavian in the temple) in every skeleton role, at the size of a warrior
+        var ha=level_horde_art();
+        if(ha!="" && !forest_enemy_is(_e)){_e.skeleton_baked=true;_e.art_px=PROBE_ART;_e.skeleton_prefix=ha;return ha;}
         var role_prefix=forest_enemy_is(_e) ? "spr_en_"+(_e.forest_role=="wisp_elite" ? "wisp" : _e.forest_role)+"_" : "spr_master_skeleton_"+_e.skeleton_role+"_";
         _e.skeleton_baked=sprite_exists(asset_get_index(role_prefix+"idle_down"));
         _e.skeleton_prefix=_e.skeleton_baked ? role_prefix : "spr_master_skeleton_";

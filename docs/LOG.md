@@ -4,6 +4,11 @@ updated: 2026-12-15
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-15 · Claude · K67 Teil 2 · Laubpavian und gemalte Hofbosse im Spiel
+- Der Laubpavian ist die Horde des Tempels (Level 2, `horde_art`, `level_horde_art`). Seidenkönigin, Glasheilige und Aschebraut zeigen in jedem Kampf ihre gemalten Bilder (`court_painted`).
+- Geändert: `level_worlds`, `master_skeleton`, `gameplay` (`enemy_draw`), `boss_court`, `boss_court_draw`, `probe_level`. Doku: [[Gegner & Spawns]], [[Bosse]].
+- Tests: Kompilieren PASS; Aufnahmen „Arkanistin im Tempel“ und „Seidenkönigin“ PASS. Die Suiten laufen nach Teil 3 als Stufe 3.
+
 ### 2026-12-15 · Claude · K67 Teil 1 · Zeichenfläche 1920×1080 in jedem Level
 - Jedes Level zeichnet Figuren und Effekte in 1920×1080 (`APP_W`, `APP_H`, `APP_K` in `gameplay`). Das 960×540-Raster, das Einrasten der Kamera auf Weltpixel und die scharfe Ebene `scripts/fine_layer` aus K65 sind gelöscht. Pixel-Sprites bleiben ungefiltert, gemalte Bilder laufen über `paint_begin`/`paint_end`, Rundungen auf ganze Bildpixel über `px_snap`. Schadenszahlen nutzen überall die glatte Schrift.
 - Geändert: `render_pipeline`, `world3d`, `player_looks`, `player_artpack`, `combat_feedback`, `ObjectPlayer` Draw und Step, `ObjectController/Draw_73` und acht Zeichenstellen mit `px_snap`. Tests: `boss_harness`, `scene_harness`, `visual_harness`, `level_harness`. Doku: [[Rendering & Pixelraster]], [[Charaktergrafik]], [[Spieler & Bewegung]], [[Bugs & Ideen]].

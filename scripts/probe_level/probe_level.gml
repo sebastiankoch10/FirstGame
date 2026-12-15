@@ -100,7 +100,6 @@ function probe_attack_frame(_t) {
 // ---------------------------------------------------------------- court bosses (K64 logic, painted poses of K66)
 /// Painted sprites of a court boss for the probe level, or undefined (court_init keeps the K64 sprites then).
 function probe_court_sprites(_id) {
-    if(!probe_on())return undefined;
     var b=asset_get_index("spr_probe_court_"+_id),p=asset_get_index("spr_probe_court_"+_id+"_parts"),f=asset_get_index("spr_probe_court_"+_id+"_fx");
     if(!sprite_exists(b) || !sprite_exists(p) || !sprite_exists(f) || sprite_get_number(b)!=8 || sprite_get_number(f)!=12)return undefined;
     return {body:b,parts:p,fx:f};

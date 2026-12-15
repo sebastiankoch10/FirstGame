@@ -48,8 +48,8 @@ function level_definitions() {
             // scripts/world3d): they share the room RoomWorld3D and name their world with w3_key (floor plan data in
             // scripts/w3_worlds). The course of the level (scripts/world_progression) runs with the boss place of the floor plan.
             if(i==1 || i==2){d.preview=""; // no picture of its own yet: none instead of the forest
-                if(i==1){d.w3_key="tempel";d.world_name="Tempel";
-                    d.desc="Tempel im Wald: offene Hoefe, Becken, Saeulengaenge, im Norden die Halle des Abstiegs. Gegner des Waldes.";}
+                if(i==1){d.w3_key="tempel";d.world_name="Tempel";d.horde_art="spr_probe_baboon_"; // the Laubpavian (K67)
+                    d.desc="Tempel im Wald: offene Hoefe, Becken, Saeulengaenge, im Norden die Halle des Abstiegs. Die Horde sind Laubpaviane.";}
                 else{d.w3_key="schrein";d.world_name="Versunkener Tempel";
                     d.desc="Versunkener Tempel: knoecheltiefes Wasser, alte Saeulen und ein trockener Saal in der Mitte. Gegner des Waldes.";
                     d.boss_order=["behemoth","twins","hydra"];} // the hydra is its end boss (Boss-Design E4, part 3, 08.12.2026)
@@ -163,8 +163,15 @@ function enemy_motion_offset() {
     // hit reaction of the forest skeletons: knocked back from the player, bones rattle for a moment
     if(motion_forest && skeleton_action=="hurt"){var hk=clamp(1-skeleton_clock*5,0,1);motion_dx=-face*round(3*hk)+((floor(skeleton_clock*30) mod 2==0) ? 1 : -1)*(hk>0 ? 1 : 0);motion_dy=-round(hk);}
 }
+/// Painted horde of the running level (level_def().horde_art, a sprite prefix like spr_probe_baboon_), "" for the
+/// skeletons: the temple of level 2 has the Laubpavian of the probe delivery (K67, Visuelles Leitbild 4.5).
+function level_horde_art() {
+    if(room!=RoomWorld3D || !variable_global_exists("selected_level"))return "";
+    var d=level_def(global.selected_level);
+    return variable_struct_exists(d,"horde_art") ? d.horde_art : "";
+}
 function monster_art_div(_e) {
-    if(variable_instance_exists(_e,"art_px") && _e.art_px>0)return _e.art_px; // painted art of the probe level (scripts/probe_level)
+    if(variable_instance_exists(_e,"art_px") && _e.art_px>0)return _e.art_px; // painted horde (level_horde_art)
     if(variable_instance_exists(_e,"skeleton_baked") && _e.skeleton_baked)return _e.monster_scale; // forest skeletons drawn 1:1 (role sets)
     return 1;
 }

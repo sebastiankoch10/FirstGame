@@ -393,7 +393,9 @@ function enemy_draw(_scale,_boss) {
     if(pop>0 && sd<0)sd=rx_pop_el;
     if(frz){if(frz_img<0)frz_img=image_index;img=frz_img;}else frz_img=-1;
     var sh=sd>=0 && rx_status_shader_begin(sd,pop>0 ? pop : rx_status_pulse(sd,particle_phase)),k=1+.12*pop;
+    if(art_px>0)paint_begin(); // a painted horde is filtered (Visuelles Leitbild 4.5)
     draw_sprite_ext(sprite_index,img,x+motion_dx,y+motion_dy,_scale/art*image_xscale*k,_scale/art*image_yscale*k,0,hurt_flash_timer>0 ? make_color_rgb(255,200,170) : ((st && sd<0) ? element_tint(id) : c_white),1);
+    if(art_px>0)paint_end();
     if(sh)shader_reset();
     var w=_boss ? 76 : 38, h=_boss ? 8 : 5;
     var yy=y-40*_scale;
