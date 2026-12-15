@@ -4,6 +4,10 @@ updated: 2026-12-15
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-15 · Codex · Fähigkeiten, Ausgabe 01
+- 20 einzelne Kampfszenen mit Bildquellen und lokaler Galerie in `FirstGame_ArtPack/vfx/faehigkeiten_2026-12/ausgabe_01/`. Alle 15 Formen vertreten. Keine Spieländerung.
+- Bildrichtung und Rückmeldung in [[Formen & Elemente]], [[Fähigkeiten, VFX & Audio]], [[Assets & Pipeline]], [[DECISIONS]], [[Bugs & Ideen]] und [[HANDOFF]] nachgezogen.
+
 ### 2026-12-15 · Claude · K67 · Plan zur Bildschirmauflösung bestätigt
 - Der Nutzer will alles in Bildschirmauflösung und das alte Pixelraster gelöscht. Plan mit drei Teilen bestätigt: Zeichenweg, Inhalte der Probe, Abbau der Probe. Pixel-Sprites bleiben knackig, Partikel bleiben Pixelquadrate.
 - Doku: [[Visuelles Leitbild & Animation]] 4.5, [[Roadmap & Vertical Slice]] K67, [[DECISIONS]], HANDOFF.

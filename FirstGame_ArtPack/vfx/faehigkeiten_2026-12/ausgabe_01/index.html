@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fähigkeiten · Ausgabe 01 · FirstGame</title>
+<style>
+:root{color-scheme:dark;--base:#101214;--paper:#f3ecdb;--dim:#b9b8b2;--gold:#ffcb86;--line:#393b3b;--active:#ffab88}
+*{box-sizing:border-box}
+body{margin:0;background:var(--base);color:var(--paper);font:16px/1.5 system-ui,sans-serif}
+main,header,.bar{width:min(1440px,93%);margin:auto}
+header{padding:clamp(22px,4.2vw,60px) 0 22px}
+small,.num{font:600 .79rem/1.4 system-ui;letter-spacing:.13em;text-transform:uppercase;color:var(--gold)}
+h1,h2{font-family:Georgia,serif;font-weight:400;margin:0;line-height:1.13}
+h1{font-size:clamp(2.4rem,5vw,4.6rem);margin:.14em 0;letter-spacing:-.025em}
+header p,.desc{color:var(--dim);margin:.5em 0}
+nav{position:sticky;z-index:1;top:0;background:#101214f7;border-block:1px solid var(--line)}
+.bar,.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.bar{padding:12px 0}
+#liste{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;flex:1 1 200px}
+button,a{font:inherit;color:inherit;cursor:pointer}
+button{border:1px solid #575959;background:#1a1d1f;border-radius:6px;padding:9px 14px;min-height:44px}
+button:hover,a:hover{color:var(--gold);border-color:var(--gold)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button[aria-pressed=true]{color:var(--active);background:#38241d;border-color:var(--active)}
+button:disabled{opacity:.55;cursor:default}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 24px;padding:24px 0 52px}
+article{min-width:0}
+.zoom{display:block;width:100%;padding:0;border:none;background:none;cursor:zoom-in}
+img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;border-radius:6px}
+article .row{margin-top:14px}
+.num{margin-right:.72em;vertical-align:middle}
+h2{font-size:clamp(1.47rem,2.4vw,2.1rem)}
+.desc{max-width:65ch;font-size:.98rem}
+dialog{background:var(--base);color:inherit;border:1px solid var(--line);border-radius:8px;width:min(96vw,1540px);max-width:96vw;max-height:97dvh;padding:14px}
+dialog::backdrop{background:#040405ec}
+dialog img{max-height:68dvh;margin:12px auto}
+dialog .desc{margin:0 auto 0 0}
+dialog a{font-size:.92em;text-underline-offset:.2em}
+body:has(dialog[open]){overflow:hidden}
+@media(max-width:850px){main{grid-template-columns:1fr;gap:26px}.bar{font-size:.92rem}}
+@media(max-width:545px){.bar{gap:6px}.row{gap:9px}dialog img{max-height:52dvh}button{padding:8px 11px}article .desc{font-size:.93rem}}
+</style>
+</head>
+<body>
+<header>
+  <small>FirstGame &nbsp; / &nbsp; Bildentwürfe &nbsp; / &nbsp; Ausgabe 01</small>
+  <h1>Fähigkeiten</h1>
+  <p>Öffne ein Bild für die große Ansicht. Markiere nur, was du in der nächsten Ausgabe neu sehen möchtest.</p>
+</header>
+<nav aria-label="Änderungswünsche"><div class="bar">
+  <span id="liste" aria-live="polite"></span>
+  <button id="kopieren" type="button">Nummern kopieren</button>
+</div></nav>
+<main id="galerie" aria-label="20 Bildentwürfe"></main>
+<dialog id="detail" aria-labelledby="titel">
+  <div class="row"><h2 id="titel" aria-live="polite"></h2><button id="schliessen" type="button">Schließen</button></div>
+  <img id="gross" alt="">
+  <div class="row">
+    <p id="text" class="desc"></p>
+    <a id="original" target="_blank" rel="noopener">Originalgröße ↗</a>
+    <button id="neu" type="button"></button>
+    <div class="row"><button id="zurueck" type="button">← Zurück</button><button id="weiter" type="button">Weiter →</button></div>
+  </div>
+</dialog>
+<script>
+const bilder = [
+  {"nummer":"01","name":"Lunte","form":"Kette","element":"Feuer","bild":"bilder/01_lunte.png","bewegung":"Die Zündspur erreicht das letzte Ziel. Dann reißt eine Explosion nach der anderen das Pflaster auf, bis über der Horde eine weißglühende Feuerwolke steht."},
+  {"nummer":"02","name":"Eisblume","form":"Geschoss","element":"Eis","bild":"bilder/02_eisblume.png","bewegung":"Beim Einschlag öffnet sich eine Blüte aus schwerem Eis. Nebel bremst die Horde, bis der erste Gegner ein Blatt berührt und die Blüte zerspringt."},
+  {"nummer":"03","name":"Blitzschere","form":"Fächer","element":"Blitz","bild":"bilder/03_blitzschere.png","bewegung":"Zwei breite Blitzklingen klappen über der Horde zusammen. Wo sie sich kreuzen, leuchtet für einen Augenblick ein weißer Schnitt auf."},
+  {"nummer":"04","name":"Erdspalte","form":"Strahl","element":"Erde","bild":"bilder/04_erdspalte.png","bewegung":"Der Boden kippt an beiden Seiten hoch. Die vordersten Gegner rutschen in die Tiefe, dann schlagen die Felswände zusammen."},
+  {"nummer":"05","name":"Geisterritt","form":"Welle","element":"Dunkelheit","bild":"bilder/05_geisterritt.png","bewegung":"Eine Reihe dunkler Krieger stürmt vor. Beim ersten Treffer zerfällt jeder einzelne in einen Schwarm schwarzer Federn."},
+  {"nummer":"06","name":"Sonnenurteil","form":"Fläche","element":"Licht","bild":"bilder/06_sonnenurteil.png","bewegung":"Ein Sonnenstrahl verdichtet sich zu einer Säule. Nach dem Einschlag glüht der Boden weiter und zeichnet die Gegner mit goldenem Licht."},
+  {"nummer":"07","name":"Sturmfalke","form":"Beschwörung","element":"Wind","bild":"bilder/07_sturmfalke.png","bewegung":"Aus der Böe schießt ein Falke herab. Er reißt den stärksten Gegner aus der Menge und öffnet hoch über dem Boden die Krallen."},
+  {"nummer":"08","name":"Feuerrad","form":"Nova","element":"Feuer","bild":"bilder/08_feuerrad.png","bewegung":"Acht Flammenzungen schnellen nach außen und fegen in einer Drehung über den Boden. In der Mitte bleibt die Heldin gut sichtbar."},
+  {"nummer":"09","name":"Splitterrose","form":"Wirbel","element":"Eis","bild":"bilder/09_splitterrose.png","bewegung":"Die kleine blaue Rose dreht sich auf der Stelle. Ihre Blätter lösen sich als scharfe Splitter und fliegen in weiten Spiralen durch die Horde."},
+  {"nummer":"10","name":"Sturmwolke","form":"Regen","element":"Blitz","bild":"bilder/10_sturmwolke.png","bewegung":"Eine Gewitterwolke zieht mit dir. Kurz leuchtet sie von innen auf, dann springt ein dicker Blitz auf den nächsten Angreifer über."},
+  {"nummer":"11","name":"Kältebrücke","form":"Kette","element":"Eis","bild":"bilder/11_kaeltebruecke.png","bewegung":"Von Gegner zu Gegner bricht ein Kamm aus Eis hervor. Die Spitzen wachsen zu einer Wand zusammen, an der die Horde hängen bleibt."},
+  {"nummer":"12","name":"Seelenfresser","form":"Geschoss","element":"Dunkelheit","bild":"bilder/12_seelenfresser.png","bewegung":"Ein schwarzes Maul mit gläsernen Zähnen frisst sich durch eine Reihe von Gegnern. Mit jeder Beute wächst es und schickt einen Lebensfunken zu dir zurück."},
+  {"nummer":"13","name":"Glutodem","form":"Fächer","element":"Feuer","bild":"bilder/13_glutodem.png","bewegung":"Ein heller Feuerstrahl schießt aus der Hand und fächert sich zu einer breiten Woge auf. Für einen Atemzug steht die ganze Front in Flammen."},
+  {"nummer":"14","name":"Spiegelstrahl","form":"Strahl","element":"Licht","bild":"bilder/14_spiegelstrahl.png","bewegung":"Am Bildrand blitzt eine Spiegelfläche auf. Zweimal prallt der Lichtstrahl ab und zieht so drei helle Bahnen durch die Horde."},
+  {"nummer":"15","name":"Klingenregen","form":"Regen","element":"ohne","bild":"bilder/15_klingenregen.png","bewegung":"Eine Stahlklinge nach der anderen stürzt senkrecht herab. Während die erste schon im Stein steckt, schwebt die nächste noch über ihrem Ziel."},
+  {"nummer":"16","name":"Grenzsteine","form":"Aura","element":"Erde","bild":"bilder/16_grenzsteine.png","bewegung":"Vier schwere Felsblöcke wandern mit dir. Wo ein Gegner gegen einen Stein prallt, springt Staub aus den Rissen und der Angreifer taumelt."},
+  {"nummer":"17","name":"Schattenzwilling","form":"Schild","element":"Dunkelheit","bild":"bilder/17_schattenzwilling.png","bewegung":"Die dunkle Hülle platzt auf. Dein Schatten löst sich aus den Scherben und zieht die Angreifer auf sich, während du entkommst."},
+  {"nummer":"18","name":"Blitzwiesel","form":"Begleiter","element":"Blitz","bild":"bilder/18_blitzwiesel.png","bewegung":"Kaum trifft dich ein Gegner, springt ihm ein weißblaues Wiesel aus einem Blitz entgegen. Ein kurzer Schlag betäubt ihn, dann verschwindet das Tier."},
+  {"nummer":"19","name":"Glutrolle","form":"Schritt","element":"Feuer","bild":"bilder/19_glutrolle.png","bewegung":"Du rollst als glühende Kugel durch die Horde. Die Gegner fangen Feuer und hinter dir brennt noch kurz eine Spur im Pflaster."},
+  {"nummer":"20","name":"Eisigel","form":"Wall","element":"Eis","bild":"bilder/20_eisigel.png","bewegung":"Bei jeder Berührung schießen lange Eisnadeln in alle Richtungen. Einen Augenblick später fallen die abgebrochenen Spitzen als Reif zu Boden."}
+]
+const el = id => document.getElementById(id)
+const key = 'firstgame.faehigkeiten.2026-12.01.neu'
+const modal = el('detail')
+const auswahl = new Set()
+let aktuell = 0
+try {
+  const gespeichert = JSON.parse(localStorage.getItem(key))
+  if (Array.isArray(gespeichert)) bilder.forEach(b => {
+    if (gespeichert.includes(b.nummer)) auswahl.add(b.nummer)
+  })
+} catch {}
+function markierung(button, b) {
+  const neu = auswahl.has(b.nummer)
+  button.setAttribute('aria-pressed',String(neu))
+  button.setAttribute('aria-label',b.name+' neu entwerfen')
+  button.textContent = neu ? '✓ Vorgemerkt' : 'Neu entwerfen'
+}
+function waehlen(b) {
+  if (auswahl.has(b.nummer)) auswahl.delete(b.nummer)
+  else auswahl.add(b.nummer)
+  try { localStorage.setItem(key,JSON.stringify([...auswahl])) } catch {}
+  auffrischen()
+}
+const schalter = bilder.map((b,i) => {
+  const karte = document.createElement('article')
+  karte.innerHTML = '<button type="button" class="zoom"><img width="1536" height="1024" alt=""></button><div class="row"><h2><span class="num"></span></h2><button type="button" class="wahl"></button></div><p class="desc"></p>'
+  const suche = s => karte.querySelector(s)
+  const bild = suche('img')
+  bild.loading = i < 2 ? 'eager' : 'lazy'
+  bild.alt = b.nummer+' '+b.name+' vergrößern'
+  bild.src = b.bild
+  suche('.zoom').onclick = () => { zeigen(i); modal.showModal() }
+  suche('.num').textContent = b.nummer
+  suche('h2').append(b.name)
+  suche('.desc').textContent = b.bewegung
+  const wahl = suche('.wahl')
+  wahl.onclick = () => waehlen(b)
+  el('galerie').append(karte)
+  return wahl
+})
+function auffrischen() {
+  schalter.forEach((s,i) => markierung(s,bilder[i]))
+  markierung(el('neu'),bilder[aktuell])
+  el('liste').textContent = auswahl.size ? 'Neu entwerfen · '+[...auswahl].sort().join(', ') : 'Keine Änderungen markiert'
+  el('kopieren').disabled = !auswahl.size
+  el('kopieren').textContent = 'Nummern kopieren'
+}
+function zeigen(i) {
+  aktuell = (i + bilder.length) % bilder.length
+  const b = bilder[aktuell]
+  el('titel').textContent = b.nummer+'  ·  '+b.name
+  el('gross').src = b.bild
+  el('gross').alt = b.name+' · '+b.form+' · '+(b.element==='ohne' ? 'Stahl' : b.element)
+  el('original').href = b.bild
+  el('text').textContent = b.bewegung
+  markierung(el('neu'),b)
+}
+el('neu').onclick = () => waehlen(bilder[aktuell])
+el('zurueck').onclick = () => zeigen(aktuell-1)
+el('weiter').onclick = () => zeigen(aktuell+1)
+el('schliessen').onclick = () => modal.close()
+modal.onkeydown = e => {
+  if (e.key==='ArrowRight') zeigen(aktuell+1)
+  if (e.key==='ArrowLeft') zeigen(aktuell-1)
+}
+el('kopieren').onclick = async () => {
+  const liste = [...auswahl].sort().join(', ')
+  try {
+    await navigator.clipboard.writeText(liste)
+    el('kopieren').textContent = 'Kopiert'
+  } catch {
+    window.prompt('Nummern zum Kopieren',liste)
+  }
+}
+auffrischen()
+</script>
+</body>
+</html>

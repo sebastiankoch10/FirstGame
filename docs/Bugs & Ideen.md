@@ -4,6 +4,8 @@ updated: 2026-12-15
 ---
 # Bugs & Ideen
 
+- **Fähigkeitsbilder (15.12.2026).** Nach Ausgabe 01 stehen 100 der 120 Bildentwürfe aus. In Ausgabe 02 die genannten Nummern aus 01 neu gestalten und 20 weitere Fähigkeiten zeigen. Animation, Einbau und Prüfung im Spiel stehen für die neuen Bilder noch aus. → [[Formen & Elemente]] 1.
+
 - **Alternative Spielfiguren (13.12.2026):** Gewählt C/A/C/C. 4.250 Körper-/Fuchs-/Morgenstern-Einzelbilder geliefert, Format und korrigierte Bewegungsquellen technisch geprüft; Vertrag in `characters/alternativen_animation_2026-12-13/README.md`. Offen für den Einbau: 800 Griffanker des Helden vermessen, automatische Bodenursprünge/Streifenmaßstäbe und Trefferbilder abgleichen, Zustandsübergänge prüfen, kosmetische Auswahl vor dem Run und persönliche Abnahme. Keine Spielintegration in dieser Lieferung. → [[Charaktergrafik]], [[Klassen]] 2.
 
 - **Drache 3D, offen (11.12.2026, Stand 12.12.):** Alle 17 Attacken sind 3D-Körper ([[Boss-Design]] E2a, [[Bosse]]); künstlerisch nicht abgenommen, Feinschliff nach dem Spieltest. Die Optikpunkte der `visual-qa` vom 11.12. sind am 12.12. behoben ([[Bosse]] „Optik“), Landung und Himmelsbrand im Flug sind aufgenommen. Offen: Treffer der Void-Kugel weiter nur Licht (Zeile K52 (7)).

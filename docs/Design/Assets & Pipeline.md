@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, assets, pipeline, struktur]
-updated: 2026-12-14
+updated: 2026-12-15
 status: verbindlich (Fachgebiet Asset-Organisation, Namen, Arbeitsablauf)
 ---
 # Assets & Pipeline
@@ -57,6 +57,7 @@ Rang 2 unter [[Leitbild]].
 | `characters/entwuerfe_2026-11` | 565 | 3 | `tests/tools/characters/import_character_models.py` | **Quelle der Spielfiguren** (Codex, 28.11.): Streifen je Klasse, Richtung und Zustand, Rohquellen in `quellen/`. Importiert seit 29.11.: 230 Sprites (fünf gezeichnete Richtungen); die Arkanistin daraus (80) ist seit 10.12. entfernt, sie ist die Figur von Codex (`spr_fg_arcanist_*`). Nicht importiert: Ausweichstufen (`bewegungsstufen/`), Drehbogen und Einzeltafeln |
 | `references` | 9 | 0 | — | **Referenz** (Konzepttafeln, u. a. Zaubermeisterin, Waldläufer, Drachenangriffe) |
 | `vfx/faehigkeiten_konzepte_2026-12` | 16 | 0 | – | **Konzeptentwürfe** des Agenten (Nutzer 12.12.2026): 15 Bögen (zehn aktive, fünf passive Formen) mit drei Vorschlägen je Fähigkeit und die Auswahlseite `auswahl.html`; erzeugt von `tests/tools/art/ability_concepts/build.py`. Kein Import; Soll [[Formen & Elemente]] 3 |
+| `vfx/faehigkeiten_2026-12/ausgabe_01` | 20 | 0 | – | Einzelne Kampfszenen mit Galerie und Bildquellen. Kein Import. [[Formen & Elemente]] 1 |
 | `reference/octopath` (seit 26.11. abends, **nur lokal**, `.gitignore`) | 24 | 0 | — | **Fremdreferenz**: Bildschirmfotos aus Octopath Traveler als Qualitätsrichtung (seit 04.12.2026: nur Richtung, keine 1:1-Vorlage, Leitbild G10). Nie committen, nie pushen, nie ins Spiel einbinden, nichts daraus nachbauen. |
 | `heroes` | 120 | 0 | — | **Legacy** (ArtPack 0.1, Helden in 4 Richtungen) |
 | `monsters`, `monster_originals` | 80 / 16 | 0 / 0 | — | **Legacy bzw. Referenz** (0.1-Gegner; die Projekt-Sprites `spr_fg_<art>_*` stammen daraus und werden von Minibossen noch genutzt) |

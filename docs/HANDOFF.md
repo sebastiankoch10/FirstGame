@@ -1,11 +1,14 @@
 ---
 tags: [handoff, status]
 updated: 2026-12-15
-agent: Claude
+agent: Codex
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 15.12.2026** · K67: Der Plan zur Bildschirmauflösung ist bestätigt. Die Umsetzung kommt in einer neuen Sitzung. Kein Push.
+**Zuletzt dran: Codex, 15.12.2026** · Fähigkeiten, Ausgabe 01. Kein Push.
+
+- 20 einzelne Bildentwürfe mit Galerie und Änderungsmarkierung in [[Formen & Elemente]] 1. Keine Änderung am Spiel. Nächste Ausgabe mit 20 weiteren Fähigkeiten und den vom Nutzer genannten Neuentwürfen aus Ausgabe 01.
+- Claude arbeitet parallel an K67. Der bestätigte Plan folgt.
 
 ## Als Nächstes: K67 umsetzen (Plan bestätigt, ohne weitere Rückfrage)
 - Soll: [[Visuelles Leitbild & Animation]] 4.5, Abschnitt „Festgelegt am 15.12.“. Plan: [[Roadmap & Vertical Slice]] K67. Gründe: [[DECISIONS]] 15.12.

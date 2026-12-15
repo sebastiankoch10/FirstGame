@@ -4,6 +4,8 @@ updated: 2026-12-15
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
+- **2026-12-15 · Neue Fähigkeitsbilder (Nutzer).** Codex entwirft pro Fähigkeit einen markanten Kampfmoment in Ausgaben zu etwa 20. Das ersetzt beim Aussehen der 120 Fähigkeiten die Dreierwahl aus K62 und die alleinige Gestaltung durch Claude vom 09.12. Die Lunte soll durch die Wucht der Explosionen erkennbar sein. Änderungswünsche kommen mit der nächsten Ausgabe. Ablauf und Werte bleiben in dieser Bildserie unangetastet ([[Formen & Elemente]] 1, [[Fähigkeiten, VFX & Audio]]).
+
 - **2026-12-15 · K67 · Plan zur Bildschirmauflösung (Nutzer „ok“, Empfehlungen des Agenten):** Zeichenfläche 1920×1080 in jedem Level, denn sie ist in der Probe gemessen und bleibt bei der Leistung beherrschbar; 4K wird hochgerechnet. Pixel-Sprites bleiben knackig, weil Filtern sie unscharf macht und die Arkanistin so gefiel. Zauberpartikel bleiben Pixelquadrate passend zu den Pixel-Sprites. Danach wird das Probelevel gelöscht ([[Visuelles Leitbild & Animation]] 4.5, [[Roadmap & Vertical Slice]] K67).
 
 - **2026-12-15 · K67 · Ausrüstung ausgenommen (Nutzer).** Die Ausrüstung bleibt bei der Umstellung auf Bildschirmauflösung unverändert, weil sie separat neu gestaltet wird ([[Visuelles Leitbild & Animation]] 4.5).
