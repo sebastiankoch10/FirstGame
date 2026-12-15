@@ -4,6 +4,8 @@ updated: 2026-12-15
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
+- **2026-12-15 · K67 · Plan zur Bildschirmauflösung (Nutzer „ok“, Empfehlungen des Agenten):** Zeichenfläche 1920×1080 in jedem Level, denn sie ist in der Probe gemessen und bleibt bei der Leistung beherrschbar; 4K wird hochgerechnet. Pixel-Sprites bleiben knackig, weil Filtern sie unscharf macht und die Arkanistin so gefiel. Zauberpartikel bleiben Pixelquadrate passend zu den Pixel-Sprites. Danach wird das Probelevel gelöscht ([[Visuelles Leitbild & Animation]] 4.5, [[Roadmap & Vertical Slice]] K67).
+
 - **2026-12-15 · K67 · Ausrüstung ausgenommen (Nutzer).** Die Ausrüstung bleibt bei der Umstellung auf Bildschirmauflösung unverändert, weil sie separat neu gestaltet wird ([[Visuelles Leitbild & Animation]] 4.5).
 
 - **2026-12-15 · K67 · Bildschirmauflösung mit vorhandenen Sprites (Nutzer).** Übernommen wird die Darstellung der Tempelprobe. Die Sprites gefallen bereits. Die Umzeichnung in die Machart der Arkanistin A und die Freigaberunde für den Probebogen entfallen ([[Leitbild]] G8, [[Visuelles Leitbild & Animation]] 4.5).

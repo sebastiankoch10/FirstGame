@@ -4,6 +4,10 @@ updated: 2026-12-15
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-15 · Claude · K67 · Plan zur Bildschirmauflösung bestätigt
+- Der Nutzer will alles in Bildschirmauflösung und das alte Pixelraster gelöscht. Plan mit drei Teilen bestätigt: Zeichenweg, Inhalte der Probe, Abbau der Probe. Pixel-Sprites bleiben knackig, Partikel bleiben Pixelquadrate.
+- Doku: [[Visuelles Leitbild & Animation]] 4.5, [[Roadmap & Vertical Slice]] K67, [[DECISIONS]], HANDOFF.
+
 ### 2026-12-15 · Codex · K67 · Ausrüstung ausgeklammert
 - Abgrenzung für die separate Neugestaltung in [[Visuelles Leitbild & Animation]], [[Roadmap & Vertical Slice]], [[DECISIONS]] und [[HANDOFF]] festgehalten.
 

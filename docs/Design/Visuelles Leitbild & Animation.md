@@ -245,6 +245,11 @@ Die folgende Beschreibung gilt für den Versuch vom 14.12.2026 in „Tempel (Pro
 - **Weltmaß.** Die Ausgabeauflösung verändert weder den sichtbaren Kartenausschnitt noch Größen, Drehpunkte, Kollisionen oder Trefferzeiten. Die Ebenen sollen einander in der richtigen Tiefe verdecken. Eine höhere Ausgabeauflösung erzeugt keine zusätzlichen Bilddetails in kleinen Vorlagen.
 - **Ausnahme für K67 (Nutzer, 15.12.2026).** Die Ausrüstung wird separat neu gestaltet und bleibt bei dieser Umstellung unverändert. Andere Fundstücke wie Truhen, Tränke und Magnetkugeln bleiben im Umfang.
 - **Abgrenzung.** Die Probe verwendet eine 1920×1080-Zeichenfläche und skaliert auf das Fenster. Für größere Ausgaben ist die konkrete interne Auflösung noch offen. Die Inhaltsbeschränkungen der Probe gelten nicht für die Kampagne. Bestehende Regeln für 3D-Bossangriffe bleiben gültig ([[Boss-Design]] E3).
+- **Festgelegt am 15.12.2026 (Nutzer: „ok“ zum Plan):**
+  - **Zeichenfläche 1920×1080** in jedem Level, auf 1440p und 4K hochgerechnet. Das 960×540-Raster, das Einrasten auf ganze Weltpixel und die scharfe Zusatzebene aus K65 entfallen.
+  - **Pixel-Sprites bleiben knackig:** ungefiltert, in ganzzahliger Vergrößerung, die Pixel sind sichtbar. Gemalte Bilder (Optiken C, Inhalte der Probe) werden weich gefiltert.
+  - **Zauberpartikel bleiben Pixelquadrate** in Weltgröße; die weichen Punkte gibt es nur in der Probe bis zu ihrem Abbau.
+  - Schadenszahlen nutzen die glatte Schrift der Probe (bisher blockig im Weltraster).
 - **Stand und Umsetzung.** [[Rendering & Pixelraster]], [[Roadmap & Vertical Slice]] K67.
 
 ## 5. Animationsqualität: Anforderungen (Soll)

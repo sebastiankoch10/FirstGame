@@ -1,22 +1,34 @@
 ---
 tags: [handoff, status]
 updated: 2026-12-15
-agent: Codex
+agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Codex, 15.12.2026** · K67, Ausrüstung aus dem Auftrag genommen.
+**Zuletzt dran: Claude, 15.12.2026** · K67: Der Plan zur Bildschirmauflösung ist bestätigt. Die Umsetzung kommt in einer neuen Sitzung. Kein Push.
+
+## Als Nächstes: K67 umsetzen (Plan bestätigt, ohne weitere Rückfrage)
+- Soll: [[Visuelles Leitbild & Animation]] 4.5, Abschnitt „Festgelegt am 15.12.“. Plan: [[Roadmap & Vertical Slice]] K67. Gründe: [[DECISIONS]] 15.12.
+- **Teil 1, Zeichenweg:** Die Technik der Probe gilt in jedem Level. Der Code dazu steht in `scripts/probe_level` (`probe_app_w/h`, `probe_texfilter`), in `render_pipeline` und in `render_fx`.
+  - Die Zeichenfläche ist 1920×1080 und wird auf 1440p und 4K hochgerechnet.
+  - Gelöscht werden das 960×540-Raster, das Einrasten der Kamera auf Weltpixel (`ObjectPlayer` Step) und die scharfe Ebene `scripts/fine_layer` aus K65.
+  - Pixel-Sprites bleiben knackig (ungefiltert), gemalte Bilder werden gefiltert (Optiken C, `spr_probe_*`).
+  - Zauberpartikel bleiben Pixelquadrate. Schadenszahlen nutzen die glatte Schrift.
+  - Aufnahmen laufen in 1920×1080; das behebt [[Bugs & Ideen]] K66 (4).
+  - Die Ausrüstung bleibt unverändert, sie wird separat neu gestaltet.
+- **Teil 2, Inhalte der Probe:** Der Laubpavian wird die Horde des Tempels (Level 2). Die drei Hofbosse bekommen ihre Bilder aus der Probe in ihren Kämpfen.
+- **Teil 3, Aufräumen:** Probelevel (Level-Index 9) und seine Sonderwege löschen. Dazu gehören die weichen Punkte, die Sperre der Arkanistin, der Pool aus sechs Fähigkeiten und `level_harness`, der zehn Level erwartet.
+- Danach Stufe 3 und eine Leistungsmessung (`FG_PERF_SCN=horde,rare_salvo`). Wird es zu langsam, laufen Glühen und Unschärfe in halber Auflösung.
+- Größere Umbauten am Rendering folgen [[Technische Architektur]]; R2 ist als bisherige Darstellung markiert.
 
 ## Stand
-- Die Ausrüstung in K67 unverändert lassen. Ihre Neugestaltung folgt separat. Die übrigen Fundstücke gehören weiterhin zur Umstellung.
-- Nutzerwunsch laut [[Leitbild]] G8 und [[Visuelles Leitbild & Animation]] 4.5. Die vorhandenen Sprites bleiben. Bildschirmauflösung wie in der Tempelprobe für das gesamte Spiel. Die Neuzeichnung ist aufgehoben. Kein OK für den Probebogen und keine weitere Grafiklieferung erforderlich.
-- Letzte Änderung nur an der Dokumentation. Keine Änderung an Spiel, Projektdatei, Bildern oder Balancing. Der Probebogen wurde nie importiert.
-- Die fünf gewählten Bosse aus K64 und die wählbaren Optiken aus K65 sind eingebaut. K66 zeigt im Tempel den Laubpavian, drei Hofbosse, Kleinteile und sechs Fähigkeiten. Der Stand der Ebenen ist in [[Rendering & Pixelraster]] und [[Level & Welten]] beschrieben.
+- **K66:** Der Tempel (Probe) ist eingebaut. Stufe 3 und die Leistungsmessung waren PASS ([[Level & Welten]]).
+- **K65:** Die gemalten Optiken C sind in jedem Level, je Klasse wählbar ([[Charaktergrafik]]).
+- **Boss-Attacken** werden 3D und kommen vom Nutzer ([[Boss-Design]] E3). Bis dahin bleiben sie unverändert.
+- Der Pixel-Probebogen von Codex wird nicht eingebaut; der Auftrag zur Umzeichnung ist aufgehoben.
 
-## Offen
-- [[Roadmap & Vertical Slice]] K67. Claude kann die Ausgabe separat von den Inhaltsschaltern der Probe umstellen. Die Probe zeichnet die Welt in 1920×1080 und skaliert auf das Fenster. HUD und Menüs haben eigene Zeichenwege.
-- Abdeckung der gesamten Kampagne, Verdeckung, Schrift, Bedienung und Leistung in verschiedenen Auflösungen prüfen. Übernahme der Tempelinhalte und 3D-Bossangriffe getrennt behandeln. Weitere Einzelpunkte in [[Bugs & Ideen]] K64 bis K66.
-
-## Prüfstand
-- Abgleich von Auftrag, Systemnotizen und Code. Kein Spieltest für diese Dokuänderung. Der letzte Lauf von K66 gilt nur für die damalige Probe.
-- Tests einzeln ausführen. Fremde Änderungen an Projektdatei, Spawner, QA-Daten und Berichten sowie unversionierte Entwürfe erhalten. Kein Push.
+## Offen (Information)
+- K64 bis K67 in [[Bugs & Ideen]]. Die Hörprobe der Waldmusik steht aus (rund 5 dB leiser).
+- Unversioniert liegt `FirstGame_ArtPack/audio/level1_music_concept_2026-11/` (alte Musikentwürfe). Löschen nur nach Rückfrage.
+- Testläufe nur einzeln, weil der PC unter paralleler Last neu startete.
+- Fremde Änderungen bleiben erhalten: Projektdatei (IDE-Sortierung), Spawner, Berichte und `QA/data`. Kein Push.
