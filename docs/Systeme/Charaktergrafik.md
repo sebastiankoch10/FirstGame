@@ -1,8 +1,12 @@
 ---
 tags: [system, grafik, charaktere]
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 # Charaktergrafik
+
+## Pixelprobe K67 · 15.12.2026
+
+`PIXEL_UMSTELLUNG` in `tests/tools/assets/art_paths.py` führt zur [Lieferbeschreibung](../../FirstGame_ArtPack/pixel_umstellung_2026-12/README.md). Der [Probebogen](../../FirstGame_ArtPack/pixel_umstellung_2026-12/probebogen.png) stellt Held C, Laubpavian und Seidenkönigin in Stand und Angriff den unveränderten Referenzen Arkanistin A und Fuchs gegenüber. Die beiden Beinteile verwenden eine eigene gemeinsame Palette. Das ist eine Stichprobe vor dem Einbau. Prüfer und Vorschau in [[Tests & QA]], Soll in [[Visuelles Leitbild & Animation]] 4.5.
 
 ## Zweck
 **Seit 04.12. importiert (Codex, zweite Lieferung; Claude eingebaut):** `FirstGame_ArtPack/vfx/stil_2026-12/formen/eisgeist/` für Seelenfrost: neutrale Grautreppe, fünf Zustände/acht Richtungen, Zelle 160, Fußursprung 80/144, Standhöhe 84 als Samurai-Bezug. `tests/tools/vfx/prepare_technique_delivery2.py` bereitet Master- und separate gerichtete Angriffsvorlage auf; `figur.json`/`lieferung.json` halten Quellen und Prompts. `prepare_technique_book.py --check` schließt die echte Figurenprüfung ein. Halbierender Import würde 42 Pixel ergeben: beim späteren Einbau Maßstab ausdrücklich erhalten (1:1 oder ganzzahlig 2 nach Halbierung). Platzhalter im Spiel unverändert. [[Techniken & Farben]] Im Spiel als `spr_form_eisgeist_<zustand>` in voller Größe (1:1, keine Halbierung) und über die Eis-Rampe gefärbt (`tech_form_draw(..., 2)`), Stil `knight` der Begleiter in `scripts/combo_charges` (Seelenfrost).

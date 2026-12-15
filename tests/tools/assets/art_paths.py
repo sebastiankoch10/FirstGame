@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 ART = ROOT / 'FirstGame_ArtPack'
 PROBE_TEMPEL = ART / 'probe_tempel_2026-12'  # painted sprites for K66, no game import
+PIXEL_UMSTELLUNG = ART / 'pixel_umstellung_2026-12'  # K67, native resolution, no game import
 
 # references and legacy (read-only)
 REFERENCES = ART / 'references'

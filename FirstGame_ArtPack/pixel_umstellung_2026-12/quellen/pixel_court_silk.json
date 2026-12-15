@@ -1,0 +1,13 @@
+{
+  "tool": "image_gen",
+  "file": "quellen/pixel_court_silk.png",
+  "prompt": "Convert the original hand-painted silk queen sprites of our game (image 1 and image 2) and the two separate leg pieces (image 3 and 4) into crisp, richly detailed, hand-clustered fantasy RPG pixel art, in the same style, lighting and contrasts as the tiny arcanist of image 5 (style guide only). Preserve each silhouette, the original scale, arm gestures and orientation. Transparent landscape game sprite sheet with exactly FOUR SEPARATE motifs in one row. FIRST, left 38 percent of sheet, upright queen pose 1 with both human arms lowered. SECOND in next 38 percent, leaning queen pose 2 reaching toward right. A dark plum spider abdomen covered by lavender silk and intricate lacy pearl drapery, elegant adult regal crowned female torso, golden ivory filigree and garnet tips on the distinctive web crown, dark eyes, light face, facing right just like references. Each body has two arms, no human legs and NO SPIDER LEGS attached. THIRD item, at x=82%, one narrow vertically curved tapering chitin segment with a hinge at top and sharp tip at bottom exactly matching image 3. FOURTH item at x=94%, one separate straight vertical bony leg segment with joint on either end from image 4. All four items fully visible with padding and transparent margins between them. Pixel style with confident fine dark purple outlines, delicate warm highlights placed in small clusters, strong value grouping, drama of light and shade. Natural upper light, dimensional forms. No particles, no diffuse halo, no floor, no shadow, no typography or divisions. RGBA with transparency.",
+  "transparent_background": true,
+  "referenced_image_paths": [
+    "FirstGame_ArtPack/probe_tempel_2026-12/frames/court_silk/poses/none/00.png",
+    "FirstGame_ArtPack/probe_tempel_2026-12/frames/court_silk/poses/none/03.png",
+    "FirstGame_ArtPack/probe_tempel_2026-12/frames/court_silk_parts/pieces/none/00.png",
+    "FirstGame_ArtPack/probe_tempel_2026-12/frames/court_silk_parts/pieces/none/01.png",
+    "FirstGame_ArtPack/characters/alternativen_animation_2026-12-13/frames/arcanist/idle/down/00.png"
+  ]
+}

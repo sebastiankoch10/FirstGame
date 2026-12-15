@@ -1,11 +1,15 @@
 ---
 tags: [system, qa]
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 # Tests & QA
 
 ## Zweck
 Native GameMaker-Tests in isolierten Kopien unter `%LOCALAPPDATA%\FirstGame-Tests\`, dazu Bot-Simulationen. Ergebnisse immer als PASS / FAIL / BLOCKED / NOT RUN.
+
+## K67 · Pixelprobe
+
+`python tests/tools/art/pixel_delivery.py --check-export` prüft die Stichprobe aus [[Charaktergrafik]] gegen die Vorlagen vom 13. und 14.12. Die Prüfung umfasst Farbgrenzen über beide Posen, binäres Alpha, zusammenhängende Silhouetten, Ursprünge, Anker, Kontaktindizes, unveränderte Referenzpixel und die exakte Vergrößerung. `--prepare` packt den Probebogen mit `pixel_sheet.ps1` und `PixelExport.cs` neu. Die beiden Reihen der lokalen `vorschau.html` sind die Aufnahmen des Posenwechsels.
 
 ## Grafiklieferung für Tempel (Probe) · K66
 

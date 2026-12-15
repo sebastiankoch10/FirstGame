@@ -1,8 +1,12 @@
 ---
 tags: [log]
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
+
+### 2026-12-15 · Codex · K67 · Probebogen
+- `FirstGame_ArtPack/pixel_umstellung_2026-12/` enthält Vergleichsbögen in 1× und 4×, Posenwechsel, acht Pixelbilder, Quellen und Lieferdaten. Stilentscheidung offen.
+- `tests/tools/assets/art_paths.py`, `tests/tools/art/pixel_delivery.py`, `pixel_sheet.ps1`, `PixelExport.cs`, [[Charaktergrafik]], [[Licht, Wetter & Effekte]], [[Tests & QA]], [[HANDOFF]], [[Bugs & Ideen]]. Einträge vom 13.12. in [[LOG_2026]] verschoben.
 
 ### 2026-12-14 · Claude · K67 · Stilentscheidung nach der Probe, Plan
 - Nach dem Spielen der Probe wählt der Nutzer die Machart der Arkanistin A (Pixel-Art) für das ganze Spiel. Übernommen werden die neuen Gegner und Bosse der Probe.
@@ -92,88 +96,3 @@ updated: 2026-12-14
 ### 2026-12-14 · Claude · K63 Klänge aus echten Aufnahmen: Auftrag und Plan eingetragen
 - Auftrag des Nutzers vom 14.12. und der vorgelegte Plan stehen in [[Roadmap & Vertical Slice]] K63; nichts gebaut, nichts heruntergeladen. Dazu der Nachtrag Blitzschneise (Tabelle in [[Formen & Elemente]]).
 - Dateien: `docs/Design/Roadmap & Vertical Slice.md`, `docs/HANDOFF.md`, `docs/LOG.md`.
-
-### 2026-12-13 · Claude · K62 Paket Wall: sieben eigene Fähigkeiten
-- Wall hat je Element eine eigene Fähigkeit: Vergeltung (ohne), Stichflamme, Eisigel, Racheblitz, Hebewind, Sühne, Seelenpfand; Erde bleibt der Dornenwall. Eigene IDs 740–743, 745, 746, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
-- Neu `scripts/form_wall`; `forms`, Katalogwerkzeug, Feature-Suite (`ft_wall_checks`), Aufnahme `ownsheet --ability 505`.
-- Tests: siehe [[HANDOFF]].
-
-### 2026-12-13 · Claude · K62 Paket Schritt: sieben eigene Fähigkeiten auf der Rolle
-- Schritt hat je Element eine eigene Fähigkeit: Riposte (ohne), Glutrolle, Frostbild, Kurzschluss, Luftsprung, Felskugel, Dreigestirn; Dunkelheit bleibt der Geisterschritt. Eigene IDs 730–735, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
-- Neu `scripts/form_schritt`; `forms`, `abilities_v3` (knappes Ausweichen), `spell` (Faktor der Riposte auf den Waffenhieb), Katalogwerkzeug, Feature-Suite (`ft_schritt_checks`), Aufnahme `ownsheet --ability 504`.
-- Tests: siehe [[HANDOFF]].
-
-### 2026-12-13 · Claude · K62 Paket Begleiter: fünf eigene Tiere
-- Begleiter hat eigene Fähigkeiten: Eisenhund (ohne), Glutmotte, Schneehermelin, Blitzwiesel, Schattenkatze; Wind, Erde und Licht bleiben Hirschgeist, Moosgolem und Lichtfee. Eigene IDs 720–722, 726, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
-- Neu `scripts/form_begleiter`, fünf Figuren in `tests/tools/art/wesen/figs.py` (`scripts/wesen_figuren` neu erzeugt); `forms`, Katalogwerkzeug, Feature-Suite (`ft_begleiter_checks`), Aufnahme `ownsheet --ability 503`.
-- Tests: siehe [[HANDOFF]].
-
-### 2026-12-13 · Claude · K62 Paket Schild: vier eigene Fähigkeiten und die Eisenhülle
-- Schild hat eigene Fähigkeiten: Eisenhülle (ohne), Flammenschild, Blitzableiter, Gegenwind, Schattenzwilling; Eis, Erde und Licht bleiben Splitterschild, Bollwerk und Lebensschild. Eigene IDs 710, 712, 713, 716, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
-- Neu `scripts/form_schild`; `forms` (Hülle, Absender eines Treffers `fm_hit_by`), `gameplay`, `foe_heavy`, `abilities_v3` (je eine Zeile für den Absender), Katalogwerkzeug, Feature-Suite (`ft_schild_checks`), Aufnahme `ownsheet --ability 502`.
-- Tests: siehe [[HANDOFF]].
-
-### 2026-12-13 · Claude · K62 Paket Aura: sechs eigene Fähigkeiten und der Stahlkreis
-- Aura hat je Element eine eigene Fähigkeit: Stahlkreis (ohne), Funkenflug, Elmsfeuer, Windspiel, Grenzsteine, Himmelsauge, Totenkranz; Eis bleibt der Frosthauch. Eigene IDs 700, 702–706, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
-- Neu `scripts/form_aura`; `forms` (`fm_pv_on`, `fm_pv_key_text`), `passives_v3` (eigene IDs der passiven Formen), Aufnahme trägt passive Formen statt sie zu wirken (`scene_harness`), Katalogwerkzeug, Feature-Suite (`ft_aura_checks`), Aufnahme `ownsheet --ability 501`.
-- Tests: siehe [[HANDOFF]].
-
-### 2026-12-13 · Claude · K62 Paket Welle: acht eigene Fähigkeiten, Bebenschritt gelöscht
-- Welle hat je Element eine eigene Fähigkeit: Doppelwoge (ohne), Flammenwoge, Erstarrte Woge, Donnerschritt, Mitreißer, Lawine, Gnadenwoge, Geisterritt. Eigene IDs 680–686, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
-- Gelöscht: Bebenschritt 120 samt Wahlrängen, Tests und Aufnahmen (`abilities_v3`, `spell_v2`, `spell_variants`, `elements`, Katalogwerkzeug, `record_scene.py`, drei Harnesses); Riss des Bollwerks und Felswurf des Moosgolems bleiben.
-- Neu `scripts/form_welle`; `forms`, Katalogwerkzeug, Feature-Suite (`ft_welle_checks`), Aufnahme `ownsheet --ability 409`.
-- Tests: siehe [[HANDOFF]].
-
-### 2026-12-13 · Claude · K62 Paket Wirbel: sechs eigene Fähigkeiten
-- Wirbel hat eigene Fähigkeiten: Klingenkreisel (ohne), Feuerteufel, Splitterrose, Dynamo, Felsenmonde, Sternenreigen; Wind bleibt der Klingenwirbel, Dunkelheit der Gravitationsbrunnen. Eigene IDs 670–672, 674, 675, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
-- Neu `scripts/form_wirbel`; `forms` (Wurf, Schritt, Bild, Text der Form), Katalogwerkzeug, Feature-Suite (`ft_wirbel_checks`), Aufnahme `ownsheet --ability 408`.
-- Tests: siehe [[HANDOFF]].
-
-### 2026-12-13 · Claude · K62 Paket Regen: sieben eigene Fähigkeiten
-- Regen hat je Element eine eigene Fähigkeit: Klingenregen (ohne), Feuerstern, Hagelschlag, Sturmwolke, Schrägregen, Geröllhalde, Neumond; Licht bleibt der Sternenfall. Eigene IDs 650–654, 656, Rahmen der Form, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
-- Neu `scripts/form_regen`; `forms` (Wurf, Schritt, Bild, Text der Form), Katalogwerkzeug, Feature-Suite (`ft_regen_checks`), Aufnahme `ownsheet --ability 406`.
-- Tests: siehe [[HANDOFF]].
-
-### 2026-12-13 · Claude · K62 Paket Kette: sieben eigene Fähigkeiten
-- Kette hat je Element eine eigene Fähigkeit: Sprungklinge (ohne), Lunte, Kältebrücke, Böenwurf, Prellstein, Sternzeichen, Schicksalsband; Blitz bleibt der Kettenblitz. Eigene IDs 630, 631, 633–636, Rahmen der Form, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
-- Neu `scripts/form_kette`; `forms` (Wurf, Bild, Text der Form), Katalogwerkzeug, Feature-Suite (`ft_kette_checks`), Aufnahme `ownsheet --ability 404`.
-- Tests: siehe [[HANDOFF]].
-
-### 2026-12-13 · Claude · K62 Paket Strahl: sieben eigene Fähigkeiten
-- Strahl hat je Element eine eigene Fähigkeit: Stahllanze (ohne), Flammenpeitsche, Blitzschneise, Schnittwind, Erdspalte, Spiegelstrahl, Schnitter; Eis bleibt die Frostlanze. Eigene IDs 620, 622–626, Rahmen der Form, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
-- Neu `scripts/form_strahl`; `forms` (Wurf, Bild, Text der Form), Katalogwerkzeug, Feature-Suite (`ft_strahl_checks`), Aufnahme `ownsheet --ability 403`.
-- Tests: siehe [[HANDOFF]].
-
-### 2026-12-13 · Claude · K62 Paket Fächer: acht eigene Fähigkeiten
-- Fächer hat je Element eine eigene Fähigkeit: Klingenfächer (ohne), Glutodem, Kristallfächer, Blitzschere, Schwalbenflug, Geröllwurf, Sternensaat, Nachtkrallen. Eigene IDs 610–616, Rahmen der Form, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
-- Neu `scripts/form_faecher`; `forms` (Wurf, Schritt, Bild, Text der Form), Katalogwerkzeug, Feature-Suite (`ft_faecher_checks`), Aufnahme `ownsheet --ability 402`.
-- Tests: siehe [[HANDOFF]].
-
-### 2026-12-13 · Claude · K62 Paket Geschoss: sieben eigene Fähigkeiten
-- Geschoss hat je Element eine eigene Fähigkeit: Spürklinge (ohne), Eisblume, Donnerkeil, Rammwind, Walzstein, Pilgerlicht, Seelenfresser; Feuer bleibt der Feuerball. Eigene IDs 601–606, Rahmen der Form, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
-- Neu `scripts/form_geschoss`; `forms` (Wurf, Schritt, Bild, Text der Form), Katalogwerkzeug, Feature-Suite (`ft_geschoss_checks`, `ft_free_lane`), Aufnahme `ownsheet --ability 401`.
-- Tests: siehe [[HANDOFF]].
-
-### 2026-12-13 · Claude · K62 Paket Beschwörung: acht Wesen, Sturmtotem und Seelenernte gelöscht
-- Beschwörung hat je Element ein eigenes Wesen: Eisenwächter (ohne), Lavakröte, Winterwölfe, Donnerluchs, Sturmfalke, Sandwurm, Lichtkranich, Nachtraben. Eigene IDs 690–696, Rahmen der Form, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
-- Neu `scripts/form_beschwoerung`, `scripts/wesen`, `scripts/wesen_figuren` (Tonkarten, erzeugt von `tests/tools/art/wesen/build.py` aus `figs.py`); `forms`, Lockruf des Wächters (`fm_lure_goal`), `ObjectMonster` Create/Draw (`fm_lift`), Katalogwerkzeug, Feature-Suite (`ft_wesen_checks`, Stufe 17 ohne die gelöschten), Aufnahme `ownsheet --ability 410`.
-- Gelöscht: Sturmtotem 124, Seelenernte 121 (`abilities_v3`, `spell_variants`, `elements`, `spell_v2`), Sprites `icon_v2_112`, `icon_v2_117`, `spr_form_sturmtotem_*`. Werkzeug: `FG_TEST_COPY` für Tests aus einer zweiten Arbeitskopie; `collect_captures` (`tests/tools/run_native_harness.py`) stürzte neben einem zweiten Lauf ab und verschob die versionierten QA-Bilder der zweiten Arbeitskopie, beides behoben.
-- Tests: siehe [[HANDOFF]].
-
-### 2026-12-13 · Claude · K62 Paket Nova: sieben eigene Fähigkeiten
-- Nova hat je Element eine eigene Fähigkeit: Klingenkranz (ohne), Feuerrad, Blitzkäfig, Sturmkarussell, Dreibeben, Strahlenkranz, Seelenring; Frostnova bleibt für Eis. Eigene IDs 640, 642–646, Rahmen der Form, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]].
-- Neu `scripts/form_nova`; `forms` (Bodenpixel im 3D-Bodengang 1,5 × 2, `fm_head_y` für Zeichen über dem Kopf), Katalogwerkzeug, Feature-Suite Stufe 22 (`ft_nova_checks`), Aufnahme `ownsheet` (Bildzahl folgt der Zahl der Fähigkeiten). Werkzeuge: Projektkopie der Tests über `copy_tree` (robocopy, unter einer Minute), eigene Harness-Datei je Aufnahme.
-- Stufe 3: docs, effects, anchors, static PASS; regression 628, feature 1334, boss 287, level 46, world 169, visual 30 PASS. `qa` und `visual-qa` je einmal; Befunde behoben oder in [[Bugs & Ideen]] 64.
-- Ab dem nächsten Paket ohne `visual-qa` und mit `qa` auf dem günstigeren Modell (Nutzer 13.12., Verbrauch; [[DECISIONS]]).
-
-### 2026-12-13 · Codex · Alternative Figuren: vollständige Spritequellen und technischer Export
-- C/A/C/C mit Fuchs: 106 Figurenfolgen, fünf Ansichten/acht Phasen; 4.250 Einzelbilder samt separater Morgensternteile. Gegenphasen, volle Drehungen, Zielrichtungen und Matten nach technischer Sichtprüfung nachgezeichnet; keine alten Standbilder als Ersatz.
-- Neu `characters/alternativen_animation_2026-12-13` und `tests/tools/characters/alternate_delivery.py`; `assets/art_paths.py`, Klassen, Pipeline, Charaktergrafik und Übergabe nachgezogen. Kein GameMaker-Einbau, kein Balancing geändert.
-- Quellen-/Exportformat und Python-Syntax PASS; technische Zweitprüfung der Korrekturen PASS. Doku-Suite PASS (Stufen-Runner). Hand-/Bodenanker, Streifenkalibrierung, Trefferzeitpunkte und Laufzeit bleiben ausdrücklich offen für den Einbau; keine persönliche Freigabe.
-
-### 2026-12-13 · Claude · K62 Paket Fläche: sieben eigene Fähigkeiten, Glutspur gelöscht
-- Fläche hat je Element eine eigene Fähigkeit: Dornenfeld (ohne), Flächenbrand, Winterkreis, Spannungsfeld, Windkäfig, Treibsand, Abgrund; Sonnenurteil bleibt für Licht. Eigene IDs 660–666, Rahmen der Form, erste Werte ungetestet; Verhalten und Zahlen in [[Zauber & Passiva]] „Formen und Fassungen“, Festlegungen in [[Formen & Elemente]] und [[DECISIONS]].
-- Glutspur 122 gelöscht (Code, Wahlränge, Balancefaktor, Katalog, Tests, Symbol `icon_v2_107`). Neue Aufnahme `record_scene.py ownsheet`, Feature-Suite Stufe 22.
-- Kollision beim Bau: Die gewählten Bilder zeigen Rand und gefüllten Boden, ältere Regeln verbieten beides; entschieden für die Bilder, nur für diese Fähigkeiten ([[DECISIONS]] 13.12.).
-- Tests: Stufe 3 am 13.12.: docs, effects, anchors, static PASS; regression 628, feature 1322, boss 287, level 46, world 169, visual 30 PASS. Aufnahmen `ownsheet` Rang 1 und Rang 9 PASS. Prüfer: `qa` einmal (ein Befund am Code: der Windkäfig traf die zweite Zwillingshexe nie, behoben; drei Stellen der Doku, behoben), `visual-qa` mit den Aufnahmen beider Ränge (Befunde umgesetzt oder in [[Bugs & Ideen]] 64); den dritten Durchgang der Bilder hat nur der Agent angesehen.
-- Dateien: neu `scripts/form_flaeche`; `scripts/forms`, `cast_spell`, `spell`, `get_spell_data`, `spell_v2`, `spell_v2_catalog`, `abilities_v3`, `spell_variants`, `elements`, `objects/ObjectMonster/Step_0.gml`, `FirstGame.yyp`; `tests/tools/build_spell_v2_catalog.py`, `record_scene.py`, `assets/ide_folders.py`, `tests/feature_harness.gml`, `boss_v2_harness.gml`, `scene_harness.gml`, `tests/tools/vfx/effect_exceptions.json`; entfernt `sprites/icon_v2_107`; Doku.

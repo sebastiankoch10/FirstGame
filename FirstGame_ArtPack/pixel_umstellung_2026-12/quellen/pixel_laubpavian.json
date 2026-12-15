@@ -1,0 +1,12 @@
+{
+  "tool": "image_gen",
+  "file": "quellen/pixel_laubpavian.png",
+  "prompt": "Repaint our original game’s two painted leaf baboon sprites (images 1 and 2) as classic RPG pixel art to match the precise pixel clusters, dark contours, warm ivory top light and tiny glints of the arcanist and fox in references 3 and 4 (style only). Faithfully preserve the anatomy and the exact two poses. Transparent landscape game sprite sheet with exactly TWO separate drawings evenly spaced in a single row. Leave plenty of clear margin around each and between. Both full body, seen from above and front, facing the viewer as in the two references. Replace his orange leaf mane with a deep BLUE TEAL, malachite, jade and sunlit sea-green layered leafy mane. Dark deep indigo-petrol body with warm dark brown knuckles, brass wrist cuffs and ivory bone mask-like baboon face with dark eye sockets. Reads clearly next to a brown human on warm ochre stone and green moss. First stance: frontal, on hind feet with very long hanging bent arms and open hands low to the ground. Second stance: bunched up, looking down with weight on the two big fists planted in front on ground. Same fur and leaf masses as input, no tail or extra items. 56 pixel effective height per creature, uncluttered chunky clusters, visible face. No floor, shadow, scenery, labels, grid, outlines around cells or effects. Hard crisp silhouette and deliberate small square pixels, limited colors. RGBA transparent.",
+  "transparent_background": true,
+  "referenced_image_paths": [
+    "FirstGame_ArtPack/probe_tempel_2026-12/frames/laubpavian/idle/down/00.png",
+    "FirstGame_ArtPack/probe_tempel_2026-12/frames/laubpavian/attack/down/04.png",
+    "FirstGame_ArtPack/characters/alternativen_animation_2026-12-13/frames/arcanist/idle/down/00.png",
+    "FirstGame_ArtPack/characters/alternativen_animation_2026-12-13/frames/fox/idle/down/00.png"
+  ]
+}
