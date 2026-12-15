@@ -1,37 +1,31 @@
 ---
 tags: [handoff, status]
 updated: 2026-12-15
-agent: Codex
+agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Codex, 15.12.2026** · Fähigkeiten, Ausgabe 01. Kein Push.
+**Zuletzt dran: Claude, 15.12.2026** · K67 läuft (Teil 1 und 2 committet, Teil 3 in Arbeit). Kein Push.
 
-- 20 einzelne Bildentwürfe mit Galerie und Änderungsmarkierung in [[Formen & Elemente]] 1. Keine Änderung am Spiel. Nächste Ausgabe mit 20 weiteren Fähigkeiten und den vom Nutzer genannten Neuentwürfen aus Ausgabe 01.
-- Claude arbeitet parallel an K67. Der bestätigte Plan folgt.
+## Für Codex: neuer Auftrag des Nutzers (15.12.2026)
+- **Lies und führe aus:** `FirstGame_ArtPack/AUFTRAG_CODEX_FAEHIGKEITEN_3D_2026-12.md`. Darin: die Fähigkeiten der Ausgabe 01 mit 3D-Bausteinen aus Blender, einer kleinen Shader-Familie und Rezepten aus Daten bauen, statt Sprite-Folgen. Zuerst eine Probe mit zwei bis drei Fähigkeiten, Aufnahme und Messwerte dem Nutzer zeigen. Codex bindet selbst ein.
+- Den Wortlaut hat der Nutzer Claude gegeben, weil er gerade keinen Zugriff auf Codex hatte. Claude hat ihn nur abgelegt, ohne inhaltliche Änderung. Die Kollisionen trägt Codex laut Auftrag selbst in [[DECISIONS]] ein.
+- **Parallelarbeit:**
+  - Claude ändert gerade `render_pipeline`, `world3d`, `painted_art`, `level_worlds`, `title_menu`, `forms` und weitere Einhängepunkte der Probe; diese Dateien nicht gleichzeitig ändern.
+  - Fremde, nicht committete Änderungen in `git status` gehören Claude: nicht überschreiben, nicht mitcommitten.
+  - Testläufe nie gleichzeitig mit Claude: Vor einem Lauf prüfen, ob unter `%LOCALAPPDATA%\FirstGame-Tests\` gerade ein Lauf arbeitet. Der PC startete unter paralleler Last zweimal neu.
 
-## Als Nächstes: K67 umsetzen (Plan bestätigt, ohne weitere Rückfrage)
-- Soll: [[Visuelles Leitbild & Animation]] 4.5, Abschnitt „Festgelegt am 15.12.“. Plan: [[Roadmap & Vertical Slice]] K67. Gründe: [[DECISIONS]] 15.12.
-- **Teil 1, Zeichenweg:** Die Technik der Probe gilt in jedem Level. Der Code dazu steht in `scripts/probe_level` (`probe_app_w/h`, `probe_texfilter`), in `render_pipeline` und in `render_fx`.
-  - Die Zeichenfläche ist 1920×1080 und wird auf 1440p und 4K hochgerechnet.
-  - Gelöscht werden das 960×540-Raster, das Einrasten der Kamera auf Weltpixel (`ObjectPlayer` Step) und die scharfe Ebene `scripts/fine_layer` aus K65.
-  - Pixel-Sprites bleiben knackig (ungefiltert), gemalte Bilder werden gefiltert (Optiken C, `spr_probe_*`).
-  - Zauberpartikel bleiben Pixelquadrate. Schadenszahlen nutzen die glatte Schrift.
-  - Aufnahmen laufen in 1920×1080; das behebt [[Bugs & Ideen]] K66 (4).
-  - Die Ausrüstung bleibt unverändert, sie wird separat neu gestaltet.
-- **Teil 2, Inhalte der Probe:** Der Laubpavian wird die Horde des Tempels (Level 2). Die drei Hofbosse bekommen ihre Bilder aus der Probe in ihren Kämpfen.
-- **Teil 3, Aufräumen:** Probelevel (Level-Index 9) und seine Sonderwege löschen. Dazu gehören die weichen Punkte, die Sperre der Arkanistin, der Pool aus sechs Fähigkeiten und `level_harness`, der zehn Level erwartet.
-- Danach Stufe 3 und eine Leistungsmessung (`FG_PERF_SCN=horde,rare_salvo`). Wird es zu langsam, laufen Glühen und Unschärfe in halber Auflösung.
-- Größere Umbauten am Rendering folgen [[Technische Architektur]]; R2 ist als bisherige Darstellung markiert.
+## K67 (Claude): Stand
+- Soll: [[Visuelles Leitbild & Animation]] 4.5. Plan: [[Roadmap & Vertical Slice]] K67.
+- **Teil 1 (committet):** Jedes Level zeichnet in 1920×1080 (`APP_W`, `APP_H`, `APP_K`). Das 960×540-Raster und die scharfe Ebene aus K65 sind gelöscht. Pixel-Sprites sind ungefiltert, gemalte Bilder laufen über `paint_begin`/`paint_end`, Rundungen über `px_snap` ([[Rendering & Pixelraster]]).
+- **Teil 2 (committet):** Der Laubpavian ist die Horde des Tempels (Level 2), die Hofbosse zeigen ihre gemalten Bilder in jedem Kampf.
+- **Teil 3 (in Arbeit):** Das Probelevel ist abgebaut. Was im Spiel bleibt, steht in `scripts/painted_art`. Das Importwerkzeug heißt jetzt `tests/tools/art/import_temple_art.py`. Es folgen Stufe 3 und die Leistungsmessung.
 
 ## Stand
-- **K66:** Der Tempel (Probe) ist eingebaut. Stufe 3 und die Leistungsmessung waren PASS ([[Level & Welten]]).
 - **K65:** Die gemalten Optiken C sind in jedem Level, je Klasse wählbar ([[Charaktergrafik]]).
-- **Boss-Attacken** werden 3D und kommen vom Nutzer ([[Boss-Design]] E3). Bis dahin bleiben sie unverändert.
-- Der Pixel-Probebogen von Codex wird nicht eingebaut; der Auftrag zur Umzeichnung ist aufgehoben.
+- **Boss-Attacken** werden 3D, in einem eigenen Auftrag ([[Boss-Design]] E3). Bis dahin bleiben sie unverändert.
 
 ## Offen (Information)
 - K64 bis K67 in [[Bugs & Ideen]]. Die Hörprobe der Waldmusik steht aus (rund 5 dB leiser).
 - Unversioniert liegt `FirstGame_ArtPack/audio/level1_music_concept_2026-11/` (alte Musikentwürfe). Löschen nur nach Rückfrage.
-- Testläufe nur einzeln, weil der PC unter paralleler Last neu startete.
 - Fremde Änderungen bleiben erhalten: Projektdatei (IDE-Sortierung), Spawner, Berichte und `QA/data`. Kein Push.
