@@ -155,6 +155,7 @@ function fm_begleiter_text(_sid,_lv) {
 /// parts, 2 both. Figures as "Kern mit Schwarm" in the colour of their element; a shadow on the ground.
 function fm_begleiter_draw(_pl,_t,_w3,_back,_L) {
     var B=fm_bg_state();if(B.mode==-9 || _back)return;
+    s3d_passive(503,B.mode,B,_pl,_t,_w3,_back,_L);
     var C=fm_begleiter_cfg(),g=_L!=1,up=_L!=0,el=B.mode,R=fm_ramp(el),fr=0,name="hund",a=1,sw=22,bx=B.x,by=B.y;
     switch(el) {
         case 0:name="motte";fr=floor(_t*(B.st==2 ? 5 : 11)) mod 2;sw=10;break;

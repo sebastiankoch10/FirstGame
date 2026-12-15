@@ -170,6 +170,33 @@ function sc_drive(_t) {
         else if(_t>=190 && _t<240)global.sc_move=90;
         if(_t==125)global.sc_press=vk_control;
         if(_t==192)global.sc_press=vk_space;
+    } else if(SC_SCENE=="skill3d") {
+        // K68: consecutive real casts with fresh targets. The fire travels, the lotus grows, the blades close.
+        pl.weapon_cooldown=99999;pl.class_pending=0;
+        var block=_t div 112,tick=_t mod 112,sids=[630,601,612];
+        if(block>=array_length(sids))return;
+        if(_t==0)global.sc_impact=[-1,-1,-1];
+        if(tick==0){
+            fm_reset();global.active_spells=[];global.passive_spells=[];
+            with(ObjectMonster)instance_destroy();
+            global.sc_dummies=[];
+            sc_dummy(pl.x+98,pl.y-10,false);
+            sc_dummy(pl.x+146,pl.y+22,false);
+            sc_dummy(pl.x+185,pl.y-22,false);
+            if(block==0)sc_dummy(pl.x+221,pl.y+11,false);
+            if(block==2){sc_dummy(pl.x+72,pl.y+38,false);sc_dummy(pl.x+75,pl.y-56,false);}
+        }
+        if(tick==7 && array_length(global.sc_dummies)>0 && instance_exists(global.sc_dummies[0]))
+            cast_spell({id:sids[block],level:SC_SPELL_LEVEL,cooldown:0,cooldown_timer:0},global.sc_dummies[0]);
+        // Record the simulation step of the first real impact, independently of capture cadence.
+        if(global.sc_impact[block]<0){
+            var live=fm_state().fx;
+            for(var j=0;j<array_length(live);j++){
+                var cast=live[j];if(!variable_struct_exists(cast,"sid") || cast.sid!=sids[block])continue;
+                if((block==0 && array_length(cast.pops)>0) || (block==1 && cast.st==2) || (block==2 && cast.snapped))
+                    global.sc_impact[block]=_t;
+            }
+        }
     } else if(SC_SCENE=="spell") {
         pl.weapon_cooldown=99999;pl.class_pending=0;sc_cast(_t);
     } else if(SC_SCENE=="spellsheet") {
@@ -191,22 +218,46 @@ function sc_drive(_t) {
         var target=noone;for(var i=0;i<array_length(global.sc_dummies);i++)if(instance_exists(global.sc_dummies[i])){target=global.sc_dummies[i];break;}
         if(o==5 && fids[k]<500)cast_spell({id:fids[k],level:SC_SPELL_LEVEL,cooldown:0,cooldown_timer:0},target);
         if(fids[k]==504){if(o>=8 && o<40)global.sc_move=0;if(o==10)global.sc_press=vk_control;}
-    } else if(SC_SCENE=="ownsheet") {
+    } else if(SC_SCENE=="ownsheet" || SC_SCENE=="skillbook") {
         // K62: the abilities of their own of one form (--ability = id of the form, default 407 Flaeche): the form without an
         // element, then one per element. Four moments each, SC_EVERY frames apart: enemies fresh at 0 (a group that walks
         // to the hero, three weak ones for the fire and the pit), cast at 5
         pl.weapon_cooldown=99999;pl.class_pending=0;
-        var form=SC_ABILITY>0 ? SC_ABILITY : 407,oid=[form];for(var i=0;i<7;i++){var fs=fm_fassung(form,i);if(fs>0 && fm_own(fs))array_push(oid,fs);}
-        var per=SC_EVERY*4,k=_t div per,o=_t mod per;if(k>=array_length(oid))return;
+        var book=SC_SCENE=="skillbook",idx=_t div SC_EVERY,ff=idx div 8;
+        if(book && idx>=120)return;
+        var form=book ? (ff<10 ? 401+ff : 501+ff-10) : (SC_ABILITY>0 ? SC_ABILITY : 407);
+        var oid=[form];for(var i=0;i<7;i++){var fs=fm_fassung(form,i);if(fs>0 && (book || fm_own(fs)))array_push(oid,fs);}
+        var per=book ? SC_EVERY : SC_EVERY*4,k=book ? idx mod 8 : _t div per,o=_t mod per;if(k>=array_length(oid))return;
         if(o==0){global.spell_fields=[];global.spell_bursts=[];global.tech_fx=[];global.spell_particles=[];fm_reset();global.active_spells=[];global.passive_spells=[];
+            if(book){
+                if(idx==0){global.sc_seen={};global.sc_ids=[];}
+                global.sc_expected=oid[k];array_push(global.sc_ids,oid[k]);
+                show_debug_message("SKILL "+string(idx)+" sid "+string(oid[k]));
+                pl.x=global.sc_cx;pl.y=global.sc_cy;pl.dodge_timer=0;pl.pv3=undefined;
+                global.chain_segments=[];global.combat_effects=[];ab3_reset();
+                with(ObjectFireball)instance_destroy();
+                if(form<500)global.active_spells=[fm_entry_init({id:oid[k],name:GetSpellData(oid[k]).name,type:"active",level:SC_SPELL_LEVEL,cooldown:99999,cooldown_timer:99999})];
+            }
             with(ObjectMonster)instance_destroy();with(ObjectElementParticle)instance_destroy();global.sc_dummies=[];
-            var gx=global.sc_cx+150,gy=global.sc_cy,el=fm_own(oid[k]) ? GetSpellData(oid[k]).form_el : -1,mv=el==1 || el==3 || el==4 || el==6;
-            if(form!=407)sc_own_dummies(form,el);else {sc_dummy(gx,gy,mv && el!=1); // frost, cage, sand and pit show on enemies that walk; one stays for the frost to close on
+            var gx=global.sc_cx+150,gy=global.sc_cy,el=book ? k-1 : (fm_own(oid[k]) ? GetSpellData(oid[k]).form_el : -1),mv=el==1 || el==3 || el==4 || el==6;
+            if(book && oid[k]==630){
+                // Keep the entire ignition chain within the sampled time window.
+                sc_dummy(pl.x+98,pl.y-10,false);sc_dummy(pl.x+146,pl.y+22,false);
+                sc_dummy(pl.x+185,pl.y-22,false);sc_dummy(pl.x+221,pl.y+11,false);
+            }else if(form!=407)sc_own_dummies(form,el);else {sc_dummy(gx,gy,mv && el!=1); // frost, cage, sand and pit show on enemies that walk; one stays for the frost to close on
             for(var i=0;i<6;i++)sc_dummy(gx+lengthdir_x(46,i*60+20),gy+lengthdir_y(46,i*60+20),mv);
             sc_dummy(gx+150,gy-40,true);sc_dummy(gx+140,gy+50,true); // two that arrive from outside
             if(el==0 || el==6)for(var i=0;i<3;i++){var wk=sc_dummy(gx+lengthdir_x(el==0 ? 62 : 24,i*120+80),gy+lengthdir_y(el==0 ? 62 : 24,i*120+80),false,false);if(instance_exists(wk)){wk.max_hp=el==0 ? 10 : 18;wk.hp=wk.max_hp;}}}} // the fire fells them at once, the pit swallows them
         if(o==5 && form>=500){var pd=GetSpellData(oid[k]);global.passive_spells=[fm_entry_init({id:oid[k],name:pd.name,type:"passive",level:SC_SPELL_LEVEL,cooldown:0,cooldown_timer:0})];apply_passives(pl);} // a passive form is carried, not cast
         else if(o==5 && array_length(global.sc_dummies)>0 && instance_exists(global.sc_dummies[0]))cast_spell({id:oid[k],level:SC_SPELL_LEVEL,cooldown:0,cooldown_timer:0},global.sc_dummies[0]);
+        if(book && o==(oid[k]==722 ? 33 : 14) && array_length(global.sc_dummies)>0 && instance_exists(global.sc_dummies[0])){
+            // Exercise contact, a shield break and a counterattack via the same events as real enemies.
+            var foe=global.sc_dummies[0],sid=oid[k];
+            if(form==505)spell_event_touch(pl,foe);
+            if(sid==716 || sid==712 || sid==722 || sid==740 || sid==742 || sid==745){
+                fm_hit_by(foe);fm_absorb(pl,form==502 ? fm_state().shield.max : 1);
+            }
+        }
         if(form==504){var rn=o div 32,ro=o mod 32; // Schritt: three rolls, each in another direction (three stars make a triangle); a roll through a blow arms the Riposte
             if(rn<3 && ro>=8 && ro<16)global.sc_move=rn*120;if(rn<3 && ro==10){pl.dodge_cooldown=0;global.sc_press=vk_control;}
             if(o==14 && !fm_own(oid[k]))spell_event_perfect_dodge(pl);}
@@ -276,7 +327,30 @@ function sc_controller_tick() {
     if(SC_SCENE=="w3gates"){sc_w3gates_tick(f);return;}
     var t=f-21-SC_START;
     global.sc_shot=(t>=0 && t<SC_FRAMES*SC_EVERY && t mod SC_EVERY==0) ? t div SC_EVERY : -1;
+    if(SC_SCENE=="skillbook" && t>=0){
+        // Each cast has a different peak, e.g. a projectile in flight vs. a delayed column.
+        var samples=[11,11,45,24,14,23,14,21,12,24,12,39,12,28,30,17,16,18,13,69,24,32,21,14,19,73,49,14,22,28,54,29,17,24,19,23,30,27,19,22,40,68,42,32,34,41,19,69,34,38,47,38,37,44,47,43,26,38,49,50,29,39,39,40,19,25,25,25,25,26,25,29,39,41,49,56,47,60,52,47,27,62,27,30,35,34,34,42,13,13,13,20,13,66,13,23,27,29,27,38,25,45,31,37,16,17,17,14,17,17,20,20,23,21,20,19,29,29,29,23];
+        var idx=t div SC_EVERY;
+        global.sc_shot=idx<120 && t mod SC_EVERY==samples[idx] ? idx : -1;
+        if(t>=SC_FRAMES*SC_EVERY+2){
+            var missed=[];
+            for(var i=0;i<array_length(global.sc_ids);i++){
+                var sid=global.sc_ids[i];
+                if(!variable_struct_exists(global.sc_seen,string(sid)))array_push(missed,sid);
+            }
+            var ok=global.sc_saved==120 && array_length(variable_struct_get_names(global.sc_seen))==120;
+            show_debug_message("SCENE_RESULT "+json_stringify({passed:ok,checks:120,failures:missed,
+                metrics:{frames:global.sc_saved,scene:SC_SCENE,ids:global.sc_ids}}));
+            game_end();return;
+        }
+    }
     if(t>=SC_FRAMES*SC_EVERY+2) {
+        if(SC_SCENE=="skill3d"){
+            var complete=global.sc_saved==SC_FRAMES && !array_contains(global.sc_impact,-1);
+            show_debug_message("SCENE_RESULT "+json_stringify({passed:complete,checks:3,failures:complete ? [] : ["missing cast or frame"],
+                metrics:{frames:global.sc_saved,scene:SC_SCENE,first_impacts:global.sc_impact}}));
+            game_end();return;
+        }
         show_debug_message("SCENE_RESULT "+json_stringify({passed:global.sc_saved>0,checks:1,failures:[],metrics:{frames:global.sc_saved,scene:SC_SCENE,reactions:run_stats_get(-4).casts,seen:variable_struct_get_names(global.rx.seen),
             heavy:variable_global_exists("foe_heavy_m") ? global.foe_heavy_m : 0,sword:global.sword_combo_metrics}}));
         game_end();

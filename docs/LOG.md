@@ -4,6 +4,11 @@ updated: 2026-12-15
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-15 · Codex · K68 · 120 Spielerfähigkeiten in 3D
+- Alle 15 Formen und `spell_v2` rufen die Rezepte in `form_skill3d` auf. `gameplay_polish` und `spell_variants` kennzeichnen den Kettenblitz. `sh_skill3d`, `datafiles/skill3d`, `FirstGame.yyp` und `tests/tools/art/build_skill3d.py` liefern 24 Körper und die Fließtextur.
+- `tests/scene_harness.gml`, `tests/tools/record_scene.py` und `tests/perf_harness.gml` für die drei Bewegungsabläufe, die sechs Bildausgaben und den Vergleich bei 150 Gegnern. Gestaltung und Prüfweg in [[Techniken & Farben]], [[Zauber & Passiva]] und [[Tests & QA]].
+- Stufe 3 PASS nach Wiederholung von `anchors`. Gesamtaufnahme PASS mit 120/120. Lasttest FAIL in beiden Szenarien bei 150 Gegnern, Messwerte in [[Bugs & Ideen]] K68.
+
 ### 2026-12-15 · Claude · Gegner ohne Existenzprüfungen, ferne Gegner seltener (Teil 2 des Auftrags)
 - `ObjectMonster` legt die Felder an, die vorher je Bild per `variable_instance_exists` gesucht wurden; außerhalb der Zeichenfläche rechnet ein einfacher Läufer jedes zweite Bild mit doppeltem Schritt (`enemy_step_k`). Messung im direkten Vergleich (gleiche Sitzung): je Gegner und Bild etwa 1–2 µs weniger (`enemy_reaction_step` 1,7 → 1,2 µs, `ObjectMonster` Draw 15,2 → 14,5 µs), bei 190 Gegnern 0,2–0,5 ms je Bild, kleiner als die Laufschwankung; in `horde` und `rare_salvo` stehen alle Gegner in der Zeichenfläche, dort greift die Fern-Regel nicht (rechnerisch spart ein ferner Läufer etwa 16 µs je Bild). `rare_salvo` bleibt FAIL (95 % ≤ 43,7 ms, vorher 45,4 ms; Grenze 33,4 ms).
 - Geändert: `ObjectMonster` (Create, Step, Draw), `gameplay`, `combat_feedback`, `level_worlds`, `world3d` (`w3_nav_dir` mit `_k`), `spell` (Einmal-Treffer prüft den Wert), `telemetry_injections.py` (Anker `enemy_pursue(_k=1)`), `boss_harness`, `visual_harness`, `feature_harness` (Prüfung der fernen Läufer); Doku: Gegner & Spawns, Welt 3D, DECISIONS, Bugs & Ideen.

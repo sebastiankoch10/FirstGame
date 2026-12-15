@@ -1,6 +1,6 @@
 ---
 tags: [system, effekte]
-updated: 2026-12-13
+updated: 2026-12-15
 ---
 # Effekt-Bestand
 
@@ -25,7 +25,7 @@ Woraus jeder Effekt im Spiel heute besteht und was ihm zur Regel „Ein Aussehen
 | Frostnova, Gletscher, Riss des Bollwerks | Codex `welle_eis`, `welle_erde`, Stücke auf Kreis oder Linie | `tech_crest_ring`, `tech_crest_line` | ok |
 | Frostlanze, Seelen im Flug | Codex `flug` | `tech_flug_draw` | ok |
 | Feuerball im Flug | alt `spr_fg_firebolt` (1:1) + Code (Schweifpunkte, Halo) | `spell_vfx vfx_projectile_draw` | Einbau offen (`flug`); Nutzer: „gut“, Tausch erst mit Vergleichsaufnahme |
-| Kettenblitz, Prisma-Strahlen, Blitze des Kugelblitzes | Code (Zickzacklinie), am Ziel Codex `kette` | `gameplay_polish chain_visual_draw` | Einbau offen (`kette`, `veraestelung`) |
+| Kettenblitz, Prisma-Strahlen, Blitze des Kugelblitzes | Zickzacklinie und Licht am Ziel. Für Kettenblitz mit Varianten zusätzlich 3D-Verzweigungen | `gameplay_polish chain_visual_draw`, `spell_variants`, `form_skill3d s3d_classics` | Persönliche Abnahme offen |
 | Sternenfall | Codex `fall` + Code (Streifen, Sammeln, Fels) | `spell_v2 spell_v2_draw` | geliefert 06.12., Einbau offen (`meteor`) |
 | Gravitationsbrunnen | Code (Rand, Spiralpunkte, Trichter) + alt `spr_v2_fx` als Kern | `spell_vfx vfx_gravity_draw`, `spell_v2 spell_fx_core_draw` | Einbau offen (`wirbel_sog`); Nutzer: „gut“ |
 | Sonnenurteil, Donnersiegel | Codex `lichtsaeule` + Code (Sammeln, Wirbelsäule, Strahlen) | `spell_vfx vfx_pillar_draw`, `vfx_verdict_column` | Bodenmal geliefert 06.12., Einbau offen (`runenmal`); Säule Einbau offen (`strahl`) |
@@ -33,10 +33,11 @@ Woraus jeder Effekt im Spiel heute besteht und was ihm zur Regel „Ein Aussehen
 | Fläche (K62, seit 12.12.): Dornenfeld, Flächenbrand, Winterkreis, Spannungsfeld, Windkäfig, Treibsand, Abgrund | Code, Technik „Kern mit Schwarm“ des Agenten nach Bogen `07_flaeche.png` | `form_flaeche fm_flaeche_draw` (nur Zeichenhelfer `fm_*` aus `scripts/forms`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
 | Nova (K62, seit 13.12.): Klingenkranz, Feuerrad, Blitzkäfig, Karussell, Dreibeben, Strahlenkranz, Seelensog | Code, Technik „Kern mit Schwarm“ des Agenten nach Bogen `05_nova.png` | `form_nova fm_nova_draw` (Zeichenhelfer `fm_*` und `fm_nv_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
 | Beschwörung (K62, seit 13.12.): Eisenwächter, Lavakröte, Winterwölfe, Donnerluchs, Sturmfalke, Sandwurm, Lichtkranich, Nachtraben | Code: Figuren des Agenten als Tonkarten (`wesen_figuren`), Technik „Kern mit Schwarm“ nach Bogen `10_beschwoerung.png` | `form_beschwoerung fm_wesen_draw`, `wesen wesen_figure` (Zeichenhelfer `fm_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
-| Geschoss (K62, seit 13.12.): Spürklinge, Eisblume, Donnerkeil, Rammwind, Walzstein, Pilgerlicht, Seelenfresser | Code: Technik „Kern mit Schwarm“ nach Bogen `01_geschoss.png` | `form_geschoss fm_geschoss_draw` (Zeichenhelfer `fm_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
-| Fächer (K62, seit 13.12.): Klingenfächer, Glutodem, Kristallfächer, Blitzschere, Schwalbenflug, Geröllwurf, Sternensaat, Nachtkrallen | Code: Technik „Kern mit Schwarm“ nach Bogen `02_faecher.png` | `form_faecher fm_faecher_draw` (Zeichenhelfer `fm_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
+| Alle 120 Spielerfähigkeiten (K68) | 3D-Körper mit Elementfarben, teilweise mit den bisherigen Bodenmarken, Partikeln und Figuren der folgenden Einträge | `form_skill3d` mit `s3d_draw`, `s3d_form`, `s3d_passive`, `s3d_classics` und `sh_skill3d` → [[Zauber & Passiva]] | Persönliche Abnahme offen |
+| Geschoss (K62, seit 13.12.): Spürklinge, Donnerkeil, Rammwind, Walzstein, Pilgerlicht, Seelenfresser | Code: Technik „Kern mit Schwarm“ nach Bogen `01_geschoss.png` | `form_geschoss fm_geschoss_draw` (Zeichenhelfer `fm_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
+| Fächer (K62, seit 13.12.): Klingenfächer, Glutodem, Kristallfächer, Schwalbenflug, Geröllwurf, Sternensaat, Nachtkrallen | Code: Technik „Kern mit Schwarm“ nach Bogen `02_faecher.png` | `form_faecher fm_faecher_draw` (Zeichenhelfer `fm_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
 | Strahl (K62, seit 13.12.): Stahllanze, Flammenpeitsche, Blitzschneise, Schnittwind, Erdspalte, Spiegelstrahl, Schnitter | Code: Technik „Kern mit Schwarm“ nach Bogen `03_strahl.png` | `form_strahl fm_strahl_draw` (Zeichenhelfer `fm_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
-| Kette (K62, seit 13.12.): Sprungklinge, Lunte, Kältebrücke, Böenwurf, Prellstein, Sternzeichen, Schicksalsband | Code: Technik „Kern mit Schwarm“ nach Bogen `04_kette.png` | `form_kette fm_kette_draw` (Zeichenhelfer `fm_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
+| Kette (K62, seit 13.12.): Sprungklinge, Kältebrücke, Böenwurf, Prellstein, Sternzeichen, Schicksalsband | Code: Technik „Kern mit Schwarm“ nach Bogen `04_kette.png` | `form_kette fm_kette_draw` (Zeichenhelfer `fm_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
 | Regen (K62, seit 13.12.): Klingenregen, Feuerstern, Hagelschlag, Sturmwolke, Schrägregen, Geröllhalde, Neumond | Code: Technik „Kern mit Schwarm“ nach Bogen `06_regen.png` | `form_regen fm_regen_draw` (Zeichenhelfer `fm_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
 | Wirbel (K62, seit 13.12.): Klingenkreisel, Feuerteufel, Splitterrose, Dynamo, Felsenmonde, Sternenreigen | Code: Technik „Kern mit Schwarm“ nach Bogen `08_wirbel.png` | `form_wirbel fm_wirbel_draw` (Zeichenhelfer `fm_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
 | Welle (K62, seit 13.12.): Doppelwoge, Flammenwoge, Erstarrte Woge, Donnerschritt, Mitreißer, Lawine, Gnadenwoge, Geisterritt | Code: Technik „Kern mit Schwarm“ nach Bogen `09_welle.png` | `form_welle fm_welle_draw` (Zeichenhelfer `fm_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |

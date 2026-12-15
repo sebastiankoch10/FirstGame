@@ -172,6 +172,7 @@ function fm_au_beam(_x0,_y0,_h0,_x1,_y1,_h1,_R,_a,_w3) {
 /// parts (3D: under the figures), 1 the upright parts, 2 both (2D).
 function fm_aura_draw(_pl,_t,_w3,_back,_L) {
     var U=fm_au_state();if(U.mode==-9 || U.r<=0)return;
+    s3d_passive(501,U.mode,U,_pl,_t,_w3,_back,_L);
     var C=fm_aura_cfg(),el=U.mode,R=fm_ramp(el),k=fm_hero_k(),hx=_pl.x,hy=_pl.y,g=_L!=1 && !_back,up=_L!=0,rad=U.r,pu=clamp(U.pulse/.25,0,1);
     if(g) { // the circle on the ground: a solid rim on the real radius; a pulse runs out to it when the aura strikes
         if(_w3)w3_ground();fm_pb();

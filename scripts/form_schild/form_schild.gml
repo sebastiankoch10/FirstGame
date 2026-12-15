@@ -98,6 +98,7 @@ function fm_schild_text(_sid,_lv) {
 /// Blitzableiter; the shadow twin as a dark figure with drifting pixels.
 function fm_schild_draw(_pl,_t,_w3,_back,_L) {
     var S=fm_state(),sh=S.shield,k=fm_hero_k(),hx=_pl.x,hy=_pl.y,up=_L!=0,el=sh.el,R=fm_ramp(el);
+    s3d_passive(502,sh.el,sh,_pl,_t,_w3,_back,_L);
     if(!up)return;
     if(is_struct(sh.twin) && ((sh.twin.y<hy)==_back)){var tw=sh.twin,al=.75*clamp(tw.left/.5,0,1),P=[];
         if(_w3)w3_up(tw.x,tw.y);

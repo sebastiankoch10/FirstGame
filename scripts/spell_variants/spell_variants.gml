@@ -155,9 +155,9 @@ function spell_lightning_strike(_e,_damage,_from_x,_from_y) {
     if(!instance_exists(_e) || _e.hp<=0)return;
     var dmg=_damage*((spell_var(103,"ladder") && spell_status_on(_e)) ? 2 : 1);
     apply_attack_damage(_e,dmg,ObjectPlayer,103);_e.shock_time=max(_e.shock_time,round(GetSpellData(103).shock_time));
-    chain_segment_add(_from_x,_from_y,_e.x,_e.y-12,vfx_spell_band(103),true);impact_add(_e.x,_e.y-12,"lightning");
+    chain_segment_add(_from_x,_from_y,_e.x,_e.y-12,vfx_spell_band(103),true,103);impact_add(_e.x,_e.y-12,"lightning");
     light_own(_e.x,_e.y-12,130,style_ramp(3)[1],.5,.2);
-    if(spell_var(103,"fork")){var n=spell_targets(_e.x,_e.y-12,90);for(var i=0;i<array_length(n);i++)if(n[i]!=_e){apply_attack_damage(n[i],dmg*.5,ObjectPlayer,103);chain_segment_add(_e.x,_e.y-12,n[i].x,n[i].y-12,1);break;}}
+    if(spell_var(103,"fork")){var n=spell_targets(_e.x,_e.y-12,90);for(var i=0;i<array_length(n);i++)if(n[i]!=_e){apply_attack_damage(n[i],dmg*.5,ObjectPlayer,103);chain_segment_add(_e.x,_e.y-12,n[i].x,n[i].y-12,1,false,103);break;}}
 }
 /// After a lightning cast (chain or storm cell): a ball lightning at the end, every third cast a column from the sky.
 function spell_lightning_after(_x,_y,_target,_damage) {
@@ -168,7 +168,7 @@ function spell_lightning_after(_x,_y,_target,_damage) {
         var tx=instance_exists(_target) ? _target.x : _x,ty=instance_exists(_target) ? _target.y-10 : _y;
         if(global.sky_strikes mod 3==0) {
             spell_v2_area(tx,ty,120,round(_damage*2.5),103,spell_level(103));
-            chain_segment_add(tx-30,ty-280,tx,ty,2,true);chain_segment_add(tx+18,ty-260,tx,ty,2,true);spell_fx_burst(tx,ty,120,3,.45,2);spell_impact_light(tx,ty,120,3,2,true);fg_sfx("lightning");
+            chain_segment_add(tx-30,ty-280,tx,ty,2,true,103);chain_segment_add(tx+18,ty-260,tx,ty,2,true,103);spell_fx_burst(tx,ty,120,3,.45,2);spell_impact_light(tx,ty,120,3,2,true);fg_sfx("lightning");
         }
     }
 }

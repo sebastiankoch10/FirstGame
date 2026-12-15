@@ -248,7 +248,7 @@ Die folgende Beschreibung gilt für den Versuch vom 14.12.2026 in „Tempel (Pro
 - **Festgelegt am 15.12.2026 (Nutzer: „ok“ zum Plan):**
   - **Zeichenfläche 1920×1080** in jedem Level, auf 1440p und 4K hochgerechnet. Das 960×540-Raster, das Einrasten auf ganze Weltpixel und die scharfe Zusatzebene aus K65 entfallen.
   - **Pixel-Sprites bleiben knackig:** ungefiltert, in ganzzahliger Vergrößerung, die Pixel sind sichtbar. Gemalte Bilder (Optiken C, Inhalte der Probe) werden weich gefiltert.
-  - **Zauberpartikel bleiben Pixelquadrate** in Weltgröße; die weichen Punkte der Probe sind mit ihr entfernt.
+  - **Zauberpartikel bleiben im Regelfall Pixelquadrate** in Weltgröße. Für die Spielerfähigkeiten sind ab K68 auch dreidimensionale Partikel erlaubt, wenn sie die Hauptform unterstützen (Abschnitt 8).
   - Schadenszahlen nutzen die glatte Schrift der Probe (bisher blockig im Weltraster).
 - **Stand und Umsetzung.** [[Rendering & Pixelraster]], [[Roadmap & Vertical Slice]] K67.
 
@@ -455,6 +455,7 @@ Ein Regelwerk für alles Sichtbare an Angriffen, Fähigkeiten und Gefahren. Es g
 
 ### 8.4 3D und Tiefe
 - **Schnittband der Samurai (Nutzer 06.12.2026, Fassung C):** Der Druckkamm hat einen breiten dunklen Nachzug, eine helle Schneide mit Kerben und kurze Splitter. Das Spiel erzeugt seine Geometrie aus der tatsächlichen Trefferfläche. Stich, beide Hiebe eines Doppelschnitts und die nachlaufenden Wellen haben eigene Profile und Verläufe in `FirstGame_ArtPack/vfx/stil_2026-12/schnitt/samurai/c/`.
+- **Ausnahme für die 120 Spielerfähigkeiten (Nutzer 15.12.2026).** Für diese Fähigkeiten gelten die 3D-Rezepte aus [[Techniken & Farben]] 1. Größe, Licht und Vorrang feindlicher Gefahren bleiben verbindlich.
 - **Im Raum aufgebaut (Nutzer 06.12.2026: „alle Attacken in 3D“, gewählt: Pixel-Effekte im Raum, keine 3D-Modelle):** Jeder Effekt besteht aus getrennten Stücken, die das Spiel in den Raum stellt: Das **Bodenstück** liegt flach auf dem Boden, der **Körper** (Ferne, Kern, Nähe) steht aufrecht auf seinem Fußpunkt, **Teilchen** fliegen mit echter Höhe. Die Welt verdeckt die Stücke nach Tiefe, das Weltlicht fällt auf Boden und Ferne. Echte 3D-Körper nur dort, wo ein flaches Stück nicht reicht (Bodenwelle, Strahl, Kuppel). Die Tiefe kommt aus Lage und Ebene, nie aus verschiedenen Pixelgrößen (ersetzt „ferne Ebene klein, nahe groß“ vom 02.12.). Neue Bögen von Codex liefern das Bodenstück als eigene Ebene. Ausnahmen: Die Attacken der Hydra (Nutzer 07.12.2026, [[Boss-Design]] E4) und des Drachen (Nutzer 10.12.2026, [[Boss-Design]] E2a) sind echte 3D-Körper. Für den Drachen werden vor dem Einbau je drei Entwürfe aus wiederverwendbaren Grundtechniken gewählt.
 - **Höhe:** Was fliegt, hat einen weichen Bodenschatten, der mit der Höhe kleiner und blasser wird; Geschosse fliegen im Bogen und fallen (Abwurf, Scheitel, Fall), statt flach zu gleiten, wo es zur Attacke passt.
 - **Einschlag:** Krater oder Bodenmal, Staubkranz und Brocken, die hochspringen und fallen; der Krater verblasst im Nachklang.

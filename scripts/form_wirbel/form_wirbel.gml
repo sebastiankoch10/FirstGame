@@ -176,6 +176,7 @@ function fm_wirbel_text(_sid,_v) {
 // ---------------- pictures ----------------
 /// Draws one whirl (fm_fx_draw). _L: 0 the ground parts (3D: under the figures), 1 the upright parts, 2 both (2D).
 function fm_wirbel_draw(_f,_t,_w3,_L) {
+    if(s3d_form(_f,_w3,_L))return;
     var g=_L!=1,up=_L!=0;
     switch(_f.mode) {
         case 0:fm_wb_draw_devil(_f,_t,_w3,g,up);break;

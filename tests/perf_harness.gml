@@ -30,6 +30,9 @@ function pf_init() {
         // least 30 fps (Technische Architektur 6)
         {name: "rare_salvo", boss: "", enemies: 150, coins: 0, minute: 20, rares: 4}];
     // FG_PERF_SCN="rare_salvo,horde" measures only the named scenarios (K61)
+    // K68 opt-in stress pass. Leave the two normal reference scenarios unchanged.
+    global.pf_skill3d = environment_get_variable("FG_PERF_SKILL3D") == "1";
+    global.pf_fixed = environment_get_variable("FG_PERF_FIXED") == "1";
     var only = environment_get_variable("FG_PERF_SCN");
     if (only != "") {var keep = [], want = string_split(only, ","); for (var i = 0; i < array_length(global.pf_scn); i++) if (array_contains(want, global.pf_scn[i].name)) array_push(keep, global.pf_scn[i]); global.pf_scn = keep;}
     // Frame pacing (order 28.11.): FG_PERF_PACING=1 replaces the load scenarios by a calm scene (minute 1, 12 enemies) measured with
@@ -52,6 +55,8 @@ function pf_menu_tick() {
         // scenario within 33.4 ms; the slowest twentieth (texture loads, deaths of many enemies at once) stays a metric
         var fails = [];
         for (var i = 0; i < array_length(global.pf_scn); i++) {var nm = global.pf_scn[i].name; if (!variable_struct_exists(global.pf_metrics, nm)) continue; var pm = global.pf_metrics[$ nm];
+            if (variable_struct_exists(pm,"frames_off_target") && pm.frames_off_target>0) array_push(fails,nm + ": enemy count changed in fixed run");
+            if (variable_struct_exists(pm,"skill3d_together") && pm.skill3d_together==0) array_push(fails,nm + ": no overlap of all three K68 casts");
             if (pm.frame_ms_p95 > 33.4) array_push(fails, nm + ": 95 % of the frames within " + string_format(pm.frame_ms_p95, 1, 1) + " ms, more than 33.4 ms (under 30 fps; mean " + string_format(pm.frame_ms_mean, 1, 1) + " ms)");}
         show_debug_message("PERF_RESULT " + json_stringify({passed: array_length(fails) == 0, checks: array_length(global.pf_scn), failures: fails, metrics: global.pf_metrics}));
         game_end(); return;
@@ -68,7 +73,7 @@ function pf_menu_tick() {
     }
     if (global.pf_frame < 10) return;
     var s = global.pf_scn[global.pf_i]; global.pf_started = true; global.pf_frame = 0; global.pf_dt = []; global.pf_fps = [];
-    global.pf_acc = {enemies: 0, bullets: 0, hazards: 0, particles: 0, hz: 0, lights: 0, light_ms: 0, instances: 0, n: 0, spikes: 0, coins: 0};
+    global.pf_acc = {seen_3d: 0, overlap_3d: 0, off_target: 0, enemies: 0, bullets: 0, hazards: 0, particles: 0, hz: 0, lights: 0, light_ms: 0, instances: 0, n: 0, spikes: 0, coins: 0};
     texture_debug_messages(true);
     if (variable_struct_exists(s, "vsync")) {display_reset(0, s.vsync); if (s.wx != "") window_set_position(real(s.wx), 80);}
     // FG_PERF_LEVEL (K66): the level of the scene scenarios, e.g. 1 for the temple with the Laubpavian
@@ -86,14 +91,36 @@ function pf_controller_tick() {
         for (var k = 0; k < s.coins; k++) {var ca = k * 137.5, cd = 420 + (k mod 40) * 45; instance_create_layer(clamp(pl.x + lengthdir_x(cd, ca), 40, room_width - 40), clamp(pl.y + lengthdir_y(cd, ca), 40, room_height - 40), "Instances", ObjectElementParticle);}
     }
     // keep the enemy count at the target (kills are replaced), spawned on a ring around the player
-    if (global.pf_frame >= 30 && global.pf_frame mod 4 == 0) {
+    // A normal run also gets the level's steady inflow. In paired runs only the harness refills the horde.
+    var fixed_count=global.pf_fixed && (s.name=="horde" || s.name=="rare_salvo");
+    if (fixed_count && instance_exists(ObjectSpawner)) ObjectSpawner.population_timer=999;
+    if (global.pf_frame >= 30 && (fixed_count || global.pf_frame mod 4 == 0)) {
         var have = instance_number(ObjectMonster);
-        for (var k = have; k < min(s.enemies, have + 12); k++) {var a = k * 37 + global.pf_frame, d = 260 + (k mod 5) * 60, e = population_spawn_enemy(clamp(pl.x + lengthdir_x(d, a), 80, room_width - 80), clamp(pl.y + lengthdir_y(d, a), 80, room_height - 80));
+        var refill_to=fixed_count && global.pf_frame>120 ? s.enemies : min(s.enemies,have+12);
+        for (var k = have; k < refill_to; k++) {var a = k * 37 + global.pf_frame, d = 260 + (k mod 5) * 60, e = population_spawn_enemy(clamp(pl.x + lengthdir_x(d, a), 80, room_width - 80), clamp(pl.y + lengthdir_y(d, a), 80, room_height - 80));
             if (variable_struct_exists(s, "rares") && instance_exists(e) && !forest_enemy_is(e) && (k mod s.rares) == 0) {global.pf_rare_k = (variable_global_exists("pf_rare_k") ? global.pf_rare_k : 0) + 1; forest_enemy_setup(e, ["fairy", "wisp", "snake", "wisp_elite"][global.pf_rare_k mod 4]);}}
     }
     if (global.pf_frame == 121) show_debug_message("PERF WINDOW " + s.name); // texture loads logged after this line fall inside the window
+    if (global.pf_skill3d && s.boss=="" && global.pf_frame>=90 && global.pf_frame mod 90==0) {
+        var victim=instance_nearest(pl.x,pl.y,ObjectMonster);
+        if (instance_exists(victim)) {
+            var extra=[612,601,630];
+            for(var j=0;j<array_length(extra);j++)if(instance_exists(victim))
+                cast_spell({id:extra[j],level:9,cooldown:0,cooldown_timer:0},victim);
+        }
+    }
     if (global.pf_frame > 120 && global.pf_frame <= 720) {
         var acc = global.pf_acc; acc.n++;
+        if(fixed_count && instance_number(ObjectMonster)!=s.enemies) acc.off_target++;
+        if(global.pf_skill3d && s.boss=="" && variable_global_exists("fm")){
+            var slots=global.fm.fx,mask=0;
+            for(var k=0;k<array_length(slots);k++){
+                var def=slots[k]; if(!variable_struct_exists(def,"sid"))continue;
+                switch(def.sid){case 630:mask|=1;break;case 601:mask|=2;break;case 612:mask|=4;break;}
+            }
+            acc.seen_3d |= mask;
+            if(mask==7)acc.overlap_3d++;
+        }
         array_push(global.pf_dt, delta_time / 1000); array_push(global.pf_fps, fps_real);
         // spikes: logged with frame and counts; texture page loads (texture_debug_messages) appear just before them in the log
         if (delta_time > 50000) {acc.spikes++; show_debug_message("PERF SPIKE " + s.name + " frame " + string(global.pf_frame) + " ms " + string(delta_time / 1000) + " enemies " + string(instance_number(ObjectMonster)) + " instances " + string(instance_count));}
@@ -121,6 +148,10 @@ function pf_controller_tick() {
             fx_particles: (variable_struct_exists(acc, "fxp") ? acc.fxp : 0) / n, hostile_bullets_max: variable_struct_exists(acc, "bullets_max") ? acc.bullets_max : 0, post_ms: (variable_struct_exists(acc, "post_ms") ? acc.post_ms : 0) / n};
         var pmx = global.pf_metrics[$ s.name]; pmx.frame_ms_std = sqrt(pvar / max(1, array_length(dt))); pmx.frames_off_2ms = poff / max(1, array_length(dt)); pmx.display_hz = display_get_frequency();
         pmx.frame_ms_p05 = dt[floor(.05 * (array_length(dt) - 1))]; pmx.frame_ms_p50 = dt[floor(.5 * (array_length(dt) - 1))];
+        if(fixed_count)pmx.frames_off_target=acc.off_target;
+        if(global.pf_skill3d && s.boss==""){
+            pmx.skill3d_mask = acc.seen_3d; pmx.skill3d_together = acc.overlap_3d;
+        }
         show_debug_message("PERF " + s.name + " " + json_stringify(global.pf_metrics[$ s.name]));
         global.pf_i++; global.pf_started = false; global.pf_frame = 0;
         if (global.pf_i >= array_length(global.pf_scn)) global.pf_done = true;

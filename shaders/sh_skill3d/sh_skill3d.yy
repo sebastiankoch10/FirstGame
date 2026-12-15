@@ -1,0 +1,12 @@
+{
+  "$GMShader":"",
+  "%Name":"sh_skill3d",
+  "name":"sh_skill3d",
+  "parent":{
+    "name":"Shader",
+    "path":"folders/Shader.yy",
+  },
+  "resourceType":"GMShader",
+  "resourceVersion":"2.0",
+  "type":1,
+}

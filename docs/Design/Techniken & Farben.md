@@ -1,6 +1,6 @@
 ---
 tags: [design, vfx, technikbuch, farben]
-updated: 2026-12-13
+updated: 2026-12-15
 ---
 # Techniken & Farben (Technikbuch, K46)
 
@@ -16,6 +16,11 @@ Nachschlagewerk für alle Effekte (Nutzer 04.12.2026): Grundtechniken, Bausteine
 - **Kurzform genügt:** „Frostlanze wie Flug gerade, Einschlag klein mit Kristallsprung“. Was fehlt, ergänzt der Agent nach dem Rangmuster (8.7).
 - **Überarbeiten** heißt: Der Agent wählt für eine schwache Attacke die passenden Techniken aus diesem Buch und setzt sie neu zusammen. Was gut ist, bleibt. Neu gezeichnet wird nichts; Formen kommen von Codex (AGENTS „Arbeitsteilung mit Codex“).
 - **Das macht das Spiel selbst, nicht der Bogen:** Höhenschatten, Bogenflug, Licht, Färbung, Zeitablauf (Abschnitt 3, letzte Tabelle).
+
+### 3D-Rezepte für die 120 Spielerfähigkeiten (Nutzer 15.12.2026, K68)
+- Ein Rezept verbindet mehrere wiederverwendbare Körper aus Blender mit Bewegung, Größe, Zeit und dem Farbverlauf des Elements. Es ordnet die Teile den Ebenen Ferne, Kern und Nähe und den Phasen Sammeln, Auslösen, Wirkung und Nachklang zu. Trefferort und Zeiten liefert die Fähigkeit selbst.
+- Eine gemeinsame Shader-Familie bewegt kachelbare Graustufenmuster, löst die Oberfläche auf und betont Kanten. So werden aus denselben Körpern eine Flammenkrone, aufklappende Eisblätter oder ein verzweigter Lichtbogen. Eigene Bildfolgen und eigene Shader je Fähigkeit entfallen.
+- Partikel, Licht und Nachbearbeitung des Spiels unterstützen den Treffermoment. Die Regeln in [[Visuelles Leitbild & Animation]] 8 gelten auch beim Zusammentreffen mehrerer Fähigkeiten.
 
 ## 2. Grundtechniken
 Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8.3), Tiefe (8.4) und drei Stufen: **Stufe 1** kompakt, **Stufe 6** groß mit einem zusätzlichen Bestandteil, ~~**Stufe 9** wie 6 plus Haki-Kranz (8.7).~~ *Seit 05.12.2026 (Nutzer: Haki komplett raus) zeigt Rang 9 die Stufe 6; die Stufe-9-Zeilen der Bögen und der Haki-Kranz bleiben ungenutzt im ArtPack (Haki-Blitze als Idee für Boss-Attacken).* Die Größe folgt immer der Trefferfläche. Die Angaben „9 dazu Haki-Kranz“ unten sind damit historisch.

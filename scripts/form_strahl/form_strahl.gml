@@ -201,6 +201,7 @@ function fm_st_crescent(_x,_y,_dir,_r,_R,_a) {
 }
 /// Draws one beam (fm_fx_draw). _L: 0 the ground parts (3D: under the figures), 1 the upright parts, 2 both (2D).
 function fm_strahl_draw(_f,_t,_w3,_L) {
+    if(s3d_form(_f,_w3,_L))return;
     var g=_L!=1,up=_L!=0;
     switch(_f.mode) {
         case 0:fm_st_draw_whip(_f,_t,_w3,g,up);break;
@@ -257,7 +258,7 @@ function fm_st_draw_gash(_f,_t,_w3,_g,_up) {
     var fl=clamp(1-_f.pulse/.4,0,1),ww=_f.w*C.gash_w;
     if(_g){fm_glow((_f.x+_f.bx)*.5,(_f.y+_f.by)*.5,_f.len*.5,R[1],.3*fl);fm_pb();
         var nx=lengthdir_x(1,_f.aim+90),ny=lengthdir_y(1,_f.aim+90);
-        for(var o=-ww;o<=ww;o+=2)fm_line(_f.x+nx*o,_f.y+ny*o,_f.bx+nx*o,_f.by+ny*o,R[abs(o)<ww*.4 ? 0 : (abs(o)<ww*.8 ? 1 : 2)],(abs(o)<ww*.4 ? .9 : .5)*fl);
+        for(var o=-ww;o<=ww;o+=2)fm_line(_f.x+nx*o,_f.y+ny*o,_f.bx+nx*o,_f.by+ny*o,R[abs(o)<ww*.4 ? 0 : (abs(o)<ww*.8 ? 1 : 2)],(abs(o)<ww*.4 ? .31 : .16)*fl);
         fm_pe();}
     if(!_up || fl<=0)return;
     fm_st_zag(_f.x,_f.y,_f.bx,_f.by,R,2,14,sd,tk,fl,_w3);
@@ -283,8 +284,8 @@ function fm_st_draw_rift(_f,_t,_w3,_g,_up) {
         var n=ceil(_f.len*front/3);
         for(var i=0;i<=n;i++){var u=i/max(1,n)*front,cx=lerp(_f.x,_f.bx,u),cy=lerp(_f.y,_f.by,u),bulge=sin(clamp(u/max(.01,front),0,1)*pi)*.6+.4;
             var hw=max(0,(ww*.55*bulge+(fm_h(i,sd)-.5)*4)*(1-shut)),wb=(fm_h(i+500,sd)-.5)*3;
-            if(hw>=1)fm_line(cx+nx*(wb-hw),cy+ny*(wb-hw),cx+nx*(wb+hw),cy+ny*(wb+hw),c_black,.85*a);
-            fm_q(cx+nx*(wb-hw-1),cy+ny*(wb-hw-1),R[1],.9*a);fm_q(cx+nx*(wb+hw+1),cy+ny*(wb+hw+1),R[3],.9*a);
+            if(hw>=1)fm_line(cx+nx*(wb-hw),cy+ny*(wb-hw),cx+nx*(wb+hw),cy+ny*(wb+hw),c_black,.35*a);
+            fm_q(cx+nx*(wb-hw-1),cy+ny*(wb-hw-1),R[1],.35*a);fm_q(cx+nx*(wb+hw+1),cy+ny*(wb+hw+1),R[3],.35*a);
             if((i mod 3)==0){var rr=hw+3+fm_h(i+900,sd)*7,sg=fm_h(i+70,sd)<.5 ? -1 : 1;fm_q(cx+nx*sg*rr,cy+ny*sg*rr,R[2],.7*a);}}
         if(_f.st==1 && _f.pulse<.35){var u2=_f.pulse/.35;for(var o=-1;o<=1;o+=2)fm_line(_f.x+nx*o*u2*(ww+14),_f.y+ny*o*u2*(ww+14),_f.bx+nx*o*u2*(ww+14),_f.by+ny*o*u2*(ww+14),R[1],(1-u2)*.8);}
         fm_pe();}

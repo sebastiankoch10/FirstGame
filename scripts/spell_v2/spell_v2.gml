@@ -239,6 +239,7 @@ function spell_v2_draw() {
             // no turning ring on own areas (user 04.12.2026)
         }
     }
+    s3d_classics();
     spell_pillars_draw();ab3_draw();fm_draw(); // K54 forms in the technique "Kern mit Schwarm" (scripts/forms)
     for(var i=0;i<array_length(global.spell_bursts);i++){var e=global.spell_bursts[i];spell_fx_draw(e.x,e.y,e.radius,e.element,e.age/e.duration,vfx_band_alpha(variable_struct_exists(e,"band") ? e.band : 2));}
     draw_set_alpha(1);draw_set_color(c_white);

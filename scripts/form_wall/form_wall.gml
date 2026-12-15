@@ -127,6 +127,7 @@ function fm_wall_text(_sid,_lv) {
 /// flames, needles of ice, sparks, bands of wind, lights, shadows.
 function fm_wall_draw(_pl,_t,_w3,_back,_L) {
     var U=fm_wl_state();if(U.mode==-9)return;
+    s3d_passive(505,U.mode,U,_pl,_t,_w3,_back,_L);
     var C=fm_wall_cfg(),el=U.mode,R=fm_ramp(el),k=fm_hero_k(),hx=_pl.x,hy=_pl.y,g=_L!=1,up=_L!=0,rr=C.ring*k,n=el<0 ? C.ven_n : (el==6 ? C.pfand_max : (el==1 ? 12 : 8));
     if(!_back && g){if(_w3)w3_ground();fm_pb();fm_ring(hx,hy,rr,R[2],.45+.4*clamp(U.flash/.3,0,1));fm_ring(hx,hy,rr+1,R[3],.3);
         if(U.whirl>0){var wu=1-U.whirl/C.ven_s;fm_ring(hx,hy,rr+(C.ven_r-rr)*wu,R[0],.9*(1-wu));fm_ring(hx,hy,rr+(C.ven_r-rr)*wu+1,R[2],.6*(1-wu));}

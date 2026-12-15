@@ -221,6 +221,7 @@ function fm_fl_heap(_x,_y,_R,_a) {
 }
 /// Draws one Flaeche (fm_fx_draw). _L: 0 the ground parts (3D: under the figures), 1 the upright parts, 2 both (2D).
 function fm_flaeche_draw(_f,_t,_w3,_L) {
+    if(s3d_form(_f,_w3,_L))return;
     var g=_L!=1,up=_L!=0,a=fm_fade(_f,.12,.3);
     switch(_f.mode) {
         case 0:fm_fl_draw_fire(_f,_t,_w3,g,up,a);break;

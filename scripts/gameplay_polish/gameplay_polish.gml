@@ -131,7 +131,7 @@ function cast_chain_lightning(_first,_damage,_targets,_hop_range,_owner,_splash=
         light_own(bx,by,band==2 ? 150 : (band==1 ? 130 : 110),style_ramp(3)[2],band==0 ? .5 : .55,.22);
         // the bolt leaves the player and lands on the first target with the strike (no bolt from the sky any more: user
         // 04.12.2026, "der kommt ja vom Spieler"; sky bolts stay for clouds and columns)
-        chain_segment_add(ax,ay,bx,by,band,array_length(visited)==1);
+        chain_segment_add(ax,ay,bx,by,band,array_length(visited)==1,SPELL.LIGHTNING);
         ax=bx;ay=by;
         var next_target=noone,best=_hop_range*2+0.001,second=noone,best2=best,types=[ObjectMonster,ObjectBossMonster];
         for(var t=0;t<2;t++) for(var i=0;i<instance_number(types[t]);i++) {
@@ -141,7 +141,7 @@ function cast_chain_lightning(_first,_damage,_targets,_hop_range,_owner,_splash=
             if(ladder && spell_status_on(e))dist*=.5; // the ladder prefers burning, slowed, frozen and marked enemies
             if(dist<best) {best2=best;second=next_target;best=dist;next_target=e;} else if(dist<best2){best2=dist;second=e;}
         }
-        if(fork && instance_exists(second) && second.hp>0){apply_attack_damage(second,_damage*dmg_k*.5,_owner,SPELL.LIGHTNING);chain_segment_add(ax,ay,second.x,second.y-12,band);} // the fork
+        if(fork && instance_exists(second) && second.hp>0){apply_attack_damage(second,_damage*dmg_k*.5,_owner,SPELL.LIGHTNING);chain_segment_add(ax,ay,second.x,second.y-12,band,false,SPELL.LIGHTNING);} // the fork
         target=next_target;
     }
     global.chain_last_x=ax;global.chain_last_y=ay;
@@ -164,10 +164,10 @@ function vfx_spell_band(_sid) {return variable_global_exists("vfx_band_override"
 /// Deterministic hash in [-1,1] (no global RNG: seeded runs stay comparable).
 function vfx_hash(_a,_b) {var v=sin(_a*12.9898+_b*78.233)*43758.5453;return (v-floor(v))*2-1;}
 /// One chain segment: a jagged core regenerated every 45 ms, short branches, impact cross, sparks.
-function chain_segment_add(_ax,_ay,_bx,_by,_band,_strike=false) {
+function chain_segment_add(_ax,_ay,_bx,_by,_band,_strike=false,_spell=0) {
     if(array_length(global.chain_segments)>=96)array_delete(global.chain_segments,0,1);
     var life=_band==2 ? .3 : (_band==1 ? .26 : .22);
-    array_push(global.chain_segments,{ax:_ax,ay:_ay,bx:_bx,by:_by,life:life,total:life,band:_band,seed:random_seed_free(),strike:_strike});
+    array_push(global.chain_segments,{source_spell:_spell,ax:_ax,ay:_ay,bx:_bx,by:_by,life:life,total:life,band:_band,seed:random_seed_free(),strike:_strike});
     // Player lightning: a strike flashes with the band (basis small, endgame lifts the scene a little); never every hop.
     // softened 27.11.: the endgame strike washed the boss out white (own effects stay below boss dangers, Kampf 8)
     if(_strike && _band>=1)light_own_flash(_bx,_by,_band==2 ? 210 : 150,style_ramp(3)[1],_band==2 ? 1.1 : .9,.22,_band==2 ? .08 : 0,.25);

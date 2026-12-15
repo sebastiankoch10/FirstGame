@@ -1,17 +1,19 @@
 ---
 tags: [handoff, status]
 updated: 2026-12-15
-agent: Claude
+agent: Codex
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 15.12.2026** · Auftrag in drei Teilen (Nutzer: „mach einfach, fang mit dem talenten“) fertig: Teil 3 Talentnetz, Teil 1 Fenster je Auto-Hit, Teil 2 Gegnerzustand und ferne Gegner, je ein Commit. Kein Push.
+**Zuletzt dran: Codex, 15.12.2026** · K68 auf `entwicklung`, kein Push.
 
-## Für Codex: Auftrag K68 (15.12.2026)
-- Auftrag: `FirstGame_ArtPack/AUFTRAG_CODEX_FAEHIGKEITEN_3D_2026-12.md` (Fähigkeiten der Ausgabe 01 mit 3D-Bausteinen, zuerst eine Probe mit Aufnahme und Messwerten für den Nutzer).
-- Codex' Arbeit daran liegt nicht committet im Arbeitsordner (`form_skill3d`, `sh_skill3d`, `datafiles/skill3d`, `build_skill3d.py`, Änderungen an `form_kette`, `form_geschoss`, `form_faecher`, Harnesses, Doku). Claude hat davon nichts committet.
-- Für den Einbau (K67): Weltebene 1920×1080 (`APP_W`, `APP_H`, `APP_K`); gemalte Bilder über `paint_begin`/`paint_end`; Mipmaps nie je Zeichnung umschalten ([[Rendering & Pixelraster]]).
-- Testläufe nie gleichzeitig mit Claude starten; der PC startete unter paralleler Last zweimal neu.
+## K68 · 120 Spielerfähigkeiten
+- Der Folgeauftrag des Nutzers erweitert die Dreierprobe auf alle 80 aktiven und 40 passiven Fähigkeiten ohne Zwischenstopp. Die Effekte sind direkt eingebunden. Für Claude ist kein separater Einbau nötig.
+- Alle 15 Formen einschließlich der älteren Elementfassungen nutzen 24 Blender-Körper, eine kachelbare Textur und `sh_skill3d`. Keine Änderung an Trefferflächen, Schaden, Abklingzeiten oder Klassenwerten. → [[Zauber & Passiva]], [[Effekt-Bestand]].
+- `skillbook` prüft die tatsächlichen Zeichenaufrufe und nimmt sechs Ausgaben à 20 Bilder auf. `skill3d` zeigt den Ablauf von Lunte, Eisblume und Blitzschere. → [[Tests & QA]].
+- Letzte Gesamtaufnahme PASS mit 120 unterschiedlichen IDs, 120 Bildern und keinem Laufzeitfehler. Stufe 3 PASS nach Wiederholung von `anchors`. Lasttest bei 150 Gegnern FAIL in beiden Szenarien, siehe [[Bugs & Ideen]] K68.
+- Sichtung durch den Nutzer offen, einschließlich Überlagerungen durch Lebensbalken und Trefferzahlen. → [[Bugs & Ideen]] K68.
+- Tests nur nacheinander starten. Unter paralleler Last hat der PC zweimal neu gestartet.
 
 ## Talentnetz (Teil 3, 15.12.)
 - Je Klasse ein Netz wie in Path of Exile 2: ein Talentpunkt je Knoten, lernbar am Kompass oder neben einem erlernten Knoten, große Knoten in fester Reihenfolge, verlernen nur ohne abgeschnittene Knoten. Die großen Knoten kosten auf dem günstigsten Weg so viele Klassenpunkte wie vorher (3, 8, 11, 15).
@@ -34,5 +36,5 @@ agent: Claude
 - K67: Abnahme; die Paviane wirken weicher als die Pixelfiguren; `rare_salvo` über der Grenze ([[Bugs & Ideen]] K67).
 - Boss-Attacken werden 3D, in einem eigenen Auftrag ([[Boss-Design]] E3).
 - Die Hörprobe der Waldmusik steht aus. Unversioniert liegt `FirstGame_ArtPack/audio/level1_music_concept_2026-11/`; löschen nur nach Rückfrage.
-- Fremde Änderungen bleiben erhalten: Projektdatei (IDE-Sortierung), Spawner, Berichte, `QA/data` und Codex' K68.
-- GameMaker-IDE: Nach dem Öffnen bei geänderten Dateien „Neu laden“ wählen. Neu ist das Skript `talent_net_data`.
+- Fremde Änderungen bleiben erhalten: Projektdatei (IDE-Sortierung), Spawner, Berichte, `QA/data`.
+- GameMaker-IDE: Nach dem Öffnen bei geänderten Dateien „Neu laden“ wählen. Neu sind unter anderem `form_skill3d` und `sh_skill3d`.

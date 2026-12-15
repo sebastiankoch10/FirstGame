@@ -4,7 +4,7 @@ updated: 2026-12-15
 ---
 # Bugs & Ideen
 
-- **Fähigkeitsbilder (15.12.2026).** Nach Ausgabe 01 stehen 100 der 120 Bildentwürfe aus. In Ausgabe 02 die genannten Nummern aus 01 neu gestalten und 20 weitere Fähigkeiten zeigen. Animation, Einbau und Prüfung im Spiel stehen für die neuen Bilder noch aus. → [[Formen & Elemente]] 1.
+- **Spielerfähigkeiten K68 (15.12.2026).** Mit 150 Gegnern und drei zusätzlichen Zaubern verfehlen `horde` (37,94 ms) und `rare_salvo` (55,32 ms) die Grenze von 33,4 ms für 95 % der Bilder. Je 600 Messbilder mit durchgehend 150 Gegnern. Der Anteil der neuen Grafik ist daraus nicht isoliert abzulesen. In den Spielausschnitten überlagern 008, 036, 046, 059, 067 und 071 bei voller Wirkung noch Teile von Figuren oder Boden, 006 in geringerem Maß. Bei dichten Treffern konkurrieren Lebensbalken und Schadenszahlen mit den Effekten. Persönliche Sichtung der sechs Ausgaben offen. → [[Roadmap & Vertical Slice]] K68.
 
 - **Alternative Spielfiguren (13.12.2026):** Gewählt C/A/C/C. 4.250 Körper-/Fuchs-/Morgenstern-Einzelbilder geliefert, Format und korrigierte Bewegungsquellen technisch geprüft; Vertrag in `characters/alternativen_animation_2026-12-13/README.md`. Offen für den Einbau: 800 Griffanker des Helden vermessen, automatische Bodenursprünge/Streifenmaßstäbe und Trefferbilder abgleichen, Zustandsübergänge prüfen, kosmetische Auswahl vor dem Run und persönliche Abnahme. Keine Spielintegration in dieser Lieferung. → [[Charaktergrafik]], [[Klassen]] 2.
 

@@ -49,6 +49,8 @@ SCENES = {
     # guardian of a map place (07.12.2026, scripts/guardians): the group rests, a blow wakes it, the guardian rises, walks,
     # strikes and strikes heavily, then falls; --level 0 the root guardian of the forest, 1 or 2 the shrine guardian
     'guardian': dict(start=0, frames=330, every=2, crop='640x360', scale=1.5, timeout=1200),
+    'skillbook': dict(start=0, frames=120, every=76, crop='760x440', scale=1.0, timeout=1800),
+    'skill3d': dict(start=0, frames=168, every=2, crop='960x540', scale=1.0, timeout=1000),
     'spell': dict(start=0, frames=150, every=2, crop='560x315', scale=2.0),
     'boss': dict(start=90, frames=180, every=2, crop='0', scale=1.0),
     'horde': dict(start=60, frames=150, every=2, crop='0', scale=1.0),
@@ -183,6 +185,59 @@ def own_sheet(form: int) -> list:
     return [(i, by[i].get('title', by[i]['name'])) for i in ids]
 
 
+def skill_pages(frames: list[Path], out: Path, crop: str, ids: list[int]) -> list[str]:
+    """Preserve the first twenty concept numbers, then follow catalogue order."""
+    from PIL import ImageDraw, ImageFont
+    sys.path.insert(0, str(ROOT / 'tests' / 'tools' / 'assets'))
+    import art_paths
+    cat = json.loads(art_paths.SPELL_CATALOG.read_text(encoding='utf-8'))
+    cat = cat if isinstance(cat, list) else cat.get('spells', cat.get('definitions'))
+    names = {s['id']: s.get('title', s['name']) for s in cat}
+    first = [630,601,612,624,686,118,693,640,671,652,631,606,610,625,406,704,716,722,730,741]
+    forms = {sid: (401 + i//8 if i < 80 else 501 + (i-80)//8) for i, sid in enumerate(ids)}
+    order = first + [sid for sid in ids if sid not in first]
+    if len(set(ids)) != 120 or len(order) != 120:
+        raise ValueError('Expected all 120 distinct catalogue IDs')
+    frames = [frames[ids.index(sid)] for sid in order]
+    ids = order
+    w, h = map(int, crop.split('x'))
+    font = ImageFont.truetype('segoeuib.ttf', 20)
+    tw, th = w // 2, h // 2
+    pages = []
+    for start in range(0, 120, 20):
+        sheet = Image.new('RGB', (4*(tw+8)+8, 5*(th+42)+8), '#0e1724')
+        labels = ImageDraw.Draw(sheet)
+        for n in range(20):
+            i = start+n
+            x, y = 8+(n % 4)*(tw+8), 8+(n // 4)*(th+42)
+            with Image.open(frames[i]) as src:
+                # The native camera follows the player. Frame long casts further ahead than self-centred skills.
+                sid, form = ids[i], forms[ids[i]]
+                zoom, dx, dy = {
+                    401: (.94, 146, -42), 402: (1.18, 152, -60), 403: (1.22, 234, -48),
+                    404: (1.18, 90, -44), 405: (1.64, 0, -42), 406: (1.52, 282, -130),
+                    407: (1.62, 236, -80), 408: (1.32, 192, -60), 409: (1.46, 187, -50),
+                    410: (1.16, 106, -68), 501: (1.42, 0, -62), 504: (1.08, -64, -48)
+                }.get(form, (.94, 0, -46))
+                zoom, dx, dy = {
+                    625: (1.86, 0, -36), 630: (1.14, 176, -62), 652: (1.4, 0, -108),
+                    119: (1.1, 0, -52), 118: (1.98, 236, -94), 672: (1.42, 0, -55),
+                    650: (1.67, 292, -155), 656: (1.67, 280, -170), 741: (1.2, 0, -55),
+                    640: (1.95, 0, -32), 104: (1.86, 0, -30), 114: (1.68, 182, -65),
+                }.get(sid, (zoom, dx, dy))
+                cw, ch = min(src.width, round(w*zoom)), min(src.height, round(h*zoom))
+                a = max(0, min(src.width-cw, (src.width-cw)//2+dx))
+                b = max(0, min(src.height-ch, (src.height-ch)//2+dy))
+                shot = src.crop((a, b, a+cw, b+ch)).resize((tw, th), Image.Resampling.LANCZOS)
+                sheet.paste(shot, (x, y))
+            labels.text((x+4, y+th+3), f'{i+1:03d}', fill='#64d2cd', font=font)
+            labels.text((x+56, y+th+3), names[ids[i]], fill='#fff3d4', font=font)
+        dest = out / f'Faehigkeiten-{1+start//20:02d}.jpg'
+        sheet.save(dest, quality=94, subsampling=0)
+        pages.append(str(dest))
+    return pages
+
+
 def spell_grid(frames: list[Path], out: Path, crop: str, level: int, sheet_list=None, name='spellsheet', tag='', per=3, cols=2, shrink=2) -> str:
     """Labelled grid for the spellsheet, formsheet and ownsheet scenes: `cols` entries per row, `per` moments each."""
     from PIL import ImageDraw
@@ -300,6 +355,8 @@ def main():
     total = 21 + cfg['start'] + cfg['frames'] * max(1, cfg['every'])
     runner.SUITES['scene'] = (str(harness), 'sc', 'SCENE', 'FirstGameScene', cfg.get('timeout', 240 + total // 2))
     runner.EXTRA_REPLACEMENTS = [(r'\bdelta_time\b', '16667')]
+    if a.scene == 'skillbook':
+        runner.EXTRA_REPLACEMENTS.append((r'(?=vertex_submit\(_k\.mesh\[)', 'if(variable_global_exists("sc_expected") && global.sc_expected==_k.row.sid)global.sc_seen[$ string(_k.row.sid)]=true; '))
     sys.argv = ['run_native_harness.py', 'scene']
     started = time.time()
     try:
@@ -312,6 +369,15 @@ def main():
     harness.unlink(missing_ok=True)
     work = Path(result.get('logs', ''))
     frames = sorted(p for p in work.glob('[0-9][0-9][0-9][0-9].png')) if work.is_dir() else []
+    if a.scene == 'skillbook' and len(frames) == 120:
+        ids = result['metrics']['ids']
+        paths = skill_pages(frames, work, cfg['crop'], ids)
+        print(json.dumps(dict(scene=a.scene, status='PASS' if result['passed'] else 'FAIL',
+                              missed=result['failures'], pages=paths), indent=2))
+        raise SystemExit(0 if result['passed'] else 1)
+    if a.scene in ('skill3d', 'skillbook') and (not result.get('passed') or len(frames) != cfg['frames']):
+        print(json.dumps({'scene': a.scene, 'status': 'FAIL', 'reason': 'missing impact or incomplete recording', 'result': result}, indent=2))
+        raise SystemExit(1)
     if not frames:
         print(json.dumps({'scene': a.scene, 'status': 'FAIL', 'reason': 'no frames', 'result': result}, indent=2))
         raise SystemExit(1)
@@ -342,6 +408,8 @@ def main():
         print(json.dumps(info, indent=2, ensure_ascii=False))
         return
     info = assemble(frames, work, cfg['crop'], cfg['scale'], max(1, cfg['every']), a.gif)
+    if a.scene == 'skill3d':
+        info['first_impacts'] = result['metrics']['first_impacts']
     if a.scene == 'spellsheet':
         info['spellsheet'] = spell_grid(frames, work, cfg['crop'], max(1, min(9, a.spell_level)))
     if a.scene == 'formsheet':

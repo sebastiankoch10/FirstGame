@@ -181,6 +181,7 @@ function fm_schritt_text(_sid,_lv) {
 /// upright parts, 2 both.
 function fm_schritt_draw(_pl,_t,_w3,_back,_L) {
     var U=fm_sr_state();if(_back)return;
+    s3d_passive(504,U.mode,U,_pl,_t,_w3,_back,_L);
     var C=fm_schritt_cfg(),g=_L!=1,up=_L!=0,k=fm_hero_k(),hx=_pl.x,hy=_pl.y,rolling=U.on && _pl.dodge_timer>0;
     // Glutrolle: the flames of the trail
     if(array_length(U.trail)>0){var R=fm_ramp(0);
