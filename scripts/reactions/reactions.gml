@@ -334,7 +334,7 @@ function rx_soul_attach(_t) {
 function rx_sheet_draw(_key,_layer,_col,_x,_y,_el,_turn=0,_alpha=1,_fy=undefined) {
     var spr=tech_sprite(_key,_layer);if(spr<0)return;
     var on=style_ramp_any(_el,0),up=w3_fx_up(_x,is_undefined(_fy) ? _y : _fy);
-    draw_sprite_ext(spr,clamp(_col,0,sprite_get_number(spr)-1),round(_x),round(_y),1,(_turn>90 && _turn<270) ? -1 : 1,_turn,c_white,_alpha);
+    draw_sprite_ext(spr,clamp(_col,0,sprite_get_number(spr)-1),px_snap(_x),px_snap(_y),1,(_turn>90 && _turn<270) ? -1 : 1,_turn,c_white,_alpha);
     style_ramp_end(on);w3_fx_end(up);
 }
 /// A lasting form: phase in (sheet _an), the loop at 10 images a second, phase out (sheet _aus) from _end on (-1: not yet).

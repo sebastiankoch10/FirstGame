@@ -1,8 +1,9 @@
-/// Pixel-perfect rendering (Technische Architektur R2, variant B, decided 25.11.).
-/// The world is drawn into a VIEW_W x VIEW_H application surface: 1 world unit = 1 art pixel = 1 surface pixel, so
-/// sprites, rotations, effects and particles all snap to the same grid. ObjectRender's Post-Draw scales that surface to
-/// the window: integer factors with nearest sampling, any other factor "sharp-bilinear" (nearest to the next integer
-/// multiple, then one bilinear step), so every art pixel has the same size on screen. The GUI stays GUI_W x GUI_H.
+/// Screen-resolution rendering (K67, user 15.12.2026, Visuelles Leitbild 4.5; replaces the 960x540 grid of R2).
+/// The world layer of figures and effects is drawn into an APP_W x APP_H application surface, APP_K screen pixels per
+/// world unit; the camera still spans VIEW_W x VIEW_H world units. Pixel art stays unfiltered at whole factors (its
+/// pixels stay visible and crisp), painted art is drawn between paint_begin and paint_end (filtered, mipmapped).
+/// ObjectRender's Post-Draw scales the surface to the window: integer factors with nearest sampling, any other factor
+/// "sharp-bilinear" (nearest to the next integer multiple, then one bilinear step). The GUI stays GUI_W x GUI_H.
 #macro GUI_W 1280
 #macro GUI_H 720
 function render_init() {
@@ -42,8 +43,7 @@ function render_set_display_mode(_m) {
 function render_set_fullscreen(_on) {render_set_display_mode(_on ? 1 : 0);}
 function render_room_start() {
     // One view per room, its port is exactly the application surface (no implicit scaling by GameMaker).
-    // the probe level draws its world layer at twice the size, without the pixel grid (scripts/probe_level)
-    var aw=probe_app_w(),ah=probe_app_h();
+    var aw=APP_W,ah=APP_H;
     if(view_enabled){view_xport[0]=0;view_yport[0]=0;view_wport[0]=aw;view_hport[0]=ah;}
     if(surface_exists(application_surface) && (surface_get_width(application_surface)!=aw || surface_get_height(application_surface)!=ah))
         surface_resize(application_surface,aw,ah);
@@ -54,17 +54,17 @@ function render_out_rect() {
     var ww=max(1,window_get_width()),wh=max(1,window_get_height()),s=min(ww/VIEW_W,wh/VIEW_H),dw=round(VIEW_W*s),dh=round(VIEW_H*s);
     return {x:(ww-dw) div 2,y:(wh-dh) div 2,w:dw,h:dh,s:s};
 }
-/// Post-Draw: application surface -> window (letterboxed, centred); the sharp layer of the painted figures over it
-/// (scripts/fine_layer).
+/// Post-Draw: application surface -> window (letterboxed, centred).
 function render_present() {
     if(!surface_exists(application_surface))return;
     // GameMaker resizes the application surface to the window when the window size changes after the room started
     // (window_set_size, fullscreen toggle): the world was then drawn 4:3-stretched into 1280x720 until the next room
     // (found 27.11. in scene recordings). Restore the world grid; the new size applies from the next frame.
-    var aw=probe_app_w(),ah=probe_app_h();
+    var aw=APP_W,ah=APP_H;
     if(surface_get_width(application_surface)!=aw || surface_get_height(application_surface)!=ah)surface_resize(application_surface,aw,ah);
     var sw=surface_get_width(application_surface),sh=surface_get_height(application_surface);
-    var o=render_out_rect(),s=o.s,dw=o.w,dh=o.h,dx=o.x,dy=o.y,whole=abs(s-round(s))<.001;
+    // s: window pixels per world unit; f: window pixels per surface pixel
+    var o=render_out_rect(),s=o.s,dw=o.w,dh=o.h,dx=o.x,dy=o.y,f=dw/max(1,sw),whole=abs(f-round(f))<.001 && f>=1;
     // 3D level (scripts/world3d): the world in full output resolution first, the pixel layer over it; its colours were
     // drawn over transparent black, so it is laid on premultiplied
     var w3=w3_on();
@@ -72,14 +72,11 @@ function render_present() {
     if(w3)w3_present(dx,dy,dw,dh);
     gpu_set_texfilter(false);
     if(w3)gpu_set_blendmode_ext(bm_one,bm_inv_src_alpha);else gpu_set_blendenable(false);
-    if(probe_on()) { // the probe level: no grid, 1:1 on Full HD, softly scaled on any other output
-        gpu_set_texfilter(dw!=sw || dh!=sh);
-        draw_surface_stretched(application_surface,dx,dy,dw,dh);
-    } else if(whole || s<1) {
-        if(s<1)gpu_set_texfilter(true);
+    if(whole || f<1) {
+        if(f<1)gpu_set_texfilter(true);
         draw_surface_stretched(application_surface,dx,dy,dw,dh);
     } else {
-        var n=ceil(s),pw=sw*n,ph=sh*n;
+        var n=ceil(f),pw=sw*n,ph=sh*n;
         if(!surface_exists(global.render_pre) || surface_get_width(global.render_pre)!=pw || surface_get_height(global.render_pre)!=ph) {
             if(surface_exists(global.render_pre))surface_free(global.render_pre);
             global.render_pre=surface_create(pw,ph);
@@ -89,9 +86,28 @@ function render_present() {
         if(w3){gpu_set_blendenable(true);gpu_set_blendmode_ext(bm_one,bm_inv_src_alpha);}
         gpu_set_texfilter(true);draw_surface_stretched(global.render_pre,dx,dy,dw,dh);
     }
-    fine_present(dx,dy,dw,dh);
     gpu_set_texfilter(false);gpu_set_blendenable(true);gpu_set_blendmode(bm_normal);
-    global.render_info={scale:s,mode:whole ? "ganzzahlig" : (s<1 ? "verkleinert" : "sharp-bilinear"),x:dx,y:dy,w:dw,h:dh};
+    global.render_info={scale:s,mode:whole ? "ganzzahlig" : (f<1 ? "verkleinert" : "sharp-bilinear"),x:dx,y:dy,w:dw,h:dh};
+}
+/// Painted art (looks C, the Laubpavian, the court bosses, the smooth font) between these two: filtered with mipmaps.
+/// Pixel art is drawn outside them, unfiltered (Visuelles Leitbild 4.5).
+function paint_begin() {
+    global.paint_prev=[gpu_get_tex_mip_enable(),gpu_get_tex_mip_filter()];
+    gpu_set_texfilter(true);gpu_set_tex_mip_enable(mip_on);gpu_set_tex_mip_filter(tf_linear);
+}
+function paint_end() {
+    gpu_set_texfilter(false);
+    if(variable_global_exists("paint_prev")){gpu_set_tex_mip_enable(global.paint_prev[0]);gpu_set_tex_mip_filter(global.paint_prev[1]);}
+}
+/// A world coordinate on whole screen pixels of the drawing surface (pixel art stays crisp, movement stays smooth).
+function px_snap(_v) {return round(_v*APP_K)/APP_K;}
+/// Recordings and tests outside a 3D level: the world layer over black, in the size of the drawing surface.
+function render_capture(_file) {
+    var w=surface_get_width(application_surface),h=surface_get_height(application_surface),s=surface_create(w,h);
+    surface_set_target(s);draw_clear(c_black);
+    gpu_set_blendmode_ext(bm_one,bm_inv_src_alpha);draw_surface(application_surface,0,0);
+    gpu_set_blendmode(bm_normal);surface_reset_target();
+    surface_save(s,_file);surface_free(s);
 }
 
 /// Texture warm-up (26.11., user decision: load while the menu is open). The shared groups Default and Equipment are bz2

@@ -1,8 +1,8 @@
 /// Looks of the player figures (K65, user 14.12.2026: the new looks in every level, selectable per class beside the
 /// classic ones). Sprites spr_alt_<actor>_<action>_<direction> (tests/tools/characters/import_alternates.py, Codex
 /// delivery of 13.12.2026). The painted looks C of hero, Waldlaeufer and Samurai have 2 image pixels per world unit and
-/// are drawn by the sharp layer (scripts/fine_layer), never into the 960x540 pixel layer; the Arkanistin A and her fox
-/// are pixel art and stay in the grid like the classic figures. The choice is kept per class in firstgame_settings.ini
+/// are drawn filtered (paint_begin) at ALT_SCALE into the drawing surface of 2 screen pixels per unit (K67), so on Full
+/// HD they appear 1:1; the Arkanistin A and her fox are pixel art, unfiltered like the classic figures. The choice is kept per class in firstgame_settings.ini
 /// [Figuren] (1 new look, 0 classic); the new look is the default.
 #macro ALT_SCALE .5
 function player_looks() {
@@ -23,10 +23,16 @@ function player_look_label(_class,_alt) {
     switch(_class){case "Mage":return "Sternengaertnerin";case "Ranger":return "Grenzgaenger";case "Samurai":return "Eisenregen";}
     return "Aschenpilger";
 }
-/// True for the painted looks, which the sharp layer draws at the resolution of the output.
+/// True for the painted looks (drawn filtered at ALT_SCALE).
 function player_look_painted(_actor) {return _actor=="hero" || _actor=="ranger" || _actor=="samurai";}
-/// The painted look goes to the sharp layer; in the probe level the world layer itself is drawn at full size.
-function player_look_fine(_actor,_alt) {return _alt && player_look_painted(_actor) && !probe_on();}
+/// The after-image of the ghost step for a painted look (scripts/abilities_v3 ab3_pv_draw draws it for the pixel looks):
+/// the figure of the last frame, tinted, where the hero stood (call in the player, between paint_begin and paint_end).
+function player_decoy_draw(_pl) {
+    var S=ab3_pv_state();
+    if(!is_struct(S) || S.decoy.t<=0 || !variable_instance_exists(_pl,"fx_draw") || !is_struct(_pl.fx_draw) || !sprite_exists(_pl.fx_draw.spr))return;
+    var d=_pl.fx_draw;w3_up(S.decoy.x,S.decoy.y);
+    draw_sprite_ext(d.spr,d.frame,S.decoy.x,S.decoy.y,d.xs,d.ys,0,make_color_rgb(170,200,255),.35*clamp(S.decoy.t/.4,0,1));
+}
 /// Texture group of a new look (prefetched at the start of a run).
 function player_look_group(_actor) {
     switch(_actor){case "ranger":return "Figur_Alt_Waldlaeufer";case "samurai":return "Figur_Alt_Samurai";case "arcanist":return "Figur_Alt_Arkanistin";}
@@ -63,12 +69,11 @@ function player_alt_asset(_actor,_action,_direction,_stage=1,_hit=0,_moving=fals
 function player_portrait(_class) {
     var a=player_actor(_class),alt=player_look_alt(_class),spr=asset_get_index((alt ? "spr_alt_" : "spr_fg_")+a+"_idle_down");
     if(!sprite_exists(spr)){spr=asset_get_index("spr_fg_"+a+"_idle_down");alt=false;}
-    var fine=player_look_fine(a,alt);
-    return {spr:spr,k:fine ? ALT_SCALE : 1,smooth:fine};
+    var painted=alt && player_look_painted(a);
+    return {spr:spr,k:painted ? ALT_SCALE : 1,smooth:painted};
 }
 
-/// The figure itself (call in ObjectPlayer): by its Draw event for the pixel looks, by the sharp layer for the painted
-/// ones. The sprite with its procedural life, the rim light, the Samurai's phase step and the red hurt blink; leaves
+/// The figure itself (call in ObjectPlayer Draw; a painted look between paint_begin and paint_end). The sprite with its procedural life, the rim light, the Samurai's phase step and the red hurt blink; leaves
 /// fx_draw for the afterimages and the silhouette behind walls. Runs once per frame (player_motion_life keeps time).
 function player_body_draw() {
     var xs=player_scale*visual_mirror*visual_size,ys=player_scale*visual_size;

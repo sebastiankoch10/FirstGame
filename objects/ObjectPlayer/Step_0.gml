@@ -120,5 +120,5 @@ if(visual_alt && visual_actor=="hero")alt_flail_step(); // chain and ball of the
 
 var camera_x = clamp(x - VIEW_W / 2, 0, max(0, room_width - VIEW_W));
 var camera_y = clamp(y - VIEW_H / 2, 0, max(0, room_height - VIEW_H));
-camera_set_view_pos(camera, round(camera_x), round(camera_y)); // whole world pixels: no shimmer between layers
+camera_set_view_pos(camera, px_snap(camera_x), px_snap(camera_y)); // whole screen pixels of the drawing surface (K67)
 if(w3_on())w3_camera_follow(id,camera); // 3D level: perspective camera; the logical view becomes the visible ground (scripts/world3d)

@@ -121,5 +121,5 @@ function guardian_sign_draw(_e) {
     if(!sprite_exists(_e.guardian_sign) || !_e.dormant)return;
     var a=_e.guardian_wake_t<0 ? 1 : 1-clamp(_e.guardian_wake_t/guardian_config().awaken,0,1);
     var f=floor(current_time/125) mod sprite_get_number(_e.guardian_sign),bob=(current_time div 600) mod 2;
-    draw_sprite_ext(_e.guardian_sign,f,round(_e.x),round(_e.y)-guardian_config().sign_y-bob,1,1,0,c_white,a);
+    draw_sprite_ext(_e.guardian_sign,f,px_snap(_e.x),px_snap(_e.y)-guardian_config().sign_y-bob,1,1,0,c_white,a);
 }

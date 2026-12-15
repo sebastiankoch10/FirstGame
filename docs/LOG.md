@@ -4,6 +4,11 @@ updated: 2026-12-15
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-15 · Claude · K67 Teil 1 · Zeichenfläche 1920×1080 in jedem Level
+- Jedes Level zeichnet Figuren und Effekte in 1920×1080 (`APP_W`, `APP_H`, `APP_K` in `gameplay`). Das 960×540-Raster, das Einrasten der Kamera auf Weltpixel und die scharfe Ebene `scripts/fine_layer` aus K65 sind gelöscht. Pixel-Sprites bleiben ungefiltert, gemalte Bilder laufen über `paint_begin`/`paint_end`, Rundungen auf ganze Bildpixel über `px_snap`. Schadenszahlen nutzen überall die glatte Schrift.
+- Geändert: `render_pipeline`, `world3d`, `player_looks`, `player_artpack`, `combat_feedback`, `ObjectPlayer` Draw und Step, `ObjectController/Draw_73` und acht Zeichenstellen mit `px_snap`. Tests: `boss_harness`, `scene_harness`, `visual_harness`, `level_harness`. Doku: [[Rendering & Pixelraster]], [[Charaktergrafik]], [[Spieler & Bewegung]], [[Bugs & Ideen]].
+- Tests: Kompilieren PASS, `visual` 42 und `level` 46 Prüfungen PASS. Aufnahmen mit Held und Arkanistin im Tempel PASS, durchgehend 1920×1080.
+
 ### 2026-12-15 · Codex · Fähigkeiten, Ausgabe 01
 - 20 einzelne Kampfszenen mit Bildquellen und lokaler Galerie in `FirstGame_ArtPack/vfx/faehigkeiten_2026-12/ausgabe_01/`. Alle 15 Formen vertreten. Keine Spieländerung.
 - Bildrichtung und Rückmeldung in [[Formen & Elemente]], [[Fähigkeiten, VFX & Audio]], [[Assets & Pipeline]], [[DECISIONS]], [[Bugs & Ideen]] und [[HANDOFF]] nachgezogen.

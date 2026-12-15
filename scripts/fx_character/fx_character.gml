@@ -59,7 +59,7 @@ function fx_soft_shadow(_x,_y,_w,_h,_strength) {
     var spr=fx_soft_sprite();
     if(global.w3_draw){w3_shadow_blob(_x,_y,_w,_h,_strength);return false;} // 3D level: flat on the floor, its own sprite (scripts/world3d)
     if(vfx_quality()==0 || !sprite_exists(spr)){master_shadow_draw(_x,_y,_w,_h,_strength);return false;}
-    draw_sprite_ext(spr,0,round(_x),round(_y),_w*2.4/64,_h*2.4/64,0,make_color_rgb(5,10,20),min(1,_strength*1.3)); // centre about as dark as the old four ellipses
+    draw_sprite_ext(spr,0,px_snap(_x),px_snap(_y),_w*2.4/64,_h*2.4/64,0,make_color_rgb(5,10,20),min(1,_strength*1.3)); // centre about as dark as the old four ellipses
     return true;
 }
 /// Figure shadow: the soft shadow plus, under a strong light, a second, longer shadow away from it.
@@ -108,7 +108,7 @@ function fx_dash_step(_pl,_dt,_dodge) {
     }
 }
 /// Drawn in the Draw event of the player, before the figure itself. _part: 0 everything, 1 only the speed lines, 2 only
-/// the afterimages (a painted look draws them in the sharp layer, scripts/fine_layer).
+/// the afterimages (a painted look draws them filtered with its figure, ObjectPlayer Draw).
 function fx_dash_draw(_pl,_part=0) {
     if(!variable_instance_exists(_pl,"fx_dash"))return;
     var g=_pl.fx_dash,f=_pl.fx_dash_from,tint=make_color_rgb(150,205,255);

@@ -843,7 +843,6 @@
     {"id":{"name":"elements","path":"scripts/elements/elements.yy",},},
     {"id":{"name":"equipment","path":"scripts/equipment/equipment.yy",},},
     {"id":{"name":"equipment_ui","path":"scripts/equipment_ui/equipment_ui.yy",},},
-    {"id":{"name":"fine_layer","path":"scripts/fine_layer/fine_layer.yy",},},
     {"id":{"name":"fnt_ui_body","path":"fonts/fnt_ui_body/fnt_ui_body.yy",},},
     {"id":{"name":"fnt_ui_bold","path":"fonts/fnt_ui_bold/fnt_ui_bold.yy",},},
     {"id":{"name":"fnt_ui_small","path":"fonts/fnt_ui_small/fnt_ui_small.yy",},},

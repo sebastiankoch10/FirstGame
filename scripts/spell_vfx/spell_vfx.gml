@@ -290,7 +290,7 @@ function vfx_projectile_draw(_kind,_x,_y,_dir,_radius,_band,_spr,_img,_tint=c_wh
     var el=_kind=="fire" ? 1 : (_kind=="ice" ? 2 : 4),pal=vfx_palette(el),tl=18+_band*10,t=current_time/1000;
     // halo smaller since 04.12.2026 (user), the core carries the flight
     for(var g=0;g<3;g++)vfx_glow_disc(_x-lengthdir_x(tl*g/3,_dir),_y-lengthdir_y(tl*g/3,_dir),_radius*.7*(1-.28*g),pal[1],(.13+.05*_band)*(1-.3*g));
-    draw_sprite_ext(_spr,_img,round(_x),round(_y),1,1,_dir,_tint,1);
+    draw_sprite_ext(_spr,_img,px_snap(_x),px_snap(_y),1,1,_dir,_tint,1);
     if(_kind=="fire")for(var f=0;f<2+_band;f++){var bk=8+f*6+3*vfx_hash(f,floor(t*20)),sd=vfx_hash(f+5,floor(t*20))*5;vfx_px(_x-lengthdir_x(bk,_dir)+lengthdir_x(sd,_dir+90),_y-lengthdir_y(bk,_dir)+lengthdir_y(sd,_dir+90)-f,f==0 ? 2 : 1,f==0 ? pal[2] : pal[1],.9);}
 }
 /// Legacy area effects from effect_add (frost nova, heal, fire explosion, boss pulse) as pixel effects:

@@ -383,7 +383,7 @@ function heavy_sheet_draw(_name,_f,_layers,_x,_y,_frame,_up,_fy=undefined) {
     if(w3){if(_up)w3_up(_x,is_undefined(_fy) ? _f.y : _fy);else w3_ground(_x,_y);}
     for(var l=0;l<array_length(_layers);l++) {
         var spr=asset_get_index("spr_heavy_"+_name+"_"+keys[_layers[l]]);
-        if(sprite_exists(spr))draw_sprite(spr,clamp(_frame,0,sprite_get_number(spr)-1),round(_x),round(_y));
+        if(sprite_exists(spr))draw_sprite(spr,clamp(_frame,0,sprite_get_number(spr)-1),px_snap(_x),px_snap(_y));
     }
     if(w3)w3_ground();
     style_ramp_end(on);

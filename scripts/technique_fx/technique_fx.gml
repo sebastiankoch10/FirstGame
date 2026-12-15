@@ -103,7 +103,7 @@ function tech_loop_draw(_key,_x,_y,_el,_row,_t,_alpha,_side,_turn=0,_c0=0,_c1=7,
     var n=_c1-_c0+1,i=floor((_t<0 ? current_time/1000 : _t)*10),col;
     if(n>=8)col=_c0+(i mod n);else{var m=max(1,2*n-2),j=i mod m;col=_c0+(j<n ? j : m-j);}
     var ys=(_turn>90 && _turn<270) ? -1 : 1,on=style_ramp_begin(_el,_side,true),up=w3_fx_up(_x,_y);
-    for(var l=0;l<array_length(_layers);l++){var spr=tech_sprite(_key,_layers[l]);if(spr>=0)draw_sprite_ext(spr,tech_frame(spr,_row,col),round(_x),round(_y),1,ys,_turn,c_white,_alpha);}
+    for(var l=0;l<array_length(_layers);l++){var spr=tech_sprite(_key,_layers[l]);if(spr>=0)draw_sprite_ext(spr,tech_frame(spr,_row,col),px_snap(_x),px_snap(_y),1,ys,_turn,c_white,_alpha);}
     style_ramp_end(on);w3_fx_end(up);
 }
 /// A projectile of the technique book (Flug, Techniken & Farben 2.1): the full columns 3-5 pulse while it flies, drawn
@@ -147,7 +147,7 @@ function tech_form_draw(_name,_state,_x,_y,_dir,_t,_alpha=1,_col=-1,_el=-1) {
     var cols=max(1,sprite_get_number(spr) div 8),row=((round((270-_dir)/45) mod 8)+8) mod 8;
     var c=_col>=0 ? min(_col,cols-1) : (_state=="tod" ? min(cols-1,floor(_t*6)) : floor(_t*(_state=="laufen" ? 10 : 5)) mod cols);
     var on=_el>=0 ? style_ramp_begin(_el,0,true) : false,up=w3_fx_up(_x,_y);
-    draw_sprite_ext(spr,row*cols+c,round(_x),round(_y),1,1,0,c_white,_alpha);
+    draw_sprite_ext(spr,row*cols+c,px_snap(_x),px_snap(_y),1,1,0,c_white,_alpha);
     style_ramp_end(on);w3_fx_end(up);
     return true;
 }

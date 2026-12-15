@@ -8,7 +8,6 @@ rx_fx_draw("f"); // far layer of the reaction forms (scripts/reactions)
 heavy_draw(false); // far layer of the Samurai's heavy hits: band, rim, impact (scripts/samurai_heavy)
 if(w3_on())w3_pix_over(); // 3D level: near wisps of the mist over the figures, lit like them (scripts/w3_pixfx)
 atmosphere_draw(); // 3D level: lights the pixel layer and hands its light map to the 3D world (scripts/world3d w3_lm_set)
-fine_draw(); // the painted figure in the resolution of the output, lit by the same map (scripts/fine_layer)
 if(!w3_on())atmos_haze_draw();
 atmos_draw(FXP_EMIT);
 spell_v2_draw();pv3_draw();equipment_world_draw();element_clouds_draw();

@@ -5,8 +5,8 @@ function court_sprite(_spr,_frame,_x,_y,_rot,_alpha,_side=1,_color=c_white){
         else draw_sprite_ext(_spr,_frame,_x,_y,_side*PROBE_K,PROBE_K,_rot,_color,_alpha);
         return;
     }
-    if(_side<0)draw_sprite_ext(_spr,_frame,round(_x),round(_y),-1,1,_rot,_color,_alpha);
-    else draw_sprite_ext(_spr,_frame,round(_x),round(_y),1,1,_rot,_color,_alpha);
+    if(_side<0)draw_sprite_ext(_spr,_frame,px_snap(_x),px_snap(_y),-1,1,_rot,_color,_alpha);
+    else draw_sprite_ext(_spr,_frame,px_snap(_x),px_snap(_y),1,1,_rot,_color,_alpha);
 }
 function court_legs(_b,_back,_xx,_yy,_pose,_alpha){
     var C=_b.court,t=_b.v2_clock;

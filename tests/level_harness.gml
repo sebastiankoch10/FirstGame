@@ -147,7 +147,7 @@ function lv_controller_tick() {
         }
         if(f==40)lv_capture("start-"+lv.id);
         lv_coin_cull_check(f);
-        if(f==45)lv_check(surface_exists(application_surface) && surface_get_width(application_surface)==VIEW_W && surface_get_height(application_surface)==VIEW_H,"world drawn on the "+string(VIEW_W)+"x"+string(VIEW_H)+" grid (application surface "+string(surface_get_width(application_surface))+"x"+string(surface_get_height(application_surface))+")");
+        if(f==45)lv_check(surface_exists(application_surface) && surface_get_width(application_surface)==APP_W && surface_get_height(application_surface)==APP_H,"world drawn on the "+string(APP_W)+"x"+string(APP_H)+" surface (application surface "+string(surface_get_width(application_surface))+"x"+string(surface_get_height(application_surface))+")");
         if(f==74) {lv_place(2112,1952);global.lv_stage=2;global.lv_frame=0;}
         return;
     }

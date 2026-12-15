@@ -1,5 +1,5 @@
 /// Morning star of the hero in look C (Aschenpilger, K65). The body holds only the grip (Codex delivery 13.12.2026);
-/// chain and ball are simulated here and drawn with the figure by the sharp layer (scripts/fine_layer). Render only: hits,
+/// chain and ball are simulated here and drawn with the figure, filtered like it (paint_begin). Render only: hits,
 /// reach and timing stay those of the hero (scripts/master_combat); the ball is pulled through the struck sector and
 /// lands on the contact frame of the pose, the spin (hits 4-6) circles it around him. A rope of ALT_LINKS links from the
 /// grip ring (alt_grip, measured by tests/tools/characters/import_alternates.py) to the ball, in ground coordinates
@@ -74,7 +74,7 @@ function alt_flail_step() {
     var b=n-1;F.roll+=point_distance(F.px[b],F.py[b],F.qx[b],F.qy[b])*sub/(pi*2*ALT_BALL_R)*8; // frames of the rolling ball
 }
 /// Draws the parts north of the figure (_front false) or the rest (true), in the plane of the figure (call in the
-/// player, inside its billboard: scripts/fine_layer).
+/// player, inside its billboard, ObjectPlayer Draw).
 function alt_flail_draw(_front) {
     if(!variable_instance_exists(id,"flail") || !is_struct(flail))return;
     var F=flail,n=ALT_LINKS+1,gk=w3_on() ? dsin(W3_PITCH) : 1,k=ALT_SCALE*player_scale;

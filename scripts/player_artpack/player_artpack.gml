@@ -77,7 +77,7 @@ function player_drawn_direction(_direction) {
 function player_initialize_artpack() {
     visual_actor = player_actor(global.selected_character);
     visual_alt=(player_look_alt(global.selected_character) || probe_on()) && sprite_exists(asset_get_index("spr_alt_"+visual_actor+"_idle_down"));
-    visual_fine=player_look_fine(visual_actor,visual_alt);visual_prefix=visual_alt ? "spr_alt_" : "spr_fg_";visual_alt_action="idle";visual_alt_dir="down";
+    visual_prefix=visual_alt ? "spr_alt_" : "spr_fg_";visual_alt_action="idle";visual_alt_dir="down";
     var _actions=visual_alt ? player_alt_actions(visual_actor) : player_actions(visual_actor),_directions=["down","down_left","left","up_left","up"];
     for (var _a = 0; _a < array_length(_actions); _a++) {
         for (var _d = 0; _d < array_length(_directions); _d++) {

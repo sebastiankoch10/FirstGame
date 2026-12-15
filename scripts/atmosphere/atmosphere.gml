@@ -241,7 +241,7 @@ function boss_large_draw() {
     var frame=boss_state=="windup" ? 2 : ((boss_state=="recovery" || boss_state=="charge") ? 1 : 0); // 0 stand, 1 step, 2 fists raised
     if(variable_instance_exists(id,"mini_sprite") && mini_sprite>=0 && sprite_exists(mini_sprite)) {
         // own model per miniboss, baked at game size (tests/tools/bosses/build_minibosses.py): drawn unscaled on whole pixels
-        draw_sprite_ext(mini_sprite,frame,round(x),round(y),image_xscale,1,0,hurt_flash_timer>0 ? make_color_rgb(255,200,180) : element_tint(id),1);
+        draw_sprite_ext(mini_sprite,frame,px_snap(x),px_snap(y),image_xscale,1,0,hurt_flash_timer>0 ? make_color_rgb(255,200,180) : element_tint(id),1);
     } else {
         var spr=boss_data.species=="dragon" ? spr_fg_boss_dragon : spr_fg_boss_golem;
         var size=visual_height/330;

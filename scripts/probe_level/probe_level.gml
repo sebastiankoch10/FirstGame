@@ -8,8 +8,6 @@
 /// content (forest roles, guardians, equipment drops, elite auras, the strike pictures of the skeletons, the
 /// Arkanistin) is off.
 #macro PROBE_K .5          // world units per image pixel of the painted art
-#macro PROBE_APP_W 1920    // application surface of the probe level: VIEW_W x 2
-#macro PROBE_APP_H 1080
 #macro PROBE_LEVEL 9       // index of the probe level in level_definitions (after the nine campaign levels)
 #macro PROBE_ART 2.8       // art divisor of the Laubpavian: painted at the size of a warrior (monster scale 1.4 / PROBE_K)
 #macro PROBE_BETWEEN .09   // seconds a painted transition of a court boss is shown after a change of pose
@@ -22,8 +20,6 @@ function probe_texfilter(_on) {probe_texfilter_base(_on || (probe_on() && global
 /// The running room is the 3D room and the chosen level is the probe.
 function probe_on() {return room==RoomWorld3D && variable_global_exists("selected_level") && global.selected_level==PROBE_LEVEL;}
 function level_is_probe(_index) {var d=level_def(_index);return variable_struct_exists(d,"probe") && d.probe;}
-function probe_app_w() {return probe_on() ? PROBE_APP_W : VIEW_W;}
-function probe_app_h() {return probe_on() ? PROBE_APP_H : VIEW_H;}
 /// Classes with a look in the new standard (the painted looks C); the Arkanistin A is pixel art.
 function probe_class_ok(_class) {return _class!="Mage";}
 /// Test menu (run, scene, room): the probe has no Arkanistin yet, a test there falls back to the swordsman.

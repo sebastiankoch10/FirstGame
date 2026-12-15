@@ -3,6 +3,11 @@
 // 960x540 scales by exactly 2 at 1080p. See docs/Design/Technische Architektur.md, R1.
 #macro VIEW_W 960
 #macro VIEW_H 540
+// drawing surface of every level (K67, Visuelles Leitbild 4.5): 2 screen pixels per world unit on Full HD, scaled
+// to the window by render_present; the camera still spans VIEW_W x VIEW_H world units
+#macro APP_W 1920
+#macro APP_H 1080
+#macro APP_K 2
 function combat_mask() {
     if (!variable_global_exists("body_mask") || !sprite_exists(global.body_mask)) {
         global.body_mask=sprite_duplicate(spr_fg_hero_idle_down);

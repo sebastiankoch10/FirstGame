@@ -54,8 +54,8 @@ function vh_api_checks(_actor) {
     }
     vh_check(ok_alt, "new look of " + _actor + ": all " + string(array_length(aa)) + " actions in the five drawn directions with eight frames");
     var hv = player_visual_asset(_actor, "attack", "down", 1, 5, true, true);
-    vh_check(sprite_get_name(hv.sprite) == (_actor == "hero" ? "spr_alt_hero_wirbel_run_down" : (_actor == "samurai" ? "spr_alt_samurai_hit5_run_down" : "spr_alt_" + _actor + "_hit5_down")) && hv.size == (player_look_fine(_actor, true) ? ALT_SCALE : 1), "new look: hit 5 while moving picks its own sheet and scale");
-    if (pl.visual_fine) vh_check(fine_state().ready && fine_state().room == room && surface_exists(fine_state().surf) && surface_get_width(fine_state().surf) == min(FINE_MAX_W, render_out_rect().w), "painted look is drawn by the sharp layer at the width of the output (" + string(surface_get_width(fine_state().surf)) + " px)");
+    vh_check(sprite_get_name(hv.sprite) == (_actor == "hero" ? "spr_alt_hero_wirbel_run_down" : (_actor == "samurai" ? "spr_alt_samurai_hit5_run_down" : "spr_alt_" + _actor + "_hit5_down")) && hv.size == (player_look_painted(_actor) ? ALT_SCALE : 1), "new look: hit 5 while moving picks its own sheet and scale");
+    vh_check(surface_get_width(application_surface) == APP_W && pl.visual_size == (player_look_painted(_actor) ? ALT_SCALE : 1), "the figure is drawn in the surface of " + string(APP_W) + " px, a painted look at half size (K67)");
     vh_check(weapon_definition(global.selected_character).kind != "" && pl.weapon_cooldown >= 0, "start weapon mechanics independent of the figure");
     if (_actor == "hero") { // hitstop (combat_feedback): physical base-weapon hits freeze the enemy picture, visual only
         var e = instance_create_layer(pl.x + 60, pl.y, "Instances", ObjectMonster), keep = global.selected_character, ok_pic = false, ok_back = false;

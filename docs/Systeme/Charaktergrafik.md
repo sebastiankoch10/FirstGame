@@ -41,14 +41,14 @@ Nutzer: alle neuen Optiken in jedem Level, je Klasse neben der bisherigen wählb
   - `player_alt_asset`: jede Klasse hat eigene Hits 1–9. Der Held dreht sich bei Hit 4–6 im Wirbel (`wirbel_run` beim Laufen). Die Samurai schlägt Hit 4–6 im Lauf mit `_run` und lädt in der Haltepose des Finales mit `charge`.
   - `player_body_draw` zeichnet den Körper; `player_portrait` liefert das Menübild.
   - `player_initialize_artpack` prüft alle Sprites der Optik und lädt ihre Texturgruppe vor.
-- **Scharf statt Raster:** Held, Waldläufer und Samurai C zeichnet die scharfe Zeichenebene in Ausgabeauflösung ([[Rendering & Pixelraster]]). Arkanistin A und Fuchs zeichnet die Pixelebene.
+- **Zeichnung (K67, 15.12.):** Held, Waldläufer und Samurai C zeichnet `ObjectPlayer` Draw gefiltert in halber Größe in die Fläche von 1920×1080, also 1:1 auf Full HD. Arkanistin A und Fuchs bleiben ungefiltert ([[Rendering & Pixelraster]]). Die scharfe Ebene aus K65 ist gelöscht.
 - **Morgenstern** (`scripts/alt_flail`):
   - Kette aus 5 Gliedern zu je 6 Einheiten und eine Kugel am Griffring, mit Schwerkraft und Bodenreibung (nur Darstellung).
   - Bei Hit 1–3 und 7–9 zieht der Schlag die Kugel von hinter der Schulter durch die Angriffsrichtung; beim Trefferbild ist sie am Boden. Jeder neue Hit schwingt von der anderen Seite. Im Wirbel kreist sie auf Hüfthöhe.
   - Teile nördlich der Figur liegen hinter ihr. Ist der Griffring in der Pose verdeckt, beginnt die Kette hinter dem Körper.
 - **Fuchs A** (`fox_alt_pose` in `scripts/arcanist_fox`): eigene Pose zu jedem Hit über die ganze Rolle. Nach 2,5 s Stehen setzt er sich. Sonst gilt das Bild des bisherigen Zustands, auf 8 Bilder gestreckt.
 - **Auswahl:** Auf der Karte der Charakterauswahl wechseln Links/Rechts (A/D, Steuerkreuz) oder ein Klick auf die Zeile „Optik“ die Optik der markierten Klasse. Das Talentmenü zeigt die gewählte Optik.
-- **Tests:** Suite `visual`. Sie prüft alle Aktionen der neuen Optik in fünf Richtungen mit 8 Bildern, die Wahl von Hit 5 im Laufen und die scharfe Ebene in Ausgabebreite. Ihr Weltbild enthält die scharfe Ebene.
+- **Tests:** Suite `visual`. Sie prüft alle Aktionen der neuen Optik in fünf Richtungen mit 8 Bildern, die Wahl von Hit 5 im Laufen und die Zeichnung in der Fläche von 1920×1080 in halber Größe (K67).
 
 - **In der Probe (K66, 14.12.2026):** Die gemalten Optiken sind dort Pflicht (`player_initialize_artpack`). Sie liegen nicht in der scharfen Ebene: `player_look_fine` ist in der Probe falsch, `player_look_painted` setzt die Größe 0,5. `ObjectPlayer` Draw zeichnet Körper, Morgenstern und Trugbild selbst in die große Zeichenebene.
 
@@ -61,7 +61,7 @@ Nutzer: alle neuen Optiken in jedem Level, je Klasse neben der bisherigen wählb
 - **Laufzeit:** `scripts/player_artpack`
   - `player_actor(class)`, `player_actions(actor)`, `player_drawn_direction(dir)` (Richtung und Spiegelung), `player_visual_asset(actor, aktion, richtung, stufe)`, `player_visual_direction(winkel)`.
   - `player_motion_life`: Streckung beim Absprung, Stauchung bei der Landung, Neigung in die Bewegung (nur Darstellung).
-- **Zeichenstellen:** `objects/ObjectPlayer/Draw_0` (Spielfigur über `player_body_draw`, Tod mit der Todesanimation; gemalte Optiken in `scripts/fine_layer`), `title_draw` in `scripts/title_menu` (Figur in der Charakterauswahl in der gewählten Optik).
+- **Zeichenstellen:** `objects/ObjectPlayer/Draw_0` (Spielfigur über `player_body_draw`, Tod mit der Todesanimation; gemalte Optiken gefiltert zwischen `paint_begin` und `paint_end`), `title_draw` in `scripts/title_menu` (Figur in der Charakterauswahl in der gewählten Optik).
 - **Item-Icons:** `spr_item_icons_<actor>` (20 Bilder, Bild = Slot·4 + Stufe; 2026-11 aus den Ausrüstungsteilen der alten Figuren gerendert), `equipment_item_icon` und `equipment_item_tier` in `scripts/equipment`.
 - **Import:** `python tests/tools/characters/import_character_models.py [--check] [--report] [--sheet PNG]`.
 - **Tests:** Suite `visual` (`tests/visual_harness.gml`: alle Zustände in acht Richtungen, Standhöhe im Spiel gemessen, Kontaktbogen), Suite `feature` (Sprites, Spiegelung, Angriffsstufen), Suite `classes` (Ursprünge).
