@@ -1180,6 +1180,13 @@ function ft_controller_tick() {
             talent_test_preset(4);var tk_sp4=global.talent_spent,tk_all=global.talent_spent==talent_tree_total() && weapon_hits_unlocked()==9;
             var tk_tot=talent_stat_totals(),tk_hd=talent_hit_detail(5);
             ft_check(tk_a1==talent_act_points()[0] && tk_core && tk_all && array_length(tk_tot)>=5 && array_length(tk_hd.lines)>=3,"talent presets spend the points of act 1 ("+string(tk_a1)+", first large node complete "+string(tk_core)+") or every node ("+string(tk_sp4)+" of "+string(talent_tree_total())+", hits "+string(weapon_hits_unlocked())+", left "+string(global.talent_points)+"); the value column lists "+string(array_length(tk_tot))+" values; the details of auto hit 5 name damage and conditions");
+            // the shift window of auto hits 7, 8 and 9 explains that hit (until 15.12.2026 it showed hit 6 except for the Samurai)
+            var tk_h9=true,tk_msg="",tk_seq=talent_class_key()=="Samurai",tk_dmg=true;
+            for(var k=7;k<=9;k++){var hdk=talent_hit_detail(k),mvk=weapon_moves(talent_class_key())[k-1],dk=false;
+                if(hdk.title!="Auto-Hit "+string(k)+": "+mvk.name){tk_h9=false;tk_msg+=" "+hdk.title;}
+                for(var i=0;i<array_length(hdk.lines);i++){if(string_pos("Schaden: ",hdk.lines[i])==1)dk=true;if(k==9 && string_pos("7-8-9",hdk.lines[i])>0)tk_seq=true;}
+                tk_dmg=tk_dmg && dk;}
+            ft_check(tk_h9 && tk_dmg && tk_seq,"the window of auto hits 7, 8 and 9 explains that hit with its damage and the 7-8-9 loop ("+tk_msg+")");
             // talent tree editor (Codex handover 01.12.2026): layout only, the live tree and the talents stay as they are
             var ed_defs=json_stringify(talent_definitions()),ed_ranks=json_stringify(global.talent_ranks),ed_dr=tte_template("Samurai"),ed_ids=variable_struct_get_names(ed_dr.nodes),ed_big=0,ed_links=array_length(ed_dr.links);
             for(var i=0;i<array_length(ed_ids);i++)if(ed_dr.nodes[$ ed_ids[i]].s==TT4_BIG)ed_big++;

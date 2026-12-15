@@ -69,6 +69,11 @@ Datengetriebene Talentbäume mit drei Knotengrößen; seit 15.12.2026 ein Netz j
 - **Im Lauf** gilt seit K60 (11.12.) dasselbe wie im Titelmenü: erlernen, verlernen, [R], Ring der Elemente. Die Übersicht ohne Skillen (`talent_edit_allowed`, `global.talent_edit_override`, Notiz im Fenster) ist entfernt.
 - **Leiste unter dem Feld** (`talent_bar_draw`, zwei Reihen, `ph` 52): Talentpunkte, Kontostufe mit Balken und Erfahrung bis zum nächsten Talentpunkt (`savegame_progress`); in der zweiten Reihe die Tasten (die längste von bis zu drei Fassungen, die Platz hat). ~~Partikel je gefundenem Element hinter der Perle `spr_ui_particle`~~ seit K54 (10.12.) entfernt; das Sprite ist seither unbenutzt.
 
+## Seit 15.12.2026: Fenster je Auto-Hit (Bugs & Ideen 10)
+- `talent_hit_detail` erklärt die Hits 1–9 jeder Klasse einzeln; vorher zeigten Hit 7–9 außer bei der Samurai den Hit 6. Beim Schwertmeister liest es für 7–9 die drei Stufen der Kette (`sword_chain`) und `master_hit_shape`.
+- Die Zahlen folgen den Angriffen: Ein Regen der Waldläuferin trifft je Welle mit 55 % (`class_effects_step`), die Nova der Arkanistin (Hits 6 und 8) explodiert nach 1 s und 0,3 s später noch einmal mit 50 %, die zweite Nova von Hit 8 fällt auf den nächsten anderen Gegner bis 420 px.
+- Neue Zeilen: die Folge 4-5-6 bzw. 7-8-9 je nach Hit; Abschluss-Hits 3, 6 und 9 lassen normale Gegner taumeln und zünden mit einem Element den Zustand eines anderen (`rx_is_finisher`); Hit 9 gibt eine Makellos-Ladung (`combo_on_finish`).
+
 ## Seit 07.12.2026: schwere Hiebe der Samurai
 - `talent_hit_detail` zeigt für die Samurai je Hit Schaden, Reichweite, Bogen oder Stich, Welle, „schwerer Hieb“, Abschluss (3, 6, 9) und die Folge 1 bis höchster Hit; die Kette des Schwerts heißt fest `sword_chain`. Die Live-Vorschau (`tv3_preview_step`) spielt bei der Samurai Rand, Funkeln, Band und Wellen mit einer eigenen Effektliste (`pv.hv`, gezeichnet mit `heavy_draw_list`) und die Posen über `heavy_pose_at`; seit 10.12. (K52) zeigen dort auch Held, Arkanistin und Waldläuferin ihre Bänder (`hb_sword_hit`, `hb_class_hit` aus `scripts/hit_bands` in `pv.hv`, Sterne über `class_effects_draw`) ([[Klassen & Startwaffen]]).
 

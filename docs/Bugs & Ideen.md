@@ -25,7 +25,6 @@ Wortlaut sinngemäß, Lesart des Agenten in Klammern. Vor der Ausführung Kollis
 7. **Fortschritt zu schnell:** Elementarpartikel sind die Erfahrung, also die zweite Währung, mit der man skillt (vom Nutzer am 05.12. klargestellt). Nach einer Runde ist fast der ganze Talentbaum voll. Die Bots spielen zu schwach: Nutzer bei Minute 13 mit 12,9 Mio. Schaden, 8.800 besiegten Monstern, Auto-Hits 51.600, Heilung 1.000, Auslösungen 4.390.
 8. **Horde:** Es kommen immer noch zu wenig Monster nach.
 9. **Ladung erklären:** Ein kleines Video, wie die Ladung explodiert. (Der Text steht seit 06.12. im Fenster des Knotens; das Video fehlt noch, der Knoten hat keine eigenen Hits für die Vorschau.)
-10. **Shift-Fenster je Hit:** Bei Knoten wie „Combo 7–9“ und „Makellos“ beim Zeigen auf Auto-Hit 7, 8 oder 9 nur die jeweilige Fähigkeit zeigen; so für alles, was mit Auto-Hits zu tun hat.
 11. **Punkte für die Hit-Folge:** Im Shift-Fenster für Auto-Hit 4-5-6 drei kleine, unauffällige, elegante Punkte (gelb) und eine Markierung (schwarz), die zeigt, welcher Hit läuft. Zeigt man auf einen Punkt, bleibt die Vorschau bei diesem Hit; geht man weg, läuft die Folge weiter.
 13. **Schattenklone:** Es erscheinen Schattenklone, und es ist nicht zu erkennen, woher sie kommen (im Zusammenhang mit den Ladungen genannt).
 

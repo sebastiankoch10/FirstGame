@@ -666,16 +666,20 @@ function talent_attr_detail(_key,_d) {
     }
     return out;
 }
-/// Details of auto hit _k: what it does, its damage, its shape and the conditions of the sequence. Melee numbers come
-/// from the chain timeline and master_hit_shape, ranged ones from weapon_move_numbers: the tables the attacks use.
+/// Details of auto hit _k (1-9, every class): what it does, its damage, its shape and the conditions of the sequence.
+/// Melee numbers come from the chain timeline and master_hit_shape, ranged ones from weapon_move_numbers and
+/// class_effects_step: the tables the attacks use. Until 15.12.2026 hits 7-9 showed hit 6 except for the Samurai.
 function talent_hit_detail(_k) {
-    var cls=talent_class_key(),k=clamp(_k,1,cls=="Samurai" ? 9 : 6),mv=weapon_moves(cls)[k-1],out={title:"Auto-Hit "+string(k)+": "+mv.name,lines:[mv.text]};
+    var cls=talent_class_key(),mvs=weapon_moves(cls),k=clamp(_k,1,array_length(mvs)),mv=mvs[k-1],out={title:"Auto-Hit "+string(k)+": "+mv.name,lines:[mv.text]};
     var pl=instance_exists(ObjectPlayer) ? ObjectPlayer : noone,base=-1;
     if(instance_exists(pl))base=(pl.weapon.damage+pl.player_power*pl.weapon.power_scale)*(variable_instance_exists(pl,"weapon_damage_mult") ? pl.weapon_damage_mult : 1);
     if(cls=="Mage" || cls=="Ranger") {
         var m=weapon_move_numbers(cls)[k-1],each=m.mult*(1+talent_stat(cls=="Mage" ? "mage_dmg_pct" : "ranger_dmg_pct"));
+        if(m.waves>0)each*=.55; // every wave of a rain deals 55 % (class_effects_step)
         array_push(out.lines,"Schaden: "+string_format(each,0,2)+" x Grundschaden"+(m.count>1 ? " je Geschoss, "+string(m.count)+" Geschosse" : "")+(m.waves>0 ? " je Welle, "+string(m.waves)+" Wellen" : "")+(base>0 ? " (= "+string(round(base*each))+")" : ""));
         if(m.radius>0)array_push(out.lines,"Flaeche: "+string(m.radius)+" px Radius");
+        if(cls=="Mage" && (k==6 || k==8))array_push(out.lines,"Nach 1 s explodiert der Stern, zieht die Gegner an und explodiert 0,3 s spaeter noch einmal mit 50% auf etwas kleinerer Flaeche.");
+        if(cls=="Mage" && k==8)array_push(out.lines,"Die zweite Nova faellt auf den naechsten anderen Gegner in bis zu 420 px um dich, sonst auf dasselbe Ziel.");
     } else if(cls=="Samurai") { // heavy single hits (scripts/samurai_heavy): the numbers the hit itself uses
         var sh=heavy_shape(k,pl),T=heavy_hit_table(k),mult=sh.mult*(1+talent_stat("sword_dmg_pct")),stab=T.strokes[0].stab,cuts=array_length(T.strokes);
         array_push(out.lines,"Schaden: "+string_format(mult,0,2)+" x Grundschaden"+(cuts>1 ? " auf zwei Schnitte" : "")+(base>0 ? " (= "+string(round(base*mult))+")" : ""));
@@ -691,7 +695,7 @@ function talent_hit_detail(_k) {
         if(el>=0)array_push(out.lines,element_name(el)+": "+weapon_element_text(el)); // all seven versions since K59
         return out;
     } else {
-        var tl=atl_get("sword_chain"),stage=k<=3 ? k : k-3,ev=undefined;
+        var tl=atl_get("sword_chain"),stage=((k-1) mod 3)+1,ev=undefined; // every chain plays the three stages of the timeline
         for(var i=0;i<array_length(tl.events);i++)if(tl.events[i].ev=="hitbox_on" && tl.events[i].stage==stage)ev=tl.events[i];
         if(is_struct(ev)) {
             var r=ev.radius*(instance_exists(pl) ? pl.spell_area : 1)*(1+talent_stat("sword_reach_pct")),sh=master_hit_shape(k,r,ev.span),mult=ev.mult*sh.mult*(1+talent_stat("sword_dmg_pct"));
@@ -701,7 +705,11 @@ function talent_hit_detail(_k) {
         }
         array_push(out.lines,"Eine Kette spielt drei Hiebe hintereinander.");
     }
-    array_push(out.lines,k<=3 ? "Folge 1-2-3; ohne den zweiten grossen Knoten wiederholt sie sich." : "Nach 1-2-3 folgen 4-5-6 und wiederholen sich, solange du keinen Schaden nimmst. Ein Treffer setzt die Folge auf Hit 1 zurueck.");
+    if(k<=3)array_push(out.lines,"Folge 1-2-3; ohne den zweiten grossen Knoten wiederholt sie sich.");
+    else if(k<=6)array_push(out.lines,"Nach 1-2-3 folgen 4-5-6. Ohne Combo 7-9 wiederholen sie sich, solange du keinen Schaden nimmst. Ein Treffer setzt die Folge auf Hit 1 zurueck.");
+    else array_push(out.lines,"Nach 1-2-3 und 4-5-6 folgen 7-8-9 und wiederholen sich, solange du keinen Schaden nimmst. Ein Treffer setzt die Folge auf Hit 1 zurueck.");
+    if(rx_is_finisher(k))array_push(out.lines,"Abschluss-Hit: normale Gegner taumeln; mit einem Element zuendet er den Zustand eines anderen Elements am Gegner (Reaktion).");
+    if(k==9)array_push(out.lines,"Combo-Hit: gibt eine Makellos-Ladung; drei entladen sich gross. Jeder Treffer auf dich loescht sie, auch einer auf den Schild.");
     var node=talent_big_for_hit(k),el=node!="" ? talent_big_active(node) : -1;
     if(el>=0)array_push(out.lines,element_name(el)+": "+weapon_element_text(el)); // all seven versions since K59
     return out;

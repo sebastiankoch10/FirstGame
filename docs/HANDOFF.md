@@ -5,7 +5,7 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 15.12.2026** · Auftrag in drei Teilen (Nutzer: „mach einfach, fang mit dem talenten“). Teil 3 Talentnetz ist committet; Teil 1 (Erklärfenster je Hit 7–9) und Teil 2 (Zustandsabfragen der Gegner, ferne Gegner seltener rechnen) folgen in eigenen Commits. Kein Push.
+**Zuletzt dran: Claude, 15.12.2026** · Auftrag in drei Teilen (Nutzer: „mach einfach, fang mit dem talenten“). Teil 3 Talentnetz und Teil 1 Fenster je Auto-Hit sind committet; Teil 2 (Zustandsabfragen der Gegner, ferne Gegner seltener rechnen) folgt in einem eigenen Commit. Kein Push.
 
 ## Für Codex: Auftrag K68 (15.12.2026)
 - Auftrag: `FirstGame_ArtPack/AUFTRAG_CODEX_FAEHIGKEITEN_3D_2026-12.md` (Fähigkeiten der Ausgabe 01 mit 3D-Bausteinen, zuerst eine Probe mit Aufnahme und Messwerten für den Nutzer).
@@ -20,11 +20,14 @@ agent: Claude
 - Tests: in einer sauberen Kopie ohne Codex' Änderungen Kompilieren und Stufe 2 PASS (docs, effects, anchors, static, regression 628, feature 1508, level 46, review 23); boss, visual, world NOT RUN (nicht im Plan der Stufe 2). Aufnahme des Talentreiters aller Klassen mit `visual-qa` geprüft: Klassenname und Beschriftungen wurden von Knoten und Linien gekreuzt (behoben, Schilder); offene Befunde in [[Bugs & Ideen]] „Talentnetz“.
 - Nicht abgenommen: Lage und Linien sind eine erste Fassung des Agenten.
 
+## Fenster je Auto-Hit (Teil 1, 15.12.)
+- Shift auf Auto-Hit 7, 8 oder 9 erklärt jetzt genau diesen Hit in jeder Klasse (vorher Hit 6); Regen, Novae, Folge, Abschluss-Hits und Makellos mit den Zahlen der Angriffe ([[Talente]]). Tests: docs, effects, anchors, feature PASS (1512, zweiter Lauf; der erste brach ohne Meldung ab).
+
 ## K67: Stand
 - Jedes Level zeichnet in 1920×1080, der Laubpavian ist die Horde des Tempels, Hofbosse, Fundstücke und Lichtpunkte sind gemalt. Nicht abgenommen. `rare_salvo` ist FAIL (Wald 38,3 ms, Grenze 33,4 ms; vor K67 38,8 ms). Details: [[Roadmap & Vertical Slice]] K67.
 
 ## Offen (Information)
-- Teil 1 und Teil 2 dieses Auftrags (siehe oben).
+- Teil 2 dieses Auftrags (siehe oben).
 - Talentnetz: Abnahme durch den Nutzer. „Fortschritt zu schnell“ ([[Bugs & Ideen]] 7) löst das Netz nicht. `req` in `talent_definitions` wird nicht mehr gelesen.
 - K67: Abnahme; die Paviane wirken weicher als die Pixelfiguren; `rare_salvo` über der Grenze ([[Bugs & Ideen]] K67).
 - Boss-Attacken werden 3D, in einem eigenen Auftrag ([[Boss-Design]] E3).

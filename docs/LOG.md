@@ -4,6 +4,11 @@ updated: 2026-12-15
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-15 · Claude · Fenster je Auto-Hit (Teil 1 des Auftrags)
+- Shift auf Auto-Hit 7, 8 oder 9 erklärt jetzt genau diesen Hit, in jeder Klasse (vorher Hit 6). Regen, Novae, Folge, Abschluss-Hits und Makellos stehen mit den Zahlen der Angriffe im Fenster.
+- Geändert: `talents` (`talent_hit_detail`), `feature_harness`; Doku: Talente, Bugs & Ideen (Punkt 10 erledigt).
+- Tests (saubere Kopie): docs, effects, anchors PASS; feature PASS mit 1512 Prüfungen im zweiten Lauf (der erste brach nach 333 Prüfungen ohne Fehlermeldung und ohne Absturzeintrag ab).
+
 ### 2026-12-15 · Claude · Talentnetz (Teil 3 des Auftrags)
 - Der Talentbaum ist je Klasse ein Netz wie in Path of Exile 2: ein Punkt je Knoten, lernbar neben einem erlernten Knoten, große Knoten in fester Reihenfolge, einmalige Erstattung alter Spielstände. Lage und Linien erzeugt `tests/tools/ui/talent_net.py`.
 - Geändert: `talents`, `talent_v3`, `talent_tree_v4`, `talent_net_data` (neu, erzeugt), `review_center`, `feature_harness`, `level_harness`, `ui_shot_harness`, `native_mc_harness`, `vault_check.py`, `ide_folders.py`; Doku: Talente, Progression & Builds, UI, Review-Center, Tests & QA, Roadmap K69, DECISIONS, Bugs & Ideen.
