@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, architektur, rendering, animation, performance]
-updated: 2026-12-11
+updated: 2026-12-15
 status: verbindlich als Zielarchitektur; Entscheidungen mit „Offen“ brauchen die Zustimmung des Nutzers
 ---
 # Technische Architektur
@@ -213,7 +213,10 @@ Soll in [[Kampf & Begegnungen]] 10, Ist in [[Level & Welten]].
   - `#macro VIEW_W/VIEW_H` in `scripts/gameplay`; Kamera und Folgelogik in `ObjectPlayer` nutzen die Konstanten.
   - Spiel-Räume haben 16:9-Viewports (1280×720).
 
-### R2: Einheitliche Pixeldichte (Vorschlag, Entscheidung nach A/B-Prototyp)
+### R2: Einheitliche Pixeldichte (bisherige Darstellung)
+
+**Stand 15.12.2026.** R2 beschreibt die bisherige Kampagne. Für die Umstellung K67 gilt [[Visuelles Leitbild & Animation]] 4.5. Die Größe des Kameraausschnitts aus R1 ist unabhängig von der Anzahl der Pixel auf der Zeichenfläche.
+
 - **Zielregel:** **1 Artpixel = 1 Welteinheit für alle Sprites**, so wie die Umgebung heute schon gezeichnet ist.
 - **Machbarkeit:** Die Quellatlanten der Spielerfiguren haben bereits etwa 157 px je Zelle (1254/8). Das entspricht fast der heutigen Bildschirmgröße (96 × 1,65 ≈ 158).
   - Neu importiert mit Faktor 1,0 auf eine 160er-Leinwand werden sie **detailreicher und rastertreu**, ohne die Figur zu ändern.

@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, qualitaet, abnahme, qa]
-updated: 2026-12-03
+updated: 2026-12-15
 status: verbindlich (Abnahme aller neuen und überarbeiteten Inhalte)
 ---
 # Qualitätsstandard und Abnahme
@@ -28,7 +28,7 @@ Rang 2 unter [[Leitbild]]. Gilt für Entwickler-Agenten (Claude, Codex) und die 
 
 | Nr. | Kriterium | Messbar über |
 |---|---|---|
-| Q1 | **Pixelraster:** Pixeldichte nach Standard ([[Visuelles Leitbild & Animation]] 4.2). Keine Streckung im Code außer ganzzahlig; quadratische Pixel. | Skalierungsfaktoren im Code bzw. in der Pipeline; Pixellauf-Analyse einer Aufnahme (Verhältnis x/y = 1,00 ± 0,05) |
+| Q1 | **Darstellung** gemäß [[Visuelles Leitbild & Animation]] 4.5. Vorhandene Sprites behalten ihre Proportionen und Weltgröße. | Zeichenflächen und Aufnahmen in Ausgabegröße prüfen. Keine Verzerrung, kein zusätzlicher Rasterzwang durch die 960×540-Fläche. Verhältnis der Skalierungen x/y = 1,00 ± 0,05. |
 | Q2 | **Konsistenz der Figur:** Kopf- und Fußhöhe je Richtung und Zustand ±1 Artpixel; gleiche Palette (Farbanteile je Material ±10 %) | Kontaktbogen 8 Richtungen × Zustände; Bounding-Box-Auswertung |
 | Q3 | **Stabiler Ursprung:** Fußpunkt springt nicht (≤ 1 Artpixel zwischen Frames, außer gewollt) | Ursprung bzw. Bodenlinie je Frame auswerten |
 | Q4 | **Saubere Kanten:** keine halbtransparenten Säume, keine Farbränder, keine Weichzeichnung | Alpha-Histogramm (nur 0 bzw. 255 an Sprite-Kanten, außer Effekten) |

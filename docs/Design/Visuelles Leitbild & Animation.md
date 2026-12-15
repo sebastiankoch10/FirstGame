@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, grafik, animation, referenz]
-updated: 2026-12-14
+updated: 2026-12-15
 status: verbindlich (Fachgebiet Art Direction, Darstellung, Animationsqualität)
 ---
 # Visuelles Leitbild & Animation
@@ -177,7 +177,9 @@ Rang 2 unter [[Leitbild]]. Die Technik (wie es gebaut wird) steht in [[Technisch
 
 **Folge:** Das Bild kann trotz guter Einzel-Assets nicht „aus einem Guss“ wirken.
 
-### 4.2 Soll
+### 4.2 Bisheriges Weltraster
+
+Dieser Abschnitt dokumentiert die bisherige Darstellung der Kampagne. Als Ziel für die Ausgabe gilt seit 15.12.2026 Abschnitt 4.5.
 
 1. **Quadratische Pixel, gleichmäßige Skalierung.** Die Kamera hat dasselbe Seitenverhältnis wie die Ausgabe (16:9).
 2. **Ein Weltraster für Sprites.** Für jede Asset-Klasse ist die Pixeldichte festgelegt: ein Artpixel entspricht einer ganzen Zahl von Welteinheiten. Neue Assets werden für diese Dichte gezeichnet, nicht nachträglich gestreckt.
@@ -211,7 +213,7 @@ Rang 2 unter [[Leitbild]]. Die Technik (wie es gebaut wird) steht in [[Technisch
 
 ### 4.4 Neuer Standard im Probelevel „Tempel (Probe)“ (Nutzer 14.12.2026)
 
-Gilt im Probelevel ([[Roadmap & Vertical Slice]] K66); alle übrigen Level folgen weiter 4.2 und 4.3, mit einer Ausnahme: den neuen Optiken der Spielfiguren (unten). Überzeugt die Probe den Nutzer, ersetzt dieser Abschnitt 4.2 für das ganze Spiel ([[Leitbild]] G8). **Ausgewertet 14.12. abends:** Der gemalte Stil ohne Raster wird nicht übernommen; es gilt 4.5. Dieser Abschnitt beschreibt nur noch das Probelevel bis zu seinem Abbau (K67).
+Die folgende Beschreibung gilt für den Versuch vom 14.12.2026 in „Tempel (Probe)“ ([[Roadmap & Vertical Slice]] K66). Welche Teile davon in das ganze Spiel kommen, regelt Abschnitt 4.5.
 
 **Neue Optiken der Spielfiguren in jedem Level (Nutzer 14.12.2026):** Die Optiken vom 13.12. (Held, Waldläufer und Samurai C, Arkanistin A mit Fuchs) sind in jedem Level spielbar und je Klasse in der Charakterauswahl neben der bisherigen wählbar. Voreingestellt ist die neue Optik.
 - Die gemalten Optiken C werden nie in das 960×540-Raster verkleinert. Eine scharfe Zeichenebene zeichnet sie in Bildschirmauflösung über das Spielbild, mit demselben Licht. Wände und Säulen verdecken sie wie bisher, dahinter zeigt sich die helle Silhouette.
@@ -236,14 +238,13 @@ Gilt im Probelevel ([[Roadmap & Vertical Slice]] K66); alle übrigen Level folge
   - **Präzisierung 14.12.2026 (Nutzer):** Boss-Attacken sind immer 3D, nicht gemalt ([[Boss-Design]] E3). Die gemalten Effektstücke der Lieferung bleiben am Bosskörper. Die Pixel-Gefahren aus Code bleiben bis zur 3D-Fassung unverändert.
   - Claude baut Zeichenebene, Licht, Farben, Ebenen, Einbau und die Techniken der Fähigkeiten (Ausnahme vom 09.12.). ~~Die Konzeptbilder für alle Fähigkeiten der Probe legt Claude einmal gesammelt vor.~~ Ersetzt am 14.12.: Der Nutzer wollte alles sofort umgesetzt haben; die Probe selbst dient zur Abnahme ([[DECISIONS]]).
 
-### 4.5 Standard für das ganze Spiel: Machart der Arkanistin A (Nutzer 14.12.2026 abends)
+### 4.5 Bildschirmauflösung mit vorhandenen Sprites (Nutzer, 15.12.2026)
 
-- **Nutzer nach dem Spielen der Probe:** „Der neue Sprite von der Arkanistin gefällt mir am besten … zu dem Grafikstil möchte ich gehen“, sonst alles wie in der Probe. Auf Rückfrage gewählt: Pixel-Art wie die Arkanistin, in ihrer Pixelgröße.
-- **Figuren, Gegner, Bosse und Kleinteile** sind Pixel-Art in der Machart der Arkanistin A: gemalt angelegt, dann auf eine feste Palette je Figur gebracht (bei ihr rund 130 Farben), harte Kanten ohne Halbtransparenz. Sie liegen im gemeinsamen Raster, ein Artpixel je Welteinheit (Pixelgröße der Arkanistin, [[Leitbild]] G8).
-- **Die gemalten Bilder** von Codex (Optiken C, Laubpavian, Hofbosse, Kleinteile) setzt Codex in diese Machart um. Gemalte Bilder ohne Raster gibt es danach im Spiel nicht mehr.
-- **Aus der Probe übernommen:** die neuen Gegner und Bosse mit ihren Posen, Übergängen, Teilen und Effektstücken in drei Ebenen. Die 3D-Welt bleibt in voller Ausgabeauflösung (4.3).
-- **Boss-Attacken** sind 3D ([[Boss-Design]] E3).
-- **Umsetzung und offene Fragen:** [[Roadmap & Vertical Slice]] K67.
+- **Ausgabe.** Die Darstellung der Tempelprobe soll für das ganze Spiel gelten. Welt, Figuren, Gegner, Bosse, Gegenstände, Effekte, Schrift und Anzeigen sollen ohne den Umweg über ein gemeinsames grobes Pixelraster ausgegeben werden. Menüs und HUD haben eigene Zeichenwege. Die 3D-Welt bleibt in Ausgabeauflösung.
+- **Vorhandene Bilder.** Die Sprites behalten ihre Gestaltung. Das gilt auch für Arkanistin A mit Fuchs, die Optiken C, den Laubpavian und die Seidenkönigin. Die Pixel der Quelldateien dürfen sichtbar bleiben. Die Palette und die Pixelgröße der Arkanistin sind keine Vorgabe für andere Bilder. Der Probebogen vom 15.12. wird nicht eingebaut.
+- **Weltmaß.** Die Ausgabeauflösung verändert weder den sichtbaren Kartenausschnitt noch Größen, Drehpunkte, Kollisionen oder Trefferzeiten. Die Ebenen sollen einander in der richtigen Tiefe verdecken. Eine höhere Ausgabeauflösung erzeugt keine zusätzlichen Bilddetails in kleinen Vorlagen.
+- **Abgrenzung.** Die Probe verwendet eine 1920×1080-Zeichenfläche und skaliert auf das Fenster. Für größere Ausgaben ist die konkrete interne Auflösung noch offen. Die Inhaltsbeschränkungen der Probe gelten nicht für die Kampagne. Bestehende Regeln für 3D-Bossangriffe bleiben gültig ([[Boss-Design]] E3).
+- **Stand und Umsetzung.** [[Rendering & Pixelraster]], [[Roadmap & Vertical Slice]] K67.
 
 ## 5. Animationsqualität: Anforderungen (Soll)
 

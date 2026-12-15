@@ -1,4 +1,8 @@
-# Auftrag an Codex: alle gemalten Bilder in die Machart der Arkanistin A (K67)
+# Aufgehoben am 15.12.2026 · K67 · Umzeichnung der Sprites
+
+**Dieser frühere Auftrag ist beendet.** Der Nutzer möchte die Bildschirmauflösung der Probe mit den vorhandenen Sprites auf das Spiel übertragen. Für den Probebogen steht kein OK mehr aus. Die folgenden Arbeitsschritte sind historisch. Aktuell gilt [Visuelles Leitbild & Animation, Abschnitt 4.5](../docs/Design/Visuelles%20Leitbild%20%26%20Animation.md).
+
+## Frühere Fassung vom 14.12.2026
 
 Stand 14.12.2026. Der Nutzer hat das Probelevel gespielt und sagt: „Der neue Sprite von der Arkanistin gefällt mir am besten. Ich glaube, zu dem Grafikstil möchte ich gehen, und ansonsten alles so, wie es im Probe-Level ist, auf die anderen Level angewendet.“ Auf Rückfrage hat er gewählt: Pixel-Art wie die Arkanistin, in ihrer Pixelgröße.
 

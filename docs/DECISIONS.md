@@ -1,10 +1,12 @@
 ---
 tags: [decisions, architektur, design]
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
-- **2026-12-14 · Stil für das ganze Spiel: Machart der Arkanistin A (Nutzer):** Nach dem Spielen der Probe wählt der Nutzer Pixel-Art wie die Arkanistin A (feste Palette je Figur, harte Kanten, ihre Pixelgröße) statt des gemalten Stils ohne Raster. Das ersetzt den Standard „Kein Pixelraster“ aus [[Visuelles Leitbild & Animation]] 4.4 überall außer im Probelevel bis zu dessen Abbau. Neu: 4.5, Plan K67.
+- **2026-12-15 · K67 · Bildschirmauflösung mit vorhandenen Sprites (Nutzer).** Übernommen wird die Darstellung der Tempelprobe. Die Sprites gefallen bereits. Die Umzeichnung in die Machart der Arkanistin A und die Freigaberunde für den Probebogen entfallen ([[Leitbild]] G8, [[Visuelles Leitbild & Animation]] 4.5).
+
+- **Ersetzt am 15.12.2026 · 2026-12-14 · Stil für das ganze Spiel: Machart der Arkanistin A (Nutzer):** Nach dem Spielen der Probe wählt der Nutzer Pixel-Art wie die Arkanistin A (feste Palette je Figur, harte Kanten, ihre Pixelgröße) statt des gemalten Stils ohne Raster. Das ersetzt den Standard „Kein Pixelraster“ aus [[Visuelles Leitbild & Animation]] 4.4 überall außer im Probelevel bis zu dessen Abbau. Neu: 4.5, Plan K67.
 - **2026-12-14 · Boss-Attacken immer 3D (Nutzer):** Das gilt auch im neuen Grafikstandard und in der Probe. Die Pixel-Gefahren der Hofbosse bleiben dort bis zur 3D-Fassung unverändert, ohne Umbau auf weiche 2D-Bilder ([[Boss-Design]] E3).
 
 - **2026-12-14 · K66 Probe ohne Halt für Konzeptbilder gebaut (Nutzer):** „Codex ist fertig. Ich möchte, dass du jetzt alles umsetzt.“ Das ersetzt im Plan K66 (2) und in [[Visuelles Leitbild & Animation]] 4.4 „Konzeptbilder einmal gesammelt“. Die Probe selbst dient zur Abnahme.

@@ -5,17 +5,17 @@ agent: Codex
 ---
 # Übergabe
 
-**Zuletzt dran: Codex, 15.12.2026** · K67, Pixel-Umstellung, Probebogen für die Stilentscheidung.
+**Zuletzt dran: Codex, 15.12.2026** · K67, Präzisierung nach der Tempelprobe.
 
 ## Stand
-- [Probebogen](../FirstGame_ArtPack/pixel_umstellung_2026-12/probebogen.png) und [400 %](../FirstGame_ArtPack/pixel_umstellung_2026-12/probebogen_400.png) zeigen Held C, Laubpavian und Seidenkönigin neben Arkanistin A und Fuchs. [Vorschau](../FirstGame_ArtPack/pixel_umstellung_2026-12/vorschau.html) mit Posenwechsel und vier Hintergründen. Siehe [[Charaktergrafik]] und [[Tests & QA]].
-- **Wartet auf das OK des Nutzers zum Probebogen.** Danach ohne weitere Rückfrage je ein Schritt für Spielfiguren mit Morgenstern, Laubpavian, Hofbosse und Kleinteile. Auftrag `FirstGame_ArtPack/AUFTRAG_CODEX_PIXEL_UMSTELLUNG_2026-12.md`. Soll in [[Visuelles Leitbild & Animation]] 4.5 und [[Roadmap & Vertical Slice]] K67.
-- Kein Import und keine Änderung am Spiel. Claude baut nach der Lieferung ein und räumt danach die Probe ab. K66 bleibt bis dahin spielbar, Stand in [[Level & Welten]]. Die Bossangriffe in 3D gestaltet der Nutzer.
+- Nutzerwunsch laut [[Leitbild]] G8 und [[Visuelles Leitbild & Animation]] 4.5. Die vorhandenen Sprites bleiben. Bildschirmauflösung wie in der Tempelprobe für das gesamte Spiel. Die Neuzeichnung ist aufgehoben. Kein OK für den Probebogen und keine weitere Grafiklieferung erforderlich.
+- Letzte Änderung nur an der Dokumentation. Keine Änderung an Spiel, Projektdatei, Bildern oder Balancing. Der Probebogen wurde nie importiert.
+- Die fünf gewählten Bosse aus K64 und die wählbaren Optiken aus K65 sind eingebaut. K66 zeigt im Tempel den Laubpavian, drei Hofbosse, Kleinteile und sechs Fähigkeiten. Der Stand der Ebenen ist in [[Rendering & Pixelraster]] und [[Level & Welten]] beschrieben.
+
+## Offen
+- [[Roadmap & Vertical Slice]] K67. Claude kann die Ausgabe separat von den Inhaltsschaltern der Probe umstellen. Die Probe zeichnet die Welt in 1920×1080 und skaliert auf das Fenster. HUD und Menüs haben eigene Zeichenwege.
+- Abdeckung der gesamten Kampagne, Verdeckung, Schrift, Bedienung und Leistung in verschiedenen Auflösungen prüfen. Übernahme der Tempelinhalte und 3D-Bossangriffe getrennt behandeln. Weitere Einzelpunkte in [[Bugs & Ideen]] K64 bis K66.
 
 ## Prüfstand
-- Formatprüfung PASS für Schritt 1 mit acht Pixelbildern und zwei Vergleichsreihen. Sichtprüfung anhand der Aufnahmen. Das Fell wurde nach dem Kontrasthinweis auf Schiefer aufgehellt und erneut geprüft. Persönliche Freigabe offen.
-- Spieltests für diesen Probebogen NOT RUN. Letzter Spielstand K66 mit Stufe 3 und Leistungsprüfung PASS, bekannter Absturz beim Beenden von world.
-
-## Offen (Information)
-- Weitere Punkte zu K65 und K66 in [[Bugs & Ideen]]. Hörprobe der Waldmusik offen.
-- Testläufe einzeln. Projektdatei, Spawner, Berichte, QA-Daten und alte unversionierte Entwürfe bleiben unangetastet. Kein Push.
+- Abgleich von Auftrag, Systemnotizen und Code. Kein Spieltest für diese Dokuänderung. Der letzte Lauf von K66 gilt nur für die damalige Probe.
+- Tests einzeln ausführen. Fremde Änderungen an Projektdatei, Spawner, QA-Daten und Berichten sowie unversionierte Entwürfe erhalten. Kein Push.

@@ -4,6 +4,10 @@ updated: 2026-12-15
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-15 · Codex · K67 · Bildschirmauflösung mit bestehenden Sprites
+- Nutzerpräzisierung in [[Leitbild]], [[Visuelles Leitbild & Animation]], [[Technische Architektur]], [[Qualitätsstandard]], [[Roadmap & Vertical Slice]] und [[DECISIONS]]. Stand in [[Charaktergrafik]], [[Bugs & Ideen]] und [[HANDOFF]].
+- `FirstGame_ArtPack/AUFTRAG_CODEX_PIXEL_UMSTELLUNG_2026-12.md` und `pixel_umstellung_2026-12/README.md` als überholt gekennzeichnet. Keine Änderung am Spiel.
+
 ### 2026-12-15 · Codex · K67 · Probebogen
 - `FirstGame_ArtPack/pixel_umstellung_2026-12/` enthält Vergleichsbögen in 1× und 4×, Posenwechsel, acht Pixelbilder, Quellen und Lieferdaten. Stilentscheidung offen.
 - `tests/tools/assets/art_paths.py`, `tests/tools/art/pixel_delivery.py`, `pixel_sheet.ps1`, `PixelExport.cs`, [[Charaktergrafik]], [[Licht, Wetter & Effekte]], [[Tests & QA]], [[HANDOFF]], [[Bugs & Ideen]]. Einträge vom 13.12. in [[LOG_2026]] verschoben.

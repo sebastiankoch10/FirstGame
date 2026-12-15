@@ -2,7 +2,9 @@
 
 [Originalgröße](probebogen.png) · [Vierfach ohne Glättung](probebogen_400.png) · [Posen und Hintergründe wechseln](vorschau.html) · [Lieferdaten](lieferung.json)
 
-## Schritt 1 · Vergleich vor der Umstellung
+## Verworfene Stilprobe vom 15.12.2026
+
+Der Nutzer behält die bestehenden Sprites. Dieser Bogen bleibt zum Vergleich erhalten. Die Umstellung betrifft die Ausgabeauflösung.
 
 Oben stehen die Figuren, unten lösen sie ihren Angriff aus. Arkanistin A und Fuchs A sind die unveränderten Referenzen vom 13.12.2026. Für jede Figur gilt ein Bildpixel je Spieleinheit. Die Seidenkönigin behält wie in der Tempelprobe ihre feste Körperansicht. Die Vorschau zeigt beide Posen im Wechsel. Auf Sandstein, Moos, Schiefer und vor dunklem Grund lässt sich die Silhouette vergleichen.
 
@@ -30,4 +32,4 @@ Der Laubpavian hat jadegrüne Blätter, helles Gesicht und blaugraues Fell. Die 
 python tests/tools/art/pixel_delivery.py --check-export
 ```
 
-Der Schalter `--prepare` packt die Stichprobe aus den Originalbögen neu. Der Export erfordert Python mit Pillow, NumPy und SciPy sowie PowerShell 7 unter Windows. Keine Registrierung in GameMaker. Vollständige Bewegungsmatrizen, Einbau und Laufzeittests sind noch offen. Die Stilentscheidung zum Probebogen liegt beim Nutzer.
+Der Schalter `--prepare` packt die Stichprobe aus den Originalbögen neu. Der Export erfordert Python mit Pillow, NumPy und SciPy sowie PowerShell 7 unter Windows. Keine Registrierung in GameMaker. Für diese Stichprobe sind keine weiteren Bilder und kein Einbau vorgesehen.
