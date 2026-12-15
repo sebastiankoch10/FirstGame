@@ -35,10 +35,11 @@ Vier Welten, alle echtes 3D im Raum `RoomWorld3D` ([[Welt 3D]]): der Wald (Level
 ## Gemalte Inhalte im Tempel · K67 (seit 15.12.2026)
 - **Horde:** `level_def().horde_art` nennt für Level 2 das Sprite-Präfix des Laubpavians (`spr_probe_baboon_`), `level_horde_art()` gibt es nur in `RoomWorld3D` zurück ([[Gegner & Spawns]]).
 - **Hofbosse:** Seidenkönigin, Glasheilige und Aschebraut zeigen in jedem Kampf ihre gemalten Bilder ([[Bosse]]).
+- **Fundstücke in jedem Level (seit 15.12., Nachtrag K67):** gemalte Truhe (`paint_chest_draw` in `w3_draw_instances`), Magnetkugel (`paint_magnet_draw`), Trank und Bombe (`paint_pickup_draw`) mit Lichtreflex oder Lunte am gemalten Anker (`paint_anchor`, generiert in `scripts/painted_anchors`); die Elementwolken zeigen gemalte Lichtpunkte ([[Elemente]]).
 - **Code:** `scripts/painted_art` (Maßstab `PAINT_K` 0,5, Größe `BABOON_ART` 2,8, Übergang `COURT_BETWEEN`). Import: `tests/tools/art/import_temple_art.py` ([[Tests & QA]]).
 
 ## Aufgeräumt
-- **15.12. (K67 Teil 3):** Das Probelevel „Tempel (Probe)“ aus K66 ist abgebaut: Level 10, die vierte Spalte der Levelwahl, `probe_on`, der begrenzte Fähigkeitenpool, die weichen Schwarmpunkte, die gemalte Truhe, Magnetkugel, Trank und Bombe, die Lichtpunkte der Elementwolken und die Sperren für Arkanistin, Elemente, Wächter und Ausrüstung. Code in Git `5f84f676b`. Die Quellen der nicht übernommenen Bilder liegen weiter in `FirstGame_ArtPack/probe_tempel_2026-12/`.
+- **15.12. (K67 Teil 3):** Das Probelevel „Tempel (Probe)“ aus K66 ist abgebaut: Level 10, die vierte Spalte der Levelwahl, `probe_on`, der begrenzte Fähigkeitenpool, die weichen Schwarmpunkte und die Sperren für Arkanistin, Elemente, Wächter und Ausrüstung. Code in Git `5f84f676b`. Die gemalten Fundstücke und Lichtpunkte kamen am selben Tag für alle Level zurück (oben).
 - **02.12.:** Die Erzeugungswerkzeuge der entfernten Level (`build_level.py`, `swamp*.py`, `ashfrost*.py`, `worldgen.py`, `props_common.py`, `build_enemies.py`, `enemies.py`) und die ungenutzten Umgebungsklänge `amb_fg_swamp`, `amb_fg_ruins` sind gelöscht (Git-Historie; die Klangquellen liegen weiter in `Audio/Ambience/`). Die Layout-Skripte waren schon am 29.11. entfernt. Auf Nutzerwunsch sind am 02.12. auch die erzeugten Grafiken gelöscht (`FirstGame_ArtPack/environment/level_swamp`, `level_ashfrost`, `enemies/level_enemies`, 245 Dateien).
 - **09.12.:** der 2D-Wald (oben „2D-Wald entfernt“).
 

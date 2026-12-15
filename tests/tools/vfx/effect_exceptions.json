@@ -106,11 +106,6 @@
    "status": "bleibt",
    "grund": "Balken, HUD, Menü, Schrift"
   },
-  "elements.element_clouds_draw": {
-   "max": 2,
-   "status": "bleibt",
-   "grund": "Gegenstand der Welt, kein Angriffseffekt (später Codex)"
-  },
   "forms.fm_glow": {
    "max": 1,
    "status": "Technik (Claude)",
@@ -396,11 +391,6 @@
    "status": "bleibt",
    "grund": "Licht, Wetter, Nachbearbeitung"
   },
-  "run_pickups.run_pickup_draw": {
-   "max": 14,
-   "status": "bleibt",
-   "grund": "Gegenstand der Welt, kein Angriffseffekt (später Codex)"
-  },
   "run_progress.run_progress_world_draw": {
    "max": 20,
    "status": "bleibt",
@@ -578,11 +568,6 @@
   }
  },
  "scales": {
-  "ObjectMagnetOrb/Draw_0": {
-   "max": 1,
-   "status": "bleibt",
-   "grund": "Figur, Gegenstand oder HUD"
-  },
   "ObjectSkeletonRemains/Draw_0": {
    "max": 1,
    "status": "bleibt",
@@ -672,6 +657,21 @@
    "max": 3,
    "status": "bleibt",
    "grund": "Gemalte Effektstücke der Hofbosse in den Ebenen fern, Kern und nah im Maßstab 0,5 (K66, im Spiel seit K67)"
+  },
+  "painted_art.paint_chest_draw": {
+   "max": 2,
+   "status": "bleibt",
+   "grund": "gemalte Truhe und Lichtreflex von Codex im Maßstab 0,5 (K66-Lieferung, seit K67 in jedem Level)"
+  },
+  "painted_art.paint_magnet_draw": {
+   "max": 2,
+   "status": "bleibt",
+   "grund": "gemalte Magnetkugel und Lichtreflex von Codex im Maßstab 0,5 (seit K67 in jedem Level)"
+  },
+  "painted_art.paint_pickup_draw": {
+   "max": 3,
+   "status": "bleibt",
+   "grund": "Leuchten, gemalter Trank oder Bombe mit Glut von Codex im Maßstab 0,5 (seit K67 in jedem Level)"
   },
   "player_looks.player_body_draw": {
    "max": 2,

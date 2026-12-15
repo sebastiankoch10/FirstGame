@@ -38,7 +38,7 @@ Elementarpartikel ersetzen seit 28.11. die Münzen: Ein Partikel gibt beim Aufsa
 - **Elemente je Level (seit K57):** Alle sieben fallen in jedem Level; die des Levels etwa 80 % (`level_share`), die übrigen den Rest.
 
 ## Punktwolken (seit 29.11., sechster Auftrag)
-- `element_particle_setup` setzt `cloud_n`, `cloud_r`, Farben und blendet das Symbol aus; `element_clouds_draw` (aus `ObjectController` `Draw_73`) zeichnet alle Wolken in einem Durchgang.
+- `element_particle_setup` setzt `cloud_n`, `cloud_r`, Farben und blendet das Symbol aus; `element_clouds_draw` (aus `ObjectController` `Draw_73`) zeichnet alle Wolken in einem Durchgang. Seit 15.12. (K67) sind die Punkte die gemalten Lichtpunkte von Codex, jeder vierte weiß wie Erfahrung; `paint_points_begin` und `paint_point_add` (`scripts/painted_art`) zeichnen sie als texturierte Stapel zu 80 Punkten.
 - `element_cloud_merge` (erster Schritt eines Partikels): schließt sich einer Wolke desselben Elements im Umkreis von 30 px an (höchstens 40 Punkte); nicht für Bosspartikel, fliegende oder angezogene Partikel, nicht im Altmodus.
 
 ## Seit 30.11.

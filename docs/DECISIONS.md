@@ -4,7 +4,9 @@ updated: 2026-12-15
 ---
 # Entscheidungen (kurz: Datum · Entscheidung · Grund)
 
-- **2026-12-15 · K67 Teil 3 · Abbau der Probe (Agent):** Übernommen werden nur der Laubpavian, die drei Hofbosse und die glatte Schrift. Die gemalte Truhe, Magnetkugel, Trank, Bombe und die Lichtpunkte entfallen mit der Probe. Grund: [[Visuelles Leitbild & Animation]] 4.5 hält die vorhandenen Sprites, und der Plan nannte nur Horde und Hofbosse. Die Sprites behalten ihre Namen `spr_probe_*`, damit Import und Code nicht ohne Gewinn umbenannt werden. Erhalten bleiben das Level als Wert von `boss_test_start` und `FG_PERF_LEVEL`, weil sie für jedes Level taugen.
+- **2026-12-15 · K67 · Gemalte Fundstücke in jedem Level (Nutzer: „wieso? mach das“):** Truhe, Magnetkugel, Trank, Bombe und die Lichtpunkte der Elementwolken zeigen überall die gemalten Bilder der Probe-Lieferung. Das ersetzt den Wegfall aus der Zeile darunter; [[Visuelles Leitbild & Animation]] 4.5 hatte die Fundstücke ausdrücklich im Umfang. Die Zauberpartikel bleiben Pixelquadrate, die Ausrüstung bleibt ausgenommen.
+
+- **2026-12-15 · K67 Teil 3 · Abbau der Probe (Agent):** Übernommen werden der Laubpavian, die drei Hofbosse und die glatte Schrift. ~~Die gemalte Truhe, Magnetkugel, Trank, Bombe und die Lichtpunkte entfallen mit der Probe.~~ (ersetzt am selben Tag, Zeile darüber) Die Sprites behalten ihre Namen `spr_probe_*`, damit Import und Code nicht ohne Gewinn umbenannt werden. Erhalten bleiben das Level als Wert von `boss_test_start` und `FG_PERF_LEVEL`, weil sie für jedes Level taugen.
 
 - **2026-12-15 · Neue Fähigkeitsbilder (Nutzer).** Codex entwirft pro Fähigkeit einen markanten Kampfmoment in Ausgaben zu etwa 20. Das ersetzt beim Aussehen der 120 Fähigkeiten die Dreierwahl aus K62 und die alleinige Gestaltung durch Claude vom 09.12. Die Lunte soll durch die Wucht der Explosionen erkennbar sein. Änderungswünsche kommen mit der nächsten Ausgabe. Ablauf und Werte bleiben in dieser Bildserie unangetastet ([[Formen & Elemente]] 1, [[Fähigkeiten, VFX & Audio]]).
 

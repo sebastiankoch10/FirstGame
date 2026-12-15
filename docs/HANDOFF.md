@@ -21,10 +21,11 @@ agent: Claude
 - **Teil 1:** Jedes Level zeichnet in 1920×1080. Das 960×540-Raster und die scharfe Ebene aus K65 sind gelöscht.
 - **Teil 2:** Der Laubpavian ist die Horde des Tempels (Level 2). Die Hofbosse zeigen in jedem Kampf ihre gemalten Bilder.
 - **Teil 3:** Das Probelevel ist abgebaut. Was im Spiel bleibt, steht in `scripts/painted_art`. Der Import läuft über `tests/tools/art/import_temple_art.py`.
-- **Tests:** Stufe 3 PASS. Leistung: `horde` PASS im Wald und im Tempel. `rare_salvo` ist in beiden FAIL (p95 35,4 und 34,8 ms bei einer Grenze von 33,4 ms). Vor K67 lag der Wert schon bei 38,8 ms.
+- **Nachtrag (Nutzer „wieso? mach das“):** Truhe, Magnetkugel, Trank, Bombe und die Lichtpunkte der Elementwolken sind in jedem Level gemalt. Die Lichtpunkte werden als texturierte Stapel gezeichnet; einzeln kosteten sie rund 9 ms je Bild.
+- **Tests:** Stufe 3 PASS, für den Nachtrag in einer sauberen Kopie ohne Codex' Änderungen. Leistung: `horde` PASS (Wald 28,2 ms, Tempel 28,4 ms). `rare_salvo` ist FAIL (Wald 38,3 ms mit den Lichtpunkten, Grenze 33,4 ms); vor K67 lag der Wert schon bei 38,8 ms.
 
 ## Offen (Information)
-- K67: Abnahme durch den Nutzer. Die gemalten Fundstücke sind nicht übernommen. Die Paviane wirken weicher als die Pixelfiguren. `rare_salvo` ist über der Grenze. `qa.py` speichert Leistungsläufe zwischen, ohne die Variablen `FG_PERF_*` zu beachten. Alles in [[Bugs & Ideen]] K67.
+- K67: Abnahme durch den Nutzer. Die Paviane wirken weicher als die Pixelfiguren. `rare_salvo` ist über der Grenze. `qa.py` speichert Leistungsläufe zwischen, ohne die Variablen `FG_PERF_*` zu beachten. Alles in [[Bugs & Ideen]] K67.
 - Boss-Attacken werden 3D, in einem eigenen Auftrag ([[Boss-Design]] E3). Bis dahin bleiben sie Pixel.
 - Die Hörprobe der Waldmusik steht aus. Unversioniert liegt `FirstGame_ArtPack/audio/level1_music_concept_2026-11/`; löschen nur nach Rückfrage.
 - Fremde Änderungen bleiben erhalten: Projektdatei (IDE-Sortierung), Spawner, Berichte und `QA/data`.

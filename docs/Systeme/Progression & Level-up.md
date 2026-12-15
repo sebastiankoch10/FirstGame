@@ -7,7 +7,7 @@ updated: 2026-12-15
 ## Zweck
 Erfahrung über Elementarpartikel (bis 27.11. Münzen), Levelaufstieg, Zauberwahl, Truhen, Magnet-Orb.
 
-Die zusätzliche Grafiklieferung für [[Assets & Pipeline#2.7 Tempel (Probe) · K66 (14.12.2026)|Tempel (Probe)]] unterscheidet die sichtbaren Elementwolken von der alten Münzmaske. Ihre Lichtpunkte waren nur in der Probe zu sehen und sind mit ihr am 15.12. entfernt (K67); die Quellen liegen weiter im ArtPack.
+Die zusätzliche Grafiklieferung für [[Assets & Pipeline#2.7 Tempel (Probe) · K66 (14.12.2026)|Tempel (Probe)]] unterscheidet die sichtbaren Elementwolken von der alten Münzmaske. Seit dem 15.12. (K67) zeigen die Elementwolken in jedem Level ihre gemalten Lichtpunkte; Truhe, Magnetkugel, Trank und Bombe sind ebenfalls gemalt ([[Level & Welten]]).
 
 ## Wichtige Dateien
 - `scripts/spell_v2`: `progression_try_level` (zwischen zwei Stufen mindestens 6 s). Seit 01.12. (K4) gehen die Stufen nach vollem, erwachtem Build weiter, dann ohne Wahl und nur mit dem Stufenwachstum (`level_growth`); Talentpunkte kommen nur vom Kontolevel ([[Spielstände & Titelmenü]]); `talent_on_level` und der Altmodus sind seit 05.12. gelöscht.

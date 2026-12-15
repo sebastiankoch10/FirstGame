@@ -71,24 +71,4 @@ function run_pickup_take(_kind,_pl) {
 }
 /// Placeholder look until the user designs the pickups: a red potion and a dark bomb with a burning fuse, both on a
 /// soft pulsing glow so they stand out on the forest floor. Whole pixels.
-function run_pickup_draw(_p) {
-    var xx=round(_p.x),gy=round(_p.y),yy=gy-10+round(sin(current_time/260+_p.x*.05)*2),pulse=.5+.5*sin(current_time/180),heal=_p.pickup_kind=="heal";
-    draw_set_alpha(.35);draw_set_color(c_black);draw_ellipse(xx-8,gy-3,xx+8,gy+2,false);
-    gpu_set_blendmode(bm_add);draw_set_alpha(.16+.14*pulse);draw_set_color(heal ? make_color_rgb(255,96,120) : make_color_rgb(255,170,64));
-    draw_circle(xx,yy,13+round(pulse*2),false);gpu_set_blendmode(bm_normal);draw_set_alpha(1);
-    if(heal) {
-        draw_set_color(make_color_rgb(110,20,38));draw_circle(xx,yy+1,7,false);
-        draw_set_color(make_color_rgb(214,48,72));draw_circle(xx,yy+1,6,false);
-        draw_set_color(make_color_rgb(255,150,160));draw_rectangle(xx-4,yy-2,xx-3,yy,false);
-        draw_set_color(make_color_rgb(205,215,225));draw_rectangle(xx-2,yy-9,xx+2,yy-5,false);
-        draw_set_color(make_color_rgb(140,92,56));draw_rectangle(xx-2,yy-11,xx+2,yy-10,false);
-        draw_set_color(c_white);draw_rectangle(xx,yy-1,xx,yy+3,false);draw_rectangle(xx-2,yy+1,xx+2,yy+1,false);
-    } else {
-        draw_set_color(make_color_rgb(18,18,26));draw_circle(xx,yy+1,7,false);
-        draw_set_color(make_color_rgb(54,56,70));draw_circle(xx,yy+1,6,false);
-        draw_set_color(make_color_rgb(128,132,154));draw_rectangle(xx-3,yy-3,xx-2,yy-2,false);
-        draw_set_color(make_color_rgb(150,110,70));draw_line(xx+3,yy-5,xx+6,yy-9);
-        var sp=(current_time div 70) mod 3;draw_set_color(sp==0 ? c_yellow : (sp==1 ? make_color_rgb(255,150,40) : c_white));draw_rectangle(xx+6,yy-11,xx+7,yy-10,false);
-    }
-    draw_set_color(c_white);draw_set_alpha(1);
-}
+function run_pickup_draw(_p) {paint_pickup_draw(_p);} // the painted potion and bomb (scripts/painted_art)

@@ -905,7 +905,8 @@ function w3_draw_instances() {
         while(fi<fn && F[fi].y<=o.y){w3_pix_flame(F[fi]);fi++;}
         with(o) {
             w3_up(x,y);
-            if(object_index==ObjectChest || object_index==ObjectElementParticle){if(sprite_index>=0)draw_self();}
+            if(object_index==ObjectChest)paint_chest_draw(id); // the painted chest (scripts/painted_art)
+            else if(object_index==ObjectElementParticle){if(sprite_index>=0)draw_self();}
             else event_perform(ev_draw,0);
         }
     }

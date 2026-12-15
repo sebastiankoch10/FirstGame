@@ -4,6 +4,11 @@ updated: 2026-12-15
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-15 · Claude · K67 Nachtrag · Gemalte Fundstücke in jedem Level
+- Truhe, Magnetkugel, Trank und Bombe sind gemalt, mit Glanz oder Lunte. Die Elementwolken zeigen gemalte Lichtpunkte, jeder vierte weiß. Acht Sprites `spr_probe_*` sind zurück, die Anker stehen im generierten Skript `painted_anchors`.
+- Geändert: `painted_art`, `painted_anchors` (neu), `world3d`, `run_pickups`, `elements`, `ObjectMagnetOrb`, `import_temple_art.py`, `ide_folders.py`, `effect_exceptions.json`; Doku in sieben Notizen.
+- Tests: in einer sauberen Kopie ohne fremde Änderungen. Kompilieren und Stufe 3 PASS; nach dem Umbau auf Stapel `regression`, `feature`, `level`, `visual`, `world` PASS. Leistung im Wald: `horde` p95 28,2 ms PASS, `rare_salvo` 38,3 ms FAIL (vor K67 38,8 ms). Aufnahmen mit allen Fundstücken im Wald und im Tempel PASS.
+
 ### 2026-12-15 · Claude · K67 Teil 3 · Probelevel abgebaut
 - „Tempel (Probe)“ ist entfernt (Level 10, Spalte der Levelwahl, `probe_on`, Fähigkeitenpool, weiche Schwarmpunkte, gemalte Fundstücke, Sperren). Was im Spiel bleibt, liegt in `scripts/painted_art` (vorher `probe_level`). Gelöscht sind `scripts/probe_art` und acht Sprites `spr_probe_*`; der Importer heißt `import_temple_art.py`.
 - Geändert: `level_worlds`, `title_menu`, `spell`, `forms`, `elements`, `element_drag`, `forest_enemies`, `guardians`, `equipment`, `survivor_balance`, `run_pickups`, `world3d`, `gameplay`, `player_artpack`, `boss_test_mode`, `boss_court`, `boss_court_draw`, `master_skeleton`, `combat_feedback`, `render_fx`, `ObjectMagnetOrb`, `ObjectMonster`, Tests (`level_harness`, `scene_harness`, `perf_harness`, `test_room`), `ide_folders.py`, `effect_exceptions.json`; 15 Notizen.
