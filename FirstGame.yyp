@@ -3293,6 +3293,7 @@
     {"id":{"name":"spr_v2_fx_5","path":"sprites/spr_v2_fx_5/spr_v2_fx_5.yy",},},
     {"id":{"name":"style_colors","path":"scripts/style_colors/style_colors.yy",},},
     {"id":{"name":"survivor_balance","path":"scripts/survivor_balance/survivor_balance.yy",},},
+    {"id":{"name":"talent_net_data","path":"scripts/talent_net_data/talent_net_data.yy",},},
     {"id":{"name":"talent_tree_v4","path":"scripts/talent_tree_v4/talent_tree_v4.yy",},},
     {"id":{"name":"talent_v3","path":"scripts/talent_v3/talent_v3.yy",},},
     {"id":{"name":"talents","path":"scripts/talents/talents.yy",},},

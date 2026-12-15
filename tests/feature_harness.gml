@@ -69,12 +69,12 @@ function ft_controller_tick() {
             global.talent_flash=0;savegame_xp_add(savegame_level_total(3)); // no talent_account_sync: the points arrive at once (K60)
             ft_check(savegame_level()==3 && global.talent_points==3 && global.talent_points_meta==3 && global.talent_flash>0,"experience raises the account: three levels give three talent points at once, also in a run (K60)");
             var own=cls=="Sword" ? "s_edge" : (cls=="Mage" ? "m_power" : (cls=="Samurai" ? "k_edge" : "r_tips")),foreign=cls=="Sword" ? "m_power" : "s_edge";
-            var gated=talent_core_id(); // the first large node: needs two ranks of the class value before it
+            var gated=talent_core_id(); // the first large node: in the net it hangs on the second node of the class value (15.12.2026: the old cost)
             ft_check(talent_block_reason(foreign)!="" && !talent_invest(foreign),"other class talent "+foreign+" is rejected");
             ft_check(!talent_invest(gated) && talent_rank(gated)==0,"locked talent "+gated+" cannot be bought early");
-            ft_check(talent_invest(own) && talent_rank(own)==1 && global.talent_points==2,"invest "+own+" rank 1");
-            ft_check(talent_invest(own) && talent_rank(own)==2,"invest "+own+" rank 2");
-            ft_check(talent_requirements_met(gated),"requirement of "+gated+" fulfilled after 2 ranks");
+            ft_check(talent_invest(own) && talent_rank(own)==1 && global.talent_points==2 && !talent_requirements_met(gated),"invest "+own+": the node beside the compass; "+gated+" is not reached yet");
+            ft_check(talent_invest(own) && talent_rank(own)==2,"invest "+own+" rank 2: the next node of the net");
+            ft_check(talent_requirements_met(gated),"requirement of "+gated+" fulfilled after 2 ranks (it is a neighbour of the second node)");
             ft_check(talent_invest(gated) && talent_rank(gated)==1 && global.talent_points==0,"invest gated talent "+gated);
             ft_check(!talent_invest("g_vigor"),"no investment without points");
             talent_grant(3);
@@ -98,6 +98,19 @@ function ft_controller_tick() {
             ft_check(talent_rank(own)==keep_meta && talent_rank(gated)==talent_rank_meta(gated) && global.talent_points==keep_mp && global.talent_spent==keep_ms,"only talents bought with account points survive a new run");
             ft_check(talent_respec() && talent_rank(own)==0 && global.talent_spent==0 && global.talent_points_meta==keep_mp+keep_ms,"respec refunds the permanent points");
             talent_reset_run();ft_check(talent_rank(own)==0 && global.talent_points==keep_mp+keep_ms,"respec is saved for the next run");
+            // the net (15.12.2026): a save of the tree before it gets every point back once and loses its ranks per talent
+            file_delete(savegame_talent_file());ini_open(savegame_talent_file());ini_write_real(cls,"meta_spent",3);ini_write_real(cls,"m_"+own,3);ini_close();
+            talent_reset_run();ini_open(savegame_talent_file());var nv=ini_read_real(cls,"net",-1),old_key=ini_key_exists(cls,"m_"+own);ini_close();
+            ft_check(global.talent_spent_meta==0 && talent_rank(own)==0 && global.talent_points==savegame_points_total() && nv==talent_net().version && !old_key,"a save of the old tree gets its points back once and is written as a net (version "+string(nv)+")");
+            // learning and unlearning along the net: a node in the middle of a way stays, its end goes back; the large
+            // nodes keep their order
+            talent_invest(own);talent_invest(own);talent_invest(own);
+            ft_check(talent_node_refund_block_reason(own)!="" && !talent_node_refund(own) && talent_node_refund(own+"/3") && talent_rank(own)==2,"unlearn: the rest must stay tied to the compass, the end of a way goes back");
+            var fl=talent_big_definitions(),flow_id="";for(var i=0;i<array_length(fl);i++)if(fl[i].tree==cls && array_contains(fl[i].hits,4))flow_id=fl[i].id;
+            talent_grant(40);talent_learn_to(gated,1);
+            ft_check(talent_rank(gated)==1 && string_pos("Erst",talent_node_block_reason(flow_id))==1 && !talent_learn_to(flow_id,1),"the second large node waits until the first one has all its nodes ("+talent_node_block_reason(flow_id)+")");
+            ft_check(talent_learn_to(gated,2) && talent_learn_to(flow_id,1) && weapon_hits_unlocked()==6 && talent_node_refund_block_reason(gated+"/2")!="","with the first large node complete the second one is learned; the first one cannot lose a part under it");
+            talent_respec();talent_reset_run();
             file_delete(savegame_talent_file());global.talent_persist_override=false;savegame_state().xp=0;talent_reset_run(); // the further stages start without account points
             // Weapon levels are gone (order 28.11.): no card in the offers, the weapon look stays on tier 1.
             var offered=false;repeat(40){spell_choices_v2("chest");for(var oi=0;oi<array_length(global.spell_options);oi++)if(global.spell_options[oi].id==-2 || global.spell_options[oi].type=="weapon")offered=true;global.game_paused=false;global.chest_collected=false;}
@@ -304,38 +317,39 @@ function ft_controller_tick() {
                 var TL=pause_tabs_layout(),b0=pause_button_rect(0,5),b4=pause_button_rect(4,5);
                 ft_check(array_length(pause_tab_names())==5 && pause_tab_names()[0]=="Status" && pause_tab_names()[3]=="Talente" && b0.y>TL.ay+TL.ah && b4.x>b0.x && TL.aw>=display_get_gui_width()*.85,"five tabs over the full width, the actions in a bar below the content");
             }
-            if(global.ft_frame==3){var L0=talent_menu_layout(),p0=talent_node_pos(L0,talent_find("g_scav"));global.ft_mx=p0.x;global.ft_my=p0.y;global.ft_before=talent_rank("g_scav");global.ft_mouse_press=mb_left;}
+            if(global.ft_frame==3){var L0=talent_menu_layout(),p0=talent_node_pos(L0,talent_find("g_focus"));global.ft_mx=p0.x;global.ft_my=p0.y;global.ft_before=talent_rank("g_focus");global.ft_mouse_press=mb_left;}
             if(global.ft_frame==4) {
                 // talents are spent at any time, also in a run (K60; until then the tab of a run was an overview)
-                ft_check(talent_rank("g_scav")==global.ft_before+1,"a click in the talent tab of a run learns the talent (K60)");
-                talent_refund("g_scav");
-                var L=talent_menu_layout(),node=talent_find("g_scav"),p=talent_node_pos(L,node);
-                global.ft_mx=p.x;global.ft_my=p.y;global.ft_before=talent_rank("g_scav");
+                ft_check(talent_rank("g_focus")==global.ft_before+1,"a click in the talent tab of a run learns the talent (K60)");
+                talent_refund("g_focus");
+                var L=talent_menu_layout(),node=talent_find("g_focus"),p=talent_node_pos(L,node);
+                global.ft_mx=p.x;global.ft_my=p.y;global.ft_before=talent_rank("g_focus");
                 // every node of the class lies inside the field (no dragging any more)
                 var nodes=tv3_nodes(L),inside=true;for(var k=0;k<array_length(nodes);k++)if(nodes[k].x<L.fx+8 || nodes[k].x>L.fx+L.fw-8 || nodes[k].y<L.fy+8 || nodes[k].y>L.fy+L.fh-8)inside=false;
                 // tree for three acts (30.11.2026): large nodes are auto-hit stages, medium nodes a mechanic, small ones values
-                var bigs=0,mids=0,points=0,sizes_ok=true,apart=true;
+                var bigs=0,mids=0,parts=0,points=talent_tree_total(),sizes_ok=true,apart=true;
                 for(var k=0;k<array_length(nodes);k++) {
-                    var nk=nodes[k];points+=nk.d.max;
-                    if(nk.big){bigs++;if(nk.r<16 || !(variable_struct_exists(nk.d.fx,"weapon_hit") || variable_struct_exists(nk.d.fx,"weapon_flow") || variable_struct_exists(nk.d.fx,"combo_charge") || variable_struct_exists(nk.d.fx,"weapon_nine")))sizes_ok=false;} // Ladung and Kombo 7-9 since 02.12.2026
+                    var nk=nodes[k];
+                    if(nk.bigpart){parts++;if(nk.r<=9 || nk.r>=16 || array_length(nk.adj)!=1 || nk.hub)sizes_ok=false;}
+                    else if(nk.big){bigs++;if(nk.r<16 || !(variable_struct_exists(nk.d.fx,"weapon_hit") || variable_struct_exists(nk.d.fx,"weapon_flow") || variable_struct_exists(nk.d.fx,"combo_charge") || variable_struct_exists(nk.d.fx,"weapon_nine")))sizes_ok=false;} // Ladung and Kombo 7-9 since 02.12.2026
                     else if(nk.mid){mids++;if(nk.r<=9 || nk.r>=16 || nk.d.max!=1)sizes_ok=false;}
                     else if(nk.r>10 || variable_struct_exists(nk.d.fx,"weapon_hit"))sizes_ok=false;
                     for(var j=0;j<k;j++)if(point_distance(nk.x,nk.y,nodes[j].x,nodes[j].y)<nk.r+nodes[j].r+2)apart=false;
                 }
-                ft_check(bigs==4 && mids==6 && sizes_ok,"four large nodes (auto-hit stages), six medium nodes (one rank, a mechanic; Kriegeratem and Notwehr since K54), the rest small value nodes");
-                ft_check(points>=120 && points<=170,"the tree of a class holds clearly more than a save game earns ("+string(points)+" points for about 75)");
+                ft_check(bigs==4 && mids==6 && parts==3 && sizes_ok,"four large medallions (auto-hit stages) with three further parts beside them, six medium nodes (a mechanic), the rest small value nodes");
+                ft_check(points>=120 && points<=170 && points==array_length(nodes),"the net of a class holds clearly more than a save game earns: one node per point ("+string(points)+" for about 75)");
                 ft_check(inside && apart && array_length(nodes)>=45,"all "+string(array_length(nodes))+" talent orbs lie inside the field and do not overlap");
             }
             // order 29.11.2026 (review picture 1): a left click learns at once, a right click takes the rank back, no button
             if(global.ft_frame==6)global.ft_mouse_press=mb_left;
-            if(global.ft_frame==8)ft_check(talent_rank("g_scav")==global.ft_before+1,"a left click on an orb learns the talent at once ("+string(global.ft_before)+" -> "+string(talent_rank("g_scav"))+")");
+            if(global.ft_frame==8)ft_check(talent_rank("g_focus")==global.ft_before+1,"a left click on an orb learns the talent at once ("+string(global.ft_before)+" -> "+string(talent_rank("g_focus"))+")");
             if(global.ft_frame==10)global.ft_mouse_press=mb_right;
             if(global.ft_frame==12) {
-                ft_check(talent_rank("g_scav")==global.ft_before,"a right click on a learned orb takes the rank back and returns the point");
+                ft_check(talent_rank("g_focus")==global.ft_before,"a right click on a learned orb takes the rank back and returns the point");
                 var L2=talent_menu_layout();ft_check(L2.sw>=150 && L2.sw+12+L2.fw>=L2.aw-1 && !variable_global_exists("ft_never"),"the value column and the talent field share the whole content width ("+string(L2.sw)+" + "+string(L2.fw)+" of "+string(L2.aw)+")");
                 ft_check(L2.fy+L2.fh<L2.py && L2.py+L2.ph<=L2.ay+L2.ah && L2.ph>=50 && sprite_exists(asset_get_index("spr_ui_particle")),"the bar under the talent field has two rows (points and experience, particles with the pearl of Codex) and stays inside the card (play test 15)");
                 // zoom (user 02.12.2026): around the pointer, the map point under it stays; the map always covers the field
-                var Lz=talent_menu_layout(),pz=talent_node_pos(Lz,talent_find("g_scav")),ax=pz.x+20,ay=pz.y-10;
+                var Lz=talent_menu_layout(),pz=talent_node_pos(Lz,talent_find("g_focus")),ax=pz.x+20,ay=pz.y-10;
                 tv3_zoom_at(Lz,ax,ay,2);var Sz=tv3_state(),mz=tv3_to_map(Lz,ax,ay),sz=tv3_to_screen(Lz,pz.x,pz.y);
                 var zok=abs(Sz.z-2)<.001 && abs(mz.x-ax)<.01 && abs(mz.y-ay)<.01 && abs(point_distance(sz.x,sz.y,ax,ay)-2*point_distance(pz.x,pz.y,ax,ay))<.5;
                 Sz.px=99999;Sz.py=-99999;tv3_zoom_clamp(Lz);var c0=tv3_to_map(Lz,Lz.fx,Lz.fy),c1=tv3_to_map(Lz,Lz.fx+Lz.fw,Lz.fy+Lz.fh);
@@ -345,18 +359,18 @@ function ft_controller_tick() {
                 tv3_zoom_reset();
             }
             // the element ring of the weapon core (back since K59): reached after the auto-hit path, opened with a click, closed with Escape
-            if(global.ft_frame==13){var pre=talent_class_key()=="Mage" ? "m" : (talent_class_key()=="Ranger" ? "r" : (talent_class_key()=="Samurai" ? "k" : "s"));global.ft_saved_ranks=json_stringify(global.talent_ranks);
-                var cdef=talent_find(pre+"_core");for(var rq=0;rq<array_length(cdef.req);rq++)global.talent_ranks[$ cdef.req[rq][0]]=cdef.req[rq][1];
-                global.talent_ranks[$ pre+"_core"]=cdef.max-1;talent_rebuild_cache();global.talent_points=max(global.talent_points,2); // one rank is missing: the click must learn it, not open the ring
-                var core=talent_core_id(),p=talent_node_pos(talent_menu_layout(),{id:core});global.ft_mx=p.x;global.ft_my=p.y;}
+            if(global.ft_frame==13){global.ft_saved_ranks=json_stringify({nodes:global.talent_nodes,p:global.talent_points,pm:global.talent_points_meta,s:global.talent_spent,sm:global.talent_spent_meta});
+                var core=talent_core_id();talent_learn_to(core,1,true);global.talent_points=max(global.talent_points,2); // the medallion is learned, its second part beside it is not
+                var p=talent_node_pos(talent_menu_layout(),{id:core+"/2"});global.ft_mx=p.x;global.ft_my=p.y;}
             if(global.ft_frame==14)global.ft_mouse_press=mb_left;
-            if(global.ft_frame==16){ft_check(talent_rank(talent_core_id())==talent_find(talent_core_id()).max && tv3_state().radial=="","a click on a large node with a rank missing learns that rank, no element ring opens");global.ft_mouse_press=mb_left;}
+            if(global.ft_frame==16){ft_check(talent_rank(talent_core_id())==talent_find(talent_core_id()).max && tv3_state().radial=="","a click on the second part beside the large node learns it, no element ring opens");
+                var p=talent_node_pos(talent_menu_layout(),{id:talent_core_id()});global.ft_mx=p.x;global.ft_my=p.y;global.ft_mouse_press=mb_left;}
             if(global.ft_frame==18){ft_check(tv3_state().radial==talent_core_id(),"one more click on the complete large node opens the element ring");global.ft_shot="talents-ring-"+cls;}
             if(global.ft_frame==19){var S=tv3_state();global.ft_press_key=vk_escape;
                 var Lw=talent_menu_layout(),B=S.box,P=S.pv_rect,edge=is_struct(B) && (abs(B.x-(Lw.fx+8))<1 || abs(B.x+B.w-(Lw.fx+Lw.fw-8))<1);
                 ft_check(is_struct(B) && is_struct(P) && edge && tv3_overlap(B,S.pv_keep)==0 && P.x>=B.x && P.y>=B.y && P.x+P.w<=B.x+B.w && P.y+P.h<=B.y+B.h && B.y+B.h<=Lw.fy+Lw.fh,"the window of the node (text, live preview below it) stands at an edge of the field and leaves the node and its element ring free (play test 14, 06.12.2026)");}
             if(global.ft_frame==21){ft_check(tv3_state().radial=="" && global.game_paused,"Escape closes the element ring first, the menu stays open");
-                global.talent_ranks=json_parse(global.ft_saved_ranks);talent_rebuild_cache();var p=talent_node_pos(talent_menu_layout(),talent_find("g_scav"));global.ft_mx=p.x;global.ft_my=p.y;}
+                var sv=json_parse(global.ft_saved_ranks);global.talent_nodes=sv.nodes;global.talent_points=sv.p;global.talent_points_meta=sv.pm;global.talent_spent=sv.s;global.talent_spent_meta=sv.sm;talent_net_sync();var p=talent_node_pos(talent_menu_layout(),talent_find("g_focus"));global.ft_mx=p.x;global.ft_my=p.y;}
             if(global.ft_frame==23)global.ft_shot="talents-"+cls;
             if(global.ft_frame==25){pause_tab_set(PAUSE_TAB_EQUIPMENT);var L=talent_menu_layout(),G=equipment_panel_geometry(L),r=equipment_bag_rect(G,0);global.ft_mx=r.x+5;global.ft_my=r.y+5;
                 var r5=equipment_slot_rect(G,5),rv=equipment_bag_rect(G,G.bag_rows*G.bag_cols-1),hid=equipment_bag_rect(G,equipment_config().backpack_size-1);
@@ -1161,24 +1175,25 @@ function ft_controller_tick() {
             ft_check(string_pos("Testhieb (",lv_cause)==1 && string_pos(" % der Lebenspunkte)",lv_cause)>0,"the death recap names the lethal attack and its share of the life: "+lv_cause);
             run_lives_reset();pl.guard_time=0;pl.last_stand_used=lv_ls;pl.hp=pl.max_hp;pause_tab_set(0);
             // talent window and test presets (user order 01.12.2026)
-            var tk_r=json_stringify(global.talent_ranks),tk_rm=json_stringify(global.talent_ranks_meta),tk_p=global.talent_points,tk_pm=global.talent_points_meta,tk_s=global.talent_spent,tk_sm=global.talent_spent_meta;
+            var tk_r=json_stringify(global.talent_nodes),tk_rm="",tk_p=global.talent_points,tk_pm=global.talent_points_meta,tk_s=global.talent_spent,tk_sm=global.talent_spent_meta;
             talent_test_preset(1);var tk_a1=global.talent_spent,tk_core=talent_rank(talent_core_id())>=talent_find(talent_core_id()).max;
             talent_test_preset(4);var tk_sp4=global.talent_spent,tk_all=global.talent_spent==talent_tree_total() && weapon_hits_unlocked()==9;
             var tk_tot=talent_stat_totals(),tk_hd=talent_hit_detail(5);
             ft_check(tk_a1==talent_act_points()[0] && tk_core && tk_all && array_length(tk_tot)>=5 && array_length(tk_hd.lines)>=3,"talent presets spend the points of act 1 ("+string(tk_a1)+", first large node complete "+string(tk_core)+") or every node ("+string(tk_sp4)+" of "+string(talent_tree_total())+", hits "+string(weapon_hits_unlocked())+", left "+string(global.talent_points)+"); the value column lists "+string(array_length(tk_tot))+" values; the details of auto hit 5 name damage and conditions");
             // talent tree editor (Codex handover 01.12.2026): layout only, the live tree and the talents stay as they are
-            var ed_defs=json_stringify(talent_definitions()),ed_ranks=json_stringify(global.talent_ranks),ed_dr=tte_template("Samurai"),ed_ids=variable_struct_get_names(ed_dr.nodes),ed_small=true;
-            for(var i=0;i<array_length(ed_ids);i++)if(ed_dr.nodes[$ ed_ids[i]].s!=TT4_SMALL)ed_small=false;
+            var ed_defs=json_stringify(talent_definitions()),ed_ranks=json_stringify(global.talent_ranks),ed_dr=tte_template("Samurai"),ed_ids=variable_struct_get_names(ed_dr.nodes),ed_big=0,ed_links=array_length(ed_dr.links);
+            for(var i=0;i<array_length(ed_ids);i++)if(ed_dr.nodes[$ ed_ids[i]].s==TT4_BIG)ed_big++;
+            var ed_small=ed_big==4 && ed_links==array_length(talent_net_data("Samurai").links)+array_length(talent_net_data("Samurai").hub); // the draft starts as the net of the game (15.12.2026)
             var ed_on=tte_link_toggle(ed_dr,"k_edge","k_core"),ed_off=tte_link_toggle(ed_dr,"k_core","k_edge");tte_link_toggle(ed_dr,"k_edge","k_core");ed_dr.nodes[$ "k_core"].s=TT4_BIG;ed_dr.nodes[$ "k_core"].x=.25;
             global.tte=undefined;var ed_s=tte_state();ed_s.drafts[$ "Samurai"]=ed_dr;var ed_saved=tte_save("ft_talent_layout.json");
-            global.tte=undefined;var ed_loaded=tte_load("ft_talent_layout.json"),ed_s2=tte_state(),ed_back=variable_struct_exists(ed_s2.drafts,"Samurai") && ed_s2.drafts[$ "Samurai"].nodes[$ "k_core"].s==TT4_BIG && array_length(ed_s2.drafts[$ "Samurai"].links)==1;
+            global.tte=undefined;var ed_loaded=tte_load("ft_talent_layout.json"),ed_s2=tte_state(),ed_back=variable_struct_exists(ed_s2.drafts,"Samurai") && ed_s2.drafts[$ "Samurai"].nodes[$ "k_core"].s==TT4_BIG && array_length(ed_s2.drafts[$ "Samurai"].links)==ed_links+1;
             var ed_h=json_parse(json_stringify(tte_handover_data())),ed_t=array_length(ed_h.trees)>0 ? ed_h.trees[0] : {};
-            var ed_ok=is_struct(ed_t) && variable_struct_exists(ed_t,"nodes") && ed_t[$ "class"]=="Samurai" && array_length(ed_t.nodes)==array_length(ed_ids) && array_length(ed_t.connections)==1 && ed_h.version==1;
-            ft_check(array_length(ed_ids)==array_length(tt4_class_defs("Samurai")) && ed_small && ed_on && !ed_off && ed_saved && ed_loaded && ed_back && ed_ok && string_pos("\"class\"",tte_handover_text())>0 && json_stringify(talent_definitions())==ed_defs && json_stringify(global.talent_ranks)==ed_ranks,"talent editor: a template with every node once and small, links only on request, a draft saved and loaded apart from the live tree, a handover with version, class, nodes and links; the talents stay untouched");
+            var ed_ok=is_struct(ed_t) && variable_struct_exists(ed_t,"nodes") && ed_t[$ "class"]=="Samurai" && array_length(ed_t.nodes)==array_length(ed_ids) && array_length(ed_t.connections)==ed_links+1 && ed_h.version==2;
+            ft_check(array_length(ed_ids)==array_length(talent_net("Samurai").nodes) && ed_small && ed_on && !ed_off && ed_saved && ed_loaded && ed_back && ed_ok && string_pos("\"class\"",tte_handover_text())>0 && json_stringify(talent_definitions())==ed_defs && json_stringify(global.talent_ranks)==ed_ranks,"talent editor: a template with every node once and small, links only on request, a draft saved and loaded apart from the live tree, a handover with version, class, nodes and links; the talents stay untouched");
             file_delete("ft_talent_layout.json");global.tte=undefined;
             var ed_L=talent_menu_layout(),ed_nodes=tv3_nodes(ed_L),ed_in=true,ed_sizes=[0,0,0];for(var i=0;i<array_length(ed_nodes);i++){var en=ed_nodes[i];ed_sizes[en.size]++;if(en.x-en.r<ed_L.fx || en.x+en.r>ed_L.fx+ed_L.fw || en.y-en.r<ed_L.fy || en.y+en.r>ed_L.fy+ed_L.fh)ed_in=false;}
             ft_check(ed_in && ed_sizes[2]>=2 && ed_sizes[0]>ed_sizes[2],"the star-map tree keeps every node inside its field, large nodes drawn large ("+string(ed_sizes[0])+" small, "+string(ed_sizes[1])+" medium, "+string(ed_sizes[2])+" large)");
-            global.talent_ranks=json_parse(tk_r);global.talent_ranks_meta=json_parse(tk_rm);global.talent_points=tk_p;global.talent_points_meta=tk_pm;global.talent_spent=tk_s;global.talent_spent_meta=tk_sm;talent_rebuild_cache();apply_passives(pl);
+            global.talent_nodes=json_parse(tk_r);talent_net_sync();global.talent_points=tk_p;global.talent_points_meta=tk_pm;global.talent_spent=tk_s;global.talent_spent_meta=tk_sm;talent_rebuild_cache();apply_passives(pl);
             var fillq=[101,103,104,113,114,118,301,302,303,304,305,306];for(var q=0;q<12;q++)if(spell_level(fillq[q])==0)learn_spell(fillq[q]); // three places each (04.12.2026)
             for(var i=0;i<array_length(global.active_spells);i++)global.active_spells[i].level=9;for(var i=0;i<array_length(global.passive_spells);i++)global.passive_spells[i].level=9;
             ft_check(array_length(global.active_spells)==3 && array_length(global.passive_spells)==3 && spell_build_complete(),"three + three abilities at level 9 complete the build");
@@ -1212,21 +1227,21 @@ function ft_controller_tick() {
             if(f==130){talent_grant(1);global.pad_fake.held=["y"];}
             if(f==132){ft_check(global.game_paused && pause_tab_get()==PAUSE_TAB_TALENTS,"pad: Y opens the talent tab");global.pad_fake.held=[];
                 // the pad has its own pointer (user 02.12.2026): it rests on an orb while the mouse pointer is far away
-                var tp=talent_node_pos(talent_menu_layout(),talent_find("g_scav"));pad_pointer_set(tp.x,tp.y);tv3_state().pad_node="g_scav";global.ft_mx=-100;global.ft_my=-100;global.ft_pad_rank=talent_rank("g_scav");}
+                var tp=talent_node_pos(talent_menu_layout(),talent_find("g_focus"));pad_pointer_set(tp.x,tp.y);tv3_state().pad_node="g_focus";global.ft_mx=-100;global.ft_my=-100;global.ft_pad_rank=talent_rank("g_focus");}
             if(f==134)global.pad_fake.held=["a"];
-            if(f==136){ft_check(talent_rank("g_scav")==global.ft_pad_rank+1 && ui_mx()==P.cursor_x,"pad: A learns the orb under the pad's own pointer, the mouse pointer stays elsewhere");global.pad_fake.held=[];}
+            if(f==136){ft_check(talent_rank("g_focus")==global.ft_pad_rank+1 && ui_mx()==P.cursor_x,"pad: A learns the orb under the pad's own pointer, the mouse pointer stays elsewhere");global.pad_fake.held=[];}
             if(f==138)global.pad_fake.held=["x"];
-            if(f==140){ft_check(talent_rank("g_scav")==global.ft_pad_rank,"pad: X takes the rank back (right click)");global.pad_fake.held=[];
-                var n0=tv3_find(talent_menu_layout(),"g_scav");global.ft_pad_nx=n0.x;global.pad_fake.lx=n0.x<display_get_gui_width()*.6 ? 1 : -1;global.ft_pad_dir=global.pad_fake.lx;}
+            if(f==140){ft_check(talent_rank("g_focus")==global.ft_pad_rank,"pad: X takes the rank back (right click)");global.pad_fake.held=[];
+                var n0=tv3_find(talent_menu_layout(),"g_focus");global.ft_pad_nx=n0.x;global.pad_fake.lx=n0.x<display_get_gui_width()*.6 ? 1 : -1;global.ft_pad_dir=global.pad_fake.lx;}
             if(f==142){var S=tv3_state(),n1=tv3_find(talent_menu_layout(),S.pad_node);
-                ft_check(is_struct(n1) && S.pad_node!="g_scav" && sign(n1.x-global.ft_pad_nx)==global.ft_pad_dir && abs(P.cursor_x-n1.x)<1 && abs(P.cursor_y-n1.y)<1,"pad: a flick of the left stick jumps to the next orb in that direction and the pointer rests on it ("+S.pad_node+")");
+                ft_check(is_struct(n1) && S.pad_node!="g_focus" && sign(n1.x-global.ft_pad_nx)==global.ft_pad_dir && abs(P.cursor_x-n1.x)<1 && abs(P.cursor_y-n1.y)<1,"pad: a flick of the left stick jumps to the next orb in that direction and the pointer rests on it ("+S.pad_node+")");
                 global.pad_fake.lx=0;global.ft_pad_node=S.pad_node;global.pad_fake.held=["rt"];}
             if(f==176){var S=tv3_state(),Lp=talent_menu_layout(),n2=tv3_find(Lp,S.pad_node),p2=tv3_to_screen(Lp,n2.x,n2.y);
                 ft_check(S.z>1.3 && S.pad_node==global.ft_pad_node && abs(P.cursor_x-p2.x)<1.5 && abs(P.cursor_y-p2.y)<1.5,"pad: RT zooms the talent map in and the selected orb stays under the pointer (zoom "+string(S.z)+")");
-                global.pad_fake.held=[];global.ft_pad_rank=talent_rank(S.pad_node);global.ft_pad_block=talent_block_reason(S.pad_node);}
+                global.pad_fake.held=[];global.ft_pad_rank=talent_node_learned(S.pad_node) ? 1 : 0;global.ft_pad_block=talent_node_block_reason(S.pad_node);}
             if(f==178)global.pad_fake.held=["a"];
-            if(f==180){var S=tv3_state();ft_check(global.ft_pad_block!="" || talent_rank(S.pad_node)==global.ft_pad_rank+1,"pad: A learns the selected orb on the zoomed map ("+(global.ft_pad_block!="" ? "blocked: "+global.ft_pad_block : "learned")+")");global.pad_fake.held=[];
-                if(talent_rank(S.pad_node)>global.ft_pad_rank)talent_refund(S.pad_node);tv3_zoom_reset();
+            if(f==180){var S=tv3_state();ft_check(global.ft_pad_block!="" || (talent_node_learned(S.pad_node) ? 1 : 0)==global.ft_pad_rank+1,"pad: A learns the selected orb on the zoomed map ("+(global.ft_pad_block!="" ? "blocked: "+global.ft_pad_block : "learned")+")");global.pad_fake.held=[];
+                if(talent_node_learned(S.pad_node) && global.ft_pad_rank==0)talent_node_refund(S.pad_node);tv3_zoom_reset();
                 global.ft_pad_cx=P.cursor_x;global.ft_pad_px=pl.x;global.pad_fake.rx=P.cursor_x<display_get_gui_width()/2 ? 1 : -1;}
             if(f==190){ft_check(abs(P.cursor_x-global.ft_pad_cx)>40 && pl.x==global.ft_pad_px,"pad: the right stick moves the pad's pointer freely, not the figure ("+string(P.cursor_x-global.ft_pad_cx)+" px)");
                 global.pad_fake.rx=0;global.ft_pad_tab=pause_tab_get();global.pad_fake.held=["rb"];}

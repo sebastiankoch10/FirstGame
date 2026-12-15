@@ -5,28 +5,29 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 15.12.2026** · K67 ist umgesetzt (drei Commits), nicht abgenommen. Kein Push.
+**Zuletzt dran: Claude, 15.12.2026** · Auftrag in drei Teilen (Nutzer: „mach einfach, fang mit dem talenten“). Teil 3 Talentnetz ist committet; Teil 1 (Erklärfenster je Hit 7–9) und Teil 2 (Zustandsabfragen der Gegner, ferne Gegner seltener rechnen) folgen in eigenen Commits. Kein Push.
 
-## Für Codex: neuer Auftrag des Nutzers (15.12.2026)
-- **Lies und führe aus:** `FirstGame_ArtPack/AUFTRAG_CODEX_FAEHIGKEITEN_3D_2026-12.md`. Darin: die Fähigkeiten der Ausgabe 01 mit 3D-Bausteinen aus Blender, einer kleinen Shader-Familie und Rezepten aus Daten bauen, statt Sprite-Folgen. Zuerst eine Probe mit zwei bis drei Fähigkeiten, Aufnahme und Messwerte dem Nutzer zeigen. Codex bindet selbst ein.
-- Den Wortlaut hat der Nutzer Claude gegeben, weil er gerade keinen Zugriff auf Codex hatte. Claude hat ihn nur abgelegt, ohne inhaltliche Änderung. Die Kollisionen trägt Codex laut Auftrag selbst in [[DECISIONS]] ein.
-- **Für den Einbau wichtig (K67):**
-  - Die Weltebene ist 1920×1080 groß (`APP_W`, `APP_H`, 2 Bildpixel je Einheit, `APP_K`). Pixel-Sprites werden ungefiltert gezeichnet. Gemalte Bilder laufen über `paint_begin`/`paint_end`, Rundungen über `px_snap` ([[Rendering & Pixelraster]]).
-  - Mipmaps nie je Zeichnung umschalten. Sonst lädt GameMaker die Texturseite bei jeder Zeichnung neu (gemessen 15.12.).
-  - Glühen und Unschärfe laufen schon in Viertel- und Achtelgröße (`fx_post_world`).
-- **Parallelarbeit:** Fremde, nicht committete Änderungen in `git status` nicht mitcommitten. Testläufe nie gleichzeitig mit Claude starten; der PC startete unter paralleler Last zweimal neu.
+## Für Codex: Auftrag K68 (15.12.2026)
+- Auftrag: `FirstGame_ArtPack/AUFTRAG_CODEX_FAEHIGKEITEN_3D_2026-12.md` (Fähigkeiten der Ausgabe 01 mit 3D-Bausteinen, zuerst eine Probe mit Aufnahme und Messwerten für den Nutzer).
+- Codex' Arbeit daran liegt nicht committet im Arbeitsordner (`form_skill3d`, `sh_skill3d`, `datafiles/skill3d`, `build_skill3d.py`, Änderungen an `form_kette`, `form_geschoss`, `form_faecher`, Harnesses, Doku). Claude hat davon nichts committet.
+- Für den Einbau (K67): Weltebene 1920×1080 (`APP_W`, `APP_H`, `APP_K`); gemalte Bilder über `paint_begin`/`paint_end`; Mipmaps nie je Zeichnung umschalten ([[Rendering & Pixelraster]]).
+- Testläufe nie gleichzeitig mit Claude starten; der PC startete unter paralleler Last zweimal neu.
+
+## Talentnetz (Teil 3, 15.12.)
+- Je Klasse ein Netz wie in Path of Exile 2: ein Talentpunkt je Knoten, lernbar am Kompass oder neben einem erlernten Knoten, große Knoten in fester Reihenfolge, verlernen nur ohne abgeschnittene Knoten. Die großen Knoten kosten auf dem günstigsten Weg so viele Klassenpunkte wie vorher (3, 8, 11, 15).
+- Alte Spielstände bekommen ihre Talentpunkte einmal zurück (Meldung im Spiel); gekaufte Elementversionen bleiben.
+- Lage und Linien: `tests/tools/ui/talent_net.py` erzeugt `scripts/talent_net_data` (`--check` läuft in der Suite `docs`, `--preview DIR` malt je Klasse ein Bild). Regeln: [[Talente]] „Talentnetz“; Soll: [[Progression & Builds]] „Talentbaum“; Plan und Ergebnis: [[Roadmap & Vertical Slice]] K69.
+- Tests: in einer sauberen Kopie ohne Codex' Änderungen Kompilieren und Stufe 2 PASS (docs, effects, anchors, static, regression 628, feature 1508, level 46, review 23); boss, visual, world NOT RUN (nicht im Plan der Stufe 2). Aufnahme des Talentreiters aller Klassen mit `visual-qa` geprüft: Klassenname und Beschriftungen wurden von Knoten und Linien gekreuzt (behoben, Schilder); offene Befunde in [[Bugs & Ideen]] „Talentnetz“.
+- Nicht abgenommen: Lage und Linien sind eine erste Fassung des Agenten.
 
 ## K67: Stand
-- Soll: [[Visuelles Leitbild & Animation]] 4.5. Plan und Ergebnis: [[Roadmap & Vertical Slice]] K67.
-- **Teil 1:** Jedes Level zeichnet in 1920×1080. Das 960×540-Raster und die scharfe Ebene aus K65 sind gelöscht.
-- **Teil 2:** Der Laubpavian ist die Horde des Tempels (Level 2). Die Hofbosse zeigen in jedem Kampf ihre gemalten Bilder.
-- **Teil 3:** Das Probelevel ist abgebaut. Was im Spiel bleibt, steht in `scripts/painted_art`. Der Import läuft über `tests/tools/art/import_temple_art.py`.
-- **Nachtrag (Nutzer „wieso? mach das“):** Truhe, Magnetkugel, Trank, Bombe und die Lichtpunkte der Elementwolken sind in jedem Level gemalt. Die Lichtpunkte werden als texturierte Stapel gezeichnet; einzeln kosteten sie rund 9 ms je Bild.
-- **Tests:** Stufe 3 PASS, für den Nachtrag in einer sauberen Kopie ohne Codex' Änderungen. Leistung: `horde` PASS (Wald 28,2 ms, Tempel 28,4 ms). `rare_salvo` ist FAIL (Wald 38,3 ms mit den Lichtpunkten, Grenze 33,4 ms); vor K67 lag der Wert schon bei 38,8 ms.
+- Jedes Level zeichnet in 1920×1080, der Laubpavian ist die Horde des Tempels, Hofbosse, Fundstücke und Lichtpunkte sind gemalt. Nicht abgenommen. `rare_salvo` ist FAIL (Wald 38,3 ms, Grenze 33,4 ms; vor K67 38,8 ms). Details: [[Roadmap & Vertical Slice]] K67.
 
 ## Offen (Information)
-- K67: Abnahme durch den Nutzer. Die Paviane wirken weicher als die Pixelfiguren. `rare_salvo` ist über der Grenze. `qa.py` speichert Leistungsläufe zwischen, ohne die Variablen `FG_PERF_*` zu beachten. Alles in [[Bugs & Ideen]] K67.
-- Boss-Attacken werden 3D, in einem eigenen Auftrag ([[Boss-Design]] E3). Bis dahin bleiben sie Pixel.
+- Teil 1 und Teil 2 dieses Auftrags (siehe oben).
+- Talentnetz: Abnahme durch den Nutzer. „Fortschritt zu schnell“ ([[Bugs & Ideen]] 7) löst das Netz nicht. `req` in `talent_definitions` wird nicht mehr gelesen.
+- K67: Abnahme; die Paviane wirken weicher als die Pixelfiguren; `rare_salvo` über der Grenze ([[Bugs & Ideen]] K67).
+- Boss-Attacken werden 3D, in einem eigenen Auftrag ([[Boss-Design]] E3).
 - Die Hörprobe der Waldmusik steht aus. Unversioniert liegt `FirstGame_ArtPack/audio/level1_music_concept_2026-11/`; löschen nur nach Rückfrage.
-- Fremde Änderungen bleiben erhalten: Projektdatei (IDE-Sortierung), Spawner, Berichte und `QA/data`.
-- GameMaker-IDE: Nach dem Öffnen bei geänderten Dateien „Neu laden“ wählen. Skripte wurden gelöscht und umbenannt.
+- Fremde Änderungen bleiben erhalten: Projektdatei (IDE-Sortierung), Spawner, Berichte, `QA/data` und Codex' K68.
+- GameMaker-IDE: Nach dem Öffnen bei geänderten Dateien „Neu laden“ wählen. Neu ist das Skript `talent_net_data`.

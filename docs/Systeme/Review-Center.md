@@ -1,6 +1,6 @@
 ---
 tags: [system, review, qa, entwicklung]
-updated: 2026-11-28
+updated: 2026-12-15
 ---
 # Review-Center (Development Review Center)
 
@@ -79,7 +79,7 @@ Agenten lesen Urteile und Kommentare beim nächsten Auftrag automatisch ein. Die
 | `class`, `seed`, `build` (`balanced`, `random`, `empty`), `difficulty` | Grundkonfiguration |
 | `level` | Spielerlevel überschreiben, sonst `boss_test_preset(minute)` |
 | `spells` [{id, level}], `spells_replace` | Zauber über `boss_test_add_skill` (echte Zauberliste) |
-| `talents` [{id, rank}], `talent_points` | Talente über `talent_grant` und `talent_invest` (echte Regeln) |
+| `talents` [{id, rank}], `talent_points` | Talente über `talent_learn_to` (seit 15.12.: lernt den kürzesten Weg im Netz bis zum Rang, mit einem Sitzungspunkt je Knoten; echte Regeln) |
 | `gear` (Seltenheit 0–3), `gear_items`, `backpack` | Ausrüstung über `equipment_generate` und `equipment_equip` |
 | `enemies` (`none`, `normal`), `enemy_pack` {count, radius} | Gegner über `population_spawn_enemy` |
 | `invulnerable`, `hp`, `boss_hp`, `boss_offset`, `arena` | Ausgangslage |

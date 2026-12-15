@@ -38,10 +38,10 @@ function us_controller_tick() {
     ObjectPlayer.hp=ObjectPlayer.max_hp;global.next_levelup_time=999999;
     if(f==20){with(ObjectMonster)instance_destroy();global.us_press_key=ord("T");}
     if(f==24){talent_respec();global.us_mx=-100;global.us_my=-100;
-        // node data for layout work outside the game: field, and per node area, size, depth, lane, position, requirements
+        // node data for layout work outside the game: field, and per node of the net its talent, size, place and links
         var L=talent_menu_layout(),ns=tv3_nodes(L),out=[];
-        for(var i=0;i<array_length(ns);i++){var n=ns[i],rq=[];for(var k=0;k<array_length(n.d.req);k++)array_push(rq,n.d.req[k][0]);
-            array_push(out,{id:n.id,name:n.d.name,area:n.area,size:n.size,big:n.big,mid:n.mid,depth:n.depth,lane:n.lane,x:n.x,y:n.y,r:n.r,max:n.d.max,req:rq,tree:n.d.tree});}
+        for(var i=0;i<array_length(ns);i++){var n=ns[i],ad=[];for(var k=0;k<array_length(n.adj);k++)array_push(ad,ns[n.adj[k]].id);
+            array_push(out,{id:n.id,talent:n.grp,name:n.d.name,area:talent_area(n.grp),size:n.size,big:n.big,mid:n.mid,hub:n.hub,x:n.x,y:n.y,r:n.r,links:ad,tree:n.d.tree});}
         show_debug_message("UISHOT_NODES "+json_stringify({cls:cls,fx:L.fx,fy:L.fy,fw:L.fw,fh:L.fh,nodes:out}));}
     if(f==28)global.us_shot="talents-0-"+cls;
     if(f==32){talent_test_preset(1);us_point_at(talent_core_id());}

@@ -1,14 +1,16 @@
-/// Talent screen (layout of Codex of 29.11.2026, reworked the same day after the user's play test, review pictures 1, 2):
-/// - a field of orbs around the hero in four areas (Kampf, Magie, Bewegung, Ueberleben) that uses the whole content
-///   area; nodes are plain pearl orbs, bought nodes sapphires, locked ones grey;
-/// - a left click on a node that can be learned learns it at once, a right click on a learned node takes one rank
-///   back (talent_invest, talent_refund); there is no button;
+/// Talent screen (layout of Codex of 29.11.2026, reworked the same day after the user's play test, review pictures 1, 2;
+/// since 15.12.2026 the talent net: one node per rank, links in every direction, the compass as the start):
+/// - the net of the class on a star map that uses the whole content area: four general areas (Kampf, Magie,
+///   Bewegung, Ueberleben), the crown of the class above the compass and its foot below it; learned nodes are lit,
+///   open ones (beside a learned node or the compass) gold, the rest grey;
+/// - a left click on an open node learns it at once, a right click on a learned node takes it back when the rest
+///   stays tied to the compass (talent_node_learn, talent_node_refund); there is no button;
 /// - name, effect, rank and cost stand in a fixed window at the edge of the field (tv3_info_draw, since 06.12.2026);
 /// - a large node whose ranks are complete opens its element ring with one more click (unfound elements: a neutral
 ///   "?" crystal); an owned element is switched with a click, a new one needs a second click to confirm its price;
 /// - while a large node is under the mouse or its ring is open, a live preview plays its auto hits with the game's own
 ///   figure, timelines and effect functions (tv3_preview_draw).
-/// Logic stays in scripts/talents (talent_invest, talent_refund, talent_big_buy, talent_big_set_active, talent_respec).
+/// Logic stays in scripts/talents (talent_node_learn, talent_node_refund, talent_big_buy, talent_big_set_active, talent_respec).
 
 /// Shared layout of the talent and the equipment tab.
 function talent_menu_layout(_local=false) {
@@ -74,22 +76,39 @@ function tv3_pad_nav(_L,_nodes) {
     if(p.y<_L.fy+mg)S.py+=_L.fy+mg-p.y;if(p.y>_L.fy+_L.fh-mg)S.py-=p.y-(_L.fy+_L.fh-mg);
     tv3_zoom_clamp(_L);p=tv3_to_screen(_L,best.x,best.y);pad_pointer_set(p.x,p.y);
 }
-/// Nodes of the current class with positions: [{id, d, size, big, mid, area, depth, lane, x, y, r}] (tt4_layout).
+/// Scale of the net on the field: map units of talent_net_data, uniformly into the field around its middle.
+function tv3_net_scale(_L) {return min(_L.fw/TALENT_NET_W,_L.fh/TALENT_NET_H);}
+/// The compass on the field (start of the net) and any point of the net's map.
+function tv3_net_point(_L,_mx,_my) {var k=tv3_net_scale(_L);return {x:round(_L.fx+_L.fw/2+_mx*k),y:round(_L.fy+_L.fh/2+_my*k)};}
+function tv3_hub(_L) {return tv3_net_point(_L,TALENT_NET_HUB_X,TALENT_NET_HUB_Y);}
+/// Nodes of the current class on the field: the nodes of talent_net ({id, grp, part, d, size, big, bigpart, mid, adj,
+/// hub, need}, adj and the order the same) with their place x, y and radius r.
 function tv3_nodes(_L) {
     // the layout of a class is fixed for a field size: built once and kept (the field asks for it many times per frame)
     var ckey=talent_class_key()+":"+string(_L.fx)+":"+string(_L.fy)+":"+string(_L.fw)+":"+string(_L.fh);
     if(variable_global_exists("tv3_layout") && global.tv3_layout.key==ckey)return global.tv3_layout.list;
-    // radial star-map layout since 01.12.2026 (scripts/talent_tree_v4); an editor layout taken into the game wins
-    var list=tt4_layout(talent_class_key(),_L.fx,_L.fy,_L.fw,_L.fh);
+    var N=talent_net(),list=[];
+    for(var i=0;i<array_length(N.nodes);i++) {
+        var o=N.nodes[i],n={},names=variable_struct_get_names(o);
+        for(var j=0;j<array_length(names);j++)n[$ names[j]]=o[$ names[j]];
+        var p=tv3_net_point(_L,o.mx,o.my);n.x=p.x;n.y=p.y;n.r=tt4_radius(o.size);
+        array_push(list,n);
+    }
     global.tv3_layout={key:ckey,list:list};
     return list;
 }
+/// A label on the map on a dark plate, so that the links under it do not cross the text (visual-qa 15.12.2026).
+function tv3_map_label(_x,_y,_t,_col,_s) {
+    var w=ui_text_w(_t,_s),h=ui_text_h(_t,_s);
+    draw_set_alpha(.85);draw_set_color(make_color_rgb(9,13,30));draw_roundrect_ext(_x-w/2-3,_y-1,_x+w/2+3,_y+h+1,6,6,false);draw_set_alpha(1);
+    mv3_text(_x,_y,_t,_col,_s,fa_center);
+}
 function talent_node_pos(_L,_d) {var n=tv3_nodes(_L);for(var i=0;i<array_length(n);i++)if(n[i].id==_d.id)return {x:n[i].x,y:n[i].y};return {x:-9999,y:-9999};}
+/// 0 locked, 1 open (beside a learned node or the compass, the order of the large nodes kept), 2 learned, 3 learned
+/// part of a large node with an active element.
 function tv3_node_state(_n) {
-    var rk=talent_rank(_n.id);
-    if(_n.big)return rk>0 ? (talent_big_active(_n.id)>=0 ? 3 : 2) : (talent_requirements_met(_n.id) ? 1 : 0);
-    if(rk>0)return 2;
-    return talent_requirements_met(_n.id) ? 1 : 0;
+    if(talent_node_learned(_n.id))return ((_n.big || _n.bigpart) && talent_big_active(_n.grp)>=0) ? 3 : 2;
+    return talent_node_open(_n) ? 1 : 0;
 }
 /// Icon of a node: the sheet of Codex (icon_tal_<id>, three drafts to choose from, scripts/spell icon_variant) or the older single icon.
 function tv3_icon(_d) {var t=asset_get_index("icon_tal_"+_d.id);return sprite_exists(t) ? t : asset_get_index(_d.icon);}
@@ -196,19 +215,23 @@ function talent_map_step(_T,_mx,_my) {
     if(S.focus=="" || (!click && !rclick))return;
     var n=tv3_find(L,S.focus);S.sel=S.focus;global.talent_mouse_armed=false;
     if(rclick) {
-        var why=talent_refund_block_reason(n.id);
-        if(why=="" && talent_refund(n.id))fg_sfx("ui_back");else {tv3_note(why);fg_sfx("ui_back");}
+        var why=talent_node_refund_block_reason(n.id);
+        if(why=="" && talent_node_refund(n.id))fg_sfx("ui_back");else {tv3_note(why);fg_sfx("ui_back");}
         return;
     }
-    // a large node with all its ranks opens the element ring with this further click
-    if(n.big && talent_big_reached(n.id) && !variable_struct_exists(n.d,"no_element")){S.radial=n.id;S.el=-1;S.confirm=-1;fg_sfx("ui_click");return;}
-    var block=talent_block_reason(n.id);
-    if(block=="" && talent_invest(n.id))fg_sfx("spell_upgrade");else {tv3_note(block);fg_sfx("ui_back");}
+    // a learned medallion opens the element ring with this further click once every rank of its large node is learned
+    if(n.big && talent_node_learned(n.id) && !variable_struct_exists(n.d,"no_element")) {
+        if(talent_big_reached(n.grp)){S.radial=n.id;S.el=-1;S.confirm=-1;fg_sfx("ui_click");}
+        else {tv3_note("Das Element waehlst du, wenn auch der Knoten daneben erlernt ist");fg_sfx("ui_back");}
+        return;
+    }
+    var block=talent_node_block_reason(n.id);
+    if(block=="" && talent_node_learn(n.id))fg_sfx("spell_upgrade");else {tv3_note(block);fg_sfx("ui_back");}
 }
 
 function talent_map_draw(_T) {
     var L=talent_menu_layout(),S=tv3_state(),nodes=tv3_nodes(L),t=current_time/1000;
-    var cx=L.fx+L.fw/2,cy=L.fy+L.fh/2;
+    var cx=L.fx+L.fw/2,cy=L.fy+L.fh/2,hub=tv3_hub(L),hx=hub.x,hy=hub.y;
     talent_stats_draw(L);tv3_zoom_clamp(L);
     // round pictures of the medallions are made before the field's own surface is set (tt4_round_icon draws to a surface)
     for(var i=0;i<array_length(nodes);i++)if(nodes[i].size>TT4_SMALL){var ic=tv3_icon(nodes[i].d);if(sprite_exists(ic)){var fr=clamp(tv3_icon_frame(nodes[i].d),0,sprite_get_number(ic)-1);tt4_round_icon(ic,fr,false);tt4_round_icon(ic,fr,true);}}
@@ -225,20 +248,23 @@ function talent_map_draw(_T) {
     var labels=[["Kampf",L.fx+14,L.fy+10,fa_left],["Magie",L.fx+L.fw-14,L.fy+10,fa_right],["Bewegung",L.fx+14,L.fy+L.fh-24,fa_left],["Ueberleben",L.fx+L.fw-14,L.fy+L.fh-24,fa_right]];
     for(var i=0;i<4;i++)mv3_text(labels[i][1],labels[i][2],labels[i][0],make_color_rgb(150,165,210),.8,labels[i][3]);
     matrix_set(matrix_world,m_map);draw_set_circle_precision(S.z*rs>1.6 ? 48 : 24);
+    // the links of the net, bowed away from the compass: lit between two learned nodes, gold from a learned node (or
+    // the compass) to an open one, dark otherwise; the name of the class stands in its crown above the compass
+    var st=array_create(array_length(nodes),0);for(var i=0;i<array_length(nodes);i++)st[i]=tv3_node_state(nodes[i]);
     for(var i=0;i<array_length(nodes);i++) {
-        var n=nodes[i],st=tv3_node_state(n),from=[];
-        for(var k=0;k<array_length(n.d.req);k++){var q=tv3_find(L,n.d.req[k][0]);if(is_struct(q) && q.area==n.area)array_push(from,q);} // across areas the card names the requirement
-        if(array_length(from)==0 && n.depth==0)array_push(from,{x:cx,y:cy});
-        for(var k=0;k<array_length(from);k++)tt4_link_draw(from[k].x,from[k].y,n.x,n.y,st>=2 ? 2 : (st==1 ? 1 : 0),cx,cy);
+        var n=nodes[i];
+        if(n.hub)tt4_link_draw(hx,hy,n.x,n.y,st[i]>=2 ? 2 : (st[i]==1 ? 1 : 0),hx,hy);
+        for(var k=0;k<array_length(n.adj);k++){var j=n.adj[k];if(j<i)continue;var a=st[i]>=2,b=st[j]>=2;tt4_link_draw(n.x,n.y,nodes[j].x,nodes[j].y,(a && b) ? 2 : ((a && st[j]==1) || (b && st[i]==1) ? 1 : 0),hx,hy);}
     }
-    tt4_hub_draw(cx,cy);
+    tt4_hub_draw(hx,hy);
+    var cn=tv3_net_point(L,TALENT_NET_HUB_X,TALENT_NET_HUB_Y-70);tv3_map_label(cn.x,cn.y,string_upper(mv3_class_name()),make_color_rgb(150,165,210),.72); // under the nodes
     for(var i=0;i<array_length(nodes);i++) {
-        var n=nodes[i],st=tv3_node_state(n),focus=S.focus==n.id || S.sel==n.id,col=n.big && talent_big_active(n.id)>=0 ? element_color(talent_big_active(n.id),1) : c_white;
-        tt4_node_draw(n.x,n.y,n.size,st,col,n.size>TT4_SMALL ? tv3_icon(n.d) : -1,focus,tv3_icon_frame(n.d));
-        var rk=talent_rank(n.id),py=n.y+n.r+(n.size==TT4_BIG ? 16 : 6); // below the lower point of the large ring
-        if(n.size>TT4_SMALL && n.d.max>1)for(var p=0;p<n.d.max;p++)mv3_diamond(n.x-(n.d.max-1)*4+p*8,py,2,p<rk ? mv3_col("gold_light") : make_color_rgb(70,76,104));
-        if(n.big)mv3_text(n.x,py+(n.d.max>1 ? 5 : -4),(variable_struct_exists(n.d,"label") ? n.d.label : "Hit "+string(n.d.hits[0])+"-"+string(n.d.hits[array_length(n.d.hits)-1])),st>=1 ? mv3_col("gold_light") : make_color_rgb(120,126,150),.7,fa_center);
+        var n=nodes[i],focus=S.focus==n.id || S.sel==n.id,ae=(n.big || n.bigpart) ? talent_big_active(n.grp) : -1,col=ae>=0 ? element_color(ae,1) : c_white;
+        tt4_node_draw(n.x,n.y,n.size,st[i],col,n.size>TT4_SMALL ? tv3_icon(n.d) : -1,focus,n.bigpart ? n.part-1 : tv3_icon_frame(n.d));
     }
+    // the labels of the large nodes after every node, below the lower point of the large ring (visual-qa 15.12.2026:
+    // links and neighbours crossed them when each was drawn with its own node)
+    for(var i=0;i<array_length(nodes);i++){var n=nodes[i];if(n.big)tv3_map_label(n.x,n.y+n.r+12,(variable_struct_exists(n.d,"label") ? n.d.label : "Hit "+string(n.d.hits[0])+"-"+string(n.d.hits[array_length(n.d.hits)-1])),st[i]>=1 ? mv3_col("gold_light") : make_color_rgb(120,126,150),.7);}
     // the node of the window (06.12.2026): the window stands at the edge of the field, a light gold ring ties it to its node
     var wid=S.radial!="" ? S.radial : S.focus,wn=wid!="" && S.radial=="" ? tv3_find(L,wid) : undefined;
     if(is_struct(wn)){var wr=wn.r+(wn.size==TT4_BIG ? 13 : (wn.size>TT4_SMALL ? 6 : 4));draw_set_color(mv3_col("gold_light"));draw_circle(wn.x,wn.y,wr,true);draw_circle(wn.x,wn.y,wr+1,true);}
@@ -330,10 +356,11 @@ function tv3_info_draw(_L) {
     if(nid==""){if(is_struct(S.pv))S.pv=undefined;return;}
     var n=tv3_find(_L,nid);if(!is_struct(n))return;
     n=tv3_screen_node(_L,n); // the node as it is shown (zoomed and moved): the window keeps it free
-    var d=n.d,rk=talent_rank(n.id),ring=n.big && S.radial==n.id,el=ring ? (S.hover_el>=0 ? S.hover_el : S.el) : -1,el_seen=el>=0 && element_seen(el);
+    var d=n.d,rk=talent_rank(n.grp),learned=talent_node_learned(n.id),ring=n.big && S.radial==n.id,el=ring ? (S.hover_el>=0 ? S.hover_el : S.el) : -1,el_seen=el>=0 && element_seen(el);
     var title=d.name,kind="",lines=[],keys=[],cost="",cost_col=make_color_rgb(226,232,246),cost_el=-1,act="",act_col=make_color_rgb(86,186,110),els=[]; // lighter than the menu green: small text on the dark window
-    var hits=n.big ? array_length(d.hits) : 0,versions=n.big && !variable_struct_exists(d,"no_element");
+    var hits=(n.big || n.bigpart) ? array_length(d.hits) : 0,versions=n.big && !variable_struct_exists(d,"no_element");
     if(n.big)kind="Grosser Knoten"+(hits>1 ? " - Auto-Hits "+string(d.hits[0])+" bis "+string(d.hits[hits-1]) : (hits==1 ? " - Auto-Hit "+string(d.hits[0]) : ""));
+    else if(n.bigpart){kind="Teil des grossen Knotens "+d.name;title=d.name+" "+["","II","III"][clamp(n.part-1,0,2)];}
     else if(n.mid)kind="Mittlerer Knoten";
     if(ring && el>=0) {
         title=el_seen ? d.name+": "+element_name(el) : "Unbekanntes Element";
@@ -347,23 +374,30 @@ function tv3_info_draw(_L) {
     } else if(n.big) {
         array_push(lines,tv3_plain(d.desc)); // what the node does (play test 16: "Ladung" and "Klingentanz" showed only their hits)
         var mv=weapon_moves(talent_class_key());
-        for(var k=0;k<hits;k++){var hk=d.hits[k],have=d.max>1 ? rk>k : rk>0;array_push(lines,(have ? "[x] " : "[ ] ")+"Auto-Hit "+string(hk)+": "+mv[hk-1].name);keys[array_length(lines)-1]="hit:"+string(hk);}
+        // one hit per rank only when the node has as many ranks as hits (the core: hits 2 and 3); hits 7-9 all come with rank 1
+        var per=d.max>1 && d.max==hits;
+        for(var k=0;k<hits;k++){var hk=d.hits[k],have=per ? rk>k : rk>0;array_push(lines,(have ? "[x] " : "[ ] ")+"Auto-Hit "+string(hk)+": "+mv[hk-1].name+(per && k>0 ? " (Knoten daneben)" : ""));keys[array_length(lines)-1]="hit:"+string(hk);}
         if(versions)els=talent_big_elements();
         if(rk>=d.max && versions && !ring)act="Klick: Element waehlen";
+        else if(learned && versions && !ring)array_push(lines,"Das Element waehlst du, wenn auch der Knoten daneben erlernt ist.");
+    } else if(n.bigpart) { // a further rank of a large node: its own auto hit, or the "Rang 2" of its description
+        if(d.max==hits && n.part<=hits){var hk=d.hits[n.part-1];array_push(lines,"Auto-Hit "+string(hk)+": "+weapon_moves(talent_class_key())[hk-1].name);keys[array_length(lines)-1]="hit:"+string(hk);}
+        else {var q=string_pos("Rang "+string(n.part)+": ",d.desc),tx=q>0 ? string_delete(d.desc,1,q+7) : tv3_plain(d.desc),e=string_pos(".",tx);array_push(lines,e>0 ? string_copy(tx,1,e) : tx);}
     } else {
         var fk=variable_struct_get_names(d.fx),fkey=array_length(fk)>0 ? "fx:"+fk[0] : "";
-        if(rk>0){array_push(lines,"Jetzt: "+tv3_plain(talent_effect_text(d,rk)));keys[array_length(lines)-1]=fkey;}
-        if(rk<d.max){array_push(lines,(rk>0 ? "Naechster Rang: " : "")+tv3_plain(talent_effect_text(d,rk+1)));keys[array_length(lines)-1]=fkey;}
+        array_push(lines,tv3_plain(talent_effect_text(d,1)));keys[array_length(lines)-1]=fkey;
+        if(d.max>1){array_push(lines,"Knoten dieser Art: "+string(rk)+" von "+string(d.max)+" erlernt"+(rk>1 ? ", zusammen "+tv3_plain(talent_effect_text(d,rk)) : ""));keys[array_length(lines)-1]=fkey;}
     }
     if(!(ring && el>=0)) {
-        var need="";for(var k=0;k<array_length(d.req);k++){var rq=talent_find(d.req[k][0]);if(is_struct(rq) && talent_rank(rq.id)<d.req[k][1])need+=(need=="" ? "" : ", ")+rq.name+(d.req[k][1]>1 ? " (Rang "+string(d.req[k][1])+")" : "");}
+        var need="";
+        if(!learned){if(!talent_node_need_met(n)){var q=talent_find(n.need[0]);need=q.name+(n.need[1]>1 ? " (alle "+string(n.need[1])+" Knoten)" : "");}else if(!talent_node_reached(n))need="einen erlernten Nachbarn";}
         if(need!="")array_push(lines,"Braucht: "+need);
-        if(rk<d.max){cost="Kosten: 1 Talentpunkt";cost_col=(global.talent_points>0 && need=="") ? make_color_rgb(226,232,246) : make_color_rgb(255,120,110);}
-        else if(!n.big){cost="Voll ausgebaut";cost_col=mv3_col("green");}
+        if(!learned){cost="Kosten: 1 Talentpunkt";cost_col=(global.talent_points>0 && need=="") ? make_color_rgb(226,232,246) : make_color_rgb(255,120,110);}
+        else if(!n.big){cost="Erlernt";cost_col=mv3_col("green");}
     }
     // the keys of the open ring stand in the window, also while an element is shown (until 06.12.2026 a bar in the field that the window covered)
     if(ring)act=pad_hint("Klick: Element waehlen   Esc, Rechtsklick oder daneben klicken: schliessen","A: Element waehlen   B, X oder A daneben: schliessen");
-    var rank_txt=d.max>1 ? "Rang "+string(rk)+" / "+string(d.max) : (rk>0 ? "Erlernt" : "");
+    var rank_txt=learned ? "Erlernt" : "";
     var note=S.note_time>0 && variable_struct_exists(S,"note_id") && S.note_id==n.id ? S.note : "",sc=.82,any_key=false;
     for(var i=0;i<array_length(keys);i++)if(is_string(keys[i]) && keys[i]!="")any_key=true;
     var pin_hint=any_key ? (S.pin!="" ? "Zeile mit der Maus: Details" : "Shift halten: Fenster festhalten") : "";
@@ -382,7 +416,7 @@ function tv3_info_draw(_L) {
     mv3_rect(bx,by,bw,th,make_color_rgb(14,20,46));mv3_line_rect(bx,by,bw,th,mv3_col("gold"));
     mv3_rect(bx+1,by+1,bw-2,24,make_color_rgb(8,12,30));
     var chip_icon=tv3_icon(d);
-    if(sprite_exists(chip_icon)){var ci=tt4_round_icon(chip_icon,clamp((ring && el>=0) ? tv3_icon_frame(d) : (rk<d.max ? rk : rk-1),0,sprite_get_number(chip_icon)-1)); // the look of the rank this click would give, round like the medallions
+    if(sprite_exists(chip_icon)){var ci=tt4_round_icon(chip_icon,clamp((ring && el>=0) ? tv3_icon_frame(d) : n.part-1,0,sprite_get_number(chip_icon)-1)); // the look of the rank of this node, round like the medallions
         if(ci>=0){draw_set_color(mv3_col("gold"));draw_circle(bx+14,by+13,12,false);draw_sprite_ext(ci,0,bx+14,by+13,20/sprite_get_width(ci),20/sprite_get_width(ci),0,c_white,1);}}
     mv3_text(bx+(sprite_exists(chip_icon) ? 30 : 10),by+5,title,mv3_col("ivory"),.95);
     if(rank_txt!="")mv3_text(bx+bw-10,by+5,rank_txt,mv3_col("gold_light"),sc,fa_right);

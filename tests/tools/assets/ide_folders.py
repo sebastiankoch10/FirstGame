@@ -75,7 +75,7 @@ SCRIPT_RULES = [
     (r'^(boss_|boss3d$|dragon_|dragon3d$|hydra_)', 'Skripte/Bosse'),
     (r'^(master_skeleton|survivor_balance|forest_enemies|guardians|bullet_patterns)$', 'Skripte/Gegner'),
     (r'^(level_|master_world|world_progression|atmosphere|weather|atmos_fx|fx_particles|fx_world|fx_spells|style_|technique_fx|world3d|w3_)', 'Skripte/Welt_und_Atmosphaere'),
-    (r'^(talents|elements|element_drag|weapon_elements|equipment|equipment_ui|talent_v3|talent_tree_v4|spell_spec)$', 'Skripte/Fortschritt_und_Ausruestung'),
+    (r'^(talents|elements|element_drag|weapon_elements|equipment|equipment_ui|talent_v3|talent_tree_v4|talent_net_data|spell_spec)$', 'Skripte/Fortschritt_und_Ausruestung'),
     (r'^audio_manager$', 'Skripte/Audio'),
 ]
 

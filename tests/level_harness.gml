@@ -46,9 +46,9 @@ function lv_menu_tick() {
     if(global.lv_stage==10) {
         global.lv_menu_wait--;
         if(screens[global.lv_menu_k]=="talents") {
-            if(global.lv_menu_wait==5){var tp=talent_node_pos(talent_menu_layout(),talent_find("g_scav"));global.lv_gx=tp.x;global.lv_gy=tp.y;global.lv_talent_rank=talent_rank("g_scav");talent_grant(1);}
+            if(global.lv_menu_wait==5){var tp=talent_node_pos(talent_menu_layout(),talent_find("g_focus"));global.lv_gx=tp.x;global.lv_gy=tp.y;global.lv_talent_rank=talent_rank("g_focus");talent_grant(1);}
             if(global.lv_menu_wait==4)global.lv_mouse_press=mb_left;
-            if(global.lv_menu_wait==2){lv_check(talent_rank("g_scav")==global.lv_talent_rank+1,"title talent screen: a click on an orb learns the talent");global.lv_gx=-100;global.lv_gy=-100;}
+            if(global.lv_menu_wait==2){lv_check(talent_rank("g_focus")==global.lv_talent_rank+1,"title talent screen: a click on an orb learns the talent");global.lv_gx=-100;global.lv_gy=-100;}
         }
         if(global.lv_menu_wait>0)return;
         global.lv_stage=0;
@@ -67,9 +67,9 @@ function lv_menu_tick() {
             savegame_delete(2);var s2=savegame_select(2);s2.xp=4321;s2.runs=3;s2.cleared=2;s2.dirty=true;savegame_write();
             global.save=undefined;var s3=savegame_select(2),pk=savegame_peek(2);
             lv_check(s3.slot==2 && s3.xp==4321 && s3.runs==3 && s3.cleared==2 && pk.exists && pk.level==savegame_level_of(4321) && pk.cleared==2 && !savegame_peek(3).exists,"a save game is written and read back from its file; another slot stays empty");
-            global.selected_character="Sword";talent_reset_run();talent_grant(1,"",true);var inv=talent_invest("g_scav");
+            global.selected_character="Sword";talent_reset_run();talent_grant(1,"",true);var inv=talent_invest("g_focus");
             talent_reset_run();
-            lv_check(inv && talent_rank("g_scav")==1 && global.talent_points==savegame_points_total()-1,"talents of the save game are saved at once and loaded again; points follow the account level");
+            lv_check(inv && talent_rank("g_focus")==1 && global.talent_points==savegame_points_total()-1,"talents of the save game are saved at once and loaded again; points follow the account level");
             talent_respec();savegame_delete(2);
             lv_check(!savegame_peek(2).exists && !file_exists(savegame_talent_file()),"deleting a save game removes its files");
             global.save_persist_override=false;global.talent_persist_override=false;global.save=undefined;talent_reset_run();
