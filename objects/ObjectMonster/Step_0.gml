@@ -1,7 +1,7 @@
 depth = -y;
 if (global.game_paused) exit;
-if(variable_instance_exists(id,"boss_twin") && boss_twin){if(!instance_exists(boss_owner)){instance_destroy();exit;}hp=boss_owner.hp;max_hp=boss_owner.max_hp;exit;}
-if(variable_instance_exists(id,"boss_minion") && boss_minion){bv2_minion_step(id,min(.05,max(0,delta_time/1000000)));exit;}
+if(self.boss_twin){if(!instance_exists(boss_owner)){instance_destroy();exit;}hp=boss_owner.hp;max_hp=boss_owner.max_hp;exit;}
+if(self.boss_minion){bv2_minion_step(id,min(.05,max(0,delta_time/1000000)));exit;}
 
 var player_distance = 1000000000;
 var moving_to_player = false;
@@ -9,7 +9,8 @@ if(instance_exists(ObjectPlayer)) {
     player_distance=point_distance(x,y,ObjectPlayer.x,ObjectPlayer.y);
     moving_to_player=true;
 }
-if(self.dormant || guardian_near())guardian_hold();else enemy_pursue(); // a resting guard group stands, a guardian stops before the hero (scripts/guardians)
+var cr=global.enemy_cull,step_k=(x>cr.left && x<cr.right && y>cr.top && y<cr.bottom+cull_extra) ? 1 : enemy_step_k(); // in the drawing area every frame; outside it a plain walker rests one frame (0) and moves two the next (2): scripts/gameplay
+if(self.dormant || guardian_near())guardian_hold();else if(step_k>0)enemy_pursue(step_k); // a resting guard group stands, a guardian stops before the hero (scripts/guardians)
 
 if (burn_time > 0) {
     var burn_actual=min(max(0,hp),burn_dps / room_speed);hp-=burn_actual;
@@ -23,7 +24,7 @@ if (damage_number_timer > 0) {
 }
 
 // training dummy of the test room: counts what it takes, never dies, never attacks (scripts/test_room)
-if(variable_instance_exists(id,"troom_dummy") && troom_dummy){troom_dummy_step(min(.1,max(0,delta_time/1000000)));exit;}
+if(self.troom_dummy){troom_dummy_step(min(.1,max(0,delta_time/1000000)));exit;}
 // Monster stirbt, wenn HP <= 0
 if (hp <= 0) {
     // Explicit self: the bare name resolves to the master_skeleton script asset (always truthy).
@@ -47,7 +48,7 @@ if (hp <= 0) {
 if(self.dormant){guardian_dormant_step(min(.05,max(0,delta_time/1000000)));exit;} // resting or rising (scripts/guardians)
 if(self.foe_heavy_on && foe_heavy_step(id,min(.05,max(0,delta_time/1000000))))exit; // its heavy strike (scripts/foe_heavy)
 if(self.elite && elite_step(id,min(.05,max(0,delta_time/1000000))))exit; // paused frames left above
-if(self.master_skeleton){master_skeleton_step(min(.05,max(0,delta_time/1000000)));exit;}
+if(self.master_skeleton){if(step_k>0)master_skeleton_step(min(.05,max(0,delta_time/1000000))*step_k);exit;}
 
 var monster_action = "idle";
 if (moving_to_player) monster_action = (player_distance <= 40) ? "attack" : "walk";

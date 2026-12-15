@@ -64,7 +64,7 @@ function vh_api_checks(_actor) {
         with (e) {var rx = x, s = enemy_hitstop_begin(); ok_pic = is_struct(s) && abs(x - hitstop_x) <= 1 && image_index == hitstop_img; enemy_hitstop_end(s); ok_back = x == rx;}
         vh_check(hs_set && ok_pic && ok_back, "hitstop: a sword hit freezes the enemy picture for 2 frames and restores the real state");
         var m = instance_create_layer(pl.x - 60, pl.y, "Instances", ObjectMonster); global.selected_character = "Mage"; hit_reaction(m, pl, 0);
-        vh_check(!variable_instance_exists(m, "hitstop_t"), "hitstop: never for the arcanist's magic base weapon");
+        vh_check(m.hitstop_t <= 0, "hitstop: never for the arcanist's magic base weapon"); // every enemy has the field since 15.12.2026
         global.selected_character = keep; with (e) instance_destroy(); with (m) instance_destroy();
     }
 }

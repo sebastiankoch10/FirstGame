@@ -4,6 +4,11 @@ updated: 2026-12-15
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-15 · Claude · Gegner ohne Existenzprüfungen, ferne Gegner seltener (Teil 2 des Auftrags)
+- `ObjectMonster` legt die Felder an, die vorher je Bild per `variable_instance_exists` gesucht wurden; außerhalb der Zeichenfläche rechnet ein einfacher Läufer jedes zweite Bild mit doppeltem Schritt (`enemy_step_k`). Messung im direkten Vergleich (gleiche Sitzung): je Gegner und Bild etwa 1–2 µs weniger (`enemy_reaction_step` 1,7 → 1,2 µs, `ObjectMonster` Draw 15,2 → 14,5 µs), bei 190 Gegnern 0,2–0,5 ms je Bild, kleiner als die Laufschwankung; in `horde` und `rare_salvo` stehen alle Gegner in der Zeichenfläche, dort greift die Fern-Regel nicht (rechnerisch spart ein ferner Läufer etwa 16 µs je Bild). `rare_salvo` bleibt FAIL (95 % ≤ 43,7 ms, vorher 45,4 ms; Grenze 33,4 ms).
+- Geändert: `ObjectMonster` (Create, Step, Draw), `gameplay`, `combat_feedback`, `level_worlds`, `world3d` (`w3_nav_dir` mit `_k`), `spell` (Einmal-Treffer prüft den Wert), `telemetry_injections.py` (Anker `enemy_pursue(_k=1)`), `boss_harness`, `visual_harness`, `feature_harness` (Prüfung der fernen Läufer); Doku: Gegner & Spawns, Welt 3D, DECISIONS, Bugs & Ideen.
+- Tests (saubere Kopie): Kompilieren PASS; Stufe 3 PASS: docs, effects, anchors, static, regression 628, feature 1516, boss 423, level 46, visual 42, world 175; Prüfer `qa` ohne offenen Befund (die neue Prüfung „ferne Läufer“ fand den Fehler in `w3_nav_dir`, behoben).
+
 ### 2026-12-15 · Claude · Fenster je Auto-Hit (Teil 1 des Auftrags)
 - Shift auf Auto-Hit 7, 8 oder 9 erklärt jetzt genau diesen Hit, in jeder Klasse (vorher Hit 6). Regen, Novae, Folge, Abschluss-Hits und Makellos stehen mit den Zahlen der Angriffe im Fenster.
 - Geändert: `talents` (`talent_hit_detail`), `feature_harness`; Doku: Talente, Bugs & Ideen (Punkt 10 erledigt).
@@ -133,11 +138,3 @@ updated: 2026-12-15
 ### 2026-12-14 · Codex · Bossauswahl und Ideensammlung
 - Alle 15 Ideen in [[Boss-Design]] erhalten; Auswahl und Reihenfolge 02 → 04 → 14 → 07 → 11 festgehalten. Kein Bau begonnen.
 - Dateien: `docs/Design/Boss-Design.md`, `docs/DECISIONS.md`, `docs/HANDOFF.md`, `docs/LOG.md`.
-
-### 2026-12-14 · Codex · 15 Bosskonzepte zur Auswahl
-- 15 einzelne, nummerierte Konzeptbilder mit dem eingebauten Imagegen-Werkzeug erzeugt; noch keine Auswahl und kein Einbau.
-- Dateien: `FirstGame_ArtPack/bosses/selection_concepts_2026-12-14/*.png`, `docs/HANDOFF.md`, `docs/LOG.md`. Tests: NOT RUN (reine Konzeptauswahl).
-
-### 2026-12-14 · Claude · K63 Klänge aus echten Aufnahmen: Auftrag und Plan eingetragen
-- Auftrag des Nutzers vom 14.12. und der vorgelegte Plan stehen in [[Roadmap & Vertical Slice]] K63; nichts gebaut, nichts heruntergeladen. Dazu der Nachtrag Blitzschneise (Tabelle in [[Formen & Elemente]]).
-- Dateien: `docs/Design/Roadmap & Vertical Slice.md`, `docs/HANDOFF.md`, `docs/LOG.md`.

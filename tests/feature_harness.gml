@@ -1151,6 +1151,16 @@ function ft_controller_tick() {
             var ewR=horde_block_r(pl,ew),ew0=point_distance(ew.x,ew.y,pl.x,pl.y);with(ew)repeat(120)enemy_pursue();
             var ew1=point_distance(ew.x,ew.y,pl.x,pl.y),ew_touch=point_distance(pl.x,pl.y-10,ew.x,ew.y-10)<=pl.contact_radius+ew.contact_radius;
             ft_check(ew0-ew1>30 && ew1>=ewR-1 && ew_touch,"an enemy walks up and stops at the hero's body: it still touches him but does not walk into him ("+string(ew0)+" -> "+string(ew1)+", stop "+string(ewR)+")");
+            // far walkers (perf 15.12.2026): outside the drawing area a plain walker steps every second frame twice as far
+            var fcr=global.enemy_cull,fsd=pl.x>room_width/2 ? -1 : 1,fx0=fsd>0 ? fcr.right+300 : fcr.left-300,fgoal=global.ab3_goal_on;global.ab3_goal_on=false;
+            // one walker, the same start and state for both runs (the spawn picks a role and speed; scenery and the way
+            // field depend on the place); an odd separation_phase is the case a doubled step once kept from the way field
+            var fa=population_spawn_enemy_base(fx0,pl.y),fk0=-1,fk1=-1,fk_el=-1,fxa=0,fya=0;
+            with(fa){damage=0;forest_role="";foe_heavy_on=false;fk0=enemy_step_k();fk1=enemy_step_k();self.elite=true;fk_el=enemy_step_k();self.elite=false;
+                x=fx0;y=pl.y;chase_vx=0;chase_vy=0;sep_x=0;sep_y=0;separation_phase=1;nav_t=0;nav_dir=-1;repeat(60)enemy_pursue(1);fxa=x;fya=y;
+                x=fx0;y=pl.y;chase_vx=0;chase_vy=0;sep_x=0;sep_y=0;separation_phase=1;nav_t=0;nav_dir=-1;repeat(30)enemy_pursue(2);}
+            var fda=point_distance(fx0,pl.y,fxa,fya),fdb=point_distance(fx0,pl.y,fa.x,fa.y),fgap=point_distance(fxa,fya,fa.x,fa.y);with(fa)instance_destroy();global.ab3_goal_on=fgoal;
+            ft_check(fk0+fk1==2 && fk0*fk1==0 && fk_el==1 && fda>20 && fgap<fda*.1,"far walkers: outside the drawing area a plain walker rests one frame and moves two the next, an elite every frame; 60 frames end at the same place ("+string(fda)+" / "+string(fdb)+", apart "+string(fgap)+")");
             var es=population_spawn_enemy_base(pl.x-220,pl.y);es.damage=0;es.max_hp=50000;es.hp=50000;
             var kseq=pl.weapon_seq,kwe=pl.weapon_element,sam=global.selected_character=="Samurai";global.rx_hit=undefined;pl.weapon_element=-1;
             pl.weapon_seq=1;es.stun_lockout=0;es.hit_stun=0;apply_attack_damage(es,1,pl,0);var st_plain=es.hit_stun;

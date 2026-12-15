@@ -36,4 +36,9 @@ foe_heavy_on=false;fh_state=undefined;fh_cd=0; // heavy strike of elites, guards
 dormant=false;guardian_kind="";guardian_of=noone;guardian_wake_t=-1;rest_hp=0;run_guard=false;cull_extra=0; // guard places: resting group and its guardian (scripts/guardians)
 rx_el=-1;rx_until=0;elem_frozen_until=0;rx_pop=0;rx_pop_el=-1;frz_img=-1;rx_fx_n=0; // spell state, freeze and the moment a finisher uses it up (scripts/reactions, enemy_draw)
 fm_lift=0;fm_lift_until=0; // height the Sturmfalke carries it at, and until when (scripts/form_beschwoerung; Draw)
+// set later by their systems, read every frame as plain fields (perf 15.12.2026; before, variable_instance_exists in
+// every Step and Draw): twin and brood of a boss (boss_framework_v2, boss_hazards_v2), dummy of the test room, hitstop
+// (combat_feedback; -1 keeps the lockout test "<= -0.1" of a fresh enemy as it was)
+boss_twin=false;boss_minion=false;boss_owner=noone;troom_dummy=false;hitstop_t=-1;
+motion_init=false;far_tick=irandom(1); // enemy_motion_offset picks its profile once; half rate far outside the view (enemy_step_k)
 if(self.master_skeleton)master_skeleton_init();

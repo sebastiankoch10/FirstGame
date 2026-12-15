@@ -23,7 +23,7 @@ def apply_injections(code, path):
         # 07.12.2026: an unharmed bot (--god) still loses its flawless charges and its sequence when struck, as a player
         # would; before, the endless flawless discharge inflated its damage (K33 note)
         code = _replace(code, 'if(dev_cheats().god)return false; // test helper of the options tab', 'if(dev_cheats().god){if(variable_global_exists("qa_god") && global.qa_god)combo_on_hit(_pl);return false;}')
-        code = _replace(code, 'function enemy_pursue() {', 'function enemy_pursue() {\n    if(variable_global_exists("qa_bench_freeze") && global.qa_bench_freeze){speed=0;hit_stun=max(0,hit_stun-1/60);stun_lockout=max(0,stun_lockout-1/60);if(slow_time>0)slow_time--;if(shock_time>0)shock_time--;return;}')
+        code = _replace(code, 'function enemy_pursue(_k=1) {', 'function enemy_pursue(_k=1) {\n    if(variable_global_exists("qa_bench_freeze") && global.qa_bench_freeze){speed=0;hit_stun=max(0,hit_stun-1/60);stun_lockout=max(0,stun_lockout-1/60);if(slow_time>0)slow_time--;if(shock_time>0)shock_time--;return;}')
     elif p.endswith("scripts/spell/spell.gml"):
         code = _replace(code, '    run_stats_damage(_sid,hp_before-_target.hp);', '    qa_damage_out(_target,actual_damage,_source,_sid,hp_before,_target.hp,critical);\n    run_stats_damage(_sid,hp_before-_target.hp);')
         code = _replace(code, '    array_push(_projectile.hit_targets,_target.id);', '    qa_projectile_impact(_projectile);\n    array_push(_projectile.hit_targets,_target.id);')

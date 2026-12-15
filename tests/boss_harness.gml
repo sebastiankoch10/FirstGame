@@ -134,7 +134,7 @@ function bh_controller_tick() {
     global.bh_frame++;
     if(variable_global_exists("bh_roll") && global.bh_roll && global.bh_frame>global.bh_roll_at)global.bh_roll=false; // one frame of the roll key
     if(variable_global_exists("boss_test") && is_struct(global.boss_test))global.boss_test.invulnerable=true;
-    pl.hp=pl.max_hp;with(ObjectMonster)if(!variable_instance_exists(id,"boss_twin") && !variable_instance_exists(id,"boss_minion"))instance_destroy();
+    pl.hp=pl.max_hp;with(ObjectMonster)if(!self.boss_twin && !self.boss_minion)instance_destroy(); // every enemy has both fields since 15.12.2026
     if(run[2]=="court"){
         if(instance_exists(b))bh_court_tick(b,pl,dt);
         else if(global.bh_frame>120){bh_check(false,run[0]+" missing in court test");bh_next_run();}

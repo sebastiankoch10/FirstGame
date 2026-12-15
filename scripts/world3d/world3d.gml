@@ -679,10 +679,11 @@ function w3_nav_step() {
 /// Straight while no detour is needed (the field counts as many steps as there are cells between them) and the
 /// ground ahead is free. Once on the field an enemy stays on it until the line to the hero is free over the
 /// cells, so it never turns back into the wall it is walking round (nav_dir<0: straight since the last test).
-function w3_nav_dir(_e,_dir) {
-    if(_e.nav_t>0){_e.nav_t--;return _e.nav_dir;}
+/// _k: frames this call stands for (2 for a far walker, enemy_step_k): its separation_phase moves in steps of _k.
+function w3_nav_dir(_e,_dir,_k=1) {
+    if(_e.nav_t>0){_e.nav_t-=_k;return _e.nav_dir;}
     var on=_e.nav_dir>=0;
-    if((_e.separation_phase mod 4)!=0)return on ? _e.nav_dir : _dir;
+    if((_e.separation_phase mod 4)>=_k)return on ? _e.nav_dir : _dir;
     var N=global.w3.nav,C=W3_NAV_CELL,cols=N.cols,rows=N.rows,c=clamp(floor(_e.x/C),0,cols-1),r=clamp(floor((_e.y-6)/C),0,rows-1);
     var dist=N.dist,block=N.block,own=dist[r*cols+c];
     if(own==0){_e.nav_dir=-1;return _dir;} // in the cell of the hero

@@ -319,19 +319,31 @@ global.enemy_cull={left:-1000000000,top:-1000000000,right:1000000000,bottom:1000
 global.enemy_shadow_spr=-2;global.enemy_shadow_col=make_color_rgb(5,10,20);
 function enemy_cull_step() {global.enemy_cull=combat_view_rect(-96);global.enemy_shadow_spr=-2;} // shadow sprite: looked up by the first enemy drawn
 function enemy_on_screen(_x,_y) {var r=global.enemy_cull;return _x>r.left && _x<r.right && _y>r.top && _y<r.bottom;}
-function enemy_pursue() {
+/// Outside the drawing area (global.enemy_cull: the view plus 96, where ObjectMonster Draw stops drawing) a plain walker
+/// thinks every second frame with a doubled step (user 15.12.2026: "ferne Gegner koennten seltener rechnen"): 0 = it rests
+/// this frame, 2 = it moves two frames' worth, 1 = every frame. ObjectMonster Step tests the area itself (cheap, most
+/// enemies are inside) and asks this only for enemies outside it. Every frame still: elites, heavy strikes, guards and
+/// guardians, the forest roles (casters and the snake), and any enemy that attacks, is stunned, hurt or pushed, or while
+/// an ability steers the horde (spell_enemy_goal).
+function enemy_step_k() {
+    if(self.elite || foe_heavy_on || guardian_kind!="" || forest_role!="" || hit_stun>0 || monster_hurt_timer>0 || knock_vx!=0 || knock_vy!=0 || global.ab3_goal_on)return 1;
+    if(self.master_skeleton && skeleton_attacking)return 1;
+    far_tick=!far_tick;return far_tick ? 2 : 0;
+}
+/// Chase the hero for _k frames at once (enemy_step_k: 2 for a far walker every second frame, otherwise 1).
+function enemy_pursue(_k=1) {
     if (!instance_exists(ObjectPlayer)) {speed=0; return;}
     // Explicit movement avoids GameMaker integrating speed a second time.
     speed=0;
     var dir=point_direction(x,y,ObjectPlayer.x,ObjectPlayer.y),straight=true;
     if(global.ab3_goal_on){var goal=spell_enemy_goal(id);if(is_struct(goal)){dir=point_direction(x,y,goal.x,goal.y);straight=false;}} // after-image, golem, flight
-    if(straight && global.w3_nav_on && object_index==ObjectMonster)dir=w3_nav_dir(id,dir); // 3D level: round the walls to the hero (scripts/world3d)
+    if(straight && global.w3_nav_on && object_index==ObjectMonster)dir=w3_nav_dir(id,dir,_k); // 3D level: round the walls to the hero (scripts/world3d)
     var start_x=x,start_y=y;
-    enemy_reaction_step(min(0.05,max(0,delta_time/1000000)));
+    enemy_reaction_step(min(0.05,max(0,delta_time/1000000))*_k);
     if(object_index==ObjectMonster && (x!=start_x || y!=start_y))scenery_resolve(id,start_x,start_y); // only a push of the reaction needs it
     start_x=x;start_y=y;
     if(hit_stun>0) {chase_vx=0;chase_vy=0;if(slow_time>0)slow_time--;if(shock_time>0)shock_time--;return;}
-    if(variable_instance_exists(id,"master_skeleton") && self.master_skeleton && skeleton_attacking){chase_vx=0;chase_vy=0;return;}
+    if(self.master_skeleton && skeleton_attacking){chase_vx=0;chase_vy=0;return;}
     var pace=base_move_speed*combat_config().monster_speed*global.horde_speed_k*(slow_time>0 ? slow_factor : 1)*(shock_time>0 ? 0.8 : 1);
     // outside the view the horde rushes in (user 04.12.2026: "so richtig in die Mitte zu mir geschoben")
     if(object_index==ObjectMonster){var cv=global.enemy_cull;if(!(x>cv.left && x<cv.right && y>cv.top && y<cv.bottom))pace*=horde_config().rush;}
@@ -339,9 +351,9 @@ function enemy_pursue() {
     if (object_index==ObjectMonster) {
         // Separation every second frame in view and every fourth outside it (order 02.12.2026, twice the horde);
         // the stored push acts every frame and the low-pass below hides the step. separation_phase spreads the work.
-        separation_phase++;
+        separation_phase+=_k; // a far walker counts two frames per call: still every fourth frame
         var cr=global.enemy_cull;
-        if(separation_phase mod ((x>cr.left && x<cr.right && y>cr.top && y<cr.bottom) ? 2 : 4)==0) {
+        if(separation_phase mod ((x>cr.left && x<cr.right && y>cr.top && y<cr.bottom) ? 2 : 4)<_k) {
             // One shared list, cleared per query (same contents and order as a fresh list, no allocation per enemy and frame).
             if(!variable_global_exists("enemy_neighbors") || !ds_exists(global.enemy_neighbors,ds_type_list))global.enemy_neighbors=ds_list_create();
             var neighbors=global.enemy_neighbors;ds_list_clear(neighbors);
@@ -363,17 +375,18 @@ function enemy_pursue() {
         if (push>0) {dx+=sx/push*min(push*0.12,pace*0.3); dy+=sy/push*min(push*0.12,pace*0.3);}
     }
     // Low-pass the pursuit vector to avoid abrupt reversal/separation jitter.
-    chase_vx=lerp(chase_vx,dx,0.22); chase_vy=lerp(chase_vy,dy,0.22);
+    var lp=_k>1 ? .3916 : .22; // two frames of the low-pass: 1-(1-.22)^2
+    chase_vx=lerp(chase_vx,dx,lp); chase_vy=lerp(chase_vy,dy,lp);
     // the hero's body blocks the horde as theirs block him (user 08.12.2026): at his body an enemy stops going further
     // in, so they stand around him in a ring (horde_block)
     if(object_index==ObjectMonster){var P=ObjectPlayer,ex=x-P.x,ey=y-P.y,ed=point_distance(0,0,ex,ey);
         if(ed<horde_block_r(P,id)+2 && ed>.01){ex/=ed;ey/=ed;var dot=chase_vx*ex+chase_vy*ey;if(dot<0){chase_vx-=dot*ex;chase_vy-=dot*ey;}}}
-    x=clamp(x+chase_vx,12,room_width-12); y=clamp(y+chase_vy,12,room_height-12);
+    x=clamp(x+chase_vx*_k,12,room_width-12); y=clamp(y+chase_vy*_k,12,room_height-12);
     // every enemy respects the same footprints as the player
     if(object_index==ObjectMonster)scenery_resolve(id,start_x,start_y);
     if(array_length(global.spell_pillars)>0)spell_pillars_push(id); // ice pillars of the frost nova stand like walls
-    if (slow_time>0) slow_time--;
-    if (shock_time>0) shock_time--;
+    if (slow_time>0) slow_time=max(0,slow_time-_k);
+    if (shock_time>0) shock_time=max(0,shock_time-_k);
 }
 function enemy_draw(_scale,_boss) {
     // Status illumination is batched by atmosphere_draw, without per-enemy blend passes.

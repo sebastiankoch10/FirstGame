@@ -130,9 +130,9 @@ function enemy_motion_profile(_kind) {
 /// instance (perf run 26.11.: 150 enemies left only ~6 % headroom; a struct per enemy and frame was avoidable).
 function enemy_motion_offset() {
     motion_dx=0;motion_dy=0;
-    if(!variable_instance_exists(id,"motion_pr")) {
-        motion_pr=undefined;motion_forest=false;
-        if(variable_instance_exists(id,"master_skeleton") && self.master_skeleton){motion_pr=enemy_motion_profile("forest_"+skeleton_role);motion_forest=true;} // strike window .20-.36 s
+    if(!motion_init) { // once per enemy (ObjectMonster Create sets the flag)
+        motion_init=true;motion_pr=undefined;motion_forest=false;
+        if(self.master_skeleton){motion_pr=enemy_motion_profile("forest_"+skeleton_role);motion_forest=true;} // strike window .20-.36 s
     }
     var pr=motion_pr;if(!is_struct(pr))return;
     var wu=.2,se=.36;

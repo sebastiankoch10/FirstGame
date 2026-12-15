@@ -85,9 +85,9 @@ function enemy_hitstop_begin() {
 }
 function enemy_hitstop_end(_s) {if(is_struct(_s)){x=_s.x;y=_s.y;image_index=_s.img;}}
 function enemy_reaction_step(_dt) {
-    if(!variable_instance_exists(id,"hit_stun")) {hit_stun=0;stun_lockout=0;knock_vx=0;knock_vy=0;}
+    // only ObjectMonster calls it (enemy_pursue, guardian_hold): its Create sets every field read here (perf 15.12.2026)
     hit_stun=max(0,hit_stun-_dt);stun_lockout=max(0,stun_lockout-_dt);
-    if(variable_instance_exists(id,"hitstop_t"))hitstop_t-=_dt; // visual hitstop timer (runs to -0.1: short lockout)
+    hitstop_t-=_dt; // visual hitstop timer (runs to -0.1: short lockout)
     // Perf 02.12.2026 (twice the horde): no knockback, nothing to move; a push under 0.5 px/s ends (invisible).
     if(knock_vx==0 && knock_vy==0)return;
     x=clamp(x+knock_vx*_dt,12,room_width-12);y=clamp(y+knock_vy*_dt,12,room_height-12);
