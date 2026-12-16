@@ -27,7 +27,7 @@ function qa_elite_died(_e) {
 function qa_stat(_sid,_stage=0) {
     var key=_sid==0 ? "weapon_"+string(_stage) : "s"+string(_sid),source_stats=global.qa_metrics.sources;
     if(!variable_struct_exists(source_stats,key))variable_struct_set(source_stats,key,{sid:_sid,stage:_stage,damage:0,attempted:0,overkill:0,
-        normal_damage:0,boss_damage:0,dot_damage:0,hits:0,critical_hits:0,kills:0,casts:0,
+        normal_damage:0,boss_damage:0,elite_damage:0,dot_damage:0,hits:0,critical_hits:0,kills:0,casts:0,
         projectiles:0,projectiles_hit:0,projectiles_expired_without_hit:0,healing:0});
     return variable_struct_get(source_stats,key);
 }
@@ -44,7 +44,7 @@ function qa_damage_out(_target,_amount,_source,_sid,_before,_after,_critical=fal
     var actual=max(0,_before-_after),s=qa_stat(_sid,_stage),m=global.qa_metrics;
     m.damage_out+=actual;m.attempted_out+=_amount;m.overkill+=max(0,_amount-actual);m.hits_out++;
     s.damage+=actual;s.attempted+=_amount;s.overkill+=max(0,_amount-actual);s.hits++;
-    if(boss_is_actor(_target))s.boss_damage+=actual;else s.normal_damage+=actual;
+    if(boss_is_actor(_target))s.boss_damage+=actual;else {s.normal_damage+=actual;if(instance_exists(_target) && variable_instance_exists(_target,"elite") && _target.elite)s.elite_damage+=actual;} // elites: spell bench 16.12.2026
     if(_dot)s.dot_damage+=actual;
     if(_critical){s.critical_hits++;m.critical_hits++;}
     if(_before>0 && _after<=0){s.kills++;m.kills++;}

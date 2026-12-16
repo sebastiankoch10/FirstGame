@@ -17,6 +17,7 @@ function qa_menu_tick() {
     // clocks). Keep the native room at60Hz; accelerate only by batching ticks.
     game_set_speed(60,gamespeed_fps);
     if(global.qa_mode!="fixture")draw_enable_drawevent(false);
+    if(global.qa_mode=="bench")qa_bench_init(); // spell bench (16.12.2026)
     menu_mode="main";menu_activate(0);menu_activate(0);menu_activate(0);
 }
 function qa_key(_key) {
@@ -275,6 +276,8 @@ function qa_bot_step(_policy) {
     qa_bot_apply_plan();
 }
 function qa_resolve_choice() {
+    if(global.qa_mode=="bench" && !global.game_over && (global.levelup_active || global.chest_collected)){qa_choice_close();return;} // the bench keeps its one ability
+    if(global.qa_mode=="bench")return;
     if(variable_global_exists("talent_points") && global.talent_points>0 && !global.game_over)talent_bot_invest(true); // bots spend talent points deterministically, class and general tree in turn
     // a lost life (three lives since 01.12.2026) pauses the game on the talent tab until the player goes on: the bot
     // spends its points (above) and goes on like a player (03.12.2026; before, the run froze there and ended "stalled")
@@ -311,6 +314,9 @@ function qa_resolve_choice() {
         var te=T[min(array_length(T)-1,floor(qa_bot_random()*array_length(T)))];if(!fm_give(te,F[k]))continue;
         element_orb_spend(F[k]);array_push(global.qa_choices,{seconds:global.round_seconds,level:global.current_level,offered:[],chosen:te.id,pick:"el"+string(F[k])});
     }
+    qa_choice_close();
+}
+function qa_choice_close() {
     global.choice_open=false;global.choice_mouse_armed=false;global.chest_collected=false;global.levelup_active=false;global.game_paused=false;
     instance_activate_all();global.pause_initialized=false;global._ui_hover_index=-1;global.start_choice_pending=false;
     global.next_levelup_time=global.round_seconds+progression_config().min_gap;ObjectPlayer.mouse_move_armed=false;ObjectPlayer.menu_input_guard=1;apply_passives(ObjectPlayer);
@@ -318,7 +324,7 @@ function qa_resolve_choice() {
 function qa_world_tick() {
     global.qa_inside_tick=true;qa_resolve_choice();
     if(global.game_over){global.qa_inside_tick=false;return;}
-    qa_bot_step(global.qa_policy);
+    qa_bot_step(global.qa_policy);if(global.qa_mode=="bench")qa_bench_walk();
     with(ObjectController)qa_controller_production_step();
     with(ObjectPlayer)event_perform(ev_step,0);
     if(!global.qa_isolated_boss)with(ObjectSpawner)event_perform(ev_step,0);
@@ -394,6 +400,7 @@ function qa_export(_complete,_reason) {
 function qa_controller_tick() {
     if(!variable_global_exists("qa_started"))return;
     if(global.qa_mode=="boss"){qa_boss_suite_step();return;}
+    if(global.qa_mode=="bench"){qa_bench_step();return;}
     if(!global.qa_run_ready){var classes=["Sword","Mage","Ranger","Samurai"],personas=["beginner","average","experienced"],index=global.qa_run_index;
         if(global.qa_mode=="career")qa_reset(global.qa_career.class_name,global.qa_seedstart+index,global.qa_career.persona);
         else {var chosen_class=global.qa_mode=="validation" ? global.qa_probe_class : classes[index mod 4];
@@ -443,4 +450,97 @@ function qa_fixture_step() {
 function qa_capture_draw() {
     if(!variable_global_exists("qa_capture_ready") || !global.qa_capture_ready)return;
     if(surface_exists(application_surface)){surface_save(application_surface,"qa-mc-capture-collision-fixture.png");global.qa_capture_ready=false;}
+}
+/// Spell bench (16.12.2026, user: "Alle Zauber messen und gucken, dass alle ungefaehr gleich stark sind"). One job = one
+/// ability alone at one rank: the bot plays the forest at a fixed minute with the real spawner and its own auto hits,
+/// without talents, equipment, rewards, level-ups, bosses and guard places. Instead of the elites of the schedule one
+/// elite without traits and with endless life stays in the field (the single target: abilities that seek the strongest
+/// find it, and its damage per second is the elite value). The hero is refilled below half his life, so the damage he
+/// takes stays measurable and heals have room. The hero walks a fixed circle (-qa_path=circle, radius -qa_radius) or
+/// stands (-qa_path=stand) instead of the free bot steering: with free steering one run of an ability was surrounded and
+/// the next ran ahead of the horde, and the damage of the same ability differed fivefold (probe 16.12.2026). Jobs: -qa_jobs=sid:rank:variant:class:minute:level:seed;...
+/// (variant a or b is the change taken at the choice ranks 3, 6 and 9, "-" none; sid 0 = no ability, the baseline);
+/// -qa_warm / -qa_span seconds before and of the measurement. One QA_MC_ROW per job (QA/tools/run_spell_bench.py).
+function qa_bench_init() {
+    var parts=string_split(qa_arg("jobs",""),";"),L=[];
+    for(var i=0;i<array_length(parts);i++){if(parts[i]=="")continue;var f=string_split(parts[i],":");
+        array_push(L,{sid:real(f[0]),rank:real(f[1]),variant:f[2],class_name:f[3],minute:real(f[4]),level:real(f[5]),seed:real(f[6])});}
+    global.qa_bench={path:qa_arg("path","circle"),radius:real(qa_arg("radius","150")),roll:real(qa_arg("roll","0")),cx:0,cy:0,jobs:L,index:0,warm:round(real(qa_arg("warm","20"))*60),span:round(real(qa_arg("span","100"))*60),job:undefined,t:0,a:undefined,ctl:undefined,refills:0,deaths:0,wall:0};
+}
+function qa_bench_snap() {
+    var m=global.qa_metrics;
+    return {sources:variable_clone(m.sources),damage_in:m.damage_in,hits_in:m.hits_in,damage_out:m.damage_out,kills:m.kills,healing:m.healing,seconds:m.seconds};
+}
+function qa_bench_start(_job) {
+    qa_reset(_job.class_name,_job.seed,"average");
+    global.qa_inside_tick=true;
+    var B=global.qa_bench,pl=ObjectPlayer;
+    global.round_seconds=_job.minute*60;global.elite_next=global.round_seconds+elite_gap(global.round_seconds)*.5;
+    for(var i=0;i<array_length(global.boss_spawned);i++)global.boss_spawned[i]=true; // no boss: they keep their values (user 16.12.2026)
+    global.elite_run=global.run_token;global.elite_next=1000000000;B.elite=noone;B.elite_spawns=0;qa_bench_elite(); // no elites of the schedule, one lasting elite
+    global.active_spells=[];global.passive_spells=[];spell_variant_reset();
+    if(_job.sid>0){repeat(_job.rank)learn_spell(_job.sid);if(_job.variant=="a" || _job.variant=="b")for(var r=3;r<=_job.rank;r+=3)spell_variant_set(_job.sid,r,_job.variant);}
+    global.current_level=_job.level;apply_passives(pl);pl.hp=pl.max_hp;global.qa_min_hp=pl.hp;
+    B.cx=pl.x;B.cy=pl.y-B.radius;B.job=_job;B.t=0;B.a=undefined;B.ctl={samples:0,near:0,slow:0,hard:0,knock:0,enemies:0,elites:0};B.refills=0;B.deaths=0;B.wall=get_timer();
+    global.qa_inside_tick=false;
+}
+/// Every tick: nothing that changes the hero or the enemies besides the ability (no particles, so no experience and no
+/// element orbs; no chests, orbs, equipment, places of the map), the level of the job, life refilled below half.
+function qa_bench_clean() {
+    with(ObjectElementParticle)instance_destroy();with(ObjectChest)instance_destroy();with(ObjectMagnetOrb)instance_destroy();
+    if(variable_global_exists("equipment_drops"))global.equipment_drops=[];
+    var p=run_progress();for(var i=0;i<array_length(p.pois);i++){var o=p.pois[i];if(!o.found){o.found=true;o.done=true;}}
+    var B=global.qa_bench,pl=ObjectPlayer;qa_bench_elite();
+    if(global.current_level!=B.job.level){global.current_level=B.job.level;apply_passives(pl);}
+    if(pl.hp<pl.max_hp*.5){pl.hp=pl.max_hp;B.refills++;}
+    if(!global.game_over && run_life_pending() && global.game_paused){instance_activate_all();global.game_paused=false;global.normal_pause_active=false;global.pause_initialized=false;run_life_resume_step();B.deaths++;}
+}
+/// Steering of the bench: the bot's aim stays (nearest enemy), the walk is the fixed path, no jumps, rolls only with -qa_roll.
+function qa_bench_walk() {
+    var B=global.qa_bench,pl=ObjectPlayer;global.qa_jump=false;global.qa_dodge=false;global.qa_mobility_plan=undefined;
+    if(B.roll>0 && B.t mod round(B.roll*60)==0)global.qa_dodge=true; // passive abilities of the roll (Schritt): a roll every -qa_roll seconds
+    if(B.path!="circle"){global.qa_xaxis=0;global.qa_yaxis=0;return;}
+    var a=point_direction(B.cx,B.cy,pl.x,pl.y)+40,gx=B.cx+lengthdir_x(B.radius,a),gy=B.cy+lengthdir_y(B.radius,a),dir=point_direction(pl.x,pl.y,gx,gy);
+    global.qa_xaxis=round(lengthdir_x(1,dir));global.qa_yaxis=round(lengthdir_y(1,dir));
+}
+/// The lasting elite: spawned 220 px from the hero (again when it is gone, e.g. carried off), its life topped up.
+function qa_bench_elite() {
+    var B=global.qa_bench,pl=ObjectPlayer;
+    if(instance_exists(B.elite) && B.elite.hp>0){if(B.elite.hp<5000000)B.elite.hp=10000000;return;}
+    var e=population_spawn_enemy_base(pl.x+220,pl.y);if(!instance_exists(e))return;
+    elite_force(e,[]);e.max_hp=10000000;e.hp=e.max_hp;B.elite=e;B.elite_spawns++;
+}
+/// Control near the hero (320 px), every 6 ticks: enemies held (frozen, stunned), slowed, thrown back.
+function qa_bench_sample() {
+    var C=global.qa_bench.ctl,pl=ObjectPlayer,now=global.round_seconds;C.samples++;
+    with(ObjectMonster)if(hp>0) {
+        C.enemies++;if(self.elite){C.elites++;continue;}
+        if(point_distance(x,y,pl.x,pl.y)>320)continue;
+        C.near++;
+        if(elem_frozen_until>now || hit_stun>0)C.hard++;else if(slow_time>0)C.slow++;
+        if(abs(knock_vx)+abs(knock_vy)>.5)C.knock++;
+    }
+}
+function qa_bench_export() {
+    var B=global.qa_bench,j=B.job,pl=ObjectPlayer,b=qa_bench_snap(),a=is_struct(B.a) ? B.a : b;
+    var row={bench:true,sid:j.sid,rank:j.rank,variant:j.variant,class_name:j.class_name,minute:j.minute,level:j.level,seed:j.seed,
+        warm:B.warm/60,span:max(0,B.t-B.warm)/60,complete:!global.game_over && B.t>=B.warm+B.span,a:a,b:b,control:B.ctl,refills:B.refills,deaths:B.deaths,elite_spawns:B.elite_spawns,
+        spells:global.active_spells,variants:global.spell_variant,max_hp:pl.max_hp,power:pl.player_power,
+        values:j.sid>0 ? spell_v2_values(j.sid,j.rank) : undefined,wall_seconds:(get_timer()-B.wall)/1000000};
+    show_debug_message("QA_MC_ROW "+json_stringify(row));
+}
+function qa_bench_step() {
+    var B=global.qa_bench;
+    if(!is_struct(B.job)) {
+        if(B.index>=array_length(B.jobs)){show_debug_message("QA_MC_DONE "+json_stringify({mode:"bench",jobs:B.index}));game_end();return;}
+        qa_bench_start(B.jobs[B.index]);
+    }
+    for(var i=0;i<global.qa_batch;i++) {
+        qa_world_tick();
+        global.qa_inside_tick=true;qa_bench_clean();B.t++;
+        if(B.t==B.warm)B.a=qa_bench_snap();
+        if(B.t>B.warm && B.t mod 6==0)qa_bench_sample();
+        global.qa_inside_tick=false;
+        if(global.game_over || B.t>=B.warm+B.span){qa_bench_export();B.job=undefined;B.index++;return;}
+    }
 }

@@ -4,6 +4,11 @@ updated: 2026-12-16
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-16 · Claude · Messszene der Fähigkeiten (Teil 1 des Balancing-Auftrags)
+- Jede Fähigkeit allein in einer festen Bot-Szene messen: Wald, echter Spawner, ein dauerhafter Elitegegner, Rang 1 und 9; Schaden an Horde und Elite, Kontrolle, Heilung; Faktoren je Fähigkeit nach `tests/tools/spell_balance.json` ([[Tests & QA]] „Messung der Fähigkeiten“).
+- Dateien: `QA/tools/native_mc_harness.gml` (`qa_bench_*`), `QA/tools/qa_telemetry.gml` (`elite_damage`), `QA/tools/run_spell_bench.py`, `QA/tools/analyze_spell_bench.py`, Doku.
+- Tests: zusammen mit Teil 2 in einer sauberen Kopie ohne Codex' offene Änderungen (nächster Eintrag).
+
 ### 2026-12-16 · Claude · Balancing der Fähigkeiten nach dem Spieltest
 - Nutzer: kürzere Abklingzeiten, auf Rang 9 etwa ein halbes Bild, weiter rollende Kette, Welle und Fächer, einmalige Treffer stärker, Gegner unverändert. `TUNE` im Katalog-Bauer: Abklingzeiten meist halbiert (Sonnenurteil 16 → 7 s), einmalige Treffer ×1,5, Flächen auf Rang 9 270–320 px, Fächer 480 px, Kette mit mehr und längeren Sprüngen, Welle bis 648 px. Bosse nehmen je Sekunde so viel wie vorher (`boss`, `spell_boss_factor`).
 - Dateien: `tests/tools/build_spell_v2_catalog.py`, `scripts/spell_v2_catalog`, `FirstGame_ArtPack/vfx/spell_v2/catalog.json`, `scripts/spell_v2` (`spell_boss_factor`), `tests/feature_harness.gml` (Bosstest; die Regelprüfungen der Formen rechnen mit Reichweite, Radius und Sprüngen von Rang 1 wie vor dem Balancing, `ft_own_pin`); Doku [[Progression & Builds]], [[Zauber & Passiva]], [[Tests & QA]].
