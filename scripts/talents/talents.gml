@@ -418,10 +418,11 @@ function talent_reset_run() {
     if(talent_persistent())talent_load();
     talent_account_sync();
     talent_net_sync();
+    // One hint per session so the new character screen is discoverable (first: it clears the toasts, and until
+    // 15.12.2026 it cleared the note of the refund below in the same call).
+    if(!variable_global_exists("talent_hint_shown")){global.talent_hint_shown=true;global.toasts=[];feedback_toast_add("Neu: Talente und Ausruestung - Taste [T] oeffnet den Charakter",make_color_rgb(242,206,120));}
     // a save of an older net got its points back once (talent_load): say so and keep the new state
     if(variable_global_exists("talent_net_refund") && global.talent_net_refund){global.talent_net_refund=false;talent_save();feedback_toast_add("Neuer Talentbaum: alle Talentpunkte erstattet",make_color_rgb(242,206,120));}
-    // One hint per session so the new character screen is discoverable.
-    if(!variable_global_exists("talent_hint_shown")){global.talent_hint_shown=true;global.toasts=[];feedback_toast_add("Neu: Talente und Ausruestung - Taste [T] oeffnet den Charakter",make_color_rgb(242,206,120));}
 }
 function talent_rank(_id) {
     if(!variable_global_exists("talent_ranks"))return 0;

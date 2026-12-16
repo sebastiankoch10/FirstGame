@@ -1562,7 +1562,17 @@ function ft_controller_tick() {
                 rx_reset();instance_destroy(e3);instance_destroy(e4);
                 // without a weapon element nothing happens, also on a finisher
                 rx_reset();apply_attack_damage(e0,5,pl,103);pl.weapon_element=-1;pl.weapon_seq=6;apply_attack_damage(e0,5,pl,0);pl.weapon_element=keep_we;pl.weapon_seq=keep_seq;
-                ft_check(array_length(global.rx.labels)==0 && rx_status_el(e0)==2,"spells do not set each other off; a finisher without element leaves the state on (user 05.12.2026)");
+                ft_check(array_length(global.rx.labels)==0 && array_length(global.rx.pending)==0 && rx_status_el(e0)==2,"a finisher without element leaves the state on (user 05.12.2026)");
+                // since 15.12.2026 (user: the reactions are a base mechanic, not tied to nodes) a spell of another element sets
+                // the state off; the same element keeps it, one enemy reacts to spells at most every RX_SPELL_GAP s, wind on
+                // earth has no reaction and only leaves its state
+                var sf=-1,sw=-1,sea=-1;for(var i=0;i<array_length(cat);i++)if(cat[i].type==1 && !fm_is(cat[i].id)){var elx=rx_spell_element(cat[i].id);if(elx==0 && sf<0)sf=cat[i].id;if(elx==3 && sw<0)sw=cat[i].id;if(elx==4 && sea<0)sea=cat[i].id;}
+                e0.rx_spell_t=0;apply_attack_damage(e0,5,pl,103);var same=array_length(global.rx.pending)==0 && e0.rx_el==2 && e0.rx_until>global.round_seconds;
+                apply_attack_damage(e0,5,pl,sf);var sp=array_length(global.rx.pending)==1 && global.rx.pending[0].a==0 && global.rx.pending[0].b==2 && e0.rx_until==0;
+                apply_attack_damage(e0,5,pl,103);apply_attack_damage(e0,5,pl,sf);var gap=array_length(global.rx.pending)==1 && e0.rx_el==0;
+                rx_reset();e0.rx_spell_t=0;e0.rx_until=0;apply_attack_damage(e0,5,pl,sw);apply_attack_damage(e0,5,pl,sea);var nopair=array_length(global.rx.pending)==0 && e0.rx_el==4;
+                ft_check(sf>0 && sw>0 && sea>0 && same && sp && gap && nopair,"a spell of another element sets the state off (15.12.2026), the same element keeps it, one enemy reacts to spells at most every "+string(RX_SPELL_GAP)+" s, wind on earth leaves its state ("+string(same)+string(sp)+string(gap)+string(nopair)+")");
+                rx_reset();e0.rx_spell_t=0;e0.rx_until=0;
                 // a shot or a late hit area keeps the number of its auto hit (stamp), whatever the sequence does meanwhile
                 rx_reset();apply_attack_damage(e0,5,pl,103);pl.weapon_seq=4;global.rx_hit={ah_k:6,ah_el:0};apply_attack_damage(e0,5,pl,0);global.rx_hit=undefined;
                 var stamped=array_length(global.rx.pending)>0;var st={};pl.weapon_seq=3;rx_hit_stamp(st);pl.weapon_seq=keep_seq; // the reaction waits for its ignition frame (05.12.2026)

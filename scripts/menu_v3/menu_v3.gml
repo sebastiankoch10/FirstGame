@@ -370,7 +370,7 @@ function mv3_element_window(_x,_y,_w,_h) {
     }
     var yy=G.cy+G.R+44,tw=_w-40;
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_color(mv3_col("ink_soft"));
-    var rule="Zauber hinterlassen ihr Element. Ein Combo-Hit mit einem anderen Element zuendet die Reaktion.";
+    var rule="Zauber hinterlassen ihr Element. Trifft ein Zauber oder Combo-Hit mit einem anderen Element, zuendet die Reaktion.";
     ui_text_ext(_x+20,yy,rule,18,tw/.76,.76);yy+=ui_text_ext_h(rule,18,tw/.76,.76)+12;
     if(array_length(O.pairs)==0){draw_set_color(mv3_col("ink_soft"));ui_text_ext(_x+20,yy,"Noch keine Reaktion moeglich.",18,tw/.8,.8);}
     for(var q=0;q<array_length(O.pairs) && yy<_y+_h-44;q++) { // each of his reactions: the equation, below its short line

@@ -1,6 +1,6 @@
 ---
 tags: [system, talente]
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 # Talente
 
@@ -93,7 +93,7 @@ Datengetriebene Talentbäume mit drei Knotengrößen; seit 15.12.2026 ein Netz j
 - **Seit 30.11. kommen Talentpunkte aus der Kontostufe des Spielstands** ([[Spielstände & Titelmenü]]): ein Punkt je Stufe, für alle Klassen; jede Klasse gibt sie im eigenen Baum aus (`talent_account_sync`). Ein Lauf gibt keine Punkte mehr (Stufen, Hauptbosse). Verteilt wird jederzeit, auch im Lauf (seit K60, 11.12.); steigt das Konto im Lauf auf, gleicht `savegame_xp_add` sofort ab (`talent_account_sync`, `talent_flash`, Meldung), und `talent_hud_draw` zeigt „Talentpunkte: N [T]“ unten links.
 - Die zwei Töpfe vom 25.11. bestehen technisch weiter: dauerhafte Punkte (`talent_ranks_meta`, je Klasse in `firstgame_slot<N>_talents.ini`) und Punkte nur für die Sitzung (`talent_grant`: Tests, Testmodus, Review, Altmodus-Suiten). Nur im Altmodus geben Stufen und Hauptbosse noch Punkte.
 - `talent_persistent()`, `talent_respec()` per Taste R. Speicherort: [[Speichern & Einstellungen]].
-- **Seit 15.12.2026 (Netz):** Die Talentdatei hält je Klasse `meta_points`, `meta_spent`, die Fassung des Netzes (`net`, Prüfsumme über Knoten und Linien) und je mit einem Kontopunkt erlerntem Knoten `n_<Knoten>`=1; die alten Ränge `m_<Talent>` löscht das Speichern. Passt die Fassung nicht (Baum vor dem Netz oder geändertes Netz), bekommt die Klasse einmal alle Talentpunkte zurück: Meldung „Neuer Talentbaum: alle Talentpunkte erstattet“, sofort gespeichert (`global.talent_net_refund`). Gekaufte Elementversionen bleiben.
+- **Seit 15.12.2026 (Netz):** Die Talentdatei hält je Klasse `meta_points`, `meta_spent`, die Fassung des Netzes (`net`, Prüfsumme über Knoten und Linien) und je mit einem Kontopunkt erlerntem Knoten `n_<Knoten>`=1; die alten Ränge `m_<Talent>` löscht das Speichern. Passt die Fassung nicht (Baum vor dem Netz oder geändertes Netz), bekommt die Klasse einmal alle Talentpunkte zurück: Meldung „Neuer Talentbaum: alle Talentpunkte erstattet“, sofort gespeichert (`global.talent_net_refund`; seit 15.12. nach dem Hinweis zu Taste T, der sie vorher in derselben Sitzung sofort löschte). Gekaufte Elementversionen bleiben.
 - **Talentfeld (seit 29.11., ersetzt die verschiebbare Karte vom 28.11.):** passt ohne Verschieben in den Reiter; ~~Verbindungen nur innerhalb eines Bereichs~~ (seit 15.12. verbindet das Netz auch die Bereiche). Entfernt am 29.11.: die kleinen Mechanik-Knoten (`s_wave`, `s_charge`, `s_blood`, `s_whirl`, `m_star`, `m_frost`, `m_nova`, `r_volley`, `r_rain`, `r_quiver`, `g_last`) und der Pfad `*_hit2-4` vom Vormittag; `m_flow` (Zauberfluss) heißt jetzt `m_flow_cd`.
 
 - **Punktetakt seit 28.11.:** `first_point_level` 2, `level_interval` 2 (vorher 4 und 4), weil es etwa halb so viele Stufen gibt; im Altmodus bleibt der alte Takt.

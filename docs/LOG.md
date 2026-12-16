@@ -1,8 +1,13 @@
 ---
 tags: [log]
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
+
+### 2026-12-15 · Claude · Reaktionen als Grundmechanik: Zauber zünden sich gegenseitig
+- Nach dem Spieltest (Nutzer): Ein Zaubertreffer auf dem Zustand eines anderen Elements zündet die Reaktion des Paars (`rx_mark` mit dem Schaden des Treffers, je Gegner höchstens alle 1,5 s); das Elementfenster nennt Zauber und Combo-Hit, `rx_owned` zählt Paare aus zwei Zaubern. Ursache des Ausfalls im Spiel: Die Erstattung des Netzes nahm Samurai und Schwertmeister die großen Knoten und damit das Element der Abschlüsse, die Meldung dazu löschte der Hinweis zu Taste T sofort (behoben).
+- Dateien: `scripts/reactions`, `scripts/spell` (eine Zeile), `scripts/menu_v3`, `scripts/talents`, `tests/feature_harness.gml`, `tests/boss_harness.gml` (der Hydra-Saaltest leert auch wartende Reaktionen); Doku [[Progression & Builds]], [[Zauber & Passiva]], [[Talente]].
+- Tests: in einer sauberen Kopie ohne Codex' offene Änderungen Kompilieren PASS; Stufe 3: docs, effects, anchors, static, regression 628, feature 1517, level 46, world 175 PASS; boss erst FAIL (Hydra-Saal: eine wartende Reaktion traf die Hydra von außen, der Test leert sie jetzt), Wiederholung PASS 423; Prüfer `qa` ohne Fehler.
 
 ### 2026-12-15 · Codex · K68 · 120 Spielerfähigkeiten in 3D
 - Alle 15 Formen und `spell_v2` rufen die Rezepte in `form_skill3d` auf. `gameplay_polish` und `spell_variants` kennzeichnen den Kettenblitz. `sh_skill3d`, `datafiles/skill3d`, `FirstGame.yyp` und `tests/tools/art/build_skill3d.py` liefern 24 Körper und die Fließtextur.

@@ -1,7 +1,7 @@
 /// Element reactions, fusion and duo cards (user answers 02.12.2026 evening, docs/Design/Progression & Builds.md
 /// "Elemente der Zauber, Reaktionen, Fusion, Duo-Karten"). Every spell leaves the state of its element on what it hits
-/// (since K57 the element a container gave it, scripts/forms); only an auto hit with the element of its large node sets the
-/// reaction of the pair off and uses the state up. A fusion (two actives on rank 9; K54-K57 a second orb, back since K58)
+/// (since K57 the element a container gave it, scripts/forms); a spell hit of another element (since 15.12.2026, rx_mark)
+/// or a finisher with the element of its large node sets the reaction of the pair off and uses the state up. A fusion (two actives on rank 9; K54-K57 a second orb, back since K58)
 /// shares one place and sets its own pair off;
 /// a gift ("Gabe", until 03.12.2026 "duo card"; internal type "duo") makes one reaction stronger, at most one per run. Elements: 0 fire, 1 ice, 2 lightning, 3 wind, 4 earth, 5 light, 6 dark
 /// (element_definitions). Pictures are first versions of the agent; numbers first values.
@@ -10,6 +10,8 @@
 /// play their phase in and out (four columns each) in RX_HOLD_IO seconds, the loop at 10 images a second.
 #macro RX_IGNITE_DUR 0.36
 #macro RX_HOLD_IO 0.32
+#macro RX_SPELL_GAP 1.5 // shortest time between two reactions set off by spells on one enemy (15.12.2026, a first value, not measured in play)
+#macro RX_SPELL_QUEUE 40 // spells set reactions off only while fewer wait (rx_ignite drops the oldest at 48)
 global.rx={labels:[],duo:{},fused:[],seen:{},pending:[],bodies:[],jumps:[],sparks:[]};
 function rx_reset() {
     if(variable_global_exists("rx") && variable_struct_exists(global.rx,"bodies"))for(var i=0;i<array_length(global.rx.bodies);i++){var b=global.rx.bodies[i];if(b.back && instance_exists(b.inst))b.inst.rx_fx_n=0;}
@@ -46,7 +48,8 @@ function rx_pair(_a,_b) {
 }
 /// What the hero can set off now (element window of the spells tab, user 04.12.2026): spell[e] true when an ability he
 /// carries leaves element e, weapon[e] true when one of his auto hits carries e (large talent nodes, as weapon_element),
-/// pairs the reactions his auto hits can set off on those states plus the pairs of his fusions ([a, b] with a < b).
+/// pairs the reactions he can set off: two of his spell elements (since 15.12.2026), an auto hit on a spell state, the
+/// pairs of his fusions ([a, b] with a < b).
 function rx_owned() {
     var spell=array_create(7,false),weapon=array_create(7,false),pairs=[],fus=[],lists=[global.active_spells,global.passive_spells];
     for(var g=0;g<2;g++)for(var i=0;i<array_length(lists[g]);i++){var e=lists[g][i];if(!is_struct(e))continue;
@@ -56,18 +59,28 @@ function rx_owned() {
     for(var k=1;k<=9;k++){var node=talent_big_for_hit(k);if(node!="" && talent_big_reached(node)){var we=talent_big_active(node);if(we>=0 && we<7)weapon[we]=true;}}
     for(var a=0;a<7;a++)for(var b=a+1;b<7;b++) {
         if(!is_struct(rx_pair(a,b)))continue;
-        var on=(weapon[a] && spell[b]) || (weapon[b] && spell[a]);
+        var on=(spell[a] && spell[b]) || (weapon[a] && spell[b]) || (weapon[b] && spell[a]);
         for(var f=0;f<array_length(fus);f++)if(fus[f][0]==a && fus[f][1]==b)on=true;
         if(on)array_push(pairs,[a,b]);
     }
     return {spell:spell,weapon:weapon,pairs:pairs};
 }
 function rx_key(_a,_b) {return string(min(_a,_b))+"_"+string(max(_a,_b));}
-/// A spell hit leaves the state of its element (apply_attack_damage, spells only).
-function rx_mark(_t,_sid) {
-    if(_sid<=0)return;
+/// A spell hit leaves the state of its element (apply_attack_damage, spells only). Since 15.12.2026 (user: "die
+/// Elementreaktionen soll es immer geben ... nicht an Knoten geknuepft ... nur 'ne Grundmechanik") a spell hit on the
+/// state of another element sets the reaction of the pair off, like the finisher of the weapon (rx_weapon_hit) and with
+/// the damage of the hit; the reaction uses the state up (rx_spend). One enemy reacts to spells at most every
+/// RX_SPELL_GAP s (the gap of a fused pair, rx_fused_pair) and while the queue of waiting reactions has room; otherwise
+/// the hit only leaves its state. Pairs without a reaction (wind, earth, light, dark among each other) leave theirs.
+function rx_mark(_t,_sid,_dmg=0) {
+    if(_sid<=0 || !instance_exists(_t))return;
     var el=rx_spell_element(_sid);if(el<0)return;
-    _t.rx_el=el;_t.rx_until=global.round_seconds+4;
+    var now=global.round_seconds,se=variable_instance_exists(_t,"rx_el") ? _t.rx_el : -1;
+    if(se>=0 && se!=el && _t.rx_until>=now && is_struct(rx_pair(el,se)) && array_length(global.rx.pending)<RX_SPELL_QUEUE
+        && !(variable_instance_exists(_t,"rx_spell_t") && _t.rx_spell_t>now)){
+        _t.rx_spell_t=now+RX_SPELL_GAP;rx_spend(_t);rx_ignite(el,se,_t,_dmg);return;
+    }
+    _t.rx_el=el;_t.rx_until=now+4;
 }
 /// Element the auto hit number _k carries: the active version of the large node that owns it (-1 plain).
 function rx_hit_element(_k) {var node=_k>0 ? talent_big_for_hit(_k) : "";return (node=="" || !talent_big_reached(node)) ? -1 : talent_big_active(node);}

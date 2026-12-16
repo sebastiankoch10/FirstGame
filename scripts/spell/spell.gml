@@ -70,7 +70,7 @@ function apply_attack_damage(_target, _amount, _source, _sid=0) {
     _target.damage_number_y = -20;
 
     if(_sid==0){weapon_element_hit(_target,actual_damage);combo_thunder_hit(_target,actual_damage);rx_weapon_hit(_target,actual_damage,_source);} // reactions: the weapon sets them off
-    else if(_sid>0 && instance_exists(_target)){rx_mark(_target,_sid);rx_fused_hit(_target,_sid,actual_damage);fm_hit(_target,_sid,actual_damage);} // the spell leaves its element; a fusion sets its pair off // element of the large talent node (scripts/weapon_elements): ignite, freeze, arc
+    else if(_sid>0 && instance_exists(_target)){rx_mark(_target,_sid,actual_damage);rx_fused_hit(_target,_sid,actual_damage);fm_hit(_target,_sid,actual_damage);} // the spell leaves its element; a fusion sets its pair off // element of the large talent node (scripts/weapon_elements): ignite, freeze, arc
     hit_reaction(_target,_source,_sid);
     fx_hit(_target,_source,_sid,critical); // overhaul hit sparks (visual only)
     if(hp_before>_target.hp)damage_number_add(_target,hp_before-_target.hp,_sid);

@@ -498,7 +498,7 @@ function bh_hydra_tick(_pl,_b,_dt) {
             A.on=false;A.rise=0;bh_hydra_place(_pl,A.cx+60,A.cy+A.base+170); // in the hall, south of the arena
             global.bh_hy_spells=global.active_spells;
         }
-        if(global.bh_frame<30){_pl.weapon_cooldown=max(_pl.weapon_cooldown,2);_pl.class_pending=0;global.active_spells=[];global.spell_fields=[];global.spell_bursts=[];} // no hit of his own yet: any hit from outside closes the hall
+        if(global.bh_frame<30){_pl.weapon_cooldown=max(_pl.weapon_cooldown,2);_pl.class_pending=0;global.active_spells=[];global.spell_fields=[];global.spell_bursts=[];rx_reset();} // no hit of his own yet: any hit from outside closes the hall (since 15.12.2026 also no waiting reaction: spells set each other off)
         if(global.bh_frame==30) {
             global.active_spells=global.bh_hy_spells;
             bh_check(!A.on && A.rise<.01,"hydra: the hall stays open while the hero stands outside the arena");
