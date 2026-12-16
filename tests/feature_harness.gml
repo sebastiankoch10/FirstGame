@@ -999,8 +999,8 @@ function ft_controller_tick() {
                 if(instance_exists(bb)) {
                     bb.x=pl.x+200;bb.y=pl.y;var bh=bb.hp,cv9=spell_values(103,9);
                     cast_chain_lightning(bb,cv9.damage,cv9.chain_targets,cv9.chain_range,pl);
-                    var took=bh-bb.hp,plain=cv9.damage/GetSpellData(103).final.damage; // no Haki factor since 05.12.2026
-                    ft_check(abs(spell_boss_factor(103)-1/GetSpellData(103).final.damage)<.001 && took>0 && took<=plain*1.05+1,"a boss takes the Kettenblitz without the big step of rank 6 ("+string(round(took))+" of "+string(cv9.damage)+", expected "+string(round(plain))+")");
+                    var bk=GetSpellData(103).boss,took=bh-bb.hp,plain=cv9.damage*bk/GetSpellData(103).final.damage; // no Haki factor since 05.12.2026; boss: balancing of 15.12.2026 (damage per second of before)
+                    ft_check(bk<1 && abs(spell_boss_factor(103)-bk/GetSpellData(103).final.damage)<.001 && took>0 && took<=plain*1.05+1,"a boss takes the Kettenblitz without the big step of rank 6 ("+string(round(took))+" of "+string(cv9.damage)+", expected "+string(round(plain))+")");
                     with(bb)instance_destroy();boss_cleanup(bb);
                 }
                 // piercing fireball: four enemies in a row before the target, every one is burnt
@@ -1799,7 +1799,7 @@ function ft_controller_tick() {
             break;
         }
         case 22: // K62, the abilities of their own of the forms (scripts/form_<key>), one form per frame; once
-            if(global.ft_frame==1)ft_flaeche_checks(pl);
+            if(global.ft_frame==1){ft_own_pin(true);ft_flaeche_checks(pl);} // rank-1 geometry from before the balancing (ft_own_pin)
             if(global.ft_frame==2)ft_nova_checks(pl);
             if(global.ft_frame==3)ft_wesen_checks(pl);
             if(global.ft_frame==4)ft_geschoss_checks(pl);
@@ -1813,7 +1813,7 @@ function ft_controller_tick() {
             if(global.ft_frame==12)ft_schild_checks(pl);
             if(global.ft_frame==13)ft_begleiter_checks(pl);
             if(global.ft_frame==14)ft_schritt_checks(pl);
-            if(global.ft_frame==15){ft_wall_checks(pl);global.ft_stage=13;global.ft_frame=0;}
+            if(global.ft_frame==15){ft_wall_checks(pl);ft_own_pin(false);global.ft_stage=13;global.ft_frame=0;}
             break;
         case 13: // test helpers of the options tab, then the end of the run
             if(global.ft_frame==1) {
@@ -2013,6 +2013,18 @@ function ft_free_lane(_len,_pad) {
     return [s[0],s[1]];
 }
 function ft_own_run(_sec) {ObjectPlayer.crit_chance=0;repeat(round(_sec/.05)){global.round_seconds+=.05;fm_step(.05);}}
+/// The rules checks of the forms (K62, ft_*_checks) place their enemies for the reach, radius and jumps of rank 1 as
+/// they were before the balancing of 15.12.2026. _on pins those numbers on each form and its own abilities (6xx; the
+/// older Fassungen keep theirs), false gives the catalog's back: the checks test the rules, balancing moves the numbers.
+function ft_own_pin(_on) {
+    static ref={f401:{target_range:480},f402:{target_range:300},f403:{explosion_radius:8},f404:{chain_range:170,chain_base:3},f405:{explosion_radius:140},
+        f406:{explosion_radius:40,radius_per_level:1,target_range:360},f407:{explosion_radius:80,radius_per_level:2},f408:{explosion_radius:70,radius_per_level:2},f410:{explosion_radius:200,radius_per_level:6}};
+    static kept=[];
+    if(!_on){for(var i=array_length(kept)-1;i>=0;i--){var k=kept[i],dk=k[0];dk[$ k[1]]=k[2];}kept=[];return;}
+    for(var fm=401;fm<=410;fm++){var key="f"+string(fm);if(!variable_struct_exists(ref,key))continue;var R=ref[$ key],names=variable_struct_get_names(R),ids=[fm];
+        for(var el=0;el<7;el++){var s=fm_fassung(fm,el);if(s>=600)array_push(ids,s);}
+        for(var j=0;j<array_length(ids);j++){var d=GetSpellData(ids[j]);for(var n=0;n<array_length(names);n++){array_push(kept,[d,names[n],d[$ names[n]]]);d[$ names[n]]=R[$ names[n]];}}}
+}
 /// K62, form Nova (scripts/form_nova): catalogue and card, then what each of the seven abilities does.
 function ft_nova_checks(_pl) {
     var keep_a=global.active_spells,keep_p=global.passive_spells,keep_c=_pl.crit_chance,keep_t=global.round_seconds,keep_hp=_pl.hp,hx=_pl.x,hy=_pl.y,C=fm_nova_cfg();

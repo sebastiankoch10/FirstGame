@@ -74,7 +74,7 @@ FORMS_ACTIVE=[
  (402,'faecher','Faecher',18,180,0,1.3,dict(target_range=300,base_count=4,count_every=4,final=dict(FINAL_NONE,pierce=1)),
   'Vier Geschosse fliegen im Faecher auf die Gegner zu; jedes trifft den ersten auf seinem Weg. Mehr ab Rang 5 und 9; ab Rang 6 fliegen sie durch normale Gegner hindurch.'),
  (403,'strahl','Strahl',64,150,8,2.6,dict(target_range=420,final=dict(FINAL_NONE,area=2.0,range=1.3)),
-  'Ein Strahl trifft alles in einer Linie zum naechsten Gegner. Ab Rang 6 doppelt so breit und weiter.'),
+  'Ein Strahl trifft alles in einer Linie zum naechsten Gegner. Ab Rang 6 mehr als doppelt so breit und viel weiter.'),
  (404,'kette','Kette',50,210,0,3.0,dict(chain_base=3,chain_range=170,target_range=420,final=dict(FINAL_NONE,chain=10,range=1.6)),
   'Ein Treffer springt von Gegner zu Gegner, ab Rang 4 und 7 auf einen mehr. Ab Rang 6 springt er viel weiter und oefter.'),
  (405,'nova','Nova',40,300,140,1.9,dict(final=dict(FINAL_NONE,area=1.6)),
@@ -82,13 +82,13 @@ FORMS_ACTIVE=[
  (406,'regen','Regen',40,480,40,1.9,dict(target_range=360,base_count=3,count_every=4,final=dict(FINAL_NONE,hits=6,area=1.3)),
   'Geschosse fallen nacheinander auf Gegner um das Ziel. Ab Rang 6 fallen viel mehr.'),
  (407,'flaeche','Flaeche',12,420,80,.9,dict(duration=3,target_range=420,final=dict(FINAL_NONE,area=1.8)),
-  'Eine Flaeche am Boden trifft drei Sekunden lang alle Gegner darin, jede halbe Sekunde. Ab Rang 6 fast doppelt so gross.'),
+  'Eine Flaeche am Boden trifft drei Sekunden lang alle Gegner darin, jede halbe Sekunde. Ab Rang 6 mehr als doppelt so gross.'),
  (408,'wirbel','Wirbel',8,480,70,.8,dict(duration=3,target_range=420,final=dict(FINAL_NONE,area=2.0)),
-  'Ein Wirbel dreht sich drei Sekunden lang am Ziel und trifft alle Gegner darin viermal je Sekunde. Ab Rang 6 doppelt so gross.'),
+  'Ein Wirbel dreht sich drei Sekunden lang am Ziel und trifft alle Gegner darin viermal je Sekunde. Ab Rang 6 mehr als doppelt so gross.'),
  (409,'welle','Welle',50,240,260,2.0,dict(target_range=300,final=dict(FINAL_NONE,area=1.6)),
   'Eine Welle laeuft im Bogen vom Helden auf die Gegner zu und trifft jeden einmal. Ab Rang 6 laeuft sie viel weiter.'),
  (410,'beschwoerung','Beschwoerung',20,480,200,1.0,dict(duration=8,base_count=1,count_every=99,final=dict(FINAL_NONE,hits=1)),
-  'Ein Pfahl erscheint am Helden und trifft acht Sekunden lang den naechsten Gegner in Reichweite. Ab Rang 6 zwei Gegner zugleich.'),
+  'Ein Pfahl erscheint am Helden und trifft acht Sekunden lang den naechsten Gegner in Reichweite. Ab Rang 6 zwei Gegner zugleich und weiter.'),
 ]
 FORMS_PASSIVE=[
  (501,'aura','Aura','Ein Ring am Boden um den Helden trifft jede Sekunde alle Gegner darin.'),
@@ -222,6 +222,53 @@ def own_id(form,el):return (600 if form<500 else 700)+(form-(401 if form<500 els
 # Pure values that move to talents and equipment (Progression & Builds, decided with the plan 09.12.2026): no longer offered.
 VALUE_PASSIVES=(301,309,312)
 
+# Balancing of the active abilities (user 15.12.2026, monsters stay as they are: "die brauchen viel weniger Cooldown,
+# dass die oefter dran sind ... sonst schafft man es gar nicht, dass die Elemente miteinander reagieren ... Wenn die auf
+# 9 sind, dann muessen die alle jeweils so fast einen halben Bildschirm treffen ... Kettenblitz muss weitergehen, die
+# Lawinen, Feuer, das muss alles weiterrollen, vor allem Faecher ... Sachen, wo nur One-Time-Use sind ... muessen viel
+# mehr Schaden machen"). Factors on the values above, per form (its own abilities follow it) or per older Fassung:
+# cd cooldown (most about half, so the three places come round all the time and two elements meet within the 4 s of a
+# state), dmg damage (one-time hits x1.5, lasting areas x1), r radius and its growth, area the step at rank 6, reach
+# target_range (how far shots, fans and lances fly), frange the range step at rank 6, chain_r the jump distance,
+# chain_n more jumps from rank 1, fchain more jumps at rank 6. Target: about 270-320 px radius at rank 9 (287 px cover
+# half the 960 x 540 view). boss = cd/dmg: a boss takes the damage per second of before (spell_boss_factor), so the boss
+# fights stay as they are. First values, untested.
+TUNE={
+ 401:dict(cd=.5,dmg=1.5,reach=1.25),                              # Geschoss: 600 px
+ 402:dict(cd=.5,dmg=1.5,reach=1.6),                               # Faecher: 480 px
+ 403:dict(cd=.5,dmg=1.5,r=1.75,area=1.25,frange=1.6/1.3),         # Strahl: 35 px wide and 670 px long at rank 9
+ 404:dict(cd=.5,dmg=1.5,chain_r=220/170,chain_n=1,fchain=4,frange=1.8/1.6), # Kette: 5 jumps, 19 at rank 9, up to 450 px each
+ 405:dict(cd=.5,dmg=1.5,r=150/140),                               # Nova: 304 px at rank 9
+ 406:dict(cd=.44,dmg=1.5,r=1.5,area=1.6/1.3,reach=420/360),       # Regen: 3.5 s, 122 px per strike at rank 9
+ 407:dict(cd=.5,dmg=1,r=110/80,area=2.1/1.8),                     # Flaeche: 3.5 s for 3 s, 281 px at rank 9
+ 408:dict(cd=.44,dmg=1,r=100/70,area=2.2/2.0),                    # Wirbel: 3.5 s for 3 s, 273 px at rank 9
+ 409:dict(cd=.5,dmg=1.5,area=2.0/1.6),                            # Welle: the front runs 648 px at rank 9
+ 410:dict(cd=.75,dmg=1,r=1.2,area=1.3),                           # Beschwoerung: 6 s for 8 s, reaches 385 px at rank 9
+ 101:dict(cd=.5,dmg=1.5,reach=1.25),                              # Feuerball
+ 103:dict(cd=.5,dmg=1.5,chain_r=230/190,chain_n=2),               # Kettenblitz: 8 jumps from rank 1
+ 104:dict(cd=.5,dmg=1.5),                                         # Frostnova: 315 px at rank 9 already
+ 113:dict(cd=.44,dmg=1.5,area=1.6/1.4),                           # Sternenfall
+ 114:dict(cd=.45,dmg=1),                                          # Gravitationsbrunnen: 354 px at rank 9 already
+ 118:dict(cd=.44,dmg=1.3),                                        # Sonnenurteil: 16 s -> 7 s
+ 119:dict(cd=1,dmg=1),                                            # Klingenwirbel: 1 s already
+ 123:dict(cd=.5,dmg=1.5,reach=520/420),                           # Frostlanze
+}
+def tune(out):
+ for d in out:
+  t=TUNE.get(d['id']) or TUNE.get(d.get('form'))
+  if d.get('type')!=1 or not t:continue
+  if 'final' in d:d['final']=dict(d['final']) # own abilities share the dicts of their form
+  d['scaling']=dict(d['scaling']);d['scaling']['power']=round(d['scaling']['power']*t.get('dmg',1),3) # the whole damage, power share too
+  d['cooldown']=round(d['cooldown']*t.get('cd',1));d['base_damage']=round(d['base_damage']*t.get('dmg',1))
+  if 'r' in t:d['explosion_radius']=round(d['explosion_radius']*t['r']);d['radius_per_level']=round(d['radius_per_level']*t['r'])
+  if 'reach' in t:d['target_range']=round(d['target_range']*t['reach'])
+  if 'chain_r' in t:d['chain_range']=round(d['chain_range']*t['chain_r'])
+  d['chain_base']+=t.get('chain_n',0)
+  if 'final' in d:
+   d['final']['chain']+=t.get('fchain',0)
+   for k,f in (('area','area'),('range','frange')):d['final'][k]=round(d['final'][k]*t.get(f,1),3)
+  d['boss']=round(t.get('cd',1)/t.get('dmg',1),3)
+
 def catalog():
  out=[]
  for sid,name,mechanic,element,damage,cooldown,radius,desc in ACTIVE:
@@ -259,6 +306,7 @@ def catalog():
   d=dict(forms[fid]);d.update(o);d.update(id=own_id(fid,el),name=o['title'],pool=False,form=fid,form_el=el,own=True,icon_frame=el+1);d.pop('fassung')
   out.append(d);forms[fid]['fassung'][el]=d['id']
  for fid,o in OWN_FORM.items():forms[fid].update(o)
+ tune(out)
  assert len({d['name'] for d in out})==len(out) and len({d['id'] for d in out})==len(out)
  return out
 

@@ -4,6 +4,11 @@ updated: 2026-12-16
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-16 · Claude · Balancing der Fähigkeiten nach dem Spieltest
+- Nutzer: kürzere Abklingzeiten, auf Rang 9 etwa ein halbes Bild, weiter rollende Kette, Welle und Fächer, einmalige Treffer stärker, Gegner unverändert. `TUNE` im Katalog-Bauer: Abklingzeiten meist halbiert (Sonnenurteil 16 → 7 s), einmalige Treffer ×1,5, Flächen auf Rang 9 270–320 px, Fächer 480 px, Kette mit mehr und längeren Sprüngen, Welle bis 648 px. Bosse nehmen je Sekunde so viel wie vorher (`boss`, `spell_boss_factor`).
+- Dateien: `tests/tools/build_spell_v2_catalog.py`, `scripts/spell_v2_catalog`, `FirstGame_ArtPack/vfx/spell_v2/catalog.json`, `scripts/spell_v2` (`spell_boss_factor`), `tests/feature_harness.gml` (Bosstest; die Regelprüfungen der Formen rechnen mit Reichweite, Radius und Sprüngen von Rang 1 wie vor dem Balancing, `ft_own_pin`); Doku [[Progression & Builds]], [[Zauber & Passiva]], [[Tests & QA]].
+- Tests: in einer sauberen Kopie ohne Codex' offene Änderungen Kompilieren PASS; Stufe 2 (Plan des Runners): docs, effects, anchors, regression 628 PASS, feature erst FAIL (13 Regelprüfungen der Formen standen auf festen Abständen der alten Werte), mit `ft_own_pin` PASS 1517; Prüfer `qa` ohne Fehler.
+
 ### 2026-12-15 · Claude · Reaktionen als Grundmechanik: Zauber zünden sich gegenseitig
 - Nach dem Spieltest (Nutzer): Ein Zaubertreffer auf dem Zustand eines anderen Elements zündet die Reaktion des Paars (`rx_mark` mit dem Schaden des Treffers, je Gegner höchstens alle 1,5 s); das Elementfenster nennt Zauber und Combo-Hit, `rx_owned` zählt Paare aus zwei Zaubern. Ursache des Ausfalls im Spiel: Die Erstattung des Netzes nahm Samurai und Schwertmeister die großen Knoten und damit das Element der Abschlüsse, die Meldung dazu löschte der Hinweis zu Taste T sofort (behoben).
 - Dateien: `scripts/reactions`, `scripts/spell` (eine Zeile), `scripts/menu_v3`, `scripts/talents`, `tests/feature_harness.gml`, `tests/boss_harness.gml` (der Hydra-Saaltest leert auch wartende Reaktionen); Doku [[Progression & Builds]], [[Zauber & Passiva]], [[Talente]].
@@ -140,11 +145,3 @@ updated: 2026-12-16
 ### 2026-12-14 · Codex · Bauplan für die Seidenkönigin
 - Bild 02, neun Angriffe und vier Phasen für den Tempel vorgeschlagen. Beim Kronensprung kann die Königin selbst einen Durchgang ins Netz reißen. Die Entscheidung über den Einbau steht aus.
 - Dateien: `docs/Design/Boss-Design.md`, `docs/Design/Roadmap & Vertical Slice.md` (K64), `docs/HANDOFF.md`, `docs/LOG.md`.
-
-### 2026-12-14 · Claude · K63 Klänge aus echten Aufnahmen gebaut
-- 186 Klänge in 91 Bausteinen aus den Sonniss GDC Bundles (einzeln geladen, Quellenbuch); Formfähigkeiten klingen nach Form und Element, Treffer nach Element, Wesen mit Tierstimme; 115 alte 8-Bit-Klänge, ihre WAVs und sechs Skripte entfernt. Stufe 3 GESAMT PASS; Hörabnahme offen.
-- Dateien: `scripts/audio_manager`, `scripts/forms`, `scripts/form_*` (13), `scripts/boss_framework_v2`, `scripts/samurai_heavy` (Kommentar), `tests/boss_v2_harness.gml`, `tests/tools/audit_boss_v2_assets.py`, `tests/tools/import_boss_v2_art.py`, `Audio/Sources/{sonniss,recorded_slots,recorded_picks,build_recorded_sfx,listen_page}.py`, `Audio/Recorded/sources.json`, `Audio/README.md`, `Audio/manifest.json`, `sounds/sfx_rec_*` (neu), `sounds/sfx_fg_*` (entfernt), `FirstGame.yyp`, Doku (Audio, Bosse, Fähigkeiten VFX & Audio, Boss-Design, Roadmap, DECISIONS, Bugs & Ideen, HANDOFF).
-
-### 2026-12-14 · Codex · Bossauswahl und Ideensammlung
-- Alle 15 Ideen in [[Boss-Design]] erhalten; Auswahl und Reihenfolge 02 → 04 → 14 → 07 → 11 festgehalten. Kein Bau begonnen.
-- Dateien: `docs/Design/Boss-Design.md`, `docs/DECISIONS.md`, `docs/HANDOFF.md`, `docs/LOG.md`.

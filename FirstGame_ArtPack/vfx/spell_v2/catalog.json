@@ -8,19 +8,19 @@
     "mechanic": "projectile",
     "element": 1,
     "desc": "Ein Feuerball explodiert am Ziel und entzuendet alle Gegner im Radius. Ab Rang 6 fliegt er durch normale Gegner hindurch, trifft jeden auf seinem Weg und explodiert viel groesser.",
-    "base_damage": 42,
+    "base_damage": 63,
     "scaling": {
-      "power": 2.9,
+      "power": 4.35,
       "level": 0.16
     },
-    "cooldown": 180,
+    "cooldown": 90,
     "cooldown_per_level": 0.012,
     "projectile_speed": 11,
     "projectile_lifetime": 60,
     "projectile_count": 1,
     "explosion_radius": 72,
     "radius_per_level": 4,
-    "target_range": 480,
+    "target_range": 600,
     "duration": 3,
     "base_count": 3,
     "count_every": 4,
@@ -48,7 +48,8 @@
       "spread": 0
     },
     "form": 401,
-    "form_el": 0
+    "form_el": 0,
+    "boss": 0.333
   },
   {
     "id": 103,
@@ -59,12 +60,12 @@
     "mechanic": "chain",
     "element": 3,
     "desc": "Ein Einschlag springt durch viele verschiedene Gegner und schockt sie. Ab Rang 6 springt er viel weiter durch rund dreissig Gegner und schlaegt an jedem in die Flaeche.",
-    "base_damage": 60,
+    "base_damage": 90,
     "scaling": {
-      "power": 3.3,
+      "power": 4.95,
       "level": 0.16
     },
-    "cooldown": 210,
+    "cooldown": 105,
     "cooldown_per_level": 0.012,
     "projectile_speed": 11,
     "projectile_lifetime": 60,
@@ -84,8 +85,8 @@
     "slow_time": 60,
     "slow_per_level": 0,
     "shock_time": 24,
-    "chain_base": 6,
-    "chain_range": 190,
+    "chain_base": 8,
+    "chain_range": 230,
     "pool": false,
     "title": "Kettenblitz",
     "final": {
@@ -99,7 +100,8 @@
       "spread": 0
     },
     "form": 404,
-    "form_el": 2
+    "form_el": 2,
+    "boss": 0.333
   },
   {
     "id": 104,
@@ -110,12 +112,12 @@
     "mechanic": "nova",
     "element": 2,
     "desc": "Ein Frostkreis um den Helden: verletzt, friert normale Gegner kurz ein und verlangsamt sie danach. Ab Rang 6 erfasst er etwa das halbe Bild.",
-    "base_damage": 45,
+    "base_damage": 68,
     "scaling": {
-      "power": 1.9,
+      "power": 2.85,
       "level": 0.16
     },
-    "cooldown": 360,
+    "cooldown": 180,
     "cooldown_per_level": 0.012,
     "projectile_speed": 11,
     "projectile_lifetime": 60,
@@ -151,7 +153,8 @@
       "spread": 0
     },
     "form": 405,
-    "form_el": 1
+    "form_el": 1,
+    "boss": 0.333
   },
   {
     "id": 113,
@@ -162,12 +165,12 @@
     "mechanic": "meteor",
     "element": 1,
     "desc": "Zeitversetzte Sternsplitter schlagen auf erfasste Gegnerpositionen ein. Ab Rang 6 regnen sie auf die Gegner im ganzen Bild.",
-    "base_damage": 61,
+    "base_damage": 92,
     "scaling": {
-      "power": 1.9,
+      "power": 2.85,
       "level": 0.16
     },
-    "cooldown": 540,
+    "cooldown": 238,
     "cooldown_per_level": 0.012,
     "projectile_speed": 11,
     "projectile_lifetime": 60,
@@ -192,7 +195,7 @@
     "pool": false,
     "title": "Sternenfall",
     "final": {
-      "area": 1.4,
+      "area": 1.6,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -202,7 +205,8 @@
       "spread": 1
     },
     "form": 406,
-    "form_el": 5
+    "form_el": 5,
+    "boss": 0.293
   },
   {
     "id": 114,
@@ -218,7 +222,7 @@
       "power": 1.8,
       "level": 0.16
     },
-    "cooldown": 600,
+    "cooldown": 270,
     "cooldown_per_level": 0.012,
     "projectile_speed": 11,
     "projectile_lifetime": 60,
@@ -253,7 +257,8 @@
       "spread": 0
     },
     "form": 408,
-    "form_el": 6
+    "form_el": 6,
+    "boss": 0.45
   },
   {
     "id": 118,
@@ -264,12 +269,12 @@
     "mechanic": "verdict",
     "element": 7,
     "desc": "Ein langsam aufladender, wirbelnder Sonnenstrahl entfesselt eine besonders starke Flaechenexplosion. Ab Rang 6 fast doppelt so gross.",
-    "base_damage": 165,
+    "base_damage": 214,
     "scaling": {
-      "power": 2.0,
+      "power": 2.6,
       "level": 0.16
     },
-    "cooldown": 960,
+    "cooldown": 422,
     "cooldown_per_level": 0.012,
     "projectile_speed": 11,
     "projectile_lifetime": 60,
@@ -304,7 +309,8 @@
       "spread": 0
     },
     "form": 407,
-    "form_el": 5
+    "form_el": 5,
+    "boss": 0.338
   },
   {
     "id": 119,
@@ -345,7 +351,8 @@
     "pool": false,
     "title": "Klingenwirbel",
     "form": 408,
-    "form_el": 3
+    "form_el": 3,
+    "boss": 1.0
   },
   {
     "id": 123,
@@ -356,19 +363,19 @@
     "mechanic": "flance",
     "element": 0,
     "desc": "Eine Eislanze durchbohrt alles in einer Linie zum staerksten Gegner. Verlangsamte und gefrorene Gegner nehmen doppelten Schaden.",
-    "base_damage": 70,
+    "base_damage": 105,
     "scaling": {
-      "power": 2.6,
+      "power": 3.9,
       "level": 0.16
     },
-    "cooldown": 150,
+    "cooldown": 75,
     "cooldown_per_level": 0.012,
     "projectile_speed": 11,
     "projectile_lifetime": 60,
     "projectile_count": 1,
     "explosion_radius": 0,
     "radius_per_level": 0,
-    "target_range": 420,
+    "target_range": 520,
     "duration": 3,
     "base_count": 3,
     "count_every": 4,
@@ -386,7 +393,8 @@
     "pool": false,
     "title": "Frostlanze",
     "form": 403,
-    "form_el": 1
+    "form_el": 1,
+    "boss": 0.333
   },
   {
     "id": 301,
@@ -586,19 +594,19 @@
     "form_key": "geschoss",
     "element": 0,
     "desc": "Eine Klinge sucht sich den staerksten Gegner in Reichweite und fliegt in Kurven an den kleinen vorbei. Ab Rang 5 zwei, ab Rang 9 drei Klingen; ab Rang 6 fliegt jede danach weiter zum naechsten Starken.",
-    "base_damage": 42,
+    "base_damage": 63,
     "scaling": {
-      "power": 2.9,
+      "power": 4.35,
       "level": 0.16
     },
-    "cooldown": 180,
+    "cooldown": 90,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
     "explosion_radius": 0,
     "radius_per_level": 0,
-    "target_range": 480,
+    "target_range": 600,
     "duration": 3,
     "base_count": 1,
     "count_every": 4,
@@ -624,7 +632,8 @@
       604,
       605,
       606
-    ]
+    ],
+    "boss": 0.333
   },
   {
     "id": 402,
@@ -638,19 +647,19 @@
     "form_key": "faecher",
     "element": 0,
     "desc": "Vier Messer fliegen im Faecher; jedes trifft den ersten Gegner auf seiner Bahn. Ab Rang 5 fuenf, ab Rang 9 sechs Messer; ab Rang 6 fliegen sie durch normale Gegner hindurch.",
-    "base_damage": 18,
+    "base_damage": 27,
     "scaling": {
-      "power": 1.3,
+      "power": 1.95,
       "level": 0.16
     },
-    "cooldown": 180,
+    "cooldown": 90,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
     "explosion_radius": 0,
     "radius_per_level": 0,
-    "target_range": 300,
+    "target_range": 480,
     "duration": 3,
     "base_count": 4,
     "count_every": 4,
@@ -676,7 +685,8 @@
       614,
       615,
       616
-    ]
+    ],
+    "boss": 0.333
   },
   {
     "id": 403,
@@ -690,17 +700,17 @@
     "form_key": "strahl",
     "element": 0,
     "desc": "Eine Lanze aus Stahl stoesst in einem Augenblick durch die ganze Linie und trifft jeden darauf. Ab Rang 6 doppelt so breit und weiter.",
-    "base_damage": 64,
+    "base_damage": 96,
     "scaling": {
-      "power": 2.6,
+      "power": 3.9,
       "level": 0.16
     },
-    "cooldown": 150,
+    "cooldown": 75,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 8,
+    "explosion_radius": 14,
     "radius_per_level": 0,
     "target_range": 420,
     "duration": 3,
@@ -711,8 +721,8 @@
     "icon_sprite_name": "icon_form_strahl",
     "cue": "skill_101",
     "final": {
-      "area": 2.0,
-      "range": 1.3,
+      "area": 2.5,
+      "range": 1.6,
       "damage": 1,
       "chain": 0,
       "hits": 0,
@@ -728,7 +738,8 @@
       624,
       625,
       626
-    ]
+    ],
+    "boss": 0.333
   },
   {
     "id": 404,
@@ -742,12 +753,12 @@
     "form_key": "kette",
     "element": 0,
     "desc": "Eine Klinge fliegt zum naechsten Gegner und springt von dort weiter von Gegner zu Gegner. Jeder Treffer zaehlt voll. Mit dem Rang springt sie oefter, ab Rang 6 viel oefter und weiter.",
-    "base_damage": 50,
+    "base_damage": 75,
     "scaling": {
-      "power": 3.0,
+      "power": 4.5,
       "level": 0.16
     },
-    "cooldown": 210,
+    "cooldown": 105,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
@@ -758,15 +769,15 @@
     "duration": 3,
     "base_count": 1,
     "count_every": 4,
-    "chain_base": 3,
-    "chain_range": 170,
+    "chain_base": 4,
+    "chain_range": 220,
     "icon_sprite_name": "icon_form_kette",
     "cue": "skill_101",
     "final": {
       "area": 1,
-      "range": 1.6,
+      "range": 1.8,
       "damage": 1,
-      "chain": 10,
+      "chain": 14,
       "hits": 0,
       "pierce": 0,
       "splash": 0,
@@ -780,7 +791,8 @@
       634,
       635,
       636
-    ]
+    ],
+    "boss": 0.333
   },
   {
     "id": 405,
@@ -794,17 +806,17 @@
     "form_key": "nova",
     "element": 0,
     "desc": "Ein Kranz aus Klingen faehrt vom Helden nach aussen und trifft jeden Gegner einmal. Ab Rang 6 erfasst er etwa das halbe Bild.",
-    "base_damage": 40,
+    "base_damage": 60,
     "scaling": {
-      "power": 1.9,
+      "power": 2.85,
       "level": 0.16
     },
-    "cooldown": 300,
+    "cooldown": 150,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 140,
+    "explosion_radius": 150,
     "radius_per_level": 4,
     "target_range": 480,
     "duration": 3,
@@ -832,7 +844,8 @@
       644,
       645,
       646
-    ]
+    ],
+    "boss": 0.333
   },
   {
     "id": 406,
@@ -846,19 +859,19 @@
     "form_key": "regen",
     "element": 0,
     "desc": "Klingen fallen nacheinander vom Himmel, jede auf einen Gegner um das Ziel. Jede trifft nur diesen einen, dafuer hart. Mit dem Rang fallen mehr, ab Rang 6 viel mehr.",
-    "base_damage": 40,
+    "base_damage": 60,
     "scaling": {
-      "power": 1.9,
+      "power": 2.85,
       "level": 0.16
     },
-    "cooldown": 480,
+    "cooldown": 211,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 40,
-    "radius_per_level": 1,
-    "target_range": 360,
+    "explosion_radius": 60,
+    "radius_per_level": 2,
+    "target_range": 420,
     "duration": 3,
     "base_count": 3,
     "count_every": 4,
@@ -867,7 +880,7 @@
     "icon_sprite_name": "icon_form_regen",
     "cue": "skill_101",
     "final": {
-      "area": 1.3,
+      "area": 1.6,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -884,7 +897,8 @@
       654,
       113,
       656
-    ]
+    ],
+    "boss": 0.293
   },
   {
     "id": 407,
@@ -903,13 +917,13 @@
       "power": 0.9,
       "level": 0.16
     },
-    "cooldown": 420,
+    "cooldown": 210,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 80,
-    "radius_per_level": 2,
+    "explosion_radius": 110,
+    "radius_per_level": 3,
     "target_range": 420,
     "duration": 3,
     "base_count": 1,
@@ -919,7 +933,7 @@
     "icon_sprite_name": "icon_form_flaeche",
     "cue": "skill_101",
     "final": {
-      "area": 1.8,
+      "area": 2.1,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -936,7 +950,8 @@
       664,
       118,
       666
-    ]
+    ],
+    "boss": 0.5
   },
   {
     "id": 408,
@@ -955,13 +970,13 @@
       "power": 0.8,
       "level": 0.16
     },
-    "cooldown": 480,
+    "cooldown": 211,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 70,
-    "radius_per_level": 2,
+    "explosion_radius": 100,
+    "radius_per_level": 3,
     "target_range": 420,
     "duration": 3,
     "base_count": 1,
@@ -971,7 +986,7 @@
     "icon_sprite_name": "icon_form_wirbel",
     "cue": "skill_101",
     "final": {
-      "area": 2.0,
+      "area": 2.2,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -988,7 +1003,8 @@
       674,
       675,
       114
-    ]
+    ],
+    "boss": 0.44
   },
   {
     "id": 409,
@@ -1002,12 +1018,12 @@
     "form_key": "welle",
     "element": 0,
     "desc": "Zwei Wogen laufen dicht hintereinander von dir weg. Was die erste uebrig laesst, erwischt die zweite. Mit dem Rang treffen sie haerter, ab Rang 6 laufen sie viel weiter.",
-    "base_damage": 50,
+    "base_damage": 75,
     "scaling": {
-      "power": 2.0,
+      "power": 3.0,
       "level": 0.16
     },
-    "cooldown": 240,
+    "cooldown": 120,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
@@ -1023,7 +1039,7 @@
     "icon_sprite_name": "icon_form_welle",
     "cue": "skill_101",
     "final": {
-      "area": 1.6,
+      "area": 2.0,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -1040,7 +1056,8 @@
       684,
       685,
       686
-    ]
+    ],
+    "boss": 0.333
   },
   {
     "id": 410,
@@ -1059,13 +1076,13 @@
       "power": 1.0,
       "level": 0.16
     },
-    "cooldown": 480,
+    "cooldown": 360,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 200,
-    "radius_per_level": 6,
+    "explosion_radius": 240,
+    "radius_per_level": 7,
     "target_range": 480,
     "duration": 8,
     "base_count": 1,
@@ -1075,7 +1092,7 @@
     "icon_sprite_name": "icon_form_beschwoerung",
     "cue": "skill_101",
     "final": {
-      "area": 1,
+      "area": 1.3,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -1092,7 +1109,8 @@
       694,
       695,
       696
-    ]
+    ],
+    "boss": 0.75
   },
   {
     "id": 501,
@@ -1720,12 +1738,12 @@
     "form_key": "welle",
     "element": 0,
     "desc": "Eine langsame Wand aus Feuer rollt vor und entzuendet jeden, den sie erreicht. Hinter ihr glimmt der Boden und verbrennt alle, die nachruecken. Mit dem Rang trifft sie haerter, ab Rang 6 rollt sie viel weiter.",
-    "base_damage": 50,
+    "base_damage": 75,
     "scaling": {
-      "power": 2.0,
+      "power": 3.0,
       "level": 0.16
     },
-    "cooldown": 240,
+    "cooldown": 120,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
@@ -1741,7 +1759,7 @@
     "icon_sprite_name": "icon_form_welle",
     "cue": "skill_101",
     "final": {
-      "area": 1.6,
+      "area": 2.0,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -1753,7 +1771,8 @@
     "form": 409,
     "form_el": 0,
     "own": true,
-    "icon_frame": 1
+    "icon_frame": 1,
+    "boss": 0.333
   },
   {
     "id": 681,
@@ -1767,12 +1786,12 @@
     "form_key": "welle",
     "element": 0,
     "desc": "Die Welle baeumt sich auf und gefriert mitten im Sturz. Normale Gegner, die sie erfasst hat, stecken zwei Sekunden im Eis fest; wenn es zerbricht, trifft es sie noch einmal. Mit dem Rang trifft sie haerter, ab Rang 6 laeuft sie viel weiter.",
-    "base_damage": 50,
+    "base_damage": 75,
     "scaling": {
-      "power": 2.0,
+      "power": 3.0,
       "level": 0.16
     },
-    "cooldown": 240,
+    "cooldown": 120,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
@@ -1788,7 +1807,7 @@
     "icon_sprite_name": "icon_form_welle",
     "cue": "skill_101",
     "final": {
-      "area": 1.6,
+      "area": 2.0,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -1800,7 +1819,8 @@
     "form": 409,
     "form_el": 1,
     "own": true,
-    "icon_frame": 2
+    "icon_frame": 2,
+    "boss": 0.333
   },
   {
     "id": 682,
@@ -1814,12 +1834,12 @@
     "form_key": "welle",
     "element": 0,
     "desc": "Die Front rueckt in vier Spruengen vor. Bei jedem Sprung schlaegt eine Reihe Blitze ein, immer ein Stueck weiter vorn; normale Gegner zucken kurz. Mit dem Rang trifft sie haerter, ab Rang 6 springt sie viel weiter.",
-    "base_damage": 50,
+    "base_damage": 75,
     "scaling": {
-      "power": 2.0,
+      "power": 3.0,
       "level": 0.16
     },
-    "cooldown": 240,
+    "cooldown": 120,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
@@ -1835,7 +1855,7 @@
     "icon_sprite_name": "icon_form_welle",
     "cue": "skill_101",
     "final": {
-      "area": 1.6,
+      "area": 2.0,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -1847,7 +1867,8 @@
     "form": 409,
     "form_el": 2,
     "own": true,
-    "icon_frame": 3
+    "icon_frame": 3,
+    "boss": 0.333
   },
   {
     "id": 683,
@@ -1861,12 +1882,12 @@
     "form_key": "welle",
     "element": 0,
     "desc": "Die Welle hebt normale Gegner hoch und traegt sie mit sich fort. Am Ende ihrer Bahn laesst sie alle auf einen Haufen fallen; der Sturz trifft sie noch einmal. Mit dem Rang trifft sie haerter, ab Rang 6 traegt sie viel weiter.",
-    "base_damage": 50,
+    "base_damage": 75,
     "scaling": {
-      "power": 2.0,
+      "power": 3.0,
       "level": 0.16
     },
-    "cooldown": 240,
+    "cooldown": 120,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
@@ -1882,7 +1903,7 @@
     "icon_sprite_name": "icon_form_welle",
     "cue": "skill_101",
     "final": {
-      "area": 1.6,
+      "area": 2.0,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -1894,7 +1915,8 @@
     "form": 409,
     "form_el": 3,
     "own": true,
-    "icon_frame": 4
+    "icon_frame": 4,
+    "boss": 0.333
   },
   {
     "id": 684,
@@ -1908,12 +1930,12 @@
     "form_key": "welle",
     "element": 0,
     "desc": "Eine Front aus rollenden Felsen. Sie wird breiter, je weiter sie rollt, und laesst jeden taumeln, den sie ueberrollt. Die Felsen bleiben drei Sekunden als Geroell liegen und bremsen. Mit dem Rang trifft sie haerter, ab Rang 6 rollt sie viel weiter.",
-    "base_damage": 50,
+    "base_damage": 75,
     "scaling": {
-      "power": 2.0,
+      "power": 3.0,
       "level": 0.16
     },
-    "cooldown": 240,
+    "cooldown": 120,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
@@ -1929,7 +1951,7 @@
     "icon_sprite_name": "icon_form_welle",
     "cue": "skill_101",
     "final": {
-      "area": 1.6,
+      "area": 2.0,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -1941,7 +1963,8 @@
     "form": 409,
     "form_el": 4,
     "own": true,
-    "icon_frame": 5
+    "icon_frame": 5,
+    "boss": 0.333
   },
   {
     "id": 685,
@@ -1955,12 +1978,12 @@
     "form_key": "welle",
     "element": 0,
     "desc": "Die Welle laeuft als Schaden hinaus und kommt als Heilung zu dir zurueck. Je mehr Gegner sie getroffen hat, desto mehr Leben bringt sie mit. Mit dem Rang trifft sie haerter, ab Rang 6 laeuft sie viel weiter.",
-    "base_damage": 50,
+    "base_damage": 75,
     "scaling": {
-      "power": 2.0,
+      "power": 3.0,
       "level": 0.16
     },
-    "cooldown": 240,
+    "cooldown": 120,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
@@ -1976,7 +1999,7 @@
     "icon_sprite_name": "icon_form_welle",
     "cue": "skill_101",
     "final": {
-      "area": 1.6,
+      "area": 2.0,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -1988,7 +2011,8 @@
     "form": 409,
     "form_el": 5,
     "own": true,
-    "icon_frame": 6
+    "icon_frame": 6,
+    "boss": 0.333
   },
   {
     "id": 686,
@@ -2002,12 +2026,12 @@
     "form_key": "welle",
     "element": 0,
     "desc": "Fuenf Schattenkrieger stuermen nebeneinander voran. Jeder rennt, bis er einen Gegner trifft, schlaegt hart zu und vergeht. Mit dem Rang treffen sie haerter, ab Rang 6 stuermen acht und viel weiter.",
-    "base_damage": 50,
+    "base_damage": 75,
     "scaling": {
-      "power": 2.0,
+      "power": 3.0,
       "level": 0.16
     },
-    "cooldown": 240,
+    "cooldown": 120,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
@@ -2023,7 +2047,7 @@
     "icon_sprite_name": "icon_form_welle",
     "cue": "skill_101",
     "final": {
-      "area": 1.6,
+      "area": 2.0,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -2035,7 +2059,8 @@
     "form": 409,
     "form_el": 6,
     "own": true,
-    "icon_frame": 7
+    "icon_frame": 7,
+    "boss": 0.333
   },
   {
     "id": 670,
@@ -2054,13 +2079,13 @@
       "power": 0.8,
       "level": 0.16
     },
-    "cooldown": 480,
+    "cooldown": 211,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 70,
-    "radius_per_level": 2,
+    "explosion_radius": 100,
+    "radius_per_level": 3,
     "target_range": 420,
     "duration": 3,
     "base_count": 1,
@@ -2070,7 +2095,7 @@
     "icon_sprite_name": "icon_form_wirbel",
     "cue": "skill_101",
     "final": {
-      "area": 2.0,
+      "area": 2.2,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -2082,7 +2107,8 @@
     "form": 408,
     "form_el": 0,
     "own": true,
-    "icon_frame": 1
+    "icon_frame": 1,
+    "boss": 0.44
   },
   {
     "id": 671,
@@ -2101,13 +2127,13 @@
       "power": 0.8,
       "level": 0.16
     },
-    "cooldown": 480,
+    "cooldown": 211,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 70,
-    "radius_per_level": 2,
+    "explosion_radius": 100,
+    "radius_per_level": 3,
     "target_range": 420,
     "duration": 3,
     "base_count": 1,
@@ -2117,7 +2143,7 @@
     "icon_sprite_name": "icon_form_wirbel",
     "cue": "skill_101",
     "final": {
-      "area": 2.0,
+      "area": 2.2,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -2129,7 +2155,8 @@
     "form": 408,
     "form_el": 1,
     "own": true,
-    "icon_frame": 2
+    "icon_frame": 2,
+    "boss": 0.44
   },
   {
     "id": 672,
@@ -2148,13 +2175,13 @@
       "power": 0.8,
       "level": 0.16
     },
-    "cooldown": 480,
+    "cooldown": 211,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 70,
-    "radius_per_level": 2,
+    "explosion_radius": 100,
+    "radius_per_level": 3,
     "target_range": 420,
     "duration": 3,
     "base_count": 1,
@@ -2164,7 +2191,7 @@
     "icon_sprite_name": "icon_form_wirbel",
     "cue": "skill_101",
     "final": {
-      "area": 2.0,
+      "area": 2.2,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -2176,7 +2203,8 @@
     "form": 408,
     "form_el": 2,
     "own": true,
-    "icon_frame": 3
+    "icon_frame": 3,
+    "boss": 0.44
   },
   {
     "id": 674,
@@ -2195,13 +2223,13 @@
       "power": 0.8,
       "level": 0.16
     },
-    "cooldown": 480,
+    "cooldown": 211,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 70,
-    "radius_per_level": 2,
+    "explosion_radius": 100,
+    "radius_per_level": 3,
     "target_range": 420,
     "duration": 3,
     "base_count": 1,
@@ -2211,7 +2239,7 @@
     "icon_sprite_name": "icon_form_wirbel",
     "cue": "skill_101",
     "final": {
-      "area": 2.0,
+      "area": 2.2,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -2223,7 +2251,8 @@
     "form": 408,
     "form_el": 4,
     "own": true,
-    "icon_frame": 5
+    "icon_frame": 5,
+    "boss": 0.44
   },
   {
     "id": 675,
@@ -2242,13 +2271,13 @@
       "power": 0.8,
       "level": 0.16
     },
-    "cooldown": 480,
+    "cooldown": 211,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 70,
-    "radius_per_level": 2,
+    "explosion_radius": 100,
+    "radius_per_level": 3,
     "target_range": 420,
     "duration": 3,
     "base_count": 1,
@@ -2258,7 +2287,7 @@
     "icon_sprite_name": "icon_form_wirbel",
     "cue": "skill_101",
     "final": {
-      "area": 2.0,
+      "area": 2.2,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -2270,7 +2299,8 @@
     "form": 408,
     "form_el": 5,
     "own": true,
-    "icon_frame": 6
+    "icon_frame": 6,
+    "boss": 0.44
   },
   {
     "id": 650,
@@ -2284,19 +2314,19 @@
     "form_key": "regen",
     "element": 0,
     "desc": "Ein einziger grosser Meteor. Sein Schatten waechst gut eine Sekunde als Warnung, dann schlaegt er ein: eine riesige Explosion, und der Krater brennt drei Sekunden weiter. Mit dem Rang trifft er haerter, ab Rang 6 viel haerter und weiter.",
-    "base_damage": 40,
+    "base_damage": 60,
     "scaling": {
-      "power": 1.9,
+      "power": 2.85,
       "level": 0.16
     },
-    "cooldown": 480,
+    "cooldown": 211,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 40,
-    "radius_per_level": 1,
-    "target_range": 360,
+    "explosion_radius": 60,
+    "radius_per_level": 2,
+    "target_range": 420,
     "duration": 3,
     "base_count": 3,
     "count_every": 4,
@@ -2305,7 +2335,7 @@
     "icon_sprite_name": "icon_form_regen",
     "cue": "skill_101",
     "final": {
-      "area": 1.3,
+      "area": 1.6,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -2317,7 +2347,8 @@
     "form": 406,
     "form_el": 0,
     "own": true,
-    "icon_frame": 1
+    "icon_frame": 1,
+    "boss": 0.293
   },
   {
     "id": 651,
@@ -2331,19 +2362,19 @@
     "form_key": "regen",
     "element": 0,
     "desc": "Sehr viele kleine Hagelkoerner fallen auf das Gebiet. Wo sie liegen bleiben, wird der Boden glatt: Gegner rutschen und kommen kaum voran. Mit dem Rang fallen mehr, ab Rang 6 viel mehr auf groesserer Flaeche.",
-    "base_damage": 40,
+    "base_damage": 60,
     "scaling": {
-      "power": 1.9,
+      "power": 2.85,
       "level": 0.16
     },
-    "cooldown": 480,
+    "cooldown": 211,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 40,
-    "radius_per_level": 1,
-    "target_range": 360,
+    "explosion_radius": 60,
+    "radius_per_level": 2,
+    "target_range": 420,
     "duration": 3,
     "base_count": 3,
     "count_every": 4,
@@ -2352,7 +2383,7 @@
     "icon_sprite_name": "icon_form_regen",
     "cue": "skill_101",
     "final": {
-      "area": 1.3,
+      "area": 1.6,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -2364,7 +2395,8 @@
     "form": 406,
     "form_el": 1,
     "own": true,
-    "icon_frame": 2
+    "icon_frame": 2,
+    "boss": 0.293
   },
   {
     "id": 652,
@@ -2378,19 +2410,19 @@
     "form_key": "regen",
     "element": 0,
     "desc": "Die Wolke haengt sechs Sekunden ueber dir und zieht mit dir mit. Wer dir zu nahe kommt, bekommt einen Blitz ab und zuckt kurz. Mit dem Rang hat sie mehr Blitze, ab Rang 6 viel mehr und einen groesseren Kreis.",
-    "base_damage": 40,
+    "base_damage": 60,
     "scaling": {
-      "power": 1.9,
+      "power": 2.85,
       "level": 0.16
     },
-    "cooldown": 480,
+    "cooldown": 211,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 40,
-    "radius_per_level": 1,
-    "target_range": 360,
+    "explosion_radius": 60,
+    "radius_per_level": 2,
+    "target_range": 420,
     "duration": 3,
     "base_count": 3,
     "count_every": 4,
@@ -2399,7 +2431,7 @@
     "icon_sprite_name": "icon_form_regen",
     "cue": "skill_101",
     "final": {
-      "area": 1.3,
+      "area": 1.6,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -2411,7 +2443,8 @@
     "form": 406,
     "form_el": 2,
     "own": true,
-    "icon_frame": 3
+    "icon_frame": 3,
+    "boss": 0.293
   },
   {
     "id": 653,
@@ -2425,19 +2458,19 @@
     "form_key": "regen",
     "element": 0,
     "desc": "Windsicheln segeln schraeg vom Himmel, setzen vor dem Ziel auf und gleiten flach weiter durch die Horde. Jede trifft alles auf ihrer Bahn. Mit dem Rang kommen mehr, ab Rang 6 viel mehr.",
-    "base_damage": 40,
+    "base_damage": 60,
     "scaling": {
-      "power": 1.9,
+      "power": 2.85,
       "level": 0.16
     },
-    "cooldown": 480,
+    "cooldown": 211,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 40,
-    "radius_per_level": 1,
-    "target_range": 360,
+    "explosion_radius": 60,
+    "radius_per_level": 2,
+    "target_range": 420,
     "duration": 3,
     "base_count": 3,
     "count_every": 4,
@@ -2446,7 +2479,7 @@
     "icon_sprite_name": "icon_form_regen",
     "cue": "skill_101",
     "final": {
-      "area": 1.3,
+      "area": 1.6,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -2458,7 +2491,8 @@
     "form": 406,
     "form_el": 3,
     "own": true,
-    "icon_frame": 4
+    "icon_frame": 4,
+    "boss": 0.293
   },
   {
     "id": 654,
@@ -2472,19 +2506,19 @@
     "form_key": "regen",
     "element": 0,
     "desc": "Die Felsen fallen am nahen Rand des Gebiets und rollen dann als Lawine quer hindurch. Wer im Weg steht, wird ueberrollt und taumelt. Mit dem Rang fallen mehr, ab Rang 6 viel mehr auf breiterer Front.",
-    "base_damage": 40,
+    "base_damage": 60,
     "scaling": {
-      "power": 1.9,
+      "power": 2.85,
       "level": 0.16
     },
-    "cooldown": 480,
+    "cooldown": 211,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 40,
-    "radius_per_level": 1,
-    "target_range": 360,
+    "explosion_radius": 60,
+    "radius_per_level": 2,
+    "target_range": 420,
     "duration": 3,
     "base_count": 3,
     "count_every": 4,
@@ -2493,7 +2527,7 @@
     "icon_sprite_name": "icon_form_regen",
     "cue": "skill_101",
     "final": {
-      "area": 1.3,
+      "area": 1.6,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -2505,7 +2539,8 @@
     "form": 406,
     "form_el": 4,
     "own": true,
-    "icon_frame": 5
+    "icon_frame": 5,
+    "boss": 0.293
   },
   {
     "id": 656,
@@ -2519,19 +2554,19 @@
     "form_key": "regen",
     "element": 0,
     "desc": "Ein schwarzer Mond senkt sich langsam ueber das Gebiet. Je tiefer er sinkt, desto staerker zieht er normale Gegner unter sich; dann schlaegt er auf und trifft alle dort. Mit dem Rang trifft er haerter, ab Rang 6 viel haerter und weiter.",
-    "base_damage": 40,
+    "base_damage": 60,
     "scaling": {
-      "power": 1.9,
+      "power": 2.85,
       "level": 0.16
     },
-    "cooldown": 480,
+    "cooldown": 211,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 40,
-    "radius_per_level": 1,
-    "target_range": 360,
+    "explosion_radius": 60,
+    "radius_per_level": 2,
+    "target_range": 420,
     "duration": 3,
     "base_count": 3,
     "count_every": 4,
@@ -2540,7 +2575,7 @@
     "icon_sprite_name": "icon_form_regen",
     "cue": "skill_101",
     "final": {
-      "area": 1.3,
+      "area": 1.6,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -2552,7 +2587,8 @@
     "form": 406,
     "form_el": 6,
     "own": true,
-    "icon_frame": 7
+    "icon_frame": 7,
+    "boss": 0.293
   },
   {
     "id": 630,
@@ -2566,12 +2602,12 @@
     "form_key": "kette",
     "element": 0,
     "desc": "Eine Zuendschnur kriecht am Boden von Gegner zu Gegner. Ist sie am Ende, explodieren alle Verbundenen nacheinander; wer daneben steht, wird mitgetroffen, und alle brennen. Mit dem Rang verbindet sie mehr Gegner, ab Rang 6 viel mehr.",
-    "base_damage": 50,
+    "base_damage": 75,
     "scaling": {
-      "power": 3.0,
+      "power": 4.5,
       "level": 0.16
     },
-    "cooldown": 210,
+    "cooldown": 105,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
@@ -2582,15 +2618,15 @@
     "duration": 3,
     "base_count": 1,
     "count_every": 4,
-    "chain_base": 3,
-    "chain_range": 170,
+    "chain_base": 4,
+    "chain_range": 220,
     "icon_sprite_name": "icon_form_kette",
     "cue": "skill_101",
     "final": {
       "area": 1,
-      "range": 1.6,
+      "range": 1.8,
       "damage": 1,
-      "chain": 10,
+      "chain": 14,
       "hits": 0,
       "pierce": 0,
       "splash": 0,
@@ -2599,7 +2635,8 @@
     "form": 404,
     "form_el": 0,
     "own": true,
-    "icon_frame": 1
+    "icon_frame": 1,
+    "boss": 0.333
   },
   {
     "id": 631,
@@ -2613,12 +2650,12 @@
     "form_key": "kette",
     "element": 0,
     "desc": "Frost waechst als Kamm aus Kristallen von Gegner zu Gegner und trifft und bremst jeden. Der Kamm bleibt vier Sekunden als Eiswand stehen: normale Gegner prallen daran ab. Mit dem Rang waechst er weiter, ab Rang 6 viel weiter.",
-    "base_damage": 50,
+    "base_damage": 75,
     "scaling": {
-      "power": 3.0,
+      "power": 4.5,
       "level": 0.16
     },
-    "cooldown": 210,
+    "cooldown": 105,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
@@ -2629,15 +2666,15 @@
     "duration": 3,
     "base_count": 1,
     "count_every": 4,
-    "chain_base": 3,
-    "chain_range": 170,
+    "chain_base": 4,
+    "chain_range": 220,
     "icon_sprite_name": "icon_form_kette",
     "cue": "skill_101",
     "final": {
       "area": 1,
-      "range": 1.6,
+      "range": 1.8,
       "damage": 1,
-      "chain": 10,
+      "chain": 14,
       "hits": 0,
       "pierce": 0,
       "splash": 0,
@@ -2646,7 +2683,8 @@
     "form": 404,
     "form_el": 1,
     "own": true,
-    "icon_frame": 2
+    "icon_frame": 2,
+    "boss": 0.333
   },
   {
     "id": 633,
@@ -2660,12 +2698,12 @@
     "form_key": "kette",
     "element": 0,
     "desc": "Eine Boe wirft den ersten Gegner gegen den zweiten, der fliegt gegen den dritten: Kegeln mit der Horde. Jeder Aufprall trifft beide. Bosse werden nur getroffen, nicht geworfen. Mit dem Rang fliegen mehr, ab Rang 6 viel mehr.",
-    "base_damage": 50,
+    "base_damage": 75,
     "scaling": {
-      "power": 3.0,
+      "power": 4.5,
       "level": 0.16
     },
-    "cooldown": 210,
+    "cooldown": 105,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
@@ -2676,15 +2714,15 @@
     "duration": 3,
     "base_count": 1,
     "count_every": 4,
-    "chain_base": 3,
-    "chain_range": 170,
+    "chain_base": 4,
+    "chain_range": 220,
     "icon_sprite_name": "icon_form_kette",
     "cue": "skill_101",
     "final": {
       "area": 1,
-      "range": 1.6,
+      "range": 1.8,
       "damage": 1,
-      "chain": 10,
+      "chain": 14,
       "hits": 0,
       "pierce": 0,
       "splash": 0,
@@ -2693,7 +2731,8 @@
     "form": 404,
     "form_el": 3,
     "own": true,
-    "icon_frame": 4
+    "icon_frame": 4,
+    "boss": 0.333
   },
   {
     "id": 634,
@@ -2707,12 +2746,12 @@
     "form_key": "kette",
     "element": 0,
     "desc": "Ein Fels prallt schwer von Gegner zu Gegner und wird mit jedem Aufprall groesser und staerker. Sein letzter Einschlag erschuettert alle ringsum. Mit dem Rang prallt er oefter, ab Rang 6 viel oefter.",
-    "base_damage": 50,
+    "base_damage": 75,
     "scaling": {
-      "power": 3.0,
+      "power": 4.5,
       "level": 0.16
     },
-    "cooldown": 210,
+    "cooldown": 105,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
@@ -2723,15 +2762,15 @@
     "duration": 3,
     "base_count": 1,
     "count_every": 4,
-    "chain_base": 3,
-    "chain_range": 170,
+    "chain_base": 4,
+    "chain_range": 220,
     "icon_sprite_name": "icon_form_kette",
     "cue": "skill_101",
     "final": {
       "area": 1,
-      "range": 1.6,
+      "range": 1.8,
       "damage": 1,
-      "chain": 10,
+      "chain": 14,
       "hits": 0,
       "pierce": 0,
       "splash": 0,
@@ -2740,7 +2779,8 @@
     "form": 404,
     "form_el": 4,
     "own": true,
-    "icon_frame": 5
+    "icon_frame": 5,
+    "boss": 0.333
   },
   {
     "id": 635,
@@ -2754,12 +2794,12 @@
     "form_key": "kette",
     "element": 0,
     "desc": "Lichtlinien verbinden die Getroffenen zu einem Sternbild. Dann leuchtet die ganze Flaeche dazwischen auf und trifft alle darin. Mit dem Rang bekommt das Bild mehr Sterne, ab Rang 6 viel mehr.",
-    "base_damage": 50,
+    "base_damage": 75,
     "scaling": {
-      "power": 3.0,
+      "power": 4.5,
       "level": 0.16
     },
-    "cooldown": 210,
+    "cooldown": 105,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
@@ -2770,15 +2810,15 @@
     "duration": 3,
     "base_count": 1,
     "count_every": 4,
-    "chain_base": 3,
-    "chain_range": 170,
+    "chain_base": 4,
+    "chain_range": 220,
     "icon_sprite_name": "icon_form_kette",
     "cue": "skill_101",
     "final": {
       "area": 1,
-      "range": 1.6,
+      "range": 1.8,
       "damage": 1,
-      "chain": 10,
+      "chain": 14,
       "hits": 0,
       "pierce": 0,
       "splash": 0,
@@ -2787,7 +2827,8 @@
     "form": 404,
     "form_el": 5,
     "own": true,
-    "icon_frame": 6
+    "icon_frame": 6,
+    "boss": 0.333
   },
   {
     "id": 636,
@@ -2801,12 +2842,12 @@
     "form_key": "kette",
     "element": 0,
     "desc": "Ein dunkles Band verbindet fuenf Sekunden lang die Seelen von fuenf Gegnern: Was einen von ihnen trifft, trifft zum Teil auch die anderen. Ab Rang 6 bindet es viel mehr Gegner.",
-    "base_damage": 50,
+    "base_damage": 75,
     "scaling": {
-      "power": 3.0,
+      "power": 4.5,
       "level": 0.16
     },
-    "cooldown": 210,
+    "cooldown": 105,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
@@ -2817,15 +2858,15 @@
     "duration": 3,
     "base_count": 1,
     "count_every": 4,
-    "chain_base": 3,
-    "chain_range": 170,
+    "chain_base": 4,
+    "chain_range": 220,
     "icon_sprite_name": "icon_form_kette",
     "cue": "skill_101",
     "final": {
       "area": 1,
-      "range": 1.6,
+      "range": 1.8,
       "damage": 1,
-      "chain": 10,
+      "chain": 14,
       "hits": 0,
       "pierce": 0,
       "splash": 0,
@@ -2834,7 +2875,8 @@
     "form": 404,
     "form_el": 6,
     "own": true,
-    "icon_frame": 7
+    "icon_frame": 7,
+    "boss": 0.333
   },
   {
     "id": 620,
@@ -2848,17 +2890,17 @@
     "form_key": "strahl",
     "element": 0,
     "desc": "Eine Peitsche aus Feuer schlaegt ueber die Linie. Wo sie den Boden trifft, bleibt drei Sekunden ein brennender Streifen liegen, der alle darauf immer wieder trifft und entzuendet. Ab Rang 6 doppelt so breit und weiter.",
-    "base_damage": 64,
+    "base_damage": 96,
     "scaling": {
-      "power": 2.6,
+      "power": 3.9,
       "level": 0.16
     },
-    "cooldown": 150,
+    "cooldown": 75,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 8,
+    "explosion_radius": 14,
     "radius_per_level": 0,
     "target_range": 420,
     "duration": 3,
@@ -2869,8 +2911,8 @@
     "icon_sprite_name": "icon_form_strahl",
     "cue": "skill_101",
     "final": {
-      "area": 2.0,
-      "range": 1.3,
+      "area": 2.5,
+      "range": 1.6,
       "damage": 1,
       "chain": 0,
       "hits": 0,
@@ -2881,7 +2923,8 @@
     "form": 403,
     "form_el": 0,
     "own": true,
-    "icon_frame": 1
+    "icon_frame": 1,
+    "boss": 0.333
   },
   {
     "id": 622,
@@ -2895,17 +2938,17 @@
     "form_key": "strahl",
     "element": 0,
     "desc": "Erst eine duenne Linie weit ueber das Bild als Vorwarnung, eine Sekunde spaeter ein gewaltiger Schlag entlang dieser Linie, der normale Gegner betaeubt. Ab Rang 6 doppelt so breit und weiter.",
-    "base_damage": 64,
+    "base_damage": 96,
     "scaling": {
-      "power": 2.6,
+      "power": 3.9,
       "level": 0.16
     },
-    "cooldown": 150,
+    "cooldown": 75,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 8,
+    "explosion_radius": 14,
     "radius_per_level": 0,
     "target_range": 420,
     "duration": 3,
@@ -2916,8 +2959,8 @@
     "icon_sprite_name": "icon_form_strahl",
     "cue": "skill_101",
     "final": {
-      "area": 2.0,
-      "range": 1.3,
+      "area": 2.5,
+      "range": 1.6,
       "damage": 1,
       "chain": 0,
       "hits": 0,
@@ -2928,7 +2971,8 @@
     "form": 403,
     "form_el": 2,
     "own": true,
-    "icon_frame": 3
+    "icon_frame": 3,
+    "boss": 0.333
   },
   {
     "id": 623,
@@ -2942,17 +2986,17 @@
     "form_key": "strahl",
     "element": 0,
     "desc": "Zehn duenne Windschnitte jagen dicht hintereinander ueber die Linie: viele kleine, schnelle Treffer statt eines grossen, und jeder schiebt die Gegner ein Stueck zurueck. Ab Rang 6 doppelt so breit und weiter.",
-    "base_damage": 64,
+    "base_damage": 96,
     "scaling": {
-      "power": 2.6,
+      "power": 3.9,
       "level": 0.16
     },
-    "cooldown": 150,
+    "cooldown": 75,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 8,
+    "explosion_radius": 14,
     "radius_per_level": 0,
     "target_range": 420,
     "duration": 3,
@@ -2963,8 +3007,8 @@
     "icon_sprite_name": "icon_form_strahl",
     "cue": "skill_101",
     "final": {
-      "area": 2.0,
-      "range": 1.3,
+      "area": 2.5,
+      "range": 1.6,
       "damage": 1,
       "chain": 0,
       "hits": 0,
@@ -2975,7 +3019,8 @@
     "form": 403,
     "form_el": 3,
     "own": true,
-    "icon_frame": 4
+    "icon_frame": 4,
+    "boss": 0.333
   },
   {
     "id": 624,
@@ -2989,17 +3034,17 @@
     "form_key": "strahl",
     "element": 0,
     "desc": "Der Boden reisst entlang der Linie auf. Normale Gegner stuerzen hinein und sitzen fest; dann schliesst sich die Spalte mit einem schweren Schlag. Ab Rang 6 doppelt so breit und weiter.",
-    "base_damage": 64,
+    "base_damage": 96,
     "scaling": {
-      "power": 2.6,
+      "power": 3.9,
       "level": 0.16
     },
-    "cooldown": 150,
+    "cooldown": 75,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 8,
+    "explosion_radius": 14,
     "radius_per_level": 0,
     "target_range": 420,
     "duration": 3,
@@ -3010,8 +3055,8 @@
     "icon_sprite_name": "icon_form_strahl",
     "cue": "skill_101",
     "final": {
-      "area": 2.0,
-      "range": 1.3,
+      "area": 2.5,
+      "range": 1.6,
       "damage": 1,
       "chain": 0,
       "hits": 0,
@@ -3022,7 +3067,8 @@
     "form": 403,
     "form_el": 4,
     "own": true,
-    "icon_frame": 5
+    "icon_frame": 5,
+    "boss": 0.333
   },
   {
     "id": 625,
@@ -3036,17 +3082,17 @@
     "form_key": "strahl",
     "element": 0,
     "desc": "Der Strahl wird am Bildrand gespiegelt und kommt in neuem Winkel zurueck, zweimal. So zieht er im Zickzack durch die Horde. Ab Rang 6 doppelt so breit und ein drittes Mal gespiegelt.",
-    "base_damage": 64,
+    "base_damage": 96,
     "scaling": {
-      "power": 2.6,
+      "power": 3.9,
       "level": 0.16
     },
-    "cooldown": 150,
+    "cooldown": 75,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 8,
+    "explosion_radius": 14,
     "radius_per_level": 0,
     "target_range": 420,
     "duration": 3,
@@ -3057,8 +3103,8 @@
     "icon_sprite_name": "icon_form_strahl",
     "cue": "skill_101",
     "final": {
-      "area": 2.0,
-      "range": 1.3,
+      "area": 2.5,
+      "range": 1.6,
       "damage": 1,
       "chain": 0,
       "hits": 0,
@@ -3069,7 +3115,8 @@
     "form": 403,
     "form_el": 5,
     "own": true,
-    "icon_frame": 6
+    "icon_frame": 6,
+    "boss": 0.333
   },
   {
     "id": 626,
@@ -3083,17 +3130,17 @@
     "form_key": "strahl",
     "element": 0,
     "desc": "Eine Sense faehrt ueber die Linie. Schwache normale Gegner sterben sofort, die anderen sind vier Sekunden verflucht. Jede Seele, die sie in dieser Zeit lassen, heilt den Helden. Ab Rang 6 doppelt so breit und weiter.",
-    "base_damage": 64,
+    "base_damage": 96,
     "scaling": {
-      "power": 2.6,
+      "power": 3.9,
       "level": 0.16
     },
-    "cooldown": 150,
+    "cooldown": 75,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 8,
+    "explosion_radius": 14,
     "radius_per_level": 0,
     "target_range": 420,
     "duration": 3,
@@ -3104,8 +3151,8 @@
     "icon_sprite_name": "icon_form_strahl",
     "cue": "skill_101",
     "final": {
-      "area": 2.0,
-      "range": 1.3,
+      "area": 2.5,
+      "range": 1.6,
       "damage": 1,
       "chain": 0,
       "hits": 0,
@@ -3116,7 +3163,8 @@
     "form": 403,
     "form_el": 6,
     "own": true,
-    "icon_frame": 7
+    "icon_frame": 7,
+    "boss": 0.333
   },
   {
     "id": 610,
@@ -3130,19 +3178,19 @@
     "form_key": "faecher",
     "element": 0,
     "desc": "Kein Geschoss: Ein Kegel aus Feuer faucht einen Atemzug lang aus der Hand des Helden. Wer im Kegel steht, wird immer wieder getroffen und brennt. Ab Rang 5 und 9 wird der Kegel breiter; ab Rang 6 reicht er weiter.",
-    "base_damage": 18,
+    "base_damage": 27,
     "scaling": {
-      "power": 1.3,
+      "power": 1.95,
       "level": 0.16
     },
-    "cooldown": 180,
+    "cooldown": 90,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
     "explosion_radius": 0,
     "radius_per_level": 0,
-    "target_range": 300,
+    "target_range": 480,
     "duration": 3,
     "base_count": 4,
     "count_every": 4,
@@ -3163,7 +3211,8 @@
     "form": 402,
     "form_el": 0,
     "own": true,
-    "icon_frame": 1
+    "icon_frame": 1,
+    "boss": 0.333
   },
   {
     "id": 611,
@@ -3177,19 +3226,19 @@
     "form_key": "faecher",
     "element": 0,
     "desc": "Eine kurze, breite Salve aus Kristallen. Wer nah steht, bekommt mehrere ab und friert beim dritten Treffer ein; weiter hinten bremst ein einzelner Kristall nur. Ab Rang 5 und 9 ein Kristall mehr; ab Rang 6 fliegen sie durch normale Gegner hindurch.",
-    "base_damage": 18,
+    "base_damage": 27,
     "scaling": {
-      "power": 1.3,
+      "power": 1.95,
       "level": 0.16
     },
-    "cooldown": 180,
+    "cooldown": 90,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
     "explosion_radius": 0,
     "radius_per_level": 0,
-    "target_range": 300,
+    "target_range": 480,
     "duration": 3,
     "base_count": 4,
     "count_every": 4,
@@ -3210,7 +3259,8 @@
     "form": 402,
     "form_el": 1,
     "own": true,
-    "icon_frame": 2
+    "icon_frame": 2,
+    "boss": 0.333
   },
   {
     "id": 612,
@@ -3224,19 +3274,19 @@
     "form_key": "faecher",
     "element": 0,
     "desc": "Zwei Blitze stehen weit auseinander und klappen dann wie eine Schere zusammen. Jeder trifft, wen er ueberstreicht; wo sie zuschnappen, sind normale Gegner kurz betaeubt. Ab Rang 5 und 9 treffen die Klingen haerter; ab Rang 6 oeffnet sich die Schere noch einmal.",
-    "base_damage": 18,
+    "base_damage": 27,
     "scaling": {
-      "power": 1.3,
+      "power": 1.95,
       "level": 0.16
     },
-    "cooldown": 180,
+    "cooldown": 90,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
     "explosion_radius": 0,
     "radius_per_level": 0,
-    "target_range": 300,
+    "target_range": 480,
     "duration": 3,
     "base_count": 4,
     "count_every": 4,
@@ -3257,7 +3307,8 @@
     "form": 402,
     "form_el": 2,
     "own": true,
-    "icon_frame": 3
+    "icon_frame": 3,
+    "boss": 0.333
   },
   {
     "id": 613,
@@ -3271,19 +3322,19 @@
     "form_key": "faecher",
     "element": 0,
     "desc": "Viele schnelle Windschwalben fliegen durch alle Gegner hindurch und druecken jeden ein Stueck zurueck. Ab Rang 5 und 9 eine Schwalbe mehr; ab Rang 6 kehren sie um und fliegen noch einmal hindurch.",
-    "base_damage": 18,
+    "base_damage": 27,
     "scaling": {
-      "power": 1.3,
+      "power": 1.95,
       "level": 0.16
     },
-    "cooldown": 180,
+    "cooldown": 90,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
     "explosion_radius": 0,
     "radius_per_level": 0,
-    "target_range": 300,
+    "target_range": 480,
     "duration": 3,
     "base_count": 4,
     "count_every": 4,
@@ -3304,7 +3355,8 @@
     "form": 402,
     "form_el": 3,
     "own": true,
-    "icon_frame": 4
+    "icon_frame": 4,
+    "boss": 0.333
   },
   {
     "id": 614,
@@ -3318,19 +3370,19 @@
     "form_key": "faecher",
     "element": 0,
     "desc": "Drei schwere Brocken statt vieler kleiner Geschosse. Sie schlagen hart auf und rollen dann weiter durch die Horde; wen sie ueberrollen, der taumelt. Ab Rang 5 und 9 treffen sie haerter; ab Rang 6 rollen sie weiter und sind groesser.",
-    "base_damage": 18,
+    "base_damage": 27,
     "scaling": {
-      "power": 1.3,
+      "power": 1.95,
       "level": 0.16
     },
-    "cooldown": 180,
+    "cooldown": 90,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
     "explosion_radius": 0,
     "radius_per_level": 0,
-    "target_range": 300,
+    "target_range": 480,
     "duration": 3,
     "base_count": 4,
     "count_every": 4,
@@ -3351,7 +3403,8 @@
     "form": 402,
     "form_el": 4,
     "own": true,
-    "icon_frame": 5
+    "icon_frame": 5,
+    "boss": 0.333
   },
   {
     "id": 615,
@@ -3365,19 +3418,19 @@
     "form_key": "faecher",
     "element": 0,
     "desc": "Lichtkoerner fallen im Bogen zu Boden und bleiben sechs Sekunden als kleine Sterne liegen. Tritt ein Gegner auf einen, faehrt eine Lichtsaeule aus ihm hoch und trifft alle ringsum. Ab Rang 5 und 9 ein Stern mehr; ab Rang 6 zuendet jeder Stern zweimal.",
-    "base_damage": 18,
+    "base_damage": 27,
     "scaling": {
-      "power": 1.3,
+      "power": 1.95,
       "level": 0.16
     },
-    "cooldown": 180,
+    "cooldown": 90,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
     "explosion_radius": 0,
     "radius_per_level": 0,
-    "target_range": 300,
+    "target_range": 480,
     "duration": 3,
     "base_count": 4,
     "count_every": 4,
@@ -3398,7 +3451,8 @@
     "form": 402,
     "form_el": 5,
     "own": true,
-    "icon_frame": 6
+    "icon_frame": 6,
+    "boss": 0.333
   },
   {
     "id": 616,
@@ -3412,19 +3466,19 @@
     "form_key": "faecher",
     "element": 0,
     "desc": "Drei Schattenkrallen reissen dicht vor dem Helden durch die Gegner. Jeder Riss nimmt ihnen Leben und gibt dem Helden etwas davon. Ab Rang 5 und 9 reissen sie tiefer; ab Rang 6 reichen sie weiter.",
-    "base_damage": 18,
+    "base_damage": 27,
     "scaling": {
-      "power": 1.3,
+      "power": 1.95,
       "level": 0.16
     },
-    "cooldown": 180,
+    "cooldown": 90,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
     "explosion_radius": 0,
     "radius_per_level": 0,
-    "target_range": 300,
+    "target_range": 480,
     "duration": 3,
     "base_count": 4,
     "count_every": 4,
@@ -3445,7 +3499,8 @@
     "form": 402,
     "form_el": 6,
     "own": true,
-    "icon_frame": 7
+    "icon_frame": 7,
+    "boss": 0.333
   },
   {
     "id": 601,
@@ -3459,19 +3514,19 @@
     "form_key": "geschoss",
     "element": 0,
     "desc": "Das Geschoss schlaegt am Ziel ein und waechst dort zu einer Eisblume. Sie bleibt sechs Sekunden stehen und bremst alle in ihrer Naehe. Laeuft ein Gegner hinein, zerspringt sie und friert die Gegner ringsum ein. Ab Rang 5 zwei, ab Rang 9 drei Blumen; ab Rang 6 zerspringt sie weiter.",
-    "base_damage": 42,
+    "base_damage": 63,
     "scaling": {
-      "power": 2.9,
+      "power": 4.35,
       "level": 0.16
     },
-    "cooldown": 180,
+    "cooldown": 90,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
     "explosion_radius": 0,
     "radius_per_level": 0,
-    "target_range": 480,
+    "target_range": 600,
     "duration": 3,
     "base_count": 1,
     "count_every": 4,
@@ -3492,7 +3547,8 @@
     "form": 401,
     "form_el": 1,
     "own": true,
-    "icon_frame": 2
+    "icon_frame": 2,
+    "boss": 0.333
   },
   {
     "id": 602,
@@ -3506,19 +3562,19 @@
     "form_key": "geschoss",
     "element": 0,
     "desc": "Kein Flug: Ein einzelner Blitz faehrt sofort aus dem Himmel in den staerksten Gegner und betaeubt ihn. Ab Rang 5 trifft er doppelt, ab Rang 9 dreifach so hart; ab Rang 6 erwischt er auch, wer direkt daneben steht.",
-    "base_damage": 42,
+    "base_damage": 63,
     "scaling": {
-      "power": 2.9,
+      "power": 4.35,
       "level": 0.16
     },
-    "cooldown": 180,
+    "cooldown": 90,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
     "explosion_radius": 0,
     "radius_per_level": 0,
-    "target_range": 480,
+    "target_range": 600,
     "duration": 3,
     "base_count": 1,
     "count_every": 4,
@@ -3539,7 +3595,8 @@
     "form": 401,
     "form_el": 2,
     "own": true,
-    "icon_frame": 3
+    "icon_frame": 3,
+    "boss": 0.333
   },
   {
     "id": 603,
@@ -3553,19 +3610,19 @@
     "form_key": "geschoss",
     "element": 0,
     "desc": "Ein Luftstoss packt den ersten Gegner und schleudert ihn nach hinten durch die Horde. Wen er dabei trifft, der nimmt Schaden und wird zur Seite gestossen. Ab Rang 5 zwei, ab Rang 9 drei Stoesse; ab Rang 6 fliegt der Gepackte weiter.",
-    "base_damage": 42,
+    "base_damage": 63,
     "scaling": {
-      "power": 2.9,
+      "power": 4.35,
       "level": 0.16
     },
-    "cooldown": 180,
+    "cooldown": 90,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
     "explosion_radius": 0,
     "radius_per_level": 0,
-    "target_range": 480,
+    "target_range": 600,
     "duration": 3,
     "base_count": 1,
     "count_every": 4,
@@ -3586,7 +3643,8 @@
     "form": 401,
     "form_el": 3,
     "own": true,
-    "icon_frame": 4
+    "icon_frame": 4,
+    "boss": 0.333
   },
   {
     "id": 604,
@@ -3600,19 +3658,19 @@
     "form_key": "geschoss",
     "element": 0,
     "desc": "Eine Steinkugel rollt langsam geradeaus und walzt alles nieder, was im Weg steht. Am Ende bleibt sie vier Sekunden als Fels liegen und versperrt den Weg. Ab Rang 5 zwei, ab Rang 9 drei Kugeln; ab Rang 6 sind sie groesser.",
-    "base_damage": 42,
+    "base_damage": 63,
     "scaling": {
-      "power": 2.9,
+      "power": 4.35,
       "level": 0.16
     },
-    "cooldown": 180,
+    "cooldown": 90,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
     "explosion_radius": 0,
     "radius_per_level": 0,
-    "target_range": 480,
+    "target_range": 600,
     "duration": 3,
     "base_count": 1,
     "count_every": 4,
@@ -3633,7 +3691,8 @@
     "form": 401,
     "form_el": 4,
     "own": true,
-    "icon_frame": 5
+    "icon_frame": 5,
+    "boss": 0.333
   },
   {
     "id": 605,
@@ -3647,19 +3706,19 @@
     "form_key": "geschoss",
     "element": 0,
     "desc": "Das Licht fliegt zum Gegner, trifft ihn und kehrt als heilender Funke zum Helden zurueck. Ab Rang 5 zwei, ab Rang 9 drei Lichter; ab Rang 6 trifft der Funke auch auf dem Rueckweg.",
-    "base_damage": 42,
+    "base_damage": 63,
     "scaling": {
-      "power": 2.9,
+      "power": 4.35,
       "level": 0.16
     },
-    "cooldown": 180,
+    "cooldown": 90,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
     "explosion_radius": 0,
     "radius_per_level": 0,
-    "target_range": 480,
+    "target_range": 600,
     "duration": 3,
     "base_count": 1,
     "count_every": 4,
@@ -3680,7 +3739,8 @@
     "form": 401,
     "form_el": 5,
     "own": true,
-    "icon_frame": 6
+    "icon_frame": 6,
+    "boss": 0.333
   },
   {
     "id": 606,
@@ -3694,19 +3754,19 @@
     "form_key": "geschoss",
     "element": 0,
     "desc": "Ein Schattenmaul frisst sich durch eine Reihe von Gegnern. Mit jedem Biss wird es groesser und staerker, und der Held bekommt etwas Leben. Ab Rang 5 zwei, ab Rang 9 drei Maeuler; ab Rang 6 wachsen sie weiter.",
-    "base_damage": 42,
+    "base_damage": 63,
     "scaling": {
-      "power": 2.9,
+      "power": 4.35,
       "level": 0.16
     },
-    "cooldown": 180,
+    "cooldown": 90,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
     "explosion_radius": 0,
     "radius_per_level": 0,
-    "target_range": 480,
+    "target_range": 600,
     "duration": 3,
     "base_count": 1,
     "count_every": 4,
@@ -3727,7 +3787,8 @@
     "form": 401,
     "form_el": 6,
     "own": true,
-    "icon_frame": 7
+    "icon_frame": 7,
+    "boss": 0.333
   },
   {
     "id": 640,
@@ -3741,17 +3802,17 @@
     "form_key": "nova",
     "element": 0,
     "desc": "Acht Flammenzungen schiessen aus dem Helden und drehen sich wie die Speichen eines Rades einmal um ihn. Jede Speiche trifft und entzuendet, wen sie ueberstreicht. Ab Rang 6 viel laenger.",
-    "base_damage": 40,
+    "base_damage": 60,
     "scaling": {
-      "power": 1.9,
+      "power": 2.85,
       "level": 0.16
     },
-    "cooldown": 300,
+    "cooldown": 150,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 140,
+    "explosion_radius": 150,
     "radius_per_level": 4,
     "target_range": 480,
     "duration": 3,
@@ -3774,7 +3835,8 @@
     "form": 405,
     "form_el": 0,
     "own": true,
-    "icon_frame": 1
+    "icon_frame": 1,
+    "boss": 0.333
   },
   {
     "id": 642,
@@ -3788,17 +3850,17 @@
     "form_key": "nova",
     "element": 0,
     "desc": "Ein Ring aus Blitzen faehrt vom Helden nach aussen und schiebt die Gegner vor sich her. Dann bleibt er drei Sekunden in festem Abstand stehen und wandert mit dem Helden. Wer ihn beruehrt, wird getroffen, betaeubt und zurueckgeworfen. Ab Rang 6 viel weiter.",
-    "base_damage": 40,
+    "base_damage": 60,
     "scaling": {
-      "power": 1.9,
+      "power": 2.85,
       "level": 0.16
     },
-    "cooldown": 300,
+    "cooldown": 150,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 140,
+    "explosion_radius": 150,
     "radius_per_level": 4,
     "target_range": 480,
     "duration": 3,
@@ -3821,7 +3883,8 @@
     "form": 405,
     "form_el": 2,
     "own": true,
-    "icon_frame": 3
+    "icon_frame": 3,
+    "boss": 0.333
   },
   {
     "id": 643,
@@ -3835,17 +3898,17 @@
     "form_key": "nova",
     "element": 0,
     "desc": "Ein Ring aus Wind packt die Gegner und traegt sie im Kreis um den Helden. Nach zwei Sekunden fliegen sie in alle Richtungen davon. Ab Rang 6 erfasst er etwa das halbe Bild.",
-    "base_damage": 40,
+    "base_damage": 60,
     "scaling": {
-      "power": 1.9,
+      "power": 2.85,
       "level": 0.16
     },
-    "cooldown": 300,
+    "cooldown": 150,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 140,
+    "explosion_radius": 150,
     "radius_per_level": 4,
     "target_range": 480,
     "duration": 3,
@@ -3868,7 +3931,8 @@
     "form": 405,
     "form_el": 3,
     "own": true,
-    "icon_frame": 4
+    "icon_frame": 4,
+    "boss": 0.333
   },
   {
     "id": 644,
@@ -3882,17 +3946,17 @@
     "form_key": "nova",
     "element": 0,
     "desc": "Drei Ringe brechen nacheinander auf, jeder weiter aussen und schwerer als der davor; der dritte laesst taumeln. Der Boden zeigt vorher, wo der naechste aufbricht. Ab Rang 6 viel weiter.",
-    "base_damage": 40,
+    "base_damage": 60,
     "scaling": {
-      "power": 1.9,
+      "power": 2.85,
       "level": 0.16
     },
-    "cooldown": 300,
+    "cooldown": 150,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 140,
+    "explosion_radius": 150,
     "radius_per_level": 4,
     "target_range": 480,
     "duration": 3,
@@ -3915,7 +3979,8 @@
     "form": 405,
     "form_el": 4,
     "own": true,
-    "icon_frame": 5
+    "icon_frame": 5,
+    "boss": 0.333
   },
   {
     "id": 645,
@@ -3929,17 +3994,17 @@
     "form_key": "nova",
     "element": 0,
     "desc": "Ein Lichtring markiert alles, was er ueberlaeuft. Dann fallen die Lichtschlaege reihum im Kreis, einer nach dem anderen. Ab Rang 6 erfasst er etwa das halbe Bild.",
-    "base_damage": 40,
+    "base_damage": 60,
     "scaling": {
-      "power": 1.9,
+      "power": 2.85,
       "level": 0.16
     },
-    "cooldown": 300,
+    "cooldown": 150,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 140,
+    "explosion_radius": 150,
     "radius_per_level": 4,
     "target_range": 480,
     "duration": 3,
@@ -3962,7 +4027,8 @@
     "form": 405,
     "form_el": 5,
     "own": true,
-    "icon_frame": 6
+    "icon_frame": 6,
+    "boss": 0.333
   },
   {
     "id": 646,
@@ -3976,17 +4042,17 @@
     "form_key": "nova",
     "element": 0,
     "desc": "Der Ring nimmt jedem Gegner ein Stueck Leben. Als kleine Seelenlichter fliegt es zum Helden zurueck und heilt ihn. Ab Rang 6 erfasst er etwa das halbe Bild.",
-    "base_damage": 40,
+    "base_damage": 60,
     "scaling": {
-      "power": 1.9,
+      "power": 2.85,
       "level": 0.16
     },
-    "cooldown": 300,
+    "cooldown": 150,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 140,
+    "explosion_radius": 150,
     "radius_per_level": 4,
     "target_range": 480,
     "duration": 3,
@@ -4009,7 +4075,8 @@
     "form": 405,
     "form_el": 6,
     "own": true,
-    "icon_frame": 7
+    "icon_frame": 7,
+    "boss": 0.333
   },
   {
     "id": 660,
@@ -4028,13 +4095,13 @@
       "power": 0.9,
       "level": 0.16
     },
-    "cooldown": 420,
+    "cooldown": 210,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 80,
-    "radius_per_level": 2,
+    "explosion_radius": 110,
+    "radius_per_level": 3,
     "target_range": 420,
     "duration": 3,
     "base_count": 1,
@@ -4044,7 +4111,7 @@
     "icon_sprite_name": "icon_form_flaeche",
     "cue": "skill_101",
     "final": {
-      "area": 1.8,
+      "area": 2.1,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -4056,7 +4123,8 @@
     "form": 407,
     "form_el": 0,
     "own": true,
-    "icon_frame": 1
+    "icon_frame": 1,
+    "boss": 0.5
   },
   {
     "id": 661,
@@ -4075,13 +4143,13 @@
       "power": 0.9,
       "level": 0.16
     },
-    "cooldown": 420,
+    "cooldown": 210,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 80,
-    "radius_per_level": 2,
+    "explosion_radius": 110,
+    "radius_per_level": 3,
     "target_range": 420,
     "duration": 3,
     "base_count": 1,
@@ -4091,7 +4159,7 @@
     "icon_sprite_name": "icon_form_flaeche",
     "cue": "skill_101",
     "final": {
-      "area": 1.8,
+      "area": 2.1,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -4103,7 +4171,8 @@
     "form": 407,
     "form_el": 1,
     "own": true,
-    "icon_frame": 2
+    "icon_frame": 2,
+    "boss": 0.5
   },
   {
     "id": 662,
@@ -4122,13 +4191,13 @@
       "power": 0.9,
       "level": 0.16
     },
-    "cooldown": 420,
+    "cooldown": 210,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 80,
-    "radius_per_level": 2,
+    "explosion_radius": 110,
+    "radius_per_level": 3,
     "target_range": 420,
     "duration": 3,
     "base_count": 1,
@@ -4138,7 +4207,7 @@
     "icon_sprite_name": "icon_form_flaeche",
     "cue": "skill_101",
     "final": {
-      "area": 1.8,
+      "area": 2.1,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -4150,7 +4219,8 @@
     "form": 407,
     "form_el": 2,
     "own": true,
-    "icon_frame": 3
+    "icon_frame": 3,
+    "boss": 0.5
   },
   {
     "id": 663,
@@ -4169,13 +4239,13 @@
       "power": 0.9,
       "level": 0.16
     },
-    "cooldown": 420,
+    "cooldown": 210,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 80,
-    "radius_per_level": 2,
+    "explosion_radius": 110,
+    "radius_per_level": 3,
     "target_range": 420,
     "duration": 3,
     "base_count": 1,
@@ -4185,7 +4255,7 @@
     "icon_sprite_name": "icon_form_flaeche",
     "cue": "skill_101",
     "final": {
-      "area": 1.8,
+      "area": 2.1,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -4197,7 +4267,8 @@
     "form": 407,
     "form_el": 3,
     "own": true,
-    "icon_frame": 4
+    "icon_frame": 4,
+    "boss": 0.5
   },
   {
     "id": 664,
@@ -4216,13 +4287,13 @@
       "power": 0.9,
       "level": 0.16
     },
-    "cooldown": 420,
+    "cooldown": 210,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 80,
-    "radius_per_level": 2,
+    "explosion_radius": 110,
+    "radius_per_level": 3,
     "target_range": 420,
     "duration": 3,
     "base_count": 1,
@@ -4232,7 +4303,7 @@
     "icon_sprite_name": "icon_form_flaeche",
     "cue": "skill_101",
     "final": {
-      "area": 1.8,
+      "area": 2.1,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -4244,7 +4315,8 @@
     "form": 407,
     "form_el": 4,
     "own": true,
-    "icon_frame": 5
+    "icon_frame": 5,
+    "boss": 0.5
   },
   {
     "id": 666,
@@ -4263,13 +4335,13 @@
       "power": 0.9,
       "level": 0.16
     },
-    "cooldown": 420,
+    "cooldown": 210,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 80,
-    "radius_per_level": 2,
+    "explosion_radius": 110,
+    "radius_per_level": 3,
     "target_range": 420,
     "duration": 3,
     "base_count": 1,
@@ -4279,7 +4351,7 @@
     "icon_sprite_name": "icon_form_flaeche",
     "cue": "skill_101",
     "final": {
-      "area": 1.8,
+      "area": 2.1,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -4291,7 +4363,8 @@
     "form": 407,
     "form_el": 6,
     "own": true,
-    "icon_frame": 7
+    "icon_frame": 7,
+    "boss": 0.5
   },
   {
     "id": 690,
@@ -4310,13 +4383,13 @@
       "power": 1.0,
       "level": 0.16
     },
-    "cooldown": 480,
+    "cooldown": 360,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 200,
-    "radius_per_level": 6,
+    "explosion_radius": 240,
+    "radius_per_level": 7,
     "target_range": 480,
     "duration": 8,
     "base_count": 1,
@@ -4326,7 +4399,7 @@
     "icon_sprite_name": "icon_form_beschwoerung",
     "cue": "skill_101",
     "final": {
-      "area": 1,
+      "area": 1.3,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -4338,7 +4411,8 @@
     "form": 410,
     "form_el": 0,
     "own": true,
-    "icon_frame": 1
+    "icon_frame": 1,
+    "boss": 0.75
   },
   {
     "id": 691,
@@ -4357,13 +4431,13 @@
       "power": 1.0,
       "level": 0.16
     },
-    "cooldown": 480,
+    "cooldown": 360,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 200,
-    "radius_per_level": 6,
+    "explosion_radius": 240,
+    "radius_per_level": 7,
     "target_range": 480,
     "duration": 8,
     "base_count": 1,
@@ -4373,7 +4447,7 @@
     "icon_sprite_name": "icon_form_beschwoerung",
     "cue": "skill_101",
     "final": {
-      "area": 1,
+      "area": 1.3,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -4385,7 +4459,8 @@
     "form": 410,
     "form_el": 1,
     "own": true,
-    "icon_frame": 2
+    "icon_frame": 2,
+    "boss": 0.75
   },
   {
     "id": 692,
@@ -4404,13 +4479,13 @@
       "power": 1.0,
       "level": 0.16
     },
-    "cooldown": 480,
+    "cooldown": 360,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 200,
-    "radius_per_level": 6,
+    "explosion_radius": 240,
+    "radius_per_level": 7,
     "target_range": 480,
     "duration": 8,
     "base_count": 1,
@@ -4420,7 +4495,7 @@
     "icon_sprite_name": "icon_form_beschwoerung",
     "cue": "skill_101",
     "final": {
-      "area": 1,
+      "area": 1.3,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -4432,7 +4507,8 @@
     "form": 410,
     "form_el": 2,
     "own": true,
-    "icon_frame": 3
+    "icon_frame": 3,
+    "boss": 0.75
   },
   {
     "id": 693,
@@ -4451,13 +4527,13 @@
       "power": 1.0,
       "level": 0.16
     },
-    "cooldown": 480,
+    "cooldown": 360,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 200,
-    "radius_per_level": 6,
+    "explosion_radius": 240,
+    "radius_per_level": 7,
     "target_range": 480,
     "duration": 8,
     "base_count": 1,
@@ -4467,7 +4543,7 @@
     "icon_sprite_name": "icon_form_beschwoerung",
     "cue": "skill_101",
     "final": {
-      "area": 1,
+      "area": 1.3,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -4479,7 +4555,8 @@
     "form": 410,
     "form_el": 3,
     "own": true,
-    "icon_frame": 4
+    "icon_frame": 4,
+    "boss": 0.75
   },
   {
     "id": 694,
@@ -4498,13 +4575,13 @@
       "power": 1.0,
       "level": 0.16
     },
-    "cooldown": 480,
+    "cooldown": 360,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 200,
-    "radius_per_level": 6,
+    "explosion_radius": 240,
+    "radius_per_level": 7,
     "target_range": 480,
     "duration": 8,
     "base_count": 1,
@@ -4514,7 +4591,7 @@
     "icon_sprite_name": "icon_form_beschwoerung",
     "cue": "skill_101",
     "final": {
-      "area": 1,
+      "area": 1.3,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -4526,7 +4603,8 @@
     "form": 410,
     "form_el": 4,
     "own": true,
-    "icon_frame": 5
+    "icon_frame": 5,
+    "boss": 0.75
   },
   {
     "id": 695,
@@ -4545,13 +4623,13 @@
       "power": 1.0,
       "level": 0.16
     },
-    "cooldown": 480,
+    "cooldown": 360,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 200,
-    "radius_per_level": 6,
+    "explosion_radius": 240,
+    "radius_per_level": 7,
     "target_range": 480,
     "duration": 8,
     "base_count": 1,
@@ -4561,7 +4639,7 @@
     "icon_sprite_name": "icon_form_beschwoerung",
     "cue": "skill_101",
     "final": {
-      "area": 1,
+      "area": 1.3,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -4573,7 +4651,8 @@
     "form": 410,
     "form_el": 5,
     "own": true,
-    "icon_frame": 6
+    "icon_frame": 6,
+    "boss": 0.75
   },
   {
     "id": 696,
@@ -4592,13 +4671,13 @@
       "power": 1.0,
       "level": 0.16
     },
-    "cooldown": 480,
+    "cooldown": 360,
     "cooldown_per_level": 0.012,
     "projectile_speed": 9,
     "projectile_lifetime": 60,
     "projectile_count": 1,
-    "explosion_radius": 200,
-    "radius_per_level": 6,
+    "explosion_radius": 240,
+    "radius_per_level": 7,
     "target_range": 480,
     "duration": 8,
     "base_count": 1,
@@ -4608,7 +4687,7 @@
     "icon_sprite_name": "icon_form_beschwoerung",
     "cue": "skill_101",
     "final": {
-      "area": 1,
+      "area": 1.3,
       "range": 1,
       "damage": 1,
       "chain": 0,
@@ -4620,6 +4699,7 @@
     "form": 410,
     "form_el": 6,
     "own": true,
-    "icon_frame": 7
+    "icon_frame": 7,
+    "boss": 0.75
   }
 ]

@@ -67,9 +67,10 @@ function spell_final_share(_d,_lv) {
 function spell_boss_factor(_sid) {
     if(_sid<=0)return 1;
     var d=GetSpellData(_sid);if(!is_struct(d))return 1;
-    var lv=spell_level(_sid),hi=spell_final_share(d,lv);if(hi<=0)return 1;
+    var b=variable_struct_exists(d,"boss") ? d.boss : 1; // balancing of 15.12.2026 (catalog TUNE): shorter cooldowns and more damage, a boss takes the damage per second of before
+    var lv=spell_level(_sid),hi=spell_final_share(d,lv);if(hi<=0)return b;
     var base_hits=d.base_count+floor((lv-1)/d.count_every);
-    return 1/((1+(d.final.damage-1)*hi)*((base_hits+round(d.final.hits*hi))/base_hits));
+    return b/((1+(d.final.damage-1)*hi)*((base_hits+round(d.final.hits*hi))/base_hits));
 }
 /// _band: visual band 0-2 (vfx_band of the spell level). Radius stays the hit radius; band only sets intensity.
 /// _tech (K46): the sheet of Codex that shows this burst (scripts/technique_fx) instead of the pixel ring and the
