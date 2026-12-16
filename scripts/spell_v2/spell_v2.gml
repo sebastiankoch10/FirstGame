@@ -42,7 +42,7 @@ function spell_v2_values(_sid,_level) {
     var hi=spell_final_share(d,lv),fa=1,fr=1,fd=1,fchain=0,fhits=0,pierce=false,splash=0,spread=false;
     if(hi>0){var fin=d.final;fa=1+(fin.area-1)*hi;fr=1+(fin.range-1)*hi;fd=1+(fin.damage-1)*hi;fchain=round(fin.chain*hi);fhits=round(fin.hits*hi);pierce=fin.pierce>0;
         if(variable_struct_exists(fin,"splash"))splash=fin.splash*hi;if(variable_struct_exists(fin,"spread"))spread=fin.spread>0;}
-    return {damage:round(damage*fd),cooldown:max(18,round(d.cooldown*(1-(lv-1)*d.cooldown_per_level)*cdr)),
+    return {damage:round(damage*fd*spell_hi_k(d,lv)),cooldown:max(18,round(d.cooldown*(1-(lv-1)*d.cooldown_per_level)*cdr)),
         duration:d.duration+(lv-1)*.10,range:_sid==SPELL.FIREBALL ? d.projectile_speed*d.projectile_lifetime : d.target_range,
         radius:(d.explosion_radius+d.radius_per_level*(lv-1))*area*fa,count:count,level:lv,pierce:pierce,splash:splash,spread:spread,
         chain_targets:_sid==SPELL.LIGHTNING ? d.chain_base+floor((lv-1)/3)+fchain : 0,
@@ -57,6 +57,9 @@ function spell_balance_factor(_sid) {
     switch(_sid){case 101:case 113:case 114:case 118:return .8;}
     return 1;
 }
+/// Damage factor of an ability from rank 6 on (`hi_k` in the catalog, bot bench of 16.12.2026: the factor that brings rank 9
+/// to the strength of the strongest abilities, independent of the choice of rank 6). Bosses do not take it (spell_boss_factor).
+function spell_hi_k(_d,_lv) {return _lv>=6 && variable_struct_exists(_d,"hi_k") ? _d.hi_k : 1;}
 function spell_final_share(_d,_lv) {
     // the second change of rank 6 (choice ranks, 02.12.2026) replaces the big step by its own form
     return (is_struct(_d) && variable_struct_exists(_d,"final") && spell_variant_pick(_d.id,6)!="b") ? clamp(_lv-5,0,1) : 0;
@@ -68,7 +71,7 @@ function spell_boss_factor(_sid) {
     if(_sid<=0)return 1;
     var d=GetSpellData(_sid);if(!is_struct(d))return 1;
     var b=variable_struct_exists(d,"boss") ? d.boss : 1; // balancing of 15.12.2026 (catalog TUNE): shorter cooldowns and more damage, a boss takes the damage per second of before
-    var lv=spell_level(_sid),hi=spell_final_share(d,lv);if(hi<=0)return b;
+    var lv=spell_level(_sid),hi=spell_final_share(d,lv);b/=spell_hi_k(d,lv);if(hi<=0)return b;
     var base_hits=d.base_count+floor((lv-1)/d.count_every);
     return b/((1+(d.final.damage-1)*hi)*((base_hits+round(d.final.hits*hi))/base_hits));
 }

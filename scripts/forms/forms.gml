@@ -212,15 +212,22 @@ function fm_pv_on(_form) {
         if(fm_own(e.id) && fm_form_of(e.id)==_form)return [GetSpellData(e.id).form_el,e.id,e.level];}
     return undefined;
 }
+/// Damage factor of the passive the hero carries in form _sid, or of ability _sid itself: `pv_k` in the catalog (bot bench of
+/// 16.12.2026, the passives of one form about equally strong).
+function fm_pv_k(_sid) {
+    var s=_sid;if(!fm_own(_sid)){var A=fm_pv_on(_sid);if(is_array(A))s=A[1];}
+    var d=GetSpellData(s);return is_struct(d) && variable_struct_exists(d,"pv_k") ? d.pv_k : 1;
+}
 function fm_pv_values(_sid,_lv) {
+    var k=fm_pv_k(_sid);
     if(fm_own(_sid))_sid=fm_form_of(_sid); // an ability of its own carries the values of its form (K62)
     var lv=clamp(_lv,1,9),pw=instance_exists(ObjectPlayer) ? ObjectPlayer.player_power : 0;
     switch(_sid) {
-        case 501:return {radius:70+5*lv,every:1,damage:round(3+2*lv+pw*.4)};
-        case 502:return {capacity:8+5*lv,recharge:7,radius:100,damage:round(12+8*lv+pw*1.2)};
-        case 503:return {every:1.6-.08*lv,damage:round(6+3*lv+pw*.8),range:300};
-        case 504:return {damage:round(10+6*lv+pw*1.2),width:24};
-        case 505:return {damage:round(5+3*lv+pw*.6),push:120,every:1};
+        case 501:return {radius:70+5*lv,every:1,damage:round((3+2*lv+pw*.4)*k)};
+        case 502:return {capacity:8+5*lv,recharge:7,radius:100,damage:round((12+8*lv+pw*1.2)*k)};
+        case 503:return {every:1.6-.08*lv,damage:round((6+3*lv+pw*.8)*k),range:300};
+        case 504:return {damage:round((10+6*lv+pw*1.2)*k),width:24};
+        case 505:return {damage:round((5+3*lv+pw*.6)*k),push:120,every:1};
     }
     return {};
 }

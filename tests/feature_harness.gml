@@ -999,8 +999,8 @@ function ft_controller_tick() {
                 if(instance_exists(bb)) {
                     bb.x=pl.x+200;bb.y=pl.y;var bh=bb.hp,cv9=spell_values(103,9);
                     cast_chain_lightning(bb,cv9.damage,cv9.chain_targets,cv9.chain_range,pl);
-                    var bk=GetSpellData(103).boss,took=bh-bb.hp,plain=cv9.damage*bk/GetSpellData(103).final.damage; // no Haki factor since 05.12.2026; boss: balancing of 15.12.2026 (damage per second of before)
-                    ft_check(bk<1 && abs(spell_boss_factor(103)-bk/GetSpellData(103).final.damage)<.001 && took>0 && took<=plain*1.05+1,"a boss takes the Kettenblitz without the big step of rank 6 ("+string(round(took))+" of "+string(cv9.damage)+", expected "+string(round(plain))+")");
+                    var bk=GetSpellData(103).boss,took=bh-bb.hp,hk=spell_hi_k(GetSpellData(103),9),plain=cv9.damage*bk/(GetSpellData(103).final.damage*hk); // no Haki factor since 05.12.2026; boss: balancing of 15.12.2026 (damage per second of before); hi_k: bot bench of 16.12.2026, not for bosses
+                    ft_check(bk<1 && abs(spell_boss_factor(103)-bk/(GetSpellData(103).final.damage*hk))<.001 && took>0 && took<=plain*1.05+1,"a boss takes the Kettenblitz without the big step of rank 6 ("+string(round(took))+" of "+string(cv9.damage)+", expected "+string(round(plain))+")");
                     with(bb)instance_destroy();boss_cleanup(bb);
                 }
                 // piercing fireball: four enemies in a row before the target, every one is burnt
@@ -1799,7 +1799,7 @@ function ft_controller_tick() {
             break;
         }
         case 22: // K62, the abilities of their own of the forms (scripts/form_<key>), one form per frame; once
-            if(global.ft_frame==1){ft_own_pin(true);ft_flaeche_checks(pl);} // rank-1 geometry from before the balancing (ft_own_pin)
+            if(global.ft_frame==1){ft_pv_k_check(pl);ft_own_pin(true);ft_flaeche_checks(pl);} // rank-1 geometry from before the balancing (ft_own_pin)
             if(global.ft_frame==2)ft_nova_checks(pl);
             if(global.ft_frame==3)ft_wesen_checks(pl);
             if(global.ft_frame==4)ft_geschoss_checks(pl);
@@ -2016,6 +2016,7 @@ function ft_own_run(_sec) {ObjectPlayer.crit_chance=0;repeat(round(_sec/.05)){gl
 /// The rules checks of the forms (K62, ft_*_checks) place their enemies for the reach, radius and jumps of rank 1 as
 /// they were before the balancing of 15.12.2026. _on pins those numbers on each form and its own abilities (6xx; the
 /// older Fassungen keep theirs), false gives the catalog's back: the checks test the rules, balancing moves the numbers.
+/// The damage factors of the passives (`pv_k`, bot bench of 16.12.2026) are pinned to 1 the same way (ft_pv_k_check tests them).
 function ft_own_pin(_on) {
     static ref={f401:{target_range:480},f402:{target_range:300},f403:{explosion_radius:8},f404:{chain_range:170,chain_base:3},f405:{explosion_radius:140},
         f406:{explosion_radius:40,radius_per_level:1,target_range:360},f407:{explosion_radius:80,radius_per_level:2},f408:{explosion_radius:70,radius_per_level:2},f410:{explosion_radius:200,radius_per_level:6}};
@@ -2024,7 +2025,18 @@ function ft_own_pin(_on) {
     for(var fm=401;fm<=410;fm++){var key="f"+string(fm);if(!variable_struct_exists(ref,key))continue;var R=ref[$ key],names=variable_struct_get_names(R),ids=[fm];
         for(var el=0;el<7;el++){var s=fm_fassung(fm,el);if(s>=600)array_push(ids,s);}
         for(var j=0;j<array_length(ids);j++){var d=GetSpellData(ids[j]);for(var n=0;n<array_length(names);n++){array_push(kept,[d,names[n],d[$ names[n]]]);d[$ names[n]]=R[$ names[n]];}}}
+    var all_d=spell_catalog();for(var i=0;i<array_length(all_d);i++)if(variable_struct_exists(all_d[i],"pv_k")){array_push(kept,[all_d[i],"pv_k",all_d[i].pv_k]);all_d[i].pv_k=1;}
 }
+/// Bot bench of 16.12.2026: a passive form strikes with the factor `pv_k` of the ability carried in it (fm_pv_k), an older
+/// Fassung with its own in pv3_values (pv3_k). Ratios only: the factors themselves are balancing.
+function ft_pv_k_check(_pl) {
+    var keep_p=global.passive_spells,keep_c=_pl.crit_chance,ks=ft_pvk(501),ke=ft_pvk(702);
+    ft_own_carry(501,-1);var d0=fm_pv_values(501,5).damage,k0=fm_pv_k(501);ft_own_carry(501,2);var d2=fm_pv_values(501,5).damage,k2=fm_pv_k(501);
+    var b3=spell_variant_pv3(305,pv3_values_base(305,3)),v3=pv3_values(305,3),old=!variable_struct_exists(b3,"damage") || v3.damage==round(b3.damage*ft_pvk(305));
+    fm_reset();global.passive_spells=keep_p;_pl.crit_chance=keep_c;apply_passives(_pl);
+    ft_check(k0==ks && k2==ke && abs(d2-d0*ke/ks)<=ke/ks+1 && old,"passives: a form strikes with the factor of the ability carried in it, an older one with its own (Stahlkreis "+string(d0)+", Elmsfeuer "+string(d2)+", factors "+string([ks,ke])+")");
+}
+function ft_pvk(_sid) {var d=GetSpellData(_sid);return is_struct(d) && variable_struct_exists(d,"pv_k") ? d.pv_k : 1;}
 /// K62, form Nova (scripts/form_nova): catalogue and card, then what each of the seven abilities does.
 function ft_nova_checks(_pl) {
     var keep_a=global.active_spells,keep_p=global.passive_spells,keep_c=_pl.crit_chance,keep_t=global.round_seconds,keep_hp=_pl.hp,hx=_pl.x,hy=_pl.y,C=fm_nova_cfg();

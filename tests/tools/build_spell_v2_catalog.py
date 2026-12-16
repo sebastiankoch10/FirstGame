@@ -269,6 +269,32 @@ def tune(out):
    for k,f in (('area','area'),('range','frange')):d['final'][k]=round(d['final'][k]*t.get(f,1),3)
   d['boss']=round(t.get('cd',1)/t.get('dmg',1),3)
 
+# Short cooldowns for a fast game with three places (user 16.12.2026: "Drauf achten, dass alles einen kurzen Cooldown hat
+# fuer schnelles Spiel trotz 3 Faehigkeiten"): seconds at rank 1 per form or Fassung, never longer than before. A cast
+# loses as much damage as its cooldown shrinks, so the damage per second stays and bosses take what they took; the bot
+# bench then sets the damage (BENCH). Creatures (Beschwoerung) stay longer than their cooldown and act every 1-2 s.
+CD_SECONDS={404:1.5,409:1.5,405:2,104:2,406:2.5,113:2.5,407:3,118:3,408:3,114:3}
+# Damage of every active ability after the bot bench (user 16.12.2026: all about equally strong, weak ones raised to the
+# strongest, control and healing paid for with damage): QA/tools/run_spell_bench.py measures, analyze_spell_bench.py
+# writes tests/tools/spell_balance.json. dmg scales the damage of a cast at every rank (base and power share), r9 the
+# damage from rank 6 on (hi_k, spell_hi_k; independent of the choice of rank 6). Bosses take per second what they took before
+# (user: bosses stay as they are): boss is divided by dmg, and spell_boss_factor divides hi_k out.
+BENCH_FILE=Path(__file__).resolve().parent/'spell_balance.json'
+def bench(out):
+ B=json.loads(BENCH_FILE.read_text(encoding='utf-8')) if BENCH_FILE.exists() else {}
+ for d in out:
+  if d.get('type')==2 and str(d['id']) in B.get('pv',{}):d['pv_k']=B['pv'][str(d['id'])] # passives: their damage values (fm_pv_k, pv3_k)
+  if d.get('type')!=1:continue
+  s=CD_SECONDS.get(d['id']) or CD_SECONDS.get(d.get('form'))
+  c=min(1,s*60/d['cooldown']) if s else 1
+  k=B.get('dmg',{}).get(str(d['id']),1);k9=B.get('r9',{}).get(str(d['id']),1)
+  if c==1 and k==1 and k9==1:continue
+  d['scaling']=dict(d['scaling'])
+  d['cooldown']=max(18,round(d['cooldown']*c))
+  d['base_damage']=max(1,round(d['base_damage']*c*k));d['scaling']['power']=round(d['scaling']['power']*c*k,3)
+  if k9!=1:d['hi_k']=round(k9,3)
+  d['boss']=round(d.get('boss',1)/k,3)
+
 def catalog():
  out=[]
  for sid,name,mechanic,element,damage,cooldown,radius,desc in ACTIVE:
@@ -306,7 +332,7 @@ def catalog():
   d=dict(forms[fid]);d.update(o);d.update(id=own_id(fid,el),name=o['title'],pool=False,form=fid,form_el=el,own=True,icon_frame=el+1);d.pop('fassung')
   out.append(d);forms[fid]['fassung'][el]=d['id']
  for fid,o in OWN_FORM.items():forms[fid].update(o)
- tune(out)
+ tune(out);bench(out)
  assert len({d['name'] for d in out})==len(out) and len({d['id'] for d in out})==len(out)
  return out
 

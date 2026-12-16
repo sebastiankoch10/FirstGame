@@ -4,6 +4,12 @@ updated: 2026-12-16
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-16 · Claude · Fähigkeiten gemessen angeglichen (Teil 2 des Balancing-Auftrags)
+- Nutzer: alle Zauber mit Bots messen, gleich stark, Nutzen kostet Schaden, kurze Abklingzeiten. Mit der Messszene (Teil 1) fünf Runden der 80 aktiven, drei der 40 passiven; Faktoren in `tests/tools/spell_balance.json` (`dmg`, `r9` → `hi_k`, `pv` → `pv_k`), `CD_SECONDS` im Katalog-Bauer.
+- Ergebnis: Rang 1: 58 von 80 aktiven zwischen 0,8 und 1,25 des Bezugs (vorher 20), Rang 9: 59 im Band oder gesättigt (vorher 12); Passive 24 von 60 im Band ihrer Form (vorher 14); die stärksten blieben gleich stark. Zehn Fähigkeiten bleiben trotz ×6 unter der Hälfte (Mechanik, [[Bugs & Ideen]]). Gegenprobe mit Spielstand-Bots, je 8 Läufe in Level 1, alt gegen neu: normale Bots sterben in beiden Ständen am Beschuss (Minute 1–9); unverwundbare kommen mit den neuen Werten weiter (Minute 30 Stufe 36–49 statt 34–44, 3 statt 2 Siege, 4–6 statt 2–4 Bosse), der größte Anteil einer einzelnen Fähigkeit am Schaden sinkt von 36–46 % auf 17–24 %.
+- Dateien: `tests/tools/build_spell_v2_catalog.py`, `tests/tools/spell_balance.json`, `scripts/spell_v2`, `scripts/forms`, `scripts/passives_v3`, `scripts/spell_v2_catalog`, `FirstGame_ArtPack/vfx/spell_v2/catalog.json`, `tests/feature_harness.gml` (Bosstest mit `hi_k`, `ft_own_pin` auch für `pv_k`, `ft_pv_k_check`), Doku.
+- Tests: in einer sauberen Kopie ohne Codex' offene Änderungen Kompilieren PASS; Stufe 2 (Plan des Runners) erst docs FAIL (Kunstpfad in den neuen Werkzeugen, jetzt über `art_paths`) und feature FAIL (Bosstest ohne `hi_k`, acht Regelprüfungen der Passiven mit `pv_k`), danach docs, effects, anchors, regression 628, feature 1518 PASS; zusätzlich boss 423 PASS; Prüfer `qa` ohne Fehler. Messung: fünf Runden der aktiven, drei der passiven; Gegenprobe 2×24 normale und 2×8 unverwundbare Spielstand-Läufe.
+
 ### 2026-12-16 · Claude · Messszene der Fähigkeiten (Teil 1 des Balancing-Auftrags)
 - Jede Fähigkeit allein in einer festen Bot-Szene messen: Wald, echter Spawner, ein dauerhafter Elitegegner, Rang 1 und 9; Schaden an Horde und Elite, Kontrolle, Heilung; Faktoren je Fähigkeit nach `tests/tools/spell_balance.json` ([[Tests & QA]] „Messung der Fähigkeiten“).
 - Dateien: `QA/tools/native_mc_harness.gml` (`qa_bench_*`), `QA/tools/qa_telemetry.gml` (`elite_damage`), `QA/tools/run_spell_bench.py`, `QA/tools/analyze_spell_bench.py`, Doku.
@@ -134,19 +140,3 @@ updated: 2026-12-16
 ### 2026-12-14 · Claude · K66 Probelevel: Plan freigegeben, Auftrag an Codex
 - Probe in einer eigenen Fassung des Tempels mit den drei gemalten Spielfiguren, je drei aktiven und passiven Fähigkeiten, einem neuen Hordenmonster und drei Bossen aus K64. Soll des neuen Standards in Visuelles Leitbild 4.4; Auftrag an Codex geschrieben.
 - Dateien: `FirstGame_ArtPack/AUFTRAG_CODEX_PROBELEVEL_TEMPEL_2026-12.md`, `docs/Design/Visuelles Leitbild & Animation.md`, `docs/Design/Roadmap & Vertical Slice.md`, `docs/DECISIONS.md`, `docs/Bugs & Ideen.md`, `docs/HANDOFF.md`, `docs/LOG.md`.
-
-### 2026-12-14 · Claude · Neuer Grafikstandard: Wahl des Nutzers, Probelevel K66
-- Nach dem Schärfe-Vergleich wählt der Nutzer den gemalten Standard in Bildschirmauflösung für alles, zuerst erprobt in einem neuen Level. K65 ruht und geht darin auf. Der Plan für K66 folgt in einer neuen Sitzung.
-- Dateien: `docs/Design/Leitbild.md` (G8), `docs/DECISIONS.md`, `docs/Design/Roadmap & Vertical Slice.md` (K65, K66), `docs/LOG.md`.
-
-### 2026-12-14 · Claude · Prüfer nur auf dem günstigen Modell, K65 Antworten
-- Nutzer: kein Prüfer läuft mehr auf einem teuren Modell; `model: sonnet` fest in beiden Claude-Prüfern, Regel in AGENTS.md. K65: Optiken zusätzlich wählbar; Schärfe und Morgenstern noch offen (Vergleichsbild gezeigt).
-- Dateien: `AGENTS.md`, `.claude/agents/qa.md`, `.claude/agents/visual-qa.md`, `docs/Design/Roadmap & Vertical Slice.md`, `docs/LOG.md`.
-
-### 2026-12-14 · Claude · K65 neue Optiken der Spielfiguren: Plan
-- Auftrag des Nutzers und Plan für den Einbau der Lieferung vom 13.12. (4250 Bilder) als K65 eingetragen; wartet auf das OK. Übergabe: Abschnitt der Seidenkönigin wiederhergestellt (vom K63-Commit versehentlich mit älterem Stand überschrieben).
-- Dateien: `docs/Design/Roadmap & Vertical Slice.md`, `docs/HANDOFF.md`, `docs/LOG.md`.
-
-### 2026-12-14 · Codex · Bauplan für die Seidenkönigin
-- Bild 02, neun Angriffe und vier Phasen für den Tempel vorgeschlagen. Beim Kronensprung kann die Königin selbst einen Durchgang ins Netz reißen. Die Entscheidung über den Einbau steht aus.
-- Dateien: `docs/Design/Boss-Design.md`, `docs/Design/Roadmap & Vertical Slice.md` (K64), `docs/HANDOFF.md`, `docs/LOG.md`.

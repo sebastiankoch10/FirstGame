@@ -3,7 +3,15 @@
 /// They must not trivialise the game: limited amounts, cooldowns, conditions; nothing here skips a boss mechanic.
 /// All numbers are new, untested design values.
 /// Values of a passive after its choice ranks (scripts/spell_variants).
-function pv3_values(_sid,_lv) {return spell_variant_pv3(_sid,pv3_values_base(_sid,_lv));}
+function pv3_values(_sid,_lv) {return pv3_k(_sid,spell_variant_pv3(_sid,pv3_values_base(_sid,_lv)));}
+/// The damage factor `pv_k` of a passive Fassung of before (bot bench 16.12.2026) on its damage values; the forms and their
+/// abilities of their own take it in fm_pv_values.
+function pv3_k(_sid,_v) {
+    if(!is_struct(_v) || (_sid>=501 && _sid<=505) || fm_own(_sid))return _v;
+    var d=GetSpellData(_sid);if(!is_struct(d) || !variable_struct_exists(d,"pv_k"))return _v;
+    var o=variable_clone(_v);if(variable_struct_exists(o,"damage"))o.damage=round(o.damage*d.pv_k);if(variable_struct_exists(o,"slam"))o.slam=round(o.slam*d.pv_k);
+    return o;
+}
 function pv3_values_base(_sid,_lv) {
     if(_sid>=307 && _sid<=312)return ab3_pv_values(_sid,_lv); // new passives of 02.12.2026 (scripts/abilities_v3)
     if((_sid>=501 && _sid<=505) || fm_own(_sid))return fm_pv_values(_sid,_lv); // K54 passive forms and their abilities of their own, K62 (scripts/forms)
