@@ -2,7 +2,8 @@
 /// 03.12.2026). Every effect takes its colours from here: a ramp of four tones per element (core, light, body, shadow)
 /// and an accent per side (own, enemy). The user chose version B "Sternlicht" on 04.12.2026 (blue-white lightning,
 /// turquoise white own accent, magenta enemy accent); versions A and C are removed.
-/// Elements: 0 steel (no element), 1 fire, 2 ice, 3 lightning, 4 arcane, 5 earth, 6 nature/poison, 7 holy light.
+/// Elements: 0 steel (no element), 1 fire, 2 ice, 3 lightning, 4 arcane, 5 earth, 6 nature/poison, 7 holy light;
+/// 8 blood: only the shots of the forest creatures (K70, user 17.12.2026: the green balls looked bad; version A of three).
 /// Side of the effects being drawn or spawned now (0 own, 1 enemy). Enemy passes (boss hazards, dragon, the cauldron)
 /// set 1 for their duration and restore it (style_side_set returns the old side); vfx_palette and the particle
 /// ramps read it, so a shared helper takes the colours of whoever calls it. A global value, not a function name.
@@ -14,7 +15,7 @@ function style_side_set(_s) {var o=style_side();global.style_side_id=_s ? 1 : 0;
 function style_accent(_side) {return _side ? make_color_rgb(255,46,154) : make_color_rgb(200,255,246);} // magenta / turquoise white
 /// Base ramp [core, light, body, shadow] of an element (no side applied).
 function style_base(_el) {
-    switch(clamp(_el,0,7)) {
+    switch(clamp(_el,0,8)) {
         case 1:return [make_color_rgb(255,246,216),make_color_rgb(255,211,106),make_color_rgb(255,138,42),make_color_rgb(184,52,26)];
         case 2:return [make_color_rgb(244,254,255),make_color_rgb(191,243,255),make_color_rgb(95,200,240),make_color_rgb(42,111,176)];
         case 3:return [make_color_rgb(255,255,255),make_color_rgb(216,236,255),make_color_rgb(142,195,255),make_color_rgb(62,95,216)];
@@ -22,14 +23,15 @@ function style_base(_el) {
         case 5:return [make_color_rgb(250,232,190),make_color_rgb(213,174,101),make_color_rgb(140,104,62),make_color_rgb(80,60,40)];
         case 6:return [make_color_rgb(242,255,216),make_color_rgb(184,242,122),make_color_rgb(108,203,58),make_color_rgb(46,122,42)];
         case 7:return [make_color_rgb(255,255,240),make_color_rgb(255,240,176),make_color_rgb(255,208,112),make_color_rgb(176,122,32)];
+        case 8:return [make_color_rgb(255,228,224),make_color_rgb(255,138,132),make_color_rgb(216,36,58),make_color_rgb(110,10,30)]; // blood (enemy shots only)
     }
     return [c_white,make_color_rgb(230,233,238),make_color_rgb(174,182,194),make_color_rgb(94,102,114)]; // steel
 }
 /// Ramp [core, light, body, shadow] of element _el for side _side (0 own, 1 enemy). Own: the light tone leans to the
 /// own accent. Enemy: the shadow leans to the enemy accent. Cached.
 function style_ramp(_el,_side=0) {
-    static cache=array_create(16,undefined);
-    var e=clamp(_el,0,7),s=_side ? 1 : 0,k=e*2+s;
+    static cache=array_create(18,undefined);
+    var e=clamp(_el,0,8),s=_side ? 1 : 0,k=e*2+s;
     if(is_undefined(cache[k])){
         var r=style_base(e);
         if(s==0)r[1]=merge_color(r[1],style_accent(0),.3);
@@ -105,15 +107,15 @@ function style_ramp_any(_el,_side=0) {return is_string(_el) ? style_ramp_set(sh_
 /// Three tones [dark, middle, light] in the order of the old vfx_palette, cached per side. Callers must not
 /// write into the returned array (shared).
 function style_pal3(_el,_side=0) {
-    static cache=array_create(16,undefined);
-    var e=clamp(_el,0,7),s=_side ? 1 : 0,k=e*2+s;
+    static cache=array_create(18,undefined);
+    var e=clamp(_el,0,8),s=_side ? 1 : 0,k=e*2+s;
     if(is_undefined(cache[k])){var r=style_ramp(e,s);cache[k]=[r[3],r[2],merge_color(r[1],r[0],.5)];}
     return cache[k];
 }
 /// Particle ramp from hot core to dark (fx_particles): core, light, body, shadow, shadow half dark.
 function style_particle_ramp(_el,_side=0) {
-    static cache=array_create(16,undefined);
-    var e=clamp(_el,0,7),s=_side ? 1 : 0,k=e*2+s;
+    static cache=array_create(18,undefined);
+    var e=clamp(_el,0,8),s=_side ? 1 : 0,k=e*2+s;
     if(is_undefined(cache[k])){var r=style_ramp(e,s);cache[k]=[r[0],r[1],r[2],r[3],merge_color(r[3],c_black,.5)];}
     return cache[k];
 }

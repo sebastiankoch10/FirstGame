@@ -129,7 +129,10 @@ function horde_block(_pl,_sx,_sy) {
 }
 function player_contact(_pl,_enemy,_reach=43) { // _reach: of a skeleton's blow (the guardians reach further)
     if (global.game_paused || !instance_exists(_enemy) || _enemy.hp<=0) return false;
-    var protected_now=player_is_protected(_pl); // checked after the reach: a strike met during the roll is a perfect dodge (Geisterschritt)
+    // Against ordinary enemies only the roll and the start of a slide protect; a jump does not since 17.12.2026 (user:
+    // running through a group must be punished hard). A jump still clears the body of a boss. Checked after the reach:
+    // a strike met during the roll is a perfect dodge (Geisterschritt).
+    var dodge_now=player_protected_from(_pl),protected_now=dodge_now || (_enemy.object_index==ObjectBossMonster && player_is_protected(_pl));
     if(variable_instance_exists(_enemy,"hit_stun") && _enemy.hit_stun>0)return false;
     var skeleton=variable_instance_exists(_enemy,"master_skeleton") && _enemy.master_skeleton;
     if(skeleton && !_enemy.skeleton_strike)return false;
@@ -138,7 +141,7 @@ function player_contact(_pl,_enemy,_reach=43) { // _reach: of a skeleton's blow 
         if(point_distance(_pl.x,_pl.y-10,xx,yy)>_pl.contact_radius) return false;
     } else if (point_distance(_pl.x,_pl.y-10,_enemy.x,_enemy.y-10)>(skeleton ? _reach : _pl.contact_radius+_enemy.contact_radius)) return false;
     spell_event_touch(_pl,_enemy); // Dornenwall
-    if(protected_now){if(player_protected_from(_pl))spell_event_perfect_dodge(_pl);return false;}
+    if(protected_now){if(dodge_now)spell_event_perfect_dodge(_pl);return false;}
     if(variable_instance_exists(_enemy,"contact_next") && global.round_seconds<_enemy.contact_next) return false;
     // Burst cap for ordinary enemies: bosses, their attacks and hazards of the world are never capped.
     var amount=_enemy.damage,capped=_enemy.object_index!=ObjectBossMonster;

@@ -271,6 +271,7 @@ function rx_fire(_a,_b,_t,_base,_p=undefined) {
     var dmg=max(4,round((_base*2+pl.player_power*2)*k)),x0=hasp ? _p.x : _t.x,y0=(hasp ? _p.y : _t.y)-10,boss=alive && boss_is_actor(_t),io=RX_HOLD_IO;
     global.rx.seen[$ key]=true;
     rx_label(x0,y0-30,P.name,_a,_b);run_stats_cast(-4);rx_contact(key,x0,y0+10);
+    global.rx_firing=true; // the damage meter books blasts (combo_area, -3) of a reaction to the reactions (run_stats_damage)
     switch(key) {
         case "0_1":spell_field_add(-4,"cx_steam",x0,y0,70*k,max(1,round(dmg*.25)),3+io,1,{el:-1,next:io,rxf:"dampf",rxg:duo});break;
         case "0_2":combo_area(x0,y0,80*k,dmg);fx_shock(x0,y0,80*k,3);break;
@@ -290,6 +291,7 @@ function rx_fire(_a,_b,_t,_base,_p=undefined) {
         case "1_6":{if(!alive)break;apply_attack_damage(_t,dmg,pl,-4);if(instance_exists(_t)){_t.soulfrost=true;if(!boss)_t.hit_stun=max(_t.hit_stun,1.5);}break;}
         case "2_6":{if(alive)apply_attack_damage(_t,dmg,pl,-4);if(!boss)with(ObjectMonster)if(hp>0 && !boss_is_actor(id) && point_distance(x,y,x0,y0+10)<160){var a=point_direction(x,y,x0,y0+10);knock_vx=lengthdir_x(260,a);knock_vy=lengthdir_y(260,a);}break;}
     }
+    global.rx_firing=false;
 }
 /// Death of an enemy (spell_event_kill): soul burn jumps on (a soul flame of Codex flies in an arc to each neighbour and
 /// sets it alight where it lands, rx_step), soul frost rises for a moment.

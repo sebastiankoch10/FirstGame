@@ -40,6 +40,7 @@ function pause_tabs_step() {
     }
     var L=mv3_layout();
     switch(pause_tab_get()) {
+        case PAUSE_TAB_STATUS:mv3_status_step(L,mx,my);break; // pages of the damage meter (K70)
         case PAUSE_TAB_EQUIPMENT:equipment_menu_step(talent_menu_layout(),mx,my);break;
         case PAUSE_TAB_SPELLS:mv3_spells_step(L,mx,my);break;
         case PAUSE_TAB_TALENTS:talent_map_step(T,mx,my);break;

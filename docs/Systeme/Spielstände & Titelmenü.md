@@ -1,6 +1,6 @@
 ---
 tags: [system, ui, progression, speichern]
-updated: 2026-12-15
+updated: 2026-12-17
 ---
 # Spielstände & Titelmenü
 
@@ -17,6 +17,7 @@ Drei Spielstände mit automatischem Speichern, die Erfahrung des Spielstands (Ko
   - Im Lauf: `savegame_xp_add` (aus `ObjectElementParticle` beim Aufsammeln), `savegame_step` (schreibt alle 20 s, wenn sich etwas geändert hat; aus `ObjectController` Step).
   - Lauf-Ende: `savegame_run_begin` (aus `reset_round`), `savegame_run_end(reason)` (Tod, Sieg, Abbruch ins Titelmenü, Neustart, Fenster zu), `savegame_flush` (Game-End-Ereignis `ObjectController/Other_3`). Ein Reset ohne Spielzeit und ohne Erfahrung zählt nicht als Lauf.
   - Abschlussbild: `run_end_step`, `run_end_draw` (Karte über dem Game-Over-Menü: Partikel fliegen in die Kristalle, Erfahrungsleiste, gewonnene Talentpunkte, nach einem Tod seit 09.12. rechts oben der tödliche Treffer und die verlorenen Leben; Klick überspringt). Platzhalter-Optik.
+    - Seit K70 (17.12.) steht rechts neben den Knöpfen der Schadensmesser des Laufs mit seinen drei Seiten (`run_end_meter_rect`, [[UI, HUD & Menüs]] `scripts/damage_meter`).
   - Testhilfe: `savegame_bonus` (Testpunkte geben oder zurücknehmen, Titel-Talentbildschirm).
 - `scripts/title_menu/title_menu.gml` (läuft in `ObjectMainMenu`, Step und Draw rufen nur `title_step` / `title_draw`):
   - Modi über `menu_mode`: `splash` (Ladebildschirm, entpackt die Texturseiten zügig, mindestens 1,2 s), `slots`, `main`, `characters`, `levels`, `talents`, `settings`; Testmodus und Review-Center behalten ihre Bildschirme. Die Kontokarte im Hauptmenü (`title_account_draw`, seit K57 wieder 236 hoch) zeigt unter Stufe und Erfahrung die Kristalle der Elemente mit Bestand auf dem Elementarkonto, sonst „Noch keine Elemente gesammelt“.

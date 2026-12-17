@@ -11,7 +11,7 @@ function hud_step(_dt) {
     pl.hud_damage_hold=max(0,pl.hud_damage_hold-_dt);
     if(pl.hp>=pl.hud_hp_trail) pl.hud_hp_trail=pl.hp;
     else if(pl.hud_damage_hold<=0) pl.hud_hp_trail=max(pl.hp,pl.hud_hp_trail-_dt*pl.max_hp*0.65);
-    hud_cheat_step();hud_minimap_step();
+    hud_cheat_step();hud_minimap_step();dmeter_step(); // key M: damage meter (K70)
 }
 function hud_radial(_x,_y,_size,_remaining) {
     var fraction=clamp(_remaining,0,1);
@@ -385,7 +385,7 @@ function hud_draw() {
     // first HUD pass: everything under the icons
     hud_pass_begin();
     hud_bar_draw(ui,S);hud_combo_draw(ui);hud_globe_draw(ui);hud_orbs_draw(ui);hud_time_draw(ui);
-    boss_hud_draw(HUD_W/2-170,20,340);hud_minimap();
+    boss_hud_draw(HUD_W/2-170,20,340);hud_minimap();dmeter_hud_draw(); // damage meter top left (K70)
     hud_pass_end();
     hud_orb_glow(ui);
     // the icons at their own 64 px, the cooldown over them (GUI)

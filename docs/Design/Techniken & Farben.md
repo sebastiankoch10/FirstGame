@@ -1,6 +1,6 @@
 ---
 tags: [design, vfx, technikbuch, farben]
-updated: 2026-12-15
+updated: 2026-12-17
 ---
 # Techniken & Farben (Technikbuch, K46)
 
@@ -254,6 +254,7 @@ Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Licht, Wetter & 
 | Natur/Gift | `#F2FFD8` | `#B8F27A` | `#6CCB3A` | `#2E7A2A` |
 | Licht (heilig) | `#FFFFF0` | `#FFF0B0` | `#FFD070` | `#B07A20` |
 | Erde | `#FAE8BE` | `#D5AE65` | `#8C683E` | `#503C28` |
+| Blut (nur die Geschosse der Waldwesen, seit 17.12.2026, K70: das Grün gefiel dem Nutzer nicht, Fassung A von drei) | `#FFE4E0` | `#FF8A84` | `#D8243A` | `#6E0A1E` |
 | Stahl (ohne Element) | `#FFFFFF` | `#E6E9EE` | `#AEB6C2` | `#5E6672` |
 
 | Seite | Akzent |

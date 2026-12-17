@@ -25,7 +25,8 @@ function spell_upgrade_v2(_sid,_level) {
 /// _single: the ability alone, also when it carries a fusion (the origin rows of a fusion card show each old ability).
 function spell_detail_draw(_sid,_level,_x,_y,_width,_bottom,_offer=false,_single=false) {
     var d=GetSpellData(_sid);if(!is_struct(d))return;
-    var color=spell_type_color(_sid),lv=clamp(_level,1,9),stats=run_stats_get(_sid);
+    var color=spell_type_color(_sid),lv=clamp(_level,1,9),stats=run_stats_get(_sid),fpz=spell_fused_partner(_sid);
+    if(fpz>0){var o=run_stats_get(fpz);stats={damage:stats.damage+o.damage,healing:stats.healing+o.healing,hits:stats.hits+o.hits,casts:stats.casts+o.casts,dot_damage:stats.dot_damage+o.dot_damage,blocked:stats.blocked+o.blocked};} // a fusion counts both its abilities (K70)
     var body=d.desc+"\n\n"+spell_values_text(_sid,lv);
     // a fusion is the new ability (user 08.12.2026): the name and short line of its reaction (the equation is drawn above
     // the body), the two old abilities only as origin; until 08.12. both names, elements and both descriptions

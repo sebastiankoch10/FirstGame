@@ -5,7 +5,7 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 17.12.2026** · Auftrag „Balancing und Level-Elemente“ fertig; seit 17.12. wird am Ende jedes Auftrags gepusht (`AGENTS.md` „Git“), alles bis hier liegt auf `origin`. Codex arbeitet an K68 weiter (unten).
+**Zuletzt dran: Claude, 18.12.2026** · Aufträge K70–K74 des Nutzers vom 17.12. in Arbeit (unten). Codex arbeitet an K68 weiter (unten).
 
 ## K68 · 120 Spielerfähigkeiten
 - Der Folgeauftrag des Nutzers erweitert die Dreierprobe auf alle 80 aktiven und 40 passiven Fähigkeiten ohne Zwischenstopp. Die Effekte sind direkt eingebunden. Für Claude ist kein separater Einbau nötig.
@@ -15,12 +15,14 @@ agent: Claude
 - Sichtung durch den Nutzer offen, einschließlich Überlagerungen durch Lebensbalken und Trefferzahlen. → [[Bugs & Ideen]] K68.
 
 
+## Aufträge K70–K74 (Nutzer 17.12.: „Alle“, nacheinander, je einer ein Commit)
+- K70 Kampf und Anzeige umgesetzt 18.12.: Gruppenschaden 30 % je 0,5 s, Sprung ohne Schutz, Schadensmesser (Taste M, Status, Abschluss), Waldgeschosse Blutrot. Offen [[Bugs & Ideen]] K70.
+- Es folgen K71 Elemente und Ausrüstung, K72 Reaktionen, Fusionen, Wahlränge, K73 Karten, Etagen, Ereignisse, K74 Musik und Fortsetzen ([[Roadmap & Vertical Slice]]).
+
 ## Offene Punkte abgearbeitet (17.12.)
 - Nutzer: „erledige alles was noch offen ist“ (nur Technisches, je Teil ein Commit, [[LOG]] 17.12.): Werkzeuge (`qa.py` mit UTF-8, `analyze_career`), Aufräumen (11 tote Funktionen, 2D-Nachbearbeitung, 75 alte Schwertmeister-Sprites), alter Klassenname in der Doku, wackelnde Kartenprüfungen und Rutsch-Prüfung, erledigte Einträge in [[Bugs & Ideen]].
-- Tests je Teil in einer sauberen Kopie ohne Codex' offene Änderungen: Kompilieren PASS; docs, effects, anchors, static PASS; zuletzt regression 628, feature 1532, world 175 PASS. Prüfer `qa` fand beim Aufräumen einen Aufruf im versionierten `spell_v2`; behoben, bevor committet wurde.
 - Nach Codex' K68-Commit entfernen: fünf tote Funktionen ([[Bugs & Ideen]] „Code aufräumen“).
 - Druckwelle, Hitzeflimmern, Farbumschlag und Farbversatz wirken seit 17.12. im 3D-Level ([[Rendering & Pixelraster]]). Tests: docs, effects, anchors, static, regression 628 PASS, visual 43 PASS (vor der letzten Rundung des Farbversatzes); feature, boss, level, world NOT RUN (Gesamtlauf auf Wunsch des Nutzers abgebrochen). Offen: Abnahme im Spiel ([[Bugs & Ideen]] „Reste des 2D-Walds“).
-- Arbeitsablauf neu (17.12., Nutzer): Tests nach Risiko, Prüfer einmal je Auftrag, Dauerregeln nur mit OK des Nutzers (`AGENTS.md`, [[DECISIONS]]).
 - Testregel (17.12., Nutzer): je Auftrag Kompilieren, schnelle Prüfungen, betroffene Suiten, dann pushen; Gesamtlauf höchstens einmal am Tag (`AGENTS.md`).
 - Bossfolge je Level (17.12., Nutzer): kein Boss zweimal in einem Level, jeder genau einmal Endboss ([[Bosskatalog]], [[Boss-Design]]). Offen: Abnahme im Spiel, besonders Drache und K64-Endkämpfe in Minute 10 und 20 (nur 3 bzw. 6 Fähigkeiten).
 - Auftrag „Balancing und Level-Elemente“ erledigt: Bosse −30 % Leben (Nutzer ohne Messung, [[Boss-Design]]); Hauptelemente je Level reagieren miteinander, alle sieben fallen weiter (Korrektur des Nutzers am selben Tag, [[Elemente]]); Samurai drei Schwertkreise statt zehn ([[Klassen]]). Offen: Abnahme im Spiel.

@@ -120,6 +120,10 @@ function pause_button_label(_label) {
 }
 
 // ---------------------------------------------------------------- character card (status, spells)
+/// Area of the damage meter on the status tab: below the ribbon, about 60 % of the card's height (the goals below).
+function mv3_status_meter(_L) {var hw=min(300,_L.aw*.27),gx=_L.ax+hw+12,gw=_L.aw-hw-12;return {x:gx+30,y:_L.ay+48,w:gw-60,h:max(120,_L.ah*.6-48)};}
+/// Page buttons of the damage meter (pause_tabs_step).
+function mv3_status_step(_L,_mx,_my) {var M=mv3_status_meter(_L);dmeter_menu_step(M.x,M.y,M.w,_mx,_my);}
 function mv3_portrait(_cx,_feet,_scale) {
     if(!instance_exists(ObjectPlayer))return;
     var pt=player_portrait(talent_class_key()); // the look chosen for the class (scripts/player_looks)
@@ -143,26 +147,12 @@ function mv3_status_draw(_L) {
     var hw=min(300,_L.aw*.27),gx=_L.ax+hw+12,gw=_L.aw-hw-12,t=run_totals();
     mv3_hero_card(_L.ax,_L.ay,hw,_L.ah);
     mv3_card(gx,_L.ay,gw,_L.ah);
-    mv3_ribbon(gx+16,_L.ay+14,gw-32,"Laufstatistiken",26);
-    var rows=[
-        ["Gesamtschaden",run_progress_total_damage(),0,make_color_rgb(214,150,52)],
-        ["Zauberschaden",t.spell_damage,1,make_color_rgb(76,150,230)],
-        ["Autoschaden",t.auto_damage,2,make_color_rgb(150,150,160)],
-        ["Monster besiegt",global.run_kills,0,make_color_rgb(70,70,90)],
-        ["Auto-Hits",t.auto_hits,0,make_color_rgb(120,130,150)],
-        ["Heilung",t.healing,0,make_color_rgb(70,170,90)],
-        ["Erlittene Treffer",t.hits_taken,0,make_color_rgb(190,70,70)]];
-    var yy=_L.ay+52,row=min(30,(_L.ah*.58-52)/array_length(rows));
-    for(var i=0;i<array_length(rows);i++) {
-        var r=rows[i],ind=r[2]*26,xx=gx+30+ind;
-        if(r[2]>0){draw_set_color(mv3_col("ink_soft"));draw_line(gx+30+12,yy-row*.5,gx+30+12,yy+row*.45);draw_line(gx+30+12,yy+row*.45,xx-4,yy+row*.45);}
-        draw_set_color(r[3]);draw_circle(xx+10,yy+row*.45,7,false);draw_set_color(mv3_col("gold"));draw_circle(xx+10,yy+row*.45,8,true);
-        mv3_text(xx+28,yy+row*.45-8,string_upper(r[0]),mv3_col("ink"),r[2]>0 ? .9 : 1.02);
-        mv3_text(gx+gw-34,yy+row*.45-8,mv3_number(r[1]),mv3_col("ink"),1,fa_right);
-        draw_set_color(mv3_col("ivory_dark"));draw_line(xx+28,yy+row-2,gx+gw-30,yy+row-2);
-        yy+=row;
-    }
-    yy+=12;mv3_ribbon(gx+16,yy,gw-32,"Optionale Ziele",26);yy+=38;
+    // damage meter (K70, user 17.12.2026: "wie in World of Warcraft dieser DPS-Meter"); before K70 seven run totals
+    mv3_ribbon(gx+16,_L.ay+14,gw-32,"Schadensmesser",26);
+    var M=mv3_status_meter(_L),info="Monster besiegt "+mv3_number(global.run_kills)+"   |   Auto-Hits "+mv3_number(t.auto_hits)+"   |   Erlittene Treffer "+mv3_number(t.hits_taken);
+    mv3_text(gx+gw-30,_L.ay+52,info,mv3_col("ink_soft"),.78,fa_right);
+    var yy=dmeter_menu_draw(M.x,M.y,M.w,M.h,dmeter_mode());
+    yy=max(yy,M.y+M.h)+12;mv3_ribbon(gx+16,yy,gw-32,"Optionale Ziele",26);yy+=38;
     var p=run_progress();
     if(!run_progress_enabled() || array_length(p.goals)==0){mv3_text(gx+34,yy,"In diesem Lauf gibt es keine optionalen Ziele.",mv3_col("ink_soft"),.95);return;}
     for(var g=0;g<array_length(p.goals);g++) {
@@ -315,7 +305,8 @@ function mv3_spells_draw(_L) {
     var vs=spell_variant_lines(sid);if(vs!="" && yy<lim-40){mv3_ribbon(S.dx+20,yy,min(200,tw),"Wahlraenge",22);yy+=28;draw_set_color(mv3_col("ink"));ui_text_ext(S.dx+20,yy,vs,19,tw/.8,.8);yy+=ui_text_ext_h(vs,19,tw/.8,.8)+10;}
     if(lv<9 && yy<lim-40){mv3_ribbon(S.dx+20,yy,min(200,tw),"Naechste Stufe",22);yy+=28;draw_set_color(mv3_col("ink"));ui_text_ext(S.dx+20,yy,spell_upgrade_v2(sid,lv),19,tw/.8,.8);}
     // this run: a strip at the bottom
-    var stt=run_stats_get(sid),vx=S.dx+20,vy=_L.ay+_L.ah-80,vw=S.dw-40;
+    var stt=run_stats_get(sid),vx=S.dx+20,vy=_L.ay+_L.ah-80,vw=S.dw-40,fpz=spell_fused_partner(sid);
+    if(fpz>0){var o=run_stats_get(fpz);stt={damage:stt.damage+o.damage,healing:stt.healing+o.healing,casts:stt.casts+o.casts,hits:stt.hits+o.hits};} // a fusion counts both its abilities (K70; the partner left the lists)
     mv3_rect(vx,vy,vw,64,make_color_rgb(246,240,224));mv3_line_rect(vx,vy,vw,64,mv3_col("gold"));
     mv3_ribbon(vx+6,vy-10,min(188,vw-12),"In diesem Lauf",20);
     var vals=[["Schaden",stt.damage],["Heilung",stt.healing],["Ausloesungen",stt.casts],["Treffer",stt.hits]];

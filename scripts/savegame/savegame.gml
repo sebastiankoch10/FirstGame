@@ -172,6 +172,12 @@ function run_end_step() {
     var sum=variable_global_exists("run_summary") ? global.run_summary : undefined;if(!is_struct(sum))return;
     sum.t+=clamp(delta_time/1000000,0,.1);
     if(sum.t<3.6 && sum.t>.3 && (mouse_check_button_pressed(mb_left) || pad_pressed("confirm") || keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space)))sum.t=3.6;
+    var R=run_end_meter_rect();if(R.w>0)dmeter_menu_step(R.x+16,R.y+44,R.w-32,ui_mx(),ui_my());
+}
+/// The damage meter beside the menu of the end (K70, user 17.12.2026), right of the centred buttons; w 0 when there is no room.
+function run_end_meter_rect() {
+    var gw=display_get_gui_width(),gh=display_get_gui_height(),rw=min(380,gw-(gw+420)/2-46),ry=16+208+12,rh=gh-ry-20; // at least 34 px from the buttons in the middle
+    return (rw>=260 && rh>=120) ? {x:gw-rw-12,y:ry,w:rw,h:rh} : {x:0,y:0,w:0,h:0};
 }
 function run_end_draw() {
     var sum=variable_global_exists("run_summary") ? global.run_summary : undefined;
@@ -224,5 +230,6 @@ function run_end_draw() {
         }
     }
     if(sum.opened && t>.6)mv3_text(x0+w-22,y0+38,"Neu frei: "+level_def(global.selected_level+1).label,mv3_col("green"),.95,fa_right);
+    var R=run_end_meter_rect();if(R.w>0){mv3_card(R.x,R.y,R.w,R.h);mv3_ribbon(R.x+12,R.y+10,R.w-24,"Schadensmesser",24);dmeter_menu_draw(R.x+16,R.y+44,R.w-32,R.h-56,dmeter_mode());}
     draw_set_alpha(1);draw_set_color(c_white);draw_set_halign(fa_left);draw_set_valign(fa_top);
 }

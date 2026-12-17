@@ -841,8 +841,24 @@ function ft_controller_tick() {
             ft_check(pl.hp<bc_hp,"attacks and hazards are not capped");
             global.round_seconds+=bc_cfg.contact_burst_window*.6;pl.hp=pl.max_hp;var bc_next=0;for(var ce=0;ce<20;ce++)if(player_contact(pl,crowd[ce]))bc_next++;
             ft_check(bc_next>=2 && pl.max_hp-pl.hp<=pl.max_hp*bc_cfg.contact_burst_share+.01,"the next window lets the crowd hit again ("+string(bc_next)+" hits)");
+            // since 17.12.2026 (user) a jump no longer protects against the touch of ordinary enemies, only roll and slide do
+            global.round_seconds+=bc_cfg.contact_burst_window*1.1;pl.hp=pl.max_hp;pl.contact_burst_until=-1;pl.motion_state=player_motion_state.rising;
+            for(var ce=0;ce<20;ce++)crowd[ce].contact_next=-1;var bc_jump=0;for(var ce=0;ce<20;ce++)if(player_contact(pl,crowd[ce]))bc_jump++;
+            ft_check(bc_jump>=1 && pl.hp<pl.max_hp,"a jump does not protect against the touch of a crowd ("+string(bc_jump)+" hits)");
+            pl.motion_state=player_motion_state.grounded;pl.dodge_timer=.1;pl.hp=pl.max_hp;pl.contact_burst_until=-1;global.round_seconds+=bc_cfg.contact_burst_window*1.1;
+            for(var ce=0;ce<20;ce++)crowd[ce].contact_next=-1;var bc_roll=0;for(var ce=0;ce<20;ce++)if(player_contact(pl,crowd[ce]))bc_roll++;
+            ft_check(bc_roll==0 && pl.hp==pl.max_hp,"the roll still protects ("+string(bc_roll)+" hits)");pl.dodge_timer=0;
             for(var ce=0;ce<20;ce++)instance_destroy(crowd[ce],false);
             global.round_seconds=bc_t;global.game_paused=bc_paused;pl.hp=pl.max_hp;pl.contact_burst_until=-1;pv3_after_damage(pl);
+            // --- damage meter (K70, 17.12.2026): weapon, discharges and reactions book their damage, a fusion is one row of both
+            var dm_keep=global.run_spell_stats,dm_act=global.active_spells;run_stats_reset();
+            run_stats_damage(0,100);run_stats_damage(-3,40);global.rx_firing=true;run_stats_damage(-3,10);global.rx_firing=false;
+            global.active_spells=[{id:101,level:9,fused:103,name:spell_title(101),cooldown_timer:0}];run_stats_damage(101,30);run_stats_damage(103,20);run_stats_heal(301,15);
+            var dm=dmeter_rows(0),dm_w=0,dm_e=0,dm_r=0,dm_f=0,dm_n=0;
+            for(var q=0;q<array_length(dm.rows);q++){var r=dm.rows[q];if(r.name=="Waffe")dm_w=r.amount;else if(r.name=="Entladungen")dm_e=r.amount;else if(r.name=="Reaktionen")dm_r=r.amount;else if(r.sid==101){dm_f=r.amount;dm_n++;}else if(r.sid==103)dm_n++;}
+            ft_check(dm_w==100 && dm_e==40 && dm_r==10 && dm_f==50 && dm_n==1 && dm.total==200 && dm.rows[0].name=="Waffe","the damage meter books weapon, discharges, reactions and a fusion as one row ("+string(dm_w)+"/"+string(dm_e)+"/"+string(dm_r)+"/"+string(dm_f)+", total "+string(dm.total)+")");
+            var dh=dmeter_rows(1);ft_check(array_length(dh.rows)==1 && dh.rows[0].amount==15,"the healing page lists the healing of a passive");
+            global.run_spell_stats=dm_keep;global.active_spells=dm_act;
             // --- bullet hell (K53, 09.12.2026): library, emitters, the core of the hero, the guard after a hit, melee cuts
             {
                 var bpk=global.game_paused,bpx=pl.x,bpy=pl.y;global.game_paused=false;global.hostile_bullets=[];bp_reset();global.bp_crowd_off=true; // the crowd fire is checked on its own below

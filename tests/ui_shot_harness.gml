@@ -103,6 +103,10 @@ function us_fusion_tick(_f) {
     if(_f==110){var s=element_state();s.orb_full[1]=true;edrag_open(1,false);var q=edrag_layout().slots[0];global.us_mx=q.x+48;global.us_my=q.y+34;}
     if(_f==114)global.us_shot="elements-drag-fusion";
     if(_f==115)edrag_close();
+    // damage meter (K70): some damage and healing, the Status tab with the large meter; the HUD and the end card show it too
+    if(_f==115){run_stats_damage(0,4200);run_stats_damage(-3,900);global.rx_firing=true;run_stats_damage(-3,650);global.rx_firing=false;run_stats_damage(406,2600);run_stats_damage(103,1400);run_stats_heal(502,340);
+        talent_menu_open();pause_tab_set(PAUSE_TAB_STATUS);}
+    if(_f==117)global.us_shot="pause-status";
     // the run HUD over the world (base for HUD concept pictures, K57): six abilities, orbs at different fills
     if(_f==118){global.us_mx=-100;global.us_my=-100;talent_menu_close();var upl=ObjectPlayer;learn_spell(406);learn_spell(502);learn_spell(503);var s=element_state();for(var i=0;i<ELEMENT_COUNT;i++){s.orb_full[i]=(i==1);s.orb_p[i]=element_orb_need()*((i*37)%100)/100;s.total[i]=[312,288,251,140,97,121,75][i];} // account 1284 like the concept
         // a few harmless enemies and particles around the hero

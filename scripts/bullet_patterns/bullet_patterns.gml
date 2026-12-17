@@ -43,11 +43,12 @@ function bp_rare_mods(_name) {
     return variable_struct_exists(M,_name) ? M[$ _name] : undefined;
 }
 /// Colour family of a shooter: an element ramp of the style system (never steel: enemy shots are never grey or white).
-/// Skeletons and their elites: arcane (the dark ball of the dragon); creatures of the forest: nature; wisps: lightning.
+/// Skeletons and their elites: arcane (the dark ball of the dragon); creatures of the forest: blood (8, since K70 on
+/// 17.12.2026, before nature green; user: the green balls looked bad); wisps: lightning.
 function bp_family(_e) {
     if(!instance_exists(_e))return 4;
     if(variable_instance_exists(_e,"bp_fam"))return _e.bp_fam;
-    if(variable_instance_exists(_e,"forest_role") && _e.forest_role!="")return string_pos("wisp",_e.forest_role)==1 ? 3 : 6;
+    if(variable_instance_exists(_e,"forest_role") && _e.forest_role!="")return string_pos("wisp",_e.forest_role)==1 ? 3 : 8;
     return 4;
 }
 function bp_list() {if(!variable_global_exists("bp_emitters") || !is_array(global.bp_emitters))global.bp_emitters=[];return global.bp_emitters;}
@@ -191,12 +192,12 @@ function bp_draw_batched(_L,_n) {
     if(is_undefined(st)) {
         var inf=sprite_get_info(spr_fx_en_shot),one=true;
         for(var f=1;f<array_length(inf.frames);f++)if(inf.frames[f].texture!=inf.frames[0].texture)one=false;
-        st={q:[],g:bp_quad_of(spr_fx_en_shot_glow,0),gvb:vertex_create_buffer(),vb:array_create(64,-1),one:one};
+        st={q:[],g:bp_quad_of(spr_fx_en_shot_glow,0),gvb:vertex_create_buffer(),vb:array_create(72,-1),one:one};
         for(var f=0;f<sprite_get_number(spr_fx_en_shot);f++)array_push(st.q,bp_quad_of(spr_fx_en_shot,f));
     }
-    var fmt=w3_vformat(),G=st.gvb,g=st.g,nq=array_length(st.q),gcol=array_create(8,-1),bucket=array_create(64,0),keys=[],d3=b3d_any();
+    var fmt=w3_vformat(),G=st.gvb,g=st.g,nq=array_length(st.q),gcol=array_create(9,-1),bucket=array_create(72,0),keys=[],d3=b3d_any();
     vertex_begin(G,fmt);
-    for(var i=0;i<_n;i++){var b=_L[i],fam=b[$ "bp"];if(is_undefined(fam))continue;fam=clamp(fam,0,7); // style_ramp clamps the same way
+    for(var i=0;i<_n;i++){var b=_L[i],fam=b[$ "bp"];if(is_undefined(fam))continue;fam=clamp(fam,0,8); // style_ramp clamps the same way
         if(d3 && !is_undefined(b[$ "dragon_void"]))continue; // the dragon's shots are 3D bodies (scripts/dragon3d)
         var key=st.one ? fam*8 : fam*8+(floor(b.age*10) mod nq),bx=round(b.x),by=round(b.y),ay=b.y+PLAYER_CORE_H;
         if(!is_array(bucket[key])){bucket[key]=[];array_push(keys,key);}array_push(bucket[key],b);

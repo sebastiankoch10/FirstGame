@@ -1,6 +1,6 @@
 ---
 tags: [system, gegner, kampf]
-updated: 2026-12-11
+updated: 2026-12-17
 ---
 # Kugelhagel
 
@@ -23,7 +23,7 @@ Gegner schießen mit einem gemeinsamen Grundgeschoss benannte Schussmuster: Elit
   - Rare-Gegner des Waldes jeden zweiten Angriff Blume, Ring oder Spirale, die Schlange eine Salve (`forest_enemies`). Seit K61 (11.12.) mit etwa halb so vielen Geschossen (`bp_rare_mods`: Blume 6 statt 12 je Welle, Spirale 7 statt 14 Wellen mit doppelter Drehung und doppeltem Takt, also gleicher Schwenk und gleiche Dauer; der Irrwisch schießt seinen ganzen Ring nur jeden vierten Angriff, damit die Lücke der eine Weg bleibt); die Salve der Schlange bleibt bei drei, Eliten schießen die vollen Muster.
   - Eliten ihre Liste reihum mit Pause (`elite_bp_step` in `survivor_balance`).
   - Das Fußvolk: `bp_crowd_step` wählt aus einem Takt (0,8 Salven je Sekunde am Anfang bis 2,4 in Minute 30) einen gewöhnlichen Gegner im Bild zwischen 60 und 380 px, dessen eigene Pause (5–7 s) vorbei ist; er schießt abwechselnd einen kleinen Fächer und eine Salve.
-- **Farbe:** `bp_family` (Skelette Arkan, Waldwesen Natur, Irrlichter Blitz), gezeichnet über die Rampe der Gegnerseite; nie grau oder weiß.
+- **Farbe:** `bp_family` (Skelette Arkan, Waldwesen seit 17.12.2026 Blut statt Natur, Irrlichter Blitz), gezeichnet über die Rampe der Gegnerseite; nie grau oder weiß. Blut ist Rampe 8 in `scripts/style_colors` und gehört nur diesen Geschossen ([[Techniken & Farben]]).
 - **Treffer:**
   - Alle feindlichen Geschosse treffen nur den kleinen Kern in der Körpermitte (`PLAYER_CORE_R` 4 px plus höchstens 4 px des Geschosses, [[Leitbild]] G4). Im Sprung zählt die Säule vom Kern im Stand bis zum angehobenen Kern (`player_core_hit`): Springen weicht nicht aus.
   - Danach fliegen alle Geschosse `BP_GUARD` 0,5 s lang durch den Helden, auch die Salven der Bosse (Entscheidung des Agenten, [[Kampf & Begegnungen]] 7 (5)).
