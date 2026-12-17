@@ -21,6 +21,7 @@ agent: Claude
 - Nach Codex' K68-Commit entfernen: fünf tote Funktionen ([[Bugs & Ideen]] „Code aufräumen“).
 - Druckwelle, Hitzeflimmern, Farbumschlag und Farbversatz wirken seit 17.12. im 3D-Level ([[Rendering & Pixelraster]]). Tests: docs, effects, anchors, static, regression 628 PASS, visual 43 PASS (vor der letzten Rundung des Farbversatzes); feature, boss, level, world NOT RUN (Gesamtlauf auf Wunsch des Nutzers abgebrochen). Offen: Abnahme im Spiel ([[Bugs & Ideen]] „Reste des 2D-Walds“).
 - Arbeitsablauf neu (17.12., Nutzer): Tests nach Risiko, Prüfer einmal je Auftrag, Dauerregeln nur mit OK des Nutzers (`AGENTS.md`, [[DECISIONS]]).
+- Testregel (17.12., Nutzer): je Auftrag Kompilieren, schnelle Prüfungen, betroffene Suiten, dann pushen; Gesamtlauf höchstens einmal am Tag (`AGENTS.md`).
 - Bossfolge je Level (17.12., Nutzer): kein Boss zweimal in einem Level, jeder genau einmal Endboss ([[Bosskatalog]], [[Boss-Design]]). Offen: Abnahme im Spiel, besonders Drache und K64-Endkämpfe in Minute 10 und 20 (nur 3 bzw. 6 Fähigkeiten).
 - Auftrag „Balancing und Level-Elemente“ erledigt: Bosse −30 % Leben (Nutzer ohne Messung, [[Boss-Design]]); Hauptelemente je Level reagieren miteinander, alle sieben fallen weiter (Korrektur des Nutzers am selben Tag, [[Elemente]]); Samurai drei Schwertkreise statt zehn ([[Klassen]]). Offen: Abnahme im Spiel.
 

@@ -4,6 +4,10 @@ updated: 2026-12-17
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-17 · Claude · Testregel: Gesamtlauf höchstens einmal am Tag
+- Nutzer: je Auftrag nur Kompilieren, schnelle Prüfungen und betroffene Suiten, danach pushen; der Gesamtlauf aller Suiten höchstens einmal am Tag.
+- Dateien: `AGENTS.md`, [[DECISIONS]], [[HANDOFF]].
+
 ### 2026-12-17 · Claude · Bossfolge: jeder Boss nur einmal je Level
 - Neun Level, neun verschiedene Endbosse (Behemoth Level 8, Hexen Level 9 statt dreimal Drache); Minute 10 und 20 wechseln je Level, kein Boss doppelt. `court_for_level` entfernt, Folge als `bosses` in `campaign_config`; Level-Suite prüft die Regel, [[Bosskatalog]] mit Tabelle je Level.
 - Dateien: `scripts/level_worlds`, `scripts/boss_court`, `scripts/boss_framework_v2` (Kommentar), `tests/level_harness.gml`, `tests/tools/write_boss_catalog.py`, [[Bosskatalog]], [[Bosse]], [[Boss-Design]], [[Level & Welten]], [[DECISIONS]], [[HANDOFF]].
