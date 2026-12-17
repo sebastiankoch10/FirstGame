@@ -94,10 +94,10 @@ def build() -> str:
     names = {m.group(1): m.group(2) for m in re.finditer(r'\{id:"(\w+)",name:"([^"]+)",kind:', fw)}
     minis = re.findall(r'\{id:"(mini_\w+)",name:"([^"]+)"[^}]*?hp:(\d+)', combat)
     times = [int(x) for x in re.search(r'global\.boss_spawn_times=\[([^\]]+)\]', combat).group(1).split(',')][:6]
-    order = re.search(r'boss_order:\[([^\]]+)\]', worlds)
-    fixed = re.findall(r'"(\w+)"', order.group(1)) if order else []
-    sunken = re.search(r'd\.boss_order=\[([^\]]+)\]', worlds)  # the sunken temple (level 3) overrides the order
-    fixed3 = re.findall(r'"(\w+)"', sunken.group(1)) if sunken else []
+    # main bosses of minute 10, 20 and 30 per campaign level (campaign_config, since 17.12.2026)
+    levels = [re.findall(r'"(\w+)"', m) for m in re.findall(r'bosses:\[([^\]]+)\]', worlds)]
+    if len(levels) != 9 or any(len(b) != 3 for b in levels):
+        raise ValueError('campaign_config braucht je Level drei Hauptbosse')
     board = dict(re.findall(r'(\w+):(\d*\.?\d+)', re.search(r'function bc_board_config\(\) \{(.*?)return cfg;', choreo, re.S).group(1)))
     finals = list(court())
     if len(finals) != 5:
@@ -112,9 +112,7 @@ def build() -> str:
          '',
          '## Gemeinsame Regeln',
          '- **Zeitplan (alle Level):** Minibosse in Minute ' + ', '.join(str(t // 60) for t in times[0::2]) + '; Hauptbosse in Minute ' + ', '.join(str(t // 60) for t in times[1::2]) + '. Der Kampf beginnt bei der Begegnung.',
-         '- Die ersten beiden Hauptbosse sind ' + ' und '.join(names[b] for b in fixed[:2]) + '. In Minute 30 folgt '
-         + ', '.join(f'{name} (Level {level})' for _, name, level, _ in finals)
-         + f', {names[fixed3[2]]} (Level 3) oder {names[fixed[2]]} (übrige Level).',
+         '- **Bossfolge:** je Level fest (Tabelle unten). Kein Boss kommt in einem Level zweimal vor, jeder ist in genau einem Level Endboss.',
          '- **Fähigkeiten:** Jeder Hauptboss hat neun, die Hydra acht. Der erste Hauptboss eines Runs nutzt drei davon, der zweite sechs, der dritte alle; welche, zieht er je Run zufällig (Übergang seit 30.11., im Testmodus fest 1–3 bzw. 1–6). Drache und Hydra spielen als Endboss einen geschriebenen Kampf mit allen Fähigkeiten.',
          '- **Treffer:** Es gibt keine Trefferhöhen. Flächen am Boden treffen, wenn die Füße darin stehen; fliegende Geschosse (alle als Perle des Kugelhagels) treffen einen kleinen Kern in der Körpermitte, danach 0,5 s keine weiteren Geschosse. Schutz geben sonst nur die Ausweichrolle und der Beginn eines Slides.',
          '- **Warnung und Wirkung:** Warnungen sind blass, die Phase, die Schaden macht, ist kräftig und hat einen hellen Rand.',
@@ -122,16 +120,17 @@ def build() -> str:
          '']
     bosses = [('behemoth', profiles('swamp')), ('twins', profiles('twins')), ('storm_warden', dragon()), ('hydra', hydra())]
     bosses.extend((key, rows) for key, _, _, rows in finals)
-    if fixed:
-        bosses.sort(key=lambda b: fixed.index(b[0]) if b[0] in fixed else 9)
+    L += ['## Bossfolge je Level', '', '| Level | Minute ' + ' | Minute '.join(str(t // 60) for t in times[1::2]) + ' |', '|---|---|---|---|']
+    for i, row in enumerate(levels):
+        L.append(f'| {i + 1} (Akt {i // 3 + 1}) | ' + ' | '.join(names.get(b, b) for b in row) + ' |')
+    L.append('')
+    final_of = {row[2]: i for i, row in enumerate(levels)}
+    bosses.sort(key=lambda b: final_of.get(b[0], 99))
     for bid, entries in bosses:
-        minute = times[1::2][fixed.index(bid)] // 60 if bid in fixed else None
-        where = (' Im Wald: Minute ' + str(minute) + '.') if minute else ''
-        for key, _, level, _ in finals:
-            if key == bid:
-                where = f' Level {level} in Minute 30. Die Wirkung bezeichnet die aktive Körperphase. Einzelne Bahnen können länger bestehen.'
-        if bid not in fixed and bid in fixed3:
-            where = ' Nur im Versunkenen Tempel: Minute ' + str(times[1::2][fixed3.index(bid)] // 60) + '.'
+        seen = [f'Level {i + 1} Minute {times[1::2][k] // 60}' for i, row in enumerate(levels) for k, b in enumerate(row) if b == bid]
+        where = (' Kommt vor in: ' + ', '.join(seen) + '.') if seen else ''
+        if any(key == bid for key, _, _, _ in finals):
+            where += ' Die Wirkung bezeichnet die aktive Körperphase. Einzelne Bahnen können länger bestehen.'
         L += ['## ' + names.get(bid, bid) + ' (`' + bid + '`)', '',
               'Grundleben ' + f'{base_hp.get(bid, 0):,}'.replace(',', '.') + '.' + where, '',
               '| Nr. | Fähigkeit | Mechanik | Warnung | Wirkung | Grundschaden |', '|---|---|---|---|---|---|']

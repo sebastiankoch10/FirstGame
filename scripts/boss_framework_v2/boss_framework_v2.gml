@@ -57,7 +57,7 @@ function boss_v2_available(_d) {
     return true;
 }
 function boss_v2_pick(_slot=-1) {
-    // A level with boss_order (forest since 28.11.: behemoth, twins, dragon as the final boss in the ruin) has fixed main
+    // A level with boss_order (every campaign level since 17.12.2026: campaign_config bosses) has fixed main
     // bosses per schedule slot. Otherwise a random main boss; a level may weight its thematic boss without excluding others.
     var fixed=variable_struct_exists(level_def(),"boss_order") ? level_def().boss_order : undefined;
     if(is_array(fixed) && _slot>=0 && boss_slot_main(_slot)){var fid=fixed[clamp(_slot div 2,0,array_length(fixed)-1)],fd=boss_v2_definition(fid);if(is_struct(fd) && boss_v2_available(fd))return fid;}

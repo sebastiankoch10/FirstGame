@@ -46,7 +46,7 @@ Vier Welten, alle echtes 3D im Raum `RoomWorld3D` ([[Welt 3D]]): der Wald (Level
 ## Abhängigkeiten
 [[Gegner & Spawns]] · [[Licht, Wetter & Effekte]] · [[Audio]] · [[Spieler & Bewegung]] · [[Rendering & Pixelraster]]
 
-**Endkämpfe (14.12.).** In `level_definitions` bestimmt `court_for_level(i)` den dritten Platz von `boss_order` für die Level 2 und 4 bis 7. Der Versunkene Tempel behält die Hydra. Die ersten beiden Hauptbosse bleiben überall Sumpfbehemoth und Zwillingshexen. Übersicht in [[Bosskatalog]].
+**Bossfolge (seit 17.12., vorher 14.12.).** `campaign_config` gibt jedem Level `bosses` (Minute 10, 20, 30), `level_definitions` übernimmt sie als `boss_order`. Kein Boss kommt in einem Level zweimal vor, jeder ist in genau einem Level Endboss; die Level-Suite prüft das. Übersicht in [[Bosskatalog]].
 
 **Seit 29.11.:** Auch der Laufzeitcode der entfernten Level ist gelöscht: Skript `level_world`, Objekte `ObjectLevelWorld` und `ObjectLevelProp`, die Gegnerarten (`level_enemy_*`, `lvl_*`-Variablen) und alle Aufrufstellen. Gegner des Walds sind die Skelette (`master_skeleton`); `enemy_motion_profile` kennt nur noch ihre drei Rollen.
 

@@ -11,7 +11,7 @@ function level_forest_base() {
          tagline:"Ausgewogen",palette:[make_color_rgb(42,70,72),make_color_rgb(110,92,60),make_color_rgb(170,62,48),make_color_rgb(230,160,70)],
          hp_mult:1,damage_mult:1,music:"mus_fg_level1_main",music_late:"mus_fg_level1_phase25",ambient_loop:"",world:"w3",w3_key:"wald",layout:"",
          weather:{fog:0,rain:0,wind:.1,ambient:make_color_rgb(178,186,206)},
-         ambient_min:[152,165,183],ambient_max:[210,220,235],boss_weights:{storm_warden:1,twins:1,behemoth:1},boss_order:["behemoth","twins","storm_warden"], // fixed main bosses of minute 10 / 20 / 30 (user decision 28.11., forest only)
+         ambient_min:[152,165,183],ambient_max:[210,220,235],boss_weights:{storm_warden:1,twins:1,behemoth:1}, // main bosses per level: campaign_config().levels[i].bosses
          elements:[["fire",45],["lightning",35],["ice",20]], // dominant elements of the particles enemies leave (scripts/elements)
          // World progression (scripts/world_progression): three main bosses, the last one in the boss place.
          progression:"dwp"};
@@ -24,18 +24,21 @@ function level_forest_base() {
 /// their two of 30.11.2026 until their own levels exist. Since 17.12.2026 (user: "Nur die Hauptelemente jedes Levels
 /// muessen miteinander reagieren") every pair of these main elements has a reaction (rx_pair); all seven still fall: Tempel light and lightning (was earth and light), Nebelgrat earth and ice (was wind and earth),
 /// act 3 level 1 light and fire (was light and dark); tests/level_harness.gml checks it. All numbers are first values
-/// for the balancing (K4).
+/// for the balancing (K4). bosses: the main bosses of minute 10, 20 and 30 (boss_order). Since 17.12.2026 (user: "verteile
+/// die bosse so, das ueberall jeder boss nur einmal vorkommt") no level has a boss twice and each of the nine is the end
+/// boss of exactly one level; a boss returns in minute 20 of the level after its end fight. The hydra lives only in the
+/// sunken temple (hydra_world_ok). Before: behemoth and twins in minute 10 and 20 everywhere, the dragon thrice at the end.
 function campaign_config() {
     static cfg={levels:[
-        {hp:1.00,dmg:1.00,xp:1.0,elements:[["fire",40],["lightning",35],["wind",25]]},
-        {hp:1.35,dmg:1.15,xp:1.3,elements:[["light",55],["lightning",45]]},
-        {hp:1.80,dmg:1.30,xp:1.6,elements:[["ice",55],["dark",45]]},
-        {hp:2.40,dmg:1.50,xp:2.0,elements:[["earth",55],["ice",45]]},
-        {hp:3.20,dmg:1.70,xp:2.4,elements:[["earth",55],["fire",45]]},
-        {hp:4.20,dmg:1.95,xp:2.9,elements:[["fire",50],["wind",50]]},
-        {hp:5.50,dmg:2.20,xp:3.4,elements:[["light",60],["fire",40]]},
-        {hp:7.20,dmg:2.50,xp:4.0,elements:[["dark",55],["ice",45]]},
-        {hp:9.50,dmg:2.85,xp:4.7,elements:[["ice",50],["light",50]]}]};
+        {hp:1.00,dmg:1.00,xp:1.0,elements:[["fire",40],["lightning",35],["wind",25]],bosses:["behemoth","twins","storm_warden"]},
+        {hp:1.35,dmg:1.15,xp:1.3,elements:[["light",55],["lightning",45]],bosses:["twins","storm_warden","silk"]},
+        {hp:1.80,dmg:1.30,xp:1.6,elements:[["ice",55],["dark",45]],bosses:["behemoth","silk","hydra"]},
+        {hp:2.40,dmg:1.50,xp:2.0,elements:[["earth",55],["ice",45]],bosses:["storm_warden","silk","glass"]},
+        {hp:3.20,dmg:1.70,xp:2.4,elements:[["earth",55],["fire",45]],bosses:["behemoth","glass","grave"]},
+        {hp:4.20,dmg:1.95,xp:2.9,elements:[["fire",50],["wind",50]],bosses:["twins","grave","ash"]},
+        {hp:5.50,dmg:2.20,xp:3.4,elements:[["light",60],["fire",40]],bosses:["glass","ash","masks"]},
+        {hp:7.20,dmg:2.50,xp:4.0,elements:[["dark",55],["ice",45]],bosses:["grave","masks","behemoth"]},
+        {hp:9.50,dmg:2.85,xp:4.7,elements:[["ice",50],["light",50]],bosses:["ash","masks","twins"]}]};
     return cfg;
 }
 function level_definitions() {
@@ -44,7 +47,7 @@ function level_definitions() {
         var c=campaign_config().levels,base=level_forest_base();defs=[];
         for(var i=0;i<array_length(c);i++) {
             var d=variable_clone(base),act=i div 3+1,stage=i mod 3+1;
-            d.index=i;d.act=act;d.stage=stage;d.hp_mult=c[i].hp;d.damage_mult=c[i].dmg;d.xp_mult=c[i].xp;d.elements=c[i].elements;
+            d.index=i;d.act=act;d.stage=stage;d.hp_mult=c[i].hp;d.damage_mult=c[i].dmg;d.xp_mult=c[i].xp;d.elements=c[i].elements;d.boss_order=c[i].bosses;
             d.label="Akt "+string(act)+" - Level "+string(stage);d.world_name=base.name; // world_name: the name of the world alone (level choice)
             if(i>0){d.id="forest_"+string(i+1);d.name=d.label+": "+base.name;d.tagline="Gegner x"+string_format(c[i].hp,0,2)+" Leben, x"+string_format(c[i].dmg,0,2)+" Schaden";}
             // Act 1 is one way (user 06.12.2026): forest, temple, sunken temple, all worlds in real 3D (user 05./06.12.2026,
@@ -54,17 +57,13 @@ function level_definitions() {
                 if(i==1){d.w3_key="tempel";d.world_name="Tempel";d.horde_art="spr_probe_baboon_"; // the Laubpavian (K67)
                     d.desc="Tempel im Wald: offene Hoefe, Becken, Saeulengaenge, im Norden die Halle des Abstiegs. Die Horde sind Laubpaviane.";}
                 else{d.w3_key="schrein";d.world_name="Versunkener Tempel";
-                    d.desc="Versunkener Tempel: knoecheltiefes Wasser, alte Saeulen und ein trockener Saal in der Mitte. Gegner des Waldes.";
-                    d.boss_order=["behemoth","twins","hydra"];} // the hydra is its end boss (Boss-Design E4, part 3, 08.12.2026)
+                    d.desc="Versunkener Tempel: knoecheltiefes Wasser, alte Saeulen und ein trockener Saal in der Mitte. Gegner des Waldes.";}
                 d.name=d.label+": "+d.world_name;}
             // Act 2 opens with the castle Nebelgrat (user 08.12.2026, built by Claude from the selection boards of Codex):
             // a 3D world in the same room, by day; enemies and bosses are those of the forest for now
             if(i==3){d.preview="";d.w3_key="nebelgrat";d.world_name="Burg Nebelgrat";
                 d.desc="Schieferburg auf dem Bergruecken: Hoefe, Wachstube, Schlafsaal und Lager, Wehrgang ueber dem Nebeltal. Gegner des Waldes.";
                 d.name=d.label+": "+d.world_name;}
-            // The five new final encounters keep the two earlier slots and the level's existing multipliers.
-            var finale=court_for_level(i);
-            if(finale!="")d.boss_order=[base.boss_order[0],base.boss_order[1],finale];
             array_push(defs,d);
         }
     }

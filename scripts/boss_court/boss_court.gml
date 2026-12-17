@@ -87,11 +87,6 @@ function court_roster(){
     ];
     return roster;
 }
-function court_for_level(_level){
-    var r=court_roster();
-    for(var i=0;i<array_length(r);i++)if(r[i].court_level==_level)return r[i].id;
-    return "";
-}
 function court_assets_ready(_d){
     if(sprite_get_number(asset_get_index(_d.required_sprite))!=4)return false;
     var parts=asset_get_index(_d.parts),fx=asset_get_index(_d.fx);

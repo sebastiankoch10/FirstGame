@@ -94,6 +94,17 @@ function lv_menu_tick() {
     }
     global.selected_level=keep_sel;
     lv_check(rx_bad=="","the main elements of every level and those of its bosses have a reaction between each two"+(rx_bad=="" ? "" : ": "+rx_bad));
+    // since 17.12.2026 (user: "verteile die bosse so, das ueberall jeder boss nur einmal vorkommt"): three different main
+    // bosses per level, each known to the catalog, and every main boss the end boss of exactly one level
+    var ends=[],boss_bad="";
+    for(var ci=0;ci<level_count();ci++){
+        var o=level_def(ci).boss_order;
+        if(array_length(o)!=3 || o[0]==o[1] || o[0]==o[2] || o[1]==o[2])boss_bad=level_def(ci).name+": a boss twice";
+        for(var k=0;k<array_length(o);k++)if(!is_struct(boss_v2_definition(o[k])))boss_bad=level_def(ci).name+": "+string(o[k])+" unknown";
+        if(array_contains(ends,o[2]))boss_bad=level_def(ci).name+": end boss "+o[2]+" again";
+        array_push(ends,o[2]);
+    }
+    lv_check(boss_bad=="" && array_length(ends)==level_count(),"no level has a boss twice, every end boss is different ("+string(array_length(ends))+" levels)"+(boss_bad=="" ? "" : ": "+boss_bad));
     lv_check(campaign_unlocked(0) && campaign_unlocked(8),"test copies may enter every level");
     var sc=savegame_state(),keep_c=sc.cleared;sc.cleared=0;global.selected_level=0;
     lv_check(campaign_level_cleared() && sc.cleared==1 && !campaign_level_cleared(),"the end boss of a level opens the next one, once");

@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, bosse]
-updated: 2026-12-14
+updated: 2026-12-17
 status: verbindlich (Fachgebiet Hauptbosse); bis 24.11. unter DESIGN/BOSS_DESIGN.md
 ---
 # Boss-Design: Bosskampf-Philosophie und Umsetzungsstand
@@ -374,7 +374,9 @@ Auftrag: „nicht die Attacke an sich verändern, sondern das Drumherum … hier
 
 **Übergang bis zur Überarbeitung der Bosse (Nutzer 30.11.2026):** Jeder Hauptboss zieht je Lauf zufällig 3, 6 bzw. 9 seiner neun Fähigkeiten (Stufe nach Begegnung), statt immer 1–3 bzw. 1–6. Hintergrund der Staffel 3/6/9: Ursprünglich sollte jeder der drei Bosse zu jedem Zeitpunkt kommen können. Der Drache wird zuerst ausgearbeitet und setzt den Qualitätsmaßstab für die übrigen; danach bekommen alle Bosse eigene Effekte wie der Drache (B2). Fähigkeiten, Attacken und Gegner entwirft der Nutzer einzeln neu. Die Geschoss-Bögen des ArtPacks (Eislanze, Feuerprojektil, Sporensamen) sind dafür nicht vorgesehen, höchstens Platzhalter, wo eine Fähigkeit sonst nichts hat.
 **Ein Boss-Ablauf (Nutzer 30.11.2026, umgesetzt 01.12.):** Der Drache ist ein Boss wie die anderen; sein eigener Ablauf ist mit dem der übrigen Hauptbosse zusammengelegt (`boss_encounter_step`, [[Bosse]]). Das Modell aus Teilen und die grüne Umfärbung bleiben. Neue Bosse bringen nur ihre eigenen Attacken, Uhren und Bewegungen mit.
-**Feste Reihenfolge im Wald (Nutzerentscheidung 28.11.2026):** Minute 10 Sumpfbehemoth, Minute 20 Zwillingshexen, Minute 30 der Drache als Endboss im Tempelhof (`boss_order` in `level_definitions`, `boss_v2_pick`). Sumpf und Aschenfrost-Ruinen bleiben zufällig. Der Drache ist ein Boss wie die anderen: Alle drei stehen im selben Aufbau in [[Bosskatalog]]. Offen: Mit 3 / 6 / 9 Fähigkeiten nach Begegnung zeigt der Behemoth im Wald immer nur seine ersten drei, die Hexen ihre ersten sechs ([[Roadmap & Vertical Slice]] 6, „Offene Fragen“).
+**Bossfolge je Level (Nutzer 17.12.2026: „verteile die bosse so, das überall jeder boss nur einmal vorkommt“):** Jedes Level hat drei verschiedene Hauptbosse, und jeder der neun Hauptbosse ist in genau einem Level Endboss: Level 1 Drache, 2 Seidenkönigin, 3 Hydra, 4 Glasheilige, 5 Grabastronom, 6 Aschebraut, 7 Maskenprozession, 8 Sumpfbehemoth, 9 Zwillingshexen. In Minute 20 kehrt meist der Endboss des Levels davor zurück; Behemoth und Hexen eröffnen die ersten Level. Die Hydra bleibt im Versunkenen Tempel, weil ihr Kampf an dessen Halle gebunden ist. Drache und die fünf Endkämpfe aus K64 spielen in Minute 10 und 20 nur 3 bzw. 6 Fähigkeiten aus ihrer Rotation, den geschriebenen Kampf nur als Endboss. Folge je Level in [[Bosskatalog]], Daten `bosses` in `campaign_config`. Ersetzt die feste Folge vom 28.11. und „die ersten beiden Hauptbosse bleiben überall Behemoth und Hexen“ (14.12.).
+
+~~**Feste Reihenfolge im Wald (Nutzerentscheidung 28.11.2026):** Minute 10 Sumpfbehemoth, Minute 20 Zwillingshexen, Minute 30 der Drache als Endboss im Tempelhof (`boss_order` in `level_definitions`, `boss_v2_pick`). Sumpf und Aschenfrost-Ruinen bleiben zufällig. Der Drache ist ein Boss wie die anderen: Alle drei stehen im selben Aufbau in [[Bosskatalog]]. Offen: Mit 3 / 6 / 9 Fähigkeiten nach Begegnung zeigt der Behemoth im Wald immer nur seine ersten drei, die Hexen ihre ersten sechs ([[Roadmap & Vertical Slice]] 6, „Offene Fragen“).~~ Ersetzt am 17.12.2026 (oben).
 
 ## G2 – Artikulierte Bosskörper (Soll, Auftrag 25.11.2026)
 
