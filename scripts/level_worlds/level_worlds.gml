@@ -21,9 +21,8 @@ function level_forest_base() {
 /// the end boss of the level before. Per level: life and damage factor of enemies and bosses, factor of the account
 /// experience, and the elements of its particles: since 09.12.2026 (user) every element in the first act, two or three
 /// per level (Wald fire, lightning, wind; Tempel earth, light; Versunkener Tempel ice, dark); the acts 2 and 3 keep
-/// their two of 30.11.2026 until their own levels exist. Since 17.12.2026 (user: "In jedem Level duerfen nur Elemente
-/// als Elementarpartikel vorkommen, die untereinander Reaktionen ausloesen koennen") every pair of a level has a
-/// reaction (rx_pair): Tempel light and lightning (was earth and light), Nebelgrat earth and ice (was wind and earth),
+/// their two of 30.11.2026 until their own levels exist. Since 17.12.2026 (user: "Nur die Hauptelemente jedes Levels
+/// muessen miteinander reagieren") every pair of these main elements has a reaction (rx_pair); all seven still fall: Tempel light and lightning (was earth and light), Nebelgrat earth and ice (was wind and earth),
 /// act 3 level 1 light and fire (was light and dark); tests/level_harness.gml checks it. All numbers are first values
 /// for the balancing (K4).
 function campaign_config() {

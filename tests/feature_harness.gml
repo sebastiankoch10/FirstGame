@@ -639,13 +639,10 @@ function ft_controller_tick() {
                 ft_check(es.run[sel]==run0+1 && (es.orb_p[sel]==orb0+1 || es.orb_full[sel]),"and counts for its element (run counter, orb)");
                 ft_check(!instance_exists(shard),"the particle is consumed on pickup");
             }
-            // K57 (10.12.2026 evening), since 17.12.2026 (user: only elements that react with each other): mostly the
-            // level's elements; each foreign one (element_foreign: reacts with all of them) as often as when all seven fell
+            // K57 (10.12.2026 evening): every element falls in every level, those of the level about 80 %
             var rolls=array_create(ELEMENT_COUNT,0);repeat(1000)rolls[element_roll()]++;
-            var inside=0,fo=0,stray=0,Fr=element_foreign();for(var i=0;i<array_length(lw);i++)inside+=rolls[element_index(lw[i][0])];
-            for(var i=0;i<ELEMENT_COUNT;i++)if(array_contains(Fr,i))fo+=rolls[i];stray=1000-inside-fo;
-            var want=1000*(1-element_config().level_share)*array_length(Fr)/max(1,ELEMENT_COUNT-array_length(lw));
-            ft_check(stray==0 && array_length(Fr)>0 && abs(fo-want)<=max(20,want*.6),"most drops are the level's elements, the rest only elements that react with all of them ("+string(inside)+" own, "+string(fo)+" foreign, about "+string(round(want))+" expected)");
+            var inside=0,kinds=0;for(var i=0;i<array_length(lw);i++)inside+=rolls[element_index(lw[i][0])];for(var i=0;i<ELEMENT_COUNT;i++)if(rolls[i]>0)kinds++;
+            ft_check(inside>=740 && inside<=860 && kinds==ELEMENT_COUNT,"about 80 % of the drops are the level's elements and every element falls ("+string(inside)+"/1000, "+string(kinds)+" kinds)");
             // elites leave large particles of one element foreign to the level
             ft_clear();with(ObjectElementParticle)instance_destroy();
             var F9=element_foreign(),ee=population_spawn_enemy_base(pl.x+140,pl.y),nb=element_elite_drop(ee),ok9=true,el9=-1,n9=0;

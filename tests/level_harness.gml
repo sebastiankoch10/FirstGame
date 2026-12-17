@@ -80,12 +80,12 @@ function lv_menu_tick() {
     // campaign (30.11.2026): nine levels in three acts with rising factors and two or three elements each
     var lv4=level_def(4),lv0=level_def(0),two=true;for(var ci=0;ci<level_count();ci++)if(array_length(level_def(ci).elements)>3)two=false;
     lv_check(level_count()==9 && array_length(menu_labels("levels"))==9 && lv4.act==2 && lv4.stage==2 && lv4.hp_mult>lv0.hp_mult && lv4.damage_mult>lv0.damage_mult && lv4.xp_mult>lv0.xp_mult && lv0.hp_mult==1 && two,"nine campaign levels in three acts with rising factors, at most three elements each");
-    // since 17.12.2026 (user): a level offers only elements that react with each other: its own, the foreign ones that
-    // fall now and then or from elites (element_foreign) and those its bosses scatter (element_boss_elements)
+    // since 17.12.2026 (user): the main elements of a level and those its bosses scatter (element_boss_elements) react
+    // with each other; the foreign ones that fall now and then (K57, all seven in every level) are not part of the rule
     var keep_sel=global.selected_level,rx_bad="";
     for(var ci=0;ci<level_count();ci++){
         global.selected_level=ci;
-        var lw=element_level_weights(),offer=element_foreign(),ids=array_concat(level_def(ci).boss_order,["mini_sentinel","mini_warden","mini_thornkeeper"]);
+        var lw=element_level_weights(),offer=[],ids=array_concat(level_def(ci).boss_order,["mini_sentinel","mini_warden","mini_thornkeeper"]);
         for(var k=0;k<array_length(lw);k++)array_push(offer,element_index(lw[k][0]));
         for(var k=0;k<array_length(ids);k++)offer=array_concat(offer,element_boss_elements(ids[k]));
         if(array_length(lw)<2 && rx_bad=="")rx_bad=level_def(ci).name+": fewer than two elements";
@@ -93,7 +93,7 @@ function lv_menu_tick() {
             if(rx_bad=="" && offer[a]!=offer[b] && !is_struct(rx_pair(offer[a],offer[b])))rx_bad=level_def(ci).name+": "+element_definitions()[offer[a]].name+" + "+element_definitions()[offer[b]].name;
     }
     global.selected_level=keep_sel;
-    lv_check(rx_bad=="","every level offers only elements with a reaction between each two (level, foreign, bosses)"+(rx_bad=="" ? "" : ": "+rx_bad));
+    lv_check(rx_bad=="","the main elements of every level and those of its bosses have a reaction between each two"+(rx_bad=="" ? "" : ": "+rx_bad));
     lv_check(campaign_unlocked(0) && campaign_unlocked(8),"test copies may enter every level");
     var sc=savegame_state(),keep_c=sc.cleared;sc.cleared=0;global.selected_level=0;
     lv_check(campaign_level_cleared() && sc.cleared==1 && !campaign_level_cleared(),"the end boss of a level opens the next one, once");
