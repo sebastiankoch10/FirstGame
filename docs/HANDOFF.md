@@ -18,7 +18,9 @@ agent: Claude
 ## Offene Punkte abgearbeitet (17.12.)
 - Nutzer: „erledige alles was noch offen ist“ (nur Technisches, je Teil ein Commit, [[LOG]] 17.12.): Werkzeuge (`qa.py` mit UTF-8, `analyze_career`), Aufräumen (11 tote Funktionen, 2D-Nachbearbeitung, 75 alte Schwertmeister-Sprites), alter Klassenname in der Doku, wackelnde Kartenprüfungen und Rutsch-Prüfung, erledigte Einträge in [[Bugs & Ideen]].
 - Tests je Teil in einer sauberen Kopie ohne Codex' offene Änderungen: Kompilieren PASS; docs, effects, anchors, static PASS; zuletzt regression 628, feature 1532, world 175 PASS. Prüfer `qa` fand beim Aufräumen einen Aufruf im versionierten `spell_v2`; behoben, bevor committet wurde.
-- Nach Codex' K68-Commit entfernen: fünf tote Funktionen ([[Bugs & Ideen]] „Code aufräumen“). Neu offen: Druckwellen, Hitzeflimmern, Farbumschlag und Farbversatz wirken im 3D-Level nicht ([[Bugs & Ideen]] „Reste des 2D-Walds“, Entscheidung des Nutzers).
+- Nach Codex' K68-Commit entfernen: fünf tote Funktionen ([[Bugs & Ideen]] „Code aufräumen“).
+- Druckwelle, Hitzeflimmern, Farbumschlag und Farbversatz wirken seit 17.12. im 3D-Level ([[Rendering & Pixelraster]]). Tests: docs, effects, anchors, static, regression 628 PASS, visual 43 PASS (vor der letzten Rundung des Farbversatzes); feature, boss, level, world NOT RUN (Gesamtlauf auf Wunsch des Nutzers abgebrochen). Offen: Abnahme im Spiel ([[Bugs & Ideen]] „Reste des 2D-Walds“).
+- Neuer Auftrag „Balancing und Level-Elemente“ (Bosse kürzer, nur reagierende Elemente je Level, Samurai-Kreis): Plan noch nicht vorgelegt. Vorbereitet und nicht committet: Bossmessung für alle Bosse in ihrem Level (`QA/tools/run_boss_mc.py`, `boss_mc_harness.gml`, `native_mc_harness.gml`).
 
 ## Stand der letzten Aufträge
 - Testraum (17.12.): links alle 120 Fähigkeiten (Taste L), [[Boss-Testmodus]] „Testraum“; offen [[Bugs & Ideen]] „Testraum-Liste“.
@@ -27,7 +29,7 @@ agent: Claude
 - Reaktionen sind Grundmechanik, je Gegner höchstens alle 1,5 s ([[Zauber & Passiva]]). K67: jedes Level in 1920×1080 ([[Bugs & Ideen]] K67); ferne Gegner rechnen jedes zweite Bild ([[Gegner & Spawns]]).
 
 ## Offen (Information)
-- Nur der Nutzer: Abnahmen (Testraum-Liste, Talentnetz, K67, Figuren K65, Klänge K63, Waldmusik, Burg Nebelgrat, Drache 3D, Formen K62, Hydra), Balancing-Zahlen, Designfragen (Fusionskarte, Gewitterwolke, Druckwellen im 3D-Level, Talentpunkte im Testmodus „Run ab Minute X“, Stufenkurve des Bosstests), Push.
+- Nur der Nutzer: Abnahmen (Druckwellen im 3D-Level, Testraum-Liste, Talentnetz, K67, Figuren K65, Klänge K63, Waldmusik, Burg Nebelgrat, Drache 3D, Formen K62, Hydra), Balancing-Zahlen, Designfragen (Fusionskarte, Gewitterwolke, Talentpunkte im Testmodus „Run ab Minute X“, Stufenkurve des Bosstests), Push.
 - Leistung: `rare_salvo` über der Grenze; größter Hebel bleibt YYC (laut Nutzer später), danach die Gegner im Bild ([[Bugs & Ideen]] K61).
 - Fremde Änderungen bleiben erhalten: Projektdatei (IDE-Sortierung), Spawner, Berichte, `QA/data`, Codex' offene K68-Arbeit.
 - GameMaker-IDE: Nach dem Öffnen bei geänderten Dateien „Neu laden“ wählen.

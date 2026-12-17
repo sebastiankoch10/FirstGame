@@ -1,4 +1,4 @@
-// World layer: lit by the world light (the post pass of the 2D forest went on 17.12.2026; the 3D world has its own, w3_present). Dust, ash, smoke and ground marks are drawn
+// World layer: lit by the world light; its post effects run in fx_post_layer below and, for the 3D world, in w3_present. Dust, ash, smoke and ground marks are drawn
 // before the light so they take it; self-luminous effects after it.
 if(w3_on())w3_effects_begin(); // 3D level: effects lie on the ground and are never hidden by walls (scripts/world3d)
 heavy_mask_take(); // what stands on the floor now hides the Samurai's waves drawn below (scripts/samurai_heavy)
@@ -16,6 +16,7 @@ rx_fx_draw("k");rx_fx_draw("n"); // core and near layer of the reaction forms
 heavy_draw(true); // core and near layer of the heavy hits and the element mantle, self-luminous
 style_side_set(1);fx_attacks_draw();style_side_set(0); // the dragon's beam decoration takes the enemy colours (style_colors)
 fxp_decals_glow();fxp_draw(FXP_EMIT);
+if(w3_on())fx_post_layer(); // shock rings, heat shimmer, colour shift, chromatic offset of the pixel layer (scripts/render_fx, 17.12.2026)
 
 // Readability layer: never blurred, tinted or distorted (Leitbild G5, G15). Damage numbers, hints and markers, then
 // every enemy warning and danger, the next impact on top.

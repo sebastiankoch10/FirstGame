@@ -258,7 +258,7 @@ Trefferblitz (statt Farbmultiplikation), Kontur bzw. Randlicht zur Lesbarkeit de
 
 Alles optional und einzeln abschaltbar (Qualitätsstufen).
 
-**Ist (17.12.2026):** Die Nachbearbeitung der Weltebene des 2D-Levels (`fx_post_world` in `scripts/render_fx`, Shader `sh_fx_bright`, `sh_fx_blur`, `sh_fx_composite`; seit 26.11.) lief nur ohne 3D-Welt und ist entfernt; `sh_fx_blur` bleibt. Im 3D-Level bearbeitet `w3_present` (Shader `sh_w3_post`) nur die 3D-Fläche mit Tiefenunschärfe und Vignette; Glühen, Hitzeflimmern, Druckwellen, Farbversatz und Farbumschlag fehlen dort ([[Bugs & Ideen]] „Reste des 2D-Walds“). Die Lesbarkeitsebene (Warnungen, Gefahren) bleibt unbearbeitet.
+**Ist (17.12.2026):** Die Nachbearbeitung der Weltebene des 2D-Levels (`fx_post_world` in `scripts/render_fx`, Shader `sh_fx_bright`, `sh_fx_blur`, `sh_fx_composite`; seit 26.11.) lief nur ohne 3D-Welt und ist entfernt; `sh_fx_blur` bleibt. Im 3D-Level bearbeitet `w3_present` (Shader `sh_w3_post`) die 3D-Fläche mit Tiefenunschärfe und Vignette; seit 17.12. bekommen 3D-Fläche und Pixelebene (`fx_post_layer`, Shader `sh_fx_layer`) dieselben Druckwellen, Hitzeflimmern, Farbumschlag und Farbversatz ([[Rendering & Pixelraster]]). Glühen und Farbgebung fehlen im 3D-Level. Die Lesbarkeitsebene (Warnungen, Gefahren) bleibt unbearbeitet.
 
 ### R5: 3D-Welt je Level (Entscheidung 05.12.2026, Nutzer; Umsetzung läuft)
 - **Ziel:** Die Welt eines Levels wird echtes 3D, alles andere bleibt 2D-Pixel ([[Visuelles Leitbild & Animation]] 4.3). Schalter je Level (`world3d` in der Level-Definition); Level ohne ihn bleiben unverändert.

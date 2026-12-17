@@ -673,6 +673,11 @@
    "status": "bleibt",
    "grund": "Spiegelung, Nebelbank in der Breite"
   },
+  "render_fx.fx_post_build": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "Licht, Wetter, Nachbearbeitung; Hitzemaske des Hitzeflimmerns im 3D-Level (17.12.2026)"
+  },
   "spell.spell_fusion_pair_icon": {
    "max": 1,
    "status": "bleibt",

@@ -4,6 +4,11 @@ updated: 2026-12-17
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-17 · Claude · Druckwelle, Hitzeflimmern, Farbumschlag und Farbversatz im 3D-Level
+- Die vier Nachbearbeitungen des 2D-Walds wirken wieder: `fx_post_build` rechnet sie je Bild in Bildschirmkoordinaten (Ring flach auf dem Boden), `sh_w3_post` verschiebt und färbt die 3D-Welt, `fx_post_layer` mit dem neuen Shader `sh_fx_layer` die Pixelebene (Figuren, Effekte). Stärken wie im 2D-Wald, Versätze auf ganze Kunstpixel gerundet.
+- Dateien: `scripts/render_fx`, `scripts/world3d`, `objects/ObjectController/Draw_73`, `shaders/sh_w3_post`, `shaders/sh_fx_layer`, `FirstGame.yyp`, `tests/feature_harness.gml`, `tests/visual_harness.gml`, `tests/tools/vfx/effect_exceptions.json`, [[Rendering & Pixelraster]], [[Welt 3D]], [[Technische Architektur]], [[DECISIONS]], [[Bugs & Ideen]].
+- Tests: docs, effects, anchors, static, regression 628 PASS; visual 43 PASS (vor der Rundung des Farbversatzes); feature, boss, level, world NOT RUN (abgebrochen auf Wunsch des Nutzers). Prüfer `qa` ohne Befund, `visual-qa` ein Befund (Farbversatz weichte die Welt auf, behoben).
+
 ### 2026-12-17 · Claude · Offene Punkte, Teil 4: wackelnde Prüfungen, erledigte Einträge
 - Kartenprüfungen der Suite `feature` (08., 10., 13.12.): `run_progress_place` prüfte Abstände an der ungerundeten Stelle und speicherte die gerundete, der Test prüfte die Ruine 6 px höher; jetzt prüfen Spiel und Test dieselbe Stelle. Rutsch-Prüfung (11.12.): Ein Rutsch, den ein Hindernis im ersten Schritt beendet, zählt seine Schutzbilder jetzt mit. Ob die Prüfungen nicht mehr wackeln, zeigen erst weitere Läufe; findet ein Ort in 500 Versuchen keine Stelle, fehlt er weiterhin (dann schlägt „twelve places“ zu Recht fehl).
 - Aus [[Bugs & Ideen]] entfernt: die drei wackelnden Prüfungen, der Fall `load` der Welt-Suite (gibt es nicht mehr) und die Zeile „Klasse | Leben“ der Pause über den Statuszeilen (das Pausenmenü zeichnet sie nicht mehr).

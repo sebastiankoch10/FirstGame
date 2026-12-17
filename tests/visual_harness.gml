@@ -138,7 +138,11 @@ function vh_controller_tick() {
             global.vh_stage = 3; global.vh_frame = 0; break;
         case 3:
             if (global.vh_frame == 30) global.vh_world_shot = cls + "-world";
-            if (global.vh_frame < 40) return;
+            // post effects of the 3D level (17.12.2026): shock ring, colour shift and offset at the hero, one picture
+            if (global.vh_class == 0 && global.vh_frame == 32 && instance_exists(ObjectPlayer)) {fx_shock(ObjectPlayer.x, ObjectPlayer.y, 150, 6, 1.2); fx_scene_tint(make_color_rgb(255, 120, 40), .35, 1); fx_aberration(3, 1);}
+            if (global.vh_class == 0 && global.vh_frame == 44) global.vh_world_shot = cls + "-postfx";
+            if (global.vh_class == 0 && global.vh_frame == 45) vh_check(w3_on() && global.fx.metrics.active && global.fx.metrics.shocks >= 1, "3D level: the post pass of the pixel layer runs while a shock ring is active");
+            if (global.vh_frame < (global.vh_class == 0 ? 50 : 40)) return;
             global.vh_stage = 0; global.vh_class++;
             if (global.vh_class >= array_length(global.vh_classes)) global.vh_done = true;
             round_end_to_title(); break;

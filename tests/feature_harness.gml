@@ -287,6 +287,13 @@ function ft_controller_tick() {
                 global.flash_reduced_level=fr0;global.fx.tint.k=0;global.fx.tint.life=0;
                 repeat(6)fx_shock(pl.x,pl.y,80,3,.3);
                 ft_check(array_length(global.fx.shocks)<=FX_MAX_SHOCKS,"shock rings are capped at "+string(FX_MAX_SHOCKS));
+                // 3D level (17.12.2026): the four post effects reach the screen at the right place (fx_post_build)
+                if(w3_on()) {
+                    global.fx.shocks=[];global.fx.heats=[];global.fx.ca.life=0;var pe0=fx_post_build();
+                    fx_shock(pl.x,pl.y,80,3,.3);fx_scene_tint(c_red,.5,.3);var pe1=fx_post_build(),pp=w3_project(pl.x,pl.y,w3_floor_z(pl.x,pl.y));
+                    ft_check(!pe0.active && pe1.active && abs(pe1.shock[0]*VIEW_W-pp[0])<2 && abs(pe1.shock[1]*VIEW_H-pp[1])<2 && pe1.shock[3]>0 && pe1.tint[3]>0 && pe1.squash>.2 && pe1.squash<=1,"3D level: shock ring and colour shift reach the screen at the hero, nothing without an effect");
+                    global.fx.shocks=[];global.fx.tint.k=0;global.fx.tint.life=0;global.fx.post=undefined;
+                } else ft_check(false,"the post effect check needs the 3D level");
                 random_set_seed(4242);var rr1=random(1000);random_set_seed(4242);
                 fxp_reset();fxp_impact(pl.x+60,pl.y,1,1);fxp_impact(pl.x-60,pl.y,2,1);fxp_flame_line(pl.x,pl.y,0,300,40,1);fxp_trail(pl.x,pl.y,0,1);atmos_fill();
                 var rr2=random(1000);

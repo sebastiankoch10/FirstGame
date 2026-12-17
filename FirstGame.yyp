@@ -1242,6 +1242,7 @@
     {"id":{"name":"sh_skill3d","path":"shaders/sh_skill3d/sh_skill3d.yy",},},
     {"id":{"name":"sh_fx_blur","path":"shaders/sh_fx_blur/sh_fx_blur.yy",},},
     {"id":{"name":"sh_fx_char","path":"shaders/sh_fx_char/sh_fx_char.yy",},},
+    {"id":{"name":"sh_fx_layer","path":"shaders/sh_fx_layer/sh_fx_layer.yy",},},
     {"id":{"name":"sh_fx_light","path":"shaders/sh_fx_light/sh_fx_light.yy",},},
     {"id":{"name":"sh_fx_ramp","path":"shaders/sh_fx_ramp/sh_fx_ramp.yy",},},
     {"id":{"name":"sh_heavy_band","path":"shaders/sh_heavy_band/sh_heavy_band.yy",},},

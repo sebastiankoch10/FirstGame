@@ -1047,6 +1047,7 @@ function w3_present(_dx,_dy,_dw,_dh) {
     texture_set_stage(u.soft,surface_get_texture(W.soft));gpu_set_tex_filter_ext(u.soft,true);
     shader_set_uniform_f(u.dof,(W3_DIST-W.depth[0])/(W.depth[1]-W.depth[0]),W.dof[0],W.dof[1],dof ? W.dof[2] : 0);
     shader_set_uniform_f(u.vig,W.vig[0],W.vig[1]);
+    fx_post_set(sh_w3_post,global.fx.post,surface_get_texture(W.soft)); // shock rings, heat, colour shift, chromatic offset of this frame (scripts/render_fx)
     draw_surface(W.world,0,0);
     shader_reset();surface_reset_target();
     matrix_set(matrix_view,ov);matrix_set(matrix_projection,op);matrix_set(matrix_world,ow);
