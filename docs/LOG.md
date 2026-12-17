@@ -4,6 +4,11 @@ updated: 2026-12-17
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-17 · Claude · Offene Punkte, Teil 1: Werkzeuge
+- Nutzer: „erledige alles was noch offen ist“. `tests/tools/qa.py` schreibt mit umgeleiteter Ausgabe UTF-8 (brach vorher an Zeichen außerhalb von cp1252 ab); `QA/tools/analyze_career.py` liest die Art jeder Fähigkeit aus dem Live-Katalog (Formen und eigene Fähigkeiten 400–799 zählten als „sonstige“, Abschnitt 10 als passiv).
+- Dateien: `tests/tools/qa.py`, `QA/tools/analyze_career.py`, Doku ([[Tests & QA]], [[Bugs & Ideen]]).
+- Tests: docs PASS; `analyze_career.py` an einem vorhandenen Spielstand-Lauf, `qa.py --plan` umgeleitet in eine Datei, beides ohne Fehler.
+
 ### 2026-12-17 · Claude · Testraum mit Liste aller 120 Fähigkeiten
 - Nutzer: Liste aller 120 Fähigkeiten im Testraum mit Nummer, Symbol und Name; Klick auf Platz 1, Ziehen auf Platz 1–3, Rang 1–9, A/B, „Plätze leeren“. Steht links, solange das Spiel läuft (Taste L), und ersetzt die Spalte „Fähigkeiten“ im Testmenü ([[Boss-Testmodus]] „Testraum“).
 - Dateien: `scripts/test_room` (`troom_book`, `troom_list_*`), `scripts/hud` (zeichnen, Klicks), `tests/feature_harness.gml` (17 Prüfungen zur Liste), `tests/tools/vault_check.py` (Bildnummern), Doku.

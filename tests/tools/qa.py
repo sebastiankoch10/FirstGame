@@ -274,6 +274,9 @@ def run_suite(name, force, cache):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):  # a file or a pipe takes cp1252 on Windows: an arrow in a detail ended the run (10.12.)
+        if hasattr(stream, 'reconfigure') and not stream.isatty():
+            stream.reconfigure(encoding='utf-8', errors='replace')
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--plan', action='store_true'); ap.add_argument('--since', default='HEAD')
     ap.add_argument('--tier', type=int); ap.add_argument('--suites'); ap.add_argument('--force', action='store_true')

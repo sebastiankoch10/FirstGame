@@ -30,14 +30,30 @@ def names():
     return out
 
 
+def types():
+    """Type of every ability in the live catalog: 1 active, 2 passive (the forms 401-505 and their own abilities 600-799
+    of K62 included; before 17.12.2026 only the id ranges 100-399 were known here)."""
+    out = {}
+    try:
+        text = (ROOT / 'scripts' / 'spell_v2_catalog' / 'spell_v2_catalog.gml').read_text(encoding='utf-8')
+        for part in text.split('{"id":')[1:]:
+            m = re.match(r'(\d+),"name":"[^"]*",(?:"title":"[^"]*",)?"type":(\d)', part)  # a title stands between them since K62
+            if m: out[int(m.group(1))] = int(m.group(2))
+    except OSError:
+        pass
+    return out
+
+
+TYPES = types()
+
+
 def kind_of(sid):
     sid = int(sid)
     if sid == 0: return 'Auto-Hits'
     if sid == -3: return 'Entladungen'
     if sid == -4: return 'Reaktionen'
-    if 100 <= sid < 200: return 'aktive Faehigkeiten'
-    if 200 <= sid < 400: return 'Passiva und Begleiter'
-    return 'sonstige'
+    kind = TYPES.get(sid) or (1 if 100 <= sid < 200 else (2 if 200 <= sid < 400 else 0))
+    return {1: 'aktive Faehigkeiten', 2: 'Passiva und Begleiter'}.get(kind, 'sonstige')
 
 
 def phase(r):
@@ -310,7 +326,7 @@ def main():
         for s in ((r.get('metrics') or {}).get('sources') or {}).values(): dmg[int(s.get('sid', 0))] += s.get('damage', 0)
         for a in (r.get('active') or []) + (r.get('passive') or []):
             if not isinstance(a, dict) or 'id' not in a: continue
-            sid = int(a['id']); b = inb[(r['class_name'], ('A ' if sid < 200 else 'P ') + title.get(sid, str(sid)))]
+            sid = int(a['id']); b = inb[(r['class_name'], ('A ' if kind_of(sid) == 'aktive Faehigkeiten' else 'P ') + title.get(sid, str(sid)))]
             b['min'].append(r['seconds'] / 60); b['boss'].append(r.get('bosses_defeated', 0)); b['won'] += r['end_reason'] == 'level_complete'
             b['rank'].append(a.get('level', 0)); b['dpm'].append(dmg[sid] / minutes)
     out += table(['Klasse', 'Faehigkeit (A aktiv, P passiv)', 'Laeufe', 'Minuten', 'Bosse', 'geschafft', 'Rang', 'eigener Schaden/min', 'Klasse: Minuten / Bosse'],
