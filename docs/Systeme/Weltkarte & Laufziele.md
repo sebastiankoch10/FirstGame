@@ -1,6 +1,6 @@
 ---
 tags: [system, ui, welt, progression]
-updated: 2026-12-10
+updated: 2026-12-17
 ---
 # Weltkarte & Laufziele
 
@@ -25,7 +25,7 @@ Fundorte je Run (Truhen, Ruinen, Elitewächter), Nebel der Karte, optionale Ziel
 
 ## Zwölf Orte (seit 01.12.2026)
 - `run_progress_config`: `chests`, `ruins`, `guards` je 2, `altars` 2, `springs` 1, `shrines` 1, `camps` 2, `regions` 4 × 3, `gap` 420, `clearing` 150, Segen (`altar_seconds`, `altar_haste`, `altar_move`), `shrine_particles`.
-- `run_progress_place` mischt die Arten mit dem eigenen Zufall des Laufs und setzt je Bereich einen Ort (nach 250 Versuchen irgendwo frei). `run_progress_explore_kind`: Ruine, Altar, Quelle, Schrein und Lager werden durch Hineinstellen erkundet; `run_progress_explored` gibt die Belohnung, `run_progress_build_ruin` baut alle aus dem Baukasten und lichtet Bäume im Umkreis von 150 px.
+- `run_progress_place` mischt die Arten mit dem eigenen Zufall des Laufs und setzt je Bereich einen Ort (nach 250 Versuchen irgendwo frei; geprüft wird seit 17.12. die gerundete Stelle, die auch gespeichert wird). `run_progress_explore_kind`: Ruine, Altar, Quelle, Schrein und Lager werden durch Hineinstellen erkundet; `run_progress_explored` gibt die Belohnung, `run_progress_build_ruin` baut alle aus dem Baukasten und lichtet Bäume im Umkreis von 150 px.
 - Segen: `global.run_blessing_until`, gelesen in `talent_equipment_apply`. Bild der neuen Orte (immer sichtbar, Platzhalter) in `run_progress_world_draw`, Kartensymbole in `world_map_icon`. Neues Ziel „explore“.
 
 ## Abhängigkeiten

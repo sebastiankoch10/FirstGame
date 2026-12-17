@@ -776,7 +776,7 @@ function ft_controller_tick() {
                         run_progress_reset();global.run_progress.seed=seed;global.run_progress.rng=seed;run_progress_place();
             ft_check(json_stringify(run_progress().pois)==first,"the places follow the seed of the run");
             var ruin=undefined;for(var k=0;k<array_length(run_progress().pois);k++)if(run_progress().pois[k].kind=="ruin")ruin=run_progress().pois[k];
-            ft_check(is_struct(ruin) && !scenery_point_blocked(ruin.x,ruin.y-6,100),"the ruin lies on free ground of the floor plan, clear of walls and pillars");
+            ft_check(is_struct(ruin) && !scenery_point_blocked(ruin.x,ruin.y,100),"the ruin lies on free ground of the floor plan, clear of walls and pillars"); // the spot run_progress_spot_free tested (6 px higher failed now and then, 08.12.)
             
             global.run_progress_force=false;run_progress_reset();ft_clear();
             // --- movement talents (order 28.11.): jump distance, landing recovery, dodge distance
@@ -922,7 +922,7 @@ function ft_controller_tick() {
                 pl.hp=pl.max_hp;pl.mobility_cooldown=0;pl.dodge_cooldown=0;pl.jump_time=0;var mc2=movement_config(),sl_start=-1,sl_frames=0;
                 movement_step(pl,1/60,true,0,pl.moveSpeed,true,false);
                 for(var f2=0;f2<90;f2++){var press=abs(pl.jump_time-mc2.jump_duration*.5)<=1/120 && pl.motion_state!=player_motion_state.diving && pl.motion_state!=player_motion_state.sliding;movement_step(pl,1/60,true,0,pl.moveSpeed,press,false);
-                    if(pl.motion_state==player_motion_state.sliding && sl_start<0)sl_start=f2;if(pl.slide_iframe_time>0)sl_frames++;if(sl_start>=0 && pl.motion_state==player_motion_state.grounded)break;}
+                    if((pl.motion_state==player_motion_state.sliding || pl.slide_iframe_time>0) && sl_start<0)sl_start=f2;if(pl.slide_iframe_time>0)sl_frames++;if(sl_start>=0 && pl.motion_state==player_motion_state.grounded && pl.slide_iframe_time<=0)break;} // a slide cut short in its first step still counts its frames (flaky 11.12.)
                 ft_check(sl_start>=0 && sl_frames>=8 && sl_frames<=11,"a real slide gives about "+string(round(mc2.slide_iframes*60))+" invulnerable frames (counted "+string(sl_frames)+")");
                 pl.motion_state=player_motion_state.grounded;pl.jump_height=0;pl.jump_time=0;pl.slide_iframe_time=0;pl.mobility_cooldown=0;pl.hp=pl.max_hp;
             }

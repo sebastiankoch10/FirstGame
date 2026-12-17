@@ -5,7 +5,7 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 17.12.2026** · Testraum mit Liste aller 120 Fähigkeiten auf `entwicklung`, kein Push. Codex arbeitet an K68 weiter (unten).
+**Zuletzt dran: Claude, 17.12.2026** · Offene technische Punkte abgearbeitet (vier Commits auf `entwicklung`, kein Push). Codex arbeitet an K68 weiter (unten).
 
 ## K68 · 120 Spielerfähigkeiten
 - Der Folgeauftrag des Nutzers erweitert die Dreierprobe auf alle 80 aktiven und 40 passiven Fähigkeiten ohne Zwischenstopp. Die Effekte sind direkt eingebunden. Für Claude ist kein separater Einbau nötig.
@@ -15,26 +15,20 @@ agent: Claude
 - Sichtung durch den Nutzer offen, einschließlich Überlagerungen durch Lebensbalken und Trefferzahlen. → [[Bugs & Ideen]] K68.
 - Tests nur nacheinander starten. Unter paralleler Last hat der PC zweimal neu gestartet.
 
-## Testraum: Liste aller 120 Fähigkeiten (17.12.)
-- Links im Testraum alle 120 Fähigkeiten mit Codex' Bildnummern 001–120, Symbol und Name. Klick legt auf Platz 1, Ziehen auf Platz 1–3; Rang 1–9 und A/B für den gewählten Platz, „Plätze leeren“, Taste L blendet aus ([[Boss-Testmodus]] „Testraum“). Die Spalte „Fähigkeiten“ im Testmenü (P) ist weg. Nicht abgenommen.
-- Tests: in einer sauberen Kopie ohne Codex' offene Änderungen Kompilieren PASS; Stufe 2 (Plan des Runners: docs, effects, anchors, regression 628, feature 1532 mit 17 neuen Prüfungen zur Liste) PASS, im ersten Lauf und nach den Bildkorrekturen; Prüfer `qa` ohne Fehler; `visual-qa` an zwei Aufnahmen (Punkte der Kopfzeile zu hoch, Ziele beim Ziehen zu schwach), beides behoben.
-- Offen: [[Bugs & Ideen]] „Testraum-Liste“.
 
-## Fähigkeiten gemessen angeglichen (16.12.)
-- Nutzer: alle Zauber mit Bots messen, etwa gleich stark, Nutzen kostet Schaden, kurze Abklingzeiten ([[Progression & Builds]] „Gleich stark“, [[DECISIONS]]); Messszene [[Tests & QA]] „Messung der Fähigkeiten“, Faktoren in `tests/tools/spell_balance.json`. Ergebnis und Tests: [[LOG]] 16.12.
-- Offen: [[Bugs & Ideen]] „Messung der Fähigkeiten“ (zu schwache Fähigkeiten trotz ×6, Schilde in der Horde, Riposte, Felskugel, Feuerball-Durchschlag von Codex ungemessen, Anteil der Auto-Hits).
+## Offene Punkte abgearbeitet (17.12.)
+- Nutzer: „erledige alles was noch offen ist“ (nur Technisches, je Teil ein Commit, [[LOG]] 17.12.): Werkzeuge (`qa.py` mit UTF-8, `analyze_career`), Aufräumen (11 tote Funktionen, 2D-Nachbearbeitung, 75 alte Schwertmeister-Sprites), alter Klassenname in der Doku, wackelnde Kartenprüfungen und Rutsch-Prüfung, erledigte Einträge in [[Bugs & Ideen]].
+- Tests je Teil in einer sauberen Kopie ohne Codex' offene Änderungen: Kompilieren PASS; docs, effects, anchors, static PASS; zuletzt regression 628, feature 1532, world 175 PASS. Prüfer `qa` fand beim Aufräumen einen Aufruf im versionierten `spell_v2`; behoben, bevor committet wurde.
+- Nach Codex' K68-Commit entfernen: fünf tote Funktionen ([[Bugs & Ideen]] „Code aufräumen“). Neu offen: Druckwellen, Hitzeflimmern, Farbumschlag und Farbversatz wirken im 3D-Level nicht ([[Bugs & Ideen]] „Reste des 2D-Walds“, Entscheidung des Nutzers).
 
-## Talentnetz (Teil 3, 15.12.)
-- Je Klasse ein Netz wie in Path of Exile 2; Regeln: [[Talente]] „Talentnetz“, Soll: [[Progression & Builds]] „Talentbaum“, Ergebnis: [[Roadmap & Vertical Slice]] K69. Lage und Linien erzeugt `tests/tools/ui/talent_net.py`. Nicht abgenommen; offene Befunde in [[Bugs & Ideen]] „Talentnetz“.
-
-## Reaktionen und Fähigkeiten nach dem Spieltest (15.12.)
-- Reaktionen sind eine Grundmechanik: Ein Zauber auf dem Zustand eines anderen Elements zündet die Reaktion des Paars, je Gegner höchstens alle 1,5 s ([[Progression & Builds]], [[Zauber & Passiva]]). Fähigkeiten nach dem Spieltest: kürzere Abklingzeiten, Flächen auf Rang 9 etwa ein halbes Bild, Kette, Welle und Fächer reichen weiter (`TUNE` im Katalog-Bauer); seit 16.12. ist der Schaden gemessen (oben).
-
-## K67 und Gegner (15.12.)
-- Jedes Level zeichnet in 1920×1080; nicht abgenommen ([[Bugs & Ideen]] K67). Ferne Gegner rechnen jedes zweite Bild ([[Gegner & Spawns]]). `rare_salvo` ist FAIL (Wald 38,3 ms, Grenze 33,4 ms).
+## Stand der letzten Aufträge
+- Testraum (17.12.): links alle 120 Fähigkeiten (Taste L), [[Boss-Testmodus]] „Testraum“; offen [[Bugs & Ideen]] „Testraum-Liste“.
+- Fähigkeiten gleich stark gemessen (16.12.): [[Progression & Builds]] „Gleich stark“, Faktoren `tests/tools/spell_balance.json`; offen [[Bugs & Ideen]] „Messung der Fähigkeiten“.
+- Talentnetz je Klasse (15.12.): [[Talente]] „Talentnetz“, Lage `tests/tools/ui/talent_net.py`; offen [[Bugs & Ideen]] „Talentnetz“.
+- Reaktionen sind Grundmechanik, je Gegner höchstens alle 1,5 s ([[Zauber & Passiva]]). K67: jedes Level in 1920×1080 ([[Bugs & Ideen]] K67); ferne Gegner rechnen jedes zweite Bild ([[Gegner & Spawns]]).
 
 ## Offen (Information)
+- Nur der Nutzer: Abnahmen (Testraum-Liste, Talentnetz, K67, Figuren K65, Klänge K63, Waldmusik, Burg Nebelgrat, Drache 3D, Formen K62, Hydra), Balancing-Zahlen, Designfragen (Fusionskarte, Gewitterwolke, Druckwellen im 3D-Level, Talentpunkte im Testmodus „Run ab Minute X“, Stufenkurve des Bosstests), Push.
 - Leistung: `rare_salvo` über der Grenze; größter Hebel bleibt YYC (laut Nutzer später), danach die Gegner im Bild ([[Bugs & Ideen]] K61).
-- Abnahme durch den Nutzer: Testraum-Liste (Kommentare per Sprache im Chat), Talentnetz. Boss-Attacken werden 3D, in einem eigenen Auftrag ([[Boss-Design]] E3). Hörprobe der Waldmusik steht aus (`FirstGame_ArtPack/audio/level1_music_concept_2026-11/`, unversioniert; löschen nur nach Rückfrage).
 - Fremde Änderungen bleiben erhalten: Projektdatei (IDE-Sortierung), Spawner, Berichte, `QA/data`, Codex' offene K68-Arbeit.
 - GameMaker-IDE: Nach dem Öffnen bei geänderten Dateien „Neu laden“ wählen.

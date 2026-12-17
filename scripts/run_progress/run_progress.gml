@@ -122,6 +122,7 @@ function run_progress_place() {
         var reg=k mod (rc*rr),gx=c.margin+(reg mod rc)*rw,gy=c.margin+(reg div rc)*rh;
         for(var tries=0;tries<500;tries++) {
             var wide=tries>=250,xx=wide ? c.margin+run_progress_rand()*(room_width-2*c.margin) : gx+run_progress_rand()*rw,yy=wide ? c.margin+run_progress_rand()*(room_height-2*c.margin) : gy+run_progress_rand()*rh; // a full region lets the place move elsewhere
+            xx=round(xx);yy=round(yy); // test the spot as it is stored, so every distance below holds for it exactly (flaky map check 08.12.)
             if(point_distance(xx,yy,pl.x,pl.y)<c.start_gap)continue;
             var near=false;for(var j=0;j<array_length(p.pois);j++)if(point_distance(xx,yy,p.pois[j].x,p.pois[j].y)<c.gap)near=true;
             if(near || !run_progress_spot_free(xx,yy))continue;
