@@ -4,6 +4,10 @@ updated: 2026-12-17
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-17 · Claude · Arbeitsablauf: Agenten, Tests nach Risiko, Tokens
+- Vom Nutzer abgenickt: Tests nach Risiko (alle Suiten nur am Ende eines Auftrags), Prüfer einmal je Auftrag, ein Auftrag je Sitzung, Claude und Codex nie gleichzeitig an denselben Dateien, Dauerregeln nur mit OK des Nutzers. Die Regel „nur ein Testlauf gleichzeitig“ ist aufgehoben.
+- Dateien: `AGENTS.md`, [[DECISIONS]], [[Bugs & Ideen]], [[HANDOFF]]. Tests: keine (nur Doku).
+
 ### 2026-12-17 · Claude · Druckwelle, Hitzeflimmern, Farbumschlag und Farbversatz im 3D-Level
 - Die vier Nachbearbeitungen des 2D-Walds wirken wieder: `fx_post_build` rechnet sie je Bild in Bildschirmkoordinaten (Ring flach auf dem Boden), `sh_w3_post` verschiebt und färbt die 3D-Welt, `fx_post_layer` mit dem neuen Shader `sh_fx_layer` die Pixelebene (Figuren, Effekte). Stärken wie im 2D-Wald, Versätze auf ganze Kunstpixel gerundet.
 - Dateien: `scripts/render_fx`, `scripts/world3d`, `objects/ObjectController/Draw_73`, `shaders/sh_w3_post`, `shaders/sh_fx_layer`, `FirstGame.yyp`, `tests/feature_harness.gml`, `tests/visual_harness.gml`, `tests/tools/vfx/effect_exceptions.json`, [[Rendering & Pixelraster]], [[Welt 3D]], [[Technische Architektur]], [[DECISIONS]], [[Bugs & Ideen]].

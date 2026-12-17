@@ -51,14 +51,16 @@ Hier stehen nur dauerhafte Regeln. Stand: `docs/HANDOFF.md`. Verlauf: `docs/LOG.
   - **Ausnahme Techniken (Nutzer 09.12.2026):** Die Techniken der Formen und Elemente (Pixelschwärme, Bewegung, Hauch, Schweif) gestaltet und baut Claude. Vor jeder Form, jeder Reaktion und jedem neuen Aussehen zeigt Claude zuerst Konzeptbilder und baut erst nach dem OK des Nutzers (`docs/Design/Fähigkeiten, VFX & Audio.md` „Formen aus Techniken“).
 - **Löschen:** Nicht mehr Gebrauchtes darf weg, auch Originale. Nur in Git versionierte Dateien; vorher kurz auflisten; Ressourcen sauber entfernen (`tests/tools/assets/resources.py remove`, `usage_audit.py`).
 - **Git:** auf `entwicklung` committen, Nachricht beginnt mit `[Claude]` oder `[Codex]`. Push nur auf ausdrücklichen Auftrag; nie Force-Push, `main` nicht verändern.
-- **Nicht gegeneinander arbeiten:** Fremde, nicht committete Änderungen (`git status`) nicht überschreiben und nicht mitcommitten. Wer zuletzt dran war, steht in HANDOFF.
+- **Nicht gegeneinander arbeiten:** Fremde, nicht committete Änderungen (`git status`) nicht überschreiben und nicht mitcommitten. Claude und Codex arbeiten nie gleichzeitig an denselben Dateien; wer fertig ist, committet, erst dann beginnt der andere. Wer zuletzt dran war, steht in HANDOFF.
+- **Agenten und Tokens (Nutzer 17.12.2026):** Ein Auftrag je Sitzung. Außer den Prüfern (Abschnitt „Vor dem Commit“) startet ein Agent weitere Agenten nur, wenn der Nutzer es sagt. Lange Läufe laufen im Hintergrund, gelesen werden nur die PASS/FAIL-Zeilen. Berichte sind kurz: was gemacht wurde, Tests, Offenes. Dauerhafte Regeln (Memory, AGENTS, HANDOFF, Doku) legt ein Agent nur an, wenn der Nutzer sie gesagt oder auf Nachfrage bestätigt hat.
 - **Lieferung:** Änderungen direkt im Projekt; der Nutzer startet mit F5 in GameMaker. Keine EXE oder ZIP (Produktions-ZIP nur auf ausdrücklichen Wunsch: `tests/tools/build_production.py`). Test-Builds nie im Projektordner; Testartefakte und Aufnahmen nicht anhäufen.
 - **Grafik, Animation, Effekte, Ton** folgen `docs/Design/Visuelles Leitbild & Animation.md`, `Fähigkeiten, VFX & Audio.md` und `Techniken & Farben.md`; Bossarbeit folgt `Boss-Design.md` und `Kampf & Begegnungen.md`. Referenzen anderer Spiele gelten nur für Bewegung und Technik, nie Assets oder Stil kopieren.
 
 ## Bauen, Starten, Testen
 - **Kompilieren:** `python tests/tools/levels/compile_check.py`. Ein erfolgreicher Build ist kein Gameplay-Nachweis.
 - **Tests immer über den Stufen-Runner:** `python tests/tools/qa.py --plan` zeigt Stufe und Suiten für den aktuellen Diff, `python tests/tools/qa.py` führt sie aus. Unveränderte Build-Eingaben nutzen das letzte PASS wieder.
-  - Stufen: 1 kleiner Fix (die eine passende Suite), 2 Systemänderung (betroffene Suiten), 3 Architektur (alle Suiten), 4 Simulationen (**nur auf Auftrag**).
+  - **Nach Risiko (Nutzer 17.12.2026):** Bei jeder Codeänderung vor dem Commit Kompilieren, die Suiten ohne Build und die eine Suite des geänderten Systems (Stufe 1). Bei Kerndateien oder mehreren Systemen zusätzlich die betroffenen Suiten (Stufe 2). Alle Suiten (Stufe 3, etwa 40 min) nur einmal am Ende eines Auftrags oder vor einem Push, nie je Teil und nie nach reinen Doku- oder Aufräumänderungen. Simulationen und Messungen (Stufe 4) **nur auf Auftrag**. Die Stufe aus `qa.py --plan` ist ein Hinweis, keine Pflicht.
+  - Was nicht gelaufen ist, steht im Bericht als NOT RUN.
   - Suiten: `regression`, `feature`, `boss`, `level`, `visual`, `world`, dazu ohne Build `docs`, `anchors`, `static`, `effects` (Effektregeln mit Ausnahmeliste). `review` und `perf` nur auf Anlass.
 - **Ergebnisse** immer als PASS / FAIL / BLOCKED / NOT RUN. Nichts erfinden.
 - **Technische QA ist keine persönliche Freigabe.** Stufen: technisch funktionsfähig → zur Laufzeit überprüft → visuell technisch geprüft → spielerisch durch automatisierte Tests analysiert → persönlich vom Game Designer freigegeben (nur der Nutzer).
@@ -67,8 +69,8 @@ Hier stehen nur dauerhafte Regeln. Stand: `docs/HANDOFF.md`. Verlauf: `docs/LOG.
 
 ## Vor dem Commit
 - **Selbst prüfen (immer):** Passt der Diff zum Auftrag? Sind Balancing-Zahlen unberührt? Ist die Doku nachgezogen? Sind die passenden Tests gelaufen?
-- **Prüfer `qa` (nur bei größeren GML-Änderungen):** ab etwa 150 geänderten GML-Zeilen oder bei Kerndateien (`gameplay`, `spell`, `class_weapons`, `boss_hazards_v2`, `world3d`) einmal vor dem Commit. Er beantwortet dieselben vier Fragen unabhängig und sieht den Code auf niedriger Stufe durch (nur belegbare Fehler). Kein eigener Code-Review daneben; höhere Stufen nur auf Wunsch des Nutzers. Nie bei Doku, Werkzeugen oder Assets.
-- **`visual-qa`:** nur wenn sich Sichtbares geändert hat, mit einer Aufnahme.
+- **Prüfer `qa` (nur bei größeren GML-Änderungen):** ab etwa 150 geänderten GML-Zeilen oder bei Kerndateien (`gameplay`, `spell`, `class_weapons`, `boss_hazards_v2`, `world3d`) einmal je Auftrag (bei mehrteiligen Aufträgen vor dem Schlusslauf). Er beantwortet dieselben vier Fragen unabhängig und sieht den Code auf niedriger Stufe durch (nur belegbare Fehler). Kein eigener Code-Review daneben; höhere Stufen nur auf Wunsch des Nutzers. Nie bei Doku, Werkzeugen oder Assets.
+- **`visual-qa`:** nur wenn sich Sichtbares geändert hat, einmal je Auftrag mit einer Aufnahme.
 - **Modell (Nutzer 14.12.2026):** Prüfer laufen nie auf einem teuren Modell. Bei Claude steht das günstigere Modell fest in `.claude/agents/*.md` (`model: sonnet`); Codex startet seine Prüfer ebenfalls mit einem günstigen Modell.
 - Dateien: `.claude/agents/qa.md`, `.claude/agents/visual-qa.md` und mit gleichem Inhalt `.codex/agents/*.toml`. Wer eine ändert, zieht das Gegenstück nach.
 

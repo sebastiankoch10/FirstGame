@@ -20,6 +20,7 @@ agent: Claude
 - Tests je Teil in einer sauberen Kopie ohne Codex' offene Änderungen: Kompilieren PASS; docs, effects, anchors, static PASS; zuletzt regression 628, feature 1532, world 175 PASS. Prüfer `qa` fand beim Aufräumen einen Aufruf im versionierten `spell_v2`; behoben, bevor committet wurde.
 - Nach Codex' K68-Commit entfernen: fünf tote Funktionen ([[Bugs & Ideen]] „Code aufräumen“).
 - Druckwelle, Hitzeflimmern, Farbumschlag und Farbversatz wirken seit 17.12. im 3D-Level ([[Rendering & Pixelraster]]). Tests: docs, effects, anchors, static, regression 628 PASS, visual 43 PASS (vor der letzten Rundung des Farbversatzes); feature, boss, level, world NOT RUN (Gesamtlauf auf Wunsch des Nutzers abgebrochen). Offen: Abnahme im Spiel ([[Bugs & Ideen]] „Reste des 2D-Walds“).
+- Arbeitsablauf neu (17.12., Nutzer): Tests nach Risiko, Prüfer einmal je Auftrag, Dauerregeln nur mit OK des Nutzers (`AGENTS.md`, [[DECISIONS]]).
 - Neuer Auftrag „Balancing und Level-Elemente“ (Bosse kürzer, nur reagierende Elemente je Level, Samurai-Kreis): Plan noch nicht vorgelegt. Vorbereitet und nicht committet: Bossmessung für alle Bosse in ihrem Level (`QA/tools/run_boss_mc.py`, `boss_mc_harness.gml`, `native_mc_harness.gml`).
 
 ## Stand der letzten Aufträge
