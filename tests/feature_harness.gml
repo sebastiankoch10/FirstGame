@@ -1304,12 +1304,6 @@ function ft_controller_tick() {
             if(f==5){
                 var T=troom();dev_cheats().oneshot=false;
                 ft_check(instance_exists(T.dummy) && T.dummy.hp>T.dummy.max_hp*.4 && T.dummy.x==global.ft_tr_dx,"test room: the dummy survives every hit (also one-hit) and stays in place");
-                var A=troom_spell_ids(true),Pv=troom_spell_ids(false);
-                ft_check(array_length(A)>=5 && array_length(Pv)>=5,"test room: the menu lists the abilities of the pool ("+string(array_length(A))+" active, "+string(array_length(Pv))+" passive)");
-                troom_spell_set(A[0],9);troom_spell_set(A[1],3);troom_spell_set(A[2],1);var fourth=troom_spell_set(A[3],1); // three places since 04.12.2026
-                ft_check(troom_spell_level(A[0])==9 && troom_spell_level(A[1])==3 && !fourth && array_length(global.active_spells)==3,"test room: abilities at any rank, a fourth active one needs a free slot");
-                troom_spell_set(A[1],0);troom_spell_set(Pv[0],9);
-                ft_check(troom_spell_level(A[1])==0 && array_length(global.active_spells)==2 && troom_spell_level(Pv[0])==9,"test room: rank 0 removes an ability, passives work the same");
                 var lv0=global.current_level;troom_level(10);var up=global.current_level;troom_level(-1000);
                 ft_check(up==lv0+10 && global.current_level==1,"test room: level up and down ("+string(lv0)+" > "+string(up)+" > "+string(global.current_level)+")");
                 var tp0=global.talent_points;talent_test_points(100);ft_check(global.talent_points==tp0+100,"test room: talent points without limit");
@@ -1338,9 +1332,11 @@ function ft_controller_tick() {
                 for(var i=0;i<array_length(B);i++)if(B[i].id=="lv+1"){global.ft_mx=B[i].x+B[i].w/2;global.ft_my=B[i].y+B[i].h/2;global.ft_mouse_press=mb_left;}
             }
             if(f==7){ft_check(global.current_level==global.ft_tr_lv+1,"test room: a click on Stufe +1 in the menu raises the level");global.ft_mx=-100;global.ft_my=-100;global.ft_press_key=ord("P");}
-            if(f==8){
-                ft_check(!troom().panel && !global.game_paused,"test room: P closes the menu and the game goes on");
+            if(f==8)ft_check(!troom().panel && !global.game_paused,"test room: P closes the menu and the game goes on");
+            if(f>=9 && f<=30)ft_tr_list(f-8,pl,cls); // the list of all 120 abilities (user 16.12.2026)
+            if(f==31){
                 // back to the run of the other feature stages
+                global.ft_mx=-100;global.ft_my=-100;global.ft_mouse_hold=-1;if(variable_global_exists("ft_tl") && global.ft_tl.iv>=0)for(var r=3;r<=9;r+=3)spell_variant_set(troom_book()[global.ft_tl.iv],r,"a"); // the picture left a B
                 var K=global.ft_tr_keep;troom_clear_boss();ft_clear();global.active_spells=[];global.passive_spells=[];dev_cheat_points(-1);
                 boss_test_end();global.round_seconds=K.secs;global.monster_hp_multiplier=K.hpm;global.monster_damage_multiplier=K.dmm;
                 for(var i=0;i<array_length(K.spawned);i++)global.boss_spawned[i]=K.spawned[i];
@@ -1434,7 +1430,8 @@ function ft_controller_tick() {
             var f=global.ft_frame,SIDS=[119,123,307,308,309,310,311,312];
             if(f==1){
                 var kept=true;for(var i=0;i<array_length(SIDS);i++)if(!is_struct(GetSpellData(SIDS[i])))kept=false;
-                ft_check(kept && array_length(troom_spell_ids(true))==10 && array_length(troom_spell_ids(false))==5,"eight abilities of 02.12.2026 stay as Fassungen; the pool and the test room hold the 10 + 5 forms (K54)");
+                var pool=[0,0],cat=spell_catalog();for(var i=0;i<array_length(cat);i++)if(cat[i].implemented && spell_in_pool(cat[i]))pool[cat[i].type==1 ? 0 : 1]+=1;
+                ft_check(kept && pool[0]==10 && pool[1]==5,"eight abilities of 02.12.2026 stay as Fassungen; the pool holds the 10 + 5 forms (K54)");
                 global.ft_nc=0;global.ft_nf=0;global.ft_nfail="";global.ft_nmark=false;global.ft_nx=pl.x;global.ft_ny=pl.y;dev_cheats().god=false;
             }
             if(f>=2) {
@@ -2036,6 +2033,97 @@ function ft_pv_k_check(_pl) {
     fm_reset();global.passive_spells=keep_p;_pl.crit_chance=keep_c;apply_passives(_pl);
     ft_check(k0==ks && k2==ke && abs(d2-d0*ke/ks)<=ke/ks+1 && old,"passives: a form strikes with the factor of the ability carried in it, an older one with its own (Stahlkreis "+string(d0)+", Elmsfeuer "+string(d2)+", factors "+string([ks,ke])+")");
 }
+/// Test room list (user 16.12.2026, scripts/test_room troom_list_*): the 120 numbers, a click, drags onto the places of
+/// the bar (also refused and into a gap), the same form, the rank, A/B, scrolling, key L, the button; the hero stays.
+/// _k: frame 1-22 of the sequence; mouse input as the menu checks give it (press, hold, pointer in GUI pixels).
+function ft_tr_list(_k,_pl,_cls) {
+    var L=troom().list,G=troom_list_layout(),Bk=troom_book();
+    switch(_k) {
+        case 1: {
+            var na=0,uniq=true,first=true,walk=true,F=troom_book_first(),seen={};
+            for(var i=0;i<array_length(Bk);i++){var d=GetSpellData(Bk[i]);if(!is_struct(d) || variable_struct_exists(seen,string(Bk[i])))uniq=false;else if(d.type==1)na++;seen[$ string(Bk[i])]=true;}
+            for(var i=0;i<20;i++)if(Bk[i]!=F[i])first=false;
+            for(var ff=0;ff<15;ff++){var form=ff<10 ? 401+ff : 491+ff;if(troom_book_no(form)==0)walk=false;for(var el=0;el<7;el++)if(troom_book_no(fm_fassung(form,el))==0)walk=false;}
+            ft_check(array_length(Bk)==120 && uniq && na==80 && first && walk && troom_book_no(630)==1 && troom_no_text(7)=="007","test room list: all 120 abilities with Codex' numbers 001-120 (80 active, 40 passive)");
+            troom_list_clear();L.rank=1;L.scroll=0;
+            // an active one, an active one of another form with a second Fassung of that form, a passive one
+            var ia=-1,ib=-1,ic=-1,ip=-1;
+            for(var i=0;i<120;i++){var a=GetSpellData(Bk[i]).type==1;if(a && ia<0)ia=i;else if(a && ib<0 && fm_form_of(Bk[i])!=fm_form_of(Bk[ia]))ib=i;if(!a && ip<0)ip=i;}
+            for(var i=0;i<120;i++)if(i!=ib && fm_form_of(Bk[i])==fm_form_of(Bk[ib]))ic=i;
+            global.ft_tl={ia:ia,ib:ib,ic:ic,ip:ip,x:_pl.x,y:_pl.y};
+            var r=ft_tr_row(ia);global.ft_mx=r[0];global.ft_my=r[1];global.ft_mouse_press=mb_left;global.ft_mouse_hold=-1; // a click
+            break;}
+        case 3: {
+            var S=global.ft_tl,A=global.active_spells,e=array_length(A)>0 ? A[0] : undefined;
+            ft_check(is_struct(e) && e.id==Bk[S.ia] && e.level==1 && variable_struct_exists(e,"form") && variable_struct_exists(e,"els") && L.sel.g==0 && L.sel.i==0,"test room list: a click puts the ability on place 1 as the game makes it (form and element)");
+            var r=ft_tr_row(S.ib);global.ft_mx=r[0];global.ft_my=r[1];global.ft_mouse_press=mb_left;global.ft_mouse_hold=mb_left; // a drag ...
+            break;}
+        case 4: {var q=ft_tr_slot(0,1);global.ft_mx=q[0];global.ft_my=q[1];if(_cls=="Sword")global.ft_shot="hud-test-room-list-"+_cls;break;} // ... to place 2
+        case 5: {ft_check(L.mode=="drag","test room list: a move to the right carries the ability");global.ft_mouse_hold=-1;break;}
+        case 6: {
+            var S=global.ft_tl,A=global.active_spells;
+            ft_check(array_length(A)==2 && A[1].id==Bk[S.ib] && A[0].id==Bk[S.ia] && L.sel.i==1,"test room list: dragged onto place 2 it lies there, place 1 keeps its ability");
+            ft_check(abs(_pl.x-S.x)<1 && abs(_pl.y-S.y)<1,"test room list: the hero does not walk while clicking and dragging on the list");
+            global.ft_mx=G.rank.x+G.rank.cw*8.5;global.ft_my=G.rank.y+G.rank.h/2;global.ft_mouse_press=mb_left; // rank 9 for the chosen place 2
+            break;}
+        case 7: {
+            var A=global.active_spells;
+            ft_check(A[1].level==9 && A[0].level==1,"test room list: the rank acts at once on the chosen place only ("+string(A[0].level)+", "+string(A[1].level)+")");
+            var q=ft_tr_slot(0,0);global.ft_mx=q[0];global.ft_my=q[1];global.ft_mouse_press=mb_left; // a click on place 1 chooses it
+            break;}
+        case 8: {
+            ft_check(L.sel.g==0 && L.sel.i==0,"test room list: a click on a place of the bar chooses it for the rank");
+            var r=ft_tr_row(global.ft_tl.ip);global.ft_mx=r[0];global.ft_my=r[1];global.ft_mouse_press=mb_left;global.ft_mouse_hold=mb_left; // a passive one ...
+            break;}
+        case 9: {ft_check(L.rank==1,"test room list: the rank follows the chosen place");var q=ft_tr_slot(0,2);global.ft_mx=q[0];global.ft_my=q[1];break;} // ... onto an active place
+        case 10: {global.ft_mouse_hold=-1;break;}
+        case 11: {
+            ft_check(array_length(global.active_spells)==2 && array_length(global.passive_spells)==0 && string_pos("Passive",troom().note)>0,"test room list: a passive ability is refused on an active place");
+            var r=ft_tr_row(global.ft_tl.ip);global.ft_mx=r[0];global.ft_my=r[1];global.ft_mouse_press=mb_left;global.ft_mouse_hold=mb_left;
+            break;}
+        case 12: {var q=ft_tr_slot(1,2);global.ft_mx=q[0];global.ft_my=q[1];break;} // passive place 3 while 1 and 2 are empty
+        case 13: {global.ft_mouse_hold=-1;break;}
+        case 14: {
+            var P=global.passive_spells;
+            ft_check(array_length(P)==1 && P[0].id==Bk[global.ft_tl.ip] && string_pos("Luecken",troom().note)>0,"test room list: onto an empty place 3 it goes to the first free place, with a note");
+            var r=ft_tr_row(global.ft_tl.ic);global.ft_mx=r[0];global.ft_my=r[1];global.ft_mouse_press=mb_left;global.ft_mouse_hold=-1; // the same form as place 2
+            break;}
+        case 16: {
+            var A=global.active_spells;
+            ft_check(array_length(A)==1 && A[0].id==Bk[global.ft_tl.ic] && string_pos("genommen",troom().note)>0,"test room list: a second Fassung of a form takes the first one off its place");
+            var iv=-1;for(var i=0;i<120;i++)if(iv<0 && GetSpellData(Bk[i]).type==1 && is_array(spell_variant_defs(Bk[i])))iv=i;
+            var ok=iv>=0;global.ft_tl.iv=iv;
+            if(ok){troom_list_put(Bk[iv],0);var nb=array_length(troom_list_buttons(G));troom_list_variant(6);var b6=spell_variant_pick(Bk[iv],6)=="b" && spell_variant_pick(Bk[iv],3)!="b";
+                troom_list_put(Bk[iv],0);ok=nb==4 && b6 && spell_variant_pick(Bk[iv],6)=="a" && troom_list_picks(Bk[iv])=="AAA";}
+            ft_check(ok,"test room list: A/B switches a choice rank, a new ability starts at A");
+            L.scroll=0;troom_list_scroll(5*G.rh);var f5=troom_list_first();troom_list_scroll(99999);
+            ft_check(f5==5 && troom_list_first()==120-G.vis,"test room list: scrolls by rows and stops at the last one");
+            L.scroll=0;global.ft_tl.n=array_length(global.active_spells);
+            global.ft_mx=G.x+120;global.ft_my=G.top+6*G.rh+G.rh/2;global.ft_mouse_press=mb_left;global.ft_mouse_hold=mb_left; // a drag upwards ...
+            break;}
+        case 17: {global.ft_my-=3*G.rh;break;}
+        case 19: {
+            ft_check(troom_list_first()==3 && L.mode=="scroll","test room list: dragging up scrolls ("+string(troom_list_first())+" rows)");
+            global.ft_mouse_hold=-1;global.ft_press_key=ord("L");
+            break;}
+        case 20: {
+            ft_check(!L.show && !troom_list_hit(G.x+20,G.top+20) && array_length(global.active_spells)==global.ft_tl.n,"test room list: key L hides the list, the scroll put nothing on a place");
+            global.ft_press_key=ord("L");
+            break;}
+        case 21: {ft_check(L.show,"test room list: key L shows it again");global.ft_mx=G.clear.x+G.clear.w/2;global.ft_my=G.clear.y+G.clear.h/2;global.ft_mouse_press=mb_left;break;}
+        case 22: {
+            ft_check(array_length(global.active_spells)==0 && array_length(global.passive_spells)==0,"test room list: Plaetze leeren empties all six places");
+            global.ft_mx=-100;global.ft_my=-100;
+            var iv=global.ft_tl.iv;if(iv<0 || _cls!="Sword")break; // a picture of a chosen ability with choice ranks, a passive one beside it
+            troom_list_put(Bk[global.ft_tl.ip],0);troom_list_put(Bk[iv],0);troom_list_rank(9);troom_list_variant(6);ft_tr_row(max(0,iv-3));
+            global.ft_shot="hud-test-room-list-chosen-"+_cls;
+            break;}
+    }
+}
+/// Test room list: scrolls row _i into view (as the top row) and gives its centre in GUI pixels.
+function ft_tr_row(_i) {var L=troom().list,G=troom_list_layout();L.scroll=0;troom_list_scroll(_i*G.rh);var k=_i-troom_list_first();return [G.x+120,G.top+k*G.rh+G.rh/2];}
+/// Centre of place _i of group _g (0 active, 1 passive) of the bar in GUI pixels.
+function ft_tr_slot(_g,_i) {var S=troom_slots_gui();for(var k=0;k<array_length(S);k++)if(S[k].g==_g && S[k].i==_i)return [S[k].x+S[k].s/2,S[k].y+S[k].s/2];return [-100,-100];}
 function ft_pvk(_sid) {var d=GetSpellData(_sid);return is_struct(d) && variable_struct_exists(d,"pv_k") ? d.pv_k : 1;}
 /// K62, form Nova (scripts/form_nova): catalogue and card, then what each of the seven abilities does.
 function ft_nova_checks(_pl) {

@@ -1,6 +1,6 @@
 ---
 tags: [system, zauber]
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 # Zauber & Passiva
 
@@ -212,7 +212,7 @@ updated: 2026-12-16
 - **Wirkung der aktiven (erste Fassung, Werte erste Werte):** Feuerball (`spell_fireball_variants` nach der Explosion, Zwillinge und Meteor in `cast_spell`), Kettenblitz (Gabelung und Leiter in `cast_chain_lightning(…, _variants)`, Gewitterzelle als Feld „cell“, Kugelblitz „orb“ und Himmelsschlag in `spell_lightning_after`), Frostnova (`spell_nova_variants`, Splitter beim Tod `spell_shatter` aus `ObjectMonster` Step, Permafrost „frost“, Eissäulen `global.spell_pillars` als Wände in `enemy_pursue`), Sternenfall/Gravitationsbrunnen/Sonnenurteil (`spell_variant_cast` in `spell_v2_cast`, Sternenregen im Fall „meteor“, Polarstern als „summon“ auf das stärkste Ziel, Ende des Brunnens `spell_gravity_end`, Zwillingsbrunnen mit Strahl, Markierung/Fluch `spell_mark_factor` in `apply_attack_damage`, Säulen und heiliger Boden `spell_verdict_variants`). Neue Feldarten: `spell_variant_field_step` / `spell_variant_field_draw` („cell“, „orb“, „frost“, „holy“, „vines“, „lightcircle“). Höchstens 96 Felder (vorher 48).
 - **Wirkung der Passiva:** `pv3_values` ruft `spell_variant_pv3` (Werte), `spell_variant_absorb` (Überfluss- und Feenschild zuerst), `spell_variant_thorns`, `spell_variant_shield_break`, `spell_variant_pv3_step`; Hirsch und Fee laufen über `pv3_stag_step` / `pv3_fairy_step` (je ein zweiter bei Herde / Zweite Fee), gezeichnet von `pv3_stag_draw` / `pv3_fairy_draw`.
 - **Gemeinsame Ereignisse** (auch für die neuen Fähigkeiten und Kombo-Ladungen): `spell_event_roll` (Beginn der Rolle, `movement_step`), `spell_event_combo` (Kombo-Abschluss, `weapon_seq_advance`), `spell_event_mote` (Partikel, `element_collect`), `spell_variant_damage_taken` (`player_receive_damage`); geschwächte Gegner (`weak_until`) treffen in `player_contact` mit 70 %.
-- **Testraum:** Knopf mit drei Buchstaben je Fähigkeit (z. B. „ABA“) schaltet die acht Kombinationen durch (`troom_variant_cycle`).
+- **Testraum:** in der Liste aller Fähigkeiten je Wahlrang ein Schalter A/B für den gewählten Platz, neu gelegte beginnen mit A (`troom_list_variant`, seit 17.12.; vorher ein Knopf mit drei Buchstaben im Testmenü).
 - **Tests:** Feature-Suite, Stufe 16: Wahlfenster mit Mausklick, drei Plätze (seit 04.12.), alle 36 Veränderungen der aktiven mit Wurf, Treffer und eigener Spur.
 
 ## Reaktionen, Fusion, Gabe (seit 02.12.2026 abends, K36; „Gabe“ statt Duo-Karte seit 03.12.)

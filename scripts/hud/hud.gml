@@ -235,7 +235,7 @@ function hud_orb_glow(_ui,_held=-1) {
 /// A left click here belongs to the HUD and the hero stays (ObjectPlayer): minimap, containers, test buttons.
 function hud_click_hit() {
     var mh=hud_mouse(),mx=ui_mx(),my=ui_my();
-    if(hud_minimap_hit(mh.x,mh.y) || (level_actor_room() && hud_orb_at(hud_layout(),mh.x,mh.y)>=0))return true;
+    if(hud_minimap_hit(mh.x,mh.y) || (level_actor_room() && hud_orb_at(hud_layout(),mh.x,mh.y)>=0) || troom_list_hit(mx,my))return true; // test room: its list and the places of the bar
     var m=hud_cheat_menu(),R=[m.btn];
     if(m.open)array_push(R,{x:m.px,y:m.py,w:m.pw,h:m.ph});else{array_push(R,hud_levelup_rect());var P=hud_particle_rects();for(var i=0;i<array_length(P);i++)array_push(R,P[i]);}
     for(var i=0;i<array_length(R);i++)if(point_in_rectangle(mx,my,R[i].x,R[i].y,R[i].x+R[i].w,R[i].y+R[i].h))return true;
@@ -404,6 +404,7 @@ function hud_draw() {
     draw_set_halign(fa_left);draw_set_valign(fa_top);
     hud_pass_end();
     hud_cheat_draw();talent_hud_draw();map_marker_hud_draw();hud_orb_tip(ui);
+    troom_list_draw(); // test room: the list of all abilities and its targets on the bar (scripts/test_room)
     if(is_struct(hovered))spell_tooltip(name_to_spell_id(hovered.name),hovered.level,12,94,min(420,w-24),M.y+ui.py0*M.sy-12,false);
     draw_set_alpha(1);draw_set_color(c_white);draw_set_halign(fa_left);draw_set_valign(fa_top);
 }

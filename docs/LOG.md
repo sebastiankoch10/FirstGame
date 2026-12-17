@@ -1,8 +1,13 @@
 ---
 tags: [log]
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
+
+### 2026-12-17 · Claude · Testraum mit Liste aller 120 Fähigkeiten
+- Nutzer: Liste aller 120 Fähigkeiten im Testraum mit Nummer, Symbol und Name; Klick auf Platz 1, Ziehen auf Platz 1–3, Rang 1–9, A/B, „Plätze leeren“. Steht links, solange das Spiel läuft (Taste L), und ersetzt die Spalte „Fähigkeiten“ im Testmenü ([[Boss-Testmodus]] „Testraum“).
+- Dateien: `scripts/test_room` (`troom_book`, `troom_list_*`), `scripts/hud` (zeichnen, Klicks), `tests/feature_harness.gml` (17 Prüfungen zur Liste), `tests/tools/vault_check.py` (Bildnummern), Doku.
+- Tests: in einer sauberen Kopie ohne Codex' offene Änderungen Kompilieren PASS; Stufe 2 (Plan des Runners: docs, effects, anchors, regression 628, feature 1532 mit 17 neuen Prüfungen zur Liste) PASS, im ersten Lauf und nach den Bildkorrekturen; Prüfer `qa` ohne Fehler; `visual-qa` an zwei Aufnahmen (Punkte der Kopfzeile zu hoch, Ziele beim Ziehen zu schwach), beides behoben.
 
 ### 2026-12-16 · Claude · Fähigkeiten gemessen angeglichen (Teil 2 des Balancing-Auftrags)
 - Nutzer: alle Zauber mit Bots messen, gleich stark, Nutzen kostet Schaden, kurze Abklingzeiten. Mit der Messszene (Teil 1) fünf Runden der 80 aktiven, drei der 40 passiven; Faktoren in `tests/tools/spell_balance.json` (`dmg`, `r9` → `hi_k`, `pv` → `pv_k`), `CD_SECONDS` im Katalog-Bauer.

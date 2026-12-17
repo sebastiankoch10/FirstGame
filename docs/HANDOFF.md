@@ -1,11 +1,11 @@
 ---
 tags: [handoff, status]
-updated: 2026-12-16
+updated: 2026-12-17
 agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 16.12.2026** · Fähigkeiten gemessen angeglichen auf `entwicklung`, kein Push. Codex arbeitet an K68 weiter (unten).
+**Zuletzt dran: Claude, 17.12.2026** · Testraum mit Liste aller 120 Fähigkeiten auf `entwicklung`, kein Push. Codex arbeitet an K68 weiter (unten).
 
 ## K68 · 120 Spielerfähigkeiten
 - Der Folgeauftrag des Nutzers erweitert die Dreierprobe auf alle 80 aktiven und 40 passiven Fähigkeiten ohne Zwischenstopp. Die Effekte sind direkt eingebunden. Für Claude ist kein separater Einbau nötig.
@@ -15,11 +15,13 @@ agent: Claude
 - Sichtung durch den Nutzer offen, einschließlich Überlagerungen durch Lebensbalken und Trefferzahlen. → [[Bugs & Ideen]] K68.
 - Tests nur nacheinander starten. Unter paralleler Last hat der PC zweimal neu gestartet.
 
+## Testraum: Liste aller 120 Fähigkeiten (17.12.)
+- Links im Testraum alle 120 Fähigkeiten mit Codex' Bildnummern 001–120, Symbol und Name. Klick legt auf Platz 1, Ziehen auf Platz 1–3; Rang 1–9 und A/B für den gewählten Platz, „Plätze leeren“, Taste L blendet aus ([[Boss-Testmodus]] „Testraum“). Die Spalte „Fähigkeiten“ im Testmenü (P) ist weg. Nicht abgenommen.
+- Tests: in einer sauberen Kopie ohne Codex' offene Änderungen Kompilieren PASS; Stufe 2 (Plan des Runners: docs, effects, anchors, regression 628, feature 1532 mit 17 neuen Prüfungen zur Liste) PASS, im ersten Lauf und nach den Bildkorrekturen; Prüfer `qa` ohne Fehler; `visual-qa` an zwei Aufnahmen (Punkte der Kopfzeile zu hoch, Ziele beim Ziehen zu schwach), beides behoben.
+- Offen: [[Bugs & Ideen]] „Testraum-Liste“.
+
 ## Fähigkeiten gemessen angeglichen (16.12.)
-- Nutzer: alle Zauber mit Bots messen, etwa gleich stark, Nutzen kostet Schaden, kurze Abklingzeiten ([[Progression & Builds]] „Gleich stark“, [[DECISIONS]]). Messszene je Fähigkeit: [[Tests & QA]] „Messung der Fähigkeiten“; Faktoren in `tests/tools/spell_balance.json`.
-- Letzte Runde: Rang 1 58 von 80 aktiven zwischen 0,8 und 1,25 des Bezugs (vorher 20), Rang 9 59 im Band oder gesättigt (vorher 12); Passive 24 von 60 im Band ihrer Form (vorher 14). Die stärksten blieben gleich stark, Bosse nehmen je Sekunde so viel wie vorher, Abklingzeiten 1–3 s, Wesen dauerhaft.
-- Gegenprobe mit Spielstand-Bots (Level 1, gleiche Startwerte, alt gegen neu): normale Bots sterben in beiden Ständen in Level 1 am Beschuss; unverwundbare kommen mit den neuen Werten weiter (Minute 30 Stufe 36–49 statt 34–44, 3 statt 2 Siege), der größte Anteil einer einzelnen Fähigkeit am Schaden sinkt von 36–46 % auf 17–24 %.
-- Tests: in einer sauberen Kopie ohne Codex' offene Änderungen Kompilieren PASS; Stufe 2 (Plan des Runners) erst docs FAIL (Kunstpfad in den neuen Werkzeugen, jetzt über `art_paths`) und feature FAIL (Bosstest ohne `hi_k`, acht Regelprüfungen der Passiven mit `pv_k`), danach docs, effects, anchors, regression 628, feature 1518 PASS; zusätzlich boss 423 PASS; Prüfer `qa` ohne Fehler. Messung: fünf Runden der aktiven, drei der passiven; Gegenprobe 2×24 normale und 2×8 unverwundbare Spielstand-Läufe.
+- Nutzer: alle Zauber mit Bots messen, etwa gleich stark, Nutzen kostet Schaden, kurze Abklingzeiten ([[Progression & Builds]] „Gleich stark“, [[DECISIONS]]); Messszene [[Tests & QA]] „Messung der Fähigkeiten“, Faktoren in `tests/tools/spell_balance.json`. Ergebnis und Tests: [[LOG]] 16.12.
 - Offen: [[Bugs & Ideen]] „Messung der Fähigkeiten“ (zu schwache Fähigkeiten trotz ×6, Schilde in der Horde, Riposte, Felskugel, Feuerball-Durchschlag von Codex ungemessen, Anteil der Auto-Hits).
 
 ## Talentnetz (Teil 3, 15.12.)
@@ -32,8 +34,7 @@ agent: Claude
 - Jedes Level zeichnet in 1920×1080; nicht abgenommen ([[Bugs & Ideen]] K67). Ferne Gegner rechnen jedes zweite Bild ([[Gegner & Spawns]]). `rare_salvo` ist FAIL (Wald 38,3 ms, Grenze 33,4 ms).
 
 ## Offen (Information)
-- Nächster Auftrag des Nutzers: Testraum mit Liste aller 120 Fähigkeiten. Plan liegt dem Nutzer vor; gebaut wird erst nach „Balancing ist committet, jetzt bauen“.
 - Leistung: `rare_salvo` über der Grenze; größter Hebel bleibt YYC (laut Nutzer später), danach die Gegner im Bild ([[Bugs & Ideen]] K61).
-- Talentnetz: Abnahme durch den Nutzer. Boss-Attacken werden 3D, in einem eigenen Auftrag ([[Boss-Design]] E3). Hörprobe der Waldmusik steht aus (`FirstGame_ArtPack/audio/level1_music_concept_2026-11/`, unversioniert; löschen nur nach Rückfrage).
+- Abnahme durch den Nutzer: Testraum-Liste (Kommentare per Sprache im Chat), Talentnetz. Boss-Attacken werden 3D, in einem eigenen Auftrag ([[Boss-Design]] E3). Hörprobe der Waldmusik steht aus (`FirstGame_ArtPack/audio/level1_music_concept_2026-11/`, unversioniert; löschen nur nach Rückfrage).
 - Fremde Änderungen bleiben erhalten: Projektdatei (IDE-Sortierung), Spawner, Berichte, `QA/data`, Codex' offene K68-Arbeit.
 - GameMaker-IDE: Nach dem Öffnen bei geänderten Dateien „Neu laden“ wählen.

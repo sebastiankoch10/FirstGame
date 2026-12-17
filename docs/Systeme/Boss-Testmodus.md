@@ -1,6 +1,6 @@
 ---
 tags: [system, bosse]
-updated: 2026-12-15
+updated: 2026-12-17
 ---
 # Boss-Testmodus
 
@@ -46,11 +46,16 @@ Entwicklermenü „Testmodus“ im Hauptmenü (bis 25.11. „Boss testen“). Vi
   - Puppe aufstellen oder entfernen, Zähler zurücksetzen.
   - Figur: Stufe −1 / +1 / +10, +10 und +100 Talentpunkte (Testpunkte, beliebig oft), Talente zurücksetzen, Talentfenster öffnen, heilen, unverwundbar, jeder Treffer tötet, Ausrüstung magisch / selten / legendär (je Klick ein Teil) oder ablegen.
   - Spielminute −5 / −1 / +1 / +5: Stärke der gerufenen Monster (gleiche Faktoren wie der Run).
-  - Fähigkeiten: alle aktiven und passiven des Angebots mit −, + und „9“, Rang 0 entfernt; je drei Plätze wie im Spiel (seit 04.12.; 02.–04.12. vier). Ein Knopf mit drei Buchstaben (z. B. „ABA“) schaltet die Wahlränge 3/6/9 durch (`troom_variant_cycle`).
+  - Fähigkeiten: seit 17.12. in der Liste am linken Rand (unten); bis dahin eine Spalte im Testmenü mit −, + und „9“ je Fähigkeit des Angebots. Die übrigen zwei Spalten stehen seitdem in der Mitte.
   - Monster: Skelettkrieger, -späher, -wache, Waldfee, Waldschlange, Irrwisch (auch Elite), Elite-Krieger; Anzahl in Zehnern (seit 05.12., Nutzer: 1, 10, 20 … 100; „-“ und „+“ am Feld, das Feld selbst läuft nach 100 wieder auf 1; `troom_count_step`); alle entfernen. Die Puppe zeigt Zauberzustände am ganzen Körper wie jeder Gegner (`rx_status_color`). Einen echten Stufenaufstieg mit Karten gibt der Knopf über dem Testhilfen-Knopf ([[UI, HUD & Menüs]]).
   - Bosse: die fünf aus K64 ([[Bosse]]), drei Minibosse, Sumpfbehemoth, Zwillingshexen, Drache (alle neun Fähigkeiten, Ultimate-Kampf), Hydra (seit 07.12., nur im Versunkenen Tempel, sonst ein Hinweis); ein neuer ersetzt den alten; Boss entfernen.
-- **Dateien:** `scripts/test_room` (`troom_*`); Haken in `boss_test_mode` (Modus „room“, Neustart, Ende), `ObjectController` Step und Draw GUI, `ObjectMonster` Step und Draw, `world_progression`, `spell` (Ein-Treffer-Hilfe schont die Puppe).
-- **Tests:** Feature-Suite, 21 Prüfungen beim Schwertmeister (Aufbau, Puppe, Fähigkeiten, Stufe, Punkte, Ausrüstung, Minute, Monster, Bosse, Menü mit Klick, Ende), Bilder `world-test-room`, `test-room-hud`, `test-room-menu`.
+- **Liste aller 120 Fähigkeiten (seit 17.12.2026, Nutzer: „Testraum mit Liste aller 120 Fähigkeiten“):** schmale Liste am linken Rand, solange das Spiel läuft; Taste L blendet sie aus und ein. Je Zeile die Bildnummer 001–120 wie auf Codex' Bildbögen (`troom_book`: erst die 20 festen Nummern, dann Form für Form mit ihren sieben Fassungen; die Docs-Suite prüft die 20 gegen `record_scene.py`), Symbol und Name, bei Passiven „passiv“, auf einem Platz dessen Nummer.
+  - Klick: auf Platz 1 der eigenen Gruppe (aktiv oder passiv). Ziehen nach rechts: auf Platz 1, 2 oder 3 der Leiste; die passenden Plätze leuchten mit ihrer Nummer, die anderen sind abgedunkelt; Passive nur auf passive Plätze. Ziehen nach oben oder unten und das Mausrad scrollen.
+  - Die Leiste hat keine Lücken: Ein leerer Platz 3 nimmt die Fähigkeit auf dem ersten freien Platz (mit Hinweis). Je Form nur eine Fassung wie im Spiel: Eine zweite nimmt die erste von ihrem Platz (mit Hinweis).
+  - Unten: Rang 1–9 für den gewählten Platz, wirkt sofort und gilt auch für neu gelegte; ein Klick auf einen Platz der Leiste wählt ihn (Vorgabe Platz 1, blauer Rahmen), ein Ablegen per Ziehen ebenso. A/B je Wahlrang 3, 6, 9 (nur bei Fähigkeiten mit Wahlrängen); neu gelegte beginnen mit A. Knopf „Plätze leeren“. Oben groß Nummer, Rang und Wahlränge des gewählten Platzes.
+  - Fähigkeiten entstehen wie im Spiel mit Form und Element (`fm_entry_init`); was eine entfernte Fähigkeit in der Welt gelassen hat (Wesen), geht mit. Klicks auf Liste und Plätze bewegen den Helden nicht (`hud_click_hit`). Nicht per Controller. Funktionen `troom_list_*`, gezeichnet in `hud_draw` über der Leiste.
+- **Dateien:** `scripts/test_room` (`troom_*`); Haken in `hud` (Liste zeichnen, Klicks), `boss_test_mode` (Modus „room“, Neustart, Ende), `ObjectController` Step und Draw GUI, `ObjectMonster` Step und Draw, `world_progression`, `spell` (Ein-Treffer-Hilfe schont die Puppe).
+- **Tests:** Feature-Suite, 35 Prüfungen beim Schwertmeister (Aufbau, Puppe, Stufe, Punkte, Ausrüstung, Minute, Monster, Bosse, Menü mit Klick, Ende; seit 17.12. 17 zur Liste: 120 Nummern, Klick, Ziehen, abgelehnt, Lücke, gleiche Form, Rang, Platz wählen, A/B, Scrollen, Taste L, Leeren, der Held bleibt stehen), Bilder `world-test-room`, `test-room-hud`, `test-room-menu`, `hud-test-room-list` (Ziehen auf Platz 2).
 
 - **Level des Kampfs (seit K66, 14.12.2026):** `boss_test_start` nimmt ein Level als letzten Wert (`_level`), der Neustart gibt es weiter. Die Szenenaufnahme `record_scene.py boss --boss X --level n` zeigt den Boss mit n > 0 in Level n, sonst in seinem eigenen Level (`boss_test_level`).
 

@@ -1,6 +1,6 @@
 ---
 tags: [system, ui]
-updated: 2026-12-15
+updated: 2026-12-17
 ---
 # UI, HUD & Menüs
 
@@ -13,7 +13,7 @@ Hauptmenü, Charakter- und Levelauswahl, Pause, Level-up-Wahl, HUD, Charakterbil
   - Hauptmenü: `menu_labels`, `menu_activate`
   - Pausenmenü: `round_menu_labels`, `round_menu_activate`, `round_menu_step`, `round_menu_draw` (seit 29.11. Knopfleiste unten über `pause_button_rect`; „Einstellungen“ öffnet den Reiter Optionen)
 - `scripts/gameplay_polish`: `ui_modal_draw` (zeichnet seit 29.11. auch die Weltkarte), Pause-Geometrie (`pause_geometry`, nur noch für Review-Szenarien, Game Over und Einstellungen; `pause_row_pitch`), Minimap.
-- `scripts/hud`: das HUD des Laufs, seit 10.12.2026 nach Konzept A auf dem Raster der Welt (Abschnitt „HUD nach Konzept A“): Leiste der Fähigkeiten mit je drei aktiven und passiven Plätzen (`spell_slot_limit`), Erfahrung, Auto-Hit-Folge, Lebenskugel, Elementkugeln, Zeit, Bossleiste, Minimap, Testhilfen, Talenthinweis. Die Ausrüstungsleiste im HUD ist seit 28.11. entfernt.
+- `scripts/hud`: das HUD des Laufs, seit 10.12.2026 nach Konzept A auf dem Raster der Welt (Abschnitt „HUD nach Konzept A“): Leiste der Fähigkeiten mit je drei aktiven und passiven Plätzen (`spell_slot_limit`), Erfahrung, Auto-Hit-Folge, Lebenskugel, Elementkugeln, Zeit, Bossleiste, Minimap, Testhilfen, Talenthinweis. Die Ausrüstungsleiste im HUD ist seit 28.11. entfernt. Im Testraum zeichnet `hud_draw` die Liste aller Fähigkeiten mit, Klicks darauf bewegen den Helden nicht (`hud_click_hit`; [[Boss-Testmodus]] „Testraum“, seit 17.12.).
   - ~~Seit 28.11. Lebensanzeige unten rechts (`hud_health_draw`), Elementzähler (`element_hud_draw`), Zeit unten (01.12.)~~ ersetzt am 10.12.2026 durch Konzept A. Der Balken über der Figur nach einem Treffer bleibt.
 - `scripts/pause_tabs` (seit 28.11., neu gefasst 29.11. nach dem Menü von Codex): **ein Menü über Escape mit Reitern** Status, Ausrüstung, Zauber, Talente, Optionen (`PAUSE_TAB_*`, `pause_tab_get/set`, `pause_tabs_step`, `pause_tabs_draw`). Wechsel per Klick, Pfeil links / rechts.
   - Die Aktionsknöpfe (Fortsetzen, Neues Spiel, Einstellungen, Zurück zum Titel, Beenden) liegen in einer Leiste am unteren Rand; in Review-Szenarien, bei Game Over und in den Einstellungen bleibt die linke Spalte (`pause_button_rect`, `pause_button_label`).
