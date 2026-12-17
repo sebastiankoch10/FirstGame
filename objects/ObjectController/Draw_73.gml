@@ -1,4 +1,4 @@
-// World layer: lit by the world light and post-processed (render_fx). Dust, ash, smoke and ground marks are drawn
+// World layer: lit by the world light (the post pass of the 2D forest went on 17.12.2026; the 3D world has its own, w3_present). Dust, ash, smoke and ground marks are drawn
 // before the light so they take it; self-luminous effects after it.
 if(w3_on())w3_effects_begin(); // 3D level: effects lie on the ground and are never hidden by walls (scripts/world3d)
 heavy_mask_take(); // what stands on the floor now hides the Samurai's waves drawn below (scripts/samurai_heavy)
@@ -8,7 +8,6 @@ rx_fx_draw("f"); // far layer of the reaction forms (scripts/reactions)
 heavy_draw(false); // far layer of the Samurai's heavy hits: band, rim, impact (scripts/samurai_heavy)
 if(w3_on())w3_pix_over(); // 3D level: near wisps of the mist over the figures, lit like them (scripts/w3_pixfx)
 atmosphere_draw(); // 3D level: lights the pixel layer and hands its light map to the 3D world (scripts/world3d w3_lm_set)
-if(!w3_on())atmos_haze_draw();
 atmos_draw(FXP_EMIT);
 spell_v2_draw();pv3_draw();equipment_world_draw();element_clouds_draw();
 class_effects_draw();chain_visual_draw(); // the stars of the Arkanistin in flight; the other class effects show their bands (scripts/hit_bands, heavy_draw)
@@ -17,7 +16,6 @@ rx_fx_draw("k");rx_fx_draw("n"); // core and near layer of the reaction forms
 heavy_draw(true); // core and near layer of the heavy hits and the element mantle, self-luminous
 style_side_set(1);fx_attacks_draw();style_side_set(0); // the dragon's beam decoration takes the enemy colours (style_colors)
 fxp_decals_glow();fxp_draw(FXP_EMIT);
-if(!w3_on())fx_post_world(); // the post chain expects an opaque world layer
 
 // Readability layer: never blurred, tinted or distorted (Leitbild G5, G15). Damage numbers, hints and markers, then
 // every enemy warning and danger, the next impact on top.

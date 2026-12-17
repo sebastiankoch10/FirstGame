@@ -1,7 +1,7 @@
 if(rx_fx_n>0)rx_body_draw(id,"f"); // far layer of reaction forms on this body, behind it (scripts/reactions)
 if(self.boss_twin){if(instance_exists(boss_owner))bv2_actor_draw(boss_owner,true);exit;}
 if(self.troom_dummy){troom_dummy_draw(id);exit;} // training dummy of the test room
-var cr=global.enemy_cull;if(!(x>cr.left && x<cr.right && y>cr.top && y<cr.bottom+cull_extra))exit; // nothing to see outside the view (enemy_on_screen inline; order 02.12.2026, twice the horde)
+var cr=global.enemy_cull;if(!(x>cr.left && x<cr.right && y>cr.top && y<cr.bottom+cull_extra))exit; // nothing to see outside the view (inline cull test; order 02.12.2026, twice the horde)
 if(self.boss_minion){master_shadow_draw(x,y,15,5,.35);draw_sprite_ext(spr_bv2_brood,floor(minion_clock*8) mod 4,x,y,1,1,0,c_white,1);exit;}
 // hitstop picture (combat_feedback): frozen for 2 frames, visual only. Lift, outline and trait picture only for elites
 // (perf 02.12.2026: every script call counts three hundred times a frame).

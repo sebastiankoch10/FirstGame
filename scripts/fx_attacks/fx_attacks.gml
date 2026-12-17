@@ -75,7 +75,7 @@ function fx_attacks_step(_dt) {
         if(len>=q.len-1 && vfx_random(1)<.5)fxp_impact(q.x+lengthdir_x(len,q.angle),q.y+lengthdir_y(len,q.angle),1,.25,1);
     }
 }
-/// World-layer drawing (Draw End, before fx_post_world): glow sources and heat for charges and beams.
+/// World-layer drawing (Draw End, before the readability layer): glow sources and heat for charges and beams.
 function fx_attacks_draw() {
     var t=current_time/1000; // the dragon's charge and beam are 3D bodies (scripts/dragon3d), only their light stays
     var beams=fx_fire_beams();

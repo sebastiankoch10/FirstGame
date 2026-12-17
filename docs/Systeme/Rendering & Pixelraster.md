@@ -1,6 +1,6 @@
 ---
 tags: [system, darstellung]
-updated: 2026-12-15
+updated: 2026-12-17
 ---
 # Rendering & Pixelraster
 
@@ -20,11 +20,10 @@ updated: 2026-12-15
 - **Scharfe Zeichenebene (K65, 14.12.):** am 15.12. gelöscht (K67). Die gemalten Optiken zeichnet `ObjectPlayer` Draw jetzt gefiltert in dieselbe Fläche wie alles andere; damit liegt die Figur richtig zwischen Gegnern und Effekten.
 - Objekt `ObjectRender` (persistent): Create, Raumstart, Post-Draw. Das Hauptmenü legt es an.
 - `objects/ObjectPlayer/Step_0.gml`: Kamera auf ganzen Bildpixeln der Fläche (`px_snap`).
-- **Seit 26.11. abends** `scripts/render_fx` mit den Shadern `sh_fx_bright`, `sh_fx_blur` und `sh_fx_composite`. Details: [[Technische Architektur]] R4.
-  - `fx_post_world()` läuft in `ObjectController` Draw End zwischen der Weltebene und der Lesbarkeitsebene.
-  - Er bearbeitet nur die Weltebene: Glühen, Hitzeflimmern (`fx_heat_line`), Druckwellen (`fx_shock`), Farbversatz (`fx_aberration`), Tiefenunschärfe am oberen und unteren Rand, Farbgebung je Level (`fx_level_profile`), Farbumschlag (`fx_scene_tint`) und Vignette.
-  - Schutzmaske `keep` (halbe Auflösung): Gegner und Bosse werden nicht unscharf und kaum abgedunkelt.
-  - Qualität über `fx_quality_flags` (ab 110 Gegnern ohne Tiefenunschärfe und weites Glühen), Lichtblitze über `fx_flash_k`; Messwert `global.fx.metrics`.
+- **Nachbearbeitung:** Die des 2D-Levels (`fx_post_world`, Shader `sh_fx_bright`, `sh_fx_composite`, seit 26.11.) lief nur ohne 3D-Welt und ist seit 17.12. entfernt. `scripts/render_fx` hält noch `fx_surface`, `fx_pass` und `fx_blur` (Shader `sh_fx_blur`) für die 3D-Welt und die schweren Hiebe, dazu `fx_quality_flags`, `fx_flash_k` und `fx_level_profile` (genutzt wird nur noch `ambient_k`). Details: [[Technische Architektur]] R4.
+  - Im 3D-Level bearbeitet `w3_present` (Shader `sh_w3_post`) nur die 3D-Fläche: Tiefenunschärfe und Vignette. Die Pixelebene mit Figuren und Effekten bleibt unbearbeitet.
+  - `fx_shock`, `fx_heat_line`, `fx_scene_tint` und `fx_aberration` sammeln weiter, aber nichts zeichnet sie ([[Bugs & Ideen]] „Reste des 2D-Walds“); `fx_step` leert die Hitzeliste in jedem Schritt.
+  - Qualität über `fx_quality_flags` (ab 110 Gegnern ohne Tiefenunschärfe und weites Glühen), Lichtblitze über `fx_flash_k`.
 - **HD-2D-Probe (04.–05.12.):** vom Nutzer abgelehnt und am 05.12. ausgebaut (`scripts/render_hd2d`, Shader `sh_hd_*`, Schalter in Optionen und Testraum, Aufnahme `hd2d`, Perf-Modus `FG_PERF_HD2D`; Code in der Git-Historie, Commit `4d36bfc4b`). Nachfolger ist die echte 3D-Welt ab Level 2 ([[Welt 3D]]).
 
 - **Tempel (Probe) · K66 (14.12.2026):** Versuch ohne Pixelraster, jede Weltzeichnung gefiltert. Seine Fläche von 1920×1080 gilt seit K67 überall; die Probe selbst ist am 15.12. abgebaut ([[Level & Welten]] „Aufgeräumt“).

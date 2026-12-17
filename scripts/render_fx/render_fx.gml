@@ -1,10 +1,9 @@
-/// World post-processing (Grafik-Overhaul 26.11., docs/Design/Visuelles Leitbild & Animation.md 4.3 and 7).
-/// Two layers per frame:
-///   1. World layer: terrain, figures, lit by the overbright world light (atmosphere_draw), own effects, attack decor.
-///      fx_post_world() then adds glow (bloom), heat shimmer, shock rings, chromatic offset, depth of field at the top
-///      and bottom edges, level colour grading and a vignette, and writes the result back to the world surface.
-///   2. Readability layer: enemy warnings, danger areas, boss bullets, markers, damage numbers. Drawn afterwards,
-///      untouched by every post effect (Leitbild G5, G15: light, particles and blur never hide a danger).
+/// World post-processing helpers (Grafik-Overhaul 26.11., docs/Design/Visuelles Leitbild & Animation.md 4.3 and 7).
+/// The post pass of the 2D forest (fx_post_world: glow, heat shimmer, shock rings, chromatic offset, grading,
+/// vignette) went on 17.12.2026 with its shaders sh_fx_bright and sh_fx_composite: it ran only without the 3D world.
+/// The 3D level has its own pass (w3_present, sh_w3_post: depth of field, vignette) and takes fx_pass and fx_blur from
+/// here. fx_shock, fx_heat_line, fx_scene_tint and fx_aberration still collect their effects, but the 3D level draws
+/// none of them (docs/Bugs & Ideen.md "Reste des 2D-Walds").
 /// Scaled by "Effektqualitaet" (fx_quality_flags) and "Lichtblitze: Reduziert" (fx_flash_k) like everything new.
 #macro FX_MAX_SHOCKS 4
 
@@ -69,6 +68,7 @@ function fx_step(_dt) {
     fx_init();var f=global.fx;f.time+=_dt;
     for(var i=array_length(f.shocks)-1;i>=0;i--){f.shocks[i].life-=_dt;if(f.shocks[i].life<=0)array_delete(f.shocks,i,1);}
     f.tint.life=max(0,f.tint.life-_dt);f.ca.life=max(0,f.ca.life-_dt);
+    f.heats=[]; // the 2D post pass used to empty them after drawing; nothing reads them in the 3D level (17.12.2026)
 }
 
 // ---------------- post pass ----------------
@@ -88,88 +88,6 @@ function fx_blur(_a,_b,_spread) {
     shader_set_uniform_f(u,_spread/w,0);fx_pass(_b,_a);
     shader_set_uniform_f(u,0,_spread/h);fx_pass(_a,_b);
     shader_reset();
-}
-/// Post-process the world layer. Called from ObjectController Draw End after every world effect and before the
-/// readability layer. The world surface is the current target; it is copied, processed and drawn back in place.
-function fx_post_world() {
-    static ub=shader_get_uniform(sh_fx_bright,"u_src_texel");
-    static ut=shader_get_uniform(sh_fx_bright,"u_thresh");
-    static u={res:shader_get_uniform(sh_fx_composite,"u_res"),time:shader_get_uniform(sh_fx_composite,"u_time"),bk:shader_get_uniform(sh_fx_composite,"u_bloom_k"),
-        lift:shader_get_uniform(sh_fx_composite,"u_lift"),gamma:shader_get_uniform(sh_fx_composite,"u_gamma"),gain:shader_get_uniform(sh_fx_composite,"u_gain"),
-        grade:shader_get_uniform(sh_fx_composite,"u_grade"),tint:shader_get_uniform(sh_fx_composite,"u_tint"),dof:shader_get_uniform(sh_fx_composite,"u_dof"),
-        fx:shader_get_uniform(sh_fx_composite,"u_fx"),shock:shader_get_uniform(sh_fx_composite,"u_shock"),shock_w:shader_get_uniform(sh_fx_composite,"u_shock_w"),
-        s_bloom:shader_get_sampler_index(sh_fx_composite,"u_bloom"),s_bloom2:shader_get_sampler_index(sh_fx_composite,"u_bloom2"),
-        s_soft:shader_get_sampler_index(sh_fx_composite,"u_soft"),s_heat:shader_get_sampler_index(sh_fx_composite,"u_heat"),s_keep:shader_get_sampler_index(sh_fx_composite,"u_keep")};
-    fx_init();var f=global.fx;f.metrics.active=false;
-    if(f.off || !surface_exists(application_surface) || !instance_exists(ObjectPlayer))return;
-    // fallback: without compiled shaders the world stays as lit (logged once)
-    if(!shader_is_compiled(sh_fx_composite) || !shader_is_compiled(sh_fx_blur) || !shader_is_compiled(sh_fx_bright)){if(!variable_struct_exists(f,"warned")){f.warned=true;show_debug_message("FX_POST disabled: shaders not compiled");}return;}
-    var stamp=get_timer(),W=VIEW_W,H=VIEW_H,r=combat_view_rect(),prof=fx_level_profile(),qf=fx_quality_flags();
-    var mv=matrix_get(matrix_view),mp=matrix_get(matrix_projection),mw=matrix_get(matrix_world);
-    matrix_set(matrix_world,matrix_build_identity());
-    gpu_set_blendenable(false);gpu_set_texfilter(false);draw_set_alpha(1);draw_set_color(c_white);
-    var world=fx_surface("world",surface_get_width(application_surface),surface_get_height(application_surface));fx_pass(world,application_surface); // full size of the drawing surface (APP_W x APP_H)
-    var black=fx_surface("black",4,4);surface_set_target(black);draw_clear(c_black);surface_reset_target();
-    var bloom1=black,bloom2=black,soft=black,heat=black;
-    gpu_set_texfilter(true);
-    if(qf.bloom) {
-        var q1=fx_surface("q1",W div 4,H div 4),q2=fx_surface("q2",W div 4,H div 4);
-        shader_set(sh_fx_bright);shader_set_uniform_f(ub,1/W,1/H);shader_set_uniform_f(ut,prof.bloom.thr,prof.bloom.knee,prof.bloom.gain);
-        fx_pass(q1,world);shader_reset();
-        fx_blur(q1,q2,2);bloom1=q1; // one separable pass (perf: every target switch costs)
-        if(qf.wide){var e1=fx_surface("e1",W div 8,H div 8),e2=fx_surface("e2",W div 8,H div 8);fx_pass(e1,q1);fx_blur(e1,e2,2.4);bloom2=e1;}
-    }
-    if(qf.dof && prof.dof.k>0){var s1=fx_surface("soft",W div 2,H div 2),s2=fx_surface("soft2",W div 2,H div 2);fx_pass(s1,world);fx_blur(s1,s2,2.2);soft=s1;}
-    if(qf.heat && array_length(f.heats)>0) {
-        heat=fx_surface("heat",W div 2,H div 2);var spr=fx_soft_sprite();
-        surface_set_target(heat);draw_clear(c_black);gpu_set_blendenable(true);gpu_set_blendmode(bm_add);
-        for(var i=0;i<array_length(f.heats);i++) {
-            var h=f.heats[i],len=point_distance(h.x1,h.y1,h.x2,h.y2),cx=((h.x1+h.x2)*.5-r.left)*.5,cy=((h.y1+h.y2)*.5-r.top)*.5;
-            if(sprite_exists(spr))draw_sprite_ext(spr,0,cx,cy,(len+h.w)*.5/64,h.w*.5/64,point_direction(h.x1,h.y1,h.x2,h.y2),c_red,clamp(h.k,0,1));
-        }
-        gpu_set_blendmode(bm_normal);gpu_set_blendenable(false);surface_reset_target();
-    }
-    f.metrics.heat=array_length(f.heats);f.heats=[];
-    // keep-sharp mask: every enemy and boss stays sharp and is not darkened by the vignette (readability, G5)
-    var keep=black;
-    if(qf.dof || prof.vig>0) {
-        keep=fx_surface("keep",W div 2,H div 2);var spr2=fx_soft_sprite();
-        surface_set_target(keep);draw_clear(c_black);gpu_set_blendenable(true);gpu_set_blendmode(bm_max);
-        if(sprite_exists(spr2)) {
-            // a solid body shape (full keep over the whole figure incl. legs and shield, 3-4 px margin); primitives only,
-            // so all enemies go into one batch; the bilinear lookup of the half-size mask softens its edge
-            draw_set_color(c_white);draw_set_alpha(1);var l0=r.left-60,r0=r.right+60,t0=r.top-60,b0=r.bottom+90;
-            with(ObjectMonster){if(x>l0 && x<r0 && y>t0 && y<b0){var cx=(x-r.left)*.5,cy=(y-30-r.top)*.5;draw_ellipse(cx-17,cy-24,cx+17,cy+22,false);}}
-            with(ObjectBossMonster){var vh=variable_instance_exists(id,"visual_height") ? visual_height : 120,cx=(x-r.left)*.5,cy=(y-vh*.45-r.top)*.5;draw_ellipse(cx-vh*.32,cy-vh*.38,cx+vh*.32,cy+vh*.32,false);}
-        }
-        gpu_set_blendmode(bm_normal);gpu_set_blendenable(false);surface_reset_target();
-    }
-    // composite back onto the world surface (nearest for the world texture: distortion moves whole art pixels)
-    matrix_set(matrix_view,mv);matrix_set(matrix_projection,mp);
-    shader_set(sh_fx_composite);
-    texture_set_stage(u.s_bloom,surface_get_texture(bloom1));texture_set_stage(u.s_bloom2,surface_get_texture(bloom2));
-    texture_set_stage(u.s_soft,surface_get_texture(soft));texture_set_stage(u.s_heat,surface_get_texture(heat));texture_set_stage(u.s_keep,surface_get_texture(keep));gpu_set_tex_filter_ext(u.s_keep,true);
-    gpu_set_tex_filter_ext(u.s_bloom,true);gpu_set_tex_filter_ext(u.s_bloom2,true);gpu_set_tex_filter_ext(u.s_soft,true);gpu_set_tex_filter_ext(u.s_heat,true);
-    shader_set_uniform_f(u.res,W,H);shader_set_uniform_f(u.time,f.time);
-    shader_set_uniform_f(u.bk,qf.bloom ? prof.bloom.near : 0,qf.wide ? prof.bloom.wide : 0,1);
-    shader_set_uniform_f(u.lift,prof.lift[0],prof.lift[1],prof.lift[2]);shader_set_uniform_f(u.gamma,prof.gamma[0],prof.gamma[1],prof.gamma[2]);shader_set_uniform_f(u.gain,prof.gain[0],prof.gain[1],prof.gain[2]);
-    shader_set_uniform_f(u.grade,prof.sat,prof.contrast,prof.vig,prof.vig_r);
-    var tk=f.tint.k*power(f.tint.life/max(.001,f.tint.total),1.6);
-    shader_set_uniform_f(u.tint,color_get_red(f.tint.col)/255,color_get_green(f.tint.col)/255,color_get_blue(f.tint.col)/255,clamp(tk,0,.6));
-    var fy=clamp((ObjectPlayer.y-18-r.top)/H,.3,.7);
-    shader_set_uniform_f(u.dof,fy,prof.dof.band,prof.dof.ramp,qf.dof ? prof.dof.k : 0);
-    shader_set_uniform_f(u.fx,qf.heat ? 2.2 : 0,qf.ca ? f.ca.k*(f.ca.life/max(.001,f.ca.total)) : 0);
-    var sh=array_create(FX_MAX_SHOCKS*4,0);
-    for(var i=0;i<min(FX_MAX_SHOCKS,array_length(f.shocks));i++) {
-        var s=f.shocks[i],p=1-s.life/s.total,e=1-power(1-p,2.2);
-        sh[i*4]=(s.x-r.left)/W;sh[i*4+1]=(s.y-r.top)/H;sh[i*4+2]=max(1,s.radius*e);sh[i*4+3]=s.strength*(1-p);
-    }
-    shader_set_uniform_f_array(u.shock,sh);shader_set_uniform_f(u.shock_w,7);
-    gpu_set_texfilter(false);
-    draw_surface_stretched(world,r.left,r.top,W,H);
-    shader_reset();gpu_set_blendenable(true);gpu_set_texfilter(false);
-    matrix_set(matrix_world,mw);
-    f.metrics.shocks=array_length(f.shocks);f.metrics.ms=(get_timer()-stamp)/1000;f.metrics.active=true;
 }
 
 /// Ground pass (Visuelles Leitbild 8.4 "Zeichenreihenfolge", visual-qa 09.12.2026): what lies on the floor around the

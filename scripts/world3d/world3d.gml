@@ -150,11 +150,6 @@ function w3_back(_k) {
     if(is_undefined(_k))return;
     if(_k[0]==1)w3_up(_k[1],_k[2]);else if(_k[0]==2)w3_ground(_k[1],_k[2]);else w3_ground();
 }
-/// A flat 2D matrix (a turned ground board) on the floor of the 3D level under (_x,_y): the camera flattens it itself.
-function w3_flat(_m,_x,_y) {
-    var g=array_create(16,0);g[0]=1;g[5]=1;g[15]=1;g[14]=w3_floor_z(_x,_y)-.6;
-    w3_camera_set();matrix_set(matrix_world,matrix_multiply(_m,g));
-}
 /// The 3D camera again (a draw that set and reset a surface target gets GameMaker's 2D camera back).
 function w3_camera_set() {matrix_set(matrix_view,global.w3.view);matrix_set(matrix_projection,global.w3.pid);}
 

@@ -19,7 +19,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 
 SPRITE_RULES = [
-    (r'^spr_fg_swordsman_', 'Sprites/Charaktere/Schwertmeister'),   # tests/tools/characters/import_character_models.py
     (r'^spr_fg_hero_', 'Sprites/Charaktere/Held'),                     # tests/tools/characters/import_codex_figures.py (03.12.2026)
     (r'^spr_fg_arcanist_', 'Sprites/Charaktere/Arkanistin'),            # tests/tools/characters/import_codex_figures.py (03.12.2026)
     (r'^spr_fg_fox_', 'Sprites/Charaktere/Arkanistin/Fuchs'),           # her fox, same importer; the old set spr_fg_mage_ is gone (10.12.2026)

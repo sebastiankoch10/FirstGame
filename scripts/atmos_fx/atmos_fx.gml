@@ -2,8 +2,8 @@
 /// - motes that drift through the air (forest dust and pollen). They are drawn
 ///   before the world light, so they stay faint in the dark and light up where a lamp, a spell or a light shaft falls;
 /// - self-luminous motes (fireflies, embers) with a tiny light each;
-/// - light shafts from the upper left (the art direction's light direction): a light pool on the ground (light map)
-///   and a faint haze band in the air.
+/// - light shafts from the upper left (the art direction's light direction): a light pool on the ground (light map);
+///   their haze band in the air went with the 2D forest (17.12.2026).
 /// Visual only (vfx_random), scaled by "Effektqualitaet". The motes live around the camera and wrap at the view edge.
 function atmos_profile() {
     static forest={motes:[{kind:"dust",n:60,el:0,size:1,vx:6,vy:5,sway:10,alpha:.9},{kind:"pollen",n:30,el:7,size:1,vx:4,vy:-3,sway:14,alpha:.95},{kind:"firefly",n:12,el:6,size:2,vx:0,vy:0,sway:26,alpha:1}],
@@ -92,24 +92,4 @@ function atmos_lights(_rect) {
         var glow=clamp(.5+.6*sin((a.clock*m.sp+m.ph)*2.1),0,1);if(glow<.2)continue;
         atmosphere_source(m.x,m.y,34,fxp_ramp(6)[1],.55*glow,_rect);budget++;
     }
-}
-/// Haze bands of the light shafts in the air (emissive, additive, very faint; under every danger).
-function atmos_haze_draw() {
-    if(vfx_quality()==0 || !instance_exists(ObjectPlayer))return;
-    var prof=atmos_profile().shafts,s=atmos_shafts(),col=prof.col;
-    gpu_set_blendmode(bm_add);
-    for(var i=0;i<array_length(s);i++) {
-        var q=s[i],ux=lengthdir_x(1,q.ang),uy=lengthdir_y(1,q.ang),nx=-uy,ny=ux,len=prof.len;
-        // from the ground pool back towards the light (upper left), widening; brightest in the middle third
-        var bx=q.x,by=q.y,tx=q.x-ux*len,ty=q.y-uy*len,w0=q.w*.5,w1=q.w*1.1,a=prof.haze*q.k;
-        draw_primitive_begin(pr_trianglestrip);
-        draw_vertex_colour(bx+nx*w0,by+ny*w0,col,0);draw_vertex_colour(bx,by,col,a*.6);
-        draw_vertex_colour(tx+nx*w1,ty+ny*w1,col,0);draw_vertex_colour(tx,ty,col,a);
-        draw_primitive_end();
-        draw_primitive_begin(pr_trianglestrip);
-        draw_vertex_colour(bx-nx*w0,by-ny*w0,col,0);draw_vertex_colour(bx,by,col,a*.6);
-        draw_vertex_colour(tx-nx*w1,ty-ny*w1,col,0);draw_vertex_colour(tx,ty,col,a);
-        draw_primitive_end();
-    }
-    gpu_set_blendmode(bm_normal);draw_set_alpha(1);
 }

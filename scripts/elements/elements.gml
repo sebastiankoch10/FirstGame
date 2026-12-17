@@ -254,12 +254,6 @@ function element_clouds_draw() {
     paint_points_end();paint_end();
     gpu_set_blendmode(bm_normal);draw_set_alpha(1);draw_set_color(c_white);
 }
-/// Small cloud as the sign of an element in the HUD (five points in its colours, no symbol).
-function element_cloud_icon(_x,_y,_el,_scale=1) {
-    var c1=element_color(_el,1),c2=merge_color(element_color(_el,2),c_white,.5),t=current_time/1000;
-    for(var k=0;k<6;k++){var a=k*60+t*30*((k mod 2)*2-1),rr=(2+2.4*frac(k*.618+.3))*_scale;draw_set_color(k mod 3==0 ? c2 : c1);draw_rectangle(round(_x+lengthdir_x(rr,a)),round(_y+lengthdir_y(rr,a)),round(_x+lengthdir_x(rr,a))+1,round(_y+lengthdir_y(rr,a))+1,false);}
-    draw_set_color(c_white);
-}
 function element_drop(_x,_y,_el=-1,_big=false,_value=1,_xp=1) {
     var c=instance_create_layer(_x,_y,"Instances",ObjectElementParticle);
     element_particle_setup(c,_el<0 ? element_roll() : _el,_big,_value,_xp);

@@ -318,7 +318,6 @@ function effects_draw() {
 global.enemy_cull={left:-1000000000,top:-1000000000,right:1000000000,bottom:1000000000};
 global.enemy_shadow_spr=-2;global.enemy_shadow_col=make_color_rgb(5,10,20);
 function enemy_cull_step() {global.enemy_cull=combat_view_rect(-96);global.enemy_shadow_spr=-2;} // shadow sprite: looked up by the first enemy drawn
-function enemy_on_screen(_x,_y) {var r=global.enemy_cull;return _x>r.left && _x<r.right && _y>r.top && _y<r.bottom;}
 /// Outside the drawing area (global.enemy_cull: the view plus 96, where ObjectMonster Draw stops drawing) a plain walker
 /// thinks every second frame with a doubled step (user 15.12.2026: "ferne Gegner koennten seltener rechnen"): 0 = it rests
 /// this frame, 2 = it moves two frames' worth, 1 = every frame. ObjectMonster Step tests the area itself (cheap, most

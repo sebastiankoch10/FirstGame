@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, architektur, rendering, animation, performance]
-updated: 2026-12-15
+updated: 2026-12-17
 status: verbindlich als Zielarchitektur; Entscheidungen mit „Offen“ brauchen die Zustimmung des Nutzers
 ---
 # Technische Architektur
@@ -258,17 +258,7 @@ Trefferblitz (statt Farbmultiplikation), Kontur bzw. Randlicht zur Lesbarkeit de
 
 Alles optional und einzeln abschaltbar (Qualitätsstufen).
 
-**Ist seit 26.11. abends (Grafik-Overhaul):** Nachbearbeitung der Weltebene in `scripts/render_fx` mit drei Shadern:
-- `sh_fx_bright`: Helligkeitsauszug, viertel Auflösung, 4 Abtastungen je Bildpunkt; kein einzelnes helles Pixel geht verloren.
-- `sh_fx_blur`: trennbarer Weichzeichner.
-- `sh_fx_composite`: Hitzeflimmern, Druckwellen, Farbversatz, Tiefenunschärfe, Glühen, Farbgebung, Vignette.
-
-Ablauf in `ObjectController` Draw End:
-1. Weltebene zeichnen.
-2. `fx_post_world()` kopiert die Weltfläche, bearbeitet sie und schreibt sie zurück.
-3. Danach folgt die Lesbarkeitsebene (Warnungen, Gefahren), unbearbeitet.
-
-Rückfall: Sind die Shader nicht kompiliert, entfällt die Nachbearbeitung.
+**Ist (17.12.2026):** Die Nachbearbeitung der Weltebene des 2D-Levels (`fx_post_world` in `scripts/render_fx`, Shader `sh_fx_bright`, `sh_fx_blur`, `sh_fx_composite`; seit 26.11.) lief nur ohne 3D-Welt und ist entfernt; `sh_fx_blur` bleibt. Im 3D-Level bearbeitet `w3_present` (Shader `sh_w3_post`) nur die 3D-Fläche mit Tiefenunschärfe und Vignette; Glühen, Hitzeflimmern, Druckwellen, Farbversatz und Farbumschlag fehlen dort ([[Bugs & Ideen]] „Reste des 2D-Walds“). Die Lesbarkeitsebene (Warnungen, Gefahren) bleibt unbearbeitet.
 
 ### R5: 3D-Welt je Level (Entscheidung 05.12.2026, Nutzer; Umsetzung läuft)
 - **Ziel:** Die Welt eines Levels wird echtes 3D, alles andere bleibt 2D-Pixel ([[Visuelles Leitbild & Animation]] 4.3). Schalter je Level (`world3d` in der Level-Definition); Level ohne ihn bleiben unverändert.

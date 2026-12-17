@@ -1,6 +1,6 @@
 ---
 tags: [system, talente]
-updated: 2026-12-16
+updated: 2026-12-17
 ---
 # Talente
 
@@ -13,7 +13,7 @@ Datengetriebene Talentbäume mit drei Knotengrößen; seit 15.12.2026 ein Netz j
   - Regeln (seit 15.12. über das Netz): `talent_net` (Netz der Klasse aus `talent_net_data`, zwischengespeichert), `talent_node_block_reason`, `talent_node_learn`, `talent_node_refund_block_reason`, `talent_node_refund`, `talent_net_sync` (leitet die Ränge ab), `talent_net_path` und `talent_learn_to` (kürzester Weg zu einem Knoten; für Bots, Voreinstellungen und Review). `talent_block_reason`, `talent_invest`, `talent_refund_block_reason` und `talent_refund` arbeiten je Talent auf seinem nächsten bzw. letzten Knoten; `talent_stat`
   - Wirkung: `talent_equipment_apply`; Bereich eines Knotens auf dem Feld: `talent_area` (Kampf, Magie, Bewegung, Überleben)
   - Große Knoten (`big:true`, `hits:[…]`, `cost`): `*_core` (2 Ränge, `fx:{weapon_hit:1}`, Hits 2–3) und `*_flow` (1 Rang, `fx:{weapon_flow:1}`, Hits 4–6). `weapon_hits_unlocked()` liefert 1–3 bzw. 6 (Altmodus immer 4); `weapon_seq_advance` (nächster Hit; mit `*_flow` einmal 1–6, dann Schleife 4-5-6), `weapon_seq_break` (Schaden setzt auf 1 zurück, Aufruf in `player_receive_damage`). Seit 02.12. meldet `weapon_seq_advance` den Kombo-Abschluss (höchster freigeschalteter Hit) an `spell_event_combo` ([[Zauber & Passiva]]). Gelesen in `class_weapon_auto_step` und `master_combat`.
-  - `talent_big_definitions` (aus den Definitionen abgeleitet), `talent_is_big`, `talent_big_for_hit(k)` (Knoten, dem Hit k gehört), `talent_core_id` (erster großer Knoten)
+  - `talent_big_definitions` (aus den Definitionen abgeleitet), `talent_big_for_hit(k)` (Knoten, dem Hit k gehört), `talent_core_id` (erster großer Knoten)
   - Bots: `talent_bot_invest(_mixed)` (seit 15.12. entlang des Netzes: zuerst die großen Knoten in ihrer Reihenfolge über den kürzesten Weg, dann Werte der Klasse; mit `_mixed` abwechselnd Klasse und Allgemein, so die Spielstand-Simulation)
   - Testhilfe: `dev_cheat_points` in `scripts/gameplay` gibt Punkte für die laufende Sitzung und nimmt sie mit einem Respec wieder zurück (nie gespeichert).
 - `scripts/talent_v3/talent_v3.gml` (seit 29.11., Oberfläche): `talent_menu_layout`, `tv3_nodes` (seit 15.12. die Knoten des Netzes, gleichmäßig ins Feld skaliert: `tv3_net_scale`, `tv3_net_point`, Kompass `tv3_hub`), `tv3_node_state`, `talent_map_step`, `tv3_action`, `talent_map_draw`, `tv3_info_draw` (Fenster des Knotens am Feldrand, seit 06.12.), `talent_bar_draw` (Leiste unter dem Feld, seit 06.12.), `tv3_preview_draw` (Live-Vorschau), Ring der Elemente am großen Knoten (`tv3_radial_*`). `talent_menu_step` in `talents.gml` schließt den Ring mit Esc.
@@ -45,7 +45,7 @@ Datengetriebene Talentbäume mit drei Knotengrößen; seit 15.12.2026 ein Netz j
 - **Oberfläche (`scripts/talent_v3`):** Radien seit 03.12. 20 / 13 / 6 (groß, mittel, klein; vorher 18 / 12 / 8 bzw. 19 / 12 / 7), mittlere Knoten mit eigenem Ring; die Knoten werden je Klasse und Feldgröße einmal berechnet (`global.tv3_layout`; seit 15.12. aus dem Netz statt aus einem Raster).
 
 ## Bedienung und Vorschau (seit 29.11., sechster Auftrag)
-- `talent_refund_block_reason`, `talent_refund` (`scripts/talents`): ein Rang zurück, Punkt erstattet; verweigert, solange ein erlernter Knoten ihn braucht. Seit 15.12. je Knoten: verweigert, wenn sonst ein erlernter Knoten die Verbindung zum Kompass verlöre oder ein späterer großer Knoten ihn braucht.
+- `talent_refund` (`scripts/talents`): ein Rang zurück, Punkt erstattet; verweigert, solange ein erlernter Knoten ihn braucht. Seit 15.12. je Knoten: verweigert, wenn sonst ein erlernter Knoten die Verbindung zum Kompass verlöre oder ein späterer großer Knoten ihn braucht.
 - `talent_big_reached` gilt erst bei vollen Rängen; `weapon_element()` liest dieselbe Regel.
 - `scripts/talent_v3`: `talent_map_step` (Linksklick lernt, Rechtsklick verlernt; ein weiterer Klick auf einen fertigen großen Knoten öffnet den Ring der Elemente, `tv3_radial_elements`/`tv3_radial_pos`: Klick auf ein erworbenes schaltet, ein neues braucht einen zweiten Klick für den Preis; Esc schließt zuerst den Ring; mit K54 entfernt, seit K59 zurück), `tv3_info_draw` (seit 06.12. Fenster am Feldrand statt Karte am Knoten; Abschnitt „Seit 06.12.2026“), `tv3_preview_step`, `tv3_preview_draw` (Live-Vorschau in eigener Surface 480 × 270, im Fenster unter dem Text). Das Feld nutzt die ganze Breite.
 - `master_hit_shape` (`scripts/master_combat`): eine Tabelle für Reichweite, Winkel, Schaden und Welle der Auto-Hits 4–6, gelesen von Spiel und Vorschau; seit 09.12. nur noch für den Schwertmeister (die Samurai nimmt `heavy_shape`, `scripts/samurai_heavy`).

@@ -36,11 +36,6 @@ function weapon_element_apply(_pl) {
     var d=weapon_element_def(we);if(!is_struct(d))return;
     _pl.weapon_haste+=d.haste;_pl.weapon_damage_mult*=1+d.dmg;
 }
-/// Element colour of the weapon effects (slash edge, projectile trail); -1 keeps the plain look (Leitbild G16).
-function weapon_element_vfx() {
-    if(!instance_exists(ObjectPlayer) || !variable_instance_exists(ObjectPlayer,"weapon_element") || ObjectPlayer.weapon_element<0)return -1;
-    return element_vfx(ObjectPlayer.weapon_element);
-}
 /// Colour of the weapon effects of the classes with a weapon (user 03.12.2026: hits "grau wie von einer Waffe", the
 /// element of the node that owns the hit colours them): steel without an element, otherwise the element's palette.
 /// _tone 0 dark, 1 middle, 2 light (like vfx_palette).

@@ -17,7 +17,7 @@ function player_artpack_sprite(_name) {
 /// the drawing. Since 03.12.2026 (user order 02.12.) the Schwertmeister is the hero with the morning star ("hero") and the
 /// Arkanistin the design with her fox ("arcanist"), both by Codex (import: tests/tools/characters/import_codex_figures.py);
 /// Waldlaeufer and Samurai are the figures of 29.11. (import_character_models.py, import_samurai.py). The old swordsman
-/// and mage sprites stay in the project until the user has seen the new figures.
+/// and mage sprites are removed (mage 10.12., swordsman 17.12.2026).
 function player_actor(_class) {return _class=="Mage" ? "arcanist" : (_class=="Ranger" ? "ranger" : (_class=="Samurai" ? "samurai" : "hero"));}
 /// True when the figure has its own pose sheet for auto hit _k (1-9): hero, Arkanistin and Samurai (her heavy hits,
 /// 07.12.2026) for every hit, Waldlaeufer for 7-9 (his hits 1-6 play the three attack poses by chain stage).

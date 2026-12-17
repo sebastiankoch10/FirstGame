@@ -1,6 +1,6 @@
 ---
 tags: [system, elemente, progression]
-updated: 2026-12-15
+updated: 2026-12-17
 ---
 # Elemente
 
@@ -20,7 +20,7 @@ Elementarpartikel ersetzen seit 28.11. die Münzen: Ein Partikel gibt beim Aufsa
 - `objects/ObjectElementParticle`: bleibt technisch das Pickup (Culling, Magnet, Telemetrie unverändert). `Create_0` macht daraus einen Partikel (`element`, `elem_value`, `elem_big`, Sprite `spr_elem_<id>`); `Step_0` fliegt Boss-Partikel im Bogen aus (`burst_time`); `Collision_ObjectPlayer` bucht Erfahrung (`xp_value`) und Element.
 - `objects/ObjectMonster/Step_0`: Der Partikel entsteht vor dem Todeseffekt, damit der Körper in das Element seines Partikels zerfällt.
 - `scripts/level_worlds`: Feld `elements` je Level (Gewichte der dominanten Elemente). Verteilung je Level: unten „Je Level“.
-- `scripts/weapon_elements/weapon_elements.gml`: Elementarversionen des Waffenkerns (`weapon_element_definitions`, `weapon_element`, `weapon_element_apply`, `weapon_element_hit`, `weapon_element_vfx`). Das Element ist die aktive Version des Knotens, der den Hit besitzt (`talent_big_active`, seit K59 wieder gekauft aus dem Konto, [[Talente]]). Seit K54: Wind, Erde, Licht und Dunkelheit spielen auf der Waffe den Archetyp der Formen (`fm_el_hit`, [[Zauber & Passiva]]). Die Fusion zweier Elemente auf einem Knoten (K54–K58, `rx_fused_pair` je Waffentreffer) ist entfernt.
+- `scripts/weapon_elements/weapon_elements.gml`: Elementarversionen des Waffenkerns (`weapon_element_definitions`, `weapon_element`, `weapon_element_apply`, `weapon_element_hit`). Das Element ist die aktive Version des Knotens, der den Hit besitzt (`talent_big_active`, seit K59 wieder gekauft aus dem Konto, [[Talente]]). Seit K54: Wind, Erde, Licht und Dunkelheit spielen auf der Waffe den Archetyp der Formen (`fm_el_hit`, [[Zauber & Passiva]]). Die Fusion zweier Elemente auf einem Knoten (K54–K58, `rx_fused_pair` je Waffentreffer) ist entfernt.
   - **Glutkern (Feuer):** +50 % Schaden, −22 % Tempo; Treffer entzünden, jeder vierte Treffer explodiert (Radius 72, 60 %), höchstens alle 0,35 s. Der Brand zählt für die Waffe, zeigt aber keine Tick-Zahlen (`burn_quiet`).
   - **Frostkern (Eis):** −10 % Schaden; Treffer unterkühlen, der dritte friert 1,2 s ein (danach 3,5 s kein erneutes Einfrieren), ein Treffer auf Gefrorene zersplittert sie mit doppeltem Schaden. Bosse werden nur leicht verlangsamt, nie eingefroren.
   - **Sturmkern (Blitz):** +8 % Tempo, −20 % Schaden; ein Treffer springt auf bis zu zwei weitere Gegner im Umkreis von 150 px über (55 % und 35 %), höchstens eine Kette alle 0,12 s.

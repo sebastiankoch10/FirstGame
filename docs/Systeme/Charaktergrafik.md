@@ -1,6 +1,6 @@
 ---
 tags: [system, grafik, charaktere]
-updated: 2026-12-15
+updated: 2026-12-17
 ---
 # Charaktergrafik
 
@@ -52,7 +52,7 @@ Nutzer: alle neuen Optiken in jedem Level, je Klasse neben der bisherigen wählb
 
 ## Wichtige Dateien
 - **Sprites:** `spr_fg_<actor>_<zustand>_<richtung>`
-  - Actor `swordsman` (unbenutzt), `ranger` aus diesem Import; `hero`, `arcanist` mit Fuchs `fox` und `samurai` von Codex (unten). Der Actor `mage` ist seit 10.12. entfernt.
+  - Actor `ranger` aus diesem Import; `hero`, `arcanist` mit Fuchs `fox` und `samurai` von Codex (unten). Die alten Actors `mage` und `swordsman` sind seit 10.12. bzw. 17.12. entfernt (Quellen bleiben unter `FirstGame_ArtPack/characters/`).
   - 15 Zustände: `idle`, `walk` 8, `run` 8, `turn`, `attack1`–`attack3`/`attack4`, `jump` 3, `fall` 2, `landing`, `hurt` 3, `dodge`, `dive`, `slide`, `death` 5. Bildzahlen wie bei den alten Figuren.
   - Gezeichnet sind die fünf Richtungen `down`, `down_left`, `left`, `up_left`, `up`; `right`, `down_right`, `up_right` werden beim Zeichnen gespiegelt.
   - Zelle 160 × 160, Ursprung 80/145, Füße auf Zeile 144, Standhöhe 80 px, 24 Farben je Klasse, harte Transparenz. 230 Sprites, 775 Bilder.

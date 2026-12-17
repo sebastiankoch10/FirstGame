@@ -194,7 +194,6 @@ function talent_big_definitions() {
     if(is_undefined(out)){out=[];var d=talent_definitions();for(var i=0;i<array_length(d);i++)if(variable_struct_exists(d[i],"big"))array_push(out,d[i]);}
     return out;
 }
-function talent_is_big(_id) {var d=talent_find(_id);return is_struct(d) && variable_struct_exists(d,"big");}
 function talent_big_find(_id) {var d=talent_big_definitions();for(var i=0;i<array_length(d);i++)if(d[i].id==_id)return d[i];return undefined;}
 /// Large node of the current class that owns auto hit _k ("" if none): hits 1-3 the first node, 4-6 the second.
 function talent_big_for_hit(_k) {
@@ -445,12 +444,6 @@ function talent_invest(_id) {
     var g=talent_group_nodes(_id);
     for(var i=0;i<array_length(g);i++)if(talent_node_block_reason(g[i].id)=="")return talent_node_learn(g[i].id);
     return false;
-}
-/// "" when one rank of talent _id can be taken back (one of its learned nodes), otherwise a readable German reason.
-function talent_refund_block_reason(_id) {
-    var g=talent_group_nodes(_id),why="Nicht erlernt";
-    for(var i=array_length(g)-1;i>=0;i--)if(talent_node_learned(g[i].id)){var w=talent_node_refund_block_reason(g[i].id);if(w=="")return "";why=w;}
-    return why;
 }
 /// Take one rank of talent _id back: its last learned node that can go.
 function talent_refund(_id) {

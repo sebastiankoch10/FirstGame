@@ -38,11 +38,6 @@ function style_ramp(_el,_side=0) {
     }
     return cache[k];
 }
-/// Class colour (only for the interface, companions and auras; attacks are steel or element, rule 8.2).
-function style_class_color(_cls) {
-    switch(_cls){case "Mage":return make_color_rgb(176,122,255);case "Ranger":return make_color_rgb(143,208,106);case "Samurai":return make_color_rgb(108,140,255);}
-    return make_color_rgb(232,184,74); // Held (Sword)
-}
 /// Element of an effect kind (impacts, projectiles, status): fire, ice, lightning, arcane; arrows, blades and wands
 /// without an element are steel (K40: the neutral hit).
 function style_kind_element(_kind) {

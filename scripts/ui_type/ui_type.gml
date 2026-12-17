@@ -23,4 +23,3 @@ function ui_text_ext(_x,_y,_t,_sep,_w,_s=1) {
 function ui_text_w(_t,_s=1) {draw_set_font(ui_font_for(_s));return string_width(_t)*ui_mul_for(_s);}
 function ui_text_h(_t,_s=1) {draw_set_font(ui_font_for(_s));return string_height(_t)*ui_mul_for(_s);}
 function ui_text_ext_h(_t,_sep,_w,_s=1) {draw_set_font(ui_font_for(_s));var m=ui_mul_for(_s);return string_height_ext(_t,ui_sep(_sep,_s),_w*_s/m)*m;}
-function ui_text_ext_w(_t,_sep,_w,_s=1) {draw_set_font(ui_font_for(_s));var m=ui_mul_for(_s);return string_width_ext(_t,ui_sep(_sep,_s),_w*_s/m)*m;}

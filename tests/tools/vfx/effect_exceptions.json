@@ -41,11 +41,6 @@
    "status": "bleibt",
    "grund": "Licht, Wetter, Nachbearbeitung"
   },
-  "atmos_fx.atmos_haze_draw": {
-   "max": 2,
-   "status": "bleibt",
-   "grund": "Licht, Wetter, Nachbearbeitung"
-  },
   "atmosphere.boss_direction_draw": {
    "max": 2,
    "status": "bleibt",
@@ -98,11 +93,6 @@
   },
   "dragon_ultimate.dult_banner_one": {
    "max": 2,
-   "status": "bleibt",
-   "grund": "Balken, HUD, Menü, Schrift"
-  },
-  "elements.element_cloud_icon": {
-   "max": 1,
    "status": "bleibt",
    "grund": "Balken, HUD, Menü, Schrift"
   },
@@ -380,11 +370,6 @@
    "max": 4,
    "status": "Einbau offen",
    "grund": "flaeche, einschlag, kernblitz, ring_nova, Bausteine"
-  },
-  "render_fx.fx_post_world": {
-   "max": 2,
-   "status": "bleibt",
-   "grund": "Licht, Wetter, Nachbearbeitung"
   },
   "render_fx.fx_soft_sprite": {
    "max": 1,
@@ -687,11 +672,6 @@
    "max": 1,
    "status": "bleibt",
    "grund": "Spiegelung, Nebelbank in der Breite"
-  },
-  "render_fx.fx_post_world": {
-   "max": 1,
-   "status": "bleibt",
-   "grund": "Schatten, Welt, Licht, Umriss"
   },
   "spell.spell_fusion_pair_icon": {
    "max": 1,

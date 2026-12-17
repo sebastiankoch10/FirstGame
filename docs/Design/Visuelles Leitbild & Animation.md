@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, grafik, animation, referenz]
-updated: 2026-12-15
+updated: 2026-12-17
 status: verbindlich (Fachgebiet Art Direction, Darstellung, Animationsqualität)
 ---
 # Visuelles Leitbild & Animation
@@ -388,7 +388,7 @@ Wo echte neue Pixel-Grafik nötig wäre (z. B. eigene Lichtseiten-Schattierung, 
 ### 7.4 Ist-Stand (26.11. abends, Abschluss 27.11.)
 - **27.11. (Nutzer):** Das Schaustück gefällt, die Richtung ist bestätigt. Das ist keine künstlerische Abnahme einzelner Inhalte; die Review-Einträge des Schaustücks sind zurückgezogen. Das Ausrollen ist beendet und läuft nicht automatisch weiter. Zauber und Passiva sowie Gegner-, Miniboss- und Bossangriffe samt Gefahrenflächen sind herausgelöst und kommen als eigene Aufträge. Offenes: [[Roadmap & Vertical Slice]] 14–16.
 - **Grundlage umgesetzt:**
-  - `scripts/render_fx` mit den Shadern `sh_fx_bright`, `sh_fx_blur` und `sh_fx_composite`;
+  - `scripts/render_fx` mit den Shadern `sh_fx_bright`, `sh_fx_blur` und `sh_fx_composite` (die Nachbearbeitung des 2D-Levels ist seit 17.12. entfernt, [[Rendering & Pixelraster]]);
   - `scripts/fx_particles` (gemeinsames Partikelsystem), `scripts/atmos_fx` (Atmosphäre), `scripts/fx_attacks` (Angriffsdekor);
   - verstärkbares Licht in `atmosphere_draw`.
 - **Schaustück** (Richtung bestätigt 27.11.): Drachen-Feueratem im Wald mit neu gestalteter Gefahrenfläche (`vfx_beam_fire_hd`), Feuerball (Schwertmeister), Kettenblitz (Arkanistin), Eisball (Waldläufer), Schwertmeister mit den Figuren-Effekten (`scripts/fx_character`, Shader `sh_fx_char`), Licht und Atmosphäre der drei Level.

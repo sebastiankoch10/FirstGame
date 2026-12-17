@@ -19,7 +19,7 @@ What the tool corrects (findings of 29.11.2026):
   - Hard alpha (50 %), nothing left in transparent pixels.
 The feet stay on line 144 of the 160 x 160 cell (origin 80/145, like before). Horizontal placement is Codex's.
 
-Result: spr_fg_<actor>_<state>_<direction> for actor swordsman, ranger (mage removed 10.12.2026); 15 states in five
+Result: spr_fg_<actor>_<state>_<direction> for actor ranger (mage removed 10.12.2026, swordsman 17.12.2026); 15 states in five
 directions. The evade tiers of the delivery (bewegungsstufen/) are not imported (user decision 29.11.2026: no mechanic
 yet).
 
@@ -41,8 +41,9 @@ CELL, FOOT_LINE, ORIGIN, STAND = 160, 144, (80, 145), 80
 DRAWN = ("down", "down_left", "left", "up_left", "up")
 STATES = ("idle", "walk", "run", "turn", "attack1", "attack2", "attack3", "attack4", "jump", "fall", "landing", "hurt",
           "dodge", "dive", "slide", "death")                       # row order of the storyboards
-MODELS = (("schwertmeister", "swordsman", "swordsman"), ("waldlaeufer", "ranger", "ranger"))  # the Arkanistin of this delivery
-# (spr_fg_mage_*) was replaced by Codex' figure spr_fg_arcanist_* (import_codex_figures.py) and removed on 10.12.2026
+MODELS = (("waldlaeufer", "ranger", "ranger"),)  # the Arkanistin (spr_fg_mage_*) and the Schwertmeister (spr_fg_swordsman_*) of
+# this delivery were replaced by Codex' figures spr_fg_arcanist_* and spr_fg_hero_* (import_codex_figures.py) and removed
+# on 10.12. and 17.12.2026
 DENSITY_TOLERANCE = 0.10      # storyboard scale is used while it agrees with the pixel density within 10 %
 # Frames whose scale neither the storyboards nor the pixel density can give, set by eye (29.11.2026):
 # the ranger's back view dodge was drawn on a sheet of its own with coarser pixels; Codex fitted its frames and the
