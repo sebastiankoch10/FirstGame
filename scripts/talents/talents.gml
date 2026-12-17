@@ -30,7 +30,7 @@ function talent_definitions() {
         // Movement (order 28.11.): jump and dodge improve through talents, not at a point in the run. New, untested values.
         {id:"g_leap",tree:"general",name:"Weiter Sprung",icon:"icon_v2_203",col:0,row:3,max:3,req:[["g_breath",1]],fx:{jump_pct:.06,land_pct:.08},desc:"+{jump_pct}% Sprungweite. Erholung nach Landung und Rolle {land_pct}% kuerzer."},
         {id:"g_roll",tree:"general",name:"Gewandte Rolle",icon:"icon_v2_204",col:2,row:3,max:3,req:[["g_breath",1]],fx:{dodge_pct:.06},desc:"+{dodge_pct}% Ausweichdistanz."},
-        // ---------- Schwertmeister: Nahkampf, Bewegung, kontrollierte Flaechen ----------
+        // ---------- Held (Sword): Nahkampf, Bewegung, kontrollierte Flaechen ----------
         {id:"s_edge",tree:"Sword",name:"Klingenschaerfe",icon:"icon_v2_116",col:0,row:0,max:3,req:[],fx:{sword_dmg_pct:.06},desc:"Schwertkette +{sword_dmg_pct}% Schaden."},
         // Large nodes (order 29.11.2026, second version): the only nodes that change the auto hit and the only ones that take
         // an element (bought with particles, scripts/elements). They cost talent points like every node.

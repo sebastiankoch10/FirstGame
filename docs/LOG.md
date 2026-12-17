@@ -4,6 +4,11 @@ updated: 2026-12-17
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-17 · Claude · Offene Punkte, Teil 3: alter Klassenname
+- „Schwertmeister“ heißt in der Doku, wo sie den heutigen Stand beschreibt, „Held“ (Tabellen der Hits, Entladungen und Talente in [[Progression & Builds]], Systemnotizen, Code-Kommentare); Leitbild und [[Klassen]] nennen die Figur `hero` statt `swordsman`. Datierte Geschichte (25.11.–03.12.) und Messungen von damals behalten den alten Namen.
+- Dateien: [[Leitbild]], [[Klassen]], [[Progression & Builds]], [[Fähigkeiten, VFX & Audio]], [[Boss-Testmodus]], [[Charaktergrafik]], [[Klassen & Startwaffen]], [[Spieler & Bewegung]], [[Talente]], [[Bugs & Ideen]]; Kommentare in `scripts/master_combat`, `scripts/talents`, `objects/ObjectPlayer/Create_0.gml`.
+- Tests: Kompilieren PASS; docs und anchors PASS.
+
 ### 2026-12-17 · Claude · Offene Punkte, Teil 2: Aufräumen
 - Nach dem Auftrag vom 12.12. (nur Totes): 11 tote Funktionen (u. a. `fx_post_world`, `atmos_haze_draw`, `w3_flat`, `weapon_element_vfx`), die Shader `sh_fx_bright` und `sh_fx_composite` und die 75 alten Sprites `spr_fg_swordsman_*` entfernt; `fx_step` leert die Hitzeliste, die seit dem 3D-Wald niemand mehr leerte. Es bleiben fünf tote Funktionen, deren letzten Aufruf erst Codex' offene K68-Arbeit entfernt (Prüfer `qa`: `vfx_pillar_draw` ist im versionierten `spell_v2` noch aufgerufen), und `bc_closing_waves` (Baustein aus [[Boss-Design]] A3).
 - Dateien: 12 Skripte, `ObjectController` Draw End, `ObjectMonster` Draw (Kommentar), `FirstGame.yyp`, `tests/tools/characters/import_character_models.py`, `tests/tools/assets/ide_folders.py`, `tests/tools/vfx/effect_exceptions.json`, Doku (Systemnotizen, [[Technische Architektur]], [[Bugs & Ideen]]).

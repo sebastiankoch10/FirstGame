@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, klassen]
-updated: 2026-12-13
+updated: 2026-12-17
 status: verbindlich (Fachgebiet Spielerklassen)
 ---
 # Klassen
@@ -82,7 +82,7 @@ Abnahme nach [[Qualitätsstandard]]:
 
 ## 3. Klassenprofile (nur Besonderheiten)
 
-### Held (`Sword`, früher Schwertmeister, Figur `swordsman`; davor „Schwertkämpfer“)
+### Held (`Sword`, Figur `hero`; bis 03.12. Schwertmeister mit Figur `swordsman`, davor „Schwertkämpfer“)
 - **Name seit 03.12.2026 (Nutzer):** „Den Schwertmeister gibt es nicht mehr, das ist jetzt der Held.“ Im Spiel heißt die Klasse „Held“; der Klassenschlüssel `Sword` bleibt. Was unten noch vom Schwertmeister spricht (Startwaffe, Aussehen, Soll vom 25.11.), ist Geschichte; es gelten der Held mit Morgenstern und seine Hits weiter unten.
 - **Wird ersetzt (Nutzer 02.12.2026):** durch einen Helden mit Morgenstern (Kugel mit Stacheln an einer Kette), neue Figur und neue Auto-Hits 1–9 („da möchte ich coole“). Der Klassenschlüssel `Sword` bleibt. Codex entwirft und zeichnet (Antwort des Nutzers auf die Rückfrage: Codex-Bilder sind besser als vom Agenten gezeichnete), Auftrag: `FirstGame_ArtPack/characters/AUFTRAG_CODEX_HELD_UND_FUCHS_2026-12.md`. Am 03.12. wählte der Nutzer Entwurf 1; Konzept- und Aktionsbögen liegen in `FirstGame_ArtPack/characters/held_fuchs_2026-12/`. **Seit 03.12. im Spiel** (Bewegung und Hits 1–9 aus den Bögen von Codex, [[Charaktergrafik]]); künstlerisch nicht abgenommen. Die alte Figur ist nicht mehr im Spiel.
 - **Held mit Morgenstern, neu (Nutzer 08.12.2026, Spieltest 34; Entwurf des Agenten, der Nutzer will ihn nicht durchsprechen):** Soll; gebaut wird nach der Lieferung von Codex (`FirstGame_ArtPack/characters/AUFTRAG_CODEX_MORGENSTERN_KETTE_2026-12.md`). Bis dahin gilt im Spiel der Stand vom 03.12.

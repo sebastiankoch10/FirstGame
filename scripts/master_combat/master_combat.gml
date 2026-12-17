@@ -15,7 +15,7 @@ function master_sword_start(_target) {
     master_sword_step();
 }
 /// The chain is the attack timeline "sword_chain" on the owner's clock sword_combo_clock (cursor sword_combo_event).
-/// Only the Schwertmeister plays it; the Samurai strikes heavy single hits since 07.12.2026 (scripts/samurai_heavy).
+/// Only the hero (class Sword) plays it; the Samurai strikes heavy single hits since 07.12.2026 (scripts/samurai_heavy).
 function master_sword_step() {
     var tl=atl_get("sword_chain");
     while(atl_due(tl,sword_combo_event,sword_combo_clock)) {
@@ -64,7 +64,7 @@ function master_sword_step() {
 /// of the talent screen; the picture of the hit is its band (scripts/hit_bands).
 function master_hit_shape(_k,_radius,_span) {
     var s={radius:_radius,span:_span,mult:1,wave:0,wave_mult:0,light:0};
-    // Schwertmeister: whirl, wave, storm finale (the Samurai strikes heavy hits since 07.12.2026, scripts/samurai_heavy)
+    // Hero (class Sword): whirl, wave, storm finale (the Samurai strikes heavy hits since 07.12.2026, scripts/samurai_heavy)
     if(_k==4){s.span=180;s.radius*=1.08;s.mult=1.5;s.light=220;}
     if(_k==5){s.mult=1.3;s.wave=95;s.wave_mult=.6;}
     if(_k==6){s.span=180;s.radius*=1.25;s.mult=1.4;s.wave=135;s.wave_mult=.8;s.light=260;}

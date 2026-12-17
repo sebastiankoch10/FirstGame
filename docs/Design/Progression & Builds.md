@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, progression, talente, ausruestung]
-updated: 2026-12-16
+updated: 2026-12-17
 status: verbindlich (Fachgebiet Progression); Talent- und Ausrüstungsteil bis 24.11. unter DESIGN/TALENTS_AND_EQUIPMENT.md
 ---
 # Progression & Builds
@@ -225,7 +225,7 @@ Zwei Aufträge am selben Tag. Der erste setzte das Menü von Codex um (`FirstGam
 
 | Klasse | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|
-| Schwertmeister | Hieb | Rückhieb | Schwerer Hieb | Rundumhieb | Wellenhieb | Sturmfinale |
+| Held | Hieb | Rückhieb | Schwerer Hieb | Rundumhieb | Wellenhieb | Sturmfinale |
 | Arkanistin | Sternenbolzen | Sternensichel | Glyphenkreis | Sternenorb | Sternenfächer | Supernova |
 | Waldläufer | Pfeil | Dreierschuss | Fünferfächer | Pfeilhagel | Siebenerfächer | Sturmhagel |
 | Samurai | Schnitt | Stich | Fächer | Wirbel (seit 08.12.; vorher Doppelschnitt) | Gegenwirbel (vorher Durchstoß) | Sturmwirbel (vorher Fächersturm) |
@@ -335,7 +335,7 @@ Schreibweise: Rang 3, 6 und 9 jeweils A oder B. „Normale Gegner“ heißt ohne
 
 | Klasse | 7 | 8 | 9 |
 |---|---|---|---|
-| Schwertmeister | Doppelwelle | Kreuzhieb | Himmelsspalter (Schlag mit Erdwelle nach vorn) |
+| Held | Doppelwelle | Kreuzhieb | Himmelsspalter (Schlag mit Erdwelle nach vorn) |
 | Arkanistin | Sternenlanze (durchbohrt) | Doppelnova | Kometenfall |
 | Waldläufer | Durchschuss (durchbohrender Pfeil) | Neunerfächer | Sternenpfeil (zerbirst in Splitter) |
 | Samurai | ~~Iai~~ Blitzhieb (seit 08.12., Finale) | ~~Kreuzschnitt~~ Kreuzhieb | ~~Mondsichel~~ Mondkreis: Aufladen, Rundumschnitt, 5 s Schwertkreise |
@@ -344,7 +344,7 @@ Schreibweise: Rang 3, 6 und 9 jeweils A oder B. „Normale Gegner“ heißt ohne
 
 | Klasse | ohne Element | Feuer | Eis | Blitz |
 |---|---|---|---|---|
-| Schwertmeister | Klingensturm: 1 s Wirbel um dich | hinterlässt 3 s einen Brandring | friert normale Gegner 1,5 s ein | wirft sechs Blitze auf Gegner im Umkreis |
+| Held | Klingensturm: 1 s Wirbel um dich | hinterlässt 3 s einen Brandring | friert normale Gegner 1,5 s ein | wirft sechs Blitze auf Gegner im Umkreis |
 | Arkanistin | Arkane Welle: ein Ring läuft vom Körper nach außen | der Ring brennt nach | der Ring verlangsamt, Gefrorene zerspringen | ein Kugelblitz kreist 3 s um dich |
 | Waldläufer | Pfeilregen auf die dichteste Gruppe | der Boden brennt | ein Eisfeld bleibt | die Pfeile verketten |
 | Samurai | *entfällt seit 08.12.2026: die Ladungen führen in ihre Combos, das Finale verbraucht sie ([[Klassen]] 3)* | | | |
@@ -353,7 +353,7 @@ Schreibweise: Rang 3, 6 und 9 jeweils A oder B. „Normale Gegner“ heißt ohne
 
 | Klasse | ohne Element | Feuer | Eis | Blitz |
 |---|---|---|---|---|
-| Schwertmeister | Klingenkaiser: sechs Geisterschwerter kreisen 8 s und stoßen auf Gegner | Flammenschwert: ein riesiges Schwert fällt vom Himmel (3D), danach 5 s Feuerkreis | Frostritter: ein Ritter aus Eis kämpft 10 s neben dir | Donnerklinge: 8 s lang ruft jeder Auto-Hit einen Blitz auf sein Ziel |
+| Held | Klingenkaiser: sechs Geisterschwerter kreisen 8 s und stoßen auf Gegner | Flammenschwert: ein riesiges Schwert fällt vom Himmel (3D), danach 5 s Feuerkreis | Frostritter: ein Ritter aus Eis kämpft 10 s neben dir | Donnerklinge: 8 s lang ruft jeder Auto-Hit einen Blitz auf sein Ziel |
 | Arkanistin | Sternenstrahl: 6 s Strahl auf das stärkste Ziel | Drachenatem: 10 s Feuerstrahl wie der des Drachen, schwenkt durch den dichtesten Pulk | Frostsphäre: alles im großen Kreis friert 3 s ein und zerspringt dann (Bosse nicht) | Gewitterkrone: 8 s fallen Blitze nacheinander auf alles im Bild |
 | Waldläufer | Falke: Begleiter für 10 s, stößt auf Ziele | Phönix: fliegt 10 s Kreise und brennt alles darunter | Frostwolf: kämpft 10 s, jeder Biss verlangsamt | Sturmadler: 10 s Blitze aus der Luft |
 | Samurai | *entfällt seit 08.12.2026 (keine Makellos-Ladungen; [[Klassen]] 3)* | | | |
@@ -489,7 +489,7 @@ Maßgeblich ist `talent_definitions()` in `scripts/talents/talents.gml` (Stand 2
 | Baum | Kleine Knoten (Wert je Rang) |
 |---|---|
 | Allgemein | Zähigkeit (+6 Leben), Leichtfüßig (+3 % Tempo), Sammlerblick (+12 px), Schutzhaut (+0,4 Rüstung), Zweiter Atem (Rolle 0,1 s früher), Konzentration (−2 % Abklingzeit), Lebenskraft (+0,15 Leben/s), Glückstreffer (+2 % Krit), Weiter Sprung, Gewandte Rolle |
-| Schwertmeister | Klingenschärfe (+6 % Schaden), Weiter Schwung (+6 % Reichweite), Kampfrhythmus (+4 % Tempo), Eiserne Haltung (+0,5 Rüstung) |
+| Held | Klingenschärfe (+6 % Schaden), Weiter Schwung (+6 % Reichweite), Kampfrhythmus (+4 % Tempo), Eiserne Haltung (+0,5 Rüstung) |
 | Arkanistin | Arkane Macht (+1 Power), Weite Glyphen (+5 % Fläche), Arkaner Schild (4 % weniger Schaden), Zauberfluss (−3 % Abklingzeit), Elementarfokus (+5 % Elementarbonus) |
 | Waldläufer | Scharfe Spitzen (+8 % Schaden), Schnelle Sehne (+4 % Tempo), Falkenauge (+10 % Reichweite), Jägerinstinkt (+3 % Tempo), Präzision (+3 % Krit) |
 | Samurai | Geschliffene Klinge (+6 % Schaden), Langer Arm (+6 % Reichweite), Fließender Schritt (+4 % Tempo), Ruhige Mitte (+0,5 Rüstung) |

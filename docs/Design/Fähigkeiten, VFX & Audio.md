@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, vfx, audio, faehigkeiten, progression]
-updated: 2026-12-15
+updated: 2026-12-17
 status: verbindlich (Fachgebiet Fähigkeiten-Inszenierung, Effekte, visuelle Progression, Ton)
 ---
 # Fähigkeiten, VFX & Audio
@@ -135,7 +135,7 @@ Jeder Baustein für sich ist unscheinbar. Erst zusammen und zur selben Zeit wirk
 - **Grundangriffe:**
   - Waldläufer: physischer Pfeil (`vfx_arrow_shot`) mit Holzschaft, kleiner Stahlspitze, Naturfedern und nur einer feinen Bewegungsspur. Eine höhere Optikstufe der Waffe (derzeit nicht erreichbar, [[Progression & Builds]]) fügt eine silberne Spur hinzu, keine Elementfarbe. Einschlag als Splitter und Staub (physische Palette).
   - Arkanistin: Ihr Grundangriff ist mechanisch arkan, die arkane Optik ist also richtig.
-  - Schwertmeister: physische Hiebe, Seltenheit nur am Rand.
+  - Held: physische Hiebe, Seltenheit nur am Rand.
 - **Mehrphasige Spielerfähigkeiten** (G9): Vorführbeispiel sind Donnersiegel und Sonnenurteil, ohne Timing-Änderung.
   - Sammeln am Zielpunkt (`vfx_charge`), fallende Lichtsäule, Einschlag am Schadensereignis mit Licht nach Band (Basis Puls, Mittel Blitz, Endgame Blitz mit kurzer Aufhellung beim Siegel), danach Abklingen.
   - Schnelle automatische Angriffe bekommen keine künstliche Aufladung.
@@ -268,7 +268,7 @@ Grundregeln: [[Visuelles Leitbild & Animation]] 8. Sie gehen dieser Datei vor, w
 - Nichts ergänzt: Für Menü- und Bossstücke gibt es keine Quelle; laut Nutzerentscheidung vom selben Tag läuft im Wald durchgehend die Levelmusik.
 
 ### Effekte und Klänge vom 01.12.2026 (Nutzerauftrag; erste Fassungen des Agenten, Codex kann einzelne ersetzen)
-- **Eigener Effekt je Auto-Hit:** Was ein neuer Hit bringt, muss man sehen (Nutzer: „beim Doppelschnitt sieht man nicht, was man Neues bekommt“). Samurai: Stich als Lichtlanze, Fächer als drei gestaffelte Bögen, Doppelschnitt als Kreuz zweier Klingenspuren, Durchstoß als lange Lanze mit Spirale und Knall an der Spitze, Fächersturm als Kranz aus fünf Klingen. Schwertmeister: Rundumhieb als voller Kreis, Wellenhieb als fliegende Klingenwelle, Sturmfinale mit goldenen Strahlen. Arkanistin: Glyphe beim Sternenfächer. Waldläufer: Windfächer je Pfeil, Pfeile in den Himmel beim Sturmhagel.
+- **Eigener Effekt je Auto-Hit:** Was ein neuer Hit bringt, muss man sehen (Nutzer: „beim Doppelschnitt sieht man nicht, was man Neues bekommt“). Samurai: Stich als Lichtlanze, Fächer als drei gestaffelte Bögen, Doppelschnitt als Kreuz zweier Klingenspuren, Durchstoß als lange Lanze mit Spirale und Knall an der Spitze, Fächersturm als Kranz aus fünf Klingen. Held: Rundumhieb als voller Kreis, Wellenhieb als fliegende Klingenwelle, Sturmfinale mit goldenen Strahlen. Arkanistin: Glyphe beim Sternenfächer. Waldläufer: Windfächer je Pfeil, Pfeile in den Himmel beim Sturmhagel.
 - **Sonnenurteil als Wirbel** wie der Feuerstrahl des Drachen: Lichtsäule mit Kern, sich windende Stränge, ein Strom aus Pixeln, Funkenring am Boden.
 - **Splitterschild als Barriere** um die Figur (wie eine Frostrüstung): durchscheinende Kristallhülle, die mit der Ladung verblasst.
 - **Ab Rang 6** zeigen die Fähigkeiten ihre stärkste Effektstufe (großer Sprung).

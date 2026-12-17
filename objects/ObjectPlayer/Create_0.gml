@@ -31,7 +31,7 @@ switch (global.selected_character) {
         moveSpeed = 4.2;
         player_power = 1;
         break;
-    case "Samurai": // own base values since 30.11.2026: lighter and faster than the Schwertmeister, see weapon_definition
+    case "Samurai": // own base values since 30.11.2026: lighter and faster than the hero (class Sword), see weapon_definition
         max_hp = 104;
         moveSpeed = 3.4;
         player_power = 2;

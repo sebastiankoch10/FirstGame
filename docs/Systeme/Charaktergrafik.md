@@ -15,7 +15,7 @@ Zusätzlich seit 04.12. (Codex, K46): neun farbige Grafikquellen für Begleiter/
 
 **Seit 13.12. (K62, Agent): Figuren der Wesen als Tonkarten.** Die acht Wesen der Beschwörung (Eisenwächter, Lavakröte, Winterwolf, Donnerluchs, Sturmfalke, Sandwurm, Lichtkranich, Nachtrabe) zeichnet der Agent selbst (Nutzer 12.12.: kein Auftrag an Codex). `tests/tools/art/wesen/figs.py` baut jede Figur aus einfachen Formen und schattiert sie nach Regel (heller Kopf, Körperton, dunkler unterer Rand; dunkle Figuren mit hellem Rand); `build.py` schreibt die Tonkarten nach `scripts/wesen_figuren` (`--check` meldet einen veralteten Stand). Ein Kartenpixel ist ein Weltpixel, die Füße liegen in der letzten Zeile; `scripts/wesen` färbt mit der Rampe des Elements. Keine Sprites, keine acht Richtungen: zwei Bilder je Figur, gespiegelt nach Blickrichtung.
 
-Die vier Spielfiguren (Schwertmeister, Arkanistin, Waldläufer, seit 29.11. Samurai) als animierte Sprites in acht Blickrichtungen.
+Die vier Spielfiguren (Held, Arkanistin, Waldläufer, seit 29.11. Samurai) als animierte Sprites in acht Blickrichtungen.
 
 - **Seit 29.11. (Nutzerauftrag):** Die Figuren sind die Entwürfe von Codex (`FirstGame_ArtPack/characters/entwuerfe_2026-11/`). Die alten Figuren (`swordsmanv3`, `magev3`, `rangerv3`), die Vorschau vom 28.11. (`*v4`, Standbild) und das Ausrüstungs-Ebenensystem sind aus dem Projekt entfernt; die Quellgrafik bleibt im ArtPack, der Code in der Git-Historie.
 - **Waffe:** Teil der Zeichnung. Ausrüstung ist an der Figur nicht zu sehen und wirkt nur über Werte ([[Visuelles Leitbild & Animation]] 5.5a).

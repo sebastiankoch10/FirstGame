@@ -1,6 +1,6 @@
 ---
 tags: [system, klassen]
-updated: 2026-12-10
+updated: 2026-12-17
 ---
 # Klassen & Startwaffen
 
@@ -18,10 +18,10 @@ Drei Klassen mit eigener automatischer Startwaffe: Held (`Sword`, bis 03.12. Sch
   - Klasseneffekte (`class_effects_*`) tragen seit 10.12. nur Schaden, Zeitpunkte und Licht (`class_fx_burst`); ihr Bild sind die Bänder (`hb_class_hit`), nur der Stern der Hits 4, 6, 8 und 9 fliegt sichtbar auf seinem Bogen (`class_effects_draw`). Schüsse über `class_shot_draw`: der Bolzen der Arkanistin ist der `flug` des Technikbuchs in Stahl oder im Element des Hits (bis 10.12. Arkan), der Pfeil des Waldläufers bleibt per Code (`vfx_arrow_shot`), bis der Pfeil von Codex da ist; beide ziehen ein Band (`hb_trail_draw`, Element in `shot_vel`).
   - Auto-Hit → Zeitachse über `class_move_timeline` (Stufe, Körperdauer, Auslösezeitpunkt)
 - **Auto-Hits 1–6 (seit 29.11., zweite Fassung):** Jede Klasse startet mit Hit 1; die großen Talentknoten geben Hit 2–3 und 4–6 ([[Talente]]). Namen und Kurztexte: `weapon_moves(Klasse)`.
-  - Schwertmeister und Samurai: eine Kette spielt die freien Hits 1–3 (`sword_chain_limit`); mit dem zweiten Knoten spielen die folgenden Ketten 4–6 (`sword_chain_base` 3), bis Schaden sie zurücksetzt (`weapon_seq_abort` beendet die laufende Kette nach dem aktuellen Hieb). Zeitachse `sword_chain`. **Samurai seit 07.12.: keine Kette mehr**, siehe unten „Schwere Hiebe“ (`samurai_chain` und `master_chain_name` sind entfernt).
+  - Held und Samurai: eine Kette spielt die freien Hits 1–3 (`sword_chain_limit`); mit dem zweiten Knoten spielen die folgenden Ketten 4–6 (`sword_chain_base` 3), bis Schaden sie zurücksetzt (`weapon_seq_abort` beendet die laufende Kette nach dem aktuellen Hieb). Zeitachse `sword_chain`. **Samurai seit 07.12.: keine Kette mehr**, siehe unten „Schwere Hiebe“ (`samurai_chain` und `master_chain_name` sind entfernt).
   - Arkanistin und Waldläufer: je Angriff ein Hit der Folge (`class_move_timeline`, `class_move_release`); im Altmodus weiter die alten Folgen aus 4 bzw. 12 Schritten (`class_weapon_release`).
   - Anzeige der Folge über den Plätzen im HUD (`hud_combo_draw`).
-- **Samurai (seit 29.11.):** vierte Klasse, Nodachi (`weapon_definition`); seit 30.11. eigene Grundwerte (erste Werte, ungetestet; Schaden und Abklingzeit seit 08.12. 40 / 60, davor 56 / 96): Schaden 20, Abklingzeit 48, Reichweite 136, Leben 104, Tempo 3,4 (Schwertmeister: 18 / 44 / 116 / 120 / 3,2).
+- **Samurai (seit 29.11.):** vierte Klasse, Nodachi (`weapon_definition`); seit 30.11. eigene Grundwerte (erste Werte, ungetestet; Schaden und Abklingzeit seit 08.12. 40 / 60, davor 56 / 96): Schaden 20, Abklingzeit 48, Reichweite 136, Leben 104, Tempo 3,4 (Held: 18 / 44 / 116 / 120 / 3,2).
 - **Keine Waffenstufen (seit 28.11.):** Die Karten und `weapon_upgrade_*` sind entfernt, die Waffe bleibt auf dem Grundwert ([[Progression & Builds]]). `weapon_visual_tier` (`scripts/class_weapons`) liefert fest 1 und bleibt als Haken für einen neuen Waffenfortschritt; die Stufen 2 und 3 der Hieb- und Geschossbilder sind damit derzeit nicht erreichbar.
 - Projektile laufen über `ObjectLightningball` (Stab und Pfeil).
 
@@ -49,7 +49,7 @@ Drei Klassen mit eigener automatischer Startwaffe: Held (`Sword`, bis 03.12. Sch
 - **Zahlen der Fernkampf-Hits** stehen in `weapon_move_numbers` (`scripts/class_weapons`); `class_move_release` feuert mit ihnen, das Talentfenster zeigt sie (`talent_hit_detail`).
 
 ## Seit 02.12.2026 (Nutzerauftrag): Hits 7–9
-- Mit dem vierten großen Knoten laufen die Auto-Hits bis 9 (Schleife 7-8-9). Nahkampf: `master_hit_shape` Hits 7–9 (Schwertmeister Doppelwelle, Kreuzhieb, Himmelsspalter); die Samurai seit 08.12. Blitzhieb, Kreuzhieb, Mondkreis im Finale über `heavy_shape` (`scripts/samurai_heavy`; ihr alter Zweig in `master_hit_shape` ist seit 09.12. entfernt), Ketten 1–3, 4–6, 7–9 in `master_sword_start` (seit 07.12. nur noch Schwertmeister; die Samurai schlägt Einzelhiebe, `scripts/samurai_heavy`). Fernkampf: `weapon_move_numbers` und `class_move_release` (Arkanistin Sternenlanze, Doppelnova, Kometenfall; Waldläufer Durchschuss, Neunerfächer, Sternenpfeil), `class_move_timeline`. Namen in `weapon_moves`, Aussehen: Bänder (`scripts/hit_bands`). Werte erste Werte. Katalog: [[Klassen]] 3.
+- Mit dem vierten großen Knoten laufen die Auto-Hits bis 9 (Schleife 7-8-9). Nahkampf: `master_hit_shape` Hits 7–9 (Held Doppelwelle, Kreuzhieb, Himmelsspalter); die Samurai seit 08.12. Blitzhieb, Kreuzhieb, Mondkreis im Finale über `heavy_shape` (`scripts/samurai_heavy`; ihr alter Zweig in `master_hit_shape` ist seit 09.12. entfernt), Ketten 1–3, 4–6, 7–9 in `master_sword_start` (seit 07.12. nur noch Schwertmeister; die Samurai schlägt Einzelhiebe, `scripts/samurai_heavy`). Fernkampf: `weapon_move_numbers` und `class_move_release` (Arkanistin Sternenlanze, Doppelnova, Kometenfall; Waldläufer Durchschuss, Neunerfächer, Sternenpfeil), `class_move_timeline`. Namen in `weapon_moves`, Aussehen: Bänder (`scripts/hit_bands`). Werte erste Werte. Katalog: [[Klassen]] 3.
 
 ## Seit 10.12.2026 (K52, Nutzer): Auto-Hits als Band
 - **Ersetzt die Effekte von Codex vom 03.12.:** `scripts/attack_fx`, die 30 Tafeln `spr_fx_atk_*` und `tests/tools/vfx/import_attack_fx.py` sind entfernt (Quellen bleiben unter `FirstGame_ArtPack/vfx/attacken_2026-12/`), ebenso die Platzhalter `hit_*`, Schlag- und Klingenspur, die Pixel-Komposite der Klasseneffekte (`vfx_arc_sweep`, `vfx_magic_circle`, `vfx_star_orb`, `vfx_class_burst`, `vfx_arrow_fall`, `vfx_arrow_hit`) mit ihren Partikeln (auch die aufsteigenden Quadrate und Rauten in `spell_vfx`) und die gezeichneten Formen der einfachen Entladung (`cx_storm`, `cx_wave`, `cx_rain`; `combo_field_draw` lässt sie aus, ihr Schaden bleibt). Keine Verzerrung (`fx_shock`) bei der Entladung.
