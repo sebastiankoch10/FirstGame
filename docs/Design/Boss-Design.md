@@ -344,7 +344,7 @@ Auftrag: „nicht die Attacke an sich verändern, sondern das Drumherum … hier
     - Enrage „Ertrinkender Saal“: 150 s nach Beginn des Schrumpfens schließt die Flut die Arena in 9 s; jede Berührung kostet 34 % des Lebens (Maß des Drachen).
     - Ansagen: Phasentitel groß, Mechaniken und Kombinationen klein unter der Bossleiste.
     - Auswahl der Köpfe, Kombinationen und Zeiten sind erste Werte des Agenten, nicht gespielt.
-- **Technik:** gemeinsamer Bossablauf (`boss_encounter_step`); Trefferflächen über `bv2_*` mit einer Uhr je Boss (`v2_clock`); Töne vom Agenten. Leben und Schaden als erste Werte nach dem Maß des Drachen als Endboss (Bosse × 6 eingerechnet; seit 09.12.2026 Nutzer: × 0,7 davon, also × 4,2), keine bestehenden Werte geändert.
+- **Technik:** gemeinsamer Bossablauf (`boss_encounter_step`); Trefferflächen über `bv2_*` mit einer Uhr je Boss (`v2_clock`); Töne vom Agenten. Leben und Schaden als erste Werte nach dem Maß des Drachen als Endboss (Bosse × 6 eingerechnet; seit 09.12.2026 Nutzer: × 0,7 davon, also × 4,2; seit 17.12.2026 Nutzer: noch einmal 30 % weniger, also × 2,94), keine bestehenden Werte geändert.
 - **Teile, je ein Commit:**
   1. Figur: Modell, Pixel, Hälse und Köpfe; im Testraum und im Testmodus.
   2. Arena und Mechaniken mit Effekten und Tönen.
@@ -441,6 +441,7 @@ Große Bosse haben Körper, deren Teile gezielt für Angriffe und Bewegungen ein
 - **Zeitplan (Nutzerauftrag und -entscheidung 28.11., alle Level):** Minibosse in Minute 5, 15, 25; Hauptbosse in Minute 10, 20, 30. Die früheren Minibosse in Minute 1 und 3 und der Fünf-Minuten-Takt der Hauptbosse entfallen.
   - **Rolle, nicht Schwierigkeit:** Ein Miniboss ist nicht automatisch schwächer; der Miniboss in Minute 25 darf fordernder sein als der Hauptboss in Minute 10. Die Schwierigkeit steigt mit dem Fortschritt des Levels, durch Mechanik statt nur durch Lebenspunkte.
   - **Kampfdauer und Leben (Nutzer 06.12.2026, umgesetzt 07.12.):** Ein Bosskampf soll 2–3 Minuten dauern (im Spieltest 25 s). Deshalb haben alle Bosse, Haupt- und Minibosse, das **6-Fache** ihres Lebens vom 06.12.; die Diener der Bosse und die normalen Gegner bleiben. Danach testet der Nutzer.
+  - **Leben −30 % (Nutzer 17.12.2026: „Alle Bosse haben etwas weniger Leben, weil die Kämpfe zu lange dauern“, dann „gebe den bossen 30% weniger leben als jetzt, keine bot tests“):** alle Haupt- und Minibosse, auch Hydra und die fünf Hofbosse, über `BOSS_HP_FACTOR` × 2,94 statt × 4,2. Nicht gemessen. Wächter der Kartenorte sind Eliten (Leben wie jede Elite) und bleiben.
   - **Begegnung statt Koordinate:** Ein Boss wird zu seiner Zeit verfügbar; der Kampf beginnt bei der Begegnung. Niemand muss zu einer festen Position sprinten. Im Wald erscheinen die Bosse bis Minute 25 beim Spieler, der Endboss erwacht im Tempelhof ([[Kampf & Begegnungen]] 10).
 - **~~Warnungen~~ Die Vorzeichen zeigen** (seit 27.11., B2) Fläche, Zeitpunkt, die danach sicheren Flächen und die bereits vorbereitete nächste Gefahr. Sie bleiben dezent, ohne grelle Vollflächen.
 - **Überlappende Phasen** (A aktiv, B angekündigt, A endet, B aktiv) sind ausdrücklich möglich. Es dürfen nie versehentlich alle sicheren Positionen gleichzeitig verschwinden.

@@ -19,7 +19,7 @@ updated: 2026-12-15
   - Dornenhüter (Minute 25): **Dornenfolge** (`thorns`: zwei bis drei Ausbrüche, die dem Spieler nacheinander folgen), Fächer und **Dornenkäfig** (`cage`: Ring aus sieben Ausbrüchen mit einer Lücke um den Spieler, 0,8 s später die Mitte; sicher ist innen beim Ring und draußen bei der Mitte). Zonen `mini_thorns` mit der Dornenoptik des Weltverlaufs.
   - Eigene Modelle `spr_mini_sentinel|warden|thornkeeper` (3 Posen, in Spielgröße gebacken, unskaliert gezeichnet in `boss_large_draw`), abgeleitet aus `spr_fg_boss_golem` mit `tests/tools/bosses/build_minibosses.py` (eigene Palette je Miniboss, Dornen am Dornenhüter). Zwischenlösung bis zu eigener Grafik ([[Roadmap & Vertical Slice]] 9).
   - Leben (4.400 / 5.800 / 8.000 vor Zeitskalierung) sind neue, ungetestete Designwerte; die Schadenswerte sind unverändert und folgen der Zeitskalierung.
-- **Leben × 4,2 (seit 09.12., Nutzer: × 6 vom 07.12. mal 0,7):** `BOSS_HP_FACTOR` (4,2, `scripts/boss_combat`) multipliziert das Leben jedes Bosses in `boss_configure` (Minibosse) und `boss_v2_init` (Hauptbosse); Diener (`bv2_minion`) bleiben ([[Boss-Design]] H).
+- **Leben × 2,94 (seit 17.12., Nutzer: „30% weniger leben“; vorher × 4,2 seit 09.12., × 6 seit 07.12.):** `BOSS_HP_FACTOR` (2,94, `scripts/boss_combat`) multipliziert das Leben jedes Bosses in `boss_configure` (Minibosse) und `boss_v2_init` (Hauptbosse); Diener (`bv2_minion`) bleiben ([[Boss-Design]] H).
 
 - **Gemalte Bilder (K66, seit 15.12.2026 in jedem Kampf, K67):** Seidenkönigin, Glasheilige und Aschebraut kämpfen mit der Spiellogik aus K64 und zeigen überall die gemalten Posen von Codex aus der Lieferung für die Probe (Code in `scripts/painted_art`):
   - `court_init` übernimmt `court_paint_sprites` und setzt `court.painted`.

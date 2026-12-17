@@ -2,7 +2,7 @@
 /// Life of every boss, main and mini, against the values below (user 06.12.2026: the fight lasted 25 s, aim 2-3 minutes;
 /// "Leben aller Bosse x 6"; 09.12.2026 after playing: 30 % less, x 0.7 of it). Applied in boss_configure and
 /// boss_v2_init; the minions of a boss keep their life.
-#macro BOSS_HP_FACTOR 4.2
+#macro BOSS_HP_FACTOR 2.94 // life of every boss and mini boss: x6 (07.12.2026) x0.7 (09.12.) x0.7 (17.12., user: "30% weniger leben")
 function boss_definitions() {
     static defs=[
         // Minibosses of minute 5 / 15 / 25 (since 28.11.). hp are new, untested design values for these times; the damage

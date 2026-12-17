@@ -63,7 +63,7 @@ function bt_catalog_tests() {
 function bt_dragon_abilities() {
     var outcomes=[];
     for(var ability=1;ability<=9;ability++) {
-        var b=bt_spawn("storm_warden"),pl=ObjectPlayer;if(ability==1)bt_check(BOSS_HP_FACTOR==4.2 && abs(b.max_hp-4.2*boss_v2_definition("storm_warden").base_hp*b.v2_scaling.hp)<1,"a main boss has 4.2 times its life (user 06.12.2026: x 6, 09.12.2026: 30 % less)");bt_check(boss_v2_force_attack(b,ability),"Dragon accepts unlocked ability "+string(ability));var kind=b.boss_cast,c=b.enc_cfg,g=b.enc_geometry,hp0=pl.hp;
+        var b=bt_spawn("storm_warden"),pl=ObjectPlayer;if(ability==1)bt_check(BOSS_HP_FACTOR==2.94 && abs(b.max_hp-2.94*boss_v2_definition("storm_warden").base_hp*b.v2_scaling.hp)<1,"a main boss has 2.94 times its life (user 06.12.2026: x 6, 09.12.2026 and 17.12.2026: 30 % less each)");bt_check(boss_v2_force_attack(b,ability),"Dragon accepts unlocked ability "+string(ability));var kind=b.boss_cast,c=b.enc_cfg,g=b.enc_geometry,hp0=pl.hp;
         pl.x=g.x+lengthdir_x(kind=="vortex" ? 80 : 100,g.angle);pl.y=g.y+lengthdir_y(kind=="vortex" ? 80 : 100,g.angle)+10;
         if(kind=="meteor" || kind=="stomp"){pl.x=b.enc_zones[0].x;pl.y=b.enc_zones[0].y+10;}
         if(kind=="slam"){pl.x=g.x+30;pl.y=g.y+10;}

@@ -21,7 +21,7 @@ agent: Claude
 - Nach Codex' K68-Commit entfernen: fünf tote Funktionen ([[Bugs & Ideen]] „Code aufräumen“).
 - Druckwelle, Hitzeflimmern, Farbumschlag und Farbversatz wirken seit 17.12. im 3D-Level ([[Rendering & Pixelraster]]). Tests: docs, effects, anchors, static, regression 628 PASS, visual 43 PASS (vor der letzten Rundung des Farbversatzes); feature, boss, level, world NOT RUN (Gesamtlauf auf Wunsch des Nutzers abgebrochen). Offen: Abnahme im Spiel ([[Bugs & Ideen]] „Reste des 2D-Walds“).
 - Arbeitsablauf neu (17.12., Nutzer): Tests nach Risiko, Prüfer einmal je Auftrag, Dauerregeln nur mit OK des Nutzers (`AGENTS.md`, [[DECISIONS]]).
-- Neuer Auftrag „Balancing und Level-Elemente“ (Bosse kürzer, nur reagierende Elemente je Level, Samurai-Kreis): Plan noch nicht vorgelegt. Vorbereitet und nicht committet: Bossmessung für alle Bosse in ihrem Level (`QA/tools/run_boss_mc.py`, `boss_mc_harness.gml`, `native_mc_harness.gml`).
+- Auftrag „Balancing und Level-Elemente“: Teil 1 erledigt (Bosse −30 % Leben, Nutzer ohne Messung, [[Boss-Design]]). Teile 2 (nur reagierende Elemente je Level) und 3 (Samurai-Kreis): Plan vorgelegt, wartet auf das Nicken des Nutzers.
 
 ## Stand der letzten Aufträge
 - Testraum (17.12.): links alle 120 Fähigkeiten (Taste L), [[Boss-Testmodus]] „Testraum“; offen [[Bugs & Ideen]] „Testraum-Liste“.
