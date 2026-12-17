@@ -28,7 +28,7 @@
 #macro SAM_RING_MULT 1.5  // sword circles: damage of each circle
 #macro SAM_RING_R 400     // sword circles: radius they run out to
 #macro SAM_RING_EVERY 30  // sword circles: one every half second (frames)
-#macro SAM_RING_COUNT 10  // sword circles: for five seconds
+#macro SAM_RING_COUNT 3   // sword circles: three in about a second and a half (17.12.2026, user: too strong; before 10 in five seconds)
 #macro SAM_RING_DUR 36    // sword circles: frames one needs to run out
 #macro SAM_RING_CLEAR 110 // sword circles: no picture closer to her centre than this (her body, visual-qa 09.12.2026)
 
@@ -182,7 +182,8 @@ function heavy_step() {
     attack_direction=H.dir;attack_timer=max(1,ceil((H.len-H.clock)/dt));
     if(H.clock>=H.len){H.on=false;attack_timer=0;}
 }
-/// Sword circles of the finale (user 08.12.2026: "danach 5 s lang Schwertkreise mit ihr als Zentrum"): from a quarter
+/// Sword circles of the finale (user 08.12.2026: "danach 5 s lang Schwertkreise mit ihr als Zentrum"; since 17.12.2026
+/// three, user: "zu stark, weil er sich etwa 10 Sekunden lang immer wieder ausloest"): from a quarter
 /// second after the cut all around her, every half second a circle runs out from where she stands to the radius of
 /// heavy_ring_shape and strikes every enemy once when its front passes (a Combo-Hit for the marks of spells). They
 /// carry the element of the node "Ladung", else the finale's. Their picture is the pressure wave of Codex (form 9).

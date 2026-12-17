@@ -338,7 +338,7 @@ Schreibweise: Rang 3, 6 und 9 jeweils A oder B. „Normale Gegner“ heißt ohne
 | Held | Doppelwelle | Kreuzhieb | Himmelsspalter (Schlag mit Erdwelle nach vorn) |
 | Arkanistin | Sternenlanze (durchbohrt) | Doppelnova | Kometenfall |
 | Waldläufer | Durchschuss (durchbohrender Pfeil) | Neunerfächer | Sternenpfeil (zerbirst in Splitter) |
-| Samurai | ~~Iai~~ Blitzhieb (seit 08.12., Finale) | ~~Kreuzschnitt~~ Kreuzhieb | ~~Mondsichel~~ Mondkreis: Aufladen, Rundumschnitt, 5 s Schwertkreise |
+| Samurai | ~~Iai~~ Blitzhieb (seit 08.12., Finale) | ~~Kreuzschnitt~~ Kreuzhieb | ~~Mondsichel~~ Mondkreis: Aufladen, Rundumschnitt, drei Schwertkreise (bis 17.12.: 5 s) |
 
 *Entladung der Ladung (Stufe B): die Klasse gibt die Form, das Element verändert sie*
 

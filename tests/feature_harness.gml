@@ -579,8 +579,8 @@ function ft_controller_tick() {
                     var d2=ft_spawn_dummy(pl.x-50,pl.y),h2=d2.hp,hd=d.hp,c2t=-1;pl.weapon_seq=3;global.combo.charge=2;pl.heavy_counter_until=-10;
                     with(pl){weapon_cooldown=0;for(var s=0;s<70;s++){heavy_auto_step(false);if(c2t<0 && weapon_seq==6 && !heavy.on)c2t=s;}}
                     ft_check(c2t>0 && c2t<=40 && d2.hp<h2 && d.hp<hd && global.combo.charge==3,"Samurai combo 2: three cuts all around her in about half a second hit the enemies before and behind her, the Combo-Hit gives the third charge ("+string(c2t)+" frames)");
-                    // the finale (fourth large node): two quick blows, two seconds of charging, the cut all around her, five
-                    // seconds of sword circles out to 400 px; damage on her does not break it
+                    // the finale (fourth large node): two quick blows, two seconds of charging, the cut all around her, three
+                    // sword circles out to 400 px (ten in five seconds until 17.12.2026); damage on her does not break it
                     global.talent_ranks[$ pre+"_form3"]=1;talent_rebuild_cache();heavy_reset(pl);
                     var d3=ft_spawn_dummy(pl.x+300,pl.y),h3=d3.hp,hb=d2.hp;
                     with(pl){weapon_cooldown=0;repeat(70)heavy_auto_step(false);}
@@ -589,7 +589,7 @@ function ft_controller_tick() {
                     with(pl){repeat(130)heavy_auto_step(false);}
                     var cut=d2.hp<hb && is_struct(pl.heavy_rings) && d3.hp==h3;
                     with(pl){repeat(330){heavy_auto_step(false);weapon_cooldown=99;}}
-                    ft_check(charging && fin_spent && kept && cut && !is_struct(pl.heavy_rings) && d3.hp<h3,"Samurai finale: hits 7 and 8, then she charges (the charges are spent), a hit does not break it, the cut all around her starts the sword circles, they reach 300 px and end after five seconds");
+                    ft_check(charging && fin_spent && kept && cut && !is_struct(pl.heavy_rings) && d3.hp<h3,"Samurai finale: hits 7 and 8, then she charges (the charges are spent), a hit does not break it, the cut all around her starts the sword circles, they reach 300 px and end after three");
                     variable_struct_remove(global.talent_ranks,pre+"_form3");talent_rebuild_cache();combo_reset();heavy_reset(pl);instance_destroy(d2);instance_destroy(d3);
                 } else if(cls=="Sword") {
                     var d=ft_spawn_dummy(pl.x+60,pl.y);pl.weapon_seq=0;

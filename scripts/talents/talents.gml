@@ -124,7 +124,7 @@ function talent_definitions_more() {
         // large nodes strengthen the finale instead of a discharge and the flawless charges
         var f2_desc=sam ? "Grosser Knoten (08.12.2026). Die Schwertkreise deines Finales tragen das Element dieses Knotens. Rang 2: Schwertkreise +50%."
             : "Grosser Knoten (02.12.2026). Jeder Combo-Hit gibt eine Ladung; drei entladen sich von selbst. Ein Treffer setzt nur die Combo zurueck, die Ladungen bleiben. Rang 2: Entladung +50%. Das Element veraendert die Entladung.";
-        var f3_desc=sam ? "Grosser Knoten (08.12.2026). Finale (Auto-Hits 7 bis 9) mit drei Ladungen: zwei schnelle Hiebe, 2 s Aufladen, ein Schnitt rundum, danach 5 s Schwertkreise um dich. Verbraucht die Ladungen; Treffer unterbrechen es nicht. Rang 2: Rundumschnitt +50%."
+        var f3_desc=sam ? "Grosser Knoten (08.12.2026). Finale (Auto-Hits 7 bis 9) mit drei Ladungen: zwei schnelle Hiebe, 2 s Aufladen, ein Schnitt rundum, danach drei Schwertkreise um dich. Verbraucht die Ladungen; Treffer unterbrechen es nicht. Rang 2: Rundumschnitt +50%."
             : "Grosser Knoten (02.12.2026). Auto-Hits 7 bis 9, danach Schleife 7-8-9. Der Combo-Hit am Ende der Folge gibt ohne Treffer eine Makellos-Ladung, drei entladen sich gross. Jeder Treffer loescht sie, auch einer auf den Schild. Rang 2: Entladung +50%. Das Element bestimmt die Form der Entladung.";
         array_push(out,
             {id:p+"_edge2",tree:k.tree,area:"fight",name:k.edge,icon:"icon_v2_116",max:3,req:[[p+"_core",1]],fx:dmg1,desc:"Auto-Hits der Klasse +{"+k.dmg+"}% Schaden."},
@@ -682,7 +682,7 @@ function talent_hit_detail(_k) {
         if(k<=3)array_push(out.lines,"Combo 1: ein schwerer Hieb, langes Ausholen, kurzer Schlag. Getroffene Gegner taumeln.");
         else if(k<=6)array_push(out.lines,"Combo 2, ab zwei Ladungen: drei schnelle Schnitte rundum in einer halben Sekunde, auch im Laufen.");
         else array_push(out.lines,"Finale, mit drei Ladungen (verbraucht sie): zwei schnelle Hiebe, 2 s Aufladen, ein Schnitt rundum. Treffer unterbrechen es nicht.");
-        if(k==9){var rs=heavy_ring_shape(pl),rm=rs.mult*(1+talent_stat("sword_dmg_pct"));array_push(out.lines,"Danach 5 s Schwertkreise: alle 0,5 s einer bis "+string(round(rs.radius))+" px, je "+string_format(rm,0,2)+" x Grundschaden"+(base>0 ? " (= "+string(round(base*rm))+")" : ""));}
+        if(k==9){var rs=heavy_ring_shape(pl),rm=rs.mult*(1+talent_stat("sword_dmg_pct"));array_push(out.lines,"Danach drei Schwertkreise: alle 0,5 s einer bis "+string(round(rs.radius))+" px, je "+string_format(rm,0,2)+" x Grundschaden"+(base>0 ? " (= "+string(round(base*rm))+")" : ""));}
         if(rx_is_finisher(k))array_push(out.lines,k<9 ? "Combo-Hit: zuendet die Markierungen deiner Zauber und gibt eine Ladung." : "Combo-Hit: zuendet die Markierungen deiner Zauber, die Schwertkreise auch.");
         array_push(out.lines,"Ein Treffer setzt nur die laufende Combo auf ihren ersten Hieb zurueck; die Ladungen bleiben.");
         var node=talent_big_for_hit(k),el=node!="" ? talent_big_active(node) : -1;

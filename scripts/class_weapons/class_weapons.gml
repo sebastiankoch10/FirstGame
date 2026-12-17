@@ -50,7 +50,7 @@ function weapon_moves(_class) {
               {name:"Sternenlanze",text:"Eine Lichtsichel schneidet weit nach vorn."},{name:"Doppelnova",text:"Zwei Novae nacheinander."},{name:"Kometenfall",text:"Ein grosser Stern stuerzt auf das Ziel."}],
         Samurai:[{name:"Schnitt",text:"Ein langer Schnitt mit dem Nodachi."},{name:"Stich",text:"Ein gerader, weiter Stich nach vorn."},{name:"Faecher",text:"Ein breiter Faecher aus Schnitten."},
                  {name:"Wirbel",text:"Ein schneller Schnitt rundum."},{name:"Gegenwirbel",text:"Der Schnitt kommt rundum zurueck."},{name:"Sturmwirbel",text:"Der dritte Schnitt rundum beendet Combo 2."},
-                 {name:"Blitzhieb",text:"Ein schneller Hieb nach vorn."},{name:"Kreuzhieb",text:"Zwei schnelle Schnitte als X."},{name:"Mondkreis",text:"Aufladen, ein Schnitt rundum, dann 5 s Schwertkreise."}],
+                 {name:"Blitzhieb",text:"Ein schneller Hieb nach vorn."},{name:"Kreuzhieb",text:"Zwei schnelle Schnitte als X."},{name:"Mondkreis",text:"Aufladen, ein Schnitt rundum, dann drei Schwertkreise."}],
         Ranger:[{name:"Pfeil",text:"Ein schneller Pfeil."},{name:"Dreierschuss",text:"Drei Pfeile im engen Faecher."},{name:"Fuenferfaecher",text:"Fuenf Pfeile im Faecher."},
                 {name:"Pfeilhagel",text:"Pfeile regnen auf das Ziel."},{name:"Siebenerfaecher",text:"Sieben Pfeile im weiten Faecher."},{name:"Sturmhagel",text:"Ein grosser Hagel mit mehr Wellen."},
                 {name:"Durchschuss",text:"Drei schwere Pfeile eng beieinander."},{name:"Neunerfaecher",text:"Neun Pfeile im Halbkreis."},{name:"Sternenpfeil",text:"Ein Pfeil zerbirst oben, Splitter regnen."}]

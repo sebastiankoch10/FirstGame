@@ -161,7 +161,7 @@ Abnahme nach [[Qualitätsstandard]]:
     - zwei schnelle Hiebe, je ×1 (Wert des Agenten, nicht freigegeben);
     - 2 s Aufladen mit leuchtender Klinge;
     - Rundumschnitt ×4, Radius 170;
-    - danach 5 s lang alle 0,5 s ein Schwertkreis von ihr aus bis 400 px, je ×1,5.
+    - danach ~~5 s lang~~ drei Schwertkreise (seit 17.12.2026, Nutzer: „zu stark, weil er sich etwa 10 Sekunden lang immer wieder auslöst … Der Kreis selbst soll bleiben“), alle 0,5 s einer von ihr aus bis 400 px, je ×1,5.
 
     Fehlen nach Combo 2 die drei Ladungen, folgt wieder Combo 2. Nach dem Finale beginnt Combo 1.
   - **Treffer:** Ein eingesteckter Treffer setzt nur die laufende Combo auf ihren ersten Hieb zurück. Stufe und Ladungen bleiben. Das Finale ist geschützt; der Schaden trifft sie normal.
