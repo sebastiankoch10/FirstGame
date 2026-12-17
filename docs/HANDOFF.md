@@ -5,7 +5,7 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 17.12.2026** · Offene technische Punkte abgearbeitet (vier Commits auf `entwicklung`, kein Push). Codex arbeitet an K68 weiter (unten).
+**Zuletzt dran: Claude, 17.12.2026** · Auftrag „Balancing und Level-Elemente“ fertig; seit 17.12. wird am Ende jedes Auftrags gepusht (`AGENTS.md` „Git“), alles bis hier liegt auf `origin`. Codex arbeitet an K68 weiter (unten).
 
 ## K68 · 120 Spielerfähigkeiten
 - Der Folgeauftrag des Nutzers erweitert die Dreierprobe auf alle 80 aktiven und 40 passiven Fähigkeiten ohne Zwischenstopp. Die Effekte sind direkt eingebunden. Für Claude ist kein separater Einbau nötig.
@@ -30,7 +30,7 @@ agent: Claude
 - Reaktionen sind Grundmechanik, je Gegner höchstens alle 1,5 s ([[Zauber & Passiva]]). K67: jedes Level in 1920×1080 ([[Bugs & Ideen]] K67); ferne Gegner rechnen jedes zweite Bild ([[Gegner & Spawns]]).
 
 ## Offen (Information)
-- Nur der Nutzer: Abnahmen (Druckwellen im 3D-Level, Testraum-Liste, Talentnetz, K67, Figuren K65, Klänge K63, Waldmusik, Burg Nebelgrat, Drache 3D, Formen K62, Hydra), Balancing-Zahlen, Designfragen (Fusionskarte, Gewitterwolke, Talentpunkte im Testmodus „Run ab Minute X“, Stufenkurve des Bosstests), Push.
+- Nur der Nutzer: Abnahmen (Druckwellen im 3D-Level, Testraum-Liste, Talentnetz, K67, Figuren K65, Klänge K63, Waldmusik, Burg Nebelgrat, Drache 3D, Formen K62, Hydra), Balancing-Zahlen, Designfragen (Fusionskarte, Gewitterwolke, Talentpunkte im Testmodus „Run ab Minute X“, Stufenkurve des Bosstests).
 - Leistung: `rare_salvo` über der Grenze; größter Hebel bleibt YYC (laut Nutzer später), danach die Gegner im Bild ([[Bugs & Ideen]] K61).
 - Fremde Änderungen bleiben erhalten: Projektdatei (IDE-Sortierung), Spawner, Berichte, `QA/data`, Codex' offene K68-Arbeit.
 - GameMaker-IDE: Nach dem Öffnen bei geänderten Dateien „Neu laden“ wählen.

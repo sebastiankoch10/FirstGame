@@ -23,7 +23,7 @@ Du bekommst den Wortlaut des Auftrags. Fehlt er, melde BLOCKED und prüfe nichts
 - Keine Stilfragen, keine Vermutungen, keine Umbauvorschläge. Höchstens fünf Befunde, der schwerste zuerst.
 
 **Mitprüfen**
-- Commit-Nachricht beginnt mit `[Claude]` oder `[Codex]`; kein Push ohne ausdrücklichen Auftrag.
+- Commit-Nachricht beginnt mit `[Claude]` oder `[Codex]`; Push nur am Ende des Auftrags nach bestandenen Tests (AGENTS.md „Git“).
 - Keine neuen Review-Einträge und keine Urteile durch Agenten.
 - Keine von Claude selbst gezeichnete Effektform, wo eine Lieferung von Codex fehlt („wartet auf Codex“ statt Zwischenfassung).
 

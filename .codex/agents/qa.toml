@@ -20,7 +20,7 @@ Low-effort code pass (only when the diff changes about 150 GML lines or more, or
 - No style questions, no guesses, no refactoring proposals. At most five findings, the most severe first.
 
 Also check
-- The commit message starts with `[Claude]` or `[Codex]`; no push without an explicit order.
+- The commit message starts with `[Claude]` or `[Codex]`; push only at the end of an order after the tests passed (AGENTS.md "Git").
 - No new review entries and no verdicts by agents.
 - No effect shape drawn by Claude where a delivery from Codex is missing ("wartet auf Codex" instead of an interim version).
 
