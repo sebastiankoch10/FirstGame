@@ -4,6 +4,10 @@ updated: 2026-12-17
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-17 · Claude · Nur Elemente, die miteinander reagieren
+- Tempel Licht/Blitz, Burg Nebelgrat Erde/Eis, Akt 3 Level 1 Licht/Feuer; fremde Partikel und Eliten nur noch mit Elementen, die mit allen des Levels reagieren (je so selten wie vorher). Neue Prüfung der Level-Suite für alle neun Level.
+- Dateien: `scripts/level_worlds`, `scripts/elements`, `tests/level_harness.gml`, `tests/feature_harness.gml`, [[Progression & Builds]], [[Elemente]], [[Level & Welten]], [[DECISIONS]].
+
 ### 2026-12-17 · Claude · Bosse mit 30 % weniger Leben
 - `BOSS_HP_FACTOR` 4,2 → 2,94: alle Haupt- und Minibosse haben 30 % weniger Leben (Nutzer, ohne Messung). Wächter der Kartenorte bleiben.
 - Dateien: `scripts/boss_combat`, `tests/boss_v2_harness.gml`, [[Bosse]], [[Boss-Design]], [[DECISIONS]].

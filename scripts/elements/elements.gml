@@ -23,7 +23,7 @@ function element_config() {
     static cfg={
         save_interval:20,        // seconds between two saves of the account while particles keep coming in
         dev_stock:5000,          // test mode and review scenarios start with this much of every element (never saved)
-        level_share:.8,          // K57: share of particles in the elements of the level, the rest in the other elements
+        level_share:.8,          // K57: share of particles in the elements of the level; each foreign element falls (1 - level_share) / (elements outside the level) of the time (element_roll)
         elite_big:3,elite_value:6, // K57: large particles of a foreign element an elite leaves (first values, untested)
         boss_big:{mini:10,main:24},   // large particles a defeated boss scatters
         boss_value:{mini:6,main:10},  // elemental value of one large particle (new, untested design values)
@@ -165,17 +165,26 @@ function element_level_weights() {
     return variable_struct_exists(d,"elements") ? d.elements : [["fire",1]];
 }
 function element_rand() {var s=element_state();s.rng=(s.rng*16807) mod 2147483647;return s.rng/2147483647;}
-/// Elements that do not belong to the current level.
+/// Elements that do not belong to the current level but fall there now and then and from elites (K57). Since 17.12.2026
+/// (user: only elements that react with each other) only those with a reaction to every element of the level and to
+/// each other (rx_pair); with today's table fire, ice and lightning, as far as the level lacks them.
 function element_foreign() {
-    var w=element_level_weights(),out=[];
-    for(var i=0;i<ELEMENT_COUNT;i++){var own=false;for(var k=0;k<array_length(w);k++)if(element_index(w[k][0])==i)own=true;if(!own)array_push(out,i);}
+    var w=element_level_weights(),own=[],out=[];
+    for(var k=0;k<array_length(w);k++)array_push(own,element_index(w[k][0]));
+    for(var i=0;i<ELEMENT_COUNT;i++){
+        if(array_contains(own,i))continue;
+        var ok=true;for(var k=0;k<array_length(own);k++)if(!is_struct(rx_pair(i,own[k])))ok=false;
+        for(var k=0;k<array_length(out);k++)if(!is_struct(rx_pair(i,out[k])))ok=false;
+        if(ok)array_push(out,i);
+    }
     return out;
 }
-/// Element of the particle an ordinary enemy leaves (K57): every element falls in every level, those of the level about
-/// 80 % (level_share), the others the rest. Own generator: the global random stream stays as it was.
+/// Element of the particle an ordinary enemy leaves (K57): mostly those of the level; each foreign element (element_foreign)
+/// as often as when all seven fell (before 17.12.2026: 20 % shared by every element outside the level), the share of the
+/// dropped ones goes to the level's elements. Own generator: the global random stream stays as it was.
 function element_roll() {
-    var w=element_level_weights(),sum=0,n=array_length(w),F=element_foreign();
-    if(array_length(F)>0 && element_rand()>=element_config().level_share)return F[min(array_length(F)-1,floor(element_rand()*array_length(F)))];
+    var w=element_level_weights(),sum=0,n=array_length(w),F=element_foreign(),nf=array_length(F);
+    if(nf>0 && element_rand()<(1-element_config().level_share)*nf/max(1,ELEMENT_COUNT-n))return F[min(nf-1,floor(element_rand()*nf))];
     for(var i=0;i<n;i++)sum+=w[i][1];
     var r=element_rand()*sum;
     for(var i=0;i<n;i++){r-=w[i][1];if(r<=0)return max(0,element_index(w[i][0]));}
