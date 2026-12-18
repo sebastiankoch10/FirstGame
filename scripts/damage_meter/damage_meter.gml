@@ -61,22 +61,24 @@ function dmeter_color(_r,_mode=0) {
 function dmeter_short(_v) {var n=round(_v);if(n<1000)return string(n);if(n<1000000)return string_format(n/1000,0,1)+"k";return string_format(n/1000000,0,2)+"M";}
 /// _t cut with ".." until it fits _w at scale _s.
 function dmeter_fit(_t,_w,_s) {if(ui_text_w(_t,_s)<=_w)return _t;while(string_length(_t)>1 && ui_text_w(_t+"..",_s)>_w)_t=string_copy(_t,1,string_length(_t)-1);return _t+"..";}
-/// The small meter in the HUD (HUD px, first HUD pass): damage per second of the five strongest sources.
+/// The small meter in the HUD (K75, concept B; HUD pixels, inside the kit block of hud_draw): a dark panel top left with
+/// the damage per second of the five strongest sources, each a line in its colour under its name and number.
 function dmeter_hud_draw() {
     if(!dmeter_on() || (troom_active() && troom().list.show))return; // the test room list stands there
     var D=dmeter_rows(0),n=min(DMETER_HUD_ROWS,array_length(D.rows));if(n==0)return;
-    var x0=4,y0=4,w=150,rh=10,h=14+n*rh+3,top=max(1,D.rows[0].amount);
-    hud_frame(x0,y0,w,h,.72);
-    draw_set_valign(fa_top);draw_set_halign(fa_left);draw_set_color(HUD_GOLD);ui_text(x0+4,y0+1,"SCHADEN / S",.6);
-    draw_set_halign(fa_right);draw_set_color(HUD_TEXT);ui_text(x0+w-4,y0+1,dmeter_short(D.dps)+"  [M]",.6);
+    var x0=28,y0=28,w=300,h=50+n*30,top=max(1,D.rows[0].amount),ink=uk_hex($0f0c11);
+    uk_shadow(x0,y0+8,w,h,0,18,c_black,.45);
+    uk_panel_g(x0,y0,w,h,0,ink,.86,ink,.55,1,1,uk_hex($74592f),.7);
+    uk_textm_sh(x0+16,y0+22,"SCHADEN / S",UKF_SERIFB,14,uk_hex($e3bd72),1,0,.12);
+    var kw=max(26,uk_text_w("M",UKF_SERIFB,15)+16);hud_key(x0+w-16-kw,y0+10,"M"); // the key that hides it
+    uk_textm_sh(x0+w-16-kw-10,y0+22,dmeter_short(D.dps),UKF_SERIFB,17,uk_hex($f3ead8),1,2,.04);
     for(var i=0;i<n;i++) {
-        var r=D.rows[i],yy=y0+13+i*rh,col=dmeter_color(r);
-        hud_bar(x0+3,yy,w-6,rh-1,r.amount/top,merge_color(col,c_black,.6),merge_color(col,c_black,.4),merge_color(col,c_black,.8)); // dark fill: the white text stays clear on light colours
-        var v=dmeter_short(r.dps),vw=ui_text_w(v,.6),nm=dmeter_fit(r.name,w-14-vw-6,.6);
-        for(var p=0;p<2;p++){draw_set_color(p==0 ? HUD_INK : c_white);var o=p==0 ? 1 : 0;
-            draw_set_halign(fa_left);ui_text(x0+6+o,yy-2+o,nm,.6);draw_set_halign(fa_right);ui_text(x0+w-6+o,yy-2+o,v,.6);}
+        var r=D.rows[i],yy=y0+44+i*30,col=dmeter_color(r),v=dmeter_short(r.dps),vw=uk_text_w(v,UKF_HUDB,18);
+        uk_textm_sh(x0+16,yy+9,uk_fit(r.name,w-32-vw-14,UKF_HUD,18),UKF_HUD,18,uk_hex($d6cdb9),1);
+        uk_textm_sh(x0+w-16,yy+9,v,UKF_HUDB,18,uk_hex($f3ead8),1,2);
+        uk_rect(x0+16,yy+21,w-32,3,0,uk_hex($d6a955),.13);
+        uk_grad(x0+16,yy+21,max(3,(w-32)*r.amount/top),3,0,merge_color(col,c_black,.45),1,col,1,1);
     }
-    draw_set_halign(fa_left);draw_set_valign(fa_top);
 }
 /// The large meter on a light menu card (GUI px): page tabs, a line of totals, one row per source with icon, bar, total,
 /// rate and share. Returns the y below it. _tabs: draw the page buttons (dmeter_tab_rect, clicked in dmeter_menu_step).

@@ -299,7 +299,7 @@ function equipment_lights(_rect) {
 /// Dropped gear on the minimap: a dot in its rarity colour (_ox, _oy: corner of the level on screen, _k: its scale).
 function equipment_minimap_draw(_ox,_oy,_k) {
     if(!variable_global_exists("equipment_drops"))return;
-    for(var i=0;i<array_length(global.equipment_drops);i++){var d=global.equipment_drops[i],px=_ox+d.x*_k,py=_oy+d.y*_k;draw_set_color(equipment_rarity_color(d.item.rarity));draw_rectangle(px-1,py-1,px+1,py+1,false);}
+    for(var i=0;i<array_length(global.equipment_drops);i++){var d=global.equipment_drops[i];uk_diamond(_ox+d.x*_k,_oy+d.y*_k,4,equipment_rarity_color(d.item.rarity),1,1,c_black,.8);} // HUD pixels (hud_minimap)
 }
 
 // ---------------- Text helpers ----------------
@@ -316,20 +316,19 @@ function feedback_toast_add(_text,_color) {
     if(array_length(global.toasts)>=5)array_delete(global.toasts,0,1);
     array_push(global.toasts,{text:_text,color:_color,t0:current_time});
 }
+/// The messages as bands under the top block of the HUD (K75, concept B: hud_band), one under the other, 46 HUD pixels
+/// apart; each stays 3.6 s and fades in and out.
 function feedback_toast_draw() {
     if(!variable_global_exists("toasts"))return;
-    var w=display_get_gui_width(),y0=(variable_global_exists("active_boss") && instance_exists(global.active_boss)) ? max(58,round(hud_gy(58))) : 58; // below the boss bar (HUD since K55)
-    draw_set_halign(fa_center);draw_set_valign(fa_top);
-    for(var i=array_length(global.toasts)-1;i>=0;i--) {
-        var e=global.toasts[i],age=(current_time-e.t0)/1000;
-        if(age>3.6){array_delete(global.toasts,i,1);continue;}
-    }
+    for(var i=array_length(global.toasts)-1;i>=0;i--)if((current_time-global.toasts[i].t0)/1000>3.6)array_delete(global.toasts,i,1);
+    if(array_length(global.toasts)==0)return;
+    var y0=hud_stack_y();
+    uk_begin();
     for(var i=0;i<array_length(global.toasts);i++) {
-        var e=global.toasts[i],age=(current_time-e.t0)/1000,a=clamp(min(age*6,(3.6-age)*2),0,1),tw=ui_text_w(e.text)+24,yy=y0+i*26;
-        draw_set_alpha(.72*a);draw_set_color(make_color_rgb(9,13,21));draw_rectangle(w/2-tw/2,yy,w/2+tw/2,yy+22,false);
-        draw_set_alpha(a);draw_set_color(e.color);draw_rectangle(w/2-tw/2,yy,w/2+tw/2,yy+22,true);ui_text(w/2,yy+3,e.text);
+        var e=global.toasts[i],age=(current_time-e.t0)/1000;
+        hud_band(y0+i*46,e.text,merge_color(e.color,c_white,.3),clamp(min(age*6,(3.6-age)*2),0,1));
     }
-    draw_set_alpha(1);draw_set_color(c_white);draw_set_halign(fa_left);
+    uk_end();
 }
 
 // ---------------- Character screen panel ----------------

@@ -330,19 +330,19 @@ function dult_say(_text,_phase=false) {
     var B={text:_text,t:_phase ? 3.4 : 2.4,dur:_phase ? 3.4 : 2.4,phase:_phase};
     if(_phase)global.dult_phase_banner=B;else global.dult_banner=B;
 }
-function dult_banner_one(_name,_y,_sc) {
-    if(!variable_global_exists(_name))return false;var B=variable_global_get(_name);if(!is_struct(B))return false;
-    B.t-=delta_time/1000000;if(B.t<=0){variable_global_set(_name,undefined);return false;}
-    var a=clamp(min(B.t/.4,(B.dur-B.t)/.25+.2),0,1),gw=display_get_gui_width();
-    draw_set_font(-1);var w=ui_text_w(B.text,_sc)+48,h=round(22*_sc);
-    draw_set_alpha(.78*a);draw_set_color(make_color_rgb(12,8,6));draw_rectangle(gw/2-w/2,_y,gw/2+w/2,_y+h,false);
-    draw_set_alpha(a);draw_set_color(B.phase ? make_color_rgb(255,196,96) : make_color_rgb(255,226,170));draw_rectangle(gw/2-w/2,_y,gw/2+w/2,_y+h,true);
-    draw_set_halign(fa_center);draw_set_valign(fa_middle);ui_text(gw/2,_y+h/2,B.text,_sc);
-    draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_alpha(1);draw_set_color(c_white);
-    return true;
+/// One of the two names as a band under the boss (hud_band, HUD pixels): the phase title larger in the gold capitals of
+/// the boss, a mechanic in the type of the HUD. Returns the height it took (0 when it is gone).
+function dult_banner_one(_name,_y,_phase) {
+    if(!variable_global_exists(_name))return 0;var B=variable_global_get(_name);if(!is_struct(B))return 0;
+    B.t-=delta_time/1000000;if(B.t<=0){variable_global_set(_name,undefined);return 0;}
+    var a=clamp(min(B.t/.4,(B.dur-B.t)/.25+.2),0,1);
+    return _phase ? hud_band(_y,string_upper(B.text),uk_hex($ffc460),a,24,UKF_SERIFB) : hud_band(_y,B.text,uk_hex($ffe2aa),a,21,UKF_HUDB);
 }
 function dult_banner_draw() {
     if(global.game_paused && !global.game_over)return;
-    var top=dult_banner_one("dult_phase_banner",56,1.5);
-    dult_banner_one("dult_banner",top ? 96 : 58,1.15);
+    var y0=hud_top();
+    uk_begin();
+    var h=dult_banner_one("dult_phase_banner",y0,true);
+    dult_banner_one("dult_banner",y0+(h>0 ? h+6 : 0),false);
+    uk_end();
 }

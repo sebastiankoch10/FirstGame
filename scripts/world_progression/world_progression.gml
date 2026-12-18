@@ -373,6 +373,7 @@ function dwp_world_hint_draw() {
 }
 /// GUI: where to go and how long it stays open; a warning while the mist drains the player; the temple's countdown.
 function dwp_hud_draw() {
+    global.hud_dwp_line=false; // the messages below the top block move down while the line stands (hud_stack_y)
     if(!variable_global_exists("dwp") || !is_struct(global.dwp) || global.game_over)return;
     var s=global.dwp;if(s.phase=="done" || (s.phase=="open" && s.msg_time<=0))return;
     var gw=display_get_gui_width(),gh=display_get_gui_height(),text=s.msg_time>0 ? s.msg : "",col=make_color_rgb(214,236,190),pl=instance_exists(ObjectPlayer) ? ObjectPlayer : noone;
@@ -390,10 +391,8 @@ function dwp_hud_draw() {
     }
     if(text=="" && s.phase=="arena" && global.round_seconds<DWP_T_BOSS){var left2=ceil(DWP_T_BOSS-global.round_seconds);text=dwp_text("wake")+string(left2 div 60)+":"+(left2 mod 60<10 ? "0" : "")+string(left2 mod 60);}
     if(text=="")return;
-    draw_set_halign(fa_center);draw_set_valign(fa_top);
-    draw_set_alpha(.6);draw_set_color(c_black);draw_rectangle(gw*.5-ui_text_w(text)*.5-14,82,gw*.5+ui_text_w(text)*.5+14,114,false);
-    draw_set_alpha(1);draw_set_color(col);ui_text(gw*.5,89,text);
-    draw_set_halign(fa_left);draw_set_color(c_white);
+    uk_begin();hud_band(hud_top(),text,col);uk_end(); // a band under the top block of the HUD (K75)
+    global.hud_dwp_line=true;
 }
 /// Title and summary of the end screen (round_menu_draw).
 function dwp_complete_title() {return dwp_text("title");}

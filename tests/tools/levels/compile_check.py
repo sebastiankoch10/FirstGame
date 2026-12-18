@@ -15,6 +15,8 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(Path.home() / 'AppData/Local/pipx/pipx/venvs/gms-mcp/Lib/site-packages'))
 from gms_helpers.gamemaker_machine_lock import gamemaker_machine_operation  # noqa: E402
 from gms_helpers.runner import GameMakerRunner  # noqa: E402
+# GameMaker's prefab library: the SDF fonts of the interface need it (K75); the IDE passes it on its own
+PREFABS_ARG = '/pf=' + str(Path(os.environ.get('PROGRAMDATA', r'C:\ProgramData')) / 'GameMakerStudio2' / 'Prefabs')
 
 
 def main():
@@ -23,7 +25,7 @@ def main():
         (work / n).mkdir(parents=True, exist_ok=True)
     runner = GameMakerRunner(ROOT, runtime_version='2024.14.4.268')
     igor = runner.find_gamemaker_runtime(); lic = runner.find_license_file()
-    cmd = [str(igor), f'/lf={lic}', f'/uf={lic.parent}', f'/rp={runner.runtime_path}', f'/project={ROOT / "FirstGame.yyp"}',
+    cmd = [str(igor), f'/lf={lic}', f'/uf={lic.parent}', f'/rp={runner.runtime_path}', PREFABS_ARG, f'/project={ROOT / "FirstGame.yyp"}',
            f'/cache={work / "cache"}', f'/temp={work / "temp"}', f'/of={work / "game/FirstGame"}', f'--tf={work / "FirstGame.zip"}', '--', 'Windows', 'PackageZip']
     t = time.time()
     with gamemaker_machine_operation('level-compile', ROOT):

@@ -101,6 +101,12 @@ Die zusätzliche Lieferung folgt [[Visuelles Leitbild & Animation]] 4.4. `art_pa
 
 Der Nutzer hat am 14.12.2026 Entwurf 02, den Laubpavian, für die Horde gewählt. Fünf Richtungen des symmetrischen Körpers sind gezeichnet. Die drei rechten Ansichten werden als Ganzes um den Fußpunkt gespiegelt.
 
+### 2.8 Neue Oberfläche · K75 (18.12.2026)
+
+Gestaltet von Claude ([[Visuelles Leitbild & Animation]] „Oberfläche neu“). Konzeptbilder in `FirstGame_ArtPack/ui/konzepte_k75_2026-12-18/`, ihre Vorlagen in `tests/tools/ui/k75_concepts/`.
+- **Schriften:** `datafiles/fonts/` (Included Files): Barlow Regular und SemiBold, Barlow Condensed SemiBold und Bold, Cinzel Regular und Bold, Alegreya Sans Medium, Bold und Italic, je mit `OFL-<Familie>.txt` (SIL Open Font License 1.1; Weitergabe mit dem Spiel erlaubt, die Lizenz liegt bei). `python tests/tools/ui/ui_kit_assets.py fonts` holt fehlende Dateien, meldet sie im Projekt an und misst die Verhältnisse für `uk_faces`.
+- **Gezeichnete Teile:** `spr_uk_<teil>` (Texturgruppe `UI`, mit Mipmaps, in doppelter Größe): Quelle ist die Seite `tests/tools/ui/ui_kit_pieces.html` (HTML und SVG), gerendert von Chrome ohne Kopf mit durchsichtigem Grund; `python tests/tools/ui/ui_kit_assets.py sprites` erzeugt und importiert alle (`tests/tools/ui/ui_kit_sprites.py`, Tabelle `PIECES`). Kein Teil wird von Hand im Sprite-Editor geändert.
+
 ## 3. Umgesetzt am 25.11.2026: IDE-Ressourcenbaum nach Kategorien
 
 **Vorher:** 1.108 Sprites lagen flach im IDE-Ordner „FirstGame_ArtPack“, 54 in „Boss_System_2“, dazu leere Altordner (Adventurer, Monster, Coin …). Alle 44 Skripte lagen flach in „Skripte“.
@@ -205,7 +211,9 @@ FirstGame_ArtPack/                 Name bleibt (bekannt bei Nutzer und Agenten)
 | Bosseffekte | keine eigenen Sprites mehr (seit 06.12.): Effektformen sind Technikbögen `spr_tech_<technik>_<f\|k\|n>` | `spr_tech_einschlag_k` |
 | VFX-Bausteine (neu) | `spr_vfx_<element>_<baustein>` | `spr_vfx_lightning_spark` |
 | UI und Icons | `icon_v2_<zauber-id>`, `spr_ui_<name>` (neu) | `icon_v2_204` |
-| Schriften (seit 07.12.) | `fnt_ui_<größe>`: `small`, `body`, `bold`, `title` | `fnt_ui_body` |
+| Schriften (seit 07.12., bis zum Ende von K75) | `fnt_ui_<größe>`: `small`, `body`, `bold`, `title` | `fnt_ui_body` |
+| Schriften der Oberfläche (seit 18.12., K75) | TrueType in `datafiles/fonts/<Familie>-<Schnitt>.ttf` | `Cinzel-Bold.ttf` |
+| Teile der Oberfläche (seit 18.12., K75) | `spr_uk_<teil>` | `spr_uk_globe` |
 | Klänge | `sfx_fg_<besitzer>_<ereignis>`, `mus_fg_*`, `amb_fg_*` | `sfx_fg_dragon_tail_swing` |
 | Skripte | Präfix je System (`talent_`, `bv2_`, `spell_vfx_` …), siehe `AGENTS.md` | — |
 

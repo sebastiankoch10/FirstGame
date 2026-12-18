@@ -6,6 +6,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path.home() / 'AppData/Local/pipx/pipx/venvs/gms-mcp/Lib/site-packages'))
 from gms_helpers.gm_json import loads, dumps
 from gms_helpers.runner import GameMakerRunner
+# GameMaker's prefab library: the SDF fonts of the interface need it (K75); the IDE passes it on its own
+PREFABS_ARG = '/pf=' + str(Path(os.environ.get('PROGRAMDATA', r'C:\ProgramData')) / 'GameMakerStudio2' / 'Prefabs')
 from gms_helpers.gamemaker_machine_lock import gamemaker_machine_operation
 sys.path.insert(0, str(ROOT / 'tests' / 'tools'))
 from test_copy import CREATE_PREFIX, copy_tree, exception_handler, exit_verdict, rewrite_inputs
@@ -78,7 +80,7 @@ def main():
     if not igor or not license_file: raise RuntimeError('Installed runtime/license missing')
     for name in ('build','cache','temp'): (work/name).mkdir()
     stem = work/'build/FirstGameQARegression'
-    cmd = [str(igor), f'/lf={license_file}', f'/uf={license_file.parent}', f'/rp={runner.runtime_path}',
+    cmd = [str(igor), f'/lf={license_file}', f'/uf={license_file.parent}', f'/rp={runner.runtime_path}', PREFABS_ARG,
            f'/project={project/"FirstGameQARegression.yyp"}', f'/cache={work/"cache"}', f'/temp={work/"temp"}',
            f'/of={stem}', f'--tf={stem}.zip', '--', 'Windows', 'PackageZip']
     print('Building isolated native QA regression...', flush=True)

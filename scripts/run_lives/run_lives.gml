@@ -42,16 +42,12 @@ function run_life_resume_step() {
     fx_shock(pl.x,pl.y-10,c.clear_radius,4,.5);fx_heal_motes(pl,pl.max_hp*.5);fg_sfx("heal_cast");
     feedback_toast_add("Weiter! Noch "+string(run_lives_left())+(run_lives_left()==1 ? " Leben" : " Leben"),make_color_rgb(242,206,120));
 }
-/// Three small hearts above the life globe (hud_globe_draw, HUD px since K55): filled for every life left.
+/// The hearts of the run in a row centred above the life globe (hud_globe_draw, HUD pixels since K75): red with a gold
+/// rim for every life left, dark for a lost one (spr_uk_heart).
 function run_lives_hud(_x,_y) {
     if(!run_lives_active())return;
-    static m=[".XX.XX.","XooXooX","XoooooX",".XoooX.","..XoX..","...X..."];
-    var n=run_lives_config().lives,left=run_lives_left();
-    for(var i=0;i<n;i++){var on=i<left,hx=_x+i*9;
-        for(var j=0;j<6;j++)for(var k=0;k<7;k++){var ch=string_char_at(m[j],k+1);if(ch==".")continue;
-            draw_set_color(ch=="X" ? HUD_INK : (on ? (j==1 ? make_color_rgb(255,120,110) : make_color_rgb(214,58,64)) : make_color_rgb(60,56,70)));
-            draw_rectangle(hx+k,_y+j,hx+k,_y+j,false);}}
-    draw_set_color(c_white);
+    var n=run_lives_config().lives,left=run_lives_left(),x0=_x-(n-1)*16;
+    for(var i=0;i<n;i++)uk_piece(spr_uk_heart,i<left ? 0 : 1,x0+i*32,_y);
 }
 /// Line in the title row of the pause after a lost life.
 function run_life_banner(_L) {

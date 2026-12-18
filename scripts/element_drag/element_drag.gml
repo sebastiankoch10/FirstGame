@@ -83,25 +83,21 @@ function edrag_step() {
 }
 
 // ---------------------------------------------------------------- drawing (GUI, ui_modal_draw)
-/// The element at the pointer (GUI point _x, _y), drawn on the HUD grid like the containers: a bright drop of the element
-/// (ink edge, light rim, body, highlight) with its sign, as in the chosen concept; a soft glow around it on the screen grid.
+/// The element at the pointer (GUI point _x, _y), drawn in HUD pixels like the containers (K75): a soft light, a bright
+/// drop of the element in a dark rim and its sign.
 function edrag_token(_x,_y,_el) {
-    var R=style_base(element_vfx(_el)),M=hud_map(),r=9,cx=round((_x-M.x)/M.sx),cy=round((_y-M.y)/M.sy);
-    hud_pass_begin();
-    hud_disc(cx,cy,r+1,HUD_INK);hud_disc(cx,cy,r,R[1]);hud_disc(cx,cy,r-2,R[2]);hud_disc(cx-1,cy-1,r-5,R[1]);
-    draw_set_color(c_white);for(var k=0;k<3;k++)draw_rectangle(cx-r+3+k,cy-r+5-k,cx-r+3+k,cy-r+5-k,false);
-    var spr=element_sprite(_el,false);
-    if(spr>=0){var f=floor(current_time/110) mod sprite_get_number(spr);
-        for(var d=0;d<4;d++)draw_sprite_ext(spr,f,cx+(d==0)-(d==1),cy+(d==2)-(d==3),1,1,0,HUD_INK,1);draw_sprite(spr,f,cx,cy);}
-    hud_pass_end();
-    var gx=M.x+cx*M.sx,gy=M.y+cy*M.sy;gpu_set_blendmode(bm_add);draw_set_color(R[1]);
-    for(var k=0;k<3;k++){draw_set_alpha(.08);draw_circle(gx,gy,(r+4+k*3)*M.sx,false);}
-    gpu_set_blendmode(bm_normal);draw_set_alpha(1);draw_set_color(c_white);
+    var R=style_base(element_vfx(_el)),M=hud_map(),cx=(_x-M.x)/M.sx,cy=(_y-M.y)/M.sy;
+    uk_begin();
+    uk_shadow(cx-22,cy-22,44,44,22,10,R[1],.45);
+    uk_disc(cx,cy,16,uk_hex($070506),1);uk_disc(cx,cy,14.5,R[1],1);uk_disc(cx,cy,12.5,R[2],1);uk_disc(cx-3,cy-4,5,c_white,.35);
+    uk_glyph(_el,cx,cy+1,17,c_black,.6);uk_glyph(_el,cx,cy,16,c_white,1);
+    uk_end();
 }
-/// Element an ability carries: a small round plaque at the outer corner of its place (as in the concept).
+/// Element an ability carries: a small round plaque at the outer corner of its place (GUI units).
 function edrag_badge(_x,_y,_el) {
     var R=style_base(element_vfx(_el));
-    hud_disc(_x,_y,11,HUD_INK);hud_disc(_x,_y,10,R[3]);hud_disc(_x,_y,9,merge_color(R[3],R[2],.5));mv3_elem_icon(_el,_x,_y);
+    uk_begin(true);uk_disc(_x,_y,11,HUD_INK);uk_disc(_x,_y,10,R[3]);uk_disc(_x,_y,9,merge_color(R[3],R[2],.5));uk_end();
+    mv3_elem_icon(_el,_x,_y);
 }
 /// Dashes from (_x0, _y0) to (_x1, _y1).
 function edrag_dashes(_x0,_y0,_x1,_y1,_col) {
@@ -140,7 +136,7 @@ function edrag_draw() {
     var bw=420,bx=round((L.gw-bw)/2);mv3_rect(bx,24,bw,34,mv3_col("navy_dark"));mv3_line_rect(bx,24,bw,34,mv3_col("gold"));
     mv3_text(L.gw/2,32,"PAUSE - ELEMENT EINSETZEN",mv3_col("ivory"),1,fa_center);
     // the arc, the held container as an empty socket
-    hud_pass_begin();hud_orbs_draw(ui,el);hud_pass_end();hud_orb_glow(ui,el);
+    uk_begin();hud_orbs_draw(ui,el);uk_end();
     // the six places, large
     mv3_rect(L.px,L.py,L.pw,L.ph,mv3_col("navy_dark"),.92);mv3_line_rect(L.px,L.py,L.pw,L.ph,mv3_col("gold"));
     mv3_text(L.slots[0].x,L.py+10,"AKTIV",mv3_col("gold_light"));mv3_text(L.slots[L.na].x,L.py+10,"PASSIV",mv3_col("gold_light"));

@@ -234,13 +234,20 @@ function combo_field_draw(_f,_k) {
     }
     return rx_field_draw(_f,_k); // fields of the reactions (scripts/reactions)
 }
-/// The charges beside the auto-hit bar (HUD px since K55) and the glow of the hero before a discharge.
-function combo_hud_draw(_ui) {
-    if(!instance_exists(ObjectPlayer) || talent_class_key()=="Samurai")return; // hers stand between the combos (hud_combo_draw)
-    var C=global.combo,x0=_ui.combo_x1-16,yy=_ui.combo_y-5; // above the right end of the row, inside the bar (visual-qa 10.12.)
-    if(combo_has_charge())for(var i=0;i<3;i++)hud_diamond(x0+i*7,yy,2,i<C.charge ? make_color_rgb(140,200,255) : make_color_rgb(60,70,90));
-    if(combo_has_nine()){var lost=C.lost>0 && (floor(C.lost*10) mod 2==0);for(var i=0;i<3;i++)hud_diamond(x0+i*7,yy-7,2,lost ? make_color_rgb(220,60,60) : (i<C.flawless ? make_color_rgb(255,214,120) : make_color_rgb(80,70,50)));}
-    draw_set_alpha(1);draw_set_color(c_white);
+/// Width the charges take right of the auto-hit sequence (hud_combo_draw, HUD pixels), 0 when there are none.
+function combo_hud_w() {
+    if(!instance_exists(ObjectPlayer) || talent_class_key()=="Samurai")return 0; // hers stand between the combos
+    return (combo_has_charge() || combo_has_nine()) ? 58 : 0;
+}
+/// The charges right of the auto-hit sequence (K75, concept B; HUD pixels, _x the left end, _y the middle of the row):
+/// three diamonds lit in pale blue, the flawless charges as three small gold diamonds above them (a red blink when
+/// lost).
+function combo_hud_draw(_x,_y) {
+    if(!instance_exists(ObjectPlayer) || talent_class_key()=="Samurai")return;
+    var C=global.combo;
+    if(combo_has_charge())for(var i=0;i<3;i++)hud_charge(_x+7+i*22,_y,i<C.charge,C.charge>=3);
+    if(combo_has_nine()){var lost=C.lost>0 && (floor(C.lost*10) mod 2==0);
+        for(var i=0;i<3;i++){var on=i<C.flawless;uk_diamond(_x+7+i*22,_y-17,4.5,lost ? uk_hex($dc3c3c) : (on ? uk_hex($ffd678) : uk_hex($120e12)),1,1,lost || on ? UK_VOID : uk_hex($6b5431),1);}}
 }
 /// Glow of the charges on the floor around the hero's feet, drawn under every figure (ground_fx_draw; visual-qa
 /// 09.12.2026: drawn over her at the waist, the white flash of a finish lay as a pale dome over her legs).

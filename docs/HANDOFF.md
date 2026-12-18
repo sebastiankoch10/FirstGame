@@ -1,11 +1,11 @@
 ---
 tags: [handoff, status]
 updated: 2026-12-18
-agent: Codex
+agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Codex, 18.12.2026** · Branch `entwicklung`. K75 bleibt bei Claude. Die Auswahl der drei Konzepte und die Frage nach Umlauten sind offen ([[Bugs & Ideen]] K75).
+**Zuletzt dran: Claude, 18.12.2026** · Branch `entwicklung`. Claude baut K75 (Oberfläche), Codex parallel die Gestaltung.
 
 ## Gestaltung
 - 4 · 120 Fähigkeitsbilder und 1.890 Fusionsbilder eingebaut, bisherige Rahmen beibehalten. Vorschau im ArtPack unter `ui/faehigkeiten_120.png` und `ui/fusionen_dampf.png`.
@@ -14,18 +14,17 @@ agent: Codex
 - Auftrag `FirstGame_ArtPack/AUFTRAG_CODEX_OFFENE_GESTALTUNG_2026-12-18.md` in sechs Paketen. Persönliche Sichtung ausstehend.
 - 1 · K68 überarbeitet. Vorhandene separate Änderungen am Durchschlag des Feuerballs liegen weiter im Arbeitsbaum. Die Bildnummern bleiben erhalten ([[Tests & QA]], [[Zauber & Passiva]]).
 
+## K75 Oberfläche neu (Claude; Nutzer 18.12.: HUD nach Konzept B, alle Menüs nach C)
+- Paket 1 fertig: Baukasten `scripts/ui_kit` (Shader `sh_ui_shape`, SDF-Schriften unter OFL in `datafiles/fonts`, Teile `spr_uk_*`), HUD neu, Minimap im Steinrahmen, Bossleiste, Meldungen, Schadensmesser. Igor braucht `/pf=` (alle Runner nachgezogen) → [[UI, HUD & Menüs]], [[Tests & QA]].
+- Folgen in eigenen Commits: Stufenaufstieg (2), Titel und Auswahl (3), Pause und Laufende (4), Weltkarte, Testmodus, Review-Center (5), Aufräumen → [[Roadmap & Vertical Slice]] K75.
+- Offen: echte Umlaute (Frage an den Nutzer), Abnahme im Spiel → [[Bugs & Ideen]] K75.
+
 ## Aufträge K70–K74 (Nutzer 17.12.: „Alle“, nacheinander, je einer ein Commit, [[Roadmap & Vertical Slice]])
 - K70 Kampf und Anzeige umgesetzt 18.12.: Gruppenschaden 30 % je 0,5 s, Sprung ohne Schutz, Schadensmesser (Taste M, Status, Abschluss), Waldgeschosse Blutrot. Offen [[Bugs & Ideen]] K70.
 - K71 Elemente und Ausrüstung umgesetzt 18.12.: Partikel aller Elemente gleich oft, Kugeln als Aufladung (Boss zufällig, Ereignis eins aus drei), Ausrüstung selten und nur mit Build-Eigenschaften. Offen [[Bugs & Ideen]] K71.
 - K72 Reaktionen, Fusionen, Wahlränge umgesetzt 18.12.: alle 21 Paare (neu Sandhose, Lichtschwingen, Spuk, Bergkristall, Erdgrab, Finsternis), Wahlränge 3/6/9 je Form und je Fusion, Fusionsränge 1–9, Testraum Fusion und A/B. Offen [[Bugs & Ideen]] K72.
 - K73 Karten, Etagen, Ereignisse umgesetzt 18.12.: erzeugte Karten im echten Spiel (3 × 3 Zonen, Wege, Bossplatz des Grundrisses), Arenen mit Miniboss, Wellenkreise, Weg zur nächsten Etage, Karte und Minimap ([[Karten & Etagen]]). Offen [[Bugs & Ideen]] K73.
 - K74 Musik und Fortsetzen umgesetzt 18.12.: acht Stücke von Kevin MacLeod (CC BY 4.0, Abspann „Musik und Lizenzen“): Titel, je Welt, zwei Bossthemen im Wechsel, Endboss; alte Musik entfernt. „Spiel fortsetzen“ über „Neues Spiel“, der Lauf wird je Spielstand gespeichert ([[Spielstände & Titelmenü]]). Offen [[Bugs & Ideen]] K74.
-
-## Offene Punkte abgearbeitet (17.12.)
-- Nach Codex' K68-Commit entfernen: fünf tote Funktionen ([[Bugs & Ideen]] „Code aufräumen“).
-- Druckwelle, Hitzeflimmern, Farbumschlag und Farbversatz wirken seit 17.12. im 3D-Level ([[Rendering & Pixelraster]]). Tests: docs, effects, anchors, static, regression 628 PASS, visual 43 PASS (vor der letzten Rundung des Farbversatzes); feature, boss, level, world NOT RUN (Gesamtlauf auf Wunsch des Nutzers abgebrochen). Offen: Abnahme im Spiel ([[Bugs & Ideen]] „Reste des 2D-Walds“).
-- Bossfolge je Level (17.12., Nutzer): kein Boss zweimal in einem Level, jeder genau einmal Endboss ([[Bosskatalog]], [[Boss-Design]]). Offen: Abnahme im Spiel, besonders Drache und K64-Endkämpfe in Minute 10 und 20 (nur 3 bzw. 6 Fähigkeiten).
-- Auftrag „Balancing und Level-Elemente“ erledigt: Bosse −30 % Leben (Nutzer ohne Messung, [[Boss-Design]]); Hauptelemente je Level reagieren miteinander, alle sieben fallen weiter (Korrektur des Nutzers am selben Tag, [[Elemente]]); Samurai drei Schwertkreise statt zehn ([[Klassen]]). Offen: Abnahme im Spiel.
 
 ## Stand der letzten Aufträge
 - Fähigkeiten gleich stark gemessen (16.12.): [[Progression & Builds]] „Gleich stark“, Faktoren `tests/tools/spell_balance.json`; offen [[Bugs & Ideen]] „Messung der Fähigkeiten“.

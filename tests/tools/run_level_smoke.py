@@ -20,6 +20,8 @@ sys.path.insert(0, str(Path.home() / 'AppData/Local/pipx/pipx/venvs/gms-mcp/Lib/
 from gms_helpers.gamemaker_machine_lock import gamemaker_machine_operation  # noqa: E402
 from gms_helpers.gm_json import dumps, loads  # noqa: E402
 from gms_helpers.runner import GameMakerRunner  # noqa: E402
+# GameMaker's prefab library: the SDF fonts of the interface need it (K75); the IDE passes it on its own
+PREFABS_ARG = '/pf=' + str(Path(os.environ.get('PROGRAMDATA', r'C:\ProgramData')) / 'GameMakerStudio2' / 'Prefabs')
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_copy import CREATE_PREFIX, copy_tree, exception_handler, exit_verdict, rewrite_inputs  # noqa: E402
 
@@ -66,7 +68,7 @@ def main():
         raise RuntimeError('Installed Igor/runtime or license unavailable')
     for n in ('build', 'cache', 'temp'):
         (work / n).mkdir()
-    cmd = [str(igor), f'/lf={lic}', f'/uf={lic.parent}', f'/rp={runner.runtime_path}', f'/project={project / (NAME + ".yyp")}', f'/cache={work / "cache"}',
+    cmd = [str(igor), f'/lf={lic}', f'/uf={lic.parent}', f'/rp={runner.runtime_path}', PREFABS_ARG, f'/project={project / (NAME + ".yyp")}', f'/cache={work / "cache"}',
            f'/temp={work / "temp"}', f'/of={work / "build" / NAME}', f'--tf={work / "build" / (NAME + ".zip")}', '--', 'Windows', 'PackageZip']
     print('Building isolated level smoke copy...', flush=True)
     with gamemaker_machine_operation('level-smoke-build', project):

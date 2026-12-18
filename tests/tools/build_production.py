@@ -10,6 +10,8 @@ import time
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(Path.home()/'AppData/Local/pipx/pipx/venvs/gms-mcp/Lib/site-packages'))
 from gms_helpers.runner import GameMakerRunner
+# GameMaker's prefab library: the SDF fonts of the interface need it (K75); the IDE passes it on its own
+PREFABS_ARG = '/pf=' + str(Path(__import__('os').environ.get('PROGRAMDATA', r'C:\ProgramData')) / 'GameMakerStudio2' / 'Prefabs')
 from gms_helpers.gamemaker_machine_lock import gamemaker_machine_operation
 
 
@@ -22,7 +24,7 @@ def main():
     license_file=runner.find_license_file()
     if not igor or not license_file:
         raise RuntimeError('GameMaker runtime/license unavailable')
-    command=[str(igor),f'/lf={license_file}',f'/uf={license_file.parent}',f'/rp={runner.runtime_path}',
+    command=[str(igor),f'/lf={license_file}',f'/uf={license_file.parent}',f'/rp={runner.runtime_path}', PREFABS_ARG,
              f'/project={ROOT/"FirstGame.yyp"}',f'/cache={work/"cache"}',f'/temp={work/"temp"}',
              f'/of={work/"game/FirstGame"}',f'--tf={work/"FirstGame.zip"}','--','Windows','PackageZip']
     with gamemaker_machine_operation('production-build',ROOT):

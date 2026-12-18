@@ -38,13 +38,24 @@ SUITES = {
     'world': ('tests/world_harness.gml', 'wp', 'WORLD', 'FirstGameWorld', 900),
     # capture tool, not a test (03.12.2026): the talent tab of all classes in four states; pictures stay in the work folder
     'uishot': ('tests/ui_shot_harness.gml', 'us', 'UISHOT', 'FirstGameUiShot', 600),
+    # capture tool of the new interface (K75, 18.12.2026): every screen in 1920 x 1080
+    'uik75': ('tests/ui_k75_harness.gml', 'uq', 'UIK75', 'FirstGameUiK75', 600),
 }
-CAPTURE_TOOLS = {'uishot'}   # no report file, and the pictures are kept (python tests/tools/clean_test_artifacts.py removes them)
+CAPTURE_TOOLS = {'uishot', 'uik75'}   # no report file, and the pictures are kept (python tests/tools/clean_test_artifacts.py removes them)
+# Code put at the start of the title menu's Draw GUI event (captures of the title screens).
+MENU_HOOKS = {'uik75': 'uq_menu_capture();'}
 # Extra (regex, replacement) pairs applied to every GML file of the copy; used by record_scene.py for a fixed frame time.
 EXTRA_REPLACEMENTS: list[tuple[str, str]] = []
 # Suites whose checks compare boss and hazard timing with a bot that steps 1/60 s run on a fixed 60 Hz frame time, so
 # frame-rate jitter of the test machine cannot move the results (twins repositioning metric drifted 10/9/8 of 17).
 FIXED_DT_SUITES = {'boss', 'feature', 'world'}   # feature since 26.11.: 16 frame-count checks
+
+
+# Library of GameMaker's prefabs: the SDF shaders of the interface fonts live there (font_enable_sdf, scripts/ui_kit).
+PREFABS_ARG = '/pf=' + str(Path(os.environ.get('PROGRAMDATA', r'C:\ProgramData')) / 'GameMakerStudio2' / 'Prefabs')
+# FG_BUILD_CACHE=1 (work on pictures, many builds in a row): one fixed work folder per suite whose build cache stays,
+# so unchanged texture pages are not packed again.
+KEEP_CACHE = os.environ.get('FG_BUILD_CACHE') == '1'
 
 
 def write(p, s):
@@ -91,9 +102,12 @@ def build_copy(suite, work, project, name):
     runner = GameMakerRunner(project, runtime_version='2024.14.4.268')
     igor = runner.find_gamemaker_runtime(); lic = runner.find_license_file()
     for n in ('build', 'cache', 'temp'):
+        if n == 'cache' and KEEP_CACHE:   # FG_BUILD_CACHE=1: texture pages of the last build are reused
+            (work / n).mkdir(exist_ok=True)
+            continue
         shutil.rmtree(work / n, ignore_errors=True)
         (work / n).mkdir()
-    cmd = [str(igor), f'/lf={lic}', f'/uf={lic.parent}', f'/rp={runner.runtime_path}', f'/project={project / (name + ".yyp")}', f'/cache={work / "cache"}',
+    cmd = [str(igor), f'/lf={lic}', f'/uf={lic.parent}', f'/rp={runner.runtime_path}', PREFABS_ARG, f'/project={project / (name + ".yyp")}', f'/cache={work / "cache"}',
            f'/temp={work / "temp"}', f'/of={work / "build" / name}', f'--tf={work / "build" / (name + ".zip")}', '--', 'Windows', 'PackageZip']
     print(f'Building isolated {suite} copy...', flush=True)
     with gamemaker_machine_operation(f'{suite}-harness-build', project):
@@ -105,7 +119,8 @@ def build_copy(suite, work, project, name):
     if 'Final Compile finished.' not in blog or not exe.is_file():
         errs = [l for l in blog.splitlines() if 'error' in l.lower()][:30]
         print('\n'.join(errs))
-        cleanup(work)
+        if not KEEP_CACHE:
+            cleanup(work)
         raise RuntimeError(f'Build failed: {work / "build.log"}')
     return exe
 
@@ -169,7 +184,13 @@ def main():
     harness, px, tag, name, timeout = SUITES[suite]
     name += COPY_SUFFIX
     extra = list(EXTRA_REPLACEMENTS) + ([(r'\bdelta_time\b', '16667')] if suite in FIXED_DT_SUITES else [])
-    work, project = prepare_copy(suite, harness, px, tag, name, extra)
+    fixed = None
+    if KEEP_CACHE:
+        fixed = Path(os.environ['LOCALAPPDATA']) / 'FirstGame-Tests' / suite / 'cached'
+        shutil.rmtree(fixed / 'project', ignore_errors=True)
+        for old in fixed.glob('*.png'):
+            old.unlink()
+    work, project = prepare_copy(suite, harness, px, tag, name, extra, work=fixed, menu_draw_suffix=MENU_HOOKS.get(suite, ''))
     exe = build_copy(suite, work, project, name)
     code, texts, started = run_exe(work, exe, tag, timeout)
     result, exc, fails = parse_result(texts, tag)
@@ -183,7 +204,10 @@ def main():
         result['exit_note'] = note
     if suite not in CAPTURE_TOOLS:
         write(ROOT / f'tests/reports/{suite}-harness-result.json', json.dumps(result, indent=2) + '\n')
-    cleanup(work)
+    if KEEP_CACHE:
+        shutil.rmtree(work / 'project', ignore_errors=True); shutil.rmtree(work / 'temp', ignore_errors=True)
+    else:
+        cleanup(work)
     print(json.dumps({k: result.get(k) for k in ('passed', 'checks', 'failures', 'exceptions', 'metrics', 'captures', 'logs')}, indent=2), flush=True)
     if not result['passed']:
         raise SystemExit(1)

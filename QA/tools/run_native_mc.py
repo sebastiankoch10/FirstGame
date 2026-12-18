@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path.home() / 'AppData/Local/pipx/pipx/venvs/gms-mcp/Lib/site-packages'))
 from gms_helpers.gm_json import loads, dumps
 from gms_helpers.runner import GameMakerRunner
+# GameMaker's prefab library: the SDF fonts of the interface need it (K75); the IDE passes it on its own
+PREFABS_ARG = '/pf=' + str(Path(os.environ.get('PROGRAMDATA', r'C:\ProgramData')) / 'GameMakerStudio2' / 'Prefabs')
 from gms_helpers.gamemaker_machine_lock import gamemaker_machine_operation
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tests' / 'tools'))
 from test_copy import CREATE_PREFIX, exception_handler, rewrite_inputs
@@ -109,7 +111,7 @@ def build(work, phase):
     igor, license_file = runner.find_gamemaker_runtime(), runner.find_license_file()
     if not igor or not license_file: raise RuntimeError('Installed native runtime/license unavailable')
     for name in ('build', 'cache', 'temp'): (work / name).mkdir()
-    cmd = [str(igor), f'/lf={license_file}', f'/uf={license_file.parent}', f'/rp={runner.runtime_path}',
+    cmd = [str(igor), f'/lf={license_file}', f'/uf={license_file.parent}', f'/rp={runner.runtime_path}', PREFABS_ARG,
            f'/project={project / "FirstGameNativeMC.yyp"}', f'/cache={work / "cache"}', f'/temp={work / "temp"}',
            f'/of={work / "build/FirstGameNativeMC"}', f'--tf={work / "build/FirstGameNativeMC.zip"}', '--', 'Windows', 'PackageZip']
     print('Building isolated native gameplay artifact: ' + str(work), flush=True)

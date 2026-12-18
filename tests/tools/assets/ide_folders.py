@@ -57,13 +57,14 @@ SPRITE_RULES = [
     (r'^spr_lv_af_', 'Sprites/Welt/Aschenfrost'),
     (r'^(spr_lv_forest|spr_fg_environment)', 'Sprites/Welt/Allgemein'),
     (r'^(icon_v2_|icon_fg_|icon_ab_|icon_form_)', 'Sprites/UI/Zauber_Icons'),
+    (r'^spr_uk_', 'Sprites/UI/Oberflaeche'),                          # drawn pieces of the interface: tests/tools/ui/ui_kit_assets.py (K75, 18.12.2026)
     (r'^spr_ui_', 'Sprites/UI/Symbole'),                               # small UI symbols of Codex: tests/tools/ui/import_ui_symbols.py (06.12.2026)
     (r'^icon_tal_', 'Sprites/UI/Talent_Icons'),                       # tests/tools/ui/import_icons.py (29.11.2026)
     (r'^(spr_fg_chest|spr_fg_magnet|spr_elem_)', 'Sprites/Beute'),
 ]
 
 SCRIPT_RULES = [
-    (r'^(gameplay|gameplay_polish|reset_round|player_artpack|apply_passives|hud|pause_tabs|menu_v3|world_map|pad_input|savegame|run_resume|title_menu|run_progress|map_markers|ui_type|run_pickups|run_lives|progression_audit|render_pipeline|render_fx|fx_character|damage_meter)$', 'Skripte/Kern_und_Spieler'),
+    (r'^(gameplay|gameplay_polish|reset_round|player_artpack|apply_passives|hud|pause_tabs|menu_v3|world_map|pad_input|savegame|run_resume|title_menu|run_progress|map_markers|ui_type|ui_kit|run_pickups|run_lives|progression_audit|render_pipeline|render_fx|fx_character|damage_meter)$', 'Skripte/Kern_und_Spieler'),
     (r'^(player_looks|fine_layer|alt_figures|alt_flail)$', 'Skripte/Kern_und_Spieler'),   # new looks of the figures and their sharp layer (K65)
     (r'^painted_(art|anchors)$', 'Skripte/Kern_und_Spieler'),   # painted art in the game (K67)
     (r'^(review_center|review_registry_data|test_room)$', 'Skripte/Entwicklung_Review'),

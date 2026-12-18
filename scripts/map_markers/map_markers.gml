@@ -36,9 +36,10 @@ function map_marker_remove_near(_x,_y,_r,_lift=0) {
     if(best<0)return false;
     array_delete(M,best,1);fg_sfx("ui_back");return true;
 }
-/// One marker at a GUI point (its foot): the setting for its first frames, then the still picture; small on the minimap.
-function map_marker_draw(_m,_x,_y,_mini=false) {
-    if(_mini){draw_sprite(spr_ui_marker_mini,_m.col,round(_x),round(_y));return;}
+/// One marker at a GUI point (its foot): the setting for its first frames, then the still picture; small on the minimap
+/// (drawn in HUD pixels there, _s its scale).
+function map_marker_draw(_m,_x,_y,_mini=false,_s=1) {
+    if(_mini){draw_sprite_ext(spr_ui_marker_mini,_m.col,_x,_y,_s,_s,0,c_white,1);return;}
     var f=floor((current_time-_m.t0)/MAP_MARKER_SET_MS);
     if(f<4)draw_sprite(spr_ui_marker_set,_m.col*4+f,round(_x),round(_y));else draw_sprite(spr_ui_marker,_m.col,round(_x),round(_y));
 }
@@ -48,12 +49,12 @@ function map_marker_gui(_x,_y) {
     if(w3_on()){var p=w3_project(_x,_y,w3_floor_z(_x,_y));return [p[0]/VIEW_W*w,p[1]/VIEW_H*h,p[2]>1];}
     var r=combat_view_rect();return [(_x-r.left)/max(1,r.right-r.left)*w,(_y-r.top)/max(1,r.bottom-r.top)*h,true];
 }
-/// The free part of the screen for markers and arrows: under the boss bar, over the combo bar and the slots (from
-/// 160 px above the bottom). The hole is the corner top right with the minimap and its buttons (HUD of concept A since
-/// 10.12.2026): no marker and no arrow lies there, an arrow stops at its edge.
+/// The free part of the screen for markers and arrows: under the time or the boss (hud_top), over the globes, the
+/// containers and the plate (from HUD y 800). The hole is the corner top right with the minimap, the line of the stage
+/// and the test buttons (HUD of concept B since K75): no marker and no arrow lies there, an arrow stops at its edge.
 function map_marker_screen() {
-    var w=display_get_gui_width(),h=display_get_gui_height(),c=hud_corner(),b=c.btn,P=hud_particle_rects(),p0=P[0];
-    return {l:34,t:max(58,round(hud_gy(58))),r:w-40,b:h-170,hole:{x0:min(c.map ? hud_gx(c.mx) : b.x,hud_levelup_rect().x,p0.x)-14,y0:0,x1:w,y1:p0.y+p0.h+40}}; // +40: the line of the stage below the row (mev_hud_draw, K73)
+    var w=display_get_gui_width(),c=hud_corner(),b=c.btn,P=hud_particle_rects(),p0=P[0];
+    return {l:34,t:hud_top_gui(),r:w-40,b:hud_gy(800),hole:{x0:min(hud_gx(c.fx-30),hud_levelup_rect().x,p0.x)-14,y0:0,x1:w,y1:p0.y+p0.h+30}}; // -30: a long line of the stage reaches left of the frame (mev_hud_draw)
 }
 /// In the run (HUD, before the minimap): markers on screen at their place, an arrow at the edge for the others.
 function map_marker_hud_draw() {

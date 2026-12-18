@@ -189,25 +189,22 @@ function mev_done(_kind) {var M=mev_state();if(!is_struct(M))return 0;return _ki
 function mev_has(_kind) {var M=mev_state();if(!is_struct(M))return false;for(var i=0;i<array_length(M.list);i++)if(M.list[i].kind==_kind)return true;return false;}
 
 // ---------------- Display ----------------
-/// GUI: the stage and its tasks under the minimap; messages of the events.
+/// HUD (K75, concept B): the stage and its tasks in a line under the minimap (hud_corner().stage_y); the messages of the
+/// events as a band below the stack of messages (feedback_toast_draw).
 function mev_hud_draw() {
     if(global.game_over || !instance_exists(ObjectPlayer) || world_map_active())return; // the world map has its own legend
     var M=mev_state();if(!is_struct(M))return;
-    var c=hud_corner(),b=c.btn,P=hud_particle_rects(),p=run_progress(),n=array_length(p.goals),d=0;
+    var c=hud_corner(),p=run_progress(),n=array_length(p.goals),d=0;
     for(var i=0;i<n;i++)if(p.goals[i].done)d++;
-    var text="Etage "+string(w3g_stage())+"  -  "+(M.portal_open ? "Der Weg nach unten ist offen" : "Aufgaben "+string(d)+"/"+string(n));
-    var tx=round(b.x+b.w),ty=round(P[0].y+P[0].h+8),w=ui_text_w(text); // below the row of test particles (hud_particle_rects)
-    draw_set_halign(fa_right);draw_set_valign(fa_top);
-    draw_set_alpha(.55);draw_set_color(c_black);draw_rectangle(tx-w-12,ty-2,tx+2,ty+24,false);
-    draw_set_alpha(1);draw_set_color(M.portal_open ? make_color_rgb(210,180,255) : make_color_rgb(230,222,196));ui_text(tx-4,ty+2,text);
-    if(M.msg_t>0) {
-        // below the stack of toasts (feedback_toast_draw: from y 58, or below the boss bar, 26 a line)
-        var gw=display_get_gui_width(),mw=ui_text_w(M.msg),boss=variable_global_exists("active_boss") && instance_exists(global.active_boss);
-        var my=max(122,(boss ? max(58,round(hud_gy(58))) : 58)+(variable_global_exists("toasts") ? array_length(global.toasts) : 0)*26+8);
-        draw_set_halign(fa_center);draw_set_alpha(.6);draw_set_color(c_black);draw_rectangle(gw*.5-mw*.5-14,my,gw*.5+mw*.5+14,my+32,false);
-        draw_set_alpha(1);draw_set_color(make_color_rgb(238,207,133));ui_text(gw*.5,my+7,M.msg);
-    }
-    draw_set_halign(fa_left);draw_set_color(c_white);
+    var t1="Etage "+string(w3g_stage()),t2=M.portal_open ? "Der Weg nach unten ist offen" : "Aufgaben "+string(d)+"/"+string(n);
+    var c1=uk_hex($e9dcc0),c2=M.portal_open ? uk_hex($d2b4ff) : c1,w1=uk_text_w(t1,UKF_SERIFB,15,.12),w2=uk_text_w(t2,UKF_SERIFB,15,.12);
+    var x0=min(c.fx+c.fw*.5-(w1+36+w2)*.5,HUD_W-16-(w1+36+w2)),yy=c.stage_y;
+    uk_begin();
+    uk_textm_sh(x0,yy,t1,UKF_SERIFB,15,c1,1,0,.12);
+    uk_diamond(x0+w1+18,yy,5,uk_hex($f6dc9a),1,1,uk_hex($120e12),1,uk_hex($b98e47));
+    uk_textm_sh(x0+w1+36,yy,t2,UKF_SERIFB,15,c2,1,0,.12);
+    if(M.msg_t>0)hud_band(hud_stack_y()+(variable_global_exists("toasts") ? array_length(global.toasts) : 0)*46,M.msg,uk_hex($eecf85),clamp(M.msg_t/.3,0,1)); // below the stack of messages
+    uk_end();
 }
 /// Found events and the way down as icons of the world map and the minimap (world_map_icon kinds).
 function mev_map_icons(_ox,_oy,_k,_s) {

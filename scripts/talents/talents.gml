@@ -709,15 +709,13 @@ function talent_hit_detail(_k) {
     if(el>=0)array_push(out.lines,element_name(el)+": "+weapon_element_text(el)); // all seven versions since K59
     return out;
 }
-/// HUD hint while talent points are unspent.
+/// HUD hint while talent points are unspent (K75, concept B; HUD pixels, inside the kit block of hud_draw): bottom
+/// left a glowing gold diamond, the number of points and the key T.
 function talent_hud_draw() {
     if(!variable_global_exists("talent_points") || global.talent_points<=0)return;
-    var gh=display_get_gui_height(),pulse=.55+.45*sin(current_time/180);
-    var txt="Talentpunkte: "+string(global.talent_points)+"  [T]";
-    draw_set_halign(fa_left);draw_set_valign(fa_top);
-    // since K60 the hint stands over the world during play: a dark outline like the life number keeps it readable on light ground
-    draw_set_color(HUD_INK);for(var d=0;d<4;d++)ui_text(14+(d==0)-(d==1),gh-28+(d==2)-(d==3),txt);
-    draw_set_color(merge_color(make_color_rgb(242,206,120),c_white,pulse*.3+(global.talent_flash>0 ? .3 : 0)));
-    ui_text(14,gh-28,txt);
-    draw_set_color(c_white);
+    var pulse=.55+.45*sin(current_time/180),yy=HUD_H-42,gold=uk_hex($f6dc9a),n=global.talent_points;
+    uk_shadow(40-9,yy-9,18,18,9,8,gold,.35+.25*pulse);
+    uk_diamond(40,yy,12.7,uk_hex($c9a45c),1);uk_diamond(40,yy,11.3,uk_hex($120e12),1);uk_diamond(40,yy,8.5,gold,1);
+    var w=uk_textm_sh(64,yy,string(n)+(n==1 ? " Talentpunkt" : " Talentpunkte"),UKF_HUDB,20,merge_color(gold,c_white,pulse*.3+(global.talent_flash>0 ? .3 : 0)),1);
+    hud_key(64+w+14,yy-12,"T");
 }

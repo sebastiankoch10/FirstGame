@@ -146,11 +146,11 @@ function ft_controller_tick() {
             // HUD (concept A, user 10.12.2026, K55): on the grid of the world; the bar of the abilities centred at the bottom,
             // the time at the top middle, life globe left of the bar, element orbs right of it, the map top right.
             var hl=hud_layout(),hc=hud_corner(),hm=hud_map(),gw=display_get_gui_width();
-            ft_check(abs((hl.x0+hl.x1)*.5-HUD_W*.5)<=1 && hl.y+hl.size<=HUD_H-12 && hl.py1<HUD_H && hl.timer_y<20 && hl.size==34,"the ability bar is centred at the bottom of the HUD grid, the round time at the top middle ("+string(hl.x0)+"-"+string(hl.x1)+" of "+string(HUD_W)+")");
-            ft_check(hl.passive_x>hl.active_x+(hl.na-1)*hl.pitch+hl.size && hl.xp_y>hl.py0 && hl.xp_y+5<=hl.y && hl.combo_y+hl.combo_h<hl.py0 && abs((hl.combo_x1-hl.combo_x0)-2*(3*hl.size+2*(hl.pitch-hl.size)))<=12,"actives, a seam, passives in one bar; experience along its top, the auto-hit sequence above it, about twice as wide as three slots ("+string(hl.combo_x1-hl.combo_x0)+" px)");
-            var hO=hud_orbs(hl),hin=true,hmin=HUD_W;for(var i=0;i<array_length(hO);i++){var o=hO[i];hmin=min(hmin,o.x-hl.orb_r-2);if(o.x+hl.orb_r+2>HUD_W || o.y+hl.orb_r+2>HUD_H || o.y-hl.orb_r-2<hc.my+hc.size)hin=false;}
-            ft_check(hl.gx+hl.gr+2<hl.px0 && hmin>hl.px1 && hin && hc.mx+hc.size<=HUD_W-6 && hc.my<=6,"life globe left of the bar, the arc of containers right of it inside the HUD and below the map, the map top right");
-            ft_check(abs(hud_gx(HUD_W)-hud_gx(0)-HUD_W*hm.sx)<.01 && abs(hud_gx(0)-hm.x)<.01 && hm.sx>0,"HUD pixels map onto the rect of the world (whole factors nearest, else sharp-bilinear like the world)");
+            ft_check(abs((hl.x0+hl.x1)*.5-HUD_W*.5)<=1 && hl.y+hl.size<=HUD_H-12 && hl.py1<HUD_H && hl.timer_y<20 && hl.size==72 && hl.icon==64,"the ability bar is centred at the bottom of the HUD canvas, the round time at the top middle (K75: places of 72, symbols of 64; "+string(hl.x0)+"-"+string(hl.x1)+" of "+string(HUD_W)+")");
+            ft_check(hl.passive_x>hl.active_x+(hl.na-1)*hl.pitch+hl.size && hl.xp_y<hl.y && hl.xp_y>=hl.py0-4 && hl.combo_y+8<hl.xp_y-4 && 9*34+8*6<=hl.pw,"actives, a seam, passives on one plate; experience along its upper edge, the auto-hit sequence above it (K75: nine hits fit over the plate)");
+            var hO=hud_orbs(hl),hin=true,hclear=true;for(var i=0;i<array_length(hO);i++){var o=hO[i];if(o.x+hl.orb_r+2>HUD_W || o.y+hl.orb_r+2>HUD_H || o.y-hl.orb_r-2<hc.my+hc.size)hin=false;if(o.x-hl.orb_r<=hl.x1 && o.y+hl.orb_r>=hl.xp_y-4)hclear=false;}
+            ft_check(hl.gx+hl.gr+2<hl.px0 && hl.ex-hl.gr-2>hl.x1 && hclear && hin && hc.mx+hc.size<=HUD_W-6 && hc.my<=40,"life globe on the left end of the plate, the element globe on its right end with the arc of containers clear of the places, inside the HUD and below the map, the map top right (K75)");
+            ft_check(abs(hud_gx(HUD_W)-hud_gx(0)-HUD_W*hm.sx)<.01 && abs(hud_gx(0)-hm.x)<.01 && hm.sx>0,"HUD pixels map onto the picture of the game (K75: the canvas of the interface kit)");
             var hW=element_level_weights(),hgap=99;for(var i=1;i<array_length(hO);i++)hgap=min(hgap,point_distance(hO[i].x,hO[i].y,hO[i-1].x,hO[i-1].y));
             ft_check(array_length(hO)==ELEMENT_COUNT && hgap>=2*hl.orb_r+2 && hud_orb_at(hl,hO[1].x,hO[1].y)==1,"all seven containers on the arc, none overlapping, the pointer finds them (K57, closest "+string(round(hgap))+")");
             // K71: an element orb gives its container a charge; charges add up, the drag menu spends one at a time
@@ -160,7 +160,7 @@ function ft_controller_tick() {
             ft_check(!empty.full && empty.fill==0 && one.full && one.fill==1 && two.n==2 && back.n==1 && back.full && hes.orbs_done==hd0+2,"an element orb gives its container a charge, charges add up, the drag menu spends one at a time (K71)");
             hes.orb_n[hel]=hn0;hes.orb_full[hel]=hf0;hes.orbs_done=hd0;hes.drain[hel]=0;
             draw_set_font(-1);
-            ft_check(14+ui_text_w("Talentpunkte: 99  [T]")<hud_gx(hl.gx-hl.gr-3),"the talent hint stays clear of the life globe");
+            ft_check(64+uk_text_w("99 Talentpunkte",UKF_HUDB,20)+14+30<hl.gx-hl.ring,"the talent hint stays clear of the life globe (HUD pixels, K75)");
             // Player figures (order 29.11., hero and Arkanistin since 03.12.): the delivered designs are the only models. Every
             // state exists in the five drawn directions with one frame count per state; the three right-hand directions are
             // mirrors. A canvas may be wider or taller than 160 for poses that reach far; the origin stays on the body axis
