@@ -239,7 +239,7 @@ function spell_move_factor(_pl) {
     var k=1,S=ab3_pv_state();
     if(is_struct(S) && S.wind_until>global.round_seconds)k*=1.15;          // Kriegeratem: second wind
     if(ab3_desperate(_pl))k*=1.2;                                          // Notwehr
-    return k;
+    return k*rx_move_factor();                                             // Lichtschwingen (K72, scripts/reactions)
 }
 /// Damage the hero deals after the abilities (apply_attack_damage).
 function spell_player_damage_factor() {
@@ -255,7 +255,7 @@ function ab3_damage_taken(_pl) {
     var lb=spell_level(AB3_BULWARK);
     if(lb>0 && is_struct(S)){var v=ab3_pv_values(AB3_BULWARK,lb),need=spell_var(AB3_BULWARK,"quick") ? .3 : v.still;
         if(S.still>=need)k*=1-v.reduce;else if(spell_var(AB3_BULWARK,"wander"))k*=1-v.reduce*.5;}
-    return k;
+    return k*rx_damage_taken(_pl); // Finsternis (K72, scripts/reactions)
 }
 /// A hit met the roll's protection (player_receive_damage, player_contact): a perfect dodge.
 function spell_event_perfect_dodge(_pl) {
@@ -296,6 +296,7 @@ function spell_bullet_intercept(_b,_pl) {
 /// Where an enemy walks to (enemy_pursue): the hero, his after-image, a taunting golem, or away (Notwehr's last spark).
 function spell_enemy_goal(_e) {
     var S=ab3_pv_state();if(!is_struct(S))return undefined;
+    var rg=rx_enemy_goal(_e);if(is_struct(rg))return rg; // Spuk, Bergkristall (K72, scripts/reactions)
     if(!elite_is(_e) && !boss_is_actor(_e)){var lg=fm_lure_goal(_e);if(is_struct(lg))return lg;} // Eisenwaechter (scripts/form_beschwoerung)
     if(S.flee_until>global.round_seconds && !boss_is_actor(_e) && point_distance(_e.x,_e.y,ObjectPlayer.x,ObjectPlayer.y)<260)return {x:_e.x*2-ObjectPlayer.x,y:_e.y*2-ObjectPlayer.y};
     if(S.decoy.t>0 && !elite_is(_e) && point_distance(_e.x,_e.y,S.decoy.x,S.decoy.y)<250)return {x:S.decoy.x,y:S.decoy.y};
@@ -345,7 +346,7 @@ function ab3_pv_step(_pl,_dt) {
     }
     S.low=low;
     ab3_golem_step(_pl,S,_dt);
-    global.ab3_goal_on=S.flee_until>global.round_seconds || S.decoy.t>0 || array_length(S.golems)>0 || fm_lure_on();
+    global.ab3_goal_on=S.flee_until>global.round_seconds || S.decoy.t>0 || array_length(S.golems)>0 || fm_lure_on() || rx_goal_on();
 }
 /// Notwehr: cooldowns run twice as fast (spell_cooldowns_step asks for the extra frames).
 function ab3_cooldown_haste() {return (instance_exists(ObjectPlayer) && ab3_desperate(ObjectPlayer)) ? 1 : 0;}

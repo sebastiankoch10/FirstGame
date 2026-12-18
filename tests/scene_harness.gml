@@ -648,6 +648,13 @@ function sc_rx_list() {
         ["Gabe Dampf gross",1,0,[[28,"An"],[80,"Schleife"],[206,"Aus"]],"gift"],
         ["Gabe Magma gross",0,4,[[28,"An"],[90,"Schleife"],[266,"Aus"]],"gift"],
         ["Gabe Schneesturm gross",1,3,[[28,"An"],[90,"Schleife"],[266,"Aus"]],"gift"],
+        // the six reactions of K72 (18.12.2026), drawn simply by Claude until Codex reworks them
+        ["Sandhose",3,4,[[16,"Zuendbild"],[40,"An"],[120,"Schleife"],[220,"Spaet"]]],
+        ["Lichtschwingen",3,5,[[16,"Zuendbild"],[40,"An"],[120,"Schleife"],[220,"Spaet"]]],
+        ["Spuk",3,6,[[16,"Zuendbild"],[40,"An"],[120,"Schleife"],[200,"Aus"]]],
+        ["Bergkristall",4,5,[[16,"Zuendbild"],[40,"An"],[150,"Schleife"],[280,"Spaet"]]],
+        ["Erdgrab",4,6,[[12,"Zuendbild"],[30,"An"],[60,"Schleife"],[90,"Aus"]]],
+        ["Finsternis",5,6,[[16,"Zuendbild"],[40,"An"],[120,"Schleife"],[220,"Spaet"]]],
         // the dummy dies in this one, so it comes after everything that ignites on it
         ["Seelenflamme, Sprung",0,6,[[28,"An"],[70,"Schleife"],[112,"Sprung"],[138,"Gelandet"]]],
         ["Grosse Zuendung am Boss",2,0,[[41,"Feuer"],[121,"Eis"],[201,"Dunkel"],[215,"Leerenblitz"]],"boss"]];

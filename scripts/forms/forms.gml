@@ -178,7 +178,7 @@ function fm_dense(_x,_y,_r,_near,_k) {
     return L[min(_k,array_length(L)-1)][1];
 }
 /// Casts active form _spell at _target (cast_spell). Areas lie at the height of the bodies (y - 10) as the other spells.
-function fm_cast(_spell,_target,_v) {
+function fm_cast(_spell,_target,_v,_echo=false) { // _echo: the cast again of the choice "Nachhall" (K72, scripts/form_choices)
     var sid=_spell.id,k=fm_key(sid),pl=ObjectPlayer,d=GetSpellData(sid),lv=_spell.level,el=fm_el(sid),dmg=_v.damage;
     if(!instance_exists(_target) && k!="nova")return false;
     var ox=pl.x,oy=pl.y,tx=instance_exists(_target) ? _target.x : ox,ty=instance_exists(_target) ? _target.y : oy,aim=point_direction(ox,oy,tx,ty);
@@ -187,7 +187,7 @@ function fm_cast(_spell,_target,_v) {
         case "geschoss":cue=fm_geschoss_cast(sid,el,ox,oy,aim,_target,_v,lv);break; // seven abilities of their own (scripts/form_geschoss)
         case "faecher":cue=fm_faecher_cast(sid,el,ox,oy,aim,_target,_v,lv);break; // eight abilities of their own (scripts/form_faecher)
         case "strahl":{var len=_v.range*(share>0 ? d.final.range : 1);cue=fm_strahl_cast(sid,el,ox,oy,aim,_v,lv,len,max(4,_v.radius));break;} // seven abilities of their own (scripts/form_strahl)
-        case "kette":cue=fm_kette_cast(sid,el,ox,oy,_target,_v,lv,d.chain_base+floor((lv-1)/3)+round(d.final.chain*share)+equipment_form_extra(sid));break; // seven abilities of their own (scripts/form_kette)
+        case "kette":cue=fm_kette_cast(sid,el,ox,oy,_target,_v,lv,d.chain_base+floor((lv-1)/3)+round(d.final.chain*share)+equipment_form_extra(sid)+fmc_chain_extra(sid));break; // seven abilities of their own (scripts/form_kette)
         case "nova":cue=fm_nova_cast(sid,el,ox,oy,aim,_v,lv);break; // seven abilities of their own (scripts/form_nova)
         case "regen":cue=fm_regen_cast(sid,el,ox,oy,tx,ty,aim,_v,lv);break; // seven abilities of their own (scripts/form_regen)
         case "flaeche":cue=fm_flaeche_cast(sid,el,tx,ty,_v,lv);break; // seven abilities of their own (scripts/form_flaeche)
@@ -196,7 +196,10 @@ function fm_cast(_spell,_target,_v) {
         case "beschwoerung":cue=fm_wesen_cast(sid,el,ox,oy,aim,_v,lv);break; // eight creatures of their own (scripts/form_beschwoerung)
         default:return false;
     }
-    run_stats_cast(sid);fg_sfx(fg_form_cue(k,el,sid,cue));_spell.cooldown=_v.cooldown;_spell.cooldown_timer=_v.cooldown;
+    fg_sfx(fg_form_cue(k,el,sid,cue));
+    if(_echo)return true; // an echo is no cast of its own and leaves the cooldown alone
+    run_stats_cast(sid);_spell.cooldown=_v.cooldown;_spell.cooldown_timer=_v.cooldown;
+    if(fmc_on(sid,"f_echo"))fmc_echo_add(_spell,_target,_v);
     return true;
 }
 
@@ -218,7 +221,9 @@ function fm_pv_k(_sid) {
     var s=_sid;if(!fm_own(_sid)){var A=fm_pv_on(_sid);if(is_array(A))s=A[1];}
     var d=GetSpellData(s);return is_struct(d) && variable_struct_exists(d,"pv_k") ? d.pv_k : 1;
 }
-function fm_pv_values(_sid,_lv) {
+/// Values of a passive form after the choice ranks of its form (K72, scripts/form_choices).
+function fm_pv_values(_sid,_lv) {return fmc_pv(_sid,fm_pv_values_base(_sid,_lv));}
+function fm_pv_values_base(_sid,_lv) {
     var k=fm_pv_k(_sid);
     if(fm_own(_sid))_sid=fm_form_of(_sid); // an ability of its own carries the values of its form (K62)
     var lv=clamp(_lv,1,9),pw=instance_exists(ObjectPlayer) ? ObjectPlayer.player_power : 0;

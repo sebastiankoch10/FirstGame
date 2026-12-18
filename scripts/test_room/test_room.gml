@@ -143,7 +143,7 @@ function troom_no_text(_n) {return string_replace_all(string_format(_n,3,0)," ",
 function troom_list_layout() {
     var x0=8,y0=8,w=264,rh=TROOM_LIST_RH,top=y0+76,vis=13,bottom=top+vis*rh,fy=bottom+6,cw=floor((w-24)/9);
     return {x:x0,y:y0,w:w,h:fy+118-y0,rh:rh,top:top,vis:vis,bottom:bottom,fy:fy,
-        rank:{x:x0+12+floor((w-24-cw*9)/2),y:fy+20,w:cw*9,h:22,cw:cw},ab_y:fy+50,ab_w:floor((w-24-12)/3),clear:{x:x0+12,y:fy+82,w:w-24,h:26}};
+        rank:{x:x0+12+floor((w-24-cw*9)/2),y:fy+20,w:cw*9,h:22,cw:cw},ab_y:fy+50,ab_w:floor((w-24-12)/3),clear:{x:x0+12,y:fy+82,w:floor((w-30)/2),h:26},fuse:{x:x0+18+floor((w-30)/2),y:fy+82,w:floor((w-30)/2),h:26}};
 }
 /// Scrolls the list by _px (wheel, drag); whole rows are drawn.
 function troom_list_scroll(_px) {var L=troom().list;L.scroll=clamp(L.scroll+_px,0,max(0,(array_length(troom_book())-troom_list_layout().vis)*TROOM_LIST_RH));}
@@ -192,9 +192,9 @@ function troom_list_put(_sid,_i) {
     var L=troom().list,act=d.type==1,list=act ? global.active_spells : global.passive_spells,form=fm_form_of(_sid),msg="";
     _i=clamp(_i,0,spell_slot_limit(act)-1);
     for(var k=array_length(list)-1;k>=0;k--){var o=list[k].id;if(k==_i || !(o==_sid || (form>0 && fm_form_of(o)==form)))continue;
-        msg=spell_title(o)+" von Platz "+string(k+1)+" genommen (je Form nur eine Fassung)";troom_fx_drop(o);array_delete(list,k,1);if(k<_i)_i--;}
+        msg=spell_title(o)+" von Platz "+string(k+1)+" genommen (je Form nur eine Fassung)";troom_fx_drop(o);troom_unfuse(list[k]);array_delete(list,k,1);if(k<_i)_i--;}
     var e=fm_entry_init({id:_sid,name:d.name,type:act ? "active" : "passive",level:L.rank,cooldown:act ? spell_values(_sid,L.rank).cooldown : 0,cooldown_timer:0});
-    if(_i<array_length(list)){troom_fx_drop(list[_i].id);list[_i]=e;}
+    if(_i<array_length(list)){troom_fx_drop(list[_i].id);troom_unfuse(list[_i]);list[_i]=e;}
     else {if(_i>array_length(list))msg="Die Leiste hat keine Luecken: "+spell_title(_sid)+" liegt auf Platz "+string(array_length(list)+1);_i=array_length(list);array_push(list,e);}
     if(is_array(spell_variant_defs(_sid)))for(var r=3;r<=9;r+=3)spell_variant_set(_sid,r,"a");
     if(act)global.active_spells=list;else global.passive_spells=list;
@@ -212,7 +212,9 @@ function troom_list_rank(_lv) {
 }
 /// Switches choice rank _r (3, 6 or 9) of the chosen place between A and B; the note names the change now in force.
 function troom_list_variant(_r) {
-    var e=troom_list_entry();if(!is_struct(e))return;var defs=spell_variant_defs(e.id);if(!is_array(defs))return;
+    var e=troom_list_entry();if(!is_struct(e))return;
+    var fk=troom_fusion_key(e);if(fk!=""){var D=fmc_fusion_defs(fk),b=fmc_pick("x"+fk,_r)!="b",dd=D[clamp(_r div 3-1,0,2)];fmc_set("x"+fk,_r,b ? "b" : "a");troom_note("Fusion Rang "+string(_r)+" "+(b ? "B" : "A")+": "+(b ? dd[4] : dd[1]));return;} // a fused place: the choices of its fusion (K72)
+    var defs=spell_variant_defs(e.id);if(!is_array(defs))return;
     var b=spell_variant_pick(e.id,_r)!="b",dd=defs[clamp(_r div 3-1,0,2)];spell_variant_set(e.id,_r,b ? "b" : "a");
     troom_note("Rang "+string(_r)+" "+(b ? "B" : "A")+": "+(b ? dd[4] : dd[1]));
     if(instance_exists(ObjectPlayer))apply_passives(ObjectPlayer);
@@ -222,9 +224,34 @@ function troom_list_picks(_sid) {
     if(!is_array(spell_variant_defs(_sid)))return "";
     var s="";for(var r=3;r<=9;r+=3)s+=spell_variant_pick(_sid,r)=="b" ? "B" : "A";return s;
 }
+/// A place leaves the bar: the partner of its fusion stops casting (K72).
+function troom_unfuse(_e) {
+    if(!is_struct(_e) || !variable_struct_exists(_e,"fused"))return;
+    var F=global.rx.fused;for(var i=array_length(F)-1;i>=0;i--)if(F[i].id==_e.fused)array_delete(F,i,1);
+}
+/// Pair key of the fusion a place carries ("" without one, K72).
+function troom_fusion_key(_e) {
+    if(!is_struct(_e) || !variable_struct_exists(_e,"fused"))return "";
+    var a=rx_spell_element(_e.id),b=rx_spell_element(_e.fused);return (a>=0 && b>=0 && a!=b && is_array(fmc_fusion_defs(rx_key(a,b)))) ? rx_key(a,b) : "";
+}
+/// Button "Fusion" (K72): the chosen active place fuses with the first other active one whose element reacts with its
+/// own; both stand on rank 9, the fusion on rank 9 with its three choices on A (A/B then switch them).
+function troom_list_fuse() {
+    var L=troom().list,e=troom_list_entry();
+    if(!is_struct(e) || L.sel.g!=0){troom_note("Fuer eine Fusion einen aktiven Platz waehlen");return;}
+    if(variable_struct_exists(e,"fused")){troom_note("Dieser Platz traegt schon eine Fusion");return;}
+    var ea=rx_spell_element(e.id),A=global.active_spells;
+    for(var i=0;i<array_length(A);i++){var o=A[i];if(o==e || variable_struct_exists(o,"fused"))continue;var eb=rx_spell_element(o.id),P=(ea>=0 && eb>=0 && ea!=eb) ? rx_pair(ea,eb) : undefined;if(!is_struct(P))continue;
+        e.level=9;o.level=9;rx_take({type:"fusion",fa:e.id,fb:o.id,rname:P.name});e.frank=9;
+        for(var r=3;r<=9;r+=3)fmc_set("x"+rx_key(ea,eb),r,"a");
+        for(var k=0;k<array_length(global.active_spells);k++)if(global.active_spells[k]==e)L.sel.i=k;
+        if(instance_exists(ObjectPlayer))apply_passives(ObjectPlayer);
+        troom_note("Fusion: "+P.name+" (Rang 9, Wahl A/A/A)");return;}
+    troom_note("Kein zweiter aktiver Platz mit einem Element, das mit diesem reagiert");
+}
 /// Empties all six places, with what their abilities left in the world.
 function troom_list_clear() {
-    global.active_spells=[];global.passive_spells=[];
+    global.active_spells=[];global.passive_spells=[];global.rx.fused=[]; // the partners of fusions too (K72)
     global.spell_fields=[];fm_reset();ab3_reset();with(ObjectFireball)instance_destroy();
     if(instance_exists(ObjectPlayer))apply_passives(ObjectPlayer);
     troom().list.sel={g:0,i:0};troom_note("Alle Plaetze leer");
@@ -232,8 +259,9 @@ function troom_list_clear() {
 /// Buttons below the rank: A/B for the three choice ranks (only when the chosen ability has them) and "Plaetze leeren".
 function troom_list_buttons(_G) {
     var out=[],e=troom_list_entry();
-    if(is_struct(e) && is_array(spell_variant_defs(e.id)))for(var r=0;r<3;r++)array_push(out,{id:"ab",r:(r+1)*3,x:_G.x+12+r*(_G.ab_w+6),y:_G.ab_y,w:_G.ab_w,h:22});
+    if(is_struct(e) && (troom_fusion_key(e)!="" || is_array(spell_variant_defs(e.id))))for(var r=0;r<3;r++)array_push(out,{id:"ab",r:(r+1)*3,x:_G.x+12+r*(_G.ab_w+6),y:_G.ab_y,w:_G.ab_w,h:22});
     array_push(out,{id:"clear",r:0,x:_G.clear.x,y:_G.clear.y,w:_G.clear.w,h:_G.clear.h});
+    array_push(out,{id:"fuse",r:0,x:_G.fuse.x,y:_G.fuse.y,w:_G.fuse.w,h:_G.fuse.h}); // K72
     return out;
 }
 /// Per frame while the game runs (troom_step): key L, the wheel, clicks and drags on the list, the rank, A/B, the button
@@ -253,7 +281,7 @@ function troom_list_step() {
         if(row>=0){L.mode="wait";L.row=row;L.px=mx;L.py=my;L.scroll0=L.scroll;return;}
         if(point_in_rectangle(mx,my,G.rank.x,G.rank.y,G.rank.x+G.rank.w,G.rank.y+G.rank.h)){L.mode="rank";troom_list_rank(1+clamp(floor((mx-G.rank.x)/G.rank.cw),0,8));return;}
         var B=troom_list_buttons(G);
-        for(var k=0;k<array_length(B);k++)if(point_in_rectangle(mx,my,B[k].x,B[k].y,B[k].x+B[k].w,B[k].y+B[k].h)){fg_sfx("ui_click");if(B[k].id=="clear")troom_list_clear();else troom_list_variant(B[k].r);}
+        for(var k=0;k<array_length(B);k++)if(point_in_rectangle(mx,my,B[k].x,B[k].y,B[k].x+B[k].w,B[k].y+B[k].h)){fg_sfx("ui_click");if(B[k].id=="clear")troom_list_clear();else if(B[k].id=="fuse")troom_list_fuse();else troom_list_variant(B[k].r);}
         return;
     }
     switch(L.mode) {
@@ -313,9 +341,10 @@ function troom_list_draw() {
         mv3_line_rect(cx,G.rank.y,G.rank.cw-2,G.rank.h,cur ? mv3_col("gold_light") : mv3_col("navy_line"));
         mv3_text(cx+(G.rank.cw-2)/2,G.rank.y+5,string(r+1),cur ? c_white : (on ? make_color_rgb(200,210,240) : make_color_rgb(120,120,130)),.8,fa_center);}
     var Bt=troom_list_buttons(G);
-    if(array_length(Bt)==1)mv3_text(G.x+12,G.ab_y+6,is_struct(e) ? "Keine Wahlraenge" : "",dim,.75);
-    for(var k=0;k<array_length(Bt);k++){var b=Bt[k],hv=point_in_rectangle(mx,my,b.x,b.y,b.x+b.w,b.y+b.h),pb=b.id=="ab" && spell_variant_pick(sel,b.r)=="b";
-        mv3_button(b.x,b.y,b.w,b.h,b.id=="ab" ? "Rang "+string(b.r)+": "+(pb ? "B" : "A") : "Plaetze leeren",hv ? 1 : (pb ? 2 : 0),.75,b.id!="ab");}
+    if(array_length(Bt)==2)mv3_text(G.x+12,G.ab_y+6,is_struct(e) ? "Keine Wahlraenge" : "",dim,.75);
+    var tfk=troom_fusion_key(e);
+    for(var k=0;k<array_length(Bt);k++){var b=Bt[k],hv=point_in_rectangle(mx,my,b.x,b.y,b.x+b.w,b.y+b.h),pb=b.id=="ab" && (tfk!="" ? fmc_pick("x"+tfk,b.r)=="b" : spell_variant_pick(sel,b.r)=="b");
+        mv3_button(b.x,b.y,b.w,b.h,b.id=="ab" ? (tfk!="" ? "Fusion " : "Rang ")+string(b.r)+": "+(pb ? "B" : "A") : (b.id=="fuse" ? "Fusion" : "Plaetze leeren"),hv ? 1 : (pb ? 2 : 0),.75,b.id!="ab");}
     // the places of the bar: the chosen one framed; while dragging the fitting ones lit with their number, the others dim
     var S=troom_slots_gui(),want=drag ? (GetSpellData(B[L.row]).type==1 ? 0 : 1) : -1,p=.6+.4*sin(current_time/120);
     for(var k=0;k<array_length(S);k++){var q=S[k];

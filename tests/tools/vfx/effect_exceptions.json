@@ -372,6 +372,11 @@
    "status": "Einbau offen",
    "grund": "flaeche, einschlag, kernblitz, ring_nova, Bausteine"
   },
+  "reactions.rx_field_draw_k72": {
+   "max": 33,
+   "status": "wartet auf Codex",
+   "grund": "Sandhose, Lichtschwingen, Spuk, Bergkristall, Erdgrab, Finsternis: einfach animiert von Claude (Nutzer 17.12.), Überarbeitung FirstGame_ArtPack/AUFTRAG_CODEX_REAKTIONEN_K72_2026-12.md"
+  },
   "render_fx.fx_soft_sprite": {
    "max": 1,
    "status": "bleibt",

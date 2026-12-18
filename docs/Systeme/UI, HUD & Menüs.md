@@ -1,6 +1,6 @@
 ---
 tags: [system, ui]
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 # UI, HUD & Menüs
 
@@ -25,7 +25,7 @@ Hauptmenü, Charakter- und Levelauswahl, Pause, Level-up-Wahl, HUD, Charakterbil
   - Zauber: drei aktive und drei passive Plätze, Beschreibung, Werte, nächste Stufe und die Zahlen des Laufs (`mv3_spells_step`, `mv3_spells_draw`; ohne Elemente, [[Zauber & Passiva]]).
   - Optionen: links die Einstellungen (`mv3_options_step`, `mv3_options_draw`), rechts die **Testhilfen** (`mv3_cheat_rows`, `mv3_cheat_rect`): unverwundbar, jeder Treffer tötet. Testpunkte stehen seit 01.12. in der Werte-Spalte des Talentfensters ([[Talente]]). Zustand in `dev_cheats()` (`scripts/gameplay`), nur für die Sitzung; `hud_cheat_draw` zeigt oben links, was an ist.
 - `scripts/talent_v3` (seit 29.11.): Reiter Talente, ~~ein Feld aus Orbs in vier Bereichen um den Helden~~ seit 15.12. das Netz der Klasse um den Kompass ([[Talente]] „Talentnetz“), seit 06.12. ein festes Fenster am Feldrand (Text, darunter die Vorschau) und eine Leiste mit Punkten und Erfahrung ([[Talente]]); K54–K58 ohne Partikel und ohne Ring der Elemente; seit K59 wieder mit dem Vorrat je gefundenem Element in der Leiste und dem Ring an fertigen großen Knoten (alle sieben Elemente, Fenster mit Wirkung, Preis und Vorschau der Version). Seit K60 (11.12.) verteilt man auch im Lauf (vorher dort nur Übersicht); freie Punkte zeigt im Lauf der Hinweis „Talentpunkte: N [T]“ unten links im HUD (`talent_hud_draw`) und ein Punkt am Reiter. Seit 02.12. zoombar (Mausrad oder RT / LT um den Zeiger, bis dreifach; gezoomt verschiebt Ziehen auf einer freien Stelle die Karte).
-- `scripts/spell_ui_v2`: Level-up-Karten und Tooltips (das Pausen-Inventar ist seit 29.11. durch den Reiter Status ersetzt). Seit K70 zählen Detailkarte und „In diesem Lauf“ im Reiter Zauber bei einer Fusion beide Fähigkeiten (`spell_fused_partner`).
+- `scripts/spell_ui_v2`: Level-up-Karten und Tooltips (das Pausen-Inventar ist seit 29.11. durch den Reiter Status ersetzt). Seit K72 zeigt sie auch die Rangkarten einer Fusion (Icon aus beiden Hälften, „Rang n -> n+1“, Detail `fmc_fusion_card_draw`). Seit K70 zählen Detailkarte und „In diesem Lauf“ im Reiter Zauber bei einer Fusion beide Fähigkeiten (`spell_fused_partner`).
 - `scripts/damage_meter` (Präfix `dmeter_`, seit 17.12.2026, K70): Schadensmesser nach dem Vorbild der Add-ons in World of Warcraft. `dmeter_rows(mode)` (Seiten 0 Schaden, 1 Heilung, 2 Schutz) liest `run_spell_stats`: Waffe (0), Entladungen (−3), Reaktionen (−4; die Druckwelle einer Reaktion zählt dorthin, `global.rx_firing` in `rx_fire`), jede Fähigkeit, eine Fusion als eine Zeile beider Fähigkeiten; Schaden pro Sekunde seit dem ersten Treffer (`t0`). `dmeter_hud_draw` (oben links, fünf Zeilen, aus im Testraum bei offener Liste), `dmeter_menu_draw` und `dmeter_menu_step` (Reiter Status, Abschlussbild), `dmeter_step` (Taste M, `dmeter_toggle` schreibt `firstgame_settings.ini` [Anzeige] `schadensmesser`). Test: Feature-Suite (Buchung und Fusionszeile).
 - Weitere Bildschirme: die Levelvorschau in `scripts/level_worlds`, die Weltkarte in `scripts/world_map`. Objekt: `ObjectOverlay`.
 - **Charakterauswahl:** rechts die Figur der Klasse in doppelter Größe (ganzzahlig, damit jeder Figurenpixel quadratisch bleibt). Der Knopf „Modell: Alt / Neu“ ist am 29.11. mit den alten Figuren entfallen.

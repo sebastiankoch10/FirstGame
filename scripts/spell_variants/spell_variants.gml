@@ -3,7 +3,7 @@
 /// Without a pick (bots, tests, test room) the first change counts: that is the behaviour before 02.12.2026.
 /// Draft and wording: docs/Design/Progression & Builds.md, "Faehigkeiten, Wahlraenge und Kombo-Ladungen".
 /// Row per choice rank: [key A, title A, text A, key B, title B, text B]. UI texts without umlauts.
-function spell_variant_defs(_sid) {
+function spell_variant_defs(_sid,_own=false) { // _own: only the rows of the ability itself, not those of its form (K72)
     static D=undefined;
     if(is_undefined(D)) {
         D={};
@@ -71,19 +71,19 @@ function spell_variant_defs(_sid) {
                     ["air","Zweite Luft","Beim Eintreten heilt dich 15 % (hoechstens alle 60 s).","frenzy","Raserei","30 % mehr Schaden."],
                     ["spark","Letzter Funke","Beim Eintreten eine Flammenexplosion, normale Gegner fliehen 2 s.","honor","Blut und Ehre","In Notwehr gibt jeder Combo-Hit zwei Ladungen."]];
     }
-    var k=string(_sid);return variable_struct_exists(D,k) ? D[$ k] : undefined;
+    var k=string(_sid);if(variable_struct_exists(D,k))return D[$ k];
+    return _own ? undefined : fmc_defs_of(_sid); // an ability of a form without rows of its own takes those of its form (K72, scripts/form_choices)
 }
 function spell_variant_rank(_level) {return _level==3 || _level==6 || _level==9;}
-function spell_variant_reset() {global.spell_variant={};}
+function spell_variant_reset() {global.spell_variant={};global.fmc_cache_t=-1;} // the changes in force are read again (K72)
 /// "a", "b" or "" (no pick yet) for ability _sid at choice rank _rank (3, 6 or 9).
 function spell_variant_pick(_sid,_rank) {
     if(!variable_global_exists("spell_variant") || !is_struct(global.spell_variant))return "";
-    var e=global.spell_variant[$ string(_sid)];return is_array(e) ? e[clamp(_rank div 3-1,0,2)] : "";
+    return fmc_pick(fmc_variant_key(_sid),_rank); // by form or fusion key since K72
 }
 function spell_variant_set(_sid,_rank,_ab) {
     if(!variable_global_exists("spell_variant") || !is_struct(global.spell_variant))spell_variant_reset();
-    var k=string(_sid),e=global.spell_variant[$ k];if(!is_array(e))e=["","",""];
-    e[clamp(_rank div 3-1,0,2)]=_ab;global.spell_variant[$ k]=e;
+    fmc_set(fmc_variant_key(_sid),_rank,_ab); // by form or fusion key since K72
 }
 /// True when ability _sid has reached the choice rank of change _k and that change is the one in force (picked, or the
 /// first one without a pick).
@@ -324,10 +324,10 @@ function spell_strongest(_pl,_range) {
 }
 /// Detail card of one change of a choice rank (right side of the level-up window).
 function spell_variant_detail_draw(_e,_x,_y,_w,_h) {
-    var sid=_e.id,tw=_w-48,yy=_y+20,defs=spell_variant_defs(sid),row=defs[clamp(_e.rank div 3-1,0,2)],oth=_e.variant=="a" ? 3 : 0;
-    mv3_rect(_x+20,yy,58,58,make_color_rgb(250,244,228));mv3_line_rect(_x+20,yy,58,58,mv3_col("gold"));spell_ui_icon(sid,_x+25,yy+5,48);
-    mv3_text(_x+92,yy+2,spell_title(sid),mv3_col("ink"),1.35);
-    mv3_text(_x+92,yy+34,"Wahlrang "+string(_e.rank)+(_e.rank==6 ? "  (Grosser Sprung)" : ""),mv3_col("ink"),.95);
+    var sid=_e.id,tw=_w-48,yy=_y+20,fus=variable_struct_exists(_e,"vrow"),defs=fus ? undefined : spell_variant_defs(sid),row=fus ? _e.vrow : defs[clamp(_e.rank div 3-1,0,2)],oth=_e.variant=="a" ? 3 : 0; // vrow: a fusion (K72)
+    mv3_rect(_x+20,yy,58,58,make_color_rgb(250,244,228));mv3_line_rect(_x+20,yy,58,58,mv3_col("gold"));if(fus)spell_fusion_pair_icon(_e.fa,_e.fb,_x+25,yy+5,48);else spell_ui_icon(sid,_x+25,yy+5,48);
+    mv3_text(_x+92,yy+2,fus ? "Fusion: "+_e.rname : spell_title(sid),mv3_col("ink"),1.35);
+    mv3_text(_x+92,yy+34,"Wahlrang "+string(_e.rank)+(_e.rank==6 && !fus ? "  (Grosser Sprung)" : ""),mv3_col("ink"),.95);
     yy+=70;draw_set_color(mv3_col("ink_soft"));draw_line(_x+20,yy,_x+_w-20,yy);yy+=12;
     var blocks=[[_e.name,_e.vtext],["Die andere Wahl: "+row[oth+1],row[oth+2]],["","Die Wahl gilt fuer den Rest des Laufs."]];
     for(var i=0;i<array_length(blocks);i++) {

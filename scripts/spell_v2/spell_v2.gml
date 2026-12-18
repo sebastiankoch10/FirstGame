@@ -42,11 +42,11 @@ function spell_v2_values(_sid,_level) {
     var hi=spell_final_share(d,lv),fa=1,fr=1,fd=1,fchain=0,fhits=0,pierce=false,splash=0,spread=false;
     if(hi>0){var fin=d.final;fa=1+(fin.area-1)*hi;fr=1+(fin.range-1)*hi;fd=1+(fin.damage-1)*hi;fchain=round(fin.chain*hi);fhits=round(fin.hits*hi);pierce=fin.pierce>0;
         if(variable_struct_exists(fin,"splash"))splash=fin.splash*hi;if(variable_struct_exists(fin,"spread"))spread=fin.spread>0;}
-    return {damage:round(damage*fd*spell_hi_k(d,lv)),cooldown:max(18,round(d.cooldown*(1-(lv-1)*d.cooldown_per_level)*cdr)),
+    return fmc_values(_sid,{damage:round(damage*fd*spell_hi_k(d,lv)),cooldown:max(18,round(d.cooldown*(1-(lv-1)*d.cooldown_per_level)*cdr)),
         duration:d.duration+(lv-1)*.10,range:_sid==SPELL.FIREBALL ? d.projectile_speed*d.projectile_lifetime : d.target_range,
         radius:(d.explosion_radius+d.radius_per_level*(lv-1))*area*fa,count:count,level:lv,pierce:pierce,splash:splash,spread:spread,
         chain_targets:_sid==SPELL.LIGHTNING ? d.chain_base+floor((lv-1)/3)+fchain : 0,
-        chain_range:(d.chain_range+(lv-1)*4)*fr,stages:d.base_count+floor((lv-1)/d.count_every)+fhits+equipment_form_extra(_sid),element:d.element}; // +1 of the equipment (K71)
+        chain_range:(d.chain_range+(lv-1)*4)*fr,stages:d.base_count+floor((lv-1)/d.count_every)+fhits+equipment_form_extra(_sid),element:d.element}); // +1 of the equipment (K71); the choice ranks of the forms (K72, fmc_values)
 }
 /// Share (0 or 1) of the big step a pool spell has at level _lv: none up to rank 5, all of it from rank 6 on (user order
 /// 01.12.2026; before: a third each at ranks 7, 8, 9).
@@ -62,7 +62,8 @@ function spell_balance_factor(_sid) {
 function spell_hi_k(_d,_lv) {return _lv>=6 && variable_struct_exists(_d,"hi_k") ? _d.hi_k : 1;}
 function spell_final_share(_d,_lv) {
     // the second change of rank 6 (choice ranks, 02.12.2026) replaces the big step by its own form
-    return (is_struct(_d) && variable_struct_exists(_d,"final") && spell_variant_pick(_d.id,6)!="b") ? clamp(_lv-5,0,1) : 0;
+    // only the abilities with rows of their own trade it; the forms keep the big step with either choice (K72)
+    return (is_struct(_d) && variable_struct_exists(_d,"final") && (spell_variant_pick(_d.id,6)!="b" || !is_array(spell_variant_defs(_d.id,true)))) ? clamp(_lv-5,0,1) : 0;
 }
 /// Share of a spell's damage that a boss takes (user order 29.11.2026, confirmed 01.12.): the big step is meant for groups
 /// of normal enemies and must not turn into boss damage. The damage factor and the extra hits of the big step are divided

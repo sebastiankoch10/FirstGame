@@ -1558,7 +1558,7 @@ function ft_controller_tick() {
             }
             break;
         }
-        case 19: { // reactions (scripts/reactions): the weapon sets the state of a spell off, all 15 pairs, fusion, duo
+        case 19: { // reactions (scripts/reactions): the weapon sets the state of a spell off, all 21 pairs, fusion, duo, choice ranks (K72)
             var f=global.ft_frame;
             if(f==1){
                 ft_clear();global.active_spells=[];global.passive_spells=[];rx_reset();global.spell_fields=[];dev_cheats().god=true;
@@ -1597,14 +1597,14 @@ function ft_controller_tick() {
                 rx_reset();apply_attack_damage(e0,5,pl,103);pl.weapon_element=-1;pl.weapon_seq=6;apply_attack_damage(e0,5,pl,0);pl.weapon_element=keep_we;pl.weapon_seq=keep_seq;
                 ft_check(array_length(global.rx.labels)==0 && array_length(global.rx.pending)==0 && rx_status_el(e0)==2,"a finisher without element leaves the state on (user 05.12.2026)");
                 // since 15.12.2026 (user: the reactions are a base mechanic, not tied to nodes) a spell of another element sets
-                // the state off; the same element keeps it, one enemy reacts to spells at most every RX_SPELL_GAP s, wind on
-                // earth has no reaction and only leaves its state
+                // the state off; the same element keeps it, one enemy reacts to spells at most every RX_SPELL_GAP s; since K72
+                // (18.12.2026) every pair reacts, also earth on wind (Sandhose)
                 var sf=-1,sw=-1,sea=-1;for(var i=0;i<array_length(cat);i++)if(cat[i].type==1 && !fm_is(cat[i].id)){var elx=rx_spell_element(cat[i].id);if(elx==0 && sf<0)sf=cat[i].id;if(elx==3 && sw<0)sw=cat[i].id;if(elx==4 && sea<0)sea=cat[i].id;}
                 e0.rx_spell_t=0;apply_attack_damage(e0,5,pl,103);var same=array_length(global.rx.pending)==0 && e0.rx_el==2 && e0.rx_until>global.round_seconds;
                 apply_attack_damage(e0,5,pl,sf);var sp=array_length(global.rx.pending)==1 && global.rx.pending[0].a==0 && global.rx.pending[0].b==2 && e0.rx_until==0;
                 apply_attack_damage(e0,5,pl,103);apply_attack_damage(e0,5,pl,sf);var gap=array_length(global.rx.pending)==1 && e0.rx_el==0;
-                rx_reset();e0.rx_spell_t=0;e0.rx_until=0;apply_attack_damage(e0,5,pl,sw);apply_attack_damage(e0,5,pl,sea);var nopair=array_length(global.rx.pending)==0 && e0.rx_el==4;
-                ft_check(sf>0 && sw>0 && sea>0 && same && sp && gap && nopair,"a spell of another element sets the state off (15.12.2026), the same element keeps it, one enemy reacts to spells at most every "+string(RX_SPELL_GAP)+" s, wind on earth leaves its state ("+string(same)+string(sp)+string(gap)+string(nopair)+")");
+                rx_reset();e0.rx_spell_t=0;e0.rx_until=0;apply_attack_damage(e0,5,pl,sw);apply_attack_damage(e0,5,pl,sea);var pair34=array_length(global.rx.pending)==1 && global.rx.pending[0].a==4 && global.rx.pending[0].b==3;
+                ft_check(sf>0 && sw>0 && sea>0 && same && sp && gap && pair34,"a spell of another element sets the state off (15.12.2026), the same element keeps it, one enemy reacts to spells at most every "+string(RX_SPELL_GAP)+" s, earth on wind reacts since K72 ("+string(same)+string(sp)+string(gap)+string(pair34)+")");
                 rx_reset();e0.rx_spell_t=0;e0.rx_until=0;
                 // a shot or a late hit area keeps the number of its auto hit (stamp), whatever the sequence does meanwhile
                 rx_reset();apply_attack_damage(e0,5,pl,103);pl.weapon_seq=4;global.rx_hit={ah_k:6,ah_el:0};apply_attack_damage(e0,5,pl,0);global.rx_hit=undefined;
@@ -1621,7 +1621,7 @@ function ft_controller_tick() {
                 // short lines like a collectible card (user 08.12.2026): few words, no hit numbers; the equation is as wide as its parts
                 var rx_long="",rx_n=0;for(var ra=0;ra<7;ra++)for(var rb=ra+1;rb<7;rb++){var rP=rx_pair(ra,rb);if(!is_struct(rP))continue;rx_n++;if(string_length(rP.text)>42 || string_pos("Hit",rP.text)>0)rx_long+=rP.name+" ";}
                 var eqw=mv3_rx_equation(0,1,0,0,c_black,.85,false);
-                ft_check(rx_n==15 && rx_long=="" && eqw>=32+ui_text_w("Dampf",.85),"the 15 reactions have a short line of a few words ("+rx_long+"), the equation measures both symbols and the name");
+                ft_check(rx_n==21 && rx_long=="" && eqw>=32+ui_text_w("Dampf",.85),"the 21 reactions have a short line of a few words ("+rx_long+"), the equation measures both symbols and the name");
                 global.active_spells=[{id:103,name:GetSpellData(103).name,type:"active",level:1,cooldown:0,cooldown_timer:0}];
                 // test room: spawn count in steps of ten (user 05.12.2026)
                 ft_check(troom_count_step(1,2)==10 && troom_count_step(10,2)==20 && troom_count_step(100,2)==100 && troom_count_step(100,1)==1 && troom_count_step(10,-1)==1 && troom_count_step(30,-1)==20,"spawn count: 1, 10, 20 ... 100, minus back down");
@@ -1641,10 +1641,28 @@ function ft_controller_tick() {
                 echoice_take(1);
                 ft_check(cok && cd && !echoice_active() && !global.game_paused && element_orb_count(cpick)==cp0+1 && element_orb_count(5)==c4,"an event orb offers three different elements, its own first; the chosen one fills its container");
                 es.orb_n[cpick]=cp0;es.orb_full[cpick]=cp0>0;es.drain[cpick]=0;
-                // all 15 pairs
-                var pairs=[[0,1],[0,2],[1,2],[0,3],[1,3],[2,3],[0,4],[1,4],[2,4],[0,5],[1,5],[2,5],[0,6],[1,6],[2,6]],ok=0;
+                // all 21 pairs (the six of wind, earth, light and darkness since K72)
+                var pairs=[[0,1],[0,2],[1,2],[0,3],[1,3],[2,3],[0,4],[1,4],[2,4],[0,5],[1,5],[2,5],[0,6],[1,6],[2,6],[3,4],[3,5],[3,6],[4,5],[4,6],[5,6]],ok=0;
                 rx_reset();for(var i=0;i<array_length(pairs);i++){var hb=e0.hp+e1.hp;rx_fire(pairs[i][0],pairs[i][1],e0,30);if(array_length(global.rx.labels)>=min(12,i+1))ok++;}
-                ft_check(ok==15 && variable_struct_names_count(global.rx.seen)==15,"all 15 reactions go off ("+string(ok)+")");
+                ft_check(ok==21 && variable_struct_names_count(global.rx.seen)==21,"all 21 reactions go off ("+string(ok)+")");
+                // K72: choice ranks 3, 6 and 9 of all 15 forms; the 20 abilities with rows of their own keep them
+                var fmn=0,FI=[401,402,403,404,405,406,407,408,409,410,501,502,503,504,505];
+                for(var i=0;i<15;i++){var D=fmc_form_defs(FI[i]);if(is_array(D) && array_length(D)==3 && array_length(D[0])==6 && array_length(D[1])==6 && array_length(D[2])==6 && D[0][0]!=D[0][3] && D[2][1]!="")fmn++;}
+                ft_check(fmn==15 && is_array(spell_variant_defs(101,true)) && spell_variant_defs(101)==spell_variant_defs(101,true) && is_undefined(spell_variant_defs(601,true)) && spell_variant_defs(601)==fmc_form_defs(401) && fmc_variant_key(601)=="f401" && fmc_variant_key(101)=="101",
+                    "every form has choice ranks 3, 6 and 9 with two changes; the 20 abilities with rows of their own keep them, the others take those of their form ("+string(fmn)+")");
+                var AS0=global.active_spells;spell_variant_reset();global.active_spells=[{id:601,name:GetSpellData(601).name,type:"active",level:3,cooldown:0,cooldown_timer:0}];
+                fmc_set("f401",3,"a");global.fmc_cache_t=-1;var fca=spell_v2_values(601,3).cooldown,ffa=fmc_factor(601,e0);
+                fmc_set("f401",3,"b");global.fmc_cache_t=-1;var fcb=spell_v2_values(601,3).cooldown,ffb=fmc_factor(601,e0);
+                ft_check(ffa>1.25 && ffb==1 && fcb<fca && fcb<=fca*.8+1 && spell_variant_pick(602,3)=="b","a choice of a form works on its abilities (Wucht hits harder, Schnellfeuer loads faster) and holds for the whole form ("+string(fca)+" -> "+string(fcb)+")");
+                // K72: a fusion rises from rank 1 to 9, ranks 3, 6 and 9 are choices
+                global.active_spells=[{id:101,name:GetSpellData(101).name,type:"active",level:9,cooldown:0,cooldown_timer:0,fused:103}];
+                var FO=fmc_fusion_offers(),fo1=array_length(FO)==1 ? FO[0] : undefined;
+                var fr1=is_struct(fo1) && fo1.fkey=="0_2" && fo1.level==1 && !variable_struct_exists(fo1,"variants") && spell_choice_badge(fo1)=="FUSION";
+                if(is_struct(fo1))fmc_fusion_take(fo1);FO=fmc_fusion_offers();var fo2=array_length(FO)==1 ? FO[0] : undefined,fr2=is_struct(fo2) && fo2.level==2 && variable_struct_exists(fo2,"variants") && array_length(fo2.variants)==2;
+                if(fr2)fmc_fusion_take(fo2.variants[1]);
+                ft_check(fr1 && fr2 && fmc_fusion_rank("0_2")==3 && fmc_fus_size("0_2")>1.3 && abs(fmc_fus_factor("0_2")-1.16)<.001 && fmc_fus_gap("0_2")==RX_SPELL_GAP && is_array(fmc_fusion_defs("5_6")),
+                    "a fusion rises by level-up cards, 8 % per rank; rank 3 offers two changes and the pick holds (Weite: larger reaction)");
+                global.active_spells=AS0;spell_variant_reset();global.fmc_cache_t=-1;
                 // forms of Codex (05.12.2026): every sheet imported, the lasting fields carry their form and start with their phase in
                 var need=["rx_zuend_feuer","rx_zuend_eis","rx_zuend_blitz","rx_zuend_wind","rx_zuend_erde","rx_zuend_licht","rx_zuend_dunkel","rx_dampf","rx_dampf_an","rx_dampf_aus","rx_magma","rx_schneesturm","rx_gewitterwolke","rx_gewitterwolke_schlag","rx_sonnenfeuer","rx_seelenflamme","rx_seelenflamme_sprung","rx_ueberladung","rx_zerspringen","rx_eissplitter","rx_prisma","rx_richtspruch","rx_leerenriss"],miss="";
                 for(var i=0;i<array_length(need);i++)if(tech_sprite(need[i],"k")<0)miss+=need[i]+" ";
@@ -2060,6 +2078,7 @@ function ft_own_pin(_on) {
     static ref={f401:{target_range:480},f402:{target_range:300},f403:{explosion_radius:8},f404:{chain_range:170,chain_base:3},f405:{explosion_radius:140},
         f406:{explosion_radius:40,radius_per_level:1,target_range:360},f407:{explosion_radius:80,radius_per_level:2},f408:{explosion_radius:70,radius_per_level:2},f410:{explosion_radius:200,radius_per_level:6}};
     static kept=[];
+    global.fmc_rules_test=_on; // K72: the choice ranks of the forms stay out of these rule checks (form_choices, fmc_flags)
     if(!_on){for(var i=array_length(kept)-1;i>=0;i--){var k=kept[i],dk=k[0];dk[$ k[1]]=k[2];}kept=[];return;}
     for(var fm=401;fm<=410;fm++){var key="f"+string(fm);if(!variable_struct_exists(ref,key))continue;var R=ref[$ key],names=variable_struct_get_names(R),ids=[fm];
         for(var el=0;el<7;el++){var s=fm_fassung(fm,el);if(s>=600)array_push(ids,s);}
@@ -2136,7 +2155,7 @@ function ft_tr_list(_k,_pl,_cls) {
             var iv=-1;for(var i=0;i<120;i++)if(iv<0 && GetSpellData(Bk[i]).type==1 && is_array(spell_variant_defs(Bk[i])))iv=i;
             var ok=iv>=0;global.ft_tl.iv=iv;
             if(ok){troom_list_put(Bk[iv],0);var nb=array_length(troom_list_buttons(G));troom_list_variant(6);var b6=spell_variant_pick(Bk[iv],6)=="b" && spell_variant_pick(Bk[iv],3)!="b";
-                troom_list_put(Bk[iv],0);ok=nb==4 && b6 && spell_variant_pick(Bk[iv],6)=="a" && troom_list_picks(Bk[iv])=="AAA";}
+                troom_list_put(Bk[iv],0);ok=nb==5 && b6 && spell_variant_pick(Bk[iv],6)=="a" && troom_list_picks(Bk[iv])=="AAA";}
             ft_check(ok,"test room list: A/B switches a choice rank, a new ability starts at A");
             L.scroll=0;troom_list_scroll(5*G.rh);var f5=troom_list_first();troom_list_scroll(99999);
             ft_check(f5==5 && troom_list_first()==120-G.vis,"test room list: scrolls by rows and stops at the last one");
@@ -2293,9 +2312,12 @@ function ft_wesen_checks(_pl) {
     while(array_length(f.birds)<f.cap)array_push(f.birds,fm_ws_bird(hx,hy,array_length(f.birds),9));
     ft_own_run(.7);var cur=a.fm_raven_until>global.round_seconds;a.hp=1;apply_attack_damage(a,50,_pl,-4);spell_event_kill(a);instance_destroy(a);
     ft_check(cur && array_length(f.birds)==f.cap,"Nachtraben: the flock grows to eight ravens at most");
-    // --- rank 6: two creatures
+    // --- rank 6: two creatures (choice B; since K72 choice A of the form, Rudel, adds one more)
+    var k410=fmc_variant_key(410);fmc_set(k410,6,"b");
     ft_clear();a=ft_spawn_dummy(hx+60,hy);fm_reset();global.active_spells=[];repeat(6)learn_spell(410);var en=spell_entry(410);en.cooldown_timer=0;_pl.crit_chance=0;cast_spell(en,a);
     ft_check(array_length(fm_state().fx)==2 && fm_state().fx[1].idx==1,"Beschwoerung: from rank 6 two creatures appear");
+    fmc_set(k410,6,"a");global.fmc_rules_test=false;ft_clear();a=ft_spawn_dummy(hx+60,hy);fm_reset();global.active_spells=[];repeat(6)learn_spell(410);en=spell_entry(410);en.cooldown_timer=0;cast_spell(en,a);
+    ft_check(array_length(fm_state().fx)==3,"Beschwoerung: choice rank 6 A (Rudel) brings one creature more (K72; "+string(array_length(fm_state().fx))+")");fmc_set(k410,6,"");global.fmc_rules_test=true;
     ft_clear();fm_reset();global.active_spells=keep_a;global.passive_spells=keep_p;_pl.crit_chance=keep_c;global.round_seconds=keep_t;_pl.hp=keep_hp;_pl.x=hx;_pl.y=hy;apply_passives(_pl);
 }
 /// K62, form Geschoss (scripts/form_geschoss): catalogue and card, then what each of the seven abilities does.

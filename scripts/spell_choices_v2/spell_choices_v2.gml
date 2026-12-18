@@ -17,6 +17,7 @@ function spell_choices_v2(_source) {
         if(spell_variant_rank(lv+1) && is_array(spell_variant_defs(sid)))option.variants=spell_variant_options(sid,lv+1,option.type); // choice rank (02.12.2026)
         if(lv>0)array_push(upgrades,option);else array_push(fresh,option);
     }
+    upgrades=array_concat(upgrades,fmc_fusion_offers()); // the next rank of a fusion counts as an upgrade (K72, scripts/form_choices)
     var options=[];
     // First level-ups (user order 01.12.2026): two of the three cards are new abilities while places are free, so the
     // six places fill within about two minutes; the third card stays an upgrade when one exists.
@@ -48,4 +49,4 @@ function spell_choices_v2(_source) {
     global.levelup_active=_source=="levelup";global.chest_collected=_source=="chest";global.game_paused=true;
 }
 function spell_type_color(_sid) {var d=GetSpellData(_sid);return is_struct(d) && d.type==2 ? make_color_rgb(191,132,242) : make_color_rgb(87,211,242);}
-function spell_choice_badge(_option) {if(_option.type=="fusion")return "FUSION";if(_option.type=="duo")return "GABE";return _option.type=="info" ? "MAXIMUM" : (variable_struct_exists(_option,"variant") ? "WAHL" : (variable_struct_exists(_option,"variants") ? "WAHLRANG" : (_option.level>0 ? "UPGRADE" : "NEU")));}
+function spell_choice_badge(_option) {if(_option.type=="fusion")return "FUSION";if(_option.type=="fusionrank")return variable_struct_exists(_option,"variant") ? "WAHL" : (variable_struct_exists(_option,"variants") ? "WAHLRANG" : "FUSION");if(_option.type=="duo")return "GABE";return _option.type=="info" ? "MAXIMUM" : (variable_struct_exists(_option,"variant") ? "WAHL" : (variable_struct_exists(_option,"variants") ? "WAHLRANG" : (_option.level>0 ? "UPGRADE" : "NEU")));}

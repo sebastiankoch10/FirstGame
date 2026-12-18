@@ -77,22 +77,23 @@ function spell_choices_draw() {
         // the icon box shrinks with lower rows (more than six cards, spell_ui_layout)
         var ib=min(48,ui.row-12),iy=yy+round((ui.row-ib)/2),low=ui.row<64;
         mv3_rect(ui.x+12,iy,ib,ib,make_color_rgb(250,244,228));mv3_line_rect(ui.x+12,iy,ib,ib,mv3_col("gold"));
-        if(e.type=="fusion")spell_fusion_pair_icon(e.fa,e.fb,ui.x+16,iy+4,ib-8);else spell_ui_icon(e.id,ui.x+16,iy+4,ib-8);
+        if(e.type=="fusion" || e.type=="fusionrank")spell_fusion_pair_icon(e.fa,e.fb,ui.x+16,iy+4,ib-8);else spell_ui_icon(e.id,ui.x+16,iy+4,ib-8);
         draw_set_color(on ? c_white : mv3_col("ink"));ui_text_ext(ui.x+ib+22,yy+(low ? 5 : 9),e.name,18,ui.w-ib-36,1);
-        var kind=e.type=="active" ? "Aktiv" : (e.type=="passive" ? "Passiv" : (e.type=="fusion" ? "Fusion" : (e.type=="duo" ? "Gabe, einmal je Lauf, ohne Platz" : "Vollstaendig"))); // "Fusion" only (user 08.12.2026: no explanation)
+        var kind=e.type=="active" ? "Aktiv" : (e.type=="passive" ? "Passiv" : (e.type=="fusion" || e.type=="fusionrank" ? "Fusion" : (e.type=="duo" ? "Gabe, einmal je Lauf, ohne Platz" : "Vollstaendig"))); // "Fusion" only (user 08.12.2026: no explanation)
         var badge=spell_choice_badge(e),bw=ui_text_w(badge,.75)+14;
         // the line ends before the badge (long node names on low rows, K54)
         var kw=ui.w-bw-ib-48;if(ui_text_w(kind,.8)>kw){while(string_length(kind)>4 && ui_text_w(kind+"...",.8)>kw)kind=string_copy(kind,1,string_length(kind)-1);kind+="...";}
         mv3_text(ui.x+ib+22,yy+(low ? 27 : 33),kind,on ? mv3_col("gold_light") : mv3_col("ink_soft"),.8);
         if(low){}
-        else if(variable_struct_exists(e,"variant"))mv3_text(ui.x+70,yy+50,spell_title(e.id)+"  -  Rang "+string(e.rank)+", Wahl "+string_upper(e.variant),on ? mv3_col("ivory") : mv3_col("ink"),.8);
+        else if(variable_struct_exists(e,"variant"))mv3_text(ui.x+70,yy+50,(e.type=="fusionrank" ? "Fusion "+e.rname : spell_title(e.id))+"  -  Rang "+string(e.rank)+", Wahl "+string_upper(e.variant),on ? mv3_col("ivory") : mv3_col("ink"),.8);
+        else if(e.type=="fusionrank")mv3_text(ui.x+70,yy+50,"Rang "+string(e.level)+" -> "+string(e.level+1)+(variable_struct_exists(e,"variants") ? "  Wahlrang" : ""),on ? mv3_col("ivory") : mv3_col("ink"),.8);
         else if(e.id>0)mv3_text(ui.x+70,yy+50,"Stufe "+string(e.level)+" -> "+string(e.level+1)+(variable_struct_exists(e,"variants") ? "  Wahlrang" : "")+(e.level+1==6 ? "  Grosser Sprung" : ""),on ? mv3_col("ivory") : mv3_col("ink"),.8);
         var bcol=e.level>0 ? mv3_col("gold") : mv3_col("green"),btxt=e.level>0 ? mv3_col("ink") : c_white;
         if(!low)mv3_rect(ui.x+ui.w-bw-12,yy+ui.row-28,bw,18,bcol);
         if(!low)mv3_text(ui.x+ui.w-bw/2-12,yy+ui.row-27,badge,btxt,.75,fa_center);
     }
     mv3_card(ui.tx,ui.ty,ui.tw,ui.bottom-ui.ty);
-    if(array_length(global.spell_options)>0){var e=global.spell_options[global.selected_spell_index];if(variable_struct_exists(e,"variant"))spell_variant_detail_draw(e,ui.tx,ui.ty,ui.tw,ui.bottom-ui.ty);else if(e.id>0)spell_choice_detail_draw(e.id,e.level+1,ui.tx,ui.ty,ui.tw,ui.bottom-ui.ty);
+    if(array_length(global.spell_options)>0){var e=global.spell_options[global.selected_spell_index];if(variable_struct_exists(e,"variant"))spell_variant_detail_draw(e,ui.tx,ui.ty,ui.tw,ui.bottom-ui.ty);else if(e.type=="fusionrank")fmc_fusion_card_draw(e,ui.tx,ui.ty,ui.tw,ui.bottom-ui.ty);else if(e.id>0)spell_choice_detail_draw(e.id,e.level+1,ui.tx,ui.ty,ui.tw,ui.bottom-ui.ty);
         else if(e.type=="fusion")spell_fusion_pair_detail_draw(e.fa,e.fb,ui.tx,ui.ty,ui.tw,ui.bottom-ui.ty);
         else if(variable_struct_exists(e,"rtext")){ // a gift: the equation of its reaction, the short line, what the gift does
             mv3_text(ui.tx+24,ui.ty+28,e.name,mv3_col("ink"),1.2);var ks=string_split(e.key,"_");mv3_rx_equation(real(ks[0]),real(ks[1]),ui.tx+24,ui.ty+72,mv3_col("ink"),.95);

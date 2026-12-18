@@ -1,6 +1,6 @@
 ---
 tags: [system, bosse]
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 # Boss-Testmodus
 
@@ -52,7 +52,7 @@ Entwicklermenü „Testmodus“ im Hauptmenü (bis 25.11. „Boss testen“). Vi
 - **Liste aller 120 Fähigkeiten (seit 17.12.2026, Nutzer: „Testraum mit Liste aller 120 Fähigkeiten“):** schmale Liste am linken Rand, solange das Spiel läuft; Taste L blendet sie aus und ein. Je Zeile die Bildnummer 001–120 wie auf Codex' Bildbögen (`troom_book`: erst die 20 festen Nummern, dann Form für Form mit ihren sieben Fassungen; die Docs-Suite prüft die 20 gegen `record_scene.py`), Symbol und Name, bei Passiven „passiv“, auf einem Platz dessen Nummer.
   - Klick: auf Platz 1 der eigenen Gruppe (aktiv oder passiv). Ziehen nach rechts: auf Platz 1, 2 oder 3 der Leiste; die passenden Plätze leuchten mit ihrer Nummer, die anderen sind abgedunkelt; Passive nur auf passive Plätze. Ziehen nach oben oder unten und das Mausrad scrollen.
   - Die Leiste hat keine Lücken: Ein leerer Platz 3 nimmt die Fähigkeit auf dem ersten freien Platz (mit Hinweis). Je Form nur eine Fassung wie im Spiel: Eine zweite nimmt die erste von ihrem Platz (mit Hinweis).
-  - Unten: Rang 1–9 für den gewählten Platz, wirkt sofort und gilt auch für neu gelegte; ein Klick auf einen Platz der Leiste wählt ihn (Vorgabe Platz 1, blauer Rahmen), ein Ablegen per Ziehen ebenso. A/B je Wahlrang 3, 6, 9 (nur bei Fähigkeiten mit Wahlrängen); neu gelegte beginnen mit A. Knopf „Plätze leeren“. Oben groß Nummer, Rang und Wahlränge des gewählten Platzes.
+  - Unten: Rang 1–9 für den gewählten Platz, wirkt sofort und gilt auch für neu gelegte; ein Klick auf einen Platz der Leiste wählt ihn (Vorgabe Platz 1, blauer Rahmen), ein Ablegen per Ziehen ebenso. A/B je Wahlrang 3, 6, 9 (seit K72 für jede Fähigkeit: die eigenen Wahlränge der 20, sonst die der Form); neu gelegte beginnen mit A. Knopf „Plätze leeren“. Knopf „Fusion“ (seit 18.12., K72): Der gewählte aktive Platz verschmilzt mit dem ersten anderen aktiven, dessen Element mit seinem reagiert; beide auf Rang 9, die Fusion auf Rang 9 mit Wahl A/A/A, A/B schaltet dann die Wahlränge der Fusion (`troom_list_fuse`, `troom_fusion_key`; ein Platz, der die Leiste verlässt, löst seine Fusion, `troom_unfuse`). Oben groß Nummer, Rang und Wahlränge des gewählten Platzes.
   - Fähigkeiten entstehen wie im Spiel mit Form und Element (`fm_entry_init`); was eine entfernte Fähigkeit in der Welt gelassen hat (Wesen), geht mit. Klicks auf Liste und Plätze bewegen den Helden nicht (`hud_click_hit`). Nicht per Controller. Funktionen `troom_list_*`, gezeichnet in `hud_draw` über der Leiste.
 - **Dateien:** `scripts/test_room` (`troom_*`); Haken in `hud` (Liste zeichnen, Klicks), `boss_test_mode` (Modus „room“, Neustart, Ende), `ObjectController` Step und Draw GUI, `ObjectMonster` Step und Draw, `world_progression`, `spell` (Ein-Treffer-Hilfe schont die Puppe).
 - **Tests:** Feature-Suite, 35 Prüfungen beim Helden (Aufbau, Puppe, Stufe, Punkte, Ausrüstung, Minute, Monster, Bosse, Menü mit Klick, Ende; seit 17.12. 17 zur Liste: 120 Nummern, Klick, Ziehen, abgelehnt, Lücke, gleiche Form, Rang, Platz wählen, A/B, Scrollen, Taste L, Leeren, der Held bleibt stehen), Bilder `world-test-room`, `test-room-hud`, `test-room-menu`, `hud-test-room-list` (Ziehen auf Platz 2).
