@@ -242,21 +242,21 @@ function s3d_style(_sid,_el,_bind,_body,_near,_unit,_w,_d,_h,_rise,_tail) {
 }
 function s3d_styles(){
     static styles=[
-        s3d_style(401,-1,"missile","blade","wisp",13,1.65,0.26,0.42,0.08,0.23),
-        s3d_style(101,0,"fireball","flame","shell",17,1.02,0.96,1.74,0.09,0.33),
+        s3d_style(401,-1,"missile","blade","wisp",24,2.38,0.39,0.49,0.08,0.23),
+        s3d_style(101,0,"fireball","flame","shell",26,1.02,0.96,1.74,0.09,0.33),
         s3d_style(602,2,"thunder","bolt","sun",21,1,0.7,5.2,0.1,0.29),
         s3d_style(603,3,"missile","vortex","bow",19,1,0.89,1.9,0.09,0.3),
-        s3d_style(604,4,"boulder","rock","hoop",14,1,1,1.84,0.1,0.39),
+        s3d_style(604,4,"boulder","rock","wisp",14,1,1,1.84,0.1,0.39),
         s3d_style(605,5,"missile","sun","wing",11,1,1,0.89,0.06,0.22),
         s3d_style(606,6,"jaws","fangs","wisp",15,1,1,1.33,0.1,0.28),
-        s3d_style(402,-1,"shots","blade","arc",10,1.76,0.24,0.32,0.03,0.18),
+        s3d_style(402,-1,"shots","blade","arc",17,2.34,0.35,0.42,0.03,0.18),
         s3d_style(610,0,"cone","wake","flame",12,1,1,0.27,0.12,0.3),
         s3d_style(611,1,"shots","shard","spires",11,0.46,0.36,2.35,0.05,0.23),
         s3d_style(613,3,"shots","wing","arc",10,1.25,1,0.56,0.05,0.22),
         s3d_style(614,4,"stones","rock","crown",13,1,1,1.74,0.11,0.23),
-        s3d_style(615,5,"stars","sun","hoop",15,1,1,0.95,0.16,0.27),
+        s3d_style(615,5,"stars","sun","wisp",15,1,1,0.95,0.16,0.27),
         s3d_style(616,6,"claw","arc","fangs",12,1,1,0.24,0.04,0.17),
-        s3d_style(403,-1,"ray","blade","strip",9,1,0.86,1.5,0.06,0.19),
+        s3d_style(403,-1,"ray","blade","strip",13,1,1.34,1.75,0.06,0.19),
         s3d_style(620,0,"ray","strip","flame",11,1,1.25,1.24,0.18,0.3),
         s3d_style(123,1,"lance","blade","shard",18,2.25,0.42,0.49,0.08,0.24),
         s3d_style(622,2,"ray","bolt","strip",11,1,1.15,0.76,0.07,0.33),
@@ -264,7 +264,7 @@ function s3d_styles(){
         s3d_style(624,4,"fault","fault","strip",17,1,1,2.25,0.32,0.35),
         s3d_style(625,5,"bounce","strip","sun",8,1,0.85,1,0.04,0.32),
         s3d_style(626,6,"ray","strip","arc",10,1,1,1.16,0.2,0.32),
-        s3d_style(404,-1,"chain","blade","arc",13,1.48,0.31,0.44,0.02,0.18),
+        s3d_style(404,-1,"chain","blade","arc",21,2.05,0.43,0.57,0.02,0.18),
         s3d_style(631,1,"bridge","fault","spires",11,1,0.84,2.26,0.08,0.38),
         s3d_style(103,2,"links","bolt","strip",8,1,0.52,0.38,0.02,0.2),
         s3d_style(633,3,"chain","vortex","wisp",19,0.8,0.88,1.55,0.04,0.24),
@@ -273,13 +273,13 @@ function s3d_styles(){
         s3d_style(636,6,"tether","strip","fangs",10,1,0.66,0.33,0.05,0.31),
         s3d_style(405,-1,"nova","rotor","blade",1,1,1,0.19,0.11,0.23),
         s3d_style(640,0,"wheel","wake","flame",1,1,1,0.21,0.15,0.23),
-        s3d_style(104,1,"icewave","spires","hoop",1,1,1,0.48,0.2,0.38),
+        s3d_style(104,1,"icewave","spires","disc",1,1,1,0.48,0.2,0.38),
         s3d_style(642,2,"cage","veil","bolt",1,1,1,0.48,0.21,0.23),
         s3d_style(643,3,"cage","wisp","wing",1,1,1,0.38,0.22,0.33),
         s3d_style(644,4,"quake","crown","spires",1,1,1,0.29,0.13,0.22),
         s3d_style(645,5,"nova","sun","veil",1,1,1,0.53,0.19,0.25),
         s3d_style(646,6,"inward","vortex","wisp",1,1,1,0.63,0.39,0.21),
-        s3d_style(406,-1,"blades","blade","hoop",11,0.45,0.52,3.75,0.05,0.24),
+        s3d_style(406,-1,"blades","blade","wing",14,0.37,0.48,4.7,0.05,0.24),
         s3d_style(650,0,"meteor","rock","flame",1,0.43,0.43,0.93,0.19,0.45),
         s3d_style(651,1,"hail","shard","crown",11,0.58,0.55,1.96,0.1,0.24),
         s3d_style(652,2,"storm","cloud","bolt",1,0.84,0.68,0.35,0.24,0.32),
@@ -287,10 +287,10 @@ function s3d_styles(){
         s3d_style(654,4,"scree","rock","spires",13,1,1,1.88,0.06,0.31),
         s3d_style(113,5,"sky","sun","shard",1,0.46,0.46,1.12,0.08,0.27),
         s3d_style(656,6,"eclipse","shell","vortex",1,0.46,0.46,0.93,0.31,0.45),
-        s3d_style(407,-1,"pool","rotor","hoop",1,0.96,0.96,0.18,0.13,0.33),
+        s3d_style(407,-1,"pool","rotor","disc",1,0.96,0.96,0.18,0.13,0.33),
         s3d_style(660,0,"pool","flame","crown",1,0.33,0.33,0.78,0.09,0.42),
         s3d_style(661,1,"pool","spires","leaf",1,0.95,0.95,0.27,0.23,0.4),
-        s3d_style(662,2,"pool","hoop","bolt",1,1,1,0.06,0.1,0.31),
+        s3d_style(662,2,"pool","disc","bolt",1,1,1,0.06,0.1,0.31),
         s3d_style(663,3,"pool","wisp","veil",1,1,1,0.36,0.18,0.32),
         s3d_style(664,4,"pool","vortex","rock",1,0.98,0.98,0.26,0.26,0.39),
         s3d_style(118,5,"judgment","sun","shell",1,1,1,0.32,0.19,0.31),
@@ -298,7 +298,7 @@ function s3d_styles(){
         s3d_style(408,-1,"orbit","arc","blade",1,1,1,0.17,0.12,0.28),
         s3d_style(670,0,"orbit","vortex","flame",1,0.89,0.89,2.6,0.19,0.34),
         s3d_style(671,1,"rose","rotor","leaf",1,0.95,0.95,0.51,0.15,0.32),
-        s3d_style(672,2,"orbit","hoop","bolt",1,1,1,0.09,0.09,0.28),
+        s3d_style(672,2,"orbit","wisp","bolt",1,1,1,0.09,0.09,0.28),
         s3d_style(119,3,"whirlwind","blade","arc",12,1.61,0.34,0.39,0.05,0.17),
         s3d_style(674,4,"orbit","wisp","rock",1,1,1,0.19,0.24,0.39),
         s3d_style(675,5,"orbit","sun","wisp",1,0.56,0.56,0.32,0.14,0.23),
@@ -311,31 +311,31 @@ function s3d_styles(){
         s3d_style(684,4,"front","bow","rock",1,1,1,0.23,0.18,0.32),
         s3d_style(685,5,"front","bow","wisp",1,1,1,0.16,0.08,0.38),
         s3d_style(686,6,"riders","wisp","wing",16,0.91,0.94,2.84,0.1,0.38),
-        s3d_style(410,-1,"spirit","veil","arc",21,1,1,0.61,0.14,0.34),
+        s3d_style(410,-1,"spirit","veil","arc",30,1,1,0.81,0.14,0.34),
         s3d_style(690,0,"spirit","crown","flame",18,1,1,0.42,0.13,0.27),
         s3d_style(691,1,"pack","spires","wisp",14,0.9,0.84,0.67,0.09,0.32),
-        s3d_style(692,2,"spirit","hoop","bolt",17,1,0.98,0.16,0.07,0.23),
+        s3d_style(692,2,"spirit","wisp","bolt",17,1,0.98,0.16,0.07,0.23),
         s3d_style(693,3,"flight","wing","arc",23,0.76,1.21,0.59,0.13,0.28),
         s3d_style(694,4,"spirit","spires","rock",25,1,1,0.94,0.24,0.32),
         s3d_style(695,5,"spirit","sun","wing",19,1,1,0.44,0.17,0.44),
         s3d_style(696,6,"flock","wisp","wing",12,1,1,1.44,0.08,0.35),
-        s3d_style(501,-1,"aura","arc","hoop",1,1,1,0.13,0.14,0.23),
+        s3d_style(501,-1,"aura","disc","blade",1,1,1,0.13,0.14,0.23),
         s3d_style(700,0,"sparks","crown","flame",1,1,1,0.25,0.08,0.33),
-        s3d_style(304,1,"frost","hoop","spires",1,1,1,0.11,0.19,0.39),
-        s3d_style(702,2,"aura","hoop","bolt",1,1,1,0.09,0.06,0.26),
+        s3d_style(304,1,"frost","disc","spires",1,1,1,0.11,0.19,0.39),
+        s3d_style(702,2,"aura","disc","bolt",1,1,1,0.09,0.06,0.26),
         s3d_style(703,3,"aura","wisp","arc",1,1,1,0.18,0.16,0.35),
         s3d_style(704,4,"stonesign","rock","shard",1,1,1,0.66,0.22,0.39),
         s3d_style(705,5,"aura","sun","wisp",1,1,1,0.11,0.18,0.31),
         s3d_style(706,6,"aura","vortex","fangs",1,1,1,0.21,0.21,0.39),
-        s3d_style(502,-1,"shield","veil","hoop",29,1,0.76,1.6,0.15,0.32),
+        s3d_style(502,-1,"shield","veil","strip",29,1,0.76,1.6,0.15,0.32),
         s3d_style(710,0,"shield","wisp","flame",29,1,0.81,1.76,0.09,0.38),
         s3d_style(302,1,"guard","spires","shell",31,1,0.81,1.58,0.15,0.28),
-        s3d_style(712,2,"shield","hoop","bolt",27,1,0.87,0.19,0.06,0.21),
+        s3d_style(712,2,"shield","strip","bolt",27,1,0.87,0.19,0.06,0.21),
         s3d_style(713,3,"shield","arc","wing",28,1,0.84,1.55,0.09,0.27),
         s3d_style(310,4,"guard","veil","rock",30,1,0.85,1.13,0.21,0.32),
         s3d_style(303,5,"guard","shell","sun",28,1,0.87,2.25,0.16,0.48),
         s3d_style(716,6,"double","wisp","vortex",27,1,0.86,2.1,0.09,0.42),
-        s3d_style(503,-1,"pet","arc","hoop",14,1,0.85,0.62,0.07,0.28),
+        s3d_style(503,-1,"pet","wisp","wing",18,1,0.85,0.62,0.07,0.28),
         s3d_style(720,0,"pet","wing","flame",11,0.93,1,0.92,0.06,0.22),
         s3d_style(721,1,"pet","wisp","spires",12,1,0.84,0.63,0.16,0.33),
         s3d_style(722,2,"pet","bolt","sun",15,1,0.73,0.91,0.05,0.19),
@@ -343,18 +343,18 @@ function s3d_styles(){
         s3d_style(311,4,"ally","spires","rock",18,1,1,0.66,0.21,0.37),
         s3d_style(306,5,"ally","sun","wing",12,1,1,0.82,0.14,0.26),
         s3d_style(726,6,"pet","fangs","wisp",13,1,0.8,0.96,0.11,0.35),
-        s3d_style(504,-1,"dodge","wing","bow",22,1,1,0.46,0.06,0.19),
+        s3d_style(504,-1,"dodge","wing","wing",32,1,1,0.46,0.06,0.19),
         s3d_style(730,0,"trail","flame","crown",11,0.82,0.76,2.11,0.09,0.27),
         s3d_style(731,1,"dodge","spires","leaf",26,1,0.92,1.35,0.12,0.28),
-        s3d_style(732,2,"dodge","bolt","hoop",19,1,0.63,0.82,0.05,0.21),
+        s3d_style(732,2,"dodge","bolt","wisp",19,1,0.63,0.82,0.05,0.21),
         s3d_style(733,3,"dodge","vortex","wing",24,1,0.88,1.82,0.08,0.32),
         s3d_style(734,4,"dodge","rock","spires",23,1,0.91,1.74,0.12,0.29),
         s3d_style(735,5,"dodge","sun","blade",21,1,1,0.62,0.04,0.31),
         s3d_style(307,6,"ally","wisp","shell",20,1,0.93,1.65,0.1,0.41),
-        s3d_style(505,-1,"wall","rotor","hoop",1,1,1,0.27,0.11,0.28),
+        s3d_style(505,-1,"wall","rotor","blade",1,1,1,0.54,0.11,0.28),
         s3d_style(740,0,"wall","crown","flame",1,1,1,0.6,0.08,0.33),
         s3d_style(741,1,"wall","spires","shard",1,1,1,0.81,0.12,0.36),
-        s3d_style(742,2,"wall","hoop","bolt",1,1,1,0.17,0.05,0.22),
+        s3d_style(742,2,"wall","wisp","bolt",1,1,1,0.17,0.05,0.22),
         s3d_style(743,3,"wall","vortex","wing",1,1,1,0.72,0.09,0.29),
         s3d_style(308,4,"thorn","spires","arc",24,1,1,0.67,0.12,0.31),
         s3d_style(745,5,"wall","sun","veil",1,1,1,0.35,0.13,0.29),
@@ -447,6 +447,13 @@ function s3d_fly(_k,_x,_y,_z,_dir,_r,_a,_i=0){
     }
     var tilt=(m=="shard" || m=="vortex") ? 92 : 0;
     s3d_piece(_k,"strip",_x,_y,_z,_dir+180,0,_r*2.76,_r*.52,1,.6*_a,0,_i);
+    if(_k.row.el<0){
+        for(var j=-1;j<=1;j+=2){
+            var off=_r*.27*j;
+            s3d_piece(_k,"strip",_x+lengthdir_x(off,_dir+90),_y+lengthdir_y(off,_dir+90),_z,
+                _dir+180+j*4,0,_r*3.6,_r*.21,1,.65*_a,0,_i+j);
+        }
+    }
     s3d_body(_k,tx,ty,_z,_dir,_r,_a,tilt,0,_i);
     s3d_accent(_k,_x,_y,_z,_dir+_k.clock*178,_r*.72,.74*_a,_i+2);
 }
@@ -466,11 +473,32 @@ function s3d_front(_k,_f,_rad,_a){
     if(_rad<2 || _a<=.01)return;
     var span=_f.mode==4 ? fm_wl_rock_span(_f,fm_welle_cfg()) : _f.span,ds=_f.dir;
     _k.arc_half=degtorad(span);
+    var el=_k.row.el;
     s3d_body(_k,_f.x,_f.y,0,ds,_rad,_a);
+    if(el==0 || el==4){
+        var breadth=2*_rad*degtorad(span),n=clamp(ceil(breadth/19),5,24);
+        var size=min(1,_rad/93),wide=clamp(breadth/n,9,38)*size;
+        // The wall grows sideways along the actual moving sector. Stagger crests and wakes.
+        for(var j=0;j<n;j++){
+            var h=fm_h(j,_k.seed),u=(j+.5)/n;
+            var ang=ds+span*(u*2-1),dist=_rad-size*(4+9*h);
+            var px=_f.x+lengthdir_x(dist,ang),py=_f.y+lengthdir_y(dist,ang);
+            var crest=size*(.72+.57*h+.14*sin(_k.clock*12+j*4.3))*(.7+.3*sin(pi*u));
+            if(el==0){
+                s3d_piece(_k,"flame",px,py,1,ang,19,wide,wide*1.17,154*crest,_a,0,j);
+                if(j mod 2==0)s3d_piece(_k,"flame",px,py,3,ang,-8,wide*.7,wide*.83,83*crest,_a,0,j+43);
+            }else{
+                s3d_piece(_k,"rock",px,py,1,ang,12*sin(j*4+_k.clock*9),wide,wide*.9,72*crest,_a,0,j);
+                if(j mod 2==0)s3d_piece(_k,"strip",px,py,3,ang+180,-22,105*crest,wide*1.9,22,.86*_a,0,j,11);
+            }
+        }
+        return;
+    }
+    if(el<0)s3d_piece(_k,"bow",_f.x,_f.y,7,ds,0,_rad*.9,_rad*.9,26,.76*_a,0,1);
     for(var i=0;i<7;i++){
         var ang=ds+span*(i-3)/3.35,rr=_rad*.93;
         s3d_accent(_k,_f.x+lengthdir_x(rr,ang),_f.y+lengthdir_y(rr,ang),2,ang,
-            min(16,rr*.116)*(.84+.2*dsin(_k.clock*400+i*77)),_a,i);
+            min(el<0 ? 32 : 16,rr*(el<0 ? .25 : .116))*(.84+.2*dsin(_k.clock*400+i*77)),_a,i);
     }
 }
 /// Stable anchors for a scatter of objects. Their simulation owns every position and trigger.
@@ -567,11 +595,13 @@ function s3d_form(_f,_w3,_L){
                 }
             }
             if(r.bind=="fault"){
-                var ground_width=min(w,rad*1.8);
-                s3d_piece(k,"fault",px,py,0,dir,0,_f.len*progress,ground_width,r.h*rad,1);
-                s3d_segment(k,"strip",px,py,2,ex,ey,2,ground_width*.45,.68);
+                // One moving seam with fine, lifted silt. Both layers follow the actual fissure.
+                var extent=_f.len*progress,lift=_f.st==1 ? min(1,_f.pulse/.4) : 0;
+                s3d_piece(k,"strip",px,py,1,dir,0,extent,w,4,.79,0,0,11);
+                s3d_piece(k,"strip",px,py,2+lift*6,dir,0,extent,w*(.78+lift*.32),13+lift*14,.58,lift*.41,7,11);
             }else{
                 s3d_trace(k,px,py,ex,ey,w,gain);
+                if(r.el<0)s3d_piece(k,"wing",ex,ey,9,dir,0,27,22,18,.9*gain);
                 if(r.el==0)for(var j=1;j<=7;j++){
                     var t0=frac(j/7+tick*2);
                     s3d_accent(k,lerp(px,ex,t0),lerp(py,ey,t0),3,dir,7+t0*6,.83,j);
@@ -618,7 +648,7 @@ function s3d_form(_f,_w3,_L){
                 keep=true;
             }else{
                 var elevation=variable_struct_exists(_f,"h") ? _f.h : 9;
-                if(variable_struct_exists(_f,"r"))rad=_f.r;
+                if(variable_struct_exists(_f,"r"))rad=r.el<0 ? max(_f.r,r.unit) : _f.r;
                 if(_f.st!=9)s3d_fly(k,px,py,elevation,dir,rad,1);
                 keep=r.el==3;
             }
@@ -656,7 +686,14 @@ function s3d_form(_f,_w3,_L){
                     keep=true;break;
                 }
                 case "inward":s3d_stamp(k,px,py,max(1,_f.r*(1-u)),-spin,.83);keep=true;break;
-                default:s3d_stamp(k,px,py,reach,spin,.69);keep=r.el==5;break;
+                default:{
+                    s3d_stamp(k,px,py,reach,spin,.69);
+                    if(r.el<0)for(var j=0;j<8;j++){
+                        var ang=spin+j*45;
+                        s3d_piece(k,"blade",px,py,7,ang,-14,reach,reach*.11,reach*.13,.91,0,j);
+                    }
+                    keep=r.el==5;break;
+                }
             }
             break;
         }
@@ -666,10 +703,18 @@ function s3d_form(_f,_w3,_L){
             for(var i=0;i<array_length(_f.drops);i++){
                 var d=_f.drops[i],ph=(tick-d.at)/fall;if(ph<0)continue;
                 var rr=r.el==4 ? d.rad : rad;
-                if(ph<=1){
+                if(r.el==-1){
+                    var fade=clamp(1-(ph-1)*fall/tail,0,1);
+                    if(fade<=.01)continue;
+                    var z=138*max(0,1-sqr(ph)),len=rad*r.h*(.82+.24*fm_h(i,sd)),ang=90+dsin(i*139)*24;
+                    // Blade points down. Its tip and hot splash meet at the hit position.
+                    s3d_piece(k,"strip",d.x,d.y,z,ang,-90,len*1.85,rad*.85,1,.66*fade,0,i,13);
+                    s3d_piece(k,"blade",d.x,d.y,z+len,ang,90,len,rad*r.d,rad*r.w,.99*fade,0,i);
+                    s3d_piece(k,"blade",d.x-rad,d.y,z+len*.85,0,0,rad*2,2.4,4,.96*fade,0,i);
+                    if(ph>=1)s3d_flare(k,d.x,d.y,rad*1.87,1-fade,i);
+                }else if(ph<=1){
                     var z=138*(1-sqr(ph));
-                    if(r.el==-1)s3d_piece(k,"blade",d.x,d.y,z+rad*r.h,dir,90,rad*r.h,rad*r.d,rad*r.w,.99,0,i);
-                    else s3d_body(k,d.x,d.y,z,dir+ph*70,rr,.96,0,0,i);
+                    s3d_body(k,d.x,d.y,z,dir+ph*70,rr,.96,0,0,i);
                 }else if((r.el==3 || r.el==4) && d.st==1)s3d_body(k,d.x,d.y,2,dir+spin,rr,.91,0,0,i);
                 else s3d_flare(k,d.x,d.y,rr*1.14,(ph-1)*fall/tail,i);
             }
@@ -701,6 +746,14 @@ function s3d_form(_f,_w3,_L){
         case "pool":{
             rad=_f.dr*min(1,age/r.rise);
             var active=.52+.22*hit;
+            if(r.el<0){
+                s3d_piece(k,"disc",px,py,0,0,0,rad,rad,1,.29);
+                for(var j=0;j<6;j++){
+                    var ang=spin*.26+j*60;
+                    s3d_piece(k,"blade",px+lengthdir_x(rad*.58,ang),py+lengthdir_y(rad*.58,ang),
+                        1,ang,-58,rad*(.44+.27*hit),rad*.09,rad*.11,.8,0,j);
+                }
+            }
             s3d_body(k,px,py,0,r.el==1 ? sd : spin*.26,rad,active);
             if(r.el==0){
                 for(var j=0;j<5;j++){
@@ -733,7 +786,7 @@ function s3d_form(_f,_w3,_L){
             }else if(r.el==-1){
                 for(var i=0;i<4;i++){
                     var ang=_f.rot+i*90;
-                    s3d_piece(k,"blade",px,py,8,ang,0,rad*.96,rad*.105,rad*.09,.95,0,i);
+                    s3d_piece(k,"blade",px,py,8,ang,0,rad,rad*.185,rad*.18,.99,0,i);
                 }
             }else if(r.el==2){
                 var dx=lengthdir_x(rad,_f.rot),dy=lengthdir_y(rad,_f.rot);
@@ -830,7 +883,7 @@ function s3d_passive(_form,_el,_state,_pl,_time,_w3,_back,_L){
                 else for(var j=0;j<4;j++){
                     var ang=j*90-spin;
                     s3d_accent(k,hx+lengthdir_x(rad*.91,ang),hy+lengthdir_y(rad*.91,ang),3,ang+90,
-                        min(12,rad*.15),.53+.32*k.hit,j);
+                        (_el<0 ? min(25,rad*.28) : min(12,rad*.15)),.53+.32*k.hit,j);
                 }
             }
             break;
@@ -839,20 +892,7 @@ function s3d_passive(_form,_el,_state,_pl,_time,_w3,_back,_L){
             k.hit=clamp(_state.flash/.25,0,1)*k.flash;
             if(_state.cur>0){
                 var ratio=clamp(_state.cur/max(1,_state.max),0,1);
-                var dir=_el==3 ? _pl.facing_direction : spin;
-                s3d_body(k,hx,hy,1,dir,rad*hero,.49+.27*ratio+.24*k.hit);
-                if(_el==3){
-                    s3d_piece(k,"bow",hx,hy,4,dir,0,rad*hero,rad*hero,25,.61+.36*k.hit);
-                }else if(_el==2){
-                    for(var j=0;j<3;j++){
-                        var a0=dir+j*120,dist=rad*hero*.85;
-                        s3d_segment(k,"bolt",hx+lengthdir_x(dist,a0),hy+lengthdir_y(dist,a0),7,
-                            hx+lengthdir_x(dist,a0+37),hy+lengthdir_y(dist,a0+37),42,2.4,.74,j);
-                    }
-                }else{
-                    s3d_piece(k,"shell",hx,hy,1,-dir,0,rad*hero,rad*hero*.89,hero*51,.27+.22*k.hit);
-                }
-                if(_el==0 || _el==2)s3d_accent(k,hx+lengthdir_x(26*hero,spin),hy+lengthdir_y(26*hero,spin),8,spin+90,12,.84);
+                s3d_guard(k,hx,hy,hero,.62+.35*ratio);
             }
             for(var j=0;j<array_length(_state.zaps);j++){
                 var zap=_state.zaps[j];if(zap.age<0)continue;
@@ -860,7 +900,7 @@ function s3d_passive(_form,_el,_state,_pl,_time,_w3,_back,_L){
             }
             if(is_struct(_state.twin)){
                 var tw=_state.twin;
-                s3d_stamp(k,tw.x,tw.y,rad,-spin,clamp(tw.left/r.tail,0,1));
+                s3d_piece(k,"wisp",tw.x,tw.y,1,-spin,0,16*hero,12*hero,19*hero,.34*clamp(tw.left/r.tail,0,1));
             }
             break;
         }
@@ -880,6 +920,7 @@ function s3d_passive(_form,_el,_state,_pl,_time,_w3,_back,_L){
         case 504:{
             if(_state.on && _pl.dodge_timer>0){
                 var dir=_state.dir;
+                if(_el<0)s3d_segment(k,"strip",_state.x,_state.y,2,hx,hy,11,rad*.78,.93);
                 if(_el==2)s3d_segment(k,r.release,_state.x,_state.y,9,hx,hy,9,3.8,.89);
                 else s3d_stamp(k,hx,hy,rad*hero,dir,.83,3);
             }
@@ -926,7 +967,7 @@ function s3d_passive(_form,_el,_state,_pl,_time,_w3,_back,_L){
             if(_el!=6 || count>0)s3d_body(k,hx,hy,1,_el==1 ? 12 : spin,rad,.48+.4*k.hit);
             for(var i=0;i<count;i++){
                 var ang=i*360/count+(_el==1 ? 12 : spin);
-                s3d_accent(k,hx+lengthdir_x(rad,ang),hy+lengthdir_y(rad,ang),3,ang,8,.78,i);
+                s3d_accent(k,hx+lengthdir_x(rad,ang),hy+lengthdir_y(rad,ang),3,ang,_el<0 ? 21 : 8,.78,i);
             }
             break;
         }
@@ -935,6 +976,20 @@ function s3d_passive(_form,_el,_state,_pl,_time,_w3,_back,_L){
     if(_w3)w3_ground();
 }
 /// Older elemental abilities have independent controllers. Pass their actual field, actor or flight segment here.
+// The quiet centre stays clear of the animation. Both rims scale with the live hero.
+function s3d_guard(_k,_x,_y,_scale,_a){
+    var el=_k.row.el,ht=(62+3*dsin(_k.clock*168))*_scale;
+    var gap=(31+_k.hit*3+el*.48)*_scale;
+    for(var side=-1;side<=1;side+=2){
+        var dir=side*90;
+        s3d_piece(_k,"strip",_x,_y,2,dir,-90,ht,gap,1,_a+.2*_k.hit,0,side,14);
+        var ph=frac(_k.clock*.64+side*.28);
+        var tx=_x+side*gap*(.77+.22*sin(pi*ph));
+        if(el==0)s3d_piece(_k,"flame",_x+side*gap*.79,_y,0,dir,0,6,6,ht*.41,.75,0,side);
+        else if(el==2)s3d_piece(_k,"bolt",tx,_y,ph*ht*.73,dir,-90,ht*.21,1,1,.71,0,side);
+        else s3d_piece(_k,el==4 ? "rock" : "shard",tx,_y,ph*ht*.87,dir,0,2.4,2.4,8+_k.hit*6,.78*sin(pi*ph),0,side);
+    }
+}
 function s3d_legacy(_sid,_x,_y,_r,_dir,_t,_a,_h=0,_end_x=undefined,_end_y=undefined){
     if(_a<=.01)return;
     var r=s3d_recipe(_sid);if(is_undefined(r))return;
@@ -942,18 +997,39 @@ function s3d_legacy(_sid,_x,_y,_r,_dir,_t,_a,_h=0,_end_x=undefined,_end_y=undefi
     var rad=_r>0 ? _r : r.unit,spin=_t*90;
     switch(r.bind){
         case "links":s3d_trace(k,_x,_y,_end_x,_end_y,rad,1);break;
-        case "fireball":case "lance":case "whirlwind":s3d_fly(k,_x,_y,_h,_dir,rad,1);break;
+        case "fireball":{
+            var tx=_x,ty=_y;
+            var extent=rad*(1+.036*sin(_t*14));
+            s3d_piece(k,"disc",tx,ty,0,_dir,0,extent*1.65,extent*1.26,1,.32,0,0,15);
+            s3d_piece(k,"strip",tx,ty,rad,_dir+180,0,rad*4.4,rad,1,.74);
+            for(var j=-2;j<=2;j++){
+                var off=j*rad*.28;
+                s3d_piece(k,"flame",tx+lengthdir_x(off,_dir+90),ty+lengthdir_y(off,_dir+90),
+                    rad+sin(j*3.9)*rad*.34,_dir,86,rad*.66,rad*.6,rad*(3.74-.65*abs(j)),.94,0,j);
+            }
+            s3d_piece(k,"shell",tx,ty,1,_dir,0,extent,extent,extent*2,1,0,0,12);
+            break;
+        }
+        case "lance":case "whirlwind":s3d_fly(k,_x,_y,_h,_dir,rad,1);break;
         case "icewave":s3d_body(k,_x,_y,0,_dir,rad,.56);s3d_accent(k,_x,_y,2,spin,rad,.41);break;
         case "sky":s3d_body(k,_x,_y,2,spin,rad,.61);s3d_piece(k,"shard",_x,_y,_h,0,0,rad*.31,rad*.31,rad,.93);break;
         case "judgment":{
-            s3d_body(k,_x,_y,0,-spin,rad,.39);
-            s3d_piece(k,"shell",_x,_y,1,spin,0,rad*.17,rad*.17,rad*2.35,.61);
-            s3d_piece(k,"hoop",_x,_y,rad*1.6,-spin,0,rad*.46,rad*.46,rad*.055,.83);
+            var impact=clamp(1-abs(_t-.72)/.28,0,1),reach=min(34,rad*.51);
+            s3d_piece(k,"disc",_x,_y,0,0,0,rad,rad,1,.16+.15*impact);
+            for(var j=0;j<7;j++){
+                var ang=j*137.5+spin*.18,rr=reach*sqrt(j/6);
+                var tx=_x+lengthdir_x(rr,ang),ty=_y+lengthdir_y(rr,ang);
+                var ph=clamp((_t-.075*j)*4.3,0,1),ht=(78+53*fm_h(j,18))*(.5+.5*ph);
+                var w=(j==0 ? 5 : 2.4)+impact*1.8;
+                s3d_piece(k,"strip",tx,ty,2+(1-ph)*67,90,-89,ht,w,1,ph*(.73+.27*impact),0,j,13);
+                s3d_piece(k,"disc",tx,ty,0,ang,0,2*w,2*w,1,ph*.31);
+            }
             break;
         }
         case "gravity":s3d_body(k,_x,_y,0,-spin,rad,.4);s3d_accent(k,_x,_y,2,spin,rad*.38,.43);break;
         case "frost":s3d_body(k,_x,_y,1,spin,rad,.42);s3d_piece(k,"spires",_x,_y,0,-spin*.27,0,rad,rad,15,.55);break;
-        case "guard":case "thorn":s3d_body(k,_x,_y,1,spin*.4,rad,.61);s3d_accent(k,_x,_y,4,spin,rad*.72,.39);break;
+        case "guard":s3d_guard(k,_x,_y,fm_hero_k(),1);break;
+        case "thorn":s3d_body(k,_x,_y,1,spin*.4,rad,.61);s3d_accent(k,_x,_y,4,spin,rad*.72,.39);break;
         case "ally":s3d_stamp(k,_x,_y,rad,_dir,.63,_h);break;
     }
     s3d_close(k);

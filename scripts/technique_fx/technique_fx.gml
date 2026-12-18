@@ -147,7 +147,8 @@ function tech_form_draw(_name,_state,_x,_y,_dir,_t,_alpha=1,_col=-1,_el=-1) {
     var cols=max(1,sprite_get_number(spr) div 8),row=((round((270-_dir)/45) mod 8)+8) mod 8;
     var c=_col>=0 ? min(_col,cols-1) : (_state=="tod" ? min(cols-1,floor(_t*6)) : floor(_t*(_state=="laufen" ? 10 : 5)) mod cols);
     var on=_el>=0 ? style_ramp_begin(_el,0,true) : false,up=w3_fx_up(_x,_y);
-    draw_sprite_ext(spr,row*cols+c,px_snap(_x),px_snap(_y),1,1,0,c_white,_alpha);
+    var scale_k=(_name=="hirschgeist" || _name=="lichtfee") ? 1.16 : (_name=="moosgolem" ? 1.1 : 1);
+    draw_sprite_ext(spr,row*cols+c,px_snap(_x),px_snap(_y),scale_k,scale_k,0,c_white,_alpha);
     style_ramp_end(on);w3_fx_end(up);
     return true;
 }

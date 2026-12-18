@@ -40,6 +40,16 @@ void main(){
         p.z+=lift*.13*amp;
         p.xy*=1.+lift*.042*amp;
     }
+    if(m>10.5 && m<11.5){
+        float drift=sin(14.*v-t*4.5+seed)+.43*sin(35.*v+t*5.+seed);
+        p.y+=.13*drift;
+        p.z+=sin(v*3.141593)*(.48+.19*drift);
+    }
+    if(m>13.5 && m<14.5){
+        // Each strip bends away from the torso and tapers at both ends.
+        float swell=sin(v*3.141593);
+        p.y=.76+.24*swell+(.018+.065*swell)*p.y+.021*sin(v*9.-t*4.+seed);
+    }
     vec4 w=gm_Matrices[MATRIX_WORLD]*vec4(p,1.0);
     vec3 a=gm_Matrices[MATRIX_WORLD][0].xyz;
     vec3 b=gm_Matrices[MATRIX_WORLD][1].xyz;

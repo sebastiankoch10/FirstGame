@@ -174,10 +174,9 @@ function fm_aura_draw(_pl,_t,_w3,_back,_L) {
     var U=fm_au_state();if(U.mode==-9 || U.r<=0)return;
     s3d_passive(501,U.mode,U,_pl,_t,_w3,_back,_L);
     var C=fm_aura_cfg(),el=U.mode,R=fm_ramp(el),k=fm_hero_k(),hx=_pl.x,hy=_pl.y,g=_L!=1 && !_back,up=_L!=0,rad=U.r,pu=clamp(U.pulse/.25,0,1);
-    if(g) { // the circle on the ground: a solid rim on the real radius; a pulse runs out to it when the aura strikes
+    if(g && (el<0 || el==1 || el==2 || el==6)){
         if(_w3)w3_ground();fm_pb();
-        fm_ring(hx,hy,rad,R[0],((el<0 || el==6) ? .7 : .45)+.3*pu);fm_ring(hx,hy,rad+1,R[2],.45);
-        if(pu>0)fm_ring(hx,hy,rad*(1-.4*pu),R[1],.6*pu);
+        fm_wash(hx,hy,rad,R[2],.23+.14*pu);
         fm_pe();
     }
     switch(U.mode) {
@@ -237,7 +236,7 @@ function fm_au_draw_whirls(_U,_C,_R,_hy,_t,_w3,_g,_up,_back) {
 function fm_au_draw_stones(_U,_C,_R,_hx,_hy,_rad,_w3,_g,_up,_back) {
     var orb=_rad*_C.stone_orbit,rr=_C.stone_r,pu=clamp(_U.pulse/.25,0,1);
     for(var i=0;i<_C.stone_n;i++){var a=45+i*360/_C.stone_n,sx=_hx+lengthdir_x(orb,a),sy=_hy+lengthdir_y(orb,a);
-        if(_g){if(_w3)w3_ground();fm_pb();fm_disc(sx+2,sy+1,rr*.9,_R[3],.4);fm_pe();}
+        if(_g){if(_w3)w3_ground();fm_pb();fm_wash(sx,sy,rr,_R[2],.3+.16*pu);fm_wash(sx+2,sy+1,rr,c_black,.56,.67);fm_pe();}
         if(!_up || ((sy<_hy)!=_back))continue;
         if(_w3)w3_up(sx,sy);fm_pb();fm_gs_boulder(sx,sy-rr+3,rr,_R,i*1.7,1);fm_pe();
         if(pu>0)fm_glow(sx,sy-rr,rr*1.6,_R[1],.3*pu);}

@@ -168,11 +168,12 @@ function fm_begleiter_draw(_pl,_t,_w3,_back,_L) {
         if(up){var P=[];for(var i=0;i<5;i++){var ang=fm_h(i,41)*360+_t*140;array_push(P,_pl.x+lengthdir_x(15,ang),_pl.y-3+lengthdir_y(6,ang)-fm_h(i+5,41)*5);}
             if(_w3)w3_up(_pl.x,_pl.y);fm_pb();fm_swarm(P,_pl.x,_pl.y-4,2,_t,.7,41,0);fm_pe();if(_w3)w3_ground();}
         return;}
-    if(g){if(_w3)w3_ground();fm_pb();wesen_shadow(bx,by,sw,a*(1-B.hz/60));fm_pe();}
+    var scale_k=el<0 ? 1.4 : 1.18;
+    if(g){if(_w3)w3_ground();fm_pb();wesen_shadow(bx,by,sw*scale_k,a*(1-B.hz/60));fm_pe();}
     if(!up)return;
     if(el==2 && B.show>C.wiesel_show-.2)fm_rg_bolt(bx,by,150,bx,by,8,R,floor(_t*20)+3,clamp((B.show-(C.wiesel_show-.2))/.2,0,1),_w3); // it comes down as a bolt
     if(el==0 && B.st==2){if(_w3)w3_up(bx,by);fm_pb();for(var j=0;j<3;j++)fm_fl_flame(bx+(j-1)*6,by-18-j*2,9+fm_h(j,23)*5,R,_t,23+j,.9);fm_pe();} // the torch burns
-    wesen_figure(name,fr,bx,by,B.face,el,_t,a,_w3,B.hz);
+    wesen_figure(name,fr,bx,by,B.face,el,_t,a,_w3,B.hz,0,scale_k);
     if(B.show>0 && el!=2){if(_w3)w3_up(bx,by);fm_pb();fm_gs_star(bx+B.face*10,by-8-B.hz,R,1-B.show/.25);fm_pe();} // a bite, a claw
     if(_w3)w3_ground();
 }

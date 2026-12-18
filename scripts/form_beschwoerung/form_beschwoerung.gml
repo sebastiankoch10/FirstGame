@@ -315,13 +315,13 @@ function fm_wesen_draw(_f,_t,_w3,_L) {
 function fm_ws_draw_guard(_f,_t,_w3,_g,_up) {
     var C=fm_wesen_cfg(),R=fm_ramp(_f.el),a=fm_ws_a(_f),x0=_f.x,y0=_f.y,rr=C.guard_reach,hp=_f.pulse<.3 ? 1-_f.pulse/.3 : 0;
     if(a<=0)return;
-    if(_g){fm_pb();wesen_shadow(x0,y0,30,a);
+    if(_g){fm_pb();wesen_shadow(x0,y0,40,a);
         fm_ring(x0,y0,rr,R[2],(.45+.55*hp)*a);
         if(hp>0){fm_ring(x0,y0,rr-1,R[0],hp*a);fm_ring(x0,y0,rr+1,R[1],hp*a);fm_ring(x0,y0,rr*(1+.25*(1-hp)),R[2],.6*hp*a);}
         fm_pe();}
     if(!_up)return;
     var sw=_f.swing>=0;
-    wesen_figure("waechter",sw ? 1 : 0,x0+((sw && _f.swing>=C.guard_wind) ? _f.face*3 : 0),y0,_f.face,_f.el,_t,a,_w3,0,fm_ws_rise(_f,54));
+    wesen_figure("waechter",sw ? 1 : 0,x0+((sw && _f.swing>=C.guard_wind) ? _f.face*3 : 0),y0,_f.face,_f.el,_t,a,_w3,0,fm_ws_rise(_f,73),1.35);
     if(hp<=0)return;
     fm_glow(x0+_f.face*22,y0-24,28,R[1],.55*hp*a);fm_pb();
     for(var k=0;k<3;k++)for(var i=-9;i<=9;i++){var ang=i*8,rx=26+k*3;fm_q(x0+_f.face*(4+lengthdir_x(rx,ang)),y0-24+lengthdir_y(rx*.8,ang),R[k==1 ? 0 : 1],hp*a*(1-abs(i)/12));}

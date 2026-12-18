@@ -195,8 +195,7 @@ function spell_v2_step(_dt) {
                     spell_impact_light(xx,yy,f.radius,f.element,vfx_band(f.level)); // release phase: light on the damage event
                 }break;
             case "verdict":
-                // K46 Block 2: the column of light of the technique book reaches the ground in the damage frame
-                if(f.ticks==0 && !variable_struct_exists(f,"col_on") && f.age>=.72-tech_fx_lead(.8)){f.col_on=true;tech_fx_add("lichtsaeule",f.x,f.y-82,f.element,0,.8,0,1);} // size 1 since 04.12.2026 ("Saeulen niedriger"): the foot (85 px under the middle of the cell) on the ground
+                // The seven rays are sampled directly from the field clock in s3d_classics.
                 if(f.ticks==0 && f.age>=.72) {
                     spell_v2_area(f.x,f.y,f.radius,f.damage,f.sid,f.level);spell_fx_burst(f.x,f.y,f.radius,f.element,.45,vfx_band(f.level),"einschlag",tech_row(f.level),1);f.ticks++; // the column carries the size, the impact stays compact
                     // release phase: light on the damage event, growing with the band (basis: a pulse, endgame: a real flash)
@@ -206,8 +205,6 @@ function spell_v2_step(_dt) {
                 // Sonnenurteil choice ranks: the echo strikes again after 1 s, the wandering column cuts a line
                 if(f.sid==118 && f.ticks==1 && !variable_struct_exists(f,"child") && spell_var(118,"echo") && f.age>=1.72){spell_v2_area(f.x,f.y,f.radius,f.damage,f.sid,f.level);spell_fx_burst(f.x,f.y,f.radius,f.element,.45,vfx_band(f.level));spell_impact_light(f.x,f.y,f.radius,f.element,vfx_band(f.level));f.ticks++;}
                 if(variable_struct_exists(f,"wander") && f.ticks>0){f.x+=lengthdir_x(120*dt,f.wander);f.y+=lengthdir_y(120*dt,f.wander);if(f.age>=f.next){f.next=f.age+.3;spell_v2_area(f.x,f.y,f.radius*.7,max(1,round(f.damage*.4)),f.sid,f.level);spell_fx_burst(f.x,f.y,f.radius*.7,f.element,.3,2);}}
-                // Sonnenurteil: light streams down the vortex column like the fire of the dragon's beam (visual only)
-                if(f.ticks>0 && (f.age<.72+.75 || variable_struct_exists(f,"wander")))fxp_flame_line(f.x,f.y-280,270,280,10+f.radius*.03,.8*clamp(1-(f.age-.72)/.75,0,1),FXP_EMIT,f.element);
                 break;
             case "cell":case "orb":case "frost":case "holy":case "vines":case "lightcircle":case "flance":case "quake":case "fist":case "twister":spell_variant_field_step(f,dt);break;
             default:if(string_pos("cx_",f.kind)==1)spell_variant_field_step(f,dt);break; // discharges (scripts/combo_charges) // choice ranks (scripts/spell_variants)
@@ -228,7 +225,7 @@ function spell_v2_draw() {
         if(spell_variant_field_draw(f,fa)){} // storm cell, ball lightning, frost and holy ground (scripts/spell_variants)
         else if(f.kind=="summon")vfx_wisp_draw(f,fb,fa);
         else if(f.kind=="gravity")vfx_gravity_draw(f,fb,fa);
-        else if(f.kind=="verdict")vfx_pillar_draw(f,fb,fa);
+        else if(f.kind=="verdict")continue; // drawn by s3d_classics
         else if(f.kind=="field")vfx_ember_field_draw(f,fb,fa);
         else if(f.kind=="meteor") {
             for(var n=f.ticks;n<f.count;n++){

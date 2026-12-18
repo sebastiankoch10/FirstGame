@@ -240,7 +240,10 @@ function sc_drive(_t) {
             }
             with(ObjectMonster)instance_destroy();with(ObjectElementParticle)instance_destroy();global.sc_dummies=[];
             var gx=global.sc_cx+150,gy=global.sc_cy,el=book ? k-1 : (fm_own(oid[k]) ? GetSpellData(oid[k]).form_el : -1),mv=el==1 || el==3 || el==4 || el==6;
-            if(book && oid[k]==630){
+            if(book && oid[k]==101){
+                // Aim at the first contact, sample the projectile in transit to the last.
+                for(var j=0;j<5;j++)sc_dummy(pl.x+82+60*j,pl.y,false);
+            }else if(book && oid[k]==630){
                 // Keep the entire ignition chain within the sampled time window.
                 sc_dummy(pl.x+98,pl.y-10,false);sc_dummy(pl.x+146,pl.y+22,false);
                 sc_dummy(pl.x+185,pl.y-22,false);sc_dummy(pl.x+221,pl.y+11,false);
@@ -329,7 +332,7 @@ function sc_controller_tick() {
     global.sc_shot=(t>=0 && t<SC_FRAMES*SC_EVERY && t mod SC_EVERY==0) ? t div SC_EVERY : -1;
     if(SC_SCENE=="skillbook" && t>=0){
         // Each cast has a different peak, e.g. a projectile in flight vs. a delayed column.
-        var samples=[11,11,45,24,14,23,14,21,12,24,12,39,12,28,30,17,16,18,13,69,24,32,21,14,19,73,49,14,22,28,54,29,17,24,19,23,30,27,19,22,40,68,42,32,34,41,19,69,34,38,47,38,37,44,47,43,26,38,49,50,29,39,39,40,19,25,25,25,25,26,25,29,39,41,49,56,47,60,52,47,27,62,27,30,35,34,34,42,13,13,13,20,13,66,13,23,27,29,27,38,25,45,31,37,16,17,17,14,17,17,20,20,23,21,20,19,29,29,29,23];
+        var samples=[11,16,45,24,14,23,14,21,12,24,12,39,12,28,30,17,16,18,13,69,24,29,21,14,19,73,49,14,22,28,54,29,17,24,19,23,30,27,19,22,51,68,42,32,34,41,19,69,34,38,47,38,37,44,43,43,26,38,49,50,29,39,39,40,19,72,25,25,25,49,25,29,39,41,49,56,47,60,52,47,27,62,27,30,35,34,34,42,13,13,13,20,13,66,13,23,27,29,27,38,25,45,31,37,16,17,17,14,17,17,20,20,23,21,20,19,29,29,29,23];
         var idx=t div SC_EVERY;
         global.sc_shot=idx<120 && t mod SC_EVERY==samples[idx] ? idx : -1;
         if(t>=SC_FRAMES*SC_EVERY+2){

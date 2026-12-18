@@ -539,8 +539,7 @@ function pv3_fairy_draw(_fy,_pl) {
 /// Shields of the choice ranks around the hero: overflow (gold) and the fairy's light shield (pale).
 function spell_variant_pv3_draw(_pl,_st) {
     if(!variable_struct_exists(_st,"over"))return;
-    var cx=round(_pl.x),cy=round(_pl.y-26),t=current_time/1000;
-    if(_st.over>0){var k=clamp(_st.over/(_pl.max_hp*.2),0,1);draw_set_alpha(.18+.3*k);draw_set_color(make_color_rgb(255,214,120));draw_ellipse(cx-21,cy-32,cx+21,cy+32,true);}
-    if(_st.fshield>0){var k=clamp(_st.fshield/(_pl.max_hp*.12),0,1);for(var a=0;a<360;a+=30){draw_set_alpha(.5*k);draw_set_color(make_color_rgb(255,240,200));draw_rectangle(cx+lengthdir_x(23,a+t*60),cy+lengthdir_y(34,a+t*60),cx+lengthdir_x(23,a+t*60)+1,cy+lengthdir_y(34,a+t*60)+1,false);}}
-    draw_set_alpha(1);
+    // Extra life barriers use the same open edges as the ordinary life shield.
+    var cover=max(_st.over/(_pl.max_hp*.2),_st.fshield/(_pl.max_hp*.12));
+    if(cover>0 && _st.life.cur<=0)s3d_legacy(303,_pl.x,_pl.y,0,0,current_time*.001,.41+.34*min(1,cover));
 }

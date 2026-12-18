@@ -368,7 +368,11 @@ function fm_run(_x0,_x1,_y,_c,_a) {
     draw_vertex_colour(x0,y0,_c,_a);draw_vertex_colour(x1,y0,_c,_a);draw_vertex_colour(x0,y0+1,_c,_a);
     draw_vertex_colour(x1,y0,_c,_a);draw_vertex_colour(x1,y0+1,_c,_a);draw_vertex_colour(x0,y0+1,_c,_a);
 }
-function fm_disc(_cx,_cy,_r,_c,_a) {for(var yy=-floor(_r);yy<=floor(_r);yy++){var w=floor(sqrt(max(0,_r*_r-yy*yy)));fm_run(_cx-w,_cx+w,_cy+yy,_c,_a);}}
+function fm_disc(_cx,_cy,_r,_c,_a) {
+    // Keep tiny hard details (pupils, embers). Larger footprints share the ground batch.
+    if(_r>=8 || _c==c_black){fm_wash(_cx,_cy,_r,_c,_a);return;}
+    for(var yy=-floor(_r);yy<=floor(_r);yy++){var w=floor(sqrt(max(0,_r*_r-yy*yy)));fm_run(_cx-w,_cx+w,_cy+yy,_c,_a);}
+}
 function fm_line(_x0,_y0,_x1,_y1,_c,_a) {var n=max(1,ceil(max(abs(_x1-_x0),abs(_y1-_y0))));for(var i=0;i<=n;i++)fm_q(lerp(_x0,_x1,i/n),lerp(_y0,_y1,i/n),_c,_a);}
 /// A core line: shadow below, body at the rim, light and core in the middle (_w pixels to each side). The width runs
 /// along a pixel axis (vertical for flat lines, horizontal for steep ones): a normal at a slant left holes in the core.
@@ -377,7 +381,27 @@ function fm_bold(_x0,_y0,_x1,_y1,_R,_w,_a) {
     for(var i=0;i<=n;i++){var px=lerp(_x0,_x1,i/n),py=lerp(_y0,_y1,i/n);fm_q(px,py+_w+1,_R[3],.6*_a);
         for(var o=-_w-1;o<=_w+1;o++){var tone=abs(o)<=max(0,_w-1) ? 0 : (abs(o)<=_w ? 1 : 2);fm_q(px+nx*o,py+ny*o,_R[tone],_a);}}
 }
+// Feathered footprints share the primitive batch with the existing open attack arcs.
+function fm_wash(_cx,_cy,_r,_c,_a,_aspect=1) {
+    if(_a<.01 || _r<.5)return;
+    static fan=undefined;
+    if(is_undefined(fan)){
+        fan=[];
+        for(var j=1;j<=24;j++)array_push(fan,[dcos(j*15),-dsin(j*15)]);
+    }
+    _a=min(.35,_a);
+    var stride=_r<16 ? 2 : 1,px=_cx+_r,py=_cy;
+    if(global.fm_nv+72/stride>480){fm_pe();fm_pb();}
+    for(var i=stride-1;i<24;i+=stride){
+        var tx=_cx+_r*fan[i][0],ty=_cy+_r*fan[i][1]*_aspect;
+        draw_vertex_colour(_cx,_cy,_c,_a);
+        draw_vertex_colour(px,py,_c,0);draw_vertex_colour(tx,ty,_c,0);
+        px=tx;py=ty;
+    }
+    global.fm_nv+=72/stride;
+}
 function fm_ring(_cx,_cy,_r,_c,_a,_a0=0,_a1=360,_dash=0,_ph=0) {
+    if(abs(_a1-_a0)>=359){fm_wash(_cx,_cy,_r,_c,min(.16,_a*.16));return;}
     var n=max(8,ceil(_r*degtorad(abs(_a1-_a0))));
     for(var i=0;i<=n;i++){if(_dash>0 && ((i+_ph) mod _dash)==0)continue;var a=lerp(_a0,_a1,i/n);fm_q(_cx+lengthdir_x(_r,a),_cy+lengthdir_y(_r,a),_c,_a);}
 }

@@ -368,11 +368,6 @@
    "status": "bleibt",
    "grund": "Schatten, Welt oder Figur"
   },
-  "passives_v3.pv3_draw": {
-   "max": 1,
-   "status": "Einbau offen",
-   "grund": "aura_koerper, aura_schild, Figuren"
-  },
   "reactions.rx_fx_draw": {
    "max": 4,
    "status": "Einbau offen",
@@ -447,11 +442,6 @@
    "max": 13,
    "status": "Einbau offen",
    "grund": "flaeche, einschlag, kernblitz, ring_nova, Bausteine"
-  },
-  "spell_variants.spell_variant_pv3_draw": {
-   "max": 2,
-   "status": "Einbau offen",
-   "grund": "aura_koerper, aura_schild, Figuren"
   },
   "spell_vfx.spell_vfx_draw": {
    "max": 10,
@@ -714,6 +704,11 @@
    "max": 1,
    "status": "bleibt",
    "grund": "Schatten, Welt, Licht, Umriss"
+  },
+  "technique_fx.tech_form_draw": {
+   "max": 1,
+   "status": "bleibt",
+   "grund": "K68 Figuren am Fußpunkt: Hirschgeist und Lichtfee 1,16, Moosgolem 1,10. Alle Effektstreifen bleiben bei 1."
   },
   "technique_fx.tech_front_draw": {
    "max": 1,

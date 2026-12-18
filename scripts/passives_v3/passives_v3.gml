@@ -75,17 +75,7 @@ function pv3_absorb(_pl,_dmg) {
     }
     return fm_absorb(_pl,_dmg); // the shield of the form Schild (scripts/forms)
 }
-/// The shells around the hero from the aura sheet (K46 Block 2, Techniken & Farben 2.9): Splitterschild ice, Lebensschild
-/// light, Bollwerk steel while it holds; the stronger the charge left, the clearer the shell. _back: far half (ObjectPlayer
-/// Draw, behind the figure), otherwise core and near half (pv3_draw, after the light).
-function pv3_aura_draw(_pl,_back) {
-    if(tech_sprite("aura","k")<0 || !variable_instance_exists(_pl,"pv3") || !is_struct(_pl.pv3))return;
-    var st=_pl.pv3,sb=st.burst,sl=st.life,drawn=false;
-    if(sb.max>0 && sb.cur>0){tech_aura_draw("aura",_pl.x,_pl.y,2,tech_row(spell_level(302)),.5+.4*clamp(sb.cur/sb.max,0,1),_back,0);drawn=true;}
-    if(sl.max>0 && sl.cur>0)tech_aura_draw("aura",_pl.x,_pl.y,7,tech_row(spell_level(303)),(drawn ? .3 : .45)+.35*clamp(sl.cur/sl.max,0,1),_back,0);
-    var S=ab3_pv_state(),lb=spell_level(AB3_BULWARK);
-    if(lb>0 && is_struct(S)){var need=spell_var(AB3_BULWARK,"quick") ? .3 : ab3_pv_values(AB3_BULWARK,lb).still;if(S.still>=need)tech_aura_draw("aura",_pl.x,_pl.y,0,tech_row(lb),.55,_back,0);}
-}
+/// Only the break still uses the original sheet. The active edges use s3d_guard.
 function pv3_shield_break(_pl,_sid) {
     var lv=spell_level(_sid);if(lv<=0)return;
     var v=pv3_values(_sid,lv),st=pv3_state(_pl);
@@ -166,19 +156,8 @@ function pv3_step(_dt) {
 /// World drawing (with the spell effects): shield rings around the hero, the frost aura, the companions.
 function pv3_draw() {
     if(!instance_exists(ObjectPlayer) || !variable_instance_exists(ObjectPlayer,"pv3") || !is_struct(ObjectPlayer.pv3))return;
-    var pl=ObjectPlayer,st=pl.pv3,t=current_time/1000,cx=round(pl.x),cy=round(pl.y-12);
-    // frost aura: thin ring at the edge of the effect, brighter while the pulse goes out
-    var l4=spell_level(304);
-    if(l4>0){var v4=pv3_values(304,l4),pa=vfx_palette(2);
-        for(var a=0;a<360;a+=12){var on=((a div 12)+floor(t*3)) mod 3!=0;if(on)vfx_px(cx+lengthdir_x(v4.radius,a),cy+10+lengthdir_y(v4.radius*.7,a),1,pa[1],.35+st.pulse_fx*1.5);}
-    }
-    // shields: no dotted rings since 29.11.2026 (review picture 5); the thin hit outline of the player shows what is left
-    // of them (player_hit_outline_draw). Splitterschild since 01.12.2026 (user: "wie so eine Barriere um sich, wie die
-    // Frostruestung"): a clear crystal shell around the figure while it holds, plates of crystal turning on its rim,
-    // glints running over it and shards circling at the feet; it fades with the charge that is left.
-    // since K46 Block 2 (04.12.2026) the shells are the aura sheet of Codex (pv3_aura_draw): far half behind the figure,
-    // core and near half in front (the drawn crystal shell was removed on 06.12.2026)
-    pv3_aura_draw(pl,false);
+    var pl=ObjectPlayer,st=pl.pv3;
+    // Shield edges and frost ground coverage are drawn once by s3d_classic_passives.
     // Hirschgeist and Lichtfee (and the second of each)
     pv3_stag_draw(st.stag);if(variable_struct_exists(st,"stag2"))pv3_stag_draw(st.stag2);
     pv3_fairy_draw(st.fairy,pl);if(variable_struct_exists(st,"fairy2"))pv3_fairy_draw(st.fairy2,pl);

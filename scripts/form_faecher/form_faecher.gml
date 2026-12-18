@@ -296,10 +296,10 @@ function fm_fc_draw_rocks(_f,_t,_w3,_g,_up) {
     var C=fm_faecher_cfg(),R=fm_ramp(4),sd=_f.seed,a=fm_fade(_f,.02,.25);
     if(_g){fm_pb();
         for(var i=0;i<array_length(_f.rocks);i++){var q=_f.rocks[i];if(q.st==0 && q.t<0)continue;
-            if(q.st==0){fm_disc(q.x,q.y,max(2,q.r*.6*(1-q.h/80)),c_black,.3*a);fm_ring(q.lx,q.ly,C.rock_r,R[2],.4*a);continue;}
+            if(q.st==0){fm_disc(q.x,q.y,max(2,q.r*.6*(1-q.h/80)),c_black,.3*a);fm_wash(q.lx,q.ly,C.rock_r,c_black,.42*a);continue;}
             var ox=lengthdir_x(q.r*.6,q.dir+90),oy=lengthdir_y(q.r*.6,q.dir+90),fade=q.st==2 ? max(0,1-q.t/.3) : 1;
             fm_line(q.lx+ox,q.ly+oy,q.x+ox,q.y+oy,R[3],.45*a*fade);fm_line(q.lx-ox,q.ly-oy,q.x-ox,q.y-oy,R[3],.45*a*fade);
-            if(q.st==1 && q.t<.3){var u=q.t/.3;fm_ring(q.lx,q.ly,6+u*(C.rock_r+6),R[0],(1-u)*a);fm_ring(q.lx,q.ly,7+u*(C.rock_r+6),R[2],(1-u)*a);}
+            if(q.st==1 && q.t<.3)fm_wash(q.lx,q.ly,C.rock_r,R[1],(1-q.t/.3)*.38*a);
             fm_disc(q.x,q.y+2,q.r*.7,c_black,.3*a*fade);}
         fm_pe();}
     if(!_up)return;

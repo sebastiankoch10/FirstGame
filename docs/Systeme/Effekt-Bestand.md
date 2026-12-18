@@ -1,6 +1,6 @@
 ---
 tags: [system, effekte]
-updated: 2026-12-15
+updated: 2026-12-18
 ---
 # Effekt-Bestand
 
@@ -24,16 +24,16 @@ Woraus jeder Effekt im Spiel heute besteht und was ihm zur Regel „Ein Aussehen
 | Einschläge der Zauber ohne eigenen Bogen | seit 06.12. Codex `einschlag` (Stufe 1, oberstes Band) statt des gemalten Bursts; weißes Kreuz per Code | `spell_v2 spell_fx_burst`, `spell_fx_draw` | Kreuz: Einbau offen (`kernblitz`) |
 | Frostnova, Gletscher, Riss des Bollwerks | Codex `welle_eis`, `welle_erde`, Stücke auf Kreis oder Linie | `tech_crest_ring`, `tech_crest_line` | ok |
 | Frostlanze, Seelen im Flug | Codex `flug` | `tech_flug_draw` | ok |
-| Feuerball im Flug | alt `spr_fg_firebolt` (1:1) + Code (Schweifpunkte, Halo) | `spell_vfx vfx_projectile_draw` | Einbau offen (`flug`); Nutzer: „gut“, Tausch erst mit Vergleichsaufnahme |
+| Feuerball im Flug | Glutkugel mit bewegter Oberfläche, Flammen und Schweif | `form_skill3d s3d_legacy` | Persönliche Abnahme offen |
 | Kettenblitz, Prisma-Strahlen, Blitze des Kugelblitzes | Zickzacklinie und Licht am Ziel. Für Kettenblitz mit Varianten zusätzlich 3D-Verzweigungen | `gameplay_polish chain_visual_draw`, `spell_variants`, `form_skill3d s3d_classics` | Persönliche Abnahme offen |
 | Sternenfall | Codex `fall` + Code (Streifen, Sammeln, Fels) | `spell_v2 spell_v2_draw` | geliefert 06.12., Einbau offen (`meteor`) |
 | Gravitationsbrunnen | Code (Rand, Spiralpunkte, Trichter) + alt `spr_v2_fx` als Kern | `spell_vfx vfx_gravity_draw`, `spell_v2 spell_fx_core_draw` | Einbau offen (`wirbel_sog`); Nutzer: „gut“ |
-| Sonnenurteil, Donnersiegel | Codex `lichtsaeule` + Code (Sammeln, Wirbelsäule, Strahlen) | `spell_vfx vfx_pillar_draw`, `vfx_verdict_column` | Bodenmal geliefert 06.12., Einbau offen (`runenmal`); Säule Einbau offen (`strahl`) |
+| Sonnenurteil | Sieben schmale Lichtstrahlen und Wirkfläche | `form_skill3d s3d_legacy`, `spell_v2_step` | Persönliche Abnahme offen |
 | Glutfeld | Code | `spell_vfx vfx_ember_field_draw` | Einbau offen (`bodenmal`, `nachgluehen`, `glutwind`) |
 | Fläche (K62, seit 12.12.): Dornenfeld, Flächenbrand, Winterkreis, Spannungsfeld, Windkäfig, Treibsand, Abgrund | Code, Technik „Kern mit Schwarm“ des Agenten nach Bogen `07_flaeche.png` | `form_flaeche fm_flaeche_draw` (nur Zeichenhelfer `fm_*` aus `scripts/forms`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
 | Nova (K62, seit 13.12.): Klingenkranz, Feuerrad, Blitzkäfig, Karussell, Dreibeben, Strahlenkranz, Seelensog | Code, Technik „Kern mit Schwarm“ des Agenten nach Bogen `05_nova.png` | `form_nova fm_nova_draw` (Zeichenhelfer `fm_*` und `fm_nv_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
 | Beschwörung (K62, seit 13.12.): Eisenwächter, Lavakröte, Winterwölfe, Donnerluchs, Sturmfalke, Sandwurm, Lichtkranich, Nachtraben | Code: Figuren des Agenten als Tonkarten (`wesen_figuren`), Technik „Kern mit Schwarm“ nach Bogen `10_beschwoerung.png` | `form_beschwoerung fm_wesen_draw`, `wesen wesen_figure` (Zeichenhelfer `fm_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
-| Alle 120 Spielerfähigkeiten (K68) | 3D-Körper mit Elementfarben, teilweise mit den bisherigen Bodenmarken, Partikeln und Figuren der folgenden Einträge | `form_skill3d` mit `s3d_draw`, `s3d_form`, `s3d_passive`, `s3d_classics` und `sh_skill3d` → [[Zauber & Passiva]] | Persönliche Abnahme offen |
+| Alle 120 Spielerfähigkeiten (K68) | 3D-Körper mit Elementfarben, mit weichen Bodenflächen und Kontaktschatten, Partikeln und Figuren der folgenden Einträge | `form_skill3d` mit `s3d_draw`, `s3d_form`, `s3d_passive`, `s3d_classics` und `sh_skill3d` → [[Zauber & Passiva]] | Persönliche Abnahme offen |
 | Geschoss (K62, seit 13.12.): Spürklinge, Donnerkeil, Rammwind, Walzstein, Pilgerlicht, Seelenfresser | Code: Technik „Kern mit Schwarm“ nach Bogen `01_geschoss.png` | `form_geschoss fm_geschoss_draw` (Zeichenhelfer `fm_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
 | Fächer (K62, seit 13.12.): Klingenfächer, Glutodem, Kristallfächer, Schwalbenflug, Geröllwurf, Sternensaat, Nachtkrallen | Code: Technik „Kern mit Schwarm“ nach Bogen `02_faecher.png` | `form_faecher fm_faecher_draw` (Zeichenhelfer `fm_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
 | Strahl (K62, seit 13.12.): Stahllanze, Flammenpeitsche, Blitzschneise, Schnittwind, Erdspalte, Spiegelstrahl, Schnitter | Code: Technik „Kern mit Schwarm“ nach Bogen `03_strahl.png` | `form_strahl fm_strahl_draw` (Zeichenhelfer `fm_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
@@ -42,7 +42,7 @@ Woraus jeder Effekt im Spiel heute besteht und was ihm zur Regel „Ein Aussehen
 | Wirbel (K62, seit 13.12.): Klingenkreisel, Feuerteufel, Splitterrose, Dynamo, Felsenmonde, Sternenreigen | Code: Technik „Kern mit Schwarm“ nach Bogen `08_wirbel.png` | `form_wirbel fm_wirbel_draw` (Zeichenhelfer `fm_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
 | Welle (K62, seit 13.12.): Doppelwoge, Flammenwoge, Erstarrte Woge, Donnerschritt, Mitreißer, Lawine, Gnadenwoge, Geisterritt | Code: Technik „Kern mit Schwarm“ nach Bogen `09_welle.png` | `form_welle fm_welle_draw` (Zeichenhelfer `fm_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
 | Aura (K62, seit 13.12.): Stahlkreis, Funkenflug, Elmsfeuer, Windspiel, Grenzsteine, Himmelsauge, Totenkranz | Code: Technik „Kern mit Schwarm“ nach Bogen `11_aura.png` | `form_aura fm_aura_draw` (Zeichenhelfer `fm_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
-| Schild (K62, seit 13.12.): Eisenhülle, Flammenschild, Blitzableiter, Gegenwind, Schattenzwilling | Code: Technik „Kern mit Schwarm“ nach Bogen `12_schild.png`; der Schattenzwilling zeigt das Abbild der Figur in ihrer Größe (Ausnahmeliste: „Technik (Claude)“) | `form_schild fm_schild_draw` (Zeichenhelfer `fm_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
+| Eisenhülle, Flammenschild, Blitzableiter, Gegenwind, Schattenzwilling | Offene Lichtkanten, beim Zwilling Abbild und Bodenschatten | `form_schild fm_schild_draw`, `s3d_guard` | Persönliche Abnahme offen |
 | Begleiter (K62, seit 13.12.): Eisenhund, Glutmotte, Schneehermelin, Blitzwiesel, Schattenkatze | Code: Figuren des Agenten (Tonkarten) und Technik „Kern mit Schwarm“ nach Bogen `13_begleiter.png` | `form_begleiter fm_begleiter_draw` (Zeichenhelfer `fm_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
 | Schritt (K62, seit 13.12.): Riposte, Glutrolle, Frostbild, Kurzschluss, Luftsprung, Felskugel, Dreigestirn | Code: Technik „Kern mit Schwarm“ nach Bogen `14_schritt.png`; das Frostbild ist ein Nachbild der Figur; das Frostbild zeigt das Abbild der Figur in ihrer Größe (Ausnahmeliste: „Technik (Claude)“) | `form_schritt fm_schritt_draw` (Zeichenhelfer `fm_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
 | Wall (K62, seit 13.12.): Vergeltung, Stichflamme, Eisigel, Racheblitz, Hebewind, Sühne, Seelenpfand | Code: Technik „Kern mit Schwarm“ nach Bogen `15_wall.png` | `form_wall fm_wall_draw` (Zeichenhelfer `fm_*`, keine eigene Ausnahme) | technisch geprüft, nicht abgenommen |
@@ -56,8 +56,8 @@ Woraus jeder Effekt im Spiel heute besteht und was ihm zur Regel „Ein Aussehen
 ## 2. Passive Fähigkeiten und Begleiter
 | Effekt | Machart | Stelle | Stand |
 |---|---|---|---|
-| Splitterschild, Lebensschild, Bollwerk | Codex `aura`, `aura_bruch` (die gezeichnete Hülle ist seit 06.12. entfernt) | `passives_v3 pv3_aura_draw` | ok |
-| Frostaura | Code (Punktring am Rand der Wirkung) | `passives_v3 pv3_draw` | Einbau offen (`aura_koerper`) |
+| Splitterschild, Lebensschild, Bollwerk | Lichtkanten mit Elementakzenten, Bruch über `aura_bruch` | `form_skill3d s3d_classic_passives`, `s3d_guard` | Persönliche Abnahme offen |
+| Frostaura | Gefüllter Boden mit Eisspitzen | `form_skill3d s3d_legacy` | Persönliche Abnahme offen |
 | Frosthauch, Dornenwall, Kriegeratem, Erneuerung, Überlauf- und Feenschild | Code | `passives_v3 pv3_draw`, `spell_variants` | Einbau offen (`aura_koerper`, `aura_schild`) |
 | Hirschgeist, Lichtfee, Moosgolem, Eisgeist, Begleiter der Entladungen | Codex-Figuren `spr_form_*`; der alte Hirsch und der Golemkörper per Code sind seit 06.12. entfernt, der Uralte Golem hat keinen Faktor 1,5 mehr | `spell_variants pv3_stag_draw`, `abilities_v3 ab3_pv_draw`, `combo_charges` | ok; größere Golemfigur als Wunsch an Codex |
 | Letzter Funke, Erdung, Verzweiflungs-Nova | Codex `ring_nova` (ein Stück) | `abilities_v3`, `reactions rx_fire` | ok |
@@ -118,7 +118,7 @@ Woraus jeder Effekt im Spiel heute besteht und was ihm zur Regel „Ein Aussehen
 |---|---|
 | `spr_class_fx_0..7`, `spr_dragon_fx_0..7`, `spr_bv2_swamp_fx_0..8`, `spr_bv2_twins_fx_0..8`, `spr_bv2_fire_projectile`, `spr_bv2_ice_projectile`, `spr_comp_stag` (37) | entfernt am 06.12. (nie gezeichnet oder nur Rückfall); die Importwerkzeuge erzeugen sie nicht mehr |
 | `spr_v2_fx_0..5` (6) | nur noch Kern des Gravitationsbrunnens; fällt mit dem Einbau von `wirbel_sog` |
-| `spr_fg_firebolt` | Kern des Feuerballs im Flug; fällt mit dem Einbau von `flug` |
+| `spr_fg_firebolt` | Für Fähigkeit 101 im Flug durch die 3D-Kugel ersetzt |
 | `spr_fg_icebolt` | Sprite des Objekts der Klassenschüsse, wird nie gezeichnet |
 | Entfernte Funktionen (06.12.) | `bv2_fx`, `vfx_element_orb`, `vfx_element_burst`, `vfx_void_orb`, `vfx_void_bolt`, `vfx_vortex`, `vfx_fire_bolt`, `vfx_fire_cone`, `vfx_cone_strip`, `vfx_arcane_bolt`, `vfx_dust_puff`; `class_fx_sprite` heißt jetzt `class_shot_draw` |
 

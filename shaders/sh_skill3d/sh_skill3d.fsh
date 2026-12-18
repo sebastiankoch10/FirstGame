@@ -15,6 +15,11 @@ void main(){
     float t=v_clock.x, seed=v_clock.y, kind=v_shape.x, k=v_shape.w;
     vec2 uv=v_uv;
     float v=uv.y;
+    // Contact shadows have no animated surface or specular component.
+    if(kind>14.5){
+        gl_FragColor=vec4(u_dark*.27,v_shape.y*(1.-smoothstep(.08,1.,v)));
+        return;
+    }
     vec3 n=normalize(v_normal);
     float rim=1.0-abs(dot(normalize(u_eye-v_pos),n));
     float face=abs(dot(n,u_sun.xyz));
@@ -68,10 +73,34 @@ void main(){
         // Moving seams and stationary stone faces.
         vec3 grain=texture2D(gm_BaseTexture,fract(uv+vec2(.31,.67)*seed)).rgb;
         val=.07+.37*face+.18*grain.r+.49*grain.b*(.64+.35*flicker)+.11*rim+.15*k;
-    }else{
+    }else if(kind<10.5){
         // Celestial filament with a dark core, used for both light and shadow.
         val=.02+.17*face+.72*pow(rim,2.)+.34*tex.b+.26*plume+.15*k;
         a*=.6+.36*rim;
+    }else if(kind<11.5){
+        // Fine earth suspended over a continuous fracture. No repeated boulders.
+        vec2 st=vec2(uv.x,uv.y*5.);
+        float grit=texture2D(gm_BaseTexture,fract(st*2.7+vec2(.15*t+seed,tex.r*.22-.31*t))).g;
+        float axis=abs(uv.x*2.-1.+(fine.r-.5)*.49);
+        float fringe=1.-smoothstep(.06,.91,axis+.32*(.5-tex.r));
+        float wisp=.51*tex.r+.31*grit+.18*fine.g;
+        val=.18+.54*wisp+.26*grit-.28*(1.-smoothstep(.0,.13,axis));
+        a*=fringe*smoothstep(.15,.64,wisp)*smoothstep(0.,.04,v)*(1.-smoothstep(.86,1.,v));
+    }else if(kind<12.5){
+        // White-hot core seen through a flowing crust.
+        float lava=texture2D(gm_BaseTexture,fract(uv*vec2(3.,1.)+vec2(-t*.83,tex.r*.39))).b;
+        val=.11+.69*(1.-rim)+.58*(plume-.35)+.3*lava+.06*flicker;
+        a*=1.-.33*rim*rim;
+    }else if(kind<13.5){
+        float strand=abs(uv.x*2.-1.);
+        val=1.07-.66*strand+.17*tex.g;
+        a*=(1.-smoothstep(.05,1.,strand))*(1.-smoothstep(.48,1.,v))*(.8+.2*plume);
+    }else{
+        float thread=abs(uv.x*2.-1.);
+        float pulse=sin(v*13.-t*4.+seed);
+        val=.18+.42*plume+.41*(1.-thread)+.11*pulse+.26*k;
+        a*=(1.-smoothstep(.15,1.,thread))*smoothstep(0.,.15,v)*(1.-smoothstep(.64,1.,v))*(.74+.26*pulse);
+
     }
     float d=plume*.72+fine.r*.28-v_shape.z;
     a*=smoothstep(-.075,.07,d);

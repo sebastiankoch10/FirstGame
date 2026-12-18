@@ -144,7 +144,7 @@ function feedback_draw() {
             var a=e.dir+n*72,r=5+f*18;
             draw_line_width(round(e.x+lengthdir_x(r*0.4,a)),round(e.y+lengthdir_y(r*0.4,a)),round(e.x+lengthdir_x(r,a)),round(e.y+lengthdir_y(r,a)),2);
         }
-        if(e.kind!="bolt")draw_circle(e.x,e.y,4+f*12,true);
+        if(e.kind!="bolt"){draw_set_alpha(.28*(1-f));draw_circle(e.x,e.y,4+f*7,false);}
     }
     draw_set_halign(fa_center);draw_set_valign(fa_bottom);draw_set_font(world_font());
     for(var i=0;i<array_length(global.damage_labels);i++) {
@@ -168,6 +168,7 @@ function projectile_draw() {
         return;
     }
     // the fireball (the only projectile besides the class shots)
+    if(object_index==ObjectFireball && spell_id==101)return; // s3d_classics owns the entire fireball
     var kind=object_index==ObjectFireball ? "fire" : projectile_kind;
     vfx_projectile_draw(kind,x,y,direction,damage_radius,variable_instance_exists(id,"spell_id") && spell_id>0 ? vfx_spell_band(spell_id) : 1,sprite_index,image_index,spell_element_color(style_kind_element(kind))); // central table (style_colors, K46)
     draw_set_alpha(1);draw_set_color(c_white);

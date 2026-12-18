@@ -325,7 +325,7 @@ function fm_kt_draw_gust(_f,_t,_w3,_g,_up) {
         var n=array_length(_f.pts);
         for(var i=1;i<n;i++){var ax=_f.pts[i-1][0],ay=_f.pts[i-1][1],bx=_f.pts[i][0],by=_f.pts[i][1],dir=point_direction(ax,ay,bx,by);
             for(var k=0;k<5;k++){var u=frac(fm_h(k+i*9,sd)+_t*1.4),off=(fm_h(k+i*9+4,sd)-.5)*14,px=lerp(ax,bx,u)+lengthdir_x(off,dir+90),py=lerp(ay,by,u)+lengthdir_y(off,dir+90);fm_line(px,py,px+lengthdir_x(7,dir),py+lengthdir_y(7,dir),R[1],.5*a);}}
-        for(var i=0;i<array_length(_f.pops);i++){var p=_f.pops[i],u=p.age/.3;fm_ring(p.x,p.y,6+u*16,R[1],(1-u)*.8);fm_ring(p.x,p.y,7+u*16,R[2],(1-u)*.5);}
+        for(var i=0;i<array_length(_f.pops);i++){var p=_f.pops[i],u=p.age/.3;fm_wash(p.x,p.y,9+u*13,R[1],(1-u)*.3);}
         fm_pe();}
     if(!_up)return;
     if(_f.st<=1){var hy=_f.y-12-((_f.st==1 && instance_exists(_f.ball)) ? _f.ball.fm_lift : 0);if(_w3)w3_up(_f.x,_f.y);fm_pb();
@@ -379,7 +379,7 @@ function fm_kt_draw_band(_f,_t,_w3,_g,_up) {
     if(_g){fm_pb();
         for(var i=1;i<n;i++){var p=_f.links[i-1],q=_f.links[i];fm_line(p.x,p.y+1,q.x,q.y+1,c_black,.5*a);fm_line(p.x,p.y,q.x,q.y,hot>0 ? R[1] : R[2],(.6+.4*hot)*a);
             var m=max(2,round(point_distance(p.x,p.y,q.x,q.y)/9));for(var k=0;k<m;k++){var u=frac(k/m+_t*.5);fm_q(lerp(p.x,q.x,u)+(fm_h(k+i*30,sd)-.5)*5,lerp(p.y,q.y,u)+(fm_h(k+i*30+7,sd)-.5)*5,R[hot>0 ? 0 : 1],.8*a);}}
-        for(var i=0;i<n;i++){var q=_f.links[i];fm_ring(q.x,q.y,10,R[2],.7*a);if(q.flash<.25)fm_ring(q.x,q.y,10+q.flash*50,R[0],1-q.flash/.25);}
+        for(var i=0;i<n;i++){var q=_f.links[i];fm_wash(q.x,q.y,15,c_black,.39*a,.64);if(q.flash<.25)fm_wash(q.x,q.y,19,R[0],.35*(1-q.flash/.25));}
         fm_pe();}
     if(!_up)return;
     for(var i=0;i<n;i++){var q=_f.links[i];if(!instance_exists(q.e))continue;if(_w3)w3_up(q.x,q.y);fm_pb();fm_ws_diamond(q.x,fm_head_y(q.e)+round(sin(_t*4+i)*2),R,a);fm_pe();}

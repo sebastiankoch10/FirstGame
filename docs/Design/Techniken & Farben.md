@@ -145,13 +145,12 @@ Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8
 ![Kette: Kettenblitz Rang 1, heute|480](Bilder/Techniken/tech_kette_kettenblitz_r1.webp) ![Kette mit Einschlag: Kettenblitz Rang 6, heute|480](Bilder/Techniken/tech_kette_kettenblitz_r6.webp)
 
 ### 2.9 Aura/Schild
-- **Was:** eine Hülle um eine Figur, hinterer und vorderer Teil getrennt; dazu das Brechen.
-- **Ebenen:** Ferne hintere Hälfte der Hülle · Kern Rand der Hülle · Nähe vordere Hälfte, Glanz, beim Brechen Splitter.
+- **Spielerschilde (Nutzer 15.12.2026).** Zwei leichte, oben und unten offene Lichtkanten halten die Mitte frei. Sie skalieren mit der Figur und lassen neben Kopf, Körper und Füßen Luft. Flammenschild gibt die visuelle Zurückhaltung vor.
+- **Material.** Glut, Kristallsplitter, Funken oder Steinpartikel bewegen sich an den Seiten. Vollflächige Schildbilder und geschlossene Halbkreise über der Figur entfallen.
 - **Phasen:** Aufbau → Halten (Schleife, ruhig) → Treffer auf die Hülle → Brechen.
-- **Stufen:** 1 dünne Hülle · 6 dazu kreisende Teilchen und ein Bruch mit Splittern · 9 dazu Haki-Kranz.
+- **Ladung.** Helligkeit und einzelne Akzente zeigen Ladung und Treffer. Auch auf hohem Rang bleibt die Figur frei.
 - **Bausteine:** Splitter, Kristallsprung, Nachglühen, Kernblitz (Treffer).
-- **Heute:** Splitterschild seit 04.12. **brauchbar**: Aura von Codex (Stufe nach Rang, hintere Hälfte hinter, vordere vor dem Helden, Deckkraft nach Füllstand), Bruch mit dem Bruchbogen; Lebensschild (Licht) und Bollwerk (Stahl) nutzen dieselbe Aura, nicht aufgenommen.
-- **Referenz von Codex (04.12.):** [Bögen, Zeilen und Ansatz](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/aura_schild/README.md); seit 04.12. **im Spiel** (`scripts/technique_fx`, [[Licht, Wetter & Effekte]]); keine persönliche Freigabe.
+- [Frühere Schildbögen vom 04.12.](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/aura_schild/README.md) bleiben als Quelle für den Bruch erhalten.
 
 ![Codex-Referenz aura_schild, Stufen 1/6/9|720](../../FirstGame_ArtPack/vfx/stil_2026-12/techniken/aura_schild/aura_schild_kontakt.png)
 
@@ -288,15 +287,15 @@ Alle Farben kommen aus einer Tabelle (`scripts/style_colors`, [[Licht, Wetter & 
 | Fähigkeit | Soll | Heute |
 |---|---|---|
 | Erneuerung | Aura ruhig, Heilung als aufsteigende Teilchen | nicht geprüft |
-| Splitterschild | Aura/Schild, Bruch mit Splittern | Aura und Bruch von Codex, brauchbar |
-| Lebensschild | Aura/Schild (Licht), Bruch mit Kernblitz | Aura von Codex (Licht), nicht aufgenommen |
+| Splitterschild | Offene Eiskanten, Bruch mit Splittern | 3D-Kanten und Bruchbogen |
+| Lebensschild | Offene Lichtkanten, Bruch mit Kernblitz | 3D-Kanten und Bruchbogen |
 | Frosthauch | Aura mit Frostteilchen, Bodenmal Frost | nicht geprüft |
 | Hirschgeist | Beschwörung, Figur; Angriff als Schlagbogen | Figur von Codex, Erscheinen mit Beschwörung, brauchbar; Geweihbogen beim Treffer (04.12.), nicht aufgenommen |
 | Lichtfee | Beschwörung, Figur; Angriff als Flug | Figur von Codex, klein; Erscheinen mit Beschwörung |
 | Geisterschritt | Nachbild (Vorschlag) bei perfektem Ausweichen | nicht geprüft |
 | Dornenwall | Aura mit Dornen, Treffer als Splitter | nicht geprüft |
 | Kriegeratem | Aura (Glutwind um die Figur) | nicht geprüft |
-| Bollwerk | Aura/Schild (Stahl) | Aura von Codex (Stahl), nicht aufgenommen |
+| Bollwerk | Offene Kanten mit Steinpartikeln | 3D-Kanten im Stillstand |
 | Moosgolem | Beschwörung, Figur; Angriff als Einschlag mit Staubkranz | Figur von Codex, Erscheinen und Vergehen mit Beschwörung (04.12.), nicht aufgenommen |
 | Notwehr | Welle/Ring (Druckwelle) beim Treffer | Letzter Funke mit dem Nova-Ring in Feuer (04.12.), brauchbar (klein) |
 

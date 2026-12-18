@@ -1,21 +1,15 @@
 ---
 tags: [handoff, status]
 updated: 2026-12-18
-agent: Claude
+agent: Codex
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 18.12.2026** · **K75 „Oberfläche neu“ läuft:** Konzeptbilder in drei Versionen vorgelegt (`FirstGame_ArtPack/ui/konzepte_k75_2026-12-18/auswahl.html`: A Pixel-Metall, B Dark Fantasy, C modern; je Kampf mit Boss, Hauptmenü, Stufenaufstieg), **wartet auf die Wahl des Nutzers** und seine Antwort zu echten Umlauten ([[Bugs & Ideen]] K75); danach Umbau aller Bildschirme in Paketen ([[Roadmap & Vertical Slice]] K75). Aufträge K70–K74 des Nutzers vom 17.12. umgesetzt, nicht abgenommen (unten). Codex arbeitet an K68 weiter (unten).
+**Zuletzt dran: Codex, 18.12.2026** · Branch `entwicklung`. K75 bleibt bei Claude. Die Auswahl der drei Konzepte und die Frage nach Umlauten sind offen ([[Bugs & Ideen]] K75).
 
-## An Codex · Auftrag des Nutzers · 18.12.2026
-- „Offene Gestaltung Fähigkeiten, Reaktionen, Symbole“ in sechs Paketen (K68 abschließen, sechs Reaktionen K72, Symbole der 21 Reaktionen, eigenes Symbol je Fähigkeit und Fusion, Wahl- und Fusionsränge im Effekt, alles „wartet auf Codex“): `FirstGame_ArtPack/AUFTRAG_CODEX_OFFENE_GESTALTUNG_2026-12-18.md`. Start auf das „los“ des Nutzers. Nur Gestaltung, keine Werte; die Zeichenwege der Oberfläche (K75) bleiben bei Claude.
-
-## K68 · 120 Spielerfähigkeiten
-- Der Folgeauftrag des Nutzers erweitert die Dreierprobe auf alle 80 aktiven und 40 passiven Fähigkeiten ohne Zwischenstopp. Die Effekte sind direkt eingebunden. Für Claude ist kein separater Einbau nötig.
-- Alle 15 Formen einschließlich der älteren Elementfassungen nutzen 24 Blender-Körper, eine kachelbare Textur und `sh_skill3d`. Keine Änderung an Trefferflächen, Schaden, Abklingzeiten oder Klassenwerten. → [[Zauber & Passiva]], [[Effekt-Bestand]].
-- `skillbook` prüft die tatsächlichen Zeichenaufrufe und nimmt sechs Ausgaben à 20 Bilder auf. `skill3d` zeigt den Ablauf von Lunte, Eisblume und Blitzschere. → [[Tests & QA]].
-- Letzte Gesamtaufnahme PASS mit 120 unterschiedlichen IDs, 120 Bildern und keinem Laufzeitfehler. Stufe 3 PASS nach Wiederholung von `anchors`. Lasttest bei 150 Gegnern FAIL in beiden Szenarien, siehe [[Bugs & Ideen]] K68.
-- Sichtung durch den Nutzer offen, einschließlich Überlagerungen durch Lebensbalken und Trefferzahlen. → [[Bugs & Ideen]] K68.
+## Gestaltung
+- Auftrag `FirstGame_ArtPack/AUFTRAG_CODEX_OFFENE_GESTALTUNG_2026-12-18.md` in sechs Paketen. Persönliche Sichtung ausstehend.
+- 1 · K68 überarbeitet. Vorhandene separate Änderungen am Durchschlag des Feuerballs liegen weiter im Arbeitsbaum. Die Bildnummern bleiben erhalten ([[Tests & QA]], [[Zauber & Passiva]]).
 
 ## Aufträge K70–K74 (Nutzer 17.12.: „Alle“, nacheinander, je einer ein Commit, [[Roadmap & Vertical Slice]])
 - K70 Kampf und Anzeige umgesetzt 18.12.: Gruppenschaden 30 % je 0,5 s, Sprung ohne Schutz, Schadensmesser (Taste M, Status, Abschluss), Waldgeschosse Blutrot. Offen [[Bugs & Ideen]] K70.
@@ -37,5 +31,5 @@ agent: Claude
 ## Offen (Information)
 - Nur der Nutzer: Abnahmen (Druckwellen im 3D-Level, Testraum-Liste, Talentnetz, K67, Figuren K65, Klänge K63, Musik K74, Burg Nebelgrat, Drache 3D, Formen K62, Hydra), Balancing-Zahlen, Designfragen (Fusionskarte, Gewitterwolke, Talentpunkte im Testmodus „Run ab Minute X“, Stufenkurve des Bosstests).
 - Leistung: `rare_salvo` über der Grenze; größter Hebel bleibt YYC (laut Nutzer später), danach die Gegner im Bild ([[Bugs & Ideen]] K61).
-- Fremde Änderungen bleiben erhalten: Projektdatei (IDE-Sortierung), Spawner, Berichte, `QA/data`, Codex' offene K68-Arbeit.
+- Fremde Änderungen bleiben erhalten: Projektdatei (IDE-Sortierung), Spawner, Berichte, `QA/data`, Feuerball-Mechanik.
 - GameMaker-IDE: Nach dem Öffnen bei geänderten Dateien „Neu laden“ wählen.
