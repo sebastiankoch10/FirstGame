@@ -4,6 +4,9 @@ updated: 2026-12-18
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-18 · Claude · Auftrag an Codex weitergegeben
+- Auftrag des Nutzers „Offene Gestaltung Fähigkeiten, Reaktionen, Symbole“ (sechs Pakete) als `FirstGame_ArtPack/AUFTRAG_CODEX_OFFENE_GESTALTUNG_2026-12-18.md` abgelegt, Verweis in [[HANDOFF]]; neu darin: eigenes Symbol je Fähigkeit und je Fusion ([[DECISIONS]]).
+
 ### 2026-12-18 · Claude · K75 Oberfläche neu: Plan beantwortet
 - Nutzer: „komplett neue UI“ wie ein gutes modernes Spiel (Path of Exile 2 als Maßstab). Antworten: Oberfläche darf ohne Pixelraster sein, Claude gestaltet, Umfang alle Bildschirme außer Schadenszahlen und Fähigkeitssymbolen. Beginnt in neuer Sitzung mit drei Versionen als Konzeptbildern.
 - Dateien: `AGENTS.md` (Projektbeschreibung, Ausnahme Oberfläche), Roadmap K75, [[Visuelles Leitbild & Animation]], [[DECISIONS]], [[HANDOFF]].

@@ -7,6 +7,9 @@ agent: Claude
 
 **Zuletzt dran: Claude, 18.12.2026** · Aufträge K70–K74 des Nutzers vom 17.12. umgesetzt, nicht abgenommen (unten). **Nächster Auftrag K75 „Oberfläche neu“** (geplant und vom Nutzer beantwortet 18.12., beginnt in einer neuen Sitzung mit drei Versionen als Konzeptbildern, ohne Rückfragen; [[Roadmap & Vertical Slice]] K75). Codex arbeitet an K68 weiter (unten).
 
+## An Codex · Auftrag des Nutzers · 18.12.2026
+- „Offene Gestaltung Fähigkeiten, Reaktionen, Symbole“ in sechs Paketen (K68 abschließen, sechs Reaktionen K72, Symbole der 21 Reaktionen, eigenes Symbol je Fähigkeit und Fusion, Wahl- und Fusionsränge im Effekt, alles „wartet auf Codex“): `FirstGame_ArtPack/AUFTRAG_CODEX_OFFENE_GESTALTUNG_2026-12-18.md`. Start auf das „los“ des Nutzers. Nur Gestaltung, keine Werte; die Zeichenwege der Oberfläche (K75) bleiben bei Claude.
+
 ## K68 · 120 Spielerfähigkeiten
 - Der Folgeauftrag des Nutzers erweitert die Dreierprobe auf alle 80 aktiven und 40 passiven Fähigkeiten ohne Zwischenstopp. Die Effekte sind direkt eingebunden. Für Claude ist kein separater Einbau nötig.
 - Alle 15 Formen einschließlich der älteren Elementfassungen nutzen 24 Blender-Körper, eine kachelbare Textur und `sh_skill3d`. Keine Änderung an Trefferflächen, Schaden, Abklingzeiten oder Klassenwerten. → [[Zauber & Passiva]], [[Effekt-Bestand]].
@@ -22,14 +25,12 @@ agent: Claude
 - K74 Musik und Fortsetzen umgesetzt 18.12.: acht Stücke von Kevin MacLeod (CC BY 4.0, Abspann „Musik und Lizenzen“): Titel, je Welt, zwei Bossthemen im Wechsel, Endboss; alte Musik entfernt. „Spiel fortsetzen“ über „Neues Spiel“, der Lauf wird je Spielstand gespeichert ([[Spielstände & Titelmenü]]). Offen [[Bugs & Ideen]] K74.
 
 ## Offene Punkte abgearbeitet (17.12.)
-- Nutzer: „erledige alles was noch offen ist“ (nur Technisches, je Teil ein Commit, [[LOG]] 17.12.): Werkzeuge (`qa.py` mit UTF-8, `analyze_career`), Aufräumen (11 tote Funktionen, 2D-Nachbearbeitung, 75 alte Schwertmeister-Sprites), alter Klassenname in der Doku, wackelnde Kartenprüfungen und Rutsch-Prüfung, erledigte Einträge in [[Bugs & Ideen]].
 - Nach Codex' K68-Commit entfernen: fünf tote Funktionen ([[Bugs & Ideen]] „Code aufräumen“).
 - Druckwelle, Hitzeflimmern, Farbumschlag und Farbversatz wirken seit 17.12. im 3D-Level ([[Rendering & Pixelraster]]). Tests: docs, effects, anchors, static, regression 628 PASS, visual 43 PASS (vor der letzten Rundung des Farbversatzes); feature, boss, level, world NOT RUN (Gesamtlauf auf Wunsch des Nutzers abgebrochen). Offen: Abnahme im Spiel ([[Bugs & Ideen]] „Reste des 2D-Walds“).
 - Bossfolge je Level (17.12., Nutzer): kein Boss zweimal in einem Level, jeder genau einmal Endboss ([[Bosskatalog]], [[Boss-Design]]). Offen: Abnahme im Spiel, besonders Drache und K64-Endkämpfe in Minute 10 und 20 (nur 3 bzw. 6 Fähigkeiten).
 - Auftrag „Balancing und Level-Elemente“ erledigt: Bosse −30 % Leben (Nutzer ohne Messung, [[Boss-Design]]); Hauptelemente je Level reagieren miteinander, alle sieben fallen weiter (Korrektur des Nutzers am selben Tag, [[Elemente]]); Samurai drei Schwertkreise statt zehn ([[Klassen]]). Offen: Abnahme im Spiel.
 
 ## Stand der letzten Aufträge
-- Testraum (17.12.): links alle 120 Fähigkeiten (Taste L), [[Boss-Testmodus]] „Testraum“; offen [[Bugs & Ideen]] „Testraum-Liste“.
 - Fähigkeiten gleich stark gemessen (16.12.): [[Progression & Builds]] „Gleich stark“, Faktoren `tests/tools/spell_balance.json`; offen [[Bugs & Ideen]] „Messung der Fähigkeiten“.
 - Reaktionen sind Grundmechanik, je Gegner höchstens alle 1,5 s ([[Zauber & Passiva]]). K67: jedes Level in 1920×1080 ([[Bugs & Ideen]] K67); ferne Gegner rechnen jedes zweite Bild ([[Gegner & Spawns]]).
 
