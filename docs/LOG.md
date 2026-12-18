@@ -4,6 +4,10 @@ updated: 2026-12-18
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-18 · Codex · Gestaltung 2/6 · Reaktionen
+- Sechs dreilagige Reaktionen und Fusionsanläufe mit Treffermoment in Spalte 3. Format PASS.
+- Dateien `tests/tools/art/build_k72.py`, `vfx/stil_2026-12/reaktionen`, `effect_exceptions.json`, [[Effekt-Bestand]], [[Bugs & Ideen]], [[HANDOFF]].
+
 ### 2026-12-18 · Codex · Gestaltung 1/6 · K68
 - 38 Fassungen überarbeitet, gemeinsame Bodenflächen, offene Schilde und weich auslaufende Schatten. Spielwerte bleiben unberührt.
 - Dateien `form_*`, `forms`, `wesen`, `passives_v3`, `ObjectPlayer`, `combat_feedback`, `spell_v2`, `spell_variants`, `technique_fx`, `sh_skill3d`, `scene_harness.gml`, `record_scene.py`, Design- und Systemnotizen, [[HANDOFF]].

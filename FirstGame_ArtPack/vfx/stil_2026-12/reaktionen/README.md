@@ -22,6 +22,15 @@ Alle zwölf beauftragten Gruppen einschließlich Zündmoment und drei Zusatzform
 | [sonnenfeuer](sonnenfeuer/README.md) | Feuer + Licht: helle Sonnenflamme am Gegner, kleine aufwärts gerichtete Zungen. Zum Spieler fliegende Heilfunken macht Claude; sie werden nicht zusätzlich gezeichnet. |
 | [prisma](prisma/README.md) | Eis + Licht: kurzer Kristallblitz am Ziel mit drei kurzen Brechungsglanzstücken. Die verbindenden Strahlen bleiben die vorhandene kette. Die erste rundliche Quelle ist verworfen; maßgeblich ist quelle_prisma_korrigiert_imagegen.png. |
 
+## K72 · 18.12.2026
+
+Sandhose, Lichtschwingen, Spuk, Bergkristall, Erdgrab und Finsternis haben je drei Ebenen und einen eigenen Kontaktbogen. `python tests/tools/art/build_k72.py` berechnet die Posen direkt auf dem Kunstpixelraster. Die Streifen sind neutral. Die beiden Farbnummern stehen unter `elements` in der jeweiligen `lieferung.json`.
+
+- Mit 10 Bildern pro Sekunde vier Spalten `an`, acht Spalten Schleife und vier Spalten `aus` spielen. Für die Fusion ersetzt `fusion` den Einlauf. Der Zündmoment ist Spalte 3 (ab 1). Beide Elemente laufen dort zusammen.
+- Anker bei 50 % Breite und 75 % Höhe auf den Boden setzen. Die Lichtschwingen gehören hinter die Figur. Beim Kristall wandern Splitter nach innen, im Auslauf brechen die Facetten auf. Beim Erdgrab wird die Figur zwischen Ferne und Nähe abgesenkt.
+- Zusatzstreifen `sandhose_aufschlag` einmal am Landepunkt spielen. `spuk_zeichen` hat 16 × 16 px und folgt dem Kopf. Der Kontaktbogen je Hauptform zeigt Anlauf, zwei Schleifenphasen, Fusionskontakt und Auslauf.
+- PASS für Raster, Grautreppe, Alpha und Zellränder. NOT RUN für Import, Farbgebung, Treffer- und Tonsynchronität in GameMaker. Diese Schritte liegen bei Claude.
+
 ## Reproduzieren und prüfen
 
 ```powershell

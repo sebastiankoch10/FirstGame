@@ -1,0 +1,46 @@
+{
+  "name": "spuk_zeichen",
+  "cell": 16,
+  "art_pixel": 1,
+  "strict_ramp": true,
+  "anchor": [
+    0.5,
+    0.75
+  ],
+  "hit_column": 3,
+  "fps": 10,
+  "neutral_rows": true,
+  "rank_blocks": false,
+  "haki": false,
+  "loop": true,
+  "elements": null,
+  "sheets": [
+    {
+      "file": "spuk_zeichen_ferne.png",
+      "phase": "loop",
+      "layer": "ferne",
+      "columns": 8,
+      "rows": [
+        "neutral"
+      ]
+    },
+    {
+      "file": "spuk_zeichen_kern.png",
+      "phase": "loop",
+      "layer": "kern",
+      "columns": 8,
+      "rows": [
+        "neutral"
+      ]
+    },
+    {
+      "file": "spuk_zeichen_naehe.png",
+      "phase": "loop",
+      "layer": "naehe",
+      "columns": 8,
+      "rows": [
+        "neutral"
+      ]
+    }
+  ]
+}
