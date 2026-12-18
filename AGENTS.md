@@ -4,7 +4,7 @@
 Hier stehen nur dauerhafte Regeln. Stand: `docs/HANDOFF.md`. Verlauf: `docs/LOG.md` und Git. Begründungen und Ersetztes: `docs/DECISIONS.md`. Was es im Spiel gibt: `docs/00_Index.md` und `docs/Systeme/`.
 
 ## Projekt
-- **Spiel:** Pixel-Art-Action-RPG im Run-Format: Top-down, Runs von 30 Minuten, Horden, Builds, anspruchsvolle Bosskämpfe; mehrere Klassen, Kampagne aus Leveln. Die Welt eines Levels darf echtes 3D sein; Figuren, Gegner, Bosse, Effekte und UI bleiben Pixel.
+- **Spiel:** Pixel-Art-Action-RPG im Run-Format: Top-down, Runs von 30 Minuten, Horden, Builds, anspruchsvolle Bosskämpfe; mehrere Klassen, Kampagne aus Leveln. Die Welt eines Levels darf echtes 3D sein; Figuren, Gegner, Bosse und Effekte bleiben Pixel; die Oberfläche darf seit 18.12.2026 ohne Pixelraster sein (K75).
 - **Tech-Stack:** GameMaker 2024 (Runtime 2024.14.4.268, GML), Projektdatei `FirstGame.yyp`. Werkzeuge in Python 3 (Igor-Builds über das pipx-Paket `gms-mcp`, numpy/PIL). Blender 5.3 für die 3D-Welt (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`, per Skript mit `-b -P`). Kein npm- oder pip-Projekt im Repo.
 - **Git:** Branch `entwicklung`, Remote `origin` (GitHub).
 
@@ -48,6 +48,7 @@ Hier stehen nur dauerhafte Regeln. Stand: `docs/HANDOFF.md`. Verlauf: `docs/LOG.
 - **Arbeitsteilung mit Codex:** Codex zeichnet alles Gestaltete (Formen von Effekten, Partikelbilder, Einschläge, Bögen, Geschosse, Figuren, Posen, Modelle). Claude macht nur, was Codex nicht liefert: Regelwerk, Licht, zentrale Farben, Ebenen und Zeichenreihenfolge, Tiefe, Zeitablauf, Einbau, Aufräumen, Tests.
   - Fehlt eine Lieferung, zeichnet Claude keine eigene Form, auch keine Zwischenfassung. Der Eintrag kommt als „wartet auf Codex“ nach `docs/Bugs & Ideen.md`, dann weiter mit dem Nächsten. Geht nichts ohne Codex: anhalten und melden, worauf gewartet wird.
   - Den Nutzer nicht nach Lieferungen von Codex fragen; er organisiert sie selbst.
+  - **Ausnahme Oberfläche (Nutzer 18.12.2026):** Die neue Oberfläche (K75: HUD, Menüs, Fenster, Rahmen, Schrift) gestaltet und baut Claude; die Fähigkeitssymbole bleiben von Codex.
   - **Ausnahme Techniken (Nutzer 09.12.2026):** Die Techniken der Formen und Elemente (Pixelschwärme, Bewegung, Hauch, Schweif) gestaltet und baut Claude. Vor jeder Form, jeder Reaktion und jedem neuen Aussehen zeigt Claude zuerst Konzeptbilder und baut erst nach dem OK des Nutzers (`docs/Design/Fähigkeiten, VFX & Audio.md` „Formen aus Techniken“).
 - **Löschen:** Nicht mehr Gebrauchtes darf weg, auch Originale. Nur in Git versionierte Dateien; vorher kurz auflisten; Ressourcen sauber entfernen (`tests/tools/assets/resources.py remove`, `usage_audit.py`).
 - **Git:** auf `entwicklung` committen, Nachricht beginnt mit `[Claude]` oder `[Codex]`. **Push (Nutzer 17.12.2026):** am Ende jedes Auftrags `entwicklung` nach `origin` pushen, wenn alle gelaufenen Tests bestanden sind (kein FAIL oder BLOCKED); sonst nicht pushen und melden. Nie Force-Push, `main` nicht verändern.

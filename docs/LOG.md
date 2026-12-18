@@ -4,6 +4,10 @@ updated: 2026-12-18
 ---
 # Änderungslog (neueste Einträge oben, je 2–5 Zeilen). Ältere Einträge: [[LOG_2026]]
 
+### 2026-12-18 · Claude · K75 Oberfläche neu: Plan beantwortet
+- Nutzer: „komplett neue UI“ wie ein gutes modernes Spiel (Path of Exile 2 als Maßstab). Antworten: Oberfläche darf ohne Pixelraster sein, Claude gestaltet, Umfang alle Bildschirme außer Schadenszahlen und Fähigkeitssymbolen. Beginnt in neuer Sitzung mit drei Versionen als Konzeptbildern.
+- Dateien: `AGENTS.md` (Projektbeschreibung, Ausnahme Oberfläche), Roadmap K75, [[Visuelles Leitbild & Animation]], [[DECISIONS]], [[HANDOFF]].
+
 ### 2026-12-18 · Claude · K74 Musik und Fortsetzen
 - Alle Musik neu: acht Stücke von Kevin MacLeod unter CC BY 4.0 (Titel, je Welt eines, zwei Bossthemen im Wechsel, Endboss), gebaut mit `Audio/Sources/build_music.py`, Namensnennung im Titel unter „Musik und Lizenzen“. Die Waldmusik von Codex und die Musik vom November samt Werkzeugen sind entfernt.
 - Gespeicherter Lauf je Spielstand (`scripts/run_resume`): Titel und Alt+F4 halten den Lauf fest, „Spiel fortsetzen“ steht über „Neues Spiel“, das vor dem Verwerfen nachfragt; Tod, Sieg und Neustart löschen ihn.

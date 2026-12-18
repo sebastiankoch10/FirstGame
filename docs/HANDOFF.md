@@ -5,7 +5,7 @@ agent: Claude
 ---
 # Übergabe
 
-**Zuletzt dran: Claude, 18.12.2026** · Aufträge K70–K74 des Nutzers vom 17.12. umgesetzt, nicht abgenommen (unten). Codex arbeitet an K68 weiter (unten).
+**Zuletzt dran: Claude, 18.12.2026** · Aufträge K70–K74 des Nutzers vom 17.12. umgesetzt, nicht abgenommen (unten). **Nächster Auftrag K75 „Oberfläche neu“** (geplant und vom Nutzer beantwortet 18.12., beginnt in einer neuen Sitzung mit drei Versionen als Konzeptbildern, ohne Rückfragen; [[Roadmap & Vertical Slice]] K75). Codex arbeitet an K68 weiter (unten).
 
 ## K68 · 120 Spielerfähigkeiten
 - Der Folgeauftrag des Nutzers erweitert die Dreierprobe auf alle 80 aktiven und 40 passiven Fähigkeiten ohne Zwischenstopp. Die Effekte sind direkt eingebunden. Für Claude ist kein separater Einbau nötig.

@@ -1,6 +1,6 @@
 ---
 tags: [design, verbindlich, grafik, animation, referenz]
-updated: 2026-12-17
+updated: 2026-12-18
 status: verbindlich (Fachgebiet Art Direction, Darstellung, Animationsqualität)
 ---
 # Visuelles Leitbild & Animation
@@ -16,7 +16,7 @@ Rang 2 unter [[Leitbild]]. Die Technik (wie es gebaut wird) steht in [[Technisch
 
 **Soll:**
 - Die Bewegungsqualität, Körperlichkeit und räumliche Glaubwürdigkeit eines animierten 3D-Modells, in hochwertiger 2D/2.5D-Pixel-Art.
-- ~~Echte 3D-Modelle sind dafür nicht nötig.~~ Ersetzt am 05.12.2026 (Nutzer): Figuren, Gegner, Bosse, Effekte und UI bleiben Pixel-Art, die **Welt** eines Levels wird echtes 3D (zuerst Level 2, Abschnitt 4.3). Entscheidend bleibt das wahrgenommene Ergebnis.
+- ~~Echte 3D-Modelle sind dafür nicht nötig.~~ Ersetzt am 05.12.2026 (Nutzer): Figuren, Gegner, Bosse, Effekte ~~und UI~~ bleiben Pixel-Art (die Oberfläche seit 18.12.2026 nicht mehr zwingend, K75), die **Welt** eines Levels wird echtes 3D (zuerst Level 2, Abschnitt 4.3). Entscheidend bleibt das wahrgenommene Ergebnis.
 - Die Lösung besteht **nicht** darin, nur immer mehr Sprites zu produzieren. Sie besteht aus einer Architektur, die alle visuellen Bausteine verbindet.
 
 > **Das Ziel ist nicht mehr Pixel-Art, sondern besser inszenierte, lebendige und kohärente Pixel-Art.**
@@ -44,8 +44,9 @@ Rang 2 unter [[Leitbild]]. Die Technik (wie es gebaut wird) steht in [[Technisch
   - Sehr große Hauptbosse dürfen etwa ein Viertel des Bildes einnehmen.
   - Kleine Sprites werden **nicht** einfach hochskaliert (Auftrag 22.11.).
 - ~~**Bestehendes bewahren:** Das Drachenmodell und die ArtPack-Originale werden nicht verändert. Erweitert wird nur.~~ Ersetzt am 03.12.2026 (Nutzer, K46, [[Leitbild]] G14): Drache und Originale sind nicht mehr geschützt; was nicht mehr gebraucht wird, darf weg.
-- **Menüs (seit 29.11., Stil von Codex, `FirstGame_ArtPack/ui/menu_style_tests_2026-11/`):** helle Elfenbeinkarten im dunkelblauen Rahmen, blaue Auswahlflächen, zurückhaltende Goldkanten; Talentknoten als leere Orbs, Symbole erst bei Auswahl; unentdeckte Elemente farblos mit Fragezeichen. Gezeichnet im Spiel (`scripts/menu_v3`), die Bilder sind Beispiele, keine Vorlagen zum Einkleben. Level-up-Auswahl seit 29.11., Hauptmenü seit 30.11. im selben Stil.
-- **Schrift (Soll seit 07.12.2026, Agent nach der freien Hand des Nutzers, Paket F):** eine Pixelschrift für alle Menüs, Hinweise und das HUD, wie in den Entwürfen von Codex:
+- **Oberfläche neu (Nutzer 18.12.2026, K75, [[Roadmap & Vertical Slice]]):** Die ganze Oberfläche wird neu gestaltet, Maßstab ein gutes modernes Spiel wie Path of Exile 2 (Qualität, Lesbarkeit, Aufbau; kein Aussehen kopieren). Sie darf ohne Pixelraster sein; Claude gestaltet sie (Ausnahme von der Arbeitsteilung, AGENTS.md). Zuerst drei Versionen zur Wahl: A dunkles Pixel-Metall, B Dark Fantasy fein gezeichnet, C modern und schlicht. Die gewählte Fassung ersetzt danach Menüstil und Schrift unten.
+- **Menüs (seit 29.11., Stil von Codex, ersetzt durch K75 nach der Wahl, `FirstGame_ArtPack/ui/menu_style_tests_2026-11/`):** helle Elfenbeinkarten im dunkelblauen Rahmen, blaue Auswahlflächen, zurückhaltende Goldkanten; Talentknoten als leere Orbs, Symbole erst bei Auswahl; unentdeckte Elemente farblos mit Fragezeichen. Gezeichnet im Spiel (`scripts/menu_v3`), die Bilder sind Beispiele, keine Vorlagen zum Einkleben. Level-up-Auswahl seit 29.11., Hauptmenü seit 30.11. im selben Stil.
+- **Schrift (Soll seit 07.12.2026, Agent nach der freien Hand des Nutzers, Paket F):** eine Pixelschrift für alle Menüs, Hinweise und das HUD, wie in den Entwürfen von Codex (gilt bis zur Wahl in K75; Fassungen ohne Pixelraster dürfen freie Schriften unter OFL nutzen):
   - drei Größen, immer 1:1 gezeichnet und nie krumm skaliert;
   - klein (Großbuchstaben 7 px) für Hinweise, Legenden und Nebenwerte;
   - normal (9 px), als normaler Schnitt für Fließtext und als fetter für Überschriften, Knöpfe, Reiter und wichtige Werte;
@@ -194,7 +195,7 @@ Dieser Abschnitt dokumentiert die bisherige Darstellung der Kampagne. Als Ziel f
 
 ### 4.3 3D-Welt (seit 05.12.2026, Nutzer)
 
-- **Umfang:** Nur die Welt (Boden, Wände, Säulen, Dekor, Wasser, Himmel) wird 3D. Figuren, Gegner, Bosse, Effekte und UI bleiben Pixel-Art nach 4.2. Zuerst der Versunkene Tempel (05.12. als Level 2 „Versunkener Schrein“, seit 06.12.2026 Level 3); ~~der Wald bleibt vorerst 2D~~ seit 06.12.2026 (Nutzer) wird auch Level 1 eine 3D-Welt (nächster Punkt); der 2D-Wald ist seit 09.12.2026 entfernt (Nutzer).
+- **Umfang:** Nur die Welt (Boden, Wände, Säulen, Dekor, Wasser, Himmel) wird 3D. Figuren, Gegner, Bosse und Effekte bleiben Pixel-Art nach 4.2 (die Oberfläche seit 18.12.2026 nicht mehr zwingend, K75). Zuerst der Versunkene Tempel (05.12. als Level 2 „Versunkener Schrein“, seit 06.12.2026 Level 3); ~~der Wald bleibt vorerst 2D~~ seit 06.12.2026 (Nutzer) wird auch Level 1 eine 3D-Welt (nächster Punkt); der 2D-Wald ist seit 09.12.2026 entfernt (Nutzer).
 - **Drei 3D-Welten in Akt 1 (Nutzer 06.12.2026):** Level 1 „Verzauberter Wald“, Level 2 „Tempel“ (Arbeitstitel, neu), Level 3 „Versunkener Tempel“ (bisher Level 2). Der Nutzer entscheidet je Welt an einer Stilprobe von Codex.
   - **Wald:** „Du sollst den Wald nicht 1:1 so machen, wie er jetzt ist. Hab kreative Freiheit. Mach Sachen, die cool aussehen, Sachen, die vielleicht noch nicht da sind, dann erstell die.“ Der heutige Pixelwald ist der Ausgangspunkt (Nacht, knorrige Bäume, Ruinen des Tempels, leuchtende Farbakzente); neue Motive und Schauplätze sind erwünscht. Ersetzt die Lesart des Agenten vom selben Tag („derselbe Wald, keine neuen Motive“). Kein Tempelhof im Wald; am Nordrand liegt die Bosslichtung vor dem Tor des Tempels.
   - **Tempel:** offene Höfe und dachlose Hallen, warm, trocken und vom Wald zurückerobert. Die Stilrichtung des warm beleuchteten Haupthofs mit Vogelsiegel wurde am 06.12.2026 vom Nutzer bestätigt. Nach Norden wird es nasser. Dort liegt der Abstieg in den versunkenen Tempel (Bossarena). Dieselbe Baukunst wie die Ruinen im Wald und der versunkene Tempel.
