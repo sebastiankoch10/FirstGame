@@ -45,8 +45,8 @@
   "nineSlice":null,
   "origin":9,
   "parent":{
-    "name":"Beute",
-    "path":"folders/Sprites/Beute.yy",
+    "name":"Zauber_Icons",
+    "path":"folders/Sprites/UI/Zauber_Icons.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",

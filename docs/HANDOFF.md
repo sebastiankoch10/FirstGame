@@ -8,6 +8,7 @@ agent: Claude
 **Zuletzt dran: Claude, 18.12.2026** · Branch `entwicklung`. Claude baut K75 (Oberfläche), Codex parallel die Gestaltung.
 
 ## Gestaltung
+- 5 · Wahlränge 3/6/9 und Fusionsstufen 1–9 auf den Zaubern. Kontrast, Schilde und Elmsfeuer nachgezogen. A/B-Kombinationen und beide Partner persönlich im Testraum sichten → [[Zauber & Passiva]].
 - 4 · 120 Fähigkeitsbilder und 1.890 Fusionsbilder eingebaut, bisherige Rahmen beibehalten. Vorschau im ArtPack unter `ui/faehigkeiten_120.png` und `ui/fusionen_dampf.png`.
 - 3 · 71 Dateien in `FirstGame_ArtPack/ui/symbole_reaktionen/`, darunter zwei Fassungen Seelenbrand. Einbau durch Claude offen.
 - 2 · Sechs Reaktionen samt Fusionsanlauf, Landestaub und Kopfzeichen geliefert. Import und Laufzeitprüfung durch Claude offen.

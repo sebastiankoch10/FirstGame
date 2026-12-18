@@ -1,9 +1,10 @@
 """K72: native two-pixel animation strips. Run from the repository root."""
 import json
 import math as m
+import re
 import sys
 from pathlib import Path
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'assets'))
 from art_paths import TECHNIQUE_BOOK_2026_12
@@ -232,9 +233,57 @@ def build(name, size):
     preview.save(out/'kontakt.png')
 
 
+def overview():
+    """Animate the original paths in preview colours. No separate game assets."""
+    src=(Path(__file__).resolve().parents[3]/'scripts/style_colors/style_colors.gml').read_text('utf-8')
+    palettes={}
+    for el in (4,5,6,7,'void'):
+        start='void:[' if el=='void' else f'case {el}:return ['
+        row=src.split(start,1)[1].split(']',1)[0]
+        tones=[tuple(map(int,c.split(','))) for c in re.findall(r'make_color_rgb\((.*?)\)',row)][::-1]
+        assert len(tones)==4
+        tones.insert(0,tuple(x*.3 for x in tones[0]))
+        cuts=[0,.22,.5,.8,1]
+        ramp=[0]*768
+        for g in GREY:
+            p=g/255
+            i=next(i for i in range(4) if p<=cuts[i+1])
+            w=(p-cuts[i])/(cuts[i+1]-cuts[i])
+            ramp[3*g:3*g+3]=[round(a+(b-a)*w) for a,b in zip(tones[i],tones[i+1])]
+        palettes[el]=ramp
+    schemes=[(5,5,6),(6,7,7),('void',4,6),(5,7,7),('void',5,4),('void','void',7)]
+    font=ImageFont.load_default(size=17)
+    small=ImageFont.load_default(size=14)
+    base=Image.new('RGB',(1088,534),'#10141e')
+    pen=ImageDraw.Draw(base)
+    pen.text((20,16),'ELEMENTREAKTIONEN',font=font,fill='#f2e7cb')
+    for j,key in enumerate(PAIRS):
+        x,y=12+j%3*356,52+j//3*237
+        pen.rounded_rectangle((x,y,x+351,y+231),radius=8,fill='#202836',outline='#344153')
+        pen.text((x+175,y+10),key.capitalize(),font=font,fill='#f2e7cb',anchor='mt')
+    frames=[]
+    for start in ('an','fusion'):
+        for phase in (start,'loop','loop','aus'):
+            for n in range(8 if phase=='loop' else 4):
+                frame=base.copy()
+                label='Reaktion' if start=='an' else 'Fusion'
+                step={'an':'Auftakt','fusion':'Auftakt','loop':'Wirkung','aus':'Ausklang'}[phase]
+                ImageDraw.Draw(frame).text((1066,18),label+'   /   '+step,font=small,fill='#a5dccc',anchor='rt')
+                for j,key in enumerate(PAIRS):
+                    size=384 if key in ('spuk','bergkristall') else 256
+                    x,y=187+j%3*356,52+j//3*237+(163 if j==0 else 146)
+                    for layer,element in zip(render(key,n,phase,size),schemes[j]):
+                        tone=layer.getchannel('R')
+                        tone.putpalette(palettes[element])
+                        frame.paste(tone.convert('RGB'),(x-size//2,y-size*3//4),layer.getchannel('A'))
+                frames.append(frame)
+    frames[0].save(ROOT/'k72_vorschau.gif',save_all=True,append_images=frames[1:],loop=0,duration=100,disposal=1)
+
+
 if __name__ == '__main__':
     for key in PAIRS:
         build(key,384 if key in ('spuk','bergkristall') else 256)
     build('sandhose_aufschlag',128)
     build('spuk_zeichen',16)
+    overview()
     print('PASS 6 Reaktionen, 6 Fusionen, Staubaufschlag und Kopfzeichen')

@@ -48,7 +48,7 @@ void main(){
     if(m>13.5 && m<14.5){
         // Each strip bends away from the torso and tapers at both ends.
         float swell=sin(v*3.141593);
-        p.y=.76+.24*swell+(.018+.065*swell)*p.y+.021*sin(v*9.-t*4.+seed);
+        p.y=.81+.19*swell+(.031+.096*swell)*p.y+.021*sin(v*9.-t*4.+seed);
     }
     vec4 w=gm_Matrices[MATRIX_WORLD]*vec4(p,1.0);
     vec3 a=gm_Matrices[MATRIX_WORLD][0].xyz;

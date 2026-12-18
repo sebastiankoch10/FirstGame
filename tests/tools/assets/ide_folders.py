@@ -56,7 +56,7 @@ SPRITE_RULES = [
     (r'^spr_lv_sw_', 'Sprites/Welt/Sumpf'),
     (r'^spr_lv_af_', 'Sprites/Welt/Aschenfrost'),
     (r'^(spr_lv_forest|spr_fg_environment)', 'Sprites/Welt/Allgemein'),
-    (r'^(icon_v2_|icon_fg_|icon_ab_|icon_form_)', 'Sprites/UI/Zauber_Icons'),
+    (r'^(icon_v2_|icon_fg_|icon_ab_|icon_form_|icon_fusion$)', 'Sprites/UI/Zauber_Icons'),
     (r'^spr_uk_', 'Sprites/UI/Oberflaeche'),                          # drawn pieces of the interface: tests/tools/ui/ui_kit_assets.py (K75, 18.12.2026)
     (r'^spr_ui_', 'Sprites/UI/Symbole'),                               # small UI symbols of Codex: tests/tools/ui/import_ui_symbols.py (06.12.2026)
     (r'^icon_tal_', 'Sprites/UI/Talent_Icons'),                       # tests/tools/ui/import_icons.py (29.11.2026)

@@ -36,9 +36,9 @@ function s3d_recipes() {
             s3d_layer("edges",1,"bolt",3,"span",1,1,.013,.017,.99,0,0,.085,2.8),
             s3d_layer("edges",2,"bolt",3,"branch",2,1,.005,.006,.84,0,0,.085,3.8),
             s3d_layer("cut",1,"bolt",6,"span",1,1,.042,.036,.68,0,0,.085,1.28),
-            s3d_layer("cut",1,"bolt",6,"cross",2,1.85,.13,.09,.75,0,0,.35,.42),
-            s3d_layer("cut",2,"bolt",3,"cross",2,1.85,.033,.024,.98,0,0,.35,1.64),
-            s3d_layer("cut",2,"shell",3,"flash",1,.28,.28,.46,.91,0,0,.12),
+            s3d_layer("cut",1,"bolt",6,"cross",2,1.85,.084,.063,.49,0,0,.35,.42),
+            s3d_layer("cut",2,"bolt",3,"cross",2,1.85,.025,.02,.89,0,0,.35,1.64),
+            s3d_layer("cut",2,"shell",3,"flash",1,.21,.21,.32,.61,0,0,.12),
             s3d_layer("arcs",2,"shard",3,"launch",8,.03,.046,.38,.88,245)
         ]}
     ];
@@ -55,7 +55,7 @@ function s3d_kit() {
         var raw=buffer_load("skill3d/"+names[i]+".vbuf"),vb=vertex_create_buffer_from_buffer(raw,fmt);
         buffer_delete(raw);vertex_freeze(vb);meshes[$ names[i]]=vb;
     }
-    var keys=["motion","shape","sun","eye","hero","core","lit","body","dark"];
+    var keys=["motion","shape","sun","eye","hero","core","lit","body","dark","choices","fusion","partner"];
     for(var i=0;i<array_length(keys);i++)uniforms[$ keys[i]]=shader_get_uniform(sh,"u_"+keys[i]);
     var sp=sprite_add("skill3d/flow.png",1,false,false,0,0);
     cache={slot:{pass:1,mesh:"",mat:0,bend:0},fmt:fmt,mesh:meshes,u:uniforms,spr:sp,tex:sprite_get_texture(sp,0)};
@@ -192,18 +192,45 @@ function s3d_draw(_f,_w3,_g,_up) {
     var book=s3d_recipes(),r=undefined;
     for(var i=0;i<array_length(book);i++)if(book[i].sid==_f.sid){r=book[i];break;}
     if(is_undefined(r))return;
-    var k=s3d_open(r.el,_w3,_f.x,_f.y);k.row=r;
+    var k=s3d_open(r.el,_w3,_f.x,_f.y,r.sid);k.row=r;
     for(var j=0;j<array_length(r.layers);j++){
         var l=r.layers[j];
         if(l.pass==0 ? _g : _up)s3d_bind(k,r,l,_f);
     }
     s3d_close(k);
 }
-function s3d_open(_el,_w3,_x,_y){
+/// Zero below the threshold, A by default as in spell_var and fmc_fus_on.
+function s3d_choice(_key,_level,_rank){
+    if(_level<_rank)return 0;
+    return fmc_pick(_key,_rank)=="b" ? -1 : 1;
+}
+/// Resolve the two component spells symmetrically, including a partner outside the active list.
+function s3d_choices(_un,_sid){
+    var lv=spell_level(_sid),key=lv>=3 ? fmc_variant_key(_sid) : "";
+    shader_set_uniform_f(_un.choices,s3d_choice(key,lv,3),s3d_choice(key,lv,6),s3d_choice(key,lv,9));
+    if(!variable_global_exists("rx") || array_length(global.rx.fused)==0){
+        shader_set_uniform_f(_un.fusion,0,0,0,0);
+        return;
+    }
+    var A=global.active_spells;
+    for(var i=0;i<array_length(A);i++){
+        var e=A[i];
+        if(!variable_struct_exists(e,"fused") || (e.id!=_sid && e.fused!=_sid))continue;
+        var ea=rx_spell_element(_sid),eb=rx_spell_element(e.id==_sid ? e.fused : e.id);
+        if(ea<0 || eb<0 || ea==eb)continue;
+        var fk="x"+rx_key(ea,eb),fr=variable_struct_exists(e,"frank") ? e.frank : 1;
+        s3d_rgb(_un.partner,fm_ramp(eb)[1]);
+        shader_set_uniform_f(_un.fusion,s3d_choice(fk,fr,3),s3d_choice(fk,fr,6),s3d_choice(fk,fr,9),fr);
+        return;
+    }
+    shader_set_uniform_f(_un.fusion,0,0,0,0);
+}
+function s3d_open(_el,_w3,_x,_y,_sid){
     var k=s3d_kit(),un=k.u,cols=fm_ramp(_el),prev=matrix_get(matrix_world),old_write=gpu_get_zwriteenable(),old_filter=gpu_get_texfilter();
     k.flat=!_w3;k.flash=fx_flash_k();
     gpu_set_zwriteenable(false);gpu_set_texfilter(true);
     shader_set(sh_skill3d);
+    s3d_choices(un,_sid);
     if(_w3){
         var b=global.w3.basis,sun=global.w3.sun;
         shader_set_uniform_f(un.eye,b.cx,b.cy,b.cz);
@@ -394,7 +421,7 @@ function s3d_material(_mesh,_el) {
     }
 }
 function s3d_begin(_r,_w3,_x,_y,_t,_a,_pulse,_sd){
-    var k=s3d_open(_r.el,_w3,_x,_y);
+    var k=s3d_open(_r.el,_w3,_x,_y,_r.sid);
     k.row=_r;k.clock=_t;k.amplitude=_a;k.seed=_sd;k.hit=clamp(_pulse,0,1)*k.flash;
     k.submits=0;
     return k;
@@ -557,10 +584,10 @@ function s3d_form(_f,_w3,_L){
         case "cone":{
             var reach=_f.len*min(1,tick/r.rise),half=_f.half;
             var wide=lengthdir_y(reach,-half),along=lengthdir_x(reach,half);
-            s3d_piece(k,r.release,px,py,4,dir,0,along,wide,reach*r.h,.94);
+            s3d_piece(k,r.release,px,py,4,dir,0,along,wide,reach*r.h,.59);
             for(var i=0;i<9;i++){
                 var ang=dir+half*(i-4)/4.3,d=reach*(.42+.48*frac(tick*2+fm_h(i,sd)));
-                s3d_accent(k,px+lengthdir_x(d,ang),py+lengthdir_y(d,ang),1,ang,min(22,d*.24),.83,i);
+                s3d_accent(k,px+lengthdir_x(d,ang),py+lengthdir_y(d,ang),1,ang,min(19,d*.24),.7,i);
             }
             break;
         }
@@ -662,8 +689,8 @@ function s3d_form(_f,_w3,_L){
                     var len=_f.r*min(1,age/.15);
                     for(var i=0;i<c.wheel_spokes;i++){
                         var ang=_f.rot+i*360/c.wheel_spokes;
-                        s3d_piece(k,"wake",px,py,1,ang,0,len,c.wheel_w*2,8+len*r.h,.68,0,i);
-                        s3d_accent(k,px+lengthdir_x(len*.86,ang),py+lengthdir_y(len*.86,ang),2,ang,12,.92,i);
+                        s3d_piece(k,"wake",px,py,1,ang,0,len,c.wheel_w*2,8+len*r.h,.43,0,i);
+                        s3d_accent(k,px+lengthdir_x(len*.86,ang),py+lengthdir_y(len*.86,ang),2,ang,12,.68,i);
                     }
                     break;
                 }
@@ -735,7 +762,7 @@ function s3d_form(_f,_w3,_L){
         }
         case "storm":{
             var ht=fm_regen_cfg().cloud_h;
-            s3d_body(k,px,py,ht,spin*.15,_f.R,.71);
+            s3d_body(k,px,py,ht,spin*.15,_f.R,.27);
             for(var i=0;i<array_length(_f.bolts);i++){
                 var b=_f.bolts[i],fade=1-b.age/.22;
                 s3d_segment(k,"bolt",px+clamp(b.x-px,-16,16),py,ht,b.x,b.y,6,3.8,fade,i);
@@ -774,11 +801,11 @@ function s3d_form(_f,_w3,_L){
             var c=fm_wirbel_cfg();rad=r.el==0 ? _f.rr : _f.r;
             if(r.el==-1)rad*=c.top_r;
             if(r.el==4)rad=c.moon_orbit;
-            if(tick<_f.life)s3d_body(k,px,py,1,_f.rot,rad,r.el==2 ? .4 : .65);
+            if(tick<_f.life)s3d_body(k,px,py,1,_f.rot,rad,r.bind=="rose" ? .2 : (r.el==2 ? .4 : .65));
             if(r.bind=="rose"){
                 if(tick<_f.life)for(var i=0;i<c.rose_arms;i++){
                     var ang=_f.rot+i*360/c.rose_arms;
-                    s3d_piece(k,"leaf",px,py,1,ang,0,rad*.79,rad*.22,rad*.43,.87,0,i);
+                    s3d_piece(k,"leaf",px,py,1,ang,0,rad*.79,rad*.13,rad*.28,.44,0,i);
                 }
                 for(var i=0;i<array_length(_f.shards);i++){
                     var q=_f.shards[i];s3d_piece(k,"shard",q.x,q.y,8,q.dir,90,5,4,16,.91,0,i);
@@ -836,7 +863,7 @@ function s3d_form(_f,_w3,_L){
                     s3d_stamp(k,px,py,rr,spin*.38,.55+.37*hit);
                     s3d_flare(k,px,py,rr,_f.t/.4);
                 }
-            }else s3d_stamp(k,px,py,rad,spin*.38,.57+.37*hit,_f.hz);
+            }else s3d_stamp(k,px,py,rad,spin*.38,r.el==5 ? .36+.29*hit : .57+.37*hit,_f.hz);
             keep=true;break;
         }
         default:keep=true;break;
@@ -882,7 +909,9 @@ function s3d_passive(_form,_el,_state,_pl,_time,_w3,_back,_L){
                 if(_el==5)s3d_accent(k,hx,hy,53*hero,spin,11,.86);
                 else for(var j=0;j<4;j++){
                     var ang=j*90-spin;
-                    s3d_accent(k,hx+lengthdir_x(rad*.91,ang),hy+lengthdir_y(rad*.91,ang),3,ang+90,
+                    if(_el==2)s3d_segment(k,"bolt",hx+lengthdir_x(rad*.89,ang),hy+lengthdir_y(rad*.89,ang),3,
+                        hx+lengthdir_x(rad*.85,ang+33),hy+lengthdir_y(rad*.85,ang+33),8,2.4,.84+.15*k.hit,j);
+                    else s3d_accent(k,hx+lengthdir_x(rad*.91,ang),hy+lengthdir_y(rad*.91,ang),3,ang+90,
                         (_el<0 ? min(25,rad*.28) : min(12,rad*.15)),.53+.32*k.hit,j);
                 }
             }
@@ -1027,7 +1056,7 @@ function s3d_legacy(_sid,_x,_y,_r,_dir,_t,_a,_h=0,_end_x=undefined,_end_y=undefi
             break;
         }
         case "gravity":s3d_body(k,_x,_y,0,-spin,rad,.4);s3d_accent(k,_x,_y,2,spin,rad*.38,.43);break;
-        case "frost":s3d_body(k,_x,_y,1,spin,rad,.42);s3d_piece(k,"spires",_x,_y,0,-spin*.27,0,rad,rad,15,.55);break;
+        case "frost":s3d_body(k,_x,_y,1,spin,rad,.53);s3d_piece(k,"spires",_x,_y,0,-spin*.27,0,rad,rad,13,.61);break;
         case "guard":s3d_guard(k,_x,_y,fm_hero_k(),1);break;
         case "thorn":s3d_body(k,_x,_y,1,spin*.4,rad,.61);s3d_accent(k,_x,_y,4,spin,rad*.72,.39);break;
         case "ally":s3d_stamp(k,_x,_y,rad,_dir,.63,_h);break;

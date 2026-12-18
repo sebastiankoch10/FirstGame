@@ -341,8 +341,18 @@ function sc_controller_tick() {
                 var sid=global.sc_ids[i];
                 if(!variable_struct_exists(global.sc_seen,string(sid)))array_push(missed,sid);
             }
-            var ok=global.sc_saved==120 && array_length(variable_struct_get_names(global.sc_seen))==120;
-            show_debug_message("SCENE_RESULT "+json_stringify({passed:ok,checks:120,failures:missed,
+            // Verify the live icon lookup, including the neutral form, after all casts.
+            if(!shader_is_compiled(sh_skill3d))array_push(missed,"shader");
+            for(var i=0;i<120;i++){
+                var sid=global.sc_ids[i],pic=spell_icon_source(sid);
+                var expected=asset_get_index("icon_form_"+fm_key(fm_form_of(sid)));
+                if(!is_array(pic) || pic[0]!=expected || pic[1]!=i mod 8 || sprite_get_number(expected)!=8)
+                    array_push(missed,"icon "+string(sid));
+            }
+            if(sprite_get_number(icon_fusion)!=21 || sprite_get_width(icon_fusion)!=640 || sprite_get_height(icon_fusion)!=640)
+                array_push(missed,"fusion atlas");
+            var ok=global.sc_saved==120 && array_length(variable_struct_get_names(global.sc_seen))==120 && array_length(missed)==0;
+            show_debug_message("SCENE_RESULT "+json_stringify({passed:ok,checks:242,failures:missed,
                 metrics:{frames:global.sc_saved,scene:SC_SCENE,ids:global.sc_ids}}));
             game_end();return;
         }

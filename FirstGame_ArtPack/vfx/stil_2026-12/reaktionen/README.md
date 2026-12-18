@@ -24,6 +24,8 @@ Alle zwölf beauftragten Gruppen einschließlich Zündmoment und drei Zusatzform
 
 ## K72 · 18.12.2026
 
+[Animierte Farbvorschau der sechs Reaktionen und ihrer Fusionen](k72_vorschau.gif) · Die Vorschau zeigt die Ebenen mit den Spielpaletten bei 10 Bildern pro Sekunde. Die Platzierung im Spiel steht noch aus.
+
 Sandhose, Lichtschwingen, Spuk, Bergkristall, Erdgrab und Finsternis haben je drei Ebenen und einen eigenen Kontaktbogen. `python tests/tools/art/build_k72.py` berechnet die Posen direkt auf dem Kunstpixelraster. Die Streifen sind neutral. Die beiden Farbnummern stehen unter `elements` in der jeweiligen `lieferung.json`.
 
 - Mit 10 Bildern pro Sekunde vier Spalten `an`, acht Spalten Schleife und vier Spalten `aus` spielen. Für die Fusion ersetzt `fusion` den Einlauf. Der Zündmoment ist Spalte 3 (ab 1). Beide Elemente laufen dort zusammen.

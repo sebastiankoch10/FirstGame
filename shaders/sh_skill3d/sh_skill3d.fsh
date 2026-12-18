@@ -11,6 +11,9 @@ uniform vec3 u_core;
 uniform vec3 u_lit;
 uniform vec3 u_body;
 uniform vec3 u_dark;
+uniform vec3 u_choices;
+uniform vec4 u_fusion;
+uniform vec3 u_partner;
 void main(){
     float t=v_clock.x, seed=v_clock.y, kind=v_shape.x, k=v_shape.w;
     vec2 uv=v_uv;
@@ -99,15 +102,38 @@ void main(){
         float thread=abs(uv.x*2.-1.);
         float pulse=sin(v*13.-t*4.+seed);
         val=.18+.42*plume+.41*(1.-thread)+.11*pulse+.26*k;
-        a*=(1.-smoothstep(.15,1.,thread))*smoothstep(0.,.15,v)*(1.-smoothstep(.64,1.,v))*(.74+.26*pulse);
+        a*=(1.-smoothstep(.33,1.,thread))*smoothstep(0.,.11,v)*(1.-smoothstep(.75,1.,v))*(.87+.13*pulse);
 
     }
     float d=plume*.72+fine.r*.28-v_shape.z;
     a*=smoothstep(-.075,.07,d);
     val+=.26*(1.-smoothstep(0.,.11,d))*step(.01,v_shape.z);
+    // Work entirely inside the existing silhouette. Rank 3: hot spine or running crossbars.
+    float axis=abs(2.*uv.x-1.);
+    float baseValue=val;
+    if(u_choices.x>0.)val+=.29*(1.-smoothstep(.06,.32,axis));
+    if(u_choices.x<0.)val+=.29*step(.74,fract(4.*v-t*1.6));
+    // Rank 6: two continuous veins or inward moving chevrons.
+    if(u_choices.y>0.)val+=.32*(1.-smoothstep(.03,.15,abs(axis-.55)));
+    if(u_choices.y<0.)val+=.32*step(.8,fract(3.*v+axis*.68+t*.94));
+    // Rank 9: a pair of rolling pulses or bright crystal facets.
+    if(u_choices.z>0.)val+=.28*step(.74,fract(v*2.-t*.79+tex.r*.23));
+    if(u_choices.z<0.)val+=.34*step(.67,fine.b)*(.45+.55*rim);
+    val=min(val,baseValue+.39);
     vec3 col=mix(u_dark,u_body,smoothstep(.0,.42,val));
     col=mix(col,u_lit,smoothstep(.4,.8,val));
     col=mix(col,u_core,smoothstep(.74,1.1,val));
+    if(u_fusion.w>0.){
+        // A second material runs through both spells. Its coverage grows one step per rank.
+        float braid=uv.x*2.+v*u_fusion.x+t*(.4+.033*u_fusion.w);
+        if(u_fusion.y>0.)braid+=tex.r*.62;
+        if(u_fusion.y<0.)braid+=floor(v*7.)*.32;
+        float band=abs(fract(braid)-.5);
+        float width=.045+u_fusion.w*.014;
+        if(u_fusion.z>0.)band=min(band,abs(fract(braid+.48)-.5));
+        if(u_fusion.z<0.)band=abs(band-.22);
+        col=mix(col,u_partner,.66*(1.-smoothstep(width,width+.045,band)));
+    }
     // A soft opening along the sightline keeps the hero readable even inside a burst.
     if(u_hero.w>.5){
         float dist=length(cross(v_pos-u_hero.xyz,normalize(u_eye-u_hero.xyz)));

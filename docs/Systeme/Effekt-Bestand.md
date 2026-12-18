@@ -17,7 +17,7 @@ Woraus jeder Effekt im Spiel heute besteht und was ihm zur Regel „Ein Aussehen
 - **Machart:** *Codex* = Bogen, Tafel oder Figur von Codex in Originalgröße (ein Artpixel = eine Welteinheit) · *alt* = altes gemaltes Sprite · *Code* = per Code gezeichnet (Blöcke, Kreise, Linien).
 - **Stand:** *ok* = entspricht der Regel · *wartet auf Codex* = Form ist bestellt, bis dahin das bisherige Bild · *Einbau offen* = Codex hat geliefert, das Spiel zeichnet noch das alte Bild · *bleibt* = keine Effektform (Abschnitt 9).
 
-K72 · Die sechs Bildfolgen und ihre Fusionsanläufe liegen unter `vfx/stil_2026-12/reaktionen` im ArtPack. Claude bindet sie in `rx_field_draw_k72` ein. → [[Zauber & Passiva]]
+K72 · Die sechs Bildfolgen und ihre Fusionsanläufe liegen unter `vfx/stil_2026-12/reaktionen` im ArtPack. Die animierte Farbvorschau `k72_vorschau.gif` zeigt erst die Reaktion, dann die Fusion. Einbau durch Claude in `rx_field_draw_k72` offen. → [[Zauber & Passiva]]
 
 ## 1. Eigene aktive Fähigkeiten
 | Effekt | Machart | Stelle | Stand |

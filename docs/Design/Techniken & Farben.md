@@ -1,6 +1,6 @@
 ---
 tags: [design, vfx, technikbuch, farben]
-updated: 2026-12-17
+updated: 2026-12-18
 ---
 # Techniken & Farben (Technikbuch, K46)
 
@@ -21,6 +21,9 @@ Nachschlagewerk für alle Effekte (Nutzer 04.12.2026): Grundtechniken, Bausteine
 - Ein Rezept verbindet mehrere wiederverwendbare Körper aus Blender mit Bewegung, Größe, Zeit und dem Farbverlauf des Elements. Es ordnet die Teile den Ebenen Ferne, Kern und Nähe und den Phasen Sammeln, Auslösen, Wirkung und Nachklang zu. Trefferort und Zeiten liefert die Fähigkeit selbst.
 - Eine gemeinsame Shader-Familie bewegt kachelbare Graustufenmuster, löst die Oberfläche auf und betont Kanten. So werden aus denselben Körpern eine Flammenkrone, aufklappende Eisblätter oder ein verzweigter Lichtbogen. Eigene Bildfolgen und eigene Shader je Fähigkeit entfallen.
 - Partikel, Licht und Nachbearbeitung des Spiels unterstützen den Treffermoment. Die Regeln in [[Visuelles Leitbild & Animation]] 8 gelten auch beim Zusammentreffen mehrerer Fähigkeiten.
+
+### Wahlränge und Fusionen (18.12.2026)
+Die Form zeigt auf Rang 3 einen hellen Kern oder laufende Querstreifen, auf Rang 6 zwei Adern oder wandernde Winkel, auf Rang 9 Doppelpulse oder kristalline Lichtpunkte. Die drei Entscheidungen bleiben zusammen sichtbar. Bei Fusionen wird die Spur des Partnerelements von Stufe 1 bis 9 breiter. Die Wahlränge bestimmen Richtung, weiche oder gestufte Bewegung und doppelte oder geteilte Spur. Das Muster bleibt innerhalb der vorhandenen Oberfläche. → [[Formen & Elemente]], [[Zauber & Passiva]]
 
 ## 2. Grundtechniken
 Jede Grundtechnik hat drei Ebenen (**Ferne** hinten, **Kern**, **Nähe** vorn; 8.3), Tiefe (8.4) und drei Stufen: **Stufe 1** kompakt, **Stufe 6** groß mit einem zusätzlichen Bestandteil, ~~**Stufe 9** wie 6 plus Haki-Kranz (8.7).~~ *Seit 05.12.2026 (Nutzer: Haki komplett raus) zeigt Rang 9 die Stufe 6; die Stufe-9-Zeilen der Bögen und der Haki-Kranz bleiben ungenutzt im ArtPack (Haki-Blitze als Idee für Boss-Attacken).* Die Größe folgt immer der Trefferfläche. Die Angaben „9 dazu Haki-Kranz“ unten sind damit historisch.
