@@ -70,7 +70,7 @@ function us_controller_tick() {
 function us_fusion_tick(_f) {
     if(_f==60){tv3_zoom_reset();talent_menu_close();rx_reset();element_reset_run();global.us_mx=-100;global.us_my=-100;global.active_spells=[];global.passive_spells=[];
         learn_spell(401);learn_spell(404);learn_spell(501);var e=spell_entry(401);fm_give(e,0);e.level=9;spell_entry(404).level=5;}
-    if(_f==62){var s=element_state();s.orb_full[1]=true;s.orb_full[2]=false;for(var i=0;i<ELEMENT_COUNT;i++)if(i!=1)s.orb_p[i]=element_orb_need()*((i*29)%90)/100;
+    if(_f==62){var s=element_state();s.orb_full[1]=true;s.orb_full[2]=false;s.orb_n[1]=2;s.drain[3]=ELEMENT_DRAIN_S*.5; // K71: charges instead of filling
         edrag_open(1,false);var q=edrag_layout().slots[3];global.us_mx=q.x+52;global.us_my=q.y+30;} // the pointer moves onto the Aura
     if(_f==66)global.us_shot="elements-drag";
     if(_f==67){var q=edrag_layout().slots[0];global.us_mx=q.x+48;global.us_my=q.y+34;}
@@ -108,7 +108,7 @@ function us_fusion_tick(_f) {
         talent_menu_open();pause_tab_set(PAUSE_TAB_STATUS);}
     if(_f==117)global.us_shot="pause-status";
     // the run HUD over the world (base for HUD concept pictures, K57): six abilities, orbs at different fills
-    if(_f==118){global.us_mx=-100;global.us_my=-100;talent_menu_close();var upl=ObjectPlayer;learn_spell(406);learn_spell(502);learn_spell(503);var s=element_state();for(var i=0;i<ELEMENT_COUNT;i++){s.orb_full[i]=(i==1);s.orb_p[i]=element_orb_need()*((i*37)%100)/100;s.total[i]=[312,288,251,140,97,121,75][i];} // account 1284 like the concept
+    if(_f==118){global.us_mx=-100;global.us_my=-100;talent_menu_close();var upl=ObjectPlayer;learn_spell(406);learn_spell(502);learn_spell(503);var s=element_state();for(var i=0;i<ELEMENT_COUNT;i++){s.orb_full[i]=(i==1);s.orb_n[i]=0;s.total[i]=[312,288,251,140,97,121,75][i];} // account 1284 like the concept
         // a few harmless enemies and particles around the hero
         for(var i=0;i<9;i++){var a=i*40+15,d=150+(i mod 3)*60,e=population_spawn_enemy_base(upl.x+lengthdir_x(d,a),upl.y+lengthdir_y(d*.7,a));if(instance_exists(e)){e.damage=0;e.base_move_speed=0;e.foe_heavy_on=false;}}
         for(var i=0;i<14;i++){var a=i*26,d=130+(i mod 4)*40;element_drop(upl.x+lengthdir_x(d,a),upl.y+lengthdir_y(d*.7,a),i mod ELEMENT_COUNT,false,1,1);}}

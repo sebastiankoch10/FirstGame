@@ -14,5 +14,6 @@ function run_stats_damage(_sid,_amount,_hit=true) {
     if(_sid==-3 && variable_global_exists("rx_firing") && global.rx_firing)_sid=-4;
     var s=run_stats_get(_sid);s.damage+=_amount;if(_hit)s.hits++;if(s.t0<0)s.t0=global.round_seconds;
 }
-function run_stats_heal(_sid,_amount) {if(_amount>0){var s=run_stats_get(_sid);s.healing+=_amount;if(s.t0<0)s.t0=global.round_seconds;run_totals().healing+=_amount;}}
+function run_stats_heal(_sid,_amount) {if(_amount>0){_amount+=equipment_heal_bonus(_amount);var s=run_stats_get(_sid); // heal_pct of the equipment (K71)
+    s.healing+=_amount;if(s.t0<0)s.t0=global.round_seconds;run_totals().healing+=_amount;}}
 function run_stats_cast(_sid) {run_stats_get(_sid).casts++;run_totals().casts++;}

@@ -119,7 +119,7 @@ global.spell_pillars=[];
 function spell_field_add(_sid,_kind,_x,_y,_radius,_damage,_duration,_element,_extra=undefined) {
     if(!variable_global_exists("spell_fields") || array_length(global.spell_fields)>=96)return undefined;
     var f={sid:_sid,level:max(1,spell_level(_sid)),kind:_kind,element:_element,x:_x,y:_y,sx:_x,sy:_y,ex:_x,ey:_y,age:0,next:0,ticks:0,
-        radius:_radius,damage:_damage,duration:_duration,count:1,angle:0,hit_ids:[],return_done:false,gap:.35,child:true};
+        radius:_radius,damage:_damage,duration:_duration*(1+equipment_stat("dur_pct")),count:1,angle:0,hit_ids:[],return_done:false,gap:.35,child:true}; // duration of fields: equipment since K71
     if(is_struct(_extra)){var ks=variable_struct_get_names(_extra);for(var i=0;i<array_length(ks);i++)f[$ ks[i]]=_extra[$ ks[i]];}
     array_push(global.spell_fields,f);return f;
 }

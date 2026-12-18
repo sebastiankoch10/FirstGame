@@ -218,7 +218,8 @@ function hud_orbs_draw(_ui,_held=-1) {
     for(var k=0;k<6;k++){draw_set_color(style_base(element_vfx(k))[1]);var ox=[-3,3,0,-1,2,0][k],oy=[0,-1,-3,2,2,0][k],sz=(k mod 3==0) ? 1 : 0;draw_rectangle(ix+ox,iy+oy,ix+ox+sz,iy+oy+sz,false);}
     draw_set_halign(fa_left);draw_set_valign(fa_top);
     var O=hud_orbs(_ui);
-    for(var i=0;i<array_length(O);i++){var o=O[i];hud_orb_draw(o.el,o.x,o.y,_ui.orb_r,o.fill,o.full,o.el==_held);}
+    for(var i=0;i<array_length(O);i++){var o=O[i];hud_orb_draw(o.el,o.x,o.y,_ui.orb_r,o.fill,o.full,o.el==_held);
+        var cn=element_orb_count(o.el);if(cn>1 && o.el!=_held){var nx=o.x+_ui.orb_r+2,ny=o.y+_ui.orb_r-6;draw_set_halign(fa_right);draw_set_color(HUD_INK);ui_text(nx+1,ny+1,string(cn),.6);draw_set_color(HUD_GOLD);ui_text(nx,ny,string(cn),.6);draw_set_halign(fa_left);}} // charges (K71)
     var F=element_orbs_full();
     if(_held<0 && array_length(F)>0 && pad_in_use()){var o=O[F[0]],bx=o.x-_ui.orb_r-15,by=o.y-5; // pad: X opens the drag menu
         draw_set_color(HUD_INK);draw_rectangle(bx-1,by-1,bx+9,by+9,false);draw_set_color(make_color_rgb(80,120,220));draw_rectangle(bx,by,bx+8,by+8,false);
@@ -315,7 +316,7 @@ function hud_particle_rects() {
 }
 function hud_test_particles(_el) {
     if(global.game_paused || global.game_over || !instance_exists(ObjectPlayer))return false;
-    element_gain(_el,HUD_TEST_PARTICLES);return true;
+    element_gain(_el,HUD_TEST_PARTICLES);element_orb_grant(_el,false);return true; // since K71 also one element orb (particles no longer fill containers)
 }
 /// Test helpers in every game mode (user order 29.11.2026): a button below the minimap opens a small menu with two
 /// switches, "Kein Schaden" and "Ein-Treffer-Kill". Both can be changed at any time during the run; no debug build and
@@ -352,7 +353,7 @@ function hud_cheat_draw() {
             draw_set_alpha(ph ? .75 : .45);draw_set_color(make_color_rgb(10,16,20));draw_rectangle(p.x,p.y,p.x+p.w,p.y+p.h,false);
             draw_set_alpha(1);draw_set_color(ph ? c_white : merge_color(line,element_color(p.el,1),.5));draw_rectangle(p.x,p.y,p.x+p.w,p.y+p.h,true);
             if(spr>=0)draw_sprite(spr,0,round(p.x+p.w*.5),round(p.y+p.h*.5)+1);
-            if(ph)tip="+"+string(HUD_TEST_PARTICLES)+" "+element_name(p.el)+" (Test)";}
+            if(ph)tip="+"+string(HUD_TEST_PARTICLES)+" "+element_name(p.el)+" und eine Kugel (Test)";}
         if(tip!=""){draw_set_halign(fa_right);draw_set_valign(fa_top);draw_set_color(c_white);ui_text(b.x+b.w,ty,tip,.8);draw_set_halign(fa_left);} // below the buttons
     }
     draw_set_alpha(on ? .75 : .45);draw_set_color(make_color_rgb(10,16,20));draw_rectangle(b.x,b.y,b.x+b.w,b.y+b.h,false);

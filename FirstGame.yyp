@@ -847,6 +847,7 @@
     {"id":{"name":"audio_manager","path":"scripts/audio_manager/audio_manager.yy",},},
     {"id":{"name":"boss3d","path":"scripts/boss3d/boss3d.yy",},},
     {"id":{"name":"damage_meter","path":"scripts/damage_meter/damage_meter.yy",},},
+    {"id":{"name":"element_choice","path":"scripts/element_choice/element_choice.yy",},},
     {"id":{"name":"form_skill3d","path":"scripts/form_skill3d/form_skill3d.yy",},},
     {"id":{"name":"boss_choreo","path":"scripts/boss_choreo/boss_choreo.yy",},},
     {"id":{"name":"boss_combat","path":"scripts/boss_combat/boss_combat.yy",},},

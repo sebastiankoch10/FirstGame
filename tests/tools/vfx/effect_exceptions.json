@@ -3,6 +3,7 @@
  "ui_scripts": {
   "boss_test_mode": "Testmenü",
   "element_drag": "Menü: Ziehmenü der Elementarbehältnisse",
+  "element_choice": "Menü: Auswahl einer Elementkugel (K71)",
   "equipment": "Ausrüstung: Gegenstände und Menü",
   "equipment_ui": "Menü",
   "hud": "HUD",

@@ -39,7 +39,6 @@ if (hp <= 0) {
     else if(self.dormant && instance_exists(guardian_of))guardian_wake(guardian_of); // a resting escort felled in one blow wakes its group
     global.run_kills++;
     fg_sfx("enemy_death");
-    equipment_enemy_drop(x,y);
     run_pickup_drop(id); // potion, bomb, magnet; an elite always leaves something (scripts/run_pickups)
     instance_destroy();
     exit;

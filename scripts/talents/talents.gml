@@ -507,28 +507,29 @@ function talent_effect_text(_def,_rank) {
 }
 
 // ---------------- Applying talents and equipment to the player ----------------
-/// Called at the end of apply_passives: talents and equipment add to the rebuilt spell baselines.
+/// Called at the end of apply_passives: talents and equipment add to the rebuilt spell baselines. Since K71 the
+/// equipment gives only area and cooldown here; its element, reaction, finishing hit, healing, duration and form values
+/// work where they happen (equipment_hit_bonus, equipment_heal_bonus, spell_field_add, equipment_form_extra).
 function talent_equipment_apply(_pl) {
-    var E=function(_k){return equipment_stat(_k);};
-    _pl.player_power+=talent_stat("power")+E("power");
-    _pl.moveSpeed*=1+talent_stat("move_pct")+E("move_pct");
-    _pl.damage_reduction=min(.6,_pl.damage_reduction+talent_stat("dr")+E("dr"));
-    _pl.weapon_haste+=talent_stat("haste")+E("haste");
-    _pl.crit_chance+=talent_stat("crit")+E("crit");
-    _pl.spell_area*=1+talent_stat("area_pct")+E("area_pct");
-    _pl.spell_cdr=max(.6,_pl.spell_cdr-talent_stat("cdr_pct")-E("cdr_pct"));
-    var elem=talent_stat("elem_pct")+E("elem_pct");_pl.fire_bonus+=elem;_pl.cold_bonus+=elem;_pl.storm_bonus+=elem;
-    _pl.armor_flat+=talent_stat("armor")+E("armor");
-    _pl.regen_rate+=talent_stat("regen")+E("regen");
-    _pl.pickup_radius+=talent_stat("pickup")+E("pickup");
+    _pl.player_power+=talent_stat("power");
+    _pl.moveSpeed*=1+talent_stat("move_pct");
+    _pl.damage_reduction=min(.6,_pl.damage_reduction+talent_stat("dr"));
+    _pl.weapon_haste+=talent_stat("haste");
+    _pl.crit_chance+=talent_stat("crit");
+    _pl.spell_area*=1+talent_stat("area_pct")+equipment_stat("area_pct");
+    _pl.spell_cdr=max(.6,_pl.spell_cdr-talent_stat("cdr_pct")-equipment_stat("cdr_pct"));
+    var elem=talent_stat("elem_pct");_pl.fire_bonus+=elem;_pl.cold_bonus+=elem;_pl.storm_bonus+=elem;
+    _pl.armor_flat+=talent_stat("armor");
+    _pl.regen_rate+=talent_stat("regen");
+    _pl.pickup_radius+=talent_stat("pickup");
     _pl.weapon_range_mult=1+talent_stat("range_pct");
-    _pl.weapon_damage_mult=1+E("weapon_pct")+talent_stat("hit_pct"); // auto hits of every class (nodes of acts 2 and 3)
+    _pl.weapon_damage_mult=1+talent_stat("hit_pct"); // auto hits of every class (nodes of acts 2 and 3)
     _pl.crit_damage+=talent_stat("critdmg_pct");
     if(variable_global_exists("run_blessing_until") && global.round_seconds<global.run_blessing_until){var rc=run_progress_config();_pl.weapon_haste+=rc.altar_haste;_pl.moveSpeed*=1+rc.altar_move;} // blessing of an altar (scripts/run_progress)
     if(talent_stat("rush_pct")>0 && variable_instance_exists(_pl,"rush_time") && _pl.rush_time>0)_pl.moveSpeed*=1+talent_stat("rush_pct"); // Windschritt: pace after a dodge roll
     _pl.moveSpeed*=spell_move_factor(_pl); // heat veil, second wind, Notwehr (scripts/abilities_v3)
     weapon_element_apply(_pl); // active elemental version of the weapon core: tempo, damage, on-hit mechanics
-    var extra=round(talent_stat("max_hp")+E("max_hp"));
+    var extra=round(talent_stat("max_hp"));
     var previous=variable_instance_exists(_pl,"extra_hp_bonus") ? _pl.extra_hp_bonus : 0;
     _pl.max_hp+=extra;
     if(extra>previous)_pl.hp=min(_pl.max_hp,_pl.hp+extra-previous);

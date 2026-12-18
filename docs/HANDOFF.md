@@ -14,10 +14,10 @@ agent: Claude
 - Letzte Gesamtaufnahme PASS mit 120 unterschiedlichen IDs, 120 Bildern und keinem Laufzeitfehler. Stufe 3 PASS nach Wiederholung von `anchors`. Lasttest bei 150 Gegnern FAIL in beiden Szenarien, siehe [[Bugs & Ideen]] K68.
 - Sichtung durch den Nutzer offen, einschließlich Überlagerungen durch Lebensbalken und Trefferzahlen. → [[Bugs & Ideen]] K68.
 
-
 ## Aufträge K70–K74 (Nutzer 17.12.: „Alle“, nacheinander, je einer ein Commit)
 - K70 Kampf und Anzeige umgesetzt 18.12.: Gruppenschaden 30 % je 0,5 s, Sprung ohne Schutz, Schadensmesser (Taste M, Status, Abschluss), Waldgeschosse Blutrot. Offen [[Bugs & Ideen]] K70.
-- Es folgen K71 Elemente und Ausrüstung, K72 Reaktionen, Fusionen, Wahlränge, K73 Karten, Etagen, Ereignisse, K74 Musik und Fortsetzen ([[Roadmap & Vertical Slice]]).
+- K71 Elemente und Ausrüstung umgesetzt 18.12.: Partikel aller Elemente gleich oft, Kugeln als Aufladung (Boss zufällig, Ereignis eins aus drei), Ausrüstung selten und nur mit Build-Eigenschaften. Offen [[Bugs & Ideen]] K71.
+- Es folgen K72 Reaktionen, Fusionen, Wahlränge, K73 Karten, Etagen, Ereignisse, K74 Musik und Fortsetzen ([[Roadmap & Vertical Slice]]).
 
 ## Offene Punkte abgearbeitet (17.12.)
 - Nutzer: „erledige alles was noch offen ist“ (nur Technisches, je Teil ein Commit, [[LOG]] 17.12.): Werkzeuge (`qa.py` mit UTF-8, `analyze_career`), Aufräumen (11 tote Funktionen, 2D-Nachbearbeitung, 75 alte Schwertmeister-Sprites), alter Klassenname in der Doku, wackelnde Kartenprüfungen und Rutsch-Prüfung, erledigte Einträge in [[Bugs & Ideen]].

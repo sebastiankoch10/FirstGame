@@ -1,12 +1,17 @@
 /// Equipment (reworked 30.11.2026, user decisions): finds are rare and strong, the immediate reward inside a run (talents
 /// are spent between runs). Rarities as in Path of Exile: white, blue, yellow, legendary; early levels give white only,
 /// higher rarities come with the later levels of the campaign. Gear stays in the save game, per class
-/// (scripts/savegame). Items drop from bosses and very rarely from normal enemies, are picked up by walking over them,
-/// auto-equip into empty slots, otherwise go to the backpack. All numbers are first, untested values.
+/// (scripts/savegame). Items are picked up by walking over them, auto-equip into empty slots, otherwise go to the
+/// backpack. All numbers are first, untested values.
+/// Since K71 (user 17.12.2026: "viel, viel seltener ... soll nie Stats geben, sondern immer sowas wie Cooldown Reduction,
+/// Prozent Schaden auf X Element"): only the end boss leaves an item for sure, the main bosses of minutes 10 and 20 and
+/// the arenas now and then, normal enemies and elites never; every value changes the build (cooldown, damage of one
+/// element, reactions, area, duration, the finishing hit, healing), none is a base value (life, armour, power, crit).
+/// Items of the old values are removed from the save game when it loads (equipment_load).
 function equipment_config() {
-    static cfg={enemy_drop_chance:.0006,backpack_size:99,pickup_radius:34,max_world_drops:24,
+    static cfg={boss_chance:.25,arena_chance:.2,backpack_size:99,pickup_radius:34,max_world_drops:24, // K71: no enemy finds; main bosses of minutes 10/20 25 %, arenas 20 %, the end boss always
         ilvl_per_level:4,ilvl_minutes:7.5,   // item level: 1, plus 4 per campaign level, plus 1 every 7.5 minutes of the run
-        power:2.2,                            // factor on every value of an item (fewer finds, more impact)
+        power:1,                              // factor on every value of an item (2.2 until K71; the new values are set directly)
         rarity_mult:[1,1.25,1.6,2.1],rarity_stats:[1,2,3,4],
         // chances of white / blue / yellow / legendary per campaign level; bosses roll some levels higher (luck)
         rarity_weights:[[100,0,0,0],[86,14,0,0],[72,26,2,0],[58,36,6,0],[46,42,11,1],[36,46,16,2],[28,46,22,4],[22,44,28,6],[16,42,34,8]]};
@@ -30,34 +35,40 @@ function equipment_rarity_color(_r) {
     switch(clamp(_r,0,3)){case 0:return make_color_rgb(232,236,240);case 1:return make_color_rgb(104,162,255);case 2:return make_color_rgb(246,208,84);default:return make_color_rgb(255,140,46);}
 }
 function equipment_stat_info() {
+    // K71: values that change the build (first, untested values; per item: (base + per * item level) * rarity factor)
     static info={
-        armor:{label:"Ruestung",base:.5,per:.09,dec:1,pct:false},
-        max_hp:{label:"Leben",base:6,per:1.3,dec:0,pct:false},
-        move_pct:{label:"Bewegungstempo",base:.025,per:.002,dec:1,pct:true},
-        pickup:{label:"Sammelradius",base:10,per:1.5,dec:0,pct:false},
-        dodge_cd:{label:"Ausweich-Abklingzeit",base:.06,per:.008,dec:2,pct:false,minus:true,unit:" s"},
-        haste:{label:"Angriffstempo",base:.03,per:.004,dec:1,pct:true},
-        crit:{label:"Kritische Chance",base:.015,per:.002,dec:1,pct:true},
-        power:{label:"Power",base:1,per:.18,dec:0,pct:false},
-        weapon_pct:{label:"Waffenschaden",base:.05,per:.008,dec:1,pct:true},
-        cdr_pct:{label:"Zauber-Abklingzeit",base:.02,per:.003,dec:1,pct:true,minus:true},
-        area_pct:{label:"Wirkflaeche",base:.03,per:.004,dec:1,pct:true},
-        elem_pct:{label:"Elementarbonus",base:.04,per:.005,dec:1,pct:true},
-        regen:{label:"Leben pro Sekunde",base:.1,per:.015,dec:2,pct:false},
-        dr:{label:"Schadensreduktion",base:.015,per:.002,dec:1,pct:true}
+        cdr_pct:{label:"Abklingzeit der Faehigkeiten",base:.04,per:.001,dec:1,pct:true,minus:true},
+        el0_pct:{label:"Schaden mit Feuer",base:.08,per:.002,dec:1,pct:true},
+        el1_pct:{label:"Schaden mit Eis",base:.08,per:.002,dec:1,pct:true},
+        el2_pct:{label:"Schaden mit Blitz",base:.08,per:.002,dec:1,pct:true},
+        el3_pct:{label:"Schaden mit Wind",base:.08,per:.002,dec:1,pct:true},
+        el4_pct:{label:"Schaden mit Erde",base:.08,per:.002,dec:1,pct:true},
+        el5_pct:{label:"Schaden mit Licht",base:.08,per:.002,dec:1,pct:true},
+        el6_pct:{label:"Schaden mit Dunkelheit",base:.08,per:.002,dec:1,pct:true},
+        rx_pct:{label:"Reaktionsschaden",base:.10,per:.002,dec:1,pct:true},
+        area_pct:{label:"Wirkflaeche",base:.06,per:.002,dec:1,pct:true},
+        dur_pct:{label:"Dauer von Feldern",base:.08,per:.002,dec:1,pct:true},
+        fin_pct:{label:"Schaden des Abschlusses (Hit 3, 6, 9)",base:.10,per:.002,dec:1,pct:true},
+        heal_pct:{label:"Heilung der Faehigkeiten",base:.08,per:.002,dec:1,pct:true},
+        // one more projectile, creature or jump of one form (fixed 1, spell_v2_values and fm_cast; "pj" in the pools)
+        pj_geschoss:{label:"Geschoss der Form Geschoss",base:1,per:0,dec:0,pct:false,fixed:true},
+        pj_faecher:{label:"Geschoss der Form Faecher",base:1,per:0,dec:0,pct:false,fixed:true},
+        pj_regen:{label:"Einschlag der Form Regen",base:1,per:0,dec:0,pct:false,fixed:true},
+        pj_beschwoerung:{label:"Wesen der Form Beschwoerung",base:1,per:0,dec:0,pct:false,fixed:true},
+        pj_kette:{label:"Sprung der Form Kette",base:1,per:0,dec:0,pct:false,fixed:true}
     };
     return info;
 }
 /// First entry is the slot's guaranteed primary stat.
-function equipment_slot_pool(_slot) {
+function equipment_slot_pool(_slot) { // "el": the damage of one element, "pj": one more projectile of a form, rolled per item (equipment_generate)
     switch(_slot) {
-        case "weapon":return ["weapon_pct","crit","haste","power"];
-        case "head":return ["armor","max_hp","cdr_pct","regen"];
-        case "chest":return ["armor","max_hp","dr","regen"];
-        case "hands":return ["armor","haste","crit","power"];
-        case "feet":return ["armor","move_pct","dodge_cd","pickup"];
-        case "ring":return ["crit","haste","cdr_pct","elem_pct","power","move_pct"];
-        default:return ["regen","power","area_pct","elem_pct","pickup","max_hp"];
+        case "weapon":return ["fin_pct","el","pj","rx_pct","cdr_pct"];
+        case "head":return ["cdr_pct","el","area_pct","dur_pct"];
+        case "chest":return ["heal_pct","el","dur_pct","rx_pct"];
+        case "hands":return ["fin_pct","rx_pct","el","area_pct","pj"];
+        case "feet":return ["dur_pct","cdr_pct","el","heal_pct"];
+        case "ring":return ["el","cdr_pct","heal_pct","fin_pct"];
+        default:return ["el","rx_pct","area_pct","dur_pct","pj"];
     }
 }
 function equipment_base_name(_slot,_tier) {
@@ -77,10 +88,38 @@ function equipment_base_name(_slot,_tier) {
     }
 }
 function equipment_suffix(_stat) {
-    switch(_stat){case "max_hp":return " des Baeren";case "haste":return " der Eile";case "crit":return " des Falken";case "move_pct":return " des Windes";
-        case "power":return " der Macht";case "cdr_pct":return " der Weisheit";case "regen":return " des Lebens";case "armor":return " der Festung";
-        case "dr":return " des Bollwerks";case "area_pct":return " der Weite";case "elem_pct":return " der Elemente";case "pickup":return " des Sammlers";
-        case "dodge_cd":return " der Gewandtheit";default:return " der Klinge";}
+    switch(_stat){case "cdr_pct":return " der Weisheit";case "rx_pct":return " der Reaktion";case "area_pct":return " der Weite";case "dur_pct":return " der Dauer";
+        case "fin_pct":return " des Abschlusses";case "heal_pct":return " der Heilung";case "el0_pct":return " der Glut";case "el1_pct":return " des Frosts";
+        case "el2_pct":return " des Sturms";case "pj_geschoss":case "pj_faecher":case "pj_regen":case "pj_beschwoerung":case "pj_kette":return " der Vielfalt";case "el3_pct":return " des Windes";case "el4_pct":return " der Erde";case "el5_pct":return " des Lichts";case "el6_pct":return " der Schatten";}
+    return " der Klinge";
+}
+/// Damage bonus of the equipment on one hit (apply_attack_damage, K71): the element of the source, the finishing hit of
+/// the weapon (3, 6, 9) and the reactions. Additive like the spell damage of the talents.
+function equipment_hit_bonus(_sid,_source) {
+    if(!variable_global_exists("equipment_cache") || variable_struct_names_count(global.equipment_cache)==0)return 0;
+    var b=0,el=-1;
+    if(_sid>0)el=rx_spell_element(_sid);
+    else if(_sid==0){var hi=rx_hit_info(_source);el=hi[1];if(rx_is_finisher(hi[0]))b+=equipment_stat("fin_pct");}
+    else if(_sid==-4 || (_sid==-3 && variable_global_exists("rx_firing") && global.rx_firing))b+=equipment_stat("rx_pct"); // the blast of a reaction runs as a discharge (run_stats_damage)
+    if(el>=0 && el<ELEMENT_COUNT)b+=equipment_stat("el"+string(el)+"_pct");
+    return b;
+}
+/// Extra healing of the equipment (run_stats_heal, K71): every heal of an ability heals heal_pct more; returns what it added.
+function equipment_heal_bonus(_amount) {
+    var e=equipment_stat("heal_pct");if(e<=0 || _amount<=0 || !instance_exists(ObjectPlayer))return 0;
+    var pl=ObjectPlayer,b=pl.hp;pl.hp=min(pl.max_hp,pl.hp+_amount*e);return pl.hp-b;
+}
+/// One more projectile, creature or jump of the form of ability _sid from the equipment (spell_v2_values, fm_cast; K71).
+function equipment_form_extra(_sid) {
+    if(!variable_global_exists("equipment_cache") || variable_struct_names_count(global.equipment_cache)==0)return 0;
+    var k=fm_key(_sid);return is_string(k) ? round(equipment_stat("pj_"+k)) : 0;
+}
+/// An item of the current values only (K71): pieces of the old base values are taken from the save game.
+function equipment_item_valid(_item) {
+    if(!is_struct(_item) || !variable_struct_exists(_item,"stats") || !is_struct(_item.stats))return false;
+    var info=equipment_stat_info(),k=variable_struct_get_names(_item.stats);
+    for(var i=0;i<array_length(k);i++)if(!variable_struct_exists(info,k[i]))return false;
+    return true;
 }
 /// Icon frame in spr_eq_icons: 0 sword, 1 staff, 2 bow, 3 head, 4 chest, 5 hands, 6 feet, 7 trinket, 8 ring.
 function equipment_icon_frame(_slot) {
@@ -101,8 +140,10 @@ function equipment_generate(_slot,_rarity,_ilvl) {
     while(array_length(chosen)<count && array_length(rest)>0){var k=floor(equipment_rng()*array_length(rest));array_push(chosen,rest[k]);array_delete(rest,k,1);}
     var stats={};
     for(var i=0;i<array_length(chosen);i++) {
+        if(chosen[i]=="el")chosen[i]="el"+string(min(ELEMENT_COUNT-1,floor(equipment_rng()*ELEMENT_COUNT)))+"_pct"; // one element per item (K71)
+        if(chosen[i]=="pj"){var PJ=["pj_geschoss","pj_faecher","pj_regen","pj_beschwoerung","pj_kette"];chosen[i]=PJ[min(4,floor(equipment_rng()*5))];}
         var key=chosen[i],s=info[$ key],v=(s.base+s.per*_ilvl)*cfg.power*cfg.rarity_mult[r]*(.88+equipment_rng()*.24);
-        if(s.dec==0)v=max(1,round(v));
+        if(variable_struct_exists(s,"fixed"))v=s.base;else if(s.dec==0)v=max(1,round(v));
         stats[$ key]=v;
     }
     var name=equipment_base_name(_slot,floor((_ilvl-1)/12)); // the base name follows the act (twelve item levels each)
@@ -148,8 +189,9 @@ function equipment_load() {
     try {
         global.equipment_saved=text;
         var data=json_parse(text),s=equipment_slots();
-        for(var i=0;i<array_length(s);i++)if(variable_struct_exists(data.equipment,s[i]) && is_struct(data.equipment[$ s[i]]))global.equipment[$ s[i]]=data.equipment[$ s[i]];
-        if(is_array(data.backpack))for(var i=0;i<min(array_length(data.backpack),equipment_config().backpack_size);i++)if(is_struct(data.backpack[i]))array_push(global.equipment_backpack,data.backpack[i]);
+        // since K71 only items of the current values come back (equipment_item_valid); the old pieces are dropped
+        for(var i=0;i<array_length(s);i++)if(variable_struct_exists(data.equipment,s[i]) && equipment_item_valid(data.equipment[$ s[i]]))global.equipment[$ s[i]]=data.equipment[$ s[i]];
+        if(is_array(data.backpack))for(var i=0;i<min(array_length(data.backpack),equipment_config().backpack_size);i++)if(equipment_item_valid(data.backpack[i]))array_push(global.equipment_backpack,data.backpack[i]);
     } catch(_e) {show_debug_message("EQUIPMENT_LOAD_FAILED "+string(_e));return false;}
     return true;
 }
@@ -203,19 +245,21 @@ function equipment_drop(_x,_y,_item) {
     if(array_length(global.equipment_drops)>=cfg.max_world_drops)array_delete(global.equipment_drops,0,1);
     array_push(global.equipment_drops,{x:clamp(_x,24,room_width-24),y:clamp(_y,24,room_height-24),item:_item,age:0,blocked:false});
 }
-function equipment_enemy_drop(_x,_y) {
-    if(!variable_global_exists("equipment_drops") || global.game_over)return;
-    if(random(1)>=equipment_config().enemy_drop_chance)return;
-    equipment_drop(_x,_y,equipment_generate(equipment_random_slot(),equipment_roll_rarity(0),equipment_item_level()));
-}
+/// Finds of bosses (K71, user 17.12.2026: "viel, viel seltener. Vielleicht auch bei einem Endboss droppen"): the end boss of
+/// a level always leaves one item (rarity as if the level were three higher), the main bosses of minutes 10 and 20 one
+/// in four (two higher), minibosses none. Until K71 one item per boss and an extra weapon from the end boss.
 function equipment_boss_drop(_b) {
-    if(!variable_global_exists("equipment_drops"))return;
-    var main=is_struct(_b.boss_data) && _b.boss_data.main,ilvl=equipment_item_level();
-    // one find per boss; bosses roll the rarity as if the level were higher (miniboss 1, main boss 2)
-    if(main)equipment_drop(_b.x-36,_b.y+18,equipment_generate(equipment_random_slot(),equipment_roll_rarity(2),ilvl+1));
-    else equipment_drop(_b.x-30,_b.y+20,equipment_generate(equipment_random_slot(),equipment_roll_rarity(1),ilvl));
-    // weapon progress (user 30.11.2026): the end boss of a level always leaves a weapon of the class, at least blue
-    if((is_struct(_b) ? variable_struct_exists(_b,"dwp_final") : variable_instance_exists(_b,"dwp_final")) && _b.dwp_final)equipment_drop(_b.x+6,_b.y+40,equipment_generate("weapon",max(1,equipment_roll_rarity(3)),ilvl+2));
+    if(!variable_global_exists("equipment_drops"))return false;
+    var main=is_struct(_b.boss_data) && _b.boss_data.main,ilvl=equipment_item_level(),cfg=equipment_config();
+    var final=(is_struct(_b) ? variable_struct_exists(_b,"dwp_final") : variable_instance_exists(_b,"dwp_final")) && _b.dwp_final;
+    if(final){equipment_drop(_b.x-36,_b.y+18,equipment_generate(equipment_random_slot(),equipment_roll_rarity(3),ilvl+2));return true;}
+    if(main && equipment_rng()<cfg.boss_chance){equipment_drop(_b.x-36,_b.y+18,equipment_generate(equipment_random_slot(),equipment_roll_rarity(2),ilvl+1));return true;}
+    return false;
+}
+/// A find of an arena (scripts/map_events, K73): now and then, rarity as for a main boss.
+function equipment_arena_drop(_x,_y) {
+    if(!variable_global_exists("equipment_drops") || equipment_rng()>=equipment_config().arena_chance)return false;
+    equipment_drop(_x,_y,equipment_generate(equipment_random_slot(),equipment_roll_rarity(2),equipment_item_level()+1));return true;
 }
 function equipment_step(_dt) {
     if(!variable_global_exists("equipment_drops") || !instance_exists(ObjectPlayer))return;

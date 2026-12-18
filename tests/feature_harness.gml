@@ -153,12 +153,12 @@ function ft_controller_tick() {
             ft_check(abs(hud_gx(HUD_W)-hud_gx(0)-HUD_W*hm.sx)<.01 && abs(hud_gx(0)-hm.x)<.01 && hm.sx>0,"HUD pixels map onto the rect of the world (whole factors nearest, else sharp-bilinear like the world)");
             var hW=element_level_weights(),hgap=99;for(var i=1;i<array_length(hO);i++)hgap=min(hgap,point_distance(hO[i].x,hO[i].y,hO[i-1].x,hO[i-1].y));
             ft_check(array_length(hO)==ELEMENT_COUNT && hgap>=2*hl.orb_r+2 && hud_orb_at(hl,hO[1].x,hO[1].y)==1,"all seven containers on the arc, none overlapping, the pointer finds them (K57, closest "+string(round(hgap))+")");
-            // orbs fill from the particles of their element; a full orb stays full and glows (Progression & Builds, K54 spends it)
-            var hes=element_state(),hel=element_index(hW[0][0]),hp0=hes.orb_p[hel],hf0=hes.orb_full[hel],hd0=hes.orbs_done,need=element_orb_need();
-            hes.orb_p[hel]=0;hes.orb_full[hel]=false;element_orb_add(hel,need*.5);var half=element_orb_state(hel);element_orb_add(hel,need);var fullst=element_orb_state(hel);
-            var more=element_orb_add(hel,need);
-            ft_check(abs(half.fill-.5)<.02 && !half.full && fullst.full && fullst.fill==1 && !more && hes.orbs_done==hd0+1 && element_orb_need()>need,"particles fill the orb of their element, a full orb stays full, the next orb needs more (need "+string(need)+")");
-            hes.orb_p[hel]=hp0;hes.orb_full[hel]=hf0;hes.orbs_done=hd0;
+            // K71: an element orb gives its container a charge; charges add up, the drag menu spends one at a time
+            var hes=element_state(),hel=element_index(hW[0][0]),hn0=hes.orb_n[hel],hf0=hes.orb_full[hel],hd0=hes.orbs_done;
+            hes.orb_n[hel]=0;hes.orb_full[hel]=false;var empty=element_orb_state(hel);element_orb_grant(hel,false);var one=element_orb_state(hel);element_orb_grant(hel,false);var two=element_orb_state(hel);
+            element_orb_spend(hel);var back=element_orb_state(hel);
+            ft_check(!empty.full && empty.fill==0 && one.full && one.fill==1 && two.n==2 && back.n==1 && back.full && hes.orbs_done==hd0+2,"an element orb gives its container a charge, charges add up, the drag menu spends one at a time (K71)");
+            hes.orb_n[hel]=hn0;hes.orb_full[hel]=hf0;hes.orbs_done=hd0;hes.drain[hel]=0;
             draw_set_font(-1);
             ft_check(14+ui_text_w("Talentpunkte: 99  [T]")<hud_gx(hl.gx-hl.gr-3),"the talent hint stays clear of the life globe");
             // Player figures (order 29.11., hero and Arkanistin since 03.12.): the delivered designs are the only models. Every
@@ -222,41 +222,48 @@ function ft_controller_tick() {
             }
             global.ft_stage=3;global.ft_frame=0;break;
         case 3: // equipment
-            var armor0=pl.armor_flat;
-            var chest=equipment_generate("chest",2,5);
-            ft_check(is_struct(chest) && array_length(chest.order)==3 && chest.order[0]=="armor","rare chest has 3 stats with armor first");
+            // K71: only values that change the build (equipment_stat_info), none of the base values of before
+            var chest=equipment_generate("chest",2,5),info=equipment_stat_info(),okk=true,ck=variable_struct_get_names(chest.stats);
+            for(var i=0;i<array_length(ck);i++)if(!variable_struct_exists(info,ck[i]))okk=false;
+            ft_check(is_struct(chest) && array_length(chest.order)==3 && chest.order[0]=="heal_pct" && okk && !variable_struct_exists(info,"armor") && !variable_struct_exists(info,"max_hp"),"rare chest has 3 values with healing first; no armour or life any more");
             ft_check(equipment_receive(chest) && global.equipment.chest==chest,"first chest is auto-equipped");
             apply_passives(pl);
-            ft_check(abs(pl.armor_flat-(armor0+chest.stats.armor))<.0001,"chest armor is applied ("+string(pl.armor_flat)+")");
+            var hp_keep=pl.hp;pl.hp=max(1,pl.max_hp-60);var hb=equipment_heal_bonus(20);pl.hp=hp_keep;
+            ft_check(abs(hb-20*chest.stats.heal_pct)<.01 && pl.armor_flat==0,"the healing of the chest adds to every heal ("+string(hb)+"), no armour");
             var chest2=equipment_generate("chest",0,1);
             ft_check(equipment_receive(chest2) && array_length(global.equipment_backpack)==1 && global.equipment.chest==chest,"second chest goes to the backpack");
             equipment_equip(chest2);array_delete(global.equipment_backpack,0,1);
             ft_check(global.equipment.chest==chest2 && array_length(global.equipment_backpack)==1 && global.equipment_backpack[0]==chest,"swap puts the old item into the backpack");
             var weapon=equipment_generate("weapon",1,3);equipment_receive(weapon);apply_passives(pl);
-            ft_check(abs(pl.weapon_damage_mult-(1+weapon.stats.weapon_pct))<.0001,"weapon item raises the class weapon multiplier");
+            ft_check(weapon.order[0]=="fin_pct" && abs(equipment_stat("fin_pct")-weapon.stats.fin_pct)<.0001 && pl.weapon_damage_mult==1,"the weapon raises the finishing hit (3, 6, 9), not every auto hit");
+            global.rx_firing=true;var hrx=equipment_hit_bonus(-3,noone);global.rx_firing=false;
+            ft_check(abs(hrx-equipment_stat("rx_pct"))<.0001 && equipment_hit_bonus(-3,noone)==0,"the reaction bonus counts on the blast of a reaction, not on a discharge");
+            var pj=undefined;repeat(80){var hi=equipment_generate("hands",3,9);var hk=variable_struct_get_names(hi.stats);for(var i=0;i<array_length(hk);i++)if(string_pos("pj_",hk[i])==1)pj=[hk[i],hi.stats[$ hk[i]]];}
+            ft_check(is_array(pj) && pj[1]==1 && string_pos("+1 ",equipment_stat_text(pj[0],pj[1]))==1,"gloves can give one more projectile of a form (+1, "+(is_array(pj) ? pj[0] : "none")+")");
             var drops0=array_length(global.equipment_drops);
-            // finds are rare and strong since 30.11.2026: one item per boss, rarity by campaign level
-            equipment_boss_drop({x:pl.x+400,y:pl.y,boss_data:{main:true}});
-            ft_check(array_length(global.equipment_drops)==drops0+1,"main boss drops one item");
-            equipment_boss_drop({x:pl.x+400,y:pl.y,boss_data:{main:false}});
-            ft_check(array_length(global.equipment_drops)==drops0+2,"miniboss drops one item");
+            // K71: the end boss always, the main bosses of minutes 10 and 20 now and then, minibosses never
+            var mainn=0;repeat(40)if(equipment_boss_drop({x:pl.x+400,y:pl.y,boss_data:{main:true}}))mainn++;
+            ft_check(mainn>=3 && mainn<=20 && array_length(global.equipment_drops)==drops0+mainn,"a main boss leaves an item now and then ("+string(mainn)+" of 40)");
+            array_resize(global.equipment_drops,drops0);
+            var minin=0;repeat(20)if(equipment_boss_drop({x:pl.x+400,y:pl.y,boss_data:{main:false}}))minin++;
+            ft_check(minin==0 && array_length(global.equipment_drops)==drops0,"a miniboss leaves no item");
             equipment_boss_drop({x:pl.x+400,y:pl.y,boss_data:{main:true},dwp_final:true});
-            var endw=global.equipment_drops[array_length(global.equipment_drops)-1].item;
-            ft_check(array_length(global.equipment_drops)==drops0+4 && endw.slot=="weapon" && endw.rarity>=1,"the end boss of a level leaves an extra weapon, at least blue");
-            array_resize(global.equipment_drops,drops0+2);
+            ft_check(array_length(global.equipment_drops)==drops0+1,"the end boss of a level always leaves one item");
+            array_resize(global.equipment_drops,drops0);
             var lvl_keep=global.selected_level,white=true,high=0,il0=0,il8=0;
             global.selected_level=0;repeat(60)if(equipment_roll_rarity(0)!=0)white=false;il0=equipment_item_level();
             global.selected_level=8;repeat(200)high=max(high,equipment_roll_rarity(0));il8=equipment_item_level();
             global.selected_level=lvl_keep;
             ft_check(white && high>=2 && il8==il0+8*equipment_config().ilvl_per_level,"the first level gives white finds only, late levels yellow and legendary ones; the item level rises with the level");
             var weak=equipment_generate("weapon",0,1),strong=equipment_generate("weapon",3,33);
-            ft_check(strong.stats.weapon_pct>weak.stats.weapon_pct*3 && equipment_rarity_name(3)=="Legendaer" && equipment_config().enemy_drop_chance<.001,"a late legendary weapon is several times as strong as an early white one; normal enemies drop very rarely");
+            ft_check(strong.stats.fin_pct>weak.stats.fin_pct*2 && equipment_rarity_name(3)=="Legendaer" && equipment_config().boss_chance<.5,"a late legendary weapon is several times as strong as an early white one; finds stay rare");
+            ft_check(!equipment_item_valid({slot:"chest",stats:{armor:4}}) && equipment_item_valid(weak),"items of the old base values are no longer valid (taken from the save game)");
             // gear stays in the save game per class (file of the test copy)
             global.talent_persist_override=true;file_delete(savegame_gear_file());global.equipment_saved="";
-            var bag_n=array_length(global.equipment_backpack),chest_name=global.equipment.chest.name,weapon_val=global.equipment.weapon.stats.weapon_pct;
+            var bag_n=array_length(global.equipment_backpack),chest_name=global.equipment.chest.name,weapon_val=global.equipment.weapon.stats.fin_pct;
             ft_check(equipment_save() && !equipment_save(),"gear is written when it changed, not again when it did not");
             equipment_reset_run();
-            ft_check(is_struct(global.equipment.chest) && global.equipment.chest.name==chest_name && is_struct(global.equipment.weapon) && abs(global.equipment.weapon.stats.weapon_pct-weapon_val)<.0001 && array_length(global.equipment_backpack)==bag_n && bag_n>=1,"gear and backpack come back from the save game at the start of a run (chest "+string(is_struct(global.equipment.chest) ? global.equipment.chest.name : "-")+" / "+chest_name+", weapon "+string_format(is_struct(global.equipment.weapon) ? global.equipment.weapon.stats.weapon_pct : -1,0,9)+" / "+string_format(weapon_val,0,9)+", bag "+string(array_length(global.equipment_backpack))+" / "+string(bag_n)+")");
+            ft_check(is_struct(global.equipment.chest) && global.equipment.chest.name==chest_name && is_struct(global.equipment.weapon) && abs(global.equipment.weapon.stats.fin_pct-weapon_val)<.0001 && array_length(global.equipment_backpack)==bag_n && bag_n>=1,"gear and backpack come back from the save game at the start of a run (chest "+string(is_struct(global.equipment.chest) ? global.equipment.chest.name : "-")+" / "+chest_name+", weapon "+string_format(is_struct(global.equipment.weapon) ? global.equipment.weapon.stats.fin_pct : -1,0,9)+" / "+string_format(weapon_val,0,9)+", bag "+string(array_length(global.equipment_backpack))+" / "+string(bag_n)+")");
             file_delete(savegame_gear_file());global.talent_persist_override=false;global.equipment_saved="";
             var feet=equipment_generate("feet",1,2);equipment_drop(pl.x+10,pl.y,feet);
             global.ft_drop_count=array_length(global.equipment_drops);
@@ -633,21 +640,21 @@ function ft_controller_tick() {
             ft_check(instance_number(ObjectElementParticle)==1 && instance_exists(shard) && !instance_exists(e0),"a dying enemy leaves exactly one elemental particle");
             if(instance_exists(shard)) {
                 ft_check(shard.element>=0 && shard.element<ELEMENT_COUNT && shard.sprite_index==element_sprite(shard.element,false) && shard.elem_value==1,"the particle has an element and that element's sprite");
-                var xp0=global.xp,sel=shard.element,run0=es.run[sel],orb0=es.orb_p[sel];
+                var xp0=global.xp,sel=shard.element,run0=es.run[sel],orb0=element_orb_count(sel);
                 shard.x=pl.x;shard.y=pl.y;with(shard)event_perform(ev_collision,ObjectPlayer);
                 ft_check(global.xp==xp0+1,"picking it up gives run experience exactly like the coin");
-                ft_check(es.run[sel]==run0+1 && (es.orb_p[sel]==orb0+1 || es.orb_full[sel]),"and counts for its element (run counter, orb)");
+                ft_check(es.run[sel]==run0+1 && element_orb_count(sel)==orb0,"and counts for its element (run counter); the container stays as it was (K71: orbs fill it)");
                 ft_check(!instance_exists(shard),"the particle is consumed on pickup");
             }
-            // K57 (10.12.2026 evening): every element falls in every level, those of the level about 80 %
-            var rolls=array_create(ELEMENT_COUNT,0);repeat(1000)rolls[element_roll()]++;
-            var inside=0,kinds=0;for(var i=0;i<array_length(lw);i++)inside+=rolls[element_index(lw[i][0])];for(var i=0;i<ELEMENT_COUNT;i++)if(rolls[i]>0)kinds++;
-            ft_check(inside>=740 && inside<=860 && kinds==ELEMENT_COUNT,"about 80 % of the drops are the level's elements and every element falls ("+string(inside)+"/1000, "+string(kinds)+" kinds)");
-            // elites leave large particles of one element foreign to the level
+            // K71 (user 17.12.2026): all seven elements fall alike in every level
+            var rolls=array_create(ELEMENT_COUNT,0);repeat(1400)rolls[element_roll()]++;
+            var lo=9999,hi=0;for(var i=0;i<ELEMENT_COUNT;i++){lo=min(lo,rolls[i]);hi=max(hi,rolls[i]);}
+            ft_check(lo>=140 && hi<=260,"every element falls about as often as the others ("+string(lo)+" to "+string(hi)+" of 1400)");
+            // elites leave large particles of random elements
             ft_clear();with(ObjectElementParticle)instance_destroy();
-            var F9=element_foreign(),ee=population_spawn_enemy_base(pl.x+140,pl.y),nb=element_elite_drop(ee),ok9=true,el9=-1,n9=0;
-            with(ObjectElementParticle){n9++;if(!array_contains(F9,element) || elem_value!=element_config().elite_value)ok9=false;if(el9<0)el9=element;else if(el9!=element)ok9=false;}
-            ft_check(nb==element_config().elite_big && n9==nb && ok9,"an elite leaves "+string(nb)+" large particles of one element foreign to the level");
+            var ee=population_spawn_enemy_base(pl.x+140,pl.y),nb=element_elite_drop(ee),ok9=true,n9=0;
+            with(ObjectElementParticle){n9++;if(elem_value!=element_config().elite_value || elem_orb)ok9=false;}
+            ft_check(nb==element_config().elite_big && n9==nb && ok9,"an elite leaves "+string(nb)+" large particles");
             with(ObjectElementParticle)instance_destroy();ft_clear();
             // the account: every collected particle counts for its element, the HUD shows the sum
             var t9=es.total[2],a9=element_account_total();element_gain(2,5);
@@ -658,12 +665,17 @@ function ft_controller_tick() {
             var mb=boss_spawn("mini_warden");
             if(instance_exists(mb)) {
                 var xp1=global.xp;boss_complete(mb);
-                var big=0,ok_el=true,flying=0,one=noone;with(ObjectElementParticle){if(elem_big){big++;one=id;if(element!=2 || elem_value!=element_config().boss_value.mini || xp_value!=0)ok_el=false;if(burst_time>0)flying++;}}
+                var big=0,ok_el=true,flying=0,one=noone,orb=noone;with(ObjectElementParticle){if(elem_orb)orb=id;else if(elem_big){big++;one=id;if(element!=2 || elem_value!=element_config().boss_value.mini || xp_value!=0)ok_el=false;if(burst_time>0)flying++;}}
                 ft_check(big==element_config().boss_big.mini && ok_el,"a fallen miniboss scatters "+string(big)+" large lightning particles (no extra experience)");
                 ft_check(flying==big,"they fly out in an arc first");
                 if(instance_exists(one)){with(one)event_perform(ev_collision,ObjectPlayer);ft_check(instance_exists(one),"a particle in flight cannot be collected yet");
                     one.burst_age=one.burst_time;with(one)event_perform(ev_step,ev_step_normal);var st1=es.run[2];one.x=pl.x;one.y=pl.y;with(one)event_perform(ev_collision,ObjectPlayer);
                     ft_check(es.run[2]==st1+element_config().boss_value.mini,"once landed it is worth "+string(element_config().boss_value.mini)+" of its element");}
+                // K71: every boss leaves one element orb of a random element; picking it up gives its container a charge
+                ft_check(instance_exists(orb) && orb.burst_time>0 && orb.elem_big && !orb.elem_choice,"the boss leaves one element orb, flying out first");
+                if(instance_exists(orb)){var oel=orb.element,on0=element_orb_count(oel);orb.burst_age=orb.burst_time;with(orb)event_perform(ev_step,ev_step_normal);orb.x=pl.x;orb.y=pl.y;with(orb)event_perform(ev_collision,ObjectPlayer);
+                    ft_check(element_orb_count(oel)==on0+1 && !instance_exists(orb),"picked up, the orb gives a charge to the container of "+element_name(oel));
+                    es.orb_n[oel]=on0;es.orb_full[oel]=on0>0;}
             } else ft_check(false,"miniboss spawns for the burst test");
             var de=element_boss_elements("storm_warden"),te=element_boss_elements("twins");
             ft_check(array_length(de)==1 && de[0]==0 && array_length(te)==2,"dragon drops fire, the twins fire and ice");
@@ -951,7 +963,7 @@ function ft_controller_tick() {
             }
             // pictures for the visual check: all seven particles (small and large) on the ground and the orbs in the HUD
             for(var ei=0;ei<ELEMENT_COUNT;ei++){element_drop(pl.x-150+ei*50,pl.y+150,ei);element_drop(pl.x-150+ei*50,pl.y+190,ei,true,6,0);}
-            es.orb_p[0]=element_orb_need()*.4;es.orb_p[1]=element_orb_need()*.8;es.orb_full[2]=true;es.pulse[2]=1;
+            es.drain[0]=ELEMENT_DRAIN_S*.5;es.orb_n[2]=2;es.orb_full[2]=true;es.pulse[2]=1;element_orb_drop(pl.x+60,pl.y+240,3); // K71: a draining container, one with two charges, an orb on the ground
             global.ft_world_shot="world-elements-"+cls;
             global.ft_stage=10;global.ft_frame=0;break;
         }
@@ -960,6 +972,7 @@ function ft_controller_tick() {
             with(ObjectFireball)instance_destroy();with(ObjectLightningball)instance_destroy();
             global.active_spells=[];global.passive_spells=[];global.spell_fields=[];
             global.talent_ranks={};talent_rebuild_cache();pl.hp=pl.max_hp;
+            {var es=equipment_slots();for(var i=0;i<array_length(es);i++)global.equipment[$ es[i]]=undefined;equipment_rebuild_cache();} // the gear of the equipment tests (heal, area, element: K71) must not change the abilities measured here
             // --- pool and slots
             ft_check(!variable_global_exists("spell_legacy_mode") && spell_slot_limit(true)==3 && spell_slot_limit(false)==3,"three active and three passive slots (04.12.2026, four since 02.12.)");
             var pool_a=0,pool_p=0,own_n=0,cat=spell_catalog();for(var i=0;i<array_length(cat);i++){if(fm_own(cat[i].id))own_n++;if(spell_in_pool(cat[i])){if(cat[i].type==1)pool_a++;else pool_p++;}}
@@ -1617,11 +1630,17 @@ function ft_controller_tick() {
                 var up=hud_test_levelup(),opened=global.levelup_active && global.game_paused && array_length(global.spell_options)>=2,lr=hud_levelup_rect(),cb=hud_corner().btn;
                 global.game_paused=false;global.levelup_active=false;global.spell_options=[];global.current_level=lv0;global.xp=xp0;global.xp_needed=need0;global.next_levelup_time=next0;
                 ft_check(up && opened && lr.x+lr.w<cb.x && lr.y==cb.y,"the button left of the test helpers gives a real level-up with cards");
-                // test particles below the test buttons (K56): one button per element, a click fills that element's orb and counts for the run
-                var PR=hud_particle_rects(),es=element_state(),p0=es.orb_p[4],f0=es.orb_full[4],r0=es.run[4],t0=run_totals().particles,o3=es.orb_p[3],od=es.orbs_done;
-                es.orb_full[4]=false;es.orb_p[4]=0;es.orbs_done=0;var gave=hud_test_particles(4),okp=es.orb_full[4] && es.run[4]==r0+HUD_TEST_PARTICLES && run_totals().particles==t0+HUD_TEST_PARTICLES && es.orb_p[3]==o3;
-                es.orb_full[4]=f0;es.orb_p[4]=p0;es.run[4]=r0;run_totals().particles=t0;es.orbs_done=od;
-                ft_check(gave && okp && array_length(PR)==ELEMENT_COUNT && PR[0].y>cb.y+cb.h && PR[ELEMENT_COUNT-1].x+PR[ELEMENT_COUNT-1].w<=cb.x+cb.w+.5,"seven test particle buttons below the test buttons; one fills its element's orb and counts for the run");
+                // test particles below the test buttons (K56): one button per element, a click gives that element's container a charge (K71) and counts for the run
+                var PR=hud_particle_rects(),es=element_state(),n0=es.orb_n[4],f0=es.orb_full[4],r0=es.run[4],t0=run_totals().particles,o3=element_orb_count(3),od=es.orbs_done;
+                es.orb_full[4]=false;es.orb_n[4]=0;es.orbs_done=0;var gave=hud_test_particles(4),okp=element_orb_count(4)==1 && es.run[4]==r0+HUD_TEST_PARTICLES && run_totals().particles==t0+HUD_TEST_PARTICLES && element_orb_count(3)==o3;
+                es.orb_full[4]=f0;es.orb_n[4]=n0;es.run[4]=r0;run_totals().particles=t0;es.orbs_done=od;
+                ft_check(gave && okp && array_length(PR)==ELEMENT_COUNT && PR[0].y>cb.y+cb.h && PR[ELEMENT_COUNT-1].x+PR[ELEMENT_COUNT-1].w<=cb.x+cb.w+.5,"seven test particle buttons below the test buttons; one gives its element's container a charge and counts for the run");
+                // K71: the orb of an event opens a choice of three elements; the chosen one is a charge of its container
+                var c4=element_orb_count(5),cok=element_choice_open(5) && echoice_active() && global.game_paused,E3=echoice_state().els;
+                var cd=array_length(E3)==3 && E3[0]==5 && E3[1]!=E3[0] && E3[2]!=E3[0] && E3[2]!=E3[1],cpick=E3[1],cp0=element_orb_count(cpick);
+                echoice_take(1);
+                ft_check(cok && cd && !echoice_active() && !global.game_paused && element_orb_count(cpick)==cp0+1 && element_orb_count(5)==c4,"an event orb offers three different elements, its own first; the chosen one fills its container");
+                es.orb_n[cpick]=cp0;es.orb_full[cpick]=cp0>0;es.drain[cpick]=0;
                 // all 15 pairs
                 var pairs=[[0,1],[0,2],[1,2],[0,3],[1,3],[2,3],[0,4],[1,4],[2,4],[0,5],[1,5],[2,5],[0,6],[1,6],[2,6]],ok=0;
                 rx_reset();for(var i=0;i<array_length(pairs);i++){var hb=e0.hp+e1.hp;rx_fire(pairs[i][0],pairs[i][1],e0,30);if(array_length(global.rx.labels)>=min(12,i+1))ok++;}
@@ -1658,7 +1677,7 @@ function ft_controller_tick() {
                 ft_check(is_struct(ge) && fm_form_of(401)==401 && array_length(fm_els(401))==0,"a form starts without an element (Geschoss)");
                 var pv=fm_preview(ge,0);
                 ft_check(pv.id==101 && pv.old==-1 && !pv.fusion,"the preview of fire on the Geschoss shows the Feuerball (its Fassung)");
-                es.orb_full[0]=true;es.orb_p[0]=0;
+                es.orb_full[0]=true;es.orb_n[0]=0;
                 ft_check(edrag_open(0,false) && edrag_active() && global.game_paused,"a full container opens the drag menu and pauses the run");
                 var DL=edrag_layout();
                 ft_check(array_length(DL.slots)==6 && DL.slots[0].e==ge && edrag_state().sel==0,"the menu shows the six places, the Geschoss first and chosen");

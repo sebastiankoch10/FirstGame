@@ -5,6 +5,7 @@ boss_test_tick(max(0,delta_time/1000000));review_tick(max(0,delta_time/1000000))
 if(troom_step()) return; // test room: frozen world, training dummy, its menu (scripts/test_room)
 particle_cull_step(); // particles far outside the view sleep until the view comes near (combat_feedback)
 if(edrag_step()) return; // a full element container: drag menu, pauses the run (scripts/element_drag)
+if(echoice_step()) return; // an element orb of an event: choice of three, pauses the run (scripts/element_choice, K71)
 if(world_map_step()) return; // Tab: world map, pauses the run (scripts/world_map)
 if(talent_menu_step()) return; // character screen (talents + equipment) owns the frame while open
 /// Step Event for ObjectController
@@ -30,7 +31,7 @@ if (!global.levelup_active && !global.chest_collected) {
 }
 
 // Keep player/camera/GUI instances alive. Simulation is guarded, not deactivated.
-if(global.game_paused && !global.game_over && !global.normal_pause_active && !global.levelup_active && !global.chest_collected && !world_map_active() && !edrag_active()) global.normal_pause_active=true;
+if(global.game_paused && !global.game_over && !global.normal_pause_active && !global.levelup_active && !global.chest_collected && !world_map_active() && !edrag_active() && !echoice_active()) global.normal_pause_active=true;
 // === PAUSE & ZAUBERAUSWAHL ===
 if (global.game_paused) {
     if (variable_global_exists("game_over") && global.game_over) {

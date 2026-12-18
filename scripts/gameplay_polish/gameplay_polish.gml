@@ -21,7 +21,7 @@ function movement_step(_pl,_dt,_moving,_direction,_move_amount,_jump_press,_dodg
     if(_pl.motion_state==player_motion_state.grounded && _pl.dodge_timer<=0 && _pl.mobility_cooldown<=0) {
         if(_dodge_press && _pl.dodge_cooldown<=0) {
             _pl.dodge_direction=_moving ? _direction : _pl.facing_direction;
-            _pl.rush_time=2;_pl.dodge_timer=cfg.dodge_duration;_pl.dodge_elapsed=0;_pl.dodge_cooldown=max(.6,cfg.dodge_cooldown-talent_stat("dodge_cd")-equipment_stat("dodge_cd"));fg_sfx("dodge");spell_event_roll(_pl);
+            _pl.rush_time=2;_pl.dodge_timer=cfg.dodge_duration;_pl.dodge_elapsed=0;_pl.dodge_cooldown=max(.6,cfg.dodge_cooldown-talent_stat("dodge_cd"));fg_sfx("dodge");spell_event_roll(_pl);
         } else if(_jump_press) {
             _pl.jump_direction=_moving ? _direction : _pl.facing_direction;
             _pl.motion_state=player_motion_state.rising;_pl.jump_time=0;_pl.jump_second_used=false;started=true;fg_sfx("jump");
@@ -101,6 +101,7 @@ function ui_modal_draw() {
  if(!global.game_paused){feedback_toast_draw();return;}
  if(world_map_active()){world_map_draw();return;} // Tab: world map (scripts/world_map)
  if(edrag_active()){edrag_draw();return;} // drag menu of the element containers (scripts/element_drag)
+ if(echoice_active()){echoice_draw();return;} // choice of an element orb (scripts/element_choice, K71)
  if(global.game_over || global.normal_pause_active){round_menu_draw();return;}
  if(global.chest_collected || global.levelup_active)spell_choices_draw();
 }

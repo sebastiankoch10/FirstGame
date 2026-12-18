@@ -346,7 +346,7 @@ function tough_level_factor() {
     return 1+tough_config().per_level*max(0,global.current_level-1);
 }
 function elite_config() {
-    static c={from_seconds:120,gap_start:55,gap_end:40,two_from:900,damage_mult:1.25,scale_mult:1.2,drop_chance:.1,
+    static c={from_seconds:120,gap_start:55,gap_end:40,two_from:900,damage_mult:1.25,scale_mult:1.2,
         leap_cooldown:5,leap_min:120,leap_max:360,leap_radius:70,leap_warning:.9,leap_windup:.5,leap_damage_mult:1.6, // leap_warning: the flight
         toxic_radius:85,toxic_warning:.6,toxic_active:3,toxic_damage_mult:.35,
         traits:["fast","shield","caller","frost","guard"],fast_mult:1.6,shield_share:.34,call_every:6,call_n:3,call_max:12,call_range:620,
@@ -514,14 +514,12 @@ function elite_lift(_e) {
 }
 function elite_on_death(_e) {
     var c=elite_config(),own=elite_owner();
-    element_elite_drop(_e); // K57: large particles of an element that does not belong to the level
+    element_elite_drop(_e); // large particles of a random element (K71; K57: an element foreign to the level)
     if(_e.elite_ability=="toxic" && instance_exists(own)) {
         var h=bv2_zone(own,"swamp_elite_acid",_e.x,_e.y,c.toxic_radius,c.toxic_warning,c.toxic_active,_e.damage*c.toxic_damage_mult,"all");
         if(is_struct(h) && !h.expired){h.hit_once=false;h.interval=.5;}
     }
-    // Better loot than a normal enemy: 10 % chance on gear, at least magic rarity.
-    if(variable_global_exists("equipment_drops") && !global.game_over && equipment_rng()<c.drop_chance)
-        equipment_drop(_e.x,_e.y,equipment_generate(equipment_random_slot(),equipment_roll_rarity(1),equipment_item_level()));
+    // no gear since K71 (user 17.12.2026: equipment much rarer; until then 10 %, scripts/equipment)
 }
 /// Gold outline (flat-colour silhouette via fog) drawn under an elite, pulsing slightly.
 function elite_outline_draw(_e,_scale) {

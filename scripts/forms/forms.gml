@@ -187,7 +187,7 @@ function fm_cast(_spell,_target,_v) {
         case "geschoss":cue=fm_geschoss_cast(sid,el,ox,oy,aim,_target,_v,lv);break; // seven abilities of their own (scripts/form_geschoss)
         case "faecher":cue=fm_faecher_cast(sid,el,ox,oy,aim,_target,_v,lv);break; // eight abilities of their own (scripts/form_faecher)
         case "strahl":{var len=_v.range*(share>0 ? d.final.range : 1);cue=fm_strahl_cast(sid,el,ox,oy,aim,_v,lv,len,max(4,_v.radius));break;} // seven abilities of their own (scripts/form_strahl)
-        case "kette":cue=fm_kette_cast(sid,el,ox,oy,_target,_v,lv,d.chain_base+floor((lv-1)/3)+round(d.final.chain*share));break; // seven abilities of their own (scripts/form_kette)
+        case "kette":cue=fm_kette_cast(sid,el,ox,oy,_target,_v,lv,d.chain_base+floor((lv-1)/3)+round(d.final.chain*share)+equipment_form_extra(sid));break; // seven abilities of their own (scripts/form_kette)
         case "nova":cue=fm_nova_cast(sid,el,ox,oy,aim,_v,lv);break; // seven abilities of their own (scripts/form_nova)
         case "regen":cue=fm_regen_cast(sid,el,ox,oy,tx,ty,aim,_v,lv);break; // seven abilities of their own (scripts/form_regen)
         case "flaeche":cue=fm_flaeche_cast(sid,el,tx,ty,_v,lv);break; // seven abilities of their own (scripts/form_flaeche)

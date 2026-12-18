@@ -336,7 +336,7 @@ function troom_level(_delta) {
     if(instance_exists(ObjectPlayer)){apply_passives(ObjectPlayer);ObjectPlayer.hp=ObjectPlayer.max_hp;}
 }
 function troom_gear(_rarity) {
-    if(_rarity<0){var s=equipment_slots();for(var i=0;i<array_length(s);i++)global.equipment[$ s[i]]=undefined;}
+    if(_rarity<0){var s=equipment_slots();for(var i=0;i<array_length(s);i++)global.equipment[$ s[i]]=undefined;equipment_rebuild_cache();} // the cached stats go with the gear
     else equipment_equip(equipment_generate(equipment_random_slot(),_rarity,equipment_item_level()+_rarity));
     if(instance_exists(ObjectPlayer))apply_passives(ObjectPlayer);
 }

@@ -45,6 +45,7 @@ function apply_attack_damage(_target, _amount, _source, _sid=0) {
         if(_sid>0 && boss_is_actor(_target))factor*=spell_boss_factor(_sid)*spell_variant_boss_factor(_sid); // final ranks clear groups, bosses take the earlier damage
         // talents of acts 2 and 3: spell damage, Machtfluss (spells while life is high), Hinrichtung (normal enemies at low life)
         if(_sid>0){factor*=fm_damage_factor(_sid);factor+=talent_stat("spell_pct");if(talent_stat("flow_pct")>0 && pl.hp>=pl.max_hp*.8)factor+=talent_stat("flow_pct");}
+        factor+=equipment_hit_bonus(_sid,_source); // equipment since K71: damage with one element, reactions, the finishing hit
         if(talent_stat("execute_pct")>0 && !boss_is_actor(_target) && _target.hp<_target.max_hp*.3)factor*=1+talent_stat("execute_pct");
     }
     factor*=elite_guard_factor(_target)*spell_mark_factor(_target)*spell_player_damage_factor()*fm_schritt_factor(_sid,_source); // a guarding elite halves, marks and curses raise, counter and frenzy (order 02.12.2026); the Riposte's blow (scripts/form_schritt)

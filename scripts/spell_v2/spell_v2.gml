@@ -46,7 +46,7 @@ function spell_v2_values(_sid,_level) {
         duration:d.duration+(lv-1)*.10,range:_sid==SPELL.FIREBALL ? d.projectile_speed*d.projectile_lifetime : d.target_range,
         radius:(d.explosion_radius+d.radius_per_level*(lv-1))*area*fa,count:count,level:lv,pierce:pierce,splash:splash,spread:spread,
         chain_targets:_sid==SPELL.LIGHTNING ? d.chain_base+floor((lv-1)/3)+fchain : 0,
-        chain_range:(d.chain_range+(lv-1)*4)*fr,stages:d.base_count+floor((lv-1)/d.count_every)+fhits,element:d.element};
+        chain_range:(d.chain_range+(lv-1)*4)*fr,stages:d.base_count+floor((lv-1)/d.count_every)+fhits+equipment_form_extra(_sid),element:d.element}; // +1 of the equipment (K71)
 }
 /// Share (0 or 1) of the big step a pool spell has at level _lv: none up to rank 5, all of it from rank 6 on (user order
 /// 01.12.2026; before: a third each at ranks 7, 8, 9).
